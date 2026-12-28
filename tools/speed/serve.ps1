@@ -63,6 +63,9 @@ try {
           if (-not $type) { $type = 'application/octet-stream' }
           $a.ContentType = $type; $a.ContentLength64 = $b.Length
           $a.AddHeader('Cache-Control', 'no-store')
+          # With these the engine may work on several cores.
+          $a.AddHeader('Cross-Origin-Opener-Policy', 'same-origin')
+          $a.AddHeader('Cross-Origin-Embedder-Policy', 'require-corp')
           if ($q.HttpMethod -ne 'HEAD') { $a.OutputStream.Write($b, 0, $b.Length) }
         } else { $a.StatusCode = 404 }
       }

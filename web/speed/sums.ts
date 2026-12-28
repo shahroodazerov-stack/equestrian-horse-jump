@@ -1,7 +1,7 @@
 // From the frames of a ride to the figures of the report. No page and no
 // graphics here, so tests/speed/sums.test.ts can check it.
-export type Cell={place:string,preset:string,load:number,intervals:number[],cpu:number[],card?:number,steps?:[string,number][],held:number,calls:number,triangles:number,textures:number,geometries:number,width:number,height:number}
-export type Machine={game:string,gpu:string,auto?:string,software:boolean,threads:number,memory:number,system:string,browser:string,window:string,ratio:number,display:number,unlimited:boolean}
+export type Cell={place:string,preset:string,load:number,intervals:number[],cpu:number[],card?:number,steps?:[string,number][],engine?:[string,number][],held:number,calls:number,triangles:number,textures:number,geometries:number,width:number,height:number}
+export type Machine={game:string,gpu:string,auto?:string,software:boolean,threads:number,memory:number,system:string,browser:string,window:string,ratio:number,display:number,engine?:string,unlimited:boolean}
 // The value that this share of the frames stays under.
 export const share=(of:number[],p:number)=>{const s=[...of].sort((a,b)=>a-b);return s.length?s[Math.min(s.length-1,Math.max(0,Math.ceil(p*s.length)-1))]:NaN}
 export function figures(c:Cell){
@@ -32,6 +32,8 @@ export function plain(m:Machine,cells:Cell[]){
 }
 // Which steps of a picture the card works on longest. Surfaces by their size, in the order of the picture.
 const parts=(cells:Cell[])=>{const with_=cells.filter(c=>c.steps?.length);return with_.length?['What the card works on, in ms',...with_.map(c=>`${c.place}, ${c.preset}: `+[...c.steps!].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>k+' '+n(v,2)).join(', ')),'']:[]}
+// What our own engine did for a picture, which is within the milliseconds of the processor unless other threads did it.
+const ours=(cells:Cell[])=>{const with_=cells.filter(c=>c.engine?.length);return with_.length?['What the engine works on, in ms',...with_.map(c=>`${c.place}, ${c.preset}: `+[...c.engine!].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>k+' '+n(v,2)).join(', ')),'']:[]}
 const n=(v:number,d=1)=>Number.isFinite(v)?v.toFixed(d):'-'
 export function summary(m:Machine,cells:Cell[],failed:string[],hidden:boolean){
  const head=['Place','Preset','Frames/s','Median ms','95% ms','99% ms','Worst ms','Over 50 ms','CPU ms','Card ms','Load s','Held','Draw calls','Triangles','Textures','Pixels','Verdict']
@@ -45,7 +47,7 @@ export function summary(m:Machine,cells:Cell[],failed:string[],hidden:boolean){
  ].filter(Boolean)
  const words=plain(m,cells)
  const text=['Speed test',`Game ${m.game}`,'',...(words.length?['In short',...words.map(t=>'- '+t),'']:[]),`Graphics card  ${m.gpu}`,`Processor      ${m.threads} threads, at least ${m.memory||'?'} GB of memory`,`System         ${m.system}`,`Browser        ${m.browser}`,
-  `Window         ${m.window}, pixel ratio ${m.ratio}`,`Display        ${m.display} pictures a second with nothing to draw${m.unlimited?' (limit lifted)':''}`,'',...notes,...(notes.length?['']:[]),line(head),...rows.map(line),'',...parts(cells),
+  `Window         ${m.window}, pixel ratio ${m.ratio}`,`Display        ${m.display} pictures a second with nothing to draw${m.unlimited?' (limit lifted)':''}`,...(m.engine?[`Our engine     ${m.engine}`]:[]),'',...notes,...(notes.length?['']:[]),line(head),...rows.map(line),'',...parts(cells),...ours(cells),
   'Data',JSON.stringify({machine:m,hidden,failed,cells:cells.map(({intervals,cpu,...c})=>({...c,...figures({...c,intervals,cpu}),intervals:intervals.map(v=>Math.round(v*10)/10)}))}),''].join('\n')
  const safe=(s:string)=>s.replace(/[&<>]/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[k]!)
  const keep=[0,1,2,4,5,10,16]

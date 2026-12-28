@@ -34,6 +34,8 @@ Memory that both sides use is a `Block`: `const b=engine()!.alloc(4096,'anim'); 
 
 Work that comes seldom but in the picture where something happens belongs here too, even if script is fast enough once it is warm. A browser runs script slowly until it has seen it a few times, and the first knocked pole is no time for that. The engine is compiled before the game begins.
 
+**Looking while it runs.** F3 shows in a corner how fast the pictures come, what script and the graphics card take, and the parts of the engine by their `EQ_PROFILE` names. The speed test (`?speed`, one click with `tools/speed/`) puts the same into its report.
+
 ## When two branches meet
 `public/engine*.wasm`, `public/engine-threads.js` and `sim/built.json` are made from the sources. If they clash in a merge, take either side and run `bash tools/compile-engine.sh`.
 
