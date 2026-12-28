@@ -18,9 +18,10 @@ export type Preset={
  plants:number,    // beds and pots change to their light shape at this share of the usual distance
  leafShade:boolean,// plants throw the shadow of their light shape
  brief:number,     // the pair is drawn with a fifth of its triangles when a pixel covers more millimetres than this
+ slant:number,     // how often at most one point may read a picture that is seen at a flat angle
  casters:number,   // parts of the pair smaller than this radius in metres throw no shadow of their own
  passes:Passes
 }
-export const performance:Preset={name:'performance',low:true,rich:false,scale:[.67,.67],nearShade:0,farShade:1536,pictures:1024,plants:.55,leafShade:true,brief:0,casters:.24,passes:{samples:0,arcs:0,steps:0,blur:0,beams:0}}
-export const balanced:Preset={name:'balanced',low:false,rich:true,scale:[.96,.96],nearShade:2048,farShade:3072,pictures:2048,plants:.62,leafShade:true,brief:5,casters:0,passes:{samples:4,arcs:2,steps:5,blur:28,beams:16}}
-export const cinematic:Preset={name:'cinematic',low:false,rich:true,scale:[1.17,1.6],nearShade:0,farShade:4096,pictures:0,plants:1,leafShade:false,brief:14,casters:0,passes:{samples:4,arcs:3,steps:6,blur:44,beams:26}}
+export const performance:Preset={name:'performance',low:true,rich:false,scale:[.67,.67],nearShade:0,farShade:1536,pictures:1024,plants:.55,leafShade:true,brief:0,slant:2,casters:.24,passes:{samples:0,arcs:0,steps:0,blur:0,beams:0}}
+export const balanced:Preset={name:'balanced',low:false,rich:true,scale:[.96,.96],nearShade:2048,farShade:3072,pictures:2048,plants:.62,leafShade:true,brief:5,slant:4,casters:0,passes:{samples:4,arcs:2,steps:5,blur:28,beams:16}}
+export const cinematic:Preset={name:'cinematic',low:false,rich:true,scale:[1.17,1.6],nearShade:0,farShade:4096,pictures:0,plants:1,leafShade:false,brief:14,slant:8,casters:0,passes:{samples:4,arcs:3,steps:6,blur:44,beams:26}}

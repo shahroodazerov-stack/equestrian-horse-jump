@@ -34,6 +34,11 @@ computer comes from the name of its card, from a quarter of a second of measurin
 from the rides. The best picture that fits is taken, and what is left goes into points. It changes only between two places, or after the third
 slow ride in the same one. During a ride only the number of points gives way (`web/budget.ts`). A quality that the player chose is never touched.
 
+Each picture also limits how often one point may read a texture along the slant (`slant` in `web/view/rows.ts`, applied by
+`web/engine/render/slant.ts`): eight times in the three richest, four from there on, two in Performance. In software the step from eight to
+four took 13% off the scene in Paris, 7% in Geneva and 2% in Burghley. A texture still names what it wants, and the limit reaches those that
+are on the card already without sending them again.
+
 The work of each picture is an estimate. No graphics card was at hand when it was written. One ride corrects it for the computer it runs on, but the
 order of the steps and the estimate should be looked at with the speed test (`web/speed`) on real machines.
 
