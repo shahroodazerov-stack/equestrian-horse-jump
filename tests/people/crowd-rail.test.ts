@@ -8,13 +8,14 @@ import {coursesAt,stops,visit} from '../../content/circuit'
 import {floorAt} from '../../content/small'
 import {present} from '../../web/people/cast'
 import {crewPosts,passing,pressPlaces,starsAt} from '../../web/people/crowd-lane'
+import {roomed} from '../../web/people/rail-room'
 import {loadSkies} from '../../web/sky-atlas'
 await Promise.all([backlot(),loadSkies()])
 const {venue}=await import('../../web/venue')
 const {min,max,hypot,ceil}=Math,only=process.argv.slice(2).map(Number),body=.2,from=.35,to=1.7
 let rings=0,seen=0
 for(const [site,s] of stops.entries()){
- const f=floorAt(site);if(!s.real||!f.outline||only.length&&!only.includes(site))continue
+ const f=floorAt(site);if(!s.real||!f.outline&&!roomed(site)||only.length&&!only.includes(site))continue
  const c=visit(coursesAt(site)[0],site,0,s.sand),sc=new T.Scene();venue(sc,c,false,true);sc.updateMatrixWorld(true)
  const things=(sc.userData.ringThings as {things?:{x:number,z:number,r:number}[]}|undefined)?.things??[];present({hanneke:'rest',philippa:'rest'})
  const stars=starsAt(c,things),who=[...crewPosts(site,stars,f,c).flatMap(p=>[{what:'one of the crew',x:p.x,z:p.z},{what:'one of the crew',x:p.x,z:p.z+p.step}]),...pressPlaces(site,f).map(p=>({what:'a photographer',...p})),...passing(c).map(p=>({what:'somebody with a cup',x:p.x,z:p.z})),...stars.map(p=>({what:'somebody of the story',...p}))]

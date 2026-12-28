@@ -138,23 +138,26 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
  if(under)for(const q of [-1,1])b.bar(skin,at(0,neckY-.1,0),face(q*W*.62,-V-size*.45,-.27),.09,.09)
  return {top:H+V}
 }
-// A bank that looks into the lens is no picture of forty lamps any more: they run into one white block with a short halo, and
-// the more so the straighter it looks at one. One card for each head, all in one call.
+// A bank that looks into the lens is no picture of forty lamps any more: they run into one white patch with a short halo, the more so
+// the straighter it looks at one. Its edge stays that of the lamps, row by row, and it leans and narrows with the bank. One card for each head, all in one call.
 function glare(list:readonly MastPlan[],level:number){
- const p:number[]=[],at:number[]=[],way:number[]=[],size:number[]=[]
+ const p:number[]=[],at:number[]=[],way:number[]=[],size:number[]=[],grid:number[]=[]
  for(const k of list){
-  const [ax,az]=k.aim??[0,0],l=hypot(ax-k.x,k.h,az-k.z),{cols,rows,form='round',size:s=form==='led'?.62:.56}=k.lamps,share=1-(k.dead?.length??0)/(cols*rows),w=(cols-1)*(k.lamps.gap?.[0]??s*1.22)/2+s/2,h=(rows-1)*(k.lamps.gap?.[1]??s*1.3)/2+s/2
-  for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){p.push(a,b,0);at.push(k.x,k.h,k.z);way.push((ax-k.x)/l,-k.h/l,(az-k.z)/l);size.push(w,h,share)}
+  const [ax,az]=k.aim??[0,0],l=hypot(ax-k.x,k.h,az-k.z),{cols,rows,form='round',size:s=form==='led'?.62:.56}=k.lamps,share=1-(k.dead?.length??0)/(cols*rows)
+  for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){p.push(a,b,0);at.push(k.x,k.h,k.z);way.push((ax-k.x)/l,-k.h/l,(az-k.z)/l);size.push(k.lamps.gap?.[0]??s*1.22,k.lamps.gap?.[1]??s*1.3,share);grid.push(cols,rows,s)}
  }
- const g=new T.BufferGeometry();for(const [name,list_] of [['position',p],['at',at],['way',way],['head',size]] as const)g.setAttribute(name,new T.Float32BufferAttribute(list_,3))
+ const g=new T.BufferGeometry();for(const [name,list_] of [['position',p],['at',at],['way',way],['head',size],['grid',grid]] as const)g.setAttribute(name,new T.Float32BufferAttribute(list_,3))
  const m=new T.ShaderMaterial({name:'Glare of the banks',transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{level:{value:level}},
-  vertexShader:`attribute vec3 at,way,head;varying vec2 on;varying vec3 box;uniform float level;
-   void main(){vec3 at_=(modelMatrix*vec4(at,1.)).xyz,to=cameraPosition-at_;float far=length(to);to/=far;vec4 q=viewMatrix*vec4(at_+to*(head.x+.6),1.);
+  vertexShader:`attribute vec3 at,way,head,grid;varying vec2 on;varying vec3 lamp_;varying vec4 lie;varying vec2 many;uniform float level;
+   void main(){vec3 at_=(modelMatrix*vec4(at,1.)).xyz,to=cameraPosition-at_,look=mat3(modelMatrix)*way;float far=length(to);to/=far;vec4 q=viewMatrix*vec4(at_+to*(grid.x*head.x*.5+.6),1.);
+    // Where one lamp to the right and one row up lie in the picture.
+    vec3 flat_=normalize(vec3(look.x,0.,look.z)),along_=vec3(flat_.z,0.,-flat_.x);float lean=min(.62,.5*asin(-look.y));vec3 up_=flat_*sin(lean)+vec3(0.,cos(lean),0.);lie=vec4((viewMatrix*vec4(along_*head.x,0.)).xy,(viewMatrix*vec4(up_*head.y,0.)).xy);many=(grid.xy-1.)*.5;
     // From beside one sees the bowls and no light.
-    float seen=smoothstep(.05,.75,dot(to,mat3(modelMatrix)*way));vec2 half_=head.xy+vec2(6.5+.02*far);on=position.xy*half_;box=vec3(head.xy,seen*seen*head.z*level);q.xy+=on;gl_Position=projectionMatrix*q;}`,
-  fragmentShader:`varying vec2 on;varying vec3 box;uniform float level;
-   void main(){vec2 o=max(abs(on)-box.xy*.78,0.);float d=length(o),core=exp(-d*d*2.6),halo=pow(max(0.,1.-d/6.6),3.);
-    gl_FragColor=vec4(vec3(1.,.985,.95)*(5.5*core*level+.22*halo)*box.z,1.);}`})
+    float seen=smoothstep(.05,.75,dot(to,look));vec2 half_=(grid.xy-1.)*.5*head.xy+vec2(7.+.02*far);on=position.xy*half_;lamp_=vec3(grid.z*.50+.0045*far,seen*seen*head.z*level,0.);q.xy+=on;gl_Position=projectionMatrix*q;}`,
+  fragmentShader:`varying vec2 on;varying vec3 lamp_;varying vec4 lie;varying vec2 many;uniform float level;
+   void main(){float det=lie.x*lie.w-lie.y*lie.z;det=abs(det)<.02?.02:det;vec2 cell=vec2(on.x*lie.w-on.y*lie.z,on.y*lie.x-on.x*lie.y)/det;
+    vec2 near_=clamp(floor(cell+many+.5)-many,-many,many);float d=length(on-near_.x*lie.xy-near_.y*lie.zw),k=d/lamp_.x,core=exp(-k*k*.8),halo=pow(max(0.,1.-d/6.6),3.);
+    gl_FragColor=vec4(vec3(1.,.985,.95)*(5.5*core*level+.20*halo)*lamp_.y,1.);}`})
  m.userData.emitter=true
  const o=new T.Mesh(g,m);o.name='Glare of the banks';o.frustumCulled=false;o.renderOrder=7;o.userData.noShadow=true;return o
 }

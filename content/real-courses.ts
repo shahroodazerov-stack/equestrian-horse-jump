@@ -569,14 +569,14 @@ export const realCourses:Record<number,Design[]>={0:[
 6:[
  // Port Hercule: 77 m along the water, and nowhere wider than 32. A ring that is all corners. A long canter
  // is no use here, a short one that stays alive wins.
- {id:'masters306',short:true,question:'Seventy-seven metres, and the water on one side. From 1 to 2 you are on a curve already, and there is no long line to breathe on. Keep the canter short and alive.',name:'Grand Prix de Monaco',lines:[
+ {id:'masters306',home:9,short:true,question:'Seventy-seven metres, and the water on one side. From 1 to 2 you are on a curve already, and there is no long line to breathe on. Keep the canter short and alive.',name:'Grand Prix de Monaco',lines:[
   [up(16,1)],[ox(8,.95,5,{bend:5})],
   [up(3,1),ox(4,1.04,2,{strides:4})],
   [ox(9,.95,3,{part:1}),up(10,3,{strides:1,part:2,more:.35})],
   [up(1,0)],
   [up(9,2,{part:1}),up(11,2,{strides:1,part:2}),ox(11,.95,2,{strides:2,part:3})],
   [ox(0,1.08,4)]]},
- {id:'gp306s',short:true,question:'Seven fences and six corners. Whoever looks at the next one in the air is already turning.',name:'Prix du Port Hercule',mode:3,lines:[
+ {id:'gp306s',home:8,short:true,question:'Seven fences and six corners. Whoever looks at the next one in the air is already turning.',name:'Prix du Port Hercule',mode:3,lines:[
   [ox(12,.95,3)],
   [up(7,1)],
   [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
@@ -584,14 +584,14 @@ export const realCourses:Record<number,Design[]>={0:[
   [ox(4,1.04,6)],
   [up(4,4)],
   [ox(1,1,3)]]},
- {id:'gp306m',short:true,question:'Left, right, left, from the first fence on. After each one the way changes its hand, so land on the lead you need next.',name:'Prix du Yacht Club',lines:[
+ {id:'gp306m',home:8,short:true,question:'Left, right, left, from the first fence on. After each one the way changes its hand, so land on the lead you need next.',name:'Prix du Yacht Club',lines:[
   [up(14,2)],[ox(9,.95,1,{bend:5})],
   [up(4,3),ox(4,1.04,0,{strides:4})],
   [up(9,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
   [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
   [up(6,4)],
   [ox(1,1.08,4)]]},
- {id:'challenge306',short:true,question:'Twice along the harbour. The second time everything stands closer together, and the treble is out of the tightest corner.',name:'Prix du Quai Albert Ier',lines:[
+ {id:'challenge306',home:8,short:true,question:'Twice along the harbour. The second time everything stands closer together, and the treble is out of the tightest corner.',name:'Prix du Quai Albert Ier',lines:[
   [ox(16,.9,1)],
   [up(9,3),ox(7,1,5,{strides:4})],
   [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
@@ -599,7 +599,7 @@ export const realCourses:Record<number,Design[]>={0:[
   [up(3,0)],
   [up(9,2,{part:1}),ox(11,.95,2,{strides:2,part:2}),up(12,2,{strides:1,part:3,more:.35})],
   [ox(1,1.08,1)]]},
- {id:'masters306s',short:true,question:'Five corners and not one of them sharp. Turn your head first, then the horse.',name:'Prix de la Condamine',lines:[
+ {id:'masters306s',home:8,short:true,question:'Five corners and not one of them sharp. Turn your head first, then the horse.',name:'Prix de la Condamine',lines:[
   [up(14,4)],
   [ox(8,.9,1)],
   [up(6,2),ox(6,1,0,{strides:4})],
@@ -609,7 +609,7 @@ export const realCourses:Record<number,Design[]>={0:[
 ],28:[
  // Pampelonne: a plain rectangle, 74 m by 32, the shape of the field between the road and the reeds. Two oxers stand one behind the other
  // again and again, as they do there every June.
- {id:'masters328',short:true,question:'Seventy-four metres long and thirty-two wide. From 1 to 2 and from 4 to 5 an oxer stands behind an oxer. He needs canter for the first and there is no room to find it again.',name:'Grand Prix de Saint-Tropez',lines:[
+ {id:'masters328',home:8,short:true,question:'Seventy-four metres long and thirty-two wide. From 1 to 2 and from 4 to 5 an oxer stands behind an oxer. He needs canter for the first and there is no room to find it again.',name:'Grand Prix de Saint-Tropez',lines:[
   [ox(15,.9,1)],[ox(9,.95,3,{bend:5})],
   [up(4,2)],
   [ox(8,1,5),ox(5,1.04,0,{strides:4})],
@@ -617,7 +617,7 @@ export const realCourses:Record<number,Design[]>={0:[
   [up(1,3)],
   [up(9,2,{part:1}),ox(12,.95,2,{strides:2,part:2}),up(11,2,{strides:1,part:3,more:.35})],
   [ox(0,1.08,4)]]},
- {id:'gp328s',short:true,question:'Down the road side, back along the tent. The turns are short, so sit up two strides before each of them and then leave him alone.',name:'Prix de Pampelonne',mode:3,lines:[
+ {id:'gp328s',home:8,short:true,question:'Down the road side, back along the tent. The turns are short, so sit up two strides before each of them and then leave him alone.',name:'Prix de Pampelonne',mode:3,lines:[
   [up(12,0)],
   [ox(8,.95,2)],
   [ox(10,.95,5,{part:1}),up(9,5,{strides:1,part:2,more:.35})],
@@ -625,14 +625,14 @@ export const realCourses:Record<number,Design[]>={0:[
   [ox(4,1,1)],
   [up(5,6)],
   [ox(1,1,4)]]},
- {id:'gp328m',short:true,question:'Two pairs of oxers and nothing high behind them. Ride forward, stay quiet with your hands, and look for the next line early.',name:'Prix de Ramatuelle',lines:[
+ {id:'gp328m',home:8,short:true,question:'Two pairs of oxers and nothing high behind them. Ride forward, stay quiet with your hands, and look for the next line early.',name:'Prix de Ramatuelle',lines:[
   [up(14,3)],[ox(9,.95,6,{bend:5})],
   [ox(7,1,1),ox(4,1.04,2,{strides:4})],
   [up(10,0,{part:1}),ox(12,.95,0,{strides:2,part:2})],
   [up(3,5)],
   [ox(10,.95,4,{part:1}),up(11,4,{strides:1,part:2,more:.35})],
   [ox(1,1.08,3)]]},
- {id:'challenge328',short:true,question:'Longer than the others by a whole turn. The treble comes when he is tired, and the last oxer when you are.',name:'Prix du Golfe de Saint-Tropez',lines:[
+ {id:'challenge328',home:8,short:true,question:'Longer than the others by a whole turn. The treble comes when he is tired, and the last oxer when you are.',name:'Prix du Golfe de Saint-Tropez',lines:[
   [ox(16,.9,5)],
   [up(9,1),ox(7,1,3,{strides:4})],
   [ox(11,.95,2,{part:1}),up(10,2,{strides:1,part:2,more:.35})],
@@ -640,7 +640,7 @@ export const realCourses:Record<number,Design[]>={0:[
   [up(3,4)],
   [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2}),up(12,6,{strides:1,part:3,more:.35})],
   [ox(1,1.08,2)]]},
- {id:'masters328s',short:true,question:'An oxer behind an oxer, from 3 to 4. Come out of the turn with canter, and the rest happens by itself.',name:'Prix de l’Escalet',lines:[
+ {id:'masters328s',home:8,short:true,question:'An oxer behind an oxer, from 3 to 4. Come out of the turn with canter, and the rest happens by itself.',name:'Prix de l’Escalet',lines:[
   [up(14,1)],
   [ox(8,.9,4)],
   [ox(7,.95,3),ox(6,1,5,{strides:4})],
@@ -668,14 +668,14 @@ export const realCourses:Record<number,Design[]>={0:[
   [ox(4,1.04,6)],
   [up(4,4)],
   [ox(3,1.04,3)]]},
- {id:'gp329m',question:'Six strides from 1 to 2, five from 3 to 4, four from 6 to 7. The distances get shorter while he gets longer.',name:'Prémio Cidadela',lines:[
+ {id:'gp329m',home:8,question:'Six strides from 1 to 2, five from 3 to 4, four from 6 to 7. The distances get shorter while he gets longer.',name:'Prémio Cidadela',lines:[
   [up(14,2),ox(9,.95,1,{strides:6})],
   [up(3,4),ox(3,1.04,5,{strides:5})],
   [ox(10,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35})],
   [ox(3,1.08,6),up(1,1,{strides:4})],
   [up(9,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
   [ox(1,1.08,0)]]},
- {id:'challenge329',question:'Fifteen jumps on grass that has been ridden on since Thursday. Keep off the worn ground in front of the oxers and he will find his feet.',name:'Prémio Boca do Inferno',lines:[
+ {id:'challenge329',home:8,question:'Fifteen jumps on grass that has been ridden on since Thursday. Keep off the worn ground in front of the oxers and he will find his feet.',name:'Prémio Boca do Inferno',lines:[
   [ox(16,.9,1)],
   [up(8,3),ox(7,1,5,{strides:5})],
   [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
@@ -695,7 +695,7 @@ export const realCourses:Record<number,Design[]>={0:[
   [ox(3,1.04,4)]]}
 ],30:[
  // The Sunshine Tour on its great lawn. The field is as long as a street: whole lines at a gallop, then a turn round the ditches.
- {id:'masters330',question:'A hundred and sixty metres of lawn. Gallop where it is empty, and be back in your canter five strides before the next line.',name:'Gran Premio de Montenmedio',lines:[
+ {id:'masters330',home:8,question:'A hundred and sixty metres of lawn. Gallop where it is empty, and be back in your canter five strides before the next line.',name:'Gran Premio de Montenmedio',lines:[
   [up(15,1)],
   [ox(8,.95,5),up(8,3,{strides:6})],
   [ox(5,1.04,4)],
@@ -719,7 +719,7 @@ export const realCourses:Record<number,Design[]>={0:[
   [up(9,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
   [up(2,1),ox(3,1.04,2,{strides:5})],
   [up(1,4)]]},
- {id:'challenge330',question:'Sixteen efforts once round the whole field. He needs his breath at the last three.',name:'Premio Ciudad de Vejer',lines:[
+ {id:'challenge330',home:8,question:'Sixteen efforts once round the whole field. He needs his breath at the last three.',name:'Premio Ciudad de Vejer',lines:[
   [ox(16,.9,1)],
   [up(8,3),ox(6,1,5,{strides:6})],
   [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],

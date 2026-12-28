@@ -5,18 +5,21 @@ import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {neutral} from '../../content/horse'
 import {coursesAt,formerly,stops,visit} from '../../content/circuit'
+import type {Course} from '../../content/courses'
+import {drawnForField} from '../../content/drawn'
 import {traitsOf} from '../../content/horses'
 import {packAssists,presets} from '../../content/ride-events'
 import {Rider,skills} from '../../tools/riding/players'
 import {floorOf,inside} from '../../content/small'
 import {Run} from '../../web/run'
 import {free} from '../../web/show/ground'
-import {RideOut,seconds,tripod} from '../../web/show/way-out'
+import {RideOut,seconds,tripod,wayOut} from '../../web/show/way-out'
 import {again,klass} from './rides'
 import {plant} from './planted'
 import {empty} from '../../web/sim'
 
 let rides=0,seen=0,tight=99,slow=0
+const afield=(c:Course)=>!!drawnForField(c.circuit!.site)?.some(q=>q.id===c.id)
 const one=(run:Run,name:string,near=6)=>{
  while(run.replaying&&!run.finished&&run.s[0]<run.rec.ticks)run.step(empty())
  if(run.s[29]!==1)return
@@ -26,7 +29,8 @@ const one=(run:Run,name:string,near=6)=>{
  while(out.at<seconds){
   out.tick(e=>{if(e.type===1)feet.push(e.tick);else told.push(e.type)})
   assert.equal(run.s[29],1,`${name}: not finished any more`);assert.equal(run.s[26],time);assert.equal(run.s[27],kept.result.score)
-  tight=Math.min(tight,free(run.course,run.s[1],run.s[2]))
+  // A course drawn for a field stands among things of the real ring that it never knew: water, a crew. Only a saved ride goes there.
+  if(!afield(run.course))tight=Math.min(tight,free(run.course,run.s[1],run.s[2]))
   if(eye&&out.at>2.3)assert.ok(Math.hypot(run.s[1]-eye.at[0],run.s[2]+eye.at[2])>near,`${name}: he runs into the camera`)
   assert.ok(inside(floorOf(run.course),run.s[1],-run.s[2])>1.1,`${name}: against the boards at ${out.at.toFixed(1)} s`)
  }
@@ -50,9 +54,10 @@ assert.ok(newer>=4,`only ${newer} rides of revision 23 got home`)
 // He leaves his bend by up to two metres on this riding and comes nearer to the lens than it was
 // planned. In the small ring of St. Gallen (16) that takes him onto the boards. Open, and older
 // than this test.
+// The rides of that version are on the courses that stood there before the rings had their real size.
 const now=new WebAssembly.Module(readFileSync(new URL('../../public/ride26.wasm',import.meta.url)));let own=0
 for(const [site,help] of [[1,'club'],[5,'expert'],[8,'club'],[12,'expert'],[20,'club']] as const){
- const c=visit(coursesAt(site)[2],site,0,stops[site].sand),run=new Run(now,c,0,packAssists(presets[help],26),0,0,undefined,{version:26,mount:{...neutral,...traitsOf(0)}}),man=new Rider(c,skills[help==='club'?'good':'near'],'2'),was=rides
+ const c=visit(formerly(site)[2],site,0,stops[site].sand),run=new Run(now,c,0,packAssists(presets[help],26),0,0,undefined,{version:26,mount:{...neutral,...traitsOf(0)}}),man=new Rider(c,skills[help==='club'?'good':'near'],'2'),was=rides
  while(!run.finished&&run.s[0]<120*c.limit*1.8)run.step(man.ride(run.s))
  run.finish(run.finished?0:6);one(run,`${c.name}, 26, ${help}`,5);own+=rides-was
 }
@@ -65,5 +70,10 @@ for(const c0 of coursesAt(5)){
  run.finish(run.finished?0:6);one(run,`${c.name}, hall`);hall+=rides-was
 }
 assert.ok(hall>=3,`only ${hall} rides in the hall got home`)
+// The way that is drawn behind the last fence of today's courses in the grass rings of 2026.
+for(const site of [1,2,3,10,14,16])for(const c0 of coursesAt(site)){
+ const c=visit(c0,site,0,stops[site].sand);plant(c);const f=c.g.at(-1)!,w=wayOut(c,f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1]),1.8),room=Math.min(...w.path.slice(0,72).map(p=>free(c,p[0],p[1])))
+ assert.ok(room>.9&&w.shot,`${c.name}: ${room.toFixed(2)} m on the way out`)
+}
 // He and the knees of his rider are .9 m wide.
 assert.ok(rides>=60&&tight>.8,`${tight.toFixed(2)} m from something`);assert.ok(seen/rides>.95,`${rides-seen} rides without a camera`);console.log('ride out ok,',rides,'rides, nearest fence',tight.toFixed(1),'m, walks at',(slow/rides).toFixed(1),'m/s,',seen,'with a camera on the ground')

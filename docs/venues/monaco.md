@@ -8,10 +8,13 @@ Pictures: 373 of the show and of the harbour (`/mnt/project-files/arenas/real/mo
 
 - Ring between the water and the wall under the boulevard: 77 m long, 26 to 34 m wide, a wedge that follows the quay. Corners in `content/small.ts` (`quay`).
 - Footing: pale grey-beige sand, damp and darker where it was watered, warm under the lamps.
-- Town side: the road with the public two and three deep, restaurants with parasols in the arches of the wall, on the wall a stand under a white roof with red cloth, 58 m long.
+- Town side: the road with the public two and three deep, restaurants before the arches of the wall (cream parasols with a green cap, then square ones red and white in turn, palms in black troughs: photos 0123, 0220 and 0015), on the wall a stand under a white roof with red cloth, 58 m long.
 - Water side: five rows of single white shells with the flags of the riders behind, the screen between two towers of truss, seven white peaks with tables, the red carpet, then the boats.
 - Ends: two floors with a tent roof on two masts at the far end; a pavilion of two floors over the gate.
 - Lamps: truss towers of about 11 m, the last class starts at dusk and ends in the night.
+
+- Behind the gate, from left to right as one sees them from the ring: the long balconies of the Shangri-La, the cream tower beside it, the red frame of Les Caravelles, the round end of the Ermanno Palace, then the gorge of Sainte-Dévote with a viaduct before a face of limestone, the yellow flats of the Beau Rivage. Two rows of umbrella pines stand along the boulevard before them. The chapel in the gorge can't be seen from the ring and is left out.
+- The plaster of the town by day has 0.03 to 0.12 of colour on two pictures from the ring (0167 and 0179 of the show's gallery), the mountain behind it 94, 101, 111.
 
 ## Light
 

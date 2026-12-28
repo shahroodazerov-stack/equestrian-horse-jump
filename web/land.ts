@@ -46,6 +46,9 @@ const views:Record<string,readonly [number,number]>={versailles:[.4,7.2]}
 const behind=new Set(['chantilly'])
 // How light the ground of a place is against what the satellite says: over the Riviera at noon in July it says bare chalk.
 const tone:Record<string,number>={monaco:.60}
+// How many times thicker the air stands before the hills by day than `murk` says. Over the harbour of Monaco on a summer day the mountain
+// behind the town is 100, 121, 153 in the light and 65, 86, 116 in the shade (0179 of the show's gallery).
+const summer:Record<string,number>={monaco:4}
 // Air that carries dust and salt from the strait is grey and a little yellow, not blue: how much of the blue is left in it.
 const dusty:Record<string,number>={vejer:.28}
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
@@ -66,7 +69,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  const last=!!c.night&&!!spotFor(c)?.dusk
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
   uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},span:{value:new T.Vector2(e0*rad,e1*rad)},
-   sun:{value:sun.clone().normalize()},key:{value:last?new T.Vector3(1.5,1.45,1.4):c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:1):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:last?rig.sky*2.65:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(last?.2:c.circuit?.hour==='evening'?1.4:1)}},
+   sun:{value:sun.clone().normalize()},key:{value:last?new T.Vector3(1.5,1.45,1.4):c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:1):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:last?rig.sky*2.65:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(last?.2:c.circuit?.hour==='evening'?1.4:c.night?1:summer[stops[site].place??'']??1)}},
   // Where a park is drawn farther out than this ring of hills, the hills stay behind it.
   vertexShader:`varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);${free||behind.has(stops[site].place??'')?'gl_Position.z=gl_Position.w*.99998;':''}}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;

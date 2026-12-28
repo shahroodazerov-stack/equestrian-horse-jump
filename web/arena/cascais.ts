@@ -2,6 +2,7 @@
 // five star show. Measured on the aerial picture of the Direcao-Geral do Territorio, which was flown while the show was on, and
 // on the pictures of the show; docs/venues/cascais.md has the sizes. The gate and the tower of the judges lie at the road,
 // -z runs to the park, the stand of the town is on the left, the white tent on the right.
+import type * as T from 'three'
 import type {Corner} from '../../content/small'
 import type {Plant} from '../groves'
 import type {Pony} from '../village'
@@ -17,10 +18,11 @@ import {cars,lane} from './real/cars'
 import {vehicles} from './real/vehicles'
 import {group} from '../mesh'
 import {clock} from './real/craft'
+import {garden} from './real/hedge'
 import {curtain,deck,dining,hall,handrail,pagoda,parasol,stairs} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
 import {backstage,cable,crewCorner,edge,gear,lift,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
-import type {Stage} from './real/stage'
+import {today,type Stage} from './real/stage'
 import {litRoof,litWall} from './real/uplight'
 import {flags,lampBar,lenses,scaffoldStand,tower,truss,type Lens,type Pole} from './real/truss'
 import {atHome,flat,outlineOf,slabs,under,yard,type Lid} from './real/yard'
@@ -81,11 +83,13 @@ function terrace(k:Work){
 const poles=():Pole[]=>['town','town','town','town','town','town','show','house','club','SUI','MEX','JPN','ITA','QAT','IRL','NED','DEN','BRA','CAN','SWE','GBR','USA','FRA','ESP','GER','BEL','POR'].map((team,i)=>({x:-53.7+.1*lot([i,5,29]),z:-31.6+3.12*i+.2*lot([i,8,29]),y:6.3,h:5.6+.3*lot([i,6,29]),team,w:2.35}))
 const cloths=(site:number):Record<string,(c:CanvasRenderingContext2D)=>void>=>{const fill=(c:CanvasRenderingContext2D,p:string)=>{c.fillStyle=p;c.fillRect(0,0,60,40)};return {
  town:c=>{fill(c,'#20292e');word(c,'CASCAIS',30,21,12,'#e9e9e4','700',.10)},show:c=>{fill(c,'#b3232d');word(c,'CSI5*',30,21,15,'#f3efe6','700',.04)},house:c=>{fill(c,'#1d3767');letter(c,{...houseOf(site),ink:'#eef0ea'},60,40,.5,.62)},club:c=>{fill(c,'#eceae3');word(c,'MANUEL',30,15,10,ink,'700',.06);word(c,'POSSOLO',30,27,10,ink,'700',.06)}}}
-function planter(k:Work,f:Stage['floor']){
- // A low hedge in long troughs follows the boards all along the stand: whoever delivered it brought three kinds.
- const {b,low}=k,o=outlineOf(f,.62),pts=[2,3,4,5,6,7].map(i=>o[i]);let n=0
- for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],l=hypot(q[0]-p[0],q[1]-p[1]),m=round(l/(low?1.2:.52));for(let j=0;j<m;j++,n++){const t=(j+.5+.3*(lot([n,4,29])-.5))/m,x=p[0]+(q[0]-p[0])*t,z=p[1]+(q[1]-p[1])*t;if(lot([n,3,29])<.02)continue;leafy(b,[x,.68+.06*lot([n,5,29]),z],.38+.12*lot([n,1,29]),(low?1.0:.74)+.20*lot([n,2,29]),[n,29,floor(n/7)],low)}
+function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number){
+ // One hedge in long troughs follows the boards all along the stand, dark, uneven, with shoots that nobody has cut since the
+ // week before (0021: seen from the steps it is a black-green line between the lawn and the first row).
+ const {b,low}=k,o=outlineOf(f,.62),pts=[2,3,4,5,6,7].map(i=>o[i]),g=garden(site,low,31),line:[number,number,number,number,number][]=[]
+ for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],l=hypot(q[0]-p[0],q[1]-p[1]),m=max(1,round(l/(low?3:1.1)));for(let j=i?1:0;j<=m;j++){const t=j/m,n=line.length;line.push([p[0]+(q[0]-p[0])*t+.05*(lot([n,1,29])-.5),p[1]+(q[1]-p[1])*t+.05*(lot([n,2,29])-.5),.60,.54+.12*lot([n,3,29]),.56+.20*lot([n,4,29])])}
   for(let j=0;j<round(l/2);j++){const a=j/round(l/2),c=(j+.985)/round(l/2),P=(t:number,y:number):P3=>[p[0]+(q[0]-p[0])*t,y,p[1]+(q[1]-p[1])*t];b.bar(paint('fibre',0x2c3036),P(a,.50),P(c,.50),.52,.34,false)}}
+ g.bank(line,{loose:1.6,tint:0xb9c7a4});g.end(root)
 }
 // ---------------------------------------------------------------- the white tent
 const tent={x:34.75,z:8.6,yaw:-PI/2+.0275,u0:-34.4,u1:34,d:19.4,v:2.35} as const
@@ -232,20 +236,20 @@ function atWork(k:Work,s:Stage,G:Put[]){
 function* whole(asked:Stage){
  const s=atHome(asked,29)
  const lens:Lens[]=[],lids:Lid[]=[{x:45,z:8.6,w:20,d:68.6,y:6.3},{x:14.8,z:62.8,w:11,d:3.4,y:5.8}],open=under(lids),f=s.floor
- const base=yard(s,291,open);ground(base.k,s);planter(base.k,f);base.end();yield
+ const base=yard(s,291,open);ground(base.k,s);planter(base.k,f,s.root,s.site);base.end();yield
  for(const i of [0,1]){const y=yard(s,292+i,open);stand(y.k,s,i);y.end();yield}
  const old=yard(s,295,open);terrace(old.k);const wind=flags(s,old.k,poles(),{wind:2.72,force:1.06,own:cloths(s.site)});old.end();yield
  const guest=yard(s,296,open);guests(guest.k,s);guest.end();yield
  const end=yard(s,297,open);judges(end.k,s);const at=podium(end.k,s);road(end.k,s);end.end();yield
  const far=yard(s,298,open);park(far.k,s);masts(far.k,lens);behind(far.k);far.end();lenses(s,lens);yield
- const work=yard(s,301,open),G:Put[]=[];atWork(work.k,s,G);work.end();gear(s,G);yield
+ const work=yard(s,301,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  herd(s.root,riders());cars(s,[...lane([-73,17],[-112,17],1,.9),...lane([-73,27.5],[-112,27.5],2,.96),...lane([-73,32.6],[-112,32.6],3,.9),...lane([-73,43.5],[-112,43.5],4,.94),...lane([-73,52],[-112,52],5,.9),...lane([-73,64],[-112,64],6,.82),...lane([34,-107],[62,-93],7,.9)],.02)
  vehicles(group(s.root),[{kind:'Hatchback',x:-20.6,z:51.2,yaw:.73+PI/2,paint:0x9d1418,dust:.05},{kind:'Hatchback',x:-13.4,z:56.6,yaw:1.21+PI/2,paint:0xe6e8e7,dust:.08}],{low:s.low});yield
  const b=yard(s,299),p=(x:number,z:number)=>along(f,x,z),L=p(34,43),R=p(33,-22)
  ribbon(s,b.k.b,f,{panels:marks(s),glow:s.night?1.1:s.evening?.5:.18,runs:[
   {from:.2,to:p(-33.6,5),show:[0,1,2,1,3]},{from:p(-33.6,5),to:p(-29,-38.5),show:[1,0,1,2]},{from:p(-29,-38.5),to:R-.6,show:[0,2,4,0,5,3]},
   {from:L+.5,to:p(22,60),show:[2,0]},{from:p(9.2,60),to:p(2.2,60),show:[1,5]}]});b.end()
- return {screens:at,step:(q:Float32Array)=>wind(q[0]/120),things:crew.map(([x,z,r])=>({x,z,r,h:1.7}))}
+ return {screens:at,step:(q:Float32Array)=>wind(q[0]/120),things:(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7}))}
 }
 // Horses that wait for their turn walk and trot round the warm-up.
 function riders():Pony[]{

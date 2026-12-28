@@ -19,6 +19,9 @@ export type Mood={
  sky:number                        // times the brightness of the sky in the picture. A grey one runs into white behind a ring that is exposed well
  balance:[number,number,number]    // what the camera calls white
  aim?:[number,number]               // where the meter puts the middle of the picture, and how far the lens shuts at most. Without it as under lamps, see web/broadcast.ts
+ // How far the lens opens at most, 2.4 without it. At noon a man at a long lens keeps the setting of the ground beside him: when the trees behind
+ // a rider filled the picture the meter opened by a stop, and the lawn turned yellow and the sky white.
+ most?:number
  // How the leaves take the light: what the sun side gives back, what the shade keeps, what shines through, and the
  // share of plain white sky that lies on every leaf. Then the colour of the sap beside the scan of the plant.
  canopy?:[number,number,number,number]

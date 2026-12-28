@@ -21,7 +21,7 @@ import {clock,fill,sans,serif,sign,slope,word,type Pen} from './real/craft'
 import {curtain,deck,dining,front,hall,handrail,lattice,parasol,skin,stairs,tied} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
-import type {Stage} from './real/stage'
+import {today,type Stage} from './real/stage'
 import {lampBar,lenses,scaffoldStand,type Lens} from './real/truss'
 import {atHome,aside,flat,outlineOf,slabs,under,yard,type Lid} from './real/yard'
 import {boardsAt} from './sponsors'
@@ -86,7 +86,7 @@ function clubhouse(k:Work,s:Stage){
  f.box(S,-56,-22,6.2,6.45,-15,-12,'b');handrail(k,[f.at(-56,6.45,-12.1),f.at(-22,6.45,-12.1)],1.05,W,1.6,[1,.75,.5,.25]);sign(k,f,'cloth in the gallery',-47,-29,6.75,8.75,-14.72,(c,w,h)=>{fill(c,w,h,'#161d33');twist(c,w*.04,0,w*.22,h);twist(c,w*.74,0,w*.94,h);word(c,'BARCELONA',w*.48,h*.52,h*.34,'#e9ebf2',sans,'500',.10)},40);front(k,f,-50,-22,3.5,6.2,-15,W);front(k,f,-50,-22,6.45,9.0,-15,W);f.box(C,-50.3,-50,0,9.2,-30,-15,'');for(let i=0;i<(low?10:34);i++)k.person(...f.at(-55+32*lot([i,1,245]),6.45,-12.6-1.6*lot([i,2,245])),false,-PI/2+(lot([i,3,245])-.5),'loge')
  f.box(C,31,54,6.1,6.6,-14.8,-11,'b');front(k,f,31,50,3.5,6.1,-11.6,W);front(k,f,31,50,6.6,9.1,-12.0,W);for(let u=31;u<=50.1;u+=3.17)f.box(W,u-.17,u+.17,3.4,9.3,-11.3,-10.95,'b');f.box(C,50,57,0,9.4,-15,-10.95,'b')
  // What has climbed up the end wall in two summers.
- for(let i=0;i<(low?14:52);i++){const u=52.2+4.4*lot([i,1,246]),v=8.6*lot([i,2,246])**1.2;if(v>8.8-abs(u-55.4)*2.1)continue;leafy(b,f.at(u,v,-10.92),.34,.62,[i,246,2],true)}
+ const ivy:Hedge[]=[],w=low?.62:.30;for(let u=50.9,i=0;u<56.7;u+=w,i++){const r=(j:number)=>lot([i,j,246]),h=(7.9-abs(u-54.9)*1.5)*(.80+.28*r(1))+.35*sin(i*1.3),deep=.13+.10*r(2),a=f.at(u,0,-10.95+deep/2),c=f.at(u+w*1.1,0,-10.95+deep/2);if(h>.5)ivy.push([a[0],a[2],c[0],c[2],0,h,deep])}hedgerow(aside(s),ivy,low)
  // Behind: plain walls and two more roofs, which one sees from the air and from the pool.
  f.box(C,-46,52,0,8.4,-32,-15.1,'b');f.box(C,12,30,0,7.2,-52,-32,'b');slope(k,f,-47,52.5,[-13.6,9.0],[-22,10.9],zinc(),timber(),{rib:.7,edge:W});slope(k,f.turned(0,0,-22,PI),-52.5,47,[11,8.4],[0,10.9],zinc(),timber(),{rib:.7,edge:W});f.box(zinc(),11.6,30.4,7.2,7.45,-52.4,-32,'b')
 }
@@ -244,7 +244,7 @@ function* whole(asked:Stage){
  const base=yard(s,311,open);ground(base.k,s);base.end();hedges(s);yield
  const rows=yard(s,312,open);terraces(rows.k);planting(rows.k,s,clubFace(rows.k),[[-54,-5.6],[5.6,54]]);rows.end();yield
  const mid=yard(s,321);inTheRing(mid.k,s);mid.end();yield
- const work=yard(s,322,open),G:Put[]=[];atWork(work.k,s,G);work.end();gear(s,G);yield
+ const work=yard(s,322,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  const house=yard(s,313,open);clubhouse(house.k,s);house.end();yield
  const roof=yard(s,314,open);bigRoof(roof.k,s);roof.end();yield
  const sail=yard(s,315,open);canopies(sail.k,s);sail.end();yield
@@ -256,7 +256,7 @@ function* whole(asked:Stage){
  const b=yard(s,320),p=(x:number,z:number)=>along(f,x,z)
  ribbon(s,b.k.b,f,{panels:marks(s),h:.98,glow:s.night?1.15:s.evening?.8:.5,runs:[
   {from:p(-35.95,46.6),to:p(-33.2,8.6),show:[4,3,0,2,4,1,5]},{from:p(-33.2,8.6),to:p(-30,-52),show:[0,2,1,0,3,5]},{from:p(-30,-52),to:p(37,-56.5),show:[0,1,4,0,2]},{from:p(37,-56.5)+.2,to:p(33.6,24),show:[0,1,0,5,2,0,4]},{from:p(33.6,24),to:p(30.8,60),show:[1,3,0]},{from:p(30.4,60),to:p(-23.4,60),show:[2,0,1,5,0,3]}]});b.end()
- return {screens:[{x:way.x,y:6.7,z:way.z-.07,yaw:PI,w:wide-.2,h:5.0}],things:crew.map(([x,z,r])=>({x,z,r,h:1.7}))}
+ return {screens:[{x:way.x,y:6.7,z:way.z-.07,yaw:PI,w:wide-.2,h:5.0}],things:(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7}))}
 }
 function riders():Pony[]{
  const r=(i:number,j=0)=>lot([31,i,j]),gaits=['walk','trot','canter','walk','trot'] as Pony['gait'][]

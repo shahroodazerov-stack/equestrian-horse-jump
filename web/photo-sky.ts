@@ -44,6 +44,9 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  // How much of the way from its darkest to its lightest blue is taken away, 0 to 1. A plate has ten times as much light round the sun as
  // opposite it, and with the sun in the back a midday sky came out navy. Photographs of one show from all sides differ by three.
  even?:number,
+ // The same for the light all round alone, `even` where it is left out. A sky with thin cloud wants little of the first, or its blue is one flat
+ // colour with cut edges, and all of the second.
+ round?:number,
  // Woods stand on the hills all round, 0 to 1: their outline is one of trees, and by day they are a greyed green and never navy.
  wooded?:number,
   // The air over a lit stadium at night: what it adds in front of the photographed sky, and with it the stars are gone.
@@ -249,7 +252,7 @@ function veilOf(p:Plate,rig:Rig){
   for(let i=0;i<s.width;i++){const k=4*(j*s.width+i),b=floor(i*n/s.width);for(let q=0;q<3;q++)raw[3*b+q]+=linear[s.data[k+q]];count[b]++}
  }
  for(let i=0;i<n;i++){let w=0;for(let d=-4;d<=4;d++){const j=(i+d+n)%n,k=5-abs(d);w+=k;for(let q=0;q<3;q++)out[4*i+q]+=k*raw[3*j+q]/max(1,count[j])}for(let q=0;q<3;q++)out[4*i+q]/=w}
- if(rig.blue&&rig.even){const k=roundIt(p,rig.relief??1,rig.even);for(let i=0;i<n;i++)out[4*i+3]=k[i]}else for(let i=0;i<n;i++)out[4*i+3]=1
+ if(rig.blue&&rig.even){const k=roundIt(p,rig.relief??1,rig.round??rig.even);for(let i=0;i<n;i++)out[4*i+3]=k[i]}else for(let i=0;i<n;i++)out[4*i+3]=1
  const t=new T.DataTexture(out,n,1,T.RGBAFormat,T.FloatType);t.wrapS=T.RepeatWrapping;t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t
 }
 
@@ -275,12 +278,12 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
    #endif
    ${driftShader}
    // Open blue changes so slowly that one step of eight bits is a stripe as wide as a hand in the picture. Where the sky round a
-   // point is all but the same it is the mean of eight places nearby, each pixel with others of its own; clouds stay as they are. With four of
-   // them the grain of that lay on a deep sky like hatching.
+   // point is all but the same it is the mean of eight places nearby; clouds stay as they are. The eight are the same for every pixel: turned
+   // by chance from one to the next they lay like hatching on the grey belly of a cloud.
    #ifdef MILD
    vec3 taken(sampler2D s,vec2 at){
-    vec3 a=texture2D(s,at).rgb;float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),w=6.2831853*n;
-    vec2 px=1./vec2(textureSize(s,0)),d=vec2(cos(w),sin(w))*(9.+17.*fract(n*7.3)),q=vec2(-d.y,d.x),e=.438*(d+q)*px,f=.438*(q-d)*px;d*=px;q*=px;
+    vec3 a=texture2D(s,at).rgb;
+    vec2 px=1./vec2(textureSize(s,0)),d=vec2(19.3,8.1)*px,q=vec2(-8.1,19.3)*px,e=vec2(4.2,10.4)*px,f=vec2(-10.4,4.2)*px;
     // All four have to be alike: in the shaded belly of a cloud their mean may be, and the points taken from it were scratches.
     vec3 A=texture2D(s,at+d).rgb,B=texture2D(s,at-d).rgb,C=texture2D(s,at+q).rgb,D=texture2D(s,at-q).rgb,o=max(max(A,B),max(C,D))-min(min(A,B),min(C,D)),m=.125*(A+B+C+D+texture2D(s,at+e).rgb+texture2D(s,at-e).rgb+texture2D(s,at+f).rgb+texture2D(s,at-f).rgb);
     // Clear air goes from pale to deep across them, and that is no cloud: there two points opposite each other have the light of the one

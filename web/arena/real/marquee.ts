@@ -44,9 +44,11 @@ export function valance(k:Work,f:Face,u0:number,u1:number,v:number,o:number,h:nu
 // An upright wall of cloth. It bellies between the posts, and the seams show. A high one hangs in rails of aluminium every few metres,
 // and its foot is splashed as far up as the rain throws the mud.
 export function curtain(k:Work,f:Face,u0:number,u1:number,v0:number,v1:number|((u:number)=>number),o:number,m:Mat=pvc(),seam=1.25){
+ // The rail in which two lengths meet is bare metal on white cloth and laced over in its own colour on dark cloth.
+ const c_=(m as {color?:{r:number,g:number,b:number}}).color,dark=!!c_&&c_.r+c_.g+c_.b<.9
  const n=max(1,round((u1-u0)/(k.low?seam*2:seam))),top=typeof v1==='number'?()=>v1:v1,tall=!k.low&&top((u0+u1)/2)-v0>1.9,foot=tall?v0+.30:v0
  for(let i=0;i<n;i++){const a=u0+(u1-u0)*i/n,c=u0+(u1-u0)*(i+1)/n,m_=(a+c)/2,d=.05*lot([a,o,f.x+f.z]),t=.88+.12*lot([a+f.z,v0,1])
-  if(tall){const g=.70+.16*lot([a,f.z,2]),mud:P3=[g*t,g*t*.965,g*t*.89];tinted(k,mud,()=>{k.b.leaf(m,f.at(a,v0,o),f.at(m_,v0,o+d),f.at(m_,foot,o+d),f.at(a,foot,o),f.way(0,1));k.b.leaf(m,f.at(m_,v0,o+d),f.at(c,v0,o),f.at(c,foot,o),f.at(m_,foot,o+d),f.way(0,1))});if(i%4===0&&i)f.box(paint('steel',0xaeb3b3),a-.035,a+.035,v0,top(a),o-.01,o+.025,'kbt')}
+  if(tall){const g=.70+.16*lot([a,f.z,2]),mud:P3=[g*t,g*t*.965,g*t*.89];tinted(k,mud,()=>{k.b.leaf(m,f.at(a,v0,o),f.at(m_,v0,o+d),f.at(m_,foot,o+d),f.at(a,foot,o),f.way(0,1));k.b.leaf(m,f.at(m_,v0,o+d),f.at(c,v0,o),f.at(c,foot,o),f.at(m_,foot,o+d),f.way(0,1))});if(i%4===0&&i){const strip=(q:Mat)=>f.box(q,a-.035,a+.035,v0,top(a),o-.01,o+.025,'kbt');dark?tinted(k,grey(.6),()=>strip(m)):strip(paint('steel',0xaeb3b3))}}
   tinted(k,grey(t),()=>k.b.leaf(m,f.at(a,foot,o),f.at(m_,foot,o+d),f.at(m_,top(m_),o+d),f.at(a,top(a),o),f.way(0,1)));tinted(k,grey(t*.955),()=>k.b.leaf(m,f.at(m_,foot,o+d),f.at(c,foot,o),f.at(c,top(c),o),f.at(m_,top(m_),o+d),f.way(0,1)))}
 }
 // A curtain that is tied back to its post: wide at the eave, narrow at the height of a hand, loose below.
@@ -199,7 +201,10 @@ export function table(k:Work,f:Face,p:Table){
  // What stands on it.
  if(!low){
   const glass=paint('glass',0x9fb0b4),red=paint('canvas',p.red??0xa3141f),leaf=paint('canvas',0x35502c)
-  const [x,y,z]=F.at(.12*(r(2)-.5),h,.1*(r(3)-.5));b.turn(paint('render',0xf6f5f1),x,z,[[.06,y],[.075,y+.12]],6);b.turn(leaf,x,z,[[.05,y+.11],[.12,y+.16],[.10,y+.22]],6);b.turn(red,x,z,[[.13,y+.17],[.16,y+.24],[.09,y+.31],[0,y+.33]],7)
+  const [x,y,z]=F.at(.12*(r(2)-.5),h,.1*(r(3)-.5));b.turn(paint('render',0xf6f5f1),x,z,[[.06,y],[.075,y+.12]],6);b.turn(leaf,x,z,[[.05,y+.11],[.13,y+.17],[.12,y+.22],[0,y+.25]],7)
+  if(k.low)b.turn(red,x,z,[[.13,y+.17],[.16,y+.24],[.09,y+.31],[0,y+.33]],7)
+  // Nine heads, no two at one height, each with its own light.
+  else for(let i=0;i<9;i++){const a=i*2.4+6*r(4),q=i?.075+.05*r(20+i):0,e=y+.30-1.9*q*q*3-.02*r(30+i),w=.040+.014*r(40+i);tinted(k,grey(.72+.36*r(50+i)),()=>b.turn(red,x+q*sin(a),z+q*cos(a),[[w*.72,e-.035],[w,e],[w*.62,e+.024],[0,e+.018]],6))}
   for(let i=0;i<5;i++){const a=F.at((r(i+10)-.5)*w*.86,h,(r(i+20)-.5)*d*.7),t=i===0&&r(5)<.55;b.turn(t?paint('glass',0x2d4a2e):glass,a[0],a[2],t?[[.038,a[1]],[.038,a[1]+.2],[.014,a[1]+.25],[.014,a[1]+.31]]:[[.03,a[1]],[.006,a[1]+.02],[.006,a[1]+.09],[.036,a[1]+.13],[.030,a[1]+.20]],t?6:5)}
  }
  let left=p.sit??4;const spots:[number,number,number][]=[]
@@ -230,9 +235,10 @@ export function dining(k:Work,f:Face,o:{u0:number,u1:number,o0:number,o1:number,
  for(let i=0;i<(o.waiters??0);i++)k.person(...f.at(u0+(u1-u0)*(i+.3+.4*r(i,71))/(o.waiters??1),v,o1+(o0-o1)*r(i,72)),false,f.yaw+r(i,73)*6.3,'waiter')
 }
 // A parasol with its base. The cloth is drawn tight over eight ribs: between two of them its edge runs in and hangs a little, a
-// narrow border below it. It stands in a sleeve with some play, so none is quite upright.
-export function parasol(k:Work,x:number,y:number,z:number,R:number,h:number,cloth=0xf3f2ec,seed=1){
- const {b,low}=k,C=paint('canvas',cloth),D=paint('canvas',cloth===0xf3f2ec?0xd9d6cc:cloth),n=8,a0=lot([seed,x,z])*2,rib=paint('timber',cloth===0xf3f2ec?0xcbbd9f:0x3a3b3d),lean=.02+.05*lot([seed,z,x]),to=6.3*lot([z,seed,x]),lx=lean*sin(to),lz=lean*cos(to)
+// narrow border below it. It stands in a sleeve with some play, so none is quite upright. `sides` 4 makes a square one, turned
+// by `yaw`; `cap` is the colour of a second cloth over the top, cut in lobes.
+export function parasol(k:Work,x:number,y:number,z:number,R:number,h:number,cloth=0xf3f2ec,seed=1,o:{sides?:number,yaw?:number,cap?:number}={}){
+ const {b,low}=k,C=paint('canvas',cloth),D=paint('canvas',cloth===0xf3f2ec?0xd9d6cc:cloth),n=o.sides??8,a0=o.yaw===undefined?lot([seed,x,z])*2:o.yaw+PI/n,rib=paint('timber',cloth===0xf3f2ec?0xcbbd9f:0x3a3b3d),lean=.02+.05*lot([seed,z,x]),to=6.3*lot([z,seed,x]),lx=lean*sin(to),lz=lean*cos(to)
  // t runs down a rib, u from one rib to the next.
  const on=(i:number,t:number,u:number,drop=0):P3=>{const a=a0+(i+u)*2*PI/n,c=1/max(.92,cos((u-.5)*2*PI/n)/cos(PI/n)),f=4*u*(1-u),r=R*t*(1-.035*f*t)*c*(1-.02*f),Y=h-.60*t**1.22-.05*f*sin(2.4*t)*R*.5-drop,X=r*sin(a),Z=r*cos(a);return [x+X+lx*Y,y+Y-lx*X-lz*Z,z+Z+lz*Y]}
  b.pipe(paint('timber',cloth===0xf3f2ec?0xd8cbb0:0x55575a),[[x,y,z],[x+lx*(h+.1),y+h+.1,z+lz*(h+.1)]],.024,low?4:7);b.slab(paint('concrete',0x8c8a84),x,y+.05,z,.6,.1,.6,'b')
@@ -242,4 +248,5 @@ export function parasol(k:Work,x:number,y:number,z:number,R:number,h:number,clot
    for(const [e,f,g] of q?[[0,1,2],[0,2,3]]:[[0,1,2]]){b.tri(C,P[e],P[f],P[g],lay,N[e],N[f],N[g]);if(!low)b.tri(D,P[e],P[g],P[f],lay,neg(N[e]),neg(N[g]),neg(N[f]))}}
    const d=.085+.012*sin(i*2.1+seed);b.leaf(C,on(i,1,u0,d-(p?0:.02)),on(i,1,u1,d-(p===U-1?.02:0)),on(i,1,u1),on(i,1,u0))}})
   if(!low){b.bar(rib,on(i,.02,0,.03),on(i,.5,0,.035),.014,.014,false);b.bar(rib,on(i,.5,0,.035),on(i,.99,0,.02),.014,.014,false);b.bar(rib,[x+lx*(h-.75),y+h-.75,z+lz*(h-.75)],on(i,.52,0,.03),.012,.012,false)}}
+ if(o.cap!==undefined){const m=paint('canvas',o.cap),e=low?2:4,lobe=(q:number)=>.25+.09*sin(PI*q)**.7;for(let i=0;i<n;i++)for(let j=0;j<e;j++){const p=on(i,lobe(j/e),j/e,-.022),q=on(i,lobe((j+1)/e),(j+1)/e,-.022);b.tri(m,on(i,.01,.5,-.03),p,q);b.leaf(m,on(i,lobe(j/e),j/e,-.002),on(i,lobe((j+1)/e),(j+1)/e,-.002),q,p)}}
 }

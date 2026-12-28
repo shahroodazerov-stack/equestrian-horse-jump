@@ -19,7 +19,7 @@ import {curtain,dining,front,hall,handrail,pagoda,parasol,skin,stairs} from './r
 import {fanPalms,type Fan} from './real/fan-palm'
 import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
-import type {Stage} from './real/stage'
+import {today,type Stage} from './real/stage'
 import {flags,scaffoldStand,type Pole} from './real/truss'
 import {atHome,aside,slabs,under,yard,type Lid} from './real/yard'
 import {boardsAt} from './sponsors'
@@ -159,8 +159,19 @@ function ground(k:Work){
  slabs(b,sand,[[49.4,-52.4],[96,-52.4],[108,-30],[106,55.6],[50.4,55.6]],.018,{w:7,d:6,yaw:.4,tone:(i,j)=>grey(.95+.09*lot([i,j,343]))});slabs(b,sand,[[-38,93],[36,93],[34,142],[-36,142]],.018,{w:7,d:6,yaw:.3,tone:(i,j)=>grey(.95+.09*lot([i,j,344]))});slabs(b,dirt,[[-38.4,38.6],[-36.2,38.6],[-21.2,57.6],[-38.4,57.6]],.02,{w:3,d:3,tone:t})
  fence(k,[[49.2,-52.6],[96,-52.6],[108.2,-30],[106.2,55.8],[50.2,55.8]])
 }
-// Far to the right the roof over the ring for wet days: white cloth on arches, blown round as a loaf.
-function loaf(k:Work){const {b,low}=k,n=low?8:18,m=low?6:12,C=cloth();for(let j=0;j<n;j++){const z0=-61+76*j/n,z1=-61+76*(j+1)/n,t=.93+.08*(j%2);washed(b,[t,t,t],()=>{for(let i=0;i<m;i++){const p=(a:number,z:number):P3=>[169-30*cos(PI*a),13.5*sin(PI*a)**.85,z];b.quad(C,p(i/m,z1),p((i+1)/m,z1),p((i+1)/m,z0),p(i/m,z0))}})}for(const z of [-61,15])b.leaf(paint('canvas',0xdfe0da),[139,0,z],[199,0,z],[188,10,z],[150,10,z])}
+// Far to the right the roof over the ring for wet days: padded white cloth between arches four metres apart, each field blown full, the
+// seams grey from the rain that runs down them.
+function loaf(k:Work){
+ const {b,low}=k,D=60,L=38,bays=18,w=2*L/bays,f=new Face(b,139,0,-23,-PI/2),C=paint('canvas',0xe6e4dd),rows=9
+ const seam=(q:number)=>{const e=q-floor(q);return min(e,1-e)*2},full=(q:number)=>sin(PI/2*min(1,seam(q)*1.6))**.7,arch=(t:number)=>13*sin(PI*min(1,max(0,t)))**.82
+ const os:number[]=[];for(let i=0;i<=(low?7:27);i++)os.push(-D*(.5-.5*cos(PI*i/(low?7:27))))
+ const us:number[]=[];for(let i=0;i<bays;i++)for(const q of low?[0,.5]:[0,.05,.2,.5,.8,.95])us.push(-L+w*(i+q));us.push(L)
+ const along=(o:number)=>Math.acos(1+2*o/D)/PI*rows
+ skin(k,f,{us,os,h:(u,o)=>arch(-o/D)*(.955+.045*full((u+L)/w)*(.55+.45*full(along(o)))),cloth:C,inner:C,
+  tone:(u,o)=>(.80+.20*full((u+L)/w))*(.90+.10*full(along(o)))*(.93+.07*lot([floor((u+L)/w+.001),floor(along(o)),357]))*(.84+.16*min(1,arch(-o/D)/4))})
+ // Both ends are upright: the same cloth in strips of five metres, one seam across.
+ for(const e of [-1,1]){const g=f.turned(e*L,0,-D/2,e*PI/2),n=12,s=D/n;for(let i=0;i<n;i++){const u0=-D/2+s*i,v=(u:number)=>arch((u+D/2)/D)*.985,strip=(a:number,c:number,t:number)=>{for(const [y0,y1] of [[0,4.6],[4.6,99]]){const A=min(y1,v(a)),B=min(y1,v(c));if(max(A,B)<=y0)continue;washed(b,[t*(y0?1:.93),t*(y0?1:.93),t*(y0?.99:.92)],()=>b.quad(C,g.at(a,min(y0,A),0),g.at(c,min(y0,B),0),g.at(c,B,0),g.at(a,A,0)))}};const t=.95+.05*lot([i,e,358]);if(low)strip(u0,u0+s,t);else{strip(u0,u0+.22,t*.80);strip(u0+.22,u0+1.1,t*.93);strip(u0+1.1,u0+s-1.1,t);strip(u0+s-1.1,u0+s,t*.94)}}}
+}
 const house=(b:Body)=>{const f=new Face(b,-87,0,-76,.12);f.box(lime(),-12,12,0,3.6,-24,0,'b');const J=jade(),p=(u:number,v:number,o:number)=>f.at(u,v,o);b.quad(J,p(-13,3.5,1),p(13,3.5,1),p(4,8.4,-9),p(-4,8.4,-9));b.quad(J,p(13,3.5,1),p(13,3.5,-25),p(4,8.4,-15),p(4,8.4,-9));b.quad(J,p(13,3.5,-25),p(-13,3.5,-25),p(-4,8.4,-15),p(4,8.4,-15));b.quad(J,p(-13,3.5,-25),p(-13,3.5,1),p(-4,8.4,-9),p(-4,8.4,-15));b.quad(J,p(-4,8.4,-9),p(4,8.4,-9),p(4,8.4,-15),p(-4,8.4,-15))}
 
 // The palms of the lawn, two of them older than the show: head, width of the head, girth.
@@ -192,7 +203,7 @@ function* whole(asked:Stage){
  const left=yard(s,355,open);leftSide(left.k,s);const wind=flags(s,left.k,poles(),{wind:.5,force:1.15});left.end();yield
  const back=yard(s,356,open);stables(back.k);loaf(back.k);house(back.k.b);for(const [x,z,yaw,c,q] of [[-25,-138,1.4,0xe9e8e2,0x24457f],[-17,-137,1.45,0x2b3038,0x2b3038],[70,-100,1.2,0xe7e6e0,0x7a1f26]] as const)lorry(back.k,x,0,z,yaw,c,q);back.end();yield
  const in_=yard(s,357,open);gate(in_.k);ditches.forEach(([x,z,yaw],i)=>ditch(in_.k,x,z,yaw,i===1));in_.end();yield
- const work=yard(s,359,open),G:Put[]=[];atWork(work.k,s,G);work.end();gear(s,G);yield
+ const work=yard(s,359,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  // The two on show stand where the horse goes by at ten metres.
  vehicles(group(s.root),[{kind:'SUV',x:-33.6,y:.04,z:-11.6,yaw:PI/2-.5,paint:0xe9e9e4,dust:.08},{kind:'Hatchback',x:-33.4,y:.04,z:11.4,yaw:PI/2+.45,paint:0x8c1f1c,dust:.05}],{low:s.low})
  cars(s,[...lane([-10,-150],[-42,-150],1,.8),...lane([-6,-160],[-42,-160],2,.7),...lane([50,-90],[80,-80],3,.6)],.04);yield
@@ -200,7 +211,7 @@ function* whole(asked:Stage){
  ribbon(s,b.k.b,f,{panels:marks(s),foot:.05,h:1.0,out:.14,glow:0,back:0xdcdad2,cap:0xeeede7,runs:[
   {from:p(-38.5,-11),to:p(-38.5,-75),show:[0,1,3,0,2,1,6]},{from:p(-38.5,-94),to:p(-38.5,-108),show:[5,0]},{from:p(-38,-108.8),to:p(-16,-104.6),show:[1,1,0,4]},{from:p(-15,-104.3),to:p(12,-96.2),show:[6,2,0,1,5]},{from:p(13,-95.8),to:p(35.4,-89.6),show:[3,0,4]},
   {from:p(37.4,-74),to:p(36.6,-20.5),show:[1,0,5,2,6,0,3]},{from:p(35.6,-13.6),to:p(35.6,37.6),show:[0,1,4,0,3,1]},{from:p(36.3,48),to:p(36.1,59.6),show:[2,6]},{from:p(35.6,60),to:p(-12.4,60),show:[1,3,0,6,2,0,5]},{from:p(-20,59.4),to:p(-35.6,38.4),show:[0,1]},{from:p(-35.9,36),to:p(-36.4,13),show:[4,1,0]}]});b.end()
- return {screens:[{x:wall.x+.02,y:wall.v+wall.h/2,z:wall.z,yaw:PI/2,w:wall.w,h:wall.h}],step:(q:Float32Array)=>wind(q[0]/120),things:[...crew.map(([x,z,r])=>({x,z,r,h:1.7})),...ditches.map(([x,z])=>({x,z,r:4.4,h:1.1})),{x:13.2,z:-23,r:.5,h:7},{x:-3.9,z:50.8,r:.5,h:12},{x:-2.5,z:54.6,r:.5,h:12},{x:13.4,z:53.4,r:1.6,h:9},{x:15.4,z:55.4,r:1.5,h:8}]}
+ return {screens:[{x:wall.x+.02,y:wall.v+wall.h/2,z:wall.z,yaw:PI/2,w:wall.w,h:wall.h}],step:(q:Float32Array)=>wind(q[0]/120),things:[...(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7})),...ditches.map(([x,z])=>({x,z,r:4.4,h:1.1})),{x:13.2,z:-23,r:.5,h:7},{x:-3.9,z:50.8,r:.5,h:12},{x:-2.5,z:54.6,r:.5,h:12},{x:13.4,z:53.4,r:1.6,h:9},{x:15.4,z:55.4,r:1.5,h:8}]}
 }
 // ---------------------------------------------------------------- what grows
 function growth():Plant[]{
