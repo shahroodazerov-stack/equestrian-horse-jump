@@ -68,6 +68,15 @@ export const leafShader=(low:boolean)=>`
  // tone and openness around 1, hue around 0, xy which way the leaf on top leans, high how near the tips.
  float leafTone=1.,leafOpen=1.,leafHue=0.,leafHigh=.55,leafDead=0.;vec2 leafLean=vec2(0.);
  void leafAt(vec2 q,vec3 eye,float px,float tall){
+  float mound_=.5;
+  ${low?'':`// A mown lawn is no floor: it stands in tufts as large as a fist, and at a shallow angle one sees their tops and, between
+  // them, the shade. The line of sight goes on until it meets one. What is finer than a pixel is left out.
+  float tufts_=1.-smoothstep(.018,.052,px);
+  if(tufts_>0.&&tall>.2){
+   vec2 run=-eye.xy/max(eye.z,.09)*.028*tall*tufts_;float lod_=clamp(log2(max(px*.55*512.*.83,1.)),0.,4.),step_=.1,t=step_*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),was=0.;
+   for(int i=0;i<10;i++){vec2 p=q+run*t;p=turn(p,vec2(.914,.406))*.83+.41;mound_=clamp((textureLod(swardWide,p,lod_).r-textureLod(swardWide,p,4.6).r)*4.4+.5,0.,1.);if(mound_>=1.-t)break;was=1.-t-mound_;t+=step_;}
+   float over=max(0.,mound_-(1.-t));t=clamp(t-step_*over/max(over+was,1e-3),0.,1.);q+=run*t;mound_=mix(.5,1.-t,tufts_);
+  }`}
   // Two ways of laying the piece, side by side with a ragged seam that no one finds.
   bool other=texture2D(swardWide,q*.071+.31,1.5).r+.5*(texture2D(swardWide,q*.23).r-.5)>.5;
   vec2 dx_=dFdx(q),dy_=dFdy(q);if(other){dx_=turn(dx_,vec2(.777,.629))*.928;dy_=turn(dy_,vec2(.777,.629))*.928;}dx_*=.625;dy_*=.625;
@@ -85,10 +94,13 @@ export const leafShader=(low:boolean)=>`
   vec4 a=textureGrad(swardMap,uv,dx_,dy_),b=textureGrad(swardLean,uv,dx_,dy_);
   leafTone=a.r/.596;leafHue=a.g-.346;leafHigh=a.b;leafOpen=b.b/.668;leafLean=b.rg*2.-1.;leafDead=smoothstep(.62,.80,a.g);
   if(other)leafLean=back(leafLean,vec2(.777,.629));
-  // The same statistics again, five times as large: tufts, and between them the hollows.
-  vec2 at3=turn(q,vec2(.342,.9397))*.121+.73;vec4 a3=texture2D(swardMap,at3,2.2),b3=texture2D(swardLean,at3,2.2);
-  leafTone*=1.+(a3.r/.596*b3.b/.668-1.)*(.24+.55*turfWay.z)*(1.-.62*smoothstep(.030,.120,px));leafHue+=(a3.g-.346)*.5;leafLean+=back(b3.rg*2.-1.,vec2(.342,.9397))*.9;
+  // Tufts, and between them the hollows: soft clouds as large as a hand and as a coat, never the shape of a leaf.
+  vec3 t1=texture2D(swardWide,turn(q,vec2(.342,.9397))*.43+.73).rgb,t2=texture2D(swardWide,turn(q,vec2(.914,.406))*.151+.19,1.).rgb;float tuft_=(t1.r-.5)*.62+(t2.r-.5)*.38;
+  leafTone*=(1.+tuft_*(.20+.9*turfWay.z)*(1.-.5*smoothstep(.030,.120,px)))*(1.+.30*(mound_-.5));leafHue+=(t2.g-.5)*.10;leafLean+=(vec2(t1.b,t2.b)-.5)*.5;
  }
+ // What is light in a lawn is the sky on the face of a leaf, pale and a little blue. What is dark is light that has come through other
+ // leaves, and that is all green: in photographs of rings the blue of the lightest tenth is a third higher against the green than in the darkest.
+ vec3 leafTint(float g){float t=clamp(g-1.,-.55,.8);return vec3(1.+.05*t,1.,1.+.62*t);}
 `
 export const turfShader=`
  uniform vec4 mower,turfWay;uniform vec3 turfGreen,turfPale,turfSun,turfEarth;uniform vec4 turfHalf;

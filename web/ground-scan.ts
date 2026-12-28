@@ -131,7 +131,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    float along_=dot(normalize(eye.xy+1e-4),turfSun.xy),low_=1.-eye.z,gaps=clamp(.80-.28*low_-.25*along_*low_,.25,1.);
    // What a pixel mixes loses its grain. A lawn keeps some of it as far as one can see, so it is given back.
    float grain_=mix(1.,leafTone,.95)*mix(1.,leafOpen,gaps);grain_=max(.12,1.+(grain_-1.)*(1.12+1.2*smoothstep(.003,.028,px)-1.55*smoothstep(.030,.110,px)));
-   vec3 sward=swardAt(q,paint)*grain_;
+   vec3 sward=swardAt(q,paint)*grain_*leafTint(grain_);
    sward*=vec3(1.)+leafHue*vec3(.62,.16,-.62);
    sward=mix(sward,dot(sward,vec3(.3,.6,.1))*vec3(1.75,1.42,.70),leafDead*.75);
    // A leaf that leans away shows its pale back, one that leans towards the eye the shade behind it.
