@@ -58,7 +58,7 @@ export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,root:T.Object3D,c:
   // The old cypresses are as thick as a barrel at the foot, three stems grown into one.
   for(const [x,z,k] of low?[]:[[-46.5,.5,.8],[-47.6,-9.4,1],[-46.2,-17.2,1.15],[-46.8,-31.5,1.05],[-48.4,-40.5,.9]] as const)for(let i=0;i<4;i++){const a=i*1.57+.9*r(),w=(.30+.12*r())*k,q=.60+.30*r();b.hue=[q,q*.96,q*.90];b.pipe(paint('timber',0x60574c),[[x+cos(a)*.46*k,-.2,z+sin(a)*.46*k],[x+cos(a)*.27*k,1.1,z+sin(a)*.27*k],[x+cos(a)*.20*k,2.6,z+sin(a)*.20*k],[x+cos(a)*.10*k,4.6,z+sin(a)*.10*k]],w*1.2,8,w*.62)}b.hue=undefined
   // Baskets of petunias hang on the boards in front of it.
-  for(let z=-7;z>-31;z-=2.55+.5*r())if(r()<.88)hanging(k,-33.02,1.04,z,.27,[petals.pink,petals.deep,petals.white,petals.pink]),b.slab(paint('timber',0x6b5136),-33.1,.98,z,.22,.18,.7,'b')
+  for(let z=-7;z>-31;z-=2.55+.5*r())if(r()<.88)hanging(k,-32.98,1.08,z,.30,[petals.pink,petals.deep,petals.white,petals.pink],.50),b.slab(paint('timber',0x6b5136),-33.1,.98,z,.22,.18,.7,'b')
   // Plastic chairs in the shade beside it, boxes made of logs with grasses, and who had no wish to climb.
   const chair=paint('fibre',0xe7e2d2);for(let i=0;i<(low?9:26);i++){const x=-39.9-2.6*(i%3)*.5-.2*r(),z=3.4-9.8*((i*.618)%1),q=new Face(b,x,0,z,PI/2+.3*(r()-.5));q.box(chair,-.22,.22,.41,.45,-.22,.22);q.box(chair,-.22,.22,.45,.86,-.24,-.20);if(!low)for(const [s,t] of [[-1,-1],[1,-1],[1,1],[-1,1]])q.box(chair,s*.19-.02,s*.19+.02,0,.41,t*.19-.02,t*.19+.02,'tb');if(r()<.85)person(x,0,z,true,PI/2+.3*(r()-.5))}
   for(const [x,z] of [[-39.2,4.9],[-33.6,-3.2],[-34.2,-33.6]] as const){for(let i=0;i<4;i++)b.pipe(paint('timber',0xa5733f),[[x-.5,.1+.17*i,z],[x+.5,.1+.17*i,z]],.085,low?5:8,.085,true);l.tuft('feathergrass',x,.6,z,.9,.95,low?2:5);l.tuft('grape',x,.55,z,.5,.4,2);l.dome('geranium',[x,.62,z],[.42,.2,.3],low?3:7,.22,{from:-.1,bloom:true,tints:[petals.pink,petals.deep],shade:.6})}
@@ -89,7 +89,7 @@ export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,root:T.Object3D,c:
  yield
  // ---- the kiosk: eight posts, yellow boards with a green cross below, a green tin roof and on top of it a clock with two faces
  {
-  const [x,z]=kiosk,N=8,R=1.36,green=paint('timber',0x0f7a58),deep=paint('timber',0x0b5f45),yellow=paint('timber',0xe5b52c),roof=paint('steel',0x17a179),P=(i:number,q=R):Q=>[x+q*cos((i+.5)*PI/4),z+q*sin((i+.5)*PI/4)]
+  const [x,z]=kiosk,N=8,R=1.36,green=paint('timber',0x0f7a58),deep=paint('timber',0x0b5f45),yellow=paint('timber',0xe5b52c),roof=paint('steel',0x068a78),P=(i:number,q=R):Q=>[x+q*cos((i+.5)*PI/4),z+q*sin((i+.5)*PI/4)]
   b.turn(paint('timber',0x7f6a4c),x,z,[[R+.05,0],[R+.05,.12],[0,.13]],N)
   for(let i=0;i<N;i++){const p=P(i),q=P(i+1),f=new Face(b,(p[0]+q[0])/2,0,(p[1]+q[1])/2,atan2((p[0]+q[0])/2-x,(p[1]+q[1])/2-z)),w=hypot(q[0]-p[0],q[1]-p[1])/2;b.pipe(green,[[p[0],0,p[1]],[p[0],2.62,p[1]]],.055,low?4:6)
    if(i!==5){f.box(yellow,-w,w,.16,1.0,-.04,0,'');for(const s of [-1,1])b.bar(green,f.at(-s*w*.92,.2,.02),f.at(s*w*.92,.96,.02),.05,.075,false);f.box(green,-w,w,.95,1.05,-.05,.05,'');f.box(green,-w,w,.10,.2,-.05,.04,'');f.box(green,-.025,.025,.2,1.0,.0,.03,'ktb')}

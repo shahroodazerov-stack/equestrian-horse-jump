@@ -37,6 +37,9 @@ export function trees(){
  put(-49.4,11.2,8.2,'oak0+',.5,'olive');for(const [x,z,h] of [[-43.2,-3,3.4],[-43.6,-20.6,3.8],[-44.2,-35.5,3.2],[-46,-45,3.8],[-47.4,-55,3.6],[-48.2,-64,4],[-50.4,-8,3],[-51.2,-26.6,3.6],[-50.6,-34.4,3],[-51.2,-41.8,3.4],[-52.4,-57.4,3.8],[-52.6,-68.2,3.4],[-50.2,-79.6,3.8]] as const)put(x,z,h,'bush'+Math.floor(3*r()),.6,'scrub')
  // Behind the club house, and in the yards round the stables.
  for(const [x,z,h] of [[-53.5,84,12],[-49.5,93,13],[-56,96,11]] as const)put(x,z,h,r()<.5?'monterey2':'pine1',.3)
+ // The town begins at once behind the club house and beyond the warm-up: from the stand one sees tops of trees there, never open country.
+ for(const [x,z,h] of [[-60.5,66,13],[-63.5,78,15],[-68,58,12],[-70.5,71,14.5],[-66,90,13.5],[-76,84,15.5],[-80,64,13],[-74,102,14],[-60,108,12.5],[-86,96,15],[-54,118,13],[-68,122,14.5]] as const){const k=floor(3*r());put(x,z,h,['monterey0','monterey2','pine1'][k],[.5,.46,.32][k])}
+ for(const [x,z,h] of [[-44,156,12],[-36,163,14.5],[-27,157,10.5],[-19,166,12.5],[-10,160,16.5],[-6,163,15.5],[3,170,12],[12,158,11],[19,165,13.5],[29,171,17.5],[33,161,11.5],[43,166,12.5],[52,158,14],[61,163,11.5],[66,148,12.5],[68,130,13],[66,112,11.5],[70,96,13.5]] as const){const k=h>15?0:1+floor(3*r());put(x,z,h,['monterey1','monterey2','oak0+','stone2!'][k],[.22,.46,.62,.42][k],k===2?'olive':'pine')}
  // Behind the far stand: tall pines of the gardens there.
  for(const [x,z,h] of [[-38,-96,13],[-29,-99,14.5],[-18,-97,12],[-6,-101,15],[4,-96,12.5],[14,-99,13],[24,-95,11],[34,-92,12],[43,-97,14],[54,-88,12.5],[58,-76,10],[50,-80,9]] as const){const k=floor(3.4*r());put(x,z,h,['monterey0','monterey1','stone2!','monterey2'][k],[.46,.28,.5,.42][k])}
  return list
