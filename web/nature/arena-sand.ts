@@ -25,6 +25,7 @@ import {readHole,trail} from './holes'
 import {lanes} from './treads'
 import {railBox,type RailBox} from './rail-box'
 import {lateUnderGlass} from '../light/places'
+import {combOf,lines} from './comb'
 
 // bed, prints and crumb come from tools/assets/ridden.py: sand that hoofs have gone over, worked
 // out print by print, sixteen single prints, and the crumbs of a scanned soil.
@@ -153,8 +154,8 @@ const raw=(m:T.ShaderMaterialParameters)=>new T.ShaderMaterial({depthTest:false,
 
 // The height of the sand before anybody rode there since the drag. Red: metres.
 // Green: damp sand that has been turned up.
-const plain=(rake:ReturnType<typeof harrow>,bed:Bed,box:RailBox,court:boolean)=>`
- uniform vec2 corner;uniform float even,span;uniform sampler2D sandLay,bed;varying vec2 to;${grain}
+const plain=(rake:ReturnType<typeof harrow>,bed:Bed,box:RailBox,court:boolean,seed:number)=>`
+ uniform vec2 corner;uniform float even,span;uniform sampler2D sandLay,bed;varying vec2 to;${grain}${rake.comb&&!court?combOf(rake,box,seed):''}
  void main(){
   vec2 p=corner+to*span;
   vec4 lay=texture2D(sandLay,vec2(p.x/${bed.width.toFixed(1)},(p.y-(${bed.mid.toFixed(1)}))/${bed.length.toFixed(1)})+.5);
@@ -166,6 +167,7 @@ const plain=(rake:ReturnType<typeof harrow>,bed:Bed,box:RailBox,court:boolean)=>
   ${court?'':`// The last two rounds go along the rail.
   vec2 k=abs(p-vec2(0.,${box.mid.toFixed(1)}))-vec2(${(box.half-11).toFixed(1)},${(box.long-11).toFixed(1)});float rail=11.-length(max(k,0.))-min(max(k.x,k.y),0.);
   if(rail<${(rake.width*2).toFixed(2)}+.35*(n2-.5)){s=rail;along=abs(p.x)>${(box.half-11).toFixed(1)}?p.y:p.x;}`}
+  ${rake.comb&&!court?'{vec4 c_=combOf(p,lay.r);s=c_.x;along=c_.y;}':''}
   s+=.05*(n1-.5)+.022*(n3-.5)+.012*(n4-.5);
   float tooth=s*${(1/rake.spacing).toFixed(4)},ti=floor(tooth+.5),tf=tooth-ti;
   // Some teeth dig, some only scratch, and here and there the roller closed them all.
@@ -293,7 +295,7 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture,{bed:old,prints:shapes}:Sheets){
  geo.setAttribute('place',place);geo.setAttribute('how',how);geo.setAttribute('real',real);geo.setAttribute('pull',pull)
  const corner={value:new T.Vector2()},even={value:0},span={value:wide_.span},texels_={value:wide_.texels},texel_={value:wide_.texel},steps={value:1},raw_={value:null as T.Texture|null}
  const wide=new T.WebGLRenderTarget(1024,1024,{depthBuffer:false,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8});wide.texture.name='Trodden sand'
- const ground=new T.Mesh(quad(),raw({uniforms:{corner,even,span,sandLay:{value:lay},bed:{value:old??null}},vertexShader:flat,fragmentShader:plain(rake,bed,railBox(c),court)}))
+ const ground=new T.Mesh(quad(),raw({uniforms:{corner,even,span,sandLay:{value:lay},bed:{value:old??null}},vertexShader:flat,fragmentShader:plain(rake,bed,railBox(c),court,c.circuit?.site??0)}))
  const prints=new T.Mesh(geo,raw({uniforms:{corner,span,sheet:{value:shapes??null}},vertexShader:printVertex,fragmentShader:printFragment,transparent:true,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}))
  const last=new T.Mesh(quad(),raw({uniforms:{raw_,texels:texels_,texel:texel_,steps,sun:{value:bed.sun?.clone()??new T.Vector3(0,1,0)}},vertexShader:flat,fragmentShader:settle}))
  const from={value:null as T.Texture|null},piece_=new T.Mesh(quad(),raw({uniforms:{from},vertexShader:flat,fragmentShader:cut}))
@@ -459,7 +461,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  // the rims of a hundred prints join up and the sand looks like mud that has dried and cracked.
  // A hall at night has a hundred lamps on all sides, and it is the same there. Only under the glass roof of Paris the light
  // comes from one side and every print has its shadow.
- const open=g.lamps||g.sun?1:0
+ const open=g.lamps||g.sun?1:0,comb=court?0:rake.comb,calm=comb?.4:1
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{groundColour:{value:albedo},sandLay:{value:lay},sandBase:{value:new T.Vector3(...g.base)},groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]*(g.lamps?1.16:1)))},
    ...(near?{sandNear:{value:near.relief},sandGrain:{value:crumb??null},sandWide:{value:near.wide},sandArea:{value:near.area},sandFine:{value:near.close},sandFineArea:{value:near.closeArea}}:{ridden:{value:ridden}})})
@@ -471,6 +473,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    vec2 groundSlope;float groundCavity,sheen_=0.,sandShade=1.,sandWin=0.;
    float groundHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
    float groundNoise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(groundHash(i),groundHash(i+vec2(1.,0.)),f.x),mix(groundHash(i+vec2(0.,1.)),groundHash(i+1.),f.x),f.y);}
+   ${comb?combOf(rake,box,course.circuit?.site??0):''}
   `+shader.fragmentShader.replace('#include <map_fragment>',`
    vec2 q=groundAt;float reach=length(vViewPosition),px=sqrt(length(dFdx(q))*length(dFdy(q)));
    vec4 lay=texture2D(sandLay,vec2(q.x/${n(g.width,1)},(q.y-(${n(g.mid,1)}))/${n(g.length,1)})+.5);
@@ -507,7 +510,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    }`:`
    if(worn>0.){vec4 f=texture2D(ridden,vec2(q.x,-q.y)*.25);groundSlope=vec2(1.-f.x*2.,f.y*2.-1.)*worn;groundCavity=mix(groundCavity,f.z,worn);}
    {float fresh=smoothstep(.0004,.004,abs(groundLift));groundSlope*=1.-.7*fresh;groundCavity=mix(groundCavity,.97,fresh);}`}
-   ${near&&open?'groundCavity=mix(1.,groundCavity,.52);sandShade=mix(1.,sandShade,.50);':''}
+   ${near&&open?`groundCavity=mix(1.,groundCavity,${n(Math.min(1,.52*rake.rough))});sandShade=mix(1.,sandShade,${n(Math.min(1,.50*rake.rough))});`:''}
    // The photograph gives the single grains, the ring its colour.
    vec3 photo=texture2D(groundColour,q*.62).rgb,broad=texture2D(groundColour,vec2(.8*q.x+.6*q.y,.8*q.y-.6*q.x)*.137).rgb;
    float speck=dot(photo,vec3(.3,.6,.1))/${n(mean[0]*.3+mean[1]*.6+mean[2]*.1,4)},cloud_=dot(broad,vec3(.3,.6,.1))/${n(mean[0]*.3+mean[1]*.6+mean[2]*.1,4)};
@@ -515,12 +518,12 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    // rings the ground is one calm colour from board to board: what has been ridden on shows by its prints,
    // hardly by its shade. Only what is really dark stays, the shadow under a fence and along the boards.
    {float much=dot(ring,vec3(.3,.6,.1))/dot(sandBase,vec3(.3,.6,.1)),less=1.-much;
-    ring=mix(ring/max(much,.02),sandBase,.75)*(1.-less*mix(.24,${open?'.62':'1.'},smoothstep(${open?'.72,.95':'.56,.84'},less)));}
-   diffuseColor.rgb*=groundTint*ring*mix(1.,speck,.62-.14*close)*mix(1.,cloud_,.18);
+    ring=mix(ring/max(much,.02),sandBase,.75)*(1.-less*mix(${n(.24*calm)},${open?'.62':'1.'},smoothstep(${open?'.72,.95':'.56,.84'},less)));}
+   diffuseColor.rgb*=groundTint*ring*mix(1.,speck,.62-.14*close)*mix(1.,cloud_,${n(.18*calm)});
    {
     // Each pass of the harrow lies a little differently and was driven the other way.
     vec2 way=vec2(${n(rake.x,6)},${n(rake.z,6)});float s=dot(q,way)+lay.r,turned=0.;
-    ${court?'':`vec2 k=abs(q-vec2(0.,${n(box.mid,1)}))-vec2(${n(box.half-11,1)},${n(box.long-11,1)});float rail=11.-length(max(k,0.))-min(max(k.x,k.y),0.);
+    ${comb?'vec4 comb_=combOf(q,lay.r);s=comb_.x;way=comb_.zw;':court?'':`vec2 k=abs(q-vec2(0.,${n(box.mid,1)}))-vec2(${n(box.half-11,1)},${n(box.long-11,1)});float rail=11.-length(max(k,0.))-min(max(k.x,k.y),0.);
     if(rail<${n(rake.width*2,2)}+.35*(groundNoise(q*2.7+9.)-.5)){s=rail;turned=60.;way=abs(k.x)<abs(k.y)?vec2(0.,1.):vec2(1.,0.);}`}
     float pass=s/${n(rake.width)}+turned,here=floor(pass),f=pass-here,soft=.05+px*.5;
     float rag=.16*(groundNoise(q*1.3+31.)-.5)+.05*(groundNoise(q*6.1)-.5);f+=rag;if(f<0.){f+=1.;here-=1.;}else if(f>1.){f-=1.;here+=1.;}
@@ -530,18 +533,19 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     diffuseColor.rgb*=1.+kept*${n(rake.broad)}*(.035+.085*(lane-.5)+.10*dir*dot(eye.xz,vec2(way.y,-way.x)));
     // The water cart: patches of metres, with a soft and crumbly edge.
     float wet=smoothstep(.40,.86,lay.g+.20*(patchy-.5)+.10*(groundNoise(q*11.)-.5)*(1.-smoothstep(.02,.09,px)));
-    diffuseColor.rgb*=mix(vec3(1.035,1.03,1.02),vec3(.92,.90,.87),wet*(.8+.2*lane));
+    diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.035,1.03,1.02),vec3(.92,.90,.87),wet*(.8+.2*lane)),${n(calm)});
     // The lines everybody rode turn up the damp sand below, and in front of and behind
     // the fences it lies open: dark, torn and with a ragged edge.
     float torn=smoothstep(.20,.95,lay.a+(.42*(groundNoise(q*2.1+51.)-.5)+.34*(groundNoise(q*5.7+13.)-.5))*smoothstep(.0,.25,lay.a));
     // Beside it lies what they threw out of it, dry and pale.
     float rim=smoothstep(.03,.16,lay.b)*smoothstep(.52,.22,lay.b)*smoothstep(.30,.62,patchy);
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.905,.89,.862),worn*(.62+.60*patchy))*mix(vec3(1.),vec3(.95,.94,.922),torn)*(1.+.06*rim);
+    ${comb?lines(rake,comb):''}
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.905,.89,.862),worn*(.62+.60*patchy)*${n(calm)})*mix(vec3(1.),vec3(.95,.94,.922),torn)*(1.+.06*rim);
     // Prints and clods too small to resolve still speckle the sand, at any distance.
     float level=log2(max(px*2.6,.03)),whole=floor(level),part=level-whole;
     float crumb=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.55+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.45;
     float still=${near?'mix(1.,smoothstep(.008,.05,px),sandWin)':'smoothstep(3.,14.,reach)'}*(1.-.55*smoothstep(.10,.60,px));
-    diffuseColor.rgb*=1.+(crumb-.5)*${near?'(.10+.12*worn)':'(.13+.34*worn)'}*still;
+    diffuseColor.rgb*=1.+(crumb-.5)*${near?'(.10+.12*worn)':'(.13+.34*worn)'}*${n(rake.rough*rake.rough)}*still;
     ${g.lamps?`// Sand that was watered at sunset is dark all through. White sand under white lamps is noon.
     diffuseColor.rgb*=vec3(.70,.652,.605);`:''}
     sheen_=wet;
@@ -552,7 +556,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `).replace('#include <normal_fragment_maps>',`
    ${near?`// The floor is level: beside the lens the sheet alone says which way the sand faces.
    {vec3 up_=mix(inverseTransformDirection(normal,viewMatrix),vec3(0.,1.,0.),sandWin);
-    normal=normalize(mat3(viewMatrix)*(up_-vec3(groundSlope.x,0.,groundSlope.y)*${n(soft,2)}));}`
+    normal=normalize(mat3(viewMatrix)*(up_-vec3(groundSlope.x,0.,groundSlope.y)*${n(soft*rake.rough,2)}));}`
    :'normal=normalize(normal-mat3(viewMatrix)*vec3(groundSlope.x,0.,groundSlope.y)*1.2);'}
   `).replace('#include <roughnessmap_fragment>',`
    float roughnessFactor=mix(.80,.97,groundCavity)-.12*sheen_;
@@ -570,14 +574,14 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    reflectedLight.indirectDiffuse*=mix(1.,groundCavity,.55)*1.04;
    ${g.sun&&!g.lamps?`// In the shade only the blue sky was left and the sand turned to concrete. Light goes from grain to grain before it
    // comes out, and the sunlit floor beside the shade shines into it: both give the sand its own colour back.
-   reflectedLight.indirectDiffuse*=vec3(1.10,1.01,.83);`:''}
+   reflectedLight.indirectDiffuse*=vec3(${rake.shade.map(v=>n(v,2)).join(',')});`:''}
    #ifdef STANDARD
    reflectedLight.indirectSpecular*=groundCavity*groundCavity;
    #endif
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,rake.broad,g.width,box.half,box.long,box.mid,g.lamps?1:0,g.sun?1:0,soft.toFixed(2),standard?1:0,course.night||lateUnderGlass(course)?1:0].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,rake.broad,rake.rough,rake.comb,rake.shade.join(),course.circuit?.site??0,g.width,box.half,box.long,box.mid,g.lamps?1:0,g.sun?1:0,soft.toFixed(2),standard?1:0,course.night||lateUnderGlass(course)?1:0].join('-')
  mat.needsUpdate=true
  return true
 }

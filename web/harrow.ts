@@ -44,7 +44,7 @@ const undo:Record<string,number[]>={
  newyork:[1.10,1.12,1.34],
  mexico:[1.26,1.23,1.30],
  rio:[1.05,1.07,1.19],
- shanghai:[.89,.90,.92],
+ shanghai:[.92,.87,.80],
  tokyo:[0.87,0.87,0.86],
  sydney:[1.00,0.93,0.95],
  ramatuelle:[1.21,1.28,1.59],
@@ -67,8 +67,16 @@ export const soil:Record<string,number[]>={
  sydney:[214,180,152],
  miami:[250,230,210],
  mexico:[227,180,148],
- alula:[214,206,192]
+ alula:[214,203,182]
 }
+// How rough the sand lies between two harrowings, as photographs of the ring show it from the rail: 1 is the
+// firm, fine felt of a hall. In the desert it is dry and coarse, and forty hoofs stay open in it.
+const rough:Record<string,number>={alula:2.3,sydney:1.6,tokyo:1.45,shanghai:1.3}
+// How plainly the lines of the drag stand in it, see web/nature/comb.ts. Where it is drawn, the ground is one calm tone from
+// board to board, as in the photographs, and no longer light and dark by the metre.
+const comb:Record<string,number>={shanghai:1,tokyo:.9,sydney:.85,alula:.45}
+// The colour that the open shade of a ring gives back. Under a thin white sky it is no warmer than the sun.
+const shade:Record<string,readonly number[]>={shanghai:[1.02,1,.97],tokyo:[1.04,1,.94]}
 // The surveyed colour of a place keeps its lightness and most of its hue. Seen
 // from the ring sand is far greyer than on a sunny photograph of it.
 function quartz(c:number[],site:number){
@@ -107,5 +115,5 @@ export function harrow(site:number,loose=false){
    return out
   }
  }
- return {x,z,width,spacing,frequency,phase,damp,red,green,blue,broad,tracks,drift}
+ return {x,z,width,spacing,frequency,phase,damp,red,green,blue,broad,rough:rough[stops[site].place??'']??1,comb:comb[stops[site].place??'']??0,shade:shade[stops[site].place??'']??[1.10,1.01,.83],tracks,drift}
 }
