@@ -37,8 +37,10 @@ function workFor(source:object,a:Asked){
  w={name:(url??source.constructor.name)+' '+a.wide+' '+a.high,ask:()=>{
   if(url)return later('squeeze',{...a,url:new URL(url,location.href).href})
   if(ArrayBuffer.isView(source))return later('squeeze',{...a,data:source as Uint8Array})
-  // A copy on the card. Reading it back is for the other core.
-  const c=new OffscreenCanvas(a.wide,a.high);c.getContext('2d')!.drawImage(source as CanvasImageSource,0,0);const image=c.transferToImageBitmap(),l=later('squeeze',{...a,image});image.close();return l
+  // Its numbers and no picture: another core can only look into a picture of this one while this one has a pause, and a page
+  // that builds without any let the others wait for six seconds.
+  const x=new OffscreenCanvas(a.wide,a.high).getContext('2d',{willReadFrequently:true})!;x.drawImage(source as CanvasImageSource,0,0)
+  const data=x.getImageData(0,0,a.wide,a.high).data;return later('squeeze',{...a,data,painted:true},[data.buffer])
  }}
  all.set(key,w);waiting.push(w);return w
 }

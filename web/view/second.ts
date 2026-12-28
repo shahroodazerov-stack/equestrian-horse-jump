@@ -9,7 +9,8 @@
 import {read} from '../engine/kept'
 import type {Jobs} from './second-core'
 import {pressed,type Parts} from './parts'
-type Ask=<K extends keyof Jobs>(job:K,with_:Parameters<Jobs[K]>[0])=>Later<Awaited<ReturnType<Jobs[K]>>>
+// `gives`: what is handed over and not copied. It is empty here afterwards.
+type Ask=<K extends keyof Jobs>(job:K,with_:Parameters<Jobs[K]>[0],gives?:Transferable[])=>Later<Awaited<ReturnType<Jobs[K]>>>
 export type Later<T>={
  // What the second core has made, or `own` if there is nothing. Asked for once.
  or(own:()=>Parts<T>):Parts<T>
@@ -42,13 +43,13 @@ export function second(){
  return cores??undefined
 }
 // Hands a job over and says whether somebody has taken it. `give` hears how it went.
-function hand(job:keyof Jobs,with_:unknown,give:(answer:unknown,done:boolean)=>void){
+function hand(job:keyof Jobs,with_:unknown,give:(answer:unknown,done:boolean)=>void,gives:Transferable[]=[]){
  const id=++number,all=second();if(!all)return
  // Whoever has the least to do gets it.
  const busy=(c:Worker)=>[...open.values()].filter(o=>o.at===c).length,to=all.reduce((a,b)=>busy(b)<busy(a)?b:a)
  let shared=share();if(shared&&!('grow' in shared))shared=undefined
  open.set(id,{give,shared,at:to})
- try{to.postMessage({id,job,with:with_,shared});return id}catch{open.delete(id)}
+ try{to.postMessage({id,job,with:with_,shared},gives);return id}catch{open.delete(id)}
 }
 // For a page that hears nothing: looks into the shared memory until the answer is there.
 function look(id:number){
@@ -59,9 +60,9 @@ function look(id:number){
 }
 // For what is wanted some time later, if at all: `take` gets the answer when it is there.
 export const aside=<K extends keyof Jobs>(job:K,with_:Parameters<Jobs[K]>[0],take:(answer:Awaited<ReturnType<Jobs[K]>>)=>void)=>{hand(job,with_,(a,done)=>{if(done)take(a as Awaited<ReturnType<Jobs[K]>>)})}
-export const later:Ask=(job,with_)=>{
+export const later:Ask=(job,with_,gives)=>{
  let answer:unknown,here=false,waits=true
- const id=hand(job,with_,(a,done)=>{answer=a;here=done;waits=false})
+ const id=hand(job,with_,(a,done)=>{answer=a;here=done;waits=false},gives)
  return {*or(own){
   while(id&&waits&&!pressed())yield
   if(id&&waits)look(id)

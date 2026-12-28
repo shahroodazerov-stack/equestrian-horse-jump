@@ -6,7 +6,7 @@ declare module '../engine/engine'{interface Exports{
 }}
 export type Level={data:Uint8Array,width:number,height:number}
 export type Squeezed={levels:Level[],colour:number,cover:number}
-export type Asked={wide:number,high:number,layers:number,light:boolean,turn:boolean,levels:boolean,url?:string,data?:Uint8Array,image?:ImageBitmap}
+export type Asked={wide:number,high:number,layers:number,light:boolean,turn:boolean,levels:boolean,url?:string,data?:Pixels,painted?:boolean}
 type Pixels=Uint8Array|Uint8ClampedArray
 const band=64,blocks=(w:number,h:number)=>((w+3)>>2)*((h+3)>>2)*16
 // In decibels. Above 40 the difference is said to be out of sight, and the pictures that come from an artist here have 41 and more.
@@ -47,31 +47,38 @@ export function squeezeAll(rows:(y:number,n:number)=>Pixels,wide:number,high:num
  }finally{from.free();to.free();loss.free();if(big!==from)big.free()}
  return {levels,colour,cover}
 }
+// What an open picture says, or nothing if its numbers lie in another way than one after the other.
+async function numbersOf(f:VideoFrame,a:Asked){
+ const kind=/^(RGB|BGR)[AX]$/.exec(f.format??'')?.[1];if(!kind)return
+ const all=new Uint8Array(4*a.wide*a.high);await f.copyTo(all)
+ if(kind==='BGR')for(let i=0;i<all.length;i+=4){const b=all[i];all[i]=all[i+2];all[i+2]=b}
+ if(f.format!.endsWith('X'))for(let i=3;i<all.length;i+=4)all[i]=255
+ return all
+}
 // The rows of a file or of a painted picture, the way three hands them to the card: colour is not multiplied with its cover.
+// No canvas: a picture that is drawn on one here waits for the page, and a page that builds without a pause let a sky wait for five seconds.
 async function pixels(a:Asked):Promise<((y:number,n:number)=>Pixels)|undefined>{
- if(a.data)return (y,n)=>a.data!.subarray(4*a.wide*y,4*a.wide*(y+n))
- let image:CanvasImageSource|undefined=a.image
+ let all:Pixels|undefined=a.data
  if(a.url){
   const r=await fetch(a.url);if(!r.ok)return
   const file=await r.arrayBuffer(),decoder=new ImageDecoder({data:file,type:'image/webp',colorSpaceConversion:'none',premultiplyAlpha:'none'} as ImageDecoderInit),f=(await decoder.decode()).image
   if(f.displayWidth!==a.wide||f.displayHeight!==a.high)return
-  if(/^(RGBA|BGRA)$/.test(f.format??'')){
-   const all=new Uint8Array(4*a.wide*a.high);await f.copyTo(all);if(f.format==='BGRA')for(let i=0;i<all.length;i+=4){const b=all[i];all[i]=all[i+2];all[i+2]=b}
-   f.close();return (y,n)=>all.subarray(4*a.wide*y,4*a.wide*(y+n))
+  all=await numbersOf(f,a);const holes=/A/.test(f.format??'A');f.close();decoder.close()
+  if(!all){
+   if(holes)return
+   // As it is, such a frame gets its colours in a coarser way than the picture of a page has them.
+   const image=await createImageBitmap(new Blob([file],{type:'image/webp'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'}),whole=new VideoFrame(image,{timestamp:0});image.close()
+   all=await numbersOf(whole,a);whole.close()
   }
-  const holes=/A/.test(f.format??'A');f.close();if(holes)return
-  // Drawn, such a frame gets its colours in a coarser way than the picture of a page has them.
-  image=await createImageBitmap(new Blob([file],{type:'image/webp'}),{colorSpaceConversion:'none',premultiplyAlpha:'none'})
  }
- const c=new OffscreenCanvas(a.wide,a.high),x=c.getContext('2d',{willReadFrequently:true})!;x.drawImage(image!,0,0);(image as ImageBitmap).close()
- return (y,n)=>x.getImageData(0,y,a.wide,n).data
+ return all&&((y,n)=>all.subarray(4*a.wide*y,4*a.wide*(y+n)))
 }
 export async function squeezeThere(a:Asked):Promise<Squeezed|undefined>{
  const rows=await pixels(a);if(!rows)return
  const {wide,high}=a
  // Turned over, so that the first row is the lowest, because no card turns blocks round.
  const turned=(y:number,n:number)=>{const from=rows(high-y-n,n),to=new Uint8Array(from.length);for(let i=0;i<n;i++)to.set(from.subarray(4*wide*i,4*wide*(i+1)),4*wide*(n-1-i));return to}
- if(!a.layers)return squeezeAll(a.turn?turned:rows,wide,high,a.light,a.levels,!!a.image)
+ if(!a.layers)return squeezeAll(a.turn?turned:rows,wide,high,a.light,a.levels,a.painted)
  // Sheets that lie one behind the other: for the card each level holds all of them.
  let all:Squeezed|undefined
  for(let k=0;k<a.layers;k++){
