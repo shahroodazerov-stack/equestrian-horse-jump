@@ -7,7 +7,7 @@ import type {Print} from '../parts'
 import {boardsAt,letter,paintBoard} from '../sponsors'
 import {paint} from '../surfaces'
 import {bleacher,deck} from './bleacher'
-import {chairs,table} from './furniture'
+import {chairs,plainChairs,table} from './furniture'
 import {lot} from './garden'
 import {alloy,pavilion} from './pavilion'
 import type {Stage} from './stage'
@@ -31,7 +31,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string){
  const dine=(x:number,z:number,y:number,n=6,full=.8)=>{const turn=lot(x,z)*6;tables.push([x,y,z,turn,1]);for(let i=0;i<n;i++){const a=turn+i*2*PI/n+.12*(lot(i,x)-.5),r=1.02+.1*lot(i,z);seats.push([x+r*sin(a),y,z+r*cos(a),a+PI,1]);if(lot(x+i,z,2)<full&&(!low||i%2))k.person(x+r*sin(a),y,z+r*cos(a),true,a+PI)}}
  return {names,show,plain,dine,
   // Plants along a railing, tables and chairs are set down at the end, all at once.
-  end(){stamp(s,'Tables',table,tables,{open:k.under});stamp(s,'Chairs',chairs,seats,{open:k.under})},
+  end(){stamp(s,'Tables',table,tables,{open:k.under});stamp(s,'Chairs',s.low?plainChairs:chairs,seats,{open:k.under})},
   // Benches of planks with printed cloth behind the last row; `net` puts a light net on frames over them. Looks to +x with side -1.
   stand(o:{side:1|-1,at:number,z:number,long:number,rows?:number,first?:number,up?:number,net?:boolean,rail?:boolean,yaw?:number,full?:number,free?:readonly (readonly [number,number,number])[]}){
    const rows=o.rows??8,first=o.first??.42,up=o.up??.3,back=.78,yaw=o.yaw??-o.side*PI/2,x=o.yaw===undefined?o.side*o.at:o.at;bleacher(k,{x,z:o.z,yaw,long:o.long,rows,first,up,back,blocks:2,aisle:1.2,full:o.full??.93,rail:0xa7adb0,free:o.free??[],frontRail:o.rail??first>.8})

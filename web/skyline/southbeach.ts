@@ -29,7 +29,7 @@ function setai(k:Kit){
  s.strut([-191,118,140],[-191,126,140],.12,glass,0xd8d8d4);s.lamp(-191,126.4,140,0xff2a14,2.4,1,.8);s.lamp(-212,115,132,0xff2a14,2,1,.7)
 }
 export const plan:Plan=low=>{
- const k=new Kit(low);k.plain=true;k.back=[-104,262];k.clear=.5;k.tone=1.05;k.shade=2.3;k.dry=true;const rows=plan_ as Row[]
+ const k=new Kit(low);k.plain=true;k.back=[-104,262];k.clear=.2;k.tone=1.05;k.shade=2.3;k.dry=true;const rows=plan_ as Row[]
  // The slabs of the balconies stand out from the bands of glass on whatever is near enough to show it.
  if(!low)for(const [kind,colour,,foot,roof,d,own,...xz] of rows){if(kind!==2||d>720||roof<40)continue;const q:XZ[]=[];for(let i=0;i<xz.length;i+=2)q.push([xz[i]*.5,xz[i+1]*.5]);const s=new Site(k,0,0,0,'balconies '+own),f=k.skin({form:4,wall:colour,storey:3,bay:5,wide:3,tall:2,aged:.3}),o=grown(q,()=>1.1);for(let y=foot*.5+6.6;y<roof*.5-1;y+=3.8){s.tube(o,o,y-.26,y,f,part.plain,stained(colour,1.02));s.tube(o,o,y,y+1,f,part.plain,stained(0xaebabb,.96))}}
  raised(k,rows,low,true);setai(k)
@@ -40,7 +40,7 @@ export const plan:Plan=low=>{
  const Q=new Site(k,-252,250,-.13,'Shore Club');Q.box(-13,13,-11,11,0,73.5,k.skin({form:2,wall:0xf0eee8,trim:0xdcdad2,glass:0x4d636a,storey:3.35,bay:3.2,wide:2.2,tall:1.7,sill:.7,reveal:.35,foot:20,use:1,lit:.2,aged:.3}));Q.lump(-9,13,-8,8,73.5,77,w,0xf0eee8);for(const u of [-12.6,-6,0])Q.lump(u-.4,u+.4,-10.6,-9.8,73.5,80,w,0xf2f0ea);Q.lump(-13,.6,-10.8,-9.6,79.2,80.2,w,0xf2f0ea)
  const L=new Site(k,-155,806,0,'Loews');L.lump(-6,6,-5,5,57,63,w,0xe9dfca);L.lump(-3.4,3.4,-3.4,3.4,63,69,w,0xeee5d2);L.round(0,0,[[2.6,69],[2.6,72],[1.2,74],[.25,75],[.1,84]],low?6:8,w,0xc9c4b4)
  // The towers at South Pointe are three kilometres off. They stand here at half that way and half that size.
- const far=(px:number,H:number,W:number,c:number)=>{const a=.179+Math.atan((800-px)/692)*-1,d=1330,x=-7.3-d*Math.sin(a),z=-32.5+d*Math.cos(a),q=new Site(k,x,z,a,'South Pointe '+px);q.box(-W/2,W/2,-9,9,0,H,k.skin({form:2,wall:c,storey:1.8,bay:2.4,wide:2,tall:1.1,sill:.3,reveal:.1,away:1500,aged:.2}))};far(640,56,22,0xb9c3c6);far(652,41,18,0xc6c8c4)
+ const far=(px:number,H:number,W:number,c:number)=>{const a=.179+Math.atan((800-px)/692)*-1,d=1330,x=-7.3-d*Math.sin(a),z=-32.5+d*Math.cos(a),q=new Site(k,x,z,a,'South Pointe '+px);q.box(-W/2,W/2,-9,9,0,H,k.skin({form:1,wall:c,shine:.03,storey:1.8,bay:2.4,wide:1.5,tall:.9,sill:.3,reveal:.1,away:700,aged:.2}))};far(640,56,22,0xb9c3c6);far(652,41,18,0xc6c8c4)
  return k
 }
 export const buildings=new Set((plan_ as Row[]).map(r=>r[6])).size+1

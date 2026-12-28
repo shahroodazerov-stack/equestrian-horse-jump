@@ -12,16 +12,17 @@ const mixed=(a:number,b:number,t:number)=>[16,8,0].reduce((v,q)=>v|Math.round((a
 // Two miles of air take the warmth out of brick and limestone, but a black tower stays black beside a white one: the grey
 // blue of the harbour as light as the wall itself.
 const aired=(c:number)=>{const l=.3*(c>>16&255)+.59*(c>>8&255)+.11*(c&255),q=(f:number)=>min(255,Math.round(l*f));return mixed(c,q(.93)<<16|q(1.01)<<8|q(1.15),(c>>16&255)>(c&255)?.72:.3)}
-// `pale`: a town that is painted white every other year, and its roofs with it.
+// `pale`: a town that is painted white every other year, and its roofs with it. Its balconies are too deep to let one see the sky in
+// the glass, so from far away it is wall with holes in it.
 export function raised(k:Kit,rows:readonly Row[],low:boolean,pale=false){
  const skins=new Map<string,number>()
  for(const [kind,paint_,top,foot,roof,d,own,...xz] of rows){
-  const colour=pale?mixed(paint_,0xf6f4ef,.45):d>1500?aired(paint_):paint_,form=forms[kind%10],shape=floor(kind/10),y0=foot/2,y1=roof/2,h=y1-y0,r=(n:number)=>luck(own,n)
+  const colour=pale?mixed(paint_,0xf6f4ef,.45):d>1500?aired(paint_):paint_,form=pale&&d>760&&kind%10===2?1:forms[kind%10],shape=floor(kind/10),y0=foot/2,y1=roof/2,h=y1-y0,r=(n:number)=>luck(own,n)
   if(low&&(d>3400||h<24&&d>1900))continue
   const all:[number,number][]=[];for(let i=0;i<xz.length;i+=2)all.push([xz[i]/2,xz[i+1]/2])
   const [cx,cz]=all.reduce((a,b)=>[a[0]+b[0]/all.length,a[1]+b[1]/all.length],[0,0]),p=all.map(([x,z]):[number,number]=>[x-cx,z-cz]),span=max(...p.map(q=>hypot(...q))),old=form<2,site=new Site(k,cx,cz,0,'map '+own)
   // A storey, a bay and what is behind the panes: from the time in which such a wall was built. The parts of one house share it.
-  const id=[own,form,colour,y0>40?1:0].join(),w=skins.get(id)??k.skin({form,wall:stained(colour,pale?.98:.80),trim:stained(colour,pale?.90:form===3?.86:.74),glass:pale?[0x4d636a,0x586b70,0x47585e][floor(3*r(3))]:form===3?stained(colour,.42+.12*r(3)):[0x2b3238,0x333b40,0x262a2d][floor(3*r(3))],shine:form===3?.10+.07*r(4):form===2?.14:.07,
+  const id=[own,form,colour,y0>40?1:0].join(),w=skins.get(id)??k.skin({form,wall:stained(colour,pale?.98:.80),trim:stained(colour,pale?.90:form===3?.86:.74),glass:pale?[0x4d636a,0x586b70,0x47585e][floor(3*r(3))]:form===3?stained(colour,.42+.12*r(3)):[0x2b3238,0x333b40,0x262a2d][floor(3*r(3))],shine:pale?.05:form===3?.10+.07*r(4):form===2?.14:.07,
    storey:form===3?3.95:old?3.5+.4*r(1):3.8,bay:form===3?1.55:form===1?2.6+.8*r(2):form===2?6:2.7+.9*r(2),wide:form===3?1.46:form===1?1.4+.3*r(5):form===2?5.6:1.35+.4*r(5),tall:form===3?3:form===2?2:1.95,sill:form===3?.5:.85,reveal:form===3?.04:old?.34:.18,foot:y0>40?0:old?7:9,seed:r(7),
    use:old&&h<110&&r(8)<.45?1:0,lit:.14+.14*r(9),warm:old?3+.6*r(6):4,blinds:pale?.5:old?.4:.25,aged:pale?.2+.25*r(3):old?.55+.4*r(3):.15,plant:form===3&&h>150?24:0})
   skins.set(id,w)
@@ -37,7 +38,7 @@ export function raised(k:Kit,rows:readonly Row[],low:boolean,pale=false){
   const q=pale?.22+.14*r(11):.42+.24*r(11),up=pale?2.6+1.6*r(12):3.5+4*r(12),house=p.map(([x,z]):[number,number]=>[x*q+(r(13)-.5)*3,z*q]),grey=pale?stained(colour,.93):old?stained(colour,.82):[0x6b7072,0x8b8d8a,0x55595b][floor(3*r(14))]
   site.tube(house,house,y1-.2,y1+up,w,part.plain,grey);if(span>14)site.lump(-2.2,2.6,-2,2,y1+up,y1+up+2.6,w,stained(grey,.9))
   if(d<2600)clutter(site,span*.8,span*.8,y1,w,own,3)
-  if(old&&h<130&&r(15)<.6)tank(site,(r(16)-.5)*span*.7,(r(17)-.5)*span*.5,y1,.9+.35*r(18),w,true)
+  if(old&&!pale&&h<130&&r(15)<.6)tank(site,(r(16)-.5)*span*.7,(r(17)-.5)*span*.5,y1,.9+.35*r(18),w,true)
   if(h>140&&r(19)<.4)mast(site,0,0,y1+up,16+26*r(20),.7,w)
   if(h>110)site.lamp(0,y1+up+1,0,0xff2a14,2.4,1,.8)
  }
