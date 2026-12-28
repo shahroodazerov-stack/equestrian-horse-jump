@@ -8,6 +8,7 @@ import type {Person} from '../crowd'
 import {rand} from '../mesh'
 import {attendance} from '../season'
 import {stature} from './crowd-bodies'
+import type {ScanName,Wear} from './crowd-scans'
 import {flagged,mirrored,others} from './crowd-rest'
 import {dressedUp,logeCloth,looks,settledAt} from './crowd-loge'
 import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,pale,placeOf,railKit,seatedKit,standingKit,warmth,wool} from './crowd-wardrobe'
@@ -25,7 +26,9 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  waves?:'linen'|'scarf'|'phone',gear?:number,wait?:number,dye?:number,shares?:number,dry?:boolean,under?:Guest,
  // People with a job (crowd-jobs.ts): which, the figure that plays them, and where a spare rail lies.
  // `has`: sits on her case, keeps a cooler ready, or talks to the one beside.
- job?:string,figure?:string,rail?:number,has?:'case'|'cooler'|'talk'|'seat',
+ job?:string,figure?:string,rail?:number,
+ // Whoever was scanned from life (crowd-scans.ts): which of them, what they have on, and the two colours of a cap.
+ scan?:ScanName,wears?:Wear[],hat?:[number,number],hatted?:boolean,mane?:number,has?:'case'|'cooler'|'talk'|'seat',
  // On the way somewhere: sets the place for a time, how far through the step, and how much of a walk it is.
  walk?:(now:number,home?:number)=>void,step?:number,going?:number,
  // How far one of the ring crew bends down for a rail (crowd-crew.ts).
