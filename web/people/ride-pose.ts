@@ -34,6 +34,7 @@ import {patAt} from './ride-pat'
 import {actOf,clasp,earned,nothing,smiles,type Asked} from './ride-moments'
 import {leftBehind} from './ride-left'
 import {byHimself,closes,down as sunk,foldsBy,goes,heels,seen,stays,tips,tucks,waitsBy,waveOf} from './ride-shape'
+import {engineStirrup} from '../engine/stirrup'
 import {ironsAt,joltAt} from './ride-jolt'
 import {coatOf,fistsOf} from './ride-fists'
 import {ARM,PATS,leansFor,nearFor,touchAt,type Touch} from './ride-touch'
@@ -200,17 +201,34 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
  // How long the leather is, from the bar to the eye of the iron in the quiet seat.
  const calmEye=[0,1].map(j=>person.eyelet[j].clone().applyAxisAngle(V(0,0,1),STAND).add(V(iron[0],iron[1],sx[j]*iron[2])))
  const LEATHER=Math.hypot(calmEye[1].x-BAR[0],calmEye[1].y-BAR[1],calmEye[1].z-flank(BAR[0],BAR[1]))
+ // With the engine it has its own weight, engine/soft/stirrup.h. As long as it is seen picture after picture it goes on from the last one. The first
+ // one, and all of them without the engine, are drawn by hangIron.
+ const loose_=[0,1].map(()=>({iron:undefined as ReturnType<typeof engineStirrup>,tried:false,clock:-9,runs:false,world:new Matrix4(),eye:V(),turn:new Quaternion()}))
+ function swings(j:number,eye:Vector3,q:Quaternion,since:number,spine:Matrix4,t:number){
+  const l=loose_[j];if(!l.tried){l.tried=true;l.iron=engineStirrup();l.iron?.fit(V(BAR[0],BAR[1],sx[j]*(flank(BAR[0],BAR[1])-.01)),LEATHER,.125,-sx[j]*1.30,(x,y)=>flank(x,y)+.012)}
+  const {iron}=l;if(!iron)return
+  const dt=t-l.clock,world=home.compose(root.position,root.quaternion,unit).multiply(spine),ground=()=>xc?terrain(root.position.x,-root.position.z):0
+  if(dt===0&&l.runs)iron.show(eye,q)
+  else if(dt>0&&dt<.12){
+   if(!l.runs){iron.ribs(0,l.world,ground());iron.ribs(1,world,ground());iron.begin(l.eye,l.turn,dt,since<.2?.9:0);l.runs=true}else iron.ribs(1,world,ground())
+   iron.step(dt);iron.show(eye,q)
+  }else l.runs=false
+  if(dt)l.world.copy(world);l.eye.copy(eye);l.turn.copy(q);l.clock=t
+ }
  // The empty iron hangs plumb from the bar and swings: once with the stride, and in its
  // own slow beat after the kick with which the boot left it. The horse's side is hard.
  // eye is where the boot has it and becomes where it hangs, in the frame of the ribs.
- function hangIron(j:number,eye:Vector3,boot:Quaternion,gone:number,since:number,phase:number,active:number,pitch:number,spine:Matrix4){
+ function hangIron(j:number,eye:Vector3,boot:Quaternion,gone:number,since:number,phase:number,active:number,pitch:number,spine:Matrix4,t:number){
   const side=sx[j],own=Math.exp(-since/1.1)*sin(4.25*since+.4),fore=.30*active*sin(phase+2.5+.3*j)+.40*own-pitch
   const beat=sin(phase+.9),out=.10*active*Math.abs(beat)+.20*Math.abs(Math.exp(-since/.8)*sin(3.6*since))
   const at=V(BAR[0]+LEATHER*sin(fore)*cos(out),BAR[1]-LEATHER*cos(fore)*cos(out),0);at.z=Math.max(flank(at.x,at.y),flank(at.x+.08*sin(fore),at.y-.08),flank(at.x+.14*sin(fore),at.y-.14)-.03)+.028+LEATHER*sin(out)*.62
-  eye.lerp(at.setZ(at.z*side),gone)
+  at.z*=side
   // It turns flat against the side and rattles when it knocks.
   const rattle=.30*active*Math.exp(-6*Math.abs(beat))*sin(3*phase)
-  const q=new Quaternion().setFromEuler(new Euler(side*(-.10-.9*out),-side*(1.30+rattle),fore+.12*active*sin(phase+1.7),'ZXY')).premultiply(new Quaternion().setFromRotationMatrix(spine))
+  const q=new Quaternion().setFromEuler(new Euler(side*(-.10-.9*out),-side*(1.30+rattle),fore+.12*active*sin(phase+1.7),'ZXY')),own_=new Quaternion().setFromRotationMatrix(spine)
+  // In the picture in which the boot leaves it, it is still where the boot was.
+  if(since<.1&&loose_[j].clock<t-.12){at.copy(eye);q.copy(boot).premultiply(own_.clone().invert())}
+  swings(j,at,q,since,spine,t);q.premultiply(own_);eye.lerp(at,gone)
   person.iron(j,irons[j]=new Matrix4().makeRotationFromQuaternion(q.slerp(boot,1-gone)).setPosition(apply(eye,spine)))
  }
  function ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave,form,spine,neckM,headM}:Moment){
@@ -470,7 +488,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // Where a hand that has nothing to do lies on it.
    if(act?.hands[j].lap){const along=knee.clone().sub(hip).normalize(),up=V(0,1,0);laps[j]=hip.clone().lerp(knee,LAP[0]).addScaledVector(up.addScaledVector(along,-up.dot(along)).normalize(),LAP[1]+(act.hands[j].over??0)).add(V(0,0,side*LAP[2]))}
    const eye=person.eyelet[j].clone().applyQuaternion(shoe.quaternion).add(heel).applyMatrix4(inverse)
-   if(gone)hangIron(j,eye,shoe.quaternion,gone,free![j].since,phase,active*(air?.4:1),pitch,spine);else person.iron(j,irons[j]=undefined)
+   if(gone)hangIron(j,eye,shoe.quaternion,gone,free![j].since,phase,active*(air?.4:1),pitch,spine,t);else person.iron(j,irons[j]=undefined)
    // A leather is as long as it is. When the boot comes up it bulges.
    const spareLeather=j_||does||gone?Math.max(0,LEATHER**2-(eye.x-BAR[0])**2-(eye.y-BAR[1])**2-(Math.abs(eye.z)-flank(BAR[0],BAR[1]))**2):0,bulge=Math.sqrt(.375*spareLeather)*.8*(1-.6*gone)
    const top=flank(BAR[0],BAR[1])-.018

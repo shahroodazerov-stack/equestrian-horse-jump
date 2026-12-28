@@ -48,33 +48,44 @@ export function plainShade(m:T.InstancedMesh,plain:T.BufferAttribute){
 // a twin of their own, as plain as may be, with the rows that can throw a shadow into them: the near map the first of these.
 // `plain`: rows that never take the first form.
 type Form={g:T.BufferGeometry,from?:number,to:number}
+// All of them would choose anew in the same picture, because he passes all of them at the same speed. So one does it at a time,
+// and the others wait for the pictures after it, by two metres at most. Asked by whoever chooses by the place of the lens, each
+// with the metres after which it is his turn; `busy` when somebody has chosen in this picture already.
+export function due(last:T.Vector3,eye:T.Vector3,every:number,busy=false){
+ const far=(eye.x-last.x)**2+(eye.y-last.y)**2+(eye.z-last.z)**2,wait=busy?every+Math.min(2,.2+.6*every):every
+ return far>=wait*wait
+}
 const stride_=8,edge=stride_+2
 export function nearRows(root:T.Object3D,mat:T.Material,at:readonly T.Matrix4[],name:string,forms:readonly Form[],shade?:{g:T.BufferGeometry,to:number,near:number},tones?:readonly T.Color[],plain?:readonly boolean[]){
  if(!at.length)return
  const all=new Float32Array(16*at.length),last=new T.Vector3(Infinity,0,0);at.forEach((q,i)=>q.toArray(all,16*i))
  const make=(g:T.BufferGeometry,most:number)=>{const o=new T.InstancedMesh(g,mat,most);o.name=name;o.boundingSphere=new T.Sphere();o.instanceMatrix.setUsage(T.DynamicDrawUsage);if(tones)o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(3*most),3);g.computeBoundingSphere();root.add(o);return o}
- const fill=(o:T.InstancedMesh,from:number,to:number,eye:T.Vector3,n:number,own?:readonly boolean[])=>{
+ const away=new Float32Array(at.length)
+ const fill=(o:T.InstancedMesh,from:number,to:number,n:number,own?:readonly boolean[])=>{
   const a=o.instanceMatrix.array,c=o.instanceColor?.array
-  for(let i=0;i<at.length;i++){const e=Math.hypot(all[16*i+12]-eye.x,all[16*i+14]-eye.z),d=own?.[i]?Math.max(e,forms[0].to):e;if(d<from||d>=to)continue
+  for(let i=0;i<at.length;i++){const e=away[i],d=own?.[i]?Math.max(e,forms[0].to):e;if(d<from||d>=to)continue
    for(let j=0;j<16;j++)a[16*n+j]=all[16*i+j];if(c&&tones){c[3*n]=tones[i].r;c[3*n+1]=tones[i].g;c[3*n+2]=tones[i].b}n++}
   return n}
  const sent=(o:T.InstancedMesh,n:number,eye:T.Vector3,to:number)=>{o.count=n;o.visible=n>0;o.boundingSphere!.set(eye,to+20);for(const l of [o.instanceMatrix,o.instanceColor])if(l&&n){l.clearUpdateRanges();l.addUpdateRange(0,n*l.itemSize);l.needsUpdate=true}}
  const shown=forms.map(f=>{const o=make(f.g,at.length);o.receiveShadow=true;o.userData.cell=o.userData.noShadow=true;return {o,f}}),cast=shade&&make(shade.g,at.length)
  let near=0,wide=0
  if(cast){cast.name+=' · shade';cast.castShadow=true;cast.userData.castFar=true;cast.onBeforeRender=()=>{cast.count=0};shadowOnly(cast);cast.onBeforeShadow=(_r,_o,_eye,map)=>{const box=map as T.OrthographicCamera;cast.count=box.right-box.left<40?near:wide}}
- const select=(eye:T.Vector3)=>{
-  if(Math.hypot(eye.x-last.x,eye.z-last.z)<stride_)return
-  last.copy(eye);for(const {o,f} of shown)sent(o,fill(o,f.from??-1,f.to+(f.to>200?edge:0),eye,0,plain),eye,f.to)
-  if(cast&&shade){near=fill(cast,-1,shade.near+edge,eye,0);wide=fill(cast,shade.near+edge,shade.to+edge,eye,near);sent(cast,wide,eye,shade.to)}
+ const select=(eye:T.Vector3,busy=false)=>{
+  if(!due(last,eye,stride_,busy))return false
+  last.copy(eye);for(let i=0;i<away.length;i++)away[i]=Math.sqrt((all[16*i+12]-eye.x)**2+(all[16*i+14]-eye.z)**2)
+  for(const {o,f} of shown)sent(o,fill(o,f.from??-1,f.to+(f.to>200?edge:0),0,plain),eye,f.to)
+  if(cast&&shade){near=fill(cast,-1,shade.near+edge,0);wide=fill(cast,shade.near+edge,shade.to+edge,near);sent(cast,wide,eye,shade.to)}
+  return true
  }
  ;(shown[0].o.userData as {select?:typeof select}).select=select
 }
 // Hide what is farther than its own limit. Returns the test for one place of the lens.
-// `userData.select` is for things that choose their own form by the place of the lens (web/nature/props.ts).
+// `userData.select` is for things that choose their own form by the place of the lens (web/nature/props.ts). It says when it did.
 // A long lens brings things closer: `focal` is element 5 of its projection, `wide` that of the camera that rides along.
 // `instead` names a finer mesh of the same thing, added before this one: only one of the two is drawn.
 const wide=2.36
 export function sight(root:T.Object3D){
- const list:T.Mesh[]=[],own:((from:T.Vector3)=>void)[]=[];root.traverse(o=>{if(o.userData.far)list.push(o as T.Mesh);if(o.userData.select)own.push(o.userData.select)})
- return (from:T.Vector3,focal=wide)=>{const near=Math.max(.35,Math.min(1,wide/focal));for(const f of own)f(from);for(const o of list){const b=(o as T.InstancedMesh).boundingSphere??o.geometry.boundingSphere!;o.visible=!!o.userData.fresh||(middle.copy(b.center).distanceTo(from)-b.radius)*near<o.userData.far*(o.visible?1.04:1)&&!(o.userData.instead as T.Object3D|undefined)?.visible}}
+ const list:T.Mesh[]=[],own:((from:T.Vector3,busy:boolean)=>boolean|void)[]=[];root.traverse(o=>{if(o.userData.far)list.push(o as T.Mesh);if(o.userData.select)own.push(o.userData.select)})
+ return (from:T.Vector3,focal=wide)=>{const near=Math.max(.35,Math.min(1,wide/focal));let busy=false;for(const f of own)if(f(from,busy))busy=true
+  for(const o of list){const b=(o as T.InstancedMesh).boundingSphere??o.geometry.boundingSphere!;o.visible=!!o.userData.fresh||(middle.copy(b.center).distanceTo(from)-b.radius)*near<o.userData.far*(o.visible?1.04:1)&&!(o.userData.instead as T.Object3D|undefined)?.visible}}
 }
