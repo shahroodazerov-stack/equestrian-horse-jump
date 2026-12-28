@@ -213,7 +213,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,hands,sleeve});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
  const worn_=wears.map(w=>w[0]),hisCoat=ownCoat(suit,cut.userData.apart as ()=>T.BufferGeometry),lifted=raising(suit,worn_,[fit.shoulderL,fit.shoulderR],bones,hisCoat)
  const bent_=bending(suit,worn_,[{shoulder:fit.shoulderL,elbow:fit.elbowL,wrist:fit.wristL},{shoulder:fit.shoulderR,elbow:fit.elbowR,wrist:fit.wristR}],bones,hisCoat,()=>cut.userData.close===true,low),skirts_=laid(suit,worn_,bones,hisCoat,()=>cut.userData.close===true,low)
- const fromSaddle=sleeves(folds,{tone:xc?silk:coat,cloth:xc?'knit':home?'silk':'wool',second:xc?hoop:undefined,pipe:!xc&&kit.piping==='piped'?ink(kit.pipe):undefined,stud:studs[kit.buttons]},low,V(fit.elbowR).distanceTo(V(fit.wristR)));fromSaddle.root.userData.saddle=true;root.add(fromSaddle.root)
+ const fromSaddle=sleeves(folds,{tone:xc?silk:coat,cloth:xc?'knit':home?'silk':'wool',second:xc?hoop:undefined,pipe:!xc&&kit.piping==='piped'?ink(kit.pipe):undefined,stud:studs[kit.buttons]},low,V(fit.elbowR).distanceTo(V(fit.wristR)));fromSaddle.root.userData.saddle=true;fromSaddle.root.visible=false;root.add(fromSaddle.root)
  // Across country everybody rides against the clock, and has it on the left arm.
  const clock=xc?stopwatch(hoop.clone().lerp(silk,.35),low):undefined,wrist_=V(fit.wristL),fore_=V(fit.elbowL).sub(wrist_).normalize()
  const onArm=clock&&(()=>{
@@ -347,7 +347,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
    // The skirts of the coat swing from the small of the back.
    // When he folds the cloth runs up over the seat and is drawn together there: rise, left and right.
    {const up=life.rise?.[i]??0;A.makeRotationZ(life.swing*(1+.12*a.k)).setPosition(0,0,0);if(up)A.multiply(B.makeScale(1+.05*up,1-up,1+.10*up))}n.set(-.07,.09,0);n2.copy(n).applyMatrix4(A);A.setPosition(n.sub(n2));set(at['Tail'+S],B.multiplyMatrices(pelvis,A))
-  });falling(coat_,crooked,raised_);if(!bare.value)skirts_(life.stood)
+  });falling(coat_,crooked,raised_);if(!bare.value){skirts_(life.stood);hisCoat.rest(bones)}
   if(dressage&&tailed)layTails(tailed,bones,own.indexOf('TailL1'),life.tails??{lift:[0,0],wind:0,swing:0,beat:0})
   look(crown,life)
  }

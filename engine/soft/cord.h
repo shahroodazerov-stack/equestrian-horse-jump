@@ -37,7 +37,7 @@ class Cord {
   explicit Cord(Allocator& from) : keep_(from) {}
 
  private:
-  void collide(const Around& around, f32 from, f32 to);
+  void collide(const Around& around, f32 h, f32 from, f32 to);
   void turn();
 
   anim::Keeper keep_;

@@ -58,6 +58,12 @@ struct Coat {
   i8* up;      // the places and slopes of the whole suit, as they are uploaded
   Frame* bone; // where the bones are, sixteen numbers each on the way in
   f32* in;
+  // What is to be done in this picture, all of it in one errand: one shoulder or both, and the skirts.
+  struct Raised {
+    Sleeve* joint;
+    f32 much;
+  } raised[2];
+  int joints = 0;
 };
 Coat* coatMake(Allocator& from, int count, int bones);
 Skirts* skirtsMake(Coat&, int coat, int legs, int clothFaces, int legFaces);
