@@ -31,7 +31,7 @@ const dresses:Record<string,Dress>={
  // August in London: as many black and navy dresses as white shirts, and one in four in a print, pink, sky, lilac or green.
  chelsea:{most:[chalk,navy,powder,ink,chalk,denim,sky,linen,midnight],some:[petal,sky,peony,lavender,pistachio,royal,blush,mint,aqua,mallow,straw,steel],rare:[red,coral,teal,bottle,fuchsia,lemon,tomato,sun],share:[.52,.36,.12],white:.36,linens:[0xe5e3db,0xf0efeb,0xdfe5ea,0xeee9df,0xead6d2,0xe4e4e2]},
  // The coast in the second week of June, when the wind still comes from the sea: navy and black over white, jeans, and red here and there.
- atlantique:{most:[navy,chalk,denim,chalk,ink,blush,midnight,powder],some:[chalk,powder,red,steel,royal,chalk,coral,sky],rare:[coral,royal,tomato,lemon,bottle],share:[.56,.36,.08],white:.30},
+ atlantique:{most:[navy,chalk,denim,chalk,ink,blush,midnight,powder],some:[chalk,powder,red,steel,ink,chalk,coral,bottle],rare:[coral,royal,tomato,lemon,bottle],share:[.56,.36,.08],white:.30},
  // A Grand Prix indoors in December. Two thirds of the hall is black, navy and charcoal and one with the dark of the
  // seats. What one sees from the ring are the faces, and one in four in a white shirt, ivory or pale rose.
  gala:{most:[soot,soot,smoke,midnight,ink,soot,coal,cocoa,midnight,ink],some:[ivory,chalk,claret,blush,taupe,ivory,camel,chalk,steel,powder],rare:[red,blush,red,rose,royal],share:[.76,.22,.02],white:.24,calm:.42},

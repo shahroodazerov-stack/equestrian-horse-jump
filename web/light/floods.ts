@@ -16,7 +16,9 @@ const mast=(x:number,z:number,h:number,tx:number,tz:number,share=1,kelvin=5600,.
 export const floods:Record<string,Floods>={
  // Eight masts of 27 m round the International Arena, from the air and from pictures of its Saturday nights. The two behind
  // the hall do most, since the cameras stand under its roof. Their lamps have been changed at different times: some are a little greener.
- wellington:{plants:[.52,.55,.62],leaf:[.72,.66,.25],key:2,rim:6,strength:[6.0,3.7],ground:1.6,wood:[.42,46],beam:48,field:86,sand:[.66,.655,.615],aim:[.58,1.25],open:.64,white:.84,list:[
+ wellington:{plants:[.52,.55,.62],leaf:[.72,.66,.25],key:2,rim:6,strength:[6.0,3.7],ground:1.6,wood:[.42,46],beam:48,field:86,sand:[.66,.655,.615],aim:[.58,1.25],open:.64,white:.84,
+  // Under the rafters of Central Park, over the tables.
+  near:([[-61.5,-5.4],[-61.5,1.8],[-69,-5.4],[-69,1.8],[-76.6,-5],[-76.6,1.4]] as const).map(([x,z])=>({at:[x,x<-75?5.2:6.1,z] as [number,number,number],power:x<-75?.012:.0095,kelvin:2900,size:.5,reach:13})),list:[
   mast(-27,-62,27,-12,-22,.9,5800),mast(30,-62.2,27.5,14,-24,.9,6100),mast(75.5,-23,27,16,-12,1.25,6400),mast(76.5,26,27,14,14,1.25,6100),
   mast(31,75.5,27,12,30,.9,5700),mast(-24,77,27,-14,32,.9,6100),mast(-69,37.2,27,-16,18,1.05,6000),mast(-72.5,-20,25.6,-15,-10,1.05,6300)]},
  // The club at the lagoon: four lattice masts with 24 lamps each at the corners of the eastern ring and two more at the western

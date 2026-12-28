@@ -7,7 +7,7 @@ import {Cloths as Sheet,word,type Pen} from './real/cloth'
 import {boardsAt} from './sponsors'
 
 const {PI,cos,floor,max,min,sin}=Math
-export const colours={green:'#0b5a3c',blue:'#1c3c86',night:'#14213c',white:'#f2f3f1',gold:'#c9a54e',olive:'#c5cdac'}
+export const colours={green:'#0b5a3c',blue:'#1c3c86',night:'#14213c',white:'#f2f3f1',gold:'#c9a54e',olive:'#dcd6ba'}
 const W=4096,H=1024
 const at:Record<string,readonly [number,number,number,number,number]>={
  stand:[0,0,4096,104,38],far:[0,106,4096,104,38],north:[0,212,4096,104,38],west:[0,318,4096,104,38],band:[0,424,4096,120,42],
