@@ -29,7 +29,8 @@ export const deepest={side:.16,under:.30,people:.30}
 // The vault in Paris is glass from end to end. The iron and the walls under it have the
 // light of its panes and of the bright sand on them. In photographs the pale wall
 // behind the gallery is a third as bright as the floor, and here it was a tenth.
-const cloth:Record<string,number>={mexico:.5,rio:.5,miami:.5,glass:.26}
+// The new house in Barcelona is only eleven metres deep and white inside, and the white tents of the coast stand open on all sides.
+const cloth:Record<string,number>={mexico:.5,rio:.5,miami:.5,glass:.26,barcelona:.62,monaco:.34,cascais:.34,ramatuelle:.42}
 const open={
  nookLeft:{value:new T.Vector3(deepest.side,deepest.under,deepest.people)},
  nookDeep:{value:1},

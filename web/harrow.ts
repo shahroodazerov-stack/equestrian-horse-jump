@@ -55,9 +55,9 @@ export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as n
 // marl of Andalusian bullrings, dark volcanic sand round Tokyo, crushed brick, tezontle,
 // honey-coloured sandstone. As it looks in the finished picture, in sRGB.
 export const soil:Record<string,number[]>={
- monaco:[206,199,186],
+ monaco:[214,206,190],
  ramatuelle:[211,201,188],
- barcelona:[214,203,184],
+ barcelona:[216,201,170],
  vejer:[227,186,120],
  tokyo:[199,172,145],
  london:[223,180,151],
@@ -85,7 +85,8 @@ export function harrow(site:number,loose=false){
  const frequency=2*Math.PI/spacing,phase=site*1.931
  // Only the broad passes are painted, each a little lighter or darker than the
  // next, with a soft bank of loose sand between them.
- const toneOf=(k:number)=>Math.sin(k*2.399+phase),tones=Float64Array.from({length:512},(_,i)=>toneOf(i-256)),tone=(k:number)=>k>=-256&&k<256?tones[k+256]:toneOf(k)
+ // Barcelona is raked by hand and by a narrow float between two classes: hardly a band is left to see.
+ const strong=site===31?.35:1,toneOf=(k:number)=>strong*Math.sin(k*2.399+phase),tones=Float64Array.from({length:512},(_,i)=>toneOf(i-256)),tone=(k:number)=>k>=-256&&k<256?tones[k+256]:toneOf(k)
  // Overlapping wheel paths wander together, disturbed locally by use.
  const wander=(across:number,along:number)=>.24*Math.sin(.135*along+phase)+.079*Math.sin(.38*along+.15*across)
  function tracks(u:number,v:number,patch:number,clump:number,grain:number,rail:number,drift=wander(x*u+z*v,z*u-x*v)){

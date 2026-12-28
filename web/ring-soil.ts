@@ -1,3 +1,4 @@
+import {spotFor} from './light/places'
 import {stops} from '../content/circuit'
 import {bridgeFooting} from './hall-floor'
 import {courtTraffic,courtShadow,previousTests} from './court-bed'
@@ -95,12 +96,14 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
  // Its leaves carry more yellow than the paint: scale red up, blue down.
  const colour=paint.map((v,i)=>v*(sand?1:[1.26,1,.60][i])).map(v=>sand?.86*v:1.16*(level+(v-level)*.84)) as [number,number,number]
  const history=rakedWear.get(mat)
- const tread=grass&&treads(c,seed)
+ // A lawn that is rolled and filled between the rounds shows a dozen horses, not forty.
+ const tread=grass&&treads(c,seed,Math.round(40*Math.min(1,plot.worn*2)))
  if(tread)mat.addEventListener('dispose',()=>tread.dispose())
  const ground={width,length,mid:court?-30:length/2-far,sand,base:paint,colour,history,
   mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),sward:sand?undefined:{...turfAt(stops[c.circuit?.site??0].place),half:[width/2,length/2] as const,mid:length/2-far,open:!!floorOf(c).outline,tread},sun,
   harrow:sand?new T.Vector2(rake.x,-rake.z):undefined,
-  lamps:c.night&&c.mode!==1&&!!stops[c.circuit?.site??0].place}
+  // Masts that stand where the real ones do light a dry lawn: in no picture of Cascais does it shine.
+  lamps:c.night&&c.mode!==1&&!!stops[c.circuit?.site??0].place&&!(grass&&spotFor(c)?.floods)}
  photographGround(mat,ground)
  mat.addEventListener('dispose',()=>detail.dispose())
  const renew=repaint&&(()=>{repaint!();map.needsUpdate=true})
