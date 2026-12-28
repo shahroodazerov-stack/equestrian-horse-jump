@@ -80,8 +80,8 @@ export const turfShader=`
  // Which way the roller laid the leaves: -1 to 1 along mower.xy. fine is 1 near by
  // and 0 where the lines of the reels are thinner than a pixel.
  float layAt(vec2 at,float fine){
-  vec2 run=mower.xy;float along=dot(at,run),across=dot(at,vec2(-run.y,run.x)),wide=3.14159265/mower.z;
-  if(turfHalf.w>1.5){vec2 off_=at-vec2(0.,clamp(at.y,turfHalf.y,turfHalf.z));float far_=max(length(off_),.01);run=vec2(-off_.y,off_.x)/far_;across=turfHalf.x-far_;along=atan(off_.x,off_.y)*20.+at.y;}
+  vec2 run=mower.xy;float calm=1.,along=dot(at,run),across=dot(at,vec2(-run.y,run.x)),wide=3.14159265/mower.z;
+  if(turfHalf.w>1.5){vec2 off_=at-vec2(0.,clamp(at.y,turfHalf.y,turfHalf.z));float far_=max(length(off_),.01);run=vec2(-off_.y,off_.x)/far_;across=turfHalf.x-far_;along=atan(off_.x,off_.y)*20.+at.y;calm=smoothstep(.2,1.8,far_);}
   layDir=run;layTurn=0.;
   // Nobody drives a straight line on grass. Every seam between two passes wanders by itself, so
   // that one lane is broad here and narrow there, and where two passes overlap a strip is cut twice.
@@ -100,8 +100,16 @@ export const turfShader=`
    layTurn=smoothstep(3.4,.6,abs(e-edge-.7))*smoothstep(.46,.72,groundNoise(vec2(run_*.31+3.,e*.35+side*9.)));
    if(head>.01){float round_=e<wide*.80+(groundNoise(vec2(run_*.06,side*7.+80.))-.5)*.7?1.:-1.;lay=mix(lay,round_*(.45+.5*groundNoise(vec2(run_*.04,round_*9.))),head);if(head>.5)layDir=mix(vec2(0.,1.),vec2(1.,0.),side);}}
   // The mower came at six. Since then forty horses have laid the leaves their own way.
-  vec4 tread=treadAt(at);if(tread.x>.01){vec2 laid=layDir*lay*(1.-.85*tread.x)+(tread.yz*2.-1.)*tread.x*1.25;lay=length(laid);layDir=laid/max(lay,1e-3);}
+  lay*=calm;vec4 tread=treadAt(at);if(tread.x>.01){vec2 laid=layDir*lay*(1.-.85*tread.x)+(tread.yz*2.-1.)*tread.x*1.25;lay=length(laid);layDir=laid/max(lay,1e-3);}
   return lay;
+ }
+ // The narrow rings of a lawn that is mown round and round: a pale and a dark one for each turn of the mower,
+ // to be seen from every side. They go where they would be finer than a pixel.
+ float ringsAt(vec2 at){
+  vec2 off_=at-vec2(0.,clamp(at.y,turfHalf.y,turfHalf.z)),to_=at-cameraPosition.xz;float far_=max(length(off_),.01),d=max(length(to_),.5),cut=abs(dot(to_/d,off_/far_)),foot=mix(d*.0011,d*d*.0011/max(cameraPosition.y,1.2),cut);
+  float along=atan(off_.x,off_.y)*20.+at.y,across=turfHalf.x-far_+(groundNoise(vec2(along*.09,3.))-.5)*.5+(groundNoise(vec2(along*.6,far_*.4))-.5)*.16,turn_=floor(across/1.7),s=abs(fract(across/1.7)-.5)*2.;
+  float w=.16+foot*.6,ring=smoothstep(.5-w,.5+w,s+.24*(laneOf(turn_)-.5))*2.-1.;
+  return ring*(.55+.75*laneOf(turn_+31.))*(.45+1.1*groundNoise(vec2(along*.05+turn_*3.7,turn_*1.9)))*smoothstep(1.15,.35,foot)*smoothstep(.3,2.4,far_);
  }
  // Leaves that lean away show their pale, glossy backs. Leaves that lean towards
  // the eye open the shade between them. So the stripes swap when one turns round.
@@ -110,6 +118,7 @@ export const turfShader=`
   // A leaf lets a third of the light through. Against the sun one sees that, and the sward glows
   // yellow-green; with the sun in one's back it is flat and greyer.
   float against=clamp(-1.25*dot(eye.xy,turfSun.xy),-1.,1.);
+  if(turfHalf.w>1.5)side-=.115*ringsAt(at);
   return (vec3(1.)-side*vec3(1.12,.94,.98))*mix(vec3(1.),vec3(1.10,.96,.72),.55*layTurn)*mix(vec3(1.),against>0.?vec3(1.34,1.22,.78):vec3(.95,.96,1.05),abs(against));
  }
  // The colour of the sward. ring is the map of the ring over its paint: how light

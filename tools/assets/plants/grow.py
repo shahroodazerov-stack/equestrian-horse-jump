@@ -423,7 +423,7 @@ class Grown:
             elif g['tiers'] == 'flame':                                              # a cypress: every bough turns up at once and lies against the stem
                 stem = n; lump = r.random(4) * 6; N = g['boughs']
                 for i in range(N):
-                    u = (i + r.random()) / N; y0 = g['low'] + (H * .955 - g['low']) * u; a = i * 2.39996 + r.normal() * .3; full = min(1., .55 + 3.6 * u) * (1.02 - u) ** .52 * (1 + .13 * np.sin(a * 2 + y0 * .9 + lump[0]) + .10 * np.sin(a * 3 - y0 * 1.7 + lump[1])) * r.uniform(1 - g['ragged'], 1.08); R_ = W / 2 * full; e = np.array([np.cos(a), 0, np.sin(a)]); l = (1.5 + 1.5 * (1 - u)) * r.uniform(.7, 1.15); l = min(l, H - y0 - .1); b = X[int(np.argmin(np.abs(X[:stem, 1] - y0)))].copy(); last = int(np.argmin(np.abs(X[:stem, 1] - y0))); way = lambda t: b + e * R_ * min(1., t * 1.5) ** .75 + np.array([0, l * t ** 1.15, 0])
+                    u = (i + r.random()) / N; y0 = g['low'] + (H * .955 - g['low']) * u; a = i * 2.39996 + r.normal() * .3; full = min(1., .55 + 3.6 * u) * (1.02 - u) ** g.get('taper', .52) * (1 + .13 * np.sin(a * 2 + y0 * .9 + lump[0]) + .10 * np.sin(a * 3 - y0 * 1.7 + lump[1])) * r.uniform(1 - g['ragged'], 1.08); R_ = W / 2 * full; e = np.array([np.cos(a), 0, np.sin(a)]); l = (1.5 + 1.5 * (1 - u)) * r.uniform(.7, 1.15); l = min(l, H - y0 - .1); b = X[int(np.argmin(np.abs(X[:stem, 1] - y0)))].copy(); last = int(np.argmin(np.abs(X[:stem, 1] - y0))); way = lambda t: b + e * R_ * min(1., t * 1.5) ** .75 + np.array([0, l * t ** 1.15, 0])
                     for t in (.33, .66, 1.): n = walk(X, par, D, L, n, last, way(t), .25, g['crook'], .2); last = n - 1
                     P.append(way(1.))
                     for t in np.linspace(.22, 1.05, max(3, int(round(l / g['gap'])))): Q.append(way(t) + side_(e) * r.normal() * .16 * full + e * .02); S.append(g['clump']); B.append(i)
@@ -786,6 +786,9 @@ def broad(seed, colour, wide=.78, blunt=.74): return lance(seed, colour, wide, b
 def hazel_leaves(season):
     """Fresh, full and tired leaves on one bush, some of them seen from their paler side."""
     return [[broad(900 + k * 40 + i, np.array(c) * f) for i, f in enumerate((1, .82, 1.14, .92, 1.05, .74, 1.0))] + [broad(920 + k * 40 + i, np.array(c) * [1.5, 1.32, 1.7]) for i in range(2)] for k, c in enumerate(([.046, .086, .024], [.066, .112, .030], [.098, .138, .036]))]
+def poplar_leaves(season):
+    """Populus nigra and its hybrids: broad glossy leaves on flat stalks. No breath of air is so light that they all hang still, so many show their pale side."""
+    return [[broad(1300 + k * 40 + i, np.array(c) * f, .84) for i, f in enumerate((1, .84, 1.16, .92, 1.06, .78, 1.0))] + [broad(1320 + k * 40 + i, np.array(c) * [1.75, 1.42, 2.3], .84) for i in range(2)] for k, c in enumerate(([.050, .086, .028], [.066, .108, .032], [.088, .130, .040], [.110, .148, .050]))]
 def briar_leaves(season):
     """In June the dog rose flowers white and pale pink. In October the leaves of the bramble are dark, wine red and yellow, and nothing flowers."""
     if season == 'summer': return [[broad(960 + k * 40 + i, np.array(c) * f, .62) for i, f in enumerate((1, .8, 1.2, .9, 1.1, 1, .85, 1.05))] + [blossom(500 + k * 9 + i, [.80, .58, .64], .5 * i) for i in range(k // 2)] for k, c in enumerate(([.040, .078, .026], [.058, .096, .032], [.074, .110, .036]))]
@@ -845,6 +848,7 @@ def palm_bark(n=512):
 
 PAINTED = {'olive': olive_bark, 'palm': palm_bark, 'beech': beech_bark, 'birch': birch_bark, 'cherry': cherry_bark, 'spruce': spruce_bark}
 
+poplar = dict(shoot=birch_shoot, leaves=poplar_leaves, bark='spruce', wood=(.115, .104, .086), twig=(.085, .068, .048), tile=1.3, size=1.02, sprays=4600, tilt=(.30, .75), light=.44, even=(.90, .92), crook=.050, way=.24, rise=66, firm=.60, flare=.34, belly=.40, skirt=-.55, square=2.2, taper=.34, ragged=.24, bough=1.25, clumps=7, clump=.70, twigs=6.5, holes=.14, weep=-.30, limbs=11000, base=5000)
 oak = dict(shoot=oak_shoot, leaves=oak_leaves, bark='tree_bark_03', wood=(.047, .039, .031), twig=(.075, .060, .048), tile=1.0, size=.82, sprays=5200, fray=1, limbs=13000, base=5000, tilt=(.45, .75), light=.54, even=(.80, .90), crook=.17, way=.42, rise=22, firm=.22, flare=.62, belly=.36, skirt=-.72, square=2.7, taper=0, ragged=.13, bough=2.1, clumps=10, clump=.80, twigs=8.5, holes=.12)
 maple = dict(shoot=maple_shoot, leaves=maple_leaves, bark='japanese_camphor_bark', wood=(.055, .046, .037), twig=(.085, .062, .048), tile=1.3, size=.80, sprays=5200, fray=1, limbs=13000, base=5000, tilt=(.75, .45), light=.56, even=(.80, .92), crook=.085, way=.30, rise=48, firm=.55, flare=.42, belly=.34, skirt=-.75, square=2.4, taper=.12, ragged=.10, bough=1.6, clumps=7, clump=.82, twigs=8.5, holes=.08)
 beech = dict(shoot=beech_shoot, leaves=beech_leaves, bark='beech', wood=(.098, .094, .082), twig=(.075, .058, .046), tile=1.2, size=1.0, sprays=5200, fray=1, limbs=13000, base=5000, tilt=(.82, .42), light=.50, even=(.84, .92), crook=.060, way=.44, rise=52, firm=.62, flare=.50, belly=.38, skirt=-.80, square=2.5, taper=.14, ragged=.12, bough=1.9, clumps=9, clump=.86, twigs=8.0, holes=.05)
@@ -912,13 +916,17 @@ SPECIES = {
     'roman1': dict(roman, height=16.5, width=16.5, bole=7.4, low=11.2, lead=.54, trunk=.37, boughs=40, lean=(-1.1, .9), seed=313, bough=1.55),
     'roman2': dict(roman, height=23.0, width=11.0, bole=15.2, low=18.6, lead=.70, trunk=.28, boughs=22, lean=(2.4, 1.2), seed=367, crook=.09, holes=.10, ragged=.20, sprays=4900),
     'roman3': dict(roman, height=13.0, width=10.5, bole=5.2, low=8.4, lead=.52, trunk=.23, boughs=20, lean=(-.6, -.5), seed=331, bough=1.3, sprays=5200),
-    'cypress4': dict(cypress, height=16.5, width=6.6, bole=1.6, low=.9, lead=.965, trunk=.36, boughs=190, lean=(.3, -.2), seed=337, ragged=.34, sprays=4600, size=.85, clump=.30, limbs=7600, base=5400),
-    'cypress5': dict(cypress, height=17.5, width=2.5, bole=.5, low=.3, lead=.985, trunk=.24, boughs=170, lean=(.15, .1), seed=347, sprays=3900, ragged=.20, limbs=6000),
-    'cypress6': dict(cypress, height=14.0, width=3.9, bole=.8, low=.4, lead=.975, trunk=.26, boughs=150, lean=(-.2, .1), seed=349, sprays=4000, ragged=.28, size=.70),
+    'cypress4': dict(cypress, taper=.86, height=17.5, width=5.6, bole=1.0, low=.6, lead=.975, trunk=.36, boughs=230, lean=(.3, -.2), seed=337, ragged=.24, sprays=8600, size=.56, clump=.24, limbs=7600, base=5400),
+    'cypress5': dict(cypress, taper=.62, height=17.5, width=2.3, bole=.5, low=.3, lead=.985, trunk=.24, boughs=170, lean=(.15, .1), seed=347, sprays=5200, size=.48, ragged=.14, limbs=6000),
+    'cypress6': dict(cypress, taper=.80, height=15.0, width=3.7, bole=.7, low=.4, lead=.98, trunk=.26, boughs=180, lean=(-.2, .1), seed=349, sprays=7200, ragged=.19, size=.50, clump=.18),
     # La Baule: the old one that shows over the bank, a tall cone with two leaders and a broad young one, both dense to the ground.
     'monterey0': dict(monterey, height=19.0, width=17.5, bole=4.6, low=5.6, lead=.93, trunk=.62, boughs=58, lean=(1.2, -.6), seed=521, crook=.075, cone=.34, stop=.95, drop=-.06, gap=.60, clump=.44, twigs=4.2, side=.26, short=.26, miss=.20, ragged=.30, flat=.32, size=.92, holes=.06),
     'monterey1': dict(monterey, height=20.0, width=11.0, bole=1.6, low=2.4, lead=.70, fork=.62, trunk=.46, boughs=92, lean=(-.8, .5), seed=523, cone=.62, side=.28, short=.30, holes=.08),
     'monterey2': dict(monterey, height=15.0, width=12.6, bole=.8, low=.5, lead=.975, trunk=.42, boughs=84, lean=(.4, .5), seed=541, cone=.78),
+    # Kralingen: the Lombardy poplar that stands alone behind the ring, and the grey-green ones in a row along the Kralingseweg.
+    'poplar0': dict(poplar, height=22.0, width=4.4, bole=1.4, low=.9, lead=.985, trunk=.30, boughs=170, lean=(.35, -.1), seed=571, tiers='flame', gap=.42, ragged=.30, clump=.34, twigs=3.6, holes=.05, flat=1.5, weep=-1.3, outward=.20, turn=.50, side=.26, rise=70, sprays=4400, limbs=8000),
+    'poplar1': dict(poplar, height=20.0, width=9.0, bole=4.4, low=3.2, lead=.95, trunk=.28, boughs=44, heart=5, lean=(.6, .3), seed=577, turn=.60),
+    'poplar2': dict(poplar, height=18.0, width=8.0, bole=3.2, low=2.4, lead=.93, trunk=.24, boughs=36, heart=4, lean=(-.7, .4), seed=587, turn=.50, holes=.22, ragged=.32),
     'pine1': dict(pine, height=23.0, width=11.0, bole=9.4, low=8.4, lead=.93, trunk=.29, boughs=25, heart=3, lean=(.3, .1), seed=113),
     'pine2': dict(pine, height=18.0, width=8.4, bole=4.6, low=3.8, lead=.95, trunk=.22, boughs=30, heart=3, lean=(-.2, .2), seed=127, taper=.55, belly=.28),
     # The Scots pine of the old Caledonian wood: a bare stem that turns fox red half way up, and a flat, broken crown.

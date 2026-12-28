@@ -45,7 +45,15 @@ const tubs:Slot[][]=[
  [['tall',.62,.62,1.02],['shrub',1.28,.54,1.04],['ball',1.84,.22,.96],['stems',1.30,-.60,.96],['ball',.60,-.66,.92]],
  [['shrub',.52,.58,1.02],['shrub',1.16,.48,1.12],['ball',1.74,.40,.90]]
 ]
-const florist=(site:number)=>site===12?tubs:clips.includes(site)?cut:loose
+// Wide pans of white and of yellow daisies side by side, two or three to a wing, a clipped column at the upright (Rome).
+const pans:Slot[][]=[
+ [['shrub',.60,.58,1.08],['shrub',1.34,.50,1.0],['ball',.46,-.62,1.0],['tall',1.70,-.34,1.08]],
+ [['stems',.58,.62,1.10],['shrub',1.32,.66,1.04],['stems',1.86,.10,.92],['ball',.52,-.60,.96]],
+ [['ball',.42,.52,1.0],['stems',1.06,.62,1.12],['stems',1.80,.44,1.0],['shrub',.70,-.68,.96]],
+ [['shrub',.64,.60,1.12],['tall',1.42,.34,1.10],['stems',.62,-.66,1.02],['shrub',1.34,-.62,.92]],
+ [['stems',.60,.58,1.06],['stems',1.34,.54,1.14],['shrub',1.90,.02,.9],['ball',.44,-.60,1.04],['tall',1.16,-.52,1.06]]
+]
+const florist=(site:number)=>site===12?tubs:site===4?pans:clips.includes(site)?cut:loose
 // Before a pool there are no poles to look at, so the front corners carry it all.
 const water:Slot[]=[['spill',.62,.42,1,.10],['filler',.42,-.10,.94],['tall',1.06,-.34,.86],['stems',.62,-.74,.90],['filler',1.26,.34,.84],['filler',.46,-1.24,.92],['shrub',.96,-1.24,.72]]
 const dice=(a:number,b:number,c:number)=>{const q=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return q-Math.floor(q)}
