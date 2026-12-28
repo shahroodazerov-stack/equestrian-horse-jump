@@ -10,6 +10,7 @@
 // order, set count and needsUpdate as ever. Between two frames count is always
 // the number of all rows. Never keep a row number from one frame to the next.
 import * as T from 'three'
+import {shadowOnly} from './view/shadow-only'
 import {engine} from './engine/engine'
 import {ballsOfRows,rowsInSight} from './engine/stage'
 // front rows are seen. Of a shadow, the first inner rows also fall into the picture.
@@ -87,7 +88,7 @@ export function onlySeen(sc:T.Scene,key:T.DirectionalLight,light=false,wanted=wo
    m.castShadow=false;m.userData={...m.userData,noShadow:true}
    const low=/^(Undergrowth|Wild grass) · |^Planting · (bed\d|pot|urn|patch|green|lavandin)/.test(m.name)
    o.onBeforeShadow=(_r,_o,camera,light)=>{o.count=light!==map?low?0:shade.all:!eye?shade.all:Math.min(camera===eye?shade.inner:shade.front,shade.all)}
-   o.onBeforeRender=()=>{o.count=0}
+   o.onBeforeRender=()=>{o.count=0};shadowOnly(o)
    plant.shade=shade
   }
   plants.push(plant)

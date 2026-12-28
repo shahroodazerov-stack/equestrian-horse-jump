@@ -18,6 +18,7 @@
 // The whole is one block of numbers, no texture: the coat of the horse has none to spare.
 #pragma once
 #include "render/base.h"
+#include "render/rays.h"
 
 namespace eq::render {
 
@@ -66,6 +67,7 @@ struct LampReport {
   u32 most = 0;                         // in the fullest cell
   f32 mean = 0;                         // lamps in a cell
   u32 rounds = 0;                       // of raising the threshold
+  f32 open = 1;                         // share of the light that nothing stands in the way of
 };
 
 class LampField {
@@ -74,7 +76,11 @@ public:
   // outside of it the nearest cell answers.
   LampField(const LampLayout& layout, void* store) : l_(layout), rows_(static_cast<f32*>(store)) {}
   // Sorts the lamps of a place. Work for the time when it is built, not for a picture.
-  LampReport build(Span<const Lamp> lamps, Aabb box, void* scratch, usize scratchBytes);
+  //
+  // With `things` it also knows what stands in the way. The soft light is seen from each corner past them. A lamp
+  // that a corner does not see for the most part goes over into the soft light round there, by way of the
+  // same threshold, so a balcony shades what lies under it without an edge and the shader has nothing more to ask.
+  LampReport build(Span<const Lamp> lamps, Aabb box, void* scratch, usize scratchBytes, const Rays* things = nullptr);
   static usize scratchFor(const LampLayout& layout, u32 lamps);
   // A follow spot or the light of a camera: `slot` of layout.movers. Cheap enough for every picture. Nothing sorts them, all are asked everywhere.
   void move(u32 slot, const Lamp* lamp);

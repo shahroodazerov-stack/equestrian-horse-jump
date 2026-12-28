@@ -5,6 +5,7 @@
 // round a fence, a tent behind the camera. tools/cost-hitches.mjs lists what
 // still comes late.
 import * as T from 'three'
+import {sendShapes} from './send'
 import type {Parts} from './parts'
 const small=()=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace})
 // Drawing asks for one shader, waits until the driver has it, and then asks for
@@ -150,6 +151,7 @@ export function* warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera):Parts<()=>vo
  r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
  try{into(()=>r.render(sc,camera))}finally{sc.remove(row);for(const o of row.children)if(o instanceof T.InstancedMesh)o.dispose();for(const o of held)o.frustumCulled=true;for(const o of hidden)o.visible=false;for(const o of flat)o.castShadow=false;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=true}
  close(r,sc)
+ yield* sendShapes(r,sc)
  return ()=>{for(const t of late){if(known(t)){late.delete(t);continue}if(t.version>0&&t.image){late.delete(t);r.initTexture(t);return}}}
 }
 // A driver may still be at work on a shader long after it was asked for, and the

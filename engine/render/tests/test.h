@@ -1,10 +1,9 @@
-// The few words that the tests of this folder need, until they run in the test program of the core.
+// The tests of this folder say what they measured when something is off: SEE(a < b, "%.3f", a).
 #pragma once
-#include <cstdio>
 #include <vector>
-struct Test { const char* name; void (*run)(); Test* next; };
-extern Test* tests;
-extern int failures;
-struct Register { Register(Test& t) { t.next = tests; tests = &t; } };
-#define TEST(name) static void name(); static Test name##_{#name, name, nullptr}; static Register name##__(name##_); static void name()
-#define EXPECT(cond, ...) do { if (!(cond)) { failures++; std::printf("  %s:%d  %s  ", __FILE__, __LINE__, #cond); std::printf(" " __VA_ARGS__); std::printf("\n"); } } while (0)
+#include "core/test.h"
+#include <cstdio>
+#define TEST(name) EQ_TEST(name)
+#define SEE(cond, ...) do { if (!(cond)) { std::printf("  " __VA_ARGS__); std::printf("\n"); ::eq::test::failed(__FILE__, __LINE__, #cond); } } while (0)
+// In long loops: the first one that is off ends the test.
+#define MUST(cond, ...) do { SEE(cond, __VA_ARGS__); if (!(cond)) return; } while (0)

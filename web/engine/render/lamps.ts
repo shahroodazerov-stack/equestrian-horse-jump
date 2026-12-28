@@ -7,13 +7,16 @@
 //
 // Every lit material of the place gets them by itself: ground, fences, stands, horse, rider and public. A hundred or a thousand
 // make no difference to the time of a picture: each point works out the few that matter there and takes the
-// others as one soft light (engine/render/lamps.h). They throw no shadow. The one or two banks whose shadow one sees stay
+// others as one soft light (engine/render/lamps.h). A balcony, a roof or the cube over the ring shades what lies behind it, softly
+// and without an edge: that is worked out on a second core once the place stands. A fence or a horse throws no shadow in them. The one or two banks whose shadow one sees stay
 // directional lights with a map, as in web/light/nightfall.ts, and what they give is taken off here.
 //
 // Set the rig up while the place is built, before its first picture. One for each scene.
 import * as T from 'three'
 import {engine,floats,words,type Render} from './module'
 import {shareLamps,type Layout} from './lamp-shader'
+import {shadeLamps} from './pieces'
+import {thingsOf} from './things'
 type P=readonly [number,number,number]
 export type LampOf={
  at:P                 // metres, y up
@@ -75,6 +78,9 @@ export class LampRig extends T.RectAreaLight{
  private to=0
  private base=1
  private level_=1
+ private readonly given:Float32Array
+ private readonly within:readonly number[]
+ open=1 // share of the light that nothing stands in the way of
  readonly report:{lamps:number,alone:number,soft:number,most:number,mean:number}
  constructor(lamps:readonly LampOf[],private o:RigOptions={}){
   super(0,0,0,0)
@@ -82,6 +88,7 @@ export class LampRig extends T.RectAreaLight{
   const e=engine();if(!e||!card)throw Error('The lamps come before the renderer')
   const white=o.white??5600,[lo,hi]=o.box??[[-48,0,-66],[48,16,66]],at=e.render_lamps_room(Math.max(1,lamps.length)),room=floats(e,at,numbers*Math.max(1,lamps.length))
   lamps.forEach((l,i)=>write(room,i,l,white,1))
+  this.given=room.slice(0,numbers*lamps.length);this.within=[...lo,...hi]
   this.place=e.render_lamps_build(lamps.length,card.small?1:0,...lo as [number,number,number],...hi as [number,number,number])
   if(!this.place)throw Error('Four places have lamps already: dispose of one')
   const r=e.render_lamps_report(),n=words(e,r,4),mean=floats(e,r+16,1)[0];this.report={lamps:n[0],alone:n[1],soft:n[2],most:n[3],mean}
@@ -89,6 +96,21 @@ export class LampRig extends T.RectAreaLight{
   this.level=1;this.touch(0,card.layout.rows)
  }
  private touch(from:number,to:number){if(this.from===this.to){this.from=from;this.to=to}else{this.from=Math.min(this.from,from);this.to=Math.max(this.to,to)}}
+ // Everything of the place stands now: what of it is in the way of the lamps? The answer comes some seconds later. The
+ // light that was asked for on the ground stays what it was, for it was measured in the hall and not worked out.
+ shade(root:T.Object3D){
+  if(!this.given.length)return
+  shadeLamps({lamps:this.given,small:card!.small,box:this.within,things:thingsOf(root)},(rows,open)=>{
+   const e=engine();if(!e||!this.place)return
+   const l=card!.layout,own=floats(e,e.render_lamps_rows(this.place),l.rows*4),moving=4*(l.lampAt+4*(l.lamps-l.movers))
+   // What moves, and whether it is lit, stays as it is now.
+   const kept=own.slice(8,12),lamps=own.slice(moving,4*l.cornerAt);own.set(rows);own.set(kept,8);own.set(lamps,moving);this.open=open
+   if(this.o.ground!==undefined){e.render_lamps_dim(this.place,1);const mean=this.onGround(this.o.ring);if(mean>1e-6)this.base=Math.min(this.base*2,this.o.ground/mean)}
+   this.level=this.level_;this.touch(0,l.rows)
+  })
+ }
+ // What the rig was made of, for whoever else has to know where the light of a place comes from.
+ get source(){return {lamps:this.given.slice(),small:card!.small,box:this.within,share:this.base*this.level_}}
  // The mean light on level ground now.
  onGround(ring:readonly [number,number]=[30,45]){let sum=0;const n=16;for(let i=0;i<n;i++)for(let j=0;j<n;j++)sum+=this.at([ring[0]*(2*(i+.5)/n-1),0,ring[1]*(2*(j+.5)/n-1)],[0,1,0]);return sum/n/n}
  // How much light a surface gets at a point, without anything in the way.

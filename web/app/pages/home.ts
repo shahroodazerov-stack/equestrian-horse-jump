@@ -13,8 +13,7 @@ import {ui} from '../../ui'
 import {on} from '../actions'
 import {quality,settings} from '../apply'
 import {travel} from '../../travel'
-import {presets} from '../../view/presets'
-import {autoStep} from '../../view/auto'
+import {presetOf,presets} from '../../view/presets'
 import {makeReady,stopReady} from '../coming'
 import {page} from '../flow'
 import {begin} from '../ride/ride'
@@ -40,7 +39,7 @@ export function goHome(){
  // menu is open, see coming.ts. The training ring is only for whoever wants one before that.
  // After a ride its arena simply stays.
  const {view}=app
- if(!warm){warm=true;const q=[schooling,0,false,app.cfg.quality!==1&&!view.software,view.software,app.cfg.quality===2||app.cfg.quality===0&&autoStep()?presets.balanced:undefined] as const;if(view.software){view.prepare(...q);view.land.board('0.00','0',tr`ATHENS`,'MARKOPOULO')}else view.prepareInParts(...q)}
+ if(!warm){warm=true;const q=[schooling,0,false,app.cfg.quality!==1&&!view.software,view.software,view.software?app.cfg.quality===2?presets.balanced:undefined:presetOf(app.cfg.quality,false)] as const;if(view.software){view.prepare(...q);view.land.board('0.00','0',tr`ATHENS`,'MARKOPOULO')}else view.prepareInParts(...q)}
  // Back from the places the horse comes first. The place that was looked at last stays built.
  if(barn().rested)stopReady();else makeReady(coming)
  // What a lesson at home needs is fetched while he reads the page, not when he presses.

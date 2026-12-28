@@ -5,6 +5,7 @@
 //
 // Only shapes that stand still are let go: nothing that was sent a second time, no rows of instances.
 import * as T from 'three'
+import type {} from '../engine/render/pieces'
 
 type Holder=(T.BufferAttribute|T.InterleavedBuffer)&{array:T.TypedArray}
 type Sent={buffer:WebGLBuffer,moves:boolean}
@@ -17,6 +18,7 @@ const sent=new WeakMap<object,Sent>(),gone=new WeakMap<WebGLBuffer,Gone>(),asked
 // Buffers that three has thrown away while script may still want what is in them.
 let limbo:{buffer:WebGLBuffer,since:number}[]=[]
 
+export const onCard=(array:T.TypedArray)=>sent.has(array)
 // Before the first shape is sent.
 export function watch(r:T.WebGLRenderer){
  const g=r.getContext() as WebGL2RenderingContext;if(gl||!g.getBufferSubData)return
@@ -59,33 +61,54 @@ export function letGo(h:Holder,name=''){
  return true
 }
 // Everything a shape is made of.
-// `list`: its index too. three asks a batch for the index in every picture, only to see how many bytes one of them has.
+// `list`: its index too.
 export function letGoShape(g:T.BufferGeometry,name='',list=true){
  if(g.userData.held)return
- for(const [k,a] of [...Object.entries(g.attributes),['index',list?g.index:null] as const]){
+ for(const [k,a] of [...Object.entries(g.attributes),['index',list?g.index:null] as const,['pieces',g.ofPieces] as const]){
   if(!a||(a as {isInstancedBufferAttribute?:boolean}).isInstancedBufferAttribute)continue
   const h=(a as T.InterleavedBufferAttribute).data??a;if(!(h as {isInstancedInterleavedBuffer?:boolean}).isInstancedInterleavedBuffer)letGo(h as Holder,name+' '+k)
  }
 }
 // Who still wants to read shapes of the place that stands, on another core for example. As long as one says so, nothing goes.
-const box=new T.Box3(),ball=new T.Sphere()
 export const readers=new Set<()=>boolean>()
 // What web/surface-view.ts draws in part: it picks its triangles from the whole list in every picture.
 const picked=['gallerySeats','galleryShell','groundGrid','horizon']
+type Part={start:number,count:number,boundingBox:T.Box3|null,boundingSphere:T.Sphere|null}
+// How far each shape of a batch reaches. three asks when it first looks for the shape, and that may be a long way down the course:
+// a large one takes some milliseconds. So it is done while the place is built, with the same sums and the same answer.
+export function* measure(root:T.Object3D):Generator<undefined,void,undefined>{
+ const many:T.BatchedMesh[]=[],lone=new Set<T.BufferGeometry>();root.traverse(o=>{
+  if(o instanceof T.BatchedMesh){many.push(o);return}
+  const g=(o as T.Mesh).geometry as T.BufferGeometry|undefined,p=g?.attributes.position
+  if(g&&o.frustumCulled&&!g.boundingSphere&&!(o as T.SkinnedMesh).isSkinnedMesh&&p instanceof T.BufferAttribute&&!(p instanceof T.InstancedBufferAttribute)&&p.usage===T.StaticDrawUsage)lone.add(g)
+ });let read=0
+ for(const g of lone){g.computeBoundingSphere();if((read+=g.attributes.position.count)>200000){read=0;yield}}
+ for(const o of many){
+  const p=o.geometry?.getAttribute('position'),info=(o as unknown as {_geometryInfo?:Part[]})._geometryInfo
+  if(!info||!p||info.every(q=>q.boundingSphere))continue
+  // Packed numbers are taken apart once.
+  const packed=p.normalized||(p as unknown as {isInterleavedBufferAttribute?:boolean}).isInterleavedBufferAttribute,a=packed?new Float64Array(3*p.count):p.array,k=packed?3:p.itemSize
+  if(packed)for(let i=0;i<p.count;i++){a[3*i]=p.getX(i);a[3*i+1]=p.getY(i);a[3*i+2]=p.getZ(i)}
+  const at=o.geometry.index?.array
+  for(const q of info)if(!q.boundingSphere){
+   const box=q.boundingBox??new T.Box3(),{min,max}=box,end=q.start+q.count
+   if(!q.boundingBox)for(let i=q.start;i<end;i++){const j=(at?at[i]:i)*k,x=a[j],y=a[j+1],z=a[j+2];if(x<min.x)min.x=x;if(y<min.y)min.y=y;if(z<min.z)min.z=z;if(x>max.x)max.x=x;if(y>max.y)max.y=y;if(z>max.z)max.z=z}
+   const ball=new T.Sphere(),c=box.getCenter(ball.center);let far=0
+   for(let i=q.start;i<end;i++){const j=(at?at[i]:i)*k,x=c.x-a[j],y=c.y-a[j+1],z=c.z-a[j+2],d=x*x+y*y+z*z;if(d>far)far=d}
+   ball.radius=Math.sqrt(far);q.boundingBox=box;q.boundingSphere=ball
+   if((read+=q.count)>200000){read=0;yield}
+  }
+ }
+}
 // A place, some shapes in each picture, so that none of them waits.
 export function* letGoPlace(root:T.Object3D):Generator<undefined,void,undefined>{
- const all=new Map<T.BufferGeometry,[string,boolean]>(),many:T.BatchedMesh[]=[];root.traverse(o=>{
+ const all=new Map<T.BufferGeometry,[string,boolean]>();root.traverse(o=>{
   const g=(o as T.Mesh).geometry;if(!g||all.has(g)||(o as T.SkinnedMesh).isSkinnedMesh||g.morphAttributes.position)return
-  let name='',list=!(o instanceof T.BatchedMesh);for(let q:T.Object3D|null=o;q;q=q.parent){name||=q.name;if(picked.some(k=>q!.userData[k]))list=false}
-  if(o instanceof T.BatchedMesh)many.push(o)
+  let name='',list=true;for(let q:T.Object3D|null=o;q; q=q.parent){name||=q.name;if(!(o instanceof T.BatchedMesh)&&picked.some(k=>q!.userData[k]))list=false}
   all.set(g,[name,list])
  })
  while([...readers].some(f=>f()))yield
- // three measures the shapes of a batch when it first looks for them, and that may be a long way down the course.
- for(const o of many){
-  const info=(o as unknown as {_geometryInfo:{count:number,boundingBox:T.Box3|null,boundingSphere:T.Sphere|null}[]})._geometryInfo
-  for(let i=0,read=0;i<info.length;i++)if(!info[i].boundingSphere){o.getBoundingBoxAt(i,box);o.getBoundingSphereAt(i,ball);if((read+=info[i].count)>9000){read=0;yield}}
- }
+ yield* measure(root)
  let n=0;for(const [g,[name,list]] of all){letGoShape(g,name,list);if(++n%8===0)yield}
 }
 // What three has thrown away: a shape that nobody has any more goes for good. One that somebody has kept for the
