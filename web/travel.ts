@@ -35,7 +35,7 @@ const surveyed=(c:Course)=>{if(atHome(c))return homeReady(c);if(c.land)return la
 let closing:ReturnType<typeof setTimeout>|undefined,opened:string[]=[]
 function packs(c:Course){
  if(atHome(c))return Promise.resolve()
- const own='ring '+(c.land??placeFor(c)??'dressage')+' '+[c.mode,...platesFor(c)].join(' '),names=['rings',own.replaceAll(/[^\w-]+/g,'-').toLowerCase()]
+ const own='ring '+(c.land??c.circuit?.site??'')+' '+[c.mode,...platesFor(c)].join(' '),names=['rings',own.replaceAll(/[^\w-]+/g,'-').toLowerCase()]
  for(const n of opened)if(!names.includes(n))closeShelf(n)
  opened=names;clearTimeout(closing);closing=setTimeout(()=>{for(const n of opened)closeShelf(n);opened=[]},9e4)
  return Promise.all(names.map(shelf)).then(()=>{})

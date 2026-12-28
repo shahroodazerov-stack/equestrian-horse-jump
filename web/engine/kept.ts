@@ -116,11 +116,16 @@ type Keeping=(name:string,bytes:Uint8Array,ms:number)=>void
 // `into` is the shelf of this machine that gets it if nobody had it: without a word the one that was opened last.
 export function kept<X>(name:string,make:()=>X,into?:string):X{
  for(const s of open.values()){const b=s.get(name);if(b){counted.found++;return read(b.slice()) as X}}
- const from=performance.now(),x=make(),ms=performance.now()-from;counted.made++;counted.ms+=ms
+ const from=performance.now(),x=make();store(name,x,performance.now()-from,into);return x
+}
+// For whoever lets another core do the work: is it there, and here it is. `ms` is what it took there.
+export const known=(name:string)=>[...open.values()].some(s=>s.has(name))
+export const keep=(name:string,x:unknown,ms:number,into?:string)=>{if(!known(name))store(name,x,ms,into)}
+function store(name:string,x:unknown,ms:number,into?:string){
+ counted.made++;counted.ms+=ms
  const to=into&&own.has(into)?into:[...own.keys()].at(-1),last=to?own.get(to):undefined,tell=keeping()
  // Whoever asks again while it is open finds it there.
  if(tell||last&&ms>10&&build()){const b=written(x);tell?.(name,b,ms);if(last){last.made.push([name,b]);last.ms+=ms;open.get(to!)?.set(name,b)}}
- return x
 }
 // The same with the key of `of` for a name: all that the work reads.
 export const derived=<X>(kind:string,of:Plain,make:()=>X,into?:string):X=>{

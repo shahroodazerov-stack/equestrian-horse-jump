@@ -1,6 +1,6 @@
 // HOW LONG A PLAYER WAITS ON WINDOWS, from the start of the program to the first ride, to the first page
 // and into a ring. The same build, once with Microsoft's compiler alone and once with the shaders finished.
-//   npx tsx tools/windows/first-minute.mjs PROGRAM --store=STORE [--place=5] [--sandbox] [--only=before|after] [--profile=DIR] [--trace=DIR] [--card] [--game=DIR]
+//   npx tsx tools/windows/first-minute.mjs PROGRAM --store=STORE [--place=5] [--sandbox] [--only=before|after] [--profile=DIR] [--trace=DIR] [--card] [--again] [--game=DIR]
 // PROGRAM is Electron for Windows, unpacked, STORE what finished-shaders.mjs made. A shader that was missing is
 // put with the others there, and is finished the next time. On Linux it runs in Wine.
 // There is no graphics card here, so the calls that draw are taken out of the page: what is left is
@@ -51,13 +51,21 @@ async function measure(which){
   // --trace=DIR writes what all processes of the program did on the way into the ring, the graphics among them, for ui.perfetto.dev
   const all=named('trace')&&await browser.newBrowserCDPSession(),events=[]
   if(all){all.on('Tracing.dataCollected',({value})=>{for(const v of value)events.push(v)});await all.send('Tracing.start',{transferMode:'ReportEvents',traceConfig:{recordMode:'recordAsMuchAsPossible',includedCategories:['gpu','gpu.angle','toplevel','viz','disabled-by-default-gpu.service','__metadata'],excludedCategories:['*']}})}
+  const ringIn=async what=>{
   await press('circuit');await press('city'+place);if(words.includes('--card'))await page.evaluate(()=>{window.cardOn=true});const ring=Date.now();await press('enterGP')
   // Somebody who wants to ride presses as soon as the page is there, and once more if nothing happens.
   for(let i=0;i<20&&!await page.evaluate(()=>!!document.getElementById('hud')||/Loading/.test(document.body.innerText));i++){await press('before-ride');await wait(700)}
   // The frame of the page is there long before the ring, and the sign that something is loading comes and goes in it.
-  await page.waitForSelector('#preparing');await until(()=>!document.getElementById('preparing')&&!/Loading/.test(document.body.innerText));await told('from Ride to the picture of ring '+place,ring)
+  await page.waitForSelector('#preparing');await until(()=>!document.getElementById('preparing')&&!/Loading/.test(document.body.innerText));await told(what,ring)}
+  await ringIn('from Ride to the picture of ring '+place)
   if(words.includes('--card')){const rows=Object.entries(await page.evaluate(()=>window.cardTimes)).sort((a,b)=>b[1][0]-a[1][0]);for(const [k,[ms,n]] of rows.slice(0,45))console.log(`${ms.toFixed(0).padStart(7)} ms ${String(n).padStart(6)}  ${k}`)}
   if(all){const over=new Promise(go=>all.once('Tracing.tracingComplete',go));await all.send('Tracing.end');await over;mkdirSync(named('trace'),{recursive:true});writeFileSync(join(named('trace'),which+'.trace.json'),JSON.stringify({traceEvents:events}))}
+  // --again: another day in the same ring. What this machine worked out for it lies on the player's disk by then, once the ring has stood for a while.
+  if(words.includes('--again')){
+   const kept=()=>page.evaluate(async()=>{const out=[],walk=async(d,at)=>{for await(const [n,h] of d.entries())if(h.kind==='file')out.push(at+n+' '+((await h.getFile()).size/1e6).toFixed(1)+' MB');else await walk(h,at+n+'/')};await walk(await navigator.storage.getDirectory(),'');return out})
+   for(let i=0,n=0;i<30&&n<2;i++){await wait(5000);n=(await kept()).length};console.log('on the disk: '+(await kept()).join(', '))
+   await page.reload();await page.waitForSelector('.home');await until(()=>!/Loading/.test(document.body.innerText));await seen();await ringIn('the same ring another day')
+  }
   await browser.close().catch(()=>{})
  }finally{child.kill();await end(home)}
  // In the sandbox of a player it cannot write its log. Then only the times count.
