@@ -44,6 +44,8 @@ const room:Record<number,readonly [left:readonly Stretch[],right:readonly Stretc
  29:[[[-36,-1,1.58,1.9],[9.2,40,1.64,2.4]],[[-22,33,1.14,2.4],[44,52,.88,2.4]]],
  // Vejer: umbrella pines and hedges behind the rail, a walk of its own on the left.
  30:[[[-60,-12,1.14,2.4],[-5,11,.42,.84],[20.6,40,.86,2.2]],[[-59,-22.4,2.26,2.8],[-12,38,1.14,2.6]]],
+ // Barcelona: a clipped hedge right behind the boards on both sides. The press kneels in front of it, on the sand.
+ 31:[[],[]],
  // Bercy: bar tables along the walk on the left, the panelled front of the stand on the right.
  32:[[[-12,3,.42,2.2],[5,13,.42,2.2],[15,25,.42,2.2],[27.4,33,.42,2.2],[35.4,57,.42,1.7]],[[-4,7,.42,1.5],[9,56,.42,1.26]]]
 }
