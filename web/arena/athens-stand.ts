@@ -89,7 +89,8 @@ function judges(b:Body,low:boolean,rooms:T.Group){
 }
 // ---------------------------------------------------------------- the roof
 function roof(b:Body,low:boolean){
- const steel=paint('steel',0xcdc5b0),tip=paint('steel',0xf0efe8),sheet=paint('sheet',0xf1f2ef),under=paint('sheet',0xa09da6),grate=paint('zinc',0x7f8687),tail=319.3,node=18.95,n=low?3:5
+ // Beside photograph 167 the deck seen from below is a third as light as white sheet would be, and warm.
+ const steel=paint('steel',0x9d9179),tip=paint('steel',0xf0efe8),sheet=paint('sheet',0xf1f2ef),under=paint('sheet',0x685f5e),grate=paint('zinc',0x7f8687),tail=319.3,node=18.95,n=low?3:5
  const top=(a:number,r:number)=>bent(a,roofLine(r),r),foot=(r:number)=>r<column?roofLine(271.8)-.3+(node-roofLine(271.8)+.3)*(r-271.8)/(column-271.8):node+(roofLine(tail)-node)*(r-column)/(tail-column)
  const low_=(a:number,r:number)=>bent(a,foot(r),r),lines=[276,281.6,287.2,292.8,298.4,column,309,314]
  const double=[5,10,14,19],list:number[]=[];for(let i=0;i<=bays;i++){const a=at(i);double.includes(i)?list.push(a-degrees(.42,300),a+degrees(.42,300)):list.push(a)}
