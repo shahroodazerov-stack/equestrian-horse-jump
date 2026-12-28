@@ -15,8 +15,8 @@ const args=process.argv.slice(2),value=(n,d)=>args.find(a=>a.startsWith('--'+n+'
 const quality=['auto','performance','balanced','cinematic'].indexOf(value('preset','cinematic')),seconds=Number(value('seconds',25)),most=Number(value('most',30));if(quality<0)throw Error('Unknown preset')
 const {vite,base}=await serve(()=>{},Number(value('port',5209))),browser=await start(),file=tmpdir()+'/cost-memory-'+process.pid+'.json',trouble=new Set(),MB=n=>(n/1e6).toFixed(0).padStart(5)+' MB'
 const count=()=>{
- const P=WebGL2RenderingContext.prototype,size=new WeakMap(),c=window.card_={shapes:0},{bufferData,deleteBuffer}=P,at=(g,t)=>g.getParameter(t===g.ELEMENT_ARRAY_BUFFER?g.ELEMENT_ARRAY_BUFFER_BINDING:t===g.ARRAY_BUFFER?g.ARRAY_BUFFER_BINDING:t===g.UNIFORM_BUFFER?g.UNIFORM_BUFFER_BINDING:g.PIXEL_UNPACK_BUFFER_BINDING)
- P.bufferData=function(t,d,...more){const b=at(this,t),n=typeof d==='number'?d:d?.byteLength??0;if(b){c.shapes+=n-(size.get(b)??0);size.set(b,n)}return bufferData.call(this,t,d,...more)}
+ const P=WebGL2RenderingContext.prototype,size=new WeakMap(),c=window.card_={shapes:0,top:0},{bufferData,deleteBuffer}=P,at=(g,t)=>g.getParameter(t===g.ELEMENT_ARRAY_BUFFER?g.ELEMENT_ARRAY_BUFFER_BINDING:t===g.ARRAY_BUFFER?g.ARRAY_BUFFER_BINDING:t===g.UNIFORM_BUFFER?g.UNIFORM_BUFFER_BINDING:g.PIXEL_UNPACK_BUFFER_BINDING)
+ P.bufferData=function(t,d,...more){const b=at(this,t),n=typeof d==='number'?d:d?.byteLength??0;if(b){c.shapes+=n-(size.get(b)??0);size.set(b,n);c.top=Math.max(c.top,c.shapes)}return bufferData.call(this,t,d,...more)}
  P.deleteBuffer=function(b){if(b&&size.has(b)){c.shapes-=size.get(b);size.delete(b)}return deleteBuffer.call(this,b)}
 }
 try{
@@ -30,8 +30,8 @@ try{
    const go=setInterval(()=>p.evaluate(()=>{const a=window.app_;if(a.screen==='pause')document.querySelector('[data-act=continue]')?.click();else if(a.run.s[4]<2)for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code:a.cfg.bindings.up,bubbles:true}))}).catch(()=>{}),700)
    await p.waitForTimeout(seconds*1000);clearInterval(go);console.log('\n'+name+', '+seconds+' s after the first stride')
   }
-  await c.send('HeapProfiler.collectGarbage');const m=await c.send('Runtime.getHeapUsage'),card=await p.evaluate(()=>window.card_.shapes)
-  console.log(MB(m.usedSize)+' script\n'+MB(m.backingStorageSize??0)+' arrays\n'+MB(card)+' shapes on the card')
+  await c.send('HeapProfiler.collectGarbage');const m=await c.send('Runtime.getHeapUsage'),{card,top}=await p.evaluate(()=>{const c=window.card_,top=c.top;c.top=c.shapes;return {card:c.shapes,top}})
+  console.log(MB(m.usedSize)+' script\n'+MB(m.backingStorageSize??0)+' arrays\n'+MB(card)+' shapes on the card, '+MB(top).trim()+' at most since the place before')
   const gone=await p.evaluate(async()=>{const {count}=await import('/web/view/let-go.ts').catch(()=>({}));return count&&{bytes:count.bytes,back:count.back,names:count.names.splice(0)}})
   if(gone){console.log(MB(gone.bytes)+' of them held by the card alone, '+(gone.back/1e6).toFixed(1)+' MB read back since the page began');const who=new Map();for(const n of gone.names.splice(0)){const [what,by]=n.split('  by ');(who.get(by)??who.set(by,[]).get(by)).push(what.trim())}for(const [by,list] of who)console.log('        read back by '+by+': '+list.length+', '+[...new Set(list)].slice(0,6).join(', '))}
   if(short||args.includes('--last')&&place!==given.at(-1))continue
