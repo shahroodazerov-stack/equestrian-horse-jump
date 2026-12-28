@@ -29,7 +29,7 @@ jobs:
         run: |
           v=$(node -p "require('./desktop/package.json').devDependencies.electron")
           gh release download "v$v" --repo electron/electron --pattern "electron-v$v-win32-x64.zip" --output electron.zip
-          mkdir electron && unzip -q electron.zip -d electron
+          mkdir electron && /c/Windows/System32/tar.exe -xf electron.zip -C electron
       - name: Take down and compile the shaders of the first minutes
         run: npx tsx tools/windows/finished-shaders.mjs electron store --card=any --quality=3 --only=first,home,lesson,paris-day-0
       - name: How long a player waits, before and after
