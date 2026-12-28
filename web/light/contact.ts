@@ -43,7 +43,7 @@ export function hides(p:readonly number[],a:readonly number[],b:readonly number[
  return min(.97,f*(1+zenith*c)/(1+zenith*.6667))
 }
 export const shadeShader=`
- uniform vec4 bodyA[${most}],bodyB[${most}],bodyAt,openBox,soleAt[4];uniform float overLamps;uniform sampler2D openSky;
+ uniform vec4 bodyA[${most}],bodyB[${most}],bodyAt,openBox,soleAt[4];uniform float overLamps;uniform vec2 soleIn;uniform sampler2D openSky;
  float underBody(vec3 p){
   vec2 far_=p.xz-bodyAt.xz;float near_=1.-smoothstep(3.6,5.2,length(far_));
   if(near_<=0.)return 1.;
@@ -70,11 +70,14 @@ export const shadeShader=`
  // even the sun. x: how much light from all sides is left, y: how much sun. What
  // lies under the hoof is seen only between the blades before it (footed.ts),
  // and those stand in the open.
+ // Sand is another matter. It closes over the edge of the hoof, and what one sees there is the heap in front of it and no gap. Left bright
+ // under the hoof and dark round it, as in grass, it drew a pale ring at the foot of every leg like a white shoe, and he stood on glass.
  vec3 besideSole(vec3 p){
   vec3 left=vec3(1.,1.,0.);
   for(int i=0;i<4;i++){
    vec4 o=soleAt[i];if(o.w<=0.)continue;
    float d=length(p.xz-o.xz)-.062;if(d>.16)continue;
+   if(soleIn.y>0.){d=max(d,0.);left.xy=min(left.xy,mix(vec2(1.),vec2(1.-.66*exp(-d/.050),1.-.58*exp(-d/.028)),o.w));continue;}
    float in_=smoothstep(.004,-.014,d);d=max(d,0.);
    left.xy=min(left.xy,mix(vec2(1.-.88*exp(-d/.042),1.-.80*exp(-d/.024)),vec2(1.),max(in_,1.-o.w)));left.z=max(left.z,in_*o.w);
   }
@@ -123,7 +126,7 @@ export function grounded(m:T.Material,open=false){
  if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
  worked.add(m)
  lastLight(m,'-contact'+(open?' open':''),open?openShader:shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),b_=underBody(p_),o_=mix(b_,.78,h_.z)*t_*h_.x;h_.y*=1.-overLamps*(1.-b_*t_);h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
-  reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;reflectedLight.directDiffuse*=h_.y;reflectedLight.directSpecular*=h_.y;}`,{...shade,soleAt:soles.soleAt})
+  reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;reflectedLight.directDiffuse*=h_.y;reflectedLight.directSpecular*=h_.y;}`,{...shade,...soles})
 }
 
 // ---- The capsules ----------------------------------------------------------
