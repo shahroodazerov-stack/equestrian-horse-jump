@@ -82,37 +82,89 @@ function circling(sc:T.Scene,c:Course,low:boolean,light:number){
  m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Circling birds';o.frustumCulled=false;sc.add(o)
  return (tick:number)=>{time.value=tick/120}
 }
-function pigeons(sc:T.Scene,spots:{x:number,z:number}[],low:boolean,light:number){
- const per=low?6:11,n=spots.length*per;if(!n)return undefined
- const r=rand(2207),home=new Float32Array(4*n),look=new Float32Array(4*n),coat=new Float32Array(3*n),c=new T.Color()
- for(let i=0;i<n;i++){
-  const s=spots[floor(i/per)],a=r()*2*PI,d=.4+3.2*Math.sqrt(r());home.set([s.x+d*cos(a),.012,s.z+d*sin(a)*.8,floor(i/per)],4*i);look.set([r(),r(),r(),.80+.18*r()],4*i)
-  c.set([0x5a6169,0x666d75,0x4a5057,0x70777e,0x8d9298,0x6f5a4d][floor(r()*6)]).toArray(coat,3*i)
+// A town pigeon, 33 cm from the beak to the tail. The body is one skin round a line that runs from the tail over the breast up into the
+// head. A wing is a leaf of its own with two places: laid to the flank, and stretched out.
+// part: x 0 body, 1 wing, 2 leg, 3 shade on the ground; y how much of the neck takes part when it picks; zw where on the wing.
+function pigeonShape(low:boolean){
+ const pos:number[]=[],laid:number[]=[],nor:number[]=[],part:number[]=[],index:number[]=[],put=(p:number[],f:number[],n:number[],q:number[])=>{pos.push(...p);laid.push(...f);nor.push(...n);part.push(...q);return pos.length/3-1}
+ const line=[[-.218,.083,.004,.027],[-.165,.094,.010,.027],[-.118,.108,.026,.033],[-.066,.128,.049,.049],[-.004,.144,.062,.058],[.046,.158,.060,.056],[.082,.178,.046,.044],[.103,.204,.031,.030],[.113,.230,.024,.022],[.122,.251,.023,.021],[.139,.260,.017,.016],[.152,.257,.007,.007],[.171,.249,.002,.002]],seg=low?6:10,from=pos.length/3
+ line.forEach(([x,y,up,side],k)=>{
+  const a=line[max(0,k-1)],b=line[min(line.length-1,k+1)],l=hypot(b[0]-a[0],b[1]-a[1]),t=[(b[0]-a[0])/l,(b[1]-a[1])/l],thin=(b[2]-a[2])/l
+  for(let i=0;i<seg;i++){const e=2*PI*i/seg,c=cos(e),q=sin(e);put([x-t[1]*up*q,y+t[0]*up*q,side*c],[x-t[1]*up*q,y+t[0]*up*q,side*c],[-t[1]*q-t[0]*thin,t[0]*q-t[1]*thin,c],[0,max(0,(k-5)/5),x,q])}
+  if(k)for(let i=0;i<seg;i++){const o=from+(k-1)*seg,n=(i+1)%seg;index.push(o+i,o+seg+i,o+n,o+n,o+seg+i,o+seg+n)}
+ })
+ const across=low?4:7,deep=low?2:3
+ for(const m of [-1,1]){const o=pos.length/3
+  for(let i=0;i<=across;i++)for(let j=0;j<=deep;j++){
+   const u=i/across,v=j/deep,h=.079*Math.sqrt(max(0,1-((u-.36)/(u<.36?.44:.66))**2)),x=.070-.245*u,top=.196-.095*u-.020*u*u
+   const z=.053*(1-.62*u*u)+.012*sin(PI*min(1,v+.12)),lead=.075-.10*max(0,u-.42)**1.4*2.6,chord=(.150-.035*u)*Math.sqrt(max(.02,1-u**4))
+   put([lead-chord*v,.168-.012*v,m*(.028+.335*u)],[x,top-h*v,m*z],[0,.35+.4*(1-v),m],[1,0,u,v])
+   if(i&&j){const a=o+(i-1)*(deep+1)+j-1,b=a+deep+1;index.push(a,b,a+1,a+1,b,b+1)}
+  }
+  const foot=pos.length/3;for(const [x,y,z] of [[.012,.092,.022],[.020,.092,.026],[.016,.004,.024],[.022,.004,.028],[.046,.003,.026],[.026,.003,.040]])put([x,y,z*m],[x,y,z*m],[1,.4,m],[2,0,0,0]);index.push(foot,foot+2,foot+1,foot+1,foot+2,foot+3,foot+2,foot+4,foot+5)
  }
- const g=bird();g.setAttribute('home',new T.InstancedBufferAttribute(home,4));g.setAttribute('look',new T.InstancedBufferAttribute(look,4));g.setAttribute('coat',new T.InstancedBufferAttribute(coat,3));g.instanceCount=n
- const live={time:{value:0},up:{value:new T.Vector3(-1,-1,-1)},off:{value:[0,1,2].map(()=>new T.Vector2(1,0))}}
- const m=new T.ShaderMaterial({name:'Pigeons',side:T.DoubleSide,uniforms:{...live,light:{value:light}},vertexShader:`attribute float wing;attribute vec4 home,look;attribute vec3 coat;uniform float time;uniform vec3 up;uniform vec2 off[3];varying vec3 at_,tone_;
+ const o=put([0,0,0],[0,0,0],[0,1,0],[3,0,0,0]),n=low?6:9;for(let i=0;i<n;i++){const e=2*PI*i/n;put([0,0,0],[cos(e),0,sin(e)],[0,1,0],[3,0,1,0]);index.push(o,o+1+(i+1)%n,o+1+i)}
+ const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('laid',new T.Float32BufferAttribute(laid,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('part',new T.Float32BufferAttribute(part,4));g.setIndex(index);return g
+}
+function pigeons(sc:T.Scene,spots:{x:number,z:number}[],low:boolean,light:number){
+ const per=low?5:8,n=spots.length*per;if(!n)return undefined
+ const r=rand(2207),home=new Float32Array(4*n),look=new Float32Array(4*n),coat=new Float32Array(4*n),c=new T.Color()
+ for(let i=0;i<n;i++){
+  const s=spots[floor(i/per)],a=r()*2*PI,d=.3+3.4*r()**1.4;home.set([s.x+d*cos(a),.004,s.z+d*sin(a)*.8,floor(i/per)],4*i);look.set([r(),r(),r(),.92+.14*r()],4*i)
+  // Most are blue with two bars, some chequered or nearly black, one in a flock is brown and one is white in patches.
+  const k=floor(r()*8);c.set([0x8f979f,0x868e97,0x959ca3,0x7c848d,0x5c636b,0x484d54,0x8a6f60,0xc4c4c0][k]);coat.set([c.r,c.g,c.b,[0,0,0,1,1,.4,.6,2][k]],4*i)
+ }
+ const g=pigeonShape(low);g.setAttribute('home',new T.InstancedBufferAttribute(home,4));g.setAttribute('look',new T.InstancedBufferAttribute(look,4));g.setAttribute('coat',new T.InstancedBufferAttribute(coat,4));g.instanceCount=n
+ const live={time:{value:0},up:{value:new T.Vector3(-1,-1,-1)},off:{value:[0,1,2].map(()=>new T.Vector2(1,0))},toSun:{value:new T.Vector3(.4,.75,.5).normalize()}}
+ const m=new T.ShaderMaterial({name:'Pigeons',side:T.DoubleSide,uniforms:{...live,light:{value:light}},vertexShader:`attribute vec3 laid;attribute vec4 part,home,look,coat;uniform float time;uniform vec3 up;uniform vec2 off[3];varying vec3 at_,nor_,own_;varying vec4 coat_,part_;
    vec3 course(float t,vec2 away){
     // Up steeply and away, round in a wide circle, and down where they came from.
     float a=atan(away.y,away.x)+(look.y-.5)*.8,k=smoothstep(0.,5.,t)*(1.-smoothstep(12.,17.5,t)),turn=(look.z<.8?1.:-1.)*.42*t;
     vec2 r=vec2(cos(a+turn),sin(a+turn))*(19.+9.*look.x)*k;return home.xyz+vec3(r.x,(8.5+6.*look.y+1.2*sin(t*1.3+look.x*6.))*smoothstep(0.,3.2,t)*(1.-smoothstep(12.5,17.5,t)),r.y);}
    void main(){int k=int(home.w+.5);float age=(k==0?up.x:k==1?up.y:up.z),t=age<0.?-1.:age-look.x*.55;vec2 away=k==0?off[0]:k==1?off[1]:off[2];
-    float fly=step(0.,t)*(1.-step(17.5,t)),a=look.y*6.2832+.7*sin(floor(time*.4+look.x*9.)*7.1);vec3 c=home.xyz,f=vec3(cos(a),0.,sin(a)),u=vec3(0.,1.,0.);vec3 q=position;
+    float fly=step(0.,t)*(1.-step(17.5,t)),a=look.y*6.2832+.7*sin(floor(time*.4+look.x*9.)*7.1);vec3 c=home.xyz,f=vec3(cos(a),0.,sin(a)),u=vec3(0.,1.,0.),q=laid,e=normal;
     if(fly>.5){c=course(t,away);vec3 d=course(t+.06,away)-c;f=normalize(d+vec3(1e-4,0.,0.));float beat=sin(t*mix(42.,30.,smoothstep(0.,2.,t))+look.z*20.),glide=smoothstep(.55,.8,sin(t*1.7+look.x*12.))*smoothstep(3.,5.,t);
-     float lift=mix(beat*.95,.22,glide),w=min(1.,wing),h=wing>=1.&&wing<2.5?wing-1.:0.,o=wing>=1.&&wing<2.5?1.:0.;q.y+=o*(abs(q.z)-.03)*(lift+h*.5*(beat*.6+.1));q.z*=mix(1.,.82,o*abs(lift));}
-    else{// Wings folded, walking a little, picking at the sand.
-     float o=wing>=1.&&wing<2.5?1.:0.;q=mix(q,vec3(q.x-.10*abs(q.z)*2.,q.y+.018-abs(q.z)*.08,sign(q.z)*(.034+abs(q.z)*.05)),o);q.x-=o*abs(position.z)*.25;
-     float peck=smoothstep(.72,.95,sin(time*(1.1+look.z)+look.x*30.));if(wing>2.5){q.y-=peck*.085;q.x+=.02*sin(time*5.+look.x*9.)*(1.-peck);}q.y+=.055;c.xz+=.35*vec2(sin(time*.21+look.x*20.),cos(time*.17+look.y*20.));}
+     q=position;
+     if(part.x==1.){float s=part.z,lift=mix(beat*.95,.22,glide);q.y+=.335*s*(lift+s*.4*(beat*.6+.1));q.z*=mix(1.,.82,abs(lift));e=normalize(vec3(0.,1.,-sign(q.z)*lift));}
+     else if(part.x>1.)q=vec3(0.,.12,0.);
+     else{q.xy=vec2(0.,.145)+mat2(.94,-.34,.34,.94)*(q.xy-vec2(0.,.145));}}
+    else{// Walking a little, picking at the sand. The head stays behind and catches up, as it does with every pigeon.
+     float w=time*.21+look.x*20.,walk=sin(w)*.5+.5,step_=sin(time*9.+look.y*30.)*smoothstep(.5,.7,walk);
+     float peck=smoothstep(.72,.95,sin(time*(1.1+look.z)+look.x*30.))*(1.-smoothstep(.5,.7,walk)),b=part.y*peck;
+     q.xy+=vec2(.055*b+.012*part.y*step_,-.205*b);if(part.x<2.)q.xy+=peck*vec2(.0,(q.x<0.?.10:-.10)*abs(q.x));
+     if(part.x==3.)q=vec3(q.x*.17-.04,.003,q.z*.085);
+     c.xz+=.35*vec2(sin(w),cos(time*.17+look.y*20.));}
     vec3 s=normalize(cross(f,u));u=cross(s,f);if(fly>.5){float bank=.5*smoothstep(1.5,4.,t)*(look.z<.8?1.:-1.);vec3 s2=s*cos(bank)-u*sin(bank);u=u*cos(bank)+s*sin(bank);s=s2;}
     // None flies through a long lens: large in the picture it is only a paper bird.
     float large=projectionMatrix[1][1]/max(.1,-(viewMatrix*vec4(c,1.)).z);
-    vec3 p=c+(f*q.x+u*q.y+s*q.z)*look.w*(1.-smoothstep(.45,.7,large));at_=p;tone_=coat*(wing>1.6&&wing<2.5?.45:wing>2.5?.72:1.)*(position.y<.03&&wing<.5?1.12:1.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  fragmentShader:`varying vec3 at_,tone_;uniform float light;void main(){vec3 n=normalize(cross(dFdx(at_),dFdy(at_)));float l=.42+.58*abs(n.y);gl_FragColor=vec4(tone_*l*light,1.);
+    vec3 p=c+(f*q.x+u*q.y+s*q.z)*look.w*(1.-smoothstep(.45,.7,large)*fly);at_=p;own_=q;nor_=f*e.x+u*e.y+s*e.z;coat_=coat;part_=part;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  fragmentShader:`varying vec3 at_,nor_,own_;varying vec4 coat_,part_;uniform float light;uniform vec3 toSun;
+   float hash_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   void main(){vec3 n=normalize(nor_),v=normalize(cameraPosition-at_);if(dot(n,v)<0.)n=reflect(n,v);vec3 t=coat_.rgb;float gloss=.05;
+    if(part_.x>2.5){// The shade under it, between the leaves and grains.
+     if(hash_(floor(at_.xz*260.))>.86*(1.-part_.z*part_.z))discard;gl_FragColor=vec4(vec3(.055,.055,.045)*light,1.);
+    }else{
+     float feather=.90+.20*hash_(floor(vec2(own_.x*150.,atan(own_.y-.14,own_.z)*9.)));
+     if(part_.x>1.5)t=vec3(.36,.10,.085);
+     else if(part_.x>.5){// Two black bars across the folded wing, black tips, and on some a chequer instead.
+      float s=part_.z,b=max(smoothstep(.030,.018,abs(s-.60-.10*part_.w)),smoothstep(.030,.018,abs(s-.76-.08*part_.w)))*smoothstep(.12,.25,part_.w);
+      float check=step(.5,fract(s*9.+.5*floor(part_.w*5.)))*step(.45,fract(part_.w*5.))*step(.12,s);
+      t*=1.13*feather;t=mix(t,vec3(.030,.031,.035),clamp(max(b*step(coat_.a,.8),check*.8*step(.8,coat_.a)*step(coat_.a,1.5))+smoothstep(.86,.95,s),0.,1.));}
+     else{// Neck in green and violet, head darker, a pale nose, a black band at the end of the tail.
+      float neck=smoothstep(.15,.45,part_.y)*(1.-smoothstep(.62,.80,part_.y)),head=smoothstep(.58,.76,part_.y);float turn=dot(n,v);
+      t*=feather;t=mix(t,mix(vec3(.035,.11,.085),vec3(.12,.045,.115),smoothstep(.35,.75,turn)),neck*.85*step(coat_.a,1.5));t=mix(t,coat_.rgb*.50,head*step(coat_.a,1.5));gloss+=.25*neck;
+      t=mix(t,vec3(.03),smoothstep(-.178,-.186,part_.z)*step(-.206,part_.z)*.85);if(own_.x>.146&&part_.y>1.05)t=vec3(.05,.047,.045);if(part_.y>1.02&&part_.y<1.10)t=mix(t,vec3(.42,.40,.37),.35);
+      if(coat_.a>1.5&&hash_(floor(vec2(own_.x*26.,n.z*2.)))>.62)t=vec3(.10,.105,.12);}
+     float sun=max(0.,dot(n,toSun)),h=pow(max(0.,dot(n,normalize(toSun+v))),18.);
+     gl_FragColor=vec4((t*(.34+.26*n.y+.98*sun)+gloss*h)*light,1.);}
    #include <colorspace_fragment>
   }`})
  m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Pigeons';o.frustumCulled=false;sc.add(o)
+ // They stand in the same sun as everything else.
+ let sun:T.DirectionalLight|undefined;const seek=()=>{sc.traverse(q=>{if(q instanceof T.DirectionalLight&&q.intensity>(sun?.intensity??0))sun=q});if(sun)live.toSun.value.copy(sun.position).sub(sun.target.position).normalize()};let sought=false
  const since=[-Infinity,-Infinity,-Infinity];let last=-1
  return (s:Float32Array,joy:boolean)=>{
+  if(!sought){sought=true;seek()}
   const now=s[0]/120;if(now<last)since.fill(-Infinity);last=now;live.time.value=now
   spots.forEach((p,i)=>{
    const dx=p.x-s[1],dz=p.z+s[2],d=hypot(dx,dz)

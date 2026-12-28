@@ -9,14 +9,15 @@ import {lands} from './country'
 export type Place={id:string,city:string,name:string,flag:string,lat:number,lon:number,site?:number,land?:string,sand:boolean,indoor:boolean}
 const first:[string,string,number,number][]=[
  ['athens','GRE',37.892,23.941],['aachen','GER',50.793,6.096],['calgary','CAN',50.891,-114.099],['dublin','IRL',53.326,-6.229],['rome','ITA',41.914,12.486],
- ['paris','FRA',48.866,2.312],['monaco','MON',43.735,7.42],['doha','QAT',25.318,51.434],['geneva','SUI',46.234,6.118],['london','GBR',51.487,-.158]]
+ ['paris','FRA',48.839,2.379],['monaco','MON',43.735,7.42],['doha','QAT',25.318,51.434],['geneva','SUI',46.234,6.118],['london','GBR',51.487,-.158]]
 export const codes:Record<string,string>={gb:'GBR',fr:'FRA',de:'GER',se:'SWE',ch:'SUI',nl:'NED',us:'USA',mx:'MEX',br:'BRA',cn:'CHN',jp:'JPN',au:'AUS',sa:'KSA',pt:'POR',es:'ESP',it:'ITA'}
 const afield:Record<string,[number,number]>={alps:[48.2,-114.31],jungle:[-22.86,-43.4],shore:[52.94,.73],autumn:[52.64,-.45],blossom:[36.35,138.6],lavender:[41.75,12.77],heather:[56.77,-3.85],bluegrass:[38.05,-84.5]}
 export const places:Record<string,Place>={}
-first.forEach(([id,flag,lat,lon],site)=>{const s=stops[site];places[id]={id,city:s.city,name:s.name,flag,lat,lon,site,sand:s.sand,indoor:s.scene==='hall'||s.scene==='glass'}})
+// A show that has moved is where it is now.
+first.forEach(([id,flag,lat,lon],k)=>{const to=stops.findIndex(s=>s.was===k),site=to<0?k:to,s=stops[site];places[id]={id,city:s.city,name:s.name,flag,lat,lon,site,sand:s.sand,indoor:s.scene==='hall'||s.scene==='glass'}})
 stops.forEach((s,site)=>{if(!s.place||first[site])return;const at=surveyed(s.place),id=s.place==='ramatuelle'?'sttropez':s.place;places[id]={id,city:s.city,name:s.name,flag:codes[s.flag!]??'',lat:at.lat,lon:at.lon,site,sand:s.sand,indoor:false}})
 lands.forEach(l=>{const [lat,lon]=afield[l.id];places[l.id]={id:l.id,city:l.city,name:l.name,flag:codes[l.flag]??'',lat,lon,land:l.id,sand:false,indoor:false}})
-export const placeAt=(site:number)=>Object.values(places).find(p=>p.site===site)!
+export const placeAt=(site:number)=>Object.values(places).find(p=>p.site===site||p.site!==undefined&&stops[p.site].was===site)!
 
 // Level 0 is a national show, 1 to 5 the stars of an international one.
 export type Leg='gold'|'derby'|'nations'|'bars'|'ride'|'combined'|'bronzeFinal'|'silverFinal'|'nationsFinal'|'worldFinal'|'championship'

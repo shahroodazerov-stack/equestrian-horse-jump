@@ -1,7 +1,7 @@
 // A part of a real ring while it is built: one mesh for each quarter of it, so that what is behind
 // the camera is not drawn. Everything is given in metres of the world.
 import * as T from 'three'
-import type {Corner,Floor} from '../../../content/small'
+import {floorAt,type Corner,type Floor} from '../../../content/small'
 import type {Body,P3} from '../body'
 import {begin,type Work} from '../parts'
 import type {Open} from '../surfaces'
@@ -34,6 +34,9 @@ export function under(lids:readonly Lid[]):Open{
   return Math.max(.08,k)
  }
 }
+// A ride from before a ring had its real shape carries the old field of ninety by a hundred and twenty metres. The place is
+// built round its own rail all the same.
+export const atHome=<S extends {floor:Floor}>(s:S,site:number):S=>s.floor.outline?s:{...s,floor:floorAt(site)}
 // The corners of the rail, moved out by `by` metres, in the order of the outline.
 export function outlineOf(f:Floor,by:number):Corner[]{
  const o=f.outline??[[-f.half-1,f.south+1],[-f.half-1,-f.north-1],[f.half+1,-f.north-1],[f.half+1,f.south+1]] as const,n=o.length
@@ -45,8 +48,10 @@ export function outlineOf(f:Floor,by:number):Corner[]{
 // Level ground of any shape.
 export function flat(b:Body,m:T.Material,pts:readonly Corner[],y:number){
  for(const [i,j,k] of T.ShapeUtils.triangulateShape(pts.map(p=>new T.Vector2(p[0],p[1])),[])){
-  const [a,c,d]=[i,j,k].map(e=>[pts[e][0],y,pts[e][1]] as const),up=(c[2]-a[2])*(d[0]-a[0])>(c[0]-a[0])*(d[2]-a[2])
-  up?b.tri(m,a,c,d,[1,0,0]):b.tri(m,a,d,c,[1,0,0])
+  const [a,c,d]=[i,j,k].map(e=>[pts[e][0],y,pts[e][1]] as const),turn=(c[2]-a[2])*(d[0]-a[0])-(c[0]-a[0])*(d[2]-a[2])
+  // Three corners in one line are no ground.
+  if(Math.abs(turn)<1e-6)continue
+  turn>0?b.tri(m,a,c,d,[1,0,0]):b.tri(m,a,d,c,[1,0,0])
  }
 }
 // A floor laid in slabs or poured in fields: every one has its own tone, and the joints follow `yaw`. `tone` gets the

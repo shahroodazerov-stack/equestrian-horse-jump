@@ -24,10 +24,10 @@ const dice=(site:number,k:number)=>{let s=Math.imul(site+3,73856093)^Math.imul(k
 // how far they face each other.
 export type Post={x:number,z:number,step:number,turn:number}
 export const crewWho=[27,28]
-export const crewColour=(site?:number)=>stops[site??0].trim
+export const crewColour=(site?:number)=>stops[site??0].hall?0x161618:stops[site??0].trim
 // In a hall they are part of the picture for every camera, and wear one uniform: a cream vest over a dark
-// red shirt. Four figures play them (`JOBS` in tools/assets/people/crowd_near.py).
-export const uniformed=(site?:number)=>['glass','hall'].includes(stops[site??0].scene)
+// red shirt. In a hall that is built as it is they wear black. Four figures play them (`JOBS` in tools/assets/people/crowd_near.py).
+export const uniformed=(site?:number)=>['glass','hall'].includes(stops[site??0].scene)&&!stops[site??0].hall
 export const uniform=(site:number|undefined,k:number)=>uniformed(site)?{figure:'job'+(4+k%4),cloth:site===8?0xb9bdc4:0xd2c7ab}:{figure:'standing'+crewWho[k%2],cloth:crewColour(site)}
 // Their shirts were drawn in one red. The red goes, whatever its light was, and the colour of the
 // place comes: no skin has that much more red than green.

@@ -121,6 +121,8 @@ export function side(c:Course,i:number,w:Way,wide=0):Found{
  let legs=c.land?undefined:place(c,list,ground,i)
  if(legs&&legs.room<=.12)legs=place(c,above(),ground,i)
  if(legs&&legs.room<=.12){const up=place(c,above([5.2,6.6,8.2,9.8],[8,12,21]),ground,i);if(up.room>legs.room)legs=up}
+ // On a quay fifty metres wide the fences stand so close that only a lens near by, or one on a crane, sees the ground between them.
+ if(legs&&legs.room<=.12)legs=place(c,[3.4,5.2,7,9,11].flatMap(up=>(w.hold?[w.hold,-w.hold]:[1,-1]).flatMap(s=>[7,8.5,10,12,14].flatMap(away=>[1.2,-1.2,3.6,-3.6,6.2,-6.2].map(along=>on(g,mid+along,s*away,up))))),ground,i)
  const low=legs&&legs.room>.12?legs:place(c,list,w.see,i)
  // Where the crew stands together in every line of sight, the lens goes over their heads.
  const {at,room}=low.room<0?place(c,list.map(([x,,z]):At=>[x,3.4,z]),w.see,i):low
@@ -161,7 +163,8 @@ export function low(c:Course,i:number,w:Way):Found{
 // Head on through a long lens.
 export function head(c:Course,i:number,w:Way):Found{
  const g=c.g[i],[b]=over(g,w.land)
- const list=[17,21,14,25].flatMap(past=>[1.7,-1.7,3,-3,4.4,-4.4].map(off=>on(g,b+past,off,1.75)))
+ // In a hall the boards may stand ten metres behind the fence, and then he works from there with a shorter lens.
+ const list=[17,21,14,25,11.5,9.5,8].flatMap(past=>[1.7,-1.7,3,-3,4.4,-4.4].map(off=>on(g,b+past,off,1.75)))
  const {at,room}=place(c,list,w.see,i)
  return {room,shot:{name:'head',cam:3,look:'front',eye:(horse,aspect,inset)=>{const to:At=[horse[0],mix(1.4,horse[1]+.3,.7),horse[2]];return {at,to,fov:min(40,max(9,angle(1.95,2.1,gap(at,to),aspect,inset))),open:.045}}}}
 }

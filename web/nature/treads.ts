@@ -61,6 +61,19 @@ function ridden(c:Course,seed:number,horses:number){
   const own=(r()+r()-1)*1.2,p1=r()*6.283
   line.forEach((s,i)=>{if((i+n)%3||s.gate<1)return;const off=own+.4*sin(i*.02+p1);stamp(-(s.x-s.b*off)*.93+2.1,-(s.z+s.a*off)*.95,-s.a,-s.b,.62,.10,0)})
  }
+ // Every one of them came in by the same gate and went out by it again. For some lengths they all use one strip, and there the lawn
+ // is brown by the second day; farther in each goes his own way to the bell, and comes back from the last fence as he likes.
+ if(c.circuit&&line.length){
+  const gate=floorOf(c).gate,ends=[line[0],line[line.length-1]]
+  for(let n=0;n<horses*2;n++){
+   const s=ends[n%2],e=[gate+(r()+r()-1)*1.5,59.5],to=[s.x+(r()+r()-1)*5,s.z+(r()+r()-1)*5],away=.35+.4*r(),bow=(r()+r()-1)*7,mid=[e[0]+(to[0]-e[0])*.30+bow,e[1]+(to[1]-e[1])*away],m=round(hypot(to[0]-e[0],to[1]-e[1])*2.4),back=n%2?-1:1
+   let [x0,z0]=e
+   for(let i=1;i<=m;i++){
+    const t=i/m,q=1-t,x=q*q*e[0]+2*q*t*mid[0]+t*t*to[0],z=q*q*e[1]+2*q*t*mid[1]+t*t*to[1],l=hypot(x-x0,z-z0)||1,close=exp(-(((x-e[0])**2+(z-e[1])**2)/320))
+    stamp(x,z,(x-x0)/l*back,(z-z0)/l*back,.46,.30,.012+.085*close);x0=x;z0=z
+   }
+  }
+ }
  return {often,dx,dz,hard}
 }
 const share=(n:number)=>1-exp(-n/3.4)

@@ -1,7 +1,5 @@
 import type {Isle} from './isle'
-import {falsterbo} from './isles-c-falsterbo'
 import {stockholm} from './isles-c-stockholm'
 import {sydney} from './isles-c-sydney'
-import {tropez} from './isles-c-tropez'
 
-export const isles:Record<number,readonly Isle[]>={15:stockholm,18:falsterbo,26:sydney,28:tropez}
+export const isles:Record<number,readonly Isle[]>={15:stockholm,26:sydney}

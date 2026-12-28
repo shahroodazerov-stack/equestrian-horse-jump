@@ -22,7 +22,7 @@ export function judge(c:Course,d:Design,p:Drawn){
  // How far each fence stands from where it stood, and how much it is turned.
  const jumps=c.g.slice(1,-1);if(m.at.length)jumps.forEach((g,i)=>{const at=m.at[i];if(!at)return;const q:P=[g.p[0]+g.d[0]*g.l/2,g.p[1]+g.d[1]*g.l/2],off=len(q,[at[0],-at[1]]);add('place',.4*max(0,off-.5)**2+.4*off);const a=Math.atan2(g.d[0],g.d[1])*180/PI,t=abs(((a-at[2])%360+540)%360-180);add('angle',.02*max(0,t-4)**2)})
  const route=c.route,step=.45,at=indexOf(c)
- for(const [x,y] of route){const free=roomAt(ring,x,-y);add('rail',40*step*max(0,m.rail-free))}
+ for(const [x,y] of route){const free=roomAt(ring,x,-y);add('rail',40*step*max(0,m.rail-free));for(const [a,b,r] of ring.stands??[])add('stands',40*step*max(0,1.5+r-hypot(x-a,-y-b)))}
  // Ponds, banks and old trees. Open water that is jumped where it lies is none of them.
  const wet=jumps.filter(g=>g.k===2),isles=(ring.isles??[]).filter(([x,z])=>!wet.some(g=>hypot(g.p[0]+g.d[0]*g.l/2-x,-g.p[1]-g.d[1]*g.l/2-z)<6))
  for(const [x,y] of route)for(const [a,b,r] of isles)add('isle',40*step*max(0,r+.6-hypot(x-a,-y-b)))

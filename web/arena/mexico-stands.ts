@@ -24,12 +24,13 @@ export type Gallery={x:number,z:number,yaw:number,
  full?:readonly number[]}
 type Dine=(x:number,z:number,y:number,n?:number,full?:number)=>void
 // A band of cut paper in white on navy: a key pattern between two rows of small squares.
-export const lace=(k:Works)=>k.print.face('lace',512,96,(c,w,h)=>{
- c.fillStyle=navy_;c.fillRect(0,0,w,h);c.fillStyle='#e9e8e3';const n=16,p=w/n
+// It lies in a field of navy as wide as a hand, so that from far off nothing of it runs into the picture beside it.
+export const lace=(k:Works)=>{const q=k.print.face('lace',512,160,(c,w,H)=>{
+ const h=96;c.fillStyle=navy_;c.fillRect(0,0,w,H);c.save();c.translate(0,32);c.fillStyle='#e9e8e3';const n=16,p=w/n
  for(let i=0;i<n*2;i++){c.fillRect(i*p/2+2,5,p/2-6,5);c.fillRect(i*p/2+2,h-10,p/2-6,5)}c.fillRect(0,15,w,3);c.fillRect(0,h-18,w,3)
- c.lineWidth=5;c.strokeStyle='#e9e8e3';for(let i=0;i<n;i++){const x=i*p,a=24,b=h-24,m=(a+b)/2;c.beginPath();c.moveTo(x+3,b);c.lineTo(x+3,a);c.lineTo(x+p-6,a);c.lineTo(x+p-6,b-3);c.lineTo(x+p*.36,b-3);c.lineTo(x+p*.36,m);c.lineTo(x+p*.60,m);c.stroke()}})
+ c.lineWidth=5;c.strokeStyle='#e9e8e3';for(let i=0;i<n;i++){const x=i*p,a=24,b=h-24,m=(a+b)/2;c.beginPath();c.moveTo(x+3,b);c.lineTo(x+3,a);c.lineTo(x+p-6,a);c.lineTo(x+p-6,b-3);c.lineTo(x+p*.36,b-3);c.lineTo(x+p*.36,m);c.lineTo(x+p*.60,m);c.stroke()}c.restore()}),t=(q[3]-q[1])*.2;return [q[0],q[1]+t,q[2],q[3]-t] as typeof q}
 export function gallery(k:Works,p:Gallery,dine:Dine){
- const {b,low}=k,n=p.cloth.length,long=n*bay,L=long/2,f=new Face(b,p.x,0,p.z,p.yaw),grey=[0,1,2].map(i=>paint('canvas',[stone,0x7a7f82,0x858b8d][i])),blue=paint('canvas',navy),lining=paint('canvas',0x23262e),M=paint('steel',post),A=paint('zinc',0xb9bfc3)
+ const {b,low}=k,n=p.cloth.length,long=n*bay,L=long/2,f=new Face(b,p.x,0,p.z,p.yaw),grey=[0,1,2].map(i=>paint('canvas',[stone,0x7a7f82,0x858b8d][i])),blue=paint('canvas',navy),lining=paint('canvas',0x23262e),inner=paint('canvas',0x565c66),M=paint('steel',post),A=paint('zinc',0xb9bfc3)
  const [sd,sh]=p.shade??[0,0],own=(i:number)=>p.cloth[i]==='n'?blue:grey[floor(3*lot(i,p.x,2))]
  // The height of the cloth over the depth: a quarter of an egg up to the ridge and a long fall behind it.
  const R=(d:number)=>d<p.crest?p.eave+(p.ridge-p.eave)*(1-(1-d/p.crest)**2.15):p.ridge-(p.ridge-p.back)*((d-p.crest)/(p.deep-p.crest))**1.22
@@ -62,18 +63,18 @@ export function gallery(k:Works,p:Gallery,dine:Dine){
  // Behind them dark cloth from the floor to the roof, with the doors of the kitchen in it.
  const Q=new Face(b,...(f.at(0,0,-p.deep+.2) as [number,number,number]),p.yaw);Q.sheet(paint('canvas',0x1f2228),-L,.02,L,p.back-.05,.01,'v');const O=new Face(b,...(f.at(0,0,-p.deep-.02) as [number,number,number]),p.yaw+PI);for(let i=0;i<n;i++)O.sheet(grey[i%3],-L+i*bay,.02,-L+(i+1)*bay,p.back-.03,.02,'v')
  // The ends: a rail in front, then cloth that is laced to the last frame.
- for(const e of [-1,1]){const m=low?4:9,d0=3.4,V=(t:number,s:number):P3=>{const d=d0+(p.deep-d0)*t;return f.at(e*(L-.03),(R(d)-.12)*s,-d)};for(let i=0;i<m;i++){const q=[V(i/m,0),V((i+1)/m,0),V((i+1)/m,1),V(i/m,1)] as const,r=[q[3],q[2],q[1],q[0]] as const;b.quad(e>0?grey[1]:lining,...q,[0,1,0]);b.quad(e>0?lining:grey[1],...r,[0,1,0])}const s=(d:number,v:number)=>f.at(e*(L-.04),v,-d);b.quad(W,s(-o0,0),s(d0,0),s(d0,2.3),s(-o0,2.3));b.quad(W,s(d0,0),s(-o0,0),s(-o0,2.3),s(d0,2.3))
+ for(const e of [-1,1]){const m=low?4:9,d0=3.4,V=(t:number,s:number):P3=>{const d=d0+(p.deep-d0)*t;return f.at(e*(L-.03),(R(d)-.12)*s,-d)};for(let i=0;i<m;i++){const q=[V(i/m,0),V((i+1)/m,0),V((i+1)/m,1),V(i/m,1)] as const,r=[q[3],q[2],q[1],q[0]] as const;b.quad(e>0?grey[1]:inner,...q,[0,1,0]);b.quad(e>0?inner:grey[1],...r,[0,1,0])}const s=(d:number,v:number)=>f.at(e*(L-.04),v,-d);b.quad(W,s(-o0,0),s(d0,0),s(d0,2.3),s(-o0,2.3));b.quad(W,s(d0,0),s(-o0,0),s(-o0,2.3),s(d0,2.3))
   steps(k,new Face(b,...(f.at(e*(L+.02),0,-p.deep*.62) as [number,number,number]),p.yaw+e*PI/2),0,1.5,h(p.tiers-2),0)}
  // How much of the sky is left at a point under it.
  const cs=cos(p.yaw),sn=sin(p.yaw);k.shades.push((X,y,Z)=>{const u=(X-p.x)*cs-(Z-p.z)*sn,o=(X-p.x)*sn+(Z-p.z)*cs,d=-o;if(abs(u)>L||o>sd||d>p.deep+.1)return undefined;if(o>0)return y<p.eave-.1?.40:undefined;return y<R(d)-.05?max(.07,.42*(1-(d+sd)/(6+sd))**2+.07):undefined})
- return {f,L,h,o0}
+ return {f,L,h,o0,back:new Face(b,...(f.at(0,top,-p.deep+.28) as [number,number,number]),p.yaw)}
 }
 // The stand of the field: benches of concrete behind a low wall, black posts, a roof of corrugated sheet that was red once,
 // hipped at both ends, the flags of the nations hung under its edge and a white globe on every post. Looks to +x.
 export function redRoof(k:Works,p:{x:number,z0:number,z1:number,flags:readonly string[],full?:number,seed:number}){
- const {b,low}=k,long=p.z1-p.z0,mid=(p.z0+p.z1)/2,f=new Face(b,p.x,0,mid,PI/2),L=long/2,C=paint('render',0xdfe3dc),K=paint('steel',0x222528),n=round(long/3.6),w=long/n,S=[0xa0655a,0x965a4f,0xa87064].map(c=>paint('sheet',c)),rows=9,first=.95,up=.40,back=.84
+ const {b,low}=k,long=p.z1-p.z0,mid=(p.z0+p.z1)/2,f=new Face(b,p.x,0,mid,PI/2),L=long/2,C=paint('render',0xdfe3dc),K=paint('steel',0x222528),n=round(long/3.6),w=long/n,S=[0x7c352c,0x712f27,0x863e33].map(c=>paint('sheet',c)),rows=9,first=.95,up=.40,back=.84
  f.box(C,-L,L,0,1.02,-.16,0,'b');f.box(paint('concrete',0xb9b8b0),-L-.04,L+.04,1.02,1.1,-.2,.05,'');for(let i=0;i<=n;i+=2)f.box(C,-L+i*w-.16,-L+i*w+.16,0,1.24,-.2,.06,'b')
- bleacher(k,{x:p.x-1.25,z:mid,yaw:PI/2,long:long-1.2,rows,first,up,back,blocks:round(long/11),aisle:1.1,full:p.full??.9,rail:0x2b2e31,seat:()=>0xd3d6cf})
+ bleacher(k,{x:p.x-1.25,z:mid,yaw:PI/2,long:long-1.2,rows,first,up,back,blocks:round(long/11),aisle:1.1,full:p.full??.9,rail:0x2b2e31,seat:(u:number,row:number)=>[0x9da19b,0x8f938e,0xa5a7a0,0x969a96][Math.floor(4*lot(round(u*3),row,p.seed))]})
  // The wall at the back is open under the roof, so the trees are seen through it.
  const D=1.25+rows*back,top=first+up*(rows-1);f.box(paint('render',0x9fa39b),-L,L,0,top+.95,-D-.3,-D-.12,'b')
  // Front edge, ridge, back edge.

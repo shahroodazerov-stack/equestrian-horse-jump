@@ -9,6 +9,8 @@ import type {Course} from '../../../content/courses'
 import {stops} from '../../../content/circuit'
 import type {Floor} from '../../../content/small'
 import type {Bay,Patron} from '../../terrace'
+import type {Show} from './rig'
+import type {hallScreen} from './screen'
 export type Stage={
  sc:T.Scene,
  // Everything that stands still goes in here. It throws the shadow of the arena, and light bounces from it.
@@ -25,10 +27,14 @@ export type Stage={
 export type Wall={x:number,y:number,z:number,yaw:number,w:number,h:number}
 export type Built={
  screens?:Wall[],
+ // What they show, where it is not the wall of web/led-wall.ts.
+ board?:ReturnType<typeof hallScreen>,
  // Once for every picture with the state of the ride, and once a twentieth of a second with the tick.
  step?:(s:Float32Array)=>void,seldom?:(tick:number)=>void,
  // What stands fixed inside the ring and a horse goes round: x, z, radius, height.
  things?:{x:number,z:number,r:number,h:number}[]
+ // The light of a hall, which has no other: web/arena/real/rig.ts.
+ show?:Show
 }
 export type Whole=(s:Stage)=>Built|void|Generator<undefined,Built|void,undefined>
 export const isReal=(site?:number)=>site!==undefined&&!!stops[site]?.real

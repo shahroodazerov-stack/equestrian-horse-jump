@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import {calendar,closing,dateOf,dates,distance,hosts,inWeek,opening,places,series,showOf} from '../content/season-plan'
 import {bars,pace,raised,sixbars,variant} from '../content/classes'
 import {coursesAt,courseAt,stops,visit} from '../content/circuit'
+import {asLaid,drawnFor} from '../content/small'
 import {trails} from '../content/country'
 import {bell,dice,horseNames,nations} from '../content/people'
 import {along,classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,standings,teams,through,tourPoints,type Class,type Row} from '../web/contest'
@@ -51,8 +52,9 @@ for(const site of stops.keys()){
   ok.equal(courseAt(site,c.id),c,'Found again by name')
   ok.equal(raised(gp,tall),c,'Built once')
  }
- const turned=raised(sprint,120,true)
- ok.ok(Math.abs(turned.g[1].p[0]+sprint.g[1].p[0])<1e-9&&turned.id.endsWith('x'))
+ // A course of a hall that is laid as it stood in life keeps its side: mirrored, its fences would stand elsewhere.
+ const turned=raised(sprint,120,true),side=asLaid(sprint.id)||drawnFor(sprint.id)?.outline?1:-1
+ ok.ok(Math.abs(turned.g[1].p[0]-side*sprint.g[1].p[0])<1e-9&&turned.id.endsWith('x'))
 }
 ok.deepEqual(bars(170),[1.3,1.38,1.46,1.54,1.62,1.7]);ok.equal(variant('bars215',[]),undefined);ok.equal(variant('masters1h999',coursesAt(1)),undefined)
 ok.equal(sixbars(200).g.filter(g=>g.k).length,6)
@@ -258,6 +260,6 @@ for(const p of [weak,fair,strong]){
  ok.deepEqual(won('grandprix',1,[[0,70,0]],{again:true}),[],'Nothing counts before the jump-off is ridden')
  const c=K.found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat',hard:1,seed:77},0),d=JSON.parse(JSON.stringify(c)) as K.Career,rec=(p:string,n:number)=>({s:1,w:3,p,l:0,k:'speed' as const,h:120,o:'Paperboat',n,of:20,f:0,t:60,e:0,q:0})
  c.places={gp4s:3,masters4:9,challenge12:1};c.state!.log=[rec('paris',5),rec('dublin',0),rec('norfolk',2)];d.state!.log=[rec('paris',1),rec('tokyo',4)]
- ok.deepEqual([...K.arenasOf([c,d])].sort((a,b)=>a-b),[4,places.paris.site,12,places.tokyo.site],'Single rides and every career count once per arena, without places and landscapes')
+ ok.deepEqual([...K.arenasOf([c,d])].sort((a,b)=>a-b),[4,12,places.paris.site!,places.tokyo.site!].sort((a,b)=>a-b),'Single rides and every career count once per arena, without places and landscapes')
 }
 console.log('Career: calendar, lists, entry rules, money and saves hold.')

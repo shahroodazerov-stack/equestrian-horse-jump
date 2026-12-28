@@ -33,7 +33,7 @@ const people:Record<Who,Person>={
 // Where along the lane each of them is met and on which side they make room, -1 the left of whoever rides in, what he carries under
 // his arm, what is in the hand of the president and in hers, the colours of what they wear, and where the family stands at the rail.
 type Meets=readonly [x:number,side:1|-1]
-export type Ring={groom:Meets,steward:Meets,president:Meets,under:()=>Thing,hand:'phone'|'list'|'cup',bucket?:number,open?:boolean,rail:Spot,
+export type Ring={groom?:Meets,steward?:Meets,president?:Meets,under:()=>Thing,hand:'phone'|'list'|'cup',bucket?:number,open?:boolean,rail?:Spot,
  wears:Record<Who,readonly (readonly [from:number,to:number])[]>,dye?:readonly (readonly [number,number,number])[],rain:readonly [hers:number,his:number,umbrella:number]}
 // The colours in which they were painted.
 const jumper=0x2a4258,breeches=0x72675a,blazer=0x14412f,chinos=0x8d806a,suit=0x23262e
@@ -46,13 +46,17 @@ export const rings:Record<number,Ring>={
  2:{groom:[-22.9,1],steward:[-15.0,-1],president:[-10.9,1],under:ladder,hand:'list',bucket:0x9a2a20,open:true,rail:{x:-19.8,z:-2.90,tight:true,own:.48},wears:{groom:[[jumper,0xa8742a],[breeches,0x35445a]],steward:[[blazer,0x5b3f2a],[chinos,0x3c4b60]],president:[[suit,0x474d3f]]},dye:[[.36,.17,.045],[.045,.060,.115],[.33,.060,.045]],rain:[0x8a6a1e,0x2b2f36,0x5a1d1f]},
  // Rome
  4:{groom:[-24.0,1],steward:[-9.4,1],president:[-14.6,-1],under:()=>foldingChair(0x3a3430,0xa85a3a),hand:'phone',open:true,rail:{x:-12.6,z:-4.05},wears:{groom:[[jumper,0x66734f],[breeches,0xa59a84]],steward:[[blazer,0x566b80],[chinos,0xb0a48c]],president:[[suit,0x8c7d61]]},dye:[[.42,.36,.26],[.100,.140,.190],[.36,.080,.050]],rain:[0x4d5c43,0x22314a,0x20242c]},
- // Geneva: the hall ends behind the twentieth metre.
- 8:{groom:[-17.6,1],steward:[-12.3,-1],president:[-7.9,1],under:board,hand:'cup',rail:{x:-5.3,z:-3.52},wears:{groom:[[jumper,0x8e2a26],[breeches,0x33363c]],steward:[[blazer,0x4c1a26],[chinos,0x4b4e55]],president:[[suit,0x5a5d63]]},dye:[[.060,.055,.060],[.34,.27,.17],[.045,.180,.120]],rain:[0,0,0]},
+ // Geneva: the way in from the warm-up is a black passage of fifteen metres. Nobody carries a chair through it,
+ // and the family sits in the stand: there is no rail to lean on.
+ 8:{groom:[-10.6,-1],president:[-6.6,1],under:board,hand:'cup',wears:{groom:[[jumper,0x8e2a26],[breeches,0x33363c]],steward:[[blazer,0x4c1a26],[chinos,0x4b4e55]],president:[[suit,0x5a5d63]]},dye:[[.060,.055,.060],[.34,.27,.17],[.045,.180,.120]],rain:[0,0,0]},
  // New York
  21:{groom:[-22.8,-1],steward:[-15.6,1],president:[-10.2,-1],under:()=>director(),hand:'cup',bucket:0x26282b,open:true,rail:{x:-10.8,z:-3.92,own:.48},wears:{groom:[[jumper,0x767a80],[breeches,0x34465e]],steward:[[blazer,0x9c7a4e],[chinos,0x252d3d]],president:[[suit,0x25365a]]},dye:[[.055,.095,.200],[.29,.045,.050],[.40,.38,.33]],rain:[0x3a4b5c,0x2c3a31,0x16181c]}}
+// The hall in Bercy has the people of Paris. Its way in is a passage of nineteen metres between black curtains: no rail to lean
+// on, and no room for a man with a chair under his arm.
+rings[32]={...rings[5],groom:[-14.6,1],steward:undefined,rail:undefined}
 export const sites=Object.keys(rings).map(Number)
 // Behind the rail on the left, where it bends to the gate.
-export const railing=rings[5].rail
+export const railing=rings[5].rail!
 
 // ---- When and where ----------------------------------------------------------------------
 // In the frame of the lane: X into the ring from its end, Z to the right of whoever rides in. `from` is where the middle of the
@@ -71,7 +75,7 @@ export function passersOf({from,pace,hers}:Comes,ring:Ring=rings[5]):Passer[]{
   steward:[.42,(by,x,s)=>path([{...stop(by-6.0,x-.9,-.35*s,toward(.3,s)),go:by-6.0},{...stop(by-4.3,x-.25,.42*s,toward(.45,s)),go:by-2.85,soft:.4},{...stop(by-1.45,x+.35,2.10*s,toward(-.75,-s)),go:by+.35,soft:.35},{...stop(by+1.25,x+.35,2.10*s,toward(.8,-s)),soft:.4}])],
   // He has his back to it and goes on talking until it is quite near.
   president:[.41,(by,x,s)=>path([{...stop(by-7.0,x-.5,.62*s,toward(1,.25*s)),go:by-6.2},{...stop(by-4.9,x,.45*s,toward(1,-.15*s)),go:by-3.15,soft:.5},{...stop(by-.95,x+.15,-2.08*s,toward(-.60,s)),go:by+.40,soft:.40},{...stop(by+1.4,x+.15,-2.08*s,toward(.75,s)),soft:.45}])]}
- return crew.flatMap((who,k)=>{const [x0,side]=ring[who],x=off(x0,side),by=at(x);if(by<-1.2)return [];const s=who==='steward'?side:-side,way=plan[who][1](by,x,s);return [{who,x,s,by,way,feet:steps(way,by-8,by+7,plan[who][0],people[who].wide,k%2)}]})
+ return crew.flatMap((who,k)=>{const spot=ring[who];if(!spot)return [];const [x0,side]=spot,x=off(x0,side),by=at(x);if(by<-1.2)return [];const s=who==='steward'?side:-side,way=plan[who][1](by,x,s);return [{who,x,s,by,way,feet:steps(way,by-8,by+7,plan[who][0],people[who].wide,k%2)}]})
 }
 
 // ---- Them --------------------------------------------------------------------------------
@@ -125,7 +129,7 @@ export function passers(world:T.Object3D,course:Course,low:boolean){
    }
    // Whoever is not there by the time one looks down the lane does not come any more.
    const t=(tick-plan.of)/120;here=t<.05?ready():here||t<2&&ready();if(!here)return rest()
-   rail.pose(t,(ring.rail.x-plan.at.from)/plan.at.pace,ring.rail,lane,on(s,.05,2.42),on(s,1.25,1.85),eye)
+   if(ring.rail)rail.pose(t,(ring.rail.x-plan.at.from)/plan.at.pace,ring.rail,lane,on(s,.05,2.42),on(s,1.25,1.85),eye)
    for(const who of crew){
     const p=plan.list.find(q=>q.who===who);if(!p){const f=figures.get(who);f?.me.show(false);f?.shade.show(false);if(who==='steward')chair.mesh.visible=false;if(who==='president'){phone.mesh.visible=false;if(brolly)brolly.mesh.visible=false}if(who==='groom'&&pail)pail.mesh.visible=false;const h=hoods[who];if(h)h.mesh.visible=false;continue}
     const {me,shade}=get(who),d=doing(p,t,s),q=p.way(t);me.pose(t,d,lane,eye?hypot(eye.x-lane.x-q.z,eye.z-lane.z+q.x):4);me.show(true);shade.show(true);shade.set(me.feet,lane,people[who].ball)

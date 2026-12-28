@@ -74,7 +74,7 @@ function leafage(low:boolean){
    #undef RE_Direct
    #define RE_Direct RE_Greens`)
    // Sunlight comes through a twig yellower than it went in, less so deep in the crown.
-   .replace('r.directDiffuse+=max(0.,.15-dot(n,l.direction))*.55*l.color*','r.directDiffuse+=max(0.,.15-dot(n,l.direction))*(vMapUv.y<.6?.72*vLeaf.x:.55)*(1.-saturate(vLeaf.w*3.4))*mix(bed.y,1.,vLeaf.z*.5)*l.color*').replace('vec3(1.05,1.18,.72)','(vMapUv.y<.6?vec3(1.12,1.22,.55):vec3(1.05,1.18,.72))')
+   .replace('r.directDiffuse+=max(0.,.15-dot(n,l.direction))*.55*l.color*','r.directDiffuse+=max(0.,.15-dot(n,l.direction))*(vMapUv.y<.6?.72*vLeaf.x:mix(.55,1.05,vLeaf.z))*(1.-saturate(vLeaf.w*3.4))*mix(bed.y,1.,vLeaf.z*.5)*l.color*').replace('vec3(1.05,1.18,.72)','(vMapUv.y<.6?vec3(1.12,1.22,.55):vec3(1.05,1.18,.72))')
    .replace('#include <map_fragment>',`
     vec4 c=texture2D(map,vMapUv);
     vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y)));
@@ -101,7 +101,7 @@ function leafage(low:boolean){
     normal=normalize(normal*.72+(normalize(X_+1e-9)*way_.x+normalize(Y_+1e-9)*way_.y)*1.15+N_*.12);
    }`}`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.60,.80,vLeaf.z)+vLeaf.w;')
-   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=(vMapUv.y<.6?.30+.85*vLeaf.x:mix(vLeaf.x,1.15,.55*vLeaf.z))*mix(bed.x,bed.z,vLeaf.z);reflectedLight.indirectSpecular*=vLeaf.x*vLeaf.x;')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=(vMapUv.y<.6?.30+.85*vLeaf.x:mix(vLeaf.x,1.15,.55*vLeaf.z))*mix(bed.x,bed.z,vLeaf.z);if(vLeaf.z>.5)reflectedLight.indirectDiffuse*=vec3(1.14,1.02,.80);reflectedLight.indirectSpecular*=vLeaf.x*vLeaf.x;')
  }
  m.customProgramCacheKey=()=>'greens'+Number(low);m.name='Greens'
  return m
@@ -153,9 +153,10 @@ export class Leaves{
   this.strip(name,rows,o)
  }
  // A twig with its foot at a place, pointing along `d`, turned about itself by
- // `roll`. `s` is its size against the real one. Flat work hangs by `sag`.
- twig(name:Twig,x:number,y:number,z:number,d:P3,s:number,roll:number,o:Card&{sag?:number,wide?:number}={}){
-  const h=twigs[name]*s,w_=h*(o.wide??1)/2,D=new T.Vector3(...d).normalize(),X=new T.Vector3(-D.z,0,D.x);if(X.lengthSq()<1e-4)X.set(1,0,0);X.normalize().applyAxisAngle(D,roll).multiplyScalar(w_)
+ // `roll`. `s` is its size against the real one. Flat work hangs by `sag`. With `out` it lies
+ // flat to the mass it grows from and shows that side its face: then `roll` is only what chance adds.
+ twig(name:Twig,x:number,y:number,z:number,d:P3,s:number,roll:number,o:Card&{sag?:number,wide?:number,out?:P3}={}){
+  const h=twigs[name]*s,w_=h*(o.wide??1)/2,D=new T.Vector3(...d).normalize(),X=o.out?new T.Vector3(...o.out).cross(D).negate():new T.Vector3(-D.z,0,D.x);if(X.lengthSq()<1e-4)X.set(1,0,0);X.normalize().applyAxisAngle(D,roll).multiplyScalar(w_)
   const rows=[],n=o.sag&&!this.low?2:1;for(let j=0;j<=n;j++){const t=j/n;rows.push({p:new T.Vector3(x+D.x*h*t,y+D.y*h*t-(o.sag??0)*h*t*t,z+D.z*h*t),x:X,t})}
   this.strip(name,rows,o)
  }
@@ -171,7 +172,7 @@ export class Leaves{
  // it to a ball for a head that stands free on its stalk.
  knob(name:Sprig,x:number,y:number,z:number,r:number,n:P3,o:Card&{whole?:boolean}={}){
   if(name==='marigolds'&&!this.low){this.frilled(x,y,z,r,n,o);return}
-  const own=heads[name]!,[cx,cy,cr]=own[(this.r()*own.length)|0],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,N=this.fine<.9?5:7,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,[F,H,U]=o.whole?[[0,.72,1,.62],[1,.68,-.02,-.76],[0,.52,.80,1]]:[[0,.62,1],[.92,.70,.05],[0,.62,1]],L=F.length
+  const [cx,cy,cr]=heads[name]![(this.r()*3)|0],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,N=this.fine<.9?5:7,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,[F,H,U]=o.whole?[[0,.72,1,.62],[1,.68,-.02,-.76],[0,.52,.80,1]]:[[0,.62,1],[.92,.70,.05],[0,.62,1]],L=F.length
   q.setFromUnitVectors(v.set(0,0,1),w.set(...n).normalize())
   for(let j=0;j<L;j++)for(let k=0;k<(j?N:1);k++){
    const a=2*PI*(k+(j%2)*.5)/N,f=F[j],h=H[j],X=f*cos(a),Y=f*sin(a)
@@ -185,12 +186,12 @@ export class Leaves{
  // One flower, or one head of them, photographed whole: the picture lies on a low cup whose rim is cut out petal by
  // petal. `cup` is how high its middle stands against its shoulder: a rose sinks in there, a daisy rises.
  bloom(name:Sprig,x:number,y:number,z:number,r:number,n:P3,o:Card&{cup?:number,which?:number,ball?:boolean}={}){
-  const all=heads[name]!,[cx,cy,cr]=all[o.which??((this.r()*min(3,all.length))|0)],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,N=this.low?5:6,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,own=this.r()*6.3,mid=o.cup??.5
+  const all=heads[name]!,[cx,cy,cr]=all[o.which??((this.r()*min(3,all.length))|0)],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,N=this.fine<.62?5:6,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,own=this.r()*6.3,mid=o.cup??.5
   q.setFromUnitVectors(v.set(0,0,1),w.set(...n).normalize())
   const put=(f:number,a:number,h:number,U:number,l:number)=>{const X=f*cos(turn+a),Y=f*sin(turn+a);v.set(r*X,r*Y,r*h).applyQuaternion(q);this.pos.push(x+v.x,y+v.y,z+v.z);v.set(X*1.05,Y*1.05,.62+.3*h).normalize().applyQuaternion(q);this.nor.push(v.x*.85+n[0]*.15,v.y*.85+n[1]*.15+.10,v.z*.85+n[2]*.15);this.uv.push((X0+(cx+cr*U*cos(own+a))*S0)/wide,1-(Y0+(cy+cr*U*sin(own+a))*S0)/high);this.col.push(c.r,c.g,c.b);this.leaf.push(ao*l,o.sway??.25,1,o.dull??0)}
   put(0,0,mid,0,.90);if(!this.low)for(let k=0;k<N;k++)put(.58*(.94+.12*this.r()),2*PI*(k+.5)/N,.42,.58,1);for(let k=0;k<N;k++)put((o.ball?1:1.06)*(.94+.12*this.r()),2*PI*k/N,(o.ball?.02:-.14)+.16*(this.r()-.5),o.ball?.90:1.10,.70)
   // A rose is as deep as it is wide: below the shoulder the outer petals run in again to the stalk.
-  const deep=o.ball&&!this.low;if(deep)for(let k=0;k<N;k++)put(.46,2*PI*(k+.5)/N,-.58,.66,.40)
+  const deep=o.ball&&!this.low&&this.fine>.62;if(deep)for(let k=0;k<N;k++)put(.46,2*PI*(k+.5)/N,-.58,.66,.40)
   if(this.low)for(let k=0;k<N;k++)this.idx.push(base,base+1+k,base+1+(k+1)%N)
   else for(let k=0;k<N;k++){const a=base+1+k,b=base+1+(k+1)%N,d=a+N,e=b+N;this.idx.push(base,a,b,a,d,e,a,e,b);if(deep)this.idx.push(d,d+N,e,e,d+N,e+N)}
   if(this.casts){const s=base+1+(this.low?0:N);for(let k=1;k<N-1;k++)this.cast.push(s,s+k,s+k+1);if(deep)this.cast.push(s,s+N,s+3,s+1,s+N+2,s+4)}

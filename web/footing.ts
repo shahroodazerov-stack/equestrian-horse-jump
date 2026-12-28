@@ -16,8 +16,10 @@ import {sandTiles} from './engine/stage'
 export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,hard?:number,push?:number,off?:number,releaseDir?:number,late?:number,furrows?:Furrow[]} // late: seconds that the picture sets this foot down after its tick
 const size=.4,extent=.19
 function dimensions(jumping:boolean,ring=floorAt()){
- const [w,l,offset]=jumping?[2*ring.half+2,ring.north+ring.south+2,(ring.north-ring.south)/2]:[40,80,30]
- const nx=w/size,nv=l/size,x0=w/2,v0=l/2-offset
+ // Whole tiles only, whatever a ring measures: the rest lies under the boards, or behind the far end.
+ const whole=(v:number)=>Math.ceil(v/size-1e-6)*size
+ const w=jumping?whole(2*ring.half+2):40,l=jumping?whole(ring.north+ring.south+2):80,offset=jumping?l/2-ring.south-1:30
+ const nx=Math.round(w/size),nv=Math.round(l/size),x0=w/2,v0=l/2-offset
  const ix=(x:number)=>Math.floor((x+x0)/size),iv=(v:number)=>Math.floor((v+v0)/size)
  const id=(i:number,j:number)=>j*nx+i
  return {nx,nv,ix,iv,id,x0,v0,w,l,offset}

@@ -8,6 +8,15 @@ export type Layout={lamps:number,perCell:number,movers:number,cells:number[],cor
 const vec=(v:readonly number[])=>`vec3(${v.map(n=>n.toFixed(1)).join()})`,ivec=(v:readonly number[])=>`ivec3(${v.join()})`
 export const lampPars=(l:Layout)=>`
 #if NUM_RECT_AREA_LIGHTS > 0
+ struct RectAreaLight{vec3 color;vec3 position;vec3 halfWidth;vec3 halfHeight;};
+ uniform RectAreaLight rectAreaLights[NUM_RECT_AREA_LIGHTS];
+ // The lights with a shadow map stand for the lamps over the ring, so they reach the ring and no seat behind it:
+ // LampRig.within. Three numbers that three.js sends anyway: half its width, its far end and its near end.
+ float keyRing_(vec3 p){
+  vec3 r=rectAreaLights[0].color;if(r.x<=0.)return 1.;
+  vec2 q=abs(p.xz-vec2(0.,.5*(r.z-r.y)))-vec2(r.x,.5*(r.y+r.z))+8.;
+  return 1.-smoothstep(-.4,3.4,length(max(q,0.))+min(max(q.x,q.y),0.)-8.);
+ }
  layout(std140) uniform LampField{vec4 lampRow_[${l.cellAt}];uvec4 lampCell_[${l.rows-l.cellAt}];};
  // What arrives at p from one lamp, and the way back to it. width_ is half the angle under which one sees its glass.
  vec3 lampLight_(int i,vec3 p,out vec3 way,out float width_){

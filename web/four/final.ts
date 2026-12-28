@@ -28,7 +28,7 @@ export function rideOn(q:Kept,f:Final,horse:number):Course{
 }
 const whole=(n:unknown,a:number,b:number)=>Number.isInteger(n)&&(n as number)>=a&&(n as number)<=b
 const round=(r:Round)=>!!r&&whole(r.status,1,20)&&Number.isFinite(r.faults)&&r.faults>=0&&Number.isFinite(r.time)&&r.time>=0&&(r.strides===undefined||Array.isArray(r.strides)&&r.strides.length<60&&r.strides.every(n=>whole(n,0,8)))
-export const fresh=(seed:number,mount=0,level=100):Kept=>({v:1,seed,mount,site:5,tall:130,level,mine:[]})
+export const fresh=(seed:number,mount=0,level=100):Kept=>({v:1,seed,mount,site:32,tall:130,level,mine:[]})
 // What was begun the last time. What cannot be read begins anew.
 export function restored(text:string|null,anew:Kept):Kept{
  try{const q=JSON.parse(text??'') as Kept;if(q?.v===1&&whole(q.seed,0,0xffffffff)&&whole(q.mount,0,5)&&stops[q.site]&&heights.includes(q.tall)&&whole(q.level,0,110)&&Array.isArray(q.mine)&&q.mine.length<=rides+1&&q.mine.every(round))return {v:1,seed:q.seed,mount:q.mount,site:q.site,tall:q.tall,level:q.level,mine:q.mine.map(({faults,time,status,strides})=>({faults,time,status,...(strides?{strides}:{})}))}}catch{}
