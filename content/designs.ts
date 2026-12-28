@@ -1,6 +1,6 @@
 // What the courses of the Grand Palais ask, line by line. See drawn.ts for the words.
 import type {Design,Fence} from './drawn'
-import {official,realCourses,relaid} from './real-courses'
+import {nearer,official,realCourses,relaid} from './real-courses'
 const up=(drop:number,style:number,more:Partial<Fence>={}):Fence=>({drop,style,...more})
 const ox=(drop:number,l:number,style:number,more:Partial<Fence>={}):Fence=>({drop,l,style,...more})
 const water=(more:Partial<Fence>={}):Fence=>({drop:0,l:2.75,style:6,water:true,...more})
@@ -1333,7 +1333,57 @@ export const designs:Record<number,Design[]>={5:[
   [up(8,4)],
   [ox(8,.95,0),up(8,5,{strides:5})],
   [up(8,6)],
-  [ox(8,.95,5,{part:1}),up(8,5,{strides:1,part:2})]]}
+  [ox(8,.95,5,{part:1}),up(8,5,{strides:1,part:2})]]},
+ // The five from before the ring had its real size. Nobody is offered them any more; rides saved on them still open.
+ // Stockholm, in the brick stadium of 1912. The same double stands there again and again, and each time a horse
+ // comes to it who has done more.
+ {id:'masters115',question:'One double, three times: at 4, at 8 and at 11. The fences are the same, and he is not: fresh, then strong, then tired.',name:'Three Crowns Trophy',lines:[
+  [up(14,1)],
+  [ox(8,1,4),up(6,2,{strides:5})],
+  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(4,1.04,6)],
+  [up(4,5),ox(3,1.04,1,{strides:5})],
+  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [up(2,0)],
+  [ox(1,1.1,4)],
+  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(0,1.1,2)]]},
+ {id:'gp115s',question:'The double at 3 comes back at 6. The first time take the outside way, and the second time dare the inside.',name:'Midsummer sprint',mode:3,lines:[
+  [up(12,3)],
+  [ox(6,1,5)],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [up(4,1),ox(4,1.04,4,{strides:5})],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [ox(3,1.04,3)]]},
+ {id:'gp115m',question:'The same double at 4 and at 8. What went right the first time is your plan for the second.',name:'Valhalla Classic',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,4,{strides:5})],
+  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(4,1.04,0)],
+  [up(3,5),ox(4,1.04,6,{strides:5})],
+  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [up(2,1)],
+  [ox(1,1.08,4)]]},
+ {id:'challenge115',question:'The same double three times, and a treble before the last of them. Whoever still jumps it well at 12 has ridden the rest well too.',name:'Skerries Derby',lines:[
+  [ox(16,.9,1)],
+  [up(8,3),ox(6,1,5,{strides:5})],
+  [up(9,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [up(3,1)],
+  [ox(4,1.04,4),up(3,0,{strides:5})],
+  [up(9,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [ox(3,1.04,3)],
+  [up(9,5,{part:1}),up(11,5,{strides:1,part:2}),ox(13,.9,5,{strides:2,part:3,more:-.25})],
+  [up(2,1)],
+  [up(9,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [ox(0,1.1,4)]]},
+ {id:'masters115s',question:'The double at 3 and the double at 7 are twins. Ride them alike.',name:'Djurgården Medal',lines:[
+  [up(14,4)],
+  [ox(9,.9,3)],
+  [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(8,.9,1),up(6,2,{strides:5})],
+  [ox(5,1,0)],
+  [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [up(4,5)]]}
 ],16:[
  // St. Gallen, under the mountains. The way up is all hairpins: there is little room between a landing and the
  // next fence, and he has to land turning.
@@ -1969,5 +2019,5 @@ export const designs:Record<number,Design[]>={5:[
 ]}
 // Where the ring has its real size, its own courses come first: new ones, or what was asked in the field
 // before, laid out over the whole of the real ring. The Grand Prix of four of them is the one that was ridden there.
-for(const site of relaid)realCourses[site]=(designs[site]??[]).filter(d=>/^(?:masters|gp|challenge)1/.test(d.id)).map(d=>{const id=d.id.replace(/1(?=\d\d)/,'3');return official.find(q=>q.id===id)??{...d,id}})
+for(const site of relaid)realCourses[site]=(designs[site]??[]).filter(d=>/^(?:masters|gp|challenge)1/.test(d.id)).map(d=>{const id=d.id.replace(/1(?=\d\d)/,'3');return official.find(q=>q.id===id)??(nearer[id]?{...d,id,home:nearer[id]}:{...d,id})})
 for(const [site,list] of Object.entries(realCourses))designs[+site]=[...list,...designs[+site]??[]]

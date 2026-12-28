@@ -40,7 +40,7 @@ const regions:Record<string,Record<Species,string[]>>={
  coastal:{palm:[],olive:['oak2+','birch1+','maple2+','birch2+'],pine:['pine0','small0'],cypress:['pine0'],scrub:['bush1','bush2']},
  tropics:{palm:[],olive:['palm0','leaf1','palm1','leaf2','palm0'],pine:['leaf1','palm1'],cypress:['palm1'],scrub:['bush0','bush2']},
  // Rio between the wood and the lagoon: figs, mangoes and almond trees with closed, dark crowns, bananas and ferns under them. Palms only where one was planted.
- lagoon:{palm:[],olive:['oak1+','oak0+','maple1+','oak2+','oak1+','oak0+','leaf2'],pine:['oak2+','oak1+'],cypress:['palm0'],scrub:['bush0','banana0','bush2','bush1','treefern0']},
+ lagoon:{palm:[],olive:['oak1+','oak0+','maple1+','oak2+','oak1+','oak0+','leaf2'],pine:['oak2+','oak1+'],cypress:['palm0'],scrub:['hazel1','banana0','hazel0','hazel1','treefern0','hazel0']},
  gums:{palm:[],olive:['gum2','gum4','gum3','gum4'],pine:['gum3','gum2'],cypress:['gum3'],scrub:['bush1','bush2']},
  // Mexico City, 2,250 m up: tall eucalyptus with thin crowns, ash trees and oaks between them, dark and dusty at the end of the dry months.
  altiplano:{palm:[],olive:['gum2','oak2+','gum3','oak1+','oak0+','gum4','maple1+','gum3'],pine:['gum3','gum2'],cypress:['cypress0'],scrub:['bush0','bush1','bush2']},
@@ -78,7 +78,7 @@ export function palette(site:number|string,field:boolean){
 // a maple or an oak in autumn.
 const plain=(n:string)=>n.replace(/[+!]$/,'')
 // What a setting asks for by name (Plant.name) and no species of its country stands for.
-const besides:Record<string,string[]>={borghese:['cypress7'],ljung:['pine2','pine3','pine4','hazel0','hazel1'],pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
+const besides:Record<string,string[]>={borghese:['cypress7'],lagoon:['hazel1'],ljung:['pine2','pine3','pine4','hazel0','hazel1'],pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
 export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|roman|monterey|abele|cypress[2-6]|olive[23]|hazel0|grove|banana|treefern)/.test(n)))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){

@@ -3,7 +3,7 @@
 import * as T from 'three'
 import type {Corner} from '../../../content/small'
 import {Craft,M,type Mat,type P3} from '../fences-craft'
-import {ball,clipped,coat,cone,finish,shoots,type G} from '../planters'
+import {ball,clipped,coat,cone,finish,fronds,shoots,tree,type G} from '../planters'
 import {Leaves,type Sprig} from '../planters-leaves'
 import {comeTo} from '../wear'
 const {hypot,atan2,round,max,PI,sin,cos,sqrt}=Math
@@ -79,6 +79,13 @@ export function garden(site:number,low:boolean,seed=1){
      if(spike){const s=o.s*(low?1.1:.76)*(.8+.4*l.r());l.card(kind,X_,Y_-s*.55,Z_,s,s,{yaw:a+(l.r()-.5),roll:(l.r()-.5)*.5,pitch:-.35*l.r(),bloom:true,sway:.3,tint:c,ao,n})}
      else l.head(kind,X_,Y_,Z_,D,(sizes[kind]??.03)*(low?1.6:1)*(.72+.5*l.r()),{bloom:true,sway:.25,tint:c,ao,n})}}
   },
+  // A shrub as it grew, from y up to y+h: twigs all round a heart in shade. `r` is half its width.
+  shrub(x:number,y:number,z:number,r:number,h:number,leaf:'olive'|'oleander'|'rhodo'|'holly'|'rose'|'broad'|'lavender'='rhodo',o:{tint?:number,flower?:readonly [Sprig,number]}={}){
+   if(leaf==='lavender'){l.tuft('lavender',x,y,z,r*2,h,low?2:5,{ao:.85});if(!low&&o.flower)l.tuft(o.flower[0],x,y+h*.25,z,r*1.9,h*.95,4,{bloom:true,tint:new T.Color(o.flower[1])});return}
+   tree(g,x,y,z,h*.50,r,leaf,{flat:h*.54/r,tint:o.tint===undefined?undefined:new T.Color(o.tint),flower:o.flower&&[o.flower[0],[new T.Color(o.flower[1])]]})
+  },
+  // A palm in a tub, all leaves: the tub is somebody else's.
+  fan(x:number,y:number,z:number,s:number,n=9){fronds(g,x,y,z,s,low?5:n)},
   end(root:T.Object3D){const to=new T.Group();to.name='Flower border';root.add(to);finish(to,site,k,l,low,false);return to}
  }
 }

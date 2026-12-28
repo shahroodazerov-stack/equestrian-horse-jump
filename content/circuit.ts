@@ -8,6 +8,7 @@ import {opened} from './opening'
 import {Course,ring,schooling} from './courses'
 import {grounds,type Crew,type Ground} from './grounds'
 import type {Conditions} from '../web/light/conditions'
+import {hallName} from './hall-name'
 
 // Where the first ten really stand. Two of them are halls. See docs/arenas.md.
 const open={open:true},terrace={open:true,stand:'terrace'}
@@ -30,7 +31,7 @@ export const stops:Stop[]=[
  // Built from surveys of the real places. See tools/assets/places.
  ...grounds,
  // The hall in Bercy as it is set up for the Horse Grand Prix of Paris. It took the place of the Grand Palais.
- {city:'Paris',name:'Paris Bercy',scene:'hall',hall:'bercy',real:true,was:5,like:5,seat:0x33363b,trim:0x121315,gold:0xc8371f,light:'Indoor final',sand:true,footing:[196,186,167],crew:{top:0x141518,legs:0x1b1c20},grit:.8}
+ {city:'Paris',name:hallName,scene:'hall',hall:'bercy',real:true,was:5,like:5,seat:0x33363b,trim:0x121315,gold:0xc8371f,light:'Indoor final',sand:true,footing:[196,186,167],crew:{top:0x141518,legs:0x1b1c20},grit:.8}
 ]
 // Footing, turf and acoustics of a newer venue follow one of the first ten.
 export const like=(site:number)=>stops[site].like??site

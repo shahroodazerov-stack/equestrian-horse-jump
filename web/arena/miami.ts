@@ -44,7 +44,7 @@ export const miami:Setting={fair:null,land:{city,town:()=>undefined,keep:(x,z,h)
  boards(k,f,{from:P2+.3,to:P3-.3,h:1.02,wide:5.4,out:.06,face:sea,back:0xdcdedb,paper:0x5b6562});pickets(k,[20.62,-22.8],[20.62,58.5],{h:1.09})
  boards(k,f,{from:at(9.2,59),to:at(-18.5,59),h:.92,wide:4.8,out:.06,face:i=>t.plain([2,0,1][i%3],'#eef0f0','#9fb0bf'),back:0xeef0f0,paper:0xeef0f0});pickets(k,[9.4,60.2],[10.2,60.2]);pickets(k,[17.6,60.2],[20.6,60.2]);yield
  // ---- the town side: a hundred and ten metres of white tent on posts, ferns along its front ----
- const T0=21.9,L=110,mid=10;t.tent({side:-1,front:T0,wide:15.4,long:L,mid,eave:3.12,rise:2.15,closed:[8,6],signs:[],bars:[[-34,-22],[2,12],[30,38]]})
+ const T0=21.9,L=110,mid=10;t.tent({side:-1,front:T0,wide:15.4,long:L,mid,eave:3.12,rise:2.15,closed:[8,6],signs:[],dressed:true,bars:[[-34,-22],[2,12],[30,38]]})
  for(let z=mid-L/2+6.6;z<mid+L/2-8.4;z+=low?4.6:2.3)g.row([-T0+.25,z+(low?4.4:2.2)],[-T0+.25,z],{leaf:lot(z,1)<.75?'fern':'strap',h:.62+.12*lot(z,2),wide:.42,thick:low?3:4.4,y:.5,tint:0x93a889})
  // What the public sees of it from the road: a wall of cloth, printed, and the coolers that keep the kitchen cold.
  hoarding(k,[[-38.4,-44],[-38.4,64]],{h:1.9,wide:3.6,pic:i=>[undefined,names(1),undefined,names(0),undefined,names(5)][i%6],cloth:i=>[navy,0xf0f0ec,red,navy,navy,0xf0f0ec][i%6],out:1});for(const [z,w,d,h,c] of [[-30,2.4,6.1,2.6,0xe7e8e4],[-12,2.3,3.2,2.1,0xd9dad6],[-7.6,2.3,3.2,2.1,0xd9dad6],[21,2.4,6.1,2.6,0x2f5f8c],[44,2.4,6.1,2.6,0xe9e9e5]] as const){b.slab(paint('sheet',c),-40.2,h/2+.14,z,w,h,d,'b');b.slab(paint('steel',0x2c2f31),-40.2,.07,z,w*.9,.14,d*.94,'b')}yield
@@ -63,7 +63,7 @@ export const miami:Setting={fair:null,land:{city,town:()=>undefined,keep:(x,z,h)
  const S=new Face(b,23.9,0,55.15,-PI/2),wide=4.9,high=2.9,y0=5.2;S.box(paint('steel',0x1b1d20),-wide/2-.08,wide/2+.08,y0-high/2-.08,y0+high/2+.08,-.35,-.02,'');for(const u of [-2.4,0,2.4])b.pipe(A,[S.at(u,0,-.6),S.at(u,8.9,-.6)],.03,5);for(const v of [1.2,2.6,3.6,7.2,8.8])b.pipe(A,[S.at(-2.5,v,-.6),S.at(2.5,v,-.6)],.024,4);const m=S.at(0,y0,0),screens=[{x:m[0],y:y0,z:m[2],yaw:-PI/2,w:wide,h:high}]
  // The first row has no gap that somebody could still squeeze into, and each row behind it stands looser and looks between the heads.
  for(const [row,gap] of [[0,.5],[1,.56],[2,.74],[3,1.15]] as const)for(let i=0,z=-22.4+.2*row;z<48.6;i++){const q=row*977+i;z+=gap*(low?2.6:1)*(.72+.56*lot(q,2));if(lot(Math.floor(z/3.1),5)<.09*row||lot(q,6)<.04)continue;k.person(20.98+row*.6+.2*lot(q,3),0,z,false,-PI/2+.8*(lot(q,4)-.5))}
- brollies(s,[[25.0,-14.5,0],[25.6,-9.8,3],[24.7,-2.2,1],[26.4,1.5,0],[25.1,6.9,2],[24.9,13.4,0],[26.2,17.2,4],[25.2,24.6,1],[24.8,31.0,3],[26.0,35.8,0],[25.0,41.4,2],[29.4,22.5,3],[31.2,8.8,1],[30.2,-6.2,4],[32.5,33.4,2],[33.6,-15.6,0]])
+ brollies(s,[[25.0,-14.5,0],[25.6,-9.8,3],[24.7,-2.2,0],[26.4,1.5,2],[25.1,6.9,0],[24.9,13.4,3],[26.2,17.2,0],[25.2,24.6,0],[24.8,31.0,3],[26.0,35.8,0],[25.0,41.4,2],[29.4,22.5,1],[31.2,8.8,0],[30.2,-6.2,4],[32.5,33.4,0],[33.6,-15.6,3]])
  for(let i=0;i<(low?8:30);i++)k.person(26+13*lot(i,31),0,-34+130*lot(i,32),false,6.28*lot(i,33));yield
  // ---- behind the house: the schooling ring at the water, boards in navy and red round it ----
  hoarding(k,[[20.2,65.4],[20.2,103.4],[-24.4,103.4],[-24.4,88]],{h:1.05,wide:3.35,pic:i=>[undefined,names(3),names(0),undefined,names(6)][i%5],cloth:i=>[navy,red,navy,navy,red][i%5]});t.practice([[12,80,.15,1.2],[4,90,1.45,.95],[-12,95,-.2,1.3],[13,96,.3,1.05]])

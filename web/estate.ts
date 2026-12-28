@@ -384,7 +384,9 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
      float n1=noise(q*.9)*.5+noise(q*3.1)*.3+noise(q*9.7)*.2;
      vec3 c=texture2D(cover,uv+(vec2(noise(q*.7),noise(q*.7+31.))-.5)*.0009).rgb;vec4 h=texture2D(shade,uv);
      // Sharpen the painted borders and let the grass nibble at them.
-     float pave=smoothstep(.40,.60,c.r+.34*(n1-.5)*step(.02,c.r)),sand=smoothstep(.42,.58,c.b+.36*(n1-.5)*step(.03,c.b))*(1.-pave),green=1.-pave-sand;
+     float pave=smoothstep(.40,.60,c.r+.34*(n1-.5)*step(.02,c.r)),sand=smoothstep(.42,.58,c.b+.36*(n1-.5)*step(.03,c.b))*(1.-pave),green=1.-pave-sand;${region.beach&&region.surf?`
+     // Where there is surf no grass grows down to the water: the last metres are sand, whatever the map says.
+     {float bank=smoothstep(16.,10.,h.b<.5?(.5-h.b)*(.5-h.b)*400.:0.)*green;sand+=bank;green-=bank;}`:''}
      float rough_=clamp((1.-c.g)*2.2,0.,1.);
      ${low?'vec3 a=texture2D(turfPic,q*.62).rgb;':`// The photograph is laid larger the farther away the lawn is, so that it has a grain at every distance.
      vec2 qx=dFdx(q),qy=dFdy(q);float k_=max(0.,log2(d/7.)),k0=floor(k_),kf=smoothstep(.2,.8,k_-k0),s0=.62*exp2(-k0),s1=s0*.5;vec3 a=mix(textureGrad(turfPic,q*s0,qx*s0,qy*s0).rgb,textureGrad(turfPic,q*s1,qx*s1,qy*s1).rgb,kf);`}
@@ -417,7 +419,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
     .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=open_;reflectedLight.directSpecular*=open_;reflectedLight.indirectDiffuse*=cavity;reflectedLight.indirectSpecular*=cavity*.5;')
     .replace('#include <fog_fragment>',veil(murk,!!region.fronts))
   }
-  mat.customProgramCacheKey=()=>'estate-ground2'+murk+(region.fronts?'f':'')+evening+low+(region.beach?'b':'')+(region.soil===undefined?'':'e')+(region.stripes?'s':'')+(region.tufts?'t':'')
+  mat.customProgramCacheKey=()=>'estate-ground2'+murk+(region.fronts?'f':'')+evening+low+(region.beach?region.surf?'bw':'b':'')+(region.soil===undefined?'':'e')+(region.stripes?'s':'')+(region.tufts?'t':'')
   const m=new T.Mesh(g,mat);m.name='Surrounding ground';m.receiveShadow=true;m.frustumCulled=false;root.add(m)
  }
  const lamps=night?region.dusk?.42:1:evening?1.15:0
