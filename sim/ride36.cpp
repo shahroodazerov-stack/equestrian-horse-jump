@@ -2209,6 +2209,41 @@ void tell(){
 // instead of sending him on, and he turns round his hind feet, up to 60 degrees a second. A leg that stays on says less
 // and less, as everywhere: one press for every step or two. The other leg, or both, still send him forward.
 constexpr float round_=.13f,full_=.55f; // how much of the rein begins it and asks for all of it
+// The fences of a ring are solid from every side: what still hangs between the wings, and the wings always. Three rounds stand for
+// him, his breast, his girth and his croup. He goes no further into a fence than he is, and along it nothing holds him. What he jumps he meets
+// in the air, and out of a landing he only goes away from it.
+constexpr float wingFrom=.06f,wingTo=.74f,wingPast=.35f,wingDeep=.10f;
+void besideFences(float dx,float dz,float v){
+ static constexpr float round[3][2]={{.55f,.25f},{0,.27f},{-.62f,.26f}}; // how far before his middle, and how wide
+ for(int i=1;i<n-1;i++){
+  const Gate&g=gates[i];if(g.kind!=Pole||sq(g.u-s.u)+sq(g.v-s.v)>sq(g.width*.5f+g.depth+2))continue;
+  const float to=dx*g.dx+dz*g.dv,off=dx*g.dv-dz*g.dx,half_=g.width*.5f;const bool hangs=!s.rails[i];
+  for(const auto&r:round){
+   const float a=along(g,s.u,s.v)+r[0]*to,b=across(g,s.u,s.v)+r[0]*off;
+   // How this part of him moves in the space of the fence: on, and round his middle.
+   const float turns=s.turn*r[0],goA=v*to-turns*off,goB=v*off+turns*to;
+   for(int k=0;k<(hangs?1:4);k++){
+    const float a0=hangs?-wingDeep:k<2?-wingDeep:g.depth-wingDeep,a1=hangs?g.depth+wingDeep:a0+2*wingDeep,b0=hangs?-half_-wingTo:k&1?half_+wingFrom:-half_-wingTo,b1=hangs?half_+wingTo:b0+wingTo-wingFrom;
+    if(k>1&&g.depth<.3f)break;
+    const float x=a-clamp(a,a0,a1),y=b-clamp(b,b0,b1),far=sqrtf(x*x+y*y);float na,nb,in;
+    if(far>1e-4f){if(far>=r[1])continue;na=x/far;nb=y/far;in=r[1]-far;}
+    else{
+     const float d[4]={a-a0,a1-a,b-b0,b1-b};int e=0;for(int j=1;j<4;j++)if(d[j]<d[e])e=j;
+     na=e==0?-1.f:e==1?1.f:0.f;nb=e==2?-1.f:e==3?1.f:0.f;in=r[1]+d[e];
+    }
+    const float into=-(goA*na+goB*nb);if(into<=0)continue;
+    in=min(in,into*dt+.002f);s.u+=in*(na*g.dx+nb*g.dv);s.v+=in*(na*g.dv-nb*g.dx);
+    const float head=-(to*na+off*nb);if(v<=0||head<=0)continue;
+    // With his breast against it he stands, and waits to be turned. Half a ton takes a tenth of a second for that.
+    s.speed=max(0.f,s.speed-min(into*head,45*dt));
+    // At the outer end of a wing there is a way: he shoulders past it.
+    const float end=fabsf(b)-half_-wingPast;
+    if(end>0&&(a<a0||a>a1)){const float slip=(b<0?-1.f:1.f)*.6f*dt*min(1.f,end/.1f);s.u+=slip*g.dv;s.v-=slip*g.dx;s.speed=max(s.speed,.35f);continue;}
+    if(head>.6f){s.target=0;s.gait=min(s.gait,s.speed<.2f?0.f:s.speed<2.24f?1.f:s.speed<4.32f?2.f:3.f);}
+   }
+  }
+ }
+}
 bool stood_(){return s.gait==0&&s.target==0&&s.air<0&&s.down<=0&&w.wait<=0&&w.duck==0;}
 int inner(){return input.steer>0?1:0;}
 bool asksRound(){return stood_()&&fabsf(input.steer)>round_;}
@@ -2304,6 +2339,7 @@ ABI int sim_step(){
    if(step>0){s.u-=step*g.dx;s.v-=step*g.dv;}
   }
  }
+ if(!xc&&s.air<0)besideFences(dx,dz,velocity);
  // What pushes him aside while he stops takes the steps he has planned with it.
  if(w.halt.time>=0){w.halt.u+=s.u-ownU;w.halt.v+=s.v-ownV;}
  s.ground=bearing(s.u,s.v);
