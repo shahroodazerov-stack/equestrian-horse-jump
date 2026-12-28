@@ -5,7 +5,7 @@ import {conditionsOf,weather,weatherAt} from '../light/conditions'
 import {atHome} from '../../content/home'
 import {bedsOf,callOf,covered,voicesOf,type Bed} from './air'
 import {free,type Close} from './rooms'
-import type {Packs} from './pack'
+import {lasts,play,type Packs} from './pack'
 import {awake,release} from './sounding'
 import {beat,yardOf} from './yard'
 import {band,bedOf,blowsOf,burns,onceOf,place,sights,type Sight} from './sights'
@@ -112,7 +112,7 @@ export class Nature{
    const takes=[0,1].map(i=>this.packs.take(bed,i));if(!takes[0]||!takes[1])return
    const both=this.a.createChannelMerger(2),gain=this.a.createGain(),side=this.a.createStereoPanner();gain.gain.value=0;side.pan.value=pan
    // One stretch for each ear. They begin somewhere else in every ride.
-   const ears=takes.map((q,i)=>{const n=this.a.createBufferSource();n.buffer=q!.buffer;n.loop=true;n.connect(both,0,i);n.start(now,((now+this.base)*(1+i)*7.3)%q!.buffer.duration);return n})
+   const ears=takes.map((q,i)=>{const n=this.a.createBufferSource();n.loop=true;n.connect(both,0,i);play(q!,n,now,((now+this.base)*(1+i)*7.3)%lasts(q!));return n})
    both.connect(gain).connect(side).connect(this.out);this.loops.set(bed,l={ears,both,gain,pan:side,db:-Infinity})
   }
   if(Math.abs(l.db-to)>.2){l.gain.gain.setTargetAtTime(db(to-this.packs.take(bed,0)!.loud),now,l.db===-Infinity?.9:.35);l.db=to}
@@ -121,14 +121,14 @@ export class Nature{
  private call(b:Call,at:number,woods:boolean):{node:AudioBufferSourceNode,gain:GainNode,ends:number}|undefined{
   const n=this.packs.count(b.sound),q=n?this.packs.take(b.sound,b.take%n):undefined;if(!q)return
   const a=this.a,node=a.createBufferSource(),air=a.createBiquadFilter(),gain=a.createGain(),pan=a.createStereoPanner(),more:AudioNode[]=[air,gain,pan]
-  node.buffer=q.buffer;air.type='lowpass';air.Q.value=.4;air.frequency.value=4200+9000*b.near;gain.gain.value=db(b.db-q.loud);pan.pan.value=b.pan
+  air.type='lowpass';air.Q.value=.4;air.frequency.value=4200+9000*b.near;gain.gain.value=db(b.db-q.loud);pan.pan.value=b.pan
   node.connect(air).connect(gain).connect(pan).connect(this.out)
   // The woods answer a little later, the more the farther away it is.
   if(b.inside&&this.room){const wet=a.createGain();wet.gain.value=1.6;pan.connect(wet).connect(this.room);more.push(wet)}
   if(woods){const echo=a.createDelay(1),dull=a.createBiquadFilter(),wet=a.createGain();echo.delayTime.value=.14+.2*(1-b.near);dull.type='lowpass';dull.frequency.value=2600;wet.gain.value=.34-.16*b.near;pan.connect(echo).connect(dull).connect(wet).connect(this.out);more.push(echo,dull,wet)}
   this.calls.set(node,more);node.onended=()=>{this.calls.delete(node);release(a,[[node,more]],.5)}
-  node.start(at);this.told?.(b,at)
-  return {node,gain,ends:at+q.buffer.duration}
+  play(q,node,at);this.told?.(b,at)
+  return {node,gain,ends:at+lasts(q)}
  }
  private end(l:Loop,seconds:number){l.gain.gain.cancelScheduledValues(this.a.currentTime);l.gain.gain.setTargetAtTime(0,this.a.currentTime,seconds/5);release(this.a,l.ears.map((n,i)=>[n,i?[]:[l.both,l.gain,l.pan]]),seconds)}
  private hush(seconds:number){this.flame=undefined;const list=[...this.calls];this.calls.clear();for(const [,[,gain]] of list)(gain as GainNode).gain.setTargetAtTime(0,this.a.currentTime,seconds/4);if(list.length)release(this.a,list,seconds)}
