@@ -3,7 +3,7 @@ import survey from './grounds.json'
 // A show ground set out from a survey. Sides run ahead, left, behind and
 // right of the entry gate. A stand has seats, an open side only its rail.
 export type Side={rows?:number,roof?:'canopy'|'canvas'|'timber',open?:boolean,club?:boolean,stand?:string}
-export type Ground={place:string,like:number,region:string,sides:Side[],sky:number,murk:number,flag:string,screen?:number|{x:number,y:number,z:number},footing?:number[],real?:true,grit?:number}
+export type Ground={place:string,like:number,region:string,sides:Side[],sky:number,murk:number,flag:string,screen?:number|{x:number,y:number,z:number},footing?:number[],real?:true}
 export type Survey={lat:number,lon:number,bearing:number,sun:number[]}
 export const surveyed=(place:string)=>(survey as unknown as Record<string,Survey>)[place]
 const open={open:true}
@@ -27,15 +27,15 @@ export const grounds:Entry[]=[
   seat:0xd9722c,trim:0x23456e,gold:0xf1a24a,light:'Dutch sky',sand:false},
  {city:'Falsterbo',name:'Skanör Heath',scene:'survey',place:'falsterbo',screen:{x:-37,y:-.2,z:-67},like:9,region:'skane',flag:'se',sky:14,murk:1.5,sides:[open,{roof:'timber'},{},open],
   seat:0x2d6d9d,trim:0x134b7c,gold:0xf4cf5a,light:'Baltic morning',sand:false},
- {city:'Wellington',name:'Wellington International',scene:'survey',place:'wellington',real:true,footing:[220,206,188],grit:.7,like:6,region:'florida',flag:'us',sky:9,murk:1.6,sides:[open,{roof:'timber'},{},open],
+ {city:'Wellington',name:'Wellington International',scene:'survey',place:'wellington',real:true,footing:[220,206,188],like:6,region:'florida',flag:'us',sky:9,murk:1.6,sides:[open,{roof:'timber'},{},open],
   seat:0xf0ece2,trim:0x1e5a45,gold:0xe9c46b,light:'Winter morning',sand:true},
- {city:'Miami Beach',name:'Collins Park Beach',scene:'survey',place:'miami',real:true,footing:[208,196,180],grit:.8,like:6,region:'miami',flag:'us',sky:1,murk:1.2,sides:[open,{roof:'canvas'},{},open],
+ {city:'Miami Beach',name:'Collins Park Beach',scene:'survey',place:'miami',real:true,footing:[208,196,180],like:6,region:'miami',flag:'us',sky:1,murk:1.2,sides:[open,{roof:'canvas'},{},open],
   seat:0xf2f0ea,trim:0x1f8f9c,gold:0xf3c36a,light:'Late afternoon',sand:true},
- {city:'New York',name:'Governors Island',scene:'survey',place:'newyork',real:true,footing:[216,204,184],grit:.9,like:3,region:'harbour',flag:'us',sky:15,murk:1.5,sides:[open,{roof:'canvas'},{},open],
+ {city:'New York',name:'Governors Island',scene:'survey',place:'newyork',real:true,footing:[216,204,184],like:3,region:'harbour',flag:'us',sky:15,murk:1.5,sides:[open,{roof:'canvas'},{},open],
   seat:0x2b3f5c,trim:0x1c2f4a,gold:0xd9b25f,light:'Harbour autumn',sand:true},
  {city:'Mexico City',name:'Campo Marte',scene:'survey',place:'mexico',real:true,footing:[214,186,145],like:2,region:'anahuac',flag:'mx',sky:14,murk:1.6,sides:[open,{roof:'canvas'},{},{roof:'canopy'}],
   seat:0xd3d6cf,trim:0x1e2b4f,gold:0xe6b651,light:'April afternoon',sand:false},
- {city:'Rio de Janeiro',name:'Pista Roberto Marinho',scene:'survey',place:'rio',real:true,footing:[222,197,163],grit:.7,like:6,region:'guanabara',flag:'br',sky:14,murk:2.2,sides:[open,{roof:'canopy'},{},open],
+ {city:'Rio de Janeiro',name:'Pista Roberto Marinho',scene:'survey',place:'rio',real:true,footing:[222,197,163],like:6,region:'guanabara',flag:'br',sky:14,murk:2.2,sides:[open,{roof:'canopy'},{},open],
   seat:0xf1eee4,trim:0x1c2a50,gold:0xf3cf2f,light:'November morning',sand:true},
  {city:'Shanghai',name:'Expo Park',scene:'survey',place:'shanghai',screen:{x:38.3,y:-.2,z:-68},footing:[217,192,154],like:7,region:'huangpu',flag:'cn',sky:14,murk:3.4,sides:[open,{roof:'canvas'},{},{roof:'canvas'}],
   seat:0xc9c4ba,trim:0xa3262a,gold:0xe2b65a,light:'Golden haze',sand:true},
