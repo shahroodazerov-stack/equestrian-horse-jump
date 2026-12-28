@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {backlot} from '../rig-canvas'
 import {coursesAt,stops,visit} from '../../content/circuit'
-import {floorAt,inside,roomAt} from '../../content/small'
+import {floorAt,inside,roomAt,standing} from '../../content/small'
 import {loadSkies} from '../../web/sky-atlas'
 await Promise.all([backlot(),loadSkies()])
 const {venue}=await import('../../web/venue'),{Print}=await import('../../web/arena/parts')
@@ -30,11 +30,11 @@ for(const site of stops.keys()){
  sc.traverse(o=>{
   if(!(o instanceof T.Mesh)||!o.visible||!o.geometry.attributes.position||o.geometry instanceof T.InstancedBufferGeometry||o instanceof T.InstancedMesh)return
   let up:T.Object3D|null=o,name='';while(up&&!name){name=up.name;up=up.parent}
-  if(!/^(Grandstand|Printed|Stand|Bank|Show village)/.test(name))return
+  if(!/^(Grandstand|Printed|Stand|Bank|Show village)/.test(name)&&!name.startsWith(stops[site].city.split(' ')[0])&&!name.startsWith('Sociedade'))return
   const {position:p}=o.geometry.attributes,x=o.geometry.index,v=new T.Vector3(),q=[0,0,0]
   for(let k=0;k<(x?.count??p.count);k+=3){let low=99,high=-99,mx=0,mz=0;triangles++;for(let i=0;i<3;i++){v.fromBufferAttribute(p,x?x.getX(k+i):k+i).applyMatrix4(o.matrixWorld);low=min(low,v.y);high=max(high,v.y);mx+=v.x/3;mz+=v.z/3}q[0]=mx;q[1]=mz
    // The leaves of the gate stand open into the ring.
-   if(low<2.4&&high>.5&&!(mz>55&&Math.abs(mx-f.gate)<5)&&inside(f,mx,mz)>2.2&&!(f.isles??[]).some(([a,b,r])=>Math.hypot(a-mx,b-mz)<r+2.6)&&!things.some(t=>Math.hypot(t.x-mx,t.z-mz)<t.r+2.6))wrong.set(name,[mx,mz])}
+   if(low<2.4&&high>.5&&!(mz>55&&Math.abs(mx-f.gate)<5)&&inside(f,mx,mz)>2.2&&![...f.isles??[],...standing[site]??[]].some(([a,b,r])=>Math.hypot(a-mx,b-mz)<r+2.6)&&!things.some(t=>Math.hypot(t.x-mx,t.z-mz)<t.r+2.6))wrong.set(name,[mx,mz])}
  })
  assert.deepEqual(Print.lost.splice(0),[],`${at}: these signs found no room on their sheet and hang there grey`)
  assert(triangles>2000,`${at}: there are no stands`);assert(!wrong.size,`${at}: ${[...wrong].map(([k,p])=>`${k} at ${p.map(v=>v.toFixed(1))}`).join(', ')} stands on the lawn`)

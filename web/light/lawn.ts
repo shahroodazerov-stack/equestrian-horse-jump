@@ -23,9 +23,9 @@ const row=(sun:number,shade=1.1,red=1):Lawn=>({toward:[.50*sun*red,.50*sun,.60*s
 // the lens closes a little.
 // Under a high sun every level thing gets half as much light again as under one of thirty degrees: Aachen and Calgary give way to that.
 export const lawns:Record<string,Lawn>={
- aachen:row(.80,1.1,.88),
+ aachen:row(.80,1.1,.855),
  calgary:row(.84,1.1,1.02),
- stgallen:row(1),
+ stgallen:row(1,1.1,.985),
  hamburg:row(.86,1.5,.92),
  labaule:row(1),
  dublin:row(1.10,1.15,.93),

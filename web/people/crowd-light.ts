@@ -166,7 +166,9 @@ export const shadeOf=(phase:number)=>.86+.17*part(phase*3.77)
 // How strongly the ring lights the people around it, as a share of the sky.
 export function ringLight(sand:boolean,sunny:boolean,night:boolean){
  const k=sunny?1:night?.55:.4
- return sand?new T.Vector3(.92*k,.78*k,.60*k):new T.Vector3(.62*k,.63*k,.46*k)
+ // Beside grass the camera is set by white shirts: measured on photographs of six rings they are white under every roof, never the colour of the lawn, and
+ // faces are half as red again as green.
+ return sand?new T.Vector3(.92*k,.78*k,.60*k):new T.Vector3(.68*k,.60*k,.55*k)
 }
 // The sun sees the same pictures, so everybody throws a shadow on whoever sits
 // behind. The picture stands a little further from the sun than its owner.
