@@ -31,7 +31,7 @@ function ribbon(c:CanvasRenderingContext2D,x:number,y:number,s:number){
 }
 // Eight metres of the lit board: nearly black, a little blue, with one thing in each stretch.
 const led=(k:number,blue:boolean):Draw=>(c,w,h)=>{
- const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,blue?'#1c2c66':'#262a31');g.addColorStop(1,blue?'#232f7c':'#2b3038');c.fillStyle=g;c.fillRect(0,0,w,h)
+ const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,blue?'#22315f':'#333a4a');g.addColorStop(1,blue?'#2a3874':'#3a4152');c.fillStyle=g;c.fillRect(0,0,w,h)
  if(k===0){type(c,'SHANGHAI',w*.5,h*.40,h*.46,'#e9edf2',.10);type(c,'GRAND PRIX',w*.5,h*.76,h*.2,'#aeb9c6',.32)}
  else if(k===1){ribbon(c,w*.36,h*.56,h*.34);type(c,'EXPO CULTURE PARK',w*.7,h*.54,h*.24,'#cfd8e2',.08)}
  else if(k===2)name(c,w/2,h*.5,h*.46,'#e9edf2')
@@ -56,18 +56,24 @@ const swell=(paper:string,ink:string,lilac:string,deep:number):Draw=>(c,w,h)=>{
   const g=c.createLinearGradient(X(a),0,X(b),0),at=(t:number)=>e>0?t:1-t;g.addColorStop(at(0),lilac+'00');g.addColorStop(at(.30),lilac+'66');g.addColorStop(at(.62),ink+(deep>.9?'c8':'98'));g.addColorStop(at(1),ink+(deep>.9?'f6':'d0'))
   c.save();c.beginPath();line(0);c.closePath();c.fillStyle=g;c.fill();c.clip()
   // Fine lines follow the crest and lose themselves in the paper.
-  c.strokeStyle=paper;c.lineWidth=max(1,h*.012);for(let q=1;q<13;q++){c.globalAlpha=.40*(1-q/14);c.beginPath();line(d*q*h*.058);c.stroke()}
+  c.strokeStyle=paper;c.lineWidth=max(1,h*.012);for(let q=1;q<13;q++){c.globalAlpha=.20*(1-q/14);c.beginPath();line(d*q*h*.058);c.stroke()}
   c.restore()
  }
 }
-const band:Draw=(c,w,h)=>{c.fillStyle='#b3b8c1';c.fillRect(0,0,w,h);swell('#b3b8c1','#33437e','#8d88ae',1)(c,w,h);c.fillStyle='rgba(40,46,60,.34)';for(let i=1;i<13;i++)c.fillRect(floor(i*w/13),0,1,h)}
-// The same waves as a film on the glass before every terrace. White covers of chairs shine through it, pale and without an edge.
+const band:Draw=(c,w,h)=>{c.fillStyle='#b9bcc3';c.fillRect(0,0,w,h);swell('#b9bcc3','#2a3454','#77738c',1)(c,w,h);c.fillStyle='rgba(40,46,60,.34)';for(let i=1;i<13;i++)c.fillRect(floor(i*w/13),0,1,h)}
+// The film on the glass before every terrace: the white cloths of the tables shine through it, broad and pale, dark gaps between
+// them, and here and there a wave of the long picture runs over it in ink (photo 605).
 const film:Draw=(c,w,h)=>{
- const m=w/run;c.fillStyle='#5f666f';c.fillRect(0,0,w,h)
- for(let i=0;i<46;i++){const x=(i*.72+.5*hash(i,3))*m,k=hash(i,8);if(k<.34)continue;const g=c.createRadialGradient(x,h*.52,0,x,h*.52,m*.34);g.addColorStop(0,`rgba(178,188,204,${(.20+.5*k*k).toFixed(2)})`);g.addColorStop(.62,`rgba(170,180,196,${(.13+.3*k*k).toFixed(2)})`);g.addColorStop(1,'rgba(160,170,186,0)');c.save();c.translate(0,h*.52);c.scale(1,1.5);c.translate(0,-h*.52);c.fillStyle=g;c.fillRect(x-m*.4,0,m*.8,h);c.restore()}
- swell('#5f666f','#33477c','#56648c',.7)(c,w,h)
- for(let i=0;i<22;i++){c.fillStyle='rgba(24,30,42,.55)';c.fillRect(floor(i*w/22),0,1,h);c.fillStyle='rgba(170,180,190,.30)';c.fillRect(floor(i*w/22)+1,0,1,h)}
- c.fillStyle='rgba(225,232,238,.5)';c.fillRect(0,0,w,1)
+ const m=w/run;c.fillStyle='#343c48';c.fillRect(0,0,w,h)
+ for(let i=0;i<13;i++){const x=(i*2.55+.30+.22*hash(i,3))*m,l=(1.72+.34*hash(i,5))*m,k=hash(i,8);if(k<.12)continue
+  const g=c.createLinearGradient(x,0,x+l,0),a=(.62+.36*k).toFixed(2);g.addColorStop(0,`rgba(96,116,152,${a})`);g.addColorStop(.12,`rgba(176,189,209,${a})`);g.addColorStop(.6,`rgba(196,206,221,${a})`);g.addColorStop(1,`rgba(118,138,174,${a})`);c.fillStyle=g;c.fillRect(x,h*(.02+.05*hash(i,2)),l,h)
+  const d=c.createLinearGradient(0,0,0,h);d.addColorStop(0,'rgba(40,52,84,0)');d.addColorStop(1,'rgba(40,52,84,.42)');c.fillStyle=d;c.fillRect(x,0,l,h)
+  // Folds of the cloth.
+  for(let q=1;q<7;q++){c.fillStyle=`rgba(70,86,120,${(.10+.16*hash(i,q)).toFixed(2)})`;c.fillRect(x+l*(q+.4*hash(q,i))/7.4,0,max(1,m*.03),h)}}
+ // The ink of the film: only every third wave is there.
+ {const g=(a:number,b:number,y:number,e:number)=>{const X=(q:number)=>q*m,t=c.createLinearGradient(X(a),0,X(b),0);t.addColorStop(e>0?0:1,'rgba(52,74,124,.05)');t.addColorStop(.5,'rgba(36,52,98,.72)');t.addColorStop(e>0?1:0,'rgba(24,36,76,.96)');c.fillStyle=t;c.beginPath();c.moveTo(X(a),h);c.bezierCurveTo(X(a+(b-a)*.3),h*.95,X(a+(b-a)*.32),h*y,X(a+(b-a)*.55),h*y);c.bezierCurveTo(X(a+(b-a)*.74),h*y,X(a+(b-a)*.8),h*.8,X(b),h);c.fill()};g(3.6,7.2,.12,1);g(11.8,15.4,.3,-1);g(19.4,24,.06,1);g(28,31.2,.35,-1)}
+ for(let i=0;i<22;i++){c.fillStyle='rgba(20,26,38,.7)';c.fillRect(floor(i*w/22),0,max(1,floor(m*.03)),h)}
+ c.fillStyle='rgba(225,232,238,.35)';c.fillRect(0,0,w,1)
 }
 // A tall cloth beside the glass: a horse and rider as a flat shape on evening blue, the year, the name.
 const tall=(k:number):Draw=>(c,w,h)=>{
