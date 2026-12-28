@@ -11,14 +11,14 @@ type Slab={
  a:End,b:End,deep:number,floors:number,foot:number,wall:number,gable:number,rail:number,tower?:readonly [along:number,off:number,size:number,high:number],seed:number
 }
 const slabs:readonly Slab[]=[
- {a:[-20.5,-171],b:[18.5,-141.5],deep:13,floors:10,foot:1,wall:0xc9c7bf,gable:0xd6d4cc,rail:0xdcdad3,tower:[3.4,-1,6.2,8.6],seed:3},
- {a:[35,-191],b:[66,-167.5],deep:12.5,floors:10,foot:1,wall:0xc6c4bc,gable:0xd2d0c8,rail:0xd9d7d0,tower:[-43,-2,6,8.2],seed:8},
+ {a:[-20.5,-171],b:[18.5,-141.5],deep:13,floors:10,foot:1,wall:0xdfdedb,gable:0xefeeeb,rail:0xf0efec,tower:[3.4,-1,6.2,8.6],seed:3},
+ {a:[35,-191],b:[66,-167.5],deep:12.5,floors:10,foot:1,wall:0xdcdbd7,gable:0xecebe8,rail:0xeeedea,tower:[-43,-2,6,8.2],seed:8},
  {a:[-209,-226],b:[-136.5,-208],deep:17,floors:11,foot:3.5,wall:0x8a8078,gable:0x6b4f49,rail:0xc8c3b9,tower:[-30,-3,7,7.5],seed:5},
  {a:[-190,-300.5],b:[-114,-280.5],deep:15,floors:11,foot:1.6,wall:0xa9a196,gable:0xa79f94,rail:0xc4beb3,tower:[-22,-3,6,6],seed:11}]
 function flats(k:Kit,o:Slab,i:number){
  const low=k.low,[ax,az]=o.a,[bx,bz]=o.b,L=hypot(bx-ax,bz-az),D=o.deep,S=2.85,s=new Site(k,(ax+bx)/2,(az+bz)/2,atan2(az-bz,bx-ax),`flats ${i}`),h=L/2,d=D/2,y0=o.foot,H=y0+o.floors*S
  const night={use:1 as const,lit:.34,warm:3.1+.6*luck(i,2),power:.8,blinds:.55,seed:luck(o.seed,1)}
- const f=k.skin({form:0,wall:o.wall,trim:0x8b877f,glass:0x2a3034,shine:.05,storey:S,bay:3.1,wide:2.3,tall:2,sill:.15,reveal:.2,aged:.6,...night}),g=k.skin({form:0,wall:o.gable,trim:o.gable,glass:0x2a3034,shine:.05,storey:S,bay:D/1.02,wide:1.1,tall:1.1,sill:1,reveal:.2,aged:.5,...night}),bare=k.skin({form:4,wall:o.gable,storey:S,bay:3,wide:1,tall:1,use:3,lit:0,aged:.6})
+ const f=k.skin({form:0,wall:o.wall,trim:0x8b877f,glass:0x2a3034,shine:.05,storey:S,bay:3.1,wide:2.3,tall:2,sill:.15,reveal:.2,aged:.6,...night}),g=k.skin({form:0,wall:o.gable,trim:o.gable,glass:0x2a3034,shine:.05,storey:S,bay:D/1.02,wide:1.1,tall:1.1,sill:1,reveal:.2,aged:.3,...night}),bare=k.skin({form:4,wall:o.gable,storey:S,bay:3,wide:1,tall:1,use:3,lit:0,aged:.3})
  s.foot([[-h,d],[h,d],[h,-d],[-h,-d]]);s.box(-h,h-.3,-d,d,0,H,f);s.box(h-.35,h,-d-.1,d+.1,0,H+.5,g)
  s.box(-h,-h+.35,-d-.1,d+.1,0,H+.5,g);s.lump(-h-.2,h+.2,-d-.4,d+1.7,H,H+.38,bare,o.rail)
  // A walk before every flat: its slab, then a wall to lean on here, a rail of thin bars there, and a wing between two neighbours.

@@ -29,9 +29,9 @@ export const deepest={side:.16,under:.30,people:.30}
 // The vault in Paris is glass from end to end. The iron and the walls under it have the
 // light of its panes and of the bright sand on them. In photographs the pale wall
 // behind the gallery is a third as bright as the floor, and here it was a tenth.
-// In Shanghai pale sand in the sun fills the bowl: its grey seats and walls under the roof are a third as bright as the sand.
+// In Shanghai the roof is deep and its deck black: seats and walls under it have a sixth of the light of the sand (photograph 605).
 // At Markopoulo the lawn, a white wall and forty metres of open side throw so much under the roof that the upper rows show their blue.
-const cloth:Record<string,number>={mexico:.5,rio:.5,miami:.5,glass:.26,shanghai:.32,athens:.36}
+const cloth:Record<string,number>={mexico:.5,rio:.5,miami:.5,glass:.26,shanghai:.05,athens:.36}
 const open={
  nookLeft:{value:new T.Vector3(deepest.side,deepest.under,deepest.people)},
  nookDeep:{value:1},

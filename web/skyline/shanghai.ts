@@ -36,34 +36,34 @@ function round_(k:Kit,plan:XZ[],H:number,machines:number,seed:number,name:string
 // Flats of twenty-eight floors in the colour of sand: a middle that stands out, wings that end two floors lower, a lattice on top.
 function home(k:Kit,[x,z,W,D,deg,H]:readonly [number,number,number,number,number,number],i:number){
  // Its long side looks half to the ring. u runs to the right of someone who stands there.
- const low=k.low,a=deg*PI/180,ux=Math.cos(a),uz=Math.sin(a),way=ux*z-uz*x>0?-1:1,s=new Site(k,x,z,atan2(-uz*way,ux*way),`flats ${i}`),h=W/2,d=D/2,storey=3,seed=luck(i,4),wall=[0x968f81,0x9b9486,0x918b7e][i%3]
+ const low=k.low,a=deg*PI/180,ux=Math.cos(a),uz=Math.sin(a),way=ux*z-uz*x>0?-1:1,s=new Site(k,x,z,atan2(-uz*way,ux*way),`flats ${i}`),h=W/2,d=D/2,storey=3,seed=luck(i,4),wall=[0xb7ae9d,0xbdb5a3,0xb1aa9a][i%3]
  const night={use:1 as const,lit:.27+.12*luck(i,1),warm:2.9+.5*luck(i,2),power:.9,blinds:.45,seed}
- const f=k.skin({form:0,wall,trim:0xa69f91,glass:0x23272d,shine:.045,storey,bay:3.05,wide:1.86,tall:1.86,sill:.72,reveal:.22,foot:5,aged:.35,...night}),g=k.skin({form:1,wall:0x9c9485,trim:0x5d5355,glass:0x2a2c34,shine:.045,storey,bay:1.75,wide:1.02,tall:1.9,sill:.65,reveal:.3,foot:5,aged:.3,...night}),e=k.skin({form:5,wall:0x2c2a2b,storey,bay:3,wide:2.2,tall:2.3,use:3,lit:0})
- const Y=5+storey*floor((H-5-14)/storey),T=Y+storey*3+.8,ledge=0xaaa496
+ const f=k.skin({form:0,wall,trim:0xcbc2b1,glass:0x23272d,shine:.045,storey,bay:3.05,wide:1.86,tall:1.86,sill:.72,reveal:.22,foot:5,aged:.35,...night}),g=k.skin({form:1,wall:0xbeb5a2,trim:0x716568,glass:0x2a2c34,shine:.045,storey,bay:1.75,wide:1.02,tall:1.9,sill:.65,reveal:.3,foot:5,aged:.3,...night}),e=k.skin({form:5,wall:0x363334,storey,bay:3,wide:2.2,tall:2.3,use:3,lit:0})
+ const Y=5+storey*floor((H-5-14)/storey),T=Y+storey*3+.8,ledge=0xcfc8b7
  s.foot([[-h,d],[h,d],[h,-d],[-h,-d]]);s.box(-h,h,-d,d,0,Y,f);s.box(-h*.84,h*.84,-d*.9,d*.9,Y,T,f)
  for(const [y,o,w] of [[Y-.2,.55,1],[Y-storey*5,.28,1],[T-.1,.5,.84],[14,.4,1]] as const)s.lump(-h*w-o,h*w+o,-d-o,d+o,y,y+.55,f,ledge)
  for(const v of [-1,1]){
   // The bay in the middle with its row of brown panels, two darker slots for the machines beside it.
   const w0=v>0?d-.4:-d-1.1,w1=v>0?d+1.1:-d+.4;s.box(-h*.17,h*.17,w0,w1,4,T+2.6,g);s.lump(-h*.17-.3,h*.17+.3,w0-.3,w1+.3,T+2.5,T+3.1,f,ledge)
   for(const u of [-.6,.6])s.box(u*h-1.1,u*h+1.1,v>0?d-.4:-d-.12,v>0?d+.12:-d+.4,6,Y-3,e)
-  if(!low){for(const u of [-1,-.8,-.4,-.21,.21,.4,.8,1])s.lump(u*h-.42,u*h+.42,v>0?d-.1:-d-.42,v>0?d+.42:-d+.1,4,Math.abs(u)>.85?Y:T,f,0xa39c8e)
+  if(!low){for(const u of [-1,-.8,-.4,-.21,.21,.4,.8,1])s.lump(u*h-.42,u*h+.42,v>0?d-.1:-d-.42,v>0?d+.42:-d+.1,4,Math.abs(u)>.85?Y:T,f,0xc7bead)
    // Balconies: a slab and a rail of grey glass, two stacks, not one like the other.
-   for(let y=8,j=0;y<Y-2;y+=storey,j++)for(const u of [-.3,.3]){s.lump(u*h-1.7,u*h+1.7,v>0?d-.1:-d-1.05,v>0?d+1.05:-d+.1,y-.16,y+.04,f,0x928c7f);s.lump(u*h-1.7,u*h+1.7,v>0?d+.96:-d-1.04,v>0?d+1.04:-d-.96,y+.04,y+1.02,f,luck(i,j,u)<.3?0x6d6f72:0x86888a)}}
+   for(let y=8,j=0;y<Y-2;y+=storey,j++)for(const u of [-.3,.3]){s.lump(u*h-1.7,u*h+1.7,v>0?d-.1:-d-1.05,v>0?d+1.05:-d+.1,y-.16,y+.04,f,0xb2ab9b);s.lump(u*h-1.7,u*h+1.7,v>0?d+.96:-d-1.04,v>0?d+1.04:-d-.96,y+.04,y+1.02,f,luck(i,j,u)<.3?0x85878b:0xa3a6a8)}}
  }
  // The lattice: posts with the sky between them.
- const n=low?5:round(W*.84/2.1);for(const v of [-1,1])for(let j=0;j<=n;j++){const u=-h*.84+W*.84*j/n;s.lump(u-.28,u+.28,v*d*.9-.28,v*d*.9+.28,T+.4,T+3.3,f,0xa29b8d)}for(const y of [T+1.8,T+3.2])for(const v of [-1,1])s.lump(-h*.84-.3,h*.84+.3,v*d*.9-.24,v*d*.9+.24,y,y+.45,f,0xa29b8d)
- for(const u of [-h*.84,h*.84])for(let j=0;j<=2;j++)s.lump(u-.28,u+.28,-d*.9+D*.9*j/2-.28,-d*.9+D*.9*j/2+.28,T+.4,T+3.3,f,0xa29b8d);s.lump(-h*.4,h*.36,-d*.5,d*.45,T,T+3.9,f,0x969083);s.lump(h*.05,h*.3,-d*.4,d*.3,T+3.9,T+6.2,f,0x918b7d)
+ const n=low?5:round(W*.84/2.1);for(const v of [-1,1])for(let j=0;j<=n;j++){const u=-h*.84+W*.84*j/n;s.lump(u-.28,u+.28,v*d*.9-.28,v*d*.9+.28,T+.4,T+3.3,f,0xc6bdac)}for(const y of [T+1.8,T+3.2])for(const v of [-1,1])s.lump(-h*.84-.3,h*.84+.3,v*d*.9-.24,v*d*.9+.24,y,y+.45,f,0xc6bdac)
+ for(const u of [-h*.84,h*.84])for(let j=0;j<=2;j++)s.lump(u-.28,u+.28,-d*.9+D*.9*j/2-.28,-d*.9+D*.9*j/2+.28,T+.4,T+3.3,f,0xc6bdac);s.lump(-h*.4,h*.36,-d*.5,d*.45,T,T+3.9,f,0xb7b0a0);s.lump(h*.05,h*.3,-d*.4,d*.3,T+3.9,T+6.2,f,0xb1aa98)
 }
 // Grey stone, almost without windows but for one field of balconies in the middle and more of them on its left corner.
 function stone(k:Kit,H:number){
- const low=k.low,storey=3.12,wall=0x7d8688,b=k.skin({form:0,wall,trim:0x868e90,glass:0x4d5b60,storey:3.12,bay:9,wide:.6,tall:2.2,sill:.5,reveal:.2,seed:.37,use:0,lit:.1,warm:3.6,aged:.45}),bare=k.skin({form:4,wall,storey:1.56,bay:1.5,wide:1,tall:1,use:3,lit:0,aged:.5}),deep=k.skin({form:0,wall:0x5a6264,trim:0x737a7c,glass:0x27343a,shine:.05,storey,bay:4.3,wide:3.4,tall:2.3,sill:.1,reveal:.5,seed:.71,use:1,lit:.3,warm:3.1,power:.9,blinds:.4})
+ const low=k.low,storey=3.12,wall=0x909a9c,b=k.skin({form:0,wall,trim:0x9aa3a6,glass:0x4d5b60,storey:3.12,bay:9,wide:.6,tall:2.2,sill:.5,reveal:.2,seed:.37,use:0,lit:.1,warm:3.6,aged:.45}),bare=k.skin({form:4,wall,storey:1.56,bay:1.5,wide:1,tall:1,use:3,lit:0,aged:.5}),deep=k.skin({form:0,wall:0x677173,trim:0x848c8f,glass:0x27343a,shine:.05,storey,bay:4.3,wide:3.4,tall:2.3,sill:.1,reveal:.5,seed:.71,use:1,lit:.3,warm:3.1,power:.9,blinds:.4})
  shaft(k,grey,0,H,bare,{name:'grey stone'});const s=new Site(k,(39.3-7.6)/2,(-323.6-314.8)/2,atan2(8.8,46.9)),h=23.8
  // Two fields of narrow windows left and right, the balconies between them.
  for(const [a,c] of [[-13.6,-10.2],[13.2,15.4]])s.box(a,c,-.6,.14,8,H-7.5,b);s.box(-7.6,9.4,-.6,.1,8,H-6,deep)
- for(let y=H-6-storey,j=0;y>12;y-=storey,j++){const q=luck(j,3);s.lump(-7.7,9.5,0,1.3,y-.18,y+.06,bare,0x8a9294);s.lump(-7.7,9.5,1.18,1.3,y+.06,y+(low?.95:.2),bare,low?0x6d7577:0x8a9294);if(!low){s.lump(-7.7,9.5,1.18,1.26,y+.9,y+1.02,bare,0x9aa2a3);for(let u=-7.7;u<9.4;u+=1.42)s.lump(u,u+.1,1.18,1.28,y+.1,y+.95,bare,0x858d8e)}
+ for(let y=H-6-storey,j=0;y>12;y-=storey,j++){const q=luck(j,3);s.lump(-7.7,9.5,0,1.3,y-.18,y+.06,bare,0x9fa8aa);s.lump(-7.7,9.5,1.18,1.3,y+.06,y+(low?.95:.2),bare,low?0x7d8789:0x9fa8aa);if(!low){s.lump(-7.7,9.5,1.18,1.26,y+.9,y+1.02,bare,0xb1babb);for(let u=-7.7;u<9.4;u+=1.42)s.lump(u,u+.1,1.18,1.28,y+.1,y+.95,bare,0x99a2a3)}
   // The slabs at the corner stand out over the edge.
-  s.lump(-h-1.7,-h+3.4,-7,.9,y-.22,y+.85,bare,q<.4?0x737b7d:0x828a8c)}
- for(const u of [-h+4.4,-9.2,11.4,h-5.2])s.lump(u-.25,u+.25,0,.35,4,H-.5,bare,0x6c7476);s.lump(-h-.2,h+.2,-.3,.5,H-.7,H+.1,bare,0x8c9496);s.lump(-10,12,-13,-4,H,H+3.4,bare,0x727a7c)
+  s.lump(-h-1.7,-h+3.4,-7,.9,y-.22,y+.85,bare,q<.4?0x848d90:0x969fa1)}
+ for(const u of [-h+4.4,-9.2,11.4,h-5.2])s.lump(u-.25,u+.25,0,.35,4,H-.5,bare,0x7c8588);s.lump(-h-.2,h+.2,-.3,.5,H-.7,H+.1,bare,0xa1aaac);s.lump(-10,12,-13,-4,H,H+3.4,bare,0x838c8f)
 }
 export const plan:Plan=low=>{
  const k=new Kit(low);k.plain=true;k.mist=.5

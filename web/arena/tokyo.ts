@@ -22,7 +22,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  }
  seats.push(...end(s,cloth,true),...end(s,cloth,false));lanes(s,cloth);yield
  office(s);hall(s);centre(s);judges(s);yield
- for(const [g,name,clear] of [[windows(s),'Windows',false],[sheets(s),'Balustrades',true]] as const){glazing(sc,g,night,false,name,clear,clear?.08:.17);g.removeFromParent()}
+ for(const [g,name,clear] of [[windows(s),'Windows',false],[sheets(s),'Balustrades',true]] as const){glazing(sc,g,night,false,name,clear,clear?.12:.20,clear?{line:.05,through:.72}:{line:.30,far:[1.18,1.42,1.54]});g.removeFromParent()}
  masts(root,lampPosts.map(([x,z],i)=>({x,z,h:33.5,plain:true,foot:1.15,neck:.8,colour:0x9b9ea1,lamps:{cols:9,rows:5},aim:[0,8],dead:Array.from({length:45},(_,k)=>k).filter(k=>(k*7+i*5)%9<4),rod:3.4})),{lit:night||s.evening,low,level:night?1:.22})
  foldedSeats(root,seats,low);cloth.print.into(root,'Cloth of the stands')
  const mid=(plan:'east'|'west')=>plan==='east'?{x:41.5+34.5-.42,y:24.6,z:7.95,yaw:-PI/2,w:22.1,h:7}:{x:-41.5-39.5+.42,y:25.8,z:.5,yaw:PI/2,w:22.8,h:7.4}

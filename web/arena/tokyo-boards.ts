@@ -14,7 +14,7 @@ const koen=[
 export function name(c:CanvasRenderingContext2D,x:number,y:number,h:number,ink='#fff'){
  c.save();c.fillStyle=ink;c.translate(x-h*2.08,y-h/2);c.scale(h/1000,h/1000);for(const d of koen){c.fill(new Path2D(d));c.translate(1050,0)}c.restore()
 }
-const cloth=['#5b2c80','#8f2f76','#43203f','#a23a83','#6c3990','#7a2562','#54264e','#873c8c'],pale=['#b28ab8','#bd6aa5','#8c62ab']
+const cloth=['#74509a','#a0588f','#6b4a78','#b0659c','#8461a5','#92507f','#75517c','#9a62a2'],pale=['#c3a5c8','#c98fb8','#a585bd']
 const hash=(a:number,b=0)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
 // One sheet of cloth, twelve and a half metres of it: flat shapes three to five metres wide whose edges stand upright, lean
 // or bend. They come from a small set, as printers do it.

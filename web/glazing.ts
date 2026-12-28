@@ -6,14 +6,18 @@ import {standees} from './crowd'
 // sight to its walls, with people, lamps and blinds inside. By day the room
 // is a hundredth as bright as the lawn, so mostly the sky shows, bent a
 // little differently by every sheet of glass.
-function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:boolean,clear:boolean,dusk=false,coat=0){
+// `line`: how high the far side of the ring stands in the mirror, as the sine of its height. `through`: the share of the light
+// that a clear pane lets through. Sun glass keeps half of it, and only then does one see from across the ring that it is there.
+// `far`: what stands below that line, as light as the mirror shows it, where it is not trees and a stand in the shade.
+export type Pane={line?:number,through?:number,far?:readonly [number,number,number]}
+function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:boolean,clear:boolean,dusk=false,coat=0,{line,through=1,far}:Pane={}){
  const open=!!sky?.plate&&!indoor,day=open&&!night,people=standees()
  const m=new T.ShaderMaterial({name:'Glass',transparent:clear,depthWrite:!clear,
   defines:{...(open?{SKY:''}:{}),...(indoor?{HALL:''}:{}),...(clear?{CLEAR:''}:{}),...(people?{PEOPLE:''}:{})},
   uniforms:{people:{value:people??null},plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:0},
    sun:sky?.sun??{value:V(0,1,0)},disc:sky?.disc??{value:0},tint:sky?.tint??{value:V(1,1,1)},
    outside:{value:day?1.5:indoor?.55:.25},inside:{value:day?dusk?2.1:.24:indoor?.75:.62},lamp:{value:day?dusk?4:1.1:2.6},warm:{value:dusk?V(1,.72,.42):V(1,.93,.82)},
-   coat:{value:night?0:coat},around:{value:day?coat?V(.17,.205,.215):V(.075,.085,.055):V(.03,.03,.035)}},
+   coat:{value:night?0:coat},around:{value:day?far?V(...far):coat?V(.17,.205,.215):V(.075,.085,.055):V(.03,.03,.035)}},
   vertexShader:`attribute vec4 at;attribute float kind;varying vec4 pane;varying float seed;varying vec3 along,out_,place;
    void main(){pane=at;seed=kind;out_=normal;along=normalize(cross(vec3(0.,1.,0.),normal));vec4 w=modelMatrix*vec4(position,1.);place=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`varying vec4 pane;varying float seed;varying vec3 along,out_,place;
@@ -97,10 +101,11 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
     vec3 r=reflect(eye,normalize(n+bow));
     float f=.115+coat+(.885-coat)*pow(1.-front,5.);
     // Below the skyline stand the far side of the ring and the ground.
-    float line=(coat>.0?.042:.085)+(coat>.0?.006:.03)*sin(atan(r.z,r.x)*7.)+.012*sin(atan(r.z,r.x)*31.);
-    vec3 mirror=mix(around*(r.y>0.?.62+.25*sin(atan(r.z,r.x)*83.)*sin(r.y*160.):1.55),heavens(normalize(r+vec3(0.,1e-4,0.))),smoothstep(line-.012,line+.012,r.y));
+    float line=${line===undefined?'(coat>.0?.042:.085)':line.toFixed(4)}+(coat>.0?.006:.03)*sin(atan(r.z,r.x)*7.)+.012*sin(atan(r.z,r.x)*31.);
+    vec3 mirror=mix(around*(r.y>0.?${far?'.95+.10':'.62+.25'}*sin(atan(r.z,r.x)*83.)*sin(r.y*160.):${far?'1.':'1.55'}),heavens(normalize(r+vec3(0.,1e-4,0.))),smoothstep(line-.012,line+.012,r.y));
     #ifdef CLEAR
-    gl_FragColor=vec4(mirror,clamp(f+.05,0.,1.));
+    ${through<1?`// What the pane keeps, and a trace of green from its edge. The rest is what stands behind it.
+    {float keep=1.-${through.toFixed(3)}*(1.-f);gl_FragColor=vec4((mirror*f+around*.10*vec3(.80,1.,.98))/keep,keep);}`:'gl_FragColor=vec4(mirror,clamp(f+.05,0.,1.));'}
     #else
     gl_FragColor=vec4(room*(.80-coat*1.6)*mix(vec3(1.),vec3(.72,.95,1.),min(1.,coat*4.))+mirror*f,1.);
     #endif
@@ -112,7 +117,7 @@ export function pane(...args:Parameters<typeof box>){
  box(...args).userData.glazed=true
 }
 // `coat`: how much more than plain glass the panes throw back, for the grey sun glass of a new house.
-export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,name='Gallery glazing',clear=false,coat=0){
+export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,name='Gallery glazing',clear=false,coat=0,o:Pane={}){
  const points:number[]=[],axis:number[]=[],at:number[]=[],index:number[]=[],kind:number[]=[]
  const r=rand(1753)
  root.updateWorldMatrix(true,true)
@@ -139,7 +144,7 @@ export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,nam
  g.setIndex(index)
  const sky=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms
  // Towards evening somebody has put the lights on.
- const mat=glass(sky,night,indoor,clear,!!sc.userData.dusk,coat)
+ const mat=glass(sky,night,indoor,clear,!!sc.userData.dusk,coat,o)
  const mesh=new T.Mesh(g,mat)
  mesh.name=name
  mesh.userData.glazing=true;mesh.userData.indoor=indoor

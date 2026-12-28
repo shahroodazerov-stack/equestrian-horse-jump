@@ -30,8 +30,9 @@ for(const [id,s] of Object.entries(newer))photographed[+id]=s.elevation
 // last minutes of sun, when the shade is as blue as the sky. relief: how much of
 // the shape of its clouds the picture shows, 1 as the plate has it. A plate of a closed
 // sky is softer than a photograph of one, and thin cloud round the sun is so bright that
-// half of the picture would be white: there it is less than 1.
-export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number,pale?:number,relief?:number}
+// half of the picture would be white: there it is less than 1. white: how light the brightest cloud may be, .38 as light as
+// a white rail in the sun. Photographs exposed for the shade of a stand have their summer clouds at .7 to .9.
+export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number,pale?:number,relief?:number,white?:number}
 const noon=[1.05,1,.9] as [number,number,number]
 const rigs:Record<number,Rig>={
  0:{sun:5.4,tint:[1.06,1,.89],sky:1.02,exposure:1.37,haze:.0021,disc:true},
@@ -160,7 +161,7 @@ export function horizonColour(p:Plate,gain:number){
 // that is open for the ring made one white sheet of it, .99 of 1 over a third of the picture. A man at a camera has a
 // grey filter for that. The brightest cloud comes out as light as a white rail in the sun, and what is darker keeps its
 // form. Without a sun the sky itself is what lights the ring, and there it stays as it is.
-export const brightest=(sun:T.Vector3,rig:Rig)=>rig.sun<2?1e4:.38*(rig.sun*max(.25,sun.clone().normalize().y)+rig.sky)/PI
+export const brightest=(sun:T.Vector3,rig:Rig)=>rig.sun<2?1e4:(rig.white??.38)*(rig.sun*max(.25,sun.clone().normalize().y)+rig.sky)/PI
 
 export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  const map=plateMap(p)

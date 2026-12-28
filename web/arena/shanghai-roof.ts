@@ -34,7 +34,7 @@ function smooth(list:readonly Rib[]){
 // Feet of the floods on the edge, two metres outside the sand.
 export const floods:readonly (readonly [number,number])[]=[[34,-34.5],[32,-23.2],[30.3,-11.5],[29.8,.2],[29.9,12.2],[30.4,23.6],[31.3,35.2],[21.8,44.2],[9.9,43.9],[-2,43.6],[-16.4,40.8],[-26,31],[-29.4,17.1],[-29.1,4.5],[-28.8,-7.5],[-28.2,-20],[-24.2,-33.6],[-13.5,-43.6],[-.2,-45.4],[12.8,-45],[24.8,-44.8]]
 const lower=(p:P3,d:number):P3=>[p[0],p[1]-d,p[2]]
-function canopy(b:Body,list:readonly Rib[],o:{low:boolean,up:boolean,fold:number,step:number,deep:number,feet:readonly (readonly [number,number])[],tail?:boolean}){
+function canopy(b:Body,list:readonly Rib[],o:{low:boolean,up:boolean,fold:number,step:number,deep:number,feet:readonly (readonly [number,number])[],tail?:boolean,bare?:number}){
  const {low}=o,w=smooth(list),gaps=o.up?o.feet.map(([x,z])=>w.find(x,z)):[],band=.98
  const lamps=o.feet.map(([x,z])=>w.find(x,z))
  // ---- the band along the edge, in sheets that are folded across: every second triangle takes the light differently
@@ -55,15 +55,23 @@ function canopy(b:Body,list:readonly Rib[],o:{low:boolean,up:boolean,fold:number
  const ribs=(a:P3,c:P3,d:P3,e:P3,m:number,from=0,on=0)=>{for(let i=1;i<m;i++){const t=i/m;if(t<from)continue;const p=along(a,d,t),q=along(c,e,min(1,t+on));if(hypot(p[0]-q[0],p[2]-q[2])<.5)continue;const h=.74+.34*hash(i*3.1+p[0],p[2]);b.hue=[h,h*.99,h*.97];b.bar(thin(),p,q,.24,.1,false);b.hue=undefined}}
  for(let i=0;i<n;i++){
   const f=F[i],g=F[i+1],s=unit*i,P=rim(w.on(s+unit*.21),o.deep),Q=rim(w.on(s+unit*.79),o.deep),k=K[i],l=K[i+1],m=low?4:max(6,round(hypot(f[0]-P[0],f[2]-P[2])/o.step)),W=w.on(s+unit*.5).back,X:P3=[W[0],W[1]+.02,W[2]]
+  // Near its two ends the ribbon is closed from below with bent sheet, brown as its edge, a seam every metre.
+  if(o.bare&&(s+unit*.5<o.bare||w.long-s-unit*.5<o.bare)){const N=low?3:6,line=(a:P3,c:P3,t:number):P3=>{const p=along(a,c,t);return [p[0],p[1]-1.5*Math.sin(3.1416*t)*(1-t),p[2]]};for(let j=0;j<N;j++){const t=j/N,u=(j+1)/N,h=.86+.14*hash(i,j+20);b.hue=[h,h,h];b.quad(panel(),line(g,B[i+1],t),line(f,B[i],t),line(f,B[i],u),line(g,B[i+1],u),[1,0,0]);b.hue=undefined}
+   if(!low)for(let e=1;e<6;e++){const a=along(f,g,e/6),c=along(B[i],B[i+1],e/6);for(let j=0;j<N;j++)b.bar(joint(),lower(line(a,c,j/N),.015),lower(line(a,c,(j+1)/N),.015),.03,.02,false)}
+   continue}
+  if(o.tail){
+   // The lens is carried otherwise: long girders straight from the edge to the back, two to a field, and thin bars in a zigzag between them.
+   b.quad(lid(),up(g,.42),up(f,.42),up(B[i],.62),up(B[i+1],.62),[1,0,0]);const at=(k:number,t:number):P3=>{const r=w.on(s+unit*k),e=along(r.edge,r.back,.05),z=t<.5?along([e[0],r.edge[1]-band+.02,e[2]],rim(r,.5,.3),t*2):along(rim(r,.5,.3),[r.back[0],r.back[1]+.05,r.back[2]],t*2-1);return z}
+   for(const k of i===n-1?[0,.5,1]:[0,.5]){const h=.62+.22*hash(i,k*9);b.hue=[h,h*.97,h*.93];b.pipe(tube(),[at(k,0),at(k,.5),at(k,1)],.14,sides);if(!low)b.pipe(tube(),[up(at(k,0),.34),up(at(k,.5),.34),up(at(k,1),.34)],.07,3)
+    if(!low)for(let j=0;j<13;j++){const t=(j+.5)/13;b.bar(thin(),at(k,t),up(at(k,t+.035),.34),.05,.05,false)}}
+   const J=low?4:9;for(const k of [0,.5])for(let j=0;j<J;j++){const t=.04+.92*j/J,h=.50+.24*hash(i*2+k*3,j);b.hue=[h,h*.97,h*.93];const a=j%2?at(k,t):at(k+.5,t),c=j%2?at(k+.5,t+.92/J):at(k,t+.92/J);b.bar(thin(),a,c,.11,.09,false);b.hue=undefined}
+   b.hue=undefined;continue}
   // The dark deck lies half a metre over the bars. One looks up between them and sees nothing but its ribs.
   b.quad(lid(),up(g,.42),up(f,.42),up(B[i],.62),up(B[i+1],.62),[1,0,0])
   b.pipe(tube(),[f,P],.15,sides);b.pipe(tube(),[g,Q],.15,sides);b.pipe(tube(),[P,Q],.12,sides);if(i)b.pipe(tube(),[f,k],.13,sides)
   // The first metre behind the edge stays open: there hang the floods of the day.
   ribs(f,g,P,Q,m,.16);if(i)ribs(k,P,f,f,m,0,.12);if(i<n-1)ribs(l,Q,g,g,m,0,.12);b.bar(tube(),k,P,.16,.16);b.bar(tube(),l,Q,.16,.16)
-  if(o.tail){
-   // Over the guests the bars run on to the wall.
-   b.pipe(tube(),[P,B[i]],.13,sides);b.pipe(tube(),[Q,B[i+1]],.13,sides);b.pipe(tube(),[P,X],.13,sides);b.pipe(tube(),[Q,X],.13,sides);ribs(P,Q,X,X,m);ribs(P,P,B[i],X,m);ribs(Q,Q,X,B[i+1],m);if(i)ribs(k,P,B[i],B[i],m);if(i<n-1)ribs(l,Q,B[i+1],B[i+1],m)
-  }else{
+  {
    // Over the last rows hangs a ceiling of pierced sheet in large triangles, a disc where six of them meet.
    ([[B[i],X,P],[P,X,Q],[X,B[i+1],Q],[B[i],P,k],[B[i+1],l,Q]] as [P3,P3,P3][]).forEach((t,j)=>{const h=.92+.13*hash(i,j+4);b.hue=[h,h,h];b.tri(panel(),...t,[1,0,0]);b.hue=undefined})
    if(!low){for(const [a,c] of [[P,B[i]],[P,X],[Q,X],[Q,B[i+1]]] as const)b.bar(joint(),lower(a,.02),lower(c,.02),.09,.03,false);for(const c of [along(P,X,.5),along(Q,X,.5)])b.turn(paint('steel',0x948e85),c[0],c[2],[[0,c[1]-.07],[.42,c[1]-.05],[.42,c[1]+.02]],10)}
@@ -91,7 +99,7 @@ const both=()=>ways??={r:smooth(ribbon),l:smooth(lens)}
 export function edgeAt(x:number,z:number){const k=x>26&&Math.abs(z)<40?both().l:both().r;return k.on(k.find(x,z)).edge[1]-.2}
 export function roof(s:Stage){
  const {low,night,evening}=s,up=night||evening,root=group(s.root,0,0,middle),b=new Body();root.name='Roof'
- canopy(b,ribbon,{low,up,fold:6.1,step:.86,deep:.56,feet:floods.slice(7)});canopy(b,lens,{low,up,fold:6.4,step:.92,deep:.5,feet:floods.slice(0,7),tail:true})
+ canopy(b,ribbon,{low,up,fold:6.1,step:.86,deep:.56,feet:floods.slice(7),bare:19});canopy(b,lens,{low,up,fold:6.4,step:.92,deep:.5,feet:floods.slice(0,7),tail:true})
  // The ribbon goes over the lens where they cross: a wall of the same sheet closes the step between them.
  for(const k of [-1,1]){const p=both().r,e=[0,3.2,6.4,9.6,12.8,16].map(d=>p.on(k>0?p.long*.0+d:p.long-d));for(let i=1;i<e.length;i++){const A=e[i-1].edge,C=e[i].edge,Q:P3[]=[[A[0],10.4,A[2]],[C[0],10.4,C[2]],lower(C,.9),lower(A,.9)];b.hue=[.8,.8,.8];k>0?b.quad(bronze(),...Q as [P3,P3,P3,P3],[1,0,0]):b.quad(bronze(),Q[1],Q[0],Q[3],Q[2],[1,0,0]);b.hue=undefined}}
  // What hangs under it: clusters of loudspeakers, two trusses with show lights before the corners.

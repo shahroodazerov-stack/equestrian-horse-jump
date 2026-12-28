@@ -13,7 +13,7 @@ const hash=(a:number,b=0,c=0)=>{const s=sin(a*12.9898+b*78.233+c*37.719)*43758.5
 // The middle of the sand lies here: the ring is 60 by 90 m and its gate end stands where every ring has it.
 export const middle=15
 export const tread=.83,rise=.485,rows=15,foot=1.3
-export const deck=()=>paint('concrete',0x9a9fa2),riser=()=>paint('concrete',0xabb0b3),pale=()=>paint('concrete',0xbdc1c2),cheek=()=>paint('concrete',0xa0a5a9),wall=()=>paint('steel',0x8e8c88),dim=()=>paint('steel',0x5b5d5f),dark=()=>paint('render',0x17181a),rail=()=>paint('steel',0x23262a),clay=()=>paint('render',0xc4603a)
+export const deck=()=>paint('concrete',0x9a9fa2),riser=()=>paint('concrete',0xabb0b3),pale=()=>paint('concrete',0xbdc1c2),cheek=()=>paint('concrete',0xa0a5a9),wall=()=>paint('steel',0x86888c),dim=()=>paint('steel',0x5b5d5f),dark=()=>paint('render',0x17181a),rail=()=>paint('steel',0x23262a),clay=()=>paint('render',0xc4603a)
 // A way out: its middle, its width and the rows it takes.
 export type Way={x:number,w:number,from:number,to:number,open?:boolean,n?:number}
 export type Block={
@@ -47,7 +47,7 @@ export function seats(t:Tiers,q:Boards,o:Block){
    const n=floor((e-l)/pitch),c=(l+e)/2;let here=r()<o.full(c,j),left=1+floor(r()*3)
    for(let s=0;s<n;s++){const x=c+(s-(n-1)/2)*pitch;if(ways.some(c=>j>=c.from-1&&j<=c.to&&Math.abs(x-c.x)<c.w/2+.42))continue
     if(--left<0){left=floor(r()*3.6);here=r()<o.full(x,j)}
-    const own=.94+.1*hash(x,j),tint=(round(0xa3*own)<<16)|(round(0xab*own)<<8)|round(0xb2*own)
+    const own=.94+.1*hash(x,j),tint=(round(0x98*own)<<16)|(round(0xa1*own)<<8)|round(0xaa*own)
     if(here){t.person(x,y,z-.42,true);if(!low)t.seat(x,y,z-.58,tint,.55)}else t.seat(x,y,z-.52,tint,.86+.14*j/rows)}}
  }
  for(const c of ways)way(t,q,c)
@@ -97,7 +97,7 @@ export function walk(t:Tiers,q:Boards,x0:number,x1:number,bays:readonly Bay[],o:
 // The guest side: eight broad terraces, on each a row of laid tables behind a low printed board, white chairs, plants.
 export const terrace={tread:1.7,rise:.93,rows:8,foot:1.42}
 export function tables(t:Tiers,q:Boards,x0:number,x1:number,stairs:readonly number[],slots:readonly number[]){
- const {b,low,r}=t,{tread:T,rise:R,rows:N,foot:F}=terrace,cloth=paint('canvas',0xe9ecee),chair=paint('fibre',0xe8e9e8)
+ const {b,low,r}=t,{tread:T,rise:R,rows:N,foot:F}=terrace,cloth=paint('canvas',0xbfc5cc),chair=paint('fibre',0xc6c9cb)
  for(let j=0;j<N;j++){
   const y=F+j*R,z=-.34-j*T;let part:[number,number][]=[[x0+(j<2?0:-.0),x1]];if(j<4)for(const s of slots)part=part.flatMap(([p,e])=>s+1.5<=p||s-1.5>=e?[[p,e]]:[[p,s-1.5],[s+1.5,e]] as [number,number][])
   for(const [p,e] of part){b.quad(deck(),[p,y,z],[e,y,z],[e,y,z-T],[p,y,z-T],[1,0,0]);b.quad(riser(),[p,y-R,z],[e,y-R,z],[e,y,z],[p,y,z],[1,0,0])}

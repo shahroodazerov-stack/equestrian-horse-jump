@@ -28,6 +28,12 @@ export function corners(s:Stage,q:Boards,panes:Glass,rooms:Glass):Wall[]{
  {const P=corner(-27.2,-43,yaw);b.quad(paint('fibre',0x1f315f),P(-5.4,.5,1.7),P(5.4,.5,1.7),P(5.4,.5,-.2),P(-5.4,.5,-.2));plane(paint('fibre',0x1b2a55),P,-5.4,5.4,0,.5,1.7);paper(P,-4.7,4.7,.5,3.75,0,q.one('podium',560,194,podium));plane(dim(),P,-4.7,4.7,.5,3.75,-.12);b.quad(dim(),P(4.7,.5,-.12),P(-4.7,.5,-.12),P(-4.7,3.75,-.12),P(4.7,3.75,-.12));for(const x of [-3.6,0,3.6])b.bar(black(),P(x,0,-1.7),P(x,3.4,-.14),.05,.05)
   // The steps for one, two and three, white, and flowers in tubs.
   for(const [x,h] of [[-1.5,.42],[0,.66],[1.5,.3]]){const c=P(x,.5+h/2,.75);b.bar(paint('fibre',0xe9ebee),P(x-.72,.5+h/2,.75),P(x+.72,.5+h/2,.75),.8,h);void c}}
+ // Left and right of it the walk behind the seats goes on to the wall: a parapet with a rail, a line of clay red under it, a second
+ // floor of clay below, a pier where walk and wall meet. Behind both one sees out to the park and to the street.
+ for(const [u0,u1,k] of [[-15.6,-8.4,-1],[8.2,14.6,1]] as const){
+  plane(wall(),A,u0,u1,6.9,8.55,-1.9);b.quad(pale(),A(u0,8.55,-1.9),A(u1,8.55,-1.9),A(u1,8.55,-2.2),A(u0,8.55,-2.2));plane(clay(),A,u0,u1,6.35,6.9,-1.86);b.quad(deck(),A(u0,7.4,-2.2),A(u1,7.4,-2.2),A(u1,7.4,-7.2),A(u0,7.4,-7.2));b.quad(dim(),A(u1,6.35,-1.9),A(u0,6.35,-1.9),A(u0,6.35,-7.2),A(u1,6.35,-7.2))
+  plane(wall(),A,u0,u1,12.4,14.5,-2.1);b.quad(dim(),A(u1,12.4,-2.1),A(u0,12.4,-2.1),A(u0,12.4,-7.2),A(u1,12.4,-7.2));plane(clay(),A,u0,u1,3.3,4.1,-7);plane(dark(),A,u0,u1,4.1,6.35,-7.15);for(const h of [.42,.84])b.pipe(rail(),[A(u0,8.55+h,-2),A(u1,8.55+h,-2)],.02,low?3:5);for(let i=0;i<=5;i++){const u=u0+(u1-u0)*i/5;b.pipe(rail(),[A(u,8.5,-2),A(u,9.39,-2)],.017,low?3:4)}
+  const e=k<0?u0:u1-1.5;plane(dark(),A,e,e+1.5,6.9,14.5,-1.2);b.bar(wall(),A(k<0?-9.1:8.9,3.3,-1.6),A(k<0?-9.1:8.9,14.4,-1.6),1.3,1.1)}
  // ---- the small screen over the corner by the guests
  const yawB=-2.85,B=corner(28.9,55,yawB)
  plane(wall(),B,-7,5.7,5.3,14.3);plane(clay(),B,-7,5.7,4.2,4.55,.02);plane(wall(),B,-7,5.7,4.55,5.3);plane(dark(),B,-7,5.7,0,4.2,-5);b.quad(dim(),B(5.7,4.2,0),B(-7,4.2,0),B(-7,4.2,-5),B(5.7,4.2,-5));b.quad(deck(),B(-7,.03,.6),B(5.7,.03,.6),B(5.7,.03,-5),B(-7,.03,-5))
@@ -36,14 +42,16 @@ export function corners(s:Stage,q:Boards,panes:Glass,rooms:Glass):Wall[]{
  paper(B,-3.9,2.9,4.55,5.25,2.64,q.one('strip1',700,98,strip(1)))
  // ---- the two round towers: floors of glass between bands, each pane flat
  const tower=(x:number,z:number,r:number,y0:number,floors:readonly number[],from:number,to:number)=>{
-  const n=max(6,round(r*(to-from)/(low?3:1.7))),p=(a:number,k=r):[number,number]=>[x+k*sin(a),z+k*cos(a)]
+  const n=max(6,round(r*(to-from)/(low?3:1.7))),p=(a:number,k=r):[number,number]=>[x+k*sin(a),z+k*cos(a)],chord=(t:number):[number,number]=>{const [fx,fz]=p(from),[gx,gz]=p(to);return [fx+(gx-fx)*t,fz+(gz-fz)*t]}
   for(let i=0;i<n;i++){const a=from+(to-from)*i/n,c=from+(to-from)*(i+1)/n,[ax,az]=p(a),[cx,cz]=p(c),m=(a+c)/2,w=hypot(cx-ax,cz-az)
-   let y=y0;for(const h of floors){const [gx,gz]=p(m,r*cos((c-a)/2)-.02);clear(panes,gx,y+h/2+.18,gz,w,h-.36,m);b.quad(paint('render',0x55595d),[ax,y-.18,az],[cx,y-.18,cz],[cx,y+.18,cz],[ax,y+.18,az]);b.bar(rail(),[ax,y+.1,az],[ax,y+h,az],.07,.12,false);if(!low&&(i*5+round(y))%4)b.bar(rail(),[ax,y+h*.72,az],[cx,y+h*.72,cz],.05,.07,false);
+   let y=y0;for(const h of floors){const [gx,gz]=p(m,r*cos((c-a)/2)-.09);clear(panes,gx,y+h/2+.18,gz+middle,w,h-.36,m);{const up=y>y0+.1,k=.93+.12*((i*7)%5)/5;b.hue=[k,k,k];b.quad(paint('sheet',up?0x7f8486:0x55595d),[ax,y-(up?.42:.18),az],[cx,y-(up?.42:.18),cz],[cx,y+(up?.72:.18),cz],[ax,y+(up?.72:.18),az]);b.hue=undefined}b.bar(rail(),[ax,y+.1,az],[ax,y+h,az],.07,.12,false);if(!low&&(i*5+round(y))%4)b.bar(rail(),[ax,y+h*.72,az],[cx,y+h*.72,cz],.05,.07,false);
     // Inside: a floor, a ceiling, a wall far back. Somebody stands at the glass.
-    const [bx,bz]=p(a,r*.35),[ex,ez]=p(c,r*.35);b.quad(paint('timber',0x8d7a66),[ax,y+.12,az],[cx,y+.12,cz],[ex,y+.12,ez],[bx,y+.12,bz]);b.quad(paint('render',0x8f8a83),[cx,y+h-.2,cz],[ax,y+h-.2,az],[bx,y+h-.2,bz],[ex,y+h-.2,ez]);b.quad(paint('render',0x6b625a),[bx,y,bz],[ex,y,ez],[ex,y+h,ez],[bx,y+h,bz]);y+=h}
+    const [bx,bz]=chord((i)/n),[ex,ez]=chord((i+1)/n);b.quad(paint('timber',0x6a5b4c),[ax,y+.12,az],[cx,y+.12,cz],[ex,y+.12,ez],[bx,y+.12,bz]);b.quad(paint('render',0x6f6b66),[cx,y+h-.2,cz],[ax,y+h-.2,az],[bx,y+h-.2,bz],[ex,y+h-.2,ez]);b.quad(paint('render',i%4===1?0x303235:i%4===2?0x5d5a56:0x494b4e),[bx,y,bz],[ex,y,ez],[ex,y+h,ez],[bx,y+h,bz]);if(!low&&i%3===1){const [qx,qz]=p(m,r*.62);b.slab(paint('render',0x9a948a),qx,y+.55,qz,.7,.8,.7,'b');b.slab(paint('fibre',0x3a3f47),qx+.9,y+.6,qz+.2,.5,.95,.5,'b')}y+=h}
    b.quad(paint('render',0x55595d),[ax,y-.2,az],[cx,y-.2,cz],[cx,y+.7,cz],[ax,y+.7,az])}
  }
  tower(31.5,-54.5,7.6,5.35,[3.9,3.7],-1.75,.75);tower(-38.6,43.4,8.4,.35,[4.6,4.4,4.1],1.05,3.5);void rooms
+ // Right of the far one a bare wall closes the ring as high as the walk over the tables. A door in it, two lamps, a hose reel.
+ {const W=corner((36.7+44.6)/2,(-48.9-37.9)/2,Math.atan2(-48.9+37.9,-(36.7-44.6))-0),l=hypot(44.6-36.7,48.9-37.9)/2;plane(wall(),W,-l,l,0,13.6);for(let u=-l+1.7;u<l;u+=2.4)plane(dim(),W,u,u+.03,0,13.6,.012);plane(paint('render',0x44474a),W,-.6,.6,0,2.2,.03);for(const u of [-1.7,2.6])b.bar(paint('render',0xc9ccce),W(u,3.1,.08),W(u+.35,3.1,.08),.12,.16);plane(paint('render',0xa03128),W,1.4,2.05,.7,1.5,.05)}
  // Under the far one a way out to the yard, with a blue strip over it.
  {const C=corner(28.6,-46.6,-.5);plane(wall(),C,-4.6,5.2,3.75,5.35);paper(C,-4.2,4.6,3.95,5.15,.04,q.one('strip1',700,98,strip(1)));b.quad(dim(),C(5.2,3.75,0),C(-4.6,3.75,0),C(-4.6,3.75,-9),C(5.2,3.75,-9));b.quad(deck(),C(-4.6,.03,.4),C(5.2,.03,.4),C(5.2,.03,-14),C(-4.6,.03,-14));for(const [x,k] of [[-4.6,1],[5.2,-1]] as const){const Q=[C(x,0,0),C(x,0,-9),C(x,5.3,-9),C(x,5.3,0)];b.quad(wall(),...(k<0?[Q[1],Q[0],Q[3],Q[2]]:[Q[0],Q[1],Q[2],Q[3]]) as [P3,P3,P3,P3])}plane(dark(),C,-4.6,-1.4,0,3.75,-6);plane(dark(),C,2.6,5.2,0,3.75,-6)}
  // ---- the way in: a low broad opening under the upper seats of the gate end, a beam over it with a line of clay under it

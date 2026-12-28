@@ -35,7 +35,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
   tables(t,q,-37.6,38.6,[-31.4,-16.5,1.6,25,34],[-10.8,15.4]);walk(t,q,-40,41,[{x0:-40,x1:-20,kind:'glass'},{x0:-20,x1:-18,kind:'pier'},{x0:-18,x1:-12,kind:'cloth'},{x0:-12,x1:12,kind:'glass'},{x0:12,x1:24,kind:'cloth'},{x0:24,x1:41,kind:'glass'}],{y:h,z,h:.75,head:12.9,deep:.4});t.end();yield}
  roof(s);yield
  const screens=corners(s,q,panes,rooms);yield
- glazing(sc,root,night,false,'Glass of the walks',true,.06);for(const g of [panes,rooms])g.removeFromParent()
+ glazing(sc,root,night,false,'Glass of the walks',true,.10,{line:.165,through:.42,far:[.26,.29,.31]});for(const g of [panes,rooms])g.removeFromParent()
  foldedSeats(root,list,low);q.print.into(root,'Boards and cloths')
  return {screens}
 }
