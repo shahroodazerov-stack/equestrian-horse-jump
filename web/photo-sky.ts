@@ -38,7 +38,12 @@ export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:numb
  blue?:number,
  // How much of the haze over the horizon is taken out of the plate, 0 to 1. Plates are made on hot days in the plain, and their lowest fifteen degrees,
  // all that a rider sees over the trees, were one mauve veil. In photographs of shows clouds are white down to the woods and the air between them is pale blue.
- clear?:number}
+ clear?:number,
+ // How much of the way from its darkest to its lightest blue is taken away, 0 to 1. A plate has ten times as much light round the sun as
+ // opposite it, and with the sun in the back a midday sky came out navy. Photographs of one show from all sides differ by three.
+ even?:number,
+ // Woods stand on the hills all round, 0 to 1: their outline is one of trees, and by day they are a greyed green and never navy.
+ wooded?:number}
 const noon=[1.05,1,.9] as [number,number,number]
 const rigs:Record<number,Rig>={
  0:{sun:5.4,tint:[1.06,1,.89],sky:1.02,exposure:1.37,haze:.0021,disc:true},
@@ -200,6 +205,7 @@ export const brightest=(sun:T.Vector3,rig:Rig)=>rig.sun<2?1e4:.38*(rig.sun*max(.
 // plate gives level ground the right light as a whole, but where half of it is cloud the blue between was three times too
 // dark, the colour of dusk. The level is that of open sky from four to 35 degrees up, beside the light on the ground.
 const levels=new Map<string,number>()
+const openTo=(sun:T.Vector3,rig:Rig)=>.56*(rig.sun*max(.25,sun.clone().normalize().y)+rig.sky)/PI*((rig.blue??0)/198)**2.2
 function openBlue(p:Plate,relief:number){
  const key=p.id+' '+relief,was=levels.get(key);if(was!==undefined)return was
  const s=pixels(p),blue:number[]=[]
@@ -216,8 +222,7 @@ function openBlue(p:Plate,relief:number){
 }
 export function skyLevel(p:Plate,sun:T.Vector3,rig:Rig){
  const plain=rig.sky*1.25*(rig.filter??1),blue=rig.blue?openBlue(p,rig.relief??1):0;if(!blue)return plain
- const ground=(rig.sun*max(.25,sun.clone().normalize().y)+rig.sky)/PI
- return .56*ground*(rig.blue!/198)**2.2/blue
+ return openTo(sun,rig)/blue
 }
 
 // The colour of the haze all round, 64 pictures wide: what the lowest two degrees of the plate have in common.
@@ -236,10 +241,10 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
   uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},relief:{value:rig.relief??1},
-   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},most:{value:brightest(sun,rig)*(rig.glare??1)},polar:{value:rig.blue?0:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0},veil:{value:veil},clear:{value:rig.clear??0}},
+   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},most:{value:brightest(sun,rig)*(rig.glare??1)},polar:{value:rig.blue?0:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0},veil:{value:veil},clear:{value:rig.clear??0},even:{value:rig.blue?rig.even??0:0},wanted:{value:openTo(sun,rig)}},
   vertexShader:`varying vec3 ray;
    void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
-  fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar,most;uniform vec3 sun,tint;uniform highp sampler2D veil;uniform float clear;
+  fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar,most;uniform vec3 sun,tint;uniform highp sampler2D veil;uniform float clear,even,wanted;
    vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}
    float shaped(vec3 c,float relief){return pow(clamp(dot(c,vec3(.2126,.7152,.0722))*3.14159,.05,60.),relief-1.);}
    #ifdef MISTY
@@ -277,6 +282,9 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     }
     // Round the mean of a plate, one over pi: the ground gets the same light.
     c*=gain*shaped(c,relief);
+    if(even>0.){float k_=smoothstep(.12,.45,(c.b-c.r)/max(c.b,1e-4));c*=mix(1.,pow(clamp(wanted/max(c.b,1e-4),.1,10.),even),k_);
+     // The blue of a film is milder than that of a plate: 47, 61 and 76 of a hundred in the middle of all photographs.
+     c=mix(c,c.b*vec3(.36,.62,1.),.75*even*k_);}
     // A filter on the lens takes the glare out of clear blue air.
     c*=mix(vec3(1.),vec3(.46,.76,1.02),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
     // And nothing of the sky is lighter than white cloth in the sun.

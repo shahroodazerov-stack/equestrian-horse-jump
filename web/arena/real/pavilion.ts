@@ -15,8 +15,8 @@ import type {Works} from './works'
 
 const {abs,sin,cos,PI,max,min,round,exp}=Math
 export const cloth=(c=0xf3f3ef)=>paint('canvas',c),alloy=()=>paint('zinc',0xc3c8cb),white=()=>paint('steel',0xeff0ec)
-// The same cloth from below: a tenth of the sun comes through it, so that from the ring a tent is a dark room with people in it.
-const lining=()=>paint('canvas',0x9a9b96)
+// The same cloth from below, and the walls from within: little of the sun comes through, so that from the ring a tent is a dark room with people in it.
+const lining=()=>paint('canvas',0x9a9b96),within=()=>paint('fibre',0xc4c5c0)
 // open: nothing. rail: a railing. white: closed cloth. window: cloth with a clear window. glass: panes from the floor.
 // room: panes with a lit room behind. knee: white to the hip, open above it.
 export type Side='open'|'rail'|'white'|'window'|'glass'|'room'|'knee'
@@ -67,7 +67,7 @@ export function pavilion(k:Works,p:Tent){
   for(let i=0;i<bays;i++){
    const a=-half+i*d+.07,c=a+d-.14,mid=(a+c)/2
    if(kind==='white'||kind==='window'){
-    g.sheet(C,a-.07,.02,c+.07,H,-.02,'v');b.quad(lining(),g.at(c+.07,.02,-.04),g.at(a-.07,.02,-.04),g.at(a-.07,H,-.04),g.at(c+.07,H,-.04),g.way(0,1))
+    g.sheet(C,a-.07,.02,c+.07,H,-.02,'v');b.quad(within(),g.at(c+.07,.02,-.04),g.at(a-.07,.02,-.04),g.at(a-.07,H,-.04),g.at(c+.07,H,-.04),g.way(0,1))
     if(kind==='window'){
      // A clear window with a round head and welded bars, as every hired wall has it.
      const wv=min(1.35,(c-a)*.36),v0=.95,v1=min(H-.75,v0+1.5),G=paint('glass',0x5b6a70),N=low?4:8,pt=(q:number,o:number):P3=>g.at(mid-wv*cos(PI*q),v1+wv*.42*sin(PI*q),o)
@@ -97,7 +97,7 @@ export function pavilion(k:Works,p:Tent){
  for(const [s,g] of [[1,right],[-1,left]] as const){
   const kind=p.gable?.[s>0?0:1]??'white',N=arch?(low?10:20):2,hp=(q:number)=>E+h(abs(q))-.02
   g.box(white(),-W,W,E-.14,E+.0,-.08,.02,'lr')
-  if(kind!=='open')for(let j=0;j<N;j++){const q0=-1+2*j/N,q1=-1+2*(j+1)/N,M=kind==='glass'?paint('glass',0x4f5f66):C;for(const [d,e] of [[-.01,1],[-.04,-1]]){const Q:[P3,P3,P3,P3]=[g.at(W*q0,E,d),g.at(W*q1,E,d),g.at(W*q1,hp(q1),d),g.at(W*q0,hp(q0),d)];if(e>0)b.quad(M,...Q,g.way(0,1));else b.quad(M===C?lining():M,Q[1],Q[0],Q[3],Q[2],g.way(0,1))}}
+  if(kind!=='open')for(let j=0;j<N;j++){const q0=-1+2*j/N,q1=-1+2*(j+1)/N,M=kind==='glass'?paint('glass',0x4f5f66):C;for(const [d,e] of [[-.01,1],[-.04,-1]]){const Q:[P3,P3,P3,P3]=[g.at(W*q0,E,d),g.at(W*q1,E,d),g.at(W*q1,hp(q1),d),g.at(W*q0,hp(q0),d)];if(e>0)b.quad(M,...Q,g.way(0,1));else b.quad(M===C?within():M,Q[1],Q[0],Q[3],Q[2],g.way(0,1))}}
   for(let j=1;j<across;j++){const q=-1+2*j/across;g.box(A,W*q-.05,W*q+.05,0,E+h(abs(q))-.12,-.2,-.06,'b')}
   // The edge of the cloth over the end.
   for(let j=0;j<(arch?N:2);j++){const c=arch?N:2,q0=-1+2*j/c,q1=-1+2*(j+1)/c;b.bar(white(),g.at(W*q0*edge,hp(q0)-.02-(abs(q0)===1?over*p.rise/W:0),over),g.at(W*q1*edge,hp(q1)-.02-(abs(q1)===1?over*p.rise/W:0),over),.05,.09,false)}

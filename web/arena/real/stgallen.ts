@@ -39,7 +39,7 @@ const roofH=(z:number)=>z>-14.5?9.5+(-z)*.235:12.9-(-14.5-z)*.46
 function stand(s:Stage){
  const open:Open=(x,y,z,_a,b)=>abs(x)>46.4||z>.6||y>roofH(z)?1:max(.12,(b<-.3?.32:.26)+.66*(1-ease(-.6,-11,z)))
  const {k,end,root}=rise(s,spot(s,-70.5,-6,PI/2),open,307,.62),{b,low,r,print}=k
- const wall=paint('fibre',0xe6e6e1),concrete=paint('concrete',0xa9a69c),beam=paint('timber',0x5d3b27),worn=paint('sheet',0x77716a),boards=[paint('timber',0x6b4630),paint('timber',0x744d35)],steel=paint('steel',0xb9bec0),post=paint('steel',0x50565a),dark=paint('sheet',0x2f3437),tin=paint('sheet',0x9ea3a3)
+ const wall=paint('fibre',0xc9c9c4),concrete=paint('concrete',0xa9a69c),beam=paint('timber',0x5d3b27),worn=paint('sheet',0x77716a),boards=[paint('timber',0x6b4630),paint('timber',0x744d35)],steel=paint('steel',0xb9bec0),post=paint('steel',0x50565a),dark=paint('sheet',0x2f3437),tin=paint('sheet',0x9ea3a3)
  const rows=15,up=.42,back=.82,y0=2.5,z0=-1.15,top=y0+(rows-1)*up,zb=z0-(rows-.5)*back
  // Every fifth seat or so is black; nobody has ever found the pattern in it.
  const seat=(x:number,j:number)=>{const t=lot([round(x*2.05),j,3],9),q=.16+.16*sin(x*.31+j*.9);return t<q?coal:t>.97?0xc8433f:crimson}
@@ -146,7 +146,7 @@ function hill(s:Stage,screens:NonNullable<Built['screens']>){
 }
 // ---- the two long tents, the peaked ones between them and the stand ----
 function tents(s:Stage){
- const {k,end}=works(s,313,[1024,512]),{b,low,r,print}=k,A:At[]=[],C:At[]=[],cloths=[0xf2f2ee,0xe9e9e6,0xf2f2ee,0xdcdddb,0xefefeb]
+ const {k,end}=works(s,313,[1024,512]),{b,low,r,print}=k,A:At[]=[],C:At[]=[],cloths=[0xdfdfdb,0xd5d6d3,0xe0e0dc,0xcbccca,0xdbdcd8]
  const inside=(x0:number,x1:number,z:number,turn:number,y:number,rows:number,dz:number)=>{for(let j=0;j<rows;j++)for(let i=0,n=round((x1-x0)/(low?6.4:2.5));i<n;i++){const X=x0+(x1-x0)*(i+.5)/n+.3*(j%2),Z=z+dz*j;A.push([X,y,Z,0,1.05]);for(let q=0;q<5;q++){const w=q*2*PI/5+i,px=X+.95*cos(w),pz=Z+.95*sin(w);C.push([px,y,pz,atan2(X-px,Z-pz)]);if(r()<.86)k.person(px,y,pz,true,turn+(atan2(X-px,Z-pz)-turn)*.25+(r()-.5)*.7)}}}
  // Behind the start: open towards the ring for its whole length, set tables under the cloth, a black board for a rail.
  pavilion(k,{x:-2,z:69,yaw:PI,long:86,wide:12,eave:3.2,rise:2.9,bay:5,ground:.22,floor:.22,sides:['open','white','white','white'],over:.1,gable:['white','white'],tones:cloths,tied:true});inside(-43.6,39.6,64.9,PI,.24,2,3.0)

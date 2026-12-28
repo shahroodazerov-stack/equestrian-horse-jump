@@ -248,7 +248,7 @@ function field_(s:Stage,screens:NonNullable<Built['screens']>):NonNullable<Built
  // A fallen trunk with young firs on either side, a hedge under the trees near the gate.
  {crafted(s,'Fallen trunk',173,q=>{
    // Thick and torn where the roots were, thinner towards the crown, and not round anywhere: bark that has come off in plates over grey wood.
-   const bark=M('bark',0x6d6153,{wear:.35,size:2.1,rough:.95}),wood=M('oak',0x8f8272,{wear:.9,size:.7}),way:[number,number,number][]=[[-16.6,.41,22.9],[-14.6,.42,21.3],[-12.4,.40,19.6],[-10.3,.37,18.1],[-8.3,.35,16.5]]
+   const bark=M('bark',0x5f5b4f,{wear:.35,size:2.1,rough:.95}),wood=M('oak',0x8f8272,{wear:.9,size:.7}),way:[number,number,number][]=[[-16.6,.41,22.9],[-14.6,.42,21.3],[-12.4,.40,19.6],[-10.3,.37,18.1],[-8.3,.35,16.5]]
    const at=(t:number):[number,number,number]=>{const u=Math.min(3.999,t*4),i=Math.floor(u),f=u-i;const g=(k:number)=>way[i][k]*(1-f)+way[i+1][k]*f;return [g(0),g(1),g(2)]},nx=.62,nz=.784
    const face=(a:number,t:number):[number,number,number]=>{const p=at(t),c=Math.cos(a),e=Math.sin(a),flare=Math.max(0,1-t/.09)**2,R=(.42-.14*t)*(1+.13*(noise(c*1.4+5,e*1.4,t*5)-.5)+.09*(noise(c*4,e*4+3,t*17)-.5))+flare*(.05+.17*Math.max(0,Math.sin(a*5+1)));return [p[0]+nx*R*c,Math.max(-.03,p[1]+R*e*(1-.10*(e<0?1:0))),p[2]+nz*R*c]}
    q.skin(bark,low?9:26,low?8:44,(u,v)=>face(-2*Math.PI*u,v),{t:.02,back:false,scale:[2.4,10]})
