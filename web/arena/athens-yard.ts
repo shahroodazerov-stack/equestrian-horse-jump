@@ -44,7 +44,7 @@ function judges(s:Stage,b:Body,q:Signs){
  b.quad(paint('concrete',0xd9d5c9),[x1,1.02,Z],[9.3,1.02,Z],[9.3,1.02,65.3],[x1,1.02,65.3]);b.quad(W,[9.3,-.05,65.3],[x1,-.05,65.3],[x1,1.02,65.3],[9.3,1.02,65.3]);b.quad(W,[9.3,-.05,Z],[9.3,-.05,65.3],[9.3,1.02,65.3],[9.3,1.02,Z]);b.quad(W,[X2,-.05,Z],[9.3,-.05,Z],[9.3,1.02,Z],[X2,1.02,Z])
  for(let i=0;i<5;i++)b.slab(paint('concrete',i%2?0xd3cfc2:0xdcd8cc),9.3+.15+.3*i,(1.02-.17*(i+1))/2,66.3,.3,1.02-.17*(i+1),1.9,'b')
  const bars=(pts:readonly P3[],h=1)=>{for(const f of [1,.55]){b.pipe(rail,pts.map(p=>[p[0],p[1]+h*f,p[2]] as P3),.022,low?3:5)}for(const p of pts)b.pipe(rail,[p,[p[0],p[1]+h,p[2]]],.02,low?3:5)};bars([[x1+.1,1.02,65.36],[7.8,1.02,65.36],[9.25,1.02,65.36],[11.05,0,65.36]]);bars([[9.25,1.02,67.2],[11.05,0,67.2]])
- glazing(s.sc,rooms,s.night,false,'Windows of the ring judges',false,.10,{line:.06,far:[.30,.34,.20]});rooms.removeFromParent()
+ glazing(s.sc,rooms,s.night,false,'Windows of the ring judges',false,.10,{line:.06,far:[.21,.32,.35]});rooms.removeFromParent()
  bars([[X3,4.62,Z+.06],[X2-.06,4.62,Z+.06],[X2-.06,4.62,ZB-.06],[X3,4.62,ZB-.06]])
  // ---- the bridge that brings the jury from the square to the upper floor
  const deck=paint('concrete',0xbab3a3);b.slab(deck,1.65,4.42,80.2,2.7,.32,12.5,'');for(const x of [.36,2.94])bars([[x,4.58,z1],[x,4.58,77],[x,4.58,80],[x,4.58,83],[x,4.58,86.4]]);for(const z of [78.2,81.8])b.slab(deck,1.65,2.1,z,1.6,4.3,.36,'b')
