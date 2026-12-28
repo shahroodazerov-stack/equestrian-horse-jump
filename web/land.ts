@@ -42,14 +42,16 @@ export const airShader=`vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return
    vec3 air(vec2 d,float e){float t=clamp(e/1.5707963,0.,1.);t=t/(bias*(1.-t)+1.);return decode(texture2D(plate,vec2(fract((atan(d.y,d.x)-azimuth)/6.2831853),max(.004,t))).rgb)*gain;}`
 const HALF=6112,PAD=16
 // Where a place has built its own far view, the hills leave it free: degrees right of ahead and half its width.
-const views:Record<string,readonly [number,number]>={versailles:[.4,7.2]}
+const views:Record<string,readonly [number,number]>={versailles:[.4,7.2],alula:[-83,11]}
 const behind=new Set(['chantilly'])
 // How light the ground of a place is against what the satellite says: over the Riviera at noon in July it says bare chalk.
 const tone:Record<string,number>={monaco:.60}
 // Air that carries dust and salt from the strait is grey and a little yellow, not blue: how much of the blue is left in it.
-const dusty:Record<string,number>={vejer:.28}
+const dusty:Record<string,number>={vejer:.28,athens:.45}
+// Hills under low scrub have no bare ribs: how much of the measured slope counts for the light on them, and what they are dyed with.
+const scrubby:Record<string,readonly [slope:number,r:number,g:number,b:number]>={athens:[.42,1.16,1.02,.80]}
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
- const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,free=open?undefined:views[stops[site].place??''],found=land.get(open?open.horizon??'':stops[site].place??'')
+ const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,free=open?undefined:views[stops[site].place??''],found=land.get(open?open.horizon??'':stops[site].place??''),shrub=open?undefined:scrubby[stops[site].place??'']
  if(!found)return false
  const [colour,form,{low:e0,high:e1}]=found,rad=Math.PI/180
  const texture=(img:HTMLImageElement,shrink:number)=>{
@@ -80,13 +82,13 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     vec2 dx=vec2(dot(gx.xz,across),gx.y/flat_)*k,dy=vec2(dot(gy.xz,across),gy.y/flat_)*k;
     ${rig.wooded?`// Crowns against the sky: a few high ones, gaps, and the saw of the spruces between them.
     {float a=turn*2100.,b=turn*700.;vec2 i=floor(vec2(a,b)),o=abs(vec2(a,b)-i-.5)*2.;vec2 h_=fract(sin(i*vec2(127.1,311.7))*43758.5453);rise+=.0026/(span.y-span.x)*${rig.wooded.toFixed(2)}*(.55*mix(1.,o.x,.7)*h_.x+.30*h_.y*o.y+.15*o.x);}`:''}
-    ${open?'dx*=1.5;dy*=1.5;':''}vec4 c=textureGrad(map,at,dx,dy);${free?`c.a*=smoothstep(${free[1].toFixed(1)},${(free[1]+1.6).toFixed(1)},abs(turn*360.-180.-${free[0].toFixed(1)}));`:''}${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}if(c.a<.01)discard;
+    ${open?'dx*=1.5;dy*=1.5;':''}vec4 c=textureGrad(map,at,dx,dy);${free?`c.a*=smoothstep(${free[1].toFixed(1)},${(free[1]+1.6).toFixed(1)},abs(turn*360.-180.-(${free[0].toFixed(1)})));`:''}${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}if(c.a<.01)discard;
     vec3 f=textureGrad(slope,at,dx${open?'*1.7':''},dy${open?'*1.7':''}).rgb;
-    vec3 albedo=pow(c.rgb,vec3(2.2))*${((open?1:tone[stops[site].place??'']??1)/1.6).toFixed(4)}${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
+    vec3 albedo=pow(c.rgb,vec3(2.2))*${((open?1:tone[stops[site].place??'']??1)/1.6).toFixed(4)}${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:shrub?`*vec3(${shrub.slice(1).map(v=>v.toFixed(2)).join()})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':shrub?'*'+shrub[0].toFixed(2):''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
     float far_=200.*pow(500.,f.z);
     // The mean of a lit and a shaded half never falls quite to nothing.
     float face=dot(N,sun);face=face>0.?face:0.;
-    vec3 lit=albedo*.3183*(key*(face*.94+.02)+fill*${last?'vec3(.98,1.,1.02)':'vec3(.86,1.,1.22)'}*(.62+.38*N.y)+(key*sun.y+fill)*vec3(.050,.048,.036)*(1.-N.y));
+    vec3 lit=albedo*.3183*(key*(face*.94+.02)+fill*${last||shrub?'vec3(.98,1.,1.02)':'vec3(.86,1.,1.22)'}*(.62+.38*N.y)+(key*sun.y+fill)*vec3(.050,.048,.036)*(1.-N.y));
     ${rig.wooded?`{float g_=dot(lit,vec3(.2126,.7152,.0722)),k_=${rig.wooded.toFixed(2)}*smoothstep(.10,.02,g_);lit=mix(lit,g_*vec3(.86,1.,.80)*(1.+1.6*k_),.75*k_);}`:''}
     vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*murk);
     ${open?'// Mist lies at the foot of the hills.\n    through*=mix(.22,1.,smoothstep(-.004,.030,atan(ray.y/flat_)+.006*sin(turn*61.)+.004*sin(turn*173.+2.)));':''}
