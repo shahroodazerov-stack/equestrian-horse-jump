@@ -70,7 +70,7 @@ function leafage(low:boolean){
    #undef RE_Direct
    #define RE_Direct RE_Greens`)
    // Sunlight comes through a twig yellower than it went in, less so deep in the crown.
-   .replace('r.directDiffuse+=max(0.,.15-dot(n,l.direction))*.55*l.color*','r.directDiffuse+=max(0.,.15-dot(n,l.direction))*(vMapUv.y<.6?.72*vLeaf.x:.55)*(1.-saturate(vLeaf.w*3.4))*l.color*').replace('vec3(1.05,1.18,.72)','(vMapUv.y<.6?vec3(1.12,1.22,.55):vec3(1.05,1.18,.72))')
+   .replace('r.directDiffuse+=max(0.,.15-dot(n,l.direction))*.55*l.color*','r.directDiffuse+=max(0.,.15-dot(n,l.direction))*(vMapUv.y<.6?.72*vLeaf.x:mix(.55,1.05,vLeaf.z))*(1.-saturate(vLeaf.w*3.4))*l.color*').replace('vec3(1.05,1.18,.72)','(vMapUv.y<.6?vec3(1.12,1.22,.55):vec3(1.05,1.18,.72))')
    .replace('#include <map_fragment>',`
     vec4 c=texture2D(map,vMapUv);
     vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y)));
@@ -95,7 +95,7 @@ function leafage(low:boolean){
     normal=normalize(normal*.72+(normalize(X_+1e-9)*way_.x+normalize(Y_+1e-9)*way_.y)*1.15+N_*.12);
    }`}`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.60,.80,vLeaf.z)+vLeaf.w;')
-   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vMapUv.y<.6?.30+.85*vLeaf.x:mix(vLeaf.x,1.15,.55*vLeaf.z);reflectedLight.indirectSpecular*=vLeaf.x*vLeaf.x;')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vMapUv.y<.6?.30+.85*vLeaf.x:mix(vLeaf.x,1.15,.55*vLeaf.z);if(vLeaf.z>.5)reflectedLight.indirectDiffuse*=vec3(1.14,1.02,.80);reflectedLight.indirectSpecular*=vLeaf.x*vLeaf.x;')
  }
  m.customProgramCacheKey=()=>'greens'+Number(low);m.name='Greens'
  return m
@@ -145,9 +145,10 @@ export class Leaves{
   this.strip(name,rows,o)
  }
  // A twig with its foot at a place, pointing along `d`, turned about itself by
- // `roll`. `s` is its size against the real one. Flat work hangs by `sag`.
- twig(name:Twig,x:number,y:number,z:number,d:P3,s:number,roll:number,o:Card&{sag?:number,wide?:number}={}){
-  const h=twigs[name]*s,w_=h*(o.wide??1)/2,D=new T.Vector3(...d).normalize(),X=new T.Vector3(-D.z,0,D.x);if(X.lengthSq()<1e-4)X.set(1,0,0);X.normalize().applyAxisAngle(D,roll).multiplyScalar(w_)
+ // `roll`. `s` is its size against the real one. Flat work hangs by `sag`. With `out` it lies
+ // flat to the mass it grows from and shows that side its face: then `roll` is only what chance adds.
+ twig(name:Twig,x:number,y:number,z:number,d:P3,s:number,roll:number,o:Card&{sag?:number,wide?:number,out?:P3}={}){
+  const h=twigs[name]*s,w_=h*(o.wide??1)/2,D=new T.Vector3(...d).normalize(),X=o.out?new T.Vector3(...o.out).cross(D).negate():new T.Vector3(-D.z,0,D.x);if(X.lengthSq()<1e-4)X.set(1,0,0);X.normalize().applyAxisAngle(D,roll).multiplyScalar(w_)
   const rows=[],n=o.sag&&!this.low?2:1;for(let j=0;j<=n;j++){const t=j/n;rows.push({p:new T.Vector3(x+D.x*h*t,y+D.y*h*t-(o.sag??0)*h*t*t,z+D.z*h*t),x:X,t})}
   this.strip(name,rows,o)
  }
