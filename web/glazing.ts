@@ -9,8 +9,10 @@ import {standees} from './crowd'
 // `line`: how high the far side of the ring stands in the mirror, as the sine of its height. `through`: the share of the light
 // that a clear pane lets through. Sun glass keeps half of it, and only then does one see from across the ring that it is there.
 // `far`: what stands below that line, as light as the mirror shows it, where it is not trees and a stand in the shade.
-export type Pane={line?:number,through?:number,far?:readonly [number,number,number]}
-function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:boolean,clear:boolean,dusk=false,coat=0,{line,through=1,far}:Pane={}){
+// line: how high the skyline in the mirror is. through: how much one sees through it. far: what is mirrored under that line.
+// lift: the mirror looks so much higher into the sky, where the photographed one has hills that do not stand here.
+export type Pane={line?:number,through?:number,far?:readonly [number,number,number],lift?:number}
+function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:boolean,clear:boolean,dusk=false,coat=0,{line,through=1,far,lift=0}:Pane={}){
  const open=!!sky?.plate&&!indoor,day=open&&!night,people=standees()
  const m=new T.ShaderMaterial({name:'Glass',transparent:clear,depthWrite:!clear,
   defines:{...(open?{SKY:''}:{}),...(indoor?{HALL:''}:{}),...(clear?{CLEAR:''}:{}),...(people?{PEOPLE:''}:{})},
@@ -102,7 +104,7 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
     float f=.115+coat+(.885-coat)*pow(1.-front,5.);
     // Below the skyline stand the far side of the ring and the ground.
     float line=${line===undefined?'(coat>.0?.042:.085)':line.toFixed(4)}+(coat>.0?.006:.03)*sin(atan(r.z,r.x)*7.)+.012*sin(atan(r.z,r.x)*31.);
-    vec3 mirror=mix(around*(r.y>0.?${far?'.95+.10':'.62+.25'}*sin(atan(r.z,r.x)*83.)*sin(r.y*160.):${far?'1.':'1.55'}),heavens(normalize(r+vec3(0.,1e-4,0.))),smoothstep(line-.012,line+.012,r.y));
+    vec3 mirror=mix(around*(r.y>0.?${far?'.95+.10':'.62+.25'}*sin(atan(r.z,r.x)*83.)*sin(r.y*160.):${far?'1.':'1.55'}),heavens(normalize(r+vec3(0.,${(1e-4+lift).toFixed(4)},0.))),smoothstep(line-.012,line+.012,r.y));
     #ifdef CLEAR
     ${through<1?`// What the pane keeps, and a trace of green from its edge. The rest is what stands behind it.
     {float keep=1.-${through.toFixed(3)}*(1.-f);gl_FragColor=vec4((mirror*f+around*.10*vec3(.80,1.,.98))/keep,keep);}`:'gl_FragColor=vec4(mirror,clamp(f+.05,0.,1.));'}
