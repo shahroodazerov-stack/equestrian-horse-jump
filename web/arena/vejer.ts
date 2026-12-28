@@ -2,6 +2,7 @@
 // the aerial picture of the PNOA, heights and colours from 366 pictures of the tour; docs/venues/vejer.md has them. The gate is a white
 // portal in the fence at +z. On the right a white hall with tables behind glass, a covered and an open stand; on the left a wall of
 // cypresses with the flags of the nations before it, the screen on its bank, the stables under pale green cloth behind; tents ahead.
+import * as T from 'three'
 import type {Corner} from '../../content/small'
 import type {Plant} from '../groves'
 import {hedgerow,type Hedge} from '../nature/hedge-face'
@@ -153,7 +154,7 @@ function hedges(s:Stage){
  // Those four one rides past at arm's length: they have real twigs, old wood below and shoots of this month on top.
  const near=garden(30,s.low,30);for(const [i,[x,z,yaw]] of ditches.entries())for(const e of [-1,1]){const r=(j:number)=>lot([i,e,j+30]),p=(u:number,w=0)=>[x+u*cos(yaw)+w*sin(yaw),z-u*sin(yaw)+w*cos(yaw)] as const,line=[0,.45,.9,1.35,1.8].map((u,j)=>[...p(e*(2.55+u),.05*(r(j)-.5)),0,1.42+.12*r(j+5),1.08+.10*r(j+10)] as const);near.bank(line,{loose:1.5,tint:0xe9efcb,heart:0x66793a,soft:.26})
   // The mower does not reach its foot.
-  for(let j=0;j<(s.low?0:26);j++){const a=2*PI*j/26,w=e*3.45+1.12*cos(a),q=p(w,.66*Math.sign(sin(a))*Math.abs(sin(a))**.5);near.l.tuft('grass',q[0],0,q[1],.20,.10+.10*lot([j,i,e+40]),2,{ao:.85})}}near.end(s.root)
+  for(let j=0;j<(s.low?0:26);j++){const a=2*PI*j/26,w=e*3.45+1.12*cos(a),q=p(w,.66*Math.sign(sin(a))*Math.abs(sin(a))**.5);near.l.tuft('grass',q[0],0,q[1],.20,.10+.10*lot([j,i,e+40]),2,{ao:.85,tint:new T.Color(1.35+.3*lot([j,i,e+44]),1.22+.2*lot([j,i,e+45]),.55)})}}near.end(s.root)
  // The low one on the right, clipped on Fridays, and the tall one on the left, which nobody can reach any more.
  L.push([38.75,-74,37.95,-21,0,1.30,.85],[37.75,41,37.5,60,0,1.30,.85],[37.4,62,37.4,92,0,1.6,1.0],[-36.9,37,-29.4,48.4,0,1.2,.8],[-29.4,48.4,-21,58.6,0,1.2,.8],[-43.0,-103,-43.0,-93.6,0,3.9,1.9],[-43.4,-75.6,-43.1,30,0,3.9,1.9],[-43.1,33.6,-43.1,94,0,3.8,1.9],[36.7,-86.4,39.6,-80,0,2.6,2.2])
  hedgerow(aside(s),L,s.low)

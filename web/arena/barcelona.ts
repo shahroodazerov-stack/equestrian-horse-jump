@@ -14,7 +14,7 @@ import {Face} from './joinery'
 import {lot,washed} from './lived'
 import type {Work} from './parts'
 import type {Setting} from './places'
-import {barrier,facing,leafy,lorry} from './real/bits'
+import {barrier,facing,lorry} from './real/bits'
 import {cars,lane} from './real/cars'
 import {bushes,clipped,inTheRing,planting} from './real/olimpica'
 import {clock,fill,sans,serif,sign,slope,word,type Pen} from './real/craft'
@@ -51,6 +51,8 @@ function chairs(k:Work,f:Face,u0:number,u1:number,v:number,o0:number,rows:number
 // Under it lie three floors with chairs, a cream wall with the name of the show, a gallery over it, and glass.
 const club={a:[37,-56.5] as Corner,c:[30.8,60] as Corner}
 const clubFace=(k:Work)=>{const q=facing(k.b,club.a,club.c);return new Face(k.b,...q.f.at(q.L/2,0,0),q.yaw)}
+// Terracotta on the parapet of the roof terrace; `planting` puts the laurels in.
+const pot=(f:Face,i:number):P3=>f.at(-20+3.9*i+.5*(lot([i,3,243])-.5),7.38,-10.63)
 function terraces(k:Work){
  const {b,low}=k,f=clubFace(k),C=cream(),S=step(),floors=[[2.3,-3.1,-6.1],[2.92,-6.1,-8.5],[3.54,-8.5,-10.7]] as const
  f.box(S,-60,58,-.05,.05,-11,-1.7,'b')
@@ -78,7 +80,7 @@ function clubhouse(k:Work,s:Stage){
  f.box(C,-22,31,6.2,6.45,-15,-10.6,'b');f.box(paint('sheet',0xf1efe8),1.5,2.6,3.54,5.62,-10.80,-10.70,'b');f.box(paint('steel',0x54585c),2.56,3.6,3.54,5.62,-11.6,-11.5,'b');f.box(G,1.6,2.55,3.6,5.55,-10.72,-10.69,'kb')
  // The parapet of the gallery is of corrugated metal, the stair comes down beside it along the wall.
  const tin=paint('sheet',0x8d989f);f.box(tin,-22,12,6.40,7.42,-10.75,-10.60,'b');if(!low)for(let u=-21.9;u<12;u+=.15)f.box(tin,u,u+.07,6.42,7.40,-10.60,-10.565,'kbt');f.box(W,-22,12,7.42,7.48,-10.80,-10.54,'')
- f.box(C,-21.6,12,6.45,7.38,-10.75,-10.52,'b');for(let i=0;i<9;i++){const p=f.at(-20+3.9*i,7.38,-10.63);b.turn(paint('render',0xb8683f),p[0],p[2],[[.13,p[1]],[.18,p[1]+.28],[.15,p[1]+.28]],low?6:9);leafy(b,[p[0],p[1]+.24,p[2]],.24,.52+.2*lot([i,1,243]),[i,243,1],low,'long')}
+ f.box(C,-21.6,12,6.45,7.38,-10.75,-10.52,'b');for(let i=0;i<9;i++){const p=pot(f,i);b.turn(paint('render',0xb8683f),p[0],p[2],[[.13,p[1]],[.18,p[1]+.28],[.15,p[1]+.28]],low?6:9);}
  handrail(k,[f.at(12,6.45,-10.7),f.at(31,6.45,-10.7)],1.05,W,1.6,[1,.75,.5,.25]);stairs(k,f.at(39.6,3.54,-10.2),f.at(31.8,6.45,-10.2),1.6,S,C)
  for(let i=0;i<(low?26:96);i++){const r=(j:number)=>lot([i,j,244]);k.person(...f.at(-21+51*r(1),6.45,-11.3-2.6*r(2)**1.6),false,-PI/2+(r(3)<.7?.5*(r(4)-.5):6*r(4)),'loge')}
  front(k,f,-22,31,6.45,9.0,-14.8,W)
@@ -242,7 +244,7 @@ function* whole(asked:Stage){
  const s=atHome(asked,31)
  const lids:Lid[]=[{x:39.6,z:1.6,w:12.4,d:121,y:9.4,through:.72},{x:.6,z:69.8,w:45,d:18,y:9.2},{x:3,z:-67,w:52,d:11.5,y:3.6}],open=under(lids),f=s.floor,lens:Lens[]=[]
  const base=yard(s,311,open);ground(base.k,s);base.end();hedges(s);yield
- const rows=yard(s,312,open);terraces(rows.k);planting(rows.k,s,clubFace(rows.k),[[-54,-5.6],[5.6,54]]);rows.end();yield
+ const rows=yard(s,312,open);terraces(rows.k);planting(rows.k,s,clubFace(rows.k),[[-54,-5.6],[5.6,54]],Array.from({length:9},(_,i)=>{const p=pot(clubFace(rows.k),i);return [p[0],p[1]+.26,p[2]]}));rows.end();yield
  const mid=yard(s,321);inTheRing(mid.k,s);mid.end();yield
  const work=yard(s,322,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  const house=yard(s,313,open);clubhouse(house.k,s);house.end();yield
@@ -271,12 +273,12 @@ function growth():Plant[]{
  for(let i=0;i<13;i++){const x=-39.4+.7*(r(i,4)-.5),z=17.5+3.05*i+.8*(r(i,5)-.5),h=11.5+4.8*r(i,6);out.push({kind:'olive',name:'poplar'+[1,0,2,1,2][i%5]+'+',x,y:0,z,w:h*(.40+.10*r(i,7)),h,yaw:i*2.1,tint:.92+.22*r(i,8)})}
  // Holm oaks along the Diagonal, between the houses of the guests and the covered stand: one sees the towers over them, not under them.
  for(let i=0;i<11;i++){const h=9.5+4.5*r(i,20),u=i/10;out.push({kind:'olive',name:i%4?'oak'+(1+i%2)+'+':'maple1+',x:30+44*u+3*r(i,21),y:0,z:-112+20*u+5*r(i,22),w:h*(.72+.2*r(i,23)),h,yaw:i*2.7,tint:.66+.22*r(i,24)})}
- // Date palms at the pool and beside the gate.
- for(const [x,z,h] of [[56,-52,13],[72.5,-32,14],[74,-14,12.5],[70,-6,13.5],[73,-24,11.5],[64,32,12],[-42.5,1,12.5],[-41,-4,10.5],[60,-68,13]] as const)out.push({kind:'palm',name:'palm'+(floor(2*r(x,9))),x,y:0,z,w:h*.44,h,yaw:x,tint:.86+.2*r(x,10)})
+ // Date palms at the pool and beside the gate. Their heads are darker than the oaks behind them when the sun is high.
+ for(const [x,z,h] of [[56,-52,13],[72.5,-32,14],[74,-14,12.5],[70,-6,13.5],[73,-24,11.5],[64,32,12],[-42.5,1,12.5],[-41,-4,10.5],[60,-68,13]] as const)out.push({kind:'palm',name:'palm'+(floor(2*r(x,9))),x,y:0,z,w:h*.44,h,yaw:x,tint:.86+.2*r(x,10),dye:[.56,.58,.48]})
  // Behind the tower of the cameras holm oaks and cypresses stand so close that no light comes through, ivy up to the crowns, low date palms at
  // their foot. The two old palms look out of it.
  for(let i=0;i<13;i++){const x=-49.5-11*r(i,30),z=-13+2.9*i+1.6*r(i,31),h=11+4.6*r(i,32);out.push(i%3===1?{kind:'cypress',x:x+2,y:0,z,w:h*.25,h:h+1.6,yaw:i*1.9,tint:.52+.18*r(i,33)}:{kind:'olive',name:['oak2+','','oak1+'][i%3],x,y:-.6,z,w:h*(.80+.2*r(i,34)),h,yaw:i*2.3,tint:.58+.24*r(i,33)})}
- for(const [x,z,h] of [[-43.6,12.6,4.6],[-44.4,-9.6,3.8],[-41.2,16.0,3.2]] as const)out.push({kind:'palm',name:'palm2',x,y:0,z,w:h*1.05,h,yaw:x,tint:.80})
+ for(const [x,z,h] of [[-43.6,12.6,4.6],[-44.4,-9.6,3.8],[-41.2,16.0,3.2]] as const)out.push({kind:'palm',name:'palm2',x,y:0,z,w:h*1.05,h,yaw:x,tint:.80,dye:[.62,.64,.54]})
  // The planes of the avenue beyond the tennis courts.
  for(let i=0;i<24;i++){const h=9.5+4*r(i,35);if(r(i,38)<.12)continue;out.push({kind:'olive',name:i%4===2?'maple2+':i%2?'maple1+':'oak2+',x:-83-5*r(i,36),y:0,z:-104+7.4*i+2*r(i,37),w:h*(.78+.2*r(i,39)),h,yaw:i*2.9,tint:.72+.22*r(i,40)})}
  // The park beyond the grandstand, dark, with cypresses in it.
