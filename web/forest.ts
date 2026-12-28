@@ -179,8 +179,14 @@ function onlyWhere(m:T.Mesh,{place,shape}:Stand,g:T.InstancedBufferGeometry){
 export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field:boolean,look:Look){
  grownBy(look.strand)
  // The pictures of shrubs take no cast shadow. Darken those that stand under a crown.
- const cover=(p:Plant)=>{let d=1;if(p.h<4.5)for(const t of tall){const u=t.x-p.x,v=t.z-p.z,w=1.15*t.w;if(u*u+v*v<w*w)d=Math.min(d,.36+.64*Math.max(0,Math.sqrt(u*u+v*v)/t.w-.7)/.45)}return d}
- const tall=plan.filter(p=>p.h>7&&p.kind!=='palm'),base=look.tint,under=new Map<Plant,number>();for(const p of plan){const d=cover(p);if(d<1)under.set(p,d)}
+ // They lie in squares as wide as the widest crown reaches, so that nobody asks all of a wood.
+ const tall=plan.filter(p=>p.h>7&&p.kind!=='palm'),wide=tall.reduce((w,t)=>Math.max(w,1.15*t.w),1),square=(x:number,z:number)=>Math.floor(x/wide)*65536+Math.floor(z/wide),wood=new Map<number,Plant[]>()
+ for(const t of tall){const k=square(t.x,t.z),all=wood.get(k);if(all)all.push(t);else wood.set(k,[t])}
+ const cover=(p:Plant)=>{
+  let d=1;if(p.h<4.5)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const t of wood.get(square(p.x+i*wide,p.z+j*wide))??[]){const u=t.x-p.x,v=t.z-p.z,w=1.15*t.w;if(u*u+v*v<w*w)d=Math.min(d,.36+.64*Math.max(0,Math.sqrt(u*u+v*v)/t.w-.7)/.45)}
+  return d
+ }
+ const base=look.tint,under=new Map<Plant,number>();for(const p of plan){const d=cover(p);if(d<1)under.set(p,d)}
  look={...look,tint:p=>(base?base(p):new T.Color(1,1,1)).multiplyScalar(under.get(p)??1)}
  const sets=cast(plan,site,field),made=plant(sc,new Map([...sets].map(([name,trees])=>[name,trees.length])),look,true)
  for(const [name,s] of made.stands)stand(s,sets.get(name)!,look)

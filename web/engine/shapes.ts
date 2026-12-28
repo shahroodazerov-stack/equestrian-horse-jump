@@ -67,6 +67,17 @@ export function quickShapes(){
   if(to)turn(to,3*a.count,1,0,0,0,1,0,0,0,1)
   else{const v=new T.Vector3();for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).normalize();a.setXYZ(i,v.x,v.y,v.z)}}
  }
+ // A batch moves the list of triangles of each of its shapes up to where the corners of that shape begin.
+ const batch=T.BatchedMesh.prototype,{setGeometryAt}=batch,whole=(a:T.BufferAttribute|null)=>a?.isBufferAttribute&&!a.normalized&&(a.array instanceof Uint32Array||a.array instanceof Uint16Array)?a.array:undefined
+ batch.setGeometryAt=function(id,g){
+  const to=whole(this.geometry.index),from=whole(g.index);if(!to||!from)return setGeometryAt.call(this,id,g)
+  // Three does all the rest, and finds nothing to read and nobody who writes.
+  const own=this.geometry.index as {setX?:unknown},theirs=g.index as {getX?:unknown};let out
+  own.setX=()=>{};theirs.getX=()=>0;try{out=setGeometryAt.call(this,id,g)}finally{delete own.setX;delete theirs.getX}
+  const {vertexStart:up,indexStart:at,reservedIndexCount:room}=(this as unknown as {_geometryInfo:{vertexStart:number,indexStart:number,reservedIndexCount:number}[]})._geometryInfo[id],n=g.index!.count
+  for(let i=0;i<n;i++)to[at+i]=up+from[i]
+  to.fill(up,at+n,at+room);return out
+ }
  // A copy of a material takes its notes along by way of JSON. A picture among them was painted into a PNG for that, a
  // quarter of a second for one door, and what came out was no picture any more. Such things are shared instead.
  const paint=T.Material.prototype,{copy}=paint

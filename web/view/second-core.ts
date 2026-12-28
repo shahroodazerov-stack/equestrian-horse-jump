@@ -1,5 +1,6 @@
 // What the second core can do, see second.ts. A job gets plain values and gives plain values
 // back. It must not ask for the page, the scene or the card: none of them exists here.
+import {quickShapes} from '../engine/shapes'
 import {combed} from '../people/cast-strands'
 import {paintThere} from '../soil-paint'
 import {written} from '../engine/kept'
@@ -11,6 +12,7 @@ import {squeezeThere} from './squeeze-there'
 import {fencesThere} from '../nature/landmarks'
 import {banksThere} from '../nature/bank'
 import {head,state} from './second'
+quickShapes()
 const jobs={ground:paintThere,hair:combed,fence:drawFence,sand:layoutOf,flank:walkThere,squeeze:squeezeThere,fences:fencesThere,banks:banksThere}
 export type Jobs=typeof jobs
 type Asked={id:number,job:keyof Jobs,with:never,shared?:SharedArrayBuffer&{grow(n:number):void}}
