@@ -11,6 +11,7 @@ import type {Patron} from '../../terrace'
 import {Body,along,type P3} from '../body'
 import {paint,settle,structure} from '../surfaces'
 import type {Role} from '../../crowd'
+import {waving} from '../../people/crowd-wardrobe'
 import type {Stage} from './stage'
 
 const {sin,cos,PI,hypot,abs,max,min,round,floor}=Math
@@ -69,10 +70,10 @@ export class Tiers{
  }
  // From the frame of the stand to the world.
  world([x,y,z]:P3):P3{const {c,s}=this;return [this.at.x+c*x+s*z,y,this.at.z-s*x+c*z]}
- // Somebody of the public. One in ninety has brought a flag and sits in a block that waves.
+ // Somebody of the public. One in ninety, or what the place says, has brought a flag and sits in a block that waves.
  person(x:number,y:number,z:number,sit:boolean,turn=0,role?:Role){
   const {r,stage}=this,[X,,Z]=this.world([x,y,z]),p:Patron={x:X,y,z:Z,yaw:this.at.yaw+turn+(r()-.5)*(sit?.3:.9),size:.92+.14*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.02-.26*r(),row:0,seated:sit,...(role?{role}:{})}
-  if(!role&&sit&&p.phase*97%1<.011){p.team=[5,5,5,0,1,2][floor(p.phase*31)%6];if(!stage.bays.length)stage.bays.push({x:0,z:0,people:[]});stage.bays[0].people.push(p)}else stage.guests.push(p)
+  if(!role&&sit&&p.phase*97%1<waving(stage.site)){p.team=[5,5,5,0,1,2][floor(p.phase*31)%6];if(!stage.bays.length)stage.bays.push({x:0,z:0,people:[]});stage.bays[0].people.push(p)}else stage.guests.push(p)
  }
  seat(x:number,y:number,z:number,colour:number,open=1,turn=0){const [X,,Z]=this.world([x,y,z]);this.seats.push([X,y,Z,this.at.yaw+turn,colour,open])}
  rows(o:Rows){

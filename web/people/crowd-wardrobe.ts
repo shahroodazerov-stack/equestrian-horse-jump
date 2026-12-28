@@ -24,6 +24,8 @@ const dresses:Record<string,Dress>={
  france:{most:[navy,denim,ink,sky,stone,chalk,grey,navy],some:[chalk,linen,powder,sand,blush,steel,lavender,straw],rare:[red,coral,bottle,lemon,aqua],share:[.52,.435,.045],white:.26},
  // Chantilly on a warm weekend in July: people from the town and from Paris in shirts, white, navy and black, the red of the show here and there.
  juillet:{most:[navy,ink,chalk,denim,chalk,midnight,sky,navy],some:[chalk,powder,red,linen,blush,steel,chalk,claret],rare:[coral,royal,tomato,lemon,bottle],share:[.53,.41,.06],white:.40},
+ // The coast in the second week of June, when the wind still comes from the sea: navy and black over white, jeans, and red here and there.
+ atlantique:{most:[navy,ink,midnight,denim,navy,midnight,soot,coal],some:[chalk,powder,red,steel,royal,chalk,claret,sky],rare:[coral,royal,tomato,lemon,bottle],share:[.66,.28,.06],white:.15},
  // A Grand Prix indoors in March. Two thirds of the hall is black, navy and charcoal, in between camel, grey and
  // ivory, and one in thirty has come in red.
  gala:{most:[soot,navy,smoke,midnight,ink,navy,coal,cocoa,midnight,soot],some:[camel,grey,taupe,ivory,claret,ash,denim,stone,steel,camel],rare:[red,powder,red,blush,bottle],share:[.715,.255,.03],white:.06,calm:.42},
@@ -57,6 +59,8 @@ type Place={dress:keyof typeof dresses,cool:number,draw:number,who?:{g?:number,a
  smart?:number,
  // How many of the small flags are those of the country beyond the usual half, and how warm-hearted its public is: 1 like everywhere.
  flags?:number,heart?:number,
+ // How many wave a small flag at all, against one in eighty. In photographs of some shows there is not one.
+ wave?:number,
  // The share who wave a white handkerchief on the lap of honour (crowd-linen.ts).
  linen?:number,
  // The share of those with free arms who hold up a scarf when the pair comes past, and its three fields.
@@ -71,6 +75,8 @@ const hat=(kind:HatKind,share:number,...dye:[number,number][]):Hat=>({kind,share
 const night=0x1a2236,black=0x191a1d,felt=0xd8d2c2,plait=0xc8b48a,brown=0x5a3d28,visors:[number,number][]=[[chalk,chalk],[chalk,chalk],[navy,navy],[powder,chalk],[blush,chalk]]
 const ball:[number,number][]=[[night,night],[night,night],[black,black],[navy,red],[0x23355c,0x23355c],[coal,coal],[linen,navy],[denim,bark],[olive,olive],[wine,wine],[stone,stone]]
 const western:[number,number][]=[[felt,0x8d8270],[felt,0x8d8270],[felt,black],[felt,0x8d8270],[plait,brown],[0x8c6d4d,brown],[black,0x55504a],[felt,red]]
+// Hats that have been worn for some summers: darker than the shop sells them, no two alike.
+const plaited:[number,number][]=[[0xb79c6b,brown],[0xc4ab7c,night],[0x9c8258,black],[0xcbb891,brown],[0xa88f66,coal]]
 const panama:[number,number][]=[[0xd9ccac,night],[0xd9ccac,night],[0xd9ccac,black],[plait,brown],[0xd9ccac,bottle]]
 const hats:Record<string,Hat[]>={
  newyork:[hat('cap',.26,...ball)],wellington:[hat('cap',.24,...ball),hat('visor',.09,...visors)],miami:[hat('cap',.22,[chalk,chalk],[chalk,teal],[night,night],[coral,chalk],[aqua,chalk],[black,black]),hat('visor',.11,...visors)],
@@ -83,8 +89,8 @@ const hats:Record<string,Hat[]>={
  stgallen:[hat('bucket',.09,[red,red],[chalk,chalk],[linen,linen],[olive,olive])],hamburg:[hat('cap',.05,[night,night],[navy,red],[stone,stone])],iron:[hat('bucket',.07,[bottle,chalk],[bottle,bottle],[olive,olive],[navy,navy])],
  cable:[hat('visor',.11,[chalk,chalk],[chalk,chalk],[sun,sun],[navy,navy]),hat('boater',.13,...panama)],
  athens:[hat('visor',.15,...visors),hat('bucket',.07,[linen,linen],[chalk,chalk],[denim,denim],[olive,olive])],villa:[hat('boater',.11,...panama),hat('visor',.09,...visors)],
- harbour:[hat('boater',.12,...panama),hat('visor',.10,...visors)],versailles:[hat('boater',.22,...panama),hat('visor',.12,...visors)],chantilly:[hat('boater',.055,...panama),hat('cap',.13,[navy,navy],[chalk,chalk],[ink,ink],[denim,denim],[sand,sand]),hat('visor',.03,...visors)],
- labaule:[hat('boater',.07,...panama),hat('cap',.16,[navy,navy],[chalk,chalk],[ink,ink],[denim,denim],[sand,sand]),hat('visor',.03,...visors)],hickstead:[hat('boater',.08,...panama),hat('cap',.04,[navy,navy],[bottle,bottle],[linen,linen])],royal:[hat('boater',.09,...panama)],
+ harbour:[hat('boater',.12,...panama),hat('visor',.10,...visors)],versailles:[hat('boater',.035,...plaited),hat('cap',.17,[navy,navy],[chalk,chalk],[ink,ink],[denim,denim],[sand,sand]),hat('bucket',.07,[linen,linen],[chalk,chalk],[denim,denim]),hat('visor',.04,...visors)],chantilly:[hat('boater',.018,...plaited),hat('cap',.13,[navy,navy],[chalk,chalk],[ink,ink],[denim,denim],[sand,sand]),hat('visor',.03,...visors)],
+ labaule:[hat('boater',.022,...plaited),hat('cap',.16,[navy,navy],[chalk,chalk],[ink,ink],[denim,denim],[sand,sand]),hat('visor',.03,...visors)],hickstead:[hat('boater',.08,...panama),hat('cap',.04,[navy,navy],[bottle,bottle],[linen,linen])],royal:[hat('boater',.09,...panama)],
  ramatuelle:[hat('boater',.18,...panama),hat('visor',.10,...visors)],cascais:[hat('boater',.13,...panama),hat('cap',.06,[night,night],[bottle,red],[chalk,chalk])],vejer:[hat('boater',.24,[0x1d1c1e,black],[0x8d8a84,black],[plait,black],[plait,brown]),hat('visor',.05,...visors)],barcelona:[hat('boater',.09,...panama),hat('visor',.09,...visors)],
  shanghai:[hat('visor',.09,...visors),hat('bucket',.07,[linen,linen],[black,black],[navy,navy])],tokyo:[hat('cap',.05,[night,night],[black,black],[stone,stone])],crescent:[hat('cap',.04,[black,black],[wine,chalk],[night,night])],alula:[hat('cap',.04,[linen,linen],[black,black])],hall:[hat('cap',.03,[black,black],[red,chalk])],
  // The countryside.
@@ -100,7 +106,7 @@ const places:Record<string,Place>={
  athens:{dress:'south',scarf:scarves.hellas,cool:.1,draw:.96,brim:.5},cable:{dress:'soers',smart:.35,cool:.62,brim:.6,draw:1,flags:.3,heart:1.12,linen:.8},alpine:{dress:'stampede',cool:1.2,draw:.98,brim:.6,flags:.6,heart:1.12},iron:{dress:'isles',cool:1.4,draw:.97,flags:.4,heart:1.06},
  villa:{dress:'south',scarf:scarves.italia,cool:.75,draw:.95},glass:{dress:'gala',smart:1,scarf:scarves.france,cool:2.1,draw:1},harbour:{dress:'riviera',scarf:scarves.monaco,cool:.15,draw:.94,brim:.3},crescent:{dress:'gulf',cool:1,draw:.82,who:{g:.60,a:.08,b:.08},flags:.5,heart:.80},
  hall:{dress:'gala',smart:.7,scarf:scarves.swiss,cool:2.7,draw:1,flags:.4,heart:1.06},royal:{dress:'isles',scarf:scarves.union,cool:1.15,draw:.93,heart:.82},
- hickstead:{dress:'isles',cool:1.2,draw:.93,flags:.3,heart:.92},versailles:{dress:'august',scarf:scarves.france,cool:.25,draw:1,flags:.8,heart:1.1},chantilly:{dress:'juillet',cool:.45,draw:.95,brim:.12,flags:.15,heart:.9},labaule:{dress:'juillet',scarf:scarves.france,cool:.6,draw:.97,brim:.14,flags:.2,heart:1},hamburg:{dress:'soers',cool:.75,draw:.96,brim:.4},
+ hickstead:{dress:'isles',cool:1.2,draw:.93,flags:.3,heart:.92},versailles:{dress:'august',scarf:scarves.france,cool:.25,draw:1,brim:-.05,flags:.8,wave:.5,heart:1.1},chantilly:{dress:'juillet',cool:.45,draw:.95,brim:-.14,flags:.04,wave:.12,heart:.9},labaule:{dress:'atlantique',scarf:scarves.france,cool:.6,draw:.97,brim:-.10,flags:.06,wave:.15,heart:1},hamburg:{dress:'soers',cool:.75,draw:.96,brim:.4},
  stockholm:{dress:'sverige',scarf:scarves.sverige,cool:1.4,draw:.90,flags:.7},stgallen:{dress:'meadow',cool:.35,draw:.97,brim:.6,flags:.8},rotterdam:{dress:'oranje',scarf:scarves.oranje,cool:1.0,draw:.93,flags:.7,heart:1.1},falsterbo:{dress:'sverige',scarf:scarves.sverige,cool:1.1,draw:.92,flags:.7},
  wellington:{dress:'florida',cool:.9,draw:.74,flags:.4,heart:.9},miami:{dress:'florida',cool:.15,draw:.80,brim:.2},newyork:{dress:'city',scarf:scarves.states,cool:1.9,draw:.90,who:{b:.16,a:.12},flags:.6,heart:1.14},mexico:{dress:'mexicana',scarf:scarves.mexico,cool:.7,draw:.92,brim:.6,flags:.8,heart:1.2,ola:true},rio:{dress:'carioca',scarf:scarves.brasil,cool:.2,draw:.78,who:{b:.34},flags:.8,heart:1.2,ola:true},
  shanghai:{dress:'asia',scarf:scarves.china,cool:1.3,draw:.88,who:{a:.86,b:.01},flags:.6,heart:.86},tokyo:{dress:'asia',scarf:scarves.nippon,cool:2.5,draw:.86,who:{a:.92,b:.01},flags:.4,heart:.74},sydney:{dress:'harbourside',scarf:scarves.gold,cool:.9,draw:.82,brim:.5,flags:.5,heart:1.05},alula:{dress:'gulf',cool:1.5,draw:.74,who:{g:.58,b:.10},flags:.5,heart:.78},
@@ -117,6 +123,8 @@ export function placeOf(c?:Course):Place{
  const s=stops[c?.circuit?.site??0]
  return places[s.scene==='survey'?s.place??'':s.scene]??places.athens
 }
+// The share of those on seats who hold a small flag.
+export const waving=(site:number)=>.0115*(placeOf({mode:0,circuit:{site}} as unknown as Course).wave??1)
 // How cool it is where the public sits. An evening asks for a jacket.
 export const coolness=(c?:Course)=>{const p=placeOf(c),hall=stops[c?.circuit?.site??0].scene==='hall';return Math.min(3,p.cool+(c?.circuit?.hour==='evening'||c?.night&&!hall?.75:0))}
 // Under a roof with lamps nobody needs a hat with a brim or dark glasses.
