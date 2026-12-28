@@ -116,21 +116,27 @@ const soot=new T.Color(.05,.05,.055)
 // The clock tower, more than twice as high as the fence: printed board round a frame, the roof of grey board. On the other side the lamp
 // of the bridge, cast iron in green, and between them the bridge itself.
 function tower(o:Wing){
- const {k,side,w,z,site,low,back}=o,green=painted(0x3f6a50,{wear:.30,rough:.42}),gold=brass
+ const {k,side,w,z,site,low,back}=o,green=painted(0x2b483d,{wear:.30,rough:.42}),gold=brass
  if(side>0){
-  const a=.44,x=side*(w+.10+a),stone=painted(0xc7a974,{wear:.1,rough:.7}),slate=painted(0x5e6a72,{wear:.12,rough:.5}),scale=back?.72:1,Y=(y:number)=>y*scale,A=a*(back?.8:1),q=print(site,'shaft'),d=print(site,'clock')
-  k.box(stone,x,Y(.07),z,2*A+.08,Y(.14),2*A+.08,{b:.006});frustum(k,q,x,z,A,Y(.14),A*.97,Y(1.98));k.box(stone,x,Y(2.0),z,2*A+.10,Y(.07),2*A+.10,{b:.008});frustum(k,d,x,z,A*1.04,Y(2.03),A*1.04,Y(2.03)+2.08*A);const y1=Y(2.03)+2.08*A
-  k.box(stone,x,y1+.03,z,2*A*1.14,.08,2*A*1.14,{b:.008});for(const s of [-1,1])for(const t of [-1,1])k.turn(stone,[[.045,0],[.045,.12],[.0,.24]],x+s*A*1.02,y1+.05,z+t*A*1.02,{n:4,ry:PI/4});frustum(k,slate,x,z,A*.98,y1+.06,A*.50,y1+Y(.46));frustum(k,q,x,z,A*.46,y1+Y(.46),A*.46,y1+Y(.62));k.box(stone,x,y1+Y(.63),z,A*1.06,.035,A*1.06,{b:0});frustum(k,slate,x,z,A*.50,y1+Y(.645),.02,y1+Y(1.24))
-  k.rod(gold,[x,y1+Y(1.22),z],[x,y1+Y(1.40),z],.012,.004,5);k.ball(gold,x,y1+Y(1.27),z,.03,low?5:9);if(!low)for(let i=0;i<4;i++)k.in(x,0,z,()=>{for(const u of [-.4,0,.4])k.box(gold,u*A,y1+Y(.20),A*.80,.05,.10,.02,{b:0,rx:-.72})},{ry:i*PI/2})
+  // Four metres of it: the shaft no higher than the fence, the dial a metre across, then the roof in two steps.
+  const a=back?.40:.50,x=side*(w+.10+a),stone=painted(0xb4a688,{wear:.1,rough:.75}),q=print(site,'shaft'),d=print(site,'clock'),tile=print(site,'tiles'),open=print(site,'louvre'),S=a/.50,Y=(y:number)=>y*S
+  k.box(stone,x,Y(.05),z,2*a+.10,Y(.10),2*a+.10,{b:.006});frustum(k,q,x,z,a,Y(.10),a*.985,Y(1.52));k.box(stone,x,Y(1.545),z,2*a+.11,Y(.055),2*a+.11,{b:.008});const y0=Y(1.57),y1=y0+2.04*a;frustum(k,d,x,z,a*1.03,y0,a*1.03,y1)
+  k.box(stone,x,y1+Y(.025),z,2*a*1.13,Y(.055),2*a*1.13,{b:.008});frustum(k,open,x,z,a*.99,y1+Y(.05),a*.99,y1+Y(.20));k.box(stone,x,y1+Y(.215),z,2*a*1.09,Y(.03),2*a*1.09,{b:0});const c=y1+Y(.23)
+  for(const s of [-1,1])for(const t of [-1,1])k.turn(stone,[[.040*S,0],[.040*S,.17*S],[.055*S,.18*S],[.0,.36*S]],x+s*a*1.03,y1+Y(.05),z+t*a*1.03,{n:4,ry:PI/4});frustum(k,tile,x,z,a*.96,c,a*.52,c+Y(.50))
+  k.box(stone,x,c+Y(.515),z,a*1.14,Y(.03),a*1.14,{b:0});frustum(k,open,x,z,a*.47,c+Y(.53),a*.47,c+Y(.69));k.box(gold,x,c+Y(.705),z,a*1.08,Y(.025),a*1.08,{b:0});frustum(k,tile,x,z,a*.50,c+Y(.715),.015,c+Y(1.42))
+  k.rod(gold,[x,c+Y(1.40),z],[x,c+Y(1.62),z],.011,.004,5);k.ball(gold,x,c+Y(1.46),z,.028*S,low?5:9);if(!low)for(const s of [-1,1])for(const t of [-1,1])k.turn(gold,[[.014,0],[.014,.08],[0,.17]],x+s*a*.50,c+Y(.71),z+t*a*.50,{n:4})
  }else{
   const x=side*(w+.42),n=low?8:16;k.box(green,side*(w+.05),.86,z,.10,1.72,.12,{b:.006});k.turn(green,[[.24,0],[.24,.06],[.17,.12],[.15,.40],[.19,.46],[.10,.56],[.075,1.0],[.10,1.06],[.07,1.12],[.055,1.34],[.09,1.40],[.05,1.46]],x,0,z,{n});k.turn(gold,[[.105,1.045],[.108,1.06],[.105,1.075]],x,0,z,{n})
-  const lamp_=M('glaze',0xf1ead2,{rough:.3,glow:.25});for(const [u,y] of [[0,1.52],[-.24,1.30],[.24,1.30]] as const){if(u)k.bar(green,arc(x+u/2,y+.02,Math.abs(u)/2,.12,PI,2*PI,low?4:9),z,.03,.03);k.turn(lamp_,[[.045,0],[.085,.17],[.0,.175]],x+u,y,z,{n:6});k.turn(green,[[.10,.17],[.07,.23],[.03,.26],[.02,.32],[0,.36]],x+u,y,z,{n:6})}
-  skid(o,.05,0x3f6a50,.96,.11)
+  const lamp_=M('glaze',0xb9b7a4,{rough:.22});for(const [u,y] of [[0,1.52],[-.24,1.30],[.24,1.30]] as const){if(u)k.bar(green,arc(x+u/2,y+.02,Math.abs(u)/2,.12,PI,2*PI,low?4:9),z,.03,.03);k.turn(lamp_,[[.045,0],[.085,.17],[.0,.175]],x+u,y,z,{n:6});k.turn(green,[[.10,.17],[.07,.23],[.03,.26],[.02,.32],[0,.36]],x+u,y,z,{n:6})}
+  skid(o,.05,0x2b483d,.96,.11)
  }
- cups(o,side>0?0xd8c89c:0x3f6a50,1.64);pins(o,1.72)
+ cups(o,side>0?0xc9bd9e:0x2b483d,1.64);pins(o,1.72)
 }
-const bridge=(k:Craft,_s:number,w:number,F:number)=>{const m=painted(0x4a7a5c,{wear:.28,rough:.4}),W=w-.02,h=F-.02,n=k.low?7:18,top=h-.10,p:P2[]=[[-W,.02],...arc(0,.02,W-.12,top-.06,PI,0,n),[W,.02],[W,h-.05],[-W,h-.05]],holes:P2[][]=[];for(let i=0;i<(k.low?0:9);i++)for(const s of [-1,1]){const x=s*W*(.98-.055*(i+1)*1.02),y=.02+(top-.06)*sqrt_(1-(x/(W-.12))**2),g=h-.10-y;if(g>.10)holes.push(arc(x,y+g/2,min(.055,g*.32),min(.055,g*.32),0,2*PI-.8,7))}
- k.cut(m,turned(p),0,.06,{b:0,holes});k.box(m,0,h-.03,0,2*W,.05,.12,{b:.005});if(!k.low)for(let i=0;i<13;i++)k.ball(m,(i-6)*W/6.6,h+.004,0,.014,5)}
+// The bridge: a flat arch of cast iron, a parapet of quatrefoils along it, ribs that fill the corners.
+const bridge=(k:Craft,_s:number,w:number,F:number)=>{const m=painted(0x6f9478,{wear:.30,rough:.46}),W=w-.02,h=F-.02,n=k.low?7:20,rise_=h-.26,p:P2[]=[[-W,.02],...arc(0,.02,W-.10,rise_,PI,0,n),[W,.02],[W,h-.03],[-W,h-.03]],holes:P2[][]=[],N=k.low?9:21
+ for(let i=0;i<N;i++){const x=((i+.5)/N*2-1)*(W-.05);holes.push(k.low?arc(x,h-.125,.052,.052,0,2*PI-1.3,4):Array.from({length:16},(_,j)=>{const a=j/16*2*PI,r=.036+.020*Math.abs(cos(a*2));return [x+r*cos(a),h-.125+r*sin(a)] as P2}))}
+ if(!k.low)for(const s of [-1,1])for(let i=0;i<4;i++){const x=s*(W-.07-.155*i),y=.02+rise_*sqrt_(1-(x/(W-.10))**2),t=h-.23;if(t-y<.07)continue;const e=min(.055,(t-y)*.42);holes.push(Array.from({length:10},(_,j)=>{const a=j/10*2*PI;return [x+e*cos(a),y+(t-y)/2+.01+min(.12,(t-y)*.40)*sin(a)] as P2}))}
+ k.cut(m,turned(p),0,.05,{b:0,holes});k.box(m,0,h-.012,0,2*W,.036,.10,{b:.005});k.box(m,0,h-.215,0,2*W,.022,.075,{b:0});if(!k.low)k.bar(m,arc(0,.02,W-.085,rise_+.015,PI,0,n),0,.028,.078)}
 // A rose of the county of Lancaster, sawn along its petals, a pale one below it.
 function rose(o:Wing){
  const {k,side,w,z,site,low}=o,W=.92,H=1.70,n=low?1:2,cx=.05+W*.55,lob=(x:number,y:number,R:number,a0:number,a1:number,m:number)=>Array.from({length:m*n+1},(_,i)=>{const a=a0+(a1-a0)*i/(m*n),q=R*(.94+.06*Math.abs(sin(a*3.5)));return [x+q*cos(a),y+q*sin(a)] as P2}),Y=(t:number)=>.10+(H-.10)*(1-t)

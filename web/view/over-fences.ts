@@ -52,7 +52,8 @@ export const ring={...arc,
  falls:[1.1,.04],  // and seconds that its way down takes, and how much later than the back rail it begins. It used to stay up for a second and look down
                  // on him as he galloped off, with the horizon at a fifth of the picture: that was a step up and no hop
  hold:2,sag:16, // in a double it dips between the two as far as the distance lets it, by a hand after one stride and by a metre after two. On a line of four strides it comes all the way down
- aside:[.8,5],middle:.65, // it keeps a part of its place beside him, so that he does not cover the next fence
+ aside:[.8,5],middle:.75, // it keeps a part of its place beside him, so that he does not cover the next fence
+ narrow:[2.4,3.4,.95], // between a fence as narrow as the first and one as wide as the second it gives up more of it, this much at the narrowest: there the wings stand close
  force:12.9,
  quick:.3,       // metres higher that it aims where he gallops at a fence: it has less time there, and would still be on its way up over the rail
  follows:0,      // of his own rise, so much it goes up with him
@@ -63,13 +64,13 @@ export const ring={...arc,
  feet:[1.05,.052],// metres that his hind feet are behind him, and the share of the picture that stays free below them where he lands
  helmet:[2.62,1.36], // metres that his helmet is above the ground, and how much of the rise of the horse he goes up: he stands in the stirrups
  water:.05,      // metres that it comes nearer at an open water, which he gallops to and jumps long and flat
- closes:[-3.5,.5,7,13], // over this stretch, from so many metres that the horse is past the first rail to so many, and back again, his feet count and how near it comes:
- slips:[.05,.05],  // metres that it may hang nearer than its place behind him, however much he slows down for a high fence, and further
+ closes:[-9,-5,7,13], // over this stretch, from so many metres that the horse is past the first rail to so many, and back again, his feet count and how near it comes:
+ slips:[0,.05],  // metres that it may hang nearer than its place behind him, however much he slows down for a high fence, and further
  leaves:[1.5,4,7,13], // over this stretch he gallops off from the landing,
  next:20,        // where the next fence is not nearer than this, or the lens would come close in the last stride before it,
  runs:.9,        // and where he gets further ahead than that the lens hurries after him, by so many metres at the most
  lands:[.1,.03],// radians that it looks down and metres that it stays back for each metre that the rail raises it, or his feet would leave the picture just when he lands
- opens:3.8       // degrees that the lens opens while he is in the air, for each metre of it
+ opens:2.6       // degrees that the lens opens while he is in the air, for each metre of it
 }
 // Neither speed nor force jumps at the ends of this step.
 const step=(t:number)=>{t=clip(t);return t*t*t*(t*(t*6-15)+10)}
@@ -157,9 +158,9 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
  // together never push harder than the force. Apart they came to twice as much, because he lands just when the lens goes over the rail.
  // Answers with the metres to rise, the share of the way up and that of the way to the middle, from 0 to 1.
  let last=-1,share=0,speed=0,top=0,asked=-9,taken=-1,since=-99,lift=0,climb=0,goalWas=0,slopeWas=0,fresh=true
- const inside=new Spring(),nearing=new Spring(),leaving=new Spring(),flatter=new Spring(),coming=new Spring(),going=new Spring(),apart=new Spring()
+ const inside=new Spring(),nearing=new Spring(),leaving=new Spring(),flatter=new Spring(),coming=new Spring(),going=new Spring(),apart=new Spring(),squeezed=new Spring()
  return (x:number,v:number,hx:number,hv:number,height:number,next:number,time:number,pace=9,late=0,jolt=0)=>{
-  let open=1,sum=0,high=0,beside=1,weight=0,tall=0,outside=1,away=1,left=1,flat=0
+  let open=1,sum=0,high=0,beside=1,weight=0,tall=0,outside=1,away=1,left=1,flat=0,tight=0
   const add=(share:number,lift:number)=>{open*=1-share;sum+=share;high+=share*lift},rise=(top:number,drop=0)=>soft(Math.max(0,top+own.clear+extra-height),own.most+drop)
   const now=next<0?-9:turn[next]
   // Who stands before a fence or steps back from it needs no lens above him: after a refusal one
@@ -186,7 +187,8 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
      const there=(at:number,[a,b,c,d]:number[],deep:number)=>step((at-a)/(b-a))*(1-step((at-deep-c)/(d-c))),by=goes*(1-step(room/own.out))
      for(const f of line.list){away*=1-by*there(at-f.at,ring.closes,f.deep);if(!line.list.some(o=>o.at>f.at&&o.at-f.at-f.deep<ring.next))left*=1-by*there(at-f.at,ring.leaves,f.deep);if(gates[f.gate].k===2)flat=Math.max(flat,by*there(at-f.at,ring.closes,f.deep))}
     }
-    outside*=1-goes*stays*inward(line,at-own.behind-late)*(1-step(room/own.out))
+    const inner=goes*stays*inward(line,at-own.behind-late)*(1-step(room/own.out));outside*=1-inner
+    if(course.mode!==2)tight=Math.max(tight,inner*(1-step((2*half-ring.narrow[0])/(ring.narrow[1]-ring.narrow[0]))))
     return {share:goes*stays*way(line,at-own.behind-late,long,Math.min(8,Math.max(4,going.x)))*(1-step(room/own.out)),up}
    })
    const top=Math.max(0,...all.map(q=>q.share));if(!top)continue
@@ -205,7 +207,7 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
   // A spring without overshoot. After a cut it is where it belongs at once.
   const dt=time-last,goal=1-beside;last=time
   // When the ride asks for the next fence the lines change at once, the lens doesn't.
-  const middle=inside.track(1-outside,dt<0||dt>.55?0:dt,14),near=nearing.track(1-away,dt<0||dt>.55?0:dt,8),gone=leaving.track(1-left,dt<0||dt>.55?0:dt,8),water=flatter.track(flat,dt<0||dt>.55?0:dt,8)
+  const middle=inside.track(1-outside,dt<0||dt>.55?0:dt,14),much=squeezed.track(tight,dt<0||dt>.55?0:dt,14),near=nearing.track(1-away,dt<0||dt>.55?0:dt,8),gone=leaving.track(1-left,dt<0||dt>.55?0:dt,8),water=flatter.track(flat,dt<0||dt>.55?0:dt,8)
   if(weight)top=tall/weight
   if(dt<0||dt>.55){share=goal;speed=0}
   else{const e=Math.exp(-own.calmly*dt),d=share-goal,m=(speed+own.calmly*d)*dt;share=goal+(d+m)*e;speed=(speed-own.calmly*m)*e}
@@ -228,7 +230,7 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
   goalWas=want
   // Over a pole in the ring there is nothing to look down on, so it does not fall back either.
   // Coming down fast it goes a few centimetres too far and back up, for a lens that stops at once is a jerk.
-  return {lift:Math.max(-.35,lift-own_),share:apart.track(sum>0?(1-open)*(course.mode===2?1:clip(high/sum/1.1)):0,dt<0||dt>.55?0:dt,24),middle,near,gone,water}
+  return {lift:Math.max(-.35,lift-own_),share:apart.track(sum>0?(1-open)*(course.mode===2?1:clip(high/sum/1.1)):0,dt<0||dt>.55?0:dt,24),middle,over:ring.middle*middle+(ring.narrow[2]-ring.middle)*much,near,gone,water}
  }
 }
 // Lift the lens by so much and keep the pair as large, and nearly where it was in the frame.
