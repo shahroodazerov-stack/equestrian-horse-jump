@@ -234,12 +234,12 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field
  return made.wave
 }
 // Species that have a built form for the lens. Shrubs and palms keep their pictures.
-const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|poplar|olive|small|gum|giant|thicket|hazel|briar|azalea|cypress[2-6]|roman|palm3)/
+const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|poplar|olive|small|gum|giant|thicket|hazel|briar|azalea|cypress[2-6]|roman|monterey|abele|palm3)/
 // Broad trees in every dress: a leaf has two or three times as much green as blue, bark has not, so it keeps its own
 // colour. A dye that makes orange leaves green made their stems violet.
 const twoTone=(name:string)=>/^(maple|oak|beech|birch|poplar)/.test(name)
 const petals=(name:string)=>name.startsWith('cherry')
-const lit=(name:string)=>name.startsWith('spruce4')?'.80':name.startsWith('spruce')?'.44':petals(name)?'vec3(.98,.86,.90)':/^(stone|roman|fir|pine|spruce|cypress)/.test(name)?'.32':/^olive[23]/.test(name)?'.38':/^(giant[2-7]|palm3)/.test(name)?'1.15':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85'
+const lit=(name:string)=>name.startsWith('spruce4')?'.80':name.startsWith('spruce')?'.44':petals(name)?'vec3(.98,.86,.90)':/^(stone|roman|fir|pine|spruce|cypress|monterey)/.test(name)?'.32':/^olive[23]/.test(name)?'.38':/^(giant[2-7]|palm3)/.test(name)?'1.15':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85'
 // Bark is brown and dark, or pale and almost without colour as on a palm or a birch. A bright leaf in autumn has colour, and
 // where petals are white there is no telling.
 const barked=(name:string)=>`float barkOf(vec3 b){float hi=max(b.r,max(b.g,b.b)),lo=min(b.r,min(b.g,b.b));return max(smoothstep(.96,1.06,b.r/max(b.g,.002))*(1.-smoothstep(.17,.23,b.r)),${petals(name)||name.startsWith('blossom')?'0.':'smoothstep(.44,.32,(hi-lo)/max(hi,.001))'});}\n`
