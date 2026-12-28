@@ -113,7 +113,7 @@ function grandstand(s:Stage){
   flank(b,-half,-1,[[-.6,y+.7],[-1.5,y+.8],[z1,top+.9],[z1-.02,top]],-18,wall)}
  b.slab(linen,0,y-.35,-.72,2*half,1.3,.08,'b')
  // Behind the last row the band with the letters of the place, then white rooms with a long window.
- b.slab(paint('render',0x1f2a45),0,top+1.05,z1-.35,2*half,.95,.2,'b');{const f=print.face('rds-row',2048,64,(c,W,Hh)=>{c.fillStyle='#1d2845';c.fillRect(0,0,W,Hh);c.fillStyle='#dfe3ea';c.font=`600 ${Hh*.62}px Besley,Georgia,serif`;c.textBaseline='middle';c.textAlign='center';for(let i=0;i<22;i++)c.fillText('RDS',W*(i+.5)/22,Hh*.54)});for(const x of [-30,30])print.board(x,top+1.05,z1-.23,59.8,.8,f)}
+ b.slab(paint('render',0x1f2a45),0,top+1.05,z1-.35,2*half,.95,.2,'b');{const f=print.face('rds-row',2048,64,(c,W,Hh)=>{c.fillStyle='#1d2845';c.fillRect(0,0,W,Hh);c.fillStyle='#dfe3ea';c.font=`600 ${Hh*.62}px Besley,Georgia,serif`;c.textBaseline='middle';c.textAlign='center';for(let i=0;i<14;i++)c.fillText('RDS',W*(i+.5)/14,Hh*.54)});for(const x of [-30,30])print.board(x,top+1.05,z1-.23,59.8,.8,f)}
  b.slab(white,0,top+1.6,z1-3.3,2*half,3.6,5.6,'kt');for(const [a,c] of [[-58,-24],[-18,-5.5],[9,30],[33,57]] as const)lounge(k,{x0:a,x1:c,y:top+1.75,h:1.35,z:z1-.42,bay:1.9,frame:'steel',colour:0xdfe0dc})
  b.slab(paint('render',0x23272b),1.8,top+2.5,z1+.2,13.5,1.9,1.6,'');{const w=13,n=7;for(let i=0;i<n;i++)clear(k.glass,1.8-w/2+(i+.5)*w/n,top+2.5,z1+1.02,w/n-.08,1.4)}
  // The cloth. High at the lawn, low at the back; between two frames it hangs, and its edge draws in.

@@ -242,16 +242,17 @@ export class Leaves{
   const D=v.set(...d).normalize().clone(),X=new T.Vector3(D.z,0,-D.x);if(X.lengthSq()<1e-4)X.set(1,0,0);X.normalize().applyAxisAngle(D,roll);const Y=w.crossVectors(D,X).multiplyScalar(s/2).clone();X.multiplyScalar(s/2)
   this.strip(name,[{p:new T.Vector3(x-Y.x,y-Y.y,z-Y.z),x:X,t:0},{p:new T.Vector3(x+Y.x,y+Y.y,z+Y.z),x:X,t:1}],o)
  }
- // One single head cut out of its sprig, a shallow cup of six corners that looks along `d`: what lies on a carpet of bedding plants.
+ // One single head cut out of its sprig, six corners round a middle, that looks along `d`: what lies on a carpet of bedding plants.
  head(name:Sprig,x:number,y:number,z:number,d:P3,r:number,o:Card={}){
   const own=heads[name]!,[cx,cy,cr]=own[(this.r()*own.length)|0],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,n=o.n??d
   q.setFromUnitVectors(v.set(0,0,1),w.set(...d).normalize())
-  for(let k=0;k<6;k++){
-   const a=k*PI/3,X=cos(a),Y=sin(a);v.set(r*X*1.08,r*Y*1.08,k%2?r*.16:-r*.16).applyQuaternion(q);this.pos.push(x+v.x,y+v.y,z+v.z);v.set(X,Y,0).applyQuaternion(q)
-   this.nor.push(n[0]+v.x*.6,n[1]+v.y*.6,n[2]+v.z*.6);this.uv.push((X0+(cx+cr*1.08*cos(turn+a))*S0)/wide,1-(Y0+(cy+cr*1.08*sin(turn+a))*S0)/high);this.col.push(c.r,c.g,c.b);this.leaf.push(ao,o.sway??.25,1,o.dull??0)
-  }
-  for(let k=1;k<5;k++)this.idx.push(base,base+k,base+k+1)
-  if(this.casts)this.cast.push(base,base+2,base+4)
+  // Balls bulge towards the eye, trumpets sink.
+  const deep=name==='petunias'?-.18:.55,put=(X:number,Y:number,h:number,f:number)=>{
+   v.set(r*X*1.08,r*Y*1.08,r*h).applyQuaternion(q);this.pos.push(x+v.x,y+v.y,z+v.z);v.set(X,Y,h>0?.35:.6).applyQuaternion(q);this.nor.push(n[0]*.6+v.x*.7,n[1]*.6+v.y*.7,n[2]*.6+v.z*.7)
+   const u=X*cos(turn)-Y*sin(turn),w_=X*sin(turn)+Y*cos(turn);this.uv.push((X0+(cx+cr*1.08*u)*S0)/wide,1-(Y0+(cy+cr*1.08*w_)*S0)/high);this.col.push(c.r,c.g,c.b);this.leaf.push(ao*f,o.sway??.25,1,o.dull??0)}
+  put(0,0,deep,1);for(let k=0;k<6;k++)put(cos(k*PI/3),sin(k*PI/3),k%2?.06:-.06,deep>0?.78:1)
+  for(let k=0;k<6;k++)this.idx.push(base,base+1+k,base+1+(k+1)%6)
+  if(this.casts)this.cast.push(base+1,base+3,base+5)
  }
  // One large leaf. It leaves its stalk at `rise`, hangs by `droop` and is folded along the rib.
  folded(name:Sprig,x:number,y:number,z:number,yaw:number,rise:number,len:number,width:number,droop:number,fold:number,o:Card={}){

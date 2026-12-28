@@ -252,6 +252,18 @@ function gardens(s:Stage):NonNullable<Built['things']>{
    for(const [x,z,yaw] of [[-30.4,-12.6,.2],[-31.6,-11.4,.31]] as const)b.pipe(paint('timber',0x7b6a53),[[x-3.0*cos(yaw),.32,z+3.0*sin(yaw)],[x+3.0*cos(yaw),.3,z-3.0*sin(yaw)]],.25,low?7:12,.23,true)
    for(const [x,z,q] of [[-37.6,-14.5,.55],[-38,-17.4,.8],[-24.2,-20.4,.7],[-23.4,-27.2,.5]] as const)g.dome(x,z,q,q*1.5)
    stand(pond.slice(0,6),1.2,1.1);stand([[-31,-37],[-31,-28],[-31,-19],[-34,-32],[-28,-32]],4,.5)}}
+ // The open water before the stand at the gate, and a red wall that waits beside it: both are on the plan of the builder
+ // every year, whether the course of the day jumps them or not.
+ {const [x,z]=[-12.5,45] as Corner,r=(a:number,c:number):Corner[]=>[[x-a,z-c],[x+a,z-c],[x+a,z+c],[x-a,z+c]]
+  if(free(r(2.2,4.4),2.8)){
+   pavement(k,r(1.62,2.35),'render',0xd9d8ce,.028);pavement(k,r(1.45,2.18),'render',0x3f7fae,.036);pavement(k,r(1.45,2.18),'glass',0x5b93b4,.052);b.slab(paint('timber',0xe9e8e2),x-1.78,.05,z,.12,.10,4.5);b.slab(paint('timber',0xe9e8e2),x+1.78,.04,z,.10,.08,4.5)
+   for(const e of [-1,1])for(const [dx,dz,q,h,t] of [[-1.25,3.1,.72,1.25,0],[-.1,3.35,.86,1.5,0],[1.15,3.05,.66,1.1,1],[-.75,4.05,.55,.85,1],[.65,4.1,.6,.95,0]] as const)g.dome(x+dx*(e>0?1:-1)+.1*e,z+e*dz,q,h,{tint:t?0xc98a6e:undefined})
+   stand([[x,z-3.4],[x,z+3.4],[x,z-1.2],[x,z+1.2]],1.9,1.4)}
+  const [u,v]=[3,50.5],bricks=paint('render',0xa8322b),cap=paint('timber',0xe6e2d8)
+  if(free([[u,v-3.2],[u,v],[u,v+3.2]],2.6)){
+   for(let i=0;i<4;i++)b.slab(bricks,u+.012*sin(i*2.3),.46,v-1.95+1.3*i,.42,.92,1.28);for(let i=0;i<4;i++)b.slab(cap,u+.02*sin(i*3.1),.97,v-1.95+1.3*i,.5,.10,1.27)
+   for(const e of [-1,1]){b.slab(bricks,u,.68,v+e*2.95,.62,1.36,.62);b.slab(cap,u,1.40,v+e*2.95,.72,.09,.72)}
+   stand([[u,v-2],[u,v],[u,v+2]],.9,1.3)}}
  // Four low beds in the shape of a leaf round an empty middle: box a foot high, bedding plants in it.
  {const c:Corner=[-30,25],leaves=[[-4.4,-6,-.62],[6,-3.3,.55],[-6.2,4.4,.6],[3.8,6.3,-.55]] as const
   if(free(leaves.map(l=>[c[0]+l[0],c[1]+l[1]] as Corner),3.2)&&free([c],4))for(const [x,z,turn] of leaves){

@@ -8,7 +8,7 @@ import {Leaves,type Sprig} from '../planters-leaves'
 import {comeTo} from '../wear'
 const {hypot,atan2,round,max,PI,sin,cos,sqrt}=Math
 // The leaves that belong to a flower, where they are not those of the row.
-const leaves:Partial<Record<Sprig,Sprig>>={lavenders:'lavender',hydrangeas:'broad',roses:'rose',petunias:'rhodo',dahlias:'rose',marigolds:'moss',salvia:'rose'}
+const leaves:Partial<Record<Sprig,Sprig>>={lavenders:'lavender',hydrangeas:'broad',roses:'rose',petunias:'rhodo',dahlias:'rose',marigolds:'feather',salvia:'rose'}
 // Half as wide as one head is, in metres.
 const sizes:Partial<Record<Sprig,number>>={marigolds:.034,geraniums:.046,petunias:.040,dahlias:.050,hydrangeas:.085,roses:.044,rhodos:.06}
 const leafy=[0xffffff,0xe4f0d2,0xd2dcc4].map(c=>new T.Color(c))
@@ -44,7 +44,7 @@ export function garden(site:number,low:boolean,seed=1){
     const u=.5+.5*sin(X*1.3+2.2*sin(Z*.8))*cos(Z*1.7-X*.4),of=Math.min(tints.length-1,Math.floor(u*tints.length)),c=tints[of],kind=typeof o.flower==='string'?o.flower:o.flower[of%o.flower.length],h=o.h*(.78+.4*l.r()),R=gap*.62,a0=6.3*l.r()
     // One plant is a cushion: leaves that look outward and up, darker towards the soil, and the heads just out of them.
     const leaf=leaves[kind]??o.leaf,small=leaf==='geranium'?.62:.74
-    if(leaf==='lavender')l.tuft(leaf,X,y+.02,Z,o.s*1.1,h*.72,low?2:3,{ao:.8})
+    if(leaf==='lavender'||leaf==='feather')l.tuft(leaf,X,y+.02,Z,o.s*(leaf==='feather'?1.25:1.1),h*(leaf==='feather'?.95:.72),low?2:leaf==='feather'?4:3,{ao:.85})
     else for(let j=0,m=low?2:8;j<m;j++){const a=a0+j*2.39996,up=j?.35+.6*l.r():1.4,q=j?R*(.45+.65*l.r()):0,s=o.s*(low?1.3:small)*(.8+.35*l.r());D[0]=cos(a);D[1]=up;D[2]=sin(a)
      l.face(leaf,X+q*cos(a),y+h*(j?.18+.52*l.r():.72),Z+q*sin(a),D,s,6.3*l.r(),{ao:j?.50+.34*l.r():.88,n:[D[0]*.5,.85,D[2]*.5],sway:.2,tint:leafy[(i+j)%3]})}
     const spike=kind==='salvia'||kind==='lavenders'
