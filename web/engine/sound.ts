@@ -18,10 +18,13 @@ export function packSound(e:Engine,pcm:Float32Array,steps:number,quiet:number):P
  const all=new Uint8Array(bytes);let at=0;for(const f of found){all.set(f,at);at+=f.length}
  return {bytes:all,length:pcm.length,steps}
 }
-export function unpackSound(e:Engine,p:Packed,out:Float32Array){
- const b=room(e),from=16+4*piece;let at=0;b.u32.fill(0,0,4)
+// Piece by piece: whoever has other work to do in between may do it.
+export function* unpacking(e:Engine,p:Packed,out:Float32Array):Generator<undefined,void>{
+ const b=room(e),from=16+4*piece,past=new Uint32Array(4);let at=0
  for(let i=0;i<p.length;i+=piece){
-  const n=Math.min(piece,p.length-i),some=p.bytes.subarray(at,at+most);b.u8.set(some,from)
-  at+=e.x.eq_sound_unpack(b.at+from,some.length,1/p.steps,b.at,b.at+16,n);out.set(b.f32.subarray(4,4+n),i)
+  if(i)yield
+  const n=Math.min(piece,p.length-i),some=p.bytes.subarray(at,at+most);b.u8.set(some,from);b.u32.set(past)
+  at+=e.x.eq_sound_unpack(b.at+from,some.length,1/p.steps,b.at,b.at+16,n);out.set(b.f32.subarray(4,4+n),i);past.set(b.u32.subarray(0,4))
  }
 }
+export function unpackSound(e:Engine,p:Packed,out:Float32Array){for(const _ of unpacking(e,p,out));}
