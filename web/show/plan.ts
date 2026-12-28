@@ -10,12 +10,13 @@ const {sin,cos,min,max,abs,hypot,round,floor,ceil,PI}=Math
 // A map of the free metres round every point, up to four of them: the fences with
 // their wings, the boards, and whatever else stands there.
 export type Free=(x:number,y:number)=>number
-const W=179,H=239,most=4
+const most=4
 export function chart(c:Course,things:readonly {x:number,z:number,r:number}[]=[]):Free{
- const m=new Float32Array(W*H),f=floorOf(c)
- for(let j=0;j<H;j++)for(let i=0;i<W;i++)m[j*W+i]=f.outline?min(most,inside(f,i/2-44.5,59.5-j/2)-1.3):min(most,f.half-.3-abs(i/2-44.5),j/2-59.5+f.south-.4,f.north-.4-(j/2-59.5))
+ // A ring that is longer or wider than a field has a map as large as itself: at Vejer the last fences stand a hundred metres up it.
+ const f=floorOf(c),X=max(44.5,ceil(f.half+1)+.5),W=4*X+1,H=2*(59.5+max(59.5,ceil(f.north+1)+.5))+1,m=new Float32Array(W*H)
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++)m[j*W+i]=f.outline?min(most,inside(f,i/2-X,59.5-j/2)-1.3):min(most,f.half-.3-abs(i/2-X),j/2-59.5+f.south-.4,f.north-.4-(j/2-59.5))
  const put=(x:number,y:number,reach:number,from:(x:number,y:number)=>number)=>{
-  for(let j=max(0,ceil((y-reach+59.5)*2));j<H&&j/2-59.5<=y+reach;j++)for(let i=max(0,ceil((x-reach+44.5)*2));i<W&&i/2-44.5<=x+reach;i++){const d=from(i/2-44.5,j/2-59.5);if(d<m[j*W+i])m[j*W+i]=d}
+  for(let j=max(0,ceil((y-reach+59.5)*2));j<H&&j/2-59.5<=y+reach;j++)for(let i=max(0,ceil((x-reach+X)*2));i<W&&i/2-X<=x+reach;i++){const d=from(i/2-X,j/2-59.5);if(d<m[j*W+i])m[j*W+i]=d}
  }
  for(const t of things)put(t.x,-t.z,t.r+most,(x,y)=>hypot(x-t.x,y+t.z)-t.r)
  for(const g of c.g)if(g.k){
@@ -23,7 +24,7 @@ export function chart(c:Course,things:readonly {x:number,z:number,r:number}[]=[]
   put(x0,y0,hypot(g.l/2,half)+most,(x,y)=>{const a=abs((x-x0)*g.d[0]+(y-y0)*g.d[1])-g.l/2,s=abs((x-x0)*g.d[1]-(y-y0)*g.d[0])-half;return a>0&&s>0?hypot(a,s):max(a,s)})
  }
  return (x,y)=>{
-  const u=(x+44.5)*2,v=(y+59.5)*2;if(!(u>=0&&v>=0&&u<W-1&&v<H-1))return -1
+  const u=(x+X)*2,v=(y+59.5)*2;if(!(u>=0&&v>=0&&u<W-1&&v<H-1))return -1
   const i=u|0,j=v|0,a=u-i,b=v-j,k=j*W+i
   return (m[k]*(1-a)+m[k+1]*a)*(1-b)+(m[k+W]*(1-a)+m[k+W+1]*a)*b
  }
@@ -86,10 +87,13 @@ export const home:Wish={long:42,tight:d=>d<1?1/15:d<2.5?1/10:1/7.4,like:2.4,leas
 // In a narrow hall a finish may lie eleven metres before the boards. There he is taken back at
 // once and comes round in less than six metres.
 const short:Wish={...home,tight:d=>d<1?1/12:d<2?1/8:1/5.8,like:2,sharp:7.4/5.8}
+// Where even that ends at the boards, as on the quay at Monaco, he turns once more as soon as he trots, after ten metres.
+const snug:Wish={...short,tight:d=>d<1?1/12:d<2?1/8:d<10?1/5.8:1/4.4,like:1.8,sharp:7.4/4.4}
 // `wide` is what he may leave the way by, and `tight` says that it is the short one.
 export function after(free:Free,x:number,y:number,a:number,many=1,wide=0):{list:Way[],tight:boolean}{
  const near=(x:number,y:number)=>free(x,y)-wide,list=ways(near,x,y,a,home,many);if(list[0].room+wide>home.least)return {list,tight:false}
- const other=ways(near,x,y,a,short,many),tight=other[0].room>list[0].room;return {list:tight?other:list,tight}
+ const other=ways(near,x,y,a,short,many),tight=other[0].room>list[0].room,best=tight?other:list;if(best[0].room+wide>1.4)return {list:best,tight}
+ const last=ways(near,x,y,a,snug,many);return last[0].room>best[0].room?{list:last,tight:true}:{list:best,tight}
 }
 
 // --- The lane --------------------------------------------------------------------
@@ -100,7 +104,7 @@ export type Side=1|-1
 export type Lane={way:P[],room:number,side:Side}
 const inner=8,fine=.2,turn=9
 export function lane(free:Free,side:Side,f=floorAt()):Lane{
- const outer=f.half-2.6,like=f.half-5,first=side>0?13-f.south:f.north-13,n=round((outer-inner)/fine)+1,m=f.north+f.south-25,cost=new Float64Array(n*m),from=new Int8Array(n*m)
+ const outer=f.half-2.6,like=f.half-5,first=side>0?13-f.south:f.north-13,n=round((outer-inner)/fine)+1,m=floor(f.north+f.south-25),cost=new Float64Array(n*m),from=new Int8Array(n*m)
  const x=(i:number)=>side*(inner+i*fine),v=(j:number)=>first+side*j
  for(let j=0;j<m;j++)for(let i=0;i<n;i++){
   const space=min(3,free(x(i),v(j))),own=5*max(0,2.6-space)**2+60*max(0,1.7-space)**2+.006*(inner+i*fine-like)**2
