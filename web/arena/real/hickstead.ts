@@ -281,7 +281,7 @@ const tree=(x:number,z:number,h:number,i:number,w=.68,name?:string):Plant=>({kin
 const trees:Plant[]=[
  // In the ring: three maples at the corner by the gate, the weeping birches before the open stand, a thorn by the bank.
  tree(-33.6,30.4,9.6,1,.66,'maple1+'),tree(-28.2,28.4,8.4,2,.7,'maple2+'),tree(-30.6,33.6,7.6,3,.66,'maple1+'),
- tree(17.4,-101.4,12.6,4,.5,'birch1+'),tree(21.6,-96.4,11.4,5,.52,'birch1+'),tree(14.4,-97.2,10.2,6,.5,'birch1+'),tree(23.4,-91,9.2,7,.54,'birch1+'),tree(17.2,-90.4,8.6,8,.52,'birch1+'),tree(-49.6,-81.6,5.6,9,.8,'birch1+'),
+ ...[tree(17.4,-101.4,12.6,4,.40,'birch1+'),tree(21.6,-96.4,11.4,5,.42,'birch1+'),tree(14.4,-97.2,10.2,6,.40,'birch1+'),tree(23.4,-91,9.2,7,.44,'birch1+'),tree(17.2,-90.4,8.6,8,.42,'birch1+')].map(t=>({...t,tint:.62*t.tint!})),tree(-49.6,-81.6,5.6,9,.8,'birch1+'),
  // Behind the houses and the terrace.
  ...[[93,-56,16],[101,-44,15],[106,-60,17],[82,-29,11],[92,-15,14],[105,-12,12],[88,-86,13],[108,16,17],[103,-30,14],[97,-72,15],[112,-46,16],[116,0,17],[100,34,13],[112,40,16],[90,54,14],[96,66,15],[86,80,13],[104,84,16],[122,-26,18],[124,24,18]].map(([x,z,h],i)=>tree(x,z,h,i+20)),
  // Two copper beeches between the gate and the bent stand.

@@ -128,13 +128,15 @@ function tent(s:Stage){
  end('Two storeys')
 }
 // ---- what stands on the meadow all year: the Derby wall, the ditch beside it, hedges, the water, the planks ----
-const slope=(z:number)=>3.05*ease(-57.4,-49.6,z)*(1-ease(-39.2,-33.4,z))
+// Down towards the start it is as steep as a flight of stairs, fifty degrees, with the edge trodden round.
+const descent=(z:number)=>{const t=min(1,max(0,(z+39.3)/2.9));return 1-.72*t-.28*t*t*(3-2*t)}
+const slope=(z:number)=>3.05*ease(-57.4,-49.6,z)*descent(z)
 function meadow(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things']>{
- const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',wild:.26,mown:0,bare:0x86705a,long:.9,scar:[28.1,-36.1,2.7,4.3]}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2})
+ const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',wild:.26,mown:0,bare:0x86705a,long:.9,scar:[28.1,-37.5,2.6,2.9]}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2})
  // The wall: a back of grass one climbs, a flat top, and three metres of bare earth to slide down towards the start.
- {const h=(x:number,z:number)=>{const u=abs(x-28),side=1-ease(5.6,8.2,u);return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)};mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:low?20:46,nz:low?24:64,h,name:'Derby wall'})
+ {const h=(x:number,z:number)=>{const u=abs(x-28),side=1-ease(5.6,8.2,u);return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)};mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:low?20:46,nz:low?32:96,h,name:'Derby wall'})
   // Bushes down both sides, cut to follow the slope. A white rail on the top and crossed flags at the edge.
-  for(const e of [-1,1])g.bank(Array.from({length:low?9:17},(_,i)=>{const q=i/(low?8:16),z=-56.8+24*q,h=slope(z);return [28+e*(6.75+.12*sin(q*9+e)),z,-.08,2.3+.3*sin(q*5+e),1.25+.86*h+.05*sin(q*14)] as const}),{loose:1.4})
+  for(const e of [-1,1])g.bank(Array.from({length:low?13:33},(_,i)=>{const q=i/(low?12:32),z=-56.8+24*q,h=slope(z);return [28+e*(6.75+.12*sin(q*9+e)),z,-.08,2.3+.3*sin(q*5+e),1.25+.86*h+.05*sin(q*14)] as const}),{loose:1.4})
   const f=new Face(b,28,3.0,-48.6,0);for(const u of [-4.2,-1.4,1.4,4.2])f.box(W,u-.07,u+.07,-.2,1.05,-.07,.07,'b');for(const v of [.42,.9])f.box(W,-4.3,4.3,v,v+.12,.05,.11,'');for(const [e,c] of [[-1,0xc4262e],[1,0xf2f1ec]] as const){const x=28+e*3.6;b.pipe(W,[[x,2.9,-39.3],[x+e*.25,5.2,-39.2]],.03,5);b.leaf(paint('canvas',c),[x+e*.2,4.7,-39.2],[x+e*.75,4.78,-39.2],[x+e*.8,5.16,-39.2],[x+e*.25,5.12,-39.2])}
   things.push({x:28,z:-50,r:8.6,h:3.6},{x:28,z:-41,r:8.6,h:3.6})}
  // The hollow beside it: a long rail on each side, a ditch between two low ones in the middle, box at the corners.
