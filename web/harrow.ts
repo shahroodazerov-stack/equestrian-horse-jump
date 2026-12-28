@@ -37,6 +37,8 @@ const undo:Record<string,number[]>={
  glass:[1.13,1.09,1.02],
  doha:[0.69,0.83,1.31],
  hall:[1.42,1.83,2.79],
+ // The lamps over these rings are white.
+ bercy:[1,1,1],
  london:[0.84,0.87,1.06],
  versailles:[0.97,1.00,1.15],
  wellington:[1.07,1.11,1.26],
@@ -52,7 +54,7 @@ const undo:Record<string,number[]>={
  alula:[.90,1.05,1.40]
 }
 // How much of the colour of the sand is the light of the place. Undefined where nothing is taken back.
-export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as number[]|undefined
+export const dyed=(site:number)=>undo[stops[site].place??stops[site].hall??stops[site].scene] as number[]|undefined
 // Where the earth of a country has a colour of its own, the ring has it too: the yellow
 // marl of Andalusian bullrings, dark volcanic sand round Tokyo, crushed brick, tezontle,
 // honey-coloured sandstone. As it looks in the finished picture, in sRGB.

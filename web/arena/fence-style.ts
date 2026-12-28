@@ -1,5 +1,6 @@
 // Which fence stands where, what hangs in it and how many poles it has. No drawing here, so that the
 // physics of the poles (web/physics) can ask the same question.
+import {stops} from '../../content/circuit'
 import type {Course,Gate} from '../../content/courses'
 import {apart,palette} from './fence-colours'
 import {risingHere,risingPoles} from '../../content/home-fence'
@@ -174,7 +175,7 @@ export function design(c:Course,g:Gate):Design|undefined{
 }
 function designToday(c:Course,g:Gate):Design|undefined{
  if(g.k!==1||c.mode===2)return
- const site=c.circuit?.site??0
+ const at=c.circuit?.site??0,site=stops[at]?.was??at
  if(!site&&g!==c.g.find(a=>a.k===1))return
  if(!site)return {site,v:0,name:identity(0).fence,num:g.num,part:g.part,kind:'sign',wing:'S',make:0,...shape(0,'sign',g.h,g.l,1)}
  const first=c.g.find(a=>a.k===1)!,own=unload(c,site).get(g.num)??{kind:'poles' as Kind,wing:'o' as Wing,make:0,hue:0},level=g.h-(g.l?.11:0)

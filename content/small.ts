@@ -12,7 +12,11 @@ const field:Floor={half:44,north:59,south:59,gate:-30}
 export const drawn=(gate:number,outline:readonly Corner[]):Floor=>({half:Math.max(...outline.map(p=>Math.abs(p[0])))-1,north:-Math.min(...outline.map(p=>p[1]))-1,south:59,gate,outline})
 // A hall is as large as it is. In the great nave a horse has 44 by 100 m, a field
 // has 88 by 118. The gate end stays where every ring has it, the others come nearer.
-export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
+// Bercy, measured in a photo of the Grand Prix of 2 December 2026: 37 by 75 m from board to board, both ends
+// rounded. The horses come in at the left corner of the gate end, on the slant. There the rail is straight,
+// because the gate side lies on z 60.
+const bercy=drawn(-13.4,[[-17.2,60],[-18.5,57.6],[-18.5,-6],[-18,-10.2],[-16.3,-13.6],[-13.4,-14.9],[-8.5,-15.1],[-4.3,-15.1],[0,-15.6],[3.9,-16.1],[10.3,-10.4],[14.9,-4.7],[16.5,-1.8],[16.9,3],[17.3,30],[17.6,49],[17,53.4],[15,56.8],[12,59.2],[9,60]])
+export const floors:Record<number,Floor>={32:bercy,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
@@ -22,13 +26,13 @@ export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??
 // drawn for the real size of such a ring has its number plus 200.
 // A ring that is larger than a field has room for every course that was ever drawn for one.
 const roomy=(f:Floor)=>!!f.outline&&f.half>=field.half&&f.north>=field.north
-const halls=[5,8]
+const halls=[5,8,32]
 const own=(id:string,at:number)=>{const six=/^bars\d+(n\d\d)?/.exec(id);return six?!!six[1]:(halls.includes(at)?/^[a-z]+[12]\d\d(?!\d)/:/^[a-z]+2\d\d(?!\d)/).test(id)}
 export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&&!c.home?c.circuit?.site:undefined;return floorAt(at!==undefined&&(roomy(floorAt(at))||own(c!.id,at))?at:undefined)}
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it.
-const elsewhere:Record<number,number>={5:12,8:15},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={5:12,8:15,32:5},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c

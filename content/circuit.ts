@@ -3,7 +3,7 @@ import {world} from './world'
 import {finals} from './masters'
 import {variant} from './classes'
 import {tour} from './tour'
-import {dash,drawnAt,nightsAt} from './drawn'
+import {dashesAt,drawnAt,drawnLists,nightsAt} from './drawn'
 import {opened} from './opening'
 import {Course,ring,schooling} from './courses'
 import {grounds,type Ground} from './grounds'
@@ -12,7 +12,9 @@ import type {Conditions} from '../web/light/conditions'
 // Where the first ten really stand. Two of them are halls. See docs/arenas.md.
 const open={open:true},terrace={open:true,stand:'terrace'}
 // Stable order in stored replays. Every stop uses the same 90 × 120 m rideable footprint.
-type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean}&Partial<Ground>
+// `hall` names the settings of a hall that is built as it really is (web/arena/places.ts). `was` is the
+// venue of the same show before it moved: its rounds stay in the game, and they are shown where they were ridden.
+type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean,hall?:string,was?:number}&Partial<Ground>
 export const stops:Stop[]=[
  {city:'Athens',name:'Markopoulo',scene:'athens',seat:0x62b4ce,trim:0x0865ac,gold:0xffc044,light:'Attica sun',sand:false,place:'athens',region:'attica',murk:1.35,flag:'athens',sides:[{},{},{},{stand:'markopoulo'}]},
  {city:'Aachen',name:'Hauptstadion',scene:'cable',screen:{x:-43,y:5.6,z:-84},seat:0x2a55b8,trim:0x174c44,gold:0xd2b366,light:'Summer noon',sand:false,place:'aachen',region:'soers',murk:1.7,flag:'cable',sides:[{},{stand:'soers'},{},{stand:'soers'}]},
@@ -25,13 +27,15 @@ export const stops:Stop[]=[
  {city:'Geneva',name:'Palexpo',scene:'hall',seat:0x456491,trim:0x193265,gold:0xe54445,light:'Indoor final',sand:true,screen:{x:-19,y:9.1,z:-42.2}},
  {city:'London',name:'Royal Hospital',scene:'royal',seat:0x495976,trim:0x152853,gold:0xc2a56a,light:'London summer',sand:true,place:'london',region:'chelsea',murk:1.9,flag:'royal',sky:13,screen:{x:-37,y:.2,z:-67},sides:[open,{roof:'canopy'},{},terrace]},
  // Built from surveys of the real places. See tools/assets/places.
- ...grounds
+ ...grounds,
+ // The hall in Bercy as it is set up for the Horse Grand Prix of Paris. It took the place of the Grand Palais.
+ {city:'Paris',name:'Accor Arena',scene:'hall',hall:'bercy',real:true,was:5,like:5,seat:0x33363b,trim:0x121315,gold:0xc8371f,light:'Indoor final',sand:true,footing:[216,204,184]}
 ]
 // Footing, turf and acoustics of a newer venue follow one of the first ten.
 export const like=(site:number)=>stops[site].like??site
 // How the atlas of venues is divided in the menu. Some belong twice.
 export const zones:[string,number[]][]=[
- ['Europe',[0,1,3,4,5,8,9,10,11,12,13,14,15,16,17,18,31]],
+ ['Europe',[0,1,3,4,32,8,9,10,11,12,13,14,15,16,17,18,31]],
  ['Americas',[2,19,20,21,22,23]],
  ['Asia & Pacific',[7,24,25,26,27]],
  ['Coast & beach',[6,13,18,20,23,28,29,30]]
@@ -60,12 +64,14 @@ const later=[0,2,3,4,6,7,9,10,11,12,13,14,15,16,17,18,19,20,22,23,24,25,26,27,28
 // All that a venue has offered, one after the other: the last list is that of today. A career keeps what it
 // has ridden (web/career/laid.ts), so a list that was once in the game stays here.
 export function groundsAt(site:number):Course[][]{
- const first=formerly(site),now=coursesAt(site),list=[first,...(later.includes(site)?[kinder(site)]:[]),now]
+ const was=stops[site]?.was;if(was!==undefined)return [...groundsAt(was),...drawnLists(site)]
+ const first=formerly(site),list=[first,...(later.includes(site)?[kinder(site)]:[]),...drawnLists(site)]
  return list.filter((l,k)=>!k||l.some((c,i)=>c!==list[k-1][i]))
 }
 // What a venue offered before its own courses were drawn or began more kindly. In a ring that has become
 // smaller since then nobody can ride them again, but a saved ride still finds them.
 export function formerly(site:number):Course[]{
+ site=stops[site]?.was??site
  if(site>=finals.length)return [...world[site-finals.length].courses,...tracks]
  return [finals[site],tour[site][1],tour[site][0],challenges[site],...tracks]
 }
@@ -82,7 +88,7 @@ export const firstHour=(site:number):Hour=>byEvening.includes(stops[site]?.place
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
 const named=(id:string,list:readonly Course[])=>list.find(c=>c.id===id)??variant(id,list)
-export const courseAt=(site:number,id:string)=>named(id,coursesAt(site))??named(id,[dash(site),...nightsAt(site)].flatMap(c=>c??[]))??named(id,formerly(site))??(later.includes(site)?named(id,kinder(site)):undefined)
+export const courseAt=(site:number,id:string):Course|undefined=>named(id,coursesAt(site))??named(id,[...dashesAt(site),...nightsAt(site),...drawnLists(site).flat()])??(stops[site]?.was!==undefined?courseAt(stops[site].was!,id):named(id,formerly(site))??(later.includes(site)?named(id,kinder(site)):undefined))
 // What the time of a ride is. Doha was a night class before there was a choice, so there the night is
 // what an old ride has without a word, and everywhere else the day.
 const plain=(site:number):Hour=>stops[site].scene==='crescent'?'night':'day'

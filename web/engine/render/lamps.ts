@@ -103,6 +103,9 @@ export class LampRig extends T.RectAreaLight{
   e.render_lamps_move(this.place,slot,lamp?1:0)
   this.touch(0,3);if(lamp){const at=l.lampAt+4*(l.lamps-l.movers+slot);this.touch(at,at+4)}
  }
+ // The directional lights of the place end at the edge of this part: half its width, how far it goes to the far
+ // end and how far to the gate, in metres from the middle. For a show in a hall, where the stands are dark.
+ within(half:number,north:number,south:number){this.color.setRGB(half,north,south);this.intensity=1}
  // Before each picture of its scene.
  bind(gl:WebGL2RenderingContext){
   if(!this.place||gl!==card?.gl)return

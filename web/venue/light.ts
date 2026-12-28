@@ -8,13 +8,18 @@ import {bankAxis} from '../floodlights'
 import {fordLight} from '../ford'
 import {fieldTrees} from '../groves'
 import {fieldLight} from '../stadium-light'
+import type {Show} from '../arena/real/rig'
+import {lampRig} from '../engine/render/lamps'
+import {hallLight} from '../hall-light'
 import {bank,nightfall} from '../light/nightfall'
 import {veilOf} from '../light/places'
 import {highFrom,softRadius} from '../sun-shadow'
 import {followSun} from '../sun'
 import {illumination} from './illumination'
 type Measured=ReturnType<typeof lightVenue>|undefined
-export function venueLight(sc:T.Scene,c:Course,o:{measured:Measured,light:ReturnType<typeof illumination>,sand:boolean,low:boolean,rich:boolean,fords:{ford?:T.MeshStandardMaterial}[],finish?:()=>void}){
+export function venueLight(sc:T.Scene,c:Course,o:{measured:Measured,light:ReturnType<typeof illumination>,sand:boolean,low:boolean,rich:boolean,fords:{ford?:T.MeshStandardMaterial}[],finish?:()=>void,show?:Show}){
+ if(o.show)return showLight(sc,o.show,o)
+
  const {measured,light}=o
  // Separate hard summer sun from cooler diffuse light. Limit the
  // adjustment to the three open-air midday rings.
@@ -57,4 +62,18 @@ export function venueLight(sc:T.Scene,c:Course,o:{measured:Measured,light:Return
   if(far.radius<highFrom)far.radius=highFrom+Math.min(9,2.2*veil*far.mapSize.x/(far.camera.right-far.camera.left))
  }
  return {main,sun}
+}
+// A hall in a show: as many lamps as hang there, and one shadow for all of them that ends with the ring.
+function showLight(sc:T.Scene,show:Show,o:{low:boolean,rich:boolean,finish?:()=>void}){
+ const {key,fill}=show,from=new T.Vector3(...key.from).normalize(),main=new T.DirectionalLight(key.colour??0xffffff,key.power)
+ const ring=show.ring??[18,37],rig=lampRig(sc,show.lamps,{ground:show.ground,ring})
+ if(key.ring)rig?.within(...key.ring)
+ sc.add(main,main.target,new T.HemisphereLight(fill.sky,fill.ground,fill.power))
+ sc.environment=hallLight(false);sc.environmentIntensity=show.mirror??.1
+ sc.userData.exposure=show.exposure
+ o.finish?.()
+ sc.fog=new T.FogExp2(show.fog?.colour??0x050507,show.fog?.density??.0012)
+ main.castShadow=true;main.shadow.mapSize.setScalar(o.low?512:o.rich?3072:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
+ main.shadow.intensity=key.shadow??.6;main.shadow.radius=o.low?2:6;main.shadow.normalBias=.012;main.shadow.bias=-.00019
+ return {main,sun:followSun(main,31,from.multiplyScalar(44))}
 }

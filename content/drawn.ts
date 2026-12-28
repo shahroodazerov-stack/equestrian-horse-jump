@@ -76,13 +76,18 @@ export function draw(d:Design,p:Drawn,every?:number):Course|undefined{
 }
 // The courses of a venue that has its own: Grand Prix, speed class, classic and derby.
 // The number in their ids is 100 more than that of the venue, so that the courses
-// which stood there before keep theirs, and with it every ride on them.
-export const isDrawn=(c:Pick<Course,'id'>)=>/^[a-z]+1\d\d(?!\d)/.test(c.id)
-const made=new Map<number,Course[]>()
-export function drawnAt(site:number):Course[]|undefined{
- const had=made.get(site),list=designs[site];if(had||!list?.some(d=>!small.test(d.id)))return had
- const out=list.filter(d=>!small.test(d.id)).map(lay);made.set(site,out);return out
+// which stood there before keep theirs, and with it every ride on them. It is 200 more for
+// those that were drawn when the ring got the size it really has.
+export const isDrawn=(c:Pick<Course,'id'>)=>/^[a-z]+[12]\d\d(?!\d)/.test(c.id)
+const hundred=(id:string)=>Math.floor(Number(/\d+/.exec(id)![0])/100)
+const made=new Map<number,Course[][]>()
+// All of them, the oldest list first. Only the last one is offered.
+export function drawnLists(site:number):readonly Course[][]{
+ let had=made.get(site);if(had)return had
+ const list=(designs[site]??[]).filter(d=>!small.test(d.id))
+ had=[...new Set(list.map(d=>hundred(d.id)))].sort().map(n=>list.filter(d=>hundred(d.id)===n).map(lay));made.set(site,had);return had
 }
+export const drawnAt=(site:number):Course[]|undefined=>drawnLists(site).at(-1)
 const small=/^(?:masters\d+s|dash\d+|nights?\d+)$/
 function lay(d:Design){const p=(plans as unknown as Record<string,Drawn>)[d.id],c=p&&draw(d,p);if(!c)throw Error('No plan for '+d.id);return c}
 // The short course of a venue, to be ridden again and again: every turn has a safe
@@ -103,5 +108,7 @@ export function dash(site:number):Course|undefined{
  const had=quick.get(site),d=designs[site]?.find(q=>q.id.startsWith('dash'));if(had||!d)return had
  const c=lay(d);quick.set(site,c);return c
 }
+// Where the ring changed its size there is an older one as well. The new one stands first in the list.
+export const dashesAt=(site:number):readonly Course[]=>(designs[site]??[]).filter(q=>q.id.startsWith('dash')).map((q,i)=>i?drawnAlone(q.id)!:dash(site)!)
 // The Small Grand Prix that belongs to one of them, if it has a ground plan of its own.
 export function drawnSunday(c:Pick<Course,'id'>):Course|undefined{const d=isDrawn(c)?designs[Number(/\d+/.exec(c.id)![0])%100]?.find(q=>q.id===c.id+'s'&&small.test(q.id)):undefined;return d&&lay(d)}

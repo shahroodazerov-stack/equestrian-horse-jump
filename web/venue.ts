@@ -121,7 +121,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  const bed=border||home||c.mode===1?yield* ringSoil(sc,ring,performanceMode,light.sun,moves?c:undefined,ground&&(()=>ground.or(()=>paintGround(ask!)))):undefined,grass=bed?.turf
  yield
  const measured=lit&&photo?lightVenue(sc,c,photo,performanceMode,cinematic):undefined
- const {main,sun}=venueLight(sc,c,{measured,light,sand:!!court,low:performanceMode,rich:cinematic,fords:obs,finish:()=>open?.finish()})
+ const {main,sun}=venueLight(sc,c,{measured,light,sand:!!court,low:performanceMode,rich:cinematic,fords:obs,finish:()=>open?.finish(),show:arena&&'show' in arena?arena.show:undefined})
  home?.lit()
  yield
  const waves=c.mode===2?wakes():undefined

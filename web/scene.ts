@@ -196,7 +196,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    const pickup=marks&&deposit(actor.film,!!land.court,c.circuit?.site??0,c.home)
    trackHorn=pickup&&marks?tick=>pickup(marks,tick):undefined
    if(!land.distant&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
-   if(c.night&&(c.mode===0||c.mode===3)){
+   if(c.night&&(c.mode===0||c.mode===3)&&!sc.userData.lampRig){
     const room=stops[c.circuit?.site??0].scene
     if(room==='athens'||room==='hall')banks=crosslight(sc,actor,light,undefined,room==='hall')
    }
