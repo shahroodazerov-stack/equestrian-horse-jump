@@ -144,4 +144,67 @@ EQ_TEST(only_the_wing_that_was_hit_moves) {
   turnWings(built, {}, moves + 1, 0, whole);
   EXPECT(std::memcmp(whole, built, sizeof built) == 0);
 }
+EQ_TEST(grass_grows_beside_the_way_and_not_on_it) {
+  ScratchScope s;
+  constexpr u32 roots = 300, nx = 41, nz = 41;
+  Random r(12);
+  Span<f32> pattern = s.make<f32>(4 * roots), metres = s.make<f32>(nx * nz), out = s.make<f32>(4 * 4000);
+  for (u32 i = 0; i < roots; i++) pattern[4 * i] = r.between(0, 4), pattern[4 * i + 1] = r.between(0, 4), pattern[4 * i + 2] = f32(i) / roots, pattern[4 * i + 3] = r.unit();
+  // The way runs along x = 50.
+  for (u32 j = 0; j < nz; j++)
+    for (u32 i = 0; i < nx; i++) metres[j * nx + i] = abs(f32(i) * 2.5f - 50);
+  const WayMap way{metres.data, nx, nz, 0, 0, 2.5f};
+  const GrassSquare squares[] = {{48, 40, 1, .3f, 0, roots, 1}, {48, 80, 1, .3f, 0, roots, 1}, {12, 80, .5f, .9f, 100, 200, 0}};
+  const u32 n = growGrass(squares, pattern, way, 50, 42, out);
+  u32 near = 0, far = 0, beside = 0;
+  for (u32 i = 0; i < n; i++) {
+    const f32 *p = &out[4 * i];
+    EXPECT(p[3] >= 0 && p[3] < 1);
+    if (p[0] < 20) {
+      beside++;
+      EXPECT(p[2] < .5f);
+    } else if (p[1] < 60)
+      near++;
+    else
+      far++;
+  }
+  // All of them around the camera, none that the hooves have trodden far away: the square lies within 3 m of the way.
+  EXPECT(near == roots && far == 0 && beside == 50);
+  EXPECT(growGrass(squares, pattern, way, 50, 42, Span<f32>{out.data, 28}) == 7);
+  SAME_BITS("stage.grass", hash64(out.data, 16 * usize(n), kHashStart));
+}
+EQ_TEST(rows_in_sight_like_one_after_the_other) {
+  Random r(77);
+  u32 missing = 0, counted = 0;
+  for (u32 turn = 0; turn < 400; turn++) {
+    f32 balls[4 * 37];
+    const u32 count = 1 + r.below(37), front = r.below(count + 2);
+    for (u32 i = 0; i < count; i++) balls[4 * i] = r.between(-60, 60), balls[4 * i + 1] = r.between(0, 5), balls[4 * i + 2] = r.between(-60, 60), balls[4 * i + 3] = r.between(.1f, 3);
+    RowView v;
+    // Walls of a box around some place, turned about y.
+    const SinCos a = sincos(r.between(0, 6));
+    const f32 n[6][3] = {{a.cos, 0, a.sin}, {-a.cos, 0, -a.sin}, {-a.sin, 0, a.cos}, {a.sin, 0, -a.cos}, {0, 1, 0}, {0, -1, 0}};
+    for (u32 k = 0; k < 6; k++) {
+      for (u32 c = 0; c < 3; c++) v.planes[4 * k + c] = n[k][c];
+      v.planes[4 * k + 3] = r.between(2, 45), v.reach[k] = turn % 2 ? r.between(0, .8f) : 0.f;
+    }
+    u32 near = 0;
+    bool lost = false;
+    for (u32 i = 0; i < count; i++) {
+      const f32* b = balls + 4 * i;
+      f32 least = 1e30f;
+      for (u32 k = 0; k < 6; k++) {
+        const f32* p = v.planes + 4 * k;
+        least = min(least, p[0] * b[0] + p[1] * b[1] + (p[2] * b[2] + p[3]) + (2 * b[3] + 3) * v.reach[k]);
+      }
+      const f32 depth = least + b[3];
+      lost |= depth > 0 && i >= front;
+      near += depth > -1.2f;
+    }
+    const u32 got = rowsInSight({balls, 4 * usize(count)}, front, v, 1.2f);
+    EXPECT(got == (lost ? kRowMissing : near));
+    lost ? missing++ : counted++;
+  }
+  EXPECT(missing > 30 && counted > 30);
+}
 }  // namespace eq::stage
