@@ -36,7 +36,7 @@ export function loadTack(){
  })
 }
 // Breastplate, martingale and their buckles ride on the muscles of shoulder and breast.
-// rim: how far the front edge of the saddle cloth lies above the shoulder that swings back under it, in metres. Further ahead
+// rim: a little air, how far the front edge of the saddle cloth lies above the shoulder that swings back under it, in metres. Further ahead
 // everything lies close again.
 function onSkin(m:T.Material,work:Float32Array|undefined,built:boolean,rim=0,bend?:Float32Array,flesh?:{hind:Float32Array,hindSize:T.Vector2}){
  if(!work)return m
@@ -242,13 +242,15 @@ export function saddlery(horse:T.SkinnedMesh,k:Kit){
  // How well powder clings to each.
  // What lies on the muscles moves with them. The cloth did not, and at the take-off the shoulder came through its white edge in dashes.
  const lies=new Set<Part>(['leather','metal','cloth','rope','fleece'])
+ const fleshy=new Set<Part>(['leather','metal','cloth','rope'])
  const clings:Partial<Record<Part,number>>={leather:.35,metal:.15,cloth:1,fleece:.8,boot:.5,wrap:1,rope:.8}
  for(const [part,{geometry}] of parts){
   if(part==='knit'&&o.bonnet==='none')continue
   const own=pick(geometry,worn),g=own&&part==='knit'?capOn(own,horse.geometry):own
   if(!g)continue
-  if(part==='leather'||part==='metal')Object.assign(g.userData,{hangs:hanging(geometry),breast:onBreast(geometry)})
-  const skin=horse.material as T.Material,film=filmOf(skin),built=!!horse.geometry.attributes.rest,plain=make[part](),stuff=film&&clings[part]!==undefined?dirty(plain as T.MeshStandardMaterial,film.dirt,built?'rest':'position',clings[part]!,!k.low&&worked[part]?{pars:wornPars,body:worked[part]!,uniforms:{wornHair:{value:film.hair},wornWork:{value:film.motion}}}:undefined):plain,m=new T.SkinnedMesh(g,lies.has(part)?onSkin(stuff,workOf(skin),built,part==='leather'||part==='metal'?.013:part==='fleece'?0:.011,film?.bend,part==='leather'||part==='metal'?film:undefined):built?withRest(stuff):stuff)
+  if(part==='leather'||part==='metal')g.userData.hangs=hanging(geometry)
+  if(fleshy.has(part))g.userData.breast=onBreast(geometry)
+  const skin=horse.material as T.Material,film=filmOf(skin),built=!!horse.geometry.attributes.rest,plain=make[part](),stuff=film&&clings[part]!==undefined?dirty(plain as T.MeshStandardMaterial,film.dirt,built?'rest':'position',clings[part]!,!k.low&&worked[part]?{pars:wornPars,body:worked[part]!,uniforms:{wornHair:{value:film.hair},wornWork:{value:film.motion}}}:undefined):plain,m=new T.SkinnedMesh(g,lies.has(part)?onSkin(stuff,workOf(skin),built,part==='leather'||part==='metal'?.007:part==='fleece'?0:.007,film?.bend,fleshy.has(part)?film:undefined):built?withRest(stuff):stuff)
   m.name='Tack '+part;m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false
   m.castShadow=m.receiveShadow=true
   root.add(m)
