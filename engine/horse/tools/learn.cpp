@@ -32,7 +32,13 @@ struct Lesson {
   float fence = 0, at = 0;               // m high, and when he is let go at it
   float shove = 0;                       // m/s, every second and a half, from another side each time
   float rises = -1;                      // a rider: how far he stands in the stirrups. -1: none
+  float slope = 0;                       // m up for each metre to the north
+  float dives = 0;                       // rad/s that his nose goes down all at once, every second and a half
 };
+void hill(const void* self, f32, f32 z, Turf& t) {
+  const float s = *static_cast<const float*>(self);
+  t.height = -s * z, t.normal = normalize(Vec3{0, 1, s});
+}
 std::vector<Lesson> gaits = {
     {"walk", 8, {{0, Gait::Walk, 1.7f, 0}}, 0, 0, .25f},
     {"trot in a turn", 8, {{0, Gait::Trot, 3, .2f}}, 0, 0, .25f},
@@ -50,6 +56,12 @@ std::vector<Lesson> gallops = {
     {"slow gallop", 8, {{0, Gait::Gallop, 9.5f, 0}}, 0, 0, .25f},
     {"gallop", 8, {{0, Gait::Gallop, 10.3f, 0}}, 0, 0, .25f},
     {"fast gallop", 8, {{0, Gait::Gallop, 11.3f, 0}}, 0, 0, .25f},
+    {"gallop, tight turn", 8, {{0, Gait::Gallop, 10, .2f}}, 0, 0, 0},
+    {"gallop, tight turn, left", 8, {{0, Gait::Gallop, 11, -.2f}}, 0, 0, 0},
+    {"gallop downhill, turning", 8, {{0, Gait::Gallop, 9.5f, .15f}}, 0, 0, 0, -1, -.04f},
+    {"gallop downhill", 8, {{0, Gait::Gallop, 10.5f, 0}}, 0, 0, 0, -1, -.05f, .5f},
+    {"gallop uphill, left", 8, {{0, Gait::Gallop, 10, -.12f}}, 0, 0, 0, -1, .05f},
+    {"gallop, stumbling", 8, {{0, Gait::Gallop, 9.5f, 0}}, 0, 0, 0, -1, 0, .8f},
     {"up to the gallop", 10, {{0, Gait::Canter, 6, -.2f}, {3, Gait::Gallop, 11, 0}}},
     {"down again", 8, {{0, Gait::Gallop, 10.5f, 0}, {2.5f, Gait::Canter, 5.5f, .15f}}}};
 std::vector<Lesson> jumps = {
@@ -91,8 +103,10 @@ Mark run(const Lesson& l, const Anatomy& a, const RiderAnatomy& ra, bool say) {
   o.wish.gait = l.way[0].gait, o.wish.speed = speed, o.turn = l.way[0].turn, o.wish.lead = o.turn < 0 ? -1 : 1;
   const auto run_ = [&] { return o.wish.gait == Gait::Gallop ? std::clamp((o.wish.speed - 7) / 6, 0.f, 1.f) : 0.f; };
   o.wish.run = run_();
+  const Ground ground{l.slope != 0 ? hill : nullptr, &l.slope, {}};
+  o.slope = l.slope * std::cos(o.yaw);
   if (o.wish.gait == Gait::Halt) place(b, a, 0, 0, 0, {});
-  else enter(room, b, a, o, 0, 0, {});
+  else enter(room, b, a, o, 0, 0, ground);
   // Up on a horse that already goes.
   if (rides) for (int k = 0; k < int(l.at * 120); k++) step(room, b, a, o, {}, kTick);
   if (rides) up.seat.rises = l.rises, up.seat.lean = .05f + .5f * l.rises, mount(r, ra, a, b.state, up.seat);
@@ -114,10 +128,15 @@ Mark run(const Lesson& l, const Anatomy& a, const RiderAnatomy& ra, bool say) {
       const float q = float(i / 180 % 4) * 1.57f + .5f;
       b.state.speed[0] += l.shove * std::sin(q), b.state.speed[2] += l.shove * std::cos(q);
     }
+    if (l.dives > 0 && i % 180 == 130) {
+      const Vec3 w = rotate(b.state.q, Vec3{1, 0, 0}) * -l.dives;
+      for (int k = 0; k < 3; k++) b.state.speed[3 + k] += w[k];
+    }
+    o.slope = l.slope * std::cos(o.yaw);
     o.fence = {};
     if (l.fence > 0 && s > l.at && !begun) o.fence.high = l.fence, o.fence.ahead = .01f;
     const Air was = b.leap.part;
-    step(room, b, a, o, {}, kTick, &t, rides ? &up : nullptr);
+    step(room, b, a, o, ground, kTick, &t, rides ? &up : nullptr);
     const float nose = std::asin(std::clamp(rotate(b.state.q, {0, 0, -1}).y, -1.f, 1.f)), roll = std::asin(std::clamp(rotate(b.state.q, {1, 0, 0}).y, -1.f, 1.f));
     const float tip = -std::sin(std::atan2(o.wish.speed * o.turn, 9.81f)), v = std::hypot(t.goes.x, t.goes.z);
     float load = 0;
@@ -131,7 +150,8 @@ Mark run(const Lesson& l, const Anatomy& a, const RiderAnatomy& ra, bool say) {
     double c = 30 * (roll - tip) * (roll - tip) * (flies ? .3 : 1) + (load > 15000 ? (load - 15000) / 15000 : 0) + .8 * t.strain * (flies ? .3 : 1);
     if (!flies) {
       const float miss = std::hypot(t.goes.x - o.wish.speed * std::sin(o.yaw), t.goes.z + o.wish.speed * std::cos(o.yaw));
-      c += .35 * std::max(0.f, miss - (l.way.size() > 1 || l.fence > 0 ? .4f : 0.f)) + 15 * nose * nose + .3 * std::min(t.off, 2.f);
+      const float climbs = std::atan(o.slope);
+      c += .35 * std::max(0.f, miss - (l.way.size() > 1 || l.fence > 0 ? .4f : 0.f)) + 15 * (nose - climbs) * (nose - climbs) + .3 * std::min(t.off, 2.f);
       if (l.way.back().gait == Gait::Halt && s > l.secs - 1.5f && b.gait != Gait::Halt) c += .5;
     } else {
       place(a.model, b.state, w);
@@ -154,8 +174,9 @@ Mark run(const Lesson& l, const Anatomy& a, const RiderAnatomy& ra, bool say) {
       c += .3 * (!r.foot[0] + !r.foot[1]) + std::max(0.f, r.seat - 1900) / 3000 + std::max(0.f, r.bit[0] + r.bit[1] - 90) / 500;
     }
     cost += std::min(c, 3.) * kTick;
-    if (b.state.p.y < .8f || !(b.state.p.y < 3) || std::fabs(roll - tip) > .6f || std::fabs(nose) > .8f) {
-      why = b.state.p.y < .8f ? "low" : std::fabs(roll - tip) > .6f ? "tipped to the side" : nose < 0 ? "over his nose" : "nose up", down = true;
+    const float high = b.state.p.y + l.slope * b.state.p.z;
+    if (high < .8f || !(high < 3) || std::fabs(roll - tip) > .6f || std::fabs(nose) > .8f) {
+      why = high < .8f ? "low" : std::fabs(roll - tip) > .6f ? "tipped to the side" : nose < 0 ? "over his nose" : "nose up", down = true;
       break;
     }
   }
@@ -297,7 +318,7 @@ Lesson another(Lesson l, const std::string& what, std::mt19937& dice) {
   } else {
     const float by = any(.93f, 1.07f), aside = any(-.05f, .05f);
     for (Turn& t : l.way) t.speed *= by, t.turn += t.gait == Gait::Halt ? 0.f : aside;
-    l.shove *= any(0, 1.8f);
+    l.shove *= any(0, 1.8f), l.slope *= any(-.3f, 1.4f), l.dives *= any(0, 1.6f);
     if (l.rises >= 0 && l.at > 0) l.at = any(0, 1.2f);
     if (l.rises >= 0) l.rises = std::clamp(l.rises + any(-.15f, .15f), 0.f, 1.f);
   }

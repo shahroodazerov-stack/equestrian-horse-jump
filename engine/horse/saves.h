@@ -1,0 +1,36 @@
+#pragma once
+#include "horse/body.h"
+
+// A stumble that is not decided yet. The riding goes on by its own rules, and beside it this body takes the same blow at the
+// same moment of the same stride. For a second or two he looks for his feet. Either he finds them, and the riding only has
+// to know what it cost him, or he goes down, and then the riding goes down with him.
+//
+// He knows nothing of the place. He begins at nought, looks ahead and gets a plane under him, so the answer hangs on
+// the blow alone and is the same on every machine.
+namespace eq::horse {
+struct Blow {
+  Gait gait = Gait::Canter;
+  f32 speed = 5.6f, turn = 0, slope = 0, phase = 0;   // of the riding at this moment: m/s, rad/s to the right, m up a metre
+  i32 lead = 1;
+  f32 grip = .9f;
+  u32 leg = kLeftFore;         // what it hits, and
+  f32 back = 0;                // N s against his way, as soon as that hoof is in the air
+  f32 dives = 0, tips = 0;     // rad/s: his nose down, his right side down
+};
+enum class Ends : u8 { Open, Saved, Fell };
+struct Save {
+  Body body;
+  Turf turf;
+  f32 slope = 0, t = 0, yaw = 0, calm = 0;
+  f32 back = 0;                // N s that are still to come
+  u32 leg = 0;
+  i32 lead = 1;
+  Ends ends = Ends::Saved;     // nothing is the matter
+  f32 pace = 0;                // m/s that he goes now
+};
+void trips(Room& room, Save& s, const Anatomy& a, const Blow& blow);
+// `goes`: what the riding asks of him in this tick. Nothing happens once it is decided. He keeps his own time: the stride of
+// the riding is no longer his.
+struct Goes { f32 speed, turn; };
+Ends saves(Room& room, Save& s, const Anatomy& a, const Goes& goes, f32 dt);
+}  // namespace eq::horse
