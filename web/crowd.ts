@@ -56,7 +56,8 @@ export type Person={x:number,y:number,z:number,yaw:number,size:number,phase:numb
  // Somebody who was scanned from life (web/people/crowd-scans.ts), by name: what they do, wear and carry, the colour
  // of the shirt and of the trousers, and those of a cap. Without a colour the clothes are their own.
  scan?:ScanName,does?:Does,job?:string,wears?:Wear[],hat?:[number,number],top?:number,legs?:number}
-export type Role='loge'|'waiter'|'crew'|'lens'|'staff'|'tv'
+// The veterans are the old soldiers of the Royal Hospital in Chelsea, in scarlet.
+export type Role='loge'|'waiter'|'crew'|'lens'|'staff'|'tv'|'veteran'
 // Everyone placed while a venue is being built.
 export const roster:Person[]=[]
 // Put someone in the frame of an object that may itself be nested.

@@ -79,6 +79,9 @@ const bercy:Floor={close:true,...drawn(-13.4,[[-17.2,60],[-18.5,57.6],[-18.5,-6]
 const palexpo:Floor={close:true,...drawn(22.6,[[-21,60],[-27.5,53.4],[-27.5,-24.8],[-25.6,-27.4],[-18,-35],[17.8,-35],[25.4,-27.2],[27.5,-25.2],[27.5,57.2],[25.6,60]]),lane:14.5,
  stands:[[-1.9,-7.6,6.2],[2.8,-13.8,2.1],[-1.1,-14.1,1.9],[5,-7.8,1.7],[3.6,-3.3,1.7],[-1.9,-.4,2.1],[-7.8,-11.2,1.9],[-9.1,-8,1.5],[-8.9,-4.1,1.8],[5.4,-5,.9],
   [-2,-20.4,1.1],[-5,-19.2,1.6],[-9.4,-18.2,1.3],[-1.6,-17.3,1.6],[-4.8,-16.3,1.9],[-8.2,-15.2,1.9]]}
+// The South Grounds of the Royal Hospital in Chelsea, measured in a picture from the air of the show week in August: 78 by 47 m
+// of sand with square corners. The horses come in at the right end of the short side, past the judges.
+const southGrounds:Floor={close:true,...drawn(15.9,[[-23.65,60],[-23.65,-18.3],[23.65,-18.3],[23.65,60]])}
 // Doha, off the plans of the course builder for February 2026: 80 by 120 m in the open. The horses come in at the short
 // side, left of its middle. The two ponds in the corners, two beds and the cars in the other corners stay all week,
 // and so does the low stage for the winners in front of the seats of the judges.
@@ -122,7 +125,7 @@ export const floors:Record<number,Floor>={0:markopoulo,
  26:{half:39,north:59,south:59,gate:-30},
  // The village at AlUla: 45 by 120 m between boards as high as a rider's knee in the saddle. The horses come in from the wing on the left.
  27:{half:21.3,north:59,south:59,gate:-12},
- 1:hauptstadion,2:spruceMeadows,3:ballsbridge,4:siena,10:allEngland,11:etoile,12:ecuries,13:francoisAndre,14:kleinFlottbek,16:gruendenmoos,17:kralingseBos,32:bercy,18:heath,30:montenmedio,29:possolo,31:olimpica,6:quay,28:epi,5:{half:22,north:41,south:59,gate:-13},8:palexpo,7:alshaqab,19:wellington,20:miami,21:newyork,22:mexico,23:rio}
+ 1:hauptstadion,2:spruceMeadows,3:ballsbridge,4:siena,10:allEngland,11:etoile,12:ecuries,13:francoisAndre,14:kleinFlottbek,16:gruendenmoos,17:kralingseBos,32:bercy,18:heath,30:montenmedio,29:possolo,31:olimpica,6:quay,28:epi,9:southGrounds,5:{half:22,north:41,south:59,gate:-13},8:palexpo,7:alshaqab,19:wellington,20:miami,21:newyork,22:mexico,23:rio}
 // The ring that courses with the number of a hall plus 100 were drawn for, where it has got its real size since.
 const before:Record<number,Floor>={8:{half:25,north:31,south:59,gate:-16}}
 // Of a line of six bars that ends so far up a ring: where it stands across it, or nothing if no ring was ever as long.
@@ -137,7 +140,10 @@ export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??
 // real size has the number of the venue plus 300.
 // A ring that is larger than a field has room for every course that was ever drawn for one. The whole field has
 // to lie in it: Calgary is wider and longer, and has no corners.
-export const roomy=(f:Floor)=>!!f.outline&&[-1,1].every(a=>[-1,-.5,0,.5,1].every(b=>inside(f,a*field.half,b*field.north)>0&&inside(f,b*field.half,a*field.north)>0))
+// Asked for with every blade of a lawn, so once for each outline.
+const known=new WeakMap<object,boolean>()
+export const roomy=(f:Floor)=>{if(!f.outline)return false;let r=known.get(f.outline);if(r===undefined)known.set(f.outline,r=wide(f));return r}
+const wide=(f:Floor)=>[-1,1].every(a=>[-1,-.5,0,.5,1].every(b=>inside(f,a*field.half,b*field.north)>0&&inside(f,b*field.half,a*field.north)>0))
 const halls=[5]
 // How far up it six bars may stand: a whole number of two figures, because it stands in their name.
 // On a long lawn they stay where the people on both sides can see them.
@@ -158,7 +164,7 @@ export const standing:Record<number,readonly (readonly [x:number,z:number,r:numb
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it. The lawn of Falsterbo has its corners cut off: the courses of today stay clear of them, the first ones did not.
-const elsewhere:Record<number,number>={0:12,24:12,25:12,26:12,27:12,17:12,2:1,3:1,4:1,10:1,11:1,13:1,14:1,16:1,18:26,29:26,30:26,31:26,5:12,7:15,6:26,8:15,32:5,28:26,19:12,20:12,21:12,22:12,23:12},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={9:15,0:12,24:12,25:12,26:12,27:12,17:12,2:1,3:1,4:1,10:1,11:1,13:1,14:1,16:1,18:26,29:26,30:26,31:26,5:12,7:15,6:26,8:15,32:5,28:26,19:12,20:12,21:12,22:12,23:12},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)&&!(at.site===18&&/^[a-z]+1\d\d(?!\d)/.test(c.id))?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c
@@ -180,12 +186,23 @@ export const inside=(f:Floor,x:number,z:number)=>f.outline?within(f.outline,x,z)
 export const roomAt=(f:Floor,x:number,z:number)=>(f.isles??[]).reduce((m,[a,b,r])=>Math.min(m,Math.hypot(x-a,z-b)-r),inside(f,x,z))
 // The same, and clear of what always stands in the ring.
 export const open=(f:Floor,x:number,z:number)=>(f.keep??[]).reduce((d,[a,b,r])=>Math.min(d,Math.hypot(x-a,z-b)-r),inside(f,x,z))
+// The painter of the ground asks for each of millions of points, so the sides of an outline lie as bare numbers in a row:
+// x, z, the way to the next corner, and the square of its length.
+const sides=new WeakMap<readonly Corner[],Float64Array>()
+function sidesOf(o:readonly Corner[]){
+ const all=new Float64Array(5*o.length)
+ o.forEach(([c,d],i)=>{const [a,b]=o[(i||o.length)-1],e=c-a,g=d-b;all.set([a,b,e,g,e*e+g*g||1],5*i)})
+ sides.set(o,all);return all
+}
+let last:readonly Corner[]|undefined,row:Float64Array
 function within(o:readonly Corner[],x:number,z:number){
- let near=Infinity,odd=false
- for(let i=0,j=o.length-1;i<o.length;j=i++){
-  const [a,b]=o[j],[c,d]=o[i],e=c-a,g=d-b,t=Math.max(0,Math.min(1,((x-a)*e+(z-b)*g)/(e*e+g*g||1))),u=x-a-t*e,v=z-b-t*g
-  near=Math.min(near,u*u+v*v)
-  if(b>z!==d>z&&x<a+e*(z-b)/g)odd=!odd
+ if(o!==last){row=sides.get(o)??sidesOf(o);last=o}
+ const n=row.length;let near=Infinity,odd=false
+ for(let i=0;i<n;i+=5){
+  const p=x-row[i],q=z-row[i+1],e=row[i+2],g=row[i+3];let t=(p*e+q*g)/row[i+4];t=t>0?t<1?t:1:0
+  const u=p-t*e,v=q-t*g,f=u*u+v*v;if(f<near)near=f
+  // Whether this side crosses the line through the point.
+  const next=i+5<n?row[i+6]:row[1];if(q<0!==next>z&&x<row[i]+e*q/g)odd=!odd
  }
  return odd?Math.sqrt(near):-Math.sqrt(near)
 }

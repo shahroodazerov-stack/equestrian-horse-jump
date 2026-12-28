@@ -55,7 +55,9 @@ export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest
  })
  // ---------------------------------------------------------------- those who look on
  // The closer a place is to where the horses go, the sooner somebody real sits in it.
- const way=c.route.map(([x,v])=>({x,z:-v})),near=(p:At)=>{let d=99;for(const w of way)d=min(d,hypot(w.x-p.x,w.z-p.z));return d+max(0,abs(p.x)-f.half)*.2+2.2*max(0,p.y-.6)}
+ const way=Float64Array.from(c.route.flatMap(([x,v])=>[x,-v]))
+ // Who sits high up or far to the side is out of reach before his way is measured.
+ const near=(p:At)=>{const more=max(0,abs(p.x)-f.half)*.2+2.2*max(0,p.y-.6);if(more>=26)return 99;let d=1e4,at=-1;for(let i=0;i<way.length;i+=2){const x=way[i]-p.x,z=way[i+1]-p.z,q=x*x+z*z;if(q<d){d=q;at=i}}return (at<0?99:min(99,hypot(way[at]-p.x,way[at+1]-p.z)))+more}
  const open=list.map((g,i)=>({g,i,d:g.role==='waiter'||g.job||g.gear||g.under||g.size<.86||g.sheet==='rail'&&(g.who??0)>=pairFrom||g.walk?99:near(g)})).filter(o=>o.d<26).sort((a,b)=>a.d-b.d),gone=new Set<number>()
  for(const {g,i,d} of open){
   if(gone.size>=facesMost)break
