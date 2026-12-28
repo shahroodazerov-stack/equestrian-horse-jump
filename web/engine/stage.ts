@@ -1,5 +1,5 @@
 // What moves around the ring and is not the pair, engine/stage in C++: waving
-// flags, prints in the sand, the light around the rider. The older ways in
+// flags, prints in the sand, the light around the rider, wings that rock. The older ways in
 // script stay beside each for a browser without the engine and to compare with.
 import {lend,type Engine} from './engine'
 declare module './engine'{interface Exports{
@@ -7,6 +7,8 @@ declare module './engine'{interface Exports{
  eq_sand_press(step:number,x0:number,v0:number,left:number,top:number,segments:number,prints:number,count:number,heights:number):void
  eq_sand_cover(step:number,x0:number,v0:number,left:number,top:number,segments:number,heights:number,x:number,v:number,reach:number,whole:number,stain:number,tint:number,positions:number,normals:number,colours:number):void
  eq_light_around(room:number,rays:number,near:number,sky:number):void
+ eq_wings_find(positions:number,count:number,to:number,fence:number,which:number):number
+ eq_wings_turn(built:number,which:number,count:number,moves:number,moving:number,out:number):void
 }}
 type Spot={x:number,y:number,z:number}
 type Attribute={array:ArrayLike<number>}
@@ -72,4 +74,17 @@ export function lightAround(e:Engine,look:{rays:Float32Array,room:Float32Array,s
   },
   free(){b.free()}
  }
+}
+
+// The wings of a fence (web/venue/lean.ts). They rock for a second or two after a
+// blow, so their corners come here for one call and go back, all through one block.
+const rooms=new WeakMap<Engine,ReturnType<Engine['alloc']>>()
+function room(e:Engine,bytes:number){let b=rooms.get(e);if(!b||b.bytes<bytes){b?.free();rooms.set(e,b=e.alloc(Math.max(1<<19,bytes),'anim'))}return b}
+export function findWings(e:Engine,positions:Float32Array,to:ArrayLike<number>,width:number,spread:number,top:number,which:Uint8Array){
+ const n=which.length,b=room(e,80+13*n),f=b.f32;f.set(to);f[16]=width;f[17]=spread;f[18]=top;f.set(positions,20)
+ const found=e.x.eq_wings_find(b.at+80,n,b.at,b.at+64,b.at+80+12*n);which.set(b.u8.subarray(80+12*n,80+13*n));return found
+}
+export function turnWings(e:Engine,built:Float32Array,which:Uint8Array|undefined,moves:Float32Array,moving:number,out:Float32Array,from:number){
+ const n=built.length/3,b=room(e,256+13*n),f=b.f32,at=b.at+256;f.set(moves);f.set(built,64);if(which)b.u8.set(which,256+12*n)
+ e.x.eq_wings_turn(at,which?at+12*n:0,n,b.at,moving,at);out.set(f.subarray(64,64+3*n),from)
 }
