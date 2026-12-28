@@ -111,6 +111,31 @@ export function* letGoPlace(root:T.Object3D):Generator<undefined,void,undefined>
  while([...readers].some(f=>f()))yield
  yield* measure(root)
  let n=0;for(const [g,[name,list]] of all){letGoShape(g,name,list);if(++n%8===0)yield}
+ yield;yield* moveOut(root)
+}
+// A finished place comes as one large file, and each of its lists is a window into it. The small ones that stay here would keep
+// all of it, sixty million bytes for less than ten. They get a home of their own, and the file goes. Only lists that
+// nobody has written to since: whoever writes may have the window in hand.
+export function* moveOut(root:T.Object3D,file=1<<22):Generator<undefined,void,undefined>{
+ const files=new Map<ArrayBufferLike,{bytes:number,lists:Set<Holder>}>(),known=new Set<object>()
+ const see=(a:T.BufferAttribute|T.InterleavedBufferAttribute|null|undefined)=>{
+  if(!a)return
+  const h=((a as T.InterleavedBufferAttribute).data??a) as Holder;if(known.has(h))return
+  known.add(h);if(h.version||h.usage!==T.StaticDrawUsage||Object.getOwnPropertyDescriptor(h,'array')?.get)return
+  const b=h.array?.buffer;if(!(b instanceof ArrayBuffer)||b.byteLength<file)return
+  const f=files.get(b);if(f){f.lists.add(h);f.bytes+=h.array.byteLength}else files.set(b,{bytes:h.array.byteLength,lists:new Set([h])})
+ }
+ root.traverse(o=>{const g=(o as T.Mesh).geometry;if(g){Object.values(g.attributes).forEach(see);see(g.index);see((g as {ofPieces?:T.BufferAttribute}).ofPieces)}if(o instanceof T.InstancedMesh){see(o.instanceMatrix);see(o.instanceColor)}})
+ let n=0
+ for(const [b,{bytes,lists}] of files)if(bytes*2<b.byteLength){
+  const moved=new Map<T.TypedArray,T.TypedArray>()
+  for(const h of lists){
+   // Meanwhile it may have been written to, or let go.
+   if(h.version||Object.getOwnPropertyDescriptor(h,'array')?.get||h.array.buffer!==b)continue
+   const old=h.array;let own=moved.get(old);if(!own){own=old.slice() as T.TypedArray;moved.set(old,own);const s=sent.get(old);if(s)sent.set(own,s);n+=own.byteLength}
+   h.array=own;if(n>5e5){n=0;yield}
+  }
+ }
 }
 // What three has thrown away: a shape that nobody has any more goes for good. One that somebody has kept for the
 // next time gets its numbers back first.

@@ -156,8 +156,8 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
   }
   for(const o of rest){frame(all,r,o,low);if(!low)frame(plain,r,o,low)}
   people(r,g,low,q,world,add)
-  const geo=withSolid(all),o=new T.Mesh(geo,skin??=crafted(.25));o.name='Landmark '+g.num+' · '+name;o.castShadow=o.receiveShadow=true;geo.computeBoundingSphere();o.userData.far=low?200:300;root.add(o)
-  if(plain.p.length&&all.p.length-plain.p.length>27000){const geo=withSolid(plain),m=new T.Mesh(geo,skin);m.name=o.name+' · afar';m.castShadow=m.receiveShadow=true;geo.computeBoundingSphere();m.userData.far=300;m.userData.instead=o;o.userData.far=80;root.add(m)}
+  const fine=all.p.length-plain.p.length,geo=withSolid(all),o=new T.Mesh(geo,skin??=crafted(.25));o.name='Landmark '+g.num+' · '+name;o.castShadow=o.receiveShadow=true;geo.computeBoundingSphere();o.userData.far=low?200:300;root.add(o)
+  if(plain.p.length&&fine>27000){const geo=withSolid(plain),m=new T.Mesh(geo,skin);m.name=o.name+' · afar';m.castShadow=m.receiveShadow=true;geo.computeBoundingSphere();m.userData.far=300;m.userData.instead=o;o.userData.far=80;root.add(m)}
   for(const m of parts)root.add(m)
  }
  hang(root,c.land!,banners,low)
