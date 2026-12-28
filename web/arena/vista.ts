@@ -13,6 +13,8 @@ const wanted:Record<string,string[]>={calgary:['calgary','weald'],stgallen:['stg
 type Strip={a0:number,a1:number,e0:number,e1:number,nx:number,ny:number,top:number,high:number,far:Uint16Array,full:Uint8Array}
 type Sight={strips:Strip[],high:number,large:HTMLImageElement[],small:HTMLImageElement[]}
 const sights=new Map<string,Sight>()
+// Rio hangs up the same picture three times, a range at a time. It lies on the card once.
+const shown=new WeakMap<HTMLImageElement,T.Texture>()
 const picture=async(url:string)=>{const i=new Image();i.src=url;await drawable(i);return i}
 // The large ones are the ones that nearly everybody sees, so another core begins with them.
 const large=(i:HTMLImageElement,url:string,light:boolean)=>coming(i,url,{light})
@@ -30,7 +32,7 @@ async function one(name:string){
  large(i[0],at+'.webp',true);large(i[1],at+'-form.webp',false);sights.set(name,{...readStrips(b),large:i.slice(0,2),small:i.slice(2)})
 }
 export async function loadVistas(place:string){
- const names=wanted[place]??[];for(const k of [...sights.keys()])if(sights.size>4&&!names.includes(k))sights.delete(k)
+ const names=wanted[place]??[];for(const k of [...sights.keys()])if(sights.size>4&&!names.includes(k)){const s=sights.get(k)!;for(const i of [...s.large,...s.small])shown.get(i)?.dispose();sights.delete(k)}
  // Better a place without its mountains than no place.
  await Promise.all(names.map(n=>one(n).catch(e=>console.warn('No land in the distance: '+n,e))))
 }
@@ -56,7 +58,7 @@ export function vista(root:T.Object3D,name:string,o:Air&{low:boolean,name:string
   }
  })
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('normal',new T.Float32BufferAttribute(new Float32Array(p.length).map((_,i)=>+(i%3===1)),3));g.setIndex(ix)
- const [col,form]=(o.low?s.small:s.large).map((img,i)=>{const t=new T.Texture(img);t.colorSpace=i?T.NoColorSpace:T.SRGBColorSpace;t.wrapS=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=2;t.needsUpdate=true;return squeeze(t)})
+ const [col,form]=(o.low?s.small:s.large).map((img,i)=>{const had=shown.get(img);if(had)return had;const t=new T.Texture(img);shown.set(img,t);t.colorSpace=i?T.NoColorSpace:T.SRGBColorSpace;t.wrapS=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=2;t.needsUpdate=true;return squeeze(t)})
  const f=(v:number)=>v.toFixed(4),m=new T.MeshStandardMaterial({roughness:1,transparent:true}),[az,el]=(o.sun??[0,90]).map(v=>v*Math.PI/180),tint=o.tint??[1,1,1]
  m.onBeforeCompile=c=>{
   Object.assign(c.uniforms,{col_:{value:col},form_:{value:form}})
