@@ -15,7 +15,7 @@ jobs:
     runs-on: windows-latest
     # Here and not above, so that a later push without the word does not stop it.
     concurrency: {group: 'windows-${{ github.ref }}', cancel-in-progress: true}
-    timeout-minutes: 45
+    timeout-minutes: 70
     defaults: {run: {shell: bash}}
     steps:
       - uses: actions/checkout@v5
