@@ -181,7 +181,8 @@ const rows:Record<number,readonly Row[]>={
 // they stand, in the order in which the place likes it, how many of them, how far from the way of the round, and the pots from
 // the middle of the heap in metres. `stays` is what stands round a thing that never moves.
 type Pot=readonly [role:Role,x:number,z:number,size:number,load?:number]
-type Heaps={at:readonly (readonly [number,number])[],n:number,clear?:number,stays?:true,pots:readonly Pot[]}
+// `what` is what stands in the middle of it: the place builds that itself.
+type Heaps={at:readonly (readonly [number,number])[],n:number,clear?:number,stays?:true,what?:string,pots:readonly Pot[]}
 // Pots in a ring: how many, how far out, which, and of what load of the nursery. Some are missing where the gardener ran out, and
 // `door` is the way in, an angle from the long side of the ring towards the gate.
 const around=(n:number,r:number,roles:readonly Role[],seed:number,o:{load?:number,size?:readonly [number,number],door?:number}={}):Pot[]=>Array.from({length:n},(_,i)=>(i+.5*(lot([i,seed,2])-.5))/n*2*Math.PI).flatMap((a,i):Pot[]=>{const q=r+.16*(lot([i,seed,3])-.5),[low,high]=o.size??[.92,1.16];return lot([i,seed,1])<.10||o.door!==undefined&&Math.cos(a-o.door)>.93?[]:[[roles[i%roles.length],q*Math.cos(a),q*Math.sin(a),low+(high-low)*lot([i,seed,4]),o.load]]})
@@ -200,9 +201,20 @@ const heaps:Record<number,readonly Heaps[]>={
  // Mexico City: chrysanthemums by the lorry load, yellow, red and orange, ferns to hide the clay and a cypress in the middle. The
  // kiosk stands in a wreath of them.
  22:[{at:[[2,-1.5]],n:1,stays:true,pots:[...around(15,2.20,['shrub','shrub','filler','shrub'],5,{load:0}),...around(21,2.58,['low','low','filler','low'],6,{load:0,size:[1.2,1.5]})]},
+  // And the things that stand between the fences on every photograph since 2023: two painted animals three metres high, a balloon of cane, two clocks,
+  // each in a bed of its own of ferns and orange and red flowers.
+  {at:[[-9,27],[5,-29],[0,31],[-15,33],[20,-31],[-34,-34],[9,35]],n:1,clear:4.4,what:'bird',pots:[...around(7,1.0,['shrub','filler'],51,{load:1,size:[.95,1.15]}),...around(12,1.52,['shrub','low','filler'],52,{load:1,size:[1.05,1.35]}),...around(15,2.0,['low','low','filler'],53,{load:0,size:[1.2,1.5]})]},
+  {at:[[8,-32],[-14,-30],[24,-34],[10,29],[0,-47],[-34,-45],[-14,-9]],n:1,clear:4.6,what:'coyote',pots:[...around(8,1.0,['shrub','filler','shrub'],54,{load:0,size:[.95,1.15]}),...around(13,1.60,['low','shrub','filler'],55,{load:1,size:[1.05,1.35]}),...around(17,2.1,['low','filler','low'],56,{load:1,size:[1.2,1.5]})]},
+  {at:[[-20,-36],[7,25],[31,-47],[-31,-49],[12,-20],[-3,-36]],n:1,clear:4.0,what:'balloon',pots:[...around(6,.66,['shrub','filler'],57,{load:2,size:[1,1.2]}),...around(11,1.15,['shrub','low','filler'],58,{load:0,size:[1.05,1.35]}),...around(14,1.62,['low','filler','low'],59,{load:0,size:[1.2,1.5]})]},
+  {at:[[17,-24],[-20,39],[-6,-24],[12,38],[-33,-26],[33,-36],[14,-46]],n:2,clear:3.4,what:'clock',pots:[...around(9,1.28,['low','shrub','filler'],60,{load:2,size:[1.0,1.25]}),...around(12,1.70,['filler','low'],61,{load:2,size:[1.0,1.3]})]},
   {at:[[-24,30],[23,40],[-27,-6],[26,-14],[-16,-38],[10,-46],[29,14],[-31,48],[4,18],[-33,-28],[31,-42],[12,30]],n:7,clear:4.2,pots:[['tall',0,0,1.28],['shrub',.52,.30,1.1],['shrub',-.44,.42,1.16],['shrub',.10,-.62,1.12],['shrub',-.62,-.24,.98],['low',1.06,-.10,1.55],['low',.66,-.70,1.5],['low',1.0,.56,1.45],['low',-.06,.90,1.6],['low',-.98,.20,1.55],['low',-.44,-.96,1.45],['low',.46,1.22,1.4],['low',-1.30,-.36,1.5],['low',1.42,-.52,1.4],['low',-.72,.92,1.45],['filler',1.50,.24,.86],['filler',.30,-1.30,.84],['filler',-.98,-1.0,.80],['filler',-1.42,.34,.86],['filler',.02,1.44,.82]]}]
 }
-export const heapsOf=(c:Course)=>(realCourse(c)?heaps[c.circuit?.site??-1]??[]:[]).flatMap(h=>(h.stays?h.at:roomFor(c,h.at,h.n,h.clear)).map(([x,z])=>({x,z,stays:!!h.stays,pots:h.pots})))
+export function heapsOf(c:Course){
+ // One kind after the other, and none within nine metres of what stands there already.
+ const out:{x:number,z:number,stays:boolean,what?:string,pots:readonly Pot[]}[]=[]
+ for(const h of realCourse(c)?heaps[c.circuit?.site??-1]??[]:[]){const spots=h.stays?h.at:roomFor(c,h.at.filter(([x,z])=>out.every(o=>!o.what||Math.hypot(o.x-x,o.z-z)>9)),h.n,h.clear);for(const [x,z] of spots)out.push({x,z,stays:!!h.stays,what:h.what,pots:h.pots})}
+ return out
+}
 // As one foot more for setOut in fence-plants.ts.
 export function pots(c:Course):Foot[]{
  // Shanghai: the bed round the car and the foot of the clock, which stand where the course lets them.
