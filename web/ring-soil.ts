@@ -36,23 +36,26 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
  const plot=turfAt(stops[c.circuit?.site??0].place)
  const seed=seedOf(c),rake=harrow(c.circuit?.site??0),{cut}=rollPattern(c.circuit?.site??0,!!c.night)
  const {density,width,length,w,h}=sizeOf(c,low)
- const {data,prior}=yield* painted?painted():paintGround(groundOf(c,low,sun),court?courtTraffic():undefined,court?courtShadow(scene,sun,w,h):undefined)
- if(prior){
-  const {pixels,w,h}=prior
+ const drawn=yield* painted?painted():paintGround(groundOf(c,low,sun),court?courtTraffic():undefined,court?courtShadow(scene,sun,w,h):undefined)
+ // The numbers of the ground are seventeen million bytes, and every closure of this function would keep them with the place.
+ // So they are let go when the picture is painted, and only what is needed to paint it again stays.
+ let data:Uint8ClampedArray|undefined=drawn.data
+ if(drawn.prior){
+  const {pixels,w,h}=drawn.prior;drawn.prior=undefined
   const map=new T.DataTexture(pixels,w,h,T.RedFormat)
   map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
   rakedWear.set(mat,map)
   mat.addEventListener('dispose',()=>map.dispose())
  }
  const map=canvasTexture(w,h,ctx=>{
-  const buffer=ctx.createImageData(w,h),show=()=>{buffer.data.set(data);ctx.putImageData(buffer,0,0)}
+  const show=(of:Uint8ClampedArray)=>{const buffer=ctx.createImageData(w,h);buffer.data.set(of);ctx.putImageData(buffer,0,0)}
   // On grass the prints of the others are drawn one by one by the ground itself (nature/treads.ts).
-  if(court)divots(data,w,h,c,seed,sand,sun,undefined,previousTests)
-  if(court){show();return}
-  const bare=stands&&data.slice()
-  const paint=()=>{
+  if(court)divots(data!,w,h,c,seed,sand,sun,undefined,previousTests)
+  if(court){show(data!);data=undefined;return}
+  const bare=stands&&data!.slice()
+  const paint=(data:Uint8ClampedArray)=>{
   fenceContact(scene,data,w,h)
-  show()
+  show(data)
   if(c.night&&!c.circuit?.site)bankFooting(scene,ctx)
   if(c.circuit?.site===8)bridgeFooting(scene,ctx,low)
   ctx.save();ctx.scale(density,density);ctx.translate(45,60)
@@ -85,8 +88,8 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
   }
   ctx.restore()
   }
-  paint()
-  if(bare)repaint=()=>{data.set(bare);paint()}
+  paint(data!);data=undefined
+  if(bare)repaint=()=>paint(bare.slice())
  })
  map.anisotropy=low?2:8
  mat.map=map
