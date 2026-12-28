@@ -1,3 +1,4 @@
+// Whoever sits next to the horse is drawn apart and not counted here.
 // The two halls that are built as they stand for the show: a full house, nothing hanging in the
 // way of a rider over the highest fence, nothing standing on the way round, and no broken corner.
 import assert from 'node:assert/strict'
@@ -8,7 +9,7 @@ import {floorAt,inside} from '../../content/small'
 import {loadSkies} from '../../web/sky-atlas'
 await Promise.all([backlot(),loadSkies()])
 const {venue}=await import('../../web/venue'),v=new T.Vector3()
-for(const [site,full,half] of [[32,5000,5000],[8,3500,2500]] as const)for(const low of [true,false]){
+for(const [site,full,half] of [[32,4900,4900],[8,3500,2500]] as const)for(const low of [true,false]){
  const f=floorAt(site),sc=new T.Scene(),c=visit(coursesAt(site)[0],site,0,stops[site].sand);venue(sc,c,low,!low);sc.updateMatrixWorld(true)
  let people=0,hangs=99,broken=0;const inWay=new Map<string,number>(),m=new T.Matrix4()
  sc.traverse(o=>{

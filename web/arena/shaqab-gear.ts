@@ -36,6 +36,6 @@ export const shaqabGear:Gear={
  grand:{1:'watch',2:'stars',3:'ogee',4:'dhow',5:'horses',6:['tall','tall','tall'],7:'screen',8:'wheels',9:['neck','neck','neck'],10:'carved',11:['sickle','sickle','sickle'],12:'boxes',13:'watch'},
  rest:['watch','sickle','screen','wheels','doors','neck','petals','orange','tall','tower','riders','stars','carved','dhow','bloom','horses','screens','navy','boxes','star','bridge','ogee'],
  number:{block:white,ink:navy},firs:true,
- stand:[['clock',-20.5,-25.5],['clock',24.5,8.5]],
+ stand:[['clock',-20.5,-25.5],['clock',24.5,8.5],['brook',15.4,-1],['pond',-24.6,-2.4],['pond',3.4,28],['pond',4.2,-36],['tubs',-3.6,-16],['tubs',22.6,-41],['tubs',.4,16]],
  beds:[[-34.6,-4.5,2],[-34.8,40.5,3],[35.4,-41.2,2],[35.6,13.4,3],[18.2,56.8,2],[-24.8,56.6,2],[8.6,-56.6,2],[-13.4,-56.8,3]]
 }
