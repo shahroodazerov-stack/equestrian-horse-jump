@@ -2,7 +2,7 @@
 // poles is one like the other. A wall, water, planks, a gate, casks, brush, flowers and a box
 // are things he knows again, and so are a double and a wide spread. What happened there with
 // this rider stays with him from show to show, and the saddle hears it as `known`, see
-// sim/ride34.cpp: he looks at it, sucks back and wants the leg, or he goes there as to an
+// sim/ride36.cpp: he looks at it, sucks back and wants the leg, or he goes there as to an
 // old friend.
 //
 // He forgets nothing by himself. What takes it back is a good jump, and the best moment for

@@ -39,7 +39,7 @@ export function thanks(m:Mood,s:Float32Array,o:{c:Course,version:number,steps:St
   const big=hard(events,s[0],c),how=events.find(e=>e.type===H.Jumped&&landed&&e.tick>landed.tick&&e.index===landed.index&&e.tick<=s[0])
   if(big&&t>.7){
    // How it went for him he knows as soon as it is told, a stride after the landing, and what he does begins after that.
-   const w=go*open*(1-clip(1.6*blunder(how?.jump??{}))),shake=w*bell(t-.80,.18,.62,.42),wag=Math.sin(2*Math.PI*3.1*(t-.80)),late=Math.sin(2*Math.PI*3.1*(t-.80)-1),blow=w*bell(t-1.55,.10,.34,.40),long=w*bell(t-1.35,.45,.75,.75)
+   const w=go*open*big.left*(1-clip(1.6*blunder(how?.jump??{}))),shake=w*bell(t-.80,.18,.62,.42),wag=Math.sin(2*Math.PI*3.1*(t-.80)),late=Math.sin(2*Math.PI*3.1*(t-.80)-1),blow=w*bell(t-1.55,.10,.34,.40),long=w*bell(t-1.35,.45,.75,.75)
    m.tilt+=.30*shake*wag;m.face+=.15*shake*late;m.bend+=.085*shake*wag;m.neck+=-.05*shake-.155*long;m.head+=.105*long;m.mane+=1.2*shake;m.lid+=.4*shake
    m.puff+=.95*blow;m.nostril+=.7*blow+.3*long;m.jaw+=.10*long
    ears(-.25+.5*late,-.25-.5*late,shake);out.thanks=Math.max(shake,blow,long)

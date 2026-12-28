@@ -54,14 +54,14 @@ const kink=(rows:number[][],k:number)=>1000*Math.hypot(rows[k][0]-2*rows[k-1][0]
 }
 // Flying changes, as a beginner needs them in every other turn: both hocks turned round within three ticks, by up to 80 mm in one of them.
 {
- const run=ridden({rider:'beginner',seed:2,site:0,tall:100,most:8400}),body=await skeleton(run,5),at:number[]=[];let lead=0,worst=0
+ const run=ridden({rider:'beginner',seed:2,site:0,tall:100,most:8400,version:34}),body=await skeleton(run,5),at:number[]=[];let lead=0,worst=0
  for(let t=200;t<8380;t++){run.seek(t);if(run.s[6]===3&&run.s[19]<0&&lead&&run.s[8]!==lead)at.push(t);lead=run.s[8]}
  for(const t of at)for(const i of [0,2]){const rows=[];for(let k=-3;k<=9;k++){const L=body.at(t+k).legs[i][3];rows.push([L.x,L.y])}for(let k=2;k<rows.length;k++)worst=Math.max(worst,kink(rows,k))}
  console.log(`${at.length} changes of lead: a hind fetlock changes its way by ${worst.toFixed(0)} mm at most`);assert(at.length>5&&worst<62,'the hind legs are whipped round in a change of lead')
 }
 // One reaches for the ground while the other is still folded: a sixth of a second before the touch no horse holds them side by side like two posts.
 for(let horse=0;horse<6;horse++){
- const run=ridden({rider:'good',seed:2,site:5,tall:150,most:5000}),body=await skeleton(run,horse),e=run.rec.events.filter(e=>e.type===Happens.Landing).at(-1)!,rows:number[]=[]
+ const run=ridden({rider:'good',seed:2,site:5,tall:150,most:5000,version:34}),body=await skeleton(run,horse),e=run.rec.events.filter(e=>e.type===Happens.Landing).at(-1)!,rows:number[]=[]
  for(let k=-60;k<=-10;k++){const j=body.at(e.tick+k),first=run.s[8]>0?1:3;if(k>=-22)rows.push(j.legs[4-first][5].y-j.legs[first][5].y)}
  const apart=Math.max(...rows),end=rows.at(-1)!;console.log(`horse ${horse}: the second hoof ${(100*apart).toFixed(0)} cm above the first one, ${(100*end).toFixed(0)} cm a moment before the touch`)
  assert(apart>.17&&end>.12,'he comes down on two posts')

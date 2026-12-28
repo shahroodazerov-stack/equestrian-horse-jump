@@ -143,7 +143,7 @@ add('clock','','',f=>tr`Twice the time allowed at ${f.fence}. Ride on after a mi
 add('finish','','',f=>tr`You finished after ${f.fence}. There were more fences.`)
 export const sentences=list
 // What a fault is called at the rail.
-const called:Partial<Record<Jump['word'],string>>={rail:tr`Rail`,water:tr`Water`,hit:tr`Hit`,stop:tr`Stop`,out:tr`Run-out`}
+const called:Partial<Record<Jump['word'],string>>={rail:tr`Rail`,log:tr`Log`,water:tr`Water`,hit:tr`Hit`,stop:tr`Stop`,out:tr`Run-out`}
 export const cm=(m:number)=>tr`${Math.round(Math.abs(m)*100)}\u00a0cm`
 export const listed=(l:string[])=>l.length<2?l[0]??'':tr`${l.slice(0,-1).join(', ')} and ${l.at(-1)!}`
 export const perMinute=(v:number)=>String(Math.round(v*60))
@@ -261,9 +261,11 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
   const first=q.jumps[0],n=pattern(q)
   plain(n>1?q.jumps:[first],{},...(n>1?[['many',on(q.matter)]] as [Kind,Matter][]:[]),['one',on(q.matter)],['one',''])
  }
- const unnamed=a.jumps.filter(j=>j.faults&&!matters[j.why]).sort((x,y)=>y.faults-x.faults)[0];if(unnamed)plain([unnamed],{},['one',''])
- // Who hardly ever meets the stride hears it after a clear round too: it costs him a quarter of a minute, and every pole that rattled.
- if(said&&!fault.length&&!unnamed&&given(l!)>20&&l!.met<.3*given(l!))plain([],said,['many','beat'])
+ const unnamed=a.jumps.filter(j=>j.faults&&!matters[j.why]).sort((x,y)=>y.faults-x.faults)[0],off=said&&!fault.length&&given(l!)>20&&l!.met<.3*given(l!)
+ // Who hardly ever meets the stride hears it after a clear round too: it costs him a quarter of a minute, and every pole that rattled. And it is
+ // the best that can be said about a pole that fell for no reason of its own.
+ if(said&&off)plain(unnamed?[unnamed]:[],said,[unnamed?'one':'many','beat'])
+ if(unnamed)plain([unnamed],{},['one',''])
  const lucky=a.jumps.filter(j=>j.word==='lucky'&&!j.faults)
  const luck=()=>{
   if(lucky.length>1){const m=top.find(q=>q.jumps.some(j=>lucky.includes(j))),why=m?.jumps.find(j=>lucky.includes(j))??lucky[0];plain(lucky,{why:instead(why.why)},['lucks',''])}

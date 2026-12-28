@@ -1,5 +1,6 @@
 // Which body stands where, course by course. Every course has a set that belongs to its place; no two neighbours
 // are alike, the parts of a combination are of one family, and the first four are there to be told about at home.
+import {nameOf} from './fence-names'
 import type {Course,Gate} from '../../content/courses'
 import type {C} from '../wild-houses'
 import type {sow} from '../flora'
@@ -26,24 +27,7 @@ const bodies:Record<string,Record<string,B.Body>>={
  // Kentucky: a hound on the log, bourbon in the shed, hens at the window, black boards round everything.
  bluegrass:{hound:R.beast('hound',[.315,.145,.048],[.60,.53,.42]),bourbon:B.casks([.27,.145,.07],[.44,.28,.14]),hens:B.roofed('shingle',[.36,.045,.030],[.085,.090,.085],'hhopdh',[.56,.54,.49]),boards:B.boards(),tubs:B.tubs([.27,.145,.07]),trough:B.trough([1.0,.92,.82]),wagon:B.wagon([.055,.15,.10],[.62,.58,.48]),honey:B.giant(),basket:B.basket(),white:B.boards(white,[.055,.15,.10]),gate:B.gate(white),storm:B.fallen(),bales:B.bales(),hedge:B.hedge([.036,.082,.022],[1.25,1.2,1.1]),lunch:B.picnic(red,white,'stripe',undefined,'churns'),wood:B.cordwood([1,.9,.8],[1,.82,.62]),plain,turf:B.rollTop('turf'),sleepers:B.sleepers([1.02,.94,.84]),snake:B.splitRails([1.0,.92,.82]),wedge:B.wedge(),hurdle:B.hurdle()}
 }
-// In the order in which they are jumped: straight way only, without ditches, steps and corners.
-const order:Record<string,string>={
- alps:'blankets wood stockade trout trough wagon snake hung tubs poles casks wedge coop storm blankets wood hedge bothy gate boat dory stockade hung casks turf_ bales hurdle',
- jungle:'canoe bamboo fruit palm basket reed boat caiman dory hurdle storm bamboo sacks citrus tubs basket hedge wagon stockade canoe hung sacks trough caiman wedge_ casks stones turf',
- shore:'seal dory fish groyne basket pots boat hurdle tubs groyne tan pots hung crates stones blue casks reed',
- autumn:'fox hampers wagon apples basket hurdle hung - wood bothy lunch skeps birch rails sleepers stones hedge wedge tubs casks storm plain pumpkins stockade yew turf',
- blossom:'koi sake tea reed bamboo stones hung basket farm hurdle bamboo sake hedge cedar wedge citrus stones tubs storm poles plain trough dory basket turf',
- lavender:'wine lemons roman tubs stones cart hung wine poles lunch basket yellow wedge hurdle olives trough wood bales storm plain basket hedge sleepers turf',
- heather:'whisky peat tartan stones salmon hurdle hung tubs peat wood wedge storm snake sleepers stones boat dory creel turf birch plain whisky stockade bothy trough',
- bluegrass:'hound bourbon hens boards tubs trough wagon honey basket bourbon white gate storm bales hedge lunch honey wood turf sleepers snake wedge hurdle'
-}
 const extra:Record<string,B.Body>={turf_:B.turfed,wedge_:B.wedge()}
-// Those whose body is an idea: not on the longer way, not a ditch, a step or a corner.
-export const main=(g:Gate)=>!!g.num&&g.k>=3&&g.k<6&&!g.alt&&!g.corner
-export function nameOf(c:Course,g:Gate){
- const l=order[c.land??'']?.split(' ');if(!l||!main(g))return undefined
- const i=c.g.filter(main).indexOf(g);return i<0?undefined:l[i%l.length]
-}
 export function bodyOf(c:Course|undefined,g:Gate):B.Body{
  const n=c&&nameOf(c,g);if(n&&n!=='-')return bodies[c!.land!]?.[n]??extra[n]??plain
  // The longer way is an honest fence, and so is every one whose course has no name for it.

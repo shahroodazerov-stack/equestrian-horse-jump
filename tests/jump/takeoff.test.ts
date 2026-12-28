@@ -27,7 +27,8 @@ for(let had=.3;had<=1.001;had+=.05)for(const [name,f,most] of [['forehand',(r,t)
  for(let k=2;k<36;k++)assert(Math.abs(v[k]-2*v[k-1]+v[k-2])<most,`${name}, ready for ${had.toFixed(2)}: cut off ${k-6} ticks after he went off, by ${(v[k]-2*v[k-1]+v[k-2]).toFixed(4)}`)
 }
 // Not in Paris: at one hurried fence there the croup changes its speed by 10.1 mm in a tick, .23 s before he goes off. Nor on the courses that Athens has now: the poll does so by 10.8 mm at one of them.
-const run=ridden({rider:'near',seed:1,site:0,before:true,tall:150,most:9000}),bodies=await skeleton(run),offs=run.rec.events.filter(e=>e.type===Happens.TakeOff)
+// The moments below were found on riding 34, so it is ridden here. What is tested is the same for both.
+const run=ridden({rider:'near',seed:1,site:0,before:true,tall:150,most:9000,version:34}),bodies=await skeleton(run),offs=run.rec.events.filter(e=>e.type===Happens.TakeOff)
 assert(offs.length>4)
 // All of a round, with the double: half a second behind a fence his head flew up by 11 cm in the tick of the next take-off.
 for(const e of offs){

@@ -23,11 +23,11 @@ function short():Course{
 }
 export const courseOf=(m:Moment):Course=>m==='pole'?lessons[0]:m==='short'||m==='halt'?short():schooling
 // Answers with the ride and the tick at which it gets interesting.
-export function act(wasm:WebAssembly.Module,m:Moment,place=courseOf(m)):{run:Run,at:number}{
+export function act(wasm:WebAssembly.Module,m:Moment,place=courseOf(m),version=newest(0)):{run:Run,at:number}{
  if(m==='no')return refusal(wasm)
  if(m==='out')return swerve(wasm)
  if(m==='rail')return knock(wasm)
- const stop=m==='refuse'?3:m==='inside'?7:-1,skill=skills.near,version=newest(0)
+ const stop=m==='refuse'?3:m==='inside'?7:-1,skill=skills.near
  const help=packAssists(skill.help),mount=stop>0?{...neutral,courage:5,trust:15}:{...neutral,...traitsOf(0)},r=new Run(wasm,place,0,help,0,m==='pole'?0:3,undefined,{version,mount,ground:sampleGround(place)}),man=new Rider(place,skill,'1')
  let at=0,till=1e9
  while(!r.finished&&r.s[0]<Math.min(till,120*place.limit*1.8)){

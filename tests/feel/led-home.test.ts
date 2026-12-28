@@ -10,7 +10,7 @@ import {neutral} from '../../content/horse'
 import {packAssists,presets} from '../../content/ride-events'
 import {Rider,skills} from '../../tools/riding/players'
 import {Astray} from '../../web/interface/astray'
-import {IdleHand} from '../../web/interface/idle-hand'
+import {IdleHand,stuckAt} from '../../web/interface/idle-hand'
 import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
@@ -29,7 +29,7 @@ function ride(c:Course){
   const m=rider.ride(run.s);m[0]=0;legs(m,run.s);run.step(m)
   if(run.s[0]%15)continue
   const asks=eye.look(run.s,run.hand,run.path,run.j,c.g[run.s[25]<0?0:run.s[24]],c.mode===2)
-  if(idle.look(run.s[0],!!asks?.turn,eye.steered,run.follow,.125))run.follow=true
+  if(idle.look(run.s[0],!!asks?.turn,eye.steered,run.follow,.125,!run.round&&stuckAt(run.s,c.g[run.s[25]<0?0:run.s[24]])))run.follow=true
  }
  return {led:idle.led,next:run.s[24],faults:run.s[27]}
 }

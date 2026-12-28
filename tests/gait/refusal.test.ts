@@ -6,9 +6,10 @@ import {ridden} from '../../tools/shoot/scripted'
 import {seen,type Line} from '../../tools/gait/body'
 import {Happens as H} from '../../content/ride-events'
 
+// The moments below were found on riding 34, so it is ridden here. How he is drawn is the same for both.
 const most={croup:1.2,withers:1.2,poll:1.8,neck:1.2,nose:1.5,trunk:.8,tips:1.2} as const,ways=new Set<string>()
 for(const ring of [undefined,1]){
- const run=ridden({rider:'stop',ring,most:4000}),look=await seen(run,{style:0}),s=run.s
+ const run=ridden({rider:'stop',ring,most:4000,version:34}),look=await seen(run,{style:0}),s=run.s
  for(const e of run.rec.events.filter(e=>e.type===H.Refusal)){
   const l:(Line&{back:boolean})[]=[]
   for(let t=Math.max(1,e.tick-130);t<Math.min(run.rec.ticks,e.tick+400);t++){const q=look(t);if(t===e.tick-1)ways.add(q.gait>2?'canter':'walk');if(t>=e.tick-4&&s[19]<0)l.push({...q,back:s[6]===0&&s[10]>.5})}

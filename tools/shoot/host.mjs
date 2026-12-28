@@ -51,7 +51,7 @@ export async function plainPage(browser,base,size,say){
  if(process.env.TRACE)await p.addInitScript(()=>{const e=console.error;console.error=(...a)=>e(a.map(String).join(' '),new Error().stack.split('\n').slice(2,9).join(' | '))})
  listen(p,say)
  await p.route('**/ride.html*',r=>r.fulfill({contentType:'text/html',body:page('<canvas></canvas>')}))
- await p.goto(base+'ride.html?graphics='+(process.env.GPU==='1'?'gpu':'gl'))
+ await p.goto(base+'ride.html?graphics='+(process.env.GPU==='1'?'gpu':'gl')+(process.env.ENGINE?'&engine='+process.env.ENGINE:''))
  await p.evaluate(async()=>{await (await import('/tools/shoot/page.ts')).open(document.querySelector('canvas'))})
  return p
 }

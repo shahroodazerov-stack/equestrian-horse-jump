@@ -6,8 +6,9 @@ import {Happens} from '../../content/ride-events'
 import {skeleton} from '../../tools/jump/joints'
 import {ridden} from '../../tools/shoot/scripted'
 
+// The moments below were found on riding 34, so it is ridden here. How he is drawn is the same for both.
 for(const {horse,tall,seed,most} of [{horse:1,tall:90,seed:2,most:6200},{horse:4,tall:150,seed:7,most:6400}]){
- const run=ridden({rider:'near',horse,seed,site:5,tall,most}),bodies=await skeleton(run,horse),early=run.rec.events.filter(e=>e.type===Happens.TakeOff&&(e.jump?.off??0)>.6)
+ const run=ridden({rider:'near',horse,seed,site:5,tall,most,version:34}),bodies=await skeleton(run,horse),early=run.rec.events.filter(e=>e.type===Happens.TakeOff&&(e.jump?.off??0)>.6)
  assert(early.length,'nobody takes off too early in this round any more: look for another one')
  for(const e of early){
   const rows:ReturnType<typeof bodies.at>[]=[];for(let i=-60;i<=12;i++){const j=bodies.at(e.tick+i,i/120);if(i>=-6)rows.push(j)}
@@ -20,7 +21,7 @@ for(const {horse,tall,seed,most} of [{horse:1,tall:90,seed:2,most:6200},{horse:4
 // Off again within a third of a second behind the last landing, in a double: the end of that landing was cut off in the tick of the take-off, and he tipped
 // over by seven to ten degrees and dropped his croup by 12 to 16 cm. His head, which hurried to get ready for the next fence, was stopped by 55 mm.
 {
- const run=ridden({rider:'near',horse:2,seed:9,site:5,tall:150,most:6040}),bodies=await skeleton(run,2),lands=run.rec.events.filter(e=>e.type===Happens.Landing)
+ const run=ridden({rider:'near',horse:2,seed:9,site:5,tall:150,most:6040,version:34}),bodies=await skeleton(run,2),lands=run.rec.events.filter(e=>e.type===Happens.Landing)
  const quick=run.rec.events.filter(e=>e.type===Happens.TakeOff&&lands.some(l=>l.tick<e.tick&&e.tick-l.tick<40))
  assert(quick.length,'nobody goes off again so soon in this round any more: look for another one')
  for(const e of quick){

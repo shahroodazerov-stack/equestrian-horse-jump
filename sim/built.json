@@ -3,16 +3,16 @@
   "from": "0d557459327b6b94",
   "wasm": "d6a48d71ab14c448"
  },
- "ride34": {
-  "from": "f81a304412ec2367",
-  "wasm": "e2be8f85bc7802f3"
+ "ride36": {
+  "from": "d2a1337edfdf9911",
+  "wasm": "b6004fbffde14557"
  },
  "world": {
-  "from": "61eef7bda8a0c064",
-  "wasm": "99bdf5e65ca514d5"
+  "from": "3040cb36e204c74d",
+  "wasm": "12e762c38239923a"
  },
  "engine": {
-  "from": "6ef0e22ab01d4c43",
-  "wasm": "663b0c30c14c8b58"
+  "from": "18c3090130fa2dde",
+  "wasm": "5673336b9cbfce9b"
  }
 }

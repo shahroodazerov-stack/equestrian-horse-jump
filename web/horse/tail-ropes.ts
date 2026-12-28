@@ -56,6 +56,12 @@ export type Breeze=(seconds:number)=>readonly [x:number,v:number]
 export type Before=(ago:number)=>number
 export type Asked={at:T.Vector3,along:T.Vector3,up:T.Vector3,speed:number,turn:number,long:number,swing:number,wet:number,fence:number|undefined,before:Before}
 
+// Where the hair may not go on this horse, for the engine: thighs and shanks, and a ball in the croup.
+export function fleshOf(dock:T.Object3D){
+ const horse=horseOf(dock);if(!horse)return
+ const skin=skinOf(horse.body.geometry),bone=(n:string)=>horse.body.skeleton.getBoneByName(n)!,{at,half}=ballOn(skin),middle=at.toArray()
+ return [...flesh.map(({joint,a,b,half})=>{const [p,q]=[a,b].map(([y,z,r])=>[skin.back(y,z,.05)+r,y,z]);return {joint:bone(joint) as T.Object3D,a:p,b:q,half:half as number}}),{joint:bone('Pelvis') as T.Object3D,a:middle,b:middle,half}]
+}
 export function hangingRopes(dock:T.Object3D,air?:Breeze){
  const horse=horseOf(dock),module=worldModule();if(!horse||!module)return
  const {root,body}=horse,skin=skinOf(body.geometry),bone=(n:string)=>body.skeleton.getBoneByName(n)!,tail=new Tail(module)
@@ -146,7 +152,7 @@ export function hangingRopes(dock:T.Object3D,air?:Breeze){
 }
 export type Hanging=NonNullable<ReturnType<typeof hangingRopes>>
 // The air never quite stands still, in a stable neither.
-const still:Breeze=t=>[.30*sin(.41*t)+.22*sin(1.13*t+2),.30*sin(.33*t+1)+.20*sin(.97*t)]
+export const still:Breeze=t=>[.30*sin(.41*t)+.22*sin(1.13*t+2),.30*sin(.33*t+1)+.20*sin(.97*t)]
 // A ball that touches the croup above the tail and on both sides of it.
 function ballOn(skin:Skin){
  const at:[number,number,number][]=[];for(const y of [1.24,1.30,1.36,1.42,1.48,1.54])for(const z of [-.18,-.12,-.06,.06,.12,.18]){const x=skin.back(y,z,.01,.01);if(x<-.4)at.push([x,y,z])}

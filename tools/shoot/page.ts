@@ -2,9 +2,11 @@
 // for one state and one camera and hands back the finished picture.
 import {crowded,most} from './units'
 import * as T from 'three'
+import {loadEngine} from '../../web/engine/engine'
 import {gameView} from '../../web/scene'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
+import {loosely} from '../riding/loose'
 import {look as grade} from '../../web/broadcast'
 import {travel} from '../../web/travel'
 import {hang} from '../../web/wardrobe'
@@ -69,6 +71,7 @@ export async function open(canvas:HTMLCanvasElement){
  // Lettering on boards waits for its typeface, or the first picture differs.
  await Promise.all([600,700].map(w=>document.fonts.load(w+' 20px "Barlow Condensed"').catch(()=>[])))
  for(const [file,load] of Object.entries(added))try{await load()}catch(e){console.error(file.slice(6)+' is missing in this picture: '+(e as Error).message)}
+ await loadEngine() // as the game does before it builds anything
  const view=await gameView(canvas),cut=cropper(view)
  const {contrast,colour}=grade
  const riding=await cores?.(),wasm=riding?await riding.loadCore(riding.ratedVersion??(typeof riding.newest==='function'?riding.newest(0):riding.newest)):await plain()
@@ -165,7 +168,8 @@ export async function open(canvas:HTMLCanvasElement){
   view.actor.way.ride=run.version>=22||site>=200?run.rec:undefined
   // The public knows the same, and what goes on around the ride.
   const heard=ask.saved?tellOf(run):undefined,scene=ask.scene?{what:ask.scene[0] as 'arrives'|'prizes',age:Number(ask.scene[1]),...(ask.scene[0]==='arrives'?{sees:Number(ask.scene[1])}:{greeted:Number(ask.scene[2]??99),...(ask.scene[3]?{wins:[Number(ask.scene[3]),Number(ask.scene[4])] as const,quiet:ask.scene[5]==='hymn',lap:ask.scene[5]==='lap'?Number(ask.scene[1])-Number(ask.scene[4])-3:-1}:{})})}:undefined;told.of=()=>heard;told.scene=()=>scene
-  run.seek(tick)
+  if((ask.saved as {loose?:boolean}|undefined)?.loose)loosely(run)
+  run.seek(tick);view.actor.way.crash=run.crash
   let s=run.s
   study.off=!!ask.before
   // Ride on until this many metres are left to a numbered jump.
@@ -221,7 +225,7 @@ export async function open(canvas:HTMLCanvasElement){
   const go=()=>view.draw(s,1/120,s[0]/120,cam,!!calm,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails)
   if(eye?.gate){
    const [n,ahead,up,side,fov,aim=.6]=eye.v,g=run.course.g[n%run.course.g.length],[u,v]=g.d
-   const y=run===field?terrain(g.p[0],g.p[1]):0
+   const y=run===field?terrain(g.p[0],g.p[1]):run.course.mode===2?relief(run.course).height(g.p[0],g.p[1]):0
    eye={world:true,v:[g.p[0]-u*ahead+v*side,up+y,-(g.p[1]-v*ahead-u*side),g.p[0],aim+y,-g.p[1],fov]}
   }
   if(herd){
@@ -246,10 +250,11 @@ export async function open(canvas:HTMLCanvasElement){
   }
   Object.assign(window,{again:go,view})
   // A film: ride so many ticks further and draw one picture from a place in the world. For tools/interface/film.mjs.
-  Object.assign(window,{roll(ticks:number,v:number[],from?:number){
+  // beside: the place is counted from the horse, as with eye=.
+  Object.assign(window,{roll(ticks:number,v:number[],from?:number,beside=false){
    if(from!==undefined)run.seek(from)
    for(let i=0;i<ticks;i++)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)})
-   s=over(run.s);eye={world:true,v};aim();go();return canvas.toDataURL('image/jpeg',.96).split(',')[1]
+   s=over(run.s);eye={world:!beside,v};aim();go();return canvas.toDataURL('image/jpeg',.96).split(',')[1]
   }})
   let part:ReturnType<typeof regionOf>|undefined
   const top=way.times===2?watch():undefined

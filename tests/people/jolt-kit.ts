@@ -13,7 +13,7 @@ export type Scene={type:number,value?:number,side?:number,limb?:number,also?:Par
 export const zero=1200 // the tick of the event
 const dips:Record<number,(a:number)=>number[]>={[H.Stumble]:a=>[-.15*a,-.19*a,.34+.5*a],[H.Slip]:a=>[-.06*a,.05*a,.42],[H.Buck]:a=>[.07*a,-.20*a,.5]}
 // own: the body and the coat of this rider on the first horse. Without it the number is that of the pair.
-export async function stage(low=true,who=0,mode=0,own=false){
+export async function stage(low=true,who=0,mode=0,own=false,version=22){
  const actor=pair(await mare(low),own?0:who,mode,low,schooling,false,own?{...lookOf(0),who}:undefined)
  const ride=JSON.parse(readFileSync('public/rounds.json','utf8')).find((r:{id:string})=>r.id==='balanced');ride.c=schooling;ride.version=14
  const run=new Run(new WebAssembly.Module(readFileSync('public/ride.wasm')),schooling,0,ride.help,0,0,ride)
@@ -45,8 +45,8 @@ export async function stage(low=true,who=0,mode=0,own=false){
   if(scene.seat!==undefined)s[St.Seat]=scene.seat
   if(scene.lean!==undefined)s[St.Lean]=scene.lean
   if(scene.irons!==undefined)s[St.Irons]=scene.irons
-  follow(actor.way,{events,c:schooling,version:22},s)
-  actor.pose(s,s[0]/120,0,Infinity,false,m.p,scene.turn??m.l,m.k,22,m.h);actor.root.updateMatrixWorld(true)
+  follow(actor.way,{events,c:schooling,version},s)
+  actor.pose(s,s[0]/120,0,Infinity,false,m.p,scene.turn??m.l,m.k,version,m.h);actor.root.updateMatrixWorld(true)
   return s
  }
  return {actor,show}

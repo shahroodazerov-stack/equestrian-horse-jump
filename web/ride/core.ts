@@ -1,5 +1,5 @@
 // The riding simulation from version 22 on, wrapped for the page and for the
-// scripts. sim/ride34.cpp is the ride itself, sim/tuning.h its numbers.
+// scripts. sim/ride36.cpp is the ride itself, sim/tuning.h its numbers.
 // Version 22 is finished and lies in sim/old.
 import {hash,type Controls,type RideEvent} from '../sim'
 import {fordsOf,type Course} from '../../content/courses'
@@ -8,6 +8,9 @@ import {bed} from '../../content/going'
 import {floorOf} from '../../content/small'
 import {calls,causes,stateSize,type Jump} from '../../content/ride-events'
 import {floorsOf,gatesOf,gateWords} from '../physics/over'
+import type {Knock} from '../physics/world'
+import {potMost,potsOf,potWords} from '../arena/fence-pots'
+import {hangsOf} from '../nature/fence-names'
 import {neutral,type Traits,type Training} from '../../content/horse'
 
 // The first version that this wrapper rides. The module says itself which one it is.
@@ -15,6 +18,7 @@ export const coreVersion=22
 export const realAids=25 // leg, two reins and weight are in the player's hands
 export const ownBody=26  // and push on a horse of 590 kg, sim/world/horse.h: two legs, and reins and seat set while riding
 export const solidGround=30 // and a fence whose casks, boxes, crossed poles and ground lines stop a hoof
+export const engineFences=36 // and fences from engine/physics, which he and the page have in common
 // 0 to 1: hold of the ground, and how deep it is, the same all the way round.
 // With `wet` (0 dry, 1 can take no more) or `passes` (horses that went round
 // before) every hoof meets the ground of its own place, see content/going.ts, and
@@ -26,12 +30,12 @@ export const surfaces=['turf','track','sand','fibre','strand','gravel','water','
 export type Ridden=Traits&{trust:number}&Partial<Training>
 // What stands in the ring beside the fences, from version 24 on: across, up the
 // ring and the reach in metres. The horse goes round it.
-export type Things=[number,number,number][]
+export type Things=[number,number,number,...number[]][]
 // What the rider has chosen before he mounts, from version 26 on: the bit from -1 mild to 1
 // sharp, the leathers from -1 long to 1 short, spurs and studs from 0 to 2.
 export type Tack={bit:number,leathers:number,spurs:number,studs:number}
 export const plainTack:Tack={bit:0,leathers:0,spurs:0,studs:1}
-export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:number,taught?:number[],known?:number[]}
+export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:number,taught?:number[],known?:number[],pots?:number[][],hangs?:number[][]}
 export type Knob={name:string,unit:string,feel:string,value:number}
 // Values that only the scripts need, behind those of events.ts.
 export const Dev={
@@ -67,7 +71,47 @@ export function felt(h:Ridden){
  return [h.power+.24*strong,h.scope+.12*taught+.12*supple,h.care+.16*taught,h.courage,h.temper-.2*kind,h.stamina+.24*strong,h.stride+.1*supple,h.trust+.12*kind].map(share)
 }
 const wordsPerEvent=12
+// A fence that he is at, as the engine has it after a tick: `Shown` in engine/physics/fence/course.h. x to the right of the
+// jump, y up, z the way he goes. `frames` seven numbers for each rail, `wings` seven for each: how far
+// its foot has slid, and how it is turned from standing. The pots beside the fence follow the four wings.
+export type Shown={gate:number,ticks:number,moves:boolean,frames:Float32Array,wings:Float32Array,knocks:Knock[]}
+const shownRails=12,shownWings=4,places=2
 const reader=new TextDecoder()
+// The part of a long list of things that he has before him, in the memory of the ride. Which ones these are hangs on nothing
+// but the square of ground that he is on and the way he looks. So it is the same after a jump in time, and the same in a
+// replay. Recorded rides rest on every number here: another choice needs another version of the riding.
+class Surroundings{
+ static readonly cell=8;static readonly square=1.5;static readonly reach=18 // metres. He looks at most 16 ahead
+ static readonly most=32 // the ride looks at no more at a time
+ private cells=new Map<number,number[]>();private held:number[]=[];private at_=-1;private been=new Set<number>();private minded=new Set<number>()
+ constructor(private things:Things,private room:Float32Array){
+  things.forEach(([x,v],i)=>{const k=this.key(Math.floor(x/8),Math.floor(v/8)),l=this.cells.get(k);l?l.push(i):this.cells.set(k,[i])})
+ }
+ private key(i:number,j:number){return (i+2048)*4096+j+2048}
+ private note(){this.held.forEach((i,k)=>{if(this.room[4*k+3])this.minded.add(i)})}
+ // Everything within reach of a square, what matters most to him first. `left` are the ones that found no room.
+ private from(place:number){
+  const {square,cell,reach,most}=Surroundings,look=place%8,v=(Math.floor(place/8)%8192-4095.5)*square,u=(Math.floor(place/65536)-4095.5)*square
+  const du=[0,.7071,1,.7071,0,-.7071,-1,-.7071][look],dv=[1,.7071,0,-.7071,-1,-.7071,0,.7071][look],all:[number,number][]=[],t=this.things
+  for(let i=Math.floor((u-reach-1)/cell);i<=Math.floor((u+reach+1)/cell);i++)for(let j=Math.floor((v-reach-1)/cell);j<=Math.floor((v+reach+1)/cell);j++)for(const k of this.cells.get(this.key(i,j))??[]){
+   const x=t[k][0]-u,y=t[k][1]-v,d=Math.sqrt(x*x+y*y)-t[k][2];if(d<reach&&t[k].indexOf(place,3)<0)all.push([k,d-.5*(x*du+y*dv)])
+  }
+  const order=(a:number,b:number)=>t[a][0]-t[b][0]||t[a][1]-t[b][1]||t[a][2]-t[b][2]
+  all.sort((a,b)=>a[1]-b[1]||order(a[0],b[0]));const list=all.map(a=>a[0]);return {held:list.slice(0,most).sort(order),left:list.slice(most)}
+ }
+ at(u:number,v:number,yaw:number){
+  const q=Surroundings.square,place=((Math.floor(u/q)+4096)*8192+Math.floor(v/q)+4096)*8+((Math.round(yaw/(Math.PI/4))%8)+8)%8
+  if(place===this.at_)return
+  this.note();this.at_=place;this.been.add(place);this.held=this.from(place).held
+  for(let i=0;i<Surroundings.most;i++){const t=this.held[i]===undefined?undefined:this.things[this.held[i]];this.room[4*i]=t?t[0]:1e5;this.room[4*i+1]=t?t[1]:1e5;this.room[4*i+2]=t?t[2]:.1;this.room[4*i+3]=0}
+ }
+ // The ones that he minded. Behind the three numbers stand the places where there was no room for it.
+ all():Things{
+  this.note();const left=new Map<number,number[]>()
+  for(const place of this.been)for(const k of this.from(place).left)if(this.minded.has(k)){const l=left.get(k);l?l.push(place):left.set(k,[place])}
+  return this.things.filter((_,i)=>this.minded.has(i)).map(t=>{const own=left.get(this.things.indexOf(t));return own?[...t,...own] as Things[number]:t})
+ }
+}
 export class Core{
  version:number
  state:Float32Array
@@ -76,7 +120,7 @@ export class Core{
  private mark:number  // of the course as it stood when he rode in
  private a:any;private mem:ArrayBuffer
  private input:Float32Array;private buttons:Uint32Array;private events:Float32Array;private reports:Float32Array;private values:Float32Array
- constructor(wasm:WebAssembly.Module,public course:Course,public setup:Setup={}){
+ constructor(private wasm:WebAssembly.Module,public course:Course,public setup:Setup={}){
   const a:any=this.a=new WebAssembly.Instance(wasm,{}).exports;a._initialize();this.mem=a.memory.buffer
   this.mark=hash(course);this.version=a.sim_create()
   if(!(this.version>=coreVersion))throw Error('Incompatible riding module')
@@ -108,7 +152,7 @@ export class Core{
   settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,this.mark,this.version,...felt(t),g.grip,g.deep,o.seed??0,...pools(c)])
   if(this.version>=26){const k=o.tack??plainTack;settings.set([k.bit,k.leathers,k.spurs,k.studs],32)}
   if(this.version>=30&&o.nature)settings[36]=o.nature
-  // What his riders have taught him, from -1 to 1 each: pace, leg, hand and turn, and fifth, 0 to 1, whether he expects to be kicked. See `Taught` in sim/ride34.cpp.
+  // What his riders have taught him, from -1 to 1 each: pace, leg, hand and turn, and fifth, 0 to 1, whether he expects to be kicked. See `Taught` in sim/ride36.cpp.
   if(this.version>=34&&o.taught)settings.set(o.taught,37)
   // Where the rail stands. Only a course that was drawn for the small ring is ridden in it:
   // in an older one the fences would stand outside.
@@ -116,13 +160,19 @@ export class Core{
    const f=floorOf(c);if(c.g.every(g=>Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south))settings.set([f.half,f.north],30)
   }
   const things=this.version>=24?o.things??[]:[]
-  if(things.length){
+  this.around=undefined
+  if(things.length&&c.mode===2){
+   // A country has thousands of them, and the ride has room for some hundred. It gets those around him, always in the
+   // order of the whole list: then a ride that knows only the ones he minded comes out the same.
+   settings[29]=Surroundings.most;this.around=new Surroundings(things,new Float32Array(this.mem,this.a.sim_things(),Surroundings.most*4))
+   this.around.at(c.spawn[0],c.spawn[1],c.yaw)
+  }else if(things.length){
    const room=this.a.sim_things_room();if(things.length>room)throw Error('Too much stands in the ring')
-   new Float32Array(this.mem,this.a.sim_things(),things.length*4).set(things.flatMap(t=>[...t,0]));settings[29]=things.length
+   new Float32Array(this.mem,this.a.sim_things(),things.length*4).set(things.flatMap(t=>[t[0],t[1],t[2],0]));settings[29]=things.length
   }
   new Float32Array(this.mem,this.a.sim_course(),c.g.length*12).set(c.g.flatMap(g=>[...g.p,...g.d,g.w,g.h,g.l,g.k,g.num,g.part,g.alt,g.style]))
   if(this.version>=24)new Float32Array(this.mem,this.a.sim_corners(),64).fill(0).set(c.g.map(g=>g.corner??0))
-  // What he remembers of each fence with this rider, from -1 to 1, in the order of the course. See `known` in sim/ride34.cpp.
+  // What he remembers of each fence with this rider, from -1 to 1, in the order of the course. See `known` in sim/ride36.cpp.
   if(this.version>=34)new Float32Array(this.mem,this.a.sim_known(),64).fill(0).set(o.known??[])
   const steps=this.version>=25?c.steps??[]:[]
   if(steps.length){
@@ -131,11 +181,19 @@ export class Core{
   }
   if(this.version>=ownBody)new Uint8Array(this.mem).set(new Uint8Array(this.version>=solidGround?gatesOf(c,o.built,o.floor??floorsOf(c),gateWords):gatesOf(c,o.built)),this.a.sim_posts())
   if(!this.a.sim_load_course(c.g.length,this.version))throw Error('Invalid course data')
+  // The pots and boxes of the florist: what falls comes to lie on them.
+  if(this.version>=engineFences&&c.mode!==1)(o.pots??potsOf(c)).forEach((row,i)=>{
+   if(!row.length)return
+   new Int16Array(this.mem,this.a.sim_pots(),potMost*potWords).set(row);this.a.sim_set_pots(i,row.length/potWords)
+  })
+  if(this.version>=engineFences&&c.mode===2){const to=new Int16Array(this.mem,this.a.sim_hangs(),4*64);(o.hangs??hangsOf(c)).forEach((row,i)=>to.set(row,4*i))}
  }
  // A fence was built in another way while the ride goes on, see setFence in run.ts. The
  // course is read again and the horse put back into the same instant: he has not moved.
  rebuilt(built?:number[][]){const at=this.snapshot();if(built)this.setup={...this.setup,built};this.load();this.restore(at)}
+ private around?:Surroundings
  step(c:Controls,cb:(e:RideEvent)=>void){
+  this.around?.at(this.state[1],this.state[2],this.state[3])
   this.input[0]=this.state[0]+1;for(let i=1;i<this.input.length;i++)this.input[i]=c[i-1]??0;this.buttons[6]=c[5];this.buttons[7]=c[6]
   const n=this.a.sim_step(),e=this.events
   if(n<0)throw Error('Invalid input sequence')
@@ -147,6 +205,27 @@ export class Core{
    cb(m)
   }
  }
+ // The fences that he is at after this tick. Undefined for a riding whose fences the page works out itself.
+ shown():Shown[]|undefined{
+  if(this.version<engineFences)return
+  const all:Shown[]=[],f=new Float32Array(this.mem),n=new Int32Array(this.mem)
+  for(let k=0;k<places;k++){
+   const a=this.a.sim_shown(k)/4,[gate,ticks,rails,moves,knocks,pots]=n.subarray(a,a+6);if(gate<0)continue
+   const w=a+6+7*shownRails,m=w+7*(shownWings+potMost)
+   all.push({gate,ticks,moves:!!moves,frames:f.slice(a+6,a+6+7*rails),wings:f.slice(w,w+7*(shownWings+pots)),
+    knocks:Array.from({length:knocks},(_,i)=>{const b=m+6*i;return {x:f[b],z:f[b+1],speed:f[b+2],mass:f[b+3],what:n[b+4],with:n[b+5]}})})
+  }
+  return all
+ }
+ // Another one in the same instant, for its fences alone: ride/crash.ts.
+ twin(){const t=new Core(this.wasm,this.course,this.setup);t.restore(this.snapshot());return t}
+ alone(){this.a.sim_alone()}
+ // Nineteen numbers for each piece of a fence, `Piece` in engine/physics/fence/course.h. The first one is made a number of the others.
+ pieces(gate:number):number[][]{
+  const at=this.a.sim_pieces(gate)/4,f=new Float32Array(this.mem),n=new Int32Array(this.mem)
+  return Array.from({length:this.a.sim_found()},(_,i)=>{const a=at+19*i;return [n[a],...f.subarray(a+1,a+19)]})
+ }
+ shove(gate:number,what:number,at:{toArray():number[]},push:{toArray():number[]}){new Float32Array(this.mem,this.a.sim_shoved(),6).set([...at.toArray(),...push.toArray()]);this.a.sim_shove(gate,what)}
  private report(slot:number):Jump{
   const r=this.reports.subarray(slot*this.words)
   return {index:r[0],call:calls[r[1]],off:r[2],cause:causes[r[3]],forward:r[4],up:r[5],takeOff:r[6],landing:r[7],peak:r[8],top:r[9],fore:r[10],hind:r[11],impulsion:r[12],balance:r[13],landed:r[14],aid:r[15]<-8?null:r[15],strides:r[16],saved:!!r[17],...(this.version>=25?{fold:r[18],mouth:r[19]}:{})}
@@ -159,11 +238,13 @@ export class Core{
  // The things that he minded so far. With these alone the same ride comes out again.
  get minded():Things{
   const all=this.setup.things??[];if(this.version<24||!all.length)return []
+  if(this.around)return this.around.all()
   const f=new Float32Array(this.mem,this.a.sim_things(),all.length*4);return all.filter((_,i)=>f[i*4+3])
  }
  snapshot(){const n=this.a.sim_snapshot();return new Uint8Array(this.mem,this.a.sim_buffer(),n).slice()}
  restore(b:Uint8Array){
-  if(b.length!==this.a.sim_snapshot())throw Error('Incompatible ride (Snapshot length)')
+  // With the engine's fences a snapshot is as long as what lies about just then.
+  if(this.version<engineFences&&b.length!==this.a.sim_snapshot())throw Error('Incompatible ride (Snapshot length)')
   new Uint8Array(this.mem,this.a.sim_buffer(),b.length).set(b)
   if(!this.a.sim_restore(b.length))throw Error('Incompatible ride')
  }

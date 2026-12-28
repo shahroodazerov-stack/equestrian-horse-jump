@@ -27,9 +27,10 @@ import {RideEvent,Step,hash} from './sim'
 import {court} from './ride/court'
 import {supported} from './riding-core'
 import {checkedRounds,type Past} from './ride/better'
-import {solidGround,type Tack,type Things} from './ride/core'
+import {potMost,potWords} from './arena/fence-pots'
+import {engineFences,solidGround,type Tack,type Things} from './ride/core'
 import {checkedEvening,type Evening} from './evening'
-export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:0|1,taught?:number[],known?:number[]}
+export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:0|1,taught?:number[],known?:number[],pots?:number[][],hangs?:number[][]}
 // The day of the ride, for revisions that ask: how the ground is, by number of
 // the riding, and the seed of its chances.
 export type Ground={grip:number,deep:number,seed:number}
@@ -122,7 +123,8 @@ function validateRide(r:Ride){
  }
  assert(r.mount===undefined||checkedMount(r.mount),'Invalid horse')
  assert(r.ground===undefined||finite(r.ground.grip,0,1)&&finite(r.ground.deep,0,1)&&int(r.ground.seed,0,0xffffffff),'Invalid ground')
- assert(r.things===undefined||Array.isArray(r.things)&&r.things.length<=640&&r.things.every(t=>Array.isArray(t)&&t.length===3&&finite(t[0],-100,100)&&finite(t[1],-100,100)&&t[2]>0&&finite(t[2],0,8)),'Invalid ring')
+ const most=c.mode===2?4096:100 // metres
+ assert(r.things===undefined||Array.isArray(r.things)&&r.things.length<=(c.mode===2?8000:640)&&r.things.every(t=>Array.isArray(t)&&(c.mode===2?t.length>=3&&t.length<2000&&t.slice(3).every(n=>int(n,0,0x20000000)):t.length===3)&&finite(t[0],-most,most)&&finite(t[1],-most,most)&&t[2]>0&&finite(t[2],0,8)),'Invalid ring')
  assert(r.tack===undefined||validTack(r.tack),'Invalid tack')
  assert(r.nature===undefined||r.nature===1&&r.version>=solidGround&&c.mode!==1,'Invalid nature')
  assert(r.taught===undefined||r.version>=34&&c.mode!==1&&Array.isArray(r.taught)&&r.taught.length>=4&&r.taught.length<=5&&r.taught.every(v=>finite(v,-1,1)),'Invalid habits')
@@ -134,6 +136,9 @@ function validateRide(r:Ride){
   const b=r.floor![i];return Array.isArray(b)&&(g.k===1?b.length>=3&&b.length<=21&&b.length%6===3&&b.every(x=>finite(x,-60,60))&&b[1]>=0&&b[2]>=0&&
    Array.from({length:(b.length-3)/6},(_,j)=>b[3+6*j]-b[6+6*j]).every(l=>Math.abs(l)>.5):!b.length)
  }),'Invalid ground lines')
+ assert(r.version<engineFences||c.mode===1?r.pots===undefined:Array.isArray(r.pots)&&r.pots.length===c.g.length&&r.pots.every(b=>Array.isArray(b)&&b.length<=potMost*potWords&&b.length%potWords===0&&
+  b.every((v,k)=>k%potWords<2?int(v,-1500,1500):k%potWords<5?int(v,2,200):int(v,-315,315))),'Invalid pots')
+ assert(r.version<engineFences||c.mode!==2?r.hangs===undefined:Array.isArray(r.hangs)&&r.hangs.length===c.g.length&&r.hangs.every(b=>Array.isArray(b)&&(!b.length||b.length===4&&b.every((v,k)=>int(v,k?0:10,k===1?1500:250)))),'Invalid hanging logs')
  assert(r.choreography===undefined||int(r.choreography,1,newestJudging),'Unsupported movement sheet')
  const movements=c.mode===1?test(c.id,r.choreography??1):[]
  assert(r.marks.length<=movements.length,'Invalid marks')

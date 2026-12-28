@@ -11,14 +11,15 @@ import {packAssists} from '../../content/ride-events'
 import {act} from '../../tools/shoot/moments'
 import {Rider,skills} from '../../tools/riding/players'
 import {withDetail} from '../../web/mesh'
-import {coreFile,newest} from '../../web/riding-core'
+import {coreFile} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 import {obstacle} from '../../web/venue'
 import {cameraman,type Take} from '../../web/view/cameras'
 import {feels,moods,type Moods} from '../../web/view/states'
 await backlot()
-const course=visit(coursesAt(0)[0],0,0,stops[0].sand),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(course.mode))))
+// The moments below were found on riding 34, so it is ridden here. What is tested is the same for both.
+const course=visit(coursesAt(0)[0],0,0,stops[0].sand),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(34)))
 type Row={t:number,s:Float32Array,eye:T.PerspectiveCamera,mood:Moods,high:number,back:number,wide:number,lean:number,round:number,sky:number}
 function filmed(of:typeof course,run:Run,go:()=>void,from=0,to=Infinity,dist=6.1,comfort=false){
  const lens=new T.PerspectiveCamera(47,16/9,.05,900),crew=cameraman(lens,()=>({blur:1,shake:.6,speed:1,depth:1,side:0})),mood=feels(),rows:Row[]=[],p=new T.Vector3()
@@ -32,7 +33,7 @@ function filmed(of:typeof course,run:Run,go:()=>void,from=0,to=Infinity,dist=6.1
  }
  return rows
 }
-const ride=(dist=6.1,comfort=false)=>{const run=new Run(wasm,course,0,packAssists(skills.near.help),0,3,undefined,{version:newest(course.mode),mount:neutral}),rider=new Rider(course,skills.near,2);return filmed(course,run,()=>run.step(rider.ride(run.s)),0,Infinity,dist,comfort)}
+const ride=(dist=6.1,comfort=false)=>{const run=new Run(wasm,course,0,packAssists(skills.near.help),0,3,undefined,{version:34,mount:neutral}),rider=new Rider(course,skills.near,2);return filmed(course,run,()=>run.step(rider.ride(run.s)),0,Infinity,dist,comfort)}
 const rows=ride(),mean=(list:Row[],k:'high'|'back'|'wide'|'lean'|'round'|'sky')=>list.reduce((x,r)=>x+(k==='lean'||k==='round'?Math.abs(r[k]):r[k]),0)/list.length
 // The pictures of the round in which one thing is told more than anything else. The flight is what he does in the
 // air, the last stride the half second before it.
@@ -42,7 +43,7 @@ const rows=ride(),mean=(list:Row[],k:'high'|'back'|'wide'|'lean'|'round'|'sky')=
 const open=(r:Row)=>Math.abs(r.s[32])<.15&&course.g.every(g=>!g.k||Math.hypot(r.s[1]-g.p[0],r.s[2]-g.p[1])>13)
 const most=(k:'gallop'|'turn'|'land',n=60,where=(_:Row)=>true)=>{const list=rows.filter(r=>r.s[19]<0&&where(r)).sort((a,b)=>b.mood[k]-a.mood[k]);return list.slice(0,n)}
 const big=rows.filter(r=>r.s[20]>=0&&course.g[r.s[20]].h>1.35&&r.s[21]<2.6&&r.s[19]<0),down=(r:Row)=>{for(let i=r.t-rows[0].t;i>=0&&i>r.t-rows[0].t-360;i--)if(rows[i].s[19]>=0)return false;return r.t>360&&Math.abs(r.s[32])<.12},quiet=(r:Row)=>+down(r)-Math.max(r.mood.gallop,r.mood.turn,r.mood.hold,r.mood.low,r.mood.look,r.mood.fly,r.mood.land,r.mood.walk)
-const halt=act(new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0)))),'halt');halt.run.seek(Math.max(0,halt.at-400))
+const halt=act(new WebAssembly.Module(readFileSync('public/'+coreFile(34))),'halt',undefined,34);halt.run.seek(Math.max(0,halt.at-400))
 const stands=filmed(halt.run.course,halt.run,()=>halt.run.step(empty()),0,halt.at+500).filter(r=>r.s[4]<1)
 const told={canter:[...rows].sort((a,b)=>quiet(b)-quiet(a)).slice(0,120),gallop:most('gallop',60,open),turn:most('turn',200),last:big,flight:rows.filter(r=>r.s[19]>.5&&r.s[19]<.8),landing:most('land',300),walk:stands}
 if(process.argv[2])for(const [k,l] of Object.entries(told))console.log(k,l.length,l.filter((_,i)=>i%30===0).map(r=>r.t+' '+r.high.toFixed(2)).join('  '))

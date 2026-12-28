@@ -256,7 +256,9 @@ export function heard(steps:Steps|undefined,s:Float32Array,version:number,legs=t
   if(own.length){
    let known=said.get(steps);if(!known)said.set(steps,known=new Map())
    // How good it was stands in the state from the tick on in which it is told, until the next one begins or it has been held for too long.
-   for(const [k,{at,next}] of own.entries()){if(!known.has(at)&&tick>=at&&tick<Math.min(next,at+60)&&s[Aid.Beat]>0)known.set(at,s[Aid.Beat]);if(tick-at<170)h.leg.push({t:(tick-at)/120,beat:known.get(at)??met(s,(tick-at)/120,false),news:k?newsOf((at-own[k-1].at)/120):1})}
+   // Whoever comes in later, as a replay does that begins at the landing, was not told. A guess from the stride of now turned over with the stride,
+   // and his nose went up by six centimetres in one tick for a leg that had been a good one. So nothing is held against it.
+   for(const [k,{at,next}] of own.entries()){if(!known.has(at)&&tick>=at&&tick<Math.min(next,at+60)&&s[Aid.Beat]>0)known.set(at,s[Aid.Beat]);if(tick-at<170)h.leg.push({t:(tick-at)/120,beat:known.get(at),news:k?newsOf((at-own[k-1].at)/120):1})}
    h.leg.sort((a,b)=>a.t-b.t)
   }
  // A ride without its controls still shows the leg in the state. It fades within a stride,

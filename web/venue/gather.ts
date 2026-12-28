@@ -59,23 +59,26 @@ export function gather(sc:T.Object3D,held:readonly Held[]){
  const taken=parts.filter(({o:{material:m}})=>used.get(m as T.Material)!.size>1||(m as T.Material).name.startsWith('Country ')),sets=new Map<string,Part[]>()
  for(const p of taken){const k=(p.o.material as T.Material).uuid+same(p.o.geometry);(sets.get(k)??sets.set(k,[]).get(k)!).push(p)}
  const rows:{batch:T.BatchedMesh,id:number,at:number,form:number}[]=[]
- const place=(o:T.BatchedMesh,g:T.BufferGeometry,to:T.Matrix4,at:number,form:number)=>{const id=o.addInstance(o.addGeometry(g));o.setMatrixAt(id,to);o.setVisibleAt(id,false);rows.push({batch:o,id,at,form})}
+ const place=(o:T.BatchedMesh,g:T.BufferGeometry,to:T.Matrix4,at:number,form:number)=>{const id=o.addInstance(o.addGeometry(g));o.setMatrixAt(id,to);o.setVisibleAt(id,false);rows.push({batch:o,id,at,form});return id}
+ // A log that its clips let go of moves in every call that draws it, see nature/loose-log.ts.
+ const follow=(p:T.Mesh,o:T.BatchedMesh,id:number,home?:T.Matrix4)=>{const had=p.userData.follow,to=new T.Matrix4();p.userData.follow=(w:T.Matrix4)=>{had?.(w);o.setMatrixAt(id,home?to.multiplyMatrices(w,home):w)}}
  const stand=(o:T.BatchedMesh,name:string)=>{o.name=name;o.receiveShadow=true;o.computeBoundingSphere();sc.add(o)}
  for(const list of sets.values()){
   const skin=list[0].o.material as T.Material,o=batch(list.map(p=>p.o.geometry),skin)
-  for(const p of list)place(o,p.o.geometry,p.o.matrixWorld,p.at,p.form)
+  for(const p of list){const id=place(o,p.o.geometry,p.o.matrixWorld,p.at,p.form);if(p.o.userData.loose)follow(p.o,o,id)}
   o.userData.noShadow=true;stand(o,'Fences · '+(skin.name||'paint'))
  }
  // The shadow asks for corners and nothing else.
- const bare:[T.BufferGeometry,number,number][]=[],one=new T.Matrix4()
+ const bare:[T.BufferGeometry,number,number,T.Mesh?][]=[],one=new T.Matrix4()
  held.forEach((_,at)=>{for(const form of [0,1,2]){
-  const list=taken.filter(p=>p.at===at&&p.form===form&&p.o.castShadow);if(!list.length)continue
-  bare.push([mergeGeometries(list.map(({o})=>{const g=new T.BufferGeometry(),p=o.geometry.getAttribute('position');g.setAttribute('position',p.clone());g.setIndex(o.geometry.index?.clone()??Array.from({length:p.count},(_,i)=>i));return g.applyMatrix4(o.matrixWorld)})),at,form])
+  const all=taken.filter(p=>p.at===at&&p.form===form&&p.o.castShadow)
+  for(const loose of [false,true]){const list=all.filter(p=>!!p.o.userData.loose===loose);if(!list.length)continue
+  bare.push([mergeGeometries(list.map(({o})=>{const g=new T.BufferGeometry(),p=o.geometry.getAttribute('position');g.setAttribute('position',p.clone());g.setIndex(o.geometry.index?.clone()??Array.from({length:p.count},(_,i)=>i));return g.applyMatrix4(o.matrixWorld)})),at,form,loose?list[0].o:undefined])}
  }})
  for(const [g] of bare)joinCorners(g,true,true)
  if(bare.length){
   const skin=taken.find(p=>(p.o.material as T.Material).side===T.DoubleSide)?.o.material as T.Material??taken[0].o.material,o=batch(bare.map(b=>b[0]),skin)
-  for(const [g,at,form] of bare){place(o,g,one,at,form);g.dispose()}
+  for(const [g,at,form,log] of bare){const id=place(o,g,one,at,form);if(log)follow(log,o,id,log.matrixWorld.clone().invert());g.dispose()}
   const cast=o.onBeforeRender.bind(o) as (...a:unknown[])=>void
   o.onBeforeRender=()=>{(o as unknown as {_multiDrawCount:number})._multiDrawCount=0}
   o.onBeforeShadow=(r,_,__,lens,g,m)=>cast(r,null,lens,g,m)

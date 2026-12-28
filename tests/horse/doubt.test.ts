@@ -42,7 +42,7 @@ for(const [name,place] of [['nothing',0],['wavers',St.Fades],['doubts',St.Wavers
  const eye=(run:ReturnType<typeof ridden>)=>{const way:Way={form:styles[0],manner:styles[0],mood:calm,back:{rise:0,push:0,roll:0,side:0,turn:0,across:0,tilt:0}};return (from:number,to:number)=>{let shows=0,says=0,bend=0,sink=0
   for(let t=from;t<to;t++){run.seek(t);follow(way,{events:run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps,start:run.rec.start} as never,run.s,t/120,run.leanAt());says=Math.max(says,run.s[St.Wavers]);shows=Math.max(shows,doubting(run.s,run.rec.version));bend=Math.max(bend,Math.abs(way.mood.bend));sink=Math.max(sink,way.mood.sink)}
   return {says,shows,bend,sink}}}
- const past=eye(ridden({rider:'near',site:5,seed:1,tall:150}))(3960,4130),wall=eye(ridden({rider:'stop'}))(1330,1440)
+ const past=eye(ridden({rider:'near',site:5,seed:1,tall:150,version:34}))(3960,4130),wall=eye(ridden({rider:'stop',version:34}))(1330,1440)
  console.log('looks past a fence: the core says',past.says.toFixed(2),'he shows',past.shows.toFixed(2),'| goes to the wall:',wall.says.toFixed(2),wall.shows.toFixed(2),'neck to the side',wall.bend.toFixed(2),'sinks',wall.sink.toFixed(3))
  assert(past.says>.9&&past.shows<.1,'he doubts a fence that is not his turn');assert(wall.shows>.9&&wall.bend>.35&&wall.sink>.1,'nobody sees from behind that he doubts')
 }
