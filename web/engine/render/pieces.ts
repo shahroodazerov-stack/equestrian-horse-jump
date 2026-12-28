@@ -7,6 +7,7 @@
 import * as T from 'three'
 import type {Block} from '../engine'
 import {engine} from '../engine'
+import {readers} from '../../view/let-go'
 import {floats} from './module'
 import type {BouncedReport,Fine,Gather,Gathered,Heavy,Row,Shade,Shaded} from './pieces-core'
 export const detail={
@@ -36,6 +37,8 @@ export class Pieces{
  private readonly answer:Cut
  private readonly was:{index:T.BufferAttribute|null,position:number,indexVersion:number,start:number,count:number}
  private gone=false
+ // Of one index. The list itself may be on the card alone by the time somebody asks (web/view/let-go.ts).
+ private readonly bytes:number
  private readonly kept:{step:number,triangles:number,cut:Cut}[]
  // How far a horse reaches from the root of its bones, and metres of the place for one of the mesh.
  reach=1.9;stretch=1
@@ -45,7 +48,7 @@ export class Pieces{
   this.rows=e.alloc(fine.pieces.byteLength,'render');this.rows.u8.set(new Uint8Array(fine.pieces))
   this.out=e.alloc(this.fours*4*8,'render');this.world=e.alloc(64,'render')
   this.answer={index:new T.BufferAttribute(fine.index,1),starts:none,counts:none,ranges:0};this.answer.index.name='Pieces';geometry.ofPieces=this.answer.index
-  this.was=versions(geometry)
+  this.was=versions(geometry);this.bytes=fine.index.BYTES_PER_ELEMENT
   this.kept=[0,1].map(()=>({step:NaN,triangles:0,cut:{index:this.answer.index,starts:none,counts:none,ranges:0}}))
  }
  measure(o:T.SkinnedMesh){
@@ -60,7 +63,7 @@ export class Pieces{
   // In steps of a fifth, so that a horse at the same distance keeps what it has.
   const step=Math.floor(Math.log(size/this.stretch)/.18),slot=flat?1:0,k=this.kept[slot]
   if(k.step!==step){
-   const e=engine()!,half=fours*4,at=e.run(x=>x.render_pieces_level(this.rows.at,fours,Math.exp(step*.18),answer.index.array.BYTES_PER_ELEMENT,out.at,out.at+4*half)),got=e.u32(at,3),n=got[0],all=out.i32
+   const e=engine()!,half=fours*4,at=e.run(x=>x.render_pieces_level(this.rows.at,fours,Math.exp(step*.18),this.bytes,out.at,out.at+4*half)),got=e.u32(at,3),n=got[0],all=out.i32
    if(k.cut.starts.length<n){k.cut.starts=new Int32Array(n*2);k.cut.counts=new Int32Array(n*2)}
    for(let i=0;i<n;i++){k.cut.starts[i]=all[i];k.cut.counts[i]=all[half+i]}
    k.step=step;k.cut.ranges=n;k.triangles=got[1]
@@ -77,7 +80,7 @@ export class Pieces{
   look(camera,height)
   const m=object.matrixWorld.elements,here=m[0]===1&&m[5]===1&&m[10]===1&&!m[12]&&!m[13]&&!m[14]&&!m[1]&&!m[2]&&!m[4];if(!here)this.world.f32.set(m)
   const {out,fours,answer}=this,half=fours*4
-  const at=e.x.render_pieces_choose(this.rows.at,fours,here?0:this.world.at,+(material.side!==T.FrontSide||!here&&object.matrixWorld.determinant()<0),this.margin,answer.index.array.BYTES_PER_ELEMENT,out.at,out.at+4*half),got=e.u32(at,3)
+  const at=e.x.render_pieces_choose(this.rows.at,fours,here?0:this.world.at,+(material.side!==T.FrontSide||!here&&object.matrixWorld.determinant()<0),this.margin,this.bytes,out.at,out.at+4*half),got=e.u32(at,3)
   // Out of the memory of the engine, which its threads share: not every browser draws from such memory.
   const all=out.i32,n=got[0];if(answer.starts.length<n){answer.starts=new Int32Array(n*2);answer.counts=new Int32Array(n*2)}
   for(let i=0;i<n;i++){answer.starts[i]=all[i];answer.counts[i]=all[half+i]}
@@ -141,6 +144,8 @@ const ready:(()=>void)[]=[]
 export function settle(){ready.shift()?.()}
 // All of it at once and here: for a photograph, where nobody rides.
 export async function settled(){while((waiting.size||next.length)&&core)await new Promise(r=>setTimeout(r,50));while(ready.length)settle()}
+// The other core still reads the shapes of the place then, so they stay in memory until it is through.
+readers.add(()=>!!(waiting.size||next.length||ready.length))
 export const report={meshes:0,waiting:0,triangles:0,ms:0,failed:0}
 // What stands in the way of the lamps of a place (web/engine/render/lamps.ts). `then` is called between two pictures, or never.
 export function shadeLamps(job:Omit<Shade,'id'>,then:(rows:Float32Array,open:number)=>void){

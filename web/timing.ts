@@ -173,12 +173,21 @@ function relay(sc:T.Scene,c:Course,low:boolean){
   }
   return true
  }
+ // The shaders of the set and of the pair for this picture are made behind the loading screen. The screen itself comes into
+ // view only after some fences, and then the ride stood still for them.
+ function warm(r:Renderer,actor:T.Group,rider:T.Group){
+  if(!(r instanceof T.WebGLRenderer))return
+  const visible=rider.visible,masked=!!rider.userData.headless
+  rider.visible=true;if(masked)headless(rider,false)
+  try{r.setRenderTarget(target);alone(sc,[set,actor],()=>r.compile(sc,camera))}
+  finally{r.setRenderTarget(null);rider.visible=visible;if(masked)headless(rider,true)}
+ }
  function dispose(){
   proxy?.dispose()
   target.dispose()
   set.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})
  }
- return {bind,update,dispose,display,track:(actor:typeof subject)=>{subject=actor}}
+ return {bind,update,warm,dispose,display,track:(actor:typeof subject)=>{subject=actor}}
 }
 
 export function timingEnd(sc:T.Scene,c:Course,low:boolean){
