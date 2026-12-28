@@ -102,4 +102,20 @@ constexpr f32 kTroddenWithin = 3, kTroddenBeyond = 22; // of the way, and of the
 // pattern: x and z in its square, its turn from 0 to 1, its lot; in the order of their turns.
 // out: x, z, turn, lot. Returns how many roots there are, at most what fits.
 u32 growGrass(Span<const GrassSquare> squares, Span<const f32> pattern, const WayMap& way, f32 eyeX, f32 eyeZ, Span<f32> out);
+
+// Rows of plants, seats and stones as balls, against what a camera or the sun
+// sees (web/in-sight.ts). A ball reaches into the view by its least distance
+// from a plane, and its shadow `reach` further for each metre of (2 r + 3).
+struct RowView {
+  f32 planes[24]; // six times x y z and how far
+  f32 reach[6];
+};
+static_assert(sizeof(RowView) == 120);
+constexpr u32 kRowMissing = ~0u;
+// The first `front` rows are drawn. kRowMissing: one behind them is in sight now.
+// Otherwise how many of all are in sight or no more than `room` outside.
+u32 rowsInSight(Span<const f32> balls, u32 front, const RowView& view, f32 room);
+// The balls of rows: each has a matrix of its own (sixteen numbers) inside of `world`, and all have
+// the ball of one shape. `more` metres are added to each.
+void ballsOfRows(Span<const f32> matrices, const f32 world[16], const f32 shape[4], f32 more, Span<f32> balls);
 }  // namespace eq::stage

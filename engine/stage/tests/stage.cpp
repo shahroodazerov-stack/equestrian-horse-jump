@@ -173,4 +173,66 @@ EQ_TEST(grass_grows_beside_the_way_and_not_on_it) {
   EXPECT(growGrass(squares, pattern, way, 50, 42, Span<f32>{out.data, 28}) == 7);
   SAME_BITS("stage.grass", hash64(out.data, 16 * usize(n), kHashStart));
 }
+EQ_TEST(rows_in_sight_like_one_after_the_other) {
+  Random r(77);
+  u32 missing = 0, counted = 0;
+  for (u32 turn = 0; turn < 400; turn++) {
+    f32 balls[4 * 37];
+    const u32 count = 1 + r.below(37), front = r.below(count + 2);
+    for (u32 i = 0; i < count; i++) balls[4 * i] = r.between(-60, 60), balls[4 * i + 1] = r.between(0, 5), balls[4 * i + 2] = r.between(-60, 60), balls[4 * i + 3] = r.between(.1f, 3);
+    RowView v;
+    // Walls of a box around some place, turned about y.
+    const SinCos a = sincos(r.between(0, 6));
+    const f32 n[6][3] = {{a.cos, 0, a.sin}, {-a.cos, 0, -a.sin}, {-a.sin, 0, a.cos}, {a.sin, 0, -a.cos}, {0, 1, 0}, {0, -1, 0}};
+    for (u32 k = 0; k < 6; k++) {
+      for (u32 c = 0; c < 3; c++) v.planes[4 * k + c] = n[k][c];
+      v.planes[4 * k + 3] = r.between(2, 45), v.reach[k] = turn % 2 ? r.between(0, .8f) : 0.f;
+    }
+    u32 near = 0;
+    bool lost = false;
+    for (u32 i = 0; i < count; i++) {
+      const f32* b = balls + 4 * i;
+      f32 least = 1e30f;
+      for (u32 k = 0; k < 6; k++) {
+        const f32* p = v.planes + 4 * k;
+        least = min(least, p[0] * b[0] + p[1] * b[1] + (p[2] * b[2] + p[3]) + (2 * b[3] + 3) * v.reach[k]);
+      }
+      const f32 depth = least + b[3];
+      lost |= depth > 0 && i >= front;
+      near += depth > -1.2f;
+    }
+    const u32 got = rowsInSight({balls, 4 * usize(count)}, front, v, 1.2f);
+    EXPECT(got == (lost ? kRowMissing : near));
+    lost ? missing++ : counted++;
+  }
+  EXPECT(missing > 30 && counted > 30);
+}
+EQ_TEST(balls_of_rows_hold_their_shapes) {
+  Random r(31);
+  const f32 shape[4] = {.2f, .9f, -.1f, 1.1f};
+  f32 world[16] = {}, rows[16 * 20] = {}, balls[4 * 20];
+  const SinCos w = sincos(.7f);
+  world[0] = w.cos, world[2] = -w.sin, world[5] = 1, world[8] = w.sin, world[10] = w.cos, world[12] = 40, world[14] = -7, world[15] = 1;
+  for (u32 i = 0; i < 20; i++) {
+    f32* m = rows + 16 * i;
+    const SinCos a = sincos(r.between(0, 6));
+    const f32 k = r.between(.5f, 2), tall = r.between(.5f, 2);
+    m[0] = k * a.cos, m[2] = -k * a.sin, m[5] = tall, m[8] = k * a.sin, m[10] = k * a.cos, m[12] = r.between(-9, 9), m[13] = r.between(0, 2), m[14] = r.between(-9, 9), m[15] = 1;
+  }
+  ballsOfRows(rows, world, shape, .35f, balls);
+  const auto through = [](const f32* m, const f32* p, f32* out) {
+    for (u32 c = 0; c < 3; c++) out[c] = m[c] * p[0] + m[4 + c] * p[1] + m[8 + c] * p[2] + m[12 + c];
+  };
+  for (u32 i = 0; i < 20; i++)
+    for (u32 k = 0; k < 50; k++) {
+      // Any point of the shape's ball lies in the ball of its row.
+      f32 d[3] = {r.between(-1, 1), r.between(-1, 1), r.between(-1, 1)}, a[3], b[3];
+      const f32 l = shape[3] / sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2] + 1e-9f);
+      for (u32 c = 0; c < 3; c++) d[c] = shape[c] + d[c] * l;
+      through(rows + 16 * i, d, a), through(world, a, b);
+      const f32 *q = balls + 4 * i, x = b[0] - q[0], y = b[1] - q[1], z = b[2] - q[2];
+      EXPECT(sqrt(x * x + y * y + z * z) <= q[3] - .35f + 1e-4f);
+    }
+  SAME_BITS("stage.balls", hash64(balls, sizeof balls, kHashStart));
+}
 }  // namespace eq::stage
