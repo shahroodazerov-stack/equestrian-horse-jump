@@ -1,11 +1,13 @@
 // WALKS THE REAL WINDOWS PROGRAM THROUGH THE WHOLE GAME AND TAKES DOWN EVERY SHADER IT ASKS FOR.
-//   npx tsx tools/windows/shader-tour.mjs PROGRAM TAKEN [--quality=3,2,1] [--card=nvidia,amd,intel] [--only=paris,yard] [--part=2/8]
+//   npx tsx tools/windows/shader-tour.mjs PROGRAM TAKEN [--quality=3,2,1] [--card=nvidia] [--only=paris,yard] [--part=2/8]
 // PROGRAM is Electron for Windows, unpacked, TAKEN the folder for the texts (tools/windows/finished-shaders.mjs
 // does all of it in one go). The game is the one in dist/. It runs in Wine, on the same Direct3D road as on
 // a player's machine, with engine/stream/windows/recorder.cpp in the place of Microsoft's compiler.
 //
-// The text of a shader depends on the place, its hour, the weather, the quality, the horse, and on who made
-// the graphics card, because ANGLE goes round the faults of each. It never depends on what a player does.
+// The text of a shader depends on the place, its hour, the weather, the quality and the horse, never on what a
+// player does. It would depend on who made the graphics card too, because ANGLE goes round the faults of each,
+// but desktop/main.mjs asks for the same way everywhere. After a new Electron: walk one ring with each --card
+// into a folder of its own, and the three have to hold the same names.
 import {mkdirSync,readdirSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
@@ -58,7 +60,7 @@ async function walk(card,quality){
    const s=JSON.parse(localStorage.getItem('athens-04')??'{}');localStorage.setItem('athens-04',JSON.stringify({...s,quality,mute:true}))
   },[`ANGLE (${(cards[card]??cards.nvidia)[2]} Direct3D11)`,quality])
   // The first minute, as a new player gets it, asks for its own.
-  const again=async first=>{await page.evaluate(first=>{if(first)localStorage.removeItem('last-stride-first');else localStorage.setItem('last-stride-first','1')},first);await page.reload();if(first)await until('Start riding');else await page.waitForSelector('.home');await settle()}
+  const again=async first=>{await page.evaluate(first=>{localStorage.setItem('last-stride-first',first?'0':'1')},first);await page.reload();if(first)await until('Start riding');else await page.waitForSelector('.home');await settle()}
   await stop('first minute',async()=>{await again(true);await page.keyboard.press('KeyW')})
   await again(false)
   await stop('home',async()=>{})
@@ -75,6 +77,6 @@ async function walk(card,quality){
   await browser.close().catch(()=>{})
  }finally{child.kill();await end(home)}
 }
-for(const card of named('card')??Object.keys(cards))for(const quality of qualities)await walk(card,quality)
+for(const card of named('card')??['nvidia'])for(const quality of qualities)await walk(card,quality)
 if(missed.length)console.log('NOT REACHED: '+missed.join(', '))
 process.exit(missed.length?1:0)

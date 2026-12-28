@@ -1,6 +1,6 @@
 # THE FINISHED SHADERS OF THE WHOLE GAME (tools/windows/finished-shaders.mjs), for a package that goes to
 # players. One machine would need a day, so many share it. Runs by hand, or with [shaders] in the message
-# of the last commit. What was finished before is kept, so later runs only make what changed.
+# of the last commit, or [shaders paris,yard] for only these stops. What was finished before is kept, so later runs only make what changed.
 # The answer is `finished-shaders`: SHADERS=that folder npm run build -- win32 in desktop/.
 name: Shaders
 on:
@@ -14,10 +14,16 @@ permissions:
   actions: read
 jobs:
   build:
-    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[shaders]') }}
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[shaders') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs: {only: '${{ steps.stops.outputs.only }}'}
     steps:
+      - id: stops
+        env: {SAID: '${{ github.event.head_commit.message }}', ONLY: '${{ inputs.only }}'}
+        run: |
+          only=${ONLY:-$(sed -nE 's/.*\[shaders ([a-z0-9,-]+)\].*/\1/p' <<< "$SAID" | head -1)}
+          [[ "$only" =~ ^[a-z0-9,-]*$ ]] && echo "only=${only:+--only=$only}" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: {node-version: 24, cache: npm}
@@ -41,7 +47,7 @@ jobs:
       - uses: actions/download-artifact@v6
         with: {name: dist}
       - run: tar xf dist.tar && rm dist.tar
-      - run: npx tsx tools/windows/finished-shaders.mjs electron store --no-bake --quality=${{ matrix.quality }} --part=${{ matrix.part }}/6 ${{ inputs.only && format('--only={0}', inputs.only) || '' }}
+      - run: npx tsx tools/windows/finished-shaders.mjs electron store --no-bake --quality=${{ matrix.quality }} --part=${{ matrix.part }}/6 ${{ needs.build.outputs.only }}
       # A stop that was not reached stops nothing: its shaders are only built on the player's machine, as before.
       - if: ${{ !cancelled() }}
         run: tar czf taken.tar.gz -C store taken
