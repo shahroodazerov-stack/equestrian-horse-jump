@@ -28,6 +28,8 @@ const [part,parts]=(named('part')?.[0]??'1/1').split('/').map(Number);let place=
 const pause=ms=>new Promise(go=>setTimeout(go,ms))
 // Stops that did not come to their end. The walk goes on, and says so when it is over.
 const missed=[]
+// On some machines of GitHub the program stands still before its first page. It begins again then.
+const again_=Error('No page came')
 async function walk(card,quality){
  place=0
  const home=join(tmpdir(),`shader-tour-${port}`),data=join(home,'data');rmSync(data,{recursive:true,force:true})
@@ -55,7 +57,8 @@ async function walk(card,quality){
   const ride=async()=>{for(let i=0;i<40&&!await page.evaluate(()=>!!document.getElementById('hud')||!!document.getElementById('preparing')||/Loading/.test(document.body.innerText));i++){await press('before-ride');await pause(700)}}
   // Out of whatever it is, back to the first page.
   const leave=async()=>{await page.keyboard.press('Escape');await pause(400);await press('home');await pause(600)}
-  await page.waitForSelector('#ui',{state:'attached'});await pause(1500)
+  if(!await page.waitForSelector('#ui',{state:'attached',timeout:90000}).catch(()=>{}))throw again_
+  await pause(1500)
   // The name of the card decides what Auto begins with, and Wine has a name of its own. The quality is set before anything
   // is built, so that every page is taken down in it.
   await browser.contexts()[0].addInitScript(([name,quality])=>{
@@ -81,6 +84,6 @@ async function walk(card,quality){
   await browser.close().catch(()=>{})
  }finally{child.kill();await end(home)}
 }
-for(const card of named('card')??['nvidia'])for(const quality of qualities)await walk(card,quality)
+for(const card of named('card')??['nvidia'])for(const quality of qualities)for(let go=1;;go++)try{await walk(card,quality);break}catch(e){if(e!==again_||go===4)throw e;console.log('  no page, begins again')}
 if(missed.length)console.log('NOT REACHED: '+missed.join(', '))
 process.exit(missed.length?1:0)

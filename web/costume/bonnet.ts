@@ -2,6 +2,7 @@
 // pair further off or in the prize-giving, the skin came through it in patches as large as a hand's palm.
 // The vertices stay with the body, only its list of triangles is shorter. The skin goes on under the rim.
 import * as T from 'three'
+import {derived,numbersIn} from '../engine/kept'
 
 // The first colour of the yarn is the way to its edge: this many metres from 0 to 1, .5 at the edge (bonnet() in tools/assets/horse/tack.py).
 export const EDGE=.10
@@ -54,7 +55,7 @@ function enclosed(list:T.BufferAttribute,p:T.BufferAttribute|T.InterleavedBuffer
 }
 export function underBonnet(body:T.BufferGeometry,cap:T.BufferGeometry){
  const old=known.get(body)?.get(cap);if(old||!body.index)return old??body
- const hidden=covered(body,cap),g=new T.BufferGeometry()
+ const hidden=derived('under the bonnet',[numbersIn(body,...body.attributes.rest?['rest']:[],'position','normal','index'),numbersIn(cap,'position','color','index')],()=>covered(body,cap),'mine'),g=new T.BufferGeometry()
  const seen=(index:T.BufferAttribute,count:number)=>{
   const list=new (index.array.constructor as Uint32ArrayConstructor)(count);let n=0
   for(let i=0;i<count;i+=3){const a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);if(hidden[a]&&hidden[b]&&hidden[c])continue;list[n++]=a;list[n++]=b;list[n++]=c}

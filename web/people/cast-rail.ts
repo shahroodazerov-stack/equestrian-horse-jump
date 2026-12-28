@@ -1,6 +1,7 @@
 // Three of the public at the rail of the lane, close enough to be spoken to: two who lean over it and clap when he rides in,
 // and a child on its toes who has seen the horse first and points. The bodies are figures of the public
 // (public/crowd/lane.bin, crowd-pack.ts), and here they are lent the arms and the eyes of the people of the story.
+import {inflate} from '../inflate'
 import * as T from 'three'
 import type {Star} from './cast-pack'
 import {enter,packOf} from './cast-body'
@@ -31,7 +32,6 @@ const people:Record<Who,Person>={mother:{who:'mother',ball:.12,wide:.075,apart:.
 type Row=Parameters<typeof shapeOf>[0]&{at:[number,number][]}
 export async function read(file:ArrayBuffer){
  const view=new DataView(file),head=view.getUint32(0,true),table=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,head))) as {poses:string[],people:Row[]},part=([a,n]:readonly number[])=>new Uint8Array(file,4+head+a,n)
- const inflate=async(b:Uint8Array)=>new Uint8Array(await new Response(new Blob([b as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())
  return Promise.all(three.map(async who=>{const r=table.people.find(p=>p.kind+p.who===from[who].key)!,shape=shapeOf(r,await inflate(part(r.at[0])),table.poses.length,farOf(r.far,await inflate(part(r.at[3]))));return {pack:borrowed(who,shape,r.poses.map(p=>table.poses[p]),from[who].dye),colour:part(r.at[1]),slope:part(r.at[2])}}))
 }
 let coming:Promise<void>|undefined

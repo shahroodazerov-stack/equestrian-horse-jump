@@ -147,7 +147,7 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  crew.push(...stars)
  const slots=most+90+crew.length-hired,team=present.map(k=>members.get(k)!),frames:(Shape|Frame)[]=[...team.map(m=>m.shape),...stars.map(g=>packOf(g.job!)!.frame)]
  // Everybody who may come, one after the other in the same buffers.
- const rounds=most>0&&near.finest()>0?team.map(m=>smooth(m.shape)):[],verts=team.reduce((n,m,i)=>n+m.shape.n+m.shape.far.n+(rounds[i]?.n??0),0),index=new Uint32Array(team.reduce((n,m,i)=>n+m.shape.full.length+m.shape.lite.length+m.shape.far.index.length+(rounds[i]?.index.length??0),0)),position=new Int16Array(verts*4),uv=new Int16Array(verts*2),skin=new Uint8Array(verts*8),face=new Int8Array(verts*8),runs:number[][]=[]
+ const rounds=most>0&&near.finest()>0?team.map((m,i)=>smooth(m.shape,present[i])):[],verts=team.reduce((n,m,i)=>n+m.shape.n+m.shape.far.n+(rounds[i]?.n??0),0),index=new Uint32Array(team.reduce((n,m,i)=>n+m.shape.full.length+m.shape.lite.length+m.shape.far.index.length+(rounds[i]?.index.length??0),0)),position=new Int16Array(verts*4),uv=new Int16Array(verts*2),skin=new Uint8Array(verts*8),face=new Int8Array(verts*8),runs:number[][]=[]
  let v=0,k=0
  for(const [i,{shape:q}] of team.entries()){
   position.set(q.position,v*4);uv.set(q.uv,v*2);skin.set(q.skin,v*8);face.set(q.face,v*8)

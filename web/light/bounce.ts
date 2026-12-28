@@ -197,13 +197,19 @@ const side=96
 const flat=(x:number)=>T.DataUtils.fromHalfFloat(x)
 // Six pictures from the middle of the ring: colour before the open sky.
 function cubeOf(r:T.WebGLRenderer,sc:T.Scene,at:T.Vector3):Face[]{
- const eye=new T.PerspectiveCamera(90,1,.3,1200),target=new T.WebGLRenderTarget(side,side,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
- const out:Face[]=[]
- for(const [x,y,z,ux,uy,uz] of [[1,0,0,0,1,0],[-1,0,0,0,1,0],[0,1,0,0,0,1],[0,-1,0,0,0,1],[0,0,1,0,1,0],[0,0,-1,0,1,0]]){
+ // All six lie in one picture, side by side: reading back waits until the card has done everything it was given.
+ const eye=new T.PerspectiveCamera(90,1,.3,1200),target=new T.WebGLRenderTarget(6*side,side,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
+ const out:Face[]=[],turns:T.Matrix4[]=[],all=new Uint16Array(4*side*6*side);target.scissorTest=true
+ for(const [i,[x,y,z,ux,uy,uz]] of [[1,0,0,0,1,0],[-1,0,0,0,1,0],[0,1,0,0,0,1],[0,-1,0,0,0,1],[0,0,1,0,1,0],[0,0,-1,0,1,0]].entries()){
+  target.viewport.set(i*side,0,side,side);target.scissor.copy(target.viewport)
   eye.position.copy(at);eye.up.set(ux,uy,uz);eye.lookAt(at.x+x,at.y+y,at.z+z);eye.updateMatrixWorld()
   r.setRenderTarget(target);r.clear();r.render(sc,eye);r.shadowMap.autoUpdate=false
-  const data=new Uint16Array(4*side*side);r.readRenderTargetPixels(target,0,0,side,side,data)
-  out.push({data,to:new T.Matrix4().extractRotation(eye.matrixWorld).transpose()})
+  turns.push(new T.Matrix4().extractRotation(eye.matrixWorld).transpose())
+ }
+ r.readRenderTargetPixels(target,0,0,6*side,side,all)
+ for(const [i,to] of turns.entries()){
+  const data=new Uint16Array(4*side*side);for(let j=0;j<side;j++)data.set(all.subarray(4*side*(6*j+i),4*side*(6*j+i+1)),4*side*j)
+  out.push({data,to})
  }
  target.dispose()
  return out

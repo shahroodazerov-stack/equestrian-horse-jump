@@ -1,6 +1,7 @@
 // Reads public/crowd/near.bin: the shapes and bearings of the people who are drawn as
 // figures when the camera is close. Their pictures are the sheets public/crowd/figures* and heads*, one layer
 // for everybody in the order of the table. Written by tools/assets/people/crowd_near.py and crowd_heads.py.
+import {inflate} from '../inflate'
 export const bones=['pelvis','spine_01','spine_02','spine_03','neck_01','head',...['clavicle','upperarm','lowerarm','hand','fingers','tips','thumb','thigh','calf','foot'].flatMap(b=>[b+'_l',b+'_r'])]
 const at=(n:string)=>bones.indexOf(n)
 // Which bone carries each bone. Every one comes after the one that carries it.
@@ -34,7 +35,6 @@ export type Couple={of:[number,number],quiet:number,acts:[string,string],turns:[
 export type Folk={key:string,shape:Shape,layer:number,eye:number[]}
 export const unit=6000,shift=2000
 const root=Math.SQRT2
-async function inflate(b:Uint8Array){return new Uint8Array(await new Response(new Blob([b as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
 // A turn in 32 bits: which part is the largest, and the other three.
 export function turnsOf(view:DataView,from:number,n:number){
  const turns=new Float32Array(n*4)

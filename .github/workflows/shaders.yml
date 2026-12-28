@@ -93,7 +93,7 @@ jobs:
         with: {pattern: 'done-*', path: parts}
       - run: |
           sudo apt-get update -q && sudo apt-get install -qy g++-mingw-w64-x86-64 > /dev/null
-          bash engine/stream/windows/build.sh bin
+          bash engine/stream/windows/build.sh "$PWD/bin"
           mkdir -p store/ready && for t in parts/*/done.tar.gz; do tar xzf "$t" -C store; done
           bin/vault pack store/ready/shaders.vault store/done && cp bin/d3dcompiler_47.dll store/ready/ && rm -rf store/done
       - uses: actions/upload-artifact@v6

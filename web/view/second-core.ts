@@ -3,8 +3,12 @@
 import {combed} from '../people/cast-strands'
 import {paintThere} from '../soil-paint'
 import {written} from '../engine/kept'
+import {Engine,setEngine} from '../engine/engine'
+import {drawFence} from '../arena/fences'
+import {layoutOf} from '../nature/arena-sand'
+import {walkThere} from './flank'
 import {head,state} from './second'
-const jobs={ground:paintThere,hair:combed}
+const jobs={ground:paintThere,hair:combed,fence:drawFence,sand:layoutOf,flank:walkThere}
 export type Jobs=typeof jobs
 type Asked={id:number,job:keyof Jobs,with:never,shared?:SharedArrayBuffer&{grow(n:number):void}}
 // Large rows of numbers are handed over and not copied.
@@ -12,8 +16,14 @@ const rows=(v:unknown,out=new Set<ArrayBuffer>())=>{
  if(ArrayBuffer.isView(v)){if(v.buffer instanceof ArrayBuffer)out.add(v.buffer)}else if(v&&typeof v==='object')for(const q of Object.values(v))rows(q,out)
  return out
 }
-const page=self as unknown as {onmessage:((e:MessageEvent<Asked>)=>void)|null,postMessage(m:unknown,give:Transferable[]):void}
-page.onmessage=({data:{id,job,with:asked,shared}})=>{
+const page=self as unknown as {onmessage:((e:MessageEvent<Asked|{at:string}>)=>void)|null,postMessage(m:unknown,give:Transferable[]):void}
+// First comes the address of the page. An engine of its own is fetched from there, and whatever is asked meanwhile waits.
+let ready:Promise<unknown>=Promise.resolve()
+page.onmessage=({data})=>{
+ if('at' in data)ready=fetch(new URL('./engine.wasm',data.at)).then(async r=>{if(r.ok)setEngine(new Engine(await WebAssembly.compile(await r.arrayBuffer())))}).catch(()=>{})
+ else void ready.then(()=>work(data))
+}
+function work({id,job,with:asked,shared}:Asked){
  const at=shared&&new Int32Array(shared,0,2)
  try{
   if(at)Atomics.store(at,0,state.begun)

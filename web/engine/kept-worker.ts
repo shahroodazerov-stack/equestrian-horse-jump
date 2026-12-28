@@ -4,7 +4,7 @@
 // It goes with its build: after an update the folder of the older one is thrown away. The places that
 // were not visited for longest go first when it becomes more than `most`.
 import {Engine} from './engine'
-import {packed,unpacked,type Order} from './kept'
+import {packed,shipped,unpacked,type Order} from './kept'
 const most=600e6
 type Own={onmessage:((e:MessageEvent<Order>)=>void)|null,postMessage(what:unknown,give:Transferable[]):void}
 type Sync={getSize():number,read(to:Uint8Array):number,write(from:Uint8Array):number,truncate(n:number):void,flush():void,close():void}
@@ -31,7 +31,7 @@ own.onmessage=async({data:o})=>{
  // A build that nobody packed has no such file. The program answers with 404, a server for developing with a page.
  const code=fetch(new URL('./engine.wasm',o.at)),engine=async()=>new Engine(await WebAssembly.compile(await (await code).arrayBuffer()))
  if(o.put){try{await keep(o,await engine())}finally{own.postMessage(undefined,[])}return}
- const [there,mine]=await Promise.all([fetch(new URL(`./kept/${o.name}.vault`,o.at)).then(async f=>f.ok?good(new Uint8Array(await f.arrayBuffer())):undefined),here(o)])
+ const [there,mine]=await Promise.all([shipped.includes(o.name)?fetch(new URL(`./kept/${o.name}.vault`,o.at)).then(async f=>f.ok?good(new Uint8Array(await f.arrayBuffer())):undefined):undefined,here(o)])
  const e=there||mine?await engine():undefined,all=e&&new Map([...mine&&unpacked(e,mine)||[],...there&&unpacked(e,there)||[]])
  own.postMessage(all,all?[...all.values()].map(v=>v.buffer):[])
 }

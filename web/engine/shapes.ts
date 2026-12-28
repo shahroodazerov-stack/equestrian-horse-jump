@@ -67,5 +67,20 @@ export function quickShapes(){
   if(to)turn(to,3*a.count,1,0,0,0,1,0,0,0,1)
   else{const v=new T.Vector3();for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).normalize();a.setXYZ(i,v.x,v.y,v.z)}}
  }
+ // A copy of a material takes its notes along by way of JSON. A picture among them was painted into a PNG for that, a
+ // quarter of a second for one door, and what came out was no picture any more. Such things are shared instead.
+ const paint=T.Material.prototype,{copy}=paint
+ paint.copy=function(from){
+  const notes=from.userData;from.userData={}
+  try{copy.call(this,from)}finally{from.userData=notes}
+  this.userData=notesOf(notes);return this
+ }
+}
+type Known={isTexture?:boolean,isMaterial?:boolean,isObject3D?:boolean,isBufferGeometry?:boolean,isBufferAttribute?:boolean}
+const shared=(v:unknown)=>{const o=v as Known|null;return !!o&&typeof o==='object'&&!!(o.isTexture||o.isMaterial||o.isObject3D||o.isBufferGeometry||o.isBufferAttribute)}
+export function notesOf(notes:Record<string,unknown>){
+ const plain:Record<string,unknown>={},whole:Record<string,unknown>={}
+ for(const [k,v] of Object.entries(notes))(shared(v)?whole:plain)[k]=v
+ return {...JSON.parse(JSON.stringify(plain)) as object,...whole}
 }
 const around=new T.Box3()

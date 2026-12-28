@@ -24,7 +24,9 @@ export async function load(url:string){
  const best=async(name:string,b:Blob,srgb:boolean):Promise<Photo>=>await smaller('crowd/cast/'+name,{srgb,up:false,near:true})??picture(b)
  await Promise.all((await unpackCast(await file.arrayBuffer())).map(async pack=>{
   // The compressed twin (tools/assets/compress.mjs) takes a quarter of the memory on the card. The WebP in the body is there if it fails.
-  const [colour,slope]=await Promise.all([best(pack.who,pack.colour,true),best(pack.who+'-slope',pack.slope,false)]);ready.set(pack.who,{pack,colour,slope});combAhead(pack)}))
+  const [colour,slope]=await Promise.all([best(pack.who,pack.colour,true),best(pack.who+'-slope',pack.slope,false)]);ready.set(pack.who,{pack,colour,slope})
+  // A sixteenth of a second for each, now and not when a ring is being built.
+  await new Promise(go=>setTimeout(go));hems(pack);combAhead(pack)}))
 }
 // A check has numbers and no pictures.
 export const known=(pack:Packed)=>{const none={width:4,height:4} as HTMLImageElement;ready.set(pack.who,{pack,colour:none,slope:none})}

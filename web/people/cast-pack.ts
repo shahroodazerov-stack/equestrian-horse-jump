@@ -1,6 +1,7 @@
 // Reads public/crowd/cast.bin: the people of the career in person. Shapes, poses,
 // six movements of the face and two pictures of 2048 for each. Written by
 // tools/assets/people/crowd_cast.py.
+import {inflate} from '../inflate'
 import type {Shape} from './crowd-pack'
 import {turnsOf} from './crowd-pack'
 
@@ -9,7 +10,6 @@ type Row={who:string,points:number,moving:number,full:number,lite:number,floor:n
 export type Frame=Pick<Shape,'joints'|'turns'|'poses'|'floor'>&{rises:number[]}
 export type Star={who:string,frame:Frame,names:string[],points:number,position:Int16Array,normal:Int8Array,uv:Uint16Array,skin:Uint8Array,face:Int16Array,full:Uint16Array,lite:Uint16Array,colour:Blob,slope:Blob,dye?:readonly [number,number,number]}
 export const starUnit=12000,faceUnit=20000,moodsOfFace=['joy','worry','warm','cold','hurt','blink'] as const
-async function inflate(b:Uint8Array){return new Uint8Array(await new Response(new Blob([b as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
 export function starOf(row:Row,data:Uint8Array,colour=new Blob(),slope=new Blob()):Star{
  let from=0;const align=()=>{from+=(4-from%4)%4}
  // Low bytes and high bytes apart, each value as the difference to the last.

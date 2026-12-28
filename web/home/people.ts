@@ -10,7 +10,13 @@ type Spot={x:number,z:number}
 const cut=(x:number,z:number,a:readonly number[],b:readonly number[])=>{const dx=b[0]-a[0],dz=a[1]-b[1],t=max(0,min(1,((x-a[0])*dx+(z+a[1])*dz)/(dx*dx+dz*dz||1)));return hypot(x-a[0]-t*dx,z+a[1]-t*dz)}
 // Where a trainer stands: near enough to be heard, never in the way, and where he
 // who has just ridden in can see her.
+const stood=new WeakMap<Course,Spot>()
 export function standsAt(c:Course):Spot{
+ // Six people of the ring ask for the same course, and it takes a tenth of a second.
+ if(c.id===freeId)return spotOn(c)
+ let s=stood.get(c);if(!s)stood.set(c,s=spotOn(c));return {...s}
+}
+function spotOn(c:Course):Spot{
  // In the free ride she stands at the wing of the fence that goes up: somebody has to do it.
  if(c.id===freeId){const g=c.g[rising];return {x:g.p[0]+g.d[1]*(g.w/2+1.95),z:-(g.p[1]-g.d[1]*.35)}}
  const at=c.spawn,r=c.route,way=r.filter(p=>abs(p[0])<44&&abs(p[1])<59),mid=way.reduce((s,p)=>[s[0]+p[0]/way.length,s[1]+p[1]/way.length],[0,0])

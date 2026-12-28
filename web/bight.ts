@@ -2,6 +2,7 @@
 // at the walk, or rest across the lifted crest on a jumping effort.
 import {strap,measured} from './horse/rein-strap'
 import * as T from 'three'
+import {derived,numbersIn} from './engine/kept'
 import {V,clip,mix,mesh} from './mesh'
 import {ramp} from './grip'
 import {beside} from './costume/beside'
@@ -23,7 +24,7 @@ function topline(g:T.BufferGeometry){
  const {position:p,skinIndex:joints,skinWeight:weights}=g.attributes
  const near:number[]=[]
  for(let i=0;i<p.count;i++)if(p.getY(i)>1.3&&Math.abs(p.getZ(i))<.24&&p.getX(i)>0&&p.getX(i)<.95)near.push(i)
- const found=Array.from({length:rows},(_,i)=>Array.from({length:11},(_,j):Rest=>{
+ const found=derived('topline',numbersIn(g,'position','skinIndex','skinWeight'),()=>Array.from({length:rows},(_,i)=>Array.from({length:11},(_,j):Rest=>{
   const x=(i+1)*.05,z=(j-5)*.04
   for(let reach=.022;;reach*=1.6){
    const over=near.map(k=>({k,d:Math.hypot(p.getX(k)-x,p.getZ(k)-z)})).filter(v=>v.d<reach)
@@ -35,7 +36,7 @@ function topline(g:T.BufferGeometry){
    const k=upper.reduce((a,b)=>b.d<a.d?b:a).k,carried=[0,1,2,3].filter(n=>weights.getComponent(k,n)>0)
    return {y:y/sum,bones:carried.map(n=>joints.getComponent(k,n)),weights:carried.map(n=>weights.getComponent(k,n))}
   }
- }))
+ })),'mine')
  rests.set(g,found)
  return found
 }

@@ -81,6 +81,8 @@ export function unpacked(e:Engine,bytes:Uint8Array):Things|undefined{
  }finally{if(at)e.run(x=>x.eq_vault_close(at));file.free()}
 }
 const open=new Map<string,Things>()
+// Those that come with the game. All others are only ever on the player's disk.
+export const shipped=['start','rings']
 // Which build this is: the name of its last script holds a key of all the code. A server for developing has none, and
 // there nothing is put on the disk, because the code changes while the names stay.
 const build=()=>typeof document==='undefined'?'':/assets\/[\w-]*?-([\w-]{8})\.js/.exec([...document.querySelectorAll<HTMLScriptElement>('script[type=module][src]')].at(-1)?.src??'')?.[1]??''
@@ -111,17 +113,19 @@ export function closeShelf(name:string){
 }
 export const counted={found:0,made:0,ms:0}
 type Keeping=(name:string,bytes:Uint8Array,ms:number)=>void
-export function kept<X>(name:string,make:()=>X):X{
+// `into` is the shelf of this machine that gets it if nobody had it: without a word the one that was opened last.
+export function kept<X>(name:string,make:()=>X,into?:string):X{
  for(const s of open.values()){const b=s.get(name);if(b){counted.found++;return read(b.slice()) as X}}
  const from=performance.now(),x=make(),ms=performance.now()-from;counted.made++;counted.ms+=ms
- const last=[...own.values()].at(-1),tell=keeping()
- if(tell||last&&ms>10&&build()){const b=written(x);tell?.(name,b,ms);if(last){last.made.push([name,b]);last.ms+=ms}}
+ const to=into&&own.has(into)?into:[...own.keys()].at(-1),last=to?own.get(to):undefined,tell=keeping()
+ // Whoever asks again while it is open finds it there.
+ if(tell||last&&ms>10&&build()){const b=written(x);tell?.(name,b,ms);if(last){last.made.push([name,b]);last.ms+=ms;open.get(to!)?.set(name,b)}}
  return x
 }
 // The same with the key of `of` for a name: all that the work reads.
-export const derived=<X>(kind:string,of:Plain,make:()=>X):X=>{
+export const derived=<X>(kind:string,of:Plain,make:()=>X,into?:string):X=>{
  // Nobody has it and nobody wants it.
- const e=(open.size||keeping())&&engine();return e?kept(kind+' '+keyOf(e,of),make):make()
+ const e=(open.size||keeping())&&engine();return e?kept(kind+' '+keyOf(e,of),make,into):make()
 }
 const piece=1<<20
 export function keyOf(e:Engine,of:Plain){
@@ -136,20 +140,32 @@ export function keptIn(name:string,arrays:readonly Numbers[],work:()=>void){
  let done=false;const all=kept(name,()=>{work();done=true;return arrays})
  if(!done)all.forEach((a,i)=>arrays[i].set(a as never))
 }
-// And for a shape. Its attributes come as they were, each with its own array.
-type Shape={attributes:Record<string,[array:Numbers,size:number,normalized:boolean]>,index?:Numbers,groups:{start:number,count:number,materialIndex?:number}[],about:Record<string,Plain>}
-export function keptShape(name:string,make:()=>T.BufferGeometry){
- let own:T.BufferGeometry|undefined
- const s=kept<Shape>(name,()=>{
-  own=make();const attributes:Shape['attributes']={}
-  for(const [k,a] of Object.entries(own.attributes)){if(!(a instanceof T.BufferAttribute)||a instanceof T.InstancedBufferAttribute)throw Error(name+': '+k+' cannot be kept');attributes[k]=[a.array as Numbers,a.itemSize,a.normalized]}
-  return {attributes,index:own.index?.array as Numbers|undefined,groups:own.groups,about:own.userData}
- })
- if(own)return own
- const g=new T.BufferGeometry();for(const [k,[a,size,normalized]] of Object.entries(s.attributes))g.setAttribute(k,new T.BufferAttribute(a,size,normalized))
- if(s.index)g.setIndex(new T.BufferAttribute(s.index,1));for(const q of s.groups)g.addGroup(q.start,q.count,q.materialIndex);g.userData=s.about
+export function derivedIn(kind:string,of:Plain,arrays:readonly Numbers[],work:()=>void,into?:string){
+ let done=false;const all=derived(kind,of,()=>{work();done=true;return arrays},into)
+ if(!done)all.forEach((a,i)=>arrays[i].set(a as never))
+}
+// And for a shape. Its attributes come as they were, each with its own array, and so do lists that lie in its notes.
+type Row=[array:Numbers,size:number,normalized:boolean]
+type Shape={attributes:Record<string,Row>,index?:Numbers,groups:{start:number,count:number,materialIndex?:number}[],about:Record<string,Plain>,lists:Record<string,Row>}
+const rowOf=(a:Attribute):Row=>[numbersOf(a),a.itemSize,a.normalized]
+export function plainShape(g:T.BufferGeometry):Shape{
+ const attributes:Shape['attributes']={},about:Shape['about']={},lists:Shape['lists']={}
+ for(const [k,a] of Object.entries(g.attributes)){if(!(a instanceof T.BufferAttribute||a instanceof T.InterleavedBufferAttribute)||a instanceof T.InstancedBufferAttribute)throw Error(k+' cannot be kept');attributes[k]=rowOf(a)}
+ for(const [k,v] of Object.entries(g.userData))if(v instanceof T.BufferAttribute)lists[k]=rowOf(v);else about[k]=v as Plain
+ return {attributes,index:g.index?.array as Numbers|undefined,groups:g.groups,about,lists}
+}
+export function shapeFrom(s:Shape){
+ const g=new T.BufferGeometry(),of=([a,size,normalized]:Row)=>new T.BufferAttribute(a,size,normalized)
+ for(const [k,r] of Object.entries(s.attributes))g.setAttribute(k,of(r))
+ if(s.index)g.setIndex(new T.BufferAttribute(s.index,1));for(const q of s.groups)g.addGroup(q.start,q.count,q.materialIndex)
+ g.userData={...s.about};for(const [k,r] of Object.entries(s.lists))g.userData[k]=of(r)
  return g
 }
+export function keptShape(name:string,make:()=>T.BufferGeometry){
+ let own:T.BufferGeometry|undefined;const s=kept<Shape>(name,()=>plainShape(own=make()));return own??shapeFrom(s)
+}
+// All numbers of a shape, or of some of its attributes, to say what work is `derived` from.
+export const numbersIn=(g:T.BufferGeometry|undefined,...names:string[]):Plain=>g&&[(names.length?names:Object.keys(g.attributes)).map(k=>{const a=g.attributes[k] as Attribute|undefined;return a?[k,numbersOf(a)]:k}),(!names.length||names.includes('index'))&&g.index?g.index.array as Numbers:null]
 // For work that bends shapes that came from a file: what it changed of them is kept.
 export function keptOn(name:string,shapes:readonly T.BufferGeometry[],work:()=>void){
  let done=false

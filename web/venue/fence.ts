@@ -7,7 +7,7 @@ import {hungBoard} from '../arena/fence-boards'
 import {rockWings} from '../arena/fence-rock'
 import {floorAt,linesIn} from '../arena/fence-floor'
 import {makeOf} from '../arena/fence-style'
-import {apart,design as designOfPlace,dress,floorTone,poleTone,tonesOf} from '../arena/fences'
+import {apart,design as designOfPlace,drawAhead,dress,floorTone,poleTone,tonesOf} from '../arena/fences'
 import {identity} from '../arena/identity'
 import {numberMarker} from '../arena/numbers'
 import {flagPost,lineSign} from '../arena/ring-line'
@@ -41,6 +41,9 @@ import {socketRange,sortSockets,standard,wingBoard} from '../standard'
 import {rocking} from './rocking'
 import {decorateWing,filler,marker,wingStyle} from '../wings'
 import {blue,cos,field,metal,navy,pi,plaque,red,sin,white} from './kit'
+// All fences of a course that get their wings from the place, for a core that has time now.
+const wingHigh=(g:Gate)=>Math.max(1.55,g.h+.44)
+export const fencesAhead=(c:Course,low:boolean)=>{if(!c.home)drawAhead(c.g.flatMap(g=>{const d=g.k===1&&designOfPlace(c,g);return d?[{d,g,height:wingHigh(g),low}]:[]}))}
 export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Skins,enamel?:T.Material){
  const [x,v]=g.p,local=group(sc,x,field(c,x,-v),-v),p=group(local)
  local.userData.fence=true
@@ -136,7 +139,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   }
  }
  if(k===1&&!home){
-  if(own)dress(local,own,g,Math.max(1.55,h+.44),low)
+  if(own)dress(local,own,g,wingHigh(g),low)
   if(design==='aqueduct'){
    // Offset the imitation stonework towards the takeoff side. The
    // coping must slip off the cups and fall behind the entire panel.

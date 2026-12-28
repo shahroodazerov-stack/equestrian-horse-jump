@@ -20,7 +20,7 @@ const at=[process.env.CHROMIUM,'/opt/pw-browsers/chromium'].find(p=>p&&existsSyn
 const browser=await chromium.launch({...at?{executablePath:at}:{},args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
 const page=await browser.newPage({viewport:{width:1280,height:720}});page.setDefaultTimeout(240000);page.on('console',m=>/warn|error/.test(m.type())&&!/GL Driver|404/.test(m.text())&&console.log('  said: '+m.text().slice(0,240)));
 const heard=new Map();page.on('pageerror',e=>{const m=e.message.slice(0,200),n=(heard.get(m)??0)+1;heard.set(m,n);if(n===1)console.log('  page: '+(e.stack??m).slice(0,700));if(n===300)throw Error('300 times: '+m)})
-const all=new Map(),times=new Map()
+const all=new Map(),times=new Map(),again=new Set()
 // Nobody looks at the picture, so nothing is drawn, and no shader is built.
 await page.addInitScript(()=>{
  for(const n of ['drawArrays','drawElements','drawRangeElements','drawArraysInstanced','drawElementsInstanced'])WebGL2RenderingContext.prototype[n]=()=>{}
@@ -47,7 +47,7 @@ const quiet=()=>page.waitForFunction(()=>!/Loading/.test(document.body.innerText
 // Before the page goes: what it worked out comes over here.
 const fetchAll=async()=>{
  for(const [i,[name,ms]] of (await page.evaluate(()=>window.keptHere.map(([n,,ms])=>[n,ms]))).entries()){
-  if(all.has(name))continue
+  if(all.has(name)){again.add(name);continue}
   const text=await page.evaluate(i=>new Promise(go=>{const r=new FileReader();r.onload=()=>go(r.result.slice(r.result.indexOf(',')+1));r.readAsDataURL(new Blob([window.keptHere[i][1]]))}),i)
   all.set(name,Buffer.from(text,'base64'));times.set(name,ms);if(process.env.SAY)console.log('  '+name)
  }
@@ -73,7 +73,6 @@ const measured=async(name,f)=>{
  console.log(`${name}: ${((Date.now()-from)/1000).toFixed(1)} s`)
 }
 const press=async act=>{await page.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;b.hidden=true;document.getElementById('ui').append(b);b.click();b.remove()},act);await page.waitForTimeout(350)}
-const only=named('only')?.split(',')
 const see=async quality=>page.evaluate(quality=>{localStorage.setItem('last-stride-first','1');localStorage.setItem('athens-04',JSON.stringify({...JSON.parse(localStorage.getItem('athens-04')??'{}'),quality,mute:true}))},quality)
 try{
  // The first minute of a new player, then the first page of one who knows the game.
@@ -81,20 +80,29 @@ try{
  await see(3);await measured('home',async()=>{await page.reload();await page.waitForSelector('.home',{state:'attached'});await quiet();await page.waitForTimeout(6000);await quiet()})
  if(words.includes('--card')){const {list,...sum}=await page.evaluate(()=>window.onCard());console.log('   on the card: '+Object.entries(sum).map(([k,v])=>`${k} ${(v/1e6).toFixed(0)} MB`).join(', '))}
  await file('start')
- // Each place at each of its hours, in the full picture and in that of Performance. Balanced builds the same as Cinematic.
- for(const quality of named('quality')?.split(',').map(Number)??[3,1]){
-  await see(quality);await page.reload();await page.waitForSelector('.home',{state:'attached'});await page.waitForSelector('#load',{state:'detached'});await quiet()
+ // What more than one ring asks for goes into a second file. The rest belongs to one place at one hour: there are too many of
+ // them to be sent along, and the player's own disk keeps those that are ridden. `--rings=paris-day,...` takes others than these three,
+ // `--rings=` none, and `--card` says of each what it puts on the card.
+ const rings=(named('rings')??'athens-day,aachen-day,paris-day').split(',').filter(Boolean),asked=new Map()
+ for(const quality of rings.length?named('quality')?.split(',').map(Number)??[3,1]:[]){
   for(const [site,s] of stops.entries())for(const [h,hour] of hours(site).entries()){
-   const name=`${s.city} ${hour} ${quality}`.toLowerCase().replaceAll(' ','-');if(only&&!only.some(o=>name.includes(o)))continue
+   const name=`${s.city} ${hour} ${quality}`.toLowerCase().replaceAll(' ','-');if(!rings.some(o=>name.includes(o)))continue
+   // Each from a fresh page, or the second would find in memory what the first has made.
+   await see(quality);await page.reload();await page.waitForSelector('.home',{state:'attached'});await page.waitForSelector('#load',{state:'detached'});await quiet();await fetchAll();const before=new Set(all.keys());again.clear()
    await measured(name,async()=>{
     for(const a of ['circuit','city'+site,'lights'+h,'enterGP'])await press(a)
     for(let i=0;i<60&&!await page.evaluate(()=>!!document.getElementById('hud')||!!document.getElementById('preparing')||/Loading/.test(document.body.innerText));i++)await press('before-ride')
     await page.waitForFunction(()=>!!document.getElementById('hud')&&/\d\.\d\d m\b|\bFaults\b/.test(document.body.innerText)&&!/Loading/.test(document.body.innerText)&&!document.getElementById('preparing'),undefined,{polling:200})
    })
-   if(words.includes('--card')){await page.waitForTimeout(8000);const {list,...sum}=await page.evaluate(()=>window.onCard());console.log('   on the card: '+Object.entries(sum).map(([k,v])=>`${k} ${(v/1e6).toFixed(0)} MB`).join(', '));if(process.env.SAY)console.log(list.map(l=>'     '+l).join('\n'))}
-   await page.keyboard.press('Escape');await page.waitForTimeout(400);await press('home');await page.waitForTimeout(400)
-   await file(name)
+   // The coats are bent and pressed in quiet moments of the first seconds.
+   await page.waitForTimeout(8000)
+   if(words.includes('--card')){const {list,...sum}=await page.evaluate(()=>window.onCard());console.log('   on the card: '+Object.entries(sum).map(([k,v])=>`${k} ${(v/1e6).toFixed(0)} MB`).join(', '));if(process.env.SAY)console.log(list.slice(0,80).map(t=>`   ${(t.bytes/1e6).toFixed(1).padStart(6)}  ${t.w}x${t.h}x${t.d} ${t.f.toString(16)} ${t.kind} ${t.from??''}`).join('\n'))}
+   await fetchAll();for(const n of again)if(!taken.has(n))asked.set(n,(asked.get(n)??new Set()).add(site))
+   for(const n of all.keys())if(!before.has(n)&&!taken.has(n))asked.set(n,(asked.get(n)??new Set()).add(site))
   }
  }
+ const once=[...asked].filter(([,sites])=>sites.size<2).map(([n])=>n);for(const n of once)taken.add(n)
+ if(process.env.SAY)console.log('only in one: '+once.map(n=>`${n} ${times.get(n)|0} ms ${(all.get(n).length/1e6).toFixed(1)} MB`).join('\n   '))
+ if(asked.size)await file('rings')
 }finally{await browser.close();server.close()}
 process.exit(0)

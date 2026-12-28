@@ -1,12 +1,12 @@
 // HOW LONG A PLAYER WAITS ON WINDOWS, from the start of the program to the first ride, to the first page
 // and into a ring. The same build, once with Microsoft's compiler alone and once with the shaders finished.
-//   npx tsx tools/windows/first-minute.mjs PROGRAM --store=STORE [--place=5] [--sandbox] [--only=before|after] [--profile=DIR] [--game=DIR]
+//   npx tsx tools/windows/first-minute.mjs PROGRAM --store=STORE [--place=5] [--sandbox] [--only=before|after] [--profile=DIR] [--trace=DIR] [--card] [--game=DIR]
 // PROGRAM is Electron for Windows, unpacked, STORE what finished-shaders.mjs made. A shader that was missing is
 // put with the others there, and is finished the next time. On Linux it runs in Wine.
 // There is no graphics card here, so the calls that draw are taken out of the page: what is left is
 // files, script and shaders, which is what loading is made of. A player's processor is faster than ours,
 // and the driver of a real card has some work of its own that does not show here.
-import {cpSync,existsSync,readFileSync,renameSync,rmSync,writeFileSync} from 'node:fs'
+import {cpSync,existsSync,mkdirSync,readFileSync,renameSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {chromium} from 'playwright'
@@ -27,6 +27,16 @@ async function measure(which){
   if(!browser)throw Error('The program did not start')
   const context=browser.contexts()[0],page=context.pages()[0]??await context.waitForEvent('page');page.setDefaultTimeout(1200000)
   await context.addInitScript(()=>{const made=window.madeContexts=[],get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(...a){const c=get.apply(this,a);if(c instanceof WebGL2RenderingContext&&!made.includes(c))made.push(c);return c};const G=WebGL2RenderingContext.prototype,ask=G.getParameter;for(const n of ['drawArrays','drawElements','drawRangeElements','drawArraysInstanced','drawElementsInstanced'])G[n]=()=>{};G.getParameter=function(n){return n===37446?'ANGLE (NVIDIA GeForce RTX 3060 Direct3D11)':ask.call(this,n)}})
+  // --card waits after each call that is not a drawing until the card has done it, and says in the end what took longest there.
+  if(words.includes('--card'))await context.addInitScript(()=>{
+   const G=WebGL2RenderingContext.prototype,sum=window.cardTimes={},wait=(g,what)=>{
+    const from=performance.now(),had=g.getParameter(g.READ_FRAMEBUFFER_BINDING),own=g.pixel_??=(()=>{const f=g.createFramebuffer(),r=g.createRenderbuffer(),was=g.getParameter(g.RENDERBUFFER_BINDING);g.bindRenderbuffer(g.RENDERBUFFER,r);store.call(g,g.RENDERBUFFER,g.RGBA8,1,1);g.bindFramebuffer(g.READ_FRAMEBUFFER,f);g.framebufferRenderbuffer(g.READ_FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.RENDERBUFFER,r);g.bindRenderbuffer(g.RENDERBUFFER,was);return f})(),pack=g.getParameter(g.PIXEL_PACK_BUFFER_BINDING)
+    g.bindBuffer(g.PIXEL_PACK_BUFFER,null);g.bindFramebuffer(g.READ_FRAMEBUFFER,own);read.call(g,0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));g.bindFramebuffer(g.READ_FRAMEBUFFER,had);g.bindBuffer(g.PIXEL_PACK_BUFFER,pack)
+    const s=sum[what]??=[0,0];s[0]+=performance.now()-from;s[1]++
+   },store=G.renderbufferStorage,read=G.readPixels,wide=new WeakMap()
+   for(const n of ['texStorage2D','texStorage3D','texSubImage2D','texSubImage3D','compressedTexSubImage2D','compressedTexSubImage3D','texImage2D','generateMipmap','blitFramebuffer','renderbufferStorageMultisample','clear','copyTexSubImage2D']){
+    const f=G[n];G[n]=function(...a){if(!window.cardOn){const r=f.apply(this,a);return r}wait(this,'before');const r=f.apply(this,a),b=/^tex|^gen|^comp/.test(n)&&this.getParameter(a[0]===3553?this.TEXTURE_BINDING_2D:a[0]===35866?this.TEXTURE_BINDING_2D_ARRAY:this.TEXTURE_BINDING_CUBE_MAP);if(/^texStorage/.test(n)&&b)wide.set(b,a.slice(2).join('x'));wait(this,n+' '+(b?wide.get(b)??a.slice(2,5).join('x'):n==='renderbufferStorageMultisample'?a.slice(1).join('x'):''));return r}}
+  })
   // --profile=DIR writes what the script did in each stretch, for the page Performance of Chrome.
   const probe=named('profile')&&await context.newCDPSession(page);if(probe){await probe.send('Profiler.enable');await probe.send('Profiler.setSamplingInterval',{interval:1000});await probe.send('Profiler.start')}
   const from=Date.now();await page.reload()
@@ -38,11 +48,16 @@ async function measure(which){
   await page.evaluate(()=>localStorage.setItem('last-stride-first','1'));const again=Date.now();await page.reload()
   await page.waitForSelector('.home');await until(()=>!/Loading/.test(document.body.innerText));await told('to the first page, started again',again)
   const press=async act=>{await page.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;b.hidden=true;document.getElementById('ui').append(b);b.click();b.remove()},act);await wait(300)}
-  await press('circuit');await press('city'+place);const ring=Date.now();await press('enterGP')
+  // --trace=DIR writes what all processes of the program did on the way into the ring, the graphics among them, for ui.perfetto.dev
+  const all=named('trace')&&await browser.newBrowserCDPSession(),events=[]
+  if(all){all.on('Tracing.dataCollected',({value})=>{for(const v of value)events.push(v)});await all.send('Tracing.start',{transferMode:'ReportEvents',traceConfig:{recordMode:'recordAsMuchAsPossible',includedCategories:['gpu','gpu.angle','toplevel','viz','disabled-by-default-gpu.service','__metadata'],excludedCategories:['*']}})}
+  await press('circuit');await press('city'+place);if(words.includes('--card'))await page.evaluate(()=>{window.cardOn=true});const ring=Date.now();await press('enterGP')
   // Somebody who wants to ride presses as soon as the page is there, and once more if nothing happens.
   for(let i=0;i<20&&!await page.evaluate(()=>!!document.getElementById('hud')||/Loading/.test(document.body.innerText));i++){await press('before-ride');await wait(700)}
   // The frame of the page is there long before the ring, and the sign that something is loading comes and goes in it.
   await page.waitForSelector('#preparing');await until(()=>!document.getElementById('preparing')&&!/Loading/.test(document.body.innerText));await told('from Ride to the picture of ring '+place,ring)
+  if(words.includes('--card')){const rows=Object.entries(await page.evaluate(()=>window.cardTimes)).sort((a,b)=>b[1][0]-a[1][0]);for(const [k,[ms,n]] of rows.slice(0,45))console.log(`${ms.toFixed(0).padStart(7)} ms ${String(n).padStart(6)}  ${k}`)}
+  if(all){const over=new Promise(go=>all.once('Tracing.tracingComplete',go));await all.send('Tracing.end');await over;mkdirSync(named('trace'),{recursive:true});writeFileSync(join(named('trace'),which+'.trace.json'),JSON.stringify({traceEvents:events}))}
   await browser.close().catch(()=>{})
  }finally{child.kill();await end(home)}
  // In the sandbox of a player it cannot write its log. Then only the times count.

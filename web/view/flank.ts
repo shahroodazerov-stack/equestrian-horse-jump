@@ -19,6 +19,7 @@ import {angle} from '../sim'
 import {things} from '../show/ground'
 import {onVenue} from '../venue/parts'
 import {stand} from '../grandstand'
+import {aside} from './second'
 export const flank={
  away:6.4,            // metres beside him
  ahead:1,             // and before the middle of the horse
@@ -106,7 +107,10 @@ export function build(scene:T.Object3D,course:Course){
 onVenue('flank',({scene,course})=>{
  if(course.mode!==0&&course.mode!==3)return
  // Asked behind the loading screen, so that the first picture from the side does not wait for it.
- build(scene,course);wayPast(course)
+ // It takes half a second and is wanted only from the side, so another core does it.
+ build(scene,course);const {map}=built
+ if(engine()||typeof Worker!=='undefined')aside('flank',{c:course,built},({plan,way})=>{if(built.map!==map)return;made={of:course,list:0,map,plan};walked={of:course.route,map,way}})
+ else wayPast(course)
  return {change(){built={of:'',map:none,bits:nothing}}}
 })
 const across=(g:Gate,x:number,v:number)=>{const u=x-g.p[0],w=v-g.p[1];return [u*g.d[0]+w*g.d[1],u*g.d[1]-w*g.d[0]]}
@@ -168,6 +172,8 @@ function hidden(c:Course,map:Float32Array,g:Gate,q:Stand){
  // What stands right before the lens is worse than what stands far away, for it fills the picture.
  return (out+near)/n+flank.fill*(fills/way.length+.5*fullest)+1.5*beyond/way.length
 }
+// The same for another core, which has no scene.
+export function walkThere(q:{c:Course,built:typeof built}){built=q.built;return {plan:planOf(q.c),way:wayPast(q.c)}}
 export type Plan={stands:(Stand|undefined)[],turns:number[]}
 let made:{of:Course|undefined,list:unknown,map:Float32Array,plan:Plan}={of:undefined,list:0,map:none,plan:{stands:[],turns:[]}}
 export function planOf(c:Course):Plan{

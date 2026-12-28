@@ -25,6 +25,7 @@ import {readHole,trail} from './holes'
 import {lanes} from './treads'
 import {railBox,type RailBox} from './rail-box'
 import {lateUnderGlass} from '../light/places'
+import {later,type Later} from '../view/second'
 
 // bed, prints and crumb come from tools/assets/ridden.py: sand that hoofs have gone over, worked
 // out print by print, sixteen single prints, and the crumbs of a scanned soil.
@@ -49,7 +50,7 @@ const tall_='.03/127.'
 // all over, along their lines and, by itself, where they took off and landed. It is counted
 // from the very prints that lie there, so that the dark ground and the holes agree.
 const cell=.25
-export function trodden(c:Course,bed:Bed){
+export function trodden(c:Course,bed:Wide){
  const w=Math.round(bed.width/cell)+1,h=Math.round(bed.length/cell)+1
  const gather=(from:(c:Course,press:Press)=>void,half:number,wide:number)=>{
   let a=new Float32Array(w*h),b=new Float32Array(w*h)
@@ -70,7 +71,8 @@ export function trodden(c:Course,bed:Bed){
 }
 // Red: metres that the comb is pushed aside. Green: damp. Blue: how much it is
 // ridden on. Alpha: where take-off and landing churn it up.
-export function layout(c:Course,bed:Bed){
+type Wide={width:number,length:number,mid:number,lamps?:boolean}
+export function layoutOf({c,bed}:{c:Course,bed:Wide}){
  const court=c.mode===1,step=court?.5:cell,w=Math.round(bed.width/step)+1,h=Math.round(bed.length/step)+1
  const site=c.circuit?.site??0,seed=site*113+5077,field=noise(seed),rake=harrow(site),box=railBox(c)
  const used=court?courtTraffic():sandTraffic(c),old=court?undefined:trodden(c,bed),gone=court?undefined:lanes(c,seed)
@@ -94,6 +96,14 @@ export function layout(c:Course,bed:Bed){
    out[n++]=half(aside);out[n++]=half(Math.max(0,Math.min(1,damp)));out[n++]=half(wear);out[n++]=half(churn)
   }
  }
+ return {out,w,h}
+}
+// Another core works it out while this one builds the rest of the ring (web/view/second.ts).
+let coming:{c:Course,bed:Wide,sheet:Later<ReturnType<typeof layoutOf>>}|undefined
+export const layoutAhead=(c:Course,bed:Wide)=>{coming={c,bed,sheet:later('sand',{c,bed})}}
+export function layout(c:Course,bed:Bed){
+ const {width,length,mid,lamps}=bed,o:Wide={width,length,mid,lamps:!!lamps},q=coming;coming=undefined
+ const {out,w,h}=q?.c===c&&JSON.stringify(q.bed)===JSON.stringify(o)&&q.sheet.now()||layoutOf({c,bed:o})
  const map=new T.DataTexture(out,w,h,T.RGBAFormat,T.HalfFloatType)
  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true;map.name='Layout of the sand'
  return map
