@@ -5,6 +5,7 @@
 // What is still empty after that for more than `most` metres gets a small group of its own, the longest stretch first.
 // All of a land is one call to the card (batch.ts); it bends in the wind and away from him by the wake of his ride (wake.ts).
 import * as T from 'three'
+import {shadowOnly} from '../view/shadow-only'
 import {picture} from '../view/textures'
 import {sheet as twigSheet} from '../near-trees'
 import {herbSheets} from '../flora'
@@ -239,7 +240,7 @@ function cast(root:T.Object3D,list:readonly Friend[],low:boolean,over:boolean){
  const all=list.map(f=>matrixOf(f,over?undefined:[Math.max(.7,kinds[f.kind].wide*1.5)*f.s,f.tall])),o=new T.InstancedMesh(g,new T.MeshLambertMaterial({side:T.DoubleSide,name:'Company · shade'}),Math.min(all.length,over?40:low?90:320)),reach=over?(low?34:62):(low?12:24),last=new T.Vector3(1e9,0,0),most_=o.instanceMatrix.count;let n=0,close=0
  o.name='Company · shade'+(over?' of boughs':'');o.castShadow=true;o.frustumCulled=false;o.userData.castFar=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0
  // Tufts only in the map that lies close round him; boughs in the wide one as well.
- o.onBeforeRender=()=>{o.count=0};o.onBeforeShadow=(_r,_o,_e,map)=>{const b=map as T.OrthographicCamera;o.count=b.right-b.left<40?close:over?n:0}
+ o.onBeforeRender=()=>{o.count=0};shadowOnly(o);o.onBeforeShadow=(_r,_o,_e,map)=>{const b=map as T.OrthographicCamera;o.count=b.right-b.left<40?close:over?n:0}
  o.userData.select=(eye:T.Vector3)=>{if(Math.hypot(eye.x-last.x,eye.z-last.z)<1.5)return;last.copy(eye);n=0;for(const inner of [true,false]){for(let i=0;i<all.length&&n<most_;i++){const e=all[i].elements,d=Math.hypot(e[12]-eye.x,e[14]-eye.z);if(d>reach||d<24!==inner)continue;o.setMatrixAt(n++,all[i])}if(inner)close=n}o.instanceMatrix.clearUpdateRanges();o.instanceMatrix.addUpdateRange(0,16*n);o.instanceMatrix.needsUpdate=true}
  root.add(o)
 }
