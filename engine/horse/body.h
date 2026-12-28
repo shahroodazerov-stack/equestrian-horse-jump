@@ -19,17 +19,28 @@ struct Turf {
   f32 grip = .9f;              // friction
   f32 stiff = 6e5f, damp = 9e3f; // N/m and N s/m under one end of a hoof
 };
-// Something that stands in his way and does not give: a log, a table, a wall.
+// Something in his way: a log, a table, a wall. Or with `kg` a pole, a wing, a pot: that gives way, and he gets back what he gives it.
 struct Block {
   Vec3 at;                     // its middle
   f32 yaw = 0;                 // the way through it, right is more
   Vec3 half;                   // m: across, up, and along that way
   f32 grip = .5f;
+  f32 kg = 0;                  // nought: it does not give
+  f32 round = 0;               // m: a bar along its own x, as thick as twice that. Nought: a box
+  Quat lies;                   // how it is tipped, on top of `yaw`
+  Vec3 goes, spins;            // m/s of its middle, rad/s
 };
+// What one of them got from him in a tick: N s, and at which place of the world.
+struct Shoved { Vec3 push, at; };
 struct Ground {
   void (*look)(const void* self, f32 x, f32 z, Turf& out) = nullptr;  // nought: level turf at height nought
   const void* self = nullptr;
   Span<const Block> blocks;
+  Shoved* shoved = nullptr;    // as many as there are blocks, if somebody wants to know
+  // Once a step for the toe (end 0) and the heels (1) of each hoof: what this end stands on. `t` comes as `look` gave it, `load`
+  // is what the hoof carried in the last step. Nought: all of it is as `look` says. treads.h has real ground.
+  void (*tread)(void* soles, u32 leg, u32 end, Vec3 at, f32 load, Turf& t) = nullptr;
+  void* soles = nullptr;
   Turf at(f32 x, f32 z) const {
     Turf t;
     if (look) look(self, x, z, t);
@@ -65,6 +76,7 @@ struct Hoof {
   f32 since = 0;               // seconds since it came down or left
   f32 load = 0;                // N along the normal, over the last tick
   f32 slides = 0;              // m/s
+  f32 holds = .9f;             // friction of what it stood on last
   f32 trip = 0;                // metres that he lifts it more, because it caught on something on its way
   bool down = false;           // it touches
   bool bears = false;          // it is meant to carry
@@ -87,6 +99,17 @@ struct Fall {
   f32 yaw = 0, lean = 0;       // how he lay when he began to get up
   Vec3 from, planted[kLegs];   // where his trunk was then, and where each hoof goes from
 };
+// What he remembers of how it came out, so that what he sees ahead is right on this ground, with this rider and up this hill.
+// To the right, up and ahead, as he looks.
+struct Memory {
+  Vec3 goes, turns;            // m/s and rad/s of all of him, a tick ago
+  Vec3 gave, gaveTurn;         // m/s2 and rad/s2 that his feet were to give him, with his weight
+  Vec3 off, offTurn;           // and how much more came of it, of late
+  f32 more[kLegs][3] = {};     // what each leg has had to give beside its habit: more upwards, along his way and to the right
+  f32 on[2] = {}, aside[2] = {};  // m that his forefeet (0) and hind feet have landed ahead of and to the right of where he saw them
+  Vec3 at[kLegs];              // where he sees each foot land, before he puts it better
+  bool has = false;            // he has gone on for a tick
+};
 // All of him. Plain data: a copy is a snapshot.
 struct Body {
   State state;
@@ -102,6 +125,7 @@ struct Body {
   f32 lags = 0;                // and how much slower than he means to
   f32 pace = 0;                // how fast he has gone of late, m/s along his way
   f32 dips = 0, rolls = 0;     // how far his nose and his right side have hung lower than they should, of late. He sets his feet there
+  Memory saw;
   f32 runs = 0;                // 0 he does not gallop, 1 he does
   Gait gait = Gait::Halt;
   bool square = true;          // slow enough to stop

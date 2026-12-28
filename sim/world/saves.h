@@ -11,9 +11,11 @@
 namespace saves{
 struct Blow{
  float speed,turn,slope,phase;      // of the ride: m/s, rad/s to the right, m up a metre, share of the stride
- float grip;                        // 1 is all that turf can hold
+ int surface;                       // of going::Surface, below nought where nobody asked: turf
+ float wet,studs;                   // 0 dry to 1 soaked, and what the studs add to the friction
  float back;                        // N s against his way on one hoof, as soon as it is in the air
  float dives,tips;                  // rad/s: his nose down, his right side down
+ float slides;                      // s that the hoof finds no hold
  int gait,lead,leg;                 // of the ride; left hind, left fore, right hind, right fore
 };
 enum Ends{Open,Saved,Fell};

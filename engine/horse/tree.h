@@ -129,6 +129,7 @@ struct Hold {
   f32 rub = 0;                 // friction: share of the push that it holds sideways
   f32 speed = 0;               // m/s at which it is wanted to go along the direction: a bounce
   Vec3 carried;                // of the ground itself, m/s
+  f32 light = 0;               // 1/kg: one over what is moved on the other side, if that is no tree. Nought: nothing moves it
   f32 warm = 0;                // N s that it took in the last step
   Vec3 warmRub;                // and sideways, in world axes
 };

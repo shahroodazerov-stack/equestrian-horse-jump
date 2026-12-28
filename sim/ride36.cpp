@@ -560,12 +560,12 @@ float firm(){return (.45f+.55f*ease(.05f,.65f,s.seat))*(s.irons==3?.75f:s.irons>
 void upset(float keeps){s.flow*=keeps;}
 #if RIDE>36
 // Whether he finds his feet is up to them: world/saves.h. How hard a stumble of the hardest kind is there: newton seconds
-// against the leg, and how fast his nose goes down; and how fast the quarters tip when a hoof has slid away.
-static float hard[3]={70,2.2f,.8f};
+// against the leg, and how fast his nose goes down; and what studs add to the friction.
+static float hard[3]={56,1.8f,.1f};
 float slope();
-void trips(float how,int limb,float back,float dives,float tips){
+void trips(int limb,float back,float dives,float slides){
  if(s.down>0||s.status||s.speed<2.5f||saves::open())return;
- saves::trips({s.speed,s.turn,slope(),s.phase,s.grip,back,dives,tips,int(s.gait),int(s.lead),limb});
+ saves::trips({s.speed,s.turn,slope(),s.phase,int(s.surface),w.wet,hard[2]*settings[35],back,dives,0,slides,int(s.gait),int(s.lead),limb});
 }
 #endif
 void stumble(float how,int limb,int cause){
@@ -575,7 +575,7 @@ void stumble(float how,int limb,int cause){
  bump(-.15f*how,-.19f*how,0,.34f+.5f*how);
  shake(tune.seatTrip*how,cause,0);
 #if RIDE>36
- trips(how,limb,hard[0]*how,hard[1]*how,0);
+ trips(limb,hard[0]*how,hard[1]*how,0);
 #endif
 }
 
@@ -1018,7 +1018,7 @@ void slip(int i){
  bump(-.02f-.07f*how,.02f+.06f*how,(.03f+.11f*how)*w.slipSide,.42f);
  shake(tune.seatTrip*.6f*how,Ground,w.slipSide);
 #if RIDE>36
- trips(how,i,0,0,-hard[2]*how*w.slipSide); // his feet go to the outside, and he to the inside
+ trips(i,0,0,.12f+.08f*how); // as long as in slither()
 #endif
 }
 void slither(float dx,float dz){

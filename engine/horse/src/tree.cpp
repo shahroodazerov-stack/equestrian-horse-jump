@@ -283,6 +283,8 @@ void Solver::ready(Row& r, const Hold& c, f32 gap, f32 speed, f32 least, f32 mos
   } else {
     r.soft = 0, r.want = speed + (gap > 0 ? -gap / h_ : min(-.2f * gap / h_, 1.f));
   }
+  // Something light goes with him, and what it takes on is as good as a give.
+  r.soft += c.light;
   r.one = 1 / max(k + r.soft, 1e-12f);
   r.least = least * h_, r.most = most * h_, r.took = 0;
 }
@@ -314,7 +316,7 @@ i32 Solver::point(u32 tree, u32 link, Vec3 p, Vec3 n, const Hold& c, u32 otherTr
       Row& s = *row();
       const Vec3 d = k ? t.u : t.t;
       ask(s, tree, link, p, d, otherTree, otherLink);
-      ready(s, {}, 0, dot(c.carried, d), -1e9f, 1e9f);
+      ready(s, {.light = c.light}, 0, dot(c.carried, d), -1e9f, 1e9f);
       s.took = dot(c.warmRub, d), s.normal = first, s.rub = c.rub, s.pair = k ? 0 : 1;
     }
   }

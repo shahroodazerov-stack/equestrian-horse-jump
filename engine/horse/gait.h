@@ -49,6 +49,7 @@ class Orbit {
  public:
   void work(const Pace& p, f32 mass, f32 pitchInertia, f32 tall, f32 inward);
   Swing at(f32 phase) const;
+  f32 lifts = 0, drives = 0, noses = 0;  // m/s2 and rad/s2 that were left at the end of the stride and taken away
  private:
   static constexpr u32 kParts = 48;
   struct Part { f32 up, climbs, rises, pitch, turns, spins, ahead, pad; };

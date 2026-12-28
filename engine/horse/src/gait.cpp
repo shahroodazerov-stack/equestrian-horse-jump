@@ -71,6 +71,7 @@ f32 swinging(const Pace& p, u32 leg, f32 phase) {
 void Orbit::work(const Pace& p, f32 mass, f32 pitchInertia, f32 tall, f32 inward) {
   if (p.rate <= 0) {
     for (Part& x : part_) x = {};
+    lifts = drives = noses = 0;
     return;
   }
   const f32 T = 1 / p.rate, dt = T / f32(kParts), g = kGravity;
@@ -87,7 +88,7 @@ void Orbit::work(const Pace& p, f32 mass, f32 pitchInertia, f32 tall, f32 inward
     part_[i].rises = up * g, part_[i].ahead = on * g, part_[i].spins = turn * mass * g / pitchInertia;
   }
   // Twice over the stride, and each time without what would be left at its end.
-  const auto close = [&](f32 Part::*from, f32 Part::*to) {
+  const auto close = [&](f32 Part::*from, f32 Part::*to) -> f32 {
     f32 mean = 0, at = 0, sum = 0;
     for (u32 i = 0; i < kParts; i++) mean += part_[i].*from;
     mean /= f32(kParts);
@@ -99,12 +100,14 @@ void Orbit::work(const Pace& p, f32 mass, f32 pitchInertia, f32 tall, f32 inward
     }
     sum /= f32(kParts);
     for (u32 i = 0; i < kParts; i++) part_[i].*to -= sum;
+    return mean;
   };
-  close(&Part::rises, &Part::climbs), close(&Part::climbs, &Part::up);
-  close(&Part::spins, &Part::turns), close(&Part::turns, &Part::pitch);
+  lifts = close(&Part::rises, &Part::climbs) - g, close(&Part::climbs, &Part::up);
+  noses = close(&Part::spins, &Part::turns), close(&Part::turns, &Part::pitch);
   f32 mean = 0;
   for (u32 i = 0; i < kParts; i++) mean += part_[i].ahead;
-  for (u32 i = 0; i < kParts; i++) part_[i].ahead -= mean / f32(kParts);
+  drives = mean / f32(kParts);
+  for (u32 i = 0; i < kParts; i++) part_[i].ahead -= drives;
   part_[kParts] = part_[0];
 }
 Swing Orbit::at(f32 phase) const {

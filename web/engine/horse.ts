@@ -19,9 +19,12 @@ declare module './engine'{interface Exports{
 export const Gaits={Halt:0,Walk:1,Trot:2,Canter:3,Gallop:4,Back:5} as const
 export const Down={On:0,Falls:1,Lies:2,Rolls:3,Rises:4} as const
 // Asked in engine/horse/web/horse.cpp.
-const asked=['gait','speed','lead','run','spring','yaw','turn','drift','lean','slope','phase','bend','frame','led','x','z','high','ahead','seat','fold','floor','east','south','grip'] as const
+const asked=['gait','speed','lead','run','spring','yaw','turn','drift','lean','slope','phase','bend','frame','led','x','z','high','ahead','seat','fold','floor','east','south','grip','soil','wet'] as const
 export type Asked={[k in typeof asked[number]]:number}
 const knocks=asked.length,tells=knocks+15,hooves=tells+10,rig=hooves+20,bones=24,shoulders=rig+16*bones,where=shoulders+12,before=where+4,handed=2*before-rig
+// The kinds of ground, for `soil`: Footing in engine/physics/ground/soil.h, one more. `surface` is that of a ride, content/going.ts.
+export const soils={turf:1,sand:2,fibre:3,strand:4,track:5,gravel:6,mud:7,water:8} as const
+export const soilOf=(surface:number)=>[1,5,2,3,4,6,8,7][surface]??soils.turf
 export const legs=4
 
 export type Bones={readonly trunk:Matrix4,readonly hips:Matrix4,readonly neck:Matrix4,readonly head:Matrix4,readonly limbs:readonly (readonly Matrix4[])[],readonly shoulders:readonly Vector3[],x:number,y:number,z:number,yaw:number}

@@ -20,7 +20,7 @@ const inEngine=(at='engine')=>readdirSync(join(root,at),{withFileTypes:true}).fl
 // What a riding with the engine's fences is linked with, as in tools/compile-doors.sh.
 export const doors=['sim/world/doors.cpp',...['core/src/scalar','core/src/hash',...['course','fence','world','solver','closest','manifold','hollow','shape','tree','still'].map(f=>'physics/src/'+f)].map(f=>`engine/${f}.cpp`)]
 // And from riding 37 on with the horse of the engine, as in tools/compile-saves.sh.
-export const saves=['sim/world/saves.cpp',...['core/src/math',...['anatomy','body','fall','gait','leap','moves','reach','rider','rig','saves','spread','tree'].map(f=>'horse/src/'+f)].map(f=>`engine/${f}.cpp`)]
+export const saves=['sim/world/saves.cpp',...['core/src/math',...['anatomy','body','fall','gait','leap','moves','reach','rider','rig','saves','spread','treads','tree'].map(f=>'horse/src/'+f),...['bed','hoof','soil','sole'].map(f=>'physics/src/'+f)].map(f=>`engine/${f}.cpp`)]
 // The file and everything that it includes from the repository, each one once.
 export function sourcesOf(file,all=new Set()){
  if(all.has(file))return all

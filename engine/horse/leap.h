@@ -24,7 +24,6 @@ struct Leap {
   f32 t = 0;                   // s in this part
   f32 from[kLegs] = {}, to[kLegs] = {};  // when each foot is meant to be down, in the same count
   bool had[kLegs] = {}, gone[kLegs] = {};  // it has come down in this part, and left again
-  bool next[kLegs] = {};       // and is on its way into the next stride
   f32 stands[kLegs] = {};      // m ahead of the middle of his weight, halfway through its time
   f32 up[2] = {}, on[2] = {};  // how hard the first and the second pair push, in weights, and how much of it goes ahead
   f32 top = 0;                 // m, how high the middle of his weight is to come

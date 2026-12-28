@@ -3,8 +3,9 @@
 // say in which directions it goes on: Hansen, "The CMA Evolution Strategy: A Tutorial",
 // arXiv:1604.00772. Not part of the game. tools/learn.sh builds and runs it.
 //
-//   learn gaits|gallop|jumps|seat|pairs|roll|rise file rounds spread seed tries [wild]     rounds 0: only show how it goes
+//   learn both|gaits|gallop|jumps|seat|pairs|roll|rise file rounds spread seed tries [wild]     rounds 0: only show how it goes
 //
+// both: gaits and jumps together, their two rows one after the other. He lands into the canter that he has.
 // The file holds the best row so far, tools/keep.py writes it into habits.h.
 #include <algorithm>
 #include <atomic>
@@ -18,7 +19,7 @@
 #include <thread>
 #include <vector>
 
-#include "horse/body.h"
+#include "horse/treads.h"
 
 using namespace eq;
 using namespace eq::horse;
@@ -34,6 +35,10 @@ struct Lesson {
   float rises = -1;                      // a rider: how far he stands in the stirrups. -1: none
   float slope = 0;                       // m up for each metre to the north
   float dives = 0;                       // rad/s that his nose goes down all at once, every second and a half
+  phys::Footing on = phys::Footing::Turf;
+  float wet = .3f;                       // 0 dry, 1 soaked
+  float slides = 0;                      // s that a hoof finds no hold, every second and a half
+  float phase = -1;                      // where in the stride he begins, below nought: where it suits him
 };
 void hill(const void* self, f32, f32 z, Turf& t) {
   const float s = *static_cast<const float*>(self);
@@ -51,6 +56,11 @@ std::vector<Lesson> gaits = {
     {"trot, tight turn", 6, {{0, Gait::Trot, 3.3f, .8f}}},
     {"canter, one turn and the other", 8, {{0, Gait::Canter, 5.8f, .4f}, {3, Gait::Canter, 5.8f, 0}, {4, Gait::Canter, 5.8f, -.4f}}},
     {"fast canter", 8, {{0, Gait::Canter, 7, 0}}, 0, 0, .25f},
+    {"canter downhill", 7, {{0, Gait::Canter, 6.4f, .1f}}, 0, 0, 0, -1, -.05f, .5f},
+    {"canter uphill", 7, {{0, Gait::Canter, 6, -.1f}}, 0, 0, 0, -1, .05f, .5f},
+    {"canter, stumbling", 8, {{0, Gait::Canter, 6.3f, .1f}}, 0, 0, 0, -1, 0, 1.2f},
+    {"canter, slipping", 8, {{0, Gait::Canter, 6.2f, .5f}}, 0, 0, 0, -1, 0, 0, phys::Footing::Turf, .3f, .13f},
+    {"canter, slipping, left", 8, {{0, Gait::Canter, 6.6f, -.4f}}, 0, 0, 0, -1, 0, 0, phys::Footing::Turf, .3f, .13f},
     {"walk and stop", 9, {{0, Gait::Halt, 0, 0}, {.5f, Gait::Walk, 1.6f, 0}, {4, Gait::Halt, 0, 0}}},
     {"trot and stop", 10, {{0, Gait::Halt, 0, 0}, {.5f, Gait::Trot, 3.4f, 0}, {4, Gait::Halt, 0, 0}}},
     {"canter off, stop", 12, {{0, Gait::Halt, 0, 0}, {.5f, Gait::Canter, 5.5f, 0}, {6, Gait::Halt, 0, 0}}},
@@ -108,16 +118,20 @@ Mark run(const Lesson& l, const Anatomy& a, const RiderAnatomy& ra, bool say) {
   o.wish.gait = l.way[0].gait, o.wish.speed = speed, o.turn = l.way[0].turn, o.wish.lead = o.turn < 0 ? -1 : 1;
   const auto run_ = [&] { return o.wish.gait == Gait::Gallop ? std::clamp((o.wish.speed - 7) / 6, 0.f, 1.f) : 0.f; };
   o.wish.run = run_();
-  const Ground ground{l.slope != 0 ? hill : nullptr, &l.slope, {}};
+  Treads treads;
+  treads.lies(l.on, l.wet);
+  o.phase = l.phase;
+  const Ground ground = treads.under({l.slope != 0 ? hill : nullptr, &l.slope, {}});
   o.slope = l.slope * std::cos(o.yaw);
-  if (o.wish.gait == Gait::Halt) place(b, a, 0, 0, 0, {});
+  if (o.wish.gait == Gait::Halt) place(b, a, 0, 0, 0, ground);
   else enter(room, b, a, o, 0, 0, ground);
+  o.phase = -1;
   // Up on a horse that already goes.
-  if (rides) for (int k = 0; k < int(l.at * 120); k++) step(room, b, a, o, {}, kTick);
+  if (rides) for (int k = 0; k < int(l.at * 120); k++) step(room, b, a, o, ground, kTick);
   if (rides) up.seat.rises = l.rises, up.seat.lean = .05f + .5f * l.rises, mount(r, ra, a, b.state, up.seat);
   const int n = int(l.secs * 120);
   int i = 0, begun = 0;
-  float most = 0, top = 0, took = 0, falls = 0, low[4] = {9, 9, 9, 9};
+  float most = 0, top = 0, took = 0, falls = 0, flew = 0, low[4] = {9, 9, 9, 9};
   Vec3 way{}, fence{};
   const char* why = "";
   bool down = false, off = false;
@@ -132,6 +146,11 @@ Mark run(const Lesson& l, const Anatomy& a, const RiderAnatomy& ra, bool say) {
     if (l.shove > 0 && i % 180 == 90) {
       const float q = float(i / 180 % 4) * 1.57f + .5f;
       b.state.speed[0] += l.shove * std::sin(q), b.state.speed[2] += l.shove * std::cos(q);
+    }
+    for (int k = 0; k < 4; k++) if (b.hoof[k].down) treads.slick[k] = std::max(treads.slick[k] - kTick, 0.f);
+    if (l.slides > 0 && i % 180 == 60) {
+      constexpr int whose[4] = {kLeftHind, kRightHind, kLeftFore, kRightHind};
+      treads.slick[whose[i / 180 % 4]] = l.slides;
     }
     if (l.dives > 0 && i % 180 == 130) {
       const Vec3 w = rotate(b.state.q, Vec3{1, 0, 0}) * -l.dives;
@@ -161,6 +180,9 @@ Mark run(const Lesson& l, const Anatomy& a, const RiderAnatomy& ra, bool say) {
     } else {
       place(a.model, b.state, w);
       top = std::max(top, t.centre.y);
+      bool touches = false;
+      for (const Hoof& h : b.hoof) touches |= h.down;
+      if (b.leap.part == Air::Fly && !touches) flew += kTick;
       if (was == Air::Push && b.leap.part == Air::Fly) took = nose, cost += 4 * std::pow(nose - (.12f + .15f * l.fence), 2);
       if (was == Air::Fly && b.leap.part == Air::Land) falls = nose, cost += 4 * std::pow(nose + (.07f + .14f * l.fence), 2);
       for (u32 k = 0; k < kLegs; k++) {
@@ -188,13 +210,15 @@ Mark run(const Lesson& l, const Anatomy& a, const RiderAnatomy& ra, bool say) {
   if (l.fence > 0) {
     float misses = begun ? 0 : 4;
     for (float x : low) misses += std::max(0.f, l.fence + .06f - (x > 8 ? 0 : x));
+    // Four fifths of what real horses take from the last hind foot to the first forefoot, at least.
+    cost += 5 * std::max(0.f, .30f + .16f * l.fence - flew);
     cost += 2.5 * misses + 8 * std::pow(std::max(0.f, top - std::max(l.fence + .55f, 1.42f)), 2);
   }
   cost += double(n - i) * kTick * 1.2 + (down || off ? 1 : 0);
   m.cost = std::min(cost, 20.);
   if (say) {
     int k = std::snprintf(m.words, sizeof m.words, "%s%s after %.1f s, %.1f m/s, most %.0f N", why, down ? " DOWN" : off ? "OFF" : "well", double(i) * kTick, std::hypot(t.goes.x, t.goes.z), double(most));
-    if (l.fence > 0) std::snprintf(m.words + k, sizeof m.words - size_t(k), ", middle to %.2f, hooves %.2f %.2f %.2f %.2f, nose %.0f and %.0f", double(top), double(low[0]), double(low[1]), double(low[2]), double(low[3]), took * 57.3, falls * 57.3);
+    if (l.fence > 0) std::snprintf(m.words + k, sizeof m.words - size_t(k), ", %.2f s in the air, middle to %.2f, hooves %.2f %.2f %.2f %.2f, nose %.0f and %.0f", double(flew), double(top), double(low[0]), double(low[1]), double(low[2]), double(low[3]), took * 57.3, falls * 57.3);
   }
   return m;
 }
@@ -323,10 +347,15 @@ Lesson another(Lesson l, const std::string& what, std::mt19937& dice) {
   } else {
     const float by = any(.93f, 1.07f), aside = any(-.05f, .05f);
     for (Turn& t : l.way) t.speed *= by, t.turn += t.gait == Gait::Halt ? 0.f : aside;
-    l.shove *= any(0, 1.8f), l.slope *= any(-.3f, 1.4f), l.dives *= any(0, 1.6f);
+    if (l.way[0].gait != Gait::Halt) l.phase = any(0, 1);
+    l.slides *= any(.3f, 1.6f), l.shove *= any(0, 1.8f), l.slope *= any(-.3f, 1.4f), l.dives *= any(0, 1.6f);
     if (l.rises >= 0 && l.at > 0) l.at = any(0, 1.2f);
     if (l.rises >= 0) l.rises = std::clamp(l.rises + any(-.15f, .15f), 0.f, 1.f);
   }
+  // What he will be ridden on: grass and the footing of a ring most of the time.
+  using phys::Footing;
+  constexpr Footing floors[10] = {Footing::Turf, Footing::Turf, Footing::Turf, Footing::Turf, Footing::Fibre, Footing::Fibre, Footing::Sand, Footing::Track, Footing::Gravel, Footing::Mud};
+  l.on = floors[std::min(int(any(0, 10)), 9)], l.wet = l.on == Footing::Mud ? any(0, .2f) : any(0, .75f);
   return l;
 }
 
@@ -405,29 +434,34 @@ struct Search {
 }  // namespace
 
 int main(int n, char** v) {
-  if (n < 3) return std::puts("learn gaits|gallop|jumps|seat|pairs file rounds spread seed"), 1;
+  if (n < 3) return std::puts("learn both|gaits|gallop|jumps|seat|pairs file rounds spread seed"), 1;
   const std::string what = v[1];
   std::vector<Lesson> sides = {{"stood, softly, right", 0, {}, 0, 0}, {"trot, left", 0, {}, 0, 1}, {"canter, right", 0, {}, 0, 2}, {"walk, left", 0, {}, 0, 3},
                                {"stood, hard, left", 0, {}, 0, 4}, {"trot, right", 0, {}, 0, 5}, {"canter, left", 0, {}, 0, 6}, {"walk, right", 0, {}, 0, 7}};
   std::vector<Lesson> lessons = what == "gaits" ? gaits : what == "gallop" ? gallops : what == "jumps" ? jumps : what == "seat" ? seats : what == "roll" || what == "rise" ? sides : pairs;
+  if (what == "both") lessons = gaits, lessons.insert(lessons.end(), jumps.begin(), jumps.end());
   static Anatomy horse = warmblood();
   static RiderAnatomy rider = usualRider();
   const auto rowOf = [&](Anatomy& h, RiderAnatomy& r) {
-    return what == "gaits" ? &h.habits.upFirm : what == "gallop" ? h.gallop.row : what == "seat" ? &r.hold.firm : what == "roll" ? h.rolling.when : what == "rise" ? h.rising.when : &h.jumping.way;
+    return what == "gaits" || what == "both" ? &h.habits.upFirm : what == "gallop" ? h.gallop.row : what == "seat" ? &r.hold.firm : what == "roll" ? h.rolling.when : what == "rise" ? h.rising.when : &h.jumping.way;
   };
   float* const row = rowOf(horse, rider);
   wild = n > 7 && std::string(v[7]) == "wild";
-  const int size = int((what == "gaits" || what == "gallop" ? sizeof(Habits) : what == "seat" ? sizeof(Sitting) : what == "roll" ? sizeof(Rolling) : what == "rise" ? sizeof(Rising) : sizeof(Jumping)) / sizeof(float));
+  const int size = int((what == "gaits" || what == "gallop" ? sizeof(Habits) : what == "seat" ? sizeof(Sitting) : what == "roll" ? sizeof(Rolling) : what == "rise" ? sizeof(Rising) : what == "both" ? sizeof(Habits) + sizeof(Jumping) : sizeof(Jumping)) / sizeof(float));
+  // Between the rows of gaits and jumps lies that of the gallop.
+  static_assert(offsetof(Anatomy, jumping) == offsetof(Anatomy, habits) + sizeof(Habits) + sizeof(Galloping));
+  const auto to = [&](int i) { return what == "both" && i >= int(sizeof(Habits) / sizeof(float)) ? i + int(sizeof(Galloping) / sizeof(float)) : i; };
   if (FILE* f = std::fopen(v[2], "r")) {
-    for (int i = 0; i < size; i++) if (std::fscanf(f, "%f", row + i) != 1) break;
+    for (int i = 0; i < size; i++) if (std::fscanf(f, "%f", row + to(i)) != 1) break;
     std::fclose(f);
   }
-  const std::vector<float> base(row, row + size);
+  std::vector<float> base;
+  for (int i = 0; i < size; i++) base.push_back(row[to(i)]);
   const int rounds = n > 3 ? std::atoi(v[3]) : 0, tries = std::max(n > 6 ? std::atoi(v[6]) : 20, 8), good = tries / 2;
   std::mt19937 dice(n > 5 ? u32(std::atoi(v[5])) : 1);
   std::normal_distribution<double> bell;
-  const auto put = [&](float* own, const std::vector<double>& x) {
-    for (int i = 0; i < size; i++) own[i] = float(other(base[size_t(i)], x[size_t(i)]));
+  const auto put = [&](float* own, const std::vector<double>& x, bool into) {
+    for (int i = 0; i < size; i++) own[into ? to(i) : i] = float(other(base[size_t(i)], x[size_t(i)]));
   };
   Search search(size, good, n > 4 ? std::atof(v[4]) : .1);
   double best = 1e9, usual_ = 0;
@@ -441,7 +475,7 @@ int main(int n, char** v) {
       for (int j; (j = next++) < int(x.size() * in.size());) {
         const size_t k = size_t(j) / in.size(), c = size_t(j) % in.size();
         h = horse, r = rider;
-        put(rowOf(h, r), x[k]);
+        put(rowOf(h, r), x[k], true);
         sum[k] += (what == "roll" || what == "rise" ? rolls(h, in[c].at, what == "rise", false) : run(in[c], h, r, false)).cost;
       }
     };
@@ -452,7 +486,7 @@ int main(int n, char** v) {
   };
   const auto save = [&](const std::vector<double>& x) {
     std::vector<float> own(static_cast<size_t>(size));
-    put(own.data(), x);
+    put(own.data(), x, false);
     if (FILE* f = std::fopen(v[2], "w")) {
       for (float q : own) std::fprintf(f, "%.9g ", double(q));
       std::fclose(f);
@@ -475,7 +509,10 @@ int main(int n, char** v) {
       x[size_t(k)] = search.at(z[size_t(k)]);
     }
     if (wild) for (Lesson& l : lessons) l = another(l, what, dice);
-    const std::vector<double> costs = judge(x, lessons);
+    // Of a long list a dozen each time: more rounds teach more than long ones.
+    std::vector<Lesson> today = lessons;
+    if (wild && today.size() > 14) std::shuffle(today.begin(), today.end(), dice), today.resize(12);
+    const std::vector<double> costs = judge(x, today);
     std::vector<std::pair<double, int>> order;
     for (int k = 0; k < tries; k++) order.push_back({costs[size_t(k)], k});
     std::sort(order.begin(), order.end());

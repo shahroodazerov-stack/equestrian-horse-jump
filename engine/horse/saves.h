@@ -1,27 +1,29 @@
 #pragma once
-#include "horse/body.h"
+#include "horse/treads.h"
 
 // A stumble that is not decided yet. The riding goes on by its own rules, and beside it this body takes the same blow at the
 // same moment of the same stride. For a second or two he looks for his feet. Either he finds them, and the riding only has
 // to know what it cost him, or he goes down, and then the riding goes down with him.
 //
-// He knows nothing of the place. He begins at nought, looks ahead and gets a plane under him, so the answer hangs on
+// He knows nothing of the place. He begins at nought, looks ahead and gets a plane of this soil under him, so the answer hangs on
 // the blow alone and is the same on every machine.
 namespace eq::horse {
 struct Blow {
   Gait gait = Gait::Canter;
   f32 speed = 5.6f, turn = 0, slope = 0, phase = 0;   // of the riding at this moment: m/s, rad/s to the right, m up a metre
   i32 lead = 1;
-  f32 grip = .9f;
+  phys::Footing on = phys::Footing::Turf;
+  f32 wet = .3f, studs = 0;    // 0 dry to 1 soaked, and what the studs add to the friction
   u32 leg = kLeftFore;         // what it hits, and
   f32 back = 0;                // N s against his way, as soon as that hoof is in the air
   f32 dives = 0, tips = 0;     // rad/s: his nose down, his right side down
+  f32 slides = 0;              // s that the hoof finds no hold, from now or from when it comes down
 };
 enum class Ends : u8 { Open, Saved, Fell };
 inline constexpr f32 kEbbs = .3f;
 struct Save {
   Body body;
-  Turf turf;
+  Treads treads;
   f32 slope = 0, t = 0, yaw = 0, calm = 0;
   f32 ebbs = 0;                // s since he has himself again. For kEbbs more the picture goes over into that of the riding
   f32 back = 0;                // N s that are still to come

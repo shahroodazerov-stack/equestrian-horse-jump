@@ -1,6 +1,7 @@
 // web/engine/horse.ts is the other side of this.
 #include "core/memory.h"
 #include "horse/rig.h"
+#include "horse/treads.h"
 using namespace eq;
 using namespace eq::horse;
 
@@ -13,6 +14,7 @@ struct Asked {
   f32 seat;                       // how far the rider stands in the stirrups, below nought: nobody rides
   f32 fold;                       // and how far he leans forward, radians
   f32 floor, east, south, grip;   // the ground: how high it is at nought, and how it rises
+  f32 soil, wet;                  // 1 and more: which of phys::Footing, the first is turf, and 0 dry to 1 soaked. Nought: hard rubber
   f32 knock[kLegs][3], shove[3];  // N s in the next tick only
 };
 // And what it reads after one.
@@ -32,6 +34,8 @@ struct Here {
   Seat seat;
   Work work;
   Room room;
+  Treads treads;
+  f32 soil, wet;                  // what the treads know of it
   Block block[8];
   u32 blocks;
 };
@@ -50,7 +54,13 @@ Order orderOf(const Asked& a) {
   return o;
 }
 f32 yawOf(const State& s) { const Vec3 on = rotate(s.q, {0, 0, -1}); return eq::atan2(on.x, -on.z); }
-Ground groundOf(const Here& h) { return {turf, &h, {h.block, h.blocks}}; }
+Ground groundOf(Here& h) {
+  const Ground g{turf, &h, {h.block, h.blocks}};
+  const i32 kind = i32(h.asked.soil) - 1;
+  if (kind < 0 || kind >= phys::footings) return g;
+  if (h.soil != h.asked.soil || h.wet != h.asked.wet) h.treads.lies(phys::Footing(kind), h.asked.wet), h.soil = h.asked.soil, h.wet = h.asked.wet;
+  return h.treads.under(g);
+}
 }  // namespace
 
 EQ_EXPORT Here* eq_horse_make() {

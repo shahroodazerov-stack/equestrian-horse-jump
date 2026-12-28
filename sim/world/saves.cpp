@@ -14,7 +14,10 @@ int saves_open(){return kept.ends==Ends::Open;}
 void saves_trips(const saves::Blow*b){
  Blow x;
  x.gait=b->gait<=1?Gait::Walk:b->gait==2?Gait::Trot:b->speed>7.5f?Gait::Gallop:Gait::Canter;
- x.speed=b->speed,x.turn=b->turn,x.slope=b->slope,x.phase=b->phase,x.lead=b->lead<0?-1:1,x.grip=.9f*b->grip;
+ x.speed=b->speed,x.turn=b->turn,x.slope=b->slope,x.phase=b->phase,x.lead=b->lead<0?-1:1,x.wet=b->wet,x.studs=b->studs,x.slides=b->slides;
+ // In the order of going::Surface.
+ constexpr phys::Footing ground[8]={phys::Footing::Turf,phys::Footing::Track,phys::Footing::Sand,phys::Footing::Fibre,phys::Footing::Strand,phys::Footing::Gravel,phys::Footing::Water,phys::Footing::Mud};
+ x.on=ground[b->surface<0||b->surface>7?0:b->surface];
  x.leg=u32(b->leg)%kLegs,x.back=b->back,x.dives=b->dives,x.tips=b->tips;
  eq::horse::trips(room,kept,warmblood(),x);
 }

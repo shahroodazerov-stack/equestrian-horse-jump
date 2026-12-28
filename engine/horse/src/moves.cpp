@@ -47,6 +47,12 @@ constexpr f32 kSunk = .05f;
 // How far a point is outside of a block, below nought inside, and which way out is the shortest.
 static f32 outside(const Block& x, const Quat& turn, Vec3 c, Vec3& n) {
   const Vec3 p = rotateBack(turn, c - x.at);
+  if (x.round > 0) {
+    const Vec3 off = p - Vec3{clamp(p.x, -x.half.x, x.half.x), 0, 0};
+    const f32 far = length(off);
+    n = rotate(turn, far > 1e-5f ? off / far : Vec3{0, 1, 0});
+    return far - x.round;
+  }
   Vec3 near = p;
   u32 best = 0;
   f32 deep = -1e9f;
@@ -67,6 +73,25 @@ static f32 outside(const Block& x, const Quat& turn, Vec3 c, Vec3& n) {
   return deep;
 }
 
+// A pole or a wing for one tick: how it is moved by what he does to it. Its own weight, its cups and the ground are the business
+// of whoever owns it (physics/fence).
+struct Loose {
+  Block is;
+  Quat turn;
+  Vec3 light;                  // one over its moments about its own axes
+  Vec3 push, at;               // N s, and where, each place as much as it pushed
+  f32 all = 0;
+  u32 touches = 1;             // places at which he has it at once: each moves its share of it
+};
+constexpr u32 kMostLoose = 12;
+static void begin(Loose& l, const Block& x) {
+  l = {};
+  l.is = x, l.turn = Quat::around({0, 1, 0}, -x.yaw) * x.lies;
+  const Vec3 h = x.round > 0 ? Vec3{x.half.x, x.round * .87f, x.round * .87f} : x.half;
+  if (x.kg > 0) l.light = {3 / (x.kg * (h.y * h.y + h.z * h.z)), 3 / (x.kg * (h.x * h.x + h.z * h.z)), 3 / (x.kg * (h.x * h.x + h.y * h.y))};
+}
+static Vec3 turnsBy(const Loose& l, Vec3 moment) { const Vec3 m = rotateBack(l.turn, moment); return rotate(l.turn, {m.x * l.light.x, m.y * l.light.y, m.z * l.light.z}); }
+
 f32 moves(Mind& mind, Body& b, const Anatomy& a, const Ground& g, const Turf* turf, const f32* held, const Order& o, f32 dt, Up* who) {
   const Model& m = a.model;
   const Habits& habit = mind.habit;
@@ -83,6 +108,21 @@ f32 moves(Mind& mind, Body& b, const Anatomy& a, const Ground& g, const Turf* tu
   for (f32& p : b.pressed) p = 0;
   f32 slid[kLegs] = {};
   bool touched[kLegs] = {};
+  Turf under[kLegs][2];
+  for (u32 k = 0; k < kLegs; k++) {
+    if (b.hoof[k].down) {
+      const Vec3 v = speedAt(w, foot(a.leg[k]), pointOn(w, foot(a.leg[k]), soleOf(a.leg[k])));
+      slid[k] = length(v - turf[k].normal * dot(v, turf[k].normal));
+    }
+    for (u32 e = 0; e < 2; e++) {
+      under[k][e] = turf[k];
+      if (g.tread) g.tread(g.soles, k, e, pointOn(w, foot(a.leg[k]), e ? a.leg[k].heel : a.leg[k].toe), b.hoof[k].load, under[k][e]);
+    }
+    b.hoof[k].holds = .5f * (under[k][0].grip + under[k][1].grip);
+  }
+  Loose things[kMostLoose];
+  u32 loose = 0;
+  for (const Block& x : g.blocks) if (loose < kMostLoose) begin(things[loose++], x);
   for (u32 n = 0; n < kSteps; n++) {
     Drive now[kMaxDofs];
     for (u32 d = 6; d < m.dofs; d++) {
@@ -123,9 +163,10 @@ f32 moves(Mind& mind, Body& b, const Anatomy& a, const Ground& g, const Turf* tu
       const u32 end = foot(a.leg[k]);
       for (u32 e = 0; e < 2; e++) {
         const Vec3 p = pointOn(w, end, e ? a.leg[k].heel : a.leg[k].toe);
-        const f32 gap = dot(p - Vec3{p.x, turf[k].height, p.z}, turf[k].normal);
+        const Turf& t = under[k][e];
+        const f32 gap = dot(p - Vec3{p.x, t.height, p.z}, t.normal);
         id[k][e] = -1;
-        if (gap < .03f) id[k][e] = solve.point(tree, end, p, turf[k].normal, {.gap = gap, .stiff = turf[k].stiff, .damp = gap > 0 ? 0.f : turf[k].damp, .rub = turf[k].grip, .warm = b.hoof[k].warm[e], .warmRub = b.hoof[k].rub[e]});
+        if (gap < .03f) id[k][e] = solve.point(tree, end, p, t.normal, {.gap = gap, .stiff = t.stiff, .damp = gap > 0 ? 0.f : t.damp, .rub = t.grip, .warm = b.hoof[k].warm[e], .warmRub = b.hoof[k].rub[e]});
         else b.hoof[k].warm[e] = 0, b.hoof[k].rub[e] = {};
       }
     }
@@ -142,9 +183,11 @@ f32 moves(Mind& mind, Body& b, const Anatomy& a, const Ground& g, const Turf* tu
       if (gap < .03f) lies[i] = solve.point(tree, x.link, p, t.normal, {.gap = gap, .stiff = 4e5f, .damp = gap > 0 ? 0.f : 9e3f, .rub = min(t.grip, .6f)});
     }
     i32 hits[kMostHits];
-    u32 hit = 0, whose[kMostHits];
-    for (const Block& block : g.blocks) {
-      const Quat turn = Quat::around({0, 1, 0}, -block.yaw);
+    u32 hit = 0, whose[kMostHits], what[kMostHits];
+    Vec3 where[kMostHits];
+    for (u32 q = 0; q < loose; q++) {
+      const Block& block = things[q].is;
+      const Quat turn = things[q].turn;
       const f32 far = 2.2f + length(block.half);
       if (dot(s.p - block.at, s.p - block.at) > far * far) continue;
       for (u32 i = 0; i < a.spots + kLegs && hit < kMostHits; i++) {
@@ -154,7 +197,11 @@ f32 moves(Mind& mind, Body& b, const Anatomy& a, const Ground& g, const Turf* tu
         const Vec3 c = pointOn(w, link, sole ? soleOf(a.leg[i - a.spots]) * .7f : a.spot[i].at);
         Vec3 away;
         const f32 gap = max(outside(block, turn, c, away) - round, -kSunk);
-        if (gap < .03f) whose[hit] = i, hits[hit++] = solve.point(tree, link, c - away * round, away, {.gap = gap, .stiff = 1.6e5f, .damp = gap > 0 ? 0.f : 3e3f, .rub = block.grip});
+        if (gap >= .03f) continue;
+        const Vec3 p = c - away * round, arm = cross(p - block.at, away);
+        const f32 light = block.kg > 0 ? f32(things[q].touches) * (1 / block.kg + dot(arm, turnsBy(things[q], arm))) : 0.f;
+        whose[hit] = i, what[hit] = q, where[hit] = p;
+        hits[hit++] = solve.point(tree, link, p, away, {.gap = gap, .stiff = 1.6e5f, .damp = gap > 0 ? 0.f : 3e3f, .rub = block.grip, .carried = block.goes + cross(block.spins, p - block.at), .light = light});
       }
     }
     for (u32 d = 6; d < m.dofs; d++) {
@@ -175,12 +222,23 @@ f32 moves(Mind& mind, Body& b, const Anatomy& a, const Ground& g, const Turf* tu
         took[k] += c.force / f32(kSteps);
         if (c.push > 0) touched[k] = true;
       }
+    for (u32 q = 0; q < loose; q++) things[q].touches = 0;
+    for (u32 i = 0; i < hit; i++) {
+      const Vec3 j = solve.at(hits[i]).force * -h;
+      Loose& l = things[what[i]];
+      const f32 much = length(j);
+      l.touches++, l.push += j, l.at += where[i] * much, l.all += much;
+      if (l.is.kg > 0) l.is.goes += j / l.is.kg, l.is.spins += turnsBy(l, cross(where[i] - l.is.at, j));
+    }
+    for (u32 q = 0; q < loose; q++) things[q].touches = max(things[q].touches, 1u);
+    for (u32 q = 0; q < loose; q++) if (things[q].is.kg > 0) things[q].is.at += things[q].is.goes * h, things[q].turn = integrate(things[q].turn, things[q].is.spins, h);
     for (u32 i = 0; i < hit; i++) if (whose[i] < a.spots) b.pressed[whose[i]] += length(solve.at(hits[i]).force) / f32(kSteps);
     for (u32 i = 0; i < a.spots; i++) if (lies[i] >= 0) b.pressed[i] += length(solve.at(lies[i]).force) / f32(kSteps);
     if (n + 1 == kSteps) for (u32 d = 6; d < m.dofs; d++) mind.drive[d].gave = now[d].gave;
     if (n + 1 == kSteps)
       for (u32 d = 6; d < m.dofs; d++) strained += now[d].gave >= now[d].most || now[d].gave <= now[d].least ? 1.f : 0.f;
   }
+  if (g.shoved) for (u32 q = 0; q < loose; q++) g.shoved[q] = {things[q].push, things[q].all > 0 ? things[q].at / things[q].all : things[q].is.at};
   for (u32 k = 0; k < kLegs; k++) {
     Hoof& x = b.hoof[k];
     x.push = took[k], x.load = dot(took[k], turf[k].normal), x.down = touched[k], x.slides = slid[k];

@@ -9,7 +9,7 @@ import {Matrix4,Vector3,type Object3D} from 'three'
 import type {Course} from '../../content/courses'
 import {Ends,Happens as H,St} from '../../content/ride-events'
 import {engine,type Engine} from '../engine/engine'
-import {Down,Horse,type Bones} from '../engine/horse'
+import {Down,Horse,soilOf,type Bones} from '../engine/horse'
 import type {Footed} from '../ride/footing'
 import {standOn} from '../wild-relief'
 import type {Told} from './reactions'
@@ -76,10 +76,11 @@ export class Falls{
   if(this.at<0||to<this.at-1.01||owner!==this){
    // Level, or as the hill goes where he will lie.
    const x=x0+Math.sin(f.bones.yaw)*3.5,v=-z0+Math.cos(f.bones.yaw)*3.5,east=this.ground(x+1,v)-this.ground(x-1,v),north=this.ground(x,v+1)-this.ground(x,v-1),floor=this.ground(x,v)
+   // What the last hoof stood on, and the deeper it was the wetter it is.
    // Across a hill he goes down over the shoulder that is higher: with his legs downhill he gets up again far more often.
    const rises=(east*Math.cos(f.bones.yaw)-north*Math.sin(f.bones.yaw))/2;if(Math.abs(rises)>.02)f.tips=-1.1*Math.sign(rises)
    h.clear();stands(h,this.course,f.fence,this.ground)
-   h.ask({gait:0,speed:0,turn:0,yaw:f.bones.yaw,seat:-1,east:east/2,south:-north/2,floor:floor-east/2*x-north/2*v,grip:.75})
+   h.ask({gait:0,speed:0,turn:0,yaw:f.bones.yaw,seat:-1,east:east/2,south:-north/2,floor:floor-east/2*x-north/2*v,grip:.75,soil:soilOf(s[152]<0&&this.course.mode!==2?3:s[152]),wet:Math.min(1,.2+1.4*Math.max(0,s[153]))})
    if(lost)this.hand(h,lost),h.fall()
    else{if(f.was)h.draw(f.was,true);h.draw(f.bones);h.take(f.seconds,f.goes.x,f.goes.y,f.goes.z,f.tips)}
    this.at=0;owner=this
