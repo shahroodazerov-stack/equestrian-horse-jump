@@ -150,7 +150,7 @@ export const spots:Record<string,Spot>={
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
- alula:{plate:52,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{polar:.22,clear:.3}),clouds:false,round:[.36,.28,.19],mood:{film:[.15,.85,.055,.79],contrast:1.08,blue:192,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
+ alula:{plate:52,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{polar:.85,clear:.3}),clouds:false,round:[.36,.28,.19],mood:{film:[.15,.85,.055,.79],contrast:1.08,blue:158,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
  // The mistral has swept the gulf. The sky is deep, the hills are close, and a sun half way down from the side
  // stands in every sail and draws each hoofprint.
  ramatuelle:{plate:16,turn:0,sun:[146,52],sand:[.635,.625,.61],rig:day(5.8,[1.05,1,.94],1.15,1.32,.00035,{relief:.7}),clouds:false,mood:{blue:128,film:[.15,.85,.055,.89],contrast:1.12,fill:.62,open:1.14,sky:.96,canopy:[1.5,.50,1.5,.003],sap:[1.08,1,2.0]}},
@@ -240,7 +240,9 @@ export const blueFrom=17.5,duskFrom=19
 // shows white rails as white shows the sky black.
 export const nights:Record<string,Spot>=Object.fromEntries(lit.map(p=>[p,{plate:11,/* Where the lamps are as bright as in life the lens is shut so far that no star is left. */rig:{sun:0,sky:floods[p]?.009:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:floods[p]?.sand??sandTone,...(floods[p]?{floods:floods[p]}:{}),...(floods[p]?.aim?{mood:{aim:floods[p].aim,open:floods[p].open,...(floods[p].white?{white:floods[p].white}:{})}}:{})} satisfies Spot]))
 // White metal halide on nearly white sand: in every photograph of the finals it is the brightest thing after the lamps.
-nights.tokyo.sand=[.80,.755,.655]
+nights.tokyo.sand=[.76,.80,.80]
+// Behind the lamps of the finals the sky is black to the roofs, without the glow of the town.
+nights.tokyo.rig={...nights.tokyo.rig,sky:.0035}
 nights.shanghai.sand=[.79,.745,.65]
 // Lamps on posts along the road light the middle and leave the banks to themselves.
 nights.sydney.sand=[.66,.60,.49]
