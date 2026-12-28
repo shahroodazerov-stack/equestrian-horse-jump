@@ -89,6 +89,8 @@ export function moodOf(c:Course):MoodName|undefined{
 // Turf gives back a ninth of the light and sand a third. The curve that gives sand its depth
 // lies on grass where that is in the shade already, so a lawn has less of it and a little more fill.
 export const onTurf={open:1.08,curve:.7,black:.1,fill:1.15}
+// Under clouds there is no shade on a lawn that needs help: with the row above a navy jacket was light blue in Dublin and the public one grey.
+const underCloud={open:.94,curve:1,black:.6,fill:.35}
 // The day has a floor and a body. The meter put the middle of every sunny picture at .43 of white, a stop and a
 // quarter over middle grey, then the camera gave its shade three quarters of a stop more, and nothing was dark:
 // the darkest tenth of a noon lay at .20 and the middle at .49 of the range, in the ring of every place. Now the meter
@@ -119,13 +121,15 @@ export function moodFor(c:Course):Mood|undefined{
  const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...(name==='lamps'||name==='final')&&roofed(c)?{...underLamps,aim:[...underLamps.aim]}:name==='lamps'||name==='final'?{...underMasts}:name==='blue'?spotFor(c)?.floods?{...underMasts}:{toe:2.8}:name==='late'?{toe:2.1}:{},...own},{rain,wet}=conditionsOf(c)
  // The meter takes a green ring for dusk and opens by more than a stop, so that grass in the
  // sun lay as pale as straw. A man at a camera looks at the white rails and stops down a little.
- if(mood&&(c.mode===0||c.mode===3)&&c.circuit&&!c.circuit.sand&&!c.home&&!c.land&&!c.night){mood.open*=onTurf.open;mood.punch=[mood.punch[0]*onTurf.curve,mood.punch[1]*onTurf.black];mood.fill+=onTurf.fill}
+ if(mood&&(c.mode===0||c.mode===3)&&c.circuit&&!c.circuit.sand&&!c.home&&!c.land&&!c.night){const t=skyKind(c)==='grey'?underCloud:onTurf;mood.open*=t.open;mood.punch=[mood.punch[0]*t.curve,mood.punch[1]*t.black];mood.fill+=t.fill}
  if(mood&&byDay(c,name!)){mood.aim=[...inDaylight.aim];mood.fill*=inDaylight.fill;mood.toe=Math.max(mood.toe??0,inDaylight.toe);mood.contrast*=inDaylight.contrast;mood.white=inDaylight.white;mood.punch=[Math.min(1,mood.punch[0]*inDaylight.curve),mood.punch[1]*inDaylight.black]}
  // Who has set how the leaves of a place take the light has done it with the holes as they are.
  if(mood&&byDay(c,name!)&&underSky(c)){if(mood.canopy&&!mood.film)mood.bed??=[2.2,1.7,1.4];mood.gaps??=mood.canopy?[1,1]:[...summer.gaps];mood.canopy??=[...summer.canopy];mood.sap??=[...summer.sap];if(c.circuit!.hour!=='evening')mood.blue??=summer.blue}
  if(mood?.film&&byDay(c,name!)&&!conditionsOf(c).rain){const [fill,curve,black,white]=mood.film;mood.fill=fill;mood.punch=[curve,black];mood.white=white}
  // The clouds of a dry grey day are lighter than those of rain.
- if(mood&&name==='grey'&&skyKind(c)==='grey')mood.sky*=.68
+ if(mood&&name==='grey'&&skyKind(c)==='grey'){mood.sky*=.68;mood.open*=.78;mood.punch[1]*=1.5} // and the lens is shut a little: it opened as if it rained, and all was pale
+ // What the shade gets more is for the shade beside the sun. Under clouds all leaves have the whole sky, and twice as much of it made them lime.
+ if(mood&&name==='grey'){const b=mood.bed??[4,3,1.8];mood.bed=[Math.min(b[0],1.2),Math.min(b[1],1.1),Math.min(b[2],1.15)]}
  // Wet ground is dark, and the camera leaves it dark: it would open and make dry
  // sand of it again. Rain takes the colour out of what lies behind it.
  if(mood&&(rain||wet)){

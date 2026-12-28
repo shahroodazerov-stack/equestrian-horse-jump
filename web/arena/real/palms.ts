@@ -48,9 +48,10 @@ class Green{
  at(p:V,n:V,c:T.Color,k:number,free:number){this.p.push(...p);this.n.push(127*n[0],127*n[1],127*n[2],0);this.c.push(min(255,255*c.r*k),min(255,255*c.g*k),min(255,255*c.b*k),255*free);return this.p.length/3-1}
  tri(a:number,b:number,c:number){this.i.push(a,b,c)}
  // A round thing along a line. rings: point, radius, colour share.
- rod(rings:readonly {p:V,r:number,k:number,free:number}[],sides:number,c:T.Color,axis:V=[0,1,0]){
-  const a=unit(cross(axis,abs(axis[1])>.9?[1,0,0]:[0,1,0])),b=cross(axis,a);let last=-1
-  for(const q of rings){const first=this.p.length/3;for(let i=0;i<=sides;i++){const t=2*PI*i/sides,d=add([a[0]*cos(t),a[1]*cos(t),a[2]*cos(t)],b,sin(t));this.at(add(q.p,d,q.r),d,c,q.k,q.free)}if(last>=0)for(let i=0;i<sides;i++){this.tri(last+i,first+i,last+i+1);this.tri(last+i+1,first+i,first+i+1)}last=first}
+ // `skin` paints it, corner by corner: ring, side, and the colour to change.
+ rod(rings:readonly {p:V,r:number,k:number,free:number}[],sides:number,c:T.Color,axis:V=[0,1,0],skin?:(ring:number,side:number,own:T.Color)=>void){
+  const a=unit(cross(axis,abs(axis[1])>.9?[1,0,0]:[0,1,0])),b=cross(axis,a),own=new T.Color();let last=-1
+  for(const [ring,q] of rings.entries()){const first=this.p.length/3;for(let i=0;i<=sides;i++){const t=2*PI*i/sides,d=add([a[0]*cos(t),a[1]*cos(t),a[2]*cos(t)],b,sin(t));own.copy(c);skin?.(ring,i%sides,own);this.at(add(q.p,d,q.r),d,own,q.k,q.free)}if(last>=0)for(let i=0;i<sides;i++){this.tri(last+i,first+i,last+i+1);this.tri(last+i+1,first+i,first+i+1)}last=first}
  }
  // A leaflet: foot, two shoulders and the tip.
  blade(foot:V,way:V,over:V,long:number,wide:number,sag:number,up:V,c:T.Color,k:number,free:number){
@@ -60,6 +61,10 @@ class Green{
  mesh(m:T.Material){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(this.n.map(round)),4,true));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(this.c),4,true));g.setIndex(this.i);return new T.Mesh(g,m)}
 }
 
+// The bark of a palm in the wet: patches of pale lichen as wide as a hand or two, and dark streaks where the rain comes down.
+const lichen=(r:()=>number,sides:number)=>{const grid=Array.from({length:97},()=>r()),wet=Array.from({length:sides},()=>r()),pale=new T.Color(0xcfccc0),dark=new T.Color(0x5b574b),at=(i:number,j:number,w:number)=>grid[((j*13+(i%w+w)%w*7)%97+97)%97],soft=(x:number)=>x*x*(3-2*x)
+ const field=(side:number,ring:number,across:number,up:number)=>{const w=max(1,round(sides/across)),x=side/sides*w,y=ring/up,i=floor(x),j=floor(y),u=soft(x-i),v=soft(y-j);return (at(i,j,w)*(1-u)+at(i+1,j,w)*u)*(1-v)+(at(i,j+1,w)*(1-u)+at(i+1,j+1,w)*u)*v}
+ return (ring:number,side:number,own:T.Color)=>{const n=.62*field(side,ring,4,5)+.38*field(side,ring+31,2,2);if(n>.55)own.lerp(pale,min(.75,(n-.55)*3.4));else own.lerp(dark,min(.6,(.55-n)*1.5));if(wet[side]>.8)own.lerp(dark,.22+.2*field(side,ring,3,9))}}
 // fine is the share of the leaflets that is left: 1 beside the ring, a tenth across the lake.
 function grow(g:Green,o:Palm,fine:number){
  if(o.kind==='norfolk')return pine(g,o,fine)
@@ -67,7 +72,7 @@ function grow(g:Green,o:Palm,fine:number){
  const spine=(t:number):V=>[o.x+lx*t*t,y0+H*t,o.z+lz*t*t],hue=new T.Color(q.hue[0]).lerp(new T.Color(q.hue[1]),r()).multiplyScalar(1-(o.dark??0)).multiply(new T.Color(...(o.tint??[1,1,1]))),stem=new T.Color(q.stemHue[0]).lerp(new T.Color(q.stemHue[1]),r()*.7).multiplyScalar(1-.7*(o.dark??0)),c=new T.Color(),wideK=fine>=1?1:fine**-.72
  // ---- the stem
  const radius=(t:number)=>{let i=1;while(i<q.stem.length-1&&q.stem[i][1]<t)i++;const [a,u]=q.stem[i-1],[b,v]=q.stem[i];return (a+(b-a)*max(0,min(1,(t-u)/(v-u))))*size},sides=fine>=.7?14:fine>.3?9:6,many=q.ringed?max(6,round(H/(fine>=.7?q.ringed:.9))):max(6,round(H/(fine>.3?.5:1.2)))
- g.rod(Array.from({length:many+1},(_,i)=>{const t=i/many;return {p:spine(t),r:radius(t)*(q.ringed&&fine>=.7&&i%2?.972:1),k:(q.ringed&&i%2?.86:1)*(.80+.2*r())*(t<.03?.7:1),free:0}}),sides,stem)
+ g.rod(Array.from({length:many+1},(_,i)=>{const t=i/many;return {p:spine(t),r:radius(t)*(q.ringed&&fine>=.7&&i%2?.972:1),k:(q.ringed&&i%2?.86:1)*(.80+.2*r())*(t<.03?.7:1),free:0}}),sides,stem,undefined,q.ringed&&fine>=.7?lichen(r,sides):undefined)
  // The feet of the fronds that are gone, in their spiral, each with a dark edge under it.
  if(q.scales&&fine>.3){const step=.115*q.scales*size,n=min(1500,floor(H/step*8*(fine>=.7?1:.45)));for(let i=0;i<n;i++){const t=i/n,a=i*2.39996,R=radius(t),p=spine(t),d:V=[sin(a),0,cos(a)],w=.115*q.scales*size*(fine>=.7?1:1.5),s:V=[d[2],0,-d[0]],h=w*1.05,out=.035+.045*r()+(t>.9?.05:0),A=add(p,d,R*.94),k=.72+.5*r();c.copy(stem)
   const tip=add(A,d,out);tip[1]+=h;const n1:V=unit([d[0],.45,d[2]]),l=g.at(add(A,s,w*.52),n1,c,k*.62,0),e=g.at(add(A,s,-w*.52),n1,c,k*.62,0),u=g.at(add(tip,s,w*.26),n1,c,k*1.18,0),v=g.at(add(tip,s,-w*.26),n1,c,k*1.18,0);g.tri(l,e,u);g.tri(e,v,u)}}
