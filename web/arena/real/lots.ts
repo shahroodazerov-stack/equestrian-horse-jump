@@ -26,7 +26,13 @@ export type WestForm=
  'shells'|  // scales of white laths that fall away like a fan
  'medal'|   // a disc over a name board on a trestle
  'sweep'|   // a sail of coloured board in a white frame
- 'slab'     // one broad board with a round head
+ 'slab'|    // one broad board with a round head
+ 'dial'|    // a waisted board with a disc in its middle and a name over and under it
+ 'agave'|   // two fans of pointed leaves
+ 'surf'|    // three waves that fall away from the poles
+ 'fin'|     // a dark box with a quarter of a white disc on it
+ 'knight'|  // the head and the neck of a horse, sawn out of one board
+ 'lattice'  // squares within squares, cut through one board
 export type Lot={wing:Form,body:number,edge:number,ink?:number,name:string,mark?:number,face?:0|1|2|3,
  // Colours of the poles from the middle outwards in turn, and how they are divided: 100 and the number of
  // equal fields, or 200 and the number of broad fields with a narrow ring between two of them.
@@ -65,7 +71,18 @@ export const lorries:Record<number,readonly Lot[]>={
   {wing:'gate',body:0xe52a86,edge:0xe52a86,ink:0xf7f3ee,name:'Tompkins Stables',poles:[0xf5f4f0,0xe52a86],lay:113},
   {wing:'disc',body:0x17233f,edge:0xf3f4f3,ink:0xf3f4f3,name:'Holloway & Stern',mark:2,face:1,poles:[0x17233f,0xf4f4f1],lay:209},
   {wing:'plank',body:0x1b1d21,edge:0x33363c,ink:0xe9e4d6,name:'DELUCA IRON WORKS',face:0,poles:[0x1b1d21,0xf3f3f0],lay:111},
-  {wing:'gate',body:0xf0f1ee,edge:0xf0f1ee,ink:0x3a6fb4,name:'Tompkins Stables',poles:[0xf3f3f0,0x3a6fb4],lay:113}]
+  {wing:'gate',body:0xf0f1ee,edge:0xf0f1ee,ink:0x3a6fb4,name:'Tompkins Stables',poles:[0xf3f3f0,0x3a6fb4],lay:113}],
+ // Miami Beach, 2024 and 2026: the white boards with a dial, leaves in green and gold, a sawn board in turquoise and one in
+ // pink, blue waves, the dark boxes with a white fin, white heads of horses, laths in black with silver poles.
+ 20:[
+  {wing:'dial',body:0x17233f,edge:0xf4f5f4,ink:0xf4f5f4,name:'Holloway & Stern',mark:2,face:1,poles:[0xf4f4f1,0x17233f],lay:209},
+  {wing:'agave',body:0x1c8a50,edge:0xd5bd63,name:'Alvarez Tile & Stone',poles:[0x1f9150,0xe6dfae],lay:105},
+  {wing:'surf',body:0x1f8fd2,edge:0xf2f6f7,ink:0xf2f6f7,name:'Captain Ray’s',poles:[0x2a97d6,0xf4f6f5],lay:111},
+  {wing:'fin',body:0x1b2438,edge:0xf4f5f4,ink:0xf4f5f4,name:'Pelican Watch Co.',mark:0,face:1,poles:[0x1b2438,0xf4f4f1],lay:211},
+  {wing:'fret',body:0x33b3ae,edge:0x33b3ae,ink:0xf6f7f4,name:'Marisol Café',poles:[0xf4f4f0,0x33b3ae],lay:113},
+  {wing:'slats',body:0x24262b,edge:0xaab0b4,name:'Hialeah Feed',poles:[0x24262b,0xc9cdcf],lay:107},
+  {wing:'knight',body:0xf4f5f3,edge:0x1f3f86,ink:0x1f3f86,name:'MIAMI BEACH',face:0,poles:[0xf4f4f1,0x1f3f86],lay:209},
+  {wing:'lattice',body:0xd8318f,edge:0xd8318f,ink:0xf7f3ee,name:'Marisol Café',poles:[0xf5f4f0,0xd8318f],lay:113}]
 }
 export const lotOf=(d:Design):Lot|undefined=>{const l=lorries[d.site];return l?.[(d.num??1)-1<0?0:((d.num??1)-1)%l.length]}
 // How its poles are divided, for pole() in web/poles.ts.

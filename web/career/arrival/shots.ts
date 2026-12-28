@@ -124,7 +124,7 @@ export function headEye(c:Course,way:Way,side:number,from:number,to:number,fence
   return best(c,list.map(([p,n]):[At,number]=>[[p[0],p[1]+ground(c,p[0],p[2]),p[2]],n]),see.slice(0,1))
  }
  const turn:P=[a1[0],-a1[2]]
- for(const s of [side,-side])for(const far of [8.5,10,7.5,12,14])for(const a of [.5,.62,.4,.75,.3])for(const up of [1.75,2.2])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.6)+abs(far-8.5)*.1+abs(a-.5)*2+(up-1.75)*1.2])
+ for(const s of [side,-side])for(const far of [8.5,10,7.5,12,14])for(const a of [.5,.62,.4,.75,.3,.95])for(const up of [1.75,2.2,2.9])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.6)+abs(far-8.5)*.1+abs(a-.5)*2+(up-1.75)*1.2])
  return best(c,list.filter(([p])=>wild(c)||inside(floorOf(c),p[0],p[2])>2.5),[a0,a1])
 }
 // `head` is where the lens has the head, and the horse is where its body is.

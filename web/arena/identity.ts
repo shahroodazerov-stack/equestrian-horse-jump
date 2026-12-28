@@ -36,7 +36,7 @@ export const identities:Identity[]=[
  row([0x1f4e9c,0xfbfaf4,0xef7d22],'windmill','delft','delft-tile','pennant',['orange','apricot'],['white','white']),
  row([0xc8352e,0xfaf8f0,0x2d74a6],'lighthouse','driftwood','net-float','none',['pink','white'],['white','pink']),
  row([0xf4f1e8,0x1f6a4d,0xe8a83c],'arcade','coral','coral-tablet','white',['white','white'],['orange','apricot']),
- row([0xf2a7a0,0x7fd0cb,0xfbf7ee],'neon','pastel-cube','surfboard','none',['pink','rose'],['pink','pink']),
+ row([0x17233f,0xf4f4f1,0x33b3ae],'neon','pastel-cube','surfboard','none',['violet','lilac'],['pink','rose']),
  row([0x1b2c55,0xf3f4f3,0xb3202c],'brownstone','zinc','roundel','pylon',['white','white'],['violet','lilac']),
  row([0x0f6a52,0xe2582c,0xe9b642],'clay-sun','talavera','talavera-tile','none',['orange','yellow'],['rose','red']),
  row([0x101418,0xfaf8f0,0x1b7a50],'wave','jungle','pebble','none',['violet','lilac'],['white','white']),

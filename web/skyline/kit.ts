@@ -28,7 +28,7 @@ export class Kit{
  back?:[day:number,evening:number]
  // A town on dry land that is only a part of the view: the hills and the sky of the place stay as they are.
  plain=false
- // It stands behind the beach and not beyond the water, so the water does not show it.
+ // It stands behind the beach and not beyond the water, so the water does not show it, and out there is nothing but the water.
  dry=false
  // How much of the usual haze lies before it: 1 as at sea, less on a clear day.
  clear=1

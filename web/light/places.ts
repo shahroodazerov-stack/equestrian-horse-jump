@@ -127,7 +127,7 @@ export const spots:Record<string,Spot>={
  wellington:{plate:14,turn:-30,sun:[77,40],rig:day(5.4,[1.045,1,.935],1.15,1.42,.0009,{relief:.9}),clouds:[.24,.72],sand:[.745,.735,.785],mood:{fill:.46,contrast:1.12,sky:1.06,open:1.05}},
  // Ten past six on the fifth of April, as the Grand Prix ends: the sun stands fifteen degrees high over the town, the tent lays
  // its shadow to the middle of the ring and the fences theirs towards the sea. The sand is crushed shell and quartz, grey-beige.
- miami:{plate:16,turn:0,sand:[.80,.80,.86],sun:[-102,15.4],rig:day(5.0,[1.12,1,.86],1.45,1.5,.0005),clouds:false,mood:{fill:.5,contrast:1.12,sky:1.05}},
+ miami:{plate:15,turn:0,sand:[.80,.81,.88],sun:[-102,15.4],rig:day(5.0,[1.10,1,.88],2.3,1.56,.0005,{polar:0}),clouds:false,mood:{fill:.5,contrast:1.12,sky:1.05}},
  // One o'clock in September on the harbour: the sun is high behind the long tent and lays its shadow along the rail, the
  // sky is clean, the towers have one bright side. The sand is crushed stone, pale grey, and in the photographs almost white.
  newyork:{plate:26,turn:0,sun:[126,43],rig:day(5.8,[1.05,1,.93],1.05,1.36,.0005,{relief:1.0,polar:.3}),clouds:false,sand:[.722,.766,.915],mood:{fill:.46,contrast:1.14,sky:1}},

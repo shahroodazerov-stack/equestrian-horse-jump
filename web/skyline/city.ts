@@ -32,7 +32,7 @@ export function raise(root:T.Object3D,plan:Plan,at:Light):City{
  }
  const small=k.lamps.length?lamps(k,l):undefined,air=k.plain&&!l.night?undefined:glow(l),white=k.steam.length?steam(k,l):undefined,more=[small,air,white].filter(o=>o!==undefined);if(more.length)root.add(...more)
  // The painted hills would stand in the middle of the bay. This town has its own far shore.
- const hills=l.sc.getObjectByName('Surveyed horizon');if(hills&&!k.plain)hills.visible=false
+ const hills=l.sc.getObjectByName('Surveyed horizon');if(hills&&(!k.plain||k.dry))hills.visible=false
  const times=[...m,...more.map(o=>o.material as T.ShaderMaterial)].map(q=>q.uniforms.time)
  return {mirror:reflection(k,l.night),dry:k.dry,step(t){for(const q of times)q.value=t}}
 }

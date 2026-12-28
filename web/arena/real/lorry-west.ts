@@ -9,6 +9,7 @@ type Pic=(name:string,part?:readonly [number,number,number,number])=>readonly [n
 type Wing=(j:Job,l:Lot,seed:number,pic:Pic)=>void
 type Four=[number,number,number,number]
 const coat=(c:number,wear=.10)=>painted(c,{wear}),dark=()=>coat(0x1d2226,.4)
+const tone=(c:number,f:number)=>[16,8,0].reduce((a,q)=>a|Math.min(255,Math.round((c>>q&255)*f))<<q,0),min_=Math.min
 const ring=(x:number,y:number,r:number,n:number):P2[]=>arc(x,y,r,r,0,2*PI,n).slice(0,-1)
 // The square with the figure, and the long one with the name, on the face and on the back.
 // The left wing is the right one in a mirror: what is written on it has to be turned back.
@@ -79,6 +80,50 @@ export const west:Record<WestForm,Wing>={
  slab({k,H},l,seed,pic){
   const h=H-.03,x0=.28,x1=.90+.03*(seed%2),r=(x1-x0)/2,c=(x0+x1)/2,o=(d:number):P2[]=>[[x0+d,.05+d],[x1-d,.05+d],...arc(c,h-r,r-d,r-d,0,PI,k.low?8:20)]
   k.cut(coat(l.body),o(0),0,.12,{b:.006});for(const s of [1,-1])k.bar(coat(l.edge),o(.022),s*.0605,.014,.006,true);mark(k,pic,l,c,h-.58,.0612,.56);feet(k,coat(l.body),[x0+.08,x1-.08],.60,.08,.06)
+ },
+ // A white board, drawn in at its waist, with a dark disc and its hands in the middle; the name stands over it and under it.
+ dial({k,H},l,seed,pic){
+  const h=H-.02,x0=.28,x1=1.12,c=(x0+x1)/2,b=coat(l.body),e=coat(l.edge),n=k.low?14:32,r=.285,y=h*.52,m=k.low?3:8,side=(s:number):P2[]=>Array.from({length:m+1},(_,i)=>{const t=i/m;return [c+s*((x1-x0)/2-.10*sin(t*PI)),s>0?.36+(h-.62)*t:.36+(h-.62)*(1-t)]})
+  k.cut(e,[[x0,.05],[x1,.05],...side(1),[x1,h],[x0,h],...side(-1)],0,.10,{b:.005});for(const v of [h-.155,.215]){k.box(b,c,v,0,x1-x0-.05,.235,.112,{b:.003});name(k,pic,l,c,v,.0572,.70)}
+  k.cut(b,ring(c,y,r,n),0,.124,{b:.004});k.bar(e,ring(c,y,r-.030,n),0,.012,.128,true);for(const s of [1,-1])k.in(c,y,s*.0635,()=>{if(!k.low)for(let i=0;i<12;i++)k.box(e,.215*sin(i*PI/6),.215*cos(i*PI/6),0,i%3?.012:.024,i%3?.012:.024,.004,{b:0});k.bar(e,[[0,-.03],[-.115,.075]],0,.020,.006);k.bar(e,[[0,-.03],[.075,.165]],0,.014,.008)},{ry:s<0?PI:0});feet(k,e,[x0+.10,x1-.10],.62,.08,.06);void seed
+ },
+ // Leaves of an agave, taller at the poles, bent over at the outside, with gold along the rib. A second fan stands before the first.
+ agave({k,H},l,seed){
+  const n=k.low?4:10,b=coat(l.body,.2),d=coat(tone(l.body,.80),.2),e=coat(l.edge,.25),h=H+.03
+  const leaf=(x:number,y:number,long:number,a:number,bend:number,w:number)=>{const L:P2[]=[],R:P2[]=[],l1:P2[]=[],r1:P2[]=[];let X=x,Y=y;for(let i=0;i<=n;i++){const t=i/n,q=a-bend*t*t,s=w*(.55+.45*sin(PI*Math.min(1,t*1.25+.12)))*(1-t**2.6),nx=-sin(q),ny=cos(q);L.push([X+nx*s,Y+ny*s]);R.push([X-nx*s,Y-ny*s]);if(t>.10&&t<.95){l1.push([X+nx*s*.10,Y+ny*s*.10]);r1.push([X-nx*s*.34,Y-ny*s*.34])}X+=long/n*cos(q);Y+=long/n*sin(q)}return [[...R,...L.reverse()],[...r1,...l1.reverse()]]}
+  const fan=(z:number,m:typeof b,all:readonly (readonly [number,number,number,number,number,number])[])=>{for(const [i,q] of all.entries()){const [o,rib]=leaf(...q);k.cut(m,o,z-.004*i,.030,{b:k.low?0:.004});k.cut(e,rib,z-.004*i,.0345,{b:0})}}
+  fan(-.02,b,[[.335,.08,h-.08,PI/2,.02,.085],[.43,.08,h*.90,1.44,.10,.095],[.52,.08,h*.80,1.26,.20,.10],[.60,.08,h*.72,1.05,.28,.10],[.66,.08,h*.66,.82,.36,.095],[.70,.08,h*.58,.58,.40,.085]]);fan(.045,d,[[.36,.06,h*.62,1.50,.08,.085],[.46,.06,h*.56,1.26,.20,.09],[.56,.06,h*.50,.98,.32,.085],[.64,.06,h*.44,.66,.40,.075]])
+  k.box(b,.72,.05,0,1.0,.07,.13,{b:.004});feet(k,b,[.36,1.12],.66,.07,.07);void seed
+ },
+ // Three waves behind each other, the highest at the poles, each with the white curl of its crest.
+ surf({k,H},l,seed){
+  const h=min_(H-.04,1.32),b=coat(l.body,.15),d=coat(tone(l.body,.78),.15),e=coat(l.edge,.2),n=k.low?5:12
+  for(const [i,[x,w,y]] of ([[.27,.50,h],[.55,.48,h*.76],[.84,.46,h*.54]] as const).entries()){
+   const r=w*.36,cx=x+w*.62,cy=y-r,crest:P2[]=[[x,.05],[x+w*1.12,.05],[x+w*1.02,y*.34],[x+w*.70,y-r*2.05],...arc(cx,cy,r*.55,r*.55,-PI*.62,PI*.55,n),...arc(cx-.02,cy,r*1.08,r,PI*.30,PI*.95,n),[x+w*.10,y*.52]];k.cut(i%2?d:b,crest,.02-.026*i,.040,{b:.003})
+   k.bar(e,[...arc(cx-.02,cy,r*1.03,r*.95,PI*.88,PI*.14,n),...arc(cx+.012,cy,r*.80,r*.78,PI*.10,-PI*.42,n)],.02-.026*i,.034,.048);if(!k.low)for(const q of [.42,.62])k.bar(e,[[x+w*.16,y*q*.62],[x+w*.40,y*q*.86],[x+w*.62,y*q*.80]],.02-.026*i,.018,.045)
+  }
+  k.box(e,.76,.05,0,1.08,.07,.12,{b:.004});feet(k,e,[.34,1.20],.62,.07,.07);void seed
+ },
+ // A dark box with the mark and the name, and over it, bellied outwards, a quarter of a white disc.
+ fin({k,H},l,seed,pic){
+  const h=H-.02,x0=.27,x1=.83,c=(x0+x1)/2,y=h-.56,b=coat(l.body,.16),e=coat(l.edge,.1),n=k.low?6:16
+  k.box(b,c,y/2+.02,0,x1-x0,y-.02,.16,{b:.006});k.cut(e,[[x0+.01,y+.015],...arc(x0+.01,y+.015,x1-x0-.01,.545,0,PI/2,n)],0,.10,{b:.006});k.cut(b,[[x0+.03,y+.06],...arc(x0+.03,y+.06,.17,.17,0,PI/2,n>>1)],0,.108,{b:0})
+  mark(k,pic,l,c,y*.62,.0812,.44);feet(k,b,[x0+.08,x1-.08],.64,.10,.06);void seed
+ },
+ // A knight as on a chess board, looking away from the poles, with the mane, the bridle and the eye laid on.
+ knight({k,H},l,seed,pic){
+  const h=H-.01,b=coat(l.body,.1),e=coat(l.edge,.1),P=(q:readonly (readonly [number,number])[]):P2[]=>q.map(([x,y])=>[x,y+(y>.6?h-1.6:0)])
+  k.cut(b,P([[.27,.05],[1.02,.05],[1.02,.20],[.90,.36],[.76,.62],[.665,.84],[.655,.96],[.72,.93],[.80,.86],[.86,.80],[.925,.79],[.965,.83],[.98,.90],[.945,.99],[.86,1.12],[.79,1.25],[.72,1.37],[.62,1.47],[.575,1.50],[.565,1.60],[.51,1.575],[.475,1.49],[.40,1.45],[.33,1.36],[.285,1.20],[.27,1.00]]),0,.075,{b:.007})
+  for(let i=0,m=k.low?4:8;i<m;i++){const t=i/(m-1),y=1.40-.78*t;k.bar(e,P([[.30+.06*(1-t),y],[.40+.05*(1-t),y-.07],[.385+.05*(1-t),y-.15]]),0,.026,.083)}
+  for(const q of [[[.60,1.45],[.60,1.20],[.64,1.02]],[[.62,1.13],[.76,1.06],[.87,1.09]],[[.58,1.36],[.72,1.35]]] as const)k.bar(e,P(q),0,.022,.083);k.cut(e,ring(.695,1.265+h-1.6,.021,k.low?5:10),0,.085,{b:0});k.box(e,.645,.155,0,.70,.17,.085,{b:.003});name(k,pic,l,.645,.155,.0436,.62);feet(k,b,[.34,.95],.66,.08,.08);void seed
+ },
+ // One board with squares cut through it, a smaller square held in each by four pegs.
+ lattice({k,H},l,seed){
+  const h=H-.03,x0=.27,x1=1.05,b=coat(l.body,.16),cols=k.low?2:4,rows=k.low?4:7,w=(x1-x0-.06)/cols,t=(h-.16)/rows
+  for(const x of [x0+.02,x1-.02])k.box(b,x,h/2,0,.05,h,.08,{b:.004});for(const y of [.08,h-.025])k.box(b,(x0+x1)/2,y,0,x1-x0,.05,.07,{b:.004})
+  for(let i=1;i<cols;i++)k.box(b,x0+.03+w*i,h/2,0,.024,h-.12,.04,{b:0});for(let j=1;j<rows;j++)k.box(b,(x0+x1)/2,.09+t*j,0,x1-x0-.06,.024,.04,{b:0})
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x=x0+.03+w*(i+.5),y=.09+t*(j+.5),q=.27*Math.min(w,t),o=(i+j)%2?.6:1;k.bar(b,[[x-q*o,y-q*o],[x+q*o,y-q*o],[x+q*o,y+q*o],[x-q*o,y+q*o]],0,.022,.036,true);for(const [u,v] of k.low?[]:[[1,0],[-1,0],[0,1],[0,-1]])k.bar(b,[[x+u*q*o,y+v*q*o],[x+u*w*.5,y+v*t*.5]],0,.018,.032)}
+  feet(k,b,[x0+.05,x1-.05],.66,.08,.08);void seed;void l
  }
 }
 void max;void round

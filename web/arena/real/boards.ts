@@ -62,8 +62,8 @@ export function hoarding(k:Works,line:readonly (readonly [number,number])[],o:{h
   for(let j=0;j<n;j++,i++){
    const P=(t:number,v:number,d:number):P3=>[a[0]+(c[0]-a[0])*(j+t)/n+nx*d,v,a[1]+(c[1]-a[1])*(j+t)/n+nz*d],pic=o.pic(i),C=paint('canvas',o.cloth(i)),m=low?1:3,belly=(t:number,v:number)=>.05*Math.sin(Math.PI*t)*Math.sin(Math.PI*v)*(1+.6*Math.sin(i*2.3))
    for(let q=0;q<m;q++){const t0=.012+q/m*.976,t1=.012+(q+1)/m*.976,A=P(t0,.12,.03+belly(q/m,0)),B=P(t1,.12,.03+belly((q+1)/m,0)),D=P(t1,h,.03),E=P(t0,h,.03)
-    if(side>0){if(pic&&m===1)k.print.quad(B,A,E,D,pic);else b.quad(C,B,A,E,D);b.quad(C,A,B,D,E)}else{if(pic&&m===1)k.print.quad(A,B,D,E,pic);else b.quad(C,A,B,D,E);b.quad(C,B,A,E,D)}}
-   if(pic&&m>1){const A=P(.012,.5,.095),B=P(.988,.5,.095),D=P(.988,h-.12,.05),E=P(.012,h-.12,.05);if(side>0)k.print.quad(B,A,E,D,pic);else k.print.quad(A,B,D,E,pic)}
+    if(side<0){if(pic&&m===1)k.print.quad(B,A,E,D,pic);else b.quad(C,B,A,E,D);b.quad(C,A,B,D,E)}else{if(pic&&m===1)k.print.quad(A,B,D,E,pic);else b.quad(C,A,B,D,E);b.quad(C,B,A,E,D)}}
+   if(pic&&m>1){const A=P(.012,.5,.095),B=P(.988,.5,.095),D=P(.988,h-.12,.05),E=P(.012,h-.12,.05);if(side<0)k.print.quad(B,A,E,D,pic);else k.print.quad(A,B,D,E,pic)}
    b.pipe(post,[P(0,-.02,0),P(0,h+.06,0)],.024,low?3:5);if(!low){b.pipe(post,[P(0,h-.02,0),P(1,h-.02,0)],.016,4);const F=P(0,0,-.1);b.slab(paint('concrete',0x9d9a92),F[0],.06,F[2],.62,.12,.24,'b')}
   }
  }

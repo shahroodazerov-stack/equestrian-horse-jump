@@ -33,8 +33,8 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string){
   // Plants along a railing, tables and chairs are set down at the end, all at once.
   end(){stamp(s,'Tables',table,tables,{open:k.under});stamp(s,'Chairs',chairs,seats,{open:k.under})},
   // Benches of planks with printed cloth behind the last row; `net` puts a light net on frames over them. Looks to +x with side -1.
-  stand(o:{side:1|-1,at:number,z:number,long:number,rows?:number,first?:number,up?:number,net?:boolean,yaw?:number,full?:number,free?:readonly (readonly [number,number,number])[]}){
-   const rows=o.rows??8,first=o.first??.42,up=o.up??.3,back=.78,yaw=o.yaw??-o.side*PI/2,x=o.yaw===undefined?o.side*o.at:o.at;bleacher(k,{x,z:o.z,yaw,long:o.long,rows,first,up,back,blocks:2,aisle:1.2,full:o.full??.93,rail:0xa7adb0,free:o.free??[],frontRail:first>.8})
+  stand(o:{side:1|-1,at:number,z:number,long:number,rows?:number,first?:number,up?:number,net?:boolean,rail?:boolean,yaw?:number,full?:number,free?:readonly (readonly [number,number,number])[]}){
+   const rows=o.rows??8,first=o.first??.42,up=o.up??.3,back=.78,yaw=o.yaw??-o.side*PI/2,x=o.yaw===undefined?o.side*o.at:o.at;bleacher(k,{x,z:o.z,yaw,long:o.long,rows,first,up,back,blocks:2,aisle:1.2,full:o.full??.93,rail:0xa7adb0,free:o.free??[],frontRail:o.rail??first>.8})
    const q=new Face(b,x,0,o.z,yaw),top=first+up*(rows-1),deep=-rows*back,L=o.long/2,n=round(o.long/3.95),net=paint('canvas',0x9a9b96)
    for(let i=0;i<n;i++){const u0=-L+i*o.long/n,u1=u0+o.long/n,j=i*2+round(o.z)+70;q.box(paint('canvas',cloth(j)),u0+.02,u1-.02,top+.12,top+1.42,deep-.06,deep-.03,'');show(q,u0+.02,u1-.02,top+.12,top+1.42,deep-.02,names(j%7))}
    if(o.net===false){for(let i=0;i<=n;i++)b.pipe(A,[q.at(-L+.05+(o.long-.1)*i/n,0,deep-.12),q.at(-L+.05+(o.long-.1)*i/n,top+1.5,deep-.12)],.03,low?4:6);return}
