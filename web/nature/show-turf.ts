@@ -31,7 +31,7 @@ const plots:Record<string,Turf>={
  athens:    row([.135,.199,.053],[.179,.221,.070],.06,.05,.09,.045,.025,.16),
  aachen:    row([.088,.156,.045],[.136,.182,.062],.16,.20,.34,.14,.12,.60),
  calgary:   row([.078,.150,.050],[.116,.176,.064],.07,.29,.34,.18,.16,.55),
- dublin:    row([.078,.150,.041],[.114,.174,.052],.05,.19,.30,.19,.16,.55),
+ dublin:    row([.078,.150,.041],[.114,.174,.052],.05,.12,.30,.19,.16,.55),
  rome:      {...row([.103,.169,.057],[.132,.194,.068],.08,.20,.16,.20,.10,.36),round:[33,-71,27.98]},
  hickstead: row([.094,.178,.049],[.128,.204,.056],.02,.17,.20,.13,.10,.18),
  // Old turf of a racecourse on chalk. What is worn goes to straw and white dust, not to mud (light/lawn.ts dyes it dry).
@@ -96,8 +96,8 @@ export const leafShader=(low:boolean)=>`
   float w=shares*smoothstep(.62,.38,eye.z);if(w<.01)return 1.;
   vec2 way=-eye.xy/max(eye.z,.03);float l=log2(max(max(across_/.0042,length(way)/3.6),1.)),k=floor(l),f=smoothstep(.25,.75,l-k),far=1.-.55*smoothstep(1.,3.6,l);if(l>4.4)return 1.;
   float s=stroke(q,way,k);if(f>.01)s=mix(s,stroke(q+7.3,way,k+1.),f);
-  // The camera's curve doubles what is dark in a lawn, so half of the shade between the bunches is enough.
-  return mix(1.,1.+(s-1.)*.60,w*far*smoothstep(4.4,3.4,l));
+  // The camera's curve doubles what is dark in a lawn, so three quarters of the shade between the bunches are enough.
+  return mix(1.,1.+(s-1.)*.74,w*far*smoothstep(4.4,3.4,l));
  }`}
  void leafAt(vec2 q,vec3 eye,float px,float tall){
   float mound_=.5;

@@ -27,6 +27,8 @@ type Scan=Row&{book:0|1,layer:number,position:Int16Array,slope:Int8Array,uv:Uint
 // taken, `fit` turns each part of it to where it lies on ours at rest, `joints` are the places it has then.
 export type ScanFrame={joints:Float32Array,bind:Float32Array,fit:Float32Array,turns:Float32Array,poses:Int16Array,floor:number,scan:number}
 const unit=20000
+// Fair and short: the picture took the shade on her throat for hair, and with another colour that was a beard on the neck.
+const throat=new Set<ScanName>(['f05','f13','f14','w02'])
 let pictures:T.Texture[][]=[]
 const scans:Scan[]=[]
 export const scanOf=(key:string)=>{const m=/^scan-([a-z0-9]+)/.exec(key);return m?scans.findIndex(s=>s.name===m[1]):-1}
@@ -184,31 +186,38 @@ function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:num
  g.setAttribute('position',one(position,4,3,true));g.setAttribute('normal',one(slope,4,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2,true));g.setAttribute('limb',new T.BufferAttribute(limb,4));g.setAttribute('pull',new T.BufferAttribute(pull,4,true));g.setAttribute('tone',new T.BufferAttribute(tone,4,true));g.setIndex(new T.BufferAttribute(new Uint32Array(index),1))
  g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.85,side:T.DoubleSide}),means=team.map(s=>s.light.map(l=>{const y=(l+16)/116;return max(.012,l>8?y**3:l/903.3)}))
- const layers=scans.reduce((n,s)=>n+ +(s.book===book),0),mean=Array.from({length:layers},()=>new T.Vector4(.2,.2,.2,-1)),brims=Array.from({length:layers},()=>new T.Vector4());team.forEach((s,i)=>{let sole=0;for(let k=1;k<s.position.length;k+=4)sole=min(sole,s.position[k]);mean[s.layer].set(means[i][0],means[i][1],means[i][2],sole/unit);brims[s.layer].set(s.joints[15],s.joints[16],s.nod,s.crown[1]+.0835*s.crown[3])})
+ const layers=scans.reduce((n,s)=>n+ +(s.book===book),0),mean=Array.from({length:layers},()=>new T.Vector4(.2,.2,.2,-1)),brims=Array.from({length:layers},()=>new T.Vector4());team.forEach((s,i)=>{let sole=0;for(let k=1;k<s.position.length;k+=4)sole=min(sole,s.position[k]);mean[s.layer].set(means[i][0],means[i][1],means[i][2],sole/unit);brims[s.layer].set(s.joints[15],s.joints[16],s.nod,(s.crown[1]+.0835*s.crown[3])*(throat.has(s.name)?-1:1))})
  m.onBeforeCompile=s=>{
   vertex(s,stage);Object.assign(s.uniforms,live,{tiles:{value:tiles},worn:{value:worn},mean:{value:mean},brim:{value:brims}})
   s.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,worn;uniform float grain;uniform vec4 mean[${layers}];uniform vec4 brim[${layers}];
- varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_;
+ varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_,lines_;
+ float hash_(float n){return fract(sin(n*12.9898)*43758.5453);}float lane_(float x){float i=floor(x),f=x-i;return mix(hash_(i),hash_(i+1.),f*f*(3.-2.*f));}
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
 ${crowdLight}
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+s.fragmentShader.replace('#include <map_fragment>',`
   vec4 how=SLOT(55),own=SLOT(64);if(how.x<1.&&grit(gl_FragCoord.xy)>=how.x)discard;
-  int me=int(layer_+.5);vec4 seen_=texture(tiles,vec3(on_,layer_));vec3 c_=seen_.rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;
+  int me=int(layer_+.5);vec4 seen_=texture(tiles,vec3(on_,layer_));vec3 c_=seen_.rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;lines_=0.;
   if(code<.5){
    ${book?'// The tips of their hair are painted on thin sheets.\n   if(seen_.a<.42)discard;':''}
    // Under a cap there is no hair, or it would come through.
-   if(SLOT(66).w>.5){vec4 o=brim[me];vec2 h=rest_.xy-o.xy;float c=cos(o.z),d=sin(o.z);if(o.y+h.x*d+h.y*c>o.w)discard;}
+   if(SLOT(66).w>.5){vec4 o=brim[me];vec2 h=rest_.xy-o.xy;float c=cos(o.z),d=sin(o.z);if(o.y+h.x*d+h.y*c>abs(o.w))discard;}
+   {vec4 o=brim[me];if(o.w<0.)cloth.b*=1.-smoothstep(-.045,-.03,rest_.x-o.x)*smoothstep(.0,-.02,rest_.y-o.y);}
    float l=dot(c_,vec3(.2126,.7152,.0722)),top_=mod(floor(own.w/2.),2.),low_=mod(own.w,2.);
    // Another colour of the same cloth. The folds and the wear of the picture stay, a dark cloth shows them less.
-   c_=mix(c_,SLOT(53).rgb*clamp(l/mean[me].x,.15,2.4),cloth.r*top_);c_=mix(c_,own.rgb*clamp(l/mean[me].y,.15,2.4),cloth.g*low_);
+   // The light of the studio is in the picture, and ours comes on top of it: taken as it was, cotton shone like satin.
+   float fold=max(.02,l/mean[me].x),crease=max(.02,l/mean[me].y);
+   c_=mix(c_*mix(1.,pow(fold,-.18),cloth.r),SLOT(53).rgb*clamp(pow(fold,.80),.2,1.9),cloth.r*top_);c_=mix(c_*mix(1.,pow(crease,-.36),cloth.g*(1.-low_)),own.rgb*clamp(pow(crease,.60),.3,1.6),cloth.g*low_);
    // And another colour of hair, for whoever has a double farther along the row.
    // The sheets have a white seam where a strand ends, and no hair is three times as light as the rest of the head.
-   vec4 mane=SLOT(65);float lock_=l/mean[me].z;c_=mix(c_*mix(1.,min(1.,1.7/max(lock_,.01)),cloth.b),mane.rgb*clamp(lock_,.45,1.7),cloth.b*mane.a);
+   vec4 mane=SLOT(65);float lock_=l/mean[me].z;c_=mix(c_*mix(1.,min(1.,1.7/max(lock_,.01)),cloth.b),mane.rgb*clamp(pow(max(lock_,.02),.62),.55,1.4),cloth.b*mane.a);
+   // Single strands, from the whorl down. The library has a smooth bowl under the sheets, and that was a helmet.
+   if(cloth.b>.02&&around.w<16.){vec4 o=brim[me];float a_=atan(rest_.z,o.x-.012-rest_.x),y_=rest_.y-o.y,w_=fwidth(rest_.z)+fwidth(rest_.x)+fwidth(rest_.y),s1=a_*21.+2.2*lane_(y_*17.+a_*3.),s2=a_*67.+2.*lane_(y_*31.+a_*5.);
+    lines_=.62*(lane_(s1)-.5)*smoothstep(.014,.004,w_)+.55*(lane_(s2)-.5)*smoothstep(.0045,.0012,w_);c_*=1.+cloth.b*1.15*lines_;}
    float covered=max(cloth.r,max(cloth.g,cloth.b));
-   skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));gloss_=max((1.-covered)*.35,cloth.b*.9);
+   skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));gloss_=max((1.-covered)*.35,cloth.b*clamp(.42+.9*lines_,.05,.85));
    // Nobody has white shoes who has stood in a ring for a day: the sand sits in them, most of it along the sole.
    c_*=mix(vec3(1.),vec3(.66,.59,.50),(1.-covered)*(1.-smoothstep(.02,.125,rest_.y-mean[me].w)));
   }else if(code<1.5)c_=tone_.rgb*tone_.rgb;

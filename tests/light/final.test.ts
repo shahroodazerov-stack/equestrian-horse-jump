@@ -44,7 +44,9 @@ assert.ok(turn<4,`his shadow turns ${turn.toFixed(1)} degrees in a metre`)
 // salt has dried lie higher: the middle of 117 photographs of Chantilly is 65. A lawn is half of its
 // green and half of its pale tips.
 // Hamburg's old turf and Falsterbo's dry heath are paler than those six: 65 in 336 pictures of the one, 72 in 58 of the other.
-const pale:Record<string,number>={hamburg:66,chantilly:69,falsterbo:72}
+// The lit lawn alone, taken picture by picture: Aachen 68 in 241, Hickstead 62 in 240, St. Gallen 60 in 187, La Baule 70 in 211,
+// Mexico City 68 in 183, Cascais 65 in 73, Vejer 65 in 56. The shade on it keeps a third to two fifths of that brightness, 23 to 32.
+const pale:Record<string,number>={hamburg:66,chantilly:69,falsterbo:72,aachen:68,hickstead:63,stgallen:62,labaule:70,mexico:68,cascais:65,vejer:65}
 const say:string[]=[]
 for(const s of stops)if(!s.sand&&s.place){
  const paint=turfAt(s.place).green.map((v,i)=>(v+turfAt(s.place).pale[i])/2*.88*turfTone[i]),t=toneOf(ringOf(s.place,false),paint)
