@@ -12,6 +12,7 @@ import {clip,ease,path,rig,steps,swell,toward,type Doing,type Hold,type Path,typ
 import {Joy,Warm,Worry,talks} from '../people/cast-say'
 import {list,type Thing} from '../people/cast-things'
 import {fetchGivers} from '../people/givers'
+import {awaited} from '../view/awaited'
 import {count} from '../show/ring/box'
 import {onVenue} from '../venue/parts'
 import {relief} from '../wild-relief'
@@ -62,12 +63,16 @@ export function boxPeople(world:T.Object3D,course:Course,low:boolean){
  let figures:Map<Who,Rig>|undefined,here=true
  const rest=()=>{if(!here)return;here=false;for(const m of figures?.values()??[])m.show(false);for(const o of things)o.mesh.visible=false}
  const make=()=>{figures=new Map();for(const who of ['steward','president','groom'] as const){const me=rig(world,people[who],low);me.wears(wear[who]);figures.set(who,me)}}
+ let over=false
+ const enter=()=>{if(!figures&&!over&&(['steward','president','groom'] as const).every(w=>packOf(w)))make();return !!figures}
  return {
+  // As soon as they are fetched, whether or not anybody looks: their shaders are made with those of the place.
+  enter(){if(enter()&&!here)for(const m of figures!.values())m.show(false)},
   update(s:Float32Array,eye?:T.Vector3){
    const X=s[1]-f.x,U=s[2]-f.v,ahead=X*f.fx+U*f.fv,right=X*f.fv-U*f.fx
    // Nobody sees them any more from the first fence on.
    if(ahead>120||hypot(X,U)>150||s[29]===1)return rest()
-   if(!figures){if(!(['steward','president','groom'] as const).every(w=>packOf(w)))return;make()}
+   if(!enter())return
    here=true;const t=s[0]/120;clock.value=t
    // How far he has gone out of the box, which is all that a replay knows of the start.
    const off=ease((ahead-.12)/.75),go=count.go>=0?count.go/120:1e6,down=Math.max(off,ease((t-go)/.30)),since=down>0?t-Math.min(go,t):0
@@ -106,11 +111,11 @@ export function boxPeople(world:T.Object3D,course:Course,low:boolean){
     if(who==='president')into(paper,me.held(0,0,0))
    }
   },
-  dispose(){rest();for(const m of figures?.values()??[])m.drop();for(const o of things)o.drop()}
+  dispose(){over=true;rest();for(const m of figures?.values()??[])m.drop();for(const o of things)o.drop()}
  }
 }
 onVenue('start box',({scene,course,low})=>{
  if(!course.land||course.mode!==2||typeof document==='undefined')return
  // They are fetched with the land, while its picture is still made.
- void fetchGivers();const p=boxPeople(scene,course,low);return {update:s=>p.update(s),dispose:p.dispose}
+ const p=boxPeople(scene,course,low);awaited(fetchGivers().then(()=>p.enter()));return {update:s=>p.update(s),dispose:p.dispose}
 })
