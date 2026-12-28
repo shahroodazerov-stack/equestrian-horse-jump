@@ -122,42 +122,51 @@ export function heavy(o:T.Object3D):o is T.Mesh{
  // Behind glass the order of the triangles counts.
  return !m.transparent
 }
-let core:Worker|undefined|null,number=0,pause:ReturnType<typeof setTimeout>|undefined
-// Its memory has grown to what the heaviest mesh took. Nobody needs it during a ride.
-const rest=()=>{clearTimeout(pause);pause=setTimeout(()=>{if(core&&!waiting.size){core.terminate();core=undefined}},4000)}
+// The cores that help. A computer with eight threads or more has two to spare for the half minute of a first visit.
+type Core={worker:Worker,busy:number}
+let cores:Core[]|null=[],number=0,pause:ReturnType<typeof setTimeout>|undefined
+const threads=globalThis.navigator?.hardwareConcurrency??2
+export const helpers={most:threads>=16?3:threads>=8?2:1}
 const waiting=new Map<number,(f:never)=>void>(),known=new WeakMap<T.BufferGeometry,Pieces|'coming'>(),users=new WeakMap<T.BufferGeometry,Set<T.Mesh>>()
-// One at a time: what is sent is a copy, and copies of a whole countryside at once are more than a small computer has.
-const next:(()=>void)[]=[]
-const close=()=>{core?.terminate();core=null;waiting.clear();next.length=0}
-function worker(){
- if(core!==undefined)return core??undefined
+// One at a time for each core: what is sent is a copy, and copies of a whole countryside at once are more than a small computer has.
+const next:((c:Core)=>void)[]=[]
+// Their memory has grown to what the heaviest mesh took. Nobody needs it during a ride.
+const rest=()=>{clearTimeout(pause);pause=setTimeout(()=>{if(cores?.length&&!waiting.size&&!next.length){for(const c of cores)c.worker.terminate();cores=[]}},4000)}
+const close=()=>{for(const c of cores??[])c.worker.terminate();cores=null;waiting.clear();next.length=0}
+function start(){
+ if(!cores)return
  try{
-  core=new Worker(new URL('./pieces-core.ts',import.meta.url),{type:'module'})
-  core.onmessage=({data}:MessageEvent<Fine|Shaded|Gathered>)=>{const f=waiting.get(data.id);waiting.delete(data.id);f?.(data as never);if(next.length)next.shift()!();else if(!waiting.size)rest()}
-  core.onerror=e=>{e.preventDefault();console.warn('Detail: '+e.message);close()}
-  core.postMessage(new URL('./engine.wasm',document.baseURI).href)
- }catch{core=null}
- return core??undefined
+  const c:Core={worker:new Worker(new URL('./pieces-core.ts',import.meta.url),{type:'module'}),busy:0};cores.push(c)
+  c.worker.onmessage=({data}:MessageEvent<Fine|Shaded|Gathered>)=>{const f=waiting.get(data.id);waiting.delete(data.id);f?.(data as never);done(c)}
+  c.worker.onerror=e=>{e.preventDefault();console.warn('Detail: '+e.message);close()}
+  c.worker.postMessage(new URL('./engine.wasm',document.baseURI).href);return c
+ }catch{cores=null}
 }
+// One with nothing to do.
+const idle=()=>cores?.find(c=>!c.busy)??(cores&&cores.length<helpers.most?start():undefined)
+function work(){while(next.length){const c=idle();if(!c)return;c.busy++;next.shift()!(c)}}
+function done(c:Core){c.busy--;work();if(!waiting.size&&!next.length)rest()}
 const ready:(()=>void)[]=[]
 // The card gets the new index of one mesh with each picture, so none of them has to wait for all.
 export function settle(){ready.shift()?.()}
 // All of it at once and here: for a photograph, where nobody rides.
-export async function settled(){while((waiting.size||next.length)&&core)await new Promise(r=>setTimeout(r,50));while(ready.length)settle()}
+export async function settled(){while((waiting.size||next.length)&&cores)await new Promise(r=>setTimeout(r,50));while(ready.length)settle()}
 // The other core still reads the shapes of the place then, so they stay in memory until it is through.
 readers.add(()=>!!(waiting.size||next.length||ready.length))
 export const report={meshes:0,waiting:0,triangles:0,ms:0,failed:0}
 // What stands in the way of the lamps of a place (web/engine/render/lamps.ts). `then` is called between two pictures, or never.
 export function shadeLamps(job:Omit<Shade,'id'>,then:(rows:Float32Array,open:number)=>void){
- const to=worker(),id=++number;if(!to)return
+ const to=idle()??cores?.[0],id=++number;if(!to)return
+ to.busy++
  waiting.set(id,(s:Shaded)=>{if(s.failed!==undefined)console.warn('Shade of the lamps: '+s.failed);else ready.unshift(()=>then(s.rows,s.open))})
- to.postMessage({...job,id} satisfies Shade,[job.things.buffer as ArrayBuffer])
+ to.worker.postMessage({...job,id} satisfies Shade,[job.things.buffer as ArrayBuffer])
 }
 // The light that comes back from everything in a place (web/engine/render/bounced.ts). Also between two pictures, or never.
 export function gather(job:Omit<Gather,'id'>,then:(rows:Uint16Array,report:BouncedReport)=>void){
- const to=worker(),id=++number;if(!to)return false
+ const to=idle()??cores?.[0],id=++number;if(!to)return false
+ to.busy++
  waiting.set(id,(g:Gathered)=>{if(g.failed!==undefined)console.warn('Light that comes back: '+g.failed);else ready.unshift(()=>then(g.rows,g.report))})
- to.postMessage({...job,id} satisfies Gather,[job.corners,job.surfaces,job.sky,job.beams].map(a=>a.buffer as ArrayBuffer));return true
+ to.worker.postMessage({...job,id} satisfies Gather,[job.corners,job.surfaces,job.sky,job.beams].map(a=>a.buffer as ArrayBuffer));return true
 }
 // Tells when a shape is gone, and frees its pieces. The shape of a horse stays when a place goes, and what listens to it stays
 // too: written inside refine() it remembered the list there, and with it every place that was ever ridden.
@@ -174,7 +183,7 @@ export function refine(root:T.Object3D){
   const g=o.geometry as T.BufferGeometry,m=o.material as T.Material,had=known.get(g)
   if(had instanceof Pieces){o.pieces=had;continue}
   if(had){users.get(g)?.add(o);continue}
-  if(!worker())return
+  if(!cores)return
   const all=new Set([o]);users.set(g,all)
   const bends=o instanceof T.SkinnedMesh
   const {position,normal,uv,skinIndex:_,...others}=g.attributes as Record<string,T.BufferAttribute|T.InterleavedBufferAttribute>,more:Row[]=[]
@@ -184,8 +193,8 @@ export function refine(root:T.Object3D){
   if(normal?.itemSize===4&&room){const r=row(normal);r.from+=3;r.size=1;more.push(r)}
   known.set(g,'coming');report.waiting++
   const life=lifeOf(g)
-  const send=async()=>{
-   if(life.over){report.waiting--;if(next.length)next.shift()!();else if(!waiting.size)rest();return}
+  const send=async(to:Core)=>{
+   if(life.over){report.waiting--;done(to);return}
    const leaves=leafy(g,m),id=++number,was=versions(g)
    waiting.set(id,(f:Fine)=>{
     report.waiting--
@@ -199,15 +208,16 @@ export function refine(root:T.Object3D){
      report.meshes++;report.triangles+=f.report.triangles;report.ms+=f.report.ms
     })
    })
-   const to=core,wanted=()=>!life.over&&core===to,rows=[{...row(position),size:3},normal&&{...row(normal),size:3},uv&&{...row(uv),size:2},...more],copies=new Map<Numbers,Numbers>()
+   const here=()=>!!cores?.includes(to),wanted=()=>!life.over&&here(),rows=[{...row(position),size:3},normal&&{...row(normal),size:3},uv&&{...row(uv),size:2},...more],copies=new Map<Numbers,Numbers>()
    for(const r of rows)if(r&&!copies.has(r.array))copies.set(r.array,await copy(r.array,wanted))
    const index=g.index&&wanted()?await copy((g.index.array as Uint32Array).subarray(...drawnOf(g)),wanted):undefined
-   if(core!==to)return
-   if(life.over){waiting.delete(id);report.waiting--;if(next.length)next.shift()!();else if(!waiting.size)rest();return}
+   if(!here())return
+   if(life.over){waiting.delete(id);report.waiting--;done(to);return}
    const [at,out,on,...others]=rows.map(r=>r&&{...r,array:copies.get(r.array)!})
    const job:Heavy={id,count:position.count,position:at!,normal:out,uv:on,more:others as Row[],index,prune:!leaves}
-   core?.postMessage(job,[...copies.values(),...index?[index]:[]].map(a=>a.buffer as ArrayBuffer))
+   to.worker.postMessage(job,[...copies.values(),...index?[index]:[]].map(a=>a.buffer as ArrayBuffer))
   }
-  if(waiting.size)next.push(send);else void send()
+  next.push(c=>void send(c))
  }
+ work()
 }

@@ -153,3 +153,6 @@ A file with a wrong bit is as good as none. Above 400 MB the oldest go, and anot
 |---|---|---|
 | all shapes have their detail | 28 | 10 |
 | on the disk | 33 MB | |
+
+The first visit is shared by two of these workers on computers with eight threads, and by three from sixteen on
+(`helpers.most` in pieces.ts). Each has an engine of its own, which goes when there has been nothing to do for four seconds.
