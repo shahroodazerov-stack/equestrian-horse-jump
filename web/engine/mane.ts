@@ -29,7 +29,7 @@ export class EngineMane implements Looks{
  private at(i:number,n:number){return this.e.f32(this.x.eq_mane_part(this.m,i),n) as Floats}
  look(){
   const {rows,n}=this.o,k=rows*(n+1),image=this.curves.image as unknown as {data:Floats}
-  this.f={now:this.at(12,21),joint:this.at(13,16*this.horse.skeleton.bones.length),world:this.at(14,16),line:this.at(15,126),fist:this.at(16,6)}
+  this.f={now:this.at(12,24),joint:this.at(13,16*this.horse.skeleton.bones.length),world:this.at(14,16),line:this.at(15,126),fist:this.at(16,6)}
   this.seconds=new Float64Array(this.x.memory.buffer,this.x.eq_mane_part(this.m,11),1)
   this.laid={points:this.at(17,3*k),skin:this.at(18,3*k),out:this.at(19,3*k)};image.data=this.at(20,8*k)
  }
@@ -40,10 +40,10 @@ export class EngineMane implements Looks{
   const all=[...new Set(o.wisp)];this.e.u8(this.x.eq_mane_part(this.m,9),o.rows).set(Uint8Array.from(o.wisp,w=>all.indexOf(w)))
   this.x.eq_mane_ready(this.m,root,end,air,o.pace)
  }
- lay(t:number,speed:number,sweep:number,wet:number,few:boolean,held:number,line:ArrayLike<number>,fists:ArrayLike<number>,world:Matrix4,ride?:Stride){
+ lay(t:number,speed:number,sweep:number,wet:number,few:boolean,held:number,line:ArrayLike<number>,fists:ArrayLike<number>,world:Matrix4,ride?:Stride,floor?:ArrayLike<number>){
   this.errand.end();const {now,joint}=this.f,s=ride?.steps.slice(-2)??[]
   now.set([speed,sweep,wet,+few,held,+!!ride,ride?.ground??0,Math.max(-99,Math.min(99,ride?.touch??99)),ride?.flight??0,ride?.bounce??0,s.length])
-  s.forEach(({phase,gaits:{walk,trot,canter}},i)=>now.set([phase,walk,trot,canter],11+4*i));now[19]=+this.free
+  s.forEach(({phase,gaits:{walk,trot,canter}},i)=>now.set([phase,walk,trot,canter],11+4*i));now[19]=+this.free;for(let k=0;k<4;k++)now[20+k]=floor?.[k]??0
   this.horse.skeleton.bones.forEach((b:Object3D,i)=>joint.set(b.matrix.elements,16*i));this.f.world.set(world.elements);this.f.line.set(line);this.f.fist.set(fists);this.seconds[0]=t
   this.x.eq_mane_lay(this.m,this.errand.at);this.errand.begun()
  }

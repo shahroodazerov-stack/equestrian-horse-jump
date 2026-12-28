@@ -57,3 +57,50 @@ EQ_TEST(everybody_keeps_bones_as_long_as_they_are) {
   }
   SAME_BITS("near figures", all);
 }
+EQ_TEST(a_hand_closes_on_what_it_is_given_and_a_foot_stays_where_it_is) {
+  Standing s;
+  // Shoulders, elbows, wrists, fingers and thumbs, then hips, knees and ankles, about as they are on a man.
+  const struct {
+    int b;
+    Vec3 at;
+  } body[] = {{8, {0, .45f, .18f}},     {10, {0, .17f, .20f}},  {12, {.02f, -.08f, .21f}}, {14, {.03f, -.17f, .21f}}, {16, {.03f, -.21f, .21f}},
+              {18, {.06f, -.12f, .19f}}, {20, {0, -.05f, .09f}}, {22, {.01f, -.47f, .09f}}, {24, {-.02f, -.87f, .09f}}};
+  for (const auto& p : body)
+    for (int i = 0; i < 2; i++) {
+      f32* const j = s.joint + 3 * (p.b + i);
+      j[0] = p.at.x, j[1] = p.at.y, j[2] = i ? p.at.z : -p.at.z;
+    }
+  const auto where = [&](int b) { return Vec3{s.where[3 * b], s.where[3 * b + 1], s.where[3 * b + 2]}; };
+  Vec3 last[26] = {};
+  u64 all = 0;
+  for (int t = 0; t < 40; t++) {
+    const f32 a = f32(t) * .05f;
+    s.of.lean = -.2f - .5f * eq::sin(a);
+    for (int i = 0; i < 2; i++) {
+      s.of.hold[i] = {{.32f, .10f + .15f * eq::sin(a + f32(i)), i ? .12f : -.05f}, 1, {.2f, 1, .1f}, 1, {-.3f, -.6f, i ? .7f : -.7f}, {}};
+      s.of.step[i] = {{.05f, -.80f, i ? .11f : -.11f}, 1, i ? .2f : -.2f, 0, .2f};
+    }
+    s.go();
+    for (int i = 0; i < 2; i++) {
+      const auto& h = s.of.hold[i];
+      const Vec3 grip{h.at[0], h.at[1], h.at[2]}, ankle{s.of.step[i].at[0], s.of.step[i].at[1], s.of.step[i].at[2]};
+      EXPECT(length(where(12 + i) - grip) < .09f), EXPECT(length(where(14 + i) - grip) < .06f);
+      EXPECT(length(where(24 + i) - ankle) < 1e-3f);
+      EXPECT(where(22 + i).x > where(24 + i).x), EXPECT((i ? 1 : -1) * where(10 + i).z > .15f);
+      EXPECT_NEAR(length(where(10 + i) - where(8 + i)), .2807f, 2e-3f);
+    }
+    for (int b = 0; b < 26; b++) {
+      if (t) EXPECT(length(where(b) - last[b]) < .035f);
+      last[b] = where(b);
+    }
+    all = hash64(s.laid, sizeof s.laid, all);
+  }
+  // Half of it is half way there.
+  s.of.hold[0].with = 0;
+  s.go();
+  const Vec3 free = where(12);
+  s.of.hold[0].with = .5f;
+  s.go();
+  EXPECT(length(where(12) - free) > .05f);
+  SAME_BITS("hands and feet", all);
+}

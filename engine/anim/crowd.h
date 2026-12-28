@@ -25,6 +25,19 @@ struct Bystander {
   struct Limbs {
     f32 thigh, knee, foot, upper, elbow;
   } walk[2]; // the left ones, then the right ones
+  // Something in the hand, or ground under a foot: a place the limb goes to whatever the rest of the body does. The left one first.
+  struct Hold {
+    f32 at[3], with; // the middle of the grip, and how much of it: 0 leaves the arm as the pose has it
+    f32 along[3];    // how the thing lies in the hand, to the side of the thumb
+    f32 curl;        // 0 a flat hand, 1 a fist
+    f32 elbow[3];    // which way it points
+    f32 fingers[3];  // where they would like to point: the hand goes on from the forearm, and this is added to it
+  } hold[2];
+  struct Step {
+    f32 at[3], with; // the ankle
+    f32 yaw, pitch;  // of the foot: to the right, and the toe down
+    f32 knee;        // how far it points to the outside
+  } step[2];
 };
 // laid: for each bone the turn and the way as a dual quaternion against the standing body. where: its joint.
 void lay(const Bystander& of, f32* laid, f32* where);

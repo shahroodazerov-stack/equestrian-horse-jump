@@ -369,7 +369,7 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
  }
  function set(t:number,speed:number,sweep:number,ride?:Stride){
   const wet=clip(((program?.uniforms.soakNow?.value as T.Vector4|undefined)?.x??0)*1.8);feel()
-  if(strong){parent.parent?.updateWorldMatrix(true,false);strong.lay(t,speed,sweep,wet,few,held_,line,fists,(parent.parent??parent).matrixWorld,ride);curves.needsUpdate=true;return}
+  if(strong){parent.parent?.updateWorldMatrix(true,false);strong.lay(t,speed,sweep,wet,few,held_,line,fists,(parent.parent??parent).matrixWorld,ride,(parent.parent??parent).userData.floor);curves.needsUpdate=true;return}
   carry()
   swing.to(t,aim,ride);solve(t,speed,sweep,wet);lift()
  }

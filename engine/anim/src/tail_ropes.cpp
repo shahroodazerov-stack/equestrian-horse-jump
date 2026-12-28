@@ -70,6 +70,9 @@ void step(R::Hair& t, const R::Hold& old, const R::Hold& in, const Step& s, cons
   F4 link[R::blocks], inverse[R::blocks];
   for (int b = 0; b < R::blocks; b++) link[b] = L.share[b] * (s.length / (N - 1)), inverse[b] = F4(1.f) / link[b];
   const F4 tiny(1e-6f), nought = F4::zero(), whole(1.f), half(.5f);
+  const bool grounded = dot(in.ground, in.ground) > 0;
+  const V3x4 floor = spread(in.ground);
+  const F4 low(in.low + dot(in.ground, s.went));
   const f32 swing = min(1.f, abs(in.swing)) * sign(in.swing) * 1.3f;
   struct Ball {
     V3x4 a, d;
@@ -161,6 +164,15 @@ void step(R::Hair& t, const R::Hold& old, const R::Hold& in, const Step& s, cons
             const V3x4 to = q + select(out, away * by, V3x4{-room, nought, nought});
             p[j] = select(hit, to, p[j]);
           }
+        // On the ground it stays where it came down, until he drags it along.
+        if (grounded)
+          for (int j = 2; j < N; j++) {
+            const F4 deep = dot(floor, p[j]) - low - L.thick[b];
+            const B4 hit = deep < nought;
+            if (!any(hit)) continue;
+            const V3x4 over = p[j] - floor * deep, slid = over - before[b][j];
+            p[j] = select(hit, over - (slid - floor * dot(floor, slid)) * .3f, p[j]);
+          }
       }
       // Hair does not stretch: whatever is still too long is taken in from the root on.
       for (int j = 2; j < N; j++) {
@@ -198,6 +210,7 @@ R::Hold between(const R::Hold& a, const R::Hold& b, f32 f) {
   o.y = lerp(a.y, b.y, f), o.yaw = lerp(a.yaw, b.yaw, f), o.swing = lerp(a.swing, b.swing, f);
   for (int i = 0; i < R::rounds; i++)
     o.round[i] = {lerp(a.round[i].a, b.round[i].a, f), lerp(a.round[i].b, b.round[i].b, f), lerp(a.round[i].half, b.round[i].half, f)};
+  o.ground = b.ground, o.low = b.low;
   return o;
 }
 f32 headingOf(const f64* m) { return atan2(f32(m[0]), f32(-m[2])); }
@@ -314,6 +327,7 @@ void Hanging::to(const Asked& a, const f64* root, const f64* dock, const Frame j
   to.x = root[12], to.y = f32(root[13]), to.z = -root[14], to.yaw = yaw, to.swing = a.swing;
   for (int i = 0; i < rounds; i++)
     to.round[i] = {apply(place, apply(joints[i], flesh[i].a)), apply(place, apply(joints[i], flesh[i].b)), flesh[i].half * scale};
+  to.ground = own(a.ground), to.low = a.low;
   const f32 length = a.length * scale;
   const f64 clock = a.clock;
   const i64 tick = i64(floor(clock * 120 + .02));
