@@ -4,31 +4,46 @@
 // engine/anim/crowd.h). Whoever draws the thing asks for `tool` at the same moment and has it in the hands.
 // Forward, up from the ground, to the right, in metres of a body of size one.
 import {recorded,signals} from './crowd-restless'
+import {data,takes,taskSignals,tasksRate} from './crowd-tasks-data'
 const {sin,cos,PI,hypot}=Math
-export type Does='leans'|'behind'|'pockets'|'pocket'|'hips'|'radio'|'snaps'|'low'|'tripod'|'shoulder'
+export type Does='leans'|'behind'|'pockets'|'pocket'|'hips'|'radio'|'snaps'|'low'|'tripod'|'shoulder'|'rakes'|'sweeps'
 export type P3=[number,number,number]
 export type Grip={at:P3,with:number,along:P3,curl:number,elbow:P3,fingers:P3}
 export type Foot={at:P3,with:number,yaw:number,pitch:number,knee:number}
 // `along` is the handle from its lower end up, the lens from the body to the glass; `up` the upper side of what has one.
 export type Tool={at:P3,along:P3,up:P3}
-export type Doing={hands:[Grip,Grip],feet:[Foot,Foot],lean:number,sway:number,twist:number,over:number,forth:number,sinks:number,yaw:number,pitch:number,tip:number,own:number,ease:number,rides:boolean,tool?:Tool}
+export type Doing={hands:[Grip,Grip],feet:[Foot,Foot],lean:number,sway:number,twist:number,swing:number,over:number,forth:number,sinks:number,yaw:number,pitch:number,tip:number,own:number,ease:number,rides:boolean,tool?:Tool}
 // How high hips and shoulders are, how wide the shoulders, and where the head sits.
 export type Build={hip:number,shoulder:number,wide:number,head:P3,ankle:number,apart:number}
 export const buildOf=(J:ArrayLike<number>,floor:number):Build=>({hip:-floor,shoulder:J[25]-floor,wide:Math.abs(J[26]),head:[J[15],J[16]-floor,0],ankle:J[73]-floor,apart:Math.abs(J[74])})
 const part=(x:number)=>x-Math.floor(x),clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},swell=(t:number,end:number,rise:number,fall:number)=>t<=0||t>=end?0:ease(t/rise)*ease((end-t)/fall),mix=(a:number,b:number,k:number)=>a+(b-a)*k
 const grip=():Grip=>({at:[0,0,0],with:0,along:[0,1,0],curl:0,elbow:[-.4,-1,0],fingers:[0,0,0]}),foot=():Foot=>({at:[0,0,0],with:0,yaw:0,pitch:0,knee:0})
-export const doing=():Doing=>({hands:[grip(),grip()],feet:[foot(),foot()],lean:0,sway:0,twist:0,over:0,forth:0,sinks:0,yaw:0,pitch:0,tip:0,own:0,ease:1,rides:false})
+export const doing=():Doing=>({hands:[grip(),grip()],feet:[foot(),foot()],lean:0,sway:0,twist:0,swing:0,over:0,forth:0,sinks:0,yaw:0,pitch:0,tip:0,own:0,ease:1,rides:false})
 const set=(p:P3,x:number,y:number,z:number)=>{p[0]=x;p[1]=y;p[2]=z}
 const hold=(g:Grip,at:P3,along:P3,curl:number,elbow:P3,fingers?:P3,w=1)=>{set(g.at,...at);set(g.along,...along);set(g.elbow,...elbow);set(g.fingers,...(fingers??[0,0,0]));g.curl=curl;g.with=w}
 const held=(x:number,most:number)=>x/Math.sqrt(1+x*x/(most*most))
 const real=new Float32Array(signals)
 // One after the other out of a list, each for a while of its own and never two of a kind at the same second in two people.
 const turnOf=(t:number,phase:number,long:number)=>{const u=t/(long*(.8+.5*part(phase*3.7)))+phase*7.3,k=Math.floor(u),x=sin(k*12.9898+phase*78.233)*43758.5453;return {of:x-Math.floor(x),t:(u-k)*long*(.8+.5*part(phase*3.7))}}
+// What was recorded of people at work, as it goes round (tools/assets/people/tasks.py). `now_` gets the signals of one moment.
+let kept:Float32Array|undefined,leftUp=false
+const uppers:Record<number,boolean>={}
+const now_=new Float32Array(taskSignals)
+export function take(what:string,t:number,phase:number){
+ kept??=Float32Array.from(new Int16Array(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer),v=>v/8192)
+ const mine=takes.filter(q=>q[0]===what).length;let k=Math.floor(part(phase*3.31)*mine),from=0,n=0;for(const [name,long] of takes){if(name===what&&k--===0){n=long;break}from+=long}
+ // Between the pictures as a curve and not from corner to corner. No two begin at the same place, or work equally fast.
+ const u=part(t*tasksRate*(.92+.16*part(phase*7.7))/n+phase*1.9)*n,i=Math.floor(u),f=u-i,row=(q:number)=>(from+(q+n)%n)*taskSignals,[a,b_,c,d]=[row(i-1),row(i),row(i+1),row(i+2)],w=[-.5*f+f*f-.5*f*f*f,1-2.5*f*f+1.5*f*f*f,.5*f+2*f*f-1.5*f*f*f,-.5*f*f+.5*f*f*f]
+ // Which hand is the upper one is a habit, and does not change where both are level for a moment.
+ if(!(from in uppers)){let q=0;for(let i=0;i<n;i++)q+=kept[(from+i)*taskSignals+10]-kept[(from+i)*taskSignals+13];uppers[from]=q>0}leftUp=uppers[from]
+ for(let j=0;j<taskSignals;j++)now_[j]=w[0]*kept[a+j]+w[1]*kept[b_+j]+w[2]*kept[c+j]+w[3]*kept[d+j]
+ return now_
+}
 // `aim` is where the horse is, to the right, for whoever follows it with a lens: legs stay, everything above the hips goes round. `own` in the
 // answer says how much the head belongs to the task, `rides` that the hands lie on the hips and go where those go. One of whom the crowd shows the mirror image still has the camera in the right hand: he asks
 // with `mirror`, and gets hands and feet as his mirrored body wants them. The tool is always as it lies in the world.
 export function does(what:Does,t:number,phase:number,b:Build,o:Doing,aim=0,mirror=false){
- o.lean=o.sway=o.twist=o.over=o.forth=o.sinks=o.yaw=o.pitch=o.tip=o.own=0;o.ease=1;o.rides=what==='behind'||what==='pockets'||what==='pocket'||what==='hips';o.tool=undefined;for(const k of [0,1]){o.hands[k].with=o.feet[k].with=0}
+ o.lean=o.sway=o.twist=o.swing=o.over=o.forth=o.sinks=o.yaw=o.pitch=o.tip=o.own=0;o.ease=1;o.rides=what==='behind'||what==='pockets'||what==='pocket'||what==='hips';o.tool=undefined;for(const k of [0,1]){o.hands[k].with=o.feet[k].with=0}
  const [L,R]=o.hands,q=part(phase*5.13),a=part(phase*2.71),sh=b.shoulder,h=b.hip,E=b.head
  recorded(real,t,phase,false)
  if(what==='leans'){
@@ -66,6 +81,19 @@ export function does(what:Does,t:number,phase:number,b:Build,o:Doing,aim=0,mirro
    const f=o.feet[0],r=o.feet[1];set(f.at,.31,b.ankle,-b.apart*.72);f.with=1;f.knee=.05;f.yaw=-.12;set(r.at,-.44,b.ankle+.075,b.apart*.75);r.with=1;r.pitch=1.0;r.knee=.10;r.yaw=.1
   }
   o.own=1;o.ease=.35;o.lean=what==='low'?-.10:.045*k;o.tip=-.05*k;o.pitch=-.50*down;o.tool={at,along:d,up:[-d[1],d[0],0]}
+ }else if(what==='rakes'||what==='sweeps'){
+  // The back bends over the hips, whichever way they are turned.
+  const v=take(what,t,phase),s=h-b.ankle,g=(k:number):P3=>[v[k]*s,b.ankle+v[k+1]*s,v[k+2]*s],pull=what==='rakes'?.86:.78,near=(p:P3):P3=>[v[0]*s+(p[0]-v[0]*s)*pull,p[1]+.04,v[2]*s+(p[2]-v[2]*s)*pull],l=near(g(9)),r=near(g(12)),top=leftUp?l:r,low=leftUp?r:l,u:P3=[top[0]-low[0],top[1]-low[1],top[2]-low[2]],n=hypot(...u)||1
+  // The forearm often lies along the handle, so the fingers are told to come round it from outside. The handle goes through both fists down to the ground. Where it meets it, and not too flat, lies the head.
+  {
+   // As flat as the handle is long.
+   const y=Math.max(u[1]/n,(low[1]-.03)/(what==='rakes'?1.36:1.18)),k=Math.sqrt(1-y*y)/(hypot(u[0],u[2])||1);u[0]*=k;u[2]*=k;u[1]=y
+  }
+  const on=(d:number):P3=>[low[0]+u[0]*d,low[1]+u[1]*d,low[2]+u[2]*d],down=(low[1]-.03)/u[1],upper=top===l?L:R,lower=top===l?R:L,out=top===l?-1:1,flat=hypot(u[0],u[2])||1,round_=(k:number):P3=>[-u[2]/flat*k,0,u[0]/flat*k]
+  hold(upper,on(n),u,1,[-.45,-.8,out*.8],round_(out*1.3));hold(lower,on(0),u,1,[-.40,-.9,-out*.7],round_(-out*1.3))
+  o.forth=v[0]*s;o.sinks=-v[1]*s;o.over=v[2]*s;o.lean=v[4]*sin(v[6])-.92*v[3]*cos(v[6]);o.sway=v[4]*cos(v[6])+.92*v[3]*sin(v[6]);o.twist=v[5]/.65;o.swing=v[6];o.pitch=v[7]+.62*v[3];o.yaw=v[8]-v[6];o.own=1;o.ease=0
+  for(const k of [0,1]){const f=o.feet[k],e=15+5*k;set(f.at,...g(e));f.with=1;f.yaw=v[e+3];f.pitch=v[e+4];f.knee=.12}
+  o.tool={at:on(-down),along:u,up:[0,1,0]}
  }else if(what==='tripod'){
   // One hand on the bar that turns the head of the tripod, the other at the focus, the eye at the finder.
   const at:P3=[E[0]+.27,E[1]-.010,.03],d:P3=[1,-.05,0]
@@ -77,7 +105,7 @@ export function does(what:Does,t:number,phase:number,b:Build,o:Doing,aim=0,mirro
   hold(R,[at[0]+.24,at[1]-.045,at[2]+.075],[1,.25,0],.7,[-.1,-1,.65],[.2,.5,-.7]);hold(L,[at[0]+.33,at[1]-.050,at[2]-.055],[1,.1,.1],.6,[0,-1,-.45],[.1,.2,1])
   o.sway=-.055;o.over=.014;o.lean=.03;o.tip=-.10;o.own=1;o.ease=.4;o.tool={at,along:d,up:[0,1,0]}
  }
- if(o.own===1&&aim){
+ if(o.own===1&&aim&&what!=='rakes'&&what!=='sweeps'){
   // Round with the horse, and never quite as far as it goes: past what a waist gives he waits for it to come back.
   const legs=what==='tripod'&&o.tool,a=held(aim,legs?.75:1),c=cos(a),s=sin(a),px=legs?legs.at[0]:0,pz=legs?legs.at[2]:0,turn=(v:P3)=>{const x=v[0];v[0]=x*c-v[2]*s;v[2]=x*s+v[2]*c}
   const round=(v:P3)=>{v[0]-=px;v[2]-=pz;turn(v);v[0]+=px;v[2]+=pz}
@@ -91,7 +119,7 @@ export function does(what:Does,t:number,phase:number,b:Build,o:Doing,aim=0,mirro
   for(const pair of [o.hands,o.feet]){const k=pair[0];pair[0]=pair[1] as never;pair[1]=k as never}
   for(const g of o.hands)for(const v of [g.at,g.along,g.elbow,g.fingers])v[2]*=-1
   for(const f of o.feet){f.at[2]*=-1;f.yaw*=-1}
-  o.over*=-1;o.sway*=-1;o.twist*=-1;o.yaw*=-1;o.tip*=-1
+  o.over*=-1;o.sway*=-1;o.swing*=-1;o.twist*=-1;o.yaw*=-1;o.tip*=-1
  }
  return o
 }
