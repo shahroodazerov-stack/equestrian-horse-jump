@@ -23,7 +23,7 @@ struct LocksIn {
   f32 hock[4];                   // x y of the left one, then of the right one
   f32 sits[17];                  // how far back the quarters reach, every 5 cm from .85 m on
   Bar bar[bars];
-  i32 ropes, whole; // whether the lines come from ropes; whether all corners are wanted
+  i32 ropes; // whether the lines come from ropes
 };
 struct Locks {
   explicit Locks(Allocator& from) : keep(from) {}
@@ -36,10 +36,15 @@ struct Locks {
   F4* place;
   I4* at;
   F4* own;
-  I4* line;                                      // the same in lanes
-  f32 *spun, *middle, *cross;                    // the lines, their middle, and nine numbers for the cut through each step
-  f32 *position, *normal, *flow, *curves, *ends; // what comes out
+  I4* line;                   // the same in lanes
+  f32 *spun, *middle, *cross; // the lines, their middle, and nine numbers for the cut through each step
+  // What comes out. The band of a lock has two corners at every second joint and at the last one.
+  int band; // corners
+  f32* position;
+  i16 *normal, *flow; // four numbers each, 32767 is one
+  f32 *curves, *ends;
   F4 *x, *y, *z, *slid;
+  V3x4 *u, *v;
   LocksIn in = {};
 };
 Locks* locksMake(Allocator& from, LocksShape shape, bool curves);

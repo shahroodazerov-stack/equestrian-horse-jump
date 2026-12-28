@@ -20,12 +20,15 @@ Locks* locksMake(Allocator& from, LocksShape s, bool curves) {
   l.own = keep.make<F4>(usize(OWN * l.blocks)).data;
   l.line = keep.make<I4>(usize(2 * l.blocks)).data;
   // One f32 more than there is: places are read four floats at a time.
-  l.spun = keep.make<f32>(usize(3 * (s.fine + 1) * s.lines + 4)).data;
-  l.middle = keep.make<f32>(usize(3 * (s.fine + 1) + 4)).data;
-  l.cross = keep.make<f32>(usize(9 * (s.fine + 1) + 4)).data;
-  l.position = keep.make<f32>(usize(9 * n + 4)).data;
-  l.normal = keep.make<f32>(usize(9 * n + 4)).data;
-  l.flow = keep.make<f32>(usize(9 * n + 4)).data;
+  l.spun = keep.make<f32>(usize(4 * (s.fine + 1) * s.lines)).data;
+  l.middle = keep.make<f32>(usize(4 * (s.fine + 1))).data;
+  l.cross = keep.make<f32>(usize(12 * (s.fine + 1))).data;
+  l.band = 2 * (s.joints / 2 + 1);
+  l.position = keep.make<f32>(usize(12 * l.blocks * l.band)).data;
+  l.normal = keep.make<i16>(usize(16 * l.blocks * l.band)).data;
+  l.flow = keep.make<i16>(usize(16 * l.blocks * l.band)).data;
+  l.u = keep.make<V3x4>(usize(s.joints)).data;
+  l.v = keep.make<V3x4>(usize(s.joints)).data;
   l.ends = keep.make<f32>(usize(12 * l.blocks)).data;
   l.curves = curves ? keep.make<f32>(usize(8 * n)).data : nullptr;
   l.x = keep.make<F4>(usize(s.joints)).data;
@@ -44,7 +47,7 @@ void locksReady(Locks& l) {
       F4* w = l.own + OWN * b;
       for (int j = 0; j < J; j++) {
         for (int e = 0; e < each; e++) l.place[each * (b * J + j) + e].set(k, l.given[each * (i * J + j) + e]);
-        for (int e = 0; e < 3; e++) l.at[3 * (b * J + j) + e].set(k, l.steps[3 * (i * J + j) + e]);
+        for (int e = 0; e < 3; e++) l.at[3 * (b * J + j) + e].set(k, l.steps[3 * (i * J + j) + e] / 3 * 4);
       }
       w[SLAP].set(k, .55f + sin(o[WAVE] * 6.4f));
       w[AIR_S].set(k, sin(o[CLUMP]));
@@ -53,7 +56,7 @@ void locksReady(Locks& l) {
       w[SIDE_C].set(k, cos(2.1f * o[CLUMP]));
       w[DIST_].set(k, o[DIST]);
       w[LAG_].set(k, o[LAG]);
-      const int stretch = 3 * (l.shape.fine + 1);
+      const int stretch = 4 * (l.shape.fine + 1);
       l.line[2 * b].set(k, stretch * (int)o[LINE_ROPE]);
       l.line[2 * b + 1].set(k, stretch * (int)o[LINE_WAVE]);
     }
@@ -66,7 +69,7 @@ struct Two {
 // Two neighbours on a line for each lane.
 EQ_INLINE Two pairAt(const f32* p, I4 at) {
   const f32 *a = p + at[0], *b = p + at[1], *c = p + at[2], *d = p + at[3];
-  return {gather(a, b, c, d), gather(a + 3, b + 3, c + 3, d + 3)};
+  return {gather(a, b, c, d), gather(a + 4, b + 4, c + 4, d + 4)};
 }
 EQ_INLINE V3x4 along(const f32* p, I4 at, F4 t) {
   const Two q = pairAt(p, at);
@@ -79,6 +82,12 @@ EQ_INLINE F4 hock(F4 push, F4 x, F4 y, F4 r, F4 beside, const f32* h) {
   if (!any(on)) return push;
   const F4 u = (y - F4(h[1])) * F4(1 / .20f);
   return select(on, max(push, F4(.17f) * tanh(over * over / (over + F4(.05f)) * F4(1 / .17f)) * beside * exp(-(u * u))), push);
+}
+// Four directions as whole numbers, 32767 for one, each at its own lock.
+EQ_INLINE void corners(i16* to, int step, V3x4 v) {
+  const F4 half(.5f), most(32767.f);
+  I4 x = toInt(floor(v.x * most + half)), y = toInt(floor(v.y * most + half)), z = toInt(floor(v.z * most + half));
+  for (int k = 0; k < 4; k++, to += step) to[0] = i16(x[k]), to[1] = i16(y[k]), to[2] = i16(z[k]);
 }
 template <bool ropes>
 void layAll(Locks& l) {
@@ -101,7 +110,7 @@ void layAll(Locks& l) {
     for (int j = 0; j <= n; j++, K += each, at += 3) {
       const F4 fall = K[FALL] * (one - F4(.86f * in.soaked) * K[ROPED]), open = K[OPEN], sway = K[SWAY], outer = K[OUTER], r = K[R];
       const f32 *c0 = l.cross + at[2][0], *c1 = l.cross + at[2][1], *c2 = l.cross + at[2][2], *c3 = l.cross + at[2][3];
-      const V3x4 u = gather(c0, c1, c2, c3), v = gather(c0 + 3, c1 + 3, c2 + 3, c3 + 3);
+      const V3x4 u = l.u[j] = gather(c0, c1, c2, c3), v = l.v[j] = gather(c0 + 4, c1 + 4, c2 + 4, c3 + 4);
       V3x4 a = along(l.spun, line + at[0], K[A]);
       if (!ropes) {
         const V3x4 m = along(l.middle, at[0], K[A]);
@@ -115,7 +124,7 @@ void layAll(Locks& l) {
         spread = (one + F4(in.open) * open + sway * F4(in.gale)) * (one - F4(HELD) * K[ROPED]) * (one - F4(in.damp) * open) *
                  (one - F4(in.held) * open) * (one + F4(in.puffs) * (one - K[ROPED]));
       else {
-        const V3x4 more = gather(c0 + 6, c1 + 6, c2 + 6, c3 + 6);
+        const V3x4 more = gather(c0 + 8, c1 + 8, c2 + 8, c3 + 8);
         burst = more.z;
         moved = more.y;
         spread = one + F4(in.open) * open + sway * (F4(in.gale) + F4(in.fans) * more.x + F4(in.bursts) * burst);
@@ -165,10 +174,8 @@ void layAll(Locks& l) {
       const B4 loose = k[H] >= F4(.06f);
       if (any(loose)) cz[j] = select(loose, pass(in.bar, cx[j], cy[j], cz[j], k[R]), cz[j]);
     }
-    at = l.at + 3 * b * J;
-    for (int j = 0; j <= n; j++, K += each, at += 3) {
-      const f32 *c0 = l.cross + at[2][0], *c1 = l.cross + at[2][1], *c2 = l.cross + at[2][2], *c3 = l.cross + at[2][3];
-      const V3x4 u = gather(c0, c1, c2, c3), v = gather(c0 + 3, c1 + 3, c2 + 3, c3 + 3), p{cx[j], cy[j], cz[j]};
+    for (int j = 0; j <= n; j++, K += each) {
+      const V3x4 u = l.u[j], v = l.v[j], p{cx[j], cy[j], cz[j]};
       const F4 r = K[R];
       const int f = j ? j - 1 : 0, g = j < n ? j + 1 : n;
       const V3x4 t = normalize(V3x4{cx[g] - cx[f], cy[g] - cy[f], cz[g] - cz[f]});
@@ -199,16 +206,20 @@ void layAll(Locks& l) {
         D.store(to + 3 * row);
       }
       if (j == n) scatter(l.ends + 12 * b, 3, p);
-      if (!in.whole && (j & 1) && j < n) continue;
-      const F4 thick = r * (one - F4(.74f * in.wet) * K[OPEN]);
-      const int o = 9 * (4 * b * J + j), lock = 9 * J;
-      for (int side = -1; side < 2; side++) {
-        if (!side && !in.whole) continue;
-        const F4 out = side ? F4(-.13f) * thick : F4(.26f) * thick, far = F4((f32)side) * thick;
-        const int c = o + 3 * (side + 1);
-        scatter(l.normal + c, lock, normalize(m + e * F4(.55f * (f32)side)));
-        scatter(l.flow + c, lock, t);
-        scatter(l.position + c, lock, p + e * far + a * out);
+      if ((j & 1) && j < n) continue;
+      // The band: two corners at every second joint, a little behind the lock and lit as if it were round.
+      const F4 thick = r * (one - F4(.74f * in.wet) * K[OPEN]), out = thick * -.13f;
+      const int c = 2 * ((j + 1) >> 1), band = l.band;
+      corners(l.flow + 4 * (4 * b * band + c), 4 * band, t), corners(l.flow + 4 * (4 * b * band + c + 1), 4 * band, t);
+      for (int side = 0; side < 2; side++) {
+        const int first = 4 * b * band + c + side;
+        const F4 way(side ? 1.f : -1.f);
+        corners(l.normal + 4 * first, 4 * band, normalize(m + e * (way * .55f)));
+        const V3x4 q = p + e * (way * thick) + a * out;
+        F4 X = q.x, Y = q.y, Z = q.z, D = nought;
+        transpose(X, Y, Z, D);
+        f32* to = l.position + 3 * first;
+        X.store3(to), Y.store3(to + 3 * band), Z.store3(to + 6 * band), D.store3(to + 9 * band);
       }
     }
   }

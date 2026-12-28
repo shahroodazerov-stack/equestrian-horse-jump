@@ -4,6 +4,11 @@
 #include "core/wide_math.h"
 
 namespace eq::anim {
+// Those for one number stay visible beside the ones for four.
+using eq::lerp;
+using eq::normalize;
+using eq::saturate;
+using eq::tanh;
 EQ_INLINE F4 saturate(F4 v) { return clamp(v, F4::zero(), F4(1.f)); }
 // 3t^2 - 2t^3 of whatever is cut to 0..1 first, for one number and for four.
 EQ_INLINE F4 ease(F4 v) {
@@ -29,6 +34,8 @@ EQ_INLINE V3x4 normalize(V3x4 a) {
 }
 EQ_INLINE V3x4 lerp(V3x4 a, V3x4 b, F4 t) { return a + (b - a) * t; }
 EQ_INLINE V3x4 operator*(V3x4 a, f32 s) { return a * F4(s); }
+// One place in all four lanes.
+EQ_INLINE V3x4 spread(Vec3 a) { return {F4(a.x), F4(a.y), F4(a.z)}; }
 // Four loose places, each three numbers in a row, into lanes. Reads one number past each.
 EQ_INLINE V3x4 gather(const f32* a, const f32* b, const f32* c, const f32* d) {
   F4 p = F4::load(a), q = F4::load(b), r = F4::load(c), s = F4::load(d);
