@@ -96,7 +96,9 @@ export function round(f:Floor){
  }}
 }
 // The simulation holds a horse in a box. What the box has more than the ring is filled with round
-// things nobody can ride into: [across, up the ring, radius].
+// things nobody can ride into: [across, up the ring, radius]. It knows no box narrower than 40 m or
+// shorter than 20 m up the ring, so the sides of a small ring are filled as well.
+export const boxed=(v:number)=>Math.max(20,v)
 const filled=new WeakMap<Floor,[number,number,number][]>()
 export function corners(f:Floor):[number,number,number][]{
  if(!f.outline)return []
@@ -106,7 +108,7 @@ export function corners(f:Floor):[number,number,number][]{
  for(let s=0;s<way.length;s+=2.4){
   const {x,z,out:[a,b]}=way.at(s),X=x+a*(r-.6),Z=z+b*(r-.6)
   // Along the sides of the box the box itself is the limit.
-  if(Math.abs(x)>f.half-.2||z<-f.north+.2||z>f.south-.2)continue
+  if(Math.abs(x)>boxed(f.half)-.2||z<-boxed(f.north)+.2||z>f.south-.2)continue
   list.push([X,-Z,r])
  }
  return list
