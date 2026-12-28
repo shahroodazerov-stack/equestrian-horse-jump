@@ -92,7 +92,7 @@ for(let seed=from;seed<=to;seed++){
  for(const [at,w] of byWeek)ok.ok(w.there<=(bigs(run.memory,at).some(r=>r.at===at)||run.said.some(q=>q.at===at&&q.told.moment.cls&&big(run.memory,q.told.moment))?5:3)&&w.home<=2,`Seed ${seed}, week ${at}: ${JSON.stringify(w)}`)
  for(let s=2;s<=10;s++){const old=new Set(run.said.filter(q=>seasonOf(q.at)<s).map(q=>q.told.scene+q.told.take));silent.push(run.said.filter(q=>seasonOf(q.at)===s&&!old.has(q.told.scene+q.told.take)).length)}
  // Warmth is always explained, and nothing else is in it.
- const now=run.said.at(-1)!.at
+ const now=Math.max(run.said.at(-1)!.at,...run.memory.facts.map(f=>f.at))
  for(const who of cast){
   const w=warmth(run.memory,who,now);ok.ok(w.n>=-10&&w.n<=10)
   ok.ok(w.why.every(r=>run.memory.facts.includes(r.fact)&&r.why&&r.n),who+' has a reason for everything')

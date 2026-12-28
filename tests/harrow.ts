@@ -26,11 +26,12 @@ assert.equal(angles.size,10)
 assert.equal(tones.size,10)
 
 import {sandTraffic} from '../web/harrow'
-import {coursesAt,visit} from '../content/circuit'
+import {visit} from '../content/circuit'
+import {fieldCourses} from './field-courses'
 for(let site=0;site<10;site++){
- const course=visit(coursesAt(site)[3],site,0,true)
+ const course=visit(fieldCourses(site)[3],site,0,true)
  const {w,h,pixels,wear}=sandTraffic(course)
- assert.deepEqual(pixels,sandTraffic(visit(coursesAt(site)[3],site,3,true)).pixels)
+ assert.deepEqual(pixels,sandTraffic(visit(fieldCourses(site)[3],site,3,true)).pixels)
  assert.equal(w,361)
  assert.equal(h,481)
  let disturbed=0,clear=0,count=0

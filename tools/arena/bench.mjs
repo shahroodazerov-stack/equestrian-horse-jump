@@ -35,7 +35,7 @@ if(mode==='shot'){
   await p.route('**/ride.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-600.css"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-700.css"><body style="margin:0"><canvas></canvas>'}))
   await p.goto((process.env.BASE||'http://127.0.0.1:5173/')+'ride.html?graphics=gl')
   await p.evaluate(async()=>{
-   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts'),{visit,tracks,stops}=await import('/content/circuit.ts'),{schooling:source}=await import('/content/courses.ts')
+   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts'),{visit,tracks,stops,coursesAt}=await import('/content/circuit.ts'),{schooling:source}=await import('/content/courses.ts')
    const {PerspectiveCamera}=await import('/tests/film-camera.ts'),{group}=await import('/web/mesh.ts'),{travel}=await import('/web/travel.ts')
    const schooling=tracks.find(t=>t.id===source.id),canvas=document.querySelector('canvas'),view=await gameView(canvas)
    const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),data=(await (await fetch('/rounds.json')).json()).find(r=>r.id==='balanced')
@@ -44,11 +44,12 @@ if(mode==='shot'){
    window.view=view
    let key='',root,hidden=[]
    window.bench=async job=>{
-    const site=job.site??1,hour=job.hour??'day',next=[site,hour,job.low,job.ring,job.real].join()
+    const site=job.site??1,hour=job.hour??'day',next=[site,hour,job.low,job.ring,job.real,job.course].join()
     if(next!==key||job.fresh){
-     const c=visit(job.ring===undefined?schooling:tracks[job.ring],site,0,stops[site].sand||hour==='night'&&site<1,hour==='night'&&site===0,hour==='evening')
+     // `course` is the number of one of the courses of the place, 0 its Grand Prix.
+     const c=visit(job.course!==undefined?coursesAt(site)[job.course]:job.ring===undefined?schooling:tracks[job.ring],site,0,stops[site].sand||hour==='night'&&site<1,hour==='night'&&site===0,hour==='evening')
      // `real` shows the ring in the shape and size of the place, which only courses drawn for it have.
-     if(job.real)c.id='bench'+(300+site)
+     if(job.real&&job.course===undefined)c.id='bench'+(300+site)
      await travel(c);root=undefined;hidden=[];view.prepare(c,0,!!job.low,!job.low,false);key=next
     }
     const sc=view.scene

@@ -40,11 +40,9 @@ Now: the new stand on the left, the old green one on the right, the real streets
 
 ## Rome · Piazza di Siena
 
-Real: an oval below the level of the park, with five or six low steps of old stone, a grass slope above, umbrella pines all round and the Casina dell'Orologio on one side. ([Turismo Roma](https://www.turismoroma.it/en/places/piazza-di-siena), [return to its roots](https://www.eurosport.co.uk/equestrian/iconic-piazza-di-siena-equestrian-site-returns-to-its-roots_sto6499954/story.shtml), [legacy](https://www.piazzadisiena.it/en/a-journey-through-time/legacy.html))
+Real: a lawn of 164 by 66 metres with two round ends, below the level of the park. Boards of light, a clipped hedge, a gravel walk, a second hedge and three to five low steps of stone run round it. On the north-east side stand the timber pavilions of the show with cream awnings and the Casina dell'Orologio behind them, on the south-west side the public sits on the steps and the grass, with the Casina di Raffaello seen between the pines. Umbrella pines, oaks and a few tall cypresses. ([The show](https://www.piazzadisiena.it/en/), [Turismo Roma](https://www.turismoroma.it/en/places/piazza-di-siena), [legacy](https://www.piazzadisiena.it/en/a-journey-through-time/legacy.html), OpenStreetMap for the plan)
 
-Was: high plastic seating in front of a palace with arcades.
-
-Now: the low stone steps with rounded ends, people on the grass above them, white canvas under tall pines, and the Casina.
+Now: the whole lawn in its own shape and size, ridden on courses of its own, the steps, boxes, pavilions, houses, boards, flags, fences and trees where the photographs of 2023 to 2026 show them. 945 photographs were looked at. The gate stays at the near round end, where the ride begins. In the real place it has been on the long side since 2023.
 
 ## Paris · Grand Palais
 

@@ -24,8 +24,10 @@ type Pic=(name:string,part?:readonly [number,number,number,number])=>readonly [n
 type Wing=(j:Job,l:Lot,seed:number,pic:Pic)=>void
 const wood=()=>M('wood',0x7b6852,{rough:.85,wear:.6}),coat=(c:number,wear=.10)=>painted(c,{wear})
 const inset=(p:readonly P2[],cx:number,cy:number,d:number):P2[]=>p.map(([x,y])=>{const a=x-cx,b=y-cy,l=Math.hypot(a,b)||1;return [x-Math.sign(a)*Math.min(Math.abs(a),d*Math.min(1,Math.abs(a)/l*1.5)),y-Math.sign(b)*Math.min(Math.abs(b),d*Math.min(1,Math.abs(b)/l*1.5))]})
+// The left wing is the right one in a mirror. What is written on it is turned back.
+const turned=(k:Craft)=>k.m.determinant()<0
 // The name on the face and on the back, for both sides read it.
-const sign=(k:Craft,pic:Pic,l:Lot,x:number,y:number,z:number,s:number,part?:readonly [number,number,number,number],w=s,h=s)=>{const m=M('paint',0xffffff,{art:pic('mark '+l.name,part) as [number,number,number,number],rough:.4,wear:.05});k.face(m,x,y,z,w,h);k.face(m,x,y,-z,w,h,{ry:PI})}
+const sign=(k:Craft,pic:Pic,l:Lot,x:number,y:number,z:number,s:number,part?:readonly [number,number,number,number],w=s,h=s)=>{const m=M('paint',0xffffff,{art:pic('mark '+l.name,part) as [number,number,number,number],rough:.4,wear:.05});for(const q of [z,-z])k.in(x,y,q,()=>k.face(m,0,0,0,w,h),{ry:q<0?PI:0,flip:turned(k)})}
 const round_=(x0:number,x1:number,y0:number,top:number,n:number):P2[]=>{const r=(x1-x0)/2;return [[x0,y0],[x1,y0],...arc((x0+x1)/2,top-r,r,r,0,PI,n)]}
 export const forms:Record<Form,Wing>={
  tomb({k,H},l,seed,pic){
@@ -48,7 +50,7 @@ export const forms:Record<Form,Wing>={
   k.cut(b,o,0,.10,{b:.006});k.bar(e,o,0,.022,.112,true);for(const y of [.62,s-.02])k.box(e,c,y,0,x1-x0-.03,.016,.106,{b:0})
   sign(k,pic,l,c,s-.34,.0515,.62);k.box(coat(0x20262a,.4),c,.025,0,x1-x0-.05,.05,.34,{b:.006})
   // The name again, written up the narrow side towards the poles.
-  const m=M('paint',0xffffff,{art:pic('line '+l.name) as [number,number,number,number],rough:.4,wear:.05});for(const z of [.0522,-.0522])k.in(x0+.075+(z<0?0:0),(.10+s)/2-.32,z,()=>k.face(m,0,0,0,.52,.10,{rz:PI/2}),{ry:z<0?PI:0});void seed
+  const m=M('paint',0xffffff,{art:pic('line '+l.name) as [number,number,number,number],rough:.4,wear:.05});for(const z of [.0522,-.0522])k.in(x0+.075,(.10+s)/2-.32,z,()=>k.face(m,0,0,0,.52,.10,{rz:PI/2}),{ry:z<0?PI:0,flip:turned(k)});void seed
  },
  temple({k,H},l,seed){
   const x0=.27,x1=1.15,c=(x0+x1)/2,m=coat(l.body,.5),d=coat(l.edge,.5),h=H-.03,g=h-.27,f=g-.17
