@@ -179,7 +179,7 @@ export function kit(jobs:Guest[],c:Course|undefined,left:Left[]=[]){
  const rod=(colour:number,a:[number,number,number],b:[number,number,number],r:number,r2=r,n=7)=>{const A=new T.Vector3(a[2],a[1],a[0]),B=new T.Vector3(b[2],b[1],b[0]),d=B.clone().sub(A),g=new T.CylinderGeometry(r2,r,d.length(),n);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(Y,d.normalize()));g.translate((A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2);add(g,colour)}
  for(const p of jobs){
   frame.makeRotationY(p.yaw).setPosition(p.x,p.y,p.z)
-  if(p.job==='crew'){
+  if(p.job==='crew'&&p.has!=='seat'){
    for(const z of [-.17,.17]){rod(0x9aa0a4,[-.17,0,z],[.15,.37,z],.011,.011,5);rod(0x9aa0a4,[.17,0,z],[-.15,.37,z],.011,.011,5)}
    box(stop.trim,0,.375,0,.34,.022,.38)
    if(p.rail!==undefined){
