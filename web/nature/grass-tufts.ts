@@ -88,21 +88,24 @@ export function pattern(ring:Ring,seed:number){
 // What never changes about one square of a ring: how high it lies, how far from the way, whether it is
 // under water. It is asked once.
 type Square={a:number,b:number,y:number,way:number,wet:boolean,own:number,d:number}
-const squares=new WeakMap<readonly Float32Array[],{r:Relief,at:Map<number,Square>}>(),held=6000
+// A table of 64 by 64 that goes round and round over the country: no ring sees half as many at once.
+const squares=new WeakMap<readonly Float32Array[],{r:Relief,at:(Square|undefined)[]}>(),turn_=63
 function squaresOf(cells:readonly Float32Array[],r:Relief){
- let k=squares.get(cells);if(k?.r!==r)squares.set(cells,k={r,at:new Map()});if(k.at.size>held)k.at.clear();return k.at
+ let k=squares.get(cells);if(k?.r!==r)squares.set(cells,k={r,at:Array.from({length:(turn_+1)**2})});return k.at
 }
 // Lists the roots of one ring that this lens sees. Returns their number. The engine writes them down where there is one.
-const list:Square[]=[],ball=new T.Sphere(),frustum=new T.Frustum();export const room=(ring:Ring)=>wide_*(ring.kind==='leaf'||ring.kind==='thing'?6:ring.full>20?40:ring.tufts>120?28:18)
+const list:Square[]=[],frustum=new T.Frustum(),side=new Float64Array(24);export const room=(ring:Ring)=>wide_*(ring.kind==='leaf'||ring.kind==='thing'?6:ring.full>20?40:ring.tufts>120?28:18)
 export function inSight(ring:Ring,cells:readonly Float32Array[],r:Relief,lens:T.Matrix4,x:number,z:number,data:Float32Array,quick?:ReturnType<typeof grassRoots>){
  const size=ring.cell,R=ring.reach,most=data.length/4,far=ring.kind==='blade'&&ring.full>=7&&!!r.c.land&&growths[r.c.land]?.own!==true,known=squaresOf(cells,r);frustum.setFromProjectionMatrix(lens);list.length=0
+ for(let k=0;k<6;k++){const {normal:q,constant}=frustum.planes[k];side[4*k]=q.x;side[4*k+1]=q.y;side[4*k+2]=q.z;side[4*k+3]=constant+size*.71+.5}
  for(let b=Math.floor((z-R)/size);b*size<z+R;b++)for(let a=Math.floor((x-R)/size);a*size<x+R;a++){
-  const X=(a+.5)*size,Z=(b+.5)*size,d=Math.hypot(Math.max(0,Math.abs(X-x)-size/2),Math.max(0,Math.abs(Z-z)-size/2));if(d>=R)continue
-  const key=(a+32768)*65536+b+32768;let q=known.get(key)
-  if(!q){const y=r.height(X,-Z);known.set(key,q={a,b,y,way:r.near(X,-Z),wet:sunk(r,X,Z,size,y),own:mix_(a,b),d})}
+  const X=(a+.5)*size,Z=(b+.5)*size,u=Math.max(0,Math.abs(X-x)-size/2),v=Math.max(0,Math.abs(Z-z)-size/2);if(u*u+v*v>=R*R)continue
+  const key=(b&turn_)*(turn_+1)+(a&turn_);let q=known[key]
+  if(!q||q.a!==a||q.b!==b){const y=r.height(X,-Z);known[key]=q={a,b,y,way:r.near(X,-Z),wet:sunk(r,X,Z,size,y),own:mix_(a,b),d:0}}
   if(q.wet||ring.kind==='stalk'&&q.way<4-size)continue
-  ball.center.set(X,q.y+.3,Z);ball.radius=size*.71+.5;if(!frustum.intersectsSphere(ball))continue
-  q.d=d;list.push(q)
+  const Y=q.y+.3;let seen=true;for(let k=0;k<24;k+=4)if(side[k]*X+side[k+1]*Y+side[k+2]*Z+side[k+3]<0){seen=false;break}
+  if(!seen)continue
+  q.d=Math.sqrt(u*u+v*v);list.push(q)
  }
  // From near to far, so that what stands in front hides what lies behind before it costs anything.
  list.sort((p,q)=>p.d-q.d);let n=0;quick?.begin()
