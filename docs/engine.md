@@ -13,6 +13,8 @@ It needs CMake, Ninja and Clang, for the web Emscripten 4.0.15 (`../emsdk`), for
 | Folder | What is in it |
 | --- | --- |
 | `bridge/` | What script needs of every module: memory, profiler, report |
+| `world/` | Entities and their components, in blocks by kind |
+| `frame/` | Fixed steps, who may work at the same time, snapshots, going back, the journal of a ride |
 | `core/` | Numbers, vectors, four at once, memory, lists, jobs, profiler, reading and writing of state, tests |
 
 **A new module** is a folder with a `module.cmake`: `eq_module(physics DEPENDS core)`. Its `*.cpp` and `src/*.cpp` become the library, `tests/*.cpp` its tests, each file in `bench/` and `tools/` a program, and `web/*.cpp` goes into `engine.wasm`.
