@@ -7,6 +7,7 @@
 import * as T from 'three'
 import type {Suit,Piece} from '../people/suit'
 import {pieces} from '../people/suit'
+import {lateOf} from '../engine/engine'
 import {coatEngine,type CoatEngine} from '../engine/coat'
 const cloth:readonly Piece[]=['wool','jersey','collar','linen','badge','stand']
 const IRON=400
@@ -130,7 +131,7 @@ export function ownCoat(suit:Suit,apart:()=>T.BufferGeometry){
   get has(){return !!had},
   // The compiled one, if it is there. Its arrays are then those of the coat (web/engine/coat.ts).
   get engine(){return engine??=coatEngine(suit,()=>{if(had){had.at.array=engine!.at;had.up.array=engine!.up}})},
-  get coat(){if(!had){const g=mine=apart(),fast=this.engine,at=fast?new T.BufferAttribute(fast.at,3):p.clone(),up=fast?new T.BufferAttribute(fast.up,4,true):q.clone();g.setAttribute('position',at);g.setAttribute('normal',up);at.usage=up.usage=T.DynamicDrawUsage;had={at,up}}return had},
+  get coat(){if(!had){const g=mine=apart(),fast=this.engine,at=fast?new T.BufferAttribute(fast.at,3):p.clone(),up=fast?new T.BufferAttribute(fast.up,4,true):q.clone();g.setAttribute('position',at);g.setAttribute('normal',up);at.usage=up.usage=T.DynamicDrawUsage;had={at,up};if(fast)for(const a of [at,up])lateOf(a,'array',fast.errand)}return had},
   // What an ironed place knows of itself. Finer than it was stored: steps of three millimetres along the arm showed as triangles in its creases.
   cut({corners,to,cut}:Side){
    this.coat;if(!cut)return;if(!rest||!tint){rest=r.clone();tint=new T.BufferAttribute(new Uint16Array(c.array),4,true);for(let i=0;i<tint.array.length;i++)tint.array[i]*=257;mine!.setAttribute('_rest',rest).setAttribute('color',tint)}

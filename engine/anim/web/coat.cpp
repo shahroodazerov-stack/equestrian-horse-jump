@@ -1,4 +1,5 @@
 #include "anim/coat.h"
+#include "core/jobs.h"
 using namespace eq;
 using namespace eq::anim;
 EQ_EXPORT Coat* coat_make(int count, int bones) { return coatMake(memory::heap(MemTag::Anim), count, bones); }
@@ -19,10 +20,10 @@ EQ_EXPORT void* skirts_part(Skirts* s, int i) {
   void* const p[] = {s->to, s->loose, s->cloth, s->leg, s->corner};
   return p[i];
 }
-// had: whether the coat is lifted since the last picture.
-EQ_EXPORT f32 skirts_lay(Coat* c, Skirts* s, int pelvis, int had) {
-  s->had = had;
-  return skirtsLay(*c, *s, c->bone[pelvis]);
+// had: nought when script has put the cloth back since the last picture. The places and slopes are ready when the errand is.
+EQ_EXPORT void skirts_lay(Coat* c, Skirts* s, int pelvis, int had, jobs::Errand* errand) {
+  if (!had) s->had = 0;
+  errand->begin([=] { skirtsLay(*c, *s, c->bone[pelvis]); });
 }
 // 0 corners at the places, 1 much, 2 first, 3 bone, 4 part, 5 away, 6 face, 7 corner, 8 place, 9 sign, 10 look
 EQ_EXPORT void* sleeve_part(Sleeve* s, int i) {

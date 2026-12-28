@@ -8,6 +8,7 @@
 // Until slice 18 the strands were left out from about nine metres on, and wherever economy() was on: the player rode behind
 // a tail of smooth grey bands and saw it turn into hair after each landing. How many are drawn follows from one number
 // alone now, how much of the tail a point of the picture covers, and the last of them grow thin before they go.
+import {lateOf,type Errand} from '../engine/engine'
 import * as T from 'three'
 import {hairMaterial,strandDepth} from '../hair'
 import {clip,rand} from '../mesh'
@@ -81,7 +82,7 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,comb
   g.instanceCount=Math.ceil(n_);g.setDrawRange(...blocks[Math.min(blocks.length-1,list)]);ends?.(n_/most,list)
   at.applyMatrix4(back.copy(o.matrixWorld).invert());eye.value.set(at.x,at.y,at.z,half*Math.max(1,(all/n_)**.8))
  }
- return {data,done(){curves.needsUpdate=true},moved(to:Float32Array<ArrayBuffer>){curves.image.data=o.userData.curves=this.data=to}}
+ return {data,done(){curves.needsUpdate=true},late(errand:Errand){lateOf(curves.image as {data:Float32Array},'data',errand)},moved(to:Float32Array<ArrayBuffer>){curves.image.data=o.userData.curves=this.data=to}}
 }
 type Veil={g:T.InstancedBufferGeometry,all_:number,most:number,lists:Record<string,Float32Array>,made:{g:T.InstancedBufferGeometry,blocks:(readonly [number,number])[]},material:T.Material,depth:T.Material}
 function veil(o:T.Mesh,{g,all_,most,lists,made:{g:own,blocks},material,depth}:Veil){

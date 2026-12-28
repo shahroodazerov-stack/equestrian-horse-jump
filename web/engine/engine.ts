@@ -54,6 +54,7 @@ export interface Looks{look():void}
 // begun() after that. Whoever needs what comes out calls end() first.
 export class Errand{
  readonly at:number
+ owner:unknown
  private open=false
  constructor(private of:Engine){this.at=of.x.eq_errand()}
  begun(){this.open=true}
@@ -132,8 +133,10 @@ export class Engine{
  text(at:number){const b=new Uint8Array(this.x.memory.buffer);return new TextDecoder().decode(b.slice(at,b.indexOf(0,at)))}
  // For something of the engine that script holds, such as a tail: look() takes its arrays, now and whenever memory has
  // grown. When nobody holds it any more, end() gives it back. end must not hold what it ends.
- keep<K extends Looks>(o:K,end:(x:Exports)=>void):K{
-  const held=new WeakRef<Looks>(o);this.kept.add(held);this.ends.register(o,()=>{this.kept.delete(held);end(this.x)});o.look();return o
+ // Its errand goes with it, and holds it as long as anybody may still ask for what the errand writes.
+ keep<K extends Looks>(o:K,end:(x:Exports)=>void,errand?:Errand):K{
+  const held=new WeakRef<Looks>(o),late=errand?.at;if(errand)errand.owner=o
+  this.kept.add(held);this.ends.register(o,()=>{this.kept.delete(held);if(late)this.x.eq_errand_free(late);end(this.x)});o.look();return o
  }
  // Takes that much more from the browser now, so that it does not have to grow later.
  reserve(bytes:number){const b=this.alloc(bytes,'core');b.free()}
@@ -160,6 +163,12 @@ export function lend(to:{array:ArrayLike<number>},block:Block,from=0,count=(bloc
   if(whole!==block.f32){whole=block.f32;part=whole.subarray(from,from+count)}
   return part
  }})
+}
+
+// The same for an array that stays where it is: whoever reads it waits for the work that writes it. Memory that belongs to
+// something of the engine (keep) goes this way.
+export function lateOf<K extends string,A>(to:Record<K,A>,name:K,errand:Errand){
+ let own=to[name];Object.defineProperty(to,name,{configurable:true,enumerable:true,get(){errand.end();return own},set(a:A){own=a}})
 }
 
 let ready:Engine|undefined,coming:Promise<Engine|undefined>|undefined

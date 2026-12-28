@@ -18,6 +18,7 @@ import {worldModule} from './physics/module'
 import {economy} from './lite'
 import {wetNow} from './light/soak'
 import {engineTail} from './engine/tail'
+import {lateOf} from './engine/engine'
 
 // The tail in three layers that share one set of curves: a dense heart of
 // broad locks, finer locks over it, and single strands that
@@ -224,6 +225,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   for(const [name,q] of [['position',pos],['normal',nor],['flow',flow]] as const)geo.setAttribute(name,q.setUsage(T.DynamicDrawUsage))
   geo.setIndex(faces);first_=0;many_=faces.length;geo.setDrawRange(0,many_)
   engine.moved=()=>{pos.array=engine.position;nor.array=engine.normal;flow.array=engine.flow;single.moved(engine.curves)};single.moved(engine.curves)
+  for(const q of [pos,nor,flow])lateOf(q,'array',engine.errand);single.late(engine.errand)
  }
  // A smooth curve through the links, so the hair never shows a corner.
  function smooth(g:T.Vector3[],line:T.Vector3[]){
@@ -594,5 +596,5 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   pos.needsUpdate=nor.needsUpdate=flow.needsUpdate=true;single.done();if(straw)straw.set()
  }
  // Where each lock ends, for whoever asks.
- return {set,get ends(){if(engine)ends.forEach((e,i)=>e.fromArray(engine.ends,3*i));return ends},mesh:o,leg}
+ return {set,get ends(){if(engine){engine.errand.end();ends.forEach((e,i)=>e.fromArray(engine.ends,3*i))}return ends},mesh:o,leg}
 }

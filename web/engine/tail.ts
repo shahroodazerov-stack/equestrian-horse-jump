@@ -4,14 +4,14 @@ import type {Matrix4,Object3D,Vector3} from 'three'
 import type {Bar} from '../clearance'
 import type {Gaits} from '../horse/gait-trunk'
 import {still} from '../horse/tail-ropes'
-import {engine,type Engine,type Exports} from './engine'
+import {engine,type Engine,type Errand,type Exports} from './engine'
 interface Tails{
  tail_make(count:number,joints:number,wisps:number,which:number,low:number,level:number,ropes:number,full:number):number
  tail_free(t:number):void
  tail_part(t:number,part:number):number
  tail_ready(t:number):void
  tail_begin(t:number):number
- tail_lay(t:number):void
+ tail_lay(t:number,errand:number):void
 }
 type Air=(seconds:number)=>readonly [x:number,v:number]
 type Floats=Float32Array<ArrayBuffer>
@@ -30,13 +30,13 @@ const names=['speed','phase','k','bend','seek','receive','touch','lead','pitch',
 export type Now=Omit<Record<typeof names[number],number>,keyof Gaits|'moves'>
 const HOCK=names.length,TRUNK=HOCK+4,GROUP=TRUNK+16,JOINTS=GROUP+16,BARS=JOINTS+80,WIND=BARS+60,WINDS=31,SIZE=WIND+2*WINDS,WAY=3/120
 export class EngineTail{
- // For three.js. New ones whenever the memory grows, see keep() in engine.ts.
+ // For three.js. The locks are laid while script goes on, so nobody may read these before errand.end(). New ones whenever the memory grows, see keep() in engine.ts.
  // position, normal and flow are those of a band under each lock: two corners at every second joint and at the last one.
  position!:Floats;normal!:Shorts;flow!:Shorts;curves!:Floats;ends!:Floats
  readonly corners:number
  moved=()=>{}
  private wide!:Float64Array;private now!:Float32Array;private x:Exports&Tails
- constructor(private e:Engine,private t:number,private g:Given){this.x=e.x as Exports&Tails;this.corners=2*g.count*((g.joints>>1)+1)}
+ constructor(private e:Engine,private t:number,private g:Given,readonly errand:Errand){this.x=e.x as Exports&Tails;this.corners=2*g.count*((g.joints>>1)+1)}
  private at(i:number,n:number){return this.e.f32(this.x.tail_part(this.t,i),n) as Floats}
  look(){
   const {count,joints}=this.g,shorts=(i:number)=>new Int16Array(this.x.memory.buffer as ArrayBuffer,this.x.tail_part(this.t,i),4*this.corners)
@@ -53,7 +53,7 @@ export class EngineTail{
  }
  // hocks: the left one, then the right one. bars: what the hair goes round between the hind legs.
  lay(clock:number,n:Now,gait:Gaits,hocks:readonly {x:number,y:number}[],bars:readonly Bar[]){
-  const {g,now:f,wide}=this,{dock,horse,pelvis,flesh}=g,trunk=dock.parent!;let i=0
+  this.errand.end();const {g,now:f,wide}=this,{dock,horse,pelvis,flesh}=g,trunk=dock.parent!;let i=0
   // Seconds, and the many of a clock that has not come yet, are the same to it.
   for(const k of names)f[i++]=k==='moves'?+!!pelvis:k==='touch'?Math.max(-99,Math.min(99,n.touch)):(k in gait?gait[k as keyof Gaits]:n[k as keyof Now])
   f[HOCK]=hocks[0].x;f[HOCK+1]=hocks[0].y;f[HOCK+2]=hocks[1].x;f[HOCK+3]=hocks[1].y
@@ -69,11 +69,12 @@ export class EngineTail{
    wide.set(horse.matrixWorld.elements,1);wide.set(dock.matrixWorld.elements,17)
   }
   const anew=this.x.tail_begin(this.t);if(flesh)for(let k=0;k<(anew?WINDS:1);k++){const w=(g.air??still)(clock-WAY*k);f[WIND+2*k]=w[0];f[WIND+2*k+1]=w[1]}
-  this.x.tail_lay(this.t)
+  this.x.tail_lay(this.t,this.errand.at);this.errand.begun()
  }
 }
 export function engineTail(g:Given){
  const e=engine();if(!e)return
- const t=e.run(x=>(x as Exports&Tails).tail_make(g.count,g.joints,g.wisps.length,g.which,+g.low,+g.level,+!!g.flesh,g.full)),o=e.keep(new EngineTail(e,t,g),x=>(x as Exports&Tails).tail_free(t))
+ const t=e.run(x=>(x as Exports&Tails).tail_make(g.count,g.joints,g.wisps.length,g.which,+g.low,+g.level,+!!g.flesh,g.full)),errand=e.errand()
+ const o=e.keep(new EngineTail(e,t,g,errand),x=>(x as Exports&Tails).tail_free(t),errand)
  o.ready();return o
 }

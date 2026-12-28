@@ -1,6 +1,6 @@
 // Script's side of engine/anim/neck.h: the neck of a horse, and the reins and their loose end that lie on it.
 import type {BufferAttribute,BufferGeometry,Object3D,Quaternion,SkinnedMesh,Vector3} from 'three'
-import {engine,type Engine,type Exports,type Looks} from './engine'
+import {engine,lateOf,type Engine,type Errand,type Exports,type Looks} from './engine'
 interface Necks{
  neck_make(spots:number,bones:number):number
  neck_free(n:number):void
@@ -19,7 +19,7 @@ interface Necks{
  bight_make(neck:number,rings:number,hair:number):number
  bight_free(b:number):void
  bight_part(b:number,part:number):number
- bight_lay(b:number):void
+ bight_lay(b:number,errand:number):void
 }
 type Floats=Float32Array<ArrayBuffer>
 export type Spot={bind:Vector3,bones:readonly number[],weights:readonly number[]}
@@ -32,7 +32,9 @@ export class EngineNeck implements Looks{
  spots(list:readonly Spot[]){this.e.f32(this.x.neck_part(this.n,0),11*list.length).set(list.flatMap(row))}
  // The grid over the top line, once: 18 rows of 11.
  crest(list:readonly Spot[]){this.e.f32(this.x.neck_part(this.n,1),11*list.length).set(list.flatMap(row))}
- private bones(){this.horse.skeleton.bones.forEach((b:Object3D,i)=>this.inn.set(b.matrix.elements,16*i));this.x.neck_bones(this.n)}
+ // Of those who read this neck while script goes on. It keeps still until they are done.
+ readonly busy:Errand[]=[]
+ private bones(){for(const b of this.busy)b.end();this.horse.skeleton.bones.forEach((b:Object3D,i)=>this.inn.set(b.matrix.elements,16*i));this.x.neck_bones(this.n)}
  fit(){this.bones();this.x.neck_fit(this.n)}
  fitCrest(){this.bones();this.x.neck_crest(this.n)}
  // How far to the side the neck stands.
@@ -68,18 +70,19 @@ export function engineRein(neck:EngineNeck|undefined,side:number,g:BufferGeometr
 type Hand={position:Vector3,quaternion:Quaternion}
 export class EngineBight implements Looks{
  private now!:Floats;private at!:Floats;private dyed=false
- constructor(private neck:EngineNeck,private b:number,private g:BufferGeometry,private rings:number){}
+ constructor(private neck:EngineNeck,private b:number,private g:BufferGeometry,private rings:number,private errand:Errand){}
  look(){const {e,x}=this.neck,at=(i:number,n:number)=>e.f32(x.bight_part(this.b,i),n) as Floats;lend(this.g,at);this.now=at(6,20);this.at=at(8,3*(this.rings+1))}
  ends(list:readonly {over:Vector3,way:Vector3}[]){this.neck.e.f32(this.neck.x.bight_part(this.b,7),12).set(list.flatMap(({over,way})=>[...over.toArray(),...way.toArray()]))}
  lay(hands:readonly Hand[],clock:number,close:number,swing:number,lean:number,joined:readonly number[]){
-  const f=this.now;hands.forEach(({position:p,quaternion:q},i)=>{p.toArray(f,3*i);q.toArray(f,6+4*i)})
+  this.errand.end();const f=this.now;hands.forEach(({position:p,quaternion:q},i)=>{p.toArray(f,3*i);q.toArray(f,6+4*i)})
   f[14]=clock;f[15]=close;f[16]=swing;f[17]=lean;f[18]=joined[0];f[19]=joined[1]
-  this.neck.x.bight_lay(this.b);moves(this.g);if(!this.dyed){this.dyed=true;this.g.getAttribute('color').needsUpdate=true}
+  this.neck.x.bight_lay(this.b,this.errand.at);this.errand.begun();moves(this.g);if(!this.dyed){this.dyed=true;this.g.getAttribute('color').needsUpdate=true}
  }
- points(to:readonly Vector3[]){to.forEach((p,i)=>p.fromArray(this.at,3*i))}
+ points(to:readonly Vector3[]){this.errand.end();to.forEach((p,i)=>p.fromArray(this.at,3*i))}
 }
 export function engineBight(neck:EngineNeck|undefined,crest:readonly Spot[],rings:number,hair:number,ends:readonly {over:Vector3,way:Vector3}[],g:BufferGeometry){
  if(!neck)return
  neck.crest(crest)
- const b=neck.e.run(()=>neck.x.bight_make(neck.n,rings,hair)),o=neck.e.keep(new EngineBight(neck,b,g,rings),x=>(x as Exports&Necks).bight_free(b));o.ends(ends);return o
+ const b=neck.e.run(()=>neck.x.bight_make(neck.n,rings,hair)),errand=neck.e.errand(),o=neck.e.keep(new EngineBight(neck,b,g,rings,errand),x=>(x as Exports&Necks).bight_free(b),errand)
+ neck.busy.push(errand);for(const name of names)lateOf(g.getAttribute(name) as BufferAttribute,'array',errand);o.ends(ends);return o
 }

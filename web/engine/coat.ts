@@ -13,7 +13,7 @@ interface Coats{
  coat_free(c:number):void
  skirts_make(c:number,coat:number,legs:number,cloth:number,leg:number):number
  skirts_part(s:number,part:number):number
- skirts_lay(c:number,s:number,pelvis:number,had:number):number
+ skirts_lay(c:number,s:number,pelvis:number,had:number,errand:number):void
  sleeve_make(c:number,places:number,free:number,corners:number,faces:number,parts:number):number
  sleeve_part(s:number,part:number):number
  sleeve_lay(c:number,s:number,much:number):void
@@ -22,24 +22,25 @@ const CORNER=24,MOST=128
 // moved: the memory has grown, and the arrays are new ones.
 export function coatEngine({buffers:{position:p,normal:q,skinIndex:j,skinWeight:w}}:Suit,moved:()=>void){
  const e=engine();if(!e)return
- const x=e.x as Exports&Coats,coat=e.run(()=>x.coat_make(p.count,MOST)),sleeves=new Map<Side,number>();let hips=0,frames!:Float32Array
+ const x=e.x as Exports&Coats,coat=e.run(()=>x.coat_make(p.count,MOST)),sleeves=new Map<Side,number>(),errand=e.errand();let hips=0,frames!:Float32Array
  const floats=(at:number,n:number)=>new Float32Array(x.memory.buffer as ArrayBuffer,at,n),ints=(at:number,n:number)=>new Int32Array(x.memory.buffer,at,n),signed=(at:number,n:number)=>new Int8Array(x.memory.buffer as ArrayBuffer,at,n)
  // Place, slope, bones and pull of these corners, 24 bytes each.
  const corners=(to:number,list:ArrayLike<number>,from=0)=>{
   const n=list.length,f=floats(to+CORNER*from,6*n),b=e.u8(to+CORNER*from,CORNER*n),P=p.array,Q=q.array,J=j.array,W=w.array
   for(let k=0;k<n;k++){const i=list[k];for(let e=0;e<3;e++)f[6*k+e]=P[3*i+e];for(let e=0;e<4;e++){b[CORNER*k+12+e]=Q[4*i+e];b[CORNER*k+16+e]=J[4*i+e];b[CORNER*k+20+e]=W[4*i+e]}}
  }
- const pose=(bones:Bones)=>{for(let i=0;i<bones.length&&i<MOST;i++)frames.set(bones[i].matrix.elements,16*i);x.coat_bones(coat)}
+ const pose=(bones:Bones)=>{errand.end();for(let i=0;i<bones.length&&i<MOST;i++)frames.set(bones[i].matrix.elements,16*i);x.coat_bones(coat)}
  const own={
   at:p.array as Float32Array<ArrayBuffer>,up:q.array as Int8Array<ArrayBuffer>,
   look(){this.at=floats(x.coat_part(coat,0),3*p.count);this.up=signed(x.coat_part(coat,1),4*p.count);frames=floats(x.coat_part(coat,2),16*MOST);moved()},
-  // How high they are lifted at most, in metres. Below nothing: they lie as they were made and nothing was written.
+  errand,
+  // They are laid while script goes on. had: whether they have hung since script last put them back.
   skirts(s:Skirts,bones:Bones,had:boolean){
    if(!hips){
     const {coat:own,legs,faces:[cloth,twill],free}=s;hips=e.run(()=>x.skirts_make(coat,own.length,legs.length,cloth.length/3,twill.length/3));const of=(i:number)=>x.skirts_part(hips,i)
     ints(of(0),own.length).set(own);floats(of(1),own.length).set(free);ints(of(2),cloth.length).set(cloth);ints(of(3),twill.length).set(twill);corners(of(4),own);corners(of(4),legs,own.length)
    }
-   pose(bones);return x.skirts_lay(coat,hips,0,+had)
+   pose(bones);x.skirts_lay(coat,hips,0,+had,errand.at);errand.begun()
   },
   sleeve(s:Side,bones:Bones,much:number){
    let l=sleeves.get(s)
@@ -51,6 +52,6 @@ export function coatEngine({buffers:{position:p,normal:q,skinIndex:j,skinWeight:
    pose(bones);x.sleeve_lay(coat,l,much)
   }
  }
- e.keep(own,x=>(x as Exports&Coats).coat_free(coat));own.at.set(p.array);own.up.set(q.array);return own
+ e.keep(own,x=>(x as Exports&Coats).coat_free(coat),errand);own.at.set(p.array);own.up.set(q.array);return own
 }
 export type CoatEngine=NonNullable<ReturnType<typeof coatEngine>>

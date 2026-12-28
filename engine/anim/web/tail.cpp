@@ -1,5 +1,6 @@
 // The other side is web/engine/tail.ts.
 #include "anim/tail.h"
+#include "core/jobs.h"
 using namespace eq;
 using namespace eq::anim;
 EQ_EXPORT Tail* tail_make(int count, int joints, int wisps, int which, int low, int level, int ropes, f32 full) {
@@ -15,4 +16,6 @@ EQ_EXPORT void* tail_part(Tail* t, int i) {
 }
 EQ_EXPORT void tail_ready(Tail* t) { tailReady(*t); }
 EQ_EXPORT int tail_begin(Tail* t) { return tailBegin(*t); }
-EQ_EXPORT void tail_lay(Tail* t) { tailLay(*t); }
+EQ_EXPORT void tail_lay(Tail* t, jobs::Errand* errand) {
+  errand->begin([=] { tailLay(*t); });
+}

@@ -1,5 +1,6 @@
 // The other side is web/engine/neck.ts.
 #include "anim/neck.h"
+#include "core/jobs.h"
 using namespace eq;
 using namespace eq::anim;
 static Allocator& own() { return memory::heap(MemTag::Anim); }
@@ -31,4 +32,6 @@ EQ_EXPORT void bight_free(Bight* b) { destroy(own(), b); }
 EQ_EXPORT void* bight_part(Bight* b, int i) {
   return i < 6 ? partOf(b->strap, i) : i == 6 ? static_cast<void*>(&b->now) : i == 7 ? static_cast<void*>(b->ends) : b->points;
 }
-EQ_EXPORT void bight_lay(Bight* b) { bightLay(*b); }
+EQ_EXPORT void bight_lay(Bight* b, jobs::Errand* errand) {
+  errand->begin([=] { bightLay(*b); });
+}
