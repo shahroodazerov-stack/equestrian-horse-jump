@@ -51,6 +51,8 @@ EQ_EXPORT u32 render_lamps_build(u32 lamps, u32 small, f32 x0, f32 y0, f32 z0, f
   }
   return 0;
 }
+// For the rest of the engine, engine/render/web/bounced_web.cpp.
+namespace eq::render { LampField lampsOfPlace(u32 place) { Place& p = places[place - 1]; return LampField(p.layout, p.rows); } }
 EQ_EXPORT f32* render_lamps_rows(u32 place) { return places[place - 1].rows; }
 EQ_EXPORT const LampReport* render_lamps_report() { return &last; }
 EQ_EXPORT void render_lamps_dim(u32 place, f32 share) { Place& p = places[place - 1]; LampField(p.layout, p.rows).dim(share); }

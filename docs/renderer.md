@@ -51,3 +51,27 @@ for every point of a shadow the card writes four bytes and not eight. `depthShee
 
 Two still have their colour: a lamp that shines to all sides, whose map holds a distance, and the small map of the software
 renderer (`web/daylight.ts`), which lets the card compare. Its shaders say `PACKED_SHADOW`.
+
+## Light that comes back
+
+A white roof over grass is lit by the grass. `engine/render/bounced.h` works that out for a whole place: rays from some seventy thousand
+points find the walls, the sand, the sky and what the lamps do to each of them, four times one after the other, so that light which has
+been thrown back twice counts as well. What is kept per point is how much light arrives in each colour and from which side, as a share
+of what the ring gets. In the middle of the ring that is one: the light of every place was set there by eye, and this does not
+touch it. `web/light/nooks.ts` puts it on walls, stands, fences and public. A surface reads the block three times and nothing else, and the ring itself does not read it.
+
+It is worked out on a second core while the place is being built, again when the lights change for a prize-giving, and only for pictures that
+draw nooks at all. Until the answer is there, a count of the open sky takes its place.
+
+So nobody needs to darken a stand under its roof by hand, or put a lamp there to make up for sand that is bright. Whoever adds a wall
+gives it its real colour, and its light is on the seats beside it. A material whose shader mixes its paint says what comes
+out in `userData.gives`, as red, green and blue; without that, pure white counts as grey. The points stand 2.4 metres apart: a niche smaller than that needs its own dark paint.
+
+`tests/render/bounced.test.ts` holds a covered stand and a red wall. The C++ tests compare closed rooms and deep floors with their exact answers.
+
+## What stands still
+
+`web/engine/render/still.ts` takes the place of three functions of three.js, which put every matrix and every sphere for the frustum
+together anew in each picture. Now that happens only for what has moved, or hangs on something that has. There is nothing to announce. A matrix
+that is written by hand needs `matrixAutoUpdate=false`, as three.js always asked for. `tests/render/still.test.ts` puts two forests of
+objects through four hundred pictures and compares every number.

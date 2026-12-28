@@ -135,7 +135,7 @@ function Shared_( gl ) {
 
 // Pictures that nearly every material asks for keep a place of their own on the card, above those that
 // a material fills with its own. They are bound once and stay.
-const places_ = { directionalShadowMap: 16, envMap: 20, openSky: 21, nookSky: 22, groundLight: 23, sandLay: 24 };
+const places_ = { directionalShadowMap: 16, envMap: 20, openSky: 21, bouncedMap: 22, groundLight: 23, sandLay: 24 };
 const placesOf_ = new Map();
 
 function placesFor_( name, n ) {

@@ -8,7 +8,7 @@ import * as T from 'three'
 import type {Block} from '../engine'
 import {engine} from '../engine'
 import {floats} from './module'
-import type {Fine,Heavy,Row,Shade,Shaded} from './pieces-core'
+import type {BouncedReport,Fine,Gather,Gathered,Heavy,Row,Shade,Shaded} from './pieces-core'
 export const detail={
  on:true,
  bent:.6,      // the same for what bends: a crease in a sleeve opens what lay flat when the pieces were made
@@ -123,7 +123,7 @@ function worker(){
  if(core!==undefined)return core??undefined
  try{
   core=new Worker(new URL('./pieces-core.ts',import.meta.url),{type:'module'})
-  core.onmessage=({data}:MessageEvent<Fine|Shaded>)=>{const f=waiting.get(data.id);waiting.delete(data.id);f?.(data as never);if(next.length)next.shift()!();else if(!waiting.size)rest()}
+  core.onmessage=({data}:MessageEvent<Fine|Shaded|Gathered>)=>{const f=waiting.get(data.id);waiting.delete(data.id);f?.(data as never);if(next.length)next.shift()!();else if(!waiting.size)rest()}
   core.onerror=e=>{e.preventDefault();console.warn('Detail: '+e.message);close()}
   core.postMessage(new URL('./engine.wasm',document.baseURI).href)
  }catch{core=null}
@@ -140,6 +140,12 @@ export function shadeLamps(job:Omit<Shade,'id'>,then:(rows:Float32Array,open:num
  const to=worker(),id=++number;if(!to)return
  waiting.set(id,(s:Shaded)=>{if(s.failed!==undefined)console.warn('Shade of the lamps: '+s.failed);else ready.unshift(()=>then(s.rows,s.open))})
  to.postMessage({...job,id} satisfies Shade,[job.things.buffer as ArrayBuffer])
+}
+// The light that comes back from everything in a place (web/engine/render/bounced.ts). Also between two pictures, or never.
+export function gather(job:Omit<Gather,'id'>,then:(rows:Uint16Array,report:BouncedReport)=>void){
+ const to=worker(),id=++number;if(!to)return false
+ waiting.set(id,(g:Gathered)=>{if(g.failed!==undefined)console.warn('Light that comes back: '+g.failed);else ready.unshift(()=>then(g.rows,g.report))})
+ to.postMessage({...job,id} satisfies Gather,[job.corners,job.surfaces,job.sky,job.beams].map(a=>a.buffer as ArrayBuffer));return true
 }
 // Looks through a place and has everything heavy cut up. Once more after something was added: what is known is passed over.
 export function refine(root:T.Object3D){
