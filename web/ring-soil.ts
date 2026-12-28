@@ -97,7 +97,7 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
  const history=rakedWear.get(mat)
  const tread=grass&&treads(c,seed)
  if(tread)mat.addEventListener('dispose',()=>tread.dispose())
- const ground={width,length,mid:court?-30:length/2-far,sand,base:paint,colour,history,
+ const ground={low,width,length,mid:court?-30:length/2-far,sand,base:paint,colour,history,
   mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),sward:sand?undefined:{...turfAt(stops[c.circuit?.site??0].place),half:[width/2,length/2] as const,mid:length/2-far,open:!!floorOf(c).outline,tread},sun,
   harrow:sand?new T.Vector2(rake.x,-rake.z):undefined,
   lamps:c.night&&c.mode!==1&&!!stops[c.circuit?.site??0].place}
