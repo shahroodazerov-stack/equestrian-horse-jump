@@ -4,7 +4,7 @@
 import type {Course} from '../content/courses'
 import {stops} from '../content/circuit'
 import {bed,site as groundSite,table} from '../content/going'
-import {bend,floorOf,inside} from '../content/small'
+import {bend,floorOf,inside,sheetOf} from '../content/small'
 import {arenaLight,projectedRoof} from './arena-light'
 import type {courtShadow} from './court-bed'
 import {divots} from './divots'
@@ -21,10 +21,10 @@ import {noiseRow} from './weather'
 // takes its grip from the same rule, so the brown places are the loose ones.
 const gone=17,cell=2
 function cutUp(c:Course){
- const b=bed(c),nx=90/cell+1,nz=120/cell+1,at=new Float32Array(nx*nz),half=table.turf.half,full=gone/(gone+half)
- for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const n=gone*groundSite(b,i*cell-45,60-j*cell).tread;at[j*nx+i]=n/(n+half)/full}
+ const b=bed(c),of=sheetOf(floorOf(c)),nx=Math.ceil(of.wide/cell)+1,nz=Math.ceil(of.long/cell)+1,at=new Float32Array(nx*nz),half=table.turf.half,full=gone/(gone+half)
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const n=gone*groundSite(b,i*cell-of.x,of.z-j*cell).tread;at[j*nx+i]=n/(n+half)/full}
  return (x:number,z:number)=>{
-  const u=clip((x+45)/cell,0,nx-1.001),v=clip((z+60)/cell,0,nz-1.001),i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,k=j*nx+i
+  const u=clip((x+of.x)/cell,0,nx-1.001),v=clip((z+of.z)/cell,0,nz-1.001),i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,k=j*nx+i
   return (at[k]*(1-f)+at[k+1]*f)*(1-g)+(at[k+nx]*(1-f)+at[k+nx+1]*f)*g
  }
 }
@@ -33,8 +33,10 @@ export type Ground={c:Course,low:boolean,sun:{x:number,y:number,z:number},wet:nu
 export const groundOf=(c:Course,low:boolean,{x,y,z}:Ground['sun']):Ground=>({c,low,sun:{x,y,z},wet:weather.wet,cast:castsLight()})
 export const seedOf=(c:Course)=>21337+211*(c.circuit?.site??0)
 export function sizeOf(c:Course,low:boolean){
- const court=c.mode===1,density=court?low?16:32:low?12:20,width=court?40:90,length=court?80:120
- return {density,width,length,w:width*density,h:length*density}
+ const court=c.mode===1,of=sheetOf(floorOf(c)),width=court?40:of.wide,length=court?80:of.long
+ // A larger ring gets no larger picture. The turf itself comes from the ground's own shader.
+ const density=court?low?16:32:Math.round((low?12:20)*Math.min(1,Math.sqrt(10800/(width*length))))
+ return {density,width,length,left:court?20:of.x,far:court?40:of.z,w:width*density,h:length*density}
 }
 // The second core has a memory of its own. It is told there how wet the week is and whether the sun casts.
 export function paintThere(q:Ground){weather.wet=q.wet;castLight(q.cast);const work=paintGround(q);for(;;){const r=work.next();if(r.done)return r.value}}
@@ -48,15 +50,15 @@ export function* paintGround({c,low,sun}:Ground,traffic?:Traffic,shade?:ReturnTy
  const mast=c.circuit?.site&&!projectedRoof(c.circuit.site)?mastShade(c.circuit.site,c.night):undefined
  const incidence=arenaLight(c.circuit?.site??0,c.night)
  const rake=harrow(c.circuit?.site??0),{tone}=rollPattern(c.circuit?.site??0,!!c.night)
- const {density,width,length,w,h}=sizeOf(c,low),ring=floorOf(c),arc=bend(ring)
+ const {density,width,length,left,far,w,h}=sizeOf(c,low),ring=floorOf(c),arc=bend(ring)
  const data=new Uint8ClampedArray(4*w*h)
  // Everything that a whole column of the ring has in common is worked out before the rows.
- const xs=Float64Array.from({length:w},(_,i)=>(i+.5)/density-width/2)
+ const xs=Float64Array.from({length:w},(_,i)=>(i+.5)/density-left)
  const [wide,middle,fine]=[.23,1.8,6.5].map(s=>noiseRow(seed,xs.map(x=>x*s))),drift=sand?rake.drift(xs):undefined
  for(let j=0,n=0;j<h;j++){
   // A pause now and then, see view/parts.ts.
   if(j&&j%200===0)yield
-  const z=(j+.5)/density-length/2
+  const z=(j+.5)/density-far
   const patches=wide(z*.23),clumps=middle(z*1.8),grains=fine(z*6.5),drifts=drift?.(z)
   for(let i=0;i<w;i++){
    const x=xs[i],patch=patches[i],clump=clumps[i],grain=grains[i]

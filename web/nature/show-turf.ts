@@ -16,6 +16,9 @@ import {treadShader} from './treads'
 export type Turf={green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number,
  // Half the width and half the length of the ring, in metres. ring-soil.ts knows it.
  half?:readonly [number,number],
+ // How far its middle lies towards the gate, and whether it has another shape than a rectangle:
+ // there the mower goes straight on to the edge.
+ mid?:number,open?:boolean,
  // Where forty horses have gone before this one, see treads.ts.
  tread?:T.Texture}
 const row=(green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number):Turf=>({green,pale,dry,nap,gang,lumps,cross,worn})
@@ -42,7 +45,7 @@ for(const p of Object.values(plots))for(const c of [p.green,p.pale]){c[0]*=1.06;
 export const turfAt=(place?:string):Turf=>plots[place??'']??plots.aachen
 // Two numbers that everybody who draws the sward needs, besides the mower.
 export const turfUniforms=(t:Turf,mower:T.Vector4,sun:T.Vector3)=>({
- turfTread:{value:t.tread??null}, mower:{value:mower},turfHalf:{value:new T.Vector2(...(t.half??[0,0]))},turfGreen:{value:new T.Vector3(...t.green)},turfPale:{value:new T.Vector3(...t.pale)},
+ turfTread:{value:t.tread??null}, mower:{value:mower},turfHalf:{value:new T.Vector4(...(t.half??[0,0]),t.mid??0,t.open?0:1)},turfGreen:{value:new T.Vector3(...t.green)},turfPale:{value:new T.Vector3(...t.pale)},
  turfWay:{value:new T.Vector4(t.nap,t.gang,t.lumps,t.dry)},turfSun:{value:new T.Vector3(sun.x,sun.z,t.cross).multiply(new T.Vector3(1/sun.length(),1/sun.length(),1))}
 })
 // Needs `groundNoise`. at is x and z of the world, q the same with z turned round.
@@ -64,7 +67,7 @@ const grain=`
   }
   #endif`
 export const turfShader=`
- uniform vec4 mower,turfWay;uniform vec3 turfGreen,turfPale,turfSun;uniform vec2 turfHalf;
+ uniform vec4 mower,turfWay;uniform vec3 turfGreen,turfPale,turfSun;uniform vec4 turfHalf;
  vec2 layDir=vec2(1.,0.);float layTurn=0.;
  ${treadShader}
  float laneOf(float k){return fract(sin(k*91.7+2.)*437.5);}
@@ -85,7 +88,7 @@ export const turfShader=`
   lay+=turfSun.z*clamp(sin(v)*6.,-1.,1.)*smoothstep(.25,.65,groundNoise(at*.021+60.));
   // At the rail the mower turns. Two rounds along the boards close the pattern, and where it swung
   // about the wheels have scuffed the turf.
-  if(turfHalf.x>0.){vec2 rail=turfHalf-abs(at);float side=step(rail.y,rail.x),e=min(rail.x,rail.y),run_=mix(at.y,at.x,side),edge=wide*1.62+(groundNoise(vec2(run_*.09,side*31.+4.))-.5)*1.5+(groundNoise(vec2(run_*.7,side*13.))-.5)*.35,head=smoothstep(.12,-.12,e-edge);
+  if(turfHalf.x*turfHalf.w>0.){vec2 rail=turfHalf.xy-abs(at-vec2(0.,turfHalf.z));float side=step(rail.y,rail.x),e=min(rail.x,rail.y),run_=mix(at.y,at.x,side),edge=wide*1.62+(groundNoise(vec2(run_*.09,side*31.+4.))-.5)*1.5+(groundNoise(vec2(run_*.7,side*13.))-.5)*.35,head=smoothstep(.12,-.12,e-edge);
    layTurn=smoothstep(3.4,.6,abs(e-edge-.7))*smoothstep(.46,.72,groundNoise(vec2(run_*.31+3.,e*.35+side*9.)));
    if(head>.01){float round_=e<wide*.80+(groundNoise(vec2(run_*.06,side*7.+80.))-.5)*.7?1.:-1.;lay=mix(lay,round_*(.45+.5*groundNoise(vec2(run_*.04,round_*9.))),head);if(head>.5)layDir=mix(vec2(0.,1.),vec2(1.,0.),side);}}
   // The mower came at six. Since then forty horses have laid the leaves their own way.

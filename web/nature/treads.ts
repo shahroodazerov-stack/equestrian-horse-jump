@@ -6,11 +6,13 @@
 import * as T from 'three'
 import {suggested,type Course} from '../../content/courses'
 import {inWater} from '../../content/country'
+import {floorOf,sheetOf} from '../../content/small'
 import {rand} from '../mesh'
 import type {Relief} from '../wild-relief'
 
 const {hypot,min,max,sin,exp,abs,round}=Math
-const res=4,W=90,L=120,w=W*res,h=L*res
+const res=4
+const grid=(c:Course)=>{const {wide,long,x,z}=sheetOf(floorOf(c));return {w:wide*res,h:long*res,x,z}}
 type Stop={x:number,z:number,a:number,b:number,bend:number,gate:number}
 // The line in steps of a quarter of a metre, with its direction, how it turns and how near a fence is.
 function walk(c:Course,p=c.route){
@@ -28,9 +30,9 @@ function walk(c:Course,p=c.route){
 }
 // How often, which way, and how hard the ground was cut up, four places to a metre.
 function ridden(c:Course,seed:number,horses:number){
- const r=rand(seed^70921),often=new Float32Array(w*h),dx=new Float32Array(w*h),dz=new Float32Array(w*h),hard=new Float32Array(w*h),line=walk(c)
+ const {w,h,x:left,z:far}=grid(c),r=rand(seed^70921),often=new Float32Array(w*h),dx=new Float32Array(w*h),dz=new Float32Array(w*h),hard=new Float32Array(w*h),line=walk(c)
  const stamp=(x:number,z:number,a:number,b:number,R:number,power:number,cut:number)=>{
-  const u=(x+W/2)*res-.5,v=(z+L/2)*res-.5,q=R*res
+  const u=(x+left)*res-.5,v=(z+far)*res-.5,q=R*res
   for(let j=max(0,Math.ceil(v-q));j<=min(h-1,v+q);j++)for(let i=max(0,Math.ceil(u-q));i<=min(w-1,u+q);i++){
    const f=1-((i-u)**2+(j-v)**2)/(q*q);if(f<=0)continue
    const k=j*w+i,g=f*f;often[k]+=g*power;dx[k]+=g*power*a;dz[k]+=g*power*b;hard[k]+=g*cut
@@ -64,12 +66,12 @@ function ridden(c:Course,seed:number,horses:number){
 const share=(n:number)=>1-exp(-n/3.4)
 // The same for sand, from 0 raked to 1 trodden all over, at a corner of its own grid of a quarter metre.
 export function lanes(c:Course,seed:number,horses=40){
- const {often}=ridden(c,seed,horses)
+ const {often}=ridden(c,seed,horses),{w,h}=grid(c)
  return (i:number,j:number)=>{const a=max(0,i-1),b=min(w-1,i),e=max(0,j-1)*w,f=min(h-1,j)*w;return share((often[e+a]+often[e+b]+often[f+a]+often[f+b])/4)}
 }
 // R how often, G and B which way, A how hard.
 export function treads(c:Course,seed:number,horses=40){
- const {often,dx,dz,hard}=ridden(c,seed,horses),data=new Uint8Array(w*h*4)
+ const {often,dx,dz,hard}=ridden(c,seed,horses),{w,h}=grid(c),data=new Uint8Array(w*h*4)
  for(let k=0;k<w*h;k++){
   const n=often[k],m=n?1/max(n,1e-4):0
   data[4*k]=round(255*share(n));data[4*k+1]=round(127.5+127*dx[k]*m);data[4*k+2]=round(127.5+127*dz[k]*m);data[4*k+3]=round(255*(1-exp(-hard[k]/2.6)))
@@ -82,7 +84,7 @@ export function treads(c:Course,seed:number,horses=40){
 // hoofLean is the slope of that edge.
 export const treadShader=`
  uniform sampler2D turfTread;vec2 hoofLean=vec2(0.);
- vec4 treadAt(vec2 at){return turfHalf.x>0.?textureLod(turfTread,at/(2.*turfHalf)+.5,0.):vec4(0.);}
+ vec4 treadAt(vec2 at){return turfHalf.x>0.?textureLod(turfTread,(at-vec2(0.,turfHalf.z))/(2.*turfHalf.xy)+.5,0.):vec4(0.);}
  vec4 hoofHash(vec2 c){return fract(sin(vec4(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)),dot(c,vec2(419.2,371.9)),dot(c,vec2(97.3,157.7))))*vec4(43758.5453,28001.83,31415.93,17231.17));}
  vec4 hoofAt(vec2 at,vec4 tread,float px){
   vec4 o=vec4(0.);hoofLean=vec2(0.);

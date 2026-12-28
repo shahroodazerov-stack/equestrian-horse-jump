@@ -3,7 +3,7 @@ import survey from './grounds.json'
 // A show ground set out from a survey. Sides run ahead, left, behind and
 // right of the entry gate. A stand has seats, an open side only its rail.
 export type Side={rows?:number,roof?:'canopy'|'canvas'|'timber',open?:boolean,club?:boolean,stand?:string}
-export type Ground={place:string,like:number,region:string,sides:Side[],sky:number,murk:number,flag:string,screen?:number|{x:number,y:number,z:number},footing?:number[]}
+export type Ground={place:string,like:number,region:string,sides:Side[],sky:number,murk:number,flag:string,screen?:number|{x:number,y:number,z:number},footing?:number[],real?:true}
 export type Survey={lat:number,lon:number,bearing:number,sun:number[]}
 export const surveyed=(place:string)=>(survey as unknown as Record<string,Survey>)[place]
 const open={open:true}

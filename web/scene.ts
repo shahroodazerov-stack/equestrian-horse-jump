@@ -4,7 +4,7 @@ import './view/plain'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {stops} from '../content/circuit'
 import {asHome} from '../content/home'
-import {shownIn} from '../content/small'
+import {corners as filled,floorOf,shownIn} from '../content/small'
 import {Course} from '../content/courses'
 import {joinedInstances} from './batches'
 import {relief} from './budget'
@@ -329,6 +329,6 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   steps:{get open(){return works.open},next:()=>{const from=performance.now();do works.step();while(works.open&&performance.now()-from<12)},shaders,linked:()=>linked(r),share:()=>share(r),lay,get done(){return !works.open&&!fresh&&!ready.open}},
   prepareGhost,nextGhost,showGhost,dropGhost,expectGhost(v:typeof second){second=v},card,draw:(...of:Parameters<typeof draw>)=>card.of(()=>draw(...of)),together,alone,drawTwo:(...of:Parameters<typeof drawTwo>)=>card.of(()=>drawTwo(...of)),get two(){return two},syncInstances,resize,get scale(){return scale},get scene(){works.finish();return sc},
   // What stands in the ring, as the riding takes it: hedges, tables, tubs of flowers.
-  get things():Things{works.finish();return ((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r].map(n=>Math.round(n*100)/100) as Things[number])},
+  get things():Things{works.finish();return [...((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r]),...filled(floorOf(course))].map(t=>t.map(n=>Math.round(n*100)/100) as Things[number])},
   get actor(){works.finish();return actor},get land(){works.finish();return land},rotate:crew.rotate,reset:crew.reset}
 }

@@ -24,11 +24,12 @@ export const pavilionShadow=projectPavilion()
 // entrance at positive z. Athens, Aachen and Paris share each roof projection on
 // both the footing and the moving pair. Other venues keep vertex light.
 export function projectedRoof(site:number){
- return !castsLight()&&(site===0||site===1||site===5)
+ return !castsLight()&&!stops[site].real&&(site===0||site===1||site===5)
 }
 
 export function arenaLight(site:number,night:boolean){
- if(castsLight())return ()=>1
+ // A place that is built as it is has its own roofs and lamps.
+ if(castsLight()||stops[site].real)return ()=>1
  const scene=stops[site].scene
  const {abs,cos,sin}=Math
  const edge=(x:number)=>{const k=clip(x);return k*k*(3-2*k)}

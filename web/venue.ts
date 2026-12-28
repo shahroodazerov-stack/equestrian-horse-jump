@@ -8,7 +8,8 @@ import {answers} from './answer'
 import {closeRing,openRing} from './arena/planters'
 import {borders} from './borders'
 import {clippings} from './clippings'
-import {corners,islands} from './corners'
+import {floorOf,inside} from '../content/small'
+import {corners,finishRing,islands} from './corners'
 import {skins} from './country-fence'
 import {cast,crowd,roster} from './crowd'
 import {exposed,lightVenue,photographed} from './daylit'
@@ -42,6 +43,8 @@ import {clearing,fitsIn,ownMaterials,ringOf,staysHere} from './venue/one-ring'
 import {parts} from './venue/parts'
 import {inGate,rectangle} from './venue/ring'
 import {contactShadows} from './venue/shade'
+import {realStands} from './venue/real'
+import {realCourse} from './arena/real/stage'
 import {stands} from './venue/stands'
 import {landscape} from './venue/surroundings'
 import {margin} from './verge'
@@ -67,16 +70,17 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  const light=illumination(c)
  // The ground of the ring is painted by the second core while this one builds everything else.
  const jumped=c.mode===0||c.mode===3,ask=jumped&&(home||!c.land)?groundOf(ring,performanceMode,light.sun):undefined,ground=ask&&later('ground',ask)
- const enter=home?home.enter:c.mode===0||c.mode===3?inGate(sc,ring,performanceMode):()=>{}
+ const real=realCourse(first)
+ const enter=home?home.enter:!real&&(c.mode===0||c.mode===3)?inGate(sc,ring,performanceMode):()=>{}
  const {sky,updateGround,grove,court,wild,open,crowns}=home?{...home,wild:undefined,open:undefined}:yield* landscape(sc,ring,performanceMode,photo)
  yield
- const arena=c.mode===2||home?undefined:yield* stands(sc,ring,performanceMode,cinematic,crowns),board=arena?.board??(()=>{})
+ const arena=c.mode===2||home?undefined:yield* (real?realStands:stands)(sc,ring,performanceMode,cinematic,crowns),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
  const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish(c.circuit?.site):undefined
  const roofed=['glass','hall'].includes(stops[c.circuit?.site??0].scene)
  yield
  // What belongs to the ring itself is planted first and stays.
- if(moves&&!home){openRing(sc,0,performanceMode);corners(sc,ring,performanceMode);closeRing(sc)}
+ if(moves&&!home&&!real){openRing(sc,0,performanceMode);corners(sc,ring,performanceMode);closeRing(sc)}
  const steady=moves?flora(sc,performanceMode,!roofed):undefined
  let planted:ReturnType<typeof flora>,colours:ReturnType<typeof jumpFlags>,border:string|undefined,obs:ReturnType<typeof obstacle>[]=[],others:ReturnType<typeof obstacle>[]=[],standing:T.Object3D[]=[],gathered:ReturnType<typeof gather>|undefined
  function* build():Parts<void>{
@@ -94,8 +98,8 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   const whole=wholeOf(c);others=whole===c?[]:whole.g.flatMap((g,i)=>g.k&&!c.g.includes(g)?[obstacle(sc,whole,g,i,performanceMode,skin,enamel)]:[])
   yield
   if(!home){
-   if(!moves)corners(sc,c,performanceMode)
-   islands(sc,c,performanceMode)
+   if(real)finishRing(sc,c,performanceMode)
+   else{if(!moves)corners(sc,c,performanceMode);islands(sc,c,performanceMode)}
   }
   planted=flora(sc,performanceMode,!roofed);colours=jumpFlags(sc,!roofed)
   gathered=c.mode===2?gather(sc,obs):undefined
@@ -127,8 +131,8 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  const habitats=sc.children.filter((m):m is T.InstancedMesh=>m.userData.cell===true&&m instanceof T.InstancedMesh)
  const shade=contactShadows(sc,c,!!(border||court),!!court)
  const jumping=c.mode===0||c.mode===3,guide=lane(sc,c.mode===2?(x,v)=>field(c,x,-v):undefined,c.mode===2||jumping&&!c.circuit?.sand&&!c.home?'grass':'sand')
- const turfLayer=jumping&&!court?turf(sc,(x,v)=>wet(c,x,v)):undefined
- const blades=turfLayer&&grass?lawn(sc,grass.map,grass.ground,(x,z)=>wet(c,x,-z)?0:1-.55*clip(grass.wear(x,z)*1.1),turfLayer.records,performanceMode,light.sun):open?open.blades?.(light.sun):c.mode===2?meadow(sc,c,margin(c),[],performanceMode,light.sun):home?.blades
+ const turfLayer=jumping&&!court?turf(sc,(x,v)=>wet(c,x,v)||inside(floorOf(ring),x,-v)<0):undefined
+ const blades=turfLayer&&grass?lawn(sc,grass.map,grass.ground,(x,z)=>wet(c,x,-z)||inside(floorOf(ring),x,z)<.05?0:1-.55*clip(grass.wear(x,z)*1.1),turfLayer.records,performanceMode,light.sun):open?open.blades?.(light.sun):c.mode===2?meadow(sc,c,margin(c),[],performanceMode,light.sun):home?.blades
  const spray=c.circuit?.sand&&court?sandSpray(c.circuit.site,performanceMode,c.home,sandAt(c)):undefined
  const mow=turfLayer?clippings(grass):undefined
  if(mow)fragments.name='Loose grass'
@@ -204,7 +208,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   old.drawn()
   beds.step(s[0]);turfLayer?.update(s)
   enter(s);updateGround(s);waves?.update(s[0])
-  people(s,touchdown);reply(s,touchdown)
+  people(s,touchdown);reply(s,touchdown);arena?.step?.(s)
   if(!level||s[0]<peopleFrame||s[0]-peopleFrame>=6){
    arena?.seating(s);arena?.weather?.(s[0]);peopleFrame=s[0]
   }

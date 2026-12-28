@@ -16,6 +16,7 @@ import {rollPattern} from './mowing'
 import {turfAt} from './nature/show-turf'
 import {treads} from './nature/treads'
 import type {Course} from '../content/courses'
+import {floorOf} from '../content/small'
 
 // A single map covers the entire arena. Both the floor and the
 // replacement shoe patches use the same [0,1] UVs, including at seams.
@@ -31,7 +32,7 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
  const grass=sand?undefined:sward(c,low)
  const plot=turfAt(stops[c.circuit?.site??0].place)
  const seed=seedOf(c),rake=harrow(c.circuit?.site??0),{cut}=rollPattern(c.circuit?.site??0,!!c.night)
- const {density,width,length,w,h}=sizeOf(c,low)
+ const {density,width,length,left,far,w,h}=sizeOf(c,low)
  const {data,prior}=yield* painted?painted():paintGround(groundOf(c,low,sun),court?courtTraffic():undefined,court?courtShadow(scene,sun,w,h):undefined)
  if(prior){
   const {pixels,w,h}=prior
@@ -47,11 +48,11 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
   if(court){show();return}
   const bare=stands&&data.slice()
   const paint=()=>{
-  fenceContact(scene,data,w,h)
+  fenceContact(scene,data,w,h,{wide:width,long:length,x:left,z:far})
   show()
   if(c.night&&!c.circuit?.site)bankFooting(scene,ctx)
   if(c.circuit?.site===8)bridgeFooting(scene,ctx,low)
-  ctx.save();ctx.scale(density,density);ctx.translate(45,60)
+  ctx.save();ctx.scale(density,density);ctx.translate(left,far)
   if(sand)trackWear(ctx,c,seed,sand)
   railShade(ctx,c,sun)
   function shadow(x:number,z:number,u:number,v:number,opacity:number,angle=0){
@@ -96,8 +97,8 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
  const history=rakedWear.get(mat)
  const tread=grass&&treads(c,seed)
  if(tread)mat.addEventListener('dispose',()=>tread.dispose())
- const ground={width,length,mid:court?-30:0,sand,base:paint,colour,history,
-  mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),sward:sand?undefined:{...turfAt(stops[c.circuit?.site??0].place),half:[width/2,length/2] as const,tread},sun,
+ const ground={width,length,mid:court?-30:length/2-far,sand,base:paint,colour,history,
+  mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),sward:sand?undefined:{...turfAt(stops[c.circuit?.site??0].place),half:[width/2,length/2] as const,mid:length/2-far,open:!!floorOf(c).outline,tread},sun,
   harrow:sand?new T.Vector2(rake.x,-rake.z):undefined,
   lamps:c.night&&c.mode!==1&&!!stops[c.circuit?.site??0].place}
  photographGround(mat,ground)

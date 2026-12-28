@@ -1,0 +1,35 @@
+// What a place gets that builds its whole ring itself, and what it gives back. Such a place has
+// `real:true` in content/circuit.ts or content/grounds.ts and a `whole` in its settings
+// (web/arena/places.ts). Then nothing that is the same everywhere is built there: no standard rail,
+// boards, stands, masts, gate, village, garden or hall. What is left to the game are the lawn or the
+// sand, the fences of the course with their plants, the survey behind it all, the sky, the crowd in
+// the seats that the place reports, and the light. See web/venue/real.ts.
+import type * as T from 'three'
+import type {Course} from '../../../content/courses'
+import {stops} from '../../../content/circuit'
+import type {Floor} from '../../../content/small'
+import type {Bay,Patron} from '../../terrace'
+export type Stage={
+ sc:T.Scene,
+ // Everything that stands still goes in here. It throws the shadow of the arena, and light bounces from it.
+ root:T.Group,
+ c:Course,site:number,floor:Floor,
+ // Performance, and the full picture of Cinematic.
+ low:boolean,rich:boolean,
+ night:boolean,evening:boolean,sun:T.Vector3,
+ // Who stands or sits anywhere, the shells of single seats [x, y, z, 1, 1, 1, colour, turn], and
+ // blocks of the public that wave flags. All in metres of the world.
+ guests:Patron[],chairs:number[][],bays:Bay[]
+}
+// A screen: middle, which way it faces (0 looks to +z) and its size. The first shows the class, the others the same.
+export type Wall={x:number,y:number,z:number,yaw:number,w:number,h:number}
+export type Built={
+ screens?:Wall[],
+ // Once for every picture with the state of the ride, and once a twentieth of a second with the tick.
+ step?:(s:Float32Array)=>void,seldom?:(tick:number)=>void,
+ // What stands fixed inside the ring and a horse goes round: x, z, radius, height.
+ things?:{x:number,z:number,r:number,h:number}[]
+}
+export type Whole=(s:Stage)=>Built|void|Generator<undefined,Built|void,undefined>
+export const isReal=(site?:number)=>site!==undefined&&!!stops[site]?.real
+export const realCourse=(c:Course)=>c.mode!==1&&c.mode!==2&&!c.home&&isReal(c.circuit?.site)
