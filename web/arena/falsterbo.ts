@@ -18,7 +18,7 @@ import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import type {Stage} from './real/stage'
 import {flags,screenFrame,type Pole} from './real/truss'
-import {aside,outlineOf,slabs,under,yard,type Lid} from './real/yard'
+import {atHome,aside,outlineOf,slabs,under,yard,type Lid} from './real/yard'
 import {boardsAt} from './sponsors'
 import {ease,mound,turfed} from './sward'
 import {paint} from './surfaces'
@@ -134,6 +134,9 @@ function clockHouse(k:Work,s:Stage){
  const T=t.at(0,0,-r);b.pipe(paint('steel',0x24272a),[[T[0],T[1]+5.1,T[2]],[T[0],T[1]+6.0,T[2]]],.02,4);b.turn(paint('steel',0x24272a),T[0],T[2],[[0,T[1]+5.35],[.07,T[1]+5.42],[0,T[1]+5.5]],6)
  // The end at the gate has two floors: a bar behind a green beam, over it a balcony where they watch who comes in.
  const g=new Face(b,-27.6,0,62.6,PI),w=4.2;g.boards(W,-w,w,4.9,8.0,-1.8,low?1:.17);g.box(paint('glass',0x2f3a3f),-1.9,1.9,4.95,7.2,-1.79,-1.75,'b');for(const u of [-1.9,0,1.9])g.box(W,u-.05,u+.05,4.95,7.2,-1.76,-1.70,'b');g.box(worn(),-w,w,3.45,3.62,-2.4,.55,'');for(let v_=3.62;v_<4.5;v_+=.24)g.box(worn(),-w,w,v_+.02,v_+.23,.50,.55,'');g.box(paint('glass',0x7c8d90),-w,w,4.55,5.0,.50,.53,'b');g.box(green(),-w-.05,w+.05,3.05,3.46,.40,.58,'');for(const u of [-w+.1,-1.4,1.4,w-.1])g.box(W,u-.09,u+.09,0,3.1,.32,.50,'b')
+ // Our own badge in the place of the real one: a dark round shield with a shoe, on a white plate that was screwed on later.
+ {const f=g,o=-1.77;f.box(board(),2.35,3.75,5.55,7.35,-1.8,o,'');sign(k,f,'badge of the show',2.38,3.72,5.58,7.32,o+.012,(c,w,h)=>{fill(c,w,h,'#efeee8');const x=w/2,y=h*.52,R=w*.36;c.fillStyle='#22304e';c.beginPath();c.arc(x,y,R,0,7);c.fill();c.strokeStyle='#b9a36a';c.lineWidth=w*.018;for(const t of [.95,.70]){c.beginPath();c.arc(x,y,R*t,0,7);c.stroke()}
+  c.strokeStyle='#e9e6da';c.lineWidth=w*.045;c.beginPath();c.moveTo(x-R*.26,y+R*.42);c.bezierCurveTo(x-R*.72,y-R*.66,x+R*.72,y-R*.66,x+R*.26,y+R*.42);c.stroke();word(c,'FALSTERBO',x,h*.085,h*.10,'#22304e',serif,'600',.12);word(c,'HORSE SHOW',x,h*.945,h*.085,'#22304e',serif,'500',.1)},90)}
  g.box(paint('timber',0x25282a),-w,w,0,3.1,-3.0,-2.9,'b');g.box(paint('timber',0x4a3527),-w+.4,w-.8,0,1.12,-1.9,-1.4,'b');g.box(paint('timber',0xd9d3c4),-w+.3,w-.7,1.12,1.17,-2.0,-1.3,'');sign(k,g,'bar at the gate',-1.6,1.6,2.45,2.9,-1.2,(c,W_,H)=>{fill(c,W_,H,'#20382b');word(c,'RYTTARBAREN',W_/2,H*.55,H*.62,'#d8c99a',serif,'500',.08)},70);for(const e of [-1,1])g.box(W,e*w-.08,e*w+.08,0,8.0,-5,.3,'b');b.quad(felt,g.at(-w-.3,8.0,-1.3),g.at(w+.3,8.0,-1.3),g.at(w+.3,8.9,-5),g.at(-w-.3,8.9,-5));void dark
  for(let i=0;i<(low?5:12);i++){const q=(j:number)=>lot([i,j,192]);k.person(...g.at(-w+.5+(2*w-1)*q(1),3.64,-.1-1.2*q(2)),q(3)<.3,PI+1.2*(q(4)-.5),'loge')}for(let i=0;i<4;i++)k.person(...g.at(-w+1+2*i,.05,-2.3),false,PI,'waiter')
  // Whoever has a drink stands at the rail with it, two and three deep, as near to the arch as the stewards let them.
@@ -150,7 +153,9 @@ function gate(k:Work){
    sign(k,f,'WELCOME',u-.26*q,u+.26*q,.42*q,H-.72*q,.012,(c,w,h)=>{fill(c,w,h,'#efeee8');'WELCOME'.split('').forEach((l,i)=>word(c,l,w/2,h*(.07+.143*i),h*.125,'#23252b',serif,'500',0))},110)
    sign(k,f,'shoe',u-.21*q,u+.21*q,H-.62*q,H-.14*q,.012,(c,w,h)=>{fill(c,w,h,'#efeee8');c.strokeStyle='#2b3550';c.lineWidth=w*.12;c.beginPath();c.moveTo(w*.30,h*.84);c.bezierCurveTo(w*.02,h*.10,w*.98,h*.10,w*.70,h*.84);c.stroke();c.fillStyle='#efeee8';for(let i=0;i<7;i++){const a=-2.6+i*.73;c.beginPath();c.arc(w*(.5+.31*cos(a)),h*(.52+.32*sin(a)),w*.018,0,7);c.fill()}},110)}
   for(let i=0;i<m;i++){const a=PI*i/m,c=PI*(i+1)/m;k.print.quad(at(a,r,-.12),at(a,R,-.12),at(c,R,-.12),at(c,r,-.12),k.print.face('bow',16,16,(p,w,h)=>fill(p,w,h,'#f3f2ed')));b.quad(W,at(c,r,-.12-.5*q),at(c,R,-.12-.5*q),at(a,R,-.12-.5*q),at(a,r,-.12-.5*q));b.quad(W,at(a,R,-.12),at(a,R,-.12-.5*q),at(c,R,-.12-.5*q),at(c,R,-.12));b.quad(W,at(a,r,-.12-.5*q),at(a,r,-.12),at(c,r,-.12),at(c,r,-.12-.5*q))}
-  const text='FALSTERBO HORSE SHOW',e=(r+R)/2;for(let i=0;i<text.length;i++){if(text[i]===' ')continue;const a=PI*(.085+.83*i/(text.length-1)),s_=.31*q,s0=min(s_,.5*PI*.83/(text.length-1)*e*.99),c=at(a,e,-.105),x=(u:number,v:number):P3=>{const du=-cos(a),dv=sin(a),p=f.way(dv*u+du*v,-du*u+dv*v,0);return [c[0]+p[0],c[1]+p[1],c[2]+p[2]]};k.print.quad(x(-s0,-s_),x(s0,-s_),x(s0,s_),x(-s0,s_),k.print.face('bow '+text[i],round(128*s0/s_),128,(p,w,h)=>{fill(p,w,h,'#f3f2ed');word(p,text[i],w/2,h*.55,h*.98,'#18233f',serif,'600',0)}))}
+  // The letters are half as high as the white band and stand on its upper two thirds, each one cut to the curve.
+  const text='FALSTERBO HORSE SHOW',a0=PI*.185,step_=PI*.63/(text.length-1),e=(r+R)/2,s_=.30*q;text.split('').forEach((l,i)=>{if(l===' ')return
+   const a=a0+step_*i,w_=min(step_/2,s_/e);k.print.quad(at(a-w_,r+.12*q,-.105),at(a+w_,r+.12*q,-.105),at(a+w_,R-.12*q,-.105),at(a-w_,R-.12*q,-.105),k.print.face('bow '+l,round(128*w_*e/(.24*q)),128,(p,w,h)=>{fill(p,w,h,'#f3f2ed');word(p,l,w/2,h*.55,h*.86,'#2a3145',serif,'500',0)}))})
  }
  // White rails lead from the ring where they warm up to the arch, and the groom stands where they end.
  timberRail(k,[[-39.6,61.3],[-42.6,66],[-45.0,72.6],[-46.2,80]],2.1,[.55,1.10],1.2);timberRail(k,[[-32.2,63.0],[-35.8,68.8],[-38.4,75],[-39.6,81.6]],2.1,[.55,1.10],1.2)
@@ -232,7 +237,8 @@ function atWork(k:Work,s:Stage,G:Put[]){
  speaker(k,G,...at(-41.5,-47,1.0),2.2);speaker(k,G,...at(43.6,24,1.1),2.2);tap(G,-43.0,4.6,1.2);cable(k,[[-39.9,-38.6],[-41.0,-36],[-41.1,-20],[-41.2,3]],{r:.012,seed:5})
  G.push({kind:'ambulance',x:37.2,z:57.4,yaw:-2.55},{kind:'golf',x:33.6,z:62.2,yaw:.9},{kind:'quad',x:-32.6,z:-73.6,yaw:.4},{kind:'barrow',x:-36.0,z:-65.4,yaw:2.2},{kind:'cone',x:35.2,z:59.4,yaw:1},{kind:'cone',x:-39.0,z:61.8,yaw:2})
 }
-function* whole(s:Stage){
+function* whole(asked:Stage){
+ const s=atHome(asked,18)
  const lids:Lid[]=[{x:52.2,z:-6.5,w:12.6,d:51.6,y:6.9},{x:36.3,z:-74,w:9,d:11,y:6.9},{x:46.6,z:-69,w:11,d:10,y:6.9},{x:-48.4,z:26.8,w:14.4,d:38.4,y:7.6},{x:-64.8,z:-29.6,w:17,d:66,y:6},{x:-27.6,z:66,w:8.4,d:6,y:3.2}],open=under(lids),f=s.floor
  const base=yard(s,181,open);ground(base.k,s);
  // The rail goes round the grass and stops at the arch. The boards hang on its lower half.

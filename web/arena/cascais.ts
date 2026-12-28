@@ -21,7 +21,7 @@ import {backstage,cable,crewCorner,edge,gear,lift,mike,press,remote,speaker,stew
 import type {Stage} from './real/stage'
 import {litRoof,litWall} from './real/uplight'
 import {flags,lampBar,lenses,scaffoldStand,tower,truss,type Lens,type Pole} from './real/truss'
-import {flat,outlineOf,slabs,under,yard,type Lid} from './real/yard'
+import {atHome,flat,outlineOf,slabs,under,yard,type Lid} from './real/yard'
 import {boardsAt,houseOf,letter} from './sponsors'
 import {paint} from './surfaces'
 
@@ -227,7 +227,8 @@ function atWork(k:Work,s:Stage,G:Put[]){
  cable(k,[[-35.9,-1.2],[-36.0,-12],[-35.7,-22],[-35.0,-28.6]],{y:.02,r:.012,seed:4});cable(k,[[33.0,16.6],[34.1,14],[34.2,8]],{y:.03,r:.010,seed:7})
  G.push({kind:'ambulance',x:33.2,z:61.2,yaw:-1.95},{kind:'golf',x:25.6,z:61.6,yaw:-1.6},{kind:'quad',x:21.6,z:62.6,yaw:2.2},{kind:'cone',x:21.0,z:60.9,yaw:1},{kind:'cone',x:11.0,z:61.6,yaw:2},{kind:'barrow',x:-29.6,z:38.0,yaw:.5})
 }
-function* whole(s:Stage){
+function* whole(asked:Stage){
+ const s=atHome(asked,29)
  const lens:Lens[]=[],lids:Lid[]=[{x:45,z:8.6,w:20,d:68.6,y:6.3},{x:14.8,z:62.8,w:11,d:3.4,y:5.8}],open=under(lids),f=s.floor
  const base=yard(s,291,open);ground(base.k,s);planter(base.k,f);base.end();yield
  for(const i of [0,1]){const y=yard(s,292+i,open);stand(y.k,s,i);y.end();yield}

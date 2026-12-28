@@ -35,7 +35,7 @@ const dresses:Record<string,Dress>={
  // Barcelona and Vejer under an autumn sun: navy, black and jeans in every other seat, white shirts between them, and red, coral and mustard in every row.
  costa:{most:[navy,ink,denim,chalk,coal,stone,navy,sky],some:[chalk,linen,blush,wine,olive,royal,powder,cream,grey],rare:[red,tomato,mustard,fuchsia,teal,coral],share:[.52,.39,.09],white:.28},
  // Cascais on the last evening of September: from the ring the stand is dark, with white shirts and bare arms in it, and one red dress to a row.
- lusa:{most:[ink,navy,coal,denim,ink,navy,chalk,grey],some:[chalk,powder,blush,stone,wine,olive,sky,bark],rare:[red,coral,mustard,teal,royal,fuchsia],share:[.60,.33,.07],white:.23},
+ lusa:{most:[ink,navy,chalk,denim,coal,powder,chalk,grey],some:[chalk,sky,blush,stone,wine,olive,denim,bark],rare:[red,coral,mustard,red,royal,fuchsia],share:[.52,.36,.12],white:.31},
  alps:{most:[navy,ink,coal,olive,denim,bark,grey],some:[chalk,wine,bottle,sand,steel,stone,cream],rare:[red,mustard,sun,teal,fuchsia],share:[.635,.32,.045],white:.10},
  gulf:{most:[ink,stone,navy,sand,linen],some:[chalk,linen,chalk,sand,steel,cream],rare:[teal,rust,mustard],share:[.52,.44,.04],white:.26},
  prairie:{most:[denim,steel,navy,stone,grey,denim,bark],some:[chalk,sand,sky,red,straw,powder,olive],rare:[red,rust,sun,royal,aqua],share:[.54,.40,.06],white:.22},
@@ -122,7 +122,7 @@ const places:Record<string,Place>={
  stockholm:{dress:'sverige',scarf:scarves.sverige,cool:1.4,draw:.90,flags:.7},stgallen:{dress:'alps',scarf:scarves.swiss,cool:1.3,draw:.92,flags:.6},rotterdam:{dress:'oranje',scarf:scarves.oranje,cool:1.3,draw:.93,flags:.7,heart:1.1},falsterbo:{dress:'skane',cool:.35,draw:.94,flags:1,clubs:0},
  wellington:{dress:'palm',lid:.34,cool:.6,draw:.74,clubs:0,heart:.9},miami:{dress:'gulls',lid:.36,dark:.55,cool:.05,draw:.72,brim:.15,clubs:0},newyork:{dress:'harbor',flags:.6,lid:.36,cool:.3,draw:.64,who:{b:.12,a:.10},clubs:0,heart:1.05},mexico:{dress:'campo',lid:.30,dark:.94,scarf:{...scarves.mexico,share:.03},cool:.4,draw:.94,brim:.35,clubs:0,flags:1,heart:1.2,ola:true},rio:{dress:'lagoa',flags:.8,lid:.34,dark:.80,cool:.2,draw:.62,who:{b:.22},clubs:0,heart:1.1},
  shanghai:{dress:'asia',scarf:scarves.china,cool:1.3,draw:.88,who:{a:.86,b:.01},flags:.6,heart:.86},tokyo:{dress:'asia',scarf:scarves.nippon,cool:2.5,draw:.86,who:{a:.92,b:.01},flags:.4,heart:.74},sydney:{dress:'harbourside',scarf:scarves.gold,cool:.9,draw:.82,brim:.5,flags:.5,heart:1.05},alula:{dress:'gulf',cool:1.5,draw:.74,who:{g:.58,b:.10},flags:.5,heart:.78},
- ramatuelle:{dress:'riviera',dark:.62,flags:0,cool:.1,draw:.82,brim:.4,lid:.36,clubs:0},cascais:{dress:'lusa',dark:.93,flags:0,scarf:scarves.portugal,cool:.7,draw:.97,lid:.34,clubs:0},vejer:{dress:'costa',dark:.88,cool:.8,draw:.80,brim:.3,lid:.34,clubs:0},barcelona:{dress:'costa',dark:.88,scarf:scarves.catalunya,cool:.9,draw:.95,lid:.36,clubs:0}
+ ramatuelle:{dress:'riviera',dark:.62,flags:0,cool:.1,draw:.82,brim:.4,lid:.36,clubs:0},cascais:{dress:'lusa',dark:.82,flags:0,scarf:scarves.portugal,cool:.7,draw:.97,lid:.34,clubs:0},vejer:{dress:'costa',dark:.88,cool:.8,draw:.80,brim:.3,lid:.34,clubs:0},barcelona:{dress:'costa',dark:.88,scarf:scarves.catalunya,cool:.9,draw:.95,lid:.36,clubs:0}
 }
 // The countryside: rain jackets and tweed in Burghley in October, shirts under the pines of Lazio.
 const fields:Record<string,Place>={
