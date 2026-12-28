@@ -12,6 +12,7 @@ import type {Work} from './parts'
 import type {Setting} from './places'
 import {barrier,facing,lorry} from './real/bits'
 import {cars,lane} from './real/cars'
+import {pavement} from './real/edge'
 import {garden} from './real/hedge'
 import {vehicles} from './real/vehicles'
 import {group} from '../mesh'
@@ -22,6 +23,7 @@ import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import {today,type Stage} from './real/stage'
 import {flags,scaffoldStand,type Pole} from './real/truss'
+import {waters} from './real/water'
 import {atHome,aside,slabs,under,yard,type Lid} from './real/yard'
 import {boardsAt} from './sponsors'
 import {mound,turfed} from './sward'
@@ -137,8 +139,11 @@ function fence(k:Work,pts:readonly (readonly [number,number])[]){
 // Two ditches, four and a half metres long, lined with blue. A hedge at each end leads the horse in. White poles lie over one of them, and
 // beside the other lean five white staves that somebody once made for a derby.
 const ditches=[[19.4,-26.8,0],[-6.6,-8.2,.70]] as const
-function ditch(k:Work,x:number,z:number,yaw:number,staves:boolean){
- const {b,low}=k,f=new Face(b,x,0,z,yaw),B=paint('fibre',0x5f93b8),E=paint('timber',0xeeeeea);f.box(paint('glass',0x4f7f9c),-2.3,2.3,.015,.03,-1.7,1.7,'b');f.box(B,-2.4,2.4,.0,.045,1.7,1.95,'b');f.box(B,-2.4,2.4,.0,.045,-1.95,-1.7,'b')
+function ditch(k:Work,wet:ReturnType<typeof waters>,x:number,z:number,yaw:number,staves:boolean){
+ const {b,low}=k,f=new Face(b,x,0,z,yaw),E=paint('timber',0xeeeeea),r=(j:number)=>lot([round(x*3),j,346])
+ // The lawn has worn down to the earth along its edge, the blue liner is folded over the lip, and it is as full as the last rain left it.
+ const shore=(w:number,d:number,rag:number,n:number,s:number):Corner[]=>Array.from({length:n},(_,i)=>{const a=2*PI*i/n,c=cos(a),e=sin(a),q=(Math.abs(c)**7+Math.abs(e)**7)**(-1/7),m=1+rag*(r(i+s)-.5),p=f.at(w*c*q*m,0,d*e*q*m);return [p[0],p[2]]})
+ pavement(k,shore(2.43,1.85,.09,38,1),'render',0x62563c,.012);pavement(k,shore(2.31,1.73,.03,30,50),'fibre',0x43708c,.020);wet.lay(shore(2.20,1.62,.03,22,90),{bed:'blue',tone:[.092,.200,.268],depth:.34,slope:.62,y:.026,wind:.6,near:11})
  for(const e of [-1,1]){for(let i=0;i<3;i++)f.box(E,e*2.1-.12,e*2.1+.12,.12+.30*i,.24+.30*i,-.45,.45,'');f.box(E,e*2.1-.07,e*2.1+.07,0,1.0,-.40,-.28,'b');f.box(E,e*2.1-.07,e*2.1+.07,0,1.0,.28,.40,'b')}
  b.bar(E,f.at(-2.0,.62,0),f.at(2.0,.62,0),.10,.10);b.bar(paint('timber',0x5aa4cf),f.at(-1.0,.62,.003),f.at(-.4,.62,.003),.104,.104);b.bar(paint('timber',0x5aa4cf),f.at(.5,.62,.003),f.at(1.1,.62,.003),.104,.104);b.bar(E,f.at(-2.0,.30,.12),f.at(2.0,.30,.12),.10,.10)
  if(staves)for(let i=0;i<(low?3:5);i++){const u=-5.0-.42*i,t=.10*i-.12;b.bar(E,f.at(u,0,-.7+.3*i),f.at(u-.5-t*2,3.0+.28*((i*3)%4),-.5+.24*i),.09,.09)}
@@ -146,7 +151,9 @@ function ditch(k:Work,x:number,z:number,yaw:number,staves:boolean){
 function hedges(s:Stage){
  const L:Hedge[]=[]
  // Those four one rides past at arm's length: they have real twigs, old wood below and shoots of this month on top.
- const near=garden(30,s.low,30);for(const [i,[x,z,yaw]] of ditches.entries())for(const e of [-1,1]){const r=(j:number)=>lot([i,e,j+30]),p=(u:number,w=0)=>[x+u*cos(yaw)+w*sin(yaw),z-u*sin(yaw)+w*cos(yaw)] as const,line=[0,.45,.9,1.35,1.8].map((u,j)=>[...p(e*(2.55+u),.05*(r(j)-.5)),0,1.42+.12*r(j+5),1.08+.10*r(j+10)] as const);near.bank(line,{loose:1.1,tint:0xc3cfa6})}near.end(s.root)
+ const near=garden(30,s.low,30);for(const [i,[x,z,yaw]] of ditches.entries())for(const e of [-1,1]){const r=(j:number)=>lot([i,e,j+30]),p=(u:number,w=0)=>[x+u*cos(yaw)+w*sin(yaw),z-u*sin(yaw)+w*cos(yaw)] as const,line=[0,.45,.9,1.35,1.8].map((u,j)=>[...p(e*(2.55+u),.05*(r(j)-.5)),0,1.42+.12*r(j+5),1.08+.10*r(j+10)] as const);near.bank(line,{loose:1.5,tint:0xe9efcb,heart:0x66793a,soft:.26})
+  // The mower does not reach its foot.
+  for(let j=0;j<(s.low?0:26);j++){const a=2*PI*j/26,w=e*3.45+1.12*cos(a),q=p(w,.66*Math.sign(sin(a))*Math.abs(sin(a))**.5);near.l.tuft('grass',q[0],0,q[1],.20,.10+.10*lot([j,i,e+40]),2,{ao:.85})}}near.end(s.root)
  // The low one on the right, clipped on Fridays, and the tall one on the left, which nobody can reach any more.
  L.push([38.75,-74,37.95,-21,0,1.30,.85],[37.75,41,37.5,60,0,1.30,.85],[37.4,62,37.4,92,0,1.6,1.0],[-36.9,37,-29.4,48.4,0,1.2,.8],[-29.4,48.4,-21,58.6,0,1.2,.8],[-43.0,-103,-43.0,-93.6,0,3.9,1.9],[-43.4,-75.6,-43.1,30,0,3.9,1.9],[-43.1,33.6,-43.1,94,0,3.8,1.9],[36.7,-86.4,39.6,-80,0,2.6,2.2])
  hedgerow(aside(s),L,s.low)
@@ -204,7 +211,7 @@ function* whole(asked:Stage){
  const far=yard(s,354,open);tents(far.k);far.end();yield
  const left=yard(s,355,open);leftSide(left.k,s);const wind=flags(s,left.k,poles(),{wind:.5,force:1.15});left.end();yield
  const back=yard(s,356,open);stables(back.k);loaf(back.k);house(back.k.b);for(const [x,z,yaw,c,q] of [[-25,-138,1.4,0xe9e8e2,0x24457f],[-17,-137,1.45,0x2b3038,0x2b3038],[70,-100,1.2,0xe7e6e0,0x7a1f26]] as const)lorry(back.k,x,0,z,yaw,c,q);back.end();yield
- const in_=yard(s,357,open);gate(in_.k);ditches.forEach(([x,z,yaw],i)=>ditch(in_.k,x,z,yaw,i===1));in_.end();yield
+ const in_=yard(s,357,open),wet=waters(s);gate(in_.k);ditches.forEach(([x,z,yaw],i)=>ditch(in_.k,wet,x,z,yaw,i===1));in_.end();yield
  const work=yard(s,359,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  // The two on show stand where the horse goes by at ten metres.
  vehicles(group(s.root),[{kind:'SUV',x:-33.6,y:.04,z:-11.6,yaw:PI/2-.5,paint:0xe9e9e4,dust:.08},{kind:'Hatchback',x:-33.4,y:.04,z:11.4,yaw:PI/2+.45,paint:0x8c1f1c,dust:.05}],{low:s.low})
@@ -213,7 +220,7 @@ function* whole(asked:Stage){
  ribbon(s,b.k.b,f,{panels:marks(s),foot:.05,h:1.0,out:.14,glow:0,back:0xdcdad2,cap:0xeeede7,runs:[
   {from:p(-38.5,-11),to:p(-38.5,-75),show:[0,1,3,0,2,1,6]},{from:p(-38.5,-94),to:p(-38.5,-108),show:[5,0]},{from:p(-38,-108.8),to:p(-16,-104.6),show:[1,1,0,4]},{from:p(-15,-104.3),to:p(12,-96.2),show:[6,2,0,1,5]},{from:p(13,-95.8),to:p(35.4,-89.6),show:[3,0,4]},
   {from:p(37.4,-74),to:p(36.6,-20.5),show:[1,0,5,2,6,0,3]},{from:p(35.6,-13.6),to:p(35.6,37.6),show:[0,1,4,0,3,1]},{from:p(36.3,48),to:p(36.1,59.6),show:[2,6]},{from:p(35.6,60),to:p(-12.4,60),show:[1,3,0,6,2,0,5]},{from:p(-20,59.4),to:p(-35.6,38.4),show:[0,1]},{from:p(-35.9,36),to:p(-36.4,13),show:[4,1,0]}]});b.end()
- return {screens:[{x:wall.x+.02,y:wall.v+wall.h/2,z:wall.z,yaw:PI/2,w:wall.w,h:wall.h}],seldom:(t:number)=>wind(t/60),things:[...(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7})),...ditches.map(([x,z])=>({x,z,r:4.4,h:1.1})),{x:13.2,z:-23,r:.5,h:7},{x:-3.9,z:50.8,r:.5,h:12},{x:-2.5,z:54.6,r:.5,h:12},{x:13.4,z:53.4,r:1.6,h:9},{x:15.4,z:55.4,r:1.5,h:8}]}
+ return {screens:[{x:wall.x+.02,y:wall.v+wall.h/2,z:wall.z,yaw:PI/2,w:wall.w,h:wall.h}],seldom:(t:number)=>wind(t/60),step:wet.step,things:[...(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7})),...ditches.map(([x,z])=>({x,z,r:4.4,h:1.1})),{x:13.2,z:-23,r:.5,h:7},{x:-3.9,z:50.8,r:.5,h:12},{x:-2.5,z:54.6,r:.5,h:12},{x:13.4,z:53.4,r:1.6,h:9},{x:15.4,z:55.4,r:1.5,h:8}]}
 }
 // ---------------------------------------------------------------- what grows
 function growth():Plant[]{
