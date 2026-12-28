@@ -78,7 +78,7 @@ Shown Course::shown(i32 k)const{
  const auto at=[&](i32 b)->const Body&{const Body&o=W.body[b];if(o.role==Role::Free&&o.nest==none)s.moves=1;return o;};
  // The other hand: z turns round, and with it every turn that is not about z.
  for(i32 i=0;i<s.rail;i++){const Pose&p=at(Y.rail[i].body).at;s.pose[i].p={p.p.x,p.p.y,-p.p.z};s.pose[i].q={-p.q.x,-p.q.y,p.q.z,p.q.w};}
- for(i32 i=0;i<least(Y.h->stands,Shown::wings);i++){const V3 u=turn(at(Y.stand[i].body).at.q,{0,1,0});s.wing[i]={-u.z,u.y};}
+ for(i32 i=0;i<least(Y.h->stands,Shown::wings);i++){const Pose&p=at(Y.stand[i].body).at;const V3 d=p.p-Y.fence[0].plan.stand[i].at;s.wing[i].by={d.x,d.y,-d.z};s.wing[i].q={-p.q.x,-p.q.y,p.q.z,p.q.w};}
  for(i32 i=0;i<Y.h->blocks;i++)at(Y.block[i]);
  for(i32 i=0;i<Y.h->saids&&s.knock<Shown::knocks;i++){
   const Said&q=Y.said[i];if(q.what<0)continue;const i32 with=q.with>=0?q.with:q.with<=WithLeg?30+WithLeg-q.with:q.with==WithGround?20:q.with==WithCup?21:q.with==WithStand?22:23;

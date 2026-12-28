@@ -231,7 +231,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   if(sockets)range=socketRange(o.geometry,sockets)
  }
  for(const {rail,level,rest} of order){rail.userData.jumpingPole=true;rail.userData.level=level;if(rest)rail.userData.rest=[rail.position.clone(),rest];else rail.rotation.order='YZX'}
- const drops=parts.map((_,j)=>fall(g,j)),rock=k===1&&!low?rocking(local,i,g.w,g.l,Math.max(home?.update?2:1.55,g.h+.44)):undefined,lean=k===1&&!low?rockWings(local,i,g.l):undefined
+ const drops=parts.map((_,j)=>fall(g,j)),rock=k===1&&!low?rocking(local,i,g.w,g.l,Math.max(home?.update?2:1.55,g.h+.44)):undefined,lean=k===1&&!low?rockWings(local,i,g.w,g.l):undefined
  return {local,parts,pool,ford,range,update:(s:Float32Array,cam=0,rails?:Rails)=>{
   pool?.draw(s[0])
   wind?.(s[0])

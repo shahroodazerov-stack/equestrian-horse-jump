@@ -24,7 +24,7 @@ import {planOf,type FencePlan} from './physics/plan'
 const {abs,hypot,max,min}=Math
 // flat: a plank or a gate comes down there and no pole. mass in kg.
 type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean,flat?:boolean,mass?:number}
-type Part={start:number,down:number,rail:number,frames:Float32Array[],wings:(readonly number[])[],sounds:Sound[],knocks:{tick:number,k:Knock}[],still:boolean}
+type Part={start:number,down:number,rail:number,frames:Float32Array[],wings:ArrayLike<number>[],sounds:Sound[],knocks:{tick:number,k:Knock}[],still:boolean}
 export type Pose={x:number,y:number,z:number,q:[number,number,number,number],moving:boolean}
 export type Motion={sounds:Sound[],duration:number}
 // A pole that is given a blow: by a leg, by its cup as it drops back into it, or, once it is
@@ -196,9 +196,19 @@ export class Rails{
   }
   return list
  }
+ // From riding 36 on: how far wing `which` has slid from where it was put, and how it is turned from standing. Seven numbers,
+ // or none where it was never touched.
+ stand(i:number,which:number,tick:number):number[]|undefined{
+  const parts=this.written?this.told.get(i):undefined;if(!parts)return
+  let j=parts.length-1;while(j>=0&&parts[j].start>tick+1e-6)j--
+  const w=parts[j]?.wings;if(!w?.length)return
+  const t=max(0,tick-parts[j].start),n=min(Math.floor(t),w.length-1),a=w[n],b=w[min(n+1,w.length-1)],k=min(1,t-n),o=7*which
+  return Array.from({length:7},(_,m)=>a[o+m]+(b[o+m]-a[o+m])*k)
+ }
  // How far a wing leans the way the horse goes, radians. 0 left and 1 right of the front,
- // 2 and 3 of the back plane.
+ // 2 and 3 of the back plane. Up to riding 35.
  wing(i:number,which:number,tick:number){
+  if(this.written)return 0
   const parts=this.told.get(i);if(!parts)return 0
   let j=parts.length-1;while(j>=0&&parts[j].start>tick)j--
   const w=parts[j]?.wings,t=tick-(parts[j]?.start??0),n=Math.floor(t);if(!w||n+1>=w.length)return 0

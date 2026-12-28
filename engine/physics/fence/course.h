@@ -41,7 +41,7 @@ struct Shown{
  static constexpr i32 rails=FencePlan::rails,wings=4,knocks=32;
  i32 gate,ticks,rail,moves,knock;         // gate -1: nobody is at a fence here. ticks: since it was begun, 1 in the first one. moves: 1 as long as a pole, a wing or a block is not at rest
  struct{V3 p;Quat q;}pose[rails];         // where its middle is, and how it is turned from lying along x
- struct{f32 lean,up;}wing[wings];         // left and right of the front, then of the back: how far its top is ahead of its foot, and above it, for a wing one metre high
+ struct{V3 by;Quat q;}wing[wings];        // left and right of the front, then of the back: how far its foot has slid from where it was put, and how it is turned from standing
  struct{f32 x,z,speed,kg;i32 what,with;}met[knocks];// with: another rail, 20 the ground, 21 a cup, 22 a wing, 23 a wall, from 30 on a leg
 };
 struct Course{

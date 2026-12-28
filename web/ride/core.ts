@@ -70,8 +70,9 @@ export function felt(h:Ridden){
 }
 const wordsPerEvent=12
 // A fence that he is at, as the engine has it after a tick: `Shown` in engine/physics/fence/course.h. x to the right of the
-// jump, y up, z the way he goes. `frames` seven numbers for each rail, `wings` how far each one leans his way, in radians.
-export type Shown={gate:number,ticks:number,moves:boolean,frames:Float32Array,wings:readonly number[],knocks:Knock[]}
+// jump, y up, z the way he goes. `frames` seven numbers for each rail, `wings` seven for each: how far
+// its foot has slid, and how it is turned from standing.
+export type Shown={gate:number,ticks:number,moves:boolean,frames:Float32Array,wings:Float32Array,knocks:Knock[]}
 const shownRails=12,shownWings=4,places=2
 const reader=new TextDecoder()
 // The part of a long list of things that he has before him, in the memory of the ride. Which ones these are hangs on nothing
@@ -202,8 +203,8 @@ export class Core{
   const all:Shown[]=[],f=new Float32Array(this.mem),n=new Int32Array(this.mem)
   for(let k=0;k<places;k++){
    const a=this.a.sim_shown(k)/4,[gate,ticks,rails,moves,knocks]=n.subarray(a,a+5);if(gate<0)continue
-   const w=a+5+7*shownRails,m=w+2*shownWings
-   all.push({gate,ticks,moves:!!moves,frames:f.slice(a+5,a+5+7*rails),wings:[0,1,2,3].map(i=>Math.atan2(f[w+2*i],f[w+2*i+1])),
+   const w=a+5+7*shownRails,m=w+7*shownWings
+   all.push({gate,ticks,moves:!!moves,frames:f.slice(a+5,a+5+7*rails),wings:f.slice(w,m),
     knocks:Array.from({length:knocks},(_,i)=>{const b=m+6*i;return {x:f[b],z:f[b+1],speed:f[b+2],mass:f[b+3],what:n[b+4],with:n[b+5]}})})
   }
   return all
