@@ -6,8 +6,8 @@ import {engineFlaps,type EngineFlaps} from '../engine/flaps'
 export type Flies={home:Matrix4,t:number,drawn:readonly [number,number],wind?:readonly [number,number]}
 export type Skirted={off:readonly [number,number],side:readonly [number,number]}
 const none=[0,0] as const
-// Put to false by whoever wants them where the formulas have them, to compare two coats in the same pose.
-export const byWeight={skirts:true}
+// Put to false by whoever wants skirts, tails and the loose end of the reins where the formulas have them, to compare two in the same pose.
+export const byWeight={loose:true}
 export function skirtsOf(){
  let made:EngineFlaps|undefined,tried=false,clock=-9,runs=false,last:Skirted={off:none,side:none};const was=new Matrix4(),now=new Matrix4()
  return ({home,t,drawn,wind=none}:Flies,hips:Matrix4):Skirted|undefined=>{

@@ -9,6 +9,8 @@ import {pair} from '../../web/pair'
 import {Engine,setEngine} from '../../web/engine/engine'
 import {setWorld} from '../../web/physics/module'
 import {ridden} from '../../tools/shoot/scripted'
+import {byWeight} from '../../web/people/ride-skirts'
+byWeight.loose=false
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')));const anim=new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm')))
 const model=await mare(false),camera=new T.PerspectiveCamera(45,16/9)
 type Pair=ReturnType<typeof pair>
