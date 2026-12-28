@@ -180,20 +180,23 @@ const rows:Record<number,readonly Row[]>={
 // And out in the ring, where the course of the day leaves room: a dozen pots carried together by two people in a hurry. Where
 // they stand, in the order in which the place likes it, how many of them, how far from the way of the round, and the pots from
 // the middle of the heap in metres. `stays` is what stands round a thing that never moves.
-type Pot=readonly [role:Role,x:number,z:number,size:number,load?:number]
+type Pot=readonly [role:Role,x:number,z:number,size:number,load?:number,up?:number]
 // `what` is what stands in the middle of it: the place builds that itself.
 type Heaps={at:readonly (readonly [number,number])[],n:number,clear?:number,stays?:true,what?:string,pots:readonly Pot[]}
 // Pots in a ring: how many, how far out, which, and of what load of the nursery. Some are missing where the gardener ran out, and
 // `door` is the way in, an angle from the long side of the ring towards the gate.
 const around=(n:number,r:number,roles:readonly Role[],seed:number,o:{load?:number,size?:readonly [number,number],door?:number}={}):Pot[]=>Array.from({length:n},(_,i)=>(i+.5*(lot([i,seed,2])-.5))/n*2*Math.PI).flatMap((a,i):Pot[]=>{const q=r+.16*(lot([i,seed,3])-.5),[low,high]=o.size??[.92,1.16];return lot([i,seed,1])<.10||o.door!==undefined&&Math.cos(a-o.door)>.93?[]:[[roles[i%roles.length],q*Math.cos(a),q*Math.sin(a),low+(high-low)*lot([i,seed,4]),o.load]]})
 // Round a gazebo in Wellington: slim conifers against the white rail, ferns before them, azaleas and yellow chrysanthemums at the edge.
-const gazebo=(x:number,z:number,turn:number,seed:number):Heaps=>{const door=Math.PI/2-turn-5.5*Math.PI/4;return {at:[[x,z]],n:1,stays:true,pots:[...around(11,2.66,['tall'],seed,{load:1,size:[1.05,1.75],door}),...around(19,3.00,['filler'],seed+1,{size:[1.0,1.3],door}),...around(9,3.16,['shrub','shrub','low'],seed+2,{load:2,size:[.9,1.12],door}),...around(13,3.42,['low','filler','low'],seed+3,{load:1,size:[1.0,1.25],door})]}}
+const gazebo=(x:number,z:number,turn:number,seed:number):Heaps=>{const door=Math.PI/2-turn-5.5*Math.PI/4;return {at:[[x,z]],n:1,stays:true,pots:[...around(11,2.66,['tall'],seed,{load:1,size:[1.05,1.75],door}),...around(19,3.00,['filler'],seed+1,{size:[1.0,1.3],door}),...around(9,3.16,['shrub','shrub','low'],seed+2,{load:2,size:[.9,1.12],door}),...around(13,3.42,['low','filler','low'],seed+3,{load:1,size:[1.0,1.25],door}),...around(15,3.86,['filler','filler','filler','low'],seed+4,{load:3,size:[1.25,1.7],door}),...around(9,4.42,['filler','low','filler'],seed+5,{load:1,size:[1.0,1.45],door})]}}
 // Where a palm in its cube may stand in Wellington, and how high it is, and the apple in New York.
 export const cubes=[[13.4,18,2.5],[11.6,-27,3],[18,-5,2.7],[21,8,2.5],[-14,30,2.8],[15,32,2.6],[4,20,2.5],[-20,-14,2.9],[-30,12,2.6],[30,-47,3],[2,-25,2.8]] as const
 export const apples=[[15.6,-18.4],[-15.8,-18.2],[15.8,53.6],[-15.6,-16.4],[15.2,-15.4]] as const
+export const pines=[[0,.37,1.16],[.36,-.16,1.02],[-.34,-.20,1.09]] as const
 const heaps:Record<number,readonly Heaps[]>={
  // Wellington: the two gazebos, and ferns that hide the cubes of the palms.
- 19:[gazebo(.7,-13,.2,3),gazebo(.7,25,.55,17),{at:cubes.map(([x,z])=>[x,z] as const),n:2,pots:[...around(14,1.10,['filler'],31,{load:0,size:[1.0,1.35]}),...around(12,1.36,['low','filler','low','shrub'],32,{load:3,size:[.92,1.14]})]}],
+ 19:[gazebo(.7,-13,.2,3),gazebo(.7,25,.55,17),{at:cubes.map(([x,z])=>[x,z] as const),n:2,pots:[...around(14,1.10,['filler'],31,{load:0,size:[1.0,1.35]}),...around(12,1.36,['low','filler','low','shrub'],32,{load:3,size:[.92,1.14]})]},
+  // Three tall pots like pineapples with ferns out of their tops, as they stood at the corner by the hall in 2025 (wellington-gate.ts).
+  {at:[[27,40],[-25,41],[25,-37],[-27,-36],[31,14],[-31,-6],[29,-14],[-30,24]],n:2,clear:2.8,what:'pineapples',pots:pines.map(([x,z,h],i)=>['filler',x,z,1.32+.16*(i%2),i%3,h-.10] as const)}],
  // New York: the apple lies in nothing but ferns.
  21:[{at:apples,n:1,clear:2.1,pots:[...around(8,.64,['filler'],44,{size:[.80,.98]}),...around(9,.96,['filler'],41,{size:[.85,1.08]}),...around(12,1.24,['filler'],42,{size:[.95,1.22]}),...around(14,1.60,['filler'],43,{size:[.8,1.1]})]}],
  // Rio: areca, red ti and ferns.
@@ -213,8 +216,8 @@ const heaps:Record<number,readonly Heaps[]>={
 }
 export function heapsOf(c:Course){
  // One kind after the other, and none within nine metres of what stands there already.
- const out:{x:number,z:number,stays:boolean,what?:string,pots:readonly Pot[]}[]=[]
- for(const h of realCourse(c)?heaps[c.circuit?.site??-1]??[]:[]){const spots=h.stays?h.at:roomFor(c,h.at.filter(([x,z])=>out.every(o=>!o.what||Math.hypot(o.x-x,o.z-z)>9)),h.n,h.clear);for(const [x,z] of spots)out.push({x,z,stays:!!h.stays,what:h.what,pots:h.pots})}
+ const site=c.circuit?.site??-1,out:{x:number,z:number,turn:number,stays:boolean,what?:string,pots:readonly Pot[]}[]=[]
+ for(const h of realCourse(c)?heaps[c.circuit?.site??-1]??[]:[]){const spots=h.stays?h.at:roomFor(c,h.at.filter(([x,z])=>out.every(o=>!o.what||Math.hypot(o.x-x,o.z-z)>9)),h.n,h.clear);for(const [x,z] of spots)out.push({x,z,turn:h.stays?0:lot([out.length,site,75])*6.28,stays:!!h.stays,what:h.what,pots:h.pots})}
  return out
 }
 // As one foot more for setOut in fence-plants.ts.
@@ -224,6 +227,6 @@ export function pots(c:Course):Foot[]{
  const e=edge(floorOf(c)),near=(x:number,z:number)=>{let best=0,d=1e9;for(let t=0;t<e.long;t+=.5){const [a,b]=e.at(t,0),q=Math.hypot(a-x,b-z);if(q<d){d=q;best=t}}return best}
  const plants=(list as readonly Row[]).map(([role,x,z,size,by,up,lies],i):Plant=>{const [X,Z,yaw]=by===undefined?[x,z,lies??lot([i,site,71])*6.28]:e.at(near(x,z),-by),turn=role==='mass'||lies!==undefined?0:lot([i,site,72])*6.28;return {g:c.g[0],side:1,role,x:X,v:-Z,yaw:yaw+turn,size:size*(.96+.08*lot([i,site,73])),tone:lot([i,site,74]),out:0,z:0,...(up?{up}:{})}})
  // Each heap is one load of the nursery, so its flowers go together.
- heapsOf(c).forEach((h,j)=>{const turn=h.stays?0:lot([j,site,75])*6.28,s=Math.sin(turn),q=Math.cos(turn);h.pots.forEach(([role,x,z,size,load=j%2],i)=>{if(!h.stays&&i>2&&lot([i,j,76])<.12)return;const a=x+.16*(lot([i,j,77])-.5),b=z+.16*(lot([i,j,78])-.5);plants.push({g:c.g[0],side:1,role,x:h.x+a*q+b*s,v:-(h.z-a*s+b*q),yaw:lot([i,j,79])*6.28,size:size*(.92+.16*lot([i,j,80])),tone:lot([i,j,81]),out:0,z:0,load})})})
+ heapsOf(c).forEach((h,j)=>{const s=Math.sin(h.turn),q=Math.cos(h.turn);h.pots.forEach(([role,x,z,size,load=j%2,up],i)=>{if(!h.stays&&i>2&&lot([i,j,76])<.12)return;const a=x+.16*(lot([i,j,77])-.5),b=z+.16*(lot([i,j,78])-.5);plants.push({g:c.g[0],side:1,role,x:h.x+a*q+b*s,v:-(h.z-a*s+b*q),yaw:lot([i,j,79])*6.28,size:size*(.92+.16*lot([i,j,80])),tone:lot([i,j,81]),out:0,z:0,load,...(up?{up}:{})})})})
  return [{g:c.g[0],side:1,x:0,v:0,plants}]
 }

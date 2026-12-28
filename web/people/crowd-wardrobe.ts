@@ -131,7 +131,7 @@ const western:[number,number][]=[[felt,0x8d8270],[felt,0x8d8270],[felt,black],[f
 const plaited:[number,number][]=[[0xb79c6b,brown],[0xc4ab7c,night],[0x9c8258,black],[0xcbb891,brown],[0xa88f66,coal]]
 const panama:[number,number][]=[[0xd9ccac,night],[0xd9ccac,night],[0xd9ccac,black],[plait,brown],[0xd9ccac,bottle]]
 const hats:Record<string,Hat[]>={
- newyork:[hat('cap',.17,...ball,[chalk,chalk],[navy,navy]),hat('panama',.02,...panama)],wellington:[hat('cap',.17,...ball,[chalk,chalk]),hat('visor',.03,...visors)],miami:[hat('cap',.25,[chalk,chalk],[chalk,chalk],[navy,navy],[night,night],[0xd9ccac,0xd9ccac],[stone,stone],[black,black]),hat('panama',.21,[0xe2d6b8,black],[0xd3bd8e,brown],[plait,brown],[0xe2d6b8,0xe2d6b8],[chalk,black],[0xb08c5a,black],[0xe2d6b8,night])],
+ newyork:[hat('cap',.17,...ball,[chalk,chalk],[navy,navy]),hat('panama',.02,...panama)],wellington:[hat('cap',.17,...ball,[chalk,chalk]),hat('visor',.03,...visors)],miami:[hat('cap',.26,[chalk,chalk],[chalk,chalk],[navy,navy],[night,night],[0xd9ccac,0xd9ccac],[stone,stone],[black,black]),hat('panama',.225,[0xe2d6b8,black],[0xd3bd8e,brown],[plait,brown],[0xe2d6b8,0xe2d6b8],[chalk,black],[0xb08c5a,black],[0xe2d6b8,night])],
  alpine:[hat('stetson',.075,...western),hat('cap',.12,[red,chalk],[red,red],[night,night],[denim,bark],[bottle,chalk])],
  mexico:[hat('stetson',.17,[0xdccfa8,brown],[0xe4dcc6,black],[0xdccfa8,0xdccfa8],[0xe4dcc6,0xe4dcc6],[plait,brown],[0xdccfa8,black]),hat('cap',.08,[night,night],[chalk,chalk],[black,black],[chalk,navy],[0x23355c,chalk])],
  rio:[hat('cap',.13,[chalk,chalk],[night,night],[black,black],[stone,stone],[sun,bottle]),hat('visor',.03,[chalk,chalk])],

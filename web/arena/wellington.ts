@@ -18,7 +18,7 @@ import {masts} from './real/masts'
 import {palms} from './real/palms'
 import {pavilion,peaks,railing} from './real/pavilion'
 import {crane,crewCorner,cable,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
-import {cubes} from './real/pots'
+import {cubes,heapsOf,pines} from './real/pots'
 import {roomFor} from './real/room'
 import {room} from './real/salon'
 import {standards} from './real/standards'
@@ -27,7 +27,7 @@ import {level,sheet,stamp,works,type At} from './real/works'
 import {boardsAt,letter,paintBoard} from './sponsors'
 import {paint} from './surfaces'
 import {turfed} from './sward'
-import {beyond,board,gazebo,lane,terraces,way} from './wellington-gate'
+import {beyond,board,gazebo,lane,pineapple,terraces,way} from './wellington-gate'
 
 const {PI,abs,max,min,round,floor}=Math
 type P2=readonly [number,number]
@@ -126,13 +126,14 @@ export const wellington:Setting={fair:null,land:{plants:[
  board(k);terraces(k,g,salon,seats,night);beyond(k,night);way(k,0xc8baa4);house(k,{x:34,z:96.5,yaw:PI,w:8,d:20,h:3.6,rise:2.2,roof:0x84898a,wall:0xd6ccb6,front:'open'});pavilion(k,{x:27,z:84,yaw:PI,long:19,wide:7,eave:2.9,rise:2,sides:['open','white','white','white']});pavilion(k,{x:-39.4,z:90,yaw:PI,long:13,wide:14,eave:3.2,rise:2.8,sides:['window','white','white','white']});pavilion(k,{x:-22.4,z:89.4,yaw:PI,long:16,wide:7,eave:2.8,rise:1.9,sides:['open','white','white','white']});yield
  // ---- screens on their towers ----
  const wall=(x:number,z:number,yaw:number,w:number,h:number,y:number,sign:boolean)=>{
-  const q=new Face(b,x,0,z,yaw),K=paint('steel',0x1c1e20),Z=paint('zinc',0x9ca2a4);q.box(K,-w/2-.12,w/2+.12,y-h/2-.12,y+h/2+.12,-.62,-.02,'');if(sign){q.box(paint('fibre',0x0d6348),-w/2-.12,w/2+.12,y-h/2-1.9,y-h/2-.2,-.4,-.1,'');k.print.quad(q.at(-w*.32,y-h/2-1.55,-.09),q.at(w*.32,y-h/2-1.55,-.09),q.at(w*.32,y-h/2-.55,-.09),q.at(-w*.32,y-h/2-.55,-.09),k.print.face('screen',512,100,(c,W,H_)=>{c.fillStyle='#0d6348';c.fillRect(0,0,W,H_);c.fillStyle='#f2f4ef';c.textAlign='center';c.textBaseline='middle';c.font='600 56px "Archivo Variable",Archivo,sans-serif';c.fillText('Winter Circuit',W/2,H_*.54)}))}
+  const q=new Face(b,x,0,z,yaw),K=paint('steel',0x1c1e20),Z=paint('zinc',0x9ca2a4);q.box(K,-w/2-.12,w/2+.12,y-h/2-.12,y+h/2+.12,-.62,-.12,'');if(sign){q.box(paint('fibre',0x0d6348),-w/2-.12,w/2+.12,y-h/2-1.9,y-h/2-.2,-.4,-.1,'');k.print.quad(q.at(-w*.32,y-h/2-1.55,-.09),q.at(w*.32,y-h/2-1.55,-.09),q.at(w*.32,y-h/2-.55,-.09),q.at(-w*.32,y-h/2-.55,-.09),k.print.face('screen',512,100,(c,W,H_)=>{c.fillStyle='#0d6348';c.fillRect(0,0,W,H_);c.fillStyle='#f2f4ef';c.textAlign='center';c.textBaseline='middle';c.font='600 56px "Archivo Variable",Archivo,sans-serif';c.fillText('Winter Circuit',W/2,H_*.54)}))}
   for(const u of [-w/2+.4,w/2-.4]){for(const [a,c] of [[-.7,-.7],[.0,-.7],[-.7,-1.4],[.0,-1.4]] as const)b.pipe(Z,[q.at(u+a*Math.sign(u)*.8,0,c),q.at(u+a*Math.sign(u)*.8,y+h/2+.5,c)],.03,low?4:6);for(let v=.2,i=0;v<y+h/2;v+=low?1.6:.8,i++)b.pipe(Z,[q.at(u-(i%2?0:.56)*Math.sign(u),v,-.7),q.at(u-(i%2?.56:0)*Math.sign(u),v+(low?1.6:.8),-.7)],.014,4)}
   q.box(paint('concrete',0x9b978d),-w/2-.3,w/2+.3,0,.6,-2.2,-1.2,'b');return {x:q.at(0,y,.0)[0],y,z:q.at(0,y,0)[2],yaw,w,h}
  }
  const screens=[wall(-51,-56.6,PI/4,9.9,7.2,6.7,true),wall(36.8,-57.6,-.12,4,2.25,5.4,false)]
  // ---- in the ring, the two gazebos ----
  gazebo(k,.7,-13,.2);gazebo(k,.7,25,.55)
+ for(const [i,h] of heapsOf(s.c).entries())if(h.what==='pineapples')for(const [j,[x,z,tall]] of pines.entries()){const S=Math.sin(h.turn),C=Math.cos(h.turn);pineapple(k,h.x+x*C+z*S,h.z-x*S+z*C,tall,i*7+j*.37)}
  // ---- what grows along the edge ----
  // Clusia before the wall of the terraces, clipped at the height of a man's chest, and in front of it whatever flowers this week.
  for(const [x0,x1] of [[-30.4,lane.x-3],[lane.x+3,35]] as const){

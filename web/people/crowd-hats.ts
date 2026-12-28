@@ -93,10 +93,10 @@ const flat=(k:HatKind)=>k==='cap'||k==='visor'||k==='bucket'
 export type Worn={guest:Guest,kind:number,a:number,b:number}
 export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
  const hats=(placeOf(c).hats??[]).slice(0,2),kinds=hats.map(h=>h.kind),worn:Worn[]=[];if(!hats.length||c?.home)return {kinds,worn}
- const night=!!c?.night||c?.circuit?.hour==='evening',roof=indoors(c),own=(g:Guest,n:number)=>part(sin(g.phase*(23.9+n*6.7)+g.x*2.9+g.z*4.7+n*3.1)*31758.5453)
- // Against the sun nobody needs one after dark, and a cap comes off in a hall.
- const share=(h:Hat)=>h.share*(h.kind==='visor'?night||roof?0:1:h.kind==='boater'||h.kind==='panama'?night?.35:1:flat(h.kind)?(roof?.45:night?.75:1):1)*(h.kind==='visor'&&coolness(c)>1.6?.3:1)
- const sun=!night&&!roof,all=hats.reduce((t,h)=>t+share(h),0)/.62
+ const dark=!!c?.night,night=dark||c?.circuit?.hour==='evening',roof=indoors(c),own=(g:Guest,n:number)=>part(sin(g.phase*(23.9+n*6.7)+g.x*2.9+g.z*4.7+n*3.1)*31758.5453)
+ // An hour before the sun is down most still have it on. Against the sun nobody needs one after dark, and a cap comes off in a hall.
+ const share=(h:Hat)=>h.share*(h.kind==='visor'?night||roof?0:1:h.kind==='boater'||h.kind==='panama'?dark?.35:night?.75:1:flat(h.kind)?(roof?.45:dark?.75:night?.9:1):1)*(h.kind==='visor'&&coolness(c)>1.6?.3:1)
+ const sun=!dark&&!roof,all=hats.reduce((t,h)=>t+share(h),0)/.62
  for(const g of list){
   if(g.bareheaded||(g.scan?g.job||g.gear||g.wears?.includes('cap'):g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom))continue
   let r=own(g,1);const child=!g.scan&&small[g.sheet].includes(g.who!),burns=sun&&!g.scan&&thin[g.sheet].includes(g.who!)?max(1,.85/max(.05,all)):1
