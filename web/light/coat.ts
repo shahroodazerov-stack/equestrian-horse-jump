@@ -39,6 +39,8 @@ export const hair={
  lamps:{value:0},share:.5,sun:.08,
  // The share of all this for the lens of the place, set by contact.ts: 1 by day, .42 under lamps.
  lens:{value:.42},
+ // The most of it where the shadow of a stand or a house lies over all of him.
+ shaded:.42,
  // How much of the open sky there is over the place where he stands, 0 to 1 (bounce.ts asks nooks.ts). The picture of the surroundings
  // is taken in the middle of the ring, and under a tree or the roof of a stand he shone in the light of the sky over it.
  open:{value:1},
@@ -70,8 +72,13 @@ export function offTheHair(m:T.Material){
    // What lights him from all sides was made half as strong again in bounce.ts, for the way from hair to hair. This light goes no such way.
    #ifdef PLACE_
     vec3 all_=irradiance*(RECIPROCAL_PI/PLACE_);float even_=evenSky;
+    // The strength of it by day is set for the shade side of a horse in the sun, beside sand in the sun. When the shadow of a stand lies over all of him the
+    // sand is in it too, and he shone brighter than it (Stockholm: croup 165 of 255, sand 119). Then he needs what he needs under lamps. Whether the sun
+    // reaches him is written on the ground where his own shadow falls, for the picture of the ground is taken without him.
+    float sunny_=textureLod(groundLight,clamp((shadowAt.xy-groundBox.xy)/groundBox.zw,0.,1.),3.).a*dot(groundSun,vec3(.3,.6,.1))/max(1e-4,dot(groundSky,vec3(.3,.6,.1)));
+    float lens_=mix(min(hairLens,${hair.shaded.toFixed(2)}),hairLens,max(even_,smoothstep(.10,.70,sunny_)));
    #else
-    vec3 all_=(irradiance+iblIrradiance)*RECIPROCAL_PI;float even_=0.;
+    vec3 all_=(irradiance+iblIrradiance)*RECIPROCAL_PI;float even_=0.,lens_=hairLens;
    #endif
    // Under a grey lid all the light comes this way, there is no sun beside it, and half of it is enough: with all of it
    // a bay in the rain was pink.
@@ -90,7 +97,7 @@ export function offTheHair(m:T.Material){
     come_+=ring_*(.30*RECIPROCAL_PI)*(.5-.5*high_);
    #endif
    if(hairLamps>0.)come_+=min(hairLamps*${hair.share.toFixed(2)}*reflectedLight.directDiffuse/max(material.diffuseColor,vec3(.004)),vec3(2.));
-   reflectedLight.indirectSpecular+=hairMuch*hairLens*mix(1.,.5,even_)*back_*come_*(${hair.straight.toFixed(3)}*mix(${of(hair.under.straight,hair.over.straight)},lay_)*tone_+${hair.skim.toFixed(3)}*mix(${of(hair.under.skim,hair.over.skim)},lay_)*flat_*flat_*sqrt(flat_)*mix(vec3(1.),sqrt(tone_)*mix(vec3(1.),vec3(1.,1.02,.78),smoothstep(.30,.65,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/most_)*(1.-hideWhite)),mix(.80,.90,even_)));
+   reflectedLight.indirectSpecular+=hairMuch*lens_*mix(1.,.5,even_)*back_*come_*(${hair.straight.toFixed(3)}*mix(${of(hair.under.straight,hair.over.straight)},lay_)*tone_+${hair.skim.toFixed(3)}*mix(${of(hair.under.skim,hair.over.skim)},lay_)*flat_*flat_*sqrt(flat_)*mix(vec3(1.),sqrt(tone_)*mix(vec3(1.),vec3(1.,1.02,.78),smoothstep(.30,.65,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/most_)*(1.-hideWhite)),mix(.80,.90,even_)));
   }
   vec3 totalDiffuse =`)
  }
