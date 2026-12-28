@@ -50,20 +50,33 @@ function ground(k:Work,s:Stage){
   for(let j=0;j<n;j++){const u=L*(j+.5)/n,p=f.at(u,0,-.55);b.turn(dark(),p[0],p[2],[[.17,.05],[.12,.12],[.11,.34],[.2,.40],[.2,.46],[0,.5]],s.low?6:10);if(!s.low)f.box(paint('fibre',0x17181a),u+1.4,u+1.75,-1.2,-.1,0,.16,'k')}}
 }
 
-// The wall of the boulevard: wide flat arches with shops and restaurants behind glass.
+// The wall of the boulevard as the photographs show it: smooth grey plaster, four very wide and very flat arches with dark shop
+// fronts behind them, between them solid pieces that stand a little higher, and a thin rail along the edge of the deck.
+const spans=[[2.2,24.2],[33.4,56.2],[65.6,86.8],[94.2,111.6]] as const
+const onWall=(s:number):Corner=>{let l=s;for(let i=1;i<wall.length;i++){const [a,c]=[wall[i-1],wall[i]],d=hypot(c[0]-a[0],c[1]-a[1]);if(l<=d||i===wall.length-1){const t=max(0,Math.min(1,l/d));return [a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t]}l-=d}return wall[0]}
 function arcade(k:Work,s:Stage){
- const {b,low}=k,W=concrete(),deep=1.5
- for(let i=1;i<wall.length;i++){
-  const {f,L}=facing(b,wall[i-1],wall[i]),n=low?6:14,m=1.0+.35*lot([i,2,2]),u0=m,u1=L-m,mid=(u0+u1)/2,r=(u1-u0)/2,arch=i%4!==0,spring=1.75,crown=2.82,y=(u:number)=>arch?spring+(crown-spring)*Math.sqrt(max(0,1-((u-mid)/r)**2))**1.0*1:2.6,H=up-.02
-  f.box(W,0,u0,0,H,-.5,0,'kb');f.box(W,u1,L,0,H,-.5,0,'kb')
-  for(let j=0;j<n;j++){const a=u0+(u1-u0)*j/n,c=u0+(u1-u0)*(j+1)/n;b.quad(W,f.at(a,y(a),0),f.at(c,y(c),0),f.at(c,H,0),f.at(a,H,0),f.way(1,0));washed(b,grey(.62),()=>b.quad(W,f.at(a,y(a),-deep),f.at(c,y(c),-deep),f.at(c,y(c),0),f.at(a,y(a),0),f.way(0,0,1)))}
-  for(const [u,e] of [[u0,1],[u1,-1]] as const){const p=f.at(u,0,0),q=f.at(u,0,-deep),t=f.at(u,y(u+e*.01),-deep),v=f.at(u,y(u+e*.01),0);washed(b,grey(.7),()=>e>0?b.quad(W,p,q,t,v):b.quad(W,q,p,v,t))}
-  // Shop fronts: dark frames, a door, and a light over the counter.
-  const F=dark();f.sheet(paint('glass',0x27343a),u0,.45,u1,crown,-deep+.02);f.box(paint('stone',0x8d8578),u0,u1,0,.45,-deep,-deep+.12,'kb');const parts=max(2,round((u1-u0)/1.5));for(let j=0;j<=parts;j++){const u=u0+(u1-u0)*j/parts;f.box(F,u-.035,u+.035,.4,y(min(u1-.02,max(u0+.02,u))),-deep+.02,-deep+.09,'kbt')}f.box(F,u0,u1,2.0,2.07,-deep+.02,-deep+.09,'klr')
-  if(!low)for(let j=0;j<3;j++)lamp(s.root,...f.at(u0+(u1-u0)*(j+.5)/3,min(2.3,y(u0+(u1-u0)*(j+.5)/3)-.3),-deep+.35),.42,.05,.10)
-  // The edge of the deck above, its low wall, and the grey rail.
-  f.box(W,-.02,L+.02,H,H+.24,-.62,.16,'b');f.box(W,0,L,H+.24,H+.62,-.42,-.12,'b')
-  if(i%3===2)f.box(W,L*.1,L*.62,H+.62,H+1.12,-.44,-.10,'b');else handrail(k,[f.at(0,H+.62,-.27),f.at(L,H+.62,-.27)],.52,steel(),1.9,[1,.5])
+ const {b,low}=k,W=paint('render',0xb3b0aa),C=paint('render',0xc3c0b8),deep=2.6,all=wall.slice(1).reduce((t,q,i)=>t+hypot(q[0]-wall[i][0],q[1]-wall[i][1]),0),H=up-.02,step=low?2.6:1.15
+ const strip=(s0:number,s1:number)=>facing(b,onWall(s0),onWall(s1)),stain=(u:number,j:number)=>grey(.95+.05*lot([round(u*3),j,41])+.025*sin(u*.7+j))
+ const cuts=[0,...spans.flat(),all]
+ for(let c=0;c<cuts.length-1;c++){
+  const s0=cuts[c],s1=cuts[c+1],arch=c%2===1,n=max(1,round((s1-s0)/step)),mid=(s0+s1)/2,r=(s1-s0)/2,y=(u:number)=>1.62+1.02*Math.sqrt(max(0,1-Math.abs((u-mid)/r)**2.3)),high=!arch&&c>0&&c<cuts.length-2?.58:0
+  for(let j=0;j<n;j++){
+   const a=s0+(s1-s0)*j/n,e=s0+(s1-s0)*(j+1)/n,{f,L}=strip(a,e)
+   if(arch){
+    washed(b,stain(a,1),()=>b.quad(W,f.at(0,y(a),0),f.at(L,y(e),0),f.at(L,H,0),f.at(0,H,0),f.way(1,0)));washed(b,grey(.50),()=>b.quad(W,f.at(0,y(a),-deep),f.at(L,y(e),-deep),f.at(L,y(e),0),f.at(0,y(a),0),f.way(0,0,1)))
+    // Shop fronts far back in the shade: glass, dark frames, a low sill.
+    f.sheet(paint('glass',0x1f2a30),0,.38,L,2.7,-deep+.02);f.box(paint('stone',0x77716a),0,L,0,.38,-deep,-deep+.12,'kb');if(low||j%2===0)f.box(dark(),-.035,.035,.3,y(a),-deep+.02,-deep+.09,'kbt');f.box(dark(),0,L,1.98,2.04,-deep+.02,-deep+.09,'klr')
+    if(!low&&j%3===1)lamp(s.root,...f.at(L/2,min(2.3,y(a)-.3),-deep+.4),.42,.05,.10)
+   }else washed(b,stain(a,2),()=>f.box(W,0,L,0,H,-.5,0,'kblr'))
+   // The slab of the deck with its drip edge. On the solid pieces a course of plates stands on it, on the others only the rail.
+   washed(b,stain(a,3),()=>f.box(C,-.01,L+.01,H-.02,H+.15,-.60,.09,'b'));if(high)washed(b,stain(a,4),()=>f.box(W,-.01,L+.01,H+.15,H+high,-.52,.02,'b'))
+  }
+  if(arch)for(const [u,e] of [[s0,1],[s1,-1]] as const){const {f,L}=e>0?strip(u,u+.6):strip(u-.6,u),x=e>0?0:L,h=y(u+e*.02),p=f.at(x,0,0),q=f.at(x,0,-deep),t=f.at(x,h,-deep),v=f.at(x,h,0);washed(b,grey(.58),()=>e>0?b.quad(W,p,q,t,v):b.quad(W,q,p,v,t))}
+  // Joints of the plates on the solid pieces.
+  if(high&&!low)for(let u=s0+1.6;u<s1-1;u+=1.9){const {f}=strip(u,u+.4);f.box(paint('render',0x8e8b85),0,.018,.1,H+high-.04,.0,.024,'b')}
+  // What stands on it: three thin bars, brown.
+  const line:P3[]=[];for(let j=0;j<=max(1,round((s1-s0)/3.2));j++){const u=s0+(s1-s0)*j/max(1,round((s1-s0)/3.2)),q=onWall(u);line.push([q[0]+.32,H+.15+high,q[1]])}
+  handrail(k,line,high?.42:1.0,paint('steel',0x5b4f45),1.7,high?[1]:[1,.66,.33])
  }
 }
 // Restaurant terraces under the wall: planters, parasols, tables, and what climbs over the wall.
@@ -75,7 +88,7 @@ function terraces(k:Work){
   // Boxes with green in front of it, not one of them full in the same way.
   for(let u=.3;u<L-1.2;u+=1.5){if(lot([i,u,1])<.2)continue;f.box(paint('timber',0x4d4a45),u,u+1.35,0,.5,3.5,3.92,'b');for(let e=0;e<(low?2:5);e++)leafy(b,f.at(u+.15+1.05*(e+.5)/(low?2:5),.5,3.72),.26+.14*lot([u,e,i]),.35+.5*lot([e,u,i]),[i,e,u],low)}}
  // Jasmine hangs over the wall where the second restaurant is.
- for(const [i,a,c] of [[4,.1,.75],[6,.3,.55]] as const){const {f,L}=facing(b,wall[i-1],wall[i]);for(let u=L*a;u<L*c;u+=low?1.1:.42){const d=.25+.55*lot([u,i,4]);leafy(b,f.at(u,up+.35-d*.4,.22),.34,.4+d*.7,[u,i,2],low)}}
+ for(const [i,a,c] of [[4,.1,.75],[6,.3,.55]] as const){const {f,L}=facing(b,wall[i-1],wall[i]);for(let u=L*a;u<L*c;u+=low?1.1:.42){const d=.25+.55*lot([u,i,4]);leafy(b,f.at(u,up+.20-d*.4,.18),.34,.4+d*.7,[u,i,2],low)}}
 }
 // The public along the road: two and three deep where the ring comes near, with gaps to walk through.
 function crowd(k:Work,s:Stage){
@@ -172,16 +185,16 @@ function draped(k:Work,f:Face,u0:number,u1:number,v:number,o:number,h:number){
  curtain(k,f,u0,u1,v,v+h,o,R,.8);for(let i=0;i<n;i++){const a=u0+(u1-u0)*i/n,w=(u1-u0)/n,dip=(.22+.07*lot([i,o,v]))*(h>.8?1:.8),y=(t:number,k_:number)=>v+h+.02-k_*(.13+dip*sin(PI*t));for(let j=0;j<m;j++){const p=j/m,q=(j+1)/m;for(const [k0,k1,t,z] of [[0,.55,1,.05],[.55,1,.86,.085]] as const)washed(b,grey(t),()=>b.leaf(W,f.at(a+w*p,y(p,k1),o+z),f.at(a+w*q,y(q,k1),o+z),f.at(a+w*q,y(q,k0),o+.03),f.at(a+w*p,y(p,k0),o+.03)))}}
 }
 function patrons(k:Work,s:Stage,lens:Lens[]){
- const {b,low}=k,{f,L,yaw}=facing(b,[20.6,-9.6],[39.4,43.4],up),d=16.5,T=paint('canvas',0x84141d),n=8,base=.92,step=1.12 // so high that the front shows over the wall of the road from the sand
+ const {b,low}=k,{f,L,yaw}=facing(b,[20.6,-9.6],[39.4,43.4],up),d=16.5,T=paint('canvas',0x84141d),n=8,base=.16,step=1.12 // three steps, a metre and more from one to the next: from the sand one sees the red front of each
  deck(k,f,{u0:.1,u1:L-.1,d:d-.3,h:base,legs:false,top:T,o:-.1})
- const roof=hall(k,f,{u0:0,u1:L,d,v:0,h:4.7,rise:2.5,bay:L/n,roof:'along',sides:'oowo',post:paint('steel',0xf0f0ec),hem:.42,gable:'w'});if(s.night)redRoof(s,f,L,d,roof,L/n)
+ const roof=hall(k,f,{u0:0,u1:L,d,v:0,h:4.9,rise:2.4,bay:L/n,roof:'along',sides:'oowo',post:paint('steel',0xf0f0ec),hem:.42,gable:'w'});if(s.night)redRoof(s,f,L,d,roof,L/n)
  // Three steps, each with its red front.
- for(const [i,o] of [[1,-5.4],[2,-10.6]] as const){const h=base+step*i;f.box(T,.3,L-.3,base,h,-d+.3,o,'kb');draped(k,f,.4,L-.4,h-.18,o+.05,.94)}
- for(let i=0;i<3;i++){const g=[[.4,L*.243],[L*.255,L*.80],[L*.812,L-.4]][i];draped(k,f,g[0],g[1],base-.10,.02,1.08)}
+ for(const [i,o] of [[1,-5.4],[2,-10.6]] as const){const h=base+step*i;f.box(T,.3,L-.3,base,h,-d+.3,o,'kb');draped(k,f,.4,L-.4,h-.12,o+.05,.96)}
+ for(let i=0;i<3;i++){const g=[[.4,L*.243],[L*.255,L*.80],[L*.812,L-.4]][i];draped(k,f,g[0],g[1],.06,.02,1.38)}
  for(let i=0;i<3;i++)dining(k,f,{u0:.6,u1:L-.6,o0:-.6-i*5.2,o1:-5.0-i*5.2,v:base+step*i,rows:2,w:2.0,gap:.8,full:.9,seed:301+i,stand:.06,waiters:3,red:0xb01523})
- curtain(k,f.turned(L/2,0,-d+.4,0),-L/2+.2,L/2-.2,.2,4.6,0,paint('canvas',0xb35a58),1.5)
+ curtain(k,f.turned(L/2,0,-d+.4,0),-L/2+.2,L/2-.2,.2,4.8,0,paint('canvas',0xb35a58),1.5)
  // Crossed cables in some of the bays, and palms in tubs at the back.
- for(const i of [0,2,5,7])for(const e of [0,1])b.pipe(paint('zinc',0xd0d4d5),[f.at(L*(i+e)/n,.9,-.06),f.at(L*(i+1-e)/n,4.6,-.06)],.016,3)
+ for(const i of [0,2,5,7])for(const e of [0,1])b.pipe(paint('zinc',0xd0d4d5),[f.at(L*(i+e)/n,.9,-.06),f.at(L*(i+1-e)/n,4.8,-.06)],.016,3)
  for(let i=0;i<9;i++)leafy(b,f.at(L*(i+.5)/9,base+2*step+1.0,-d+1.3),1.0,1.5,[i,4,4],low)
  // Lamps on short towers along the rail of the wall.
  for(let i=0;i<5;i++){const p=f.at(L*(i+.55)/5.2,0,1.6);truss(k,[p[0],up,p[2]],[p[0],up+7.0,p[2]],.36);b.slab(paint('zinc',0xa4a9aa),p[0],up+.06,p[2],1.4,.1,1.4,'b');b.slab(paint('sheet',0xe5e6e3),p[0]-.5*cos(yaw),up+.45,p[2]+.5*sin(yaw),.7,.8,.7,'b');for(const e of [-1,1]){const q=[p[0]+e*.95*cos(yaw),up+7.1,p[2]-e*.95*sin(yaw)] as const;lampBar(k,lens,...q,{yaw,w:1.2,n:2,aim:[0,0,p[2]*.8+2],size:.5,seed:70+i*2+e})}truss(k,[p[0]-1.6*cos(yaw),up+6.9,p[2]+1.6*sin(yaw)],[p[0]+1.6*cos(yaw),up+6.9,p[2]-1.6*sin(yaw)],.3)}
