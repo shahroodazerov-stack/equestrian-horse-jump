@@ -20,10 +20,11 @@ const ribbon:Rib[]=[
  rib([-8,40.6,18.5],[-13,57,14.2],[-27,61,15.6]),rib([-14.5,38.3,18.6],[-25,53,14.2],[-38,54,15.6]),rib([-19.5,34,18.8],[-34,46,14.2],[-47,43.5,15.6]),rib([-23,28,19],[-40,36,14.2],[-54,31,15.6]),rib([-25,18,19.2],[-43,22,14.2],[-59.5,14,15.6]),
  rib([-25.2,4,19.3],[-43.8,5,14.2],[-61.8,-2,15.6]),rib([-24.8,-10,19.3],[-43.5,-12,14.2],[-61,-17,15.6]),rib([-23.5,-22.5,19.2],[-41,-27,14.2],[-56,-33,15.6]),rib([-20.5,-31,19],[-35.5,-41,14.2],[-49,-45,15.6]),rib([-16,-37.3,18.8],[-27,-51,14.2],[-40,-55,15.6]),
  rib([-9.5,-41.2,18.5],[-16,-56,14.2],[-29,-63,15.6]),rib([0,-42.5,18.4],[-2,-57.5,14.2],[-15,-70,15.6]),rib([12,-42.5,18.4],[11,-57.6,14.2],[1,-74,15.6]),rib([23,-42,18.4],[23,-58,14.2],[14,-75.5,15.4]),rib([31,-43.5,18.5],[31,-60,14.2],[26,-75,15.2]),rib([39,-48,18.4],[36,-64,14.2],[34,-76,15]),rib([45,-58,17.6],[40,-70,14.2],[40,-78,15])]
+// Its outer edge stands as high as the wall below it, so that daylight comes in behind the glass (photos 416 and 605).
 const lens:Rib[]=[
- rib([43,-51.5,10.4],[46,-46.5,10.2],[50,-51,9.9]),rib([36.5,-49.8,10.7],[45.6,-43,10.7],[56,-45.5,10]),rib([31.3,-44.4,11.9],[45.4,-38,11.4],[60.5,-39,10.1]),rib([28.4,-36,14.1],[45.3,-31,12.3],[65,-29,10.3]),rib([26.8,-26,16.1],[45.2,-23,13],[68.6,-18,10.5]),
- rib([25.8,-14,17.4],[45.2,-13,13.5],[70.4,-8,10.6]),rib([25.2,0,17.9],[45.2,0,13.7],[70.6,2,10.6]),rib([25.6,14,17.5],[45.2,13,13.5],[68.6,13,10.6]),rib([26.8,26,16.2],[45.2,23,13],[65.4,24,10.5]),rib([28.4,36,14.1],[45.3,31,12.3],[60.8,33.5,10.3]),
- rib([31.3,44.4,11.9],[45.4,38,11.4],[56,41.5,10.1]),rib([36.5,49.8,10.7],[45.6,43,10.7],[52,47,10]),rib([43,51.5,10.4],[46,46.5,10.2],[49,50,9.9])]
+ rib([43,-51.5,10.4],[46,-46.5,10.2],[50,-51,10.35]),rib([36.5,-49.8,10.7],[45.6,-43,10.7],[56,-45.5,10.85]),rib([31.3,-44.4,11.9],[45.4,-38,11.4],[60.5,-39,11.55]),rib([28.4,-36,14.1],[45.3,-31,12.3],[65,-29,12.45]),rib([26.8,-26,16.1],[45.2,-23,13],[68.6,-18,13.15]),
+ rib([25.8,-14,17.4],[45.2,-13,13.5],[70.4,-8,13.65]),rib([25.2,0,17.9],[45.2,0,13.7],[70.6,2,13.85]),rib([25.6,14,17.5],[45.2,13,13.5],[68.6,13,13.65]),rib([26.8,26,16.2],[45.2,23,13],[65.4,24,13.15]),rib([28.4,36,14.1],[45.3,31,12.3],[60.8,33.5,12.45]),
+ rib([31.3,44.4,11.9],[45.4,38,11.4],[56,41.5,11.55]),rib([36.5,49.8,10.7],[45.6,43,10.7],[52,47,10.85]),rib([43,51.5,10.4],[46,46.5,10.2],[49,50,10.35])]
 const spline=(a:number,b:number,c:number,d:number,t:number)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t)
 // The list as a smooth way, by the length of its edge.
 function smooth(list:readonly Rib[]){
@@ -47,7 +48,8 @@ function canopy(b:Body,list:readonly Rib[],o:{low:boolean,up:boolean,fold:number
   const top=(r:Rib,k:readonly [number,number]):P3=>{const p=along(r.edge,r.out,k[0]);return [p[0],p[1]+k[1],p[2]]}
   let R=w.on(0);for(let i=0;i<n;i++){const s=w.long*(i+.5)/n,Q=w.on(w.long*(i+1)/n),cut=gaps.some(g=>Math.abs(g-s)<1.7);for(let j=1;j<rows.length;j++){const from=cut&&j===1?[.13,.5] as [number,number]:rows[j-1];b.quad(silver(),top(R,from),top(Q,from),top(Q,rows[j]),top(R,rows[j]),[0,0,1])}
    // The outer edge falls a metre and a half.
-   b.quad(silver(),top(R,rows[rows.length-1]),top(Q,rows[rows.length-1]),lower(top(Q,rows[rows.length-1]),1.3),lower(top(R,rows[rows.length-1]),1.3),[0,1,0]);R=Q}}
+   const e=rows[rows.length-1],drop=o.tail?.5:1.3;b.quad(silver(),top(R,e),top(Q,e),lower(top(Q,e),drop),lower(top(R,e),drop),[0,1,0])
+   if(o.tail)b.quad(paint('sheet',0xc9ccce),lower(Q.back,.5),lower(R.back,.5),lower(top(R,e),drop),lower(top(Q,e),drop),[0,0,1]);R=Q}}
  // ---- the underside: broad fields of ribs, wide at the edge and narrower at the back, and between two of them a fold that starts in
  // one point behind the edge and hangs lower and broader the further it runs. Its ribs stand like the bones of a fish.
  const n=round(w.long/o.fold),unit=w.long/n,S=Array.from({length:n+1},(_,i)=>w.on(w.long*i/n)),sides=low?3:6,rim=(r:Rib,k:number,d=0):P3=>{const p=along(r.edge,r.back,k);return [p[0],r.back[1]+.12-d+(r.edge[1]-band-r.back[1])*(1-k/o.deep*.9),p[2]]}
