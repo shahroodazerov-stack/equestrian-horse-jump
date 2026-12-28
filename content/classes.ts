@@ -2,7 +2,7 @@
 // national class and a five-star Grand Prix can share a ground plan: the
 // builder raises the cups and shortens the time allowed.
 import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
-import {planned} from './small'
+import {barsIn,planned} from './small'
 import {respaced} from './distances'
 import {cut,cutBefore,shortened} from './jumpoff'
 import {hasSunday,sunday,sundayBefore} from './sunday'
@@ -65,7 +65,7 @@ export function trial(tall:number):Course{
 // `before`: of the courses with their fences as they were drawn, see before.ts.
 export function variant(id:string,tracks:readonly Course[],before=false):Course|undefined{
  const six=/^bars(\d{3})(?:n(\d\d))?$/.exec(id)
- if(six){const h=+six[1],north=six[2]?+six[2]:undefined;return h>=130&&h<=200&&h%5===0&&(north===undefined||Object.values(planned).some(q=>Math.floor(q.north)===north))?sixbars(h,north):undefined}
+ if(six){const h=+six[1],north=six[2]?+six[2]:undefined;return h>=130&&h<=200&&h%5===0&&(north===undefined||Object.values(planned).some(q=>barsIn(q)===north))?sixbars(h,north):undefined}
  const three=/^trial(\d{3})$/.exec(id);if(three){const h=+three[1];return h>=90&&h<=150&&h%5===0?trial(h):undefined}
  // gp5mjh120x: the jump-off of gp5m, at 1.20 m, mirrored.
  const m=/^([a-z]+\d*[ms]?)(j?)h(\d{3})(x?)$/.exec(id)

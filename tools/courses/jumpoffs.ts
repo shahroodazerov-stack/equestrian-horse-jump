@@ -4,7 +4,7 @@
 import {spawn} from 'node:child_process'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {coursesAt,stops} from '../../content/circuit'
-import {build,groups} from '../../content/jumpoff'
+import {build,groups,shortWays} from '../../content/jumpoff'
 import type {Course} from '../../content/courses'
 import {drawnFor} from '../../content/small'
 import {packAssists} from '../../content/ride-events'
@@ -51,8 +51,10 @@ export function choose(c:Course):number[]|undefined{
   if(efforts<8)for(let j=keep.at(-1)!+1;j<n&&j<keep.at(-1)!+5;j++)if(efforts+all[j].g.length<10)look([...keep,j],efforts+all[j].g.length)
  }
  look([0],all[0].g.length)
- // Two thirds of the first round, and turns that were not there before.
- const built=list.flatMap(q=>{const j=build(c,q.keep,all);return j?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
+ // Two thirds of the first round, turns that were not there before, and one of them that can be cut by who dares.
+ const good=list.flatMap(q=>{const j=build(c,q.keep,all);return j&&shortWays(c,j).some(w=>w.metres>3)?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
+ // On the small course of a Sunday in a large ring there may be none that is so much shorter.
+ const less=good.filter(q=>q.j.len<c.len*.81),built=less.length?less:good
  let spare:typeof built[number]|undefined
  // That rider has a rail down now and then on any course.
  const slip=drawnFor(c.id)?.outline?1:0

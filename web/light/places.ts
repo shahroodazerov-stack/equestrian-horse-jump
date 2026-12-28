@@ -52,10 +52,9 @@ export const spots:Record<string,Spot>={
  // foot dark. The sun comes from the right, so far down that it reaches under the long roof:
  // the people there sat in the shade before, one brown mass, and half of the ring with them.
  aachen:{plate:39,turn:60,sun:[98,31],rig:day(5.6,[1.04,1,.93],1.05,1.36,.0006,{relief:1.05}),clouds:[.30,.62],mood:{fill:.46,sky:.60}},
- // Six in September: gold over his left shoulder. It lights the faces of the mountains and the red roofs ahead,
- // his own shadow runs before him over the grass, and the shade of the stand crosses the first line. From the
- // left before him, as it was, the whole start lay in that shade, and he rode off over a black lawn.
- calgary:{plate:26,turn:0,sun:[-104,24],rig:day(5.6,[1.17,1,.78],1.12,1.48,.0005,{polar:.6,pale:-1}),clouds:false,row:'late',mood:{open:1.02,sky:.70}},
+ // Three on a Sunday in September, when the Grand Prix is ridden. The far end looks south, so the sun stands ahead on
+ // the right, over the roof of the grandstand: it lights the lawn, the white stand and the cottonwoods from the side.
+ calgary:{plate:26,turn:0,sun:[56,34],rig:day(5.8,[1.07,1,.91],1.02,1.40,.0004,{polar:.6}),clouds:false,mood:{fill:.46,sky:.72}},
  // A shower has just gone over: black cloud stands above the town, and from behind on the right the sun
  // comes in under it, on the wet grass, on the gables and on the people under the long roof. From the left
  // that roof laid its shade over half of the ring.

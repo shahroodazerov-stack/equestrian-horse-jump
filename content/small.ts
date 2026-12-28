@@ -19,7 +19,11 @@ export const drawn=(gate:number,outline:readonly Corner[],isles?:readonly Isle[]
 const hauptstadion=drawn(51,[[-61,60],[-61,-42],[-58,-51],[-53,-58.5],[-46,-64.5],[-37,-70],[-26,-75],[-14,-78],[-1,-79.2],[12,-78.6],[24,-76.2],[35,-72],[45,-65.5],[53,-57.5],[59.5,-48],[62,-41],[62,60]],
  // The pond, the leaves of box, the two long hedges before the bow.
  [[-31,-37,8.5],[-31,-28,7.5],[-31,-19,6.5],[-31,-12.5,4.5],[-30,25,8.6],[-6,-60.7,5],[2,-61.2,5],[10,-61.8,5]])
-export const floors:Record<number,Floor>={1:hauptstadion,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
+// The International Ring of Spruce Meadows: eleven corners, the clock tower at the far end. In it four cottonwoods
+// in two groups, the gazebo of the judges, and two old runs of split rail.
+const spruceMeadows=drawn(-22.5,[[-27,60],[-48,45],[-55.4,-17.9],[-57,-21.1],[-46.9,-84.4],[-43.9,-94.6],[-10.4,-109.6],[37.5,-109.6],[53.3,-96],[53.3,-7.2],[50,3.4],[41.6,21.5],[22.4,47.1],[11.7,60]],
+ [[-24.6,-35.4,7],[-25.2,-15.2,6.8],[3.2,-25,5.2],[14.6,28.2,7],[20.4,28,7],[17.2,22.4,6]])
+export const floors:Record<number,Floor>={1:hauptstadion,2:spruceMeadows,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
@@ -28,19 +32,22 @@ export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??
 // how far up the ring they reach. In every other ring those are courses for a field, and so are
 // the ones with 200 more, which begin more kindly (opening.ts). What is drawn for a ring in its
 // real size has the number of the venue plus 300.
-// A ring that is larger than a field has room for every course that was ever drawn for one.
-const roomy=(f:Floor)=>!!f.outline&&f.half>=field.half&&f.north>=field.north
+// A ring that is larger than a field has room for every course that was ever drawn for one. The whole field has
+// to lie in it: Calgary is wider and longer, and has no corners.
+export const roomy=(f:Floor)=>!!f.outline&&[-1,1].every(a=>[-1,-.5,0,.5,1].every(b=>inside(f,a*field.half,b*field.north)>0&&inside(f,b*field.half,a*field.north)>0))
 const halls=[5,8]
 const own=(id:string,at:number)=>{const six=/^bars\d+(n\d\d)?/.exec(id);return six?!!six[1]:(halls.includes(at)?/^[a-z]+[13]\d\d(?!\d)/:/^[a-z]+3\d\d(?!\d)/).test(id)}
 // The ring that a course was drawn for, by its name alone. Nothing for a field.
 export const drawnFor=(id:string):Floor|undefined=>{const n=/^[a-z]+([13]\d\d)(?!\d)/.exec(id)?.[1];return n&&own(id,+n%100)?planned[+n%100]:undefined}
-// How far up it six bars may stand: a whole number, because it stands in their name.
-export const northOf=(c:Pick<Course,'id'>)=>{const f=drawnFor(c.id);return f&&Math.floor(f.north)}
+// How far up it six bars may stand: a whole number of two digits, because it stands in their name. On a long lawn
+// they stay where the people on both sides can see them.
+export const barsIn=(f:Floor)=>Math.min(80,Math.floor(f.north))
+export const northOf=(c:Pick<Course,'id'>)=>{const f=drawnFor(c.id);return f&&barsIn(f)}
 export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&&!c.home?c.circuit?.site:undefined;return floorAt(at!==undefined&&(roomy(floorAt(at))||own(c!.id,at))?at:undefined)}
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it.
-const elsewhere:Record<number,number>={5:12,8:15},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={2:1,5:12,8:15},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c

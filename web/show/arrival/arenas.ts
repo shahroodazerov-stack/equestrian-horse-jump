@@ -14,11 +14,11 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the ring of standards',at:[60,13,0],tall:26,half:50}],
  Aachen:[
   {what:'the great covered stand',at:[72,15,0],tall:30,half:60},
-  {what:'the house with the board',at:[-43,12,-85],tall:24,half:10}],
+  {what:'the open bow of the stadium',at:[0,11,-92],tall:22,half:55}],
  Calgary:[
-  {what:'the clock tower over the bank',at:[0,12,-75],tall:24,half:30},
-  {what:'grain elevators',at:[36,17,162],tall:39,half:42},
-  {what:'the prairie tower',at:[-215,110,690],tall:232,half:30}],
+  {what:'the clock tower over the gravel road',at:[-4.6,13,-115],tall:25,half:9},
+  {what:'the half-timbered clubhouses',at:[44,8,26],tall:15,half:34},
+  {what:'the long stand with the green fascia',at:[-63,5,-52],tall:9,half:34}],
  Dublin:[
   {what:'red brick streets behind the far stand',at:[24,20,-110],tall:44,half:50},
   {what:'the twin chimneys',at:[345,100,-860],tall:209,half:35},

@@ -111,7 +111,12 @@ const asked:Record<string,Asked>={
  gp301s:{door:36,ways:{1:[30,48]}},
  gp301m:{door:44,ways:{1:[26,32],5:[56,70]}},
  challenge301:{door:38,first:[26,36],ways:{4:[54,70]}},
- masters301s:{door:40}
+ masters301s:{door:40},
+ masters302:{door:-14,first:[24,36],ways:{1:[54,68],6:[26,32]}},
+ gp302s:{door:-12,first:[22,34],ways:{1:[30,48]}},
+ gp302m:{door:-10,first:[24,36],ways:{1:[26,32],5:[56,70]}},
+ challenge302:{door:-14,first:[24,36],ways:{4:[54,70]}},
+ masters302s:{door:-12,first:[22,34]}
 }
 const doorOf=(d:Design,site:number)=>asked[d.id]?.door??doors[site],firstOf=(d:Design)=>asked[d.id]?.first??[17,26]
 const wing=3.1 // half a fence with its uprights
