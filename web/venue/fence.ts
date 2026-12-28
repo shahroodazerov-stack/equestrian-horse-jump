@@ -35,7 +35,8 @@ import {bake,box,clip,group,mesh,rod,V} from '../mesh'
 import {poolside,surface} from '../open-water'
 import {walnut} from '../pergola'
 import {cup,flatCup,pole} from '../poles'
-import {pondWater,poolWater} from '../pond'
+import {around,pondWater,poolWater,type Tray} from '../pond'
+import {trays} from '../arena/real/water'
 import {railFinish} from '../rail-finish'
 import type {Rails} from '../rail-motion'
 import {socketRange,sortSockets,standard,wingBoard} from '../standard'
@@ -188,10 +189,13 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  let wind:ReturnType<typeof shimmer>|undefined
  let pool:ReturnType<typeof surface>|undefined,ford:T.MeshStandardMaterial|undefined
  if(k===2||water(g,c)){
-  const still=k===2?undefined:pondWater(),pool_=k===2?poolWater([g.w/2,g.l/2]):undefined
+  const still=k===2?undefined:pondWater(),tone=k===2&&c.mode!==2&&c.circuit?trays[stops[c.circuit.site].place??'']:undefined
   const l=still?14:g.l,width=g.w+(still?6:0)
-  const water_=still??pool_!
-  const pond=mesh(local,new T.PlaneGeometry(width,l,k===2?(low?32:60):low?32:52,k===2?(low?24:46):low?46:72),water_.material)
+  const pond:T.Mesh=new T.Mesh(new T.PlaneGeometry(width,l,k===2?(low?32:60):low?32:52,k===2?(low?24:46):low?46:72));local.add(pond);pond.receiveShadow=true
+  // A blue tray lies nearly still: it mirrors the hedge before it, the stands and the clouds.
+  let look:Tray|undefined
+  if(tone){look={tone};if(!low){local.updateMatrixWorld();const m=local.localToWorld(new T.Vector3(0,.16,-l*.5)),a=around(pond,[m.x,m.y,m.z]);look.mirror={map:a.map,ready:a.ready,from:new T.Vector4(m.x,m.y,m.z,9)};pond.geometry.addEventListener('dispose',()=>a.dispose())}}
+  const water_=still??poolWater([g.w/2,g.l/2],look);pond.material=water_.material
   pond.geometry.rotateX(-pi/2);pond.position.z=-l*.5;pond.castShadow=false
   const pos=pond.geometry.getAttribute('position'),shades:number[]=[]
   for(let j=0;j<pos.count;j++){

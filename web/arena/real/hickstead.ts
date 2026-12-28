@@ -29,7 +29,7 @@ import {garden} from './hedge'
 import {peaks,pavilion,railing} from './pavilion'
 import {shells} from './seats'
 import {deep as rise,spot,track} from './spot'
-import {waters} from './water'
+import {trays,waters} from './water'
 import type {Built,Stage} from './stage'
 import {works,type At,type Works} from './works'
 const {sin,cos,PI,min,max,round,abs,hypot,atan2,floor}=Math
@@ -242,7 +242,7 @@ function field_(s:Stage,screens:NonNullable<Built['screens']>,wet:ReturnType<typ
  // Two hedges with a lawn between them, a yellow privet at each corner.
  for(const x of [-35.4,-27.6]){block(x,-39,x,-25,.95,1.05);for(const z of [-40,-24])g.dome(x,z,.95,1.45,{tint:0xf2e27a})}for(const x of [-35.4,-27.6])for(const e of [-1,1]){const f=new Face(b,x,0,-32,PI/2);f.box(P.white(),e*7.2-.05,e*7.2+.05,0,1.9,-.05,.05,'b')}things.push({x:-31.5,z:-37,r:6,h:1.5},{x:-31.5,z:-31.5,r:5.6,h:1.2},{x:-31.5,z:-27,r:6,h:1.5})
  // The water: fourteen feet of blue between two rocks, a white lath before it, box at both ends.
- {const x0=34.6,x1=47.6,z0=-1.7,z1=2.6;pavement(k,[[x0-.3,z0-.3],[x1+.3,z0-.3],[x1+.3,z1+.3],[x0-.3,z1+.3]],'render',0x8f9a9c,.02);wet.lay([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],{bed:'blue',depth:.18,slope:.2,near:9});b.slab(P.white(),(x0+x1)/2,.06,z0-.18,x1-x0,.12,.3,'b');for(const [x,z,R,H] of [[32.6,-.4,1.2,1.25],[33,2,1.0,1.0],[49.4,-.2,1.25,1.3],[49.2,2.2,.95,1.0]] as const){g.dome(x,z,R,H,{tint:x<40?0xe9dd86:0xffffff});b.hue=[.8,.8,.76];b.turn(paint('stone',0x7f786c),x+(x<40?1.2:-1.2),z-.7,[[.5,0],[.52,.3],[.3,.6],[0,.7]],7);b.hue=undefined}things.push({x:34,z:.5,r:3,h:1.3},{x:41,z:.5,r:3.2,h:.3},{x:48,z:.5,r:3,h:1.3})}
+ {const x0=34.6,x1=47.6,z0=-1.7,z1=2.6;pavement(k,[[x0-.3,z0-.3],[x1+.3,z0-.3],[x1+.3,z1+.3],[x0-.3,z1+.3]],'render',0x8f9a9c,.02);wet.lay([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],{bed:'blue',tone:trays.hickstead,depth:.18,slope:.2,near:9});b.slab(P.white(),(x0+x1)/2,.06,z0-.18,x1-x0,.12,.3,'b');for(const [x,z,R,H] of [[32.6,-.4,1.2,1.25],[33,2,1.0,1.0],[49.4,-.2,1.25,1.3],[49.2,2.2,.95,1.0]] as const){g.dome(x,z,R,H,{tint:x<40?0xe9dd86:0xffffff});b.hue=[.8,.8,.76];b.turn(paint('stone',0x7f786c),x+(x<40?1.2:-1.2),z-.7,[[.5,0],[.52,.3],[.3,.6],[0,.7]],7);b.hue=undefined}things.push({x:34,z:.5,r:3,h:1.3},{x:41,z:.5,r:3.2,h:.3},{x:48,z:.5,r:3,h:1.3})}
  // Before the open stand the birches with the two ditches: posts of clipped yew, white rails and blue water between.
  for(const [x,z,t] of [[13.4,-93.6,.35],[20.6,-88.4,.2]] as const){const f=new Face(b,x,0,z,t);for(const u of [-3.1,3.1]){const p=f.at(u,0,0),q=f.at(u,0,-2.6);block(p[0],p[2],q[0],q[2],1.35,1.75)}f.box(paint('render',0x2f7fb8),-2.3,2.3,.0,.05,-2.4,-.2,'b');for(const v of [.55,.95,1.3])f.box(P.white(),-2.5,2.5,v,v+.1,.05,.12,'');f.box(P.white(),-2.5,2.5,.02,.14,-2.6,-2.42,'b')}
  block(-51.6,-63.8,-44,-63.8,1.0,1.15,0xe9dd86);for(const x of [-52.4,-43.2])g.dome(x,-63.8,1.0,1.6,{tint:0xf2e27a});things.push({x:-47.8,z:-63.8,r:5.2,h:1.6})

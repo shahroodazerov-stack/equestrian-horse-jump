@@ -25,7 +25,7 @@ import {garden} from './hedge'
 import {pavilion,peaks,railing} from './pavilion'
 import {shells} from './seats'
 import {deep as rise,spot,track} from './spot'
-import {waters} from './water'
+import {trays,waters} from './water'
 import type {Built,Stage} from './stage'
 import {works,type At,type Works} from './works'
 const {sin,cos,PI,min,max,round,abs,hypot,atan2,floor}=Math
@@ -145,7 +145,7 @@ function meadow(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things
   things.push({x:x-3.2,z:z-.5,r:3.4,h:1.9},{x:x+3.2,z:z-.5,r:3.4,h:1.9})}
  // The water, ten metres by three, with a hedge before it; the planks in the red of the park. When the course goes over the water,
  // the fence is built with the course.
- if(!s.c.g.some(g=>g.k===2&&hypot(g.p[0]+29.5,g.p[1]-1.2)<8)){pavement(k,[[-34.8,-3.3],[-24.2,-3.3],[-24.2,.5],[-34.8,.5]],'render',0xe4e6e2,.02);wet.lay([[-34.4,-2.9],[-24.6,-2.9],[-24.6,.1],[-34.4,.1]],{bed:'blue',depth:.17,slope:.15,near:8});g.hedge([-34.4,.85],[-24.6,.85],.6,.55,{piece:2.4});for(const x of [-35.8,-23.2])g.dome(x,-1.2,.9,1.5);things.push({x:-32.4,z:-1.2,r:3.6,h:1.5},{x:-26.6,z:-1.2,r:3.6,h:1.5})}
+ if(!s.c.g.some(g=>g.k===2&&hypot(g.p[0]+29.5,g.p[1]-1.2)<8)){pavement(k,[[-34.8,-3.3],[-24.2,-3.3],[-24.2,.5],[-34.8,.5]],'render',0xe4e6e2,.02);wet.lay([[-34.4,-2.9],[-24.6,-2.9],[-24.6,.1],[-34.4,.1]],{bed:'blue',tone:trays.hamburg,depth:.17,slope:.15,near:8});g.hedge([-34.4,.85],[-24.6,.85],.6,.55,{piece:2.4});for(const x of [-35.8,-23.2])g.dome(x,-1.2,.9,1.5);things.push({x:-32.4,z:-1.2,r:3.6,h:1.5},{x:-26.6,z:-1.2,r:3.6,h:1.5})}
  {const f=new Face(b,25.6,0,10.6),m=paint('timber',rust);for(const u of [-5.5,-1.85,1.85,5.5])f.box(m,u-.11,u+.11,0,1.5,-.11,.11,'b');for(const v of [.42,.88,1.3])f.box(m,-5.6,5.6,v,v+.15,.1,.18,'');for(const u of [-6.5,6.5]){g.dome(25.6+u,10.5,.62,1.35,{y:.5});b.turn(paint('timber',0xa8895e),25.6+u,10.5,[[.42,0],[.5,.62],[.44,.62]],low?7:12)}things.push({x:22.6,z:10.6,r:3.6,h:1.6},{x:28.6,z:10.6,r:3.6,h:1.6})}
  for(const q of [[-6,34],[6,-20],[-18,-62],[2,-66],[-12,8]] as Corner[])if(near(q[0],q[1])>2.6){k.person(q[0],0,q[1],false,r()*6);k.person(q[0]+.8,0,q[1]+.5,false,r()*6)}
  for(let i=0;i<9;i++)g.dome(-53+2.4*((i*.618)%1),-83.4+1.5*((i*.7549)%1),.34+.2*sin(i*2.1)**2,.32+.2*sin(i*1.3)**2,{y:-.06,tint:[0xd9a0a8,0xc9d08a,0xe0b48c][i%3]})

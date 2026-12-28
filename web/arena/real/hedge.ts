@@ -38,7 +38,7 @@ export function garden(site:number,low:boolean,seed=1){
     return [q[0]-q[6]*X*w,q[2]+h,q[1]+q[5]*X*w]}
    const nor=(s:number,v:number):P3=>{const e=.06,a=on(Math.min(L,s+e),v),b=on(max(0,s-e),v),c=on(s,Math.min(1,v+.02)),d=on(s,max(0,v-.02)),x=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],y=[c[0]-d[0],c[1]-d[1],c[2]-d[2]],n=[x[2]*y[1]-x[1]*y[2],x[0]*y[2]-x[2]*y[0],x[1]*y[0]-x[0]*y[1]],l=hypot(...n)||1;return [n[0]/l,n[1]/l,n[2]/l]}
    const mid=at(L/2),round_=mid[3]+2*mid[4],nu=max(6,round(L/(low?1.1:.34))),nv=low?7:16,pos:number[]=[],N:number[]=[],uv:number[]=[],sh:number[]=[],idx:number[]=[]
-   for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const s=L*i/nu,v=j/nv,p=on(s,v),n=nor(s,v);pos.push(...p);N.push(...n);uv.push(s/.8,v*round_/.8);sh.push((.50+.50*Math.min(1,sin(PI*v)*2.2))*(.90+.14*sin(s*1.9+v*7)));if(i&&j){const a=(i-1)*(nv+1)+j-1,b=a+nv+1;idx.push(a,b,a+1,b,b+1,a+1)}}
+   for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const s=L*i/nu,v=j/nv,p=on(s,v),n=nor(s,v);pos.push(...p);N.push(...n);uv.push(s/.8,v*round_/.8);sh.push((.50+.50*Math.min(1,sin(PI*v)*2.2))*(.90+.14*sin(s*1.9+v*7)));if(i&&j){const a=(i-1)*(nv+1)+j-1,b=a+nv+1;idx.push(a,a+1,b,b,a+1,b+1)}}
    dyed(o.tint,()=>{
     k.raw(green(),pos,N,idx,uv,sh)
     const P=(a:number,b:number)=>{const s=a*L,v=.03+.94*b;return {p:on(s,v),n:nor(s,v)}},A=L*round_

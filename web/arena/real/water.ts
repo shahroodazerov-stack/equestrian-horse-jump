@@ -15,10 +15,13 @@ export type Basin={bed:Bed,depth:number,
  // How far away the nearest things stand that it mirrors, in metres. Without it, it has the sky alone.
  near?:number}
 const f=(v:number)=>v.toFixed(3),v3=(a:readonly number[])=>`vec3(${a.map(v=>v.toFixed(4)).join()})`
+// What the trays of the open water are painted, linear, from photographs of the water at Aachen, Calgary, Hickstead and Hamburg: nowhere is
+// one black. A place that is not here has the dark liner of pond.ts.
+export const trays:Record<string,readonly [number,number,number]>={aachen:[.075,.225,.480],calgary:[.080,.190,.520],dublin:[.065,.190,.400],hickstead:[.035,.230,.375],hamburg:[.055,.150,.360],stgallen:[.060,.175,.380]}
 // The bed, how fast its colour is lost with the depth, and what floats in the water.
 const beds:Record<Bed,{tone:[number,number,number],lost:[number,number,number],milk:[number,number,number],thick:number}>={
  sand:{tone:[.46,.375,.25],lost:[1.9,.95,1.15],milk:[.090,.098,.055],thick:1.5},
- blue:{tone:[.035,.150,.330],lost:[1.4,.34,.16],milk:[.030,.075,.100],thick:.35},
+ blue:{tone:[.030,.185,.470],lost:[1.4,.34,.16],milk:[.030,.075,.100],thick:.35},
  earth:{tone:[.095,.070,.045],lost:[2.4,1.7,2.0],milk:[.040,.042,.024],thick:2.6}
 }
 function surface(p:readonly Corner[],o:Basin,clock:T.IUniform<number>,mirror:T.IUniform<T.Texture|null>,ready:()=>T.IUniform<number>,from:T.Vector4){
@@ -36,7 +39,7 @@ function surface(p:readonly Corner[],o:Basin,clock:T.IUniform<number>,mirror:T.I
    float shoreOf(vec2 p){float d=1e3;for(int i=0;i<${n};i++){vec2 a=rim[i],e=rim[(i+1)%${n}]-a,w=p-a;d=min(d,length(w-e*clamp(dot(w,e)/dot(e,e),0.,1.)));}return d;}
    vec2 ripple;float mirrors;
   `+s.fragmentShader.replace('#include <color_fragment>',`
-   {vec2 p=at3.xz;float reach=length(vViewPosition),calm=1./(1.+reach*.05),gust=${f(o.wind??1)}*(.22+.78*smoothstep(.30,.72,pn(p*.17+vec2(.09,.05)*clock).x));
+   {vec2 p=at3.xz;float reach=length(vViewPosition),calm=1./(1.+reach*.05),gust=${f(o.wind??(o.bed==='blue'?.42:1))}*(.22+.78*smoothstep(.30,.72,pn(p*.17+vec2(.09,.05)*clock).x));
     ripple=(pn(p*1.5+vec2(.36,.15)*clock).yz*.040+pn(vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)*3.9-vec2(.33,.58)*clock).yz*.042+pn(p*10.3+vec2(-.8,1.)*clock).yz*.030*calm)*gust;
     vec3 E=normalize(eye3),N=normalize(vec3(-ripple.x,1.,-ripple.y)),D=refract(-E,N,.75);mirrors=.02+.98*pow(1.-clamp(dot(E,N),0.,1.),5.);
     float shore=shoreOf(p),deep=${f(o.depth)}*smoothstep(-.02,${f(o.slope??.5)},shore),path=deep/max(.35,-D.y);vec2 q=p+D.xz*path;

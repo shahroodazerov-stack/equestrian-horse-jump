@@ -22,7 +22,7 @@ import {works} from './works'
 import type {Plant} from '../../groves'
 import {shells} from './seats'
 import {deep as rise,spot,track} from './spot'
-import {waters} from './water'
+import {trays,waters} from './water'
 import {stadiumRoof,vault} from './stadium-roof'
 import type {Stage,Built} from './stage'
 const glow=(s:Stage,k:Work,x:number,y:number,z:number,w:number,h:number,d:number)=>{s.night||s.evening?lamp(k.glass,x,y,z,w,h,d):k.b.slab(paint('fibre',0xdfe2df),x,y,z,w,h,d,'t')}
@@ -258,7 +258,7 @@ function gardens(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['thing
  // every year, whether the course of the day jumps them or not.
  {const [x,z]=[-12.5,45] as Corner,r=(a:number,c:number):Corner[]=>[[x-a,z-c],[x+a,z-c],[x+a,z+c],[x-a,z+c]]
   if(free(r(2.2,4.4),2.8)){
-   pavement(k,r(1.62,2.35),'render',0xd9d8ce,.028);wet.lay(r(1.45,2.18),{bed:'blue',depth:.16,slope:.12,y:.045,near:7});b.slab(paint('timber',0xe9e8e2),x-1.78,.05,z,.12,.10,4.5);b.slab(paint('timber',0xe9e8e2),x+1.78,.04,z,.10,.08,4.5)
+   pavement(k,r(1.62,2.35),'render',0xd9d8ce,.028);wet.lay(r(1.45,2.18),{bed:'blue',tone:trays.aachen,depth:.16,slope:.12,y:.045,near:7});b.slab(paint('timber',0xe9e8e2),x-1.78,.05,z,.12,.10,4.5);b.slab(paint('timber',0xe9e8e2),x+1.78,.04,z,.10,.08,4.5)
    for(const e of [-1,1])for(const [dx,dz,q,h,t] of [[-1.25,3.1,.72,1.25,0],[-.1,3.35,.86,1.5,0],[1.15,3.05,.66,1.1,1],[-.75,4.05,.55,.85,1],[.65,4.1,.6,.95,0]] as const)g.dome(x+dx*(e>0?1:-1)+.1*e,z+e*dz,q,h,{tint:t?0xc98a6e:undefined})
    stand([[x,z-3.4],[x,z+3.4],[x,z-1.2],[x,z+1.2]],1.9,1.4)}
   const [u,v]=[3,50.5],bricks=paint('render',0xa8322b),cap=paint('timber',0xe6e2d8)
