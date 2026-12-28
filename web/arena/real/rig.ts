@@ -54,25 +54,30 @@ export function lit(sc:T.Object3D,list:readonly Burning[]){
  for(const [k,v] of [['at',at],['way',way],['ink',ink]] as const)g.setAttribute(k,new T.InstancedBufferAttribute(v,4))
  g.setAttribute('turn',new T.InstancedBufferAttribute(turn,1));g.setAttribute('glare',new T.InstancedBufferAttribute(glare,1))
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-  vertexShader:`attribute vec4 at;attribute vec4 way;attribute vec4 ink;attribute float turn,glare;varying vec2 on;varying vec4 ink_;varying float core_,turn_,point_,flat_,straight_;
+  vertexShader:`attribute vec4 at;attribute vec4 way;attribute vec4 ink;attribute float turn,glare;varying vec2 on;varying vec4 ink_;varying float core_,own_,turn_,point_,flat_,straight_;
    void main(){
     vec4 c=viewMatrix*vec4(at.xyz,1.);vec3 to=normalize(cameraPosition-at.xyz);
     // Into the beam it dazzles. From behind one sees the case of the lamp and nothing of its light.
     float into=dot(way.xyz,way.xyz)>.5?dot(to,way.xyz):.6,seen=smoothstep(-.12,.35,into)*(.35+.65*smoothstep(.3,.95,into));
     flat_=1.;if(turn>2.5){flat_=clamp(into*1.25,.30,1.);seen=smoothstep(-.03,.09,into);}
     // Far away a lamp is still a point of light and never less than a point of the picture.
-    straight_=glare>0.?smoothstep(.93,.998,into):0.;float wide=(1.+way.w)*(1.+glare*straight_),r=max(at.w*wide,-c.z*.0028);on=position.xy*r/at.w;core_=wide;turn_=turn;point_=clamp(-c.z*.0028/at.w,0.,1.);ink_=vec4(ink.rgb,ink.a*seen);
-    c.xy+=position.xy*r;c.z+=.25;gl_Position=seen>.004?projectionMatrix*c:vec4(2.,2.,2.,1.);}`,
-  fragmentShader:`varying vec2 on;varying vec4 ink_;varying float core_,turn_,point_,flat_,straight_;
+    straight_=glare>0.?smoothstep(.88,.996,into):0.;float wide=(1.+way.w)*(1.+glare*straight_),r=max(at.w*wide,-c.z*.0028);on=position.xy*r/at.w;core_=wide;own_=1.+way.w;turn_=turn;point_=clamp(-c.z*.0028/at.w,0.,1.);ink_=vec4(ink.rgb,ink.a*seen);
+    c.xy+=position.xy*r;c.z+=.25;gl_Position=seen>.004?projectionMatrix*c:vec4(2.,2.,2.,1.);
+    // The glare lies in the lens: the edge of the roof that carries the lamp does not cut it off.
+    if(straight_>0.){vec4 q=projectionMatrix*vec4(c.xy,min(-.3,c.z+r*straight_),1.);gl_Position.z=q.z/q.w*gl_Position.w;}}`,
+  fragmentShader:`varying vec2 on;varying vec4 ink_;varying float core_,own_,turn_,point_,flat_,straight_;
    void main(){
     // The front of a flood lies on the slant, as it was hung: five tubes behind glass. A moving head has a square of lenses.
     float a=turn_<0.?turn_*.9:turn_*5.3,flood=step(0.,turn_);vec2 p=vec2(cos(a)*on.x-sin(a)*on.y,sin(a)*on.x+cos(a)*on.y)*mix(vec2(1.25),vec2(.92,1.7),flood);p.x+=.45*p.y*flood;
-    vec2 e=smoothstep(vec2(1.08),vec2(.86),abs(p));float d=length(on),glass=mix(e.x*e.y*mix(1.,.30+.95*smoothstep(-.2,.5,cos(p.x*15.7)),flood),1.-smoothstep(.45,1.1,d),smoothstep(.35,.9,point_)),k=d/core_,halo=(1.-smoothstep(.55,1.,k))*mix(.80*exp(-k*k*14.)+.10*exp(-k*k*4.),.80*exp(-k*k*170.)+.006*exp(-k*k*30.)+.0014*exp(-k*k*5.),straight_);
+    vec2 e=smoothstep(vec2(1.08),vec2(.86),abs(p));float d=length(on),glass=mix(e.x*e.y*mix(1.,.30+.95*smoothstep(-.2,.5,cos(p.x*15.7)),flood),1.-smoothstep(.45,1.1,d),smoothstep(.35,.9,point_)),k=d/core_,o_=d/own_,halo=(1.-smoothstep(.55,1.,o_))*(.80*exp(-o_*o_*14.)+.10*exp(-o_*o_*4.));
     if(turn_>2.5){float o=length(vec2(on.x,on.y/flat_));glass=mix(1.-smoothstep(.80,1.02,o),1.-smoothstep(.45,1.1,d),smoothstep(.45,.95,point_));halo*=.45;}
+    // Into a bank of floods the lens itself scatters: a small core that burns out, and round it a skirt that grows
+    // weaker with the square of the distance and turns blue.
+    vec3 veil=vec3(0.);if(straight_>0.){float e=(1.-k)*(1.-smoothstep(.3,1.,k))*straight_;veil=(vec3(2.4)*exp(-k*k*62.)+vec3(.085,.100,.170)/(1.+k*k*36.))*e;}
     float most=max(ink_.r,max(ink_.g,ink_.b));
     // The middle burns out. White does so to white, red to the yellow that a camera makes of it.
     vec3 hot=mix(vec3(most),vec3(1.,.72,.34)*most,smoothstep(.3,.8,(most-min(ink_.g,ink_.b))/most));
-    gl_FragColor=vec4((mix(ink_.rgb,hot,.6)*glass*4.+ink_.rgb*halo*1.3)*ink_.a,1.);
+    gl_FragColor=vec4((mix(ink_.rgb,hot,.6)*glass*4.+ink_.rgb*(halo*1.3+veil))*ink_.a,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`})

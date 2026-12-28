@@ -184,15 +184,42 @@ function riders(o:Wing){
  for(const i of back?[0]:[0,1]){const x=side*(w+.06+W/2+.20*i),Z=z-.34*i,H=1.76,a=W/2,R=.26,out:P2[]=[[x-a,.04],[x+a,.04],...arc(x+a-R,H-R,R,R,0,PI/2,n>>1),...arc(x-a+R,H-R,R,R,PI/2,PI,n>>1)];k.cut(rim,out,Z,.20,{b:.004});const inn=out.map(([p,q])=>[x+(p-x)*.965,.04+(q-.04)*.985] as P2);both(k,print(site,'rider'),inn,Z,.20);k.box(m,x,.02,Z,W-.06,.04,.30)}
  cups(o,0x3b2a2b,1.62);pins(o,1.62)
 }
-// A horse of gilded steel as the sculptor cut it: a neck bent like a bow, the head drawn in to the chest, a mane of blades
-// that stand up, and two legs on a violet foot. Its forehand is higher than the poles.
-const body:P2[]=[[.37,0],[.455,0],[.45,.15],[.475,.31],[.535,.46],[.575,.60],[.545,.71],[.56,.80],[.60,.86],[.655,.79],[.735,.665],[.785,.655],[.80,.71],[.785,.83],[.755,.96],[.715,1.09],[.665,1.185],[.665,1.285],[.60,1.235],[.52,1.285],[.41,1.285],[.31,1.225],[.245,1.12],[.225,.99],[.235,.86],[.215,.73],[.165,.60],[.155,.47],[.20,.36],[.225,.25],[.195,.12],[.19,0],[.27,0],[.275,.13],[.30,.27],[.315,.45],[.345,.52],[.385,.44],[.395,.30],[.375,.15]]
-const mane:P2[]=[[.62,1.21],[.60,1.33],[.50,1.375],[.38,1.385],[.25,1.34],[.13,1.25],[.045,1.12],[.10,1.13],[.17,1.165],[.09,1.05],[.03,.90],[.03,.76],[.075,.84],[.135,.92],[.11,.80],[.13,.70],[.20,.80],[.25,.97],[.30,1.12],[.42,1.21]],tail:P2[]=[[.19,.62],[.10,.66],[.03,.56],[.02,.40],[.07,.22],[.03,.09],[.12,.18],[.13,.34],[.12,.46],[.20,.50]]
+// A horse of gilded steel, only its forehand: the neck a bow, the head drawn in, long strands of mane that swing free of it
+// and close to a ring under the throat, all of it on one leg over a violet button. Traced off the photo of the fence:
+// [along, down, width] in points of that picture, thickness in metres.
+type Bone=readonly [x:number,y:number,wide:number,thick:number]
+const forehand:Record<string,readonly Bone[]>={
+ leg:[[1122,1046,30,.034],[1118,1000,34,.036],[1106,930,40,.040],[1098,850,46,.046],[1104,770,58,.054],[1118,700,78,.066],[1134,640,116,.085],[1150,585,132,.10]],
+ trunk:[[1178,672,60,.05],[1160,610,118,.10],[1128,540,150,.14],[1092,460,168,.17],[1072,390,172,.17],[1078,322,150,.15],[1112,268,112,.12],[1168,240,86,.095],[1236,240,74,.080],[1300,272,66,.070],[1346,322,62,.064],[1366,378,66,.066]],
+ // A blade that stands out behind the elbow.
+ blade:[[1000,392,6,.02],[1022,470,60,.045],[1062,560,84,.05],[1112,628,74,.05],[1190,664,52,.045],[1262,684,34,.04]],
+ lifted:[[1150,618,96,.09],[1216,650,82,.074],[1286,684,62,.056],[1328,706,50,.048],[1312,742,44,.040],[1262,776,34,.032],[1222,812,28,.028],[1196,858,26,.026]],
+ head:[[1352,330,34,.05],[1374,372,62,.066],[1362,430,56,.060],[1346,486,42,.046],[1338,536,36,.038],[1332,552,16,.03]],
+ ear:[[1346,336,8,.012],[1368,326,20,.014],[1394,322,3,.006]],
+ m1:[[1352,318,14,.018],[1290,238,26,.022],[1200,208,30,.024],[1120,212,26,.022],[1066,180,4,.008]],
+ m2:[[1296,262,14,.018],[1200,226,24,.022],[1090,222,28,.022],[980,226,26,.022],[880,250,20,.018],[822,296,14,.014],[802,334,3,.006]],
+ m3:[[900,398,4,.008],[940,300,18,.018],[1008,238,26,.022],[1086,236,28,.022],[1140,296,26,.022],[1176,384,24,.020],[1214,452,22,.018],[1276,486,16,.014],[1336,492,8,.010]],
+ m4:[[1150,330,12,.014],[1196,344,18,.014],[1232,350,3,.006]],
+ m5:[[1186,470,10,.012],[1218,424,20,.014],[1236,398,12,.012],[1256,390,3,.006]],
+ m6:[[1290,480,8,.010],[1262,436,18,.014],[1272,384,16,.014],[1312,334,8,.010]],
+ m7:[[1284,488,10,.012],[1276,520,14,.012],[1300,542,3,.006]],
+ m8:[[1168,300,12,.014],[1190,392,22,.016],[1196,456,20,.016],[1188,520,3,.006]]
+}
+// A bar that follows these bones: round where it is thick, with an edge along the back and one along the belly.
+function bend(k:Craft,m:ReturnType<typeof M>,b:readonly Bone[],at:(x:number,y:number)=>P2,z:number,s:number,nu:number,nv:number){
+ const n=b.length-1,q=b.map(([x,y,w,t])=>[...at(x,y),w*s/2,t] as const)
+ const get=(v:number)=>{const f=min(n-1e-6,max(0,v*n)),i=Math.floor(f),t=f-i,p=(j:number)=>q[min(n,max(0,j))];return [0,1,2,3].map(c=>{const [a,b_,d,e]=[p(i-1)[c],p(i)[c],p(i+1)[c],p(i+2)[c]];return .5*(2*b_+(d-a)*t+(2*a-5*b_+4*d-e)*t*t+(3*b_-a-3*d+e)*t*t*t)})}
+ const flip=at(1,0)[0]<at(0,0)[0]
+ k.skin(m,nu,nv,(u,v)=>{const c=get(v),d=get(min(1,v+.01)),e=get(max(0,v-.01)),x=d[0]-e[0],y=d[1]-e[1],l=Math.hypot(x,y)||1,a=(flip?-1:1)*u*2*PI,w=max(.0015,c[2])*cos(a),h=max(.0015,c[3])*sin(a)*(.72+.28*Math.abs(sin(a)));return [c[0]-y/l*w,c[1]+x/l*w,z+h]})
+}
 function horses(o:Wing){
- const {k,side,w,z,low}=o,m=painted(0x2b1656,{wear:.16,rough:.36}),fine=gilt({rough:.36,metal:.45}),X=w+.17,put=(p:readonly P2[],s=1.04)=>{const q=p.map(([u,y])=>[side*(X+u*s),.245+y*s] as P2);return side>0?q:q.reverse()}
- k.box(m,side*(w+.05),.88,z,.10,1.76,.10,{b:.006});skid(o,.05,0x2b1656,.90,.10);k.box(m,side*(w+.60),.09,z,.92,.18,.52,{b:.012});k.box(m,side*(w+.60),.215,z,.66,.07,.40,{b:.012})
- // Broad slanted edges catch the lamps, each at another angle.
- k.cut(fine,put(body),z,.17,{b:.05});if(!low)k.cut(fine,put(body.slice(7,29).map(([u,y])=>[.44+(u-.44)*.80,.98+(y-.98)*.84] as P2)),z,.23,{b:.06});k.cut(fine,put(mane),z,.07,{b:.02});k.cut(fine,put(tail),z,.08,{b:.022})
+ const {k,side,w,z,low}=o,m=painted(0x2b1656,{wear:.16,rough:.36}),fine=M('brass',0xecc256,{rough:.30,metal:.58,wear:.02}),s=.00181,at=(x:number,y:number):P2=>[side*(w+.05+(x-880)*s),(1240-y)*s],X=at(1122,0)[0]
+ k.box(m,side*(w+.05),.88,z,.10,1.76,.10,{b:.006});for(const v of [.15,1.0])k.box(m,side*(w+v),.045,z,.10,.09,.60,{b:.006});k.box(m,side*(w+.52),.145,z,1.04,.11,.16,{b:.008})
+ k.turn(painted(0xeeece6,{wear:.2}),[[.215,.20],[.165,.268],[0,.268]],X,0,z,{n:low?10:28});k.turn(fine,[[.170,.266],[.176,.280],[.168,.294],[0,.294]],X,0,z,{n:low?10:28});k.turn(m,[[.160,.292],[.158,.318],[.120,.352],[.05,.366],[0,.368]],X,0,z,{n:low?10:28})
+ for(const [name,b] of Object.entries(forehand)){
+  const strand=name[0]==='m';if(low&&(name==='m4'||name==='m5'||name==='m6'||name==='m7'))continue
+  bend(k,fine,b,at,z,s,low?5:strand?8:18,low?b.length+1:(b.length-1)*(strand?6:5))
+ }
  cups(o,0x2b1656,1.70);pins(o,1.76)
 }
 // ---------------------------------------------------------------- what grows at their feet, all of it in pots
