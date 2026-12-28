@@ -32,7 +32,7 @@ const plots:Record<string,Turf>={
  aachen:    row([.088,.156,.045],[.136,.182,.062],.16,.20,.50,.14,.12,.60),
  calgary:   row([.078,.150,.050],[.116,.176,.064],.07,.29,.34,.18,.16,.55),
  dublin:    row([.078,.150,.041],[.114,.174,.052],.05,.19,.30,.19,.16,.55),
- rome:      {...row([.0765,.146,.049],[.098,.166,.058],.08,.30,.16,.20,.10,.36),round:[33,-71,27.98]},
+ rome:      {...row([.090,.148,.050],[.116,.170,.060],.08,.20,.16,.20,.10,.36),round:[33,-71,27.98]},
  hickstead: row([.094,.178,.049],[.132,.204,.056],.10,.17,.22,.22,.10,.50),
  // Old turf of a racecourse on chalk. What is worn goes to straw and white dust, not to mud (light/lawn.ts dyes it dry).
  chantilly: {...row([.088,.156,.056],[.136,.182,.077],.16,.12,.24,.30,.08,.46),earth:[1.05,1.85,1.35]},
@@ -175,7 +175,7 @@ export const turfShader=`
  // to be seen from every side. They go where they would be finer than a pixel.
  float ringsAt(vec2 at){
   vec2 off_=at-vec2(0.,clamp(at.y,turfHalf.y,turfHalf.z)),to_=at-cameraPosition.xz;float far_=max(length(off_),.01),d=max(length(to_),.5),cut=abs(dot(to_/d,off_/far_)),foot=mix(d*.0011,d*d*.0011/max(cameraPosition.y,1.2),cut);
-  float along=atan(off_.x,off_.y)*20.+at.y,across=turfHalf.x-far_+(softAt(vec2(along*.09,3.))-.5)*.5+(softAt(vec2(along*.6,far_*.4))-.5)*.16,turn_=floor(across/1.7),s=abs(fract(across/1.7)-.5)*2.;
+  float along=atan(off_.x,off_.y)*20.+at.y,across=turfHalf.x-far_+(softAt(vec2(along*.09,3.))-.5)*.5+(softAt(vec2(along*.6,far_*.4))-.5)*.16,turn_=floor(across/1.25),s=abs(fract(across/1.25)-.5)*2.;
   float w=.16+foot*.6,ring=smoothstep(.5-w,.5+w,s+.24*(laneOf(turn_)-.5))*2.-1.;
   return ring*(.55+.75*laneOf(turn_+31.))*(.45+1.1*softAt(vec2(along*.05+turn_*3.7,turn_*1.9)))*smoothstep(1.15,.35,foot)*smoothstep(.3,2.4,far_);
  }
@@ -186,7 +186,7 @@ export const turfShader=`
   // A leaf lets a third of the light through. Against the sun one sees that, and the sward glows
   // yellow-green; with the sun in one's back it is flat and greyer.
   float against=clamp(-1.25*dot(eye.xy,turfSun.xy),-1.,1.);
-  if(turfHalf.w>1.5)side-=.19*ringsAt(at);
+  if(turfHalf.w>1.5)side-=.105*ringsAt(at);
   return (vec3(1.)-side*vec3(1.12,.94,.98))*mix(vec3(1.),vec3(1.10,.96,.72),.55*layTurn)*mix(vec3(1.),against>0.?vec3(1.34,1.22,.78):vec3(.95,.96,1.05),abs(against));
  }
  // The colour of the sward. ring is the map of the ring over its paint: how light

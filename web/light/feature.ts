@@ -23,7 +23,7 @@ import {driftClouds,turnLight} from './turn'
 import {soak,soakFor,soakWith,sunOnWet,wetBy,type Kind} from './soak'
 
 onVenue('mood',({scene,course})=>{
- const mood=scene.userData.mood=moodFor(course);canopy.value.fromArray(mood?.canopy??[1,1,1,0]);gaps.value.fromArray(mood?.gaps??[1,1]);sap.value.fromArray(mood?.sap??[1,1,1]);eased.value=mood?.nook??1;bed.value.fromArray(mood?.bed??(mood?.canopy?[4,3,1.8]:[1,1,1]))
+ const mood=scene.userData.mood=moodFor(course);canopy.value.fromArray(mood?.canopy??[1,1,1,0]);gaps.value.fromArray(mood?.gaps??[1,1]);sap.value.fromArray(mood?.sap??[1,1,1]);eased.value=mood?.nook??1;bed.value.fromArray(mood?.bed??(mood?.film?[1.5,1.4,1.3]:mood?.canopy?[4,3,1.8]:[1,1,1]))
  const floor=(scene.getObjectByName('Competition surface') as T.Mesh|undefined)?.material as T.MeshStandardMaterial|undefined
  if(floor&&(course.circuit?.sand||course.mode===1))floor.color.setRGB(...sandAt(course))
  else if(floor&&(course.mode===0||course.mode===3)&&!course.land)floor.color.setRGB(...turfTone)

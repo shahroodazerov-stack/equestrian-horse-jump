@@ -17,7 +17,8 @@ for(const track of tracks.slice(0,40)){
  // A flock keeps clear of the fences and of the straight way between them.
  for(const {x,z} of perches(c)){assert(Math.abs(x)<41&&Math.abs(z)<56);for(const g of c.g)assert(Math.hypot(x-g.p[0],z+g.p[1])>=7)}
 }
-const sc=new T.Scene(),c=visit(tracks[0],3,0,true,false,false),spots=perches(c);assert(spots.length>1)
+// In a ring that is built as it really is no bird sits between the fences. At home they do.
+const sc=new T.Scene(),c={...visit(tracks[0],3,0,true,false,false),home:true},spots=perches(c);assert(spots.length>1)
 const step=answers(sc,c,{press:[{x:46,y:1.5,z:0}],crowd:[{x:52,y:3,z:0}],night:false,low:false,open:true,light:1,late:false})
 const birds=sc.getObjectByName('Pigeons') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>,flash=sc.getObjectByName('Flashes') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>
 const s=new Float32Array(400);s[19]=-1;s[24]=1;s[4]=6;s[1]=spots[0].x+60;s[2]=-spots[0].z;step(s);assert.equal(birds.material.uniforms.up.value.x,-1);assert.equal(flash.visible,false)

@@ -276,8 +276,9 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
    vec3 taken(sampler2D s,vec2 at){
     vec3 a=texture2D(s,at).rgb;float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),w=6.2831853*n;
     vec2 px=1./vec2(textureSize(s,0)),d=vec2(cos(w),sin(w))*(9.+17.*fract(n*7.3)),q=vec2(-d.y,d.x);d*=px;q*=px;
-    vec3 m=.25*(texture2D(s,at+d).rgb+texture2D(s,at-d).rgb+texture2D(s,at+q).rgb+texture2D(s,at-q).rgb),o=abs(m-a);
-    return mix(m,a,smoothstep(.007,.018,max(o.r,max(o.g,o.b))));
+    // All four have to be alike: in the shaded belly of a cloud their mean may be, and the points taken from it were scratches.
+    vec3 A=texture2D(s,at+d).rgb,B=texture2D(s,at-d).rgb,C=texture2D(s,at+q).rgb,D=texture2D(s,at-q).rgb,o=max(max(A,B),max(C,D))-min(min(A,B),min(C,D));
+    return mix(.25*(A+B+C+D),a,smoothstep(.012,.022,max(o.r,max(o.g,o.b))));
    }
    #else
    vec3 taken(sampler2D s,vec2 at){return texture2D(s,at).rgb;}

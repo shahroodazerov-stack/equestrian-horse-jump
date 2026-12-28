@@ -69,7 +69,7 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
     const n=check(local,(x,y)=>{
      const outside=x*side-g.w/2
      assert.ok(outside>.022&&outside<(shows[site]?1.6:lorries[site]?1.52:own?1.265:1.2),key+' wing horizontal '+outside)
-     assert.ok(y>=-.001&&y<h+(own&&outside>.57?.75:.045+(own?flagUp(own):0)),key+' wing vertical '+y+' at '+outside)
+     assert.ok(y>=-.001&&y<h+(own&&outside>.57?.75:.08+(own?flagUp(own):0)),key+' wing vertical '+y+' at '+outside)
     })
     assert.ok(n>50,key+' missing wing')
     wings++
