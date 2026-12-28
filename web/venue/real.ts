@@ -22,6 +22,27 @@ import {terraces,type Bay,type Patron} from '../terrace'
 import {outside} from '../arena/glance'
 import {illumination} from './illumination'
 import {cells,instances,plane} from './kit'
+// The air between the stands and the light that comes back from them only need to know the large
+// faces. They are gathered here once, in metres of the world, and thrown away afterwards.
+function bulk(root:T.Group){
+ const at:number[]=[],n:number[]=[],c:number[]=[],a=new T.Vector3(),b=new T.Vector3(),d=new T.Vector3(),u=new T.Vector3(),v=new T.Vector3(),tint=new T.Color()
+ root.updateMatrixWorld(true)
+ root.traverse(o=>{
+  if(!(o instanceof T.Mesh)||o.parent===root||!o.castShadow||o instanceof T.InstancedMesh)return
+  const g=o.geometry as T.BufferGeometry,p=g.attributes.position,i=g.index,k=g.attributes.color,m=(Array.isArray(o.material)?o.material[0]:o.material) as T.MeshStandardMaterial,whole=i?i.count:p.count
+  for(let j=0;j<whole;j+=3){
+   const x=i?i.getX(j):j,y=i?i.getX(j+1):j+1,z=i?i.getX(j+2):j+2
+   a.fromBufferAttribute(p,x);b.fromBufferAttribute(p,y);d.fromBufferAttribute(p,z);u.subVectors(b,a);v.subVectors(d,a);u.cross(v);const s=u.length(),edge=Math.max(a.distanceTo(b),b.distanceTo(d),d.distanceTo(a));
+   // A post or a rail is long and still not a wall.
+   if(s<.5||s/edge<.45)continue
+   u.divideScalar(s).transformDirection(o.matrixWorld);if(k)tint.setRGB(k.getX(x),k.getY(x),k.getZ(x));else tint.copy(m.color??tint.set(0x888888))
+   for(const q of [a,b,d]){q.applyMatrix4(o.matrixWorld);at.push(q.x,q.y,q.z);n.push(u.x,u.y,u.z);c.push(tint.r,tint.g,tint.b)}
+  }
+ })
+ const g=new T.BufferGeometry(),all=new T.Group();if(!at.length)return all
+ g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(Array.from({length:at.length/3},(_,i)=>i))
+ all.add(new T.Mesh(g));return all
+}
 export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:Plant[]=[]){
  const site=c.circuit!.site,stop=stops[site],floor=floorOf(c),lit=illumination(c),guests:Patron[]=[],bays:Bay[]=[],chairs:number[][]=[],root=group(sc)
  root.name='Arena'
@@ -31,10 +52,10 @@ export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:
  yield
  root.userData.gallerySeats=true
  switchOn(sc,c.night)
- const {cover}=galleryShade([root],lit.sun,lit.soft,c.night,low)
+ const large=bulk(root),{cover}=galleryShade([root,large],lit.sun,lit.soft,c.night,low)
  if(rich&&!c.night&&lit.sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(lit,cover,crowns,c.circuit?.hour==='evening')
  yield
- const {indirect}=galleryBounce([root],{...lit,site,sand:!!c.circuit?.sand,night:c.night,low,cover},rich?arenaLight(site,c.night):undefined)
+ const {indirect}=galleryBounce([root,large],{...lit,site,sand:!!c.circuit?.sand,night:c.night,low,cover},rich?arenaLight(site,c.night):undefined)
  yield
  terraces(bays,guests)
  hoist(bays,c)

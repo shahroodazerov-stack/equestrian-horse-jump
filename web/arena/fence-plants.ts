@@ -21,7 +21,9 @@ type Bloom='cyclamen'|'petunia'|'daisy'|'geranium'|'mum'|'hydrangea'|'lavender'|
 type Shrub=Bloom|'laurel'|'oleander'|'bougainvillea'|'agapanthus'|'paws'|'grass'
 type Filler='fern'|'hosta'|'sedge'|'ivy'|'thistle'|'agave'|'santolina'|'croton'|'strap'|'moss'
 type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'|'bed'|'tub'
-export type Florist={tall:Tall,shrub:Shrub,mass:Bloom,low:Bloom,filler:Filler,pot:Pot,paint:number,colours:[Colour]|[Colour,Colour],greens:[number,number]}
+export type Florist={tall:Tall,shrub:Shrub,mass:Bloom,low:Bloom,filler:Filler,pot:Pot,paint:number,colours:[Colour]|[Colour,Colour],greens:[number,number],
+ // How much of it is in flower, 1 where nothing is said.
+ bloom?:number}
 const row=(tall:Tall,shrub:Shrub,mass:Bloom,low:Bloom,filler:Filler,pot:Pot,paint:number,colours:Florist['colours'],dark=.80,light=1.2):Florist=>({tall,shrub,mass,low,filler,pot,paint,colours,greens:[dark,light]})
 // In the order of `stops`. The shrub and the box wear the first colour, what is low the second.
 export const florists:Florist[]=[
@@ -58,6 +60,19 @@ export const florists:Florist[]=[
  row('citrus','geranium','geranium','geranium','agave','plaster',0xf6f1e6,['red','pink'],.84,1.12), // Vejer: the patios, pots on white walls
  row('bay','lantana','lantana','lavender','strap','clay',0xc07a4b,['yellow','violet'],.82,1.18)     // Barcelona: warm and loud, and lavender to cool it
 ]
+// A Grand Prix of today is dressed fence by fence. The nursery sends two or three loads, and what goes with a blue
+// board does not go with a red one. Read off photographs of the six grass shows: more leaf than flower, low, and at
+// Hickstead hardly a flower at all, but young firs out of the wood. The number of the fence says which load it gets.
+const load=(bloom:number,...a:Parameters<typeof row>):Florist=>({...row(...a),bloom})
+export const loads:Record<number,readonly Florist[]>={
+ 1:[load(.45,'birch','laurel','mum','mum','sedge','box',0x1d4a34,['orange','yellow'],.80,1.14),load(.40,'plume','hydrangea','petunia','daisy','sedge','box',0x1d4a34,['rose','white'],.80,1.14),load(.30,'lime','laurel','geranium','daisy','hosta','box',0x263a2d,['red','white'],.80,1.14)],
+ 2:[load(.55,'spruce','laurel','daisy','mum','sedge','cask',0x7d5636,['yellow','white'],.84,1.12),load(.35,'plume','geranium','geranium','petunia','sedge','cask',0x7d5636,['red','white'],.84,1.12),load(.45,'spruce','dahlia','dahlia','mum','fern','crate',0xa07c50,['orange','yellow'],.84,1.12)],
+ 3:[load(.25,'holly','geranium','geranium','petunia','fern','clay',0xb0623c,['red','white'],.78,1.10),load(.25,'cone','laurel','petunia','daisy','fern','clay',0xb0623c,['rose','white'],.78,1.10),load(.30,'holly','laurel','mum','daisy','fern','stone',0xa8a294,['yellow','white'],.78,1.10)],
+ 10:[load(.06,'spruce','laurel','daisy','daisy','sedge','sack',0xa08b66,['white'],.80,1.12),load(.16,'spruce','laurel','salvia','lavender','fern','sack',0x937d58,['violet','lilac'],.80,1.12)],
+ 14:[load(.35,'olive','laurel','daisy','mum','sedge','clay',0xb8714c,['yellow','white'],.80,1.14),load(.20,'cone','azalea','azalea','petunia','fern','clay',0x9a5a3e,['pink','white'],.80,1.14),load(.25,'bamboo','laurel','petunia','daisy','sedge','basket',0x7b5f42,['white','violet'],.80,1.14)],
+ 16:[load(.25,'olive','geranium','geranium','petunia','hosta','plaster',0xcfccc4,['red','white'],.82,1.14),load(.15,'cypress','laurel','daisy','daisy','santolina','plaster',0x8b8f93,['white'],.82,1.14),load(.25,'bay','laurel','petunia','mum','ivy','plaster',0x3c4247,['rose','yellow'],.82,1.14)]
+}
+export const loadsOf=(site:number):readonly Florist[]=>loads[site]??[florists[site]??florists[0]]
 // ---- pots ----
 const soil=M('soil',undefined,{wear:0}),mulch=M('soil',0x9c7c62,{size:.45,rough:1,wear:0}),sunk=.025
 type Shape='round'|'deep'|'long'|'tray'|'small'
@@ -205,8 +220,8 @@ function bush(g:G,f:Florist,d:readonly T.Color[]){
  }
  // Broad leaves in the middle, so that one does not see through it.
  for(let i=0;i<34;i++){const s=1-1.0*(i+.5)/34,c=sqrt(1-s*s),a=i*2.4+r();l.face('broad',.24*c*sin(a),.12+.24*s,.24*c*cos(a),[c*sin(a),s*.8+.3,c*cos(a)],.17+.06*r(),r()*6.3,{ao:.50+.40*s,sway:.2,tint:green[i%3],n:[c*sin(a)*.7,.7,c*cos(a)*.7]})}
- for(let i=0;i<15;i++){
-  const a=i*2.39996+.7*r(),q=.07+.30*sqrt((i+.3)/15),h=(.80-.62*q)*(.82+.30*r()),x=q*sin(a),z=q*cos(a)
+ for(let i=0,m=round(15*(f.bloom??1));i<m;i++){
+  const a=i*2.39996+.7*r(),q=.07+.30*sqrt((i+.3)/m),h=(.80-.62*q)*(.82+.30*r()),x=q*sin(a),z=q*cos(a)
   k.rod(stalk,[x*.3,.06,z*.3],[x,h,z],.006,.004,4);head(g,[x,h,z],[sin(a),.6,cos(a)],what,d,1)
   for(let j=0;j<2;j++)l.twig('bayT',x*(.45+.3*j),h*(.45+.3*j),z*(.45+.3*j),[sin(a+j*2.6),.5,cos(a+j*2.6)],.30,r()*3,{ao:.72,sway:.3,tint:green[j]})
  }
@@ -216,12 +231,15 @@ function stems(g:G,f:Florist,d:readonly T.Color[],y:number){
  const {k,l,r}=g,what=above(f)
  k.ball(inside,0,y+.05,0,[.16,.14,.16],7)
  for(let i=0;i<30;i++){const s=1-(i+.5)/30,c=sqrt(1-s*s),a=i*2.4+r();l.twig(i%3?'bayT':'birchT',.12*c*sin(a),y+.06+.14*s,.12*c*cos(a),[c*sin(a)+.2*(r()-.5),s*.9+.35,c*cos(a)+.2*(r()-.5)],.44+.24*r(),r()*3,{ao:.46+.44*s,sway:.3,tint:green[i%3]})}
- for(let i=0;i<13;i++){
-  const a=i*2.39996+.8*r(),q=.05+.25*sqrt((i+.4)/13),h=.50+.40*r()-.35*q,e:P3=[q*sin(a),y+h,q*cos(a)],m:P3=[e[0]*.35,y+h*.55,e[2]*.35]
+ const few=f.bloom??1,m_=round(13*few)
+ // Where little flowers there is grass in the pot, as high as the flowers would be.
+ if(few<.6)for(let i=0;i<11;i++)l.tuft(i%3===1?'sedge':'feathergrass',.08*cos(i*2.4)*(i/11+.2),y-.01,.08*sin(i*2.4)*(i/11+.2),.44+.2*r(),(i%3===1?.52:.86)*(.78+.34*r()),3,{pitch:.05+.012*i,tint:[C(.86,.94,.62),C(.74,.86,.52),C(.96,.98,.72)][i%3]})
+ for(let i=0;i<m_;i++){
+  const a=i*2.39996+.8*r(),q=.05+.25*sqrt((i+.4)/m_),h=.50+.40*r()-.35*q,e:P3=[q*sin(a),y+h,q*cos(a)],m:P3=[e[0]*.35,y+h*.55,e[2]*.35]
   k.rod(stalk,[.03*sin(a),y,.03*cos(a)],m,.0055,.005,4);k.rod(stalk,m,e,.005,.0036,4);head(g,e,[sin(a)*.8,.7,cos(a)*.8],i%5===4&&what!=='daisy'?'daisy':what,d,.92)
   l.twig('bayT',m[0],m[1],m[2],[sin(a+1.5),.7,cos(a+1.5)],.28,r()*3,{ao:.8,sway:.4,tint:green[i%3]})
  }
- for(let i=0;i<5;i++){const a=i*2.4+r();l.tuft('foxgloves',.10*sin(a),y+.24,.10*cos(a),.15,.40*(.8+.4*r()),2,{bloom:true,tint:(i%3===2?bud:d[i%2]).clone(),sway:.5,ao:.92})}
+ for(let i=0;i<(few<.6?0:5);i++){const a=i*2.4+r();l.tuft('foxgloves',.10*sin(a),y+.24,.10*cos(a),.15,.40*(.8+.4*r()),2,{bloom:true,tint:(i%3===2?bud:d[i%2]).clone(),sway:.5,ao:.92})}
 }
 // Falls over the long edges of its box, further here than there.
 const over_=({l,r}:G,y:number,d:readonly T.Color[])=>{for(let i=0;i<24;i++){const s=i%2?1:-1,x=((i+.5)/24*2-1)*.44+.03*(r()-.5),q=.16+.16*r()*(.5+.5*sin(x*9+s));l.card(i%3?'vine':'cascade',x,y+.02-q*.78,s*(.165+.03*r()),.20,q*1.15,{yaw:s>0?.5*(r()-.5):PI+.5*(r()-.5),pitch:-.16,ao:.66+.3*r(),sway:.4,tint:green[i%3],n:[0,.6,s*.8]});if(i%3===1)l.face('petunias',x,y-.06-.1*r(),s*.20,[.2*(r()-.5),.4,s],.10,r()*6.3,{bloom:true,tint:d[0].clone(),ao:.9,sway:.4,n:[0,.6,s*.8]})}
@@ -229,17 +247,17 @@ const over_=({l,r}:G,y:number,d:readonly T.Color[])=>{for(let i=0;i<24;i++){cons
 // One of each kind, on its own foot. `ground` is the ball that is set out without a pot.
 function model(g:G,role:Role,f:Florist){
  // Under a roof there is no sun to make white white.
- const {k}=g,hall=[5,8].includes(g.site),dye=(c:Colour):T.Color[]=>hall&&c==='white'?petals[c].map(q=>q.clone().multiplyScalar(1.42)):petals[c],main=dye(f.colours[0]),second=dye(f.colours[1]??f.colours[0]),hy=(y:number,a:number,h:number,b:number,d:readonly T.Color[],size:number)=>{k.ball(inside,0,y,0,[a*.9,h*.75,b*.8],8);hortensia(g,[0,y-.03,0],[a,h,b],d,{heads:round(9+26*a*size),size:.80*size,age:.45})}
+ const {k}=g,less=f.bloom===undefined?1:min(1,.35+f.bloom*1.1),rare=(q:Habit):Habit=>less<1?{...q,n:round(q.n*less),ln:round((q.ln??190)*(1.25-.25*less))}:q,hall=[5,8].includes(g.site),dye=(c:Colour):T.Color[]=>hall&&c==='white'?petals[c].map(q=>q.clone().multiplyScalar(1.42)):petals[c],main=dye(f.colours[0]),second=dye(f.colours[1]??f.colours[0]),hy=(y:number,a:number,h:number,b:number,d:readonly T.Color[],size:number)=>{k.ball(inside,0,y,0,[a*.9,h*.75,b*.8],8);hortensia(g,[0,y-.03,0],[a,h,b],d,{heads:round(9+26*a*size),size:.80*size,age:.45})}
  if(f.pot==='tub'&&(role==='ball'||role==='stems')){const y=vessel(k,'tub',f.paint,'round');if(role==='ball'){ball(g,0,y+.21,0,.29);if(!k.low)ball({...g,k:new Craft(true,1,.1)},0,y+.21,0,.28)}else mound(g,y,.33,.30,.33,false,habits.geranium,second);return}
  if(role==='tall'){talls[f.tall](g,vessel(k,f.pot,f.paint,'deep'));return}
- if(role==='shrub'){const y=vessel(k,f.pot,f.paint,'round'),own=shrubs[f.shrub];own?own(g,y,main):mound(g,y,.29,.33,.29,false,habits[f.shrub as Exclude<Bloom,'hydrangea'>],main);return}
- if(role==='mass'){const y=vessel(k,f.pot,f.paint,'long');f.mass==='hydrangea'?hy(y,.47,.23,.20,main,1):mound(g,y,.46,.15,.185,true,habits[f.mass],main);return}
+ if(role==='shrub'){const y=vessel(k,f.pot,f.paint,'round'),own=shrubs[f.shrub];own?own(g,y,main):mound(g,y,.29,.33,.29,false,rare(habits[f.shrub as Exclude<Bloom,'hydrangea'>]),main);return}
+ if(role==='mass'){const y=vessel(k,f.pot,f.paint,'long');f.mass==='hydrangea'?hy(y,.47,.23,.20,main,1):mound(g,y,.46,.15,.185,true,rare(habits[f.mass]),main);return}
  // Leaf between the flowers here: a small thing that is white all over looks like a stone.
- if(role==='low'){const y=vessel(k,f.pot,f.paint,'tray'),q=habits[f.low as Exclude<Bloom,'hydrangea'>];mound(g,y,.20,.095,.15,true,{...q,s:q.s*.80,up:q.up&&q.up*.66,ls:q.ls*.8,n:round(q.n*.52),ln:round((q.ln??190)*1.9)},second);return}
+ if(role==='low'){const y=vessel(k,f.pot,f.paint,'tray'),q=habits[f.low as Exclude<Bloom,'hydrangea'>];mound(g,y,.20,.095,.15,true,{...q,s:q.s*.80,up:q.up&&q.up*.66,ls:q.ls*.8,n:round(q.n*.52*less),ln:round((q.ln??190)*1.9)},second);return}
  if(role==='ball'){ball(g,0,.255,0,.27);if(!k.low)ball({...g,k:new Craft(true,1,.1)},0,.255,0,.262);k.rod(M('bark',0x5d4a38,{wear:.1}),[0,-.03,0],[0,.12,0],.03,.026,6);return}
  if(role==='bush'){bush(g,f,main);return}
  if(role==='stems'){stems(g,f,f.colours[1]?second:main,vessel(k,f.pot,f.paint,'small'));return}
- if(role==='spill'){const y=vessel(k,f.pot,f.paint,'long');f.mass==='hydrangea'?hy(y,.46,.21,.20,main,.8):mound(g,y,.45,.17,.19,true,{...habits[f.mass],n:round(habits[f.mass].n*.8)},main);over_(g,y,main);return}
+ if(role==='spill'){const y=vessel(k,f.pot,f.paint,'long');f.mass==='hydrangea'?hy(y,.46,.21,.20,main,.8):mound(g,y,.45,.17,.19,true,{...rare(habits[f.mass]),n:round(habits[f.mass].n*.8*less)},main);over_(g,y,main);return}
  fillers[f.filler](g)
 }
 // ---- near, half near, far ----
@@ -293,8 +311,8 @@ const roles:Role[]=['tall','shrub','mass','low','ball','filler','bush','stems','
 // A bush has more to show than a pot.
 const fuller:Partial<Record<Role,number>>={bush:1.9,stems:1.3,spill:1.15}
 type Forms={leaf:T.BufferGeometry[],pot:T.BufferGeometry[]}
-export function grown(site:number,low:boolean):Record<Role,Forms>{
- const f=florists[site]??florists[0],s=low?steps.low:steps.rich,out={} as Record<Role,Forms>
+export function grown(site:number,low:boolean,f:Florist=loadsOf(site)[0]):Record<Role,Forms>{
+ const s=low?steps.low:steps.rich,out={} as Record<Role,Forms>
  roles.forEach((role,n)=>{
   const make=(coarse:boolean,fine:number)=>{const k=new Craft(coarse,site*7+n,fine),l=new Leaves(false,site*13+n*5+2,1);model({k,l,r:l.r,size:'bed',site,paint:[0,0,0],d:[]},role,f);return {k,l}}
   const rich=low?undefined:make(false,.9),half_=make(true,.45),far=make(true,.12),l=(rich??half_).l
@@ -317,13 +335,12 @@ const eye=new T.Vector3()
 // Two meshes for the whole ring: all pots and all leaves.
 export function setOut(to:T.Object3D,c:Course,low:boolean,feet:Foot[]=feetOf(c)){
  const site=c.circuit?.site??0,plants=feet.flatMap(f=>f.plants);if(!plants.length)return
- const forms=grown(site,low),f=florists[site]??florists[0],sum=(k:keyof Forms,n:'index'|'position')=>roles.reduce((s,r)=>s+forms[r][k].reduce((q,g)=>q+(n==='index'?g.index!.count:g.getAttribute('position').count),0),0)
+ const own=loadsOf(site),which=(a:{g:{num:number}})=>a.g.num%own.length,every=own.map(f=>grown(site,low,f)),sum=(k:keyof Forms,n:'index'|'position')=>every.reduce((t,forms)=>t+roles.reduce((s,r)=>s+forms[r][k].reduce((q,g)=>q+(n==='index'?g.index!.count:g.getAttribute('position').count),0),0),0)
  const cloth=greens(low),leaves=new T.BatchedMesh(plants.length,sum('leaf','position'),sum('leaf','index'),cloth.lit),pots=new T.BatchedMesh(plants.length,sum('pot','position'),sum('pot','index'),potMaterial(site,low))
- const both=[leaves,pots] as const,ids=new Map<Role,[number,number][]>()
- for(const r of roles)ids.set(r,forms[r].leaf.map((g,i)=>[leaves.addGeometry(g),pots.addGeometry(forms[r].pot[i])]))
+ const both=[leaves,pots] as const,ids=every.map(forms=>new Map(roles.map(r=>[r,forms[r].leaf.map((g,i)=>[leaves.addGeometry(g),pots.addGeometry(forms[r].pot[i])] as const)])))
  const m=new T.Matrix4(),p=new T.Vector3(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),s=new T.Vector3(),tint=new T.Color(),last=low?1:2,level=new Uint8Array(plants.length).fill(last),there=new Uint8Array(plants.length).fill(1)
  plants.forEach((a,i)=>{
-  const [n,k]=ids.get(a.role)!.at(-1)!,tall=a.size*(.93+.16*((a.tone*7.3)%1));for(const [o,g] of [[leaves,n],[pots,k]] as const){o.addInstance(g);o.setMatrixAt(i,m.compose(p.set(a.x,a.role==='ball'?-.02:0,-a.v),q.setFromAxisAngle(up,a.yaw),s.set(a.size,o===leaves||a.role==='ball'?tall:a.size,a.size)))}
+  const f=own[which(a)],[n,k]=ids[which(a)].get(a.role)!.at(-1)!,tall=a.size*(.93+.16*((a.tone*7.3)%1));for(const [o,g] of [[leaves,n],[pots,k]] as const){o.addInstance(g);o.setMatrixAt(i,m.compose(p.set(a.x,a.role==='ball'?-.02:0,-a.v),q.setFromAxisAngle(up,a.yaw),s.set(a.size,o===leaves||a.role==='ball'?tall:a.size,a.size)))}
   // Two greens, and no two plants quite the same.
   const g=a.role==='ball'?a.tone<.52?f.greens[0]:f.greens[1]:a.role==='tall'&&f.tall==='palm'?.68:1,v=(.92+.16*((a.tone*13.7)%1))*g,warm=.06*(((a.tone*5.1)%1)-.5)+(g>1?.05:0)
   leaves.setColorAt(i,tint.setRGB(v*(1+warm),v,v*(1-warm*1.6)));a.role==='ball'?pots.setColorAt(i,tint):pots.setColorAt(i,tint.setScalar(.90+.14*((a.tone*3.3)%1)))
@@ -331,12 +348,12 @@ export function setOut(to:T.Object3D,c:Course,low:boolean,feet:Foot[]=feetOf(c))
  leaves.customDepthMaterial=cloth.cast;pots.customDepthMaterial=potShade;leaves.name='Plants at the fences';pots.name='Pots at the fences'
  // What stands still throws its long shadow on the painted ground once: one lump of the far shapes.
  const lump:number[]=[],index:number[]=[],from:number[]=[]
- plants.forEach((a,i)=>{from.push(lump.length/3);leaves.getMatrixAt(i,m);for(const g of [forms[a.role].leaf[last],forms[a.role].pot[last]]){const at=g.getAttribute('position'),base=lump.length/3;for(let j=0;j<at.count;j++){p.fromBufferAttribute(at,j).applyMatrix4(m);lump.push(p.x,p.y,p.z)}for(const j of g.index!.array)index.push(base+j)}});from.push(lump.length/3)
+ plants.forEach((a,i)=>{from.push(lump.length/3);leaves.getMatrixAt(i,m);for(const g of [every[which(a)][a.role].leaf[last],every[which(a)][a.role].pot[last]]){const at=g.getAttribute('position'),base=lump.length/3;for(let j=0;j<at.count;j++){p.fromBufferAttribute(at,j).applyMatrix4(m);lump.push(p.x,p.y,p.z)}for(const j of g.index!.array)index.push(base+j)}});from.push(lump.length/3)
  const stand=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(lump),3)).setIndex(index)
  leaves.userData.stand=stand;pots.userData.stand=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(0),3))
  // Which step each one is drawn in. Asked again when the lens has moved a good metre.
  const order=plants.map((_,i)=>i),far=new Float32Array(plants.length),{to:edge,most}=low?steps.low:steps.rich,seen=new T.Vector3(1e9,0,0);let lens=0,shown=-1
- const show=(more:number)=>{if(shown===more)return;shown=more;plants.forEach((a,i)=>{const [n,k]=ids.get(a.role)![min(last,level[i]+more)];leaves.setGeometryIdAt(i,n);pots.setGeometryIdAt(i,k)})}
+ const show=(more:number)=>{if(shown===more)return;shown=more;plants.forEach((a,i)=>{const [n,k]=ids[which(a)].get(a.role)![min(last,level[i]+more)];leaves.setGeometryIdAt(i,n);pots.setGeometryIdAt(i,k)})}
  const look=(camera:T.Camera)=>{
   if(!(camera instanceof T.PerspectiveCamera))return
   eye.setFromMatrixPosition(camera.matrixWorld);const wide=.5206*camera.projectionMatrix.elements[5]

@@ -15,6 +15,8 @@ import {classes,courseOf,turned} from '../../web/contest'
 import {faceOff,sameRing} from '../../web/interface/face-off'
 import {skills} from '../../tools/riding/players'
 import {clear,round} from '../../tools/riding/round'
+import {drawnFor} from '../../content/small'
+import {measured} from '../../web/career/riding'
 import {empty} from '../../web/sim'
 import {Run} from '../../web/run'
 
@@ -31,7 +33,7 @@ for(const site of stops.keys())for(const c of [coursesAt(site)[0],coursesAt(site
  for(const tall of [120,160])for(const x of [false,true]){const h=raised(j,tall,x);assert.equal(courseAt(site,h.id),h,'A stored ride finds it: '+h.id);visit(h,site,0,false)}
  // A course that is drawn for its ring was never ridden on the first riding, so today's has the word.
  // One in four may stop once at open water, which stands in the jump-off of Aachen only.
- if(isDrawn(c)){const wet=j.g.some(g=>g.k===2),at={...raised(j,110),circuit:{site,mount:0}} as typeof j,r=[1,2,3,4].map(seed=>round(at,skills.near,{seed}));const dry=r.filter(q=>!q.stops);assert.ok(r.every(q=>q.status===1&&q.stops<=+wet)&&dry.length>=(wet?3:4)&&dry.every(q=>q.faults<=8)&&r.filter(clear).length>=2,c.id+': '+r.map(q=>q.faults));continue}
+ if(isDrawn(c)){const wet=j.g.some(g=>g.k===2),r=[1,2,3,4].map(seed=>round(visit(raised(j,110),site,0,stops[site].sand),skills.near,{seed}));const dry=r.filter(q=>!q.stops);assert.ok(r.every(q=>q.status===1&&q.stops<=+wet)&&dry.length>=(wet?3:4)&&dry.every(q=>q.faults<=8)&&r.filter(clear).length>=2,c.id+': '+r.map(q=>q.faults));continue}
  for(const horse of [0,1,2]){
   const run=new Run(wasm,j,horse,0);for(let i=0;i<j.limit*170&&!run.finished;i++){const cmd=empty();cmd[6]=0;if(i<3)cmd[5]=1;run.step(cmd)}
   const r=run.finish().result;assert.deepEqual([r.status,r.score],[1,0],c.id+' with horse '+horse);rode++
@@ -39,6 +41,7 @@ for(const site of stops.keys())for(const c of [coursesAt(site)[0],coursesAt(site
 }
 assert.ok(none.length<2,'Without one: '+none)
 const tried=new Set<string>(),day={version:22,mount:{...neutral,power:62,scope:66,care:58,courage:60},fatigue:0}
+// The riding of that day stops the horse at the rail of a field, so a ring in its real size is ridden on today's.
 // In every show with a jump-off it is another course than each first round of
 // that show, and it belongs to the round just ridden.
 for(const s of calendar(1).filter(s=>!places[s.place].land)){
@@ -56,7 +59,7 @@ for(const s of calendar(1).filter(s=>!places[s.place].land)){
   assert.ok(sundayOf(coursesAt(places[s.place].site!)),stops[places[s.place].site!].city+' has a small course');assert.equal(first.filter(id=>id===c.id.replace(/h\d+/,'')).length,1,'Nobody else rides it');assert.equal(c.id.endsWith('x'),turned(s,1))
   assert.ok(g.every(g=>g.k===1&&g.part<3&&g.h<=1.2)&&g.length>8&&g.length<13&&c.len>295&&c.len<545,c.id);assert.deepEqual([...new Set(g.map(q=>q.num))],Array.from({length:new Set(g.map(q=>q.num)).size},(_,i)=>i+1),'Numbered from one')
   const off=courseOf(s,1,small[0],1);assert.ok(off.id.includes('sj')&&off.mode===3&&off.len<c.len*.85,off.id)
-  for(const q of [c,off]){assert.equal(courseAt(places[s.place].site!,q.id),q,'A stored ride finds it: '+q.id);if(!tried.has(q.id)){tried.add(q.id);const r=[1,2].map(seed=>ridden(q,day,'good',{seed}).result);assert.ok(r.every(r=>r.status===1&&r.score<=8),q.id+' is rideable: '+r.map(r=>r.status+'/'+r.score))}}
+  for(const q of [c,off]){assert.equal(courseAt(places[s.place].site!,q.id),q,'A stored ride finds it: '+q.id);if(!tried.has(q.id)){tried.add(q.id);const at=places[s.place].site!,r=[1,2].map(seed=>(drawnFor(q.id)?.outline?ridden(visit(q,at,0,stops[at].sand),{...day,version:measured},'good',{seed}):ridden(q,day,'good',{seed})).result);assert.ok(r.every(r=>r.status===1&&r.score<=8),q.id+' is rideable: '+r.map(r=>r.status+'/'+r.score))}}
  }
 }
 console.log(`${n} jump-offs, ${Math.round(share/n*100)}% of the first round on average, ${rode} rides clear`)

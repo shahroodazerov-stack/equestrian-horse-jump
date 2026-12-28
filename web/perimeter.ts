@@ -10,9 +10,8 @@ import {courted} from './arena/forecourt'
 import {collectingRing} from './collecting-ring'
 import type {Bay,Patron} from './terrace'
 import {cover,tribune,footing,type Roof} from './stand-kit'
-import {canopies,grandstand,horseshoe,flagFeet} from './tribunes'
-import {lowerRows,owns} from './arena/rows'
-import {takes} from './arena/aachen'
+import {canopies,grandstand,flagFeet} from './tribunes'
+import {lowerRows,owns,takes} from './arena/rows'
 import {frame as strut,hedged,stock} from './arena/ring-boards'
 import {ringRail} from './arena/ringside'
 import {openAt} from './arena/rail-table'
@@ -538,9 +537,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    if(built)grandstand(built,{sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit?.site??0,guests,chairs,bays})
    continue
   }
-  // The horseshoe of Aachen is one building with its own flags.
-  if(room==='cable'&&side===0){horseshoe({sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:1,guests,chairs,bays});continue}
-  const kit=built?flagFeet(built,side):own.place&&!athens?footing(own.sides?.[side].roof as Roof):undefined,crest=kit?.y??6.96,poleZ=kit?.z??-15.62
+  const kit=built?flagFeet(built):own.place&&!athens?footing(own.sides?.[side].roof as Roof):undefined,crest=kit?.y??6.96,poleZ=kit?.z??-15.62
   if(!grass)continue
   if(athens&&side===0){
    earth(green,-w-15.7,-40.3,crest,low,grass,false,soil)

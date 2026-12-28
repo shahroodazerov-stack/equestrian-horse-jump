@@ -1,0 +1,41 @@
+// A place that is built as it really is (web/arena/real) closes its own ring. Nothing of it stands on the lawn
+// but what is said to stand there, every course leads round what does, and somebody sits in the stands.
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import {backlot} from '../rig-canvas'
+import {coursesAt,stops,visit} from '../../content/circuit'
+import {floorAt,inside,roomAt} from '../../content/small'
+import {loadSkies} from '../../web/sky-atlas'
+await Promise.all([backlot(),loadSkies()])
+const {venue}=await import('../../web/venue')
+const only=process.argv[2]?.split(',').map(Number),{max,min}=Math
+
+// A pond, a bank or old trees stay where they are: the builder of the course goes round them.
+for(const site of stops.keys()){
+ const f=floorAt(site);if(!f.outline)continue
+ for(const c of coursesAt(site)){
+  for(const p of c.route)assert(roomAt(f,p[0],-p[1])>.8,`${c.id} leads through something at ${p.map(v=>v.toFixed(1))}`)
+  for(const g of c.g)assert(roomAt(f,g.p[0],-g.p[1])>2,`${c.id}: fence ${g.num} stands in something`)
+ }
+}
+let n=0
+for(const site of stops.keys()){
+ // Only the fields: a hall has walls of its own and tests of its own.
+ if(!stops[site].real||!floorAt(site).outline||only&&!only.includes(site))continue
+ const f=floorAt(site),at=stops[site].name,sc=new T.Scene();venue(sc,visit(coursesAt(site)[0],site,0,stops[site].sand),true,false);sc.updateMatrixWorld(true)
+ // Everything that is a metre high and more keeps off the lawn, two metres inside the rail.
+ const wrong=new Map<string,[number,number]>(),things=(sc.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[];let triangles=0
+ sc.traverse(o=>{
+  if(!(o instanceof T.Mesh)||!o.visible||!o.geometry.attributes.position||o.geometry instanceof T.InstancedBufferGeometry||o instanceof T.InstancedMesh)return
+  let up:T.Object3D|null=o,name='';while(up&&!name){name=up.name;up=up.parent}
+  if(!/^(Grandstand|Printed|Stand|Bank|Show village)/.test(name))return
+  const {position:p}=o.geometry.attributes,x=o.geometry.index,v=new T.Vector3(),q=[0,0,0]
+  for(let k=0;k<(x?.count??p.count);k+=3){let low=99,high=-99,mx=0,mz=0;triangles++;for(let i=0;i<3;i++){v.fromBufferAttribute(p,x?x.getX(k+i):k+i).applyMatrix4(o.matrixWorld);low=min(low,v.y);high=max(high,v.y);mx+=v.x/3;mz+=v.z/3}q[0]=mx;q[1]=mz
+   // The leaves of the gate stand open into the ring.
+   if(low<2.4&&high>.5&&!(mz>55&&Math.abs(mx-f.gate)<5)&&inside(f,mx,mz)>2.2&&!(f.isles??[]).some(([a,b,r])=>Math.hypot(a-mx,b-mz)<r+2.6)&&!things.some(t=>Math.hypot(t.x-mx,t.z-mz)<t.r+2.6))wrong.set(name,[mx,mz])}
+ })
+ assert(triangles>2000,`${at}: there are no stands`);assert(!wrong.size,`${at}: ${[...wrong].map(([k,p])=>`${k} at ${p.map(v=>v.toFixed(1))}`).join(', ')} stands on the lawn`)
+ for(const o of things)assert(inside(f,o.x,o.z)-o.r>-.5,`${at}: something grows in the rail at ${o.x.toFixed(1)}, ${o.z.toFixed(1)}`)
+ n++
+}
+assert(n>0||only);console.log(`${n} real rings are closed, and their courses go round what stands in them`)

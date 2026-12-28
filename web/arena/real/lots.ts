@@ -8,7 +8,11 @@
 import type {Design} from '../fence-style'
 import type {French} from '../versailles-fences'
 import type {Domaine} from '../chantilly-fences'
+import {grass,type Grass} from './lots-grass'
 export type Form=
+ Grass|     // the ones of the six grass shows, drawn in wings-grass.ts
+ French|    // the ones of Versailles, drawn in versailles-fences.ts
+ Domaine|   // the ones of Chantilly, drawn in chantilly-fences.ts
  'tomb'|    // two boards with round heads, one behind the other, an edge in the second colour
  'panel'|   // one square board in a frame
  'gable'|   // a board with a pointed head, the name written up its edge
@@ -16,16 +20,17 @@ export type Form=
  'tower'|   // a tower with battlements
  'curve'|   // a board that swings out to a broad foot
  'arch'|    // a pier of brick with an opening, as it stands beside a wall of arches
- 'slats'|   // upright slats, the lowest outside
- French|    // the ones of Versailles, drawn in versailles-fences.ts
- Domaine    // the ones of Chantilly, drawn in chantilly-fences.ts
-export type Lot={wing:Form,body:number,edge:number,ink?:number,name:string,mark?:number,face?:0|1|2|3,
+ 'slats'    // upright slats, the lowest outside
+export type Lot={wing:Form,body:number,edge:number,ink?:number,
+ // What the name is painted on where that is not the body, how many sides a pillar has, light and dark the other way round.
+ paper?:number,sides?:number,turned?:boolean,
+ name:string,mark?:number,face?:0|1|2|3,
  // Colours of the poles from the middle outwards in turn, and how they are divided: 100 and the number of
  // equal fields, or 200 and the number of broad fields with a narrow ring between two of them.
  poles:readonly number[],lay?:number,
  // What is written on the frieze of a temple.
  frieze?:string}
-export const lorries:Record<number,readonly Lot[]>={
+export const lorries:Record<number,readonly Lot[]>={...grass,
  // Rome, 2023 to 2026: the green boards with a yellow edge, the navy ones in a pale frame, the temple fronts
  // of the villa, the aqueduct of brick, white boards with a pointed head, the orange ones.
  4:[

@@ -30,7 +30,6 @@ export const worlds:Record<string,World>={
  labaule:{greet:'buoy',beds:[['surf',-57,-.6]],events:[['buoy',61,-.6]]},
  hamburg:{greet:'ship',events:[['ship',76,-.7]]},
  stockholm:{greet:'ship',beds:[['city',-58]],events:[['ship',95,.7],['bells',127,-.5]]},
- stgallen:{greet:'cuckoo',beds:[['cowbells',-52,.6]],events:[['bells',89,-.6]]},
  rotterdam:{greet:'ship',beds:[['city',-58]],events:[['ship',69,.6]]},
  falsterbo:{greet:'buoy',beds:[['surf',-55,.6]],events:[['buoy',53,.7],['ship',131,.5]]},
  wellington:{greet:'plane',events:[['plane',91,-.2]]},

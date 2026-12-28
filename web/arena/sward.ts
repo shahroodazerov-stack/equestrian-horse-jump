@@ -9,8 +9,11 @@ const {max,min,hypot}=Math
 const noise=`float gh2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh2(i),gh2(i+vec2(1.,0.)),f.x),mix(gh2(i+vec2(0.,1.)),gh2(i+1.),f.x),f.y);}`
 // Mown on the level, long and darker where it is steep. bare shows soil or rock through it.
-export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0}:{bare?:number,wild?:number,mown?:number}={}){
- const r=regions[region],m=new T.MeshStandardMaterial({roughness:.95}),pic=scan('turf'),lean=scan('turf-n')
+// long: 0 mown, 1 grass that is left to grow, in tufts that fall over each other and hide the light from one another.
+// scar: x, z and the half widths of a place where hooves have left nothing but earth.
+// like: the green the slope has in the light of the day, linear, so that it goes with the lawn of the ring (nature/show-turf.ts).
+export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0,like,scar,long=0}:{bare?:number,wild?:number,mown?:number,like?:readonly [number,number,number],scar?:readonly [number,number,number,number],long?:number}={}){
+ const r=regions[region],m=new T.MeshStandardMaterial({roughness:.95}),pic=scan('turf'),lean=scan('turf-n'),base=new T.Color(r.lawn),cast=like?like.map((v,i)=>v/[base.r,base.g,base.b][i]):[.60,.62,.66]
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{pic:{value:pic??null},lean:{value:lean??null},lawn_:{value:new T.Color(r.lawn)},field_:{value:new T.Color(r.field)},bare_:{value:new T.Color(bare)}})
   s.vertexShader='varying vec3 at3,n3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normalize(mat3(modelMatrix)*normal);')
@@ -19,16 +22,18 @@ export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0}:{bare?:numb
    vec2 q=vec2(at3.x+at3.z*.31,at3.z*.95-at3.x*.31-at3.y*1.25);float away=smoothstep(25.,120.,length(vViewPosition)),steep=smoothstep(.93,.62,n3.y);
    ${pic?'vec3 mean=vec3(.1376,.2424,.0239);float grain=mix(dot(texture2D(pic,q*.62).rgb/mean,vec3(.3,.6,.1)),dot(texture2D(pic,q.yx*.23+.3).rgb/mean,vec3(.3,.6,.1)),.35);vec3 gn_=texture2D(lean,q*.62).xyz;':'float grain=1.;vec3 gn_=vec3(.5,.5,1.);'}
    float big=gn(q*.021+7.)*.5+gn(q*.083)*.3+gn(q*.31)*.2,tuft=gn(q*1.9)*.55+gn(q*4.7)*.45;
-   vec3 c=vec3(.60,.62,.66)*mix(lawn_,field_,clamp(${wild.toFixed(2)}+.45*(big-.5)+.1*steep,0.,1.))*(.55+.45*grain)*(.78+.44*big);
+   vec3 c=vec3(${cast.map(v=>v.toFixed(3)).join()})*mix(lawn_,field_,clamp(${wild.toFixed(2)}+.45*(big-.5)+.1*steep,0.,1.))*(.55+.45*grain)*(.78+.44*big);
    ${mown?`c*=1.+(1.-steep)*(step(.5,fract(at3.x/${(2*mown).toFixed(2)}))*.11-.055);`:''}
    c*=mix(1.,.5+.66*tuft,steep*.85);
+   ${long?`{vec2 w=vec2(at3.x*1.0,at3.y*1.9-at3.z*.8);float a=gn(w*vec2(5.2,2.1))*.5+gn(w*vec2(13.,4.6)+3.)*.32+gn(w*vec2(29.,9.)+7.)*.18,o=gn(w*.9+5.);c*=mix(1.,.34+1.22*a+.26*(o-.5),${long.toFixed(2)});c=mix(c,c*vec3(1.32,1.10,.72),smoothstep(.55,.8,a)*.5*${long.toFixed(2)});}`:''}
    float worn=smoothstep(.66,.9,gn(q*.37+3.)+.25*steep+.12*(tuft-.5));c=mix(c,bare_*(.7+.5*tuft),worn*.3);
+   ${scar?`{vec2 o=(at3.xz-vec2(${scar[0].toFixed(2)},${scar[1].toFixed(2)}))/vec2(${scar[2].toFixed(2)},${scar[3].toFixed(2)});float s=1.-length(vec2(o.x,pow(abs(o.y),1.6)))+.62*(gn(at3.xz*vec2(.55,.8)+2.)-.5)+.44*(gn(at3.xz*2.3)-.5)+.24*(tuft-.5),open_=smoothstep(.0,.22,s),clod=gn(at3.xz*vec2(2.2,5.))*.5+gn(at3.xz*vec2(7.,13.))*.3+gn(at3.xz*23.)*.2,slide=gn(vec2(at3.x*3.4,at3.z*.55));c=mix(c,bare_*(.42+.62*clod+.30*slide)*mix(.78,1.,smoothstep(.1,.5,s)),open_);grain=mix(grain,clod,open_);}`:''}
    diffuseColor.rgb=c;tilt_=(gn_.xy*2.-1.)*(1.-away*.8)*(.7+.8*steep);deep_=mix(1.,.72+.28*tuft,steep);}`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(tilt_.x,0.,-tilt_.y));')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.4;material.specularF90=.12;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=deep_;')
  }
- m.customProgramCacheKey=()=>'turfed'+wild+mown+!!pic;return m
+ m.customProgramCacheKey=()=>'turfed'+wild+mown+!!pic+cast.join()+(scar??'')+long;return m
 }
 // A grid lifted by h. Corners may be pinched by warp to follow a curved rail.
 export function mound(root:T.Object3D,m:T.Material,o:{x0:number,x1:number,z0:number,z1:number,nx:number,nz:number,h:(x:number,z:number)=>number,name?:string}){

@@ -21,12 +21,12 @@ import {empty,hash} from '../../web/sim'
 import {checked,fresh} from '../../web/vault'
 
 for(const site of Object.keys(designs).map(Number).filter(drawnAt)){
- const four=coursesAt(site),{half,north}=planned[site]??{half:44,north:59};assert.equal(four.length,4)
+ const four=coursesAt(site),ring=planned[site]??{half:44,north:59},{half,north}=ring,bare='outline' in ring&&ring.outline?95:70;assert.equal(four.length,4)
  for(const c of [...four,sunday(four[0])]){
   const d=designs[site].find(q=>q.id===c.id)!,jumps=c.g.slice(1,-1);assert.equal(jumps.length,d.lines.flat().length)
-  // No long stretch of bare sand.
+  // No long stretch of bare sand. On a lawn as large as a real one the way from one end to the other is a gallop.
   let at=0,was=0
-  for(const g of c.g){let b=at,m=Infinity;for(let i=at;i<c.route.length;i++){const q=len(c.route[i],g.p);if(q<m-1e-9){m=q;b=i}if(m<.3&&q>3)break}at=b;const go=length(c.route.slice(0,at+1));assert.ok(m<.3,c.id+' misses fence '+g.num);assert.ok(go-was<70,c.id+' has '+Math.round(go-was)+' m of sand before '+g.num);was=go}
+  for(const g of c.g){let b=at,m=Infinity;for(let i=at;i<c.route.length;i++){const q=len(c.route[i],g.p);if(q<m-1e-9){m=q;b=i}if(m<.3&&q>3)break}at=b;const go=length(c.route.slice(0,at+1));assert.ok(m<.3,c.id+' misses fence '+g.num);assert.ok(go-was<bare,c.id+' has '+Math.round(go-was)+' m of sand before '+g.num);was=go}
   let k=0
   for(const row of d.lines){const s=stations(row);row.forEach((f,i)=>{if(i)assert.ok(Math.abs(len(jumps[k+i].p,jumps[k].p)-s[i])<1e-6&&Math.abs(s[i]-s[i-1]-(row[i-1].l??0)-(f.more??0)-whole[f.strides!-1])<1e-9)});k+=row.length}
   for(const q of [c,...shortened(c)?[cut(c)]:[]]){

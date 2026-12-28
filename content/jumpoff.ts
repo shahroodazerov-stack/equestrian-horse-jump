@@ -7,7 +7,7 @@
 // every jump-off before it accepts it, and is kept in jumpoffs.json.
 import {plainId} from './opening'
 import {gate,length,len,type Course,type Gate,type P} from './courses'
-import {drawnFor,inside} from './small'
+import {drawnFor,roomAt} from './small'
 import plans from './jumpoffs.json'
 
 const pi=Math.PI,round2=2*pi,turnIn=(a:number)=>(a%round2+round2)%round2
@@ -39,8 +39,8 @@ export function groups(c:Course):Group[]{
 }
 const leave=8.5,wing=3.7
 // In a ring that has a size of its own the turns are shorter and the fences narrower.
-const floorIn=(c:Pick<Course,'id'>)=>drawnFor(c.id)
-const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c);return f?way.every(([x,y])=>Math.abs(x)<f.half-3.2&&y<f.north-3.2&&y>-56&&(!f.outline||inside(f,x,-y)>4)):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
+const floorIn=(c:Pick<Course,'id'>)=>drawnFor(c.id),narrow=(c:Pick<Course,'id'>)=>(floorIn(c)?.half??99)<36
+const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c);return f?way.every(([x,y])=>Math.abs(x)<f.half-3.2&&y<f.north-3.2&&y>-56&&(!f.outline||roomAt(f,x,-y)>3.2)):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
 // Nothing that still stands is ridden into on the way.
 const free=(way:readonly P[],gates:readonly Gate[],small=false)=>gates.every(g=>way.every(p=>small?beside(p,g)>1.7:len(p,g.p)>g.w/2+wing))
 // Metres from the uprights of a fence, or from its poles.
@@ -57,10 +57,10 @@ function find(c:Course,all:readonly Group[],i:number,j:number):P[][]{
  if(j===i+1)return [c.route.slice(all[i].to+1,all[j].from)]
  const double=all[j].g.length>1
  // A combination wants a longer straight in front of it than a single fence.
- return floorIn(c)?turnsBetween(c,all,i,j,[13,11.5,10.5],double?[16,13.5]:[14,11]):turnsBetween(c,all,i,j,[16,13,11.5,10],double?[21,17]:[17,13])
+ return narrow(c)?turnsBetween(c,all,i,j,[13,11.5,10.5],double?[16,13.5]:[14,11]):turnsBetween(c,all,i,j,[16,13,11.5,10],double?[21,17]:[17,13])
 }
 function turnsBetween(c:Course,all:readonly Group[],i:number,j:number,radii:readonly number[],meets:readonly number[]):P[][]{
- const a=all[i].g.at(-1)!,b=all[j].g[0],from:Pose={p:ahead(a.p,a.d,floorIn(c)?7+a.l:leave),a:Math.atan2(a.d[1],a.d[0])},list:P[][]=[]
+ const a=all[i].g.at(-1)!,b=all[j].g[0],from:Pose={p:ahead(a.p,a.d,narrow(c)?7+a.l:leave),a:Math.atan2(a.d[1],a.d[0])},list:P[][]=[]
  for(const meet of meets){
   const to:Pose={p:ahead(b.p,b.d,-meet),a:Math.atan2(b.d[1],b.d[0])}
   for(const r of radii)for(const s of [1,-1] as const)for(const e of [1,-1] as const){const w=between(from,to,r,s,e);if(w&&fits(w,c))list.push([...straight(a.p,from.p,a.d),from.p,...w,...straight(to.p,b.p,b.d)])}
@@ -71,7 +71,7 @@ function turnsBetween(c:Course,all:readonly Group[],i:number,j:number,radii:read
 export const once=(route:readonly P[],gates:readonly Gate[],room=3.6)=>gates.every(g=>{let n=0,inside=false;for(const p of route){const near=len(p,g.p)<g.w/2+room;if(near&&!inside)n++;inside=near}return n===1})
 // The course with these groups left, or nothing if there is no way round it.
 export function build(c:Course,keep:readonly number[],all=groups(c)):Course|undefined{
- const small=!!floorIn(c),gates=keep.flatMap(i=>all[i].g),route=c.route.slice(0,all[keep[0]].to+1)
+ const small=narrow(c),gates=keep.flatMap(i=>all[i].g),route=c.route.slice(0,all[keep[0]].to+1)
  for(let k=1;k<keep.length;k++){
   const i=keep[k-1],j=keep[k],a=all[i].g.at(-1)!,b=all[j].g[0]
   const w=ways(c,all,i,j).find(w=>free(w,gates.filter(g=>g!==a&&g!==b),small)&&free(w.filter(p=>len(p,a.p)>12&&len(p,b.p)>12),[a,b]));if(!w)return

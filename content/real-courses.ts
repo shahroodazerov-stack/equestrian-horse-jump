@@ -5,6 +5,8 @@
 import type {Design,Fence} from './drawn'
 export const up=(drop:number,style:number,more:Partial<Fence>={}):Fence=>({drop,style,...more})
 export const ox=(drop:number,l:number,style:number,more:Partial<Fence>={}):Fence=>({drop,l,style,...more})
+// Venues that ask in the real ring what they asked in the field.
+export const relaid:readonly number[]=[1,2,3,10,14,16]
 export const realCourses:Record<number,Design[]>={
 4:[
  // Piazza di Siena. Twice as long as it is wide, and round at the far end: long lines down the lawn, a wide

@@ -4,14 +4,21 @@
 import {spawn} from 'node:child_process'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {coursesAt,stops} from '../../content/circuit'
-import {build,groups} from '../../content/jumpoff'
+import {build,groups,shortWays} from '../../content/jumpoff'
 import type {Course} from '../../content/courses'
+import {drawnFor} from '../../content/small'
+import {packAssists} from '../../content/ride-events'
+import {aboard} from '../../web/career/watch/aboard'
+import {measured} from '../../web/career/riding'
+import {coreFile} from '../../web/riding-core'
 import {empty} from '../../web/sim'
 import {Run} from '../../web/run'
+import {skills} from '../riding/players'
 
 const wasm=new WebAssembly.Module(readFileSync(new URL('../../public/ride.wasm',import.meta.url)))
 // One round without touching the pace, and one that asks for more all the way.
 export function rides(c:Course):{calm:number,quick:number,time:number}{
+ if(drawnFor(c.id)?.outline)return ridden(c)
  let calm=0,quick=0,time=0
  for(const horse of [0,1,2])for(const push of [false,true]){
   const run=new Run(wasm,c,horse,0)
@@ -20,22 +27,39 @@ export function rides(c:Course):{calm:number,quick:number,time:number}{
  }
  return {calm,quick,time}
 }
+// The horse of that ride knows a field of 88 by 118 m and stops at its rail. A ring in its real size is ridden on
+// the horse of the career, by the rider who rides for the starting lists there (web/career/watch/find.ts).
+const career=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(measured),import.meta.url)))
+export function ridden(plan:Course):{calm:number,quick:number,time:number}{
+ const site=Number(/\d+/.exec(plan.id)![0])%100,c:Course={...plan,circuit:plan.circuit??{site,mount:0,sand:false}};let calm=0,quick=0,time=0
+ for(const n of [0,1,2])for(const push of [false,true]){
+  const run=new Run(career,c,0,packAssists(skills.near.help,measured),0,0,undefined,{version:measured}),rider=aboard(c,skills.near,7919*n+17,push?1.1:-.4)
+  while(!run.finished&&run.s[0]<c.limit*170&&!run.s[28])run.step(rider.ride(run.s))
+  const r=run.finish().result,ok=r.status===1&&!r.score;if(push){quick+=Number(ok);time+=r.time/3}else calm+=Number(ok)
+ }
+ return {calm,quick,time}
+}
 // Nothing for a ground plan that leaves no good way round: the sprint of the
 // venue takes its place.
 export function choose(c:Course):number[]|undefined{
- const all=groups(c),n=all.length,list:{z:number,keep:number[]}[]=[]
+ // The small course of a Sunday may keep five fences: in a ring of its real size the ways between them are long.
+ const small=/^masters3\d\ds/.test(c.id)?1:0,all=groups(c),n=all.length,list:{z:number,keep:number[]}[]=[]
  const look=(keep:number[],efforts:number)=>{
-  if(efforts>=6&&keep.length>4){
+  if(efforts>=6-small&&keep.length>4-small){
    const gates=keep.flatMap(i=>all[i].g),turns=keep.filter((k,i)=>i&&k>keep[i-1]+1).length,linked=gates.filter(g=>g.part===1).length,last=gates.at(-1)!
    list.push({keep,z:-Math.abs(efforts-7)*1.1+Math.min(turns,3)*1.6+(linked===1?2.2:linked===2?.6:0)+(keep.at(-1)===n-1?1:0)+(last.l&&last.k===1?.7:0)-(gates.some(g=>g.k===2)?.8:0)})
   }
   if(efforts<8)for(let j=keep.at(-1)!+1;j<n&&j<keep.at(-1)!+5;j++)if(efforts+all[j].g.length<10)look([...keep,j],efforts+all[j].g.length)
  }
  look([0],all[0].g.length)
- // Two thirds of the first round, and turns that were not there before.
- const built=list.flatMap(q=>{const j=build(c,q.keep,all);return j?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
+ // Two thirds of the first round, turns that were not there before, and one of them that can be cut by who dares.
+ const good=list.flatMap(q=>{const j=build(c,q.keep,all);return j&&shortWays(c,j).some(w=>w.metres>3)?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
+ // On the small course of a Sunday in a large ring there may be none that is so much shorter.
+ const less=good.filter(q=>q.j.len<c.len*.81),built=less.length?less:good
  let spare:typeof built[number]|undefined
- for(const q of built.slice(0,120)){const r=rides(q.j);if(r.calm===3&&r.quick>=2)return q.keep;if(r.calm===3)spare??=q}
+ // That rider has a rail down now and then on any course.
+ const slip=drawnFor(c.id)?.outline?1:0
+ for(const q of built.slice(0,120)){const r=rides(q.j);if(r.calm>=3-slip&&r.quick>=2-slip)return q.keep;if(r.calm>=3-slip)spare??=q}
  return spare?.keep
 }
 const self=process.argv[1]?.endsWith('jumpoffs.ts'),part=process.env.PART

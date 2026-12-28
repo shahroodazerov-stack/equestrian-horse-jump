@@ -5,10 +5,12 @@ import {inside,round,type Floor} from '../content/small'
 // list. One across the edge is drawn in to it. `wide` and `long` are the size of the map on it.
 export function trim(g:PlaneGeometry,ring:Floor,wide:number,long:number){
  const {position:p,uv}=g.attributes,index=g.index!,way=round(ring),deep=Float32Array.from({length:p.count},(_,i)=>inside(ring,p.getX(i),p.getZ(i))),edge=new Set<number>()
+ // They fold away on a corner that is still in use, or it would be left without a way up.
+ const keep=Math.max(0,deep.findIndex(d=>d>0))
  for(let i=0;i<index.count;i+=3){
   const t=[0,1,2].map(k=>index.getX(i+k))
   if(t.some(k=>deep[k]>0))for(const k of t){if(deep[k]<0)edge.add(k)}
-  else for(const k of [0,1,2])index.setX(i+k,0)
+  else for(const k of [0,1,2])index.setX(i+k,keep)
  }
  for(const k of edge){
   const x=p.getX(k),z=p.getZ(k);let best=1e9,at=way.at(0)

@@ -1,5 +1,5 @@
 // The permanent stands of the first arenas, each after the real one: Athens,
-// Calgary, Dublin, Rome and Doha. Aachen has its own file, arena/aachen.ts. Local x runs along the rail and negative z
+// Calgary, Dublin, Rome and Doha. Local x runs along the rail and negative z
 // away from it. The lower rows belong to venue.ts. Everything behind and
 // above them, with the people up there, is built here.
 import {lamp} from './bulbs'
@@ -8,10 +8,8 @@ import {V,box,group,rand,rod} from './mesh'
 import type {Bay,Patron} from './terrace'
 import {glazing,pane} from './glazing'
 import {settle,shelter,type Finish,type Open} from './arena/surfaces'
-import {flagline,horseshoe,longStand} from './arena/aachen'
 import {roofed} from './arena/places'
 import {stops} from '../content/circuit'
-export {horseshoe}
 
 const {sin,cos,PI,floor,round,hypot,atan2,max,min,abs}=Math
 export type Making={sc:T.Object3D,at:T.Object3D,w:number,side:number,low:boolean,night:boolean,evening?:boolean,trim:number,gold:number,seat:number,site:number,guests?:Patron[],chairs?:number[][],bays?:Bay[]}
@@ -20,8 +18,8 @@ export const crest=6.96,rise=.386,run=.84
 // Where the flags of the back row stand on each of these.
 export const poles:Record<string,{y:number,z:number}>={markopoulo:{y:17,z:-13},spruce:{y:18.2,z:-22},anglesea:{y:22.6,z:-27},iron:{y:15.7,z:-18.7},shaqab:{y:11.6,z:-17}}
 
-// The foot of the flags behind a stand. Aachen has them on its two roofs.
-export const flagFeet=(kind:string|undefined,side:number)=>kind==='soers'?flagline(side):kind?poles[kind]:undefined
+// The foot of the flags behind a stand.
+export const flagFeet=(kind:string|undefined)=>kind?poles[kind]:undefined
 
 type Kit={root:T.Group,frame:T.Group,half:number,r:()=>number,person:(x:number,y:number,z:number,sit:boolean,turn?:number)=>void,chair:(x:number,y:number,z:number,turn?:number,paint?:number)=>void}
 function kit(m:Making):Kit{
@@ -279,5 +277,5 @@ function shaqab(m:Making){
 
 export function grandstand(kind:string,m:Making){
  const own=roofed[stops[m.site].place??'']?.[m.side];if(own)return own.build(m)
- return kind==='markopoulo'?markopoulo(m):kind==='soers'?longStand(m):kind==='spruce'?spruce(m):kind==='anglesea'?anglesea(m):kind==='terrace'?terrace(m):shaqab(m)
+ return kind==='markopoulo'?markopoulo(m):kind==='spruce'?spruce(m):kind==='anglesea'?anglesea(m):kind==='terrace'?terrace(m):shaqab(m)
 }

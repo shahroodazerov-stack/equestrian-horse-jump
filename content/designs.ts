@@ -1,6 +1,6 @@
 // What the courses of the Grand Palais ask, line by line. See drawn.ts for the words.
 import type {Design,Fence} from './drawn'
-import {realCourses} from './real-courses'
+import {realCourses,relaid} from './real-courses'
 const up=(drop:number,style:number,more:Partial<Fence>={}):Fence=>({drop,style,...more})
 const ox=(drop:number,l:number,style:number,more:Partial<Fence>={}):Fence=>({drop,l,style,...more})
 const water=(more:Partial<Fence>={}):Fence=>({drop:0,l:2.75,style:6,water:true,...more})
@@ -1635,5 +1635,7 @@ export const designs:Record<number,Design[]>={5:[
   [up(4,1),ox(4,1.04,6,{strides:5})],
   [up(3,5)]]}
 ]}
-// Where the ring has its real size, its own courses come first.
+// Where the ring has its real size, its own courses come first: new ones, or what was asked in the field
+// before, laid out over the whole of the real ring.
+for(const site of relaid)realCourses[site]=(designs[site]??[]).filter(d=>/^(?:masters|gp|challenge)1/.test(d.id)).map(d=>({...d,id:d.id.replace(/1(?=\d\d)/,'3')}))
 for(const [site,list] of Object.entries(realCourses))designs[+site]=[...list,...designs[+site]??[]]

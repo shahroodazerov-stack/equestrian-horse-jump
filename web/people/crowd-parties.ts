@@ -3,7 +3,7 @@
 // stay away together, sit turned towards each other, and dress alike a little.
 // Everything follows from where the seats are, so a replay fills the same ones.
 import type {Course} from '../../content/courses'
-import {floorOf,sideOf,type Floor} from '../../content/small'
+import {floorOf,inside,sideOf,type Floor} from '../../content/small'
 import type {Person} from '../crowd'
 import {rand} from '../mesh'
 import {attendance} from '../season'
@@ -165,14 +165,15 @@ const lane={foot:.60,bed:6.4},leaning=[0,1,2,3,4,5],leaningPairs=[28,29,31],pair
 export const pairFrom=24
 function atTheRail(people:Person[],guest:(p:Person,r:()=>number,near?:'standing'|'rail')=>Guest,weights:number[],sold:number,f:Floor){
  const out:Guest[]=[],used=new Set<string>(),choose=(from:number[],r:()=>number)=>{const w=from.map(i=>weights[i]??0);return w.some(v=>v>0)?from[draw(w,r())]:undefined}
- const side=(p:Person)=>p.y>1?-1:abs(p.x)>f.half+2.4&&abs(p.x)<f.half+3.7&&p.z<f.south+.5&&p.z>-f.north-.5?p.x>0?3:1:abs(p.x)>=f.half+.5?-1:p.z>f.south+2.4&&p.z<f.south+3.7?2:p.z<-f.north-2.4&&p.z>-f.north-3.7?0:-1
+ const side=(p:Person)=>f.outline||p.y>1?-1:abs(p.x)>f.half+2.4&&abs(p.x)<f.half+3.7&&p.z<f.south+.5&&p.z>-f.north-.5?p.x>0?3:1:abs(p.x)>=f.half+.5?-1:p.z>f.south+2.4&&p.z<f.south+3.7?2:p.z<-f.north-2.4&&p.z>-f.north-3.7?0:-1
  for(const run of rows(people,1.06)){
   const r=rand(place(run[0])^313)
   for(const g of parties(run,r)){
    const p=g.people[0],k=side(p),n=g.people.length
    if(k<0){
     // Guests on a deck or among the tents turn to each other, a few to the ring.
-    for(const [i,q] of g.people.entries()){const o=g.people[(i+1)%n],a=guest(q,r,r()<.45?'rail':'standing');if(leaning.includes(a.who!)&&a.sheet==='rail')a.who=10;if(n>1&&r()<.6&&hypot(o.x-q.x,o.z-q.z)<1.7)a.yaw=atan2(o.x-q.x,o.z-q.z)+(r()-.5)*.8;out.push(a)}
+    const watch=f.outline&&p.y<1&&inside(f,p.x,p.z)>-7?.14:.6
+    for(const [i,q] of g.people.entries()){const o=g.people[(i+1)%n],a=guest(q,r,r()<.45?'rail':'standing');if(leaning.includes(a.who!)&&a.sheet==='rail')a.who=10;if(n>1&&r()<watch&&hypot(o.x-q.x,o.z-q.z)<1.7)a.yaw=atan2(o.x-q.x,o.z-q.z)+(r()-.5)*.8;out.push(a)}
     continue
    }
    const yaw=[0,PI/2,PI,-PI/2][k],s=sin(yaw),c=cos(yaw),{d:edge,mid,half}=sideOf(f,k),end=half-1
