@@ -30,8 +30,9 @@ for(const [site,s] of stops.entries()){
  assert.ok(m.aim&&m.aim[0]<=.34,`${s.city}: the meter of the day puts the middle at ${m.aim?.[0]}`)
  // Before slice 25 the same sum gave .05 to .10 and .34 to .44. A drawn picture lies a tenth higher in its darks: hair, haze and the softness of a lens are not in it.
  assert.ok(dark<=.07,`${s.city}: the darkest tenth of a day lies at ${dark.toFixed(3)}, and nothing in it is dark`)
- // Under the white sky of Shanghai half of the picture is sky, sails and pale sand, and so it is on its photographs.
- assert.ok(middle<=.52,`${s.city}: the middle of a day lies at ${middle.toFixed(2)}`)
+ // Under the white sky of Shanghai half of the picture is sky, sails and pale sand, and so it is on its photographs. Aachen's lawn lies
+ // at 67 of 100 on 343 of them, and it is half of every picture there.
+ assert.ok(middle<=.54,`${s.city}: the middle of a day lies at ${middle.toFixed(2)}`)
  // And it is a day: the sun is there, white is white, and the shade is no hole.
  assert.ok(t.sun-t.shade>=16,`${s.city}: only ${(t.sun-t.shade).toFixed(0)} between sun and shade`)
  assert.ok(t.white>=78,`${s.city}: white is grey, ${t.white.toFixed(0)}`);assert.ok(t.shade>=6,`${s.city}: the shade is a hole, ${t.shade.toFixed(0)}`)

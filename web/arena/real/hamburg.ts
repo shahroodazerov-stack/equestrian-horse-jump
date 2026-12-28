@@ -132,16 +132,19 @@ function tent(s:Stage){
 // Down towards the start it is as steep as a flight of stairs, fifty degrees, with the edge trodden round.
 const descent=(z:number)=>{const t=min(1,max(0,(z+39.3)/2.9));return 1-.72*t-.28*t*t*(3-2*t)}
 const slope=(z:number)=>3.05*ease(-57.4,-49.6,z)*descent(z)
-const torn=[28.1,-37.9,3.5,3.1] as const
+// The strip that is torn open: two horses wide, not the whole slope. Grass stands on both sides of it to the hedges.
+const torn=[28.1,-37.7,2.35,2.9] as const
 function meadow(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things']>{
- const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',wild:.26,mown:0,bare:0x86705a,long:.9,scar:torn}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2,tint:0x7f9a70})
+ const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',wild:.26,mown:0,bare:0x6b5b46,long:.9,scar:torn}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2,tint:0x7f9a70})
  // The wall: a back of grass one climbs, a flat top, and three metres of bare earth to slide down towards the start.
  {const h=(x:number,z:number)=>{const u=abs(x-28),side=1-ease(5.6,8.2,u),face=z>-40.4&&z<-35.6?min(1,(z+40.4)/.8,(-35.6-z)/.5):0,open_=face>0?ease(-.02,.30,bareAt(torn,x,z)):0;
    // Without its turf the slope lies a hand lower, trodden into steps and hollows.
-   return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)-face*open_*(.10+.17*(drift(x*1.7+3,z*2.6)-.35)+.09*(drift(x*4.3,z*5.1+8)-.5))};mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:low?20:94,nz:low?32:150,h,name:'Derby wall'})
+   return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)-face*open_*(.09+.22*(drift(x*1.9+3,z*2.9)-.35)+.16*(drift(x*4.6,z*5.6+8)-.5))},hill=mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:low?20:94,nz:low?32:150,h,name:'Derby wall'})
   // Long grass that nobody can mow at that angle, thickest along the torn edge, where it hangs over the earth.
-  const long_:Spot[]=[];for(let i=0;i<(low?260:1500);i++){const x=22.4+11.2*r(),z=-40.2+4.4*r(),t=bareAt(torn,x,z);if(t>.10&&r()>.05||t<-.22&&r()>.42)continue;const e=1-min(1,abs(t)/.25);long_.push({x,y:h(x,z)-.03,z,s:.26+.20*r()+.14*e,tone:.86+.3*r(),hue:[.80,1.22,.62]})}
-  growStems(s.root,'marram',long_,{value:0},low,'Long grass on the wall',.7)
+  const long_:Spot[]=[];for(let i=0;i<(low?320:2600);i++){const x=22.4+11.2*r(),z=-40.3+5.2*r(),t=bareAt(torn,x,z);if(t>.10&&r()>.16||t<-.30&&r()>.62)continue;const e=1-min(1,abs(t)/.25),dry=t>-.15&&r()<.55;long_.push({x,y:h(x,z)-.03,z,s:.20+.17*r()+.12*e,tone:.9+.35*r(),hue:dry?[1.12,1.12,.74]:[.80,1.24,.60]})}
+  const near_=new T.Group();near_.name='Long grass';s.root.add(near_);growStems(near_,'marram',long_,{value:0},low,'Long grass on the wall',.7)
+  // Which of its shapes a tuft takes is settled by the lens that sees the wall. A lens of the sun has no say.
+  const pick=near_.children.flatMap(o=>o.userData.select?[o.userData.select as (eye:T.Vector3)=>void]:[]),eye=new T.Vector3();hill.onBeforeRender=(_r,_s,lens)=>{if((lens as T.PerspectiveCamera).isPerspectiveCamera)for(const f of pick)f(eye.setFromMatrixPosition(lens.matrixWorld))}
   // Bushes down both sides, cut to follow the slope. A white rail on the top and crossed flags at the edge.
   for(const e of [-1,1])g.bank(Array.from({length:low?13:33},(_,i)=>{const q=i/(low?12:32),z=-56.8+24*q,h=slope(z);return [28+e*(6.75+.12*sin(q*9+e)),z,-.08,2.3+.3*sin(q*5+e),1.25+.86*h+.05*sin(q*14)] as const}),{loose:1.4})
   const f=new Face(b,28,3.0,-48.6,0);for(const u of [-4.2,-1.4,1.4,4.2])f.box(W,u-.07,u+.07,-.2,1.05,-.07,.07,'b');for(const v of [.42,.9])f.box(W,-4.3,4.3,v,v+.12,.05,.11,'');for(const [e,c] of [[-1,0xc4262e],[1,0xf2f1ec]] as const){const x=28+e*3.6;b.pipe(W,[[x,2.9,-39.3],[x+e*.25,5.2,-39.2]],.03,5);b.leaf(paint('canvas',c),[x+e*.2,4.7,-39.2],[x+e*.75,4.78,-39.2],[x+e*.8,5.16,-39.2],[x+e*.25,5.12,-39.2])}
@@ -162,7 +165,7 @@ function meadow(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things
 }
 // ---- the rail with its boards, the walk before the stand, the slopes of grass where most of Hamburg stands ----
 function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
- const {k,end}=works(s,233,[2048,1536]),{b,low,r,print}=k,N=(x:number,z:number)=>nearest(line,x,z),lawn=turfed('elbe',{as:'hamburg',wild:.45,mown:0,bare:0x8a7552})
+ const {k,end}=works(s,233,[2048,2048]),{b,low,r,print}=k,N=(x:number,z:number)=>nearest(line,x,z),lawn=turfed('elbe',{as:'hamburg',wild:.45,mown:0,bare:0x8a7552})
  const on=(p:Corner,q:Corner,list:readonly Sponsor[],each=4.4,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:-.11,y:.10,h:.92,each,list,scale:.9,key:'e',...o})}
  on([-18.4,61],[-47,56],[roast,own,tack,roast],4.2);on([-48,55],[-53,38],[own,bank_],4.6);on([-53,37],[-53,8],[tack,tack,roast,tack],4.8);on([-53,7],[-53,-34],[roast,own,roast,bank_],4.6);on([-53,-35],[-53,-72],[tack,own,shoes],4.8);on([-52.8,-72.8],[-45.8,-81],[bank_,own],4.6);on([-45,-81],[12,-82.4],[bank_,bank_,own,own,light],4.7);on([14,-82.4],[34,-77],[own,feed],4.6);on([36,-75],[43,-60],[wagon,own],4.2);on([43,-59],[42.6,-8],[own,wagon,wagon,paving,own],4.7);on([42.6,-7],[42.5,39],[paving,shoes,paving,feed],4.7);on([42.4,40.4],[28.6,60.9],[wagon,own,feed],3.1)
  // A round bar of dark wood lies on top of the boards on the side of the public. The line begins and ends at the way in.
