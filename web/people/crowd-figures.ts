@@ -413,10 +413,12 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   const e4=p.phase*4.7-Math.floor(p.phase*4.7),keen=(.30+.55*e4)*(1-m_.hush)+(.94+.12*e4)*m_.hush,heed=min(1,max(0,(150-gap)/115)),reach=(p.follow??1)*keen*heed*heed*(3-2*heed)*(1-.78*o.away)*(p.job?1:notices(m_,p)),aim=min(1.3,max(-1.3,seen))
   const tied=min(1,o.tied),idle=-held(.8*real[3],.22)*at_ease*flip,turned=(aim*(.24+((n.seated?.66:.80)-.24)*tied)*reach+idle)*(1-own__),lift=o.lift,t0=S[0]
   const breath=sin(now*(1.1+.5*(p.phase*2-Math.floor(p.phase*2)))+p.phase*7)*(1-.75*m_.breath)
-  const D=data,J=q.joints,row=slot*wide*4,n_=asked++,f=bodies_.rows,e=n_*ASKS,near_=(wide_:number)=>reaches>.01&&beats+reaches>.01&&wide_<.95?min(1,(.95-wide_)/.35)*reaches/sum:0
+  const D=data,J=q.joints,row=slot*wide*4,n_=asked++,e=n_*ASKS,near_=(wide_:number)=>reaches>.01&&beats+reaches>.01&&wide_<.95?min(1,(.95-wide_)/.35)*reaches/sum:0
   // One claps in front of the belt, the next before the face, and with arms in the air no two reach alike. The hands still meet: both arms go the same way.
   const arm=(k:number)=>{if(beats+reaches<=.01)return 0;const v=(p.phase*7.31+k*.37*reaches)%1;return (beats*(.62*v-.24)+reaches*(.46*v-.30))/sum},slack=1-.45*tied
   slotOf[n_]=slot;bodies_.poses(n_,J,S,R,count)
+  // Only now: a pose that goes over for the first time may move the arrays.
+  const f=bodies_.rows
   for(let j=0;j<count;j++)f[e+ask.weight+j]=W[j]
   f[e+ask.forth]=rx;f[e+ask.up]=ry;f[e+ask.over]=over;f[e+ask.swing]=swing;f[e+ask.lean]=o.lean;f[e+ask.sway]=o.sway
   f[e+ask.legs]=legs;f[e+ask.bend]=bend;f[e+ask.heel]=heel;f[e+ask.rock]=rock;f[e+ask.idles]=idles;f[e+ask.leg]=leg
