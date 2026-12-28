@@ -129,7 +129,7 @@ export const spots:Record<string,Spot>={
  miami:{plate:12,turn:70,sand:[.73,.88,1.17],sun:[-131,53],rig:day(6.1,[1.035,1,.95],1.15,1.34,.0004,{relief:1,polar:0}),clouds:false,mood:{fill:.66,contrast:1.06,sky:1.45}},
  // One o'clock in September on the harbour: the sun is high behind the long tent and lays its shadow along the rail, streaks
  // of ice cloud stand over the harbour, the towers have one bright side. The sand is crushed stone, warm and pale like oats.
- newyork:{plate:15,turn:0,sun:[131,49],rig:day(5.8,[1.05,1,.93],2.3,1.25,.0005,{relief:1.0,polar:.35}),clouds:false,sand:[.88,.735,.59],mood:{fill:1.1,contrast:1.04,sky:1}},
+ newyork:{plate:16,turn:0,sun:[131,49],rig:day(5.8,[1.05,1,.93],2.3,1.25,.0005,{relief:1.0,polar:.35}),clouds:false,sand:[.88,.735,.59],mood:{fill:1.1,contrast:1.04,sky:1}},
  // Half past eleven on a Saturday in April, 2,250 m up and at the end of the dry months: the sky is white with dust more than blue, the
  // sun nearly overhead and over the tents of the guests, so those who stand before the red roofs have it in their faces. The grass is watered and bright.
  mexico:{plate:20,turn:0,sun:[112,69],rig:day(5.8,[1.05,1,.93],1.5,1.33,.0008,{polar:-1.2}),clouds:false,mood:{fill:.52,contrast:1.10,sky:1.32,canopy:[1.4,1.15,1.5,.010],sap:[.88,.82,.72]}},
@@ -181,7 +181,7 @@ export const evenings:Record<string,Spot>={
  ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true},
  // Behind the gate over the water, as at half past five in September: the towers of the city have it on the side they turn to
  // the island, and on the other the windows are lit. The camera is set for the horse, not for the city.
- newyork:{plate:16,turn:0,sun:[-153,19],rig:s(5.6,[1.12,1,.82],1.45,1.42,.0003),clouds:false,row:'late',lamps:true,sand:[.73,.56,.47],mood:{open:1.10,fill:.50,sky:1.35}},
+ newyork:{plate:16,turn:0,sun:[-150,18],rig:s(5.6,[1.12,1,.82],1.45,1.42,.0003),clouds:false,row:'late',lamps:true,sand:[.73,.56,.47],mood:{open:1.10,fill:.50,sky:1.35}},
  // The last quarter of an hour. The shadow of the town goes over the lawn, one sheet of sun is left on it,
  // and the brick arches stand in the light to their feet under clouds that are turning mauve.
  barcelona:{plate:32,sun:[-54,9],rig:s(4.4,[1.25,.98,.66],1.12,1.60,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.10,cool:.05,leaf:.10,sky:.80,contrast:1.16,balance:[.985,1.015,1]}},

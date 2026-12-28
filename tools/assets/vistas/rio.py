@@ -102,7 +102,7 @@ def layer_(f,W,H,az,el,far,k,gap,tall,seed,face=0.,reach=900.):
  v=View(f,W,H,az,el,far,max(.6,f.cell*.5));N=np.zeros((H,W,3),np.float32);p=v.pick
  X,Z=np.meshgrid(f.x0+f.cell*np.arange(h.shape[1]),f.z0+f.cell*np.arange(h.shape[0]));st=np.hypot(blur(f.g[...,0],1.5),blur(f.g[...,1],1.5));high=ease_(-30,4,h-np.interp(Z,CREST[:,0],CREST[:,5]));wall_=(ease_(-900,-960,X)*ease_(-800,-740,Z)*ease_(-20,-90,Z)*high).astype(np.float32);bare=rock_map(X.astype(np.float64),Z.astype(np.float64),h,(st-.30*ease_(950,560,np.hypot(X,Z))-1.0*(1-wall_)).astype(np.float32),k,face)*(h>14)
  # Outside the wall a slab ends where the wood begins.
- bare=(bare*wall_+ease_(.45,.72,bare)*(1-wall_)).astype(np.float32)
+ bare=(bare*wall_+ease_(.70,.80,bare)*(1-wall_)).astype(np.float32)
  paint3(v.D,v.X,v.Y,v.Z,p(f.g[...,0]),p(f.g[...,1]),p(sky),p(bare),p((ease_(430,540,h)*ease_(-880,-960,X)).astype(np.float32)),v.A,N,k);v.facing(N[...,0],N[...,1],N[...,2]);v.S[...,0]=p(sun[0]);v.S[...,1]=p(sun[1])
  share=np.clip(1.04-bare*1.15,0,1)*(h>1.5)
  def make(x,z,u,w,r):

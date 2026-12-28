@@ -110,7 +110,9 @@ export function gazebo(k:Works,g:Garden,x:number,z:number,turn:number){
  const shingle=paint('precast',0x67686b),rows=low?3:20;for(let i=0;i<n;i++)for(let j=0;j<rows;j++){const t0=j/rows,t1=(j+1)/rows,r=(t:number)=>(R+.48)*(1-t)+.12*t,v=(t:number)=>2.58+1.42*t**.93,lip=low?.035:.016,m=low?1:max(1,round(r(t0)*.78/.24)),at=(q:number,u:number,h:number):P3=>{const a=P(q,i,h),c=P(q,i+1,h);return [a[0]+(c[0]-a[0])*u,h,a[2]+(c[2]-a[2])*u]},lay:P3=[cos(turn+(i+.5)*2*PI/n),0,-sin(turn+(i+.5)*2*PI/n)]
   for(let e=0;e<m;e++){const o=j%2&&m>1?.5/m:0,u0=max(0,(e-(o?.5:0))/m),u1=min(1,(e+1-(o?.5:0))/m+(e===m-1&&o?1/m:0)),q=low?1:.84+.27*lot(i*97+j*13+e,j,turn),drop=low?0:.012*lot(e,i*31+j,2);b.hue=[q,q*.995,q*.985]
    b.quad(shingle,at(r(t0)+drop,u0,v(t0)+lip-drop*.8),at(r(t0)+drop,u1,v(t0)+lip-drop*.8),at(r(t1),u1,v(t1)),at(r(t1),u0,v(t1)),lay);b.hue=[.45,.45,.45];b.quad(shingle,at(r(t0),u0,v(t0)),at(r(t0),u1,v(t0)),at(r(t0)+drop,u1,v(t0)+lip-drop*.8),at(r(t0)+drop,u0,v(t0)+lip-drop*.8));b.hue=undefined}
-  if(!j)b.quad(W,P(r(0),i+1,2.56),P(r(0),i,2.56),P(.1,i,2.72),P(.1,i+1,2.72))}
+  // Boards and felt under them, so that no sky shows through a joint, and the ceiling.
+  if(!low){b.hue=[.4,.4,.4];b.quad(shingle,P(r(t0)-.02,i,v(t0)-.006),P(r(t0)-.02,i+1,v(t0)-.006),P(r(t1)-.02,i+1,v(t1)-.006),P(r(t1)-.02,i,v(t1)-.006),lay);b.hue=undefined}
+  if(!j){b.quad(W,P(r(0),i+1,2.56),P(r(0),i,2.56),P(.1,i,2.72),P(.1,i+1,2.72));b.tri(W,P(.1,i+1,2.72),P(.1,i,2.72),P(0,i,2.72))}}
  b.turn(paint('zinc',0x8b8f90),x,z,[[.16,3.98],[.12,4.06],[.05,4.12],[.09,4.24],[0,4.42]],low?6:10)
  k.shades.push((X,Y,Z,ny)=>Math.hypot(X-x,Z-z)<R+.3&&Y<2.7&&Y>.4?ny<-.1?.28:.45:undefined)
  // What grows round it: slim podocarpus, each by itself, one or two between the posts and none at the way in, so that the white
