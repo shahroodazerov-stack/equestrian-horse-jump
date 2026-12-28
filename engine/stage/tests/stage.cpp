@@ -173,6 +173,41 @@ EQ_TEST(grass_grows_beside_the_way_and_not_on_it) {
   EXPECT(growGrass(squares, pattern, way, 50, 42, Span<f32>{out.data, 28}) == 7);
   SAME_BITS("stage.grass", hash64(out.data, 16 * usize(n), kHashStart));
 }
+EQ_TEST(cloths_keep_their_length_and_look_away_from_themselves) {
+  ScratchScope s;
+  constexpr u32 columns = 10, rows = 6, corners = (columns + 1) * (rows + 1), count = 5;
+  const f32 sun[3] = {.6f, .5f, -.62f};
+  Cloth cloths[count] = {{{3, 6, -2}, 0, 1, 2.44f, .7f, 0, 0, ClothKind::Pennant}, {{-9, 9, 4}, 0, 1, 1.3f, 2.9f, 0, 0, ClothKind::Standard},
+                         {{5, .1f, 8}, .6f, .8f, 3, 4.4f, .16f, .3f, ClothKind::Tied}, {{-12, 0, 0}, 1, 0, 1.4f, 3.f, 0, 0, ClothKind::Rail}, {{5, .1f, 8}, 0, 1, 3, 4.4f, .05f, .95f, ClothKind::Tied}};
+  Span<f32> at = s.make<f32>(count * corners * 3), normal = s.make<f32>(count * corners * 3), tint = s.make<f32>(count * corners * 3), again = s.make<f32>(count * corners * 3);
+  for (f32& t : tint) t = 1;
+  u64 all = kHashStart;
+  for (const f64 seconds : {0., 17.3, 1804.77}) {
+    hang(cloths, columns, rows, seconds, sun, at, normal, tint);
+    const auto corner = [&](u32 cloth, u32 row, u32 column) { return at.data + 3 * (cloth * corners + row * (columns + 1) + column); };
+    const auto apart = [](const f32* p, const f32* q) { return sqrt((p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]) + (p[2] - q[2]) * (p[2] - q[2])); };
+    // A flag is as long along its folds as it was cut, and a banner as deep.
+    for (u32 r = 0; r <= rows; r++) {
+      f32 fly = 0;
+      for (u32 c = 0; c < columns; c++) fly += apart(corner(0, r, c), corner(0, r, c + 1));
+      EXPECT(abs(fly - kFlyLength) < 1e-4f);
+    }
+    for (u32 c = 0; c <= columns; c++) {
+      f32 drop = 0;
+      for (u32 r = 0; r < rows; r++) drop += apart(corner(1, r, c), corner(1, r + 1, c));
+      EXPECT(abs(drop - 4.72f) < 1e-3f);
+    }
+    for (u32 i = 0; i < count * corners; i++) {
+      const f32* n = &normal[3 * i];
+      EXPECT(abs(n[0] * n[0] + n[1] * n[1] + n[2] * n[2] - 1) < 1e-5f && tint[3 * i] >= 1 && tint[3 * i] < 3.3f && (tint[3 * i] == 1 || i / corners == 1));
+    }
+    all = hash64(at.data, 4 * at.count, hash64(normal.data, 4 * normal.count, hash64(tint.data, 4 * tint.count, all)));
+  }
+  // The same cloths once more, one after the other: none leaves anything behind for the next.
+  for (u32 i = 0; i < count; i++) hang({cloths + i, 1}, columns, rows, 1804.77, sun, {again.data + 3 * corners * i, 3 * corners}, {normal.data + 3 * corners * i, 3 * corners}, {});
+  for (u32 i = 0; i < at.count; i++) EXPECT(at[i] == again[i]);
+  SAME_BITS("stage.cloths", all);
+}
 EQ_TEST(grass_squares_from_near_to_far_and_asked_for_once) {
   ScratchScope s;
   constexpr u32 all = kGrassAcross * kGrassAcross;

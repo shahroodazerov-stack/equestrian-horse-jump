@@ -32,6 +32,10 @@ EQ_EXPORT void eq_wings_turn(const f32* built, const u8* which, u32 count, const
 EQ_EXPORT u32 eq_grass(const stage::GrassSquare* squares, u32 count, const f32* pattern, u32 roots, const f32* metres, u32 nx, u32 nz, f32 x0, f32 z0, f32 step, f32 x, f32 z, f32* out, u32 most) {
   return stage::growGrass({squares, count}, {pattern, 4 * usize(roots)}, {metres, nx, nz, x0, z0, step}, x, z, {out, 4 * usize(most)});
 }
+EQ_EXPORT void eq_hang(const stage::Cloth* cloths, u32 count, u32 columns, u32 rows, f64 seconds, const f32* sun, f32* positions, f32* normals, f32* tint) {
+  const usize n = usize(count) * (columns + 1) * (rows + 1) * 3;
+  stage::hang({cloths, count}, columns, rows, seconds, sun, {positions, n}, {normals, n}, {tint, tint ? n : 0});
+}
 EQ_EXPORT i32 eq_grass_find(const stage::GrassLook* look, const stage::GrassPatch* known, const u32* cells, stage::GrassSquare* out, u32 most, i32* missing, u32 room) {
   return stage::findGrass(*look, {known, stage::kGrassAcross * stage::kGrassAcross}, {cells, 128}, {out, most}, {missing, 2 * usize(room)});
 }
