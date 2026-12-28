@@ -76,6 +76,25 @@ Two slots in the save belong to the yard: `life` in each horse record and `yard`
 6. **Every word a player reads goes through `tr`, `counted` or `say`.** See [text.md](text.md).
 7. **No packed game, pictures of a comparison or films in the repository.** `dist/` and `evidence/` are ignored. Pictures for a review go to the pull request.
 
+## Models from outside
+
+A GLB from the net is mostly ten times too heavy: millions of triangles, pictures of 4096 points that take 85 MB each on the card, a dozen draws. One command makes it fit:
+
+    node tools/assets/bring.mjs ~/chair.glb arena/chair --by="Who made it" --from=https://… --licence="CC0" --height=0.9
+
+It becomes `public/models/arena/chair.glb`, with three shapes for near, middle and far on the same corners, and the credits are written along the way. It says what the model costs before and after. A licence that forbids sale or changes (NC, ND, editorial) is refused.
+
+```ts
+import {model,standing} from '../view/models'
+const chair = await model('arena/chair')                       // before the place is built, see travel.ts and ring-files.ts
+scene.add(standing(chair, [{x: 48, z: 3, turn: 1.2}, …]))      // one draw for each material and shape in use, no work in a picture
+```
+
+1. `--triangles` is for the nearest shape: 20,000 for something at the ring, 3,000 for what stands behind the stands, 60,000 for the one building everybody looks at. Everything in a place together has 1.2 million.
+2. `--picture=2048` only for a large front that the camera comes close to. 512 for small things.
+3. Look at it: `npm run dev`, then `/tests/studies/models.html?arena/chair` shows the three shapes side by side.
+4. Do not commit the original. Say in the pull request where it came from.
+
 ## Pictures from files
 
 A WebP is small on the disk and takes four bytes a pixel on the graphics card. A compressed file (KTX2) takes one, and the card reads it as it is. So every picture that goes onto something in the world is loaded with one function:

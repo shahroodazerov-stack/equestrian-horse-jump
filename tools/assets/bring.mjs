@@ -35,6 +35,7 @@ for(const [k,v] of Object.entries(who))if(typeof v!=='string')stop(`--${k}= is m
 if(/\bN[CD]\b|non.?commercial|no.?deriv|editorial|personal use/i.test(who.licence))stop(`"${who.licence}" does not allow a game that is sold or a model that was changed. Look for CC0 or CC BY`)
 
 await Promise.all([MeshoptDecoder.ready,MeshoptEncoder.ready,MeshoptSimplifier.ready])
+MeshoptSimplifier.useExperimentalFeatures=true // whole small pieces may go
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'draco3d.decoder':await draco.createDecoderModule(),'meshopt.decoder':MeshoptDecoder})
 const doc=await io.read(file),r=doc.getRoot(),moves=!!said('moves',false),triangles=+said('triangles',20000),side=+said('picture',1024)
 const count=()=>r.listMeshes().reduce((n,m)=>n+m.listPrimitives().reduce((k,p)=>k+(p.getIndices()?.getCount()??p.getAttribute('POSITION')?.getCount()??0)/3,0),0)
@@ -87,7 +88,7 @@ if(!moves&&count()>600){
     if(step==='far'&&less.length>most){
      const first=new Map(),grid=size.max[1]*.002,one=Uint32Array.from({length:at.getCount()},(_,i)=>{const key=[0,1,2].map(n=>Math.round(points[3*i+n]/grid)).join();if(!first.has(key))first.set(key,i);return first.get(key)}),even=[]
      for(let i=0;i<list.length;i+=3){const [a,b,c]=[one[list[i]],one[list[i+1]],one[list[i+2]]];if(a!==b&&b!==c&&a!==c)even.push(a,b,c)}
-     const [closed]=MeshoptSimplifier.simplify(Uint32Array.from(even),points,3,most,error,[]);if(closed.length&&closed.length<less.length)less=closed
+     const [closed]=MeshoptSimplifier.simplify(Uint32Array.from(even),points,3,most,error,['Prune']);if(closed.length&&closed.length<less.length)less=closed
     }
     if(!less.length)continue
     q.setIndices(doc.createAccessor().setType('SCALAR').setArray(at.getCount()>65535?new Uint32Array(less):new Uint16Array(less)).setBuffer(r.listBuffers()[0]));m.addPrimitive(q)

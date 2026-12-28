@@ -41,6 +41,8 @@ function cut(img:HTMLImageElement,layers:number){
  for(let i=0;i<layers;i++){x.clearRect(0,0,n,n);x.drawImage(img,i%4*n,(i>>2)*n,n,n,0,0,n,n);data.set(x.getImageData(0,0,n,n).data,i*n*n*4)}
  return new T.DataArrayTexture(data,n,n,layers)
 }
+// The one that unpacks pictures, for models that carry theirs inside (web/view/models.ts).
+export const pictureReader=()=>going??=reader()
 type Level={data:Uint8Array,width:number,height:number}
 const large:{t:T.Texture,full:Level[],w:Want}[]=[]
 function fit(t:T.Texture,full:Level[],w:Want){
@@ -63,7 +65,7 @@ export function pictureSize(side:number){
 async function compressed(name:string,w:Want){
  const [,,layers,up,srgb]=packed[name]
  if(!!up!==(w.up!==false&&!w.layers)||(w.layers??0)!==layers||!!srgb!==!!w.srgb)throw Error('public/'+name+'.ktx2 was made for another use. See tools/assets/compress-sets.mjs')
- const t=await (await (going??=reader())).loadAsync('./'+name+'.ktx2') as T.CompressedTexture
+ const t=await (await pictureReader()).loadAsync('./'+name+'.ktx2') as T.CompressedTexture
  if(!w.near){const full=(t.mipmaps as unknown as Level[]).slice();large.push({t,full,w});fit(t,full,w)}
  return t as T.Texture
 }

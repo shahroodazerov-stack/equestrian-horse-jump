@@ -30,7 +30,7 @@ let manifest=files.map(id=>{
  const buf=readFileSync(dist+'/'+id)
  const made=credit(id)
  if(made)return {id,...made,status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),estimatedResident:resident(id,buf)}
- if(/^(sky|footing|country|trees|flora|wear|cloth|wild|land|horse|rider|crowd|stable|venues|places)\//.test(id))throw Error('Missing credit '+id)
+ if(/^(sky|footing|country|trees|flora|wear|cloth|wild|land|horse|rider|crowd|stable|venues|places|models)\//.test(id))throw Error('Missing credit '+id)
  if(id==='sound/stride.wav')return {id,author:'craigsmith, gbnelso, Garuda1982 and mrrap4food',source:'Freesound CC0 recordings via tools/field_audio.py, see docs/field-audio.md',rights:'CC0 1.0',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Forty trimmed, filtered and faded mono cues at 24 kHz',clips:[{duration:10.72}],estimatedResident:buf.length}
  if(id.startsWith('sound/'))throw Error('Missing credit '+id)
  const author=id.includes('barlow')||id.includes('Barlow')?'Barlow Project Authors':id.includes('archivo')||id.includes('Archivo')?'Archivo Project Authors':id.includes('saira')||id.includes('Saira')?'Saira Project Authors':id.includes('Three')?'Three.js authors':'Showjumper'
