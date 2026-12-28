@@ -178,7 +178,7 @@ export function actor(poses:string[]){
  let tact=0,time=0,clapping=0
  const mix=[0,0,0,0],studies=['read','lap','read','thighs','read']
  const idle:Record<string,string[]>={
-  lap:['cross','thighs','fold','chin','backrest','slump','elbows'],fold:['fold','slump','chin','four','watch'],read:['read','cross','thighs'],knees:['knees','prop','chin','wide','elbows'],cup:['cup','drink','cross','watch'],cupleft:['lap','fold','watch'],phone:['thighs','lap','watch'],
+  lap:['elbows','thighs','fold','cross','elbows','backrest','fold','slump','chin'],fold:['fold','slump','chin','four','watch'],read:['read','cross','thighs'],knees:['elbows','prop','fold','wide','elbows'],cup:['cup','drink','cross','watch'],cupleft:['lap','fold','watch'],phone:['thighs','lap','watch'],
   hang:['watch','sfold','watch','stand'],behind:['watch','stand','sfold'],pocket:['watch','stand','sfold'],talk:['watch','stand'],rail:['watch'],raise:['watch']}
  // On their feet people know other poses. One that a figure has not learned would leave nothing of it.
  const upright:Record<string,string[]>={fold:['watch','stand','watch'],read:['watch','sfold','watch'],cup:['sdrink','watch','stand'],phone:['watch','sphone','stand']}
@@ -220,10 +220,10 @@ export function actor(poses:string[]){
   o.lean-=(seated?.085:.035)*hush*(.5+h[5])+.03*m.breath*free+.05*m.nerve*h[1]*(m.over<0?1:holds);o.lift+=.5*m.breath*free;o.cheer*=calm_
   if(h[6]<.45)o.parted=(.14+.20*h[1])*tense
   if(film)over(o,seated?N.phone:N.sphone,free*tense)
-  else if(seated)over(o,h[5]<.06?N.clasp:h[5]<.28?N.knees:h[5]<.32?N.mouth:h[5]<.355?N.chin:n.act==='read'||n.act==='phone'?N.thighs:undefined,free*tense)
+  else if(seated)over(o,h[5]<.04?N.clasp:h[5]<.12?N.knees:h[5]<.22?N.elbows:h[5]<.28?N.fold:h[5]<.32?N.mouth:h[5]<.355?N.chin:n.act==='read'||n.act==='phone'?N.thighs:undefined,free*tense)
   else if(n.act!=='rail'&&h[5]<.25)over(o,h[5]<.10?N.smouth:N.sfold,free*tense)
   // Late in a clear round it can be seen in the hands: they are folded, or lie on the mouth.
-  if((m.nerve>0||m.hoped>0)&&!film&&h[5]>=.37&&n.act!=='rail'&&!n.child){const w=max(joins(.62*m.nerve,h[6]),m.hoped>0?joins(.62*m.hoped,h[6])*(1-ease((m.groan.age-.15-.5*h[2])/.7)):0)*free*(.35+.65*tense)*(m.over<0?1:holds);if(w>0)over(o,seated?h[7]<.24?N.clasp:h[7]<.82?N.knees:N.mouth:h[7]<.5?N.sfold:N.smouth,w)}
+  if((m.nerve>0||m.hoped>0)&&!film&&h[5]>=.37&&n.act!=='rail'&&!n.child){const w=max(joins(.62*m.nerve,h[6]),m.hoped>0?joins(.62*m.hoped,h[6])*(1-ease((m.groan.age-.15-.5*h[2])/.7)):0)*free*(.35+.65*tense)*(m.over<0?1:holds);if(w>0)over(o,seated?h[7]<.20?N.clasp:h[7]<.45?N.knees:h[7]<.82?N.elbows:N.mouth:h[7]<.5?N.sfold:N.smouth,w)}
   // A message has come, and the horse has to wait.
   if(n.absent&&free>0){
    const span_=19+15*h[4],q=now/span_+h[6]*5,w=loop(g.phase+floor(q)*.613,13)<.5?swell(part(q)*span_,span_,.8,.7)*free*(h[7]<.6?1:1-tense):0
@@ -372,10 +372,12 @@ export function actor(poses:string[]){
   }
   // Whoever claps is glad. One in three laughs, most smile, and a few only clap. Every other couple looks at each other
   // now and then, for as long as one says 'did you see that?': at any moment that is one in five.
+  // A look at each other while they clap needs two who do. Now that few greet him, the one beside often has the hands in the lap.
+  const beside=n.mate?part(n.mate.phase*7.13):0,both=!n.mate?0:m.comes?greeted(m.comes,beside):m.fade?ebbs(m.fade,beside):m.claps>0?joins(m.claps,beside):1
   if(clapping>0&&!(m.fall.power>0&&m.fall.age>0)){
    o.cheer=max(o.cheer,clapping*(h[6]<.34?.80+.15*sin(now*1.7+g.phase*6):h[6]<.84?.34+.36*h[0]:.20))
    if(n.side&&free>0){
-    const every=4.6+2.4*loop(n.pair,16),q=now/every+loop(n.pair,17)*5,w=loop(n.pair+floor(q)*.37,18)<.78?swell(part(q)*every-.35*h[3],1.9,.32,.45)*clapping*free*.92:0
+    const every=4.6+2.4*loop(n.pair,16),q=now/every+loop(n.pair,17)*5,w=loop(n.pair+floor(q)*.37,18)<.78?swell(part(q)*every-.35*h[3],1.9,.32,.45)*clapping*free*both*.92:0
     if(w>0){o.look=o.look*(1-w)+w;o.yaw=o.yaw*(1-w)+n.side*(.80+.15*h[4])*w;o.pitch=o.pitch*(1-w)-.03*w;o.twist+=n.side*.10*w;o.cheer=max(o.cheer,.62*w)}
    }
   }

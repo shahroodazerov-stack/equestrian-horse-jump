@@ -12,12 +12,12 @@ FPS,WAVES=24,5
 unit=lambda v:v/np.linalg.norm(v,axis=-1,keepdims=True)
 d=lambda a,b:(a*b).sum(-1)
 def base(u):return np.concatenate([np.ones((len(u),1))]+[np.stack([np.cos(k*u),np.sin(k*u)],1) for k in range(1,WAVES+1)],1)
-def fit(path):
+def fit(path,long=False):
     _,_,_,W=world(path);T={k:v[1][0] for k,v in W.items()};P={k:v[1][1:]/100 for k,v in W.items()};up=np.array([0,1.,0]);hip=(P['lThigh']+P['rThigh'])/2;n=len(hip);best=None
     for a in range(0,n-40,4):
         for b in range(a+40,min(n,a+100)+1,6):
             way=(hip[b-1]-hip[a])*[1,0,1];far=np.linalg.norm(way);speed=far/(b-1-a)*FPS
-            if not .8<speed<1.75:continue
+            if not .8<speed<(2 if long else 1.75):continue
             ahead=way/far;side=np.cross(up,ahead);p={k:v[a:b] for k,v in P.items()};h=hip[a:b];t=np.arange(b-a)/FPS
             f=lambda v:np.arctan2(d(v,ahead),-v[:,1])                       # of what hangs: how far it is swung forward
             y=lambda v:np.arctan2(d(v,ahead),d(v,side))                      # of what goes from right to left: turned to the left is less
@@ -79,15 +79,24 @@ def planted(X,far,n=360):
             C,*_=np.linalg.lstsq(base(u),np.stack([t,k],1),rcond=None);X[:,j:j+2]=C
     return X
 WALKERS=['02_01','06_01','07_01','07_02','08_02','08_04','12_01','15_01','137_26']
+# Two who take strides as long as they can. So does a rider who counts out a distance: four steps to one of the horse, .915 m each, which is this
+# far for the legs above.
+# Asked for the longest strides they have, both sink deep into the knees and throw their arms about, which nobody does between two fences. So they are
+# taken together with an ordinary walker of the longest step.
+COUNTING,COUNTED=['08_05','08_07'],1.72
 if __name__=='__main__':
     import base64
     from multiprocessing import Pool
     from functools import partial
-    out,far=[],[]
-    for f,q in zip(WALKERS,Pool(3).map(fit,[f'{sys.argv[1]}/{f}.fbx' for f in WALKERS],1)):
-        X=q['X'][:,:13].copy();steps=ground(X)[2];X=planted(X,steps);u,sinks,_=ground(X);X[0,3]=X[0,8]=0;X[0,4]=X[0,9]=.22;X[0,10]=X[0,11]=X[0,12]=0      # the arms hang as the card has them, whose knees are not quite straight
+    out,far,plain=[],[],None
+    for f,q in zip(WALKERS+COUNTING,Pool(3).starmap(fit,[(f'{sys.argv[1]}/{f}.fbx',f in COUNTING) for f in WALKERS+COUNTING],1)):
+        X=q['X'][:,:13].copy();steps=COUNTED if f in COUNTING else ground(X)[2]
+        plain=X if f=='08_02' else plain
+        if f in COUNTING:
+            w=.30 if f==COUNTING[0] else .22;X=(1-w)*plain+w*X;X[1:,[3,4,8,9]]*=.8
+        X=planted(X,steps);u,sinks,_=ground(X);X[0,3]=X[0,8]=0;X[0,4]=X[0,9]=.22;X[0,10]=X[0,11]=X[0,12]=0      # the arms hang as the card has them, whose knees are not quite straight
         S,*_=np.linalg.lstsq(base(u),sinks,rcond=None);S[0]-=.009;out.append(np.concatenate([X,S[:,None]],1).T);far.append(steps)
         print(f,'recorded',round(q['stride']*(L1+L2)/q['leg'],2),'from the foot on the ground',round(steps,2),'sinks',sinks.min().round(3),sinks.max().round(3),file=sys.stderr)
     b=np.round(np.array(out)*8192).astype('<i2');print(np.abs(b).max(),file=sys.stderr)
     print('// Written by tools/assets/people/walk.py, which says where it comes from. Of each walker: thigh, knee, foot, upper arm and elbow on the left and\n// on the right, hips and shoulders turned to the left, the trunk tipped to the left, how far the hips sink. Each a mean and five waves, 1/8192.')
-    print(f"export const waves={WAVES},joints={b.shape[1]},far=[{','.join(f'{v:.3f}' for v in far)}]");print(f"export const data='{base64.b64encode(b.tobytes()).decode()}'")
+    print(f"export const waves={WAVES},joints={b.shape[1]},usual={len(WALKERS)},far=[{','.join(f'{v:.3f}' for v in far)}]");print(f"export const data='{base64.b64encode(b.tobytes()).decode()}'")

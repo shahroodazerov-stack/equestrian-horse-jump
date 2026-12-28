@@ -8,6 +8,7 @@ import {picture} from '../view/textures'
 import {Company,order} from './crowd-company'
 import {at as hatAt,line} from './crowd-hats'
 import {crowdLight,crowdLit} from './crowd-light'
+import {fitArms} from './crowd-reach'
 import {bones,carrier} from './crowd-pack'
 
 const {max,min,hypot,abs,sin,cos,PI}=Math
@@ -56,13 +57,17 @@ export function frameOf(scan:number,donors:Donor[],names:number):ScanFrame{
   C[hand]=new T.Quaternion().setFromRotationMatrix(m(b)).multiply(new T.Quaternion().setFromRotationMatrix(m(a)).invert());C[fingers]=C[tips]=C[thumb]=C[hand]
   C[thigh]=swing(to(bind,thigh,calf),to(D,thigh,calf));C[calf]=swing(turn(C[thigh],to(bind,calf,calf+2)),to(D,calf,calf+2)).multiply(C[thigh])
  }
+ // The shoulders hang a little lower than somebody held them who stood with the arms off the body to be scanned.
+ for(const e of [0,1])C[B.clavicle_l+e].setFromAxisAngle(new T.Vector3(1,0,0),e?.13:-.13)
  C[B.head].setFromAxisAngle(new T.Vector3(0,0,1),s.nod)
  const joints=new Float32Array(78),fit=new Float32Array(104);joints.set(joint(D,0))
  bones.forEach((_,b)=>{const u=carrier[b];if(u>=0)joints.set(plus(joint(joints,u),turn(C[u],to(bind,u,b))),b*3);C[b].toArray(fit,b*4)})
  let floor=0;for(let i=0;i<s.corners;i++){const b=s.limb[i*4];if(b!==B.foot_l&&b!==B.foot_r)continue;floor=min(floor,joints[b*3+1]+s.position[i*4+1]/unit-bind[b*3+1])}
- const poses=new Int16Array(names).fill(-1),turns:number[]=[]
- for(let k=0;k<names;k++)for(const d of donors)if(d.poses[k]>=0){poses[k]=turns.length/104;turns.push(...d.turns.subarray(d.poses[k]*104,d.poses[k]*104+104));break}
- return {joints,bind,fit,turns:Float32Array.from(turns),poses,floor,scan}
+ const poses=new Int16Array(names).fill(-1),turns:number[]=[],lent:Donor[]=[]
+ for(let k=0;k<names;k++)for(const d of donors)if(d.poses[k]>=0){poses[k]=turns.length/104;lent.push(d);turns.push(...d.turns.subarray(d.poses[k]*104,d.poses[k]*104+104));break}
+ // Hands that touch something on the one who lends the pose touch it here as well, whatever the length of the arms.
+ const all=Float32Array.from(turns);lent.forEach((d,k)=>fitArms(all,d.joints,joints,k*104))
+ return {joints,bind,fit,turns:all,poses,floor,scan}
 }
 
 // ---------------------------------------------------------------- what they have on

@@ -5,7 +5,7 @@
 // the same colour, the same bearing at the distance where one becomes the other.
 import * as T from 'three'
 import {recorded,signals} from './crowd-restless'
-import {climb,joints,legs as legsOf,walk} from './crowd-walk'
+import {climb,joints,legs as legsOf,twoSteps,walk} from './crowd-walk'
 import {actor,bearing,natures,restless,swings as comesRound,tie,toBoard,type Nature,notices} from './crowd-acting'
 import {ASKS,ask,compiled,HOLD,STEP,LAID,MOST,scripted,WHERE,type Bodies} from './crowd-body'
 import {buildOf,does,doing,type Tool} from './crowd-tasks'
@@ -74,8 +74,7 @@ export function slim(l:{n:number,position:Int16Array,skin:Uint8Array},joints:Arr
   for(let e=0;e<3;e++)to[at+i*4+e]=c[e]+.94*t*a[e]+.60*(d[e]-t*a[e])
  }
 }
-// Everything that hangs on a shoulder, and that shoulder.
-const arms=[6,7].map(s=>{const l=[s];for(let b=s+1;b<26;b++)if(l.includes(carrier[b]))l.push(b);return l}),whole_=new Float32Array(26*4)
+const whole_=new Float32Array(26*4)
 // A turn, and where it carries a joint, as the shader wants them.
 function put_(D:Float32Array,r:number,x:number,y:number,z:number,w:number,J:Float32Array,j:number,A:Float32Array,a:number){
  const jx=J[j],jy=J[j+1],jz=J[j+2],cx=2*(y*jz-z*jy),cy=2*(z*jx-x*jz),cz=2*(x*jy-y*jx),tx=A[a]-(jx+w*cx+y*cz-z*cy),ty=A[a+1]-(jy+w*cy+z*cx-x*cz),tz=A[a+2]-(jz+w*cz+x*cy-y*cx)
@@ -354,7 +353,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),wrapped=crew.map(g=>scarves.has(keyOf(g))),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),eyes_:Sight={yaw:0,pitch:0,lid:0},hair_=crew.map((g,i)=>hairOf(team[own[i]]?.eye?.[4]??0,g.phase,g.job?0:live.browns.value)),goes_=goer(poses),part=play(poses)
  list.forEach((g,i)=>guestOf.fill(i,firstOf[i],firstOf[i+1]))
  if(rain)crew.forEach((g,i)=>{const n=nature[i],second=i>firstOf[guestOf[i]];if(g.gear||g.under)n.b=.9;if(g.gear===Gear.umbrella&&!second){n.a=n.c=.99;n.holds=rain.open(g)}if(g.gear===Gear.paper)n.covers=rain.open(g)})
- const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone'),has('text')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),trays=has('tray'),applause=new Set(['clapA','clapB','sclapA','sclapB'].map(has)),aloft=new Set(['raise_','pump','one','wave','shead'].map(has)),upright=new Set(['up','stand','sclapA','sclapB','highA','highB','raise_','pump','one','shout','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink','lead','led','tray'].map(has)),risen=has('rise'),standing=has('stand'),hugs=has('hug'),stool=has('stool'),kneel=has('kneel')
+ const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone'),has('text')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),trays=has('tray'),applause=new Set(['clapA','clapB','sclapA','sclapB'].map(has)),aloft=new Set(['raise_','pump','one','wave','shead'].map(has)),upright=new Set(['up','stand','sclapA','sclapB','highA','highB','raise_','pump','one','shout','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink','lead','led','tray'].map(has)),risen=has('rise'),standing=has('stand'),hugs=has('hug'),stool=has('stool'),kneel=has('kneel'),ready_=has('ready')
  const W=new Float32Array(MOST),R=new Int32Array(MOST),S:Float32Array[]=[],bodies_:Bodies=compiled(slots)??scripted(slots),slotOf=new Int32Array(slots),after=new Float32Array(slots*5),copies=new Uint8Array(slots),dressed=new Int32Array(slots).fill(-1);let asked=0
  const lens:Lens={x:0,y:1e9,z:0,zoom:1,planes:new Float32Array(16)},clipM=new T.Matrix4(),state={now:0,x:0,z:0,mood:undefined as Mood|undefined},cost={ms:0,figures:0,triangles:0,shadow:0,moving:0}
  // What this one does now. The bones follow for all of a picture at once, see crowd-body.ts, and what hangs on them in settle.
@@ -367,15 +366,21 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  const busy_=(i:number,now:number,mirror:boolean)=>does(crew[i].does!,now,crew[i].phase,builds[own[i]],task,follows(crew[i]),mirror)
  const pose=(slot:number,i:number,far:number,k:number,edge:number,band:number)=>{
   const n=nature[i],p=crew[i],q=frames[own[i]],scan_=(q as ScanFrame).fit?q as ScanFrame:undefined,rises=(q as Frame).rises,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
-  o.forth=o.parted=o.shout=o.dip=o.air=o.heel=o.shift=o.rock=0;const goes=p.walk?p.going??0:0;const L_=q.joints,long=goes>0?(hypot(L_[66]-L_[60],L_[67]-L_[61],L_[68]-L_[62])+hypot(L_[72]-L_[66],L_[73]-L_[67],L_[74]-L_[68]))/legsOf:1;if(goes>0){if(p.climb)climb(gait,p.step!,p.phase,p.climb.rise,p.climb.row/long/p.size);else walk(gait,p.step!/long,p.phase,p.brisk)}const sinks=gait[joints-1]*long*goes,swings=goes>0&&(n.a<.62||p.job==='hand'||p.job==='lane')&&p.sits===undefined
+  o.forth=o.parted=o.shout=o.dip=o.air=o.heel=o.shift=o.rock=0;const goes=p.walk?p.going??0:0;const L_=q.joints,long=goes>0?(hypot(L_[66]-L_[60],L_[67]-L_[61],L_[68]-L_[62])+hypot(L_[72]-L_[66],L_[73]-L_[67],L_[74]-L_[68]))/legsOf:1;if(goes>0){if(p.climb)climb(gait,p.step!,p.phase,p.climb.rise,p.climb.row/long/p.size);else if(p.two){
+   // Told how far his steps have to be, he takes them as long as that from the hips.
+   walk(gait,p.step!,p.phase,p.brisk);const r=held((p.two/(twoSteps(p.phase,p.brisk)*long*p.size)-1),.25)+1,down=.5*legsOf*(r*r-1);gait[joints-1]-=down*min(gait[0]**2,gait[5]**2);gait[0]*=r;gait[5]*=r
+  }else walk(gait,p.step!/long,p.phase,p.brisk)}const sinks=gait[joints-1]*long*goes,swings=goes>0&&(n.a<.62||p.job==='hand'||p.job==='lane')&&p.sits===undefined
   if(p.sits!==undefined)goes_(n,now,m_,o);if(p.walk&&p.sits!==undefined)o.bounce=sinks
   else if(p.walk&&(p.job==='hand'||p.job==='lane')){
    // The ring crew does its job, and walks when it has to. So do those in the lane.
    work(n,now,m_,o);if(goes>0){for(let j=0;j<o.count;j++)o.weight[j]*=1-goes;o.pose[o.count]=standing;o.weight[o.count++]=goes;o.look*=1-goes;o.lean=o.lean*(1-goes)-.05*goes;o.bounce=sinks}}
   else if(p.walk){o.count=1;o.pose[0]=swings?standing:0;o.weight[0]=1;o.lean=-.045*goes;o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.dismay=o.tied=o.held=0;o.cheer=.12;o.sway=-.5*gait[12]*goes;o.bounce=sinks}
   else if(isStar(p.job))part(n,now,m_,o);else if(p.job)work(n,now,m_,o);else act(n,now,m_,free*free*(3-2*free),o)
-  const hands=p.does&&p.sits===undefined?busy_(i,now,p.mirror):undefined,calm_=hands?hands.ease:1,own__=hands?hands.own:0
-  if(hands){o.count=0;o.pose[o.count]=standing;o.weight[o.count++]=1;o.lean+=hands.lean;o.sway+=hands.sway;o.bounce-=hands.sinks;o.forth+=hands.forth;o.lift=o.dip=o.air=o.heel=0;o.twist=o.twist*(1-own__)+hands.twist*flip;o.look=o.look*(1-own__)+own__;o.yaw=o.yaw*(1-own__)+hands.yaw*flip;o.pitch=o.pitch*(1-own__)+hands.pitch;o.tied*=1-own__}
+  // Who only stands about takes the hands out of the pockets when something falls, and to walk.
+  let alert=0;const about_=p.does==='behind'||p.does==='pockets'||p.does==='pocket'||p.does==='hips';if(about_&&!p.walk)for(let j=0;j<o.count;j++)if(o.pose[j]===ready_)alert+=o.weight[j]
+  const hands=p.does&&p.sits===undefined&&goes<1&&alert<.7?busy_(i,now,p.mirror):undefined,calm_=hands?hands.ease:1,own__=hands?hands.own:0;if(hands&&about_)for(const h of hands.hands)h.with*=(1-goes)*(1-alert/.7)
+  if(hands&&(alert>.05||goes>0&&about_)){o.lean+=hands.lean}
+  else if(hands){o.count=0;o.pose[o.count]=standing;o.weight[o.count++]=1;o.lean+=hands.lean;o.sway+=hands.sway;o.bounce-=hands.sinks;o.forth+=hands.forth;o.lift=o.dip=o.air=o.heel=0;o.twist=o.twist*(1-own__)+hands.twist*flip;o.look=o.look*(1-own__)+own__;o.yaw=o.yaw*(1-own__)+hands.yaw*flip;o.pitch=o.pitch*(1-own__)+hands.pitch;o.tied*=1-own__}
   // Whoever works beside the ring does not stand like a soldier either.
   if(p.job&&!p.walk&&!isStar(p.job))o.shift=.8*restless(now,p.phase)
   // What real people do with their weight, their backs and their heads while nothing happens. Less of it when it gets
@@ -421,10 +426,10 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   if(goes>0){const arms=swings||p.sheet==='seated'&&p.sits!==undefined?1:0;for(let k=0;k<10;k++)f[e+ask.walk+k]=gait[k]*(k%5<3?1:arms);f[e+ask.swing]-=.6*gait[10]*goes;f[e+ask.shoulders]-=(gait[11]-.6*gait[10])*goes}
   if(hands){
    // Broad people have their bones drawn apart by as much as they are broad: their hands are told so.
-   const g=girth(p.phase),ox=hands.rides?rx:0,oz=hands.rides?over:0
+   const g=girth(p.phase),ox=hands.rides?rx:0,oy=hands.rides?ry+(q as Frame).floor:0,oz=hands.rides?over:0
    for(let k=0;k<2;k++){
     const h=hands.hands[k],t=hands.feet[k],a=e+ask.hold+k*HOLD,b=e+ask.step+k*STEP
-    f[a]=h.at[0]/g+ox;f[a+1]=h.at[1];f[a+2]=h.at[2]/g+oz;f[a+3]=h.with;for(let c=0;c<3;c++){f[a+4+c]=h.along[c];f[a+8+c]=h.elbow[c];f[a+11+c]=h.fingers[c]}f[a+7]=h.curl
+    f[a]=h.at[0]/g+ox;f[a+1]=h.at[1]+oy;f[a+2]=h.at[2]/g+oz;f[a+3]=h.with;for(let c=0;c<3;c++){f[a+4+c]=h.along[c];f[a+8+c]=h.elbow[c];f[a+11+c]=h.fingers[c]}f[a+7]=h.curl
     f[b]=t.at[0];f[b+1]=t.at[1];f[b+2]=t.at[2];f[b+3]=t.with*(1-goes);f[b+4]=t.yaw;f[b+5]=t.pitch;f[b+6]=t.knee
    }
   }else f.fill(0,e+ask.hold,e+ASKS)
@@ -449,7 +454,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   bodies_.lay(asked);const D=data,{laid,where}=bodies_
   for(let k=0;k<asked;k++){
    const row=slotOf[k]*wide*4,l=k*LAID,a=k*WHERE,i=after[5*k+4],p=crew[i],m=team[own[i]]?.eye,scan=frames[own[i]] as ScanFrame
-   if(scan.fit)own_(scan,row,l,a,!p.does);else for(let j=0;j<LAID;j++)D[row+j]=laid[l+j]
+   if(scan.fit)own_(scan,row,l,a);else for(let j=0;j<LAID;j++)D[row+j]=laid[l+j]
    for(let t=0;t<5;t++){const r=row+(58+t)*4,j=a+3*joints_[t];D[r]=where[j];D[r+1]=where[j+1]+(t===4?.09:0);D[r+2]=where[j+2]}
    if(m){
     const x=after[5*k],z=after[5*k+1],up=1.45-p.y-where[a+16]*p.size,qx=-laid[l+40],qy=-laid[l+41],qz=-laid[l+42],qw=laid[l+43],cx=2*(qy*z-qz*up),cy=2*(qz*x-qx*z),cz=2*(qx*up-qy*x),r=row+67*4
@@ -459,17 +464,9 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   }
   asked=0
  }
- // A scan was taken in a stance of its own, with joints of its own. Each part is turned to the stance of ours before it moves with us, and the
- // shoulders hang a little lower: ours were drawn with arms that stand off.
- const own_=(q:ScanFrame,row:number,l:number,a:number,hangs:boolean)=>{
+ // A scan was taken in a stance of its own, with joints of its own. Each part is turned to the stance of ours before it moves with us.
+ const own_=(q:ScanFrame,row:number,l:number,a:number)=>{
   const D=data,{laid,where}=bodies_,{fit,bind}=q
-  if(hangs)for(const e of [0,1]){
-   const s6=l+(6+e)*8,h=(e?1:-1)*-.13/2,x0=laid[s6],y0=laid[s6+1],z0=laid[s6+2],w0=laid[s6+3],sh=sin(-h),ax=(1-2*(y0*y0+z0*z0))*sh,ay=2*(x0*y0+w0*z0)*sh,az=2*(x0*z0-w0*y0)*sh,aw=cos(h),r=a+(6+e)*3,ox=where[r],oy=where[r+1],oz=where[r+2]
-   for(const b of arms[e]){
-    const i=l+b*8,x=laid[i],y=laid[i+1],z=laid[i+2],w=laid[i+3];laid[i]=aw*x+ax*w+ay*z-az*y;laid[i+1]=aw*y-ax*z+ay*w+az*x;laid[i+2]=aw*z+ax*y-ay*x+az*w;laid[i+3]=aw*w-ax*x-ay*y-az*z
-    const j=a+b*3,vx=where[j]-ox,vy=where[j+1]-oy,vz=where[j+2]-oz,cx=2*(ay*vz-az*vy),cy=2*(az*vx-ax*vz),cz=2*(ax*vy-ay*vx);where[j]=ox+vx+aw*cx+ay*cz-az*cy;where[j+1]=oy+vy+aw*cy+az*cx-ax*cz;where[j+2]=oz+vz+aw*cz+ax*cy-ay*cx
-   }
-  }
   for(let b=0;b<26;b++){
    const i=l+b*8,f=b*4,x=laid[i],y=laid[i+1],z=laid[i+2],w=laid[i+3],p=fit[f],q_=fit[f+1],r=fit[f+2],s_=fit[f+3],k=whole_,X=w*p+x*s_+y*r-z*q_,Y=w*q_-x*r+y*s_+z*p,Z=w*r+x*q_-y*p+z*s_,W=w*s_-x*p-y*q_-z*r
    k[f]=X;k[f+1]=Y;k[f+2]=Z;k[f+3]=W;put_(D,row+b*8,X,Y,Z,W,bind,b*3,where,a+b*3)

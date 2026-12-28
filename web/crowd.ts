@@ -14,6 +14,9 @@ import {feel,gather,sitsUp} from './people/crowd-mood'
 import {fieldPeople,offTheTrack} from './people/crowd-field'
 import {galleryPeople} from './people/crowd-gallery'
 import {fieldThings} from './people/crowd-things'
+import {posted} from './people/crowd-posts'
+import {tools} from './people/crowd-tools'
+import type {Does} from './people/crowd-tasks'
 import {onTheirFeet,solids} from './people/crowd-ground'
 import {heightOn} from './wild-relief'
 import {answerOf,cardRise,frontRow,headsHeld,headsNear,lastsFor,risen,standsUp,staysUp,stayUp} from './people/crowd-acting'
@@ -49,7 +52,7 @@ export type Person={x:number,y:number,z:number,yaw:number,size:number,phase:numb
  role?:Role,
  // Somebody who was scanned from life (web/people/crowd-scans.ts), by name: what they do, wear and carry, the colour
  // of the shirt and of the trousers, and those of a cap. Without a colour the clothes are their own.
- scan?:ScanName,job?:string,wears?:Wear[],hat?:[number,number],top?:number,legs?:number}
+ scan?:ScanName,does?:Does,job?:string,wears?:Wear[],hat?:[number,number],top?:number,legs?:number}
 export type Role='loge'|'waiter'
 // Everyone placed while a venue is being built.
 export const roster:Person[]=[]
@@ -358,7 +361,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // Whoever waits at the tables of the boxes. Nobody sits on their tray.
  jobs.push(...people.filter(p=>p.role==='waiter').map(waiterOf));people=people.filter(p=>p.role!=='waiter')
  // The ring crew, who go in when the round is over. Where nobody could be loaded, web/answer.ts sends cards.
- const round:Round={over:-1,down:()=>false,pair:0};if(!low&&hasFigure({figure:'standing'+crewWho[0]} as Guest)){const about=(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things;jobs.push(...ringCrew(course,round,about),...inTheWay(course,round,about).filter(hasFigure),...backs(course).filter(hasFigure))}
+ const round:Round={over:-1,down:()=>false,pair:0};if(!low&&hasFigure({figure:'standing'+crewWho[0]} as Guest)){const about=(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things;jobs.push(...ringCrew(course,round,about),...posted(course,jobs,about),...inTheWay(course,round,about).filter(hasFigure),...backs(course).filter(hasFigure))}
  if(uniformed(course?.circuit?.site))for(const [i,j] of jobs.entries())if(j.job==='hand'&&j.figure?.startsWith('standing'))Object.assign(j,uniform(course?.circuit?.site,i))
  // In the ring at home Hanneke stands on the sand in person, wherever she could be loaded.
  if(!low&&course?.home&&hasFigure({job:'hanneke'} as Guest))for(const j of jobs)if(j.job==='trainer')Object.assign(j,{job:'hanneke',figure:'hanneke',who:0,phase:.61,cloth:0xcfccc3})

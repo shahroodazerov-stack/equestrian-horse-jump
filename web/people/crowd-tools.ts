@@ -38,14 +38,17 @@ function shapes():Record<Kind,T.BufferGeometry>{
  const short=()=>{body();turned(black,[[.026,0],[.026,.036],[.050,.037],[.054,.041],[.108,.041],[.110,.0445],[.168,.0445],[.170,.041],[.210,.041],[.212,.043],[.236,.043]]);turned(rubber,[[.232,.0455],[.236,.049],[.312,.054],[.313,.051],[.240,.044]]);turned(glass,[[.244,0],[.240,.036]]);for(const x of [.126,.140,.154])turned(rubber,[[x,.0455],[x+.007,.0455]]);return done()}
  const long=()=>{body();turned(cream,[[.026,0],[.026,.037],[.060,.040],[.064,.050],[.150,.052],[.158,.060],[.200,.062],[.262,.073]]);turned(rubber,[[.092,.0515],[.092,.0545],[.140,.0545],[.140,.0515]]);turned(rubber,[[.204,.0635],[.204,.066],[.248,.0745],[.248,.071]]);turned(coal,[[.260,.0745],[.264,.079],[.392,.085],[.393,.081],[.270,.072]]);turned(glass,[[.276,0],[.270,.066]])
   box(cream,[.112,-.066,0],[.050,.030,.022],.005);box(cream,[.116,-.086,0],[.098,.014,.030],.005);return done()}
- // A hot-shoe of a television camera: body, box lens with its hood, finder, the bar at the back.
+ // A television camera: the finder at the eye, below it the body and the big box of the lens with its hood, and two bars at the back to turn it by.
  const camera=()=>{
-  box(coal,[-.03,.01,0],[.34,.215,.150],.016);box(black,[-.03,.128,0],[.26,.028,.060],.010);for(const x of [-.13,.06])box(black,[x,.120,0],[.028,.050,.030],.008);box(black,[-.205,-.004,0],[.050,.150,.112],.010);box(0x34373d,[-.03,.012,.077],[.22,.120,.006],.002);box(0x34373d,[-.03,.012,-.077],[.22,.120,.006],.002)
-  box(coal,[.300,-.006,0],[.330,.215,.205],.018);box(black,[.300,.030,.1045],[.190,.090,.006],.002);box(rubber,[.492,-.006,0],[.075,.235,.245],.006);box(glass,[.531,-.006,0],[.003,.190,.200],0)
-  box(coal,[-.120,.215,-.010],[.170,.120,.180],.012);box(rubber,[-.235,.215,-.010],[.080,.135,.195],.010);box(0x27405a,[-.2755,.215,-.010],[.003,.095,.150],0);rod(coal,[-.10,.13,0],[-.10,.17,0],.018)
+  const d=-.175
+  box(coal,[-.03,d,0],[.34,.215,.150],.016);for(const x of [-.13,.06])box(black,[x,d+.118,0],[.028,.040,.030],.008);box(black,[-.03,d+.142,0],[.24,.024,.034],.010);box(black,[-.215,d-.012,0],[.070,.160,.112],.010);box(0x34373d,[-.03,d,.077],[.22,.120,.006],.002);box(0x34373d,[-.03,d,-.077],[.22,.120,.006],.002)
+  for(const [x,y] of [[-.10,.02],[-.06,.02],[-.02,.02],[-.10,-.025],[-.06,-.025]])box(0x5a5e66,[x,d+y,-.081],[.018,.010,.004],0)
+  box(coal,[.300,d-.004,0],[.330,.215,.205],.018);box(black,[.300,d+.030,.1045],[.190,.090,.006],.002);box(black,[.300,d+.030,-.1045],[.190,.090,.006],.002);box(rubber,[.500,d-.004,0],[.090,.235,.245],.006);box(glass,[.546,d-.004,0],[.003,.190,.200],0)
+  box(coal,[-.105,.018,-.008],[.120,.120,.165],.012);box(rubber,[-.195,.018,-.008],[.085,.128,.175],.010);box(0x27405a,[-.238,.018,-.008],[.003,.090,.135],0)
   // The head of the tripod turns with it, and so do the two bars.
-  box(black,[.02,-.150,0],[.200,.090,.130],.018);box(steel,[.02,-.108,0],[.24,.014,.090],.004);rod(coal,[.02,-.150,.066],[.02,-.150,.088],.036,.033,16)
-  for(const s of [-1,1]){rod(coal,[-.04,-.150,s*.080],[-.10,-.170,s*.150],.010);rod(coal,[-.08,-.160,s*.135],[-.36,-.335,s*.185],.010);rod(rubber,[-.29,-.292,s*.173],[-.40,-.360,s*.192],.016,.015)}
+  const h=d-.155
+  box(black,[.02,h,0],[.200,.090,.130],.018);box(steel,[.02,h+.040,0],[.24,.014,.090],.004);rod(coal,[.02,h,.066],[.02,h,.088],.036,.033,16)
+  for(const s of [-1,1]){rod(coal,[-.02,h,s*.080],[-.04,h-.05,s*.150],.010);rod(coal,[-.03,h-.045,s*.146],[-.30,h-.245,s*.180],.010);rod(rubber,[-.10,h-.096,s*.158],[-.32,h-.260,s*.184],.016,.015)}
   return done()
  }
  const legs=()=>{
@@ -87,7 +90,7 @@ export function tools(crew:readonly Guest[],of:(g:Guest,to:Tool)=>boolean){
    if(pole){y.fromArray(to.along).normalize();const a=kind==='radio'?x.fromArray(to.up):z.fromArray(to.up);a.addScaledVector(y,-a.dot(y)).normalize();if(kind==='radio')z.crossVectors(x,y);else x.crossVectors(y,z)}
    else{x.fromArray(to.along).normalize();y.fromArray(to.up);y.addScaledVector(x,-y.dot(x)).normalize();z.crossVectors(x,y)}
    m.makeBasis(x,y,z).setPosition(...to.at);mesh.setMatrixAt(row,m)
-   if(stand>=0){const h=to.at[1]-.19-g.y,a=g.phase*9;m.makeRotationY(a).scale(x.set(1,h,1)).setPosition(to.at[0],g.y,to.at[2]);mesh.setMatrixAt(stand,m)}
+   if(stand>=0){const h=to.at[1]-.37-g.y,a=g.phase*9;m.makeRotationY(a).scale(x.set(1,h,1)).setPosition(to.at[0],g.y,to.at[2]);mesh.setMatrixAt(stand,m)}
   }
  }}
 }

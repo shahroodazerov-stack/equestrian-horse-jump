@@ -89,8 +89,11 @@ const none=():Moment=>({x:0,z:0,age:-1,power:0})
 export const stakeOf=(c:Course|undefined)=>!c?.circuit||c.home?.2:clip((placeOf(c).heart??1)*(.30+.70*clip((max(1,...c.g.filter(g=>g.k===1).map(g=>g.h))-1.1)/.45)))
 // The stand claps while the pair rides in, and so many seconds of the round that begins then.
 export const greets=3
+// And by how many. Somebody rides in every two minutes all afternoon: a few near the gate clap, some more when they hear the name, and even at a
+// Grand Prix no more than one in three. In photographs of a horse on course hardly a hand is together.
+export const greet=(stake:number)=>.16+.16*stake
 // The share who clap once he has saluted. The rest wait for the bell.
-const few=.22
+const few=.12
 // The prizes: the first names are called out to people in their seats. Who has won they know, they have seen
 // it, so they get up while it comes to that: a few at first, then more and more, and with the winner's
 // name all of them are on their feet. Where nobody calls a winner they get up for the salute. Then they clap
@@ -119,7 +122,7 @@ export function feel(course:Course|undefined){
   const late=!stopped&&done>from&&efforts.every(k=>k>i||up(k))?clip((done-from)/(.92-from)):-1
   const first=own.length>1&&!efforts.some(k=>k<own[0]&&course!.g[k].part===1&&parts.get(k)!.every(up))
   const power=max(late<0?0:.30+.70*late,first?.62:0,i===big?.55:0,own.length>2?.60:0)
-  return [power*(.4+.6*stake),power?(first?.40:.05+.30*max(0,late)**2)*(.35+.65*stake):0]
+  return [power*(.4+.6*stake),power?(first?.22:.05+.24*max(0,late)**2)*(.35+.65*stake):0]
  }
  return {
   read(s:Float32Array,touchdown=Infinity,ride=told.of(s)):Mood{
@@ -133,8 +136,8 @@ export function feel(course:Course|undefined){
      // have seen him begin to clap, and more do as soon as everybody knows who it is. They clap while
      // the horse moves. When it stands and the rider salutes, the stand is still, until the bell.
      const moves=ease((s[4]-.4)/1.9),known=scene.named===undefined?1:ease(scene.named/1.2),lane=scene.sees===0
-     m.sees=scene.sees??Infinity;m.claps=welcomes&&!lane?(.26+.12*stake+(.24+.18*stake)*known)*ease((t-.3)/1.5)*moves:0;m.hush=.08+(.27+.35*(1-moves))*ease((scene.sees??9)/1.6)
-     if(welcomes&&!lane)m.comes={all:.26+.12*stake,more:.24+.18*stake,seen:t,known:scene.named??Infinity,going:min(1,max(0,(s[4]-.4)/1.9)),few,bows:scene.bows??-1}
+     m.sees=scene.sees??Infinity;m.claps=welcomes&&!lane?(greet(stake)*(.55+.45*known))*ease((t-.3)/1.5)*moves:0;m.hush=.08+(.27+.35*(1-moves))*ease((scene.sees??9)/1.6)
+     if(welcomes&&!lane)m.comes={all:.55*greet(stake),more:.45*greet(stake),seen:t,known:scene.named??Infinity,going:min(1,max(0,(s[4]-.4)/1.9)),few,bows:scene.bows??-1}
      // As he takes up the reins there are a few hands, and the sound of them (bow in web/audio.ts).
      if(welcomes&&scene.bows!==undefined)m.claps=max(m.claps,few*ease((scene.bows-1.6)/.4))
      return m
@@ -237,7 +240,7 @@ export function feel(course:Course|undefined){
     hopes((s[24]-1+passed)/last,riding)
    }else if(down_===2)hopes((s[24]-1+passed)/last,riding)
    // Whoever rides in is greeted. It ebbs away before the first fence.
-   if(welcomes&&now<greets&&!air&&m.landed<0){const f=ride?.saluted?{from:few,age:now-.5,long:1.6}:{from:.50+.30*stake,age:now-.3,long:greets-.3};m.fade=f;m.claps=f.from*(1-ease(f.age/f.long))}
+   if(welcomes&&now<greets&&!air&&m.landed<0){const f=ride?.saluted?{from:few,age:now-.5,long:1.6}:{from:greet(stake),age:now-.3,long:greets-.3};m.fade=f;m.claps=f.from*(1-ease(f.age/f.long))}
    m.hush=riding*(next.k===1?.30+.70*ease((46-d)/32):.45);m.breath=riding*.6*ease((9-d)/7);m.ahead=max(m.hush,.86*m.nerve);if(air){m.hush=max(m.hush,ease(s[19]/.2));m.breath=max(m.breath,ease(s[19]/.12))}
    // Behind the fence the breath goes out slowly. Nothing in a stand happens from one moment to the next.
    else if(m.landed>=0&&m.landed<1.8){m.hush=1+(m.hush-1)*ease((m.landed-.2)/1.6);m.breath=max(m.breath,1-ease(m.landed/.4))}
