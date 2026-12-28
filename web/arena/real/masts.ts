@@ -144,10 +144,10 @@ function glare(list:readonly MastPlan[],level:number){
  const o=new T.Mesh(g,m);o.name='Glare of the banks';o.frustumCulled=false;o.renderOrder=7;o.userData.noShadow=true;return o
 }
 export function masts(parent:T.Object3D,list:readonly MastPlan[],{lit=false,low=false,level=1}:{lit?:boolean,low?:boolean,level?:number}={}){
- const b=new Body(),up=new Body(),g=new Lens(),hold=group(parent),heads=group(hold);hold.name='Floodlight masts';for(const k of list)buildMast(b,g,k,low,up)
+ const b=new Body(),up=new Body(),g=new Lens(),hold=group(parent);hold.name='Floodlight masts';for(const k of list)buildMast(b,g,k,low,up)
  b.into(hold);settle(hold)
  // Forty metres up the sun is wider than a lamp: on the sand lies the shadow of the pole, and of the head hardly more than a haze.
- up.into(heads);settle(heads);heads.traverse(o=>{o.castShadow=false;o.userData.noShadow=true})
+ const heads=group(hold);up.into(heads);settle(heads);heads.traverse(o=>{o.castShadow=false;o.userData.noShadow=true})
  const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute(g.p,3));f.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));f.setAttribute('heart',new T.Float32BufferAttribute(g.c,3))
  const lamps=new T.Mesh(f,glass(lit,level));lamps.name='Floodlights';lamps.castShadow=lamps.receiveShadow=false;hold.add(lamps)
  if(lit)hold.add(glare(list,level))
