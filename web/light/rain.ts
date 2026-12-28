@@ -70,11 +70,13 @@ const streak=`
    vec3 w=vec3(p.x,base-.3+y,p.y)+vec3(-look.y,0.,look.x)*position.x*wide+vec3(wind.x,0.,wind.z)*-(y-high*.3)/7.;
    vec4 q=viewMatrix*vec4(w,1.);
    gl_Position=projectionMatrix*q;far=-q.z;
-   if(far<.5){gl_Position=vec4(2.,2.,2.,1.);return;}
+   // All of a sheet goes or none: with one corner sent away it became a black wedge in the sky. What lies behind the lens is cut by the card.
+   float off=distance(cameraPosition.xz,p);
+   if(off<12.){gl_Position=vec4(2.,2.,2.,1.);return;}
    gl_Position.z=0.;
    on=vec4(position.x,position.y,luck.w,1.);
    float gust=.55+.45*sin(luck.z*40.+blow.z*(.35+.3*luck.x));
-   tell=vec3(smooth_(0.,.10,min(rim.x,rim.y))*gust*smooth_(9.,20.,far)*pow(rain,1.3)*taste.y,position.x*wide*2.6+luck.x*90.,y*.16+blow.z*1.25);
+   tell=vec3(smooth_(0.,.10,min(rim.x,rim.y))*gust*smooth_(12.,24.,off)*pow(rain,1.3)*taste.y,position.x*wide*2.6+luck.x*90.,y*.16+blow.z*1.25);
   }
  }`
 const drop=`
