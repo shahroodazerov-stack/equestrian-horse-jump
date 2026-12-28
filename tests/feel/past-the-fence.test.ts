@@ -27,7 +27,8 @@ for(const c of [...trails,...rings])for(const side of [-1,1]){
   run.step(m,e=>{
    if(e.type===Happens.Refusal&&e.side&&e.index===at)past=true
    if(e.type===Happens.WrongWay)wrong++
-   if(past&&e.type===Happens.Cleared&&e.index===at)cleared=true
+   // In a ring it is enough that he takes off at it again: fence 2 of the real Aachen lies eight metres from the hedge, and there he comes back to it across.
+   if(past&&(e.type===Happens.Cleared||!c.mode&&e.type===Happens.TakeOff)&&e.index===at)cleared=true
   })
   if(!past&&s[24]===at&&(goal.p[0]-s[1]!)*goal.d[0]+(goal.p[1]-s[2]!)*goal.d[1]<-4)past=true
  }
