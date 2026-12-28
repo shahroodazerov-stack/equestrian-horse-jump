@@ -38,7 +38,7 @@ const door=(c:CanvasRenderingContext2D,w:number,h:number)=>{
  c.fillStyle='#c9b48c';c.beginPath();c.arc(w/2,h*.17,w*.33,0,7);c.fill();c.fillStyle='#1b1c1d';c.beginPath();c.arc(w/2,h*.17,w*.27,0,7);c.fill();c.strokeStyle='#6d5a42';c.lineWidth=w*.018;for(let i=0;i<8;i++){const a=i*PI/4;c.beginPath();c.moveTo(w/2+w*.06*cos(a),h*.17+w*.06*sin(a));c.lineTo(w/2+w*.27*cos(a),h*.17+w*.27*sin(a));c.stroke()}
 }
 export function ecuries(b:Body,print:Print,low:boolean,ground:number){
- const stone=paint('precast',0xcab49b) as M,trim=paint('precast',0xd8c4ac) as M,dim=paint('precast',0xa69073) as M,old=paint('render',0xb3a68d) as M,ashlar=paint('precast',0xd5bfa6) as M,joint=paint('precast',0x6f604b) as M,slate=paint('slate',0x555c65) as M,upper=paint('slate',0x4b525c) as M,high=paint('slate',0x666d74) as M,flat=paint('zinc',0x68727b),lead=paint('zinc',0x4d565c),edgeLead=paint('zinc',0x7d868b),pale=paint('zinc',0x9ba0a2),ridgeLead=paint('zinc',0x86817f),cap=paint('zinc',0x77756f),timber=paint('timber',0x4a3029),glass=paint('glass',0x23292c),frame=paint('timber',0xd8cdb4)
+ const stone=paint('precast',0xcfbb96) as M,trim=paint('precast',0xdac7a2) as M,dim=paint('precast',0xa69073) as M,old=paint('render',0xb3a68d) as M,ashlar=paint('precast',0xd9c49e) as M,joint=paint('precast',0x9a876a) as M,slate=paint('slate',0x5e6163) as M,upper=paint('slate',0x54585b) as M,high=paint('slate',0x6d6f70) as M,flat=paint('zinc',0x68727b),lead=paint('zinc',0x4d565c),edgeLead=paint('zinc',0x7d868b),pale=paint('zinc',0x9ba0a2),ridgeLead=paint('zinc',0x86817f),cap=paint('zinc',0x77756f),timber=paint('timber',0x4a3029),glass=paint('glass',0x23292c),frame=paint('timber',0xd8cdb4)
  const f=new Face(b,front.x,ground,front.z,front.yaw),window_=print.face('stable window',128,300,pane),r=rand(1719)
  // Three hundred years of rain: dark under every ledge, grey where the wall has been washed, warm where it was mended.
  const tone=(u:number,v:number):P3=>{const s=drift(u*.23+9,v*.35),q=drift(u*1.7,v*.22+4),under=max(0,1-abs(v-13.6)/1.6),foot=max(0,1-(v-.6)/2.6),k=.90+.27*(s-.12)-.34*under*(.35+q)-.24*foot*(.4+.9*q),wash=max(0,q-.45)*1.1;return [k*(1-.05*wash),k*(.985+.02*s),k*(.93+.07*s+.10*wash)]}
@@ -72,8 +72,8 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
  // A pier or a strip of wall without a window: the same level joints, cut into one flat face.
  const level=(g:Face,a:number,c:number,v0:number,v1:number,o:number,k0=1)=>{
   if(low){g.sheet(ashlar,a,v0,c,v1,o);return}
-  const n=max(1,Math.round((v1-v0)/ROW)),h=(v1-v0)/n,parts=c-a>5?3:c-a>2.4?2:1
-  for(let i=0;i<n;i++)for(let j=0;j<parts;j++){const x=a+(c-a)*j/parts,X=a+(c-a)*(j+1)/parts,v=v0+i*h,t=tone((x+X)/2+a*.3,v),q=k0*(.93+.13*mark(x*3.1,v*7.7+a));b.hue=[t[0]*q,t[1]*q,t[2]*q*(.97+.05*mark(v,x))];g.sheet(ashlar,x,v,X,v+h-.045,o);b.hue=undefined;if(!j)g.sheet(joint,a,v+h-.045,c,v+h,o)}b.hue=undefined
+  const n=max(1,Math.round((v1-v0)/ROW)),h=(v1-v0)/n,parts=c-a>5?5:c-a>2.4?3:2
+  for(let i=0;i<n;i++)for(let j=0;j<parts;j++){const x=a+(c-a)*j/parts,X=a+(c-a)*(j+1)/parts,v=v0+i*h,t=tone((x+X)/2+a*.3,v),q=k0*(.86+.24*mark(x*3.1,v*7.7+a));b.hue=[t[0]*q,t[1]*q,t[2]*q*(.97+.05*mark(v,x))];g.sheet(ashlar,x,v,X,v+h-.045,o);b.hue=undefined;if(!j)g.sheet(joint,a,v+h-.045,c,v+h,o)}b.hue=undefined
  }
  // A stretch of wall with n windows, its plinth, frieze and cornice, and the balusters over it.
  const wall=(g:Face,u0:number,u1:number,n:number,o:{rail?:boolean,ends?:string}={})=>{

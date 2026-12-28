@@ -43,7 +43,7 @@ function strip(c:Pen,w:number,h:number,order:readonly number[],seed:number){
  const r=rand(seed),firms=boardsAt(12);let x=0,i=0
  while(x<w){
   // Each board is a sheet of three metres and a half on its own frame: a seam, and one is a little darker than the next.
-  const n=order[i++%order.length],wide=Math.min(w-x,n<0?h*4.9:h*(n===0?7.2:6.1));c.fillStyle=r()<.5?wine:'#66183a';c.fillRect(x,0,wide,h);c.save();c.beginPath();c.rect(x,0,wide,h);c.clip()
+  const n=order[i++%order.length],wide=Math.min(w-x,n<0?h*5.55:h*(n===0?7.2:6.1));c.fillStyle=r()<.5?wine:'#66183a';c.fillRect(x,0,wide,h);c.save();c.beginPath();c.rect(x,0,wide,h);c.clip()
   if(n<0){script(c,x+h*.55,h*.66,h*.235,white);script(c,x+h*3.0,h*.66,h*.235,white)}
   else{const f=firms[n%firms.length],big=f.name.toUpperCase(),t=big.length>14?.24:.30;let a=x+h*.4;if(n===0)a+=mark(c,a,h)+h*.12;word(c,big,a,h*(f.line?.58:.64),h*t,white,.10);if(f.line)word(c,f.line,a,h*.82,h*.13,white,.12,'left','500')}
   c.restore();c.fillStyle='rgba(20,0,8,.40)';c.fillRect(x+wide-2,0,2,h);c.fillStyle='rgba(255,220,230,.10)';c.fillRect(x,0,2,h);x+=wide

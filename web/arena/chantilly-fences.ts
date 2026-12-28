@@ -123,7 +123,7 @@ export const chantilly:Record<Domaine,Wing>={
   const s=.0045,cx=(x0+x1)/2,cy=h*.55;for(const z of [.020,-.020])k.cut(coat(0xefe2c8),shape(trot,cx,cy,s),z,.008,{b:.001});feet(k,d,[x0,x1],.74,.08,.09)
  },
  rosette({k,H},seed,pic){
-  const n=k.low?16:40,x=.74,a=.40,b=min(.58,H*.36),y=H-.005-b,ring=M('paint',0xdcc9a2,{rough:.35,wear:.1}),d=coat(0x18284e);k.cut(ring,ellipse(x,y,a+.045,b+.045,n),0,.070,{b:.010});k.cut(d,ellipse(x,y,a-.01,b-.01,n),0,.078,{b:.004});const p=art(pic('rosette'));for(const s of [1,-1])k.skin(p,n,2,(u,v)=>{const t=2*PI*(s>0?u:1-u);return [x+(a-.02)*v*cos(t),y+(b-.02)*v*sin(t),s*.0402]},{back:false,uv:flat(k,s)})
+  const n=k.low?16:40,x=.74,a=.40,b=min(.58,H*.36),y=H-.005-b,ring=M('paint',0xdcc9a2,{rough:.35,wear:.1}),d=coat(0x18284e);k.cut(ring,ellipse(x,y,a+.045,b+.045,n),0,.070,{b:.010});k.cut(d,ellipse(x,y,a-.01,b-.01,n),0,.078,{b:.004});const p=art(pic('medal'));for(const s of [1,-1])k.skin(p,n,2,(u,v)=>{const t=2*PI*(s>0?u:1-u);return [x+(a-.02)*v*cos(t),y+(b-.02)*v*sin(t),s*.0402]},{back:false,uv:flat(k,s)})
   k.box(d,x,.34,0,.10,.66,.06,{b:.006});k.box(ring,x,.70,0,.16,.03,.10,{b:.005});k.box(d,x,.05,0,.86,.09,.36,{b:.012});k.box(ring,x,.105,0,.78,.016,.28,{b:.004});void seed
  },
  ecurie({k,H},seed,pic){
