@@ -14,7 +14,7 @@ import {stamp,type At,type Works} from './real/works'
 import {bezel,digit,head,leg,stage as front_,tower as cloth_,wall} from './london-signs'
 import {paint} from './surfaces'
 
-const {PI,max,round,sin,cos,floor}=Math
+const {PI,max,min,hypot,round,sin,cos,floor}=Math
 export const navy=0x1a2748,teal=0x1f6d8f
 const N=()=>paint('canvas',navy),black=()=>paint('fibre',0x16171a),white=()=>paint('render',0xecebe6),alu=()=>paint('steel',0xc4c8ca)
 // ---- What the guests sit on and at
@@ -122,11 +122,24 @@ export function corner(k:Works){
  for(const e of [-1,1]){b.slab(N(),gate.x+e*(w/2+.1),.62,z+7.2,.10,1.24,12.4,'b')}
 }
 // ---------------------------------------------------------------- two towers
+// The side of such a tower (0033): blue cloth in lengths laced round a scaffold. Between two tubes the wind has pushed it in, at the
+// seams it is tight, and the top falls away to the back.
+function laced(k:Works,f:Face,u:number,d:number,front:number,back:number){
+ const {b,low}=k,out=u<0?-1:1,bays=round(d/2.1),n=low?1:5,top=(o:number)=>front+(back-front)*o,seams=[0,.24,.47,.735,1]
+ const at=(o:number,v:number):P3=>{const i=min(bays-1,Math.floor(o*bays)),s=o*bays-i;let j=0;while(j<3&&v>seams[j+1])j++;const t=(v-seams[j])/(seams[j+1]-seams[j]),deep=(.07+.13*lot([i,j,u],7))*sin(PI*s)**.7*sin(PI*t)**.7,crease=.018*sin(9*s+5*t+6*lot([i,j,u],8))*sin(PI*s)*sin(PI*t);return f.at(u-out*(deep+crease),top(o)*v,-d*o)}
+ const N_=(o:number,v:number):P3=>{const e=.004,p=at(max(0,o-e),v),q=at(min(1,o+e),v),r=at(o,max(0,v-e)),t=at(o,min(1,v+e)),a=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],c=[t[0]-r[0],t[1]-r[1],t[2]-r[2]],m:P3=[a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]],l=hypot(...m)*out||1;return [m[0]/l,m[1]/l,m[2]/l]}
+ const rows:number[]=[];for(let j=0;j<4;j++)for(let i=0;i<n;i++)rows.push(seams[j]+(seams[j+1]-seams[j])*i/n);rows.push(1)
+ for(let i=0;i<bays*n;i++)for(let j=0;j<rows.length-1;j++){const o0=i/bays/n,o1=(i+1)/bays/n,v0=rows[j],v1=rows[j+1],q=[[o0,v0],[o1,v0],[o1,v1],[o0,v1]] as const,p=q.map(e=>at(...e)),m=q.map(e=>N_(...e)),lay=f.at(0,1,0).map((v,e)=>v-f.at(0,0,0)[e]) as unknown as P3
+  const fall=lot([Math.floor(j/n),u,3],9);b.hue=[.90+.16*fall,.90+.16*fall,.92+.14*fall];if(out>0){b.tri(N(),p[0],p[1],p[2],lay,m[0],m[1],m[2]);b.tri(N(),p[0],p[2],p[3],lay,m[0],m[2],m[3])}else{b.tri(N(),p[2],p[1],p[0],lay,m[2],m[1],m[0]);b.tri(N(),p[3],p[2],p[0],lay,m[3],m[2],m[0])}b.hue=undefined}
+ // Edge tubes and the lacing at the corner.
+ for(const o of [0,1])b.pipe(alu(),[f.at(u-out*.06,0,-d*o),f.at(u-out*.06,top(o)+(o?0:.12),-d*o)],.03,5)
+ if(!low)for(let y=.35;y<front-.2;y+=.42)b.bar(white(),f.at(u+out*.012,y,-.02),f.at(u+out*.012,y+.10,-.13),.012,.012,false)
+}
 export function towers(k:Works):Wall[]{
  const {b,low}=k,out:Wall[]=[]
  // At the far corner the picture stands in the ring of hours of a pilot's watch, seven metres across, on a tower of blue cloth.
  {
-  const f=new Face(b,32.4,0,-13.6,-PI/2+.16),R=3.55,y=7.35,hole=.70,w=3.35;f.box(N(),-w,w,0,y,-6.5,0,'bt');b.quad(N(),f.at(-w,y,0),f.at(w,y,0),f.at(w,y-2.2,-6.5),f.at(-w,y-2.2,-6.5));for(const e of [-1,1])b.leaf(N(),f.at(e*w,y,0),f.at(e*w,y,-.01),f.at(e*w,y-2.2,-6.5),f.at(e*w,y-2.3,-6.5))
+  const f=new Face(b,32.4,0,-13.6,-PI/2+.16),R=3.55,y=7.35,hole=.70,w=3.35;f.box(N(),-w,w,0,y,-6.5,0,'btlrk');laced(k,f,w,6.5,y,y-2.2);laced(k,f,-w,6.5,y,y-2.2);b.quad(N(),f.at(w,0,-6.5),f.at(-w,0,-6.5),f.at(-w,y-2.2,-6.5),f.at(w,y-2.2,-6.5));b.quad(N(),f.at(-w,y,0),f.at(w,y,0),f.at(w,y-2.2,-6.5),f.at(-w,y-2.2,-6.5));
   k.print.quad(f.at(-2.7,1.6,.02),f.at(2.7,1.6,.02),f.at(2.7,2.9,.02),f.at(-2.7,2.9,.02),k.print.face('tower',760,183,cloth_));const D=low?20:48,rim=paint('fibre',0x15161a),P=(r:number,i:number,o:number)=>f.at(r*sin(i/D*2*PI),y+r*cos(i/D*2*PI),o)
   const pic=k.print.face('hours',low?512:1000,low?512:1000,bezel(hole)),uv=(r:number,i:number):[number,number]=>[pic[0]+(pic[2]-pic[0])*(.5+.5*r/R*sin(i/D*2*PI)),pic[1]+(pic[3]-pic[1])*(.5+.5*r/R*cos(i/D*2*PI))]
   for(let i=0;i<D;i++){k.print.poly([P(R*hole,i,.36),P(R,i,.36),P(R,i+1,.36),P(R*hole,i+1,.36)].reverse() as [P3,P3,P3,P3],[uv(R*hole,i),uv(R,i),uv(R,i+1),uv(R*hole,i+1)].reverse() as [number,number][]);b.quad(rim,P(R,i+1,.36),P(R,i,.36),P(R,i,-.5),P(R,i+1,-.5));b.quad(rim,P(R*hole,i,.36),P(R*hole,i+1,.36),P(R*hole,i+1,.12),P(R*hole,i,.12));if(!low){const q=f.at(R*1.0*sin((i+.5)/D*2*PI),y+R*1.0*cos((i+.5)/D*2*PI),.3);if(i%2)b.slab(rim,q[0],q[1],q[2],.2,.2,.2)}
@@ -135,7 +148,7 @@ export function towers(k:Works):Wall[]{
  }
  // At the near corner an ordinary one, nine metres of diodes in the same blue cloth.
  {
-  const f=new Face(b,32.2,0,57.2,-PI/2-.17),w=4.4,h=2.5,y=5.15;f.box(paint('steel',0x15171c),-w-.06,w+.06,y-h-.06,y+h+.06,-.5,.02,'');f.box(N(),-w-.55,-w-.06,0,y+h+1.0,-3.2,.08,'b');f.box(N(),w+.06,w+.55,0,y+h+1.0,-3.2,.08,'b');f.box(N(),-w-.06,w+.06,y+h+.06,y+h+1.0,-3.2,.08,'lr');f.box(N(),-w-.06,w+.06,0,y-h-.06,-3.2,.08,'lrb')
+  const f=new Face(b,32.2,0,57.2,-PI/2-.17),w=4.4,h=2.5,y=5.15;f.box(paint('steel',0x15171c),-w-.06,w+.06,y-h-.06,y+h+.06,-.5,.02,'');f.box(N(),-w-.55,-w-.06,0,y+h+1.0,-3.2,.08,'bl');f.box(N(),w+.06,w+.55,0,y+h+1.0,-3.2,.08,'br');laced(k,f,w+.55,3.2,y+h+1,y+h+1);laced(k,f,-w-.55,3.2,y+h+1,y+h+1);f.box(N(),-w-.06,w+.06,y+h+.06,y+h+1.0,-3.2,.08,'lr');f.box(N(),-w-.06,w+.06,0,y-h-.06,-3.2,.08,'lrb')
   k.print.quad(f.at(-w,1.0,.095),f.at(w,1.0,.095),f.at(w,2.35,.095),f.at(-w,2.35,.095),k.print.face('tower',760,183,cloth_));const at=f.at(0,y,.05);out.push({x:at[0],y,z:at[2],yaw:f.yaw,w:w*2,h:h*2})
  }
  return out
