@@ -28,7 +28,8 @@ const [part,parts]=(named('part')?.[0]??'1/1').split('/').map(Number);let place=
 const pause=ms=>new Promise(go=>setTimeout(go,ms))
 // Stops that did not come to their end. The walk goes on, and says so when it is over.
 const missed=[]
-// On some machines of GitHub the program stands still before its first page. It begins again then.
+// A new player's first page asks for 255 shaders at once, and here they come from the compiler of Windows, five minutes
+// of one core. No picture is shown before that, and Playwright sees nothing either. A slow machine needs all of it.
 const again_=Error('No page came')
 async function walk(card,quality){
  place=0
@@ -57,7 +58,7 @@ async function walk(card,quality){
   const ride=async()=>{for(let i=0;i<40&&!await page.evaluate(()=>!!document.getElementById('hud')||!!document.getElementById('preparing')||/Loading/.test(document.body.innerText));i++){await press('before-ride');await pause(700)}}
   // Out of whatever it is, back to the first page.
   const leave=async()=>{await page.keyboard.press('Escape');await pause(400);await press('home');await pause(600)}
-  if(!await page.waitForSelector('#ui',{state:'attached',timeout:90000}).catch(()=>{})){
+  if(!await page.waitForSelector('#ui',{state:'attached',timeout:600000}).catch(()=>{})){
    const last=await Promise.race([page.evaluate(()=>location.href+' '+document.readyState+' '+document.documentElement.outerHTML.length+' isolated '+self.crossOriginIsolated),pause(5000).then(()=>'the page does not answer')]).catch(e=>e.message.split('\n')[0])
    console.log(`  ${cpus()[0].model}, ${cpus().length} cores, ${many()} shaders so far: ${last}`);throw again_
   }
