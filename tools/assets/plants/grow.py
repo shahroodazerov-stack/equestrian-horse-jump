@@ -521,7 +521,7 @@ class Grown:
         load = np.full(n, .035); load[tip] += 1
         for i in self.dry: load[i] += r.uniform(9, 30)
         for i in range(n - 1, 0, -1): load[self.par[i]] += load[i]
-        power = np.log(g['trunk'] / .0045) / np.log(load[1]); self.r = .0045 * np.maximum(load, 1) ** power; self.load = load; self.boughs = P; self.hang = []
+        power = np.log(g['trunk'] / .0045) / np.log(load[1]); self.r = .0045 * np.maximum(load, 1) ** power; self.load = load; self.boughs = P; self.hang = []; self.core = [shade(g, self)] if 'hull' in g else []
         # Lianas: from a bough down to the ground, or in a long loop to the next one.
         up = np.flatnonzero((X[:n, 1] > g['bole'] * .95) & (self.r > .05) & (np.hypot(X[:n, 0], X[:n, 2]) > g['width'] * .12))
         for i in range(g.get('lianas', 0)):
@@ -547,7 +547,7 @@ class Grown:
                     more = own + r * np.array([-.4, 0, .45, 1.1, 2., 3.4]); at = np.union1d(run, more[(more > 0) & (more < run[-1])]); P = np.stack([np.interp(at, run, P[:, k]) for k in range(3)], 1); w = np.interp(at, run, w); run = at
                 w = np.minimum(w * (1 + self.collar * np.exp(-np.maximum(0, run - own * .95) / (1.15 * r))), own * .94)
             out.append((P, w))
-        return sorted(out, key=lambda q: -q[1][min(1, len(q[1]) - 1)] * len(q[0]) ** .35) + self.hang
+        return self.core + sorted(out, key=lambda q: -q[1][min(1, len(q[1]) - 1)] * len(q[0]) ** .35) + self.hang
 
 
 @nb.njit(cache=True)
@@ -1007,9 +1007,9 @@ SPECIES = {
     'roman1': dict(roman, height=16.5, width=16.5, bole=7.4, low=11.2, lead=.54, trunk=.37, boughs=40, lean=(-1.1, .9), seed=313, bough=1.55),
     'roman2': dict(roman, height=23.0, width=11.0, bole=15.2, low=18.6, lead=.70, trunk=.28, boughs=22, lean=(2.4, 1.2), seed=367, crook=.09, holes=.10, ragged=.20, sprays=4900),
     'roman3': dict(roman, height=13.0, width=10.5, bole=5.2, low=8.4, lead=.52, trunk=.23, boughs=20, lean=(-.6, -.5), seed=331, bough=1.3, sprays=5200),
-    'cypress4': dict(cypress, sheet='cupressus', shoot=cushion_shoot, point=.20, gap=.27, taper=.86, height=17.5, width=5.6, bole=1.0, low=.6, lead=.975, trunk=.36, boughs=230, lean=(.3, -.2), seed=337, ragged=.24, sprays=11600, size=.44, clump=.24, limbs=7600, base=5400),
-    'cypress5': dict(cypress, sheet='cupressus', shoot=cushion_shoot, point=.12, gap=.28, taper=.62, height=17.5, width=2.3, bole=.5, low=.3, lead=.985, trunk=.24, boughs=170, lean=(.15, .1), seed=347, sprays=7600, size=.36, ragged=.14, limbs=6000),
-    'cypress6': dict(cypress, sheet='cupressus', shoot=cushion_shoot, point=.15, gap=.28, taper=.80, height=15.0, width=3.7, bole=.7, low=.4, lead=.98, trunk=.26, boughs=180, lean=(-.2, .1), seed=349, sprays=9800, ragged=.19, size=.40, clump=.18),
+    'cypress4': dict(cypress, sheet='cupressus', shoot=cushion_shoot, point=.20, gap=.27, taper=.86, height=17.5, width=5.6, bole=.8, low=.5, lead=.975, trunk=.36, boughs=120, lean=(.3, -.2), seed=337, ragged=.30, sprays=2000, size=.40, clump=.24, limbs=2000, base=2000, over=(.9, 'beech', (.020, .027, .012)), hull=(.55, .22, 1.5, .34, 2.7, 13500)),
+    'cypress5': dict(cypress, sheet='cupressus', shoot=cushion_shoot, point=.12, gap=.28, taper=.62, height=17.5, width=2.3, bole=.5, low=.3, lead=.985, trunk=.24, boughs=90, lean=(.15, .1), seed=347, sprays=1100, size=.27, ragged=.16, limbs=2000, over=(.75, 'beech', (.020, .027, .012)), hull=(.50, .28, 3.0, .16, 3.8, 8500)),
+    'cypress6': dict(cypress, sheet='cupressus', shoot=cushion_shoot, point=.15, gap=.28, taper=.80, height=15.0, width=3.7, bole=.7, low=.4, lead=.98, trunk=.26, boughs=110, lean=(-.2, .1), seed=349, sprays=1500, ragged=.20, size=.31, clump=.18, limbs=2000, over=(.75, 'beech', (.020, .027, .012)), hull=(.46, .30, 2.5, .24, 3.3, 11500)),
     # La Baule: the old one that shows over the bank, a tall cone with two leaders and a broad young one, both dense to the ground.
     'monterey0': dict(monterey, height=19.0, width=15.5, bole=5.0, low=7.6, lead=.32, fork=.235, trunk=.66, boughs=58, lean=(1.2, -.6), seed=521, crook=.075, cone=.34, stop=.95, drop=-.06, gap=.60, clump=.44, twigs=4.2, side=.26, short=.26, miss=.20, ragged=.30, flat=.32, size=.60, sprays=12500, holes=.06),
     'monterey1': dict(monterey, height=20.0, width=11.0, bole=1.6, low=2.4, lead=.70, fork=.62, trunk=.46, boughs=92, lean=(-.8, .5), seed=523, cone=.62, side=.28, short=.30, holes=.08),
@@ -1088,6 +1088,11 @@ def through(cloud, extinction):
     return at
 
 
+def shade(g, tree):
+    """Nobody sees into an old cypress. Behind its leaves stands a dark body in place of all the dead wood in there."""
+    mid, prof = column(g, tree); lo = g['low'] * .5; u = np.linspace(.035, .965, 22); y = lo + (g['height'] - lo) * u; return mid(y) + np.stack([0 * y, y, 0 * y], 1), np.maximum(.03, g['width'] / 2 * prof(u) * (1 - .62 * g['ragged']) - g['hull'][3] - .10 * g['size'])
+
+
 def dress(g, tree, art):
     """Where the sprays sit, which way they grow and face, and how far their colour has turned."""
     r = np.random.default_rng(g['seed'] + 9); at, axis, bough, size = [], [], [], []
@@ -1113,8 +1118,42 @@ def dress(g, tree, art):
     Z = lift * np.array([0, 1., 0]) + out_ * out + r.normal(size=out.shape) * .30; Z = unit(Z - axis * (Z * axis).sum(1, keepdims=True)); X = np.cross(axis, Z); R = np.stack([X, axis, Z], 2)
     high = (at[:, 1] - at[:, 1].min()) / np.ptp(at[:, 1]); far = np.linalg.norm((at - tree.centre) / [g['width'] / 2, g['height'] * .6, g['width'] / 2], axis=1); own = r.normal(size=bough.max() + 1); wave = np.sin(at @ np.array([.55, .35, -.45]) + 1) * .5; turned = np.clip(g['turn'] + .34 * (high - .5) + .55 * (far - .72) + .13 * own[bough] + .10 * wave + r.normal(size=len(at)) * .11, 0, .999)
     stage = (turned * art.stages).astype(int); tile = stage * VARIANTS + r.integers(VARIANTS, size=len(at)); tone = np.exp(r.normal(size=(len(at), 1)) * .09 + .07 * own[bough][:, None]) * (1 + r.normal(size=(len(at), 3)) * .035); tone = np.clip(tone, .72, 1.38)
+    if 'hull' in g: at, axis, Z, R, size, tile, tone, out = closed(g, tree, art, r, (at, axis, Z, R, size, tile, tone, out))
     if 'guests' in g: at, axis, Z, R, size, tile, tone, out = visit(g, tree, art, r, (at, axis, Z, R, size, tile, tone, out))
     return at, axis, Z, R, size, tile, tone, out
+
+
+def lumps(p, seed):
+    """Smooth noise from 0 to 1, one lump to the metre."""
+    i = np.floor(p).astype(np.int64); f = p - i; f = f * f * (3 - 2 * f); o = 0.
+    for k in range(8): e = np.array([k & 1, k >> 1 & 1, k >> 2]); q = i + e; h = np.modf(np.abs(np.sin(q @ np.array([127.1, 311.7, 74.7]) + seed)) * 43758.5453)[0]; o = o + h * np.prod(np.where(e, f, 1 - f), axis=1)
+    return o
+
+
+def column(g, tree):
+    """The leader at any height, and how wide a closed crown is there."""
+    foot, belly, round_ = g['hull'][:3]; j, way = int(np.argmax(tree.X[:, 1])), []
+    while j >= 0: way.append(tree.X[j]); j = tree.par[j]
+    way = np.array(way)[::-1]; return (lambda y: np.stack([np.interp(y, way[:, 1], way[:, 0]), 0 * y, np.interp(y, way[:, 1], way[:, 2])], 1)), lambda u: (foot + (1 - foot) * np.clip(u / belly, 0, 1) ** .75) * (1 - np.clip((u - belly) / (1 - belly), 0, 1) ** round_ * .97)
+
+
+def closed(g, tree, art, r, old):
+    """An old cypress has no gaps: a hundred years of short shoots stand on it like a clipped hedge, in cushions with dark between them,
+    from the grass to the tip. `hull` is how full it is at the foot, where it is widest, how round its shoulder is, how deep the
+    cushions go and how many of them there are to the metre. Its boughs show only where one leaves the outline."""
+    foot, belly, round_, deep, fine, n = g['hull']; W, H, lo = g['width'] / 2, g['height'], g['low'] * .5; at, axis, Z, R, size, tile, tone, out = old
+    mid, prof = column(g, tree); seed = g['seed'] % 97
+    def hull(p):
+        q = p - mid(p[:, 1]); e = np.stack([q[:, 0], q[:, 2]], 1) / np.maximum(1e-6, np.hypot(q[:, 0], q[:, 2]))[:, None]; ring = np.stack([e[:, 0] * W, p[:, 1], e[:, 1] * W], 1); u = np.clip((p[:, 1] - lo) / (H - lo), 0, 1)
+        big = lumps(ring * [.34, .20, .34], seed) - .5; mids = lumps(ring * [1.15, .28, 1.15] + 9, seed + 1) - .5; c = np.clip(.5 + 1.5 * (.7 * (lumps(ring * [fine, fine * .6, fine] + 3, seed + 2) - .5) + .45 * (lumps(ring * [fine * 2.1, fine * 1.4, fine * 2.1], seed + 3) - .5)), 0, 1)
+        return W * prof(u) * (1 + g['ragged'] * (1.3 * big + 1.05 * mids)), c, np.hypot(q[:, 0], q[:, 2]), np.stack([e[:, 0], 0 * u, e[:, 1]], 1)
+    t = np.linspace(0, 1, 400); s = np.cumsum(prof(t) + .02); y = lo + (H - lo) * np.interp((np.arange(n) + r.random(n)) / n, (s - s[0]) / (s[-1] - s[0]), t); a = np.arange(n) * 2.39996 + r.normal(size=n) * .4; p = mid(y) + np.stack([np.cos(a), y, np.sin(a)], 1)
+    R_, c, _, e = hull(p); inner = r.random(n) < .30; c = np.where(inner, c * .25, c); at2 = mid(y) + np.stack([0 * y, y, 0 * y], 1) + e * np.maximum(.03, R_ - deep * (1 - c) - np.where(inner, .5, .3) * g['size'])[:, None]
+    ax2 = unit(np.array([0, .85, 0]) + e * (.45 + .60 * c)[:, None] + r.normal(size=(n, 3)) * .30); Z2 = e + r.normal(size=(n, 3)) * .32; Z2 = unit(Z2 - ax2 * (Z2 * ax2).sum(1, keepdims=True)); own = lumps(at2 * .8 + 5, seed + 4)
+    turned = np.clip(g['turn'] + .62 * (c - .5) + .30 * (own - .5) + r.normal(size=n) * .10, 0, .999); tile2 = (turned * art.stages).astype(int) * VARIANTS + r.integers(VARIANTS, size=n); tone2 = ((.34 + 1.22 * c ** 1.3) * np.exp(r.normal(size=n) * .26) * (.90 + .24 * own))[:, None] * (1 + r.normal(size=(n, 3)) * .03)
+    # Of what grew on the wood itself only that stays which stands in the outline, and here and there a shoot that has got away.
+    R0, c0, d0, e0 = hull(at); stray = r.random(len(at)) < .05; keep = (d0 > R0 * .86) & (d0 < R0 * np.where(stray, 1.10, 1.0)) | (at[:, 1] > lo + (H - lo) * .93); tone = tone * (.55 + .6 * c0)[:, None]
+    return tuple(np.concatenate([a[keep], b]) for a, b in zip((at, axis, Z, R, size, tile, tone, out), (at2, ax2, Z2, np.stack([np.cross(ax2, Z2), ax2, Z2], 2), g['size'] * r.uniform(.72, 1.12, n) * np.clip(R_ / .5, .55, 1), tile2, np.clip(tone2, .22, 2.0), e)))
 
 
 def visit(g, tree, art, r, old):

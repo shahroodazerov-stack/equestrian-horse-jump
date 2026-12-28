@@ -31,13 +31,22 @@ const lieOf=[
 const park=(x:number,z:number)=>{const u=min(9.999,max(0,(x+131.25)/26.25)),v=min(11.999,max(0,(z+175)/25.52)),i=u|0,j=v|0,a=u-i,b=v-j,q=lieOf;return (q[j][i]*(1-a)+q[j][i+1]*a)*(1-b)+(q[j+1][i]*(1-a)+q[j+1][i+1]*a)*b}
 export const box:[number,number,number,number]=[-131.25,-175,131.25,131.25]
 // Both houses stand on level ground: middle (s, t), half its length and width, its height.
-export const houses={clock:{s:-27.1,t:81.5,a:15.5,b:11,y:2.2,turn:-.2},raffaello:{s:11.7,t:-96.6,a:23,b:12.5,y:4.55,turn:-.18}}
+export const houses={clock:{s:-27.1,t:81.5,a:15.5,b:11,y:2.2,turn:-.2},raffaello:{s:11.7,t:-96.6,a:23,b:12.5,y:7.3,turn:-.18}}
+// The bank of the public. The survey's model of the ground is too coarse for it and lies nearly three metres low there: in photographs from
+// the near end (the boards and the hedge give the height of the lens) people stand 5.3 m above the lawn twelve metres behind the seats,
+// the tents 6.6 m and the house 7.3 m. A wall of stucco, a metre high, holds it behind the last seat, and they sit on its edge.
+export const parapet=.92,foot=top+parapet
+const climb=[0,foot,3,foot+.42,12.5,5.35,24.5,6.6,34.5,7.3,90,7.5]
+const bankHeight=(d:number)=>{let i=0;while(i<climb.length-4&&d>climb[i+2])i+=2;return climb[i+1]+(climb[i+3]-climb[i+1])*min(1,max(0,(d-climb[i])/(climb[i+2]-climb[i])))}
+// How much of it there is: none by the road, all of it before the house and beyond.
+export const banked=(s:number)=>{const a=marks.bend-7,b=marks.road-15;return ease((s-a)/9)*ease((b-s)/16)}
 // How high a point of the square lies. The lawn and the walk are level.
 export function rise(x:number,z:number){
  const {s,out}=outer.near(x,z),on=seated(s)
  if(out<=0)return -.03
  const step=on*(top+tier*upper(s)*ease((out-behind-1.2)/.5)),first=on*top*ease((out-seat.out-.3)/(behind-seat.out-.6))-(out>seat.out&&out<behind?.36*on:0)
  let y=out<behind?first:step+(park(x,z)-step)*ease((out-behind-(upper(s)>.5?6:on>.5?5.5:0))/26)
+ if(x>44&&out>behind){const k=banked(s)*(1-ease((x-112)/15));if(k>0)y+=max(0,bankHeight(out-behind)-y)*k}
  for(const h of Object.values(houses)){const [X,Z]=at(h.s,h.t),c=cos(h.turn),n=sin(h.turn),u=-(z-Z),v=-(x-X),a=u*c+v*n,b=-u*n+v*c,d=max(abs(a)-h.a,abs(b)-h.b);if(d<9)y+=(h.y-y)*ease(1-(d-1)/8)}
  // At the rim the survey takes over.
  const d=placeOf('rome'),e=min(x-box[0],box[2]-x,z-box[1],box[3]-z);if(d&&e<14)y+=(height(d,x,z)-y)*ease(1-(e-1)/13)
@@ -80,7 +89,7 @@ export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
  const n=low?120:220,L=outer.length,base=Array.from({length:n},(_,k)=>L*k/n),[x0,z0,x1,z1]=box
  // Every ray starts at the rail, crosses the walk and the seats and ends on the rim of the survey.
  const inner=base.map((s):Spot=>{const [x,z]=outer.at(s),q=rail.near(x,z);return rail.at(q.s,-.35)}),hedge=base.map(s=>outer.at(s)),lines:Spot[][]=[inner,...[.33,.7].map(u=>inner.map((p,k):Spot=>[p[0]+(hedge[k][0]-p[0])*u,p[1]+(hedge[k][1]-p[1])*u])),hedge]
- for(const d of [seat.out+.1,seat.out+.5,behind-.4,behind+.02,behind+1.3,behind+1.7,behind+4.5,behind+7])lines.push(base.map(s=>outer.at(s,d)))
+ for(const d of [seat.out+.1,seat.out+.5,behind-.4,behind+.02,behind+.36,behind+1.3,behind+1.7,behind+4.5,behind+7])lines.push(base.map(s=>outer.at(s,d)))
  const last=lines[lines.length-1],rim=base.map((s,k):Spot=>{const [a,b]=outer.way(s).out,[x,z]=last[k],t=min(a>0?(x1-x)/a:a<0?(x0-x)/a:1e9,b>0?(z1-z)/b:b<0?(z0-z)/b:1e9);return [x+a*t,z+b*t]})
  // The four corners of the survey's box belong to it as well.
  for(const [x,z] of [[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){let best=0,e=1e9;rim.forEach((p,k)=>{const q=hypot(p[0]-x,p[1]-z);if(q<e){e=q;best=k}});rim[best]=[x,z]}
