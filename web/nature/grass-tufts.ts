@@ -89,6 +89,7 @@ export function pattern(ring:Ring,seed:number){
 // What never changes about one square of a ring: how high it lies, how far from the way, whether it is
 // under water. It is asked once.
 type Square={a:number,b:number,y:number,way:number,wet:boolean,own:number,d:number}
+const squareAt=(r:Relief,size:number,a:number,b:number):Square=>{const X=(a+.5)*size,Z=(b+.5)*size,y=r.height(X,-Z);return {a,b,y,way:r.near(X,-Z),wet:sunk(r,X,Z,size,y),own:mix_(a,b),d:0}}
 // A table of 64 by 64 that goes round and round over the country: no ring sees half as many at once.
 const squares=new WeakMap<readonly Float32Array[],{r:Relief,at:(Square|undefined)[]}>(),turn_=63
 function squaresOf(cells:readonly Float32Array[],r:Relief){
@@ -97,28 +98,29 @@ function squaresOf(cells:readonly Float32Array[],r:Relief){
 // Lists the roots of one ring that this lens sees. Returns their number. The engine writes them down where there is one.
 const list:Square[]=[],frustum=new T.Frustum(),side=new Float64Array(24);export const room=(ring:Ring)=>wide_*(ring.kind==='leaf'||ring.kind==='thing'?6:ring.full>20?40:ring.tufts>120?28:18)
 export function inSight(ring:Ring,cells:readonly Float32Array[],r:Relief,lens:T.Matrix4,x:number,z:number,data:Float32Array,quick?:ReturnType<typeof grassRoots>){
- const size=ring.cell,R=ring.reach,most=data.length/4,far=ring.kind==='blade'&&ring.full>=7&&!!r.c.land&&growths[r.c.land]?.own!==true,known=squaresOf(cells,r);frustum.setFromProjectionMatrix(lens);list.length=0
+ const size=ring.cell,R=ring.reach,most=data.length/4,far=ring.kind==='blade'&&ring.full>=7&&!!r.c.land&&growths[r.c.land]?.own!==true;frustum.setFromProjectionMatrix(lens);list.length=0
  for(let k=0;k<6;k++){const {normal:q,constant}=frustum.planes[k];side[4*k]=q.x;side[4*k+1]=q.y;side[4*k+2]=q.z;side[4*k+3]=constant+size*.71+.5}
+ if(quick){quick.find(side,x,z,ring,ring.kind==='stalk',far,(a,b)=>squareAt(r,size,a,b));return quick.grow(x,z,data)}
+ const known=squaresOf(cells,r)
  for(let b=Math.floor((z-R)/size);b*size<z+R;b++)for(let a=Math.floor((x-R)/size);a*size<x+R;a++){
   const X=(a+.5)*size,Z=(b+.5)*size,u=Math.max(0,Math.abs(X-x)-size/2),v=Math.max(0,Math.abs(Z-z)-size/2);if(u*u+v*v>=R*R)continue
   const key=(b&turn_)*(turn_+1)+(a&turn_);let q=known[key]
-  if(!q||q.a!==a||q.b!==b){const y=r.height(X,-Z);known[key]=q={a,b,y,way:r.near(X,-Z),wet:sunk(r,X,Z,size,y),own:mix_(a,b),d:0}}
+  if(!q||q.a!==a||q.b!==b)known[key]=q=squareAt(r,size,a,b)
   if(q.wet||ring.kind==='stalk'&&q.way<4-size)continue
   const Y=q.y+.3;let seen=true;for(let k=0;k<24;k+=4)if(side[k]*X+side[k+1]*Y+side[k+2]*Z+side[k+3]<0){seen=false;break}
   if(!seen)continue
   q.d=Math.sqrt(u*u+v*v);list.push(q)
  }
  // From near to far, so that what stands in front hides what lies behind before it costs anything.
- list.sort((p,q)=>p.d-q.d);let n=0;quick?.begin()
+ list.sort((p,q)=>p.d-q.d);let n=0
  for(const q of list){
   const {a,b,d,own}=q,which=mod(b)*across+mod(a),cell=cells[which],way=far&&d>21-size*1.5&&q.way<size*.75+3,keep=Math.min(1,Math.pow(ring.full/Math.max(d,.1),1.35))*(1-smooth(R*.70,R,d))*1.18
-  if(quick){quick.square(which,a*size,b*size,keep,own,way);continue}
   for(let i=0;i<cell.length&&cell[i+2]<keep&&n<most;i+=4){const o=4*n,X=a*size+cell[i],Z=b*size+cell[i+1]
    // On the way itself the tufts have sunk into the ground by here (see `keep` in the shader). Root by root, or a square ends at a line.
    if(way&&(X-x)**2+(Z-z)**2>484&&r.near(X,-Z)<3)continue
    n++;data[o]=X;data[o+1]=Z;data[o+2]=cell[i+2];data[o+3]=(cell[i+3]+own)%1}
  }
- return quick?quick.grow(x,z,data):n
+ return n
 }
 // A square that lies under water from corner to corner grows nothing.
 const level=(r:Relief,x:number,z:number)=>r.level[Math.min(r.nz-1,Math.max(0,Math.round((z-r.z0)/step)))*r.nx+Math.min(r.nx-1,Math.max(0,Math.round((x-r.x0)/step)))]

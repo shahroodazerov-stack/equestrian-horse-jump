@@ -173,6 +173,51 @@ EQ_TEST(grass_grows_beside_the_way_and_not_on_it) {
   EXPECT(growGrass(squares, pattern, way, 50, 42, Span<f32>{out.data, 28}) == 7);
   SAME_BITS("stage.grass", hash64(out.data, 16 * usize(n), kHashStart));
 }
+EQ_TEST(grass_squares_from_near_to_far_and_asked_for_once) {
+  ScratchScope s;
+  constexpr u32 all = kGrassAcross * kGrassAcross;
+  Span<GrassPatch> known = s.make<GrassPatch>(all);
+  for (GrassPatch& q : known) q = {};
+  Span<u32> cells = s.make<u32>(128);
+  for (u32 i = 0; i < 64; i++) cells[2 * i] = 10 * i, cells[2 * i + 1] = 10;
+  Span<GrassSquare> out = s.make<GrassSquare>(900);
+  Span<i32> missing = s.make<i32>(2 * 500);
+  GrassLook look{};
+  look.x = -31.3, look.z = 802.9, look.size = 3.5, look.reach = 36, look.full = 12;
+  // Looks along x, a right angle wide, and nothing limits it above, below or far away.
+  const f64 h = .7071067811865476, more = look.size * .71 + .5, planes[6][4] = {{h, 0, h, more - h * (look.x + look.z)}, {h, 0, -h, more - h * (look.x - look.z)}, {0, 1, 0, 50}, {0, -1, 0, 50}, {1, 0, 0, 1000}, {-1, 0, 0, 1000}};
+  for (u32 k = 0; k < 24; k++) look.sides[k] = planes[k / 4][k % 4];
+  u32 told = 0, turns = 0;
+  i32 n = 0;
+  while ((n = findGrass(look, known, cells, out, missing)) < 0 && turns++ < 9)
+    for (i32 i = 0; i < -n; i++) {
+      const i32 a = missing[2 * i], b = missing[2 * i + 1];
+      known[(u32(b) & 63) * 64 + (u32(a) & 63)] = {a, b, 1.f, abs(f32(b - 229)), .5f, (a + b) % 9 == 0 ? kGrassWet : kGrassDry};
+      told++;
+    }
+  EXPECT(n > 60 && turns == 1 && told > 350);
+  f64 last = 0;
+  for (i32 i = 0; i < n; i++) {
+    const f64 X = out[i].x + 1.75, Z = out[i].z + 1.75, u = max(0., abs(X - look.x) - 1.75), v = max(0., abs(Z - look.z) - 1.75), d = sqrt(u * u + v * v);
+    EXPECT(d >= last - 1e-4 && d < look.reach && X - look.x > abs(Z - look.z) - 2 * more);
+    EXPECT(out[i].keep >= 0 && out[i].keep <= 1.18f && out[i].count == 10 && out[i].trodden == 0);
+    last = d;
+  }
+  // None of those that lie under water, and beside the way only once it stands there.
+  for (i32 i = 0; i < n; i++) EXPECT((i32(floor(out[i].x / 3.5f + .5f)) + i32(floor(out[i].z / 3.5f + .5f))) % 9 != 0);
+  look.stalks = 1;
+  const i32 fewer = findGrass(look, known, cells, out, missing);
+  EXPECT(fewer < n && fewer > 0);
+  look.stalks = 0, look.sinks = 1;
+  EXPECT(findGrass(look, known, cells, out, missing) == n);
+  u32 trodden = 0;
+  for (i32 i = 0; i < n; i++) trodden += out[i].trodden;
+  EXPECT(trodden > 0 && trodden < u32(n));
+  // Less room than it takes: the first ones, and no more.
+  EXPECT(findGrass(look, known, cells, Span<GrassSquare>{out.data, 7}, missing) == 7);
+  EXPECT(findGrass(look, known, cells, out, missing) == n);
+  SAME_BITS("stage.grass_squares", hash64(out.data, sizeof(GrassSquare) * usize(n), kHashStart));
+}
 EQ_TEST(rows_in_sight_like_one_after_the_other) {
   Random r(77);
   u32 missing = 0, counted = 0;
