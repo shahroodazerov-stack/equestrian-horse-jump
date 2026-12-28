@@ -44,7 +44,7 @@ export function past({eye,side,dir}:{eye:At,side:1|-1,dir:[number,number]},[a,b]
 export function standOf(c:Course):Stand|undefined{
  if(c.mode!==0&&c.mode!==3||c.land)return
  const entry=entryOf(c);let best:Stand|undefined,least=1e9
- for(const side of [1,-1] as const)for(const out of [6.6,7.4,5.9,8.2,9.2])for(const in_ of [55.6,55,54.2,56.2,53.2])for(const turn of [0,.14,.28,-.1]){
+ for(const side of [1,-1] as const)for(const out of [6.6,7.4,5.9,8.2,9.2,10.3])for(const in_ of [55.6,55,54.2,56.2,53.2,52.2,51.2])for(const turn of [0,.14,.28,-.1]){
   const x=entry+side*out,z=in_,dir:[number,number]=[side*cos(turn),-sin(turn)]
   const eye:At=[x+away*dir[0],1.62,z+away*dir[1]]
   if(abs(eye[0])>42.4||abs(x)>42)continue

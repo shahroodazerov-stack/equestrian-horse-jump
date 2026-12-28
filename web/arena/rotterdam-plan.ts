@@ -17,7 +17,7 @@ export const A:Q=[31.7,60.8],B:Q=[-50,50.8],C:Q=[-50.2,10.2],D:Q=[37.3,-10.4],E:
 // The front of the stand, from its west end to its east end.
 export const stand={x0:22,z0:57,x1:-51.9,z1:54.3} as const
 export const masts:readonly Q[]=[[23.3,58.3],[51.4,40.2],[-51.0,50.9],[-51.2,11.0],[39.5,-12.4]]
-export const island=[32.8,44.8] as const
+export const island=[32,44.4] as const
 // Along the south side: u from the corner C towards D, o out of the picture towards the ring.
 const so:Q=[.9733,-.2291],si:Q=[.2291,.9733]
 export const south=(u:number,o:number):[number,number]=>[C[0]+so[0]*u+si[0]*o,C[1]+so[1]*u+si[1]*o]

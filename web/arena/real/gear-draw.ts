@@ -8,6 +8,7 @@ import type {Design} from '../fence-style'
 import {planOf} from '../ring-plan'
 import {Craft,M,painted,type Mat,type P2} from '../fences-craft'
 import {londonForms} from '../london-forms'
+import {stockholmForms} from '../stockholm-forms'
 import {palexpoForms} from '../palexpo-forms'
 import {shaqabForms} from '../shaqab-forms'
 import {figure} from '../numbers'
@@ -16,7 +17,7 @@ import {Leaves} from '../planters-leaves'
 import {plate,print,type Forms} from './forms'
 import type {Gear,Piece} from './show-fences'
 
-const drawn:Record<number,Forms>={7:shaqabForms,8:palexpoForms,9:londonForms}
+const drawn:Record<number,Forms>={7:shaqabForms,8:palexpoForms,9:londonForms,15:stockholmForms}
 
 const {PI,cos,sin,max,min}=Math
 const steel=painted(0x1b1c1e,{rough:.55,wear:.05}),white=0xf4f2ec

@@ -159,8 +159,19 @@ function ground(k:Work){
  slabs(b,sand,[[49.4,-52.4],[96,-52.4],[108,-30],[106,55.6],[50.4,55.6]],.018,{w:7,d:6,yaw:.4,tone:(i,j)=>grey(.95+.09*lot([i,j,343]))});slabs(b,sand,[[-38,93],[36,93],[34,142],[-36,142]],.018,{w:7,d:6,yaw:.3,tone:(i,j)=>grey(.95+.09*lot([i,j,344]))});slabs(b,dirt,[[-38.4,38.6],[-36.2,38.6],[-21.2,57.6],[-38.4,57.6]],.02,{w:3,d:3,tone:t})
  fence(k,[[49.2,-52.6],[96,-52.6],[108.2,-30],[106.2,55.8],[50.2,55.8]])
 }
-// Far to the right the roof over the ring for wet days: white cloth on arches, blown round as a loaf.
-function loaf(k:Work){const {b,low}=k,n=low?8:18,m=low?6:12,C=cloth();for(let j=0;j<n;j++){const z0=-61+76*j/n,z1=-61+76*(j+1)/n,t=.93+.08*(j%2);washed(b,[t,t,t],()=>{for(let i=0;i<m;i++){const p=(a:number,z:number):P3=>[169-30*cos(PI*a),13.5*sin(PI*a)**.85,z];b.quad(C,p(i/m,z1),p((i+1)/m,z1),p((i+1)/m,z0),p(i/m,z0))}})}for(const z of [-61,15])b.leaf(paint('canvas',0xdfe0da),[139,0,z],[199,0,z],[188,10,z],[150,10,z])}
+// Far to the right the roof over the ring for wet days: padded white cloth between arches four metres apart, each field blown full, the
+// seams grey from the rain that runs down them.
+function loaf(k:Work){
+ const {b,low}=k,D=60,L=38,bays=18,w=2*L/bays,f=new Face(b,139,0,-23,-PI/2),C=paint('canvas',0xe6e4dd),rows=9
+ const seam=(q:number)=>{const e=q-floor(q);return min(e,1-e)*2},full=(q:number)=>sin(PI/2*min(1,seam(q)*1.6))**.7,arch=(t:number)=>13*sin(PI*min(1,max(0,t)))**.82
+ const os:number[]=[];for(let i=0;i<=(low?7:27);i++)os.push(-D*(.5-.5*cos(PI*i/(low?7:27))))
+ const us:number[]=[];for(let i=0;i<bays;i++)for(const q of low?[0,.5]:[0,.05,.2,.5,.8,.95])us.push(-L+w*(i+q));us.push(L)
+ const along=(o:number)=>Math.acos(1+2*o/D)/PI*rows
+ skin(k,f,{us,os,h:(u,o)=>arch(-o/D)*(.955+.045*full((u+L)/w)*(.55+.45*full(along(o)))),cloth:C,inner:C,
+  tone:(u,o)=>(.80+.20*full((u+L)/w))*(.90+.10*full(along(o)))*(.93+.07*lot([floor((u+L)/w+.001),floor(along(o)),357]))*(.84+.16*min(1,arch(-o/D)/4))})
+ // Both ends are upright: the same cloth in strips of five metres, one seam across.
+ for(const e of [-1,1]){const g=f.turned(e*L,0,-D/2,e*PI/2),n=12,s=D/n;for(let i=0;i<n;i++){const u0=-D/2+s*i,v=(u:number)=>arch((u+D/2)/D)*.985,strip=(a:number,c:number,t:number)=>{for(const [y0,y1] of [[0,4.6],[4.6,99]]){const A=min(y1,v(a)),B=min(y1,v(c));if(max(A,B)<=y0)continue;washed(b,[t*(y0?1:.93),t*(y0?1:.93),t*(y0?.99:.92)],()=>b.quad(C,g.at(a,min(y0,A),0),g.at(c,min(y0,B),0),g.at(c,B,0),g.at(a,A,0)))}};const t=.95+.05*lot([i,e,358]);if(low)strip(u0,u0+s,t);else{strip(u0,u0+.22,t*.80);strip(u0+.22,u0+1.1,t*.93);strip(u0+1.1,u0+s-1.1,t);strip(u0+s-1.1,u0+s,t*.94)}}}
+}
 const house=(b:Body)=>{const f=new Face(b,-87,0,-76,.12);f.box(lime(),-12,12,0,3.6,-24,0,'b');const J=jade(),p=(u:number,v:number,o:number)=>f.at(u,v,o);b.quad(J,p(-13,3.5,1),p(13,3.5,1),p(4,8.4,-9),p(-4,8.4,-9));b.quad(J,p(13,3.5,1),p(13,3.5,-25),p(4,8.4,-15),p(4,8.4,-9));b.quad(J,p(13,3.5,-25),p(-13,3.5,-25),p(-4,8.4,-15),p(4,8.4,-15));b.quad(J,p(-13,3.5,-25),p(-13,3.5,1),p(-4,8.4,-9),p(-4,8.4,-15));b.quad(J,p(-4,8.4,-9),p(4,8.4,-9),p(4,8.4,-15),p(-4,8.4,-15))}
 
 // The palms of the lawn, two of them older than the show: head, width of the head, girth.

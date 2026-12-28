@@ -13,7 +13,7 @@ import {Reins} from '../../web/show/honour/lap'
 import {Marcher,bare,loose} from '../../web/show/honour/march'
 import {infront,parade,post,stride} from '../../web/show/honour/place'
 import {about} from '../../web/show/honour/round'
-import {abreast,apart,company,follows,late,needs,picture,place,says} from '../../web/show/honour/together'
+import {abreast,apart,company,follows,late,made,needs,picture,place,says} from '../../web/show/honour/together'
 import {plant} from './planted'
 // You are always on the side of the lens, but for the third, who has one on either side.
 assert.deepEqual([company(0,3),company(1,3),company(2,3),company(0,1),company(0,2),company(1,2)],[[1,0],[0,1],[1,0,2],[],[1,0],[0,1]])
@@ -25,11 +25,11 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
  if(k&&site!==5||k%2)continue
  const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
  plant(c);const crew=about(c,1)?undefined:emptied(c,1),l=about(c,1)??crew?.lane;if(!l)continue
- const stage=cleared(c,crew??{course:c,lane:l,gone:[],stuff:[]},parade(crew?.course??c,1,3).slots[0]),on=also(c,stage,infront(stage.course,post(stage.course,l,26,56),l,26,56)).course,name=`${stops[site].city} ${k}`;rings++;if(site===5)halls++
+ const stage=cleared(c,crew??{course:c,lane:l,gone:[],stuff:[]},parade(crew?.course??c,1,3).slots[0]),then=also(c,stage,infront(stage.course,post(stage.course,l,26,56),l,26,56)),name=`${stops[site].city} ${k}`;rings++;if(site===5)halls++
  const all=[0,1,2].map(i=>new Marcher(wasm,bare(c),i,version,3,l,60-i*12,i*23))
  for(const mine of site===5?[0,1,2]:site%2?[1,2]:[1,0]){
-  const t0=performance.now(),who=[company(mine,3),[mine-1,mine]].find(w=>w[0]>=0&&place(on,l,w.length)!==undefined);spent=Math.max(spent,performance.now()-t0);if(!who)continue
-  const {at,inside}=place(on,l,who.length)!,first=Math.min(...who);who.length>2?threes++:pairs++;if(site===5)paris++
+  const t0=performance.now(),free_=[company(mine,3),[mine-1,mine]].find(w=>w[0]>=0&&place(then.course,l,w.length)!==undefined),crewed=free_?undefined:made(c,then,l,2),who=free_??(crewed&&(mine?[mine-1,mine]:[1,0])),on=crewed?.crew.course??then.course;spent=Math.max(spent,performance.now()-t0);if(!who)continue
+  const {at,inside}=crewed?.spot??place(on,l,who.length)!,first=Math.min(...who);who.length>2?threes++:pairs++;if(site===5)paris++
   assert.ok(at+needs<l.way.length*stride,name)
   const hands=all.map(()=>new Reins(on,l));let back=0
   for(const [i,m] of all.entries()){const q=who.indexOf(i);hands[i].aside=q<0?0:-apart*q;m.put(q<0?i<first?at+follows*(first-i)+needs:at-late-follows*++back:i===first?at:at-late,hands[i].aside)}

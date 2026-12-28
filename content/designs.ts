@@ -1273,55 +1273,67 @@ export const designs:Record<number,Design[]>={5:[
   [up(2,6)],
   [ox(4,1.04,3)]]}
 ],15:[
- // Stockholm, in the brick stadium of 1912. The same double stands there again and again, and each time a horse
- // comes to it who has done more.
- {id:'masters115',question:'One double, three times: at 4, at 8 and at 11. The fences are the same, and he is not: fresh, then strong, then tired.',name:'Three Crowns Trophy',lines:[
-  [up(14,1)],
-  [ox(8,1,4),up(6,2,{strides:5})],
-  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
-  [ox(4,1.04,6)],
-  [up(4,5),ox(3,1.04,1,{strides:5})],
-  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
-  [up(2,0)],
-  [ox(1,1.1,4)],
-  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
-  [ox(0,1.1,2)]]},
- {id:'gp115s',question:'The double at 3 comes back at 6. The first time take the outside way, and the second time dare the inside.',name:'Midsummer sprint',mode:3,lines:[
-  [up(12,3)],
-  [ox(6,1,5)],
-  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
-  [up(4,1),ox(4,1.04,4,{strides:5})],
-  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
-  [ox(3,1.04,3)]]},
- {id:'gp115m',question:'The same double at 4 and at 8. What went right the first time is your plan for the second.',name:'Valhalla Classic',lines:[
+ // Stockholm, the Olympic Stadium of 1912. Four courses as Uliano Vezzani built them there in 2019, 2021 and 2022, off his plans.
+ {id:'masters315',question:'The Grand Prix of 18 June 2022. Along the tent from 4 to the double at 5, five forward strides from the water at 6 to 7, and the treble at 9 on the long slant. At the end a short five to the oxer over the water.',name:'Grand Prix of Stockholm',home:7,wide:3.6,lines:[
+  [ox(12,1.1,1)],
+  [up(6,2)],
+  [ox(6,1.04,1)],
+  // Along the tent, with the tables beside him.
+  [ox(6,1.04,3),up(6,3,{strides:5,more:.8,part:1}),ox(5,1.04,3,{strides:1,part:2})],
+  [up(4,4),ox(5,1.04,5,{strides:5,more:.8})],
+  [up(3,6)],
+  [ox(6,1.04,0,{part:1}),up(5,0,{strides:1,part:2}),up(5,0,{strides:2,part:3})],
+  // A triple bar out of the shortest turn of the day.
+  [ox(3,1.3,2)],
+  [up(2,1)],
+  [up(1,5),ox(0,1.1,4,{strides:5,more:-.8})]]},
+ // The teams, the afternoon before the Grand Prix, against the clock.
+ {id:'gp315s',question:'The second round of the teams, June 2022. The treble at 6 lies along the tent, one stride and then two, and the whole ring is crossed twice on the slant: from 8 to 9, and from the water at 10 to the double.',name:'Team Prize, second round',mode:3,home:7,wide:3.6,lines:[
   [up(12,2)],
-  [ox(8,.95,1),up(5,4,{strides:5})],
-  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
-  [ox(4,1.04,0)],
-  [up(3,5),ox(4,1.04,6,{strides:5})],
-  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
-  [up(2,1)],
-  [ox(1,1.08,4)]]},
- {id:'challenge115',question:'The same double three times, and a treble before the last of them. Whoever still jumps it well at 12 has ridden the rest well too.',name:'Skerries Derby',lines:[
-  [ox(16,.9,1)],
-  [up(8,3),ox(6,1,5,{strides:5})],
-  [up(9,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
-  [up(3,1)],
-  [ox(4,1.04,4),up(3,0,{strides:5})],
-  [up(9,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
-  [ox(3,1.04,3)],
-  [up(9,5,{part:1}),up(11,5,{strides:1,part:2}),ox(13,.9,5,{strides:2,part:3,more:-.25})],
-  [up(2,1)],
-  [up(9,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [ox(8,1.04,1,{bend:7})],
+  [ox(6,1.04,3),up(6,5,{strides:5,more:-.7})],
+  [ox(5,1.04,0)],
+  [up(6,3,{part:1}),ox(6,1,3,{strides:1,part:2}),up(5,3,{strides:2,part:3})],
+  [ox(4,1.04,1)],
+  [ox(4,1.04,6)],
+  [up(3,4)],
+  [up(4,2),ox(5,1.04,2,{strides:6,more:-.8,part:1}),up(4,2,{strides:1,part:2})],
+  [ox(1,1.08,0)],
+  [up(0,5)]]},
+ {id:'gp315m',question:'The Grand Prix of 19 June 2021. From the triple bar at 3 four strides to the water, a double on the bow under the clock, and the treble along the tent comes when he is no longer fresh.',name:'Valhallavägen Prize',home:7,wide:3.6,lines:[
+  [up(12,2)],
+  [ox(8,1.04,1)],
+  [ox(5,1.3,3),up(5,4,{strides:4})],
+  [ox(5,1.04,0)],
+  [up(6,5,{part:1}),ox(6,1.04,5,{strides:1,part:2})],
+  [up(3,6)],
+  [up(3,2)],
+  [ox(4,1.04,1,{bend:7})],
+  [ox(6,1.04,3,{part:1}),up(5,3,{strides:1,part:2}),up(5,3,{strides:2,part:3})],
+  [ox(2,1.08,0)],
+  [ox(2,1.04,4)],
+  [up(0,2)]]},
+ {id:'challenge315',question:'The Grand Prix of 15 June 2019. The treble at 7 hangs in the bow, two strides and then one to the oxer. The line at 11 and 12 along the tent is four strides, and forward.',name:'Lidingövägen Challenge',home:7,wide:3.6,lines:[
+  [ox(12,1.04,1)],
+  [ox(8,1.04,5)],
+  [up(5,4)],
+  [up(5,2),ox(5,1.04,0,{strides:5,more:.8})],
+  [ox(4,1.3,3)],
+  [up(6,5,{part:1}),up(6,5,{strides:2,part:2}),ox(5,1.04,5,{strides:1,part:3})],
+  [up(3,6)],
+  [up(3,2)],
+  [ox(6,1.04,1,{bend:7,part:1}),up(5,1,{strides:1,part:2})],
+  [ox(3,1.04,0),up(2,3,{strides:4,more:.6})],
   [ox(0,1.1,4)]]},
- {id:'masters115s',question:'The double at 3 and the double at 7 are twins. Ride them alike.',name:'Djurgården Medal',lines:[
-  [up(14,4)],
-  [ox(9,.9,3)],
-  [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
-  [ox(8,.9,1),up(6,2,{strides:5})],
-  [ox(5,1,0)],
-  [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
-  [up(4,5)]]}
+ // Friday, for everybody who is here for the first time. Our own.
+ {id:'masters315s',question:'Nine fences and a double at the very end, under the clock. The first half goes to the right, the second to the left, and every turn has room for a canter that is found again.',name:'Friday Prize',home:8,wide:3.8,lines:[
+  [up(14,2)],
+  [ox(12,.95,1)],
+  [up(10,3),ox(10,.95,3,{strides:5,more:.8})],
+  [up(8,4)],
+  [ox(8,.95,0),up(8,5,{strides:5})],
+  [up(8,6)],
+  [ox(8,.95,5,{part:1}),up(8,5,{strides:1,part:2})]]}
 ],16:[
  // St. Gallen, under the mountains. The way up is all hairpins: there is little room between a landing and the
  // next fence, and he has to land turning.

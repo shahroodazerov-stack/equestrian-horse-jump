@@ -11,21 +11,21 @@ import {print,type Forms} from './real/forms'
 const {PI,sin,cos,min}=Math
 type P3=[number,number,number]
 const lead=M('plaster',0x3a3d42,{size:.5,rough:.7,wear:.2}),dark=painted(0x24262a,{wear:.2,rough:.6}),earth=M('soil',0x3f3227,{size:.4,rough:1,wear:0}),terra=M('clay',0xb0603c,{rough:.8}),bark=M('bark',0x6a5a48,{size:.4}),leafy=M('hedge',0x33521f,{rough:.9,wear:0})
-const milk=[new T.Color(1.06,1.04,.98),new T.Color(.96,.98,.92)],blues=[new T.Color(.16,.22,.66),new T.Color(.30,.38,.80),new T.Color(.46,.42,.82)],reds=[new T.Color(.62,.03,.03),new T.Color(.72,.08,.05),new T.Color(.52,.02,.05)],pinks=[new T.Color(.82,.30,.44),new T.Color(.90,.52,.62),new T.Color(.74,.14,.32)],golds=[new T.Color(.92,.64,.08),new T.Color(.94,.76,.18),new T.Color(.88,.42,.05)],green=new T.Color(.50,.58,.40)
+export const milk=[new T.Color(1.06,1.04,.98),new T.Color(.96,.98,.92)],blues=[new T.Color(.16,.22,.66),new T.Color(.30,.38,.80),new T.Color(.46,.42,.82)],reds=[new T.Color(.62,.03,.03),new T.Color(.72,.08,.05),new T.Color(.52,.02,.05)],pinks=[new T.Color(.82,.30,.44),new T.Color(.90,.52,.62),new T.Color(.74,.14,.32)],golds=[new T.Color(.92,.64,.08),new T.Color(.94,.76,.18),new T.Color(.88,.42,.05)],green=new T.Color(.50,.58,.40)
 // A trough half a metre long, wider at its rim, with the lattice pressed into its front.
-function trough(k:Craft,x:number,z:number,ry:number,w=.50,h=.30,d=.28){
+export function trough(k:Craft,x:number,z:number,ry:number,w=.50,h=.30,d=.28){
  k.in(x,0,z,()=>{const b=d/2,e=.92;k.box(lead,0,h/2,0,w*e,h,d*e,{b:.01});k.box(dark,0,h-.012,0,w,.035,d,{b:.006});k.box(dark,0,.02,0,w*e+.02,.04,d*e+.02,{b:.004});k.box(earth,0,h+.004,0,w-.05,.01,d-.05,{b:0});if(k.low)return
   for(const s of [1,-1]){const n=5;for(let i=0;i<n;i++)for(const q of [1,-1]){const c=(i-(n-1)/2)*w*e/n;k.beam(dark,[c-q*.045,.05],[c+q*.045,h-.05],s*(b*e+.004),.009,.010,0)}}},{ry})
 }
 // Heads in cushions that touch, a leaf here and there, some of them over the rim.
-function heads(l:Leaves,x:number,y:number,z:number,w:number,d:number,ry:number,dyes:readonly T.Color[],age=.3){
+export function heads(l:Leaves,x:number,y:number,z:number,w:number,d:number,ry:number,dyes:readonly T.Color[],age=.3){
  const r=l.r,n=l.low?5:11,c=cos(ry),s=sin(ry);for(let i=0;i<n;i++){const u=((i+.5)/n-.5)*w*1.05+.04*(r()-.5),v=(r()-.5)*d*1.15,X=x+u*c+v*s,Z=z-u*s+v*c,R=.066+.030*r(),e=Math.abs(v)/(d*.6),N:P3=[(X-x)*1.8,1,(Z-z)*2.4],Y=y+.12-.07*e+.04*(r()-.5),q=[dyes[(r()*dyes.length)|0],dyes[(r()*dyes.length)|0]];l.low?l.knob('hydrangeas',X,Y,Z,R*1.15,N,{tint:q[0],sway:.06}):l.mophead(X,Y,Z,R,N,q,age+.2*r(),{sway:.06})}
  for(let i=0,m=l.low?4:13;i<m;i++){const a=i*2.4+r(),X=x+.5*w*cos(a)*c,Z=z+.62*d*sin(a);l.card('bigleaf',X,y-.01+.05*r(),Z,.14,.14,{yaw:PI/2-a,pitch:.5+.6*r(),tint:green,ao:.62,sway:.1})}
 }
 // Small flowers in a mound, loose stalks above it.
-const mound=(k:Craft,l:Leaves,x:number,y:number,z:number,s:number,dyes:readonly T.Color[],name:Parameters<Leaves['dome']>[0]='petunias')=>{l.dome('broad',[x,y,z],[.24*s,.15*s,.18*s],l.low?8:34,.10,{shade:.5,tint:green});l.dome(name,[x,y+.03,z],[.25*s,.17*s,.19*s],l.low?9:44,.085,{shade:.7,tints:[...dyes],from:-.05})}
-const larkspur=(l:Leaves,x:number,y:number,z:number,n:number)=>{const r=l.r;for(let i=0;i<n;i++)l.card(i%3?'foxgloves':'salvia',x+.26*(r()-.5),y,z+.16*(r()-.5),.10,.30+.16*r(),{yaw:r()*6.3,roll:.3*(r()-.5),tint:blues[(r()*3)|0],bloom:true,ao:.95,sway:.4})}
-const green_=(l:Leaves,x:number,z:number,y:number,s:number)=>fern(l,l.r,y,.40*s,l.low?18:72,x,z,[.50,.74,.42],1.1)
+export const mound=(k:Craft,l:Leaves,x:number,y:number,z:number,s:number,dyes:readonly T.Color[],name:Parameters<Leaves['dome']>[0]='petunias')=>{l.dome('broad',[x,y,z],[.24*s,.15*s,.18*s],l.low?8:34,.10,{shade:.5,tint:green});l.dome(name,[x,y+.03,z],[.25*s,.17*s,.19*s],l.low?9:44,.085,{shade:.7,tints:[...dyes],from:-.05})}
+export const larkspur=(l:Leaves,x:number,y:number,z:number,n:number)=>{const r=l.r;for(let i=0;i<n;i++)l.card(i%3?'foxgloves':'salvia',x+.26*(r()-.5),y,z+.16*(r()-.5),.10,.30+.16*r(),{yaw:r()*6.3,roll:.3*(r()-.5),tint:blues[(r()*3)|0],bloom:true,ao:.95,sway:.4})}
+export const green_=(l:Leaves,x:number,z:number,y:number,s:number)=>fern(l,l.r,y,.40*s,l.low?18:72,x,z,[.50,.74,.42],1.1)
 // Box that was grown up a stick in a screw, a metre and a half of it.
 function spiral(k:Craft,l:Leaves,x:number,z:number,h:number){
  trough(k,x,z,.1*sin(x*9),.42,.34,.40);k.rod(bark,[x,.30,z],[x,.40+h,z],.016,.010,l.low?4:6);const n=l.low?18:46,T_=3.4,p=(t:number):[P3,number]=>{const a=t*T_*2*PI,R=.155*(1-t)+.012;return [[x+R*cos(a),.40+h*t,z+R*sin(a)],.115*(1-.62*t)]}

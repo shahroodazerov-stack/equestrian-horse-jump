@@ -1,7 +1,7 @@
 // Monaco, Port Hercule: the ring of the summer show as it stands on the lower quay between the water
 // and the road under the boulevard. Measured in aerial pictures and in those the show took from the
 // air; docs/venues/monaco.md has the sizes. x runs from the water to the town, -z to the Rascasse.
-import type {Corner} from '../../content/small'
+import {inside,type Corner} from '../../content/small'
 import type {Plant} from '../groves'
 import {barrier,facing,leafy,lorry} from './real/bits'
 import {boats,moor,type Berth} from './real/boats'
@@ -45,7 +45,10 @@ function ground(k:Work,s:Stage){
  slabs(b,asphalt(),[...right,[27.8,92],...[...wall].reverse(),[6,-26],[-1.4,-35],left[7]],-.008,{w:3.3,d:6.4,yaw:.30,tone:(i,j,x,z)=>{const t=.92+.10*lot([i,1,1])+.05*sin(z*.21+i)+(lot([i,j,2])<.10?-.22:0);return grey(t)}})
  // Slabs of the quay meet in joints. The red carpet of the show lies along the water, taped down in lengths.
  const C=paint('canvas',carpet)
- for(let i=1;i<9;i++){const [a,c]=[water[i-1],water[i]],{f,L}=facing(b,a,c),n=max(1,round(L/4));for(let j=0;j<n;j++)washed(b,grey(.88+.14*lot([i,j,3])),()=>f.b.quad(C,f.at(L*j/n,.012,-1.2-.05*lot([j,i,1])),f.at(L*(j+1)/n,.012,-1.2-.05*lot([j,i,2])),f.at(L*(j+1)/n,.012,-5.6),f.at(L*j/n,.012,-5.6)))}
+ for(let i=1;i<9;i++){const [a,c]=[water[i-1],water[i]],{f,L}=facing(b,a,c),n=max(1,round(L/2))
+  // It stops at the back of the boards, what is before them is sand.
+  const edge=(u:number)=>{let o=-5.6;while(o<-1.3){const p=f.at(u,0,o);if(inside(s.floor,p[0],p[2])<-.3)break;o+=.08}return min(o,-1.25)}
+  for(let j=0;j<n;j++){const u=L*j/n,v=L*(j+1)/n,p=edge(u),q=edge(v);if(p>-1.4||q>-1.4)continue;washed(b,grey(.88+.14*lot([i,j>>1,3])),()=>f.b.quad(C,f.at(u,.012,-1.2-.05*lot([j,i,1])),f.at(v,.012,-1.2-.05*lot([j,i,2])),f.at(v,.012,q),f.at(u,.012,p)))}}
  // The wall down to the water with its stone edge, bollards and rubber.
  for(let i=1;i<water.length;i++){const {f,L}=facing(b,water[i],water[i-1]),n=max(1,round(L/6))
   f.box(concrete(),0,L,sea-1.5,-.16,-.5,0,'kb');f.box(paint('stone',0xd6d0c2),0,L,-.18,.05,-.75,.06,'kb');washed(b,[.42,.46,.40],()=>f.b.quad(concrete(),f.at(0,sea-.2,.012),f.at(L,sea-.2,.012),f.at(L,sea+.34,.012),f.at(0,sea+.34,.012)))
@@ -305,7 +308,7 @@ function* whole(asked:Stage){
  const far=yard(s,7);bend(far.k,s);pontoons(far.k);palace(far.k,s);viaduct(far.k);if(s.night)palaceLit(s);const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);yield
  boats(s,fleet(),sea,{far:80});lenses(s,lens);yield
  const b=yard(s,8),f=s.floor,a=along(f,1.5,60),c=along(f,-24.2,-8),e=along(f,-1.5,-17),g=along(f,26.8,60);ribbon(s,b.k.b,f,{panels:marks(s),glow:s.night?1.5:s.evening?.75:.35,runs:[{from:a,to:c,show:[0,1,2,1]},{from:c,to:e,show:[2,0,1],start:0},{from:e,to:g,show:[4,3,5,3]},{from:g+6.0,to:g+26,show:[0,1,2]}]});b.end()
- return {screens:[at],seldom:(t:number)=>wind(t/60),things:today(asked)?[{x:-4.1,z:-15.4,r:1.1,h:2.7}]:[]}
+ return {screens:[at],seldom:(t:number)=>wind(t/60),things:today(asked)?[{x:-4.1,z:-15.4,r:1.1,h:2.7},{x:-9.4,z:-12.55,r:1.6,h:2},{x:-12.6,z:-11.2,r:.7,h:1.7}]:[]}
 }
 // Tall lamps of the port with two flat heads.
 function street(k:Work,s:Stage){const {b,low}=k,D=dark();for(const [x,z,a] of [[14.6,-12.2,.5],[21.8,3.2,.9],[29.6,24,1.2],[33.4,45.5,1.4],[-31.5,-20,0],[-16.5,26.8,2]] as const){b.pipe(D,[[x,0,z],[x,11.2,z]],.09,low?5:8,.06);b.turn(D,x,z,[[.2,0],[.2,.5],[.1,.6]],8);for(const e of [-1,1]){const X=x+e*1.15*sin(a),Z=z+e*1.15*cos(a);b.pipe(D,[[x,10.6,z],[X,11.15,Z]],.035,4);b.turn(D,X,Z,[[0,11.06],[.52,11.10],[.5,11.2],[.12,11.3],[0,11.32]],low?8:14);lamp(s.root,X,11.05,Z,.5,.02,.5)}}}
