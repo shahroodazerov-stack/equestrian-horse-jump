@@ -105,7 +105,7 @@ export function grounds(s:Stage,q:Signs){
  // ---- the level lawn between the sand and the wall, all the way round: the same grass, mown lower
  {const line=[...slope,...near].map(r=>[r[0],r[1]] as P2),edge=line.map(([x,z])=>[max(-40.2,min(40.2,x)),max(-60.25,min(60.2,z))] as P2);level(way,turfed('cumberland',{bare:0x8a7a50,wild:.10,shade:.68,as:'sydney'}),edge,line,()=>.012)}
  // The bed before the stand is gravel now. A path leads from the sand through its gap to the steps. The grass eats into its edge.
- const grit=paving({kind:'gravel',tone:0xb39a84,ragged:.28,low,within:'log(exp(2.6*(1.75-length(vec2(p.x-43.9,max(abs(p.y+.5)-21.,0.)))))+exp(2.6*min(1.65-abs(p.y-1.4),53.2-p.x))+exp(2.6*min(p.x-50.7,5.3-abs(p.y-1.))))/2.6'})
+ const grit=paving({kind:'gravel',tone:0x8b7a68,ragged:.28,low,within:'log(exp(2.6*(1.75-length(vec2(p.x-43.9,max(abs(p.y+.5)-21.,0.)))))+exp(2.6*min(1.65-abs(p.y-1.4),53.2-p.x))+exp(2.6*min(p.x-50.7,5.3-abs(p.y-1.))))/2.6'})
  way.quad(grit,[40.25,.03,24],[52.75,.03,24],[52.75,.03,-25],[40.25,.03,-25])
  for(const [i,o] of terraces.entries())terrace(s,b,root,q,o,i*5)
  // ---- the way in on the left, the way out on the right, a fence of brown timber between them

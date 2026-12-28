@@ -21,7 +21,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
 }
 // Brick houses under tiles and long sheds of sheet along the road to the south, as Western Sydney builds them.
 const render=2,brick=0,sheet=6,clay=7
-export const sydney:Setting={fair:null,whole,land:{
+export const sydney:Setting={fair:null,whole,land:{pit:[56,74],
  house:{kind:1,walls:[[brick,0xa06a50],[brick,0x8c5a44],[render,0xddd3bf],[brick,0xb18666]],roofs:[[clay,0x8a5140],[sheet,0x7f8b8e],[clay,0x5d4a43]],trim:[0xefece2],storey:2.8,pitch:.42},
  office:{kind:0,walls:[[render,0xe2d8c2],[sheet,0xc9cbc4]],roofs:[[sheet,0xb8bfbf]],trim:[0xe9e8e1],storey:3.6,pitch:.12}
 }}

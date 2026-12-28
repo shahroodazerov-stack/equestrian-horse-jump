@@ -16,6 +16,8 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  shutter?:number,spires?:number,woods:string,lawn:number,field:number,earth:number,paving:number,stripes?:boolean,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,chop?:number,fall?:number,deep?:number,shallow?:number,scans:{turf?:T.Texture,relief?:T.Texture},
  // What a place of its own clears away, and the trees it plants instead. See arena/places.ts.
  keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number})[],town?:(b:Building,far:boolean)=>Building|undefined,built?:Building[],mark?:(m:Mark)=>Mark|undefined,quay?:number,
+ // Half the width and half the length of what an arena has built its own floor over: the survey stays below it there, however its ground lies.
+ pit?:readonly [number,number],
  // The green of its conifers beside the scans, which were made in autumn.
  needles?:readonly [number,number,number],
  // A town of its own architecture, see web/skyline/city.ts. The water shows it.

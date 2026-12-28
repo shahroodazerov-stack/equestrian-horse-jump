@@ -27,7 +27,7 @@ function stone(o:Look){
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{wall_:{value:wall},form_:{value:form},worn_:{value:worn},rubble_:{value:rubble}})
   s.vertexShader='attribute vec2 rise;attribute vec4 lit;varying vec3 at_,n_;varying vec2 rise_;varying vec3 lit_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat_=(modelMatrix*vec4(transformed,1.)).xyz;n_=normal;rise_=rise;lit_=lit.xyz;')
-  s.fragmentShader=`varying vec3 at_,n_;varying vec2 rise_;varying vec3 lit_;uniform sampler2D wall_,form_,worn_,rubble_;vec3 lean_;float sun_;\n`+s.fragmentShader
+  s.fragmentShader=`varying vec3 at_,n_;varying vec2 rise_;varying vec3 lit_;uniform sampler2D wall_,form_,worn_,rubble_;vec3 lean_;float sun_;float loose_;\n`+s.fragmentShader
    .replace('#include <map_fragment>',`{
     vec3 n=normalize(n_);float v=clamp(rise_.x,.012,.985),a=n.x*n.x/max(n.x*n.x+n.z*n.z,1e-4),k=smoothstep(.38,.62,a);
     // The wall hangs on two upright planes. The photograph never lies on a slope: there weathered stone shows, and scree at the foot.
@@ -51,14 +51,15 @@ function stone(o:Look){
     vec3 head=${v3(o.top??[.42,.30,.19])}*w.b*w.b*2.2,loose=${v3(o.scree??[.40,.27,.165])}*r.b*r.b*2.2;
     vec3 flatN=vec3(w.g*2.-1.,0.,-(w.r*2.-1.)),looseN=vec3(r.g*2.-1.,0.,-(r.r*2.-1.));
     rock=mix(rock,head,flat_*.85);lean_=mix(lean_,flatN*.8,flat_);rock=mix(rock,loose,foot);lean_=mix(lean_,looseN*1.1,foot);
-    diffuseColor.rgb=rock;sun_=1.;
+    diffuseColor.rgb=rock;sun_=1.;loose_=foot;
     #if NUM_DIR_LIGHTS>0
     {vec3 d=directionalLights[0].direction;sun_=mix(1.,smoothstep(.15,.85,lit_.y),smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[0])})));sun_*=mix(1.,smoothstep(.15,.85,lit_.z),smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[1])})));}
     #endif
    }`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*lean_);')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.3;material.specularF90=.08;')
-   .replace('#include <aomap_fragment>','{float o=mix(.26,1.,lit_.x)*(1.+1.7*(1.-abs(normalize(n_).y)));reflectedLight.indirectDiffuse*=o;reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
+   // In the shade the rubble at the foot is lit by the sand before it, not by the blue above.
+   .replace('#include <aomap_fragment>','{float o=mix(.26,1.,lit_.x)*(1.+1.7*(1.-abs(normalize(n_).y)));reflectedLight.indirectDiffuse*=o*mix(vec3(1.),vec3(1.26,1.,.70),.25+.75*loose_);reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
  }
  m.customProgramCacheKey=()=>'crags'+JSON.stringify(o);return distant(m,o.murk,1)
 }

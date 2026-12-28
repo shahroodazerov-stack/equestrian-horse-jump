@@ -143,7 +143,7 @@ export const spots:Record<string,Spot>={
  tokyo:{plate:14,turn:100,sun:[156,60],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95}),clouds:[.16,.60],mood:{fill:.75,sky:1.3}},
  // Two in the afternoon in October, dry and clear, a white sun half way up on the right. What lies far off beyond the paddocks is a
  // little paler with dust.
- sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.22,.0004,{polar:.10}),clouds:false,mood:{fill:.55,contrast:1.12,sky:1.02,canopy:[1.20,.72,1.0,.003],sap:[.66,.58,.60]}},
+ sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.22,.0004,{polar:.10}),clouds:false,mood:{fill:.55,contrast:1.12,sky:1.02,canopy:[1.0,1.9,2.4,.003],sap:[.66,.58,.60]}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
@@ -182,7 +182,7 @@ export const evenings:Record<string,Spot>={
  // gate throws the shadows. The glow lies where the sun went down, over the horse box park.
  athens:{plate:33,turn:-69,sun:[-146,38],rig:{dusk:true,sun:2.3,tint:[1,.99,.95],sky:.42,exposure:1.7,haze:.0004,disc:false,polar:-.55,pale:.5},clouds:false,row:'late',lamps:true,mood:{open:1,cool:.05,sky:.78}},
  rome:{plate:24,sun:[128,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
- alula:{plate:37,sun:[-38,12],rig:s(4.4,[1.22,.98,.72],1.15,1.50,.0006,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.88}},
+ alula:{plate:37,sun:[-38,12],rig:s(4.4,[1.22,.98,.72],1.15,1.50,.0006,{pale:-.35}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.88}},
  ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true},
  // Ahead on the left over the river, as at half past five in September: one side of each tower lies
  // in the sun, and in the other the windows are lit. Further round to the left the old warehouse

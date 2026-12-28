@@ -347,6 +347,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
   const at=(k:number)=>k===0?-1700:k===N-1?1700:-d.half+(k-1)*2*d.half/(n-1)
   const shore=beach(found.shade,d.half,region.quay),slope=region.surf?30:7
   for(let j=0;j<N;j++)for(let k=0;k<N;k++){const x=at(k),z=at(j);let y=height(d,clip(x,-d.half,d.half),clip(z,-d.half,d.half))-.07
+   if(region.pit&&Math.abs(x)<region.pit[0]&&Math.abs(z)<region.pit[1])y=Math.min(y,-.14)
    // Behind the last ridge the ground drops away. The horizon stands there.
    if(!j||!k||j===N-1||k===N-1)y=Math.min(y,1.4)
    // Fall away to the water, and pass under it a little before its edge.
