@@ -21,7 +21,7 @@ import {paint,shelter} from '../surfaces'
 import {atWork} from './at-work'
 import {bleacher,deck} from './bleacher'
 import {lineOf,type Line} from './bowl'
-import {hoarding,legend,pavement} from './edge'
+import {hoarding,laid,legend,pavement} from './edge'
 import {garden} from './hedge'
 import {array,nation} from './hung'
 import {masts} from './masts'
@@ -323,8 +323,8 @@ function ground(s:Stage){
  for(let i=9;i<corner.length-1;i++)boards(corner[i]+.6,corner[i+1]-.6,i%2?[tools,air,elk,gas,trust,rail]:[elk,air,feed,rail,gas,drill],3.3)
  // Paving: rose brick round the clubhouses and under the tower, pale gravel on the road behind.
  pavement(k,[[-52,46],[-27,60.2],[11.7,60.2],[22.6,47],[41.8,21.5],[50.2,3.4],[53.4,-7],[69,-6.5],[86,-6.5],[88,8],[70,40],[44,72],[22,96],[-30,96],[-70,92],[-72,54]],'precast',0x9b8172,.012)
- pavement(k,[[84.4,-90],[92,-90],[92,-6.5],[84.4,-6.5]],'precast',0x9b8172,.012);pavement(k,[[-13,-107.8],[4,-107.8],[4,-140],[-13,-140]],'render',0x8d8272,.02)
- pavement(k,[[-90,-140],[-60,-140],[-47,-94],[-49,-88],[-74,-88],[-83,-20],[-84,48],[-98,48],[-98,-60]],'render',0x9b917c,.012)
+ pavement(k,[[84.4,-90],[92,-90],[92,-6.5],[84.4,-6.5]],'precast',0x9b8172,.012);laid(s,{kind:'asphalt',tone:0x77726a,strewn:0xb0a48c,cover:.2},[[[-13,-107.8],[4,-107.8],[4,-140],[-13,-140]]],0.02)
+ laid(s,{kind:'gravel',tone:0xa89c86},[[[-90,-140],[-60,-140],[-47,-94],[-49,-88],[-74,-88],[-83,-20],[-84,48],[-98,48],[-98,-60]]],0.012)
  // The gate between the two club houses, for the tractors: two leaves of white rail on posts of brick, shut during the show.
  for(const x of [survey.gate-3.1,survey.gate+3.1]){b.slab(paint('brick',brick),x,.75,60.1,.62,1.5,.62,'b');b.slab(cap,x,1.55,60.1,.78,.12,.78)}
  for(const e of [-1,1]){const m=P.white(),x0=survey.gate+e*2.75,x1=survey.gate+e*.06;for(const y of [.35,.7,1.05])b.bar(m,[x0,y,60.15],[x1,y,60.15],.05,.1,false);for(const x of [x0-e*.05,x1])b.bar(m,[x,.2,60.15],[x,1.15,60.15],.07,.07);b.bar(m,[x0,.35,60.15],[x1,1.05,60.15],.045,.08,false)}

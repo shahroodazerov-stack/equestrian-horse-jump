@@ -24,7 +24,7 @@ import {atWork} from './at-work'
 import {chair,flying,glow,parasol,rooms,table} from './bits'
 import {bleacher} from './bleacher'
 import {bowl,lineOf,nearest,type Line} from './bowl'
-import {hoarding,paling,pavement} from './edge'
+import {hoarding,laid,paling,pavement} from './edge'
 import {garden} from './hedge'
 import {peaks,pavilion,railing} from './pavilion'
 import {shells} from './seats'
@@ -200,8 +200,7 @@ function edge(s:Stage,line:Line){
  // The public on the grass, at the corner by the trees and beside the open stand.
  for(let i=0;i<(low?30:120);i++){const q=i%3,a=q===0?N(-28,40):q===1?N(-41,-106.2):N(-58,-90),c=q===0?N(-43,12):q===1?N(-18,-106.5):N(-53,-104),t=a+(c-a)*r(),p=line.at(t,1.2+2.6*r()*r()),o=line.out(t);k.person(p[0],0,p[2],r()<.3,atan2(-o[0],-o[1])+(r()-.5)*.8)}
  // Tracks: the road behind the rail, gravel by the houses, hard standing behind the stands.
- pavement(k,[[-13,71],[-22,60],[-37,43],[-50,26],[-57,8],[-60,-12],[-64,-34],[-68,-56],[-70,-78],[-69,-100],[-63,-116],[-52,-126],[-34,-135],[-12,-139],[20,-140],[48,-138.5],[62,-133],[88,-108],[104,-90],[107,-93],[92,-111],[65,-136],[50,-142],[20,-143.5],[-13,-142.5],[-36,-138],[-55,-129],[-66,-118],[-72.4,-101],[-73.6,-78],[-71.4,-55],[-67.4,-33],[-63.4,-11],[-60.4,9],[-53,28],[-39.6,45.6],[-24.6,62.6],[-16,73.6]],'render',0xb6a68a,.013)
- pavement(k,[[-24,60],[-12.6,58.6],[-2,61.6],[6.4,61.6],[6.6,97],[-26,97],[-33,78]],'render',0x9b9384,.012);pavement(k,[[13.4,61],[27,60.4],[52,59],[59,36],[86,40],[78,86],[13.6,97]],'render',0x8b867a,.011);pavement(k,[[62,25],[98,24],[98,-34],[66,-34]],'render',0xa2917a,.010);pavement(k,[[-18,-108],[19,-108],[19,-141],[-18,-141]],'render',0xa79f90,.010)
+  laid(s,{kind:'gravel',tone:0xa89c84},[[[-13,71],[-22,60],[-37,43],[-50,26],[-57,8],[-60,-12],[-64,-34],[-68,-56],[-70,-78],[-69,-100],[-63,-116],[-52,-126],[-34,-135],[-12,-139],[20,-140],[48,-138.5],[62,-133],[88,-108],[104,-90],[107,-93],[92,-111],[65,-136],[50,-142],[20,-143.5],[-13,-142.5],[-36,-138],[-55,-129],[-66,-118],[-72.4,-101],[-73.6,-78],[-71.4,-55],[-67.4,-33],[-63.4,-11],[-60.4,9],[-53,28],[-39.6,45.6],[-24.6,62.6],[-16,73.6]],[[-24,60],[-12.6,58.6],[-2,61.6],[6.4,61.6],[6.6,97],[-26,97],[-33,78]],[[13.4,61],[27,60.4],[52,59],[59,36],[86,40],[78,86],[13.6,97]],[[62,25],[98,24],[98,-34],[66,-34]],[[-18,-108],[19,-108],[19,-141],[-18,-141]]],0.012)
  // Hedges behind the rail left and right of the terrace.
  g.hedge([70.6,-35.5],[70.6,-28],1.1,1.7);g.hedge([71,-76],[71,-84],1.2,1.6);g.end(s.root);end('Ring edge')
 }
@@ -287,7 +286,7 @@ const trees:Plant[]=[
  // Two copper beeches between the gate and the bent stand.
  {...tree(17.4,72.4,8.8,40,.8,'maple2+'),tint:.42},{...tree(21.8,77.6,9.6,41,.76,'maple2+'),tint:.40},{...tree(85,45,8.4,42,.8,'maple2+'),tint:.44},
  // Tall thin poplars in threes and fours behind the bent stand and past the gate.
- ...[[30,116,24],[34.5,117,25],[39,115.6,23],[43,118,24],[58,112,22],[62,113,24],[2,128,26],[7,129,24],[-6,126,25],[74,110,21]].map(([x,z,h],i)=>tree(x,z,h*.86,i+50,.40,i%3?'maple1+':'oak1+')),
+ ...[[30,116,24],[34.5,117,25],[39,115.6,23],[43,118,24],[58,112,22],[62,113,24],[2,128,26],[7,129,24],[-6,126,25],[74,110,21]].map(([x,z,h],i)=>tree(x,z,h*.86,i+50,.32,i%3?'poplar3+':'poplar4+')),
  // The wood past the road, and the oaks behind the gate.
  ...Array.from({length:26},(_,i)=>tree(-92-9*abs(sin(i*1.9))-(i%2)*7,92-i*9.4+3*sin(i*2.6),18+7*abs(sin(i*2.3)),i+70,.62)),...Array.from({length:14},(_,i)=>tree(-86+i*8.6+3*sin(i*2.1),104+7*abs(sin(i*1.4)),16+6*abs(sin(i*2.9)),i+100,.66)),
  // Close behind the two stands of the far end.

@@ -21,7 +21,7 @@ import {M} from '../fences-craft'
 import {atWork} from './at-work'
 import {chair,flying,glow,lettered,rooms,table} from './bits'
 import {lineOf,nearest,type Line} from './bowl'
-import {hoarding,legend,paling,pavement} from './edge'
+import {hoarding,laid,legend,paling,pavement} from './edge'
 import {garden} from './hedge'
 import {array} from './hung'
 import {masts} from './masts'
@@ -241,8 +241,7 @@ function edge(s:Stage,line:Line){
  // High clipped hedges at the far end, beside the screen.
  g.hedge([4.5,-151.4],[8.6,-151.6],2.4,3.4);g.dome(20.8,-151.5,2.6,4.3);g.hedge([24,-149.5],[34,-143.5],1.8,2.6)
  // Ground: tarmac under the stands and behind the gate, brick before the bar.
- pavement(k,[[40.9,18],[40.9,-117],[43.4,-128],[78,-128],[78,24],[62,24],[62,64],[43,64],[37.2,62],[39,46],[40.6,33]],'render',0x5b5b59,.012);pavement(k,[[-36.5,31],[-36.5,-127],[-40,-138],[-88,-138],[-88,60],[-60,64],[-44,48]],'render',0x5f5e5a,.012)
- pavement(k,[[-1.5,60.6],[27,60.6],[27,76],[52,82],[52,96],[-6,96],[-18,64],[-11,57.6]],'precast',0x857a70,.011);pavement(k,[[-40,-138],[-34,-135.6],[-28,-140.6],[-10,-145],[5,-148.6],[17,-147.2],[26,-143],[34,-136.6],[40,-127],[60,-128],[60,-172],[-60,-172]],'render',0x625f5b,.011)
+  pavement(k,[[-1.5,60.6],[27,60.6],[27,76],[52,82],[52,96],[-6,96],[-18,64],[-11,57.6]],'precast',0x857a70,.011);laid(s,{kind:'asphalt',tone:0x605f5c,strewn:0x9a917f,cover:.12},[[[40.9,18],[40.9,-117],[43.4,-128],[78,-128],[78,24],[62,24],[62,64],[43,64],[37.2,62],[39,46],[40.6,33]],[[-36.5,31],[-36.5,-127],[-40,-138],[-88,-138],[-88,60],[-60,64],[-44,48]],[[-40,-138],[-34,-135.6],[-28,-140.6],[-10,-145],[5,-148.6],[17,-147.2],[26,-143],[34,-136.6],[40,-127],[60,-128],[60,-172],[-60,-172]]],0.012)
  // Past the stand lie two more rings, each behind a fence of white rails.
  for(const z of [-13,-2])paling(k,lineOf([[80,z],[126,z]],true),{h:1.15,rails:2,every:low?9:3,colour:0xe9e8e2,finish:'timber',wear:.4});paling(k,lineOf([[79.5,-2],[79.5,60]],true),{h:1.15,rails:2,every:low?9:3,colour:0xe9e8e2,finish:'timber',wear:.4});paling(k,lineOf([[79.5,-110],[79.5,-13]],true),{h:1.15,rails:2,every:low?9:3,colour:0xe9e8e2,finish:'timber',wear:.4})
  g.end(s.root);end('Ring edge');void f;void legend

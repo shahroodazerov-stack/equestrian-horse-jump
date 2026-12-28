@@ -12,7 +12,7 @@ import {letter,type Sponsor} from '../sponsors'
 import {paint,shelter} from '../surfaces'
 import {atWork} from './at-work'
 import {bowl,lineOf,nearest,tubes,yawAt,type Line} from './bowl'
-import {hoarding,legend,paling,pavement} from './edge'
+import {hoarding,laid,legend,paling,pavement} from './edge'
 import {mound,turfed} from '../sward'
 import {garden} from './hedge'
 import {array,basket,nation} from './hung'
@@ -207,8 +207,8 @@ function ground(s:Stage,line:Line){
  const {k,end}=begin(spot(s,0,0,0),()=>1,15),{b,low}=k,f=floorOf(s.c),gate=f.gate,o=f.outline!,bend=[o[1],...o.slice(2,-1)]
  // Brick between the fence and the stands, asphalt on the right and behind the gate, gravel under the masts.
  pavement(k,[[-66.6,-44],[-61.2,-43],[-61.2,60.2],[62.2,60.2],[62.2,68.4],[-56,68.4],[-66.6,68.4]],'brick',brick,.015)
- pavement(k,[[62.2,-42],[73,-48],[73,98],[50,98],[50,68.4],[62.2,68.4]],'render',asphalt,.02);pavement(k,[[-90,-46],[-66,-44],[-60,-60],[-40,-76],[-14,-86],[14,-86],[40,-78],[62,-56],[70,-42],[96,-42],[96,-98],[70,-106],[20,-111],[-40,-119],[-86,-124]],'render',0x7a7970,.012);pavement(k,[[-90,68.4],[-56,68.4],[-56,110],[-90,110]],'concrete',0x75736c,.012)
- pavement(k,[[-56,106],[73,106],[73,128],[-90,128],[-90,110],[-56,110]],'render',asphalt,.01)
+ laid(s,{kind:'gravel',tone:0x8d8a7e},[[[-90,-46],[-66,-44],[-60,-60],[-40,-76],[-14,-86],[14,-86],[40,-78],[62,-56],[70,-42],[96,-42],[96,-98],[70,-106],[20,-111],[-40,-119],[-86,-124]]],0.012);pavement(k,[[-90,68.4],[-56,68.4],[-56,110],[-90,110]],'concrete',0x75736c,.012)
+ laid(s,{kind:'asphalt',tone:0x6a6a64,strewn:0xa9a08c,cover:.12},[[[62.2,-42],[73,-48],[73,98],[50,98],[50,68.4],[62.2,68.4]],[[-56,106],[73,106],[73,128],[-90,128],[-90,110],[-56,110]]],0.014)
  for(let i=0;i<4;i++){const x=64+i*2.1,z=20+i*17;b.turn(paint('steel',0x4a4c4b),x,z,[[0,.034],[.33,.034],[.36,.02]],14)}
  const side=lineOf([[-61.35,60.35],[-61.35,-42.6]],true),front=lineOf([[62.4,60.35],[-61.35,60.35]],true),rightSide=lineOf([[62.4,-41.4],[62.4,60.35]],true)
  // The fence of grey oak. One double gate at the lane by the judges, others where the pavement meets the bow.

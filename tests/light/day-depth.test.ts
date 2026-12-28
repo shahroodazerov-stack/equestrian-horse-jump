@@ -10,6 +10,7 @@ import {aim} from '../../web/broadcast'
 import {nearAir} from '../../web/light/air'
 import {fromTheSide,lawnFor} from '../../web/light/lawn'
 import {moodFor,moods} from '../../web/light/moods'
+import {floods} from '../../web/light/floods'
 import {illumination} from '../../web/venue/illumination'
 import {rigFor} from '../../web/photo-sky'
 import {lightness,sandOf,toneOf} from '../../tools/light/ground-tone'
@@ -27,16 +28,16 @@ for(const [site,s] of stops.entries()){
  const parts:[number,number][]=[[.26,seen(inSun,1,1)],[.15,seen(ground,0,.85)],[.15,seen(crowd,.8,.7)],[.07,seen(crowd,0,.20)],[.05,seen(leaves,.8,.6)],[.05,seen(leaves,0,.4)],[.05,seen([.8,.8,.8],1,1)],[.05,seen([.02,.014,.01],.3,.7)],[.17,seen([1,1,1],0,rig.filter??1)]]
  parts.sort((a,b)=>a[1]-b[1]);const at=(q:number)=>{let n=0;for(const [w,v] of parts)if((n+=w)>=q)return v;return 1},dark=at(.10),middle=at(.5)
  assert.ok(m.aim&&m.aim[0]<=.34,`${s.city}: the meter of the day puts the middle at ${m.aim?.[0]}`)
- // Before slice 25 the same sum gave .05 to .10 and .34 to .44. A drawn picture lies a tenth higher in its darks: hair, haze and the softness of a lens are not in it.
+ // Before slice 25 the same sum gave .05 to .10 and .34 to .44; 687 photographs of shows on grass have their middle at .41 to .48. A drawn picture lies a tenth higher in its darks: hair, haze and the softness of a lens are not in it.
  assert.ok(dark<=.07,`${s.city}: the darkest tenth of a day lies at ${dark.toFixed(3)}, and nothing in it is dark`)
- assert.ok(middle<=.45,`${s.city}: the middle of a day lies at ${middle.toFixed(2)}`)
+ assert.ok(middle<=.48,`${s.city}: the middle of a day lies at ${middle.toFixed(2)}`)
  // And it is a day: the sun is there, white is white, and the shade is no hole.
  assert.ok(t.sun-t.shade>=17,`${s.city}: only ${(t.sun-t.shade).toFixed(0)} between sun and shade`)
  assert.ok(t.white>=78,`${s.city}: white is grey, ${t.white.toFixed(0)}`);assert.ok(t.shade>=6,`${s.city}: the shade is a hole, ${t.shade.toFixed(0)}`)
  say.push(`${s.city} ${dark.toFixed(2)}/${middle.toFixed(2)} L ${t.sun.toFixed(0)}:${t.shade.toFixed(0)}:${t.white.toFixed(0)}`)
 }
-// Lamps keep the old middle: there half of the picture is black.
-for(const site of stops.keys())if(floodlit(site)){const c=visit(tracks[0],site,0,stops[site].sand,true);assert.equal(moodFor(c)?.aim,undefined,stops[site].city+' at night')}
+// Lamps keep the old middle: there half of the picture is black. Where they are as bright as in life the place says its own.
+for(const site of stops.keys())if(floodlit(site)){const c=visit(tracks[0],site,0,stops[site].sand,true);assert.deepEqual(moodFor(c)?.aim,floods[stops[site].place??'']?.aim,stops[site].city+' at night')}
 assert.equal(aim[0],.43);for(const m of Object.values(moods))assert.equal(m.aim,undefined)
 // The air before a stand hides nothing: its veil begins where the town begins.
 nearAir()

@@ -32,6 +32,8 @@ export async function loadPlace(name:string){
  while(places.size>1)places.delete(places.keys().next().value!)
  places.set(name,{data,cover,shade})
 }
+// Pictures of stone, gravel, asphalt and earth, once a place is loaded. A test without pictures has none.
+export const wallSheets=()=>sheets
 export const placeOf=(name:string)=>places.get(name)?.data
 
 const TILE=[1,2,2,3,2.7,1.8,2.7,2.5,3,2,2,3,2.1,9,8,6]
@@ -364,10 +366,12 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
      // Sharpen the painted borders and let the grass nibble at them.
      float pave=smoothstep(.40,.60,c.r+.34*(n1-.5)*step(.02,c.r)),sand=smoothstep(.42,.58,c.b+.36*(n1-.5)*step(.03,c.b))*(1.-pave),green=1.-pave-sand;
      float rough_=clamp((1.-c.g)*2.2,0.,1.);
-     vec3 a=texture2D(turfPic,q*.62).rgb,b=texture2D(turfPic,vec2(q.x*.777+q.y*.629,q.y*.777-q.x*.629)*.23+.3).rgb,f=texture2D(turfPic,q*.041+.2).rgb;vec3 mean=vec3(.1376,.2424,.0239);
+     ${low?'vec3 a=texture2D(turfPic,q*.62).rgb;':`// The photograph is laid larger the farther away the lawn is, so that it has a grain at every distance.
+     vec2 qx=dFdx(q),qy=dFdy(q);float k_=max(0.,log2(d/7.)),k0=floor(k_),kf=smoothstep(.2,.8,k_-k0),s0=.62*exp2(-k0),s1=s0*.5;vec3 a=mix(textureGrad(turfPic,q*s0,qx*s0,qy*s0).rgb,textureGrad(turfPic,q*s1,qx*s1,qy*s1).rgb,kf);`}
+     vec3 b=texture2D(turfPic,vec2(q.x*.777+q.y*.629,q.y*.777-q.x*.629)*.23+.3).rgb,f=texture2D(turfPic,q*.041+.2).rgb;vec3 mean=vec3(.1376,.2424,.0239);
      float grain=mix(dot(a/mean,vec3(.3,.6,.1)),dot(b/mean,vec3(.3,.6,.1)),.35);
      float big=noise(q*.021+7.)*.5+noise(q*.083)*.3+noise(q*.31)*.2,mow=${region.stripes?'step(.5,fract((q.x*.8+q.y*.6)/9.))*.10-.05':'0.'};
-     vec3 grass=vec3(.60,.62,.66)*mix(lawn,field,clamp(rough_*1.1+.45*(big-.5),0.,1.))*(.55+.45*grain)*(.80+.42*big)*(1.+mow*(1.-rough_));
+     vec3 grass=vec3(.60,.62,.66)*mix(lawn,field,clamp(rough_*1.1+.45*(big-.5),0.,1.))*(${low?'.55+.45':'.36+.64'}*grain)*(.80+.42*big)*(1.+mow*(1.-rough_));
      grass=mix(grass,field*.72,.5*smoothstep(.56,.8,noise(q*.17+3.)*rough_));
      grass*=mix(1.,.72+.56*(noise(q*.5)*.5+noise(q*1.7)*.5),away*(.35+.65*rough_));
      ${region.tufts?`{float near_=1.-smoothstep(14.,60.,d),t=noise(q*8.3)*.42+noise(vec2(q.x*21.,q.y*13.))*.34+noise(q*43.)*.24;grass*=mix(1.,.40+1.20*t,.80*near_);grass=mix(grass,grass*vec3(1.30,1.08,.70),smoothstep(.56,.78,t)*.55*near_);}`:''}

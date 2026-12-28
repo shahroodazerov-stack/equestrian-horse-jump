@@ -21,7 +21,7 @@ import {paint,type Open} from '../surfaces'
 import {atWork} from './at-work'
 import {chair,flying,glow,parasol,table} from './bits'
 import {lineOf,nearest,yawAt,type Line} from './bowl'
-import {hoarding,paling,pavement} from './edge'
+import {hoarding,laid,paling,pavement} from './edge'
 import {garden} from './hedge'
 import {pavilion,peaks,railing} from './pavilion'
 import {shells} from './seats'
@@ -39,7 +39,7 @@ const roofH=(z:number)=>z>-14.5?9.5+(-z)*.235:12.9-(-14.5-z)*.46
 function stand(s:Stage){
  const open:Open=(x,y,z,_a,b)=>abs(x)>46.4||z>.6||y>roofH(z)?1:max(.12,(b<-.3?.32:.26)+.66*(1-ease(-.6,-11,z)))
  const {k,end,root}=rise(s,spot(s,-70.5,-6,PI/2),open,307,.62),{b,low,r,print}=k
- const wall=paint('canvas',0xf2f2ee),concrete=paint('concrete',0xa9a69c),beam=paint('timber',0x5d3b27),worn=paint('sheet',0x77716a),boards=[paint('timber',0x6b4630),paint('timber',0x744d35)],steel=paint('steel',0xb9bec0),post=paint('steel',0x50565a),dark=paint('sheet',0x2f3437),tin=paint('sheet',0x9ea3a3)
+ const wall=paint('fibre',0xe6e6e1),concrete=paint('concrete',0xa9a69c),beam=paint('timber',0x5d3b27),worn=paint('sheet',0x77716a),boards=[paint('timber',0x6b4630),paint('timber',0x744d35)],steel=paint('steel',0xb9bec0),post=paint('steel',0x50565a),dark=paint('sheet',0x2f3437),tin=paint('sheet',0x9ea3a3)
  const rows=15,up=.42,back=.82,y0=2.5,z0=-1.15,top=y0+(rows-1)*up,zb=z0-(rows-.5)*back
  // Every fifth seat or so is black; nobody has ever found the pattern in it.
  const seat=(x:number,j:number)=>{const t=lot([round(x*2.05),j,3],9),q=.16+.16*sin(x*.31+j*.9);return t<q?coal:t>.97?0xc8433f:crimson}
@@ -149,13 +149,13 @@ function tents(s:Stage){
  const {k,end}=works(s,313,[1024,512]),{b,low,r,print}=k,A:At[]=[],C:At[]=[],cloths=[0xf2f2ee,0xe9e9e6,0xf2f2ee,0xdcdddb,0xefefeb]
  const inside=(x0:number,x1:number,z:number,turn:number,y:number,rows:number,dz:number)=>{for(let j=0;j<rows;j++)for(let i=0,n=round((x1-x0)/(low?6.4:2.5));i<n;i++){const X=x0+(x1-x0)*(i+.5)/n+.3*(j%2),Z=z+dz*j;A.push([X,y,Z,0,1.05]);for(let q=0;q<5;q++){const w=q*2*PI/5+i,px=X+.95*cos(w),pz=Z+.95*sin(w);C.push([px,y,pz,atan2(X-px,Z-pz)]);if(r()<.86)k.person(px,y,pz,true,turn+(atan2(X-px,Z-pz)-turn)*.25+(r()-.5)*.7)}}}
  // Behind the start: open towards the ring for its whole length, set tables under the cloth, a black board for a rail.
- pavilion(k,{x:-2,z:69,yaw:PI,long:86,wide:12,eave:3.2,rise:2.9,bay:5,ground:.22,floor:.22,sides:['open','white','white','white'],over:.1,gable:['white','white'],tones:cloths});inside(-43.6,39.6,64.9,PI,.24,2,3.0)
+ pavilion(k,{x:-2,z:69,yaw:PI,long:86,wide:12,eave:3.2,rise:2.9,bay:5,ground:.22,floor:.22,sides:['open','white','white','white'],over:.1,gable:['white','white'],tones:cloths,tied:true});inside(-43.6,39.6,64.9,PI,.24,2,3.0)
  // Its kitchens and bars are in a second one, lower, against its back.
  pavilion(k,{x:-6,z:80.2,yaw:PI,long:80,wide:10,eave:2.9,rise:2.2,bay:5,sides:['white','white','window','white'],over:.1,gable:['white','white'],tones:cloths})
  {const f=new Face(b,-2,0,62.85,PI),n=print.face('tentrail',1024,64,(c,w,h)=>{c.fillStyle='#1a1b1d';c.fillRect(0,0,w,h);c.fillStyle='#ecebe6';c.textAlign='center';c.textBaseline='middle';for(let i=0;i<4;i++){c.font=`600 ${h*.42}px ${i%2?'"Archivo Variable",Archivo,sans-serif':'Besley,Georgia,serif'}`;c.fillText(['Steinachbank','GRÜNDENMOOS','Steinachbank','BRÄGGER HOLZBAU'][i],w*(i+.5)/4,h*.54)}});f.box(paint('timber',0x1c1d1f),-43,43,.0,1.12,-.05,.03,'b');for(let i=0;i<5;i++)print.quad(f.at(-43+i*17.2,.14,.05),f.at(-25.8+i*17.2,.14,.05),f.at(-25.8+i*17.2,1.08,.05),f.at(-43+i*17.2,1.08,.05),n)}
  for(let i=0;i<(low?10:64);i++)k.person(-43+84*r(),.24,63.3+.5*r(),false,PI+(r()-.5)*.8)
  // The far end: the same for forty metres, then three peaks, then the boxes with a deck and small tents up to the stand.
- pavilion(k,{x:-1,z:-64.2,yaw:0,long:42,wide:12,eave:3.2,rise:2.5,bay:5,ground:.22,floor:.22,sides:['open','white','window','white'],over:.1,gable:['white','white'],tones:cloths});inside(-20.6,18.4,-60.2,0,.24,2,-3)
+ pavilion(k,{x:-1,z:-64.2,yaw:0,long:42,wide:12,eave:3.2,rise:2.5,bay:5,ground:.22,floor:.22,sides:['open','white','window','white'],over:.1,gable:['white','white'],tones:cloths,tied:true});inside(-20.6,18.4,-60.2,0,.24,2,-3)
  {const f=new Face(b,-1,0,-58.05,0);f.box(paint('timber',0xf0f0ea),-21,21,0,1.1,-.05,.03,'b');f.box(paint('timber',navy),-21,21,.12,.98,.03,.05,'k');for(let i=0;i<(low?6:34);i++)k.person(...f.at(-20+40*r(),.24,-.4-.5*r()),false,(r()-.5)*.8)}
  // Four peaks over a green carpet, and before the end of the stand a lower one, open to the front.
  peaks(k,{x:-33.2,z:-63.4,yaw:0,long:22,wide:6.4,eave:2.7,rise:3.0,n:4,ground:.0,guys:!low,steep:1.55,sides:true,colour:0xf4f4f0});pavement(k,[[-44.6,-60],[-22,-60],[-22,-56.8],[-44.6,-56.8]],'canvas',0x3c7a45,.05)
@@ -181,7 +181,7 @@ function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
  paling(k,line,{h:1.12,rails:1,every:low?6:2.5,colour:0xe9eae5,finish:'steel',wear:.6})
  // Plates of grey plastic round the outside, where the judges' cart drives and the public stands.
  {const m=paint('fibre',0x7f8486),n2=paint('fibre',0x878c8d),L=line.length,st=low?6:2.4,A=N(-62,-52),Z=N(56.6,46);for(let t=min(A,Z);t<max(A,Z);t+=st){const a=line.at(t,.95),c=line.at(min(L,t+st),.95),d=line.at(min(L,t+st),3.0),e=line.at(t,3.0);b.quad(round(t/st)%3?m:n2,[c[0],.035,c[2]],[d[0],.035,d[2]],[e[0],.035,e[2]],[a[0],.035,a[2]],[0,0,1])}}
- pavement(k,[[-65.6,60],[-65.6,-58],[-71.2,-58],[-71.2,60]],'concrete',0xaeaba2,.055);pavement(k,[[-66,60],[-108,60],[-108,41],[-71,41]],'render',0xb4afa3,.05);pavement(k,[[-66,-58],[-66,-80],[-108,-84],[-108,-53],[-71,-53]],'render',0xb4afa3,.05)
+ pavement(k,[[-65.6,60],[-65.6,-58],[-71.2,-58],[-71.2,60]],'concrete',0xaeaba2,.055);laid(s,{kind:'asphalt',tone:0x86837b,strewn:0xb7ab92,cover:.16},[[[-66,60],[-108,60],[-108,41],[-71,41]],[[-66,-58],[-66,-80],[-108,-84],[-108,-53],[-71,-53]]],0.05)
  pavement(k,[[-65.4,49],[-53,61.2],[-57,66],[-71,66],[-71,57]],'render',0xb7a88a,.062)
  // Those who stand at the rail: two deep all round the bank side, a loose row between the stand and its boards.
  {const a=N(16,-54),c=N(57.8,37),L=abs(c-a);for(let i=0,n=low?80:330;i<n;i++){const t=min(a,c)+L*(i+r())/n,p=line.at(t,i%3===2?2.0+.7*r():1.05+.35*r()),o=line.out(t);if(r()<.94)k.person(p[0],.03,p[2],false,atan2(-o[0],-o[1])+(r()-.5)*.45)}
@@ -252,9 +252,8 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
 type Land=NonNullable<Setting['land']>
 const tree=(x:number,z:number,h:number,i:number,w=.76,name?:string,y=0):Plant=>({kind:'olive',x,y,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:1.0+.24*abs(sin(i*4.1)),name:name??['oak1+','maple1+','oak2+','maple2+','oak0+','maple1+'][(i*7)%6]})
 const fir=(x:number,z:number,h:number,i:number):Plant=>({kind:'pine',x,y:0,z,w:h*(.38+.05*sin(i*1.9)),h,yaw:i*2.1,tint:.92+.2*abs(sin(i*3.3)),name:i%3?'spruce0':'spruce1'})
-// Lombardy poplars, planted when the motorway was built and never cut: narrow, open enough to see the hall through them, and
-// pale at noon because their leaves turn. No tree of ours grows like that; young birches of the same height, a third as wide, come closest.
-const poplar=(x:number,z:number,h:number,i:number):Plant=>({kind:'olive',x,y:max(0,bankH(x,z))-.1,z,w:h*(.20+.03*sin(i*2.3)),h:h*(1.04+.07*sin(i*3.7)),yaw:i*1.7,tint:1.0+.16*abs(sin(i*2.9)),name:['birch1+','birch2+','birch1+'][i%3]})
+// Lombardy poplars, planted when the motorway was built and never cut: columns a fifth as wide as they are high.
+const poplar=(x:number,z:number,h:number,i:number):Plant=>({kind:'olive',x,y:max(0,bankH(x,z))-.1,z,w:h*(.31+.03*sin(i*2.3)),h:h*(1.04+.07*sin(i*3.7)),yaw:i*1.7,tint:.92+.16*abs(sin(i*2.9)),name:['poplar3+','poplar4+','poplar3+','poplar3+','poplar4+'][i%5]})
 const row=(n:number,f:(i:number)=>[number,number,number])=>Array.from({length:n},(_,i)=>f(i))
 const trees:Plant[]=[
  // Oaks and maples at the way in: the branches of the first hang over the arch and the end of the bank.

@@ -20,7 +20,7 @@ import {paint,type Open} from '../surfaces'
 import {atWork} from './at-work'
 import {chair,flying,glow,parasol,rooms,table} from './bits'
 import {lineOf,nearest,type Line} from './bowl'
-import {hoarding,paling,pavement} from './edge'
+import {hoarding,laid,paling,pavement} from './edge'
 import {garden} from './hedge'
 import {pavilion,peaks,railing} from './pavilion'
 import {shells} from './seats'
@@ -195,7 +195,7 @@ function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
  // The flags of the countries over the small tents behind the far rail, and one white mast in the middle of the stand.
  for(const [i,x] of [-49,-52.4,-56].entries())flying(k,teams[(i*2)%teams.length],x,0,-83.6-i*.3,8.6,[.86,-.5],1.9);b.pipe(P.white(),[[-55.8,0,-22],[-55.8,13.6,-22]],.07,7,.045)
  // The gravel behind the far rail, the paths through the park.
- pavement(k,[[-57,-82.4],[24,-84],[38,-80],[46,-68],[49.4,-60],[60,-54],[70,-52.4],[62,-62],[56,-78],[62,-92],[40,-99],[14,-108.6],[-68,-104.8],[-66,-88]],'render',0xa79a83,.012);pavement(k,[[70,-54],[80,-34],[82,20],[80.4,48],[72,66],[38,79],[10,82],[8,86],[40,83.4],[76,70],[84.4,50],[86,18],[84,-36],[76,-60]],'render',0xb3a58c,.012);pavement(k,[[-22,82],[8,82],[4,92],[12,124],[8,124],[-2,94],[-26,96],[-58,104],[-60,100],[-30,88]],'render',0xa99c86,.011)
+ laid(s,{kind:'gravel',tone:0xb0a48c},[[[-57,-82.4],[24,-84],[38,-80],[46,-68],[49.4,-60],[60,-54],[70,-52.4],[62,-62],[56,-78],[62,-92],[40,-99],[14,-108.6],[-68,-104.8],[-66,-88]],[[70,-54],[80,-34],[82,20],[80.4,48],[72,66],[38,79],[10,82],[8,86],[40,83.4],[76,70],[84.4,50],[86,18],[84,-36],[76,-60]],[[-22,82],[8,82],[4,92],[12,124],[8,124],[-2,94],[-26,96],[-58,104],[-60,100],[-30,88]]],0.012)
  end('Ring edge')
 }
 function* build(s:Stage):Generator<undefined,Built,undefined>{
