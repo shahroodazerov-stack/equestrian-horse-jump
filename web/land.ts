@@ -4,6 +4,7 @@
 import * as T from 'three'
 import type {Course} from '../content/courses'
 import {skyLevel,plateMap,type Plate,type Rig} from './photo-sky'
+import {spotFor} from './light/places'
 import {stops} from '../content/circuit'
 import {biomes} from './wild-lands'
 
@@ -40,6 +41,10 @@ export function loadLand(){
 export const airShader=`vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}
    vec3 air(vec2 d,float e){float t=clamp(e/1.5707963,0.,1.);t=t/(bias*(1.-t)+1.);return decode(texture2D(plate,vec2(fract((atan(d.y,d.x)-azimuth)/6.2831853),max(.004,t))).rgb)*gain;}`
 const HALF=6112,PAD=16
+// How light the ground of a place is against what the satellite says: over the Riviera at noon in July it says bare chalk.
+const tone:Record<string,number>={monaco:.60}
+// Air that carries dust and salt from the strait is grey and a little yellow, not blue: how much of the blue is left in it.
+const dusty:Record<string,number>={vejer:.28}
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
  const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,found=land.get(open?open.horizon??'':stops[site].place??'')
  if(!found)return false
@@ -55,7 +60,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
   uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},span:{value:new T.Vector2(e0*rad,e1*rad)},
-   sun:{value:sun.clone().normalize()},key:{value:c.night?new T.Vector3(.20,.27,.42):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(c.circuit?.hour==='evening'?1.4:1)}},
+   sun:{value:sun.clone().normalize()},key:{value:c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:1):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(c.circuit?.hour==='evening'?1.4:1)}},
   vertexShader:'varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
    ${airShader}
@@ -70,7 +75,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     vec2 dx=vec2(dot(gx.xz,across),gx.y/flat_)*k,dy=vec2(dot(gy.xz,across),gy.y/flat_)*k;
     ${open?'dx*=1.5;dy*=1.5;':''}vec4 c=textureGrad(map,at,dx,dy);${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}if(c.a<.01)discard;
     vec3 f=textureGrad(slope,at,dx${open?'*1.7':''},dy${open?'*1.7':''}).rgb;
-    vec3 albedo=pow(c.rgb,vec3(2.2))/1.6${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
+    vec3 albedo=pow(c.rgb,vec3(2.2))*${((open?1:tone[stops[site].place??'']??1)/1.6).toFixed(4)}${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
     float far_=200.*pow(500.,f.z);
     // The mean of a lit and a shaded half never falls quite to nothing.
     float face=dot(N,sun);face=face>0.?face:0.;
@@ -78,14 +83,14 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     ${rig.wooded?`{float g_=dot(lit,vec3(.2126,.7152,.0722)),k_=${rig.wooded.toFixed(2)}*smoothstep(.10,.02,g_);lit=mix(lit,g_*vec3(.86,1.,.80)*(1.+1.6*k_),.75*k_);}`:''}
     vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*murk);
     ${open?'// Mist lies at the foot of the hills.\n    through*=mix(.22,1.,smoothstep(-.004,.030,atan(ray.y/flat_)+.006*sin(turn*61.)+.004*sin(turn*173.+2.)));':''}
-    vec2 d=ray.xz/flat_;vec2 s_=vec2(-d.y,d.x);vec3 veil=(air(normalize(d+.16*s_),.07)+air(normalize(d-.16*s_),.07)+air(normalize(d+.06*s_),.10)+air(normalize(d-.06*s_),.10)+air(normalize(d+.30*s_),.085)+air(normalize(d-.30*s_),.085))*.15;${rig.blue&&(rig.relief??1)!==1?`veil*=pow(clamp(dot(veil,vec3(.2126,.7152,.0722))/gain*3.14159,.05,60.),${(rig.relief!-1).toFixed(3)});`:''}${open?'veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,.66)*vec3(1.05,1.,.95);':''}
+    vec2 d=ray.xz/flat_;vec2 s_=vec2(-d.y,d.x);vec3 veil=(air(normalize(d+.16*s_),.07)+air(normalize(d-.16*s_),.07)+air(normalize(d+.06*s_),.10)+air(normalize(d-.06*s_),.10)+air(normalize(d+.30*s_),.085)+air(normalize(d-.30*s_),.085))*.15;${rig.blue&&(rig.relief??1)!==1?`veil*=pow(clamp(dot(veil,vec3(.2126,.7152,.0722))/gain*3.14159,.05,60.),${(rig.relief!-1).toFixed(3)});`:''}${open?'veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,.66)*vec3(1.05,1.,.95);':dusty[stops[site].place??'']&&c.circuit?.hour!=='evening'?`veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,${dusty[stops[site].place!].toFixed(2)})*vec3(.97,.92,.83);`:''}
     ${rig.wooded?`veil=mix(veil,vec3(.93,1.,1.06)*dot(veil,vec3(.2126,.7152,.0722)),${(.6*rig.wooded).toFixed(2)});`:''}
     // Looking towards the sun, the near air is brighter than the sky behind.
     veil*=1.+.35*pow(max(0.,dot(normalize(ray),sun)),6.);
     vec3 towns=vec3(0.);
     ${c.night&&!open?`// Farms and villages have their lamps on, thickest at the foot of the hills.
     {float el=atan(ray.y/flat_)*57.29578,a=turn*360.;vec2 q=vec2(a/.11,el/.09),i=floor(q),o=fract(q)-.5;float r1=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453),r2=fract(sin(dot(i,vec2(269.5,183.3)))*43758.5453);
-     float crowd=.5+.5*sin(a*.21+1.)*sin(a*.083+2.);crowd*=.5+.5*sin(a*1.7+3.*sin(a*.6));float p=.34*crowd*exp(-max(0.,el-.4)*.42)*smoothstep(700.,1500.,far_)*smoothstep(-.5,-.1,el);
+     float crowd=.5+.5*sin(a*.21+1.)*sin(a*.083+2.);crowd*=.5+.5*sin(a*1.7+3.*sin(a*.6));float p=${c.circuit?.site===6?'/* Monaco climbs its mountain: rows of lamps up to the last terrace. */.62*mix(crowd,1.,.35)*exp(-max(0.,el-4.)*.34)*smoothstep(420.,900.,far_)':'.34*crowd*exp(-max(0.,el-.4)*.42)*smoothstep(700.,1500.,far_)'}*smoothstep(-.5,-.1,el);
      vec2 at_=(o-vec2(r2-.5,fract(r1*7.)-.5)*.6)*vec2(.11,.09);float px=length(vec2(length(gx),length(gy)))/flat_*57.3;float s=max(.006,px*.55);
      towns=step(1.-p,r1)*exp(-dot(at_,at_)/(s*s))*mix(vec3(1.5,.86,.36),vec3(1.1,1.1,1.),step(.8,r2))*(.4+.9*r2)*min(1.,.011/s);}`:''}
     gl_FragColor=vec4(lit*through+veil*(1.-through)+towns,c.a);

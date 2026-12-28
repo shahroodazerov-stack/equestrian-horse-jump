@@ -10,6 +10,9 @@ import {makeOf} from '../arena/fence-style'
 import {apart,design as designOfPlace,dress,floorTone,poleTone,tonesOf} from '../arena/fences'
 import {identity} from '../arena/identity'
 import {numberMarker} from '../arena/numbers'
+import {gearLine} from '../arena/real/gear-draw'
+import {gears} from '../arena/real/gears'
+import {flagUp} from '../arena/real/jumps'
 import {layOf} from '../arena/real/lots'
 import {flagPost,lineSign} from '../arena/ring-line'
 import {aqueductPanel,coping} from '../aqueduct'
@@ -63,9 +66,12 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   const place=k||c.mode===2?undefined:postPlace(c,g,side)
   // The track runs over this end of the line: a white mark on the ground is all that lies there.
   if(!k&&c.mode!==2&&!place){rod(p,white,V((w+.14)*side,0,0),V((w+.14)*side,.014,0),.11,.11,20);continue}
-  let x=place?place.at*side:(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
-  if(k!==2&&(c.mode!==2||!k)&&(c.mode===2||apart.includes(stops[site].scene)||!flagPost(local,site,x,y+.29,0,low)))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
-  if(c.mode!==2){if(k<3)for(const z of k===2?[.02,-g.l]:[0])hoistFlag(p,k===2?side*(w+.17):x,k===2?1.93:y+.282,z,side)}
+  // A show with a set of its own has the flags on its wings, and leaves at the line.
+  const set=c.mode===2?undefined:gears[site];if(set&&!k&&gearLine(local,site,set,place!.at*side,side,!!g.num,low))continue
+  let x=place?place.at*side:(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08,staff=y+(own&&k===1?flagUp(own):0)
+  if(!(set&&k===1)&&k!==2&&(c.mode!==2||!k)&&(c.mode===2||apart(site)||!flagPost(local,site,x,staff+.29,0,low)))rod(p,white,V(x,0,0),V(x,staff+.29,0),.032)
+  if(set&&k===1){}
+  else if(c.mode!==2){if(k<3)for(const z of k===2?[.02,-g.l]:[0])hoistFlag(p,k===2?side*(w+.17):x,k===2?1.93:staff+.282,z,side)}
   else if(!k)marker(p,x,y,side)
   else if(k<3){
    let flag=new T.BufferGeometry(),f=side===1?.405:.335
@@ -122,11 +128,12 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    const span=design==='span',top=j&&span?level+.14:y
    // The braced beam of an old set has been painted over in the colour of the day.
    const paint=own?own.make%4===3?identity(site).paint[1]:0xf6f3ea:fan?ochre:design==='pergola'?walnut:design==='aqueduct'?0xa6b5a3:!j&&design==='meander'?foot:white
-   standard(p,side,w,z,top,level,paint,foot,!j||span,design!=='aqueduct',low,!!make&&make!=='b')
+   if(!own?.gear)standard(p,side,w,z,top,level,paint,foot,!j||span,design!=='aqueduct',low,!!make&&make!=='b')
    if(design==='aqueduct')box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
   }
   if(!design)pot(p,X,.43,style)
-  if(side===1&&c.mode!==2)numberMarker(local,site,label(g),site&&own?w+(own.giant?1.76:1.42)+.11*(g.num%3):X+.36+(own?.12:0),site&&own?.30+.17*(g.num%2):own?.62:1.05,low)
+  if(set&&own){}
+  else if(side===1&&c.mode!==2)numberMarker(local,site,label(g),site&&own?w+(own.giant?1.76:1.42)+.11*(g.num%3):X+.36+(own?.12:0),site&&own?.30+.17*(g.num%2):own?.62:1.05,low)
   else if(side===1){
    const z=design?.968:.85
    plaque(local,label(g),X+.36,.28,z,.52);box(p,navy,X+.36,.28,z-.035,.654,.559,.058)

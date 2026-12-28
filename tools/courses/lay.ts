@@ -85,3 +85,29 @@ if(process.argv[1]?.endsWith('lay.ts')){
  for(const x of seeds.split(',')){const t=Date.now(),q=solve(id,+x,from?9000:30000,from);if(!q)continue;console.log(JSON.stringify({id,seed:+x,cost:q.cost,len:q.c.len,plan:q.plan}));console.error(id,x,q.cost.toFixed(1),q.c.len.toFixed(0)+' m',(Date.now()-t)/1000+' s',JSON.stringify(q.why,(k,v)=>typeof v==='number'?+v.toFixed(1):v))
   if(measured[id])console.error(q.c.g.slice(1,-1).map((g,i)=>{const a=measured[id].at[i];return g.num+(g.part?'ABC'[g.part-1]:'')+' '+hypot(g.p[0]+g.d[0]*g.l/2-a[0],-g.p[1]-g.d[1]*g.l/2-a[1]).toFixed(1)}).join('  '),'turns',q.plan.turns.map(t=>t[0]).join(' '))}
 }
+import {whole} from '../../content/distances'
+
+const turn=+(process.env.TURN??10),see=+(process.env.SEE??10)
+ const m=measured[d.id]??free,ring=drawnFor(d.id)!,why:Record<string,number>={},add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v},wide=(d.wide??3.6)/2,foot=wide+.8
+ for(const [x,y] of route){const free=inside(ring,x,-y);add('rail',40*step*max(0,m.rail-free));for(const [a,b,r] of ring.stands??[])add('stands',40*step*max(0,1.5+r-hypot(x-a,-y-b)))}
+ jumps.forEach((g,i)=>{
+   if(abs(k-own)<reach)continue
+   const x=route[k][0]-g.p[0],y=route[k][1]-g.p[1],u=max(0,abs(x*g.d[1]-y*g.d[0])-foot),w=x*g.d[0]+y*g.d[1],v=max(0,-w,w-g.l);add('blocked',22*step*max(0,1.45-hypot(u,v),3.1-hypot(x,y)))
+  }
+ })
+ if(!m.at.length){
+ }
+ // Nobody rides a whole circle to come to the next fence. Two turns that no longer fit side by side would.
+ at.forEach((k,i)=>{if(i)add('round',1.5*max(0,length(route.slice(at[i-1],k+1))-82))})
+ add('long',.05*c.len)
+}
+ const d=pick(id),m=measured[id]??free,ring=drawnFor(id)!,wild=!m.at.length;let s=seed*7919+17;const r=()=>{s=Math.imul(s^s>>>15,1|s);s^=s+Math.imul(s^s>>>7,61|s);return ((s^s>>>14)>>>0)/4294967296},n=()=>r()+r()+r()-1.5
+ }
+ const hands=()=>{for(let i=1;i<d.lines.length;i++){if(d.lines[i][0].bend){let b=1e12,h:1|-1=1;for(const s of [1,-1] as const){first.turns[i]=[25,s,s];const v=score(first);if(v<b){b=v;h=s}}first.turns[i]=[25,h,h];continue}
+  let b=1e12,h:[1|-1,1|-1]=[1,1];for(const s of [1,-1] as const)for(const e of [1,-1] as const){first.turns[i]=[8,s,e];const v=score(first);if(v<b){b=v;h=[s,e]}}first.turns[i]=[8,...h]}};if(m.hands)[...m.hands].forEach((q,i)=>{const h=q==='L'?1:-1,n=d.lines[i+1][0].bend,by=abs((first.at[i+1][2]-first.at[i][2]+540)%360-180)*PI/180;first.turns[i+1]=[n?min(78,max(10,(whole[n-1]-10.5)/max(.05,by))):11,h,h]});else if(!from){hands();hands()}
+ for(let t=0;t<tries;t++){
+  else if(a<.92&&i)q.room![i]=[min(9,max(3.2,q.room![i][0]+n()*1.5*z)),min(14,max(7,q.room![i][1]+n()*2*z))]
+  else if(i&&!from&&!m.hands)q.turns[i]=[q.turns[i][0],r()<.5?1:-1,r()<.5?1:-1]
+ }
+}
+}

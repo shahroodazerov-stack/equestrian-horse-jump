@@ -3,7 +3,7 @@
 // because the planting and the ways through the ring both ask.
 import {design} from './fence-style'
 import type {Course,Gate} from '../../content/courses'
-import {floorOf,inside} from '../../content/small'
+import {floorOf,open} from '../../content/small'
 const {hypot,atan2,min,max,abs,sin,PI}=Math
 // What stands there. `low` stays under the knee: it is the only one
 // that may reach in front of the poles.
@@ -37,6 +37,8 @@ const cut:Slot[][]=[
  [['mass',.48,.76,1.02,-.09],['bush',1.22,.68,1.08],['tall',1.52,-.36,1.22],['ball',.48,-.62,.96],['filler',1.68,.62,1.0],['low',-.20,.68,1,.08],['stems',1.02,-.64,1],['ball',.90,1.22,.60]],
  [['shrub',.46,.76,1.02],['bush',1.22,.66,1],['tall',1.56,-.32,1.22],['spill',.70,-.66,1,.06],['low',-.23,.62,.9,-.12],['filler',1.30,-.70,.96],['ball',.80,1.20,.64]]
 ]
+// Barcelona: at each foot one long tray of one colour, turned a little to the rider, a second of the same behind the wing, green at its side.
+const nursery=[31],beds:Slot[][]=(['mass','spill','shrub','stems'] as const).map((a,i):Slot[]=>[[a,.66,.72,1.24,.10-.06*i],['bush',1.52,.10-.12*i,1.04],[a,.74,-.70,1.10,-.08],['filler',1.42,.74,1.06],['filler',.30,-.62,.92],['tall',1.70,-.62,1.06],[a,1.62,.70,.86,.5]])
 // The grass shows are dressed by gardeners, not by a florist: at Aachen and Calgary one closed bank of flowers from the
 // upright outwards with shrubs over it, at St. Gallen a large bowl and little else, at Hickstead a few young firs.
 const banks:Slot[][]=[
@@ -54,30 +56,49 @@ const firs:Slot[][]=[
  [['tall',.62,-.18,1.04],['stems',.56,.70,1.02],['shrub',1.26,.44,1.10],['low',-.18,.66,.94],['bush',1.24,-.62,.98],['spill',1.70,.92,1,.20],['filler',.44,-.66,1]],
  [['shrub',.56,.64,1.06],['bush',1.30,.30,1.04],['low',-.19,.60,1.0],['tall',.66,-.70,1.06],['stems',1.50,-.62,1.10],['mass',1.10,1.0,1.0,.10],['filler',1.92,.10,.9]]
 ]
-const grounds:Partial<Record<number,Slot[][]>>={1:banks,2:banks,3:bowls,10:firs,14:banks,16:bowls}
+// The tour on sand: two or three great ferns at each wing that touch, flowers in the middle of them, and at one foot in three something higher.
+const sands:Slot[][]=[
+ [['bush',.62,.74,1.06],['shrub',1.42,.50,1.06],['stems',.60,-.68,1.06],['low',-.20,.62,.98,-.06],['filler',1.78,-.30,1.10],['mass',1.20,-.74,1,.08],['filler',1.96,.62,1]],
+ [['mass',.54,.76,1.04,.06],['bush',1.44,.58,1.02],['shrub',.58,-.68,1.06],['tall',1.52,-.46,1.0],['low',-.21,.64,.94,.08],['stems',1.86,.02,.94],['filler',1.06,-.80,1]],
+ [['shrub',.46,.74,1.08],['stems',1.14,.70,1.10],['bush',.70,-.76,.98],['filler',1.72,.48,1.16],['spill',1.52,-.60,1,-.10],['low',-.20,.62,.96,.10],['filler',1.30,.02,1]],
+ [['spill',.52,.76,1.04,-.05],['filler',1.24,.60,1.16],['stems',.52,-.66,1.04],['ball',1.34,-.58,1.05],['shrub',1.78,.40,1],['filler',.92,-.76,1.1]]
+]
+// Rio: palms at the outside, red leaves and ferns before them, and a pot of flowers where one looks first.
+const clubs:Slot[][]=[
+ [['tall',.60,.70,1.04],['bush',1.28,.66,1.0],['mass',1.44,-.34,1.02],['ball',.64,-.70,1.0],['low',-.20,.62,.95],['filler',1.92,.44,1.1]],
+ [['shrub',.56,.72,1.08],['shrub',1.16,.54,.94],['stems',1.60,.10,1.02],['bush',.62,-.72,1.04],['filler',1.24,-.64,1.16],['low',-.21,.64,1]],
+ [['mass',.58,.74,1.02,.05],['ball',1.22,.80,1.0],['tall',1.50,-.02,.94],['shrub',.60,-.70,1.0],['spill',1.26,-.74,.94],['filler',1.96,.60,1]],
+ [['stems',.50,.70,1.04],['mass',1.14,.62,1.0,-.10],['shrub',1.78,.20,1.04],['tall',.70,-.62,1.0],['filler',1.30,-.70,1.16],['low',-.20,.62,.94,.10]]
+]
+const grounds:Partial<Record<number,Slot[][]>>={1:banks,2:banks,3:bowls,10:firs,14:banks,16:bowls,19:sands,20:sands,21:sands,22:sands,23:clubs}
 // Before a pool there are no poles to look at, so the front corners carry it all.
 const water:Slot[]=[['spill',.62,.42,1,.10],['filler',.42,-.10,.94],['tall',1.06,-.34,.86],['stems',.62,-.74,.90],['filler',1.26,.34,.84],['filler',.46,-1.24,.92],['shrub',.96,-1.24,.72]]
+// In a ring half as wide as a field the track, or the way to another fence, often takes the ground of a whole group. There one or two small tubs
+// stand close under the wing.
+const small:Slot[]=[['filler',.44,.56,.86],['stems',.42,-.58,.84],['mass',.62,.60,.84,.05],['filler',.36,-.56,.80],['mass',.60,-.62,.80,-.05],['filler',.34,1.02,.76],['shrub',.42,-1.02,.76],['low',-.20,.60,.90]]
 const dice=(a:number,b:number,c:number)=>{const q=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return q-Math.floor(q)}
 // Metres ahead of a fence and to its right.
 export const across=(g:Gate,x:number,v:number):[number,number]=>{const a=x-g.p[0],b=v-g.p[1];return [a*g.d[0]+b*g.d[1],a*g.d[1]-b*g.d[0]]}
 export function feetOf(c:Course):Foot[]{
  const jumps=c.g.filter(g=>g.k===1||g.k===2),floor=floorOf(c),site=c.circuit?.site??0,out:Foot[]=[],set:Plant[]=[]
- const free=(g:Gate,x:number,v:number,r:number,low:boolean)=>inside(floor,x,-v)>r+.55
-  &&!c.route.some(p=>hypot(x-p[0],v-p[1])<r+(low?1.18:1.46))
+ const free=(g:Gate,x:number,v:number,r:number,low:boolean)=>open(floor,x,-v)>r+.55
+  &&!c.route.some(p=>hypot(x-p[0],v-p[1])<r+(low||floor.tight?1.18:1.46))
   &&!c.g.some(o=>{
    if(o===g)return false
    const [a,s]=across(o,x,v),wide=abs(s)-o.w/2,to=o.l??0
+   // In a narrow ring one fence stands before the next at five metres. What is no wider than its own wing takes nothing more from the way.
+   if(floor.tight&&o.k&&abs(across(g,x,v)[1])-g.w/2+r<1.2)return wide<1.9+r&&a>-1.3-r&&a<to+1.3+r
    // Its own wings and what stands at them, and the way to it and from it.
    return o.k?wide<1.9+r&&a>-1.3-r&&a<to+1.3+r||wide<.35+r&&a>-9&&a<to+7:wide<1.9+r&&a>-1.6-r&&a<1.6+r||wide<.4+r&&abs(a)<6
   })
   &&!set.some(o=>o.g!==g&&hypot(o.x-x,o.v-v)<r+reach[o.role]*o.size+.3)
- const plans=grounds[site]??(clips.includes(site)?cut:loose),many=plans.length
+ const plans=nursery.includes(site)?beds:grounds[site]??(clips.includes(site)?cut:loose),many=plans.length
  for(const g of jumps){
   const first=g.num===1&&g.part<2,sponsor=design(c,g)?.kind==='sign'||g===jumps[jumps.length-1],pool=g.k===2,own=g.num*5+site*3
   // The parts of a combination share one choice, and its later parts are thinner: there the eye wants poles.
   const big=!pool&&design(c,g)?.giant,plan=pool?water:plans[own%many],rich=first||sponsor?3:pool?1:g.part>1?0:1
   for(const side of [-1,1]){
-   const seed=own+g.part*.37+(side>0?.5:0),slots=pool?plan:side>0===(own%3>0)?plan:plans[(own+1+(g.num&1))%many],more=rich+(dice(seed,site,1)<.4?1:0)-(dice(seed,site,2)<.35?1:0),plants:Plant[]=[]
+   const seed=own+g.part*.37+(side>0?.5:0),slots=pool?nursery.includes(site)?beds[3]:plan:nursery.includes(site)||side>0===(own%3>0)?plan:plans[(own+1+(g.num&1))%many],more=rich+(dice(seed,site,1)<.4?1:0)-(dice(seed,site,2)<.35?1:0),plants:Plant[]=[]
    const put=([was,o,z,size,yaw=0]:Slot,i:number)=>{
     if(big&&was==='tall')return
     // One ball to a foot, never two beside each other.
@@ -89,6 +110,7 @@ export function feetOf(c:Course):Foot[]{
     if(role==='low')far=max(far,h+r-.44)
     // On the side with the number nothing hides it.
     if(side>0&&!pool&&far>1.05&&deep>-.1&&role!=='low'){if(role==='tall')deep=-.42;else if(role==='shrub'||role==='stems')deep=min(deep,-.95);else if(far>1.3)deep=max(deep,.86)}
+    if(big&&far<1.2&&abs(deep)<.37+r)deep=(deep<0?-1:1)*(.37+r)
     // What stands behind goes behind the back plane of a spread, or beside its cups.
     if(!pool&&g.l&&deep<-.5)deep-=g.l
     else if(!pool&&g.l&&deep<-.2)deep-=g.l*.45
@@ -99,7 +121,7 @@ export function feetOf(c:Course):Foot[]{
     const [x,v]=at(0);if(plants.some(p=>hypot(p.x-x,p.v-v)<.62*min(r+reach[p.role]*p.size,.6)))return
     plants.push({g,side,role,x,v,yaw:atan2(-g.d[0],g.d[1])+turn+(h?0:PI*2*q(5)),size:s,tone:q(6),out:far,z:deep})
    }
-   slots.slice(0,5+more).forEach(put)
+   slots.slice(0,5+more).forEach(put);if(floor.tight&&!pool&&plants.filter(p=>p.out+reach[p.role]*p.size<1.15).length<2)small.forEach((s,i)=>{if(plants.length<4)put(s,30+i)})
    // Along a spread stands one more, between the two planes.
    if(!pool&&g.l>.9&&side===(own%2?1:-1))put(['filler',.50,-g.l/2+.28,.92],19)
    if(!plants.length)continue

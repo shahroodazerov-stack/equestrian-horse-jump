@@ -3,7 +3,7 @@
 // barrel vaults of ribbed sheet, on the gate side the main stand with its flat roof on slim columns,
 // on the left the stand with navy girders, on the right the white one behind a lane of asphalt.
 import type {Corner} from '../../../content/small'
-import {floorOf} from '../../../content/small'
+import {floorAt} from '../../../content/small'
 import {drawn} from '../../flags'
 import {lamp} from '../../bulbs'
 import type {P3} from '../body'
@@ -205,7 +205,7 @@ function board(s:Stage,line:Line,screens:Built['screens']){
 }
 // ---- everything that lies or stands on the ground ----
 function ground(s:Stage,line:Line){
- const {k,end}=begin(spot(s,0,0,0),()=>1,15),{b,low}=k,f=floorOf(s.c),gate=f.gate,o=f.outline!,bend=[o[1],...o.slice(2,-1)]
+ const {k,end}=begin(spot(s,0,0,0),()=>1,15),{b,low}=k,f=floorAt(s.site),gate=f.gate,o=f.outline!,bend=[o[1],...o.slice(2,-1)]
  // Brick between the fence and the stands, asphalt on the right and behind the gate, gravel under the masts.
  pavement(k,[[-66.6,-44],[-61.2,-43],[-61.2,60.2],[62.2,60.2],[62.2,68.4],[-56,68.4],[-66.6,68.4]],'brick',brick,.015)
  laid(s,{kind:'gravel',tone:0x8d8a7e},[[[-90,-46],[-66,-44],[-60,-60],[-40,-76],[-14,-86],[14,-86],[40,-78],[62,-56],[70,-42],[96,-42],[96,-98],[70,-106],[20,-111],[-40,-119],[-86,-124]]],0.012);pavement(k,[[-90,68.4],[-56,68.4],[-56,110],[-90,110]],'concrete',0x75736c,.012)
@@ -291,7 +291,7 @@ function gardens(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['thing
  end();g.end(s.root);return things
 }
 export function* build(s:Stage):Generator<undefined,Built,undefined>{
- const o=floorOf(s.c).outline!,line=lineOf(o.slice(1,-1)),screens:NonNullable<Built['screens']>=[]
+ const o=floorAt(s.site).outline!,line=lineOf(o.slice(1,-1)),screens:NonNullable<Built['screens']>=[]
  ground(s,line);yield
  bow(s,line);yield
  main(s);yield

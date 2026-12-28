@@ -4,7 +4,7 @@
 // their balconies and the terrace, at the far end a stand under a roof, an open one and the Derby Bank, and all along
 // the left a white rail, parked cars, the road and the trade stands before the wood.
 import type {Corner} from '../../../content/small'
-import {floorOf} from '../../../content/small'
+import {floorAt} from '../../../content/small'
 import {drawn} from '../../flags'
 import type {Building} from '../../estate'
 import type {Plant} from '../../groves'
@@ -127,7 +127,7 @@ function judges(s:Stage){
 }
 // ---- the way in: two piers of stock brick, wrought iron between them, a ring of canvas round whoever comes through ----
 function gate(s:Stage){
- const {k,end}=works(s,151,[1024,1024]),{b,low,print,r}=k,g=floorOf(s.c).gate,z=60.7,B=paint('brick',stock),cap=paint('stone',0xb5a888),I=paint('steel',0x17191b),w=3.55
+ const {k,end}=works(s,151,[1024,1024]),{b,low,print,r}=k,g=floorAt(s.site).gate,z=60.7,B=paint('brick',stock),cap=paint('stone',0xb5a888),I=paint('steel',0x17191b),w=3.55
  for(const e of [-1,1]){const x=g+e*w;b.slab(B,x,2.35,z,1.05,4.7,1.05,'b');b.slab(cap,x,.25,z,1.2,.5,1.2,'b');b.slab(cap,x,4.8,z,1.34,.22,1.34,'');b.slab(cap,x,4.98,z,1.12,.16,1.12,'');b.turn(cap,x,z,[[.16,5.06],[.34,5.2],[.40,5.5],[.30,5.85],[.12,6.1],[0,6.2]],low?8:14)
   // Tall plates with the small names, as on every gate of this kind.
   const f=print.face('pier',96,340,(c,W,H)=>{c.fillStyle='#f3f3ef';c.fillRect(0,0,W,H);for(const [i,n] of mixed.slice(0,6).entries()){c.fillStyle=n.paper==='#f0f1ec'||n.paper==='#eef0ea'||n.paper==='#f0f1ee'?n.ink:n.paper;c.font='600 13px Archivo Variable,Archivo,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(n.name.split(/[ ,&]/)[0],W/2,30+i*54,W-10);c.fillRect(18,50+i*54,W-36,1)}});print.quad([x+.42,1.0,z-.55],[x-.42,1.0,z-.55],[x-.42,3.9,z-.55],[x+.42,3.9,z-.55],f)}
@@ -269,7 +269,7 @@ function field_(s:Stage,screens:NonNullable<Built['screens']>,wet:ReturnType<typ
  g.end(s.root);end('Field',true);return things
 }
 function* build(s:Stage):Generator<undefined,Built,undefined>{
- const screens:NonNullable<Built['screens']>=[],line=lineOf(floorOf(s.c).outline!,true)
+ const screens:NonNullable<Built['screens']>=[],line=lineOf(floorAt(s.site).outline!,true)
  {const {end}=begin(spot(s,0,0,0),()=>1,1);end()}
  edge(s,line);yield
  bent(s);yield

@@ -87,10 +87,13 @@ export const home:Wish={long:42,tight:d=>d<1?1/15:d<2.5?1/10:1/7.4,like:2.4,leas
 // In a narrow hall a finish may lie eleven metres before the boards. There he is taken back at
 // once and comes round in less than six metres.
 const short:Wish={...home,tight:d=>d<1?1/12:d<2?1/8:1/5.8,like:2,sharp:7.4/5.8}
+// Where even that ends at the boards, as on the quay at Monaco, he turns once more as soon as he trots, after ten metres.
+const snug:Wish={...short,tight:d=>d<1?1/12:d<2?1/8:d<10?1/5.8:1/4.4,like:1.8,sharp:7.4/4.4}
 // `wide` is what he may leave the way by, and `tight` says that it is the short one.
 export function after(free:Free,x:number,y:number,a:number,many=1,wide=0):{list:Way[],tight:boolean}{
  const near=(x:number,y:number)=>free(x,y)-wide,list=ways(near,x,y,a,home,many);if(list[0].room+wide>home.least)return {list,tight:false}
- const other=ways(near,x,y,a,short,many),tight=other[0].room>list[0].room;return {list:tight?other:list,tight}
+ const other=ways(near,x,y,a,short,many),tight=other[0].room>list[0].room,best=tight?other:list;if(best[0].room+wide>1.4)return {list:best,tight}
+ const last=ways(near,x,y,a,snug,many);return last[0].room>best[0].room?{list:last,tight:true}:{list:best,tight}
 }
 
 // --- The lane --------------------------------------------------------------------

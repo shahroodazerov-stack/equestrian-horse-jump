@@ -2,6 +2,7 @@
 // cut, turned, bent and laid here out of real surfaces, and end as one mesh
 // with one material, so that timber, brick, brass and canvas cost one draw.
 import * as T from 'three'
+import {stops} from '../../content/circuit'
 import {eased} from '../wear'
 import {lived,years} from './wear'
 import {fenceDepth,fenceFeet} from '../fence-depth'
@@ -52,13 +53,14 @@ export const loadCraft=()=>waiting??=Promise.all([sheet('arena/craft',true),shee
 export const faceOf=(s:Surface)=>({uniforms:sheets,layer:names.indexOf(s),size:surfaces[s][0],mean:surfaces[s].slice(2) as unknown as number[]})
 
 // Pictures of a place: tile panels, signs, cloth. Drawn once for each ring.
-const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:boolean)=>{
- const own={art:{value:art??null},soil:{value:new T.Color(soil)}}
+// `neat` is what a hall has in place of rain and mud: dry sand, wiped off every evening.
+const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:T.Color,low:boolean,neat:number)=>{
+ const own={art:{value:art??null},soil:{value:soil},neat:{value:neat}}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,sheets,own,{roomAir:air})
   s.vertexShader='attribute vec4 surf;attribute vec2 craft;varying vec2 vCraft;flat varying vec4 vSurf;varying vec3 vAt,vAtN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCraft=craft;vSurf=surf;vAt=position;vAtN=normal;')
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-   uniform sampler2DArray craftA,craftB;uniform vec3 soil;uniform vec4 roomAir;${art?'uniform sampler2D art;':''}
+   uniform sampler2DArray craftA,craftB;uniform vec3 soil;uniform float neat;uniform vec4 roomAir;${art?'uniform sampler2D art;':''}
    varying vec2 vCraft;flat varying vec4 vSurf;varying vec3 vAt,vAtN;
    float craftRough,pool_;vec2 craftBump,poolTilt=vec2(0.);vec3 poolU=vec3(0.),poolW=vec3(0.);
    vec2 knock_(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
@@ -120,14 +122,14 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.68,.63,.56)+soil*.06,dust*.5*(1.-clean));
     float mud=smoothstep(.44,.98,w.b*.62+w.g*.30+wide.b*.16+exp(-max(vAt.y,0.)*mix(9.5,4.2,used))*.66);
     // Soil runs off leaves, and what is left lies between them. Nothing splashes a curtain over the head of a horse, and a carpet is swept.
-    // What came from the laundry this morning has none of it.
-    float washed=layer==${CLOTH}.?.06+.94*smoothstep(0.,.015,used):1.;dust*=washed;mud*=washed;
+    // What came from the laundry or the paint shop this morning has none of it, but for the sand at its foot.
+    float washed=layer==${CLOTH}.||coat?.06+.94*smoothstep(0.,.015,used):1.;dust*=washed;mud*=coat?max(washed,.8*exp(-max(vAt.y,0.)*11.)):washed;
     mud*=(1.-clean)*(layer==${HEDGE}.?.30:layer==${CLOTH}.?smoothstep(2.6,1.1,vAt.y)*(1.-.82*up):1.);
     if(coat&&clean<.5){
      float px=length(step_)*.6;
      // A pole that comes down takes a chip with it, longer than high, to the wood or to the coat before.
      vec2 g=wuv*vec2(4.3,6.4)+7.3,c=floor(g),h=knock_(c),d=g-c-.5-(h-.5)*.5;float t=(h.x-.5)*1.3,one=fract(h.x*37.+h.y*17.),size=mix(.05,.24,one*one);d=vec2(d.x*cos(t)-d.y*sin(t),d.x*sin(t)+d.y*cos(t))*vec2(.50,1.7);
-     float hit=step(fract(one*7.3),.05+.62*used)*(1.-smoothstep(size*.72,size,length(d)+(w.r-.5)*.30+(w.b-.4)*.16))*smoothstep(.12,.34,vAt.y)*(1.-smoothstep(1.35,1.6,vAt.y));
+     float hit=step(fract(one*7.3),.05*washed+.62*used)*(1.-smoothstep(size*.72,size,length(d)+(w.r-.5)*.30+(w.b-.4)*.16))*smoothstep(.12,.34,vAt.y)*(1.-smoothstep(1.35,1.6,vAt.y));
      // Where it lay and slid the coat is rubbed thin along the grain.
      float rub=smoothstep(.54,.70,texture(craftB,vec3(wuv*vec2(.21,.83)+.71,${WEAR}.)).b*.72+w.r*.34)*used*(1.-up);
      vec3 under=fract(h.y*9.)>.55?vec3(.50,.49,.45):vec3(.33,.25,.165);
@@ -137,7 +139,7 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
      vec2 q=wuv*vec2(46.,31.),e=floor(q),k=knock_(e+3.7),o=q-e-.5-(k-.5)*.5;float drop=step(k.x*.96+.02,(exp(-max(vAt.y,0.)*8.5)-.055)*(.35+.9*used)*(.5+wide.b))*(1.-smoothstep(.16,.30,length(o*vec2(1.,.62))))*(1.-smoothstep(.006,.014,px));
      mud=max(mud,drop*1.2);
     }
-    diffuseColor.rgb=mix(diffuseColor.rgb,soil*(.72+.5*w.b),mud*.70);
+    mud*=neat;diffuseColor.rgb=mix(diffuseColor.rgb,soil*(.72+.5*w.b),mud*.70);
     craftRough=clamp(craftRough+(.28*max(dust,mud)*step(vSurf.z,.5)+.2*chip)*(1.-clean),.04,1.);
    }`}`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=craftRough;')
@@ -185,14 +187,16 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
  return m
 }
 const kept=new Map<string,T.MeshStandardMaterial>()
+// What splashes up at the foot of a fence has the colour of the footing of the place, where that is not a brown sand.
+const pale:Record<number,number>={6:0xc6b692,28:0xc9b896}
 // One material for a ring. The place in use keeps its own, the last one goes.
 export function craftMaterial(site:number,low:boolean,sand:boolean,art?:()=>T.Texture){
  const key=[site,low,sand,!!art].join()
  let m=kept.get(key)
  if(!m){
   for(const [k,old] of kept)if(parseInt(k)!==site){(old.userData.art as T.Texture|undefined)?.dispose();old.dispose();kept.delete(k)}
-  const map=art?.()
-  m=shader(new T.MeshStandardMaterial({vertexColors:true}),map,sand?0x9b7f5c:0x5c4a33,low)
+  const map=art?.(),{hall,footing}=stops[site]??{}
+  m=shader(new T.MeshStandardMaterial({vertexColors:true}),map,hall&&footing?new T.Color().setRGB(footing[0]/255,footing[1]/255,footing[2]/255,T.SRGBColorSpace).multiplyScalar(.62):new T.Color(sand?pale[site]??0x9b7f5c:0x5c4a33),low,hall?.30:1)
   m.name='Craft';m.userData.art=map;kept.set(key,m)
  }
  if(typeof fetch!=='undefined')loadCraft().catch(()=>{})

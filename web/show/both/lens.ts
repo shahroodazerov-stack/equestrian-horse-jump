@@ -32,7 +32,7 @@ export const pairAt=(b:Both,you:Round,rival:Round,k:number):[At,At]=>[you.film.b
 // Head on through a long lens. They are abreast, so the picture is as wide as two horses.
 function off(c:Course,b:Both,you:Round,rival:Round,p:Part):Lens{
  const e=b.mine[0],see=[0,.5,1].flatMap(u=>pairAt(b,you,rival,(e.down-e.lift)*u)),{shot,room}=head(c,b.gates[0],{lift:you.film.body(e.lift),land:you.film.body(e.down),see:[...see,...pairAt(b,you,rival,p.from)]})
- return {name:'off',room,eye:(_,m,h,aspect)=>{const at=shot.eye!(m,aspect,0).at,to=middle(m,h,mix(1.45,(m[1]+h[1])/2+.35,.6));return {at,to,fov:min(40,max(9,fit(at,to,[m,h],aspect,3.4,1.3))),open:.02}}}
+ return {name:'off',room,eye:(_,m,h,aspect)=>{const at=shot.eye!(m,aspect,0).at,to=middle(m,h,mix(1.45,(m[1]+h[1])/2+.35,.6));return {at,to,fov:min(aspect<1?66:44,max(9,fit(at,to,[m,h],aspect,3.4,1.3))),open:.02}}}
 }
 // From a crane, or from the rope across the ring where there is a roof: so high that the two lines lie beside
 // each other on the sand, and so that the one before is before in the picture too.

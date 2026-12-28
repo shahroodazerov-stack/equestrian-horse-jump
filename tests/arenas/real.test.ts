@@ -8,7 +8,8 @@ import {floorAt,inside,roomAt,standing} from '../../content/small'
 import {loadSkies} from '../../web/sky-atlas'
 await Promise.all([backlot(),loadSkies()])
 const {venue}=await import('../../web/venue'),{Print}=await import('../../web/arena/parts')
-const only=process.argv[2]?.split(',').map(Number),{max,min}=Math
+// The six great rings on grass. The others have tests of their own.
+const only=process.argv[2]?.split(',').map(Number)??[1,2,3,10,14,16],{max,min}=Math
 
 // A pond, a bank or old trees stay where they are: the builder of the course goes round them.
 for(const site of stops.keys()){
@@ -22,8 +23,7 @@ for(const site of stops.keys()){
 }
 let n=0
 for(const site of stops.keys()){
- // Only the fields: a hall has walls of its own and tests of its own.
- if(!stops[site].real||!floorAt(site).outline||only&&!only.includes(site))continue
+ if(!stops[site].real||!floorAt(site).outline||!only.includes(site))continue
  const f=floorAt(site),at=stops[site].name,sc=new T.Scene();venue(sc,visit(coursesAt(site)[0],site,0,stops[site].sand),true,false);sc.updateMatrixWorld(true)
  // Everything that is a metre high and more keeps off the lawn, two metres inside the rail.
  const wrong=new Map<string,[number,number]>(),things=(sc.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[];let triangles=0
@@ -41,4 +41,4 @@ for(const site of stops.keys()){
  for(const o of things)assert(inside(f,o.x,o.z)-o.r>-.5,`${at}: something grows in the rail at ${o.x.toFixed(1)}, ${o.z.toFixed(1)}`)
  n++
 }
-assert(n>0||only);console.log(`${n} real rings are closed, and their courses go round what stands in them`)
+assert(n>0);console.log(`${n} real rings are closed, and their courses go round what stands in them`)

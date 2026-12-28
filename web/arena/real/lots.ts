@@ -32,7 +32,10 @@ export type WestForm=
  'surf'|    // three waves that fall away from the poles
  'fin'|     // a dark box with a quarter of a white disc on it
  'knight'|  // the head and the neck of a horse, sawn out of one board
- 'lattice'  // squares within squares, cut through one board
+ 'lattice'| // squares within squares, cut through one board
+ 'letter'|  // N on the left, Y on the right, sawn out and bolted into a white frame
+ 'house'|   // the front of a brick house in Chelsea with its cornice and what climbs up it
+ 'cab'      // three yellow cabs, one on top of the other
 export type Lot={wing:Form,body:number,edge:number,ink?:number,
  // What the name is painted on where that is not the body, how many sides a pillar has, light and dark the other way round.
  paper?:number,sides?:number,turned?:boolean,
@@ -70,11 +73,11 @@ export const lorries:Record<number,readonly Lot[]>={...grass,
   {wing:'disc',body:0x17233f,edge:0xf3f4f3,ink:0xf3f4f3,name:'Holloway & Stern',mark:2,face:1,poles:[0xf4f4f1,0x17233f],lay:209},
   {wing:'head',body:0xf5f5f3,edge:0xd8263a,ink:0xd8263a,name:'NEW YORK',face:0,poles:[0xf5f5f3,0xd8263a],lay:113},
   {wing:'fret',body:0x74c9bd,edge:0x74c9bd,ink:0xf6f7f4,name:'Buttermilk Ferry Co.',poles:[0xf4f3ee,0x1c1e21,0x74c9bd],lay:211},
-  {wing:'slats',body:0x1c1e21,edge:0xf3f3f0,name:'Schaefer & Wong',poles:[0xf3f3f0,0x1c1e21],lay:109},
+  {wing:'house',body:0x8a4433,edge:0x23262b,ink:0xf3efe6,name:'Schaefer & Wong',poles:[0xf4f4f0,0x4f8f3c,0x1f3d2a],lay:209},
   {wing:'gate',body:0xe52a86,edge:0xe52a86,ink:0xf7f3ee,name:'Tompkins Stables',poles:[0xf5f4f0,0xe52a86],lay:113},
-  {wing:'disc',body:0x17233f,edge:0xf3f4f3,ink:0xf3f4f3,name:'Holloway & Stern',mark:2,face:1,poles:[0x17233f,0xf4f4f1],lay:209},
+  {wing:'letter',body:0x3b3e42,edge:0xf3f4f2,ink:0x2e3134,name:'GOVERNORS ISLAND',face:0,poles:[0xf4f4f1,0xe4e6e5],lay:103},
   {wing:'plank',body:0x1b1d21,edge:0x33363c,ink:0xe9e4d6,name:'DELUCA IRON WORKS',face:0,poles:[0x1b1d21,0xf3f3f0],lay:111},
-  {wing:'gate',body:0xf0f1ee,edge:0xf0f1ee,ink:0x3a6fb4,name:'Tompkins Stables',poles:[0xf3f3f0,0x3a6fb4],lay:113}],
+  {wing:'cab',body:0xf2c21a,edge:0x1d1f22,ink:0x1d1f22,name:'Buttermilk Ferry Co.',poles:[0xf2c21a,0xf6f3e4],lay:109}],
  // Miami Beach, 2024 and 2026: the white boards with a dial, leaves in green and gold, a sawn board in turquoise and one in
  // pink, blue waves, the dark boxes with a white fin, white heads of horses, laths in black with silver poles.
  20:[

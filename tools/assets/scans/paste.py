@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image
 from scipy import ndimage as nd
 root=Path(__file__).resolve().parents[3]
-names='box olive geranium rose trail lavender fir pine fern bamboo strap grass dune reed broad croton jungle oleander citrus berry pad holly rhodo grape moss ivy vine cypress feather plume frond geraniums hydrangeas roses daisies cornflowers bracts oleanders lavenders foxgloves agapanthus marigolds dahlias hibiscus paws heliconia lotus thrift edelweiss gentians lantana rhodos parsley lilacs poppies floretA floretB floretC bigleaf oldleaf hosta petunias cyclamen heather'.split()
+names='box olive geranium rose trail lavender fir pine fern bamboo strap grass dune reed broad croton jungle oleander citrus boston pad holly rhodo grape moss ivy vine cypress feather plume frond geraniums hydrangeas roses daisies cornflowers bracts oleanders lavenders foxgloves agapanthus marigolds dahlias hibiscus paws heliconia lotus thrift edelweiss gentians lantana rhodos parsley lilacs poppies floretA floretB floretC bigleaf oldleaf hosta petunias cyclamen heather'.split()
 twigs='oliveT oliveS limeT limeS birchT birchS bayT roseT firT firS pineT padT cypressT bambooT boxT boxS'.split()
 # Heads: picture, middle and reach in the cell, a turn in degrees. Later ones lie on top.
 heads={

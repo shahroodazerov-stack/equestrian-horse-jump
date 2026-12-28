@@ -4,7 +4,9 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {stops,tracks,visit} from '../../content/circuit'
-import {asHarmonics,bridgeAxis,finalLight,nightfall} from '../../web/light/nightfall'
+import type {Show} from '../../web/arena/real/rig'
+import {asHarmonics,bridgeAxis,finalLight} from '../../web/light/nightfall'
+import {venueLight} from '../../web/venue/light'
 import {turfAt} from '../../web/nature/show-turf'
 import {turfTone} from '../../web/light/places'
 import {ringOf,toneOf} from '../../tools/light/ground-tone'
@@ -13,8 +15,8 @@ import {ringOf,toneOf} from '../../tools/light/ground-tone'
 // a daylight ring needs the text for the clouds in them from the start, or fences and houses burn pink there.
 {
  assert.ok(!T.ShaderChunk.lights_fragment_begin.includes('cloudShade'),'nobody has changed the shaders yet')
- const site=stops.findIndex(s=>s.scene==='hall'),sc=new T.Scene(),key=new T.DirectionalLight(),rim=new T.DirectionalLight();sc.add(key,key.target,rim,new T.HemisphereLight())
- nightfall(sc,visit(tracks[0],site,0,true),key,rim)
+ const site=stops.findIndex(s=>s.hall==='palexpo'),show:Show={lamps:[],ground:.5,key:{from:[0,1,0],power:1},fill:{sky:0xffffff,ground:0x808080,power:.2},exposure:1}
+ venueLight(new T.Scene(),visit(tracks[0],site,0,true),{show,low:true,rich:false} as never)
  assert.ok(T.ShaderChunk.lights_fragment_begin.includes('cloudShade'),'the shaders of the hall know the clouds of the next place')
  // The hall writes its soft light as harmonics, because eyes see nothing else. A floor, a wall and a
  // ceiling get from them what the hemisphere gave: the light of the lamps on the sand comes from below.

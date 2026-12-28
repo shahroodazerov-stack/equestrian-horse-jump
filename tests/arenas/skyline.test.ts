@@ -64,7 +64,7 @@ for(const [x,y,z,,dx,,dz] of river.movers)if(y<20)for(let u=0;u<=1;u+=.02){const
 // --- The same each time, and only here ----------------------------------------------
 const again=plan(false);for(const n of ['p','n','at','tint','kind','i'] as const)assert.deepEqual(again[n],k[n],n)
 assert.deepEqual(again.lamps,k.lamps);assert.deepEqual(again.movers,k.movers);assert.deepEqual(again.steam,k.steam)
-assert.deepEqual(Object.keys(settings).filter(n=>settings[n].land?.city).sort(),['doha','mexico','miami','newyork','shanghai','sydney'])
+assert.deepEqual(Object.keys(settings).filter(n=>settings[n].land?.city).sort(),['mexico','miami','newyork','shanghai','sydney'])
 const far=(JSON.parse(readFileSync('public/places/newyork.json','utf8')) as {far:never[]}).far
 assert(far.every(b=>settings.newyork.land!.town!(b,true)===undefined),'the surveyed boxes are gone')
 console.log(`skyline ok: ${k.feet.length} buildings, ${Math.round(tris/1000)} k triangles, ${Math.round(small.i.length/3000)} k on Performance, ${k.lamps.length} lamps. Shanghai: ${river.feet.length}, ${Math.round(river.i.length/3000)} k and ${Math.round(smallRiver.i.length/3000)} k`)

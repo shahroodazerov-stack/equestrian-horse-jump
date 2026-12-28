@@ -3,9 +3,9 @@
 import {counted,tr} from '../../content/text'
 import type {Evening} from '../evening'
 import {compare,type Line} from '../show'
-import {board,clockCourse,nextPlace} from './clock'
+import {board,clockCourse,nextPlace,places} from './clock'
 import {ordinal} from './finish-words'
-const hall=5
+const hall=places[0].site
 // The short course that comes after Paris, and the time of a rider on its board.
 export const nextShow=nextPlace(hall)
 export const timeThere=(name:string)=>board(clockCourse(0,nextShow)).find(q=>q.name===name)?.time

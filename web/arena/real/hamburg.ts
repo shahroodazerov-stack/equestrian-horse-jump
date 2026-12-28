@@ -5,7 +5,7 @@
 // arch between them through which every horse comes in.
 import * as T from 'three'
 import type {Corner} from '../../../content/small'
-import {floorOf} from '../../../content/small'
+import {floorAt} from '../../../content/small'
 import {drawn} from '../../flags'
 import type {Building} from '../../estate'
 import type {Plant} from '../../groves'
@@ -73,7 +73,7 @@ function stand(s:Stage){
 }
 // ---- behind the start: two wings of boards, white above and dark grey below, and the arch between them ----
 function gatehouse(s:Stage){
- const {k,end}=works(s,223,[1024,512]),{b,low,print,r}=k,g=floorOf(s.c).gate,W=paint('timber',white),B=paint('timber',brown),trim=paint('timber',0xf6f5f0),sheet_=[0x5a6066,0x62686e,0x545a60].map(c=>paint('sheet',c)),bed=garden(s.site,low,31)
+ const {k,end}=works(s,223,[1024,512]),{b,low,print,r}=k,g=floorAt(s.site).gate,W=paint('timber',white),B=paint('timber',brown),trim=paint('timber',0xf6f5f0),sheet_=[0x5a6066,0x62686e,0x545a60].map(c=>paint('sheet',c)),bed=garden(s.site,low,31)
  for(const [xc,D] of [[-13.2,16],[1.6,16]] as const){
   const hw=4.05,f=new Face(b,xc,0,61.4,PI),v1=2.75,v2=5.5,sides=[[f,hw,D],[f.turned(hw,0,-D/2,PI/2),D/2,2*hw],[f.turned(-hw,0,-D/2,-PI/2),D/2,2*hw],[f.turned(0,0,-D,PI),hw,D]] as const
   for(const [i,[q,l]] of sides.entries()){
@@ -163,7 +163,7 @@ function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
  // Before the stand a walk of grey stones. Whoever has no seat sits on a bench at the rail or stands behind it.
  pavement(k,[[-53.3,41],[-53.3,-79],[-64.6,-79],[-62.8,-50],[-59.4,0],[-56.5,41]],'stone',0xaeaaa0,.02);{const m=paint('timber',0x7c6a52);b.slab(m,-54.45,.42,-17,.3,.05,112,'');for(let z=-72;z<39;z+=low?7:2.8)b.slab(m,-54.45,.2,z,.22,.4,.06,'tb');for(let i=0;i<(low?60:205);i++){const z=-72.5+i*(low?1.86:.545);if(r()<.90)k.person(-54.42,0,z,true,PI/2+(r()-.5)*.4)}for(let i=0;i<(low?46:235);i++)k.person(-55.35-1.9*r()**1.6,0,-73+111*r(),false,PI/2+(r()-.5)*.9)}
  // How far a point lies outside the rail.
- const out=(()=>{const p=floorOf(s.c).outline!;return (x:number,z:number)=>{let best=1e9;for(let i=0;i+1<p.length;i++){const [a,c]=p[i],[d,e]=p[i+1],l=(d-a)**2+(e-c)**2||1,t=max(0,min(1,((x-a)*(d-a)+(z-c)*(e-c))/l));best=min(best,hypot(x-a-t*(d-a),z-c-t*(e-c)))}return best}})(),within=(x:number,z:number)=>x>-53&&x<43&&z<60.6&&z>-82&&!(x<-38&&z>38&&(x+38)*-1>(60.6-z)*.72+.0&&hypot(x+38,z-46)>14.6)
+ const out=(()=>{const p=floorAt(s.site).outline!;return (x:number,z:number)=>{let best=1e9;for(let i=0;i+1<p.length;i++){const [a,c]=p[i],[d,e]=p[i+1],l=(d-a)**2+(e-c)**2||1,t=max(0,min(1,((x-a)*(d-a)+(z-c)*(e-c))/l));best=min(best,hypot(x-a-t*(d-a),z-c-t*(e-c)))}return best}})(),within=(x:number,z:number)=>x>-53&&x<43&&z<60.6&&z>-82&&!(x<-38&&z>38&&(x+38)*-1>(60.6-z)*.72+.0&&hypot(x+38,z-46)>14.6)
  // Behind the start on the left: steps of earth and turf that go round the corner, held by old planks.
  const steps_=(d:number)=>{const j=floor((d-3)/1.45);return d<3?0:min(9,j+1)*.31*(1)+.0},cornerH=(x:number,z:number)=>{const d=out(x,z);return within(x,z)?-.06:min(3.1,max(0,(d-2.6)/1.45*.31))*ease(38.5,43,z)*ease(-18.4,-21.5,x)*(1-ease(19,26,d))-.06}
  mound(s.root,lawn,{x0:-74,x1:-18,z0:38,z1:88,nx:low?30:62,nz:low?26:56,h:cornerH,name:'Steps of turf'});void steps_
@@ -202,7 +202,7 @@ function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
  end('Ring edge')
 }
 function* build(s:Stage):Generator<undefined,Built,undefined>{
- const screens:NonNullable<Built['screens']>=[],line=lineOf(floorOf(s.c).outline!,true)
+ const screens:NonNullable<Built['screens']>=[],line=lineOf(floorAt(s.site).outline!,true)
  edge(s,line,screens);yield
  stand(s);yield
  gatehouse(s);yield

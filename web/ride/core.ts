@@ -5,7 +5,7 @@ import {hash,type Controls,type RideEvent} from '../sim'
 import {fordsOf,type Course} from '../../content/courses'
 import {inWater} from '../../content/country'
 import {bed} from '../../content/going'
-import {boxed,floorOf} from '../../content/small'
+import {boxed,floorOf,rimOf} from '../../content/small'
 import {calls,causes,stateSize,type Jump} from '../../content/ride-events'
 import {floorsOf,gatesOf,gateWords} from '../physics/over'
 import {neutral,type Traits,type Training} from '../../content/horse'
@@ -112,13 +112,14 @@ export class Core{
   if(this.version>=30&&o.nature)settings[36]=o.nature
   // What his riders have taught him, from -1 to 1 each: pace, leg, hand and turn, and fifth, 0 to 1, whether he expects to be kicked. See `Taught` in sim/ride34.cpp.
   if(this.version>=34&&o.taught)settings.set(o.taught,37)
-  // Where the rail stands. Only a course that was drawn for the small ring is ridden in it:
+  let rim:Things=[]
+  // Where the rail stands, and posts along it where the ring is no rectangle. Only a course that was drawn for the small ring is ridden in it:
   // in an older one the fences would stand outside. The lap of honour has its start and finish nowhere, and
   // in a ring in its real size it goes along the true rail.
   if(this.version>=30&&(c.mode===0||c.mode===3)){
-   const f=floorOf(c);if(c.g.every(g=>f.outline&&g.p[1]>=nowhere||Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south))settings.set([boxed(f.half),boxed(f.north)],30)
+   const f=floorOf(c);if(c.g.every(g=>f.outline&&g.p[1]>=nowhere||Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south)){settings.set([boxed(f.half),boxed(f.north)],30);if(this.version>=34)rim=rimOf(f)}
   }
-  const things=this.version>=24?o.things??[]:[]
+  const things=this.version>=24?[...o.things??[],...rim]:[]
   if(things.length){
    const room=this.a.sim_things_room();if(things.length>room)throw Error('Too much stands in the ring')
    new Float32Array(this.mem,this.a.sim_things(),things.length*4).set(things.flatMap(t=>[...t,0]));settings[29]=things.length

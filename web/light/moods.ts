@@ -89,8 +89,10 @@ export const inDaylight={aim:[.31,.77] as [number,number],fill:.4,toe:2.8,contra
 // And under lamps in a hall. Out of doors half of a night is black sky, and that stays black. Photographs of rings in Geneva and Stuttgart have their darkest tenth at 13 to 17 of 255 and the brightest
 // hundredth at 234 to 248: the stands are dark but one sees into them, and rails and sand are white. Ours stood at 4 and
 // at 198, with the iris a third of a stop too far shut.
-export const underMasts={toe:2.1,white:.82}
 export const underLamps={aim:[.55,.85] as [number,number],toe:1.9,white:.88}
+// Out of doors at night, beside photographs of a floodlit evening in Aachen: their brightest hundredth stands at 239 and 247 and their
+// darkest twentieth at 7 and 23. Ours stood at 180 and at 3, so white rails were grey. The meter stays as it is, for the sky is black.
+export const underMasts={toe:2.1,white:.82}
 // A roof of glass, a wood and a grey sky have the same day. After dark the lamps have rows of their own.
 const byDay=(c:Course,name:MoodName)=>!c.night&&!c.circuit?.floodlights&&!['blue','lamps','final','barn'].includes(name)
 // In 2,400 photographs of five shows the leaves of the trees have a lightness of 30 to 35 in the middle, 15 to 20 in the

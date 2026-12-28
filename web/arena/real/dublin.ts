@@ -4,7 +4,7 @@
 // the long pavilion, the clock tower and the bar, then the flags of the nations before an old stone wall, and at the
 // far end the judges' stand with the red roof. The place is turned: the riders come in beside the clock tower.
 import type {Corner} from '../../../content/small'
-import {floorOf} from '../../../content/small'
+import {floorAt} from '../../../content/small'
 import {drawn} from '../../flags'
 import type {Plant} from '../../groves'
 import type {Setting} from '../places'
@@ -145,7 +145,7 @@ function gateside(s:Stage,screens:NonNullable<Built['screens']>){
   for(let i=0;i<(low?14:36);i++){const u=-long/2+1.8+(long-3.6)*((i*.618)%1),o=-wide/2+2.4+(wide-4.4)*((i*.381)%1),p=f.at(u,0,o);T.push(p);for(let j=0;j<4;j++){const a=j*PI/2+i,q=f.at(u+.92*cos(a),0,o+.92*sin(a));C.push([q[0],q[1],q[2],atan2(p[0]-q[0],p[2]-q[2])]);if(r()<.8)k.person(q[0],q[1],q[2],true,r()<.6?yaw+(r()-.5):atan2(p[0]-q[0],p[2]-q[2]))}}
   for(let i=0;i<(low?10:34);i++)k.person(...f.at(-long/2+1+(long-2)*r(),0,wide/2-.6-.8*r()),false,yaw+(r()-.5)*.8);table(s,T);chair(s,C)}
  // The way in: two dark posts with a beam, sand on the grass, white boards behind and a bend in the path.
- const f=floorOf(s.c),g=f.gate;for(const e of [-1,1])b.slab(paint('steel',0x2c3a40),g+e*2.35,2.35,60.3,.36,4.7,.36,'b');b.slab(paint('steel',0x2c3a40),g,4.6,60.3,5.1,.46,.4,'');{const t=print.face('gate',384,34,words('RDS  MAIN ARENA','#2c3a40','#dfe4e2','600',.6));print.quad([g+2.1,4.42,60.09],[g-2.1,4.42,60.09],[g-2.1,4.79,60.09],[g+2.1,4.79,60.09],t)}
+ const f=floorAt(s.site),g=f.gate;for(const e of [-1,1])b.slab(paint('steel',0x2c3a40),g+e*2.35,2.35,60.3,.36,4.7,.36,'b');b.slab(paint('steel',0x2c3a40),g,4.6,60.3,5.1,.46,.4,'');{const t=print.face('gate',384,34,words('RDS  MAIN ARENA','#2c3a40','#dfe4e2','600',.6));print.quad([g+2.1,4.42,60.09],[g-2.1,4.42,60.09],[g-2.1,4.79,60.09],[g+2.1,4.79,60.09],t)}
  pavement(k,[[g-2.4,59.2],[g+2.4,59.2],[g+3.2,66],[g+9,74],[g+9,90],[g+2,90],[g+2,77],[g-3.2,68]],'render',0xb08a5e,.012)
  for(const [a,c,h] of [[[g+4.4,64],[g+12,66],2.1],[[g-3.6,66],[g-3.6,71],2.1],[[g+1,74.5],[g-4,71.6],2.1]] as [Corner,Corner,number][]){const L=hypot(c[0]-a[0],c[1]-a[1]);b.bar(W,[a[0],h/2,a[1]],[c[0],h/2,c[1]],.1,h,false);for(let i=0;i<=L/2;i++){const t=min(1,i*2/L);b.slab(W,a[0]+(c[0]-a[0])*t,h/2+.05,a[1]+(c[1]-a[1])*t,.16,h+.1,.16,'b')}}
  // Between the gate and the tower a pergola, and the board with the times above it.
@@ -223,7 +223,7 @@ function town(s:Stage){
 }
 // ---- the edge of the lawn: boards, clipped hedges behind them, white gates, tarmac ----
 function edge(s:Stage,line:Line){
- const {k,end}=works(s,117,[2048,1024]),{b,low}=k,g=garden(s.site,low,5),f=floorOf(s.c),N=(x:number,z:number)=>nearest(line,x,z),on=(a:number,c:number,list:readonly Sponsor[],each=3.3,o:Record<string,unknown>={})=>hoarding(k,line,{from:min(a,c),to:max(a,c),d:.30,y:.12,h:.86,each,list,scale:.95,key:'e',...o})
+ const {k,end}=works(s,117,[2048,1024]),{b,low}=k,g=garden(s.site,low,5),f=floorAt(s.site),N=(x:number,z:number)=>nearest(line,x,z),on=(a:number,c:number,list:readonly Sponsor[],each=3.3,o:Record<string,unknown>={})=>hoarding(k,line,{from:min(a,c),to:max(a,c),d:.30,y:.12,h:.86,each,list,scale:.95,key:'e',...o})
  const side=(z0:number,z1:number,left:boolean,d:number,w:number,h:number)=>{const n=max(1,round(abs(z1-z0)/(low?14:7)));for(let i=0;i<n;i++){const a=line.at(N(left?-36:40.4,z0+(z1-z0)*i/n),d),c=line.at(N(left?-36:40.4,z0+(z1-z0)*(i+1)/n),d);g.hedge([a[0],a[2]],[c[0],c[2]],w,h,{piece:low?8:3.5})}}
  // Before the Grandstand a hedge as high as the boards; green and gold before the box, the rest by turns. Two white gates.
  side(29,-20,true,.95,1.1,1.02);side(-24,-66,true,.95,1.1,1.02);side(-70,-125,true,.95,1.1,1.02)
@@ -270,7 +270,7 @@ function lawn(s:Stage):NonNullable<Built['things']>{
  g.end(s.root);end('Ring dress',true);void hypot;void sqrt;void floor;return things
 }
 function* build(s:Stage):Generator<undefined,Built,undefined>{
- const screens:NonNullable<Built['screens']>=[],line=lineOf(floorOf(s.c).outline!,true)
+ const screens:NonNullable<Built['screens']>=[],line=lineOf(floorAt(s.site).outline!,true)
  {const {end}=begin(spot(s,0,0,0),()=>1,1);end()}
  edge(s,line);yield
  anglesea(s);yield

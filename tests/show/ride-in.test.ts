@@ -3,8 +3,8 @@
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {isDrawn} from '../../content/drawn'
-import {floorOf} from '../../content/small'
 import {coursesAt,formerly,stops,visit} from '../../content/circuit'
+import {floorOf,inside} from '../../content/small'
 import {neutral} from '../../content/horse'
 import {coreFile,newest} from '../../web/riding-core'
 import {entryOf} from '../../web/arena/entry'
@@ -24,7 +24,8 @@ for(const site of stops.keys())for(const [k,plain] of [...formerly(site),...cour
  assert.ok(was+far<-66&&was+far>-76,`${where}: he begins at ${was.toFixed(1)}`)
  while(r.ticks<(lasts+far/3.1)*120){
   r.tick(e=>heard.push(e.type))
-  const s=r.sample(1);assert.ok(s[2]>=was-.01&&s[2]-was<.05,`${where}: a jump of ${(s[2]-was).toFixed(2)} m`);was=s[2]
+  // Out of the bow he may drift back towards the gate by a finger or two.
+  const s=r.sample(1);assert.ok(s[2]>=was-.03&&s[2]-was<.05,`${where}: a jump of ${(s[2]-was).toFixed(2)} m`);was=s[2]
   // Between the posts of the gate, whose opening is 5.4 m wide.
   if(s[2]<-58.6)assert.ok(Math.abs(s[1]-entryOf(c))<.8,`${where}: beside the gate`)
   // After the lane another lens has him: no tree and no post of the start line stands before him.
@@ -32,14 +33,15 @@ for(const site of stops.keys())for(const [k,plain] of [...formerly(site),...cour
   if(r.ticks%30===0&&s[2]>-76){const to=[s[1],1.4,-s[2]] as [number,number,number];if(Math.min(sight(c,at,to),open(c,at,to))<0)blocked++}
  }
  const s=r.sample(1),by=c.spawn[0]-entryOf(c)
- if(Math.abs(by)<3&&c.spawn[1]<-46){
+ if(Math.abs(by)<3&&c.spawn[1]<-40){
   off=Math.max(off,Math.hypot(s[1]-c.spawn[0],s[2]-c.spawn[1]))
   // On his own feet he comes to a halt in three steps and not at once.
   assert.ok(s[4]<(which===2?1:.4),`${where}: he still goes ${s[4].toFixed(1)} m/s`);stopped++
  }else{
   // On his way to the start line, inside the boards.
   assert.ok(s[4]>2&&s[2]>-58.6&&Math.abs(s[1])<floorOf(c).half-.3,`${where}: at ${s[1].toFixed(1)}, ${s[2].toFixed(1)} with ${s[4].toFixed(1)} m/s`)
-  assert.ok((s[1]-entryOf(c))*by>-.3,`${where}: he turns away from the start`)
+  // In a hall he goes where there is room.
+  if(floorOf(c).outline)assert.ok(inside(floorOf(c),s[1],-s[2])>1,`${where}: beside the boards`);else assert.ok((s[1]-entryOf(c))*by>-.3,`${where}: he turns away from the start`)
  }
  assert.ok(heard.filter(t=>t===1).length>30&&heard.every(t=>[1,13].includes(t)),`${where}: ${heard.filter(t=>t!==1)}`)
  assert.equal(JSON.stringify(c),fences);if(blocked>2)hidden++

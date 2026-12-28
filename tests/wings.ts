@@ -8,12 +8,14 @@ import * as T from 'three'
 import {coursesAt,groundsAt,stops,tracks,visit} from '../content/circuit'
 import {intro,gate} from '../content/courses'
 import {bake,group,withDetail} from '../web/mesh'
-import {design} from '../web/arena/fences'
+import {design,placeFiller} from '../web/arena/fences'
 import {identities,identity} from '../web/arena/identity'
 import {borders} from '../web/borders'
+import {gears} from '../web/arena/real/gears'
 import {lorries} from '../web/arena/real/lots'
 import {decorateWing,filler,marker,wingStyle} from '../web/wings'
 import {aqueductPanel,coping} from '../web/aqueduct'
+import {flagUp,shows} from '../web/arena/real/jumps'
 import {fall,polePose} from '../web/impacts'
 await backlot()
 // Athens has a design of its own for almost every fence. They were made for the courses it had
@@ -42,11 +44,11 @@ const check=(root:T.Group,fn:(x:number,y:number,z:number)=>void)=>{
 }
 assert.equal(wingStyle(intro,gate([0,0],[0,1])),'')
 assert.equal(wingStyle({...intro,mode:2},intro.g[1]),'')
-// The wings of the real shows are pictures, some of them a metre and a half wide.
+// The wings of the real shows are pictures, some of them a metre and a half wide, and so are those built after photographs of one show.
 for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(const sand of [false,true]){
  const c=visit(track,site,0,sand),source=JSON.stringify(c)
  const first=c.g.find(g=>g.k===1)!
- assert.equal(wingStyle(c,first),identity(site).fence,stop.city)
+ gears[site]?assert.match(wingStyle(c,first),new RegExp(`^gear-${site}-`)):assert.equal(wingStyle(c,first),identity(site).fence,stop.city)
  for(const g of c.g){
   const style=wingStyle(c,g)
   if(g.k!==1)assert.equal(style,'')
@@ -66,17 +68,17 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
     bake(p,true)
     const n=check(local,(x,y)=>{
      const outside=x*side-g.w/2
-     assert.ok(outside>.022&&outside<(lorries[site]?1.52:own?1.265:1.2),key+' wing horizontal '+outside)
-     assert.ok(y>=-.001&&y<h+(own&&outside>.57?.75:.045),key+' wing vertical '+y+' at '+outside)
+     assert.ok(outside>.022&&outside<(shows[site]?1.6:lorries[site]?1.52:own?1.265:1.2),key+' wing horizontal '+outside)
+     assert.ok(y>=-.001&&y<h+(own&&outside>.57?.75:.045+(own?flagUp(own):0)),key+' wing vertical '+y+' at '+outside)
     })
     assert.ok(n>50,key+' missing wing')
     wings++
    }
    const bar=new T.Group()
-   filler(bar,g,style,low)
+   if(own?.gear)placeFiller(bar,own,g.w,low);else filler(bar,g,style,low)
    const top=g.h-(g.l?.11:0)
    const n=check(bar,(x,y)=>{
-    assert.ok(Math.abs(x)<g.w/2+(style==='ionic'?.109:.066)&&y>0&&y<top-(style==='courtyard'?.09:style==='caique'?.20:.4),key+' rail clearance '+[x-g.w/2,y,top])
+    assert.ok(Math.abs(x)<g.w/2+(style==='ionic'?.109:.066)&&y>0&&y<(own?.gear?own.room+.012:top-(style==='courtyard'?.09:style==='caique'?.20:.4)),key+' rail clearance '+[x-g.w/2,y,top])
    })
    if(own)assert.equal(n>0,own.room>0,key+' filler')
    else assert.equal(n>0,style==='caique'||style==='courtyard'||style==='meander'||style==='lattice'||((style==='athens'||style==='ionic')&&top>.9))
@@ -85,8 +87,8 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
  }
  assert.equal(JSON.stringify(c),source)
 }
-// Three designs in each ring, all of them its own. Where a real show is, its own fences stand (arena/real/lots.ts).
-for(const [i,{fence}] of identities.entries())if(i&&!lorries[i])for(const v of ['','-1','-2'])assert.ok(kinds.has(fence+v),fence+v)
+// Three designs in each ring, all of them its own. Where a real show is, its own fences stand (arena/real/gears.ts, lots.ts).
+for(const [i,{fence}] of identities.entries())if(i&&!gears[i]&&!lorries[i])for(const v of ['','-1','-2'])assert.ok(kinds.has(fence+v),fence+v)
 assert.ok(kinds.has('aegean')&&![...kinds].some(k=>stops.some((s,i)=>i&&s.scene===k)))
 const islands:string[]=[]
 for(const [site] of stops.entries())for(const course of offered(site)){

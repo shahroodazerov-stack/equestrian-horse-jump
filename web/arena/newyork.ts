@@ -16,6 +16,8 @@ import {garden,lot} from './real/garden'
 import {pavilion,peaks} from './real/pavilion'
 import {screen} from './real/screen'
 import {sanded} from './real/soil'
+import {roomFor} from './real/room'
+import {backstage,cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tv,type Put} from './real/ringside'
 import type {Stage} from './real/stage'
 import {cloth,navy,tour} from './real/tour'
 import {level,sheet,works} from './real/works'
@@ -27,7 +29,7 @@ const {PI,abs,round}=Math
 const harbour=(x:number,z:number)=>{const l=Math.hypot(spot.x,spot.z-32),u=spot.x/l,v=(spot.z-32)/l,along=x*u+(z-32)*v;return along>20&&abs(x*v-(z-32)*u)<17+.012*along}
 export const newyork:Setting={fair:null,land:{city,town:b=>b.n==='Liggett Hall'||b.h>10&&abs(b.p[1]+330)<45&&b.p[0]>-120&&b.p[0]<215?undefined:b.h>10&&b.p[0]<-110&&b.p[1]<-240?/* Its trees hide it from the ring. */{...b,h:b.h*.6}:b.k===0&&b.p[0]<-50?{...b,h:3.1,c:'#e9e9e4',rc:'#eeeeea',r:0}:b,
  keep:(x,z,h)=>h>0||!(x>-62&&x<54&&z>-64&&z<116||harbour(x,z)),earth:0x8d8468},whole:function*(s:Stage){
- const {low,floor:f}=s,{k,end}=works(s,21),{b}=k,g=garden(s,21),t=tour(s,k,21,'NEW YORK','GOVERNORS ISLAND'),{names,dine}=t
+ const {low,floor:f}=s,{k,end}=works(s,21),{b}=k,g=garden(s,21),t=tour(s,k,21,'NEW YORK','GOVERNORS ISLAND',g),{names,dine}=t
  // ---- the ground: the lawn is worn to earth where the trucks went, mats and green carpet lie where the public walks ----
  level(k,paint('canvas',0x3a8a4c),[[-24.2,-26],[-21.5,-26],[-21.5,62],[-24.2,62]],.05);level(k,paint('timber',0x8d8a83),[[-24.8,-27],[-24.2,-27],[-24.2,62],[-24.8,62]],.04)
  sheet(s,sanded({colour:0xc4b9a2,ridden:.9,damp:.35}),[[-20.6,59.5],[-13.6,59.5],[-13.6,71],[21,71],[21,109],[-31,109],[-31,71],[-20.6,71]],.012,'Schooling ring')
@@ -69,6 +71,15 @@ export const newyork:Setting={fair:null,land:{city,town:b=>b.n==='Liggett Hall'|
  // ---- what grows here: pots at the gate and the arch, heather and lilies at the corners ----
  for(const [x,z] of [[-19.7,61.4],[-13.7,59.9],[-12.8,60.4],[19.2,59.8]] as const)for(let i=0;i<3;i++)g.row([x-.5+.4*i,z-.3],[x-.1+.4*i,z+.3],{leaf:'fern',h:.8,wide:.4,thick:5,cards:7,...(i===1?{flower:'hydrangeas' as const,dye:[0x6d86d8,0x8fa4e4],every:1}:{})})
  for(let x=-18;x<19;x+=3.1)if(abs(x-3)>4.6)g.row([x,-24.1],[x+2.2,-24.1],{leaf:lot(x,2)<.5?'fern':'strap',h:.7,wide:.4,thick:3.4,cards:6,flower:lot(x,3)<.5?'geraniums':'hydrangeas',dye:lot(x,3)<.5?[0xe2702c,0xef9440]:[0x7a8fdd,0xb79ad6,0xf0f0ee],every:2})
- end('Governors Island');g.end();t.end();liggett(s);liberty(s)
- return {screens,things:[]}}
+ // The apple of the city: glass fibre, waist high, in a bed of ferns, wherever the course of the day leaves a corner of the ring free.
+ const [spot_]=roomFor(s.c,[[15.6,-18.4],[-15.8,-18.2],[15.8,53.6],[-15.6,-16.4],[15.2,-15.4]] as const,1,2.1);if(spot_){const [x,z]=spot_;b.turn(paint('sheet',0xc3161b),x,z,[[0,.34],[.34,.34],[.66,.50],[.88,.80],[.95,1.08],[.88,1.34],[.66,1.52],[.40,1.57],[.18,1.50],[.05,1.38],[0,1.36]],low?12:30);b.pipe(paint('timber',0x3d2a1c),[[x,1.36,z],[x+.05,1.58,z+.02],[x+.16,1.74,z+.05]],.035,6,.05)
+  for(const [r,n,h] of [[1.16,11,.72],[1.62,15,.62]] as const)for(let i=0;i<n;i++){const p=(j:number)=>[x+r*Math.cos(2*PI*j/n),z+r*Math.sin(2*PI*j/n)] as const;g.row(p(i),p(i+.92),{leaf:'fern',h:h*(.86+.3*lot(i,r,5)),wide:.5,thick:3.2,cards:8})}}
+ // ---- who works here: a camera beside the last fence, the crew in the free corner, photographers under the house, the woman who counts the horses in ----
+ const G:Put[]=[],e=edge(f),by=(x:number,z:number,d:number,turn=0)=>e.at(at(x,z),d,turn),corner=spot_&&spot_[0]<0&&spot_[1]<0?[19.2,-18]:[-19.2,-17.6]
+ tv(k,G,...by(20,54.4,-1.0,.35),4,{kind:'tripod',alone:true});tv(k,G,...by(-20,8.6,1.1,-.2),9,{kind:'tripod',alone:true});crewCorner(k,G,...by(corner[0],corner[1],-1.2,.25),5,{people:3,poles:[0xf4f4f1,0xd8263a],barrow:false});press(k,G,...by(8.6,60,-.85,.1),4,6);press(k,G,...by(-10.6,60,.85,-.2),2,11);steward(k,G,...by(-12.9,60,-.8,-.3),3)
+ for(const [x,z] of [[-20,33],[-20,-4],[20,12],[20,40],[3,-23]] as const)mike(k,...by(x,z,-.45));for(const [x,z] of [[20,-8],[-20,45],[-6,-23]] as const)remote(k,...by(x,z,.12),1.02,x);for(const [x,z,yaw] of [[-21,59.4,2.4],[20.9,-24.3,-.7],[-21.2,-24.2,.8]] as const)speaker(k,G,x,z,yaw)
+ backstage(k,G,-26.8,66.6,.4,7);backstage(k,G,17.4,-30.6,2.9,3);cable(k,[[-22.9,61.8],[-22.2,52],[-22.6,38],[-22.1,24.5]],{seed:5});cable(k,[[1.2,-26.4],[-6.4,-25.5],[-13,-26.2],[-21,-25.4]],{seed:2});ramp(k,-16.7,62.4,0,3)
+ gear(s,G);end('Governors Island');g.end();t.end();liggett(s);liberty(s)
+ const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}
+ return {screens,things:[...(spot_?[{x:spot_[0],z:spot_[1],r:1.9,h:1.8}]:[]),inside(20,54.4,-1.0,.8,1.8),inside(corner[0],corner[1],-1.3,2.4,1.6),inside(8.6,60,-.85,1.8,1.7),inside(-12.9,60,-.8,.8,1.6)]}}
 }

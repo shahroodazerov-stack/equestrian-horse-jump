@@ -9,7 +9,7 @@ import {sunday,sundayOf} from '../../content/sunday'
 
 let kinder=0,same=0,sites=0
 for(const site of stops.keys()){
- const was=formerly(site),now=groundsAt(site).slice(1,-1).find(l=>plainId(l[0].id)===was[0].id);if(!now)continue
+ const was=formerly(site),now=groundsAt(site).slice(1,-1).find(l=>l.slice(0,4).some(c=>plainId(c.id)!==c.id));if(!now)continue
  sites++
  for(const [k,c] of now.slice(0,4).entries()){
   assert.ok(!early(c.g),`${stops[site].city}, ${c.name} begins with a combination`)

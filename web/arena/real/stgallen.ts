@@ -5,7 +5,7 @@
 // a row of peaked tents and the screen; beyond it runs the motorway, and across that the stadium.
 import * as T from 'three'
 import type {Corner} from '../../../content/small'
-import {floorOf} from '../../../content/small'
+import {floorAt} from '../../../content/small'
 import {drawn} from '../../flags'
 import {M} from '../fences-craft'
 import type {Building} from '../../estate'
@@ -76,7 +76,7 @@ function flowers(s:Stage){
  const g=garden(s.site,s.low,41),{l}=g,mix=[0xe9e6ea,0x6d2a86,0xb05bb0,0x8a3aa0,0xf0edf0].map(c=>new T.Color(c))
  for(let i=0,n=s.low?70:230;i<n;i++){const z=39.4-91*(i+.5)/n;if(abs(abs(z+6)-15.2)<1.2)continue;const t=lot([i,1,2],7),x=-70.78;l.tuft('geranium',x+.03,2.55,z,.46,.36,2,{ao:.85});l.dome('geraniums',[x+.12,2.60+.07*t,z],[.22,.20,.22],s.low?3:6,.14,{from:-.25,bloom:true,tints:[mix[floor((.5+.5*sin(i*.21)+t*.5)*2.6)%5]],shade:.6})}
  // Marigolds round the foot of the arch, box along the path on the bank, white bowls by the way in.
- const G=floorOf(s.c).gate;for(const e of [-1,1])g.bed([[G+e*2.6,62.3],[G+e*4.4,62.0],[G+e*4.6,63.6],[G+e*2.7,64.0]] as Corner[],{leaf:'geranium',flower:'marigolds',tints:[0xd9541e,0xe07a22,0xc93d1c],h:.42,s:.36})
+ const G=floorAt(s.site).gate;for(const e of [-1,1])g.bed([[G+e*2.6,62.3],[G+e*4.4,62.0],[G+e*4.6,63.6],[G+e*2.7,64.0]] as Corner[],{leaf:'geranium',flower:'marigolds',tints:[0xd9541e,0xe07a22,0xc93d1c],h:.42,s:.36})
  return g
 }
 // ---- what stands on the grass for the Grand Prix, where the plan of the builders has it: two groups of shrubs that one turns
@@ -174,7 +174,7 @@ function tents(s:Stage){
 }
 // ---- the rail with its boards, the grey walk outside it, the arch at the way in ----
 function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
- const {k,end}=works(s,317,[2048,1024]),{b,low,r,print}=k,G=floorOf(s.c).gate,N=(x:number,z:number)=>nearest(line,x,z)
+ const {k,end}=works(s,317,[2048,1024]),{b,low,r,print}=k,G=floorAt(s.site).gate,N=(x:number,z:number)=>nearest(line,x,z)
  const on=(p:Corner,q:Corner,list:readonly Sponsor[],each=4.6,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:-.11,y:.08,h:.90,each,list,scale:.9,key:'e',...o})}
  on([44,60],[-62,60],[own,black,plum,own,mill],5.0);on([-64,58],[-64,20],[pale,own,red],4.8);on([-64,19],[-64,-45],[own,plum,own,pale,own],5.2);on([-60,-53.6],[18,-54],[own,green,own,mill,plum],5.0);on([21,-53],[41,-32],[lilac,lilac,plum],5.2);on([42,-31],[57,-7],[lilac],5.2);on([57.4,-6],[58.6,36],[lilac,plum,lilac,lilac],5.2);on([58,38],[54.2,58],[plum,own],4.6)
  // On top a round white bar on white posts; the backs of the boards are bare and dark.
@@ -238,7 +238,7 @@ function beyond(s:Stage){
  end('Across the motorway')
 }
 function* build(s:Stage):Generator<undefined,Built,undefined>{
- const screens:NonNullable<Built['screens']>=[],line=lineOf(floorOf(s.c).outline!,true)
+ const screens:NonNullable<Built['screens']>=[],line=lineOf(floorAt(s.site).outline!,true)
  edge(s,line,screens);yield
  stand(s);yield
  flowers(s).end(s.root);yield
