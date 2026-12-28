@@ -189,5 +189,16 @@ export function toldo(k:Works,x:number,z:number,yaw:number,w:number,colour:numbe
  dine(x+.4,z-.3,.02,5,.7);b.slab(paint('fibre',lot(x,z)<.5?0xc7352e:0x2b5fa8),...f.at(-q+.5,.22,-q+.6),.62,.42,.4,'b');for(let i=0;i<(low?3:4);i++){const p=f.at((lot(i,x)-.5)*w*.9,0,(lot(i,z)-.5)*w*.9+q*.5);k.person(p[0],.02,p[2],false,yaw+(lot(i,x,z)-.5)*3)}
  k.shades.push((X,y,Z)=>abs(X-x)<q&&abs(Z-z)<q&&y<2.4?.4:undefined)
 }
+// The low house of the jury at the rail: one room and a store under a hipped roof. Lime over brick, navy boards round three sashes, a
+// gutter with one pipe, the box of the air conditioning on its irons, and a bench for whoever has been sent out of the room.
+export function juryHouse(k:Works,x:number,z:number,yaw:number,plate:ReturnType<Works['print']['face']>){
+ const {b,low}=k,q=new Face(b,x,0,z,yaw),W=paint('render',0xe7e4da),R=new Tiled(k),Z=paint('zinc',0xa9aeb0),I=paint('steel',0x55595b)
+ q.box(W,-7.2,6.6,0,2.8,-3.6,0,'bt');q.box(paint('render',navy),-7.22,6.62,0,.45,-3.6,.03,'bk');R.hip(q,{u0:-7.8,u1:7.2,o0:-4.2,o1:.7,v:2.8,rise:1.35,trim:paint('timber',0x3a3f52)});R.end('Tiles of the jury house')
+ for(const u of [-5.4,-1.5,2.0])sash(k,q,u,1.12,1.5,1.12);door(k,q,5.0,.94,2.02,.12);q.box(paint('concrete',0x8f8b80),4.2,5.8,0,.12,.03,.85,'b');lantern(k,q,4.05,1.72,0)
+ b.pipe(Z,[q.at(-7.8,2.70,.76),q.at(7.2,2.66,.76)],.06,low?4:7);b.pipe(Z,[q.at(6.3,2.66,.74),q.at(6.3,2.42,.10),q.at(6.3,.12,.10)],.04,low?4:6)
+ q.box(paint('sheet',0xdcdbd3),-3.75,-2.93,1.86,2.42,.10,.42,'');if(!low){q.box(I,-3.62,-3.18,1.93,2.36,.42,.425,'k');for(const u of [-3.68,-3.0])b.bar(I,q.at(u,1.84,.44),q.at(u,1.84,0),.03,.03,false);b.pipe(paint('fibre',0xe6e4da),[q.at(-3.0,1.88,.06),q.at(-2.86,1.4,.05),q.at(-2.86,.1,.05)],.018,4)}
+ k.print.quad(q.at(-4.05,.62,.05),q.at(-2.65,.62,.05),q.at(-2.65,1.22,.05),q.at(-4.05,1.22,.05),plate)
+ const [bx,,bz]=q.at(.3,0,.72),[px,,pz]=q.at(-.15,0,.58);slatted(k,bx,bz,yaw,1.9);k.person(px,.02,pz,true,yaw)
+}
 // White benches of slats, as they stand on the gravel before the left wing.
 export function slatted(k:Works,x:number,z:number,yaw:number,w=1.9,y=0){const f=new Face(k.b,x,y,z,yaw),m=pale(),n=k.low?2:6;for(const u of [-w/2+.15,w/2-.15]){f.box(m,u-.03,u+.03,0,.42,-.02,.05,'b');f.box(m,u-.03,u+.03,0,.86,-.46,-.40,'b');f.box(m,u-.03,u+.03,.36,.42,-.44,.04,'')}for(let i=0;i<n;i++)f.box(m,-w/2,w/2,.42,.45,-.40+i*.075*6/n,-.35+i*.075*6/n+(k.low?.1:0),'b');for(let i=0;i<n-1;i++)f.box(m,-w/2,w/2,.52+i*.075*6/n,.57+i*.075*6/n,-.44-.02*i,-.41-.02*i,'')}

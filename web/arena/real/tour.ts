@@ -55,7 +55,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
    if(o.yaw===undefined)k.shades.push((X,y,Z)=>{const d=X*o.side-o.at;return d>-deep-4.2&&d<-deep+.3&&abs(Z-o.z)<L&&y>top-1&&y<top+2.2?.85:undefined})
   },
   // The long tent. The guests sit two steps over the sand and look at it from the shade, over a board and a row of green.
-  tent(o:{side:1|-1,front:number,wide:number,long:number,mid:number,eave?:number,rise?:number,floor?:number,closed:readonly [number,number],text?:string,signs?:readonly (readonly [number,number])[],bars?:readonly (readonly [number,number])[],aisle?:number}){
+  tent(o:{side:1|-1,front:number,wide:number,long:number,mid:number,eave?:number,rise?:number,floor?:number,closed:readonly [number,number],text?:string,signs?:readonly (readonly [number,number])[],bars?:readonly (readonly [number,number])[],aisle?:number,dressed?:boolean}){
    const S=o.side,T=o.front,L=o.long,mid=o.mid,y=o.floor??.62,E=o.eave??4.15,yaw=-S*PI/2,X=(d:number)=>S*(T+d)
    pavilion(k,{x:X(o.wide/2),z:mid,yaw,long:L,wide:o.wide,eave:E,rise:o.rise??1.45,shape:'arch',floor:y,deck:0x7a6a55,skirt:navy,sides:['open','white','white','white']})
    // The ends of the front that are closed: that is where the kitchens are. u runs along z on the right, against it on the left.
@@ -67,7 +67,21 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
    const B=new Face(b,X(o.wide-.4),y,mid,yaw);for(let u=u0;u<u1-.5;u+=9.6)inside.drape(B,u,Math.min(u1,u+9.6),E-.35,.03,round(u)%3?0x1f2126:0x2b2f38,lot(u,3)<.62?1+round(lot(u,4)):0)
    for(const [a,c] of o.bars??[])inside.bar(B,a,c,.25,{staff:3,guests:5});for(let u=u0+4,i=0;u<u1-3;u+=7.6,i++){const p=B.at(u+1.4*lot(i,71),0,.75+.5*lot(i,72));if(!(o.bars??[]).some(([a,c])=>u+1.4>a-1&&u<c+1))inside.leafy(p[0],y,p[2],.86+.35*lot(i,73));if(i%3===1)inside.tv(B,u+3.1,1.95,1.2,1.5)}
    // Lamps and loudspeakers hang on every second post of the front.
-   for(let i=1,n=round(L/5);i<n;i++){const u=-L/2+i*L/n;if(u<u0||u>u1)continue;if(i%2)inside.lights(F,u,E-.55,-.42,i%4===1?2:1);else if(i%4===0)F.box(paint('sheet',0xf0f0ec),u+.12,u+.40,E-1.45,E-.85,-.36,-.12,'')}
+   for(let i=1,n=round(L/5);i<n;i++){const u=-L/2+i*L/n;if(u<u0||u>u1)continue;if(i%2){if(!o.dressed)inside.lights(F,u,E-.55,-.42,i%4===1?2:1)}else if(i%4===0)F.box(paint('sheet',0xf0f0ec),u+.12,u+.40,E-1.45,E-.85,-.36,-.12,'')}
+   // At the sea the posts wear white sleeves, under the eave runs a truss with moving lamps in fives and sixes that look down on the
+   // sand, and over the tables hang shades of three tiers of fringe.
+   if(o.dressed){
+    const n=round(L/5),w=L/n,W=paint('canvas',0xf1efe8),e=y+E-.20,heads:At[]=[],shades:At[]=[]
+    for(let i=0;i<=n;i++){const u=-L/2+i*w;if(u>u0-.1&&u<u1+.1)F.box(W,u-.14,u+.14,y,y+E-.14,-.30,.05,'b')}
+    for(const [v,d] of [[e,.20],[e,.49],[e-.26,.345]] as const)b.pipe(A,[F.at(u0,v,d),F.at(u1,v,d)],.024,low?3:5)
+    if(!low)for(let u=u0,i=0;u<u1-.42;u+=.42,i++)b.pipe(A,[F.at(u,i%2?e:e-.26,i%2?.20:.345),F.at(u+.42,i%2?e-.26:e,i%2?.345:.49)],.011,3)
+    for(let i=0;i<n;i++){
+     const u=-L/2+(i+.5)*w;if(u<u0+1||u>u1-1)continue;const m=lot(i,91)<.3?6:5;for(let j=0;j<m;j++)heads.push([...F.at(u+(j-(m-1)/2)*.37+.05*(lot(i,j,92)-.5),e-.28,.345),yaw+.35*(lot(i,93)-.5)+.12*(lot(i,j,94)-.5)])
+     if(i%2===0)shades.push([...F.at(u+.8*(lot(i,95)-.5),y+E+.22,-3.1-.4*lot(i,96)),6*lot(i,97)]);else if(o.wide>12)shades.push([...F.at(u,y+E+.62,-7.6),6*lot(i,97)])
+    }
+    stamp(s,'Moving lamps',q=>{const D=paint('steel',0x141518);q.slab(D,0,-.08,0,.29,.13,.25,'');if(low){q.slab(D,0,-.30,.04,.24,.28,.28,'');return}for(const u of [-.165,.165])q.slab(D,u,-.24,0,.035,.24,.10,'');q.pipe(D,[[0,-.19,-.13],[0,-.36,.17]],.115,9,.135,true);q.pipe(paint('glass',0x74828b),[[0,-.36,.17],[0,-.367,.183]],.115,9,.11,true)},heads,{cast:false})
+    stamp(s,'Shades of fringe',q=>{const c=paint('canvas',0xece4d2),n=low?7:20;q.pipe(paint('steel',0x3a3b3c),[[0,0,0],[0,1.25,0]],.008,3);for(const [r,v0,v1] of [[.62,0,-.36],[.45,-.26,-.62],[.27,-.52,-.88]] as const)for(let i=0;i<n;i++){const a=2*PI*i/n,h=2*PI*(i+1)/n,p=(a:number,v:number,k=1):P3=>[r*k*sin(a),v,r*k*cos(a)];q.leaf(c,p(a,v0),p(h,v0),p(h,v1+(i%2?.05:0),1.03),p(a,v1+(i%2?0:.05),1.03),[sin(a),0,cos(a)])}},shades,{cast:false,open:k.under})
+   }
    for(let i=0;i<round((u1-u0)/13);i++)k.person(...F.at(u0+6+i*13+4*lot(i,81),y,-3.9-1.4*lot(i,82)),false,yaw+6*lot(i,83),'waiter')
    for(let i=0;;i++){const u=u0+6.6+i*(low?7.8:3.9)+.5*lot(i,2);if(u>u1-3.4)break;const z=F.at(u,0)[2];dine(X(2.1+.3*lot(i,3)),z,y,6,.86);if(!low||i%2)dine(X(5.3+.4*lot(i,4)),z+1.7,y,6,.66);if(o.wide>14&&(!low||i%3===0))dine(X(8.9+.4*lot(i,6)),z+.4,y,6,.5)}
    return {F,u0,u1,y}
