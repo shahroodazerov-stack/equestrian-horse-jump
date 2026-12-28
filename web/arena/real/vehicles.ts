@@ -31,7 +31,7 @@ function coat(){
     metal_=part_>4.5&&part_<5.5?.9:0.;
     vec3 body=mix(c.rgb,c.rgb*own_.rgb,c.a);dusty_=own_.a*(1.-lens*.7)*clamp(.22+.75*smoothstep(.95,.15,up_.x)+.55*smoothstep(.75,1.,up_.y),0.,1.);
     diffuseColor=vec4(mix(mix(body,vec3(.012,.015,.017),pane),vec3(.44,.33,.22),dusty_*mix(.62,.34,pane)),1.);
-    gloss_=mix(mix(mix(.52,.20,c.a),.05,pane),.18,lens);if(of_>.5&&part_>3.5)gloss_=part_<4.5?.62:part_<5.5?.22:part_<6.5?.12:.30;gloss_=mix(gloss_,.85,dusty_*.8);
+    gloss_=mix(mix(mix(.52,.20,c.a),.05,pane),.18,lens);if(of_>.5)gloss_=part_<3.5?.09:part_<4.5?.62:part_<5.5?.22:part_<6.5?.12:.30;gloss_=mix(gloss_,.85,dusty_*.8);
    }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gloss_;').replace('#include <metalnessmap_fragment>','float metalnessFactor=metal_;')
  }
  m.customProgramCacheKey=()=>'cars that stand near';return m

@@ -5,7 +5,8 @@ import {readFileSync} from 'node:fs'
 import {Run} from '../../web/run'
 import {empty,followLine} from '../../web/sim'
 import {approach} from '../../web/stride'
-import {coursesAt,stops,visit} from '../../content/circuit'
+import {stops,visit} from '../../content/circuit'
+import {fieldCourses} from '../field-courses'
 import type {Course} from '../../content/courses'
 import type {Ride} from '../../web/vault'
 
@@ -46,7 +47,7 @@ const styles:Hand[]=[
 ]
 // One class over one track, with riders of every kind.
 export function klass(site:number,course=0,count=40,seed=1):Ride[]{
- const c=visit(coursesAt(site)[course],site,0,stops[site].sand),r=dice(seed)
+ const c=visit(fieldCourses(site)[course],site,0,stops[site].sand),r=dice(seed)
  return Array.from({length:count},(_,i)=>{const h=styles[Math.floor(r()*styles.length)];return ride(c,i%3,h,seed*1000+i)})
 }
 export const describe=(r:Ride)=>`${r.result.status===1?r.result.score+' faults':['','','eliminated','wrong course','out of time','fell','retired'][r.result.status]}, ${r.result.time.toFixed(2)} s`

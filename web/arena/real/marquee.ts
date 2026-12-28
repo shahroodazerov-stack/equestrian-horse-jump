@@ -231,7 +231,10 @@ export function parasol(k:Work,x:number,y:number,z:number,R:number,h:number,clot
  // t runs down a rib, u from one rib to the next.
  const on=(i:number,t:number,u:number,drop=0):P3=>{const a=a0+(i+u)*2*PI/n,c=1/max(.92,cos((u-.5)*2*PI/n)/cos(PI/n)),f=4*u*(1-u),r=R*t*(1-.035*f*t)*c*(1-.02*f),Y=h-.60*t**1.22-.05*f*sin(2.4*t)*R*.5-drop,X=r*sin(a),Z=r*cos(a);return [x+X+lx*Y,y+Y-lx*X-lz*Z,z+Z+lz*Y]}
  b.pipe(paint('timber',cloth===0xf3f2ec?0xd8cbb0:0x55575a),[[x,y,z],[x+lx*(h+.1),y+h+.1,z+lz*(h+.1)]],.024,low?4:7);b.slab(paint('concrete',0x8c8a84),x,y+.05,z,.6,.1,.6,'b')
- const U=low?1:4,V=low?1:4;for(let i=0;i<n;i++){tinted(k,grey(.93+.07*lot([seed,i,x])),()=>{for(let p=0;p<U;p++){const u0=p/U,u1=(p+1)/U;for(let q=0;q<V;q++){const t0=q/V,t1=(q+1)/V;if(q)b.quad(C,on(i,t0,u0),on(i,t1,u0),on(i,t1,u1),on(i,t0,u1));else b.tri(C,on(i,0,0),on(i,t1,u0),on(i,t1,u1));if(!low){if(q)b.quad(D,on(i,t0,u1),on(i,t1,u1),on(i,t1,u0),on(i,t0,u0));else b.tri(D,on(i,0,0),on(i,t1,u1),on(i,t1,u0))}}
+ // The weave runs across a panel, from rib to rib, and the light over it without an edge.
+ const U=low?1:4,V=low?1:4,to_=(p:P3,q:P3):P3=>{const d:P3=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],l=hypot(...d)||1;return [d[0]/l,d[1]/l,d[2]/l]},out=(i:number,t:number,u:number):P3=>{const T_=max(t,.12),a=to_(on(i,T_-.05,u),on(i,T_+.05,u)),c=to_(on(i,T_,max(0,u-.05)),on(i,T_,min(1,u+.05)));return [a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]]},neg=(p:P3):P3=>[-p[0],-p[1],-p[2]]
+ for(let i=0;i<n;i++){const lay=to_(on(i,1,0),on(i,1,1));tinted(k,grey(.93+.07*lot([seed,i,x])),()=>{for(let p=0;p<U;p++){const u0=p/U,u1=(p+1)/U;for(let q=0;q<V;q++){const t0=q/V,t1=(q+1)/V,c=[[t0,u0],[t1,u0],[t1,u1],[t0,u1]] as const,P=c.map(([t,u])=>on(i,t,u)),N=c.map(([t,u])=>out(i,t,u))
+   for(const [e,f,g] of q?[[0,1,2],[0,2,3]]:[[0,1,2]]){b.tri(C,P[e],P[f],P[g],lay,N[e],N[f],N[g]);if(!low)b.tri(D,P[e],P[g],P[f],lay,neg(N[e]),neg(N[g]),neg(N[f]))}}
    const d=.085+.012*sin(i*2.1+seed);b.leaf(C,on(i,1,u0,d-(p?0:.02)),on(i,1,u1,d-(p===U-1?.02:0)),on(i,1,u1),on(i,1,u0))}})
   if(!low){b.bar(rib,on(i,.02,0,.03),on(i,.5,0,.035),.014,.014,false);b.bar(rib,on(i,.5,0,.035),on(i,.99,0,.02),.014,.014,false);b.bar(rib,[x+lx*(h-.75),y+h-.75,z+lz*(h-.75)],on(i,.52,0,.03),.012,.012,false)}}
 }

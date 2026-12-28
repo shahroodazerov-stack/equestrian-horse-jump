@@ -7,6 +7,7 @@ import type {Course} from '../content/courses'
 import {floorOf} from '../content/small'
 import {stops} from '../content/circuit'
 import {gardens} from './corners'
+import {realCourse} from './arena/real/stage'
 import {applaud,cast,standees,walkers} from './crowd'
 import {hasFigure} from './people/crowd-figures'
 import {crewColour,crewPosts,starsAt} from './people/crowd-lane'
@@ -145,7 +146,8 @@ function ringCrew(sc:T.Scene,c:Course,low:boolean){
 export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:boolean,low:boolean,open:boolean,light:number,late:boolean}){
  const jumping=c.mode===0||c.mode===3,watch=applaud(c)
  const flash=jumping&&!at.low?flashes(sc,at.press,at.crowd,at.night):undefined
- const flock=at.open&&jumping?pigeons(sc,perches(c),at.low,at.light):undefined
+ // On the ground of a real show nobody sees them sit between the fences.
+ const flock=at.open&&jumping&&!realCourse(c)?pigeons(sc,perches(c),at.low,at.light):undefined
  const birds=at.open?circling(sc,c,at.low,at.light):undefined
  const party=jumping?celebrate(sc,c,at):undefined,jets=fountains(sc,c,at.light,at.late)
  // Where there are figures they are the crew themselves (people/crowd-crew.ts).

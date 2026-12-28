@@ -26,7 +26,7 @@ const placed=(o:Spot,u:number,v:number):readonly [number,number]=>[o.x+u*cos(o.y
 // The flowers in the troughs and round the foot of the clock, for pots.ts: role, x, z, size.
 export function bedding(c:Course){
  const [car,clock]=spots(c),out:(readonly ['low'|'filler',number,number,number])[]=[]
- if(car)for(const [u,v,l,across] of troughs)for(let k=0,n=across?5:7;k<n;k++){const t=(k+.5)/n*2-1,a=across?u:u+t*l*.94,b=across?v+t*l*.94:v,s=sin(a*7.3+b*3.1);out.push([k%4===1&&s>.3?'filler':'low',...placed(car,a+.03*s,b-.03*s),1.36+.22*s] as const)}
+ if(car)for(const [u,v,l,across] of troughs)for(let k=0,n=across?5:7;k<n;k++){const t=(k+.5)/n*2-1,a=across?u:u+t*l*.94,b=across?v+t*l*.94:v,s=sin(a*7.3+b*3.1);out.push([k%4===1&&s>.3?'filler':'low',...placed(car,a+.03*s,b-.03*s),1.12+.2*s] as const)}
  if(clock)for(let k=0;k<8;k++){const a=k*PI/4+.3,r=.98+.05*sin(k*5);out.push([k%2?'low':'filler',clock.x+r*cos(a),clock.z+r*sin(a),.80+.12*sin(k*3)] as const)}
  return out
 }
@@ -45,7 +45,8 @@ export function onSand(s:Stage,q:Boards){
  if(car){
   const at=(u:number,y:number,v:number):P3=>{const [x,z]=placed(car,u,v);return [x,y,z]},white=paint('fibre',0xeeeeea),floor=paint('canvas',0x2a2c31)
   b.quad(floor,at(-L,.05,W),at(L,.05,W),at(L,.05,-W),at(-L,.05,-W))
-  for(const [u,v,l,across] of troughs){const e=l-.03;b.bar(white,across?at(u,.1,v-e):at(u-e,.1,v),across?at(u,.1,v+e):at(u+e,.1,v),.36,.20)}
+  // White boards on edge, open at the top: the plants stand between them and hang over.
+  for(const [u,v,l,across] of troughs){const e=l-.02;for(const o of [-.25,.25])b.bar(white,across?at(u+o,.09,v-e):at(u-e,.09,v+o),across?at(u+o,.09,v+e):at(u+e,.09,v+o),.03,.18);for(const o of [-e,e])b.bar(white,across?at(u-.25,.09,v+o):at(u+o,.09,v-.25),across?at(u+.25,.09,v+o):at(u+o,.09,v+.25),.03,.18)}
   vehicles(group(s.root),[{kind:'Saloon',x:car.x,y:.05,z:car.z,yaw:car.yaw+PI/2,paint:0x161a33,dust:0}],{low});things.push({x:car.x,z:car.z,r:3.1,h:1.6})
  }
  if(clock){
