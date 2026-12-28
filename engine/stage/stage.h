@@ -92,6 +92,27 @@ struct GrassSquare {
   u32 trodden;     // the way of the horses goes through it
 };
 static_assert(sizeof(GrassSquare) == 28);
+// What never changes about one square of a ring of grass. A table of kGrassAcross by kGrassAcross goes round and round over
+// the country; script fills in what is asked for the first time.
+struct GrassPatch {
+  i32 a, b;      // which square of the country
+  f32 y, way;    // how high it lies, and metres to the middle of the way
+  f32 own;       // its lot
+  u32 state;     // kGrassUnknown, kGrassDry, or kGrassWet: under water from corner to corner
+};
+static_assert(sizeof(GrassPatch) == 24);
+constexpr u32 kGrassAcross = 64, kGrassUnknown = 0, kGrassDry = 1, kGrassWet = 2;
+struct GrassLook {
+  f64 sides[24];         // six planes of the lens, x y z and how far, a square's half width further out
+  f64 x, z;              // the camera
+  f64 size, reach, full; // of a square, of the ring, and up to where all of its roots grow
+  u32 stalks, sinks;     // stands beside the way only; sinks into the way from some twenty metres on
+};
+static_assert(sizeof(GrassLook) == 240);
+// Which squares of one ring the lens sees, from near to far, so that what stands in front hides the rest before it costs
+// anything. cells: where the roots of each of the eight by eight cells of the pattern begin, and how many there are.
+// When some are met for the first time the answer is their number with a minus, and `missing` has a and b of each.
+i32 findGrass(const GrassLook& look, Span<const GrassPatch> known, Span<const u32> cells, Span<GrassSquare> out, Span<i32> missing);
 // Metres to the middle of the way, on a grid.
 struct WayMap {
   const f32* metres;
