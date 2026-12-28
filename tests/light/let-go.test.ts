@@ -40,7 +40,10 @@ test('New numbers take the place of those that were let go',()=>{
 })
 test('A shape thrown away by three but kept by somebody gets its numbers before the card forgets them',()=>{
  const a=numbers(),was=(a.array as Float32Array).slice(),b=card(a);letGo(a);gl.deleteBuffer(b);assert.ok(alive.has(b))
- clean(performance.now());assert.ok(alive.has(b));clean(performance.now()+30000);assert.ok(!alive.has(b));assert.deepEqual(a.array,was)
+ clean(performance.now());assert.ok(alive.has(b));clean(performance.now()+30000);assert.ok(alive.has(b))
+ // Two of them, but one in a second: each waits for the card.
+ const c=numbers(),d=card(c);letGo(c);gl.deleteBuffer(d);const late=performance.now()+130000;clean(late);clean(late+16);assert.equal(+alive.has(b)+ +alive.has(d),1)
+ clean(late+1100);assert.ok(!alive.has(b)&&!alive.has(d));assert.deepEqual(a.array,was);void c
 })
 test('A place: held shapes, shapes with bones and what is drawn in part stay',()=>{
  const root=new T.Group(),shape=()=>{const g=new T.BufferGeometry();g.setAttribute('position',numbers());g.setIndex(new T.BufferAttribute(Uint32Array.from({length:30000},(_,i)=>i%20000),1));return g}

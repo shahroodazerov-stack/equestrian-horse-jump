@@ -53,6 +53,7 @@ import {letGoOfNumbers,picturesFor,pictureSize} from './view/textures'
 import {squeezeFor} from './view/squeeze'
 import {fitting,lookOf} from './wardrobe'
 import {waterMirror} from './water-mirror'
+import {tidy} from './app/tidy'
 export {cameras} from './view/cameras'
 export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  const {r,gpu,software,backend}=await renderer(canvas);meet(gpu,software?undefined:()=>probe())
@@ -122,7 +123,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  }
  resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())
  let last:ReturnType<typeof hold>|undefined,older:typeof last
- let cinematic=false,compactVenue=false,fresh=false,named=false,unpacked=false,shaded=0,tier:Preset=presetFor(false)
+ let cinematic=false,compactVenue=false,fresh=false,named=false,cleared=true,unpacked=false,shaded=0,tier:Preset=presetFor(false)
  // What is still to be built, and what is still to be made ready after the first picture. Whoever
  // asks for anything of the place gets it whole. Only the page before a ride goes in steps.
  const works=bench(),ahead=bench(),ready=bench()
@@ -158,7 +159,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    older?.release();older=last;last=hold(r);goodbye=farewell(r,sc)
    sc.userData.airlight?.field.dispose()
    land.relay?.dispose();land.dispose()
-   reflection?.dispose();reflection=undefined
+   reflection?.dispose();reflection=undefined;cleared=false
    if(course?.mode===1||course?.mode===2||land.distant)sc.environment?.dispose()
    // In the reverse order of their making, or a shader is left with one of them.
    restoreSun?.();restoreSun=undefined
@@ -233,7 +234,8 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  // Names the shaders of the new place to the driver, once.
  function shaders(){works.finish();if(performance.now()<grown&&!software)return;if(fresh&&!named&&!software){named=true;early(r,sc,camera,actor.root)}}
  // Before the first picture: true as long as there is more of it.
- function lay(){if(!named){shaders();return named||performance.now()<grown&&!software}if(!unpacked){unpacked=true;ahead.begin(unpack(r,sc,camera,actor.root))}ahead.step();return ahead.open}
+ // What the place before still has on the card goes first, or for a while there would have to be room for both.
+ function lay(){if(!cleared){cleared=true;tidy()}clean();if(!named){shaders();return named||performance.now()<grown&&!software}if(!unpacked){unpacked=true;ahead.begin(unpack(r,sc,camera,actor.root))}ahead.step();return ahead.open}
  function* readying():Parts<void>{
   if(second&&!rival.root){prepareGhost(second.who,second.taken);yield}
   yield* measure(sc);trickle=yield* warm(r,sc,camera)
