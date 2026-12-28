@@ -16,7 +16,8 @@ import {smaller} from '../view/textures'
 type Photo=HTMLImageElement|T.CompressedTexture
 type Ready={pack:Packed,colour:Photo,slope:Photo}
 const ready=new Map<string,Ready>()
-export const loadCast=()=>load('./crowd/cast.bin')
+let cast:Promise<void>|undefined
+export const loadCast=()=>cast??=load('./crowd/cast.bin').catch(e=>{cast=undefined;throw e})
 // People in a file of their own come in the same way (givers.ts).
 export async function load(url:string){
  const file=await fetch(url);if(!file.ok)return

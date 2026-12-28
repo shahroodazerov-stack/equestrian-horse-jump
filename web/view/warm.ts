@@ -107,7 +107,7 @@ function close(r:T.WebGLRenderer,sc:T.Scene){
 // came later goes to the card alone, one in a frame, and not all of them when the lens finds them.
 // In parts: the shaders, the pictures, and the shapes.
 // They are not there until something is touched.
-const later=/^(Brushed off|Dust of a knock)$/
+const later=/^(Brushed off|Dust of a knock|Tomek|Hanneke)$/
 export function* warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera):Parts<()=>void>{
  // Clods and blades get their colours with the first hoof, and with them another
  // shader. White from the start is the same picture.
