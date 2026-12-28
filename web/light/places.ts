@@ -62,7 +62,7 @@ export const spots:Record<string,Spot>={
  calgary:{plate:45,turn:0,sun:[-124,34],rig:day(5.8,[1.07,1,.91],1.20,1.32,.0005,{relief:1,glare:1.1,even:.94}),clouds:false,mood:{fill:.46,film:[.15,.85,.055,.80],blue:152}},
  // Three on the Sunday of the Horse Show in August, when the Grand Prix is ridden. The sun stands over the white cloth of
  // the Grandstand, which lays its shade on the edge of the lawn, and the whole new stand across from it is in the light.
- dublin:{plate:13,turn:-40,sun:[-74,44],rig:day(5.4,[1.05,1,.93],1.40,1.39,.0006,{relief:.9,glare:1.1,even:.94,wooded:.7}),clouds:[.30,.66,64],mood:{fill:.54,film:[.15,.85,.055,.80],blue:128}},
+ dublin:{plate:13,turn:-40,sun:[-74,44],rig:day(5.4,[1.05,1,.93],1.40,1.39,.0006,{relief:.9,glare:1.1,even:.94,wooded:.7}),clouds:[.30,.66,64],mood:{fill:.54,film:[.38,.85,.022,.80],blue:128}},
  // Six in the evening in May. The light comes through the pines on the left low, and only edges, crowns and coats are gold: the lawn stays deep and cool. Their shade lies
  // over half of the ring, and the public opposite sits in the sun.
  rome:{plate:23,turn:0,sun:[-104,21],rig:day(5.4,[1.10,1,.86],1.15,1.40,.0006),clouds:false,row:'late',lamps:true,mood:{open:.94,leaf:.85,balance:[.93,1.01,1.06]}},
@@ -97,7 +97,7 @@ export const spots:Record<string,Spot>={
  london:{plate:31,turn:0,sun:[112,17],rig:day(5.8,[1.16,1,.80],1.0,1.44,.0006,{disc:false,relief:2.1}),clouds:false,damp:.72,lamps:true,sand:[.71,.71,.77],row:'broken',mood:{open:1.0,sky:.55,fill:.50}},
  // Three in the afternoon on the last Sunday of July. The ring looks east, so the sun stands over the bent stand behind
  // whoever starts: the houses, the bank and the open stand have it in the face. Great clouds travel over the Downs.
- hickstead:{plate:46,turn:0,sun:[150,42],rig:day(5.7,[1.05,1,.93],1.30,1.27,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.24,.70,64],mood:{leaf:.24,balance:[1.012,1,1],fill:.54,film:[.15,.85,.055,.80],blue:142}},
+ hickstead:{plate:46,turn:0,sun:[150,42],rig:day(5.7,[1.05,1,.93],1.30,1.27,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.24,.70,64],mood:{leaf:.24,balance:[1.012,1,1],fill:.54,film:[.45,.85,.028,.80],blue:142}},
  // Half past six in the evening in June, as the king had it built: the sun stands behind the start on the left and lies on
  // the whole front of the palace, on the gilding of the roofs, on the gate and on the water. A thin cloud with long hair
  // over it. Before this it was a morning in the haze, and that took the splendour out of the richest place of
@@ -110,15 +110,15 @@ export const spots:Record<string,Spot>={
  // A fresh morning by the sea. The sun comes from behind on the left and stands on the hotel: each balcony has
  // its shade, the white is white, and the long clouds of the Atlantic are a tone darker than the walls.
  labaule:{veil:.03,plate:10,turn:-62,sun:[-118,34],rig:day(5.7,[1.05,1,.92],1.15,1.34,.0003),clouds:false,mood:{sky:1,contrast:1.2}},
- // April by the harbour: white cloud on the left, a dark one on the right behind the cranes, and their
- // shadows go over the lawn quickly. The sun comes from the left, a third of the way up.
- hamburg:{plate:14,turn:-116,sun:[-116,52],rig:day(5.6,[1.05,1,.93],1.35,1.65,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.26,.72,64],mood:{fill:.54,leaf:.30,film:[.15,.85,.055,.80],blue:118}},
+ // Three in the afternoon in the middle of May, when the Grand Prix is ridden. The rider sets out to the north, so the sun stands behind him
+ // on the left, over the stand. A thin haze in it: the shade is light, and the crowns round the ring glow.
+ hamburg:{plate:14,turn:-138,sun:[-138,50],rig:day(5.2,[1.05,1,.94],1.60,1.84,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.26,.72,64],mood:{fill:.54,leaf:.30,film:[.62,.85,.018,.80],blue:118}},
  // Eight in the evening in June, high thin cloud. The sun comes from behind on the left: the brick of both
  // towers glows, and long shadows run ahead over the ring. The paint of its sand is pink.
  stockholm:{plate:35,turn:42,sun:[-118,20],rig:day(5.4,[1.19,1,.74],1.0,1.48,.0005,{pale:-1}),clouds:false,row:'late',sand:[.675,.71,.705],mood:{open:1.08,sky:.90}},
  // Alpine air after a night of rain: nothing between the ring and the rock, cumulus with dark feet over the
  // ridge, and the sun from the right across the face of the mountains, so that every gully has its shade.
- stgallen:{plate:1,turn:60,sun:[-38,44],rig:day(5.7,[1.05,1,.93],1.30,1.22,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.24,.62,64],mood:{leaf:.26,balance:[1.02,1,1],fill:.54,film:[.15,.85,.055,.80],blue:127}},
+ stgallen:{plate:1,turn:60,sun:[-38,44],rig:day(5.7,[1.05,1,.93],1.30,1.22,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.24,.62,64],mood:{leaf:.26,balance:[1.02,1,1],fill:.54,film:[.45,.85,.028,.80],blue:127}},
  // The sky of the old Dutch painters: a grey lid that ends over the horizon in a bright band, the mills
  // before it, and the sun in from the right on wet grass.
  rotterdam:{plate:39,turn:116,sun:[74,27],rig:day(5.0,[1.06,1,.90],1.20,1.40,.0007,{disc:false,relief:.95}),clouds:[.40,.72],damp:.22,row:'broken',mood:{sky:.84}},

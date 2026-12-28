@@ -20,6 +20,7 @@ import {ease,mound,turfed} from '../sward'
 import {paint,type Open} from '../surfaces'
 import {atWork} from './at-work'
 import {chair,flying,glow,parasol,table} from './bits'
+import {pickets} from './boards'
 import {lineOf,nearest,yawAt,type Line} from './bowl'
 import {hoarding,laid,paling,pavement} from './edge'
 import {garden} from './hedge'
@@ -31,7 +32,7 @@ import {works,type At} from './works'
 const {sin,cos,PI,min,max,round,abs,hypot,atan2,floor}=Math
 const S=(name:string,paper:string,ink:string,face:0|1|2|3=0,line?:string):Sponsor=>({name,paper,ink,face,...(line?{line}:{})})
 // Who has taken the boards of the week. Invented, all but the name of the place.
-const own=S('GRÜNDENMOOS','#14234a','#f4f4f0',2,'ST. GALLEN'),lilac=S('Loher Logistik','#e9e4f0','#4a1f6b',0),plum=S('Steinachbank','#3a1a5a','#f2eef6',1),black=S('Brägger Holzbau','#1b1c1e','#f0f0ec',2),pale=S('stallundweide','#eef1f3','#2a5d8f',0),red=S('Rotachbräu','#b8242c','#ffffff',1),mill=S('Mühlegg Textil','#f1efe8','#1f2a3a',2),green=S('Gemüse Eugster','#eef0e8','#2f6b3a',1)
+const own=S('GRÜNDENMOOS','#14234a','#f4f4f0',2,'ST. GALLEN'),lilac=S('Loher Logistik','#e9e4f0','#4a1f6b',0),plum=S('Steinachbank','#3a1a5a','#f2eef6',1),black=S('Brägger Holzbau','#1b1c1e','#f0f0ec',2),pale=S('stallundweide','#eef1f3','#2a5d8f',0),red=S('Rotachbräu','#b8242c','#ffffff',1),mill=S('Mühlegg Textil','#f1efe8','#1f2a3a',2),green=S('Gemüse Eugster','#eef0e8','#2f6b3a',1),bold=S('STEINACHBANK','#f6f6f2','#121316',0)
 const crimson=0xb7262c,coal=0x2c2d30,white=0xf0f0ec,navy=0x16244a
 const teams=['SUI','GER','FRA','ITA','GBR','NED','BEL','SWE','BRA','IRL','USA','DEN','AUT','NOR','ESP','POL'].filter(drawn)
 // ---- on the left: fifteen rows of red seats under a roof of brown timber, with frames of steel on its ridge ----
@@ -130,7 +131,7 @@ function hill(s:Stage,screens:NonNullable<Built['screens']>){
  {const cloth=(x:number,y:number,z:number,c:number,w:number,h:number)=>{const m=paint('canvas',c),n=low?3:7,q=(t:number,v:number):P3=>[x+.86*w*t,y-v*h-.16*t*t+.05*sin(t*7+z),z-.5*w*t+.14*sin(t*6.4+x)*t];for(let i=0;i<n;i++)b.leaf(m,q(i/n,1),q((i+1)/n,1),q((i+1)/n,0),q(i/n,0))}
   const n=26;for(let i=0;i<n;i++){const t=from+5+(L-9)*i/(n-1),p=on(t,25.0+.3*sin(i*2)),h=9.0+.25*lot([i,1,1],2);if(i%2)flying(k,teams[(i>>1)%teams.length],p[0],p[1],p[2],h,[.86,-.5],3.3);else{b.pipe(P.zinc(),[[p[0],p[1],p[2]],[p[0],p[1]+h,p[2]]],.035,low?4:6,.022);cloth(p[0]+.05,p[1]+h-.08,p[2],i%4?navy:0xc0272d,3.1,2.1)}}
   // A second row, over the low bank behind the long tent on the other side.
-  for(let i=0;i<17;i++){const x=-46+i*5.3,z=86.5+.5*sin(i*2),h=12.6+.3*lot([i,4,1],2);if(i>4&&i!==9)flying(k,teams[(i+5)%teams.length],x,0,z,h,[.86,-.5],2.9);else{b.pipe(P.zinc(),[[x,0,z],[x,h,z]],.035,low?4:6,.022);cloth(x+.05,h-.08,z,i===4||i===9?navy:0xc0272d,2.7,1.9)}}}
+  for(let i=0;i<17;i++){const x=-46+i*5.3,z=86.5+.5*sin(i*2),h=12.6+.3*lot([i,4,1],2);const w=.55+1.15*lot([i,7,1],3),wind:[number,number]=[cos(w),-sin(w)];b.pipe(P.white(),[[x,0,z],[x,h+1.3,z]],.075,low?4:7,.05);if(i>4&&i!==9)flying(k,teams[(i+5)%teams.length],x,h-.1,z,1.35,wind,2.2);else cloth(x+.08,h+1.2,z,i===4||i===9?navy:0xc0272d,1.7+.4*lot([i,8,1],2),1.35)}}
  // Behind the edge: eight peaked tents in a row, the hall with clear walls, a deck on scaffold, stalls, vans.
  const face=-.927;peaks(k,{x:66.6,z:-54.2,yaw:face,long:40,wide:5,eave:2.6,rise:2.5,n:8,ground:5,guys:false,steep:1.55,sides:true,colour:0xcccdca})
  pavilion(k,{x:89.6,z:-20.5,yaw:-1.16,long:20,wide:10,eave:3.4,rise:2.3,bay:5,ground:5.1,sides:['glass','white','white','glass'],over:.2,gable:['glass','glass']})
@@ -176,7 +177,7 @@ function tents(s:Stage){
 function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
  const {k,end}=works(s,317,[2048,1024]),{b,low,r,print}=k,G=floorAt(s.site).gate,N=(x:number,z:number)=>nearest(line,x,z)
  const on=(p:Corner,q:Corner,list:readonly Sponsor[],each=4.6,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:-.11,y:.08,h:.90,each,list,scale:.9,key:'e',...o})}
- on([44,60],[-62,60],[own,black,plum,own,mill],5.0);on([-64,58],[-64,20],[pale,own,red],4.8);on([-64,19],[-64,-45],[own,plum,own,pale,own],5.2);on([-60,-53.6],[18,-54],[own,green,own,mill,plum],5.0);on([21,-53],[41,-32],[lilac,lilac,plum],5.2);on([42,-31],[57,-7],[lilac],5.2);on([57.4,-6],[58.6,36],[lilac,plum,lilac,lilac],5.2);on([58,38],[54.2,58],[plum,own],4.6)
+ pickets(k,[-61.5,61.1],[43.6,61.1],{h:1.32,gap:.17});on([44,60],[-62,60],[bold,bold,bold,bold,own],5.0);on([-64,58],[-64,20],[pale,own,red],4.8);on([-64,19],[-64,-45],[own,plum,own,pale,own],5.2);on([-60,-53.6],[18,-54],[own,green,own,mill,plum],5.0);on([21,-53],[41,-32],[lilac,lilac,plum],5.2);on([42,-31],[57,-7],[lilac],5.2);on([57.4,-6],[58.6,36],[lilac,plum,lilac,lilac],5.2);on([58,38],[54.2,58],[plum,own],4.6)
  // On top a round white bar on white posts; the backs of the boards are bare and dark.
  paling(k,line,{h:1.12,rails:1,every:low?6:2.5,colour:0xe9eae5,finish:'steel',wear:.6})
  // Plates of grey plastic round the outside, where the judges' cart drives and the public stands.
