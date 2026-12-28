@@ -18,7 +18,7 @@ export const states={
  // Across country nothing holds his helmet in the picture (over-fences.ts), and a lens so near to the grass would go up and down with every fold in it.
  open:{high:.03,back:-.45,wide:3,sky:.04} as State,
  turn:{high:0,back:.1,wide:4,sky:0} as State,
- hold:{high:-.78,back:-.28,wide:7.4,sky:.16} as State,
+ hold:{high:-.78,back:-.345,wide:7.4,sky:.16} as State,
  fly:{high:0,back:.08,wide:6.4,sky:0} as State,
  land:{high:0,back:.17,wide:4,sky:-.055} as State,
  walk:{high:.42,back:.53,wide:-5.6,sky:.03} as State

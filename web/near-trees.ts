@@ -81,12 +81,26 @@ const stage=rocked+`
   across=(viewMatrix*vec4(turned(vec3(1.,0.,0.)),0.)).xyz;above=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;ahead=(viewMatrix*vec4(turned(vec3(0.,0.,1.)),0.)).xyz;}
 `
 // What comes through a leaf is yellow-green, through a petal it stays nearly white. Petals also hand light on to each other.
+export const canopy={value:new T.Vector4(1,1,1,0)},sap={value:new T.Vector3(1,1,1)},
+ // How deep the holes in a crown are: 1 as the light was reckoned, more where what sees half of the light keeps it and what sees
+ // less loses more. x for the sun, y for the sky.
+ gaps={value:new T.Vector2(1,1)},
+ // How much light of the sun and of the sky reaches a stem: 1 for a tree by itself. In a wood the neighbours stand in its way, and on photographs the stems
+ // behind a rail are the darkest thing in the picture.
+ bole={value:1},
+ // A cypress is closed like a hedge. Its foliage lies in one skin and has no gaps to look into: with the depth of an oak it stood
+ // black in full sun, with bright tips on it, and the photographs of Rome have it an even olive.
+ shut={get value(){return skin.set(1+.12*(gaps.value.x-1),1+.12*(gaps.value.y-1))}},dense=(name:string)=>/^cypress[4-7]/.test(name)
+const skin=new T.Vector2()
 const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('vec3'))=>`
- flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm,own_;float deep_=1.;vec3 sheen_=vec3(0.);
+ uniform vec4 canopy;uniform vec2 gaps;${leaf?'':'uniform float bole;'}flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm,own_;float deep_=1.;vec3 sheen_=vec3(0.);
  void RE_Near(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
-  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);
+  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);${leaf?'':'pass*=bole;'}${leaf?'pass*=pow(2.*pass+1e-4,gaps.x-1.);\n  #ifdef DENSE\n  pass=mix(pass,.36,.40);\n  #endif':''}
   ${leaf?stem?`// Leaf by leaf: each turns its own way, shades the ones behind it, and shines a little.
-  vec3 face=vec3(${petal?'.26+.80*max(c,0.)':'.12+1.16*max(0.,c*.82+.18)'})+max(-c,0.)*${petal?through:`vec3(1.05,1.08,.42)*${through}`};face*=mix(${petal?'.58':'.26'},1.08,deep_);sheen_+=directLight.color*pass*deep_*(${petal?'.004':'.016'}*pow(max(0.,dot(geometryNormal,normalize(l+geometryViewDir))),18.));`:`vec3 face=vec3(.20+.80*max(c,0.))+max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.42,1.,deep_);`:'vec3 face=vec3(max(0.,.12+.88*c));'}
+  vec3 face=canopy.x*vec3(${petal?'.26+.80*max(c,0.)':'.12+1.16*max(0.,c*.82+.18)'})+canopy.z*max(-c,0.)*${petal?through:`vec3(1.05,1.08,.42)*${through}`};face*=mix(${petal?'.58':'.26'},1.08,deep_);sheen_+=directLight.color*pass*deep_*(${petal?'.004':'.016'}*pow(max(0.,dot(geometryNormal,normalize(l+geometryViewDir))),18.));`:`vec3 face=canopy.x*vec3(.20+.80*max(c,0.))+canopy.z*max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.42,1.,deep_);`:'vec3 face=vec3(max(0.,.12+.88*c));'}
+  #ifdef DENSE
+  face=mix(face,vec3(.60),.45);sheen_*=.3;
+  #endif
   reflectedLight.directDiffuse+=directLight.color*pass*face*1.32*BRDF_Lambert(material.diffuseColor);
  }
  #undef RE_Direct
@@ -96,7 +110,7 @@ const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('ve
 // this a stem in the shade takes the blue of the open sky and turns violet when the sun is low. A stem looks out
 // sideways into the wood and over the grass, so it counts a third of the sky that a leaf at its place would.
 export const filtered=(open:string)=>`mix(vec3(1.26,1.05,.60),vec3(1.),smoothstep(.10,.85,${open}))`
-const shade=`reflectedLight.indirectDiffuse*=min(1.,(g1.y*1.18+.02)*1.15+.03)*mix(.55,1.,deep_)*${filtered('g1.y')};`
+const shade=`reflectedLight.indirectDiffuse*=canopy.y*min(1.,(g1.y*1.18+.02)*1.15+.03)*pow(g1.y*2.9+.03,gaps.y-1.)*mix(.55,1.,deep_)*${filtered('g1.y')};`
 // White petals throw the light on, so that the inside of a cherry is never dark.
 const glow='reflectedLight.indirectDiffuse*=(min(1.,g1.y*1.05)+.24)*vec3(1.14,.95,.89)*mix(.78,1.,deep_);'
 // How much moss has climbed a stem from the ground, by how wet its wood is.
@@ -127,7 +141,7 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
  const over=m.info.over,shed=over?sheds(over,name.startsWith('maple')):''
  const mat=new T.MeshLambertMaterial({name:'Bark'})
  mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,u,{bark:{value:m.bark},tints:{value:m.tints},moss:{value:moss}})
+  Object.assign(s.uniforms,u,{canopy,gaps,bole,bark:{value:m.bark},tints:{value:m.tints},moss:{value:moss}})
   s.vertexShader=stage+'varying vec3 bark_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 k_;vec3 spot_=stood(k_);common_();bark_=vec3(uv,kind);nrm=(viewMatrix*vec4(normalize(turned(normal/k_)),0.)).xyz;vec3 objectNormal=normal;').replace('#include <begin_vertex>','vec3 transformed=spot_;')
   s.fragmentShader='uniform float moss;uniform highp sampler2DArray bark;uniform vec3 tints['+m.tints.length+'];varying vec3 bark_;\n'+(shed?pieces:'')+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(false,'0.'))
    .replace('#include <map_fragment>','if(shown<.3){vec3 q_=own_*9.;if(.5+.25*(sin(q_.x+2.*sin(q_.y*.7))+sin(q_.z*1.3+q_.y*.9+1.7*sin(q_.x*.6)))>=shown/.3)discard;}int layer_=int(bark_.z+.5);vec3 b_=texture(bark,vec3(bark_.xy,float(layer_))).rgb;'+(shed?'b_=texture(bark,vec3(bark_.xy,0.)).rgb;vec3 raw_=b_;'+shed+'diffuseColor.rgb=b_*dot(dye,vec3(.3,.6,.1));b_=raw_;':'diffuseColor.rgb=b_*tints[layer_]*dot(dye,vec3(.3,.6,.1));')+foot)
@@ -139,15 +153,20 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
     vec2 e=vec2(max(1./512.,length(fwidth(bark_.xy))*.35),0.),slope=vec2(H_(e.xy)-H_(-e.xy),H_(e.yx)-H_(-e.yx))/(2.*e.x);
     vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);vec2 u1=dFdx(bark_.xy),u2=dFdy(bark_.xy);
     float det=dot(px,r1);vec3 g=sign(det)*(dot(slope,u1)*r1+dot(slope,u2)*r2);normal=normalize(abs(det)*normal-g*.045*(1.-smoothstep(16.,40.,length(vViewPosition))));}vec3 nonPerturbedNormal=normal;`)
-   .replace('#include <aomap_fragment>',shade.replace(filtered('g1.y'),filtered('g1.y*.35')))
+   .replace('#include <aomap_fragment>',shade.replace(filtered('g1.y'),filtered('g1.y*.35')).replace('*=canopy.y','*=bole*canopy.y'))
  }
  mat.customProgramCacheKey=()=>'near wood '+m.tints.length+(shed?name[0]+over:'');return mat
 }
-function leaves(m:Model,u:Record<string,T.IUniform>,through:string,silver=false){
- const stem=m.info.stem,mat=new T.MeshLambertMaterial({name:'Leaves',side:T.DoubleSide})
+function leaves(m:Model,u:Record<string,T.IUniform>,through:string,silver=false,shut_=false){
+ const stem=m.info.stem,mat=new T.MeshLambertMaterial({name:'Leaves',side:T.DoubleSide});if(shut_)Object.assign(mat,{defines:{DENSE:1}})
  mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,u,{crisp,spray:{value:m.spray},relief:{value:m.relief},size:{value:m.info.size}})
-  s.vertexShader=stage+'attribute vec4 tone'+(stem?',axis':'')+';uniform float size;varying vec2 at_;varying vec3 sx,sy,sz;'+(silver?'varying float pale_;':'')+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 k_;vec3 spot_=stood(k_);common_();dye*=tone.rgb*1.5;
+  Object.assign(s.uniforms,{gaps},u,{canopy,sap,crisp,spray:{value:m.spray},relief:{value:m.relief},size:{value:m.info.size}})
+  s.vertexShader=stage+'attribute vec4 tone'+(stem?',axis':'')+';uniform float size;varying vec2 at_;varying vec3 sx,sy,sz;'+(silver?'varying float pale_;':'')+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 k_;vec3 spot_=stood(k_);common_();
+   #ifdef DENSE
+   dye*=mix(vec3(.5),tone.rgb,.45)*vec3(1.75,2.25,2.2);
+   #else
+   dye*=tone.rgb*1.5;
+   #endif
    vec2 corner=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;vec3 out_=normalize(turned(normal)),v_=normalize(cameraPosition-spot_)${stem?',face_=out_-v_*min(0.,2.*dot(out_,v_))':''},D=normalize(${stem?'face_*.75':'out_*.5'}+v_); // Leaves that look away are seen from behind.
    float own=fract(position.x*913.7+position.z*571.3)*6.28;
 ${silver?`   // An olive is green in still air. A gust turns whole sprays over and their backs are silver.
@@ -161,8 +180,13 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    spot_+=(X*corner.x+Y*corner.y)*wide*.5+vec3(.02,.012,.02)*(.6+2.2*gust_)*sin(breeze*vec3(1.7,2.3,1.9)+own)*k_.y;`}
    float t_=floor(kind+.5);at_=vec2((mod(t_,4.)+corner.x*.5+.5)*.25,(floor(t_*.25)+.5-corner.y*.5)*${(1/(m.info.rows??2)).toFixed(6)});nrm=(viewMatrix*vec4(out_,0.)).xyz;sx=(viewMatrix*vec4(X,0.)).xyz;sy=(viewMatrix*vec4(Y,0.)).xyz;sz=(viewMatrix*vec4(D,0.)).xyz;vec3 objectNormal=normal;`)
    .replace('#include <begin_vertex>','vec3 transformed=spot_;').replace('void main()','float turnOf(float o){return (fract(o*3.7)-.5)*1.1+.07*sin(breeze*(1.3+.5*fract(o*7.))+o*5.);}\nvoid main()')
-  s.fragmentShader=edges+'uniform sampler2D spray,relief;varying vec2 at_;varying vec3 sx,sy,sz;'+(silver?'varying float pale_;':'')+'\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(true,through,!!stem))
-   .replace('#include <map_fragment>',`float finer=${stem?'mix(1.3,.7,crisp)':'0.'};vec4 s_=texture2D(spray,at_,-finer);vec2 span=fwidth(at_)*vec2(textureSize(spray,0));float level=max(0.,log2(max(span.x,span.y))-finer),solid=s_.a*(1.+mix(${stem?'.10':'.24'},.05,crisp)*level);diffuseColor.a=rim(solid,.42,rimOwn(at_*vec2(textureSize(spray,0)),level));if(diffuseColor.a<.03)discard;vec3 r_=texture2D(relief,at_${stem?',-1.3':''}).xyz;deep_=smoothstep(.18,.86,r_.z);diffuseColor.rgb=s_.rgb*dye;${silver?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.262,.290,.222)*mix(.55,1.10,deep_)*dot(dye,vec3(.3,.6,.1)),min(.86,pale_)*.80);':''}`)
+  s.fragmentShader=edges+'uniform vec3 sap;uniform sampler2D spray,relief;varying vec2 at_;varying vec3 sx,sy,sz;'+(silver?'varying float pale_;':'')+'\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(true,through,!!stem))
+   .replace('#include <map_fragment>',`float finer=${stem?'mix(1.3,.7,crisp)':'0.'};vec4 s_=texture2D(spray,at_,-finer);vec2 span=fwidth(at_)*vec2(textureSize(spray,0));float level=max(0.,log2(max(span.x,span.y))-finer),solid=s_.a*(1.+mix(${stem?'.10':'.24'},.05,crisp)*level);diffuseColor.a=rim(solid,.42,rimOwn(at_*vec2(textureSize(spray,0)),level));if(diffuseColor.a<.03)discard;vec3 r_=texture2D(relief,at_${stem?',-1.3':''}).xyz;deep_=smoothstep(.18,.86,r_.z);
+   #ifdef DENSE
+   // Brown seed heads and blue shade lie in one spray of the picture. On the whole tree they looked like confetti: its twigs are of one green.
+   s_.rgb=mix(s_.rgb,dot(s_.rgb,vec3(.3,.6,.1))*vec3(.89,1.13,.56),.65)*.80;
+   #endif
+   diffuseColor.rgb=s_.rgb*dye;${silver?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.262,.290,.222)*mix(.55,1.10,deep_)*dot(dye,vec3(.3,.6,.1)),min(.86,pale_)*.80);':''}diffuseColor.rgb=diffuseColor.rgb*sap+canopy.w*deep_;`)
    .replace('#include <normal_fragment_begin>',`vec2 n_=r_.xy*2.-1.;vec3 normal=normalize(sx*n_.x+sy*n_.y+sz*sqrt(max(.05,1.-dot(n_,n_)))+nrm*${stem?'.80':'.75'});vec3 nonPerturbedNormal=normal;`)
    .replace('#include <aomap_fragment>',(through.startsWith('vec3')?glow:shade)+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
  }
@@ -186,7 +210,7 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
   const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={grown,box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,breath,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
   for(const leafy of [false,true]){
    const g=new T.InstancedBufferGeometry(),set=leafy?m.crown:m.wood;for(const k of Object.keys(set))g.setAttribute(k,set[k]);g.setIndex(leafy?m.quads:m.index);g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('dye0',dye);g.instanceCount=0
-   const o=new T.Mesh(g,leafy?leaves(m,u,s.through,/^olive[23]/.test(s.name)):timber(m,u,mossy(s.name),s.name));if(leafy)dissolve(o,o.material as T.Material);o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)
+   const o=new T.Mesh(g,leafy?leaves(m,dense(s.name)?{...u,gaps:shut}:u,s.through,/^olive[23]/.test(s.name),dense(s.name)):timber(m,u,mossy(s.name),s.name));if(leafy)dissolve(o,o.material as T.Material);o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)
   }
   // The thinner boughs of a crown, for those who stand below it. They grow out of the thick ones over the last two metres.
   let limbs:Kind['limbs']
@@ -196,7 +220,7 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
   }
   kinds.push({s,place,shape,dye,shapes,meshes,reach:own,limbs,few:new Uint32Array(s.place.count),of:0,x:Infinity,z:0,version:-1,within:0,sent:new Int32Array(room).fill(-1)})
  }
- const near:number[]=[],stride=6
+ const near:number[]=[],stride=6,was=[Infinity,0,0]
  const gather=(k:Kind,x:number,z:number,far:number)=>{
   if(k.within===far&&k.version===k.s.place.version&&(x-k.x)**2+(z-k.z)**2<stride*stride)return
   const P=k.s.place.array,r=(far+stride)**2;k.of=0;k.x=x;k.z=z;if(k.version!==k.s.place.version)k.sent.fill(-1);k.version=k.s.place.version;k.within=far
@@ -207,18 +231,21 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
   if(!asked){asked=true;room=most;for(const s of stands){const m=done.get(s.name);if(m)build(s,m);else if(!done.has(s.name))void model(s.name).then(m=>{if(m)build(s,m)})}}
   if(!kinds.length)return
   const {x,z}=camera.position
+  const cut=(x-was[0])**2+(z-was[1])**2>64||Math.abs(limit-was[2])>.3*limit;was[0]=x;was[1]=z;was[2]=limit
+  // Through a long lens only what stands in front of it counts, or the trees behind the camera would take the places.
+  const long=limit>40&&camera instanceof T.PerspectiveCamera,e=camera.matrixWorld.elements,flat=Math.hypot(e[8],e[10])||1,lx=-e[8]/flat,lz=-e[10]/flat,wide=long?Math.cos(Math.min(1.5,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)*1.25+.08)):-1,aside=(a:number,b:number,d:number)=>long&&d>400&&a*lx+b*lz<wide*Math.sqrt(d)
   for(const low of [0,1]){
    const far=low?Math.min(limit,26):limit,many=low?Math.min(7,most):most,r2=far*far;near.length=0
-   for(const k of kinds){if(small(k)!==low)continue;gather(k,x,z,far);const P=k.s.place.array;for(let j=0;j<k.of;j++){const i=4*k.few[j],a=P[i]-x,b=P[i+2]-z,d=a*a+b*b;if(d<r2&&P[i+3]<6.2832)near.push(d)}}
+   for(const k of kinds){if(small(k)!==low)continue;gather(k,x,z,far);const P=k.s.place.array;for(let j=0;j<k.of;j++){const i=4*k.few[j],a=P[i]-x,b=P[i+2]-z,d=a*a+b*b;if(d<r2&&P[i+3]<6.2832&&!aside(a,b,d))near.push(d)}}
    let goal=far;near.sort((a,b)=>a-b);if(near.length>many)goal=Math.sqrt(near[many])*.999
    if(!low)below_=Math.min(18,near.length>crowns?Math.sqrt(near[crowns])*.999:18)
-   // It may close in at once, but opens slowly, so that no tree pops up.
-   reach[low]=Math.min(goal,reach[low]<1?goal:reach[low]+.12)
+   // It may close in at once, but opens slowly, so that no tree pops up. When the picture is cut to another place there is nothing to see of it.
+   reach[low]=Math.min(goal,reach[low]<1||cut?goal:reach[low]+.12)
   }
   for(const k of kinds){
    const P=k.s.place.array,Q=k.s.shape.array,D=k.s.dye.array,R=reach[small(k)],R1=k.limbs?Math.min(R,below_):0;let n=0,below=0,fresh=false
    // Those with all their boughs come first in the list.
-   for(const inner of k.limbs?[true,false]:[false])for(let l=0;l<k.of&&n<room;l++){const i=k.few[l],a=P[4*i]-x,b=P[4*i+2]-z,d=a*a+b*b;if(d>=R*R||P[4*i+3]>=6.2832||k.limbs&&d<R1*R1!==inner)continue;if(inner)below++
+   for(const inner of k.limbs?[true,false]:[false])for(let l=0;l<k.of&&n<room;l++){const i=k.few[l],a=P[4*i]-x,b=P[4*i+2]-z,d=a*a+b*b;if(d>=R*R||P[4*i+3]>=6.2832||aside(a,b,d)||k.limbs&&d<R1*R1!==inner)continue;if(inner)below++
     if(k.sent[n]===i){n++;continue}
     k.sent[n]=i;fresh=true;for(let j=0;j<4;j++){k.place.array[4*n+j]=P[4*i+j];k.shape.array[4*n+j]=Q[4*i+j]}for(let j=0;j<3;j++)k.dye.array[3*n+j]=D[3*i+j];n++}
    if(fresh)for(const a of [k.place,k.shape,k.dye])a.needsUpdate=true

@@ -330,7 +330,8 @@ export class Impacts{
    const g=c.g[e.index],p=g&&!e.side&&c.mode!==1?plough(s[4],(g.p[0]-s[1])*g.d[0]+(g.p[1]-s[2])*g.d[1]):undefined
    if(p){this.say('scuff','plough',s,strength.plough.ground,p.hard,0,{on,late:p.long,force:p.hard});this.say('leather','brace',s,strength.plough.seat,p.hard,0,{late:p.long})}
   }
-  else if(e.type===H.Look)this.say('breath','huff',s,strength.look,e.value)
+  // He has one breath: the one of this stride goes into it.
+  else if(e.type===H.Look){this.say('breath','huff',s,strength.look,e.value);this.lastBreath=s[0]}
   // Something beside the track, and he jumps away from it.
   else if(e.type===H.Spook){
    const f=strength.spook

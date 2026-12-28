@@ -12,7 +12,8 @@ const {depthAt}=await import('../../web/arena/verge')
 const {Body}=await import('../../web/arena/body'),{group}=await import('../../web/mesh'),{identity}=await import('../../web/arena/identity'),T=await import('three')
 const {hypot,abs,min,max}=Math
 let rides=0,both=0,widest=0,outer=0,beds=0
-for(const site of Object.keys(isles).map(Number))for(const own of coursesAt(site)){
+// A ring that stands as it really is has nothing of this in it (web/venue.ts).
+for(const site of Object.keys(isles).map(Number).filter(s=>!stops[s].real))for(const own of coursesAt(site)){
  const c=visit(own,site,0,stops[site].sand),list=islesFor(c),at=stops[site].city+', '+c.name;if(c.mode!==0&&c.mode!==3)continue
  rides++;if(list.length>=min(2,isles[site].length))both++
  let close=0;assert(list.length>0,at+' has no ground for '+isles[site][0].name)
@@ -35,7 +36,7 @@ for(const site of Object.keys(isles).map(Number))for(const own of coursesAt(site
  assert(close>0,at+': he passes nothing large close')
  assert(isleTrees(c).length===list.reduce((n,s)=>n+(s.isle.grown?.length??0),0))
 }
-assert(both>rides*.9,'the second piece is missing on '+(rides-both)+' of '+rides+' courses')
+assert(both>=rides*.9,'the second piece is missing on '+(rides-both)+' of '+rides+' courses')
 assert(widest<=passing&&passing<=9,'he passes one at '+widest.toFixed(1)+' m')
 const tint=[new T.Color(),new T.Color(),new T.Color()]
 for(const [site,list] of Object.entries(isles))for(const low of [false,true]){

@@ -26,8 +26,22 @@ export class Kit{
  steam:number[][]=[]
  // The bearing of the sun for the half behind the gate, by day and in the evening. See aside in city.ts.
  back?:[day:number,evening:number]
+ // The same for what lies ahead, for a town that has its real sun.
+ ahead?:number
  // A town on dry land that is only a part of the view: the hills and the sky of the place stay as they are.
  plain=false
+ // By day: how far haze makes one white lamp of the sky, 0 to 1.
+ mist=0
+ // It stands behind the beach and not beyond the water, so the water does not show it, and out there is nothing but the water.
+ dry=false
+ // How much of the usual haze lies before it: 1 as at sea, less on a clear day.
+ clear=1
+ // How light its walls and panes are: 1 as they were painted.
+ tone=1
+ // How much of the sky's light reaches the walls that have no sun: more where there is white sand and water before them.
+ shade=1
+ // 1: it lies two miles off over water. Its windows are smaller than a point, and its glass has only sky and harbour before it.
+ afar=0
  rows:number[][]=[];solids:Solid[]=[];lamps:number[][]=[];feet:{name:string,c:[number,number][]}[]=[]
  constructor(readonly low:boolean){}
  skin(s:Skin){

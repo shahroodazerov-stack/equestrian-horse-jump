@@ -67,8 +67,9 @@ export function photographed(half:0|1){
  }
  console.log('Rails, metres fallen and metres past the fence:',rails.map(q=>q.map(v=>v.toFixed(2)).join('/')).join(' '))
  // It is taken at a third of a metre. Where the pole leaves its cup slowly it has a few centimetres less.
- assert.ok(rails.length>4&&rails.filter(([down,past])=>down>=.28&&down<.6&&past<4.6).length>=rails.length*.85,'In six of seven the pole is seen on its way down, and he is still there')
- assert.ok(walks.length>2&&walks.every(v=>v>.9&&v<2.2),'He walks: '+walks.map(v=>v.toFixed(1)).join(' '))
+ assert.ok(rails.length>4&&rails.filter(([down,past])=>down>=.28&&down<.6&&past<6).length>=rails.length*.85,'In six of seven the pole is seen on its way down, and he is still there')
+ // In London the boards stand twelve metres behind the finish of the small class. Who comes in fast has to pull up at once and stands for the picture.
+ assert.ok(walks.length>2&&walks.every(v=>v<2.2)&&walks.filter(v=>v>.9).length>=walks.length-1,'He walks: '+walks.map(v=>v.toFixed(1)).join(' '))
  // In a course with a way back there is a turn to be seen, in one round or the other.
  assert.ok((kinds.get('turn')??0)>1,`${kinds.get('turn')} turns`)
  assert.ok(free/taken>.9,`${free} of ${taken} with a free view`);assert.ok(tight/taken<.04)

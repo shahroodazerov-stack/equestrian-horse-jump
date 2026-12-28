@@ -1,18 +1,19 @@
 import * as T from 'three'
 import {fenceFeet} from './fence-depth'
+import {floorAt,sheetOf,type Sheet} from '../content/small'
 
 // Diffuse occlusion right at the foot. The live and distant key shadows
 // already project the poles and wings along the sun, including under the
 // pavilion. Keep this short, directionless contact on shaded ground too.
-export function fenceContact(scene:T.Scene,data:Uint8ClampedArray,w:number,h:number){
- const density=w/90,reach=.26,span=reach*density,scale=255/(span*span)
+export function fenceContact(scene:T.Scene,data:Uint8ClampedArray,w:number,h:number,of:Sheet=sheetOf(floorAt())){
+ const density=w/of.wide,reach=.26,span=reach*density,scale=255/(span*span)
  // The footing is opaque. Temporarily store the shortest squared distance
  // in alpha so overlapping timber, pots and signs attenuate only once.
  // Track runs of 32 pixels so neither an extra full image nor an
  // arena-sized walk is needed to resolve the short contact bands.
  const touched=new Uint8Array(Math.ceil(w*h/32))
  function stamp(x:number,z:number,gap:number,radius=0){
-  const cx=(x+45)*density-.5,cz=(z+60)*density-.5
+  const cx=(x+of.x)*density-.5,cz=(z+of.z)*density-.5
   const r=radius*density,bound=r+span
   const first=Math.max(0,Math.ceil(cx-bound)),end=Math.min(w-1,Math.floor(cx+bound))
   const height=gap*gap*density*density

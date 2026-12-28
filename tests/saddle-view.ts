@@ -6,7 +6,8 @@ import {Vector3} from 'three'
 import {saddle,seat} from '../web/view/saddle'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
-import {coursesAt,visit,stops} from '../content/circuit'
+import {visit,stops} from '../content/circuit'
+import {fieldCourses} from './field-courses'
 import {paceSections,Pace} from '../content/pace'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm')),[ahead,up]=seat.rest
 const watch=(comfort=false)=>{
@@ -16,7 +17,7 @@ const watch=(comfort=false)=>{
 const all=(eyes:ReturnType<typeof watch>,run:Run)=>eyes(run,run.leanAt(),run.lookAt().head,run.sinceTouchdown())
 let max=0,step=0,sky=0,frames=0
 for(const [site,stop] of stops.entries()){
- const c=visit(coursesAt(site)[3],site,0,stop.sand),zones=paceSections(c),ride=new Run(wasm,c,0,0),eyes=watch(),calm=watch(true),seen=[all(eyes,ride)]
+ const c=visit(fieldCourses(site)[3],site,0,stop.sand),zones=paceSections(c),ride=new Run(wasm,c,0,0),eyes=watch(),calm=watch(true),seen=[all(eyes,ride)]
  while(!ride.finished&&ride.s[0]<132*c.limit){
   const cmd=empty();cmd[6]=0
   if(ride.s[0]<3)cmd[5]=1

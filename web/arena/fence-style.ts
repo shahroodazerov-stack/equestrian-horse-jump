@@ -1,10 +1,14 @@
 // Which fence stands where, what hangs in it and how many poles it has. No drawing here, so that the
 // physics of the poles (web/physics) can ask the same question.
-import type {Course,Gate} from '../../content/courses'
+import {label,type Course,type Gate} from '../../content/courses'
 import {apart,palette} from './fence-colours'
 import {risingHere,risingPoles} from '../../content/home-fence'
 import {giantOf} from './fence-giants'
 import {identities,identity} from './identity'
+import {lorries as pieces,type Piece as Load} from './real/lorries'
+import {gears} from './real/gears'
+import {hangs,pieceOf,type Gear,type Piece} from './real/show-fences'
+import {lorries} from './real/lots'
 
 // What a course designer has on his lorry. Two fences in a row are never of one kind, and a
 // course of twelve has at least seven. The number is the one behind the dash in a name.
@@ -20,7 +24,13 @@ export type Wing='S'|'o'|'v'|'s'|'b'|'f'|'a'|'t'|'p'|'l'|'n'|'h'|'w'|'r'|'1'|'2'
 // which of the two or three fences of a combination it is.
 export type Design={site:number,v:number,name:string,rails:number,room:number,num?:number,part?:number,kind:Kind,wing:Wing,hung:Hung[],make:number,level:number,hue?:number,
  // The sculpture of the show (fence-giants.ts).
- giant?:boolean}
+ giant?:boolean
+ // Of a show that brings its own set: this fence of it (real/gear.ts), and the word on its block.
+ gear?:Piece,set?:Gear,label?:string,
+ // Nothing grows at it.
+ bare?:boolean
+ // In a ring as it really is, the piece of its lorry (real/lorries.ts).
+ own?:number}
 // One row for each place, in the order of `stops`: how its first fence is put together, the
 // wings on the lorry in the order in which they come down, and the kinds that this designer
 // likes best. The first fence of a show wears the wing of the place and nothing else does,
@@ -48,11 +58,11 @@ const rows:Row[]=[
  ['under','wtlsnovb','casks poles gate brush water planks open flowers cross wall box'],
  ['tall','ashbfnrv','open planks water gate casks poles flowers wall cross brush box'],
  ['low','nwsrhtob','planks open poles casks water gate brush box cross flowers wall'],
- ['tall','plshvobn','flowers poles water planks wall gate open cross brush box'],
- ['under','hrbfanso','open planks cross poles water flowers gate wall box brush'],
- ['tall','fapbonhs','gate poles wall planks water casks brush open cross box flowers'],
- ['tall','bprlvosn','wall flowers planks cross poles gate water casks open box brush'],
- ['under','hbnfrvas','planks poles flowers water open wall gate cross casks box'],
+ ['plank','plshvobn','planks open poles wall water gate flowers'],
+ ['plank','hrbfanso','open planks poles water wall gate flowers'],
+ ['plank','fapbonhs','planks open poles water wall gate flowers'],
+ ['plank','bprlvosn','planks poles open wall water gate flowers'],
+ ['plank','hbnfrvas','poles planks open water wall gate flowers'],
  ['under','olbnhvsr','gate water poles wall flowers planks open cross brush box'],
  ['low','lwnosbvh','poles brush water gate planks open flowers box cross wall'],
  ['plank','fsatwbno','casks open planks poles water gate cross brush wall box flowers'],
@@ -69,16 +79,16 @@ const rows:Row[]=[
 export const makes=['b','n','a','t','k','p','x','i'] as const
 export type Make=typeof makes[number]
 //                    Athens Aachen  Calgary Dublin  Rome    Paris   Monaco  Doha
-const uprights:string[]=['b','xntb','kxnb','bnxi','pnxb','ixnb','xtab','xbit',
+const uprights:string[]=['b','xntb','kxnb','bnxi','pnxb','ixnb','nnnn','xbit',
  // Geneva London Hickstead Versailles Chantilly La Baule Hamburg Stockholm
  'tabx','xbni','nbxk','ibxn','bxni','bnxt','tnax','nxab',
  // St. Gallen Rotterdam Falsterbo Wellington Miami New York Mexico Rio
- 'knxb','txab','nbkx','xnbt','xtab','tixn','xnbt','btxn',
+ 'knxb','txab','nbnn','xnbt','xtab','tixn','xnbt','btxn',
  // Shanghai Tokyo Sydney AlUla Saint-Tropez Cascais Vejer Barcelona
- 'xint','nxbk','tnbk','pxnb','bntx','xbnt','bxnt','xtnb'
+ 'xint','nxbk','tnbk','pxnb','nnnn','nnnn','nnbn','nnnn'
 ]
 export const makeOf=(d:Design):Make=>{
- const u=uprights[d.site]??'b';if(d.giant)return 'b';if(d.wing==='S')return u[0] as Make
+ const u=uprights[d.site]??'b';if(d.gear)return 'a';if(d.giant)return 'b';if(d.wing==='S')return u[0] as Make
  const own=({t:'k',p:'p',a:'a',f:'t',h:'t',w:'n','2':'x'} as Partial<Record<Wing,Make>>)[d.wing];return own??u[1+d.make%(u.length-1)] as Make
 }
 const {min,max,floor}=Math
@@ -113,6 +123,25 @@ function hang(site:number,kind:Kind,level:number,num:number,part:number):{rails:
  if(kind==='gate'){const n=level>1.34&&turn%2?2:1,tall=min(.62,max(.30,under(n)-.045-.20)),hung=boards(n,[tall],.12);return {rails:n,room:0,hung}}
  const set=[[.20,.20,.20],[.30,.18],[.22,.22],[.18,.18,.18],[.34],[.24,.24]][turn],n=turn===4||turn===2?poles(.5,2):level>1.25&&turn%2?2:1
  return {rails:n,room:0,hung:boards(n,part?set.slice(0,max(1,set.length-1)):set,.17)}
+}
+// A piece of the lorry of a real ring. Where the fence is low, what does not fit stays off.
+function hangReal(p:Load,level:number):{rails:number,room:number,hung:Hung[]}{
+ const low=p.room?.30:p.boards?.62:.24;let n=max(1,min(p.rails,1+floor((level-low)/pitch)));const under=(n:number)=>level-(n-1)*pitch-thick
+ while(p.room&&n>1&&under(n)-.04<Math.min(p.room,.30))n--
+ const hung:Hung[]=[];let y=under(n)-.045;for(const s of p.boards??[]){if(y-s<.17)break;hung.push({y:y-s/2,height:s,thick:.026,mass:58*s});y-=s+.062}
+ return {rails:n,room:p.room?max(.12,min(p.room,level-.41,under(n)-.04)):0,hung}
+}
+// The lorry of a real ring is unloaded once for the course, each part of a combination a piece of its own.
+const loads=new WeakMap<Course['g'],Map<Gate,number>>()
+function laid(c:Course,site:number):Map<Gate,number>{
+ const had=loads.get(c.g);if(had)return had
+ const list=pieces[site]!,id=c.id.replace(/h\d+x?$/,''),off=[...id].reduce((a,q)=>(a*31+q.charCodeAt(0))%997,7),out=new Map<Gate,number>(),used=list.map(()=>0)
+ let last=-1;for(const g of c.g){
+  if(g.k!==1)continue
+  const twin=g.alt?[...out.keys()].find(q=>q.num===g.num&&q.part===g.part):undefined;if(twin){out.set(g,out.get(twin)!);continue}
+  const level=g.h-(g.l?.11:0);let own=0,best=1e9;list.forEach((p,i)=>{const cost=used[i]*20+(i===last?40:0)+(p.least&&level<p.least?99:0)+(p.wide&&!g.l?99:0)+(i-off-out.size+list.length*99)%list.length;if(cost<best){best=cost;own=i}});out.set(g,own);used[own]++;last=own
+ }
+ loads.set(c.g,out);return out
 }
 const named=new Map(identities.map((d,i)=>[d.fence,i]))
 const nameOf=(site:number,kind:Kind)=>identity(site).fence+(kind==='sign'?'':'-'+kinds.indexOf(kind))
@@ -168,50 +197,30 @@ export function asBuilt(c:Course,built?:readonly (readonly number[])[]):Course{
 // there, or nothing but that, gives way to one that fits.
 const filled:Kind[]=['sign','box','flowers','brush','casks','wall']
 export function design(c:Course,g:Gate):Design|undefined{
- const own=designToday(c,g),row=stood.get(g);if(own&&!g.part&&g===giantOf(c,a=>designToday(c,a)))own.giant=true;if(!own||!row)return own
+ const own=designToday(c,g),row=stood.get(g);if(own&&own.own===undefined&&!lorries[own.site]&&!g.part&&g===giantOf(c,a=>designToday(c,a)))own.giant=true;if(!own||!row)return own
  const {front,room,hung=[]}=polesOf(row),kind=room>0===filled.includes(own.kind)?own.kind:room>0?'box':'poles'
  return {...own,kind,rails:front,room,hung}
 }
 function designToday(c:Course,g:Gate):Design|undefined{
  if(g.k!==1||c.mode===2)return
- const site=c.circuit?.site??0
- if(!site&&g!==c.g.find(a=>a.k===1))return
- if(!site)return {site,v:0,name:identity(0).fence,num:g.num,part:g.part,kind:'sign',wing:'S',make:0,...shape(0,'sign',g.h,g.l,1)}
+ // The lessons are ridden over the fences of the school, whatever stands in Athens on the day of the Grand Prix: somebody who learns
+ // needs the pole on the ground before his first ones. The copy that is drawn (content/home.ts) has Athens in it, and is told by `home`.
+ const site=c.circuit?.site??0,set=gears[site],lorry=c.circuit&&!c.home?pieces[site]:undefined
+ if(lorry){
+  const own=laid(c,site).get(g)??0,p=lorry[own],level=g.h-(g.l?.11:0)
+  return {site,v:kinds.indexOf(p.kind),name:nameOf(site,p.kind),num:g.num,part:g.part,wing:'S',make:g.num+own,own,kind:p.kind,level,...hangReal(p,level)}
+ }
+ if(set){
+  const name=pieceOf(set,c,g),gear=set.pieces[name],level=g.h-(g.l?.11:0),i=Object.keys(set.pieces).indexOf(name)
+  return {site,v:i,name:'gear-'+site+'-'+i,num:g.num,part:g.part,wing:'b',make:g.num*2+(g.part??0),hue:0,gear,set,level,label:label(g),...hangs(gear,level)}
+ }
  const first=c.g.find(a=>a.k===1)!,own=unload(c,site).get(g.num)??{kind:'poles' as Kind,wing:'o' as Wing,make:0,hue:0},level=g.h-(g.l?.11:0)
  let kind=own.kind;if(g.part===2&&!(g.num===first.num&&g.part===first.part)){const k=cousin[kind];if(k&&able(k,g.l,level))kind=k}
  if(!able(kind,g.l,level))kind='poles'
  return {site,v:kinds.indexOf(kind),name:nameOf(site,kind),num:g.num,part:g.part,wing:own.wing,make:own.make,hue:own.hue,kind,...shape(site,kind,g.h,g.l,g.num,g.part)}
 }
 export const space=(h:number,l:number,v:number)=>shape(0,kinds[v]??'sign',h,l)
-// Only Athens wears these: it was built first and has a design for almost every
-// fence. The other rings have three of their own each, see arena/fences.ts.
-function standard(c:Course,g:Gate){
- if(g.k!==1||c.mode===2||c.circuit?.site)return ''
- if(c.id==='school'&&g.num===2&&g.l)return 'anthemion'
- if(g.part&&g.num!==1&&c.id!=='school'&&g.num===c.g.find(a=>a.part===1&&a.num!==1&&a.k===1)?.num)return 'ionic'
- if(g.num===11&&!g.part&&!g.l&&g.h>=1.15)return 'courtyard'
- if(g.num===8&&!g.part&&!g.l&&g.h>=1.29&&g.style===3)return 'aqueduct'
- if(g.num===9&&!g.part&&g.h>=1.12)return 'meander'
- if(g.style===6&&!g.part&&g.num===c.g.find(a=>a.k===1&&a.style===6&&!a.part&&a.h>=1.1&&a.num>2&&a.num!==9)?.num)return 'pegasus'
- if(g.style===4&&g.l>=1&&!g.part&&g.num>=6&&
-    !c.g.some(a=>a.k===1&&a.style===4&&a.l>=1&&!a.part&&a.num>g.num))return 'span'
- if(g.style===5&&!g.part&&!g.l&&g.h>=1.1&&g.num>1&&
-    g.num===c.g.find(a=>a.k===1&&a.style===5&&!a.part&&!a.l&&a.h>=1.1&&a.num>1&&a.num!==9&&a.num!==11)?.num)return 'caique'
- if(g.style===0)return 'drachma'
- if(g.style===2)return 'lattice'
- return g.style===1?'athens':''
-}
-
-// Use the last undecorated tall vertical in these two colour families.
-// Keep original combination wings and the earlier named designs.
-export function wingStyle(c:Course,g:Gate){
- const own=design(c,g);if(own)return own.name
- const style=standard(c,g)
- if(style||c.mode===2||c.circuit?.site)return style
- if(g.k===1&&g.num>1&&!g.part&&g.l>=1&&g.h>=1.05)return 'pergola'
- const single=(a:Gate)=>a.k===1&&a.num>1&&!a.l&&!a.part&&a.h>=1.1&&(a.style===3||a.style===6)
- return single(g)&&!c.g.some(a=>a.num>g.num&&single(a)&&!standard(c,a))?'island':''
-}
+export const wingStyle=(c:Course,g:Gate)=>design(c,g)?.name??''
 
 // A plank or a gate that hangs in flat cups under the poles of the front plane and falls
 // like them. `y` is its middle; metres and kilograms. Oak of 25 mm and 20 cm height weighs
@@ -223,9 +232,5 @@ export type Poles={front:number,back:number,room:number,hung?:Hung[]}
 export function polesAt(c:Course,g:Gate):Poles{
  const row=stood.get(g);if(row)return polesOf(row)
  if(risingHere(c,g))return {...risingPoles(g.h),hung:[]}
- const own=design(c,g);if(own)return {front:own.rails,back:g.l?1:0,room:own.room,hung:own.hung}
- const style=wingStyle(c,g);if(style==='aqueduct')return {front:1,back:0,room:Math.max(0,g.h-.16)}
- const wave=(style==='athens'||style==='ionic')&&g.h-(g.l?.11:0)>.9
- const count=(j:number)=>[0,1,2].filter(b=>!(b&&(style==='anthemion'&&(j||b===2)||style==='courtyard'||style==='caique')||!j&&b===2&&(wave||style==='lattice'||style==='meander'))).length
- return {front:count(0),back:g.l?count(1):0,room:0}
+ const own=design(c,g);return own?{front:own.rails,back:g.l?1:0,room:own.room,hung:own.hung}:{front:3,back:g.l?3:0,room:0}
 }

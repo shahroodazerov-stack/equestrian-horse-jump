@@ -7,7 +7,7 @@ import {coming,squeeze} from '../view/squeeze'
 import {drawable} from '../view/drawable'
 
 // Which pictures a place asks for. The first is its own, the others are hills that several share.
-const wanted:Record<string,string[]>={calgary:['calgary','weald'],stgallen:['stgallen','weald'],rio:['rio'],tokyo:['tokyo','weald'],hickstead:['downs','weald'],
+const wanted:Record<string,string[]>={calgary:['calgary','weald'],stgallen:['stgallen','weald'],rio:['rio'],hickstead:['downs','weald'],
  hamburg:['weald'],chantilly:['weald'],london:['weald'],stockholm:['weald'],versailles:['weald'],dublin:['weald'],rotterdam:['weald'],falsterbo:['weald'],labaule:['weald'],sydney:['weald'],
  ramatuelle:['maquis'],cascais:['cascais','maquis'],barcelona:['barcelona','maquis'],athens:['maquis'],mexico:['maquis']}
 type Strip={a0:number,a1:number,e0:number,e1:number,nx:number,ny:number,top:number,high:number,far:Uint16Array,full:Uint8Array}
@@ -52,7 +52,7 @@ function letGo(img:unknown){const q=onCard.get(img);if(q&&!--q.users){onCard.del
 // is at the foot, and how high that reaches. sun: where it stood when the shadows were taken, in
 // degrees to the right and up. With another sun the slopes still have their light and shade.
 // turn and rise turn it round the ring and make it higher or lower, away sets it farther off, just as large to the eye. tint is for hills that serve several places.
-export function vista(root:T.Object3D,name:string,o:Air&{low:boolean,name:string,turn?:number,rise?:number,mirror?:boolean,away?:number,tint?:[number,number,number],only?:number[],behind?:boolean}){
+export function vista(root:T.Object3D,name:string,o:Air&{low:boolean,name:string,turn?:number,rise?:number,mirror?:boolean,away?:number,tint?:[number,number,number],wood?:[number,number,number],loose?:number,only?:number[],behind?:boolean}){
  const s=sights.get(name);if(!s)return
  const p:number[]=[],uv:number[]=[],ix:number[]=[],leap=o.low?2:1,turn=(o.turn??0)*Math.PI/180,rise=o.rise??1,away=o.away??1,hand=o.mirror?-1:1
  s.strips.forEach((q,n)=>{
@@ -73,11 +73,12 @@ export function vista(root:T.Object3D,name:string,o:Air&{low:boolean,name:string
   Object.assign(c.uniforms,{col_:{value:col},form_:{value:form}})
   c.vertexShader='varying vec2 at_;varying vec3 spot_;\n'+c.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat_=uv;spot_=(modelMatrix*vec4(transformed,1.)).xyz;')
   c.fragmentShader='varying vec2 at_;varying vec3 spot_;uniform sampler2D col_,form_;float shade_;vec3 stands_;\n'+c.fragmentShader
-   .replace('#include <map_fragment>',`{vec4 c_=texture2D(col_,at_);if(c_.a<${o.low?'.4':'.02'})discard;diffuseColor=vec4(c_.rgb*vec3(${tint.map(f).join(',')}),${o.low?'1.':'c_.a'});
+   .replace('#include <map_fragment>',`{vec4 c_=texture2D(col_,at_);if(c_.a<${o.low?'.4':'.02'})discard;${o.wood?`{vec3 b_=texture2D(col_,at_,4.).rgb;c_.rgb*=mix(vec3(1.),vec3(${o.wood.map(f).join(',')}),smoothstep(-.008,.006,b_.g-b_.r));}`:''}diffuseColor=vec4(c_.rgb*vec3(${tint.map(f).join(',')}),${o.low?'1.':'c_.a'});
     vec3 q=texture2D(form_,at_).rgb;vec2 n=(q.rg*2.-1.)*vec2(${f(hand)},1.),d=normalize(spot_.xz);vec3 w=vec3(-d.y*n.x,n.y,d.x*n.x)-vec3(d.x,0.,d.y)*sqrt(max(.02,1.-dot(n,n)));stands_=mat3(viewMatrix)*w;shade_=q.b;
     #if NUM_DIR_LIGHTS>0
-    // The shadows hold for the sun they were taken with.
-    shade_=mix(1.,shade_,smoothstep(.80,.95,dot(directionalLights[0].direction,mat3(viewMatrix)*vec3(${f(Math.sin(az)*Math.cos(el))},${f(Math.sin(el))},${f(-Math.cos(az)*Math.cos(el))}))));
+    // The shadows hold for the sun they were taken with. Under any other a wood still has its dark gaps, and
+    // takes only so much of the light (loose): a slope without them stood there pale as a meadow.
+    shade_=mix(${o.loose?`${f(o.loose)}*(.4+.6*shade_)`:'1.'},shade_,smoothstep(.80,.95,dot(directionalLights[0].direction,mat3(viewMatrix)*vec3(${f(Math.sin(az)*Math.cos(el))},${f(Math.sin(el))},${f(-Math.cos(az)*Math.cos(el))}))));
     #endif
    }`)
    .replace('#include <normal_fragment_maps>','normal=normalize(stands_);')

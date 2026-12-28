@@ -11,7 +11,7 @@ import {arc,Craft,craftMaterial,iron,lamp,loadCraft,M,painted,type Mat,type P2,t
 import {identity} from './identity'
 import {ringLot} from './planters-lot'
 const {PI,sin,cos,min,abs,round}=Math
-const rubber=M('rust',0x1b1a19,{rough:.95,wear:.35}),black=iron(0x1f2225,{wear:.5}),frame=iron(0x2c3033,{wear:.8}),glass=M('glaze',0x33444a,{rough:.06,wear:.12}),zinc=M('zinc',0xaab2b4,{rough:.42,metal:.65,wear:.6}),seat=M('glaze',0x1d1c1b,{rough:.6}),plank=(c=0x9b7d58)=>M('oak',c,{rough:.75,wear:.95}),amber=lamp(0xffa030,.5)
+const rubber=M('glaze',0x1b1a19,{rough:.95,wear:.2}),black=iron(0x1f2225,{wear:.5}),frame=iron(0x2c3033,{wear:.8}),glass=M('glaze',0x33444a,{rough:.06,wear:.12}),zinc=M('zinc',0xaab2b4,{rough:.42,metal:.65,wear:.6}),seat=M('glaze',0x1d1c1b,{rough:.6}),plank=(c=0x9b7d58)=>M('oak',c,{rough:.75,wear:.95}),amber=lamp(0xffa030,.5)
 type Hub={m:Mat,dish?:number,lugs?:number}
 // A tyre with bars that meet in the middle, a rim pressed from sheet and its nuts.
 export const wheel=(k:Craft,x:number,z:number,R:number,w:number,{m,dish=.3,lugs=0}:Hub)=>k.in(x,R,z,()=>{

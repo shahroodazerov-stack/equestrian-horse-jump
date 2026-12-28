@@ -16,81 +16,170 @@ import {treadShader} from './treads'
 export type Turf={green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number,
  // Half the width and half the length of the ring, in metres. ring-soil.ts knows it.
  half?:readonly [number,number],
+ // How far its middle lies towards the gate, and whether it has another shape than a rectangle:
+ // there the mower goes straight on to the edge.
+ mid?:number,open?:boolean,
+ // A lawn with round ends, mown round and round along its edge: its half width and where the middle line of it ends, far and near.
+ round?:readonly [number,number,number],
  // Where forty horses have gone before this one, see treads.ts.
- tread?:T.Texture}
+ tread?:T.Texture,
+ // The ground under the roots where it is no brown garden soil: how much more red, green and blue it gives back.
+ earth?:readonly [number,number,number]}
 const row=(green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number):Turf=>({green,pale,dry,nap,gang,lumps,cross,worn})
 const plots:Record<string,Turf>={
  //              green              pale              dry  nap  gang lump cross worn
- athens:    row([.108,.156,.056],[.185,.184,.087],.42,.17,.20,.34,.10,.70),
- aachen:    row([.088,.156,.045],[.136,.182,.062],.16,.20,.50,.14,.12,.60),
- calgary:   row([.080,.138,.047],[.130,.164,.064],.16,.21,.25,.20,.16,.55),
- dublin:    row([.081,.148,.045],[.119,.170,.056],.08,.15,.12,.42,.20,.60),
- rome:      row([.080,.147,.058],[.128,.170,.080],.12,.16,.16,.28,.12,.50),
- hickstead: row([.084,.144,.038],[.125,.164,.050],.14,.14,.10,.85,.08,.75),
- labaule:   row([.095,.148,.052],[.155,.172,.074],.26,.16,.20,.26,.18,.60),
- hamburg:   row([.086,.140,.045],[.134,.162,.062],.20,.13,.10,.62,.10,.75),
- stgallen:  row([.084,.154,.045],[.123,.174,.056],.08,.16,.15,.42,.14,.60),
- rotterdam: row([.081,.148,.052],[.123,.170,.062],.10,.17,.30,.24,.10,.55),
- falsterbo: row([.101,.146,.063],[.167,.174,.090],.36,.14,.14,.48,.08,.65),
- cascais:   row([.106,.154,.049],[.174,.180,.078],.36,.17,.24,.24,.14,.50),
- barcelona: row([.099,.154,.049],[.161,.178,.071],.28,.18,.34,.18,.12,.55),
+ athens:    row([.135,.199,.053],[.179,.221,.070],.06,.05,.09,.045,.025,.16),
+ aachen:    row([.088,.156,.045],[.136,.182,.062],.16,.20,.34,.14,.12,.60),
+ calgary:   row([.078,.150,.050],[.116,.176,.064],.07,.29,.34,.18,.16,.55),
+ dublin:    row([.080,.150,.055],[.116,.174,.067],.05,.12,.30,.19,.16,.55),
+ rome:      {...row([.103,.169,.057],[.132,.194,.068],.08,.20,.16,.20,.10,.36),round:[33,-71,27.98]},
+ hickstead: row([.094,.178,.049],[.128,.204,.056],.02,.17,.20,.13,.10,.18),
+ // Old turf of a racecourse on chalk. What is worn goes to straw and white dust, not to mud (light/lawn.ts dyes it dry).
+ // It is ridden on in the middle of July: in the median of 117 photographs red stands level with green (0.98),
+ // straw with green in the hollows.
+ chantilly: {...row([.152,.203,.087],[.292,.280,.165],.44,.10,.20,.36,.06,.46),earth:[1.05,1.85,1.35]},
+ labaule:   {...row([.135,.215,.064],[.226,.258,.112],.20,.12,.20,.26,.06,.24),earth:[1.02,1.75,1.10]},
+ hamburg:   row([.102,.175,.048],[.143,.190,.052],.16,.16,.22,.27,.12,.70),
+ stgallen:  row([.100,.198,.057],[.136,.216,.063],.12,.14,.16,.28,.10,.65),
+ rotterdam: row([.081,.148,.065],[.123,.170,.077],.10,.17,.30,.24,.10,.55),
+ falsterbo: row([.172,.238,.062],[.248,.262,.099],.33,.10,.12,.22,.06,.95),
+ cascais:   row([.112,.168,.050],[.168,.198,.080],.20,.15,.22,.14,.12,.14),
+ vejer:     row([.091,.143,.024],[.152,.170,.042],.13,.11,.18,.22,.08,.36),
+ // Watered every night and cut every morning: a light, yellow green, and the only ring where one counts the stripes from the saddle.
+ mexico:    row([.110,.176,.050],[.144,.192,.068],.05,.40,.22,.05,.02,.50),
+ // Kikuyu of western Sydney in September, mown by a tractor: olive, dry at the tips. It lies round the sand, not under it.
+ sydney:    row([.104,.150,.052],[.170,.182,.082],.34,.05,.10,.40,.04,.20),
+ barcelona: row([.099,.154,.061],[.161,.178,.088],.28,.18,.34,.18,.12,.55),
 }
 // Seen in daylight the greens were a shade too emerald: photographs of show rings are more olive.
 // Mown turf gives back a tenth of the light and is yellower than one thinks. A third darker it
 // was the cloth of a billiard table.
-for(const p of Object.values(plots))for(const c of [p.green,p.pale]){c[0]*=1.06;c[1]*=.95;c[2]*=.92}
+for(const p of Object.values(plots))for(const c of [p.green,p.pale]){c[0]*=1.06;c[1]*=.95;c[2]*=.74}
 export const turfAt=(place?:string):Turf=>plots[place??'']??plots.aachen
 // Two numbers that everybody who draws the sward needs, besides the mower.
 export const turfUniforms=(t:Turf,mower:T.Vector4,sun:T.Vector3)=>({
- turfTread:{value:t.tread??null}, mower:{value:mower},turfHalf:{value:new T.Vector2(...(t.half??[0,0]))},turfGreen:{value:new T.Vector3(...t.green)},turfPale:{value:new T.Vector3(...t.pale)},
- turfWay:{value:new T.Vector4(t.nap,t.gang,t.lumps,t.dry)},turfSun:{value:new T.Vector3(sun.x,sun.z,t.cross).multiply(new T.Vector3(1/sun.length(),1/sun.length(),1))}
+ ...swardUniforms,turfTread:{value:t.tread??null}, mower:{value:mower},turfHalf:{value:t.round?new T.Vector4(...t.round,2):new T.Vector4(...(t.half??[0,0]),t.mid??0,t.open?0:1)},turfGreen:{value:new T.Vector3(...t.green)},turfPale:{value:new T.Vector3(...t.pale)},
+ turfWay:{value:new T.Vector4(t.nap,t.gang,t.lumps,t.dry)},turfEarth:{value:new T.Vector3(...(t.earth??[1,1,1]))},turfSun:{value:new T.Vector3(sun.x,sun.z,t.cross).multiply(new T.Vector3(1/sun.length(),1/sun.length(),1))}
 })
-// Needs `groundNoise`. at is x and z of the world, q the same with z turned round.
-// The ground alone. Under the blades it lies in their shade; between them are
-// cut ends and clippings. A pixel always holds a few leaves, some lit and some
-// not: the grain keeps their contrast at every distance, on a scale that grows
-// with the pixel, so that nothing glitters.
-const grain=`
-  #ifndef STANDS_
-  {vec2 dx_=dFdx(q),dy_=dFdy(q);float px_=sqrt(length(dx_)*length(dy_)),d_=distance(cameraPosition,vec3(q.x,0.,-q.y)),near_=1.-smoothstep(5.,12.,d_);
-   float level=log2(max(px_*2.1,.014)),whole=floor(level),part=level-whole,k0=exp2(-whole),k1=k0*.5;
-   vec2 g=vec2(dot(q,vec2(.83,.56)),dot(q,vec2(-.56,.83)));
-   float fine_=mix(groundNoise(g*k0),groundNoise(g*k1),part),broad_=mix(groundNoise(q*k1*.9+9.),groundNoise(q*k1*.45+9.),part);
-   float leaf_=smoothstep(.14,.86,fine_)*(.80-.2*turfWay.z)+smoothstep(.2,.8,broad_)*(.20+.2*turfWay.z);
-   c*=mix(1.,mix(.50,1.48,leaf_),mix(.92,.34+.3*turfWay.z,smoothstep(5.,22.,d_)));c*=mix(1.,.86,near_);
-   // Clippings: a few pale straws that the box of the mower has missed.
-   if(d_<11.){vec2 z=q/.085,i=floor(z);float h=groundNoise(i*17.3+.5),a=h*91.;vec2 f=(fract(z)-.5)*.085;f=vec2(f.x*cos(a)+f.y*sin(a),f.y*cos(a)-f.x*sin(a));
-    float there=step(.80,h)*smoothstep(max(.0022,px_*.9),max(.0010,px_*.3),abs(f.y+f.x*f.x*9.))*smoothstep(.019,.014,abs(f.x));c=mix(c,vec3(.25,.225,.110),there*.75*(1.-smoothstep(7.,11.,d_)));}
+// The lawn itself is a photograph of nothing: tools/assets/sward grows a piece of it leaf by leaf and writes down what
+// lies on top. `leafAt` lays that piece out over the ring, near by with the depth between the leaves, and farther off at
+// the fineness of a pixel, so that a lawn is a lawn at every distance and nothing in it has a grid.
+// Needs `groundNoise` and `turn`. at is x and z of the world, q the same with z turned round.
+export const swardTiles=['sward','sward-lean','sward-wide'] as const
+const pieces=[new T.Texture(),new T.Texture(),new T.Texture()]
+export const swardUniforms={swardMap:{value:pieces[0]},swardLean:{value:pieces[1]},swardWide:{value:pieces[2]}}
+export const swardFrom=(of:(name:typeof swardTiles[number])=>T.Texture|undefined)=>{const u=Object.values(swardUniforms);swardTiles.forEach((n,i)=>{const t=of(n);if(t)u[i].value=t})}
+// What the ground does with it: one leaf beside the other. `low` leaves out the depth.
+export const leafShader=(low:boolean)=>`
+ // tone and openness around 1, hue around 0, xy which way the leaf on top leans, high how near the tips.
+ float across_=.004;float leafTone=1.,leafOpen=1.,leafHue=0.,leafHigh=.55,leafDead=0.;vec2 leafLean=vec2(0.);
+ ${low?'':`// From the saddle nobody looks down on a lawn: ten metres on one sees leaves from the side, one bunch before the other, light at the
+ // tip and dark at the foot. The line of sight passes through upright sheets of them, two centimetres behind each other, that stand
+ // still in the world. Farther off a pixel is wider than a leaf, and the bunches grow with it. One on average.
+ float stroke(vec2 q,vec2 way,float k_){
+  bool ax=abs(way.x)>abs(way.y);vec2 a=ax?q:q.yx,w=ax?way:way.yx;float wide=exp2(k_),gap=.024*wide,high=.038*exp2(.2*k_),leaf=.0088*wide;
+  // The sheets are no rows of beans: each wanders to and fro by more than its distance from the next.
+  float dir=sign(w.x),run=max(abs(w.x),.3);a.x+=wide*.11*clamp(1.9-.4*run,.08,1.)*(textureLod(swardWide,vec2(a.y*1.9,a.x*.21)/wide,1.).r-.5);
+  float k=floor(a.x*dir/gap)+1.,to=k*gap-a.x*dir,sum=0.,left=1.,soft_=clamp(across_/leaf,.12,.9);
+  for(int n=0;n<7;n++){
+   float d=to+float(n)*gap,v=1.-d/(run*high);if(v<0.)break;
+   float id=(k+float(n))*dir+(ax?0.:371.),u=(a.y+w.y/run*d)/leaf+fract(sin(id*12.9898)*43758.5453)*41.,i=floor(u);
+   vec3 h=fract(sin(vec3(i*127.1+id*311.7,i*269.5+id*183.3,i*419.2+id*371.9))*43758.5453);
+   float tall_=.42+.58*h.x,f=abs(u-i-.5+(h.y-.5)*.8*v),in_=smoothstep(soft_,-soft_,(f-.66*(1.-v/tall_))*2.)*step(v,tall_);
+   // Its own tone, and that of the tuft it stands in.
+   vec2 c_=vec2(a.x+d*dir,a.y+w.y/run*d);float own_=(.56+.88*h.z)*(.74+.52*clamp((textureLod(swardWide,c_*2.3/wide+.17,2.).r-.5)*2.2+.5,0.,1.));
+   sum+=left*in_*(.56+.66*v)*own_;left*=1.-in_;if(left<.06)break;
   }
-  #endif`
+  return (sum+left*.38)*1.30;
+ }
+ float strokes(vec2 q,vec3 eye,float shares){
+  float w=shares*smoothstep(.62,.38,eye.z);if(w<.01)return 1.;
+  vec2 way=-eye.xy/max(eye.z,.03);float l=log2(max(max(across_/.0042,length(way)/3.6),1.)),k=floor(l),f=smoothstep(.25,.75,l-k),far=1.-.55*smoothstep(1.,3.6,l);if(l>4.4)return 1.;
+  float s=stroke(q,way,k);if(f>.01)s=mix(s,stroke(q+7.3,way,k+1.),f);
+  // The camera's curve doubles what is dark in a lawn, so three quarters of the shade between the bunches are enough.
+  return mix(1.,1.+(s-1.)*.74,w*far*smoothstep(4.4,3.4,l));
+ }`}
+ void leafAt(vec2 q,vec3 eye,float px,float tall){
+  float mound_=.5;
+  ${low?'':`// A mown lawn is no floor: it stands in tufts as large as a fist, and at a shallow angle one sees their tops and, between
+  // them, the shade. The line of sight goes on until it meets one. What is finer than a pixel is left out.
+  float tufts_=1.-smoothstep(.018,.052,px);
+  if(tufts_>0.&&tall>.2){
+   vec2 run=-eye.xy/max(eye.z,.09)*.028*tall*tufts_;float lod_=clamp(log2(max(px*.55*512.*.83,1.)),0.,4.),step_=.1,t=step_*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),was=0.;
+   for(int i=0;i<10;i++){vec2 p=q+run*t;p=turn(p,vec2(.914,.406))*.83+.41;mound_=clamp((textureLod(swardWide,p,lod_).r-textureLod(swardWide,p,4.6).r)*4.4+.5,0.,1.);if(mound_>=1.-t)break;was=1.-t-mound_;t+=step_;}
+   float over=max(0.,mound_-(1.-t));t=clamp(t-step_*over/max(over+was,1e-3),0.,1.);q+=run*t;mound_=mix(.5,1.-t,tufts_);
+  }`}
+  // Two ways of laying the piece, side by side with a ragged seam that no one finds.
+  bool other=texture2D(swardWide,q*.071+.31,1.5).r+.5*(texture2D(swardWide,q*.23).r-.5)>.5;
+  vec2 dx_=dFdx(q),dy_=dFdy(q);if(other){dx_=turn(dx_,vec2(.777,.629))*.928;dy_=turn(dy_,vec2(.777,.629))*.928;}dx_*=.625;dy_*=.625;
+  vec2 uv=other?turn(q,vec2(.777,.629))*.58+.37:q*.625;
+  ${low?'':`// The eye goes in between the leaves until it meets one. Far away a pixel holds too many of them for that.
+  float near_=1.-smoothstep(.006,.018,px);
+  if(near_>0.&&tall>.2){
+   vec2 run=-eye.xy/max(eye.z,.15)*.024*tall*near_;if(other)run=turn(run,vec2(.777,.629))*.928;run*=.625;
+   // Along the line of sight a pixel is long only on flat ground. Leaves stand up.
+   vec2 gx=dx_*.8,gy=dy_*min(1.,.8*length(dx_)/max(length(dy_),1e-6)*2.);
+   float step_=1./14.,t=step_*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),was=1.,h=1.;vec2 p=uv;
+   for(int i=0;i<14;i++){p=uv+run*t;h=textureGrad(swardMap,p,gx,gy).b*1.25;if(h>=1.-t)break;was=h-(1.-t);t+=step_;}
+   float over=max(0.,h-(1.-t));t-=step_*over/max(over-min(was,0.),1e-3);uv=uv+run*clamp(t,0.,1.);dx_=gx;dy_=mix(dy_,gy,near_);
+  }`}
+  vec4 a=textureGrad(swardMap,uv,dx_,dy_),b=textureGrad(swardLean,uv,dx_,dy_);
+  leafTone=a.r/.596;leafHue=a.g-.346;leafHigh=a.b;leafOpen=b.b/.668;leafLean=b.rg*2.-1.;leafDead=smoothstep(.62,.80,a.g);
+  if(other)leafLean=back(leafLean,vec2(.777,.629));
+  // Tufts, and between them the hollows: soft clouds as large as a hand and as a coat, never the shape of a leaf.
+  vec3 t1=texture2D(swardWide,turn(q,vec2(.342,.9397))*.43+.73).rgb,t2=texture2D(swardWide,turn(q,vec2(.914,.406))*.151+.19,1.).rgb;float tuft_=(t1.r-.5)*.50+(t2.r-.5)*.50;
+  leafTone*=(1.+(tuft_>0.?tuft_:tuft_*.6)*(.15+.72*turfWay.z)*(1.-.5*smoothstep(.030,.120,px)))*(1.+.24*(mound_-.5));leafHue+=(t2.g-.5)*.16;leafLean+=(vec2(t1.b,t2.b)-.5)*.5;
+ }
+ // What is light in a lawn is the sky on the face of a leaf, pale and a little blue. What is dark is light that has come through other
+ // leaves, and that is all green: in photographs of rings the blue of the lightest tenth is a third higher against the green than in the darkest.
+ vec3 leafTint(float g){float t=clamp(g-1.,-.55,.8);return vec3(1.+.05*t,1.,1.+.62*t);}
+`
 export const turfShader=`
- uniform vec4 mower,turfWay;uniform vec3 turfGreen,turfPale,turfSun;uniform vec2 turfHalf;
+ uniform vec4 mower,turfWay;uniform vec3 turfGreen,turfPale,turfSun,turfEarth;uniform vec4 turfHalf;
+ uniform sampler2D swardMap,swardLean,swardWide;
+ // Clouds of every size, 51 m wide before they repeat. A blade asks at its root, the ground by its pixel.
+ #ifdef STANDS_
+  #define wideAt(p) textureLod(swardWide,p,0.)
+ #else
+  #define wideAt(p) texture2D(swardWide,p)
+ #endif
+ float softAt(vec2 p){return clamp((textureLod(swardWide,p*.0173,1.).r-.5)*2.5+.5,0.,1.);}
  vec2 layDir=vec2(1.,0.);float layTurn=0.;
  ${treadShader}
  float laneOf(float k){return fract(sin(k*91.7+2.)*437.5);}
  // Which way the roller laid the leaves: -1 to 1 along mower.xy. fine is 1 near by
  // and 0 where the lines of the reels are thinner than a pixel.
  float layAt(vec2 at,float fine){
-  vec2 run=mower.xy;float along=dot(at,run),across=dot(at,vec2(-run.y,run.x)),wide=3.14159265/mower.z;layDir=run;layTurn=0.;
+  vec2 run=mower.xy;float calm=1.,along=dot(at,run),across=dot(at,vec2(-run.y,run.x)),wide=3.14159265/mower.z;
+  if(turfHalf.w>1.5){vec2 off_=at-vec2(0.,clamp(at.y,turfHalf.y,turfHalf.z));float far_=max(length(off_),.01);run=vec2(-off_.y,off_.x)/far_;across=turfHalf.x-far_;along=atan(off_.x,off_.y)*20.+at.y;calm=smoothstep(.2,1.8,far_);}
+  layDir=run;layTurn=0.;
   // Nobody drives a straight line on grass. Every seam between two passes wanders by itself, so
   // that one lane is broad here and narrow there, and where two passes overlap a strip is cut twice.
   float u0=(across*mower.z+mower.w)/3.14159265,seam=floor(u0+.5),own=laneOf(seam+7.);
-  float off=(groundNoise(vec2(along*.047+seam*17.3,seam*3.7))-.5)*wide*.30+(groundNoise(vec2(along*.33,seam*9.1+40.))-.5)*.20+(groundNoise(vec2(along*2.7,seam*5.3))-.5)*.07*fine;
+  float off=(softAt(vec2(along*.047+seam*17.3,seam*3.7))-.5)*wide*.30+(softAt(vec2(along*.33,seam*9.1+40.))-.5)*.20+(softAt(vec2(along*2.7,seam*5.3))-.5)*.07*fine;
   float s=(u0-seam)*wide-off,lane=seam-step(s,0.),lay=(1.-2.*mod(lane,2.))*smoothstep(0.,1.,abs(s)/mix(.55,.34,fine));
   // One driver sits heavier than the other, and the roller bites less where the ground is hard.
-  lay*=(.40+.80*laneOf(lane))*(.62+.76*groundNoise(vec2(along*.030+lane*5.1,lane*2.3)));
+  lay*=(.40+.80*laneOf(lane))*(.62+.76*softAt(vec2(along*.030+lane*5.1,lane*2.3)));
   lay-=.55*sign(s)*(1.-2.*mod(lane,2.))*smoothstep(.34*own+.04,.0,abs(s-.10))*step(.35,own)*fine;
-  float u=u0*3.14159265-off*mower.z;lay+=turfWay.y*(.34*sin(u*7.)+.22*sin(u*3.+lane*1.7))*fine*(.4+groundNoise(vec2(along*.08,lane*3.)));
-  float v=(along+.9*groundNoise(vec2(across*.05,7.)))*mower.z*1.13;
-  lay+=turfSun.z*clamp(sin(v)*6.,-1.,1.)*smoothstep(.25,.65,groundNoise(at*.021+60.));
+  float u=u0*3.14159265-off*mower.z;lay+=turfWay.y*(.34*sin(u*7.)+.22*sin(u*3.+lane*1.7))*fine*(.4+softAt(vec2(along*.08,lane*3.)));
+  float v=(along+.9*softAt(vec2(across*.05,7.)))*mower.z*1.13;
+  lay+=turfSun.z*clamp(sin(v)*6.,-1.,1.)*smoothstep(.25,.65,softAt(at*.021+60.));
   // At the rail the mower turns. Two rounds along the boards close the pattern, and where it swung
   // about the wheels have scuffed the turf.
-  if(turfHalf.x>0.){vec2 rail=turfHalf-abs(at);float side=step(rail.y,rail.x),e=min(rail.x,rail.y),run_=mix(at.y,at.x,side),edge=wide*1.62+(groundNoise(vec2(run_*.09,side*31.+4.))-.5)*1.5+(groundNoise(vec2(run_*.7,side*13.))-.5)*.35,head=smoothstep(.12,-.12,e-edge);
-   layTurn=smoothstep(3.4,.6,abs(e-edge-.7))*smoothstep(.46,.72,groundNoise(vec2(run_*.31+3.,e*.35+side*9.)));
-   if(head>.01){float round_=e<wide*.80+(groundNoise(vec2(run_*.06,side*7.+80.))-.5)*.7?1.:-1.;lay=mix(lay,round_*(.45+.5*groundNoise(vec2(run_*.04,round_*9.))),head);if(head>.5)layDir=mix(vec2(0.,1.),vec2(1.,0.),side);}}
+  if(turfHalf.x*turfHalf.w>0.&&turfHalf.w<1.5){vec2 rail=turfHalf.xy-abs(at-vec2(0.,turfHalf.z));float side=step(rail.y,rail.x),e=min(rail.x,rail.y),run_=mix(at.y,at.x,side),edge=wide*1.62+(softAt(vec2(run_*.09,side*31.+4.))-.5)*1.5+(softAt(vec2(run_*.7,side*13.))-.5)*.35,head=smoothstep(.12,-.12,e-edge);
+   layTurn=smoothstep(3.4,.6,abs(e-edge-.7))*smoothstep(.46,.72,softAt(vec2(run_*.31+3.,e*.35+side*9.)));
+   if(head>.01){float round_=e<wide*.80+(softAt(vec2(run_*.06,side*7.+80.))-.5)*.7?1.:-1.;lay=mix(lay,round_*(.45+.5*softAt(vec2(run_*.04,round_*9.))),head);if(head>.5)layDir=mix(vec2(0.,1.),vec2(1.,0.),side);}}
   // The mower came at six. Since then forty horses have laid the leaves their own way.
-  vec4 tread=treadAt(at);if(tread.x>.01){vec2 laid=layDir*lay*(1.-.85*tread.x)+(tread.yz*2.-1.)*tread.x*1.25;lay=length(laid);layDir=laid/max(lay,1e-3);}
+  lay*=calm;vec4 tread=treadAt(at);if(tread.x>.01){vec2 laid=layDir*lay*(1.-.85*tread.x)+(tread.yz*2.-1.)*tread.x*1.25;lay=length(laid);layDir=laid/max(lay,1e-3);}
   return lay;
+ }
+ // The narrow rings of a lawn that is mown round and round: a pale and a dark one for each turn of the mower,
+ // to be seen from every side. They go where they would be finer than a pixel.
+ float ringsAt(vec2 at){
+  vec2 off_=at-vec2(0.,clamp(at.y,turfHalf.y,turfHalf.z)),to_=at-cameraPosition.xz;float far_=max(length(off_),.01),d=max(length(to_),.5),cut=abs(dot(to_/d,off_/far_)),foot=mix(d*.0011,d*d*.0011/max(cameraPosition.y,1.2),cut);
+  float along=atan(off_.x,off_.y)*20.+at.y,across=turfHalf.x-far_+(softAt(vec2(along*.09,3.))-.5)*.5+(softAt(vec2(along*.6,far_*.4))-.5)*.16,turn_=floor(across/1.25),s=abs(fract(across/1.25)-.5)*2.;
+  float w=.16+foot*.6,ring=smoothstep(.5-w,.5+w,s+.24*(laneOf(turn_)-.5))*2.-1.;
+  return ring*(.55+.75*laneOf(turn_+31.))*(.45+1.1*softAt(vec2(along*.05+turn_*3.7,turn_*1.9)))*smoothstep(1.15,.35,foot)*smoothstep(.3,2.4,far_);
  }
  // Leaves that lean away show their pale, glossy backs. Leaves that lean towards
  // the eye open the shade between them. So the stripes swap when one turns round.
@@ -99,24 +188,24 @@ export const turfShader=`
   // A leaf lets a third of the light through. Against the sun one sees that, and the sward glows
   // yellow-green; with the sun in one's back it is flat and greyer.
   float against=clamp(-1.25*dot(eye.xy,turfSun.xy),-1.,1.);
+  if(turfHalf.w>1.5)side-=.105*ringsAt(at);
   return (vec3(1.)-side*vec3(1.12,.94,.98))*mix(vec3(1.),vec3(1.10,.96,.72),.55*layTurn)*mix(vec3(1.),against>0.?vec3(1.34,1.22,.78):vec3(.95,.96,1.05),abs(against));
  }
  // The colour of the sward. ring is the map of the ring over its paint: how light
  // it is there, shadows and all, and how far horses have turned it from green.
  vec3 swardAt(vec2 q,vec3 ring){
-  float broad=groundNoise(q*.027+2.)*.46+groundNoise(q*.083+8.)*.34+groundNoise(q*.41+5.)*.20;
-  float thirst=groundNoise(q*.048+21.)*.44+groundNoise(q*.19+13.)*.30+groundNoise(q*.9+7.)*.26;
-  float tired=smoothstep(1.08,1.75,ring.r/max(ring.g,.01));
-  vec3 c=mix(turfGreen,turfPale,clamp(turfWay.w*smoothstep(.40,.74,thirst)+.22*(broad-.5)+.10,0.,1.));
-  c*=1.+(.16+.22*turfWay.z)*(broad-.5);
+  vec3 w1=wideAt(q*.02453).rgb,w2=wideAt(vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6)*.0713+.37).rgb;
+  float broad=(w1.r-.5)*.66+(w2.r-.5)*.34,thirst=clamp(w1.g*.80+w2.g*.28,0.,1.),tired=smoothstep(1.08,1.75,ring.r/max(ring.g,.01));
+  vec3 c=mix(turfGreen,turfPale,clamp(turfWay.w*(.55*thirst+1.1*broad)+.8*broad*(.4+turfWay.z)+.16,0.,1.));
+  // Patches in a lawn are pale more often than dark: dry leaf and seed heads, seldom a hollow.
+  c*=1.+(.30+.44*turfWay.z)*(broad>0.?broad:broad*.5);
+  // Where it is thin the straw of last year shows, in small places everywhere and in larger ones where the ground is dry.
+  c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.62,1.14,.52),clamp(thirst*(.10+.9*turfWay.w),0.,.62));
   // Clover and coarser grasses stand in it as darker, bluer patches.
-  c=mix(c,c*vec3(.74,.88,.92),turfWay.z*.8*smoothstep(.56,.72,groundNoise(q*.33+31.)*.6+groundNoise(q*1.3+3.)*.4));
+  c=mix(c,c*vec3(.80,.93,.97),clamp(w1.b*(.30+1.0*turfWay.z)+w2.b*.55*turfWay.z,0.,.7));
   // Trodden grass goes flat and yellow before it goes.
   c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.46,1.10,.44),tired*.50);
-  {vec4 tread=treadAt(vec2(q.x,-q.y));c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.30,1.04,.50),clamp(tread.x*.50+tread.w*.35,0.,.75));}
-  // Finer and coarser grasses side by side: no two hands' breadths are the same green.
-  float hand=groundNoise(q*2.3+40.)*.55+groundNoise(q*6.1+11.)*.45;c*=mix(vec3(1.),mix(vec3(.80,.90,.97),vec3(1.22,1.09,.88),smoothstep(.22,.78,hand)),.34+.62*turfWay.z);
-  ${grain}
+  {vec4 tread=treadAt(vec2(q.x,-q.y));c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.18,1.05,.66),clamp(tread.x*.12+tread.w*.30,0.,.5));}
   return c*dot(ring,vec3(.12,.80,.08));
  }
 `

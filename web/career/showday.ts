@@ -78,8 +78,9 @@ export function mountFor(c:K.Career,h:number):Mount{
  return drilled(W.today(m,{met,been}),y.horses.find(q=>q.id===h)!.drill)
 }
 // Before riding 30 every ring ended at 44 m. In a hall that is as narrow as it looks the horse went on
-// through the rail and the wall there, so a class that is under way in one goes on with the riding of today.
-const walled=30,narrow=(t:K.Ticket)=>{const site=places[t.show.place]?.site;return site!==undefined&&(t.course.mode===0||t.course.mode===3)&&floorOf({id:t.course.id,home:t.course.home,circuit:{site,mount:0,sand:true}}).half<floorAt().half}
+// through the rail and the wall there, and on a lawn that is wider in life a wall stood in the middle of the grass. So a class
+// that is under way in a ring of another size goes on with the riding of today.
+const walled=30,narrow=(t:K.Ticket)=>{const site=places[t.show.place]?.site;return site!==undefined&&(t.course.mode===0||t.course.mode===3)&&floorOf({id:t.course.id,home:t.course.home,circuit:{site,mount:0,sand:true}}).half!==floorAt().half}
 // What a ride gets from the career, in the terms of web/run.ts: the riding of its
 // class, the horse as it is today and how tired it is. Between two classes, for the
 // warm-up and for a horse of the market that is tried, `name` says which horse.

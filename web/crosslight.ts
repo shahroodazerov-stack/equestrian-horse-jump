@@ -1,4 +1,3 @@
-import {bridgeSamples} from './bridge-light'
 import * as T from 'three'
 import {fit} from './fit'
 import type {pair} from './pair'
@@ -69,20 +68,19 @@ const bindGL:BankBinder=(mat,tex,centre,span=40)=>{
  }
  return ()=>{mat.onBeforeCompile=old;mat.customProgramCacheKey=key}
 }
-export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:boolean,bind:BankBinder=bindGL,hall=false){
+export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:boolean,bind:BankBinder=bindGL){
  // The four masts of web/light/nightfall.ts throw real shadows. These drawn ones came on
  // top of them, from lamps that stand elsewhere: a black pool round the horse in Athens.
  if(scene.userData.realBanks)return
  const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.Material>
  const mat=floor.material
- const size=hall?(compact?144:256):compact?256:512,span=hall?16:40,scale=size/span
+ const size=compact?256:512,span=40,scale=size/span
  const canvas=()=>{const c=document.createElement('canvas');c.width=c.height=size;return c.getContext('2d')!}
  const mask=canvas(),sum=canvas()
  const tex=new T.CanvasTexture(sum.canvas)
  tex.name='Floodlight shadows';tex.flipY=false;tex.generateMipmaps=false;tex.minFilter=T.LinearFilter
  const centre=new T.Vector2()
  const unbind=bind(mat,tex,centre,span)
- const coverage=hall?canvas():undefined
  // Each bank receives a single coverage mask. Joints meeting or crossing
  // beneath the horse cannot darken one another inside the same silhouette.
  const src=V(),p=V(),q=new T.Vector2(),light=V()
@@ -176,31 +174,13 @@ export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:b
   if(!root.visible){tex.needsUpdate=true;return}
   const hair=trace()
   sum.save()
-  if(coverage){
-   // Sum the blocked fraction of the ceiling in light space before
-   // blurring once. Independent of the order of the emitting banks.
-   coverage.clearRect(0,0,size,size)
-   coverage.globalCompositeOperation='lighter'
-   bridgeSamples(centre.x,centre.y,(x,y,z,w)=>{
-    if(w<.002)return
-    light.set(x,y,z)
-    mask.clearRect(0,0,size,size)
-    paint(hair)
-    coverage.globalAlpha=w
-    coverage.drawImage(mask.canvas,0,0)
-   })
-   sum.filter='blur('+(scale*.134)+'px)'
-   sum.globalAlpha=.454
-   sum.drawImage(coverage.canvas,0,0)
-  }else{
-   sum.filter='blur('+(size/390)+'px)'
-   for(let i=0;i<secondaryBanks.length;i++){
-    light.copy(secondaryBanks[i]);light.x-=centre.x;light.z-=centre.y
-    mask.clearRect(0,0,size,size);paint(hair)
-    const weight=clip(1.26-Math.hypot(light.x,light.z)/170,.44,1)
-    sum.globalAlpha=(i===0?.274:.186)*weight
-    sum.drawImage(mask.canvas,0,0)
-   }
+  sum.filter='blur('+(size/390)+'px)'
+  for(let i=0;i<secondaryBanks.length;i++){
+   light.copy(secondaryBanks[i]);light.x-=centre.x;light.z-=centre.y
+   mask.clearRect(0,0,size,size);paint(hair)
+   const weight=clip(1.26-Math.hypot(light.x,light.z)/170,.44,1)
+   sum.globalAlpha=(i===0?.274:.186)*weight
+   sum.drawImage(mask.canvas,0,0)
   }
   sum.restore();tex.needsUpdate=true
  },release(){unbind();tex.dispose()}}

@@ -229,7 +229,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
      const nod=down-pitch-rises(down-top,.045),nods=nodding.track(nod,jump,ring.nods[nod<nodding.x?0:1])
      target.y=pos.y-ahead*Math.tan(pitch+nods+wait.look)
      // It passes the fence near its middle, clear of the wing.
-     const over=low.side*ring.middle*flight.middle;pos.x-=ox*over;pos.z-=oz*over;target.x-=ox*over;target.z-=oz*over
+     const over=low.side*flight.over;pos.x-=ox*over;pos.z-=oz*over;target.x-=ox*over;target.z-=oz*over
      // When a rail goes it stays with the fence, on the line on which he jumped it.
      if(wait.back){pos.x-=dx*wait.back;pos.z-=dz*wait.back;target.x-=dx*wait.back;target.z-=dz*wait.back;for(const p of [pos,target]){p.x+=ox*wait.side;p.z+=oz*wait.side}}
     }

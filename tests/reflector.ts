@@ -1,5 +1,6 @@
 import {backlot} from './rig-canvas'
 import assert from 'node:assert/strict'
+import {stops} from '../content/circuit'
 import * as T from 'three'
 import {V,bake,withDetail} from '../web/mesh'
 import {daylightAxis,mastShade} from '../web/mast'
@@ -20,7 +21,7 @@ for(const low of [false,true])withDetail(low,()=>{
  glass.updateMatrixWorld(true)
  // Project the actual centre of each optic and the edge of the
  // service walkway. The latter lies clear of the tapered shaft.
- for(const site of [0,1,2,3,4,6,9]){
+ for(const site of [0,1,2,3,4,6,9])if(!stops[site].real){
   const light=daylightAxis(site)
   const shade=mastShade(site,false)
   const i=(light.x>0?2:0)+(light.z>0?1:0)

@@ -5,11 +5,12 @@
 import type {Does} from './crowd-tasks'
 import type {Pace} from './crowd-walk'
 import type {Course} from '../../content/courses'
-import {floorOf,sideOf,type Floor} from '../../content/small'
+import {floorOf,inside,sideOf,type Floor} from '../../content/small'
 import type {Person} from '../crowd'
 import {rand} from '../mesh'
 import {attendance} from '../season'
 import {stature} from './crowd-bodies'
+import type {ScanName,Wear} from './crowd-scans'
 import {flagged,mirrored,others} from './crowd-rest'
 import {dressedUp,logeCloth,looks,settledAt} from './crowd-loge'
 import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,pale,placeOf,railKit,seatedKit,standingKit,warmth,wool} from './crowd-wardrobe'
@@ -27,7 +28,14 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  waves?:'linen'|'scarf'|'phone',gear?:number,wait?:number,dye?:number,shares?:number,dry?:boolean,under?:Guest,
  // People with a job (crowd-jobs.ts): which, the figure that plays them, and where a spare rail lies.
  // `has`: sits on her case, keeps a cooler ready, or talks to the one beside.
- job?:string,figure?:string,rail?:number,has?:'case'|'cooler'|'talk',
+ job?:string,figure?:string,rail?:number,
+ // Whoever was scanned from life (crowd-scans.ts): which of them, what they have on, and the two colours of a cap.
+ scan?:ScanName,wears?:Wear[],hat?:[number,number],hatted?:boolean,mane?:number,has?:'case'|'cooler'|'talk'|'seat',
+ // One of the public near by (crowd-public.ts): what is dyed of the clothes they were photographed in, and the colour that is
+ // seen from afar. `pair` are the two of a card for two.
+ // `twin`: at work beside somebody with the same face, so one of the public takes the place, in the shirt and trousers of the crew.
+ twin?:boolean,legs?:number,
+ dressed?:{top?:number,legs?:number,cloth:number},pair?:{scan:ScanName,dressed:NonNullable<Guest['dressed']>,mane?:number}[],bareheaded?:boolean,
  // `two` where somebody else says how many metres two steps of his are (crowd-course-walk.ts): then `step` is for his own legs.
  // On the way somewhere: sets the place for a time, how far through the step, and how much of a walk it is.
  walk?:(now:number,home?:number)=>void,step?:number,two?:number,going?:number,brisk?:Pace,climb?:{rise:number,row:number},
@@ -99,7 +107,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
  const stay=new Set<number>();for(const {i} of order){if(taken>=limit)break;taken+=groups[i].people.length;stay.add(i)}
  // Clubs and pony camps take a block in one colour.
  const clubs:{x:number,y:number,z:number,wide:number,deep:number,colour:number,young:boolean}[]=[],r0=rand(40961+(course?.circuit?.site??0)*977)
- for(let k=0,n=round(seated.length/310);k<n;k++){const p=seated[floor(r0()*seated.length)];clubs.push({x:p.x,y:p.y,z:p.z,wide:1.5+2.1*r0(),deep:1.2+1.9*r0(),colour:clubColour(course,r0()),young:r0()<.4})}
+ for(let k=0,n=round(seated.length/310*(placeOf(course).clubs??1));k<n;k++){const p=seated[floor(r0()*seated.length)];clubs.push({x:p.x,y:p.y,z:p.z,wide:1.5+2.1*r0(),deep:1.2+1.9*r0(),colour:clubColour(course,r0()),young:r0()<.4})}
  const club=(p:Person)=>clubs.find(c=>{const a=side(p)%2,du=(a?p.z-c.z:p.x-c.x)/c.wide,dv=(a?p.x-c.x:p.z-c.z)/c.deep;return du*du+dv*dv<1&&abs(p.y-c.y)<2.2})
  // Nobody sits near their double, in the same row or in the next few.
  const met=new Map<string,Person[]>(),block=(x:number,z:number)=>floor(x/3)+','+floor(z/3)
@@ -171,14 +179,15 @@ const lane={foot:.60,bed:6.4},leaning=[0,1,2,3,4,5],leaningPairs=[28,29,31],pair
 export const pairFrom=24
 function atTheRail(people:Person[],guest:(p:Person,r:()=>number,near?:'standing'|'rail')=>Guest,weights:number[],sold:number,f:Floor){
  const out:Guest[]=[],used=new Set<string>(),choose=(from:number[],r:()=>number)=>{const w=from.map(i=>weights[i]??0);return w.some(v=>v>0)?from[draw(w,r())]:undefined}
- const side=(p:Person)=>p.y>1?-1:abs(p.x)>f.half+2.4&&abs(p.x)<f.half+3.7&&p.z<f.south+.5&&p.z>-f.north-.5?p.x>0?3:1:abs(p.x)>=f.half+.5?-1:p.z>f.south+2.4&&p.z<f.south+3.7?2:p.z<-f.north-2.4&&p.z>-f.north-3.7?0:-1
+ const side=(p:Person)=>f.outline||p.y>1?-1:abs(p.x)>f.half+2.4&&abs(p.x)<f.half+3.7&&p.z<f.south+.5&&p.z>-f.north-.5?p.x>0?3:1:abs(p.x)>=f.half+.5?-1:p.z>f.south+2.4&&p.z<f.south+3.7?2:p.z<-f.north-2.4&&p.z>-f.north-3.7?0:-1
  for(const run of rows(people,1.06)){
   const r=rand(place(run[0])^313)
   for(const g of parties(run,r)){
    const p=g.people[0],k=side(p),n=g.people.length
    if(k<0){
     // Guests on a deck or among the tents turn to each other, a few to the ring.
-    for(const [i,q] of g.people.entries()){const o=g.people[(i+1)%n],a=guest(q,r,r()<.45?'rail':'standing');if(leaning.includes(a.who!)&&a.sheet==='rail')a.who=10;if(n>1&&r()<.6&&hypot(o.x-q.x,o.z-q.z)<1.7)a.yaw=atan2(o.x-q.x,o.z-q.z)+(r()-.5)*.8;out.push(a)}
+    const watch=f.outline&&p.y<1&&inside(f,p.x,p.z)>-7?.14:.6
+    for(const [i,q] of g.people.entries()){const o=g.people[(i+1)%n],a=guest(q,r,r()<.45?'rail':'standing');if(leaning.includes(a.who!)&&a.sheet==='rail')a.who=10;if(n>1&&r()<watch&&hypot(o.x-q.x,o.z-q.z)<1.7)a.yaw=atan2(o.x-q.x,o.z-q.z)+(r()-.5)*.8;out.push(a)}
     continue
    }
    const yaw=[0,PI/2,PI,-PI/2][k],s=sin(yaw),c=cos(yaw),{d:edge,mid,half}=sideOf(f,k),end=half-1

@@ -1,127 +1,88 @@
-// Miami Beach, with the ring on the sand. Four hotels of the thirties look down
-// on it: round corners, eyebrows over the windows, fins, neon that sleeps until
-// dusk. A striped awning in eight waves runs over the rows. On the
-// other side the ocean, lifeguard towers in ice cream colours and a white ship.
-import * as T from 'three'
-import {group} from '../mesh'
-import type {Making} from '../tribunes'
-import {lamp} from '../bulbs'
-import {Body,type P3} from './body'
-import {herd,loft,masts,schooling,tables} from './far-end'
-import {asleep,hotel,type Hotel} from './hotels'
-import {lot,motor,washed} from './lived'
-import {plan as city} from '../skyline/miami'
-import {Face,limb,membrane,neon,type Tube} from './joinery'
-import {pool} from './masonry'
-import {P,begin,type Work} from './parts'
+// Miami Beach, on the sand between 21st and 22nd Street as the tour built it in April 2024 and 2026. Measured from two pictures
+// from the air and from one that was taken in the stand (arenas/real/miami/venue.md in the project folder): a ring of 40 by
+// 82 m, twenty-five metres from the water. On the side of the town one white tent of a hundred and ten metres, at the gate a
+// house of two decks, at the far end the only stand. On the side of the sea there is nothing but a board and whoever comes by.
+//   real/tour       the tent, the house, the arch and the benches, as they come out of the containers
+//   real/beach      umbrellas, loungers, the hut of the lifeguards, carts and kiosks
+//   ../skyline/southbeach    the hotels along Collins Avenue, from the map
 import type {Setting} from './places'
-import {aired,ripple} from './sward'
-import {paint,settle,shelter} from './surfaces'
+import {plan as city} from '../skyline/southbeach'
+import {Face} from './joinery'
+import {brollies,cart,guards,hire,kiosk,shed,winged} from './real/beach'
+import {steps,tower} from './real/bleacher'
+import {boards,hoarding,panels,pickets,where} from './real/boards'
+import {clock} from './real/craft'
+import {garden,lot} from './real/garden'
+import {alloy,pavilion,peaks} from './real/pavilion'
+import {heapsOf} from './real/pots'
+import {sanded} from './real/soil'
+import type {Stage} from './real/stage'
+import {backstage,cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tv,type Put} from './real/ringside'
+import {standards} from './real/standards'
+import {navy,red,tour} from './real/tour'
+import {level,sheet,works} from './real/works'
+import {boardsAt,letter} from './sponsors'
+import {paint} from './surfaces'
 
-const {sin,cos,PI,abs,hypot,max,min,round,floor}=Math
-const white=()=>paint('render',0xfdfaf2),cream=()=>paint('render',0xf7efdc)
-const pink=0xff5f9e,aqua=0x35e0dc,amber=0xffb84a,violet=0xb07bff
-
-// ---------------------------------------------------------------- the awning
-const wave=14.4375,nose=-2.4,tail=-19
-// Each bay is a vault of cloth that rolls over at the front like a wave about to break.
-const cloth=(x:number,t:number):[number,number]=>{const u=((x+57.75)/wave)%1,q=sin(PI*min(1,max(0,u))),y=t<.82?10.2+3.4*sin(PI*.5*t/.82)**.8:13.6-(1.5*((t-.82)/.18)**2),z=tail+(nose-tail)*(t<.82?t/.82*.93:.93+.07*sin(PI/2*(t-.82)/.18));return [y+(.35+1.05*q)*(.35+.65*t),z]}
-const shade=(half:number)=>shelter([13.2,nose],[1.6,-3.3],-18.4,half,(x,z)=>cloth(x,min(.82,(z-tail)/(nose-tail)/.93*.82))[0]-.1)
-function stand(m:Making,tubes:Tube[]){
- const half=57.75,low=m.low,{k,end}=begin(m,shade(half),211),{b}=k,A=paint('canvas',0x2fa9a8),B=paint('canvas',0xfffaf0),W=paint('steel',0xf6f3ea),n=14,e=.05
- for(let i=0;i<8;i++){const x0=-half+i*wave,at=(u:number,v:number,o:number):P3=>{const x=x0+.12+(wave-.24)*u,[y,z]=cloth(min(half-.001,x),v);return [x,y+o,z]}
-  membrane(b,u=>floor(u*n)%2?B:A,(u,v)=>at(1-u,v,.03),low?n:n*2,low?8:16,false,'v');membrane(b,u=>floor((1-u)*n)%2?B:A,(u,v)=>at(u,v,0),low?n:n*2,low?8:16,false,'v')
-  // The front falls in scallops, one to a stripe.
-  for(let j=0;j<n;j++){const m1=j%2?A:B,u0=j/n,q=low?3:6;for(let s=0;s<q;s++){const a=u0+s/q/n,c=u0+(s+1)/q/n,h=(t:number)=>.22+.42*sin(PI*t),p=at(a,1,0),r=at(c,1,0);b.leaf(m1,[p[0],p[1]-h(s/q),p[2]+e],[r[0],r[1]-h((s+1)/q),r[2]+e],[r[0],r[1],r[2]],[p[0],p[1],p[2]],[0,1,0])}}
- }
- // White tubes carry it: a bent rib on every seam, and hoops across each vault.
- for(let i=0;i<=8;i++){const x=min(half-.1,max(-half+.1,-half+i*wave)),rib=Array.from({length:low?9:17},(_,j)=>{const [y,z]=cloth(x,j/(low?8:16));return [x,y-.16,z] as P3});b.pipe(W,rib,.13,low?5:9);b.pipe(W,[[x,0,-17.4],[x,8,-17.4],[x,10.3,-16.2],[x,12.4,-12.4]],.2,low?7:12);b.pipe(W,[[x,6.9,-17.4],[x,11.4,-11],[x,13.2,-6]],.1,low?5:8);b.slab(P.concrete(),x,.15,-17.4,1.1,.3,1.1,'b')}
- for(let i=0;i<8;i++)for(const t of low?[.4,.82]:[.12,.34,.58,.82,.97])b.pipe(W,Array.from({length:low?6:11},(_,j)=>{const x=-half+(i+j/(low?5:10))*wave,[y,z]=cloth(min(half-.01,x),t);return [min(half,x),y-.07,z] as P3}),.055,low?4:6)
- // Behind the top row a deco wall: round windows, three racing stripes, a rounded cap.
- const f=new Face(b,0,0,-18.2),T3=paint('render',0xf3a9a0),y0=6.83;f.box(cream(),-half,half,0,9.5,-.35,0,'b');for(const v of [8.75,9.0,9.25])f.box(T3,-half,half,v,v+.12,0,.07,'k');b.pipe(white(),[[-half,9.6,-18.38],[half,9.6,-18.38]],.24,low?6:10)
- for(let i=0;i<32;i++){const u=-half+(i+.5)*2*half/32,q=low?10:18,R=.52,V=7.9;for(let j=0;j<q;j++){const a=2*PI*j/q,c=2*PI*(j+1)/q,p=(r:number,t:number,o:number)=>f.at(u+r*cos(t),V+r*sin(t),o);b.tri(paint('glass',0x5fb4bd),f.at(u,V,.02),p(R,a,.02),p(R,c,.02));b.quad(white(),p(R,a,.09),p(R+.16,a,.09),p(R+.16,c,.09),p(R,c,.09));b.quad(white(),p(R+.16,a,.09),p(R+.16,a,0),p(R+.16,c,0),p(R+.16,c,.09))}}
- b.slab(P.concrete(),0,y0,-16.8,2*half,.26,2.9,'',[1,0,0])
- for(const s of [-1,1]){const x=s*(half+.3),q:P3[]=[[0,0,-3.1],[0,2.2,-3.1],[0,7.9,-15.4],[0,9.6,-16.4],[0,9.6,-18.5],[0,0,-18.5]],g=(p:P3,d:number):P3=>[x+d*.3,p[1],p[2]];for(let i=1;i<5;i++){b.tri(cream(),g(q[0],1),g(q[i+1],1),g(q[i],1));b.tri(cream(),g(q[0],-1),g(q[i],-1),g(q[i+1],-1));b.quad(T3,g(q[i],-1),g(q[i],1),g(q[i+1],1),g(q[i+1],-1))}b.quad(cream(),g(q[0],-1),g(q[0],1),g(q[1],1),g(q[1],-1))}
- for(let i=0;i<8;i++)for(const t of [.3,.6]){const [y,z]=cloth(-half+(i+.5)*wave,t);b.turn(W,-half+(i+.5)*wave,z,[[.03,y-.1],[.03,y-1],[.34,y-1.25],[.38,y-1.32]],low?8:14);lamp(k.glass,-half+(i+.5)*wave,y-1.36,z,.44,.05,.44)}
- // A tube of light follows the edge of the wave the whole length of the ring.
- const X=(x:number,y:number,z:number):P3=>[-45+z,y,-x],line=(d:number,c:number)=>{for(let i=0;i<8;i++)tubes.push({r:.05,c,pts:Array.from({length:low?7:13},(_,j)=>{const x=min(half-.02,-half+.1+(i+j/(low?6:12))*wave),[y,z]=cloth(x,.9);return X(x,y+.12+d,z+.02)})})};line(0,pink);line(.2,aqua)
- for(let i=0,c=low?14:56;i<c;i++)k.person((k.r()-.5)*2*(half-2),6.96,-15.9-1.4*k.r(),false)
- return end()
+const {PI,abs,sin,cos}=Math
+// A leaf of a coconut palm, printed on cloth: a bent rib and forty blades that get shorter to its end.
+function frond(c:CanvasRenderingContext2D,x:number,y:number,long:number,a:number,bend:number){
+ c.lineCap='round';const n=22;let X=x,Y=y;for(let i=0;i<n;i++){const t=i/n,q=a+bend*t,s=long/n;X+=s*cos(q);Y+=s*sin(q);c.lineWidth=long*.021*(1.15-t);for(const e of [-1,1]){const l=long*.40*sin(PI*(.16+.80*t))*(e>0?1:.9),b=q+e*(1.05-.35*t);c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+l*.6*cos(b),Y+l*.6*sin(b),X+l*cos(b+.18*e*-1),Y+l*sin(b)+l*.12);c.stroke()}}
 }
-
-// ---------------------------------------------------------------- hotels
-// Built one after another between 1934 and 1941, see hotels.ts.
-const row:Hotel[]=[
- {x:-86,w:29,d:19,floors:9,wall:0xeeb3a6,band:0xf6e6d2,stem:0xf3c9b8,trim:0xf8f0df,glow:pink,glow2:aqua,name:'HALF MOON',tower:-.16,fins:3,way:0},
- {x:-52,w:31,d:18,floors:7,wall:0xf6efdf,band:0x5fa9a3,stem:0xf6efdf,trim:0xf3ead6,glow:aqua,glow2:pink,name:'SEAGRAPE',tower:-.12,fins:1,way:1},
- {x:-20.5,w:25,d:18,floors:9,wall:0xf0d9a2,band:0xd98f5c,stem:0xf4e6c4,trim:0xf8f1e0,glow:amber,glow2:pink,name:'CORAL TIDE',tower:.3,fins:3,way:2},
- {x:8,w:26,d:17,floors:6,wall:0xa6cfcd,band:0xe9dfc8,stem:0x86b9ba,trim:0xf8f1e2,glow:violet,glow2:aqua,name:'SALT & SUN',tower:-.3,fins:2,way:3}]
-const line=-90
-
-// ---------------------------------------------------------------- the beach
-// A guard's tower: a cabin with rounded eaves on splayed legs, a ramp, a flag.
-function guard(b:Body,x:number,z:number,yaw:number,c:number[],s:number,low:boolean,tubes:Tube[]){
- const f=new Face(b,x,-.05,z,yaw),W=paint('timber',c[0]),V=paint('timber',c[1]),S=paint('timber',0xfffaf0),k=(v:number)=>v*s,box=(m:T.Material,u0:number,u1:number,v0:number,v1:number,o0:number,o1:number,skip='')=>f.box(m,k(u0),k(u1),k(v0),k(v1),k(o0),k(o1),skip),at=(u:number,v:number,o:number)=>f.at(k(u),k(v),k(o))
- for(const i of [-1,1])for(const j of [-1,1])b.bar(S,at(i*2.1,0,j*1.9),at(i*1.6,2.1,j*1.4),k(.22),k(.22));for(const j of [-1,1]){b.bar(S,at(-2,.3,j*1.82),at(1.7,1.9,j*1.5),k(.08),k(.14));b.bar(S,at(2,.3,j*1.82),at(-1.7,1.9,j*1.5),k(.08),k(.14))}
- box(S,-2.7,2.7,2.1,2.28,-2.2,3);const n=low?5:11;for(let i=0;i<n;i++){const u=-1.7+3.4*i/n;box(i%2?S:W,u,u+3.4/n,2.28,4.7,-1.7,1.1,'b')}box(V,-1.05,1.05,3.1,4.2,1.1,1.16,'k');box(paint('glass',0x4f8790),-.95,.95,3.2,4.1,1.16,1.18,'k');box(S,-1.2,1.2,2.95,3.1,1.1,1.4,'k')
- // The roof lifts to the sea like the brim of a hat, with a round fin on it.
- membrane(b,V,(u,v)=>at(-2.5+5*u,4.75+.5*v*v+.18*sin(PI*u),2.6-5*(1-v)*1),low?4:8,low?3:6,true);for(const [v,o] of [[0,-2.4],[1,2.6]])b.pipe(S,Array.from({length:9},(_,i)=>at(-2.5+5*i/8,4.75+.5*v+.18*sin(PI*i/8),o)),k(.09),5)
- for(let i=0;i<(low?4:9);i++){const a=PI*i/(low?4:9),e=PI*(i+1)/(low?4:9);b.leaf(W,at(1.15*-cos(a),4.9+1.15*sin(a),.2),at(1.15*-cos(e),4.9+1.15*sin(e),.2),at(1.15*-cos(e),4.8,.2),at(1.15*-cos(a),4.8,.2))}tubes.push({r:.035*s,c:c[2],pts:Array.from({length:11},(_,i)=>at(-1.2*cos(PI*i/10),4.92+1.2*sin(PI*i/10),.24))})
- for(const [a,c2] of [[[-2.6,0,2.9],[2.6,0,2.9]],[[-2.6,0,-2.1],[-2.6,0,2.9]],[[2.6,0,1],[2.6,0,2.9]]] as [P3,P3][])for(const v of [2.7,3.1])b.bar(S,at(a[0],v,a[2]),at(c2[0],v,c2[2]),k(.07),k(.09));for(const [u,o] of [[-2.6,2.9],[2.6,2.9],[-2.6,-2.1],[-2.6,.4],[2.6,1],[0,2.9]])b.bar(S,at(u,2.2,o),at(u,3.15,o),k(.09),k(.09))
- b.bar(S,at(2.7,2.2,-1),at(7.4,.05,-1),k(1.5),k(.12));for(const o of [-1.75,-.25]){b.bar(S,at(2.7,3.1,o),at(7.2,1,o),k(.07),k(.09));for(let i=0;i<4;i++)b.bar(S,at(3+i*1.3,2.1-i*.59,o),at(3+i*1.3,3-i*.6,o),k(.07),k(.07))}
- b.pipe(P.white(),[at(-2.3,2.2,-1.9),at(-2.3,8.4,-1.9)],k(.05),5);b.leaf(paint('canvas',0x2f9e58),at(-2.3,7.4,-1.9),at(-.7,7.3,-1.7),at(-.7,8.2,-1.8),at(-2.3,8.3,-1.9));b.turn(paint('fibre',0xe9572b),...((p:P3)=>[p[0],p[2]] as [number,number])(at(1.7,0,1.25)),[[k(.12),k(2.5)],[k(.2),k(2.7)],[k(.2),k(3.1)],[k(.05),k(3.3)]],8)
-}
-// A white ship on her way south, seven decks and a raked funnel.
-// The sea begins at SHORE and climbs a little with the distance, else no wave of it would show over the boards.
-const SHORE=104,tideAt=(x:number)=>.04+22*(1-Math.exp(-max(0,x-SHORE)/420))+6*(1-Math.exp(-max(0,x-190)/160))
-function sea(root:T.Object3D,low:boolean){
- const g=group(root),b=new Body(),F=paint('canvas',0xf4f8f4),T_=paint('glass',0x7fcfc0),W=paint('timber',0x6d5f50)
- // Green over the sand bar, blue behind it, dark where it falls away to the stream.
- for(const [x0,x1,c] of [[SHORE,150,0x3d8f82],[150,196,0x1f6f7a],[196,1500,0x0d3f5e]] as const){const m=pool(g,{x0,x1,z0:-1000,z1:760,y:0,colour:c,name:'Atlantic',lift:[2000,3000,1]}),p=m.geometry.getAttribute('position') as T.BufferAttribute;for(let i=0;i<p.count;i++)p.setY(i,tideAt(p.getX(i)));p.needsUpdate=true}
- aired(g,2.2,1.2)
- // Three lines of surf. Each breaks in pieces, stands up as a green lip with white on it and runs out over the sand.
- const step=low?14:5;for(const [o,h] of [[4,.55],[17,.90],[41,.60]] as const)for(let z=-330;z<250;z+=step){const f=ripple(z*.021+o,o)*1.9-.95+.3*(lot([z,o,1])-.5);if(f<.12)continue;const at=(q:number)=>SHORE+o+3.4*sin(q*.031+o)+2*sin(q*.11+o*3),H=(q:number)=>h*max(.15,min(1,ripple(q*.021+o,o)*1.5-.3)),e=z+step*(.9+.2*lot([z,2,o])),x0=at(z),x1=at(e),y0=tideAt(x0),y1=tideAt(x1)
-  b.leaf(T_,[x0-.3,y0,z],[x1-.3,y1,e],[x1+.25,y1+H(e)*.7,e],[x0+.25,y0+H(z)*.7,z],[0,0,1]);b.leaf(F,[x0-.15,y0+H(z)*.55,z],[x1-.15,y1+H(e)*.6,e],[x1+.7,y1+H(e),e],[x0+.7,y0+H(z),z],[0,0,1]);b.leaf(F,[x0+.7,y0+H(z),z],[x1+.7,y1+H(e),e],[x1+3.6*f,y1+.10,e],[x0+3.2*f,y0+.10,z],[0,0,1]);if(o<20)b.leaf(F,[x0-1.2-2.2*f,tideAt(x0-2)+.05,z],[x1-1.0-1.6*f,tideAt(x1-2)+.05,e-.6],[x1-.2,y1+.05,e],[x0-.2,y0+.05,z],[0,0,1])}
- // What a storm has left of the fishing pier. The pelicans hold it now.
- for(let i=0;i<13;i++)for(const s of [-1,1]){const q=lot([i,s,4]);if(q<.2)continue;const x=SHORE+2+i*4.6,z=-58+s*2.1+.5*q,y=tideAt(x),t=y+1.5+2.4*q-.05*i;b.pipe(W,[[x+.3*(q-.5),y-1,z],[x,t,z]],.24,low?5:8,.20);if(i<8&&q>.62)b.bar(W,[x,t-.5,z-s*4.4],[x,t-.4,z],.24,.24);if(q>.45&&i%2===0){const C=paint('canvas',0x8d8578),D=paint('canvas',0xeee6d2),Y=paint('timber',0xc99a5a);b.pipe(C,[[x-.5,t+.12,z],[x-.2,t+.3,z],[x+.2,t+.42,z],[x+.35,t+.40,z]],.12,6,.22,true);b.pipe(D,[[x+.3,t+.42,z],[x+.46,t+.75,z],[x+.36,t+1.02,z],[x+.44,t+1.16,z]],.10,6,.085,true);b.pipe(Y,[[x+.46,t+1.14,z],[x+.86,t+.82,z]],.07,5,.02)}}
- const k=group(root);b.into(k);settle(k,{cast:false});aired(k,1,1.1);k.name='Surf and pier'
-}
-function ship(root:T.Group,low:boolean){
- const b=new Body(),W=paint('steel',0xfbf9f2),N=paint('steel',0x1f3f63),G=paint('glass',0x35545f),n=low?14:30,L=96,rim=(t:number,q:number):[number,number]=>{const u=-1+2*t;return [u*L*(u>0?1+.07*q:1),13*(1-max(0,u)**2.6)*(1-.22*max(0,-u)**4)]}
- for(let i=0;i<n;i++)for(const e of [-1,1])for(const [m,y0,y1] of [[N,-1,6],[W,6,14]] as [T.Material,number,number][]){const a=rim(i/n,y0/14),c=rim((i+1)/n,y0/14),d=rim((i+1)/n,y1/14),g=rim(i/n,y1/14),p:P3[]=[[a[0],y0,e*a[1]],[c[0],y0,e*c[1]],[d[0],y1,e*d[1]],[g[0],y1,e*g[1]]];b.quad(m,...(e>0?p:[p[1],p[0],p[3],p[2]]) as [P3,P3,P3,P3])}
- b.slab(W,-2,14,0,170,.6,24);for(let j=0;j<7;j++){const x0=-82+j*3.4,x1=64-j*6.4-(j>4?8:0),y=14.3+j*3;b.slab(W,(x0+x1)/2,y+.6,0,x1-x0,1.3,23-j*.8,'b');b.slab(G,(x0+x1)/2,y+1.9,0,x1-x0-1,1.5,22.2-j*.8,'tb');b.slab(W,(x0+x1)/2,y+2.8,0,x1-x0+1.6,.5,24-j*.8);if(!low)for(let x=x0+2;x<x1;x+=3.6)for(const e of [-1,1])b.slab(W,x,y+1.9,e*(11.2-j*.4),.5,1.6,.4,'tb')}
- for(const x of [-34,-22])limb(b,paint('steel',0xf28f79),[[x,34,0],[x-3.4,46,0]],[[7,9],[6,7.6]],[0,0,1]);b.pipe(W,[[18,35,0],[16,48,0]],.7,6,.2)
- const g=group(root,372,tideAt(372)-.4,-560);g.rotation.y=PI-.36;b.into(g);settle(g,{cast:false});aired(g,1.2,1);g.name='White ship'
- const s=new Body();for(const [x,z,h,c] of [[190,-260,11,0xffffff],[262,-330,12,0xf9a08f],[330,-240,11,0xffffff],[236,-470,12,0x54b9b4],[420,-420,12,0xffffff],[176,-420,11,0xffd36a]]){const y=tideAt(x)+.75;s.bar(W,[x-3.2,y-.6,z],[x+3.4,y-.6,z],1.6,.8);s.pipe(P.zinc(),[[x+.6,y-.8,z],[x+.6,y+h,z]],.08,4);s.leaf(paint('canvas',c),[x+.5,y+.6,z],[x-3.4,y+.7,z+.6],[x-1.8,y+h*.6,z+.4],[x+.5,y+h-.3,z]);s.leaf(paint('canvas',c),[x+3.4,y+.2,z],[x+.9,y+.6,z+.4],[x+.85,y+h*.7,z+.1],[x+.8,y+h*.74,z])}
- // Two close in, seen from the side as they run along the bar.
- for(const [x,z,h,c] of [[176,34,13,0xf9f4ea],[205,-46,14,0xe8705c],[262,-8,13,0xf4d27a]]){const y=tideAt(x)+.4,q=(u:number,v:number):P3=>[x+.12*v,y+v,z+u];s.bar(paint('steel',0x23435e),q(-4,.3),q(4.2,.45),1.8,.9);s.pipe(P.zinc(),[q(.5,.4),q(.35,h)],.09,4);s.leaf(paint('canvas',c),q(.3,1.4),q(-4.2,1.5),q(-2.1,h*.6),q(.25,h-.2));s.leaf(paint('canvas',c===0xe8705c?0xf9f4ea:c),q(4.2,.9),q(.8,1.3),q(.75,h*.7),q(.7,h*.78))}
- const o=group(root);s.into(o);settle(o,{cast:false});o.name='Sails'
-}
-// The pavement of the drive: cars older than their drivers along the kerb, breakfast under parasols
-// before every hotel. On the sand a ring for the riders and a deck of theirs under a sail.
-function drive(k:Work,land:T.Object3D,low:boolean){
- const {b}=k;b.slab(paint('concrete',0x8f8d88),-37,.02,-85.4,122,.1,3.6,'b',[1,0,0]);for(const [x,c,t,y] of [[-78,0x6fb9b4,.2,0],[-69.6,0xf0a79c,.1,.04],[-58,0xf3eddc,.3,0],[-43.4,0x3f5f7a,.1,-.03],[-30.4,0xd9b552,.4,0],[-22.8,0xf6f0e2,.1,.05],[-6.4,0xc85a50,.2,0],[2,0x8fb8a0,.1,-.04],[14.2,0x2c3338,.3,0]] as number[][])motor(b,x,.08,-85.4,y+(c%2?PI:0),c,t)
- const spots:[number,number][]=[];for(let i=0;i<22;i++){const x=-84+i*4.9+1.6*sin(i*2.7);if(sin(i*1.7)>-.55)spots.push([x,-82-1.3*sin(i*3.1)])}tables(k,spots,.1,[0xfaf4e6,0xf28f8a,0x67bfb9,0xf4d27a],201,true)
- const ride=schooling(k,{x0:29,x1:60,z0:-101,z1:-82,y:.02,sand:0xeadcc0,edge:'white',poles:[[0x67bfb9,0xfaf4e6],[0xf28f8a,0xfaf4e6]],gate:36,seed:20});loft(k,{x:35.5,y:0,z:-73.4,yaw:-.06,w:11.5,d:5.6,h:3.2,floor:paint('timber',0xc6a77c),post:white(),front:[0xfaf4e6,0x67bfb9],shade:{c1:0xfaf4e6,c2:0xfaf4e6,rise:1.0,wave:.25},seed:202,full:.75})
- masts(b,([[23.4,-83],[29,-79.6],[42.8,-80.4],[61.6,-80]] as number[][]).map(([x,z])=>[x,0,z] as P3),12,i=>[[0xf28f8a],[0x67bfb9,0xfaf4e6],[0xf4d27a],[0xfaf4e6]][i],low,20);herd(land,[...ride,{x:26.6,y:0,z:-79.6,yaw:1.1,coat:.7,gait:'stand'}]);k.person(27.8,0,-78.8,false,-1.9)
-}
-function build(m:Making){
- const {k,end}=begin(m,()=>1,1201),{b}=k,low=m.low,land=group(m.sc),tubes:Tube[]=[];land.name='Ocean Drive'
- for(const g of row)hotel(k,g,line,tubes,low);drive(k,land,low)
- guard(b,25,-75,-.32,[0xf7a6a0,0x4fc0ba,aqua],1.9,low,tubes);guard(b,66,-34,-1.25,[0xffd36a,0xf28fb0,pink],1.75,low,tubes);guard(b,68,26,-1.5,[0x9fd8e6,0xf7a27a,amber],1.6,low,tubes)
- // A walk of pink and cream terrazzo before the hotels, low walls with sea oats behind them.
-// Poured in fields between brass, no two mixed alike, and worn pale where the way to the water runs.
- b.slab(paint('stone',0xd9c4b0),-37,.03,-76.5,120,.1,14,'b',[1,0,0]);for(let x=-97,i=0;x<23;i++){const w=min(23-x,3+5*lot([i,3,7]));for(let j=0;j<(low?2:4);j++){const d=14/(low?2:4),t=.82+.24*lot([i,j,2]),c=i%5===2?0x8fb8ae:i%3===1?0xdf9d90:0xf1e2cd;washed(b,[t,t*.99,t*.97],()=>b.slab(paint('stone',c),x+w/2,.085,-83.5+(j+.5)*d,w-.09,.03,d-.09,'b'))}x+=w}
- b.slab(white(),-37,.5,-69.2,118,1,.6,'b',[1,0,0]);b.slab(paint('render',0x67bfb9),-37,1.05,-69.2,118.4,.14,.8,'',[1,0,0])
- for(let i=0,c=low?16:64;i<c;i++)k.person(-90+110*k.r(),.1,-71-10*k.r(),false,(k.r()-.5)*2+(k.r()<.4?PI:0));for(let i=0,c=low?8:34;i<c;i++)k.person(22+54*k.r(),-.05,-66-24*k.r(),k.r()<.3,k.r()*6)
- sea(land,low);ship(land,low)
- stand({...m,at:side1(),side:1},tubes);{const on=m.night||!!m.evening;neon(land,on?tubes:asleep(tubes),on?3:.62)}const root=end();root.name='Deco hotels';return root
-}
-const side1=()=>{const o=new T.Object3D();o.position.set(-45,0,0);o.rotation.y=PI/2;return o}
-const palm=(x:number,z:number,h:number,i:number)=>({kind:'palm' as const,x,z,h,w:h*.34,yaw:i*2.4,tint:.92+.2*abs(sin(i*7))})
-export const miami:Setting={
- roofs:{1:{build:()=>undefined,way:'cast',open:shade,full:.82}},build,
- fair:{open:[false,false,true,false],clear:[70,32,30,30],halls:0,shops:1,rows:[],cameras:[[51.8,68.5,0]]},
- land:{city,keep:(x,z,h)=>!(h>24)&&!(h&&z<-40&&z>-560&&x>-190)&&!(z<-60&&z>-112&&x>-110&&x<60)&&!(x>46&&z>-120&&z<80)&&!(x<-44&&x>-78&&abs(z)<66),
-  plants:[...[-101,-70,-68.5,-36,-34.6,-6.6,-5,22.4,25,43].map((x,i)=>palm(x,-79.5-1.6*(i%2),9.5+3.4*abs(sin(i*3.3)),i)),...[[56,-70],[72,-58],[60,-16],[74,-8],[61,8],[76,44],[63,48],[86,-84],[70,-92]].map(([x,z],i)=>palm(x,z,8.5+3.6*abs(sin(i*2.1)),i+20))]}
+export const miami:Setting={fair:null,land:{city,town:()=>undefined,keep:(x,z,h)=>h>0||!(x>-52&&x<60&&z>-90&&z<120),earth:0xd8cbb4},whole:function*(s:Stage){
+ const {low,floor:f}=s,{k,end}=works(s,20,[4096,2048]),{b}=k,g=garden(s,20),t=tour(s,k,20,'MIAMI BEACH','COLLINS PARK',g),{names,dine}=t,houses=boardsAt(20)
+ // The board under the tent is navy with leaves of palms on it, lighter blue, and one name to every six metres.
+ const leaves=(i:number)=>{const q=i%4;return k.print.face('leaves'+q,768,128,(c,w,h)=>{const m=c.createLinearGradient(0,0,w,0);m.addColorStop(0,'#14264d');m.addColorStop(1,'#1d4a86');c.fillStyle=m;c.fillRect(0,0,w,h);c.strokeStyle='#3f86bd';frond(c,w*(.70+.05*q),h*1.25,h*2.1,-1.15+.12*q,.75);c.strokeStyle='#2c68a4';frond(c,w*(.98-.04*q),h*1.2,h*1.9,-1.9-.1*q,-.7)
+  if(q===0){c.fillStyle='#f3f6f8';c.textBaseline='middle';c.textAlign='center';c.font=`700 ${h*.42}px "Archivo Variable",Archivo,sans-serif`;c.fillText('MIAMI BEACH',w*.32,h*.53,w*.5)}else letter(Object.assign(c,{fillStyle:'#17305f'}),{...houses[q],paper:'#17305f',ink:'#f3f6f8'},w*.64,h,.5)})}
+ const sea=(i:number)=>t.plain([0,3,1,4][i%4],'#5b6562','#e6ebe8')
+ // ---- the ground. The ring lies in the sand of the beach; round it run mats, and where the trucks go it is ploughed up ----
+ sheet(s,sanded({colour:0xd2c6b2,ridden:1,damp:.2,big:1.8}),[[-47,-78],[-38,-78],[-38,112],[-50,112]],.012,'Service road')
+ sheet(s,sanded({colour:0xc4b8a4,ridden:.85,damp:.25}),[[-3,71],[20,71],[20,103],[-24,103],[-24,82],[-3,82]],.014,'Schooling ring');sheet(s,sanded({colour:0xc9bca8,ridden:.8,damp:.3}),[[10,60.4],[18,60.4],[18,71],[10,71]],.014,'Way to the ring')
+ level(k,paint('canvas',0x2f6a45),[[-17.4,-27.6],[21,-27.6],[21,-24.3],[-17.4,-24.3]],.03);level(k,paint('canvas',0x2f6a45),[[-22.6,-23.2],[-17.4,-23.2],[-17.4,-30],[-22.6,-30]],.03);yield
+ // ---- the rail: leaves before the tent, green plates with a rail of timber at the far end, pale blue at the sea ----
+ const at=(x:number,z:number)=>where(f,x,z),P0=at(-20,58.9),P1=at(-20,-23),P2=at(20,-23),P3=at(20,59)
+ boards(k,f,{from:P0+.3,to:P1-.3,h:1.02,wide:6.1,out:.06,face:leaves,back:navy,paper:navy})
+ panels(k,f,{from:P1+.3,to:P2-.3,h:1.0,colour:0x1d4a37,cap:0xa9865c,out:.1});hoarding(k,[[-17.3,-24.25],[20.6,-24.25]],{h:1.05,wide:3.35,pic:i=>names(i<3?[2,0,4][i]:[6,3][i%2]),cloth:i=>i<3?navy:red,out:-1})
+ boards(k,f,{from:P2+.3,to:P3-.3,h:1.02,wide:5.4,out:.06,face:sea,back:0xdcdedb,paper:0x5b6562});pickets(k,[20.62,-22.8],[20.62,58.5],{h:1.09})
+ boards(k,f,{from:at(9.2,59),to:at(-18.5,59),h:.92,wide:4.8,out:.06,face:i=>t.plain([2,0,1][i%3],'#eef0f0','#9fb0bf'),back:0xeef0f0,paper:0xeef0f0});pickets(k,[9.4,60.2],[10.2,60.2]);pickets(k,[17.6,60.2],[20.6,60.2]);yield
+ // ---- the town side: a hundred and ten metres of white tent on posts, ferns along its front ----
+ const T0=21.9,L=110,mid=10;t.tent({side:-1,front:T0,wide:15.4,long:L,mid,eave:3.12,rise:2.15,closed:[8,6],signs:[],dressed:true,bars:[[-34,-22],[2,12],[30,38]]})
+ for(let z=mid-L/2+6.6;z<mid+L/2-8.4;z+=low?4.6:2.3)g.row([-T0+.25,z+(low?4.4:2.2)],[-T0+.25,z],{leaf:lot(z,1)<.75?'fern':'strap',h:.62+.12*lot(z,2),wide:.42,thick:low?3:4.4,y:.5,tint:0xb4c9a6})
+ // What the public sees of it from the road: a wall of cloth, printed, and the coolers that keep the kitchen cold.
+ hoarding(k,[[-38.4,-44],[-38.4,64]],{h:1.9,wide:3.6,pic:i=>[undefined,names(1),undefined,names(0),undefined,names(5)][i%6],cloth:i=>[navy,0xf0f0ec,red,navy,navy,0xf0f0ec][i%6],out:1});for(const [z,w,d,h,c] of [[-30,2.4,6.1,2.6,0xe7e8e4],[-12,2.3,3.2,2.1,0xd9dad6],[-7.6,2.3,3.2,2.1,0xd9dad6],[21,2.4,6.1,2.6,0x2f5f8c],[44,2.4,6.1,2.6,0xe9e9e5]] as const){b.slab(paint('sheet',c),-40.2,h/2+.14,z,w,h,d,'b');b.slab(paint('steel',0x2c2f31),-40.2,.07,z,w*.9,.14,d*.94,'b')}yield
+ // ---- the gate: the house, the arch at the water, the platform of the speaker beside it ----
+ t.house({x0:10.2,x1:-18.9,z:61.9,wide:9,glazed:9.8,sheltered:14.6,rise:.95});t.arch(14.1,60.4,{bold:true});t.gauze({x:20.4,z:62.4,yaw:PI,w:2.9,d:2.7,h:3.9});t.parasol(20.0,62.7,{y:3.95,guests:0,r:1.5});t.watch(9.75,58.75,PI,{r:.52,foot:1.06})
+ pavilion(k,{x:-14.5,z:77,yaw:0,long:22,wide:19,eave:4.2,rise:3.4,sides:['white','white','window','white']});pavilion(k,{x:-34.4,z:76,yaw:PI/2,long:13,wide:8,eave:3,rise:2,sides:['white','white','white','open']});yield
+ // ---- the far end: ten rows of planks, the only seats for whom has not paid for lunch ----
+ t.stand({side:1,at:2.2,z:-27.4,long:37,yaw:0,rows:10,first:1.0,up:.36,rail:false,net:false,full:.96});const F=new Face(b,2.2,0,-27.4,0);for(const u of [-.6,.6,-18.4,18.4])b.pipe(alloy(),[F.at(u,1.0,.02),F.at(u,.03,1.7)],.03,6);steps(k,F,0,1.3,1.0,.02)
+ // The cameras stand at both ends of it, on towers in navy cloth with a white umbrella.
+ const crew=[[-.6,.3,0],[.7,-.2,.5]] as const;for(const [x,z,yaw] of [[-18.8,-25.9,0],[22.7,-25.6,0]] as const){const H=2.72,q=new Face(b,x,0,z,yaw);tower(k,{x,z,yaw,w:3.2,d:3,decks:[H],skirt:navy,crew});for(const [r,v] of [[q.turned(0,0,1.53,0),0],[q.turned(1.63,0,0,PI/2),1],[q.turned(-1.63,0,0,-PI/2),2],[q.turned(0,0,-1.53,PI),3]] as const){const w=v%3?1.48:1.58;r.box(paint('canvas',navy),-w,w,.02,H+1.05,0,.03,'k');for(const [i,y] of [[1,3.35],[3,2.5],[5,1.7]] as const)k.print.quad(r.at(-.95,y-.24,.045),r.at(.95,y-.24,.045),r.at(.95,y+.24,.045),r.at(-.95,y+.24,.045),names([2,0,4][(i-1)/2],512,128))}t.parasol(...(()=>{const p=q.at(.2,0,-.5);return [p[0],p[2]] as const})(),{y:H+.05,guests:0,r:1.75})}
+ // Behind it the tents of the owners in one row, and the sponsors under pointed roofs.
+ for(let i=0;i<9;i++)pavilion(k,{x:-16.5+i*4.7,z:-47.5,yaw:0,long:4.6,wide:5,eave:2.6,rise:.95,shape:'arch',sides:['open','white','white','white']});peaks(k,{x:2,z:-41.4,yaw:0,long:27,wide:3,eave:2.5,rise:1.1,n:9});for(let i=0;i<7;i++)dine(-14+i*4.6+lot(i,3),-41.2+.5*lot(i,4),.01,5,.7);for(let i=0;i<(low?12:44);i++)k.person(-19+40*lot(i,21),.01,-44.4+2.2*lot(i,22),false,6.28*lot(i,23))
+ hoarding(k,[[-22,-51],[25,-51],[25,-31]],{h:1.05,wide:3.4,pic:i=>i%2?names(i%4===1?2:0):undefined,cloth:i=>[red,navy,0xf0f0ec,navy][i%4],out:-1});const flags=standards(k,Array.from({length:14},(_,i)=>({x:-15+i*2.6,z:-38.7,h:6.4,team:['FRA','GER','USA','GBR','BEL','NED','IRL','SWE','ITA','SUI','BRA','MEX','ESP','JPN'][i],wide:1.5})));yield
+ // ---- the sea side: two towers of navy cloth with the screen between them, and four deep at the board ----
+ const A=alloy();t.shroud({x:25,z:51.2,w:3.2,d:2.8,h:8.7});t.shroud({x:25,z:59.1,w:3.2,d:2.8,h:8.7,seed:2})
+ const S=new Face(b,23.9,0,55.15,-PI/2),wide=4.9,high=2.9,y0=5.2;S.box(paint('steel',0x1b1d20),-wide/2-.08,wide/2+.08,y0-high/2-.08,y0+high/2+.08,-.35,-.02,'');for(const u of [-2.4,0,2.4])b.pipe(A,[S.at(u,0,-.6),S.at(u,8.9,-.6)],.03,5);for(const v of [1.2,2.6,3.6,7.2,8.8])b.pipe(A,[S.at(-2.5,v,-.6),S.at(2.5,v,-.6)],.024,4);const m=S.at(0,y0,0),screens=[{x:m[0],y:y0,z:m[2],yaw:-PI/2,w:wide,h:high}]
+ // The first row has no gap that somebody could still squeeze into, and each row behind it stands looser and looks between the heads.
+ for(const [row,gap] of [[0,.5],[1,.56],[2,.74],[3,1.15]] as const)for(let i=0,z=-22.4+.2*row;z<48.6;i++){const q=row*977+i;z+=gap*(low?2.6:1)*(.72+.56*lot(q,2));if(lot(Math.floor(z/3.1),5)<.09*row||lot(q,6)<.04)continue;k.person(20.98+row*.6+.2*lot(q,3),0,z,false,-PI/2+.8*(lot(q,4)-.5))}
+ brollies(s,[[25.0,-14.5,0],[25.6,-9.8,3],[24.7,-2.2,0],[26.4,1.5,2],[25.1,6.9,0],[24.9,13.4,3],[26.2,17.2,0],[25.2,24.6,0],[24.8,31.0,3],[26.0,35.8,0],[25.0,41.4,2],[29.4,22.5,1],[31.2,8.8,0],[30.2,-6.2,4],[32.5,33.4,0],[33.6,-15.6,3]])
+ for(let i=0;i<(low?8:30);i++)k.person(26+13*lot(i,31),0,-34+130*lot(i,32),false,6.28*lot(i,33));yield
+ // ---- behind the house: the schooling ring at the water, boards in navy and red round it ----
+ hoarding(k,[[20.2,65.4],[20.2,103.4],[-24.4,103.4],[-24.4,88]],{h:1.05,wide:3.35,pic:i=>[undefined,names(3),names(0),undefined,names(6)][i%5],cloth:i=>[navy,red,navy,navy,red][i%5]});t.practice([[12,80,.15,1.2],[4,90,1.45,.95],[-12,95,-.2,1.3],[13,96,.3,1.05]])
+ for(const [x,z,a] of [[8.4,64.6,2.8],[7.6,65.9,.4],[10.6,82,2.2],[2.6,88.2,.9],[-10,97,3.1],[17,92,4.5],[18.6,75,4.6]] as const)k.person(x,.01,z,false,a)
+ // ---- the beach ----
+ winged(k,26.6,83.5,PI/2);shed(k,19.0+4.2,72.6,-PI/2-.25);guards(k,33,-236,PI/2+.1,{wall:0xd9688c,trim:0xf3e9d2,roof:0x3f7fb2,rail:0xf0f0ea});yield
+ hire(s,k,'North',{at:[-8,-112,33,-62],umbrella:[0xf2ece8,0xdb5c86],seat:0xd9688f});hire(s,k,'Next',{at:[-4,-190,35,-136],umbrella:[0x2f7fb8,0xeceeea],seat:0x2f6fa6,full:.72});yield
+ hire(s,k,'South',{at:[-14,118,33,158],umbrella:[0xe9dfc8,0xe3d7bb],seat:0xf0ebdf});hire(s,k,'Turquoise',{at:[-12,176,33,226],umbrella:[0x35a9ad,0x2f9ba2],seat:0x35a9ad,full:.8});if(!low)hire(s,k,'Red',{at:[-14,246,31,290],umbrella:[0xc9372f,0xc23029],seat:0xd8d2c4,full:.75})
+ for(const [x,z,a] of [[-25.6,-60,.3],[-30,-71,.1],[-28,110.6,3],[-22,-98,PI/2]] as const)kiosk(k,x,z,a);for(const [x,z,a,c] of [[-43.6,-22,.05,0xf0f0ec],[-42.8,12,3.2,0x2c3134],[-44.4,15.6,3.1,0xf0f0ec],[-42.4,52,.1,0xf0f0ec],[-27.6,84,1.9,0x2c3134],[29,38,2.9,0xf0f0ec]] as const)cart(k,x,z,a,c)
+ for(let i=0;i<(low?10:34);i++)k.person(-46+6*lot(i,41),.01,-74+178*lot(i,42),false,lot(i,43)<.5?0:PI);yield
+ // ---- pots at the arch and the corners: geraniums there, blue hydrangeas under the house ----
+ for(const x of [9.6,10.5,17.6,18.5])for(const z of [58.6,59.4])if(abs(z-58.6)<.1||x<10||x>18){b.turn(paint('fibre',0x23272b),x,z+1.2,[[.24,0],[.33,.52],[.30,.52],[0,.46]],low?8:12);g.row([x-.2,z+1.2],[x+.2,z+1.2],{leaf:'fern',h:.62,wide:.55,thick:7,y:.42,flower:'geraniums',dye:[0xc92b2b,0xd6433a],every:1})}
+ // ---- who works here: television on the sand and in front of the tent, the crew at the corner of the sea, photographers at the arch ----
+ const G:Put[]=[],e=edge(f),by=(x:number,z:number,d:number,turn=0)=>e.at(where(f,x,z),d,turn)
+ tv(k,G,...by(20,8.5,1.35,.25),3,{kind:'tripod',alone:true});tv(k,G,...by(-20,51.5,-.9,.5),8,{kind:'tripod',alone:true});crewCorner(k,G,...by(18.6,-23,-1.15,.2),6,{people:3,poles:[0x33b3ae,0xf4f4f0],barrow:false});press(k,G,...by(6.4,59,-1.0,-.1),3,4);steward(k,G,...by(18.6,59,-1.0,.3),7);steward(k,G,...by(-19.2,-22,-1.0,.1),9)
+ for(const [x,z] of [[-20,10],[-20,34],[20,30],[20,-6],[0,59]] as const)mike(k,...by(x,z,-.5));for(const [x,z] of [[20,44],[-20,-12]] as const)remote(k,...by(x,z,.12),1.02,x);for(const [x,z,yaw] of [[-18.9,60.9,2.5],[21.6,-24.6,-.8]] as const)speaker(k,G,x,z,yaw)
+ backstage(k,G,-25.2,64.8,.2,5);cable(k,[[20.9,61],[21.8,56.6],[22.4,48.6],[21.9,40]],{seed:3});cable(k,[[20.7,61],[21.5,56],[22.1,48.2]],{seed:8});ramp(k,14.1,66.4,0,4)
+ for(let x=-17.4;x<8.6;x+=3.4)g.row([x,60.7],[x+1.1,60.7],{leaf:'fern',h:.7,wide:.5,thick:5,flower:'hydrangeas',dye:[0x6b86dc,0x8fa6ea],every:2})
+ const clocks=heapsOf(s.c);for(const [i,h] of clocks.entries())clock(k,h.x,h.z,Math.atan2(-h.x,17-h.z)+(i?.3:-.25));gear(s,G);end('Collins Park');g.end();t.end();const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}};return {screens,step:q=>flags(q[0]),things:[inside(18.6,-23,-1.2,2.4,1.6),inside(-20,51.5,-.9,.8,1.8),inside(6.4,59,-1,1.6,1.7),inside(18.6,59,-1,.7,1.6),inside(-19.2,-22,-1,.7,1.6),{x:9.75,z:58.75,r:.6,h:2.3},...clocks.map(({x,z})=>({x,z,r:1.7,h:3.2}))]}}
 }

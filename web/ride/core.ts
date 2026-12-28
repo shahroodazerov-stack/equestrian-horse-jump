@@ -5,7 +5,7 @@ import {hash,type Controls,type RideEvent} from '../sim'
 import {fordsOf,type Course} from '../../content/courses'
 import {inWater} from '../../content/country'
 import {bed} from '../../content/going'
-import {floorOf} from '../../content/small'
+import {boxed,floorOf,rimOf} from '../../content/small'
 import {calls,causes,stateSize,type Jump} from '../../content/ride-events'
 import {floorsOf,gatesOf,gateWords} from '../physics/over'
 import type {Knock} from '../physics/world'
@@ -114,6 +114,8 @@ class Surroundings{
   return this.things.filter((_,i)=>this.minded.has(i)).map(t=>{const own=left.get(this.things.indexOf(t));return own?[...t,...own] as Things[number]:t})
  }
 }
+// Where start and finish of a ride lie that has none, metres away from every ring.
+export const nowhere=900
 export class Core{
  version:number
  state:Float32Array
@@ -156,12 +158,15 @@ export class Core{
   if(this.version>=30&&o.nature)settings[36]=o.nature
   // What his riders have taught him, from -1 to 1 each: pace, leg, hand and turn, and fifth, 0 to 1, whether he expects to be kicked. See `Taught` in sim/ride36.cpp.
   if(this.version>=34&&o.taught)settings.set(o.taught,37)
-  // Where the rail stands. Only a course that was drawn for the small ring is ridden in it:
-  // in an older one the fences would stand outside.
+  let rim:Things=[]
+  // Where the rail stands, and posts along it where the ring is no rectangle. Only a course that was drawn for the small ring is ridden in it:
+  // in an older one the fences would stand outside. The lap of honour has its start and finish nowhere, and
+  // in a ring in its real size it goes along the true rail. No rail across lies nearer to the middle than 20 m for the
+   // simulation; the ring of Kralingen ends before that, and there its corners hold him (posts in content/small.ts).
   if(this.version>=30&&(c.mode===0||c.mode===3)){
-   const f=floorOf(c);if(c.g.every(g=>Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south))settings.set([f.half,f.north],30)
+   const f=floorOf(c);if(c.g.every(g=>f.outline&&g.p[1]>=nowhere||Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south)){settings.set([boxed(f.half),Math.max(20,boxed(f.north))],30);if(this.version>=34)rim=rimOf(f)}
   }
-  const things=this.version>=24?o.things??[]:[]
+  const things=this.version>=24?[...o.things??[],...rim]:[]
   this.around=undefined
   if(things.length&&c.mode===2){
    // A country has thousands of them, and the ride has room for some hundred. It gets those around him, always in the

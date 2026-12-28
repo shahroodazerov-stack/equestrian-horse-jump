@@ -8,11 +8,35 @@ The eight outdoor venues now use the same survey as the newer ones (`tools/asset
 
 ## Athens · Markopoulo
 
-Real: the permanent jumping stand lies on one long side, about 155 by 57 metres, bent in plan, with 6,000 seats, plain white lines and broadcast floors. The other sides are earth banks. The stables, with red roofs, stand to the north-west, the indoor halls behind the gate, and dry hills close the view. ([architects' project page](https://architizer.com/projects/olympic-equestrian-center), [contractor](https://avax.gr/en/?p=1301), [Wikipedia](https://en.wikipedia.org/wiki/Markopoulo_Olympic_Equestrian_Centre), [footing](https://gregori-international.com/en/achievements/markopoulo-equestrian-complex/))
+Real: grass, 95 by 122 metres, bowed on both long sides. One stand of 32 rows lies on a circle of 274 metres under a white roof on 25 trusses. Dry banks close the other sides, the white judges' house with its blue triangles stands on one of them, four masts lean outside the corners, and cypresses and the hills of Attica close the view. Built for 2004, ridden again at the festival since 2019. 2,041 photographs were looked at.
 
-Was: a 61 metre pavilion in the middle of the bank, invented surroundings, hills from an approximate viewpoint, the year of the Games on boards.
+Was: a long white stand of another shape, blue terraces, banners, sand.
 
-Now: one bent white roof 132 metres long on raking fins, upper decks on both sides of the broadcast floors, the true stables and halls, olives, stone pines and cypresses on dry ground, hills from the true position, no year anywhere. The blue terraces, the banners and the timing end stay.
+Now: that ring at its real size and shape, with courses of its own. Eight points of the stand were found in a photograph and set from there.
+
+## Tokyo · Baji Koen
+
+Real: sand of 81 by 100 metres in the park of Setagaya, as it was in the summer of 2021. Two steep stands of scaffold with navy seats and purple cloth along the sides, the main office with its bowed eaves behind the gate, an open south end, eight steel masts of 33 metres with 45 lamps each. The finals were ridden from seven in the evening. The flats of Setagaya stand around it. 2,011 photographs were looked at.
+
+Now: that ring, by day and by night, without rings, emblem or name of the Games.
+
+## Shanghai · Juss International Equestrian Centre
+
+Real: sand of 59 by 88 metres in Houtan by the river. A ribbon of silver sheet runs round three sides over grey seats, a lens of ribs hangs over the terraces of the guests, and 21 floods stand up through flaps in the edge when it gets dark. The round office, a grey block and flats look over the edge. The famous towers cannot be seen from the sand. 1,830 photographs were looked at.
+
+Now: that centre instead of the show in front of the red pavilion.
+
+## Sydney · Horsley Park
+
+Real: sand of 80 by 119 metres, five metres down in a hollow of grass, with a wall of split blocks round it, one long stand with a bowed white roof, two pavilions of white timber for the judges on the sand, a road with cars behind the bank and gum trees all round. 1,243 photographs were looked at.
+
+Now: that ring, with a gum tree wherever the aerial picture has a crown.
+
+## AlUla · AlFursan Equestrian Village
+
+Real: sand of 43 by 118 metres between black and white boards, north of the old town. A terrace of yellow pine runs along one side under 25 cloths between black posts, three steps higher from the front posts on. Six brown masts, a hall with a front bent like a dune, and round it the sandstone. It is the ring of the desert polo and of the endurance rides. No Grand Prix has been held here that we could find; the fences follow the shows at Al Janadriyah near Riyadh. 1,455 photographs were looked at.
+
+Now: that ring. The rocks stand in their true places after an aerial picture and the terrain tiles, and the two behind the gate were cut after a photograph taken from the far rail (`tools/assets/places/crags`).
 
 ## Aachen · Hauptstadion
 
@@ -40,11 +64,33 @@ Now: the new stand on the left, the old green one on the right, the real streets
 
 ## Rome · Piazza di Siena
 
-Real: an oval below the level of the park, with five or six low steps of old stone, a grass slope above, umbrella pines all round and the Casina dell'Orologio on one side. ([Turismo Roma](https://www.turismoroma.it/en/places/piazza-di-siena), [return to its roots](https://www.eurosport.co.uk/equestrian/iconic-piazza-di-siena-equestrian-site-returns-to-its-roots_sto6499954/story.shtml), [legacy](https://www.piazzadisiena.it/en/a-journey-through-time/legacy.html))
+Real: a lawn of 164 by 66 metres with two round ends, below the level of the park. Boards of light, a clipped hedge, a gravel walk, a second hedge and three to five low steps of stone run round it. On the north-east side stand the timber pavilions of the show with cream awnings and the Casina dell'Orologio behind them, on the south-west side the public sits on the steps and the grass, with the Casina di Raffaello seen between the pines. Umbrella pines, oaks and a few tall cypresses. ([The show](https://www.piazzadisiena.it/en/), [Turismo Roma](https://www.turismoroma.it/en/places/piazza-di-siena), [legacy](https://www.piazzadisiena.it/en/a-journey-through-time/legacy.html), OpenStreetMap for the plan)
 
-Was: high plastic seating in front of a palace with arcades.
+Now: the whole lawn in its own shape and size, ridden on courses of its own, the steps, boxes, pavilions, houses, boards, flags, fences and trees where the photographs of 2023 to 2026 show them. 945 photographs were looked at. The gate stays at the near round end, where the ride begins. In the real place it has been on the long side since 2023.
 
-Now: the low stone steps with rounded ends, people on the grass above them, white canvas under tall pines, and the Casina.
+## Versailles · Étoile Royale
+
+Real: a sand ring of 110 by 76 metres at the western end of the Grand Canal, built for the summer of 2024 and taken down after it. A great scaffold stand with navy seats at the west end, two stands with a step in their height along the sides, a white rail and boards in petrol, navy, mint and lilac round the sand. The east end is open: a white deck with a pool, two screens on scaffold, the lawn, the canal, and the palace 2.8 kilometres away. Rows of clipped limes and old woods stand round it.
+
+Now: all of that at its size and place, read from an aerial picture of that summer, OpenStreetMap and 581 photographs. The palace is drawn as wide as it is (600 metres), the canal runs up to it, and no fountains play, because none did. The boards have the colours of 2024 with figures and a name of our own. Our riders come in at the middle of the west end, the real ones came in at its corner.
+
+## Chantilly · The Great Stables
+
+Real: a lawn of 100 by 150 metres in the middle of the racecourse, pale after the hay of July. The Great Stables, 186 metres of cream stone with a dome 28 metres high, stand along the north side behind the flags and the two race tracks. One long open stand on the south side, a white tent for the guests at the west end, a podium for the judges and the castle at the east end. (Photographs of the Chantilly Classic, 2023 to 2026, aerial pictures of 2014 to 2026, OpenStreetMap)
+
+Now: all of it at its size and place, with the fences of the show and its large white tubs. The Stables are built from their plan and their photographs. 1,178 photographs were looked at. Our riders come in at the south-west corner, as there.
+
+## La Baule · Stade François André
+
+Real: a lawn of 128 by 76 metres among villas and pines, two streets from the sea, which nobody in the ring can see. A concrete stand 85 metres long under a roof of glued timber leans over the south side, white boxes with flower baskets and the club house stand at the west end, scaffold with larch boards at the east end. On the north side a bank with dry stone and old rails, nine flags, old Monterey cypresses and Breton houses. The pond, the green kiosk with its clock and the Derby banks stay in the lawn all year. (Photographs of the official show, 2024 to 2026, OpenStreetMap)
+
+Now: that ring, with the pond, the kiosk, the banks and the yellow flower balls where they are, and courses laid from the course map of June 2024. 620 photographs were looked at.
+
+## Rotterdam · Kralingse Bos
+
+Real: sand with five corners in the wood of Kralingen, about 100 by 72 metres at its widest. The grandstand of the riding school, three levels of dark steel and white render under a roof of timber, stands along one side. White tents on two floors with a veranda below them stand along two others, a row of peaked tents and the wood close the rest. The name of the town stands in the sand in violet petunias beside a planter of clipped balls of box. (Photographs of the CHIO, 2022 to 2026, OpenStreetMap)
+
+Now: that ring in its own shape, ridden on courses laid from its real plans. 491 photographs were looked at. There are no windmills and no harbour behind it, because none can be seen from there.
 
 ## Paris · Grand Palais
 
@@ -94,7 +140,7 @@ The first seconds of a class are a crane shot (`web/crane.ts`) that rises beside
 
 ## Landmarks and walls
 
-`web/landmarks.ts` and `web/monuments.ts` hold what the survey cannot know: the statue on its mountain in Rio (it moves with the horizon, because the mountain is part of it), the tall tower of Lower Manhattan, the red pavilion of Shanghai with its ribbed panels, the statue in New York Harbor, the palace at Versailles. The survey's own buildings get their windows, joints and glass from the shader in `web/estate.ts`. A tower far off keeps its piers, belts and plant floors when its windows are too small to see, and halls are clad in panels.
+`web/landmarks.ts` and `web/monuments.ts` hold what the survey cannot know: the palace at Versailles. The survey's own buildings get their windows, joints and glass from the shader in `web/estate.ts`. A tower far off keeps its piers, belts and plant floors when its windows are too small to see, and halls are clad in panels.
 
 ## Evening
 
@@ -102,7 +148,7 @@ By day the sun of the later venues (10 to 31) stands seventeen to thirty-four de
 
 Every surveyed venue except the night class in Doha can also be ridden in the last hour of sun (`circuit.hour === 'evening'`, `hours(site)` in `content/circuit.ts`). The sun stands thirteen to twenty-three degrees high, on a bearing between south-west and north-west that a late class can really have. `tools/assets/places/evening.ts` looks along the light past stands, houses, trees and hills and keeps the lowest sun that still reaches most of the footing. The skies are photographed ones, with the depth of the blue and the gold and rose of the horizon given back (`tools/assets/places/skies.py`). Lamps under the stands, in the marquees, along the paths and behind the windows are alight (`web/bulbs.ts`, `web/glazing.ts`).
 
-The night class at Athens has a moonlit sky with a low glow over Attica (`tools/assets/places/night.py`), the lights of the towns on the hills (`web/land.ts`), and four masts whose light streaks across damp sand or wet turf (`lamps` in `web/ground-scan.ts`).
+The night class at Athens is lit by the four leaning masts of the stadium, that at Tokyo by the eight that stood there in 2021 (`web/light/floods.ts`). The towns on the hills of Attica have their lights (`web/land.ts`).
 
 ## A venue that answers the ride
 
@@ -114,7 +160,6 @@ Nothing here is written back to the simulation, and a replay shows the same answ
 - The big screen carries the picture that is on air beside the clock (`web/led-wall.ts`). It is the last frame, already made small for the bloom, so it costs one texture read.
 - The flags at the jumps are cloth. They stream after the horse and snap when it lands (`web/jump-flags.ts`), and the flowers beside the fence shake with them (`web/flora.ts`).
 - Four pairs of the ring crew stand at the rail. After the round they jog to the fences that are down.
-- At Versailles jets play on the canal, higher for every clear fence and at full height for a clear round (`web/fountains.ts`). The palace at its far end is drawn twice as large as it is, the way a long lens shows it, and no marquee stands on that axis.
 - For the winner, once nobody can beat him any more, and in the prize-giving paper flies from cannons at the rail (`paper` in the scene is the second from which it falls). At night fireworks go up behind the far stand, and at night or in a hall the show lights sweep the ring and find the pair (`web/celebrate.ts`).
 - Gulls by the sea and swallows inland circle above the ring in daylight (`web/answer.ts`).
 

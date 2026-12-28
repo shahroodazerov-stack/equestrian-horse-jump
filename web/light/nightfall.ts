@@ -7,16 +7,20 @@
 // unlit materials and keep their brightness.
 import * as T from 'three'
 import type {Course} from '../../content/courses'
-import {bowls} from '../arena/alula'
+import {floorOf} from '../../content/small'
 import {stops} from '../../content/circuit'
 import {photographed} from '../daylit'
 import {diffuseProbe,horizonColour,shareDiffuse,skyProbe,standLine} from '../photo-sky'
 import {followSun} from '../sun'
-import {shareSun,softRadius} from '../sun-shadow'
+import {distantSun,shareSun,softRadius} from '../sun-shadow'
+import {lampRig} from '../engine/render/lamps'
 import {houseLights,nearAir} from './air'
 import {conditionsOf} from './conditions'
 import {pairIn} from './contact'
-import {lampAxis,spotFor} from './places'
+import {floodAxis,lampsOf,type Floods} from './floods'
+import {glare} from './glare'
+import {mastFall} from './mastfall'
+import {keyAxis,lampAxis,spotFor} from './places'
 
 houseLights()
 // A bank of lamps is four metres wide and hangs sixty metres away: a shadow is clear at
@@ -48,13 +52,16 @@ function ahead(sc:T.Scene,list:Follow[]){
  },dispose(){for(const o of quiet)o.castShadow=true}}
 }
 // The masts stand higher than every roof, so only what is in the ring throws a shadow
-// there. Without this each stand laid a dark patch over a quarter of it.
-export function ringOnly(sc:T.Scene){
+// there. Without this each stand laid a dark patch over a quarter of it. `masts`: the masts of the place itself stand between the
+// rail and the trees, so no crown throws a shadow into the ring either. In Barcelona the planes behind the hedge did, in dark
+// patches as large as a fence.
+const crown=/^Trees · (?!bush|banana|treefern)/
+export function ringOnly(sc:T.Scene,masts=false){
  const box=new T.Box3()
  sc.traverse(o=>{
   if(!(o instanceof T.Mesh)||!o.castShadow)return
   // One mesh for all of them, and they stand outside the rail.
-  if(/^(Prams|What they work with|Gate leaf)$/.test(o.name)){o.castShadow=false;return}
+  if(/^(Prams|What they work with|Gate leaf)$/.test(o.name)||masts&&crown.test(o.name)){o.castShadow=false;return}
   // Trees and horses round the ring are cards that carry their places with them, and their box
   // knows only one card. Each kind was drawn into all three maps of the lamps, for nobody.
   const place=o.geometry instanceof T.InstancedBufferGeometry?o.geometry.getAttribute('place') as T.BufferAttribute|undefined:undefined
@@ -62,6 +69,11 @@ export function ringOnly(sc:T.Scene){
   box.setFromObject(o)
   if(box.isEmpty()||box.max.y>9||box.min.x>45.5||box.max.x<-45.5||box.min.z>60.5||box.max.z<-60.5)o.castShadow=false
  })
+}
+// The same for the shadow that is drawn once. The masts shine over the houses from close behind them, but a light without a
+// place knows only their direction, and would lay the shadow of a hall over half of the ring. A place that knows of a roof whose shade is seen says so with `castFar`.
+function lowOnly(sc:T.Scene){
+ const box=new T.Box3();sc.traverse(o=>{if(!(o instanceof T.Mesh)||o.userData.castFar)return;box.setFromObject(o);if(crown.test(o.name)||!box.isEmpty()&&(box.max.y>7||box.min.x>46||box.max.x<-46||box.min.z>61||box.max.z<-61))o.userData.noShadow=true})
 }
 // Geneva. Two groups of lamps on the bridges reach him wherever he is, one from the right and
 // one from the left. The bridges span the ring forty metres apart, and he rides from one to the
@@ -98,6 +110,11 @@ export function asHarmonics(around:T.DataTexture,much:number,sky:T.HemisphereLig
  // Not the name that web/light/bounce.ts looks for: by night the pair keeps the light of the lamps.
  probe.name='Light of the hall';return probe
 }
+// The shadow of the key over the whole ring, drawn once. It has to be the second light of the place, so the rim goes to the end of the list.
+function ringShade(sc:T.Scene,c:Course,own:Floods,rim:T.DirectionalLight,rich:boolean){
+ const far=distantSun(sc,keyAxis(c),rich?4096:2048,{x:46,z:64,mid:0,moving:false}),f=floorOf(c),edge=f.outline??[[-f.half,-f.north],[f.half,f.south]],span=(i:0|1)=>{const v=edge.map(p=>p[i]);return [Math.min(...v),Math.max(...v)] as const}
+ far.light.shadow.intensity=.6;mastFall(far.light,span(0),span(1),12);sc.userData.lampDistant=far;sc.remove(rim);sc.add(rim,glare(own,6))
+}
 // Called when the old lamps of a night are up. Returns the air of the place.
 export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.DirectionalLight,rich=false):T.FogExp2|undefined{
  // The shaders of a night read the same text as those of a day, and the card keeps them for the next
@@ -116,11 +133,14 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   sc.environment=surround;sc.environmentIntensity=1
   sc.add(diffuseProbe(surround,1));sc.remove(sky)
   // Masts on both sides: two soft shadows. A single hard one was that of an afternoon sun.
-  lamp(key,[.97,1,1.04],3.6);lamp(rim,[.97,1,1.04],2.7);key.shadow.intensity=bankShade.takes
-  rim.position.copy(lampAxis(-1,1));sc.userData.twoMasts=rich?[bank(sc,rim,lampAxis(-1,1))]:[]
+  const own=spotFor(c)?.floods,back=own?floodAxis(own.list[own.rim]):undefined,axis_=back?new T.Vector3(back.x,back.y,back.z).setLength(50):lampAxis(-1,1)
+  lamp(key,[.97,1,1.04],own?.strength[0]??3.6);lamp(rim,[.97,1,1.04],own?.strength[1]??2.7);key.shadow.intensity=bankShade.takes
+  // Where the lamps of the place are known, half of the light comes from them and ends where their beams end.
+  if(own){lampRig(sc,lampsOf(own),{ground:own.ground,box:[[-60,0,-70],[60,16,76]]});ringShade(sc,c,own,rim,rich)}
+  rim.position.copy(axis_);sc.userData.twoMasts=rich?[bank(sc,rim,axis_)]:[]
   sc.userData.exposure=1.55
   sc.userData.ambient=rig.sky/Math.PI
-  return new T.FogExp2(horizonColour(plate,rig.sky).multiplyScalar(.55),2+rig.haze)
+  return new T.FogExp2(horizonColour(plate,rig.sky).multiplyScalar(spotFor(c)?.dusk?.85:.55),(own?spotFor(c)?.dusk?9:8:2)+rig.haze)
  }
  if(row==='lamps'){
   // Four masts. The one behind the television cameras gives two thirds of the light, as at a
@@ -135,10 +155,20 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   const surround=skyProbe(photo.plate,photo.rig,new T.Vector3(0,1,0),{ground:floor,total:3.1,stands:standLine(c),crowd:[.085,.083,.082]})
   sc.environment=surround;sc.environmentIntensity=1
   sc.add(diffuseProbe(surround,1));sc.remove(sky)
-  const all=[key,rim],moving:Follow[]=[]
-  for(let i=0;i<2;i++){const l=new T.DirectionalLight();l.name='Bank of lamps';sc.add(l,l.target);all.push(l)}
+  const all=[key,rim],moving:Follow[]=[],own=spotFor(c)?.floods
+  // The masts that stand there: the light falls off with the way it has come, and two banks throw the shadow.
+  if(own){
+   const back=floodAxis(own.list[own.rim]),axis=new T.Vector3(back.x,back.y,back.z).setLength(50)
+   lamp(key,[1.06,1,.89],own.strength[0]);lamp(rim,[1.09,1,.84],own.strength[1]);rim.position.copy(axis)
+   if(!rim.target.parent)sc.add(rim.target)
+   if(rich)moving.push(bank(sc,rim,axis))
+   lampRig(sc,lampsOf(own),{ground:own.ground,box:[[-60,0,-70],[60,16,76]]})
+   // The two maps go along with the horse, and every fence farther off than twenty metres stood on the sand as if it hung there.
+   // So the whole ring has the shadow of the key as well, drawn once, like that of the sun by day. It has to be the second light of the place.
+   ringShade(sc,c,own,rim,rich)
+  }else for(let i=0;i<2;i++){const l=new T.DirectionalLight();l.name='Bank of lamps';sc.add(l,l.target);all.push(l)}
   // The key follows the horse already, see web/venue/light.ts.
-  for(const [i,[side,end]] of ([[1,-1],[-1,1],[-1,-1],[1,1]] as const).entries()){
+  if(!own)for(const [i,[side,end]] of ([[1,-1],[-1,1],[-1,-1],[1,1]] as const).entries()){
    const l=all[i],tone=side<0?[1.02,1,.95]:[.97,1,1.03]
    lamp(l,tone as [number,number,number],[5.2,2.2,2.0,.9][i])
    if(!i)continue
@@ -152,7 +182,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   if(air)air.extinction*=.25+.75*Math.min(1,conditionsOf(c).rain*1.6+conditionsOf(c).mist)
   sc.userData.exposure=1.5
   sc.userData.ambient=.10
-  return new T.FogExp2(0x05070b,3+photo.rig.haze)
+  return new T.FogExp2(0x05070b,(own?7:stops[c.circuit?.site??0].real?6.7:3)+photo.rig.haze)
  }
  if(row==='final'){
   // White from the bridges, a little warm against a cool dark house. The house lights are down
@@ -185,10 +215,12 @@ export function show(sc:T.Scene,c:Course,low:boolean){
   // Mountains and towers bring an air of their own and never ask the shared one
   // for the dark. They get it here. Windows with a lamp behind them keep their light:
   // a town that is black from end to end looks like a hole in the picture.
-  const seen=new Set<T.Material>()
+  // Real stands are as deep as they are, and their last row stands under the same masts as the ring.
+  // Its own masts are aimed at the ring, and the fields behind the last tent are black. A tree beside the rail gets what spills.
+  const seen=new Set<T.Material>(),own=spotFor(c)?.floods,masts=!!own,far_=masts?'0.,30.':stops[c.circuit?.site??0].real?'44.,96.':'16.,120.'
   sc.traverse(o=>{
-   if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial)||seen.has(o.material)||!Object.hasOwn(o.material,'onBeforeCompile'))return
-   const m=o.material,first=m.onBeforeCompile,key=m.customProgramCacheKey();seen.add(m)
+   if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial||masts&&o.material instanceof T.MeshLambertMaterial)||seen.has(o.material)||!Object.hasOwn(o.material,'onBeforeCompile'))return
+   const m=o.material,first=m.onBeforeCompile,key=m.customProgramCacheKey(),wood=o.name.startsWith('Trees');seen.add(m)
    m.onBeforeCompile=(s,r)=>{
     first.call(m,s,r)
     // The towers of web/arena/joinery.ts know which window is which, but nobody is at home.
@@ -198,23 +230,17 @@ export function show(sc:T.Scene,c:Course,low:boolean){
     // lamp. One window in five or six is lit there, and no two of them alike.
     if(s.fragmentShader.includes('totalEmissiveRadiance+=glow;'))s.fragmentShader=s.fragmentShader.replace('totalEmissiveRadiance+=glow;',`{vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix),c_=floor(w_/vec3(4.,3.8,4.));float r_=fract(sin(dot(c_,vec3(12.9898,78.233,37.719)))*43758.5453);
      totalEmissiveRadiance+=glow*mix(1.,step(.82,r_)*(.3+1.5*fract(r_*57.))+.04,smoothstep(60.,220.,length(w_.xz)));}`)
-    if(m.fog&&s.fragmentShader.includes('#include <fog_fragment>'))return
-    s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,' {float dark_=mix(1.,.035,smoothstep(16.,120.,length(max(abs((cameraPosition-vViewPosition*mat3(viewMatrix)).xz)-vec2(43.5,58.5),0.))));gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*dark_+totalEmissiveRadiance;}\n}')
+    if(!wood&&m.fog&&s.fragmentShader.includes('#include <fog_fragment>'))return
+    s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,` {float dark_=${wood?(own?.wood?.[0]??.17).toFixed(2)+'*':''}mix(1.,.035,smoothstep(${wood&&own?.wood?'4.,'+own.wood[1].toFixed(1):far_},length(max(abs((cameraPosition-vViewPosition*mat3(viewMatrix)).xz)-vec2(43.5,58.5),0.))));gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*dark_+totalEmissiveRadiance;}\n}`)
    }
-   m.customProgramCacheKey=()=>key+'night'
+   m.customProgramCacheKey=()=>key+'night'+far_+wood+(own?.wood??'')
   })
-  if(follow.length)ringOnly(sc)
+  if(follow.length)ringOnly(sc,masts)
+  if(sc.userData.lampDistant)lowOnly(sc)
   return ahead(sc,follow)
  }
  const pair=sc.userData.twoMasts as Follow[]|undefined
- if(pair){delete sc.userData.twoMasts;if(pair.length)ringOnly(sc);return ahead(sc,pair)}
- if(stops[c.circuit?.site??0].place==='alula'&&c.mode!==1&&c.mode!==2){
-  // A bowl of fire lights the sand round it. In the last sun one sees that where the shade begins.
-  // Those of the far end burn behind the boards, so their light comes over them: it begins two
-  // metres before the rail.
-  const glow=poolsAt(sc,bowls.flatMap(([x,h,z])=>h<1.6?[x,z+8,5.2]:[x,z,4.2+h]),fireLight)
-  return {update:()=>{},dispose:()=>{glow.geometry.dispose();(glow.material as T.Material).dispose()}}
- }
+ if(pair){delete sc.userData.twoMasts;if(pair.length)ringOnly(sc,!!sc.userData.lampDistant);if(sc.userData.lampDistant)lowOnly(sc);return ahead(sc,pair)}
  if(spotFor(c)?.row!=='final')return
  const dim=(name:string,by:number)=>{const m=(sc.getObjectByName(name) as T.Mesh|undefined)?.material as T.MeshBasicMaterial|undefined;m?.color?.multiplyScalar(by)}
  dim('LED matrices',.16);dim('Lamp diffusion',.2);dim('Strips of light',.4);dim('Lake at dusk',.22);dim('Halo',.42)

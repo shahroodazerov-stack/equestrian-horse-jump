@@ -81,37 +81,7 @@ for(const [side,x,band,width] of railParties){
 assert.ok(minHem>1.75&&maxLift>.09&&maxMotion>.003&&maxMotion<.007)
 console.log('Front rail flags, height, lift and step',railParties.length,minHem,maxLift,maxMotion)
 
-// The upper rail leaves the roof before the ground directly below.
-import {railBoard,railOcclusion} from '../web/perimeter'
-import {daylightAxis} from '../web/mast'
-import {pavilionShadow} from '../web/arena-light'
-const axis=daylightAxis(0)
-const {start,end,along}=pavilionShadow
-const cuts=[start,end].flatMap(z=>[-along,0,along].map(d=>Math.round((z+d)*1000)))
-for(const level of [.312,.696,1.08,1.675]){
- const board=railBoard(120,.094,.088,level)
- const p=board.attributes.position
- const stops=new Set<number>()
- for(let i=0;i<p.count;i++){
-  const z=p.getX(i),y=p.getY(i)+level
-  const floor=z-y*axis.z/axis.y
-  if(Math.abs(z)>59){
-   assert.equal(Math.abs(z),60)
-   assert.equal(railOcclusion(45,y,z),0)
-  }else{
-   const d=Math.min(floor-start,end-floor)
-   stops.add(Math.round(floor*1000))
-   const amount=railOcclusion(45,y,z)
-   assert(Math.abs(amount-(d< -along/2?0:d>along/2?1:.5))<.0001)
-   assert.equal(railOcclusion(-45,y,z),0)
-  }
- }
- assert.deepEqual(stops,new Set(cuts))
- assert.equal(railOcclusion(45,level,0),1)
-}
-
-// The tube follows the same shifted roof edge, with the same projected
-// dimensions used by railShade. The stepped socket overlaps both ends.
+// The stepped socket of a post overlaps both ends of a tube.
 import {fieldTube,fieldPost,fitting} from '../web/perimeter'
 for(const low of [true,false]){
  const {shaft,lip,cap}=fieldPost(low)
@@ -123,11 +93,8 @@ for(const low of [true,false]){
  assert(shaft.boundingBox!.max.y+fitting.shaft>lip.boundingBox!.min.y+fitting.lip)
  assert(lip.boundingBox!.max.y+fitting.lip>cap.boundingBox!.min.y+fitting.cap)
  assert(cap.boundingBox!.max.y+fitting.cap<1.42)
- for(const level of [.312,.696,1.08])for(const shade of [false,true]){
-  const span=shade?120:36.2
-  const tube=fieldTube(span,level,shade,low)
-  const {position:p,color}=tube.attributes
-  const stops=new Set<number>()
+ for(const span of [36.2,120]){
+  const tube=fieldTube(span,low),{position:p,color}=tube.attributes
   tube.computeBoundingBox()
   const box=tube.boundingBox!
   assert(Math.abs(box.max.y-box.min.y-.094)<1e-6)
@@ -136,11 +103,7 @@ for(const low of [true,false]){
    const x=p.getX(i),h=p.getY(i)
    if(h>.046)assert(color.getX(i)>.94)
    if(h<-.046)assert(color.getX(i)<.45)
-   if(Math.abs(Math.abs(x)-span/2)<1e-5)continue
-   assert(shade)
-   const intercept=Math.round((x-(h+level)*axis.z/axis.y)*1000)
-   stops.add(intercept)
+   assert(Math.abs(Math.abs(x)-span/2)<1e-5)
   }
-  assert.deepEqual(stops,new Set(shade?cuts:[]))
  }
 }

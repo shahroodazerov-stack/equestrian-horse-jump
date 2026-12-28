@@ -34,13 +34,14 @@ const on=(site:number,night=false)=>visit(schooling,site,0,false,night),site=(ci
  }
  console.log(table.join(' | '))
  const share=(city:string,kind:string,night=false)=>{const c=on(site(city),night),l=guests(c),{kinds,worn}=hatsOf(l,c);return worn.filter(w=>kinds[w.kind]===kind).length/l.length}
- assert(share('Calgary','stetson')>.24,'Calgary without white felt');assert(share('New York','cap')>.16);assert(share('Tokyo','cap')<.08)
+ // One in thirteen on the bank in a photograph of the September show.
+assert(share('Calgary','stetson')>.05,'Calgary without white felt');assert(share('New York','cap')>.16);assert(share('Tokyo','cap')<.08)
  assert.equal(hatsOf(guests(on(site('Paris'))),on(site('Paris'))).worn.length,0,'A hat in the Grand Palais')
  for(const [i,s] of stops.entries())if(floodlit(i))assert.equal(share(s.city,'visor',true),0,'Somebody shades their eyes from the floodlights in '+s.city)
 }
 {
  // A hat has no gap between crown and brim, and its brim stands out all round, or of a cap in front only.
- for(const kind of ['cap','visor','bucket','stetson','sombrero','boater'] as const)for(let q=0;q<6.28;q+=.4){
+ for(const kind of ['cap','visor','bucket','stetson','sombrero','boater','panama'] as const)for(let q=0;q<6.28;q+=.4){
   const a=at(kind,line-1e-6,q),b=at(kind,line+1e-6,q),rim=at(kind,1,q),out=Math.hypot(rim[0]-b[0],rim[2]-b[2]);assert(Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<.006,kind+' is torn at '+q)
   if(kind==='cap'||kind==='visor')assert(q<.3||q>6?out>.06:Math.cos(q)<.3?out<.01:true,kind+' '+q+' '+out);else assert(out>.03,kind+' '+q+' '+out)
  }

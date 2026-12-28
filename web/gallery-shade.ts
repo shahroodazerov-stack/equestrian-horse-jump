@@ -19,6 +19,7 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
  for(const root of roots)for(const part of root.children){
   if(!(part instanceof T.Mesh))continue
   const g=part.geometry as T.BufferGeometry,p=g.attributes.position
+  if(!g.index||!g.attributes.color)continue
   const idx=g.index!.array
   parts.push(part)
   if(e)continue

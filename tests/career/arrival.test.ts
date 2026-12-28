@@ -9,6 +9,7 @@ import {readFileSync} from 'node:fs'
 import {Vector3,type PerspectiveCamera} from 'three'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {trails} from '../../content/country'
+import {floorOf,inside} from '../../content/small'
 import type {Course} from '../../content/courses'
 import {plant} from '../show/planted'
 import {entryOf} from '../../web/arena/entry'
@@ -60,7 +61,7 @@ const places_:{name:string,c:Course}[]=[
 let shots=0,near=9,hidden=0,worst='',fenced=0
 places_.forEach(({name,c},n)=>{
  if(!wild(c))plant(c)
- const does=all[n%4],like=c.g.findIndex((g,i)=>g.k&&!g.alt&&wayTo(c,i)),fence=does==='fence'&&like>=0?like:undefined,side=n%3?1:-1
+ const floor_=floorOf(c),does=all[n%4],like=c.g.findIndex((g,i)=>g.k&&!g.alt&&wayTo(c,i)),fence=does==='fence'&&like>=0?like:undefined,side=n%3?1:-1
  if(fence!==undefined)fenced++
  for(const aspect of [16/9,9/19.5]){
   let kind='',was:At|undefined,at:At|undefined,met=0,blocked=0,frames=0,gate=false,hoof=0
@@ -72,7 +73,7 @@ places_.forEach(({name,c},n)=>{
    const floor=ground(c,p[0],p[2])
    ok.ok(p[1]>floor+1.2,where(`${(p[1]-floor).toFixed(1)} m over the ground`))
    if(!wild(c)){
-    ok.ok(Math.abs(p[0])<43.5&&Math.abs(p[2])<59.5&&p[1]<16,where('the lens is outside at '+p.map(v=>v.toFixed(1))))
+    ok.ok((floor_.outline?inside(floor_,p[0],p[2])>.5:Math.abs(p[0])<43.5&&Math.abs(p[2])<59.5)&&p[1]<16,where('the lens is outside at '+p.map(v=>v.toFixed(1))))
     if(kind!=='place')ok.ok(free(c,p[0],-p[2])>.35,where('it stands in something'))
    }
    // A rail, a dolly or a tripod: less than a metre a second.

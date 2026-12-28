@@ -494,5 +494,117 @@
    "haze": 0.002,
    "disc": true
   }
+ },
+ "44": {
+  "name": "kloppenheim_05",
+  "elevation": 74.5,
+  "rig": {
+   "sun": 5.4,
+   "tint": [
+    1.06,
+    1,
+    0.89
+   ],
+   "sky": 1.15,
+   "exposure": 1.4,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "45": {
+  "name": "rosendal_plains_2",
+  "elevation": 52.1,
+  "rig": {
+   "sun": 5.6,
+   "tint": [
+    1.04,
+    1,
+    0.93
+   ],
+   "sky": 1.2,
+   "exposure": 1.4,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "46": {
+  "name": "clarens_midday",
+  "elevation": 31.4,
+  "rig": {
+   "sun": 5.7,
+   "tint": [
+    1.05,
+    1,
+    0.93
+   ],
+   "sky": 1.3,
+   "exposure": 1.27,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "47": {
+  "name": "pansy_shell_bank",
+  "elevation": 56.6,
+  "rig": {
+   "sun": 5.2,
+   "tint": [
+    1.06,
+    1,
+    0.89
+   ],
+   "sky": 1.2,
+   "exposure": 1.42,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "49": {
+  "name": "hay_bales",
+  "elevation": 43.5,
+  "rig": {
+   "sun": 5.2,
+   "tint": [
+    1.06,
+    1,
+    0.89
+   ],
+   "sky": 1.2,
+   "exposure": 1.42,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "51": {
+  "name": "horn-koppe_spring",
+  "elevation": 61.0,
+  "rig": {
+   "sun": 5.2,
+   "tint": [
+    1.06,
+    1,
+    0.89
+   ],
+   "sky": 1.2,
+   "exposure": 1.42,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "52": {
+  "name": "autumn_field",
+  "elevation": 29.1,
+  "rig": {
+   "sun": 5.0,
+   "tint": [
+    1.1,
+    1,
+    0.8
+   ],
+   "sky": 1.05,
+   "exposure": 1.55,
+   "haze": 0.002,
+   "disc": true
+  }
  }
 }

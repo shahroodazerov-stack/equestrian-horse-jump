@@ -44,7 +44,8 @@ function trace(torn:boolean){
 }
 // Everything a shoe leaves behind on grass. The standing blades live in
 // lawn.ts and read the same list of contacts.
-export function turf(sc:T.Scene,wet:(x:number,v:number)=>boolean){
+// `bare`: where no turf grows, water and all that lies outside the ring.
+export function turf(sc:T.Scene,bare:(x:number,v:number)=>boolean){
  const records:Impression[]=[]
  const flat=new T.InstancedMesh(new T.PlaneGeometry(.216,.264).rotateX(-Math.PI/2),trace(false),2048)
  const soil=new T.InstancedMesh(new T.PlaneGeometry(.119,.228).rotateX(-Math.PI/2),trace(true),2048)
@@ -57,7 +58,7 @@ export function turf(sc:T.Scene,wet:(x:number,v:number)=>boolean){
  let last=-1,dirty=true
  function clear(){records.length=0;flat.count=soil.count=0;dirty=true}
  function stepAt(m:Impression){
-  if(abs(m.x)>45||abs(m.v)>60||wet(m.x,m.v))return
+  if(bare(m.x,m.v))return
   records.push(m);dirty=true
  }
  function update(s:Float32Array){

@@ -1,0 +1,161 @@
+[
+ {
+  "from": "hyd-pink",
+  "name": "CC0 セイヨウアジサイ Hydrangea",
+  "by": "ffish.asia / floraZia.com",
+  "licence": "CC0 1.0",
+  "link": "https://sketchfab.com/3d-models/cc0-hydrangea-b238a40c855146bda4804c46bc7e384e",
+  "pictures": [
+   "hyd.top",
+   "hyd.side",
+   "hyd.front",
+   "leaf.hyd"
+  ]
+ },
+ {
+  "from": "hyd-blue",
+  "name": "CC0 セイヨウアジサイ Hydrangea, H. macrophylla",
+  "by": "ffish.asia / floraZia.com",
+  "licence": "CC0 1.0",
+  "link": "https://sketchfab.com/3d-models/cc0-hydrangea-h-macrophylla-4a8be7619bc0468894a19b8f2464947f",
+  "pictures": [
+   "hyd.blue",
+   "hyd.blue2"
+  ]
+ },
+ {
+  "from": "rose-pot",
+  "name": "Rose in a pot",
+  "by": "Lassi Kaukonen",
+  "licence": "CC BY 4.0",
+  "link": "https://sketchfab.com/3d-models/rose-in-a-pot-b18150226582443aa0cfeeae531f3503",
+  "pictures": [
+   "rose.open",
+   "rose.open2",
+   "rose.half2",
+   "rose.half3",
+   "leaf.rose0"
+  ]
+ },
+ {
+  "from": "pelargonium",
+  "name": "Pelargonium",
+  "by": "Lassi Kaukonen",
+  "licence": "CC BY 4.0",
+  "link": "https://sketchfab.com/3d-models/pelargonium-71204f97cdae44b695b2ce84eba0d014",
+  "pictures": [
+   "geranium.top",
+   "geranium.side",
+   "leaf.geranium"
+  ]
+ },
+ {
+  "from": "mum-pink",
+  "name": "CC0 イエギク, Chrysanthemum cv.",
+  "by": "ffish.asia / floraZia.com",
+  "licence": "CC0 1.0",
+  "link": "https://sketchfab.com/3d-models/cc0-chrysanthemum-cv-04edb129b97942abb3c21e320231842e",
+  "pictures": [
+   "mum.pink",
+   "mum.pink2",
+   "mum.pink3"
+  ]
+ },
+ {
+  "from": "mum-white",
+  "name": "CC0 イエギク キク 菊, Chrysanthemum",
+  "by": "ffish.asia / floraZia.com",
+  "licence": "CC0 1.0",
+  "link": "https://sketchfab.com/3d-models/cc0-chrysanthemum-8605a27d76634bbdafe8a934e2d3e84d",
+  "pictures": [
+   "mum.white",
+   "mum.white2",
+   "mum.spray"
+  ]
+ },
+ {
+  "from": "mum-yellow",
+  "name": "CC0 イエギク キク 菊, Chrysanthemum",
+  "by": "ffish.asia / floraZia.com",
+  "licence": "CC0 1.0",
+  "link": "https://sketchfab.com/3d-models/cc0-chrysanthemum-aae9d78d19f948329f5a2d9b982aef4d",
+  "pictures": [
+   "mum.yellow"
+  ]
+ },
+ {
+  "from": "azalea-pale",
+  "name": "CC0 ヒラドツツジ Hirado Azalea, R. x pulchrum",
+  "by": "ffish.asia / floraZia.com",
+  "licence": "CC0 1.0",
+  "link": "https://sketchfab.com/3d-models/cc0-hirado-azalea-r-x-pulchrum-4b71e4fd4250439f85c1aebe01eb945f",
+  "pictures": [
+   "azalea.top",
+   "azalea.side",
+   "leaf.azalea"
+  ]
+ },
+ {
+  "from": "azalea-violet",
+  "name": "CC0 オオムラサキツツジ Oomurasaki Azalea, R. x pulchrum",
+  "by": "ffish.asia / floraZia.com",
+  "licence": "CC0 1.0",
+  "link": "https://sketchfab.com/3d-models/cc0-oomurasaki-azalea-r-x-pulchrum-f6fc34c6f0454eab9b6d332dec80593e",
+  "pictures": [
+   "azalea.violet"
+  ]
+ },
+ {
+  "from": "hibiscus",
+  "name": "CC0 ハイビスカス🌺 赤 Hibiscus cv. Red",
+  "by": "ffish.asia / floraZia.com",
+  "licence": "CC0 1.0",
+  "link": "https://sketchfab.com/3d-models/cc0-hibiscus-cv-red-8992b6b94b094a069930104a32d5e9f5",
+  "pictures": [
+   "hibiscus.top",
+   "hibiscus.front"
+  ]
+ },
+ {
+  "from": "ivy-scan",
+  "name": "CC0 キヅタ 果実 Japanese Ivy, Hedera rhombea",
+  "by": "ffish.asia / floraZia.com",
+  "licence": "CC0 1.0",
+  "link": "https://sketchfab.com/3d-models/cc0-japanese-ivy-hedera-rhombea-e63b4b9fcdc045518b96681d52629548",
+  "pictures": [
+   "ivy.top"
+  ]
+ },
+ {
+  "from": "fern-chain",
+  "name": "CC0 オオカグマ？ Japanese Chain Fern, W. japonica",
+  "by": "ffish.asia / floraZia.com",
+  "licence": "CC0 1.0",
+  "link": "https://sketchfab.com/3d-models/cc0-japanese-chain-fern-w-japonica-069a6240f70749c28910c69ac9e03d8e",
+  "pictures": [
+   "fern.frond"
+  ]
+ },
+ {
+  "from": "olive-scan",
+  "name": "CC0 オリーブ Olive, Olea europaea",
+  "by": "ffish.asia / floraZia.com",
+  "licence": "CC0 1.0",
+  "link": "https://sketchfab.com/3d-models/cc0-olive-olea-europaea-f35eeab5a8b54047811b4e3c5de2a9e3",
+  "pictures": [
+   "olive.one",
+   "olive.other"
+  ]
+ },
+ {
+  "from": "cypress-scan",
+  "name": "CC0 ヒノキ 🌲 Japanese Cypress, C. obtusa",
+  "by": "ffish.asia / floraZia.com",
+  "licence": "CC0 1.0",
+  "link": "https://sketchfab.com/3d-models/cc0-japanese-cypress-c-obtusa-64d8aad9c4c04c378b63ef4d41538365",
+  "pictures": [
+   "cypress.spray",
+   "cypress.back"
+  ]
+ }
+]

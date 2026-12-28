@@ -9,6 +9,7 @@ import {cardRise,frontRow} from './crowd-acting'
 import {ringLight} from './crowd-light'
 import {neckAt} from './crowd-necks'
 import {pairFrom,type Guest} from './crowd-parties'
+import {crownOf} from './crowd-scans'
 import {fidgetGL} from './crowd-restless'
 import {myLike,restCode,restGL,seatFirst} from './crowd-rest'
 import {coolness,indoors,placeOf,type Hat,type HatKind} from './crowd-wardrobe'
@@ -27,11 +28,12 @@ const peaked=(c:number)=>ease((c-.40)/.36)
 export function at(kind:HatKind,t:number,q:number):P3{
  const c=cos(q),s=sin(q),u=min(1,t/line),v=max(0,(t-line)/(1-line)),round_=(r:number,y:number,x=0,z=0):P3=>[mid+long*r*c+x,band+y,broad*r*s+z]
  if(kind==='cap'||kind==='visor'){
-  const k=peaked(c),out=(kind==='cap'?.080:.092)*k*v,drop=-.004*v-(kind==='cap'?.020:.016)*k*v*v-.030*s*s*k*v
+  // Behind the ears it lies lower than on the brow.
+  const k=peaked(c),low=-.026*max(0,-c)**1.4,out=(kind==='cap'?.080:.092)*k*v,drop=low-.004*v-(kind==='cap'?.020:.016)*k*v*v-.030*s*s*k*v
   if(v>0)return round_(1+.02*v,drop,out,0)
-  if(kind==='visor')return round_(.97+.03*u,.036*(1-u))
+  if(kind==='visor')return round_(.97+.03*u,.036*(1-u)+low*u)
   // The front stands up, the back slopes down to the band.
-  const a=u*PI/2;return round_(sin(a)**(c>0?.78:.94),.099*cos(a)**(c>0?.66:.82))
+  const a=u*PI/2;return round_(sin(a)**(.92-.08*max(0,c)),.088*cos(a)**(.80-.10*max(0,c))+low*u**3)
  }
  if(kind==='bucket'){
   if(v>0)return round_(1+.02*v,-.040*v,.050*v*c,.046*v*s)
@@ -47,7 +49,14 @@ export function at(kind:HatKind,t:number,q:number):P3{
   if(v>0)return round_(1,-.010*sin(v*PI)+.085*v**3,.190*v*c,.185*v*s)
   return u<.3?round_(.42*u/.3,.178-.012*(u/.3)**2):round_(.42+.58*((u-.3)/.7)**.8,.166*(1-(u-.3)/.7))
  }
- // A flat crown and a flat brim: straw with a ribbon in Chantilly, felt in Jerez.
+ if(kind==='panama'){
+  // Straw that has been in the car and in the rain: the crown narrows and is pinched where it is taken off by, the brim
+  // comes down in front and turns up a little behind, one side more than the other.
+  if(v>0)return round_(1,v*v*(-.021*max(0,c)**2+.015*max(0,-c)+.007*s)-.003*v,.066*v*c,.069*v*s)
+  const top=u<.52,r=top?.80*u/.52:.80+.20*((u-.52)/.48)**1.3,z=broad*r*s,x=long*r*c,rise=1-max(0,(u-.52)/.48)**1.2,nip=exp(-(((c-.66)/.26)**2))*rise*(top?u/.52:1)
+  return [mid+x*(1-.05*nip),band+(top?.104+.011*c*u/.52-.024*exp(-((z/.024)**2))*(1-.3*u/.52):.104*rise+.011*c*rise),z*(1-.20*nip)]
+ }
+ // A flat crown and a flat brim, of felt, as they wear it in Jerez.
  if(v>0)return round_(1,-.004*v,.070*v*c,.070*v*s)
  return u<.55?round_(.985*u/.55,.092-.003*(1-u/.55)):round_(.985+.015*(u-.55)/.45,.092*(1-(u-.55)/.45))
 }
@@ -73,25 +82,28 @@ function body(kinds:HatKind[],rings:number[],n:number){
 // Whom the sheets show without anything on the head, whose hair a hat can hold, and how large that hat is:
 // measured on the figures, so that no more than a strand comes through.
 export const size:Record<Guest['sheet'],Record<number,number>>={
- seated:{4:.97,5:.92,6:1.01,7:.92,8:.92,10:.99,11:.93,12:1,14:.98,15:1,16:.98,17:1.04,19:.95,20:.94,23:1.04,25:.98,27:.96,31:.92,32:.98,33:.99,36:.92,37:1.06,39:.96,40:1.05},
- standing:{1:.93,2:.92,3:.92,6:.99,7:.93,9:.96,11:.92,12:1.06,13:.92},
- rail:{0:.92,2:.93,6:1.02,7:1.02,8:.94,9:.92,10:1.10,14:.99,15:1.01,16:.94,18:.92,19:.92,21:.92}}
+ seated:{4:.97,5:.92,6:1.05,7:.92,8:.92,10:.99,11:.93,12:1,14:.98,15:1,16:.98,17:1.04,19:.95,20:.97,23:1.04,25:.98,27:.96,31:.96,32:.98,33:1.02,36:.99,37:1.06,39:.96,40:1.05},
+ standing:{1:.93,2:.95,3:.92,6:.99,7:.93,9:.96,11:.92,12:1.06,13:.92},
+ rail:{0:.92,2:.93,6:1.09,7:1.02,8:.94,9:.92,10:1.10,14:.99,15:1.01,16:.94,18:.92,19:.92,21:.92}}
 export const bare=Object.fromEntries(Object.entries(size).map(([k,v])=>[k,Object.keys(v).map(Number)])) as Record<Guest['sheet'],number[]>
 const small:Record<Guest['sheet'],number[]>={seated:[8,40],standing:[],rail:[19]},formal:Record<Guest['sheet'],number[]>={seated:[14,15],standing:[2],rail:[21]}
+// Those with a bare crown burn first, and in the sun hardly one of them stands there without a hat.
+const thin:Record<Guest['sheet'],number[]>={seated:[14],standing:[],rail:[7]},sparse=new Set(['b04','b07','m13','m14'])
 const flat=(k:HatKind)=>k==='cap'||k==='visor'||k==='bucket'
 export type Worn={guest:Guest,kind:number,a:number,b:number}
 export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
  const hats=(placeOf(c).hats??[]).slice(0,2),kinds=hats.map(h=>h.kind),worn:Worn[]=[];if(!hats.length||c?.home)return {kinds,worn}
- const night=!!c?.night||c?.circuit?.hour==='evening',roof=indoors(c),own=(g:Guest,n:number)=>part(sin(g.phase*(23.9+n*6.7)+g.x*2.9+g.z*4.7+n*3.1)*31758.5453)
- // Against the sun nobody needs one after dark, and a cap comes off in a hall.
- const share=(h:Hat)=>h.share*(h.kind==='visor'?night||roof?0:1:h.kind==='boater'?night?.35:1:flat(h.kind)?(roof?.45:night?.75:1):1)*(h.kind==='visor'&&coolness(c)>1.6?.3:1)
+ const dark=!!c?.night,night=dark||c?.circuit?.hour==='evening',roof=indoors(c),own=(g:Guest,n:number)=>part(sin(g.phase*(23.9+n*6.7)+g.x*2.9+g.z*4.7+n*3.1)*31758.5453)
+ // An hour before the sun is down most still have it on. Against the sun nobody needs one after dark, and a cap comes off in a hall.
+ const share=(h:Hat)=>h.share*(h.kind==='visor'?night||roof?0:1:h.kind==='boater'||h.kind==='panama'?dark?.35:night?.75:1:flat(h.kind)?(roof?.45:dark?.75:night?.9:1):1)*(h.kind==='visor'&&coolness(c)>1.6?.3:1)
+ const sun=!dark&&!roof,all=hats.reduce((t,h)=>t+share(h),0)/.62
  for(const g of list){
-  if(g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom)continue
-  let r=own(g,1);const child=small[g.sheet].includes(g.who)
+  if(g.bareheaded||(g.scan?g.job||g.gear||g.wears?.includes('cap'):g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom))continue
+  let r=own(g,1);const child=!g.scan&&small[g.sheet].includes(g.who!),burns=sun&&(g.scan?sparse.has(g.scan):thin[g.sheet].includes(g.who!))?max(1,.85/max(.05,g.scan?.62*all:all)):1
   for(const [k,h] of hats.entries()){
-   const w=share(h)*(child?flat(h.kind)?1.3:.55:1)*(formal[g.sheet].includes(g.who)&&flat(h.kind)?0:1)/.62// six in ten come without a hat of their own
+   const w=share(h)*(child?flat(h.kind)?1.3:.55:1)*(!g.scan&&formal[g.sheet].includes(g.who!)&&flat(h.kind)?0:burns)/(g.scan?1:.62)// six in ten come without a hat of their own
    if(r>=w){r-=w;continue}
-   const [a,b]=h.dye[floor(h.dye.length*own(g,2))];worn.push({guest:g,kind:k,a,b});break
+   const [a,b]=h.dye[floor(h.dye.length*own(g,2))];worn.push({guest:g,kind:k,a,b});g.hatted=h.kind!=='visor';break
   }
  }
  return {kinds,worn}
@@ -108,10 +120,10 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
  const of=new Int32Array(all.length).fill(-1),order=new Map(all.map((g,i)=>[g,i]))
  worn.forEach(({guest:p,kind,a,b},i)=>{
   const seated=p.sheet==='seated',v=(.80+.22*part(p.phase*5.3))*p.shade
-  place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([p.who!,p.phase,(p.mirror?-1:1)*p.size,p.follow??1],i*4)
+  place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([p.who??0,p.phase,(p.mirror?-1:1)*p.size,p.follow??1],i*4)
   cell.set([neckAt[p.sheet],seated?128/118:128/131,seated?176/118:256/131,seated?1:0],i*4)
   tone.setHex(a);dyeA.set([tone.r*v,tone.g*v,tone.b*v,flat(kinds[kind])?1:0],i*4);tone.setHex(b);dyeB.set([tone.r*v,tone.g*v,tone.b*v,p.phase],i*4)
-  hold.set([kind,size[p.sheet][p.who!],p.tilt,(p.near?1:0)+(p.behind?2:0)+restCode(p)],i*4);box.expandByPoint(at_.set(p.x,p.y,p.z));of[order.get(p)!]=i
+  hold.set([kind,p.scan?crownOf(p.scan):size[p.sheet][p.who!],p.tilt,(p.near?1:0)+(p.behind?2:0)+restCode(p)],i*4);box.expandByPoint(at_.set(p.x,p.y,p.z));of[order.get(p)!]=i
  })
  const common=`
  attribute vec4 dyeA,dyeB,hold;attribute vec3 shapeB,turnA,turnB;attribute vec2 zone;attribute float slot;varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;`
@@ -122,11 +134,12 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
    Object.assign(s.uniforms,live,{neckTable:{value:necks()},bounce:{value:bounce}},figures?{stage:seen.stage}:{})
    s.vertexShader=common+vertex+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <begin_vertex>',main+paint)
    s.fragmentShader='varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;uniform vec3 bounce;\n'+s.fragmentShader.replace('#include <map_fragment>',`
-   vec3 n_=normalize(slope_);bool under=dot((viewMatrix*vec4(n_,0.)).xyz,vViewPosition)<0.;if(under)n_=-n_;
-   float t_=on_.x,q_=mod(on_.y+3.14159265,6.2831853)-3.14159265,peak=smoothstep(${(line-.005).toFixed(3)},${(line+.012).toFixed(3)},t_),ribbon=smoothstep(.555,.57,t_)*(1.-peak);
+   vec3 n_=normalize(slope_);float t_=on_.x;bool away=dot((viewMatrix*vec4(n_,0.)).xyz,vViewPosition)<0.,under=away&&t_>${(line-.05).toFixed(3)};if(under)n_=-n_;
+   // Only a brim is seen from below. The far side of a dent looks away as well, and it was black.
+   float q_=mod(on_.y+3.14159265,6.2831853)-3.14159265,peak=smoothstep(${(line-.005).toFixed(3)},${(line+.012).toFixed(3)},t_),ribbon=smoothstep(.555,.57,t_)*(1.-peak);
    // A cap has a peak of the second colour and a mark in front, a hat a ribbon.
    float mark=(1.-smoothstep(.20,.24,abs(q_)))*smoothstep(.30,.33,t_)*(1.-smoothstep(.50,.53,t_))*step(.45,fract(dyeB_.w*4.1));
-   diffuseColor.rgb=mix(dyeA_.rgb,dyeB_.rgb,dyeA_.w>.5?max(peak,mark):ribbon);
+   diffuseColor.rgb=mix(dyeA_.rgb,dyeB_.rgb,dyeA_.w>.5?max(peak*smoothstep(.30,.46,cos(q_)),mark):ribbon);
    // Six panels with a seam between them, which only somebody near can see.
    float seam=abs(fract(q_*.9549297+.5)-.5),wide_=fwidth(q_*.9549297);if(dyeA_.w>.5&&peak<.5)diffuseColor.rgb*=1.-.30*smoothstep(max(.035,wide_),0.,seam)*min(1.,.04/max(wide_,.001))*smoothstep(.05,.2,t_);
    // The middle of a crown lies in no shade, the angle between crown and brim does.

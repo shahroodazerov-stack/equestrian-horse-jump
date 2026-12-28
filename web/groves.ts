@@ -7,7 +7,9 @@ import {forest} from './forest'
 const {sin,cos,PI}=Math
 
 export type Species='olive'|'cypress'|'pine'|'scrub'|'palm'
-export type Plant={kind:Species,x:number,y:number,z:number,w:number,h:number,yaw:number,tint:number,fade?:number,name?:string,lean?:number}
+export type Plant={kind:Species,x:number,y:number,z:number,w:number,h:number,yaw:number,tint:number,fade?:number,name?:string,lean?:number,away?:number,dye?:readonly [number,number,number],grown?:boolean}
+// `away`: how many times further off it is than it is drawn, for the air in between. `dye`: the colour of its leaves against others of its kind.
+// `grown`: a shrub that was let grow into a tree, as old yews are.
 // `lean`: whole turns that tell the shaders how far it leans and to where (turnsOf in nature/boughs.ts).
 // `name` asks for one specimen. Without it the country chooses one of its own for the species.
 // Plant in the common world frame. A short school's straight run-in can cut

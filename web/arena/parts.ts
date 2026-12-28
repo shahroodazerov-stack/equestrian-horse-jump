@@ -1,6 +1,7 @@
 // Parts of a permanent grandstand: precast terraces with aisles and exits,
 // seats, curved roofs on girders, commentary boxes, stairs, wind screens and
 // signs. Local x runs along the rail, negative z away from the ring.
+import type {Flown} from './real/flag-cloth'
 import * as T from 'three'
 import {canvasTexture,group,rand} from '../mesh'
 import type {Making} from '../tribunes'
@@ -8,6 +9,7 @@ import {lamp} from '../bulbs'
 import {glazing,pane} from '../glazing'
 import type {Patron} from '../terrace'
 import type {Role} from '../crowd'
+import {waving} from '../people/crowd-wardrobe'
 import {Body,along,type P3} from './body'
 import {bin,extinguisher,live,lot,site,thrown,tied} from './lived'
 import {habit,paint,settle,structure,type Finish,type Open} from './surfaces'
@@ -26,12 +28,16 @@ export class Print{
  private c:CanvasRenderingContext2D|null=null;private x=0;private y=0;private tall=0
  private faces=new Map<string,number[]>();private p:number[]=[];private n:number[]=[];private uv:number[]=[]
  private jobs:((c:CanvasRenderingContext2D)=>void)[]=[]
+ // Set when a sign on this sheet is letters alone: what it leaves clear one looks through.
+ cut=false
+ // What found no room any more. Such a sign hangs there as a grey card, so tests/arenas/real.test.ts wants this empty.
+ static lost:string[]=[]
  constructor(readonly w=2048,readonly h=2048){}
  // Room for a picture of w by h dots. Asked for twice it is drawn once.
  face(key:string,w:number,h:number,draw:(c:CanvasRenderingContext2D,w:number,h:number)=>void){
   const old=this.faces.get(key);if(old)return old
   if(this.x+w+4>this.w){this.x=0;this.y+=this.tall+4;this.tall=0}
-  if(this.y+h>this.h)return [0,0,.001,.001]
+  if(this.y+h>this.h){Print.lost.push(`${key} (${w} x ${h} on ${this.w} x ${this.h})`);return [0,0,.001,.001]}
   const x=this.x,y=this.y;this.x+=w+4;this.tall=max(this.tall,h)
   this.jobs.push(c=>{c.save();c.translate(x,y);c.beginPath();c.rect(0,0,w,h);c.clip();draw(c,w,h);c.restore()})
   const f=[(x+.5)/this.w,1-(y+h-.5)/this.h,(x+w-.5)/this.w,1-(y+.5)/this.h];this.faces.set(key,f);return f
@@ -53,9 +59,10 @@ export class Print{
   if(!this.p.length)return
   // The card holds only as much of the sheet as is printed. In steps of 128 dots, so that the smaller copies are the same too.
   const h=min(this.h,ceil((this.y+this.tall+4)/128)*128),uv=this.uv.map((v,i)=>i%2?1-(1-v)*this.h/h:v)
+  // A sign hangs a finger's breadth before its wall. From the far end of the ring that is less than the depth of a picture can tell apart.
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   const map=canvasTexture(this.w,h,c=>{c.fillStyle='#777';c.fillRect(0,0,this.w,h);for(const j of this.jobs)j(c)});map.anisotropy=8
-  const m=new T.Mesh(g,new T.MeshStandardMaterial({map,roughness:.55}));m.name=name;m.receiveShadow=true;root.add(m);return m
+  const m=new T.Mesh(g,new T.MeshStandardMaterial({map,roughness:.55,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6,alphaTest:this.cut?.35:0}));m.name=name;m.receiveShadow=true;root.add(m);return m
  }
 }
 export const words=(text:string,paper:string,ink:string,face='600',fit=.62)=>(c:CanvasRenderingContext2D,w:number,h:number)=>{
@@ -96,15 +103,16 @@ export function seats(root:T.Object3D,list:Seat[],low:boolean,span=44){
 export function begin(m:Making,open:Open,seed:number){
  live(m.site,m.low)
  const root=group(m.sc,m.at.position.x,m.at.position.y,m.at.position.z);root.rotation.copy(m.at.rotation);root.name='Grandstand frame'
- const a=m.at.rotation.y,s=sin(a),c=cos(a),r=dice(4409+seed),list:Seat[]=[]
+ const a=m.at.rotation.y,s=sin(a),c=cos(a),r=dice(4409+seed),list:Seat[]=[],flags=waving(m.site)
  const k:Work={b:new Body(),glass:group(root),rooms:group(root),print:new Print(),low:m.low,r,open,seats:list,
-  // One in eighty waves a small flag, most of them that of the country. Those go to the bays, whose hands hold things.
-  person(x,y,z,sit,turn=0,role){const lit=.5+.5*open(x,y+.9,z,0,1,0),p:Patron={x:m.at.position.x+c*x+s*z,y:m.at.position.y+y,z:m.at.position.z-s*x+c*z,yaw:a+turn+(r()-.5)*(sit?.3:.9),size:.92+.14*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:(1.02-.26*r())*lit,row:0,seated:sit,...(role?{role}:{})}
-   if(!role&&m.bays&&sit&&p.phase*97%1<.0125){p.team=[5,5,5,0,1,2][floor(p.phase*31)%6];if(!m.bays.length)m.bays.push({x:0,z:0,people:[]});m.bays[0].people.push(p)}else m.guests?.push(p)}}
+  fly:f=>m.flown?.push({...f,at:[m.at.position.x+c*f.at[0]+s*f.at[2],m.at.position.y+f.at[1],m.at.position.z-s*f.at[0]+c*f.at[2]],dir:f.dir-a}),
+  // One in eighty waves a small flag, most of them that of the country; how many it really is, the place says. Those go to the bays, whose hands hold things.
+  person(x,y,z,sit,turn=0,role){const lit=.5+.5*open(x,y+.9,z,0,1,0),p:Patron={x:m.at.position.x+c*x+s*z,y:m.at.position.y+y,z:m.at.position.z-s*x+c*z,yaw:a+turn+(r()-.5)*(role==='tv'?.06:sit?.3:.9),size:.92+.14*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:(1.02-.26*r())*lit,row:0,seated:sit,...(role?{role}:{})}
+   if(!role&&m.bays&&sit&&p.phase*97%1<flags){p.team=[5,5,5,0,1,2][floor(p.phase*31)%6];if(!m.bays.length)m.bays.push({x:0,z:0,people:[]});m.bays[0].people.push(p)}else m.guests?.push(p)}}
  k.b.dry=m.side<4
  return {root,k,end(){
   const frame=group(root);k.b.into(frame);settle(frame,{open})
-  glazing(m.sc as T.Scene,k.rooms as T.Group,m.night,false,'Lounge windows');glazing(m.sc as T.Scene,k.glass as T.Group,m.night,false,'Wind screens',true)
+  glazing(m.air??m.sc as T.Scene,k.rooms as T.Group,m.night,false,'Lounge windows');glazing(m.air??m.sc as T.Scene,k.glass as T.Group,m.night,false,'Wind screens',true)
   root.remove(k.glass,k.rooms);seats(root,list,m.low);k.print.into(root)
   return root
  }}
@@ -114,7 +122,9 @@ export function begin(m:Making,open:Open,seed:number){
 // glass: clear sheets. rooms: windows with a room behind.
 export type Work={b:Body,glass:T.Object3D,rooms:T.Object3D,print:Print,low:boolean,r:()=>number,open:Open,seats:Seat[],
  // `role`: a guest of the boxes or somebody who waits on them (web/people/crowd-loge.ts). Everybody else is the public.
- person:(x:number,y:number,z:number,sit:boolean,turn?:number,role?:Role)=>void}
+ person:(x:number,y:number,z:number,sit:boolean,turn?:number,role?:Role)=>void,
+ // The cloth of a flag, in the metres of the work. Whoever has nowhere to put it leaves the pole bare.
+ fly?:(f:Flown)=>void}
 export type Exit={x:number,w:number,from:number,to:number,name?:string,way?:string}
 // What is a good day for a stand is not yet a Grand Prix: there the last seats go too. How many of them come is up to the
 // class (attendance() in season.ts). A stand that is kept half empty on purpose stays so.

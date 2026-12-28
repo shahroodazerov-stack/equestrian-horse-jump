@@ -26,7 +26,7 @@ const began=performance.now(),said=(what:string)=>console.log(what+' ('+Math.rou
 const cls=(kind:Class['kind'],stages=1,more:Partial<Class>={}):Class=>({kind,name:kind,day:4,tall:130,purse:10000,fee:0,points:10,need:130,stages,...more})
 const where={at:60,place:'rome',level:2,cls:cls('grandprix',2),stage:0,h:3,fresh:88}
 {
- const show=calendar(1).find(s=>s.id==='12barcelona')!,k=classes(show).find(q=>q.kind==='grandprix')!,plain=courseOf(show,1,k)
+ const show=calendar(1).find(s=>s.id==='20labaule')!,k=classes(show).find(q=>q.kind==='grandprix')!,plain=courseOf(show,1,k)
  ok.ok(plain.g.some(g=>g.k===2),'This track has open water')
  // Everything low except one fence that no horse can jump clean: the rail has
  // to come from there, whatever the notice says.
@@ -137,7 +137,9 @@ said('The three ride in the world, once, and nobody else rides otherwise')
   let first:P.Plan|undefined,at=0,rode=0;const teams=['BEL','GER','USA','ITA','SWE','ESP','MEX','GBR','AUS','FRA']
   play({seed,level,seasons:seed<4?2:1,team:teams[seed-1],on:{
    plan(p,{career:c,memory:m}){
-    plans++;if(c.state!.week===opening){first=p;rode=0;ok.ok(p.stops.length>=10&&p.stops.length<=14,`${level} ${seed}: ${p.stops.length} shows`)}
+    plans++;if(c.state!.week===opening){first=p;rode=0;
+    // A strong rider in his second year goes to fewer and larger ones.
+    ok.ok(p.stops.length>=9&&p.stops.length<=14,`${level} ${seed}: ${p.stops.length} shows`)}
     ok.deepEqual(p.stops.map(q=>q.week),[...p.stops.map(q=>q.week)].sort((a,b)=>a-b));for(const [i,q] of p.stops.entries())ok.ok(!i||q.week-p.stops[i-1].week>1,'A week at home between two shows')
     ok.deepEqual([...new Set(p.aims.map(a=>a.chapter))].length,p.aims.length,'One aim for each chapter')
     const look=P.outlook(c,p.stops);ok.ok(look.least>=M.limit,'The money lasts: '+look.least);for(const l of look.legs){ok.ok(l.classes>0,l.show);for(const f of Object.values(l.fresh))ok.ok(f>=62,`${level} ${seed} ${l.show}: ${f}`)}

@@ -157,6 +157,8 @@ export function easeTerminator(){
 
 // How far from the centre of a surveyed ring things throw a real shadow.
 export const shadeReach={x:104,z:114}
+// A ring that runs on far beyond the old field takes the shade with it: what stands 32 m behind its far end still throws one.
+export const shadeOver=(north:number)=>{const far=Math.max(shadeReach.z,north+32),near=far>shadeReach.z?100:shadeReach.z;return {x:shadeReach.x,z:(far+near)/2,mid:(near-far)/2}}
 // A place to draw a shadow into that holds depth and no colour.
 // Sixteen bits are enough: over the 460 metres of the widest sun one step is 7 mm, and a shadow stands 90 mm off what throws it. In the
 // near one, 98 metres deep, a step is 1.5 mm of 18. It is half the memory, and half of what every look at a shadow fetches.

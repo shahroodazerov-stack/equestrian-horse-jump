@@ -6,12 +6,14 @@
 import * as T from 'three'
 import {suggested,type Course} from '../../content/courses'
 import {inWater} from '../../content/country'
+import {floorOf,sheetOf} from '../../content/small'
 import {rand} from '../mesh'
 import type {Relief} from '../wild-relief'
 import {ofLand} from './of-land'
 
 const {hypot,min,max,sin,exp,abs,round}=Math
-const res=4,W=90,L=120,w=W*res,h=L*res
+const res=4
+const grid=(c:Course)=>{const {wide,long,x,z}=sheetOf(floorOf(c));return {w:wide*res,h:long*res,x,z}}
 type Stop={x:number,z:number,a:number,b:number,bend:number,gate:number}
 // The line in steps of a quarter of a metre, with its direction, how it turns and how near a fence is.
 function walk(c:Course,p=c.route){
@@ -29,9 +31,9 @@ function walk(c:Course,p=c.route){
 }
 // How often, which way, and how hard the ground was cut up, four places to a metre.
 function ridden(c:Course,seed:number,horses:number){
- const r=rand(seed^70921),often=new Float32Array(w*h),dx=new Float32Array(w*h),dz=new Float32Array(w*h),hard=new Float32Array(w*h),line=walk(c)
+ const {w,h,x:left,z:far}=grid(c),r=rand(seed^70921),often=new Float32Array(w*h),dx=new Float32Array(w*h),dz=new Float32Array(w*h),hard=new Float32Array(w*h),line=walk(c)
  const stamp=(x:number,z:number,a:number,b:number,R:number,power:number,cut:number)=>{
-  const u=(x+W/2)*res-.5,v=(z+L/2)*res-.5,q=R*res
+  const u=(x+left)*res-.5,v=(z+far)*res-.5,q=R*res
   for(let j=max(0,Math.ceil(v-q));j<=min(h-1,v+q);j++)for(let i=max(0,Math.ceil(u-q));i<=min(w-1,u+q);i++){
    const f=1-((i-u)**2+(j-v)**2)/(q*q);if(f<=0)continue
    const k=j*w+i,g=f*f;often[k]+=g*power;dx[k]+=g*power*a;dz[k]+=g*power*b;hard[k]+=g*cut
@@ -60,17 +62,30 @@ function ridden(c:Course,seed:number,horses:number){
   const own=(r()+r()-1)*1.2,p1=r()*6.283
   line.forEach((s,i)=>{if((i+n)%3||s.gate<1)return;const off=own+.4*sin(i*.02+p1);stamp(-(s.x-s.b*off)*.93+2.1,-(s.z+s.a*off)*.95,-s.a,-s.b,.62,.10,0)})
  }
+ // Every one of them came in by the same gate and went out by it again. For some lengths they all use one strip, and there the lawn
+ // is brown by the second day; farther in each goes his own way to the bell, and comes back from the last fence as he likes.
+ if(c.circuit&&line.length){
+  const gate=floorOf(c).gate,ends=[line[0],line[line.length-1]]
+  for(let n=0;n<horses*2;n++){
+   const s=ends[n%2],e=[gate+(r()+r()-1)*1.5,59.5],to=[s.x+(r()+r()-1)*5,s.z+(r()+r()-1)*5],away=.35+.4*r(),bow=(r()+r()-1)*7,mid=[e[0]+(to[0]-e[0])*.30+bow,e[1]+(to[1]-e[1])*away],m=round(hypot(to[0]-e[0],to[1]-e[1])*2.4),back=n%2?-1:1
+   let [x0,z0]=e
+   for(let i=1;i<=m;i++){
+    const t=i/m,q=1-t,x=q*q*e[0]+2*q*t*mid[0]+t*t*to[0],z=q*q*e[1]+2*q*t*mid[1]+t*t*to[1],l=hypot(x-x0,z-z0)||1,close=exp(-(((x-e[0])**2+(z-e[1])**2)/320))
+    stamp(x,z,(x-x0)/l*back,(z-z0)/l*back,.46,.30,.012+.085*close);x0=x;z0=z
+   }
+  }
+ }
  return {often,dx,dz,hard}
 }
 const share=(n:number)=>1-exp(-n/3.4)
 // The same for sand, from 0 raked to 1 trodden all over, at a corner of its own grid of a quarter metre.
 export function lanes(c:Course,seed:number,horses=40){
- const {often}=ridden(c,seed,horses)
+ const {often}=ridden(c,seed,horses),{w,h}=grid(c)
  return (i:number,j:number)=>{const a=max(0,i-1),b=min(w-1,i),e=max(0,j-1)*w,f=min(h-1,j)*w;return share((often[e+a]+often[e+b]+often[f+a]+often[f+b])/4)}
 }
 // R how often, G and B which way, A how hard.
 export function treads(c:Course,seed:number,horses=40){
- const {often,dx,dz,hard}=ridden(c,seed,horses),data=new Uint8Array(w*h*4)
+ const {often,dx,dz,hard}=ridden(c,seed,horses),{w,h}=grid(c),data=new Uint8Array(w*h*4)
  for(let k=0;k<w*h;k++){
   const n=often[k],m=n?1/max(n,1e-4):0
   data[4*k]=round(255*share(n));data[4*k+1]=round(127.5+127*dx[k]*m);data[4*k+2]=round(127.5+127*dz[k]*m);data[4*k+3]=round(255*(1-exp(-hard[k]/2.6)))
@@ -83,11 +98,13 @@ export function treads(c:Course,seed:number,horses=40){
 // hoofLean is the slope of that edge.
 export const treadShader=`
  uniform sampler2D turfTread;vec2 hoofLean=vec2(0.);
- vec4 treadAt(vec2 at){return turfHalf.x>0.?textureLod(turfTread,at/(2.*turfHalf)+.5,0.):vec4(0.);}
+ vec4 treadAt(vec2 at){return turfHalf.x>0.?textureLod(turfTread,(at-vec2(0.,turfHalf.z))/(2.*turfHalf.xy)+.5,0.):vec4(0.);}
  vec4 hoofHash(vec2 c){return fract(sin(vec4(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)),dot(c,vec2(419.2,371.9)),dot(c,vec2(97.3,157.7))))*vec4(43758.5453,28001.83,31415.93,17231.17));}
  vec4 hoofAt(vec2 at,vec4 tread,float px){
   vec4 o=vec4(0.);hoofLean=vec2(0.);
-  float many=tread.x*.68+tread.w*.75;if(many<.03)return o;
+  // Between the fences hardly a print is to be seen: the leaves stand up again behind every horse. Where they push off,
+  // land and turn sharply the sods stay open.
+  float many=tread.x*.13+tread.w*.62-.05;if(many<.03)return o;
   vec2 way=normalize(tread.yz*2.-1.+1e-4),b=floor(at*4.-.5);float soft=.05+px*7.;
   // Roots and leaves hang over every edge: long fibres, and lumps between them.
   float lump=groundNoise(at*31.)-.5,hair=groundNoise(vec2(dot(at,vec2(.8,.6))*36.,dot(at,vec2(-.6,.8))*210.))-.5;
@@ -100,15 +117,15 @@ export const treadShader=`
    float sole=smoothstep(1.05+soft,1.02-soft,r+rag*.18),iron=exp(-pow((r-.86)/(.15+soft),2.))*smoothstep(-1.05,-.35,u.x);
    float hole=0.;
    // The toe cuts a crescent.
-   if(kind<.46-.30*tread.w)hole=0.;
-   else if(kind<.72-.25*tread.w)hole=smoothstep(1.10+soft,1.02-soft,r+rag*.35)*smoothstep(.62-.5*deep-soft,.80-.4*deep+soft,r+rag*.6)*smoothstep(-.35,.35,u.x+rag);
+   if(kind<.66-.34*tread.w)hole=0.;
+   else if(kind<.86-.25*tread.w)hole=smoothstep(1.10+soft,1.02-soft,r+rag*.35)*smoothstep(.62-.5*deep-soft,.80-.4*deep+soft,r+rag*.6)*smoothstep(-.35,.35,u.x+rag);
    // It slid before it held: a gouge that gets deeper towards the front.
-   else if(kind<.92-.30*tread.w)hole=smoothstep(soft,-soft,abs(u.y)+rag*.6-(.62+.22*u.x)*smoothstep(-2.6-deep,-.2,u.x))*smoothstep(1.02+soft,.92-soft,u.x+.3*u.y*u.y+rag*.4)*smoothstep(-2.4-deep,-1.2,u.x+rag*2.);
+   else if(kind<.96-.20*tread.w)hole=smoothstep(soft,-soft,abs(u.y)+rag*.6-(.62+.22*u.x)*smoothstep(-2.6-deep,-.2,u.x))*smoothstep(1.02+soft,.92-soft,u.x+.3*u.y*u.y+rag*.4)*smoothstep(-2.4-deep,-1.2,u.x+rag*2.);
    // The whole sod went.
    else hole=smoothstep(1.+soft,.94-soft,length((u+vec2(.35,0.))*vec2(.62-.15*deep,.92))+rag*.85);
-   float lip=exp(-pow((r-1.22)/(.15+soft),2.))*smoothstep(.10,.8,u.x+rag)*step(.46-.30*tread.w,kind);
+   float lip=exp(-pow((r-1.22)/(.15+soft),2.))*smoothstep(.10,.8,u.x+rag)*step(.66-.34*tread.w,kind);
    // Behind it lies what it threw, earth upwards.
-   vec2 e=(u+vec2(2.15+.5*q.y,(q.z-.5)*1.6))*vec2(1.35,1.15+.8*q.w);float clod=smoothstep(1.+soft,.90-soft,length(e)+rag*1.1)*step(.70-.2*tread.w,kind);
+   vec2 e=(u+vec2(2.15+.5*q.y,(q.z-.5)*1.6))*vec2(1.35,1.15+.8*q.w);float clod=smoothstep(1.+soft,.90-soft,length(e)+rag*1.1)*step(.80-.2*tread.w,kind);
    vec2 out_=normalize(d+1e-5),toSun=turfSun.xy/max(length(turfSun.xy),1e-3);float edge=smoothstep(.02,.35,hole)*smoothstep(1.,.55,hole);
    hoofLean+=there*(out_*(lip*.55-iron*.45-edge*.9)+normalize(e+1e-4).x*f*clod*.9);
    o=max(o,there*vec4(max(hole,clod*.9),sole*(.55+.45*iron),lip,max(hole,iron*.5)*smoothstep(-.15,.75,dot(d,toSun)/(.064*big))*(1.-clod)));

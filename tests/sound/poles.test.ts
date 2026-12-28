@@ -18,7 +18,7 @@ const forces:number[]=[]
 // Whoever touches a pole there today: the courses change, and with them who does. So it goes on from one
 // ride to the next until enough of them have been touched.
 const enough=()=>stayed>3&&fell>1&&drops>6
-for(const [site,course,seed] of [[0,1,5],[2,0,6],[9,0,2],[6,0,5],[1,0,5],[3,0,2],[7,0,6],[8,0,8],[4,0,3],[5,0,4],[10,0,3],[11,0,6]]){
+for(const [site,course,seed] of [[0,1,5],[2,0,6],[9,0,2],[6,0,5],[1,0,5],[3,0,2],[7,0,6],[8,0,8],[4,0,3],[5,0,4],[10,0,3],[11,0,6],[2,1,3],[4,1,5],[0,2,4]]){
  if(enough())break
  const ride=round(site,course,'near',seed),{c}=ride,core=new WebAssembly.Module(readFileSync('public/'+coreFile(ride.version!)))
  const go=()=>{
@@ -38,8 +38,9 @@ for(const [site,course,seed] of [[0,1,5],[2,0,6],[9,0,2],[6,0,5],[1,0,5],[3,0,2]
   assert.ok(blow.length>0&&blow[0].tick-t.tick<=5,'the leg is heard at once')
   forces.push(blow[0].force!);drops+=back.length
   if(down){fell++;assert.equal(over.length,1);assert.ok(over[0].tick-down<=1)
+   // The far pole of an oxer can be knocked by the one that falls or by a hind leg at any time, and drops back by itself.
    // A hind leg may still meet the pole below, or the one that falls does, a fifth of a second later at the soonest. That one drops back.
-   assert.ok(back.every(h=>h.tick<=over[0].tick+2||h.tick>=over[0].tick+24||blow.some(b=>b.tick>over[0].tick&&b.tick<h.tick)),'out of its cups it cannot drop into them')
+   assert.ok(back.every(h=>h.back!==over[0].back||h.tick<=over[0].tick+2||h.tick>=over[0].tick+24||blow.some(b=>b.tick>over[0].tick&&b.tick<h.tick)),'out of its cups it cannot drop into them')
   }
   else{
    stayed++;assert.equal(over.length,0)

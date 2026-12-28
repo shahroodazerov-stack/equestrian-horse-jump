@@ -5,14 +5,13 @@ leaves and throws a heap and clods behind it, and what stands too steep runs
 back. That is done for one print after the other, horse by horse, on a tile that
 repeats after 10.24 metres.
 
-  python3 tools/assets/ridden.py bed    SCANS public/footing/sand-bed.webp      a minute and a half
   python3 tools/assets/ridden.py prints SCANS public/footing/sand-prints.webp   single prints, for the ride that is on
   python3 tools/assets/ridden.py crumb  SCANS public/footing/sand-crumb.webp    grains, crumbs and felt from close by
   python3 tools/assets/ridden.py ridden SCANS public/footing/sand-ridden.webp   for Performance
 
 SCANS is a folder with farm_soil_disp_4k.png, farm_soil_diff_4k.jpg and
 farm_soil_ao_4k.jpg from https://polyhaven.com/a/farm_soil (CC0, Amal Kumar).
-web/nature/arena-sand.ts reads the files. Needs numpy, scipy, numba, Pillow.
+The trodden floor itself, sand-bed.webp, comes from tools/assets/tread.py. web/nature/arena-sand.ts reads the files. Needs numpy, scipy, numba, Pillow.
 """
 import sys, os
 import numpy as np
@@ -301,10 +300,6 @@ def save(a, path, **how):
 
 if __name__ == '__main__':
     what, folder, out = sys.argv[1], sys.argv[2], sys.argv[3]; whole = dict(lossless=True, quality=100, method=6, exact=True)
-    if what == 'bed':
-        # Half a centimetre to a point, height between -3 and 3 cm. In grey the eye of WebP is good for a quarter of a millimetre.
-        soil = soil_at(folder, .005); h, t = bed(soil=soil); h = settled(h - np.median(h), .005, soil); look(h, t * 0, .005, '/tmp/bed.png', (0, 0, 1200, 800))
-        save(128 + h / .03 * 127, out, quality=94, method=6)
     if what == 'prints': save(prints(folder), out, **whole)
     if what == 'crumb':
         # Without loss: a lossy WebP keeps red against green at half the size only, and slopes turn into hair.

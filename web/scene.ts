@@ -11,7 +11,7 @@ import './view/batch-lists'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {stops} from '../content/circuit'
 import {asHome} from '../content/home'
-import {shownIn} from '../content/small'
+import {corners as filled,floorOf,shownIn} from '../content/small'
 import {Course} from '../content/courses'
 import {joinedInstances} from './batches'
 import {relief} from './budget'
@@ -30,6 +30,7 @@ import {soakPair} from './light/soak'
 import {separate,withDetail} from './mesh'
 import {pair} from './pair'
 import type {Things} from './ride/core'
+import {roundThings} from './ride/round-things'
 import type {Rails} from './rail-motion'
 import {renderer} from './render'
 import {receiveLight} from './riding-light'
@@ -218,9 +219,9 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    const pickup=marks&&deposit(actor.film,!!land.court,c.circuit?.site??0,c.home)
    trackHorn=pickup&&marks?tick=>pickup(marks,tick):undefined
    if(!land.distant&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
-   if(c.night&&(c.mode===0||c.mode===3)){
+   if(c.night&&(c.mode===0||c.mode===3)&&!sc.userData.lampRig){
     const room=stops[c.circuit?.site??0].scene
-    if(room==='athens'||room==='hall')banks=crosslight(sc,actor,light,undefined,room==='hall')
+    if(room==='athens')banks=crosslight(sc,actor,light)
    }
    if(land.indirect)restoreIndirect=receiveLight(actor.root,land.indirect)
    if(smooth&&light&&!land.distant)restoreSun=daylight(sc)
@@ -279,7 +280,9 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   if(masked!==mask)headless(actor.rider,(masked=mask)>0,mask>1)
   // His neck opens towards him, for this picture alone.
   if(saddle)draws(actor.horse.skeleton,actor.head)
-  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?close:.04
+  // The further he films from the horse, the further off may the picture begin. That leaves more steps of depth for the stands
+  // behind, so that a board at the far end of a show ground doesn't sink into its wall in places.
+  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?close:Math.min(.22,Math.max(.04,.05*pos.distanceTo(target)))
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);if(!home&&lens.roll)camera.rotateZ(lens.roll)
   if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
   camera.updateProjectionMatrix()
@@ -366,6 +369,6 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   steps:{get open(){return works.open},next:()=>{const from=performance.now();do works.step();while(works.open&&performance.now()-from<12)},shaders,linked:()=>linked(r),share:()=>share(r),lay,get done(){return !works.open&&!fresh&&!ready.open}},
   prepareGhost,nextGhost,showGhost,dropGhost,expectGhost(v:typeof second){second=v},card,draw:(...of:Parameters<typeof draw>)=>card.of(()=>draw(...of)),together,alone,drawTwo:(...of:Parameters<typeof drawTwo>)=>card.of(()=>drawTwo(...of)),get two(){return two},syncInstances,resize,get scale(){return scale},get scene(){works.finish();return sc},
   // What stands in the ring, as the riding takes it: hedges, tables, tubs of flowers. In the country all that stands there.
-  get things():Things{works.finish();return sc?.userData.landThings??((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r].map(n=>Math.round(n*100)/100) as Things[number])},
+  get things():Things{works.finish();return sc?.userData.landThings??roundThings([...((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r] as Things[number]),...filled(floorOf(course))]).map(t=>t.map(n=>Math.round(n*100)/100) as Things[number])},
   get actor(){works.finish();return actor},get land(){works.finish();return land},rotate:crew.rotate,reset:crew.reset}
 }

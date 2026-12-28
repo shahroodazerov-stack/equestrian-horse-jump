@@ -692,25 +692,26 @@ const warm=[1.045,1,.945]
 // the horse is. It gives way by part of what the meter asks, so shade still
 // looks like shade. Highlights count for little. A motor turns it: one pixel
 // keeps the opening, and it goes towards what the meter asks in its own time,
-// so a white fence that crosses the middle doesn't make the picture blink.
+// so a white fence that crosses the middle doesn't make the picture blink. Under open sky by day the man at the camera
+// sets it for the ground: what lies over the horizon, `level`, hardly counts, or a bright cloud made dusk of the lawn.
 export const irisTime={open:.5,close:.25} // seconds for two thirds of the way
 // Where the meter puts the middle of a picture under lamps, and how far it shuts there. Middle grey is .18. These are
 // for a hall and a floodlit ring, where half of the picture is black. By day they made every place a stop and
 // a quarter too bright, and the shade grey: the day has its own in web/light/moods.ts.
 export const aim=[.43,.85]
 const irisShader=`
- uniform sampler2D glow,past,near;uniform float exposure,fixed_;uniform vec2 pace,face,aim;uniform vec3 spots[SPOTS];
+ uniform sampler2D glow,past,near;uniform float exposure,fixed_,level;uniform vec2 pace,face;uniform vec3 aim;uniform vec3 spots[SPOTS];
  void main(){
   float ask=1.;
   if(fixed_<.5){
    float sum=0.,all=0.;
    for(int i=0;i<7;i++)for(int j=0;j<5;j++){
     vec2 q=vec2(.14+.12*float(i),.16+.15*float(j)),d=(q-vec2(.5,.42))*vec2(1.7,1.5);
-    float l=dot(textureLod(glow,q,0.).rgb,vec3(.2126,.7152,.0722))*exposure,w=exp(-2.2*dot(d,d));
+    float l=dot(textureLod(glow,q,0.).rgb,vec3(.2126,.7152,.0722))*exposure,w=exp(-2.2*dot(d,d))*mix(1.,.12,smoothstep(level,level+.10,q.y));
     sum+=w*log(clamp(l,.004,.9));all+=w;
    }
-   // aim.x is where the middle of the picture shall lie, aim.y how far the lens shuts at most, see web/light/moods.ts.
-   ask=aim.x/exp(sum/all);ask=clamp(pow(ask,ask>1.?.72:.5),aim.y,2.4);
+   // aim.x is where the middle of the picture shall lie, aim.y how far the lens shuts at most, aim.z how far it opens, see web/light/moods.ts.
+   ask=aim.x/exp(sum/all);ask=clamp(pow(ask,ask>1.?.72:.5),aim.y,aim.z);
    // Somebody's face fills the picture. It gets at least the light of face.y, see web/faces/meter.ts.
    // Not at any price: four times the light made the lawn behind a dark face white.
    if(face.x>0.){
@@ -910,7 +911,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector3(0,0,1)},fill:{value:0},leaf:{value:0},toe:{value:0},stray:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55',KNEE:`vec2(${knee.join()})`})
  grade.vertexShader=openShader
  // Bytes are too coarse to creep towards a goal. There the iris answers at once.
- const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)},near:{value:null},face:{value:new T.Vector2()},aim:{value:new T.Vector2(...aim)},spots:{value:nobody().spots}},{ROOF:String(roof),WHOLE:float?'1.':'2.55',SPOTS:String(places)}),seen_=nobody()
+ const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},level:{value:2},pace:{value:new T.Vector2(1,1)},near:{value:null},face:{value:new T.Vector2()},aim:{value:new T.Vector3(...aim,2.4)},spots:{value:nobody().spots}},{ROOF:String(roof),WHOLE:float?'1.':'2.55',SPOTS:String(places)}),seen_=nobody()
  const opening=[0,1].map(()=>own(surface(T.NearestFilter,gl.getExtension('EXT_color_buffer_float')?T.FloatType:type))),cut={lens:undefined as T.Camera|undefined,fov:0,eye:new T.Matrix4()}
  let turned=0
  const finish=make(finishShader,{overlay:{value:0},single:{value:1}},{SHARP:rich?'.15':'.09'})
@@ -1077,7 +1078,8 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     const u=iris.uniforms,dt=shot.dt??0,from=opening[turned%2],to=opening[++turned%2]
     u.glow.value=source.texture;u.past.value=from.texture
     u.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
-    u.aim.value.fromArray((world.userData.mood as Mood|undefined)?.aim??aim)
+    {const mood=world.userData.mood as Mood|undefined;u.aim.value.set(...((mood?.aim??aim) as [number,number]),mood?.most??2.4)}
+    {const m=eye.matrixWorld.elements,up=-m[9];u.level.value=(world.userData.mood as Mood|undefined)?.blue?.5-.5*eye.projectionMatrix.elements[5]*up/Math.sqrt(Math.max(1e-4,1-up*up)):2}
     // In a studio the lens stays put, so that a black coat stays black.
     u.fixed_.value=Number(!!world.userData.studio)
     faceIn(world,eye,seen_);u.near.value=chain[Math.min(2,chain.length-1)].texture;u.face.value.set(seen_.much,seen_.floor);u.spots.value=seen_.spots

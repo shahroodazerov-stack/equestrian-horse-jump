@@ -7,7 +7,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
-import {floorAt,floorOf,inside} from '../../content/small'
+import {floorAt,floorOf,inside,roomAt} from '../../content/small'
 import {cast,type Person} from '../crowd'
 import {peopleAtHome} from '../home/people'
 import {entryOf} from '../arena/entry'
@@ -30,7 +30,7 @@ export function freeGround(c:Course,things:readonly Disc[]=[]){
  const line=(x:number,z:number,a:readonly number[],b:readonly number[])=>{const dx=b[0]-a[0],dz=-b[1]+a[1],t=clip(((x-a[0])*dx+(z+a[1])*dz)/(dx*dx+dz*dz||1));return hypot(x-a[0]-t*dx,z+a[1]-t*dz)}
  const f=floorOf(c)
  return (x:number,z:number,room=.45)=>{
-  if(abs(x)>f.half-.4||z>f.south-.6||z<.6-f.north)return -1
+  if(abs(x)>f.half-.4||z>f.south-.6||z<.6-f.north||f.outline&&roomAt(f,x,z)<1.4)return -1
   let way=99;for(let i=1;i<c.route.length;i++)way=min(way,line(x,z,c.route[i-1],c.route[i]))
   for(const g of c.g){
    const dx=x-g.p[0],dv=-z-g.p[1],along=dx*g.d[0]+dv*g.d[1],across=abs(dx*g.d[1]-dv*g.d[0])
@@ -54,7 +54,8 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  // Beside a fence, outside the wing. `u` runs along the fence, `v` with the horse.
  const jumps=c.g.map((g,i)=>({g,i})).filter(q=>q.g.k),at=(g:(typeof c.g)[number],u:number,v:number)=>[g.p[0]+u*g.d[1]+v*g.d[0],-(g.p[1]-u*g.d[0]+v*g.d[1])]
  let best=-1,crew:{g:(typeof c.g)[number],u:number,i:number}|undefined
- for(const {g,i} of jumps)for(const u of [-1,1])for(const far of [2.7,3.3]){
+ // In the narrow ring of Monaco only the place right beside a wing is out of the way.
+ for(const reach of [[2.7,3.3],[2.0,1.6]])if(!crew)for(const {g,i} of jumps)for(const u of [-1,1])for(const far of reach){
   const spots=[at(g,u*(g.w/2+far),-.75),at(g,u*(g.w/2+far),.75),at(g,u*(g.w/2+far+.9),0)],room=min(...spots.map(([x,z])=>free(x,z,.5)));if(room<3.4)continue
   const score=min(room,7)-.05*hypot(g.p[0]-gate,-g.p[1]-30)-.2*far;if(score>best){best=score;crew={g,u:u*(g.w/2+far),i}}
  }
@@ -66,11 +67,12 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
   if(sent>=2)break
   let top=-1,spot:number[]|undefined
   for(const u of [-1,1])for(const wide of [2.6,3.4,4.4])for(const v of [4.2,3,1.6,-2]){const [x,z]=at(g,u*(g.w/2+wide),g.l+v),room=free(x,z,.55);if(room<3.6||beside(x,z,12))continue;const score=min(room,6)-wide*.3+.3*v;if(score>top){top=score;spot=[x,z,atan2(g.p[0]-x,-g.p[1]-z)]}}
-  if(spot){out.push(worker(spot[0],spot[1],spot[2],'kneels','standing'+cast.lens[sent],cast.lens[sent],3.7+sent*1.9,{follow:1.2}));sent++}
+  if(spot){out.push(worker(spot[0],spot[1],spot[2],'kneels','standing'+cast.lens[sent],cast.lens[sent],3.7+sent*1.9,{follow:1.2,...(site!==undefined&&stops[site]?.hall?{cloth:sent?0x23262b:0x17181a}:{})}));sent++}
  }
  // The course builder where most of the course can be seen, on open ground.
- let view=-1,place:number[]|undefined
- for(let x=8-f.half;x<=f.half-8;x+=3)for(let z=13-f.north;z<=f.south-13;z+=3){const room=free(x,z,.9);if(room<4.6||beside(x,z,9))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}
+ // A real hall is full of fences: there it is the best of what is left.
+ let view=-1,place:number[]|undefined;const slim=f.half<25
+ for(const least of [4.6,3.2]){if(place)break;for(let x=(slim?2:8)-f.half;x<=f.half-(slim?2:8);x+=least>4?3:1.5)for(let z=13-f.north;z<=f.south-13;z+=least>4?3:1.5){const room=free(x,z,.9);if(room<least||beside(x,z,least>4?9:6))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}}
  if(place)out.push(worker(place[0],place[1],atan2(-place[0],-place[1]+4),'builder','job1',cast.official[0],5.2,{cloth:0x4a4f38}))
  // At a Grand Prix the crew stands ready at more than one fence, in twos and threes, and nearly every picture on
  // television has some of them in it: one looks along the fence, one has the hands behind the back, two talk.
@@ -178,7 +180,7 @@ export function kit(jobs:Guest[],c:Course|undefined,left:Left[]=[]){
  const rod=(colour:number,a:[number,number,number],b:[number,number,number],r:number,r2=r,n=7)=>{const A=new T.Vector3(a[2],a[1],a[0]),B=new T.Vector3(b[2],b[1],b[0]),d=B.clone().sub(A),g=new T.CylinderGeometry(r2,r,d.length(),n);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(Y,d.normalize()));g.translate((A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2);add(g,colour)}
  for(const p of jobs){
   frame.makeRotationY(p.yaw).setPosition(p.x,p.y,p.z)
-  if(p.job==='crew'){
+  if(p.job==='crew'&&p.has!=='seat'){
    for(const z of [-.17,.17]){rod(0x9aa0a4,[-.17,0,z],[.15,.37,z],.011,.011,5);rod(0x9aa0a4,[.17,0,z],[-.15,.37,z],.011,.011,5)}
    box(stop.trim,0,.375,0,.34,.022,.38)
    if(p.rail!==undefined){

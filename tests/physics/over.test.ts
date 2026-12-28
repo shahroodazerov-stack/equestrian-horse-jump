@@ -12,6 +12,7 @@ import {World} from '../../web/physics/world'
 import {Rails} from '../../web/rail-motion'
 import {Core} from '../../web/ride/core'
 import {Rider,skills} from '../../tools/riding/players'
+import {fieldCourses} from '../field-courses'
 // The last ride whose poles were counted beside the physics and not by it.
 const last=new WebAssembly.Module(readFileSync('public/ride25.wasm'))
 const module=new WebAssembly.Module(readFileSync('public/world.wasm'));setWorld(module)
@@ -26,7 +27,7 @@ const module=new WebAssembly.Module(readFileSync('public/world.wasm'));setWorld(
 let fell=0,rubbed=0,clean=0,ms=0,ticks=0
 for(let k=0;k<4;k++){
  // The ride of today with its own word for each rail taken out, and the poles' word put in.
- const c=raised(coursesAt(k+2)[k%3],140),sim=new Core(last,c,{traits:{...neutral},ground:{grip:1,deep:0},start:3,seed:k+1}),s=sim.state,who=new Rider(c,skills[k%2?'good':'beginner'],k+1),over=new Over(module,c),rails=new Rails(c,true)
+ const c=raised(fieldCourses(k+2)[k%3],140),sim=new Core(last,c,{traits:{...neutral},ground:{grip:1,deep:0},start:3,seed:k+1}),s=sim.state,who=new Rider(c,skills[k%2?'good':'beginner'],k+1),over=new Over(module,c),rails=new Rails(c,true)
  const said=new Map<number,number>(),jumped=new Set<number>(),touched=new Set<number>()
  while(!s[29]&&s[0]<120*c.limit*2.4){
   sim.step(who.ride(s),()=>{});const t=performance.now(),q=over.step(s);ms+=performance.now()-t;ticks++
@@ -53,7 +54,7 @@ assert.ok(fell>3&&rubbed>3&&clean>3)
 {
  const file=new WebAssembly.Module(readFileSync('public/ride26.wasm'));let down=0,up=0
  for(const k of [4,5,9,10,13,15]){
-  const c=raised(coursesAt(k)[k%3],145),sim=new Core(file,c,{traits:{...neutral},ground:{grip:1,deep:0},start:3,seed:k+1}),s=sim.state,who=new Rider(c,skills[k%2?'near':'beginner'],k+1),rails=new Rails(c,true),seen=new Set<number>(),built=new Set<number>()
+  const c=raised(fieldCourses(k)[k%3],145),sim=new Core(file,c,{traits:{...neutral},ground:{grip:1,deep:0},start:3,seed:k+1}),s=sim.state,who=new Rider(c,skills[k%2?'near':'beginner'],k+1),rails=new Rails(c,true),seen=new Set<number>(),built=new Set<number>()
   while(!s[29]&&s[0]<120*c.limit*2.4){
    const was=s.slice(64,64+c.g.length);sim.step(who.ride(s),()=>{});rails.step(s)
    c.g.forEach((g,i)=>{if(g.k!==1)return;if(was[i]&&!s[64+i])built.add(i);if(s[19]>=0&&Math.hypot(s[1]-g.p[0],s[2]-g.p[1])<1.5)seen.add(i)})

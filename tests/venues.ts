@@ -3,13 +3,14 @@
 // bad vertex is enough to spread a black patch through the lens blur.
 // 1/8 to 8/8 build an eighth of the places each.
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import * as T from 'three'
 import {backlot} from './rig-canvas'
 import {visit,coursesAt,stops} from '../content/circuit'
 import {dressage,xc,ring} from '../content/courses'
 import {loadSkies} from '../web/sky-atlas'
 await Promise.all([backlot(),loadSkies()])
-const {venue}=await import('../web/venue')
+const {venue}=await import('../web/venue'),surveyed=new Set(Object.keys(JSON.parse(readFileSync('public/land/land.json','utf8'))))
 const places=[...stops.map(({sand},site)=>visit(coursesAt(site)[3],site,0,sand)),{...visit(coursesAt(0)[3],0,0,false),night:true},dressage('test','Test'),xc]
 const [part,parts]=(process.argv[2]??'1/1').split('/').map(Number)
 for(const [i,c] of places.entries())if(i%parts===part-1)for(const [low,rich] of [[true,false],[false,true]] as const){
@@ -32,7 +33,9 @@ for(const [i,c] of places.entries())if(i%parts===part-1)for(const [low,rich] of 
   seen.add(g)
   const {position,normal}=g.attributes
   const copies=o instanceof T.InstancedMesh?o.count:(g as T.InstancedBufferGeometry).isInstancedBufferGeometry?(g as T.InstancedBufferGeometry).instanceCount:1
-  if(!listed)triangles+=(g.index?.count??position.count)/3*copies
+  // A place with hills of its own that were surveyed never builds the drawn ones (web/venue/heaven.ts). Here it has no pictures and falls back on them.
+  const spare=surveyed.has(stops[i]?.place??'')&&/^Distant ridge|^Lower mountain/.test(o.name)
+  if(!listed&&!spare)triangles+=(g.index?.count??position.count)/3*copies
   for(const [name,a] of Object.entries(g.attributes))assert((a.array as Float32Array).every(Number.isFinite),where+' '+name)
   if(g.index)for(let k=0;k<g.index.count;k++)assert(g.index.getX(k)<position.count,where+' index')
   // A zero normal has no direction to light.
@@ -46,7 +49,7 @@ for(const [i,c] of places.entries())if(i%parts===part-1)for(const [low,rich] of 
   }
  })
  // All that is built, not what one picture draws: that is counted below. The derby of Calgary has 14 fences and 2.02 million.
- assert(people>400&&meshes>100&&triangles<2.05e6)
+ assert(people>(stops[i]?.real?150:400)&&meshes>100&&triangles<2.05e6)
  // What one picture draws of all this, with the figures it has chosen: from a saddle in the middle, all round,
  // and from twelve metres before whoever sits nearest on that side.
  const s=new Float32Array(200),eye=new T.PerspectiveCamera(50,16/9,.1,3000),frustum=new T.Frustum(),card={shadowMap:{enabled:false},getRenderTarget:()=>({height:1440}),initTexture(){},copyTextureToTexture(){}};s[19]=-1;s[4]=6;s[24]=2;[s[1],s[2]]=c.route[0];update(s)

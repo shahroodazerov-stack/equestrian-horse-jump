@@ -1,7 +1,6 @@
 import {mastShade,bankHeight,daylightAxis} from '../web/mast'
-import {arenaLight,pressLip,pavilionShadow} from '../web/arena-light'
+import {arenaLight} from '../web/arena-light'
 import {spill} from '../web/floodlights'
-import {BoxGeometry,Vector3} from 'three'
 import {backlitGrass,coverMap,coveredFloor,tipLight} from '../web/cover'
 import {stops} from '../content/circuit'
 import assert from 'node:assert/strict'
@@ -20,17 +19,8 @@ for(const [site,place] of stops.entries()){
   assert(Math.abs(projected-Math.min(1,Math.max(0,(1-light)*1.94)))<=.5/255+1e-8)
   lo=Math.min(lo,projected);hi=Math.max(hi,projected)
  }
- assert(lo===0&&(hi>.2||site>9&&hi===0))
- if(!site){
-  // In the afternoon the shade of the east roof ends 30 metres from the middle.
-  const row=Math.floor(47*height/120),shaded=31
-  const trace=[14,20,27,shaded].map(x=>pixels[row*width+Math.floor((x+45)*width/90)])
-  assert.deepEqual(trace.slice(0,3),[0,0,0])
-  assert.ok(trace[3]>245)
-  const sun=daylightAxis(0),helmet=shaded-2.5*sun.x/sun.y
-  const raised=Math.floor((47-2.5*sun.z/sun.y)*height/120)
-  assert(pixels[raised*width+Math.floor((helmet+45)*width/90)]<35)
- }
+ // A place in its real size has the masts that really stand there, or none.
+ assert(lo===0&&(hi>.2||(site>9||place.real)&&hi===0))
  console.log(place.city,'cover range',lo,hi)
 }
 
@@ -41,7 +31,7 @@ for(const [i,venue] of stops.entries()){
  const shadow=mastShade(i,false)
  const axis=daylightAxis(i)
  const x=axis.x>0?50:-50,z=axis.z>0?57:-57
- if(['hall','glass','crescent'].includes(venue.scene)){
+ if(venue.real||['hall','glass','crescent'].includes(venue.scene)){
   assert.equal(shadow(0,0),0)
   continue
  }
@@ -60,66 +50,10 @@ for(const [i,venue] of stops.entries()){
  console.log(venue.city,hits,'central lamps project inside')
 }
 
-// Include the texture filtering the rider and ground actually share.
-// Interpolate the two nearest texel centres along each world axis.
-{
- const {width,height,pixels}=coverMap(0,false)
- const opacity=(x:number,z:number)=>{
-  const u=width*(.5+x/90)-.5,v=height*(.5+z/120)-.5
-  const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j
-  const row=(n:number)=>(pixels[n*width+i]*(1-a)+pixels[n*width+i+1]*a)/255
-  return row(j)*(1-b)+row(j+1)*b
- }
- // Project the actual front fascia through the side-three stand
- // transform, including its thickness and offset along the rail.
- const {span,rise,depth,centre,height:h,setback}=pressLip
- const lip=new BoxGeometry(span,rise,depth).translate(centre,h,-setback)
- lip.rotateY(3*Math.PI/2).translate(45,0,0)
- const p=lip.attributes.position,ray=daylightAxis(0),q=new Vector3()
- let front=Infinity,start=Infinity,end=-Infinity
- for(let j=0;j<p.count;j++){
-  q.fromBufferAttribute(p,j).addScaledVector(ray,-p.getY(j)/ray.y)
-  front=Math.min(front,q.x);start=Math.min(start,q.z);end=Math.max(end,q.z)
- }
- lip.dispose()
- assert.ok(Math.abs(front-pavilionShadow.front)<1e-5)
- assert.ok(Math.abs(start-pavilionShadow.start)<1e-5&&Math.abs(end-pavilionShadow.end)<1e-5)
- assert.ok(front>29&&front<31&&start< -18&&end>38)
- let longest=0,shortest=1
- // The lower the sun, the wider the soft edge. Measure it in its own width.
- function edge(soft:number,sample:(offset:number)=>number){
-  const reach=1.45*soft
-  let span=0,prev=0
-  for(let i=-Math.ceil(reach*100);i<=reach*100;i++){
-   const a=sample(.01*i)
-   assert.ok(a>=prev-1e-7)
-   if(a>=.1&&a<=.9)span+=.01
-   prev=a
-  }
-  assert.ok(sample(-reach)===0&&sample(reach)>.98)
-  assert.ok(Math.abs(sample(0)-.495)<.025)
-  longest=Math.max(longest,span/soft);shortest=Math.min(shortest,span/soft)
- }
- for(let z=start+1;z<end-1;z+=.25)edge(pavilionShadow.across,d=>opacity(front+d,z))
- for(let x=44.1;x<44.9;x+=.1){
-  edge(pavilionShadow.along,d=>opacity(x,start+d))
-  edge(pavilionShadow.along,d=>opacity(x,end-d))
- }
- const night=arenaLight(0,true)
- for(const z of [start,0,end]){
-  for(const x of [0,34.9,front,44.5])assert.equal(night(x,z),spill(x,z))
-  if(z)assert.ok(Math.abs(opacity(front,z)-.2475)<.025)
- }
- console.log('Projected east pavilion, metres',{front,start,end})
- console.log('Filtered 10–90 percent penumbra, of its half width',shortest,longest)
- assert.ok(shortest>=.95&&longest<=1.36)
- for(const sand of [false,true]){
-  const [r,g,b]=coveredFloor(sand)
-  assert.ok(r>.28&&r<g&&g<.55&&g<b&&b<1)
- }
+for(const sand of [false,true]){
+ const [r,g,b]=coveredFloor(sand)
+ assert.ok(r>.28&&r<g&&g<.55&&g<b&&b<1)
 }
-
-
 // The sun slope can be zero in a hall. For every outdoor inclination
 // verify the angular response and bound the direct RGB multiplier.
 for(let site=0;site<stops.length;site++){

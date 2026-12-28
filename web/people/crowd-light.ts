@@ -144,7 +144,7 @@ export function openness(sc:T.Object3D,people:Guest[],rain=false,even=false,side
 // side too: that of the sun, or of the lamps that hang along one half of a hall.
 // Without it everybody is as flat as cut paper.
 export const crowdLight=`
- uniform vec3 seatGlow,ringGlow;uniform float beamed,ringed,opened;
+ uniform vec3 seatGlow,ringGlow;uniform float beamed,ringed,opened,lidded;
  varying vec4 around; // sky above, neighbours, height on the body, distance
  // How far a figure reaches out in front of itself. Cards are flat and have nothing there.
  float ahead_=0.;
@@ -161,6 +161,8 @@ export const crowdLight=`
   // Behind a rope in a park the whole meadow shines from below and half the sky from behind: whoever has the sun at the
   // back is still as bright as the grass he stands on.
   ambient*=mix(1.45-.25*up_,1.,ringed);ambient+=ambient*seatGlow*deep*.55;
+  // Measured on photographs of real rings: with the sun outside, whoever sits under a roof has a fifth to an eighth of the light of those before it.
+  ambient*=1.-lidded*(1.-smoothstep(.06,.62,around.x));
   // A roof over a stand has one open side, and that is where everybody looks. The sunlit ring and the low sky stand in
   // it, so faces, shirt fronts and hands have light while backs, laps and the gaps between two people have none. In
   // photographs of such stands the first rows have most of it, every tenth thing is as bright as the ground outside, and half of them lie in the dark.
@@ -185,7 +187,9 @@ export const shadeOf=(phase:number)=>.86+.17*part(phase*3.77)
 // How strongly the ring lights the people around it, as a share of the sky.
 export function ringLight(sand:boolean,sunny:boolean,night:boolean){
  const k=sunny?1:night?.55:.4
- return sand?new T.Vector3(.92*k,.78*k,.60*k):new T.Vector3(.62*k,.63*k,.46*k)
+ // Beside grass the camera is set by white shirts: measured on photographs of six rings they are white under every roof, never the colour of the lawn, and
+ // faces are half as red again as green.
+ return sand?new T.Vector3(.92*k,.78*k,.60*k):new T.Vector3(.64*k,.60*k,.60*k)
 }
 // The sun sees the same pictures, so everybody throws a shadow on whoever sits
 // behind. The picture stands a little further from the sun than its owner.
