@@ -9,7 +9,7 @@ import {Tiers,alu,black,galv} from './real/tiers'
 import {paint} from './surfaces'
 
 const {PI,abs,asin,floor,hypot,max,min,round}=Math
-const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0xb0733f,BEAM=0xa8622c,NIGHT=0x1c2226
+const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0x9c7d5b,BEAM=0x8a694c,NIGHT=0x1c2226
 export const levels={walk:1.28,first:1.72,rise:.335,tread:.82,rows:8,terrace:4.45,balcony:8.86,eave:13.55} as const
 const {walk:W,first:Y0,rise,tread,rows,terrace:F,balcony:U,eave:R}=levels
 const bay=7.04,half=38.7,back=-20.7
@@ -47,22 +47,24 @@ export function grandstand(stage:Stage,cloth:Cloths){
   const wall=(p:number,q:number)=>{tint(1.42+.07*r());b.quad(white,[p,F,z],[q,F,z],[q,top,z],[p,top,z],[1,0,0]);b.hue=undefined}
   for(const [p,q] of [[-37,-31.2],[-29.6,-24],[-22.6,-17],[-15.8,-10.8],[-9.6,-5.4]] as const)glaze(p,q);for(const [p,q] of [[-31.2,-29.6],[-24,-22.6],[-17,-15.8],[-10.8,-9.6],[-5.4,-3.3]] as const)wall(p,q);b.quad(paint('render',0x14181a),[-3.3,F,z-2.6],[3.3,F,z-2.6],[3.3,top,z-2.6],[-3.3,top,z-2.6]);for(const s of [-1,1])b.quad(white,...(s<0?[[-3.3,F,z],[-3.3,F,z-2.6],[-3.3,top,z-2.6],[-3.3,top,z]]:[[3.3,F,z-2.6],[3.3,F,z],[3.3,top,z],[3.3,top,z-2.6]]) as [P3,P3,P3,P3])
   b.slab(galv(),-1.4,(F+top)/2-.2,z-2.2,.12,3.4,.3,'');b.slab(galv(),1.2,(F+top)/2-.2,z-2.2,.12,3.4,.3,'')
-  const slits=[8.6,10.0,11.3,13.6,15.0,16.3,19.4,20.8,22.1,24.4,25.8,27.1,29.6,31.0,32.4];let p=3.3;for(const s of slits){wall(p,s-.27);tint(.8+.4*r());b.quad(pane,[s-.27,F+.05,z-.12],[s+.27,F+.05,z-.12],[s+.27,top,z-.12],[s-.27,top,z-.12],[0,1,0]);b.hue=undefined;for(const q of [-1,1])b.quad(dark,...(q<0?[[s-.27,F,z],[s-.27,F,z-.12],[s-.27,top,z-.12],[s-.27,top,z]]:[[s+.27,F,z-.12],[s+.27,F,z],[s+.27,top,z],[s+.27,top,z-.12]]) as [P3,P3,P3,P3]);p=s+.27}wall(p,half)}
+  const slits=[8.6,10.0,11.3,13.6,15.0,16.3,19.4,20.8,22.1,24.4,25.8,27.1,29.6,31.0,32.4];let p=3.3;for(const s of slits){wall(p,s-.27);b.hue=[2.6+2.6*r(),2.2+1.8*r(),1.6+1.2*r()];b.quad(pane,[s-.27,F+.05,z-.12],[s+.27,F+.05,z-.12],[s+.27,top,z-.12],[s-.27,top,z-.12],[0,1,0]);b.hue=undefined;for(const q of [-1,1])b.quad(dark,...(q<0?[[s-.27,F,z],[s-.27,F,z-.12],[s-.27,top,z-.12],[s-.27,top,z]]:[[s+.27,F,z-.12],[s+.27,F,z],[s+.27,top,z],[s+.27,top,z-.12]]) as [P3,P3,P3,P3]);p=s+.27}wall(p,half)}
  // ---- black columns, the balcony on them with a pale edge of steel, and the rooms behind it
  const N=round(2*half/bay),X=(i:number)=>-bay*N/2+bay*i
  for(let i=0;i<=N;i++){b.pipe(dark,[[X(i),F,-10.5],[X(i),U-.7,-10.5]],.15,low?6:12);b.pipe(dark,[[X(i),U,-10.9],[X(i),R+.2,-10.9]],.12,low?5:10)}
  b.quad(soffit,[-half,U-.72,-12.6],[half,U-.72,-12.6],[half,U-.72,-8.7],[-half,U-.72,-8.7],[1,0,0]);if(!low)for(let z=-12.4;z<-8.8;z+=.32)b.slab(soffit,0,U-.74,z,2*half,.045,.10,'tlr',[1,0,0])
  b.quad(paint('zinc',0x9aa1a5),[-half,U-.74,-8.68],[half,U-.74,-8.68],[half,U-.20,-8.68],[-half,U-.20,-8.68],[1,0,0]);b.slab(dark,0,U-.10,-8.72,2*half,.22,.14,'k',[1,0,0]);b.quad(paint('timber',0x5b5650),[-half,U,-8.7],[half,U,-8.7],[half,U,-11.4],[-half,U,-11.4],[1,0,0])
  rail([-half+.05,U,-8.72],[half-.05,U,-8.72],1.16,.105);for(const s of [-1,1])rail([s*(half-.04),U,-8.76],[s*(half-.04),U,-11.3],1.16)
- for(let i=0,x=-half+.5;x<half-6;i++){const w=low?25.6:12.8,e=min(half-.3,x+w-.05);hang([x,U-.02,-8.64],[e,U-.02,-8.64],1.05,'terrace',i*12.8);x+=w}
+ // One looks between the bars at those who sit up there. Only the first bay on the left has the name of the house on it.
+ hang([-half+.6,U-.02,-8.64],[-half+7.0,U-.02,-8.64],1.0,'terrace',0)
  if(!low)for(let x=-half+1.4;x<half-1;x+=2.35)b.slab(paint('fibre',0xe9ecec),x,U-.77,-9.9+(floor(x)%2?1.2:-.5),.16,.05,.16,'t')
- {const z=-11.4,pane=paint('glass',0x37454c),y1=U+3.5;for(let i=0;i<N;i++){const p=X(i)+.12,q=X(i+1)-.12,cut=[0,.265,.5,.735,1];for(let k=0;k<4;k++){const u=p+(q-p)*cut[k],v=p+(q-p)*cut[k+1];tint(through());b.quad(pane,[u+.05,U+.06,z],[v-.05,U+.06,z],[v-.05,y1,z],[u+.05,y1,z],[1,0,0]);b.hue=undefined;b.slab(dark,u,U+1.75,z+.04,k?.08:.2,3.5,.1,'tb')
+ {const z=-11.4,pane=paint('glass',0x37454c),day=paint('glass',0x5d6664),y1=U+3.5;for(let i=0;i<N;i++){const p=X(i)+.12,q=X(i+1)-.12,cut=[0,.265,.5,.735,1];for(let k=0;k<4;k++){const u=p+(q-p)*cut[k],v=p+(q-p)*cut[k+1],e=U+.9+1.1*r();if(r()<.52){// This room has windows on its other side: the wood below, and over it the white sky.
+     const g=.62+.5*r();b.hue=[g*.72,g*.86,g*.62];b.quad(day,[u+.05,U+.06,z],[v-.05,U+.06,z],[v-.05,e,z],[u+.05,e,z],[1,0,0]);b.hue=[g*2.1,g*2.2,g*2.25];b.quad(day,[u+.05,e,z],[v-.05,e,z],[v-.05,y1,z],[u+.05,y1,z],[1,0,0])}else{tint(through());b.quad(pane,[u+.05,U+.06,z],[v-.05,U+.06,z],[v-.05,y1,z],[u+.05,y1,z],[1,0,0])}b.hue=undefined;b.slab(dark,u,U+1.75,z+.04,k?.08:.2,3.5,.1,'tb')
      // Curtains hang behind the outer panes, drawn a little or not at all.
      if((k===0||k===3)&&r()<.7&&!low){const c=paint('canvas',0x8f8878),m=5;for(let j=0;j<m;j++){const w0=u+.1+(v-u-.2)*j/m*(.6+.3*r());tint(.55+.3*(j%2));b.quad(c,[w0,U+.1,z+.012],[w0+.20,U+.1,z+.012],[w0+.20,y1-.06,z+.012],[w0,y1-.06,z+.012],[0,1,0])}b.hue=undefined}}
    b.slab(dark,(p+q)/2,U+2.72,z+.04,q-p,.08,.09,'lr',[1,0,0]);b.slab(dark,(p+q)/2,y1+.03,z+.05,q-p,.12,.12,'lr',[1,0,0])
    // Boards stained nearly black run from there up to the roof.
    const n=low?2:7,h=(R+.15-y1-.06)/n;for(let j=0;j<n;j++){tint(.72+.5*r());b.quad(boards,[p-.12,y1+.06+h*j+.008,z+.02],[q+.12,y1+.06+h*j+.008,z+.02],[q+.12,y1+.06+h*(j+1)-.008,z+.02],[p-.12,y1+.06+h*(j+1)-.008,z+.02],[1,0,0])}b.hue=undefined}
-  for(let i=0;i<(low?44:210);i++){const x=-half+.8+(2*half-1.6)*r();t.person(x,U,-8.72-.42-(r()<.72?.25*r():1.6*r()),r()<.25)}
+  for(let i=0;i<(low?34:130);i++){const x=-half+.8+(2*half-1.6)*r();t.person(x,U,-8.72-.42-(r()<.72?.25*r():1.6*r()),r()<.25)}
   for(let i=0;i<(low?5:16);i++){const x=-half+3+(2*half-6)*(i+.5)/(low?5:16);b.slab(paint('fibre',0xf0efea),x,U+1.0,-9.35,.7,.04,.6,'');b.slab(dark,x,U+.5,-9.35,.06,1,.06,'tb')}
  }
  // ---- the roof: pine boards underneath, a beam over every column that grows thinner towards its cut end, a pale edge, black felt
@@ -101,5 +103,5 @@ export function grandstand(stage:Stage,cloth:Cloths){
  b.quad(boards,[half,0,back],[-half,0,back],[-half,R+.2,back],[half,R+.2,back],[1,0,0]);b.quad(white,[-half,0,-12.62],[half,0,-12.62],[half,F,-12.62],[-half,F,-12.62],[1,0,0])
  void alu
  // Under the balcony it is always dusk, and under the roof the light comes in from the ring.
- t.end((x,y,z,nx,ny)=>{void x;void nx;if(z>-1.7)return y>R-.2?.62:1;const deep=max(0,min(1,(-z-1.7)/9.5));if(y>U-.9&&y<R+.2)return .66-.34*deep+(ny<-.5?-.06:0);if(y>=F-.3&&z<-8)return max(.34,.62-.28*min(1,(-8-z)/4.5));return y>W-.1?.86-.22*deep:.9})
+ t.end((x,y,z,nx,ny)=>{void x;void nx;if(z>-1.7)return y>R-.2?.62:1;const deep=max(0,min(1,(-z-1.7)/9.5));if(y>U-.9&&y<R+.2)return .80-.26*deep+(ny<-.5?-.04:0);if(y>=F-.3&&z<-8)return 1-.10*min(1,(-8-z)/4.5);return y>W-.1?.86-.22*deep:.9})
 }

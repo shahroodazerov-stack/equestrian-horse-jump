@@ -3,6 +3,7 @@
 // the pool of the swimmers behind the far end, two screens on towers, and beyond them the lawn, the water and the
 // palace a long way off. All of it was taken down that autumn. Our own signs hang where those of the Games hung.
 // Measures and sources: arenas/real/versailles in the project files.
+import {atWork} from './real/at-work'
 import * as T from 'three'
 import {group,rand} from '../mesh'
 import {Body,type P3} from './body'
@@ -161,8 +162,7 @@ function* whole({sc,root,site,floor:ring,low,guests}:Stage,stage:Stage):Generato
  }
  // ---- along the rail: photographers on stools, loudspeakers, the crew that rakes and carries, a camera on wheels
  {
-  for(let i=0;i<(low?14:52);i++){const s=rail.length*r(),[x,z]=rail.at(s,1.3+1.5*r());if(z>54&&abs(x-ring.gate)<8)continue;const {yaw}=rail.way(s),k=r();if(k<.62)person(x,0,z,r()<.35,yaw+PI+(r()-.5)*.8);else if(k<.86)b.slab(black(),x,.36,z,.55,.72,.5,'b');else b.slab(paint('fibre',[0x2b2d30,0xd9d8d2,0x1b7f8e][floor(r()*3)]),x,.2,z,.9,.4,.55,'b')}
-  for(const [x,z] of [[-40.4,-8],[40.4,22],[-12,61.6]] as const){const y=.1;b.pipe(black(),[[x,y,z],[x,y+1.5,z]],.05,6);b.slab(black(),x,y+1.75,z,.36,.4,.8);person(x+(x>0?.9:-.9),0,z,false,x>0?-PI/2:x<-30?PI/2:PI)}
+  for(let i=0;i<(low?10:34);i++){const s=rail.length*r(),[x,z]=rail.at(s,1.3+1.5*r());if(z>54&&abs(x-ring.gate)<8)continue;const {yaw}=rail.way(s),k=r();if(k<.62)person(x,0,z,r()<.35,yaw+PI+(r()-.5)*.8);else if(k<.86)b.slab(black(),x,.36,z,.55,.72,.5,'b');else b.slab(paint('fibre',[0x2b2d30,0xd9d8d2,0x1b7f8e][floor(r()*3)]),x,.2,z,.9,.4,.55,'b')}
   // The green masts of the park, with four lamps each.
   for(const [x,z] of [[-62,-66],[63,-60],[-66,8],[67,4]]){const y=rise(x,z),m=paint('steel',0x3e5a4a);b.pipe(m,[[x,y,z],[x,y+15,z]],.12,low?5:8,.07);for(const a of [0,1.57,3.14,4.71])b.slab(m,x+.55*cos(a),y+14.9,z+.55*sin(a),.5,.22,.5)}
   // A fence of split chestnut keeps the people off the lawn.
@@ -170,6 +170,7 @@ function* whole({sc,root,site,floor:ring,low,guests}:Stage,stage:Stage):Generato
  }
  yield
  behind(sc)
+ built.things=[...(built.things??[]),...atWork(stage,b,r)]
  const frame=group(root);b.into(frame);settle(frame,{cell:70})
  cloth.into(group(sc));print.into(group(sc),'Flags of the nations')
  return built

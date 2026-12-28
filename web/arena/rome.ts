@@ -16,6 +16,7 @@ import {Print,type Work} from './parts'
 import type {Setting} from './places'
 import {Leaves} from './planters-leaves'
 import {ballPost,crossRail,ironRail,steps,sweep,walk} from './real/terrace'
+import {atWork} from './real/at-work'
 import type {Built,Stage} from './real/stage'
 import {at,behind,box,ground,marks,outer,rise,seat,tier,top,trees,upper} from './rome-ground'
 import {clockHouse,raffaello} from './rome-houses'
@@ -49,8 +50,8 @@ function banners(b:Body,print:Print,r:()=>number,low:boolean){
   for(let k=0;k<n;k++){const a=k/n,c=(k+1)/n;print.quad(P(a,0),P(c,0),P(c,1),P(a,1),f,[a,c]);print.quad(P(c,0),P(a,0),P(a,1),P(c,1),f,[c,a])}
  }
 }
-function* whole({sc,root,site,floor:ring,low,guests}:Stage):Generator<undefined,Built,undefined>{
- live(site,low)
+function* whole(stage:Stage):Generator<undefined,Built,undefined>{
+ const {sc,root,site,floor:ring,low,guests}=stage;live(site,low)
  const r=rand(4201),b=new Body(),l=new Leaves(low,41,low?.3:.62),print=new Print(1024,1024),glass=group(root),rooms=group(root),rail=walk(ring.outline!,true),L=rail.length,gateFrom=L-8-2.4,gateTo=L-8+2.6
  const person=(x:number,y:number,z:number,sit:boolean,yaw:number,role?:Role)=>{guests.push({x,y,z,yaw,size:.93+.13*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.16-.28*r(),row:0,seated:sit,...(role?{role}:{})})}
  const kit:Kit={b,l,glass,low,r,person},work:Work={b,glass,rooms,print,low,r,open:()=>1,seats:[],person:()=>{}}
@@ -131,12 +132,13 @@ function* whole({sc,root,site,floor:ring,low,guests}:Stage):Generator<undefined,
  yield
  clockHouse(work,low);yield
  raffaello(work,low);yield
+ const things=atWork(stage,b,r)
  const frame=group(root);b.into(frame);settle(frame,{cell:70})
  yield
  glazing(sc,rooms,false,false,'Windows of the houses');glazing(sc,glass,false,false,'Glass of the judges',true);root.remove(glass,rooms)
  if(l.tris){const m=l.build();m.name='Flowers of the show';m.castShadow=false;sc.add(m)}
  print.into(group(sc),'Flags of the nations')
- built.things=[];return built
+ built.things=things;return built
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The road and the walk to the lake lie in the survey. Everything inside the box is planted and built here.

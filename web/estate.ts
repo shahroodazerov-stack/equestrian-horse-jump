@@ -454,11 +454,11 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
  const sky=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,hills=(sc.getObjectByName('Surveyed horizon') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms
  const time={value:0},deep=new T.Color(region.deep??0x0d2a33),shallow=new T.Color(region.shallow??0x3c6a5c),fog=sc.fog as T.FogExp2|null
  const m=new T.ShaderMaterial({name:'Water',side:T.DoubleSide,defines:{...(sky?.plate?{SKY:''}:{}),...(hills?.map?{HILLS:''}:{}),...(city?{CITY:''}:{})},
-  uniforms:{...(city?{city:{value:city.mirror},dark:{value:night?1:0}}:{}),plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},relief:sky?.relief??{value:1},tint:sky?.tint??{value:V(1,1,1)},key:hills?.key??{value:V(3,3,3)},fill:hills?.fill??{value:1},hillMap:hills?.map??{value:null},hillSpan:hills?.span??{value:new T.Vector2(0,1)},
+  uniforms:{...(city?{city:{value:city.mirror},dark:{value:night?1:0}}:{}),plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},relief:sky?.relief??{value:1},tint:sky?.tint??{value:V(1,1,1)},most:sky?.most??{value:1e3},key:hills?.key??{value:V(3,3,3)},fill:hills?.fill??{value:1},hillMap:hills?.map??{value:null},hillSpan:hills?.span??{value:new T.Vector2(0,1)},
    sun:{value:sun},shade:{value:shade},half_:{value:H},time,deep:{value:deep},shallow:{value:shallow},surf:{value:region.surf??0},chop:{value:region.chop??.5},air:{value:fog?.color??new T.Color(.6,.7,.8)},wood:{value:new T.Color(.035,.05,.02)}},
   // The far edge is lifted to the eye, so that the water meets the sky.
   vertexShader:'varying vec3 at3;void main(){vec4 w=modelMatrix*vec4(position,1.);if(max(abs(w.x),abs(w.z))>1690.)w.y=max(w.y,cameraPosition.y-.7);at3=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:`varying vec3 at3;uniform sampler2D plate,shade,hillMap;uniform float azimuth,bias,gain,relief,half_,time,surf,chop,fill;uniform vec2 hillSpan;uniform vec3 sun,tint,deep,shallow,air,key,wood;
+  fragmentShader:`varying vec3 at3;uniform sampler2D plate,shade,hillMap;uniform float azimuth,bias,gain,relief,most,half_,time,surf,chop,fill;uniform vec2 hillSpan;uniform vec3 sun,tint,deep,shallow,air,key,wood;
    ${common}
    #ifdef CITY
    uniform sampler2D city;uniform float dark;
@@ -466,7 +466,9 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
    vec3 heavens(vec3 d){
     #ifdef SKY
     float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.),e=t/(bias*(1.-t)+1.),u=fract((atan(d.z,d.x)-azimuth)/6.2831853);
-    vec3 x=min(pow(textureLod(plate,vec2(u,max(.004,e)),0.).rgb,vec3(2.2)),.9975);x/=1.-x;return x*gain*pow(clamp(dot(x,vec3(.2126,.7152,.0722))*3.14159,.05,60.),relief-1.);
+    vec3 x=min(pow(textureLod(plate,vec2(u,max(.004,e)),0.).rgb,vec3(2.2)),.9975);x/=1.-x;x*=gain*pow(clamp(dot(x,vec3(.2126,.7152,.0722))*3.14159,.05,60.),relief-1.);
+    // The lens holds the bright cloud round the sun back (web/photo-sky.ts), and so the water must not show it lighter than it is.
+    float y_=dot(x,vec3(.2126,.7152,.0722))/most;return x/sqrt(1.+y_*y_);
     #else
     return air;
     #endif
@@ -485,7 +487,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     float roll=reach*.42+time*.9+2.2*noise(q*.03)+.7*noise(q*.11);if(surf>0.)s+=normalize(vec2(dFdx(reach),dFdy(reach))+1e-5)*0.;
     vec3 n=normalize(vec3(-s.x,1.,-s.y));float c=clamp(-dot(eye,n),.02,1.);
     // Waves too small to resolve still tip the surface towards the eye.
-    float all_=sqrt(lost+.0012+.021*chop*chop*(surf>0.?1.:.35)),spread_=sqrt(lost)+.012;vec3 r=reflect(eye,n);r.y=abs(r.y)+all_*1.1;r=normalize(r);
+    float all_=sqrt(lost+.0012+.021*chop*chop*(surf>0.?1.:.35))${region.surf?'':'*(.62+1.05*(.6*noise(q*vec2(.004,.021)+time*.004)+.4*noise(q*vec2(.017,.083)-time*.01)))'},spread_=sqrt(lost)+.012;vec3 r=reflect(eye,n);r.y=abs(r.y)+all_*1.1;r=normalize(r);
     float f=.02+.98*pow(1.-c,5.*exp(-2.69*all_))/(1.+22.7*pow(all_,1.5));
     vec3 sky_=heavens(r);
     #ifdef HILLS
@@ -503,11 +505,11 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
      sky_=mix(sky_*(1.-c_.a)+c_.rgb*(key*.45+fill)*.75,sky_+night_*broken+vec3(.030,.018,.011)*exp(-e0*9.),dark);}
     #endif
     // What stands on the bank is seen again in the water below it.
-    {vec2 dir=normalize(r.xz);float slope=max(.004,r.y/length(r.xz)),step_=3.2,hit=0.,hh=0.;vec2 a=q;
+    {vec2 dir=normalize(r.xz);float slope=max(.004,r.y/length(r.xz)),step_=3.2,hit=0.,hh=0.,far=.06;vec2 a=q;
      for(int i=0;i<26;i++){a+=dir*step_;float up=length(a-q)*slope;vec2 w=a/(2.*half_)+.5;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)break;float t=textureLod(shade,w,0.).g;t=t*t*90.${region.quay===undefined?'':`*step(${region.quay.toFixed(2)},a.y)`};if(t>up+.3){hit=smoothstep(0.,2.5,t-up);hh=up/t;break;}step_*=1.13;}
      ${region.canal?`// The clipped walls along the canal: first the one that looks over the basin, then those beside the water.
-     if(hit<.5&&dir.y<0.){vec4 w_=vec4(${region.canal.walls.map(v=>v.toFixed(1)).join(',')});float t=(q.y-w_.z)/-dir.y,x_=q.x+dir.x*max(t,0.);if(t<0.||x_>w_.x&&x_<w_.y)t=((dir.x<0.?w_.x:w_.y)-q.x)/(abs(dir.x)<1e-4?1e-4:dir.x);float up=t*max(.004,slope-all_*.8),top=w_.w*(.93+.14*noise(vec2(x_*.13,t*.05)));if(t>0.&&top>up){hit=.85*smoothstep(0.,7.,top-up);hh=up/top;a=q+dir*t;}}`:''}
-     float side=.5+.5*dot(-normalize(vec2(dir)),normalize(sun.xz+1e-4));vec3 bank=wood*(key*.3183*(.16+.5*side)+fill*.3)*(.7+.6*noise(a*.9));sky_=mix(sky_,mix(bank,air,.06),hit*.92);}
+     if(hit<.5&&dir.y<0.){vec4 w_=vec4(${region.canal.walls.map(v=>v.toFixed(1)).join(',')});float t=(q.y-w_.z)/-dir.y,x_=q.x+dir.x*max(t,0.);if(t<0.||x_>w_.x&&x_<w_.y)t=((dir.x<0.?w_.x:w_.y)-q.x)/(abs(dir.x)<1e-4?1e-4:dir.x);float up=t*max(.004,slope-all_*.8),top=w_.w*(.93+.14*noise(vec2(x_*.13,t*.05)));if(t>0.){hit=.86*smoothstep(-top*.25,top*.95,top-up);hh=up/top;a=q+dir*t;far=1.-exp(-t*.0016);}}`:''}
+     float side=.5+.5*dot(-normalize(vec2(dir)),normalize(sun.xz+1e-4));vec3 bank=wood*(key*.3183*(.16+.5*side)+fill*.3)*(.7+.6*noise(a*.9));sky_=mix(sky_,mix(bank,air,far),hit*.92);}
     float depth=reach*.06*${(region.fall??1).toFixed(2)};vec3 body=mix(shallow,deep,1.-exp(-depth*1.15))*(key*max(0.,sun.y)*mix(.5,1.,h.r)+fill)*.3183;
     body*=1.+.35*surf;vec3 col=body*(1.-f)+sky_*f;
     // The sun on the slopes that face it.

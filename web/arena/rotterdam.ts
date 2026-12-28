@@ -9,6 +9,7 @@ import {live} from './lived'
 import {begin} from './parts'
 import type {Setting} from './places'
 import {Leaves} from './planters-leaves'
+import {atWork} from './real/at-work'
 import {masts} from './real/masts'
 import {spot} from './real/spot'
 import type {Built,Stage} from './real/stage'
@@ -45,6 +46,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  // People on their way along the lanes behind it all.
  for(let i=0;i<(low?10:36);i++){const [x,z]=i%3?west(54*r(),-3.2-3*r()):south(74+15*r(),-1-2*r());person(x,0,z,false,westYaw+6.28*r())}
  yield
+ things.push(...atWork(stage,b,r))
  const frame=group(root);b.into(frame);settle(frame,{cell:70});yield
  if(l.tris){const m=l.build();m.name='Flowers of the show';m.castShadow=false;sc.add(m)}
  cloth.into(group(sc));end()

@@ -35,7 +35,7 @@ const pairs=(a:readonly number[]):Spot[]=>Array.from({length:a.length>>1},(_,i)=
 const taken=[[-89,-37,-41,69],[41,-37,91,70],[-43,60,42,113],[-45,-90,46,-50],[-59,60,-37,100],[38,60,72,100],[-78,72,-54,100]]
 const off=(p:readonly number[],x:number,z:number)=>{let d=1e9;for(let i=2;i<p.length;i+=2){const a=p[i-2],b=p[i-1],e=p[i]-a,f=p[i+1]-b,t=max(0,min(1,((x-a)*e+(z-b)*f)/(e*e+f*f)));d=min(d,hypot(x-a-t*e,z-b-t*f))}return d}
 export function trees(){
- const r=rand(1682),list:(Omit<Plant,'y'>&{up?:number})[]=[],names=['maple2+','beech1','oak2+','maple1+']
+ const r=rand(1682),list:(Omit<Plant,'y'>&{up?:number})[]=[],names=['maple2+','oak1+','oak2+','maple1+']
  for(const row of rows){
   // Young limes, clipped once and left to grow since, no two of a height.
   const p=pairs(row);let left=2*r();for(let i=1;i<p.length;i++){const [a,b]=p[i-1],[c,d]=p[i],l=hypot(c-a,d-b);let s=left;for(;s<l;s+=5.6+.8*r()){
@@ -89,22 +89,22 @@ export const gone=(x:number,z:number)=>z<-553&&abs(x-5)<152
 // Limes and planes, clipped to a wall seventeen metres high where they face the water, and grown woods behind them. A clipped
 // tree has leaves down to the grass, so its stem stands in the ground here.
 export function avenue(){
- const r=rand(1668),list:(Omit<Plant,'y'>&{up?:number,on?:number})[]=[],names=['beech1','oak2+','maple1+','beech1']
+ const r=rand(1668),list:(Omit<Plant,'y'>&{up?:number,on?:number})[]=[],names=['oak1+','oak2+','maple1+','oak1+']
  const tree=(x:number,z:number,h:number,sunk:number,w:number,tint=.70+.24*r())=>{
   const g=climb(z),[X,Y,Z,k]=seen(x,g-sunk,z),d=hypot(x,z),p={kind:'olive' as const,name:names[Math.floor(4*r())],x:X,z:Z,h:h*k,w:h*w*k,yaw:6.283*r(),tint,fade:1-Math.exp(-d*2.15e-5*3)}
   list.push({...p,on:Y})}
- const row=(l:readonly number[],step:number,h:number,sunk:number,w=.50)=>{for(let q=2;q<l.length;q+=2){const a=l[q-2],b=l[q-1],e=l[q]-a,f=l[q+1]-b,n=hypot(e,f);for(let s=step*r();s<n;s+=step*(.9+.2*r()))if(r()>.025)tree(a+e*s/n+.8*(r()-.5),b+f*s/n+.8*(r()-.5),h*(.94+.12*r()),sunk,w*(.92+.16*r()))}}
+ const row=(l:readonly number[],step:number,h:number,sunk:number,w=.46)=>{for(let q=2;q<l.length;q+=2){const a=l[q-2],b=l[q-1],e=l[q]-a,f=l[q+1]-b,n=hypot(e,f);for(let s=step*r();s<n;s+=step*(.9+.2*r()))if(r()>.025)tree(a+e*s/n+.8*(r()-.5),b+f*s/n+.8*(r()-.5),h*(.94+.12*r()),sunk,w*(.92+.16*r()))}}
  const fill=(x0:number,z0:number,x1:number,z1:number,n:number,h:number)=>{for(let q=0;q<n;q++)tree(x0+(x1-x0)*r(),z0+(z1-z0)*(q+r())/n,h*(.86+.28*r()),1.5,.46+.12*r(),.62+.26*r())}
  for(const s of [-1,1]){const m=(...l:number[])=>l.map((v,q)=>q%2?v:s<0?v:10.6-v)
   // Before the arms cross.
-  row(m(-49.8,-651,-48.7,-1099),6.2,21,3.6);row(m(-61.7,-664,-60.2,-1088),7.4,23,3);row(m(-132.4,-586.7,-99.6,-587.2,-61.5,-651),6.2,21,3.6);row(m(-143.3,-598.6,-106.4,-600,-71,-663),7.4,23,3)
+  row(m(-49.8,-651,-48.7,-1099),5.2,22,3.8);row(m(-61.7,-664,-60.2,-1088),6.8,26,3);row(m(-132.4,-586.7,-99.6,-587.2,-61.5,-651),5.2,22,3.8);row(m(-143.3,-598.6,-106.4,-600,-71,-663),6.8,26,3)
   const f=(a:number,b:number,c:number,d:number,n:number,h:number)=>fill(s<0?a:10.6-a,b,s<0?c:10.6-c,d,n,h)
-  f(-76,-672,-145,-752,26,27);f(-68,-770,-102,-1085,44,27);row(m(-76,-1099,-76.4,-1131,-103,-1158),7,20,3)
+  f(-76,-672,-145,-752,26,32);f(-68,-770,-102,-1085,44,33);row(m(-76,-1099,-76.4,-1131,-103,-1158),7,20,3)
   // Behind them, as far as the last basin.
-  row(m(-102,-1283,-75.7,-1309,-76.3,-1341,-47.7,-1342,-44.3,-1777),6.6,21,3.6);row(m(-58.5,-1356,-57.1,-1760),8,23,3);f(-66,-1360,-104,-1770,40,27)
-  f(-72,-1800,-128,-2040,30,24);f(-40,-2045,-105,-2125,14,21)
+  row(m(-102,-1283,-75.7,-1309,-76.3,-1341,-47.7,-1342,-44.3,-1777),5.6,22,3.8);row(m(-58.5,-1356,-57.1,-1760),7,26,3);f(-66,-1360,-104,-1770,40,34)
+  f(-72,-1800,-128,-2040,34,36);f(-40,-2045,-105,-2125,16,24)
   // The green carpet between its groves, and the woods below the terrace.
-  row(m(-20.5,-2131,-19.5,-2465),9,19,1);f(-28,-2135,-120,-2460,40,25);f(-38,-2470,-190,-2650,26,17)
+  row(m(-20.5,-2131,-19.5,-2465),9,19,1);f(-28,-2135,-120,-2460,44,29);f(-120,-2300,-300,-2560,34,38);f(-38,-2470,-190,-2650,26,17)
  }
  return list
 }

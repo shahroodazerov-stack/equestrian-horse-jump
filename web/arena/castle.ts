@@ -14,7 +14,7 @@ type Q=readonly [number,number]
 const FOOT=-8.6
 const mix=(p:Q,q:Q,t:number):Q=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]
 export function castle(b:Body,low:boolean){
- const stone=paint('precast',0xb39f80),trim=paint('precast',0xc4b294),worn=paint('stone',0x7d7a74),slate=paint('stone',0x565b66),lead=paint('zinc',0x74756f),glass=paint('glass',0x262b2f),r=rand(1484)
+ const stone=paint('precast',0xb59c7e),trim=paint('precast',0xc4b294),worn=paint('stone',0x6a665e),slate=paint('stone',0x4b505d),lead=paint('zinc',0x62655f),glass=paint('glass',0x15191c),r=rand(1484)
  const spike=(x:number,y:number,z:number,h:number,w=.13)=>b.pipe(lead,[[x,y,z],[x,y+h,z]],w,3,.03)
  // Walls round a plan, each with its rows of windows. `n` windows to a wall, as many as fit when it says nothing.
  const walls=(P:readonly Q[],top:number,rows:readonly (readonly [number,number])[],o:{gap?:number,w?:number,foot?:number}={})=>{
@@ -28,7 +28,7 @@ export function castle(b:Body,low:boolean){
    const n=max(1,round(l/(o.gap??4.4))),W=o.w??1.5,mark=rows.length?[...rows].sort((p,q)=>p[0]-q[0]):[],tall=top-foot
    for(let j=0;j<n;j++){
     const c0=l*j/n,c1=l*(j+1)/n,u=(c0+c1)/2,w=W*(.96+.08*r()),e=.30,x0=u-w/2-e,x1=u+w/2+e,near_=.92+.12*r()
-    const wash=(p:number,q:number,v0:number,v1:number)=>{const n_=low?1:max(1,round((v1-v0)/2.6));for(let i=0;i<n_;i++){const y0=v0+(v1-v0)*i/n_,y1=v0+(v1-v0)*(i+1)/n_,m=((y0+y1)/2-foot)/tall;cell(stone,p,y0,q,y1,near_*(.80+.28*min(1,m*1.6)-.20*max(0,(m-.86)/.14)+.12*(r()-.5)))}}
+    const wash=(p:number,q:number,v0:number,v1:number)=>{const n_=low?1:max(1,round((v1-v0)/2.6));for(let i=0;i<n_;i++){const y0=v0+(v1-v0)*i/n_,y1=v0+(v1-v0)*(i+1)/n_,m=((y0+y1)/2-foot)/tall;cell(stone,p,y0,q,y1,near_*(.74+.32*min(1,m*1.6)-.30*max(0,(m-.80)/.20)+.20*(r()-.5)))}}
     wash(c0,x0,foot,top);wash(x1,c1,foot,top);let y=foot
     for(const [v,h] of mark){
      const lift=.42;wash(x0,x1,y,v-.28);const k=.92+.14*r();cell(trim,x0,v-.28,x1,v,k*.96);cell(trim,x0,v,u-w/2,v+h,k);cell(trim,u+w/2,v,x1,v+h,k);cell(trim,x0,v+h,x1,v+h+lift,k*1.04)
