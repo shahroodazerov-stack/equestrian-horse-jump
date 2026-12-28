@@ -12,13 +12,9 @@ It needs CMake, Ninja and Clang, for the web Emscripten 4.0.15 (`../emsdk`), for
 
 | Folder | What is in it |
 | --- | --- |
-<<<<<<< HEAD
 | `anim/` | Hair and cloth of the horse and the rider: `tail` with its ropes and locks, `neck` with the reins that lie on it, `coat` moves the skirts and shoulders of the rider's coat; besides, for every figure: `skeleton`, packed movements (`clip`), mixing them (`blend`), legs and hands that reach a place (`ik`), and `skin` |
 | `soft/` | Cloth that hangs, folds and flutters by itself (`cloth`), and the air it does so in (`wind`). `tools/film.cpp` films flags in five winds: `node engine/out/wasm/eq_soft_film.js public/cloth/flags.bin`, and `web/flag-film.ts` plays them on the graphics card |
-| `stage/` | What moves around the ring and is not the pair: waving flags, prints in the sand, the light around the rider |
-=======
 | `stage/` | What moves around the ring and is not the pair: waving flags, prints in the sand, the light around the rider, wings of a fence that rock after a blow |
->>>>>>> origin/claude/project-thread-vwwo9h
 | `bridge/` | What script needs of every module: memory, profiler, report |
 | `world/` | Entities and their components, in blocks by kind |
 | `frame/` | Fixed steps, who may work at the same time, snapshots, going back, the journal of a ride |
@@ -38,16 +34,14 @@ What takes more than a tenth of a millisecond should not hold up script. A funct
 
 Memory that both sides use is a `Block`: `const b=engine()!.alloc(4096,'anim'); b.f32[0]=1`. Ask for `b.f32` each time, because the array dies when the memory grows. `?engine=off` in the address keeps the older ways, so `engine()` may be nothing, and whoever calls it needs the older way as well until that is taken out.
 
-<<<<<<< HEAD
 Something that lives long and draws straight from the engine's memory, such as a tail, goes through `engine.keep(object, end)`. Its `look()` takes the arrays, once at the start and again whenever the memory has grown, and puts them into the attributes of three.js. `end` gives the memory back after script has let go of the object. `web/engine/tail.ts` is an example.
-=======
+
 Work that comes seldom but in the picture where something happens belongs here too, even if script is fast enough once it is warm. A browser runs script slowly until it has seen it a few times, and the first knocked pole is no time for that. The engine is compiled before the game begins.
 
 **Looking while it runs.** F3 shows in a corner how fast the pictures come, what script and the graphics card take, and the parts of the engine by their `EQ_PROFILE` names. The speed test (`?speed`, one click with `tools/speed/`) puts the same into its report.
 
 ## When two branches meet
 `public/engine*.wasm`, `public/engine-threads.js` and `sim/built.json` are made from the sources. If they clash in a merge, take either side and run `bash tools/compile-engine.sh`.
->>>>>>> origin/claude/project-thread-vwwo9h
 
 ## Rules
 

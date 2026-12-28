@@ -26,9 +26,9 @@ export type Spot={bind:Vector3,bones:readonly number[],weights:readonly number[]
 const row=({bind:{x,y,z},bones,weights}:Spot)=>[x,y,z,...[0,1,2,3].map(k=>bones[k]??0),...[0,1,2,3].map(k=>weights[k]??0)]
 export class EngineNeck implements Looks{
  readonly x:Exports&Necks
- private inn!:Floats;private lens!:Floats
- constructor(readonly e:Engine,readonly n:number,private horse:SkinnedMesh){this.x=e.x as Exports&Necks}
- look(){const at=(i:number,n:number)=>this.e.f32(this.x.eq_neck_part(this.n,i),n) as Floats;this.inn=at(2,16*this.horse.skeleton.bones.length);this.lens=at(3,3)}
+ private inn!:Floats;private lens!:Floats;swell!:Floats
+ constructor(readonly e:Engine,readonly n:number,private horse:SkinnedMesh,private count:number){this.x=e.x as Exports&Necks}
+ look(){const at=(i:number,n:number)=>this.e.f32(this.x.eq_neck_part(this.n,i),n) as Floats;this.inn=at(2,16*this.horse.skeleton.bones.length);this.lens=at(3,3);this.swell=at(4,2*this.count)}
  spots(list:readonly Spot[]){this.e.f32(this.x.eq_neck_part(this.n,0),11*list.length).set(list.flatMap(row))}
  // The grid over the top line, once: 18 rows of 11.
  crest(list:readonly Spot[]){this.e.f32(this.x.eq_neck_part(this.n,1),11*list.length).set(list.flatMap(row))}
@@ -45,7 +45,7 @@ export class EngineNeck implements Looks{
 }
 export function engineNeck(horse:SkinnedMesh,spots:readonly Spot[]){
  const e=engine();if(!e)return
- const n=e.run(x=>(x as Exports&Necks).eq_neck_make(spots.length,horse.skeleton.bones.length)),o=e.keep(new EngineNeck(e,n,horse),x=>(x as Exports&Necks).eq_neck_free(n))
+ const n=e.run(x=>(x as Exports&Necks).eq_neck_make(spots.length,horse.skeleton.bones.length)),o=e.keep(new EngineNeck(e,n,horse,spots.length),x=>(x as Exports&Necks).eq_neck_free(n))
  o.spots(spots);return o
 }
 // The attributes of a strap (web/horse/rein-strap.ts) over the memory of the engine. What is sewn and gripped stays as it is.

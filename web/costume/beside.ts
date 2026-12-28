@@ -4,6 +4,7 @@
 import * as T from 'three'
 import {engineNeck} from '../engine/neck'
 import {fit} from '../fit'
+import {rises} from '../horse/flex'
 import {seat} from '../view/saddle' // his eyes over the middle of the horse: `forward` and `up`
 const COLS=11,ROWS=9,HIGH=.27,REACH=.055,FULL=1.9 // along, up and down, half the height, how far a point speaks, and how many points make a neck
 const BELOW=5,CHEST=.5 // so many rows more down to the shoulder, on this first part of the way, where the loose end hangs
@@ -46,6 +47,9 @@ const measured=new WeakMap<T.SkinnedMesh,Beside>()
 export function beside(horse:T.SkinnedMesh){const had=measured.get(horse)??measure(horse);measured.set(horse,had);return had}
 function measure(horse:T.SkinnedMesh){
  const spots=net(horse),n=spots.length,now=[new Float32Array(n*3),new Float32Array(n*3)],p=new T.Vector3(),q=new T.Vector3(),stands=horse.skeleton.bones[0].position.y,lens=[seat.forward,seat.up as number,0],head=horse.skeleton.getBoneByName('Poll')!,top=crown(horse,horse.skeleton.bones.indexOf(head)),poll=new T.Vector3()
+ // What a muscle that works does to each place: the leather lies on it and does not sink in.
+ const lifts=spots.map(({bind:b})=>rises(b.x,b.y,b.z)),kinds=lifts[0].map((_,g)=>g).filter(g=>lifts.some(l=>l[g]>5e-4)),swell=new Float32Array(2*n)
+ const swells=(work:ArrayLike<number>)=>{for(let i=0;i<n;i++){let l=0,r=0;for(const g of kinds){const a=lifts[i][g];l+=a*work[2*g];r+=a*work[2*g+1]}swell[i]=l;swell[n+i]=r}}
  // In C++ if the engine is there.
  const engine=engineNeck(horse,spots)
  // How far out the skin lies on that side at this length and height. Softly above the crest and under
@@ -71,17 +75,19 @@ function measure(horse:T.SkinnedMesh){
   // much: how far it is there, 0 to 1.
   coat:undefined as {wide(x:number,y:number,side:number):[out:number,much:number]}|undefined,much:0,
   // Once for each picture, when the horse stands as it will be drawn, with the place of the lens in the frame of the pair if that is known.
-  fit(at?:{x:number,y:number,z:number}){
+  // work: how hard his muscles work, see web/horse/muscles.ts.
+  fit(at?:{x:number,y:number,z:number},work?:ArrayLike<number>){
+   if(work)swells(work)
    poll.copy(top).applyMatrix4(head.matrix)
-   if(engine)engine.fit();else
+   if(engine){engine.swell.set(swell);engine.fit()}else
    for(const [s,list] of now.entries())for(let i=0;i<n;i++){
     const {bind,bones,weights}=spots[i];q.set(0,0,0)
     for(let k=0;k<bones.length;k++){p.copy(bind);if(!s)p.z*=-1;q.addScaledVector(p.applyMatrix4(horse.skeleton.bones[bones[k]].matrix),weights[k])}
-    list[i*3]=q.x;list[i*3+1]=q.y;list[i*3+2]=q.z
+    list[i*3]=q.x;list[i*3+1]=q.y;list[i*3+2]=q.z+(s?swell[n+i]:-swell[i])
    }
    if(at){lens[0]=at.x;lens[1]=at.y;lens[2]=at.z;return}
    // Over a fence his eyes go up with the back of the horse, most of the way, and to the side they are over the neck.
- let z=0;if(engine)z=engine.middle();else for(const list of now)for(let i=0;i<n;i++)z+=list[i*3+2]/2/n
+ let z=0;if(engine)z=engine.middle();else for(const [s,list] of now.entries())for(let i=0;i<n;i++)z+=(list[i*3+2]-(s?swell[n+i]:-swell[i]))/2/n
    lens[0]=seat.forward;lens[1]=seat.up+.85*Math.max(0,horse.skeleton.bones[0].matrix.elements[13]-stands);lens[2]=z
   },
   engine,out,seen,lens,poll // the lens of the rider and the poll of the horse, in the frame of the pair

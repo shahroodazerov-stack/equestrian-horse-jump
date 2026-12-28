@@ -27,6 +27,7 @@ Neck* neckMake(Allocator& from, int spots, int bones) {
   Neck& n = *create<Neck>(from, from);
   n.spots = spots, n.blocks = (spots + 3) / 4, n.bones = bones;
   n.spot = n.keep.make<Spot>(usize(spots)).data, n.crest = n.keep.make<Spot>(usize(Neck::rows * Neck::cols)).data;
+  n.swell = n.keep.make<f32>(usize(2 * spots)).data;
   n.in = n.keep.make<f32>(usize(16 * bones)).data, n.bone = n.keep.make<Frame>(usize(bones)).data;
   for (auto& s : n.side) {
     s = n.keep.make<V3x4>(usize(n.blocks)).data;
@@ -48,7 +49,7 @@ void neckFit(Neck& n) {
     for (int k = 0; k < 2; k++) {
       const F4 p = k ? flat + z : flat - z;
       V3x4& to = n.side[k][i >> 2];
-      to.x.set(i & 3, p[0]), to.y.set(i & 3, p[1]), to.z.set(i & 3, p[2]);
+      to.x.set(i & 3, p[0]), to.y.set(i & 3, p[1]), to.z.set(i & 3, p[2] + (k ? n.swell[n.spots + i] : -n.swell[i]));
       middle += p[2];
     }
   }

@@ -7,7 +7,7 @@ static Allocator& own() { return memory::heap(MemTag::Anim); }
 EQ_EXPORT Neck* eq_neck_make(int spots, int bones) { return neckMake(own(), spots, bones); }
 EQ_EXPORT void eq_neck_free(Neck* n) { destroy(own(), n); }
 EQ_EXPORT void* eq_neck_part(Neck* n, int i) {
-  void* const p[] = {n->spot, n->crest, n->in, n->lens};
+  void* const p[] = {n->spot, n->crest, n->in, n->lens, n->swell};
   return p[i];
 }
 EQ_EXPORT void eq_neck_bones(Neck* n) { neckBones(*n); }

@@ -24,8 +24,9 @@ struct Neck {
   Frame* bone = nullptr;
   V3x4* side[2] = {}; // the net now: on the near side, and on the off side, where z is above nought
   Vec3 top[rows][cols];
-  f32 middle = 0;   // how far to the side the neck stands, all of it
-  f32 lens[3] = {}; // the eyes of the rider
+  f32 middle = 0;       // how far to the side the neck stands, all of it
+  f32 lens[3] = {};     // the eyes of the rider
+  f32* swell = nullptr; // how far the working muscle lifts each place, on the near side and after all of those on the off side
 
   // How far out the skin lies on that side at this length and height. Above the crest and under the throat, where there is
   // no neck, it goes over softly into what the leather does by itself. For the eye the widest place near by counts.
