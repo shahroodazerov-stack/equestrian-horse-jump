@@ -18,7 +18,8 @@ const server=createServer(async(q,r)=>{
 });await new Promise(go=>server.listen(0,'127.0.0.1',go))
 const at=[process.env.CHROMIUM,'/opt/pw-browsers/chromium'].find(p=>p&&existsSync(p))
 const browser=await chromium.launch({...at?{executablePath:at}:{},args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
-const page=await browser.newPage({viewport:{width:1280,height:720}});page.setDefaultTimeout(240000);page.on('console',m=>/warn|error/.test(m.type())&&!/GL Driver|404/.test(m.text())&&console.log('  said: '+m.text().slice(0,240)));page.on('pageerror',e=>console.log('  page: '+e.message.slice(0,200)))
+const page=await browser.newPage({viewport:{width:1280,height:720}});page.setDefaultTimeout(240000);page.on('console',m=>/warn|error/.test(m.type())&&!/GL Driver|404/.test(m.text())&&console.log('  said: '+m.text().slice(0,240)));
+const heard=new Map();page.on('pageerror',e=>{const m=e.message.slice(0,200),n=(heard.get(m)??0)+1;heard.set(m,n);if(n===1)console.log('  page: '+(e.stack??m).slice(0,700));if(n===300)throw Error('300 times: '+m)})
 const all=new Map(),times=new Map()
 // Nobody looks at the picture, so nothing is drawn, and no shader is built.
 await page.addInitScript(()=>{

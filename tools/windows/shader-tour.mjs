@@ -37,7 +37,7 @@ async function walk(card,quality){
   let browser;for(let i=0;!browser&&i<60;i++){await pause(1000);browser=await chromium.connectOverCDP('http://127.0.0.1:'+port).catch(()=>undefined)}
   if(!browser)throw Error('The program did not start')
   const page=browser.contexts()[0].pages()[0]??await browser.contexts()[0].waitForEvent('page');page.setDefaultTimeout(180000)
-  page.on('pageerror',e=>console.log('  page: '+e.message.slice(0,200)))
+  const heard=new Map();page.on('pageerror',e=>{const m=e.message.slice(0,200),n=(heard.get(m)??0)+1;heard.set(m,n);if(n===1)console.log('  page: '+(e.stack??m).slice(0,700));if(n===300){console.log('  page: that 300 times. Nothing is drawn any more');process.exit(1)}})
   const said=()=>page.evaluate(()=>document.body.innerText.replace(/\s+/g,' ').slice(0,400))
   // Over when nothing is loading and no new text has come for a while.
   const settle=async(calm=6,most=150)=>{for(let i=0,same=0,n=-1;i<most&&same<calm;i++){const now=many(),busy=/Loading/.test(await said());same=now===n&&!busy?same+1:0;n=now;await pause(700)}}
