@@ -9,7 +9,7 @@ import {Face} from './joinery'
 import {lot,washed} from './lived'
 import type {Work} from './parts'
 import type {Setting} from './places'
-import {barrier,facing,leafy,lorry} from './real/bits'
+import {barrier,facing,lorry} from './real/bits'
 import {cars,lane} from './real/cars'
 import {garden} from './real/hedge'
 import {derbyLawn} from './real/derby-lawn'
@@ -135,9 +135,9 @@ function clockHouse(k:Work,s:Stage){
  for(let i=0,u=-L+.1;u<L-.6;i++){const wide=[2.2,2.2,.42,3.4,2.2,2.2,.42][i%7],c=min(L,u+wide);if(wide<1)h.boards(W,u,c,v+.75,v+2.35,0,low?1.6:.17);else{h.sheet(G,u+.06,v+.80,c-.06,v+2.32,-.05);h.box(W,u-.04,u+.05,v+.75,v+2.35,-.04,.04,'bt');if(!low&&wide>3)h.box(W,(u+c)/2-.03,(u+c)/2+.03,v+.75,v+2.35,-.04,.03,'bt')}if(i%3===1)k.person(...h.at((u+c)/2,v+.05,-1.1),true,PI,'loge');u=c}
  h.box(paint('timber',0xe9e4d6),-L+.2,L-.2,v-.02,v+.02,-7,-.1,'b');if(!low)for(let u=-L+3;u<L;u+=5.9)lamp(s.root,...h.at(u,v+2.3,-2.2),1.2,.05,.14)
  sign(k,h,'name of the show',-13.4,13.4,v+2.58,v+3.46,.03,(c,w,H)=>{fill(c,w,H,'#efeee8');word(c,'WELCOME TO FALSTERBO HORSE SHOW',w/2,H*.55,H*1.02,'#23252b',serif,'500',.10)},62)
- // A low roof of felt, and geraniums in boxes along the middle.
+ // A low roof of felt, and boxes along the middle; `corner` plants the geraniums.
  b.quad(felt,h.at(-L-.3,v+3.55,.35),h.at(L+.3,v+3.55,.35),h.at(L+.3,v+4.45,-4),h.at(-L-.3,v+4.45,-4));b.quad(felt,h.at(L+.3,v+3.6,-7.7),h.at(-L-.3,v+3.6,-7.7),h.at(-L-.3,v+4.45,-4),h.at(L+.3,v+4.45,-4));h.box(paint('zinc',0x9aa0a2),-L-.3,L+.3,v+3.47,v+3.60,.30,.44,'')
- for(let i=0;i<(low?5:15);i++){const u=-6.8+i*(low?2.9:.95);h.box(paint('timber',0x5b4a3a),u-.42,u+.42,v+.44,v+.62,.06,.26,'b');for(let j=0;j<(low?2:6);j++){const a=lot([i,j,191]),p=h.at(u-.36+.72*(j+.5)/(low?2:6),v+.66+.10*a,.18);leafy(b,p,.09,.14,[i,j,191],true);b.slab(paint('canvas',a<.8?0xb3241f:0xd9d5cc),p[0],p[1]+.13,p[2],.11,.07,.11,'b')}}
+ for(let i=0;i<(low?5:15);i++){const u=-6.8+i*(low?2.9:.95);h.box(paint('timber',0x5b4a3a),u-.42,u+.42,v+.44,v+.62,.06,.26,'b');}
  // The tower with the clock rides on the ridge.
  const t=new Face(b,house.x,v+3.6,house.z+1.9,PI),r=1.15;for(let i=0;i<4;i++){const g=t.turned(0,0,-r,i*PI/2),q=new Face(b,...g.at(0,0,r),g.yaw);q.boards(W,-r,r,0,2.75,0,low?.9:.17);for(const e of [-1,1])q.box(W,e*r-.09,e*r+.09,0,2.8,-.02,.06,'b');q.box(W,-r-.12,r+.12,2.72,2.90,-.1,.16,'');if(i!==2)dial(k,q,0,1.55,.88,.05);const prof=[[r+.22,2.90],[r*.74,3.30],[r*.46,3.85],[r*.20,4.55],[.03,5.15]];for(let j=0;j<4;j++){const [x0,y0]=prof[j],[x1,y1]=prof[j+1];b.quad(paint('zinc',0x7c8587),q.at(-x0,y0,x0-r),q.at(x0,y0,x0-r),q.at(x1,y1,x1-r),q.at(-x1,y1,x1-r))}}
  const T=t.at(0,0,-r);b.pipe(paint('steel',0x24272a),[[T[0],T[1]+5.1,T[2]],[T[0],T[1]+6.0,T[2]]],.02,4);b.turn(paint('steel',0x24272a),T[0],T[2],[[0,T[1]+5.35],[.07,T[1]+5.42],[0,T[1]+5.5]],6)
@@ -263,7 +263,9 @@ const bank=(x:number,z:number)=>2.3*ease(0,4.4,5.4-abs(z+77)*1.0+.3*sin(x*.9))*e
 function corner(k:Work,s:Stage){
  const {b,low}=k;mound(aside(s),turfed('skane',{bare:0x8b7a58,wild:.25,mown:.4}),{x0:-46,x1:-27.5,z0:-84,z1:-70,nx:low?14:34,nz:low?10:26,h:bank,name:'Bank of the derby'})
  // Nobody has cut that hedge for a year or two.
- const g=garden(18,low,18);g.bank(Array.from({length:15},(_,i)=>{const x=-43+i,r=(j:number)=>lot([i,j,208]);return [x,-78.7+.35*(r(1)-.5),bank(x,-78.7)-.06,1.0+.35*r(2),1.15+.45*r(3)] as const}),{loose:2.2,gap:1.8,tint:0xa9ba86});g.end(s.root)
+ const g=garden(18,low,18);g.bank(Array.from({length:15},(_,i)=>{const x=-43+i,r=(j:number)=>lot([i,j,208]);return [x,-78.7+.35*(r(1)-.5),bank(x,-78.7)-.06,1.0+.35*r(2),1.15+.45*r(3)] as const}),{loose:2.2,gap:1.8,tint:0xa9ba86})
+ for(let i=0;i<(low?5:15);i++){const u=.0+1.4+6.8-i*(low?2.9:.95),y=4.1+.6,z=house.z-.16;g.bed([[u-.40,z-.09],[u+.40,z-.09],[u+.40,z+.09],[u-.40,z+.09]],{y,leaf:'geranium',flower:'geraniums',tints:[0xc22a22,0xb3201c,0xdad4c8],h:.24,s:.15,gap:.15})}
+ g.end(s.root)
  // The sleepers end where the turf comes over them; each course is laid of several, no two joints above one another.
  for(let i=0;i<5;i++){const y=.16+.34*i,z=-72.0-.55*i,in_=(x:number)=>bank(x,z-.25)>y+.02;let x0=-46,x1=-27.5;while(x0<-40&&!in_(x0))x0+=.1;while(x1>-33&&!in_(x1))x1-=.1
   for(let x=x0-.15,j=0;x<x1;j++){const r=(q:number)=>lot([i,j+20*q,18]),e=min(x1+.15,x+2.1+.7*r(1));washed(b,grey(.72+.5*r(2)),()=>b.bar(paint('timber',0x5a4634),[x,y+.03*(r(3)-.5),z+.05*(r(4)-.5)],[e-.015,y+.03*(r(5)-.5),z+.05*(r(6)-.5)],.22,.26));x=e}}
