@@ -74,8 +74,9 @@ jobs:
       - uses: actions/download-artifact@v6
         with: {pattern: 'taken-*', path: parts}
       - run: mkdir -p store && for t in parts/*/taken.tar.gz; do tar xzf "$t" -C store; done
-      # What the game no longer asks for goes, or the store would only ever grow.
-      - run: |
+      # What the game no longer asks for goes, or the store would only ever grow. If a part of the walk is missing, nobody knows.
+      - if: ${{ needs.take.result == 'success' }}
+        run: |
           mkdir -p store/done && cd store/done
           for f in *.dxbc; do [ ! -e "$f" ] || [ -e "../taken/${f%.dxbc}.hlsl" ] || rm "$f"; done
       - run: npx tsx tools/windows/finished-shaders.mjs electron store --no-tour --slice=${{ matrix.slice }}

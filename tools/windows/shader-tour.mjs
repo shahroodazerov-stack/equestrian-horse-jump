@@ -85,6 +85,12 @@ async function walk(card,quality){
    await ride();await until(inRing);await settle();await leave()
   })
   for(const [i,t] of trails.entries())await stop('land '+(t.id??i),async()=>{await press('trails');await press('land'+i);await press('mount'+turn++%6);await press('enterLand');await settle(4);await ride();await settle();await leave()})
+  // The other disciplines, two on one screen in both ways, and a round on the horse's own land.
+  for(const [d,name] of ['jumping','dressage','eventing'].entries())for(const q of [0,1])await stop(`class ${name} ${q}`,async()=>{await press('comp');await press('disc'+d);await press('quick'+q);await settle(4);await ride();await settle();await leave()})
+  for(const n of [0,1,2])await stop('championship '+n,async()=>{await press('comp');await press('new'+n);await settle(4);await ride();await settle();await leave()})
+  for(const way of ['turns','side'])await stop('duel '+way,async()=>{await press('duel');if(way==='side')await press('duel-way');await press('duel-ride');await settle(4);if(way==='turns'){await page.keyboard.press('KeyW');await page.keyboard.press('ArrowUp')}else await ride();await settle();await leave()})
+  await stop('school',async()=>{await press('train');await press('school2');await settle(4);await ride();await settle();await leave()})
+  await stop('ride at home',async()=>{await press('yard');await settle(4);await press('yard-ride');await settle();await leave()})
   await browser.close().catch(()=>{})
  }finally{child.kill();await end(home)}
 }
