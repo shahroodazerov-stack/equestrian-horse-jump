@@ -64,7 +64,7 @@ export function grandstand(stage:Stage,cloth:Cloths){
      if((k===0||k===3)&&r()<.7&&!low){const c=paint('canvas',0x8f8878),m=5;for(let j=0;j<m;j++){const w0=u+.1+(v-u-.2)*j/m*(.6+.3*r());tint(.55+.3*(j%2));b.quad(c,[w0,U+.1,z+.012],[w0+.20,U+.1,z+.012],[w0+.20,y1-.06,z+.012],[w0,y1-.06,z+.012],[0,1,0])}b.hue=undefined}}
    b.slab(dark,(p+q)/2,U+2.72,z+.04,q-p,.08,.09,'lr',[1,0,0]);b.slab(dark,(p+q)/2,y1+.03,z+.05,q-p,.12,.12,'lr',[1,0,0])
    // Boards stained nearly black run from there up to the roof.
-   const n=low?2:7,h=(R+.15-y1-.06)/n;for(let j=0;j<n;j++){tint(.72+.5*r());b.quad(boards,[p-.12,y1+.06+h*j+.008,z+.02],[q+.12,y1+.06+h*j+.008,z+.02],[q+.12,y1+.06+h*(j+1)-.008,z+.02],[p-.12,y1+.06+h*(j+1)-.008,z+.02],[1,0,0])}b.hue=undefined}
+   const n=low?2:7,h=(R+.15-y1-.06)/n;b.quad(paint('render',0x101214),[p-.14,y1,z-.03],[q+.14,y1,z-.03],[q+.14,R+.2,z-.03],[p-.14,R+.2,z-.03],[1,0,0]);for(let j=0;j<n;j++){tint(.72+.5*r());b.quad(boards,[p-.12,y1+.06+h*j+.008,z+.02],[q+.12,y1+.06+h*j+.008,z+.02],[q+.12,y1+.06+h*(j+1)-.008,z+.02],[p-.12,y1+.06+h*(j+1)-.008,z+.02],[1,0,0])}b.hue=undefined}
   for(let i=0;i<(low?34:130);i++){const x=-half+.8+(2*half-1.6)*r();t.person(x,U,-8.72-.42-(r()<.72?.25*r():1.6*r()),r()<.25)}
   for(let i=0;i<(low?5:16);i++){const x=-half+3+(2*half-6)*(i+.5)/(low?5:16);b.slab(paint('fibre',0xf0efea),x,U+1.0,-9.35,.7,.04,.6,'');b.slab(dark,x,U+.5,-9.35,.06,1,.06,'tb')}
  }
@@ -79,7 +79,7 @@ export function grandstand(stage:Stage,cloth:Cloths){
   const felt=paint('render',0x33373a);b.quad(felt,[-half,R+.40,z1],[half,R+.40,z1],[half,R+.62,z0],[-half,R+.62,z0],[1,0,0]);for(const s of [-1,1]){const A:P3=[s*half,R-.03,z1],B_:P3=[s*half,R+.2,z0],C_:P3=[s*half,R+.64,z0],D_:P3=[s*half,R+.40,z1];b.quad(paint('zinc',0xd6dadb),...(s>0?[A,B_,C_,D_]:[B_,A,D_,C_]) as [P3,P3,P3,P3])}
   if(!low)for(const [x,z,w] of [[-29,-9,1.3],[-22,-16,.5],[-9,-8,.5],[-3,-14,.5],[6,-7.5,.9],[14,-15,.5],[26,-9,.5],[33,-13,1.3]] as const)b.slab(paint('zinc',0xd9dcdc),x,R+.75,z,w,.5,w,'b')
   // Lamps for the winter lessons and boxes of the loudspeakers, white, on short stems.
-  for(let i=0;i<N;i++)for(const [dx,z,k] of [[.26,-2.35,0],[.52,-2.5,1],[.5,-5.6,2]] as const){if(low&&k)continue;const x=X(i)+bay*dx,y=rake(z);b.pipe(galv(),[[x,y,z],[x,y-.30,z]],.018,low?3:4);k===1?b.slab(paint('fibre',0x767c7e),x,y-.36,z,.62,.14,.42,''):b.slab(paint('fibre',0xe4e5e1),x,y-.42,z,.40,.27,.34,'')}
+  for(let i=0;i<N;i++)for(const [dx,z,k] of [[.16,-2.6,0],[.30,-6.1,2]] as const){if(k&&(low||i%3===1))continue;const x=X(i)+bay*dx,y=rake(z);b.pipe(galv(),[[x,y,z],[x,y-.30,z]],.018,low?3:4);b.slab(paint('fibre',0xe4e5e1),x,y-.42,z,.40,.27,.34,'')}
  }
  // ---- both ends: blocks of the same brick with a rounded corner on the outside, a terrace on each, cloth in its rail
  for(const s of [-1,1] as const){
