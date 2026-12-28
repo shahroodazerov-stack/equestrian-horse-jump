@@ -36,8 +36,10 @@ void Cord::go(Span<const Vec3> speed) {
   EQ_CHECK(int(speed.size()) == count_, "a speed for every place");
   for (int i = 0; i < count_; i++) v_[i] = speed[usize(i)];
 }
-void Cord::collide(const Around& around, f32 from, f32 to) {
-  const F4 thick(made_.thick), one(1.f), nought = F4::zero();
+void Cord::collide(const Around& around, f32 h, f32 from, f32 to) {
+  // What already lay in something when it was let go, a hand's rein in the pommel, comes out at a walk and has no speed from that: pushed
+  // out at once it flew over the rider's head.
+  const F4 thick(made_.thick), one(1.f), nought = F4::zero(), comes(.8f * h);
   const usize rounds = around.rounds.size();
   const bool moves = around.before.size() == rounds;
   for (int i = 0; i < count_; i += 4) {
@@ -46,14 +48,18 @@ void Cord::collide(const Around& around, f32 from, f32 to) {
                   F4(q[i].z, q[i + 1].z, q[i + 2].z, q[i + 3].z)};
     };
     V3x4 p = four(p_), lies = V3x4::zero();
-    const V3x4 was = four(was_);
-    const B4 free = F4(easy_[i], i + 1 < count_ ? easy_[i + 1] : 0.f, i + 2 < count_ ? easy_[i + 2] : 0.f, i + 3 < count_ ? easy_[i + 3] : 0.f) > nought;
+    V3x4 was = four(was_);
+    const B4 free =
+        F4(easy_[i], i + 1 < count_ ? easy_[i + 1] : 0.f, i + 2 < count_ ? easy_[i + 2] : 0.f, i + 3 < count_ ? easy_[i + 3] : 0.f) > nought;
     const auto push = [&](F4 deep, V3x4 n, V3x4 own, f32 rub) {
       const B4 hit = (deep > nought) & free;
       if (!any(hit)) return;
-      const V3x4 slid = p - was - own, side = slid - n * dot(slid, n);
+      const V3x4 slid = p - was - own;
+      const F4 goes = dot(slid, n);
+      const V3x4 side = slid - n * goes;
+      const F4 stops = min(deep, max(nought, -goes)), out = min(deep - stops, comes);
       const F4 l = length(side), hold = min(one, deep * rub / max(l, F4(1e-9f)));
-      p = select(hit, p + n * deep - side * hold, p), lies = select(hit, lies + n, lies);
+      p = select(hit, p + n * (stops + out) - side * hold, p), was = select(hit, was + n * out, was), lies = select(hit, lies + n, lies);
     };
     for (usize k = 0; k < rounds; k++) {
       Round r = around.rounds[k];
@@ -71,7 +77,8 @@ void Cord::collide(const Around& around, f32 from, f32 to) {
     }
     const V3x4 up = spread(around.up);
     push(F4(around.ground) + thick - dot(p, up), up, V3x4::zero(), made_.clings);
-    for (int k = 0; k < 4 && i + k < count_; k++) p_[i + k] = {p.x[k], p.y[k], p.z[k]}, lies_[i + k] = {lies.x[k], lies.y[k], lies.z[k]};
+    for (int k = 0; k < 4 && i + k < count_; k++)
+      p_[i + k] = {p.x[k], p.y[k], p.z[k]}, was_[i + k] = {was.x[k], was.y[k], was.z[k]}, lies_[i + k] = {lies.x[k], lies.y[k], lies.z[k]};
   }
 }
 void Cord::turn() {
@@ -137,7 +144,7 @@ void Cord::step(f32 dt, int steps, const Around& around) {
         if (l > most) p_[i] = from + d * (most / l);
       }
     }
-    collide(around, f32(n) / f32(steps), to);
+    collide(around, h, f32(n) / f32(steps), to);
     for (int i = 0; i < count_; i++) {
       v_[i] = (p_[i] - was_[i]) * (keeps / h);
       // Nothing about a horse is faster than that, and a loop that has caught on something has to come free without a shot.
