@@ -280,7 +280,7 @@ export const rules=[
  rule('out',said(/eliminated|The bell|Twice is too|Two stops|second refusal/i,'out'),c=>c.r.reader.moments.filter(m=>m.kind==='stop').length>=2),
  rule('after two stops',said(/After the second one|Something was not right|Go home, jump something small/,'sum'),c=>c.r.reader.moments.filter(m=>m.kind==='stop').length>=2),
  // What all the rails of a round have in common.
- rule('which ones fell',at(/^(\d\S*(?:, \d\S*)*(?: and \d\S*)?)(?=\. (?:Eight|Twelve)|\.? (?:were the|down))|finishes\. (\d.*) down, the rest|for \S+, from (\d.*)\.|^Twelve\. (\d.*)\./,'end'),(c,x)=>{const n=x.slice(1).find(Boolean)!.replace(/\.$/,'').split(/, | and /);return n.length===c.down.length&&n.every(v=>c.down.some(j=>j.label===v))}),
+ rule('which ones fell',at(/^(?!\d+\.\d\d\.)(\d\S*(?:, \d\S*)*(?: and \d\S*)?)(?=\. (?:Eight|Twelve)|\.? (?:were the|down))|finishes\. (\d.*) down, the rest|for \S+, from (\d.*)\.|^Twelve\. (\d.*)\./,'end'),(c,x)=>{const n=x.slice(1).find(Boolean)!.replace(/\.$/,'').split(/, | and /);return n.length===c.down.length&&n.every(v=>c.down.some(j=>j.label===v))}),
  rule('all in the turns',said(/both of them came out of a turn|The turns cost|cut the turns and you pay/,'sum'),c=>c.down.length>1&&c.down.every(j=>j.radius<13&&j.balance<.57)),
  rule('all too early',said(/Both times the leg/,'sum'),c=>c.down.length===2&&c.down.every(j=>j.aid<.4)),
  rule('two reasons',said(/two different reasons/,'sum'),c=>c.down.length===2&&(c.down[0].aid<.4)!==(c.down[1].aid<.4)||c.down.length===2&&c.down.some(j=>j.balance>=.55||j.radius>=13)),

@@ -4,7 +4,7 @@
 import {stops} from '../../../content/circuit'
 import type {Course,P} from '../../../content/courses'
 import {floorOf,inside} from '../../../content/small'
-import {entryOf} from '../../arena/entry'
+import {entryOf,signTall} from '../../arena/entry'
 import {crane} from '../../crane'
 import {heightOn} from '../../wild-relief'
 import {free,open} from '../../show/ground'
@@ -58,7 +58,9 @@ export function viewsOf(c:Course):View[]{
  }
  const own=views[nameOf(c)];if(own)return own
  const q=crane(c.circuit?.site??0,9,1.78),[x,,z]=q.at,to=q.to
- return [1,-1].map((s):View=>[[s*x*1.08,11.5,z*1.14],[(s>0?to[0]:to[0]*.5)*.7,to[1]*.35+1,to[2]*.8],54])
+ // A ring with round corners has nothing under a lens in the corner of its box: it comes in until it hangs over the lawn.
+ const f=floorOf(c),over=(x:number,z:number):At=>{let k=1;while(f.outline&&k>.4&&inside(f,x*k,z*k)<2.5)k-=.03;return [x*k,11.5,z*k]}
+ return [1,-1].map((s):View=>[over(s*x*1.08,z*1.14),[(s>0?to[0]:to[0]*.5)*.7,to[1]*.35+1,to[2]*.8],54])
 }
 export function placeLens(c:Course,turn:number):Lens{
  const list=viewsOf(c),[at,to,fov]=list[turn%list.length],n=hypot(to[0]-at[0],to[2]-at[2]),d=[(to[0]-at[0])/n,(to[2]-at[2])/n]
@@ -72,9 +74,9 @@ export function placeLens(c:Course,turn:number):Lens{
 const spot=(c:Course,from:P,yaw:number,far:number,a:number,up:number):At=>{const b=yaw+a,x=from[0]+far*sin(b),v=from[1]+far*cos(b);return [x,ground(c,x,-v)+up,-v]}
 // The boards of start and finish are no fences, so `sight` knows nothing of them. Metres
 // by which a line of sight goes past the nearest one, below nought behind it.
-const board=1.2,tallest=2.8
+const board=1.2
 export function signs(c:Course,from:At,to:At){
- let room=9
+ const tallest=signTall(c.circuit?.site)??2.8;let room=9
  for(const g of c.g)if(!g.k)for(const s of [1,-1]){
   const [x,,z]=on(g,0,s*(g.w/2+1.7),0),dx=to[0]-from[0],dz=to[2]-from[2],u=max(0,min(1,((x-from[0])*dx+(z-from[2])*dz)/(dx*dx+dz*dz||1)))
   room=min(room,max(hypot(from[0]+dx*u-x,from[2]+dz*u-z)-board,from[1]+(to[1]-from[1])*u-tallest))
@@ -124,7 +126,7 @@ export function headEye(c:Course,way:Way,side:number,from:number,to:number,fence
   return best(c,list.map(([p,n]):[At,number]=>[[p[0],p[1]+ground(c,p[0],p[2]),p[2]],n]),see.slice(0,1))
  }
  const turn:P=[a1[0],-a1[2]]
- for(const s of [side,-side])for(const far of [8.5,10,7.5,12,14])for(const a of [.5,.62,.4,.75,.3])for(const up of [1.75,2.2])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.6)+abs(far-8.5)*.1+abs(a-.5)*2+(up-1.75)*1.2])
+ for(const s of [side,-side])for(const far of [8.5,10,7.5,12,14])for(const a of [.5,.62,.4,.75,.3,.95])for(const up of [1.75,2.2,2.9])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.6)+abs(far-8.5)*.1+abs(a-.5)*2+(up-1.75)*1.2])
  return best(c,list.filter(([p])=>wild(c)||inside(floorOf(c),p[0],p[2])>2.5),[a0,a1])
 }
 // `head` is where the lens has the head, and the horse is where its body is.

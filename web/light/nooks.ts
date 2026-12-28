@@ -12,10 +12,10 @@ import {openness} from '../people/crowd-light'
 import type {Guest} from '../people/crowd-parties'
 import {groundOf} from '../daylit'
 import {blockOf,bounced,bouncedShader,field,type Bounced} from '../engine/render/bounced'
+import {spotFor} from './places'
 import type {LampRig} from '../engine/render/lamps'
 import {onVenue} from '../venue/parts'
 import {lastLight,shade} from './contact'
-import {spotFor} from './places'
 
 // In the open that count is the first answer, for the hair of a horse and for whoever stands in a lane. What walls,
 // stands, fences and public get is more than a count: the light that comes back from everything around them, in its
@@ -31,8 +31,9 @@ const open={
  bouncedMap:{value:null as T.Data3DTexture|null},
  bouncedRing:{value:new T.Vector3()},  // from where the light over the ring comes, and how upright it is
  bouncedUp:{value:new T.Vector3()},bouncedTall:{value:new T.Vector3()}, // the same two for each colour
+ nookEase:{value:1},                   // see `eased` below
  bouncedHigh:{value:0},                // metres from the lowest layer to the highest. 0: nothing is known
- nookUnder:{value:0}                   // how much deeper the shade under a roof is than the light alone says: `under` of the place (moods.ts)
+  nookUnder:{value:0}                   // how much deeper the shade under a roof is than the light alone says: `under` of the place (moods.ts)
 }
 const at=(i:number,n:number)=>(i-(n-1)/2)*step
 export function countSky(sc:T.Object3D){
@@ -44,11 +45,15 @@ export function countSky(sc:T.Object3D){
  return data
 }
 // NOOKED_ tells a material that made up some of this light by itself that it need not (web/arena/surfaces.ts).
+// How a place keeps its roofs: 1 as counted. On a day of thin cloud the sand is as bright as the sky and lights every ceiling, and
+// in the photographs of such days the wall behind the last row has two thirds of the light of the sand. Below one lifts what is
+// darkest most and leaves the open alone. web/light/feature.ts sets it from `mood.nook`.
+export const eased=open.nookEase
 export const nookShader='#define NOOKED_\n'+bouncedShader+`
- uniform sampler2D openSky;uniform vec4 openBox;uniform float nookUnder;
+ uniform sampler2D openSky;uniform vec4 openBox;uniform float nookEase,nookUnder;
  vec3 nookOpen(vec3 p,vec3 n){
   // Read a step in front of the surface: the points behind it know another room.
-  vec3 k=bouncedShare(p+n*1.2,n);k*=pow(clamp(dot(k,vec3(.2126,.7152,.0722)),.02,1.),nookUnder);
+  vec3 k=bouncedShare(p+n*1.2,n);k*=pow(clamp(dot(k,vec3(.2126,.7152,.0722)),.02,1.),nookUnder);if(nookEase<1.)k=pow(max(k,vec3(.004)),vec3(nookEase));
   // The foot of what stands in the ring.
   if(openBox.z>0.&&p.y<.8&&n.y<.7){
    vec2 a=(p.xz+n.xz*.10-openBox.xy)/openBox.zw;

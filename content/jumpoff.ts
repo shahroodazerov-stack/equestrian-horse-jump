@@ -7,7 +7,7 @@
 // every jump-off before it accepts it, and is kept in jumpoffs.json.
 import {plainId} from './opening'
 import {gate,length,len,type Course,type Gate,type P} from './courses'
-import {drawnFor} from './small'
+import {drawnFor,inside,roomAt} from './small'
 import plans from './jumpoffs.json'
 
 const pi=Math.PI,round2=2*pi,turnIn=(a:number)=>(a%round2+round2)%round2
@@ -38,9 +38,9 @@ export function groups(c:Course):Group[]{
  return out
 }
 const leave=8.5,wing=3.7
-// In a ring that has a size of its own the turns are shorter and the fences narrower.
-const floorIn=(c:Pick<Course,'id'>)=>drawnFor(c.id)
-const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c);return f?way.every(([x,y])=>Math.abs(x)<f.half-3.2&&y<f.north-3.2&&y>-56):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
+// In a ring that has a size of its own the turns are shorter and the fences narrower. A flower bed may be passed closer than the rail.
+const floorIn=(c:Pick<Course,'id'>)=>drawnFor(c.id),narrow=(c:Pick<Course,'id'>)=>{const f=floorIn(c);return !!f&&(f.half<36||!!f.tight||f.half<44&&f.north<60)}
+const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c),m=f?.tight?2.6:3.2;return f?way.every(([x,y])=>Math.abs(x)<f.half-m&&y<f.north-m&&y>-57&&(!f.outline||inside(f,x,-y)>m&&roomAt(f,x,-y)>m-.8)):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
 // Nothing that still stands is ridden into on the way.
 const free=(way:readonly P[],gates:readonly Gate[],small=false)=>gates.every(g=>way.every(p=>small?beside(p,g)>1.7:len(p,g.p)>g.w/2+wing))
 // Metres from the uprights of a fence, or from its poles.
@@ -57,10 +57,12 @@ function find(c:Course,all:readonly Group[],i:number,j:number):P[][]{
  if(j===i+1)return [c.route.slice(all[i].to+1,all[j].from)]
  const double=all[j].g.length>1
  // A combination wants a longer straight in front of it than a single fence.
- return floorIn(c)?turnsBetween(c,all,i,j,[13,11.5,10.5],double?[16,13.5]:[14,11]):turnsBetween(c,all,i,j,[16,13,11.5,10],double?[21,17]:[17,13])
+ // A ring of forty metres leaves no room for wide turns, and nobody rides them there.
+ const f=floorIn(c);if(f&&f.half<20)return turnsBetween(c,all,i,j,[11.5,10.3,9.3],double?[14,11.5]:[12.5,10])
+ return narrow(c)?turnsBetween(c,all,i,j,[13,11.5,10.5],double?[16,13.5]:[14,11]):turnsBetween(c,all,i,j,[16,13,11.5,10],double?[21,17]:[17,13])
 }
 function turnsBetween(c:Course,all:readonly Group[],i:number,j:number,radii:readonly number[],meets:readonly number[]):P[][]{
- const a=all[i].g.at(-1)!,b=all[j].g[0],from:Pose={p:ahead(a.p,a.d,floorIn(c)?7+a.l:leave),a:Math.atan2(a.d[1],a.d[0])},list:P[][]=[]
+ const a=all[i].g.at(-1)!,b=all[j].g[0],from:Pose={p:ahead(a.p,a.d,narrow(c)?7+a.l:leave),a:Math.atan2(a.d[1],a.d[0])},list:P[][]=[]
  for(const meet of meets){
   const to:Pose={p:ahead(b.p,b.d,-meet),a:Math.atan2(b.d[1],b.d[0])}
   for(const r of radii)for(const s of [1,-1] as const)for(const e of [1,-1] as const){const w=between(from,to,r,s,e);if(w&&fits(w,c))list.push([...straight(a.p,from.p,a.d),from.p,...w,...straight(to.p,b.p,b.d)])}
@@ -71,17 +73,21 @@ function turnsBetween(c:Course,all:readonly Group[],i:number,j:number,radii:read
 export const once=(route:readonly P[],gates:readonly Gate[],room=3.6)=>gates.every(g=>{let n=0,inside=false;for(const p of route){const near=len(p,g.p)<g.w/2+room;if(near&&!inside)n++;inside=near}return n===1})
 // The course with these groups left, or nothing if there is no way round it.
 export function build(c:Course,keep:readonly number[],all=groups(c)):Course|undefined{
- const small=!!floorIn(c),gates=keep.flatMap(i=>all[i].g),route=c.route.slice(0,all[keep[0]].to+1)
+ const small=narrow(c),gates=keep.flatMap(i=>all[i].g),route=c.route.slice(0,all[keep[0]].to+1)
  for(let k=1;k<keep.length;k++){
   const i=keep[k-1],j=keep[k],a=all[i].g.at(-1)!,b=all[j].g[0]
   const w=ways(c,all,i,j).find(w=>free(w,gates.filter(g=>g!==a&&g!==b),small)&&free(w.filter(p=>len(p,a.p)>12&&len(p,b.p)>12),[a,b]));if(!w)return
   route.push(...w,...c.route.slice(all[j].from,all[j].to+1))
  }
- const at=keep.at(-1)!,end=gates.at(-1)!;route.push(...at===all.length-1?c.route.slice(all[at].to+1):[...straight(end.p,ahead(end.p,end.d,16),end.d),ahead(end.p,end.d,16)])
+ const at=keep.at(-1)!,end=gates.at(-1)!,out=at===all.length-1?[]:[...straight(end.p,ahead(end.p,end.d,16),end.d),ahead(end.p,end.d,16)];route.push(...out.length?out:c.route.slice(all[at].to+1))
  // Where two pieces meet at a fence, no step may go back.
  for(let i=2;i<route.length;i++){const [p,q,r]=[route[i-2],route[i-1],route[i]];if((q[0]-p[0])*(r[0]-q[0])+(q[1]-p[1])*(r[1]-q[1])<=0)route.splice(--i,1)}
  const last=route.at(-1)!,[x,y]=route.at(-2)!,m=len([x,y],last),g=[c.g[0],...gates,gate(last,[(last[0]-x)/m,(last[1]-y)/m],end.num+1)]
- if(!fits(route,c)||!once(route,g,small?2.7:3.6))return
+  // The line of the start may be crossed again, as on many a real course. Its two posts step aside (web/venue/line-place.ts).
+  // In a ring drawn after a real one the first round passes hedges and fences as close as the plan says. Those pieces are
+  // good as they are, and what is new was looked at on its own.
+  // In forty metres the way has to come past the start and the finish again. They count only when it is their turn.
+  const real=!!floorIn(c)?.outline,tight=(floorIn(c)?.half??99)<20;if(!fits(real?out:route,c)||!once(route,tight?gates:floorIn(c)?g.slice(1):g,small||real?2.7:3.6))return
  const metres=length(route)
  return {...c,id:c.id+'j',mode:3,g,route,len:metres,limit:Math.ceil(metres*c.limit/c.len),question:small?choice(c,{g,route}):tip(c,gates,route)}
 }

@@ -7,7 +7,7 @@ import {Signs} from './athens-signs'
 import {stand} from './athens-stand'
 import {yard} from './athens-yard'
 import type {Setting} from './places'
-import {atWork} from './real/at-work'
+import {atWork} from './real/crew'
 import type {Built,Stage} from './real/stage'
 
 function* whole(s:Stage):Generator<undefined,Built,undefined>{

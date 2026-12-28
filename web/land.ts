@@ -3,7 +3,7 @@
 // so the sun of the day lights them and the air in between takes its share.
 import * as T from 'three'
 import type {Course} from '../content/courses'
-import {plateMap,type Plate,type Rig} from './photo-sky'
+import {skyLevel,plateMap,type Plate,type Rig} from './photo-sky'
 import {stops} from '../content/circuit'
 import {biomes} from './wild-lands'
 
@@ -40,8 +40,11 @@ export function loadLand(){
 export const airShader=`vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}
    vec3 air(vec2 d,float e){float t=clamp(e/1.5707963,0.,1.);t=t/(bias*(1.-t)+1.);return decode(texture2D(plate,vec2(fract((atan(d.y,d.x)-azimuth)/6.2831853),max(.004,t))).rgb)*gain;}`
 const HALF=6112,PAD=16
+// Where a place has built its own far view, the hills leave it free: degrees right of ahead and half its width.
+const views:Record<string,readonly [number,number]>={versailles:[.4,7.2]}
+const behind=new Set(['chantilly'])
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
- const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,found=land.get(open?open.horizon??'':stops[site].place??'')
+ const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,free=open?undefined:views[stops[site].place??''],found=land.get(open?open.horizon??'':stops[site].place??'')
  if(!found)return false
  const [colour,form,{low:e0,high:e1}]=found,rad=Math.PI/180
  const texture=(img:HTMLImageElement,shrink:number)=>{
@@ -54,9 +57,10 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;for(const e of [e0,e1])at.push(r*Math.sin(a),r*Math.tan(e*rad),-r*Math.cos(a));if(i){const k=2*i;index.push(k-2,k-1,k,k,k-1,k+1)}}
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
-  uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25*(rig.filter??1)},span:{value:new T.Vector2(e0*rad,e1*rad)},
+  uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)*(rig.filter??1)},span:{value:new T.Vector2(e0*rad,e1*rad)},
    sun:{value:sun.clone().normalize()},key:{value:c.night?new T.Vector3(.20,.27,.42):new T.Vector3(...rig.tint).multiplyScalar(rig.dusk?.04:rig.sun)},fill:{value:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(c.circuit?.hour==='evening'?1.4:1)}},
-  vertexShader:'varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  // Where a park is drawn farther out than this ring of hills, the hills stay behind it.
+  vertexShader:`varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);${free||behind.has(stops[site].place??'')?'gl_Position.z=gl_Position.w*.99998;':''}}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
    ${airShader}
    void main(){
@@ -66,7 +70,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     float back=step(.5,turn),u=(fract(turn*2.)*${HALF}.+${PAD}.)/${HALF+2*PAD}.;
     vec2 k=vec2(${(2*HALF/(HALF+2*PAD)).toFixed(6)},.5/(span.y-span.x)),at=vec2(u,1.-(back+1.-clamp(rise,.002,.998))*.5);
     vec2 dx=vec2(dot(gx.xz,across),gx.y/flat_)*k,dy=vec2(dot(gy.xz,across),gy.y/flat_)*k;
-    ${open?'dx*=1.5;dy*=1.5;':''}vec4 c=textureGrad(map,at,dx,dy);${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}if(c.a<.01)discard;
+    ${open?'dx*=1.5;dy*=1.5;':''}vec4 c=textureGrad(map,at,dx,dy);${free?`c.a*=smoothstep(${free[1].toFixed(1)},${(free[1]+1.6).toFixed(1)},abs(turn*360.-180.-${free[0].toFixed(1)}));`:''}${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}if(c.a<.01)discard;
     vec3 f=textureGrad(slope,at,dx${open?'*1.7':''},dy${open?'*1.7':''}).rgb;
     vec3 albedo=pow(c.rgb,vec3(2.2))/1.6${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
     float far_=200.*pow(500.,f.z);
@@ -75,7 +79,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     vec3 lit=albedo*.3183*(key*(face*.94+.02)+fill*vec3(.86,1.,1.22)*(.62+.38*N.y)+(key*sun.y+fill)*vec3(.050,.048,.036)*(1.-N.y));
     vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*murk);
     ${open?'// Mist lies at the foot of the hills.\n    through*=mix(.22,1.,smoothstep(-.004,.030,atan(ray.y/flat_)+.006*sin(turn*61.)+.004*sin(turn*173.+2.)));':''}
-    vec2 d=ray.xz/flat_;vec2 s_=vec2(-d.y,d.x);vec3 veil=(air(normalize(d+.16*s_),.07)+air(normalize(d-.16*s_),.07)+air(normalize(d+.06*s_),.10)+air(normalize(d-.06*s_),.10)+air(normalize(d+.30*s_),.085)+air(normalize(d-.30*s_),.085))*.15;${open?'veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,.66)*vec3(1.05,1.,.95);':''}
+    vec2 d=ray.xz/flat_;vec2 s_=vec2(-d.y,d.x);vec3 veil=(air(normalize(d+.16*s_),.07)+air(normalize(d-.16*s_),.07)+air(normalize(d+.06*s_),.10)+air(normalize(d-.06*s_),.10)+air(normalize(d+.30*s_),.085)+air(normalize(d-.30*s_),.085))*.15;${rig.blue&&(rig.relief??1)!==1?`veil*=pow(clamp(dot(veil,vec3(.2126,.7152,.0722))/gain*3.14159,.05,60.),${(rig.relief!-1).toFixed(3)});`:''}${open?'veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,.66)*vec3(1.05,1.,.95);':''}
     // Looking towards the sun, the near air is brighter than the sky behind. When the sun is low, no hill is brighter than
     // the sky over it: those before the sun stand in their own shade.
     float low_=1.-smoothstep(.12,.42,sun.y),towards=max(0.,dot(normalize(ray),sun));

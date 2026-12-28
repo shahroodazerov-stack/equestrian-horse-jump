@@ -69,6 +69,7 @@ export const sets={
  // What stands round a ring (tools/assets/gear).
  'gear/sheet':{srgb:1,how:'small'},
  'gear/sheet-n':{loss:1},
+ 'gear/sheet-n':{loss:1},
  'land/glacier':{srgb:1,how:'small'},
  'moments/plume':{}
 }

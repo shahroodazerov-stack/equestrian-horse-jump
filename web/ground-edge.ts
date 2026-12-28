@@ -21,3 +21,8 @@ export function trim(g:PlaneGeometry,ring:Floor,wide:number,long:number){
 // Two corners drawn in to the same spot leave a triangle without a face, and a corner that has no
 // other triangle without a way up.
 export function upright(g:PlaneGeometry){const n=g.attributes.normal;for(let i=0;i<n.count;i++)if(Math.hypot(n.getX(i),n.getY(i),n.getZ(i))<.01)n.setXYZ(i,0,1,0)}
+// The same with its normals: a corner whose triangles all folded away has no direction of its own.
+export function trimmed(g:PlaneGeometry,ring:Floor,wide:number,long:number){
+ trim(g,ring,wide,long);g.computeVertexNormals();const n=g.attributes.normal
+ for(let i=0;i<n.count;i++)if(!(Math.hypot(n.getX(i),n.getY(i),n.getZ(i))>.01))n.setXYZ(i,0,1,0)
+}

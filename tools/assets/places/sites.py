@@ -3,20 +3,63 @@ bearing up the ring, away from the entry gate. clear: metres kept free for
 the stands beyond the rail on the sides ahead, left, behind and right."""
 SITES = dict(
     hickstead=dict(at=(50.96290, -.19640, 268), tree=14, clear=[30, 24, 30, 24], fields=165, trees=5600, sun=(120, 38)),
-    versailles=dict(at=(48.81384, 2.08558, 111.6), tree=20, base=(0, 230, 25), sun=(217, 31), extra=[],
-        marks=[dict(k='chateau', x=0, z=-2700, up=38, turn=0, s=2.1)]),
-    chantilly=dict(at=(49.1925, 2.4800, 20), tree=16, sun=(125, 30)),
-    labaule=dict(at=(47.2893, -2.3995, 159), tree=14, fir=.6, sun=(264, 29), scatter=[(300, 1, 4, 420)], street=(14, 1)),
+    # The arena of the Etoile Royale as it stood in the summer of 2024: the middle of the ring, its long axis along the Grand Canal,
+    # half past twelve on the day of the individual final at the beginning of August.
+    versailles=dict(at=(48.814254, 2.084637, 111.6), tree=20, base=(0, 230, 25), sun=(143, 53), own=(-125, -140, 125, 145), sink=1.3, sea=-6.6, drive=(1.6, 330), extra=[],
+        marks=[dict(k='chateau', x=8, z=-2820, up=38, turn=0, s=1.5)]),
+    # The grass ring before the Great Stables on the racecourse, its long axis towards the castle. Three in the afternoon in the middle of July.
+    chantilly=dict(at=(49.192315, 2.478685, 81.1), tree=16, sun=(210, 59), own=(-140, -252, 190, 165), extra=[]),
+    # The lawn of the Stade Francois Andre, 125 by 76 m between its hedges, its long axis along the great stand, which has
+    # the sun behind it. Three in the afternoon in the middle of June.
+    labaule=dict(at=(47.283804, -2.413793, 70.9), tree=13, fir=.6, garden=110, most=9000, pines=.62, trees=3800, known=[(302, -357, 30, 'block', 21, 'flat')], drop=[(117, -229, 24)], sun=(207, 63), own=(-62, -108, 62, 150), extra=[]),
     hamburg=dict(at=(53.55616, 9.86266, 13), tree=17, sun=(118, 30)),
     stockholm=dict(at=(59.3452, 18.0790, 35), tree=14, sun=(140, 29), street=(11, 0), extra=[(-64.6, 0, 1.6, 142, 11.5, 10, 0, 0, ''), (64.6, 0, 1.6, 142, 11.5, 10, 0, 0, ''), (-52, -79.6, 26, 1.6, 11.5, 10, 0, 0, ''), (52, -79.6, 26, 1.6, 11.5, 10, 0, 0, ''), (-34, -84, 9, 9, 32, 10, 3, 0, 'Clock tower'), (34, -84, 9, 9, 32, 10, 3, 0, 'Tower'), (0, -88, 58, 9, 14, 10, 1, 0, 'Gate')]),
     stgallen=dict(at=(47.41030, 9.30468, 134), tree=15, sun=(239, 28), scatter=[(260, 0, 3, 500)]),
-    rotterdam=dict(at=(51.9380, 4.5250, 20), tree=16, level=.4, flat=True, sun=(125, 30)),
+    # The stadium of the CHIO on the Kralingseweg, at the south edge of the wood: the middle of the picture lies between the grandstand
+    # and the car park, the gate at the west end of the stand. Half past two on a Sunday in the second half of June.
+    rotterdam=dict(at=(51.927122, 4.524577, 206.6), tree=17, level=.4, flat=True, sun=(222, 56), own=(-94, -42, 84, 104), trees=4600, extra=[]),
     falsterbo=dict(at=(55.39948, 12.85517, 35), tree=8, coast=True, level=.5, flat=True, sun=(140, 28), scatter=[(260, 1, 5, 420), (400, 3, 5, 360)]),
-    wellington=dict(at=(26.63365, -80.27310, 317), tree=9, level=.2, flat=True, base=(0, 255, 0), sun=(95, 25), scatter=[(700, 2, 3, 520), (400, 0, 4, 520)], street=(13, 2)),
-    miami=dict(at=(25.7970, -80.1262, 0), tree=8, flatroofs=True, coast=True, level=.12, flat=True, apron=(0, 0, 255), base=(0, 0, 255), sun=(105, 30), scatter=[(220, 2, 2, 420)], street=(12, 2)),
-    newyork=dict(at=(40.6900, -74.0165, 25), tree=12, coast=True, level=.15, flat=True, flatroofs=True, sun=(130, 28), cut=[(-829, -2439, 45)], marks=[('liberty', 40.68925, -74.0445, 0, 140), dict(k='freedom', x=-829, z=-2439, up=0, turn=20)]),
-    mexico=dict(at=(19.42458, -99.19735, 9), tree=14, flatroofs=True, sun=(114, 33), street=(11, 0), marks=[('standard', 19.42433, -99.19665, 0, 270)]),
-    rio=dict(at=(-22.96313, -43.21415, 56), tree=13, near=240., lakes=[(-22.9722, -43.2085, 960), (-22.9660, -43.2080, 620)],  flatroofs=True, sun=(262, 31), trees=9500, scatter=[(260, 2, 3, 420), (500, 0, 4, 520), (26000, 0, 5, 640, .2), (1500, 2, 2, 640, .2)], street=(13, 0), marks=[dict(k='redeemer', x=-949, z=-894, up=654, turn=146)]),
+    wellington=dict(at=(26.633559, -80.273003, 137.8), tree=9, level=.2, flat=True, base=(0, 255, 0), sun=(215, 38), real=[[(-92, -90), (52, -90), (80, -60), (80, 20), (92, 60), (60, 112), (-56, 112), (-100, 60), (-100, -48)]], scatter=[(300, 2, 3, 640), (200, 0, 4, 640)], street=(13, 2),
+        # The rings, the shell rock between them and the dirt road round it all, traced from an aerial picture of spring 2025.
+        ground=[
+         ('gravel', [(-88, -53), (-107, -97), (-95, -124), (-72, -140), (-48, -124), (-28, -97), (-4, -87), (34, -87), (64, -103), (102, -100), (152, -65), (149, 94), (87, 165), (34, 179), (-72, 179), (-166, 82), (-184, 47), (-159, -12), (-160, -35)]),
+         ('gravel', [(-242, -191), (-207, -197), (-178, -159), (-139, -162), (-134, -135), (-172, -112), (-198, -132)]),
+         ('lawn', [(-54, 99), (-28, 97), (-28, 118), (-48, 119)]),
+         ('lawn', [(-84, -76), (-34, -112), (5, -82), (-45, -82)]),
+         ('sand', [(-148, -53), (-139, -60), (-100, -60), (-91, -50), (-91, 16), (-104, 27), (-138, 27), (-149, 16)]),
+         ('sand', [(-172, 32), (-151, 25), (-114, 41), (-113, 53), (-134, 76), (-159, 79), (-175, 66), (-178, 47)]),
+         ('sand', [(-139, 87), (-101, 57), (-52, 104), (-80, 144), (-113, 126), (-136, 112)]),
+         ('sand', [(-54, 113), (-25, 116), (-24, 153), (-47, 171), (-69, 169), (-80, 146)]),
+         ('sand', [(-19, 90), (27, 90), (27, 153), (22, 158), (-16, 158), (-19, 153)]),
+         ('sand', [(30, 118), (53, 113), (87, 144), (90, 156), (69, 172), (43, 171), (30, 153)]),
+         ('sand', [(49, 109), (93, 56), (114, 53), (143, 82), (141, 97), (90, 144), (55, 115)]),
+         ('sand', [(114, 31), (184, 31), (184, 51), (164, 76), (144, 76), (115, 54)]),
+         ('sand', [(89, -59), (93, -65), (139, -66), (149, -53), (149, 21), (143, 28), (100, 28), (90, 18)]),
+         ('sand', [(186, 53), (211, 26), (240, 50), (211, 79), (190, 74)]),
+         ('sand', [(93, 176), (149, 124), (180, 94), (240, 153), (211, 179), (161, 241), (99, 179)]),
+         ('sand', [(-45, 216), (-4, 182), (16, 206), (-19, 238)]),
+         ('sand', [(-17, 238), (16, 209), (66, 262), (30, 291)]),
+         ('sand', [(-260, -174), (-197, -112), (-238, -60), (-260, -65)]),
+         ('earth', [(-163, 78), (-113, 132), (-70, 174), (68, 174), (119, 138), (172, 84), (178, 90), (72, 181), (-75, 182), (-119, 138), (-169, 82)])]),
+    miami=dict(at=(25.79632, -80.12585, 12), tree=8, flatroofs=True, coast=True, level=.12, flat=True, base=(0, 0, 255), sun=(105, 30), street=(12, 2), low=1, trees=5200,
+        real=[[(-46, -78), (27, -78), (27, 112), (-46, 112)]],
+        # The coconut palms along the walk behind the dune.
+        rows=[(-62, -330, -74, -150, 2, 8, 9.5), (-74, -150, -80, 0, 2, 6.2, 9.5), (-80, 0, -93, 120, 2, 6.2, 10), (-93, 120, -106, 330, 2, 7, 10), (-86, -140, -94, 0, 2, 7.4, 11), (-94, 0, -106, 120, 2, 7.4, 11), (-99, -120, -108, 120, 2, 11, 12.5)]),
+    newyork=dict(at=(40.688061, -74.022078, 51.5), tree=11.5, young=(190, .62), coast=True, level=.15, flat=True, flatroofs=True, sun=(112, 25)),
+    mexico=dict(at=(19.424982, -99.197500, 8.5), tree=15, flatroofs=True, flat=True, level=.2, base=(0, 255, 0), sun=(267, 47), street=(11, 0), trees=5600, fir=.12,
+        real=[[(-52, -140), (97, -140), (97, -4), (92, -4), (92, 46), (97, 46), (97, 180), (-52, 180), (-52, 99), (-68, 99), (-68, -56), (-52, -58)]],
+        # The wood round the field, whose edge the map does not have: eucalyptus and ash on the side of the stands, a few cedars
+        # and jacarandas between them, a clipped hedge with trees over it on the other three.
+        rows=[(-72, -56, -72, 100, 0, 7.5, 17), (-79, -60, -79, 104, 0, 7, 19), (-88, -70, -90, 110, 0, 7, 20), (-98, -80, -100, 20, 0, 8, 19), (-74, -50, -76, 96, 1, 26, 18),
+              (-55, -64, -56, -140, 0, 5.4, 18), (-63, -62, -64, -150, 0, 6, 21), (-72, -66, -74, -152, 0, 7, 20), (-84, -78, -86, -150, 0, 7, 19), (-54, -146, -18, -144, 0, 6, 14), (46, -145, 104, -143, 0, 5.4, 13), (40, -152, 110, -151, 0, 6, 15),
+              (102, -136, 103, -8, 0, 5.2, 12), (109, -134, 111, -12, 0, 6.4, 14), (118, -120, 118, -60, 0, 7.5, 14), (100, 66, 103, 176, 0, 6, 13), (108, 70, 110, 178, 0, 8, 12),
+              (-55, 102, -56, 178, 0, 5.6, 16), (-63, 104, -64, 184, 0, 6, 18), (-74, 108, -74, 188, 0, 7, 18), (-54, 184, 98, 184, 0, 5.6, 14), (-50, 191, 100, 191, 0, 6, 17), (-60, 200, 110, 200, 0, 6.6, 18)],
+        marks=[('standard', 19.42433, -99.19665, 0, 230)]),
+    # The riding club at the lagoon. The ring is the eastern one, before the clubhouse; what lies on the club's own ground is built by
+    # hand. From 430 m on the hills are the picture of the real heights in tools/assets/vistas/rio.py.
+    rio=dict(at=(-22.962835, -43.213083, 69.4), kinds={'Igreja São José da Lagoa': 'hall'}, known=[(-36, -216, 9, 'block', 37.5, 0), (-25, -280, 8, 'block', 48, 0), (-34, -268, 5, 'block', 30, 0)], tree=13, near=240., lakes=[(-22.9722, -43.2085, 960), (-22.9660, -43.2080, 620)], flatroofs=True, sun=(99, 38), trees=5200, vista_from=(430, -178, -4), base=(0, 255, 0),
+        real=[[(-128, -62), (36, -62), (41, -10), (47, 60), (47, 186), (-128, 186)]],
+        scatter=[(120, 0, 4, 420), (200, 0, 5, 640, .2), (60, 2, 2, 420)], street=(12, 0)),
     shanghai=dict(at=(31.1763724, 121.4705589, 214), tree=8, level=.1, flat=True, flatroofs=True, sun=(86, 55), storeys=17, clear=[34, 36, 26, 46], apron=(255, 0, 0), thin=(520, 24)),
     tokyo=dict(at=(35.63777, 139.63365, 326), tree=12, level=.6, sun=(122, 60), street=(12, 0), clear=[8, 40, 16, 33], apron=(255, 0, 0), thin=(430, 9), drop=[(0, -71, 12), (0, 117, 14), (66, 119, 14), (-45, 64, 12), (85, 63, 8)],
         floor=[(-150, -96, 92, 78), (-150, 78, 92, 100)], rows=[(-36, -122, 40, -108, 0, 6, 9), (40, -108, 84, -88, 0, 6, 10), (80, -88, 94, -60, 0, 5, 11), (84, -60, 96, 20, 0, 5, 12), (90, -60, 99, 15, 0, 6, 12)]),
@@ -35,7 +78,8 @@ SITES = dict(
     calgary=dict(at=(50.8857, -114.09695, 181), tree=9, fir=.6, sun=(250, 27), clear=[36, 26, 30, 26], drop=[(-62, 11, 30), (76, -20, 30), (48, 52, 30), (-5, 92, 14), (20, -100, 14), (-5, -92, 14), (66, -78, 14)],
                  marks=[dict(k='clock', x=0, z=-88, up=0, turn=0)]),
     dublin=dict(at=(53.32567, -6.22949, 114), tree=12, sun=(225, 38)),
-    rome=dict(at=(41.913673, 12.487054, 127), tree=18, fir=.8, sun=(272, 25)),
+    # Piazza di Siena: 60 m up the lawn from its end by the road, the long axis of the lawn, five in the afternoon at the end of May.
+    rome=dict(at=(41.9136758, 12.4870202, 130.8), tree=18, fir=.55, sun=(265, 37), own=(-117, -161, 117, 117), trees=5200),
     monaco=dict(at=(43.7343, 7.4217, 172), tree=9, coast=True, flatroofs=True, apron=(255, 0, 0), scatter=[(900, 0, 4, 620, .30), (420, 1, 3, 620, .34), (420, 3, 4, 560, .36)], smooth=16, plateau=[([(-425, -440), (-365, -372), (-300, -326), (-180, -306), (-60, -318), (30, -330), (66, -292), (165, -244), (208, -252), (228, -310), (196, -392), (90, -446), (0, -494), (-100, -486), (-220, -476), (-330, -484)], 55, 26, (-420, -400, 120, -140, 7), (50, -430, 340, -130, 13))], floor=[(-75, -150, 300, 215), (-400, 200, 60, 262), (-420, -235, -60, -186)], clear=[24, 20, 34, 24], sun=(112, 42), marks=[dict(k='moorings', x=0, z=0, up=-1.1), dict(k='rock', x=0, z=0, up=0)]),
     doha=dict(at=(25.30719, 51.43867, 63), tree=6, flatroofs=True, base=(0, 60, 195), apron=(255, 0, 0), clear=[60, 48, 40, 48], sun=(250, 12), marks=[dict(k='shell', x=0, z=0, up=0, turn=0)]),
     london=dict(at=(51.4863, -.1566, 44), tree=13, sun=(190, 50), known=[(-125, -11, 45, 'palace', 19.5, 2), (-134, -162, 40, 'palace', 16, 2)], marks=[dict(k='hospital', x=-160, z=-10, up=0, turn=90), ('battersea', 51.48185, -.14445, 0, 344)]),

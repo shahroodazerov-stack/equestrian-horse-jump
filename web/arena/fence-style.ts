@@ -5,7 +5,8 @@ import {apart,palette} from './fence-colours'
 import {risingHere,risingPoles} from '../../content/home-fence'
 import {giantOf} from './fence-giants'
 import {identities,identity} from './identity'
-import {lorries,type Piece} from './real/lorries'
+import {lorries as pieces,type Piece} from './real/lorries'
+import {lorries} from './real/lots'
 
 // What a course designer has on his lorry. Two fences in a row are never of one kind, and a
 // course of twelve has at least seven. The number is the one behind the dash in a name.
@@ -51,11 +52,11 @@ const rows:Row[]=[
  ['under','wtlsnovb','casks poles gate brush water planks open flowers cross wall box'],
  ['tall','ashbfnrv','open planks water gate casks poles flowers wall cross brush box'],
  ['low','nwsrhtob','planks open poles casks water gate brush box cross flowers wall'],
- ['tall','plshvobn','flowers poles water planks wall gate open cross brush box'],
- ['under','hrbfanso','open planks cross poles water flowers gate wall box brush'],
- ['tall','fapbonhs','gate poles wall planks water casks brush open cross box flowers'],
- ['tall','bprlvosn','wall flowers planks cross poles gate water casks open box brush'],
- ['under','hbnfrvas','planks poles flowers water open wall gate cross casks box'],
+ ['plank','plshvobn','planks open poles wall water gate flowers'],
+ ['plank','hrbfanso','open planks poles water wall gate flowers'],
+ ['plank','fapbonhs','planks open poles water wall gate flowers'],
+ ['plank','bprlvosn','planks poles open wall water gate flowers'],
+ ['plank','hbnfrvas','poles planks open water wall gate flowers'],
  ['under','olbnhvsr','gate water poles wall flowers planks open cross brush box'],
  ['low','lwnosbvh','poles brush water gate planks open flowers box cross wall'],
  ['plank','fsatwbno','casks open planks poles water gate cross brush wall box flowers'],
@@ -128,7 +129,7 @@ function hangReal(p:Piece,level:number):{rails:number,room:number,hung:Hung[]}{
 const loads=new WeakMap<Course['g'],Map<Gate,number>>()
 function laid(c:Course,site:number):Map<Gate,number>{
  const had=loads.get(c.g);if(had)return had
- const list=lorries[site]!,id=c.id.replace(/h\d+x?$/,''),off=[...id].reduce((a,q)=>(a*31+q.charCodeAt(0))%997,7),out=new Map<Gate,number>(),used=list.map(()=>0)
+ const list=pieces[site]!,id=c.id.replace(/h\d+x?$/,''),off=[...id].reduce((a,q)=>(a*31+q.charCodeAt(0))%997,7),out=new Map<Gate,number>(),used=list.map(()=>0)
  let last=-1;for(const g of c.g){
   if(g.k!==1)continue
   const twin=g.alt?[...out.keys()].find(q=>q.num===g.num&&q.part===g.part):undefined;if(twin){out.set(g,out.get(twin)!);continue}
@@ -190,13 +191,13 @@ export function asBuilt(c:Course,built?:readonly (readonly number[])[]):Course{
 // there, or nothing but that, gives way to one that fits.
 const filled:Kind[]=['sign','box','flowers','brush','casks','wall']
 export function design(c:Course,g:Gate):Design|undefined{
- const own=designToday(c,g),row=stood.get(g);if(own&&own.own===undefined&&!g.part&&g===giantOf(c,a=>designToday(c,a)))own.giant=true;if(!own||!row)return own
+ const own=designToday(c,g),row=stood.get(g);if(own&&own.own===undefined&&!lorries[own.site]&&!g.part&&g===giantOf(c,a=>designToday(c,a)))own.giant=true;if(!own||!row)return own
  const {front,room,hung=[]}=polesOf(row),kind=room>0===filled.includes(own.kind)?own.kind:room>0?'box':'poles'
  return {...own,kind,rails:front,room,hung}
 }
 function designToday(c:Course,g:Gate):Design|undefined{
  if(g.k!==1||c.mode===2)return
- const site=c.circuit?.site??0,lorry=lorries[site]
+ const site=c.circuit?.site??0,lorry=pieces[site]
  if(lorry){
   const own=laid(c,site).get(g)??0,p=lorry[own],level=g.h-(g.l?.11:0)
   return {site,v:kinds.indexOf(p.kind),name:nameOf(site,p.kind),num:g.num,part:g.part,wing:'S',make:g.num+own,own,kind:p.kind,level,...hangReal(p,level)}

@@ -1,7 +1,7 @@
 // Tokyo: the equestrian park Baji Koen in Setagaya as it stood in the summer of 2021, when the championships were ridden there at
 // night under eight masts. Every measure comes from photos and an aerial picture of that June (arenas/real/tokyo/venue.md).
 import {glazing} from '../glazing'
-import {atWork} from './real/at-work'
+import {atWork} from './real/crew'
 import type {Built,Stage} from './real/stage'
 import {masts} from './real/masts'
 import {foldedSeats,Tiers,type Place} from './real/tiers'

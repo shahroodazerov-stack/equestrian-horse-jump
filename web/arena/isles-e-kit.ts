@@ -1,4 +1,4 @@
-// What the isles of Monaco, Versailles, Miami, Vejer and Barcelona share: chairs that somebody has
+// What the isles of Monaco, Miami, Vejer and Barcelona share: chairs that somebody has
 // just left, an agave that flowers once, a gull, prickly pear, iron that rusts from its joints.
 import * as T from 'three'
 import {iron,M,painted,type Craft,type Mat,type P2,type P3} from './fences-craft'

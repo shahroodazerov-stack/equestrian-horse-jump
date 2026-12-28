@@ -154,7 +154,6 @@ export default {
  "Gründenmoos":"Gründenmoos",
  "Kralingse Bos":"Kralingse Bos",
  "Skanör Heath":"Heide von Skanör",
- "Equestrian Village":"Equestrian Village",
  "Collins Park Beach":"Collins Park Beach",
  "Governors Island":"Governors Island",
  "Campo Marte":"Campo Marte",

@@ -51,6 +51,10 @@ const makes:Record<string,(q:Ask)=>void>={
  plinth(q){const {k,text}=q,n=painted(0x1b2242,{rough:.45,wear:.3}),r=painted(0xc02b30,{rough:.5,wear:.3}),h=.78;k.cut(n,[[-.52,.02],[.52,.02],[.36,h],[-.36,h]],0,.46,{b:.008});k.box(black,0,.012,0,1.06,.024,.50,{b:.004});k.box(r,0,h+.12,0,.54,.20,.05,{b:.006});for(const s of [-1,1])k.box(black,s*.18,h+.02,0,.03,.06,.03);both(k,()=>{word(k,text,white,0,h+.12,.027,.46,.13);word(k,'MARKOPOULO',white,0,.40,.232,.74,.15)})},
  // One smooth block, the word from top to bottom.
  pylon(q){const {k,text,end,a,b,c}=q;k.box(black,0,.03,0,.74,.06,.50,{b:.006});k.box(painted(a,{rough:.3,wear:.2}),0,1.18,0,.44,2.24,.24,{b:.012});k.box(painted(c),-.225,1.18,0,.012,2.24,.246,{b:0});both(k,()=>{word(k,text,dark(a)?white:black,0,1.36,.124,.34,1.62,true);if(end)for(let i=0;i<6;i++)for(let j=0;j<4;j++)k.box((i+j)%2?black:white,-.183+i*.0733,.16+j*.0733,.122,.0733,.0733,.004,{b:0});else k.box(painted(b),0,.27,.122,.44,.22,.004,{b:0})})},
+ // What the tour carries with it: a box of sheet in the paint of the show on two white feet, with a horseshoe on both faces, and on its
+ // corner a small plate with the word.
+ crate(q){const {k,text,a}=q,ink=dark(a)?white:painted(0x1b2c55);for(const s of [-1,1])k.box(painted(0xf1efe8,{wear:.5}),s*.32,.045,0,.14,.09,.52,{b:.01});k.box(painted(a,{rough:.45,wear:.3}),0,.47,0,.88,.76,.22,{b:.006})
+  k.box(painted(0xf4f3ee,{wear:.3}),.19,.935,0,.40,.17,.03,{b:.002});both(k,()=>word(k,text,black,0,.935,.017,.33,.085));for(const e of [0,PI])k.in(0,0,0,()=>{k.cut(ink,[...arc(0,.50,.17,.19,-.9,PI+.9,20),...arc(0,.50,.115,.135,PI+.9,-.9,20)],.112,.004,{b:0});k.box(ink,0,.20,.112,.62,.018,.004,{b:0})},{ry:e})},
  // A white spar with a yard, signal flags and a ring of rope round the word.
  mast(q){const {k,text,end,a,b,c}=q;k.turn(iron(0x2a2d31),[[.26,0],[.26,.04],[.08,.08],[.07,.20]],0,0,0,{n:14});k.rod(white,[0,.08,0],[0,2.55,0],.045,.032,10);k.ball(gilt(),0,2.60,0,.055,10);k.rod(M('oak',0x9a6a3c),[-.52,2.12,0],[.52,2.12,0],.022,.022,7)
   for(const [i,s] of [-1,1].entries())for(let j=0;j<2;j++){const y=1.99-j*.26,m=M('canvas',[a,b,c,0xf6f3ea][(i*2+j)%4],{rough:.8,glow:.12});k.rod(white,[s*.44,2.12,0],[s*.44,y-.12,0],.006,.006,4);k.cut(m,[[s*.44,y+.10],[s*.70,y+.03],[s*.70,y-.05],[s*.44,y-.10]],.0,.008,{b:0})}
@@ -63,7 +67,8 @@ const makes:Record<string,(q:Ask)=>void>={
 }
 const stones:Record<number,Mat>={0x0f63a8:M('marble',0xf4f1ea,{wear:.25}),0xcdbb97:M('travertine',0xf0dfbf,{wear:.3}),0xb9643c:M('sandstone',0xe0a878,{wear:.3}),0x0f6a52:M('stone',0xb9a78e,{wear:.3})}
 // By the row of the arena.
-const kinds='plinth column timber lantern stele column mast lantern pylon column brick column column mast brick pylon timber mast mast coral pylon pylon stele coral lantern pylon timber upright mast lime lime pylon'.split(' ')
+// The height of the crate stands in entry.ts.
+const kinds='plinth column timber lantern stele column mast lantern pylon column brick column column mast brick pylon timber mast mast crate crate crate crate crate lantern pylon timber upright mast lime lime pylon'.split(' ')
 // What crowns the post of a flag, and its paint: white, or the paint of the show.
 const crowns='ball ball cone spear ball ball ball spear disc spear disc ball ball ball disc disc cone ball cone ball disc disc cone ball spear disc cone cone ball ball ball ball'.split(' ')
 const outfit=(root:T.Object3D,low:boolean,seed:number,at:T.Matrix4,make:(k:Craft)=>void)=>{

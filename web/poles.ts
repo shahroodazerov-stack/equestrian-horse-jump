@@ -58,13 +58,15 @@ const patterns=[
 // A layout of one's own: where the fields end from the middle outwards, the colour of each, and how far
 // the edge runs along the pole on its way round, for tape that was wound on.
 export type Layout={at:readonly number[],c:readonly number[],twist?:number}
+const rings=(n:number)=>{const wide=2/(n+(n-1)*.2),out=[wide/2];while(out[out.length-1]<1-1e-6){out.push(out[out.length-1]+wide*.2,out[out.length-1]+wide*1.2)}out[out.length-1]=1;return out}
 export function pole(p:T.Group,length:number,y:number,z:number,style:number|Layout,low:boolean,paint:(i:number)=>number,finish?:T.Material,phase=0){
  const own=typeof style==='object'?style:undefined,kind=own?own.at.length:style as number
  if(own)paint=i=>own.c[Math.abs(i-4)%own.c.length]
  const uv:number[]=[],pos:number[]=[],normal:number[]=[],color:number[]=[],idx:number[]=[]
  const count=low?10:20,h=length/2,pigment=new T.Color()
  // Keep the original nine fields on the two-tone and night designs.
- const breaks=own?own.at:kind<0?[1/9,3/9,5/9,7/9,1]:patterns[kind%patterns.length]
+ // Below -100 a painter has measured: -109 is nine equal fields, -209 nine broad ones with a narrow ring between two of them.
+ const breaks=own?own.at:kind<=-200?rings(-kind-200):kind<=-100?Array.from({length:(-kind-99)>>1},(_,i)=>(2*i+1)/(-kind-100)):kind<0?[1/9,3/9,5/9,7/9,1]:patterns[kind%patterns.length]
  const edges=[...breaks].reverse().map(t=>-t).concat(breaks)
  // Tape, a brush and a steady hand: where two colours meet the edge wanders a little.
  function ring(x:number,tint:number,shade:number,cap=0,edge=0){
@@ -86,7 +88,7 @@ export function pole(p:T.Group,length:number,y:number,z:number,style:number|Layo
  for(let j=1;j<edges.length;j++){
   const u=edges[j-1],v=edges[j],tint=paint(4+j-breaks.length)
   // Each field was filled in on its own, some of them twice.
-  const coat=.965+.055*((j*.618+kind*.31+1)%1)
+  const coat=.965+.055*((j*.618+(kind<-1?-kind:kind)*.31+1)%1)
   const left=ring(h*u,tint,u===-1?.49:coat,0,j-1)
   const right=ring(h*v,tint,v===1?.49:coat,0,j===edges.length-1?0:j)
   for(let i=0;i<count;i++){

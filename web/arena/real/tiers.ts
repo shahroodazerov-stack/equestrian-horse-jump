@@ -12,6 +12,7 @@ import {Body,along,type P3} from '../body'
 import {paint,settle,structure} from '../surfaces'
 import type {Role} from '../../crowd'
 import type {Stage} from './stage'
+import {waving} from '../../people/crowd-wardrobe'
 
 const {sin,cos,PI,hypot,abs,max,min,round,floor}=Math
 // Where the first tread begins and how high it lies, how many rows, how deep and how high each.
@@ -23,7 +24,9 @@ export type Cut={x0:number,x1:number,from:number,to:number,deck?:boolean}
 export type Rows={edges:readonly number[],aisle:number,gap:number,tier:Tier,cuts?:readonly Cut[],
  colour:(x:number,row:number)=>number,full:number|((x:number,row:number)=>number),
  // On which side of the steps the tubes stand, and whether the outer ends have half a stair.
- hoops?:-1|1|0,ends?:boolean,deck?:number}
+ hoops?:-1|1|0,ends?:boolean,deck?:number,
+ // Steps cast in concrete of this colour. Without it they are ribbed aluminium.
+ steps?:number}
 const hash=(a:number,b=0,c=0)=>{const s=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-floor(s)}
 // Tubes and treads fresh from the hire yard are nearly white in the sun: no share of metal, or they mirror the dark ground.
 export const galv=()=>paint('steel',0xccd1d2),alu=()=>paint('steel',0xdadcdb),night=()=>paint('render',0x15161a),black=()=>paint('steel',0x1b1d20)
@@ -91,15 +94,15 @@ export class Tiers{
  }
  // From the frame of the stand to the world.
  world([x,y,z]:P3):P3{const {c,s}=this;return [this.at.x+c*x+s*z,y,this.at.z-s*x+c*z]}
- // Somebody of the public. One in ninety has brought a flag and sits in a block that waves.
+ // Somebody of the public. One in ninety, or what the place says, has brought a flag and sits in a block that waves.
  person(x:number,y:number,z:number,sit:boolean,turn=0,role?:Role){
   const {r,stage}=this,[X,,Z]=this.world([x,y,z]),p:Patron={x:X,y,z:Z,yaw:this.at.yaw+turn+(r()-.5)*(sit?.3:.9),size:.92+.14*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.02-.26*r(),row:0,seated:sit,...(role?{role}:{})}
-  if(!role&&sit&&p.phase*97%1<.011){p.team=[5,5,5,0,1,2][floor(p.phase*31)%6];if(!stage.bays.length)stage.bays.push({x:0,z:0,people:[]});stage.bays[0].people.push(p)}else stage.guests.push(p)
+  if(!role&&sit&&p.phase*97%1<waving(stage.site)){p.team=[5,5,5,0,1,2][floor(p.phase*31)%6];if(!stage.bays.length)stage.bays.push({x:0,z:0,people:[]});stage.bays[0].people.push(p)}else stage.guests.push(p)
  }
  seat(x:number,y:number,z:number,colour:number,open=1,turn=0){const [X,,Z]=this.world([x,y,z]);this.seats.push([X,y,Z,this.at.yaw+turn,colour,open])}
  rows(o:Rows){
   const {b,low,r}=this,{tier:t,edges,aisle,gap}=o,cuts=o.cuts??[],blocks=edges.length-1,x0=edges[0],x1=edges[blocks],ply=o.deck??0x5a5450,full=typeof o.full==='number'?()=>o.full as number:o.full
-  const hold=o.hoops??1
+  const hold=o.hoops??1,plank=()=>o.steps?paint('concrete',o.steps):alu(),nose=()=>o.steps?paint('concrete',o.steps):paint('zinc',0xa2a5a6)
   for(let j=0;j<t.rows;j++){
    const Y=t.y+j*t.rise,Z=t.z-j*t.tread;let part:[number,number][]=[[x0,x1]]
    for(const c of cuts)if(!c.deck&&j>=c.from&&j<=c.to)part=part.flatMap(([p,q])=>c.x1<=p||c.x0>=q?[[p,q]]:[[p,c.x0],[c.x1,q]].filter(([m,k])=>k-m>.05) as [number,number][])
@@ -131,11 +134,11 @@ export class Tiers{
    const x=edges[i]+(i?i===blocks?-aisle/2:0:aisle/2)
    for(let j=0;j<t.rows;j++){
     const Y=t.y+j*t.rise,Z=t.z-j*t.tread;if(cuts.some(q=>!q.deck&&j>=q.from&&j<=q.to&&x>q.x0-.1&&x<q.x1+.1))continue
-    b.slab(alu(),x,Y+.012,Z-t.tread*.25,aisle-.04,.03,t.tread*.52,'bk',[1,0,0])
-    if(j<t.rows-1)b.slab(alu(),x,Y+t.rise/2,Z-t.tread*.75,aisle-.04,.035,t.tread*.52,low?'bk':'k',[1,0,0])
+    b.slab(plank(),x,Y+.012,Z-t.tread*.25,aisle-.04,.03,t.tread*.52,'bk',[1,0,0])
+    if(j<t.rows-1)b.slab(plank(),x,Y+t.rise/2,Z-t.tread*.75,aisle-.04,.035,t.tread*.52,low?'bk':'k',[1,0,0])
     // Pale sheets close the front of each step.
-    for(const [y,z] of j<t.rows-1?[[Y,Z-.005],[Y+t.rise/2,Z-t.tread*.5]]:[[Y,Z-.005]])b.quad(paint('zinc',0xa2a5a6),[x-aisle/2+.02,y-t.rise/2,z],[x+aisle/2-.02,y-t.rise/2,z],[x+aisle/2-.02,y,z],[x-aisle/2+.02,y,z],[1,0,0])
-    if(!low){b.quad(black(),[x-aisle*.42,Y+.029,Z-.012],[x+aisle*.42,Y+.029,Z-.012],[x+aisle*.42,Y+.029,Z-.05],[x-aisle*.42,Y+.029,Z-.05],[1,0,0])}
+    for(const [y,z] of j<t.rows-1?[[Y,Z-.005],[Y+t.rise/2,Z-t.tread*.5]]:[[Y,Z-.005]])b.quad(nose(),[x-aisle/2+.02,y-t.rise/2,z],[x+aisle/2-.02,y-t.rise/2,z],[x+aisle/2-.02,y,z],[x-aisle/2+.02,y,z],[1,0,0])
+    if(!low&&!o.steps){b.quad(black(),[x-aisle*.42,Y+.029,Z-.012],[x+aisle*.42,Y+.029,Z-.012],[x+aisle*.42,Y+.029,Z-.05],[x-aisle*.42,Y+.029,Z-.05],[1,0,0])}
     // The tube starts on one row and ends on the next.
     if(hold&&j<t.rows-1&&(!low||j%2===0))this.hoop(x+hold*(aisle/2-.07),Y,Z-.12,Y+t.rise,Z-t.tread-.08)
    }
