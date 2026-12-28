@@ -54,16 +54,16 @@ const day:typeof s=(sun,tint,sky,...rest)=>s(sun,tint,+(sky*lessSky).toFixed(3),
 export const spots:Record<string,Spot>={
  // Half past ten in July, before the wind gets up: not a cloud over Attica. The sun stands ahead on the left and
  // reaches under the long roof as far as the walk, so the lower rows are bright and the upper ones lie in an open shade.
- athens:{plate:20,turn:0,sun:[-45,46],rig:day(5.8,[1.05,1,.93],1.75,1.10,.0006,{polar:-.06,pale:.40,clear:.5}),clouds:false,mood:{contrast:1.0,blue:218,open:.94,nook:.72,film:[.40,.85,.055,.86]}},
+ athens:{plate:20,turn:0,sun:[-45,46],rig:day(5.8,[1.05,1,.93],1.75,1.10,.0006,{pale:0,milk:-.45,clear:.5}),clouds:false,mood:{contrast:1.0,blue:138,open:1.0,nook:.72,film:[.40,.85,.055,.86]}},
  // Half past three on a Sunday in July, when the Grand Prix is ridden. Fair-weather clouds over the Soers. The sun stands high on the left
  // over the vaults of that side, so the public under the long roof at the gate sits in deep shade behind a ring in the light.
- aachen:{plate:45,turn:0,sun:[-62,54],rig:day(5.6,[1.04,1,.93],1.22,1.40,.0006,{relief:1,glare:1.05,even:.94,wooded:1}),clouds:[.30,.62,64],mood:{fill:.46,balance:[1.015,.985,1.085],film:[.25,.85,.043,.80],blue:140}},
+ aachen:{plate:45,turn:0,sun:[-62,54],rig:day(5.6,[1.04,1,.93],2.3,1.58,.0006,{relief:1,glare:1.05,even:.5,round:1.15,wooded:1}),clouds:[.30,.62,64],mood:{most:.90,nook:.55,fill:.46,balance:[1.015,.985,1.085],film:[.60,.85,.032,.86],blue:140}},
  // Three on a Sunday in September, when the Grand Prix is ridden. The far end looks south, so the sun stands ahead on
  // the right, over the roof of the grandstand: it lights the lawn, the white stand and the cottonwoods from the side.
- calgary:{plate:45,turn:0,sun:[-124,34],rig:day(5.8,[1.07,1,.91],1.20,1.32,.0005,{relief:1,glare:1.1,even:.94}),clouds:false,mood:{fill:.46,film:[.28,.85,.040,.80],blue:152}},
+ calgary:{plate:45,turn:0,sun:[-124,34],rig:day(5.8,[1.07,1,.91],2.4,1.55,.0005,{relief:1,glare:1.1,even:.5,round:1.15}),clouds:false,mood:{most:.90,nook:.55,fill:.46,film:[.65,.85,.030,.86],blue:152,sap:[1.16,1.04,1.30]}},
  // Three on the Sunday of the Horse Show in August, when the Grand Prix is ridden. The sun stands over the white cloth of
  // the Grandstand, which lays its shade on the edge of the lawn, and the whole new stand across from it is in the light.
- dublin:{plate:13,turn:-40,sun:[-74,44],rig:day(5.4,[1.05,1,.93],1.40,1.39,.0006,{relief:.9,glare:1.1,even:.94,wooded:.7}),clouds:[.30,.66,64],mood:{fill:.54,film:[.38,.85,.022,.80],blue:128}},
+ dublin:{plate:13,turn:-40,sun:[-74,44],rig:day(5.4,[1.05,1,.93],2.4,1.90,.0006,{relief:.9,glare:1.1,even:.5,round:1.15,wooded:.7}),clouds:[.30,.66,64],mood:{most:.90,nook:.55,fill:.54,film:[.75,.85,.018,.86],blue:128}},
  // Five in the afternoon at the end of May, when the Grand Prix is ridden. The sun stands behind him on the right, over the road, high enough
  // to light the whole lawn, and only the cypresses on that side lay their shade across it. A clear, deep sky with a rim of haze over the pines.
  rome:{plate:45,turn:185,sun:[134,37],rig:day(5.9,[1.06,1,.92],1.15,1.16,.0006),clouds:[.14,.74],mood:{fill:.92,cool:.05,contrast:1.17,blue:180,toe:1.35}},
@@ -95,71 +95,71 @@ export const spots:Record<string,Spot>={
  // Half past four on a Saturday in August, in the fourth dry week, when the Grand Prix is ridden. There is no cloud, but no blue
  // either: the sky over Chelsea is white with haze down to the roofs. The sun stands ahead on the right over the river, so the
  // fronts of the hospital lie in open shade and one long side of its court is lit.
- london:{plate:16,turn:0,sun:[21,34],sand:[.765,.74,.69],rig:day(5.6,[1.03,1,.955],2.1,1.85,.0013,{relief:1,pale:.6,polar:0,clear:.15,even:.35,glare:1.1}),clouds:false,damp:.25,mood:{film:[.15,.85,.055,.88],contrast:1.04,sky:.88,fill:1.0,open:1.0,balance:[.99,1,1.02],blue:216}},
+ london:{plate:16,turn:0,sun:[21,34],sand:[.87,.765,.63],rig:day(5.6,[1.03,1,.955],2.1,1.85,.0013,{relief:1,pale:.6,polar:0,clear:.15,even:.35,glare:1.1}),clouds:false,damp:.25,mood:{film:[.15,.85,.055,.88],contrast:1.04,sky:.88,fill:1.0,open:1.01,balance:[.99,1,1.02],blue:216}},
  // Three in the afternoon on the last Sunday of July. The ring looks east, so the sun stands over the bent stand behind
  // whoever starts: the houses, the bank and the open stand have it in the face. Great clouds travel over the Downs.
- hickstead:{plate:46,turn:0,sun:[150,42],rig:day(5.7,[1.05,1,.93],1.30,1.27,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.24,.70,64],mood:{leaf:.24,balance:[1.012,1,1],fill:.54,film:[.45,.85,.028,.80],blue:156}},
+ hickstead:{plate:46,turn:0,sun:[150,42],rig:day(5.7,[1.05,1,.93],2.4,1.60,.0004,{relief:1,glare:1.1,even:.5,round:1.15,wooded:1}),clouds:[.24,.70,64],mood:{most:.90,nook:.55,leaf:.24,balance:[1.012,1,1],fill:.54,sap:[1.20,1,2.1],film:[.80,.85,.020,.86],blue:156}},
  // Half past twelve on the sixth of August, when the medals of 2024 were ridden for: the sun stands high over the canal on the right, small white clouds
  // over the trees, and the sand is the pale grey of crushed quarry stone: nothing here is gold.
- versailles:{plate:16,crowd:2.0,turn:0,sun:[32,53],rig:day(5.9,[1.04,1,.95],1.60,1.28,.0008),clouds:false,row:'midday',mood:{leaf:.12,blue:185,bed:[2,1.6,1.3]}},
+ versailles:{plate:16,crowd:2.0,turn:0,sun:[32,53],rig:day(5.9,[1.04,1,.95],1.60,1.28,.0008),clouds:false,row:'midday',mood:{leaf:.12,blue:185,bed:[2,1.6,1.3],canopy:[1.2,3.8,4.5,.022],sap:[1.40,1.30,2.55]}},
  // Three in the afternoon in the middle of July: the sun stands high behind him on the right, over the stand, and full on the
  // front of the stables. Small fair-weather clouds, and grass that has not seen rain for two weeks.
- chantilly:{plate:47,crowd:1.5,turn:65,sun:[129,59],rig:day(5.4,[1.04,1,.95],1.55,1.25,.0006,{relief:1.05}),clouds:[.14,.70],row:'midday',mood:{contrast:1.20,leaf:.12,blue:198,bed:[2,1.6,1.3]}},
+ chantilly:{plate:47,crowd:1.5,turn:65,sun:[129,59],rig:day(5.4,[1.04,1,.95],1.55,1.25,.00024,{relief:1.05}),clouds:[.14,.70],row:'midday',mood:{contrast:1.20,leaf:.12,blue:198,bed:[2,1.6,1.3]}},
  // A fresh morning by the sea. The sun comes from behind on the left and stands on the hotel: each balcony has
  // its shade, the white is white, and the long clouds of the Atlantic are a tone darker than the walls.
- labaule:{plate:51,crowd:1.0,turn:60,sun:[136,62],rig:day(5.9,[1.05,1,.94],2.35,1.14,.0006),clouds:[.12,.74],row:'midday',mood:{contrast:1.20,leaf:.12,blue:200,fill:.92}},
+ labaule:{plate:51,crowd:1.0,turn:60,sun:[136,62],rig:day(5.9,[1.05,1,.94],2.35,1.72,.0006),clouds:[.12,.74],row:'midday',mood:{most:.90,contrast:1.20,leaf:.12,blue:200,fill:.92}},
  // Three in the afternoon in the middle of May, when the Grand Prix is ridden. The rider sets out to the north, so the sun stands behind him
  // on the left, over the stand. A thin haze in it: the shade is light, and the crowns round the ring glow.
- hamburg:{plate:14,turn:-138,sun:[-138,50],rig:day(5.2,[1.05,1,.94],1.60,1.84,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.26,.72,64],mood:{fill:.54,leaf:.30,film:[.62,.85,.018,.80],blue:138}},
+ hamburg:{plate:14,turn:-138,sun:[-138,50],rig:day(5.2,[1.05,1,.94],2.4,2.02,.0004,{relief:1,glare:1.1,even:.5,round:1.15,wooded:1}),clouds:[.26,.72,64],mood:{most:.90,nook:.55,fill:.54,leaf:.30,film:[.66,.85,.021,.86],blue:138}},
  // A quarter to six in the afternoon in the middle of June, by the shadow of the roof on the sand in photograph 0056. The sun stands
  // over the bow on the right: the far side and the right one are in the shade, the whole left one is lit. Clean air, small clouds.
- stockholm:{plate:45,turn:0,sun:[50.75,27.5],sand:[1.13,.96,.805],rig:day(5.6,[1.05,1,.94],1.9,1.95,.0005,{relief:1,polar:0,even:.25,glare:1.05}),clouds:[.10,.74],damp:.1,mood:{film:[.15,.85,.055,.88],contrast:1.10,sky:1.06,fill:.80,open:.90,balance:[1,1,1.01],blue:250,bed:[1.25,1.1,1.15]}},
+ stockholm:{plate:45,turn:0,sun:[50.75,27.5],sand:[1.42,1.19,.985],rig:day(5.6,[1.05,1,.94],1.9,1.95,.0005,{relief:1,polar:0,even:.25,glare:2.3}),clouds:[.14,.74],damp:.1,mood:{film:[.15,.85,.055,.88],contrast:1.10,sky:1.06,fill:.80,open:.90,balance:[1,1,1.01],blue:250,bed:[1.25,1.1,1.15]}},
  // Alpine air after a night of rain: nothing between the ring and the rock, cumulus with dark feet over the
  // ridge, and the sun from the right across the face of the mountains, so that every gully has its shade.
- stgallen:{plate:1,turn:60,sun:[-38,44],rig:day(5.7,[1.05,1,.93],1.30,1.22,.0004,{relief:1,glare:1.1,even:.94,wooded:1}),clouds:[.24,.62,64],mood:{leaf:.26,balance:[1.02,1,1],fill:.54,film:[.45,.85,.028,.80],blue:134}},
+ stgallen:{plate:1,turn:60,sun:[-38,44],rig:day(5.7,[1.05,1,.93],2.4,1.48,.0004,{relief:1,glare:1.1,even:.5,round:1.15,wooded:1}),clouds:[.24,.62,64],mood:{most:.90,nook:.55,leaf:.26,balance:[1.02,1,1],fill:.54,film:[.78,.85,.021,.86],blue:134}},
  // Sunday at three in June, the hour of the Grand Prix: a high sun on the seats of the grandstand, fair clouds, the wood in
  // full leaf and sand so pale that it lights the horses from below.
- rotterdam:{plate:13,crowd:1.5,turn:0,sun:[15,56],rig:day(3.6,[1.03,1,.97],2.60,1.25,.0008),veil:.30,clouds:false,row:'midday',mood:{contrast:1.16,leaf:.12,blue:208,canopy:[1.0,5.0,4.5,.004],sap:[.96,1.16,1.62],nook:.58,bed:[1.8,1.5,1.12]}},
+ rotterdam:{plate:13,crowd:1.5,turn:0,sun:[15,56],rig:day(3.6,[1.03,1,.97],2.60,1.25,.0008),veil:.30,clouds:false,row:'midday',mood:{contrast:1.16,leaf:.12,blue:208,canopy:[1.0,5.0,4.5,.012],sap:[1.03,1.12,2.2],nook:.58,bed:[1.8,1.5,1.12]}},
  // Four in the afternoon in July, wind off the sea: thin high cloud drawn out over pale blue, thickest towards the sun half way down on
  // the right (0018, 0172, 0260). Fat white cumulus stood here, evened out until they had cut edges, and no photograph has them.
- falsterbo:{plate:52,turn:0,sun:[41,37],sand:[.62,.62,.62],rig:day(5.8,[1.045,1,.94],1.19,1.38,.0004,{relief:1,glare:1.1,even:.35,round:1.3,wooded:1}),clouds:false,mood:{most:.90,blue:182,film:[.15,.85,.055,.85],contrast:1.08,open:1.30,fill:.80,sky:.94,canopy:[1.55,.70,1.6,.004],sap:[1.04,1,1.2]}},
+ falsterbo:{plate:52,turn:0,sun:[41,37],sand:[.62,.62,.62],rig:day(5.8,[1.045,1,.94],1.19,1.72,.0004,{relief:1,glare:1.1,even:.35,round:1.3,wooded:1}),clouds:false,mood:{most:.90,blue:182,film:[.15,.85,.055,.85],contrast:1.08,open:1.30,fill:.80,sky:.94,canopy:[1.55,.70,1.6,.004],sap:[1.04,1,1.2]}},
  // Half past one in March, as in the photographs of its Grand Prix days: small white cumulus to the horizon, a sky that is paler
  // than one remembers, and the sun high in the south over the long roof. It has the clubs full in the face and grazes the gate.
  wellington:{plate:14,turn:-80,sun:[69,55],rig:day(5.9,[1.045,1,.935],1.35,1.46,.0008,{relief:.9,polar:0}),clouds:false,sand:[.67,.62,.68],mood:{most:.90,bed:[1.25,1.1,1.15],fill:.70,contrast:1.08,blue:155,open:1.02}},
  // Half past three on a Saturday in April, when most of the photographs were taken: the sun is still high over the town, every
  // fence stands on a short hard shadow, the sand of crushed shell is nearly white and the water turquoise to where the bank ends.
- miami:{plate:49,turn:-30,sand:[.61,.745,.95],sun:[-131,53],rig:day(6.1,[1.035,1,.95],1.15,1.34,.0004,{relief:1,polar:.4}),clouds:false,mood:{most:.90,fill:.66,contrast:1.06,blue:156,bed:[1.25,1.1,1.15]}},
+ miami:{plate:49,turn:-30,sand:[.61,.745,.95],sun:[-131,53],rig:day(6.1,[1.035,1,.95],1.15,1.34,.0004,{relief:1,polar:0}),clouds:false,mood:{most:.90,fill:.66,contrast:1.06,blue:156,bed:[1.25,1.1,1.15]}},
  // One o'clock in September on the harbour: the sun is high behind the long tent and lays its shadow along the rail, streaks
  // of ice cloud stand over the harbour, the towers have one bright side. The sand is crushed stone, warm and pale like oats.
  newyork:{plate:15,turn:0,sun:[131,49],rig:day(5.8,[1.05,1,.93],2.3,1.25,.0004,{relief:1.0,polar:1}),clouds:false,sand:[.73,.695,.70],mood:{most:.90,fill:.66,contrast:1.06,blue:160,bed:[1.25,1.1,1.15],canopy:[1.5,1.05,1.5,.010],sap:[.66,.62,.66]}},
  // Three o'clock on a Saturday in April, 2,250 m up and at the end of the dry months: white clouds stand in a sky pale with dust, the sun
  // comes over the red roofs, on the backs of those who stand there and full on the tents of the guests. The grass is watered and bright.
- mexico:{plate:1,turn:0,sun:[-108,64],rig:day(5.7,[1.05,1,.93],1.75,1.33,.0008,{polar:-.15,relief:1.05}),clouds:false,mood:{most:.90,fill:.57,contrast:1.10,open:.985,blue:148,bed:[1.25,1.1,1.15],canopy:[1.4,1.15,1.5,.010],sap:[.88,.82,.72]}},
+ mexico:{plate:1,turn:0,sun:[-108,64],rig:day(5.7,[1.05,1,.93],1.75,1.33,.0008,{polar:-.15,relief:1.05}),clouds:false,mood:{most:.90,fill:.57,contrast:1.10,open:.95,blue:148,bed:[1.25,1.1,1.15],canopy:[1.4,1.15,1.5,.010],sap:[.88,.82,.72]}},
  // Half past eight in the morning in November: small white cloud in rows is breaking up over the mountains, the wall of Corcovado has the sun from the
  // left and the haze of the forest before it. The sand is pale when it is dry, as in the club's own photographs.
  rio:{plate:51,turn:70,sun:[30,38],rig:day(5.8,[1.05,1,.93],1.2,1.40,.0008,{polar:.6,relief:1.05}),clouds:false,damp:.12,sand:[.79,.87,1.12],low:[.0005,30],mood:{most:.90,fill:.60,contrast:1.10,blue:192,open:1.07,bed:[1.25,1.1,1.15],canopy:[2.0,1.5,2.1,.010],sap:[.74,.84,.80]}},
  // Five in the afternoon in October. The sun comes over the stand on the left onto the whole ring, the lanterns are
  // lit, and the red of pavilion, roofs and lanterns stands before pale sand and a light sky.
- shanghai:{plate:35,turn:0,sun:[-128,55],rig:day(2.6,[1.01,1,.99],4.3,1.30,.0011,{pale:.85,polar:-.30,white:.8,clear:.1}),clouds:false,veil:.4,mood:{blue:236,film:[.05,.85,.05,.85],under:.9,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
+ shanghai:{plate:51,turn:0,sun:[-128,55],rig:day(2.6,[1.01,1,.99],4.3,1.30,.0011,{pale:.85,milk:.42,white:.8,clear:.1}),clouds:false,veil:.4,mood:{blue:224,film:[.05,.85,.05,.85],under:.9,nook:.62,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
  // Noon at the end of July: the sun is almost overhead, a little behind the left shoulder, so the great stand on the right lies
  // in the light and everything stands on its own short shadow. Heaped summer cloud all round the horizon.
- tokyo:{plate:14,turn:24,sun:[-128,70],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95,polar:-.22,clear:.4}),clouds:[.16,.60],mood:{blue:206,film:[.30,.85,.055,.86]}},
+ tokyo:{plate:14,turn:24,sun:[-128,70],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95,polar:-.22,clear:.4}),clouds:[.16,.60],mood:{blue:206,film:[.30,.85,.055,.86],canopy:[1.2,4.3,4.4,.005],sap:[1.04,1,.86]}},
  // Two in the afternoon in October, dry and clear, a white sun half way up on the right. What lies far off beyond the paddocks is a
  // little paler with dust.
- sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.14,.0004,{polar:-.10,pale:.30,clear:.5}),clouds:false,mood:{film:[.30,.85,.050,.85],contrast:1.06,blue:176,canopy:[1.0,1.9,2.4,.003],sap:[.68,.60,.80]}},
+ sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.14,.0004,{polar:-.10,pale:.30,clear:.5}),clouds:false,mood:{film:[.30,.85,.050,.85],contrast:1.06,blue:166,canopy:[1.0,2.5,2.4,.004],sap:[.63,.64,.80]}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
- alula:{plate:16,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{polar:1.5,clear:.3,even:.3}),clouds:false,round:[.36,.28,.19],mood:{film:[.15,.85,.055,.79],contrast:1.08,blue:136,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
+ alula:{plate:16,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:-.9,clear:.3,even:.3}),clouds:false,round:[.36,.28,.19],mood:{film:[.15,.85,.055,.79],contrast:1.08,blue:150,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
  // The mistral has swept the gulf. The sky is deep, the hills are close, and a sun half way down from the side
  // stands in every sail and draws each hoofprint.
  ramatuelle:{plate:16,turn:0,sun:[146,52],sand:[.635,.625,.61],rig:day(5.8,[1.05,1,.94],1.15,1.32,.00035,{relief:1,glare:1.1,even:.94}),clouds:false,mood:{most:.90,blue:146,film:[.15,.85,.055,.89],contrast:1.12,fill:.62,open:1.14,sky:.96,canopy:[1.5,.50,1.5,.003],sap:[1.08,1,2.0]}},
  // October, the north wind has blown the sky clean and the sun is over the white tent: the grass lies in it, the
  // guests under the canvas look out of the shade.
- cascais:{plate:16,turn:0,sun:[92,44],sand:[.65,.65,.67],rig:day(5.8,[1.05,1,.94],1.15,1.32,.0004,{relief:1,glare:1.1,even:.94}),clouds:false,mood:{most:.90,blue:150,film:[.15,.85,.055,.88],contrast:1.12,fill:.62,open:1.20,sky:1.0,canopy:[1.35,.45,1.4,.002],sap:[1.12,1,1.9]}},
+ cascais:{plate:16,turn:0,sun:[92,44],sand:[.65,.65,.67],rig:day(5.8,[1.05,1,.94],1.15,1.78,.0004,{relief:1,glare:1.1,even:.94}),clouds:false,mood:{most:.90,blue:150,film:[.15,.85,.055,.88],contrast:1.12,fill:.62,open:1.20,sky:1.0,canopy:[1.35,.45,1.4,.002],sap:[1.12,1,1.9]}},
  // Two hours before sunset in March, the wind off the strait: pale blue with a few small clouds low over the wood, as on nine of
  // its photographs (0204, 0207, 0304). The thin cloud of plate 35, seen away from its sun, was slate and brown and looked like smoke.
- vejer:{plate:51,turn:0,sun:[33,38],rig:day(5.8,[1.06,1,.92],1.15,1.34,.0004,{relief:1,glare:1.1,even:.6,round:1.05}),clouds:false,mood:{most:.90,blue:176,film:[.15,.85,.055,.87],contrast:1.12,open:1.22,fill:.66,sky:.96,canopy:[1.45,.48,1.5,.003],sap:[1.12,1,1.9]}},
+ vejer:{plate:51,turn:0,sun:[33,38],rig:day(5.8,[1.06,1,.92],1.15,1.80,.0004,{relief:1,glare:1.1,even:.6,round:1.05}),clouds:false,mood:{most:.90,blue:176,film:[.15,.85,.055,.87],contrast:1.12,open:1.22,fill:.66,sky:.96,canopy:[1.45,.48,1.5,.003],sap:[1.12,1,1.9]}},
  // Three in the afternoon in the first week of October: the sun stands over the grandstand, no cloud, pale sand and a dark hedge.
  barcelona:{plate:16,turn:0,sun:[72,39],sand:[.56,.55,.555],rig:day(5.8,[1.06,1,.92],1.15,1.32,.0004,{relief:1,glare:1.1,even:.94}),clouds:false,mood:{most:.90,blue:118,film:[.15,.85,.055,.82],contrast:1.08,fill:.76,open:1.22,sky:1.0,canopy:[1.45,1.1,2.4,.003],sap:[1.10,1,1.9]}},
 }
@@ -193,7 +193,7 @@ export const evenings:Record<string,Spot>={
  ramatuelle:{plate:25,sun:[-150,14],rig:s(5.0,[1.25,1,.62],1.45,1.62,.0002,{even:.7}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:162,canopy:[1.3,.50,1.5,.003],sap:[1.08,1,2.0]}},
  // Behind the gate over the water, as at half past five in September: the towers of the city have it on the side they turn to
  // the island, and on the other the windows are lit. The camera is set for the horse, not for the city.
- newyork:{plate:16,turn:0,sun:[-150,18],rig:s(5.6,[1.12,1,.82],1.45,1.42,.0003),clouds:false,row:'late',lamps:true,sand:[1.10,.98,.95],mood:{open:1.22,fill:.56,sky:1.35,bed:[1.25,1.1,1.15],canopy:[1.6,1.1,1.6,.010],sap:[.74,.66,.64]}},
+ newyork:{plate:52,turn:0,sun:[-150,18],rig:s(5.7,[1.19,1,.73],1.12,1.42,.0003),clouds:false,row:'late',lamps:true,sand:[1.06,.98,.97],mood:{open:1.22,fill:.56,blue:285,bed:[1.25,1.1,1.15],canopy:[1.6,1.1,1.6,.010],sap:[.74,.66,.64]}},
  // A quarter to six in October. The shadow of the great stand lies over a good third of the sand, and the hedge, the poplars and
  // the blue shells on the other side have the last warm light.
  barcelona:{plate:32,sun:[114,18],rig:s(4.4,[1.25,.98,.66],1.12,1.60,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.10,cool:.05,leaf:.10,sky:.80,contrast:1.16,balance:[.985,1.015,1],canopy:[1.3,.70,1.8,.003],sap:[1.08,1,1.9]}},
@@ -208,16 +208,16 @@ export const evenings:Record<string,Spot>={
  // A clear evening after a windy day, the usual one there in March: the long house on the right already lays its shade over a part of the
  // ring. A sky with rose clouds made every tree milky and looked like a painting.
  vejer:{plate:25,sun:[58,12],rig:s(5.0,[1.25,1,.64],1.15,1.58,.0003),clouds:false,row:'late',mood:{fill:.85,toe:1.2,cool:.05,blue:170,canopy:[1.3,.48,1.5,.003],sap:[1.10,1,1.9]}},
- tokyo:{plate:41,sun:[-62,12],rig:s(4.4,[1.20,.99,.74],1.18,1.52,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.10,cool:.05,sky:.86}},
+ tokyo:{plate:41,sun:[-62,12],rig:s(3.2,[1.20,.99,.74],1.18,1.52,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:.97,cool:.05,sky:.86}},
  // Half past six on the same day in May. The haze has eaten the sun but for a warm light from the right, the flaps in the edge of
  // the roof are open, and the boxes with the floods stand in the gaps before the towers.
- shanghai:{plate:38,sun:[72,12],rig:s(3.0,[1.13,1,.86],2.6,1.46,.0012,{pale:.35}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.08,cool:.04,sky:.92}},
+ shanghai:{sand:[.76,.67,.62],plate:38,sun:[72,12],rig:s(3.0,[1.13,1,.86],2.6,1.46,.0012,{pale:.35}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.08,cool:.04,sky:.92}},
  // The end of the day at the sea. The sun lies on the horizon to the right, the green lawn is striped with long
  // shade, and behind the lighthouse stand mauve cloud and a green blue.
  falsterbo:{plate:38,sun:[70,9],rig:s(4.4,[1.27,.98,.64],1.22,1.58,.0004,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.12,cool:.04,sky:.92,contrast:1.16,balance:[.985,1.02,.995],canopy:[1.3,.55,1.5,.003],sap:[1.06,1,1.6]}},
  // The last class of the day in April, an hour and a half before sunset: the sky is still blue, the sun stands behind the hotels, and the
  // edge of their shadow runs down the middle of the ring from one end to the other.
- miami:{plate:2,turn:0,sun:[-102,15.4],rig:s(5.0,[1.12,1,.86],1.95,1.56,.0002,{mist:.20}),clouds:false,row:'late',sand:[.73,.735,.78],mood:{fill:1,contrast:1.05,sky:.95,bed:[1.25,1.1,1.15]}},
+ miami:{plate:49,turn:-20,sun:[-102,15.4],rig:s(5.0,[1.12,1,.86],1.95,1.56,.0002,{mist:.20}),clouds:false,row:'late',sand:[.73,.735,.78],mood:{fill:1,contrast:1.05,blue:300,bed:[1.25,1.1,1.15]}},
  // Five in the afternoon in April. The sun stands behind the red roofs and the gums, and their shadow has reached the first fences.
  mexico:{plate:26,turn:0,sun:[-95,25],rig:s(5.1,[1.11,1,.84],.85,1.46,.0004),clouds:false,row:'late',mood:{bed:[1.25,1.1,1.15],canopy:[1.4,1.15,1.5,.010],sap:[.88,.82,.72]}}
 }
@@ -243,7 +243,7 @@ export const nights:Record<string,Spot>=Object.fromEntries(lit.map(p=>[p,{plate:
 nights.tokyo.sand=[.76,.80,.80]
 // Behind the lamps of the finals the sky is black to the roofs, without the glow of the town.
 nights.tokyo.rig={...nights.tokyo.rig,sky:.0035}
-nights.shanghai.sand=[.79,.745,.65]
+nights.shanghai.sand=[.77,.745,.665]
 // Lamps on posts along the road light the middle and leave the banks to themselves.
 nights.sydney.sand=[.66,.60,.49]
 // White lamps on the sand of Barcelona: 201, 196, 161 in the middle of 26 pictures of the final, by day 218, 202, 176.

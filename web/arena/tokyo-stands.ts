@@ -35,7 +35,9 @@ export type Side={
  // Height of the slats along the walk on top.
  fence:number
 }
-const boards=-7,walk=5.2
+const boards=-7,walk=5.2,pine=0xe2d6c6
+// Flights in front of the cloth are old hire steel, grey against it in every photograph.
+const dull={get skin(){return paint('steel',0x7f868a)},get tread(){return paint('steel',0x5f6569)}}
 export function side(t:Tiers,cloth:Cloth,o:Side,seed:number){
  const {b,low}=t,[A,B,C]=o.tiers,seat=navy(seed),back=(k:Tier)=>k.z-k.rows*k.tread,last=(k:Tier)=>k.y+(k.rows-1)*k.rise,g1=B.z+.3,g2=C.z+.3,mid=last(B)+.45,rear=back(C),top=last(C)
  // ---- boards at the foot, their frame, and the shade behind them
@@ -44,12 +46,12 @@ export function side(t:Tiers,cloth:Cloth,o:Side,seed:number){
  if(o.bare!==undefined){t.scaffold([o.x0,boards-.2],[foot,boards-.2],()=>A.y+.02,{bay:2,lift:2.2});for(const y of [2.12,2.44])b.bar(galv(),[o.x0,y,boards-.1],[foot,y,boards-.1],.05,.05)}
  // ---- lowest tier
  const full=(x:number,row:number)=>{const s=abs(x-(o.x0+o.x1)/2)/(o.x1-o.x0)*2;return .5-.22*s-.012*row+(hash(floor(x/6),seed)-.5)*.3}
- t.rows({edges:o.edges[0],aisle:1,gap:.5,tier:A,colour:seat,full:(x,j)=>full(x,j)+.12,ends:true})
+ t.rows({edges:o.edges[0],aisle:1,gap:.5,tier:A,colour:seat,full:(x,j)=>full(x,j)+.12,ends:true,steps:pine,nose:0x85796d})
  const gate=(list:readonly number[],y:number,z:number,h:number,skip:(x0:number,x1:number)=>boolean=()=>false)=>{for(let i=1;i<list.length;i++){const p=list[i-1]+(i>1?.5:0),q=list[i]-(i<list.length-1?.5:0);if(q-p>.4&&!skip(p,q))t.guard([p,y,z],[q,y,z],h)}}
  // Steps in front of the boards lead up to every second stair. Where there are none the rail runs through.
  const up=(x:number)=>o.front.some(f=>abs(f-x)<.6)
  for(let i=1;i<o.edges[0].length;i++){const l=o.edges[0],p=l[i-1]+(up(l[i-1])?.5:0),q=l[i]-(up(l[i])?.5:0);t.guard([p,A.y,A.z+.1],[q,A.y,A.z+.1],1.05)}
- for(const x of o.front)t.stair([x-3.9,0,boards+.62],[x-.35,A.y,boards+.62],.95)
+ for(const x of o.front)t.stair([x-3.9,0,boards+.62],[x-.35,A.y,boards+.62],.95,dull)
  for(const x of o.boxes){
   // A camera on a small deck, wrapped in the same cloth, under a rain cover.
   const z=boards+.95,h=2.75;for(const [p,q] of [[[x-.65,0,z+.6],[x+.65,0,z+.6]],[[x+.65,0,z+.6],[x+.65,0,z-.6]],[[x-.65,0,z-.6],[x-.65,0,z+.6]]] as [P3,P3][])cloth.print.quad(t.world(p),t.world(q),t.world([q[0],h,q[2]]),t.world([p[0],h,p[2]]),cloth.low(round(x)+2),[.02,.13])
@@ -60,10 +62,10 @@ export function side(t:Tiers,cloth:Cloth,o:Side,seed:number){
  const l=o.edges[0];for(let i=1;i<l.length;i++){t.guard([l[i-1]+.5,walk,w0-.04],[l[i]-.5,walk,w0-.04],.95,{skin:black(),every:1.25,bars:.1});b.slab(black(),(l[i-1]+l[i])/2,walk+.12,w0-.02,l[i]-l[i-1]-1,.24,.04,'b')}
  for(let i=1;i<l.length;i++)for(let k=0;k<2;k++){const x=l[i-1]+1.2+3.4*hash(i,k+seed);if(hash(k,i+seed)<.62)t.person(x,walk,w0-.75-.5*hash(i,k),hash(i,k+3)<.12?false:false,(hash(i+k)-.5)*.6)}
  // ---- first wall with its ways out
- const isOut=(x:number)=>o.outs.some(q=>x>q+.4&&x<q+5.6),door=3.7
- let x=o.x0;for(const q of [...o.outs,Infinity]){const e=min(o.x1,q+5.5-door);strip(t,cloth,'band',x,e,walk,B.y+.2,g1,round(x)+seed);b.slab(alu(),(x+e)/2,B.y+.22,g1-.03,e-x,.05,.07,'b');x=q+5.5}
+ const isOut=(x:number)=>o.outs.some(q=>x>q+.4&&x<q+5.6),door=2.4
+ let x=o.x0;for(const q of [...o.outs,Infinity]){const e=min(o.x1,q+.5);strip(t,cloth,'band',x,e,walk,B.y+.2,g1,round(x)+seed);b.slab(alu(),(x+e)/2,B.y+.22,g1-.03,e-x,.05,.07,'b');x=q+.5+door}
  const cutB:Cut[]=o.outs.map(q=>({x0:q+.5,x1:q+5.5,from:0,to:7}));if(o.camera)cutB.push({x0:o.camera[0]+.5,x1:o.camera[1]-.5,from:B.rows-3,to:B.rows-1,deck:true})
- t.rows({edges:o.edges[1],aisle:1,gap:.5,tier:B,cuts:cutB,colour:seat,full,ends:true})
+ t.rows({edges:o.edges[1],aisle:1,gap:.5,tier:B,cuts:cutB,colour:seat,full,ends:true,steps:pine,nose:0x85796d})
  gate(o.edges[1],B.y,B.z+.1,1.05,(p,q)=>isOut((p+q)/2))
  for(const q of o.outs)out(t,cloth,q+.5,q+5.5,door,B,g1,round(q))
  steps(t,cloth,o.edges[1],walk,B.y,g1+.5,o.outs)
@@ -72,7 +74,7 @@ export function side(t:Tiers,cloth:Cloth,o:Side,seed:number){
  strip(t,cloth,'band',o.x0,o.press?.[0]??o.x1,mid,C.y+.2,g2,seed+3);if(o.press){strip(t,cloth,'rose',o.press[0],o.press[1],mid,C.y+.2,g2,seed);strip(t,cloth,'band',o.press[1],o.x1,mid,C.y+.2,g2,seed+1)}
  b.slab(alu(),(o.x0+o.x1)/2,C.y+.22,g2-.03,o.x1-o.x0,.05,.07,'b')
  const cutC:Cut[]=o.press?[{x0:o.press[0]+.1,x1:o.press[1]-.1,from:0,to:C.rows-1,deck:true}]:[]
- t.rows({edges:o.edges[2],aisle:1,gap:.5,tier:C,cuts:cutC,colour:seat,full:(x,j)=>full(x,j)-.1,ends:true})
+ t.rows({edges:o.edges[2],aisle:1,gap:.5,tier:C,cuts:cutC,colour:seat,full:(x,j)=>full(x,j)-.1,ends:true,steps:pine,nose:0x85796d})
  gate(o.edges[2],C.y,C.z+.1,1.05);steps(t,cloth,o.edges[2],mid,C.y,g2+.42,[])
  if(o.camera)balcony(t,cloth,o.camera[0]+.5,o.camera[1]-.5,B)
  if(o.press)desks(t,cloth,o.press,C)
@@ -85,22 +87,22 @@ export function side(t:Tiers,cloth:Cloth,o:Side,seed:number){
 }
 // Flights that run along the wall, one to every stair of the tier above. All of them climb the same way.
 function steps(t:Tiers,cloth:Cloth,edges:readonly number[],y0:number,y1:number,z:number,outs:readonly number[]){
- const run=(y1-y0)*1.55;for(let i=1;i<edges.length-1;i++){const x=edges[i];if(outs.some(q=>x-run-.4<q+5.6&&x-.4>q+2.7))continue;t.stair([x-.4-run,y0,z],[x-.4,y1,z],.8);if(!t.low)face(t,cloth,x-run-1.05,x-run-.6,y0+1.05,y0+1.5,z-.36,cloth.tag(100+i+(y0>8?200:100)));t.b.quad(alu(),[x-.42,y1,z+.42],[x+.5,y1,z+.42],[x+.5,y1,z-.6],[x-.42,y1,z-.6],[1,0,0]);t.guard([x-.4,y1,z+.42],[x+.5,y1,z+.42],1.05,{every:.9})}
+ const run=(y1-y0)*1.55;for(let i=1;i<edges.length-1;i++){const x=edges[i];if(outs.some(q=>x-run-.4<q+5.6&&x-.4>q+2.7))continue;t.stair([x-.4-run,y0,z],[x-.4,y1,z],.8,dull);if(!t.low)face(t,cloth,x-run-1.05,x-run-.6,y0+1.05,y0+1.5,z-.36,cloth.tag(100+i+(y0>8?200:100)));t.b.quad(alu(),[x-.42,y1,z+.42],[x+.5,y1,z+.42],[x+.5,y1,z-.6],[x-.42,y1,z-.6],[1,0,0]);t.guard([x-.4,y1,z+.42],[x+.5,y1,z+.42],1.05,{every:.9})}
 }
-// A way out: a hole under the seats, half of it a door, and a board of cloth over it.
+// A way out: a hole under the seats, less than half of it a door, and a board of cloth over it.
 function out(t:Tiers,cloth:Cloth,x0:number,x1:number,door:number,B:Tier,g:number,seed:number){
- const {b}=t,f=walk+.02,head=8.72,z1=B.z-8*B.tread,y1=B.y+8*B.rise,line=(z:number)=>B.y+(B.z-z)/B.tread*B.rise,d=x1-door,wall=paint('render',0x474e57),deep=paint('render',0x23262c)
+ const {b}=t,f=walk+.02,head=8.72,z1=B.z-8*B.tread,y1=B.y+8*B.rise,line=(z:number)=>B.y+(B.z-z)/B.tread*B.rise,d=x0+door,wall=paint('render',0x474e57),deep=paint('render',0x23262c)
  // Floor, back wall with the light of the stair behind, and the cheeks that carry the rows beside it.
  b.quad(paint('timber',0x625c57),[x0,f,g],[x1,f,g],[x1,f,z1],[x0,f,z1],[1,0,0]);b.quad(deep,[x0,f,z1+.05],[x1,f,z1+.05],[x1,y1,z1+.05],[x0,y1,z1+.05])
  for(const [x,s] of [[x0,1],[x1,-1]] as const){const q=[[x,f,g],[x,f,z1],[x,line(z1)+.1,z1],[x,B.y+.15,g]] as P3[];s>0?b.quad(wall,q[0],q[1],q[2],q[3],[0,0,1]):b.quad(wall,q[1],q[0],q[3],q[2],[0,0,1]);b.pipe(galv(),[[x,B.y+.15,g],[x,B.y+1.1,g],[x,line(z1)+1,z1]],.024,t.low?3:5);if(!t.low)for(let k=1;k<6;k++){const z=g+(z1-g)*k/6;b.pipe(galv(),[[x,line(z),z],[x,line(z)+.96,z]],.018,4)}}
- // Half of it is closed by the wall that goes on, with a rail on it.
- b.quad(night(),[x0,f,g-.6],[d,f,g-.6],[d,B.y+.1,g-.6],[x0,B.y+.1,g-.6]);t.guard([x0,B.y+.1,g-.05],[d,B.y+.1,g-.05],1.05,{every:1.2})
+ // The rest is closed by the boards that go on, with a rail on them and grey sheet behind.
+ b.quad(wall,[d,f,g-.6],[x1,f,g-.6],[x1,head,g-.6],[d,head,g-.6]);b.quad(wall,[d,f,g-.6],[d,head,g-.6],[d,head,z1],[d,f,z1],[0,1,1]);t.guard([d,B.y+.1,g-.05],[x1,B.y+.1,g-.05],1.05,{every:1.2})
  const z=B.z-2.6;b.slab(paint('steel',0x3d4148),(x0+x1)/2,head-.12,(z+z1)/2,x1-x0,.24,z-z1,'');b.slab(paint('steel',0x55595f),(x0+x1)/2,(head+B.y+8*B.rise)/2,z-.14,x1-x0,B.y+8*B.rise-head,.12,'')
  face(t,cloth,x0+.35,x1-.3,head-.02,B.y+8*B.rise+.32,z,cloth.lintel(seed))
  // The green sign of the way out and a lamp.
- b.slab(paint('fibre',0xe8f4ea),d+door/2,head-.42,z+.02,.5,.24,.05);b.slab(paint('fibre',0x1f8a4c),d+door/2-.1,head-.42,z+.05,.22,.18,.01)
+ b.slab(paint('fibre',0xe8f4ea),x0+door/2,head-.42,z+.02,.5,.24,.05);b.slab(paint('fibre',0x1f8a4c),x0+door/2-.1,head-.42,z+.05,.22,.18,.01)
  b.quad(paint('timber',0x625c57),[x0,y1,z],[x1,y1,z],[x1,y1,z1],[x0,y1,z1],[1,0,0]);b.pipe(galv(),[[x0,y1+.95,z-.1],[x1,y1+.95,z-.1]],.024,t.low?3:5);for(const x of [x0+.3,(x0+x1)/2,x1-.3])b.pipe(galv(),[[x,y1,z-.1],[x,y1+.95,z-.1]],.022,t.low?3:5)
- if(hash(seed)<.7)t.person(d+door*.4,f,g-1.6,false,.3)
+ if(hash(seed)<.7)t.person(x0+door*.6,f,g-1.6,false,.3)
 }
 // The balcony of the main camera, let into the last rows of the middle tier.
 function balcony(t:Tiers,cloth:Cloth,x0:number,x1:number,B:Tier){

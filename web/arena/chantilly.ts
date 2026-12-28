@@ -8,7 +8,7 @@ import {group,rand} from '../mesh'
 import {Body,type P3} from './body'
 import {castle} from './castle'
 import {Cloths} from './chantilly-cloth'
-import {box,far,ground,half,near,rise,sandIn,sandOut,trees,turfOut} from './chantilly-plan'
+import {box,far,garden,ground,half,near,rise,sandIn,sandOut,trees,turfOut} from './chantilly-plan'
 import {ecuries} from './ecuries'
 import {Face} from './joinery'
 import {live,motor} from './lived'
@@ -63,7 +63,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  course(b,sandIn,{low,out:1,posts:0xe9eae4});course(b,sandOut,{low,out:-1,posts:0x2f6a45,double:true});course(b,turfOut,{low,out:-1,posts:0xe9eae4})
  yield
  ecuries(b,print,low,.75);yield
- castle(b,low);yield
+ castle(group(sc),low);yield
  // ---- west: the tent of the guests. Its long side stands open to the ring, dark inside, a floor of planks half a metre up.
  {
   const x0=-46,x1=8,z0=63.2,z1=83.2,cx=(x0+x1)/2,h=4.1,rise_=3.7,F_=.55,f=frame(b,cx,0,(z0+z1)/2,PI,x1-x0,z1-z0,{...look,h,rise:rise_,bay:5.4,floor:F_,wall:0x3f1322}),deck=paint('timber',0x9a7450)
@@ -136,17 +136,26 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  yield
  // ---- east: people at the boards, the flags, the judges on their platform, the open tent, a screen at the corner
  {
-  const at:P3[]=[];for(let x=-47;x<56;x+=4.3+.3*(r()-.5))if(abs(x-20)>4.6)at.push([x,rise(x,far-3.4),far-3.4]);flagpoles(b,print,at,{...look,h:6.5,w:1.7,turn:WIND,force:.82,flown,first:15})
-  for(let i=0;i<(low?48:300);i++){const x=-45+99*r()**(i%3?1:.8);if(abs(x-20)<4.8)continue;const z=far-1.15-2.3*r()*r()-(i%7?0:4*r());person(x,rise(x,z),z,false,(r()-.5)*.8)}
-  // The judges sit on scaffolding under two white peaks of four metres, white boards round their feet.
-  const J=20,f=new Face(b,J,0,far-2.2,0),Y=1.9,white=paint('fibre',0xf1f1ee),skirt=paint('canvas',0xe9e9e5);f.box(paint('timber',0x8f7a5c),-4.15,4.15,Y-.14,Y,-4.5,0,'');f.box(skirt,-4.2,4.2,.02,Y-.02,-4.5,.03,'kb')
-  for(const s of [-1,1])pagoda(b,J+s*2.05,Y,far-4.35,0,4.05,{...look,walls:'k',h:2.3,peak:.80,curtains:true});f.box(paint('glass',0xc9d6d6),-3.95,3.95,Y+.08,Y+.9,-.25,-.22,'b');f.box(white,-4.0,4.0,Y+.9,Y+.95,-.28,-.18,'');f.box(white,-3.7,3.7,Y+.70,Y+.74,-1.5,-.75,'')
-  for(let i=0;i<7;i++){person(J-3.4+i*1.12,Y,far-4.0-.5*r(),i<5,(r()-.5)*.5);if(i<5)f.box(black(),-3.6+i*1.4,-3.2+i*1.4,Y+.74,Y+1.02,-1.2,-1.17,'b')}
+  const at:P3[]=[];for(let x=-48;x<54;x+=4.95+.4*(r()-.5))at.push([x,rise(x,far-3.4),far-3.4]);flagpoles(b,print,at,{...look,h:8.8,w:1.95,turn:WIND,force:.82,flown,first:15})
+  for(let i=0;i<(low?48:300);i++){const x=-45+99*r()**(i%3?1:.8);const z=far-1.15-2.3*r()*r()-(i%7?0:4*r());person(x,rise(x,z),z,false,(r()-.5)*.8)}
+  // A terrace with a bar: a white frame tent open to the ring, a second one behind it, two broad parasols, tables and lamps.
+  const X=42.4,Z=far-18,bar=paint('timber',0x5b3a24),oak=paint('timber',0x9a7a55),y0=rise(X,Z)
+  frame(b,X,y0,Z,0,17,13,{...look,h:2.75,rise:3.1,bay:5.7,open:'fk'});frame(b,46.6,rise(46.6,Z-12)-.05,Z-12,0,9,10,{...look,h:3.1,rise:3.4,bay:4.5,open:'k'})
+  for(const u of [-8.3,-2.8,2.8,8.3]){const x=X+u;b.pipe(paint('canvas',0xd8cdb6),[[x,y0,Z+6.4],[x,y0+2.7,Z+6.4]],.17,low?4:7)}
+  {const f=new Face(b,X-1,y0,Z-3.2,0);f.box(bar,-3.2,3.2,0,1.12,-.7,0,'kb');f.box(oak,-3.4,3.4,1.12,1.18,-.85,.15,'');f.box(bar,-3,3,1.5,2.35,-1.5,-1.2,'kb');if(!low)for(let i=0;i<34;i++){const u=-2.8+5.6*r();b.turn(paint('glass',[0x3c5a34,0x7a5a24,0xc8ccc4][floor(3*r())]),...((p:P3)=>[p[0],p[2]] as const)(f.at(u,0,-1.3)),[[.04,y0+2.35],[.04,y0+2.55],[.015,y0+2.62],[.015,y0+2.68]],5)}}
+  for(let i=0;i<(low?14:52);i++){const x=X+15*(r()-.5),z=Z+6.2-10*r()**1.4;person(x,rise(x,z),z,i%3<2,(r()-.5)*1.6)}
+  for(const [x,z,R] of [[27.6,far-7.6,2.35],[31.2,far-8.4,2.3]] as const){parasol(b,x,rise(x,z),z,{...look,c:CREAM,size:R,h:2.75});for(let k=0;k<2;k++){const u=x-1.3+2.5*k,v=z+1.3-1.5*r(),y=rise(u,v);b.slab(oak,u,y+.72,v,1.9,.06,.8);for(const s of [-1,1])b.slab(oak,u+s*.75,y+.35,v,.08,.7,.6,'tb');for(let i=0;i<(low?1:4);i++)person(u-.7+.45*i,y,v+(i%2?-.75:.75),true,i%2?0:PI)}}
+  // Wooden masts with a cord of bulbs from one to the next.
+  if(!low){const at:P3[]=[[22,0,far-6.2],[30,0,far-11.5],[34.2,0,far-10.8],[52.4,0,far-10.6],[58,0,far-7]].map(([x,,z]):P3=>[x,rise(x,z),z]);at.forEach((p,i)=>{b.pipe(oak,[p,[p[0],p[1]+3.7,p[2]]],.05,5);const q=at[i+1];if(!q)return;const n=max(5,round(hypot(q[0]-p[0],q[2]-p[2])/.9)),P=(k:number):P3=>{const t=k/n;return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t+3.6-3.2*t*(1-t),p[2]+(q[2]-p[2])*t]};for(let k=0;k<n;k++){b.bar(black(),P(k),P(k+1),.02,.02,false);const [x,y,z]=P(k+.5);b.slab(paint('fibre',0xf4efdf),x,y-.07,z,.08,.11,.08)}})}
+ }
+ {
+  // The judges sit on scaffolding at the corner by the stand, under two white peaks of four metres, white boards round their feet.
+  const f=new Face(b,58.2,0,far+5.6,-.86),Y=1.9,white=paint('fibre',0xf1f1ee),skirt=paint('canvas',0xe9e9e5),sit=(u:number,o:number,s:boolean)=>{const p=f.at(u,Y,o);person(p[0],p[1],p[2],s,-.86+(r()-.5)*.5)}
+  f.box(paint('timber',0x8f7a5c),-4.15,4.15,Y-.14,Y,-4.5,0,'');f.box(skirt,-4.2,4.2,.02,Y-.02,-4.5,.03,'kb')
+  for(const s of [-1,1]){const p=f.at(s*2.05,Y,-2.15);pagoda(b,p[0],Y,p[2],-.86,4.05,{...look,walls:'k',h:2.3,peak:.80,curtains:true})}f.box(paint('glass',0xc9d6d6),-3.95,3.95,Y+.08,Y+.9,-.25,-.22,'b');f.box(white,-4.0,4.0,Y+.9,Y+.95,-.28,-.18,'');f.box(white,-3.7,3.7,Y+.70,Y+.74,-1.5,-.75,'')
+  for(let i=0;i<7;i++){sit(-3.4+i*1.12,-1.8-.5*r(),i<5);if(i<5)f.box(black(),-3.6+i*1.4,-3.2+i*1.4,Y+.74,Y+1.02,-1.2,-1.17,'b')}
   cloth.quad(f.at(-1.0,.55,.05),f.at(1.0,.55,.05),f.at(1.0,1.3,.05),f.at(-1.0,1.3,.05),'name')
-  // Steps up the back, and the van of the timekeepers beside them.
   for(let k=0;k<7;k++)f.box(paint('steel',0x9a9ea0),2.4,3.4,Y-.27*(k+1),Y-.27*(k+1)+.04,-4.8-.28*(k+1),-4.5-.28*(k+1),'')
-  const X=41,Z=far-14.4;open(b,X,rise(X,Z)-.02,Z,0,16,11,{...look,h:2.9,rise:3.0,bays:3});for(let i=0;i<(low?10:34);i++){const x=X+14.5*(r()-.5),z=Z+9.5*(r()-.5);person(x,rise(x,z),z,i%3===0,(r()-.5)*1.4)}
-  for(let i=0;i<5;i++){const x=X-6.2+i*3.1,z=Z+3*(r()-.5),y=rise(x,z);b.turn(paint('canvas',0xf0ede4),x,z,[[.8,y+.05],[.76,y+.74],[0,y+.75]],low?6:12)}
  }
  const sx=-57.5,sz=-97.5,yaw=.66,built:Built={screens:[{x:sx+.12*sin(yaw),y:6.1,z:sz+.12*cos(yaw),yaw,w:7.4,h:4.2}]}
  {const f=new Face(b,sx,rise(sx,sz),sz,yaw),k=black();f.box(k,-3.85,3.85,3.75,8.45,-.45,.02,'');f.box(k,-.45,.45,0,3.8,-.7,-.1,'');f.box(paint('steel',0x2a2d30),-2.6,2.6,.02,.75,-2.6,.6,'b');for(const s of [-1,1])b.bar(k,f.at(s*2.4,.7,-.4),f.at(s*.4,3.6,-.4),.12,.12)}
@@ -170,6 +179,6 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  return built
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
-// The front block of the stables and the whole castle are built here, from their plans. What stands behind them is the survey's.
-const ours=(x:number,z:number)=>x>-160&&x<-30&&z>-568&&z<-455||x>-152&&x<-112&&z>-136&&z<48||x>-240&&x<-185&&z>-80&&z<-20
-export const chantilly:Setting={fair:null,whole,land:{plants:trees().map(p=>({up:0,...p})),keep:(x,z,h)=>h>0?!ours(x,z)&&hypot(x,z)<700:!inner(x,z)}}
+// The front block of the stables, the whole castle and the house of Enghien are built here, from their plans. What stands behind them is the survey's.
+const ours=(x:number,z:number)=>x>-160&&x<-30&&z>-568&&z<-455||x>-152&&x<-112&&z>-136&&z<48||x>-240&&x<-185&&z>-80&&z<-20||x>10&&x<122&&z>-652&&z<-594
+export const chantilly:Setting={fair:null,whole,land:{plants:trees().map(p=>({up:0,...p})),keep:(x,z,h)=>h>0?!ours(x,z)&&hypot(x,z)<700:!inner(x,z)&&!garden(x,z)}}

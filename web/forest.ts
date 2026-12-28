@@ -168,7 +168,7 @@ const cast=(plan:readonly Plant[],site:number|string,field:boolean)=>{
 function stand(s:Stand,trees:readonly Plant[],look:Look){
  const c=new T.Color(),{e,place,shape,dye}=s,P=place.array as Float32Array,Q=shape.array as Float32Array,D=dye.array as Float32Array,n=Math.min(trees.length,place.count),warm=book?.[s.name]===e&&s.name!==plain(s.name)?worn[s.name]??[1,1,1]:season[s.name]??[1,1,1]
  for(let i=0;i<n;i++){
-  const p=trees[i],cap=tallest[s.name],h=cap&&p.h>cap?cap*(.72+.28*Math.abs(Math.sin(p.yaw*7))):p.h,k=h/e.top,ratio=/^(hazel|briar|azalea)/.test(s.name)?2*p.w/p.h:2*p.w*h/p.h/(e.metres[0]*k),width=e.metres[0]*k*Math.min(p.kind==='scrub'?1.8:1.42,Math.max(.72,.42+.58*ratio))
+  const p=trees[i],cap=p.grown?0:tallest[s.name],h=cap&&p.h>cap?cap*(.72+.28*Math.abs(Math.sin(p.yaw*7))):p.h,k=h/e.top,ratio=/^(hazel|briar|azalea)/.test(s.name)?2*p.w/p.h:2*p.w*h/p.h/(e.metres[0]*k),width=e.metres[0]*k*Math.min(p.kind==='scrub'?1.8:1.42,Math.max(.72,.42+.58*ratio))
   const yaw=(p.yaw%6.283+6.283)%6.283;P.set([p.x,p.y,p.z,p.lean?Math.min(6.26,Math.max(.02,yaw))-6.2831853*p.lean:yaw+6.2831853*(p.away?32+Math.round(8*Math.min(5,Math.max(1,p.away))-8):Math.round(16*(p.fade??0)))],4*i);Q.set([h,width,p.yaw/6.283,e.span*k*width/(e.metres[0]*k)],4*i)
   c.setScalar(Math.min(1.2,.72+.33*p.tint));if(look.tint)c.multiply(look.tint(p));if(p.dye){c.r*=p.dye[0];c.g*=p.dye[1];c.b*=p.dye[2]};D.set([c.r*warm[0],c.g*warm[1],c.b*warm[2]],3*i)
  }
@@ -236,12 +236,12 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field
  return made.wave
 }
 // Species that have a built form for the lens. Shrubs and palms keep their pictures.
-const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|poplar|olive|small|gum|giant|thicket|hazel|briar|azalea|cypress[2-6]|roman|palm3)/
+const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|poplar|olive|small|gum|giant|thicket|hazel|briar|azalea|cypress[2-6]|roman|monterey|abele|palm3)/
 // Broad trees in every dress: a leaf has two or three times as much green as blue, bark has not, so it keeps its own
 // colour. A dye that makes orange leaves green made their stems violet.
 const twoTone=(name:string)=>/^(maple|oak|beech|birch|poplar)/.test(name)
 const petals=(name:string)=>name.startsWith('cherry')
-const lit=(name:string)=>name.startsWith('spruce4')?'.80':name.startsWith('spruce')?'.44':petals(name)?'vec3(.98,.86,.90)':/^(stone|roman|fir|pine|spruce|cypress)/.test(name)?'.32':/^olive[23]/.test(name)?'.38':/^(giant[2-7]|palm3)/.test(name)?'1.15':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85'
+const lit=(name:string)=>name.startsWith('spruce4')?'.80':name.startsWith('spruce')?'.44':petals(name)?'vec3(.98,.86,.90)':/^(stone|roman|fir|pine|spruce|cypress|monterey)/.test(name)?'.32':/^olive[23]/.test(name)?'.38':/^(giant[2-7]|palm3)/.test(name)?'1.15':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85'
 // Bark is brown and dark, or pale and almost without colour as on a palm or a birch. A bright leaf in autumn has colour, and
 // where petals are white there is no telling.
 const barked=(name:string)=>`float barkOf(vec3 b){float hi=max(b.r,max(b.g,b.b)),lo=min(b.r,min(b.g,b.b));return max(smoothstep(.96,1.06,b.r/max(b.g,.002))*(1.-smoothstep(.17,.23,b.r)),${petals(name)||name.startsWith('blossom')?'0.':'smoothstep(.44,.32,(hi-lo)/max(hi,.001))'});}\n`

@@ -74,13 +74,16 @@ export function lanes(s:Stage,cloth:Cloth){
  lights.name='Lamps of the walks'
  const hold=group(s.root);hold.name='Rail and lanes';b.into(hold);settle(hold,{cell:70})
 }
+// Before the main office stood the seats of two makers: whole blocks in slate grey, others in a blue that the sun has bleached,
+// one of them with the blue only in its upper rows.
+const mixed=(edges:readonly number[])=>(x:number,row:number)=>{const i=edges.findIndex(e=>x<e)-1,k=floor(hash(round(x*2),row)*89)%3,blue=[2,4,9].includes(i)||i===1&&row>3||i===6&&row<2;return blue?[0x2e5789,0x335e92,0x2a4f7e][k]:[0x414750,0x484e58,0x3b414b][k]}
 // The low stands before the two houses. `turn` says which: 0 at the far end, PI at the gate.
 export function end(s:Stage,cloth:Cloth,far:boolean){
  const t=new Tiers(s,far?{x:0,z:ring.north,yaw:0}:{x:0,z:ring.south,yaw:PI},far?3:4),{b,low}=t,z=far?-1.65:-7.5
- const edges=far?[-37,-31.3,-25.4,-19.8,-14.2,-8.2,-2.3,3.7,9.7,15.5,21.3,27,32.6,36.3]:every(-31.7,5.8,10),x0=edges[0],x1=edges[edges.length-1],tier=far?{z:z-.35,y:2.5,rows:8,tread:.84,rise:.31}:{z:z-.35,y:2.4,rows:8,tread:.84,rise:.37}
- for(const [p,q] of far?[[x0-9.1,x1]]:[[x0,-24.6],[-21.4,4.4],[7.6,x1]])strip(t,cloth,'low',p,q,0,far?2.62:2.5,z,far?1:3,far?x0-9.1:x0,far?.79:1);for(const [p,q] of far?[[x0-.2,x1+.2]]:[[x0-.2,-24.6],[-21.4,4.4],[7.6,x1+.2]])b.quad(night(),[p,0,z-.3],[q,0,z-.3],[q,2.4,z-.3],[p,2.4,z-.3]);b.bar(alu(),[x0,tier.y+.14,z-.03],[x1,tier.y+.14,z-.03],.07,.05)
+ const edges=far?[-34.2,-30.9,-25.4,-19.8,-14.2,-8.2,-2.3,3.7,9.7,15.5,21.3,27,32.6,36.3]:every(-31.7,5.8,10),x0=edges[0],x1=edges[edges.length-1],tier=far?{z:z-.35,y:2.5,rows:8,tread:.84,rise:.31}:{z:z-.35,y:2.4,rows:8,tread:.84,rise:.37}
+ for(const [p,q] of far?[[-46.1,x1]]:[[x0,-24.6],[-21.4,4.4],[7.6,x1]])strip(t,cloth,'low',p,q,0,far?2.62:2.5,z,far?1:3,far?-46.1:x0,far?.79:1);for(const [p,q] of far?[[x0-.2,x1+.2]]:[[x0-.2,-24.6],[-21.4,4.4],[7.6,x1+.2]])b.quad(night(),[p,0,z-.3],[q,0,z-.3],[q,2.4,z-.3],[p,2.4,z-.3]);b.bar(alu(),[x0,tier.y+.14,z-.03],[x1,tier.y+.14,z-.03],.07,.05)
  const gaps=far?[]:[-25.9,3.1],open=(i:number)=>gaps.some(g=>Math.abs(g-edges[i-1])<.1)
- t.rows({edges,aisle:1,gap:.5,tier,cuts:gaps.map(g=>({x0:g+.5,x1:g+5.3,from:0,to:7})),colour:navy(far?5:9),full:(x,j)=>(far?.42:.36)+(hash(floor(x/5.8),far?1:2)-.5)*.34-.01*j,ends:true})
+ t.rows({edges,aisle:1,gap:.5,tier,cuts:gaps.map(g=>({x0:g+.5,x1:g+5.3,from:0,to:7})),colour:far?mixed(edges):navy(9),full:(x,j)=>(far?.42:.36)+(hash(floor(x/5.8),far?1:2)-.5)*.34-.01*j,ends:true})
  const stairs=far?[9.7,21.3,27]:[-14.3,14.7],down=far?[-19.8]:[];for(let i=1;i<edges.length;i++)if(!open(i))t.guard([edges[i-1]+(stairs.includes(edges[i-1])||down.includes(edges[i-1])?.5:0),tier.y,tier.z+.1],[edges[i]-(stairs.includes(edges[i])||down.includes(edges[i])?.5:0),tier.y,tier.z+.1],1)
  for(const x of stairs)t.stair([x-3.9,0,z+.6],[x-.4,tier.y,z+.6],.9);for(const x of down)t.stair([x+3.9,0,z+.6],[x+.4,tier.y,z+.6],.9)
  // Two ways down from the walk behind it, between grey cheeks.
@@ -91,7 +94,7 @@ export function end(s:Stage,cloth:Cloth,far:boolean){
  if(far){
   // Between the stand and the east side somebody has set a white sheet on a frame: the cables of the screen come down behind it.
   b.slab(paint('canvas',0xdfe0dc),x1+3.9,1.75,z-.5,5.8,1.75,.05,'');strip(t,cloth,'low',x1+.7,x1+7,0,.86,z-.35,2)
-  slats(t,[-37,5.2,-10],[-41,5.2,-10],1.24)
+  slats(t,[-34.2,5.2,-10],[-41,5.2,-10],1.24)
  }else{strip(t,cloth,'low',x1-.6,x1+8,0,4.2,z-.6,0,x1-.6-1,1.5);
   // Loudspeakers for the riders, each on a post of its own behind the front rail.
   for(const x of [x0+2.6,-12.4,x1-3.4]){b.pipe(alu(),[[x,tier.y,tier.z+.28],[x,tier.y+1.5,tier.z+.28]],.024,low?3:6);b.slab(black(),x,tier.y+1.66,tier.z+.3,.3,.46,.26)}}

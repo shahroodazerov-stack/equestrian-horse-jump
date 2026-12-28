@@ -26,7 +26,9 @@ export type Rows={edges:readonly number[],aisle:number,gap:number,tier:Tier,cuts
  // On which side of the steps the tubes stand, and whether the outer ends have half a stair.
  hoops?:-1|1|0,ends?:boolean,deck?:number,
  // Steps cast in concrete of this colour. Without it they are ribbed aluminium.
- steps?:number}
+ steps?:number,
+ // Fronts of those steps, where they are darker than the treads.
+ nose?:number}
 const hash=(a:number,b=0,c=0)=>{const s=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-floor(s)}
 // Tubes and treads fresh from the hire yard are nearly white in the sun: no share of metal, or they mirror the dark ground.
 export const galv=()=>paint('steel',0xccd1d2),alu=()=>paint('steel',0xdadcdb),night=()=>paint('render',0x15161a),black=()=>paint('steel',0x1b1d20)
@@ -102,7 +104,7 @@ export class Tiers{
  seat(x:number,y:number,z:number,colour:number,open=1,turn=0){const [X,,Z]=this.world([x,y,z]);this.seats.push([X,y,Z,this.at.yaw+turn,colour,open])}
  rows(o:Rows){
   const {b,low,r}=this,{tier:t,edges,aisle,gap}=o,cuts=o.cuts??[],blocks=edges.length-1,x0=edges[0],x1=edges[blocks],ply=o.deck??0x5a5450,full=typeof o.full==='number'?()=>o.full as number:o.full
-  const hold=o.hoops??1,plank=()=>o.steps?paint('concrete',o.steps):alu(),nose=()=>o.steps?paint('concrete',o.steps):paint('zinc',0xa2a5a6)
+  const hold=o.hoops??1,plank=()=>o.steps?paint('concrete',o.steps):alu(),nose=()=>o.steps?paint('concrete',o.nose??o.steps):paint('zinc',0xa2a5a6)
   for(let j=0;j<t.rows;j++){
    const Y=t.y+j*t.rise,Z=t.z-j*t.tread;let part:[number,number][]=[[x0,x1]]
    for(const c of cuts)if(!c.deck&&j>=c.from&&j<=c.to)part=part.flatMap(([p,q])=>c.x1<=p||c.x0>=q?[[p,q]]:[[p,c.x0],[c.x1,q]].filter(([m,k])=>k-m>.05) as [number,number][])
@@ -157,11 +159,11 @@ export class Tiers{
   const m=round(l/bars);for(let i=1;i<m;i++){const o=along(p,q,i/m),w=.0085;b.leaf(skin,[o[0]-d[0]*w,o[1]+.09,o[2]-d[2]*w],[o[0]+d[0]*w,o[1]+.09,o[2]+d[2]*w],[o[0]+d[0]*w,o[1]+h,o[2]+d[2]*w],[o[0]-d[0]*w,o[1]+h,o[2]-d[2]*w],[0,1,0])}
  }
  // A flight of steel steps from a to c, the middle of its lower and of its upper edge.
- stair(a:P3,c:P3,w:number,{skin=galv(),rails=[-1,1]}:{skin?:T.Material,rails?:readonly number[]}={}){
+ stair(a:P3,c:P3,w:number,{skin=galv(),rails=[-1,1],tread=alu()}:{skin?:T.Material,rails?:readonly number[],tread?:T.Material}={}){
   const {b,low}=this,rise=c[1]-a[1],run=hypot(c[0]-a[0],c[2]-a[2]),n=max(2,round(rise/.19)),d:P3=[(c[0]-a[0])/run,0,(c[2]-a[2])/run],s:P3=[-d[2],0,d[0]],off=(o:P3,k:number,y=0):P3=>[o[0]+s[0]*k,o[1]+y,o[2]+s[2]*k]
   for(const q of [-1,1])b.bar(skin,off(a,q*w/2,-.03),off(c,q*w/2,-.03),.045,.22)
   for(const q of rails){const e=(o:P3,y:number)=>off(o,q*(w/2+.02),y),m=max(1,round(run/1.1));b.pipe(skin,[e(a,0),e(a,.98),e(c,.98),e(c,0)],.022,low?3:5);b.pipe(skin,[e(a,.5),e(c,.5)],.015,low?3:4);if(!low)for(let i=1;i<m;i++){const o=along(a,c,i/m);b.pipe(skin,[e(o,0),e(o,.98)],.018,4)}}
-  for(let i=0;i<n;i++){const o=along(a,c,(i+.5)/n),y=rise/n/2-.02;if(low){b.quad(alu(),off([o[0]-d[0]*run/n/2,o[1]+y,o[2]-d[2]*run/n/2],-w/2),off([o[0]-d[0]*run/n/2,o[1]+y,o[2]-d[2]*run/n/2],w/2),off([o[0]+d[0]*run/n/2,o[1]+y,o[2]+d[2]*run/n/2],w/2),off([o[0]+d[0]*run/n/2,o[1]+y,o[2]+d[2]*run/n/2],-w/2));continue}b.bar(alu(),off(o,-w/2,y),off(o,w/2,y),run/n+.02,.035)}
+  for(let i=0;i<n;i++){const o=along(a,c,(i+.5)/n),y=rise/n/2-.02;if(low){b.quad(tread,off([o[0]-d[0]*run/n/2,o[1]+y,o[2]-d[2]*run/n/2],-w/2),off([o[0]-d[0]*run/n/2,o[1]+y,o[2]-d[2]*run/n/2],w/2),off([o[0]+d[0]*run/n/2,o[1]+y,o[2]+d[2]*run/n/2],w/2),off([o[0]+d[0]*run/n/2,o[1]+y,o[2]+d[2]*run/n/2],-w/2));continue}b.bar(tread,off(o,-w/2,y),off(o,w/2,y),run/n+.02,.035)}
  }
  // Scaffolding in one plane from p to q: standards, ledgers and a brace in every second bay. top says how high it reaches at t from 0 to 1.
  scaffold(p:readonly [number,number],q:readonly [number,number],top:(t:number)=>number,{bay=2.5,lift=2,foot=0}:{bay?:number,lift?:number,foot?:number}={}){

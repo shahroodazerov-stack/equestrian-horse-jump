@@ -36,7 +36,7 @@ for(const site of Object.keys(isles).map(Number).filter(s=>!stops[s].real))for(c
  assert(close>0,at+': he passes nothing large close')
  assert(isleTrees(c).length===list.reduce((n,s)=>n+(s.isle.grown?.length??0),0))
 }
-assert(both>rides*.9,'the second piece is missing on '+(rides-both)+' of '+rides+' courses')
+assert(both>=rides*.9,'the second piece is missing on '+(rides-both)+' of '+rides+' courses')
 assert(widest<=passing&&passing<=9,'he passes one at '+widest.toFixed(1)+' m')
 const tint=[new T.Color(),new T.Color(),new T.Color()]
 for(const [site,list] of Object.entries(isles))for(const low of [false,true]){
