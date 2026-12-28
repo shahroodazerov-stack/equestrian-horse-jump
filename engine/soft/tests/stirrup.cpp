@@ -74,4 +74,21 @@ EQ_TEST(stirrup_lies_on_the_ground_beside_a_fallen_horse) {
   EXPECT(length(s.eyeGoes) < .1f && length(s.treadGoes) < .1f);
   EXPECT(isFinite(s.eye) && isFinite(s.tread));
 }
+EQ_TEST(stirrup_that_was_thrown_over_the_back_comes_down_on_its_own_side) {
+  Stirrup s = made();
+  s.shown.eye[0] = -.1f, s.shown.eye[1] = 1.95f, s.shown.eye[2] = -.1f;
+  stirrupBegin(s, 0);
+  run(s, 12);
+  EXPECT_NEAR(s.shown.eye[1], .83f, .02f);
+  EXPECT(s.shown.eye[2] > .28f);
+}
+EQ_TEST(stirrup_left_too_far_from_its_bar_is_not_thrown_up) {
+  Stirrup s = made();
+  const f32 low = s.made.bar[1] - s.made.leather;
+  s.shown.eye[0] = s.made.bar[0] + .05f, s.shown.eye[1] = low - .03f;
+  stirrupBegin(s, 1 / 120.f);
+  f32 top = low;
+  for (int i = 0; i < 120; i++) stirrupStep(s, 1 / 120.f), top = max(top, s.shown.eye[1]);
+  EXPECT(top < low + .05f);
+}
 } // namespace eq::soft

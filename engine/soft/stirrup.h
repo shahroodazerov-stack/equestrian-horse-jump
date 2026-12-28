@@ -30,6 +30,7 @@ struct Stirrup {
   Shown shown = {};
   Vec3 eye, tread, eyeGoes, treadGoes; // in the world
   f32 twist = 0, turns = 0;
+  f32 over = 0, sunk[2] = {}; // how much too far from the bar, and too deep in the horse, the boot had left it. Soon nothing
 };
 // It is where the boot left it in the last picture, `shown`, and goes as fast as the ribs do from there to this one, dt seconds. The boot
 // gives it a kick forwards, metres a second at the tread. Then the first step can come.
