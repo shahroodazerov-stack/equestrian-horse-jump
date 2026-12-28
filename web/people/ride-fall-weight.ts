@@ -1,0 +1,106 @@
+// The fall again, from the moment he has left the saddle, with a body that weighs something. How
+// he leaves the saddle and what he tries to do with arms, back and legs is what ride-fall.ts has drawn: that is
+// what his muscles want. Where he lands, what gives way, how he rolls and how he comes to lie is worked out by
+// engine/fall/person.h, step by step from the tick on which he let go, and kept. So the same tick always shows the same.
+//
+// He protects himself while he falls, a hard blow leaves him slack, he lies for a moment, and then
+// he sits up where he happens to lie, whichever way he looks.
+import {Quaternion,Vector3} from 'three'
+import {clip,mix} from '../mesh'
+import {Bend,heavy,Part,parts,size,type Heavy} from '../engine/person'
+import {bent,fallenAt,framed,spineOf,still,ticks,type Body,type Frame,type Plan} from './ride-fall'
+// Newton metres that help him over in the roll, and up from the ground.
+const ROLL=80,LIFT=260
+const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},V=(x=0,y=0,z=0)=>new Vector3(x,y,z),about=(a:Vector3,by:number)=>new Quaternion().setFromAxisAngle(a,by)
+const X=V(1),Y=V(0,1),Z=V(0,0,1),TICK=1/120,HAND=about(Z,Math.PI/2),DNAH=about(Z,-Math.PI/2)
+// Rides of this version and later fall by weight. Older ones look as they did.
+export const weighsFrom=34
+// So far at most from the way he was thrown does he sit up, or he would not see the horse any more.
+const FAR=.8
+export const leaves=.25 // seconds: from here on he is on his own
+const first=Math.round(leaves/TICK),each=7*parts,loin=.225,middle=.36,skull=.10
+type Pose={p:Vector3,q:Quaternion}[]
+// A limb hangs along its own y, and x is where a knee points or an elbow does not.
+const along=(near:Vector3,far:Vector3,front:Vector3)=>{const y=V().subVectors(near,far).normalize(),z=V().crossVectors(front,y).normalize();return framed(V().crossVectors(y,z),y,z)}
+const headOf=(nape:Vector3,own:Quaternion)=>V(0,skull,0).applyQuaternion(own).add(nape)
+// The hand of the drawing points along its x, a piece hangs along its y.
+const toPiece=(q:Quaternion)=>q.clone().multiply(HAND),toHand=(q:Quaternion)=>q.clone().multiply(DNAH)
+// The pieces as they are in a drawn body.
+function partsOf(b:Frame,d:Body):Pose{
+ const ribs=d.turn.clone().multiply(d.chest),out:Pose=[];const put=(i:number,p:Vector3,q:Quaternion)=>{out[i]={p,q}}
+ put(Part.pelvis,d.hip.clone(),d.turn.clone())
+ const back=V(0,loin,0).applyQuaternion(d.turn).add(d.hip);put(Part.chest,V(0,middle-loin,0).applyQuaternion(ribs).add(back),ribs)
+ const nape=V(b.nape.x,b.nape.y-loin,b.nape.z).applyQuaternion(ribs).add(back);put(Part.head,headOf(nape,d.face),d.face.clone())
+ for(const j of [0,1]){
+  const e=V().lerpVectors(d.shoulders[j],d.wrists[j],.5).sub(d.elbows[j]).normalize(),k=V().lerpVectors(d.hips[j],d.ankles[j],.5).sub(d.knees[j]).multiplyScalar(-1).normalize()
+  put(Part.arm[j],V().lerpVectors(d.shoulders[j],d.elbows[j],.5),along(d.shoulders[j],d.elbows[j],e));put(Part.fore[j],V().lerpVectors(d.elbows[j],d.wrists[j],.5),along(d.elbows[j],d.wrists[j],e))
+  put(Part.thigh[j],V().lerpVectors(d.hips[j],d.knees[j],.5),along(d.hips[j],d.knees[j],k));put(Part.shin[j],V().lerpVectors(d.knees[j],d.ankles[j],.5),along(d.knees[j],d.ankles[j],k))
+  const palm_=toPiece(d.hands[j]);put(Part.hand[j],V(0,-.085,0).applyQuaternion(palm_).add(d.wrists[j]),palm_);put(Part.foot[j],V(.055,-.045,0).applyQuaternion(d.feet[j]).add(d.ankles[j]),d.feet[j].clone())
+ }
+ return out
+}
+const between=(a:Quaternion,b:Quaternion)=>a.clone().invert().multiply(b)
+export const heavyOf=(b:Frame)=>heavy({...b,weight:72*((b.thigh+b.shin)/.87)**2})
+export type Fallen={at(t:number,horse:Vector3):Body,blows:Float32Array[]}
+// `ground` is the height at a place of the world. `soft`: 1 sand, 0 a road.
+export function fallsBy(he:Heavy,b:Frame,plan:Plan,ground:(x:number,z:number)=>number,soft=1):Fallen{
+ const {yaw,origin}=plan,world=about(Y,yaw),level:Plan={...plan,yaw:0,origin:V()},none=still()
+ const place=(v:Vector3)=>v.clone().applyQuaternion(world).add(origin),high=(x:number,z:number)=>{const p=place(V(x,0,z));return ground(p.x,p.z)-origin.y}
+ const kept:Float32Array[]=[],blows:Float32Array[]=[]
+ const drawn=(t:number)=>fallenAt(b,level,t,none,X,()=>0,1),q_=new Quaternion()
+ {
+  const now=partsOf(b,drawn(leaves)),next=partsOf(b,drawn(leaves+TICK))
+  now.forEach(({p,q},i)=>{
+   const v=V().subVectors(next[i].p,p).divideScalar(TICK),d=next[i].q.clone().multiply(q.clone().invert()),s=(d.w<0?-2:2)/TICK
+   he.part.set([p.x,p.y,p.z,q.x,q.y,q.z,q.w,v.x,v.y,v.z,d.x*s,d.y*s,d.z*s],i*size)
+  });he.begin()
+ }
+ const keep=()=>{const k=new Float32Array(each);for(let i=0;i<parts;i++)k.set(he.part.subarray(i*size,i*size+7),7*i);kept.push(k)}
+ keep()
+ const turnOf=(k:Float32Array,i:number)=>new Quaternion(k[7*i+3],k[7*i+4],k[7*i+5],k[7*i+6])
+ // Which way he will sit: as he lies when he begins to get up.
+ const sits=new Quaternion();let fixed=false
+ const step=()=>{
+  const n=first+kept.length,t=n*TICK,stage=plan.stage(Math.min(t,3.35)),want=partsOf(b,drawn(t)),k=kept[kept.length-1],x=k[0],z=k[2],e=.15
+  const h=high(x,z),nx=(high(x-e,z)-high(x+e,z))/(2*e),nz=(high(x,z-e)-high(x,z+e))/(2*e),l=Math.hypot(nx,1,nz)
+  he.on([x,h,z],[nx/l,1/l,nz/l],.75+.9*soft*smooth((stage-2)/.6),soft)
+  // In the air and in the roll he is tense, on the ground he lets go, and then he gathers himself.
+  const lies=smooth((stage-1.9)/.3)*(1-smooth((stage-2.7)/.4)),tone=1-.85*lies
+  const joint=(i:number,a:number,c:number,by=1)=>he.want(i,between(want[a].q,want[c].q),tone*by)
+  joint(Bend.back,Part.pelvis,Part.chest);joint(Bend.neck,Part.chest,Part.head)
+  for(const j of [0,1]){joint(Bend.shoulder[j],Part.chest,Part.arm[j]);joint(Bend.elbow[j],Part.arm[j],Part.fore[j]);joint(Bend.hip[j],Part.pelvis,Part.thigh[j]);joint(Bend.knee[j],Part.thigh[j],Part.shin[j]);joint(Bend.wrist[j],Part.fore[j],Part.hand[j]);joint(Bend.ankle[j],Part.shin[j],Part.foot[j])}
+  // He has learnt how to fall: he turns over with it instead of stopping on his face. Then he turns to where
+  // he can get up from, and pushes himself up. Both are more than these joints could do, so he is helped.
+  const down=smooth((stage-1.75)/.35),up=smooth((stage-2.35)/.6),most=ROLL*(1-down)+LIFT*up
+  // On the ground he has a direction of his own: only how he lies counts, not where to.
+  if(stage>1){
+   const own=turnOf(k,Part.chest),d=own.multiply(want[Part.chest].q.clone().invert());q_.set(0,d.y,0,d.w)
+   if(!fixed){if(q_.length()>.05){q_.normalize();sits.slerp(q_,.06);const a=2*Math.atan2(sits.y,sits.w);sits.setFromAxisAngle(Y,clip(Math.atan2(Math.sin(a),Math.cos(a)),-FAR,FAR))}if(stage>2.6)fixed=true}
+  }
+  he.help(0,q_.multiplyQuaternions(sits,want[Part.pelvis].q),most);he.help(1,q_.multiplyQuaternions(sits,want[Part.chest].q),most)
+  he.step();keep();blows.push(he.blow.slice())
+ }
+ const last=ticks-1
+ return {blows,at(t,horse){
+  const f=clip(t/TICK,first,last)-first,i=Math.floor(f),u=f-i;while(kept.length<=i+1)step()
+  const a=kept[i],c=kept[i+1],P=(n:number)=>V(mix(a[7*n],c[7*n],u),mix(a[7*n+1],c[7*n+1],u),mix(a[7*n+2],c[7*n+2],u)),Q=(n:number)=>turnOf(a,n).slerp(turnOf(c,n),u)
+  const stage=plan.stage(Math.min(t,3.35)),hip=place(P(0)),turn=world.clone().multiply(Q(0)),ribs=world.clone().multiply(Q(1)),chest=between(turn,ribs),face=world.clone().multiply(Q(2))
+  const {thoracic}=spineOf(chest),on=(v:Vector3)=>v.clone().applyMatrix4(thoracic).applyQuaternion(turn).add(hip),nape=on(b.nape)
+  // ---- At the end he looks for the horse.
+  const seek=smooth((stage-3.05)/.75)*smooth((V(0,1).applyQuaternion(ribs).y-.25)/.45)
+  if(seek){
+   const to=V().subVectors(horse,nape).setY(0).normalize(),own=V(1).applyQuaternion(ribs).setY(0).normalize(),w=Math.atan2(own.z*to.x-own.x*to.z,own.dot(to)),most=1.32
+   face.slerp(about(Y,Math.atan2(-own.z,own.x)+most*Math.tanh(w/most)*(1-smooth((Math.abs(w)-2.5)/.6))).multiply(about(Z,.05)),seek)
+  }
+  const head=b.face.clone().sub(b.nape).applyQuaternion(ribs.clone().slerp(face,.5)).add(nape)
+  const body:Body={hip,turn,chest,face,head,shoulders:[],elbows:[],wrists:[],hands:[],hips:[],knees:[],ankles:[],feet:[]}
+  for(const j of [0,1]){
+   const out=j?1:-1,end=(n:number,far:number)=>place(P(n).add(V(0,-far,0).applyQuaternion(Q(n)))),towards=(p:Vector3,a:Vector3,c:Vector3)=>p.sub(V().lerpVectors(a,c,.5)),front=(n:number,by:number)=>V(by).applyQuaternion(Q(n)).applyQuaternion(world)
+   const shoulder=on(V(b.shoulder.x,b.shoulder.y,b.shoulder.z*out)),wrist=end(Part.fore[j],b.fore/2),elbow=bent(shoulder,wrist,b.upper,b.fore,towards(end(Part.fore[j],-b.fore/2),shoulder,wrist).addScaledVector(front(Part.arm[j],-1),.02),ground(wrist.x,wrist.z)-.01)
+   body.shoulders.push(shoulder);body.elbows.push(elbow);body.wrists.push(wrist);body.hands.push(world.clone().multiply(toHand(Q(Part.hand[j]))))
+   const joint=V(0,0,b.hip*out).applyQuaternion(turn).add(hip),ankle=end(Part.shin[j],b.shin/2),knee=bent(joint,ankle,b.thigh,b.shin,towards(end(Part.shin[j],-b.shin/2),joint,ankle).addScaledVector(front(Part.thigh[j],1),.02),ground(ankle.x,ankle.z)+.05)
+   body.hips.push(joint);body.knees.push(knee);body.ankles.push(ankle);body.feet.push(world.clone().multiply(Q(Part.foot[j])))
+  }
+  return body
+ }}
+}

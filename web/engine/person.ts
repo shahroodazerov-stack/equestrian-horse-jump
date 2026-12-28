@@ -1,0 +1,32 @@
+// Script's side of engine/fall/person.h: a person as fifteen pieces with joints and muscles.
+import {engine,type Engine,type Exports,type Looks} from './engine'
+export const Part={pelvis:0,chest:1,head:2,arm:[3,5],fore:[4,6],thigh:[7,9],shin:[8,10],hand:[11,12],foot:[13,14]} as const
+export const Bend={back:0,neck:1,shoulder:[2,4],elbow:[3,5],hip:[6,8],knee:[7,9],wrist:[10,11],ankle:[12,13]} as const
+export const parts=15,size=13 // numbers of one piece: place 3, turn 4, speed 3, spin 3
+type Three={x:number,y:number,z:number}
+export type Bones={thigh:number,shin:number,upper:number,fore:number,hip:number,shoulder:Three,nape:Three,weight:number}
+type Four={x:number,y:number,z:number,w:number}
+interface Persons{
+ eq_person_make():number,eq_person_free(f:number):void,eq_person_part(f:number,part:number):number,eq_person_build(f:number):void,eq_person_begin(f:number):void,eq_person_step(f:number):number
+ eq_person_want(f:number,k:number,x:number,y:number,z:number,w:number,tone:number):void,eq_person_help(f:number,i:number,x:number,y:number,z:number,w:number,most:number):void
+}
+export class Heavy implements Looks{
+ part!:Float32Array;blow!:Float32Array;kg!:Float32Array;private ground!:Float32Array;private x:Exports&Persons
+ constructor(private e:Engine,private f:number,b:Bones){
+  this.x=e.x as Exports&Persons;e.f32(this.x.eq_person_part(f,0),12).set([b.thigh,b.shin,b.upper,b.fore,b.hip,b.shoulder.x,b.shoulder.y,b.shoulder.z,b.nape.x,b.nape.y,b.nape.z,b.weight]);this.x.eq_person_build(f)
+ }
+ look(){const at=(i:number,n:number)=>this.e.f32(this.x.eq_person_part(this.f,i),n);this.part=at(1,parts*size);this.blow=at(2,parts);this.ground=at(3,8);this.kg=at(4,parts)}
+ // The plane under him, how well cloth holds on it, and how soft it is: 1 is sand.
+ on(at:readonly number[],up:readonly number[],rub=.75,soft=1){this.ground.set([...at,...up,rub,soft])}
+ // What is written in `part` is how he begins.
+ begin(){this.x.eq_person_begin(this.f)}
+ want(joint:number,q:Four,tone=1){this.x.eq_person_want(this.f,joint,q.x,q.y,q.z,q.w,tone)}
+ // Newton metres that turn pelvis (0) or chest (1) towards a direction in the world.
+ help(i:0|1,q:Four,most:number){this.x.eq_person_help(this.f,i,q.x,q.y,q.z,q.w,most)}
+ // One tick, 1/120 s. The bits of what is given back say which pieces touch something.
+ step(){return this.x.eq_person_step(this.f)}
+}
+export function heavy(b:Bones){
+ const e=engine();if(!e)return
+ const f=e.run(x=>(x as Exports&Persons).eq_person_make());return e.keep(new Heavy(e,f,b),x=>(x as Exports&Persons).eq_person_free(f))
+}

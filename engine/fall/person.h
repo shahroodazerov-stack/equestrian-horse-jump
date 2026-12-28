@@ -1,0 +1,87 @@
+// A person who falls: fifteen pieces with the weight of a body, joints that
+// bend as far as joints do, and muscles that pull towards what the person wants
+// and are no stronger than muscles are. The ground pushes back. So a fall is
+// never the same twice, unless it is the same fall.
+//
+//   Person p;p.make(lengths);        // the bones of this rider
+//   p.part[i] = ...;p.begin();       // how they sat, and how fast, when it
+//   began p.want(kBack, turn, tone);       // what a muscle tries: child
+//   against parent p.step();                        // 1/120 s, then p.part
+//   again
+//
+// The jointed body is that of the horse (horse/tree.h). A joint is an angle in
+// it, so nothing ever comes apart, however hard the blow. x ahead, y up, z to
+// the right. The y of a limb points from its far end to its near one, and x is
+// where a knee points or an elbow does not.
+#pragma once
+#include "horse/tree.h"
+
+namespace eq::fall {
+enum Part : int { kPelvis, kChest, kHead, kArmL, kForeL, kArmR, kForeR, kThighL, kShinL, kThighR, kShinR, kHandL, kHandR, kFootL, kFootR, kParts };
+// One more than its joint is the part that hangs on it.
+enum Bend : int { kBack, kNeck, kShoulderL, kElbowL, kShoulderR, kElbowR, kHipL, kKneeL, kHipR, kKneeR, kWristL, kWristR, kAnkleL, kAnkleR, kBends };
+struct Piece {
+  Vec3 at; // of its middle
+  Quat turn;
+  Vec3 goes, spins;
+};
+struct Lengths {
+  f32 thigh, shin, upper, fore, hip;
+  Vec3 shoulder, nape; // from the hip
+  f32 weight;
+};
+struct Ground {
+  Vec3 at, up{0, 1, 0}; // the plane under the body
+  f32 rub = .75f;       // how cloth holds on it
+  f32 soft = 1;         // 1 sand, 0 a road
+};
+class Person {
+ public:
+  static constexpr int kBalls = 40, kSmall = 4, kRounds = 8;
+  void make(const Lengths& l);
+  void begin();
+  void want(int bend, Quat q, f32 tone);
+  // Newton metres that turn the pelvis (0) or the chest (1) towards a direction
+  // in the world: getting up is more than joints alone can do here.
+  void help(int i, Quat to, f32 most) { help_[i] = {to, most}; }
+  void step();
+  Piece part[kParts];
+  f32 blow[kParts] = {}; // m/s that the ground took from each in this tick
+  u32 met = 0;           // which of them lie on something, by bits
+  Ground ground;
+  f32 weighs(int i) const { return model_.link[i].mass; }
+
+ private:
+  struct Muscle {
+    f32 strong, quick; // newton metres, and the share of it for each radian
+    Quat want;         //
+    f32 tone = 1;      //
+    Vec3 ease;         // a ball: where the child points when at ease
+    f32 cone = -1,
+        twist = 1;           // the cosine of how far it may leave that, and the sine of
+                             // half of what it may turn about itself
+    f32 least = 0, most = 0; // a hinge: from where to where it goes
+  };
+  struct Ball {
+    int part;
+    Vec3 at;
+    f32 r;
+    f32 warm;
+    Vec3 rubbed;
+  };
+  struct Help {
+    Quat to;
+    f32 most = 0;
+  };
+  void read();
+  void pull(horse::Drive* drives) const;
+  horse::Model model_;
+  horse::State state_;
+  Muscle muscle_[kBends];
+  Ball ball_[kBalls];
+  Vec3 middle_[kParts]; // of each piece, from its joint
+  Help help_[2];
+  int balls_ = 0;
+  f32 shock_ = 0; // a blow leaves the muscles slack for a moment
+};
+} // namespace eq::fall
