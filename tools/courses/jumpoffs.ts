@@ -6,16 +6,35 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {coursesAt,stops} from '../../content/circuit'
 import {build,groups} from '../../content/jumpoff'
 import type {Course} from '../../content/courses'
+import {drawnFor} from '../../content/small'
+import {packAssists} from '../../content/ride-events'
+import {aboard} from '../../web/career/watch/aboard'
+import {measured} from '../../web/career/riding'
+import {coreFile} from '../../web/riding-core'
 import {empty} from '../../web/sim'
 import {Run} from '../../web/run'
+import {skills} from '../riding/players'
 
 const wasm=new WebAssembly.Module(readFileSync(new URL('../../public/ride.wasm',import.meta.url)))
 // One round without touching the pace, and one that asks for more all the way.
 export function rides(c:Course):{calm:number,quick:number,time:number}{
+ if(drawnFor(c.id)?.outline)return ridden(c)
  let calm=0,quick=0,time=0
  for(const horse of [0,1,2])for(const push of [false,true]){
   const run=new Run(wasm,c,horse,0)
   for(let i=0;i<c.limit*170&&!run.finished;i++){const cmd=empty();cmd[6]=0;if(i<3)cmd[5]=1;if(push&&horse!==1&&Math.abs(run.s[32])<.25)cmd[2]=1;run.step(cmd)}
+  const r=run.finish().result,ok=r.status===1&&!r.score;if(push){quick+=Number(ok);time+=r.time/3}else calm+=Number(ok)
+ }
+ return {calm,quick,time}
+}
+// The horse of that ride knows a field of 88 by 118 m and stops at its rail. A ring in its real size is ridden on
+// the horse of the career, by the rider who rides for the starting lists there (web/career/watch/find.ts).
+const career=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(measured),import.meta.url)))
+export function ridden(plan:Course):{calm:number,quick:number,time:number}{
+ const site=Number(/\d+/.exec(plan.id)![0])%100,c:Course={...plan,circuit:plan.circuit??{site,mount:0,sand:false}};let calm=0,quick=0,time=0
+ for(const n of [0,1,2])for(const push of [false,true]){
+  const run=new Run(career,c,0,packAssists(skills.near.help,measured),0,0,undefined,{version:measured}),rider=aboard(c,skills.near,7919*n+17,push?1.1:-.4)
+  while(!run.finished&&run.s[0]<c.limit*170&&!run.s[28])run.step(rider.ride(run.s))
   const r=run.finish().result,ok=r.status===1&&!r.score;if(push){quick+=Number(ok);time+=r.time/3}else calm+=Number(ok)
  }
  return {calm,quick,time}
@@ -35,7 +54,9 @@ export function choose(c:Course):number[]|undefined{
  // Two thirds of the first round, and turns that were not there before.
  const built=list.flatMap(q=>{const j=build(c,q.keep,all);return j?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
  let spare:typeof built[number]|undefined
- for(const q of built.slice(0,120)){const r=rides(q.j);if(r.calm===3&&r.quick>=2)return q.keep;if(r.calm===3)spare??=q}
+ // That rider has a rail down now and then on any course.
+ const slip=drawnFor(c.id)?.outline?1:0
+ for(const q of built.slice(0,120)){const r=rides(q.j);if(r.calm>=3-slip&&r.quick>=2-slip)return q.keep;if(r.calm>=3-slip)spare??=q}
  return spare?.keep
 }
 const self=process.argv[1]?.endsWith('jumpoffs.ts'),part=process.env.PART

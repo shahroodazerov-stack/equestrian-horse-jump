@@ -12,7 +12,7 @@ import {len,length,type Course,type P} from '../../content/courses'
 import {whole} from '../../content/distances'
 import {draw,stations,type Design,type Drawn} from '../../content/drawn'
 import {designs} from '../../content/designs'
-import {drawnFor,inside,planned} from '../../content/small'
+import {drawnFor,planned,roomAt,type Floor} from '../../content/small'
 
 const {abs,max,min,sqrt,PI}=Math,hypot=(x:number,y:number)=>sqrt(x*x+y*y),near=(a:P,b:P)=>hypot(a[0]-b[0],a[1]-b[1])
 // The part of the ring that a course may use, and where the riders come in. A short
@@ -105,24 +105,34 @@ const asked:Record<string,Asked>={
  gp126s:{door:-20,ways:{1:[48,58],4:[48,58]}},
  masters126s:{door:-20,ways:{3:[56,62]}},
  masters127s:{door:-20,ways:{3:[26,30],4:[56,62]}},
- gp127s:{door:-20,ways:{2:[26,30],3:[48,58]}}
+ gp127s:{door:-20,ways:{2:[26,30],3:[48,58]}},
+ // Aachen in its real size: they come in on the right, by the lane beside the tower of the judges.
+ masters301:{door:42,first:[24,34],ways:{2:[26,32],3:[58,72]}},
+ gp301s:{door:36,ways:{1:[30,48]}},
+ gp301m:{door:44,ways:{1:[26,32],5:[56,70]}},
+ challenge301:{door:38,first:[26,36],ways:{4:[54,70]}},
+ masters301s:{door:40}
 }
 const doorOf=(d:Design,site:number)=>asked[d.id]?.door??doors[site],firstOf=(d:Design)=>asked[d.id]?.first??[17,26]
 const wing=3.1 // half a fence with its uprights
 // The part of its ring that a course may use, by its name: all of it in a ring of its real size.
 export const ringOf=(id:string)=>drawnFor(id)??box[Number(/\d+/.exec(id)?.[0])%100]
+// How much room a point of the ring has: metres to the rail or to whatever stands inside for good, less than nothing in it.
+const roomIn=(f:Floor)=>(x:number,y:number)=>roomAt(f,x,-y)
+// The same for every metre, for draw.cpp.
+const meadow=(f:Floor)=>{const room=roomIn(f),w=2*Math.ceil(f.half+2)+1,h=Math.ceil(f.north)+60,x=-(w-1)/2,rows=[[w,h,x,-58].join(' ')];for(let j=0;j<h;j++)rows.push(Array.from({length:w},(_,i)=>room(x+i,j-58).toFixed(2)).join(' '));return rows.join('\n')}
 export type Look={cost:number,why:Record<string,number>}
 const indexOf=(c:Course)=>{let k=0;return c.g.map((g,i)=>{if(!i)return 0;let best=k,least=Infinity;for(let j=k;j<c.route.length;j++){const d=near(c.route[j],g.p);if(d<least-1e-9){least=d;best=j}if(least<.01&&d>3)break}return k=best})}
 // How the way turns: radians to the right and to the left.
 export function hands(c:Course){let right=0,left=0;for(let i=2;i<c.route.length;i++){const [a,b,d]=[c.route[i-2],c.route[i-1],c.route[i]],t=(b[0]-a[0])*(d[1]-b[1])-(b[1]-a[1])*(d[0]-b[0]),m=t/max(1e-9,len(a,b)*len(b,d));if(m>0)left+=m;else right-=m}return {right,left}}
 export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=.45,begun=false):Look{
- const ring=drawnFor(d.id),{half,north}=ringOf(d.id),why:Record<string,number>={},add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v}
+ const ring=drawnFor(d.id),room=ring?.outline&&roomIn(ring),{half,north}=ringOf(d.id),why:Record<string,number>={},add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v}
  const route=c.route,count=route.length,X=new Float64Array(count),Y=new Float64Array(count);let rail=0
- for(let i=0;i<count;i++){const x=X[i]=route[i][0],y=Y[i]=route[i][1];rail+=max(0,abs(x)-(half-3.4))+max(0,y-(north-3.4))+max(0,-55-y)+(ring?.outline?max(0,4.4-inside(ring,x,-y)):0)}
+ for(let i=0;i<count;i++){const x=X[i]=route[i][0],y=Y[i]=route[i][1];rail+=max(0,abs(x)-(half-3.4))+max(0,y-(north-3.4))+max(0,-55-y)+(room?max(0,4.4-room(x,y)):0)}
  add('rail',60*every*rail)
  const at=indexOf(c),f=c.g.slice(1,-1)
  f.forEach((g,i)=>{
-  for(const s of [-1,1]){const x=g.p[0]+s*wing*g.d[1],y=g.p[1]-s*wing*g.d[0];add('wing',200*(max(0,abs(x)-(half-.8))+max(0,y-(north-.8))+max(0,-56-y)))}
+  for(const s of [-1,1]){const x=g.p[0]+s*wing*g.d[1],y=g.p[1]-s*wing*g.d[0];add('wing',200*(max(0,abs(x)-(half-.8))+max(0,y-(north-.8))+max(0,-56-y)+(room?max(0,1.8-room(x,y)):0)))}
   for(let j=i+1;j<f.length;j++)if(!f[j].part||f[j].part===1||f[j].num!==g.num)add('close',60*max(0,7.6-near(g.p,f[j].p)))
   // Everybody passes a fence once. Otherwise the way stays clear of its uprights.
   const own=at[i+1],reach=6/every+g.l*2,[px,py]=g.p,[dx,dy]=g.d
@@ -157,8 +167,8 @@ export function judge(c:Course,d:Design,p:Drawn,site:number,target:number,every=
 }
 // The lines as numbers for draw.cpp, and what it found as plans, best first.
 export function search(d:Design,site:number,target:number,seed:number,width=1500,tries=60000):{plan:Drawn,cost:number,why:Record<string,number>}[]{
- const {half,north}=ringOf(d.id);let num=0
- const text=[[half,north,target,doorOf(d,site),d.lines.length],...d.lines.map((row,i)=>{const at=stations(row),b=row[0].bend,[least,most]=i?asked[d.id]?.ways?.[i]??[27,43]:firstOf(d);return [row.length,b??0,row[0].part?1:0,b?whole[b-1]+(row[0].more??0)-10.5:0,least,most,...row.flatMap((f,k)=>{if(!f.part||f.part===1)num++;return [at[k],f.l??0,num]})]})].map(r=>r.join(' ')).join('\n')
+ const {half,north}=ringOf(d.id),ring=drawnFor(d.id);let num=0
+ const text=[[half,north,target,doorOf(d,site),d.lines.length],...d.lines.map((row,i)=>{const at=stations(row),b=row[0].bend,[least,most]=i?asked[d.id]?.ways?.[i]??[27,43]:firstOf(d);return [row.length,b??0,row[0].part?1:0,b?whole[b-1]+(row[0].more??0)-10.5:0,least,most,...row.flatMap((f,k)=>{if(!f.part||f.part===1)num++;return [at[k],f.l??0,num]})]})].map(r=>r.join(' ')).join('\n')+(ring?.outline?'\n'+meadow(ring):'')
  const out=execFileSync(tool(),[seed,width,tries].map(String),{input:text,encoding:'utf8'}),f=(x:number,m=100)=>Math.round(x*m)/m
  return out.trim().split('\n').map(l=>{
   const v=l.split(' ').map(Number).slice(1),plan:Drawn={at:[],turns:[]}

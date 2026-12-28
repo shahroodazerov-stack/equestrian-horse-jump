@@ -5,15 +5,20 @@ import type {Course} from './courses'
 // `outline` is the rail itself where a ring is no rectangle: its corners as [x, z], in the order
 // left end of the gate side, up the left, across the far end and down the right. The other numbers
 // are then the box around it, a metre inside, and the gate side still lies on z 60.
-export type Floor={half:number,north:number,south:number,gate:number,outline?:readonly Corner[]}
+// `isles` is what stands in the ring for good, a pond, a bank, old trees: circles [x, z, radius] that no course
+// leads through (tools/courses/draw.ts). What stands on them is built by the place itself.
+export type Floor={half:number,north:number,south:number,gate:number,outline?:readonly Corner[],isles?:readonly Isle[]}
 export type Corner=readonly [number,number]
+export type Isle=readonly [x:number,z:number,r:number]
 const field:Floor={half:44,north:59,south:59,gate:-30}
 // The box of a ring that is drawn by its corners.
-export const drawn=(gate:number,outline:readonly Corner[]):Floor=>({half:Math.max(...outline.map(p=>Math.abs(p[0])))-1,north:-Math.min(...outline.map(p=>p[1]))-1,south:59,gate,outline})
+export const drawn=(gate:number,outline:readonly Corner[],isles?:readonly Isle[]):Floor=>({isles,half:Math.max(...outline.map(p=>Math.abs(p[0])))-1,north:-Math.min(...outline.map(p=>p[1]))-1,south:59,gate,outline})
 // A hall is as large as it is. In the great nave a horse has 44 by 100 m, a field
 // has 88 by 118. The gate end stays where every ring has it, the others come nearer.
 // Traced from an aerial photograph that was turned until the gate side lay below. The far end is a bow.
-const hauptstadion=drawn(51,[[-61,60],[-61,-42],[-58,-51],[-53,-58.5],[-46,-64.5],[-37,-70],[-26,-75],[-14,-78],[-1,-79.2],[12,-78.6],[24,-76.2],[35,-72],[45,-65.5],[53,-57.5],[59.5,-48],[62,-41],[62,60]])
+const hauptstadion=drawn(51,[[-61,60],[-61,-42],[-58,-51],[-53,-58.5],[-46,-64.5],[-37,-70],[-26,-75],[-14,-78],[-1,-79.2],[12,-78.6],[24,-76.2],[35,-72],[45,-65.5],[53,-57.5],[59.5,-48],[62,-41],[62,60]],
+ // The pond, the leaves of box, the two long hedges before the bow.
+ [[-31,-37,8.5],[-31,-28,7.5],[-31,-19,6.5],[-31,-12.5,4.5],[-30,25,8.6],[-6,-60.7,5],[2,-61.2,5],[10,-61.8,5]])
 export const floors:Record<number,Floor>={1:hauptstadion,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
@@ -53,6 +58,8 @@ export function sideOf(f:Floor,side:number):Side{
 }
 // How far a point of the ring lies inside the rail, less than nothing outside it.
 export const inside=(f:Floor,x:number,z:number)=>f.outline?within(f.outline,x,z):Math.min(f.half+1-Math.abs(x),z+(f.north+1),f.south+1-z)
+// How far it is to the rail or to whatever stands in the ring for good.
+export const roomAt=(f:Floor,x:number,z:number)=>(f.isles??[]).reduce((m,[a,b,r])=>Math.min(m,Math.hypot(x-a,z-b)-r),inside(f,x,z))
 function within(o:readonly Corner[],x:number,z:number){
  let near=Infinity,odd=false
  for(let i=0,j=o.length-1;i<o.length;j=i++){

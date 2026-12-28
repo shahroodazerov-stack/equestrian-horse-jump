@@ -43,16 +43,25 @@ export function paling(k:Work,l:Line,o:Paling={}){
 }
 // Painted boards along a line, each with a name. `each` is the length of a board, `list` goes round.
 // `side` 1 looks into the ring, -1 out of it.
-export type Hoarding={from:number,to:number,d:number,y:number,h:number,each:number,list:readonly Sponsor[],lean?:number,side?:1|-1,gap?:number,shift?:number,back?:number,scale?:number,key?:string}
+export type Hoarding={from:number,to:number,d:number,y:number,h:number,each:number,list:readonly Sponsor[],lean?:number,side?:1|-1,gap?:number,shift?:number,back?:number,scale?:number,key?:string,
+ // How often a name stands on one board.
+ often?:number}
 export function hoarding(k:Work,l:Line,o:Hoarding){
  const {b,low,print}=k,n=max(1,floor((o.to-o.from)/o.each)),each=(o.to-o.from)/n,gap=o.gap??.03,back=paint('steel',o.back??0x5a5f61),H=low?64:96,W=min(1024,round(H*(each-gap)/o.h/16)*16)
  for(let i=0;i<n;i++){
-  const a=o.from+i*each+gap/2,c=a+each-gap,s=o.list[(i+(o.shift??0))%o.list.length],f=print.face('board'+(o.key??'')+s.name+W,W,H,g=>{g.fillStyle=s.paper;g.fillRect(0,0,W,H);letter(g,s,W,H,.5,o.scale??1.15)})
+  const a=o.from+i*each+gap/2,c=a+each-gap,s=o.list[(i+(o.shift??0))%o.list.length],f=print.face('board'+(o.key??'')+s.name+W+(o.often??''),W,H,g=>{g.fillStyle=s.paper;g.fillRect(0,0,W,H);const m=o.often??1;for(let j=0;j<m;j++){g.save();g.beginPath();g.rect(j*W/m,0,W/m,H);g.clip();g.translate(j*W/m,0);letter(g,s,W/m,H,.5,o.scale??1.15);g.restore()}})
   const q=(t:number,y:number,e=0):P3=>{const p=l.at(t,o.d+(o.lean??0)*(y-o.y)+e);return [p[0],y,p[2]]},y0=o.y,y1=o.y+o.h
   // On a curve a board stays straight; on a long one it takes two or three pieces.
   const m=1;for(let j=0;j<m;j++){const u=a+(c-a)*j/m,v=a+(c-a)*(j+1)/m;if((o.side??1)>0){print.quad(q(u,y0,-.025),q(v,y0,-.025),q(v,y1,-.025),q(u,y1,-.025),f);b.quad(back,q(v,y0,.02),q(u,y0,.02),q(u,y1,.02),q(v,y1,.02))}else{print.quad(q(v,y0,.025),q(u,y0,.025),q(u,y1,.025),q(v,y1,.025),f);b.quad(back,q(u,y0,-.02),q(v,y0,-.02),q(v,y1,-.02),q(u,y1,-.02))}}
   b.quad(back,q(a,y1,-.025),q(c,y1,-.025),q(c,y1,.025),q(a,y1,.025))
  }
+}
+// One line of letters over many boards, as long as a side of the ring: `text` stands once between from and to.
+export function legend(k:Work,l:Line,o:{from:number,to:number,d:number,y:number,h:number,text:string,paper:string,ink:string,font?:string,each?:number,fill?:number,back?:number}){
+ const {b,low,print}=k,L=o.to-o.from,W=low?1024:2048,H=max(24,round(W*o.h/L)),n=max(1,round(L/(o.each??3))),back=paint('steel',o.back??0x5a5f61)
+ const f=print.face('legend'+o.text,W,H,g=>{g.fillStyle=o.paper;g.fillRect(0,0,W,H);g.fillStyle=o.ink;let s=H*(o.fill??.74);g.font=(o.font??'500 #px "Barlow",sans-serif').replace('#',String(s));const m=g.measureText(o.text).width;if(m>W*.96){s*=W*.96/m;g.font=(o.font??'500 #px "Barlow",sans-serif').replace('#',String(s))}g.textAlign='center';g.textBaseline='middle';g.fillText(o.text,W/2,H*.54)})
+ for(let i=0;i<n;i++){const a=o.from+L*i/n+.012,c=o.from+L*(i+1)/n-.012,q=(t:number,y:number,e:number):P3=>{const p=l.at(t,o.d+e);return [p[0],y,p[2]]},y0=o.y,y1=o.y+o.h
+  print.quad(q(a,y0,-.025),q(c,y0,-.025),q(c,y1,-.025),q(a,y1,-.025),f,[i/n,(i+1)/n]);b.quad(back,q(c,y0,.02),q(a,y0,.02),q(a,y1,.02),q(c,y1,.02));b.quad(back,q(a,y1,-.025),q(c,y1,-.025),q(c,y1,.025),q(a,y1,.025))}
 }
 // A flat piece of ground: pavement, asphalt, gravel. Cut into cells, so that light and wear have corners to sit on.
 export function pavement(k:Work,p:readonly Corner[],finish:Finish,colour:number,y=.02,holes:readonly (readonly Corner[])[]=[],lay:P3=[1,0,0]){

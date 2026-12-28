@@ -12,6 +12,9 @@ constexpr double pi=M_PI,every=1.5,wing=3.1;
 static double half_,north,target,startX;static uint32_t seed;
 static double rnd(){seed=seed*1664525u+1013904223u;uint32_t x=seed;x^=x>>15;x*=2246822519u;x^=x>>13;return x/4294967296.;}
 static int pm(){return rnd()<.5?-1:1;}
+// How much room every metre of the ring has, where it is no plain rectangle (roomIn in draw.ts). Nothing given: enough.
+static int wide=0,high=0;static double left_,low_;static vector<float> grid;
+static double room(double x,double y){if(!wide)return 99;double u=min(max(x-left_,0.),wide-1.001),v=min(max(y-low_,0.),high-1.001);int i=(int)u,j=(int)v;u-=i;v-=j;const float*g=&grid[j*wide+i];return (g[0]*(1-u)+g[1]*u)*(1-v)+(g[wide]*(1-u)+g[wide+1]*u)*v;}
 struct Row{int n,bend,part;double arc,along[6],deep[6];int num[6];double least,most;};
 static vector<Row> rows;
 struct Line{double x,y,a,r;int h,k;};
@@ -42,13 +45,13 @@ static bool extend(Way&w,const vector<Line>&l,int i){
  w.upto[i]=w.n;return w.n<820;}
 static void finish(Way&w,const vector<Line>&l){const Line&t=l.back();const Row&q=rows.back();straight(w,t.x+cos(t.a)*q.along[q.n-1],t.y+sin(t.a)*q.along[q.n-1],t.a,16);}
 static double over(double x){return x>0?x:0;}
-static double railAt(const Way&w,int from){double s=0;for(int i=from;i<w.n;i++){double x=w.p[i].x,y=w.p[i].y;s+=over(fabs(x)-(half_-3.4))+over(y-(north-3.4))+over(-55-y);}return 60*every*s;}
+static double railAt(const Way&w,int from){double s=0;for(int i=from;i<w.n;i++){double x=w.p[i].x,y=w.p[i].y;s+=over(fabs(x)-(half_-3.4))+over(y-(north-3.4))+over(-55-y)+over(4.4-room(x,y));}return 60*every*s;}
 static double pass(const Way&w,const Gate&g,int from,int to){
  int n=0;bool in=false;double b=0;const double reach=6/every+g.l*2;
  for(int k=from;k<to;k++){double x=w.p[k].x-g.x,y=w.p[k].y-g.y,h=x*x+y*y;if(h>49){in=false;continue;}if(h<4.7*4.7){if(!in)n++;in=true;}else in=false;
   if(abs(k-g.at)<reach)continue;double u=over(fabs(x*g.dy-y*g.dx)-wing),v=x*g.dx+y*g.dy;b+=over(1.9-sqrt(u*u+v*v));}
  return 30*every*b+220.*n;}
-static double stands(const Way&w,int i){const Gate&g=w.g[i];double c=0;for(int s:{-1,1}){double x=g.x+s*wing*g.dy,y=g.y-s*wing*g.dx;c+=200*(over(fabs(x)-(half_-.8))+over(y-(north-.8))+over(-56-y));}
+static double stands(const Way&w,int i){const Gate&g=w.g[i];double c=0;for(int s:{-1,1}){double x=g.x+s*wing*g.dy,y=g.y-s*wing*g.dx;c+=200*(over(fabs(x)-(half_-.8))+over(y-(north-.8))+over(-56-y)+over(1.8-room(x,y)));}
  for(int j=0;j<i;j++)if(w.g[j].num!=g.num)c+=60*over(7.6-hypot(g.x-w.g[j].x,g.y-w.g[j].y));return c+8*over(min(11-fabs(g.x),g.y-(north-10)));}
 static double join(const Way&w,const vector<Line>&l,int i){double m=w.gap[i];const Row&q=rows[i];
  if(!i)return 10*over(fabs(l[0].x-startX)-5)+5*over(q.least-m)+3*over(m-q.most);
@@ -73,6 +76,7 @@ static void follow(vector<Line>&l,int i){if(!i||rows[i].bend)return;const Row&o=
 int main(int c,char**v){
  int n;seed=atoi(v[1])*7919+17;int width=atoi(v[2]),tries=atoi(v[3]);if(scanf("%lf%lf%lf%lf%d",&half_,&north,&target,&startX,&n)!=5)return 1;rows.resize(n);
  for(auto&q:rows){if(scanf("%d%d%d%lf%lf%lf",&q.n,&q.bend,&q.part,&q.arc,&q.least,&q.most)!=6)return 1;for(int k=0;k<q.n;k++)if(scanf("%lf%lf%d",&q.along[k],&q.deep[k],&q.num[k])!=3)return 1;}
+ if(scanf("%d%d%lf%lf",&wide,&high,&left_,&low_)==4){grid.resize(wide*high);for(float&g:grid)if(scanf("%f",&g)!=1)return 1;}else wide=0;
  struct Try{vector<Line> l;Way w;double c,z;};vector<Try> row(1);row[0].c=0;row[0].l.assign(n,{0,0,0,12,1,1});
  for(int i=0;i<n;i++){vector<Try> next;next.reserve(width*3);double bar=1e18;
   for(auto&o:row)for(int k=0;k<(i?120:width*2);k++){static Way w;static vector<Line> l;l=o.l;if(i)w=o.w;
