@@ -77,7 +77,7 @@ function tufts(body:T.BufferGeometry,feather:number){
   g.setAttribute(name,new T.InstancedBufferAttribute(out,size,from.normalized))
  }
  g.setAttribute('tuft',new T.InstancedBufferAttribute(own,3))
- g.instanceCount=count;g.userData={part:'fur',haunch:body.userData.haunch};built.set(body,g)
+ g.instanceCount=count;g.userData={part:'fur',haunch:body.userData.haunch,shoulder:body.userData.shoulder};built.set(body,g)
  return g
 }
 export function fur(root:T.Object3D,horse:T.SkinnedMesh){

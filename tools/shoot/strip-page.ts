@@ -1,5 +1,6 @@
 // The part of strip.mjs that runs in the page. It rides on without a cut and
 // draws every few ticks as the game does, so that a sheet shows how the lens moves.
+import {hang} from '../../web/wardrobe'
 import * as T from 'three'
 import {PoseBuffer} from '../../web/pose'
 import {open as studio} from './page'
@@ -20,6 +21,8 @@ import {Rider,skills} from '../riding/players'
 import {asks,tests} from '../riding/asking'
 import {act,type Moment} from './moments'
 import {presets} from '../../web/view/presets'
+import {rug} from '../../web/show/honour/rug'
+import {rosette} from '../../web/show/honour/rosette'
 // from: a tick, or near=[jump, metres]. every: ticks between two pictures of the
 // sheet, step: ticks between two drawn frames. lead: frames drawn before the first.
 // between: how far into the last tick each picture is drawn, .3 for instance, as a screen does it. Without it on whole ticks.
@@ -31,8 +34,11 @@ import {presets} from '../../web/view/presets'
 // side=[ahead,up,side,ahead,up,side,opening] is a lens that goes along beside the horse, from and to.
 // face=[ahead,up,side,opening] is a lens that keeps the rider's face in the middle, from so far away. It draws every picture twice.
 // track: one of the courses of that town, by its number, as a player meets it there.
-export type Reel={site:number,cam:number,track?:number,from?:number,near?:number[],between?:number,n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:string,act?:Moment,tall?:number,off?:number[],side?:number[],face?:number[]}
+// horse: what he wears otherwise than the first horse of the yard, e.g. {"breast":"martingale"}.
+export type Reel={horse?:Record<string,string>,site:number,cam:number,track?:number,from?:number,near?:number[],between?:number,n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:string,act?:Moment,tall?:number,off?:number[],side?:number[],face?:number[],rug?:boolean}
+let wears='{}'
 export async function open(canvas:HTMLCanvasElement){
+ const worn=(a:ReturnType<typeof import('../../web/pair').pair>)=>{const r=rug(a.horse,'Grand Prix','La Baule');if(r){a.root.add(r.root);a.hangs.push(r.fly,rosette(a,1).hang)}return r}
  const {view}=await studio(canvas),schooling=tracks.find(t=>t.id===source.id)!,runs:Record<string,Run>={},acts:Partial<Record<Moment,ReturnType<typeof act>>>={}
  // The dice are the same as in scripted.ts, so that a tick found there is the same moment here.
  const ride=async(c:Course,mount:number,name:string)=>{
@@ -63,7 +69,8 @@ export async function open(canvas:HTMLCanvasElement){
  // The place, the ride and the moment of a reel, and the way to draw its next picture.
  const begin=async(o:Reel,before:number)=>{
   const {site,cam,mount=0,every=6,step=every,rider='good'}=o,town=site>99?site-90:site,court=site>=300,country=site>=200&&!court,played=o.act&&(acts[o.act]??=act(await loadCore(newest(0)),o.act)),course=played?played.run.course:court?dressage(tests[site-300],''):country?trails[site-200]:o.track!==undefined?of(town,o.track):o.tall?lifted(town,o.tall):schooling
-  const run=played?.run??(runs[(court||country||o.tall||o.track!==undefined?site+':'+(o.tall??'')+':'+(o.track??'')+':':'arena:')+mount+rider]??=await ride(course,mount,rider)),next=[o.act,site,mount,o.evening,o.night,o.weather,o.low,o.tall,o.track].join()+run.rec.version
+  const worn_=JSON.stringify(o.horse??{});if(worn_!==wears){wears=worn_;hang({horses:[0,1,2,3,4,5].map(()=>o.horse??{})})}
+  const run=played?.run??(runs[(court||country||o.tall||o.track!==undefined?site+':'+(o.tall??'')+':'+(o.track??'')+':':'arena:')+mount+rider]??=await ride(course,mount,rider)),next=[o.act,site,mount,o.evening,o.night,o.weather,o.low,o.tall,o.track,wears].join()+run.rec.version
   if(next!==key){
    let place:Course=court||country||o.track!==undefined&&!o.evening&&!o.night?course:o.track!==undefined?visit(coursesAt(town)[o.track],town,0,stops[town].sand,!!o.night,!!o.evening):visit(played?schooling:o.tall?raised(coursesAt(town)[0],o.tall):course,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
    if(played){const {g,route,spawn,yaw,len}=course;place={...place,g,route,spawn,yaw,len}}
@@ -92,7 +99,7 @@ export async function open(canvas:HTMLCanvasElement){
    lens.position.copy(at(e[0],e[1],e[2]));const to=at(e[3],e[4],e[5]);lens.lookAt(to);view.lend(lens,{focus:to.distanceTo(lens.position),aperture:.02})
   }
   if(!lens)view.lend()
-  const frame=(dt=step/120):ReturnType<typeof view.draw>=>{if(o.face&&dt)frame_(dt);return frame_(o.face?0:dt)},frame_=(dt:number)=>{along();const s=shown;return view.draw(s,dt,s[0]/120,cam,!!o.calm,o.dist??6.1,o.fov??47,0,0,run.sinceTouchdown(s),false,false,run.prepared,run.leanAt(s),run.lookAt(s),run.rec.version,run.travelAt(s),run.shoesAt(s),run.rails)}
+  const frame=(dt=step/120):ReturnType<typeof view.draw>=>{if(o.face&&dt)frame_(dt);return frame_(o.face?0:dt)},frame_=(dt:number)=>{along();const s=shown;if(o.rug)view.actor.root.userData.rug_??=worn(view.actor);return view.draw(s,dt,s[0]/120,cam,!!o.calm,o.dist??6.1,o.fov??47,0,0,run.sinceTouchdown(s),false,false,run.prepared,run.leanAt(s),run.lookAt(s),run.rec.version,run.travelAt(s),run.shoesAt(s),run.rails)}
   const track:{t:number,pos:number[],at:number[],fov:number,aspect:number,m:number[],s:number[],ground:number,roll:number}[]=[]
   const look=()=>{const c=view.camera;c.updateMatrixWorld();track.push({t:s[0],pos:c.position.toArray(),at:c.getWorldDirection(new T.Vector3()).toArray(),fov:c.fov,aspect:c.aspect,m:new T.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse).toArray(),s:[...s.slice(0,48)],ground:s[33],roll:Math.asin(c.matrixWorld.elements[1])})}
   view.syncInstances(s[0]);frame();await nearSettled()

@@ -86,4 +86,27 @@ EQ_TEST(cord_that_begins_inside_something_comes_out_without_a_leap) {
   EXPECT(fast < 2.6f);
   EXPECT(r.cord->at(15).y > 1.5f); // and there it lies
 }
+EQ_TEST(a_ribbon_flutters_on_who_rides_and_keeps_its_length) {
+  Heap heap{MemTag::Soft, 1 << 16};
+  Vec3 at[10];
+  for (int i = 0; i < 10; i++) at[i] = {0, -.022f * f32(i), 0};
+  Cord& c = *Cord::make(heap, at, {.weight = .005f, .stiff = 4e-6f, .thick = .004f, .inner = 1.5f, .broad = .03f, .slips = .1f});
+  constexpr f32 dt = 1 / 120.f;
+  const Vec3 rides(7, 0, 0);
+  Around around;
+  around.goes = rides, around.wind = {.way = {1, 0, 0}, .speed = 3.5f, .whirl = .5f, .size = .3f, .seconds = 1};
+  f32 low = 9, high = -9;
+  for (int i = 0; i < 600; i++) {
+    c.hold(0, rides * dt);
+    c.step(dt, 4, around);
+    c.shift(-rides * dt), around.wind.seconds += dt;
+    f32 l = 0;
+    for (int k = 1; k < 10; k++) l += distance(c.at(k), c.at(k - 1));
+    EXPECT_NEAR(l, .198f, .016f);
+    if (i > 120) low = min(low, c.at(9).y), high = max(high, c.at(9).y);
+  }
+  EXPECT(c.at(9).x < -.12f);
+  EXPECT(high - low > .03f && low > -.17f);
+  anim::destroy(heap, &c);
+}
 } // namespace eq::soft

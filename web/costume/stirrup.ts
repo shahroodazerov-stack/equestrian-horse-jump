@@ -3,8 +3,10 @@
 import * as T from 'three'
 import {hides} from '../keeper'
 import {sewn} from './leather'
+import {engineLeather} from '../engine/stirrup-leather'
 const {max,min,cos,sin}=Math,ramp=(x:number,a:number,b:number)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)},clamp=(x:number)=>min(1,max(0,x))
 const HALF=.0125,THICK=.0021
+// The engine lays it (engine/anim/stirrup_leather.cpp, with the same table and rows), and without that this file does.
 // Across the strap: where, how far out of the middle, which way it faces, how far from the edge, how open.
 const across:[number,number,number,number,number,number][]=[
  [-1,.8,-.2,1,0,1],[-.92,1,0,1,.0010,1],[-.5,1.04,0,1,.0062,1],[.5,1.04,0,1,.0062,1],[.92,1,0,1,.0010,1],[1,.8,.2,1,0,1],
@@ -50,8 +52,10 @@ export function stirrupLeather(root:T.Object3D,kind:string,links:number){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(position,3));g.setAttribute('normal',new T.BufferAttribute(normal,3));g.setAttribute('color',new T.BufferAttribute(color,4));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('uv1',new T.BufferAttribute(run,2));g.setIndex(index)
  const mesh=new T.Mesh(g,leather(kind));mesh.name='Leather';mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(mesh)
  const at=Array.from({length:links},()=>new T.Vector3()),line=through(at),p=new T.Vector3(),along=new T.Vector3(),out=new T.Vector3(),wide=new T.Vector3(),ahead=new T.Vector3(),before=new T.Vector3(),q=new T.Vector3()
+ const own=engineLeather(links,g)
  // side: which way is away from the horse. iron: how the iron is turned, if the strap hangs in it.
  return {mesh,at,lay(side:number,iron?:T.Quaternion){
+  if(own){own.lay(at,side,iron);return}
   line.fit();if(iron)ahead.set(1,0,0).applyQuaternion(iron)
   for(let i=0;i<m;i++){
    const u=rows[i];line.at(u,p);line.at(max(0,min(u,.985)-.0001),before);line.at(min(1,min(u,.985)+.0001),along).sub(before).normalize()

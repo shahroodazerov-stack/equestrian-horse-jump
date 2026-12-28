@@ -32,6 +32,11 @@ struct Around {
   Span<const Round> rounds, before; // as they are at the end of the step, and as they were at its beginning. Empty: they stand still
   f32 ground = -1e9f;
   Vec3 up{0, 1, 0}; // the ground is where dot(up, place) is that much
+  // For cloth that is worn: what is under each corner, and which way it looks there. Where it was at the beginning of the step as well. Or empty.
+  Span<const Vec3> skin, skinBefore, out;
+  Vec3 goes; // how fast that goes which it hangs on. What cloth loses of its movement in its own threads, it loses against this, and the ground goes
+             // with it
+  f32 fastest = 0; // metres a second against it, for cloth that somebody looks at from near: the hem of a stiff sheet cracks like a whip. 0: no limit
 };
 class Cloth {
  public:
@@ -49,6 +54,10 @@ class Cloth {
   void hold(int i, Vec3 to) { aim_[i] = wide(to); }
   // All of it, somewhere else and at rest.
   void put(Span<const Vec3> at);
+  // All of it as fast as this.
+  void go(Span<const Vec3> speed);
+  // The same cloth counted from another place, for one that travels far.
+  void shift(Vec3 by);
   // steps: how many small ones. 8 for a sixtieth of a second is good cloth.
   void step(f32 dt, int steps, const Around& around);
   void slopes(Span<Vec3> to) const;

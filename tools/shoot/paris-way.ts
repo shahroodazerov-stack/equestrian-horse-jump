@@ -85,8 +85,8 @@ export async function way(steps:Step[],o:{k?:number,mount?:number,yard?:unknown,
    if(crew)loose.push(carry(scene!,cleared(c,crew,ground.slots[0])))
    for(const o of ones){
     if(!('you' in o.who)){const m=view.models();o.friend=friend(scene!,m.light??m.full,c,o.who,taken,view.land.indirect);taken.push(coatOf(o.who,taken))}
-    const actor=o.friend?.actor??view.actor;o.ribbon=rosette(actor,o.who.place)
-    if(o.who.place===1){const r=rug(actor.horse,'Grand Prix','Paris',5);if(r){actor.root.add(r.root);loose.push(()=>r.drop())}}
+    const actor=o.friend?.actor??view.actor;o.ribbon=rosette(actor,o.who.place);{const {hang}=o.ribbon;actor.hangs.push(hang);loose.push(()=>actor.hangs.splice(actor.hangs.indexOf(hang),1))}
+    if(o.who.place===1){const r=rug(actor.horse,'Grand Prix','Paris',5);if(r){actor.root.add(r.root);actor.hangs.push(r.fly);loose.push(()=>{actor.hangs.splice(actor.hangs.indexOf(r.fly),1);r.drop()})}}
    }
    if(moving)for(let i=0;i<q.at!*120;i++)for(const [i,o] of ones.entries())o.run!.tick(i?ones[i-1].run!.at:undefined,e=>{if(e.type===1)view.land.step(e.u,e.v,o.run!.run.s[3],e.tick,e.limb,e.value,e.impression)})
    if(moving)for(const o of ones)o.s=o.run!.run.s
@@ -107,7 +107,7 @@ export async function way(steps:Step[],o:{k?:number,mount?:number,yard?:unknown,
    through(at,to,fov);view.lend(eye,{focus:hypot(at[0]-to[0],at[1]-to[1],at[2]-to[2]),aperture:open,travel:undefined})
    s[24]=c.g.length-1
    await finish(q.name,()=>{
-    for(const [i,o] of ones.entries()){const a=o.friend?.actor,r=o.run?.run;if(a){a.pose(o.s,3+i*1.7,bow,Infinity,false,1,r?.leanAt(o.s)??0,r?.lookAt(o.s)??{head:0,eye:0},v,r?.shoesAt(o.s));a.root.updateMatrixWorld(true)}o.ribbon?.hang(1/60)}
+    for(const [i,o] of ones.entries()){const a=o.friend?.actor,r=o.run?.run;if(a){a.pose(o.s,3+i*1.7,bow,Infinity,false,1,r?.leanAt(o.s)??0,r?.lookAt(o.s)??{head:0,eye:0},v,r?.shoesAt(o.s));a.root.updateMatrixWorld(true)}}
     const r=ones[mine].run?.run;view.draw(s,1/60,3,5,true,6.1,47,bow,0,2.5,false,false,1,r?.leanAt(s)??0,r?.lookAt(s)??{head:0,eye:0},v,r?.travelAt(s)??0,r?.shoesAt(s))
    })
    view.lend();centre=undefined;for(const f of loose)f();for(const o of ones){o.ribbon?.drop();o.friend?.drop()}
