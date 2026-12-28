@@ -7,7 +7,7 @@
 import type * as T from 'three'
 import type {Course} from '../../../content/courses'
 import {stops} from '../../../content/circuit'
-import type {Floor} from '../../../content/small'
+import {floorAt,type Floor} from '../../../content/small'
 import type {Bay,Patron} from '../../terrace'
 import type {Show} from './rig'
 import type {hallScreen} from './screen'
@@ -38,4 +38,7 @@ export type Built={
 }
 export type Whole=(s:Stage)=>Built|void|Generator<undefined,Built|void,undefined>
 export const isReal=(site?:number)=>site!==undefined&&!!stops[site]?.real
+// A round from before the ring had its true size is shown in the wide one it was ridden in. What people have put down just inside the boards
+// of today would then stand in the middle of it, in the way of the horse.
+export const today=(s:Pick<Stage,'floor'|'site'>)=>s.floor===floorAt(s.site)
 export const realCourse=(c:Course)=>c.mode!==1&&c.mode!==2&&!c.home&&isReal(c.circuit?.site)

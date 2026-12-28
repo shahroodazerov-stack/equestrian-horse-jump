@@ -16,7 +16,7 @@ import {fill,sign,slope,word} from './real/craft'
 import {curtain,deck,dining,hall,handrail,pagoda,parasol,stairs} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
-import type {Stage} from './real/stage'
+import {today,type Stage} from './real/stage'
 import {flags,screenFrame,type Pole} from './real/truss'
 import {atHome,aside,outlineOf,slabs,under,yard,type Lid} from './real/yard'
 import {boardsAt} from './sponsors'
@@ -252,13 +252,13 @@ function* whole(asked:Stage){
  for(const i of [0,1]){const v=yard(s,188+i,open);village(v.k,i);if(!i)for(const [x,z,yaw,c,q] of [[-68,18,.2,0xe7e6e0,0x1c2b45],[-98,42,.0,0x2b2f36,0x2b2f36]] as const)lorry(v.k,x,0,z,yaw,c,q);v.end();yield}
  cars(s,[{x:-35.6,z:-71.4,yaw:.3,kind:2,tone:0xe9e9e5},...lane([-9,-92],[22,-95],1,.9),...lane([96,-84],[128,-96],2,.9),...lane([90,-58],[122,-60],3,.85),...lane([-112,60],[-112,130],4,.8)],.02)
  const lawn=yard(s,192,open);derbyLawn(lawn.k,s);lawn.end();yield
- const work=yard(s,193,open),G:Put[]=[];atWork(work.k,s,G);work.end();gear(s,G);yield
+ const work=yard(s,193,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  const b=yard(s,190),p=(x:number,z:number)=>along(f,x,z)
  ribbon(s,b.k.b,f,{panels:marks(s),foot:.26,h:.78,out:.12,glow:0,back:0xd8d6cd,cap:0xe6e4dc,runs:[
   {from:p(-39.6,46),to:p(-41.4,8),show:[1,2,1,0,1,2]},{from:p(-41.4,7),to:p(-41.4,-44),show:[4,5,8,7,2,9,6,0]},{from:p(-41.4,-45),to:p(-41.4,-64),show:[8,5,7,2]},
   {from:p(-28,-68.4),to:p(23,-68.4),show:[0,1,3,1,0,2]},{from:p(32.4,-68.4),to:p(43,-42),show:[7,4,0,6]},{from:p(43,-42),to:p(45.3,-25),show:[5,7,3,8]},{from:p(45.3,-25),to:p(44.3,18),show:[1,1,0,1,2,3]},{from:p(44.3,18),to:p(41.6,36.6),show:[4,0,2,6]},{from:p(39,46),to:p(33,58.4),show:[2,0]},
   {from:p(30,60),to:p(-23.2,60),show:[1,0,2,3,1]}]});b.end()
- return {screens:[{x:-4,y:9.27,z:-82.3,yaw:0,w:10.2,h:5.75}],seldom:(t:number)=>wind(t/60),things:crew.map(([x,z,r])=>({x,z,r,h:1.7}))}
+ return {screens:[{x:-4,y:9.27,z:-82.3,yaw:0,w:10.2,h:5.75}],seldom:(t:number)=>wind(t/60),things:(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7}))}
 }
 // ---------------------------------------------------------------- what grows
 function growth():Plant[]{
