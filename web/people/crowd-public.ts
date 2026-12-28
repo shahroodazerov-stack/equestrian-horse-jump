@@ -32,6 +32,8 @@ const manes=[dark,brown,brown,chestnut,fair,blond,dark,black],darks=[black,black
 export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],has:(g:Guest)=>boolean,pairOf:(who:number)=>readonly number[]|undefined){
  const names=publicNames().filter(n=>folk[n]);if(!names.length)return
  const cool=coolness(course),dress=dressOf(course),place=placeOf(course),roof=indoors(course),sun=!roof&&!course?.night,smart=place.smart??0,deep=place.dark??.3,site=course?.circuit?.site??0,gulf=stops[site].scene==='crescent'
+ // In Shanghai and Tokyo most of them are at home there, whatever the card says. The library has few such faces, so not all.
+ const asian=(place.who?.a??0)>.5?.6*(place.who?.a??0):0
  // The further from the weather of the day, the seldomer. Nobody is left out where nobody would be left.
  const fits=(n:ScanName)=>{const o=folk[n]!,off=cool<o.from?o.from-cool:cool>o.to?cool-o.to:0;return (off?off<.35?.35:0:1)*(o.smart?.45+1.2*smart:1.05-.6*smart)*(n==='f06'?gulf?2:.12:1)}
  const pools=new Map<string,{n:ScanName,w:number}[]>(),pool=(of:One['of'],face:string)=>{const k=of+face;let p=pools.get(k);if(!p){const all=names.filter(n=>folk[n]!.of===of),own=all.filter(n=>(folk[n]!.face??'')===face);p=(own.length?own:all).map(n=>({n,w:fits(n)})).filter(o=>o.w>0);if(p.length<(face?2:4))p=(own.length>1||!face?own:all).map(n=>({n,w:.2+fits(n)}));if(!p.length)p=all.map(n=>({n,w:1}));pools.set(k,p)}return p}
@@ -55,7 +57,7 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
  for(const g of list){
   if(g.scan||g.job||g.gear||g.under||g.who===undefined||g.role&&g.role!=='loge'||holds[g.sheet].includes(g.who))continue
   const kit=kitOf(g),men_=men[g.sheet];if(kit.includes('G'))continue
-  const face=kit.includes('a')?'a':kit.includes('b')?'b':'',seed=g.phase
+  const seed=g.phase,face=kit.includes('a')?'a':kit.includes('b')?'b':part(seed*3.77)<asian?'a':''
   if(g.sheet==='rail'&&g.who>=pairFrom){
    const two=pairOf(g.who);if(!two)continue
    g.pair=two.map((who,k)=>{const way=(k?1:-1)*.225*g.size*(g.mirror?-1:1);return cast(g,g.x-Math.cos(g.yaw)*way,g.z+Math.sin(g.yaw)*way,men_.includes(who)?'m':'w',face,seed+k*1.7)});continue

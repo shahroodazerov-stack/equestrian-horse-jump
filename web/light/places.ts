@@ -143,7 +143,7 @@ export const spots:Record<string,Spot>={
  tokyo:{plate:14,turn:100,sun:[156,60],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95}),clouds:[.16,.60],mood:{fill:.75,sky:1.3}},
  // Two in the afternoon in October, dry and clear, a white sun half way up on the right. What lies far off beyond the paddocks is a
  // little paler with dust.
- sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.22,.0004,{polar:.25}),clouds:false,mood:{fill:.55,contrast:1.12,sky:.84,canopy:[1.20,.72,1.0,.003],sap:[.66,.58,.60]}},
+ sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.22,.0004,{polar:.10}),clouds:false,mood:{fill:.55,contrast:1.12,sky:1.02,canopy:[1.20,.72,1.0,.003],sap:[.66,.58,.60]}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.

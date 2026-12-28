@@ -34,6 +34,8 @@ export async function loadPlace(name:string){
  while(places.size>1)places.delete(places.keys().next().value!)
  places.set(name,{data,cover,shade})
 }
+// Pictures of stone, gravel, asphalt and earth, once a place is loaded. A test without pictures has none.
+export const wallSheets=()=>sheets
 export const placeOf=(name:string)=>places.get(name)?.data
 
 const TILE=[1,2,2,3,2.7,1.8,2.7,2.5,3,2,2,3,2.1,9,8,6]

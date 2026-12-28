@@ -6,6 +6,7 @@ import {Body,type P3} from './body'
 import type {Stage} from './real/stage'
 import {galv} from './real/tiers'
 import {paint,settle} from './surfaces'
+import {paving} from './real/paving'
 import {ripple,skins,strand,turfed} from './sward'
 import type {Signs} from './sydney-signs'
 
@@ -101,9 +102,11 @@ export function grounds(s:Stage,q:Signs){
  level(way,sand,[[67.6,-41.5],[67.6,0],[67.6,43.4]],[[70.2,-41.5],[70.5,0],[70,43.4]],()=>roadAt(70),.01)
  // ---- the board round the sand: flat white concrete, chipped where tractors turn
  const white=paint('concrete',0xe9e6dd);for(const [p,e] of [[[-40.1,60],[-40.1,-60.1]],[[-40.1,-60.1],[40.1,-60.1]],[[40.1,-60.1],[40.1,60]]] as const){const l=hypot(e[0]-p[0],e[1]-p[1]),n=low?6:round(l/2.4);for(let i=0;i<n;i++){const a=i/n,c=(i+1)/n-.012/l,k=.86+.2*hash(i,l+p[0]);b.hue=[k,k,k*.98];const v=(t:number):P3=>[p[0]+(e[0]-p[0])*t,.02,p[1]+(e[1]-p[1])*t];b.bar(white,v(a),v(c),.24,.12,false)}}b.hue=undefined
- // The bed before the stand is gravel now. A path leads from the sand through its gap to the steps.
- const grit=strand({sand:0xa08a70,sand2:0x7f6b55,grass:0x77753f,grass2:0x586732,cover:.05,rib:0});{const n=low?6:14,z0=-21.5,z1=20.5,x=43.9,w=1.75,ring=(zc:number,up:number)=>Array.from({length:n+1},(_,i)=>{const a=PI*i/n;return [x-w*cos(a),.035,zc+up*w*sin(a)] as P3});way.quad(grit,[x-w,.035,z1],[x+w,.035,z1],[x+w,.035,z0],[x-w,.035,z0]);for(const [z,e] of [[z1,1],[z0,-1]] as const){const p=ring(z,e);for(let i=0;i<n;i++)e>0?way.tri(grit,[x,.035,z],p[i],p[i+1]):way.tri(grit,[x,.035,z],p[i+1],p[i])}
-  way.quad(grit,[40.2,.03,2.4],[52.7,.03,3.4],[52.7,.03,-.6],[40.2,.03,-.2]);way.quad(grit,[50.4,.028,6.6],[52.8,.028,6.6],[52.8,.028,-4.6],[50.4,.028,-4.6])}
+ // ---- the level lawn between the sand and the wall, all the way round: the same grass, mown lower
+ {const line=[...slope,...near].map(r=>[r[0],r[1]] as P2),edge=line.map(([x,z])=>[max(-40.2,min(40.2,x)),max(-60.25,min(60.2,z))] as P2);level(way,turfed('cumberland',{bare:0x8a7a50,wild:.10,shade:.68,as:'sydney'}),edge,line,()=>.012)}
+ // The bed before the stand is gravel now. A path leads from the sand through its gap to the steps. The grass eats into its edge.
+ const grit=paving({kind:'gravel',tone:0xb39a84,ragged:.28,low,within:'log(exp(2.6*(1.75-length(vec2(p.x-43.9,max(abs(p.y+.5)-21.,0.)))))+exp(2.6*min(1.65-abs(p.y-1.4),53.2-p.x))+exp(2.6*min(p.x-50.7,5.3-abs(p.y-1.))))/2.6'})
+ way.quad(grit,[40.25,.03,24],[52.75,.03,24],[52.75,.03,-25],[40.25,.03,-25])
  for(const [i,o] of terraces.entries())terrace(s,b,root,q,o,i*5)
  // ---- the way in on the left, the way out on the right, a fence of brown timber between them
  paling(b,[[-39.6,64.9],[-39.6,60.6],[-32.4,60.6],[-32.9,66.9]],low);paling(b,[[-27.2,66.2],[-27.4,60.6],[24.9,60.6],[25.3,65.8]],low);paling(b,[[30.3,66.6],[30.2,60.6],[39.6,60.6],[39.8,65]],low)

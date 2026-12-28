@@ -6,13 +6,14 @@ import {Body,along,type P3} from './body'
 import {span,type Cloth} from './tokyo-boards'
 import {navy,slats,strip} from './tokyo-stands'
 import {Tiers,alu,black,every,galv,night} from './real/tiers'
+import {paving} from './real/paving'
 import type {Stage} from './real/stage'
 import {paint,settle} from './surfaces'
 
 const {PI,cos,sin,hypot,floor,round,min,max}=Math
 type P2=readonly [number,number]
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
-const white=()=>paint('steel',0xf0f0ec),tar=()=>paint('concrete',0x5e5751),slab=()=>paint('precast',0xa9a69c),kerb=()=>paint('concrete',0xa5a199),brown=()=>paint('render',0x6d5442),steel=()=>paint('steel',0x3a3d42)
+const white=()=>paint('steel',0xf0f0ec),tar=(low:boolean)=>paving({kind:'asphalt',tone:0x5e5751,strewn:0xb5aa98,cover:.13,lane:3.1,low}),slab=()=>paint('precast',0xa9a69c),kerb=()=>paint('concrete',0xa5a199),brown=()=>paint('render',0x6d5442),steel=()=>paint('steel',0x3a3d42)
 export const ring={x:41.5,north:-42.2,south:60}
 // Two rails of white timber on square posts, a metre and a quarter high, on a low kerb. gap: from and to along the line where a gate stands.
 function rail(b:Body,p:P2,q:P2,low:boolean,out:P2,gaps:readonly P2[]=[]){
@@ -49,7 +50,7 @@ export function lanes(s:Stage,cloth:Cloth){
  // The gate of the riders stands open, its two leaves folded back into the lane.
  leaf(b,[-27.25,g+.08],[-26.2,g+2.7]);leaf(b,[-32.75,g+.08],[-35.2,g+1.35])
  // Lanes: asphalt along the sides, a walk of slabs, a drain, and the brown track along the hall.
- sheet(b,tar(),-57,-62,-x-.12,80);sheet(b,tar(),x+.12,-62,62,80);sheet(b,tar(),-x-.12,-62,x+.12,n-.12);sheet(b,tar(),-x-.12,g+1.9,x+.12,80)
+ const way=new Body(),road=tar(low);sheet(way,road,-57,-62,-x-.12,80);sheet(way,road,x+.12,-62,62,80);sheet(way,road,-x-.12,-62,x+.12,n-.12);sheet(way,road,-x-.12,g+1.9,x+.12,80);way.into(group(s.sc))
  if(low)sheet(b,slab(),-x-.12,g+.12,x+.12,g+1.9,.04);else for(let i=0;i<46;i++){const X=-x+i*1.804,t=.9+.2*hash(i,4);b.hue=[t,t,t*.98];sheet(b,slab(),X,g+.12,X+1.79,g+1.35,.045);b.hue=undefined}
  sheet(b,paint('precast',0xd6d3c8),-25,g+1.37,x,g+1.72,.045);sheet(b,brown(),-24.5,g+2.5,37.5,g+7.1,.05)
  for(const e of [-1,1])for(let i=0;i<9;i++)b.slab(paint('steel',0x6d7174),e*(x+1.1),.035,-36+i*11.5,.4,.02,.9,'b')
@@ -84,7 +85,7 @@ export function end(s:Stage,cloth:Cloth,far:boolean){
  for(const x of stairs)t.stair([x-3.9,0,z+.6],[x-.4,tier.y,z+.6],.9);for(const x of down)t.stair([x+3.9,0,z+.6],[x+.4,tier.y,z+.6],.9)
  // Two ways down from the walk behind it, between grey cheeks.
  for(const g of gaps){const x=g+2.9,z1=tier.z-8*tier.tread;t.stair([x,.05,z-.6],[x,5.2,z1-.6],2.4);for(const e of [-1,1]){const X=x+e*2.42,q:[P3,P3,P3,P3]=[[X,0,tier.z],[X,0,z1],[X,tier.y+7.6*tier.rise,z1],[X,tier.y+.1,tier.z]],m=paint('sheet',0x7d8288);e<0?b.quad(m,...q):b.quad(m,q[1],q[0],q[3],q[2]);t.guard([X,tier.y,tier.z],[X,tier.y+7*tier.rise,z1+tier.tread],1.05)}
-  b.quad(tar(),[x-2.4,.04,z+.1],[x+2.4,.04,z+.1],[x+2.4,.04,z1],[x-2.4,.04,z1]);b.pipe(paint('steel',0xd9a531),[[x-1.3,1,z],[x-.6,.78,z],[x,.7,z],[x+.6,.78,z],[x+1.3,1,z]],.014,low?3:5)}
+  b.quad(paint('concrete',0x5e5751),[x-2.4,.04,z+.1],[x+2.4,.04,z+.1],[x+2.4,.04,z1],[x-2.4,.04,z1]);b.pipe(paint('steel',0xd9a531),[[x-1.3,1,z],[x-.6,.78,z],[x,.7,z],[x+.6,.78,z],[x+1.3,1,z]],.014,low?3:5)}
  // Open at the ends, dark a few metres in.
  for(const e of [-1,1]){const x=e<0?x0:x1,Y=tier.y+7*tier.rise,Z=tier.z-8*tier.tread;t.guard([x+e*.05,tier.y,tier.z],[x+e*.05,Y,Z+.8],1.1);b.bar(paint('steel',0x9ba1a6),[x+e*.05,tier.y-.24,tier.z],[x+e*.05,Y-.2,Z],.06,.32);t.scaffold([x-e*.2,tier.z],[x-e*.2,Z],u=>tier.y+(Y-tier.y)*u-.2,{bay:2,lift:1.6});const q:[P3,P3,P3,P3]=[[x-e*1.4,0,tier.z],[x-e*1.4,0,Z],[x-e*1.4,Y,Z],[x-e*1.4,tier.y,tier.z]];e>0?b.quad(night(),...q):b.quad(night(),q[1],q[0],q[3],q[2])}
  if(far){

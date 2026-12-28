@@ -1,6 +1,7 @@
 // What stands round the lawn at Markopoulo: the house of the judges, the big screen on its two posts, the ring of cloth over the way in,
 // a horse box and a jeep against the wall, four masts that lean over the ring, the second stand and the hall behind.
 import * as T from 'three'
+import {glazing,pane as room} from '../glazing'
 import {group} from '../mesh'
 import {hurdles} from './athens-bank'
 import {hash} from './athens-plan'
@@ -16,18 +17,18 @@ const white=()=>paint('render',0xf1f0eb),steel=()=>paint('steel',0xdfe0dc),zinc=
 // ---------------------------------------------------------------- the judges
 // Two storeys, white render. The upper one leans out over the lawn, all glass, and six shells of cloth lie on it like awnings.
 function judges(s:Stage,b:Body,q:Signs){
- const {low}=s,W=white(),D=dark(),F=steel(),glass=paint('glass',0x2c3a40),navy=paint('steel',0x16306e),x0=-5,x1=6.3,z0=65.2,z1=74,y1=3.86,rail=zinc()
+ const {low}=s,rooms=group(s.root),W=white(),D=dark(),F=steel(),glass=paint('glass',0x2c3a40),navy=paint('steel',0x16306e),x0=-5,x1=6.3,z0=65.2,z1=74,y1=3.86,rail=zinc()
  const front=(m:T.Material,a:number,c:number,h0:number,h1:number,z:number)=>b.quad(m,[a,h0,z],[c,h0,z],[c,h1,z],[a,h1,z],[1,0,0])
  q.print.quad([x1,-.05,z0],[x0,-.05,z0],[x0,y1,z0],[x1,y1,z0],q.face('house'))
  b.quad(W,[x0,-.05,z0],[x0,-.05,z1],[x0,y1,z1],[x0,y1,z0]);b.quad(W,[x0,-.05,z1],[x1,-.05,z1],[x1,6.9,z1],[x0,6.9,z1]);b.quad(W,[x1,-.05,67.3],[x1,-.05,z0],[x1,y1,z0],[x1,y1,67.3])
  // The low strip of windows: two and two, sliding frames.
- for(const [a,c] of [[6.05,2.62],[2.28,-1.2]] as const){front(D,a+.05,c-.05,2.3,3.14,z0-.012);for(const i of [0,1]){const u=a+(c-a)*i/2,v=a+(c-a)*(i+1)/2;b.hue=i?[.8,.85,.85]:[1.15,1.15,1.1];front(glass,u-.06,v+.06,2.37,3.07,z0-.03);b.hue=undefined;b.bar(F,[v,2.3,z0-.04],[v,3.14,z0-.04],.07,.05,false)}for(const y of [2.31,3.13])b.bar(F,[a+.05,y,z0-.04],[c-.05,y,z0-.04],.07,.06,false);b.bar(F,[a+.02,2.3,z0-.04],[a+.02,3.14,z0-.04],.07,.05,false)}
+ for(const [a,c] of [[6.05,2.62],[2.28,-1.2]] as const){front(D,a+.05,c-.05,2.3,3.14,z0-.012);for(const i of [0,1]){const u=a+(c-a)*i/2,v=a+(c-a)*(i+1)/2;b.hue=i?[.8,.85,.85]:[1.15,1.15,1.1];room(rooms,i?0x2c3a40:0x43525a,(u+v)/2,2.72,z0-.035,u-v-.12,.70,.02);rooms.children[rooms.children.length-1].rotation.y=PI;b.hue=undefined;b.bar(F,[v,2.3,z0-.04],[v,3.14,z0-.04],.07,.05,false)}for(const y of [2.31,3.13])b.bar(F,[a+.05,y,z0-.04],[c-.05,y,z0-.04],.07,.06,false);b.bar(F,[a+.02,2.3,z0-.04],[a+.02,3.14,z0-.04],.07,.05,false)}
  // ---- the glass front. o: how far it stands out over the lawn at a height
  const X0=-5.75,X1=6.02,n=6,o=(y:number)=>z0-.38-.26*(y-y1),P=(x:number,y:number,e=0):P3=>[x,y,o(y)-e],pane=(m:T.Material,a:number,c:number,h0:number,h1:number,e=0)=>b.quad(m,P(a,h0,e),P(c,h0,e),P(c,h1,e),P(a,h1,e),[1,0,0])
  b.quad(paint('render',0xcfcdc5),[X1,y1,o(y1)],[X1,y1,z0],[X0,y1,z0],[X0,y1,o(y1)]);pane(F,X1,X0,y1,6.86)
- for(let i=0;i<n;i++){const a=X1+(X0-X1)*i/n-.1,c=X1+(X0-X1)*(i+1)/n+.1,g=.85+.35*hash(i,6);pane(navy,a,c,3.98,4.62,.03);b.hue=[g*1.5,g*1.62,g*1.52];pane(glass,a,c,4.76,5.35,.03);b.hue=[g*.8,g*.84,g*.84];pane(glass,a,c,5.35,6.05,.03);b.hue=[g,g,g];pane(glass,a,c,6.18,6.78,.03);b.hue=undefined
-  // What can be made out behind it: screens, a lamp, somebody's jacket on a chair.
-  if(!low){const m=(a+c)/2,k=.4*(hash(i,2)-.5);pane(paint('steel',0x101316),m+k+.32,m+k-.24,5.02,5.4,.034);pane(paint('fibre',[0x8c2f2a,0x31405e,0xb9b4a6][i%3]),a-.25-.2*hash(i,4),a-.62-.2*hash(i,4),4.98,5.42,.034)}}
+ for(let i=0;i<n;i++){const a=X1+(X0-X1)*i/n-.1,c=X1+(X0-X1)*(i+1)/n+.1,g=.85+.35*hash(i,6);pane(navy,a,c,3.98,4.62,.03);b.hue=undefined
+  // Behind it sit the judges and whoever keeps the time: glazing.ts looks into a room for each bay.
+  for(const [h0,h1] of [[4.76,6.05],[6.18,6.78]] as const){const y=(h0+h1)/2,[x,,z]=P((a+c)/2,y,.035);room(rooms,[0x3d4a50,0x46555b,0x2f3a40][floor(3*hash(i,2))],x,y,z,a-c,h1-h0,.02);rooms.children[rooms.children.length-1].rotation.set(Math.atan(.26),PI,0,'YXZ')}}
  for(let i=0;i<=n;i++){const x=X1+(X0-X1)*i/n;b.bar(F,P(x,y1,.05),P(x,6.86,.05),.15,.1,false)}for(const y of [y1+.03,4.69,6.11,6.84])b.bar(F,P(X1,y,.05),P(X0,y,.05),.12,y<4?.16:.1,false)
  // Sides of the upper floor: glass near the front, a wall behind.
  for(const [x,e] of [[X1,1],[X0,-1]] as const){const Q=(z:number,y:number,k=0):P3=>[x+e*k,y,z],f=(m:T.Material,za:number,zb:number,h0:number,h1:number,k=0)=>{const A=Q(za,h0,k),B=Q(zb,h0,k),C=Q(zb+(zb<66?-.26*(h1-h0):0),h1,k),E=Q(za,h1,k);e>0?b.quad(m,A,B,C,E,[0,0,1]):b.quad(m,B,A,E,C,[0,0,1])};f(W,z1,o(y1),y1,6.86);f(glass,66.5,o(4.75)+.12,4.75,6.1,.02);f(glass,66.5,o(6.2)+.12,6.2,6.78,.02);b.bar(F,[x,4.7,66.55],[x,6.8,66.55],.09,.09,false)}
@@ -43,6 +44,7 @@ function judges(s:Stage,b:Body,q:Signs){
  b.quad(paint('concrete',0xd9d5c9),[x1,1.02,Z],[9.3,1.02,Z],[9.3,1.02,65.3],[x1,1.02,65.3]);b.quad(W,[9.3,-.05,65.3],[x1,-.05,65.3],[x1,1.02,65.3],[9.3,1.02,65.3]);b.quad(W,[9.3,-.05,Z],[9.3,-.05,65.3],[9.3,1.02,65.3],[9.3,1.02,Z]);b.quad(W,[X2,-.05,Z],[9.3,-.05,Z],[9.3,1.02,Z],[X2,1.02,Z])
  for(let i=0;i<5;i++)b.slab(paint('concrete',i%2?0xd3cfc2:0xdcd8cc),9.3+.15+.3*i,(1.02-.17*(i+1))/2,66.3,.3,1.02-.17*(i+1),1.9,'b')
  const bars=(pts:readonly P3[],h=1)=>{for(const f of [1,.55]){b.pipe(rail,pts.map(p=>[p[0],p[1]+h*f,p[2]] as P3),.022,low?3:5)}for(const p of pts)b.pipe(rail,[p,[p[0],p[1]+h,p[2]]],.02,low?3:5)};bars([[x1+.1,1.02,65.36],[7.8,1.02,65.36],[9.25,1.02,65.36],[11.05,0,65.36]]);bars([[9.25,1.02,67.2],[11.05,0,67.2]])
+ glazing(s.sc,rooms,s.night,false,'Windows of the ring judges',false,.10,{line:.06,far:[.30,.34,.20]});rooms.removeFromParent()
  bars([[X3,4.62,Z+.06],[X2-.06,4.62,Z+.06],[X2-.06,4.62,ZB-.06],[X3,4.62,ZB-.06]])
  // ---- the bridge that brings the jury from the square to the upper floor
  const deck=paint('concrete',0xbab3a3);b.slab(deck,1.65,4.42,80.2,2.7,.32,12.5,'');for(const x of [.36,2.94])bars([[x,4.58,z1],[x,4.58,77],[x,4.58,80],[x,4.58,83],[x,4.58,86.4]]);for(const z of [78.2,81.8])b.slab(deck,1.65,2.1,z,1.6,4.3,.36,'b')

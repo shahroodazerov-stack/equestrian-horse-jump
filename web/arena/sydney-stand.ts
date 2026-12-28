@@ -1,8 +1,8 @@
-// The stand at Horsley Park: fifteen rows of grey folding seats on concrete along the right side, a wall of split blocks before
+// The stand at Horsley Park: fifteen rows of cream moulded seats on concrete along the right side, a wall of split blocks before
 // them with two flights of steps, and over the middle a bowed roof of white sheet on seven frames of steel tube.
 import type {P3} from './body'
 import type {Stage} from './real/stage'
-import {foldedSeats,Tiers,type Place} from './real/tiers'
+import {mouldedSeats,Tiers,type Place} from './real/tiers'
 import {paint} from './surfaces'
 import type {Signs} from './sydney-signs'
 
@@ -17,23 +17,23 @@ const high=foot+rows*rise,back=z0-rows*tread
 // The bow of the roof from the front edge to the back: how far behind the wall, how high.
 const bow=(t:number):[number,number]=>[-2.75-11.8*t,6.45+.1*t+1.12*max(0,sin(PI*t**.93))**.78]
 export function stand(s:Stage,q:Signs):void{
- const t=new Tiers(s,{x:front,z:0,yaw:-PI/2},26),{b,low}=t,slab=paint('concrete',0xa9a090),edge=paint('concrete',0x8e8577),stair=paint('concrete',0x6d6153),stone=paint('stone',0xbba57f),cap=paint('concrete',0x6a665f),steel=paint('steel',0x8fa0a3),sheet=paint('sheet',0xeceeed),under=paint('sheet',0xc9cdc6),purlin=paint('steel',0x6f675c),timber=paint('timber',0x9a7650)
+ const t=new Tiers(s,{x:front,z:0,yaw:-PI/2},26),{b,low}=t,slab=paint('concrete',0xa9a090),edge=paint('concrete',0x8e8577),stair=paint('concrete',0x6d6153),stone=paint('stone',0xbba57f),cap=paint('concrete',0x6a665f),steel=paint('steel',0x8fa0a3),sheet=paint('sheet',0xeceeed),under=paint('sheet',0xc9cdc6),purlin=paint('steel',0x6f675c),timber=paint('timber',0x9a7650),hoop=paint('steel',0x232528)
  const list:Place[]=[],[a0,a1]=ends
  // ---- rows of concrete. The treads are pale where feet go and nearly black against the riser.
  for(let j=0;j<rows;j++){
   const y=foot+j*rise,z=z0-j*tread,n=low?1:14;for(let i=0;i<n;i++){const p=a0+(a1-a0)*i/n,e=a0+(a1-a0)*(i+1)/n,k=.88+.2*hash(i,j);b.hue=low?undefined:[k,k*.99,k*.97];b.quad(slab,[p,y,z],[e,y,z],[e,y,z-tread],[p,y,z-tread],[1,0,0])}b.hue=undefined
   b.quad(edge,[a0,y-rise,z],[a1,y-rise,z],[a1,y,z],[a0,y,z],[1,0,0])
  }
- // Steps between the blocks, half a riser each, and a tube along every second of them.
- for(const [i,x] of steps.entries())for(let j=0;j<rows;j++){const y=foot+j*rise,z=z0-j*tread;b.slab(stair,x,y+.05,z-tread*.24,1.16,.1,tread*.5,'bk',[1,0,0]);if(j<rows-1)b.slab(stair,x,y+rise*.5,z-tread*.74,1.16,rise,tread*.5,'bk',[1,0,0]);if(!low)b.quad(paint('render',0xd9c46a),[x-.56,y+.103,z-.005],[x+.56,y+.103,z-.005],[x+.56,y+.103,z-.05],[x-.56,y+.103,z-.05],[1,0,0]);if(i%2===0&&j%5===0&&j<rows-3){const p:P3=[x,y+.1,z-.3],e:P3=[x,y+4*rise+.1,z-4*tread-.3];b.pipe(steel,[p,[x,p[1]+.95,p[2]],[x,e[1]+.95,e[2]],e],.024,low?3:5)}}
- // ---- seats: grey plastic that has gone pale, some newer than others. Under the roof sits whoever has come.
+ // Steps between the blocks, half a riser each, with a black hoop to hold on to on every second row (photograph 842).
+ for(const [i,x] of steps.entries())for(let j=0;j<rows;j++){const y=foot+j*rise,z=z0-j*tread;b.slab(stair,x,y+.05,z-tread*.24,1.16,.1,tread*.5,'bk',[1,0,0]);if(j<rows-1)b.slab(stair,x,y+rise*.5,z-tread*.74,1.16,rise,tread*.5,'bk',[1,0,0]);if(!low)b.quad(paint('render',0xd9c46a),[x-.56,y+.103,z-.005],[x+.56,y+.103,z-.005],[x+.56,y+.103,z-.05],[x-.56,y+.103,z-.05],[1,0,0]);if(j%2===0&&j<rows-1){const Z=z-.22,h=y+.1,W=.21,turn=low?[0,.5,1]:[0,.18,.38,.62,.82,1];b.pipe(hoop,[[x,h,Z],...turn.map(t=>[x,h+.72+W*sin(PI*t),Z-W+W*Math.cos(PI*t)] as P3),[x,h,Z-2*W]],.021,low?3:6)}}
+ // ---- seats: cream plastic with round shoulders (photograph 842), some yellower than others. Under the roof sits whoever has come.
  const edges=[a0,...steps,a1];for(let i=0;i<edges.length-1;i++){
   const l=edges[i]+(i?.66:.25),e=edges[i+1]-(i<edges.length-2?.66:.25),n=floor((e-l+.03)/.52),mid=(l+e)/2
   for(let j=0;j<rows;j++){const y=foot+j*rise,z=z0-j*tread;let left=0,here=false
    for(let k=0;k<n;k++){const x=mid+(k-(n-1)/2)*.52,shade=abs(x)<19,full=shade?.62-.018*abs(j-7)-.2*hash(i,3):.2-.012*j+.1*hash(i,5);if(--left<0){left=floor(t.r()*(shade?3.6:2.6));here=t.r()<full}
-    const c=[0xb9c2c9,0xb1bac2,0xc2c9ce,0xaab4bc][floor(hash(k*7+i,j)*4)],[wx,,wz]=t.world([x,y,z-.5]);if(here)t.person(x,y,z-.43,true);if(!here||!low)list.push([wx,y,wz,-PI/2,hash(k,j*3+i)>.985?0x8e979f:c,here?.55:.9])}}
+    const c=[0xd8d2c5,0xcfc8ba,0xe0dbcf,0xc9c1b1][floor(hash(k*7+i,j)*4)],[wx,,wz]=t.world([x,y,z-.27]);if(here)t.person(x,y,z-.43,true);if(!here||!low)list.push([wx,y,wz,-PI/2,hash(k,j*3+i)>.985?0xaba491:c,here?.62:.95])}}
  }
- foldedSeats(s.root,list,low)
+ mouldedSeats(s.root,list,low)
  // ---- the wall before the first row, block by block, and the two ways up to it
  const gaps=[[-3.7,-1.9],[6.1,7.9]] as const,head=foot+.16,wall=(x0:number,x1:number,y0:number,y1:number,z:number)=>{if(low){b.quad(stone,[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],[1,0,0]);return}const m=max(1,round((y1-y0)/.235)),h=(y1-y0)/m;b.quad(paint('render',0x6f6350),[x0,y0,z-.015],[x1,y0,z-.015],[x1,y1,z-.015],[x0,y1,z-.015]);for(let j=0;j<m;j++)for(let x=x0-(j%2)*.22,k=0;x<x1;x+=.44,k++){const p=max(x0,x+.006),e=min(x1,x+.434);if(e-p<.04)continue;const v=.82+.3*hash(k+x0,j),o=.016*hash(k,j+2);b.hue=[v,v*(.96+.05*hash(k,j+9)),v*(.9+.1*hash(j,k))];b.quad(stone,[p,y0+j*h+.006,z+o],[e,y0+j*h+.006,z+o],[e,y0+(j+1)*h-.006,z+o],[p,y0+(j+1)*h-.006,z+o],[1,0,0])}b.hue=undefined}
  const runs=[[a0,gaps[0][0]],[gaps[0][1],gaps[1][0]],[gaps[1][1],a1]] as const;for(const [p,e] of runs){wall(p,e,0,head-.09,0);b.slab(cap,(p+e)/2,head-.045,-.2,e-p,.09,.5,'b',[1,0,0]);b.quad(edge,[e,0,-.4],[p,0,-.4],[p,head,-.4],[e,head,-.4],[1,0,0]);b.quad(slab,[p,foot+.002,-.4],[e,foot+.002,-.4],[e,foot+.002,z0],[p,foot+.002,z0],[1,0,0])}
