@@ -11,17 +11,17 @@ const {PI,sin,cos,min,max,hypot}=Math
 type P3=[number,number,number]
 const chalk=0xf3f1ec,ink=0x213562,pale=painted(chalk,{wear:.34}),navy=painted(ink,{wear:.2,rough:.38}),alloy=M('iron',0xaab0b8,{rough:.26,metal:.85,wear:.12}),black=painted(0x15171a,{wear:.24,rough:.46}),leafy=M('hedge',0x3b5a22,{rough:.9,wear:0}),brass=gilt({rough:.36})
 const coal_=painted(0x22252a,{wear:.16,rough:.34})
-const cups=(o:Wing,c:number,H=o.H)=>{const {k,side,w,z,site}=o;k.box(painted(c,{wear:.25}),side*(w+.012),H/2,z,.05,H,.07,{b:.003});for(const b of [1,-1])k.in(side*(w+.012),H/2,z+b*.0362,()=>k.face(print(site,'strip'),0,0,0,.034,H-.04),{ry:b<0?PI:0})}
+export const cups=(o:Wing,c:number,H=o.H)=>{const {k,side,w,z,site}=o;k.box(painted(c,{wear:.25}),side*(w+.012),H/2,z,.05,H,.07,{b:.003});for(const b of [1,-1])k.in(side*(w+.012),H/2,z+b*.0362,()=>k.face(print(site,'strip'),0,0,0,.034,H-.04),{ry:b<0?PI:0})}
 // Timbers across, with their ends cut to a slope.
-const skid=(o:Wing,u:number,c=chalk,deep=.94,wide=.075)=>{const {k,side,w,z,low}=o,m=painted(c,{wear:.45});low?k.box(m,side*(w+u),.04,z,wide,.08,deep):k.in(side*(w+u),0,z,()=>k.cut(m,[[-deep/2,0],[deep/2,0],[deep/2,.035],[deep/2-.10,.085],[-deep/2+.10,.085],[-deep/2,.035]],0,wide,{b:.004}),{ry:PI/2})}
-const both=(k:Craft,m:Mat,o:readonly P2[],z:number,d:number)=>{for(const b of [1,-1])plate(k,m,o,z+b*(d/2+.0014),b<0)}
-const rect=(x0:number,x1:number,y0:number,y1:number):P2[]=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]
+export const skid=(o:Wing,u:number,c=chalk,deep=.94,wide=.075)=>{const {k,side,w,z,low}=o,m=painted(c,{wear:.45});low?k.box(m,side*(w+u),.04,z,wide,.08,deep):k.in(side*(w+u),0,z,()=>k.cut(m,[[-deep/2,0],[deep/2,0],[deep/2,.035],[deep/2-.10,.085],[-deep/2+.10,.085],[-deep/2,.035]],0,wide,{b:.004}),{ry:PI/2})}
+export const both=(k:Craft,m:Mat,o:readonly P2[],z:number,d:number)=>{for(const b of [1,-1])plate(k,m,o,z+b*(d/2+.0014),b<0)}
+export const rect=(x0:number,x1:number,y0:number,y1:number):P2[]=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]
 // An outline drawn from the poles outwards, on either side of the fence, anticlockwise.
-const turned=(p:P2[])=>{let a=0;p.forEach((q,i)=>{const n=p[(i+1)%p.length];a+=q[0]*n[1]-n[0]*q[1]});return a<0?[...p].reverse():p}
-const out=(o:Wing,p:readonly P2[])=>turned(p.map(([u,y])=>[o.side*(o.w+u),y] as P2))
-const round=(o:Wing,u:number,y:number,R:number,n:number)=>arc(o.side*(o.w+u),y,R,R,0,2*PI-2*PI/n,n-1)
+export const turned=(p:P2[])=>{let a=0;p.forEach((q,i)=>{const n=p[(i+1)%p.length];a+=q[0]*n[1]-n[0]*q[1]});return a<0?[...p].reverse():p}
+export const out=(o:Wing,p:readonly P2[])=>turned(p.map(([u,y])=>[o.side*(o.w+u),y] as P2))
+export const round=(o:Wing,u:number,y:number,R:number,n:number)=>arc(o.side*(o.w+u),y,R,R,0,2*PI-2*PI/n,n-1)
 // A box that gets narrower upwards, four flat sides and a lid.
-const frustum=(k:Craft,m:Mat,x:number,z:number,a0:number,y0:number,a1:number,y1:number)=>{for(let i=0;i<4;i++)k.in(x,0,z,()=>{const s=a0-a1,h=y1-y0,l=hypot(s,h),n=[0,s/l,h/l];k.raw(m,[-a0,y0,a0,a0,y0,a0,a1,y1,a1,-a1,y1,a1],[...n,...n,...n,...n],[0,1,2,0,2,3],m.art?[m.art[0],m.art[1],m.art[2],m.art[1],m.art[2],m.art[3],m.art[0],m.art[3]]:[-a0,y0,a0,y0,a1,y1,-a1,y1])},{ry:i*PI/2})}
+export const frustum=(k:Craft,m:Mat,x:number,z:number,a0:number,y0:number,a1:number,y1:number)=>{for(let i=0;i<4;i++)k.in(x,0,z,()=>{const s=a0-a1,h=y1-y0,l=hypot(s,h),n=[0,s/l,h/l];k.raw(m,[-a0,y0,a0,a0,y0,a0,a1,y1,a1,-a1,y1,a1],[...n,...n,...n,...n],[0,1,2,0,2,3],m.art?[m.art[0],m.art[1],m.art[2],m.art[1],m.art[2],m.art[3],m.art[0],m.art[3]]:[-a0,y0,a0,y0,a1,y1,-a1,y1])},{ry:i*PI/2})}
 // The watch without its strap: brushed steel, four lugs, a crown.
 function watch(k:Craft,site:number,x:number,y:number,z:number,R:number,low:boolean){
  const n=low?14:30;k.in(x,y,z,()=>{k.turn(alloy,[[R,0],[R*1.05,.02],[R*1.05,.06],[R*.98,.085],[R*.90,.080],[R*.885,.062]],0,0,0,{n,rx:PI/2});plate(k,print(site,'watch'),arc(0,0,R*.89,R*.89,0,2*PI-2*PI/n,n-1),.063,false)
@@ -37,7 +37,7 @@ function disc(o:Wing){
  for(const v of [.14,W-.04])skid(o,v,ink,1.0,.10);cups(o,chalk,1.62);pins(o,1.72)
 }
 // 2022: a navy board on white skids with a white ring on it, in the ring the lantern or the watch.
-function ring(o:Wing){
+export function ring(o:Wing){
  const {k,side,w,z,site,low,back}=o,W=.96,H=1.58,x0=w+.05,x=side*(x0+W/2);k.box(painted(ink,{wear:.10,rough:.34}),x,H/2+.05,z,W,H-.06,.085,{b:.02});both(k,print(site,'ring'),rect(x-W/2+.016,x+W/2-.016,.10,H-.002),z,.085)
  if(side>0!==back)for(const b of low?[1]:[1,-1])k.in(x,.10+(H-.10)*.54,z+b*.043,()=>watch(k,site,0,0,0,.33,low),{ry:b<0?PI:0});for(const u of [.14,W-.03])skid(o,u);cups(o,chalk,1.60);pins(o,1.62)
 }

@@ -7,12 +7,12 @@ import type {Course} from '../../content/courses'
 import {heightOn} from '../../web/wild-relief'
 import {standOf} from '../../web/interface/before-view'
 import {free} from '../../web/show/ground'
-import {arenas} from '../../web/show/arrival/arenas'
+import {knownAt} from '../../web/show/arrival/arenas'
 import {country} from '../../web/show/arrival/country'
 import {takes} from '../../web/show/arrival/takes'
 import {plant} from './planted'
 let all=0,courses=0,slowest=0;const none:string[]=[],odd:string[]=[]
-const look=(c:Course,name:string,known=arenas[name]??country[name]??[])=>{
+const look=(c:Course,name:string,known=(c.circuit?knownAt(c.circuit.site):country[name])??[])=>{
  const wild=c.mode===2,floor=wild?(x:number,v:number)=>heightOn(c,x,v):()=>0
  for(const aspect of [16/9,.5]){
   const stand=standOf(c,aspect,floor),t0=performance.now(),list=takes(c,{known,stand,aspect,floor});slowest=Math.max(slowest,performance.now()-t0);courses++
