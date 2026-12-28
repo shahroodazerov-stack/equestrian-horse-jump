@@ -66,7 +66,11 @@ Work that comes seldom but in the picture where something happens belongs here t
 
 **Which core does what.** Before a page is there the engine and the first packed file are on their way (`web/app/early.ts`). Heavy work on numbers is C++ and runs on every core (`making.h`: shade, folds, skins). What only exists in script, or paints on a canvas, goes to one of up to three other cores (`web/view/second.ts`, the jobs are in `second-core.ts`): `later('fence',numbers)` begins it, and whoever needs the answer takes it with `.or(work)`, which does it here if no other core is there.
 
+**No canvas on another core.** In Chromium a canvas in a worker waits for a pause of the page, and a page that builds without one lets every helper stand still for seconds. Pixels go over as numbers (`getImageData` here, or `new VideoFrame(bitmap).copyTo()` there), never as something to be drawn.
+
 **Never ask for the scene from the side.** `view.scene`, `view.actor` and `view.land` build the rest of a half built place at once, and the page stands still for seconds. Whoever runs along in the menu, such as the sound, looks at `view.steps.open` first and comes back later.
+
+**Sounds at rest.** `steps.h` turns samples into sixteen bits and back (`web/engine/steps.ts`, used by `web/sound/pack.ts`), and makes the echo of a hall.
 
 **Picture files.** `public/` has KTX2 files that fit every card. The packaged game has the same pictures as ready BC7 blocks, folded by our own packer (`web/view/blocks.ts`, made by `tools/pictures.mjs`, which `desktop/build.mjs` runs). They are the same to the bit and unfold nine times as fast, for 124 MB more on the disk. `picture()` sees by itself which kind a file is, so nobody who adds a picture has to do anything. An `<img>` from a file is waited for with `drawable(img)` (`web/view/drawable.ts`), not with `img.decode()`.
 
