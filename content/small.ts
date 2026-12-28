@@ -66,7 +66,7 @@ export const floors:Record<number,Floor>={32:bercy,18:heath,30:montenmedio,29:po
 // The ring that courses with the number of a hall plus 100 were drawn for, where it has got its real size since.
 const before:Record<number,Floor>={8:{half:25,north:31,south:59,gate:-16}}
 // Of a line of six bars that ends so far up a ring: where it stands across it, or nothing if no ring was ever as long.
-export const laneOf=(north:number)=>{const f=[...Object.values(planned),...Object.values(before)].find(q=>Math.floor(q.north)===north);return f&&(f.lane??0)}
+export const laneOf=(north:number)=>{const f=[...Object.values(planned),...Object.values(before)].find(q=>barsUp(q)===north);return f&&(f.lane??0)}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field

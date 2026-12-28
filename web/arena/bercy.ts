@@ -14,7 +14,7 @@ import {hallScreen} from './real/screen'
 import {cable,gear,press,ramp,remote,speaker,steward,tv,type Put} from './real/ringside'
 import type {Built,Stage} from './real/stage'
 import {tribune,type Block,type P2} from './real/tribune'
-import {yard} from './real/yard'
+import {atHome,yard} from './real/yard'
 import type {Work} from './parts'
 import {arrows,banner,board,cloth,crest,letters,ribbon} from './bercy-signs'
 import {paint,settle} from './surfaces'
@@ -29,7 +29,8 @@ const back={right:40.2,left:-32.8,end:53.4,far:75.7,near:68.3}
 const ring8=(o:{right:number,left:number,end:number,r:number,l:number}):[number,number][]=>[[o.right,-(o.r-o.right)],[o.right,o.r-o.right],[o.r-o.end,o.end],[-(o.l-o.end),o.end],[o.left,o.l+o.left],[o.left,-(o.l+o.left)],[-(o.l-o.end),-o.end],[o.r-o.end,-o.end]]
 const last=ring8({right:back.right,left:back.left,end:back.end,r:back.far,l:back.near}).map(([X,W],i):[number,number]=>i===5?[X,W-3.9]:i===6?[X-3.9,W]:[X,W]),wall=ring8({right:52,left:-44.6,end:66,r:92.7,l:85.3})
 
-export const bercy={fair:null,whole:function*(s:Stage):Generator<undefined,Built,undefined>{
+export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,Built,undefined>{
+ const s=atHome(asked,32)
  const {root,low,rich}=s,b=new Body(),hall=group(root),r=rand(7121)
  hall.name='Hall in Bercy'
  // ---- The stands

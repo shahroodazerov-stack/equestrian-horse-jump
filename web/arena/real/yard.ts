@@ -1,7 +1,7 @@
 // A part of a real ring while it is built: one mesh for each quarter of it, so that what is behind
 // the camera is not drawn. Everything is given in metres of the world.
 import * as T from 'three'
-import type {Corner,Floor} from '../../../content/small'
+import {floorAt,type Corner,type Floor} from '../../../content/small'
 import type {Body,P3} from '../body'
 import {begin,type Work} from '../parts'
 import type {Open} from '../surfaces'
@@ -34,6 +34,9 @@ export function under(lids:readonly Lid[]):Open{
   return Math.max(.08,k)
  }
 }
+// A ride from before a ring had its real shape carries the old field of ninety by a hundred and twenty metres. The place is
+// built round its own rail all the same.
+export const atHome=<S extends {floor:Floor}>(s:S,site:number):S=>s.floor.outline?s:{...s,floor:floorAt(site)}
 // The corners of the rail, moved out by `by` metres, in the order of the outline.
 export function outlineOf(f:Floor,by:number):Corner[]{
  const o=f.outline??[[-f.half-1,f.south+1],[-f.half-1,-f.north-1],[f.half+1,-f.north-1],[f.half+1,f.south+1]] as const,n=o.length

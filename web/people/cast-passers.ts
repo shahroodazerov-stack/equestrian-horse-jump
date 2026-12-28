@@ -33,7 +33,7 @@ const people:Record<Who,Person>={
 // Where along the lane each of them is met and on which side they make room, -1 the left of whoever rides in, what he carries under
 // his arm, what is in the hand of the president and in hers, the colours of what they wear, and where the family stands at the rail.
 type Meets=readonly [x:number,side:1|-1]
-export type Ring={groom?:Meets,steward?:Meets,president?:Meets,under:()=>Thing,hand:'phone'|'list'|'cup',bucket?:number,open?:boolean,rail?:Spot,
+export type Ring={/* metres of the way in behind the gate, where it is a short one */long?:number,groom?:Meets,steward?:Meets,president?:Meets,under:()=>Thing,hand:'phone'|'list'|'cup',bucket?:number,open?:boolean,rail?:Spot,
  wears:Record<Who,readonly (readonly [from:number,to:number])[]>,dye?:readonly (readonly [number,number,number])[],rain:readonly [hers:number,his:number,umbrella:number]}
 // The colours in which they were painted.
 const jumper=0x2a4258,breeches=0x72675a,blazer=0x14412f,chinos=0x8d806a,suit=0x23262e
@@ -48,12 +48,12 @@ export const rings:Record<number,Ring>={
  4:{groom:[-24.0,1],steward:[-9.4,1],president:[-14.6,-1],under:()=>foldingChair(0x3a3430,0xa85a3a),hand:'phone',open:true,rail:{x:-12.6,z:-4.05},wears:{groom:[[jumper,0x66734f],[breeches,0xa59a84]],steward:[[blazer,0x566b80],[chinos,0xb0a48c]],president:[[suit,0x8c7d61]]},dye:[[.42,.36,.26],[.100,.140,.190],[.36,.080,.050]],rain:[0x4d5c43,0x22314a,0x20242c]},
  // Geneva: the way in from the warm-up is a black passage of fifteen metres. Nobody carries a chair through it,
  // and the family sits in the stand: there is no rail to lean on.
- 8:{groom:[-10.6,-1],president:[-6.6,1],under:board,hand:'cup',wears:{groom:[[jumper,0x8e2a26],[breeches,0x33363c]],steward:[[blazer,0x4c1a26],[chinos,0x4b4e55]],president:[[suit,0x5a5d63]]},dye:[[.060,.055,.060],[.34,.27,.17],[.045,.180,.120]],rain:[0,0,0]},
+ 8:{long:20,groom:[-10.6,-1],president:[-6.6,1],under:board,hand:'cup',wears:{groom:[[jumper,0x8e2a26],[breeches,0x33363c]],steward:[[blazer,0x4c1a26],[chinos,0x4b4e55]],president:[[suit,0x5a5d63]]},dye:[[.060,.055,.060],[.34,.27,.17],[.045,.180,.120]],rain:[0,0,0]},
  // New York
  21:{groom:[-22.8,-1],steward:[-15.6,1],president:[-10.2,-1],under:()=>director(),hand:'cup',bucket:0x26282b,open:true,rail:{x:-10.8,z:-3.92,own:.48},wears:{groom:[[jumper,0x767a80],[breeches,0x34465e]],steward:[[blazer,0x9c7a4e],[chinos,0x252d3d]],president:[[suit,0x25365a]]},dye:[[.055,.095,.200],[.29,.045,.050],[.40,.38,.33]],rain:[0x3a4b5c,0x2c3a31,0x16181c]}}
 // The hall in Bercy has the people of Paris. Its way in is a passage of nineteen metres between black curtains: no rail to lean
 // on, and no room for a man with a chair under his arm.
-rings[32]={...rings[5],groom:[-14.6,1],steward:undefined,rail:undefined}
+rings[32]={...rings[5],long:19,groom:[-14.6,1],steward:undefined,rail:undefined}
 export const sites=Object.keys(rings).map(Number)
 // Behind the rail on the left, where it bends to the gate.
 export const railing=rings[5].rail!

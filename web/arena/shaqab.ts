@@ -4,6 +4,7 @@
 // the roof is open over it. On the left it is low and stands on slanted pillars behind eight rows of seats; on the
 // right it is ten metres higher and lies on a house with three great windows. Heights and places were worked out from
 // photographs and a picture from the air: arenas/real/doha/venue.md. Metres of the game, z towards the gate.
+import {atHome} from './real/yard'
 import type {LampOf} from '../engine/render/lamps'
 import {group} from '../mesh'
 import {Body,type P3} from './body'
@@ -20,7 +21,8 @@ import {paint,settle} from './surfaces'
 const {PI,sin,cos}=Math
 const gate={x:-14.8,z:60.6,w:5.6,h:5.2},screen={x:-34.6,y:6.4,z:65.4,w:8.9,h:5,yaw:PI-.12}
 
-function* whole(s:Stage):Generator<undefined,Built,undefined>{
+function* whole(asked:Stage):Generator<undefined,Built,undefined>{
+ const s=atHome(asked,7)
  const {root,low}=s,b=new Body(),glow=new Glow(),arena=group(root);arena.name='Al Shaqab'
  const led=ledSheet([rail,cloth,wall,flags],{metres:24,gain:.8})
  yield

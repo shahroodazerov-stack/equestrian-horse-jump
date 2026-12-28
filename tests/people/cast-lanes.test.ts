@@ -6,7 +6,6 @@ import assert from 'node:assert/strict'
 import {wayIn} from '../../web/people/cast-lane'
 import {passersOf,rings,sites} from '../../web/people/cast-passers'
 import {three} from '../../web/people/cast-rail'
-import {floorAt} from '../../content/small'
 import {laneOf} from './lane-kit'
 
 const {cos,sin,hypot}=Math,only=process.argv.slice(2).map(Number),body=.22
@@ -15,7 +14,7 @@ for(const site of only.length?only:sites){
  const ring=rings[site],lane=laneOf(site),above=ring.open?laneOf(site,1.9,2.3):undefined,wrong=new Map<string,number>();let seen=0
  const ask=(what:string,x:number,z:number,r:number,t:number,where=lane)=>{seen++;const q=where.free(x,z,r);if(q){const k=`${what} at ${x.toFixed(1)}, ${z.toFixed(1)} in ${q}`;if(!wrong.has(k))wrong.set(k,t)}}
  for(const [from,pace,says] of [[-27.5,3.3,undefined],[-27.5,2.9,3.4],[-27.5,3.8,1.6],[-13.5,3.3,undefined]] as const){
-  if(-from>(floorAt(site).lane??99))continue
+  if(-from>(rings[site]?.long??99))continue
   const hers=wayIn({from,pace,side:1,says,place:{x:-.6,z:4.7,turn:0}}).hanneke(0)
   for(const p of passersOf({from,pace,hers:hers.x},ring))for(let t=0;t<9;t+=.2){
    const q=p.way(t),c=cos(q.turn),s=sin(q.turn),to=(f:number,r:number)=>[q.x+f*c+r*s,q.z-f*s+r*c] as const
