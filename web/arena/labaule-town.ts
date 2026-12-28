@@ -1,7 +1,7 @@
 // The houses that look over the canal at La Baule. They were built in one go in the seventies: white render
 // under steep slate with a line of red tiles on the ridge, a balcony on the upper floor behind shutters the colour
 // of wine, chimneys on the end walls and a garage squeezed in between. Their ground plan comes with the survey,
-// this is the side that shows between the trunks of the cypresses.
+// this is the side that shows between the trunks of the cypresses. The street over there lies a metre and a half above the lawn.
 import type {Body} from './body'
 import {courses,Face} from './joinery'
 import {paint} from './surfaces'
@@ -18,8 +18,8 @@ export function houses(b:Body,low:boolean,r:()=>number){
   for(const s of [-1,1]){const A=f.at(s*W/2,e,0),C=f.at(s*W/2,e,-D),T=f.at(s*W/2,top-.06,-D/2);s>0?b.tri(wall,A,C,T,f.way(0,1)):b.tri(wall,C,A,T,f.way(0,1))}
  }
  row.forEach(([x,z,yaw,W,floors],i)=>{
-  const f=new Face(b,x,-.2,z,yaw),wall=paint('render',[0xf3f0e7,0xeee8da,0xf5f3ec][i%3]),tiles=paint('brick',[0x5f6873,0x69717b,0x58616c][(i*2)%3]),D=8.8,e=floors===2?5.4:3.3,rise=(floors===2?5.3:4.6)+.5*(i%3)
-  f.box(wall,-W/2,W/2,0,e,-D,0,'');roof(f,W,e,rise,D,tiles,wall)
+  const f=new Face(b,x,1.35,z,yaw),wall=paint('render',[0xf3f0e7,0xeee8da,0xf5f3ec][i%3]),tiles=paint('brick',[0x5f6873,0x69717b,0x58616c][(i*2)%3]),D=8.8,e=floors===2?5.4:3.3,rise=(floors===2?3.6:3.3)+.35*(i%3)
+  f.box(wall,-W/2,W/2,-1.6,e,-D,0,'');roof(f,W,e,rise,D,tiles,wall)
   // A chimney on one end wall, two pots on it, and who has it an aerial beside.
   const c=i%2?W/2-.55:-W/2+.55;f.box(wall,c-.55,c+.55,e+rise-1.2,e+rise+.95,-D/2-.42,-D/2+.42,'b');if(!low){for(const d of [-.24,.24])f.box(ridge,c+d-.12,c+d+.12,e+rise+.95,e+rise+1.25,-D/2-.12,-D/2+.12,'b');if(i%3!==1){b.bar(paint('steel',0x9ea3a4),f.at(-c*.6,e+rise-.2,-D/2),f.at(-c*.6,e+rise+2.3,-D/2),.035,.035);for(const v of [1.6,1.9,2.2])b.bar(paint('steel',0x9ea3a4),f.at(-c*.6-.4,e+rise+v,-D/2),f.at(-c*.6+.4,e+rise+v,-D/2),.02,.02)}}
   // Window in the roof, a bit open on some.
@@ -33,6 +33,6 @@ export function houses(b:Body,low:boolean,r:()=>number){
    if(r()<.5)for(let q=0,n=low?2:9;q<n;q++){const a=u-w/2+w*q/n,c=u-w/2+w*(q+1)/n;b.quad(paint('canvas',q%2?0xf0ece0:0xc98a45),f.at(a,1.95,2.3),f.at(c,1.95,2.3),f.at(c,2.5,.05),f.at(a,2.5,.05),[1,0,0])}
   }else{shut(-W*.22,.15,1.9,2.15,r()<.6);shut(W*.24,1.0,1.1,1.15,r()<.5)}
   // The garage beside it, set back, with a roof of its own.
-  const g=f.turned(W/2+1.75,0,-1.6,0);g.box(wall,-1.75,1.75,0,2.3,-5.2,0,'l');roof(g,3.5,2.3,2.4,5.2,tiles,wall);g.box(paint('fibre',i%3?0xe9e6dc:0x86292c),-1.2,1.2,0,2.05,0,.04,'kb')
+  const g=f.turned(W/2+1.75,0,-1.6,0);g.box(wall,-1.75,1.75,-1.6,2.3,-5.2,0,'l');roof(g,3.5,2.3,2.4,5.2,tiles,wall);g.box(paint('fibre',i%3?0xe9e6dc:0x86292c),-1.2,1.2,0,2.05,0,.04,'kb')
  })
 }

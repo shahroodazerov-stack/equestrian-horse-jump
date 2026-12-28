@@ -10,6 +10,7 @@ import {Body,type P3} from './body'
 import {lorries} from './lorries'
 import {masts} from './real/masts'
 import type {Stage,Wall} from './real/stage'
+import {vehicles} from './real/vehicles'
 import {paint,settle} from './surfaces'
 
 const {PI,sin,cos,max,min,floor}=Math
@@ -19,10 +20,13 @@ const white=()=>paint('render',0xf1f0eb),steel=()=>paint('steel',0xdfe0dc),zinc=
 function judges(s:Stage,b:Body,q:Signs){
  const {low}=s,rooms=group(s.root),W=white(),D=dark(),F=steel(),glass=paint('glass',0x2c3a40),navy=paint('steel',0x16306e),x0=-5,x1=6.3,z0=65.2,z1=74,y1=3.86,rail=zinc()
  const front=(m:T.Material,a:number,c:number,h0:number,h1:number,z:number)=>b.quad(m,[a,h0,z],[c,h0,z],[c,h1,z],[a,h1,z],[1,0,0])
- q.print.quad([x1,-.05,z0],[x0,-.05,z0],[x0,y1,z0],[x1,y1,z0],q.face('house'))
+ // The print is cut out where the low windows sit. Laid over them it swallowed them from across the ring: a print is drawn a little
+ // nearer than it hangs.
+ const f=q.face('house'),cut=(a:number,c:number,h0:number,h1:number)=>q.print.poly([[a,h0,z0],[c,h0,z0],[c,h1,z0],[a,h1,z0]],([[a,h0],[c,h0],[c,h1],[a,h1]] as const).map(([x,y])=>[f[0]+(f[2]-f[0])*(x1-x)/(x1-x0),f[1]+(f[3]-f[1])*(y+.05)/(y1+.05)] as [number,number]))
+ cut(x1,x0,-.05,2.24);cut(x1,x0,3.2,y1);cut(x1,6.08,2.24,3.2);cut(2.6,2.3,2.24,3.2);cut(-1.22,x0,2.24,3.2)
  b.quad(W,[x0,-.05,z0],[x0,-.05,z1],[x0,y1,z1],[x0,y1,z0]);b.quad(W,[x0,-.05,z1],[x1,-.05,z1],[x1,6.9,z1],[x0,6.9,z1]);b.quad(W,[x1,-.05,67.3],[x1,-.05,z0],[x1,y1,z0],[x1,y1,67.3])
  // The low strip of windows: two and two, sliding frames.
- for(const [a,c] of [[6.05,2.62],[2.28,-1.2]] as const){front(D,a+.05,c-.05,2.3,3.14,z0-.012);for(const i of [0,1]){const u=a+(c-a)*i/2,v=a+(c-a)*(i+1)/2;b.hue=i?[.8,.85,.85]:[1.15,1.15,1.1];room(rooms,i?0x2c3a40:0x43525a,(u+v)/2,2.72,z0-.035,u-v-.12,.70,.02);rooms.children[rooms.children.length-1].rotation.y=PI;b.hue=undefined;b.bar(F,[v,2.3,z0-.04],[v,3.14,z0-.04],.07,.05,false)}for(const y of [2.31,3.13])b.bar(F,[a+.05,y,z0-.04],[c-.05,y,z0-.04],.07,.06,false);b.bar(F,[a+.02,2.3,z0-.04],[a+.02,3.14,z0-.04],.07,.05,false)}
+ for(const [a,c] of [[6.05,2.62],[2.28,-1.2]] as const){front(D,a+.05,c-.05,2.22,3.22,z0+.16);for(const i of [0,1]){const u=a+(c-a)*i/2,v=a+(c-a)*(i+1)/2;b.hue=i?[.8,.85,.85]:[1.15,1.15,1.1];room(rooms,i?0x2c3a40:0x43525a,(u+v)/2,2.72,z0-.035,u-v-.12,.70,.02);rooms.children[rooms.children.length-1].rotation.y=PI;b.hue=undefined;b.bar(F,[v,2.3,z0-.04],[v,3.14,z0-.04],.07,.05,false)}for(const y of [2.31,3.13])b.bar(F,[a+.05,y,z0-.04],[c-.05,y,z0-.04],.07,.06,false);b.bar(F,[a+.02,2.3,z0-.04],[a+.02,3.14,z0-.04],.07,.05,false)}
  // ---- the glass front. o: how far it stands out over the lawn at a height
  const X0=-5.75,X1=6.02,n=6,o=(y:number)=>z0-.38-.26*(y-y1),P=(x:number,y:number,e=0):P3=>[x,y,o(y)-e],pane=(m:T.Material,a:number,c:number,h0:number,h1:number,e=0)=>b.quad(m,P(a,h0,e),P(c,h0,e),P(c,h1,e),P(a,h1,e),[1,0,0])
  b.quad(paint('render',0xcfcdc5),[X1,y1,o(y1)],[X1,y1,z0],[X0,y1,z0],[X0,y1,o(y1)]);pane(F,X1,X0,y1,6.86)
@@ -38,7 +42,7 @@ function judges(s:Stage,b:Body,q:Signs){
  b.quad(paint('sheet',0xe5e4dd),[X0,6.88,z1],[X1,6.88,z1],[X1,6.94,70.4],[X0,6.94,70.4]);b.slab(paint('sheet',0xb9bcba),0,7.12,72.2,2.3,.42,2.6,'b');b.slab(zinc(),4.4,7.2,72.4,.9,.62,.8,'b');b.pipe(zinc(),[[-4.8,6.9,71],[-4.8,9.2,71]],.03,low?3:5);b.pipe(zinc(),[[-4.8,8.6,70.5],[-4.8,8.6,71.5]],.012,3)
  // ---- the side with the stairs: a wing a storey and a half high with a balcony, a landing, eight steps to the yard
  const X2=8.7,X3=7.55,Z=67.3,ZB=69.4;b.quad(W,[X2,-.05,Z],[x1,-.05,Z],[x1,4.62,Z],[X2,4.62,Z]);b.quad(W,[X2,-.05,ZB],[X2,-.05,Z],[X2,4.62,Z],[X2,4.62,ZB]);b.quad(W,[X3,4.62,Z],[X1,4.62,Z],[X1,6.9,Z],[X3,6.9,Z]);b.quad(W,[X3,4.62,ZB],[X3,4.62,Z],[X3,6.9,Z],[X3,6.9,ZB]);b.quad(W,[X1,4.62,ZB],[X3,4.62,ZB],[X3,6.9,ZB],[X1,6.9,ZB]);b.quad(W,[x1,-.05,z1],[x1,-.05,ZB],[x1,y1,ZB],[x1,y1,z1]);b.quad(paint('concrete',0xb9b2a2),[X3,4.63,ZB],[X2,4.63,ZB],[X2,4.63,Z],[X3,4.63,Z]);b.quad(W,[x1,-.05,ZB],[X2,-.05,ZB],[X2,4.62,ZB],[x1,4.62,ZB]);b.quad(paint('sheet',0xe5e4dd),[X1,6.91,ZB],[X3,6.91,ZB],[X3,6.91,Z],[X1,6.91,Z])
- const win=(a:number,c:number,h0:number,h1:number,z=Z)=>{front(F,a+.05,c-.05,h0-.05,h1+.05,z-.012);const w=(a+c)/2;front(glass,a,w+.03,h0,h1,z-.03);front(glass,w-.03,c,h0,h1,z-.03);b.slab(paint('concrete',0xd8d5cb),w,h0-.09,z-.07,a-c+.2,.05,.16,'')};win(7.36,6.5,5.5,6.35);win(8.5,7.6,2.25,3.15);win(7.36,6.72,2.25,3.05)
+ const win=(a:number,c:number,h0:number,h1:number,z=Z)=>{front(F,a+.05,c-.05,h0-.05,h1+.05,z-.05);const w=(a+c)/2;front(glass,a,w+.03,h0,h1,z-.10);front(glass,w-.03,c,h0,h1,z-.10);b.slab(paint('concrete',0xd8d5cb),w,h0-.09,z-.07,a-c+.2,.05,.16,'')};win(7.36,6.5,5.5,6.35);win(8.5,7.6,2.25,3.15);win(7.36,6.72,2.25,3.05)
  for(const [z,e] of [[65.75,66.95]] as const){b.quad(F,[x1+.012,2.2,e+.05],[x1+.012,2.2,z-.05],[x1+.012,3.2,z-.05],[x1+.012,3.2,e+.05]);for(const [u,v] of [[e,(z+e)/2+.03],[(z+e)/2-.03,z]] as const)b.quad(glass,[x1+.03,2.25,u],[x1+.03,2.25,v],[x1+.03,3.15,v],[x1+.03,3.15,u])}
  b.slab(paint('steel',0x3a4348),8.0,1.05+1.03,Z-.02,.92,2.05,.05,'k');for(const [x,y,z] of [[8,3.5,Z-.12],[6.9,3.35,Z-.12],[x1+.1,3.5,66.3]] as const)b.slab(paint('steel',0x2a2c2e),x,y,z,.16,.12,.2,'')
  b.quad(paint('concrete',0xd9d5c9),[x1,1.02,Z],[9.3,1.02,Z],[9.3,1.02,65.3],[x1,1.02,65.3]);b.quad(W,[9.3,-.05,65.3],[x1,-.05,65.3],[x1,1.02,65.3],[9.3,1.02,65.3]);b.quad(W,[9.3,-.05,Z],[9.3,-.05,65.3],[9.3,1.02,65.3],[9.3,1.02,Z]);b.quad(W,[X2,-.05,Z],[9.3,-.05,Z],[9.3,1.02,Z],[X2,1.02,Z])
@@ -83,21 +87,12 @@ function arch(b:Body,q:Signs,low:boolean){
   const m=paint('canvas',0x1a2d60);b.quad(m,at(t0,0,d/2),at(t1,0,d/2),at(t1,0,-d/2),at(t0,0,-d/2));b.quad(m,at(t0,w,-d/2),at(t1,w,-d/2),at(t1,w,d/2),at(t0,w,d/2))}
  for(const k of [0,1]){const p=at(k,w/2,0);b.slab(paint('steel',0x2a2e33),p[0],.05,p[2],.9,.1,1.5,'b');for(const o of [-.45,.45])b.slab(paint('concrete',0x9d978b),p[0]+(k?.12:-.12),.2,p[2]+o,.4,.22,.34,'b')}
 }
-// ---------------------------------------------------------------- poles, tents, a jeep
+// ---------------------------------------------------------------- poles, tents
 // A flag that the north wind of July holds out: cloth with a print, or three plain colours.
 function flag(b:Body,q:Signs|undefined,x:number,y:number,z:number,h:number,w:number,t:number,way:number,k:string|readonly number[],low:boolean,seed:number){
  b.pipe(paint('zinc',0xdadddc),[[x,y,z],[x,y+h,z]],.045,low?4:6,.03);b.turn(paint('zinc',0xdadddc),x,z,[[.05,y+h],[.05,y+h+.07],[0,y+h+.1]],5)
  const n=low?3:9,at=(u:number,v:number):P3=>{const a=way+.35*sin(u*4+seed)*u,l=w*u*(.93+.03*sin(seed));return [x+l*sin(a),y+h-.1-t*v-w*(.16+.12*hash(seed,2))*u*u-.05*sin(u*7+seed+v),z+l*cos(a)+.07*sin(u*9+seed)]}
  for(let i=0;i<n;i++){const A=at(i/n,1),B=at((i+1)/n,1),C=at((i+1)/n,0),D=at(i/n,0);if(typeof k==='string'){const f=q!.face(k);q!.print.quad(A,B,C,D,f,[i/n,(i+1)/n]);q!.print.quad(B,A,D,C,[f[2],f[1],f[0],f[3]],[1-(i+1)/n,1-i/n])}else b.leaf(paint('canvas',k[min(k.length-1,floor((i+.5)/n*k.length))]),A,B,C,D)}
-}
-function jeep(b:Body,x:number,z:number,yaw:number,low:boolean){
- const c=cos(yaw),n=sin(yaw),at=(u:number,y:number,v:number):P3=>[x+u*c+v*n,y,z-u*n+v*c],coat=paint('steel',0x17191c),glass=paint('glass',0x2b363c),grey=paint('fibre',0x4a4d4f),w=.88
- // Side line of the body and of the cabin, nose at +u.
- const body:[number,number][]=[[-2.12,.52],[2.1,.52],[2.14,.95],[2.04,1.08],[.82,1.16],[-2.1,1.18]],top:[number,number][]=[[.82,1.15],[.2,1.68],[-1.95,1.7],[-2.1,1.17]]
- for(const [l,k,m] of [[body,w,coat],[top,w-.1,coat]] as const){for(let i=0;i<l.length;i++){const p=l[i],q=l[(i+1)%l.length];b.quad(m,at(p[0],p[1],k),at(p[0],p[1],-k),at(q[0],q[1],-k),at(q[0],q[1],k))}for(const e of [1,-1])for(let i=1;i<l.length-1;i++){const P=[l[0],l[i],l[i+1]].map(o=>at(o[0],o[1],e*k)) as [P3,P3,P3];e>0?b.tri(m,P[0],P[1],P[2]):b.tri(m,P[0],P[2],P[1])}}
- for(const e of [1,-1]){const o=e*(w-.085),f=(m:T.Material,p:readonly (readonly [number,number])[],k=o)=>{const P=p.map(v=>at(v[0],v[1],k)) as [P3,P3,P3,P3];e>0?b.quad(m,P[0],P[1],P[2],P[3]):b.quad(m,P[1],P[0],P[3],P[2])};f(glass,[[-.5,1.22],[.62,1.22],[.18,1.6],[-.5,1.62]]);f(glass,[[-1.35,1.22],[-.58,1.22],[-.58,1.62],[-1.35,1.62]]);f(glass,[[-1.98,1.24],[-1.43,1.22],[-1.43,1.62],[-1.88,1.62]]);f(grey,[[-2.12,.52],[2.12,.52],[2.12,.72],[-2.12,.72]],e*(w+.012));f(paint('fibre',0xe9e9e4),[[-.35,.8],[.42,.8],[.42,1.06],[-.35,1.06]],e*(w+.01))
-  for(const u of [-1.35,1.32]){b.pipe(paint('fibre',0x17181a),[at(u,.36,e*.62),at(u,.36,e*(w+.02))],.36,low?8:14,.36,true);b.pipe(zinc(),[at(u,.36,e*(w-.05)),at(u,.36,e*(w+.03))],.21,low?6:10,.19,true)}b.slab(coat,...at(.72,1.22,e*(w+.09)),.14,.16,.2,'')}
- b.quad(glass,at(.79,1.2,w-.18),at(.79,1.2,-w+.18),at(.24,1.65,-w+.2),at(.24,1.65,w-.2));b.quad(glass,at(-2.1,1.24,-w+.18),at(-2.1,1.24,w-.18),at(-1.98,1.62,w-.2),at(-1.98,1.62,-w+.2));for(const v of [-.62,.62]){b.slab(paint('fibre',0xe5e6e0),...at(2.13,.86,v),.06,.16,.2,'');b.slab(paint('fibre',0x8f1f1c),...at(-2.12,.98,v),.05,.26,.12,'')}b.bar(grey,at(2.18,.58,-w),at(2.18,.58,w),.16,.2);b.bar(grey,at(-2.2,.58,-w),at(-2.2,.58,w),.16,.2);if(!low)for(const v of [-.55,.55])b.bar(grey,at(-1.8,1.76,v),at(0,1.74,v),.04,.05)
 }
 // A box for two horses on one axle, white sheet over a frame, the ramp up. The ambulance of the ring has a cross on it.
 function horsebox(b:Body,x:number,z:number,y:number,yaw:number,mark:number,low:boolean){
@@ -130,7 +125,7 @@ function second(b:Body,low:boolean){
 }
 // The hall for the vet checks and winter shows: panels of a brick orange between grey ones, a low vault of sheet with ribs.
 function hall(b:Body,low:boolean){
- const x0=-51,x1=31,z0=153,z1=214,h=8.2,grey=paint('sheet',0xb9b2a8),clay=paint('sheet',0xc27a4a),roof=paint('sheet',0xe4e2d6),n=low?8:27,rise=(z:number)=>h+.3+3.1*sin(PI*(z-z0)/(z1-z0))
+ const x0=-51,x1=31,z0=153,z1=214,h=8.2,grey=paint('sheet',0xb9b2a8),clay=paint('sheet',0xc27a4a),roof=paint('sheet',0xc4c1b3),n=low?8:27,rise=(z:number)=>h+.3+3.1*sin(PI*(z-z0)/(z1-z0))
  for(let i=0;i<n;i++){const a=x1-(x1-x0)*i/n,c=x1-(x1-x0)*(i+1)/n,g=.93+.12*hash(i,2);b.hue=[g,g,g];b.quad(i%9===4||i%9===5?paint('glass',0x4c565a):grey,[a,-1,z0],[c,-1,z0],[c,h,z0],[a,h,z0],[0,1,0]);b.hue=undefined}for(const [a,c] of [[26,15.5],[-6,-16.5],[-27,-37]] as const)b.quad(clay,[a,4.6,z0-.05],[c,4.6,z0-.05],[c,h-1.6,z0-.05],[a,h-1.6,z0-.05],[0,1,0])
  for(const [x,e] of [[x0,-1],[x1,1]] as const){const k=low?4:10;for(let i=0;i<k;i++){const a=z0+(z1-z0)*i/k,c=z0+(z1-z0)*(i+1)/k,P:[P3,P3,P3,P3]=[[x,-1,c],[x,-1,a],[x,rise(a),a],[x,rise(c),c]];e>0?b.quad(clay,...P,[0,1,0]):b.quad(clay,P[1],P[0],P[3],P[2],[0,1,0])}}
  const k=low?4:9;for(let i=0;i<k;i++){const a=z0-1+(z1-z0+2)*i/k,c=z0-1+(z1-z0+2)*(i+1)/k,y=(z:number)=>rise(max(z0,min(z1,z)));b.quad(roof,[x0-.6,y(c),c],[x1+.6,y(c),c],[x1+.6,y(a),a],[x0-.6,y(a),a],[1,0,0])}b.bar(paint('sheet',0xefece0),[x0-.6,h+.12,z0-1],[x1+.6,h+.12,z0-1],.3,.5);if(!low)for(let i=0;i<41;i++){const x=x0+2*i+1;b.bar(roof,[x,h+.42,z0-1],[x,rise(z0+15)+.08,z0+15],.1,.16,false)}
@@ -148,7 +143,8 @@ export function yard(s:Stage,q:Signs){
  q.one([24.6,.9,66.6],[20.9,.9,66.5],2.5,'list');q.one([23.8,.3,65.4],[20.1,.3,65.4],.62,'navy');for(const x of [24.6,20.9])b.bar(steel(),[x,0,66.7],[x,3.4,66.7],.08,.08);b.quad(steel(),[20.9,.9,66.68],[24.6,.9,66.68],[24.6,3.4,66.68],[20.9,3.4,66.68])
  {const m=paint('timber',0x8f6a48),l=[[30.6,71.2],[27.9,71],[25.2,70.9],[22.6,71.1],[20,70.9],[17.4,71],[14.6,70.8],[11.9,71]] as const;for(const [i,p] of l.entries()){const g=.85+.3*hash(i,4);b.hue=[g,g,g];b.bar(m,[p[0],-.05,p[1]],[p[0],1.12,p[1]],.13,.13);const n=l[i+1];if(n)for(const y of [.55,1.02])b.bar(m,[p[0],y,p[1]-.08],[n[0],y+.03*(hash(i,y)-.5),n[1]-.08],.045,.13)}b.hue=undefined}
  lorries(s.root,s.site,low,[{make:'coach',x:29.4,z:96,yaw:PI/2+.05,paint:0xe5e4de,band:0x24407c},{make:'van',x:-54.8,y:4.75,z:84.4,yaw:.4,paint:0xe6e6e1,band:0x8b8f93},{make:'van',x:-24.6,z:77.4,yaw:PI-.12,paint:0xdddcd4,band:0xdddcd4},{make:'continental',x:-79.5,y:4.75,z:-34,yaw:PI/2+.08,paint:0xe3e4e1,band:0x2d3d63}],false)
- jeep(b,8.4,77,-.1+PI,low);horsebox(b,13.2,77.4,0,.05,0x2d5794,low);horsebox(b,-80.6,-12.4,4.75,PI/2-.1,0x7b2f2b,low);horsebox(b,28.6,88.6,0,PI/2+.3,0x51606a,low)
+
+ vehicles(s.sc,[{kind:'Offroad',x:8.4,z:77,yaw:-.1+PI*1.5,paint:0x14171c,dust:.12}],{low});horsebox(b,13.2,77.4,0,.05,0x2d5794,low);horsebox(b,-80.6,-12.4,4.75,PI/2-.1,0x7b2f2b,low);horsebox(b,28.6,88.6,0,PI/2+.3,0x51606a,low)
  // The lorry that brought the stage, on the corner of the square: only its side shows over the bank.
  {const x=-55,z=77.4,y=4.72,m=paint('fibre',0x6d7074);b.slab(m,x,y+2.35,z,9.4,2.7,2.5,'b');q.one([x+4.4,y+1.55,z-1.27],[x-4.4,y+1.55,z-1.27],1.75,'stage');b.slab(paint('steel',0x2b2d2f),x,y+.8,z,9.2,.3,1.2,'');for(const u of [-3.6,-2.5,3.4])for(const e of [-1,1])b.pipe(paint('fibre',0x18191b),[[x+u,y+.5,z+e*.8],[x+u,y+.5,z+e*1.2]],.5,low?8:12,.5,true)}
  // ---- flags at the gate, the national one a good deal higher than the two of the show

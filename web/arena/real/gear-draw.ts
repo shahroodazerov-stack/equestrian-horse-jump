@@ -7,6 +7,8 @@ import {fern as houseFern} from '../fence-plants'
 import type {Design} from '../fence-style'
 import {planOf} from '../ring-plan'
 import {Craft,M,painted,type Mat,type P2} from '../fences-craft'
+import {londonForms} from '../london-forms'
+import {stockholmForms} from '../stockholm-forms'
 import {palexpoForms} from '../palexpo-forms'
 import {shaqabForms} from '../shaqab-forms'
 import {figure} from '../numbers'
@@ -15,7 +17,7 @@ import {Leaves} from '../planters-leaves'
 import {plate,print,type Forms} from './forms'
 import type {Gear,Piece} from './show-fences'
 
-const drawn:Record<number,Forms>={7:shaqabForms,8:palexpoForms}
+const drawn:Record<number,Forms>={7:shaqabForms,8:palexpoForms,9:londonForms,15:stockholmForms}
 
 const {PI,cos,sin,max,min}=Math
 const steel=painted(0x1b1c1e,{rough:.55,wear:.05}),white=0xf4f2ec
@@ -98,12 +100,12 @@ export function tripod(k:Craft,x:number,z:number,h:number,yaw:number){
  k.in(x,0,z,()=>{for(let i=0;i<3;i++){const a=i*2.09+.3;k.rod(steel,[.16*cos(a),0,.16*sin(a)],[0,h-.06,0],.007,.009,4)}k.box(steel,0,h,0,.05,.07,.11);k.rod(steel,[0,h,.05],[0,h,.12],.022,.026,6)},{ry:yaw})
 }
 export function gearNumber(k:Craft,g:Gear,label:string,x:number,z:number,ry=0){
- k.in(x,0,z,()=>{
+ const s_=g.number.tall??1;k.in(x,0,z,()=>{
   const b=painted(g.number.block,{wear:.2}),h=.34,a=.155,c=.105,d=.085,e=.05
   const v=[[-a,0,d],[a,0,d],[c,h,e],[-c,h,e],[a,0,-d],[-a,0,-d],[-c,h,-e],[c,h,-e]],quad=(...i:number[])=>{const p=i.map(n=>new T.Vector3(...v[n] as [number,number,number])),n=p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0])).normalize();k.raw(b,p.flatMap(q=>[q.x,q.y,q.z]),p.flatMap(()=>[n.x,n.y,n.z]),[0,1,2,0,2,3])}
   quad(0,1,2,3);quad(4,5,6,7);quad(1,4,7,2);quad(5,0,3,6);quad(3,2,7,6)
   const t=label.replace(' • wide','+');for(const s of [0,PI])k.in(0,0,0,()=>k.in(0,h*.50,(d+e)/2,()=>figure(k,t,painted(g.number.ink,{wear:.05}),0,0,.001,t.length>1?.19:.15,.20,.003),{rx:-Math.atan2(d-e,h)}),{ry:s})
- },{ry})
+ },{ry,s:s_})
 }
 export type Part={s:Sketch,which?:number,side:number}
 // What fills it below its poles.

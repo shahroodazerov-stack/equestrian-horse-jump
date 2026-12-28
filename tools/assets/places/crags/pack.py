@@ -4,7 +4,7 @@ import numpy as np,json
 B=np.array
 for lod in (0,1):
     z=np.load(WORK+f'out{lod}.npz');V,N,F=z['V'],z['N'],z['F'];o=open(WORK+f'raw{lod}.bin','wb');head=[]
-    groups=[[0,1],[2,5,6],[3,4],[7]]
+    groups=[[0,1],[2,5,6,7],[3,4],[8]]
     part=z['part']
     for g in groups:
         f=F[np.isin(part,g)];u,i=np.unique(f,return_inverse=True);i=i.reshape(f.shape).astype('u4');v=V[u];p=np.stack([v[:,0],v[:,2],-v[:,1]],-1);n=N[u];n=np.stack([n[:,0],n[:,2],-n[:,1]],-1)

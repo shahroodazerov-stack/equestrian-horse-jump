@@ -1,11 +1,9 @@
 // What stands at the great fence of each place (fence-giants.ts says which one that is).
 import type {Job} from './fences-parts'
-import {cups,teapot} from './fence-giants-london'
 import {bows,head,quarters} from './fence-giants-paris'
 // Both hands are drawn outwards like every wing. `floor` lies between the uprights, behind the
 // ground pole. `filler` takes the place of what else would stand there and is as high as that.
 export type Giant={right:(j:Job)=>void,left:(j:Job)=>void,floor?:(j:Job)=>void,filler?:(j:Job)=>void}
 export const giants:Partial<Record<number,Giant>>={
  5:{right:head,left:quarters,floor:bows},
- 9:{right:teapot,left:cups},
 }

@@ -79,6 +79,12 @@ const bercy:Floor={close:true,...drawn(-13.4,[[-17.2,60],[-18.5,57.6],[-18.5,-6]
 const palexpo:Floor={close:true,...drawn(22.6,[[-21,60],[-27.5,53.4],[-27.5,-24.8],[-25.6,-27.4],[-18,-35],[17.8,-35],[25.4,-27.2],[27.5,-25.2],[27.5,57.2],[25.6,60]]),lane:14.5,
  stands:[[-1.9,-7.6,6.2],[2.8,-13.8,2.1],[-1.1,-14.1,1.9],[5,-7.8,1.7],[3.6,-3.3,1.7],[-1.9,-.4,2.1],[-7.8,-11.2,1.9],[-9.1,-8,1.5],[-8.9,-4.1,1.8],[5.4,-5,.9],
   [-2,-20.4,1.1],[-5,-19.2,1.6],[-9.4,-18.2,1.3],[-1.6,-17.3,1.6],[-4.8,-16.3,1.9],[-8.2,-15.2,1.9]]}
+// The South Grounds of the Royal Hospital in Chelsea, measured in a picture from the air of the show week in August: 78 by 47 m
+// of sand with square corners. The horses come in at the right end of the short side, past the judges.
+const southGrounds:Floor={close:true,...drawn(15.9,[[-23.65,60],[-23.65,-18.3],[23.65,-18.3],[23.65,60]])}
+// Stockholm, off the plans of the course builder for June 2022: 79 m from side to side and 65 from the long tent to the top of the
+// bow, which follows the bend of the old running track. The riders come in at the right corner, between the tent and the wall with the picture.
+const olympia:Floor={close:true,...drawn(36.6,[[-39.5,60],[-39.5,16.5],[-38.5,11.8],[-35.6,7.3],[-30.9,3.2],[-24.6,-.2],[-17.1,-2.7],[-8.8,-4.3],[0,-4.8],[8.8,-4.3],[17.1,-2.7],[24.6,-.2],[30.9,3.2],[35.6,7.3],[38.5,11.8],[39.5,16.5],[39.5,60]])}
 // Doha, off the plans of the course builder for February 2026: 80 by 120 m in the open. The horses come in at the short
 // side, left of its middle. The two ponds in the corners, two beds and the cars in the other corners stay all week,
 // and so does the low stage for the winners in front of the seats of the judges.
@@ -122,7 +128,7 @@ export const floors:Record<number,Floor>={0:markopoulo,
  26:{half:39,north:59,south:59,gate:-30},
  // The village at AlUla: 45 by 120 m between boards as high as a rider's knee in the saddle. The horses come in from the wing on the left.
  27:{half:21.3,north:59,south:59,gate:-12},
- 1:hauptstadion,2:spruceMeadows,3:ballsbridge,4:siena,10:allEngland,11:etoile,12:ecuries,13:francoisAndre,14:kleinFlottbek,16:gruendenmoos,17:kralingseBos,32:bercy,18:heath,30:montenmedio,29:possolo,31:olimpica,6:quay,28:epi,5:{half:22,north:41,south:59,gate:-13},8:palexpo,7:alshaqab,19:wellington,20:miami,21:newyork,22:mexico,23:rio}
+ 1:hauptstadion,2:spruceMeadows,3:ballsbridge,4:siena,10:allEngland,11:etoile,12:ecuries,13:francoisAndre,14:kleinFlottbek,16:gruendenmoos,17:kralingseBos,32:bercy,18:heath,30:montenmedio,29:possolo,31:olimpica,6:quay,28:epi,9:southGrounds,15:olympia,5:{half:22,north:41,south:59,gate:-13},8:palexpo,7:alshaqab,19:wellington,20:miami,21:newyork,22:mexico,23:rio}
 // The ring that courses with the number of a hall plus 100 were drawn for, where it has got its real size since.
 const before:Record<number,Floor>={8:{half:25,north:31,south:59,gate:-16}}
 // Of a line of six bars that ends so far up a ring: where it stands across it, or nothing if no ring was ever as long.
@@ -161,7 +167,7 @@ export const standing:Record<number,readonly (readonly [x:number,z:number,r:numb
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it. The lawn of Falsterbo has its corners cut off: the courses of today stay clear of them, the first ones did not.
-const elsewhere:Record<number,number>={0:12,24:12,25:12,26:12,27:12,17:12,2:1,3:1,4:1,10:1,11:1,13:1,14:1,16:1,18:26,29:26,30:26,31:26,5:12,7:15,6:26,8:15,32:5,28:26,19:12,20:12,21:12,22:12,23:12},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={9:12,15:12,0:12,24:12,25:12,26:12,27:12,17:12,2:1,3:1,4:1,10:1,11:1,13:1,14:1,16:1,18:26,29:26,30:26,31:26,5:12,7:12,6:26,8:12,32:5,28:26,19:12,20:12,21:12,22:12,23:12},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)&&!(at.site===18&&/^[a-z]+1\d\d(?!\d)/.test(c.id))?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c

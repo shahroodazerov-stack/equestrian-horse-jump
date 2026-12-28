@@ -1,11 +1,11 @@
 // Monaco, Port Hercule: the ring of the summer show as it stands on the lower quay between the water
 // and the road under the boulevard. Measured in aerial pictures and in those the show took from the
 // air; docs/venues/monaco.md has the sizes. x runs from the water to the town, -z to the Rascasse.
-import type {Corner} from '../../content/small'
+import {inside,type Corner} from '../../content/small'
 import type {Plant} from '../groves'
 import {barrier,facing,leafy,lorry} from './real/bits'
 import {boats,moor,type Berth} from './real/boats'
-import {atFoot,bankWoods,carve,crown,palace,palaceLit,rim,town} from './real/condamine'
+import {atFoot,avenue,bankWoods,carve,crown,palace,palaceLit,rim,town,viaduct} from './real/condamine'
 import {clock,fill,sans,sign,word} from './real/craft'
 import {hedgerow,type Hedge} from '../nature/hedge-face'
 import {curtain,deck,dining,hall,handrail,lattice,pagoda,parasol,pickets,pvc,stairs} from './real/marquee'
@@ -14,7 +14,7 @@ import {litRoof} from './real/uplight'
 import {flags,lampBar,lenses,scaffoldStand,screenFrame,tower,truss,type Lens} from './real/truss'
 import {aside,atHome,flat,outlineOf,under,yard,type Lid,slabs} from './real/yard'
 import {backstage,cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
-import type {Stage} from './real/stage'
+import {today,type Stage} from './real/stage'
 import {lamp} from '../bulbs'
 import type {Body,P3} from './body'
 import {herd,schooling} from './far-end'
@@ -45,7 +45,10 @@ function ground(k:Work,s:Stage){
  slabs(b,asphalt(),[...right,[27.8,92],...[...wall].reverse(),[6,-26],[-1.4,-35],left[7]],-.008,{w:3.3,d:6.4,yaw:.30,tone:(i,j,x,z)=>{const t=.92+.10*lot([i,1,1])+.05*sin(z*.21+i)+(lot([i,j,2])<.10?-.22:0);return grey(t)}})
  // Slabs of the quay meet in joints. The red carpet of the show lies along the water, taped down in lengths.
  const C=paint('canvas',carpet)
- for(let i=1;i<9;i++){const [a,c]=[water[i-1],water[i]],{f,L}=facing(b,a,c),n=max(1,round(L/4));for(let j=0;j<n;j++)washed(b,grey(.88+.14*lot([i,j,3])),()=>f.b.quad(C,f.at(L*j/n,.012,-1.2-.05*lot([j,i,1])),f.at(L*(j+1)/n,.012,-1.2-.05*lot([j,i,2])),f.at(L*(j+1)/n,.012,-5.6),f.at(L*j/n,.012,-5.6)))}
+ for(let i=1;i<9;i++){const [a,c]=[water[i-1],water[i]],{f,L}=facing(b,a,c),n=max(1,round(L/2))
+  // It stops at the back of the boards, what is before them is sand.
+  const edge=(u:number)=>{let o=-5.6;while(o<-1.3){const p=f.at(u,0,o);if(inside(s.floor,p[0],p[2])<-.3)break;o+=.08}return min(o,-1.25)}
+  for(let j=0;j<n;j++){const u=L*j/n,v=L*(j+1)/n,p=edge(u),q=edge(v);if(p>-1.4||q>-1.4)continue;washed(b,grey(.88+.14*lot([i,j>>1,3])),()=>f.b.quad(C,f.at(u,.012,-1.2-.05*lot([j,i,1])),f.at(v,.012,-1.2-.05*lot([j,i,2])),f.at(v,.012,q),f.at(u,.012,p)))}}
  // The wall down to the water with its stone edge, bollards and rubber.
  for(let i=1;i<water.length;i++){const {f,L}=facing(b,water[i],water[i-1]),n=max(1,round(L/6))
   f.box(concrete(),0,L,sea-1.5,-.16,-.5,0,'kb');f.box(paint('stone',0xd6d0c2),0,L,-.18,.05,-.75,.06,'kb');washed(b,[.42,.46,.40],()=>f.b.quad(concrete(),f.at(0,sea-.2,.012),f.at(L,sea-.2,.012),f.at(L,sea+.34,.012),f.at(0,sea+.34,.012)))
@@ -301,11 +304,11 @@ function* whole(asked:Stage){
  const end=yard(s,4,open);house(end.k,s);jury(end.k,s,lens);lookout(end.k);end.end();yield
  const gate=yard(s,5,open);pavilion(gate.k,s);corner(gate.k,lens);gate.end();yield
  const high=yard(s,6,open);deckOver(high.k);patrons(high.k,s,lens);cornerStand(high.k);for(const [x,z,c,d] of [[24.4,-20.5,0x5f6b70,0x2c4a44],[27.6,-21.6,0x9aa2a5,0x9aa2a5],[31,-22.6,0xe4e5e2,0x27364f]] as const)lorry(high.k,x,up,z,-.30,c,d);high.end();yield
- const side=yard(s,9,open),G:Put[]=[];atWork(side.k,s,G);side.end();gear(s,G);yield
- const far=yard(s,7);bend(far.k,s);pontoons(far.k);palace(far.k,s);if(s.night)palaceLit(s);const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);yield
+ const side=yard(s,9,open),G:Put[]=[];if(today(asked))atWork(side.k,s,G);side.end();gear(s,G);yield
+ const far=yard(s,7);bend(far.k,s);pontoons(far.k);palace(far.k,s);viaduct(far.k);if(s.night)palaceLit(s);const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);yield
  boats(s,fleet(),sea,{far:80});lenses(s,lens);yield
  const b=yard(s,8),f=s.floor,a=along(f,1.5,60),c=along(f,-24.2,-8),e=along(f,-1.5,-17),g=along(f,26.8,60);ribbon(s,b.k.b,f,{panels:marks(s),glow:s.night?1.5:s.evening?.75:.35,runs:[{from:a,to:c,show:[0,1,2,1]},{from:c,to:e,show:[2,0,1],start:0},{from:e,to:g,show:[4,3,5,3]},{from:g+6.0,to:g+26,show:[0,1,2]}]});b.end()
- return {screens:[at],step:(q:Float32Array)=>wind(q[0]/120),things:[{x:-4.1,z:-15.4,r:1.1,h:2.7},{x:-20.9,z:-4.9,r:1.5,h:2},{x:-19.4,z:-8.7,r:.9,h:1.7}]}
+ return {screens:[at],seldom:(t:number)=>wind(t/60),things:today(asked)?[{x:-4.1,z:-15.4,r:1.1,h:2.7}]:[]}
 }
 // Tall lamps of the port with two flat heads.
 function street(k:Work,s:Stage){const {b,low}=k,D=dark();for(const [x,z,a] of [[14.6,-12.2,.5],[21.8,3.2,.9],[29.6,24,1.2],[33.4,45.5,1.4],[-31.5,-20,0],[-16.5,26.8,2]] as const){b.pipe(D,[[x,0,z],[x,11.2,z]],.09,low?5:8,.06);b.turn(D,x,z,[[.2,0],[.2,.5],[.1,.6]],8);for(const e of [-1,1]){const X=x+e*1.15*sin(a),Z=z+e*1.15*cos(a);b.pipe(D,[[x,10.6,z],[X,11.15,Z]],.035,4);b.turn(D,X,Z,[[0,11.06],[.52,11.10],[.5,11.2],[.12,11.3],[0,11.32]],low?8:14);lamp(s.root,X,11.05,Z,.5,.02,.5)}}}
@@ -316,14 +319,14 @@ function atWork(k:Work,s:Stage,G:Put[]){
  const e=edge(s.floor),way=(x:number,z:number)=>along(s.floor,x,z),at=(x:number,z:number,by:number,turn=0)=>e.at(way(x,z),by,turn)
  tv(k,G,...at(-9.8,28,2.0,.35),3,{kind:'camera'});tv(k,G,...at(27.6,22,2.6,-.2),8,{kind:'camera',shade:true});tv(k,G,16.8,61.2,PI+.25,5,{kind:'tripod',y:3.62,alone:true});tv(k,G,...at(-.4,55.5,1.8,-.3),12,{kind:'tripod'})
  for(const [x,z] of [[-22.6,4],[-13.2,22.5],[24.4,8.2],[28.5,33.5],[8.4,60]] as const)mike(k,...at(x,z,-.55));for(const [x,z] of [[-16.8,14.5],[27.2,51],[8,-15.6]] as const)remote(k,...at(x,z,.12),1.02,x)
- clock(k,-4.1,-15.4,.12);palaceWall(k,-20.9,-4.9,1.28)
- press(k,G,25.6,57.9,-2.5,3,4);steward(k,G,9.6,58.9,PI+.3,7);steward(k,G,-19.4,-8.7,.7,9)
+ clock(k,-4.1,-15.4,.12);palaceWall(k,-7.6,-17.4,.42)
+ press(k,G,25.6,57.9,-2.5,3,4);steward(k,G,9.6,58.9,PI+.3,7);steward(k,G,-13.4,-14.2,.6,9)
  crewCorner(k,G,31.9,37.5,-1.9,6,{poles:[0xb01c26,0xf0efe8]});crewCorner(k,G,-2.6,47.5,PI/2+.2,14,{people:2,barrow:false})
- backstage(k,G,3.4,-25.3,.18,5);G.push({kind:'quad',x:8.4,z:-19.6,yaw:1.9},{kind:'barrow',x:6.1,z:-20.4,yaw:-.7},{kind:'golf',x:34.6,z:55.8,yaw:.25},{kind:'ambulance',x:14.2,z:-17.2,yaw:-2.55},{kind:'cone',x:11.6,z:-14.1,yaw:1},{kind:'cone',x:16.9,z:-14.6,yaw:2},{kind:'extinguisher',x:-.3,z:-18.9,yaw:.4},{kind:'broom',x:-24.9,z:-12.6,yaw:.8,lean:[-.16,0]},{kind:'can',x:33.1,z:41.2,yaw:2},{kind:'chair',x:23.2,z:58.6,yaw:-2.2},{kind:'chair',x:-19.4,z:-8.4,yaw:1.4})
+ backstage(k,G,3.4,-25.3,.18,5);G.push({kind:'quad',x:8.4,z:-19.6,yaw:1.9},{kind:'barrow',x:6.1,z:-20.4,yaw:-.7},{kind:'golf',x:34.6,z:55.8,yaw:.25},{kind:'ambulance',x:14.2,z:-17.2,yaw:-2.55},{kind:'cone',x:11.6,z:-14.1,yaw:1},{kind:'cone',x:16.9,z:-14.6,yaw:2},{kind:'extinguisher',x:-.3,z:-18.9,yaw:.4},{kind:'broom',x:-24.9,z:-12.6,yaw:.8,lean:[-.16,0]},{kind:'can',x:33.1,z:41.2,yaw:2},{kind:'chair',x:23.2,z:58.6,yaw:-2.2},{kind:'chair',x:-14.2,z:-14.1,yaw:1.4})
  tap(G,22.1,-6.2,-2.1);for(const [x,z,yaw] of [[-5.9,58.4,2.3],[24.9,-10.4,-2.2]] as const)speaker(k,G,x,z,yaw)
  cable(k,[at(-9.8,28,2.3),at(-6.5,37,2.6),at(-3,48,2.4),[-1.4,60.2]].map(p=>[p[0],p[1]] as const),{seed:4,y:.02});cable(k,[[28.9,21.3],[30.6,30],[33.2,44],[31.4,57.6]],{seed:6,y:.01});cable(k,[[29.2,22],[31.0,31],[33.6,45],[31.8,57.6]],{seed:9,y:.01,hue:0x24303d});ramp(k,32.4,49.5,.25,3)
 }
-// The palace of the prince in painted board, a fence of other days: it waits in the corner by the harbour for the round it is
+// The palace of the prince in painted board, a fence of other days: it waits outside the boards by the jury for the round it is
 // built into. A front of three arches in sand yellow, windows with white frames, a grey tower with merlons at each end, not alike.
 function palaceWall(k:Work,x:number,z:number,yaw:number){
  const {b,low}=k,f=new Face(b,x,0,z,yaw),wall=paint('render',0xe9c98d),pale=paint('render',0xf6ecd2),grey=paint('render',0xb7b1a2),dark=paint('steel',0x3a3f45),foot=paint('timber',0x6d5b47)
@@ -338,5 +341,5 @@ function deckOver(k:Work){slabs(k.b,asphalt(),[...wall.map(([x,z])=>[x+4.6,z] as
 const poles=()=>{const list:{x:number,z:number,h:number,team:string}[]=[],put=(a:Corner,c:Corner,n:number,from:number)=>{for(let i=0;i<n;i++){const t=(i+.5)/n;list.push({x:a[0]+(c[0]-a[0])*t,z:a[1]+(c[1]-a[1])*t,h:8.2+.12*sin(i*4),team:row[(from+i)%row.length]})}};put([-7.3,58.4],[-14.2,34.4],14,0);put([-19.6,17.4],[-29.6,-6.6],5,14);return list}
 export const monaco:Setting={fair:null,whole,
  land:{shallow:0x12353a,dusk:true,town,built:atFoot,carve,crown,spires:.01,thickets:[{box:[50,-190,330,-34],gap:4.4,steep:.30,over:5,spires:.006,low:['oak1+','oak2+','olive0','oak1+']}],keep:(x,z,h)=>!(h>0&&x>-40&&x<72&&z>-58&&z<134)&&!(x>-1&&x<72&&z>-34&&z<134),
-  plants:[...bankWoods(),...rim,...atWall(),...([[48,-20,9.6],[56,-3,10.4],[63,25,9.2],[65,49,10],[66,62,9.4],[67.5,75,10.2],[68.5,85,9],[69.5,95,9.8],[70,106,9.4],[70.5,118,10],[42,-61,9],[70,-61,10],[58,-44,9.4]] as const).map(([x,z,h],i)=>({kind:'pine' as const,name:i%3?'stone2':'stone3',x,y:up,z,h:h*1.06,w:h*(.78+.1*(i%2)),yaw:i*2.3,tint:.82+.05*(i%4)}))]}
+  plants:[...bankWoods(),...rim,...avenue(),...atWall(),...([[48,-20,9.6],[56,-3,10.4],[63,25,9.2],[65,49,10],[66,62,9.4],[67.5,75,10.2],[68.5,85,9],[69.5,95,9.8],[70,106,9.4],[70.5,118,10],[42,-61,9],[70,-61,10],[58,-44,9.4]] as const).map(([x,z,h],i)=>({kind:'pine' as const,name:i%3?'stone2':'stone3',x,y:up,z,h:h*1.06,w:h*(.78+.1*(i%2)),yaw:i*2.3,tint:.82+.05*(i%4)}))]}
 }

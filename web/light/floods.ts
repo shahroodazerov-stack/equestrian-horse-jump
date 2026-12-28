@@ -45,7 +45,7 @@ export const floods:Record<string,Floods>={
   mast(-36.6,6,22,-8,4,1.2,5100,[-20,-12,.36],[-20,20,.51],[-4,-28,.48]),mast(-38.4,50.5,22,-10,34,1.2,4900,[-20,44,.49],[-4,-4,.26],[28,36,.57])]},
  // The four leaning masts of the stadium at Markopoulo, fifty metres up, six lamps across and nine high. They stand outside the
  // corners and look over the ring to the far side. web/arena/athens-yard.ts draws them.
- athens:{key:2,rim:0,strength:[5.0,2.7],ground:1.15,aim:[.43,.70],open:.68,white:.84,beam:50,field:94,list:[
+ athens:{key:2,rim:0,strength:[5.0,2.7],ground:1.15,aim:[.43,.66],open:.58,white:.86,beam:50,field:94,list:[
   mast(-45,70.3,50,-14,20,1.3,5600,[-28,-44,.76],[-20,-44,.17],[28,44,.36]),mast(-43.5,-73.2,48.2,-14,-20,1.6,5400,[-28,44,.92],[28,-44,.66]),
   mast(45,-69.2,47.8,14,-20,1.5,5700,[-28,-44,.48],[28,44,1]),mast(40,81.9,50,14,20,1.6,5300,[-28,44,.67],[20,44,.09],[28,-44,.89])]},
  // Baji Koen: eight steel poles of 33.5 m round the main ring, put up for the summer of 2021, when the finals were jumped from seven in
@@ -54,7 +54,7 @@ export const floods:Record<string,Floods>={
   mast(54.4,-65,33.5,0,8,1,5700,[-28,-44,.54],[-28,44,.30],[28,-44,.18]),mast(74,-42.6,33.5,0,8,1.3,5600,[-28,44,.99],[28,-44,.33]),
   mast(71.5,57.4,33.5,0,8,1.2,5800,[20,-28,.91],[28,44,.34]),mast(37,70,33.5,0,8,1,5600,[-20,-44,.47],[-20,44,.33],[28,44,.19]),
   mast(-35.5,71.4,33.5,0,8,1,5500,[-28,44,.22],[4,-44,.44],[20,44,.38]),mast(-76,49,33.5,0,8,1.4,5700,[-28,44,.37],[4,-44,.78],[12,-44,.23]),
-  mast(-80,-48.5,33.5,0,8,1.3,5600,[-28,-44,.33],[20,44,.72],[28,44,.30]),mast(-51,-71,33.5,0,8,1.1,5800,[-28,-44,.24],[28,-44,.54],[28,44,.30])]},
+  mast(-80,-48.5,33.5,0,8,1.3,5600,[-28,-44,.33],[20,44,.72],[28,44,.30]),mast(-47.1,-71.2,33.5,0,8,1.1,5800,[-28,-44,.24],[28,-44,.54],[28,44,.30])]},
  // Port Hercule: no masts, only what hangs on truss for the week, eleven metres up. Five short towers on the wall in front of
  // the guests, the beam over the big screen, two towers at the harbour end, one behind the pagodas and a bar over the judges.
  monaco:{box:[.60,.54,1.6],key:2,rim:6,strength:[3.4,1.2],ground:1.2,beam:66,field:118,list:[

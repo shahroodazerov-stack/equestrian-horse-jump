@@ -13,7 +13,10 @@ SITES = dict(
     # the sun behind it. Three in the afternoon in the middle of June.
     labaule=dict(at=(47.283804, -2.413793, 70.9), tree=13, fir=.6, garden=110, most=9000, pines=.62, trees=3800, known=[(302, -357, 30, 'block', 21, 'flat')], drop=[(117, -229, 24)], sun=(207, 63), own=(-62, -108, 62, 150), extra=[]),
     hamburg=dict(at=(53.55616, 9.86266, 13), tree=17, sun=(118, 30)),
-    stockholm=dict(at=(59.3452, 18.0790, 35), tree=14, sun=(140, 29), street=(11, 0), extra=[(-64.6, 0, 1.6, 142, 11.5, 10, 0, 0, ''), (64.6, 0, 1.6, 142, 11.5, 10, 0, 0, ''), (-52, -79.6, 26, 1.6, 11.5, 10, 0, 0, ''), (52, -79.6, 26, 1.6, 11.5, 10, 0, 0, ''), (-34, -84, 9, 9, 32, 10, 3, 0, 'Clock tower'), (34, -84, 9, 9, 32, 10, 3, 0, 'Tower'), (0, -88, 58, 9, 14, 10, 1, 0, 'Gate')]),
+    # The Olympic Stadium of 1912 with the ring at its Valhallavagen end, measured on the plans of the builder and on a satellite picture:
+    # one rides in from the tent and looks at the marathon gate. A quarter to six in the afternoon in the middle of June, by the shadow of the roof on the sand.
+    stockholm=dict(at=(59.344811, 18.078302, 214.25), tree=14, sun=(265, 27.5), own=(-68, -44, 68, 192), trees=4200,
+        real=[[(-66, -40), (66, -40), (66, 190), (-66, 190)]]),
     stgallen=dict(at=(47.41030, 9.30468, 134), tree=15, sun=(239, 28), scatter=[(260, 0, 3, 500)]),
     # The stadium of the CHIO on the Kralingseweg, at the south edge of the wood: the middle of the picture lies between the grandstand
     # and the car park, the gate at the west end of the stand. Half past two on a Sunday in the second half of June.
@@ -103,5 +106,10 @@ SITES = dict(
         tree=8, coast=True, flatroofs=True, beyond=(1750, 9), crest=400, trees=2500, scatter=[(7000, 0, 5, 430, .26), (900, 2, 2, 430, .26)], base=(255, 0, 0), apron=(255, 0, 0), smooth=16, plateau=[([(-288, -332), (-241, -254), (-186, -197), (-71, -156), (49, -146), (140, -142), (168, -98), (257, -33), (301, -33), (331, -86), (314, -173), (220, -245), (140, -309), (40, -319), (-80, -331), (-187, -358)], 55, 26)],
         levels=[([(-700, -64), (24, -64), (32, 0), (44, 60), (46, 230), (-20, 420), (-700, 420)], 0, 24), ([(46, -28), (52, 0), (58, 60), (60, 330), (108, 330), (98, 60), (80, 0), (62, -28)], 3.5, 16)], sun=(120, 47)),
     doha=dict(at=(25.307426, 51.439061, 153), tree=6, flatroofs=True, base=(0, 60, 195), apron=(255, 0, 0), clear=[30, 45, 30, 84], sun=(250, 12)),
-    london=dict(at=(51.4863, -.1566, 44), tree=13, sun=(190, 50), known=[(-125, -11, 45, 'palace', 19.5, 2), (-134, -162, 40, 'palace', 16, 2)], marks=[dict(k='hospital', x=-160, z=-10, up=0, turn=90), ('battersea', 51.48185, -.14445, 0, 344)]),
+    # The South Grounds of the Royal Hospital as they are during the show in August, measured on a satellite picture that was taken in
+    # its week: the sand lies between two tents with rows, its long side along the front of the hospital, which is on the right when one
+    # rides in. Half past four in the afternoon in the second week of August.
+    london=dict(at=(51.485936, -.156238, 224), tree=19, sun=(245, 34), own=(-128, -112, 238, 152), sea=-3.6, trees=5200, crowns=330., flatroofs=True,
+        real=[[(-112, -78), (100, -78), (100, -106), (236, -106), (236, 150), (100, 150), (100, 122), (-112, 122)]],
+        marks=[('battersea', 51.48185, -.14445, 0, 344)]),
 )

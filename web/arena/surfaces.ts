@@ -200,7 +200,7 @@ function made(low:boolean){
      slope_.x+=near_*.13*sin(6.283*in_.x);
      slope_+=near_*(vec2(one,ha_(id+19.))-.5)*vec2(.13,.17);rough_=mix(.90,.82+.16*two,near_);
      // Grey lichen in rounds, and soot that rain has drawn down in lines.
-     float li=va_(p*vec2(.9,.5)+3.)*.6+va_(p*vec2(2.6,1.5))*.4;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.19,.095),smoothstep(.60,.74,li)*.5*old_);
+     float li=va_(p*vec2(1.7,1.2)+3.)*.55+va_(p*vec2(4.6,3.1))*.45;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.225,.16),smoothstep(.56,.78,li)*.36*old_);
      diffuseColor.rgb*=1.-.24*smoothstep(.52,.9,va_(vec2(p.x*.31,p.y*.02)))*old_;
     }
     if(kind_==${names.indexOf('slate')}&&abs(up)<.97){

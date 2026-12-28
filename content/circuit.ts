@@ -26,7 +26,7 @@ export const stops:Stop[]=[
  {city:'Monaco',name:'Port Hercule',scene:'harbour',seat:0xe7d5cd,trim:0xaf2936,gold:0xf5cb91,light:'Riviera sun',sand:true,place:'monaco',region:'riviera',real:true,murk:1.25,flag:'harbour',screen:{x:36,y:.2,z:-68},sides:[open,open,{},{roof:'canopy'}]},
  {city:'Doha',name:'Al Shaqab',scene:'crescent',real:true,seat:0x7f8a80,trim:0x4b2a86,gold:0x9d8adb,light:'Night in February',sand:true,place:'doha',region:'rayyan',murk:1.8,flag:'crescent',footing:[214,203,180],grit:.8},
  {city:'Geneva',name:'Palexpo',scene:'hall',hall:'palexpo',real:true,seat:0x243b33,trim:0x33363b,gold:0xc9a24a,light:'Indoor final',sand:true,footing:[224,209,184],crew:{top:0xa8141c,legs:0x3a4c6c},grit:.7},
- {city:'London',name:'Royal Hospital',scene:'royal',seat:0x495976,trim:0x152853,gold:0xc2a56a,light:'London summer',sand:true,place:'london',region:'chelsea',murk:1.9,flag:'royal',sky:13,screen:{x:-37,y:.2,z:-67},sides:[open,{roof:'canopy'},{},terrace]},
+ {city:'London',name:'Royal Hospital',crew:{top:0x1c2a52,legs:0xb7a27c,cap:[0x1c2a52,0xe9e7e0],caps:.55,passes:.7},scene:'royal',real:true,seat:0x223b6e,trim:0x1b2650,gold:0xc2a56a,light:'London summer',sand:true,place:'london',region:'chelsea',murk:1.9,flag:'royal',footing:[205,176,128],grit:.9},
  // Built from surveys of the real places. See tools/assets/places.
  ...grounds,
  // The hall in Bercy as it is set up for the Horse Grand Prix of Paris. It took the place of the Grand Palais.
@@ -80,7 +80,10 @@ export function formerly(site:number):Course[]{
 // Doha have one light only, and these have a night class under floodlights.
 export type Hour='morning'|'day'|'evening'|'night'
 export const lit=['athens','wellington','calgary','mexico','rio','sydney','rome','tokyo','shanghai','monaco','cascais','barcelona']
-export const floodlit=(site:number)=>lit.includes(stops[site]?.place??'')
+// Rome is over by the time it is dark: its last class of the week begins at half past six. A night that somebody has
+// ridden there before keeps its light, but nobody is offered another.
+const overByDark=['rome']
+export const floodlit=(site:number)=>lit.includes(stops[site]?.place??'')&&!overByDark.includes(stops[site].place!)
 export const hours=(site:number):Hour[]=>stops[site].scene==='crescent'?['night']:!stops[site].place?['day']:floodlit(site)?['day','evening','night']:['day','evening']
 // This one is best known in its last light, so it is offered in it first. A place that
 // has the low sun in its day already does not stand here.
@@ -102,7 +105,7 @@ export const hourOf=(at:NonNullable<Course['circuit']>):Hour=>at.floodlights?'ni
 export function visit(c:Course,site:number,mount:number,sand:boolean,time:Hour|boolean=false,evening=false,conditions?:Conditions):Course{
  if(courseAt(site,c.id)!==c||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
  const hour:Hour=typeof time==='string'?time:time?'night':evening?'evening':plain(site),floodlights=hour==='night'&&plain(site)!=='night'
- if(time!==undefined&&!['string','boolean'].includes(typeof time)||typeof evening!=='boolean'||evening&&time||time===true&&!floodlights||!hours(site).includes(hour))throw Error('No class at this time here')
+ if(time!==undefined&&!['string','boolean'].includes(typeof time)||typeof evening!=='boolean'||evening&&time||time===true&&!floodlights||!hours(site).includes(hour)&&!(hour==='night'&&lit.includes(stops[site].place??'')))throw Error('No class at this time here')
  const place=stops[site]
  const circuit={site,mount,sand,...(floodlights?{floodlights:true as const}:{}),...(hour!=='night'&&hour!==plain(site)?{hour}:{})}
  return {...c,circuit,night:hour==='night'||place.scene==='hall',name:place.city+' · '+c.name,...(conditions?{conditions}:{})}

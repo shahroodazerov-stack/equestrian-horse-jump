@@ -18,8 +18,10 @@ import {behind,taken,ville} from './ville'
 
 const {hypot,max,min,round,floor,PI,cos,sin,abs}=Math
 const render=2,clay=7,gravel=9
-const plaster=(...c:number[]):Skin[]=>c.map(v=>[render,v] as const)
-const flat=(kind:number,awning:keyof typeof cloth|undefined,wall:number,trim:number,o:Partial<Style>={}):Partial<Style>=>({kind:kind+100*(awning?cloth[awning]:0),walls:plaster(wall),trim:[trim],roofs:[[gravel,0xb9b2a4]],deck:[gravel,0xb4ada0],storey:3.1,...o})
+// By daylight the town is pale: on the photographs from the ring the plaster has a tenth of the colour one remembers, even the yellow flats.
+const calm=(c:number,k=.5)=>{const r=c>>16,g=c>>8&255,b=c&255,l=.3*r+.59*g+.11*b,m=(v:number)=>round((v+(l-v)*k)*.97);return m(r)<<16|m(g)<<8|m(b)}
+const plaster=(...c:number[]):Skin[]=>c.map(v=>[render,calm(v)] as const)
+const flat=(kind:number,awning:keyof typeof cloth|undefined,wall:number,trim:number,o:Partial<Style>={}):Partial<Style>=>({kind:kind+100*(awning?cloth[awning]:0),walls:plaster(wall),trim:[calm(trim)],roofs:[[gravel,0xb9b2a4]],deck:[gravel,0xb4ada0],storey:3.1,...o})
 const known:Record<string,Partial<Style>>={
  'Le Shangri-La':flat(front.long+parapet.solid,'white',0xd3b48c,0xe4dac6),
  'Palais Héraclès':flat(front.loggia+parapet.solid,'blue',0xf0dfae,0xf2e6c4),
@@ -27,7 +29,7 @@ const known:Record<string,Partial<Style>>={
  'Ermanno Palace':flat(front.long+parapet.glass,'plain',0xb7a68a,0xd9cfb8),
  'Le Panorama':flat(front.long+parapet.solid,'plain',0xcdbfa4,0xe6e1d4),
  'Le Schuylkill':flat(front.glass,undefined,0x7c7a74,0xa19c92),
- 'Le Beau Rivage':flat(front.loggia,'yellow',0xefcf7c,0xf3dfa2),
+ 'Le Beau Rivage':flat(front.loggia,'yellow',0xe6d3a0,0xefe3c0),
  'Le Winch':flat(front.glass,undefined,0x8fb2c2,0xeff0ec),
  'Harbour Crest':flat(front.long,'white',0xefe9dc,0xf6f3ea),'Harbour Lights':flat(front.long,'white',0xf1ede2,0xf8f6f0),
  'Villa Stella':flat(front.long,'orange',0xe6d3b6,0xf4efe2),'Palais Cynthia':flat(front.long,'plain',0xe3cfae,0xf1e8d4),'Résidence Herakleia':flat(front.long,'blue',0xf2eee4,0xfaf8f2),
@@ -55,8 +57,14 @@ function rampart(b:Building,i0:number):Building[]{
  return out
 }
 export function town(b:Building,far:boolean):Building|Building[]|undefined{
+ // "Yellow" in the survey is no paint: the plaster is cream.
+ if(b.c)b={...b,c:''}
  const own=known[b.n];if(own)return Object.keys(own).length?{...b,own}:b
  const x=b.p[0],z=b.p[1],q=(s:number)=>lot([round(x),round(z),s])
+ // The chapel of Sainte-Dévote stands at the bottom of its gorge, under the viaduct: from the ring nobody sees it. The other houses of prayer
+ // in the streets have no steeple either.
+ if(b.n==='Chapelle Sainte-Dévote')return undefined
+ if(b.k===5&&z>0)return {...b,n:'-',r:0,own:flat(front.long,undefined,0xeee8da,0xf4f0e6)}
  if(b.k===2&&b.y>50&&z<-150)return {...b,own:{kind:2,walls:plaster(0xefdca8),trim:[0xf8f1dc],storey:4.2,deck:[gravel,0xbcb19c]}}
  if(b.k===9||b.k===5||b.k===8)return b
  // The map calls the bastion a house: it is built below, in stone. The guard house before the towers is a low cream wing.
@@ -131,12 +139,41 @@ export const crown=(x:number,z:number)=>{
 }
 // Where the rock ends towards the port, from the last house round the bastion to the gardens of the palace: x, z and the foot of the wall.
 const brow=[[158,-129,51],[174,-127.5,48],[184,-112,40],[191,-96,32],[200,-80,25],[206,-69,23],[218,-64,23],[231,-61,25],[241,-50,29],[262,-33,32],[300,-28,34],[340,-51,36]] as const
+// The gorge at the head of the port: the survey lays an even slope over it. In fact the street goes in almost level under a viaduct, and
+// behind that a face of bare limestone stands up to the villas of the Costa.
+const gorge=(x:number,z:number,y:number)=>{const w=max(0,min(1,(x+56)/11,(9-x)/9)),t=min(1,max(0,(z-503-3*sin(x*.23))/15));if(z<424||w<=0)return y;const base=min(y,11+.10*(z-424)),face=t>0?base+(max(y,53+2.5*sin(x*.31+1))-base)*t**.8:base;return y+(face-y)*w}
 export const carve=(x:number,z:number,y:number)=>{
+ if(x>-56&&x<9&&z>424&&z<570)return gorge(x,z,y)
  if(x<150||x>345||z<-140||z>70||y<15)return y
  let best=1e9,foot=0,side=0;for(let i=0;i<brow.length-1;i++){const [x0,z0,f0]=brow[i],[x1,z1,f1]=brow[i+1],dx=x1-x0,dz=z1-z0,t=max(0,min(1,((x-x0)*dx+(z-z0)*dz)/(dx*dx+dz*dz))),d=hypot(x-x0-dx*t,z-z0-dz*t);if(d<best){best=d;foot=f0+(f1-f0)*t;side=((x-x0)*dz-(z-z0)*dx)>0?-1:1}}
  // Behind the wall it is level with the houses again after a few steps. Before it the bank falls to the Place d'Armes.
  if(side<0)return best>9?y:min(y,foot)
  const s=min(1,best/42),flat=16+max(0,best-88)*1.4,e=min(1,max(0,(x-150)/26));return y+(min(y,max(flat,foot+(16-foot)*s**.9))-y)*e
+}
+// The umbrella pines of the boulevard, two rows whose crowns have grown into one another, from the bend of the race track to the head of the
+// port, then small round trees along the quay under the yellow flats. The town begins behind them.
+const boulevard=[[74,126],[72,190],[67,236],[53,292],[42,326],[25,362],[9,391],[-6,410],[-30,424],[-54,434]] as const,quayside=[[-66,440],[-104,452],[-150,452],[-196,446]] as const
+export const avenue=()=>{
+ const out:{kind:'pine'|'olive',name:string,x:number,z:number,h:number,w:number,yaw:number,tint:number}[]=[]
+ const walk=(l:readonly (readonly [number,number])[],step:number,put:(x:number,z:number,nx:number,nz:number,i:number)=>void)=>{let left=0,n=0;for(let i=0;i<l.length-1;i++){const [ax,az]=l[i],[bx,bz]=l[i+1],d=hypot(bx-ax,bz-az);let u=left;for(;u<d;u+=step*(.82+.36*lot([n,1,651])))put(ax+(bx-ax)*u/d,az+(bz-az)*u/d,-(bz-az)/d,(bx-ax)/d,n++);left=u-d}}
+ for(const row of [0,1])walk(boulevard,row?9.4:7.8,(x,z,nx,nz,i)=>{const q=(s:number)=>lot([i,s,652+row]);if(q(1)<.05)return;const h=(row?8.0:9.2)+2.0*q(2),o=row*-8.4+1.6*(q(3)-.5);out.push({kind:'pine',name:q(4)<.6?'stone2':'stone3',x:x-nx*o,z:z-nz*o,h,w:h*(.98+.26*q(5)),yaw:6.283*q(6),tint:.50+.22*q(7)})})
+ walk(quayside,12.5,(x,z,_n,_m,i)=>{const q=(s:number)=>lot([i,s,655]),h=5.2+1.9*q(1);out.push({kind:'olive',name:['oak1+','olive0','oak2+'][floor(3*q(2))],x,z:z+1.5*(q(3)-.5),h,w:h*(.8+.25*q(4)),yaw:6.283*q(5),tint:.8+.3*q(6)})})
+ // Between the villas on the rock and at its foot.
+ for(let i=0;i<34;i++){const q=(s:number)=>lot([i,s,656]),top=i<18;out.push({kind:q(1)<.3?'pine':'olive',name:q(1)<.3?'stone2':['oak1+','olive0','oak2+'][floor(3*q(2))],x:-50+56*q(3),z:top?522+22*q(4):488+13*q(4),h:(top?4.4:6.2)+3.4*q(5),w:(top?4.4:6.2)*(.8+.4*q(6)),yaw:6.283*q(7),tint:.66+.4*q(8)})}
+ // Holm oak, mastic and ivy hang in the cracks of the face, most of them low down and under the rim.
+ for(let i=0;i<46;i++){const q=(s:number)=>lot([i,s,658]),t=q(1)<.55?.05+.35*q(2):.62+.36*q(2),x=-48+52*q(3),z=503+3*sin(x*.23)+15*t,h=1.8+2.6*q(4);out.push({kind:'olive',name:['oak1+','oak2+','olive0','oak1+'][floor(4*q(5))],x,z:z-.6,h,w:h*(1+.7*q(6)),yaw:6.283*q(7),tint:.42+.36*q(8)})}
+ return out
+}
+// The viaduct in the mouth of the gorge: grey concrete on five arches with a railing, and a house wall of ashlar where it lands.
+export function viaduct(k:Work){
+ const {b,low}=k,C=paint('stone',0xb9b5ab),z=498,y=27,x0=-58,x1=14,n=5,P=(u:number,v:number,o:number):[number,number,number]=>[x0+(x1-x0)*u,v,z+o+4*sin(PI*u)]
+ for(let i=0;i<n;i++){const a=i/n,e=(i+1)/n,m=low?4:9,r=.40/n,mid=(a+e)/2,t=.84+.2*lot([i,1,657])
+  washed(b,[t,t*.985,t*.95],()=>{const front=(u0:number,v0:number,u1:number,v1:number,o=-3.4,top=y)=>b.quad(C,P(u1,v1,o),P(u0,v0,o),P(u0,top,o),P(u1,top,o))
+   front(a,8,mid-r,8);front(mid+r,8,e,8)
+   for(let j=0;j<m;j++){const f=(q:number)=>[mid-r*cos(PI*q/m),17+6.4*sin(PI*q/m)] as const,[ua,va]=f(j),[ue,ve]=f(j+1);front(ua,va,ue,ve);b.quad(C,P(ua,va,-3.4),P(ue,ve,-3.4),P(ue,ve,3.4),P(ua,va,3.4))}
+   b.quad(C,P(mid-r,17,-3.4),P(mid-r,17,3.4),P(mid-r,8,3.4),P(mid-r,8,-3.4));b.quad(C,P(mid+r,8,-3.4),P(mid+r,8,3.4),P(mid+r,17,3.4),P(mid+r,17,-3.4))
+   front(a,y,e,y,-3.9,y+1.5);b.quad(C,P(a,y,-3.9),P(e,y,-3.9),P(e,y,-3.4),P(a,y,-3.4));b.quad(C,P(a,y+1.5,3.9),P(e,y+1.5,3.9),P(e,y+1.5,-3.9),P(a,y+1.5,-3.9))})
+}
 }
 // What stands on the rim itself: two old stone pines beside the last house, a lime before it, holm oaks and a carob along the wall.
 export const rim=([['pine','stone2',188,-141,9.2,12.5],['pine','stone3',195,-133,8.0,8.6],['pine','stone2',203,-127,8.8,13.4],['olive','maple1+',168,-134.5,10.2,7.4],['olive','oak2+',175,-133,8.6,6.8],['olive','oak1+',122,-146,7.4,7.8],['olive','oak2+',101,-150,8.2,7.6],['olive','olive0',84,-153,6.4,6.2],['olive','oak1+',68,-148,8.8,8.4],['pine','stone0',262,-40,8.4,7.4],['olive','oak2+',277,-37,6.6,6.4],['olive','oak1+',289,-34,7.2,6.6]] as const).map(([kind,name,x,z,h,w],i)=>({kind,name,x,y:0,z,at:x>255?53.5:54.2,h,w,yaw:i*2.1,tint:.60+.24*lot([i,1,642])}))

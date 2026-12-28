@@ -14,6 +14,8 @@ export const box=[-62,-108,62,150] as const
 // The big stand on the right: where its first tread lies, its ends, and the way it goes up.
 export const stand={x:42.5,z0:-46,z1:53.8,y:2.62,rows:15,tread:.8,rise:.36} as const
 // The stand at the far end stands on the ground floor of a long flat building.
+// The house with the screen beside the far stand: middle of its front, and which way it looks.
+export const screenHouse=[28.3,-71.4,.04] as const
 export const east={x0:-43.4,x1:14.6,z:-71.6,rows:10,tread:.77,rise:.36,y:.62} as const
 export const pond:readonly Spot[]=[[1.2,-7.7],[-1.3,-9.2],[-1.8,-12.2],[-1.3,-16.8],[-2.8,-20.3],[-2.8,-22.4],[-1.3,-22.9],[2.2,-19.3],[4.8,-16.8],[6.1,-14.7],[5.5,-12.2],[3.2,-8.7]]
 export const kiosk=[-1.9,-9.4] as const
@@ -27,21 +29,24 @@ export function rise(x:number,z:number){
 }
 // The old cypresses of Monterey along the canal, one row that nobody planted straight, and lower ones and pines round them.
 export function trees(){
- const r=rand(1926),list:(Omit<Plant,'y'>&{up?:number})[]=[],put=(x:number,z:number,h:number,name:string,wide=.62,kind:Plant['kind']='pine')=>list.push({kind,name,x,z,h,w:h*wide*(.92+.16*r()),yaw:6.283*r(),tint:.74+.26*r()})
- for(const [x,z,h] of [[-46.5,.5,14.5],[-47.6,-9.4,16.5],[-46.2,-17.2,17.5],[-49.5,-24.5,15],[-46.8,-31.5,17],[-48.4,-40.5,16],[-50.4,-49.6,17.5],[-49.2,-58.8,15.5],[-51.8,-68.5,16.5],[-50.6,-77.2,15]] as const){const k=z>-5||z<-70?2:x>-48.5?0:1;put(x,z,h*1.16,'monterey'+k,[.54,.36,.50][k])}
- for(const [x,z,h] of [[-55.5,-5,10],[-54.8,-20,11],[-56.6,-35,12],[-56,-54,11.5],[-57.5,-72,12],[-54,-88,13],[-46,-92,14]] as const)put(x,z,h,r()<.6?'monterey1':'pine1',.27)
+ const r=rand(1926),list:(Omit<Plant,'y'>&{up?:number})[]=[],put=(x:number,z:number,h:number,name:string,wide=.62,kind:Plant['kind']='pine')=>list.push({kind,name,x,z,h,w:h*wide*(.92+.16*r()),yaw:6.283*r(),tint:.74+.26*r(),...(name.startsWith('monterey')?{dye:[1.16,1.04,.74] as const}:{})})
+ for(const [x,z,h] of [[-46.5,2.4,14.5],[-46.8,-6.5,15],[-47.6,-10.7,16.5],[-46.2,-19.2,17.5],[-49.5,-26.5,15],[-46.8,-31.8,17],[-48.4,-40.5,16],[-50.4,-49.6,17.5],[-49.2,-58.8,15.5],[-51.8,-68.5,16.5],[-50.6,-77.2,15]] as const){const k=z>-8||z<-70?2:x>-48.5?0:1;put(x,z,h*1.16,'monterey'+k,[.54,.36,.50][k])}
+ for(const [x,z,h] of [[-56.6,-36,12],[-56,-54,11.5],[-57.5,-72,12],[-54,-88,13],[-46,-92,14]] as const)put(x,z,h,r()<.6?'monterey1':'pine1',.27)
+ // Behind the bank it is open: hedge, slate roofs and sky between the big stems, and one broad dark round of a tree between the houses.
+ put(-104,-25.2,11.4,'monterey2',.52)
  // Between them the young ones, pointed and close together, green down to the grass: from the ring the row is one dark mass
- // with many points, and only at the big stems does one see through to the wall of the canal.
- for(const [x,z,h] of [[-52.2,-5.6,9],[-51.4,-13.6,12.5],[-53.4,-20.4,11],[-52.6,-29,13.5],[-54,-32.6,10],[-52.2,-37,14.2],[-53.6,-44.6,12.6],[-51.4,-46.4,9.4],[-54.6,-49,14.6],[-52.8,-54,13],[-54.2,-60.8,14.4],[-51.6,-63.4,11.6],[-55.4,-65.4,12.8],[-54.4,-71.4,14],[-52.6,-73.4,10.2],[-55.6,-78.4,13.4],[-51.4,-82.4,12],[-49.4,-87.6,13.2],[-52,-93.4,11.4],[-45,-97.6,12.6]] as const)put(x+.8*(r()-.5),z+1.2*(r()-.5),h*(.94+.12*r()),'monterey1',.36+.12*r())
+ // with many points, except behind the stone bank.
+ for(const [x,z,h] of [[-53.4,-31.6,12.5],[-52.2,-37,14.2],[-53.6,-44.6,12.6],[-51.4,-46.4,9.4],[-54.6,-49,14.6],[-52.8,-54,13],[-54.2,-60.8,14.4],[-51.6,-63.4,11.6],[-55.4,-65.4,12.8],[-54.4,-71.4,14],[-52.6,-73.4,10.2],[-55.6,-78.4,13.4],[-51.4,-82.4,12],[-49.4,-87.6,13.2],[-52,-93.4,11.4],[-45,-97.6,12.6]] as const)put(x+.8*(r()-.5),z+1.2*(r()-.5),h*(.94+.12*r()),'monterey1',.36+.12*r())
  // The round bush of a tree at the corner of the terrace, and what grows between the big ones.
- put(-49.4,11.2,8.2,'oak0+',.5,'olive');for(const [x,z,h] of [[-43.2,-3,3.4],[-43.6,-20.6,3.8],[-44.2,-35.5,3.2],[-46,-45,3.8],[-47.4,-55,3.6],[-48.2,-64,4],[-50.4,-8,3],[-51.2,-26.6,3.6],[-50.6,-34.4,3],[-51.2,-41.8,3.4],[-52.4,-57.4,3.8],[-52.6,-68.2,3.4],[-50.2,-79.6,3.8]] as const)put(x,z,h,'bush'+Math.floor(3*r()),.6,'scrub')
+ put(-49.4,11.2,8.2,'oak0+',.5,'olive');for(const [x,z,h] of [[-44.2,-35.5,3.2],[-46,-45,3.8],[-47.4,-55,3.6],[-48.2,-64,4],[-51.2,-41.8,3.4],[-52.4,-57.4,3.8],[-52.6,-68.2,3.4],[-50.2,-79.6,3.8]] as const)put(x,z,h,'bush'+Math.floor(3*r()),.6,'scrub')
  // Behind the club house, and in the yards round the stables.
  for(const [x,z,h] of [[-53.5,84,12],[-49.5,93,13],[-56,96,11]] as const)put(x,z,h,r()<.5?'monterey2':'pine1',.3)
  // The town begins at once behind the club house and beyond the warm-up: from the stand one sees tops of trees there, never open country.
  for(const [x,z,h] of [[-60.5,66,13],[-63.5,78,15],[-68,58,12],[-70.5,71,14.5],[-66,90,13.5],[-76,84,15.5],[-80,64,13],[-74,102,14],[-60,108,12.5],[-86,96,15],[-54,118,13],[-68,122,14.5]] as const){const k=floor(3*r());put(x,z,h,['monterey0','monterey2','pine1'][k],[.5,.46,.32][k])}
  for(const [x,z,h] of [[-44,156,12],[-36,163,14.5],[-27,157,10.5],[-19,166,12.5],[-10,160,16.5],[-6,163,15.5],[3,170,12],[12,158,11],[19,165,13.5],[29,171,17.5],[33,161,11.5],[43,166,12.5],[52,158,14],[61,163,11.5],[66,148,12.5],[68,130,13],[66,112,11.5],[70,96,13.5]] as const){const k=h>15?0:1+floor(3*r());put(x,z,h,['monterey1','monterey2','oak0+','stone2!'][k],[.22,.46,.62,.42][k],k===2?'olive':'pine')}
- // Behind the far stand: tall pines of the gardens there.
- for(const [x,z,h] of [[-38,-96,13],[-29,-99,14.5],[-18,-97,12],[-6,-101,15],[4,-96,12.5],[14,-99,13],[24,-95,11],[34,-92,12],[43,-97,14],[54,-88,12.5],[58,-76,10],[50,-80,9]] as const){const k=floor(3.4*r());put(x,z,h,['monterey0','monterey1','stone2!','monterey2'][k],[.46,.28,.5,.42][k])}
+ // Behind the far stand the roofs of the town show between trees: one pine with a bare stem near the middle, and over the screen
+ // two huge old cypresses, dark as ink, with the oaks and maples of a garden to their right.
+ for(const [x,z,h,name,wide] of [[-38,-96,13,'monterey1',.3],[-29,-99,14.5,'monterey2',.44],[-19,-97,11.5,'monterey1',.34],[-10.5,-98,17,'monterey0',.52],[-3,-103,10,'oak0+',.6],[13,-102,10.5,'monterey1',.34],[23,-97,12,'pine1',.36],[31,-90,20.5,'monterey0',.95],[37,-94,19,'monterey0',.92],[34,-97,16.5,'monterey2',.80],[41.5,-90,17,'oak1+',.62],[48,-93,20,'maple1+',.56],[54,-87,18,'oak0+',.64],[59.5,-78,15.5,'oak1+',.62],[64,-68,13,'monterey2',.5]] as const)put(x,z,h,name,wide,/oak|maple/.test(name)?'olive':'pine')
  return list
 }
 export const paddock=[-25,80,42,149] as const

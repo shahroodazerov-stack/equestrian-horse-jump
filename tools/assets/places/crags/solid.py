@@ -38,7 +38,7 @@ def solid(x0,x1,y0,y1,step,seed,cell=(34,22),small=(12,8),ang=1.08,crown=.62,bac
     sd=sd_poly(outline(x0-20,x1+20,y0-20,y1+20,tol,drop),xs,ys) if own else np.full(S0,-99.,'f4');sd=sd+1.3*n2(9,seed+5)
     I,e,M=cells(wx,wy,*cell,ang,seed);J,e2,M2=cells(wx,wy,*small,ang-.35,seed+50)
     H=nd.map_coordinates(PL,[(M[:,0]-X0)/d,(M[:,1]-Y0)/d],order=1,mode='nearest');H=np.maximum(H,least)*(1+vary*2*(r.random(len(M))-.5));
-    if top:H=np.minimum(H,top(M)+8*(r.random(len(M))-.5))
+    if top:H=np.minimum(H,top(M)+80*vary*(r.random(len(M))-.5))
     H=H+0;h=H[I];h2=(r.random(len(M2))-.5)[J]
     # how thick the beds are, and which of them stand out
     zs=np.arange(low,max(h[sd>0].max() if (sd>0).any() else 0,max([t[1] for t in towers],default=0),max([t[1] for t in blocks],default=0),max([t['high'] for t in (*scans,*hands)],default=0))+4,step);zz=zs[None,None,:]
@@ -95,7 +95,7 @@ def solid(x0,x1,y0,y1,step,seed,cell=(34,22),small=(12,8),ang=1.08,crown=.62,bac
             ln_=np.array(line,'f8');y_=np.interp(zs,ln_[::-1,1],ln_[::-1,0])+.7*np.interp(zs,np.arange(-4,140,3.7),r.random(39)-.5);f_=np.interp(zs,[ln_[-1,1]-3,ln_[-1,1],ln_[0,1]],[-2,wide[1],wide[0]]);q_=np.minimum(q_,np.maximum(np.abs(Y[...,None]+.5*n2(6,seed+31)[...,None]-y_)*.95-f_,q_-deep))
         # Notches along the beds, slabs that have come off, and the grain of the stone.
         for z_,w_,d_ in o.get('notches',()):q_=q_-d_*np.clip(1-np.abs(zz+1.2*n2(20,seed+45)[...,None]-z_)/w_,0,1)*np.clip(n3(17,5,int(46+z_))*4+.75,0,1)
-        q_=q_-1.5*np.clip((n3(13,15,47)-.10)*12,0,1)-.7*np.clip((n3(6,8,48)-.13)*12,0,1)+.75*n3(9,7,49)+.42*n3(3.6,2.6,50)+.26*n3(1.9,1.5,51)
+        q_=q_+o.get('rough',1.)*(-1.5*np.clip((n3(13,15,47)-.10)*12,0,1)-.7*np.clip((n3(6,8,48)-.13)*12,0,1)+.75*n3(9,7,49)+.42*n3(3.6,2.6,50)+.26*n3(1.9,1.5,51))
         g=np.maximum(g,q_);lie.append((nd.binary_fill_holes(q_[...,int((9-low)/step)]>-1.5),o['high']))
     # Rocks that stand alone are real ones.
     for o in scans:
@@ -143,17 +143,21 @@ def dome(x0,x1,y0,y1,step,seed,ridge,tol=2.4,low=-3.,shelf=.60,back=17.,foot_=1.
     zs=np.arange(low,h[sd>0].max()+3,step);zz=zs[None,None,:];H=np.maximum(h,6)[...,None]
     b=[];z_=-6.
     while z_<140:b.append((z_,r.random()));z_+=r.choice([1.7,2.6,3.8,6.,9.],p=[.27,.29,.24,.13,.07])
-    b=np.array(b);q=zz+(.014*X+.006*Y+2.2*n2(110,seed+3))[...,None];bi=np.clip(np.searchsorted(b[:,0],q.ravel())-1,0,len(b)-1).reshape(q.shape);z0,z1=b[bi,0],b[np.minimum(bi+1,len(b)-1),0];hard=(b[bi,1]-.5).astype('f4');k=np.clip((q-z0)/np.maximum(z1-z0,1),0,1)
+    b=np.array(b)
+    if ledge:                                                                     # the back ends in the head of a bed, so its outline goes in steps
+        qh=h+.014*X+.006*Y+2.2*n2(110,seed+3)+.8*n2(9,seed+23);i=np.clip(np.searchsorted(b[:,0],qh.ravel())-1,0,len(b)-2).reshape(qh.shape);t_=b[i+1,0]-b[i,0];k=(qh-b[i,0])/t_;k2=np.clip((k-.62)/.38,0,1);h=h+(k2*k2*(3-2*k2)-k)*np.minimum(t_,4.)*.7;H=np.maximum(h,6)[...,None]
+    q=zz+(.014*X+.006*Y+2.2*n2(110,seed+3))[...,None];bi=np.clip(np.searchsorted(b[:,0],q.ravel())-1,0,len(b)-1).reshape(q.shape);z0,z1=b[bi,0],b[np.minimum(bi+1,len(b)-1),0];hard=(b[bi,1]-.5).astype('f4');k=np.clip((q-z0)/np.maximum(z1-z0,1),0,1)
     t=np.clip(zz/H,0,1.1);ts=np.clip(((z0+z1)*.5-(q-zz))/H,0,1.1)               # the same height, and that of the middle of its bed
     if ledge:
         base=(ledge+3.*n2(60,seed+4)+1.6*n2(16,seed+16))[...,None];over=lambda v:np.where(v<base,shelf*v/base,shelf+(1-shelf)*(v-base)/np.maximum(H-base,9.));t=np.clip(over(zz),0,1.1);ts=np.clip(over((z0+z1)*.5-(q-zz)),0,1.1)
     up=np.clip((t-shelf+(0. if ledge else .10*n2(60,seed+4)[...,None]*2))/(.03 if ledge else .10),0,1);w=np.clip((ts-shelf)/(1-shelf),0,1.1)
-    A=lean*zz+back*(.35*w+.65*w**2.2)*up+hard*(1.0+step_*up)-1.3*up*np.clip(1-abs(k-.72)/.3,0,1)+1.5*up*np.clip(1-k/.22,0,1)
-    if ledge:A=A-jut*up*np.clip((shelf+.30-t)/.30,0,1)*np.clip(.35+1.9*n2(24,seed+17)+.5*n2(9,seed+18),-.1,1.2)[...,None]+1.3*np.exp(-((zz-base+1.3)/1.2)**2)*np.clip(.45+2.6*n2(17,seed+19),0,1)[...,None]-(5.*noise((S0[0],S0[1],len(zs)),step,(8,8,4),seed+20)+3.*noise((S0[0],S0[1],len(zs)),step,(3.6,3.6,2.6),seed+21))*up
+    calm=np.clip((zz-base)/9,.12,1) if ledge else 1.                              # the first bed over the ledge lies nearly flush with the wall
+    A=lean*zz+back*(.35*w+.65*w**2.2)*up+hard*(1.0+step_*up*calm)-1.3*up*calm*np.clip(1-abs(k-.72)/.3,0,1)+1.5*up*calm*np.clip(1-k/.22,0,1)
+    if ledge:A=A-jut*up*np.clip((shelf+.30-t)/.30,0,1)*np.clip(.35+1.9*n2(24,seed+17)+.5*n2(9,seed+18),-.1,1.2)[...,None]+.35*np.exp(-((zz-base+1.3)/1.2)**2)*np.clip(.45+2.6*n2(17,seed+19),0,1)[...,None]-(5.*noise((S0[0],S0[1],len(zs)),step,(8,8,4),seed+20)+3.*noise((S0[0],S0[1],len(zs)),step,(3.6,3.6,2.6),seed+21))*up*calm
     # flutes: grooves that run down the face, close together, none on the beds above
     # Here and there a slab has come off: the face stands a metre or two further back, down to a straight edge.
     fl=np.abs(n2(3.4,seed+5))*2.2+np.abs(n2(8.5,seed+6))*3.4;bow=6.4*n2(52,seed+7)+4.*n2(21,seed+8);bow=bow[...,None]-1.7*np.clip((noise((S0[0],S0[1],len(zs)),step,(26,26,22),seed+14)-.06)*14,0,1)-1.2*np.clip((noise((S0[0],S0[1],len(zs)),step,(11,11,8),seed+15)-.10)*14,0,1)
-    if ledge:bow=(6.4*n2(52,seed+7)+4.*n2(21,seed+8))[...,None]*(.5+.35*up);fl=fl*.4
+    if ledge:bow=(3.4*n2(52,seed+7)+2.2*n2(21,seed+8))[...,None]*(.5+.6*up);fl=fl*.3
     g=sd[...,None]-A+bow-fl[...,None]*(.95-.6*up)*np.clip(zz/8,.2,1)
     # hollows where the wind turns, low on the face and under the first ledge
     hol=noise((S0[0],S0[1],len(zs)),step,(17,17,7),seed+9);g=g-(1.5 if ledge else 7.)*np.clip(hol-(.33 if ledge else .27),0,1)*np.clip(1-abs(t-.16)/.14,0,1)*3-5.*np.clip(noise((S0[0],S0[1],len(zs)),step,(6,6,3),seed+10)-.2,0,1)*up

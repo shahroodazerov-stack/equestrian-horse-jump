@@ -9,8 +9,10 @@ import {sydneyPrints} from './sydney-fences-paint'
 import {athensPrints} from './athens-fences-paint'
 import {alulaPrints} from './alula-fences-paint'
 import {bercySheet} from './bercy-signs'
+import {londonSheet} from './london-sheet'
 import {palexpoSheet} from './palexpo-sheet'
 import {shaqabSheet} from './shaqab-sheet'
+import {stockholmSheet} from './stockholm-sheet'
 import {coast,heath,tour} from './real/jump-art'
 import {polo} from './real/jump-art-polo'
 import {pinar} from './real/jump-art-vejer'
@@ -150,6 +152,8 @@ const sheets:Record<number,Record<string,Cell>>={
  31:polo({town:'BARCELONA',firm:'PUIGDOMÀ',paint:'#18284a',second:'#2350a0',name:'PUIGDOMÀ',accent:'#c9241c'},shards),
  7:shaqabSheet,
  8:palexpoSheet,
+ 9:londonSheet,
+ 15:stockholmSheet,
  32:bercySheet,
  24:shanghaiPrints,
  25:tokyoPrints,
@@ -165,7 +169,7 @@ export const hasArt=(site:number)=>!!sheetsOf(site)
 const standing=new Map<string,T.CanvasTexture>()
 export function artwork(site:number,low=false){
  const key=site+(low?' low':''),had=standing.get(key);if(had)return had
- const px=low?512:site===5||site===2||site===6||site===8||site===28||site===29||site===18||site===31||site===30||site===32||lorries[site]?2*S:S
+ const px=low?512:site===5||site===2||site===6||site===7||site===8||site===9||site===15||site===28||site===29||site===18||site===31||site===30||site===32||lorries[site]?2*S:S
  const t=canvasTexture(px,px,c=>{
   for(const [i,[x,y,w,h,paint]] of Object.values(sheetsOf(site)!).entries()){
    c.save();c.setTransform(px/8*w,0,0,-px/8*w,px/8*x,px-px/8*y);c.beginPath();c.rect(0,0,1,h/w);c.clip()
