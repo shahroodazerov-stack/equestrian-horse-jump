@@ -4,7 +4,7 @@ import {noise} from '../web/weather'
 const angles=new Set<number>(),tones=new Set<number>()
 for(let i=0;i<10;i++){
  const plan=harrow(i),repeat=harrow(i)
- const {x,z,frequency,width,tracks,broad}=plan
+ const {x,z,frequency,width,tracks}=plan
  assert.ok(Math.abs(x*x+z*z-1)<1e-10)
  assert.ok(width>2&&width<3.3&&frequency>=50&&frequency<80)
  angles.add(x);tones.add(plan.red+256*plan.green+65536*plan.blue)
@@ -19,8 +19,7 @@ for(let i=0;i<10;i++){
   peak=Math.max(peak,Math.abs(l))
   step=Math.max(step,Math.abs(l-tracks(u+.002,v+.002,a,b,c,0)))
  }
- // In a ring as it really is the passes hardly show.
- assert.ok(peak>.082*broad&&peak<.11*broad&&step<.006)
+ assert.ok(peak>.082&&peak<.11&&step<.006)
  console.log(i,{peak,step})
 }
 assert.equal(angles.size,10)

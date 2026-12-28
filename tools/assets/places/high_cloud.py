@@ -30,7 +30,7 @@ red = b[..., 0] / (b[..., 2] + 1e-6); L = b @ Y; low = cv2.GaussianBlur(np.perce
 thin = np.clip((red - low) / (1.02 - low), 0, 1)
 # The glow of the low sun is wide and smooth and no cloud.
 thin = np.clip(thin - .55 * wrap(thin, 340), 0, 1); feather = np.clip((L / (wrap(L, 110) + 1e-6) - 1) * 2., -.7, 1.)
-k = np.clip(thin * 2.2 * (1 + feather), 0, 1) * np.clip((el[:, None] - 3) / 9, 0, 1) ** .7 * amount; k = np.clip((k - .16) / .66, 0, 1) ** 1.25; k = np.roll(k, int(float(turn) * W), 1)[..., None]
+k = 1 - np.exp(-thin * 2.6 * (1 + feather)) * np.clip((el[:, None] - 3) / 9, 0, 1) ** .7 * amount; k = np.clip((k - .14) / .92, 0, 1) ** 1.1; k = np.roll(k, int(float(turn) * W), 1)[..., None]
 del b, red, L, thin, feather
 a, d, el, sun = sky(clear)
 light = np.array([.95, .985, 1.03], np.float32) * np.maximum(.80 * (1 + .9 * np.exp(-(d / 30) ** 2)), 1.25 * (a @ Y))[..., None]
