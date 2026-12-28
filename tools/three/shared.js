@@ -167,3 +167,20 @@ function kindOfShade_( material, object ) {
 	return copy;
 
 }
+
+// Matrices only, see patch.ts.
+function sameMatrix_( kept, elements ) {
+
+	if ( kept.length !== elements.length ) return false;
+
+	for ( let i = 0, l = elements.length; i < l; i ++ ) if ( kept[ i ] !== elements[ i ] ) return false;
+
+	return true;
+
+}
+
+function keepMatrix_( kept, elements ) {
+
+	for ( let i = 0, l = elements.length; i < l; i ++ ) kept[ i ] = elements[ i ];
+
+}

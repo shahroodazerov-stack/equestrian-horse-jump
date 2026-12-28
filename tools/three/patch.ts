@@ -49,6 +49,10 @@ const changes:[was:string,is:string,times?:number][]=[
 			}
 
 		};`],
+ // The numbers of a matrix are compared and kept by lines of their own. In the lines for lists of every sort the browser makes each
+ // matrix that comes along a list of single objects, and every write to it leaves rubbish behind (measured by the core of the engine).
+ ['if ( arraysEqual( cache, elements ) ) return;','if ( sameMatrix_( cache, elements ) ) return;',3],
+ ['copyArray( cache, elements );','keepMatrix_( cache, elements );',3],
  ['class WebGLUniforms {',added+'\nclass WebGLUniforms {']
 ]
 export const faster=(text:string)=>{
