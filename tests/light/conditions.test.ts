@@ -29,11 +29,12 @@ assert.deepEqual(weatherAt(dry,300),{...weather()})
 for(const sand of [true,false])assert.deepEqual(footingOf(dry,300,sand),{deep:0,slick:0,splash:0})
 
 // A few forecasts by heart. If these change, every stored seed means other weather. The wind blows from where it does in the
-// town: Dublin's ring is ridden from the Anglesea side now, so the same wind meets the rider from the other side.
+// town: Dublin's ring is ridden from the Anglesea side now, so the same wind meets the rider from the other side,
+// and Rotterdam's ring lies as it does in the wood of Kralingen.
 const known:[string,number,Conditions][]=[
  ['dublin',2,{seed:2,hour:16,cloud:0.74,rain:0,wet:0,mist:0,wind:[4.4,1.61]}],
  ['dublin',7,{seed:7,hour:16,cloud:0.74,rain:0,wet:0.56,mist:0,wind:[3.8,1.41],change:{from:42,to:84,rain:0,cloud:0.39}}],
- ['rotterdam',12,{seed:12,hour:9,cloud:0.61,rain:0,wet:0,mist:0,wind:[4.1,0.42],change:{from:9,to:39,rain:0.49,cloud:0.85}}],
+ ['rotterdam',12,{seed:12,hour:9,cloud:0.61,rain:0,wet:0,mist:0,wind:[4.1,-2.84],change:{from:9,to:39,rain:0.49,cloud:0.85}}],
  ['hamburg',2004,{seed:2004,hour:9,cloud:0.75,rain:0.57,wet:0.75,mist:0,wind:[4.2,1.22]}],
  ['athens',1,{seed:1,hour:15.5,cloud:0.09,rain:0,wet:0,mist:0,wind:[5.4,0.02]}],
  ['geneva',1,{seed:1,hour:15,cloud:0.58,rain:0,wet:0,mist:0,wind:[0,0]}],

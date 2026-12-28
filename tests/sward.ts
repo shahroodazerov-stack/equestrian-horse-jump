@@ -38,7 +38,6 @@ assert.equal(colours.size,10)
 console.log(total,'courses')
 
 import {arenaLight} from '../web/arena-light'
-import {stops} from '../content/circuit'
 let shaded=0,lit=0
 for(const [site,venue] of stops.entries()){
  assert.equal(canopyStrength(site,true),0)

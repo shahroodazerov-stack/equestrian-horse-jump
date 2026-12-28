@@ -52,6 +52,7 @@ for(const c of [k,small,south,smallSouth]){
  assert.equal(c.kind.reduce((m,v,i)=>i%2?max(m,Math.floor(v/16)):m,0),c.movers.length,'each mover has its own shape')
  assert(c.movers.flat().every(Number.isFinite)&&c.steam.flat().every(Number.isFinite))
 }
+const dry=(x:number,z:number)=>Object.values(shores).some(p=>within(p,x/share,z/share))
 for(const [x,y,z,,dx,,dz] of k.movers)if(y<20)for(let u=0;u<=1;u+=.02){const p=[x+dx*u,z+dz*u];assert(!dry(p[0],p[1]),`a boat runs ashore at ${p[0].toFixed()}, ${p[1].toFixed()}`);assert(hypot(p[0],p[1])>230,'a boat in the ring')}
 
 // --- What stands round the centre in Shanghai --------------------------------------

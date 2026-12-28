@@ -1,6 +1,7 @@
 // Parts of a permanent grandstand: precast terraces with aisles and exits,
 // seats, curved roofs on girders, commentary boxes, stairs, wind screens and
 // signs. Local x runs along the rail, negative z away from the ring.
+import type {Flown} from './real/flag-cloth'
 import * as T from 'three'
 import {canvasTexture,group,rand} from '../mesh'
 import type {Making} from '../tribunes'
@@ -102,6 +103,7 @@ export function begin(m:Making,open:Open,seed:number){
  const root=group(m.sc,m.at.position.x,m.at.position.y,m.at.position.z);root.rotation.copy(m.at.rotation);root.name='Grandstand frame'
  const a=m.at.rotation.y,s=sin(a),c=cos(a),r=dice(4409+seed),list:Seat[]=[],flags=waving(m.site)
  const k:Work={b:new Body(),glass:group(root),rooms:group(root),print:new Print(),low:m.low,r,open,seats:list,
+  fly:f=>m.flown?.push({...f,at:[m.at.position.x+c*f.at[0]+s*f.at[2],m.at.position.y+f.at[1],m.at.position.z-s*f.at[0]+c*f.at[2]],dir:f.dir-a}),
   // One in eighty waves a small flag, most of them that of the country; how many it really is, the place says. Those go to the bays, whose hands hold things.
   person(x,y,z,sit,turn=0,role){const lit=.5+.5*open(x,y+.9,z,0,1,0),p:Patron={x:m.at.position.x+c*x+s*z,y:m.at.position.y+y,z:m.at.position.z-s*x+c*z,yaw:a+turn+(r()-.5)*(role==='tv'?.06:sit?.3:.9),size:.92+.14*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:(1.02-.26*r())*lit,row:0,seated:sit,...(role?{role}:{})}
    if(!role&&m.bays&&sit&&p.phase*97%1<flags){p.team=[5,5,5,0,1,2][floor(p.phase*31)%6];if(!m.bays.length)m.bays.push({x:0,z:0,people:[]});m.bays[0].people.push(p)}else m.guests?.push(p)}}
@@ -118,7 +120,9 @@ export function begin(m:Making,open:Open,seed:number){
 // glass: clear sheets. rooms: windows with a room behind.
 export type Work={b:Body,glass:T.Object3D,rooms:T.Object3D,print:Print,low:boolean,r:()=>number,open:Open,seats:Seat[],
  // `role`: a guest of the boxes or somebody who waits on them (web/people/crowd-loge.ts). Everybody else is the public.
- person:(x:number,y:number,z:number,sit:boolean,turn?:number,role?:Role)=>void}
+ person:(x:number,y:number,z:number,sit:boolean,turn?:number,role?:Role)=>void,
+ // The cloth of a flag, in the metres of the work. Whoever has nowhere to put it leaves the pole bare.
+ fly?:(f:Flown)=>void}
 export type Exit={x:number,w:number,from:number,to:number,name?:string,way?:string}
 // What is a good day for a stand is not yet a Grand Prix: there the last seats go too. How many of them come is up to the
 // class (attendance() in season.ts). A stand that is kept half empty on purpose stays so.
