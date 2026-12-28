@@ -62,8 +62,8 @@ OVER=[dict(ROCK,at=(-228,-26,-1),yaw=np.pi/2,size=(47,25,78),high=83,bend=((0,.5
  dict(ROCK,at=(-258,-97,-1),yaw=np.pi,size=(36,40,62),high=64)]
 # The hand beside the gap: three fingers on a thick fist, on beds of rock that come out of the sand. Its outline is taken from a photograph.
 FIST=[Tw(56,126,-199,-146,3.6,.5,3,.1,.3),Tw(63,122,-195,-151,6.4,2.5,2.6,.1,.3)]
-HAND=[dict(x=-172,high=48.5,body=28,sides=((-3,85,108.5,13),(4,86,109,12.5),(6.6,86.4,109.2,12),(10,84.1,109.4,12.6),(13.3,82,109.4,13),(20,82.9,108.7,12.6),(25,85.4,106.6,11.4),(28,86.2,104.6,10)),
-  heads=((88.6,3.5,44.8,8),(94.8,3.7,48.6,9),(101.2,3.9,45.6,8.4)),clefts=[(((91.7,49),(91.5,38),(91.2,27)),(.55,.10),4.),(((98.1,49),(97.6,36),(98.4,24),(99.4,9)),(.7,.3),6.)],notches=((28.2,.8,.8),(37,.5,.5),(21,.7,.7),(6.4,1.2,1.5))),
+HAND=[dict(x=-172,high=48.6,body=28,rough=.6,sides=((-3,88,110.5,9.5),(3,87.5,111,9.5),(6.8,86.7,111.2,9.4),(11.6,84.9,111.4,9.6),(15.5,83.2,110.8,9.8),(19.5,84.3,109.7,9.4),(24.3,86.8,107.8,8.6),(27.5,87.4,105.6,7.8)),
+  heads=((88.7,2.4,44.9,4.8),(94.8,2.9,48.6,5.2),(101.4,3.1,45.8,5.)),clefts=[(((91.6,49),(91.5,38),(91.7,25)),(.34,.10),6.),(((98.1,49),(97.8,36),(98.3,24),(99.4,7)),(.42,.34),7.)],notches=((27.6,.6,.4),(37,.35,.3),(21,.5,.5),(6.4,.9,1.))),
  dict(x=-184,high=20.6,body=12,sides=((-3,113.4,131,9),(5,112.8,130.6,9),(9,114.2,130,8.4),(14,114.6,129,8)),heads=((121.6,7.4,20.6,8.4),),notches=((12.4,.7,.8),(16.6,.5,.6),(5,.8,1.2)))]
 TWO=[Tw(170,204,-108,-77,3.6,1,3,.2),Tw(145,178,-129,-98,3.,1,2.5,.2)]
 PAIR=[dict(x=-93,high=22.6,body=13,sides=((-3,175.4,203,9.4),(5,175.8,202,9),(9,177.2,200.6,8.4),(14,178,200,8)),heads=((183.8,5.8,22.6,7.6),(194.4,5.2,20.2,7)),clefts=[(((189.6,22),(189,8)),(.6,.2),4.)],notches=((13,.9,1.2),(5.4,.9,1.2))),
@@ -75,20 +75,27 @@ def near(M):
     o=np.where((M[:,0]>-278)&(M[:,1]>-93),np.minimum(o,30),o);o=np.where((M[:,0]>-226)&(M[:,1]>-110),np.minimum(o,11),o)
     return o
 # The wall behind the hand comes down towards the gap, pillar by pillar.
-fall=lambda M:np.interp(M[:,1],[84,92,100,112,140,166,234,293,400],[14,18,33,40,61,78,87,97,99])-3
+fall=lambda M:np.interp(M[:,1],[84,92,100,108,116,126,140,148,166,234,293,400],[14,18,38,52,58,62,66,76,80,90,98,100])-3
 TONGUE=[(176,-284,6),(170,-288,8.5),(164,-292,10.2),(158,-296,12),(152,-300,14),(148,-302.4,16.5),(145,-304.2,21),(141.4,-306.7,25.6),(138,-308.8,29.5),(136.4,-309.8,40.5),(133.5,-311.5,43),(128.7,-314.5,48),(124.5,-317.1,52),(118,-321,55.5),(110,-326,58),(97,-332,59),(91,-336,60.5),(84,-339,66),(78,-342,68),(72,-346,68),(66,-350,66.5),(56,-358,66),(45,-369,66),(34,-380,69),(0,-408,78),(-40,-440,80),(-80,-480,75),(-120,-540,71),(-200,-600,58)]
 BEAK=[(198,-373,4),(218,-371,6),(226,-370,16),(229,-369,46),(236,-365,46),(249,-358,44.5),(262,-352,46),(277,-351,50),(290,-350,52),(297,-350,48),(308,-350,44.5),(330,-351,45),(341,-352,43),(347,-352,37),(356,-352,33),(369,-352,31),(392,-352,33),(410,-352,28)]
+DOWN=[Tw(150,184,-655,-597,74,26,9,1.),Tw(172,214,-720,-650,82,34,10,1.),Tw(186,236,-800,-716,86,40,9,1.),Tw(194,228,-934,-904,78,24,9,.8,.3),Tw(203,242,-976,-934,85,40,9,1.),Tw(200,238,-1036,-986,84,30,11,1.,.3),
+ Tw(182,202,-1022,-984,57,22,8,1.),Tw(170,192,-1030,-986,46,16,8,1.),Tw(160,167.5,-1000,-990,44,6,3.2,.6,.32),Tw(60,92,-1046,-992,38,14,5,1.,.2),Tw(84,104,-1040,-1000,42,18,4,1.,.2),Tw(98,130,-1046,-990,46,20,5,1.,.2),Tw(122,146,-1040,-996,40,16,5,1.,.2),Tw(140,164,-1044,-1000,35,12,6,1.,.2)]
+CORNER=[Tw(137,161,-416,-386,77,34,8,1.,.3),Tw(113,137,-436,-398,62,26,8,1.,.3),Tw(119,142,-476,-440,60,28,9,1.,.3)]
 PARTS=[('A',(-618,-170,-575,62),1.75,3,dict(beds=.5,heads=9.,cell=(40,26),small=(13,9),crown=.68,back=9,apart=.14,towers=SOUTH[6:],away=SOUTH[:6],top=near,vary=.09,least=58),(66000,14000)),
  # The three that stand over the ring are one real rock of the same stone, seen from its two ends, pulled to their height and width.
  ('T',(-304,-184,-124,46),.7,3,dict(own=False,scans=OVER,talus=1.,relief=.22),(74000,12500)),
- ('B',(-618,-300,88,392),1.75,7,dict(beds=.42,heads=8.,top=fall,cell=(26,13.5),small=(9,7),crown=.74,back=7,vary=.10,gap=1.6,apart=.22,least=62),(26000,7000)),
+ ('B',(-618,-300,88,392),1.75,7,dict(beds=.42,heads=3.5,top=fall,cell=(38,24),small=(10,8),crown=.80,back=5,vary=.05,gap=1.1,apart=.15,least=62,towers=CORNER),(26000,7000)),
  # Heights of the back of both from two photographs whose cameras were solved: a tongue that rises from its tip, first as a low bare back, then in one step of a cap that
  # hangs over the wall, to a head of 78 m, and
  # a long low one behind it that ends in a beak.
- ('C',(-262,190,-702,-262),1.15,9,dict(ridge=TONGUE,foot_=.35,ledge=27.5,jut=3.4,shelf=.5,back=22,step_=4.2,soft=1.6,lean=.12),(34000,7000)),
- ('D',(168,420,-480,-308),1.15,11,dict(ridge=BEAK,back=13,ledge=24.,jut=1.6,shelf=.5,step_=4.2,soft=1.2,drop=((178,-392,30),(170,-352,24),(203,-372,22))),(12000,2800)),
+ ('C',(-262,190,-702,-262),1.15,9,dict(ridge=TONGUE,foot_=.35,ledge=27.5,jut=.3,shelf=.5,back=22,step_=4.2,soft=1.6,lean=.12),(34000,7000)),
+ ('D',(168,420,-480,-308),1.15,11,dict(ridge=BEAK,back=13,ledge=24.,jut=.3,shelf=.5,step_=4.2,soft=1.2,drop=((178,-392,30),(170,-352,24),(203,-372,22))),(12000,2800)),
  ('S1',(-206,-140,50,138),.6,5,dict(own=False,towers=FIST,hands=HAND,talus=.22,relief=.25,small=(16,12)),(26000,5200)),
  ('r1',(-134,-70,140,210),.65,13,dict(own=False,towers=TWO,hands=PAIR,talus=.2,relief=.25,small=(12,9)),(16000,3200)),
+ # Down the canyon its right side goes on in towers that stand one behind the other. Where they are is measured on the aerial picture, how
+ # high from the photograph of the ring; the last five stand for what is farther off, a mile and more, as high
+ # as they look from the ring: from there on the ground has the rocks in it.
+ ('E',(-1062,-590,54,300),1.9,17,dict(own=False,towers=DOWN,talus=.8,relief=.5,small=(12,9)),(20000,5000)),
  ('W',(-618,-140,540,898),1.8,15,dict(beds=1.3,heads=5.5,cell=(31,19),small=(11,7.5),crown=.70,back=12,vary=.13,gap=2.,apart=.24,least=62,relief=1.6),(25000,6000))]
 def seen(P,N):
     # how much of the ring sees a face: towards any of these places, near counts more
@@ -113,14 +120,14 @@ def one(i):
         out.append((V.astype('f4'),F.astype('i4'),n_.astype('f4')))
     print(n,len(T),[len(o[1]) for o in out],round(time.time()-t,1),flush=True);return out,roof
 if __name__=='__main__':
-    t=time.time()
+    t=time.time();M=320;pad=lambda a,v=None:np.pad(a,((M,0),(0,0)),mode='edge') if v is None else np.pad(a,((M,0),(0,0)),constant_values=v)      # room for what lies down the canyon
     with Pool(4) as p:R=p.map(one,range(len(PARTS)),chunksize=1)
-    full[:]=G
+    X0-=M*d;G=pad(G);full=G.astype('f4').copy();HL=full.copy()
     FT=np.full_like(full,-99)
     for _,q_ in R:
         x0,y0,s=q_['at'];r,ft=q_['roof'],q_['foot']
         i,j=np.meshgrid((np.arange(full.shape[0])*d+X0-x0)/s,(np.arange(full.shape[1])*d+Y0-y0)/s,indexing='ij');q=nd.map_coordinates(r,[i,j],order=0,mode='constant',cval=-99);full[:]=np.maximum(full,q);FT[:]=np.maximum(FT,nd.map_coordinates(ft,[i,j],order=1,mode='constant',cval=-99));HL[:]=np.maximum(HL,nd.map_coordinates(q_['high'],[i,j],order=1,mode='constant',cval=-99))
-    np.save(WORK+'full.npy',full);low_=nd.grey_erosion(full,size=(3,3));R=[r[0] for r in R]
+    np.save(WORK+'full.npy',full[M:]);low_=nd.grey_erosion(full,size=(3,3));R=[r[0] for r in R]
     B=np.radians(280.9)
     for lod in (0,1):
         V=np.concatenate([r[lod][0] for r in R]);N=np.concatenate([r[lod][2] for r in R]);k=np.cumsum([0]+[len(r[lod][0]) for r in R]);F=np.concatenate([r[lod][1]+q for r,q in zip(R,k)])
