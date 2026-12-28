@@ -84,6 +84,9 @@ export const spots:Record<string,Spot>={
  // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
  // the public sits in the dark, and at .70 the sand was as light as at noon.
  hall:{plate:5,row:'final',sand:[1.16,1.35,1.75],mood:{open:.98}},
+ // Halls that are built as they really are have their own lamps and the paint of their own sand, both measured from
+ // photographs of the evening through the plain film: nothing goes over them (web/arena/real/rig.ts).
+ bercy:{plate:5,sand:[1,1,1]},
  // Ten minutes after the rain. A lid of slate stands behind the dome, and below its edge the low
  // sun breaks in from the right behind him: brick burns, columns and gables are white against
  // the dark, and everything has one bright side and a long shadow on wet sand. The lamps are still lit.
@@ -252,7 +255,7 @@ export const lands:Record<string,Land>={
 }
 // What web/wild-lands.ts puts into the row of a landscape.
 export const landLight=(id:string)=>{const {plate,sun,rig}=lands[id];return {plate,sun:[sun[1],sun[0]] as const,rig,haze:rig.haze}}
-export const spotOf=(site:number):Spot|undefined=>spots[stops[site]?.place??stops[site]?.scene]
+export const spotOf=(site:number):Spot|undefined=>spots[stops[site]?.place??stops[site]?.hall??stops[site]?.scene]
 // The ring at home has the hour and the season of the yard, see web/home/light.ts.
 export const home:{spot?:(c:Course)=>Spot}={}
 // The row that lights this ride, if one does.

@@ -14,7 +14,7 @@
 // The door of the ring is at z=+60, the far end at z=-60, the long sides at x=-45 and x=+45.
 import {chromium} from 'playwright'
 import {createServer} from 'node:http'
-import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
+import {existsSync,mkdirSync,readdirSync,writeFileSync,readFileSync} from 'node:fs'
 const [mode,...rest]=process.argv.slice(2),port=Number(process.env.BENCH||(mode==='serve'&&rest[0])||5290)
 
 if(mode==='shot'){
@@ -36,8 +36,11 @@ if(mode==='shot'){
   p.on('console',m=>{if((m.type()==='error'||m.type()==='warning')&&!m.text().includes('GPU stall'))log.push(m.text().slice(0,600))})
   await p.route('**/ride.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-600.css"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-700.css"><body style="margin:0"><canvas></canvas>'}))
   await p.goto((process.env.BASE||'http://127.0.0.1:5173/')+'ride.html?graphics=gl')
-  await p.evaluate(async()=>{
+  await p.evaluate(async features=>{
    const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts'),{visit,tracks,stops,coursesAt}=await import('/content/circuit.ts'),{schooling:source}=await import('/content/courses.ts')
+   // The game adds the camera, the colour of the sand, the shade in the corners and the clods from these files.
+   // Without them the picture is not the one of a ride.
+   for(const f of features)try{await import(f)}catch(e){console.error(f+' is missing in this picture: '+e.message)}
    const {PerspectiveCamera}=await import('/tests/film-camera.ts'),{group}=await import('/web/mesh.ts'),{travel}=await import('/web/travel.ts')
    const schooling=tracks.find(t=>t.id===source.id),canvas=document.querySelector('canvas'),view=await gameView(canvas)
    const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),data=(await (await fetch('/rounds.json')).json()).find(r=>r.id==='balanced')
@@ -85,9 +88,9 @@ if(mode==='shot'){
      const q=view.r.info.render;info[name]={calls:q.calls,tris:q.triangles}
     }
     view.lend()
-    return {pictures,info:{part:{tris:Math.round(tris),calls},ms:Math.round(performance.now()-t0),whole:info}}
+    return {pictures,info:{...(job.ask?{ask:new Function('view','return ('+job.ask+')')(view)}:{}),part:{tris:Math.round(tris),calls},ms:Math.round(performance.now()-t0),whole:info}}
    }
-  })
+  },readdirSync('web').map(d=>`/web/${d}/feature.ts`).filter(f=>existsSync('.'+f)&&!f.includes('/speed/')))
   page=p
  }
  await open()

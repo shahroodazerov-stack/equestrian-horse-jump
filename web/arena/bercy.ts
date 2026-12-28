@@ -195,7 +195,7 @@ function towers(b:Body,low:boolean){
 }
 // Box girders on the slant, both ways, under a black ceiling.
 function roof(b:Body,low:boolean){
- const m=paint('steel',0x2b3440),y=23.4,cx=axis,half=48.4,end=59,cut=83
+ const m=paint('steel',0x1a2029),y=23.4,cx=axis,half=48.4,end=59,cut=83
  const inside=(u:number,w:number)=>abs(u)<=half&&abs(w)<=end&&abs(u)+abs(w)<=cut
  for(const k of [1,-1])for(let c=-78;c<=78;c+=13){
   // The part of the line u = c + k w that lies over the hall.

@@ -115,7 +115,12 @@ export function tribune(s:Stage,b:Body,blocks:readonly Block[],look:Look={}){
     if(block.rail==='glass')for(let i=0;i<posts;i++)if(!low||i%2)face(b,pane,p((i+.03)/posts,y+.14,-.01),p((i+.97)/posts,y+.14,-.01),p((i+.97)/posts,y+1,-.01),p((i+.03)/posts,y+1,-.01),[n[0],0,n[1]])
    }
   }
-  for(const t of [0,1])if(block.cheeks?.[t])for(let i=0;i<rows;i++){const q=t?1:-1;face(b,look.cheek===undefined?riser:paint('canvas',look.cheek),at(i,t,0),at(i+1,t,0),at(i+1,t,level[i]),at(i,t,level[i]),[along[0]*q,0,along[1]*q])}
+  // The open end of a block is hung with cloth as high as the hand rail on it, or one sees the steps from the side.
+  for(const t of [0,1])if(block.cheeks?.[t]){
+   const q=t?1:-1,m=look.cheek===undefined?riser:paint('canvas',look.cheek),up=1.02,A=at(0,t,level[0]+up),C=at(rows,t,level[rows-1]+up)
+   for(const s of [1,-1])face(b,m,at(0,t,0),at(rows,t,0),C,A,[along[0]*q*s,0,along[1]*q*s])
+   b.bar(steel,A,C,.05,.045,false)
+  }
   if(free.length&&!(low&&free.length>1400)){
    const m=new T.InstancedMesh(shell(),new T.MeshLambertMaterial({vertexColors:true}),free.length),to=new T.Matrix4(),colour=new T.Color()
    free.forEach(([x,y,z,a],i)=>{const tilt=1+.06*(sin(i*12.9)*.5);m.setMatrixAt(i,to.makeRotationY(a).setPosition(x,y,z));m.setColorAt(i,colour.set(look.seat??0x2b2d31).multiplyScalar(.86+.28*((i*.618)%1)*tilt))})
