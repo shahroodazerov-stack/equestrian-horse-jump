@@ -78,8 +78,11 @@ export function* measure(root:T.Object3D):Generator<undefined,void,undefined>{
  const many:T.BatchedMesh[]=[];root.traverse(o=>{if(o instanceof T.BatchedMesh)many.push(o)});let read=0
  for(const o of many){
   const p=o.geometry?.getAttribute('position'),info=(o as unknown as {_geometryInfo?:Part[]})._geometryInfo
-  if(!info||!p||(p as unknown as {isInterleavedBufferAttribute?:boolean}).isInterleavedBufferAttribute||p.normalized||info.every(q=>q.boundingSphere))continue
-  const a=p.array,k=p.itemSize,at=o.geometry.index?.array
+  if(!info||!p||info.every(q=>q.boundingSphere))continue
+  // Packed numbers are taken apart once.
+  const packed=p.normalized||(p as unknown as {isInterleavedBufferAttribute?:boolean}).isInterleavedBufferAttribute,a=packed?new Float64Array(3*p.count):p.array,k=packed?3:p.itemSize
+  if(packed)for(let i=0;i<p.count;i++){a[3*i]=p.getX(i);a[3*i+1]=p.getY(i);a[3*i+2]=p.getZ(i)}
+  const at=o.geometry.index?.array
   for(const q of info)if(!q.boundingSphere){
    const box=q.boundingBox??new T.Box3(),{min,max}=box,end=q.start+q.count
    if(!q.boundingBox)for(let i=q.start;i<end;i++){const j=(at?at[i]:i)*k,x=a[j],y=a[j+1],z=a[j+2];if(x<min.x)min.x=x;if(y<min.y)min.y=y;if(z<min.z)min.z=z;if(x>max.x)max.x=x;if(y>max.y)max.y=y;if(z>max.z)max.z=z}
