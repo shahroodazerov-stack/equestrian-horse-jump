@@ -119,3 +119,24 @@ The material of stands, roofs and stairs (`web/arena/surfaces.ts`) read its scan
 down what stands and dirt lies only on what is level, so those three are read there only. Stains metres wide use `stain_`, one
 soft reading instead of up to eight along the slant. In Paris the stands take 65 instead of 150 ms in software, and the picture
 differs from the old one no more than the old one from itself.
+
+## The floor of a sand ring
+`engine/render/floor.h`, `web/engine/render/floor.ts`. The ring is a net of forty-centimetre squares, because
+hooves take squares out of it and pressed sand is laid in. That net stays what footing.ts and everybody else work
+with. What the card gets is another list: squares taken together, up to sixteen by sixteen, wherever no hole is and
+the shade on the corners runs straight. A large square is a fan round its middle, and its rim takes in every corner
+that a smaller neighbour uses, so no crack can open. What lies behind the lens is left out, with three metres to
+spare, so that a lens that turns gets a new list in one picture of twenty.
+
+| start of a round, 960×540, software renderer | before | after |
+|---|---|---|
+| Paris, triangles of the floor before the lens | 46,640 | 11,057 (limit .004) |
+| Paris, painting the floor alone, Cinematic | 177 ms | 96 ms |
+| Paris, painting the floor alone, Performance | 44 ms | 31 ms |
+| Geneva, triangles | 46,380 | 22,342 |
+| choosing while the lens turns | .29 to .48 ms | .03 to .05 ms |
+
+Painting gets shorter too, because a card works in squares of four points and does those on the edge of a triangle
+twice. The floor has the dearest shader of the picture, and at the far end its triangles were a few points wide.
+Geneva gains less: its lamps draw pools with sharp rims on the sand. The shade may be off by .008 (`floorView.wrong`).
+No graphics card was at hand for these numbers.

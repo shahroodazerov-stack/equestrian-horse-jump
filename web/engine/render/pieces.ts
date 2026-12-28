@@ -94,8 +94,15 @@ const row=(a:T.BufferAttribute|T.InterleavedBufferAttribute):Row=>{
  const i=a as T.InterleavedBufferAttribute,own=!i.isInterleavedBufferAttribute
  return {array:(own?(a as T.BufferAttribute).array:i.data.array) as Row['array'],size:Math.min(4,a.itemSize),from:own?0:i.offset,step:own?a.itemSize:i.data.stride,scale:a.normalized?1/largest(own?(a as T.BufferAttribute).array:i.data.array):1}
 }
-// A view into the file that a place came in would take the whole file along to the other core.
-const alone=(r:Row):Row=>r.array.byteLength<r.array.buffer.byteLength*.9?{...r,array:r.array.slice()}:r
+// The other core gets a copy of its own, for a view into the file that a place came in would take the whole file along. One large mesh is forty megabytes, and copied at once that held up a picture for 30 ms
+// in the first seconds of a ride. So a megabyte is copied at a time and the page breathes in between.
+const slice=1<<20,breath=()=>new Promise<void>(f=>setTimeout(f))
+type Numbers=Row['array']
+async function copy<A extends Numbers>(from:A,wanted:()=>boolean):Promise<A>{
+ const to=new (from.constructor as new(n:number)=>A)(from.length),step=Math.floor(slice/from.BYTES_PER_ELEMENT)
+ for(let i=0;i<from.length&&wanted();i+=step){to.set(from.subarray(i,i+step) as never,i);if(from.byteLength>slice/8)await breath()}
+ return to
+}
 // Leaves move in the wind and may not vanish one by one, or a hedge gets thin with distance.
 const leafy=(g:T.BufferGeometry,m:T.Material)=>'leaf' in g.attributes||m.alphaTest>0||m.alphaToCoverage||m.alphaHash
 // What of the list is drawn. Behind it may lie another one for the shadows (web/arena/glance.ts), which has its own ways.
@@ -147,6 +154,12 @@ export function gather(job:Omit<Gather,'id'>,then:(rows:Uint16Array,report:Bounc
  waiting.set(id,(g:Gathered)=>{if(g.failed!==undefined)console.warn('Light that comes back: '+g.failed);else ready.unshift(()=>then(g.rows,g.report))})
  to.postMessage({...job,id} satisfies Gather,[job.corners,job.surfaces,job.sky,job.beams].map(a=>a.buffer as ArrayBuffer));return true
 }
+// Tells when a shape is gone, and frees its pieces. The shape of a horse stays when a place goes, and what listens to it stays
+// too: written inside refine() it remembered the list there, and with it every place that was ever ridden.
+function lifeOf(g:T.BufferGeometry){
+ const life={over:false},gone=()=>{g.removeEventListener('dispose',gone);life.over=true;const p=known.get(g);if(p instanceof Pieces)p.free();known.delete(g);users.delete(g)}
+ g.addEventListener('dispose',gone);return life
+}
 // Looks through a place and has everything heavy cut up. Once more after something was added: what is known is passed over.
 export function refine(root:T.Object3D){
  if(!engine()||typeof Worker==='undefined')return
@@ -155,8 +168,9 @@ export function refine(root:T.Object3D){
  for(const o of list.sort((a,b)=>trianglesOf(b.geometry)-trianglesOf(a.geometry))){
   const g=o.geometry as T.BufferGeometry,m=o.material as T.Material,had=known.get(g)
   if(had instanceof Pieces){o.pieces=had;continue}
-  let all=users.get(g);if(!all)users.set(g,all=new Set());all.add(o);if(had)continue
+  if(had){users.get(g)?.add(o);continue}
   if(!worker())return
+  const all=new Set([o]);users.set(g,all)
   const bends=o instanceof T.SkinnedMesh
   const {position,normal,uv,skinIndex:_,...others}=g.attributes as Record<string,T.BufferAttribute|T.InterleavedBufferAttribute>,more:Row[]=[]
   // How a corner bends stays its own whatever is drawn of the mesh, and between two corners it hardly changes.
@@ -164,24 +178,31 @@ export function refine(root:T.Object3D){
   // A normal may bring a fourth number of its own.
   if(normal?.itemSize===4&&room){const r=row(normal);r.from+=3;r.size=1;more.push(r)}
   known.set(g,'coming');report.waiting++
-  let dropped=false;const gone=()=>{dropped=true;const p=known.get(g);if(p instanceof Pieces)p.free();known.delete(g)}
-  g.addEventListener('dispose',gone)
-  const send=()=>{
-   if(dropped){report.waiting--;if(next.length)next.shift()!();else if(!waiting.size)rest();return}
-   const leaves=leafy(g,m),id=++number,was=versions(g),job:Heavy={id,count:position.count,position:{...alone(row(position)),size:3},normal:normal&&{...alone(row(normal)),size:3},uv:uv&&{...alone(row(uv)),size:2},more:more.map(alone),index:g.index?(g.index.array as Uint32Array).slice(...drawnOf(g)):undefined,prune:!leaves}
+  const life=lifeOf(g)
+  const send=async()=>{
+   if(life.over){report.waiting--;if(next.length)next.shift()!();else if(!waiting.size)rest();return}
+   const leaves=leafy(g,m),id=++number,was=versions(g)
    waiting.set(id,(f:Fine)=>{
     report.waiting--
-    if(dropped)return
-    if(f.failed!==undefined){report.failed++;console.warn(`Detail of ${o.name||'a mesh'}: ${f.failed}`);return}
-    const now=versions(g);if(now.index!==was.index||!(o instanceof T.SkinnedMesh)&&now.position!==was.position)return
+    if(life.over)return
+    if(f.failed!==undefined){users.delete(g);report.failed++;console.warn(`Detail of ${o.name||'a mesh'}: ${f.failed}`);return}
+    const now=versions(g);if(now.index!==was.index||!(o instanceof T.SkinnedMesh)&&now.position!==was.position){users.delete(g);return}
     ready.push(()=>{
-     if(dropped)return
+     if(life.over)return
      const pieces=new Pieces(g,f,leaves?.25:0);if(o instanceof T.SkinnedMesh)pieces.measure(o);known.set(g,pieces);for(const q of all)q.pieces=pieces
+     users.delete(g)
      report.meshes++;report.triangles+=f.report.triangles;report.ms+=f.report.ms
     })
    })
-   core?.postMessage(job,job.index?[job.index.buffer as ArrayBuffer]:[])
+   const to=core,wanted=()=>!life.over&&core===to,rows=[{...row(position),size:3},normal&&{...row(normal),size:3},uv&&{...row(uv),size:2},...more],copies=new Map<Numbers,Numbers>()
+   for(const r of rows)if(r&&!copies.has(r.array))copies.set(r.array,await copy(r.array,wanted))
+   const index=g.index&&wanted()?await copy((g.index.array as Uint32Array).subarray(...drawnOf(g)),wanted):undefined
+   if(core!==to)return
+   if(life.over){waiting.delete(id);report.waiting--;if(next.length)next.shift()!();else if(!waiting.size)rest();return}
+   const [at,out,on,...others]=rows.map(r=>r&&{...r,array:copies.get(r.array)!})
+   const job:Heavy={id,count:position.count,position:at!,normal:out,uv:on,more:others as Row[],index,prune:!leaves}
+   core?.postMessage(job,[...copies.values(),...index?[index]:[]].map(a=>a.buffer as ArrayBuffer))
   }
-  if(waiting.size)next.push(send);else send()
+  if(waiting.size)next.push(send);else void send()
  }
 }
