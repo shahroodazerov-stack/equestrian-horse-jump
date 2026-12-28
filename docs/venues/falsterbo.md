@@ -8,7 +8,8 @@ Pictures: 420 (`real/falsterbo/sources.tsv`), an aerial picture taken during the
 
 - Lawn 128 by 87 m with one cut corner. Corners in `content/small.ts` (`heath`). White rail of split board, three boards high, all round.
 - Right: the long green stand, 50 m, green steel posts every eight metres, plank rows; open wings at both ends; the stand of the derby in the far corner.
-- Gate end: the clock house, 30 m long, white boards, a balcony with a restaurant over the last of eight rows, red geraniums; the gate with a white arch beside it.
+- Gate end: the clock house, 59 m of white boards over the last of nine rows, red geraniums, a stair of planks at its end by the gate.
+- The gate: a white arch, 6 m from post to post, turned to the middle of the ring. Behind it on the right a white house of two floors, 8.5 m wide, eaves at 8.9 m, a balcony of grey planks over a green beam, a bar and a saddler under it. Its place is worked out from nine photographs that show it together with the arch (0017, 0088, 0152, 0158, 0165, 0190, 0196, 0375, 0395), and it falls on the white roof beside the way of the horses in the aerial picture. On the left the end of the stand, a green tent with a shop and three peaks along the way to the ring where they warm up, where a second arch stands across.
 - Left: the terrace of the guests under white halls, boxes with flowers on its edge.
 - Far end: rows of planks, two boxes one on the other for the judges, the screen behind the last row.
 - Round it: behind the rings of sand, 172 m from the middle of the lawn, the heath ends at a closed wood of birch, oak and Scots pine; the same wood again behind the far end at 138 m. In between single trees, parked cars and the lawns behind the guests.
