@@ -1,6 +1,7 @@
 // Recordings of real timber, hooves and crowds, cut into takes by
 // tools/sound/build.py: one file and one index per pack. Until a pack has
 // arrived, or if it never does, the computed sounds in voices.ts play instead.
+import {fromSteps,toSteps} from '../engine/steps'
 export type Take={readonly buffer:AudioBuffer,loud:number}
 // The sound card wants four bytes for every sample, and forty-seven million of
 // them wait here for the one place that needs them. They wait as whole numbers
@@ -14,13 +15,15 @@ export class Kept implements Take{
  private made?:AudioBuffer
  private seen?:WeakRef<AudioBuffer>
  constructor(pcm:Float32Array,private rate:number,readonly loud:number){
+  const quick=toSteps(pcm);if(quick){this.small=quick.small;this.scale=quick.scale/32768;return}
   let low=0,high=0
   for(let i=0;i<pcm.length;i++){const v=pcm[i];if(v<low)low=v;else if(v>high)high=v}
   let s=2**-14;while(-low>s||high*32768>s*32767)s*=2
   const out=this.small=new Int16Array(pcm.length),k=32768/s;this.scale=s/32768
   for(let i=0;i<out.length;i++)out[i]=Math.round(pcm[i]*k)
  }
- read(to:Float32Array){const from=this.small,k=this.scale;for(let i=0;i<from.length;i++)to[i]=from[i]*k}
+ read(to:Float32Array){const from=this.small,k=this.scale;if(fromSteps(from,32768*k,to))return
+  for(let i=0;i<from.length;i++)to[i]=from[i]*k}
  get buffer(){
   const was=this.made??this.seen?.deref();if(was)return was
   const b=new AudioBuffer({length:this.small.length,sampleRate:this.rate});this.read(b.getChannelData(0))
