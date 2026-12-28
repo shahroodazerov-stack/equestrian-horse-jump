@@ -259,14 +259,14 @@ function lights(){
   if(over)lamps.push({at:up(X,21.6,W),aim,power:.98*Math.exp(-.5*((X-3)/12)**2-.5*((W-6)/22)**2),beam:42,field:64,spill:.006,kelvin:5300,size:.6})
  }
  // Over the ring, and turned away from it: what makes the public red.
- const pink:[number,number,number]=[1,.125,.13]
- const wash=(X:number,W:number,tx:number,tw:number,power:number)=>{burning.push({at:up(X,16.2,W),aim:up(tx,5,tw),size:.17,colour:[1,.02,.03],halo:6.2,power:1.35});lamps.push({at:up(X,16.2,W),aim:up(tx,5,tw),power:power*.46,beam:34,field:64,spill:.006,tint:pink,size:.3})}
+ const pink:[number,number,number]=[1,.085,.095]
+ const wash=(X:number,W:number,tx:number,tw:number,power:number)=>{burning.push({at:up(X,16.2,W),aim:up(tx,5,tw),size:.17,colour:[1,.02,.03],halo:6.2,power:1.35});lamps.push({at:up(X,16.2,W),aim:up(tx,5,tw),power:power*.33,beam:34,field:64,spill:.006,tint:pink,size:.3})}
  // They hang where the photo of the evening has them, five to nine metres apart, and one end of the bridge stays dark.
  for(const W of [-35.4,-26.3,-17.2,-8.8,.4,9.2,18.1,27])wash(-11.3,W,-29,W+3,3)
  for(const W of [-33,-23.6,-14.8,-5.9,3.2,12,21,29.6])wash(11.3,W,33,W+3,W<-20?3.2:6.4)
  for(const X of [-1.4,4.6,10.5,16.3,22.2,27.3]){wash(X,-29.8,X*1.05,-50,.8);wash(5-X,29.8,5-X*1.05,50,1.7)}
  // The rows next to the ring are the only ones the white light reaches. Up to the seventh row faces have their own colour there.
- for(const W of [-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,3,W+1.5),power:W<0?4.4:1.4,beam:22,field:46,spill:.004,kelvin:5000,size:.4})
+ for(const W of [-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,3,W+1.5),power:W<0?2.8:.9,beam:22,field:46,spill:.004,kelvin:5000,size:.4})
  // Two follow spots that wait, and the work light of the tower.
  burning.push({at:up(axis-2,20.2,57),aim:up(0,0,0),size:.2,colour:[1,1,1],halo:9,power:2.6},{at:up(47,18.4,-32),aim:up(0,1,0),size:.15,colour:[.85,.92,1],halo:8,power:1.6})
  // What the boards throw on the sand before them.

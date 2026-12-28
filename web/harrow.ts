@@ -77,7 +77,7 @@ export const soil:Record<string,number[]>={
 // `shade`: the colour that open shade gives back. The owner of a place sets its numbers beside the photograph.
 export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,shade?:readonly [number,number,number]}
 const lies:Record<string,Lie>={
- bercy:{loose:.62,crumbs:.7},palexpo:{loose:.55,crumbs:.6},doha:{loose:.62,crumbs:.4},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
+ bercy:{loose:1,crumbs:1},palexpo:{loose:.55,crumbs:.6},doha:{loose:.62,crumbs:.4},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
  shanghai:{comb:1,loose:.75,shade:[1.02,1,.97]},tokyo:{comb:.9,loose:.8,shade:[1.04,1,.94]},sydney:{comb:.85},alula:{comb:.45,loose:1}
 }
 const usual={loose:.8,crumbs:.3,damp:.3,comb:0,shade:[1.10,1.01,.83] as readonly [number,number,number]}

@@ -196,7 +196,8 @@ const shrubs:Partial<Record<Shrub,(g:G,y:number,d:readonly T.Color[])=>void>>={
 // A house fern as they hang and stand in every hall: a hundred narrow fronds from one crown, the young ones upright in the
 // middle, the old ones over the rim of the pot, all of them bent down by their own weight. `s` is half its width, `dark`
 // how deep its green is: under lamps that hang over white sand it takes half of what it has in the sun.
-export const fern=(l:Leaves,r:()=>number,y:number,s:number,n:number,x=0,z=0,dark:readonly [number,number,number]=[1,1,1],wide=1)=>{for(let i=0;i<n;i++){const t=(i+.5)/n,a=i*2.39996+.6*r(),q=.035+.05*t*r(),long=s*(.80+.45*r())*(1.12-.18*t),old=r();tone.copy(green[floor(r()*3)]).multiplyScalar(.48+.30*r()+.18*(1-t));tone.r*=dark[0];tone.g*=dark[1];tone.b*=dark[2];if(old>.94)tone.lerp(over,.5);l.frond('fern',x+q*sin(a),y,z+q*cos(a),long*1.18,long*(.15+.05*r())*wide,a+.3*(r()-.5),1.52-1.36*t+.16*(r()-.5),1.75+.55*r()-.35*t,{ao:.40+.55*(1-t)*(.75+.25*r()),sway:.35,tint:tone.clone()})}}
+const halves=[[0,.5],[.5,1],[.5,0],[1,.5]] as const
+export const fern=(l:Leaves,r:()=>number,y:number,s:number,n:number,x=0,z=0,dark:readonly [number,number,number]=[1,1,1],wide=1)=>{for(let i=0;i<n;i++){const t=(i+.5)/n,a=i*2.39996+.6*r(),q=.035+.05*t*r(),long=s*(.80+.45*r())*(1.12-.18*t),old=r();tone.copy(green[floor(r()*3)]).multiplyScalar(.48+.30*r()+.18*(1-t));tone.r*=dark[0];tone.g*=dark[1];tone.b*=dark[2];if(old>.94)tone.lerp(over,.5);l.folded('boston',x+q*sin(a),y,z+q*cos(a),a+.3*(r()-.5),1.52-1.28*t+.24*(r()-.5),long*1.22,long*(.20+.05*r())*wide,1.55+.70*r()-.15*t,.18+.30*r(),{ao:.40+.55*(1-t)*(.75+.25*r()),sway:.35,tint:tone.clone(),part:halves[floor(r()*4)],joints:4})}}
 const fillers:Record<Filler,(g:G)=>void>={
  fern:({l,r,k})=>{k.ball(inside,0,.06,0,[.13,.13,.13],7);fern(l,r,.06,.36,96)},
  hosta:({l,r,k})=>{k.ball(inside,0,.02,0,[.12,.08,.12],7);for(let i=0;i<30;i++)l.folded('hosta',.03*sin(i*2.4),.01,.03*cos(i*2.4),i*2.4+r()*.4,1.25-1.0*i/30,.30*(.75+.4*r()),.17*(.75+.4*r()),1.3,.42,{ao:.95-.45*i/30,tint:green[floor(r()*2)],dull:-.08})},
@@ -283,7 +284,7 @@ function tubs(g:G,role:Role,f:Florist,first:readonly T.Color[],second:readonly T
 // Work of its own, set down at x, z.
 const at_=(g:G,x:number,z:number,s:number,fn:(g:G)=>void)=>{const l=new Leaves(g.l.low,1,g.l.fine),yaw=g.r()*6.3;l.r=g.l.r;g.k.in(x,0,z,()=>fn({...g,l}),{ry:yaw,s});g.l.take(l,new T.Matrix4().makeRotationY(yaw).scale(new T.Vector3(s,s,s)).setPosition(x,0,z))}
 // Flowers planted straight on the sand, out of their pots and shoulder to shoulder, `s` times two feet wide.
-export const patch=(g:{k:Craft,l:Leaves,r:()=>number},x:number,z:number,s:number,what:Exclude<Bloom,'hydrangea'>,colour:Colour,high=.20)=>at_(g as G,x,z,s,q=>mound(q,.02,.30,high,.27,false,habits[what],petals[colour]))
+export const patch=(g:{k:Craft,l:Leaves,r:()=>number},x:number,z:number,s:number,what:Exclude<Bloom,'hydrangea'>,colour:Colour,high=.20,lift=1)=>at_(g as G,x,z,s,q=>mound(q,.02,.30,high,.27,false,habits[what],lift===1?petals[colour]:petals[colour].map(c=>c.clone().multiplyScalar(lift))))
 // Trays of green plastic as the nursery delivers them, one kind of flower in each, and laurel in its black pot behind.
 function trays(g:G,role:Role,f:Florist){
  const {k}=g,green_=painted(f.paint,{rough:.46,wear:.35}),box=(a:number,b:number,h=.17)=>{k.box(green_,0,(h-sunk)/2,0,2*a,h+sunk,2*b,{b:.012});for(const e of [-1,1]){k.box(green_,0,h,e*(b-.008),2*a+.03,.026,.030,{b:.004});k.box(green_,e*(a-.008),h,0,.030,.026,2*b-.03,{b:.004})}k.box(soil,0,h+.006,0,2*a-.05,.012,2*b-.05,{b:0});return h}

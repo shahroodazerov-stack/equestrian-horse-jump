@@ -2,7 +2,7 @@
 // a firm had its name there is that of the town, of the show or of its hall.
 import {field,page,strip,type Cell} from './real/sheet'
 type C=CanvasRenderingContext2D
-const wide="'Saira Variable','Barlow Condensed',Arial,sans-serif",book="Besley,Georgia,'Times New Roman',serif",green='#0b5a3a',gold='#d9ae45',ink='#17181a'
+const wide="'Saira Variable','Barlow Condensed',Arial,sans-serif",book="Besley,Georgia,'Times New Roman',serif",green='#0f6b48',gold='#e6bd4e',ink='#17181a'
 const say=(c:C,s:string,x:number,y:number,size:number,o:{weight?:number,colour?:string,face?:string,gap?:number,max?:number}={})=>{c.font=`${o.weight??700} ${size}px ${o.face??wide}`;c.letterSpacing=(o.gap??0)+'px';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=o.colour??ink;c.fillText(s,x,y,o.max)}
 // A horse and rider over a fence in four strokes, the way a stamp has them. s is as wide as it gets.
 const leap=(c:C,x:number,y:number,s:number,k:string)=>{c.save();c.translate(x,y);c.scale(s/100,s/100);c.strokeStyle=k;c.lineCap=c.lineJoin='round';c.lineWidth=7;const go=(...p:number[][])=>{c.beginPath();c.moveTo(p[0][0],p[0][1]);for(const q of p.slice(1))q.length>2?c.quadraticCurveTo(q[0],q[1],q[2],q[3]):c.lineTo(q[0],q[1]);c.stroke()}

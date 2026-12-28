@@ -39,8 +39,9 @@ function wing(k:Craft,site:number,p:Piece,side:number,w:number,z:number,H:number
  for(const b of [1,-1])k.in(side*(w+.004),(H+.06)/2,z+b*.0242,()=>k.face(strip,0,0,0,.034,H-.09),{ry:b<0?PI:0})
  // Flat iron across the front, a strut to each side, and the bolts that everyone trips over.
  for(const u of [.07,W-.09]){k.box(steel,o(u),.022,z,.05,.044,.92,{b:.004});if(!low)for(const b of [-1,1]){k.box(steel,o(u),.13,z+b*(D_/2+.115),.012,.032,.30,{b:0,rx:b*.72});k.box(steel,o(u),.052,z+b*.43,.085,.022,.05,{b:.003})}}
- // A small square flag on a wire: red to the right, white to the left.
- const f=painted(side>0?0xd0201c:white,{wear:.1});k.rod(steel,[o(.03),H-.02,z],[o(.03),H+.155,z],.004,.004,5);k.in(o(.03),H+.105,z,()=>{for(const b of [0,PI])k.face(f,side*.05*(b?-1:1),0,.002,.10,.09,{ry:b})},{ry:.18*side})
+ // A flag of cloth on a wire: red to the right, white to the left. It stands in a slow fold, no two alike.
+ const f=M('canvas',side>0?0xd0201c:white,{rough:.9,wear:0}),turn_=(Math.sin(z*9.1+W*31+side*2)+.3)*.22;k.rod(steel,[o(.03),H-.02,z],[o(.03),H+.185,z],.0035,.0035,5)
+ k.in(o(.03),H+.118,z,()=>{const n=low?2:5,l=.175/n;let u=0,v=0;for(let i=0;i<n;i++){const a=.42*Math.sin(i*1.5+z*3+W*7),du=l*cos(a),dv=l*Math.sin(a);for(const b of [0,PI])k.in(side*(u+du/2),-.004*i,v+dv/2,()=>k.face(f,0,0,.0005,l*1.02,.122),{ry:b-side*a});u+=du;v+=dv}},{ry:turn_})
 }
 const letterbox=(k:Craft,site:number,m:Mat,x:number,y:number,z:number,w:number,h:number,d:number,ink:number,name:string)=>{k.box(painted(ink,{wear:.25}),x,y,z,w,h,d,{b:.006});for(const b of [1,-1])k.in(x,y,z+b*(d/2+.0015),()=>k.face(m,0,0,0,w-.004,h-.004),{ry:b<0?PI:0})}
 // What stands between the wings on the ground. F is how high it may be.
@@ -75,9 +76,9 @@ function tray(k:Craft,w:number,deep:number){
 }
 // House ferns in black pots, as the florist lends them out by the hundred. Two pots grow into each other, and nobody
 // sees the pot: the old fronds hang over its rim down to the sand.
-const leaf=[new T.Color(.54,.49,.45),new T.Color(.34,.35,.35),new T.Color(.72,.61,.46),new T.Color(.44,.43,.43)],milk=[new T.Color(1.32,1.31,1.27),new T.Color(1.26,1.27,1.18)]
+const leaf=[new T.Color(.54,.49,.45),new T.Color(.34,.35,.35),new T.Color(.72,.61,.46),new T.Color(.44,.43,.43)],milk=[new T.Color(1.02,1.0,.93),new T.Color(.95,.96,.84)]
 function fern(k:Craft,l:Leaves,x:number,z:number,s:number){
- const r=l.r;houseFern(l,r,.13*s,(.46+.08*r())*s,l.low?40:210,x,z,[.58,.60,1.15],l.low?1.1:.72)
+ const r=l.r;houseFern(l,r,.13*s,(.46+.08*r())*s,l.low?40:190,x,z,[.34,.44,.66],l.low?1.3:1)
  k.turn(M('clay',0x1a1b1c,{rough:.62}),[[.105*s,0],[.135*s,.13*s],[.128*s,.145*s],[.09*s,.12*s]],x,0,z,{n:l.low?6:10})
 }
 // White hydrangeas in one pot: a cushion of heads that touch, a few dark leaves between them.

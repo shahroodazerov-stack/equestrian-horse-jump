@@ -27,12 +27,12 @@ export const stops:Stop[]=[
  {city:'Paris',name:'Grand Palais',scene:'glass',seat:0x486966,trim:0x2f5f56,gold:0xd9ac5d,light:'Glass daylight',sand:true,screen:{x:-27,y:8.3,z:-58.2}},
  {city:'Monaco',name:'Port Hercule',scene:'harbour',seat:0xe7d5cd,trim:0xaf2936,gold:0xf5cb91,light:'Riviera sun',sand:true,place:'monaco',region:'riviera',murk:1.25,flag:'harbour',screen:{x:36,y:.2,z:-68},sides:[open,open,{},{roof:'canopy'}]},
  {city:'Doha',name:'Al Shaqab',scene:'crescent',real:true,seat:0x7f8a80,trim:0x4b2a86,gold:0x9d8adb,light:'Night in February',sand:true,place:'doha',region:'rayyan',murk:1.8,flag:'crescent',footing:[214,200,172],grit:.7},
- {city:'Geneva',name:'Palexpo',scene:'hall',hall:'palexpo',real:true,seat:0x243b33,trim:0x33363b,gold:0xc9a24a,light:'Indoor final',sand:true,footing:[226,214,196],crew:{top:0xa8141c,legs:0x3a4c6c},grit:.7},
+ {city:'Geneva',name:'Palexpo',scene:'hall',hall:'palexpo',real:true,seat:0x243b33,trim:0x33363b,gold:0xc9a24a,light:'Indoor final',sand:true,footing:[224,209,184],crew:{top:0xa8141c,legs:0x3a4c6c},grit:.7},
  {city:'London',name:'Royal Hospital',scene:'royal',seat:0x495976,trim:0x152853,gold:0xc2a56a,light:'London summer',sand:true,place:'london',region:'chelsea',murk:1.9,flag:'royal',sky:13,screen:{x:-37,y:.2,z:-67},sides:[open,{roof:'canopy'},{},terrace]},
  // Built from surveys of the real places. See tools/assets/places.
  ...grounds,
  // The hall in Bercy as it is set up for the Horse Grand Prix of Paris. It took the place of the Grand Palais.
- {city:'Paris',name:'Accor Arena',scene:'hall',hall:'bercy',real:true,was:5,like:5,seat:0x33363b,trim:0x121315,gold:0xc8371f,light:'Indoor final',sand:true,footing:[200,187,158],crew:{top:0x141518,legs:0x1b1c20},grit:.8}
+ {city:'Paris',name:'Accor Arena',scene:'hall',hall:'bercy',real:true,was:5,like:5,seat:0x33363b,trim:0x121315,gold:0xc8371f,light:'Indoor final',sand:true,footing:[196,186,167],crew:{top:0x141518,legs:0x1b1c20},grit:.8}
 ]
 // Footing, turf and acoustics of a newer venue follow one of the first ten.
 export const like=(site:number)=>stops[site].like??site

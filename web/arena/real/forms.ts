@@ -27,9 +27,9 @@ export function plate(k:Craft,m:Mat,given:readonly P2[],z:number,back:boolean){
  k.raw(m,o.flatMap(([x,y])=>[x,y,z]),o.flatMap(()=>[0,0,back?-1:1]),idx,o.flatMap(([x,y])=>{const t=(x-x0)/(x1-x0);return [a+(c-a)*(back?1-t:t),b+(d-b)*(y-y0)/(y1-y0)]}))
 }
 const steel=painted(0x1b1c1e,{rough:.55,wear:.05})
-// A small square flag on a wire: red to the right, white to the left.
+// A pennant of stiff cloth on a black wire: red to the right, white to the left, each turned a little its own way.
 export function pins({k,side,w,z,back}:Wing,H:number){
  if(back)return
- const f=painted(side>0?0xd0201c:0xf4f2ec,{wear:.1}),x=side*(w+.05);k.rod(steel,[x,H-.02,z],[x,H+.175,z],.004,.004,5)
- k.in(x,H+.125,z,()=>{for(const b of [0,PI])k.face(f,side*.05*(b?-1:1),0,.002,.10,.09,{ry:b})},{ry:.18*side})
+ const f=M('canvas',side>0?0xd0201c:0xeae7df,{rough:.85,wear:0}),x=side*(w+.05),own=Math.sin(z*7.3+w*19+side);k.rod(steel,[x,H-.02,z],[x,H+.245,z],.004,.004,5)
+ k.in(x,H+.235,z,()=>k.cut(f,[[0,0],[side*.185,-.062],[0,-.115]],0,.0035,{b:0}),{ry:.30*own+.12*side,rz:.10*own})
 }
