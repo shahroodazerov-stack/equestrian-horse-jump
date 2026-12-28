@@ -24,7 +24,7 @@ export const compare={off:false}
 const room=1.2,bend=.35
 // So few rows are asked faster here than in the engine.
 const few=12
-const grid=new T.Matrix4(),sun=new T.Vector3(),frustum=new T.Frustum(),spare=new Float32Array(16),whole=new Float32Array(4)
+const grid=new T.Matrix4(),sun=new T.Vector3(),frustum=new T.Frustum(),whole=new Float32Array(4)
 const view=():View=>({planes:new Float32Array(24),reach:new Float32Array(6)})
 const lens=view(),box=view(),thrown=view()
 function look(camera:T.Camera,to:View){
@@ -39,7 +39,7 @@ function depth({planes:p,reach}:View,b:Float32Array,i:number){
  return least+r
 }
 let moved=false
-function swap(a:Float32Array,i:number,j:number,n:number){for(let k=0;k<n;k++)spare[k]=a[n*i+k];a.copyWithin(n*i,n*j,n*j+n);for(let k=0;k<n;k++)a[n*j+k]=spare[k]}
+function swap(a:Float32Array,i:number,j:number,n:number){for(let p=n*i,q=n*j,k=0;k<n;k++,p++,q++){const v=a[p];a[p]=a[q];a[q]=v}}
 // Bring what is seen to the front of the first rows and answer with their number.
 function sort(r:Rows,p:View,all:number,front:number,fresh:boolean){
  const {balls}=r
