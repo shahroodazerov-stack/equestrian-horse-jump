@@ -125,7 +125,7 @@ class ScratchScope {
 void setScratchRoom(usize bytes);
 
 // A general heap: any size, given back in any order, always in the same short
-// time. "Two-level segregated fit" after Masmano, Ripoll, Crespo and Real,
+// time, and what lies empty goes back to the system. "Two-level segregated fit" after Masmano, Ripoll, Crespo and Real,
 // "TLSF: a new dynamic memory allocator for real-time systems", ECRTS 2004.
 class Heap final : public Allocator {
  public:
@@ -152,9 +152,10 @@ class Heap final : public Allocator {
   void unlink(Block* b);
   Block* find(usize size);
   void grow(usize size);
+  void empty(Piece* p);
   MemTag tag_ = MemTag::Core;
   usize piece_ = 0, used_ = 0, taken_ = 0;
-  Piece* pieces_ = nullptr;
+  Piece *pieces_ = nullptr, *spare_ = nullptr;
   u32 coarse_ = 0, fine_[kCoarse] = {};
   Block* free_[kCoarse][kFineCount] = {};
 };

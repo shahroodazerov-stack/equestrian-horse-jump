@@ -71,6 +71,15 @@ EQ_TEST(heap_survives_a_hard_life) {
     const usize taken = h.taken();
     h.free(h.alloc(200000), 200000);
     EXPECT(h.taken() == taken);
+    // No more than one empty piece stays, however much there was.
+    EXPECT(taken == usize(1) << 18);
+    void* big = h.alloc(5 << 20);
+    EXPECT(h.taken() > (5u << 20) && memory::used(MemTag::Tools).now == before + h.taken() && h.check());
+    void* small = h.alloc(100);
+    h.free(big, 5 << 20);
+    EXPECT(h.taken() == taken && h.check());
+    h.free(small, 100);
+    EXPECT(h.taken() == taken && h.check() && h.used() == 0);
   }
   EXPECT(memory::used(MemTag::Tools).now == before);
 }
