@@ -44,9 +44,11 @@ if(mode==='shot'){
    window.view=view
    let key='',root,hidden=[]
    window.bench=async job=>{
-    const site=job.site??1,hour=job.hour??'day',next=[site,hour,job.low,job.ring].join()
+    const site=job.site??1,hour=job.hour??'day',next=[site,hour,job.low,job.ring,job.real].join()
     if(next!==key||job.fresh){
      const c=visit(job.ring===undefined?schooling:tracks[job.ring],site,0,stops[site].sand||hour==='night'&&site<1,hour==='night'&&site===0,hour==='evening')
+     // `real` shows the ring in the shape and size of the place, which only courses drawn for it have.
+     if(job.real)c.id='bench'+(300+site)
      await travel(c);root=undefined;hidden=[];view.prepare(c,0,!!job.low,!job.low,false);key=next
     }
     const sc=view.scene

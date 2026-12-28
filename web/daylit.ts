@@ -3,10 +3,11 @@
 // ratio between a sunlit and a shaded flank matches a real afternoon.
 import * as T from 'three'
 import type {Course} from '../content/courses'
+import {floorOf} from '../content/small'
 import {plate,rigFor,skyProbe,diffuseProbe,horizonColour,standLine,shareDiffuse,type Plate,type Rig} from './photo-sky'
 import {illumination} from './venue'
 import {treeLine} from './home/light'
-import {distantSun,highFrom,shareSun,shadeReach} from './sun-shadow'
+import {distantSun,highFrom,shareSun,shadeOver} from './sun-shadow'
 import {nearAir,veiled} from './light/air'
 import {spotFor} from './light/places'
 import {stops} from '../content/circuit'
@@ -50,7 +51,8 @@ export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,r
  sc.add(sun,sun.target)
  const xc=c.mode===2,dress=c.mode===1
  const wide=!low&&!xc&&!dress&&!!stops[c.circuit?.site??0].place
- const distant=distantSun(sc,axis,low?1536:rich?4096:wide?3072:2048,xc?{x:85,z:85,mid:0,moving:true}:dress?{x:42,z:62,mid:-30,moving:false}:wide?{...shadeReach,mid:0,moving:false}:{x:74,z:88,mid:0,moving:false})
+ const reach=shadeOver(floorOf(c).north);sc.userData.shadeReach=reach
+ const distant=distantSun(sc,axis,low?1536:rich?4096:wide?3072:2048,xc?{x:85,z:85,mid:0,moving:true}:dress?{x:42,z:62,mid:-30,moving:false}:wide?{...reach,moving:false}:{x:74,z:88,mid:0,moving:false})
  if(rig.sun<1.2)distant.light.shadow.radius=3
  // Ribs and glass bars, 35 metres up.
  if(!low&&stops[c.circuit?.site??0].scene==='glass'){const s=distant.light.shadow;s.radius=highFrom+.17*s.mapSize.x/(s.camera.right-s.camera.left)}

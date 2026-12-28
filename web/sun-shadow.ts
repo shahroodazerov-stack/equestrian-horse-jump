@@ -157,6 +157,8 @@ export function easeTerminator(){
 
 // How far from the centre of a surveyed ring things throw a real shadow.
 export const shadeReach={x:104,z:114}
+// A ring that runs on far beyond the old field takes the shade with it: what stands 32 m behind its far end still throws one.
+export const shadeOver=(north:number)=>{const far=Math.max(shadeReach.z,north+32),near=far>shadeReach.z?100:shadeReach.z;return {x:shadeReach.x,z:(far+near)/2,mid:(near-far)/2}}
 const away=new T.PerspectiveCamera(1,1,.1,1),blind=new T.WebGLRenderTarget(1,1)
 away.position.set(0,6000,0);away.lookAt(0,7000,1);away.updateMatrixWorld()
 // Aiming at the sky leaves out what three.js culls, and not what is never culled: the grass, the crowd and the clouds of a

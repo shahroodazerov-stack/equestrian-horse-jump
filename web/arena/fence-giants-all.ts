@@ -7,7 +7,6 @@ import {boots,lunch} from './fence-giants-hickstead'
 import {cups,teapot} from './fence-giants-london'
 import {kerb,ta,xi} from './fence-giants-newyork'
 import {bows,head,quarters} from './fence-giants-paris'
-import {foot,hand} from './fence-giants-rome'
 import {daruma,taiko} from './fence-giants-tokyo'
 import {bridge,gatehouse,keep,roofed,ruined} from './fence-giants-towers'
 import {frog,sun} from './fence-giants-versailles'
@@ -18,7 +17,6 @@ export const giants:Partial<Record<number,Giant>>={
  1:{right:roofed,left:ruined},
  2:{right:elevator,left:pump,filler:mural},
  3:{right:tower,left:cross},
- 4:{right:foot,left:hand},
  5:{right:head,left:quarters,floor:bows},
  7:{right:pot,left:falcon},
  8:{right:gatehouse,left:keep,floor:bridge},

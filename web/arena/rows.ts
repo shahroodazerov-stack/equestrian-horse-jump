@@ -22,7 +22,7 @@ const of:Record<string,string>={spruce:'planks',anglesea:'cast',iron:'brick',sha
 type Stop=(typeof stops)[number]
 export function owns(stop:Pick<Stop,'scene'|'place'|'sides'>,side:number){
  const s=stop.sides?.[side];if(side===2||!stop.place||['hall','glass','athens'].includes(stop.scene)||s?.open)return false
- return !(s?.stand==='soers'||s?.stand==='gradoni'||s?.stand==='markopoulo'||side===0&&stop.scene==='cable')
+ return !(s?.stand==='soers'||s?.stand==='markopoulo'||side===0&&stop.scene==='cable')
 }
 export function lowerRows(m:Making,open:Open=()=>1){
  const stop=stops[m.site],s=stop.sides?.[m.side],own=roofed[stop.place??'']?.[m.side],way=ways[own?.way??of[s?.stand??s?.roof??'']??'cast'],long=m.side%2===1,half=long?57.75:42

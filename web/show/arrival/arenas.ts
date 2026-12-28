@@ -24,8 +24,8 @@ export const arenas:Record<string,readonly Known[]>={
   {what:'the twin chimneys',at:[345,100,-860],tall:209,half:35},
   {what:'the copper dome',at:[8,30,280],tall:64,half:60}],
  Rome:[
-  {what:'the pines and the clock house',at:[8,12,-80],tall:25,half:20},
-  {what:'the city of domes',at:[287,60,-420],tall:150,half:140}],
+  {what:'the clock house behind the pavilions',at:[-81,9,7],tall:22,half:16},
+  {what:'the public on the slope, and the villa under the pines',at:[50,6,-30],tall:14,half:34}],
  Monaco:[
   {what:'the palace on the rock',at:[0,93,-344],tall:80,half:134},
   {what:'the great yachts',at:[-60,18,-90],tall:45,half:60},

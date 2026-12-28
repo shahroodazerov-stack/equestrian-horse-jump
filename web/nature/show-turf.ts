@@ -19,6 +19,8 @@ export type Turf={green:[number,number,number],pale:[number,number,number],dry:n
  // How far its middle lies towards the gate, and whether it has another shape than a rectangle:
  // there the mower goes straight on to the edge.
  mid?:number,open?:boolean,
+ // A lawn with round ends, mown round and round along its edge: its half width and where the middle line of it ends, far and near.
+ round?:readonly [number,number,number],
  // Where forty horses have gone before this one, see treads.ts.
  tread?:T.Texture}
 const row=(green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number):Turf=>({green,pale,dry,nap,gang,lumps,cross,worn})
@@ -28,7 +30,7 @@ const plots:Record<string,Turf>={
  aachen:    row([.088,.156,.045],[.136,.182,.062],.16,.20,.50,.14,.12,.60),
  calgary:   row([.080,.138,.047],[.130,.164,.064],.16,.21,.25,.20,.16,.55),
  dublin:    row([.081,.148,.045],[.119,.170,.056],.08,.15,.12,.42,.20,.60),
- rome:      row([.080,.147,.058],[.128,.170,.080],.12,.16,.16,.28,.12,.50),
+ rome:      {...row([.066,.146,.034],[.096,.166,.047],.08,.21,.16,.20,.10,.36),round:[33,-71,27.98]},
  hickstead: row([.084,.144,.038],[.125,.164,.050],.14,.14,.10,.85,.08,.75),
  labaule:   row([.095,.148,.052],[.155,.172,.074],.26,.16,.20,.26,.18,.60),
  hamburg:   row([.086,.140,.045],[.134,.162,.062],.20,.13,.10,.62,.10,.75),
@@ -45,7 +47,7 @@ for(const p of Object.values(plots))for(const c of [p.green,p.pale]){c[0]*=1.06;
 export const turfAt=(place?:string):Turf=>plots[place??'']??plots.aachen
 // Two numbers that everybody who draws the sward needs, besides the mower.
 export const turfUniforms=(t:Turf,mower:T.Vector4,sun:T.Vector3)=>({
- turfTread:{value:t.tread??null}, mower:{value:mower},turfHalf:{value:new T.Vector4(...(t.half??[0,0]),t.mid??0,t.open?0:1)},turfGreen:{value:new T.Vector3(...t.green)},turfPale:{value:new T.Vector3(...t.pale)},
+ turfTread:{value:t.tread??null}, mower:{value:mower},turfHalf:{value:t.round?new T.Vector4(...t.round,2):new T.Vector4(...(t.half??[0,0]),t.mid??0,t.open?0:1)},turfGreen:{value:new T.Vector3(...t.green)},turfPale:{value:new T.Vector3(...t.pale)},
  turfWay:{value:new T.Vector4(t.nap,t.gang,t.lumps,t.dry)},turfSun:{value:new T.Vector3(sun.x,sun.z,t.cross).multiply(new T.Vector3(1/sun.length(),1/sun.length(),1))}
 })
 // Needs `groundNoise`. at is x and z of the world, q the same with z turned round.
@@ -74,7 +76,9 @@ export const turfShader=`
  // Which way the roller laid the leaves: -1 to 1 along mower.xy. fine is 1 near by
  // and 0 where the lines of the reels are thinner than a pixel.
  float layAt(vec2 at,float fine){
-  vec2 run=mower.xy;float along=dot(at,run),across=dot(at,vec2(-run.y,run.x)),wide=3.14159265/mower.z;layDir=run;layTurn=0.;
+  vec2 run=mower.xy;float along=dot(at,run),across=dot(at,vec2(-run.y,run.x)),wide=3.14159265/mower.z;
+  if(turfHalf.w>1.5){vec2 off_=at-vec2(0.,clamp(at.y,turfHalf.y,turfHalf.z));float far_=max(length(off_),.01);run=vec2(-off_.y,off_.x)/far_;across=turfHalf.x-far_;along=atan(off_.x,off_.y)*20.+at.y;}
+  layDir=run;layTurn=0.;
   // Nobody drives a straight line on grass. Every seam between two passes wanders by itself, so
   // that one lane is broad here and narrow there, and where two passes overlap a strip is cut twice.
   float u0=(across*mower.z+mower.w)/3.14159265,seam=floor(u0+.5),own=laneOf(seam+7.);
@@ -88,7 +92,7 @@ export const turfShader=`
   lay+=turfSun.z*clamp(sin(v)*6.,-1.,1.)*smoothstep(.25,.65,groundNoise(at*.021+60.));
   // At the rail the mower turns. Two rounds along the boards close the pattern, and where it swung
   // about the wheels have scuffed the turf.
-  if(turfHalf.x*turfHalf.w>0.){vec2 rail=turfHalf.xy-abs(at-vec2(0.,turfHalf.z));float side=step(rail.y,rail.x),e=min(rail.x,rail.y),run_=mix(at.y,at.x,side),edge=wide*1.62+(groundNoise(vec2(run_*.09,side*31.+4.))-.5)*1.5+(groundNoise(vec2(run_*.7,side*13.))-.5)*.35,head=smoothstep(.12,-.12,e-edge);
+  if(turfHalf.x*turfHalf.w>0.&&turfHalf.w<1.5){vec2 rail=turfHalf.xy-abs(at-vec2(0.,turfHalf.z));float side=step(rail.y,rail.x),e=min(rail.x,rail.y),run_=mix(at.y,at.x,side),edge=wide*1.62+(groundNoise(vec2(run_*.09,side*31.+4.))-.5)*1.5+(groundNoise(vec2(run_*.7,side*13.))-.5)*.35,head=smoothstep(.12,-.12,e-edge);
    layTurn=smoothstep(3.4,.6,abs(e-edge-.7))*smoothstep(.46,.72,groundNoise(vec2(run_*.31+3.,e*.35+side*9.)));
    if(head>.01){float round_=e<wide*.80+(groundNoise(vec2(run_*.06,side*7.+80.))-.5)*.7?1.:-1.;lay=mix(lay,round_*(.45+.5*groundNoise(vec2(run_*.04,round_*9.))),head);if(head>.5)layDir=mix(vec2(0.,1.),vec2(1.,0.),side);}}
   // The mower came at six. Since then forty horses have laid the leaves their own way.

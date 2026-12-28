@@ -29,7 +29,7 @@ export const florists:Florist[]=[
  row('birch','laurel','daisy','mum','fern','basket',0x54402e,['yellow','white'],.80,1.14),          // Aachen: loose and yellow, as from a meadow, in the dark baskets of the market
  row('spruce','geranium','geranium','petunia','sedge','cask',0x7d5636,['red','white'],.84,1.12),    // Calgary: spruce from the foothills, geraniums as on every porch, half a whisky cask
  row('holly','hydrangea','hydrangea','daisy','fern','stone',0xa8a294,['blue','white'],.78,1.1),     // Dublin: acid soil and rain, so hydrangeas are blue and ferns grow in the troughs
- row('cypress','laurel','azalea','petunia','ivy','stone',0xcbb896,['pink','white'],.78,1.14),       // Rome: the azaleas that stand on the Spanish Steps in the week of the show
+ row('cone','laurel','mum','mum','sedge','clay',0xb5663e,['white','yellow'],.78,1.14),            // Rome: low heads of white and yellow in tubs of clay, cones of clipped laurel between them, as the show has them every May
  row('cypress','hydrangea','cyclamen','cyclamen','fern','box',0x18291f,['white'],.76,1.18),        // Paris: white and green under an iron roof that is green already
  row('citrus','rose','petunia','petunia','ivy','glaze',0xefebe0,['red','white'],.84,1.2),           // Monaco: the two colours of the flag, lemons from Menton
  row('palm','bougainvillea','petunia','petunia','agave','plaster',0xcdb890,['white'],.64,.90),      // Doha: date palms and white only, it glows under the lamps

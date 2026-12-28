@@ -55,11 +55,13 @@ const patterns=[
  [.075,.15,.44,.51,.79,.86,1],
  [.19,.26,.31,.64,.69,.76,1]
 ]
+const rings=(n:number)=>{const wide=2/(n+(n-1)*.2),out=[wide/2];while(out[out.length-1]<1-1e-6){out.push(out[out.length-1]+wide*.2,out[out.length-1]+wide*1.2)}out[out.length-1]=1;return out}
 export function pole(p:T.Group,length:number,y:number,z:number,style:number,low:boolean,paint:(i:number)=>number,finish?:T.Material,phase=0){
  const uv:number[]=[],pos:number[]=[],normal:number[]=[],color:number[]=[],idx:number[]=[]
  const count=low?10:20,h=length/2,pigment=new T.Color()
  // Keep the original nine fields on the two-tone and night designs.
- const breaks=style<0?[1/9,3/9,5/9,7/9,1]:patterns[style%patterns.length]
+ // From 100 on a painter has measured: so many equal fields, or from 200 on broad ones with a narrow ring between two of them.
+ const breaks=style>=200?rings(style-200):style>=100?Array.from({length:(style-99)>>1},(_,i)=>(2*i+1)/(style-100)):style<0?[1/9,3/9,5/9,7/9,1]:patterns[style%patterns.length]
  const edges=[...breaks].reverse().map(t=>-t).concat(breaks)
  // Tape, a brush and a steady hand: where two colours meet the edge wanders a little.
  function ring(x:number,tint:number,shade:number,cap=0,edge=0){

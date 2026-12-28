@@ -20,7 +20,7 @@ export const identities:Identity[]=[
  row([0x17503f,0xf4f1e4,0xe6c34a],'octagon','trough','lozenge','tube',['yellow','white'],['white','yellow']),
  row([0x8f2c24,0xf0e6cf,0x2f4a3b],'barn','barrel','timber','timber',['red','red'],['red','white']),
  row([0x1b5a3f,0xf1ede0,0xd9b35a],'fanlight','stone-trough','street-sign','globe',['lilac','violet'],['violet','lilac'],['white','lilac']),
- row([0xcdbb97,0x7b3a36,0xe0b367],'travertine','terracotta','tablet','none',['pink','white'],['white','pink']),
+ row([0xcdbb97,0x7b3a36,0xe0b367],'travertine','terracotta','tablet','none',['yellow','white'],['white','white']),
  row([0x7f9d93,0xf3f0e4,0xc9a24f],'ironwork','orangery','house-number','none',['white','white'],['white','white']),
  row([0xb32a35,0xf8f4ec,0x8a5a34],'runabout','cube','pennant','yard',['red','rose'],['white','white']),
  row([0x7a1838,0xe9d9b4,0xc99b4c],'screen','brass','pierced-lantern','none',['white','white'],['white','white']),

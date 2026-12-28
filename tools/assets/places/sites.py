@@ -34,7 +34,8 @@ SITES = dict(
     calgary=dict(at=(50.8857, -114.09695, 181), tree=9, fir=.6, sun=(250, 27), clear=[36, 26, 30, 26], drop=[(-62, 11, 30), (76, -20, 30), (48, 52, 30), (-5, 92, 14), (20, -100, 14), (-5, -92, 14), (66, -78, 14)],
                  marks=[dict(k='clock', x=0, z=-88, up=0, turn=0)]),
     dublin=dict(at=(53.32567, -6.22949, 114), tree=12, sun=(225, 38)),
-    rome=dict(at=(41.913673, 12.487054, 127), tree=18, fir=.8, sun=(272, 25)),
+    # Piazza di Siena: 60 m up the lawn from its end by the road, the long axis of the lawn, five in the afternoon at the end of May.
+    rome=dict(at=(41.9136758, 12.4870202, 130.8), tree=18, fir=.55, sun=(265, 37), own=(-117, -161, 117, 117), trees=5200),
     monaco=dict(at=(43.7343, 7.4217, 172), tree=9, coast=True, flatroofs=True, apron=(255, 0, 0), scatter=[(900, 0, 4, 620, .30), (420, 1, 3, 620, .34), (420, 3, 4, 560, .36)], smooth=16, plateau=[([(-425, -440), (-365, -372), (-300, -326), (-180, -306), (-60, -318), (30, -330), (66, -292), (165, -244), (208, -252), (228, -310), (196, -392), (90, -446), (0, -494), (-100, -486), (-220, -476), (-330, -484)], 55, 26, (-420, -400, 120, -140, 7), (50, -430, 340, -130, 13))], floor=[(-75, -150, 300, 215), (-400, 200, 60, 262), (-420, -235, -60, -186)], clear=[24, 20, 34, 24], sun=(112, 42), marks=[dict(k='moorings', x=0, z=0, up=-1.1), dict(k='rock', x=0, z=0, up=0)]),
     doha=dict(at=(25.30719, 51.43867, 63), tree=6, flatroofs=True, base=(0, 60, 195), apron=(255, 0, 0), clear=[60, 48, 40, 48], sun=(250, 12), marks=[dict(k='shell', x=0, z=0, up=0, turn=0)]),
     london=dict(at=(51.4863, -.1566, 44), tree=13, sun=(190, 50), known=[(-125, -11, 45, 'palace', 19.5, 2), (-134, -162, 40, 'palace', 16, 2)], marks=[dict(k='hospital', x=-160, z=-10, up=0, turn=90), ('battersea', 51.48185, -.14445, 0, 344)]),

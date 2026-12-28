@@ -4,4 +4,4 @@
 import {takes} from './aachen'
 import {owns} from './rows'
 takes.rows=true
-export const whole=(stop:Parameters<typeof owns>[0],side:number)=>{const k=stop.sides?.[side].stand;return k==='gradoni'||k==='soers'||side===0&&stop.scene==='cable'||owns(stop,side)}
+export const whole=(stop:Parameters<typeof owns>[0],side:number)=>{const k=stop.sides?.[side].stand;return k==='soers'||side===0&&stop.scene==='cable'||owns(stop,side)}

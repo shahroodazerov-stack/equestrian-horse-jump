@@ -123,7 +123,7 @@ def kind_of(t, area):
     return 'hut' if area < 40 else 'house' if area < 330 else 'block' if area < 1500 else 'hall'
 
 
-def heights(tiles, lat, lon, bearing, smooth):
+def heights(tiles, lat, lon, bearing, smooth, own=None):
     """Lie of the land on a square grid, level under the ring."""
     z = 13; n = 2 ** z; size = 40075016.7 * math.cos(math.radians(lat)) / n; X = (lon + 180) / 360 * n; Y = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n; r = HALF * 1.8 / size
     x0, x1, y0, y1 = int(X - r), int(X + r), int(Y - r), int(Y + r); D = np.zeros(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256))
@@ -134,6 +134,7 @@ def heights(tiles, lat, lon, bearing, smooth):
     g = size / 256; D = gaussian_filter(np.maximum(D, 0), smooth / g); a = math.radians(bearing); q = np.linspace(-HALF, HALF, GRID); x, zz = np.meshgrid(q, q)
     e = x * math.cos(a) - zz * math.sin(a); m = -(x * math.sin(a)) - zz * math.cos(a)
     H = map_coordinates(D, [(Y - y0) * 256 - .5 - m / g, (X - x0) * 256 - .5 + e / g], order=1); near = np.hypot(x, zz) < 95; H -= np.median(H[near])
+    if own: near = (x > own[0]) & (x < own[2]) & (zz > own[1]) & (zz < own[3]); return np.where(near, np.minimum(H, 0) - .6, H)      # the place builds its own ground on top
     # Show grounds are graded. Ease from level turf to the open country.
     d = np.maximum(np.abs(x) - W, np.abs(zz) - L); t = np.clip((d - 34) / 150, 0, 1); return H * t * t * (3 - 2 * t)
 
@@ -169,7 +170,7 @@ def skyline(src, name, lat, lon, bearing):
 def survey(src, tiles, out, name, plan):
     s = SITES[name]; lat, lon, bearing = s['at']; r = np.random.default_rng(int(abs(lat) * 1000)); extent = box(-HALF, -HALF, HALF, HALF); tagged, lines, areas = load(f'{src}/{name}.osm', lat, lon, bearing)
     ring = box(-W, -L, W, L); keep = s.get('clear', [22, 22, 30, 22]); clear = box(-W - keep[1], -L - keep[0], W + keep[3], L + keep[2])      # sides 0 north, 1 left, 2 south, 3 right
-    H = heights(tiles, lat, lon, bearing, s.get('smooth', 28)); k = (GRID - 1) / (2 * HALF)
+    own = s.get('own'); H = heights(tiles, lat, lon, bearing, s.get('smooth', 28), own); k = (GRID - 1) / (2 * HALF)
     if s.get('flat'): H *= 0
     for la, lo, R_ in s.get('lakes', []):      # water the radar could not read
         z_ = (la - lat) * 111320; e_ = (lo - lon) * 111320 * math.cos(math.radians(lat)); t_ = math.radians(bearing); X_, Z_ = e_ * math.cos(t_) - z_ * math.sin(t_), -(e_ * math.sin(t_) + z_ * math.cos(t_))
@@ -222,7 +223,7 @@ def survey(src, tiles, out, name, plan):
     for l, t in sorted(lines, key=lambda a: a[1].get('highway') not in SOFT):
         h = t.get('highway')
         if h in ROAD and not t.get('tunnel') and l.intersects(extent): paint(l.buffer(ROAD[h] / 2, cap_style=2), (90, 0, 165) if h in SOFT or t.get('surface') in ('gravel', 'fine_gravel', 'compacted', 'unpaved', 'dirt', 'ground', 'sand') else PAVE)
-    paint(box(-W - 30, -L - 30, W + 30, L + 40), tuple(s.get('apron', (0, 255, 0))))
+    if not own: paint(box(-W - 30, -L - 30, W + 30, L + 40), tuple(s.get('apron', (0, 255, 0))))
     if not water.is_empty: paint(water, (0, 0, 0))
     a = np.asarray(im, 'f4'); a = np.dstack([gaussian_filter(a[..., i], .8) for i in range(3)])
     # Buildings.
@@ -234,6 +235,7 @@ def survey(src, tiles, out, name, plan):
         for q in ([p] if p.geom_type == 'Polygon' else list(getattr(p, 'geoms', []))):
             if q.geom_type != 'Polygon' or q.area < 12: continue
             c = q.centroid
+            if own and own[0] < c.x < own[2] and own[1] < c.y < own[3]: dropped += 1; continue
             if any(math.hypot(c.x - x_, c.y - z_) < r_ for x_, z_, r_ in s.get('drop', [])): dropped += 1; continue      # stands and towers built by hand
             if abs(c.x) > HALF - 15 or abs(c.y) > HALF - 15: continue
             kind = kind_of(t, q.area)
@@ -270,7 +272,7 @@ def survey(src, tiles, out, name, plan):
     # Trees: every one on the map, rows, then woods with their edges first.
     trees = []; lake = prep(water) if not water.is_empty else None; taken = {}
     def tree(x, z, h, k, gap=2.6):
-        if abs(x) > HALF - 5 or abs(z) > HALF - 5 or clear.contains(Point(x, z)): return False
+        if abs(x) > HALF - 5 or abs(z) > HALF - 5 or clear.contains(Point(x, z)) or own and own[0] < x < own[2] and own[1] < z < own[3]: return False
         c = (int(x // gap), int(z // gap), gap)
         if c in taken: return False
         q = Point(x, z)

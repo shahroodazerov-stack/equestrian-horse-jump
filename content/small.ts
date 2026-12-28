@@ -10,9 +10,17 @@ export type Corner=readonly [number,number]
 const field:Floor={half:44,north:59,south:59,gate:-30}
 // The box of a ring that is drawn by its corners.
 export const drawn=(gate:number,outline:readonly Corner[]):Floor=>({half:Math.max(...outline.map(p=>Math.abs(p[0])))-1,north:-Math.min(...outline.map(p=>p[1]))-1,south:59,gate,outline})
+// A lawn with round ends: the radius of the ends, the middle of the near and of the far one, and how
+// much of the near end is straight for the gate, to either side of the middle.
+const oval=(r:number,near:number,far:number,flat:number):Corner[]=>{
+ const arc=(z:number,from:number,to:number,n:number)=>Array.from({length:n+1},(_,i):Corner=>{const a=from+(to-from)*i/n;return [Math.round(100*r*Math.sin(a))/100,Math.round(100*(z+r*Math.cos(a)))/100]}),a=Math.asin(flat/r),q=Math.PI/2
+ return [...arc(near,-a,-q,10),...arc(far,-q,-3*q,24),...arc(near,q,a,10)].map(([x,z]):Corner=>[x,Math.abs(z-60)<.02?60:z])
+}
+// Piazza di Siena, the whole lawn inside its hedge, 164 by 66 m, as it has been ridden since 2023.
+const siena=drawn(-3,oval(33,27.98,-71,8))
 // A hall is as large as it is. In the great nave a horse has 44 by 100 m, a field
 // has 88 by 118. The gate end stays where every ring has it, the others come nearer.
-export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
+export const floors:Record<number,Floor>={4:siena,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16}}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
@@ -27,13 +35,14 @@ const halls=[5,8]
 const own=(id:string,at:number)=>{const six=/^bars\d+(n\d\d)?/.exec(id);return six?!!six[1]:(halls.includes(at)?/^[a-z]+[13]\d\d(?!\d)/:/^[a-z]+3\d\d(?!\d)/).test(id)}
 // The ring that a course was drawn for, by its name alone. Nothing for a field.
 export const drawnFor=(id:string):Floor|undefined=>{const n=/^[a-z]+([13]\d\d)(?!\d)/.exec(id)?.[1];return n&&own(id,+n%100)?planned[+n%100]:undefined}
-// How far up it six bars may stand: a whole number, because it stands in their name.
-export const northOf=(c:Pick<Course,'id'>)=>{const f=drawnFor(c.id);return f&&Math.floor(f.north)}
+// How far up it six bars may stand: a whole number, because it stands in their name. They need no more than a field has.
+export const barsIn=(f:Floor)=>Math.floor(Math.min(field.north,f.north))
+export const northOf=(c:Pick<Course,'id'>)=>{const f=drawnFor(c.id);return f&&barsIn(f)}
 export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&&!c.home?c.circuit?.site:undefined;return floorAt(at!==undefined&&(roomy(floorAt(at))||own(c!.id,at))?at:undefined)}
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it.
-const elsewhere:Record<number,number>={5:12,8:15},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={4:10,5:12,8:15},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c
