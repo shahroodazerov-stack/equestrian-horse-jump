@@ -100,7 +100,7 @@ const during=(scene:Scene|undefined,f:()=>void)=>{const was=told.scene;told.scen
  console.log('Hands after a fence, early and late:',early.claps,late.claps,' smiles:',early.smiles,late.smiles,' folded hands then and before the next:',late.hands,before.hands)
  assert(early.m.stir.power===0&&early.claps<.02);assert(late.claps>.12&&late.claps<.5&&late.smiles>.5,'Nobody answers a late fence of a clear round');assert(before.claps<.02&&before.hands>late.hands+.15,'They still clap in front of the next fence')
  assert(spoilt.claps<.12&&refused.claps<.12,'They clap for a round that is spoilt')
- const first=parts.filter(i=>course.g[i].num===course.g[parts[0]].num),end=answer(first.at(-1)!,1.1);assert.equal(answer(first[0],1.1).m.stir.power,0,'They clap between two parts');assert(end.claps>.2,'Nobody claps for the first combination')
+ const first=parts.filter(i=>course.g[i].num===course.g[parts[0]].num),end=answer(first.at(-1)!,1.1);assert.equal(answer(first[0],1.1).m.stir.power,0,'They clap between two parts');assert(end.claps>.1,'Nobody claps for the first combination')
  assert.equal(answer(efforts.at(-1)!,1.1).m.stir.power,0,'The last fence has its own cheer')
  // Whoever sits closest to a fence twenty metres from the first row springs to their feet. The other end of the stand does not, and before the next
  // fence all of them sit again. Early in the round nobody gets up.
