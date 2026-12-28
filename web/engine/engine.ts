@@ -29,17 +29,18 @@ export class Block{
  constructor(private of:Engine,readonly at:number,readonly bytes:number,readonly part:Part){}
  private gone=false
  private made:{buffer?:ArrayBuffer,f32?:Float32Array,u32?:Uint32Array,i32?:Int32Array,u16?:Uint16Array,u8?:Uint8Array}={}
- private live(){
+ get live(){return !this.gone}
+ private views(){
   if(this.gone)throw Error('This memory was given back')
   const b=this.of.x.memory.buffer as ArrayBuffer
   if(this.made.buffer!==b)this.made={buffer:b}
   return this.made
  }
- get f32(){const m=this.live();return m.f32??=new Float32Array(m.buffer!,this.at,this.bytes>>2)}
- get u32(){const m=this.live();return m.u32??=new Uint32Array(m.buffer!,this.at,this.bytes>>2)}
- get i32(){const m=this.live();return m.i32??=new Int32Array(m.buffer!,this.at,this.bytes>>2)}
- get u16(){const m=this.live();return m.u16??=new Uint16Array(m.buffer!,this.at,this.bytes>>1)}
- get u8(){const m=this.live();return m.u8??=new Uint8Array(m.buffer!,this.at,this.bytes)}
+ get f32(){const m=this.views();return m.f32??=new Float32Array(m.buffer!,this.at,this.bytes>>2)}
+ get u32(){const m=this.views();return m.u32??=new Uint32Array(m.buffer!,this.at,this.bytes>>2)}
+ get i32(){const m=this.views();return m.i32??=new Int32Array(m.buffer!,this.at,this.bytes>>2)}
+ get u16(){const m=this.views();return m.u16??=new Uint16Array(m.buffer!,this.at,this.bytes>>1)}
+ get u8(){const m=this.views();return m.u8??=new Uint8Array(m.buffer!,this.at,this.bytes)}
  free(){if(!this.gone){this.gone=true;this.made={};this.of.x.eq_free(this.at,this.bytes,parts.indexOf(this.part))}}
 }
 
@@ -103,6 +104,17 @@ export class Engine{
  report():Report{return JSON.parse(this.text(this.run(x=>x.eq_report())))}
  // For ui.perfetto.dev.
  trace(){return this.text(this.run(x=>x.eq_trace()))}
+}
+
+// Gives an attribute of a picture numbers of a block to draw from. It finds them again by itself
+// when the memory grows, also in a picture made before the part that writes them runs again.
+export function lend(to:{array:ArrayLike<number>},block:Block,from=0,count=(block.bytes>>2)-from){
+ let whole:Float32Array|undefined,part:Float32Array=new Float32Array(0)
+ Object.defineProperty(to,'array',{configurable:true,enumerable:true,get(){
+  if(!block.live)return part=new Float32Array(0)
+  if(whole!==block.f32){whole=block.f32;part=whole.subarray(from,from+count)}
+  return part
+ }})
 }
 
 let ready:Engine|undefined,coming:Promise<Engine|undefined>|undefined

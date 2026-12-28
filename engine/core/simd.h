@@ -135,6 +135,7 @@ EQ_INLINE F4 max(F4 a, F4 b) {
 EQ_INLINE F4 clamp(F4 x, F4 lo, F4 hi) { return min(max(x, lo), hi); }
 EQ_INLINE I4 min(I4 a, I4 b) { return select(a < b, a, b); }
 EQ_INLINE I4 max(I4 a, I4 b) { return select(a > b, a, b); }
+EQ_INLINE I4 clamp(I4 x, I4 lo, I4 hi) { return min(max(x, lo), hi); }
 EQ_INLINE F4 abs(F4 a) { return fromBits(bits(a) & I4(0x7fffffff)); }
 EQ_INLINE F4 copySign(F4 size, F4 sign) { return fromBits((bits(size) & I4(0x7fffffff)) | (bits(sign) & I4(i32(0x80000000u)))); }
 EQ_INLINE F4 madd(F4 a, F4 b, F4 c) { return a * b + c; }
