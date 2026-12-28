@@ -139,7 +139,7 @@ export const spots:Record<string,Spot>={
  rio:{plate:51,turn:70,sun:[30,38],rig:day(5.8,[1.05,1,.93],1.2,1.40,.0008,{polar:.6,relief:1.05}),clouds:false,damp:.12,sand:[.79,.87,1.12],low:[.0005,30],mood:{most:.90,fill:.60,contrast:1.10,blue:192,open:1.07,bed:[1.25,1.1,1.15],canopy:[2.0,1.5,2.1,.010],sap:[.74,.84,.80]}},
  // Five in the afternoon in October. The sun comes over the stand on the left onto the whole ring, the lanterns are
  // lit, and the red of pavilion, roofs and lanterns stands before pale sand and a light sky.
- shanghai:{plate:51,turn:0,sun:[-128,55],rig:day(2.6,[1.01,1,.99],4.3,1.30,.0011,{pale:.85,milk:.42,white:.8,clear:.1}),clouds:false,veil:.4,mood:{blue:224,film:[.05,.85,.05,.85],under:.9,nook:.62,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
+ shanghai:{plate:51,turn:0,sun:[-128,55],rig:day(2.6,[1.01,1,.99],4.3,1.30,.0011,{pale:.85,milk:.42,white:.8,clear:.1}),clouds:false,veil:.4,mood:{blue:224,film:[.65,.85,.030,.86],contrast:1.10,under:.25,nook:.62,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
  // Noon at the end of July: the sun is almost overhead, a little behind the left shoulder, so the great stand on the right lies
  // in the light and everything stands on its own short shadow. Heaped summer cloud all round the horizon.
  tokyo:{plate:14,turn:24,sun:[-128,70],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95,milk:.30,clear:.4}),clouds:[.16,.60],mood:{blue:198,film:[.30,.85,.055,.86],canopy:[1.2,4.3,4.4,.005],sap:[1.04,1,.86]}},
