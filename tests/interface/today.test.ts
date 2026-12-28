@@ -9,6 +9,7 @@ import {packAssists} from '../../content/ride-events'
 import {dayOf,keyOf,numberOf,oxers,today,weekday} from '../../content/today'
 import {stops} from '../../content/circuit'
 import {drawnFor} from '../../content/small'
+import {asLaid} from '../../content/small'
 import {factOf,month,taskOf} from '../../web/interface/today'
 import {Run} from '../../web/run'
 import {groundOf} from '../../web/ride/ground'
@@ -43,7 +44,8 @@ for(let i=0;i<400;i+=step){
  const d=today(from+i)
  for(const c of [d.course,...d.off?[d.off]:[]]){
   days++;let done=false,best=99;const version=drawnFor(c.id)?34:24
-  for(let k=0;k<4&&!done;k++){
+  // A course that was built for the best in the world is asked more often.
+  for(let k=0;k<(asLaid(c.id)?12:4)&&!done;k++){
    tried++
    const run=new Run(cores.get(version)!,c,d.mount%3,packAssists(skill.help),0,0,undefined,{version,mount:{...neutral,...traitsOf(d.mount)},ground:groundOf(c,version)}),r=new Rider(c,skill,k+1)
    while(!run.finished&&run.s[0]<c.limit*300)run.step(r.ride(run.s))

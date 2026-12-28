@@ -80,12 +80,7 @@ npx --no-install tsx tests/wings.ts
 npx --no-install tsx tests/daylight.ts
 npx --no-install tsx tests/gallery-shade.ts
 npx --no-install tsx tests/airlight.ts
-npx --no-install tsx tests/palexpo.ts
-npx --no-install tsx tests/standards.ts
-npx --no-install tsx tests/loges.ts
 npx --no-install tsx tests/salons.ts
-npx --no-install tsx tests/bridge-light.ts
-npx --no-install tsx tests/hall-floor.ts
 npx --no-install tsx tests/passage.ts
 npx --no-install tsx tests/marquee.ts
 npx --no-install tsx tests/palais.ts

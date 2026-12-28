@@ -33,6 +33,7 @@ const habits={
  willow:{a:'oliveS',b:'oliveT',size:1.15,dense:1.10,up:-.35,hang:.35,loose:.5,bark:M('bark',0x7a6a55,{wear:.1}),tint:[1.05,1.22,.72]},
  lime:{a:'limeT',b:'limeS',size:.86,dense:1.35,up:.22,hang:.08,loose:.75,bark:M('bark',0x75685a,{wear:.1}),tint:[1,1,1]},
  birch:{a:'birchT',b:'birchS',size:.88,dense:1.25,up:.10,hang:.16,loose:.7,bark:pale,tint:[1,1,1]},
+ privet:{a:'boxT',b:'boxS',size:1,dense:1.5,up:.35,hang:.02,loose:.6,bark:M('bark',0x6d5f4c,{wear:.1}),tint:[1,1,1]},
  thorn:{a:'roseT',b:'roseT',size:1.1,dense:1.5,up:.25,hang:.05,loose:.85,bark:M('bark',0x5f5448,{wear:.1}),tint:[1.02,1.06,.9]},
  bay:{a:'bayT',b:'bayT',size:.9,dense:1.2,up:.3,hang:.03,loose:.7,bark:M('bark',0x6d5f4c,{wear:.1}),tint:[1,1,1]}
 } satisfies Record<string,Habit>
@@ -75,6 +76,25 @@ export const grow=(g:Tools,at:P3,h:number,R:number,o:{kind:Kind,stems?:number,fl
  }
  return {c,R:[R,ry,R] as P3}
 }
+// A shrub as the nursery sells it, in leaf from the rim of its pot to the top: many short twigs at
+// two depths over a dark inside, fuller on one side, a few long shoots that nobody has cut. `h` is
+// its height, `R` its half width; `slim` says how much narrower it is above than in the middle.
+export const shrub=(g:Tools,at:P3,h:number,R:number,o:{kind?:Kind,tint?:T.Color,size?:number,slim?:number,cut?:number,stems?:number,bare?:number,full?:number}={})=>{
+ const {k,l,r}=g,H:Habit=habits[o.kind??'bay'],low=l.low,bare=o.bare??.03,slim=o.slim??.45,cut=o.cut??0,tint=hue(o.tint).map((v,i)=>v*H.tint[i]*(.94+.12*r())) as P3,s=H.size*(o.size??.5),L=twigs[H.a]*s,turn=r()*6.3,m=o.stems??3
+ // The inside is of the same green, only in shade.
+ const within=M('hedge',new T.Color(.052*tint[0],.082*tint[1],.018*tint[2]).getHex(),{rough:1,wear:0})
+ // How wide it is at a height from 0 to 1.
+ const y0=h*bare,ry=(h-y0)/2,mid=at[1]+y0+ry,wide=(t:number)=>sin(PI*min(1,.17+.80*t**(1-.35*slim)))**.62*(1-.34*slim*max(0,t-.35)),lumps=(a:number,t:number)=>1-(1-cut)*(.13+.10*sin(a*2+turn)+.08*sin(a*3-t*7+turn*2)+.06*sin(a*5+t*11))
+ for(let i=0;i<m;i++){const a=turn+i*2*PI/m,q=R*(m>1?.28:.05);limb(k,H.bark,[[at[0]+q*.25*cos(a),at[1]-.03,at[2]+q*.25*sin(a)],[at[0]+q*.7*cos(a),at[1]+h*.35,at[2]+q*.7*sin(a)],[at[0]+q*cos(a+.4),at[1]+h*.74,at[2]+q*sin(a+.4)]],.006+.011*h,.004,low?4:6,{dark:.5})}
+ k.turn(within,[0,.12,.32,.55,.78,1].map(t=>[R*.60*wide(t)*(t===1?0:1),y0+.03+(h-y0)*.86*t] as [number,number]),...at,{n:low?7:9})
+ const S=2*PI*R*(h-y0)*.86,n=round((low?1.6:3.1)*(o.full??1)*S/(L*L*.42))
+ for(let i=0;i<n;i++){
+  // Evenly over its height, more where it is wide. Every third stays back and shows between the others.
+  const t=min(.99,(i+.5)/n*1.02),a=i*2.39996+turn+.5*r(),back=i%3===1,stray=!back&&i%17===4,w=R*wide(t)*lumps(a,t),rim=max(.02,w-L*(back?.95:.62)*(cut?1.05:1)),x=at[0]+rim*cos(a),z=at[2]+rim*sin(a),y=at[1]+y0+(h-y0)*t*.93-L*(.30+.3*t)
+  const up=H.up+.35+.85*t*t+(r()-.5)*.7,side=(r()-.5)*1.5,o=.50+.6*r()**2-.35*t,d=unit(cos(a)*o-sin(a)*side,up,sin(a)*o+cos(a)*side),young=(back?0:r())*(.25+.75*t),q=(.80+.32*r())*(back?.82:1.05),out=max(0,.4+.6*t)
+  l.twig(!stray&&r()<.72?H.a:H.b,x,max(at[1]-.01,y),z,d,s*(stray?1.35:1)*(.80+.36*r()),(r()-.5)*1.5,{out:unit(cos(a),.35+.6*t,sin(a)),sag:H.hang*(.4+r()),ao:min(1,(back?.42:.76)+.26*out*(.6+.4*r())),sway:.30*t+.05,n:unit(cos(a)*(1-.35*t),.30+.75*t,sin(a)*(1-.35*t)),tint:new T.Color(tint[0]*q*(1+.40*young),tint[1]*q*(1+.16*young),tint[2]*q*(1-.28*young))})
+ }
+}
 // A head that is cut once a year: round, with a dark heart, and new shoots that
 // have not been told yet.
 export const head=(g:Tools,c:P3,R:number,f:number,kind:'bay'|'rose'|'lime'|'birch'|'olive',o:{tint?:T.Color,core?:boolean,size?:number}={})=>{
@@ -89,20 +109,25 @@ export const head=(g:Tools,c:P3,R:number,f:number,kind:'bay'|'rose'|'lime'|'birc
 }
 // Norway spruce: boughs in storeys, long and tired below, short and rising above,
 // each with its side twigs and a fringe that hangs from it. No storey is whole.
-export const spruce=(g:Tools,x:number,y:number,z:number,h:number,tint?:T.Color)=>{
- const {k,l,r}=g,low=l.low,bark=M('bark',0x4c3d33,{wear:.05}),t0=hue(tint).map(v=>v*(.90+.2*r())) as P3,lean=(r()-.5)*.05*h
- limb(k,bark,[[x,y,z],[x+lean*.4,y+h*.45,z],[x+lean,y+h*.97,z]],.018+.013*h,.005,low?5:7,{roots:.5,dark:.3});k.turn(inside,[[h*.03,h*.09],[h*.060,h*.20],[h*.030,h*.50],[h*.010,h*.74],[0,h*.86]],x+lean*.5,y,z,{n:7})
- const n=round((low?25:70)*h**.62),lop=r()*6.3
+// `snow` is the white one of the Christmas trade: flock sprayed on every twig, and the dark between them.
+const flock:P3=[21,11.6,42],frosted=M('plaster',0xaeb8b8,{wear:0})
+export const spruce=(g:Tools,x:number,y:number,z:number,h:number,tint?:T.Color|'snow',full=1)=>{
+ const {k,l,r}=g,low=l.low,bark=M('bark',0x4c3d33,{wear:.05}),t0=(tint==='snow'?flock:hue(tint)).map(v=>v*(.90+.2*r())) as P3,lean=(r()-.5)*.05*h
+ limb(k,bark,[[x,y,z],[x+lean*.4,y+h*.45,z],[x+lean,y+h*.97,z]],.018+.013*h,.005,low?5:7,{roots:.5,dark:.3});k.turn(tint==='snow'?frosted:inside,[[h*.03,h*.09],[h*.060,h*.20],[h*.030,h*.50],[h*.010,h*.74],[0,h*.86]],x+lean*.5,y,z,{n:7})
+ // A tall one is looked at from further off and has fewer shoots on every bough.
+ const near=h<1.7||full>1,n=round((low?25:h<1.7?150:near?125:48)*h**.62*full),lop=r()*6.3
  for(let j=0;j<n;j++){
   // One bough after the other, turning round the stem: they gather in storeys, but loosely.
   const u=(j+.6)/n,t=.78*u+.22*sqrt(u),q=round(4+h*4.4),T_=min(.95,max(.035,.45*t+.55*(Math.floor(t*q)+.5)/q+(r()-.5)*.9/q)),a=j*2.39996+(r()-.5)*.7,Y=h*(.03+.93*T_)
-  const L=(h*.255*(1-T_)**.74+.05+.024*h)*(.72+.40*r())*(1+.10*cos(a-lop)),rise=-.42+1.15*T_**1.3+(r()-.5)*.30,D:P3=[cos(a)*cos(rise),sin(rise),sin(a)*cos(rise)],X=x+lean*T_,y0=y+Y,P=(q:number):P3=>[X+D[0]*L*q,y0+D[1]*L*q-.12*L*q*q,z+D[2]*L*q],dim=.62+.38*T_
-  const one=(p:P3,d:P3,s:number,roll:number,ao:number,sag:number,name:Twig='firT')=>{const k_=.74+.44*r(),young=ao>.8?r()*.5:0;l.twig(name,...p,d,s,roll,{sag,ao:ao*dim,sway:.12,wide:.84,n:[cos(a)*.70,.50,sin(a)*.70],tint:new T.Color(t0[0]*k_*(1+.4*young),t0[1]*k_*(1+.3*young),t0[2]*k_*(1-.1*young))})},side=(e:number,y=-.12):P3=>unit(D[0]*cos(e)-D[2]*sin(e),D[1]+y,D[2]*cos(e)+D[0]*sin(e))
-  if(L<.30||low){one(P(.05),D,L*1.05/.62,(r()-.5)*.8,.95,.12);one(P(.15),D,L*.95/.62,PI/2+(r()-.5)*.8,.70,low?0:.2);if(!low)for(const s of [-1,1])one(P(.08+.2*r()),side(s*(.55+.3*r())),L*.8/.62,(r()-.5)*1.2,.85,0);continue}
-  limb(k,bark,[[X,y0,z],P(.7)],.004+.010*L,.003,3,{dark:.5})
-  one(P(.42),D,L*.62/.62,(r()-.5)*.9,1,.16);one(P(.12),D,L*.55/.62,(r()-.5)*.7,.60,.10)
-  for(const s of [-1,1]){one(P(.22+.16*r()),side(s*(.65+.25*r())),L*(.42+.14*r())/.62,(r()-.5)*1.1,.84,0);one(P(.5+.2*r()),side(s*(.5+.3*r()),-.3),L*(.26+.12*r())/.40,(r()-.5)*1.6,.95,0,'firS')}
-  one(P(.25+.2*r()),[D[0]*.7,D[1]-.45,D[2]*.7],L*.52/.62,PI/2+(r()-.5)*.9,.62,0);one(P(.55+.2*r()),[D[0]*.6,D[1]-.6,D[2]*.6],L*.36/.40,PI/2+(r()-.5)*1.2,.74,0,'firS')
+  const L=(h*(h<1.7?.30:.255)*(1-T_)**.74+.05+.024*h)*(.55+.45*full)*(.72+.40*r())*(1+.10*cos(a-lop)),rise=-.42+1.15*T_**1.3+(r()-.5)*.30,D:P3=[cos(a)*cos(rise),sin(rise),sin(a)*cos(rise)],X=x+lean*T_,y0=y+Y,P=(q:number):P3=>[X+D[0]*L*q,y0+D[1]*L*q-.12*L*q*q,z+D[2]*L*q],dim=.62+.38*T_
+  const one=(p:P3,d:P3,s:number,roll:number,ao:number,sag:number,name:Twig='firT',wide=.84)=>{const k_=.74+.44*r(),young=ao>.8?r()*.5:0;l.twig(name,...p,d,s,roll,{sag,ao:ao*dim,sway:.12,wide,n:[cos(a)*.70,.50,sin(a)*.70],tint:new T.Color(t0[0]*k_*(1+.4*young),t0[1]*k_*(1+.3*young),t0[2]*k_*(1-.1*young))})},side=(e:number,y=-.12):P3=>unit(D[0]*cos(e)-D[2]*sin(e),D[1]+y,D[2]*cos(e)+D[0]*sin(e))
+  if(low){one(P(.05),D,L*1.05/.62,(r()-.5)*.8,.95,.12,'firT',.70);one(P(.15),D,L*.95/.62,PI/2+(r()-.5)*.8,.70,0,'firT',.70);continue}
+  // Short shoots stand along each bough on both sides, longest at a third of it, and every one is a narrow brush of
+  // needles. Broad cards would close to leaves of a maple a few metres away.
+  if(L>.36)limb(k,bark,[[X,y0,z],P(.7)],.004+.010*L,.003,3,{dark:.5})
+  one(P(.02),D,L*1.02/.62,(r()-.5)*.9,.95,.13,'firT',.36);one(P(.08),D,L*.92/.62,PI/2+(r()-.5)*.8,.62,.2,'firT',.32)
+  const m=L>.55&&near?4:L>.24?3:2
+  for(let i=0;i<m;i++)for(const s of [-1,1]){const t=.10+.68*(i+.15+.7*r())/m,long=L*(.52-.40*t)*(.8+.4*r())+.035;one(P(t),side(s*(.62+.30*r()),-.05-.22*r()),long/.40,(r()-.5)*1.5,.70+.28*t,.08,'firS',.50);if(L>.42&&near)one(P(t+.04),side(s*(.35+.25*r()),-.42),long*.72/.40,PI/2+(r()-.5)*1.1,.60,0,'firS',.46)}
  }
  for(let i=0;i<4;i++)l.twig('firS',x+lean,y+h*(.90+.02*(i%2)),z,[.10*cos(i*1.6),1,.10*sin(i*1.6)],h*.075/.40,i*.8,{ao:1,wide:.6,sway:.1,n:[0,1,0],tint:new T.Color(...t0)})
 }

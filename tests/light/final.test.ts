@@ -4,7 +4,9 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {stops,tracks,visit} from '../../content/circuit'
-import {asHarmonics,bridgeAxis,finalLight,nightfall} from '../../web/light/nightfall'
+import type {Show} from '../../web/arena/real/rig'
+import {asHarmonics,bridgeAxis,finalLight} from '../../web/light/nightfall'
+import {venueLight} from '../../web/venue/light'
 import {turfAt} from '../../web/nature/show-turf'
 import {turfTone} from '../../web/light/places'
 import {ringOf,toneOf} from '../../tools/light/ground-tone'
@@ -13,8 +15,8 @@ import {ringOf,toneOf} from '../../tools/light/ground-tone'
 // a daylight ring needs the text for the clouds in them from the start, or fences and houses burn pink there.
 {
  assert.ok(!T.ShaderChunk.lights_fragment_begin.includes('cloudShade'),'nobody has changed the shaders yet')
- const site=stops.findIndex(s=>s.scene==='hall'),sc=new T.Scene(),key=new T.DirectionalLight(),rim=new T.DirectionalLight();sc.add(key,key.target,rim,new T.HemisphereLight())
- nightfall(sc,visit(tracks[0],site,0,true),key,rim)
+ const site=stops.findIndex(s=>s.hall==='palexpo'),show:Show={lamps:[],ground:.5,key:{from:[0,1,0],power:1},fill:{sky:0xffffff,ground:0x808080,power:.2},exposure:1}
+ venueLight(new T.Scene(),visit(tracks[0],site,0,true),{show,low:true,rich:false} as never)
  assert.ok(T.ShaderChunk.lights_fragment_begin.includes('cloudShade'),'the shaders of the hall know the clouds of the next place')
  // The hall writes its soft light as harmonics, because eyes see nothing else. A floor, a wall and a
  // ceiling get from them what the hemisphere gave: the light of the lamps on the sand comes from below.
@@ -38,11 +40,12 @@ for(const g of [finalLight.right,finalLight.left])for(let x=-44;x<=44;x+=4){
 assert.ok(low>34&&high<62,`the lamps stand ${low.toFixed(0)} to ${high.toFixed(0)} degrees high`)
 assert.ok(turn<4,`his shadow turns ${turn.toFixed(1)} degrees in a metre`)
 
-// Photographs of shows on grass: 42 to 58 in the sun, and in the shade never the floor of a cellar.
+// 687 photographs of six shows on grass: 40 to 54 in the sun, 9 to 14 in the deepest twentieth of the shade. A lawn is half of its
+// green and half of its pale tips.
 const say:string[]=[]
 for(const s of stops)if(!s.sand&&s.place){
- const paint=turfAt(s.place).green.map((v,i)=>v*.88*turfTone[i]),t=toneOf(ringOf(s.place,false),paint)
- assert.ok(t.sun>41&&t.sun<58,`${s.city}: turf in the sun has a lightness of ${t.sun.toFixed(0)}`);assert.ok(t.shade>15,`${s.city}: turf in the shade has ${t.shade.toFixed(0)}`)
+ const paint=turfAt(s.place).green.map((v,i)=>(v+turfAt(s.place).pale[i])/2*.88*turfTone[i]),t=toneOf(ringOf(s.place,false),paint)
+ assert.ok(t.sun>37&&t.sun<58,`${s.city}: turf in the sun has a lightness of ${t.sun.toFixed(0)}`);assert.ok(t.shade>8,`${s.city}: turf in the shade has ${t.shade.toFixed(0)}`)
  say.push(`${s.city} ${t.sun.toFixed(0)}/${t.shade.toFixed(0)}`)
 }
 console.log(`Final: lamps ${low.toFixed(0)} to ${high.toFixed(0)} degrees high. Turf in sun and shade: ${say.join(', ')}`)

@@ -103,7 +103,7 @@ function piecesOf(s:Scan):Record<Wear,Piece>{
  // The cap: the same shape as on the heads of the public.
  {const rings=[0,.14,.27,.34,.42,.55,.60,line,.67,.78,.90,1],n=22,g=new T.BufferGeometry(),p:number[]=[],uv:number[]=[],index:number[]=[]
   rings.forEach((t,i)=>{for(let j=0;j<=n;j++){const q=j/n*2*PI,[x,y,z]=hatAt('cap',t,q);p.push(fx+x*size,fy+y*size,fz+z*size);uv.push(t,cos(q));if(i&&j<n){const a=(i-1)*(n+1)+j,b=a+1,c=a+n+1;index.push(a,b,c,b,c+1,c)}}})
-  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);add(out.cap,g,B.head,(_,u)=>[0xffffff,u.x>line?second:first])
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);/* The crown is one point, and a corner without a face has no side of its own. */g.computeVertexNormals();for(let j=0;j<=n;j++)g.attributes.normal.setXYZ(j,0,1,0);add(out.cap,g,B.head,(_,u)=>[0xffffff,u.x>line?second:first])
   const knob=new T.SphereGeometry(.007,8,5,0,2*PI,0,PI/2);knob.scale(1,.6,1);knob.translate(fx+hatAt('cap',0,0)[0]*size,fy+hatAt('cap',0,0)[1]*size-.001,fz);add(out.cap,knob,B.head,0xffffff,second)}
  // Dark glasses. They follow the brow, a finger before the eyes.
  {const [ex,y,ez,apart]=s.eyes,rim=0x16171a,bow=(c:number)=>ex+.013-.055*(c/.060)**2*.45

@@ -33,9 +33,8 @@ const rings=[
 // broken shell in Miami. Measured beside the horse in the picture behind him, not guessed:
 // a value a tenth larger makes the patch about five steps of 255 darker.
 const undo:Record<string,number[]>={
- monaco:[1.18,1.27,1.54],
  glass:[1.13,1.09,1.02],
- doha:[0.69,0.83,1.31],
+ doha:[1,1,1],
  hall:[1.42,1.83,2.79],
  // The lamps over these rings are white.
  bercy:[1,1,1],palexpo:[1,1,1],
@@ -49,7 +48,6 @@ const undo:Record<string,number[]>={
  shanghai:[.92,.90,.90],
  tokyo:[.90,.92,.97],
  sydney:[.93,.855,1.10],
- ramatuelle:[1.21,1.28,1.59],
  vejer:[1.11,1.14,1.39],
  alula:[.90,.95,1.00]
 }
@@ -59,6 +57,10 @@ export const dyed=(site:number)=>undo[stops[site].place??stops[site].hall??stops
 // marl of Andalusian bullrings, crushed brick, tezontle,
 // honey-coloured sandstone. As it looks in the finished picture, in sRGB.
 export const soil:Record<string,number[]>={
+ monaco:[241,231,205],
+ ramatuelle:[231,219,203],
+ barcelona:[216,201,170],
+ doha:[227,214,189],
  vejer:[227,186,120],
  tokyo:[217,208,193],
  london:[223,180,151],
@@ -75,16 +77,18 @@ export const soil:Record<string,number[]>={
 // How the sand of a ring lies, as photographs of it show. `loose` 0 is the firm, combed felt of a hall with smooth places
 // between the prints, 1 sand that is crumbled all over like a ploughed bed. `crumbs`: how many dark bits lie in it, 0 to 1.
 // `damp`: how plainly watered ground shows. `comb`: how plainly the lines of the drag stand in it (web/nature/comb.ts).
+// `clod`: how dark a lump that has been thrown up is under many lamps, 1 the wet sand of a hall, .3 dry shell sand out of doors.
 // `shade`: the colour that open shade gives back. The owner of a place sets its numbers beside the photograph.
-export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,shade?:readonly [number,number,number]}
+export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,clod?:number,shade?:readonly [number,number,number]}
 const lies:Record<string,Lie>={
- bercy:{loose:.62,crumbs:.7},palexpo:{loose:.55,crumbs:.6},doha:{loose:.62,crumbs:.4},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
+ bercy:{loose:1,crumbs:1},palexpo:{loose:.55,crumbs:.6},doha:{loose:.30,crumbs:.9,damp:.6},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
+ monaco:{loose:1,crumbs:.05,damp:.2},ramatuelle:{loose:.95,crumbs:.1,comb:.25,damp:.35},barcelona:{loose:.8,crumbs:.15,comb:.2},vejer:{loose:.9,crumbs:.15,comb:.3},cascais:{loose:.8,crumbs:.1},
  shanghai:{comb:.38,loose:.62,crumbs:.35,shade:[1.02,1,.97]},tokyo:{comb:.5,loose:.8,crumbs:.35,shade:[1.04,1,.94]},sydney:{comb:.34,loose:.9,crumbs:.42},alula:{comb:.12,loose:1,crumbs:.12},
- newyork:{loose:.85,crumbs:.12,damp:.12,comb:.25,shade:[.90,1,1.12]},wellington:{loose:.62,crumbs:.4,damp:.25},miami:{loose:.9,crumbs:.18,damp:.2,comb:.15},rio:{loose:.8,crumbs:.2,damp:.3,comb:.3},
+ newyork:{loose:.85,crumbs:.12,damp:.12,comb:.25,shade:[.90,1,1.12],clod:.5},wellington:{loose:.62,crumbs:.4,damp:.25,clod:.3},miami:{loose:.9,crumbs:.18,damp:.2,comb:.15},rio:{loose:.8,crumbs:.2,damp:.3,comb:.3,clod:.4},
  // Fine, rolled and watered between two horses; the ring of the Kralingse Bos is trodden and has bits of bark in it.
  versailles:{loose:.55,crumbs:.06,damp:.16},rotterdam:{loose:.72,crumbs:.24,damp:.30}
 }
-const usual={loose:.8,crumbs:.3,damp:.3,comb:0,shade:[1.10,1.01,.83] as readonly [number,number,number]}
+const usual={loose:.8,crumbs:.3,damp:.3,comb:0,clod:1,shade:[1.10,1.01,.83] as readonly [number,number,number]}
 // The surveyed colour of a place keeps its lightness and most of its hue. Seen
 // from the ring sand is far greyer than on a sunny photograph of it.
 function quartz(c:number[],site:number){
@@ -100,7 +104,8 @@ export function harrow(site:number,loose=false){
  const frequency=2*Math.PI/spacing,phase=site*1.931
  // Only the broad passes are painted, each a little lighter or darker than the
  // next, with a soft bank of loose sand between them.
- const toneOf=(k:number)=>Math.sin(k*2.399+phase),tones=Float64Array.from({length:512},(_,i)=>toneOf(i-256)),tone=(k:number)=>k>=-256&&k<256?tones[k+256]:toneOf(k)
+ // Barcelona is raked by hand and by a narrow float between two classes: hardly a band is left to see.
+ const strong=site===31?.35:1,toneOf=(k:number)=>strong*Math.sin(k*2.399+phase),tones=Float64Array.from({length:512},(_,i)=>toneOf(i-256)),tone=(k:number)=>k>=-256&&k<256?tones[k+256]:toneOf(k)
  // Overlapping wheel paths wander together, disturbed locally by use.
  const wander=(across:number,along:number)=>.24*Math.sin(.135*along+phase)+.079*Math.sin(.38*along+.15*across)
  function tracks(u:number,v:number,patch:number,clump:number,grain:number,rail:number,drift=wander(x*u+z*v,z*u-x*v)){

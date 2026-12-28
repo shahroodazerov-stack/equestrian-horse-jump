@@ -18,7 +18,7 @@ SITES = dict(
     # The stadium of the CHIO on the Kralingseweg, at the south edge of the wood: the middle of the picture lies between the grandstand
     # and the car park, the gate at the west end of the stand. Half past two on a Sunday in the second half of June.
     rotterdam=dict(at=(51.927122, 4.524577, 206.6), tree=17, level=.4, flat=True, sun=(222, 56), own=(-94, -42, 84, 104), trees=4600, extra=[]),
-    falsterbo=dict(at=(55.39948, 12.85517, 35), tree=8, coast=True, level=.5, flat=True, sun=(140, 28), scatter=[(260, 1, 5, 420), (400, 3, 5, 360)]),
+    falsterbo=dict(at=(55.3995472, 12.8553069, 214), tree=8, coast=True, level=.5, flat=True, sun=(292, 28), scatter=[(260, 1, 5, 420), (400, 3, 5, 360)]),
     wellington=dict(at=(26.633559, -80.273003, 137.8), tree=9, level=.2, flat=True, base=(0, 255, 0), sun=(215, 38), real=[[(-92, -90), (52, -90), (80, -60), (80, 20), (92, 60), (60, 112), (-56, 112), (-100, 60), (-100, -48)]], scatter=[(300, 2, 3, 640), (200, 0, 4, 640)], street=(13, 2),
         # The rings, the shell rock between them and the dirt road round it all, traced from an aerial picture of spring 2025.
         ground=[
@@ -66,10 +66,27 @@ SITES = dict(
     sydney=dict(at=(-33.850816, 150.854355, 215), tree=11, sun=(337, 56), clear=[30, 30, 2, 30],
         bowl=[([(-68, 76), (-67, -66), (-54, -86), (54, -86), (66, -66), (66, 76), (60, 98), (74, 128), (74, 330), (-74, 330), (-74, 128), (-60, 98)], 5.2, 26, (20, 70, 1.0))]),
     alula=dict(at=(26.67057, 37.99757, 280.9), tree=3, base=(0, 0, 255), apron=(0, 0, 255), flatroofs=True, crags=True, unpaved=True, near=1000., band=620., tracks=[(6, [(-31, -121), (-34, -56), (-43, -17), (-59, 34), (-76, 84), (-92, 140)]), (5.5, [(47, 86), (50, 92), (56, 92), (60, 86), (56, 80), (50, 80), (47, 86)]), (5.5, [(55, 95), (55, 103), (49, 125), (26, 143), (2, 142), (-22, 131), (-46, 114), (-78, 98)]), (6.5, [(115, -149), (116, -60), (119, 20), (124, 83), (112, 150)])], sun=(220, 33), clear=[26, 30, 30, 76], scatter=[(55, 3, 2, 420), (70, 3, 2, 640)]),
-    ramatuelle=dict(at=(43.2350, 6.6620, 0), tree=9, fir=.5, coast=True, sun=(105, 29), scatter=[(420, 1, 4, 460), (300, 0, 3, 420), (300, 3, 4, 320)]),
-    cascais=dict(at=(38.6965, -9.4330, 0), tree=13, fir=.6, coast=True, sun=(105, 28), street=(14, 1)),
-    vejer=dict(at=(36.23992, -5.91583, 98), tree=7, base=(0, 90, 165), sun=(203, 30), scatter=[(900, 0, 2, 620), (260, 1, 3, 420), (900, 3, 4, 420)], vines=True),
-    barcelona=dict(at=(41.38290, 2.11131, 135), tree=11, flatroofs=True, sun=(240, 29), street=(11, 0), scatter=[(160, 2, 2, 380), (200, 1, 3, 420)]),
+    # The field on the Route de l'Epi where the show is built each June, measured on the aerial picture of IGN France and on
+    # two drone pictures of the show: the ring from the tent of the riders to the terraces, the road on the left, the reeds on the right.
+    ramatuelle=dict(at=(43.220525, 6.658562, 100.7), rail=[(-16, 60), (-16, -14), (16, -14), (16, 60)],
+        taken=[[(-29, 112), (-29, -140), (37, -140), (37, 112)]], graded=(30, 120),
+        tree=8, coast=True, sea=-3.4, sun=(235, 46), crowns=640., trees=5200, single=[(-42, -5, 14.5, 6), (-41, 13, 12.5, 6), (-42.5, 31, 13.5, 6), (-41.5, 47, 14, 6), (-43, 63, 13, 6), (-45, 74, 13.5, 6), (-41.5, 92, 14.5, 6), (-42.5, 107, 13, 6), (-39.5, 119, 12.5, 6), (-38, -47, 14, 6), (-42.5, -60, 13.5, 6), (-48, -64, 12.5, 6), (-55, -54, 14.5, 6), (-64, -63, 13.5, 6), (-69, -46, 14, 6), (-78, -58, 13.5, 6), (-77, -75, 12.5, 6), (-49, -22, 14.5, 6), (-61, -25, 13, 6), (-72, -31, 12.5, 6), (39, -45, 8.5, 6), (38.5, -31, 7, 6), (38, -12, 8, 6), (37.2, 13, 8.5, 6), (37.6, 27, 10.5, 6), (38, 48, 11.5, 6), (38.4, 56, 10.8, 6), (37.6, 68, 12, 6), (38.6, 87, 12.2, 6), (39.4, 99, 12, 6), (-22, 118, 13, 6), (-12, 117, 14, 6), (-1, 119, 12.5, 6), (9, 117, 13.5, 6), (20, 119, 13, 6), (31, 121, 12.5, 6), (-30, 124, 12, 6), (3, 128, 13, 6)],
+        scatter=[(500, 3, 6, 420)], base=(0, 105, 40), soil=(0, 80, 62), clubs=[(-700, -300, -470, -160, 3.4), (-200, -300, 70, -140, 3.3), (250, -240, 300, -160, 3.), (380, -620, 700, -300, 3.4)], apron=(0, 60, 195)),
+    # The Hipodromo Municipal Manuel Possolo, measured on the aerial picture of the Direcao-Geral do Territorio, which was flown on the
+    # days of the show: the grass with its round ends, seen from the gate at the Avenida da Republica. The stand on the left, the white
+    # tent on the right, the park ahead.
+    cascais=dict(at=(38.693700, -9.424882, 173.5), rail=[(-7, 60), (-16.5, 57), (-25, 49.5), (-30.5, 41.5), (-33, 30), (-33.6, 5), (-34, -20), (-33, -30), (-29, -38.5), (-21.5, -46), (-10, -51), (1, -52.3), (13, -49.5), (25, -41), (31, -33), (33, -22), (34, 10), (34.6, 30), (34, 43), (30, 53), (22, 60)],
+        taken=[[(-53, -37), (-53, 50), (-30, 50), (-30, -37)], [(32, -40), (32, 44), (55, 44), (55, -40)], [(8, 58), (8, 69), (58, 69), (58, 51), (34, 47)], [(-20, 56), (-20, 63.5), (9, 63.5), (9, 58)], [(-32, -36), (-31, -46), (-23, -52), (-10, -57), (3, -58), (16, -56), (32, -43), (34, -30)]], graded=(40, 160),
+        sea=-16.2, tree=11, coast=True, sun=(262, 38), crowns=420., trees=5200, street=(14, 1), chapels=True),
+    # The long grass field of the Dehesa de Montenmedio on which the Grand Prix is ridden, measured on the aerial picture of the PNOA:
+    # the gate in the white fence at its northern end, stands and houses on the right, the tall hedge and the stables on the left.
+    vejer=dict(at=(36.246874, -5.918793, 204.5), rail=[(-19.5, 60), (-28, 49), (-35.8, 38), (-36.5, 12), (-38.5, 7), (-38.5, -109), (-15.5, -104.5), (12.5, -96), (36, -89.5), (37.5, -74), (36.6, -20), (35.6, -14), (35.6, 38), (36.3, 48), (36, 60)],
+        taken=[[(35, -92), (35, 92), (53, 92), (53, -92)], [(-42, -120), (-42, -92), (38, -84), (38, -120)], [(-120, -80), (-120, 95), (-38, 95), (-38, -100), (-50, -100)], [(-40, 58), (-40, 93), (37, 93), (37, 58)], [(50, -98), (50, 62), (112, 62), (112, -98)], [(134, -72), (134, 28), (206, 28), (206, -72)]],
+        graded=(60, 190), dry=True, tree=6, base=(0, 90, 165), sun=(249, 38), scatter=[(900, 0, 2, 620), (260, 1, 3, 420), (900, 3, 4, 420)], vines=True),
+    # The Olympic ring of the Real Club de Polo, measured on the aerial picture of the Institut Cartografic, seen from the passage of
+    # the riders: the new grandstand on the right, tennis courts and the old stand on the left, the stone pines of the entrance ahead.
+    barcelona=dict(at=(41.382742, 2.111337, 131.5), rail=[(-35.4, 60), (-36, 46), (-33, 6), (-30, -52), (-27, -58), (-22, -59.5), (37, -56), (33.6, 24), (30.8, 60)],
+        taken=[[(36, -62), (36, 66), (72, 66), (72, -62)], [(-52, -60), (-52, 16), (-34, 16), (-34, -60)], [(-32, 58), (-32, 82), (29, 82), (29, 58)], [(-32, -59), (-32, -76), (37, -76), (37, -59)]], graded=(45, 150), dry=True, tree=11, flatroofs=True, sun=(204, 39), street=(11, 0), scatter=[(160, 2, 2, 380), (200, 1, 3, 420)]),
     # The first ten. Their own stands and landmarks are built by hand; the survey supplies what lies around them.
     athens=dict(at=(37.8799205, 23.9638969, 155), tree=5, trees=5200, sun=(110, 46), clear=[31, 28, 26, 62], drop=[(72, 2, 40), (-112, 102, 30), (-10, 182, 30), (-32, -180, 20), (0, 72, 12)],
         floor=[(-94, -118, -76, 52), (-94, 52, -72, 150), (-94, 87, 40, 112), (-94, -166, 122, -94), (100, -94, 138, -26), (-60, -300, 0, -166)], bowl=[([(-76, 98), (-79, 0), (-75, -95), (112, -95), (112, 98)], 4.7, 26, (20, 62, 4.7))],
@@ -80,7 +97,11 @@ SITES = dict(
     dublin=dict(at=(53.32567, -6.22949, 114), tree=12, sun=(225, 38)),
     # Piazza di Siena: 60 m up the lawn from its end by the road, the long axis of the lawn, five in the afternoon at the end of May.
     rome=dict(at=(41.9136758, 12.4870202, 130.8), tree=18, fir=.55, sun=(265, 37), own=(-117, -161, 117, 117), trees=5200),
-    monaco=dict(at=(43.7343, 7.4217, 172), tree=9, coast=True, flatroofs=True, apron=(255, 0, 0), scatter=[(900, 0, 4, 620, .30), (420, 1, 3, 620, .34), (420, 3, 4, 560, .36)], smooth=16, plateau=[([(-425, -440), (-365, -372), (-300, -326), (-180, -306), (-60, -318), (30, -330), (66, -292), (165, -244), (208, -252), (228, -310), (196, -392), (90, -446), (0, -494), (-100, -486), (-220, -476), (-330, -484)], 55, 26, (-420, -400, 120, -140, 7), (50, -430, 340, -130, 13))], floor=[(-75, -150, 300, 215), (-400, 200, 60, 262), (-420, -235, -60, -186)], clear=[24, 20, 34, 24], sun=(112, 42), marks=[dict(k='moorings', x=0, z=0, up=-1.1), dict(k='rock', x=0, z=0, up=0)]),
-    doha=dict(at=(25.30719, 51.43867, 63), tree=6, flatroofs=True, base=(0, 60, 195), apron=(255, 0, 0), clear=[60, 48, 40, 48], sun=(250, 12), marks=[dict(k='shell', x=0, z=0, up=0, turn=0)]),
+    # The strip of sand on the lower quay, measured on the aerial picture of IGN France taken while the show was being built.
+    monaco=dict(at=(43.732932, 7.422993, 161.6), rail=[(1.5, 60), (-.5, 50), (-7, 33.5), (-13.5, 18.5), (-24, -6.5), (-24.2, -8), (-5.6, -16.6), (-1.5, -17), (4, -10), (8, -3), (12, 5), (16, 14), (19.5, 23), (22, 32), (24.3, 41), (26, 51), (26.8, 60)],
+        taken=[[(-4, 58), (34, 58), (34, 92), (-4, 92)], [(-34, 12), (-34, -34), (-2, -34), (4, -14)], [(18, -16), (60, -16), (60, 92), (30, 92)]], graded=(48, 120),
+        tree=8, coast=True, flatroofs=True, beyond=(1750, 9), crest=400, trees=2500, scatter=[(7000, 0, 5, 430, .26), (900, 2, 2, 430, .26)], base=(255, 0, 0), apron=(255, 0, 0), smooth=16, plateau=[([(-288, -332), (-241, -254), (-186, -197), (-71, -156), (49, -146), (140, -142), (168, -98), (257, -33), (301, -33), (331, -86), (314, -173), (220, -245), (140, -309), (40, -319), (-80, -331), (-187, -358)], 55, 26)],
+        levels=[([(-700, -64), (24, -64), (32, 0), (44, 60), (46, 230), (-20, 420), (-700, 420)], 0, 24), ([(46, -28), (52, 0), (58, 60), (60, 330), (108, 330), (98, 60), (80, 0), (62, -28)], 3.5, 16)], sun=(120, 47)),
+    doha=dict(at=(25.307426, 51.439061, 153), tree=6, flatroofs=True, base=(0, 60, 195), apron=(255, 0, 0), clear=[30, 45, 30, 84], sun=(250, 12)),
     london=dict(at=(51.4863, -.1566, 44), tree=13, sun=(190, 50), known=[(-125, -11, 45, 'palace', 19.5, 2), (-134, -162, 40, 'palace', 16, 2)], marks=[dict(k='hospital', x=-160, z=-10, up=0, turn=90), ('battersea', 51.48185, -.14445, 0, 344)]),
 )

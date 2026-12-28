@@ -72,11 +72,149 @@ export const designs:Record<number,Design[]>={5:[
   [up(12,0),ox(10,.9,5,{strides:4}),up(8,6,{strides:4})],
   [up(8,3)],
   [ox(0,.95,1)]]},
- {id:'dash105',question:'Six fences, two turns with a way inside: from 1 to 2 and from 3 to 4. Dare both and you win two seconds.',name:'Nave dash',mode:3,home:10,lines:[
+ {id:'dash105',question:'Six fences, two turns with a way inside: from 3 to 4 and round the end from 5 to 6. Dare both and you win three seconds.',name:'Nave dash',mode:3,home:10,lines:[
   [ox(12,.95,1)],
   [up(6,4),ox(6,1,6,{strides:4})],
   [ox(5,1,5),up(2,1,{strides:5})],
-  [ox(3,1.04,6)]]}],8:[
+  [ox(3,1.04,6)]]}],32:[
+ // Paris since it moved to Bercy. The Grand Prix of 2 December 2026 had thirteen fences with seventeen jumps
+ // on 37 by 75 m, and most of its lines ran up and down the hall.
+ {id:'masters332',question:'The thirteen fences of the Grand Prix of 2 December 2026, on 37 by 75 m. The treble comes at 8, and from 9 to 11 everything hangs together: three strides over the water, then seven.',name:'Grand Prix de Paris',home:7.2,wide:3,lines:[
+  // A vertical on the slant, then a long curve to the first oxer.
+  [up(15,0)],
+  [ox(8,1,2)],
+  // Back out of the gate end into the double, and on past the planks to the white one over water.
+  [up(8,0,{part:1}),ox(8,1,5,{strides:1,part:2})],
+  [up(2,4)],
+  // Up the right side in six.
+  [ox(6,1.04,1),ox(4,1.04,6,{strides:6})],
+  // Round the end to the wall, and straight on into the treble.
+  [up(2,3)],
+  [up(9,1,{part:1}),ox(10,1,1,{strides:2,part:2}),ox(8,1,1,{strides:2,part:3})],
+  // Planks, three strides to the liverpool, seven on a slight curve to the red one before the stage.
+  [up(4,5),ox(4,1.04,4,{strides:3})],
+  [up(2,2,{bend:7})],
+  // Home along the boards: a double and five strides to the last.
+  [ox(8,1,6,{part:1}),up(6,0,{strides:1,part:2}),ox(0,1.1,3,{strides:5})]]},
+ // The other classes of the evening go over the same fences where they stand, as they do at a real show: some
+ // are taken away, others are ridden from behind.
+ {id:'gp332s',question:'Up the right side in six, round the end to the wall, and two strides in the double. Whoever turns short in front of 5 wins.',name:'Prix de Bercy',mode:3,home:7.2,wide:3,lines:[
+  [ox(12,.95,1),ox(6,1,6,{strides:6})],
+  [up(4,3)],
+  [up(9,1,{part:1}),ox(10,.95,1,{strides:2,part:2})],
+  [up(4,5),ox(6,1,4,{strides:3})],
+  [up(3,2,{bend:7})],
+  [up(3,0),ox(0,1.04,3,{strides:5})]]},
+ {id:'gp332m',question:'The left side is ridden from behind. Five strides to the double at 2, and six down to the last.',name:'Prix du Quai',home:12,wide:3,lines:[
+  [ox(12,1,3),up(9,0,{strides:5,part:1}),ox(10,.95,6,{strides:1,part:2})],
+  [up(5,2)],
+  [ox(6,1,4),up(4,5,{strides:3})],
+  [ox(10,1,1,{part:1}),up(8,1,{strides:2,part:2})],
+  [ox(4,1,2)],
+  [up(6,4)],
+  [ox(4,1.04,1),ox(1,1.04,6,{strides:6})]]},
+ {id:'challenge332',question:'Three combinations, and the treble comes late, at 9. After it there is still the double at 11.',name:'Prix de la Seine',home:12,wide:3,lines:[
+  [up(12,5),ox(9,1,4,{strides:3})],
+  [up(6,2,{bend:7})],
+  [ox(9,1,6,{part:1}),up(9,0,{strides:1,part:2}),ox(4,1.04,3,{strides:5})],
+  [ox(5,1.04,1),ox(4,1.04,6,{strides:6})],
+  [up(1,3)],
+  [up(10,1,{part:1}),ox(10,1,1,{strides:2,part:2}),ox(8,1,1,{strides:2,part:3})],
+  [ox(2,1.04,2)],
+  [up(6,0,{part:1}),ox(4,1.04,5,{strides:1,part:2})]]},
+ {id:'masters332s',question:'The first half of the Grand Prix, and the double of the treble at the end. Keep the canter in the long curve from 1 to 2.',name:'Grand Prix de Paris',home:12,wide:3,lines:[
+  [up(14,0)],
+  [ox(9,.95,2)],
+  [up(6,0)],
+  [up(5,4)],
+  [ox(5,1,1),ox(4,1.04,6,{strides:6})],
+  [up(2,3)],
+  [up(8,1,{part:1}),ox(5,1,1,{strides:2,part:2})]]},
+ {id:'night332',question:'Eight fences with room to look at each. The last one is the widest, and it brings you back to the middle.',name:'First night',home:12,wide:3,lines:[
+  [ox(25,.75,1),ox(18,.8,6,{strides:6})],
+  [up(15,0),ox(14,.85,3,{strides:5})],
+  [up(12,4)],
+  [ox(10,.9,2),up(8,5,{strides:6})],
+  [ox(0,.95,1)]]},
+ {id:'dash332',question:'Six fences, two turns with a way inside: from 3 to 4 and round the end from 5 to 6. Dare both and you win three seconds.',name:'Bercy dash',mode:3,home:10,wide:3,lines:[
+  [up(12,0)],
+  [up(6,0),ox(6,1,3,{strides:5})],
+  [ox(5,1,1),ox(4,1,6,{strides:6})],
+  [up(2,3)]]}],8:[
+ // Geneva in the ring it really has, 55 by 95 m with the pond in it. Every course here was built in December
+ // 2026 by Gérard Lachat and Gregory Bodo, and stands where their plans have it (tools/courses/measured.ts).
+ // The Grand Prix of 13 December: fourteen fences, eighteen jumps, 490 m.
+ {id:'masters308',question:'The fourteen fences of the Grand Prix of 13 December 2026. Two of them lie over the water beside the bridge, at 9. The narrow one at 4 comes three strides after an oxer, and the treble at 11 is still ahead of you then.',name:'Grand Prix de Genève',home:7,wide:3.5,lines:[
+  [ox(9,1,1)],
+  [up(4,0)],
+  // Round the far end: an oxer and three strides to a fence that is no wider than a gate.
+  [ox(4,1.04,6),up(5,2,{strides:3,wide:2.6})],
+  // Two oxers with one stride between them, then on a slight curve to the pots.
+  [ox(8,.95,5,{part:1}),ox(8,.95,5,{strides:1,part:2})],
+  [up(2,2,{bend:7})],
+  // The wall, five strides across the ring, and a curve down to the water.
+  [up(1,3),ox(4,1.04,1,{strides:5})],
+  [up(5,4,{bend:6,part:1}),up(4,4,{strides:2,part:2})],
+  [ox(3,1.04,6)],
+  // The treble slants towards the corner where the gate is.
+  [up(8,1,{part:1}),ox(8,1,1,{strides:1,part:2}),up(6,1,{strides:2,part:3})],
+  [up(1,5)],
+  // Home along the stand: six strides from oxer to oxer.
+  [ox(3,1.04,0),ox(0,1.1,6,{strides:6})]]},
+ // 11 December, the riders under 25 against the clock.
+ {id:'gp308s',question:'A double in two strides at 4, the water at 6, then up along the stand in six to the double at 9. The way round the pond to 10 costs the most time.',name:'Coupe des moins de 25 ans',mode:3,home:8,wide:3.5,lines:[
+  [up(12,0)],
+  [ox(10,.95,1)],
+  [up(8,2)],
+  [ox(10,.95,5,{part:1}),up(8,5,{strides:2,part:2})],
+  [ox(6,1,6,{bend:7})],
+  [up(4,4)],
+  [ox(6,1,1)],
+  [up(4,0),up(8,2,{strides:6,part:1}),ox(8,1,2,{strides:1,part:2})],
+  [up(2,5)],
+  [ox(4,1.04,6)],
+  [up(0,0)]]},
+ // 10 December, thirteen fences at 1.60.
+ {id:'gp308m',question:'The treble at 6 opens with one stride and goes on with two. After it the pots, four strides, and round the pond to the water at 9.',name:'Trophée de Genève',home:7,wide:3.5,lines:[
+  [ox(12,1,1)],
+  [up(9,0)],
+  [ox(8,1,6),up(4,5,{strides:5})],
+  [ox(6,1,2)],
+  [up(10,1,{part:1}),ox(10,1,1,{strides:1,part:2}),ox(8,1,1,{strides:2,part:3})],
+  [up(4,2),ox(4,1.04,0,{strides:4})],
+  [up(3,4)],
+  [ox(7,1,5,{part:1}),up(6,5,{strides:1,part:2})],
+  [ox(2,1.04,6)],
+  [up(2,0),ox(0,1.1,4,{strides:7})]]},
+ // 11 December, first round of the final of the ten best riders of the world.
+ {id:'challenge308',question:'Three combinations of three kinds: a wide one and two strides at 3, the wall and five strides at 5, and the treble at 10 with one stride and one.',name:'Finale du Top 10',home:7,wide:3.5,lines:[
+  [ox(12,1,1)],
+  [up(8,0)],
+  [ox(8,1.04,6,{part:1}),up(6,6,{strides:2,part:2})],
+  [ox(4,1.04,2)],
+  [up(2,3),ox(4,1.04,1,{strides:5})],
+  [ox(3,1.04,6)],
+  [up(4,5,{bend:7}),ox(2,1.04,0,{strides:4})],
+  [up(9,1,{part:1}),up(8,1,{strides:1,part:2}),ox(7,1,1,{strides:1,part:3})],
+  [ox(2,1.04,4)],
+  [up(0,0,{bend:6})]]},
+ // 11 December, the class for teams.
+ {id:'masters308s',question:'Nine fences with room between them. Behind the pond waits the double at 5, and from there eight strides up the long side to 6.',name:'Prix des familles',home:8,wide:3.5,lines:[
+  [up(14,0)],
+  [ox(8,1,1)],
+  [up(6,2)],
+  [ox(4,1,6)],
+  [ox(8,1,0,{part:1}),up(6,0,{strides:2,part:2}),ox(3,1.04,5,{strides:7,more:3.65})],
+  [up(3,5)],
+  [ox(2,1.04,4)],
+  [up(0,2)]]},
+ // 10 December, the second phase.
+ {id:'dash308',question:'Six jumps. Seven strides across the whole ring to the double, and after it the turn at the far end decides.',name:'Prix des deux phases',mode:3,home:8,wide:3.5,lines:[
+  [up(10,0)],
+  [ox(8,1,1),ox(8,1,6,{strides:7,part:1}),up(6,6,{strides:1,part:2})],
+  [up(4,5)],
+  [ox(0,1.04,2)]]},
+ // What was ridden here before the ring had its real size.
  {id:'masters108',question:'Planks after the first turn, and the treble already at 4. Then a short four and a long five on one line.',name:'Alpine Medal',lines:[
   [ox(12,.95,4)],
   // The careful fence comes early here: planks off the first turn, then six strides to a wide one.
@@ -180,6 +318,12 @@ export const designs:Record<number,Design[]>={5:[
   [up(4,3)],[ox(5,1,5,{bend:6})],
   [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
   [ox(3,1.04,4)]]},
+ // In the ring as it is, and below it the one from before that.
+ {id:'dash304',question:'Two turns back. Inside to the double and inside to the last is faster. Outside you see them coming.',name:'Pincio dash',mode:3,lines:[
+  [up(10,1),ox(8,.95,3,{strides:6})],
+  [up(6,5,{part:1}),up(8,5,{strides:1,part:2})],
+  [up(2,0)],
+  [ox(4,1.04,4)]]},
  {id:'dash104',question:'Two turns back. Inside to the double and inside to the last is faster. Outside you see them coming.',name:'Pincio dash',mode:3,lines:[
   [up(10,1),ox(8,.95,3,{strides:6})],
   [up(6,5,{part:1}),up(8,5,{strides:1,part:2})],
@@ -408,6 +552,12 @@ export const designs:Record<number,Design[]>={5:[
   [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
   [ox(4,1,4),up(3,1,{strides:6})]]},
  // The double stands in the middle of the round, so the short way to it is the bold one.
+ {id:'dash303',question:'The double decides. Turn short to it and short again to 4, or go round and see it early.',name:'Ballsbridge dash',mode:3,lines:[
+  [up(12,3)],
+  [ox(8,.95,1)],
+  [up(6,5,{part:1}),up(7,5,{strides:1,part:2})],
+  [ox(5,1,2),up(2,4,{strides:4})],
+  [ox(4,1.04,6)]]},
  {id:'dash103',question:'The double decides. Turn short to it and short again to 4, or go round and see it early.',name:'Ballsbridge dash',mode:3,lines:[
   [up(12,3)],
   [ox(8,.95,1)],
@@ -519,6 +669,82 @@ export const designs:Record<number,Design[]>={5:[
   [ox(5,1,5)],
   [up(3,1)]]}
 ],7:[
+ // The Longines Arena of Al Shaqab, 120 by 80 m. Every course here was built by Uliano Vezzani for the CHI of
+ // February 2026 and stands where the drawings of his plans have it (tools/courses/measured.ts).
+ // The Grand Prix of 21 February: thirteen fences, sixteen jumps, 520 m.
+ {id:'masters307',question:'The Grand Prix of 21 February 2026. Seven strides to the first oxer, then two turns to the water at 4. The treble at 6 comes eight strides after the second water, and the narrow one at 10 follows the double on a curve.',name:'CHI Al Shaqab Grand Prix',home:7,wide:3.5,lines:[
+  [up(10,0),ox(8,1,1,{strides:7})],
+  // The wall, and round it to the oxer over the water at the boards.
+  [up(4,3)],
+  [up(2,4)],
+  // Over the second water straight at the treble: eight strides, then one, then two.
+  [ox(6,1.04,4),up(6,2,{strides:7,more:3.65,part:1}),ox(6,1,2,{strides:1,part:2}),ox(6,1,2,{strides:2,part:3})],
+  // The planks stand beside the gate, with the way home behind them.
+  [up(4,5)],
+  [ox(4,1,1)],
+  [ox(8,.95,6,{part:1}),up(6,6,{strides:1,part:2})],
+  // Six strides on a curve to a fence that is as wide as a door.
+  [up(3,2,{bend:6,wide:2.6})],
+  [ox(2,1.04,1),up(1,0,{strides:7})],
+  [ox(0,1.1,6)]]},
+ // The same evening, three hours before: the Grand Prix of the three stars.
+ {id:'gp307s',question:'The first fence turns you up to the oxer on the long side. The treble at 9 lies along the boards, two strides and then one, and nobody gets help with the canter before it.',name:'Grand Prix, three stars',mode:3,home:7,wide:3.5,lines:[
+  [ox(12,1,1)],
+  [ox(8,1,0)],
+  [up(8,2)],
+  [up(5,4)],
+  [ox(6,1,1),up(6,6,{strides:5,part:1}),up(6,6,{strides:1,part:2})],
+  [ox(5,1.04,4),up(3,5,{strides:6})],
+  [ox(8,1,2,{part:1}),up(8,2,{strides:2,part:2}),ox(8,1,2,{strides:1,part:3})],
+  [up(3,3),ox(2,1.04,1,{strides:7})],
+  [ox(1,1.04,6),up(0,0,{strides:5})]]},
+ // 19 February, 1.55 with a jump-off.
+ {id:'gp307m',question:'Every line in this one bends or slants. The double at 6 comes out of a long turn, and the treble at 11 is uphill for the eye, straight through the middle of the ring.',name:'Prize of Al Shaqab',home:7,wide:3.5,lines:[
+  [ox(12,1.2,1)],
+  [ox(8,1,2)],
+  [up(8,0)],
+  [up(5,3)],
+  [ox(6,1,1)],
+  [ox(8,1,6,{part:1}),up(6,6,{strides:1,part:2})],
+  [up(3,2,{bend:6})],
+  [ox(4,1.04,4),up(3,5,{strides:4})],
+  [ox(4,1,1),up(6,2,{strides:7,more:3.65,part:1}),up(6,2,{strides:2,part:2}),ox(6,1,2,{strides:1,part:3})],
+  [up(1,4),ox(0,1.1,0,{strides:6})]]},
+ // 20 February, the class against the clock.
+ {id:'challenge307',question:'Two doubles in a row: oxer to upright at 8, and out of the curve upright to oxer at 9. Between 6 and 8 lies the longest turn of the ring.',name:'Speed of Doha',home:7,wide:3.5,lines:[
+  [up(14,0)],
+  [ox(8,1.2,1)],
+  [ox(6,1,4)],
+  [up(6,4)],
+  [ox(4,1,2),up(4,3,{strides:7,more:3.65})],
+  [up(3,5)],
+  [ox(6,1,6,{part:1}),up(6,6,{strides:2,part:2})],
+  [up(6,2,{part:1}),ox(6,1,2,{strides:1,part:2})],
+  [up(2,0)],
+  [ox(2,1.04,1)],
+  [ox(0,1.1,0)]]},
+ // 19 February, twelve fences for the three stars.
+ {id:'masters307s',question:'Fences with room between them, most on slanting lines. The double at 7 takes you into the far corner, the one at 10 brings you home along the boards.',name:'Prize of the visitors',home:8,wide:3.5,lines:[
+  [up(14,0),ox(8,1,1,{strides:7,more:3.65})],
+  [ox(8,1,2)],
+  [up(5,3)],
+  [up(6,5)],
+  [ox(5,1,0),ox(8,1,6,{strides:7,part:1}),up(6,6,{strides:1,part:2})],
+  [up(4,2)],
+  [ox(4,1.04,1)],
+  [up(6,4,{part:1}),ox(6,1,4,{strides:1,part:2})],
+  [ox(2,1.04,2)],
+  [up(0,0)]]},
+ // The jump-off of the Grand Prix, 320 m, with the two fences that stood there for nothing else.
+ {id:'dash307',question:'The jump-off of the Grand Prix as it was built. Turn back over the water, take the oxer out of the treble alone, and hold him together for the double before you ride home.',name:'The eleven who were clear',mode:3,home:9,wide:3.5,lines:[
+  [up(10,0)],
+  [up(6,3)],
+  [ox(4,1.04,4)],
+  [ox(3,1,2)],
+  [up(4,5)],
+  [ox(8,.95,6,{part:1}),up(6,6,{strides:1,part:2})],
+  [ox(0,1.1,1)]]},
+ // What was ridden here before the ring had its real size.
  // Al Shaqab by night, under a roof like a dune. The light is even, the ground is even, and the distances are
  // not: each line lies between two numbers, and the rider has to decide before he is in it.
  {id:'masters107',question:'No line is even. From 1 to 2 wait, from 4 to 5 ride on, from 10 to 11 wait again. Decide in the turn, not in the line.',name:'Desert Pearl',lines:[
@@ -889,7 +1115,12 @@ export const designs:Record<number,Design[]>={5:[
   [ox(5,1,0)],
   [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2}),up(5,5,{strides:5})],
   [ox(4,1.04,6)]]},
- // Two lines and nothing else to count: five strides up, five strides back.
+ // Two lines and nothing else to count: five strides up, five strides back. The second one is from before the ring had its real size.
+ {id:'dash317',question:'Two lines of five strides, with one way back between them. All the time lies in the turns to 4 and to the last.',name:'Kralingen dash',mode:3,lines:[
+  [ox(12,.95,4)],
+  [up(6,1),ox(6,1,1,{strides:5})],
+  [up(4,3),up(3,5,{strides:5})],
+  [ox(4,1.04,2)]]},
  {id:'dash117',question:'Two lines of five strides, with one way back between them. All the time lies in the turns to 4 and to the last.',name:'Kralingen dash',mode:3,lines:[
   [ox(12,.95,4)],
   [up(6,1),ox(6,1,1,{strides:5})],
@@ -945,6 +1176,13 @@ export const designs:Record<number,Design[]>={5:[
   [ox(4,1.04,6),up(4,5,{strides:5})],
   [ox(3,1.04,1)]]},
  // No line at all. Every fence has its own turn, right and left in changing order.
+ {id:'dash331',question:'Six fences and no line between them. From 2 to 3 and from 4 to 5 there is a way inside.',name:'Pedralbes dash',mode:3,lines:[
+  [up(12,5)],
+  [ox(8,.95,2)],
+  [up(5,1)],
+  [ox(6,1,4)],
+  [up(2,6)],
+  [ox(4,1.04,3)]]},
  {id:'dash131',question:'Six fences and no line between them. From 2 to 3 and from 4 to 5 there is a way inside.',name:'Pedralbes dash',mode:3,lines:[
   [up(12,5)],
   [ox(8,.95,2)],

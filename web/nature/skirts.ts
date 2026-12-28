@@ -49,5 +49,7 @@ export const skirts:Record<string,readonly [number,number,string]>={
  'giant7':[14.94,11.57,'0vstttzzzzzz0ussszzzzzzz0qpqrzzzzzzz0pmmvzzzzzzz0pmmxzzzzzzz0prrszzzzzzz0urrtzzzzzzz0tqqszzzzzzz0oqqyyzzzzzz0oztuvwzzzzz0rttsszzzzzz0wupppzzzzzz'],
  'poplar0+':[15.35,9.22,'0rvvyzzzzzzz0roozzzzzzzz0roozzzzzzzz0rrzzzzzzzzz0rrzzzzzzzzz0tzzzzzzzzzz0lzzzzzzzzzz0lszzzzzzzzz0lmnzzzzzzzz0lmmvzzzzzzz0pllszzzzzzz0pprtzzzzzzz'],
  'poplar1+':[14.96,7.33,'0oyzzzzzzzzz0oozzzzzzzzz0onyzzzzzzzz0nnvzzzzzzzz0oorzzzzzzzz0rrrzzzzzzzz0qqzzzzzzzzz0qqzzzzzzzzz0qqzzzzzzzzz0rzzzzzzzzzz0tzzzzzzzzzz0tzzzzzzzzzz'],
- 'poplar2+':[14.06,10.00,'0kimzzzzzzzz0khjzzzzzzzz0kkknzzzzzzz0mmnnzzzzzzz0kklzzzzzzzz0klzzzzzzzzz0lzzzzzzzzzz0lzzzzzzzzzz0nzzzzzzzzzz0lqzzzzzzzzz0lnzzzzzzzzz0mmzzzzzzzzz']
+ 'poplar2+':[14.06,10.00,'0kimzzzzzzzz0khjzzzzzzzz0kkknzzzzzzz0mmnnzzzzzzz0kklzzzzzzzz0klzzzzzzzzz0lzzzzzzzzzz0lzzzzzzzzzz0nzzzzzzzzzz0lqzzzzzzzzz0lnzzzzzzzzz0mmzzzzzzzzz'],
+ 'poplar3+':[14.50,4.81,'08hzzzzzzzzz0bzzzzzzzzzz08zzzzzzzzzz0azzzzzzzzzz0czzzzzzzzzz0cmzzzzzzzzz09izzzzzzzzz0aizzzzzzzzz08zzzzzzzzzz09qzzzzzzzzz09wzzzzzzzzz08ezzzzzzzzz'],
+ 'poplar4+':[12.19,4.05,'0azzzzzzzzzz0azzzzzzzzzz08izzzzzzzzz08mzzzzzzzzz0bozzzzzzzzz08lzzzzzzzzz0bvzzzzzzzzz0eozzzzzzzzz0czzzzzzzzzz0azzzzzzzzzz0azzzzzzzzzz0azzzzzzzzzz']
 }

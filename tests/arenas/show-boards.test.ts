@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {stops} from '../../content/circuit'
-import {calendar} from '../../content/season-plan'
+import {calendar,places} from '../../content/season-plan'
 import {floorAt} from '../../content/small'
 import {enclosure} from '../../web/perimeter'
 import {bandOf} from '../../web/arena/show-boards'
@@ -20,18 +20,18 @@ for(const site of stops.keys()){
  assert(!names.has(h.name),at+': the house has a ring already');names.add(h.name)
  assert.equal(all.length,5,at);assert(all.every(s=>s.paper===h.paper&&s.ink===h.ink),at+': a board in a colour of its own')
  if(!seen.some(c=>apart(c,h.paper)<.05))seen.push(h.paper)
- // A ring that is built as it really is has its boards where the photographs have them (web/arena/real).
- if((stops[site] as {real?:boolean}).real)continue
- // The town stands in one place. Everywhere else is the name of the house.
+ // The town stands in one place. Everywhere else is the name of the house. A ring that is built after its photographs hangs its own boards
+ // (web/arena/real/ribbon.ts), in the order in which they hang there.
+ if(stops[site].real)continue
  const f=floorAt(site),town:string[]=[]
  for(let side=0;side<4;side++)for(const {count} of enclosure(side,f.gate,f))for(let j=0;j<count;j++)if(!hedged(stock(site),j,count)&&bandOf(site,side,j,count)>3)town.push(side+' '+j)
  assert(town.length>1&&town.length<5&&town.every(t=>t[0]==='0'),at+': the firms of the town stand at '+town)
 }
-assert(seen.length>=12,'only '+seen.length+' colours in thirty-two rings')
+assert(seen.length>=12,'only '+seen.length+' colours in all rings')
 // Any show of one week, and any of the next.
-const siteOf=(place:string)=>stops.findIndex(s=>(s.place??({glass:'paris',hall:'geneva'} as Record<string,string>)[s.scene])===place),pairs=new Set<string>()
+const siteOf=(place:string)=>places[place as keyof typeof places].site??-1,pairs=new Set<string>()
 for(const season of [1,4,7]){const list=calendar(season);for(const p of list)for(const q of list)if(q.week===p.week+1||q.week===p.week){const [i,j]=[siteOf(p.place),siteOf(q.place)];if(i>=0&&j>=0&&i<j)pairs.add(i+' '+j)}}
 assert(pairs.size>60,'the calendar was not read')
 const alike=[...pairs].map(t=>t.split(' ').map(Number)).map(([i,j])=>({at:stops[i].name+' and '+stops[j].name,d:apart(houseOf(i).paper,houseOf(j).paper)})).sort((p,q)=>p.d-q.d)
 assert(alike[0].d>.03,alike.filter(p=>p.d<=.03).map(p=>p.at+' '+p.d.toFixed(3)).join('; ')+' have the same boards')
-console.log(`thirty-two houses in ${seen.length} colours, the weakest contrast is ${least.toFixed(1)}, ${pairs.size} journeys, the nearest pair is ${alike[0].at}`)
+console.log(`${names.size} houses in ${seen.length} colours, the weakest contrast is ${least.toFixed(1)}, ${pairs.size} journeys, the nearest pair is ${alike[0].at}`)

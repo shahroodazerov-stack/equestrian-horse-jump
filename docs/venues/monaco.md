@@ -1,0 +1,19 @@
+# Monaco, Port Hercule (site 6)
+
+The show is the five star CSIO that the harbour has at the end of June or the beginning of July. We build it as it stood from 2013 to 2025. In 2026 the ring moved about a hundred metres along the quay; five pictures of that set-up are all we found, too few to build from.
+
+Pictures: 373 of the show and of the harbour (`/mnt/project-files/arenas/real/monaco/sources.tsv`), aerial pictures of IGN France (BD ORTHO, open licence), OpenStreetMap, the terrain tiles for the hills.
+
+## Measured
+
+- Ring between the water and the wall under the boulevard: 77 m long, 26 to 34 m wide, a wedge that follows the quay. Corners in `content/small.ts` (`quay`).
+- Footing: pale grey-beige sand, damp and darker where it was watered, warm under the lamps.
+- Town side: the road with the public two and three deep, restaurants with parasols in the arches of the wall, on the wall a stand under a white roof with red cloth, 58 m long.
+- Water side: five rows of single white shells with the flags of the riders behind, the screen between two towers of truss, seven white peaks with tables, the red carpet, then the boats.
+- Ends: two floors with a tent roof on two masts at the far end; a pavilion of two floors over the gate.
+- Lamps: truss towers of about 11 m, the last class starts at dusk and ends in the night.
+
+## What is not as in the real place
+
+- Names on boards, wings and boats are our own, in the places and colours of the real ones. The yellow palace that stands in the ring as a wall is in our course as a wing of the town.
+- The houses of the town come from the map with heights; their fronts are of a kind, not each house copied.

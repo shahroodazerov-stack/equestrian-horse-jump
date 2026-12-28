@@ -25,6 +25,8 @@ for(const site of stops.keys())if(site)for(const track of coursesAt(site)){
  own.forEach((d,i)=>assert(d,where+' '+i))
  // One number is one question: its parts belong together, the numbers do not.
  const first=fs.map((g,i)=>i).filter(i=>!i||fs[i].num!==fs[i-1].num).map(i=>own[i]),kinds=new Set(first.map(d=>d.kind))
+ // The fences of a real show are the ones that stood there, see arena/real/gears.ts.
+ if(first[0].gear){fs.forEach((g,i)=>assert(own[i].gear&&own[i].rails>=1&&own[i].rails<=5,where+' '+g.num));continue}
  // The lorry of a ring as it really is carries whole fences: none comes twice before all have been out,
  // and never two of one kind one after the other.
  if(lorries[site]){

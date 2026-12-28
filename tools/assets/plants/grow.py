@@ -995,6 +995,9 @@ SPECIES = {
     'poplar0': dict(poplar, height=16.6, width=8.6, bole=4.4, low=3.8, lead=.90, trunk=.19, boughs=30, heart=3, lean=(.9, -.3), seed=503, turn=.62),
     'poplar1': dict(poplar, height=15.4, width=6.6, bole=5.0, low=4.8, lead=.93, trunk=.16, boughs=26, heart=2, lean=(-.7, .5), seed=509, turn=.58, ragged=.54),
     'poplar2': dict(poplar, height=14.2, width=7.8, bole=3.6, low=3.6, lead=.78, trunk=.18, boughs=27, heart=3, lean=(.3, 1.0), seed=521, turn=.66, holes=.46),
+    # Lombardy poplars along a road: every bough goes up beside the stem, leaves from two metres on, ragged at the edge.
+    'poplar3': dict(poplar, height=13.6, width=2.9, bole=1.9, low=2.0, lead=.985, trunk=.13, boughs=96, lean=(.12, -.1), seed=541, turn=.50, tiers='flame', gap=.46, ragged=.34, clump=.30, twigs=4.2, holes=.06, flat=1.5, weep=-1.2, outward=.30, rise=66, crook=.045, sprays=1900, limbs=6000),
+    'poplar4': dict(poplar, height=11.2, width=2.7, bole=2.1, low=2.3, lead=.97, trunk=.11, boughs=74, lean=(-.2, .15), seed=547, turn=.55, tiers='flame', gap=.50, ragged=.46, clump=.32, twigs=4.0, holes=.14, flat=1.5, weep=-1.0, outward=.36, rise=62, crook=.05, sprays=1500, limbs=5000),
     'birch1': dict(birch, height=15.5, width=7.6, bole=2.8, low=2.2, lead=.95, trunk=.15, boughs=26, heart=3, lean=(.5, -.2), seed=97, turn=.62),
     'birch2': dict(birch, height=12.0, width=6.4, bole=1.9, low=1.6, lead=.94, trunk=.11, boughs=20, heart=2, lean=(-.4, .3), seed=101, turn=.44),
     # The parks of Rome. Old stone pines have thrown off every bough but the top ones: a bare stem of twelve metres and more, seldom

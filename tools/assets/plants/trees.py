@@ -94,7 +94,7 @@ class Tree:
         """Centre and area of a sample of the leaves and of the wood."""
         P, A = [], []
         for p, M, _, at, _ in self.items:
-            f = p['f']; k = max(1, len(f) // 60000); f = f[::k]; v = p['v']; a, b, c = (v[f[:, i]] @ M.T for i in range(3)); area = np.linalg.norm(np.cross(b - a, c - a), axis=1) * .5 * k
+            f = p['f']; k = max(1, len(f) // 60000, len(f) * len(self.items) // 12000000); f = f[::k]; v = p['v']; a, b, c = (v[f[:, i]] @ M.T for i in range(3)); area = np.linalg.norm(np.cross(b - a, c - a), axis=1) * .5 * k
             if p['tex'][..., 3].min() < .5:
                 uv = p['uv'][f].mean(1); t = p['tex']; al = t[(np.floor((uv[:, 1] % 1) * t.shape[0])).astype(int) % t.shape[0], np.floor((uv[:, 0] % 1) * t.shape[1]).astype(int) % t.shape[1], 3]; area = area * (.25 + .75 * (al > .4))
             P.append((a + b + c) / 3 + at); A.append(area)
@@ -191,6 +191,43 @@ def stone(k):
     return t
 
 
+def thinned(parts, share, seed=7):
+    """A part of the needles of a scan, whole ones. A tree of a thousand sprays needs no more."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    out = []; r = rng(seed)
+    for p in parts:
+        if not p['leaf']: continue
+        f = p['f']; _, first = np.unique(p['v'].round(5), axis=0, return_inverse=True); g = first.ravel()[f]; n = g.max() + 1
+        k, lab = connected_components(coo_matrix((np.ones(len(g) * 2), (np.r_[g[:, 0], g[:, 1]], np.r_[g[:, 1], g[:, 2]])), shape=(n, n)), directed=False)
+        f = f[(r.random(k) < share)[lab[g[:, 0]]]]; used, f = np.unique(f, return_inverse=True); out.append({**p, 'v': p['v'][used], 'n': p['n'][used], 'uv': p['uv'][used], 'f': f.reshape(-1, 3).astype('i4')})
+    return out
+
+
+def grove(k):
+    """Pinus pinea in a closed wood by the sea: a short bare trunk that forks, and over it a deep dome of cushions with shade between them."""
+    r = rng(120 + k); t = Tree(); s = Scan('pine_sapling_small'); few = [thinned(s[q], .20) for q in 'abc']; wood = s['a'][0]['tex'].copy(); wood[..., :3] *= np.array([1.35, 1.12, .95]); R = [4.9, 4.5, 5.3][k]; low, deep = [4.9, 5.6, 4.3][k], [5.0, 4.6, 5.3][k]; top = np.array([.5 - .45 * k, low - 1.2, .35 - .3 * k])
+    t.limb(curve([0, -.3, 0], top, [-.30 + .3 * k, 0, .18], 16), np.linspace(.33, .23, 16), wood, 14, 2.9); lobes = []
+    n = [38, 33, 42][k]
+    for i in range(n):                                                    # cushions: large ones hang at the rim, smaller ones sit higher up
+        q = (i + .5) / n; e = R * .82 * np.sqrt(1 - q); a = i * 2.39996 + r.normal() * .25; size = (1.62 - .42 * q) * (.80 + .40 * r.random()); up = low + .75 + (deep - 1.55) * (1 - (e / R) ** 2 * 1.35) + r.normal() * .28
+        lobes.append((np.array([np.cos(a) * e * (1 + .04 * r.normal()), up, np.sin(a) * e]) + top * [.8, 0, .8], size))
+    for i in range(6):                                                    # five or six limbs carry them
+        a = i * 1.07 + r.random() * .4; d = R * (.34 + .14 * r.random()); node = np.array([np.cos(a) * d, low + .35 + .5 * r.random(), np.sin(a) * d]) + top * [1, 0, 1]
+        t.limb(curve(top - [0, .9 * r.random() ** 2, 0], node, [np.cos(a) * .3, -.2, np.sin(a) * .3]), np.linspace(.15, .085, 9), wood, 9, 1.)
+        for c, size in sorted(lobes, key=lambda o: np.linalg.norm(o[0] - node))[:4]: t.limb(curve(node, c - [0, size * .35, 0], [0, -.18, 0]), np.linspace(.07, .022, 9), wood, 6, 1.)
+    dark = np.ones((160, 160, 4), 'f4'); dark[..., :3] = np.array([.071, .109, .025]) * (.45 + .9 * r.random((160, 160, 1)) ** 1.4)
+    for c, size in lobes:
+        m = int(80 * size ** 2); warm = .90 + .22 * r.random()
+        # The needles inside a cushion keep each other in the dark: nobody looks through it.
+        u, v = np.meshgrid(np.linspace(0, 2 * np.pi, 15), np.linspace(.04, np.pi - .04, 9)); w = .60 * size * (1 + .20 * np.sin(3 * u + c[0]) * np.sin(2 * v + c[2])); d = np.stack([np.cos(u) * np.sin(v), np.cos(v), np.sin(u) * np.sin(v)], -1); P = (c + d * w[..., None] * [1, .62, 1]).reshape(-1, 3)
+        g = np.arange(8 * 15).reshape(8, 15)[:, :14].ravel(); t.items.append((dict(v=P.astype('f4'), n=d.reshape(-1, 3).astype('f4'), uv=np.stack([u, v], -1).reshape(-1, 2).astype('f4'), f=np.r_[np.c_[g, g + 1, g + 15], np.c_[g + 1, g + 16, g + 15]].astype('i4'), tex=dark, leaf=True), np.eye(3, dtype='f4'), np.eye(3, dtype='f4'), np.zeros(3, 'f4'), np.ones(3, 'f4')))
+        for i in range(m):                                                # tufts stand off it on all sides but the lower one
+            q = (i + .5) / m; y = 1 - 1.86 * q; w = np.sqrt(max(0, 1 - y * y)); a = i * 2.39996 + r.random() * .5; out = np.array([np.cos(a) * w, y * .66, np.sin(a) * w]); at = c + out * size * (.60 + .20 * r.random())
+            t.add(few[i % 3], at - np.array([0, .12, 0]), .56 + .24 * r.random(), turn(np.pi / 2 - a, 0, 0) @ turn(0, 1.0 * w + (r.random() - .5) * .5, 0) @ turn(r.random() * 6.28), np.array([.76, 1.05, .48]) * warm * (.82 + .36 * r.random()), wood=False)
+    return t
+
+
 def cypress(k):
     """Cupressus sempervirens, a dark flame of upright sprays."""
     r = rng(100 + k); t = Tree(); s = Scan('fir_sapling'); H = 10.; W = .92 + .2 * k
@@ -199,6 +236,48 @@ def cypress(k):
     for i in range(n):
         q = (i + .5) / n; y = .25 + 9.1 * q ** 1.08; wide = W * np.interp(q, [0, .08, .3, .6, .85, 1], [.55, .85, 1, .82, .42, .04]) * (1 + .13 * np.sin(q * 23 + k)); a = i * 2.39996; d = wide * (.45 + .42 * r.random()); at = np.array([np.cos(a) * d, y - .25, np.sin(a) * d])
         t.add(s['abc'[i % 3]], at, .55 + .32 * r.random(), turn(np.pi / 2 - a, 0, 0) @ turn(0, .10 + .22 * r.random(), 0) @ turn(r.random() * 6.28), np.array([.50, .60, .48]) * (.8 + .4 * r.random()), wood=False, squash=(.75, 1.15, .75))
+    return t
+
+
+def macrocarpa(k):
+    """Hesperocyparis macrocarpa in a park by the sea: a stout trunk, clumps of dark sprays that climb, a ragged outline, gaps where the wind took a limb."""
+    r = rng(140 + k); t = Tree(); s = Scan('fir_sapling'); wood = Scan('pine_sapling_small')['a'][0]['tex'].copy(); wood[..., :3] *= np.array([.95, .92, .90]); H = [14.5, 12.5, 16.][k]; R = [3.5, 4.1, 3.2][k]; few = [thinned(s[q], .55) for q in 'abc']
+    t.limb(curve([0, -.3, 0], [.25 - .3 * k, H * .86, .1], [.18, 0, -.12], 14), np.linspace(.46, .05, 14), wood, 12, 2.6); lobes = []; n = [58, 60, 62][k]; gap = r.random() * 6.28
+    for i in range(n):
+        q = ((i + .5) / n) ** 1.12; y = H * (.085 + .87 * q); a = i * 2.39996 + r.normal() * .3; wide = R * np.interp(q, [0, .10, .32, .62, .85, 1], [.62, .92, 1, .70, .36, .06]) * (.80 + .40 * r.random()); size = np.interp(q, [0, .5, 1], [1.45, 1.20, .62]) * (.8 + .4 * r.random())
+        if np.cos(a - gap) > .86 and .18 < q < .34: continue
+        c = np.array([np.cos(a) * max(0, wide - size * .55), y, np.sin(a) * max(0, wide - size * .55)]); lobes.append((c, size))
+        if i % 2 == 0: t.limb(curve([0, max(.8, y - .55 * wide - .4), 0], c, [np.cos(a) * .1, -.22, np.sin(a) * .1]), np.linspace(.12 * (1 - .6 * q), .02, 9), wood, 6, 1.)
+    dark = np.ones((160, 160, 4), 'f4'); dark[..., :3] = np.array([.050, .072, .024]) * (.45 + .9 * r.random((160, 160, 1)) ** 1.4)
+    for c, size in lobes:
+        u, v = np.meshgrid(np.linspace(0, 2 * np.pi, 15), np.linspace(.04, np.pi - .04, 9)); w = .40 * size * (1 + .34 * np.sin(3 * u + c[0]) * np.sin(2 * v + c[2])); d = np.stack([np.cos(u) * np.sin(v), np.cos(v), np.sin(u) * np.sin(v)], -1); P = (c + d * w[..., None] * [1, 1.15, 1]).reshape(-1, 3)
+        g = np.arange(8 * 15).reshape(8, 15)[:, :14].ravel(); t.items.append((dict(v=P.astype('f4'), n=d.reshape(-1, 3).astype('f4'), uv=np.stack([u, v], -1).reshape(-1, 2).astype('f4'), f=np.r_[np.c_[g, g + 1, g + 15], np.c_[g + 1, g + 16, g + 15]].astype('i4'), tex=dark, leaf=False), np.eye(3, dtype='f4'), np.eye(3, dtype='f4'), np.zeros(3, 'f4'), np.ones(3, 'f4')))
+        m = int(46 * size ** 2) + 6; warm = .88 + .26 * r.random()
+        for i in range(m):                                                # sprays stand off a clump, outwards and up
+            q = (i + .5) / m; y = 1 - 1.8 * q; w = np.sqrt(max(0, 1 - y * y)); a = i * 2.39996 + r.random() * .5; at = c + np.array([np.cos(a) * w, y * .9, np.sin(a) * w]) * size * (.30 + .46 * r.random())
+            t.add(few[i % 3], at - np.array([0, .25, 0]), .62 + .32 * r.random(), turn(np.pi / 2 - a, 0, 0) @ turn(0, .55 * w + .30 * r.random(), 0) @ turn(r.random() * 6.28), np.array([.60, .74, .46]) * warm * (.78 + .44 * r.random()), wood=False, squash=(.85, 1.05, .85))
+    return t
+
+
+def norfolk(k):
+    """Araucaria heterophylla: a mast with a wheel of six branches every yard. Each branch is a flat fan, broadest past its middle, whose side
+    shoots stand off like the teeth of a comb; from below the wheels lie over each other like shelves and hide the mast."""
+    r = rng(160 + k); t = Tree(); s = Scan('fir_sapling'); H = [17., 14.][k]; few = [thinned(s[q], .45) for q in 'abc']; wood = Scan('pine_sapling_small')['a'][0]['tex']
+    t.limb(curve([0, -.3, 0], [.12, H * .985, .05], [.05, 0, .06], 18), np.linspace(.30, .025, 18), wood, 11, 2.2); y = 1.7 - .5 * k
+    while y < H * .975:
+        q = y / H; L = 3.5 * (1 - q) ** .74 * min(1, .72 + q * 1.6) + .26; n = 6 if q < .85 else 5; spin = r.random() * 6.28
+        for i in range(n):
+            if r.random() < .04: continue
+            a = spin + i * 6.283 / n + r.normal() * .09; l = L * (.88 + .22 * r.random()); rise = .08 + .34 * q; side = np.array([-np.sin(a), 0, np.cos(a)])
+            at = lambda e: np.array([np.cos(a) * l * e, y + l * (rise * e - .20 * np.sin(np.pi * min(1, e * .9)) + .15 * e ** 4), np.sin(a) * l * e])
+            t.limb([at(e) for e in np.linspace(0, .97, 7)], np.linspace(.050 * (1 - .6 * q), .012, 7), wood, 5, 1.); m = max(4, int(l / .135)); lit = .84 + .30 * r.random()
+            for u in range(m):
+                e = .13 + .87 * (u + .5) / m; broad = (.16 + .40 * np.sin(np.pi * min(1, .12 + .86 * e)) ** .8) * min(1, l / 2.2)
+                for w in (-1, 0, 1):                                      # the shoot on the branch and one to either side, a little lower at its tip
+                    if w and broad < .12: continue
+                    size = (.52 + .12 * r.random()) * (1.05 - .30 * e) * (1. if w == 0 else .92); way = a + w * (.95 + .20 * r.random())
+                    t.add(few[(u + w) % 3], at(e) + side * w * broad * .42 - np.array([0, .05 + .05 * abs(w), 0]), size, turn(np.pi / 2 - way, 0, 0) @ turn(0, 1.20 + .22 * r.random(), 0) @ turn(r.random() * 6.28), np.array([.62, .84, .44]) * lit * (.82 + .36 * r.random()), wood=False, squash=(.72, 1., .62))
+        y += (.92 - .50 * q) * (.92 + .16 * r.random())
     return t
 
 
@@ -319,7 +398,8 @@ def whole(name, key='', tint=(1, 1, 1)): return Tree().add(Scan(name)[key], tint
 
 SPECIMENS = {
     'olive0': lambda: olive(0), 'olive1': lambda: olive(1), 'leaf0': lambda: whole('jacaranda_tree', tint=(.80, .92, .80)), 'leaf1': lambda: crowned(0), 'leaf2': lambda: crowned(1),
-    'stone0': lambda: stone(0), 'stone1': lambda: stone(1), 'cypress0': lambda: cypress(0), 'cypress1': lambda: cypress(1),
+    'stone0': lambda: stone(0), 'stone1': lambda: stone(1), 'grove0': lambda: grove(0), 'grove1': lambda: grove(1), 'grove2': lambda: grove(2), 'cypress0': lambda: cypress(0), 'cypress1': lambda: cypress(1),
+    'macro0': lambda: macrocarpa(0), 'macro1': lambda: macrocarpa(1), 'macro2': lambda: macrocarpa(2), 'norfolk0': lambda: norfolk(0), 'norfolk1': lambda: norfolk(1),
     'fir0': lambda: whole('fir_tree_01', 'a', (.85, .95, .85)).centre(), 'fir1': lambda: whole('fir_tree_01', 'b', (.85, .95, .85)).centre(), 'pine0': lambda: whole('pine_tree_01', 'a').centre(),
     'bush0': lambda: whole('didelta_spinosa', 'large', (.55, .72, .7)).centre(), 'bush1': lambda: whole('searsia_lucida', 'a').centre(), 'bush2': lambda: whole('searsia_burchellii', 'medium').centre(), 'small0': lambda: whole('tree_small_02'),
     'palm0': lambda: palm(0), 'palm1': lambda: palm(1), 'palm2': lambda: palm(2), 'birch0': lambda: birch(0),

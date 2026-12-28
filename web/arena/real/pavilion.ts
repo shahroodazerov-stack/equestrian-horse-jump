@@ -9,12 +9,14 @@ import {pane} from '../../glazing'
 import {Face,membrane} from '../joinery'
 import {lot} from '../lived'
 import {clear,words} from '../parts'
-import type {P3} from '../body'
+import type {Body,P3} from '../body'
 import {paint} from '../surfaces'
 import type {Works} from './works'
 
 const {abs,sin,cos,PI,max,min,round,exp}=Math
 export const cloth=(c=0xf3f3ef)=>paint('canvas',c),alloy=()=>paint('zinc',0xc3c8cb),white=()=>paint('steel',0xeff0ec)
+// The same cloth from below, and the walls from within: little of the sun comes through, so that from the ring a tent is a dark room with people in it.
+const lining=()=>paint('canvas',0x9a9b96),within=()=>paint('fibre',0xc4c5c0)
 // open: nothing. rail: a railing. white: closed cloth. window: cloth with a clear window. glass: panes from the floor.
 // room: panes with a lit room behind. knee: white to the hip, open above it.
 export type Side='open'|'rail'|'white'|'window'|'glass'|'room'|'knee'
@@ -25,8 +27,8 @@ export type Tent={
  sides?:readonly [Side,Side,Side,Side],
  // The triangle over an end: closed cloth, or panes. And what is written there: [end, text, height, colour, face].
  gable?:readonly [('white'|'glass'|'open')?,('white'|'glass'|'open')?],sign?:{end:1|-1,text:string,h:number,wide:number,face:string,ink:string}[],
- // tones: cloths of different age, one picked for every bay and slope of the roof.
- roof?:number,tones?:readonly number[],under?:boolean,over?:number,blocks?:boolean,doors?:number,rail?:number
+ // tones: cloths of different age, one picked for every bay and slope of the roof. tied: a pair of white curtains at every post of the front.
+ roof?:number,tones?:readonly number[],tied?:boolean,under?:boolean,over?:number,blocks?:boolean,doors?:number,rail?:number
 }
 // Height of the cloth over the eave, across the tent from -1 to 1.
 const profile=(p:Tent)=>p.shape==='arch'?(t:number)=>p.rise*(1-abs(t)**2.25):(t:number)=>p.rise*(1-abs(t))
@@ -36,7 +38,7 @@ export function pavilion(k:Works,p:Tent){
  // The roof. Between two frames the cloth lies a hand lower, and every frame shows as a seam.
  const sag=low?0:.05,nu=low?n:n*4,skin=(from:number,to:number,rows:number)=>{
   const P=(u:number,v:number):P3=>{const t=from+(to-from)*v,q=u*n,d=sag*sin(PI*(q-Math.floor(min(q,n-1e-6))))**.8*(1-t**4);return f.at(-L-over+(2*L+2*over)*u,E+h(min(1,abs(t)))-(abs(t)>1?(abs(t)-1)*p.rise*(arch?1.6:1):0)-d,W*t)}
-  const old=p.tones?.map(c=>cloth(c));membrane(b,old?(u:number)=>old[Math.floor(lot([Math.floor(u*n*.9999),from>to?1:0,p.x+(from>0?3:0)],6)*old.length)]:C,P,nu,rows,p.under??true)
+  const old=p.tones?.map(c=>cloth(c));membrane(b,old?(u:number)=>old[Math.floor(lot([Math.floor(u*n*.9999),from>to?1:0,p.x+(from>0?3:0)],6)*old.length)]:C,P,nu,rows);if(p.under??true)membrane(b,lining(),(u,v)=>P(1-u,v),nu,rows)
  }
  const edge=1+over/W
  if(arch)skin(edge,-edge,low?8:16);else{skin(edge,0,low?1:3);skin(0,-edge,low?1:3)}
@@ -65,7 +67,7 @@ export function pavilion(k:Works,p:Tent){
   for(let i=0;i<bays;i++){
    const a=-half+i*d+.07,c=a+d-.14,mid=(a+c)/2
    if(kind==='white'||kind==='window'){
-    g.sheet(C,a-.07,.02,c+.07,H,-.02,'v');b.quad(C,g.at(c+.07,.02,-.04),g.at(a-.07,.02,-.04),g.at(a-.07,H,-.04),g.at(c+.07,H,-.04),g.way(0,1))
+    g.sheet(C,a-.07,.02,c+.07,H,-.02,'v');b.quad(within(),g.at(c+.07,.02,-.04),g.at(a-.07,.02,-.04),g.at(a-.07,H,-.04),g.at(c+.07,H,-.04),g.way(0,1))
     if(kind==='window'){
      // A clear window with a round head and welded bars, as every hired wall has it.
      const wv=min(1.35,(c-a)*.36),v0=.95,v1=min(H-.75,v0+1.5),G=paint('glass',0x5b6a70),N=low?4:8,pt=(q:number,o:number):P3=>g.at(mid-wv*cos(PI*q),v1+wv*.42*sin(PI*q),o)
@@ -85,23 +87,24 @@ export function pavilion(k:Works,p:Tent){
    }else if(kind==='knee'){g.sheet(C,a-.07,.02,c+.07,1.05,-.02,'v');g.box(white(),a-.07,c+.07,1.02,1.09,-.05,.02,'lr')}
    else if(kind==='rail')railing(k,g,a-.07,c+.07,0,-.12,p.rail)
    // Where a wall is open its curtain hangs rolled up under the eave or tied to the post.
-   if(!low&&(kind==='open'||kind==='rail'||kind==='knee')){if((i*7+round(abs(p.x)))%3)b.pipe(C,[g.at(a,H-.02,-.16),g.at(mid,H-.07,-.16),g.at(c,H-.02,-.16)],.085,6);else b.pipe(C,[g.at(a+.05,H,-.14),g.at(a+.1,H*.6,-.15),g.at(a+.03,1.3,-.13),g.at(a+.12,.25,-.17)],.11,6,.07)}
+   if(!low&&!(p.tied&&g===front)&&(kind==='open'||kind==='rail'||kind==='knee')){if((i*7+round(abs(p.x)))%3)b.pipe(C,[g.at(a,H-.02,-.16),g.at(mid,H-.07,-.16),g.at(c,H-.02,-.16)],.085,6);else b.pipe(C,[g.at(a+.05,H,-.14),g.at(a+.1,H*.6,-.15),g.at(a+.03,1.3,-.13),g.at(a+.12,.25,-.17)],.11,6,.07)}
   }
  }
  const front=new Face(b,...f.at(0,0,W),f.yaw),back=new Face(b,...f.at(0,0,-W),f.yaw+PI),right=new Face(b,...f.at(L,0,0),f.yaw+PI/2),left=new Face(b,...f.at(-L,0,0),f.yaw-PI/2),across=max(2,round(p.wide/5))
- wall(front,L,sides[0],n);wall(back,L,sides[2],n);wall(right,W,sides[1],across);wall(left,W,sides[3],across)
+ wall(front,L,sides[0],n);if(p.tied&&!low)for(let i=0;i<=n;i++)curtains(b,front,-L+i*w,E-.16,i===0?0:-1,i===n?0:1,i+p.x)
+ wall(back,L,sides[2],n);wall(right,W,sides[1],across);wall(left,W,sides[3],across)
  // The ends over the eave: cloth or panes between the posts of the gable.
  for(const [s,g] of [[1,right],[-1,left]] as const){
   const kind=p.gable?.[s>0?0:1]??'white',N=arch?(low?10:20):2,hp=(q:number)=>E+h(abs(q))-.02
   g.box(white(),-W,W,E-.14,E+.0,-.08,.02,'lr')
-  if(kind!=='open')for(let j=0;j<N;j++){const q0=-1+2*j/N,q1=-1+2*(j+1)/N,M=kind==='glass'?paint('glass',0x4f5f66):C;for(const [d,e] of [[-.01,1],[-.04,-1]]){const Q:[P3,P3,P3,P3]=[g.at(W*q0,E,d),g.at(W*q1,E,d),g.at(W*q1,hp(q1),d),g.at(W*q0,hp(q0),d)];if(e>0)b.quad(M,...Q,g.way(0,1));else b.quad(M,Q[1],Q[0],Q[3],Q[2],g.way(0,1))}}
+  if(kind!=='open')for(let j=0;j<N;j++){const q0=-1+2*j/N,q1=-1+2*(j+1)/N,M=kind==='glass'?paint('glass',0x4f5f66):C;for(const [d,e] of [[-.01,1],[-.04,-1]]){const Q:[P3,P3,P3,P3]=[g.at(W*q0,E,d),g.at(W*q1,E,d),g.at(W*q1,hp(q1),d),g.at(W*q0,hp(q0),d)];if(e>0)b.quad(M,...Q,g.way(0,1));else b.quad(M===C?within():M,Q[1],Q[0],Q[3],Q[2],g.way(0,1))}}
   for(let j=1;j<across;j++){const q=-1+2*j/across;g.box(A,W*q-.05,W*q+.05,0,E+h(abs(q))-.12,-.2,-.06,'b')}
   // The edge of the cloth over the end.
   for(let j=0;j<(arch?N:2);j++){const c=arch?N:2,q0=-1+2*j/c,q1=-1+2*(j+1)/c;b.bar(white(),g.at(W*q0*edge,hp(q0)-.02-(abs(q0)===1?over*p.rise/W:0),over),g.at(W*q1*edge,hp(q1)-.02-(abs(q1)===1?over*p.rise/W:0),over),.05,.09,false)}
  }
  for(const q of p.sign??[]){
-  const g=q.end>0?right:left,px=min(1024,round(q.wide*90)),py=round(px*q.h/q.wide),pic=k.print.face('tent'+q.text+q.face,px,py,words(q.text,'#efefeb',q.ink,q.face,.7)),v=E+p.rise*(arch?.34:.30)
-  k.print.quad(g.at(-q.wide/2,v-q.h/2,.012),g.at(q.wide/2,v-q.h/2,.012),g.at(q.wide/2,v+q.h/2,.012),g.at(-q.wide/2,v+q.h/2,.012),pic)
+  const g=q.end>0?right:left,px=min(1024,round(q.wide*90)),py=round(px*q.h/q.wide),pic=k.cloth.face('tent'+q.text+q.face,px,py,words(q.text,'#efefeb',q.ink,q.face,.7)),v=E+p.rise*(arch?.34:.30)
+  k.cloth.quad(g.at(-q.wide/2,v-q.h/2,.012),g.at(q.wide/2,v-q.h/2,.012),g.at(q.wide/2,v+q.h/2,.012),g.at(-q.wide/2,v+q.h/2,.012),pic)
  }
  // The floor on its feet, with a skirt that hides them.
  if(p.floor){const S=paint('timber',p.skirt??0xe9e7df);f.box(S,-L-.06,L+.06,-p.floor,-.04,-W-.06,W+.06,'bt');f.box(paint('timber',p.deck??0x8d8a83),-L-.08,L+.08,-.05,0,-W-.08,W+.08,'b')}
@@ -115,6 +118,12 @@ export function pavilion(k:Works,p:Tent){
   return min(.92,(ny<-.2?.20:.10)+q*(ny<-.2?.8:1))
  })
  return {f,front,right,back,left,y}
+}
+// A pair of curtains at a post: hung along the rail, gathered by a strap at the height of a table and falling open below it.
+function curtains(b:Body,g:Face,u:number,H:number,from:number,to:number,seed:number){
+ const C=cloth(),t=1.05+.14*(lot([seed,1,2])-.5),wide=(v:number)=>v>t?.10+.52*((v-t)/(H-t))**1.7:.10+.16*((t-v)/t)**.7
+ for(const s of [-1,1])if(s<0?from:to){const q=1+.22*(lot([seed,s,4])-.5);membrane(b,C,(a,c)=>{const v=H-(H-.04)*c,k=.035+.03*wide(v);return g.at(u+s*(.05+wide(v)*q*a),v,.03+k*sin(a*PI*7+s)+.02*sin(c*5+seed))},14,7,true,'v')}
+ g.box(C,u-.17,u+.17,t-.035,t+.035,-.03,.085,'')
 }
 // A railing of upright bars, black as most of them are.
 export function railing(k:Works,g:Face,u0:number,u1:number,v:number,o:number,colour=0x1b1d1f,h=1.07,gap=.115){
@@ -135,7 +144,7 @@ export function peaks(k:Works,p:Peaks){
   return p.eave+p.rise*q-.06*(1-q)*sin(PI*min(1,a))*(1-c)
  }
  const nu=p.n*(low?6:14),nv=rows*(low?6:14)
- membrane(b,C,(u,v)=>{const U=-L+2*L*u,O=W-2*W*v;return f.at(U,height(min(L-1e-4,max(1e-4-L,U)),min(W-1e-4,max(1e-4-W,O))),O)},nu,nv,true)
+ {const P=(u:number,v:number)=>{const U=-L+2*L*u,O=W-2*W*v;return f.at(U,height(min(L-1e-4,max(1e-4-L,U)),min(W-1e-4,max(1e-4-W,O))),O)};membrane(b,C,P,nu,nv);membrane(b,lining(),(u,v)=>P(1-u,v),nu,nv)}
  const pole=paint('timber',0xd9d5c8),A=alloy()
  for(let i=0;i<p.n;i++)for(let j=0;j<rows;j++){const u=-L+(i+.5)*pitch,o=-W+(j+.5)*deep;b.pipe(pole,[f.at(u,0,o),f.at(u,p.eave+p.rise-.04,o)],.055,low?5:8);b.turn(white(),...((q:P3)=>[q[0],q[2]] as const)(f.at(u,0,o)),[[.30,y+p.eave+p.rise-.35],[.10,y+p.eave+p.rise+.02],[.03,y+p.eave+p.rise+.16],[0,y+p.eave+p.rise+.17]],low?5:9)}
  // Side poles, the valance between them, guy lines to their pegs.

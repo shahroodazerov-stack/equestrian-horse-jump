@@ -3,7 +3,7 @@
 // Tuesday. Craft asks for each single piece, so that no two boards beside each other are
 // alike: one has been knocked about, one was painted again last week from another tin.
 // By the row of the arena, from new to old.
-const ages=[.55,.34,.60,.95,.55,.12,.35,.10,.10,.50,1,.45,.60,.55,.95,.55,.65,.60,.95,.35,.50,.65,.70,.65,.30,.25,.60,.45,.60,.60,.95,.50]
+const ages=[.55,.34,.60,.95,.55,.12,.35,.10,.10,.50,1,.45,.60,.55,.95,.55,.65,.60,.95,.35,.50,.65,.70,.65,.30,.25,.60,.45,.60,.60,.95,.50,.03]
 const now={age:.45}
 export const comeTo=(site:number)=>{now.age=ages[site]??.45}
 export const years=()=>now.age

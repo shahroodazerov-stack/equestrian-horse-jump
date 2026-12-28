@@ -1,6 +1,5 @@
-// The large pieces in the rings of Rio, Shanghai and Cascais.
+// The large pieces in the ring of Shanghai. The other rings of this file are built after their photographs now, with nothing in them that is not there.
 import type {Isle} from './isle'
-import {cascais} from './isles-d-cascais'
 import {shanghai} from './isles-d-shanghai'
 
-export const isles:Record<number,readonly Isle[]>={24:shanghai,29:cascais}
+export const isles:Record<number,readonly Isle[]>={24:shanghai}

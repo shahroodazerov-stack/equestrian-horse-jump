@@ -2,7 +2,9 @@
 // painted boards, plain rails, and the pavement between fence and stand. All in metres of the world.
 import * as T from 'three'
 import type {Corner} from '../../../content/small'
-import type {P3} from '../body'
+import {Body,type P3} from '../body'
+import {group} from '../../mesh'
+import {paving,type Paving} from './paving'
 import {lot} from '../lived'
 import {Print,type Work} from '../parts'
 import {letter,type Sponsor} from '../sponsors'
@@ -67,10 +69,15 @@ export function legend(k:Work,l:Line,o:{from:number,to:number,d:number,y:number,
   print.quad(q(a,y0,-.025),q(c,y0,-.025),q(c,y1,-.025),q(a,y1,-.025),f,[i/n,(i+1)/n]);b.quad(back,q(c,y0,.02),q(a,y0,.02),q(a,y1,.02),q(c,y1,.02));b.quad(back,q(a,y1,-.025),q(c,y1,-.025),q(c,y1,.025),q(a,y1,.025))}
 }
 // A flat piece of ground: pavement, asphalt, gravel. Cut into cells, so that light and wear have corners to sit on.
-export function pavement(k:Work,p:readonly Corner[],finish:Finish,colour:number,y=.02,holes:readonly (readonly Corner[])[]=[],lay:P3=[1,0,0]){
- const m=paint(finish,colour),v=p.map(q=>new T.Vector2(q[0],q[1])),h=holes.map(r=>r.map(q=>new T.Vector2(q[0],q[1])))
+export function pavement(k:Work,p:readonly Corner[],finish:Finish,colour:number,y=.02,holes:readonly (readonly Corner[])[]=[],lay:P3=[1,0,0]){flat(k.b,paint(finish,colour),p,y,holes,lay)}
+// Asphalt and gravel near enough to count the stones (paving.ts). They go into the scene by themselves, one mesh for all shapes of a kind.
+export function laid(s:{sc:T.Object3D,low:boolean},o:Omit<Paving,'low'>,shapes:readonly (readonly Corner[])[],y=.012){
+ const b=new Body(),m=paving({...o,low:s.low});for(const p of shapes)flat(b,m,p,y);const g=b.into(group(s.sc));g.name=o.kind==='asphalt'?'Asphalt':'Gravel';for(const q of g.children)q.castShadow=false
+}
+function flat(b:Body,m:T.Material,p:readonly Corner[],y:number,holes:readonly (readonly Corner[])[]=[],lay:P3=[1,0,0]){
+ const v=p.map(q=>new T.Vector2(q[0],q[1])),h=holes.map(r=>r.map(q=>new T.Vector2(q[0],q[1])))
  if(T.ShapeUtils.isClockWise(v))v.reverse();for(const r of h)if(!T.ShapeUtils.isClockWise(r))r.reverse()
- const all=[...v,...h.flat()],n:P3=[0,1,0];for(const [a,b,c] of T.ShapeUtils.triangulateShape(v,h)){const q=(i:number):P3=>[all[i].x,y,all[i].y];k.b.tri(m,q(a),q(c),q(b),lay,n,n,n)}
+ const all=[...v,...h.flat()],n:P3=[0,1,0];for(const [i,j,l] of T.ShapeUtils.triangulateShape(v,h)){const q=(i:number):P3=>[all[i].x,y,all[i].y];b.tri(m,q(i),q(l),q(j),lay,n,n,n)}
 }
 // A curb of cast stone along a line.
 export function curb(k:Work,l:Line,from:number,to:number,d:number,w:number,h:number,colour=0xb4b0a6,step=2){

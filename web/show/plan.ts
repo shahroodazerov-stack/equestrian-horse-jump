@@ -13,7 +13,7 @@ export type Free=(x:number,y:number)=>number
 const most=4
 export function chart(c:Course,things:readonly {x:number,z:number,r:number}[]=[]):Free{
  // It is as large as the ring, and never less than a field. Where the rail is no rectangle it says itself how near it is.
- const f=floorOf(c),X=max(44.5,ceil(f.half)+.5),S=max(59.5,ceil(f.south)+.5),W=round(X*4)+1,H=round((S+max(59.5,ceil(f.north)+.5))*2)+1,m=new Float32Array(W*H)
+ const f=floorOf(c),X=max(44.5,ceil(f.half+1)+.5),S=max(59.5,ceil(f.south)+.5),W=round(X*4)+1,H=round((S+max(59.5,ceil(f.north+1)+.5))*2)+1,m=new Float32Array(W*H)
  for(let j=0;j<H;j++)for(let i=0;i<W;i++)m[j*W+i]=f.outline?min(most,inside(f,i/2-X,S-j/2)-1.3):min(most,f.half-.3-abs(i/2-X),j/2-S+f.south-.4,f.north-.4-(j/2-S))
  const put=(x:number,y:number,reach:number,from:(x:number,y:number)=>number)=>{
   for(let j=max(0,ceil((y-reach+S)*2));j<H&&j/2-S<=y+reach;j++)for(let i=max(0,ceil((x-reach+X)*2));i<W&&i/2-X<=x+reach;i++){const d=from(i/2-X,j/2-S);if(d<m[j*W+i])m[j*W+i]=d}
@@ -87,10 +87,13 @@ export const home:Wish={long:42,tight:d=>d<1?1/15:d<2.5?1/10:1/7.4,like:2.4,leas
 // In a narrow hall a finish may lie eleven metres before the boards. There he is taken back at
 // once and comes round in less than six metres.
 const short:Wish={...home,tight:d=>d<1?1/12:d<2?1/8:1/5.8,like:2,sharp:7.4/5.8}
+// Where even that ends at the boards, as on the quay at Monaco, he turns once more as soon as he trots, after ten metres.
+const snug:Wish={...short,tight:d=>d<1?1/12:d<2?1/8:d<10?1/5.8:1/4.4,like:1.8,sharp:7.4/4.4}
 // `wide` is what he may leave the way by, and `tight` says that it is the short one.
 export function after(free:Free,x:number,y:number,a:number,many=1,wide=0):{list:Way[],tight:boolean}{
  const near=(x:number,y:number)=>free(x,y)-wide,list=ways(near,x,y,a,home,many);if(list[0].room+wide>home.least)return {list,tight:false}
- const other=ways(near,x,y,a,short,many),tight=other[0].room>list[0].room;return {list:tight?other:list,tight}
+ const other=ways(near,x,y,a,short,many),tight=other[0].room>list[0].room,best=tight?other:list;if(best[0].room+wide>1.4)return {list:best,tight}
+ const last=ways(near,x,y,a,snug,many);return last[0].room>best[0].room?{list:last,tight:true}:{list:best,tight}
 }
 
 // --- The lane --------------------------------------------------------------------

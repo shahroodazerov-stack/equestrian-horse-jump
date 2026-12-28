@@ -2,7 +2,6 @@ import {reshade} from './view/normals'
 import {entryOf} from './arena/entry'
 import {dates} from './dates'
 import {salons} from './salon'
-import {standards} from './standards'
 import {flagsOn,streaming,type Flown} from './flag-film'
 import {parade,printFlag} from './home-colours'
 import {terraceLight} from './arena-light'
@@ -318,7 +317,6 @@ export function fieldPost(low:boolean){
 export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,guests:Patron[]=[],chairs:number[][]=[],bays?:Bay[]){
  const floor=floorOf(course)
  walkway(sc,course,sun,low,(side,entry)=>enclosure(side,entry,floor))
- const banners=course.circuit?.site===8?standards(sc,low):undefined
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
  const room=stops[course.circuit?.site??0].scene
  const indoor=room==='hall'||room==='glass'
@@ -491,7 +489,6 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  // on faster machines, using the absolute tick so a seek restores the pose.
  let frame=-1
  return (tick:number)=>{
-  banners?.(tick)
   fly?.(tick/120)
   const clothTick=Math.floor(tick/5)
   if(frame!==clothTick){frame=clothTick;drape(frame/24);rail?.(frame/24)}

@@ -13,6 +13,8 @@ import {designOf,wingStyle} from '../web/arena/fence-style'
 import {lorries as pieces} from '../web/arena/real/lorries'
 import {identities,identity} from '../web/arena/identity'
 import {borders} from '../web/borders'
+import {gears} from '../web/arena/real/gears'
+import {flagUp,shows} from '../web/arena/real/jumps'
 import {lorries as lots} from '../web/arena/real/lots'
 import {marker} from '../web/wings'
 import {fall,polePose} from '../web/impacts'
@@ -42,11 +44,11 @@ const check=(root:T.Group,fn:(x:number,y:number,z:number)=>void)=>{
 }
 assert.equal(wingStyle(intro,gate([0,0],[0,1])),'')
 assert.equal(wingStyle({...intro,mode:2},intro.g[1]),'')
-// The wings of the real shows are pictures, some of them a metre and a half wide.
+// The wings of the real shows are pictures, some of them a metre and a half wide, and so are those built after photographs of one show.
 for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(const sand of [false,true]){
  const c=visit(track,site,0,sand),source=JSON.stringify(c),set=lorries[site]
  const first=c.g.find(g=>g.k===1)!
- if(!set)assert.equal(wingStyle(c,first),identity(site).fence,stop.city)
+ if(gears[site])assert.match(wingStyle(c,first),new RegExp(`^gear-${site}-`));else if(!set)assert.equal(wingStyle(c,first),identity(site).fence,stop.city)
  for(const g of c.g){
   const style=wingStyle(c,g),own=design(c,g)!
   if(g.k!==1){assert.equal(style,'');continue}
@@ -64,17 +66,17 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
     placeWing(local,own,side,g.w/2,h,low)
     const n=check(local,(x,y)=>{
      const outside=x*side-g.w/2
-     assert.ok(outside>.022&&outside<(lorries[site]?1.52:1.265),key+' wing horizontal '+outside)
-     assert.ok(y>=-.001&&y<h+(outside>.57?.75:set?.36:.045),key+' wing vertical '+y+' at '+outside)
+     assert.ok(outside>.022&&outside<(shows[site]?1.6:lorries[site]?1.52:1.265),key+' wing horizontal '+outside)
+     assert.ok(y>=-.001&&y<h+(outside>.57?.75:set?.36:.045+flagUp(own)),key+' wing vertical '+y+' at '+outside)
     })
     assert.ok(n>50,key+' missing wing')
     wings++
    }
-   const bar=new T.Group(),lies=set?own:designOf(style,g)!
+   const bar=new T.Group(),lies=set||own.gear?own:designOf(style,g)!
    placeFiller(bar,lies,g.w,low)
    const top=g.h-(g.l?.11:0)
    const n=check(bar,(x,y)=>{
-    assert.ok(Math.abs(x)<g.w/2+.066&&y>0&&y<top-.4,key+' rail clearance '+[x-g.w/2,y,top])
+    assert.ok(Math.abs(x)<g.w/2+.066&&y>0&&y<(own.gear?own.room+.012:top-.4),key+' rail clearance '+[x-g.w/2,y,top])
    })
    assert.equal(n>0,lies.room>0,key+' filler')
    if(n)panels++
@@ -82,8 +84,8 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
  }
  assert.equal(JSON.stringify(c),source)
 }
-// Three designs in each ring that has no real set yet, all of them its own. Where a real show is, its own fences stand (arena/real/lots.ts).
-for(const [i,{fence}] of identities.entries())if(i&&!lorries[i])for(const v of ['','-1','-2'])assert.ok(kinds.has(fence+v),fence+v)
+// Three designs in each ring that has no real set yet, all of them its own. Where a real show is, its own fences stand (arena/real/gears.ts, lots.ts).
+for(const [i,{fence}] of identities.entries())if(i&&!gears[i]&&!lorries[i])for(const v of ['','-1','-2'])assert.ok(kinds.has(fence+v),fence+v)
 assert.ok(![...kinds].some(k=>stops.some((s,i)=>i&&s.scene===k)))
 console.log(kinds.size,'designs,',wings,'wing meshes and',panels,'lower panels checked on both detail settings')
 

@@ -11,7 +11,8 @@ import {checkedConditions,conditionsOf,drying,dry,everWet,footingOf,forecast,kep
 
 // The rain comes and goes with the length of a class, so the table below belongs to the courses it was written with.
 const at=(site:number,evening=false)=>visit((groundsAt(site)[1]??coursesAt(site))[0],site,0,stops[site].sand,false,evening)
-const places=[...stops.map((_,i)=>placeAt(i).id),...lands.map(l=>l.id)]
+// Paris has two rings, the one of today and the one before.
+const places=[...new Set([...stops.map((_,i)=>placeAt(i).id),...lands.map(l=>l.id)])]
 assert.deepEqual([...places].sort(),Object.keys(climates).sort(),'one row for every place and no other')
 assert.equal(places.length,40)
 stops.forEach((_,i)=>assert.equal(placeOf(at(i)),placeAt(i).id))

@@ -2,6 +2,7 @@
 // stands up steeply over the front and runs away flat behind, the box with the tunnel in the corner, and on the
 // other side the stands of the polo field with their roofs of red sheet, which are there all year.
 // The measures come from photographs of 2023 to 2026 and from the air.
+import * as T from 'three'
 import {flag} from '../flags'
 import type {P3} from './body'
 import {Face,membrane} from './joinery'
@@ -11,7 +12,7 @@ import type {Works} from './real/works'
 import {clear} from './parts'
 import {paint} from './surfaces'
 
-const {PI,abs,max,min,round,floor,sin,cos}=Math
+const {PI,abs,max,min,round,floor,sin,cos,exp,hypot}=Math,mix=(a:number,b:number,t:number)=>a+(b-a)*t
 export const stone=0x7f8588,navy=0x141f3b,post=0x4c5a66
 const navy_='#1c2848'
 export const bay=5.8
@@ -24,19 +25,39 @@ export type Gallery={x:number,z:number,yaw:number,
  full?:readonly number[]}
 type Dine=(x:number,z:number,y:number,n?:number,full?:number)=>void
 // A band of cut paper in white on navy: a key pattern between two rows of small squares.
-export const lace=(k:Works)=>k.print.face('lace',512,96,(c,w,h)=>{
- c.fillStyle=navy_;c.fillRect(0,0,w,h);c.fillStyle='#e9e8e3';const n=16,p=w/n
+// It lies in a field of navy as wide as a hand, so that from far off nothing of it runs into the picture beside it.
+export const lace=(k:Works)=>{const q=k.print.face('lace',512,160,(c,w,H)=>{
+ const h=96;c.fillStyle=navy_;c.fillRect(0,0,w,H);c.save();c.translate(0,32);c.fillStyle='#e9e8e3';const n=16,p=w/n
  for(let i=0;i<n*2;i++){c.fillRect(i*p/2+2,5,p/2-6,5);c.fillRect(i*p/2+2,h-10,p/2-6,5)}c.fillRect(0,15,w,3);c.fillRect(0,h-18,w,3)
- c.lineWidth=5;c.strokeStyle='#e9e8e3';for(let i=0;i<n;i++){const x=i*p,a=24,b=h-24,m=(a+b)/2;c.beginPath();c.moveTo(x+3,b);c.lineTo(x+3,a);c.lineTo(x+p-6,a);c.lineTo(x+p-6,b-3);c.lineTo(x+p*.36,b-3);c.lineTo(x+p*.36,m);c.lineTo(x+p*.60,m);c.stroke()}})
-export function gallery(k:Works,p:Gallery,dine:Dine){
- const {b,low}=k,n=p.cloth.length,long=n*bay,L=long/2,f=new Face(b,p.x,0,p.z,p.yaw),grey=[0,1,2].map(i=>paint('canvas',[stone,0x7a7f82,0x858b8d][i])),blue=paint('canvas',navy),lining=paint('canvas',0x23262e),M=paint('steel',post),A=paint('zinc',0xb9bfc3)
+ c.lineWidth=5;c.strokeStyle='#e9e8e3';for(let i=0;i<n;i++){const x=i*p,a=24,b=h-24,m=(a+b)/2;c.beginPath();c.moveTo(x+3,b);c.lineTo(x+3,a);c.lineTo(x+p-6,a);c.lineTo(x+p-6,b-3);c.lineTo(x+p*.36,b-3);c.lineTo(x+p*.36,m);c.lineTo(x+p*.60,m);c.stroke()}c.restore()}),t=(q[3]-q[1])*.2;return [q[0],q[1]+t,q[2],q[3]-t] as typeof q}
+// The roof cloth of the galleries: grey and navy, woven, as dull as a sail. The finish of white tents is coated and gives the
+// sky back, on a dark cloth that looks like tin. So it is drawn by itself, all three roofs at once.
+export function sailcloth(low:boolean){
+ const p:number[]=[],n:number[]=[],c:number[]=[],index:number[]=[],hue=new T.Color()
+ return {
+  // One bay after the other, so that navy ends at the seam.
+  bay(P:(u:number,v:number)=>P3,u0:number,u1:number,nu:number,nv:number,colour:number,own:number){
+   const at=p.length/3,e=.002;hue.set(colour)
+   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=u0+(u1-u0)*min(.9999,max(.0001,i/nu)),v=j/nv,q=P(u,v),a=P(u-e*(u1-u0)*min(1,i),v),d=P(u+e*(u1-u0)*min(1,nu-i),v),f=P(u,max(0,v-e)),g=P(u,min(1,v+e)),x=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],y=[g[0]-f[0],g[1]-f[1],g[2]-f[2]],m=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...m)||1
+    p.push(...q);n.push(m[0]/l,m[1]/l,m[2]/l)
+    // Dust lies in the hem and beside the ribs, and each length of cloth has been out in the sun for another summer.
+    const dust=.10*exp(-v*9)+.06*exp(-min(i,nu-i)*1.4)+.05*lot(own*7+i,j,3),t=.93+.14*lot(own,4,1);c.push(mix(hue.r*t,.16,dust),mix(hue.g*t,.15,dust),mix(hue.b*t,.14,dust))
+    if(i&&j){const o=at+j*(nu+1)+i,b=o-1,h=o-nu-1,k=h-1;index.push(k,h,o,k,o,b)}}
+  },
+  into(root:T.Object3D){
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(index)
+   const m=low?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.96,specularIntensity:.3,sheen:0}),o=new T.Mesh(g,m);o.name='Roof cloth of the galleries';o.receiveShadow=true;o.castShadow=!low;root.add(o);return o
+  }}
+}
+export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailcloth>){
+ const {b,low}=k,n=p.cloth.length,long=n*bay,L=long/2,f=new Face(b,p.x,0,p.z,p.yaw),grey=[0x585c66,0x515661,0x5d626b],blue=0x141f42,rear=grey.map(c=>paint('render',c)),lining=paint('canvas',0x23262e),inner=paint('canvas',0x565c66),M=paint('steel',post),A=paint('steel',0x7c828a)
  const [sd,sh]=p.shade??[0,0],own=(i:number)=>p.cloth[i]==='n'?blue:grey[floor(3*lot(i,p.x,2))]
  // The height of the cloth over the depth: a quarter of an egg up to the ridge and a long fall behind it.
  const R=(d:number)=>d<p.crest?p.eave+(p.ridge-p.eave)*(1-(1-d/p.crest)**2.15):p.ridge-(p.ridge-p.back)*((d-p.crest)/(p.deep-p.crest))**1.22
  const D=(v:number)=>v<.55?p.crest*(v/.55)**1.5:p.crest+(p.deep-p.crest)*(v-.55)/.45
  // Between two frames the hem is cut in a bow, and the cloth is drawn in a little.
  const P=(drop:number)=>(u:number,v:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6)),d=D(v),bow=4*e*(1-e);return f.at(-L+u*long,R(d)-drop+(low?0:.46*bow*max(0,1-d/1.5)-.07*sin(PI*e)*min(1,d/2)),-d)}
- const nu=low?n:n*6,nv=low?6:14;membrane(b,u=>own(floor(u*n)),P(0),nu,nv,false);membrane(b,lining,(u,v)=>P(.10)(u,1-v),nu,low?4:9,false)
+ const nu=low?n:n*6,nv=low?6:14;for(let i=0;i<n;i++)sail.bay(P(0),i/n,(i+1)/n,low?1:6,nv,own(i),i+p.x*3+p.z);membrane(b,lining,(u,v)=>P(.10)(u,1-v),nu,low?4:9,false)
  for(let i=0;i<=n;i++){
   const u=-L+i*bay+(i===0?.06:i===n?-.06:0),m=low?5:12;for(let j=0;j<m;j++){const a=D(j/m),c=D((j+1)/m);b.bar(A,f.at(u,R(a)+.02,-a),f.at(u,R(c)+.02,-c),.11,.10,false);if(!low)b.bar(M,f.at(u,R(a)-.2,-a),f.at(u,R(c)-.2,-c),.12,.22,false)}
   f.box(M,u-.11,u+.11,0,p.eave+.05,-.22,0,'b');f.box(M,u-.09,u+.09,0,p.back,-p.deep,-p.deep+.18,'b')
@@ -46,8 +67,8 @@ export function gallery(k:Works,p:Gallery,dine:Dine){
  }
  for(const [d,y] of [[0,p.eave],[p.crest,p.ridge-.2],[p.deep-.1,p.back]] as const)b.bar(M,f.at(-L,y-.06,-d-.1),f.at(L,y-.06,-d-.1),.1,.14,false)
  // The net before it: dark, on posts of its own, a hand lower at every seam.
- if(sd){const N=paint('canvas',0x4a4957),V=(u:number,t:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6));return f.at(-L+u*long,p.eave-.12+(sh-p.eave+.12)*t-(low?0:.16*sin(PI*e)*sin(PI*min(1,t*1.1))),sd*t)};membrane(b,N,(u,v)=>V(u,1-v),low?n:n*4,low?1:4,false);membrane(b,N,(u,v)=>{const a=V(u,v);return [a[0],a[1]-.03,a[2]]},low?n:n*4,low?1:4,false)
-  for(let i=0;i<=n;i++){const u=-L+i*bay;f.box(M,u-.09,u+.09,0,sh,sd-.18,sd,'b');b.bar(M,f.at(u,p.eave-.2,0),f.at(u,sh-.06,sd-.1),.07,.12,false);if(!low){for(const t of [.34,.67])if(i)b.pipe(M,[f.at(u-bay,p.eave-.16+(sh-p.eave)*t,sd*t),f.at(u,p.eave-.16+(sh-p.eave)*t,sd*t)],.025,4);if(i%2===0)f.box(paint('fibre',0x1b1d20),u-.14,u+.14,sh-.95,sh-.7,.02+sd,.26+sd,'')}}
+ if(sd){const N=paint('render',0x4a4957),V=(u:number,t:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6));return f.at(-L+u*long,p.eave-.12+(sh-p.eave+.12)*t-(low?0:.16*sin(PI*e)*sin(PI*min(1,t*1.1))),sd*t)};for(let i=0;i<n;i++)sail.bay((u,v)=>V(u,1-v),i/n,(i+1)/n,low?1:4,low?1:5,0x3b3a47,i+p.z+60);membrane(b,N,(u,v)=>{const a=V(u,v);return [a[0],a[1]-.03,a[2]]},low?n:n*4,low?1:4,false)
+  for(let i=0;i<=n;i++){const u=-L+i*bay;f.box(M,u-.09,u+.09,0,sh,sd-.18,sd,'b');b.bar(M,f.at(u,p.eave-.2,0),f.at(u,sh-.06,sd-.1),.07,.12,false);if(!low){for(const t of [.34,.67])if(i)b.pipe(M,[f.at(u-bay,p.eave-.36+(sh-p.eave)*t,sd*t),f.at(u,p.eave-.36+(sh-p.eave)*t,sd*t)],.025,4);if(i%2===0)f.box(paint('fibre',0x1b1d20),u-.14,u+.14,sh-.95,sh-.7,.02+sd,.26+sd,'')}}
   b.bar(M,f.at(-L,sh-.04,sd-.09),f.at(L,sh-.04,sd-.09),.1,.12,false)}
  // ---- the floor: a wall of navy boards, the band of cut paper as its rail, and steps of decking with tables ----
  const o0=sd?sd-.45:-.28,W=paint('timber',navy),T=(p.deep+o0-.5)/p.tiers,h=(i:number)=>1.24+.44*i,band=lace(k),wide=3.2,m=round(long/wide)
@@ -60,20 +81,20 @@ export function gallery(k:Works,p:Gallery,dine:Dine){
  const top=h(p.tiers-1);for(let i=0;i<long/(low?4:1.25);i++){const q=f.at(-L+1+(long-2)*lot(i,61,p.x),0,-p.deep+.7+1.4*lot(i,62));k.person(q[0],top,q[2],false,p.yaw+(lot(i,63)-.5)*2.2)}
  for(let i=0;i<long/(low?6:2.1);i++){const q=f.at(-L+.6+(long-1.2)*lot(i,71,p.z),0,o0-.42);k.person(q[0],h(0),q[2],false,p.yaw+(lot(i,73)-.5)*.8)}
  // Behind them dark cloth from the floor to the roof, with the doors of the kitchen in it.
- const Q=new Face(b,...(f.at(0,0,-p.deep+.2) as [number,number,number]),p.yaw);Q.sheet(paint('canvas',0x1f2228),-L,.02,L,p.back-.05,.01,'v');const O=new Face(b,...(f.at(0,0,-p.deep-.02) as [number,number,number]),p.yaw+PI);for(let i=0;i<n;i++)O.sheet(grey[i%3],-L+i*bay,.02,-L+(i+1)*bay,p.back-.03,.02,'v')
+ const Q=new Face(b,...(f.at(0,0,-p.deep+.2) as [number,number,number]),p.yaw);Q.sheet(paint('canvas',0x1f2228),-L,.02,L,p.back-.05,.01,'v');const O=new Face(b,...(f.at(0,0,-p.deep-.02) as [number,number,number]),p.yaw+PI);for(let i=0;i<n;i++)O.sheet(rear[i%3],-L+i*bay,.02,-L+(i+1)*bay,p.back-.03,.02,'v')
  // The ends: a rail in front, then cloth that is laced to the last frame.
- for(const e of [-1,1]){const m=low?4:9,d0=3.4,V=(t:number,s:number):P3=>{const d=d0+(p.deep-d0)*t;return f.at(e*(L-.03),(R(d)-.12)*s,-d)};for(let i=0;i<m;i++){const q=[V(i/m,0),V((i+1)/m,0),V((i+1)/m,1),V(i/m,1)] as const,r=[q[3],q[2],q[1],q[0]] as const;b.quad(e>0?grey[1]:lining,...q,[0,1,0]);b.quad(e>0?lining:grey[1],...r,[0,1,0])}const s=(d:number,v:number)=>f.at(e*(L-.04),v,-d);b.quad(W,s(-o0,0),s(d0,0),s(d0,2.3),s(-o0,2.3));b.quad(W,s(d0,0),s(-o0,0),s(-o0,2.3),s(d0,2.3))
+ for(const e of [-1,1]){const m=low?4:9,d0=3.4,V=(t:number,s:number):P3=>{const d=d0+(p.deep-d0)*t;return f.at(e*(L-.03),(R(d)-.12)*s,-d)};for(let i=0;i<m;i++){const q=[V(i/m,0),V((i+1)/m,0),V((i+1)/m,1),V(i/m,1)] as const,r=[q[3],q[2],q[1],q[0]] as const;b.quad(e>0?rear[1]:inner,...q,[0,1,0]);b.quad(e>0?inner:rear[1],...r,[0,1,0])}const s=(d:number,v:number)=>f.at(e*(L-.04),v,-d);b.quad(W,s(-o0,0),s(d0,0),s(d0,2.3),s(-o0,2.3));b.quad(W,s(d0,0),s(-o0,0),s(-o0,2.3),s(d0,2.3))
   steps(k,new Face(b,...(f.at(e*(L+.02),0,-p.deep*.62) as [number,number,number]),p.yaw+e*PI/2),0,1.5,h(p.tiers-2),0)}
  // How much of the sky is left at a point under it.
  const cs=cos(p.yaw),sn=sin(p.yaw);k.shades.push((X,y,Z)=>{const u=(X-p.x)*cs-(Z-p.z)*sn,o=(X-p.x)*sn+(Z-p.z)*cs,d=-o;if(abs(u)>L||o>sd||d>p.deep+.1)return undefined;if(o>0)return y<p.eave-.1?.40:undefined;return y<R(d)-.05?max(.07,.42*(1-(d+sd)/(6+sd))**2+.07):undefined})
- return {f,L,h,o0}
+ return {f,L,h,o0,back:new Face(b,...(f.at(0,top,-p.deep+.28) as [number,number,number]),p.yaw)}
 }
 // The stand of the field: benches of concrete behind a low wall, black posts, a roof of corrugated sheet that was red once,
 // hipped at both ends, the flags of the nations hung under its edge and a white globe on every post. Looks to +x.
 export function redRoof(k:Works,p:{x:number,z0:number,z1:number,flags:readonly string[],full?:number,seed:number}){
- const {b,low}=k,long=p.z1-p.z0,mid=(p.z0+p.z1)/2,f=new Face(b,p.x,0,mid,PI/2),L=long/2,C=paint('render',0xdfe3dc),K=paint('steel',0x222528),n=round(long/3.6),w=long/n,S=[0xa0655a,0x965a4f,0xa87064].map(c=>paint('sheet',c)),rows=9,first=.95,up=.40,back=.84
+ const {b,low}=k,long=p.z1-p.z0,mid=(p.z0+p.z1)/2,f=new Face(b,p.x,0,mid,PI/2),L=long/2,C=paint('render',0xdfe3dc),K=paint('steel',0x222528),n=round(long/3.6),w=long/n,S=[0x7c352c,0x712f27,0x863e33].map(c=>paint('sheet',c)),rows=9,first=.95,up=.40,back=.84
  f.box(C,-L,L,0,1.02,-.16,0,'b');f.box(paint('concrete',0xb9b8b0),-L-.04,L+.04,1.02,1.1,-.2,.05,'');for(let i=0;i<=n;i+=2)f.box(C,-L+i*w-.16,-L+i*w+.16,0,1.24,-.2,.06,'b')
- bleacher(k,{x:p.x-1.25,z:mid,yaw:PI/2,long:long-1.2,rows,first,up,back,blocks:round(long/11),aisle:1.1,full:p.full??.9,rail:0x2b2e31,seat:()=>0xd3d6cf})
+ bleacher(k,{x:p.x-1.25,z:mid,yaw:PI/2,long:long-1.2,rows,first,up,back,blocks:round(long/11),aisle:1.1,full:p.full??.9,rail:0x2b2e31,seat:(u:number,row:number)=>[0x9da19b,0x8f938e,0xa5a7a0,0x969a96][Math.floor(4*lot(round(u*3),row,p.seed))]})
  // The wall at the back is open under the roof, so the trees are seen through it.
  const D=1.25+rows*back,top=first+up*(rows-1);f.box(paint('render',0x9fa39b),-L,L,0,top+.95,-D-.3,-D-.12,'b')
  // Front edge, ridge, back edge.

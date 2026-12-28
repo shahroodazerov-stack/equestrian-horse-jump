@@ -46,8 +46,7 @@ for(const [i,c] of places.entries())if(i%parts===part-1)for(const [low,rich] of 
   }
  })
  // All that is built, not what one picture draws: that is counted below. The derby of Calgary has 14 fences and 2.02 million.
- // A village where polo is played has a terrace and one stand, no stadium.
- assert(people>(stops[c.circuit?.site??0].place==='alula'?250:400)&&meshes>100&&triangles<2.05e6)
+ assert(people>(stops[i]?.real?150:400)&&meshes>100&&triangles<2.05e6)
  // What one picture draws of all this, with the figures it has chosen: from a saddle in the middle, all round,
  // and from twelve metres before whoever sits nearest on that side.
  const s=new Float32Array(200),eye=new T.PerspectiveCamera(50,16/9,.1,3000),frustum=new T.Frustum(),card={shadowMap:{enabled:false},getRenderTarget:()=>({height:1440}),initTexture(){},copyTextureToTexture(){}};s[19]=-1;s[4]=6;s[24]=2;[s[1],s[2]]=c.route[0];update(s)

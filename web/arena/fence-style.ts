@@ -1,11 +1,13 @@
 // Which fence stands where, what hangs in it and how many poles it has. No drawing here, so that the
 // physics of the poles (web/physics) can ask the same question.
-import type {Course,Gate} from '../../content/courses'
+import {label,type Course,type Gate} from '../../content/courses'
 import {apart,palette} from './fence-colours'
 import {risingHere,risingPoles} from '../../content/home-fence'
 import {giantOf} from './fence-giants'
 import {identities,identity} from './identity'
-import {lorries as pieces,type Piece} from './real/lorries'
+import {lorries as pieces,type Piece as Load} from './real/lorries'
+import {gears} from './real/gears'
+import {hangs,pieceOf,type Gear,type Piece} from './real/show-fences'
 import {lorries} from './real/lots'
 
 // What a course designer has on his lorry. Two fences in a row are never of one kind, and a
@@ -22,7 +24,11 @@ export type Wing='S'|'o'|'v'|'s'|'b'|'f'|'a'|'t'|'p'|'l'|'n'|'h'|'w'|'r'|'1'|'2'
 // which of the two or three fences of a combination it is.
 export type Design={site:number,v:number,name:string,rails:number,room:number,num?:number,part?:number,kind:Kind,wing:Wing,hung:Hung[],make:number,level:number,hue?:number,
  // The sculpture of the show (fence-giants.ts).
- giant?:boolean,
+ giant?:boolean
+ // Of a show that brings its own set: this fence of it (real/gear.ts), and the word on its block.
+ gear?:Piece,set?:Gear,label?:string,
+ // Nothing grows at it.
+ bare?:boolean
  // In a ring as it really is, the piece of its lorry (real/lorries.ts).
  own?:number}
 // One row for each place, in the order of `stops`: how its first fence is put together, the
@@ -73,16 +79,16 @@ const rows:Row[]=[
 export const makes=['b','n','a','t','k','p','x','i'] as const
 export type Make=typeof makes[number]
 //                    Athens Aachen  Calgary Dublin  Rome    Paris   Monaco  Doha
-const uprights:string[]=['b','xntb','kxnb','bnxi','pnxb','ixnb','xtab','xbit',
+const uprights:string[]=['b','xntb','kxnb','bnxi','pnxb','ixnb','nnnn','xbit',
  // Geneva London Hickstead Versailles Chantilly La Baule Hamburg Stockholm
  'tabx','xbni','nbxk','ibxn','bxni','bnxt','tnax','nxab',
  // St. Gallen Rotterdam Falsterbo Wellington Miami New York Mexico Rio
- 'knxb','txab','nbkx','xnbt','xtab','tixn','xnbt','btxn',
+ 'knxb','txab','nbnn','xnbt','xtab','tixn','xnbt','btxn',
  // Shanghai Tokyo Sydney AlUla Saint-Tropez Cascais Vejer Barcelona
- 'xint','nxbk','tnbk','pxnb','bntx','xbnt','bxnt','xtnb'
+ 'xint','nxbk','tnbk','pxnb','nnnn','nnnn','nnbn','nnnn'
 ]
 export const makeOf=(d:Design):Make=>{
- const u=uprights[d.site]??'b';if(d.giant)return 'b';if(d.wing==='S')return u[0] as Make
+ const u=uprights[d.site]??'b';if(d.gear)return 'a';if(d.giant)return 'b';if(d.wing==='S')return u[0] as Make
  const own=({t:'k',p:'p',a:'a',f:'t',h:'t',w:'n','2':'x'} as Partial<Record<Wing,Make>>)[d.wing];return own??u[1+d.make%(u.length-1)] as Make
 }
 const {min,max,floor}=Math
@@ -119,7 +125,7 @@ function hang(site:number,kind:Kind,level:number,num:number,part:number):{rails:
  return {rails:n,room:0,hung:boards(n,part?set.slice(0,max(1,set.length-1)):set,.17)}
 }
 // A piece of the lorry of a real ring. Where the fence is low, what does not fit stays off.
-function hangReal(p:Piece,level:number):{rails:number,room:number,hung:Hung[]}{
+function hangReal(p:Load,level:number):{rails:number,room:number,hung:Hung[]}{
  const low=p.room?.30:p.boards?.62:.24;let n=max(1,min(p.rails,1+floor((level-low)/pitch)));const under=(n:number)=>level-(n-1)*pitch-thick
  while(p.room&&n>1&&under(n)-.04<Math.min(p.room,.30))n--
  const hung:Hung[]=[];let y=under(n)-.045;for(const s of p.boards??[]){if(y-s<.17)break;hung.push({y:y-s/2,height:s,thick:.026,mass:58*s});y-=s+.062}
@@ -197,10 +203,14 @@ export function design(c:Course,g:Gate):Design|undefined{
 }
 function designToday(c:Course,g:Gate):Design|undefined{
  if(g.k!==1||c.mode===2)return
- const site=c.circuit?.site??0,lorry=pieces[site]
+ const site=c.circuit?.site??0,set=gears[site],lorry=pieces[site]
  if(lorry){
   const own=laid(c,site).get(g)??0,p=lorry[own],level=g.h-(g.l?.11:0)
   return {site,v:kinds.indexOf(p.kind),name:nameOf(site,p.kind),num:g.num,part:g.part,wing:'S',make:g.num+own,own,kind:p.kind,level,...hangReal(p,level)}
+ }
+ if(set){
+  const name=pieceOf(set,c,g),gear=set.pieces[name],level=g.h-(g.l?.11:0),i=Object.keys(set.pieces).indexOf(name)
+  return {site,v:i,name:'gear-'+site+'-'+i,num:g.num,part:g.part,wing:'b',make:g.num*2+(g.part??0),hue:0,gear,set,level,label:label(g),...hangs(gear,level)}
  }
  const first=c.g.find(a=>a.k===1)!,own=unload(c,site).get(g.num)??{kind:'poles' as Kind,wing:'o' as Wing,make:0,hue:0},level=g.h-(g.l?.11:0)
  let kind=own.kind;if(g.part===2&&!(g.num===first.num&&g.part===first.part)){const k=cousin[kind];if(k&&able(k,g.l,level))kind=k}

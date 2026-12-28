@@ -1,0 +1,34 @@
+// Light that stays under a tent. The sun shader knows only the lamps of the ring, so what the caterers hang up is drawn as a
+// thin sheet of light on the cloth: strongest over each lamp, uneven like lamps that were clamped on by hand.
+import * as T from 'three'
+import type {P3} from '../body'
+import {lot} from '../lived'
+import type {Stage} from './stage'
+
+const {exp,abs}=Math
+type Hue=readonly [number,number,number]
+// at(i,j) lies on the cloth for i along it and j across, both from 0 to 1; light(i,j) is how much falls there.
+function sheet(s:Stage,name:string,m:number,n:number,at:(i:number,j:number)=>P3,light:(i:number,j:number)=>number,hue:Hue){
+ const pos:number[]=[],col:number[]=[],idx:number[]=[]
+ for(let i=0;i<=m;i++)for(let j=0;j<=n;j++){
+  const a=light(i/m,j/n)*(.86+.14*lot([i,j,9]));pos.push(...at(i/m,j/n));col.push(a*hue[0],a*hue[1],a*hue[2])
+  if(i&&j){const q=(i-1)*(n+1)+j-1;idx.push(q,q+n+1,q+1,q+1,q+n+1,q+n+2)}
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals()
+ const mesh=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));mesh.name=name
+ // In a group: the bake of the stands' shade must not take it.
+ s.root.add(new T.Group().add(mesh))
+}
+const near=(u:number,every:number)=>abs(((u/every+.5)%1+1)%1-.5)*every
+type Roof={u0:number,u1:number,d:number,every:number,hue:Hue,share?:number,top:(u:number,o:number)=>number,point:(u:number,v:number,o:number)=>P3}
+// Lamps that stand on the floor and shine up into the roof.
+export function litRoof(s:Stage,r:Roof){
+ const {u0,u1,d,every,hue,top,point,share=1}=r,w=u1-u0,m=s.low?10:Math.min(90,Math.round(w/1.1)),n=s.low?5:10
+ const U=(i:number)=>u0+.15+(w-.3)*i,O=(j:number)=>-.15-(d-.3)*j
+ sheet(s,'Light in the cloth',m,n,(i,j)=>point(U(i),top(U(i),O(j))-.12,O(j)),(i,j)=>{const q=near(U(i)-u0,every),o=O(j);return share*(.05+.62*exp(-(q*q)/2.2-((o+d*.55)**2)/16)+.26*exp(-(q*q)/9)*j)},hue)
+}
+// Lamps that hang under the roof and shine down a curtain.
+export function litWall(s:Stage,r:{u0:number,u1:number,v0:number,v1:number,o:number,every:number,hue:Hue,share?:number,point:Roof['point']}){
+ const {u0,u1,v0,v1,o,every,hue,point,share=1}=r,w=u1-u0,h=v1-v0,m=s.low?12:Math.min(110,Math.round(w/.6)),n=s.low?3:6
+ sheet(s,'Light on the curtain',m,n,(i,j)=>point(u0+w*i,v0+h*j,o),(i,j)=>{const u=w*i,q=near(u,every),y=h*(1-j),wide=.35+.55*y,own=.6+.5*lot([Math.round(u/every),7,31]);return share*(.05+own*.8*exp(-(q*q)/(wide*wide))/(1+.30*y*y))},hue)
+}

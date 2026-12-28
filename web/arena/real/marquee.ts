@@ -9,7 +9,8 @@ import {paint} from '../surfaces'
 
 const {sin,cos,PI,hypot,max,min,round,floor,abs}=Math
 export type Mat=ReturnType<typeof paint>
-export const pvc=()=>paint('canvas',0xf2f2ee)
+// Hired cloth is washed once a year: beside a new shirt it is grey.
+export const pvc=()=>paint('canvas',0xe6e6e0)
 const alu=()=>paint('steel',0xd3d7d8),white=()=>paint('steel',0xf4f4f0)
 const grey=(t:number):P3=>[t,t,t]
 const tinted=(k:Work,t:P3|undefined,draw:()=>void)=>{const was=k.b.hue;k.b.hue=t;draw();k.b.hue=was}
@@ -37,14 +38,16 @@ const steps=(a:number,b:number,n:number)=>Array.from({length:n+1},(_,i)=>a+(b-a)
 // The edge of a roof hangs down as a band, in bays, each pulled a little by its posts.
 export function valance(k:Work,f:Face,u0:number,u1:number,v:number,o:number,h:number,m:Mat,bay=2.5){
  const n=max(1,round((u1-u0)/bay))
- for(let i=0;i<n;i++){const a=u0+(u1-u0)*i/n,c=u0+(u1-u0)*(i+1)/n,t=.95+.06*lot([a+f.x,v,o+f.z]),d=.03*sin(i*2.3+f.x)
+ for(let i=0;i<n;i++){const a=u0+(u1-u0)*i/n,c=u0+(u1-u0)*(i+1)/n,t=.88+.12*lot([a+f.x,v,o+f.z]),d=.03*sin(i*2.3+f.x)
   tinted(k,grey(t),()=>k.b.leaf(m,f.at(a,v-h,o+d),f.at(c,v-h,o-d*.6),f.at(c,v,o),f.at(a,v,o),f.way(0,1)))}
 }
-// An upright wall of cloth. It bellies between the posts, and the seams show.
+// An upright wall of cloth. It bellies between the posts, and the seams show. A high one hangs in rails of aluminium every few metres,
+// and its foot is splashed as far up as the rain throws the mud.
 export function curtain(k:Work,f:Face,u0:number,u1:number,v0:number,v1:number|((u:number)=>number),o:number,m:Mat=pvc(),seam=1.25){
- const n=max(1,round((u1-u0)/(k.low?seam*2:seam))),top=typeof v1==='number'?()=>v1:v1
- for(let i=0;i<n;i++){const a=u0+(u1-u0)*i/n,c=u0+(u1-u0)*(i+1)/n,m_=(a+c)/2,d=.05*lot([a,o,f.x+f.z]),t=.93+.07*lot([a+f.z,v0,1])
-  tinted(k,grey(t),()=>k.b.leaf(m,f.at(a,v0,o),f.at(m_,v0,o+d),f.at(m_,top(m_),o+d),f.at(a,top(a),o),f.way(0,1)));tinted(k,grey(t*.975),()=>k.b.leaf(m,f.at(m_,v0,o+d),f.at(c,v0,o),f.at(c,top(c),o),f.at(m_,top(m_),o+d),f.way(0,1)))}
+ const n=max(1,round((u1-u0)/(k.low?seam*2:seam))),top=typeof v1==='number'?()=>v1:v1,tall=!k.low&&top((u0+u1)/2)-v0>1.9,foot=tall?v0+.30:v0
+ for(let i=0;i<n;i++){const a=u0+(u1-u0)*i/n,c=u0+(u1-u0)*(i+1)/n,m_=(a+c)/2,d=.05*lot([a,o,f.x+f.z]),t=.88+.12*lot([a+f.z,v0,1])
+  if(tall){const g=.70+.16*lot([a,f.z,2]),mud:P3=[g*t,g*t*.965,g*t*.89];tinted(k,mud,()=>{k.b.leaf(m,f.at(a,v0,o),f.at(m_,v0,o+d),f.at(m_,foot,o+d),f.at(a,foot,o),f.way(0,1));k.b.leaf(m,f.at(m_,v0,o+d),f.at(c,v0,o),f.at(c,foot,o),f.at(m_,foot,o+d),f.way(0,1))});if(i%4===0&&i)f.box(paint('steel',0xaeb3b3),a-.035,a+.035,v0,top(a),o-.01,o+.025,'kbt')}
+  tinted(k,grey(t),()=>k.b.leaf(m,f.at(a,foot,o),f.at(m_,foot,o+d),f.at(m_,top(m_),o+d),f.at(a,top(a),o),f.way(0,1)));tinted(k,grey(t*.955),()=>k.b.leaf(m,f.at(m_,foot,o+d),f.at(c,foot,o),f.at(c,top(c),o),f.at(m_,top(m_),o+d),f.way(0,1)))}
 }
 // A curtain that is tied back to its post: wide at the eave, narrow at the height of a hand, loose below.
 export function tied(k:Work,f:Face,u:number,v0:number,v1:number,o:number,side:-1|1,m:Mat=pvc(),wide=.75){
@@ -58,12 +61,12 @@ export type Pagoda={u:number,o?:number,s:number,d?:number,h:number,rise:number,v
  // Which sides have a wall: k back, l r sides, f front. Small letters for a closed one, `t` curtains tied to the posts in front.
  walls?:string,wall?:number,post?:Mat}
 export function pagoda(k:Work,f:Face,p:Pagoda){
- const {b,low}=k,{u,o=0,s,d=s,h,rise,v=0,hem=.34}=p,A=paint('canvas',p.cloth??0xf2f2ee),B=paint('canvas',0xe3e1d9),P=p.post??white(),n=low?2:4,m=low?3:6,U=s/2,O=d/2,co=o-O,walls=p.walls??''
+ const {b,low}=k,{u,o=0,s,d=s,h,rise,v=0,hem=.34}=p,A=paint('canvas',p.cloth??0xe6e6e0),B=paint('canvas',0xe3e1d9),P=p.post??white(),n=low?2:4,m=low?3:6,U=s/2,O=d/2,co=o-O,walls=p.walls??''
  // Cloth that is pulled up a mast: steep at the point, nearly flat at the edge, and it hangs in between the four hips.
  const up=(t:number)=>rise*(.22*t+.78*t**2.7),q=(i:number,t:number,e:number):P3=>{const r=1-t,x=e*r,sagged=up(t)-.10*r*t*(1-abs(e))*4*.35;const [a,c]=[[x*U,r*O],[r*U,-x*O],[-x*U,-r*O],[-r*U,x*O]][i];return f.at(u+a,v+h+sagged,co+c)}
  const N=(i:number,t:number,e:number):P3=>{const z=.02,a=q(i,t,e-z),c=q(i,t,e+z),g=q(i,max(0,t-z),e),w=q(i,min(1,t+z),e),x=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],y=[w[0]-g[0],w[1]-g[1],w[2]-g[2]],r=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...r)||1;return [r[0]/l,r[1]/l,r[2]/l]}
  for(let i=0;i<4;i++){
-  const t_=.95+.05*lot([u,i,f.x])
+  const t_=.88+.12*lot([u,i,f.x])
   for(let j=0;j<m;j++)for(let e=0;e<n;e++){
    const e0=-1+2*e/n,e1=-1+2*(e+1)/n,T0=(j/m)**.85,T1=((j+1)/m)**.85,a=q(i,T0,e0),c=q(i,T0,e1),g=q(i,T1,e1),w=q(i,T1,e0),top=j===m-1,na=N(i,T0,e0),nc=N(i,T0,e1),ng=top?na:N(i,T1,e1),nw=top?nc:N(i,T1,e0),lay=f.way(0,1),back=(x:P3):P3=>[-x[0],-x[1],-x[2]]
    tinted(k,grey(t_),()=>{b.tri(A,a,c,g,lay,na,nc,ng);if(!top)b.tri(A,a,g,w,lay,na,ng,nw)})
@@ -76,7 +79,7 @@ export function pagoda(k:Work,f:Face,p:Pagoda){
  for(const x of [-1,1])for(const z of [0,-d]){f.box(P,u+x*U-.045,u+x*U+.045,v,v+h,o+z-.045,o+z+.045,'bt');if(!low)f.box(P,u+x*U-.11,u+x*U+.11,v,v+.02,o+z-.11,o+z+.11,'b')}
  // The mast hangs from the hips and ends in a small ball.
  b.pipe(P,[f.at(u,v+h+rise-.25,co),f.at(u,v+h+rise+.42,co)],.022,low?3:5);if(!low)b.turn(P,...flat(f.at(u,0,co)),[[0,f.y+v+h+rise+.40],[.05,f.y+v+h+rise+.45],[0,f.y+v+h+rise+.50]],5)
- const W=paint('canvas',p.wall??0xefefea),y1=v+h-.05
+ const W=paint('canvas',p.wall??0xe2e2dc),y1=v+h-.05
  if(walls.includes('k'))curtain(k,f,u-U,u+U,v+.03,y1,o-d,W)
  if(walls.includes('f'))curtain(k,f,u-U,u+U,v+.03,y1,o,W)
  for(const [c,x] of [['l',-1],['r',1]] as const)if(walls.includes(c))curtain(k,x<0?f.turned(u-U,0,o-O,-PI/2):f.turned(u+U,0,o-O,PI/2),-O,O,v+.03,y1,0,W)
@@ -93,7 +96,7 @@ export type Hall={u0:number,u1:number,d:number,v?:number,h:number,rise:number,
  // The four sides: `o` open, `w` cloth, `g` glass, `t` curtains tied back. In the order front, right, back, left.
  sides?:string,wall?:number,gable?:'w'|'g'|'o',sag?:number}
 export function hall(k:Work,f:Face,p:Hall){
- const {b,low}=k,{u0,u1,d,v=0,h,rise,bay,round:ro=1,hem=.4,sag=.10}=p,W=u1-u0,cu=(u0+u1)/2,A=paint('canvas',p.cloth??0xf2f2ee),B=paint('canvas',p.inner??0xe6e4dc),P=p.post??alu(),sides=p.sides??'owww'
+ const {b,low}=k,{u0,u1,d,v=0,h,rise,bay,round:ro=1,hem=.4,sag=.10}=p,W=u1-u0,cu=(u0+u1)/2,A=paint('canvas',p.cloth??0xe6e6e0),B=paint('canvas',p.inner??0xe6e4dc),P=p.post??alu(),sides=p.sides??'owww'
  const along_=p.roof==='along',peaks=typeof p.roof==='object'?p.roof:undefined,n=max(1,round(((along_?W:d))/bay)),fine=low?1:3
  const drop=(t:number)=>sag*sin(PI*(t-floor(t)))**2
  const g=(x:number)=>rise*(1-min(1,abs(x))**ro)
@@ -101,7 +104,9 @@ export function hall(k:Work,f:Face,p:Hall){
   :peaks?(u:number,o:number)=>{let t=0;for(const [a,c] of peaks.peaks)t=max(t,1-hypot(u-a,o-c)/peaks.reach);const e=min(1,min(u-u0,u1-u,-o,o+d)/1.6),ridge=min(1,min(u-u0,u1-u,-o,o+d)/(min(W,d)/2));return v+h+rise*(.30*ridge**.9+.70*max(0,t)**2.2*min(1,max(0,e)))}
   :(u:number,o:number)=>v+h+g((u-cu)/(W/2))-drop(-o/d*n)*min(1,1.1-abs((u-cu)/(W/2)))
  const across=ro>1.01?low?6:12:2,us=along_?steps(u0,u1,n*fine):peaks?steps(u0,u1,low?8:20):steps(u0,u1,across),os=along_?steps(-d,0,across):peaks?steps(-d,0,low?8:18):steps(-d,0,n*fine)
- skin(k,f,{us,os,h:top,cloth:A,inner:B,tone:(u,o)=>.95+.05*lot([floor(along_?(u-u0)/W*n:-o/d*n),f.x,2])})
+ skin(k,f,{us,os,h:top,cloth:A,inner:B,tone:(u,o)=>.87+.13*lot([floor(along_?(u-u0)/W*n:-o/d*n),f.x,2])})
+ // Each bay of the roof is drawn into rails, and they lie on top of the cloth as a grey line.
+ if(!low&&!peaks&&!(ro>1.01))for(let i=0;i<=n;i++)for(const j of [0,1]){const t=i/n,q=along_?(e:number)=>{const u=min(u1-.03,max(u0+.03,u0+W*t)),o=-d/2*(j?1+e:1-e);return f.at(u,top(u,o)+.012,o)}:(e:number)=>{const o=min(-.03,max(-d+.03,-d*t)),u=cu+(j?1:-1)*W/2*e;return f.at(u,top(u,o)+.012,o)};b.bar(paint('steel',0x9fa5a5),q(.01),q(.99),.07,.02,false)}
  // Rafters, posts, and the tube along the eave.
  const rib=(a:P3,c:P3)=>b.bar(P,a,c,.12,.18,false)
  if(!peaks)for(let i=0;i<=n;i++){
@@ -112,7 +117,7 @@ export function hall(k:Work,f:Face,p:Hall){
  for(const [a,c] of [[f.at(u0,v+h-.1,0),f.at(u1,v+h-.1,0)],[f.at(u0,v+h-.1,-d),f.at(u1,v+h-.1,-d)],[f.at(u0,v+h-.1,0),f.at(u0,v+h-.1,-d)],[f.at(u1,v+h-.1,0),f.at(u1,v+h-.1,-d)]] as const)b.bar(P,a,c,.12,.16,false)
  if(!low&&!peaks&&along_)for(const t of [0,n-1])for(const s of [0,1]){const a=u0+W*(t)/n,c=u0+W*(t+1)/n,q=(u:number,z:number)=>f.at(u,top(u,z)-.2,z);b.pipe(P,[q(a,-d/2*(s?0:2)),q(c,-d/2)],.012,3);b.pipe(P,[q(c,-d/2*(s?0:2)),q(a,-d/2)],.012,3)}
  // The sides, seen from outside.
- const G=paint('canvas',p.wall??0xeeeeea),list=[[f,u0,u1,0],[f.turned(u1,0,-d/2,PI/2),-d/2,d/2,1],[f.turned(cu,0,-d,PI),-W/2,W/2,2],[f.turned(u0,0,-d/2,-PI/2),-d/2,d/2,3]] as const
+ const G=paint('canvas',p.wall??0xe0e1da),list=[[f,u0,u1,0],[f.turned(u1,0,-d/2,PI/2),-d/2,d/2,1],[f.turned(cu,0,-d,PI),-W/2,W/2,2],[f.turned(u0,0,-d/2,-PI/2),-d/2,d/2,3]] as const
  for(const [F,a,c,i] of list){
   const kind=sides[i]??'w',end=along_?i%2===1:i%2===0,half=(c-a)/2,mid=(a+c)/2,crown=(x:number)=>v+h+(end&&!peaks?g((x-mid)/half):0)-.06
   if(kind==='w')curtain(k,F,a,c,v+.02,crown,.02,G,1.25)

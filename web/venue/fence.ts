@@ -9,6 +9,9 @@ import {makeOf} from '../arena/fence-style'
 import {apart,design as designOfPlace,dress,floorTone,layoutOf,poleTone,tonesOf} from '../arena/fences'
 import {identity} from '../arena/identity'
 import {numberMarker} from '../arena/numbers'
+import {gearLine} from '../arena/real/gear-draw'
+import {gears} from '../arena/real/gears'
+import {flagUp} from '../arena/real/jumps'
 import {layOf} from '../arena/real/lots'
 import {flagPost,lineSign} from '../arena/ring-line'
 import {countryJump,shore,skins,type Skins} from '../country-fence'
@@ -23,7 +26,8 @@ import {postPlace} from './line-place'
 import {bake,box,clip,group,mesh,rod,V} from '../mesh'
 import {poolside,surface} from '../open-water'
 import {cup,flatCup,pole} from '../poles'
-import {pondWater,poolWater} from '../pond'
+import {around,pondWater,poolWater,type Tray} from '../pond'
+import {trays} from '../arena/real/water'
 import {railFinish} from '../rail-finish'
 import type {Rails} from '../rail-motion'
 import {socketRange,sortSockets,standard} from '../standard'
@@ -48,11 +52,14 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   const place=k||c.mode===2?undefined:postPlace(c,g,side)
   // The track runs over this end of the line: a white mark on the ground is all that lies there.
   if(!k&&c.mode!==2&&!place){rod(p,white,V((w+.14)*side,0,0),V((w+.14)*side,.014,0),.11,.11,20);continue}
-  let x=place?place.at*side:(w+.14)*side,y=k?Math.max(1.55,h+.44):2.08
+  // A show with a set of its own has the flags on its wings, and leaves at the line.
+  const set=c.mode===2?undefined:gears[site];if(set&&!k&&gearLine(local,site,set,place!.at*side,side,!!g.num,low))continue
+  let x=place?place.at*side:(w+.14)*side,y=k?Math.max(1.55,h+.44):2.08,staff=y+(own&&k===1?flagUp(own):0)
   const stick=own?.own!==undefined
   if(stick)rod(p,white,V(x,y-.03,0),V(x,y+.26,0),.011,.011,6)
-  else if(k!==2&&(c.mode!==2||!k)&&(c.mode===2||apart.includes(stops[site].scene)||!flagPost(local,site,x,y+.29,0,low)))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
-  if(c.mode!==2){if(k<3)for(const z of k===2?[.02,-g.l]:[0])hoistFlag(p,k===2?side*(w+.17):x,k===2?1.93:stick?y+.255:y+.282,z,side)}
+  else if(!(set&&k===1)&&k!==2&&(c.mode!==2||!k)&&(c.mode===2||apart(site)||!flagPost(local,site,x,staff+.29,0,low)))rod(p,white,V(x,0,0),V(x,staff+.29,0),.032)
+  if(set&&k===1){}
+  else if(c.mode!==2){if(k<3)for(const z of k===2?[.02,-g.l]:[0])hoistFlag(p,k===2?side*(w+.17):x,k===2?1.93:stick?y+.255:staff+.282,z,side)}
   else if(!k)marker(p,x,y,side)
   else if(k<3){
    let flag=new T.BufferGeometry(),f=side===1?.405:.335
@@ -92,9 +99,9 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   for(let j=0;j<(g.l?2:1);j++){
    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
    // The braced beam of an old set has been painted over in the colour of the day.
-   standard(p,side,w,z,y,level,own&&own.make%4===3?identity(site).paint[1]:0xf6f3ea,trim,!j,true,low,stick||!!make&&make!=='b')
+   if(!own?.gear)standard(p,side,w,z,y,level,own&&own.make%4===3?identity(site).paint[1]:0xf6f3ea,trim,!j,true,low,stick||!!make&&make!=='b')
   }
-  if(side===1&&c.mode!==2)numberMarker(local,site,label(g),site&&own?w+(own.giant?1.76:stick?1.62:1.42)+.11*(g.num%3):X+.36+(own?.12:0),stick?1.14+.08*(g.num%2):site&&own?.30+.17*(g.num%2):own?.62:1.05,low)
+  if(side===1&&c.mode!==2&&!(set&&own))numberMarker(local,site,label(g),site&&own?w+(own.giant?1.76:stick?1.62:1.42)+.11*(g.num%3):X+.36+(own?.12:0),stick?1.14+.08*(g.num%2):site&&own?.30+.17*(g.num%2):own?.62:1.05,low)
  }
  if(own&&!home){
   dress(local,own,g,Math.max(1.55,h+.44),low)
@@ -132,10 +139,13 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  let wind:ReturnType<typeof shimmer>|undefined
  let pool:ReturnType<typeof surface>|undefined,ford:T.MeshStandardMaterial|undefined
  if(k===2||water(g,c)){
-  const still=k===2?undefined:pondWater(),pool_=k===2?poolWater([g.w/2,g.l/2]):undefined
+  const still=k===2?undefined:pondWater(),tone=k===2&&c.mode!==2&&c.circuit?trays[stops[c.circuit.site].place??'']:undefined
   const l=still?14:g.l,width=g.w+(still?6:0)
-  const water_=still??pool_!
-  const pond=mesh(local,new T.PlaneGeometry(width,l,k===2?(low?32:60):low?32:52,k===2?(low?24:46):low?46:72),water_.material)
+  const pond:T.Mesh=new T.Mesh(new T.PlaneGeometry(width,l,k===2?(low?32:60):low?32:52,k===2?(low?24:46):low?46:72));local.add(pond);pond.receiveShadow=true
+  // A blue tray lies nearly still: it mirrors the hedge before it, the stands and the clouds.
+  let look:Tray|undefined
+  if(tone){look={tone};if(!low){local.updateMatrixWorld();const m=local.localToWorld(new T.Vector3(0,.16,-l*.5)),a=around(pond,[m.x,m.y,m.z]);look.mirror={map:a.map,ready:a.ready,from:new T.Vector4(m.x,m.y,m.z,9)};pond.geometry.addEventListener('dispose',()=>a.dispose())}}
+  const water_=still??poolWater([g.w/2,g.l/2],look);pond.material=water_.material
   pond.geometry.rotateX(-pi/2);pond.position.z=-l*.5;pond.castShadow=false
   const pos=pond.geometry.getAttribute('position'),shades:number[]=[]
   for(let j=0;j<pos.count;j++){
