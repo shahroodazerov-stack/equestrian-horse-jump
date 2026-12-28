@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {unpack} from '../../web/people/crowd-pack'
 import {ask,ASKS,LAID,scripted} from '../../web/people/crowd-body'
-import {joints,twoSteps,walk} from '../../web/people/crowd-walk'
+import {climb,joints,landed,twoSteps,walk} from '../../web/people/crowd-walk'
 const raw=readFileSync('public/crowd/near.bin'),pack=await unpack(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer)
 const body=scripted(1),gait=new Float32Array(joints),{shape}=pack.people.get('standing3')!,J=shape.joints,q=body.rows.subarray(0,ASKS)
 body.poses(0,J,[shape.turns],[0],1)
@@ -28,3 +28,14 @@ for(let n=0;n<9;n++){
  assert(slides<.13*far,`Walker ${n} slides ${slides.toFixed(2)} m of ${far}`);assert(low>-.02&&high<.025,`Walker ${n} is ${low.toFixed(3)} to ${high.toFixed(3)} over the ground`)
 }
 console.log(rows.join('\n'));assert.equal(seen.size,9)
+// On stairs one foot always stands on a tread, on the way up as well as down: rows of 39 cm on 84, with a half step to each.
+for(const rise of [.386/.84,-.386/.84])for(let n=0;n<9;n++){
+ const seed=(n+.5)/7.31,row=.84,tread=row/2;let off=0,quick=0,last:number[]|undefined;const N=240
+ for(let i=0;i<=N;i++){
+  climb(gait,i/N*2*Math.PI,seed,rise,row);const comes=i/N*row,least=[0,5].map(o=>{
+   const t=gait[o],k=gait[o+1],p=gait[o+2],x=.346*Math.sin(t)+.392*Math.sin(t-k)+.04+comes-landed*row,y=-.346*Math.cos(t)-.392*Math.cos(t-k)-.075*Math.cos(p)+Math.min(-.05*Math.sin(p),.13*Math.sin(p))+.813+gait[joints-1]+.009+rise*comes
+   return Math.abs(y-(Math.round(x/tread)*tread+landed*row)*rise)})
+  off=Math.max(off,Math.min(...least));const now=[...gait.subarray(0,10)];if(last)quick=Math.max(quick,...now.map((v,j)=>Math.abs(v-last![j])));last=now
+ }
+ assert(off<.06,`Walker ${n} is ${(off*100).toFixed(1)} cm off every tread, ${rise>0?'up':'down'}`);assert(quick<.2,`Walker ${n} has a joint that jumps by ${quick.toFixed(2)}`)
+}
