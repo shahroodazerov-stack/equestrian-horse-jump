@@ -12,7 +12,7 @@ struct Crowd {
   f32 *laid = nullptr, *where = nullptr;
   explicit Crowd(Allocator& from) : keep(from) {}
 };
-static_assert(sizeof(void*) != 4 || sizeof(Bystander) == 60 * 4);
+static_assert(sizeof(void*) != 4 || sizeof(Bystander) == 69 * 4);
 Allocator& own() { return memory::heap(MemTag::Anim); }
 } // namespace
 EQ_EXPORT Crowd* eq_crowd_make(int most) {

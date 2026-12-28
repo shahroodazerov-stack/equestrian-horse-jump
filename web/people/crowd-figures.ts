@@ -4,6 +4,8 @@
 // posed only every second or third frame, each time for the tick of that frame. A figure is the person on the card: the same face, the same clothes in
 // the same colour, the same bearing at the distance where one becomes the other.
 import * as T from 'three'
+import {recorded,signals} from './crowd-restless'
+import {joints,legs as legsOf,walk} from './crowd-walk'
 import {actor,bearing,natures,restless,swings as comesRound,tie,toBoard,type Nature,notices} from './crowd-acting'
 import {ASKS,ask,compiled,LAID,MOST,scripted,WHERE,type Bodies} from './crowd-body'
 import {girth,trousers,trousersGL} from './crowd-bodies'
@@ -344,17 +346,24 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  const W=new Float32Array(MOST),R=new Int32Array(MOST),S:Float32Array[]=[],bodies_:Bodies=compiled(slots)??scripted(slots),slotOf=new Int32Array(slots),after=new Float32Array(slots*5),copies=new Uint8Array(slots),dressed=new Int32Array(slots).fill(-1);let asked=0
  const lens:Lens={x:0,y:1e9,z:0,zoom:1,planes:new Float32Array(16)},clipM=new T.Matrix4(),state={now:0,x:0,z:0,mood:undefined as Mood|undefined},cost={ms:0,figures:0,triangles:0,shadow:0,moving:0}
  // What this one does now. The bones follow for all of a picture at once, see crowd-body.ts, and what hangs on them in settle.
+ // Nobody stops dead at the end of what his neck does.
+ const held=(x:number,most:number)=>x/Math.sqrt(1+x*x/(most*most))
+ const real=new Float32Array(signals),gait=new Float32Array(joints)
  const pose=(slot:number,i:number,far:number,k:number,edge:number,band:number)=>{
   const n=nature[i],p=crew[i],q=frames[own[i]],rises=(q as Frame).rises,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
-  o.forth=o.parted=o.shout=o.dip=o.air=o.heel=o.shift=o.rock=0;const goes=p.walk?p.going??0:0,swings=goes>0&&(n.a<.62||p.job==='hand'||p.job==='lane')&&p.sits===undefined
-  if(p.sits!==undefined)goes_(n,now,m_,o);if(p.walk&&p.sits!==undefined)o.bounce=-.88*(1-cos(.42*cos(p.step!)))*goes
+  o.forth=o.parted=o.shout=o.dip=o.air=o.heel=o.shift=o.rock=0;const goes=p.walk?p.going??0:0;const L_=q.joints,long=goes>0?(hypot(L_[66]-L_[60],L_[67]-L_[61],L_[68]-L_[62])+hypot(L_[72]-L_[66],L_[73]-L_[67],L_[74]-L_[68]))/legsOf:1;if(goes>0)walk(gait,p.step!/long,p.phase,p.brisk);const sinks=gait[joints-1]*long*goes,swings=goes>0&&(n.a<.62||p.job==='hand'||p.job==='lane')&&p.sits===undefined
+  if(p.sits!==undefined)goes_(n,now,m_,o);if(p.walk&&p.sits!==undefined)o.bounce=sinks
   else if(p.walk&&(p.job==='hand'||p.job==='lane')){
    // The ring crew does its job, and walks when it has to. So do those in the lane.
-   work(n,now,m_,o);if(goes>0){for(let j=0;j<o.count;j++)o.weight[j]*=1-goes;o.pose[o.count]=standing;o.weight[o.count++]=goes;o.look*=1-goes;o.lean=o.lean*(1-goes)-.05*goes;o.bounce=-.88*(1-cos(.42*cos(p.step!)))*goes}}
-  else if(p.walk){o.count=1;o.pose[0]=swings?standing:0;o.weight[0]=1;o.lean=-.045*goes;o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.dismay=o.tied=o.held=0;o.cheer=.12;o.sway=0;const k=cos(p.step!);o.bounce=-.88*(1-cos(.42*k))*goes}
+   work(n,now,m_,o);if(goes>0){for(let j=0;j<o.count;j++)o.weight[j]*=1-goes;o.pose[o.count]=standing;o.weight[o.count++]=goes;o.look*=1-goes;o.lean=o.lean*(1-goes)-.05*goes;o.bounce=sinks}}
+  else if(p.walk){o.count=1;o.pose[0]=swings?standing:0;o.weight[0]=1;o.lean=-.045*goes;o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.dismay=o.tied=o.held=0;o.cheer=.12;o.sway=-.5*gait[12]*goes;o.bounce=sinks}
   else if(isStar(p.job))part(n,now,m_,o);else if(p.job)work(n,now,m_,o);else act(n,now,m_,free*free*(3-2*free),o)
   // Whoever works beside the ring does not stand like a soldier either.
   if(p.job&&!p.walk&&!isStar(p.job))o.shift=.8*restless(now,p.phase)
+  // What real people do with their weight, their backs and their heads while nothing happens. Less of it when it gets
+  // exciting, and nobody who walks or lies on a rail.
+  const at_ease=p.walk||p.sits!==undefined?0:(n.act==='rail'?.45:.85)*(1-.6*m_.hush)*(1-.7*min(1,o.tied))*free;recorded(real,now,p.phase,n.seated)
+  if(at_ease){o.shift=held(.6*o.shift+real[0]*22*at_ease,1.7);o.lean-=held(.7*real[1],.10)*at_ease;o.sway+=held(real[2],.09)*at_ease*flip}
   let count=0,sum=0,rx=0,ry=0,phone=0,cup=0,paper=0,beats=0,reaches=0,tall=0
   for(let j=0;j<o.count;j++){
    const w=o.weight[j],a=q.poses[o.pose[j]];if(w<.002||!(a>=0))continue
@@ -376,7 +385,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   let seen=to_(dx,dz)*flip;const reads=toBoard(m_,p);if(reads>0){const x=m_.board.x-p.x,z=m_.board.z-p.z,there=to_(x,z);if(abs(there)<1.9&&hypot(x,z)>6)seen+=(there*flip-seen)*reads}
   const swing=live.turns.value&&!n.seated&&!p.job?comesRound(seen,gap,p.phase)*notices(m_,p):0;seen-=swing
   const e4=p.phase*4.7-Math.floor(p.phase*4.7),keen=(.30+.55*e4)*(1-m_.hush)+(.94+.12*e4)*m_.hush,heed=min(1,max(0,(150-gap)/115)),reach=(p.follow??1)*keen*heed*heed*(3-2*heed)*(1-.78*o.away)*(p.job?1:notices(m_,p)),aim=min(1.3,max(-1.3,seen))
-  const tied=min(1,o.tied),idle=.055*(1-m_.hush)*sin(now*.7+p.phase*9)*flip,turned=aim*(.24+((n.seated?.66:.80)-.24)*tied)*reach+idle,lift=o.lift,t0=S[0]
+  const tied=min(1,o.tied),idle=-held(.8*real[3],.22)*at_ease*flip,turned=aim*(.24+((n.seated?.66:.80)-.24)*tied)*reach+idle,lift=o.lift,t0=S[0]
   const breath=sin(now*(1.1+.5*(p.phase*2-Math.floor(p.phase*2)))+p.phase*7)*(1-.75*m_.breath)
   const D=data,J=q.joints,row=slot*wide*4,n_=asked++,f=bodies_.rows,e=n_*ASKS,near_=(wide_:number)=>reaches>.01&&beats+reaches>.01&&wide_<.95?min(1,(.95-wide_)/.35)*reaches/sum:0
   // One claps in front of the belt, the next before the face, and with arms in the air no two reach alike. The hands still meet: both arms go the same way.
@@ -387,10 +396,11 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   f[e+ask.legs]=legs;f[e+ask.bend]=bend;f[e+ask.heel]=heel;f[e+ask.rock]=rock;f[e+ask.idles]=idles;f[e+ask.leg]=leg
   f[e+ask.shoulders]=turned+o.twist*flip;f[e+ask.turned]=turned;f[e+ask.breath]=breath;f[e+ask.lift]=lift
   f[e+ask.arm]=arm(0);f[e+ask.arm+1]=arm(1);f[e+ask.close]=near_(-flip>0?n.room[1]:n.room[0]);f[e+ask.close+1]=near_(flip>0?n.room[1]:n.room[0])
-  f[e+ask.aim]=aim;f[e+ask.pull]=min(1,reach);f[e+ask.eager]=min(1,1.7*reach);f[e+ask.look]=o.look;f[e+ask.looks]=o.yaw*flip+turned
-  f[e+ask.tied]=tied;f[e+ask.still]=1-.85*max(tied,min(1,paper));f[e+ask.gap]=gap;f[e+ask.y]=p.y;f[e+ask.size]=p.size;f[e+ask.free]=free;f[e+ask.pitch]=o.pitch
+  f[e+ask.aim]=aim-held(.75*real[4],.65)*at_ease*flip;f[e+ask.pull]=min(1,reach);f[e+ask.eager]=min(1,1.7*reach);f[e+ask.look]=o.look;f[e+ask.looks]=o.yaw*flip+turned
+  f[e+ask.tied]=tied;f[e+ask.still]=1-.85*max(tied,min(1,paper));f[e+ask.gap]=gap;f[e+ask.y]=p.y;f[e+ask.size]=p.size;f[e+ask.free]=free;f[e+ask.pitch]=o.pitch+held(.55*real[5],.24)*at_ease;f[e+ask.tip]=held(.6*real[6],.16)*at_ease*flip
   f[e+ask.wrapped]=wrapped[i]?1:0;f[e+ask.low]=(.10+.14*(p.phase*8.17%1))*slack;f[e+ask.sunk]=1-(.10+.10*(p.phase*2.39%1))*slack
-  f[e+ask.goes]=goes>0?goes*(p.job==='lane'?.82:1)*(1-.35*(p.ducks??0)):0;f[e+ask.step]=goes>0?p.step!%(2*PI):0;f[e+ask.arms]=swings||p.sheet==='seated'&&p.sits!==undefined?1:0
+  f[e+ask.goes]=goes>0?goes*(1-.35*(p.ducks??0)):0
+  if(goes>0){const arms=swings||p.sheet==='seated'&&p.sits!==undefined?1:0;for(let k=0;k<10;k++)f[e+ask.walk+k]=gait[k]*(k%5<3?1:arms);f[e+ask.swing]-=.6*gait[10]*goes;f[e+ask.shoulders]-=(gait[11]-.6*gait[10])*goes}
   const moves=!!stir.parent&&(o.count>1||o.bounce>0)
   const put=(t:number,a:number,b:number,c_:number,d:number)=>{const r=row+t*4;D[r]=a;D[r+1]=b;D[r+2]=c_;D[r+3]=d},soft=(w:number)=>{const x=min(1,max(0,(w-.3)/.35));return x*x*(3-2*x)}
   put(52,p.x,p.y,p.z,p.yaw);put(54,team[own[i]]?.layer??0,p.shade*(rain?1-.34*rain.shaded(p,now):1),p.sky,p.packed);put(55,k,max(o.cheer,(.05+.42*(p.phase*3.9%1)**2)*(1-.5*m_.hush)*(1-min(1,1.6*o.dismay))),o.dismay,(moves?2:0)+min(1.4,max(o.shout,.7*o.parted)));put(56,soft(phone),n.holds?0:soft(cup),soft(paper),rain?rain.wet(p,now):0);D[row+57*4+3]=o.held

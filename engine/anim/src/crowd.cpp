@@ -30,15 +30,6 @@ EQ_INLINE void twist(F4& q, f32 angle) {
   if constexpr (Axis == 2) q = q * h.cos + shuffle<1, 0, 3, 2>(q) * signs<-1, 1, 1, -1>() * h.sin;
 }
 EQ_INLINE f32 heading(F4 q) { return atan2(2 * (q[0] * q[2] - q[3] * q[1]), 1 - 2 * (q[1] * q[1] + q[2] * q[2])); }
-// Four steps of a walk: the heel comes down, the foot rolls, the toes push, the knee swings through.
-struct Stride {
-  f32 thigh, knee, foot, upper, lower;
-  explicit Stride(f32 at) {
-    const f32 c = cos(at), push = max(0.f, -cos(at + .18f)), down = max(0.f, c);
-    thigh = .42f * c + .06f, knee = .09f + .74f * pow(max(0.f, -sin(at + .55f)), 1.6f);
-    foot = .20f * down * down * down - .52f * push * push * push * push * push - thigh + knee, upper = -.34f * c, lower = .20f - .16f * c;
-  }
-};
 } // namespace
 
 void lay(const Bystander& of, f32* laid, f32* where) {
@@ -46,7 +37,6 @@ void lay(const Bystander& of, f32* laid, f32* where) {
   F4 q[n], at[n];
   const f32* const joint = of.joint;
   const bool walks = of.goes > 0, stands = of.legs > 0 && (of.bend > 0 || of.heel > 0 || of.over != 0 || of.rock != 0);
-  const Stride stride[2] = {Stride(walks ? of.step : 0), Stride(walks ? of.step + kPi : 0)};
   const auto hang = [&](int b, int u, f32 much) { at[b] = at[u] + turned(q[u], (read3(joint + 3 * b) - read3(joint + 3 * u)) * much); };
   const auto write = [&](int b) {
     // The way that is left when the standing joint has been turned.
@@ -115,15 +105,15 @@ void lay(const Bystander& of, f32* laid, f32* where) {
       // forward and the head sinks between the shoulders, with one more than with the other.
       twist<1>(q[kNeck], -turn * .4f), twist<2>(q[kNeck], nod * .35f - of.low);
       hang(kHead, kNeck, of.sunk);
+      if (of.tip != 0) twist<0>(q[kHead], of.tip);
       twist<1>(q[kHead], -turn);
       const SinCos g = sincos(heading(q[kHead])), h = sincos(nod * .5f);
       q[kHead] = times(F4(-g.sin * h.sin, 0, g.cos * h.sin, h.cos), q[kHead]);
       write(kNeck);
     }
     if (walks && (b >= 20 || (b >= 8 && b < 12))) {
-      const Stride& s = stride[b & 1];
-      const bool arms = of.arms != 0;
-      twist<2>(q[b], of.goes * (b < 10 ? (arms ? s.upper : 0) : b < 12 ? (arms ? s.lower : 0) : b < 22 ? s.thigh : b < 24 ? -s.knee : s.foot));
+      const Bystander::Limbs& s = of.walk[b & 1];
+      twist<2>(q[b], of.goes * (b < 10 ? s.upper : b < 12 ? s.elbow : b < 22 ? s.thigh : b < 24 ? -s.knee : s.foot - s.thigh + s.knee));
     }
     if (b != kNeck) write(b);
   }

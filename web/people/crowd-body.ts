@@ -5,8 +5,8 @@ import {engine,type Block,type Engine,type Exports,type Looks} from '../engine/e
 import {carrier} from './crowd-pack'
 const {sin,cos,atan2,sqrt,hypot,min,max,PI}=Math
 // What is asked, in the order in which it lies there. 12 and on from 0: where the joints and the poses are, for the engine alone.
-export const ask={weight:12,forth:22,up:23,over:24,swing:25,lean:26,sway:27,legs:28,bend:29,heel:30,rock:31,idles:32,leg:33,shoulders:34,turned:35,breath:36,lift:37,arm:38,close:40,aim:42,pull:43,eager:44,look:45,looks:46,tied:47,still:48,gap:49,y:50,size:51,free:52,pitch:53,wrapped:54,low:55,sunk:56,goes:57,step:58,arms:59} as const
-export const ASKS=60,MOST=10,LAID=26*8,WHERE=26*3 // numbers of one question, poses in one figure, then what comes back: two quaternions for each bone, and the place of each joint
+export const ask={weight:12,forth:22,up:23,over:24,swing:25,lean:26,sway:27,legs:28,bend:29,heel:30,rock:31,idles:32,leg:33,shoulders:34,turned:35,breath:36,lift:37,arm:38,close:40,aim:42,pull:43,eager:44,look:45,looks:46,tied:47,still:48,gap:49,y:50,size:51,free:52,pitch:53,wrapped:54,low:55,sunk:56,goes:57,tip:58,walk:59} as const
+export const ASKS=69,MOST=10,LAID=26*8,WHERE=26*3 // numbers of one question, poses in one figure, then what comes back: two quaternions for each bone, and the place of each joint
 export interface Bodies{
  rows:Float32Array // what is asked
  poses(i:number,joints:Float32Array,turns:readonly Float32Array[],from:ArrayLike<number>,count:number):void
@@ -42,12 +42,10 @@ export function scripted(most:number):Bodies{
   else if(axis===1){Q[i]=c*x+s*z;Q[i+1]=c*y+s*w;Q[i+2]=c*z-s*x;Q[i+3]=c*w-s*y}
   else{Q[i]=c*x-s*y;Q[i+1]=c*y+s*x;Q[i+2]=c*z+s*w;Q[i+3]=c*w-s*z}
  }
- // Four steps of a walk: the heel comes down, the foot rolls, the toes push, the knee swings through.
- const stride=(b:number,w:number,at:number,arms:number)=>{
-  const u=at+(b&1?PI:0),c=cos(u),thigh=.42*c+.06,knee=.09+.74*max(0,-sin(u+.55))**1.6
-  if(b<10){if(arms)twist(b,2,-.34*c*w)}else if(b<12){if(arms)twist(b,2,(.20-.16*c)*w)}
-  else if(b<22)twist(b,2,thigh*w);else if(b<24)twist(b,2,-knee*w)
-  else twist(b,2,(.20*max(0,c)**3-.52*max(0,-cos(u+.18))**5-thigh+knee)*w)
+ // A walk: thigh, knee, foot, upper arm and elbow on the left and then on the right, as crowd-walk.ts says.
+ const stride=(b:number,w:number,q:Float32Array)=>{
+  const u=ask.walk+(b&1)*5
+  if(b<12)twist(b,2,q[u+(b<10?3:4)]*w);else if(b<22)twist(b,2,q[u]*w);else if(b<24)twist(b,2,-q[u+1]*w);else twist(b,2,(q[u+2]-q[u]+q[u+1])*w)
  }
  const figure=(n:number)=>{
   const q=rows.subarray(n*ASKS,(n+1)*ASKS),D=laid.subarray(n*LAID,(n+1)*LAID),J=joints[n],count=counts[n],first=n*MOST,T0=turns[first],over=q[ask.over],legs=q[ask.legs],bend=q[ask.bend],heel=q[ask.heel],rock=q[ask.rock],lift=q[ask.lift],goes=q[ask.goes]
@@ -88,11 +86,11 @@ export function scripted(most:number):Bodies{
     // The bodies stand like soldiers, with a long neck. Nobody sits like that: the neck goes forward and the head sinks between the shoulders,
     // with one more than with the other.
     twist(4,1,-turn*.4);twist(4,2,nod*.35-q[ask.low]);hang(5,4,q[ask.sunk])
-    twist(5,1,-turn);const g=atan2(2*(Q[20]*Q[22]-Q[23]*Q[21]),1-2*(Q[21]*Q[21]+Q[22]*Q[22])),h=nod/2,sh=sin(h),X0=-sin(g)*sh,Z0=cos(g)*sh,C=cos(h),x=Q[20],y=Q[21],z=Q[22],w=Q[23]
+    twist(5,0,q[ask.tip]);twist(5,1,-turn);const g=atan2(2*(Q[20]*Q[22]-Q[23]*Q[21]),1-2*(Q[21]*Q[21]+Q[22]*Q[22])),h=nod/2,sh=sin(h),X0=-sin(g)*sh,Z0=cos(g)*sh,C=cos(h),x=Q[20],y=Q[21],z=Q[22],w=Q[23]
     Q[20]=C*x+X0*w-Z0*y;Q[21]=C*y+Z0*x-X0*z;Q[22]=C*z+Z0*w+X0*y;Q[23]=C*w-X0*x-Z0*z
     write(4)
    }
-   if(goes>0&&(b>=20||b>=8&&b<12))stride(b,goes,q[ask.step],q[ask.arms])
+   if(goes>0&&(b>=20||b>=8&&b<12))stride(b,goes,q)
    if(b!==4)write(b)
   }
   where.set(A,n*WHERE)
