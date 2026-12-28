@@ -66,7 +66,7 @@ function road(s:Stage,b:Body,low:boolean){
  const y=roadAt(-80)+.03;lorries(s.root,s.site,low,[...lot.map(p=>({make:p.make,x:-82+.8*hash(p.z,2),y,z:p.z,yaw:p.yaw,paint:p.paint,band:p.band,open:p.make==='coach'})),{make:'van',x:-46,y:roadAt(0),z:-100.5,yaw:.35,paint:0xe5e6e4,band:0xc9ccd0},{make:'trailer',x:62,y:roadAt(62),z:-93,yaw:-.7,paint:0xd9dbd6,band:0x2f4a66},{make:'coach',x:80.5,y:roadAt(80),z:-32,yaw:PI/2,paint:0xe8e8e3,band:0x8a2f2c},{make:'van',x:81,y:roadAt(80),z:32,yaw:-PI/2+.05,paint:0xdadcdc,band:0x3b4a52},
   // Along the far side of the ring road stand the floats of those who came for the day, each behind its own ute.
   {make:'trailer',x:-31.5,y:roadAt(0),z:-101.4,yaw:.08,paint:0x23272a,band:0x8f979a},{make:'trailer',x:-9.6,y:roadAt(0),z:-102.2,yaw:PI-.11,paint:0xeceded,band:0x2c3f63},{make:'trailer',x:14.8,y:roadAt(14),z:-101.1,yaw:.05,paint:0x33383a,band:0xb8bdbf},{make:'gooseneck',x:-69,y:roadAt(0),z:-99.6,yaw:.52,paint:0x2a2e31,band:0x6d7579}])
- vehicles(group(s.root),day.map(([kind,x,z,yaw,paint,dust,y])=>({kind,x,z,yaw,paint,dust,y:y??roadAt(x),far:true})),{low})
+ vehicles(group(s.root),day.map(([kind,x,z,yaw,paint,dust,y])=>({kind,x,z,yaw:yaw+PI/2,paint,dust,y:y??roadAt(x),far:true})),{low})
 }
 // The board with the time stands on a trailer at the far left corner of the road and looks down into the ring.
 function board(b:Body):Wall{
