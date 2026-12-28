@@ -154,7 +154,8 @@ bool Yard::near(const World&w)const{
   }
   return false;
  };
- for(i32 i=0;i<h->room.legs;i++)if(legs[i].on&&one(w.body[legs[i].body].at.p,legs[i].to,0))return true;
+ // A leg that stands there, or is put down slowly, needs no finer step than anything else does.
+ for(i32 i=0;i<h->room.legs;i++)if(legs[i].on){const V3 p=w.body[legs[i].body].at.p;if(size2(legs[i].to-p)>square(.004f)&&one(p,legs[i].to,0))return true;}
  for(i32 i=0;i<w.h->bodyTop;i++){const Body&b=w.body[i];if(b.used&&b.role!=Role::Fixed&&b.nest==none&&b.parts!=none&&(w.part[b.parts].kind&(IsBody|IsThing))&&size2(b.v)>.25f&&one(b.c,b.c+b.v*(1.f/60),b.far))return true;}
  return false;
 }
