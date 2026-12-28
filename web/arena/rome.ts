@@ -16,6 +16,8 @@ import {live} from './lived'
 import {Print,type Work} from './parts'
 import type {Setting} from './places'
 import {Leaves} from './planters-leaves'
+import {bales,packs,type Bale,type Pack} from './real/bales'
+import {gear,type Put} from './real/gear'
 import {ballPost,crossRail,ironRail,steps,sweep,walk} from './real/terrace'
 import {atWork} from './real/ring-crew'
 import {flagpoles} from './real/poles'
@@ -91,22 +93,33 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const open_=(s:number,d:number,x:number,z:number)=>!taken.some(([e,o,long])=>Math.abs(s-e)<long/2+.9&&d>behind+o-1.6&&d<behind+o+7.5)&&!trunks.some(p=>hypot(p.x-x,p.z-z)<.75)&&!(z>-54&&z<-8&&d>behind+30)
  const from=marks.bend-3,to=marks.road-11,look=(s:number,q=.5)=>outer.way(s).yaw+PI+(r()-.5)*q
  for(let s=from+4;s<to-6;s+=(low?1.5:.60)*(.85+.35*r())){if(r()<.34||lane(s))continue;const [x,z]=outer.at(s,behind+.02);person(x,lip(s)-.44,z,true,look(s))}
- // Rows only as long as a few friends: each party sits where the one before left room. The path along the slope stays free.
- const bales:[number,number,number,number][]=[],straw=[paint('fibre',0xb99a55),paint('fibre',0xa98947),paint('fibre',0xc6a963)]
- for(let i=0;i<(low?6:12);i++){
-  const d0=behind+.95+i*(low?1.8:.88)+(i>=(low?3:6)?1.3:0)
+ // Rows only as long as a few friends, a step and a half behind each other. The path along the slope stays free. For most of their length
+ // the club has laid bales end to end, with cream cloth over many of them; where they leave off, people have brought chairs or stand.
+ const straw:Bale[]=[],brought:Put[]=[],bags:Pack[]=[],rows=low?5:8,bend=(i:number,s:number)=>behind+.95+i*(low?2.1:1.32)+(i>=(low?3:4)?1.2:0)+.30*sin(s*.21+i*1.7),laid=(i:number,s:number)=>sin(s*.13+i*2.1)+.35*sin(s*.41+i)>-.60
+ const lay=(s:number,d:number,turn:number,cloth:boolean)=>{const [x,z]=outer.at(s,d);if(s>to||lane(s)||!open_(s,d,x,z)||banked(s)<.35)return false;straw.push({x,y:rise(x,z),z,yaw:outer.way(s).yaw+PI+turn,tone:.84+.30*r(),cloth});return true}
+ const carried=(s:number,d:number)=>{if(low)return;const [x,z]=outer.at(s,d),y=rise(x,z),k=r();if(k<.16)brought.push({kind:'cooler',x,y:y-.02,z,yaw:6.283*r(),size:.52+.16*r(),tint:[0x2b4f8c,0x9c3a34,0xd8d8d2,0x35506a][floor(4*r())]});else bags.push({kind:k<.60?'rucksack':'tote',x,y,z,yaw:6.283*r(),size:.86+.26*r(),hue:k<.60?[0x15171b,0x1d2a44,0x3b4032,0x54575a,0x6e2a2c,0x23262b][floor(6*r())]:[0xcfc3a6,0xb9a887,0xe0d9c8,0x2a3a55][floor(4*r())]})}
+ // Chairs for a day out: a frame that folds, cloth between it.
+ const chair=(s:number,d:number,yaw:number)=>{const [x,z]=outer.at(s,d);if(!low)brought.push({kind:'director',x,y:rise(x,z)-.01,z,yaw,tint:[0x27322b,0x1d2638,0x2b2b2d,0x6b2723,0x33475c,0x3c4a30][floor(6*r())]});return [x,rise(x,z),z] as const}
+ for(let i=0;i<rows;i++)for(let s=from+2+.7*r(),k=0;s<to;s+=.955+.03*r()+(r()<.12?.3+.5*r():0),k++)if(laid(i,s)&&laid(i,s+.6))lay(s,bend(i,s)+.08*(r()-.5),.14*(r()-.5),sin(k*.71+i*1.9)>-.30)
+ for(let i=0;i<rows;i++){
   for(let s=from+1.5*r();s<to;){
-   const party=2+floor(4*r()),wave=.32*sin(s*.21+i*1.7),straws=i%3===1&&sin(s*.09+i)>.15,D=d0+wave+.24*(r()-.5)
-   for(let k=0;k<party;k++){s+=(low?1.2:.54)*(.92+.22*r());const [x,z]=outer.at(s,D+.14*(r()-.5));if(s>to||lane(s)||r()>banked(s)*(.97-.018*i)||!open_(s,D,x,z))continue;person(x,rise(x,z)-(straws?0:.36),z,r()>.03+.012*i,look(s,.6));if(straws&&k%2===0)bales.push([x,z,outer.way(s).yaw+(r()-.5)*.16,r()])}
-   s+=r()<.3?.5+1.1*r():.12
+   const party=1+floor(4.4*r()),own=r(),full=banked(s)*(.97-.045*i),here=r()<full*1.06,D=bend(i,s)+.3*(r()-.5)
+   for(let k=0;k<party;k++){
+    const on=laid(i,s)&&laid(i,s+.6)&&laid(i,s-.6),folds=!on&&own<.42;s+=(low?1.2:on?.54:folds?.80:.58)*(.92+.22*r());const sits=on?r()>.05:folds,d=on?bend(i,s)+(sits?.02:.66):D+.2*(r()-.5),[x,z]=outer.at(s,d)
+    if(!here||s>to||lane(s)||r()>.94||!open_(s,d,x,z))continue
+    const yaw=look(s,.6);if(folds)chair(s,d,yaw);person(x,rise(x,z),z,sits,yaw)
+    // What they have brought stands behind them, uphill, or at their feet.
+    if(r()<.13)carried(s+.35*(r()-.5),d+(r()<.7?.46:-.48))
+   }
+   s+=r()<.35?.4+1.2*r():.10
   }
  }
- for(const [x,z,yaw,q] of bales)if(!low||q<.5){const f=new Face(b,x,rise(x,z),z,yaw),k=.86+.24*q;b.hue=[k,k,k];f.box(straw[floor(q*3)],-.48,.48,-.06,.37,-.22,.24);b.hue=undefined
-  // Over every other one lies the end of a cream cloth, a little askew, against the prick of the straw.
-  if(!low){const twine=paint('fibre',0x5d4a2c);for(const u of [-.17,.19])f.box(twine,u,u+.014,-.02,.376,-.226,.246,'b');if(q*7%1<.52){const c=paint('canvas',0xe9e2cf),e=.05*(q*13%1);f.box(c,-.44+e,.52,.368,.392,-.235,.255);f.box(c,-.44+e,.52,.20-.08*(q*5%1),.375,.250,.258,'b');f.box(c,-.44+e,.52,.27,.375,-.240,-.232,'b')}}}
+ // Further up single bales, as somebody has turned them round to talk.
+ for(let i=0;i<(low?6:19);i++){let s=from+6+(to-from-14)*r();const d=behind+13.4+7.5*r()*r();for(let k=0,n=1+floor(3*r());k<n;k++,s+=1.02+.35*r()){const e=d+.5*(r()-.5);if(lay(s,e,.7*(r()-.5),r()<.2))for(const o of [-.24,.23])if(r()<.72){const [x,z]=outer.at(s+o,e);person(x,rise(x,z),z,true,look(s,.8))}}}
  // At the top they stand three and four deep, thinner towards the road.
  for(let i=0,n=low?170:640;i<n;i++){const s=from+(to-from)*r(),d=behind+12.4+(r()<.66?3.2*r():3.2+13*r()*r()),[x,z]=outer.at(s,d);if(r()>banked(s)||!open_(s,d,x,z))continue;person(x,rise(x,z),z,false,look(s,r()<.85?.8:4))}
- for(let i=0,n=low?14:46;i<n;i++){const s=from+8+(to-from-16)*r(),d=behind+17+13*r(),[x,z]=outer.at(s,d),y=rise(x,z);if(!open_(s,d,x,z))continue;for(let k=0,m=1+floor(3*r());k<m;k++)person(x+(r()-.5)*1.8,y-.36,z+(r()-.5)*1.8,true,look(s,1.2));if(!low){const c=[0x9c3b34,0x3d5a7c,0xd9d2c0,0x56704a][floor(4*r())];b.slab(paint('canvas',c),x,y+.03,z,1.9,.03,1.5,'b')}}
+ for(let i=0,n=low?14:46;i<n;i++){const s=from+8+(to-from-16)*r(),d=behind+17+13*r(),[x,z]=outer.at(s,d),y=rise(x,z);if(!open_(s,d,x,z))continue;for(let k=0,m=1+floor(3*r()),o=s-.4*m;k<m;k++,o+=.86+.2*r()){const e=d+.8*(r()-.5),yaw=look(s,1.1),[u,,v]=chair(o,e,yaw);person(u,rise(u,v),v,true,yaw);if(r()<.4)carried(o+.4,e+.3)}if(!low){const c=[0x9c3b34,0x3d5a7c,0xd9d2c0,0x56704a][floor(4*r())];b.slab(paint('canvas',c),x,y+.03,z,1.9,.03,1.5,'b')}}
+ bales(stage,straw,rise);gear(stage,brought);packs(stage,bags,rise)
  // Ropes on wooden posts keep the ways up free.
  const post=paint('timber',0x5b4129),rope=paint('fibre',0xb7a377),cord=(p:readonly (readonly [number,number])[])=>{let was:P3|undefined;p.forEach(([s,d],i)=>{const [x,z]=outer.at(s,d),y=rise(x,z),h=.86+.1*r();b.pipe(post,[[x,y-.1,z],[x+.05*(r()-.5),y+h+.06,z]],.05,low?4:6,.045,true);const e:P3=[x,y+h-.08,z];if(was){const m:P3=[(was[0]+x)/2,(was[1]+e[1])/2-.16-.12*r(),(was[2]+z)/2];b.pipe(rope,[was,m,e],.016,low?3:4)}was=e;void i})}
  for(const f of flights)if(f>from+3&&f<to-3)for(const e of [-1,1])cord([0,1,2,3].map(i=>[f+e*(1.0+.2*r()),behind+.7+i*3.7]))

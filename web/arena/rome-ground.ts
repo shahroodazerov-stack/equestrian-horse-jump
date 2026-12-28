@@ -97,7 +97,7 @@ export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
  lines.push(rim)
  const all=trees(),r=rand(77),poly=(c:CanvasRenderingContext2D,p:readonly (readonly [number,number])[],close=true)=>{c.beginPath();p.forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));if(close)c.closePath()}
  const stroke=(c:CanvasRenderingContext2D,p:readonly (readonly [number,number])[],w:number)=>{c.lineWidth=w;c.lineCap=c.lineJoin='round';poly(c,p,false);c.stroke()}
- return lie(sc,{lines,box,rise,low,name:'Villa Borghese',tones:{grass:0x5e7a34,dry:0x9b9455,gravel:0xb39a80,paving:0x77746f,litter:0x8d6b48},
+ return lie(sc,{lines,box,rise,low,name:'Villa Borghese',tones:{grass:0x869448,dry:0xbeb26e,gravel:0xb39a80,paving:0x77746f,litter:0x8d6b48},
   paint:c=>{
    // Bare earth where the crowns are thick, and where people sit and walk.
    for(const p of all){const q=p.w*(p.kind==='cypress'?.8:1.15),g=c.createRadialGradient(p.x,p.z,q*.2,p.x,p.z,q*1.3),k=p.kind==='pine'?.62:p.kind==='cypress'?.75:.9;g.addColorStop(0,`rgba(0,${round(255*k)},0,${k})`);g.addColorStop(1,'rgba(0,120,0,0)');c.fillStyle=g;c.fillRect(p.x-q*1.3,p.z-q*1.3,q*2.6,q*2.6)}
@@ -111,6 +111,6 @@ export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
    // Beds of grass between the road and the lawn.
    c.fillStyle='#000';for(const b of [line(-95.5,6,-94,20,-92.6,34,-91.6,35.5,-93.2,20,-94.4,6),line(-94.2,-7,-92,-22,-86,-35.5,-83.4,-35,-88.6,-22,-92.6,-7)]){poly(c,b);c.fill()}
   },
-  shade:c=>{for(const p of all){const q=p.w*(p.kind==='cypress'?1.3:1.25),k=p.kind==='pine'?.42:.72,g=c.createRadialGradient(p.x,p.z,0,p.x,p.z,q*1.5);g.addColorStop(0,`rgba(0,0,0,${k})`);g.addColorStop(.6,`rgba(0,0,0,${k*.6})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(p.x-q*1.5,p.z-q*1.5,q*3,q*3)}}
+  shade:c=>{for(const p of all){const q=p.w*(p.kind==='cypress'?1.3:1.25),k=p.kind==='pine'?.06:.40,g=c.createRadialGradient(p.x,p.z,0,p.x,p.z,q*1.5);g.addColorStop(0,`rgba(0,0,0,${k})`);g.addColorStop(.6,`rgba(0,0,0,${k*.6})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(p.x-q*1.5,p.z-q*1.5,q*3,q*3)}}
  })
 }
