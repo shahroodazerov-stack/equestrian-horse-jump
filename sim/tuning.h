@@ -133,7 +133,7 @@ X(poiseCarried, .24f,  "share", "he carries himself on a hind leg that steps und
 X(leftFree,     .10f, "m",     "a rider a little behind costs nothing") \
 X(leftFar,      .26f,  "m",     "being left behind counts later") \
 X(landKeeps,    .80f,  "share", "who goes with him lands on a canter that goes on as it was") \
-X(eyeError,     .38f,  "m",     "the full help misses by more") \
+X(eyeError,     .115f,  "m",     "the full help misses by more") \
 X(tooDeep,      .70f,  "m",     "he puts up with a deeper spot before he adds or stops") \
 X(tooLong,      .70f,  "m",     "he goes from farther off before he adds a stride") \
 X(askPull,      .85f,  "cost",  "the aid makes him leave out a stride more readily") \

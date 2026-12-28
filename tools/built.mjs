@@ -1,6 +1,6 @@
 // Which sources each compiled engine was built from. A merge joins the sources of two people and
 // keeps the compiled file of one of them: the game then runs an engine that nobody can read.
-//   node tools/built.mjs ride34 world    notes them, and the compile scripts do it by themselves
+//   node tools/built.mjs ride35 world    notes them, and the compile scripts do it by themselves
 //   node tools/built.mjs                 says what has to be built again
 // The notes lie in sim/built.json. A finished riding is held by tests/old-rides.ts instead.
 import {createHash} from 'node:crypto'
@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url'
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),notes=join(root,'sim/built.json')
 export const engines={
  ride31:['sim/ride31.cpp','tools/compile-ride31.sh'],
- ride34:['sim/ride34.cpp','tools/compile-ride34.sh'],
+ ride35:['sim/ride35.cpp','tools/compile-ride35.sh'],
  world:['sim/world/world.cpp','tools/compile-world.sh']
 }
 // The file and everything that it includes from the repository, each one once.

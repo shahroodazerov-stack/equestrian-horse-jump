@@ -1,5 +1,5 @@
 // The riding simulation from version 22 on, wrapped for the page and for the
-// scripts. sim/ride34.cpp is the ride itself, sim/tuning.h its numbers.
+// scripts. sim/ride35.cpp is the ride itself, sim/tuning.h its numbers.
 // Version 22 is finished and lies in sim/old.
 import {hash,type Controls,type RideEvent} from '../sim'
 import {fordsOf,type Course} from '../../content/courses'
@@ -108,7 +108,7 @@ export class Core{
   settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,this.mark,this.version,...felt(t),g.grip,g.deep,o.seed??0,...pools(c)])
   if(this.version>=26){const k=o.tack??plainTack;settings.set([k.bit,k.leathers,k.spurs,k.studs],32)}
   if(this.version>=30&&o.nature)settings[36]=o.nature
-  // What his riders have taught him, from -1 to 1 each: pace, leg, hand and turn, and fifth, 0 to 1, whether he expects to be kicked. See `Taught` in sim/ride34.cpp.
+  // What his riders have taught him, from -1 to 1 each: pace, leg, hand and turn, and fifth, 0 to 1, whether he expects to be kicked. See `Taught` in sim/ride35.cpp.
   if(this.version>=34&&o.taught)settings.set(o.taught,37)
   // Where the rail stands. Only a course that was drawn for the small ring is ridden in it:
   // in an older one the fences would stand outside.
@@ -122,7 +122,7 @@ export class Core{
   }
   new Float32Array(this.mem,this.a.sim_course(),c.g.length*12).set(c.g.flatMap(g=>[...g.p,...g.d,g.w,g.h,g.l,g.k,g.num,g.part,g.alt,g.style]))
   if(this.version>=24)new Float32Array(this.mem,this.a.sim_corners(),64).fill(0).set(c.g.map(g=>g.corner??0))
-  // What he remembers of each fence with this rider, from -1 to 1, in the order of the course. See `known` in sim/ride34.cpp.
+  // What he remembers of each fence with this rider, from -1 to 1, in the order of the course. See `known` in sim/ride35.cpp.
   if(this.version>=34)new Float32Array(this.mem,this.a.sim_known(),64).fill(0).set(o.known??[])
   const steps=this.version>=25?c.steps??[]:[]
   if(steps.length){

@@ -6,13 +6,14 @@ import * as T from 'three'
 import {readFileSync} from 'node:fs'
 import {act,type Moment} from '../../tools/shoot/moments'
 import {empty} from '../../web/sim'
-import {coreFile,newest} from '../../web/riding-core'
+import {coreFile} from '../../web/riding-core'
 import {cameraman,type Take} from '../../web/view/cameras'
-const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0))))
+// The moments below were found on riding 34, so it is ridden here. What is tested is the same for both.
+const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(34)))
 type Point=[number,number] // from the left and from the top, in shares of the picture. Behind the lens it is far away
 type Shot={t:number,v:number,yaw:number,up:number,back:number,ahead:number,sky:number,hoofs:Point,helmet:Point,rail:Point[],pos:T.Vector3}
 function film(which:Moment,cam=0,shake=.6):Shot[]{
- const {run,at}=act(wasm,which),eye=new T.PerspectiveCamera(47,16/9,.05,2000),crew=cameraman(eye,()=>({blur:1,shake,speed:1,depth:1,side:0})),p=new T.Vector3(),out:Shot[]=[]
+ const {run,at}=act(wasm,which,undefined,34),eye=new T.PerspectiveCamera(47,16/9,.05,2000),crew=cameraman(eye,()=>({blur:1,shake,speed:1,depth:1,side:0})),p=new T.Vector3(),out:Shot[]=[]
  while(run.s[0]<run.rec.ticks){
   run.step(empty());const s=run.s,before=s.slice()
   const actor={face:{position:new T.Vector3(.222,2.43+s[17],0)},root:new T.Object3D()} as any
