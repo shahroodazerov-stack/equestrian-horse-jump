@@ -72,7 +72,7 @@ function material(){
  return m
 }
 export function lie(sc:T.Object3D,o:Lie){
- const [a,b]=wallSheets(),n=o.lines[0].length,p:number[]=[],i:number[]=[]
+ const [a,b]=wallSheets()??[],n=o.lines[0].length,p:number[]=[],i:number[]=[]
  for(const l of o.lines)for(const [x,z] of l)p.push(x,o.rise(x,z),z)
  for(let j=1;j<o.lines.length;j++)for(let k=0;k<n;k++){const A=(j-1)*n+k,B=(j-1)*n+(k+1)%n,C=j*n+k,D=j*n+(k+1)%n;i.push(A,D,C,A,B,D)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(i);g.computeVertexNormals()
@@ -83,7 +83,7 @@ export function lie(sc:T.Object3D,o:Lie){
  live.kinds.value?.dispose();live.open.value?.dispose()
  live.kinds.value=plan(o.box,px,'#000',o.paint);live.open.value=plan(o.box,1,'#fff',o.shade);live.frame.value.set(x0,z0,1/(x1-x0),1/(z1-z0))
  live.grass_.value.set(o.tones.grass);live.dry_.value.set(o.tones.dry);live.gravel_.value.set(o.tones.gravel);live.paving_.value.set(o.tones.paving);live.litter_.value.set(o.tones.litter)
- live.walls.value=a;live.wallsN.value=b;live.turfPic.value=scan('turf')??null;live.turfN.value=scan('turf-n')??null
+ live.walls.value=a??null;live.wallsN.value=b??null;live.turfPic.value=scan('turf')??null;live.turfN.value=scan('turf-n')??null
  const m=new T.Mesh(g,material());m.name=o.name??'Ground beside the ring';m.receiveShadow=true;m.castShadow=false;sc.add(m)
  return m
 }

@@ -35,6 +35,8 @@ export const lorries:Record<number,readonly Lot[]>={
   {wing:'panel',body:0x101d49,edge:0xd9b45a,ink:0xe2c478,name:'Banca Orsatti',mark:2,face:3,poles:[0xf4efe0,0x101d49],lay:113}]
 }
 export const lotOf=(d:Design):Lot|undefined=>{const l=lorries[d.site];return l?.[(d.num??1)-1<0?0:((d.num??1)-1)%l.length]}
+// How its poles are divided, for pole() in web/poles.ts.
+export const layOf=(d:Design)=>{const n=lotOf(d)?.lay;return n===undefined?undefined:-n}
 export const lotPole=(l:Lot,a:number,turn:boolean)=>{const k=Math.abs(a-4)+(turn?1:0),p=l.poles;return p.length>2&&!turn&&k===0?p[2]:p[k%2]}
 // Body, what is light beside it, and the edge.
 export const lotTones=(l:Lot):[number,number,number]=>[l.body,l.poles.find(c=>(c&255)+(c>>8&255)+(c>>16)>500)??0xf6f1e2,l.edge]
