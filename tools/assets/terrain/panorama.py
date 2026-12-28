@@ -181,7 +181,7 @@ def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, 
                         else: cr, cg, cb = .50 * y, .49 * y, .46 * y
                         # Whitewash, and as often as not a white terrace for a roof.
                         if lime < .1:
-                            y = .45 + .55 * y; cr, cg, cb = (.30, .22, .17) if roof and home < 8.6 else (.66 * y, .65 * y, .62 * y)
+                            v_ = (.26 + .17 * g_) * (.30 + .70 * y); cr, cg, cb = (.24, .165, .115) if roof and home < 9.4 else (v_, v_ * .985, v_ * .94)
                         k = .82 + .3 * p_
                     j = rows - 1 - row; A[j, c, 0] = cr * k; A[j, c, 1] = cg * k; A[j, c, 2] = cb * k; A[j, c, 3] = 0. if h0 < .6 and sea else 1.; M[j, c, 0] = nx; M[j, c, 1] = ny; M[j, c, 2] = nz; M[j, c, 3] = ld; row += 1
                 top = t
@@ -246,7 +246,7 @@ def render(tiles, out, name):
     st = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)); built = gaussian_filter(np.maximum(st(.10, .20, S0.mean(0)), st(.02, .10, S0[0] - S0[1])) * (1 - m0[0]) * (1 - m0[1]), 2.2).astype('f4') if lime else np.zeros((2, 2), 'f4'); built = np.clip(built * 1.7, 0, 1).astype('f4')
     if name in WHITE:
         y, x = np.mgrid[0:S0.shape[1], 0:S0.shape[2]].astype('f4'); f = s[0][1]; la, lo, R, Q = WHITE[name]; e = (x - f[0]) * f[3] - (lo - lon) * 111320 * math.cos(math.radians(lat)); n = -(y - f[1]) * f[3] - (la - lat) * 111320
-        built = (built * 0 + gaussian_filter(st(1.12, .82, np.hypot(e / R, n / Q)) * st(.07, .13, S0.mean(0)) * 1.25, 1.)).clip(0, 1).astype('f4')
+        built = (built * 0 + gaussian_filter(st(1.12, .82, np.hypot(e / R, n / Q)) * st(.06, .13, S0.mean(0)), 1.4)).clip(0, .92).astype('f4')
     G = tileable(2048, 1, 6, 8, True, .55); B = tileable(1024, 2, 24, 5, False, .6); C, T = crowns(1024, 3, 5200)
     tree = dict(calgary=15., athens=7., monaco=8.).get(name, 12.); arg = (N, nf, F, ff, *m0, s[0][1], *m1, s[1][1], S0, s[0][1], S1, s[1][1], S2, s[2][1], shade, G, C, B, T, tree)
     A, M = march(math.radians(north), 1440, 720, math.radians(-2), math.radians(30), eye, *arg, start, 78000., sea, *map(float, snow), float(site.get('clear', 0)), lime, built); high = 32 * (1 - np.argmax(A[..., 3].any(1)) / 720) - 2
