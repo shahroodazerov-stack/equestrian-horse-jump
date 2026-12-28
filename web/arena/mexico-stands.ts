@@ -30,7 +30,7 @@ export const lace=(k:Works)=>{const q=k.print.face('lace',512,160,(c,w,H)=>{
  for(let i=0;i<n*2;i++){c.fillRect(i*p/2+2,5,p/2-6,5);c.fillRect(i*p/2+2,h-10,p/2-6,5)}c.fillRect(0,15,w,3);c.fillRect(0,h-18,w,3)
  c.lineWidth=5;c.strokeStyle='#e9e8e3';for(let i=0;i<n;i++){const x=i*p,a=24,b=h-24,m=(a+b)/2;c.beginPath();c.moveTo(x+3,b);c.lineTo(x+3,a);c.lineTo(x+p-6,a);c.lineTo(x+p-6,b-3);c.lineTo(x+p*.36,b-3);c.lineTo(x+p*.36,m);c.lineTo(x+p*.60,m);c.stroke()}c.restore()}),t=(q[3]-q[1])*.2;return [q[0],q[1]+t,q[2],q[3]-t] as typeof q}
 export function gallery(k:Works,p:Gallery,dine:Dine){
- const {b,low}=k,n=p.cloth.length,long=n*bay,L=long/2,f=new Face(b,p.x,0,p.z,p.yaw),grey=[0,1,2].map(i=>paint('canvas',[stone,0x7a7f82,0x858b8d][i])),blue=paint('canvas',navy),lining=paint('canvas',0x23262e),inner=paint('canvas',0x565c66),M=paint('steel',post),A=paint('zinc',0xb9bfc3)
+ const {b,low}=k,n=p.cloth.length,long=n*bay,L=long/2,f=new Face(b,p.x,0,p.z,p.yaw),/* Cloth that lets no light through, and dull: the finish of white tents shines on a dark one like tin. */grey=[0,1,2].map(i=>paint('render',[0x767c88,0x6e7480,0x7d838e][i])),blue=paint('render',0x1c2c58),lining=paint('canvas',0x23262e),inner=paint('canvas',0x565c66),M=paint('steel',post),A=paint('steel',0x7c828a)
  const [sd,sh]=p.shade??[0,0],own=(i:number)=>p.cloth[i]==='n'?blue:grey[floor(3*lot(i,p.x,2))]
  // The height of the cloth over the depth: a quarter of an egg up to the ridge and a long fall behind it.
  const R=(d:number)=>d<p.crest?p.eave+(p.ridge-p.eave)*(1-(1-d/p.crest)**2.15):p.ridge-(p.ridge-p.back)*((d-p.crest)/(p.deep-p.crest))**1.22
@@ -47,7 +47,7 @@ export function gallery(k:Works,p:Gallery,dine:Dine){
  }
  for(const [d,y] of [[0,p.eave],[p.crest,p.ridge-.2],[p.deep-.1,p.back]] as const)b.bar(M,f.at(-L,y-.06,-d-.1),f.at(L,y-.06,-d-.1),.1,.14,false)
  // The net before it: dark, on posts of its own, a hand lower at every seam.
- if(sd){const N=paint('canvas',0x4a4957),V=(u:number,t:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6));return f.at(-L+u*long,p.eave-.12+(sh-p.eave+.12)*t-(low?0:.16*sin(PI*e)*sin(PI*min(1,t*1.1))),sd*t)};membrane(b,N,(u,v)=>V(u,1-v),low?n:n*4,low?1:4,false);membrane(b,N,(u,v)=>{const a=V(u,v);return [a[0],a[1]-.03,a[2]]},low?n:n*4,low?1:4,false)
+ if(sd){const N=paint('render',0x4a4957),V=(u:number,t:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6));return f.at(-L+u*long,p.eave-.12+(sh-p.eave+.12)*t-(low?0:.16*sin(PI*e)*sin(PI*min(1,t*1.1))),sd*t)};membrane(b,N,(u,v)=>V(u,1-v),low?n:n*4,low?1:4,false);membrane(b,N,(u,v)=>{const a=V(u,v);return [a[0],a[1]-.03,a[2]]},low?n:n*4,low?1:4,false)
   for(let i=0;i<=n;i++){const u=-L+i*bay;f.box(M,u-.09,u+.09,0,sh,sd-.18,sd,'b');b.bar(M,f.at(u,p.eave-.2,0),f.at(u,sh-.06,sd-.1),.07,.12,false);if(!low){for(const t of [.34,.67])if(i)b.pipe(M,[f.at(u-bay,p.eave-.16+(sh-p.eave)*t,sd*t),f.at(u,p.eave-.16+(sh-p.eave)*t,sd*t)],.025,4);if(i%2===0)f.box(paint('fibre',0x1b1d20),u-.14,u+.14,sh-.95,sh-.7,.02+sd,.26+sd,'')}}
   b.bar(M,f.at(-L,sh-.04,sd-.09),f.at(L,sh-.04,sd-.09),.1,.12,false)}
  // ---- the floor: a wall of navy boards, the band of cut paper as its rail, and steps of decking with tables ----

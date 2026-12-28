@@ -6,6 +6,7 @@
 #
 #   VISTA_TILES=dir python3 tools/assets/vistas/make.py rio [--look]
 from calgary import *
+from wood import wood,DOME,UMBRELLA,BROKEN,CECROPIA,PALM
 import os,subprocess
 
 AT=(-22.962835,-43.213083,69.4);FOOT=4.  # the ring, the compass bearing of its far end, how high it lies over the sea
@@ -78,7 +79,7 @@ def rock_map(X,Z,h,st,k,face):
    s=(X[j,i]*.45+.92*Z[j,i])*k;y=h[j,i]*k;f=fbm(s*.05,y*.04+X[j,i]*k*.02,4,15);l=ledges(s,y);o[j,i]=ease(.98,1.28,st[j,i]+1.0*(f-.5)+face)*(1-.9*ease(.565,.62,l+.10*(1-ease(1.0,2.4,st[j,i]))))
  return o
 @wide
-def paint3(D,X,Y,Z,g0,g1,sky,bare,A,N,k):
+def paint3(D,X,Y,Z,g0,g1,sky,bare,dry,A,N,k):
  H,W=D.shape
  for j in nb.prange(H):
   for i in range(W):
@@ -88,34 +89,43 @@ def paint3(D,X,Y,Z,g0,g1,sky,bare,A,N,k):
    # Water comes over the edge in the same places for ten thousand years.
    u=s+5*(fbm(s*.05,y*.018,2,31)-.5);r1=vn(u*.11,y*.006,32);r2=vn(u*.31,y*.012,33);r3=vn(u*.95,y*.03,34);run=.45*r1+.33*r2+.22*r3
    black=ease(.50,.72,run+.24*(f1-.5)+.10*(sky[j,i]-.6));pale=ease(.42,.22,run)
-   v=.165+.085*(f1-.5)+.07*(f2-.5)+.045*(f4-.5);r=v*1.09;g=v*.96;b=v*.83;r=mix(r,.29,.5*pale);g=mix(g,.255,.5*pale);b=mix(b,.215,.5*pale)
-   r=mix(r,.060,.72*black);g=mix(g,.056,.72*black);b=mix(b,.054,.72*black)
+   r4=vn(u*2.3,y*.05,35);v=(.30+.14*(f1-.5)+.13*(f2-.5)+.10*(f4-.5))*(.74+.52*r4);r=v*1.06;g=v*.95;b=v*.90;r=mix(r,.46,.55*pale);g=mix(g,.425,.55*pale);b=mix(b,.395,.55*pale)
+   r=mix(r,.080,.78*black);g=mix(g,.074,.78*black);b=mix(b,.076,.78*black)
    # Shells that broke away leave a step and a clean, yellower face.
    sh=.55*vn(s*.045+3,y*.016,41)+.45*vn(s*.02,y*.052,42);edge=ease(.022,.0,abs(sh-.55))*ease(.3,.6,f2);r*=1-.30*edge;g*=1-.30*edge;b*=1-.30*edge
    q=ease(.545,.575,sh);r*=1+.10*q;g*=1+.03*q;b*=1-.08*q
-   B=bare[j,i];w=1-B;r=mix(r,.026+.018*f3,w);g=mix(g,.044+.022*f3,w);b=mix(b,.017,w)
+   B=bare[j,i];w=1-B;t=dry[j,i]*ease(.30,.55,f2+.2*(f3-.5));r=mix(r,mix(.030+.020*f3,.24+.10*f4,t),w);g=mix(g,mix(.044+.022*f3,.18+.08*f4,t),w);b=mix(b,mix(.020,.075+.03*f4,t),w)
    ao=.40+.60*ease(.25,.80,sky[j,i]);A[j,i,0]=r*ao;A[j,i,1]=g*ao;A[j,i,2]=b*ao
-   N[j,i,0]=-gx+B*(1.3*(f2-.5)+.7*(r3-.5));N[j,i,1]=1.+.5*(f3-.5);N[j,i,2]=-gz+B*(1.1*(r3-.5)+.5*(f3-.5))-1.2*edge*B
-def layer_(f,W,H,az,el,far,k,gap,tall,seed,face=0.,reach=900.,near=0.):
+   N[j,i,0]=-gx+B*(1.3*(f2-.5)+.7*(r3-.5)+.9*(r4-.5));N[j,i,1]=1.+.5*(f3-.5);N[j,i,2]=-gz+B*(1.1*(r3-.5)+.5*(f3-.5))-1.2*edge*B
+def layer_(f,W,H,az,el,far,k,gap,tall,seed,face=0.,reach=900.):
  size=[tall];h=f.h;sky=open_sky(h,f.cell,reach*.5,12);sun=[shaded(h,f.cell,s,reach,.07) for s in SUNS]
  v=View(f,W,H,az,el,far,max(.6,f.cell*.5));N=np.zeros((H,W,3),np.float32);p=v.pick
- X,Z=np.meshgrid(f.x0+f.cell*np.arange(h.shape[1]),f.z0+f.cell*np.arange(h.shape[0]));st=np.hypot(blur(f.g[...,0],1.5),blur(f.g[...,1],1.5));bare=rock_map(X.astype(np.float64),Z.astype(np.float64),h,(st-.30*ease_(950,560,np.hypot(X,Z))).astype(np.float32),k,face)*(h>14)
- paint3(v.D,v.X,v.Y,v.Z,p(f.g[...,0]),p(f.g[...,1]),p(sky),p(bare),v.A,N,k);v.facing(N[...,0],N[...,1],N[...,2]);v.S[...,0]=p(sun[0]);v.S[...,1]=p(sun[1])
- share=np.clip(1.02-bare*1.6,0,1)*(h>1.5)
+ X,Z=np.meshgrid(f.x0+f.cell*np.arange(h.shape[1]),f.z0+f.cell*np.arange(h.shape[0]));st=np.hypot(blur(f.g[...,0],1.5),blur(f.g[...,1],1.5));high=ease_(-30,4,h-np.interp(Z,CREST[:,0],CREST[:,5]));wall_=(ease_(-900,-960,X)*ease_(-800,-740,Z)*ease_(-20,-90,Z)*high).astype(np.float32);bare=rock_map(X.astype(np.float64),Z.astype(np.float64),h,(st-.30*ease_(950,560,np.hypot(X,Z))-1.0*(1-wall_)).astype(np.float32),k,face)*(h>14)
+ # Outside the wall a slab ends where the wood begins.
+ bare=(bare*wall_+ease_(.45,.72,bare)*(1-wall_)).astype(np.float32)
+ paint3(v.D,v.X,v.Y,v.Z,p(f.g[...,0]),p(f.g[...,1]),p(sky),p(bare),p((ease_(430,540,h)*ease_(-880,-960,X)).astype(np.float32)),v.A,N,k);v.facing(N[...,0],N[...,1],N[...,2]);v.S[...,0]=p(sun[0]);v.S[...,1]=p(sun[1])
+ share=np.clip(1.04-bare*1.15,0,1)*(h>1.5)
  def make(x,z,u,w,r):
-  n=len(x);b=r.random(n);t=size[0]*(.55+.95*r.random(n)**1.7)*np.clip(1.3-.42*st[w,u],.42,1);g=.50+.80*r.random(n)**1.3
-  c=np.stack([(.028+.030*b)*g,(.058+.024*b)*g,(.019+.007*b)*g],1)
-  # Silver-leaved cecropias, trees in young leaf, a few in flower.
-  q=r.random(n);m=q<.022;c[m]=np.array([.115,.135,.105])*(.7+.6*r.random(m.sum()))[:,None];m=(q>.022)&(q<.075);c[m]=np.array([.070,.098,.028])*(.6+.6*r.random(m.sum()))[:,None];m=q>.997;c[m]=[.16,.10,.045]
+  n=len(x);b=r.random(n);t=size[0]*(.55+.95*r.random(n)**1.7)*np.clip(1.3-.30*st[w,u],.70,1);g=.62+.76*r.random(n)
+  # What stands together is of one kind and one age: old dark wood in the folds, light young wood where there was a farm or a fire.
+  X_=x/95.;Z_=z/95.;young=np.clip(1.7*noise_map(X_[None],Z_[None],1.,3,811)[0]-.45+.35*ease_(260,60,h[w,u]),0,1);q=r.random(n);kind=np.full(n,DOME,np.float64)
+  kind[q<.20]=UMBRELLA;kind[(q>=.20)&(q<.44)]=BROKEN;kind[(q>=.44)&(q<.47+.05*young)]=CECROPIA;kind[(q>=.52)&(q<.545)]=PALM
+  old=np.array([.052,.078,.036]);light=np.array([.120,.135,.058]);m=np.clip(young*.75+.5*(b-.5)+.12,0,1)[:,None];c=(old*(1-m)+light*m)*g[:,None]
+  # No green like the next one: some to olive, some to blue, some nearly brown.
+  c*=np.stack([.82+.42*r.random(n),.94+.12*r.random(n),.72+.62*r.random(n)],1)
+  k=kind==CECROPIA;c[k]=np.array([.23,.26,.20])*(.7+.6*r.random(k.sum()))[:,None];k=kind==PALM;c[k]=np.array([.085,.115,.045])*(.7+.6*r.random(k.sum()))[:,None]
+  q=r.random(n);k=(q<.030)&(kind<CECROPIA);c[k]=np.array([.125,.092,.060])*(.7+.6*r.random(k.sum()))[:,None];k=(q>.985)&(kind<CECROPIA);c[k]=np.array([.30,.32,.26])*(.7+.5*r.random(k.sum()))[:,None]
   # High on the rock it is scrub, low and scorched.
-  dry=ease_(500,610,h[w,u]);t=t*(1-.62*dry);c=c*(1-.6*dry[:,None])+np.array([.075,.062,.026])*(g*.6*dry)[:,None]
-  return np.column_stack([x,z,t,c,np.ones(n),.44+.30*r.random(n)+.3*dry])
+  dry=ease_(430,560,h[w,u])*ease_(-880,-960,x);t=t*(1-.62*dry);c=c*(1-.7*dry[:,None])+np.array([.190,.150,.062])*(g*.7*dry)[:,None];kind[(dry>.3)&(kind!=BROKEN)]=DOME
+  fat=np.where(kind==UMBRELLA,.42+.26*r.random(n),np.where(kind==CECROPIA,.24+.10*r.random(n),.30+.26*r.random(n)))+.25*dry
+  return np.column_stack([x,z,t*np.where(kind==UMBRELLA,1.18,1.),c,kind,fat])
  box=(f.x0+4,f.x0+f.cell*h.shape[1]-4,f.z0+4,f.z0+f.cell*h.shape[0]-4);t=grow(f,share.astype(np.float32),box,gap,make,seed)
- size[0]=tall*.36;bush=np.clip(.55-np.abs(bare-.42)*1.7,0,.5)*(h>14);q=grow(f,bush.astype(np.float32),box,gap*.5,make,seed+1);t=np.concatenate([t,q]);t=t[np.argsort(-np.hypot(t[:,0],t[:,1]))]
+ size[0]=tall*.36;bush=np.clip(.55-np.abs(bare-.42)*1.7,0,.5)*(h>14);q=grow(f,bush.astype(np.float32),box,gap*.5,make,seed+1);# Young trees and shrubs close the ground between the stems.
+ size[0]=tall*.52;u=grow(f,np.clip(1.25-bare*1.35,0,1)*(h>1.5).astype(np.float32),box,gap*.72,make,seed+2);u[:,6]=np.where(u[:,6]==PALM,PALM,DOME);u[:,7]=.62;u[:,3:6]*=.74;t=np.concatenate([t,q,u]);t=t[np.argsort(-np.hypot(t[:,0],t[:,1]))]
  d=np.hypot(t[:,0],t[:,1]);a=np.degrees(np.arctan2(t[:,0],-t[:,1]));t=t[(d>far[0])&(d<far[1])&(a>az[0])&(a<az[1])];print(len(q),'bushes',len(t),'crowns')
- d=np.hypot(t[:,0],t[:,1]);stand(v.A,v.F,v.S,v.D,t[d>=near],v.a0,v.a1,v.e0,v.e1,SUNS[0],SUNS[1],sun[0],sun[1],h,f.x0,f.z0,f.cell,1);crowns(v.A,v.F,v.S,v.D,t[d<near],v.a0,v.a1,v.e0,v.e1,sun[0],sun[1],h,f.x0,f.z0,f.cell);v.D=calm(v.D);return v
+ wood(v.A,v.F,v.S,v.D,t,v.a0,v.a1,v.e0,v.e1,sun[0],sun[1],h,f.x0,f.z0,f.cell);v.D=calm(v.D);return v
 def main(name,shrink=1):
  fetch();W=4096//shrink
  left=field(15,2850,(-2300,-20,-2150,1950),2.,7.,34.,1.,True);right=field(15,2850,(-260,2500,-2500,420),2.,7.,34.,1.);far=field(13,13500,(-12000,12000,-12000,12000),12.,16.,0,1.)
  i=np.unravel_index(left.h[:1250].argmax(),left.h[:1250].shape);print('top',left.x0+i[1]*left.cell,left.z0+i[0]*left.cell,left.h[i])
- return [layer_(far,W,160//shrink,(-180,180),(-.002,.165),(2300,11600),.30,34.,17.,29,-.05,3000.),layer_(left,W,880//shrink,(-180,0),(-.004,.624),(330,2300),.42,8.2,15.,9,near=1000.),layer_(right,W,440//shrink,(-6,100),(-.002,.236),(1080,2500),.42,8.2,14.,19,.06)]
+ return [layer_(far,W,160//shrink,(-180,180),(-.002,.165),(2300,11600),.30,34.,17.,29,-.05,3000.),layer_(left,W,880//shrink,(-180,0),(-.004,.624),(330,2300),.42,7.4,16.,9),layer_(right,W,440//shrink,(-6,100),(-.002,.236),(1080,2500),.42,7.4,15.,19,.06)]

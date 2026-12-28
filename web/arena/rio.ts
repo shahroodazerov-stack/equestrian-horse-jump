@@ -93,7 +93,7 @@ export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
  const {low,floor:f,night,sc}=s,{k,end}=works(s,23,[2048,2048]),{b}=k,g=garden(s,23),t=tour(s,k,23,'RIO DE JANEIRO','LAGOA',g),{plain,dine}=t,blue='#1c2a50',at=(x:number,z:number)=>where(f,x,z)
  // ---- the mountains, and nothing of the horizon that every other place has ----
  const far=group(s.root),old=sc.getObjectByName('Surveyed horizon');if(old)old.visible=false
- vista(far,'rio',{name:'Range beyond',low,sun,murk:2.2,k:4.6,mist:.8,damp:160,only:[0]});vista(far,'rio',{name:'Corcovado',low,sun,murk:2.2,k:1.35,mist:1.0,damp:90,only:[1]});vista(far,'rio',{name:'Cantagalo',low,sun,murk:2.2,k:1.45,mist:1.0,damp:90,only:[2]});redeemer(far,low,night);yield
+ vista(far,'rio',{name:'Range beyond',low,sun,murk:2.2,k:4.6,mist:.8,damp:160,only:[0]});vista(far,'rio',{name:'Corcovado',low,sun,murk:2.2,k:1.35,mist:1.0,damp:90,tint:[1.75,1.7,1.6],only:[1]});vista(far,'rio',{name:'Cantagalo',low,sun,murk:2.2,k:1.45,mist:1.0,damp:90,tint:[1.6,1.55,1.45],only:[2]});redeemer(far,low,night);yield
  // ---- the ground: lawn before the house and in the garden at the far end, gravel and paving between, the sand of the other ring ----
  const grass=turfed('guanabara',{wild:.14,mown:0}),S=paint('stone',0x8d8273),A=paint('concrete',0x5d5b57)
  const earth=paint('stone',0x8d7a66),Y=terrace,bank=(line:readonly P2[])=>{for(let i=1;i<line.length;i++){const [p,q]=[line[i-1],line[i]];b.quad(earth,[p[0],-.05,p[1]],[q[0],-.05,q[1]],[q[0]-.25,Y+.02,q[1]],[p[0]-.25,Y+.02,p[1]])}}
