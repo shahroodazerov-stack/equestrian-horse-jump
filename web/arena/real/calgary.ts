@@ -32,7 +32,7 @@ import type {Built,Stage} from './stage'
 import {stadiumRoof} from './stadium-roof'
 import {stamp,works,type At,type Works} from './works'
 const {sin,cos,PI,min,max,round,abs,hypot,atan2,floor}=Math
-const green=0x0d4a36,dark=0x23292b,tile=[0x8d5140,0x965a46,0x834a3a],metal=0x8f473a,beige=0xc9b795,brick=0x84553f,plaster=0xe6e2d6,beam=0x35261f
+const green=0x0d4a36,dark=0x23292b,tile=[0xb06a55,0xba745d,0xa6614e],metal=0x9c5345,beige=0xc9b795,brick=0x84553f,plaster=0xe6e2d6,beam=0x35261f
 const S=(name:string,paper:string,ink:string,face:0|1|2|3=0):Sponsor=>({name,paper,ink,face})
 // Who has booked the boards. All invented; colours and places are those of the show in September.
 const house=S('ARNSBECK','#0f4a33','#dcc77e',1),rail=S('STRATHLINE','#f2f2ef','#c0202b',2),gas=S('HOLLET','#1b4f9c','#ffffff',2),air=S('Foothill Air','#1a8f86','#ffffff',0),trust=S('MIDNAPORE TRUST','#14294a','#f3f4f4',1),feed=S('Sheep River Feeds','#e7b92f','#2b2a26',2),drill=S('DE WINTON DRILLING','#f2f2ef','#1f5a40',2),tools=S('TURNER VALLEY TOOL','#d9621f','#ffffff',2),elk=S('Elkana Homes','#f2f2ef','#2d3b45',1)
@@ -403,6 +403,8 @@ function* raise(s:Stage):Generator<undefined,{screens:NonNullable<Built['screens
 const trunks:Corner[]=[[-27.6,-38.2],[-21.8,-37.4],[-24.4,-32.2],[-28.2,-17.2],[-23.0,-18.6],[-25.4,-11.8]]
 const tree=(x:number,z:number,h:number,i:number,w=.62,name?:string):Plant=>({kind:'olive',x,y:0,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:.86+.16*abs(sin(i*4.1)),...(name??i%6?{name:name??['poplar0+','poplar2+','birch1+','poplar1+','maple2+'][i%5]}:{})})
 const trees:Plant[]=([...trunks.map(([x,z],i)=>{const h=[19.6,20.6,18.2,19.8,18.6,17.4][i];/* Their lowest boughs hang down to where a rider ducks. */return {...tree(x,z,h,i,.74,['poplar0+','poplar1+','poplar2+','poplar1+','poplar0+','poplar2+'][i]),y:-.13*h}}),
+ // Shoots stand round the foot of an old cottonwood. They fill it with leaves from the height of a man upwards.
+ ...trunks.flatMap(([x,z],i)=>[0,1].map(k=>{const a=i*2.1+k*2.7,h=9.4+1.6*sin(i*3.1+k*2);return {...tree(x+1.7*cos(a),z+1.7*sin(a),h,i*2+k+7,.86,['poplar1+','poplar2+','poplar0+'][(i+k)%3]),y:-.21*h}})),
  // Behind the grandstand and the clubhouses grows a belt of them, with spruces between.
  ...Array.from({length:22},(_,i)=>tree(97+6*sin(i*3.1)+(i%3)*5,-112+i*5.4,17+5*abs(sin(i*2.3)),i+10)),...Array.from({length:14},(_,i)=>tree(44+i*3.6+3*sin(i*2.2),-138+4*sin(i*1.7),14+5*abs(sin(i*1.9)),i+40)),...Array.from({length:32},(_,i)=>tree(20+i*2.2+2*sin(i*1.3),80+6*sin(i*2.9)-i*1.75+(i%2)*7,18+6*abs(sin(i*2.1)),i+60)),...Array.from({length:17},(_,i)=>tree(-46+i*4.1,86+6*sin(i*2.3),17+6*abs(sin(i*1.9)),i+100)),
  ...Array.from({length:9},(_,i)=>tree(-15+i*2.4+2*sin(i*2),-146-5*abs(sin(i*2.4)),9+5*abs(sin(i*1.7)),i+80)),...[[-14,-128],[-9.5,-137],[2,-130],[1.6,-141]].map(([x,z],i):Plant=>({kind:'pine',x,y:0,z,w:4.2,h:8.5+2.4*sin(i*2),yaw:i,tint:.9}))] as Plant[]).map(p=>({...p,x:-p.x,z:across-p.z,yaw:(p.yaw??0)+PI}))

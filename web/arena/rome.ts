@@ -101,7 +101,9 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
    s+=r()<.3?.5+1.1*r():.12
   }
  }
- for(const [x,z,yaw,q] of bales)if(!low||q<.5){const f=new Face(b,x,rise(x,z),z,yaw),k=.86+.24*q;b.hue=[k,k,k];f.box(straw[floor(q*3)],-.48,.48,-.06,.37,-.22,.24);b.hue=undefined}
+ for(const [x,z,yaw,q] of bales)if(!low||q<.5){const f=new Face(b,x,rise(x,z),z,yaw),k=.86+.24*q;b.hue=[k,k,k];f.box(straw[floor(q*3)],-.48,.48,-.06,.37,-.22,.24);b.hue=undefined
+  // Over every other one lies the end of a cream cloth, a little askew, against the prick of the straw.
+  if(!low){const twine=paint('fibre',0x5d4a2c);for(const u of [-.17,.19])f.box(twine,u,u+.014,-.02,.376,-.226,.246,'b');if(q*7%1<.52){const c=paint('canvas',0xe9e2cf),e=.05*(q*13%1);f.box(c,-.44+e,.52,.368,.392,-.235,.255);f.box(c,-.44+e,.52,.20-.08*(q*5%1),.375,.250,.258,'b');f.box(c,-.44+e,.52,.27,.375,-.240,-.232,'b')}}}
  // At the top they stand three and four deep, thinner towards the road.
  for(let i=0,n=low?170:640;i<n;i++){const s=from+(to-from)*r(),d=behind+12.4+(r()<.66?3.2*r():3.2+13*r()*r()),[x,z]=outer.at(s,d);if(r()>banked(s)||!open_(s,d,x,z))continue;person(x,rise(x,z),z,false,look(s,r()<.85?.8:4))}
  for(let i=0,n=low?14:46;i<n;i++){const s=from+8+(to-from-16)*r(),d=behind+17+13*r(),[x,z]=outer.at(s,d),y=rise(x,z);if(!open_(s,d,x,z))continue;for(let k=0,m=1+floor(3*r());k<m;k++)person(x+(r()-.5)*1.8,y-.36,z+(r()-.5)*1.8,true,look(s,1.2));if(!low){const c=[0x9c3b34,0x3d5a7c,0xd9d2c0,0x56704a][floor(4*r())];b.slab(paint('canvas',c),x,y+.03,z,1.9,.03,1.5,'b')}}

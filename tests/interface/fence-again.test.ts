@@ -88,10 +88,10 @@ for(const [c,horse,skill,seed] of [[gp(3,0),1,skills.good,3],[gp(9,2),2,skills.n
 }
 // What it says to do about a distance helps: ridden from six strides out, for as
 // many strides as it says. These rounds were not used to find the figures in
-// `mend`. Over these 16 rounds it was 34 of 45. The limit is a floor for later.
+// `mend`. Over these 28 rounds, on the courses that are built today, it was 51 of 70. The limit is a floor for later.
 {
  let n=0,nearer=0,was=0,is=0
- for(const [site,seed] of [[0,301],[3,302],[7,304],[9,305],[14,307],[16,308],[5,309],[6,310],[11,311],[13,312],[15,313],[18,314],[19,315],[20,316],[22,317],[25,318]]){
+ for(const [site,seed] of [[0,301],[3,302],[7,304],[9,305],[14,307],[16,308],[5,309],[6,310],[11,311],[13,312],[15,313],[18,314],[19,315],[20,316],[22,317],[25,318],[1,319],[2,320],[4,321],[8,322],[10,323],[12,324],[17,325],[21,326],[23,327],[24,328],[26,329],[27,330]]){
   const c=gp(site,0),ride=ridden(c,site%6,skills.good,seed,1).finish()
   for(const [k,j] of round(ride).entries()){
    if(j.off===undefined||Math.abs(j.off)<.12||c.g[j.index].part>1)continue

@@ -175,7 +175,7 @@ function loaf(k:Work){
  const seam=(q:number)=>{const e=q-floor(q);return min(e,1-e)*2},full=(q:number)=>sin(PI/2*min(1,seam(q)*1.6))**.7,arch=(t:number)=>13*sin(PI*min(1,max(0,t)))**.82
  const os:number[]=[];for(let i=0;i<=(low?7:27);i++)os.push(-D*(.5-.5*cos(PI*i/(low?7:27))))
  const us:number[]=[];for(let i=0;i<bays;i++)for(const q of low?[0,.5]:[0,.05,.2,.5,.8,.95])us.push(-L+w*(i+q));us.push(L)
- const along=(o:number)=>Math.acos(1+2*o/D)/PI*rows
+ const along=(o:number)=>Math.acos(min(1,max(-1,1+2*o/D)))/PI*rows
  skin(k,f,{us,os,h:(u,o)=>arch(-o/D)*(.955+.045*full((u+L)/w)*(.55+.45*full(along(o)))),cloth:C,inner:C,
   tone:(u,o)=>(.80+.20*full((u+L)/w))*(.90+.10*full(along(o)))*(.93+.07*lot([floor((u+L)/w+.001),floor(along(o)),357]))*(.84+.16*min(1,arch(-o/D)/4))})
  // Both ends are upright: the same cloth in strips of five metres, one seam across.
