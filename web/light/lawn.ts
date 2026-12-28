@@ -23,16 +23,16 @@ const row=(sun:number,shade=1.1,red=1):Lawn=>({toward:[.50*sun*red,.50*sun,.60*s
 // the lens closes a little.
 // Under a high sun every level thing gets half as much light again as under one of thirty degrees: Aachen and Calgary give way to that.
 export const lawns:Record<string,Lawn>={
- aachen:row(1.30,1.15,1.14),
- calgary:row(1.25,1.1,1.28),
- stgallen:row(1.12,1.1,1.22),
- hamburg:row(1.05,1.5,1.21),
+ aachen:row(1.24,3.5,1.14),
+ calgary:row(1.20,3.5,1.28),
+ stgallen:row(1.08,3.5,1.22),
+ hamburg:row(1.0,4.0,1.21),
  labaule:row(1),
  mexico:row(1.2,1.15,1.05),
  cascais:row(1.14,1.1,1.05),
  vejer:{toward:[.92,.97,1.05],away:[1.42,1.45,1.55],shade:1.1,tips:.70},
- dublin:row(1.18,1.15,.98),
- hickstead:row(1.25,1.1,1.25),
+ dublin:row(1.13,3.5,1.0),
+ hickstead:row(1.20,3.0,1.25),
  falsterbo:row(1)
 }
 export const between=(a:number)=>{const t=Math.min(1,Math.max(0,(a+.9)/1.6));return t*t*(3-2*t)}
