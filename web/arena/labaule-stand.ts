@@ -22,6 +22,8 @@ const white=()=>paint('fibre',WHITE),tube=()=>paint('fibre',0xf0f0ec)
 const flights=[16.75,33.3,40.2,49.95,66.15,82.55] as const
 const high=[[2.9,-1],[19.1,-1],[37.8,1],[47.6,1],[63.8,1],[80.2,1],[96.7,1]] as const
 const low_=[[15.1,-1],[30.9,-1],[51.9,1],[67.5,1],[84.2,1]] as const
+// The breeze of a morning in June, off the marsh and out to the sea, for all flags of the ring.
+export const WIND=-.6
 export function big(stage:Stage,cloth:Cloths){
  const mid=(stand.z0+stand.z1)/2,half=(stand.z1-stand.z0)/2,t=new Tiers(stage,{x:stand.x,z:mid,yaw:-PI/2},17),{b,low,r}=t,{rows,tread,rise,y:Y}=stand
  const X=(u:number)=>u-half,at=(j:number)=>Y+rise*j,top=at(rows-1),back=-rows*tread,w=white(),floor_=paint('concrete',0xb9b5ab),grey=paint('concrete',0xc9c7c1),deep=paint('render',0x191a1b),tint=(k:number)=>{k*=1.32;b.hue=[k,k*.998,k*.985]}
@@ -152,5 +154,7 @@ export function far(stage:Stage,cloth:Cloths,print:Print,world:Body){
  for(let i=0;i<(low?14:66);i++)t.person(-half+2*half*r(),0,1.0+2.3*r(),false)
  t.end((x,y,z)=>z<back-1.2&&y>D?.8:1)
  // Flags of the nations on white poles, in front of the tents.
- const at:P3[]=[];for(let i=0;i<12;i++)at.push([east.x0+3.4+(2*half-6)*i/11+.4*(r()-.5),D-.1,east.z+back-.62]);flagpoles(world,print,at,{...look,h:7.6,w:1.9,turn:.35,force:.78,flown:stage.flown,first:2})
+ const at:P3[]=[];for(let i=0;i<12;i++)at.push([east.x0+3.4+(2*half-6)*i/11+.4*(r()-.5),D-.1,east.z+back-.62]);flagpoles(world,print,at,{...look,h:7.6,w:1.9,turn:WIND,force:.62,flown:stage.flown,first:2})
+ // Three more at the corner, where the two stands leave the way in to the trees.
+ flagpoles(world,print,[[45.4,0,-71],[46.9,0,-71.6],[52.6,0,-66]],{...look,h:8.5,w:1.9,turn:WIND,force:.62,flown:stage.flown,teams:['GRE','USA','COL']})
 }

@@ -70,5 +70,10 @@ const art:Record<string,(c:Pen,w:number,h:number)=>void>={
  ramp:(c,w,h)=>{box(c,0,0,w,h,'#eef0f0');box(c,w*.08,h*.08,w*.84,h*.84,'#2a5c9e');c.fillStyle='#f2f4f4';c.beginPath();c.moveTo(w*.2,h*.74);c.lineTo(w*.8,h*.74);c.lineTo(w*.8,h*.34);c.closePath();c.fill()},
  letters:(c,w,h)=>{box(c,0,0,w,h,'#f7f7f4');town(c,w*.20,h*.70,h*.24,blue,.18);stars(c,w*.40,h*.86,h*.045,blue,5,4)}
 }
+// What the flags along the canal carry, each on a cloth of 60 by 40.
+export const onFlags:Record<string,(c:Pen)=>void>={
+ town:c=>{box(c,0,0,60,40,'#f7f7f4');town(c,7,24,5.4,blue,.18);stars(c,22,32,1.5,blue,5,4)},sea:c=>{box(c,0,0,60,40,blue);town(c,7,25,5.4,white,.18)},
+ show:c=>{box(c,0,0,60,40,'#8fc4ad');shield(c,30,17,27,white,green);word(c,'LA BAULE',30,37,3.2,white,.12,'center')},plain:c=>{box(c,0,0,60,40,'#f4f4f0');shield(c,30,19,26,'#f4f4f0',blue)}
+}
 void floor;void max;void min
 export class Cloths extends Sheet{constructor(low:boolean){super({wide:W,high:H,at,art},low)}}

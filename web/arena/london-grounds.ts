@@ -3,11 +3,12 @@
 // picture from the air of that very week and set right by photograph 0477 (arenas/real/london/venue.md).
 import * as T from 'three'
 import type {Corner} from '../../content/small'
-import {M} from './fences-craft'
+import {M,type P3} from './fences-craft'
 import {Face} from './joinery'
 import {lot} from './lived'
 import {statue} from './masonry'
 import type {Work} from './parts'
+import {coat} from './planters'
 import {laid} from './real/edge'
 import {garden} from './real/hedge'
 import {slabs} from './real/yard'
@@ -29,6 +30,8 @@ export function floors(s:Stage,k:Work){
  // Hoggin, the binding gravel of the parks of London, on both sides of the hedge, and all round the ring under the tents.
  const G={kind:'gravel' as const,tone:0xc8b494,strewn:0x94866c,cover:.10}
  laid(s,G,[box(32.2,50.7,west,east),box(ring.x-.02,24.5,ring.z0,ring.z1),box(-127,24.5,west,ring.z0),box(-127,24.5,ring.z1,east),box(-127,-ring.x+.02,ring.z0,ring.z1)],0)
+ // Chips of bark and wood along the seats of the public, trodden out to the carpet.
+ laid(s,{kind:'gravel',tone:0xdcb784,strewn:0xb08a55,cover:.42},[box(-25,24.5,-23.4,-19.05)],.006)
  // The broad way up to the court, the three walks across it and the two at the sides.
  laid(s,G,[box(50.7,69.6,path.z0,path.z1),box(66.9,69.6,west,path.z0),box(66.9,69.6,path.z1,east),box(50.7,66.9,-69,-63),box(50.7,66.9,104.8,110.4)],.02)
  laid(s,G,[box(72.4,93,path.z0,path.z1),box(89.6,93,west,path.z0),box(89.6,93,path.z1,east),box(72.4,89.6,-69,-63),box(72.4,89.6,104.8,110.4)],.57)
@@ -77,10 +80,11 @@ export function planting(s:Stage){
  const g=garden(s.site,s.low,61),far=garden(s.site,true,62),Z=[-104,-88,-72.5,-57.5,-32.5,-12.5,14.0,29.5,57.5,76.5,92,101.5,115.5,133]
  // Yew, breast high and as old as the lawns: the shears have been over it in July.
  for(const [a,c] of [[west,path.z0-.4],[path.z1+.4,east]] as const)far.bank([[47.7,a,0,2.0,1.72],[47.75,a+(c-a)*.33,0,2.1,1.80],[47.65,a+(c-a)*.7,0,2.05,1.70],[47.7,c,0,2.0,1.76]],{loose:.12,gap:2.1})
- // Square heads of hornbeam on short stems, lighter than the yew and never quite the same size.
- for(const [i,z] of Z.entries()){const w=2.25+.3*lot([i,3,z]),h=2.35+.4*lot([z,i,4]);g.hedge([47.7-w/2,z],[47.7+w/2,z],w,h,{y:1.72,tint:0xf2ff8c,lit:1.55,heart:0x6f8a34,piece:9});
-  // Six weeks of new shoots stand out of the cut.
-  g.dyed(0xf2ff8c,()=>{const r=g.l.r;for(let j=0,m=s.low?30:Math.abs(z-21.8)<24?420:110;j<m;j++){const a=r()*3|0,p=r()-.5,q=r()-.5,o:[number,number,number]=a===0?[p,.5,q]:a===1?[p,q,r()<.5?-.5:.5]:[r()<.5?-.5:.5,q,p];g.l.twig('bayT',47.7+o[0]*w,1.72+h*(.5+o[1]),z+o[2]*w,[o[0]+(r()-.5)*.5,.5+r()*.5,o[2]+(r()-.5)*.5],.26+.30*r(),r()*9,{ao:.62+.42*r(),sway:.2})}},1.9);g.k.turn(boughs(),[[.09,0],[.07,1.9]],47.7,0,z,{n:7})}
+ // Heads of hornbeam on bare stems. They are clipped square, but nobody has laid a string for years: round at the edges, wider above
+ // the middle, a different belly on each, and six weeks of shoots over the top.
+ for(const [i,z] of Z.entries()){const near=Math.abs(z-21.8)<24,q=(n:number)=>lot([i,n,z]),w=1.12+.16*q(3),d=1.12+.16*q(5),h=1.22+.20*q(4),y=1.62+h,on=(a:number,c:number)=>{const t=2*PI*a,v=1-2*c,o=Math.sqrt(max(0,1-v*v)),D=[o*cos(t),v,o*sin(t)],e=(D[0]**4+D[1]**4+D[2]**4)**-.25,bump=1+.055*sin(D[0]*4+q(6)*9)*cos(D[2]*5+q(7)*9)+.035*sin(D[1]*7+t*2+q(8)*6),f=e*bump,W=(.93+.09*D[1]*e);const l=max(.01,Math.hypot(D[0]**3/w,D[1]**3/h,D[2]**3/d));return {p:[47.7+D[0]*f*w*W,y+D[1]*f*h,z+D[2]*f*d*W] as P3,n:[D[0]**3/w/l,D[1]**3/h/l,D[2]**3/d/l] as P3}}
+  g.k.skin(M('hedge',0x46602a,{rough:.9,wear:0}),near&&!s.low?18:9,near&&!s.low?12:6,(u,v)=>{const {p,n}=on(u,.002+.996*v);return [p[0]-.05*n[0],p[1]-.05*n[1],p[2]-.05*n[2]]})
+  g.dyed(0xdfe69a,()=>{coat(g.g,8.2*w*d+8*w*h,s.low?.30:near?.125:.22,on,s.low?.7:near?.95:.8);const r=g.l.r;for(let j=0,m=s.low?20:near?260:70;j<m;j++){const a=r(),{p,n}=on(a,r()<.55?.02+.22*r():.25+.7*r());g.l.twig('bayT',p[0],p[1],p[2],[n[0]+(r()-.5)*.8,n[1]*.6+.35+r()*.5,n[2]+(r()-.5)*.8],.14+.20*r(),r()*9,{ao:.60+.42*r(),sway:.2})}},1.32);g.k.turn(boughs(),[[.10,0],[.075,.5],[.065,1.75]],47.7,0,z,{n:7})}
  // Cones of yew at both ends of every lawn, either side of the way.
  for(const [x,y] of [[52.6,.0],[65.4,0],[74.4,.56],[87.8,.56],[97.2,1.22],[107.2,1.42],[119.6,1.5]] as const)for(const z of [path.z0-1.9,path.z1+1.9]){const h=1.75+.35*lot([x,z,1]);(x<60?g:far).cone(x,z,.62+.08*lot([x,z,2]),h,{y,tint:0x9fae93})}
  for(const [x,z,y] of [[74.4,-60.4,.56],[87.8,-60.4,.56],[74.4,102,.56],[87.8,102,.56],[52.6,-60.4,0],[65.4,-60.4,0],[52.6,102,0]] as const)far.cone(x,z,.64,1.9,{y,tint:0x9fae93})

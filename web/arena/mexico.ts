@@ -33,7 +33,7 @@ function kiosk(k:Works,x:number,z:number){
   // Boards up the slope, each lapped over the one below it.
   const n=low?1:10,f=(t:number,r:number,y:number):P3=>{const a=at(i,r,y),c=at(i+1,r,y);return [a[0]+(c[0]-a[0])*t,y,a[2]+(c[2]-a[2])*t]};for(let j=0;j<n;j++){const lap=low?0:1,r0=2.2-1.75*j/n+.028*lap,y0=2.26+.62*j/n+.020*lap,r1=2.2-1.75*(j+1)/n,y1=2.26+.62*(j+1)/n;b.leaf(R[(i*2+j*j)%3],f(0,r0,y0),f(1,r0,y0),f(1,r1,y1),f(0,r1,y1));if(!low)b.leaf(T,f(0,r0,y0-.022),f(1,r0,y0-.022),f(1,r0,y0),f(0,r0,y0))}
   b.leaf(T,at(i,.40,2.84),at(i+1,.40,2.84),at(i+1,.40,2.99),at(i,.40,2.99));b.tri(R[i%3],at(i,.62,2.97),at(i+1,.62,2.97),[x,3.22,z]);b.tri(T,at(i+1,.62,2.96),at(i,.62,2.96),[x,3.18,z])}
- b.turn(paint('timber',0x86592f),x,z,[[0,.12],[1.72,.12]],8);k.person(x+.4,.12,z-.5,false,.6);k.person(x-.6,.12,z+.3,false,3.4)
+ b.turn(paint('timber',0x86592f),x,z,[[1.72,.12],[0,.12]],8);k.person(x+.4,.12,z-.5,false,.6);k.person(x-.6,.12,z+.3,false,3.4)
 }
 // Hotels that polanco.ts builds itself, and houses that no picture shows.
 const built=[[232,-281],[186,-270],[369,-305],[277,-276],[279,-18]] as const

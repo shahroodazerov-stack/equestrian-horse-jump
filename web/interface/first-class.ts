@@ -40,8 +40,8 @@ export function others(level:number,mine?:number,season=75220){
 }
 // The jump-off of a Grand Prix is built to its height, over fences of the round before.
 export function jumpOffOf(c:Course):Course{
- const {site,mount,sand}=c.circuit!,tall=/h(\d{3})$/.exec(c.id),[grand,sprint]=coursesAt(site)
- const own=c.id.startsWith('night')?nightAt(site):c.id===grand.id&&shortened(grand)?grand:undefined
+ const {site,mount,sand}=c.circuit!,tall=/h(\d{3})x?$/.exec(c.id),[grand,sprint]=coursesAt(site)
+ const own=c.id.startsWith('night')?nightAt(site):c.id.replace(/h\d{3}x?$/,'')===grand.id&&shortened(grand)?grand:undefined
  const off=own?raised(cut(own),tall?+tall[1]:heightOf(own)):tall?raised(sprint,+tall[1]):sprint
  return visit(off,site,mount,sand,hourOf(c.circuit!),false,c.conditions)
 }

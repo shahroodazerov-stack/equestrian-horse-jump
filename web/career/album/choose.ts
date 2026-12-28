@@ -81,9 +81,9 @@ const front=(prints:readonly Print[],used:readonly Leaf[])=>best(prints.filter(p
 export function yearLeaves(m:Memory,season:number,prints:readonly Print[]):Leaf[]{
  const from=season*52,to=from+51,rode=rounds(m,{from,to}).filter(r=>r.h>0&&horse(m,r.h));if(!rode.length)return []
  const end=last(rode),fin=resultOf(m,end),lastOne:Day={k:'day',key:'last',at:end.at,z:99,h:end.h,place:end.place,round:end,...(fin?{result:fin}:{})}
- // A horse that came or was lame has a page only if there is a picture of it.
+ // A horse that came or was lame has a page only if there is a picture of it, and the year ends with its last fence.
  const mine=prints.filter(p=>p.season===season),seen=(d:Day)=>!['bought','came','hurt'].includes(d.key)||mine.some(p=>p.h===d.h)
- const list=laid(chosen(days(m,from,to).filter(d=>seen(d)&&(d.key!=='first'||seasonOf(rounds(m)[0].at)===season)),[lastOne]).map(({z,...d})=>d),mine),cover=front(mine,list),where=cover?.place??rode.find(r=>!list.some(d=>d.place===r.place))?.place??rode[0].place
+ const list=laid(chosen(days(m,from,to).filter(d=>seen(d)&&d.at<=end.at&&(d.key!=='first'||seasonOf(rounds(m)[0].at)===season)),[lastOne]).map(({z,...d})=>d),mine),cover=front(mine,list),where=cover?.place??rode.find(r=>!list.some(d=>d.place===r.place))?.place??rode[0].place
  // Without a print the front shows a place that no other page shows.
  return [{k:'cover',key:'cover',at:from,place:where,...(cover?{print:cover}:{})},...list,{k:'sum',key:'sum',at:to}]
 }
