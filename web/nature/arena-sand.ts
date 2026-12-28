@@ -511,7 +511,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    // is brought back to size.
    vec4 calm_=textureLod(sandTile,vec2(.5),12.),f=textureGrad(sandTile,turn_*at_+lies_,gx_,gy_);
    if(other){f.xy-=.5;f.xy=vec2(.2588*f.x+.9659*f.y,.2588*f.y-.9659*f.x)+.5;}
-   float far_=clamp(log2(max(thin,max(ax_,ay_)*.35*(${near?'1.-stand_':'1.'}))/${n(tile_/2048,5)}),0.,6.),gain=1.+.26*far_,deep_=1.+${many?'.75':'.4'}*far_;
+   float far_=clamp(log2(max(thin,max(ax_,ay_)*.35*(${near?'1.-stand_':'1.'}))/${n(tile_/2048,5)}),0.,6.),gain=1.+.26*far_,deep_=1.+${many?'.38':'.4'}*far_;
    groundSlope=(f.xy-.5)*1.95*gain*much;
    vec2 pits=clamp(calm_.zw+(f.zw-calm_.zw)*deep_,0.,1.);groundCavity=mix(1.,pits.x,min(1.,much*${many?'1.9':'1.25'}));${many?`// A lump ends where it ends, also where a point of the tile is larger than one of the picture.
    float thrown_=1.-pits.y;${near?'thrown_=mix(thrown_,smoothstep(.22,.55,thrown_)*(.45+.55*thrown_),stand_);':''}thrown_*=min(1.,much*1.8);`:'sandShade=mix(1.,pits.y,min(1.,much*1.1));'}

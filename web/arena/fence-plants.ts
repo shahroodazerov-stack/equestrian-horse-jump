@@ -194,8 +194,9 @@ const shrubs:Partial<Record<Shrub,(g:G,y:number,d:readonly T.Color[])=>void>>={
  grass:({l,r},y)=>{for(let i=0;i<18;i++)l.tuft(i%3?'dune':'sedge',.11*cos(i*2.4)*(i/18+.2),y,.11*sin(i*2.4)*(i/18+.2),.46+.1*r(),.52*(.8+.35*r()),3,{pitch:.12,tint:[C(1,.95,.84),C(.92,.92,.80),C(1.05,.96,.82)][i%3]})}
 }
 // A house fern as they hang and stand in every hall: a hundred narrow fronds from one crown, the young ones upright in the
-// middle, the old ones over the rim of the pot, all of them bent down by their own weight. `s` is half its width.
-export const fern=(l:Leaves,r:()=>number,y:number,s:number,n:number,x=0,z=0)=>{for(let i=0;i<n;i++){const t=(i+.5)/n,a=i*2.39996+.6*r(),q=.035+.05*t*r(),long=s*(.80+.45*r())*(1.12-.18*t),old=r();tone.copy(green[floor(r()*3)]).multiplyScalar(.48+.30*r()+.18*(1-t));if(old>.94)tone.lerp(over,.5);l.frond('fern',x+q*sin(a),y,z+q*cos(a),long*1.18,long*(.15+.05*r()),a+.3*(r()-.5),1.52-1.36*t+.16*(r()-.5),1.75+.55*r()-.35*t,{ao:.40+.55*(1-t)*(.75+.25*r()),sway:.35,tint:tone.clone()})}}
+// middle, the old ones over the rim of the pot, all of them bent down by their own weight. `s` is half its width, `dark`
+// how deep its green is: under lamps that hang over white sand it takes half of what it has in the sun.
+export const fern=(l:Leaves,r:()=>number,y:number,s:number,n:number,x=0,z=0,dark:readonly [number,number,number]=[1,1,1],wide=1)=>{for(let i=0;i<n;i++){const t=(i+.5)/n,a=i*2.39996+.6*r(),q=.035+.05*t*r(),long=s*(.80+.45*r())*(1.12-.18*t),old=r();tone.copy(green[floor(r()*3)]).multiplyScalar(.48+.30*r()+.18*(1-t));tone.r*=dark[0];tone.g*=dark[1];tone.b*=dark[2];if(old>.94)tone.lerp(over,.5);l.frond('fern',x+q*sin(a),y,z+q*cos(a),long*1.18,long*(.15+.05*r())*wide,a+.3*(r()-.5),1.52-1.36*t+.16*(r()-.5),1.75+.55*r()-.35*t,{ao:.40+.55*(1-t)*(.75+.25*r()),sway:.35,tint:tone.clone()})}}
 const fillers:Record<Filler,(g:G)=>void>={
  fern:({l,r,k})=>{k.ball(inside,0,.06,0,[.13,.13,.13],7);fern(l,r,.06,.36,96)},
  hosta:({l,r,k})=>{k.ball(inside,0,.02,0,[.12,.08,.12],7);for(let i=0;i<30;i++)l.folded('hosta',.03*sin(i*2.4),.01,.03*cos(i*2.4),i*2.4+r()*.4,1.25-1.0*i/30,.30*(.75+.4*r()),.17*(.75+.4*r()),1.3,.42,{ao:.95-.45*i/30,tint:green[floor(r()*2)],dull:-.08})},

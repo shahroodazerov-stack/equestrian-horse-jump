@@ -77,7 +77,7 @@ function tray(k:Craft,w:number,deep:number){
 // sees the pot: the old fronds hang over its rim down to the sand.
 const leaf=[new T.Color(.54,.49,.45),new T.Color(.34,.35,.35),new T.Color(.72,.61,.46),new T.Color(.44,.43,.43)],milk=[new T.Color(1.32,1.31,1.27),new T.Color(1.26,1.27,1.18)]
 function fern(k:Craft,l:Leaves,x:number,z:number,s:number){
- const r=l.r;houseFern(l,r,.13*s,(.46+.08*r())*s,l.low?36:150,x,z)
+ const r=l.r;houseFern(l,r,.13*s,(.46+.08*r())*s,l.low?40:210,x,z,[.58,.60,1.15],l.low?1.1:.72)
  k.turn(M('clay',0x1a1b1c,{rough:.62}),[[.105*s,0],[.135*s,.13*s],[.128*s,.145*s],[.09*s,.12*s]],x,0,z,{n:l.low?6:10})
 }
 // White hydrangeas in one pot: a cushion of heads that touch, a few dark leaves between them.
@@ -122,10 +122,11 @@ export function gearParts(d:Design,g:{w:number,l:number},low:boolean):Part[]{
   }
   if(set.green&&!d.bare){
    // At the outer foot, a little before or behind it, never where he takes off.
-   const r=front.l.r,u=w+W+.30,z=(r()-.5)*.24-(g.l?g.l*.4:0),rich_=side*(d.make%2?1:-1)>0,n=rich_?3:r()<.55?2:1
-   for(let i=0;i<n;i++)fern(front.k,front.l,side*(u+(i===1?.42:i===2?.20:0)+.10*r()),z+(i===2?.38:i===1?.02:-.08)*(rich_?1:1.4)+.10*(r()-.5),.94+.14*r())
+   // Three or four large ferns that have grown into one bank as wide as two panels, a smaller one on the other side.
+   const r=front.l.r,u=w+W+.34,z=(r()-.5)*.24-(g.l?g.l*.4:0),rich_=side*(d.make%2?1:-1)>0,n=rich_?3:r()<.6?2:1
+   for(let i=0;i<n;i++)fern(front.k,front.l,side*(u+[0,.36,.17][i]+.10*r()),z+[-.08,.02,.32][i]*(rich_?1:.8)+.10*(r()-.5),(i?.80:.92)+.14*r())
    // The flowers stand behind the leaves, against the panel.
-   for(let i=0,m=rich_?3:r()<.65?1:0;i<m;i++)cushion(front.l,side*(u+.02+.27*i+.05*r()),z-.20+.10*(i&1)+.05*r(),.98+.12*r())
+   for(let i=0,m=rich_?3:r()<.65?1:0;i<m;i++)cushion(front.l,side*(u+.06+.25*i+.05*r()),z-.24+.10*(i&1)+.05*r(),.98+.12*r())
    if(r()<.42)tripod(front.k,side*(u+.12),z-.05,.86+.16*r(),r()*6.3)
   }
   parts.push({s:front,side,which:side>0?1:0})
@@ -143,7 +144,7 @@ export function gearLine(local:T.Object3D,site:number,set:Gear,x:number,side:num
  k.rod(steel,[x-side*.02,.66,0],[x-side*.02,1.06,0],.014,.012,6);k.box(steel,x-side*.02,1.08,0,.10,.13,.08);k.rod(steel,[x-side*.07,1.09,0],[x-side*.12,1.09,0],.026,.03,8)
  const f=painted(side>0?0xd0201c:white,{wear:.1});k.rod(steel,[x-side*.02,1.14,0],[x-side*.02,1.42,0],.005,.005,5);for(const b of [0,PI])k.in(x-side*.02,1.35,0,()=>k.face(f,.09,0,.002,.18,.14),{ry:b+(b?PI:0)*(side>0?0:0)+(side>0?0:PI)})
  if(set.firs)drawn[site]?.foot?.(k,l,X+side*.25,-.05,2,side,end?6:3)
- if(set.green){clump(k,l,X+side*.02,.26,1,5);clump(k,l,X+side*.10,-.28,.95,0);clump(k,l,X+side*.52,.02,.9,3);tripod(k,X+side*.30,-.02,.95,1.2*side)}
+ if(set.green){clump(k,l,X+side*.04,.28,.96,0);clump(k,l,X+side*.10,-.26,.92,5);clump(k,l,X+side*.52,.06,.98,0);tripod(k,X+side*.30,-.02,.95,1.2*side)}
  local.updateWorldMatrix(true,false);lot.craft.take(k,local.matrixWorld);lot.leaves.take(l,local.matrixWorld);return true
 }
 // Where a fence that is not jumped can stand: its own place, or the nearest one beside the way of this class. The way
