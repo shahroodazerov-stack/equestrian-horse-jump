@@ -9,16 +9,23 @@ type Four={x:number,y:number,z:number,w:number}
 interface Persons{
  eq_person_make():number,eq_person_free(f:number):void,eq_person_part(f:number,part:number):number,eq_person_build(f:number):void,eq_person_begin(f:number):void,eq_person_step(f:number):number
  eq_person_want(f:number,k:number,x:number,y:number,z:number,w:number,tone:number):void,eq_person_help(f:number,i:number,x:number,y:number,z:number,w:number,most:number):void
- eq_person_bars(f:number,n:number):void,eq_person_struck(f:number):number,eq_person_brace(f:number,most:number):void
+ eq_person_bars(f:number,n:number):void,eq_person_struck(f:number):number,eq_person_brace(f:number,most:number):void,eq_person_grips(f:number,n:number):void
 }
 export type Obstacle={from:readonly number[],to:readonly number[],r:number,goes:readonly number[],half?:readonly number[],turn?:readonly number[],spins?:readonly number[],kg?:number}
-const most=24,each=27,none=[0,0,0],level=[0,0,0,1]
+// Where he holds on, `Grip` in engine/fall/person.h: a place `on` a piece, from its middle, that belongs at `to` and moves on with `goes`. Newtons a
+// metre, a metre a second, and at most. A rope of that length only pulls. lifts: 0 where it holds him up and not down.
+export type Grips={part:number,on:readonly number[],to:readonly number[],goes:readonly number[],stiff:number,damp:number,most:number,rope?:number,lifts?:number}
+const holds=8,one=15,most=24,each=27,none=[0,0,0],level=[0,0,0,1]
 export class Heavy implements Looks{
- part!:Float32Array;blow!:Float32Array;kg!:Float32Array;private ground!:Float32Array;private bar!:Float32Array;private x:Exports&Persons
+ part!:Float32Array;blow!:Float32Array;kg!:Float32Array;private ground!:Float32Array;private bar!:Float32Array;private grip!:Float32Array;private kinds!:Int32Array;private x:Exports&Persons
  constructor(private e:Engine,private f:number,b:Bones){
   this.x=e.x as Exports&Persons;e.f32(this.x.eq_person_part(f,0),12).set([b.thigh,b.shin,b.upper,b.fore,b.hip,b.shoulder.x,b.shoulder.y,b.shoulder.z,b.nape.x,b.nape.y,b.nape.z,b.weight]);this.x.eq_person_build(f)
  }
- look(){const at=(i:number,n:number)=>this.e.f32(this.x.eq_person_part(this.f,i),n);this.part=at(1,parts*size);this.blow=at(2,parts);this.ground=at(3,8);this.kg=at(4,parts);this.bar=at(5,most*each)}
+ look(){const at=(i:number,n:number)=>this.e.f32(this.x.eq_person_part(this.f,i),n);this.part=at(1,parts*size);this.blow=at(2,parts);this.ground=at(3,8);this.kg=at(4,parts);this.bar=at(5,most*each);this.grip=at(6,holds*one);this.kinds=new Int32Array(this.grip.buffer as ArrayBuffer,this.grip.byteOffset,holds*one)}
+ // Up to 8, to be said again before each step.
+ grips(all:readonly Grips[]){
+  all=all.slice(0,holds);all.forEach((g,i)=>{this.grip.set([0,...g.on,...g.to,...g.goes,g.stiff,g.damp,g.most,g.rope??0,g.lifts??1],one*i);this.kinds[one*i]=g.part});this.x.eq_person_grips(this.f,all.length)
+ }
  // The plane under him, how well cloth holds on it, and how soft it is: 1 is sand.
  on(at:readonly number[],up:readonly number[],rub=.75,soft=1){this.ground.set([...at,...up,rub,soft])}
 // Something in his way: a round bar from one end to the other, or with `half` a box about `from`. `goes` and `spins` in metres and

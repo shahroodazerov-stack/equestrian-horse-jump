@@ -155,7 +155,10 @@ export function balanceAt(events:readonly Told[],tick:number,s:Float32Array){
  return {seat,lean}
 }
 // Undefined when nothing is the matter, and then nobody touches the seat.
-export function joltAt(events:readonly Told[],tick:number,s:Float32Array,revision:number):Jolt|undefined{
+// by: how much of him goes by its own weight already (ride-carried.ts). Then only what he does himself is left of a stumble or a slip.
+const happens=['pelvis','chest','ahead','rise','across','tip','bend'] as const
+const left=(p:Part,by:number)=>{if(by)for(const k of happens)if(p[k])p[k]=p[k]!*(1-by);return p}
+export function joltAt(events:readonly Told[],tick:number,s:Float32Array,revision:number,by=0):Jolt|undefined{
  const m=blank(),now=revision>=22;let any=false
  for(let i=events.length-1;i>=0;i--){
   const e=events[i],t=(tick-e.tick)/120
@@ -166,8 +169,8 @@ export function joltAt(events:readonly Told[],tick:number,s:Float32Array,revisio
   if(e.type===H.Unseated)add(m,unseated(t,v,side||1))
   else if(e.type===H.Spook)add(m,spook(t,v,side||1))
   else if(e.type===H.Buck)add(m,buck(t,v))
-  else if(e.type===H.Stumble)add(m,stumble(t,v,(e.limb??1)<2?-1:1))
-  else if(e.type===H.Slip)add(m,slip(t,v,side||(((e.limb??0)<2)?-1:1)))
+  else if(e.type===H.Stumble)add(m,left(stumble(t,v,(e.limb??1)<2?-1:1),by))
+  else if(e.type===H.Slip)add(m,left(slip(t,v,side||(((e.limb??0)<2)?-1:1)),by))
   else if(e.type===H.Refusal&&!side)add(m,stop(t,now?.85:.7,e.tick%2?1:-1))
   else if(e.type===H.RunOut){
    const past=events.find(q=>q.type===H.Refusal&&q.tick>=e.tick&&q.tick<=tick),end=past?(tick-past.tick)/120:t-1.2

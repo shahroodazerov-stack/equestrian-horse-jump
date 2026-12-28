@@ -56,8 +56,21 @@ struct Bar {
   void take(Vec3 j, Vec3 p);
   void go(f32 h);
 };
+// Where somebody holds on, or is held: a seat in the saddle, a boot in its iron, a knee
+// at the flap. It gives like flesh and leather, and lets go of nothing but of what is
+// more than `most`. With a `rope` it only pulls, once it is farther away than that:
+// a hand on a rein.
+struct Grip {
+  int part = 0;
+  Vec3 on;                           // which place of the piece, from its middle
+  Vec3 to, goes;                     // where that place belongs when the tick begins, and how fast it moves on
+  f32 stiff = 0, damp = 0, most = 0; // newtons for a metre, for a metre a second, and at most
+  f32 rope = 0;
+  f32 lifts = 1; // how much of it holds him down, along the up of the ground: a saddle pushes and does not pull
+};
 class Person {
  public:
+  static constexpr int kGrips = 8;
   static constexpr int kBars = 24;
   static constexpr int kBalls = 40, kSmall = 4, kRounds = 8;
   void make(const Lengths& l);
@@ -74,6 +87,8 @@ class Person {
   f32 blow[kParts] = {}; // m/s that the ground took from each in this tick
   u32 met = 0;           // which of them lie on something, by bits
   Ground ground;
+  Grip grip[kGrips];
+  int grips = 0; // how many of them hold. Said again before each step, their places move on only within it
   Bar bar[kBars];
   int bars = 0;   // how many of them there are. They move on by themselves in a
                   // step, so whoever knows better says so before each

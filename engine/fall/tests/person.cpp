@@ -114,4 +114,46 @@ EQ_TEST(in_the_air_he_falls_as_a_stone_falls) {
   const Quat q = conjugate(p.part[kThighL].turn) * p.part[kShinL].turn;
   EXPECT(2 * eq::atan2(q.z, q.w) < -.8f);
 }
+// He sits on something that runs and stops: the seat stays, he goes on with his chest, and comes back.
+EQ_TEST(he_holds_on_to_what_carries_him) {
+  Person p;
+  put(p, {}, {6, 0, 0}, 1.3f);
+  Vec3 seat = p.part[kPelvis].at;
+  const Vec3 foot[2] = {p.part[kFootL].at, p.part[kFootR].at};
+  f32 went = 0, ahead = 0, off = 0, last = 0;
+  for (int n = 0; n < 480; n++) {
+    // Six metres a second for one second, then within a third of a second down to three.
+    const f32 speed = n < 120 ? 6.f : max(3.f, 6.f - f32(n - 120) / 40 * 3);
+    const auto held = [&](int part, Vec3 to, f32 stiff, f32 most) {
+      Grip g;
+      g.part = part, g.to = to + Vec3{went, 0, 0}, g.goes = {speed, 0, 0}, g.stiff = stiff, g.damp = stiff * .05f, g.most = most;
+      return g;
+    };
+    p.grips = 3, p.grip[0] = held(kPelvis, seat, 2.4e4f, 2400), p.grip[1] = held(kFootL, foot[0], 1.2e4f, 900),
+    p.grip[2] = held(kFootR, foot[1], 1.2e4f, 900);
+    for (int b = 0; b < kBends; b++) p.want(b, {}, .7f);
+    p.help(1, {}, 60);
+    p.step(), went += speed / 120;
+    const f32 lean = 2 * eq::atan2(-p.part[kChest].turn.z, p.part[kChest].turn.w);
+    if (n >= 120) ahead = max(ahead, lean);
+    off = max(off, length(p.part[kPelvis].at - seat - Vec3{went, 0, 0})), last = lean;
+  }
+  EXPECT(ahead - last > .15f && ahead < 1);
+  EXPECT(abs(last) < .15f && off < .08f);
+}
+// A rope pulls when it is tight, and not before.
+EQ_TEST(a_rope_only_pulls) {
+  Person p;
+  put(p, {}, {}, 5);
+  for (int b = 0; b < kBends; b++) p.want(b, {}, .5f);
+  const Vec3 up = p.part[kPelvis].at + Vec3{0, .2f, 0};
+  f32 most = 0;
+  for (int n = 0; n < 480; n++) {
+    Grip g;
+    g.part = kPelvis, g.to = up, g.stiff = 2e4f, g.damp = 900, g.most = 6000, g.rope = .8f;
+    p.grips = 1, p.grip[0] = g, p.step(), most = max(most, distance(p.part[kPelvis].at, up));
+  }
+  EXPECT(most > .78f && most < 1.05f);
+  EXPECT_NEAR(distance(p.part[kPelvis].at, up), .8f + 75 * 9.81f / 2e4f, .03f);
+}
 } // namespace eq::fall
