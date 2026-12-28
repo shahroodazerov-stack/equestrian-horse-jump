@@ -10,7 +10,7 @@ import {homeReady,loadHome} from './home'
 import {loadPonies} from './ponies'
 import {horizonReady,loadHorizon} from './land'
 import {afterTurn} from './light/turn'
-import {loadPlate,plateFor,plateReady} from './photo-sky'
+import {loadFine,loadPlate,plateFor,plateReady} from './photo-sky'
 import {lookOf} from './wardrobe'
 import {loadRing,ringHere,saddled} from './view/ring-files'
 import {landReady,loadLandscape} from './wild'
@@ -19,7 +19,7 @@ import {landReady,loadLandscape} from './wild'
 const placeFor=(c:Course)=>c.mode===1||c.mode===2?undefined:stops[c.circuit?.site??0].place
 // A ride whose weather turns needs the sky it turns to as well.
 const platesFor=(c:Course)=>{const after=afterTurn(c);return [...new Set([plateFor(c),...(after?[plateFor(after)]:[])])]}
-const loadPlates=(c:Course)=>Promise.all(platesFor(c).map(loadPlate))
+const loadPlates=(c:Course)=>Promise.all(platesFor(c).flatMap(id=>[loadPlate(id),loadFine(id)]))
 const key=(c:Course)=>placeFor(c)+' '+platesFor(c)
 const there=new Set<string>(),under=new Map<string,Promise<void>>()
 // Who will sit on his horse, by the same rule as pair().
