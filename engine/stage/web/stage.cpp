@@ -1,0 +1,24 @@
+// web/engine/stage.ts is the other side of this.
+#include "core/jobs.h"
+#include "stage/stage.h"
+using namespace eq;
+
+EQ_EXPORT void eq_wave(const stage::Flag* flags, u32 count, const stage::Banner* banners, u32 many, f64 seconds, f32 still, f32* positions, f32* normals, u32 numbers, jobs::Errand* errand) {
+  const auto work = [=] { stage::wave({flags, count}, {banners, many}, seconds, still, {positions, numbers}, {normals, numbers}); };
+  errand ? errand->begin(work) : work();
+}
+// Heights of a tile, kept by script from one picture to the next.
+EQ_EXPORT void eq_sand_press(f64 step, f64 x0, f64 v0, i32 left, i32 top, u32 segments, const stage::Print* prints, u32 count, f32* heights) {
+  stage::press({step, x0, v0, left, top, segments}, {prints, count}, {heights, usize(segments + 3) * (segments + 3)});
+}
+EQ_EXPORT void eq_sand_cover(f64 step, f64 x0, f64 v0, i32 left, i32 top, u32 segments, const f32* heights, f32 x, f32 v, f32 reach, u32 whole, f32 stain, const f32* tint, f32* positions, f32* normals, f32* colours) {
+  const usize width = segments + 1, count = 3 * width * width;
+  stage::cover({step, x0, v0, left, top, segments}, {heights, (width + 2) * (width + 2)}, {x, v, reach, whole != 0}, stain, {tint, width * width}, {positions, count}, {normals, count}, {colours, count});
+}
+// room: half, eye and at, nine numbers. The answer lies behind them, 27 more.
+EQ_EXPORT void eq_light_around(f32* room, const f32* rays, const f32* near, const f32* sky) {
+  constexpr usize all = stage::kAround * stage::kUp;
+  stage::Room r;
+  std::memcpy(&r, room, sizeof r);
+  stage::lightAround(r, {rays, 2 * all}, {near, 4 * all}, {sky, 4 * all}, {room + 9, 27});
+}

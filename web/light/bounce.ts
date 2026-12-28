@@ -14,6 +14,8 @@
 // Everything here follows from the place and the moment, never from the pictures
 // that were drawn before. Only by day: at night and in the hall lamps do the
 // work, and there the old light stays.
+import {engine} from '../engine/engine'
+import {lightAround} from '../engine/stage'
 import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {turf} from '../daylit'
@@ -279,7 +281,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
  // Lamps in a hall are too small for the cube. palace.ts brings a picture of them that has the right strength.
  const lamps=()=>{const t=scene.userData.hall as T.DataTexture|undefined;return t&&t.image.width===wide?t.image.data as unknown as Uint16Array:undefined}
  let stale=true,busy=false,relit=scene.userData.relit as number|undefined,ground:T.WebGLRenderTarget|undefined,mirror:T.WebGLRenderTarget|undefined,look:Look|undefined,pair:T.Object3D|undefined,coat:T.Material[]=[]
- let base=1
+ let base=1,inside:ReturnType<typeof lightAround>|undefined
  const beam=new T.Vector3(),up=new T.Vector3(),cloudy=!!(scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined)
  // The sky over open ground now, against the one of the pictures.
  const sky=()=>scene.userData.ambient as number??1
@@ -319,6 +321,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
     room[k+3]=1-open;all[k+3]=1
    }}
    look={rays:raysOf(),room:coarse(room,w,h),sky:coarse(skies,w,h)}
+   const core=engine();if(core){inside?.free();inside=lightAround(core,look)}
    const tex=equirect(all,w,h,'The place around the ring'),maker=new T.PMREMGenerator(r);mirror?.dispose();mirror=maker.fromEquirectangular(tex);maker.dispose();tex.dispose()
    for(const m of coat)if(m instanceof T.MeshStandardMaterial)m.envMap=mirror.texture
    base=sky()
@@ -373,7 +376,8 @@ onVenue('bounce',({scene,course,low,sun})=>{
   const p=sun.position,t=sun.target.position,sx=p.x-t.x,sy=max(1,p.y-t.y),sz=p.z-t.z,a=shade.bodyA.value[0],b=shade.bodyB.value[0],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1,hx=sx/sy,hz=sz/sy
   place.shadowTurn.value.set(dx/l,dz/l)
   place.shadowAt.value.set(at.x-hx*(at.y+.15),at.z-hz*(at.y+.15),1.05+.5*abs(hx*dx/l+hz*dz/l),.33+.62*abs(-hx*dz/l+hz*dx/l))
-  harmonics(look!,place.roomHalf.value,eye,underAt.value,place.around.value);for(const v of place.around.value)v.multiplyScalar(now*kept)
+  if(inside)inside.read(place.roomHalf.value,eye,underAt.value,place.around.value);else harmonics(look!,place.roomHalf.value,eye,underAt.value,place.around.value)
+  for(const v of place.around.value)v.multiplyScalar(now*kept)
   hair.open.value=dress?1:smooth(.10,.80,openAt(at.x,at.y+.6,at.z))
   place.faceGleam.value=scene.userData.gleam as number??1
   const {x:ax,y:ay,z:az}=sun.position,{x:bx,y:by,z:bz}=sun.target.position,above=lum(up)*now,ahead=lum(beam)*max(0,ay-by)/(Math.hypot(ax-bx,ay-by,az-bz)||1)
@@ -381,5 +385,5 @@ onVenue('bounce',({scene,course,low,sun})=>{
   if(lamp.much){const {x,y,z}=lamp.to,c=place.around.value,lean=lamp.much/4.093;[lamp.much/3.545,lean*y,lean*z,lean*x].forEach((k,i)=>c[i].addScaledVector(warm,k))}
   for(const m of coat)if(m instanceof T.MeshStandardMaterial){m.userData.mirror??=m.envMapIntensity;m.envMapIntensity=m.userData.mirror*now*kept}
  }
- return {change(){stale=true},dispose(){scene.onBeforeRender=before;ground?.dispose();mirror?.dispose();if(place.groundLight.value===ground?.texture)place.groundLight.value=null;hair.open.value=1}}
+ return {change(){stale=true},dispose(){scene.onBeforeRender=before;ground?.dispose();mirror?.dispose();inside?.free();if(place.groundLight.value===ground?.texture)place.groundLight.value=null;hair.open.value=1}}
 })

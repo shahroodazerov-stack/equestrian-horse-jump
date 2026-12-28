@@ -128,4 +128,18 @@ EQ_TEST(one_description_for_everything) {
   for (u32 n = 0; n < out.count(); n++) EXPECT(!readFrom(Span<const u8>(out.data(), n), c));
   SAME_BITS("fields", hashFields(b));
 }
+EQ_TEST(an_errand_goes_on_beside) {
+  static jobs::Errand e;
+  static u32 out[1000];
+  for (u32 round = 1; round <= 200; round++) {
+    // A second begin() waits for the first, so nobody writes over the other.
+    e.begin([round] { for (u32& x : out) x = round; });
+    e.begin([round] { for (u32& x : out) x = x * 3 + round; });
+    e.end();
+    bool right = true;
+    for (const u32 x : out) right &= x == round * 4;
+    EXPECT(right);
+    e.end();
+  }
+}
 }  // namespace eq

@@ -3,6 +3,8 @@ import {clip,canvasTexture,mesh} from './mesh'
 import {sandOf} from './nature/arena-sand'
 import type {Furrow} from './jump/stop'
 import {floorAt,inside,sheet} from '../content/small'
+import {engine} from './engine/engine'
+import {sandTiles} from './engine/stage'
 
 // World axes +x and +v point right and forward from A. The outside
 // apron goes ten metres past the short sides. Use integral tile IDs
@@ -176,13 +178,15 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
  const far=new T.InstancedMesh(new T.PlaneGeometry(.30,.30).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:stamp,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),8192)
  far.frustumCulled=false;far.count=0;far.name='Compacted sand';sc.add(far)
  const matrix=new T.Matrix4(),previous:number[]=[]
+ const core=engine(),tiles=core&&sandTiles(core,capacity,segments,step,x0,v0,p,normal,color)
+ if(tiles)g.addEventListener('dispose',()=>tiles.free())
  // Retain one height field per resident patch. Only rim patches need
  // a new fade as the camera travels. All cached data can be discarded
  // and reconstructed directly from the world contact history.
  const stride=width+2,halo=stride*stride
  const cache=Array.from({length:capacity},()=>({
-  key:-1,revision:-1,h:new Float32Array(halo),stampCount:-1,complete:false,
-  tint:new Float32Array(samples),source:new Float32Array(halo)
+  key:-1,revision:-1,h:new Float32Array(core?0:halo),stampCount:-1,complete:false,
+  tint:new Float32Array(core?0:samples),source:new Float32Array(core?0:halo)
  }))
  const attributes=[p,normal,color,uv]
  const base=(key:number)=>id(key%nx,nv-1-Math.floor(key/nx))
@@ -239,32 +243,35 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
    const full=d<=reach-1.53
    // Refresh on the final release sample too, including skipped
    // ticks and reverse seeks. Adjacent tiles share stamp revisions.
-   const refresh=info.key!==key||info.stampCount!==bin.length||(jumping&&bin.some(m=>m.revision>info.revision))
+   const moved=info.key!==key,refresh=moved||info.stampCount!==bin.length||(jumping&&bin.some(m=>m.revision>info.revision))
    info.revision=grid.revision
    if(!refresh&&full&&info.complete)continue
    const a=key%nx,b=Math.floor(key/nx),left=a*segments,top=b*segments
-   const {h,source,tint}=info
-   if(refresh){
+   const {h,source}=info,tint=tiles&&moved?tiles.tint(slot):info.tint
+   if(tiles&&refresh)tiles.press(slot,left,top,bin)
+   // Prints that still settle change nothing about where a tile lies and how it is dyed.
+   if(moved||(refresh&&!tiles)){
     const row=(nv-b-1)*(nx+1)+a
     const l00=colour.getX(row+nx+1),l10=colour.getX(row+nx+2),l01=colour.getX(row),l11=colour.getX(row+1)
     for(let j=-1;j<=width;j++)for(let i=-1;i<=width;i++){
      const u=(left+i)*step-x0,w=(top+j)*step-v0
-     source[(j+1)*stride+i+1]=grid.depth(u,w,i<0||j<0||i>=width||j>=width?undefined:bin)
+     if(!tiles)source[(j+1)*stride+i+1]=grid.depth(u,w,i<0||j<0||i>=width||j>=width?undefined:bin)
      if(i>=0&&j>=0&&i<width&&j<width){
       const du=i/segments,dv=j/segments
       tint[j*width+i]=l00+(l10-l00)*du+(l01-l00)*dv+(l00+l11-l10-l01)*min(du,dv)
       uv.setXY(slot*samples+j*width+i,(u+u0)/span,(w+w0)/long)
      }
     }
-    info.key=key;info.stampCount=bin.length
    }
-   if(full)h.set(source)
+   if(refresh){info.key=key;info.stampCount=bin.length}
+   if(tiles)tiles.cover(slot,left,top,x,v,reach,full,low?25:4)
+   else if(full)h.set(source)
    else for(let j=-1;j<=width;j++)for(let i=-1;i<=width;i++){
     const q=(j+1)*stride+i+1
     h[q]=source[q]?source[q]*fade((left+i)*step-x0,(top+j)*step-v0):0
    }
    info.complete=full
-   for(let j=0;j<width;j++)for(let i=0;i<width;i++){
+   if(!tiles)for(let j=0;j<width;j++)for(let i=0;i<width;i++){
     const u=(left+i)*step-x0,w=(top+j)*step-v0,n=slot*samples+j*width+i,q=(j+1)*stride+i+1
     const y=h[q],dx=h[q-1]-h[q+1],dz=h[q+stride]-h[q-stride]
     const inv=1/sqrt(dx*dx+dz*dz+4*step*step)
@@ -274,7 +281,7 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
     color.setXYZ(n,l,l,l)
    }
    uploads=true
-   for(const attr of attributes)attr.addUpdateRange(slot*samples*attr.itemSize,samples*attr.itemSize)
+   for(const attr of attributes)if(attr!==uv||moved)attr.addUpdateRange(slot*samples*attr.itemSize,samples*attr.itemSize)
   }
   if(changes)index.needsUpdate=true
   g.setDrawRange(0,previous.length*segments*segments*6)
@@ -282,7 +289,7 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
    if(attr.updateRanges.length>capacity*2){
     attr.clearUpdateRanges();attr.addUpdateRange(0,attr.count*attr.itemSize)
    }
-   attr.needsUpdate=true
+   if(attr.updateRanges.length)attr.needsUpdate=true
   }
   far.count=0
   const sheet=sandOf(mat)?.area

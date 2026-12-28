@@ -8,7 +8,7 @@
 
 namespace eq {
 // Raised when a function that script calls changes its meaning.
-constexpr u32 kVersion = 1;
+constexpr u32 kVersion = 2;
 static Array<char>& text() {
   static Array<char> t(memory::heap(MemTag::Tools));
   return t;
@@ -26,6 +26,15 @@ EQ_EXPORT void* eq_alloc(u32 bytes, u32 tag) {
 EQ_EXPORT void eq_free(void* p, u32 bytes, u32 tag) {
   EQ_CHECK(tag < u32(MemTag::Count), "no such part of the engine");
   memory::heap(MemTag(tag)).free(p, bytes);
+}
+// Beside the one that script runs on.
+EQ_EXPORT u32 eq_workers() { return jobs::workers(); }
+// Work that goes on beside script. The function that begins it takes one of these, or none and does it at once.
+EQ_EXPORT jobs::Errand* eq_errand() { return new (memory::heap(MemTag::Core).alloc(sizeof(jobs::Errand), 16)) jobs::Errand; }
+EQ_EXPORT void eq_errand_end(jobs::Errand* e) { e->end(); }
+EQ_EXPORT void eq_errand_free(jobs::Errand* e) {
+  e->~Errand();
+  memory::heap(MemTag::Core).free(e, sizeof(jobs::Errand));
 }
 EQ_EXPORT void eq_profile(u32 on) { profile::enable(on != 0); }
 EQ_EXPORT void eq_next_picture() { profile::nextPicture(); }
