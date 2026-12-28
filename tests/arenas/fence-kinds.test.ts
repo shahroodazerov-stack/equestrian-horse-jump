@@ -41,7 +41,7 @@ for(const site of stops.keys())if(site)for(const track of coursesAt(site)){
   // The top element is a pole and hides nothing: each board hangs clear below the last one.
   let y=low-.05;for(const h of d.hung){assert(h.y+h.height/2<=y+1e-6&&h.y-h.height/2>.07,where+' '+g.num+' board '+JSON.stringify(h)+' under '+y);assert(h.mass>4&&h.mass<26);y=h.y-h.height/2}
   if(d.room)assert(d.room<y+1e-6||d.kind==='sign',where+' '+g.num+' '+d.kind+' '+d.room+' under '+y)})
- if(track===coursesAt(site)[3])starts.push(first.slice(1,3).map(d=>d.kind+d.wing).join())
+ if(track===coursesAt(site)[3])starts.push(first.slice(1,3).map(d=>d.kind+d.wing+(d.own===undefined?'':stops[site].city+d.own)).join())
 }
 assert(courses>30&&posts.size>=8,'uprights: '+[...posts])
 starts.forEach((s,i)=>{if(i)assert.notEqual(s,starts[i-1],'neighbours start alike: '+stops[i+1].city)})
