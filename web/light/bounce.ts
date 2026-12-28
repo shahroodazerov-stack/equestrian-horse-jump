@@ -142,7 +142,7 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
  const more=/^hide-|^hair-/.test(id)?'1.5':'1.2'
  m.customProgramCacheKey=()=>id+'-place'+(cloudy?'-clouds':'')
  m.onBeforeCompile=(shader,r)=>{
-  compile.call(m,shader,r);shader.uniforms.groundLight=place.groundLight;shared.ready(r)
+  compile.call(m,shader,r);shader.uniforms.groundLight=place.groundLight;if(r)shared.ready(r)
   const mirror=T.ShaderChunk.envmap_physical_pars_fragment.replaceAll('envMapRotation * reflectVec','envMapRotation * roomRay(cameraPosition-vViewPosition*mat3(viewMatrix),reflectVec)')
   shader.fragmentShader=(guest?'#define PLACED_\n':'')+`#define PLACE_ ${more}\n`+shared.glsl+pars+shader.fragmentShader
    // The older light of a hall by the place, web/riding-light.ts, says the same less exactly.

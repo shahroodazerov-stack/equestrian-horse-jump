@@ -38,7 +38,7 @@ import type {Fallen} from './view/fallen'
 import {ghost} from './view/ghost'
 import {sideBySide,type Half} from './view/side-by-side'
 import {presetFor,type Preset} from './view/presets'
-import {meet} from './view/auto'
+import {meet,probe} from './view/auto'
 import {loadModels} from './view/load'
 import {alike,bench,detailed,type Parts} from './view/parts'
 import {early,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
@@ -47,7 +47,7 @@ import {fitting,lookOf} from './wardrobe'
 import {waterMirror} from './water-mirror'
 export {cameras} from './view/cameras'
 export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
- const {r,gpu,software,backend}=await renderer(canvas);meet(gpu)
+ const {r,gpu,software,backend}=await renderer(canvas);meet(gpu,software?undefined:()=>probe())
  picturesFor(r)
  // How long the card works on a picture, where the browser says so.
  const card=new CardClock(r.getContext() as WebGL2RenderingContext)
