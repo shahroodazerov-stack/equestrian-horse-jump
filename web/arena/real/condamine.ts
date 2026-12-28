@@ -15,7 +15,7 @@ import {facing} from './bits'
 import type {Stage} from './stage'
 import {litWall} from './uplight'
 
-const {hypot,max,round,floor,PI,cos,sin,abs}=Math
+const {hypot,max,min,round,floor,PI,cos,sin,abs}=Math
 const render=2,clay=7,gravel=9
 const plaster=(...c:number[]):Skin[]=>c.map(v=>[render,v] as const)
 const flat=(kind:number,awning:keyof typeof cloth|undefined,wall:number,trim:number,o:Partial<Style>={}):Partial<Style>=>({kind:kind+100*(awning?cloth[awning]:0),walls:plaster(wall),trim:[trim],roofs:[[gravel,0xb9b2a4]],deck:[gravel,0xb4ada0],storey:3.1,...o})
@@ -35,6 +35,8 @@ const known:Record<string,Partial<Style>>={
  'Buckingham':flat(front.long,'white',0xe9e6dc,0xf6f4ee),'Le Millefiori':flat(front.glass,undefined,0x9a978e,0xe2dfd6),
  "L'Engelin":flat(front.long,'white',0xe9e7e0,0xf5f3ee),
  'Musée Océanographique':{},
+ // Cream walls, white round the windows, a balustrade along the edge of the roof.
+ 'Pensionnat des Dames de Saint-Maur':{kind:2,walls:plaster(0xf0dfb2),trim:[0xfaf4e2],storey:4.4,deck:[gravel,0xc4b9a4]},'Foyer Sainte-Dévote':{kind:2,walls:plaster(0xf3e6c6),trim:[0xfbf7ea],storey:4,deck:[gravel,0xc4b9a4]},"Ministère d'État":{kind:2,walls:plaster(0xefe2c2),trim:[0xf9f3e2],storey:4.6,deck:[gravel,0xbfb5a0]},
 }
 const old=(o:Partial<Style>={}):Partial<Style>=>({kind:front.row,walls:plaster(0xf1e6d0),trim:[0xf4ecd9],roofs:[[clay,0xb0643f],[clay,0xa65a3a],[clay,0xbb7550]],pitch:.34,storey:3.3,parapet:1,...o})
 const area=(p:number[])=>{let a=0;for(let i=0,n=p.length/2;i<n;i++){const j=(i+1)%n;a+=p[2*i]*p[2*j+1]-p[2*j]*p[2*i+1]}return a/2}
@@ -82,7 +84,40 @@ function keep(k:Work,x:number,z:number,yaw:number,w:number,d:number,y0:number,y1
  // Pairs of narrow windows.
  for(let i=0;i<2;i++)for(const u of w>8?[-w*.22,w*.18]:[0])for(const e of [-.5,.5]){const v=h*(.50+.24*i);f.box(D,u+e-.32,u+e+.32,v,v+1.9,-.02,.03,'k')}
 }
+// Between the port and the old town the survey has a ramp where in fact a wall of old stone stands on a wooded bank: the garden
+// wall of the convent school. `edge` is its foot, `bank` the ground below it as [x, z, y] at `t` from 0 at the wall to 1 at the road.
+const edge=[[-112,-163],[-93,-153],[-88,-138.6],[-35,-138.2],[-26,-139.6],[22,-139.8],[30,-146],[56,-143]] as const,foot=[[-112,17],[-92,15],[-68,11],[-20,8],[16,9],[40,14],[56,18]] as const
+const between=(l:readonly (readonly [number,number])[],x:number)=>{for(let i=0;i<l.length-1;i++)if(x<=l[i+1][0])return l[i][1]+(l[i+1][1]-l[i][1])*max(0,x-l[i][0])/(l[i+1][0]-l[i][0]);return l[l.length-1][1]}
+const crest=(x:number)=>43.5-7*max(0,(abs(x+28)-62)/40)**2-1.4*sin(x*.11)
+export const bank=(x:number,t:number):[number,number,number]=>{const z=between(edge,x)+.6+27*t,a=crest(x),e=between(foot,x)-1;return [x,z,a-(a-e)*t**.86]}
+const wall=()=>paint('stone',0xc2beb2)
+function terrace(k:Work){
+ const {b,low}=k,W=54.9
+ for(let i=0;i<edge.length-1;i++){const [x0,z0]=edge[i],[x1,z1]=edge[i+1],l=hypot(x1-x0,z1-z0),m=low?1:max(1,round(l/7.5));for(let j=0;j<m;j++){
+  const P=(t:number,v:number,o:number):[number,number,number]=>[x0+(x1-x0)*t-(z1-z0)/l*o,v,z0+(z1-z0)*t+(x1-x0)/l*o],a=j/m,e=(j+1)/m,t=.80+.26*lot([i,j,622]),y0=crest(x0)-7
+  washed(b,[t*.86,t*.85,t*.80],()=>b.leaf(wall(),P(a,y0,1.5),P(e,y0,1.5),P(e,47,.5),P(a,47,.5)));washed(b,[t,t*.985,t*.95],()=>{b.leaf(wall(),P(a,47,.5),P(e,47,.5),P(e,W,0),P(a,W,0));b.quad(wall(),P(a,W,0),P(e,W,0),P(e,W,-.7),P(a,W,-.7))})
+  // Where the garden lies behind it: level with the top, up to the houses.
+  washed(b,[.62,.66,.44],()=>b.quad(paint('render',0x8d8a6c),P(a,W-1,-.6),P(e,W-1,-.6),P(e,W-1,-26),P(a,W-1,-26)))}}
+ // The square tower that breaks the line, a buttress here and there, and the bank itself.
+ keep(k,-6,-137.6,0,8.6,5.5,41,57.4,wall(),631)
+ for(let x=-84;x<20;x+=11.5+5*lot([round(x),1,623])){const z=between(edge,x);washed(b,[.86,.85,.81],()=>b.slab(wall(),x,47,z+.7,1.6,13,1.5,'b'))}
+ const n=low?14:42,rows=low?3:7,E=paint('render',0x59603a);for(let i=0;i<n;i++)for(let j=0;j<rows;j++){const p=(u:number,v:number):[number,number,number]=>{const [x,z,y]=bank(-112+168*u/n,v/rows);return [x,y+(v>0&&v<rows?1.1*(lot([u,v,624])-.5):0),z]},t=.60+.5*lot([i,j,625]);washed(b,[t,t*1.02,t*.86],()=>b.quad(E,p(i,j+1),p(i+1,j+1),p(i+1,j),p(i,j)))}
+}
+export const bankWoods=()=>{
+ const out:{kind:'olive'|'pine'|'cypress'|'scrub',x:number,z:number,at:number,h:number,w:number,yaw:number,tint:number}[]=[]
+ for(let i=0,x=-110;x<54;i++,x+=3.7)for(let j=0;j<8;j++){const q=(s:number)=>lot([i*13+j,s,626]);if(q(1)<.10)continue
+  const X=x+3*(q(2)-.5),[,z,y]=bank(X,min(.98,max(.02,(j+.5+.7*(q(3)-.5))/8))),low_=q(4)<(j?.18:.45),h=low_?2.6+2.4*q(5):(j===0?7.5:5.8)+5.2*q(5)
+  out.push({kind:low_?'scrub':q(6)<.07?'cypress':q(6)<.17?'pine':'olive',x:X,z,at:y-.5,h:q(6)<.07&&!low_?h*1.25:h,w:low_?h*.9:q(6)<.07?h*.2:h*(.62+.3*q(7)),yaw:6.283*q(8),tint:.92+.60*q(9)**1.4})}
+ // The garden behind the wall looks over it.
+ for(let i=0,x=-88;x<20;i++,x+=2.2+4.4*lot([i,1,627])){const q=(s:number)=>lot([i,s,628]);if(abs(x+6)<6)continue;const tall=q(1)<.34,h=tall?4.5+3.5*q(2):1.7+1.1*q(2);out.push({kind:tall?q(3)<.3?'pine':'olive':'scrub',x,z:between(edge,x)-1.6-4*q(4)*Number(tall),at:53.7,h,w:h*(tall?.7:1.2),yaw:6.283*q(5),tint:.9+.5*q(6)})}
+ return out
+}
+// The pink flats at the foot of the bank, five floors with a set back sixth, and the lower wing beside the old store houses.
+const flats=(p:number[],y:number,h:number,r=0,wall=0xeebfa8):Building=>({k:1,h,b:0,y,r,c:'#e2ab92',rc:'#b5694a',m:'',n:'',p,own:{kind:2,walls:plaster(wall),trim:[0xf0d5c4],storey:3.15,deck:[gravel,0xc9b8a4],pitch:.3}})
+const slab=(x0:number,x1:number,z0:number,z1:number,turn=-.06):number[]=>{const cx=(x0+x1)/2,cz=(z0+z1)/2,c=cos(turn),s=sin(turn);return [[x0,z1],[x1,z1],[x1,z0],[x0,z0]].flatMap(([x,z])=>[cx+(x-cx)*c-(z-cz)*s,cz+(x-cx)*s+(z-cz)*c])}
+export const atFoot:Building[]=[flats(slab(-58,-6,-92,-78),2,16.6),flats(slab(-52,-14,-91,-81),18.6,3.3,0,0xeeb592),flats(slab(-6,13,-90,-77),2,13.2,0,0xf0c9b0),flats(slab(-88,-62,-98,-84),2,12.6,2,0xeac49a)]
 export function palace(k:Work){
+ terrace(k)
  const {b,low}=k,y=54
  // The round bastion that carries the garden, and the rampart to both sides of it: old stone, darker at the foot, with a rounded string under the parapet.
  const c=[219,-94] as const,R=13.5,n=low?10:20

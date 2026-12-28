@@ -30,7 +30,7 @@ const regions:Record<string,Record<Species,string[]>>={
  // The gardens above Barcelona: holm oaks and planes, stone pines, cypresses.
  collserola:{palm:[],olive:['oak1+','oak2+','maple1+','olive1'],pine:['grove1','grove0','grove2'],cypress:['cypress0','cypress1'],scrub:['bush1','bush0','bush2']},
  // The terraces of Monaco.
- corniche:{palm:[],olive:['olive0','olive1'],pine:['stone2!','stone3!','stone0'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']},
+ corniche:{palm:[],olive:['oak2+','maple1+','olive0','oak1+','maple2+'],pine:['stone2!','stone3!','stone0'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']},
  pines:{palm:[],olive:['stone2!','oak2+','pine0','stone3!','maple2+'],pine:['stone3!','stone2!','pine0'],cypress:['cypress0'],scrub:['bush0','bush1']},
  nordic:{palm:[],olive:['oak0+','birch1+','maple0+','birch2+','oak2+'],pine:['pine0','fir0','fir1'],cypress:['fir1'],scrub:['bush0','small0']},
  coastal:{palm:[],olive:['oak2+','birch1+','maple2+','birch2+'],pine:['pine0','small0'],cypress:['pine0'],scrub:['bush1','bush2']},
