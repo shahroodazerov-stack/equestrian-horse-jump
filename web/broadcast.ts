@@ -734,7 +734,7 @@ const openShader=`
 export const knee=[2.3,.69]
 const gradeShader=`
  varying vec2 at;varying float iris;
- uniform float contrast,colour,fill,leaf,toe;uniform vec3 punch;uniform vec4 shade;uniform vec3 balance;
+ uniform float contrast,colour,fill,leaf,toe,stray;uniform vec3 punch;uniform vec4 shade;uniform vec3 balance;
  uniform sampler2D src,glow;
  uniform float exposure,aspect,overlay;uniform vec4 glass;
  ${filmCurve}
@@ -781,6 +781,8 @@ const gradeShader=`
   if(overlay<.5)c.rgb*=fall*fall;
   if(overlay<.5)c.rgb*=balance;
   c.rgb*=exposure*iris;
+  // What the glass scatters over all of the picture.
+  if(overlay<.5)c.rgb+=stray;
   // The camera opens the shade, most of it two and a half stops under the
   // middle. What is really black, a coat or the space under a roof, stays so.
   if(overlay<.5&&fill>0.){float e=log2(max(dot(c.rgb,vec3(.2126,.7152,.0722)),1e-6)/.18)+2.6;c.rgb*=exp2(fill*exp(-e*e*(e<0.?.34:.17)));}
@@ -901,7 +903,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const shutter=make(shutterShader,{travel:{value:travel},swung:{value:swung},longest:{value:26}})
  const settle=steady?make(settleShader,{fine:{value:new T.Vector2()},zoom:{value:1},past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector3(0,0,1)},fill:{value:0},leaf:{value:0},toe:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55',KNEE:`vec2(${knee.join()})`})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector3(0,0,1)},fill:{value:0},leaf:{value:0},toe:{value:0},stray:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55',KNEE:`vec2(${knee.join()})`})
  grade.vertexShader=openShader
  // Bytes are too coarse to creep towards a goal. There the iris answers at once.
  const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)},near:{value:null},face:{value:new T.Vector2()},aim:{value:new T.Vector2(...aim)},spots:{value:nobody().spots}},{ROOF:String(roof),WHOLE:float?'1.':'2.55',SPOTS:String(places)}),seen_=nobody()
@@ -1085,7 +1087,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    grade.uniforms.overlay.value=finish.uniforms.overlay.value=Number(!!shot.overlay)
    const mood=world.userData.mood as Mood|undefined,g=grade.uniforms
    g.contrast.value=look.contrast*(mood?.contrast??1);g.colour.value=look.colour*(mood?.colour??1);g.punch.value.set(...(mood?.punch??(world.userData.punch as [number,number]|undefined)??[0,0]) as [number,number],mood?.white??1)
-   g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.toe.value=mood?2**-(mood.toe??1.7):0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
+   g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.toe.value=mood?2**-(mood.toe??1.7):0;g.stray.value=mood?.stray??0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
    if(fall)g.glass.value.copy(fall.glass);else g.glass.value.set(0,0,0,0)
    run(grade,picture)
    // The face of a rider stays on the big screens until the next one comes: 560 by 436 lamps of them.
