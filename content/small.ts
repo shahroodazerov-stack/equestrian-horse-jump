@@ -137,7 +137,10 @@ export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??
 // real size has the number of the venue plus 300.
 // A ring that is larger than a field has room for every course that was ever drawn for one. The whole field has
 // to lie in it: Calgary is wider and longer, and has no corners.
-export const roomy=(f:Floor)=>!!f.outline&&[-1,1].every(a=>[-1,-.5,0,.5,1].every(b=>inside(f,a*field.half,b*field.north)>0&&inside(f,b*field.half,a*field.north)>0))
+// Asked for with every blade of a lawn, so once for each outline.
+const known=new WeakMap<object,boolean>()
+export const roomy=(f:Floor)=>{if(!f.outline)return false;let r=known.get(f.outline);if(r===undefined)known.set(f.outline,r=wide(f));return r}
+const wide=(f:Floor)=>[-1,1].every(a=>[-1,-.5,0,.5,1].every(b=>inside(f,a*field.half,b*field.north)>0&&inside(f,b*field.half,a*field.north)>0))
 const halls=[5]
 // How far up it six bars may stand: a whole number of two figures, because it stands in their name.
 // On a long lawn they stay where the people on both sides can see them.
@@ -180,12 +183,23 @@ export const inside=(f:Floor,x:number,z:number)=>f.outline?within(f.outline,x,z)
 export const roomAt=(f:Floor,x:number,z:number)=>(f.isles??[]).reduce((m,[a,b,r])=>Math.min(m,Math.hypot(x-a,z-b)-r),inside(f,x,z))
 // The same, and clear of what always stands in the ring.
 export const open=(f:Floor,x:number,z:number)=>(f.keep??[]).reduce((d,[a,b,r])=>Math.min(d,Math.hypot(x-a,z-b)-r),inside(f,x,z))
+// The painter of the ground asks for each of millions of points, so the sides of an outline lie as bare numbers in a row:
+// x, z, the way to the next corner, and the square of its length.
+const sides=new WeakMap<readonly Corner[],Float64Array>()
+function sidesOf(o:readonly Corner[]){
+ const all=new Float64Array(5*o.length)
+ o.forEach(([c,d],i)=>{const [a,b]=o[(i||o.length)-1],e=c-a,g=d-b;all.set([a,b,e,g,e*e+g*g||1],5*i)})
+ sides.set(o,all);return all
+}
+let last:readonly Corner[]|undefined,row:Float64Array
 function within(o:readonly Corner[],x:number,z:number){
- let near=Infinity,odd=false
- for(let i=0,j=o.length-1;i<o.length;j=i++){
-  const [a,b]=o[j],[c,d]=o[i],e=c-a,g=d-b,t=Math.max(0,Math.min(1,((x-a)*e+(z-b)*g)/(e*e+g*g||1))),u=x-a-t*e,v=z-b-t*g
-  near=Math.min(near,u*u+v*v)
-  if(b>z!==d>z&&x<a+e*(z-b)/g)odd=!odd
+ if(o!==last){row=sides.get(o)??sidesOf(o);last=o}
+ const n=row.length;let near=Infinity,odd=false
+ for(let i=0;i<n;i+=5){
+  const p=x-row[i],q=z-row[i+1],e=row[i+2],g=row[i+3];let t=(p*e+q*g)/row[i+4];t=t>0?t<1?t:1:0
+  const u=p-t*e,v=q-t*g,f=u*u+v*v;if(f<near)near=f
+  // Whether this side crosses the line through the point.
+  const next=i+5<n?row[i+6]:row[1];if(q<0!==next>z&&x<row[i]+e*q/g)odd=!odd
  }
  return odd?Math.sqrt(near):-Math.sqrt(near)
 }
