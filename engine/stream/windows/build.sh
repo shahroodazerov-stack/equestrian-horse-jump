@@ -1,0 +1,13 @@
+#!/bin/bash
+# Builds what lies in place of d3dcompiler_47.dll in the Windows program. Needs only MinGW
+# (g++-mingw-w64-x86-64). bash engine/stream/windows/build.sh OUT
+set -eu
+cd "$(dirname "$0")/../.."
+out="${1:?Name a folder}"; mkdir -p "$out"; w=stream/windows; m=x86_64-w64-mingw32
+work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+$m-dlltool -d $w/ms.def -l "$work/libms.a"
+flags=(-std=c++20 -O2 -Wall -Wextra -fno-exceptions -fno-rtti -ffp-contract=off -DUNICODE -D_WIN32_WINNT=0x0A00 -I. -static -s)
+$m-g++ "${flags[@]}" -shared -o "$out/d3dcompiler_47.dll" $w/compiler.cpp stream/src/{lz,vault}.cpp $w/compiler.def "$work/libms.a" &
+$m-g++ "${flags[@]}" -shared -o "$out/recorder.dll" $w/recorder.cpp $w/compiler.def "$work/libms.a" &
+[ ! -e $w/bake.cpp ] || $m-g++ "${flags[@]}" -municode -o "$out/bake.exe" $w/bake.cpp stream/src/{lz,vault}.cpp "$work/libms.a" &
+for j in $(jobs -p); do wait "$j"; done
