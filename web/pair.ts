@@ -711,11 +711,14 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   neck_.eyes=!!root.userData.eyes;neck_.fit(neck_.eyes?root.userData.lens:undefined,work);sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   if(lies)dropped?.to(root.matrixWorld,lies,t,speed);else dropped?.held()
   fork?.set(chest,slides)
+  for(const f of hangs){const w=root.userData.blows?.(t);f(t,w?[w[0],-w[1]]:[0,0])}
  }
+ // What somebody has hung on him and moves with a weight of its own: told after every pose. t: the second, wind: in the world, along x and z, metres a second.
+ const hangs:((t:number,wind:readonly [number,number])=>void)[]=[]
  firstTime(root,pose)
  // What lies on the coat, on the pad or on a wrist throws its shadow into the shadow of that. Across the country every call counts.
  if(xc)root.traverse(o=>{if(/^(Tack (rope|knit|fleece)|Rein billet|Stopwatch)$/.test(o.name))o.castShadow=false})
- return {root,pose,way,work,necks,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,fork,tail,mane,film,person}
+ return {root,pose,way,work,necks,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,fork,tail,mane,film,person,hangs}
 }
 function ease(x:number){return x*x*(3-2*x)}
 // Whatever runs for the first time is slow, and the first pose of a ride stood still for a tenth of a second in full view. So the

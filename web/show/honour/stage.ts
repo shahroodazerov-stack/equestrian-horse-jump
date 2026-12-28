@@ -175,7 +175,7 @@ function close(){
  drop(w);lift();announcer.stop();delete app.view.actor.root.userData.mien
  app.view.lend();app.view.reset();app.view.land.clear();app.audio.endRide()
 }
-function drop(w:Show){w.soft.off();w.hands?.drop();w.people?.drop();moment(app.view.actor);app.view.actor.way.row=undefined;if(app.lap&&w.ones.some(o=>o.run?.run===app.lap)){app.lap=undefined;input.clear()}for(const f of w.loose)f();for(const o of w.ones){o.ribbon?.drop();o.rug?.drop();o.cup?.drop();o.friend?.drop()}}
+function drop(w:Show){w.soft.off();w.hands?.drop();w.people?.drop();moment(app.view.actor);app.view.actor.way.row=undefined;if(app.lap&&w.ones.some(o=>o.run?.run===app.lap)){app.lap=undefined;input.clear()}for(const f of w.loose)f();for(const o of w.ones){o.ribbon?.drop();if(o.rug){const {hangs}=o.friend?.actor??app.view.actor;hangs.splice(hangs.indexOf(o.rug.fly),1);o.rug.drop()}o.cup?.drop();o.friend?.drop()}}
 // One piece for each picture of the display, behind the bars: first the pairs, then
 // the lap. The place in the list decides the rank, your own pair is the one of the scene.
 function build(w:Show){
@@ -207,7 +207,7 @@ function join(w:Show,k:number){
  }
  const actor=o.friend?.actor??view.actor
  if(!h.alone)o.ribbon=rosette(actor,o.who.place)
- if(o.who.place===1){o.rug=rug(actor.horse,h.class,h.city,c.circuit?.site??0);if(o.rug)actor.root.add(o.rug.root);if(w.cuts.some(q=>cupped(q.shot))){o.cup=cup(actor,worn);o.cup.root.visible=false}}
+ if(o.who.place===1){o.rug=rug(actor.horse,h.class,h.city,c.circuit?.site??0);if(o.rug){actor.root.add(o.rug.root);actor.hangs.push(o.rug.fly)}if(w.cuts.some(q=>cupped(q.shot))){o.cup=cup(actor,worn);o.cup.root.visible=false}}
 }
 // Whoever is made ahead of time is not in the picture yet.
 const seen=(o:One,on:boolean)=>{if(o.friend)o.friend.actor.root.visible=on;for(const m of o.marks??[])m.visible=on}

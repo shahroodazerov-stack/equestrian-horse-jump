@@ -4,6 +4,7 @@
 // place, and goes with the pelvis, so the thigh moves under it and not through it.
 import * as T from 'three'
 import {canvasTexture,clip,mix} from '../../mesh'
+import {engineRug,type EngineRug} from '../../engine/rug'
 const {sin,hypot,max,min,exp,floor}=Math
 // Front edge behind the saddle cloth, back edge at the dock and on the side, hem.
 const front=-.352,dock=-.765,back=-.885,hem=1.06
@@ -70,5 +71,27 @@ export function rug(horse:T.SkinnedMesh,title:string,place:string,turn=0,ahead=f
  map.anisotropy=8
  const m=new T.MeshPhysicalMaterial({map,roughness:.82,sheen:.6,sheenRoughness:.6,sheenColor:new T.Color(.35,.33,.30),side:T.DoubleSide}),o=new T.SkinnedMesh(g,m)
  o.name='Winner rug';o.bind(horse.skeleton,new T.Matrix4());o.frustumCulled=false;o.castShadow=o.receiveShadow=true
- return {root:o,columns,rows,drop(){o.removeFromParent();g.dispose();map.dispose();m.dispose()}}
+ // On whoever moves it is cloth with a weight (engine/soft/rug.h): another mesh in the place of this one, drawn from the memory of the engine.
+ let wool:T.Mesh|undefined,flies:EngineRug|undefined,tried=false
+ const cut=()=>{
+  const out=(N.array as Float32Array).slice();for(let i=0;i<out.length;i+=3)if(out[i+1]*.5+out[i+2]*Math.sign(at[i+2])<0)for(let c=0;c<3;c++)out[i+c]*=-1
+  const h=new T.BufferGeometry();h.setAttribute('position',new T.BufferAttribute(new Float32Array(at),3).setUsage(T.DynamicDrawUsage));h.setAttribute('normal',new T.BufferAttribute(out.slice(),3).setUsage(T.DynamicDrawUsage));h.setAttribute('uv',g.getAttribute('uv'))
+  // These look outwards.
+  h.setIndex(tri.map((_,i)=>tri[i%3?i+(i%3===1?1:-1):i]))
+  const strip=Array.from({length:columns+1},(_,c)=>[...si.slice(4*c*(rows+1),4*c*(rows+1)+4),...sw.slice(4*c*(rows+1),4*c*(rows+1)+4)])
+  // The coat that lies farthest out under each place, within the width of a hand.
+  const near:number[]=[];for(let i=0;i<p.count;i++)if(p.getX(i)<ahead+.05&&p.getX(i)>back-.05&&p.getY(i)>hem-.08)near.push(i)
+  const coat=Array.from({length:at.length/3},(_,i)=>{
+   const o=3*i,q=(k:number)=>[p.getX(k)-at[o],p.getY(k)-at[o+1],p.getZ(k)-at[o+2]];let best=near[0],most=-Infinity
+   for(const k of near){const [x,y,z]=q(k),high=x*out[o]+y*out[o+1]+z*out[o+2],off=x*x+y*y+z*z-high*high;if(high<.03&&high-14*off>most){most=high-14*off;best=k}}
+   const [x,y,z]=q(best),high=min(0,x*out[o]+y*out[o+1]+z*out[o+2])
+   return [at[o]+out[o]*high,at[o+1]+out[o+1]*high,at[o+2]+out[o+2]*high,...[0,1,2,3].map(m=>index.getComponent(best,m)),...[0,1,2,3].map(m=>weight.getComponent(best,m))]
+  })
+  flies=engineRug({strips:columns+1,rows,place:at,normal:out,strip,coat},horse.skeleton.bones,h);if(!flies){h.dispose();return}
+  wool=new T.Mesh(h,m);wool.name=o.name;wool.frustumCulled=false;wool.castShadow=wool.receiveShadow=true;o.parent!.add(wool);o.visible=false
+ }
+ return {root:o,columns,rows,
+  // After every pose of the horse: for `hangs` in pair.ts. t: the second of the show. wind: over the ring, along x and z, metres a second.
+  fly(t:number,wind:readonly [number,number]){if(!tried){tried=true;cut()}if(wool&&o.parent)flies!.lay(o.parent,t,wind)},
+  drop(){o.removeFromParent();wool?.removeFromParent();wool?.geometry.dispose();g.dispose();map.dispose();m.dispose()}}
 }
