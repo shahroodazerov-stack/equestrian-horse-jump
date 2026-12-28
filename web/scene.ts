@@ -129,10 +129,13 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  const prepareInParts=(...of:Parameters<typeof plan>)=>{if(half&&!alike(half,of))works.drop();works.follow(()=>plan(...of))}
  // Whether this course is in its ring already.
  const stands=(c:Course,h:number)=>!works.open&&!!sc&&h===horse&&alike(course,shownIn(asHome(c)))
+ // The engine has room for the lamps of four places. Whoever leaves one gives its room back, or the fifth lit ring of an evening stops the game.
+ const unlight=()=>(sc?.userData.lampRig as LampRig|undefined)?.dispose()
  // What stands of it goes. Nothing of it has been drawn, and nothing outside knows of it.
  function scrap(){
   half=undefined
   sc?.traverse(o=>{if(o instanceof T.Mesh||o instanceof T.Line){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}if(o instanceof T.InstancedMesh)o.dispose();if(o instanceof T.DirectionalLight)o.shadow.dispose()})
+  unlight()
   sc=undefined as unknown as T.Scene;course=undefined as unknown as Course;horse=-1
  }
  const prepare=(...of:Parameters<typeof plan>)=>{prepareInParts(...of);works.finish()}
@@ -155,6 +158,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   if(sc){
    older?.release();older=last;last=hold(r)
    sc.userData.airlight?.field.dispose()
+   unlight()
    land.relay?.dispose();land.dispose()
    reflection?.dispose();reflection=undefined
    if(course?.mode===1||course?.mode===2||land.distant)sc.environment?.dispose()
