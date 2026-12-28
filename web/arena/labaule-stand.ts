@@ -152,5 +152,5 @@ export function far(stage:Stage,cloth:Cloths,print:Print,world:Body){
  for(let i=0;i<(low?14:66);i++)t.person(-half+2*half*r(),0,1.0+2.3*r(),false)
  t.end((x,y,z)=>z<back-1.2&&y>D?.8:1)
  // Flags of the nations on white poles, in front of the tents.
- const at:P3[]=[];for(let i=0;i<12;i++)at.push([east.x0+3.4+(2*half-6)*i/11+.4*(r()-.5),D-.1,east.z+back-.62]);flagpoles(world,print,at,{...look,h:7.6,w:1.9,turn:.35,first:2})
+ const at:P3[]=[];for(let i=0;i<12;i++)at.push([east.x0+3.4+(2*half-6)*i/11+.4*(r()-.5),D-.1,east.z+back-.62]);flagpoles(world,print,at,{...look,h:7.6,w:1.9,turn:.35,force:.78,flown:stage.flown,first:2})
 }

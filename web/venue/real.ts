@@ -15,6 +15,7 @@ import {photographed} from '../daylit'
 import {galleryBounce} from '../gallery-bounce'
 import {galleryShade} from '../gallery-shade'
 import type {Plant} from '../groves'
+import {fly} from '../arena/real/flag-cloth'
 import {handFlags,hoist} from '../hand-flags'
 import {ledWall} from '../led-wall'
 import {group} from '../mesh'
@@ -46,11 +47,12 @@ function bulk(root:T.Group){
 export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:Plant[]=[]){
  const site=c.circuit!.site,stop=stops[site],floor=floorOf(c),lit=illumination(c),guests:Patron[]=[],bays:Bay[]=[],chairs:number[][]=[],root=group(sc)
  root.name='Arena'
- const stage:Stage={sc,root,c,site,floor,low,rich,night:!!c.night,evening:c.circuit?.hour==='evening',sun:lit.sun,guests,chairs,bays}
+ const stage:Stage={sc,root,c,site,floor,low,rich,night:!!c.night,evening:c.circuit?.hour==='evening',sun:lit.sun,guests,chairs,bays,flown:[]}
  const work=settings[stop.place??stop.hall??stop.scene]?.whole?.(stage)
  const built:Built=(work&&'next' in work?yield* work:work)||{}
  yield
  root.userData.gallerySeats=true
+ const wind=fly(sc,stage.flown,{low})
  switchOn(sc,c.night)
  const large=bulk(root),{cover}=galleryShade([root,large],lit.sun,lit.soft,c.night,low)
  if(rich&&!c.night&&lit.sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(lit,cover,crowns,c.circuit?.hour==='evening')
@@ -68,5 +70,5 @@ export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:
  if(!c.night&&photographed(c))outside(sc,floor)
  const {mat,draw,tune}=built.board??ledWall(c)
  for(const {x,y,z,yaw,w,h} of built.screens??[]){const at=group(sc,x,y,z);at.rotation.y=yaw;const p=plane(at,mat,w,h,0,0,0);tune(p)}
- return {indirect,seating:(s:Float32Array)=>flags?.(s),weather:built.seldom,step:built.step,board:built.screens?.length?draw:()=>{},relay:undefined,show:built.show}
+ return {indirect,seating:(s:Float32Array)=>flags?.(s),weather:built.seldom,step:(s:Float32Array)=>{built.step?.(s);wind(s[0]/120)},board:built.screens?.length?draw:()=>{},relay:undefined,show:built.show}
 }

@@ -37,7 +37,7 @@ function course(b:Body,line:readonly Q[],o:{low:boolean,out:number,posts:number,
 }
 function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const {sc,root,site,low,guests}=stage,ring=floorAt(site);live(site,low)
- const r=rand(2309),b=new Body(),l=new Leaves(low,61,low?.3:.6),print=new Print(1024,1024),rail=walk(ring.outline!,true),cloth=new Cloths(low),glass=new T.Group(),look={low,r}
+ const r=rand(2309),b=new Body(),l=new Leaves(low,61,low?.3:.6),print=new Print(1024,1024),rail=walk(ring.outline!,true),cloth=new Cloths(low),glass=new T.Group(),look={low,r},{flown}=stage
  const person=(x:number,y:number,z:number,sit:boolean,yaw:number)=>{guests.push({x,y,z,yaw,size:.93+.13*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.14-.28*r(),row:0,seated:sit})}
  const kit:Kit={b,l,glass,low,r,person}
  ground(sc,rail,low)
@@ -59,7 +59,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(const [p,q] of [[[36.6,63],[36.6,84]],[[43.4,63],[43.4,88]],[[43.4,88],[70,92]],[[36.6,84],[30,96]],[[30,96],[64,118]],[[-57.5,57],[-57.5,-66]],[[-57.5,-66],[-55,-88]]] as [Q,Q][])planks(p,q)
  yield
  // ---- north: the flags of the nations along the boards, then both tracks and the stables
- {const at:P3[]=[];for(let z=54,i=0;z>-88;z-=6.05+.3*(r()-.5),i++)at.push([-53.6+.25*(r()-.5),rise(-53.6,z),z]);flagpoles(b,print,at,{...look,h:6.7,w:1.65,turn:WIND,first:3})}
+ {const at:P3[]=[];for(let z=54,i=0;z>-88;z-=6.05+.3*(r()-.5),i++)at.push([-53.6+.25*(r()-.5),rise(-53.6,z),z]);flagpoles(b,print,at,{...look,h:6.7,w:1.65,turn:WIND,force:.82,flown,first:3})}
  course(b,sandIn,{low,out:1,posts:0xe9eae4});course(b,sandOut,{low,out:-1,posts:0x2f6a45,double:true});course(b,turfOut,{low,out:-1,posts:0xe9eae4})
  yield
  ecuries(b,print,low,.75);yield
@@ -112,7 +112,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
   for(let i=0;i<(low?16:60);i++)t.person(x0+53*r()-1,0,.15-.0-.05*r()>9?0:-.02,false)
   t.end()
   // White poles behind the last row, a flag on each, and the same on the ground before the big tent.
-  const at:P3[]=[];for(let x=x1-1;x>x0;x-=3.9+.3*(r()-.5)){const p=t.world([x,0,back-.45]);at.push([p[0],0,p[2]])}flagpoles(b,print,at,{...look,h:10.8,w:3.5,turn:WIND,first:9,foot:.3})
+  const at:P3[]=[];for(let x=x1-1;x>x0;x-=3.9+.3*(r()-.5)){const p=t.world([x,0,back-.45]);at.push([p[0],0,p[2]])}flagpoles(b,print,at,{...look,h:10.8,w:3.5,turn:WIND,force:.82,flown,first:9,foot:.3})
  }
  yield
  // ---- both ends of the stand: a big tent with a drawn-up roof, by the gate for the riders who wait, by the castle for a bar
@@ -136,7 +136,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  yield
  // ---- east: people at the boards, the flags, the judges on their platform, the open tent, a screen at the corner
  {
-  const at:P3[]=[];for(let x=-47;x<56;x+=4.3+.3*(r()-.5))if(abs(x-20)>4.6)at.push([x,rise(x,far-3.4),far-3.4]);flagpoles(b,print,at,{...look,h:6.5,w:1.7,turn:WIND,first:15})
+  const at:P3[]=[];for(let x=-47;x<56;x+=4.3+.3*(r()-.5))if(abs(x-20)>4.6)at.push([x,rise(x,far-3.4),far-3.4]);flagpoles(b,print,at,{...look,h:6.5,w:1.7,turn:WIND,force:.82,flown,first:15})
   for(let i=0;i<(low?48:300);i++){const x=-45+99*r()**(i%3?1:.8);if(abs(x-20)<4.8)continue;const z=far-1.15-2.3*r()*r()-(i%7?0:4*r());person(x,rise(x,z),z,false,(r()-.5)*.8)}
   // The judges sit on scaffolding under two white peaks of four metres, white boards round their feet.
   const J=20,f=new Face(b,J,0,far-2.2,0),Y=1.9,white=paint('fibre',0xf1f1ee),skirt=paint('canvas',0xe9e9e5);f.box(paint('timber',0x8f7a5c),-4.15,4.15,Y-.14,Y,-4.5,0,'');f.box(skirt,-4.2,4.2,.02,Y-.02,-4.5,.03,'kb')
@@ -165,7 +165,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const frame_=group(root);b.into(frame_);settle(frame_,{cell:70})
  yield
  if(l.tris){const m=l.build();m.name='Flowers of the show';m.castShadow=false;sc.add(m)}
- cloth.into(group(sc));print.into(group(sc),'Flags of the nations')
+ cloth.into(group(sc));print.into(group(sc))
  built.things=[...things,{x:-11.5,z:-84.6,r:2.3,h:1.8},{x:-7.4,z:-86.8,r:.8,h:2}];void WINE;void min
  return built
 }
