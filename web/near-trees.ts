@@ -187,7 +187,7 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
   }
   kinds.push({s,place,shape,dye,shapes,meshes,reach:own,limbs,few:new Uint32Array(s.place.count),of:0,x:Infinity,z:0,version:-1,within:0,sent:new Int32Array(room).fill(-1)})
  }
- const near:number[]=[],stride=6
+ const near:number[]=[],stride=6,was=[Infinity,0,0]
  const gather=(k:Kind,x:number,z:number,far:number)=>{
   if(k.within===far&&k.version===k.s.place.version&&(x-k.x)**2+(z-k.z)**2<stride*stride)return
   const P=k.s.place.array,r=(far+stride)**2;k.of=0;k.x=x;k.z=z;if(k.version!==k.s.place.version)k.sent.fill(-1);k.version=k.s.place.version;k.within=far
@@ -198,18 +198,21 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
   if(!asked){asked=true;room=most;for(const s of stands){const m=done.get(s.name);if(m)build(s,m);else if(!done.has(s.name))void model(s.name).then(m=>{if(m)build(s,m)})}}
   if(!kinds.length)return
   const {x,z}=camera.position
+  const cut=(x-was[0])**2+(z-was[1])**2>64||Math.abs(limit-was[2])>.3*limit;was[0]=x;was[1]=z;was[2]=limit
+  // Through a long lens only what stands in front of it counts, or the trees behind the camera would take the places.
+  const long=limit>40&&camera instanceof T.PerspectiveCamera,e=camera.matrixWorld.elements,flat=Math.hypot(e[8],e[10])||1,lx=-e[8]/flat,lz=-e[10]/flat,wide=long?Math.cos(Math.min(1.5,Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect)*1.25+.08)):-1,aside=(a:number,b:number,d:number)=>long&&d>400&&a*lx+b*lz<wide*Math.sqrt(d)
   for(const low of [0,1]){
    const far=low?Math.min(limit,26):limit,many=low?Math.min(7,most):most,r2=far*far;near.length=0
-   for(const k of kinds){if(small(k)!==low)continue;gather(k,x,z,far);const P=k.s.place.array;for(let j=0;j<k.of;j++){const i=4*k.few[j],a=P[i]-x,b=P[i+2]-z,d=a*a+b*b;if(d<r2&&P[i+3]<6.2832)near.push(d)}}
+   for(const k of kinds){if(small(k)!==low)continue;gather(k,x,z,far);const P=k.s.place.array;for(let j=0;j<k.of;j++){const i=4*k.few[j],a=P[i]-x,b=P[i+2]-z,d=a*a+b*b;if(d<r2&&P[i+3]<6.2832&&!aside(a,b,d))near.push(d)}}
    let goal=far;near.sort((a,b)=>a-b);if(near.length>many)goal=Math.sqrt(near[many])*.999
    if(!low)below_=Math.min(18,near.length>crowns?Math.sqrt(near[crowns])*.999:18)
-   // It may close in at once, but opens slowly, so that no tree pops up.
-   reach[low]=Math.min(goal,reach[low]<1?goal:reach[low]+.12)
+   // It may close in at once, but opens slowly, so that no tree pops up. When the picture is cut to another place there is nothing to see of it.
+   reach[low]=Math.min(goal,reach[low]<1||cut?goal:reach[low]+.12)
   }
   for(const k of kinds){
    const P=k.s.place.array,Q=k.s.shape.array,D=k.s.dye.array,R=reach[small(k)],R1=k.limbs?Math.min(R,below_):0;let n=0,below=0,fresh=false
    // Those with all their boughs come first in the list.
-   for(const inner of k.limbs?[true,false]:[false])for(let l=0;l<k.of&&n<room;l++){const i=k.few[l],a=P[4*i]-x,b=P[4*i+2]-z,d=a*a+b*b;if(d>=R*R||P[4*i+3]>=6.2832||k.limbs&&d<R1*R1!==inner)continue;if(inner)below++
+   for(const inner of k.limbs?[true,false]:[false])for(let l=0;l<k.of&&n<room;l++){const i=k.few[l],a=P[4*i]-x,b=P[4*i+2]-z,d=a*a+b*b;if(d>=R*R||P[4*i+3]>=6.2832||aside(a,b,d)||k.limbs&&d<R1*R1!==inner)continue;if(inner)below++
     if(k.sent[n]===i){n++;continue}
     k.sent[n]=i;fresh=true;for(let j=0;j<4;j++){k.place.array[4*n+j]=P[4*i+j];k.shape.array[4*n+j]=Q[4*i+j]}for(let j=0;j<3;j++)k.dye.array[3*n+j]=D[3*i+j];n++}
    if(fresh)for(const a of [k.place,k.shape,k.dye])a.needsUpdate=true

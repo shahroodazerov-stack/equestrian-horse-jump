@@ -7,10 +7,11 @@ import {floorAt} from '../../content/small'
 import {group,rand} from '../mesh'
 import {Body} from './body'
 import {boxes} from './labaule-boxes'
-import {Cloths} from './labaule-cloth'
+import {Cloths,onFlags} from './labaule-cloth'
 import {box,ground,trees} from './labaule-plan'
 import {ring as lawn} from './labaule-ring'
 import {houses} from './labaule-town'
+import {fly,type Flown} from './real/flag-cloth'
 import {milkWater} from '../pond'
 import {big,far} from './labaule-stand'
 import {live} from './lived'
@@ -37,9 +38,9 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  far(stage,cloth,work.print,b);yield
  yield*boxes(kit,cloth,low)
  houses(b,low,rand(1974));yield
- const milk=milkWater([.335,.318,.275],[.30,.32,.13,.10],[[-1.9,-9.4,1.35,3.1,1],[-4,-14.4,2.3,.75,0],[6.2,-18.6,2.6,.8,0]]),things=yield*lawn(kit,work,cloth,site,root,stage.c,low,milk);yield
- // Five masts of the town, tall and thin, that light the lawn in winter for the football.
- masts(root,([[-45,-12.7],[-48.9,-48.2],[-44.3,19.7],[-64.6,46],[-25,64.6]] as const).map(([x,z],i)=>({x,z,h:21.5+.4*i,pole:'tube' as const,foot:.40,neck:.20,colour:0xaeb4b2,aim:[4,-6] as const,lamps:{cols:3,rows:2,gap:[.62,.62] as const},plain:true})),{lit:false,low})
+ const flown:Flown[]=[],milk=milkWater([.335,.318,.275],[.30,.32,.13,.10],[[-1.9,-9.4,1.35,3.1,1],[-4,-14.4,2.3,.75,0],[6.2,-18.6,2.6,.8,0]]),things=yield*lawn(kit,work,cloth,site,root,stage.c,low,milk,flown),wave=fly(group(root),flown,{low,own:onFlags});yield
+ // Four masts of the town, tall and thin, that light the lawn in winter for the football. None stands at the gate end (0239).
+ masts(root,([[-46,-22],[-48.9,-48.2],[-44.3,19.7],[-64.6,46]] as const).map(([x,z],i)=>({x,z,h:21.5+.4*i,pole:'tube' as const,foot:.40,neck:.20,colour:0xaeb4b2,aim:[4,-6] as const,lamps:{cols:3,rows:2,gap:[.62,.62] as const},plain:true})),{lit:false,low})
  // The score board at the corner of the canal, a van beside it, and what the crew leaves about.
  {const f=new Face(b,-43.6,0,-70.6,.62),k=paint('steel',0x1b1e20);f.box(k,-2.9,2.9,2.2,5.5,-.35,.0,'');for(const s of [-1,1]){f.box(k,s*2.2-.1,s*2.2+.1,0,2.3,-.3,-.1,'b');b.bar(k,f.at(s*2.2,.1,-1.7),f.at(s*2.2,3.4,-.3),.08,.08)}}
  yield
@@ -47,7 +48,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const frame=group(root);b.into(frame);settle(frame,{cell:70});yield
  if(l.tris){const m=l.build();m.name='Flowers of the show';m.castShadow=false;sc.add(m)}
  cloth.into(group(sc));end()
- return {things,step:s=>milk.set(s[0]),screens:[{x:25.2+.05*Math.sin(.10),y:3.7,z:-70.38,yaw:.10,w:6.3,h:3.5},{x:-43.6+.04*Math.sin(.62),y:3.85,z:-70.6+.04*Math.cos(.62),yaw:.62,w:5.4,h:2.9}]}
+ return {things,step:s=>{milk.set(s[0]);wave(s[0]/120)},screens:[{x:28.3+.07*Math.sin(.04),y:6,z:-71.33,yaw:.04,w:4.8,h:4.4},{x:-43.6+.04*Math.sin(.62),y:3.85,z:-70.6+.04*Math.cos(.62),yaw:.62,w:5.4,h:2.9}]}
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 export const labaule:Setting={fair:null,whole,land:{plants:trees().map(p=>({...p,up:0})),keep:(x,z,h)=>!inner(x,z)&&(h<=0||hypot(x,z)<900)}}

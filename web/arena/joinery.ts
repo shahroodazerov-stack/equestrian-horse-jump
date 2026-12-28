@@ -108,6 +108,8 @@ export function hip(f:Face,o:{u0:number,u1:number,o0:number,o1:number,v:number,r
  if(j1-j0>.05&&i1-i0>.05)b.quad(one(o.tiles),A(i0,j1,t),A(i1,j1,t),A(i1,j0,t),A(i0,j0,t))
  else crest(b,one(o.tiles),A(i0,(j0+j1)/2,t+.05),A(max(i1,i0+.3),(j0+j1)/2,t+.05),.24,.12)
  for(const [p,r] of [[[u0,o1],[i0,j1]],[[u1,o1],[i1,j1]],[[u0,o0],[i0,j0]],[[u1,o0],[i1,j0]]])crest(b,one(o.tiles),A(p[0],p[1],v+.05),A(r[0],r[1],t+.05),.2,.09)
+ // Boards from the gutter to the wall, or one sees the sky between the wall and the roof.
+ {const s=Math.min(.95,q*.5),m=o.under??o.trim,B=(a:number,z:number)=>A(a,z,v-.03);b.quad(m,B(u1,o1),B(u0,o1),B(u0+s,o1-s),B(u1-s,o1-s));b.quad(m,B(u1,o0),B(u1,o1),B(u1-s,o1-s),B(u1-s,o0+s));b.quad(m,B(u0,o0),B(u1,o0),B(u1-s,o0+s),B(u0+s,o0+s));b.quad(m,B(u0,o1),B(u0,o0),B(u0+s,o0+s),B(u0+s,o1-s))}
  for(const [p,r] of [[[u0,o1],[u1,o1]],[[u1,o1],[u1,o0]],[[u1,o0],[u0,o0]],[[u0,o0],[u0,o1]]])b.bar(o.trim,A(p[0],p[1],v-.09),A(r[0],r[1],v-.09),.1,.2)
 }
 // An iron or timber bracket that fills the corner between a post and a beam.

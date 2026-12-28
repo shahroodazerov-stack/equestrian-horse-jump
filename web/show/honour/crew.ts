@@ -47,6 +47,16 @@ export function also(c:Course,e:Emptied,more:readonly Gate[]):Emptied{
  return {...e,gone,stuff,course:without(c,gone,stuff)}
 }
 // Asked for while the ring is loaded, and kept, as the way round between the fences is.
+// For the last picture the crew carries away what stands on the straight piece of the lap that needs the least of it: at most
+// four fences more, with their pots. `straight` are the places on the way where two or three can canter side by side, each
+// with all the points they and the lens pass, and `fits` says whether that is enough.
+export function straightened<S>(c:Course,e:Emptied,straight:readonly {at:number,all:readonly P[]}[],fits:(c:Course,at:number)=>S|undefined):{crew:Emptied,spot:S}|undefined{
+ const loose=things(c).filter(t=>t.r<garden),spots=borderSpots(c)
+ const tries=straight.map(q=>({...q,gone:c.g.filter(g=>e.gone.includes(g)||g.k&&q.all.some(p=>from(g,p)<wings))})).filter(q=>q.gone.length<=e.gone.length+4).sort((a,b)=>a.gone.length-b.gone.length||a.at-b.at)
+ for(const q of tries.slice(0,10)){
+  const stuff=loose.filter(t=>e.stuff.includes(t)||q.all.some(p=>hypot(p[0]-t.x,p[1]+t.z)-t.r<pots)||spots.some(b=>q.gone.includes(b.g)&&hypot(t.x-b.x,t.z+b.v)<1.6)),course=without(c,q.gone,stuff),spot=fits(course,q.at);if(spot)return {crew:{...e,gone:q.gone,stuff,course},spot}
+ }
+}
 export function emptied(c:Course,side:Side):Emptied|undefined{
  if(kept?.c!==c)kept={c,of:new Map()}
  if(!kept.of.has(side))kept.of.set(side,corners.reduce<Emptied|undefined>((had,r)=>had??open(c,side,r),undefined))

@@ -38,6 +38,8 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  glare?:number,
  // How light open blue comes out in the picture, 0 to 255 of its blue. See skyLevel.
  blue?:number,
+ // With `blue`: how much of its colour the open sky has lost to thin haze, 0 to 1. Over a big town in summer it is half.
+ milk?:number,
  // How much of the haze over the horizon is taken out of the plate, 0 to 1. Plates are made on hot days in the plain, and their lowest fifteen degrees,
  // all that a rider sees over the trees, were one mauve veil. In photographs of shows clouds are white down to the woods and the air between them is pale blue.
  clear?:number,
@@ -261,7 +263,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
   uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},relief:{value:rig.relief??1},
-   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},most:{value:brightest(sun,rig)*(rig.glare??1)},polar:{value:rig.blue?0:rig.polar??0},air:{value:new T.Vector3(...rig.air??[0,0,0])},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0},veil:{value:veil},clear:{value:rig.clear??0},even:{value:rig.blue?rig.even??0:0},wanted:{value:openTo(sun,rig)}},
+   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},most:{value:brightest(sun,rig)*(rig.glare??1)},polar:{value:rig.blue?-(rig.milk??0):rig.polar??0},air:{value:new T.Vector3(...rig.air??[0,0,0])},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0},veil:{value:veil},clear:{value:rig.clear??0},even:{value:rig.blue?rig.even??0:0},wanted:{value:openTo(sun,rig)}},
   vertexShader:`varying vec3 ray;
    void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar,most;uniform vec3 sun,tint,air;uniform highp sampler2D veil;uniform float clear,even,wanted;

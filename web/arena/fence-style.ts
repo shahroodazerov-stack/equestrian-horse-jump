@@ -203,7 +203,9 @@ export function design(c:Course,g:Gate):Design|undefined{
 }
 function designToday(c:Course,g:Gate):Design|undefined{
  if(g.k!==1||c.mode===2)return
- const site=c.circuit?.site??0,set=gears[site],lorry=pieces[site]
+ // The lessons are ridden over the fences of the school, whatever stands in Athens on the day of the Grand Prix: somebody who learns
+ // needs the pole on the ground before his first ones.
+ const site=c.circuit?.site??0,set=gears[site],lorry=c.circuit?pieces[site]:undefined
  if(lorry){
   const own=laid(c,site).get(g)??0,p=lorry[own],level=g.h-(g.l?.11:0)
   return {site,v:kinds.indexOf(p.kind),name:nameOf(site,p.kind),num:g.num,part:g.part,wing:'S',make:g.num+own,own,kind:p.kind,level,...hangReal(p,level)}

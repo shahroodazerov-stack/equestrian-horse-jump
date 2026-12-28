@@ -15,7 +15,8 @@ import {downpipe,lot,motor} from '../lived'
 import type {Setting} from '../places'
 import {bank,fence,flight,P,speakers,words} from '../parts'
 import type {Sponsor} from '../sponsors'
-import {ease,mound,turfed} from '../sward'
+import {bareAt,drift,ease,mound,turfed} from '../sward'
+import {growStems,type Spot} from '../../nature/stems'
 import {paint,type Open} from '../surfaces'
 import {atWork} from './at-work'
 import {chair,flying,glow,parasol,rooms,table} from './bits'
@@ -131,10 +132,16 @@ function tent(s:Stage){
 // Down towards the start it is as steep as a flight of stairs, fifty degrees, with the edge trodden round.
 const descent=(z:number)=>{const t=min(1,max(0,(z+39.3)/2.9));return 1-.72*t-.28*t*t*(3-2*t)}
 const slope=(z:number)=>3.05*ease(-57.4,-49.6,z)*descent(z)
+const torn=[28.1,-37.9,3.5,3.1] as const
 function meadow(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things']>{
- const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',wild:.26,mown:0,bare:0x86705a,long:.9,scar:[28.1,-37.5,2.6,2.9]}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2,tint:0x7f9a70})
+ const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',wild:.26,mown:0,bare:0x86705a,long:.9,scar:torn}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2,tint:0x7f9a70})
  // The wall: a back of grass one climbs, a flat top, and three metres of bare earth to slide down towards the start.
- {const h=(x:number,z:number)=>{const u=abs(x-28),side=1-ease(5.6,8.2,u);return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)};mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:low?20:46,nz:low?32:96,h,name:'Derby wall'})
+ {const h=(x:number,z:number)=>{const u=abs(x-28),side=1-ease(5.6,8.2,u),face=z>-40.4&&z<-35.6?min(1,(z+40.4)/.8,(-35.6-z)/.5):0,open_=face>0?ease(-.02,.30,bareAt(torn,x,z)):0;
+   // Without its turf the slope lies a hand lower, trodden into steps and hollows.
+   return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)-face*open_*(.10+.17*(drift(x*1.7+3,z*2.6)-.35)+.09*(drift(x*4.3,z*5.1+8)-.5))};mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:low?20:94,nz:low?32:150,h,name:'Derby wall'})
+  // Long grass that nobody can mow at that angle, thickest along the torn edge, where it hangs over the earth.
+  const long_:Spot[]=[];for(let i=0;i<(low?260:1500);i++){const x=22.4+11.2*r(),z=-40.2+4.4*r(),t=bareAt(torn,x,z);if(t>.10&&r()>.05||t<-.22&&r()>.42)continue;const e=1-min(1,abs(t)/.25);long_.push({x,y:h(x,z)-.03,z,s:.26+.20*r()+.14*e,tone:.86+.3*r(),hue:[.80,1.22,.62]})}
+  growStems(s.root,'marram',long_,{value:0},low,'Long grass on the wall',.7)
   // Bushes down both sides, cut to follow the slope. A white rail on the top and crossed flags at the edge.
   for(const e of [-1,1])g.bank(Array.from({length:low?13:33},(_,i)=>{const q=i/(low?12:32),z=-56.8+24*q,h=slope(z);return [28+e*(6.75+.12*sin(q*9+e)),z,-.08,2.3+.3*sin(q*5+e),1.25+.86*h+.05*sin(q*14)] as const}),{loose:1.4})
   const f=new Face(b,28,3.0,-48.6,0);for(const u of [-4.2,-1.4,1.4,4.2])f.box(W,u-.07,u+.07,-.2,1.05,-.07,.07,'b');for(const v of [.42,.9])f.box(W,-4.3,4.3,v,v+.12,.05,.11,'');for(const [e,c] of [[-1,0xc4262e],[1,0xf2f1ec]] as const){const x=28+e*3.6;b.pipe(W,[[x,2.9,-39.3],[x+e*.25,5.2,-39.2]],.03,5);b.leaf(paint('canvas',c),[x+e*.2,4.7,-39.2],[x+e*.75,4.78,-39.2],[x+e*.8,5.16,-39.2],[x+e*.25,5.12,-39.2])}
@@ -194,9 +201,17 @@ function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
  {const f=new Face(b,-58.6,1.0,54.4,PI-.98),Z=P.zinc();f.box(paint('canvas',0x17324f),-4.4,4.4,0,2.3,-2.6,0,'b');for(let i=0;i<3;i++){const u=-2.9+i*2.9;f.box(paint('steel',0xf0f1ed),u-1.35,u+1.35,2.4,4.9,-2.5,-.1,'b');f.sheet(paint('glass',0x37454b),u-1.1,3.1,u+1.1,4.5,-.07);f.box(P.dark(),u-1.4,u+1.4,4.9,5.02,-2.55,.25,'')}fence(b,f.at(-4.4,2.35,.4),f.at(4.4,2.35,.4),1.0,'tube',low);flight(b,f.at(5.4,0,-3.6),f.at(5.4,2.35,.2),1.1,low);void Z}
  // Tall flags that bend at the top, in the colours of those who pay: white, navy, a light blue.
  const name=(c:number)=>print.face('sail'+c.toString(16),64,496,(g,w,h)=>{const light=c>0xe00000;g.fillStyle='#'+c.toString(16).padStart(6,'0');g.fillRect(0,0,w,h);g.fillStyle=light?'#1d3c63':'#f2f2ee';g.save();g.translate(w*.52,h*.97);g.rotate(-PI/2);g.textBaseline='middle';g.font=`700 ${w*.50}px "Archivo Variable",Archivo,sans-serif`;g.fillText(light?'DERBY-PARK':c===0x1d3c63?'Hansen & Sohn':'Lüders Licht',0,0,h*.80);g.restore();if(light){g.fillStyle='#6fb2d2';g.fillRect(0,0,w,h*.06)}})
- const tall=(x:number,z:number,c:number,h=9.4,y=0)=>{const P_:P3[]=Array.from({length:7},(_,i)=>{const t=i/6;return [x+.05*t+.55*max(0,t-.78)*4,y+h*t-max(0,t-.8)*.8,z]});b.pipe(P.white(),P_,.035,5,.015);const m=paint('canvas',c),n=low?4:9,[u0,v0,u1,v1]=name(c);for(let i=0;i<n;i++){const v=y+h*.22+h*.74*i/n,w=y+h*.22+h*.74*(i+1)/n,e=(t:number)=>x+.08+.92*min(1,.35+(t-y)/h*1.1),g_=(t:number)=>.05*sin(t*.7+z);b.leaf(m,[x+.04,v,z],[e(v),v-.12,z+g_(v)],[e(w),w-.12,z+g_(w)],[x+.04,w,z])
+ const tall=(x:number,z:number,c:number,h=9.4,y=0)=>{
+  // The wind has them all on one side, no two at the same angle: from the ring one sees most of the cloth.
+  const a=.80+.42*sin(z*2.7+x),X=(d:number)=>x+d*cos(a),Z=(d:number,o=0)=>z+d*sin(a)+o,out=(t:number)=>.08+.92*min(1,.35+(t-y)/h*1.1),g_=(t:number)=>.05*sin(t*.7+z),m=paint('canvas',c),n=low?4:9,[u0,v0,u1,v1]=name(c)
+  b.pipe(P.white(),Array.from({length:7},(_,i)=>{const t=i/6,d=.05*t+.55*max(0,t-.78)*4;return [X(d),y+h*t-max(0,t-.8)*.8,Z(d)]}),.035,5,.015)
+  for(let i=0;i<n;i++){
+   const v=y+h*.22+h*.74*i/n,w=y+h*.22+h*.74*(i+1)/n,at=(d:number,t:number,s=0):P3=>[X(d)-s*sin(a),t,Z(d,g_(t)*min(1,d*4))+s*cos(a)]
+   b.leaf(m,at(.04,v),at(out(v),v-.12),at(out(w),w-.12),at(.04,w))
    // The name runs up the cloth and is printed through: it reads right from both sides.
-   for(const s of [-1,1]){const o=.012*s,y0=v0+(v1-v0)*i/n,y1=v0+(v1-v0)*(i+1)/n,l=s>0?u0:u1,r=s>0?u1:u0,q:P3[]=[[x+.05,v,z+o],[e(v)-.02,v-.12,z+g_(v)+o],[e(w)-.02,w-.12,z+g_(w)+o],[x+.05,w,z+o]],t:[number,number][]=[[l,y0],[r,y0],[r,y1],[l,y1]];print.poly(s>0?q:[...q].reverse(),s>0?t:[...t].reverse())}}}
+   for(const s of [-1,1]){const o=.012*s,y0=v0+(v1-v0)*i/n,y1=v0+(v1-v0)*(i+1)/n,l=s>0?u0:u1,r=s>0?u1:u0,q:P3[]=[at(.05,v,o),at(out(v)-.02,v-.12,o),at(out(w)-.02,w-.12,o),at(.05,w,o)],t:[number,number][]=[[l,y0],[r,y0],[r,y1],[l,y1]];print.poly(s>0?q:[...q].reverse(),s>0?t:[...t].reverse())}
+  }
+ }
  for(const [i,z] of [-55,-43,-30,-18,4,16,29].entries())tall(46.2+.5*sin(i*3),z,[0xf2f2ee,0x1d3c63,0xf2f2ee,0x6fb2d2,0xf2f2ee,0x1d3c63,0xf2f2ee][i],[9.6,8.2,10.4,8.6,9.8,8.2,9.4][i]);for(const [x,z,c] of [[-26,64.6,0xf2f2ee],[-36,64.4,0x1d3c63],[37.6,-83,0xf2f2ee],[43.6,-74,0x6fb2d2]] as const)tall(x,z,c,8.8)
  // The flags of the countries over the small tents behind the far rail, and one white mast in the middle of the stand.
  for(const [i,x] of [-49,-52.4,-56].entries())flying(k,teams[(i*2)%teams.length],x,0,-83.6-i*.3,8.6,[.86,-.5],1.9);b.pipe(P.white(),[[-31,0,61.6],[-31,9.2,61.6]],.06,7,.045);b.pipe(P.white(),[[-31,9.12,61.6],[-33.1,9.12,61.8]],.022,5)

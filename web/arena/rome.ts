@@ -21,7 +21,7 @@ import {atWork} from './real/ring-crew'
 import {flagpoles} from './real/poles'
 import type {Flown} from './real/flag-cloth'
 import type {Built,Stage} from './real/stage'
-import {at,behind,box,ground,marks,outer,rise,seat,tier,top,trees,upper} from './rome-ground'
+import {at,banked,behind,box,ground,marks,outer,rise,seat,tier,top,trees,upper} from './rome-ground'
 import {clockHouse,raffaello} from './rome-houses'
 import {cabin,flowers,gazebo,pavilion,sail,screen,sofa,tower,type Kit} from './rome-timber'
 import {houseOf,letter} from './sponsors'
@@ -71,19 +71,44 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const S={out:seat.out,rows:seat.rows,rise:seat.rise,go:seat.go,m:stone(),low}
  steps(b,outer,{...S,from:5,to:marks.turn,seed:7,flights:flights.slice(0,5)});steps(b,outer,{...S,from:marks.turn,to:marks.bend-4,seed:5,flights:flights.slice(5,7)});steps(b,outer,{...S,from:marks.bend-4,to:marks.road-9,seed:3,flights:flights.slice(7)})
  // Behind them a kerb, and at the far end the wall with a second row of seats on it.
- sweep(b,stone(),outer,marks.bend-8,marks.road-9,[[behind-.02,top-.1],[behind-.02,top+.1],[behind+.34,top+.1],[behind+.34,top-.3]],{step:5});sweep(b,stone(),outer,5,marks.turn+2,[[behind-.02,top-.1],[behind-.02,top+.12],[behind+.34,top+.12],[behind+.34,top-.3]],{step:5})
+ sweep(b,stone(),outer,5,marks.turn+2,[[behind-.02,top-.1],[behind-.02,top+.12],[behind+.34,top+.12],[behind+.34,top-.3]],{step:5})
  const u0=marks.turn+6,u1=marks.bend-12,ledge=(s:number)=>top+tier*upper(s);for(let s=u0-6;s<u1+6;s+=2){const a=ledge(s),c=ledge(s+2);if(a<top+.05&&c<top+.05)continue;const q=(e:number,d:number,y:number):P3=>{const [x,z]=outer.at(e,d);return [x,y,z]},k=.9+.14*r();b.hue=[k,k,k*.98];b.quad(plaster(),q(s,behind+1.1,top-.1),q(s+2,behind+1.1,top-.1),q(s+2,behind+1.1,c),q(s,behind+1.1,a));b.hue=undefined;b.quad(stone(),q(s,behind+1.02,a),q(s+2,behind+1.02,c),q(s+2,behind+1.5,c),q(s,behind+1.5,a));b.quad(stone(),q(s,behind+1.02,a-.12),q(s+2,behind+1.02,c-.12),q(s+2,behind+1.02,c),q(s,behind+1.02,a))}
  steps(b,outer,{...S,from:u0+2,to:u1-2,out:behind+2.6,rows:2,y:top+tier,rise:.42,go:1.0,seed:11})
- ironRail(b,outer,u0,u1,{out:behind+1.3,ground:rise,low});crossRail(b,outer,8,marks.turn-2,{out:behind+.18,ground:()=>top+.1,low,h:.85,every:2.4});crossRail(b,outer,marks.bend-2,marks.road-12,{out:behind+6.5,ground:rise,low,h:.9})
+ // Before the public a wall of stucco holds the bank, patched and stained, with a flat stone on it.
+ const lip=(s:number)=>{const [x,z]=outer.at(s,behind+.4);return Math.max(top+.1,rise(x,z)+.05)}
+ for(let s=marks.bend-8;s<marks.road-9;s+=2){const e=Math.min(s+2,marks.road-9),a=lip(s),c=lip(e),q=(u:number,d:number,y:number):P3=>{const [x,z]=outer.at(u,d);return [x,y,z]},k=.86+.20*r();b.hue=[k,k*(.97+.03*r()),k*(.92+.05*r())];b.quad(plaster(),q(s,behind-.02,top-.12),q(e,behind-.02,top-.12),q(e,behind-.02,c-.07),q(s,behind-.02,a-.07));const j=.90+.14*r();b.hue=[j,j,j*.98];b.quad(stone(),q(s,behind-.06,a-.07),q(e,behind-.06,c-.07),q(e,behind-.06,c),q(s,behind-.06,a));b.quad(stone(),q(s,behind-.06,a),q(e,behind-.06,c),q(e,behind+.36,c),q(s,behind+.36,a));b.hue=undefined}
+ ironRail(b,outer,u0,u1,{out:behind+1.3,ground:rise,low});crossRail(b,outer,8,marks.turn-2,{out:behind+.18,ground:()=>top+.1,low,h:.85,every:2.4});
  for(const s of [...flights.slice(0,5),6,marks.road-7])for(const e of [-1.55,1.55]){const [x,z]=outer.at(s+e,.35);ballPost(b,x,z,rise(x,z),.25,low)}
  yield
  // ---- the public. The side of Raffaello is free, and full from the morning.
  const sit=(a:number,c:number,d:number,y:number,full:number)=>{for(let s=a;s<c;s+=(low?1.35:.56)*(.9+.25*r())){if(r()>full||flights.some(f=>Math.abs(f-s)<.85))continue;const [x,z]=outer.at(s,d+.12+.1*r());person(x,y,z,true,outer.way(s).yaw+PI+(r()-.5)*.5)}}
  for(let i=0;i<4;i++){const d=seat.out+(i+.25)*seat.go,y=i*seat.rise;sit(marks.bend-4,marks.road-10,d,y,.93-.05*i);sit(marks.turn+1,marks.bend-4,d,y,.88-.06*i);sit(7,marks.turn,d,y,i===3?.20:.30-.05*i)}
  for(let i=0;i<2;i++)sit(u0+2,u1-2,behind+2.6+(i+.25),top+tier+i*.42,.85);for(let s=u0+1;s<u1-1;s+=.55+.5*r()){const [x,z]=outer.at(s,behind+1.75);person(x,rise(x,z),z,false,outer.way(s).yaw+PI+(r()-.5)*.7)}
- // Behind the seats they stand two and three deep, and further up they lie on blankets below the pines.
- for(let i=0,n=low?200:880;i<n;i++){const s=marks.bend-4+(marks.raffaello-marks.bend-4)*r(),d=behind+.8+(r()<.6?2.6*r():6+20*r()*r()),[x,z]=outer.at(s,d);if(z>-54&&z<-8&&d>26)continue;person(x,rise(x,z),z,false,outer.way(s).yaw+PI+(r()<.8?(r()-.5)*.9:PI*r()))}
- for(let i=0,n=low?24:90;i<n;i++){const s=marks.bend+4+(marks.raffaello-marks.bend-10)*r(),d=behind+8+22*r(),[x,z]=outer.at(s,d),y=rise(x,z);for(let k=0,m=1+floor(3*r());k<m;k++)person(x+(r()-.5)*1.8,y-.36,z+(r()-.5)*1.8,true,outer.way(s).yaw+PI+(r()-.5)*1.2);if(!low){const c=[0x9c3b34,0x3d5a7c,0xd9d2c0,0x56704a][floor(4*r())];b.slab(paint('canvas',c),x,y+.03,z,1.9,.03,1.5,'b')}}
+ // The bank behind the wall is free as well, and on the day of the Grand Prix one sees no grass on it: they sit on its edge with their legs
+ // over the wall, close behind each other on the slope, some on bales of straw, and stand at the top as far as the road.
+ const lounges:readonly (readonly [number,number,number])[]=[[-26,7.4,12.3],[-43,8.6,12.3],[33,17,12.3]],taken=lounges.map(([s,d,long])=>[outer.near(...at(s,-44.5)).s,d,long] as const)
+ const trunks=trees().filter(p=>p.x>46&&p.x<92&&p.kind!=='scrub'),lane=(s:number)=>flights.some(f=>Math.abs(f-s)<.95)
+ const open_=(s:number,d:number,x:number,z:number)=>!taken.some(([e,o,long])=>Math.abs(s-e)<long/2+.9&&d>behind+o-1.6&&d<behind+o+7.5)&&!trunks.some(p=>hypot(p.x-x,p.z-z)<.75)&&!(z>-54&&z<-8&&d>behind+30)
+ const from=marks.bend-3,to=marks.road-11,look=(s:number,q=.5)=>outer.way(s).yaw+PI+(r()-.5)*q
+ for(let s=from+4;s<to-6;s+=(low?1.5:.60)*(.85+.35*r())){if(r()<.34||lane(s))continue;const [x,z]=outer.at(s,behind+.02);person(x,lip(s)-.44,z,true,look(s))}
+ // Rows only as long as a few friends: each party sits where the one before left room. The path along the slope stays free.
+ const bales:[number,number,number,number][]=[],straw=[paint('fibre',0xb99a55),paint('fibre',0xa98947),paint('fibre',0xc6a963)]
+ for(let i=0;i<(low?6:12);i++){
+  const d0=behind+.95+i*(low?1.8:.88)+(i>=(low?3:6)?1.3:0)
+  for(let s=from+1.5*r();s<to;){
+   const party=2+floor(4*r()),wave=.32*sin(s*.21+i*1.7),straws=i%3===1&&sin(s*.09+i)>.15,D=d0+wave+.24*(r()-.5)
+   for(let k=0;k<party;k++){s+=(low?1.2:.54)*(.92+.22*r());const [x,z]=outer.at(s,D+.14*(r()-.5));if(s>to||lane(s)||r()>banked(s)*(.97-.018*i)||!open_(s,D,x,z))continue;person(x,rise(x,z)-(straws?0:.36),z,r()>.03+.012*i,look(s,.6));if(straws&&k%2===0)bales.push([x,z,outer.way(s).yaw+(r()-.5)*.16,r()])}
+   s+=r()<.3?.5+1.1*r():.12
+  }
+ }
+ for(const [x,z,yaw,q] of bales)if(!low||q<.5){const f=new Face(b,x,rise(x,z),z,yaw),k=.86+.24*q;b.hue=[k,k,k];f.box(straw[floor(q*3)],-.48,.48,-.06,.37,-.22,.24);b.hue=undefined}
+ // At the top they stand three and four deep, thinner towards the road.
+ for(let i=0,n=low?170:640;i<n;i++){const s=from+(to-from)*r(),d=behind+12.4+(r()<.66?3.2*r():3.2+13*r()*r()),[x,z]=outer.at(s,d);if(r()>banked(s)||!open_(s,d,x,z))continue;person(x,rise(x,z),z,false,look(s,r()<.85?.8:4))}
+ for(let i=0,n=low?14:46;i<n;i++){const s=from+8+(to-from-16)*r(),d=behind+17+13*r(),[x,z]=outer.at(s,d),y=rise(x,z);if(!open_(s,d,x,z))continue;for(let k=0,m=1+floor(3*r());k<m;k++)person(x+(r()-.5)*1.8,y-.36,z+(r()-.5)*1.8,true,look(s,1.2));if(!low){const c=[0x9c3b34,0x3d5a7c,0xd9d2c0,0x56704a][floor(4*r())];b.slab(paint('canvas',c),x,y+.03,z,1.9,.03,1.5,'b')}}
+ // Ropes on wooden posts keep the ways up free.
+ const post=paint('timber',0x5b4129),rope=paint('fibre',0xb7a377),cord=(p:readonly (readonly [number,number])[])=>{let was:P3|undefined;p.forEach(([s,d],i)=>{const [x,z]=outer.at(s,d),y=rise(x,z),h=.86+.1*r();b.pipe(post,[[x,y-.1,z],[x+.05*(r()-.5),y+h+.06,z]],.05,low?4:6,.045,true);const e:P3=[x,y+h-.08,z];if(was){const m:P3=[(was[0]+x)/2,(was[1]+e[1])/2-.16-.12*r(),(was[2]+z)/2];b.pipe(rope,[was,m,e],.016,low?3:4)}was=e;void i})}
+ for(const f of flights)if(f>from+3&&f<to-3)for(const e of [-1,1])cord([0,1,2,3].map(i=>[f+e*(1.0+.2*r()),behind+.7+i*3.7]))
+ for(const [a,c] of [[from+6,from+34],[from+52,to-24]])cord(Array.from({length:floor((c-a)/4.6)},(_,i)=>[a+i*4.6,behind+(low?6.6:6.45)]))
  yield
  // ---- what is put up for the show. On the side of the clock house the hospitality, one roof beside the other.
  const facing=(s:number,d:number,y?:number)=>{const [x,z]=outer.at(s,d);return new Face(b,x,y??rise(x,z),z,outer.way(s).yaw+PI)}
@@ -91,7 +116,8 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(const s of [-55.6,-42.6,-26.4,38.4])cabin(facing(outer.near(...at(s,48)).s,behind+2.2,top),3.4,3,2.9,low)
  for(const s of [67,79])pavilion(kit,facing(outer.near(...at(s,40)).s,behind+(s>70?8:3.4)),12.3,{deep:6,full:.6,floor:.5,skirt:.8})
  // Above the seats of the public: the lounge of the guests and the terrace of the house.
- for(const [s,d,long] of [[-26,7.4,12.3],[-43,8.6,12.3],[33,17,12.3]])pavilion(kit,facing(outer.near(...at(s,-44.5)).s,behind+d),long,{deep:6,full:.6,floor:.45,skirt:.9})
+ // On the slope a deck is as high as the ground at its back, and stands on posts behind slats in front.
+ for(const [s,d,long] of lounges){const q=outer.near(...at(s,-44.5)).s,y=(o:number)=>{const [x,z]=outer.at(q,o);return rise(x,z)},back=y(behind+d+6.2)-.3;pavilion(kit,facing(q,behind+d,back),long,{deep:6,full:.6,floor:.45,skirt:back-y(behind+d)+.5})}
  for(const [s,t] of [[24,57.4],[37,57.8],[52,57.2],[62.5,56.4]]){const [x,z]=at(s,t+4.6);gazebo(kit,x,rise(x,z),z,4,.05+.1*r())}
  // The end by the road.
  const built:Built={screens:[]},Q=(s:number,t:number)=>{const [x,z]=at(s,t);return {x,z,y:rise(x,z)}}

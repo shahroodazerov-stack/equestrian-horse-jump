@@ -53,7 +53,7 @@ export const halls:Record<string,World>={
  // No birds and no bells: a closed box in the middle of the city.
  bercy:{beds:[['nave',-61]]},
  // The runway of the airport is on the other side of the road.
- palexpo:{greet:'plane',beds:[['nave',-61]],events:[['plane',163,-.5]]},
+ palexpo:{greet:'plane',beds:[['nave',-61]],events:[['plane',71,-.5]]},
  Geneva:{greet:'plane',beds:[['nave',-60]],events:[['plane',73,.4]]}
 }
 // Far from any town. What is there of people is far away too.

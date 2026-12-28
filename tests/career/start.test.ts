@@ -98,7 +98,9 @@ for(let seed=1;seed<13;seed++){
 }
 {
  let alone=0;for(let seed=1;seed<30;seed++){
-  const o=begun(seed);o.arrive();K.ridden(o.c,{status:1,score:0,time:58.5,tired:0});const h=inCareer(o.c),with_=fromCareer(o.c);ok.ok(h,'The first clear round has a lap');if(with_){ok.deepEqual(h,with_);continue}
+  const o=begun(seed);o.arrive();
+  // Clear, and only just within the time: others were faster.
+  K.ridden(o.c,{status:1,score:0,time:K.ticket(o.c)!.course.limit-.3,tired:0});const h=inCareer(o.c),with_=fromCareer(o.c);ok.ok(h,'The first clear round has a lap');if(with_){ok.deepEqual(h,with_);continue}
   alone++;ok.ok(h.alone&&h.in.length===1&&h.in[0].you&&h.in[0].place>3);ok.deepEqual(calls(h,()=>1),[]);ok.deepEqual(shots(h,[]).map(q=>q.shot),['you']);ok.match(h.lines[0],/clear for the first time\.$/)
   const twice=copy(o.c);twice.state!.log.push({...twice.state!.log.at(-1)!});ok.equal(firstClear(twice),undefined,'once')
  }

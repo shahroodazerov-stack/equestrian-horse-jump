@@ -104,7 +104,7 @@ export class RideIn{
  private readonly shown=new Float32Array(stateSize)
 }
 // The way that he is seen from there: from the gate on, or as far as the place where he halts.
-const passes=(c:Course)=>{let long=0;const all=track(c,0,-58);return all.filter((p,i)=>(long+=i?hypot(p[0]-all[i-1][0],p[1]-all[i-1][1]):0)<(beside(c)?c.spawn[1]+58:within(c)?14:9.5)&&i%3===0)}
+const passes=(c:Course)=>{let long=0;const all=track(c,0,-58);return all.filter((p,i)=>(long+=i?hypot(p[0]-all[i-1][0],p[1]-all[i-1][1]):0)<(beside(c)?max(9.5,c.spawn[1]+58):within(c)?14:9.5)&&i%3===0)}
 // How much of it is hidden. The post of a start line would go through his head when he turns off
 // behind it.
 const hides=(c:Course,at:At,way:readonly P[])=>way.filter(([x,v])=>posted(c,at,x,-v)||min(sight(c,at,[x,1.4,-v]),open(c,at,[x,1.4,-v]))<.2).length/way.length

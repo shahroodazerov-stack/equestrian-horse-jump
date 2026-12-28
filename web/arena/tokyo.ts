@@ -4,6 +4,7 @@ import {glazing} from '../glazing'
 import {atWork} from './real/crew'
 import type {Built,Stage} from './real/stage'
 import {masts} from './real/masts'
+import {vehicles} from './real/vehicles'
 import {foldedSeats,Tiers,type Place} from './real/tiers'
 import type {Setting} from './places'
 import {Cloth} from './tokyo-boards'
@@ -14,7 +15,7 @@ import {built,plan} from '../skyline/tokyo'
 
 const {PI}=Math
 // Foot of each mast. All carry forty-five lamps at 33.5 m, of which a good half burns.
-export const lampPosts:readonly (readonly [x:number,z:number])[]=[[54.4,-65],[74,-42.6],[71.5,57.4],[37,70],[-35.5,71.4],[-76,49],[-80,-48.5],[-51,-71]]
+export const lampPosts:readonly (readonly [x:number,z:number])[]=[[54.4,-65],[74,-42.6],[71.5,57.4],[37,70],[-35.5,71.4],[-76,49],[-80,-48.5],[-47.1,-71.2]]
 const row=(from:number,n:number,step=2.62)=>Array.from({length:n},(_,i)=>from+i*step)
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const cloth=new Cloth(),seats:Place[]=[],{root,sc,low,night}=s
@@ -23,8 +24,10 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  }
  seats.push(...end(s,cloth,true),...end(s,cloth,false));lanes(s,cloth);yield
  office(s);hall(s);centre(s);judges(s);yield
- for(const [g,name,clear,coat,o] of [[windows(s),'Windows',false,.20,{line:.30,far:[1.15,1.62,1.80]}],[screens(s),'Windows with screens',false,.40,{line:.30,far:[.50,.57,.66]}],[sheets(s),'Balustrades',true,.12,{line:.05,through:.72}]] as const){glazing(sc,g,night,false,name,clear,coat,o);g.removeFromParent()}
- masts(root,lampPosts.map(([x,z],i)=>({x,z,h:33.5,plain:true,foot:1.15,neck:.8,colour:0x9b9ea1,lamps:{cols:9,rows:5},aim:[0,8],dead:Array.from({length:45},(_,k)=>k).filter(k=>(k*7+i*5)%9<4),rod:3.4})),{lit:night||s.evening,low,level:night?1:.22})
+ for(const [g,name,clear,coat,o] of [[windows(s),'Windows',false,.20,{line:.30,far:[1.15,1.62,1.80]}],[screens(s),'Windows with screens',false,.40,{line:.30,far:[.50,.57,.66]}],[sheets(s),'Balustrades',true,.12,{line:.05,through:.72}]] as [ReturnType<typeof windows>,string,boolean,number,{line:number,far?:[number,number,number],through?:number}][]){if(s.evening&&o.far)o.far=o.far.map(v=>v*.36) as [number,number,number];glazing(sc,g,night,false,name,clear,coat,o);g.removeFromParent()}
+ masts(root,lampPosts.map(([x,z],i)=>({x,z,h:33.5,plain:true,foot:1.15,neck:.8,colour:0xb4b7ba,lamps:{cols:9,rows:5},aim:[0,8],dead:Array.from({length:45},(_,k)=>k).filter(k=>(k*7+i*5)%9<4),rod:3.4})),{lit:night||s.evening,low,level:night?1:.22})
+ // Cars of the organisers in the lane under the walk, where the wide photograph has them.
+ vehicles(s.sc,[{kind:'SUV',x:58.6,z:65.2,yaw:.42,paint:0xe9eaea,dust:.12},{kind:'minivan',x:61.8,z:71,yaw:.3,paint:0xc9ccce,dust:.15},{kind:'Hatchback',x:64.6,z:59.4,yaw:-2.7,paint:0x2b2f35,dust:.15}],{low})
  foldedSeats(root,seats,low);cloth.print.into(root,'Cloth of the stands')
  const mid=(plan:'east'|'west')=>plan==='east'?{x:41.5+34.5-.42,y:24.6,z:7.95,yaw:-PI/2,w:22.1,h:7}:{x:-41.5-39.5+.42,y:25.8,z:.5,yaw:PI/2,w:22.8,h:7.4}
  return {screens:[mid('east'),mid('west')],things:atWork(s)}
@@ -33,8 +36,14 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
 // flat roofs, and small houses of two floors with dark slates between them.
 const render=2,brick=0,sheet=6,slate=8,gravel=9
 const middleOf=(p:readonly number[])=>{const n=p.length/2;let x=0,z=0;for(let i=0;i<n;i++){x+=p[2*i]/n;z+=p[2*i+1]/n}return [x,z] as const}
+// Behind the stands, where two photographs of 2021 put them: the evergreen oaks before the old people's home, a tall cedar and an
+// oak over the last row in the east.
+const trees:readonly (readonly [name:string,x:number,z:number,h:number,w:number])[]=[['oak1+',49.5,-104,15.8,11],['oak2+',56,-110,17.0,12],['maple1+',63.5,-106,15.2,10.5],['oak0+',70.5,-112,16.4,12],['oak2+',84,-108,14.8,11],['oak1+',92,-101,16.0,12],['pine2',86.5,-61.9,25,9],['monterey2',82.1,-24.2,23,13]]
 export const tokyo:Setting={fair:null,whole,land:{
+ plants:trees.map(([name,x,z,h,w],i)=>({kind:'olive' as const,name,x,z,h,w:w*.5,yaw:i*2.4,tint:name==='monterey2'?1:.80+.05*(i%4)})),
  city:plan,
+ // Beyond the left end of the east stand the trees stay under the roof of the low house behind them.
+ crown:(x,z)=>x>55&&x<200&&z<-44&&z>-170?11.5:1e4,
  house:{kind:1,walls:[[render,0xdcd8ce],[render,0xc6c0b4],[sheet,0xb4b2ab],[render,0xeceae4],[sheet,0x9a948a],[render,0xb9ab97]],roofs:[[slate,0x43474c],[slate,0x5a524a],[sheet,0x666c70],[slate,0x363b41]],trim:[0xefede6,0x5b5e60],storey:2.8,pitch:.46},
  block:{kind:5,walls:[[render,0xdedad0],[render,0xc9c1b2],[brick,0x9c7f6b],[render,0xe9e7e1],[render,0xaea79c],[brick,0xb39a86],[render,0xd3c6b0]],roofs:[[gravel,0x9d9c97]],deck:[gravel,0xa6a49d],trim:[0xf0eee8,0xd2cfc7],storey:2.9,parapet:1.1},
  office:{kind:5,walls:[[render,0xe4e1d9],[render,0xcbc5b8],[render,0xb7b1a6]],roofs:[[gravel,0x9d9c97]],deck:[gravel,0x9d9c97],trim:[0xf0eee8],storey:3},

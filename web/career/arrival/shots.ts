@@ -53,11 +53,11 @@ const views:Record<string,View[]>={
  bercy:[[[12.5,1.8,46],[-1,11,14],62],[[-19.5,8.6,48],[4,3.5,10],60],[[13.6,6.2,1.5],[-6,5,40],58]],
  paris:[[[17.5,1.9,-37.5],[0,8.5,-52],62],[[-8,3.4,55],[2,26,-24],64],[[-17,15,56],[7,5,-15],56]],
  // The port and the wall of the boulevard from the first rail; along the quay with the masts; from the deck above the red stand down on the sand.
- monaco:[[[-11,3.4,19.5],[36,5,12],56],[[-6,2.4,26],[40,5,-8],62],[[34,9.5,38],[-12,0,4],50]],
+ monaco:[[[-11,3.4,19.5],[36,5,12],56],[[-6,2.4,26],[40,5,-8],62],[[18.2,6.8,26.2],[-12,0,4],58]],
  // From a seat behind the gate over the whole beach ring, then from the sand to the white sails.
- ramatuelle:[[[-12,8.1,58.4],[-1,2.5,-20],43],[[8,2.4,30],[-20,3,2],55],[[11,2.2,-30],[-9,3.5,24],52]],
+ ramatuelle:[[[-12,8.1,58.4],[-1,2.5,-20],43],[[8,2.4,30],[-20,3,2],55],[[4.4,2.3,-12.2],[-9,3.5,24],56]],
  // The two long stands under their flags, the judges' house with the screens, and once from the top row.
- cascais:[[[14,2.4,6],[-40,4,-6],50],[[-6,2.4,14],[-22,3,60],55],[[-42.4,6.2,-22],[5,2,26],48]],
+ cascais:[[[14,2.4,6],[-40,4,-6],50],[[-6,2.4,14],[-22,3,60],55],[[-31.4,5.6,-11.4],[5,2,26],54]],
  // The lawn from the bank beside the gate, the grandstand from the grass, the far corner with the heath behind.
  falsterbo:[[[-29,7.4,58],[-24,1,-14],52],[[0,2.4,-10],[46,4,20],55],[[-14,2.4,-30],[-40,3,-66],55]],
  // The clubhouse with its long roof, the white canopies at the gate, and the house of the guests.
@@ -133,16 +133,21 @@ export function ringLens(c:Course,way:Way,side:number,goes:number):Lens{
 // square to the horse, so that the fence is in the picture as well.
 const nose=1.15,poll=1.98
 export function headEye(c:Course,way:Way,side:number,from:number,to:number,fence=-1):Found{
- const a0=ahead(way,from+nose,poll,c),a1=ahead(way,to+nose,poll,c),list:[At,number][]=[]
+ const a0=ahead(way,from+nose,poll,c),a1=ahead(way,to+nose,poll,c),list:[At,number][]=[],chest=[0,.25,.5,.75,1].map(t=>ahead(way,from+(to-from)*t,1.5,c))
  if(fence>=0){
   const see=[a1,on(c.g[fence],c.g[fence].l/2,0,1)]
   for(const s of [side,-side])for(const far of [13,11,15,9,17])for(const back of [-1.6,-.4,-2.8,.8])for(const up of [1.7,2.3])list.push([on(c.g[fence],back,s*far,up),(s===side?0:1)+abs(far-13)*.1+abs(back+1.6)*.2+(up-1.7)])
   // The fence itself is meant to be seen, so only what stands before the horse counts.
-  return best(c,list.map(([p,n]):[At,number]=>[[p[0],p[1]+ground(c,p[0],p[2]),p[2]],n]),see.slice(0,1))
+  const at=(l:[At,number][])=>best(c,l.map(([p,n]):[At,number]=>[[p[0],p[1]+ground(c,p[0],p[2]),p[2]],n]),[...see.slice(0,1),...chest]),first=at(list);if(first.room>.1)return first
+  // In a ring full of fences he looks higher and from other places.
+  for(const s of [side,-side])for(const far of [7.5,9.5,12,14.5,19])for(const back of [-4.4,-3.4,-2.2,-1,2.2])for(const up of [2.3,2.9,3.6])list.push([on(c.g[fence],back,s*far,up),(s===side?0:1)+abs(far-13)*.1+abs(back+1.6)*.2+(up-1.7)])
+  return at(list)
  }
  const turn:P=[a1[0],-a1[2]]
  for(const s of [side,-side])for(const far of [8.5,10,7.5,12,14])for(const a of [.5,.62,.4,.75,.3,.95])for(const up of [1.75,2.2,2.9])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.6)+abs(far-8.5)*.1+abs(a-.5)*2+(up-1.75)*1.2])
- return best(c,list.filter(([p])=>wild(c)||inside(floorOf(c),p[0],p[2])>2.5),[a0,a1])
+ const free_=(l:[At,number][])=>best(c,l.filter(([p])=>wild(c)||inside(floorOf(c),p[0],p[2])>2.5),[a0,a1,...chest]),first=free_(list);if(first.room>.1)return first
+ for(const s of [side,-side])for(const far of [5.5,6.5,8,9.5,11,13])for(const a of [.2,.45,.7,1.1,1.3,1.55])for(const up of [1.75,2.4,3.1,3.7])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.6)+abs(far-8.5)*.1+abs(a-.5)*2+(up-1.75)*1.2])
+ return free_(list)
 }
 // `head` is where the lens has the head, and the horse is where its body is.
 export const headOf=(horse:At,yaw:number):At=>[horse[0]+nose*sin(yaw),horse[1]+poll,horse[2]-nose*cos(yaw)]

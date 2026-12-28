@@ -20,6 +20,8 @@ const room:Record<number,readonly [left:readonly Stretch[],right:readonly Stretc
  7:[[[-58,-48,.42,2.8],[-42,-12,.42,2.8],[-8,6,.42,2.8],[20,59,.42,2.8]],[[-58,-48,.42,2.8],[-45,41,.42,.76],[45,59,.42,2.8]]],
  // Geneva: boxes right at the boards on the left, a walk on the right.
  8:[[],[[-21,56,.42,1.08]]],
+ // London: a hedge along the rail before the seats, and on the right the tower with its sign and the gate.
+ 9:[[[-58,-19,.42,2.8],[-17.6,11.4,.86,1.86],[14.4,45,.86,1.86]],[[-58,-19,.42,2.8],[-15.6,2.8,1.04,2.5],[30.4,33.6,1.04,2.8],[38.4,45,1.04,2.8]]],
  // Hickstead: the boxes stand nearer on the right.
  10:[[[-98,17,1.24,1.96]],[[-83,-73,.72,1.6],[-66,-44,1.24,1.5],[-36,-27,.72,1.5],[25,33,.72,1.6]]],
  // La Baule: planting along both sides, the walk behind it.

@@ -2,6 +2,7 @@
 // The date decides all of it, the arena, the course, its height, the horse and
 // the light, on every computer alike and without asking anybody. This file
 // knows nothing of the player and draws nothing.
+import {cut,shortened} from './jumpoff'
 import {coursesAt,hours,stops,visit} from './circuit'
 import {floorAt} from './small'
 import {raised} from './classes'
@@ -70,7 +71,7 @@ export function today(n:number):Day{
  const make=(i:number,wet?:Conditions)=>visit(raised(all[i],tall,turned),site,mount,sand,dark,late,wet)
  const w=sky(make(plan),n,ask==='rain'),course=make(plan,w)
  // A clear round of a Grand Prix goes to the jump-off, over fences 5 cm higher.
- const day:Day={n,site,mount,ask,tall,course,...(plan?{}:{off:visit(raised(all[1],Math.min(140,tall+5),turned),site,mount,sand,dark,late,w)})}
+ const day:Day={n,site,mount,ask,tall,course,...(plan?{}:{off:visit(raised(shortened(all[0])?cut(all[0]):all[1],Math.min(140,tall+5),turned),site,mount,sand,dark,late,w)})}
  if(built.size>60)built.clear()
  built.set(n,day);return day
 }
