@@ -3,6 +3,7 @@
 // cypresses on the north, white boxes at the gate end and a full stand under white tents at the other. The pond, the
 // kiosk with the clock, the bank of dry stone and the hydrangeas are its own, no other ring has them.
 // Photographs and measures: arenas/real/labaule in the project files.
+import {floorAt} from '../../content/small'
 import {group,rand} from '../mesh'
 import {Body} from './body'
 import {boxes} from './labaule-boxes'
@@ -27,7 +28,7 @@ import {Face} from './joinery'
 
 const {PI,floor,hypot}=Math
 function* whole(stage:Stage):Generator<undefined,Built,undefined>{
- const {sc,root,site,floor:floor_,low,guests}=stage;live(site,low)
+ const {sc,root,site,low,guests}=stage,floor_=floorAt(site);live(site,low)
  const r=rand(1956),b=new Body(),l=new Leaves(low,67,low?.3:.6),rail=walk(floor_.outline!,true),cloth=new Cloths(low),{k:work,end}=begin(spot(stage,0,0,0),()=>1,11)
  const person=(x:number,y:number,z:number,sit:boolean,yaw:number)=>{guests.push({x,y,z,yaw,size:.93+.13*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.12-.28*r(),row:0,seated:sit})}
  const kit:Kit={b,l,glass:work.glass,low,r,person}

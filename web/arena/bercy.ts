@@ -4,6 +4,7 @@
 // seating plan: arenas/real/paris/venue.md. Everything below is written the way it was measured, X to the right and
 // W ahead for somebody who looks from the far end to the gate, from the middle of the ring. at() turns that into
 // metres of the game. The ring does not lie in the middle of the hall: that is 3.7 m further to the right.
+import {floorAt} from '../../content/small'
 import * as T from 'three'
 import type {LampOf} from '../engine/render/lamps'
 import {group,rand} from '../mesh'
@@ -58,7 +59,7 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
  yield
  // ---- What stands round the ring: the passage with its rail, behind which the near side sits
  const dark=paint('concrete',0x151517),flat=(m:T.Material,p:readonly P2[],y:number)=>{for(let i=1;i<p.length-1;i++){const [a,c,e]=[p[0],p[i],p[i+1]],cw=(c[0]-a[0])*(e[1]-a[1])-(c[1]-a[1])*(e[0]-a[0])>0;b.tri(m,[a[0],y,a[1]],cw?[e[0],y,e[1]]:[c[0],y,c[1]],cw?[c[0],y,c[1]]:[e[0],y,e[1]],[1,0,0])}}
- const o=s.floor.outline!,line=(i:number,j:number)=>o.slice(i,j+1).map(([x,z]):P2=>[x,z])
+ const o=floorAt(s.site).outline!,line=(i:number,j:number)=>o.slice(i,j+1).map(([x,z]):P2=>[x,z])
  // The bare floor of the hall under all of it.
  flat(dark,wall.map(([X,W])=>at(X,W)),-.05)
  flat(dark,[at(-17.8,30),at(-19.4,31.6),at(-19,-25.6),at(-17,-24.2)],.3);flat(dark,[at(-17,-24.2),at(-19.3,-26.6),at(-6.6,-41.8),at(-4,-38.8)],.3)

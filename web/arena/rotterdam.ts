@@ -3,6 +3,7 @@
 // on two floors stands across from it before the poplars, a second one on the east, and on the west the traders, the
 // screen and an open stand have the wood right behind them. No tower and no bridge of the city can be seen from down here.
 // Photographs and measures: arenas/real/rotterdam in the project files.
+import {floorAt} from '../../content/small'
 import {group,rand} from '../mesh'
 import {Body,type P3} from './body'
 import {live} from './lived'
@@ -31,7 +32,7 @@ function stables(b:Body,low:boolean,r:()=>number){
 }
 function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const {sc,root,site,low,guests}=stage;live(site,low)
- const r=rand(1937),b=new Body(),l=new Leaves(low,67,low?.3:.6),rail=walk(stage.floor.outline!,true),cloth=new Cloths(low),{k:work,end}=begin(spot(stage,0,0,0),()=>1,11)
+ const r=rand(1937),b=new Body(),l=new Leaves(low,67,low?.3:.6),rail=walk(floorAt(stage.site).outline!,true),cloth=new Cloths(low),{k:work,end}=begin(spot(stage,0,0,0),()=>1,11)
  const person=(x:number,y:number,z:number,sit:boolean,yaw:number)=>{guests.push({x,y,z,yaw,size:.93+.13*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.12-.28*r(),row:0,seated:sit})}
  const kit:Kit={b,l,glass:work.glass,low,r,person}
  ground(sc,rail,low);yield

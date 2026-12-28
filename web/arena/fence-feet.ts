@@ -9,7 +9,8 @@ const {hypot,atan2,min,max,abs,sin,PI}=Math
 // that may reach in front of the poles.
 // Loose ones: `bush` is an arm's length wide, `stems` stand high and lean, `spill` hangs over its box.
 export type Role='tall'|'shrub'|'mass'|'low'|'ball'|'filler'|'bush'|'stems'|'spill'
-export type Plant={g:Gate,side:number,role:Role,x:number,v:number,yaw:number,size:number,tone:number,out:number,z:number,up?:number}
+// `load` is the load of the nursery it came with, else the number of the fence says so.
+export type Plant={g:Gate,side:number,role:Role,x:number,v:number,yaw:number,size:number,tone:number,out:number,z:number,load?:number,up?:number}
 export type Foot={g:Gate,side:number,x:number,v:number,plants:Plant[]}
 // How far each reaches from its middle, in metres at size 1, and half the length of the boxes.
 export const reach:Record<Role,number>={tall:.30,shrub:.34,mass:.19,low:.17,ball:.27,filler:.27,bush:.50,stems:.33,spill:.22}
