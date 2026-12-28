@@ -10,20 +10,20 @@ import {paint,settle} from './surfaces'
 
 const {PI,cos,sin,floor,round,min}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
-const wall=()=>paint('render',0x4b4f56),deep=()=>paint('render',0x1b1d21),frame=()=>paint('steel',0x24262a),rib=()=>paint('steel',0x27221f),pale=()=>paint('render',0xc3bcb3),lid=()=>paint('sheet',0x72777b),cedar=()=>paint('timber',0xa8683a),soffit=()=>paint('timber',0x9d8a78),stone=()=>paint('concrete',0x9a978f)
-export type Yard={b:Body,rooms:ReturnType<typeof group>,panes:ReturnType<typeof group>,low:boolean,end:()=>void}
+const wall=()=>paint('render',0x4b4f56),deep=()=>paint('render',0x1b1d21),frame=()=>paint('steel',0x24262a),rib=()=>paint('steel',0x27221f),pale=()=>paint('render',0xc3bcb3),lid=()=>paint('sheet',0x72777b),cedar=()=>paint('timber',0xa8683a),soffit=()=>paint('timber',0xb8917e),stone=()=>paint('concrete',0x9a978f)
+export type Yard={b:Body,dim:ReturnType<typeof group>,rooms:ReturnType<typeof group>,panes:ReturnType<typeof group>,low:boolean,end:()=>void}
 // A house in a frame of its own: x along its front, z towards the ring. Glass goes to the two groups of the whole place.
 export function yard(s:Stage,x:number,z:number,yaw:number,name:string):Yard{
  const root=group(s.root,x,0,z);root.rotation.y=yaw;root.name=name;const b=new Body(),hold=(g:ReturnType<typeof group>)=>{const k=group(g,x,0,z);k.rotation.y=yaw;return k}
- return {b,rooms:hold(windows(s)),panes:hold(sheets(s)),low:s.low,end(){b.into(root);settle(root,{cell:90})}}
+ return {b,dim:hold(screens(s)),rooms:hold(windows(s)),panes:hold(sheets(s)),low:s.low,end(){b.into(root);settle(root,{cell:90})}}
 }
-const kept=new WeakMap<Stage,{w:ReturnType<typeof group>,s:ReturnType<typeof group>}>()
-const both=(s:Stage)=>{let k=kept.get(s);if(!k)kept.set(s,k={w:group(s.root),s:group(s.root)});return k}
-export const windows=(s:Stage)=>both(s).w,sheets=(s:Stage)=>both(s).s
+const kept=new WeakMap<Stage,{w:ReturnType<typeof group>,s:ReturnType<typeof group>,d:ReturnType<typeof group>}>()
+const both=(s:Stage)=>{let k=kept.get(s);if(!k)kept.set(s,k={w:group(s.root),s:group(s.root),d:group(s.root)});return k}
+export const windows=(s:Stage)=>both(s).w,sheets=(s:Stage)=>both(s).s,screens=(s:Stage)=>both(s).d
 // A front of glass between two heights: rooms behind it, posts every `bay` metres, a rail across at `bar`.
-function front(k:Yard,x0:number,x1:number,y0:number,y1:number,z:number,bay:number,bar?:number,dark:(i:number)=>boolean=()=>false){
+function front(k:Yard,x0:number,x1:number,y0:number,y1:number,z:number,bay:number,bar?:number,dark:(i:number)=>boolean=()=>false,rooms=k.rooms){
  const {b,low}=k,n=round((x1-x0)/bay),v=(x1-x0)/n,big=low?4:2
- for(let i=0;i<n;i+=big){const e=min(n,i+big),a=x0+i*v,c=x0+e*v;if(dark(i))b.quad(deep(),[a,y0,z-.3],[c,y0,z-.3],[c,y1,z-.3],[a,y1,z-.3]);else pane(k.rooms,0x5d747c,(a+c)/2,(y0+y1)/2,z-.06,c-a,y1-y0,.05)}
+ for(let i=0;i<n;i+=big){const e=min(n,i+big),a=x0+i*v,c=x0+e*v;if(dark(i))b.quad(deep(),[a,y0,z-.3],[c,y0,z-.3],[c,y1,z-.3],[a,y1,z-.3]);else pane(rooms,0x5d747c,(a+c)/2,(y0+y1)/2,z-.06,c-a,y1-y0,.05)}
  for(let i=0;i<=n;i++)b.slab(frame(),x0+i*v,(y0+y1)/2,z,.07,y1-y0,.14,'tbk')
  for(const y of bar?[y0+.06,bar,y1-.06]:[y0+.06,y1-.06])b.slab(frame(),(x0+x1)/2,y,z+.01,x1-x0,.1,.13,'lrk')
 }
@@ -57,15 +57,16 @@ export function office(s:Stage){
  const k=yard(s,0,-59.4,0,'Main office'),{b}=k,w=38.2,back=-25
  // From the ground to the walk nobody sees it from the ring: the stand is before it.
  b.quad(wall(),[-w,0,0],[w,0,0],[w,5.2,0],[-w,5.2,0]);b.quad(wall(),[w,0,back],[-w,0,back],[-w,15,back],[w,15,back])
- front(k,-w,w,5.2,8.68,0,1.9,7.7,i=>i%10===6||i>22&&i<30)
+ front(k,-w,w,5.2,8.68,0,1.019,7.7,i=>i%19===12||i>44&&i<57||i>60&&i<66,k.dim)
  for(let x=-34.8;x<w;x+=5.8)b.slab(pale(),x,6.95,.22,.55,3.5,.45,'tbk')
  balcony(k,-40,40.3,8.62,9.4,0,3.1);glassRail(k,-40,40.3,9.4,3.02)
- front(k,-w,w,9.4,12.1,-1.5,1.16,11.55,i=>i===12||i===46);b.slab(frame(),0,12.32,-.7,2*w,.5,1.7,'')
- front(k,-w,w,12.55,15.12,0,1.16)
- eave(k,-41.6,42.2,[[3.4,16.35],[-3,17],[-12,17.35],[-22,17.1],[-27.5,16.2]],.05,15.12,Array.from({length:13},(_,i)=>-35.7+i*6.008),w)
+ front(k,-w,w,9.4,12.1,-1.5,1.019,11.55,i=>i===43||i===67);b.slab(frame(),0,12.32,-.7,2*w,.5,1.7,'')
+ // The upper floor has grey screens down behind its glass: one even slate, two panes left open.
+ front(k,-w,w,12.55,15.12,0,1.019,undefined,i=>i===3||i===28,k.dim)
+ eave(k,-41.6,42.2,[[3.4,16.35],[-3,17],[-12,17.35],[-22,17.1],[-27.5,16.2]],.05,15.12,Array.from({length:25},(_,i)=>-w+.7+i*3.057),w)
  for(const q of [-1,1]){const Y=q*PI/2,x=q*w;const Q:P3[]=[[x,0,0],[x,0,back],[x,16.4,back],[x,15.4,0]];q>0?b.quad(wall(),Q[0],Q[1],Q[2],Q[3]):b.quad(wall(),Q[1],Q[0],Q[3],Q[2]);for(const [z,n] of [[-10.9,5.2],[-16.3,5.2],[-21.6,4.6]])louvre(k,Y,[x,5.4,z],n,9.6);b.slab(frame(),x+q*.05,10.2,-2.2,.1,9.6,1.6,'')}
- // On the roof one white box with the head of the lift, and a mast for the net.
- b.slab(paint('render',0xd9dad6),9.5,18.4,-15.5,4.2,2.9,3.6,'b');b.slab(paint('steel',0xb9bcbc),9.5,19.95,-15.5,4.5,.14,3.9,'b');b.pipe(frame(),[[30,17,-12],[30,23.5,-12]],.05,5)
+ // On the roof one short brown vent. The head of the lift stays under the ridge, no photograph from the ring shows it.
+ b.slab(paint('render',0x8d7f74),22.4,17.9,-12,1.1,1.6,1.1,'b')
  k.end()
 }
 export function hall(s:Stage){

@@ -25,7 +25,8 @@ export type Rows={edges:readonly number[],aisle:number,gap:number,tier:Tier,cuts
  // On which side of the steps the tubes stand, and whether the outer ends have half a stair.
  hoops?:-1|1|0,ends?:boolean,deck?:number}
 const hash=(a:number,b=0,c=0)=>{const s=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-floor(s)}
-export const galv=()=>paint('zinc',0xb4babc),alu=()=>paint('zinc',0xd3d5d4),night=()=>paint('render',0x15161a),black=()=>paint('steel',0x1b1d20)
+// Tubes and treads fresh from the hire yard are nearly white in the sun: no share of metal, or they mirror the dark ground.
+export const galv=()=>paint('steel',0xccd1d2),alu=()=>paint('steel',0xdadcdb),night=()=>paint('render',0x15161a),black=()=>paint('steel',0x1b1d20)
 
 // A seat that has folded itself up: the pan stands in front of the back, both a little rounded.
 // 26 triangles, 12 from afar. Its origin is the tread under its front edge.

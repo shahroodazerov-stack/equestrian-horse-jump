@@ -39,7 +39,7 @@ const boards=-7,walk=5.2
 export function side(t:Tiers,cloth:Cloth,o:Side,seed:number){
  const {b,low}=t,[A,B,C]=o.tiers,seat=navy(seed),back=(k:Tier)=>k.z-k.rows*k.tread,last=(k:Tier)=>k.y+(k.rows-1)*k.rise,g1=B.z+.3,g2=C.z+.3,mid=last(B)+.45,rear=back(C),top=last(C)
  // ---- boards at the foot, their frame, and the shade behind them
- const foot=o.bare??o.x0;strip(t,cloth,'low',foot,o.x1,0,A.y+.05,boards,o.type[1],o.type[0]-length/2);if(o.bare!==undefined)strip(t,cloth,'low',o.x0,foot,0,2.05,boards,o.type[1],o.type[0]-length/2)
+ const foot=o.bare??o.x0;strip(t,cloth,'low',foot,o.x1,.2,A.y+.05,boards,o.type[1],o.type[0]-length/2);if(o.bare!==undefined)strip(t,cloth,'low',o.x0,foot,0,2.05,boards,o.type[1],o.type[0]-length/2)
  b.quad(night(),[o.x0,0,boards-.35],[o.x1,0,boards-.35],[o.x1,A.y-.05,boards-.35],[o.x0,A.y-.05,boards-.35]);b.bar(alu(),[foot,A.y+.07,boards-.03],[o.x1,A.y+.07,boards-.03],.07,.05)
  if(o.bare!==undefined){t.scaffold([o.x0,boards-.2],[foot,boards-.2],()=>A.y+.02,{bay:2,lift:2.2});for(const y of [2.12,2.44])b.bar(galv(),[o.x0,y,boards-.1],[foot,y,boards-.1],.05,.05)}
  // ---- lowest tier

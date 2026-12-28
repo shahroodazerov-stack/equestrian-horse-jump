@@ -114,12 +114,12 @@ function roof(b:Body,low:boolean){
   // Crosses stand upright between two girders, and a man can walk along under the sheet to the lamps.
   if(!low){for(const [r,k] of [[281.6,1],[292.8,1],[298.4,i%3===0?1:0]] as const)if(k){b.pipe(steel,[bent(p,roofLine(r)-.4,r),low_(q,r)],.055,4);b.pipe(steel,[low_(p,r),bent(q,roofLine(r)-.4,r)],.055,4);b.pipe(steel,[low_(p,r),low_(q,r)],.07,4)}
    const w=(r:number,y:number)=>[bent(p,roofLine(r)+y,r),bent(q,roofLine(r)+y,r)] as const,[A,B]=w(289.6,-1.5),[C,D]=w(290.5,-1.5);b.leaf(grate,A,B,D,C);for(const r of [289.6,290.5])for(const y of [-.55,-1])b.pipe(grate,[...w(r,y)],.02,3);for(const a of [p,m])for(const r of [289.6,290.5])b.pipe(grate,[bent(a,roofLine(r)-1.5,r),bent(a,roofLine(r)-.1,r)],.02,3)}
-  // Sheet on top, its lining below, a gutter in front. The end field stands over by a metre.
-  const a=i?p:p-degrees(1.1,290),c=i<bays-1?q:q+degrees(1.1,290),s=.96+.07*hash(i,4);b.hue=[s,s,s];b.quad(sheet,bent(a,roofLine(273)+.2,273),bent(c,roofLine(273)+.2,273),bent(c,roofLine(309.5)+.2,309.5),bent(a,roofLine(309.5)+.2,309.5),[cos(m*PI/180),0,sin(m*PI/180)]);const d=.9+.16*hash(i,8);b.hue=[d,d,d*.98];b.quad(under,bent(c,roofLine(273)+.14,273),bent(a,roofLine(273)+.14,273),bent(a,roofLine(309.5)+.14,309.5),bent(c,roofLine(309.5)+.14,309.5),[cos(m*PI/180),0,sin(m*PI/180)]);b.hue=undefined
-  b.bar(paint('sheet',0xe5e4dc),bent(a,roofLine(273)+.12,272.95),bent(c,roofLine(273)+.12,272.95),.12,.3,false)
+  // Sheet on top, its lining below, cut off without a gutter: only the white heads of the trusses stand out in front. The end field stands over by a metre.
+  const a=i?p:p-degrees(1.1,290),c=i<bays-1?q:q+degrees(1.1,290),s=.96+.07*hash(i,4);b.hue=[s,s,s];b.quad(sheet,bent(a,roofLine(273.4)+.2,273.4),bent(c,roofLine(273.4)+.2,273.4),bent(c,roofLine(309.5)+.2,309.5),bent(a,roofLine(309.5)+.2,309.5),[cos(m*PI/180),0,sin(m*PI/180)]);const d=.9+.16*hash(i,8);b.hue=[d,d,d*.98];b.quad(under,bent(c,roofLine(273.4)+.14,273.4),bent(a,roofLine(273.4)+.14,273.4),bent(a,roofLine(309.5)+.14,309.5),bent(c,roofLine(309.5)+.14,309.5),[cos(m*PI/180),0,sin(m*PI/180)]);b.hue=undefined
+  b.bar(under,bent(a,roofLine(273.4)+.15,273.35),bent(c,roofLine(273.4)+.15,273.35),.05,.12,false)
   if(i%2===0||!low){b.leaf(grate,bent(p,roofLine(313.2)+.16,313.2),bent(q,roofLine(313.2)+.16,313.2),bent(q,roofLine(tail)+.16,tail),bent(p,roofLine(tail)+.16,tail))}
  }
- for(const [a,o] of [[e0,-1],[e1,1]] as const){const x=a+o*degrees(1.1,290);b.bar(paint('sheet',0xe5e4dc),bent(x,roofLine(273)+.15,273),bent(x,roofLine(309.5)+.15,309.5),.12,.26,false)}
+ for(const [a,o] of [[e0,-1],[e1,1]] as const){const x=a+o*degrees(1.1,290);b.bar(paint('sheet',0xe5e4dc),bent(x,roofLine(273.4)+.15,273.4),bent(x,roofLine(309.5)+.15,309.5),.12,.26,false)}
  // Loudspeakers in black clusters hang from the trusses.
  for(const i of [2,4,7,10,12,15,18,20,22]){const a=at(i)+.12,[x,y,z]=bent(a,roofLine(279)-1.3,279);b.pipe(paint('steel',0x3a3c3e),[[x,y+.3,z],[x,y+1.2,z]],.03,3);for(const [dx,dz,h] of [[-.35,-.5,0],[-.2,.45,-.1],[.4,0,.05]] as const)b.slab(paint('steel',0x17191b),x+dx,y+h,z+dz,.5,.62,.55,'')}
 }
