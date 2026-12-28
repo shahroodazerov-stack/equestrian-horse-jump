@@ -2,7 +2,7 @@
 // nothing moves. So whoever builds gives way between two parts, and the page before a ride
 // (interface/before-scene.ts) lets the browser draw and listen there. Whoever cannot wait
 // takes all parts at once. The order of the work is the same, and so is the picture.
-import {withDetail} from '../mesh'
+import {withDetail} from '../detail'
 import {between} from './between'
 export type Parts<T>=Generator<undefined,T,undefined>
 export function whole<T>(work:Parts<T>):T{const was=now;now=true;try{for(;;){const q=work.next();between();if(q.done)return q.value}}finally{now=was}}

@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {sections} from './batches'
+import {compact} from './detail'
+export {withDetail} from './detail'
 import {eased,lengthwise,weathered} from './wear'
 import {squeeze} from './view/squeeze'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -17,12 +19,6 @@ export function mesh(root:T.Object3D,geo:T.BufferGeometry,c:M,x=0,y=0,z=0){
  const o=new T.Mesh(geo,material(c));o.position.set(x,y,z);root.add(o);o.castShadow=o.receiveShadow=true;return o
 }
 const unit=new T.BoxGeometry(),ball=new T.SphereGeometry(1,20,14),smallBall=new T.SphereGeometry(1,10,7)
-let compact=false
-// Geometry choice is scoped to synchronous scene assembly. Physics has no graphics dependency.
-export function withDetail<T>(low:boolean,build:()=>T){
- const prior=compact
- try{compact=low;return build()}finally{compact=prior}
-}
 export function box(r:T.Object3D,c:M,x:number,y:number,z:number,w:number,h:number,d:number){
  let o=mesh(r,unit,c,x,y,z);o.scale.set(w,h,d);return o
 }

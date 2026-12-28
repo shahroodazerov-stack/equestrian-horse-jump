@@ -34,7 +34,7 @@ export function second(){
  if(cores!==undefined||typeof Worker==='undefined')return cores??undefined
  try{
   cores=Array.from({length:many()},(_,i)=>{
-   const c=new Worker(new URL('./second-core.ts',import.meta.url),{type:'module',name:'core '+(i+2)});c.postMessage({at:location.href})
+   const c=new Worker(new URL('./second-core.ts',import.meta.url),{type:'module',name:'core '+(i+2)});if(globalThis.location)c.postMessage({at:location.href})
    c.onmessage=({data:{id,answer,failed}})=>{const o=open.get(id);open.delete(id);if(failed)console.warn('Second core: '+failed);o?.give(o.shared&&!failed?from(o.shared):answer,!failed)}
    c.onerror=e=>{e.preventDefault();console.warn('Second core: '+(e.message||'did not start'));close()};return c
   })

@@ -30,7 +30,7 @@ for(const [site,sand,cast] of [[5,true,true],[0,false,false],[4,true,false]] as 
  castLight(cast);weather.wet=.2
  assert.equal(castsLight(),cast)
 }
-assert.equal(own,0,'the second core did it');assert.equal(made,1,'there is only one')
+assert.equal(own,0,'the second core did it');assert.equal(made,Math.max(1,Math.min(3,navigator.hardwareConcurrency>>1)),'they are called once')
 // The hair of the people of the prize-giving, also after their clothes have been hemmed.
 {
  const {unpackCast}=await import('../../web/people/cast-pack'),{combed,grown,manes,scalp}=await import('../../web/people/cast-strands'),{hems}=await import('../../web/people/cast-hem')
