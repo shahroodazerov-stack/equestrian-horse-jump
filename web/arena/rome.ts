@@ -116,7 +116,8 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(const s of [-55.6,-42.6,-26.4,38.4])cabin(facing(outer.near(...at(s,48)).s,behind+2.2,top),3.4,3,2.9,low)
  for(const s of [67,79])pavilion(kit,facing(outer.near(...at(s,40)).s,behind+(s>70?8:3.4)),12.3,{deep:6,full:.6,floor:.5,skirt:.8})
  // Above the seats of the public: the lounge of the guests and the terrace of the house.
- for(const [s,d,long] of lounges)pavilion(kit,facing(outer.near(...at(s,-44.5)).s,behind+d),long,{deep:6,full:.6,floor:.45,skirt:.9})
+ // On the slope a deck is as high as the ground at its back, and stands on posts behind slats in front.
+ for(const [s,d,long] of lounges){const q=outer.near(...at(s,-44.5)).s,y=(o:number)=>{const [x,z]=outer.at(q,o);return rise(x,z)},back=y(behind+d+6.2)-.3;pavilion(kit,facing(q,behind+d,back),long,{deep:6,full:.6,floor:.45,skirt:back-y(behind+d)+.5})}
  for(const [s,t] of [[24,57.4],[37,57.8],[52,57.2],[62.5,56.4]]){const [x,z]=at(s,t+4.6);gazebo(kit,x,rise(x,z),z,4,.05+.1*r())}
  // The end by the road.
  const built:Built={screens:[]},Q=(s:number,t:number)=>{const [x,z]=at(s,t);return {x,z,y:rise(x,z)}}

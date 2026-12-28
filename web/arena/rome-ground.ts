@@ -46,7 +46,7 @@ export function rise(x:number,z:number){
  if(out<=0)return -.03
  const step=on*(top+tier*upper(s)*ease((out-behind-1.2)/.5)),first=on*top*ease((out-seat.out-.3)/(behind-seat.out-.6))-(out>seat.out&&out<behind?.36*on:0)
  let y=out<behind?first:step+(park(x,z)-step)*ease((out-behind-(upper(s)>.5?6:on>.5?5.5:0))/26)
- if(x>44&&out>behind){const k=banked(s)*(1-ease((x-112)/15));if(k>0)y+=max(0,bankHeight(out-behind)-y)*k}
+ if(x>44&&out>behind+.2){const k=banked(s)*(1-ease((x-112)/15));if(k>0)y+=max(0,bankHeight(out-behind)-y)*k}
  for(const h of Object.values(houses)){const [X,Z]=at(h.s,h.t),c=cos(h.turn),n=sin(h.turn),u=-(z-Z),v=-(x-X),a=u*c+v*n,b=-u*n+v*c,d=max(abs(a)-h.a,abs(b)-h.b);if(d<9)y+=(h.y-y)*ease(1-(d-1)/8)}
  // At the rim the survey takes over.
  const d=placeOf('rome'),e=min(x-box[0],box[2]-x,z-box[1],box[3]-z);if(d&&e<14)y+=(height(d,x,z)-y)*ease(1-(e-1)/13)
@@ -55,8 +55,8 @@ export function rise(x:number,z:number){
 // ---------------------------------------------------------------- trees
 // [s, t, height, width] of each cypress on the edge of the lawn. Their height comes from the shadows.
 export const cypresses:[number,number,number,number,string][]=[
- [-68.7,28.7,12.5,2.9,'cypress5'],[-48,34.8,14,2.9,'cypress5'],[-25.6,36,20,5.8,'cypress6'],[-.6,35.2,22.5,6.5,'cypress4'],[24.4,35.6,19.5,6,'cypress4'],[50.6,35.4,12,2.7,'cypress5'],[73,26.6,18,5,'cypress6'],[83.6,9.6,19,4.9,'cypress6'],[84.6,-10.2,21.5,9.1,'cypress4'],
- [71.6,-28.1,27,6.2,'cypress6'],[51,-37,30,7.4,'cypress6'],[30,-35.8,19.5,5.8,'cypress4'],[3.7,-35.6,12.5,2.6,'cypress5'],[-19.4,-35.6,18,5.2,'cypress6'],[-46.9,-35.6,14.5,4.3,'cypress6'],[-70.6,-29.2,28,10.8,'cypress4'],[-83,-9.4,20.5,5.3,'cypress6'],[-84.6,10.6,14,2.9,'cypress5']]
+ [-68.7,28.7,12.5,2.9,'cypress5'],[-48,34.8,14,2.9,'cypress5'],[-25.6,36,20,5.8,'cypress6'],[-.6,35.2,22.5,6.5,'cypress4'],[24.4,35.6,19.5,6,'cypress4'],[50.6,35.4,12,2.7,'cypress5'],[73,26.6,18,5,'cypress6'],[83.6,9.6,19,4.9,'cypress6'],[84.6,-10.2,21.5,9.1,'cypress7'],
+ [71.6,-28.1,27,6.2,'cypress6'],[51,-37,30,7.4,'cypress6'],[30,-35.8,19.5,5.8,'cypress4'],[3.7,-35.6,12.5,2.6,'cypress5'],[-19.4,-35.6,18,5.2,'cypress6'],[-46.9,-35.6,14.5,4.3,'cypress6'],[-70.6,-29.2,28,10.8,'cypress7'],[-83,-9.4,20.5,5.3,'cypress6'],[-84.6,10.6,14,2.9,'cypress5']]
 // Umbrella pines and holm oaks, [s, t, radius of the crown, height]. The crowns were read from above.
 const pines=[-97,66,6,19,-90,63,6,17,-83,64,6,20,-78,72,6,22,-70,81.5,5.5,25,-60,62,3.6,13,-67,63.5,3,12,-52,61,4.4,17,-44.5,62,5,19,-38,59.5,5.6,18,-30,60.5,6,20,-22,61.5,6.2,18,-14,57.5,5,16,-34,66.6,4,24,-3,57.6,4.6,17,5,57,5.2,18,13,55.5,5,17,19.5,56,4,15,26,54.6,3.6,13,24,91,6.4,24,14,78.5,5,19,46.5,88,3.6,16,47,77,4.2,18,62,76,3.6,17,71,75.5,3.2,15,53,65.5,2.8,12,66,64,3.2,14,72,87,3.4,17,91,88,4.4,18,107,81,6,22,104,73,6,21,101,64,6,20,111,54,6,22,93,50,4.2,17,101,48,4.4,18,108,46,3.4,16,115,64,4.4,18,
  -88,-51.5,3.6,14,-80,-54,3.6,15,-73.5,-55,4,16,-65,-54,3.2,14,-59,-56,3.4,15,-43,-55.5,4,16,-36.5,-57,3.6,16,-23,-54,3,13,-16,-54.5,3.4,15,-9,-54.5,3.4,14,-1,-55,3.6,15,7,-56,4,17,-35,-63.5,5.2,20,-26,-66.5,5,19,-29,-74.5,4.2,18,-1,-63,4.2,18,10,-63,7,22,17.5,-55,4.4,18,27,-54.5,6,20,43,-55.5,5.4,19,53,-55,5.6,19,31,-63,4.4,21,40,-63.5,6,22,40,-73.5,6.4,23,60,-67.5,3.2,15,69,-60,3.4,16,85.5,-64.5,4.4,18,-73,-77,6,21,-58,-91,7,22,-28,110,5.4,20,-4,98.5,5.4,21,35,104,5.4,20,43,105,5.2,20,81,103,5.4,19]
@@ -67,7 +67,7 @@ const oaks=[-107,66,4.4,13,-88,74.5,5,14,-21,69.5,4.6,11,-5,69.5,4,11,-67,96,5.5
 const avenue=[-103,-108,9,-101,-96,10,-102,-84,9.6,-100.5,-78,8.6,-102,-72,10,-104,-65,10,-103,-46,10.4,-104,-32,11,-103.5,-20,11.5,-104,-8,11,-103,3,12,-104,14,11,-103,26,11.6,-104,38,11,-103,54,11.6,-106,79,12,-105,90,12,-106,101,12,-91,-59,9,-92,-71,10,-92,-101,11]
 const wall=(r:()=>number)=>{const p:number[]=[];for(let t=-112;t<118;t+=7.4)for(let k=0;k<2;k++){const s=-113-k*8-4*r(),T=t+5*(r()-.5);if(T>22&&T<48&&s<-114)continue;p.push(s,T,4.4+2*r(),13.5+4.5*r()+k*1.5)}return p}
 // Holm oaks are greyer and browner than an oak in the north. On the flat crowns of the pines the sun lies nearly white.
-const hue:Partial<Record<Plant['kind'],readonly [number,number,number]>>={cypress:[1.08,1.02,.86],olive:[1.24,.80,.82],pine:[1.60,1.42,1.18]}
+const hue:Partial<Record<Plant['kind'],readonly [number,number,number]>>={cypress:[.97,1.02,1.06],olive:[1.24,.80,.82],pine:[1.60,1.42,1.18]}
 // Seen from the road: old pines and cypresses that stand by themselves on the rise behind the wood and look over all of it.
 // [s, t, height, width], the taller half of them bare up to the crown.
 const above=[126,46,29,13,131,41,30,11,133,26,33,10.5,128,6.5,30,10,131,-13,30,10,133,-55,30,12,128,-66,29,14,126,-75,28,13],dark=[129,-32,30,5.4,131,-37.5,27,4.6,133,-42,32,5.2]

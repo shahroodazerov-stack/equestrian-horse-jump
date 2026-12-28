@@ -470,7 +470,7 @@ class Grown:
             elif g['tiers'] == 'flame':                                              # a cypress: every bough turns up at once and lies against the stem
                 stem = n; lump = r.random(4) * 6; N = g['boughs']
                 for i in range(N):
-                    u = (i + r.random()) / N; y0 = g['low'] + (H * .955 - g['low']) * u; a = i * 2.39996 + r.normal() * .3; full = min(1., .55 + 3.6 * u) * (1.02 - u) ** g.get('taper', .52) * (1 + .13 * np.sin(a * 2 + y0 * .9 + lump[0]) + .10 * np.sin(a * 3 - y0 * 1.7 + lump[1])) * r.uniform(1 - g['ragged'], 1.08); R_ = W / 2 * full; e = np.array([np.cos(a), 0, np.sin(a)]); l = (1.5 + 1.5 * (1 - u)) * r.uniform(.7, 1.15); l = min(l, H - y0 - .1)
+                    u = (i + r.random()) / N; y0 = g['low'] + (H * .955 - g['low']) * u; a = i * 2.39996 + r.normal() * .3; full = min(1., .55 + 3.6 * u) * (1.02 - u) ** g.get('taper', .52) * (1 + .13 * np.sin(a * 2 + y0 * .9 + lump[0]) + .10 * np.sin(a * 3 - y0 * 1.7 + lump[1])) * r.uniform(1 - g['ragged'], 1.08); R_ = W / 2 * full * (.80 if 'hull' in g else 1); e = np.array([np.cos(a), 0, np.sin(a)]); l = (1.5 + 1.5 * (1 - u)) * r.uniform(.7, 1.15); l = min(l, H - y0 - .1)
                     if g.get('point'): l = min(l, (H - y0) * r.uniform(.45, 1.)); R_ *= min(1., max(.10, (1.02 - (y0 + l * .9 - g['low']) / (H - g['low'])) / g['point'])) ** .75   # not every bough reaches the top, and what does lies close to the leader
                     b = X[int(np.argmin(np.abs(X[:stem, 1] - y0)))].copy(); last = int(np.argmin(np.abs(X[:stem, 1] - y0))); way = lambda t: b + e * R_ * min(1., t * 1.5) ** .75 + np.array([0, l * t ** 1.15, 0])
                     for t in (.33, .66, 1.): n = walk(X, par, D, L, n, last, way(t), .25, g['crook'], .2); last = n - 1
@@ -1007,9 +1007,11 @@ SPECIES = {
     'roman1': dict(roman, height=16.5, width=16.5, bole=7.4, low=11.2, lead=.54, trunk=.37, boughs=40, lean=(-1.1, .9), seed=313, bough=1.55),
     'roman2': dict(roman, height=23.0, width=11.0, bole=15.2, low=18.6, lead=.70, trunk=.28, boughs=22, lean=(2.4, 1.2), seed=367, crook=.09, holes=.10, ragged=.20, sprays=4900),
     'roman3': dict(roman, height=13.0, width=10.5, bole=5.2, low=8.4, lead=.52, trunk=.23, boughs=20, lean=(-.6, -.5), seed=331, bough=1.3, sprays=5200),
-    'cypress4': dict(cypress, sheet='cupressus', shoot=cushion_shoot, point=.20, gap=.27, taper=.86, height=17.5, width=5.6, bole=.8, low=.5, lead=.975, trunk=.36, boughs=120, lean=(.3, -.2), seed=337, ragged=.30, sprays=2000, size=.40, clump=.24, limbs=2000, base=2000, over=(.9, 'beech', (.020, .027, .012)), hull=(.55, .22, 1.5, .34, 2.7, 13500)),
-    'cypress5': dict(cypress, sheet='cupressus', shoot=cushion_shoot, point=.12, gap=.28, taper=.62, height=17.5, width=2.3, bole=.5, low=.3, lead=.985, trunk=.24, boughs=90, lean=(.15, .1), seed=347, sprays=1100, size=.27, ragged=.16, limbs=2000, over=(.75, 'beech', (.020, .027, .012)), hull=(.50, .28, 3.0, .16, 3.8, 8500)),
-    'cypress6': dict(cypress, sheet='cupressus', shoot=cushion_shoot, point=.15, gap=.28, taper=.80, height=15.0, width=3.7, bole=.7, low=.4, lead=.98, trunk=.26, boughs=110, lean=(-.2, .1), seed=349, sprays=1500, ragged=.20, size=.31, clump=.18, limbs=2000, over=(.75, 'beech', (.020, .027, .012)), hull=(.46, .30, 2.5, .24, 3.3, 11500)),
+    'cypress4': dict(cypress, sheet='cupressus', even=(1.75, 1.75), shoot=cushion_shoot, point=.20, gap=.27, taper=.86, height=17.5, width=5.6, bole=.8, low=.5, lead=.975, trunk=.36, boughs=120, lean=(.3, -.2), seed=337, ragged=.38, sprays=2000, size=.40, clump=.24, limbs=2000, base=2000, over=(.9, 'beech', (.020, .027, .012)), hull=(.55, .24, 1.9, .36, 2.7, 13500)),
+    # The two broad old ones at the ends of the lawn have opened with age: one looks in between their boughs.
+    'cypress7': dict(cypress, sheet='cupressus', shoot=cushion_shoot, point=.20, gap=.27, taper=.86, height=17.5, width=5.6, bole=1.0, low=.6, lead=.975, trunk=.36, boughs=230, lean=(.3, -.2), seed=337, ragged=.24, sprays=11600, size=.44, clump=.24, limbs=7600, base=5400),
+    'cypress5': dict(cypress, sheet='cupressus', even=(1.75, 1.75), shoot=cushion_shoot, point=.12, gap=.28, taper=.62, height=17.5, width=2.3, bole=.5, low=.3, lead=.985, trunk=.24, boughs=90, lean=(.15, .1), seed=347, sprays=1100, size=.27, ragged=.21, limbs=2000, over=(.75, 'beech', (.020, .027, .012)), hull=(.50, .28, 3.0, .16, 3.8, 8500)),
+    'cypress6': dict(cypress, sheet='cupressus', even=(1.75, 1.75), shoot=cushion_shoot, point=.15, gap=.28, taper=.80, height=15.0, width=3.7, bole=.7, low=.4, lead=.98, trunk=.26, boughs=110, lean=(-.2, .1), seed=349, sprays=1500, ragged=.27, size=.31, clump=.18, limbs=2000, over=(.75, 'beech', (.020, .027, .012)), hull=(.46, .30, 2.5, .24, 3.3, 11500)),
     # La Baule: the old one that shows over the bank, a tall cone with two leaders and a broad young one, both dense to the ground.
     'monterey0': dict(monterey, height=19.0, width=15.5, bole=5.0, low=7.6, lead=.32, fork=.235, trunk=.66, boughs=58, lean=(1.2, -.6), seed=521, crook=.075, cone=.34, stop=.95, drop=-.06, gap=.60, clump=.44, twigs=4.2, side=.26, short=.26, miss=.20, ragged=.30, flat=.32, size=.60, sprays=12500, holes=.06),
     'monterey1': dict(monterey, height=20.0, width=11.0, bole=1.6, low=2.4, lead=.70, fork=.62, trunk=.46, boughs=92, lean=(-.8, .5), seed=523, cone=.62, side=.28, short=.30, holes=.08),
@@ -1134,7 +1136,7 @@ def column(g, tree):
     """The leader at any height, and how wide a closed crown is there."""
     foot, belly, round_ = g['hull'][:3]; j, way = int(np.argmax(tree.X[:, 1])), []
     while j >= 0: way.append(tree.X[j]); j = tree.par[j]
-    way = np.array(way)[::-1]; return (lambda y: np.stack([np.interp(y, way[:, 1], way[:, 0]), 0 * y, np.interp(y, way[:, 1], way[:, 2])], 1)), lambda u: (foot + (1 - foot) * np.clip(u / belly, 0, 1) ** .75) * (1 - np.clip((u - belly) / (1 - belly), 0, 1) ** round_ * .97)
+    way = np.array(way)[::-1]; return (lambda y: np.stack([np.interp(y, way[:, 1], way[:, 0]), 0 * y, np.interp(y, way[:, 1], way[:, 2])], 1)), lambda u: (foot + (1 - foot) * np.clip(u / belly, 0, 1) ** .75) * (1 - np.clip((u - belly) / (1 - belly), 0, 1) ** round_ * .91)
 
 
 def closed(g, tree, art, r, old):
