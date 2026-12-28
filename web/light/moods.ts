@@ -23,6 +23,9 @@ export type Mood={
  // share of plain white sky that lies on every leaf. Then the colour of the sap beside the scan of the plant.
  canopy?:[number,number,number,number]
  sap?:[number,number,number]
+ // The curve as it was fitted to photographs of this ring, instead of the row and what the day and the turf make of it: stops for the
+ // shade, how steep the middle is, what turns black, what turns white.
+ film?:[number,number,number,number]
  toe?:number                       // how many stops under the plain picture the darkest shade may lie. 1.7 without it, more is blacker
 }
 const row=(fill:number,curve:number,black:number,calm:number,cool:number,leaf:number,contrast:number,colour:number,open:number,sky:number,balance:Mood['balance']):Mood=>({fill,punch:[curve,black],calm,cool,leaf,contrast,colour,open,sky,balance})
@@ -92,6 +95,7 @@ export function moodFor(c:Course):Mood|undefined{
  if(mood&&(c.mode===0||c.mode===3)&&c.circuit&&!c.circuit.sand&&!c.home&&!c.land&&!c.night){mood.open*=onTurf.open;mood.punch=[mood.punch[0]*onTurf.curve,mood.punch[1]*onTurf.black];mood.fill+=onTurf.fill}
  if(mood&&byDay(c,name!)){mood.aim=[...inDaylight.aim];mood.fill*=inDaylight.fill;mood.toe=Math.max(mood.toe??0,inDaylight.toe);mood.contrast*=inDaylight.contrast;mood.white=inDaylight.white;mood.punch=[Math.min(1,mood.punch[0]*inDaylight.curve),mood.punch[1]*inDaylight.black]}
  if(mood&&byDay(c,name!)&&underSky(c)){mood.canopy??=[...summer.canopy];mood.sap??=[...summer.sap]}
+ if(mood?.film&&byDay(c,name!)&&!conditionsOf(c).rain){const [fill,curve,black,white]=mood.film;mood.fill=fill;mood.punch=[curve,black];mood.white=white}
  // The clouds of a dry grey day are lighter than those of rain.
  if(mood&&name==='grey'&&skyKind(c)==='grey')mood.sky*=.68
  // Wet ground is dark, and the camera leaves it dark: it would open and make dry
