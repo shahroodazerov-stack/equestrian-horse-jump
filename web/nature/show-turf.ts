@@ -92,7 +92,8 @@ export const leafShader=(low:boolean)=>`
   float w=shares*smoothstep(.62,.38,eye.z);if(w<.01)return 1.;
   vec2 way=-eye.xy/max(eye.z,.03);float l=log2(max(max(across_/.0042,length(way)/3.6),1.)),k=floor(l),f=smoothstep(.25,.75,l-k),far=1.-.55*smoothstep(1.,3.6,l);if(l>4.4)return 1.;
   float s=stroke(q,way,k);if(f>.01)s=mix(s,stroke(q+7.3,way,k+1.),f);
-  return mix(1.,s,w*far*smoothstep(4.4,3.4,l));
+  // The camera's curve doubles what is dark in a lawn, so half of the shade between the bunches is enough.
+  return mix(1.,1.+(s-1.)*.60,w*far*smoothstep(4.4,3.4,l));
  }`}
  void leafAt(vec2 q,vec3 eye,float px,float tall){
   float mound_=.5;
@@ -123,7 +124,7 @@ export const leafShader=(low:boolean)=>`
   if(other)leafLean=back(leafLean,vec2(.777,.629));
   // Tufts, and between them the hollows: soft clouds as large as a hand and as a coat, never the shape of a leaf.
   vec3 t1=texture2D(swardWide,turn(q,vec2(.342,.9397))*.43+.73).rgb,t2=texture2D(swardWide,turn(q,vec2(.914,.406))*.151+.19,1.).rgb;float tuft_=(t1.r-.5)*.50+(t2.r-.5)*.50;
-  leafTone*=(1.+tuft_*(.15+.72*turfWay.z)*(1.-.5*smoothstep(.030,.120,px)))*(1.+.24*(mound_-.5));leafHue+=(t2.g-.5)*.16;leafLean+=(vec2(t1.b,t2.b)-.5)*.5;
+  leafTone*=(1.+(tuft_>0.?tuft_:tuft_*.6)*(.15+.72*turfWay.z)*(1.-.5*smoothstep(.030,.120,px)))*(1.+.24*(mound_-.5));leafHue+=(t2.g-.5)*.16;leafLean+=(vec2(t1.b,t2.b)-.5)*.5;
  }
  // What is light in a lawn is the sky on the face of a leaf, pale and a little blue. What is dark is light that has come through other
  // leaves, and that is all green: in photographs of rings the blue of the lightest tenth is a third higher against the green than in the darkest.
@@ -192,11 +193,12 @@ export const turfShader=`
   vec3 w1=wideAt(q*.02453).rgb,w2=wideAt(vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6)*.0713+.37).rgb;
   float broad=(w1.r-.5)*.66+(w2.r-.5)*.34,thirst=clamp(w1.g*.80+w2.g*.28,0.,1.),tired=smoothstep(1.08,1.75,ring.r/max(ring.g,.01));
   vec3 c=mix(turfGreen,turfPale,clamp(turfWay.w*(.55*thirst+1.1*broad)+.8*broad*(.4+turfWay.z)+.16,0.,1.));
-  c*=1.+(.36+.5*turfWay.z)*broad;
+  // Patches in a lawn are pale more often than dark: dry leaf and seed heads, seldom a hollow.
+  c*=1.+(.30+.44*turfWay.z)*(broad>0.?broad:broad*.5);
   // Where it is thin the straw of last year shows, in small places everywhere and in larger ones where the ground is dry.
   c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.62,1.14,.52),clamp(thirst*(.10+.9*turfWay.w),0.,.62));
   // Clover and coarser grasses stand in it as darker, bluer patches.
-  c=mix(c,c*vec3(.70,.88,.94),clamp(w1.b*(.30+1.0*turfWay.z)+w2.b*.55*turfWay.z,0.,.7));
+  c=mix(c,c*vec3(.80,.93,.97),clamp(w1.b*(.30+1.0*turfWay.z)+w2.b*.55*turfWay.z,0.,.7));
   // Trodden grass goes flat and yellow before it goes.
   c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.46,1.10,.44),tired*.50);
   {vec4 tread=treadAt(vec2(q.x,-q.y));c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.18,1.05,.66),clamp(tread.x*.12+tread.w*.30,0.,.5));}
