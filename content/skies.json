@@ -494,5 +494,21 @@
    "haze": 0.002,
    "disc": true
   }
+ },
+ "44": {
+  "name": "kloppenheim_05",
+  "elevation": 74.5,
+  "rig": {
+   "sun": 5.4,
+   "tint": [
+    1.06,
+    1,
+    0.89
+   ],
+   "sky": 1.15,
+   "exposure": 1.4,
+   "haze": 0.002,
+   "disc": true
+  }
  }
 }
