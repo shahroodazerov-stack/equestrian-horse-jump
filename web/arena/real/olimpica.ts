@@ -11,6 +11,7 @@ import {Leaves,type Sprig} from '../planters-leaves'
 import type {Hedge} from '../../nature/hedge-face'
 import {paint} from '../surfaces'
 import type {Stage} from './stage'
+import type {Plant} from '../../groves'
 import {aside} from './yard'
 
 const {PI,sin,cos,round,max}=Math,C=(r:number,g:number,b:number)=>new T.Color(r,g,b)
@@ -85,13 +86,14 @@ export const clipped=():Hedge[]=>isles.flatMap(([x,z,yaw,seed])=>{
  const at=(u:number,o:number):[number,number]=>[x+cos(yaw)*u+sin(yaw)*o,z-sin(yaw)*u+cos(yaw)*o],row=(u0:number,u1:number,o:number,h:number,w:number,skew=0):Hedge=>[...at(u0,o),...at(u1,o+skew),0,h,w]
  return seed===71?[row(-2.9,.7,.95,.50,.70,.06),row(.95,2.7,.80,.44,.66,-.10)]:[row(-2.5,2.2,1.0,.48,.72,.12)]
 })
+// Behind the clipped piece stands what nobody clips: bushes of three ages grown into one another, grown twig by twig like the woods.
+export const bushes=():Plant[]=>[...isles.flatMap(([x,z,yaw,seed])=>Array.from({length:11},(_,i):Plant=>{
+ const r=(j:number)=>lot([seed,i,j]),u=-2.7+5.4*((i+.7*r(3))/11),o=.20-1.25*r(4)**.8,h=.80+.62*r(5)**1.3;return shrubAt(x+cos(yaw)*u+sin(yaw)*o,z-sin(yaw)*u+cos(yaw)*o,h,h*(1.05+.45*r(6)),i,r(7),r(8))})),
+ // To the right of the gate, left and right of the letters.
+ ...Array.from({length:12},(_,i):Plant=>{const r=(j:number)=>lot([i,j,3107]),u=i<6?-6.3+.62*i:3.5+.60*(i-6),o=-.45-.55*(i%2)-.2*r(1),h=(i%2?1.15:.72)+.35*r(2);return shrubAt(-35.60+o,51.9-u,h,h*(.95+.3*r(3)),i,r(4),r(5))})]
+const shrubAt=(x:number,z:number,h:number,w:number,i:number,a:number,b:number):Plant=>({kind:'scrub',name:a<.62?'hazel0':a<.84?'briar0+':'hazel1',x,y:-.04,z,w,h,yaw:i*2.3+b*6,tint:.82+.66*b})
 function island(k:Work,l:Leaves,x:number,z:number,yaw:number,seed:number){
  const f=new Face(k.b,x,0,z,yaw),r=(i:number,j:number)=>lot([seed,i,j])
- // Behind the clipped piece stands what nobody clips: bushes of three ages grown into one another, yellow at the tips, geraniums where the row ends.
- for(let i=0;i<13;i++){const u=-2.75+5.4*((i+.7*r(i,3))/13),o=.25-1.35*r(i,4)**.8,big=.55+.95*r(i,5)**1.4,q=r(i,6),leaf=(q<.5?'boxT':q<.8?'limeT':'oleander') as Sprig,dye=r(i,7)<.68?fresh:mid,h=.42+.62*big*(.8+.4*r(i,8))
-  shrub(k,l,f.at(u,0,o),.7+big,h,.65+.8*big,leaf,dye,q<.5?.22:.25,round(84+96*big))
-  // Shoots of this summer stand out of it on one side.
-  for(let j=0;j<3;j++)dome(l,leaf,f.at(u+(r(i,9+j)-.5)*big,h*(.80+.25*r(i,12+j)),o+(r(i,15+j)-.5)*big*.8),[.20+.12*r(i,18+j),.22,.20],16,.21,{from:-.2,tints:dye})}
  dome(l,'grass',f.at(1.1,.55,-.5),[.5,.5,.5],26,.30,{from:.0})
  for(let i=0;i<8;i++){const a=f.at((i<5?3.0:-3.05)+.42*(r(i,7)-.5)*2,.10,-.7+1.5*((i%5)/4));dome(l,'geranium',[a[0],a[1],a[2]],[.24,.20,.24],7,.18);dome(l,'geraniums',[a[0],a[1]+.10,a[2]],[.24,.20,.24],9,.16,{bloom:true,from:.1,tints:red})}
 }
@@ -114,7 +116,6 @@ export function inTheRing(k:Work,s:Stage){
  for(const [x,z,yaw,seed] of isles)island(k,l,x,z,yaw,seed);models(k,15.9,-39.4,.35)
  // To the right of the gate: low shrubs, the letters on green mat, and shrubs again.
  const g=new Face(b,-35.60,0,51.9,PI/2);b.quad(paint('canvas',0x2f8f3c),g.at(-3.0,.012,.42),g.at(3.05,.012,.42),g.at(3.05,.012,-.62),g.at(-3.0,.012,-.62));letters(k,g,[-2.75,-.72,1.35])
- for(let i=0;i<5;i++)shrub(k,l,g.at(-6.0+.72*i,0,-.35-.3*r(i,1)),.95,.62+.2*r(i,2),.8,'boxT',mid,.19,104);for(let i=0;i<4;i++)shrub(k,l,g.at(-6.2+.9*i,.25,-.85),1.0,1.25+.35*r(i,3),.8,i%2?'oliveT':'boxT',fresh,.21,110);for(let i=0;i<5;i++)shrub(k,l,g.at(3.6+.62*i,0,-.45),.85,.75+.3*r(i,4),.75,i%2?'oleander':'boxT',fresh,.21,96)
  for(let i=0;i<9;i++)dome(l,'oleander',g.at(-2.9+.72*i,.34,-.42),[.34,.34,.18],18,.20,{from:-.1,tints:fresh})
  aside(s).add(new T.Group().add(l.build()))
 }

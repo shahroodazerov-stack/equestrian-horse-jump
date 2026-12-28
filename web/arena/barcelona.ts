@@ -16,7 +16,7 @@ import type {Work} from './parts'
 import type {Setting} from './places'
 import {barrier,facing,leafy,lorry} from './real/bits'
 import {cars,lane} from './real/cars'
-import {clipped,inTheRing,planting} from './real/olimpica'
+import {bushes,clipped,inTheRing,planting} from './real/olimpica'
 import {clock,fill,sans,serif,sign,slope,word,type Pen} from './real/craft'
 import {curtain,deck,dining,front,hall,handrail,lattice,parasol,skin,stairs,tied} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
@@ -276,6 +276,7 @@ function growth():Plant[]{
  for(let i=0;i<30;i++){const x=68+44*r(i,11),z=34+84*r(i,12),h=10+6*r(i,13);out.push(i%4===1?{kind:'cypress',x,y:0,z,w:h*.2,h:h+2,yaw:i,tint:.7}:{kind:i%4===2?'pine':'olive',...(i%4===2?{name:'grove'+i%3}:{}),x,y:0,z,w:h*.86,h,yaw:i*2,tint:.66+.24*r(i,14)})}
  for(const [x,z,h] of [[-33.8,-25.2,8.6],[-29.6,-64.6,6],[-46,66,10],[-52,70,9]] as const)out.push({kind:'olive',x,y:0,z,w:h*.8,h,yaw:x,tint:.8})
  for(let i=0;i<14;i++){const h=8+4*r(i,15);out.push({kind:i%3?'olive':'pine',x:-88+7.4*i,y:0,z:124+4*r(i,16)-.10*i,w:h*.8,h,yaw:i*1.7,tint:.72+.2*r(i,17)})}
+ out.push(...bushes())
  return out
 }
 export const barcelona:Setting={fair:null,whole,land:{keep:(x,z)=>!(x>-54&&x<104&&z>-108&&z<122)&&!(x>-90&&x<-50&&z>62&&z<122),plants:growth(),soil:0x9c8a63}}

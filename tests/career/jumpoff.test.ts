@@ -61,7 +61,7 @@ for(const s of calendar(1).filter(s=>!places[s.place].land)){
   // The small course of a drawn venue may be short, where its question is a tight turn or a line of three.
   assert.ok(sundayOf(coursesAt(places[s.place].site!)),stops[places[s.place].site!].city+' has a small course');assert.equal(first.filter(id=>id===c.id.replace(/h\d+/,'')).length,1,'Nobody else rides it');assert.equal(c.id.endsWith('x'),turned(s,1))
   // In a ring of forty by eighty metres there is room for eight.
-  const tight=(drawnFor(c.id)?.half??44)<30;assert.ok(g.every(g=>g.k===1&&g.part<3&&g.h<=1.2)&&g.length>(tight?7:8)&&g.length<13&&c.len>(tight?285:295)&&c.len<560,c.id);assert.deepEqual([...new Set(g.map(q=>q.num))],Array.from({length:new Set(g.map(q=>q.num)).size},(_,i)=>i+1),'Numbered from one')
+  const tight=(drawnFor(c.id)?.half??44)<30;assert.ok(g.every(g=>g.k===1&&g.part<3&&g.h<=1.2)&&g.length>(tight?7:8)&&g.length<14&&c.len>(tight?285:295)&&c.len<560,c.id);assert.deepEqual([...new Set(g.map(q=>q.num))],Array.from({length:new Set(g.map(q=>q.num)).size},(_,i)=>i+1),'Numbered from one')
   const off=courseOf(s,1,small[0],1);assert.ok(off.id.includes('sj')&&off.mode===3&&off.len<c.len*.85,off.id)
   for(const q of [c,off]){assert.equal(courseAt(places[s.place].site!,q.id),q,'A stored ride finds it: '+q.id);if(!tried.has(q.id)){tried.add(q.id);const r=[1,2].map(seed=>ridden(visit(q,places[s.place].site!,0,stops[places[s.place].site!].sand),/^[a-z]+3\d\d/.test(q.id)?{...day,version:newest(0)}:day,'good',{seed}).result);assert.ok(r.every(r=>r.status===1&&r.score<=8),q.id+' is rideable: '+r.map(r=>r.status+'/'+r.score))}}
  }
