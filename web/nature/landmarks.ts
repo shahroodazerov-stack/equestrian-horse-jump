@@ -8,10 +8,13 @@ import {rand} from '../mesh'
 import {aside,waterAt} from '../../content/country'
 import type {Course,Gate} from '../../content/courses'
 import {sow,type Kind} from '../flora'
-import {cast,roster} from '../crowd'
+import {cast,roster,type Person} from '../crowd'
+import {plainShape,shapeFrom,type Shape} from '../engine/kept'
+import {fencesOf} from './drafts'
+import {joinCorners} from '../view/corners'
 import {Kit,L,type C} from '../wild-houses'
 import {crafted,solidOf,withSolid} from './crafted'
-import type {Relief} from '../wild-relief'
+import {relief,type Relief} from '../wild-relief'
 import * as W from './wings'
 import {hang,type Banner} from './banners'
 import {breadth} from './ground-steps'
@@ -19,7 +22,7 @@ import * as Q from './low-wings'
 import * as N from './true-wings'
 import {greats} from './great-fences'
 import {ashore,bank,dry} from './ashore'
-import {breadthOf,placeProp} from './props'
+import {breadthOf,placeProp,tellProps,type Told} from './props'
 import {inStream,streamy} from './streams'
 import {ringKeep} from './gneiss'
 
@@ -92,9 +95,27 @@ const beds:Record<string,readonly Dye[]>={alps:[['yellow','white'],['violet','wh
 
 // Where the judges sit, with chair, umbrella and table: read by tests/nature/dry.test.ts.
 export const desks:{x:number,v:number}[]=[]
+// All that stands beside the fences, written down before any of it is put up: it takes two seconds to shape, and
+// another core does it (drafts.ts).
+type Body={name:string,shape:Shape,far:number,lit:boolean,instead?:number}
+type Bed=readonly [kind:Kind,x:number,y:number,z:number,yaw:number,size:number|readonly [number,number,number],colours:Dye,light?:number]
+type Prop=[name:string,x:number,y:number,z:number,turn:number,more?:Parameters<typeof placeProp>[6]]
+export type FenceDraft={bodies:Body[],props:Prop[],beds:Bed[],people:Person[],desks:{x:number,v:number}[],banners:Banner[]}
 export function landmarks(root:T.Group,r:Relief,low:boolean){
- desks.length=0
- const {c}=r,colours=beds[c.land!]??beds.autumn,banners:Banner[]=[];let skin:T.Material|undefined
+ const d=fencesOf(r.c,low)??drafted(r,low),skin=crafted(.25),up:T.Mesh[]=[]
+ for(const b of d.bodies){
+  const g=shapeFrom(b.shape),m=new T.Mesh(g,skin);g.computeBoundingSphere();m.name=b.name;m.castShadow=m.receiveShadow=b.lit;m.userData.far=b.far;up.push(m);root.add(m)
+ }
+ for(const [i,b] of d.bodies.entries())if(b.instead!==undefined)up[i].userData.instead=up[b.instead]
+ for(const p of d.props)placeProp(root,...p)
+ for(const [kind,x,y,z,yaw,size,dye,light] of d.beds)sow(root,kind,new T.Vector3(x,y,z),yaw,typeof size==='number'?size:new T.Vector3(...size),dye,light)
+ roster.push(...d.people);desks.splice(0,desks.length,...d.desks)
+ hang(root,r.c.land!,d.banners,low)
+}
+export const fencesThere=({c,low,props}:{c:Course,low:boolean,props?:Told})=>{tellProps(props);return drafted(relief(c)!,low)}
+function drafted(r:Relief,low:boolean):FenceDraft{
+ const {c}=r,colours=beds[c.land!]??beds.autumn,banners:Banner[]=[],out:FenceDraft={bodies:[],props:[],beds:[],people:[],desks:[],banners},{bodies,props,beds:sown,people:here}=out
+ const body=(name:string,k:Kit,far:number,lit=true):Body=>{const g=withSolid(k);joinCorners(g);return {name,shape:plainShape(g),far,lit}}
  for(const g of c.g){
   // One landmark for a question. Its other elements and the longer way get a frame each, in the same mesh.
   const idea=ideaOf(c,g);if(!idea||g===c.g.at(-1)||g.alt||g.part>1)continue
@@ -126,7 +147,7 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
    let l=o;if(asked){l=new Kit();l.far=true;again=thrown;build(l);again=undefined}
    set(l,plain)
   }
-  const parts:T.Mesh[]=[]
+  const parts:Body[]=[]
   for(const side of [-1,1] as const){
    const dye=colours[g.num%colours.length],what=over?'O':pair[side<0?0:1],set=quiet[c.land!],full=what==='I'||what==='O'
    // A thing by itself is a little larger, stands a step before or behind the fence and has its own turn. What spans the fence stands square.
@@ -134,15 +155,15 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
    // Flowers where somebody had time to plant them: none at one fence in three, a few clumps or a long run at the others.
    let plants=over?3:great?0:full?[0,2,5][Math.floor(q()*3)]:0
    const site=(S:number,out=from(side)):W.Site=>{const cl=Math.cos(lean),sl=Math.sin(lean),spot=(x:number,z:number)=>[x*cl+z*sl,z*cl-x*sl+shift] as const;return {side,low,q,put:(x,z,spin,build,more={})=>{const [a,b]=spot(x,z);add(side,a*S,b*S-g.l*.5,spin+lean,build,{...more,up:(more.up??0)*S,size:(more.size??1)*S},out)},
-     prop:(name,x,z,spin=0,more={})=>{const [a,b]=spot(x,z),[X,Z]=world(side*(out+Math.max(a*S,.08+breadthOf(name)*(typeof more.size==='number'?more.size:1))),b*S-g.l*.5);placeProp(root,name,X,floor(X,Z),Z,turn+side*(spin+lean),more)},
+     prop:(name,x,z,spin=0,more={})=>{const [a,b]=spot(x,z),[X,Z]=world(side*(out+Math.max(a*S,.08+breadthOf(name)*(typeof more.size==='number'?more.size:1))),b*S-g.l*.5);props.push([name,X,floor(X,Z),Z,turn+side*(spin+lean),more])},
      lay:(x,z,spin,build)=>{const [a,b]=spot(x,z),px=out+a*S,pz=b*S-g.l*.5,c=Math.cos(spin+lean),s_=Math.sin(spin+lean),[X0,Z0]=world(side*px,pz),base=floor(X0,Z0)
       // What stands in the grass finds its own ground, what stands on something keeps the height of that.
-      build((name,dx,dz,own_=0,more={})=>{const [X,Z]=world(side*(px+dx*c+dz*s_),pz-dx*s_+dz*c);placeProp(root,name,X,more.up?base:floor(X,Z),Z,turn+side*(spin+lean+own_),more)})},
-     bed:(x,z,size,up=0,tall=1)=>{if(up<.1&&plants--<=0)return;const [a,b]=spot(x+(up<.1?.35*(q()-.5):0),z+(up<.1?.5*(q()-.5):0));x=a*S;z=b*S;up*=S;size*=.4+.6*S;const [X,Z]=world(side*(out+x),z-g.l*.5);if(up<.1&&!dry(r,X,-Z,.6))return;const e=size*(up<.1?.72+.5*q():.92+.16*q());sow(root,`bed${Math.floor(q()*3)}` as Kind,new T.Vector3(X,floor(X,Z)+up,Z),q()*6.28,new T.Vector3(e,e*1.15*tall,e),dye)},
-     grow:(kind,x,z,size)=>{const [a,b]=spot(x,z),[X,Z]=world(side*(out+a*S),b*S-g.l*.5);if(dry(r,X,-Z,.4))sow(root,kind,new T.Vector3(X,floor(X,Z),Z),q()*6.28,size,['white','white'],.98)}}}
+      build((name,dx,dz,own_=0,more={})=>{const [X,Z]=world(side*(px+dx*c+dz*s_),pz-dx*s_+dz*c);props.push([name,X,more.up?base:floor(X,Z),Z,turn+side*(spin+lean+own_),more])})},
+     bed:(x,z,size,up=0,tall=1)=>{if(up<.1&&plants--<=0)return;const [a,b]=spot(x+(up<.1?.35*(q()-.5):0),z+(up<.1?.5*(q()-.5):0));x=a*S;z=b*S;up*=S;size*=.4+.6*S;const [X,Z]=world(side*(out+x),z-g.l*.5);if(up<.1&&!dry(r,X,-Z,.6))return;const e=size*(up<.1?.72+.5*q():.92+.16*q());sown.push([`bed${Math.floor(q()*3)}` as Kind,X,floor(X,Z)+up,Z,q()*6.28,[e,e*1.15*tall,e],dye])},
+     grow:(kind,x,z,size)=>{const [a,b]=spot(x,z),[X,Z]=world(side*(out+a*S),b*S-g.l*.5);if(dry(r,X,-Z,.4))sown.push([kind,X,floor(X,Z),Z,q()*6.28,size,['white','white'],.98])}}}
    if(great){const main=what==='G'
     // Three sizes of detail. Farther than 150 metres only the outline is drawn, from 60 on the middle one.
-    for(const d of low?[0,1]:[0,1,2]){const k=new Kit();into=k;const own=rand(g.num*977+side),o={...site(1),q:own,low:d<1};(main?great.big:great.small)(o,d);const geo=withSolid(k),m=new T.Mesh(geo,skin??=crafted(.25));m.name=`Great ${g.num} · ${great.name}${main?'':', beside it'}${['',' · middle',' · near'][d]}`.replace(/^(Great [^·]*· [^·]*)$/,'$1 · afar');m.castShadow=m.receiveShadow=d>0;geo.computeBoundingSphere();m.userData.far=low?[260,70][d]:[main?430:220,main?150:90,main?58:36][d];parts.push(m);if(d)parts.at(-2)!.userData.instead=m}
+    for(const d of low?[0,1]:[0,1,2]){const k=new Kit();into=k;const own=rand(g.num*977+side),o={...site(1),q:own,low:d<1};(main?great.big:great.small)(o,d);parts.push(body(`Great ${g.num} · ${great.name}${main?'':', beside it'}${['',' · middle',' · near'][d]}`.replace(/^(Great [^·]*· [^·]*)$/,'$1 · afar'),k,low?[260,70][d]:[main?430:220,main?150:90,main?58:36][d],d>0))}
     into=all}
    else if(full)wing(site(S*big));else if(what==='R')set.run(site(1.18));else if(what>='1'&&what<='4')set.low[(+what-1)%set.low.length](site(1.28))
    // What stands behind an idea closes the picture on that side only, and only where the other side is open.
@@ -155,12 +176,13 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
    banners.push({x:X+side*.05*cs,y:y+tall-.17,z:Z-side*.05*sn,turn:turn+(side<0?Math.PI:0),side,num:g.num,seed:q()})
   }
   for(const o of rest){frame(all,r,o,low);if(!low)frame(plain,r,o,low)}
-  people(r,g,low,q,world,add)
-  const fine=all.p.length-plain.p.length,geo=withSolid(all),o=new T.Mesh(geo,skin??=crafted(.25));o.name='Landmark '+g.num+' · '+name;o.castShadow=o.receiveShadow=true;geo.computeBoundingSphere();o.userData.far=low?200:300;root.add(o)
-  if(plain.p.length&&fine>27000){const geo=withSolid(plain),m=new T.Mesh(geo,skin);m.name=o.name+' · afar';m.castShadow=m.receiveShadow=true;geo.computeBoundingSphere();m.userData.far=300;m.userData.instead=o;o.userData.far=80;root.add(m)}
-  for(const m of parts)root.add(m)
+  people(r,g,low,q,world,add,here,out.desks)
+  const title='Landmark '+g.num+' · '+name,twice=plain.p.length&&all.p.length-plain.p.length>27000;bodies.push(body(title,all,twice?80:low?200:300))
+  if(twice)bodies.push({...body(title+' · afar',plain,300),instead:bodies.length-1})
+  // Each gives way to the next, which is finer. The near one of the left side is the last of its row.
+  for(const [i,m] of parts.entries()){bodies.push(m);if(parts[i+1]?.lit)m.instead=bodies.length}
  }
- hang(root,c.land!,banners,low)
+ return out
 }
 // Beside elements B and C and at the end of the longer way: low enough to look
 // over, and nothing at all but a kerb of sawn oak beside a narrow one.
@@ -180,7 +202,7 @@ function frame(all:Kit,r:Relief,g:Gate,low:boolean){
 }
 // Who is there: a judge on a chair under an umbrella with a table for the
 // clipboard, a photographer beyond the landing, a couple with a rug on the grass.
-function people(r:Relief,g:Gate,low:boolean,q:()=>number,world:(x:number,z:number)=>readonly [number,number],add:(side:number,x:number,z:number,spin:number,build:(k:Kit)=>void,more?:{up?:number,tip?:number,size?:number})=>void){
+function people(r:Relief,g:Gate,low:boolean,q:()=>number,world:(x:number,z:number)=>readonly [number,number],add:(side:number,x:number,z:number,spin:number,build:(k:Kit)=>void,more?:{up?:number,tip?:number,size?:number})=>void,roster:Person[],desks:FenceDraft['desks']){
  const {c}=r,brook=streamy(r),hallowed=ringKeep(r),side=g.num%2?1:-1,edge=g.w/2+gap,from=roster.length,pair=pairOf(c,g)
  // Room to stand: dry to the soles and a step and a half further, off the ride, and not among what has been built there.
  const clear=(x:number,z:number,room=bank)=>{const [X,Z]=world(x,z);return r.near(X,-Z)>5.2&&(Math.abs(z)>4.4||Math.abs(x)>edge+(pair[x<0?0:1]==='G'?13:9))&&dry(r,X,-Z,room)&&!(brook&&inStream(r,X,-Z,room+.6))&&hallowed.every(o=>Math.hypot(o.x-X,o.v+Z)>o.r)}

@@ -27,13 +27,13 @@ import {castLight} from './mast'
 import {clip,rand,V} from './mesh'
 import {railFinish} from './rail-finish'
 import type {Rails} from './rail-motion'
-import {ringSoil} from './ring-soil'
+import {ringSoil,sandAhead} from './ring-soil'
 import {wakes} from './shallows'
 import {sandSpray} from './spray'
 import {thrown} from './thrown'
 import {sandAt} from './light/places'
 import {turf} from './turf'
-import {obstacle} from './venue/fence'
+import {fencesAhead,obstacle} from './venue/fence'
 import {gather} from './venue/gather'
 import {illumination} from './venue/illumination'
 import {cos,field,sin} from './venue/kit'
@@ -67,6 +67,8 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  const light=illumination(c)
  // The ground of the ring is painted by the second core while this one builds everything else.
  const jumped=c.mode===0||c.mode===3,ask=jumped&&(home||!c.land)?groundOf(ring,performanceMode,light.sun):undefined,ground=ask&&later('ground',ask)
+ if(ask)sandAhead(ring,performanceMode)
+ if(jumped)fencesAhead(wholeOf(c),performanceMode)
  const enter=home?home.enter:c.mode===0||c.mode===3?inGate(sc,ring,performanceMode):()=>{}
  const {sky,updateGround,grove,court,wild,open,crowns}=home?{...home,wild:undefined,open:undefined}:yield* landscape(sc,ring,performanceMode,photo)
  yield

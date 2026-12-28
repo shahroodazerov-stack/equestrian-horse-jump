@@ -14,13 +14,15 @@ import {landmarks,beachClub,type Mark} from './landmarks'
 import {raise as raiseCity,type City} from './skyline/city'
 import {across} from './skyline/shade'
 import {loadVistas} from './arena/vista'
+import {coming,squeeze} from './view/squeeze'
+import {drawable} from './view/drawable'
 
 export type Building={k:number,h:number,b:number,y:number,r:number,c:string,rc:string,m:string,n:string,p:number[],s?:number[]}
 export type Place={name:string,half:number,grid:number,relief:number[],level:number,sun:[number,number,number],water:{v:number[],i:number[]},buildings:Building[],far:Building[],trees:number[],marks?:Mark[],clear?:number[]}
 type Loaded={data:Place,cover:HTMLImageElement,shade:HTMLImageElement}
 const places=new Map<string,Loaded>()
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined
-const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
+const picture=async(url:string)=>{const i=new Image();i.src=url;await drawable(i);return i}
 // Walls and roofs, for the villages of the countryside.
 let walling:Promise<void>|undefined
 export const loadWalls=()=>walling??=Promise.all(['places/walls','places/walls-n'].map(n=>layered(n,{layers:16,repeat:true}))).then(p=>{sheets=p as typeof sheets},e=>{walling=undefined;throw e})
@@ -30,7 +32,7 @@ export async function loadPlace(name:string){
  const [data,cover,shade]=await Promise.all([fetch(base+'.json').then(r=>r.json() as Promise<Place>),picture(base+'.webp'),picture(base+'-shade.webp'),loadWalls(),loadVistas(name)])
  // Two show grounds at a time are enough. The rest can be read again.
  while(places.size>1)places.delete(places.keys().next().value!)
- places.set(name,{data,cover,shade})
+ coming(cover,base+'.webp',{turn:false});coming(shade,base+'-shade.webp',{turn:false});places.set(name,{data,cover,shade})
 }
 export const placeOf=(name:string)=>places.get(name)?.data
 
@@ -331,7 +333,7 @@ function channel(img:HTMLImageElement,half:number,k:number){
  const x=c.getContext('2d',{willReadFrequently:true})!;x.drawImage(img,0,0,n,n);const a=x.getImageData(0,0,n,n).data
  return (X:number,Z:number)=>a[4*(clip(Math.floor((Z/(2*half)+.5)*n),0,n-1)*n+clip(Math.floor((X/(2*half)+.5)*n),0,n-1))+k]/255
 }
-function plain(img:HTMLImageElement,srgb=false){const t=new T.Texture(img);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=8;t.flipY=false;t.needsUpdate=true;return t}
+function plain(img:HTMLImageElement,srgb=false){const t=new T.Texture(img);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=8;t.flipY=false;t.needsUpdate=true;return squeeze(t)}
 // In parts, see view/parts.ts.
 export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:number,night:boolean,low:boolean,evening=false,white=1){
  const found=places.get(name);if(!found||!sheets)return

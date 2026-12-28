@@ -117,8 +117,9 @@ function country(){
  }) as P}
  let p:P[]=Array.from({length:10000},(_,i)=>spline(i*.00198))
  for(let j=0;j<5;j++){const r=5570/length(p,true);p=p.map(([a,b])=>[a*r,b*r])}
+ const long=p.slice(1).map((q,i)=>len(p[i],q))
  function station(d:number){
-  let i=0;while(i<p.length-2&&d>len(p[i],p[i+1])){d-=len(p[i],p[i+1]);i++}
+  let i=0;while(i<p.length-2&&d>long[i])d-=long[i++]
   const a=p[i],b=p[i+1],l=len(a,b),f:P=[(b[0]-a[0])/l,(b[1]-a[1])/l]
   return [[a[0]+d*f[0],a[1]+d*f[1]] as P,f] as const
  }
@@ -149,8 +150,11 @@ export function sector(a:number,b:number,name:string):Course{
 const branches=new WeakMap<Course,P[]>()
 // A course whose designer has drawn the longer way himself keeps it here, by id.
 export const ways=new Map<string,P[]>()
+// Lays out what is only made when somebody asks for it.
+export const late:{way?:(id:string)=>void}={}
 export function suggested(c:Course,wide=false):P[]{
  if(!wide||c.mode!==2)return c.route
+ if(!ways.has(c.id))late.way?.(c.id)
  const drawn=ways.get(c.id),cached=drawn?.length===c.route.length?drawn:branches.get(c)
  if(cached)return cached
  const path=c.route.slice()

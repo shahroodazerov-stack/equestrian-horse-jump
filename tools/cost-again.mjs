@@ -12,7 +12,7 @@ const {vite,base}=await serve(t=>trouble.add(t),5204),browser=await start()
 try{
  const p=await browser.newPage({viewport:{width:1920,height:1080}});p.setDefaultTimeout(110000);p.on('pageerror',e=>trouble.add('PAGE '+e.message))
  await p.addInitScript(quiet);await p.routeWebSocket(/./,()=>{})
- await p.goto(base+'index.html?graphics=gl&menu');await p.waitForSelector('.home');await p.evaluate(ride,[place,3]);await p.waitForTimeout(4000)
+ await p.goto(base+'index.html?graphics=gl&menu');await p.waitForSelector('body:not(.coming) .home');await p.evaluate(ride,[place,3]);await p.waitForTimeout(4000)
  const c=await p.context().newCDPSession(p);await c.send('Profiler.enable');await c.send('Profiler.setSamplingInterval',{interval:200});await c.send('Profiler.start')
  for(const way of ['the same','the same','another course of the show','and back']){
   console.log(way.padEnd(28),JSON.stringify(await p.evaluate(async([way,place])=>{

@@ -40,7 +40,7 @@ export function ridden({rider='good',seed='1',ring,land,before,most=1e9,version=
  if(rider==='paces')return paces(version,grip)
  if(rider==='balk')return balk(version,+seed)
  if(rider==='guided')return guided(land??202,!!before)
- const place_=land!==undefined?(before&&trailsBefore.find(t=>t.id==='cross-'+trails[land-200].land)||(land>=300?parts[land-300]:trails[land-200])):site!==undefined?raised((before==='drawn'?drawnBefore(site):before&&groundsAt(site).at(-2)||coursesAt(site))[0],tall??150):ring===undefined?schooling:tracks[ring],c=rails?{...place_,g:place_.g.map(q=>q.h>0?{...q,h:rails}:q)}:place_,stop=rider==='stop',skill=skills[(stop?'near':rider) as 'good'],wasm=module(version)
+ const place_=land!==undefined?(before&&trailsBefore().find(t=>t.id==='cross-'+trails[land-200].land)||(land>=300?parts[land-300]:trails[land-200])):site!==undefined?raised((before==='drawn'?drawnBefore(site):before&&groundsAt(site).at(-2)||coursesAt(site))[0],tall??150):ring===undefined?schooling:tracks[ring],c=rails?{...place_,g:place_.g.map(q=>q.h>0?{...q,h:rails}:q)}:place_,stop=rider==='stop',skill=skills[(stop?'near':rider) as 'good'],wasm=module(version)
  const r=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...stop?{courage:5,trust:15}:traitsOf(horse)},ground:sampleGround(c)}),man=new Rider(c,timed(skill,version),String(seed))
  let gave=0,lets=false
  const hand=()=>{const k=man.ride(r.s);if(stop&&r.s[24]===3&&r.s[21]<13&&r.s[19]<0){
@@ -72,7 +72,7 @@ function balk(version:number,seed:number){
  const d=structuredClone(r.finish(r.finished?0:6));d.c=c;return new Run(wasm,c,0,d.help,0,3,d)
 }
 function guided(land:number,before=false){
- const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm')),c=land===11?xc:(before?trailsBefore:trails)[land-200],r=new Run(wasm,c,0,0)
+ const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm')),c=land===11?xc:(before?trailsBefore():trails)[land-200],r=new Run(wasm,c,0,0)
  while(!r.finished&&r.s[0]<120*c.limit*1.8){const m=empty();m[6]=0;if(r.s[0]<4)m[5]=1;m[1]=.12;r.step(m)}
  const d=structuredClone(r.rec);d.c=c;d.ticks=r.s[0];return new Run(wasm,c,0,0,0,0,d)
 }

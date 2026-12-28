@@ -8,13 +8,14 @@ import {dress,sewn} from '../../tack'
 import {hides} from '../../keeper'
 import {V} from '../../mesh'
 import {appleShape,carrotShape} from './pocket'
+import {drawable} from '../../view/drawable'
 
 export type Thing='collar'|'door'|'front'|'room'|'manger'|'bucket'|'dandy'|'body'|'pick'|'gate'|'snap'|'hay'|'wisp'|'oats'|'pellets'|'scoop'|'bench'|'carrot'|'apple'|'peppermint'
 type Stuff='wood'|'iron'|'leather'|'brass'|'bristle'|'beech'|'zinc'|'straw'|'hay'|'grain'|'pellet'|'carrot'|'apple'|'mint'
 const parts=new Map<Thing,Map<Stuff,T.BufferGeometry>>(),maps=new Map<string,T.Texture>()
 let pending:Promise<void>|undefined
 async function picture(name:string,colour:boolean){
- const img=new Image();img.src='./stable/'+name+'.webp';await img.decode()
+ const img=new Image();img.src='./stable/'+name+'.webp';await drawable(img)
  const t=new T.Texture(img);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.needsUpdate=true;if(colour)t.colorSpace=T.SRGBColorSpace
  maps.set(name,t)
 }

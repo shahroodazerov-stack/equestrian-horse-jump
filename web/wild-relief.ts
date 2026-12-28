@@ -8,6 +8,7 @@ import {riverOf,tide,inWater} from '../content/country'
 import {biomes,type Biome} from './wild-lands'
 import {cascadeOf} from './nature/cascade'
 import {kept} from './nature/apron'
+import {ofCourse,ofLand} from './nature/of-land'
 import {cutCreeks,raiseBanks} from './nature/rooms'
 
 export const step=2.5,corridor=10.5
@@ -43,7 +44,9 @@ export function relief(from:Course):Relief|undefined{
  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9
  for(const [x,v] of c.route){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,-v);z1=Math.max(z1,-v)}
  const rim=470;x0=Math.floor((x0-rim)/step)*step;z0=Math.floor((z0-rim)/step)*step
- const nx=Math.ceil((x1+rim-x0)/step/64)*64+1,nz=Math.ceil((z1+rim-z0)/step/64)*64+1,N=nx*nz,route=new Float32Array(N).fill(1e4),inside=new Uint8Array(N)
+ const nx=Math.ceil((x1+rim-x0)/step/64)*64+1,nz=Math.ceil((z1+rim-z0)/step/64)*64+1,N=nx*nz
+ const {h,level,route,inside,rise_,half}=ofCourse('relief',c,[],()=>{
+ const route=new Float32Array(N).fill(1e4),inside=new Uint8Array(N)
  // Distance to the track, exact near it and by sweeps farther out.
  const at=(x:number,v:number)=>Math.round((-v-z0)/step)*nx+Math.round((x-x0)/step)
  const reach=Math.ceil(30/step)
@@ -112,18 +115,20 @@ export function relief(from:Course):Relief|undefined{
  }
  // Banks beside a sunken way. Whoever rides up one is carried like on any other hill.
  raiseBanks(c,{x0,z0,nx,nz,step,route,level,h});cutCreeks(c,{x0,z0,nx,nz,step,route,level,h});for(let n=0;n<N;n++)rise_[n]=Math.max(h[n],level[n]-.95)-raw_[n]
- const sample=(a:Float32Array,x:number,v:number)=>{const u=Math.min(nx-1.001,Math.max(0,(x-x0)/step)),w=Math.min(nz-1.001,Math.max(0,(-v-z0)/step)),i=Math.floor(u),j=Math.floor(w),p=u-i,q=w-j,n=j*nx+i;return (a[n]*(1-p)+a[n+1]*p)*(1-q)+(a[n+nx]*(1-p)+a[n+nx+1]*p)*q}
- const half=new Uint16Array(2*N);
+ const half=new Uint16Array(2*N)
  // Banks and drops belong to every height that is asked for (nature/ground-steps.ts draws them). The map that grass
  // and water read has a point every two and a half metres: by the water it keeps the bed, or the river would end a metre before the wall.
  const dry=(c.steps??[]).filter(q=>!inWater(c,q.p[0]+3*q.d[0],q.p[1]+3*q.d[1])&&!c.steps!.some(o=>len(o.p,q.p)<30&&inWater(c,o.p[0]+3*o.d[0],o.p[1]+3*o.d[1])))
  for(let n=0;n<N;n++){half[2*n]=T.DataUtils.toHalfFloat(h[n]+(dry.length&&route[n]<24?stepsAt({steps:dry} as Course,x0+n%nx*step,-(z0+Math.floor(n/nx)*step)):0));half[2*n+1]=T.DataUtils.toHalfFloat(Math.max(level[n],wane[n]))}
+ return {h,level,route,inside,rise_,half}
+ })
+ const sample=(a:Float32Array,x:number,v:number)=>{const u=Math.min(nx-1.001,Math.max(0,(x-x0)/step)),w=Math.min(nz-1.001,Math.max(0,(-v-z0)/step)),i=Math.floor(u),j=Math.floor(w),p=u-i,q=w-j,n=j*nx+i;return (a[n]*(1-p)+a[n+1]*p)*(1-q)+(a[n+nx]*(1-p)+a[n+nx+1]*p)*q}
  const ground=new T.DataTexture(half,nx,nz,T.RGFormat,T.HalfFloatType);ground.minFilter=ground.magFilter=T.LinearFilter;ground.needsUpdate=true
  const cx=Math.ceil((nx-1)*step/2),cz=Math.ceil((nz-1)*step/2)
  // Texel centres of the height map lie on the grid points.
  const out:Relief={c,b,x0,z0,nx,nz,h,level,route,inside,height:(x,v)=>sample(h,x,v)+(c.steps?stepsAt(c,x,v):0),lift:(x,v)=>sample(rise_,x,v),near:(x,v)=>sample(route,x,v),kept:(x,v)=>kept(c,x,v),chart:new Uint8Array(cx*cz*4),cx,cz,box:new T.Vector4(x0,z0,(nx-1)*step,(nz-1)*step),ground}
  while(made.size>1){const k=made.keys().next().value!,g=made.get(k)!;g.ground.dispose();g.map?.dispose();made.delete(k)}
- made.set(id,out);void at;return out
+ made.set(id,out);return out
 }
 // Height under anything that stands beside a track.
 export const heightOn=(c:Course,x:number,v:number)=>c.land?relief(c)!.height(x,v):groundAt(c,x,v)
@@ -140,7 +145,9 @@ export {inWater}
 // Four numbers for every two metres: the way to the track, how deep the
 // wood is, how much sun gets through and how tall the trees stand.
 export function survey(r:Relief,trees:readonly {x:number,z:number,w:number,h:number,low?:boolean}[],sun:T.Vector3){
- const {chart,cx,cz,x0,z0}=r,wood=new Float32Array(cx*cz),shade=new Float32Array(cx*cz),tall=new Float32Array(cx*cz),k=-1/Math.max(.12,sun.y)
+ const {chart,cx,cz,x0,z0}=r
+ const [told,deep]=ofLand('shade of the woods',r,[Float32Array.from({length:4*trees.length},(_,i)=>{const t=trees[i>>2];return [t.x,t.z,t.w,t.h][i&3]}),sun.toArray()],()=>{
+ const chart=new Uint8Array(4*cx*cz),wood=new Float32Array(cx*cz),shade=new Float32Array(cx*cz),tall=new Float32Array(cx*cz),k=-1/Math.max(.12,sun.y)
  const stamp=(a:Float32Array,x:number,z:number,w:number,y:number,add:boolean)=>{
   const ci=(x-x0)/2,cj=(z-z0)/2,R=Math.ceil(w/2)
   for(let j=Math.max(0,Math.floor(cj)-R);j<=Math.min(cz-1,Math.ceil(cj)+R);j++)for(let i=Math.max(0,Math.floor(ci)-R);i<=Math.min(cx-1,Math.ceil(ci)+R);i++){
@@ -159,6 +166,9 @@ export function survey(r:Relief,trees:readonly {x:number,z:number,w:number,h:num
   chart[4*n]=Math.min(255,r.near(x,v)*255/16);deep[n]=255*(1-Math.exp(-wood[n]));
   chart[4*n+1]=deep[n];chart[4*n+2]=255*Math.exp(-1.7*shade[n]);chart[4*n+3]=Math.min(255,tall[n]*255/40)
  }
+ return [chart,deep]
+ })
+ chart.set(told)
  const t=new T.DataTexture(chart,cx,cz,T.RGBAFormat);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true
  r.map?.dispose();r.map=t;return {map:t,wood:(x:number,v:number)=>{const i=Math.round((x-x0)/2),j=Math.round((-v-z0)/2);return i<0||j<0||i>=cx||j>=cz?0:deep[j*cx+i]/255}}
 }

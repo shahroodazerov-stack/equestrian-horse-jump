@@ -2,6 +2,7 @@
 // a point belongs to travels with it, and the shader asks. Skin and hair lie behind them in
 // the same buffers, so that one mesh throws the whole rider's shadow.
 import * as T from 'three'
+import {kept,type Numbers} from '../engine/kept'
 import {economy} from '../lite'
 import {frameOf,weaves} from '../cloth'
 import {handPars,type Hands} from './hands'
@@ -49,6 +50,12 @@ export function sew(parts:Parts):Suit{
   lists.lite.set(name,moved(short.array));from+=picks[k].length
  })
  return {lists,made:new Map(),buffers:{position:new T.BufferAttribute(at,3),normal:new T.BufferAttribute(up,4,true),uv:new T.BufferAttribute(uv,2),_rest:new T.BufferAttribute(rest,4,true),color:new T.BufferAttribute(tint,4,true),skinIndex:new T.BufferAttribute(joint,4),skinWeight:new T.BufferAttribute(pull,4,true)}}
+}
+// A suit that was sewn and pressed before (web/engine/kept.ts).
+export function keptSuit(name:string,make:()=>Suit):Suit{
+ let own:Suit|undefined
+ const {full,lite,buffers}=kept(name,()=>{own=make();return {full:[...own.lists.full],lite:[...own.lists.lite],buffers:Object.entries(own.buffers).map(([k,a])=>[k,a.array as Numbers,a.itemSize,a.normalized] as const)}})
+ return own??{lists:{full:new Map(full),lite:new Map(lite)},made:new Map(),buffers:Object.fromEntries(buffers.map(([k,a,size,normalized])=>[k,new T.BufferAttribute(a,size,normalized)]))}
 }
 // The pieces that are worn, from near by, from far away and as a shadow. Kept, because the
 // same rider comes back at every venue.

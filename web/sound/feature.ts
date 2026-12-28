@@ -9,6 +9,9 @@ import type {Sight} from './sights'
 // Loosely: the sound outlives every place, and a place held here stayed in memory whole when its ride was over.
 let known:WeakRef<Object3D>|undefined,of:unknown
 const find=()=>{
+ // Only what stands can be heard. Whoever asks for the scene while it is being built builds the rest of it at once, and
+ // the picture stands still for seconds.
+ if(!app.course.land||app.view?.steps?.open)return
  let land=known?.deref()
  if(of!==app.course||land&&!land.parent){of=app.course;land=undefined}
  // The still picture of the page tests has no list, and that is how the arrival, the album and the farewell know it.

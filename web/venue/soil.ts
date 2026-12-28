@@ -1,5 +1,6 @@
 // The drawn ground of a ring: short grass or groomed sand.
 import * as T from 'three'
+import {kept} from '../engine/kept'
 import {canvasTexture,rand} from '../mesh'
 import {sin} from './kit'
 // The ring is built from the same seeded pixels every time. Reuse the
@@ -7,9 +8,13 @@ import {sin} from './kit'
 export let grassTile:HTMLCanvasElement|undefined
 const tiles=new Map<string,HTMLCanvasElement>()
 export function soil(sand:boolean,xc:boolean){
- const r=rand()
+ const r=rand();let painted=false
  const grass=!sand&&!xc,kind=sand?'sand':xc?'track':'grass',old=tiles.get(kind)
  const tex=old?new T.CanvasTexture(old):canvasTexture(1024,1024,c=>{
+  const all=kept('floor '+kind,()=>{paint(c);return c.getImageData(0,0,1024,1024).data});if(!painted){const d=c.createImageData(1024,1024);d.data.set(all);c.putImageData(d,0,0)}
+ })
+ function paint(c:CanvasRenderingContext2D){
+  painted=true
   let d=c.createImageData(1024,1024)
   // Give the short grass a natural, tileable fleck. Randomise each
   // octave independently, with no sinusoidal checker at riding distance.
@@ -41,7 +46,7 @@ export function soil(sand:boolean,xc:boolean){
    let x=r()*1024,y=r()*1024
    c.fillStyle=r()>.52?'#f5db9635':'#2a301e32';c.fillRect(x,y,1.2,sand?1.5:2+r()*4)
   }
- })
+ }
  tiles.set(kind,tex.image)
  if(grass)grassTile=tex.image
  tex.colorSpace=T.SRGBColorSpace

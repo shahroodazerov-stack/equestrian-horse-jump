@@ -24,7 +24,7 @@ async function open(){
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
  await p.exposeFunction('_store',(k,t)=>store.write(k,t));await p.exposeFunction('_load',k=>store.read(k));await p.exposeFunction('_unlock',id=>awards.unlock(id));await p.exposeFunction('_quit',()=>{p.quit=true})
  await p.addInitScript(()=>{window.desktop={platform:'linux',version:'0',store:(k,t)=>window._store(k,t),load:k=>window._load(k),unlock:id=>void window._unlock(id),quit:()=>void window._quit(),fullscreen(){},savePicture:async n=>n}})
- await p.goto('http://127.0.0.1:'+server.address().port+'/index.html');await p.waitForSelector('.home')
+ await p.goto('http://127.0.0.1:'+server.address().port+'/index.html');await p.waitForSelector('body:not(.coming) .home')
  return {p,errors,close:()=>c.close()}
 }
 const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click({force:true})

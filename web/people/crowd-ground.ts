@@ -38,7 +38,11 @@ export function solids(c:Course,root:T.Object3D):Solid{
    for(let k=0;k<o.count;k++){o.getMatrixAt(k,m);m.premultiply(o.matrixWorld);A.copy(b.center).applyMatrix4(m);const r=b.radius*m.getMaxScaleOnAxis()*.8,y=heightOn(c,A.x,-A.z);if(A.y+r*.7<y+.25||r>14)continue;for(let i=floor((A.x-r)/cell);i<=floor((A.x+r)/cell);i++)for(let j=floor((A.z-r)/cell);j<=floor((A.z+r)/cell);j++)if(hypot((i+.5)*cell-A.x,(j+.5)*cell-A.z)<r)full.add(key(i,j))}
    return
   }
-  for(let i=0;i<n;i+=3){const at=(k:number)=>index?index.getX(i+k):i+k;A.fromBufferAttribute(p,at(0)).applyMatrix4(o.matrixWorld);B.fromBufferAttribute(p,at(1)).applyMatrix4(o.matrixWorld);C.fromBufferAttribute(p,at(2)).applyMatrix4(o.matrixWorld);face()}
+  if(p.itemSize!==3||!(p.array instanceof Float32Array))return
+  // Each corner once, though a triangle may name it again.
+  const q=p.array,e=o.matrixWorld.elements,at=new Float64Array(3*p.count),list=index?.array
+  for(let i=0;i<at.length;i+=3){const x=q[i],y=q[i+1],z=q[i+2];at[i]=e[0]*x+e[4]*y+e[8]*z+e[12];at[i+1]=e[1]*x+e[5]*y+e[9]*z+e[13];at[i+2]=e[2]*x+e[6]*y+e[10]*z+e[14]}
+  for(let i=0;i<n;i+=3){const a=3*(list?list[i]:i),b=3*(list?list[i+1]:i+1),c=3*(list?list[i+2]:i+2);A.set(at[a],at[a+1],at[a+2]);B.set(at[b],at[b+1],at[b+2]);C.set(at[c],at[c+1],at[c+2]);face()}
  })
  return (x,z,r=.28)=>{const a=ceil(r/cell),i0=floor(x/cell),j0=floor(z/cell);for(let i=i0-a;i<=i0+a;i++)for(let j=j0-a;j<=j0+a;j++)if(full.has(key(i,j))&&hypot((i+.5)*cell-x,(j+.5)*cell-z)<r+.1)return true;return false}
 }

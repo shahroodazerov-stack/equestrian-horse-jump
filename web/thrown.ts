@@ -5,6 +5,7 @@ import type {Impression} from './footing'
 import type {Furrow} from './jump/stop'
 import type {Splash} from './physics/water'
 import {puddleAt,wetness} from './light/soak'
+import {drawable} from './view/drawable'
 
 // What the feet throw up. Each hoof strike and each push-off sends out a few
 // dozen small pictures that fly on their own arcs: sheets that tear into
@@ -18,7 +19,7 @@ export type Thud={tick:number,limb:number,x:number,v:number,dx:number,dv:number,
 export function loadThrown(){
  return pending??=(async()=>{
   try{
-   const img=new Image();img.src='./footing/thrown.webp';await img.decode()
+   const img=new Image();img.src='./footing/thrown.webp';await drawable(img)
    sheet=new T.Texture(img);sheet.anisotropy=2;sheet.needsUpdate=true
   }catch{/* The feet leave prints without spray. */}
  })()

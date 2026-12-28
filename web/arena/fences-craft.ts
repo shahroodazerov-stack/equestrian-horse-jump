@@ -209,6 +209,7 @@ const {sin,cos,PI,hypot,abs,max,min,round,atan2}=Math
 const v=new T.Vector3(),n3=new T.Matrix3(),tint=new T.Color()
 export type Turn={rx?:number,ry?:number,rz?:number}
 export type BoxOptions=Turn&{b?:number}
+const lists=['pos','nor','col','uv','surf'] as const
 // Everything is laid in metres in the frame on top of the stack.
 export class Craft{
  pos:number[]=[];nor:number[]=[];col:number[]=[];uv:number[]=[];surf:number[]=[];idx:number[]=[]
@@ -398,6 +399,15 @@ export class Craft{
   g.setAttribute('position',new T.BufferAttribute(new Float32Array(this.pos),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(this.nor),3));g.setAttribute('color',new T.BufferAttribute(c,3));g.setIndex(this.idx)
   fenceDepth(g);this.col=Array.from(c)
   return this.stood=fenceFeet.get(g)!
+ }
+ // The finished piece as bare numbers, shaded, for a core that draws ahead of the others (web/view/second-core.ts).
+ plain(){
+  const feet=this.idx.length?this.shaded():new Float32Array(0)
+  return {lists:lists.map(n=>Float64Array.from(this[n])),idx:Uint32Array.from(this.idx),cast:Uint32Array.from(this.cast),feet}
+ }
+ // Only to be taken in somewhere.
+ static of(p:ReturnType<Craft['plain']>){
+  const k=new Craft();lists.forEach((n,i)=>{k[n]=p.lists[i] as unknown as number[]});k.idx=p.idx as unknown as number[];k.cast=p.cast as unknown as number[];k.stood=p.feet;return k
  }
  // Another piece of the same frame, before either is shaded.
  append(o:Craft){const base=this.pos.length/3;for(const n of ['pos','nor','col','uv','surf'] as const){const to=this[n];for(const v of o[n])to.push(v)}for(const i of o.idx)this.idx.push(base+i);for(const i of o.cast)this.cast.push(base+i)}

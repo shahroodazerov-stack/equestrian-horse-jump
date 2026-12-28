@@ -12,6 +12,8 @@ import {stand} from '../grandstand'
 import {Spring} from '../pursuit'
 import {relief} from '../wild-relief'
 import {bodyAt,seenAt} from './flank'
+import {numbersIn,type Plain} from '../engine/kept'
+import {ofCourse} from '../nature/of-land'
 const {abs,max,min,hypot,sin,cos,floor,PI}=Math
 export const passing={
  away:[6.4,5.7,5,4.4,3.8,3.3], // metres beside him at which it can go along, the first one where nothing stands
@@ -28,6 +30,8 @@ export const passing={
 export type Solid=Map<number,number>&{busy?:Set<number>}
 const fine=4,key=(i:number,j:number)=>i*65536+j
 type Tree={x:number,z:number,h:number,w:number,yaw:number,kind:string,name?:string}
+// What of the place can stand there: only what is a mesh of its own while the place is built.
+const things=(root:T.Object3D)=>root.children.filter((o):o is T.Mesh=>o instanceof T.Mesh&&!(o instanceof T.InstancedMesh)&&/^(Landmark|Great|Longer way|Stall|Bank|Yew walk|White boards|Park)/.test(o.name)&&!(/afar|middle/.test(o.name)&&o.userData.instead))
 export function solids(root:T.Object3D,c:Course,trees:readonly Tree[],people:readonly {x:number,z:number}[]=[]):Solid{
  const r=relief(c)!,all:Solid=new Map(),busy=all.busy=new Set<number>(),{x:x0,y:z0}=r.box,a=new T.Vector3(),b=new T.Vector3(),d=new T.Vector3()
  const inside=(x:number,z:number,room=0)=>{const n=r.near(x,-z);return n<9.5+room}
@@ -36,8 +40,7 @@ export function solids(root:T.Object3D,c:Course,trees:readonly Tree[],people:rea
   const k=key(floor((x-x0)*fine),floor((z-z0)*fine));let m=all.get(k)??0;for(let i=k0;i<=k1;i++)m|=1<<i;all.set(k,m);busy.add(key(floor((x-x0)/4),floor((z-z0)/4)))
  }
  root.updateMatrixWorld(true)
- for(const o of root.children){
-  if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||!/^(Landmark|Great|Longer way|Stall|Bank|Yew walk|White boards|Park)/.test(o.name)||/afar|middle/.test(o.name)&&o.userData.instead)continue
+ for(const o of things(root)){
   const p=o.geometry.getAttribute('position'),index=o.geometry.index,n=index?.count??p.count,at=(i:number)=>index?index.getX(i):i
   for(let i=0;i<n;i+=3){
    a.fromBufferAttribute(p,at(i)).applyMatrix4(o.matrixWorld);if(!inside(a.x,a.z,4))continue
@@ -123,6 +126,12 @@ export function survey(c:Course,all:Solid){
   l.forEach(([x,v],i)=>{way.x[at+i]=x;way.z[at+i]=-v});at+=m
  }
  written.set(c.route,way);return way
+}
+// Both, for a place that has just been built. The answer depends on the course and on all that stands beside it.
+export function runner(root:T.Object3D,c:Course,trees:readonly Tree[],people:readonly {x:number,z:number}[]){
+ root.updateMatrixWorld(true)
+ const stand=things(root).map(o=>[numbersIn(o.geometry,'position'),o.geometry.index?.array as Plain,o.matrixWorld.elements]),lie=propsOf(root).map(({name,m})=>[name,sizeOf(name),m.elements])
+ written.set(c.route,ofCourse('beside the way',c,[stand,lie,trees.map(t=>[t.x,t.z,t.h,t.w,t.yaw,t.kind==='scrub',t.name]),people.map(p=>[p.x,p.z])],()=>survey(c,solids(root,c,trees,people))))
 }
 // --- The way of the lens ------------------------------------------------------------
 export type Room={away:number,up:number}

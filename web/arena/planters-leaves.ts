@@ -115,6 +115,7 @@ export const breeze=()=>{const t=performance.now()/1000;air.value.set(t,.51+.25*
 export type Card={yaw?:number,pitch?:number,roll?:number,tint?:T.Color,ao?:number,sway?:number,bloom?:boolean,n?:P3,dull?:number,bend?:number}
 const unripe=new T.Color(.46,.60,.24),faded=new T.Color(.44,.44,.29)
 const q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),w=new T.Vector3(),white=new T.Color(1,1,1),straw=new T.Color(0xc9b48c),palmGreen=new T.Color(.40,.585,.43)
+const lists=['pos','nor','uv','col','leaf'] as const
 export class Leaves{
  pos:number[]=[];nor:number[]=[];uv:number[]=[];col:number[]=[];leaf:number[]=[];idx:number[]=[]
  // What the lamp sees: without the florets on a head and the stalks between others nobody
@@ -323,6 +324,8 @@ export class Leaves{
   }
   this.strip(name,rows,{sway:.8,tint:name==='frond'?palmGreen:undefined,...o,n:[sin(yaw)*.25,.95,cos(yaw)*.25]})
  }
+ plain(){return {lists:lists.map(n=>Float64Array.from(this[n])),idx:Uint32Array.from(this.idx),cast:Uint32Array.from(this.cast)}}
+ static of(p:ReturnType<Leaves['plain']>){const l=new Leaves();lists.forEach((n,i)=>{l[n]=p.lists[i] as unknown as number[]});l.idx=p.idx as unknown as number[];l.cast=p.cast as unknown as number[];return l}
  take(o:Leaves,m:T.Matrix4,tone?:T.Color){
   const base=this.pos.length/3,n3=new T.Matrix3().getNormalMatrix(m)
   for(let i=0;i<o.pos.length;i+=3){v.set(o.pos[i],o.pos[i+1],o.pos[i+2]).applyMatrix4(m);this.pos.push(v.x,v.y,v.z);v.set(o.nor[i],o.nor[i+1],o.nor[i+2]).applyMatrix3(n3).normalize();this.nor.push(v.x,v.y,v.z)}

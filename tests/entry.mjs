@@ -46,7 +46,7 @@ for(const [label,url] of Object.entries({prior:process.env.BEFORE,now:process.en
     }).observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-busy']})
    })
    const click=id=>p.locator('[data-act="'+id+'"]').first().click({force:true})
-   await p.goto(url);await p.waitForSelector('.home');await click('ride')
+   await p.goto(url);await p.waitForSelector('body:not(.coming) .home');await click('ride')
    if(!process.env.INTRO)await click('quick0')
    await click('help0')
    const requested=await p.evaluate(()=>performance.now())

@@ -7,6 +7,7 @@ import {divots} from './divots'
 import {railShade} from './rail-shadow'
 import {sward} from './sward'
 import {harrow} from './harrow'
+import {layoutAhead} from './nature/arena-sand'
 import {photographGround} from './ground-scan'
 import * as T from 'three'
 import {canvasTexture} from './mesh'
@@ -20,6 +21,9 @@ import type {Course} from '../content/courses'
 // A single map covers the entire arena. Both the floor and the
 // replacement shoe patches use the same [0,1] UVs, including at seams.
 export const rakedWear=new WeakMap<T.Material,T.DataTexture>()
+const underLamps=(c:Course)=>c.night&&c.mode!==1&&!!stops[c.circuit?.site??0].place
+// What another core can do before it is wanted here.
+export function sandAhead(c:Course,low:boolean){const {width,length}=sizeOf(c,low);if(c.circuit?.sand)layoutAhead(c,{width,length,mid:0,lamps:underLamps(c)})}
 // `stands` is the course whose fences are in the ring, when they can change.
 // Then `renew` puts the shade at the feet of the ones that stand there now.
 // `painted` says where the colours come from if they are not made here (view/second.ts).
@@ -102,7 +106,7 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
  const ground={width,length,mid:court?-30:0,sand,base:paint,colour,history,
   mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),sward:sand?undefined:{...turfAt(stops[c.circuit?.site??0].place),half:[width/2,length/2] as const,tread},sun,
   harrow:sand?new T.Vector2(rake.x,-rake.z):undefined,
-  lamps:c.night&&c.mode!==1&&!!stops[c.circuit?.site??0].place}
+  lamps:underLamps(c)}
  photographGround(mat,ground)
  mat.addEventListener('dispose',()=>detail.dispose())
  const renew=repaint&&(()=>{repaint!();map.needsUpdate=true})

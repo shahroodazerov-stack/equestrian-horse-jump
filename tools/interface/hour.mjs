@@ -22,7 +22,7 @@ await p.addInitScript(()=>{
  const at=()=>{const n=now();t+=(n-last)*window.warp;last=n;return t}
  performance.now=at;window.requestAnimationFrame=f=>raf(()=>f(at()))
 })
-await p.goto(base+'?still=/venues/0.webp');await p.waitForSelector('.home',{timeout:120000})
+await p.goto(base+'?still=/venues/0.webp');await p.waitForSelector('body:not(.coming) .home',{timeout:120000})
 await p.evaluate(async()=>{
  const [{app},{input},{lessons}]=await Promise.all(['/web/app/state.ts','/web/app/input.ts','/content/lessons.ts'].map(q=>import(q)))
  window.app=app

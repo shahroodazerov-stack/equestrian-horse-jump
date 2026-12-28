@@ -13,7 +13,7 @@ try{
  p.on('pageerror',e=>{console.log('PAGE',e.stack?.slice(0,600));process.exitCode=1})
  for(const part of ['scene','stable-set'])await p.route(`**/web/${part}.ts*`,r=>r.fulfill({contentType:'text/javascript',body:"export * from '/tests/still-view.ts'"}))
  await p.addInitScript(()=>localStorage.setItem('last-stride-first','1'))
- await p.goto((process.env.BASE??'http://127.0.0.1:5411/')+'?still=/home-wide.webp');await p.waitForSelector('.home')
+ await p.goto((process.env.BASE??'http://127.0.0.1:5411/')+'?still=/home-wide.webp');await p.waitForSelector('body:not(.coming) .home')
  await p.evaluate(`(async()=>{const {app}=await import('/web/app/state.ts'),S=await import('/web/career/photos/store.ts');window.app=app;window.S=S;await S.ready;app.disk.career=${readFileSync(from+'/career.json','utf8')}
   for(const {print,data} of ${JSON.stringify(prints)})S.put(print,new Blob([Uint8Array.from(atob(data),q=>q.charCodeAt(0))],{type:'image/jpeg'}))})()`)
  const press=(a:string)=>p.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;document.getElementById('ui')!.append(b);b.click();b.remove()},a),name=o.bare?'bare':o.horse?'horse':'year'

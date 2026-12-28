@@ -6,6 +6,7 @@
 // longer under jaw and belly, behind elbow and fetlock and in the ear.
 import * as T from 'three'
 import {furOf} from '../hide'
+import {derived,numbersIn} from '../engine/kept'
 import {economy} from '../lite'
 import {clip,rand} from '../mesh'
 import {bodyOf} from './build'
@@ -48,6 +49,8 @@ const built=new WeakMap<T.BufferGeometry,T.InstancedBufferGeometry>()
 function tufts(body:T.BufferGeometry,feather:number){
  const known=built.get(body);if(known)return known
  const rest=body.attributes.rest??body.attributes.position,p=body.attributes.position,n=body.attributes.normal,index=body.index!,r=rand(6121)
+ // Which corners of the body carry a tuft, in the order in which they are drawn, and how each stands.
+ const {who,own}=derived('tufts',[numbersIn(body,...body.attributes.rest?['rest']:[],'position','normal','index'),feather],()=>{
  const area=new Float32Array(p.count),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3()
  for(let i=0;i<index.count;i+=3){
   const [u,v,w]=[index.getX(i),index.getX(i+1),index.getX(i+2)]
@@ -61,16 +64,18 @@ function tufts(body:T.BufferGeometry,feather:number){
  }
  // Any first part of the list is spread evenly over the horse.
  order.sort((x,y)=>x[0]-y[0])
- const g=new T.InstancedBufferGeometry(),count=Math.min(most,order.length)
+ const count=Math.min(most,order.length),who=Uint32Array.from({length:count},(_,k)=>order[k][1]),own=new Float32Array(3*count)
+ for(let k=0;k<count;k++)own.set([.001*long[who[k]]*(.62+1.05*r()**2.2),r(),2*r()-1],3*k)
+ return {who,own}
+ },'mine')
+ const g=new T.InstancedBufferGeometry(),count=who.length
  // One triangle, wide at the roots: the hairs in the middle are the longest.
  g.setIndex([0,1,2]);g.setAttribute('corner',new T.Float32BufferAttribute([-1.5,0,1.5,0,0,1.6],2))
  for(const name of ['position','normal','tangent','uv','skinIndex','skinWeight',...body.attributes.rest?['rest']:[],...body.attributes._hind0?['_hind0','_hind1','_hind2','_hind3']:[]]){
   const from=body.attributes[name] as T.BufferAttribute,size=from.itemSize,out=new (from.array.constructor as Float32ArrayConstructor)(count*size)
-  for(let k=0;k<count;k++)for(let j=0;j<size;j++)out[k*size+j]=(from.array as Float32Array)[order[k][1]*size+j]
+  for(let k=0;k<count;k++)for(let j=0;j<size;j++)out[k*size+j]=(from.array as Float32Array)[who[k]*size+j]
   g.setAttribute(name,new T.InstancedBufferAttribute(out,size,from.normalized))
  }
- const own=new Float32Array(3*count)
- for(let k=0;k<count;k++)own.set([.001*long[order[k][1]]*(.62+1.05*r()**2.2),r(),2*r()-1],3*k)
  g.setAttribute('tuft',new T.InstancedBufferAttribute(own,3))
  g.instanceCount=count;g.userData={part:'fur',haunch:body.userData.haunch};built.set(body,g)
  return g

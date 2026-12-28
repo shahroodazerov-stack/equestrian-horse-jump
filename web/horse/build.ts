@@ -12,6 +12,7 @@
 // the photographs (head-mean.ts), which every horse gets before its own numbers. 1 is a lot for its
 // breed, most horses stay within a half. Any mixture is allowed.
 import * as T from 'three'
+import {derivedIn,numbersIn} from '../engine/kept'
 import {clip} from '../mesh'
 import {fit} from '../fit'
 import {seeded,type HorseRecord} from '../../content/horse'
@@ -269,6 +270,7 @@ export function shaped(g:T.BufferGeometry,b:Readonly<Build>,over=false){
  const p=g.attributes.position,n=g.attributes.normal,t=g.attributes.tangent,flow=g.attributes.flow,count=p.count
  const P=new Float32Array(3*count),N=n&&new Float32Array(3*count),Q=t&&new Float32Array(4*count),F=flow&&new Float32Array(3*count)
  const lift=over?.016*Math.min(1,Math.abs(b.belly)+Math.abs(b.barrel)+Math.abs(b.chest)+Math.abs(b.girth)):0
+ const bend=()=>{
  const o=new Float64Array(3),u=new Float64Array(3),v=new Float64Array(3),w=new Float64Array(3),e=.0015
  for(let i=0;i<count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i);displace(b,x,y,z,o);const air=lift&&lift*S(x,.24,.32)*(1-S(x,.50,.62))*S(y,1.03,.96)*S(y,.70,.80)*(1-S(Math.abs(z),.22,.27)),far=air&&air/(Math.hypot(y-1.15,z)||1)
@@ -289,6 +291,9 @@ export function shaped(g:T.BufferGeometry,b:Readonly<Build>,over=false){
    if(size===4)(to as Float32Array)[4*i+3]=from.getW(i)
   }
  }
+ }
+ // A quarter of a second for each horse, and he stays the same horse.
+ const outs=[P,N,Q,F].filter(a=>!!a);derivedIn('body',[numbersIn(g,'position','normal','tangent','flow'),b,lift],outs,bend,'mine')
  const s=new T.BufferGeometry();for(const [name,a] of Object.entries(g.attributes))s.setAttribute(name,a)
  s.setAttribute('position',new T.BufferAttribute(P,3));s.setAttribute('rest',p);if(N)s.setAttribute('normal',new T.BufferAttribute(N,3));if(Q)s.setAttribute('tangent',new T.BufferAttribute(Q,4));if(F)s.setAttribute('flow',new T.BufferAttribute(F,3))
  s.setIndex(g.index);s.setDrawRange(g.drawRange.start,g.drawRange.count);for(const q of g.groups)s.addGroup(q.start,q.count,q.materialIndex);s.userData={part:'body',...g.userData}

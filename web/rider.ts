@@ -21,7 +21,8 @@ import {dyed} from './costume/dye'
 import {ramp} from './grip'
 import {skinMaterial,type SkinMaps} from './people/skin-shader'
 import {eyeMaterial,eyeState,irises,type Lids} from './people/eye-shader'
-import {picture as photo} from './view/textures'
+import {keptOn} from './engine/kept'
+import {decoded,picture as photo} from './view/textures'
 import {strandMaterial} from './people/face-strands'
 import {faceShadow,noShade} from './faces/face-shadow'
 import {faceOf,headsOf,lent} from './faces/kin'
@@ -30,7 +31,7 @@ import {pressCheeks} from './faces/press'
 import {hasFace} from './faces/meter'
 import {readMoves,shapes,still,type Moves,type Shape} from './people/face-shapes'
 import {groomed,shareIn,readGroom,type Groom} from './people/groom'
-import {drape,nearOnly,sew,suitMaterial,suitMesh,type Piece,type Stuff,type Suit} from './people/suit'
+import {drape,keptSuit,nearOnly,sew,suitMaterial,suitMesh,type Piece,type Stuff,type Suit} from './people/suit'
 import {readHands,stateOf,SOFT,type Hands} from './people/hands'
 import {pressLeg,roomOf,type Room} from './people/ride-fit'
 import {JOINTS,hangsUp,layTails,type Cut,type Flying} from './people/ride-tails'
@@ -41,6 +42,7 @@ import {bending} from './costume/elbow'
 import {laid,pressed,shared} from './costume/skirts'
 import {falling,falls} from './costume/falls'
 import type {Rider} from '../content/wardrobe'
+import {drawable} from './view/drawable'
 
 type P3=[number,number,number]
 
@@ -60,13 +62,13 @@ const waiting:(Promise<void>|undefined)[]=[]
 // One pattern of a glove for all hands, and one pair of sleeves for the lens in the saddle.
 let pattern:Promise<T.Texture>|undefined,pleats:Promise<Folds>|undefined
 async function picture(url:string,one=false,tiles=false){
- const img=new Image();img.src=url;await img.decode()
+ const img=new Image();img.src=url;await drawable(img)
  const t=new T.Texture(img);t.anisotropy=8;t.colorSpace=T.NoColorSpace
  // Slopes are grey, so they take a quarter of the memory.
  if(one)t.format=T.RedFormat
  if(tiles){t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.anisotropy=1}
  t.needsUpdate=true
- return t
+ return decoded(t,url)
 }
 // Loads one rider once. Whoever wants to see number 3 to 5 waits for it before he builds the pair.
 export function loadRider(which:number){
@@ -78,17 +80,20 @@ export function loadRider(which:number){
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
   for(const {scene} of [body,worn])scene.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.geometry.userData.part,{geometry:o.geometry,base:o.geometry.userData.base})})
   const [head,{fit:cloth_,bones:model,tails:cut}]=[body,worn].map(g=>(g.parser.json as {extras:{fit:Build,bones:string[],tails?:Cut}}).extras),fit={...cloth_,...head.fit}
-  boneAll(which,name=>parts.get(name)?.geometry)
   // The irons hang on the boot in the model. In the game each has a joint of its own, so
   // that one can be lost. They are the second tone of the hardware, see hardware().
   // The skirts of the tailcoat count their joints from here on, so the two of the shoulders come after them.
   const bones=[...model,'IronL','IronR',...(cut?['L','R'].flatMap(s=>Array.from({length:JOINTS},(_,i)=>'Tail'+s+(i+1))):[]),'CapL','CapR'],hard=parts.get('hard')?.geometry
+  const legs=['twill','boot'].map(n=>parts.get(n)!.geometry)
+  // All that is laid, bent and pressed here is the same at every start.
+  keptOn('rider '+which,[...new Set([...parts.values()].map(q=>q.geometry))],()=>{
+  boneAll(which,name=>parts.get(name)?.geometry)
   if(hard)unhook(hard,fit,model.length)
   capped([...new Set([...parts.values()].map(q=>q.geometry))].filter(g=>g.attributes.skinIndex),bones,fit)
-  const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit);neckwear(parts.get('linen')!.geometry,parts.get('hard')!.geometry,parts.get('skin')!.geometry,['wool','collar'].map(n=>parts.get(n)!.geometry),fit,which%2?'tie':which===2?'stock':'band',which===3?-1:1);softShade(parts.get('linen')!.geometry);const beside=lowRim(parts.get('shell')!.geometry,parts.get('hard')!.geometry,which);harness(parts.get('hide')!.geometry,parts.get('hard')!.geometry,which%2>0,beside)
+  pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit);neckwear(parts.get('linen')!.geometry,parts.get('hard')!.geometry,parts.get('skin')!.geometry,['wool','collar'].map(n=>parts.get(n)!.geometry),fit,which%2?'tie':which===2?'stock':'band',which===3?-1:1);softShade(parts.get('linen')!.geometry);const beside=lowRim(parts.get('shell')!.geometry,parts.get('hard')!.geometry,which);harness(parts.get('hide')!.geometry,parts.get('hard')!.geometry,which%2>0,beside)
   pressCheeks(parts.get('skin')!.geometry,parts.get('strand')?.geometry,parts.get('hide')!.geometry,parts.get('hard')?.geometry,fit.face)
-  assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,folds,groom:readGroom(hair),cut}
-  shared(assets[which]!.suit,bones.indexOf('TailL'),bones.indexOf('TailR'));pressed(assets[which]!.suit);lies(assets[which]!.suit)
+  })
+  assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:keptSuit('suit '+which,()=>{const suit=sew(parts);shared(suit,bones.indexOf('TailL'),bones.indexOf('TailR'));pressed(suit);lies(suit);return suit}),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,folds,groom:readGroom(hair),cut}
  }).catch(e=>{delete waiting[which];throw e})
 }
 export const riderReady=(which:number)=>!!assets[which]

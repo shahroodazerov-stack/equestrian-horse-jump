@@ -11,7 +11,7 @@ try{
  p.setDefaultTimeout(160000)
  const click=id=>p.locator('[data-act="'+id+'"]').first().click({force:true})
  await p.goto(process.env.BASE||'http://127.0.0.1:5330/?graphics=gl')
- await p.waitForSelector('.home')
+ await p.waitForSelector('body:not(.coming) .home')
  await p.evaluate(async()=>{
   const loaded=name=>performance.getEntriesByType('resource').find(r=>new URL(r.name).pathname==='/web/'+name+'.ts').name
   const impacts=await import(loaded('impacts'))

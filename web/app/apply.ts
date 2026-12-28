@@ -37,7 +37,8 @@ export function prepareRide(c:Course,h:number,inParts=false){
  const preset=presetOf(app.cfg.quality,app.view.software)
  company();app.view[inParts?'prepareInParts':'prepare'](c,h,preset.low,preset.rich,preset.rich&&app.view.software,preset)
 }
-export function low(){return presetOf(app.cfg.quality,app.view.software).low}
+// The first page asks before the view is there.
+export function low(){return presetOf(app.cfg.quality,!!app.view?.software).low}
 export function quality(menu=false){
  if(!app.view)return
  const soft=app.view.software,least=low()

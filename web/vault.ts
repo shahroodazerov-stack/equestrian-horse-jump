@@ -39,7 +39,7 @@ export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,sess
  // He has steered himself while the line was lent to him, web/interface/lent-line.ts.
  reins?:1}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
-const known=[...formerly,walkBefore,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...programs.flatMap(p=>p.stages),...trails,...trailsBefore,xc,sector(10,12,'Water complex'),sector(22,24,'Narrow or wide'),...parts]
+const known=[...formerly,walkBefore,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...programs.flatMap(p=>p.stages),...trails,xc,sector(10,12,'Water complex'),sector(22,24,'Narrow or wide'),...parts]
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
 const int=(n:number,a=0,b=1e7)=>Number.isInteger(n)&&finite(n,a,b)
 const text=(s:string,max=180)=>typeof s==='string'&&s.length<=max&&!/[<>&\0]/.test(s)
@@ -84,7 +84,7 @@ const validTack=(t:Tack)=>!!t&&finite(t.bit,-1,1)&&finite(t.leathers,-1,1)&&int(
 // there. What cannot be read is left out, and he has the standard.
 const checkedTack=(x:unknown)=>x&&typeof x==='object'?Object.entries(x as Record<string,Tack>).filter(([k,t])=>/^(\d{1,10}-)?\d{1,3}$/.test(k)&&validTack(t)).map(([k,{bit,leathers,spurs,studs}])=>[k,{bit,leathers,spurs,studs}] as const):[]
 function validateRide(r:Ride){
- const found=r.c.circuit?courseAt(r.c.circuit.site,r.c.id):known.find(q=>q.id===r.c.id)??homeCourse(r.c.id)
+ const found=r.c.circuit?courseAt(r.c.circuit.site,r.c.id):known.find(q=>q.id===r.c.id)??homeCourse(r.c.id)??trailsBefore().find(q=>q.id===r.c.id)
  // A ride from before the fences stood to the stride has them where they were.
  const old=found&&r.c.circuit&&!sameGates(found,r.c)?courseBefore(r.c.circuit.site,r.c.id):undefined
  assert(found&&(r.version===4||supported(r.version))&&r.hash===hash(r.c)&&sameGates(old??found,r.c),'Ride version or course mismatch')

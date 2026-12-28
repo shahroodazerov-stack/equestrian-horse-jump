@@ -11,7 +11,7 @@ try{
   const real=requestAnimationFrame.bind(window),clock=performance.now.bind(performance);let mine=0,held=false,queue=[]
   performance.now=()=>held?mine:clock();window.requestAnimationFrame=f=>{if(!held)return real(f);queue.push(f);return queue.length}
   window.hold=()=>{mine=clock();held=true};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}},Number(process.env.Q||2))
- await p.goto(base);await p.waitForSelector('.home')
+ await p.goto(base);await p.waitForSelector('body:not(.coming) .home')
  const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;document.querySelector('#ui').firstElementChild.append(b)}b.click()},a)
  await act('career');if(await p.locator('#horsename').count())await p.locator('#horsename').fill('Bright Harbour');await act('c-look'+(process.env.LOOK||0));await act('c-found')
  console.log(await p.evaluate(async afraid=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.peek=(await import(own('/web/yard/pages/clip.ts'))).peekClip;window.R=await import(own('/web/yard/record.ts'));window.L=await import(own('/web/yard/life.ts'));window.N=await import(own('/web/yard/happens.ts'));window.y=await import(own('/web/yard/pages/yard.ts'));window.F=(await import(own('/web/yard/pages/stalls.ts'))).front;const c=s.disk.career,q=c.state;delete q.visit;const h=q.horses[0];F.horse=h;const began=q.week,had=JSON.stringify(R.lifeOf(q,h,L.moment(c.season,q.week)).met??0);if(h.record?.life){delete h.record.life.met;delete h.record.life.clip}

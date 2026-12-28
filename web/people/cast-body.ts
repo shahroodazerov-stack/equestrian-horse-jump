@@ -12,19 +12,23 @@ import {hems} from './cast-hem'
 import {combAhead,mane,manes,rooted as rootsOf} from './cast-strands'
 import {grown} from './cast-locks'
 import {smaller} from '../view/textures'
+import {drawable} from '../view/drawable'
 
 type Photo=HTMLImageElement|T.CompressedTexture
 type Ready={pack:Packed,colour:Photo,slope:Photo}
 const ready=new Map<string,Ready>()
-export const loadCast=()=>load('./crowd/cast.bin')
+let cast:Promise<void>|undefined
+export const loadCast=()=>cast??=load('./crowd/cast.bin').catch(e=>{cast=undefined;throw e})
 // People in a file of their own come in the same way (givers.ts).
 export async function load(url:string){
  const file=await fetch(url);if(!file.ok)return
- const picture=async(b:Blob)=>{const i=new Image();i.src=URL.createObjectURL(b);await i.decode();URL.revokeObjectURL(i.src);return i}
+ const picture=async(b:Blob)=>{const i=new Image();i.src=URL.createObjectURL(b);await drawable(i);URL.revokeObjectURL(i.src);return i}
  const best=async(name:string,b:Blob,srgb:boolean):Promise<Photo>=>await smaller('crowd/cast/'+name,{srgb,up:false,near:true})??picture(b)
  await Promise.all((await unpackCast(await file.arrayBuffer())).map(async pack=>{
   // The compressed twin (tools/assets/compress.mjs) takes a quarter of the memory on the card. The WebP in the body is there if it fails.
-  const [colour,slope]=await Promise.all([best(pack.who,pack.colour,true),best(pack.who+'-slope',pack.slope,false)]);ready.set(pack.who,{pack,colour,slope});combAhead(pack)}))
+  const [colour,slope]=await Promise.all([best(pack.who,pack.colour,true),best(pack.who+'-slope',pack.slope,false)]);ready.set(pack.who,{pack,colour,slope})
+  // A sixteenth of a second for each, now and not when a ring is being built.
+  await new Promise(go=>setTimeout(go));hems(pack);combAhead(pack)}))
 }
 // A check has numbers and no pictures.
 export const known=(pack:Packed)=>{const none={width:4,height:4} as HTMLImageElement;ready.set(pack.who,{pack,colour:none,slope:none})}

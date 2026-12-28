@@ -1,7 +1,7 @@
 // Cross-country landscapes. Every track runs over the same rolling ground as
 // the simulation, in a different part of it, and crosses its river at two
 // hollows where the ground lies level enough for water to stand.
-import {gate,groundAt,len,length,terrain,ways,type Course,type Gate,type P,type Step} from './courses'
+import {gate,groundAt,len,late,length,terrain,ways,type Course,type Gate,type P,type Step} from './courses'
 
 export type Land={id:string,city:string,region:string,flag:string,name:string,line:string,length:string,
  // Two hollows on the river. Beach tracks follow a level strand instead.
@@ -186,7 +186,13 @@ export function track(l:Land,sites:readonly Site[]=plans[l.id],id='brave-'+l.id)
  // Close the loop but leave a gap between the finish and the start.
  const spline=(i:number):P=>{const k=Math.floor(i),t=i-k;return [0,1].map(j=>{const [a,b,c,d]=[-1,0,1,2].map(q=>pts[(k+n+q)%n][j]);return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*b-a-3*c+d)))}) as P}
  let route:P[]=[],last=spline(0);route.push(last)
- for(let i=1;i<=24000;i++){const q=spline(i/24000*(n-.36));if(len(q,last)>=.55){route.push(q);last=q}}
+ // The same sums as in spline(), without an array for each of the twenty-four thousand.
+ for(let i=1;i<=24000;i++){
+  const v=i/24000*(n-.36),k=Math.floor(v),t=v-k,A=pts[(k+n-1)%n],B=pts[(k+n)%n],C=pts[(k+n+1)%n],D=pts[(k+n+2)%n]
+  const on=(a:number,b:number,c:number,d:number)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*b-a-3*c+d)))
+  const x=on(A[0],B[0],C[0],D[0]),y=on(A[1],B[1],C[1],D[1]),u=x-last[0],w=y-last[1]
+  if(u*u+w*w>.3&&Math.hypot(u,w)>=.55)route.push(last=[x,y])
+ }
  let metres:number[]=[],total=0;const measure=()=>{metres=[0];for(let i=1;i<route.length;i++)metres.push(metres[i-1]+len(route[i-1],route[i]));total=metres.at(-1)!};measure()
  const station=(d:number)=>{
   let i=0,k=route.length-2;while(i<k){const m=(i+k+1)>>1;if(metres[m]<=d)i=m;else k=m-1}
@@ -304,8 +310,14 @@ export const byEase:readonly number[]=met.map(id=>trails.findIndex(t=>t.land===i
 // Which one comes next.
 export const harder=(trail:number)=>byEase[(byEase.indexOf(trail)+1)%byEase.length]
 // The course of a land for the career and for its saves: without steps and corners.
-const level=new Map(lands.map(l=>[l.id,track(l,flat[l.id],'track-'+l.id)]))
-export const trailOf=(id:string)=>level.get(id)
+// Nobody asks for one at the start, so each is laid out when it is first asked for, or when somebody wants
+// the shorter way of a ride that was saved on it.
+const level=new Map<string,Course>()
+export function trailOf(id:string){
+ let c=level.get(id);const l=c?undefined:lands.find(l=>l.id===id);if(l)level.set(id,c=track(l,flat[id],'track-'+id))
+ return c
+}
+late.way=id=>{if(id.startsWith('track-'))trailOf(id.slice(6))}
 // Names of the narrow ones, as the people beside them say it.
 const slim:Record<string,readonly string[]>={alps:['The chopping block','Hay knife','Otter log','Tomahawk'],jungle:['The toucan','Coffee scoop','The paddle','Orchid blade'],shore:['The mussel','Crab claw','The rudder','The cormorant'],autumn:['The fox','Beech wedge','Cider wedge','The windfall'],blossom:['The folded crane','Fan hedge','Tea scoop','The arrow'],lavender:['The amphora','Lemon wedge','Cork wedge','The olive'],heather:['The stag','Peat spade','The capercaillie','The thistle'],bluegrass:['The arrowhead','Hay fork','The rosette','The stirrup']}
 export const narrow=(g:Gate)=>g.k>2&&g.w<=2.4

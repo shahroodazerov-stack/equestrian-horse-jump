@@ -8,7 +8,7 @@ try{
  const p=await (await browser.newContext({viewport:{width:W,height:H}})).newPage();await p.routeWebSocket(/./,()=>{})
  p.on('pageerror',e=>console.log(e.stack?.slice(0,600)))
  await p.addInitScript(()=>localStorage.setItem('athens-04',JSON.stringify({quality:1})))
- await p.goto(base);await p.waitForSelector('.home')
+ await p.goto(base);await p.waitForSelector('body:not(.coming) .home')
  await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.y=await import(own('/web/yard/pages/yard.ts'));window.s=(await import(own('/web/app/state.ts'))).app;window.T=await import(own('/web/mesh.ts'));const b=document.createElement('button');b.dataset.act='yard';document.querySelector('.home nav').append(b);b.click()})
  await p.waitForFunction(()=>y.peek().showing,null,{timeout:60000})
  console.log(await p.evaluate(()=>{

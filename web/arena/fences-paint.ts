@@ -36,6 +36,15 @@ const horse:P[]=[[1.10,1.01],[1.15,1.07],[1.07,1.18],[.98,1.28],[.955,1.37],[.92
 // Lettering in a sheet whose y runs upwards: size in units of the square, no wider than `w`.
 // `flat` undoes the squeeze of a cell that is wider than high.
 const say=(c:Pen,t:string,x:number,y:number,s:number,ink:string,weight:string,face:string,w=9,line_?:string,flat=1)=>{c.save();c.translate(x,y);c.scale(.01*flat,-.01);c.font=`${weight} ${s*100}px "${face}",Georgia,serif`;c.textAlign='center';c.textBaseline='middle';const m=c.measureText(t).width*.01*flat,k=min(1,w/m);c.scale(k,1);if(line_){c.fillStyle=line_;c.fillText(t,s*4.5,s*4.5)}c.fillStyle=ink;c.fillText(t,0,0);c.restore()}
+// Words with small raised letters after a ^, as 8^e. The letters that Unicode has for that are in none of our faces, and
+// Windows then looks through all of its own, a quarter of a second.
+const raised=(c:Pen,t:string,x:number,y:number,s:number,ink:string,weight:string,face:string,flat:number)=>{
+ c.save();c.translate(x,y);c.scale(.01*flat,-.01);c.fillStyle=ink;c.textAlign='left';c.textBaseline='middle'
+ const parts=t.split(/(\^.)/).filter(Boolean).map(q=>({q:q.replace('^',''),k:q[0]==='^'?.62:1,w:0})),font=(k:number)=>{c.font=`${weight} ${s*100*k}px "${face}",Georgia,serif`}
+ for(const p of parts){font(p.k);p.w=c.measureText(p.q).width}
+ let at=-parts.reduce((n,p)=>n+p.w,0)/2;for(const p of parts){font(p.k);c.fillText(p.q,at,p.k<1?-s*22:0);at+=p.w}
+ c.restore()
+}
 // Paper that has hung for a month: folds, damp, a corner that somebody tore.
 const aged=(c:Pen,r:()=>number,H:number)=>{for(const y of [H/3,2*H/3]){c.globalAlpha=.16;line(c,'#2a1c10',.006,[[0,y],[1,y]]);c.globalAlpha=.22;line(c,'#fff8e4',.004,[[0,y+.006],[1,y+.006]])}for(let i=0;i<34;i++){c.globalAlpha=.05;disc(c,r()<.6?'#3a2814':'#fff6df',r(),r()*H,.04+.2*r(),.03+.16*r(),r()*3)}c.globalAlpha=.30;for(let i=0;i<7;i++)line(c,'#4a321c',.02+.02*r(),[[.08+.14*i,H],[.08+.14*i+.02*r(),H-.12*r()-.02]]);c.globalAlpha=1;const s=r()<.5?0:1;fill(c,'#2c5b48',[[s,0],[s?1-.13:.13,0],[s?1-.09:.09,.05],[s?1-.05:.05,.055],[s,.12]])}
 // Vitreous enamel: a rim, a shine, rust at the holes.
@@ -103,7 +112,7 @@ const sheets:Record<number,Record<string,Cell>>={
    c.fillStyle='#eae2cc';c.fillRect(0,0,1,.44);for(let i=0;i<22;i++){c.globalAlpha=.16;line(c,'#8d8468',.012,[[i/21,0],[i/21+.006*sin(i),.44]]);c.globalAlpha=1}for(let i=0;i<12;i++){const x=(i+.5)/12;disc(c,'#2f2d28',x,.440,.030,.022);ring(c,'#bdb291',.006,x,.33,.026);for(let j=0;j<5;j++)disc(c,'#bdb291',x+.014*cos(j*1.257),.33+.014*sin(j*1.257),.007);disc(c,'#a79c7c',x,.23,.010,.018)}
    c.save();for(const [t,a] of [['C',-.42],['A',-.14],['F',.14],['É',.42]] as const){c.save();c.translate(.5,.42);c.rotate(-a);say(c,t,0,.56,.23,'#d6ab52','900','Besley',.3,'#2a1a10');c.restore()}c.restore();say(c,'du Cirque',.5,.735,.10,'#d6ab52','600','Besley',.7,'#2a1a10');const q='#d6ab52';c.strokeStyle=q;c.lineWidth=.007;c.strokeRect(.045,.50,.91,H-.55);for(const [x,y] of [[.045,.50],[.955,.50],[.045,H-.05],[.955,H-.05]]){ring(c,q,.007,x+(x<.5?.045:-.045),y+(y<.8?.045:-.045),.03)}}],
   enamel:[3,3,3,1.5,(c,r)=>{plate(c,r,'#1f3f86','#f3efe2');say(c,'DÉFENSE D’AFFICHER',.5,.66,.27,'#f3efe2','700','Barlow Condensed',.84,undefined,.5);say(c,'loi du 29 juillet 1881',.5,.27,.17,'#f3efe2','500','Besley',.74,undefined,.5)}],
-  street:[3,4.5,3,1.5,(c,r)=>{plate(c,r,'#1f3f86','#2f7a55');say(c,'8ᵉ Arrᵗ',.5,.80,.15,'#f3efe2','500','Besley',.4,undefined,.5);say(c,'QUAI DES ÉCUYERS',.5,.42,.31,'#f3efe2','700','Barlow Condensed',.84,undefined,.5)}],
+  street:[3,4.5,3,1.5,(c,r)=>{plate(c,r,'#1f3f86','#2f7a55');raised(c,'8^e Arr^t',.5,.80,.15,'#f3efe2','500','Besley',.5);say(c,'QUAI DES ÉCUYERS',.5,.42,.31,'#f3efe2','700','Barlow Condensed',.84,undefined,.5)}],
   // The order of the class as the office prints it, with what the ring master has struck out.
   order:[6,2,1.5,2,(c,r)=>{const H=4/3,k='#23262a';c.fillStyle='#f1eee3';c.fillRect(0,0,1,H);say(c,'ORDRE DE PASSAGE',.5,1.255,.078,k,'700','Barlow Condensed',.86);say(c,'Grand Prix · 13 obstacles · 1 m 50',.5,1.185,.044,k,'500','Barlow Condensed',.86);line(c,k,.005,[[.07,1.145],[.93,1.145]])
    for(let i=0;i<21;i++){const y=1.105-i*.0495;say(c,String(i+1),.105,y,.040,k,'600','Barlow Condensed',.05);for(const [a,b] of [[.16,.20+.16*r()],[.42,.12+.14*r()],[.72,.10+.09*r()]] as const){c.globalAlpha=.78;for(let x=a;x<a+b;){const w=.008+.016*r();c.fillStyle=k;c.fillRect(x,y-.009,w,.016+.006*r());x+=w+(r()<.14?.018:.005)}}c.globalAlpha=1;if([3,9].includes(i))line(c,'#b3301f',.007,[[.07,y+.006],[.5,y-.004],[.95,y+.008]]);if(i<6&&i!==3)line(c,'#2a4a9a',.007,[[.955,y-.012],[.965,y-.020],[.988,y+.016]])}
