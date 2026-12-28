@@ -40,6 +40,7 @@ import {presetFor,type Preset} from './view/presets'
 import {meet} from './view/auto'
 import {loadModels} from './view/load'
 import {nearSettled} from './near-trees'
+import {allThere} from './view/awaited'
 import {alike,bench,detailed,type Parts} from './view/parts'
 import {early,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
 import {picturesFor,pictureSize} from './view/textures'
@@ -208,10 +209,11 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    exposeUnlit(sc)
    sight=onlySeen(sc,land.key,tier.leafShade)
    // Asks for the built trees of the place. They came with the first of them that he rode past, and their shaders with them.
-   const mine=sc;grown=performance.now()+4000;land.beds.near(camera);void nearSettled().then(()=>{if(sc===mine)grown=0})
+   // The same goes for everybody else who is on the way (view/awaited.ts).
+   const mine=sc;grown=performance.now()+4000;land.beds.near(camera);void Promise.all([nearSettled(),allThere()]).then(()=>{if(sc===mine)grown=0})
   })
  }
- // Until when the shaders wait for the trees. If they are not there then, he sees pictures of them until they are.
+ // Until when the shaders wait for them. A tree that is not there then is a picture until it is.
  let grown=0
  // Names the shaders of the new place to the driver, once.
  function shaders(){works.finish();if(performance.now()<grown&&!software)return;if(fresh&&!named&&!software){named=true;early(r,sc,camera,actor.root)}}
