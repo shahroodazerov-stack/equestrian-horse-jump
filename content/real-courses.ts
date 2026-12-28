@@ -54,4 +54,44 @@ export const realCourses:Record<number,Design[]>={19:[
   [up(4,5)],
   [ox(3,1.04,6)],
   [up(3,1)]]}
+],21:[
+ // The lawn of Governors Island, 40 by 83 metres. The first is built after the plan of September 2022: two long lines beside
+ // the tent, the treble out of the short turn and the way home before the stands. In a ring so narrow every line ends in a turn.
+ {id:'masters321',question:'Five strides to the double at 5 along the tent, and then the treble out of the short turn. The last line runs home before the stands.',name:'Grand Prix of New York',home:12,lines:[
+  [ox(12,.95,1)],
+  [up(7,4)],
+  [ox(5,1,0),ox(9,.95,2,{strides:5,part:1}),up(6,2,{strides:1,part:2,more:.35})],
+  [ox(3,1.04,6)],
+  [up(8,2,{part:1}),up(7,2,{strides:2,part:2}),ox(9,.95,2,{strides:1,part:3})],
+  [up(2,5),ox(1,1.08,4,{strides:4})],
+  [ox(0,1.08,0),up(1,3,{strides:4})]]},
+ {id:'gp321s',question:'The four strides from 2 to 3 ride like three and a half. The turn to 6 is where the class is won.',name:'Speed Class 1.45 m',mode:3,home:12,lines:[
+  [ox(12,.95,2)],
+  [up(6,1),ox(6,1,5,{strides:4})],
+  [up(3,0)],
+  [up(8,3,{part:1}),ox(11,.95,3,{strides:1,part:2})],
+  [ox(4,1.04,6)],
+  [up(2,4)]]},
+ {id:'gp321m',question:'Two related lines and a double that comes up quickly out of the corner by the gate.',name:'Two Phases 1.45 m',home:12,lines:[
+  [ox(13,.9,4)],
+  [up(6,1),ox(8,.95,3,{strides:5})],
+  [up(3,5)],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
+  [ox(3,1.04,0)],
+  [up(1,6),ox(0,1.08,1,{strides:4})]]},
+ {id:'challenge321',question:'Thirteen efforts in a ring this small are a test of the brakes. Bring him back before the treble, not in it.',name:'Governors Island Derby',home:12,lines:[
+  [up(14,3)],
+  [ox(8,.95,1),up(5,5,{strides:5})],
+  [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
+  [ox(4,1,4)],
+  [up(9,6,{part:1}),up(11,6,{strides:1,part:2}),ox(11,.95,6,{strides:2,part:3})],
+  [ox(2,1.04,3)],
+  [up(1,1),ox(0,1.08,5,{strides:4})]]},
+ {id:'masters321s',question:'One double and one line of five. The rest are single fences with a turn between them.',name:'Small Grand Prix',home:12,lines:[
+  [ox(13,.9,4)],
+  [up(8,3)],
+  [up(9,2,{part:1}),ox(11,.95,2,{strides:2,part:2})],
+  [ox(6,.95,1),up(5,1,{strides:5})],
+  [up(4,5)],
+  [ox(3,1.04,0)]]}
 ]}

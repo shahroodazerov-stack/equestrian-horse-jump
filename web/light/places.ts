@@ -124,15 +124,14 @@ export const spots:Record<string,Spot>={
  falsterbo:{plate:15,turn:0,sun:[78,28],rig:day(5.6,[1.06,1,.91],1.10,1.38,.0006),clouds:false,mood:{contrast:1.18}},
  // Three in the afternoon in March, as in the photographs of its Grand Prix days: white cumulus stands over the flat land,
  // the sun comes from the right over the long roof, and the sand is pale and nearly grey.
- wellington:{plate:14,turn:-30,sun:[77,40],rig:day(5.4,[1.045,1,.935],1.15,1.42,.0009,{relief:.9}),clouds:[.24,.72],sand:[.77,.76,.81],mood:{fill:.46,contrast:1.12,sky:1.06,open:1.05}},
+ wellington:{plate:14,turn:-30,sun:[77,40],rig:day(5.4,[1.045,1,.935],1.15,1.42,.0009,{relief:.9}),clouds:[.24,.72],sand:[.755,.745,.795],mood:{fill:.46,contrast:1.12,sky:1.06,open:1.05}},
  // Half past nine in the morning in April: thin white cloud goes over a clean blue sky, the sun comes over
  // the water from the right onto the pastel fronts, and the sand is as pale as the beach beside it. It was sunrise here,
  // and orange streaks over a grey ring told of two different hours.
  miami:{plate:26,turn:0,sand:[.76,.76,.83],sun:[66,29],rig:day(5.6,[1.05,1,.92],1.10,1.38,.0006),clouds:false,mood:{fill:.44,contrast:1.18,sky:.90}},
- // Nine in the morning in September, the north wind of a clear fall day: small white cumulus sails behind the
- // towers, the sun comes from behind on the right, and each of them has a bright front and a dark side. The paint
- // of its sand is a little yellow, seen best from the saddle.
- newyork:{plate:12,turn:60,sun:[112,25],rig:day(5.7,[1.10,1,.85],1.0,1.40,.0010,{relief:1.2,polar:.3}),clouds:[.20,.72],sand:[.80,.815,.91],mood:{fill:.44,contrast:1.20,sky:.88}},
+ // One o'clock in September on the harbour: the sun is high behind the long tent and lays its shadow along the rail, small
+ // cloud goes over a clean sky, the towers have one bright side. The sand is crushed stone, pale grey, and in the photographs almost white.
+ newyork:{plate:12,turn:60,sun:[126,43],rig:day(5.7,[1.06,1,.92],1.05,1.40,.0006,{relief:1.0,polar:.3}),clouds:[.20,.72],sand:[.80,.80,.84],mood:{fill:.44,contrast:1.16,sky:.92}},
  // Four in the afternoon, two and a half kilometres up: a hard sun from the left, a dark blue sky,
  // and white cloud that builds behind the volcano. His shadow runs ahead of him over the sand.
  mexico:{plate:1,turn:-138,sun:[-62,36],rig:day(6.0,[1.04,1,.94],.95,1.28,.0004,{polar:.8,relief:1.15}),clouds:[.26,.74],sand:[.84,.84,.83],mood:{fill:.32,contrast:1.20}},
@@ -227,7 +226,7 @@ export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.si
 export const blueFrom=17.5,duskFrom=19
 // A night class under four banks of lamps, web/light/nightfall.ts. A camera that
 // shows white rails as white shows the sky black.
-export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,/* Where the lamps are as bright as in life the lens is shut so far that no star is left. */rig:{sun:0,sky:floods[p]?.009:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:sandTone,...(floods[p]?{floods:floods[p]}:{})} satisfies Spot]))
+export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','rome'].map(p=>[p,{plate:11,/* Where the lamps are as bright as in life the lens is shut so far that no star is left. */rig:{sun:0,sky:floods[p]?.009:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:sandTone,...(floods[p]?{floods:floods[p]}:{})} satisfies Spot]))
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}

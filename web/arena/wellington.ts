@@ -10,17 +10,19 @@ import {floods} from '../light/floods'
 import {palms as potted} from './ring-props'
 import {bleacher,deck,steps,tower} from './real/bleacher'
 import {along,band,boards,paddock,where} from './real/boards'
+import {chairs,table} from './real/furniture'
 import {garden,lot} from './real/garden'
 import {masts} from './real/masts'
 import {palms} from './real/palms'
 import {pavilion,peaks,railing} from './real/pavilion'
+import {roomFor} from './real/room'
 import {standards} from './real/standards'
 import type {Stage} from './real/stage'
 import {level,sheet,stamp,works,type At} from './real/works'
 import {boardsAt,letter,paintBoard} from './sponsors'
 import {paint} from './surfaces'
 import {turfed} from './sward'
-import {board,chairs,gazebo,lane,table,terraces,way} from './wellington-gate'
+import {board,gazebo,lane,terraces,way} from './wellington-gate'
 
 const {PI,abs,max,min,round,floor}=Math
 type P2=readonly [number,number]
@@ -40,7 +42,7 @@ const house=(k:ReturnType<typeof works>['k'],o:{x:number,z:number,yaw:number,w:n
 const royals=[[-94,-48,10.4],[-93,-39,11.6],[-95,-30,9.2],[-93.4,-21,11],[-94,-11.5,12.2],[-95.4,-3,9.8],[-93,7,11.4],[-94.5,16.5,10.6],[-93,26,12],[-95,34,9.6],[-60,-70,10.8],[-51.5,-76,12.4],[-42,-80,11.2],[-30,-84,12.8],[-19,-86,11],[-7,-88,12.2],[5,-88.5,10.4],[17,-88,12.6],[28,-86,11.4],[40,-82,12],[51,-78,10.2],[62,-76,11.8],[74,-68,12.4],[83,-52,11],[85,-38,12.2],[86,-12,10.8],[86,4,12],[85.4,22,11.2],[84.6,44,12.4]] as const
 const sabals=[[-90,-44,5.2],[-89.6,-25,6.8],[-90.4,-7,4.6],[-90,12,6.2],[-89,30,5.4],[-55,-73,6],[-36,-79,7.2],[-24,-81,4.8],[-13,-83,6.4],[11,-84,5.6],[23,-83,7],[34,-80,5.2],[46,-77,6.6],[57,-73,5],[80,-60,6.4],[84,-24,7.4],[84.4,34,5.8],[70,70,6.2],[-72,62,5.6],[-78,54,6.8]] as const
 // Two that are lifted into the ring in boxes for the season.
-const boxed=[[13.4,18,2.5],[11.6,-27,3]] as const
+const boxes=[[13.4,18,2.5],[11.6,-27,3],[18,-5,2.7],[21,8,2.5],[-14,30,2.8],[15,32,2.6],[4,20,2.5],[-20,-14,2.9],[-30,12,2.6],[30,-47,3],[2,-25,2.8]] as const
 const dates=[[-46,77,7.4],[-33.5,78.6,6.2],[17.6,79.4,5.6],[25.4,95,8.2],[-9.4,80.8,6.6],[43.6,79.6,7.8],[-57,68,5.2],[53,81,6.9],[-62,57.6,6.1]] as const
 // A cube of boards that a lorry sets down, grown over with ferns so that one hardly sees it.
 const box_=(k:ReturnType<typeof works>['k'],g:ReturnType<typeof garden>,x:number,z:number)=>{
@@ -115,7 +117,7 @@ export const wellington:Setting={fair:null,land:{plants:[
  }
  for(const [x,z,q] of [[-46.5,-49,5.4],[-41.2,-46.2,4.2],[44.8,56.5,5.0],[41.5,-44.5,4.6],[-42.6,38.4,4.4],[37.5,63.8,0]] as const)if(q)g.put(potted([0,0,q],[1.1,.7,q*.72]),x,z,lot(x,z)*6)
  for(let z=-46;z<36;z+=6.6)if(abs((z+4.5)%16.6)>1.5)g.row([-49.9,z],[-49.9,z+4.6],{leaf:'croton',h:.6,wide:.35,thick:2.4})
- for(const [x,z] of boxed){box_(k,g,x,z)}
+ const boxed=roomFor(s.c,boxes,2);for(const [x,z] of boxed)box_(k,g,x,z)
  const wind=palms(s,[...royals.map(([x,z,h])=>({kind:'royal' as const,x,z,h})),...sabals.map(([x,z,h])=>({kind:'sabal' as const,x,z,h})),...dates.map(([x,z,h],i)=>({kind:'date' as const,x,z,h,size:1.08+.2*lot(i,5)})),...boxed.map(([x,z,h],i)=>({kind:'date' as const,x,z,h,y:.6,size:.86+.12*lot(i,6)}))]);yield
  // Nations fly along the hall and on both sides of the gate.
  const teams=['USA','CAN','MEX','IRL','GBR','BRA','GER','FRA','SUI','BEL','NED','SWE','ITA','ESP','COL','AUS'].filter((_,i)=>i!==2&&i!==14),flags=standards(k,[...Array.from({length:15},(_,i)=>({x:49.6,z:-38.4+i*6.72,h:7.4,team:teams[i%teams.length],wide:1.75})),...[-26,-17.5,-9,11.6,19.4,27.2,35].map((x,i)=>({x,z:62.9,h:6.6,ground:1.25,team:teams[(i*3+1)%teams.length],wide:1.6}))])

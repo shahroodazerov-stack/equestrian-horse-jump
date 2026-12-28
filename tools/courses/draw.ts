@@ -110,7 +110,8 @@ const asked:Record<string,Asked>={
  gp319s:{door:5.5,first:[18,34]},
  gp319m:{door:5.5,first:[22,34],ways:{3:[26,33],6:[44,56]}},
  challenge319:{door:5.5,first:[20,32],ways:{3:[26,33],8:[44,58]}},
- masters319s:{door:5.5,first:[20,36]}
+ masters319s:{door:5.5,first:[20,36]},
+ masters321:{door:-16,first:[16,30]},gp321s:{door:-16,first:[16,30]},gp321m:{door:-16,first:[16,30]},challenge321:{door:-16,first:[16,30]},masters321s:{door:-16,first:[16,30]}
 }
 const doorOf=(d:Design,site:number)=>asked[d.id]?.door??doors[site],firstOf=(d:Design)=>asked[d.id]?.first??[17,26]
 const wing=3.1 // half a fence with its uprights

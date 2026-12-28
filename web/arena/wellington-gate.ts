@@ -9,7 +9,7 @@ import {paddock} from './real/boards'
 import type {garden} from './real/garden'
 import {peaks,railing} from './real/pavilion'
 import {sanded} from './real/soil'
-import {sheet,type stamp,type Works} from './real/works'
+import {sheet,type Works} from './real/works'
 import {paint} from './surfaces'
 import {drawn,flag} from '../flags'
 
@@ -90,5 +90,3 @@ export function way(k:Works,sand:number){
  // Two leaves of the gate stand open against the fence.
  for(const s of [-1,1]){const x=lane.x+s*lane.half,m=paint('timber',0xf0efe8);for(let i=0;i<4;i++)b.bar(m,[x-s*.16,.24+i*.3,60.5],[x-s*.22,.24+i*.3,63.1],.035,.09,true);for(const z of [60.5,61.8,63.1])b.bar(m,[x-s*(.16+.06*(z-60.5)/2.6),.1,z],[x-s*(.16+.06*(z-60.5)/2.6),1.28,z],.05,.09)}
 }
-export const chairs=(b:Parameters<Parameters<typeof stamp>[2]>[0])=>{const m=paint('fibre',0x3a2e25),q=paint('canvas',0xe8e2d3);for(const x of [-.22,.22])for(const z of [-.2,.22])b.bar(m,[x,0,z],[x*.95,z<0?.86:.62,z<0?-.26:z],.035,.035);b.slab(m,0,.41,0,.48,.05,.46);b.slab(q,0,.455,.01,.44,.05,.42);for(let i=0;i<4;i++)b.bar(m,[-.22,.52+i*.1,-.225-.008*i],[.22,.52+i*.1,-.225-.008*i],.02,.06);for(const x of [-.23,.23])b.bar(m,[x,.63,-.22],[x,.63,.22],.045,.03)}
-export const table=(b:Parameters<Parameters<typeof stamp>[2]>[0])=>{const c=paint('canvas',0xf2f1ec);b.turn(c,0,0,[[.80,.02],[.74,.35],[.755,.72],[.76,.74],[0,.745]],16);b.turn(paint('glass',0x7f8c90),.18,.1,[[.03,.745],[.034,.86],[0,.86]],6);b.turn(paint('brick',0x4d7a3e),-.05,-.05,[[.05,.745],[.10,.86],[.13,.98],[0,1.02]],7);b.turn(paint('render',0xf4f2ea),-.36,.22,[[.10,.745],[.12,.755],[0,.755]],8);b.turn(paint('render',0xf4f2ea),.3,-.34,[[.10,.745],[.12,.755],[0,.755]],8)}

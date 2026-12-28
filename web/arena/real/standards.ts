@@ -17,20 +17,20 @@ export function standards(k:Works,list:readonly Standard[],wind=.9){
  const own=new T.InstancedBufferGeometry();own.index=g.index;for(const a of ['position','normal','uv'])own.setAttribute(a,g.getAttribute(a));own.instanceCount=n
  own.setAttribute('from_',new T.InstancedBufferAttribute(from,3));own.setAttribute('part_',new T.InstancedBufferAttribute(part,2));own.setAttribute('size_',new T.InstancedBufferAttribute(size,3))
  // The cloth hangs from its hoist and is blown out as far as the wind allows. Folds run from the hoist to the fly.
- const move=`uniform float time_;attribute vec3 from_,size_;attribute vec2 part_;
-  vec3 fly_(vec3 p){float x=p.x,t=time_*(1.25+.3*sin(size_.z*3.))+size_.z,gust=.62+.38*sin(time_*.37+size_.z*.2)*sin(time_*.13+1.),k=${wind.toFixed(2)}*gust;
+ const move=`uniform float time_,wind_;attribute vec3 from_,size_;attribute vec2 part_;
+  vec3 fly_(vec3 p){float x=p.x,t=time_*(1.25+.3*sin(size_.z*3.))+size_.z,gust=.62+.38*sin(time_*.37+size_.z*.2)*sin(time_*.13+1.),k=wind_*gust;
    float fall=(1.-k)*1.25+.10,a=-fall*(.35+.65*x),wave=sin(x*7.2-t*4.6+p.y*1.3)*.085*x+sin(x*13.-t*7.7)*.022*x;
    vec2 along=vec2(cos(a),sin(a));float way=-.55+.25*sin(time_*.21+size_.z*.4);
    vec3 q=vec3(along.x*x*size_.x,along.y*x*size_.x*.8+p.y*size_.y*(1.-.10*x*(1.-k)),wave*size_.x);
    return vec3(q.x*cos(way)+q.z*sin(way),q.y,-q.x*sin(way)+q.z*cos(way));}\n`
- const m=new T.MeshStandardMaterial({map,roughness:.78,side:T.DoubleSide}),turn=(s:{vertexShader:string,uniforms:Record<string,T.IUniform>})=>{s.uniforms.time_=time;s.vertexShader=move+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=from_+fly_(position);')}
- m.onBeforeCompile=s=>{turn(s);s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','vec3 e0_=fly_(position+vec3(.02,0.,0.))-fly_(position),e1_=fly_(position+vec3(0.,.04,0.))-fly_(position);vec3 objectNormal=normalize(cross(e0_,e1_));').replace('#include <uv_vertex>',`#include <uv_vertex>\nvMapUv=part_+vec2(uv.x*${(1/cols).toFixed(5)},(uv.y-1.)*${(1/rows).toFixed(5)});`)
+ const m=new T.MeshStandardMaterial({map,roughness:.78,side:T.DoubleSide}),turn=(s:{vertexShader:string,uniforms:Record<string,T.IUniform>})=>{s.uniforms.time_=time;s.uniforms.wind_={value:wind};s.uniforms.cell_={value:new T.Vector2(1/cols,1/rows)};s.vertexShader=move+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=from_+fly_(position);')}
+ m.onBeforeCompile=s=>{turn(s);s.vertexShader='uniform vec2 cell_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 e0_=fly_(position+vec3(.02,0.,0.))-fly_(position),e1_=fly_(position+vec3(0.,.04,0.))-fly_(position);vec3 objectNormal=normalize(cross(e0_,e1_));').replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=part_+vec2(uv.x,uv.y-1.)*cell_;')
   // Sun behind a flag shines through it.
   s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
    #if NUM_DIR_LIGHTS > 0
    reflectedLight.directDiffuse+=directionalLights[0].color*max(0.,-dot(normal,directionalLights[0].direction))*diffuseColor.rgb*.16;
    #endif`)}
- m.customProgramCacheKey=()=>'standards'+cols+rows+wind
+ m.customProgramCacheKey=()=>'standards'
  const o=new T.Mesh(own,m);o.name='Standards';o.frustumCulled=false;o.castShadow=false;o.receiveShadow=true;group(root).add(o)
  return (tick:number)=>{time.value=tick/120}
 }

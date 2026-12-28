@@ -14,7 +14,9 @@ export const drawn=(gate:number,outline:readonly Corner[]):Floor=>({half:Math.ma
 // has 88 by 118. The gate end stays where every ring has it, the others come nearer.
 // The International Arena at Wellington, measured from the air: 79 by 110 m, its corners cut off.
 const wellington=drawn(5.5,[[-31,60],[-36,56],[-38.3,50],[-39.3,38],[-39.3,-43],[-34,-50],[31.5,-50.3],[38.8,-40],[40,0],[40.6,53],[35.5,60]])
-export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},19:wellington}
+// The lawn of Governors Island, from the course plan and from the air: 40 by 83 m, the gate in the corner by the stands.
+const newyork:Floor={half:19,north:22,south:59,gate:-16}
+export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},19:wellington,21:newyork}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
@@ -37,7 +39,7 @@ export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&
 // same result, and another view behind it.
 // What stands in a real ring all year and is never carried out for a course: x, z and radius with its planting.
 export const standing:Record<number,readonly (readonly [x:number,z:number,r:number])[]>={19:[[.7,-13,3.5],[.7,25,3.5]]}
-const elsewhere:Record<number,number>={5:12,8:15,19:12},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={5:12,8:15,19:12,21:12},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c

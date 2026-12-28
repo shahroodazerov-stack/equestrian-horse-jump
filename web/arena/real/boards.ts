@@ -42,9 +42,9 @@ export function band(k:Works,f:Floor,p:Run&{h:number,y?:number,out?:number,span:
  const H=low?64:128,W=max(256,round(p.span/p.h*H/64)*64),map=canvasTexture(W,H,c=>p.draw(c,W,H));map.wrapS=T.RepeatWrapping;map.anisotropy=8
  const m=new T.MeshBasicMaterial({map,toneMapped:true});m.color.setScalar(p.gain??1)
  // Diodes every eight millimetres. From afar they are a clean picture.
- m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-  {vec2 q=vMapUv*vec2(${(p.span/.008).toFixed(1)},${(p.h/.008).toFixed(1)}),f=abs(fract(q)-.5);float px=length(fwidth(q)),dot_=smoothstep(.5,.24,length(f));diffuseColor.rgb*=mix(.25+1.35*dot_,1.,smoothstep(.2,.7,px));
-   vec2 e=abs(fract(vMapUv*vec2(${p.span.toFixed(1)},1.))-.5);diffuseColor.rgb*=1.-.25*smoothstep(.494,.499,e.x);}`)};m.customProgramCacheKey=()=>'band'+p.span+'/'+p.h
+ m.onBeforeCompile=s=>{s.uniforms.dots_={value:new T.Vector2(p.span/.008,p.h/.008)};s.fragmentShader='uniform vec2 dots_;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  {vec2 q=vMapUv*dots_,f=abs(fract(q)-.5);float px=length(fwidth(q)),dot_=smoothstep(.5,.24,length(f));diffuseColor.rgb*=mix(.25+1.35*dot_,1.,smoothstep(.2,.7,px));
+   vec2 e=abs(fract(vMapUv*vec2(dots_.x*.008,1.))-.5);diffuseColor.rgb*=1.-.25*smoothstep(.494,.499,e.x);}`)};m.customProgramCacheKey=()=>'band of diodes'
  const o=new T.Mesh(g,m);o.name='Band of diodes';o.userData.noShadow=true;group(root).add(o)
 }
 // Posts and boards, as round every schooling ring in America.
@@ -52,5 +52,36 @@ export function paddock(k:Works,a:readonly [number,number],c:readonly [number,nu
  const {b,low}=k,h=o.h??1.32,m=paint('timber',o.colour??0x24211e),long=hypot(c[0]-a[0],c[1]-a[1]),n=max(1,round(long/(o.every??2.44))),yaw=atan2(-(c[1]-a[1]),c[0]-a[0]),y=o.ground??0,s=Math.sin(yaw),q=Math.cos(yaw),at=(t:number,v:number,d:number):P3=>[a[0]+(c[0]-a[0])*t+s*d,y+v,a[1]+(c[1]-a[1])*t+q*d],w=o.wide??.14
  for(let i=0;i<=n;i++){const t=i/n;b.bar(m,at(t,-.05,0),at(t,h+.04,0),.115,.115);}
  const rows=o.rails??3;for(let j=0;j<rows;j++){const v=h-.1-j*(h-.32)/max(1,rows-1);for(let i=0;i<n;i+=low?n:1)b.bar(m,at(i/n,v,.075),at(low?1:(i+1)/n,v,.075),.035,w,false)}
+}
+// Printed cloth on a fence of mesh, as it closes off a show: panels of three and a half metres that hang between
+// their posts, never quite tight, each with a foot of concrete behind it.
+export function hoarding(k:Works,line:readonly (readonly [number,number])[],o:{h?:number,wide?:number,pic:(i:number)=>number[]|undefined,cloth:(i:number)=>number,out?:1|-1}){
+ const {b,low}=k,h=o.h??1.9,post=paint('zinc',0xa9afb2),side=o.out??1;let i=0
+ for(let s=1;s<line.length;s++){
+  const a=line[s-1],c=line[s],long=hypot(c[0]-a[0],c[1]-a[1]),n=max(1,round(long/(o.wide??3.5))),nx=-(c[1]-a[1])/long*side,nz=(c[0]-a[0])/long*side
+  for(let j=0;j<n;j++,i++){
+   const P=(t:number,v:number,d:number):P3=>[a[0]+(c[0]-a[0])*(j+t)/n+nx*d,v,a[1]+(c[1]-a[1])*(j+t)/n+nz*d],pic=o.pic(i),C=paint('canvas',o.cloth(i)),m=low?1:3,belly=(t:number,v:number)=>.05*Math.sin(Math.PI*t)*Math.sin(Math.PI*v)*(1+.6*Math.sin(i*2.3))
+   for(let q=0;q<m;q++){const t0=.012+q/m*.976,t1=.012+(q+1)/m*.976,A=P(t0,.12,.03+belly(q/m,0)),B=P(t1,.12,.03+belly((q+1)/m,0)),D=P(t1,h,.03),E=P(t0,h,.03)
+    if(side>0){if(pic&&m===1)k.print.quad(B,A,E,D,pic);else b.quad(C,B,A,E,D);b.quad(C,A,B,D,E)}else{if(pic&&m===1)k.print.quad(A,B,D,E,pic);else b.quad(C,A,B,D,E);b.quad(C,B,A,E,D)}}
+   if(pic&&m>1){const A=P(.012,.5,.095),B=P(.988,.5,.095),D=P(.988,h-.12,.05),E=P(.012,h-.12,.05);if(side>0)k.print.quad(B,A,E,D,pic);else k.print.quad(A,B,D,E,pic)}
+   b.pipe(post,[P(0,-.02,0),P(0,h+.06,0)],.024,low?3:5);if(!low){b.pipe(post,[P(0,h-.02,0),P(1,h-.02,0)],.016,4);const F=P(0,0,-.1);b.slab(paint('concrete',0x9d9a92),F[0],.06,F[2],.62,.12,.24,'b')}
+  }
+ }
+}
+// White pickets, or panels of plastic with a rail on top. Both stand by themselves and are put down by the length.
+export function pickets(k:Works,a:readonly [number,number],c:readonly [number,number],o:{h?:number,colour?:number,gap?:number,ground?:number}={}){
+ const {b,low}=k,h=o.h??1.0,m=paint('fibre',o.colour??0xf4f4f0),long=hypot(c[0]-a[0],c[1]-a[1]),y=o.ground??0,s=(c[1]-a[1])/long,q=(c[0]-a[0])/long,at=(d:number,v:number,e:number):P3=>[a[0]+q*d-s*e,y+v,a[1]+s*d+q*e],bays=max(1,round(long/2.35)),gap=(o.gap??.155)*(low?2:1)
+ for(let i=0;i<=bays;i++){const d=long*i/bays;b.bar(m,at(d,0,0),at(d,h+.06,0),.11,.11);b.turn(m,at(d,0,0)[0],at(d,0,0)[2],[[.085,y+h+.06],[.085,y+h+.09],[0,y+h+.16]],4)}
+ for(const v of [.2,h-.22])b.bar(m,at(0,v,0),at(long,v,0),.035,.07,false)
+ for(let d=gap;d<long-.06;d+=gap){const A=at(d-.034,.06,.032),B=at(d+.034,.06,.032),C=at(d+.034,h-.05,.032),D=at(d-.034,h-.05,.032),E=at(d,h,.032);b.leaf(m,A,B,C,D);if(!low)b.leaf(m,D,C,E,E)}
+}
+export function panels(k:Works,f:Floor,p:Run&{h?:number,out?:number,colour:number,cap?:number,wide?:number}){
+ const {b,low}=k,h=p.h??1.22,C=paint('fibre',p.colour),cap=paint('fibre',p.cap??0x1a1c1d),hinge=paint('steel',0xc9c7bd),o=p.out??.1
+ for(const {a,b:c,long} of pieces(f,p)){
+  const n=max(1,round(long/(p.wide??2.1))),nx=a.out[0],nz=a.out[1],at=(t:number,v:number,d:number):P3=>[a.x+(c.x-a.x)*t+nx*(o+d),v,a.z+(c.z-a.z)*t+nz*(o+d)]
+  b.pipe(cap,[at(0,h,.03),at(1,h,.03)],.062,low?5:8)
+  for(let i=0;i<n;i++){const t0=(i+.02)/n,t1=(i+.98)/n;b.quad(C,at(t0,.05,0),at(t1,.05,0),at(t1,h-.04,0),at(t0,h-.04,0));b.quad(C,at(t1,.05,.06),at(t0,.05,.06),at(t0,h-.04,.06),at(t1,h-.04,.06))
+   b.bar(C,at((i+.5)/n,.05,-.012),at((i+.5)/n,h-.05,-.012),.05,.03);b.bar(hinge,at(i/n,.0,.08),at(i/n,h*.86,.08),.17,.12);if(!low){b.bar(hinge,at(i/n,.02,.1),at(i/n,.02,.62),.09,.04,false);b.bar(C,at((i+.5)/n,.3,.075),at((i+.5)/n,h-.2,.075),.5,.02,false)}}
+ }
 }
 export function along(f:Floor,{from,to}:Run,o:number,each:(a:readonly [number,number],b:readonly [number,number])=>void){for(const {a,b} of pieces(f,{from,to}))each([a.x+a.out[0]*o,a.z+a.out[1]*o],[b.x+b.out[0]*o,b.z+b.out[1]*o])}

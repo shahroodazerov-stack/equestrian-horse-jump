@@ -31,7 +31,7 @@ export const grounds:Entry[]=[
   seat:0xf0ece2,trim:0x1e5a45,gold:0xe9c46b,light:'Winter morning',sand:true},
  {city:'Miami Beach',name:'Collins Park Beach',scene:'survey',place:'miami',screen:{x:47,y:-.2,z:-68},footing:[241,223,191],like:6,region:'miami',flag:'us',sky:1,murk:1.2,sides:[open,{roof:'canvas'},{},open],
   seat:0xf2f0ea,trim:0x1f8f9c,gold:0xf3c36a,light:'Florida morning',sand:true},
- {city:'New York',name:'Governors Island',scene:'survey',place:'newyork',screen:{x:-34,y:.2,z:-67.5},footing:[217,191,151],like:3,region:'harbour',flag:'us',sky:15,murk:1.5,sides:[open,{roof:'canvas'},{},open],
+ {city:'New York',name:'Governors Island',scene:'survey',place:'newyork',real:true,footing:[205,200,190],like:3,region:'harbour',flag:'us',sky:15,murk:1.5,sides:[open,{roof:'canvas'},{},open],
   seat:0x2b3f5c,trim:0x1c2f4a,gold:0xd9b25f,light:'Harbour autumn',sand:true},
  {city:'Mexico City',name:'Campo Marte',scene:'survey',place:'mexico',footing:[214,186,145],like:2,region:'anahuac',flag:'mx',sky:14,murk:2.4,sides:[open,{roof:'canvas'},{},{roof:'canopy'}],
   seat:0xefe9dc,trim:0x0f5c46,gold:0xe6b651,light:'High altitude sun',sand:true},
