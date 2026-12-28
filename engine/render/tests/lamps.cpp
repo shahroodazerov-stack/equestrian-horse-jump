@@ -39,18 +39,18 @@ void near(const char* name, const LampLayout& layout, const std::vector<Lamp>& l
   f32 floor = 0, all = 0, worst = 0, bias = 0; int n = 0;
   for (int i = 0; i < 4000; i++) {
     Vec3 p{ring.lo.x + 90 * dice(), 3 * dice() * dice(), ring.lo.z + 130 * dice()};
-    f32 y = i & 1 ? 1.f : 2 * dice() - .7f, a = 2 * pi * dice(), r = std::sqrt(max(0.f, 1 - y * y));
-    Vec3 to = normalize(i & 1 ? Vec3{0, 1, 0} : Vec3{r * std::cos(a), y, r * std::sin(a)});
+    f32 y = i & 1 ? 1.f : 2 * dice() - .7f, a = 2 * kPi * dice(), r = sqrt(max(0.f, 1 - y * y));
+    Vec3 to = normalize(i & 1 ? Vec3{0, 1, 0} : Vec3{r * cos(a), y, r * sin(a)});
     auto lit = b.field.irradiance(p, to); f32 got = luminance(lit.alone + lit.soft), want = luminance(truth(lamps, p, to));
-    f32 off = std::fabs(got - want) / usual;
+    f32 off = eq::abs(got - want) / usual;
     if (i & 1) { floor += off; bias += (got - want) / usual; worst = max(worst, off); } else all += off;
     n++;
   }
   floor /= f32(n / 2); all /= f32(n / 2); bias /= f32(n / 2);
   std::printf("  %-14s %3u lamps, %2u alone, most %u, mean %.1f, %2u rounds. Off, of the usual light, on the floor %.1f%% (mean %+.1f%%, worst %.0f%%), all ways %.1f%%\n", name, b.report.lamps, b.report.alone, b.report.most, b.report.mean, b.report.rounds, 100 * floor, 100 * bias, 100 * worst, 100 * all);
-  EXPECT(b.report.most <= layout.perCell);
-  EXPECT(b.report.rounds < 64);
-  EXPECT(floor < floorMean, "%f", floor); EXPECT(all < allMean, "%f", all); EXPECT(std::fabs(bias) < .04f, "%f", bias);
+  SEE(b.report.most <= layout.perCell);
+  SEE(b.report.rounds < 64);
+  SEE(floor < floorMean, "%f", floor); SEE(all < allMean, "%f", all); SEE(eq::abs(bias) < .04f, "%f", bias);
 }
 }
 TEST(lamps_as_bright_as_asking_each) {
@@ -64,10 +64,10 @@ TEST(lamps_leave_no_edge) {
     for (int i = 0; i < 90000; i++) {
       Vec3 p{-44.9f + .001f * f32(i), .4f, 13.7f + .0003f * f32(i)}, n = normalize(Vec3{.3f, .8f, -.2f});
       auto lit = b.field.irradiance(p, n); f32 got = luminance(lit.alone + lit.soft), want = luminance(truth(lamps, p, n));
-      if (i) worst = max(worst, std::fabs(got - was) / got - std::fabs(want - wasTrue) / want);
+      if (i) worst = max(worst, eq::abs(got - was) / got - eq::abs(want - wasTrue) / want);
       was = got; wasTrue = want;
     }
-    EXPECT(worst < .002f, "%f in a millimetre", worst);
+    SEE(worst < .002f, "%f in a millimetre", worst);
   }
 }
 TEST(lamps_nobody_missing_in_a_cell) {
@@ -76,25 +76,24 @@ TEST(lamps_nobody_missing_in_a_cell) {
   for (int i = 0; i < 20000; i++) {
     Vec3 p{ring.lo.x + 90 * dice(), 14 * dice(), ring.lo.z + 130 * dice()}; f32 limit = b.field.limitAt(p); u32 over = 0;
     for (const Lamp& l : lamps) if (luminance(arrives(l, p).light) > limit * 1.0001f) over++;
-    EXPECT(over <= b.field.lampsIn(b.field.cellAt(p)).count, "%u over, %u listed", over, b.field.lampsIn(b.field.cellAt(p)).count);
-    if (failures) return;
+    MUST(over <= b.field.lampsIn(b.field.cellAt(p)).count, "%u over, %zu listed", over, b.field.lampsIn(b.field.cellAt(p)).count);
   }
 }
 TEST(lamps_that_move_and_dim) {
   Built b(wideLayout, {}); Vec3 p{3, 0, 4}, up{0, 1, 0};
-  EXPECT(luminance(b.field.irradiance(p, up).alone) == 0);
+  SEE(luminance(b.field.irradiance(p, up).alone) == 0);
   Lamp spot; spot.at = {3, 10, 4}; spot.light = {500, 500, 500}; spot.inner = .99f; spot.outer = .97f; spot.range = 100; spot.size = .1f;
   b.field.move(1, &spot); f32 lit = luminance(b.field.irradiance(p, up).alone);
-  EXPECT(std::fabs(lit - 5) < .05f, "%f", lit); EXPECT(luminance(b.field.irradiance({8, 0, 4}, up).alone) < 1e-4f);
-  b.field.move(1, nullptr); EXPECT(luminance(b.field.irradiance(p, up).alone) == 0);
+  SEE(eq::abs(lit - 5) < .05f, "%f", lit); SEE(luminance(b.field.irradiance({8, 0, 4}, up).alone) < 1e-4f);
+  b.field.move(1, nullptr); SEE(luminance(b.field.irradiance(p, up).alone) == 0);
   Built h(wideLayout, hall()); auto a = h.field.irradiance(p, up); h.field.dim(.25f); auto c = h.field.irradiance(p, up);
-  EXPECT(std::fabs(luminance(c.alone + c.soft) / luminance(a.alone + a.soft) - .25f) < 1e-4f);
+  SEE(eq::abs(luminance(c.alone + c.soft) / luminance(a.alone + a.soft) - .25f) < 1e-4f);
 }
 TEST(lamps_tube_like_many_points) {
   Lamp tube; tube.at = {0, 6, 0}; tube.tube = {4, 0, 0}; tube.light = {100, 100, 100}; tube.range = 1000; tube.size = .05f;
   for (Vec3 p : {Vec3{0, 0, 0}, Vec3{3, 1, 2}, Vec3{7, 0, 1}, Vec3{-12, 0, 5}}) {
     f32 sum = 0; for (int i = 0; i < 400; i++) { Vec3 w = tube.at + tube.tube * ((f32(i) + .5f) / 200 - 1) - p; Arrival a = arrives(tube, p); sum += .25f * max(0.f, dot(a.way, normalize(w))) / dot(w, w); }
     // On a surface that looks at it.
-    f32 got = arrives(tube, p).light.x; EXPECT(std::fabs(got / sum - 1) < .01f, "%f for %f", got, sum);
+    f32 got = arrives(tube, p).light.x; SEE(eq::abs(got / sum - 1) < .01f, "%f for %f", got, sum);
   }
 }

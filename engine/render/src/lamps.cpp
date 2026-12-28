@@ -29,7 +29,7 @@ f32 mostIn(const Lamp& l, const Aabb& cell) {
     f32 d = length(w);
     if (d > radius) {
       f32 c = clamp(dot(w, l.to) / d, -1.f, 1.f), s = radius / d;
-      f32 sinC = std::sqrt(max(0.f, 1 - c * c)), cosS = std::sqrt(1 - s * s);
+      f32 sinC = sqrt(max(0.f, 1 - c * c)), cosS = sqrt(1 - s * s);
       f32 best = c >= cosS ? 1.f : c * cosS + sinC * s; // cos of the difference of the two angles
       f32 t = saturate((best - l.outer) / max(1e-4f, l.inner - l.outer));
       cone = max(t * t, l.spill);
@@ -72,7 +72,7 @@ void LampField::write(u32 index, const Lamp& l) {
   r[4] = l.light.x; r[5] = l.light.y; r[6] = l.light.z; r[7] = scale;
   r[8] = l.to.x; r[9] = l.to.y; r[10] = l.to.z; r[11] = offset;
   // Two small numbers in one: hundredths of a metre before the point, the spill behind it.
-  r[12] = l.tube.x; r[13] = l.tube.y; r[14] = l.tube.z; r[15] = std::floor(max(1.f, l.size * 100.f)) + clamp(l.spill, 0.f, .99f);
+  r[12] = l.tube.x; r[13] = l.tube.y; r[14] = l.tube.z; r[15] = floor(max(1.f, l.size * 100.f)) + clamp(l.spill, 0.f, .99f);
 }
 
 usize LampField::scratchFor(const LampLayout& l, u32 lamps) {
@@ -81,12 +81,11 @@ usize LampField::scratchFor(const LampLayout& l, u32 lamps) {
 }
 
 LampReport LampField::build(Span<const Lamp> lamps, Aabb box, void* scratch, usize scratchBytes) {
-  EQ_CHECK(scratchBytes >= scratchFor(l_, lamps.count), "lamps: scratch");
-  (void)scratchBytes;
+  EQ_CHECK(scratchBytes >= scratchFor(l_, u32(lamps.count)), "lamps: scratch");
   LampReport report;
-  report.lamps = lamps.count;
+  report.lamps = u32(lamps.count);
   std::memset(rows_, 0, l_.bytes());
-  const u32 corners = l_.cornerCount(), cells = l_.cellCount(), n = lamps.count;
+  const u32 corners = l_.cornerCount(), cells = l_.cellCount(), n = u32(lamps.count);
   auto* f = reinterpret_cast<f32*>((reinterpret_cast<uintptr_t>(scratch) + 15) & ~uintptr_t(15));
   f32* atCorner = f; f += usize(n) * corners;
   f32* inCell = f; f += usize(n) * cells;
@@ -140,12 +139,12 @@ LampReport LampField::build(Span<const Lamp> lamps, Aabb box, void* scratch, usi
     for (u32 a = 0; a < 3; a++) {
       f32 k = f32(l_.corners[a] - 1) / f32(l_.cells[a]);
       lo[a] = min(u32(f32(at[a]) * k + 1e-4f), l_.corners[a] - 2);
-      hi[a] = max(lo[a] + 1, min(u32(std::ceil(f32(at[a] + 1) * k - 1e-4f)), l_.corners[a] - 1));
+      hi[a] = max(lo[a] + 1, min(u32(ceil(f32(at[a] + 1) * k - 1e-4f)), l_.corners[a] - 1));
     }
   };
   auto leastLimit = [&](u32 cell) {
     u32 lo[3], hi[3]; cornersRound(cell, lo, hi);
-    f32 least = INFINITY;
+    f32 least = kInfinity;
     for (u32 z = lo[2]; z <= hi[2]; z++) for (u32 y = lo[1]; y <= hi[1]; y++) for (u32 x = lo[0]; x <= hi[0]; x++)
       least = min(least, limit[x + l_.corners[0] * (y + l_.corners[1] * z)]);
     return least;
@@ -216,7 +215,7 @@ LampReport LampField::build(Span<const Lamp> lamps, Aabb box, void* scratch, usi
       f32 x = 2 * (f32(v % wide) + .5f) / f32(wide) - 1, z = 2 * (f32(v / wide % wide) + .5f) / f32(wide) - 1, y = .3f * (f32(v / (wide * wide)) - 1);
       Vec3 p = middle + Vec3{x * step.x, y * step.y, z * step.z};
       if (p.x < box.lo.x || p.x > box.hi.x || p.z < box.lo.z || p.z > box.hi.z || p.y < box.lo.y || p.y > box.hi.y) continue;
-      f32 say = (1 - std::fabs(x)) * (1 - std::fabs(z)) * (1 - std::fabs(y)), here = limitAt(p);
+      f32 say = (1 - abs(x)) * (1 - abs(z)) * (1 - abs(y)), here = limitAt(p);
       all += say;
       for (u32 i = 0; i < n; i++) {
         Arrival a = arrives(lamps[i], p);
@@ -283,9 +282,9 @@ LampField::Lit LampField::irradiance(Vec3 p, Vec3 n) const {
   auto one = [&](u32 index, bool faded) {
     const f32* r = row(l_.lampAt + 4 * index);
     Lamp l;
-    l.at = {r[0], r[1], r[2]}; l.range = 1.f / std::sqrt(r[3]); l.light = {r[4], r[5], r[6]};
+    l.at = {r[0], r[1], r[2]}; l.range = 1.f / sqrt(r[3]); l.light = {r[4], r[5], r[6]};
     l.to = {r[8], r[9], r[10]}; l.tube = {r[12], r[13], r[14]};
-    l.size = std::floor(r[15]) * .01f; l.spill = r[15] - std::floor(r[15]);
+    l.size = floor(r[15]) * .01f; l.spill = r[15] - floor(r[15]);
     if (r[7] > 0) { l.outer = -r[11] / r[7]; l.inner = l.outer + 1.f / r[7]; }
     Arrival a = arrives(l, p);
     f32 k = faded ? share(luminance(a.light), limit) * dimmed : 1.f;
