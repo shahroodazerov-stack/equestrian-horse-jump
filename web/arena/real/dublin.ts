@@ -16,6 +16,7 @@ import {bank,begin,clear,fence,flank,flight,lounge,P,speakers,words,type Exit} f
 import type {Sponsor} from '../sponsors'
 import {mound,turfed} from '../sward'
 import {paint,shelter} from '../surfaces'
+import {atWork} from './at-work'
 import {chair,flying,glow,lettered,rooms,table} from './bits'
 import {lineOf,nearest,type Line} from './bowl'
 import {hoarding,legend,paling,pavement} from './edge'
@@ -271,6 +272,7 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
  town(s);yield
  masts(s.root,[[-38.4,23.5,31],[-39.6,-108,31]].map(([x,z,h])=>({x,z,h,pole:'tube' as const,foot:.46,neck:.24,colour:0xaab0b1,aim:[6,-42] as [number,number],lamps:{cols:4,rows:3,gap:[.8,.8] as [number,number],size:.52},dead:[],uneven:.4})),{lit:s.night,low:s.low});yield
  const things=lawn(s);yield
+ things.push(...atWork(s,things));yield
  return {screens,things}
 }
 type Land=NonNullable<Setting['land']>

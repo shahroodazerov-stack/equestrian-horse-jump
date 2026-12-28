@@ -145,7 +145,8 @@ function ringCrew(sc:T.Scene,c:Course,low:boolean){
 export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:boolean,low:boolean,open:boolean,light:number,late:boolean}){
  const jumping=c.mode===0||c.mode===3,watch=applaud(c)
  const flash=jumping&&!at.low?flashes(sc,at.press,at.crowd,at.night):undefined
- const flock=at.open&&jumping?pigeons(sc,perches(c),at.low,at.light):undefined
+ // On sand only. In none of the photographs of the grass shows does a bird sit in the ring.
+ const flock=at.open&&jumping&&c.circuit?.sand!==false?pigeons(sc,perches(c),at.low,at.light):undefined
  const birds=at.open?circling(sc,c,at.low,at.light):undefined
  const party=jumping?celebrate(sc,c,at):undefined,jets=fountains(sc,c,at.light,at.late)
  // Where there are figures they are the crew themselves (people/crowd-crew.ts).

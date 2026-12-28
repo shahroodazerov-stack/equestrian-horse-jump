@@ -18,6 +18,7 @@ import {bank,flight,heads,P,screen,speakers,words} from '../parts'
 import type {Sponsor} from '../sponsors'
 import {ease,mound,turfed} from '../sward'
 import {paint,type Open} from '../surfaces'
+import {atWork} from './at-work'
 import {chair,flying,glow,parasol,table} from './bits'
 import {lineOf,nearest,yawAt,type Line} from './bowl'
 import {hoarding,paling,pavement} from './edge'
@@ -174,7 +175,7 @@ function tents(s:Stage){
 // ---- the rail with its boards, the grey walk outside it, the arch at the way in ----
 function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
  const {k,end}=works(s,317,[2048,1024]),{b,low,r,print}=k,G=floorOf(s.c).gate,N=(x:number,z:number)=>nearest(line,x,z)
- const on=(p:Corner,q:Corner,list:readonly Sponsor[],each=4.6,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:.10,y:.08,h:.90,each,list,scale:.9,key:'e',...o})}
+ const on=(p:Corner,q:Corner,list:readonly Sponsor[],each=4.6,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:-.11,y:.08,h:.90,each,list,scale:.9,key:'e',...o})}
  on([44,60],[-62,60],[own,black,plum,own,mill],5.0);on([-64,58],[-64,20],[pale,own,red],4.8);on([-64,19],[-64,-45],[own,plum,own,pale,own],5.2);on([-60,-53.6],[18,-54],[own,green,own,mill,plum],5.0);on([21,-53],[41,-32],[lilac,lilac,plum],5.2);on([42,-31],[57,-7],[lilac],5.2);on([57.4,-6],[58.6,36],[lilac,plum,lilac,lilac],5.2);on([58,38],[54.2,58],[plum,own],4.6)
  // On top a round white bar on white posts; the backs of the boards are bare and dark.
  paling(k,line,{h:1.12,rails:1,every:low?6:2.5,colour:0xe9eae5,finish:'steel',wear:.6})
@@ -245,6 +246,7 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
  hill(s,screens);yield
  beyond(s);yield
  const things=dress(s);yield
+ things.push(...atWork(s,things));yield
  return {screens,things}
 }
 type Land=NonNullable<Setting['land']>

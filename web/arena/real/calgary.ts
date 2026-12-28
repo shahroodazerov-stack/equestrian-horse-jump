@@ -18,6 +18,7 @@ import {arch,bank,begin,clear,fence,flank,flight,lounge,P,screen,speakers,words,
 import type {Sponsor} from '../sponsors'
 import {mound,turfed} from '../sward'
 import {paint,shelter} from '../surfaces'
+import {atWork} from './at-work'
 import {bleacher,deck} from './bleacher'
 import {lineOf,type Line} from './bowl'
 import {hoarding,legend,pavement} from './edge'
@@ -372,7 +373,7 @@ export function* build(world:Stage):Generator<undefined,Built,undefined>{
  // What was put up goes over into the ring, and nothing of the turn is left behind.
  for(const o of [...root.children]){o.applyMatrix4(root.matrix);world.root.add(o)}world.root.remove(root)
  for(const g of mine.guests)world.guests.push(turned(g));for(const q of mine.chairs)world.chairs.push([-q[0],q[1],across-q[2],...q.slice(3,7),q[7]+PI]);for(const q of mine.bays)world.bays.push({...over(q),people:q.people.map(turned)})
- return {screens:screens.map(turned),things:things.map(over)}
+ const all=things.map(over);all.push(...atWork(world,all));return {screens:screens.map(turned),things:all}
 }
 function* raise(s:Stage):Generator<undefined,{screens:NonNullable<Built['screens']>,things:NonNullable<Built['things']>},undefined>{
  const screens:NonNullable<Built['screens']>=[],line=lineOf(survey.outline!,true)

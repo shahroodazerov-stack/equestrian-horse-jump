@@ -12,7 +12,8 @@ import {existsSync} from 'node:fs'
 import type {Print} from '../../web/career/photos/store'
 
 let spoken=0,dreamt=0,won=0,wrong=0
-for(const [level,seed] of [['fair',3],['strong',3],['strong',11],['strong',13],['weak',3],['fair',5],['strong',5],['strong',15],['strong',16],['weak',5]] as const){
+// Whether a dream comes true hangs on single rounds: over few careers the counts below go up and down with every course that moves.
+for(const [level,seed] of [['fair',3],['strong',3],['strong',11],['strong',13],['weak',3],['fair',5],['strong',5],['strong',15],['strong',16],['strong',21],['strong',22],['strong',23],['fair',9],['weak',5]] as const){
  const run=telling({level,seed,seasons:5}),m=run.memory,list=ways(m)
  for(const [i,w] of list.entries()){
   ok.ok(!i||list[i-1].to<=w.to,'In the order in which they came')
@@ -53,4 +54,4 @@ ok.ok(spoken>11,'Somebody has said something: '+spoken);ok.ok(dreamt>6&&won>3&&w
 }
 same(checkedWays(['win','vow3','<b>',4]),['win','vow3']);same(checkedWays('win'),undefined);same(checkedWays([]),undefined)
 // The scenes for the morning and for the hour after it are told in careers, see story.test.ts.
-console.log(`The way there: ${dreamt} things that came true and ${won} first wins in ten careers`)
+console.log(`The way there: ${dreamt} things that came true and ${won} first wins in fourteen careers`)

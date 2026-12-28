@@ -16,6 +16,7 @@ import {bank,begin,fence,flight,P,speakers,words} from '../parts'
 import type {Sponsor} from '../sponsors'
 import {ease,mound,turfed} from '../sward'
 import {paint,shelter,type Open} from '../surfaces'
+import {atWork} from './at-work'
 import {chair,flying,glow,parasol,rooms,table} from './bits'
 import {bleacher} from './bleacher'
 import {bowl,lineOf,nearest,type Line} from './bowl'
@@ -260,6 +261,7 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
  houses(s,line);yield
  village(s);yield
  const things=field_(s,screens);yield
+ things.push(...atWork(s,things));yield
  return {screens,things}
 }
 type Land=NonNullable<Setting['land']>

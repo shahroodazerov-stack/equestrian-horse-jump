@@ -17,6 +17,7 @@ import {bank,fence,flight,P,speakers,words} from '../parts'
 import type {Sponsor} from '../sponsors'
 import {ease,mound,turfed} from '../sward'
 import {paint,type Open} from '../surfaces'
+import {atWork} from './at-work'
 import {chair,flying,glow,parasol,rooms,table} from './bits'
 import {lineOf,nearest,type Line} from './bowl'
 import {hoarding,paling,pavement} from './edge'
@@ -153,7 +154,7 @@ function meadow(s:Stage):NonNullable<Built['things']>{
 // ---- the rail with its boards, the walk before the stand, the slopes of grass where most of Hamburg stands ----
 function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
  const {k,end}=works(s,233,[2048,1536]),{b,low,r,print}=k,N=(x:number,z:number)=>nearest(line,x,z),lawn=turfed('elbe',{wild:.45,mown:0,bare:0x8a7552,like:[.116,.176,.046]})
- const on=(p:Corner,q:Corner,list:readonly Sponsor[],each=4.4,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:.10,y:.10,h:.92,each,list,scale:.9,key:'e',...o})}
+ const on=(p:Corner,q:Corner,list:readonly Sponsor[],each=4.4,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:-.11,y:.10,h:.92,each,list,scale:.9,key:'e',...o})}
  on([-18.4,61],[-47,56],[roast,own,tack,roast],4.2);on([-48,55],[-53,38],[own,bank_],4.6);on([-53,37],[-53,8],[tack,tack,roast,tack],4.8);on([-53,7],[-53,-34],[roast,own,roast,bank_],4.6);on([-53,-35],[-53,-72],[tack,own,shoes],4.8);on([-52.8,-72.8],[-45.8,-81],[bank_,own],4.6);on([-45,-81],[12,-82.4],[bank_,bank_,own,own,light],4.7);on([14,-82.4],[34,-77],[own,feed],4.6);on([36,-75],[43,-60],[wagon,own],4.2);on([43,-59],[42.6,-8],[own,wagon,wagon,paving,own],4.7);on([42.6,-7],[42.5,39],[paving,shoes,paving,feed],4.7);on([42.4,40.4],[28.6,60.9],[wagon,own,feed],3.1)
  // A round bar of dark wood lies on top of the boards on the side of the public. The line begins and ends at the way in.
  paling(k,line,{h:1.14,rails:1,every:low?6:2.4,colour:0x5a4636,finish:'timber',wear:.8})
@@ -205,6 +206,7 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
  gatehouse(s);yield
  tent(s);yield
  const things=meadow(s);yield
+ things.push(...atWork(s,things));yield
  return {screens,things}
 }
 type Land=NonNullable<Setting['land']>

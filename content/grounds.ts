@@ -7,9 +7,11 @@ export type Ground={place:string,like:number,region:string,sides:Side[],sky:numb
 export type Survey={lat:number,lon:number,bearing:number,sun:number[]}
 export const surveyed=(place:string)=>(survey as unknown as Record<string,Survey>)[place]
 const open={open:true}
-type Entry=Ground&{city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean}
+// What the ring crew of a place wears: shirt, trousers, cap with its peak, how many have one on and how many a pass.
+export type Crew={top?:number,legs?:number,cap?:[number,number],caps?:number,passes?:number}
+type Entry=Ground&{city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean,crew?:Crew}
 export const grounds:Entry[]=[
- {city:'Hickstead',name:'The International Arena',scene:'survey',place:'hickstead',real:true,screen:{x:-52.2,y:5.2,z:-13.6},like:3,region:'weald',flag:'gb',sky:1,murk:2.0,sides:[open,{roof:'canopy'},{},open],
+ {city:'Hickstead',name:'The International Arena',crew:{top:0xa3262c,legs:0x2a2c33,cap:[0x22304e,0x22304e],caps:.45,passes:.5},scene:'survey',place:'hickstead',real:true,screen:{x:-52.2,y:5.2,z:-13.6},like:3,region:'weald',flag:'gb',sky:1,murk:2.0,sides:[open,{roof:'canopy'},{},open],
   seat:0x24456b,trim:0x173a63,gold:0xe3c26b,light:'Sussex summer',sand:false},
  {city:'Versailles',name:'Étoile Royale',scene:'survey',place:'versailles',screen:{x:-37,y:.2,z:-67},footing:[221,197,157],like:5,region:'ile',flag:'fr',sky:18,murk:1.7,sides:[open,{roof:'canvas'},{},{roof:'canvas'}],
   seat:0xe6e2d8,trim:0x21407a,gold:0xd8b45c,light:'Summer morning',sand:true},
@@ -17,11 +19,11 @@ export const grounds:Entry[]=[
   seat:0xece6d6,trim:0x6b2436,gold:0xd9b663,light:'June light',sand:true},
  {city:'La Baule',name:'Stade François André',scene:'survey',place:'labaule',screen:{x:-55,y:-.2,z:-67.5},like:1,region:'atlantic',flag:'fr',sky:26,murk:1.6,sides:[open,{roof:'canvas'},{},open],
   seat:0x2f6d9b,trim:0x1c5a86,gold:0xf0c969,light:'Atlantic afternoon',sand:false},
- {city:'Hamburg',name:'Derby Park Klein Flottbek',scene:'survey',place:'hamburg',real:true,screen:{x:-44.6,y:6.3,z:68.6},like:1,region:'elbe',flag:'de',sky:18,murk:2.0,sides:[open,{roof:'canopy'},{},open],
+ {city:'Hamburg',name:'Derby Park Klein Flottbek',crew:{top:0x17181b,legs:0x3f5270,cap:[0x17181b,0x17181b],caps:.22,passes:.45},scene:'survey',place:'hamburg',real:true,screen:{x:-44.6,y:6.3,z:68.6},like:1,region:'elbe',flag:'de',sky:18,murk:2.0,sides:[open,{roof:'canopy'},{},open],
   seat:0xb9302f,trim:0x8c1f27,gold:0xe9c776,light:'Summer morning',sand:false},
  {city:'Stockholm',name:'Olympic Stadium',scene:'survey',place:'stockholm',screen:{x:0,y:12.6,z:-82.2},footing:[207,180,141],like:9,region:'stockholm',flag:'se',sky:9,murk:1.6,sides:[{},{roof:'timber'},{},{roof:'timber'}],
   seat:0x2f5f96,trim:0x1d4680,gold:0xf2c640,light:'Northern morning',sand:true},
- {city:'St. Gallen',name:'Gründenmoos',scene:'survey',place:'stgallen',real:true,screen:{x:-55.6,y:5.2,z:67.5},like:8,region:'alps',flag:'ch',sky:1,murk:1.5,sides:[open,{roof:'timber'},{},open],
+ {city:'St. Gallen',name:'Gründenmoos',crew:{top:0x141518,legs:0x1b1c20,cap:[0x141518,0x141518],caps:.72,passes:.3},scene:'survey',place:'stgallen',real:true,screen:{x:-55.6,y:5.2,z:67.5},like:8,region:'alps',flag:'ch',sky:1,murk:1.5,sides:[open,{roof:'timber'},{},open],
   seat:0xb7262c,trim:0xa32b2b,gold:0xe8c46a,light:'Clear foothills',sand:false},
  {city:'Rotterdam',name:'Kralingse Bos',scene:'survey',place:'rotterdam',screen:{x:-49,y:-.2,z:-67},like:3,region:'maas',flag:'nl',sky:14,murk:2.1,sides:[open,{roof:'timber'},{},open],
   seat:0xd9722c,trim:0x23456e,gold:0xf1a24a,light:'Dutch sky',sand:false},

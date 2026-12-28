@@ -10,6 +10,7 @@ import type {P3} from '../body'
 import {arch,bank,begin,clear,fence,flank,flight,P,screen,speakers,words,type Work} from '../parts'
 import {letter,type Sponsor} from '../sponsors'
 import {paint,shelter} from '../surfaces'
+import {atWork} from './at-work'
 import {bowl,lineOf,nearest,tubes,yawAt,type Line} from './bowl'
 import {hoarding,legend,paling,pavement} from './edge'
 import {mound,turfed} from '../sward'
@@ -299,6 +300,7 @@ export function* build(s:Stage):Generator<undefined,Built,undefined>{
  village(s,line);yield
  masts(s.root,[[-76,-66],[78,-49],[-66,83],[91,80]].map(([x,z],i)=>({x,z,h:39,pole:'tube' as const,foot:1.25,neck:.72,colour:0xe3e8ea,aim:[x>0?14:-14,z>0?16:-18] as [number,number],lamps:{cols:6,rows:7,gap:[.72,.78] as [number,number],size:.52},dead:i===2?[17]:[],uneven:.4})),{lit:s.night,low:s.low});yield
  const things=gardens(s);yield
+ things.push(...atWork(s,things));yield
  return {screens,things}
 }
 void yawAt
