@@ -18,7 +18,8 @@ export const deck=()=>paint('concrete',0x90979d),riser=()=>paint('concrete',0x9c
 export type Way={x:number,w:number,from:number,to:number,open?:boolean,n?:number}
 export type Block={
  // Ends, middles of the steps between the seats, ways out. `short` lets the lower rows begin later on one side: [x, row].
- x0:number,x1:number,steps:readonly number[],ways:readonly Way[],short?:readonly [number,number],
+ // `lean` moves the two ends by so much a row, `bare` leaves the cheek away where two blocks meet.
+ x0:number,x1:number,steps:readonly number[],ways:readonly Way[],short?:readonly [number,number],lean?:readonly [number,number],bare?:-1|1,
  full:(x:number,row:number)=>number,side:number
 }
 const at=(j:number)=>({y:foot+j*rise,z:-.34-j*tread})
@@ -33,7 +34,7 @@ export function face(t:Tiers,q:Boards,x0:number,x1:number,o:{side:number,rail?:b
 }
 export function seats(t:Tiers,q:Boards,o:Block){
  const {b,low,r}=t,{x0,x1,steps,ways}=o,wide=1.24,pitch=.53
- const from=(j:number)=>o.short&&j<o.short[1]&&o.short[0]<0?-o.short[0]:x0,to=(j:number)=>o.short&&j<o.short[1]&&o.short[0]>0?o.short[0]:x1
+ const [l0,l1]=o.lean??[0,0],from=(j:number)=>o.short&&j<o.short[1]&&o.short[0]<0?-o.short[0]:x0+j*l0,to=(j:number)=>o.short&&j<o.short[1]&&o.short[0]>0?o.short[0]:x1+j*l1
  for(let j=0;j<rows;j++){
   const {y,z}=at(j);let part:[number,number][]=[[from(j),to(j)]];for(const c of ways)if(j>=c.from&&j<=c.to)part=part.flatMap(([p,e])=>c.x+c.w/2<=p||c.x-c.w/2>=e?[[p,e]]:[[p,c.x-c.w/2],[c.x+c.w/2,e]].filter(([m,k])=>k-m>.05) as [number,number][])
   for(const [p,e] of part){const m=low?1:max(1,round((e-p)/9));for(let i=0;i<m;i++){const a=p+(e-p)*i/m,c=p+(e-p)*(i+1)/m,k=.9+.2*hash(a,j,o.side);if(!low)b.hue=[k,k,k];b.quad(deck(),[a,y,z],[c,y,z],[c,y,z-tread],[a,y,z-tread],[1,0,0]);b.quad(riser(),[a,y-rise,z],[c,y-rise,z],[c,y,z],[a,y,z],[1,0,0])}b.hue=undefined}
@@ -52,18 +53,21 @@ export function seats(t:Tiers,q:Boards,o:Block){
  }
  for(const c of ways)way(t,q,c)
  // The ends: a cheek of concrete that climbs with the seats.
- for(const s of [-1,1]){const x=s<0?x0:x1,j0=o.short&&o.short[0]*s>0?o.short[1]:0,a=at(j0),Q:P3[]=[[x,a.y-(j0?1.2:1.3),a.z+.3],[x,a.y-(j0?1.2:1.3),top.z],[x,top.y+.55,top.z],[x,a.y+.55,a.z+.3]],w=s*.22;
-  s>0?b.quad(cheek(),...shift(Q,w)):b.quad(cheek(),...flip(shift(Q,w)));s>0?b.quad(cheek(),...flip(shift(Q,0))):b.quad(cheek(),...shift(Q,0));b.quad(pale(),...(s>0?[[x,a.y+.55,a.z+.3],[x+w,a.y+.55,a.z+.3],[x+w,top.y+.55,top.z],[x,top.y+.55,top.z]]:[[x+w,a.y+.55,a.z+.3],[x,a.y+.55,a.z+.3],[x,top.y+.55,top.z],[x+w,top.y+.55,top.z]]) as [P3,P3,P3,P3])
-  b.pipe(rail(),[[x+w/2,a.y+1.05,a.z+.2],[x+w/2,top.y+1.05,top.z+.1]],.02,low?3:5);for(let i=0;i<=6;i++){const p=along([x+w/2,a.y+.5,a.z+.2],[x+w/2,top.y+.5,top.z+.1],i/6);b.pipe(rail(),[p,[p[0],p[1]+.55,p[2]]],.017,low?3:4)}}
+ for(const s of [-1,1] as const){if(o.bare===s)continue
+  const j0=o.short&&o.short[0]*s>0?o.short[1]:0,x=s<0?from(j0):to(j0),X=s<0?from(rows):to(rows),a=at(j0),Q:P3[]=[[x,a.y-(j0?1.2:1.3),a.z+.3],[X,a.y-(j0?1.2:1.3),top.z],[X,top.y+.55,top.z],[x,a.y+.55,a.z+.3]],w=s*.22;
+  s>0?b.quad(cheek(),...shift(Q,w)):b.quad(cheek(),...flip(shift(Q,w)));s>0?b.quad(cheek(),...flip(shift(Q,0))):b.quad(cheek(),...shift(Q,0));b.quad(pale(),...(s>0?[[x,a.y+.55,a.z+.3],[x+w,a.y+.55,a.z+.3],[X+w,top.y+.55,top.z],[X,top.y+.55,top.z]]:[[x+w,a.y+.55,a.z+.3],[x,a.y+.55,a.z+.3],[X,top.y+.55,top.z],[X+w,top.y+.55,top.z]]) as [P3,P3,P3,P3])
+  b.pipe(rail(),[[x+w/2,a.y+1.05,a.z+.2],[X+w/2,top.y+1.05,top.z+.1]],.02,low?3:5);for(let i=0;i<=6;i++){const p=along([x+w/2,a.y+.5,a.z+.2],[X+w/2,top.y+.5,top.z+.1],i/6);b.pipe(rail(),[p,[p[0],p[1]+.55,p[2]]],.017,low?3:4)}}
 }
 const shift=(q:P3[],d:number)=>q.map(p=>[p[0]+d,p[1],p[2]]) as unknown as [P3,P3,P3,P3],flip=(q:readonly P3[])=>[q[1],q[0],q[3],q[2]] as [P3,P3,P3,P3]
+const inner=()=>paint('concrete',0x6d7175)
 // Two cheeks that sink into the seats, a wall at the back with a door in it, over the door the number on white.
 function way(t:Tiers,q:Boards,c:Way){
- const {b,low}=t,a=at(c.from),e=at(c.to+1),l=c.x-c.w/2,r=c.x+c.w/2,y=a.y-.02,z0=a.z+.1,z1=e.z,H=e.y+.95,d=c.w>2.6?1.7:c.w-.3
+ const {b,low}=t,a=at(c.from),e=at(c.to+1),l=c.x-c.w/2,r=c.x+c.w/2,y=a.y-.02,z0=a.z+.1,z1=e.z,H=e.y+.45,d=c.w>2.6?1.7:c.w-.3
  b.quad(deck(),[l,y,z0],[r,y,z0],[r,y,z1-3],[l,y,z1-3],[1,0,0])
- for(const s of [-1,1]){const x=s<0?l:r,w=s*.2,Q:P3[]=[[x,y,z0],[x,y,z1],[x,H,z1],[x,a.y+.62,z0]];s<0?b.quad(cheek(),...shift(Q,0)):b.quad(cheek(),...flip(shift(Q,0)));s<0?b.quad(cheek(),...flip(shift(Q,w))):b.quad(cheek(),...shift(Q,w))
-  b.quad(pale(),...(s>0?[[x,a.y+.62,z0],[x+w,a.y+.62,z0],[x+w,H,z1],[x,H,z1]]:[[x+w,a.y+.62,z0],[x,a.y+.62,z0],[x,H,z1],[x+w,H,z1]]) as [P3,P3,P3,P3]);b.quad(cheek(),...(s>0?[[x,y,z0],[x+w,y,z0],[x+w,a.y+.62,z0],[x,a.y+.62,z0]]:[[x+w,y,z0],[x,y,z0],[x,a.y+.62,z0],[x+w,a.y+.62,z0]]) as [P3,P3,P3,P3])
-  if(!low)b.pipe(rail(),[[x-s*.12,y+.95,z0],[x-s*.12,y+.95,z1+.1]],.018,5)}
+ for(const s of [-1,1]){const x=s<0?l:r,w=s*.2,Q:P3[]=[[x,y,z0],[x,y,z1],[x,H,z1],[x,a.y+.2,z0]];s<0?b.quad(inner(),...shift(Q,0)):b.quad(inner(),...flip(shift(Q,0)));s<0?b.quad(cheek(),...flip(shift(Q,w))):b.quad(cheek(),...shift(Q,w))
+  b.quad(pale(),...(s>0?[[x,a.y+.2,z0],[x+w,a.y+.2,z0],[x+w,H,z1],[x,H,z1]]:[[x+w,a.y+.2,z0],[x,a.y+.2,z0],[x,H,z1],[x+w,H,z1]]) as [P3,P3,P3,P3]);b.quad(cheek(),...(s>0?[[x,y,z0],[x+w,y,z0],[x+w,a.y+.2,z0],[x,a.y+.2,z0]]:[[x+w,y,z0],[x,y,z0],[x,a.y+.2,z0],[x+w,a.y+.2,z0]]) as [P3,P3,P3,P3])
+  {const X=x+w/2,f=(v:number):P3[]=>[[X,a.y+.2+v,z0-.05],[X,H+v,z1]];b.pipe(rail(),f(.85),.02,low?3:5);for(let i=0;i<=3;i++){const p=along(f(0)[0],f(0)[1],i/3);b.pipe(rail(),[p,[p[0],p[1]+.85,p[2]]],.018,low?3:4)}}}
+ for(const v of [.45,.9])b.pipe(rail(),[[l,H+v,z1-.1],[r,H+v,z1-.1]],.02,low?3:5);b.pipe(rail(),[[c.x,H,z1-.1],[c.x,H+.9,z1-.1]],.018,low?3:4)
  // Through the narrow ones one looks into the daylight behind the building.
  const h=min(2.25,H-y-.5);for(const [p,k] of [[l,c.x-d/2],[c.x+d/2,r]])b.quad(wall(),[p,y,z1],[k,y,z1],[k,H,z1],[p,H,z1]);b.quad(wall(),[c.x-d/2,y+h,z1],[c.x+d/2,y+h,z1],[c.x+d/2,H,z1],[c.x-d/2,H,z1])
  b.quad(pale(),[l,H,z1],[r,H,z1],[r,H,z1-.25],[l,H,z1-.25],[1,0,0]);if(!c.open)b.quad(dark(),[c.x-d/2,y,z1-2.6],[c.x+d/2,y,z1-2.6],[c.x+d/2,y+h,z1-2.6],[c.x-d/2,y+h,z1-2.6])
@@ -86,7 +90,7 @@ export function walk(t:Tiers,q:Boards,x0:number,x1:number,bays:readonly Bay[],o:
   if(kind==='pier'){b.slab(wall(),m,(y+head)/2,Z,w,head-y,.8,'tbk');continue}
   if(kind==='cloth'){b.quad(dim(),[p,Y,Z-.1],[e,Y,Z-.1],[e,head,Z-.1],[p,head,Z-.1]);rear(t,q,p,e,Y-.1,head-.15,Z);continue}
   // A room under the roof: by day nothing is seen of it but the frames, a strip of lamps and whoever stands near the glass.
-  if(kind==='room'){const B=Z-4.2;const back=paint('render',0x34373a);b.quad(back,[p,y,B],[e,y,B],[e,head,B],[p,head,B]);b.quad(dark(),[p,y,B],[p,y,Z],[p,head,Z],[p,head,B]);b.quad(dark(),[e,y,Z],[e,y,B],[e,head,B],[e,head,Z]);b.quad(dark(),[e,head-.02,Z],[p,head-.02,Z],[p,head-.02,B],[e,head-.02,B],[1,0,0])
+  if(kind==='room'){const B=Z-4.2;const back=paint('render',0x57514b);b.quad(back,[p,y,B],[e,y,B],[e,head,B],[p,head,B]);b.quad(dark(),[p,y,B],[p,y,Z],[p,head,Z],[p,head,B]);b.quad(dark(),[e,y,Z],[e,y,B],[e,head,B],[e,head,Z]);b.quad(dark(),[e,head-.02,Z],[p,head-.02,Z],[p,head-.02,B],[e,head-.02,B],[1,0,0])
    if(!low)for(let x=p+1.4;x<e-1;x+=2.6+2*hash(x,j0)){const k=hash(x,3);if(k<.45)b.slab(paint('render',0x55524d),x,y+1.1,B+.12,.95,2.2,.1,'');else if(k<.7)b.slab(paint('timber',0x4a3a2c),x,y+.95,B+.5,1.7,1.05,.6,'b');if(k>.3)t.person(x+.8,y,Z-1.2-1.6*k,false)}}
   const n=max(1,round(w/(low?3.6:1.45)))
   for(let i=0;i<=n;i++)b.slab(rail(),p+w*i/n,(Y+head)/2-.3,Z,.055,head-Y+.7,.12,'tb')
@@ -97,16 +101,27 @@ export function walk(t:Tiers,q:Boards,x0:number,x1:number,bays:readonly Bay[],o:
  return {glass,panes}
 }
 // The guest side: eight broad terraces. Before each a pane of glass with a printed film, white covers over the backs of the chairs
-// behind it, a row of laid tables, guests on the far side of them (photo 416).
+// behind it, a row of laid tables, guests on the far side of them (photo 416). The front runs straight for 69 m and then bends into
+// the ring at both ends, where only six terraces go round (photos 531, 533, 535 and 605, solved together).
 export const terrace={tread:1.7,rise:.93,rows:8,foot:1.42}
-// Steps go up on both sides of the first way in and before the second one.
-const stairs_=[-31.4,-13.5,-8.1,12.7,34],slots_=[-10.8,15.4],x0_=-37.6,x1_=38.6
-// The stretches between steps and ways in, row by row.
-const stretches=(j:number)=>{const cut=[...stairs_.flatMap(x=>[x-.95,x+.95]),...(j<4?slots_.flatMap(x=>[x-1.75,x+1.75]):[]),x0_+.4,x1_-.4].sort((a,c)=>a-c),out:[number,number][]=[];for(let i=1;i<cut.length;i++){const l=cut[i-1],e=cut[i];if(e-l<2.2||stairs_.some(x=>x>l&&x<e)||j<4&&slots_.some(x=>x>l&&x<e))continue;out.push([l,e])}return out}
-// White boxes with flowers hang on the rail of the glass, by twos and threes and not before every table: x, z in the world, height.
+const long=34.3,depth=(j:number)=>.34+j*terrace.tread,level=(j:number)=>terrace.foot+j*terrace.rise
+// The bend: its middle, the way from there to the front, three straight pieces.
+const bend={x:17.3,r:12.7,turn:.82,parts:3,rows:6},step=bend.turn/bend.parts,flat=bend.r*Math.cos(step/2),half=(d:number)=>(flat+d)*Math.tan(step/2)
+// Stairs: middle, width, first and last terrace they climb from. The two high ways in lie behind a stair of their own and between
+// two narrow ones.
+type Stair={x:number,w:number,from:number,to:number}
+const high=[-14.7,14.7],stairs:readonly Stair[]=[...[-33.5,-.4,33.5].map(x=>({x,w:1.3,from:0,to:7})),...high.flatMap(x=>[{x,w:2,from:0,to:3},{x:x-1.9,w:1.1,from:4,to:7},{x:x+1.9,w:1.1,from:4,to:7}])]
+// What is left of a terrace for tables, between x0 and x1.
+const between=(x0:number,x1:number,cut:readonly (readonly [number,number])[])=>{let part:[number,number][]=[[x0,x1]];for(const [a,c] of cut)part=part.flatMap(([p,e])=>c<=p||a>=e?[[p,e]]:[[p,a],[c,e]] as [number,number][]);return part.filter(([p,e])=>e-p>1.9)}
+const stretches=(j:number)=>between(-long+.4,long-.4,[...stairs.filter(s=>j>=s.from&&j<=s.to).map(s=>[s.x-s.w/2-.25,s.x+s.w/2+.25] as const),...(j>3?high.map(x=>[x-1.35,x+1.35] as const):[])])
+const round_=(i:number,j:number,k:number):[number,number][]=>{const h=half(depth(j));return i?between(-h+(i===2&&k<0?1.4:.2),h-(i===2&&k>0?1.4:.2),[]):j>3?between(-h+.25,h-.25,[]):[]}
+const frame=(i:number,k:number)=>{const a=(i+.5)*step;return {x:bend.x+flat*Math.cos(a),z:middle+k*(long+flat*sin(a)),yaw:-PI/2-k*a}}
+// White boxes with flowers hang on the rail of the glass, by twos and threes and not before every table. In the frame of the bank.
+const hung=(j:number,l:number,e:number):P3[]=>{const out:P3[]=[];if(j)for(let x=l+1.2+3*hash(j,l);x<e-(e-l<8?1:2.6);x+=6.2+8*hash(x,j)){const n=1+floor(hash(j,x)*2.4);for(let i=0;i<n;i++)if(x+i*1.02<e-.5)out.push([x+i*1.02,level(j)+.70+.012*(hash(x,i)-.5),.10-depth(j)])}return out}
+// All of them in the world, and which way they lie, for the flowers.
 export function boxes(){
- const out:(readonly [number,number,number])[]=[],put=(x:number,y:number,z:number)=>out.push([30-z,middle+x,y])
- for(let j=1;j<terrace.rows;j++)for(const [l,e] of stretches(j)){const y=terrace.foot+j*terrace.rise+.70,z=-.34-j*terrace.tread+.10;for(let x=l+1.2+3*hash(j,l);x<e-2.6;x+=6.2+8*hash(x,j)){const n=1+floor(hash(j,x)*2.4);for(let i=0;i<n;i++)if(x+i*1.02<e-.5)put(x+i*1.02,y+.012*(hash(x,i)-.5),z)}}
+ const out:(readonly [number,number,number,number])[]=[],put=(f:{x:number,z:number,yaw:number},[u,y,v]:P3)=>{const c=Math.cos(f.yaw),s=sin(f.yaw);out.push([f.x+c*u+s*v,f.z-s*u+c*v,y,f.yaw+PI])}
+ for(let j=1;j<terrace.rows;j++){for(const [l,e] of stretches(j))for(const p of hung(j,l,e))put({x:30,z:middle,yaw:-PI/2},p);for(const k of [-1,1])for(let i=0;i<(j<bend.rows?3:1);i++)for(const [l,e] of round_(i,j,k))for(const p of hung(j,l,e))put(frame(i,k),p)}
  return out
 }
 // A chair under a white cover that hangs to the floor: a round back, a seat. side 1 looks at the ring, -1 stands with its back to it.
@@ -118,36 +133,78 @@ function covered(b:Tiers['b'],m:ReturnType<typeof paint>,x:number,y:number,z:num
  for(const e of [-1,1]){const r=(e*side>0);r?b.quad(m,P(e*w*1.04,y,.03),P(e*w*1.04,y,-.03),P(e*w,h,-.03),P(e*w,h,.03)):b.quad(m,P(e*w*1.04,y,-.03),P(e*w*1.04,y,.03),P(e*w,h,.03),P(e*w,h,-.03))}
  b.slab(m,x,y+.24,z+side*.22,.42,.48,.38,'b');b.hue=undefined
 }
-export function tables(t:Tiers,q:Boards){
- const {b,low,r}=t,{tread:T,rise:R,rows:N,foot:F}=terrace,cover=paint('canvas',0xb9bec6),front_=paint('concrete',0x92989e),step=paint('concrete',0x9ba1a6),cloths=[paint('canvas',0x4c5f8e),paint('canvas',0xa9b0ba),paint('canvas',0x7485a6)],ware=paint('render',0xe6e7e6),steel=rail(),x0=x0_,x1=x1_,stairs=stairs_,slots=slots_
- for(let j=0;j<N;j++){
-  const y=F+j*R,z=-.34-j*T;let part:[number,number][]=[[x0,x1]];if(j<4)for(const s of slots)part=part.flatMap(([p,e])=>s+1.5<=p||s-1.5>=e?[[p,e]]:[[p,s-1.5],[s+1.5,e]] as [number,number][])
-  // Cast in lengths of six metres, no two of the same grey, a run of rain below every second joint.
-  for(const [p,e] of part){const m=low?1:max(1,round((e-p)/6));for(let i=0;i<m;i++){const a=p+(e-p)*i/m,c=p+(e-p)*(i+1)/m,k=.88+.2*hash(a,j);if(!low)b.hue=[k,k,k*1.01];b.quad(deck(),[a,y,z],[c,y,z],[c,y,z-T],[a,y,z-T],[1,0,0]);b.quad(front_,[a,y-R,z],[c,y-R,z],[c,y,z],[a,y,z],[1,0,0]);if(!low&&i){b.hue=undefined;b.quad(dark(),[a-.006,y-R,z+.003],[a+.006,y-R,z+.003],[a+.006,y,z+.003],[a-.006,y,z+.003])}}b.hue=undefined}
-  for(const x of stairs)for(let i=0;i<3;i++)b.slab(step,x,y+R*(i+.5)/3,z-T+.28*(3-i)-.14,1.5,R*(i+1)/3-(i?R*i/3-.02:0),.3,'bk',[1,0,0])
-  for(const [l,e] of stretches(j)){
-   // The glass stands a hand's breadth behind the edge, in panes of a metre and a half, a dark tube along its head.
-   if(j){const g=z-.07,h=y+.94;for(let a=l;a<e-.01;){const u=((a-l)%run)/run,c=min(e,a+(1-u)*run);q.print.quad(...four(t,a,c,y+.03,h,g),q.film(),[u,u+(c-a)/run]);a=c}
-    b.pipe(steel,[[l,h+.02,g],[e,h+.02,g]],.019,low?3:5);for(let i=0,n=round((e-l)/(low?3:1.5));i<=n;i++)b.bar(steel,[l+(e-l)*i/n,y,g-.03],[l+(e-l)*i/n,h,g-.03],.03,.012,false)
-    for(const x of [l,e]){b.pipe(steel,[[x,h+.02,g],[x,h+.02,g-T+.5]],.017,3);b.pipe(steel,[[x,y,g-T*.45],[x,h,g-T*.45]],.017,3)}}
-   const n=max(1,floor((e-l)/2.55)),w=(e-l)/n
-   for(let k=0;k<n;k++){const m=l+(k+.5)*w,H=.75,own=hash(m,j),Z=z-.79,cl=cloths[floor(hash(m,j,2)*2.99)]
-    b.slab(cl,m,y+H/2,Z,w-.74,H,.50,'');
-    if(!low){
-     // Laid for six and half eaten: plates, glasses, a cooler, a bottle, a folded programme.
-     for(let g=0;g<4;g++){const X=m-w*.32+g*w*.21+.06*(hash(g,m,j)-.5);b.slab(ware,X,y+H+.012,Z-.10+.05*hash(m,g),.23,.02,.22,'b');b.turn(paint('glass',0xc9d2d6),X+.16,Z+.02+.08*hash(g,j,m),[[.032,y+H],[.008,y+H+.02],[.008,y+H+.09],[.036,y+H+.13],[.034,y+H+.20]],5)}
-     if(own<.5)b.turn(paint('zinc',0xb4bac0),m+.3*w*(own-.3),Z+.08,[[.07,y+H],[.10,y+H+.21],[.092,y+H+.21],[.06,y+H+.05]],7);if(own>.3)b.turn(paint('fibre',own<.6?0x1d2b22:0x2b1a18),m-.3*w*(own-.5),Z+.12,[[.036,y+H],[.036,y+H+.19],[.013,y+H+.26],[.013,y+H+.31]],6)}
-    for(let c=0;c<3;c++){const x=m+(c-1)*.70+(hash(c,m,j)-.5)*.18
-     // Somebody has got up and stands at the glass now and then. Elsewhere the back of a chair is there.
-     const by=hash(m,c,j+9);if(by<.60)covered(b,cover,x+.16*(hash(c,j,m)-.5),y,z-.20,-1,low);else if(by>.93)t.person(x,y,z-.34,false)
-     covered(b,cover,x,y,z-1.52,1,low);if(r()<.80)t.person(x,y,z-1.27,true)}
-   }
-   if(hash(l,j,5)<.35)t.person(l+.4,y,z-1.35,false,PI/2,'waiter')}
+const slab_=()=>paint('concrete',0x92989e),tread_=()=>paint('concrete',0x9ba1a6),navy=()=>paint('render',0x1b2746)
+// The glass, the tables and whoever sits there, on one terrace from l to e.
+function laid(t:Tiers,q:Boards,j:number,l:number,e:number){
+ const {b,low,r}=t,T=terrace.tread,y=level(j),z=-depth(j),cover=paint('canvas',0xb9bec6),cloths=[paint('canvas',0x4c5f8e),paint('canvas',0xa9b0ba),paint('canvas',0x7485a6)],ware=paint('render',0xe6e7e6),steel=rail()
+ // The glass stands a hand's breadth behind the edge, in panes of a metre and a half, a dark tube along its head.
+ if(j){const g=z-.07,h=y+.94;for(let a=l;a<e-.01;){const u=((a-l)%run)/run,c=min(e,a+(1-u)*run);q.print.quad(...four(t,a,c,y+.03,h,g),q.film(),[u,u+(c-a)/run]);a=c}
+  b.pipe(steel,[[l,h+.02,g],[e,h+.02,g]],.019,low?3:5);for(let i=0,n=max(1,round((e-l)/(low?3:1.5)));i<=n;i++)b.bar(steel,[l+(e-l)*i/n,y,g-.03],[l+(e-l)*i/n,h,g-.03],.03,.012,false)
+  for(const x of [l,e]){b.pipe(steel,[[x,h+.02,g],[x,h+.02,g-T+.5]],.017,3);b.pipe(steel,[[x,y,g-T*.45],[x,h,g-T*.45]],.017,3)}}
+ const n=max(1,floor((e-l)/2.55)),w=(e-l)/n
+ for(let k=0;k<n;k++){const m=l+(k+.5)*w,H=.75,own=hash(m,j),Z=z-.79,cl=cloths[floor(hash(m,j,2)*2.99)]
+  b.slab(cl,m,y+H/2,Z,w-.74,H,.50,'');
+  if(!low){
+   // Laid for six and half eaten: plates, glasses, a cooler, a bottle, a folded programme.
+   for(let g=0;g<4;g++){const X=m-w*.32+g*w*.21+.06*(hash(g,m,j)-.5);b.slab(ware,X,y+H+.012,Z-.10+.05*hash(m,g),.23,.02,.22,'b');b.turn(paint('glass',0xc9d2d6),X+.16,Z+.02+.08*hash(g,j,m),[[.032,y+H],[.008,y+H+.02],[.008,y+H+.09],[.036,y+H+.13],[.034,y+H+.20]],5)}
+   if(own<.5)b.turn(paint('zinc',0xb4bac0),m+.3*w*(own-.3),Z+.08,[[.07,y+H],[.10,y+H+.21],[.092,y+H+.21],[.06,y+H+.05]],7);if(own>.3)b.turn(paint('fibre',own<.6?0x1d2b22:0x2b1a18),m-.3*w*(own-.5),Z+.12,[[.036,y+H],[.036,y+H+.19],[.013,y+H+.26],[.013,y+H+.31]],6)}
+  for(let c=0;c<3;c++){const x=m+(c-1)*min(.70,w*.3)+(hash(c,m,j)-.5)*.18
+   // Somebody has got up and stands at the glass now and then. Elsewhere the back of a chair is there.
+   const by=hash(m,c,j+9);if(by<.60)covered(b,cover,x+.16*(hash(c,j,m)-.5),y,z-.20,-1,low);else if(by>.93)t.person(x,y,z-.34,false)
+   covered(b,cover,x,y,z-1.52,1,low);if(r()<.80)t.person(x,y,z-1.27,true)}
  }
- const box=paint('fibre',0xe3e4e2);for(const [X,Z,Y] of boxes())b.slab(box,Z-middle,Y+.085,30-X,.94,.17,.20,'',[1,0,0])
- // Dark ways in between tall cheeks, a rail beside every stair.
- for(const s of slots){const l=s-1.5,e=s+1.5,y=.35,z1=-.34-4*T,H=F+4*R+.7;b.quad(dim(),[l,y,-.1],[e,y,-.1],[e,y,z1],[l,y,z1],[1,0,0]);b.quad(dark(),[l,y,z1],[e,y,z1],[e,H-.6,z1],[l,H-.6,z1]);b.quad(paint('render',0x18294f),[l,H-1.9,z1+.03],[e,H-1.9,z1+.03],[e,H,z1+.03],[l,H,z1+.03])
-  for(const q of [-1,1]){const x=q<0?l:e,Q:P3[]=[[x,y,.0],[x,y,z1],[x,H,z1],[x,F+.95,.0]],w=q*.2;q<0?b.quad(paint('render',0x1b2746),...shift(Q,0)):b.quad(paint('render',0x1b2746),...flip(shift(Q,0)));q<0?b.quad(cheek(),...flip(shift(Q,w))):b.quad(cheek(),...shift(Q,w));b.quad(pale(),...(q>0?[[x,F+.95,0],[x+w,F+.95,0],[x+w,H,z1],[x,H,z1]]:[[x+w,F+.95,0],[x,F+.95,0],[x,H,z1],[x+w,H,z1]]) as [P3,P3,P3,P3])}}
- for(const x of stairs)for(const s of [-1,1]){const X=x+s*.8;b.pipe(rail(),[[X,F+.95,-.4],[X,F+(N-1)*R+.95,-.34-(N-1)*T]],.02,low?3:5);for(let j=0;j<N;j++)b.pipe(rail(),[[X,F+j*R,-.4-j*T],[X,F+j*R+.95,-.4-j*T]],.017,low?3:4)}
+ if(hash(l,j,5)<.35)t.person(l+.4,y,z-1.35,false,PI/2,'waiter')
+ for(const [x,Y,Z] of hung(j,l,e))b.slab(paint('fibre',0xe3e4e2),x,Y+.085,Z,.94,.17,.20,'',[1,0,0])
+}
+// One terrace of concrete from x0 to x1, X0 to X1 at its back. Cast in lengths of six metres, no two of the same grey, a joint between.
+function cast(t:Tiers,j:number,x0:number,x1:number,X0=x0,X1=x1,T=terrace.tread){
+ const {b,low}=t,y=level(j),z=-depth(j),R=terrace.rise,m=low?1:max(1,round((x1-x0)/6))
+ for(let i=0;i<m;i++){const a=x0+(x1-x0)*i/m,c=x0+(x1-x0)*(i+1)/m,A=X0+(X1-X0)*i/m,C=X0+(X1-X0)*(i+1)/m,k=.88+.2*hash(a,j);if(!low)b.hue=[k,k,k*1.01];b.quad(deck(),[a,y,z],[c,y,z],[C,y,z-T],[A,y,z-T],[1,0,0]);b.quad(slab_(),[a,y-R,z],[c,y-R,z],[c,y,z],[a,y,z],[1,0,0]);b.hue=undefined
+  if(!low&&i)b.quad(dark(),[a-.006,y-R,z+.003],[a+.006,y-R,z+.003],[a+.006,y,z+.003],[a-.006,y,z+.003])}
+}
+const flight=(t:Tiers,x:number,w:number,j:number)=>{const y=level(j),z=-depth(j),{rise:R,tread:T}=terrace;for(let i=0;i<3;i++)t.b.slab(tread_(),x,y+R*(i+.5)/3,z-T+.28*(3-i)-.14,w,R*(i+1)/3-(i?R*i/3-.02:0),.3,'bk',[1,0,0])}
+const both=(b:Tiers['b'],m:ReturnType<typeof paint>,a:P3,c:P3,d:P3,e:P3)=>{b.quad(m,a,c,d,e);b.quad(m,c,a,e,d)}
+// A way in between two cheeks that climb with the terraces, from z0 back to z1, its floor at y, a pale beam over the dark.
+function mouth(t:Tiers,c:number,w:number,y:number,z0:number,z1:number,h0:number,H:number,beam:number,inside:ReturnType<typeof paint>){
+ const {b,low}=t,l=c-w/2,r=c+w/2;b.quad(dim(),[l,y,z0],[r,y,z0],[r,y,z1-2],[l,y,z1-2],[1,0,0]);b.quad(dark(),[l,y,z1-2],[r,y,z1-2],[r,H-beam,z1-2],[l,H-beam,z1-2])
+ b.quad(pale(),[l,H-beam,z1+.02],[r,H-beam,z1+.02],[r,H,z1+.02],[l,H,z1+.02]);b.quad(pale(),[l,H,z1+.02],[r,H,z1+.02],[r,H,z1-.3],[l,H,z1-.3],[1,0,0]);b.quad(dim(),[r,H-beam,z1],[l,H-beam,z1],[l,H-beam,z1-2],[r,H-beam,z1-2])
+ for(const s of [-1,1]){const x=s<0?l:r,o=s*.18,Q=(X:number):[P3,P3,P3,P3]=>[[X,y,z0],[X,y,z1],[X,H,z1],[X,h0,z0]];both(b,inside,...Q(x));both(b,cheek(),...Q(x+o));both(b,inside,[x,y,z1],[x,y,z1-2],[x,H-beam,z1-2],[x,H-beam,z1])
+  const top_:[P3,P3,P3,P3]=[[x,h0,z0],[x+o,h0,z0],[x+o,H,z1],[x,H,z1]];both(b,pale(),...top_);both(b,cheek(),[x,y-.4,z0],[x+o,y-.4,z0],[x+o,h0,z0],[x,h0,z0]);if(!low)b.pipe(rail(),[[x-s*.1,h0+.05,z0],[x-s*.1,H-.1,z1+.2]],.02,5)}
+}
+export function tables(t:Tiers,q:Boards){
+ const {b,low}=t
+ for(let j=0;j<terrace.rows;j++){
+  for(const [p,e] of between(-long,long,j>3?high.map(x=>[x-1.1,x+1.1] as const):[]))cast(t,j,p,e)
+  for(const s of stairs)if(j>=s.from&&j<=s.to)flight(t,s.x,s.w+.2,j)
+  for(const [l,e] of stretches(j))laid(t,q,j,l,e)
+ }
+ for(const x of high)mouth(t,x,2.2,level(4),-depth(4)+.05,-depth(7)+.1,level(4)+1,level(8)+.15,1.1,cheek())
+ for(const s of stairs)for(const e of [-1,1]){const X=s.x+e*(s.w/2+.12);b.pipe(rail(),[[X,level(s.from)+.95,-depth(s.from)-.06],[X,level(s.to)+.95,-depth(s.to)]],.02,low?3:5);for(let j=s.from;j<=s.to;j++)b.pipe(rail(),[[X,level(j),-depth(j)-.06],[X,level(j)+.95,-depth(j)-.06]],.017,low?3:4)}
+}
+// The bend at one end, k -1 at the far one and 1 at the gate: the low way in lies in its first piece, a stair and a cheek of concrete
+// close the last. Behind the sixth terrace a bare walk, and one wall goes round behind all of it.
+export function wing(s:Stage,q:Boards,k:-1|1){
+ for(let i=0;i<bend.parts;i++){
+  const f=frame(i,k),t=bank(s,f.x,f.z,f.yaw,20+i+3*k,'Guest wing'),{b,low}=t,h=(d:number)=>half(d),n=i?bend.rows:terrace.rows,back=depth(8)+.4,last=i===bend.parts-1
+  face(t,q,-h(0)-.03,h(0)+.03,{side:3,rail:false,wave:true})
+  for(let j=0;j<n;j++){const a=h(depth(j)),c=h(depth(j+1));if(!i&&j<4){cast(t,j,-a,-1.3,-c,-1.3);cast(t,j,1.3,a,1.3,c)}else cast(t,j,-a,a,-c,c);for(const [l,e] of round_(i,j,k))laid(t,q,j,l,e)}
+  // Low and dark, navy cloth on its cheeks.
+  if(!i)mouth(t,0,2.6,.35,-.2,-depth(4)+.1,level(0)+.95,level(4)+.35,1.5,navy())
+  {const y=level(n),d=depth(n),a=h(d),c=h(back+5.2),e=h(back),wide=back-d,top_=9.71,z=-back;b.quad(deck(),[-a,y,-d],[a,y,-d],[e,y,z],[-e,y,z],[1,0,0]);b.quad(slab_(),[-a,y-terrace.rise,-d],[a,y-terrace.rise,-d],[a,y,-d],[-a,y,-d],[1,0,0])
+   b.quad(wall(),[-e,y-.4,z],[e,y-.4,z],[e,top_,z],[-e,top_,z],[1,0,0]);b.quad(pale(),[-e,top_,z],[e,top_,z],[h(back+.3),top_,z-.3],[-h(back+.3),top_,z-.3],[1,0,0]);b.quad(deck(),[-e,level(8),z-.3],[e,level(8),z-.3],[c,level(8),z-5.2],[-c,level(8),z-5.2],[1,0,0])
+   if(!low)for(let x=-e+1.1;x<e;x+=2.4)b.quad(dim(),[x,y,z+.012],[x+.025,y,z+.012],[x+.025,top_,z+.012],[x,top_,z+.012],[1,0,0])
+   // The daylight between the wall and the roof grows thin towards the end.
+   const roof_=[11.5,11,10.5][i],glass=group(t.root),m=max(1,round(2*e/(low?3.4:1.45)));for(let u=0;u<=m;u++)b.slab(rail(),-e+2*e*u/m,(top_+roof_)/2,z-.14,.055,roof_-top_+.3,.12,'tb');clear(glass,0,(top_+roof_)/2,z-.14,2*e,roof_-top_)
+   if(i)for(let u=0;u<4;u++)if(hash(u,i,k)<.55)t.person(-a+2*a*hash(i,u,k+2),y,-d-.5-(wide-1.2)*hash(u,k+3,i),false)}
+  if(!last){t.end();continue}
+  // The stair at the end, its rail, and the cheek beside it.
+  const at=(d:number,y:number,o=0):P3=>[k*(h(d)+o*Math.cos(step/2)),y,-d+o*sin(step/2)],rise=(d:number)=>max(1.97,min(7.55,1.97+(d-.34)*.547)),w=.24
+  for(let j=0;j<n;j++){flight(t,k*(h(depth(j)+1.2)-.68),1.15,j)}
+  b.pipe(rail(),[at(depth(0),level(0)+.95,-1.32),at(depth(5),level(5)+.95,-1.32)],.02,low?3:5);for(let j=0;j<n;j++)b.pipe(rail(),[at(depth(j),level(j),-1.32),at(depth(j),level(j)+.95,-1.32)],.017,low?3:4)
+  const D=[0,.34,depth(6),back],m=cheek();for(let u=1;u<D.length;u++){const p=D[u-1],e=D[u];for(const o of [0,w])both(b,m,at(p,0,o),at(e,0,o),at(e,rise(e),o),at(p,rise(p),o));both(b,pale(),at(p,rise(p),0),at(p,rise(p),w),at(e,rise(e),w),at(e,rise(e),0))}
+  both(b,m,at(0,0,0),at(0,0,w),at(0,rise(0),w),at(0,rise(0),0));if(!low)for(const d of [3.4,6.8,10.2,12.6])both(b,dim(),at(d,0,w+.012),at(d+.025,0,w+.012),at(d+.025,rise(d),w+.012),at(d,rise(d),w+.012))
+  for(const v of [.32,.62])b.pipe(rail(),[at(.5,rise(.5)+v,w/2),at(depth(6),rise(depth(6))+v,w/2),at(back-.1,7.55+v,w/2)],.02,low?3:5);for(let u=0;u<=9;u++){const d=.5+(back-.6)*u/9;b.pipe(rail(),[at(d,rise(d)-.02,w/2),at(d,rise(d)+.62,w/2)],.017,low?3:4)}
+  t.end()
+ }
 }
 export const bank=(s:Stage,x:number,z:number,yaw:number,seed:number,name:string)=>{const t=new Tiers(s,{x,z,yaw},seed);t.root.name=name;return t}
