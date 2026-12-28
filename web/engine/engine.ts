@@ -49,7 +49,7 @@ export class Engine{
  private said=''    // the last line of the engine, for the reason when it stops
  private open=['','','']
  grown=0            // how often the memory grew after seal()
- constructor(module:WebAssembly.Module,private write=(text:string,wrong:boolean)=>{wrong?console.warn(text):console.log(text)}){
+ constructor(readonly module:WebAssembly.Module,private write=(text:string,wrong:boolean)=>{wrong?console.warn(text):console.log(text)}){
   const clock=()=>performance.now()
   const wasi={
    fd_write:(fd:number,list:number,count:number,done:number)=>this.print(fd,list,count,done),

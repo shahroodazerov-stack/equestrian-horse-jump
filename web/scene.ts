@@ -1,3 +1,4 @@
+import {refine,settle} from './engine/render/pieces'
 import {carried} from './wild-relief'
 import * as T from 'three'
 import './view/plain'
@@ -206,6 +207,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    subject(actor.root)
    exposeUnlit(sc)
    sight=onlySeen(sc,land.key,tier.leafShade)
+   refine(sc)
   })
  }
  // Names the shaders of the new place to the driver, once.
@@ -228,7 +230,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   for(const write of streams)write()
  }
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,touchdown=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,travel=0,shoes?:number[],rails?:Rails){
-  works.finish()
+  works.finish();settle()
   if(course.land)s=carried(course,s)
   actor.root.userData.eyes=cam===2&&(comfort?2:1)
   actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);land.update(s,cam,touchdown,shoes,rails)

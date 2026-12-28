@@ -30,6 +30,24 @@ void weld(const MeshView& mesh, std::vector<u32>& pointOf) {
   }
 }
 
+void same(const MeshView& mesh, std::vector<u32>& of) {
+  of.resize(mesh.vertices);
+  u32 size = 16;
+  while (size < mesh.vertices * 2) size *= 2;
+  std::vector<u32> table(size, none);
+  struct Row { const f32* at; u32 n; } rows[4] = {{mesh.positions, 3}, {mesh.normals, 3}, {mesh.uvs, 2}, {mesh.more, mesh.extras}};
+  for (u32 i = 0; i < mesh.vertices; i++) {
+    u32 h = 2166136261u;
+    for (const Row& r : rows) if (r.at) for (u32 k = 0; k < r.n; k++) h = (h ^ bits(r.at[r.n * i + k])) * 16777619u, h ^= h >> 13;
+    for (u32 at = h & (size - 1);; at = (at + 1) & (size - 1)) {
+      if (table[at] == none) { table[at] = i; of[i] = i; break; }
+      const u32 j = table[at]; bool equal = true;
+      for (const Row& r : rows) if (r.at) for (u32 k = 0; k < r.n && equal; k++) equal = r.at[r.n * i + k] == r.at[r.n * j + k];
+      if (equal) { of[i] = j; break; }
+    }
+  }
+}
+
 void Simplifier::Quadric::add(const Quadric& q) { a += q.a; b += q.b; c += q.c; d += q.d; e += q.e; f += q.f; x += q.x; y += q.y; z += q.z; k += q.k; w += q.w; }
 
 Simplifier::Simplifier(const MeshView& mesh, const std::vector<u32>& pointOf) : mesh_(mesh), pointOf_(pointOf), localWedge_(mesh.vertices, none), localPoint_(mesh.vertices, none) {}
@@ -63,13 +81,13 @@ void Simplifier::gather(const std::vector<u32>& indices) {
     // A picture that slides is half as easy to see as an edge that moves.
     slide = flat > 1e-12 ? .5f * f32(sqrt(area / flat)) : 0;
   }
-  used_ = (mesh_.normals ? 3 : 0) + (mesh_.uvs ? 2 : 0) + (mesh_.colours ? 3 : 0);
+  used_ = (mesh_.normals ? 3 : 0) + (mesh_.uvs ? 2 : 0) + mesh_.extras;
   values_.resize(usize(used_) * wedgeGlobal_.size());
   for (usize i = 0; i < wedgeGlobal_.size(); i++) {
     f32* v = values_.data() + i * used_; u32 g = wedgeGlobal_[i];
     if (mesh_.normals) for (u32 k = 0; k < 3; k++) *v++ = look * mesh_.normals[3 * g + k];
     if (mesh_.uvs) for (u32 k = 0; k < 2; k++) *v++ = slide * mesh_.uvs[2 * g + k];
-    if (mesh_.colours) for (u32 k = 0; k < 3; k++) *v++ = look * mesh_.colours[3 * g + k];
+    for (u32 k = 0; k < mesh_.extras; k++) *v++ = look * mesh_.weight[k] * mesh_.more[mesh_.extras * g + k];
   }
 }
 

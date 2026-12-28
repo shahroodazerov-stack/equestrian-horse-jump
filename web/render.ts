@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {remembered} from './view/store'
-import {loadEngine} from './engine/render/module'
+import {loadEngine} from './engine/engine'
 import {readyLamps} from './engine/render/lamps'
 export type Renderer=T.WebGLRenderer
 // One renderer for every machine. The picture is resolved, focused and

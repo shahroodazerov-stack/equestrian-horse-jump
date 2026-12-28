@@ -92,6 +92,8 @@ export function surfaceView(){
  const undo:{mesh:T.Mesh,source:T.BufferGeometry}[]=[]
  const clip=new T.Matrix4(),frustum=new T.Frustum()
  function selectMesh(mesh:T.Mesh,matrix:T.Matrix4,step?:number,sun?:T.Frustum){
+  // The engine chooses among its pieces by itself.
+  if(mesh.pieces)return
   const m=matrix.elements
   if(m[0]!==1||m[5]!==1||m[10]!==1||m[1]||m[2]||m[4]||m[6]||m[8]||m[9])return
   const source=mesh.geometry as T.BufferGeometry

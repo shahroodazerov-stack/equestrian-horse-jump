@@ -1,0 +1,131 @@
+// AUTOMATIC DETAIL. Whoever builds a place makes his meshes as fine as they look good from near, and hands
+// the place over: refine(scene). A second core cuts every heavy mesh that stands still into pieces of a
+// hundred triangles, in all sizes, and from then on each picture draws of it what lies before the lens, and
+// as fine as somebody can see. Nothing has to be built twice, and materials and corners stay as they are.
+//
+// Until the pieces are there the mesh is drawn as it always was. The same without the engine.
+import * as T from 'three'
+import type {Block} from '../engine'
+import {engine} from '../engine'
+import {floats} from './module'
+import type {Fine,Heavy,Row} from './pieces-core'
+export const detail={
+ on:true,
+ pixels:.7,    // points of the picture that a surface may be off. Below one nobody finds it, and above two the outline gets corners
+ shadow:1,     // the same for a shadow map, in points of that map
+ least:1500    // triangles. A smaller mesh is not worth asking about
+}
+export type Cut={index:T.BufferAttribute,starts:Int32Array,counts:Int32Array,ranges:number}
+declare module 'three'{interface Mesh{pieces?:Pieces} interface BufferGeometry{ofPieces?:T.BufferAttribute}}
+
+// What of three.js knows which lens looks: tools/three/patch.ts asks before each draw.
+let seen:{view:number[],lens:number[],height:number,pixels:number}|undefined
+function look(camera:T.Camera,height:number){
+ const e=engine()!,v=camera.matrixWorldInverse.elements,p=camera.projectionMatrix.elements,pixels=p[15]===1?detail.shadow:detail.pixels
+ if(seen&&seen.height===height&&seen.pixels===pixels){let same=true;for(let i=0;i<16;i++)if(seen.view[i]!==v[i]||seen.lens[i]!==p[i]){same=false;break}if(same)return}
+ const to=floats(e.x,e.x.render_lens(),34);to.set(v);to.set(p,16);to[32]=height;to[33]=pixels;e.x.render_lens_set()
+ seen={view:[...v],lens:[...p],height,pixels}
+}
+const none=new Int32Array(0)
+export class Pieces{
+ private readonly rows:Block
+ private readonly out:Block
+ private readonly world:Block
+ private readonly fours:number
+ private readonly answer:Cut
+ private readonly was:{index:T.BufferAttribute|null,position:number,indexVersion:number}
+ private gone=false
+ readonly cost={triangles:0,seen:0}
+ constructor(private readonly geometry:T.BufferGeometry,fine:Extract<Fine,{pieces:ArrayBuffer}>,private readonly margin:number){
+  const e=engine()!;this.fours=fine.pieces.byteLength/320
+  this.rows=e.alloc(fine.pieces.byteLength,'render');this.rows.u8.set(new Uint8Array(fine.pieces))
+  this.out=e.alloc(this.fours*4*8,'render');this.world=e.alloc(64,'render')
+  this.answer={index:new T.BufferAttribute(fine.index,1),starts:none,counts:none,ranges:0};this.answer.index.name='Pieces';geometry.ofPieces=this.answer.index
+  this.was=versions(geometry)
+ }
+ // What to draw of it for this lens. Nothing at all: draw the mesh as it is.
+ cut(camera:T.Camera,material:T.Material,object:T.Mesh,height:number):Cut|undefined{
+  const e=engine(),g=this.geometry
+  if(!e||this.gone||!detail.on||object.geometry!==g||g.drawRange.start||g.drawRange.count!==Infinity)return
+  const now=versions(g);if(now.index!==this.was.index||now.position!==this.was.position||now.indexVersion!==this.was.indexVersion)return
+  look(camera,height)
+  const m=object.matrixWorld.elements,here=m[0]===1&&m[5]===1&&m[10]===1&&!m[12]&&!m[13]&&!m[14]&&!m[1]&&!m[2]&&!m[4];if(!here)this.world.f32.set(m)
+  const {out,fours,answer}=this,half=fours*4
+  const at=e.x.render_pieces_choose(this.rows.at,fours,here?0:this.world.at,+(material.side!==T.FrontSide||!here&&object.matrixWorld.determinant()<0),this.margin,answer.index.array.BYTES_PER_ELEMENT,out.at,out.at+4*half),got=e.u32(at,3)
+  const all=out.i32;if(answer.starts.buffer!==all.buffer||!answer.starts.length){answer.starts=all.subarray(0,half);answer.counts=all.subarray(half)}
+  answer.ranges=got[0];this.cost.triangles=got[1];this.cost.seen=got[2]
+  return answer
+ }
+ free(){if(this.gone)return;this.gone=true;this.rows.free();this.out.free();this.world.free()}
+}
+const versions=(g:T.BufferGeometry)=>({index:g.index,position:versionOf(g.attributes.position),indexVersion:g.index?.version??0})
+const versionOf=(a:T.BufferAttribute|T.InterleavedBufferAttribute)=>(a as T.InterleavedBufferAttribute).isInterleavedBufferAttribute?(a as T.InterleavedBufferAttribute).data.version:(a as T.BufferAttribute).version
+
+const largest=(a:ArrayLike<number>)=>a instanceof Uint8Array?255:a instanceof Int8Array?127:a instanceof Uint16Array?65535:a instanceof Int16Array?32767:1
+const row=(a:T.BufferAttribute|T.InterleavedBufferAttribute):Row=>{
+ const i=a as T.InterleavedBufferAttribute,own=!i.isInterleavedBufferAttribute
+ return {array:(own?(a as T.BufferAttribute).array:i.data.array) as Row['array'],size:Math.min(4,a.itemSize),from:own?0:i.offset,step:own?a.itemSize:i.data.stride,scale:a.normalized?1/largest(own?(a as T.BufferAttribute).array:i.data.array):1}
+}
+// Leaves move in the wind and may not vanish one by one, or a hedge gets thin with distance.
+const leafy=(g:T.BufferGeometry,m:T.Material)=>'leaf' in g.attributes||m.alphaTest>0||m.alphaToCoverage||m.alphaHash
+const trianglesOf=(g:T.BufferGeometry)=>(g.index?.count??g.attributes.position?.count??0)/3
+export function heavy(o:T.Object3D):o is T.Mesh{
+ const kind=o as T.Object3D&{isBatchedMesh?:boolean,isInstancedMesh?:boolean,isSkinnedMesh?:boolean}
+ if(kind.isBatchedMesh||kind.isInstancedMesh||kind.isSkinnedMesh||!(o instanceof T.Mesh)||Array.isArray(o.material))return false
+ const g=o.geometry as T.BufferGeometry,p=g.attributes.position,m=o.material as T.Material
+ if((g as T.InstancedBufferGeometry).isInstancedBufferGeometry||!p||p.itemSize<3||trianglesOf(g)<detail.least||trianglesOf(g)>2e6||Object.keys(g.morphAttributes).length||g.drawRange.start||g.drawRange.count!==Infinity)return false
+ // What somebody writes into during the ride changes under the pieces.
+ const usage=(p as T.InterleavedBufferAttribute).isInterleavedBufferAttribute?(p as T.InterleavedBufferAttribute).data.usage:(p as T.BufferAttribute).usage
+ if(usage!==T.StaticDrawUsage||o.userData.groundGrid||o.userData.whole||(m as T.MeshBasicMaterial).wireframe)return false
+ // Behind glass the order of the triangles counts.
+ return !m.transparent
+}
+let core:Worker|undefined|null,number=0
+const waiting=new Map<number,(f:Fine)=>void>(),known=new WeakMap<T.BufferGeometry,Pieces|'coming'>(),users=new WeakMap<T.BufferGeometry,Set<T.Mesh>>()
+const close=()=>{core?.terminate();core=null;waiting.clear()}
+function worker(){
+ if(core!==undefined)return core??undefined
+ try{
+  core=new Worker(new URL('./pieces-core.ts',import.meta.url),{type:'module'})
+  core.onmessage=({data}:MessageEvent<Fine>)=>{const f=waiting.get(data.id);waiting.delete(data.id);f?.(data)}
+  core.onerror=e=>{e.preventDefault();console.warn('Detail: '+e.message);close()}
+  core.postMessage(engine()!.module)
+ }catch{core=null}
+ return core??undefined
+}
+const ready:(()=>void)[]=[]
+// The card gets the new index of one mesh with each picture, so none of them has to wait for all.
+export function settle(){ready.shift()?.()}
+export const report={meshes:0,waiting:0,triangles:0,ms:0,failed:0}
+// Looks through a place and has everything heavy cut up. Once more after something was added: what is known is passed over.
+export function refine(root:T.Object3D){
+ if(!engine()||typeof Worker==='undefined')return
+ const list:T.Mesh[]=[];root.traverse(o=>{if(heavy(o))list.push(o)})
+ // The heaviest first: they are what the card feels.
+ for(const o of list.sort((a,b)=>trianglesOf(b.geometry)-trianglesOf(a.geometry))){
+  const g=o.geometry as T.BufferGeometry,m=o.material as T.Material,had=known.get(g)
+  if(had instanceof Pieces){o.pieces=had;continue}
+  let all=users.get(g);if(!all)users.set(g,all=new Set());all.add(o);if(had)continue
+  const to=worker();if(!to)return
+  const {position,normal,uv,...others}=g.attributes as Record<string,T.BufferAttribute|T.InterleavedBufferAttribute>,more:Row[]=[]
+  let room=15;for(const a of Object.values(others)){const r=row(a);if(r.size>room)continue;room-=r.size;more.push(r)}
+  // A normal may bring a fourth number of its own.
+  if(normal?.itemSize===4&&room){const r=row(normal);r.from+=3;r.size=1;more.push(r)}
+  const leaves=leafy(g,m),id=++number,was=versions(g),job:Heavy={id,count:position.count,position:{...row(position),size:3},normal:normal&&{...row(normal),size:3},uv:uv&&{...row(uv),size:2},more,index:g.index?.array as Uint32Array|undefined,prune:!leaves}
+  known.set(g,'coming');report.waiting++
+  let dropped=false;const gone=()=>{dropped=true;const p=known.get(g);if(p instanceof Pieces)p.free();known.delete(g)}
+  g.addEventListener('dispose',gone)
+  waiting.set(id,f=>{
+   report.waiting--
+   if(dropped)return
+   if(f.failed!==undefined){report.failed++;console.warn(`Detail of ${o.name||'a mesh'}: ${f.failed}`);return}
+   const now=versions(g);if(now.index!==was.index||now.position!==was.position)return
+   ready.push(()=>{
+    if(dropped)return
+    const pieces=new Pieces(g,f,leaves?.25:0);known.set(g,pieces);for(const q of all)q.pieces=pieces
+    report.meshes++;report.triangles+=f.report.triangles;report.ms+=f.report.ms
+   })
+  })
+  to.postMessage(job)
+ }
+}

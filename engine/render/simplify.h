@@ -5,7 +5,7 @@
 // (Garland and Heckbert, 1997), and with it how far normals, colours and texture have gone from where they
 // were (Hoppe, 1999). All of it is counted in metres, so one can ask how many points of the picture it is:
 //   texture   by how far the picture slides over the surface
-//   normal, colour   a change of one, as seen over a tenth of the piece
+//   normal, others   a change of one, as seen over a tenth of the piece
 // Open edges, seams of the texture and hard edges only move along themselves.
 #pragma once
 #include "render/base.h"
@@ -13,12 +13,18 @@
 
 namespace eq::render {
 struct MeshView {
-  const f32* positions = nullptr; const f32* normals = nullptr; const f32* uvs = nullptr; const f32* colours = nullptr; // 3, 3, 2 and 3 numbers each
+  const f32* positions = nullptr; const f32* normals = nullptr; const f32* uvs = nullptr; // 3, 3 and 2 numbers each
+  // Whatever else a corner carries, colours above all: `extras` numbers each, and what a change of one of them weighs.
+  static constexpr u32 mostExtras = 15;
+  const f32* more = nullptr; const f32* weight = nullptr; u32 extras = 0;
   u32 vertices = 0;
   Vec3 at(u32 i) const { return {positions[3 * i], positions[3 * i + 1], positions[3 * i + 2]}; }
 };
 // The first corner at the same place, for each corner. Seams share a place and nothing else.
 void weld(const MeshView& mesh, std::vector<u32>& pointOf);
+// The first corner that is the same in everything. A mesh whose triangles share no corners becomes one that does,
+// and the card works each of them out once.
+void same(const MeshView& mesh, std::vector<u32>& of);
 
 class Simplifier {
 public:
@@ -30,7 +36,7 @@ public:
   bool prune = true;
 
 private:
-  static constexpr u32 most_ = 8; // numbers of a corner besides its place
+  static constexpr u32 most_ = 5 + MeshView::mostExtras; // numbers of a corner besides its place
   struct Quadric { f64 a = 0, b = 0, c = 0, d = 0, e = 0, f = 0, x = 0, y = 0, z = 0, k = 0, w = 0; void add(const Quadric& q); };
   struct Slope { f64 x = 0, y = 0, z = 0, k = 0; };
   struct Move { u32 from, to; f32 error; };

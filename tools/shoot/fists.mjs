@@ -12,8 +12,8 @@ import {fileURLToPath} from 'node:url'
 import {dirname,resolve} from 'node:path'
 const here=fileURLToPath(import.meta.url),root=resolve(dirname(here),'../..'),door='/tmp/fists-studio.sock',args=process.argv.slice(2)
 if(args[0]==='--serve'){
- const {createServer}=await import('vite'),{take}=await import('./lock.mjs')
- const vite=await createServer({root,configFile:false,server:{port:5216,strictPort:false,host:'127.0.0.1',hmr:false},logLevel:'error',cacheDir:'/tmp/fists-vite'});await vite.listen()
+ const {createServer}=await import('vite'),{fasterThree}=await import('../three/patch.ts'),{take}=await import('./lock.mjs')
+ const vite=await createServer({root,configFile:false,plugins:[fasterThree()],server:{port:5216,strictPort:false,host:'127.0.0.1',hmr:false},logLevel:'error',cacheDir:'/tmp/fists-vite'});await vite.listen()
  const base=`http://127.0.0.1:${vite.config.server.port}/`,browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
  let page,key='',changed=false
  vite.watcher.on('change',()=>{changed=true}).on('add',()=>{changed=true})
