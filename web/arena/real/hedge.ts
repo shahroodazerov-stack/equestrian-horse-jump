@@ -31,11 +31,13 @@ export function garden(site:number,low:boolean,seed=1){
   // a line of [x, z, foot, width, height], and closes itself at both ends.
   bank(line:readonly (readonly [number,number,number,number,number])[],o:{tint?:number,loose?:number,
    // How far apart its leaves lie, one as close as beside a ring. A hedge forty metres off needs a third of them.
-   gap?:number}={}){
-   const S=[0];for(let i=1;i<line.length;i++)S.push(S[i-1]+hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));const L=S[S.length-1],loose=o.loose??1,wide=o.gap??1
+   gap?:number,
+   // The colour of the leaves behind the leaves, and how much rounder than a box the shears leave it: .3 and more for one that is cut twice a year.
+   heart?:number,soft?:number}={}){
+   const S=[0];for(let i=1;i<line.length;i++)S.push(S[i-1]+hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));const L=S[S.length-1],loose=o.loose??1,wide=o.gap??1,soft=o.soft??0
    const at=(s:number)=>{s=Math.min(L,max(0,s));let i=1;while(i<line.length-1&&S[i]<s)i++;const f=(s-S[i-1])/(S[i]-S[i-1]||1),a=line[i-1],b=line[i],e=f*f*(3-2*f),l=S[i]-S[i-1]||1;return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*e,a[3]+(b[3]-a[3])*e,a[4]+(b[4]-a[4])*e,(b[0]-a[0])/l,(b[1]-a[1])/l] as const}
    // v runs from the foot on the left over the top to the foot on the right.
-   const on=(s:number,v:number):P3=>{const q=at(s),near=Math.min(s,L-s),half=q[3]/2,end=near<half?sqrt(max(0,1-(1-near/half)**3.2)):1,a=PI*v,c=-cos(a),n=sin(a),X=Math.sign(c)*Math.abs(c)**.42,Y=n**.34,x=q[0]*1.7+q[1]*1.3
+   const on=(s:number,v:number):P3=>{const q=at(s),near=Math.min(s,L-s),half=q[3]/2,end=near<half?sqrt(max(0,1-(1-near/half)**3.2)):1,a=PI*v,c=-cos(a),n=sin(a),X=Math.sign(c)*Math.abs(c)**(.42+.5*soft),Y=n**(.34+.5*soft),x=q[0]*1.7+q[1]*1.3
     const lump=.05*sin(s*2.1+v*5+x)+.035*sin(s*4.7-v*9)+.022*sin(s*9.3+v*17+2),w=half*end*(1-.10*(1-Y))*(1+lump*.6/max(half,.3)),h=q[4]*(.72+.28*end)*Y*(1+(.05*sin(s*1.3+x)+lump*.7)/max(q[4],.4))
     return [q[0]-q[6]*X*w,q[2]+h,q[1]+q[5]*X*w]}
    const nor=(s:number,v:number):P3=>{const e=.06,a=on(Math.min(L,s+e),v),b=on(max(0,s-e),v),c=on(s,Math.min(1,v+.02)),d=on(s,max(0,v-.02)),x=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],y=[c[0]-d[0],c[1]-d[1],c[2]-d[2]],n=[x[2]*y[1]-x[1]*y[2],x[0]*y[2]-x[2]*y[0],x[1]*y[0]-x[0]*y[1]],l=hypot(...n)||1;return [n[0]/l,n[1]/l,n[2]/l]}
@@ -45,7 +47,7 @@ export function garden(site:number,low:boolean,seed=1){
    const mid=at(L/2),nu=max(6,round(L/(low?1.1:.34*wide))),nv=low||wide>1.5?8:20,pos:number[]=[],N:number[]=[],uv:number[]=[],sh:number[]=[],idx:number[]=[]
    for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const s=L*i/nu,v=along(j/nv),p=on(s,v),n=nor(s,v);pos.push(...p);N.push(...n);uv.push(s/.8,j/nv*round_/.8);sh.push((.50+.50*Math.min(1,sin(PI*v)*2.2))*(.90+.14*sin(s*1.9+v*7)));if(i&&j){const a=(i-1)*(nv+1)+j-1,b=a+nv+1;idx.push(a,a+1,b,b,a+1,b+1)}}
    dyed(o.tint,()=>{
-    k.raw(green(),pos,N,idx,uv,sh)
+    k.raw(heart(o.heart),pos,N,idx,uv,sh)
     const P=(a:number,b:number)=>{const s=a*L,v=along(.03+.94*b);return {p:on(s,v),n:nor(s,v)}},A=L*round_
     // The skin is a picture of leaves. Loose tufts break it up everywhere, thicker over the shoulders where it is seen against the light.
     coat(g,A,low?.24:.105*wide,P,(low?.55:.42)*(low?1:wide**.6));coat(g,L*mid[3],low?.24:.12*wide,(a,b)=>P(a,.33+.34*b),low?.4:.75)
