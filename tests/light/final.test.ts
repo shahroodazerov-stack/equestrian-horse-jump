@@ -42,10 +42,12 @@ assert.ok(turn<4,`his shadow turns ${turn.toFixed(1)} degrees in a metre`)
 
 // 687 photographs of six shows on grass: 40 to 54 in the sun, 9 to 14 in the deepest twentieth of the shade. A lawn is half of its
 // green and half of its pale tips.
+// Hamburg's old turf and Falsterbo's dry heath are paler than those six: 65 in 336 pictures of the one, 72 in 58 of the other.
+const pale:Record<string,number>={hamburg:66,falsterbo:72}
 const say:string[]=[]
 for(const s of stops)if(!s.sand&&s.place){
  const paint=turfAt(s.place).green.map((v,i)=>(v+turfAt(s.place).pale[i])/2*.88*turfTone[i]),t=toneOf(ringOf(s.place,false),paint)
- assert.ok(t.sun>37&&t.sun<58,`${s.city}: turf in the sun has a lightness of ${t.sun.toFixed(0)}`);assert.ok(t.shade>8,`${s.city}: turf in the shade has ${t.shade.toFixed(0)}`)
+ assert.ok(t.sun>37&&t.sun<(pale[s.place]??58),`${s.city}: turf in the sun has a lightness of ${t.sun.toFixed(0)}`);assert.ok(t.shade>8,`${s.city}: turf in the shade has ${t.shade.toFixed(0)}`)
  say.push(`${s.city} ${t.sun.toFixed(0)}/${t.shade.toFixed(0)}`)
 }
 console.log(`Final: lamps ${low.toFixed(0)} to ${high.toFixed(0)} degrees high. Turf in sun and shade: ${say.join(', ')}`)

@@ -74,10 +74,12 @@ function leafage(low:boolean){
    #undef RE_Direct
    #define RE_Direct RE_Greens`)
    // Sunlight comes through a twig yellower than it went in, less so deep in the crown.
-   .replace('r.directDiffuse+=max(0.,.15-dot(n,l.direction))*.55*l.color*','r.directDiffuse+=max(0.,.15-dot(n,l.direction))*(vMapUv.y<.6?.72*vLeaf.x:mix(.55,1.05,vLeaf.z))*(1.-saturate(vLeaf.w*3.4))*mix(bed.y,1.,vLeaf.z*.5)*l.color*').replace('vec3(1.05,1.18,.72)','(vMapUv.y<.6?vec3(1.12,1.22,.55):vec3(1.05,1.18,.72))')
+   .replace('r.directDiffuse+=max(0.,.15-dot(n,l.direction))*.55*l.color*','r.directDiffuse+=max(0.,.15-dot(n,l.direction))*(vMapUv.y<.6?.72*vLeaf.x:mix(.55,1.05,vLeaf.z))*(1.-saturate(vLeaf.w*3.4))*mix(bed.y,1.,vLeaf.z*.5)*l.color*').replace('vec3(1.05,1.18,.72)','(vMapUv.y<.6?vec3(1.20,1.18,.55):vec3(1.10,1.14,.72))')
    .replace('#include <map_fragment>',`
-    vec4 c=texture2D(map,vMapUv);
-    vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y)));
+    // Needles are the finest thing on the sheet: a few metres away they would close to scales, so they are taken from sharper pictures.
+    float needles_=step(vMapUv.x,.5)*step(.3,vMapUv.y)*step(vMapUv.y,.4);
+    vec4 c=texture2D(map,vMapUv,-1.4*needles_);
+    vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y))-1.4*needles_);
     // Twigs lie in the lower part, and under them, half as large, the way each leaf looks.
     bool twig=vMapUv.y<.6&&vMapUv.y>.2;
     // The Boston fern is drawn as wide as its cell is, eight times too wide for its length: only the length says how small it is.
@@ -93,6 +95,9 @@ function leafage(low:boolean){
     // A white head is light down into its gaps, for each petal lights the next. A red one drinks that light, and between its florets it is nearly black.
     float dyed=max(vColor.r,max(vColor.g,vColor.b));dyed=clamp(1.-dot(vColor.rgb,vec3(.2126,.7152,.0722))/max(dyed,.02),0.,1.);dyed*=dyed;
     c.rgb=mix(c.rgb*(twig?1.45:1.3)*mix(vColor.rgb,vec3(1.),vLeaf.z),vColor.rgb*pow(hi,mix(.74,2.3,dyed))*mix(1.,1.30,dyed),petal);
+    // No leaf beside a fence is as green as the sheet is. In photographs of Hamburg and Hickstead a laurel, a thuja and a fir have
+    // 80 to 94 parts of red to a hundred of green, ours had 60 to 70, and shone out of the lawn. What is olive already stays so.
+    c.g*=1.-.9*(1.-petal)*clamp(1.-c.r/max(c.g*.72,1e-4),0.,1.);
     diffuseColor.rgb=c.rgb;`)
    .replace('#include <color_fragment>','')
    .replace('#include <normal_fragment_begin>',`vec3 normal=normalize(vNormal),nonPerturbedNormal=normal;
