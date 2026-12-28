@@ -8,6 +8,8 @@ import {tokyoPrints} from './tokyo-fences-paint'
 import {sydneyPrints} from './sydney-fences-paint'
 import {athensPrints} from './athens-fences-paint'
 import {alulaPrints} from './alula-fences-paint'
+import {lettering} from './real/lorry'
+import {lorries} from './real/lots'
 type Pen=CanvasRenderingContext2D
 type P=[number,number]
 const {PI,sin,cos,floor,min}=Math
@@ -163,14 +165,16 @@ const sheets:Record<number,Record<string,Cell>>={
   white:[6,2,2,2,(c,r)=>shards(c,r,10,()=>['#fbf8ef','#efe9da','#ffffff','#e4ddcb'][floor(r()*4)],'#c2b9a4')]},
 }
 const S=1024
-export const hasArt=(site:number)=>!!sheets[site]
+// A real show has its names on one sheet (real/lorry.ts).
+const sheetsOf=(site:number)=>named[site]??=lettering(site)??sheets[site],named:Record<number,Record<string,Cell>|undefined>={}
+export const hasArt=(site:number)=>!!sheetsOf(site)
 // The fences, the gate and the lane behind it ask one after the other. They get one sheet, until the ring goes.
 const standing=new Map<string,T.CanvasTexture>()
 export function artwork(site:number,low=false){
  const key=site+(low?' low':''),had=standing.get(key);if(had)return had
- const px=low?512:site===5||site===2?2*S:S
+ const px=low?512:site===5||site===2||lorries[site]?2*S:S
  const t=canvasTexture(px,px,c=>{
-  for(const [i,[x,y,w,h,paint]] of Object.values(sheets[site]).entries()){
+  for(const [i,[x,y,w,h,paint]] of Object.values(sheetsOf(site)!).entries()){
    c.save();c.setTransform(px/8*w,0,0,-px/8*w,px/8*x,px-px/8*y);c.beginPath();c.rect(0,0,1,h/w);c.clip()
    if(h<w)c.transform(1,0,0,h/w,0,0)
    paint(c,rand(site*97+i*13+3),w,h);c.restore()
@@ -180,6 +184,6 @@ export function artwork(site:number,low=false){
 }
 // Where a picture lies on the sheet, half a pixel inside its edge.
 export function pic(site:number,name:string,part:readonly [number,number,number,number]=[0,0,1,1]):[number,number,number,number]{
- const [x,y,w,h]=sheets[site][name],e=.7/S,u=(a:number)=>x/8+a*w/8,v=(a:number)=>y/8+a*h/8
+ const [x,y,w,h]=sheetsOf(site)![name],e=.7/S,u=(a:number)=>x/8+a*w/8,v=(a:number)=>y/8+a*h/8
  return [u(part[0])+e,v(part[1])+e,u(part[2])-e,v(part[3])-e]
 }

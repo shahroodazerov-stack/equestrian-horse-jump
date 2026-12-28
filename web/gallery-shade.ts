@@ -3,7 +3,7 @@ import * as T from 'three'
 // The moving light covers the horse and a short length of rail. Project
 // the static shells separately so distant galleries can shadow themselves
 // even when the rider's light camera is on the far side of the ring.
-export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:boolean,low:boolean,finished=false){
+export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:boolean,low:boolean){
  const size=low?1024:1536
  const n=sun.clone().normalize(),u=new T.Vector3(n.z,0,-n.x).normalize()
  const v=new T.Vector3().crossVectors(n,u)
@@ -11,31 +11,28 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
  const depth=new Uint16Array(size*size)
  const planes=new Map<T.BufferAttribute|T.InterleavedBufferAttribute,Float32Array>()
  const parts:T.Mesh[]=[]
- const still=new T.Matrix4(),at=new T.Vector3();if(finished)for(const root of roots)root.updateMatrixWorld(true)
  let triangles=0
  // Shared positions are projected once. Each section has a different
  // index range into the same vertex pool.
  for(const root of roots)for(const part of root.children){
-  // What brings its own finish (web/arena/surfaces.ts) is not painted here. It only throws a shadow.
-  const own=part instanceof T.Mesh&&!(part instanceof T.InstancedMesh)&&part.geometry.index&&part.geometry.attributes.color&&(!finished||still.equals(part.matrixWorld))
-  if(own)parts.push(part);if(own||finished)part.traverse(o=>{if(o instanceof T.Mesh&&!(o instanceof T.InstancedMesh)&&(o===part||o.castShadow))project(o)})
- }
- function project(part:T.Mesh){
-  const g=part.geometry as T.BufferGeometry,p=g.attributes.position,put=part.matrixWorld,moved=finished&&!still.equals(put)
-  const idx=g.index?.array
-  let pts=moved?undefined:planes.get(p)
+  if(!(part instanceof T.Mesh))continue
+  const g=part.geometry as T.BufferGeometry,p=g.attributes.position
+  if(!g.index||!g.attributes.color)continue
+  const idx=g.index!.array
+  parts.push(part)
+  let pts=planes.get(p)
   if(!pts){
    pts=new Float32Array(3*p.count)
    for(let i=0;i<p.count;i++){
-    let x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(moved){at.set(x,y,z).applyMatrix4(put);x=at.x;y=at.y;z=at.z}
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
     pts[3*i]=size/2+scale*(x*u.x+y*u.y+z*u.z)
     pts[3*i+1]=size/2+scale*(x*v.x+y*v.y+z*v.z)
     pts[3*i+2]=32768+256*(x*n.x+y*n.y+z*n.z)
    }
-   if(!moved)planes.set(p,pts)
+   planes.set(p,pts)
   }
-  for(let i=0,n=idx?.length??p.count;i<n;i+=3){
-   const a=3*(idx?idx[i]:i),b=3*(idx?idx[i+1]:i+1),c=3*(idx?idx[i+2]:i+2)
+  for(let i=0;i<idx.length;i+=3){
+   const a=3*idx[i],b=3*idx[i+1],c=3*idx[i+2]
    const x=pts[a],y=pts[a+1],h=pts[a+2]
    const bx=pts[b]-x,by=pts[b+1]-y,cx=pts[c]-x,cy=pts[c+1]-y
    const area=bx*cy-by*cx

@@ -4,45 +4,17 @@ import * as T from 'three'
 import {V,bake,box,group,mesh,rand,rod} from './mesh'
 import {moorings} from './fleet'
 import {battersea,chateau,clockTower,hospital,shells} from './monuments'
-import {judges} from './arena/aachen'
 
-export type Mark={k:string,x:number,y:number,z:number,yaw?:number,s?:number}
+// k_: a place that draws its own far land has set the mark into it already, this much smaller. murk: haze of its own.
+export type Mark={k:string,x:number,y:number,z:number,yaw?:number,s?:number,k_?:number,murk?:number}
 type Air={sun:T.Vector3,murk:number}
 const {sin,cos,PI,hypot,pow,min,max,abs,floor}=Math
-// Distance haze like that of the buildings, for something scaled by k.
+// Distance haze like that of the buildings, for something scaled by k. Thick summer haze is grey, thin clear air is blue.
 export function hazed(m:T.MeshStandardMaterial,murk:number,k:number,rock=false){
  const before=m.onBeforeCompile
- m.onBeforeCompile=(s,r)=>{before.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`float far_=vFogDepth*${(1/k).toFixed(4)};vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*${murk.toFixed(2)});gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`)}
+ m.onBeforeCompile=(s,r)=>{before.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`float far_=vFogDepth*${(1/k).toFixed(4)};vec3 through=exp(-far_*vec3(${murk>3?'1.9,2.1,2.4':'1.55,2.15,3.6'})*1e-5*${murk.toFixed(2)});gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`)}
  m.customProgramCacheKey=()=>'mark'+murk+k.toFixed(4)+rock
  return m
-}
-// Rings of an upright figure: height, half width, half depth and offset ahead.
-function figure(root:T.Object3D,rows:number[][],paint:T.Material,seg=22,fold=0){
- const p:number[]=[],i:number[]=[]
- rows.forEach(([y,w,d,o=0,side=0],j)=>{for(let k=0;k<=seg;k++){const a=2*PI*k/seg,f=1+fold*sin(a*9+j*.35)*(1-j/rows.length);p.push(side+w*f*cos(a),y,o+d*f*sin(a));if(j&&k){const t=j*(seg+1)+k;i.push(t-seg-2,t-1,t-seg-1,t-seg-1,t-1,t)}}})
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(p.length/3*2,2));g.setIndex(i);g.computeVertexNormals()
- const m=new T.Mesh(g,paint);root.add(m);return m
-}
-function liberty(root:T.Object3D,air:Air,k:number){
- const copper=hazed(new T.MeshStandardMaterial({color:0x86b3a0,roughness:.75,side:T.DoubleSide}),air.murk,k),stone=hazed(new T.MeshStandardMaterial({color:0xc9b99a,roughness:.9}),air.murk,k)
- const put=(g:T.BufferGeometry,m:T.Material,x:number,y:number,z:number)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);root.add(o);return o}
- for(let i=0;i<11;i++){const a=2*PI*i/11,o=put(new T.BoxGeometry(18,10,18),stone,24*cos(a),5,24*sin(a));o.rotation.y=-a+PI/4}
- put(new T.BoxGeometry(46,11,46),stone,0,5.5,0);put(new T.BoxGeometry(28,9,28),stone,0,15,0)
- const shaft=put(new T.CylinderGeometry(9.4,12.4,24,4),stone,0,31.5,0);shaft.rotation.y=PI/4;put(new T.BoxGeometry(17,2,17),stone,0,44.2,0)
- figure(root,[[45.2,5.6,5],[50,5.3,4.6],[56,4.9,4.2,.2],[62,4.4,3.8,.3],[67,4.1,3.3,.2],[71,3.8,2.9],[74,3.6,2.5],[76.5,3.9,2.3],[78.5,2.4,1.7],[79.6,1.3,1.3],[80.5,1.25,1.35],[82,1.6,1.8,.1],[83.8,1.65,1.9,.1],[85.4,1.5,1.6],[86.2,.7,.8],[86.4,.05,.05]],copper,26,.05)
- for(let i=0;i<7;i++){const a=PI*(i+.5)/7-PI/2,o=put(new T.ConeGeometry(.28,3.4,5),copper,2.6*sin(a),85.6+2.2*cos(a),.9);o.rotation.z=-a}
- const limb=(a:T.Vector3,b:T.Vector3,w:number,w2:number)=>{const d=b.clone().sub(a),o=put(new T.CylinderGeometry(w2,w,d.length(),12),copper,...a.clone().add(b).multiplyScalar(.5).toArray() as [number,number,number]);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())}
- limb(V(-3,76,0),V(-4.6,84.5,.8),1.5,1);limb(V(-4.6,84.5,.8),V(-4.2,90.2,1),1,.75);limb(V(-4.2,90,1),V(-4.2,93.6,1),.6,1.3)
- const gold=hazed(new T.MeshStandardMaterial({color:0xf2c254,roughness:.35,metalness:.4}),air.murk,k);put(new T.SphereGeometry(1.25,12,8),gold,-4.2,95,1).scale.y=1.6
- limb(V(3.1,75.5,.4),V(4.5,69,2),1.4,1.1);const book=put(new T.BoxGeometry(4,7,.8),copper,4,70.5,2.6);book.rotation.set(-.2,.3,-.15)
-}
-function redeemer(root:T.Object3D,air:Air,k:number){
- const stone=hazed(new T.MeshStandardMaterial({color:0xd8d6c9,roughness:.8,side:T.DoubleSide}),air.murk,k),put=(g:T.BufferGeometry,x:number,y:number,z:number)=>{const o=new T.Mesh(g,stone);o.position.set(x,y,z);root.add(o);return o}
- put(new T.BoxGeometry(9,8,9),0,4,0);put(new T.BoxGeometry(24,3,24),0,-1.5,0)
- figure(root,[[8,4,3.6],[12,3.6,3.2],[18,3.2,2.8],[24,3,2.5],[28,3.2,2.3],[30.6,3.6,2.1],[32.4,2.6,1.7],[33.4,1.2,1.2],[34.3,1.3,1.4,.15],[36,1.45,1.6,.2],[37.4,1.2,1.3],[38,.3,.3]],stone,20,.04)
- for(const s of [-1,1]){const p=[];for(let i=0;i<=6;i++){const t=i/6;p.push([1.6-.55*t,s*(2.6+11.6*t),30.5-.25*t])}
-  for(let i=0;i<6;i++){const a=p[i],b=p[i+1],o=put(new T.BoxGeometry(abs(b[1]-a[1])+.05,a[0]*1.5,a[0]*1.35),(a[1]+b[1])/2,a[2]-.2,0);o.rotation.z=0}
-  put(new T.BoxGeometry(5.5,5.4,1.5),s*4.4,27.8,-.2);put(new T.BoxGeometry(1.9,.7,1.1),s*15,30.2,.1)}
 }
 // Crimson sheet in narrow upright ribs, hung in panels that differ a little.
 function ribbed(m:T.MeshStandardMaterial){
@@ -70,30 +42,16 @@ function pavilion(root:T.Object3D,air:Air,k:number){
  }
  put(red,0,63.6,0,141,1.8,141);put(pale,0,64.8,0,137,.9,137)
 }
-// The tall tower downtown: a square that turns into a square on its corner, and a mast.
-function freedom(root:T.Object3D,air:Air,k:number){
- const glass=hazed(new T.MeshStandardMaterial({color:0x8db4cc,roughness:.14,metalness:.62,flatShading:true}),air.murk,k),steel=hazed(new T.MeshStandardMaterial({color:0xd3dade,roughness:.4,metalness:.3}),air.murk,k),put=(g:T.BufferGeometry,m:T.Material,y:number)=>{const o=new T.Mesh(g,m);o.position.y=y;root.add(o)}
- const a=[[-31,-31],[31,-31],[31,31],[-31,31]],b=[[0,-31],[31,0],[0,31],[-31,0]],p:number[]=[],tri=(...v:number[][])=>p.push(...v.flat()),A=(i:number)=>[a[i%4][0],57,a[i%4][1]],B=(i:number)=>[b[i%4][0],417,b[i%4][1]]
- for(let i=0;i<4;i++){tri(A(i),B(i),A(i+1));tri(B(i),B(i+1),A(i+1))}tri(B(0),B(3),B(1));tri(B(1),B(3),B(2))
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals();put(g,glass,0)
- put(new T.BoxGeometry(62,57,62),steel,28.5);put(new T.CylinderGeometry(15,15,4,24),steel,421);put(new T.CylinderGeometry(.9,2.6,122,10),steel,480)
-}
 // The great flag of the riding field: a hundred metre staff.
 function standard(root:T.Object3D,air:Air,k:number){
- const white=hazed(new T.MeshStandardMaterial({color:0xe9e8e2,roughness:.4}),air.murk,k)
- const pole=new T.Mesh(new T.CylinderGeometry(.45,1.15,100,16),white);pole.position.y=50;pole.castShadow=true;root.add(pole)
+ const white=hazed(new T.MeshStandardMaterial({color:0xa9b0b5,roughness:.45}),air.murk,k)
+ const pole=new T.Mesh(new T.CylinderGeometry(.38,.86,100,16),white);pole.position.y=50;pole.castShadow=true;root.add(pole)
  const base=new T.Mesh(new T.CylinderGeometry(5,6,1.2,24),white);base.position.y=.6;root.add(base)
- const c=document.createElement('canvas');c.width=1024;c.height=584;const x=c.getContext('2d')!
- x.fillStyle='#00614a';x.fillRect(0,0,342,584);x.fillStyle='#f4f2ea';x.fillRect(342,0,342,584);x.fillStyle='#c21f30';x.fillRect(684,0,340,584)
- // The eagle on its cactus with the snake, in profile over a half wreath.
- x.scale(2,2);x.translate(256,143);const leaf=(p:string,...v:number[][])=>{x.fillStyle=p;x.beginPath();v.forEach((q,i)=>q.length===2?i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]):q.length===4?x.quadraticCurveTo(q[0],q[1],q[2],q[3]):x.bezierCurveTo(q[0],q[1],q[2],q[3],q[4],q[5]));x.fill()}
- for(const s of [-1,1])for(let i=0;i<11;i++){const a=.12+i*.135,r=53;x.save();x.translate(s*r*Math.cos(a),r*Math.sin(a)-2);x.rotate(s>0?a+.5:PI-a-.5);x.fillStyle=s>0?'#3f7d3c':'#2f6a45';for(const o of [-1,1]){x.beginPath();x.ellipse(o*3.4,-3,6.6,2.6,o*.75,0,7);x.fill()}x.restore()}
- x.strokeStyle='#c21f30';x.lineWidth=3;x.beginPath();x.moveTo(-7,54);x.lineTo(7,50);x.stroke();x.fillStyle='#2f7fae';x.fillRect(-24,38,48,4);x.fillStyle='#d2b25a';x.fillRect(-20,33,40,5)
- for(const [u,v,w,h,t] of [[0,25,8,10,0],[-13,20,7,9,-.6],[13,21,7,9,.6],[-20,11,5,7,-.3],[20,12,5,7,.4]]){x.save();x.translate(u,v);x.rotate(t);x.fillStyle='#3b8a4c';x.beginPath();x.ellipse(0,0,w,h,0,0,7);x.fill();x.fillStyle='#c8344a';x.beginPath();x.arc(0,-h,1.7,0,7);x.fill();x.restore()}
- leaf('#4a2f18',[2,-6],[14,-46,36,-44],[33,-36],[41,-34],[35,-27],[41,-23],[34,-17],[38,-12],[30,-7],[32,-1],[20,4],[8,10]);leaf('#5e3d1f',[-6,-8],[-14,-44,-31,-40],[-29,-33],[-35,-29],[-29,-24],[-33,-18],[-26,-14],[-28,-7],[-18,0],[-6,6])
- leaf('#7a5228',[-9,-28],[2,-30,4,-16],[10,-2,8,12],[2,20,-5,14],[-13,4,-12,-12],[-14,-20,-9,-28]);leaf('#5e3d1f',[4,8],[20,16],[17,20],[21,24],[12,25],[2,16]);x.fillStyle='#8c6233';x.beginPath();x.ellipse(-10,-29,7.4,6.2,-.3,0,7);x.fill();leaf('#e0b040',[-15,-33],[-24,-31,-24,-24],[-19,-26,-15,-26]);x.fillStyle='#1b1510';x.beginPath();x.arc(-12,-31,1.2,0,7);x.fill()
- x.strokeStyle='#5f8a4a';x.lineWidth=2.6;x.beginPath();x.moveTo(-20,-27);x.bezierCurveTo(-34,-20,-20,-10,-30,-4);x.bezierCurveTo(-38,2,-26,10,-18,3);x.stroke();for(const u of [-5,4]){leaf('#e0b040',[u,12],[u+3,12],[u+2,20],[u-3,20])}
+ const c=document.createElement('canvas');c.width=1536;c.height=880;const x=c.getContext('2d')!
+ x.fillStyle='#00614a';x.fillRect(0,0,512,880);x.fillStyle='#fff';x.fillRect(512,0,512,880);x.fillStyle='#c21f30';x.fillRect(1024,0,512,880)
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
+ // The arms are the ones of the law, not a sketch of them. They come as a picture as wide as the white field.
+ const arms=new Image();arms.src='./places/mexico-arms.webp';void arms.decode().then(()=>{x.drawImage(arms,512,184,512,512);map.needsUpdate=true},()=>undefined)
  const g=new T.PlaneGeometry(50,28.6,60,24);g.translate(25,-14.3,0)
  const m=hazed(new T.MeshStandardMaterial({map,roughness:.8,side:T.DoubleSide}),air.murk,k),time={value:0},before=m.onBeforeCompile
  m.onBeforeCompile=(s,r)=>{before.call(m,s,r);s.uniforms.time=time
@@ -182,25 +140,17 @@ export function landmarks(root:T.Object3D,marks:Mark[],air:Air,sheet:[T.DataArra
  for(const m of marks){
   if(m.k==='butte'){rocks.push([m.x,m.y,m.z,m.s??20,(m.yaw??30),1+abs(m.x*.013+m.z*.0071)]);continue}
   if(m.k==='rock')continue
-  const d=hypot(m.x,m.z),k=min(1,960/max(d,1)),g=group(root,m.x*k,1.7+(m.y-1.7)*k,m.z*k);g.scale.setScalar(k*(m.s??1));g.rotation.y=m.yaw??0;g.name='Landmark '+m.k
-  if(m.k==='liberty')liberty(g,air,k)
-  else if(m.k==='redeemer'){
-   // The mountain under it is part of the horizon and goes with the eye, so the statue does too.
-   redeemer(g,air,k);g.updateWorldMatrix(true,true)
-   g.traverse(o=>{if(!(o instanceof T.Mesh))return;const home=o.matrixWorld.clone(),to=new T.Matrix4();o.onBeforeRender=(_r,_s,eye)=>{const e=eye.matrixWorld.elements;if(!(eye as T.OrthographicCamera).isOrthographicCamera)o.matrixWorld.multiplyMatrices(to.makeTranslation(e[12],e[13]-1.7,e[14]),home)}})
-  }
-  else if(m.k==='freedom')freedom(g,air,k)
-  else if(m.k==='pavilion')pavilion(g,air,k)
+  const d=hypot(m.x,m.z),k=m.k_??min(1,960/max(d,1)),g=m.k_?group(root,m.x,m.y,m.z):group(root,m.x*k,1.7+(m.y-1.7)*k,m.z*k);g.scale.setScalar(k*(m.s??1));g.rotation.y=m.yaw??0;g.name='Landmark '+m.k
+  if(m.k==='pavilion')pavilion(g,air,k)
   else if(m.k==='standard')steps.push(standard(g,air,k))
-  else if(m.k==='judges')judges(g,night)
   else if(m.k==='clock')clockTower(g,night)
   else if(m.k==='hospital')hospital(g,p=>hazed(p,air.murk,k))
-  else if(m.k==='chateau')chateau(g,p=>hazed(p,air.murk,k))
+  else if(m.k==='chateau')chateau(g,p=>hazed(p,m.murk??air.murk,k))
   else if(m.k==='battersea')battersea(g,p=>hazed(p,air.murk,k))
   else if(m.k==='moorings')moorings(g,low)
   else if(m.k==='shell')shells(g,night,low)
   // One mesh for each colour, however many beams it has.
-  if(['pavilion','battersea','liberty'].includes(m.k)){bake(g);for(const o of g.children)o.castShadow=k===1}
+  if(['pavilion','battersea'].includes(m.k)){bake(g);for(const o of g.children)o.castShadow=k===1}
   if(k<1)g.traverse(o=>{if(o instanceof T.Mesh)o.frustumCulled=false})
  }
  if(rocks.length)outcrops(root,rocks,air,sheet,low,'Sandstone')

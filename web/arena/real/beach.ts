@@ -1,0 +1,51 @@
+// What lies about on a public beach in Florida: umbrellas and loungers in the colours of the hotel that rents them out, the
+// hut of the lifeguards, the electric carts of the crew, the kiosks. Measures from photographs of Miami Beach.
+import type {P3} from '../body'
+import {Face} from '../joinery'
+import {paint} from '../surfaces'
+import {lot} from './garden'
+import {railing} from './pavilion'
+import type {Stage} from './stage'
+import {stamp,type At,type Works} from './works'
+type Body_=Works['b']
+
+const {PI,cos,sin}=Math
+const shade=(a:number,c:number,n=8)=>(b:Body_)=>{
+ b.pipe(paint('timber',0xe9e4d6),[[0,0,0],[.03,1.9,.02]],.022,5);const r=1.12,R=(i:number,q:number,y:number):P3=>[.03+q*r*sin(2*PI*i/n),y,.02+q*r*cos(2*PI*i/n)]
+ for(let i=0;i<n;i++){const m=paint('canvas',i%2?a:c);b.quad(m,R(i,.55,1.98),R(i,1,1.72),R(i+1,1,1.72),R(i+1,.55,1.98));b.tri(m,[.03,2.12,.02],R(i,.55,1.98),R(i+1,.55,1.98));b.quad(m,R(i+1,.55,1.96),R(i+1,1,1.70),R(i,1,1.70),R(i,.55,1.96));b.tri(m,[.03,2.10,.02],R(i+1,.55,1.96),R(i,.55,1.96));b.leaf(m,R(i,1,1.60),R(i+1,1,1.60),R(i+1,1,1.72),R(i,1,1.72),[sin(2*PI*(i+.5)/n),0,cos(2*PI*(i+.5)/n)])}
+}
+// A lounger looks to +z, its back is up.
+const lounger=(c:number,frame:number)=>(b:Body_)=>{const m=paint('canvas',c),f=paint('timber',frame);b.slab(m,0,.30,.35,.60,.07,1.15,'');b.leaf(m,[-.30,.34,-.22],[.30,.34,-.22],[.30,.80,-.78],[-.30,.80,-.78],[0,.8,.6]);for(const x of [-.31,.31]){b.bar(f,[x,.24,.95],[x,.24,-.75],.05,.07);b.bar(f,[x,.26,-.2],[x,.80,-.8],.04,.05);for(const z of [.8,-.6])b.bar(f,[x,0,z],[x,.24,z],.05,.05,false)}}
+export type Hire={at:readonly [x0:number,z0:number,x1:number,z1:number],umbrella:readonly [number,number],seat:number,frame?:number,step?:readonly [number,number],full?:number,turn?:number}
+// A field of them: two loungers to each umbrella, in rows that somebody pulled straight this morning. They look at the water, +x.
+export function hire(s:Stage,k:Works,name:string,o:Hire){
+ const [x0,z0,x1,z1]=o.at,[dx,dz]=o.step??[3.7,3.1],shades:At[]=[],seats:At[]=[],turn=o.turn??PI/2;let i=0
+ for(let x=x0;x<=x1;x+=s.low?dx*1.5:dx)for(let z=z0;z<=z1;z+=s.low?dz*1.5:dz,i++){
+  if(lot(i,3)>(o.full??.86))continue;const X=x+.7*(lot(i,1)-.5),Z=z+.6*(lot(i,2)-.5);shades.push([X-.4,0,Z,6*lot(i,4),.95+.12*lot(i,5)])
+  for(const e of [-.62,.62])if(lot(i,6+e)<.9)seats.push([X+.2*lot(i,e),0,Z+e,turn+.16*(lot(i,8+e)-.5)])
+  if(lot(i,9)<.34)k.person(X+.2,.36,Z+.62,true,turn);else if(lot(i,9)<.42)k.person(X+1.6,0,Z,false,6*lot(i,10))
+ }
+ stamp(s,name+', umbrellas',shade(...o.umbrella),shades);stamp(s,name+', loungers',lounger(o.seat,o.frame??0xe6e1d4),seats)
+}
+// The hut of the lifeguards: a cabin of boards on splayed legs, a ramp, a deck all round, a flat roof that reaches out.
+export function guards(k:Works,x:number,z:number,yaw:number,c:{wall:number,trim:number,roof:number,rail:number}){
+ const {b,low}=k,f=new Face(b,x,0,z,yaw),W=paint('timber',c.wall),V=paint('timber',c.trim),R=paint('timber',c.roof),L=paint('timber',0xe9e6da),h=1.75
+ for(const u of [-1.7,0,1.7])for(const o of [-1.6,1.4])b.bar(L,f.at(u*1.22,0,o*1.18),f.at(u,h,o),.16,.16,false);for(const o of [-1.7,1.5]){b.bar(L,f.at(-2,.25,o*1.12),f.at(1.7,h-.1,o),.05,.14);b.bar(L,f.at(2,.25,o*1.12),f.at(-1.7,h-.1,o),.05,.14)}
+ f.box(L,-2.5,2.5,h-.16,h,-2.2,2.7,'');f.box(W,-1.55,1.55,h,h+2.15,-1.75,.9,'b');if(!low)for(let i=1;i<12;i++)f.box(V,-1.55,1.55,h+.18*i-.008,h+.18*i,.9,.915,'kb')
+ f.box(paint('glass',0x4c6d74),-1.2,1.2,h+.95,h+1.75,.905,.93,'k');f.box(V,-1.32,1.32,h+.83,h+.95,.9,1.0,'k');f.box(V,-1.32,1.32,h+1.75,h+1.85,.9,1.0,'k');for(const u of [-1.3,0,1.3])f.box(V,u-.05,u+.05,h+.9,h+1.8,.9,.97,'k')
+ // The roof is two slabs, the upper one set back, as on every hut between 5th and 85th Street that was built after the storm.
+ f.box(R,-2.35,2.35,h+2.2,h+2.36,-2.2,2.3,'');f.box(V,-1.6,1.6,h+2.36,h+2.62,-1.7,1.2,'b');b.pipe(paint('steel',0xe8e8e4),[f.at(-1.9,h+2.3,-1.9),f.at(-1.9,h+5,-1.9)],.03,5);b.leaf(paint('canvas',0xe8c22a),f.at(-1.9,h+4.3,-1.9),f.at(-1.1,h+4.2,-1.75),f.at(-1.1,h+4.8,-1.75),f.at(-1.9,h+4.95,-1.9),f.way(0,1))
+ for(const [g,u0,u1] of [[f.turned(0,0,2.66,0),-2.45,-.1],[f.turned(2.46,0,.2,PI/2),-2.4,2.4],[f.turned(-2.46,0,.2,-PI/2),-2.4,2.4]] as const)railing(k,g,u0,u1,h,0,c.rail,.95,.3)
+ b.quad(L,f.at(.2,h,2.7),f.at(.2,.02,6.4),f.at(1.7,.02,6.4),f.at(1.7,h,2.7));b.quad(L,f.at(1.7,h-.12,2.7),f.at(1.7,0,6.4),f.at(.2,0,6.4),f.at(.2,h-.12,2.7));for(const u of [.2,1.7]){b.bar(paint('steel',c.rail),f.at(u,h+.9,2.7),f.at(u,.9,6.4),.05,.05);for(let i=0;i<4;i++)b.bar(paint('steel',c.rail),f.at(u,h*(1-i/3)+.02,2.7+3.7*i/3),f.at(u,h*(1-i/3)+.9,2.7+3.7*i/3),.05,.05,false)}
+ k.person(...f.at(-1.1,h,1.7),false,yaw)
+}
+// An electric cart with a roof, as the crew leaves it with the wheels in the soft sand.
+export function cart(k:Works,x:number,z:number,yaw:number,c=0xf0f0ec){
+ const {b,low}=k,f=new Face(b,x,0,z,yaw),W=paint('steel',c),D=paint('fibre',0x26282a),S=paint('fibre',0xcfc4ac);f.box(W,-.58,.58,.32,.62,.35,1.2,'b');f.box(D,-.58,.58,.26,.34,-1.15,.95,'');f.box(W,-.6,.6,.34,.62,-1.15,-.35,'b');f.box(S,-.55,.55,.62,.76,-.75,-.22,'b');f.box(S,-.55,.55,.78,1.18,-.86,-.75,'b')
+ for(const u of [-.55,.55]){for(const o of [-.8,.75])b.pipe(D,[f.at(u-.09,.22,o),f.at(u+.09,.22,o)],.22,low?8:14);b.pipe(D,[f.at(u,.62,.62),f.at(u,1.86,.42)],.02,4);b.pipe(D,[f.at(u,.62,-.98),f.at(u,1.86,-.9)],.02,4)}f.box(W,-.64,.64,1.86,1.92,-1.05,.62,'')
+}
+// A white box with a hatch that sells water, hats and suncream.
+export function kiosk(k:Works,x:number,z:number,yaw:number,roof=0xf1f0ea){
+ const {b}=k,f=new Face(b,x,0,z,yaw),W=paint('timber',0xf0efe9),D=paint('fibre',0x33383c);f.box(W,-1.5,1.5,0,2.4,-1.3,1.1,'b');f.box(D,-1.15,1.15,1.05,2.05,1.1,1.12,'k');f.box(W,-1.3,1.3,.95,1.05,1.1,1.5,'k');b.quad(W,f.at(-1.2,2.1,1.12),f.at(-1.2,2.5,2.2),f.at(1.2,2.5,2.2),f.at(1.2,2.1,1.12));b.quad(W,f.at(1.2,2.08,1.12),f.at(1.2,2.48,2.2),f.at(-1.2,2.48,2.2),f.at(-1.2,2.08,1.12))
+ const A=(u:number,o:number,y:number)=>f.at(u,y,o),C=paint('canvas',roof),q=A(0,-.1,3.5);for(const [a,c] of [[A(-1.8,1.4,2.45),A(1.8,1.4,2.45)],[A(1.8,1.4,2.45),A(1.8,-1.6,2.45)],[A(1.8,-1.6,2.45),A(-1.8,-1.6,2.45)],[A(-1.8,-1.6,2.45),A(-1.8,1.4,2.45)]] as [P3,P3][])b.tri(C,a,c,q)
+}

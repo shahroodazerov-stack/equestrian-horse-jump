@@ -22,8 +22,14 @@ export type Mood={
  // How the leaves take the light: what the sun side gives back, what the shade keeps, what shines through, and the
  // share of plain white sky that lies on every leaf. Then the colour of the sap beside the scan of the plant.
  canopy?:[number,number,number,number]
+ // Beds and pots by day: leaves in the shade, light that comes through them, petals in the shade. 4, 3, 1.8 if nothing is set.
+ bed?:[number,number,number]
+ // How dark it is under roofs, 1 as counted, less for a day on which the sand lights them (web/light/nooks.ts).
+ nook?:number
  // How deep the holes in a crown are, for the light of the sun and for that of the sky: one as the scan has them, more is darker between the boughs.
  gaps?:[number,number]
+ // How light the open blue of the sky comes out, 0 to 255 of its blue: `python3 tools/blues.py PHOTOS` measures it. Takes the place of `sky`.
+ blue?:number
  sap?:[number,number,number]
  // The curve as it was fitted to photographs of this ring, instead of the row and what the day and the turf make of it: stops for the
  // shade, how steep the middle is, what turns black, what turns white.
@@ -84,7 +90,9 @@ export const onTurf={open:1.08,curve:.7,black:.1,fill:1.15}
 // a stop deeper before the film catches it. What the sun meets stays bright, so it is the sun again: in photographs and
 // films of real shows sand has a lightness of 62 to 80 and a lawn of 44 to 49, and right beside it the darkest tenth
 // of the picture lies at 4 to 20. A meter that lay lower (.21) gave the shade, and sand and grass like before a storm.
-export const inDaylight={aim:[.31,.77] as [number,number],fill:.5,toe:2.3,contrast:1,curve:1.5,black:1.2,white:.92}
+// Thirteen pictures from the very spot of a photograph then showed the darkest twentieth at 32 of 255 where the photograph has
+// 24, and the lightest tenth at 186 where it has 202: more contrast, less fill, white a little earlier.
+export const inDaylight={aim:[.31,.77] as [number,number],fill:.4,toe:2.8,contrast:1.05,curve:1.5,black:1.2,white:.87}
 // And under lamps in a hall. Out of doors half of a night is black sky, and that stays black. Photographs of rings in Geneva and Stuttgart have their darkest tenth at 13 to 17 of 255 and the brightest
 // hundredth at 234 to 248: the stands are dark but one sees into them, and rails and sand are white. Ours stood at 4 and
 // at 198, with the iris a third of a stop too far shut.
@@ -97,9 +105,9 @@ const byDay=(c:Course,name:MoodName)=>!c.night&&!c.circuit?.floodlights&&!['blue
 // In 2,400 photographs of five shows the leaves of the trees have a lightness of 30 to 35 in the middle, 15 to 20 in the
 // darkest tenth and 50 to 53 in the lightest, and four parts of red and two of blue to five of green. Ours were as dark as
 // the shade in all of it, and a wood was one wall.
-export const summer={canopy:[1.1,3.6,4.5,.004] as [number,number,number,number],gaps:[1.7,1.7] as [number,number],sap:[.9,1,1.08] as [number,number,number]}
-const underSky=(c:Course)=>!!c.circuit&&(c.mode===0||c.mode===3)&&!c.land&&!c.home&&stops[c.circuit.site].scene!=='glass'&&stops[c.circuit.site].scene!=='hall'
+export const summer={canopy:[1.1,3.6,4.5,.004] as [number,number,number,number],gaps:[1.7,1.7] as [number,number],sap:[.9,1,1.08] as [number,number,number],blue:198}
 const roofed=(c:Course)=>['hall','glass'].includes(stops[c.circuit?.site??0].scene)
+const underSky=(c:Course)=>!!c.circuit&&(c.mode===0||c.mode===3)&&!c.land&&!c.home&&!roofed(c)
 // The row of this ride, with what is different at its place.
 export function moodFor(c:Course):Mood|undefined{
  const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...(name==='lamps'||name==='final')&&roofed(c)?{...underLamps,aim:[...underLamps.aim]}:name==='lamps'||name==='final'?{...underMasts}:name==='blue'?{toe:2.8}:name==='late'?{toe:2.1}:{},...own},{rain,wet}=conditionsOf(c)
@@ -107,7 +115,8 @@ export function moodFor(c:Course):Mood|undefined{
  // sun lay as pale as straw. A man at a camera looks at the white rails and stops down a little.
  if(mood&&(c.mode===0||c.mode===3)&&c.circuit&&!c.circuit.sand&&!c.home&&!c.land&&!c.night){mood.open*=onTurf.open;mood.punch=[mood.punch[0]*onTurf.curve,mood.punch[1]*onTurf.black];mood.fill+=onTurf.fill}
  if(mood&&byDay(c,name!)){mood.aim=[...inDaylight.aim];mood.fill*=inDaylight.fill;mood.toe=Math.max(mood.toe??0,inDaylight.toe);mood.contrast*=inDaylight.contrast;mood.white=inDaylight.white;mood.punch=[Math.min(1,mood.punch[0]*inDaylight.curve),mood.punch[1]*inDaylight.black]}
- if(mood&&byDay(c,name!)&&underSky(c)){mood.canopy??=[...summer.canopy];mood.gaps??=[...summer.gaps];mood.sap??=[...summer.sap]}
+ // Who has set how the leaves of a place take the light has done it with the holes as they are.
+ if(mood&&byDay(c,name!)&&underSky(c)){mood.gaps??=mood.canopy?[1,1]:[...summer.gaps];mood.canopy??=[...summer.canopy];mood.sap??=[...summer.sap];if(c.circuit!.hour!=='evening')mood.blue??=summer.blue}
  if(mood?.film&&byDay(c,name!)&&!conditionsOf(c).rain){const [fill,curve,black,white]=mood.film;mood.fill=fill;mood.punch=[curve,black];mood.white=white}
  // The clouds of a dry grey day are lighter than those of rain.
  if(mood&&name==='grey'&&skyKind(c)==='grey')mood.sky*=.68

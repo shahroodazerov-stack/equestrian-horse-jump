@@ -157,6 +157,8 @@ export function easeTerminator(){
 
 // How far from the centre of a surveyed ring things throw a real shadow.
 export const shadeReach={x:104,z:114}
+// A ring that runs on far beyond the old field takes the shade with it: what stands 32 m behind its far end still throws one.
+export const shadeOver=(north:number)=>{const far=Math.max(shadeReach.z,north+32),near=far>shadeReach.z?100:shadeReach.z;return {x:shadeReach.x,z:(far+near)/2,mid:(near-far)/2}}
 // A place to draw a shadow into that holds depth and no colour.
 export const depthSheet=(side:number)=>Object.assign(new T.WebGLRenderTarget(side,side,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:new T.DepthTexture(side,side,T.UnsignedIntType)}),{depthOnly:true})
 const away=new T.PerspectiveCamera(1,1,.1,1),blind=new T.WebGLRenderTarget(1,1)

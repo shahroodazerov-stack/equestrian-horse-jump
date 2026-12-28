@@ -61,22 +61,26 @@ box(f,oak,0,4.05,6.3,12.6,.3,.3)
 // Versailles. The garden front of the palace at the end of the Grand Canal,
 // on its terrace above the long lawn and the clipped woods.
 export function chateau(root:T.Object3D,paint:Paint){
- const g=group(root),stone=0xe0cb9f,pale=0xf0e4c8,glass=0x4b5963,lead=0x848e96,leaf=[0x3f5a2c,0x4a6833,0x36502a]
+ const g=group(root),stone=0xc9b59d,pale=0xd8c9b3,glass=0x8b8580,lead=0x8f9296
  const front=(x:number,z:number,w:number,bays:number)=>{
-  box(g,stone,x,13,z-12,w,26,24);for(const [y,h,d] of [[8.7,.9,1.3],[20.5,1,1.5],[26.4,1.1,1.9],[28.5,.35,.9]])box(g,pale,x,y,z+.2,w+.9,h,d)
+  box(g,stone,x,13,z-12,w,26,24);for(const [y,h,d] of [[8.7,.9,3.4],[20.5,1,3.8],[26.4,1.1,4.4],[28.5,.35,1.2]])box(g,pale,x,y,z+.4,w+.9,h,d)
   box(g,pale,x,27.6,z+.1,w,1.5,.3);box(g,lead,x,28.4,z-13,w-6,3.2,17)
   for(let i=0;i<bays;i++){
-   const u=x-w/2+w*(i+.5)/bays;box(g,glass,u,4.1,z+.12,2.3,6,.3);box(g,glass,u,14.4,z+.12,2.4,8.6,.3);box(g,glass,u,23.6,z+.12,2.1,3,.3)
-   box(g,pale,u+w/bays/2,14.6,z+.35,.95,11,.9);if(i%2===0)box(g,pale,u+w/bays/2,29.9,z,.9,2.3,.9)
+   const u=x-w/2+w*(i+.5)/bays;box(g,glass,u,4.1,z+.6,1.7,5.2,1.6);box(g,glass,u,14.2,z+.6,1.8,7.4,1.6);box(g,glass,u,23.4,z+.6,1.5,2.2,1.6)
+   box(g,pale,u+w/bays/2,14.6,z+1.2,.9,11,2.8);if(i%2===0)box(g,pale,u+w/bays/2,29.9,z,.9,2.3,.9)
   }
  }
  front(0,0,104,23);front(-126,-82,148,33);front(126,-82,148,33)
+ // Behind the north wing stands the chapel. Its roof of slate bends in towards the ridge, and the gilding on it is long grey.
+ {const X=-78,Z=-58,w=15,d=42,roof=0x969089;box(g,stone,X,15.5,Z,w,31,d);box(g,pale,X,31.2,Z,w+.9,1.1,d+.9);for(let i=0;i<4;i++)for(const s of [-1,1])box(g,glass,X+s*w/4,20,Z+d/2+.5,2.2,8,1.4)
+  const rows=[[0,1],[1.6,.84],[3.8,.66],[6.4,.46],[8.6,.29],[9.9,.18]] as const
+  for(let i=1;i<rows.length;i++){const [y0,a]=rows[i-1],[y1,c]=rows[i],P=[[-1,1],[1,1],[1,-1],[-1,-1]],l=(k:number,y:number)=>P.map(([u,v])=>[X+u*w/2*k,31.7+y,Z+v*(d/2-(1-k)*w/2)] as [number,number,number])
+   g.add(shape([...l(a,y0),...l(c,y1)],[[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7],[4,5,6],[4,6,7]],new T.MeshStandardMaterial({color:roof,roughness:.8,side:T.DoubleSide})))}
+  box(g,roof,X,42.2,Z,1.7,1.8,3.4);rod(g,0x9a9176,V(X,42.8,Z),V(X,46.6,Z),.45,.12,6)}
  // Porches of columns break the long line, each with statues above.
- for(const x of [-35,0,35]){box(g,stone,x,4.4,2.4,15.6,8.8,4.8);box(g,pale,x,20.6,2.5,16.2,1.4,5.2);for(let i=0;i<6;i++){const u=x-6.6+i*2.64;rod(g,pale,V(u,8.9,4.1),V(u,20,4.1),.62,.52,8);box(g,pale,u,22.6,4,.9,2.7,.9)}for(const u of [-4.4,0,4.4])box(g,glass,x+u,4.2,4.86,2.5,6,.2)}
- box(g,0xc9b98f,0,-1.1,52,300,2,120);for(const y of [-3.4,-6.2])box(g,pale,0,y,113+(-y-3.4)*3,120,2.4,2.4)
- const lawn=(x:number,w:number,c:number,z0:number,z1:number)=>{const o=box(g,c,x,-13.4,(z0+z1)/2,w,.6,Math.hypot(z1-z0,16));o.rotation.x=Math.atan2(16,z1-z0)};lawn(0,190,0xbfae86,118,420);lawn(0,44,0x6f8f45,132,412)
- // Clipped trees stand in blocks on either side of the lawn.
- const r=rand(1682);for(const s of [-1,1])for(let j=0;j<11;j++)for(let i=0;i<9;i++){const z=124+j*28,y=-4.6-j*1.5,h=15+4*r();box(g,leaf[floor(r()*3)],s*(38+i*17+4*r()),y+h/2-2,z,17,h,26)}
+ for(const x of [-35,0,35]){box(g,stone,x,4.4,2.4,15.6,8.8,4.8);box(g,pale,x,20.6,2.5,16.2,1.4,5.2);for(let i=0;i<6;i++){const u=x-6.6+i*2.64;rod(g,pale,V(u,8.9,4.1),V(u,20,4.1),.62,.52,8);box(g,pale,u,22.6,4,.9,2.7,.9)}for(const u of [-4.4,0,4.4])box(g,glass,x+u,4.2,5.2,2,5.2,1.6)}
+ // The terrace, and the flights of steps round the pool of Latona below it.
+ box(g,0xc9b98f,0,-1.1,40,300,2,90);for(const [y,z,w,c] of [[-2.6,86,46,0xb3a994],[-5.4,96,40,0x7f8a5c]] as const)box(g,c,0,y,z,w,2.2,6)
  bake(g,true);g.traverse(o=>{if(o instanceof T.Mesh){const m=(o.material as T.MeshStandardMaterial).clone();m.onBeforeCompile=(o.material as T.MeshStandardMaterial).onBeforeCompile;o.material=paint(m);o.castShadow=o.receiveShadow=false}})
 }
 // Chelsea. The Doric portico of the Royal Hospital, the colonnade on either

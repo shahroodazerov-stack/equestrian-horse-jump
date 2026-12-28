@@ -4,7 +4,7 @@
 // reads the ride. Nothing is written back.
 import * as T from 'three'
 import type {Course} from '../content/courses'
-import {floorOf} from '../content/small'
+import {floorOf,floors,roomAt} from '../content/small'
 import {stops} from '../content/circuit'
 import {gardens} from './corners'
 import {realCourse} from './arena/real/stage'
@@ -14,7 +14,6 @@ import {crewColour,crewPosts,starsAt} from './people/crowd-lane'
 import type {Guest} from './people/crowd-parties'
 import {stirred} from './flora'
 import {celebrate} from './celebrate'
-import {fountains} from './fountains'
 import {rand} from './mesh'
 const {sin,cos,hypot,max,min,abs,PI,floor}=Math
 type Spot={x:number,y:number,z:number}
@@ -43,7 +42,7 @@ function flashes(sc:T.Scene,places:Spot[],crowd:Spot[],night:boolean){
 // Where a flock would sit: on open footing off the line, yet near enough to be put up.
 export function perches(c:Course){
  const out:{x:number,z:number}[]=[]
- const beds=gardens(c),free=(x:number,z:number)=>min(...beds.map(b=>hypot(x-b.x,z-b.z)-2),...c.g.map(g=>hypot(x-g.p[0],z+g.p[1])),...c.g.slice(1).map((g,i)=>{const a=c.g[i].p,b=g.p,dx=b[0]-a[0],dy=b[1]-a[1],t=max(0,min(1,((x-a[0])*dx+(-z-a[1])*dy)/(dx*dx+dy*dy||1)));return hypot(x-a[0]-t*dx,-z-a[1]-t*dy)}))
+ const beds=gardens(c),own=floors[c.circuit?.site??-1],free=(x:number,z:number)=>min(own?roomAt(own,x,z)+3:99,...beds.map(b=>hypot(x-b.x,z-b.z)-2),...c.g.map(g=>hypot(x-g.p[0],z+g.p[1])),...c.g.slice(1).map((g,i)=>{const a=c.g[i].p,b=g.p,dx=b[0]-a[0],dy=b[1]-a[1],t=max(0,min(1,((x-a[0])*dx+(-z-a[1])*dy)/(dx*dx+dy*dy||1)));return hypot(x-a[0]-t*dx,-z-a[1]-t*dy)}))
  for(let k=0;k<3;k++){
   let best=0,at={x:0,z:0}
   for(let x=-37;x<=37;x+=3.7)for(let z=-52;z<=46;z+=4.9){
@@ -146,10 +145,11 @@ function ringCrew(sc:T.Scene,c:Course,low:boolean){
 export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:boolean,low:boolean,open:boolean,light:number,late:boolean}){
  const jumping=c.mode===0||c.mode===3,watch=applaud(c)
  const flash=jumping&&!at.low?flashes(sc,at.press,at.crowd,at.night):undefined
- // On the ground of a real show nobody sees them sit between the fences.
- const flock=at.open&&jumping&&!realCourse(c)?pigeons(sc,perches(c),at.low,at.light):undefined
+ // On sand only. In none of the photographs of the grass shows does a bird sit in the ring.
+  // On the ground of a real show nobody sees them sit between the fences, on sand or on grass.
+ const flock=at.open&&jumping&&!realCourse(c)&&c.circuit?.sand!==false?pigeons(sc,perches(c),at.low,at.light):undefined
  const birds=at.open?circling(sc,c,at.low,at.light):undefined
- const party=jumping?celebrate(sc,c,at):undefined,jets=fountains(sc,c,at.light,at.late)
+ const party=jumping?celebrate(sc,c,at):undefined
  // Where there are figures they are the crew themselves (people/crowd-crew.ts).
  const crew=jumping&&(at.low||!hasFigure({figure:'standing'+cast.crew[0]} as Guest))?ringCrew(sc,c,at.low):undefined
  let up=-Infinity,which=-1,landed=-Infinity,before=-1,air=false,x=0,z=0
@@ -166,7 +166,6 @@ export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:
   // Paper falls for the winner alone, once nobody can beat him any more, and in the prize-giving: `paper` is the second
   // after the last fence from which it falls. Whoever is only clear has the stand.
   party?.(done&&clear?touchdown-((sc.userData.paper as number|undefined)??Infinity):-1)
-  jets?.(s,fence<0?-1:age,done&&clear?touchdown:-1)
   crew?.(s,done&&touchdown>1.4?touchdown-1.4:-1)
   flock?.(s,done&&clear&&touchdown>.6&&touchdown<.8)
  }

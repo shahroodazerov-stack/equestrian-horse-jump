@@ -9,6 +9,7 @@ import {makeOf} from '../arena/fence-style'
 import {apart,design as designOfPlace,dress,floorTone,layoutOf,poleTone,tonesOf} from '../arena/fences'
 import {identity} from '../arena/identity'
 import {numberMarker} from '../arena/numbers'
+import {layOf} from '../arena/real/lots'
 import {flagPost,lineSign} from '../arena/ring-line'
 import {countryJump,shore,skins,type Skins} from '../country-fence'
 import {fenceDepth} from '../fence-depth'
@@ -105,7 +106,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
     const height=level-b*.305,depth=z+.045*b
     for(const side of [-1,1])cup(p,side,w,height,depth,low,b)
     // Every set of poles has its own fields. Those of one plane belong together.
-    const layout=layoutOf(own,b,j)||own.make*2+site+(own.wing==='S'?0:j)
+    const layout=layoutOf(own,b,j)||(layOf(own)??own.make*2+site+(own.wing==='S'?0:j))
     // The loose pole is already a single coloured mesh. Keep its UVs
     // outside the static wing batch so the wear follows the fall.
     const finish=enamel??railFinish(c.circuit?.site)
@@ -125,7 +126,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    const m=V(...p0).add(V(...p1)).multiplyScalar(.5),way=V(...p1).sub(V(...p0)),long=way.length(),rail=group(local,m.x,m.y,m.z)
    if(way.x<0)way.negate()
    const rest=new T.Quaternion().setFromUnitVectors(V(1,0,0),way.normalize());rail.quaternion.copy(rest)
-   pole(rail,long,0,0,own.make*2+site+1,low,a=>floorTone(own,a),enamel??railFinish(site),(.19*n+.11*g.num)%1);order.push({rail,j:0,b:own.rails+own.hung.length+n,level:m.y,rest})
+   pole(rail,long,0,0,layOf(own)??own.make*2+site+1,low,a=>floorTone(own,a),enamel??railFinish(site),(.19*n+.11*g.num)%1);order.push({rail,j:0,b:own.rails+own.hung.length+n,level:m.y,rest})
   })
  }
  let wind:ReturnType<typeof shimmer>|undefined

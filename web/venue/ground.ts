@@ -5,7 +5,7 @@ import {floorOf,inside,sheetOf} from '../../content/small'
 import {arenaLight,projectedRoof} from '../arena-light'
 import {drySoil} from '../dryfield'
 import {courtSurface} from '../footing'
-import {trim,upright} from '../ground-edge'
+import {trimmed} from '../ground-edge'
 import {rollingField} from '../ground'
 import {clip,mesh} from '../mesh'
 import {grassShadow} from '../sun'
@@ -49,8 +49,8 @@ export function* ground(sc:T.Scene,c:Course,performanceMode:boolean,r:()=>number
   const [red,green,blue]=grassLight(projected?1:irradiance(x,z),response)
   colors.push(brightness*red,brightness*green,brightness*blue)
  }
- if(ring.outline)trim(geo,ring,w,l)
- geo.computeVertexNormals();if(ring.outline)upright(geo);geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ if(ring.outline)trimmed(geo,ring,w,l);else geo.computeVertexNormals()
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  let tex=soil(dress,xc);if(performanceMode)tex.anisotropy=1;tex.repeat.set(w/3.83,l/3.41)
  // A dense, dry bed of overlapping grass leaves reflects less of
  // the four lamp banks toward the observer than a smooth dielectric.

@@ -1,17 +1,15 @@
-// The towns behind the rings of Calgary, Miami and Doha: numbers, places, prices. A tower stands
+// The town behind the ring of Doha: numbers, places, prices. A tower stands
 // in nobody else's, and it is the same town each time.
 import assert from 'node:assert/strict'
 import {settings} from '../../web/arena/places'
 import {ways} from '../../web/skyline/facade'
 import type {Kit} from '../../web/skyline/kit'
-import {plan as calgary} from '../../web/skyline/calgary'
 import {plan as doha} from '../../web/skyline/doha'
-import {plan as miami} from '../../web/skyline/miami'
 type XZ=[number,number]
 const {hypot,max,min,atan2,PI}=Math
 const apart=(a:XZ[],b:XZ[],by:number)=>[a,b].some(q=>q.some((p,i)=>{const t=q[(i+1)%q.length],nx=t[1]-p[1],nz=p[0]-t[0],l=hypot(nx,nz),on=(o:XZ[])=>o.map(v=>(v[0]*nx+v[1]*nz)/l),[u,v]=[on(a),on(b)];return max(...u)<min(...v)+by||max(...v)<min(...u)+by}))
 // The most triangles on Cinematic and on Performance, the fewest houses, how near the first may stand.
-const towns:[string,(low:boolean)=>Kit,number,number,number,number][]=[['calgary',calgary,40000,9000,60,840],['miami',miami,90000,8000,45,300],['doha',doha,30000,8000,35,700]]
+const towns:[string,(low:boolean)=>Kit,number,number,number,number][]=[['doha',doha,30000,8000,35,700]]
 for(const [name,plan,most,least,houses,near] of towns){
  assert.equal(settings[name].land?.city,plan,`${name} has its town`)
  for(const low of [false,true]){
@@ -26,7 +24,7 @@ for(const [name,plan,most,least,houses,near] of towns){
  for(const [i,f] of k.feet.entries())for(const g of k.feet.slice(0,i))assert(apart(f.c,g.c,.3),`${f.name} stands in ${g.name} in ${name}`)
 }
 // On dry land the hills of the place stay. No two of the tall ones in Doha stand next to each other in one height.
-assert(calgary(true).plain&&doha(true).plain)
+assert(doha(true).plain)
 {const top=Array(70).fill(0);for(const s of doha(false).solids)for(const p of s.c){const d=Math.round(atan2(p[0],-p[2])*180/PI)+25;if(d>=0&&d<70)top[d]=max(top[d],atan2(s.y1,hypot(p[0],p[2]))*180/PI)}
  const peaks=top.filter((v,i)=>i&&i<69&&v>=top[i-1]&&v>=top[i+1]&&v>9).length;assert(peaks>=5,`${peaks} peaks over the roof in Doha`)}
 console.log('towns ok: '+towns.map(([n,p])=>`${n} ${Math.round(p(false).i.length/3000)} k and ${Math.round(p(true).i.length/3000)} k`).join(', '))

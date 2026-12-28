@@ -84,6 +84,7 @@ export function credit(id){
  }
  if(folder==='trees'&&file==='near'){
   const own=(id.split('/')[2]??'').replace(/\.\w+$/,'').replace(/-n$/,'')
+  if(own.startsWith('roman'))return {author:ours+' (trees and needles), Dimitrios Savva (bark)',source:'tools/assets/plants/grow.py '+haven('pine_bark'),rights:'Original work, bark '+cc0,modification:'Umbrella pines of the Villa Borghese, grown and drawn by tools/assets/plants/grow.py'}
   if(own==='near')return {author:ours,source:'tools/assets/plants/near.py',rights:'Original work',modification:'Index of the built trees'}
   if(barks[own.slice(5)])return {author:barks[own.slice(5)],source:haven(own.slice(5)),rights:cc0,modification:'Halved in size by tools/assets/plants/grow.py'}
   if(leafsets[own.replace(/\d.*$|-.*$/,'')])return {author:'ambientCG (leaves), Showjumper (trees)',source:acg(...leafsets[own.replace(/\d.*$|-.*$/,'')]),rights:cc0,modification:'Scanned leaves set on grown twigs and drawn as sprays by tools/assets/plants/grow.py'}
@@ -92,6 +93,7 @@ export function credit(id){
  }
  if(folder==='trees'){
   if(name==='trees'||name==='wild')return {author:ours,source:'tools/assets/plants/trees.py',rights:'Original work',modification:'Index of the tree pictures'}
+  if(name.startsWith('roman'))return {author:ours+' (trees and needles), Dimitrios Savva (bark)',source:'tools/assets/plants/grow.py '+haven('pine_bark'),rights:'Original work, bark '+cc0,modification:'Grown and drawn from eight sides with measured light by tools/assets/plants/grow.py'}
   const leaves=leafsets[name.replace(/\d.*$/,'')];if(leaves)return {author:'ambientCG (leaves), Rob Tuytel and Charlotte Baglioni (bark), Showjumper (trees)',source:acg(...leaves)+' '+haven(...Object.keys(barks)),rights:cc0,modification:'Grown and drawn from nine sides with measured light by tools/assets/plants/grow.py'}
   const scans=trees[name.replace(/\d.*$/,'')]
   return scans&&{author:'Rob Tuytel, Rico Cilliers, James Ray Cock and Jenelle van Heerden',source:haven(...scans),rights:cc0,modification:'Assembled and drawn from seven sides with measured light by tools/assets/plants/trees.py'}

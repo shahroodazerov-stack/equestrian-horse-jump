@@ -2,7 +2,7 @@
 // thousand sunk under a ribbon of silver roof that is open over the sand, terraces with tables for the guests on the right, and over
 // the low far end the towers of Houtan. Every measure comes from photographs and an aerial picture (arenas/real/shanghai/venue.md).
 import {glazing} from '../glazing'
-import {atWork} from './real/at-work'
+import {atWork} from './real/crew'
 import {group} from '../mesh'
 import type {Setting} from './places'
 import type {Built,Stage} from './real/stage'
