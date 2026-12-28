@@ -11,7 +11,8 @@
 // and without an edge: that is worked out on a second core once the place stands. A fence or a horse throws no shadow in them. The one or two banks whose shadow one sees stay
 // directional lights with a map, as in web/light/nightfall.ts, and what they give is taken off here.
 //
-// Set the rig up while the place is built, before its first picture. One for each scene.
+// Set the rig up while the place is built, before its first picture. One for each scene. The engine has room for four of them, so whoever
+// takes a scene down calls dispose(), as web/scene.ts does.
 import * as T from 'three'
 import {engine,floats,words,type Render} from './module'
 import {shareLamps,type Layout} from './lamp-shader'
@@ -114,12 +115,14 @@ export class LampRig extends T.RectAreaLight{
  // The mean light on level ground now.
  onGround(ring:readonly [number,number]=[30,45]){let sum=0;const n=16;for(let i=0;i<n;i++)for(let j=0;j<n;j++)sum+=this.at([ring[0]*(2*(i+.5)/n-1),0,ring[1]*(2*(j+.5)/n-1)],[0,1,0]);return sum/n/n}
  // How much light a surface gets at a point, without anything in the way.
- at(p:P,n:P){const e=engine()!,v=floats(e,e.render_lamps_irradiance(this.place,...p as [number,number,number],...n as [number,number,number]),6);return .2126*(v[0]+v[3])+.7152*(v[1]+v[4])+.0722*(v[2]+v[5])}
+ // After its place has gone a rig may still be asked and turned down by whoever holds it: then nothing happens. In the engine its number belongs to the next place.
+ at(p:P,n:P){if(!this.place)return 0;const e=engine()!,v=floats(e,e.render_lamps_irradiance(this.place,...p as [number,number,number],...n as [number,number,number]),6);return .2126*(v[0]+v[3])+.7152*(v[1]+v[4])+.0722*(v[2]+v[5])}
  // 1 is as built. House lights that go down, and up again.
  get level(){return this.level_}
- set level(v:number){this.level_=v;engine()!.render_lamps_dim(this.place,v*this.base);this.touch(1,2)}
+ set level(v:number){this.level_=v;if(!this.place)return;engine()!.render_lamps_dim(this.place,v*this.base);this.touch(1,2)}
  // A lamp that moves: a follow spot, a swinging lantern. Four of them, 0 to 3, each asked at every point of the picture. Its power is as three.js counts it.
  move(slot:number,lamp?:LampOf){
+  if(!this.place)return
   const e=engine()!,l=card!.layout;if(slot>=l.movers)throw Error('Only '+l.movers+' lamps can move')
   if(lamp)write(floats(e,e.render_lamps_room(1),numbers),0,lamp,this.o.white??5600,1)
   e.render_lamps_move(this.place,slot,lamp?1:0)
@@ -141,7 +144,10 @@ export class LampRig extends T.RectAreaLight{
 export function lampRig(scene:T.Scene,lamps:readonly LampOf[],o?:RigOptions){
  if(!engine()||!card)return // a page without the engine keeps the light it had
  if(scene.userData.lampRig)throw Error('This place has its lamps already')
- const rig=new LampRig(lamps,o),before=scene.onBeforeRender
+ let rig:LampRig
+ // Somebody forgot to put out the lamps of the places before. Then this one stands in its plain light, for no lamp is worth the end of a ride.
+ try{rig=new LampRig(lamps,o)}catch(e){console.error(e);return}
+ const before=scene.onBeforeRender
  scene.add(rig);scene.userData.lampRig=rig
  scene.onBeforeRender=function(...all){rig.bind(all[0].getContext() as WebGL2RenderingContext);before.apply(this,all)}
  return rig

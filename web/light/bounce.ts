@@ -283,7 +283,8 @@ const lum=(v:{x:number,y:number,z:number})=>.2126*v.x+.7152*v.y+.0722*v.z
 
 onVenue('bounce',({scene,course,low,sun})=>{
  const old=scene.getObjectByName('Diffuse surround') as T.LightProbe|undefined
- if(low||!old||course.mode===2||!(scene.environment instanceof T.DataTexture))return
+ // Performance too: it is drawn once for a place. With the light of the open sky alone a bay in the hall of Paris was twice as bright as on Cinematic, and orange.
+ if(!old||course.mode===2||!(scene.environment instanceof T.DataTexture))return
  const dress=course.mode===1,box:Box=dress?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128},eye=new T.Vector3(0,1.6,dress?-30:0)
  const sward=!course.home&&!course.circuit?.sand&&!dress?upFromTurf(stops[course.circuit?.site??0].place):[1,1,1]
  const first=scene.environment as T.DataTexture,wide=first.image.width,tall=first.image.height,far=first.image.data as unknown as Uint16Array
