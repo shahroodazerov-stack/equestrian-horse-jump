@@ -13,6 +13,7 @@ It needs CMake, Ninja and Clang, for the web Emscripten 4.0.15 (`../emsdk`), for
 | Folder | What is in it |
 | --- | --- |
 | `stage/` | What moves around the ring and is not the pair: waving flags, prints in the sand, the light around the rider, wings of a fence that rock after a blow |
+| `sound/` | Recordings that wait for their turn, packed: bit for bit, or with a loss that lies so many decibels below the sound |
 | `bridge/` | What script needs of every module: memory, profiler, report |
 | `world/` | Entities and their components, in blocks by kind |
 | `frame/` | Fixed steps, who may work at the same time, snapshots, going back, the journal of a ride |
