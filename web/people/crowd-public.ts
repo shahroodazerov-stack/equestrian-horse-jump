@@ -24,6 +24,7 @@ const folk:Partial<Record<ScanName,One>>={
 }
 // Trousers and skirts. Half of all are blue jeans, and those the pictures have already.
 const below=[0x1f2738,0x1c1e23,0x1f2738,0x2b2d33,0x8f8061,0x8b7f68,0x3c4a5e,0x2a3a55,0x565742,0xb3ab98,0x4a3b30],bright=[0xd2cdc0,0xc4b797,0x9fb0c0]
+const dim=(c:number)=>.3*(c>>16&255)+.59*(c>>8&255)+.11*(c&255)<74
 // Those with a flag in their hands are drawn: nobody else knows how to hold one.
 const holds:Record<Guest['sheet'],number[]>={seated:[28,29,30],standing:[16,17],rail:[]}
 // Hair in daylight. Four in ten keep their own.
@@ -48,7 +49,8 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
   const own=part(sin(seed*37.7+x*3.1+z*1.7)*24634.6345),r=(k:number)=>part(own*(17.3+k*9.7)+k*.37),near=new Map<ScanName,number>();let same=0
   for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)for(const o of given.get((floor(x/cell)+i)+','+(floor(z/cell)+j))??[]){const d=hypot(o.x-x,o.z-z,1.6*(o.y-g.y));near.set(o.n,min(near.get(o.n)??99,d))}
   let best:ScanName|undefined,far=-1;pool(of,face).forEach(({n,w},i)=>{const k=w*(folk[n]!.smart?1+2*fine:1-.6*fine),v=min(near.get(n)??8,8)*(.35+.65*k)+3.4*k*part(own*7.31+i*.618);if(v>far){far=v;best=n;same=near.get(n)??99}})
-  const o=folk[best!]!,mine=wornBy(best!)!,keeps=same>6.5&&r(1)<o.own,cloth=keeps?mine.top:g.cloth===0xcfccc3||g.weave?colourFor(dress,cool,r(2),r(3)):g.cloth,jeans=r(4)<(o.legs===0?1:same>6.5?.55:.3)
+  // Those who were photographed in black have left it at home on a hot day.
+  const o=folk[best!]!,mine=wornBy(best!)!,keeps=same>6.5&&r(1)<o.own*(cool<.7&&!roof&&dim(mine.top)?.3:1),cloth=keeps?mine.top:g.cloth===0xcfccc3||g.weave?colourFor(dress,cool,r(2),r(3)):g.cloth,jeans=r(4)<(o.legs===0?1:same>6.5?.55:.3)
   const at=key(x,z),l=given.get(at)??[];l.push({x,y:g.y,z,n:best!,top:cloth});given.set(at,l)
   return {scan:best!,dressed:{...(keeps?{}:{top:cloth}),...(jeans?{}:{legs:cool<.8&&r(5)<.24?bright[floor(r(6)*3)]:below[floor(r(6)*below.length)]}),cloth},mane:maneOf(best!,mine.hair,of,face,same,r(7),r(8),r(9))}
  }

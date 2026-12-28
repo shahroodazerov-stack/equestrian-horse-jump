@@ -41,7 +41,7 @@ export const newyork:Setting={fair:null,land:{city,town:b=>b.n==='Liggett Hall'|
  const slab=(i:number)=>t.plain([0,2,1][i%3],slate,'#e6e8e8'),blue=(i:number)=>names(i*3%7===5?0:i*3%7)
  boards(k,f,{from:P0+.4,to:P1-.3,h:.98,wide:6.1,out:.06,face:slab,back:0x2c3a35,paper:0x46505c});panels(k,f,{from:P0+.4,to:P1-.3,colour:0x1f5140,out:.16})
  boards(k,f,{from:P1+.3,to:P2-.3,h:.98,wide:3.4,out:.06,face:i=>i%4===2?undefined:blue(i),back:navy,paper:navy});boards(k,f,{from:P2+.3,to:P3-.3,h:.98,wide:4.8,out:.06,face:i=>names(i===4?0:[2,5,0,1,4][i%5]),back:navy})
- pickets(k,[-21.4,-25.6],[-21.4,58.6]);pickets(k,[-21.4,58.6],[-20.3,59.6]);for(const x of [-6,2,10])boards(k,f,{from:at(x-3.9,59),to:at(x+3.9,59),h:.98,wide:3.9,out:.06,face:i=>blue(i+round(x)+20),back:navy});yield
+ pickets(k,[-21.4,-25.6],[-21.4,58.6]);pickets(k,[-21.4,58.6],[-20.3,59.6]);for(const x of [-6,2,10])boards(k,f,{from:at(x+3.9,59),to:at(x-3.9,59),h:.98,wide:3.9,out:.06,face:i=>blue(i+round(x)+20),back:navy});yield
  // ---- left: six blocks of planks, three and three, under a net against the sun, but for the one next to the gate ----
  // Tip-up seats of grey plastic, of two deliveries, some gone pale in the sun.
  const seat=(u:number,row:number)=>[0x7d8084,0x74777b,0x868a8c,0x7d8084,0x8f918f][Math.floor(5*lot(round(u*7),row,61))],full=.68;for(const [z,long] of [[-17.6,15.8],[-1.4,15.8],[10.6,7.6]])t.stand({side:-1,at:24.9,z,long,seat,full});yield;for(const [z,long,bare] of [[25.6,9,false],[38.2,15.6,false],[51,9.4,true]] as const)t.stand({side:-1,at:24.9,z,long,bare,seat,full:bare?.9:full+.06});yield

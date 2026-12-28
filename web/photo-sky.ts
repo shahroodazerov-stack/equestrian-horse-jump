@@ -129,7 +129,8 @@ export function loadFine(id:number){
 }
 // The full dome of a strong machine. It opens with the plate and takes the sharp picture when that is there.
 export function sharpen(mat:T.ShaderMaterial,p:Plate){
- mat.defines={...mat.defines,MILD:''}
+ // A sky without a cloud has nothing that could be scratched, and the blocks of its picture show the more the deeper its blue is.
+ mat.defines={...mat.defines,MILD:cloudless.has(p.id)?'4.':'1.'}
  if(!fineOf[p.id])return
  const blank=new T.DataTexture(new Uint8Array(4),1,1);blank.needsUpdate=true
  mat.defines={...mat.defines,FINE:''};const u=Object.assign(mat.uniforms,{fine:{value:blank as T.Texture},fineOn:{value:0},fineTurn:{value:fineOf[p.id][0]==='-'?-1:1}});let gone=false
@@ -282,7 +283,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     vec2 px=1./vec2(textureSize(s,0)),d=vec2(cos(w),sin(w))*(9.+17.*fract(n*7.3)),q=vec2(-d.y,d.x);d*=px;q*=px;
     // All four have to be alike: in the shaded belly of a cloud their mean may be, and the points taken from it were scratches.
     vec3 A=texture2D(s,at+d).rgb,B=texture2D(s,at-d).rgb,C=texture2D(s,at+q).rgb,D=texture2D(s,at-q).rgb,o=max(max(A,B),max(C,D))-min(min(A,B),min(C,D));
-    return mix(.25*(A+B+C+D),a,smoothstep(.012,.022,max(o.r,max(o.g,o.b))));
+    return mix(.25*(A+B+C+D),a,smoothstep(.012*MILD,.022*MILD,max(o.r,max(o.g,o.b))));
    }
    #else
    vec3 taken(sampler2D s,vec2 at){return texture2D(s,at).rgb;}
