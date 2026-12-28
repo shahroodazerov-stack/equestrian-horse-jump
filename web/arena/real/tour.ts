@@ -4,7 +4,7 @@
 import {Face} from '../joinery'
 import type {P3} from '../body'
 import type {Print} from '../parts'
-import {boardsAt,letter,paintBoard} from '../sponsors'
+import {boardsAt,letter,paintBoard,type Sponsor} from '../sponsors'
 import {paint} from '../surfaces'
 import {bleacher,deck,tower} from './bleacher'
 import {chairs,plainChairs,table} from './furniture'
@@ -27,8 +27,12 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string){
  const show=(f:Face,u0:number,u1:number,v0:number,v1:number,o:number,p:Pic)=>k.print.quad(f.at(u0,v0,o),f.at(u1,v0,o),f.at(u1,v1,o),f.at(u0,v1,o),p)
  // One house in one colour, for the boards that carry a single name all along a side.
  const plain=(n:number,paper:string,ink:string,wide=768,high=128)=>k.print.face(tag+'plain'+n+paper+wide,wide,high,(c,w,h)=>{c.fillStyle=paper;c.fillRect(0,0,w,h);letter(c,{...houses[n],paper,ink},w,h,.5)})
+ // A name in two lines, the way it is set where the cloth is narrow.
+ const stack=(c:CanvasRenderingContext2D,m:Sponsor,x:number,y:number,w:number,size:number,ink:string)=>{
+  const t=m.name.split(' '),n=t.length>2&&t[0].length<t[t.length-1].length?2:1,lines=t.length>1?[t.slice(0,n).join(' '),t.slice(n).join(' ')]:t,font=(q:number)=>{c.font=`${[700,600,800,600][m.face??0]} ${round(q)}px ${['"Archivo Variable",Archivo','Besley','"Barlow Condensed"','Saira'][m.face??0]},sans-serif`}
+  c.fillStyle=ink;c.textAlign='center';c.textBaseline='middle';font(100);const q=Math.min(size,100*w/Math.max(...lines.map(l=>c.measureText(l).width)));font(q);lines.forEach((l,i)=>c.fillText(l,x,y+(i-(lines.length-1)/2)*q*1.08))}
  // The leg of an arch, one print from the foot to the beam with three names one over the other.
- const column=(list:readonly number[])=>k.print.face(tag+'column',220,820,(c,w,h)=>{c.fillStyle=navy_;c.fillRect(0,0,w,h);for(const [i,n] of list.entries()){c.save();c.translate(w*.08,h*(.10+.20*i));letter(Object.assign(c,{fillStyle:navy_}),{...houses[n],paper:navy_,ink:'#e4e8ee'},w*.84,h*.085,.5);c.restore()}})
+ const column=(list:readonly number[])=>k.print.face(tag+'column',220,820,(c,w,h)=>{c.fillStyle=navy_;c.fillRect(0,0,w,h);for(const [i,n] of list.entries()){stack(c,houses[n],w/2,h*(.14+.20*i),w*.70,h*.052,'#e4e8ee')}})
  // A table with a cloth, and who sits at it.
  const dine=(x:number,z:number,y:number,n=6,full=.8)=>{const turn=lot(x,z)*6;tables.push([x,y,z,turn,1]);for(let i=0;i<n;i++){const a=turn+i*2*PI/n+.12*(lot(i,x)-.5),r=1.02+.1*lot(i,z);seats.push([x+r*sin(a),y,z+r*cos(a),a+PI,1]);if(lot(x+i,z,2)<full&&(!low||i%2))k.person(x+r*sin(a),y,z+r*cos(a),true,a+PI)}}
  return {names,show,plain,dine,
@@ -77,7 +81,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string){
   // The arch through which they come in: cloth over a frame, the name of the town on both sides.
   arch(x:number,z:number,o:{high?:number,wide?:number,leg?:number,plain?:boolean}={}){
    const M=paint('canvas',navy),R=new Face(b,x,0,z,PI),h=o.high??5.1,W=(o.wide??6.46)/2,l=(o.leg??.96)/2,c=W-l
-   for(const e of [-1,1]){R.box(M,e*c-l,e*c+l,0,h,-.45,.45,'b');if(o.plain)for(const q of [R,R.turned(0,0,0,PI)])show(q,e*c-l+.01,e*c+l-.01,.02,h-1.06,.455,column([1,3,2]));else for(let i=0;i<3;i++){const v=1.1+i*1.15;show(R,e*2.75-.36,e*2.75+.36,v,v+.3,.46,names([1,3,2][i],256,96))}}
+   for(const e of [-1,1]){R.box(M,e*c-l,e*c+l,0,h,-.45,.45,'b');if(o.plain)for(const q of [R,R.turned(0,0,0,PI)])show(q,e*c-l+.01,e*c+l-.01,.02,h-1.06,.475,column([1,3,2]));else for(let i=0;i<3;i++){const v=1.1+i*1.15;show(R,e*2.75-.36,e*2.75+.36,v,v+.3,.46,names([1,3,2][i],256,96))}}
    R.box(M,-W,W,h-1.05,h,-.46,.46,'');const pic=k.print.face(tag+'arch',1024,round(1024*.94/(2*W-.06)),(c,w,H)=>{c.fillStyle=navy_;c.fillRect(0,0,w,H);c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#eef1f4';c.font=`800 ${round(H*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='8px';c.strokeText(town,w/2,H*.55,w*.62);for(const X of [70,w-150]){for(let i=0;i<7;i++){c.fillStyle=i%2?'#f2f2f0':'#b22234';c.fillRect(X,H*.3+i*H*.057,80,H*.057)}c.fillStyle='#3c3b6e';c.fillRect(X,H*.3,34,H*.228)}})
    for(const e of [1,-1])show(e>0?R:R.turned(0,0,0,PI),-W+.03,W-.03,h-1,h-.06,.47,pic)
   },
@@ -86,7 +90,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string){
    const f=tower(k,{...o,decks:[o.h/2,o.h],crew:[[-o.w*.27,-.15,.35],[o.w*.22,-.1,-.25]],cameras:true}),M=paint('canvas',0x26376a),W=o.w/2-.05,D=o.d/2-.05
    for(const e of [1,-1]){b.leaf(M,f.at(-W,.12,e*D),f.at(W,.12,e*D),f.at(W,o.h+.95,e*D),f.at(-W,o.h+.95,e*D),f.way(0,1));b.leaf(M,f.at(e*W,.12,D),f.at(e*W,.12,-D),f.at(e*W,o.h+.95,-D),f.at(e*W,o.h+.95,D),f.way(0,1))}
    // One print from edge to edge, darker where the lengths overlap and paler where the light comes through.
-   const pic=k.print.face(tag+'gauze',704,round(704*(o.h+.83)/(2*W)),(c,w,H)=>{c.fillStyle='#22335f';c.fillRect(0,0,w,H);const g=c.createLinearGradient(0,0,w*.3,H);g.addColorStop(0,'rgba(120,142,200,.38)');g.addColorStop(1,'rgba(120,142,200,.05)');c.fillStyle=g;c.fillRect(0,0,w,H);c.fillStyle='rgba(12,18,40,.35)';for(const X of [.335,.668])c.fillRect(w*X,0,5,H);for(let i=0;i<2;i++)for(let j=0;j<3;j++){const m=houses[(i*2+j*3+1)%houses.length];c.save();c.translate(w*(.06+.5*i),H*(.07+.32*j));letter(Object.assign(c,{fillStyle:'#2a3b69'}),{...m,paper:'#2a3b69',ink:'#dfe4ee'},w*.38,H*.17,.55);c.restore()}})
+   const pic=k.print.face(tag+'gauze',704,round(704*(o.h+.83)/(2*W)),(c,w,H)=>{c.fillStyle='#22335f';c.fillRect(0,0,w,H);const g=c.createLinearGradient(0,0,w*.3,H);g.addColorStop(0,'rgba(120,142,200,.38)');g.addColorStop(1,'rgba(120,142,200,.05)');c.fillStyle=g;c.fillRect(0,0,w,H);c.fillStyle='rgba(12,18,40,.35)';for(const X of [.335,.668])c.fillRect(w*X,0,5,H);for(let i=0;i<2;i++)for(let j=0;j<3;j++){const m=houses[(i*2+j*3+1)%houses.length];stack(c,m,w*(.25+.5*i),H*(.17+.32*j),w*.36,H*.115,'#dfe4ee')}})
    show(f,-W,W,.12,o.h+.95,D+.006,pic)
   },
   // The clock at the gate: a watch of steel as large as a cartwheel, with its lugs and its crown, on a tapered foot in navy.
