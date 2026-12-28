@@ -189,7 +189,7 @@ function canada(s:Stage,screens:NonNullable<Built['screens']>){
  b.pipe(paint('steel',0xeceeec),[[42.6,0,-96.4],[42.6,17.5,-96.4]],.09,low?6:10,.05);nation(k,'CAN',[42.6+1.7,17.2,-96.4+1.1],[.84,.54],{upright:false,w:3.6,h:2.0,wind:.3,pole:false})
  end('Stand, Canada House')
  // The lawn climbs to its foot: a smooth steep bank from the corner of the ring, no wall before it.
- const [ax,az]=corner,out:Corner=[.71,-.70],way:Corner=[.70,.71];mound(s.root,turfed('foothills',{wild:.05,mown:0,bare:0x7d7352}),{x0:30,x1:72,z0:-122,z1:-80,nx:low?26:60,nz:low?26:60,name:'Bank before Canada House',h:(x,z)=>{const d=(x-ax)*out[0]+(z-az)*out[1],u=(x-ax)*way[0]+(z-az)*way[1];if(d<-.3||d>11.5||u<-9||u>30)return -.6;const e=min(1,max(0,(u+9)/9))*min(1,max(0,(30-u)/5)),q=min(1,max(0,d/7.4));return 2.75*q*q*(3-2*q)*e*e*(3-2*e)-.03}})
+ const [ax,az]=corner,out:Corner=[.71,-.70],way:Corner=[.70,.71];mound(s.root,turfed('foothills',{as:'calgary',wild:.05,mown:0,bare:0x7d7352}),{x0:30,x1:72,z0:-122,z1:-80,nx:low?26:60,nz:low?26:60,name:'Bank before Canada House',h:(x,z)=>{const d=(x-ax)*out[0]+(z-az)*out[1],u=(x-ax)*way[0]+(z-az)*way[1];if(d<-.3||d>11.5||u<-9||u>30)return -.6;const e=min(1,max(0,(u+9)/9))*min(1,max(0,(30-u)/5)),q=min(1,max(0,d/7.4));return 2.75*q*q*(3-2*q)*e*e*(3-2*e)-.03}})
 }
 const corner:Corner=[37.5,-109.6]
 // ---- the right: a bank of lawn, a walk of pavers, steps of concrete, and over them the balcony of the boxes ----
@@ -224,7 +224,7 @@ function right(s:Stage){
 // The bank itself with everybody on it: rugs, low chairs, cool boxes, and a path of concrete with steps down the middle.
 function slope(s:Stage){
  const X0=53.9,X1=65.3,Z0=-87.5,Z1=-8.5,H=(x:number,z:number)=>{const t=max(0,min(1,(x-X0)/(X1-X0-.6))),e=min(1,min(z-Z0,Z1-z)/2.2);return x<X0-.4||z<Z0-1||z>Z1+1?-.5:.35*max(0,e)+(walk-.41)*(t*(1.35-.35*t))*max(0,e)+.03}
- mound(s.root,turfed('foothills',{wild:.15,mown:0,bare:0x7d7352}),{x0:X0-.8,x1:X1,z0:Z0-1.5,z1:Z1+1.5,nx:s.low?8:16,nz:s.low?30:70,h:H,name:'Bank with rugs'})
+ mound(s.root,turfed('foothills',{as:'calgary',wild:.15,mown:0,bare:0x7d7352}),{x0:X0-.8,x1:X1,z0:Z0-1.5,z1:Z1+1.5,nx:s.low?8:16,nz:s.low?30:70,h:H,name:'Bank with rugs'})
  const {k,end}=works(s,71,[256,256]),{b,low,r}=k,tints=[0x3a4d63,0x74423c,0x4c6049,0xa3976e,0x57505f,0xb5b0a0,0x35484b,0x8f6547,0x737c80]
  let last=-9;for(let i=0,n=low?46:150;i<n;i++){
   const x=X0+1.4+(X1-X0-2.6)*((i*.755)%1)+.4*(r()-.5),z=Z0+3+(Z1-Z0-6)*((i*.5698)%1)+.6*(r()-.5);if(abs(z+50)<2.4||abs(z+38)<6&&x<58.6)continue;const v=H(x,z),e=H(x+.9,z),a=-PI/2+(r()-.5)*.5,w=.62+.2*r(),l=.8+.2*r(),tilt=(e-v)/.9;last=i
@@ -305,7 +305,7 @@ function patio(s:Stage){
  for(const u of [-h+2.5,h-3]){const p=f.at(u,.6,-13);peaks(k,{x:p[0],z:p[2],yaw,long:5,wide:5,eave:2.4,rise:2.0,n:1,guys:false,sides:true})}
  end('Stand patio')
  const H=(x:number,z:number)=>{const dx=x-(A[0]+C[0])/2,dz=z-(A[1]+C[1])/2,u=dx*cos(yaw)-dz*sin(yaw),o=dx*sin(yaw)+dz*cos(yaw);if(abs(u)>h+1||o>-10.4||o<-22)return -.6;const e=min(1,(h+1-abs(u))/3),q=o>-13?(-10.4-o)/2.6:o<-17?(o+22)/5:1;return 1.7*min(1,q)*e+.08*sin(x*.7+z*.4)-.05}
- mound(s.root,turfed('foothills',{wild:.8,bare:0x9a8a62}),{x0:-84,x1:-56,z0:-24,z1:52,nx:s.low?14:28,nz:s.low?26:54,h:H,name:'Bank over the road'})
+ mound(s.root,turfed('foothills',{as:'calgary',wild:.8,bare:0x9a8a62}),{x0:-84,x1:-56,z0:-24,z1:52,nx:s.low?14:28,nz:s.low?26:54,h:H,name:'Bank over the road'})
 }
 // ---- the wall round the lawn, the brick and the gravel ----
 function ground(s:Stage){

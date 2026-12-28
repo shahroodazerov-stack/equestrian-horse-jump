@@ -110,7 +110,7 @@ const bankH=(x:number,z:number)=>{
  return k*min(5,up)*ease(-69,-60,x)*(1-ease(98,114,x)*.9)*(1-ease(-104,-113,z)*.8)*(1-ease(40,52,z)*.7)+.05*sin(x*.8+z*.3)*sin(z*.7)*ease(1,4,d)*(1-ease(18,22,d))+.022
 }
 function hill(s:Stage,screens:NonNullable<Built['screens']>){
- const {k,end}=works(s,311,[1024,1024]),{b,low,r,print}=k,lawn=turfed('alps',{wild:.42,mown:0,bare:0x8b7a56,like:[.150,.214,.044]}),run=lineOf(foot,true)
+ const {k,end}=works(s,311,[1024,1024]),{b,low,r,print}=k,lawn=turfed('alps',{as:'stgallen',wild:.42,mown:0,bare:0x8b7a56}),run=lineOf(foot,true)
  mound(s.root,lawn,{x0:-70,x1:116,z0:-114,z1:54,nx:low?62:132,nz:low?56:120,h:bankH,name:'Bank of the public'})
  const Y=(x:number,z:number)=>max(0,bankH(x,z)),on=(t:number,d:number):P3=>{const p=run.at(t,d);return [p[0],Y(p[0],p[2]),p[2]]}
  const from=nearest(run,22,-66),to=nearest(run,63.6,33),L=to-from

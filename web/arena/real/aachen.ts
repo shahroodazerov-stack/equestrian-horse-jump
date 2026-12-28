@@ -136,7 +136,7 @@ function bow(s:Stage,line:Line){
  tubes(k,line,first,L,deep+2.1,top,1.1,2,low?4:2);hoarding(k,line,{from:a,to:z,d:deep+2.02,y:top+.35,h:.72,each:5.2,list:[pale,white,pale,blue],key:'bow'})
  // Outside the wall goes down into a bank of high grass with three stairs in it, and a kerb of concrete at its foot.
  {const crown=4.3,d0=deep+2.35,d1=deep+10.2,slope=(x:number,Z:number)=>{const t=nearest(line,x,Z),p=line.at(t),o=line.out(t),d=(x-p[0])*o[0]+(Z-p[2])*o[1];if(t<3||t>line.length-3||d<d0-1.2||d>d1+1.5)return -.6;return d<d0?crown:d>d1?-.35-.2*(d-d1):crown*(1-(d-d0)/(d1-d0))+.12*sin(x*.9+Z*.7)}
-  mound(s.root,turfed('soers',{wild:.75,bare:0x8f8a63}),{x0:-92,x1:92,z0:-109,z1:-34,nx:low?62:150,nz:low?26:64,h:slope,name:'Bank behind the bow'})
+  mound(s.root,turfed('soers',{as:'aachen',wild:.75,bare:0x8f8a63}),{x0:-92,x1:92,z0:-109,z1:-34,nx:low?62:150,nz:low?26:64,h:slope,name:'Bank behind the bow'})
   for(const t of [line.length*.2,line.length*.46,line.length*.74]){const A=q(t,d1+.4,.03),B=q(t,d0+.1,crown+.05);flight(b,A,B,2.2,low);for(const e of [-1,1]){const o=line.out(t),m=(p:P3,v:number):P3=>[p[0]-o[1]*e*1.15,p[1]+v,p[2]+o[0]*e*1.15];b.pipe(P.zinc(),[m(A,0),m(A,.95),m(B,.95),m(B,0)],.026,5)}}
   for(let i=0;i<N;i++){const t=first+(L-first)*i/N,u=first+(L-first)*(i+1)/N;b.quad(paint('precast',0xa29f94),q(u,d1+.25,0),q(t,d1+.25,0),q(t,d1+.25,.34),q(u,d1+.25,.34));b.quad(paint('precast',0xa29f94),q(t,d1-.05,.34),q(u,d1-.05,.34),q(u,d1+.25,.34),q(t,d1+.25,.34))}}
  // The ends of the bow: white walls that climb with the rows, and a stair beside each.

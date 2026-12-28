@@ -129,12 +129,11 @@ function tent(s:Stage){
 // ---- what stands on the meadow all year: the Derby wall, the ditch beside it, hedges, the water, the planks ----
 const slope=(z:number)=>3.05*ease(-57.4,-49.6,z)*(1-ease(-39.2,-33.4,z))
 function meadow(s:Stage):NonNullable<Built['things']>{
- const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{wild:.26,mown:0,bare:0x5d4d3c,like:[.098,.166,.034],long:.9,scar:[28.1,-36.1,2.7,4.3]}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2})
+ const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',wild:.26,mown:0,bare:0x5d4d3c,long:.9,scar:[28.1,-36.1,2.7,4.3]}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2})
  // The wall: a back of grass one climbs, a flat top, and three metres of bare earth to slide down towards the start.
  {const h=(x:number,z:number)=>{const u=abs(x-28),side=1-ease(5.6,8.2,u);return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)};mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:low?20:46,nz:low?24:64,h,name:'Derby wall'})
   // Bushes down both sides, cut to follow the slope. A white rail on the top and crossed flags at the edge.
-  for(const e of [-1,1]){for(let i=0,m=low?7:14;i<m;i++){const z=-56+(i+.5)*22.4/m,w=11.4/m;g.hedge([28+e*6.8,z-w],[28+e*6.8,z+w],1.7,.55+.62*slope(z),{y:-.05,piece:4})}
-   for(let i=0,m=low?11:21;i<m;i++){const t=lot([i,e,1],5),z=-56.4+(i+.3+.4*t)*23.4/m,q=.92+.34*lot([i,e,2],7);g.dome(28+e*(6.35+.28*sin(i*1.7+e)),z,1.22*q,1.05*q+.2,{y:slope(z)-.35});if(i%2)g.dome(28+e*(7.55+.2*sin(i*2.3)),z+.4,1.05*q,1.2*q+.45*slope(z),{y:-.08})}}
+  for(const e of [-1,1])g.bank(Array.from({length:low?9:17},(_,i)=>{const q=i/(low?8:16),z=-56.8+24*q,h=slope(z);return [28+e*(6.75+.12*sin(q*9+e)),z,-.08,2.3+.3*sin(q*5+e),1.25+.86*h+.05*sin(q*14)] as const}),{loose:1.4})
   const f=new Face(b,28,3.0,-48.6,0);for(const u of [-4.2,-1.4,1.4,4.2])f.box(W,u-.07,u+.07,-.2,1.05,-.07,.07,'b');for(const v of [.42,.9])f.box(W,-4.3,4.3,v,v+.12,.05,.11,'');for(const [e,c] of [[-1,0xc4262e],[1,0xf2f1ec]] as const){const x=28+e*3.6;b.pipe(W,[[x,2.9,-39.3],[x+e*.25,5.2,-39.2]],.03,5);b.leaf(paint('canvas',c),[x+e*.2,4.7,-39.2],[x+e*.75,4.78,-39.2],[x+e*.8,5.16,-39.2],[x+e*.25,5.12,-39.2])}
   things.push({x:28,z:-50,r:8.6,h:3.6},{x:28,z:-41,r:8.6,h:3.6})}
  // The hollow beside it: a long rail on each side, a ditch between two low ones in the middle, box at the corners.
@@ -153,7 +152,7 @@ function meadow(s:Stage):NonNullable<Built['things']>{
 }
 // ---- the rail with its boards, the walk before the stand, the slopes of grass where most of Hamburg stands ----
 function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
- const {k,end}=works(s,233,[2048,1536]),{b,low,r,print}=k,N=(x:number,z:number)=>nearest(line,x,z),lawn=turfed('elbe',{wild:.45,mown:0,bare:0x8a7552,like:[.116,.176,.046]})
+ const {k,end}=works(s,233,[2048,1536]),{b,low,r,print}=k,N=(x:number,z:number)=>nearest(line,x,z),lawn=turfed('elbe',{as:'hamburg',wild:.45,mown:0,bare:0x8a7552})
  const on=(p:Corner,q:Corner,list:readonly Sponsor[],each=4.4,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:-.11,y:.10,h:.92,each,list,scale:.9,key:'e',...o})}
  on([-18.4,61],[-47,56],[roast,own,tack,roast],4.2);on([-48,55],[-53,38],[own,bank_],4.6);on([-53,37],[-53,8],[tack,tack,roast,tack],4.8);on([-53,7],[-53,-34],[roast,own,roast,bank_],4.6);on([-53,-35],[-53,-72],[tack,own,shoes],4.8);on([-52.8,-72.8],[-45.8,-81],[bank_,own],4.6);on([-45,-81],[12,-82.4],[bank_,bank_,own,own,light],4.7);on([14,-82.4],[34,-77],[own,feed],4.6);on([36,-75],[43,-60],[wagon,own],4.2);on([43,-59],[42.6,-8],[own,wagon,wagon,paving,own],4.7);on([42.6,-7],[42.5,39],[paving,shoes,paving,feed],4.7);on([42.4,40.4],[28.6,60.9],[wagon,own,feed],3.1)
  // A round bar of dark wood lies on top of the boards on the side of the public. The line begins and ends at the way in.
