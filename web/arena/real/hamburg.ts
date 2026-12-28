@@ -145,10 +145,10 @@ function meadow(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things
   // Horses keep it short where they land: ankle deep on the slope, lower and thinner the nearer the torn strip, and what is
   // left in the strip lies flat.
   const long_:Spot[]=[],up:[number,number,number]=[0,.80,.60],dye=new T.Color();for(let i=0;i<(low?900:11000);i++){
-   const x=22.2+11.6*r(),z=-40.6+5.3*r(),t=bareAt(torn,x,z),worn=ease(-.45,.22,t);if(t>.02&&r()>.10)continue
-   const edge=1-min(1,abs(t)/.22),straw=r()<.10+.66*worn,k=(.80+.42*r())*(.86+.3*drift(x*.9,z*1.1));dye.setRGB(straw?2.15*k:1.72*k,straw?1.62*k:1.44*k,straw?1.45*k:1.18*k)
+   const x=22.2+11.6*r(),z=-40.6+5.3*r(),t=bareAt(torn,x,z),worn=ease(-.45,.22,t);if(t>.02&&r()>.035)continue
+   const edge=1-min(1,abs(t)/.22),straw=r()<.10+.66*worn,k=(.80+.42*r())*(.86+.3*drift(x*.9,z*1.1));dye.setRGB(straw?1.95*k:1.40*k,straw?1.50*k:1.30*k,straw?1.30*k:.98*k)
    // Sunk to half its height: only the tips stand out of the turf, and a tip is fine where a whole small tuft is a lump.
-   const s_=(.24+.13*r())*(z>-35.9?.7:1),tall=s_*(.72+.5*r()),y=h(x,z)-.02;if(low||i%13){g.l.tuft('grass',x,y-tall*(.40+.22*worn),z,s_*1.2,tall,low?2:3,{tint:dye,ao:.95,sway:.3,n:up,dull:straw?.5:.12});continue}
+   const lone=t>.02,s_=(lone?.12+.10*r():.24+.13*r())*(z>-35.9?.7:1),tall=s_*(lone?.5:.72+.5*r()),y=h(x,z)-.02;if(low||i%13){g.l.tuft('grass',x,y-(lone?0:tall*(.40+.16*worn)),z,s_*1.2,tall,low?2:3,{tint:dye,ao:.95,sway:.3,n:up,dull:straw?.5:.12});continue}
    long_.push({x,y,z,s:.13+.11*r()+.06*edge,tone:1.7+.6*r(),hue:straw?[1.3,1.15,.80]:[1.0,1.28,.62]})}
   const near_=new T.Group();near_.name='Long grass';s.root.add(near_);growStems(near_,'marram',long_,{value:0},low,'Long grass on the wall',.7)
   // Which of its shapes a tuft takes is settled by the lens that sees the wall. A lens of the sun has no say.
