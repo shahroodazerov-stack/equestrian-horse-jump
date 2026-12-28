@@ -131,8 +131,9 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
    Object.assign(s.uniforms,live,{neckTable:{value:necks()},bounce:{value:bounce}},figures?{stage:seen.stage}:{})
    s.vertexShader=common+vertex+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <begin_vertex>',main+paint)
    s.fragmentShader='varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;uniform vec3 bounce;\n'+s.fragmentShader.replace('#include <map_fragment>',`
-   vec3 n_=normalize(slope_);bool under=dot((viewMatrix*vec4(n_,0.)).xyz,vViewPosition)<0.;if(under)n_=-n_;
-   float t_=on_.x,q_=mod(on_.y+3.14159265,6.2831853)-3.14159265,peak=smoothstep(${(line-.005).toFixed(3)},${(line+.012).toFixed(3)},t_),ribbon=smoothstep(.555,.57,t_)*(1.-peak);
+   vec3 n_=normalize(slope_);float t_=on_.x;bool away=dot((viewMatrix*vec4(n_,0.)).xyz,vViewPosition)<0.,under=away&&t_>${(line-.05).toFixed(3)};if(under)n_=-n_;
+   // Only a brim is seen from below. The far side of a dent looks away as well, and it was black.
+   float q_=mod(on_.y+3.14159265,6.2831853)-3.14159265,peak=smoothstep(${(line-.005).toFixed(3)},${(line+.012).toFixed(3)},t_),ribbon=smoothstep(.555,.57,t_)*(1.-peak);
    // A cap has a peak of the second colour and a mark in front, a hat a ribbon.
    float mark=(1.-smoothstep(.20,.24,abs(q_)))*smoothstep(.30,.33,t_)*(1.-smoothstep(.50,.53,t_))*step(.45,fract(dyeB_.w*4.1));
    diffuseColor.rgb=mix(dyeA_.rgb,dyeB_.rgb,dyeA_.w>.5?max(peak*smoothstep(.30,.46,cos(q_)),mark):ribbon);

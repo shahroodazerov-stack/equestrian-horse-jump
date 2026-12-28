@@ -41,6 +41,8 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
  const cell=2.2,given=new Map<string,{x:number,y:number,z:number,n:ScanName,top:number}[]>(),key=(x:number,z:number)=>floor(x/cell)+','+floor(z/cell)
  // Fair hair is dyed where hardly anybody has it, and at any show there is a good share of grey.
  const maneOf=(n:ScanName,hair:number,of:One['of'],face:string,same:number,p:number,q:number,v:number)=>{
+  // Her plait keeps the colour it was photographed in, so the rest of her does as well.
+  if(n==='g01')return undefined
   if(face==='a')return p<.2?grey:undefined;if(face==='b'||n==='f06')return undefined
   const native=v<deep,fair=hair>24;if(p<(same>6.5?.46:.24)&&!(native&&fair))return undefined
   return of!=='k'&&p>(deep>.5?.90:.83)?greys[floor(q*3)]:native?darks[floor(q*5)]:manes[floor(q*manes.length)]
