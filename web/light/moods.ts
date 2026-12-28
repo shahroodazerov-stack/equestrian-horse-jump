@@ -81,16 +81,21 @@ export const onTurf={open:1.08,curve:.7,black:.1,fill:1.15}
 // Thirteen pictures from the very spot of a photograph then showed the darkest twentieth at 32 of 255 where the photograph has
 // 24, and the lightest tenth at 186 where it has 202: more contrast, less fill, white a little earlier.
 export const inDaylight={aim:[.31,.77] as [number,number],fill:.4,toe:2.8,contrast:1.05,curve:1.5,black:1.2,white:.87}
+// And under lamps in a hall. Out of doors half of a night is black sky, and that stays black. Photographs of rings in Geneva and Stuttgart have their darkest tenth at 13 to 17 of 255 and the brightest
+// hundredth at 234 to 248: the stands are dark but one sees into them, and rails and sand are white. Ours stood at 4 and
+// at 198, with the iris a third of a stop too far shut.
+export const underLamps={aim:[.55,.85] as [number,number],toe:1.9,white:.88}
 // A roof of glass, a wood and a grey sky have the same day. After dark the lamps have rows of their own.
 const byDay=(c:Course,name:MoodName)=>!c.night&&!c.circuit?.floodlights&&!['blue','lamps','final','barn'].includes(name)
 // In 2,400 photographs of five shows the leaves of the trees have a lightness of 30 to 35 in the middle, 15 to 20 in the
 // darkest tenth and 50 to 53 in the lightest, and four parts of red and two of blue to five of green. Ours were as dark as
 // the shade in all of it, and a wood was one wall.
 export const summer={canopy:[2.6,1.8,2.6,.012] as [number,number,number,number],sap:[1,1,1] as [number,number,number],blue:198}
-const underSky=(c:Course)=>!!c.circuit&&(c.mode===0||c.mode===3)&&!c.land&&!c.home&&stops[c.circuit.site].scene!=='glass'&&stops[c.circuit.site].scene!=='hall'
+const roofed=(c:Course)=>['hall','glass'].includes(stops[c.circuit?.site??0].scene)
+const underSky=(c:Course)=>!!c.circuit&&(c.mode===0||c.mode===3)&&!c.land&&!c.home&&!roofed(c)
 // The row of this ride, with what is different at its place.
 export function moodFor(c:Course):Mood|undefined{
- const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...name==='blue'||name==='lamps'||name==='final'?{toe:2.8}:name==='late'?{toe:2.1}:{},...own},{rain,wet}=conditionsOf(c)
+ const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...(name==='lamps'||name==='final')&&roofed(c)?{...underLamps,aim:[...underLamps.aim]}:name==='blue'||name==='lamps'||name==='final'?{toe:2.8}:name==='late'?{toe:2.1}:{},...own},{rain,wet}=conditionsOf(c)
  // The meter takes a green ring for dusk and opens by more than a stop, so that grass in the
  // sun lay as pale as straw. A man at a camera looks at the white rails and stops down a little.
  if(mood&&(c.mode===0||c.mode===3)&&c.circuit&&!c.circuit.sand&&!c.home&&!c.land&&!c.night){mood.open*=onTurf.open;mood.punch=[mood.punch[0]*onTurf.curve,mood.punch[1]*onTurf.black];mood.fill+=onTurf.fill}
