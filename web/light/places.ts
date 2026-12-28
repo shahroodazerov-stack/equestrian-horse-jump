@@ -53,7 +53,7 @@ export const spots:Record<string,Spot>={
  athens:{plate:1,turn:120,sun:[108,34],rig:day(5.9,[1.06,1,.92],.95,1.38,.0005),clouds:[.26,.62],mood:{fill:.44,contrast:1.16}},
  // Five in the afternoon in July. Fair-weather clouds over the Soers. The sun comes from the right, so far down that it reaches under the long roof:
  // the people there sat in the shade before, one brown mass, and half of the ring with them.
- aachen:{plate:18,turn:0,sun:[98,31],rig:day(5.6,[1.04,1,.93],1.20,1.40,.0006,{relief:1.05}),clouds:[.30,.62],mood:{fill:.46,sky:1.45,film:[.15,.85,.055,.80],canopy:[1.9,1.3,1.9,.012],sap:[.78,.96,.96]}},
+ aachen:{plate:18,turn:0,sun:[98,31],rig:day(5.6,[1.04,1,.93],1.20,1.40,.0006,{relief:1.05}),clouds:[.30,.62],mood:{fill:.46,sky:1.45,balance:[.985,1,1.045],film:[.15,.85,.055,.80],canopy:[1.9,1.3,1.9,.012],sap:[.78,.96,.96]}},
  // Three on a Sunday in September, when the Grand Prix is ridden. The far end looks south, so the sun stands ahead on
  // the right, over the roof of the grandstand: it lights the lawn, the white stand and the cottonwoods from the side.
  calgary:{plate:44,turn:0,sun:[-124,34],rig:day(5.8,[1.07,1,.91],1.20,1.32,.0005),clouds:false,mood:{fill:.46,sky:1.35,film:[.15,.85,.055,.80],canopy:[1.9,1.3,1.9,.012],sap:[.78,.96,.96]}},

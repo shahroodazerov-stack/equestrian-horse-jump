@@ -55,7 +55,7 @@ function flying(k:Work,team:string,x:number,y0:number,z:number,h:number,wind:rea
 }
 // Half-timbering between two heights: pale stone, dark beams, a cross where the plan has one.
 function timbered(f:Face,u0:number,u1:number,v0:number,v1:number,o:{posts:number,cross?:readonly number[],o?:number}){
- const z=o.o??0,W=paint('stone',plaster),B=paint('timber',beam),n=o.posts,d=(u1-u0)/n;f.sheet(W,u0,v0,u1,v1,z)
+ const z=o.o??0,W=paint('render',plaster),B=paint('timber',beam),n=o.posts,d=(u1-u0)/n;f.sheet(W,u0,v0,u1,v1,z)
  for(let i=0;i<=n;i++)f.box(B,u0+i*d-.13,u0+i*d+.13,v0,v1,z,z+.09,'kb');for(const v of [v0,v1-.24])f.box(B,u0,u1,v,v+.24,z,z+.10,'k')
  for(const i of o.cross??[])for(const s of [-1,1]){const m=u0+(i+.5)*d,a=f.at(m-s*d/2,v0+.12,z+.05),c=f.at(m+s*d/2,v1-.12,z+.05);f.b.bar(B,a,c,.12,.24,false)}
 }
@@ -237,7 +237,7 @@ function slope(s:Stage){
 }
 // ---- the clubhouses: half-timber and brown tiles, two floors of glass that look into the ring ----
 function clubs(s:Stage){
- const {k,end}=works(s,73,[1024,512]),{b,low,print,r}=k,B=paint('timber',beam),stone_=paint('stone',plaster),wall=paint('brick',brick),R=roofs(),step=low?.9:.42
+ const {k,end}=works(s,73,[1024,512]),{b,low,print,r}=k,B=paint('timber',beam),stone_=paint('render',plaster),wall=paint('brick',brick),R=roofs(),step=low?.9:.42
  // One: the great hall at the end of the grandstand, its long side to the lawn, a gable towards the bank.
  {const yaw=-2.228,f=new Face(b,55.2,0,8.9,yaw),h=16.2,D=-13.6
   f.box(stone_,-h,h,0,8.6,D,0,'b');f.box(wall,-h-.05,h+.05,0,1.0,D-.05,.05,'b');for(const [v,q] of [[1.5,2.7],[5.2,2.6]] as const){rooms(k,f,-h+.8,h-.8,v,q,.03,2.05,beam,.2);f.box(B,-h,h,v+q,v+q+.3,0,.14,'k')}
