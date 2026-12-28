@@ -138,6 +138,8 @@ const lasts:Record<number,number>={[H.Unseated]:1.7,[H.Spook]:1.4,[H.Buck]:1.5,[
 // How fast the balance comes back (seatBack in sim/tuning.h) and how fast he comes to the
 // middle again (sit() in ride22.cpp).
 const SEAT=.52,LEAN=.9
+// Three blows in one tick push him over as far as it goes, and then nothing says any more how he sat before. Not farther over to the other side than this.
+const other=.25
 // The core takes the balance away in one tick. A body needs a fifth of a second for it:
 // seat and lean as they would be without the last blow, handed over to what they are.
 export function balanceAt(events:readonly Told[],tick:number,s:Float32Array){
@@ -149,7 +151,8 @@ export function balanceAt(events:readonly Told[],tick:number,s:Float32Array){
   if(t>.3)break
   const much=(e.value??0)/1.7,left=1-smooth((t+1/120)/.26)
   // Undo what has come back since, then the blow.
-  const then=Math.min(1,1-(1-s[St.Seat])*Math.exp(SEAT*t)+back),was=clip(s[St.Lean]*Math.exp(LEAN*t)+tilt,-1,1),lost=Math.min(1,then+much)-then,went=clip(was-(e.side||1)*much*1.7,-1,1)-was
+  const then=Math.min(1,1-(1-s[St.Seat])*Math.exp(SEAT*t)+back),is=s[St.Lean]*Math.exp(LEAN*t),end=Math.sign(is),far=Math.abs(is)>.98
+  const held=(x:number)=>far?end*Math.min(1,Math.max(-other,end*x)):clip(x,-1,1),was=held(is+tilt),lost=Math.min(1,then+much)-then,went=held(was-(e.side||1)*much*1.7)-was
   seat+=left*lost;lean+=left*went;back+=lost;tilt+=went
  }
  return {seat,lean}

@@ -3,16 +3,6 @@
 namespace eq::horse {
 namespace {
 constexpr f32 kOpens = 3.0f;
-// What a muscle still has at this speed. Hill: it is weaker the faster it shortens, and
-// holds half as much again when it is drawn out. In a leg a long tendon stretches and springs back in line with it, so the
-// muscle itself goes slower than the joint (Biewener 1998, Wilson et al. 2003). That is why the curve sags less than a bare
-// muscle's would.
-EQ_INLINE f32 hill(f32 v, f32 fast) {
-  const f32 u = v / fast;
-  if (u <= 0) return 1.5f - .5f * (1 + u) / (1 - 7 * u) ;
-  return u >= 1 ? 0.f : (1 - u) / (1 + 2 * u);
-}
-
 }  // namespace
 
 void muscles(Mind& mind, const Body& b, const Anatomy& a, const f32* torque) {

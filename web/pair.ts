@@ -693,7 +693,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const exerts:Effort={phase:s[7],rate:s[10],speed,lead:changeOf(s,revision).led??s[8],gaits:stride,changed:way.changed??Infinity,on:active*astride,since:air?fly*s[43]:s[43]+landing,until:air?(1-fly)*s[43]:-landing,
    push:shove,size:(s[43]-.45)/.4,ready:Math.min(s[36],prepared),grade,brake:clip(heldBack(speed,s[5])+.35*col),turn,held:mood.neck,rein:revision<25?undefined:[s[157],s[158]]}
   // Over a fixed fence he falls by his own weight: horse/falls.ts.
-  const falling=way.falling=falls?.pose(s,t,way.told?.events??[],way.footed,{trunk:spine,hips:hind,neck:neckM,head:headM,limbs:limbsNow,shoulders},root)
+  const falling=way.falling=falls?.pose(s,t,way.told?.events??[],way.footed,{trunk:spine,hips:hind,neck:neckM,head:headM,limbs:limbsNow,shoulders},root,way.landed)
   way.body=falling?1:falls?.finds??0;way.fell=falling&&falls
   if(falling||falls?.finds){chest.copy(spine);move(body,spine);move(head,headM);feet.forEach((f,i)=>move(f,limbsNow[i][3]))}
   flesh(spine,hind,neckM,headM,limbsNow,shoulders,{breath:breath*(1+(revision<26?.55:.95)*mood.heave)-.7*mood.puff-1.1*mood.twitch,jaw:.02+.05*lipMotion+.13*mood.jaw,flare,blink:clip(focus.close+mood.lid,-.25),ears,

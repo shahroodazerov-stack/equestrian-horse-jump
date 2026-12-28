@@ -38,6 +38,7 @@ import * as school from './school'
 import {study} from '../../web/horse/pace-change'
 import {told} from '../../web/people/crowd-mood'
 import {tellOf} from '../../web/people/feature'
+import {landingOf} from '../../web/horse/feature'
 // 200 and on are the courses across the country, 300 and on their parts in the field school.
 const countryOf=(site:number)=>site>=300?stretches[site-300]:trails[site-200]
 
@@ -218,7 +219,7 @@ export async function open(canvas:HTMLCanvasElement){
   const light=view.scene.userData,lit=look?.[2]??1
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}
   // The horse carries itself as in this ride, where it knows how to.
-  const own=(view.actor as any).way;if(own&&!ask.feel){own.ride=run.rec;run.seek(s[0]);own.footed=run.footing;own.crash=run.crash}
+  const own=(view.actor as any).way;if(own&&!ask.feel){own.ride=run.rec;run.seek(s[0]);own.landed=landingOf(run)?.footing;own.footed=run.footing;own.crash=run.crash}
   // The face of the prize-giving: place, and seconds since the name fell. Place 0 is the winner in the hymn.
   if(ask.prize)view.actor.root.userData.mien=ask.prize[0]?prizeFace(ask.prize[1]+3,ask.prize[1],ask.prize[0],run.course.entry?.name??''):hymnFace(ask.prize[1],run.course.entry?.name??'');else delete view.actor.root.userData.mien
   // A still, however few frames it gathers.

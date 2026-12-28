@@ -23,13 +23,25 @@ void with6(const f32 a[6][6], f32* x) {
     for (u32 j = i + 1; j < 6; j++) x[i] -= a[j][i] * x[j];
 }
 // What it can give that is nearest to p, in units of the weight.
-Vec3 nearest(const Bearer& b, Vec3 p, f32 scale) {
+Vec3 inCone(const Bearer& b, Vec3 p, f32 scale) {
   f32 up = dot(p, b.normal);
   const Vec3 side = p - up * b.normal;
   const f32 across = length(side), most = b.most * scale;
   if (across <= b.grip * up && up <= most) return p;
   up = clamp((up + b.grip * across) / (1 + b.grip * b.grip), 0.f, most);
   return up * b.normal + side * (across > b.grip * up ? b.grip * up / across : 1.f);
+}
+Vec3 nearest(const Bearer& b, Vec3 p, f32 scale) {
+  // One after the other and then once more is near enough: the others are asked again anyway. The ground has the last word.
+  for (u32 round = 0; round < (b.count ? 2u : 0u); round++) {
+    for (u32 i = 0; i < b.count; i++) {
+      const Bearer::Bound& x = b.bounds[i];
+      const f32 is = dot(x.along, p), over = is - clamp(is, x.from * scale, x.to * scale);
+      if (over != 0) p -= x.along * (over / lengthSquared(x.along));
+    }
+    p = inCone(b, p, scale);
+  }
+  return b.count ? p : inCone(b, p, scale);
 }
 }  // namespace
 

@@ -10,6 +10,10 @@ struct Bearer {
   f32 ready = 0;               // how much it may differ from that, 0 to 1. Nought: it takes no part
   f32 grip = .9f, most = 0;    // friction, and N along the normal
   Vec3 gives;                  // out
+  // What the muscles above it can hold: along each of these it gives at least `from` and at the most `to`, in N m.
+  struct Bound { Vec3 along; f32 from, to; };
+  const Bound* bounds = nullptr;
+  u32 count = 0;
 };
 inline constexpr u32 kMostBearers = 16;
 inline constexpr u32 kAgrees = 12;  // times that they come to terms

@@ -34,6 +34,10 @@ void place(Body& b, const Anatomy& a, f32 x, f32 z, f32 yaw, const Ground& g) {
 // s before they land in which the forelegs are ready for the ground.
 constexpr f32 kStretched = .09f;
 constexpr f32 kForeTuck[kMostJoints] = {0, .46f, .10f, 1.22f, -2.20f, -.80f, -.30f}, kHindTuck[kMostJoints] = {0, .10f, -1.00f, 1.15f, -.70f, -.40f, 0};
+constexpr f32 kStraight = 1.f, kSpent = 1.08f;  // so long is a leg that pushes with less, and one that has nothing left to push with
+constexpr f32 kNods = 1.7f;      // rad/s at which he brings his nose back at the most
+constexpr f32 kHeadUp = .95f;    // of what his trunk hangs down in front as he lands, so much he lifts his neck
+constexpr f32 kStrains = 2.5f;   // times what a muscle holds: more than that he does not plan. The rest of what is too much the muscles cut off themselves
 constexpr f32 kLongest = 1.04f;  // of a leg, in heights at which it stands. Quite straight it has 1.11
 constexpr f32 kHurry = 1.1f;     // strides a second when he has to catch himself
 constexpr f32 kRisen = .42f;       // m that his hind legs have lifted him when the last of them leaves the ground
@@ -168,7 +172,7 @@ EQ_INLINE Vec3 within(Vec3 v, f32 most) { return {clamp(v.x, -most, most), clamp
 // While no foot is on the ground his stride waits for the ground, or hurries: the next foot comes down when he does. How much faster than usual it goes.
 static f32 hurries(const Body& b, const Anatomy& a, const Ground& g, const Pace& pace, const Orbit& orbit, const Habits& habit, f32 v) {
   if (pace.gait < Gait::Trot || pace.gait == Gait::Back || pace.rate <= 0) return 1;
-  f32 wait = 1;
+  f32 wait = 1.f;
   u32 next = 0;
   for (u32 k = 0; k < kLegs; k++) {
     if (b.hoof[k].bears) return 1;
@@ -383,7 +387,7 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
     if (h.bears && (over || gone)) h.bears = false, h.early = stand >= 0, h.at = p, h.off = p - w.centre, h.tilt = tilt, h.since = 0, h.from = max(air_, 0.f);
     if (stand < 0) h.early = false;
     far = clamp(far, 0.f, 1.f);
-    floor_ += turf[k].height, floors += 1;
+    floor_ += turf[k].height, floors += 1.f;
 
     const bool caught = !h.bears && !h.early && h.down && h.since > .04f && (stand < 0 ? flies(0) < .8f : true);
     h.trip = caught ? min(h.trip + 2.4f * dt, .20f) : max(h.trip - .9f * dt, 0.f);
@@ -455,7 +459,7 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
       const Vec3 root = w.p[up] + (glides + cross(spins, w.p[up] - from)) * later + rotate(q, m.link[l.first].at);
       aim.sole = rotateBack(q, to - root);
       aim.tilt = toTilt - asin(clamp(rotate(q, {0, 0, -1}).y, -1.f, 1.f));
-      for (u32 i = 0; i < l.count; i++) aim.pose[i] = 0, aim.loose[i] = 1;
+      for (u32 i = 0; i < l.count; i++) aim.pose[i] = 0, aim.loose[i] = 1.f;
       if (fore) {
         aim.pose[kKnee] = -1.35f * fold, aim.pose[kElbow] = .55f * fold, aim.pose[kShoulder] = .12f * fold, aim.pose[kForeFetlock] = -.45f * fold;
         aim.loose[kBlade] = .22f, aim.loose[kShoulder] = .35f, aim.loose[kElbow] = 1, aim.loose[kKnee] = h.bears ? .05f : .6f;
@@ -479,8 +483,11 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
     // What it should give.
     Bearer& x = bears[k];
     x.arm = p - w.p[0], x.normal = turf[k].normal, x.grip = min(turf[k].grip, h.holds) * .8f, x.most = weight * 3.2f;
+    // A leg that is nearly straight has nothing left to push with. The others have to know it.
+    const f32 far_ = length(p - w.p[l.first]) / l.stands, has = 1 - smoothstep(kStraight, kSpent, far_);
+    x.most *= has;
     if (h.bears && b.tone > .2f && above < .06f) {
-      const f32 push = halts ? 1.f : bearing(far), gives = weight * pace.bears[k] * push;
+      const f32 push = halts ? 1.f : bearing(far), gives = weight * pace.bears[k] * push * has;
       if (mine) {
         const Push2 f = pushOf(flat, leap.up[pairOf(leap, k)], leap.on[pairOf(leap, k)], far, dot(p - w.centre, face.on));
         x.asks = Vec3{0, f.up, 0} + face.on * f.on, x.ready = (habit.ready + push) * jump.ready;
@@ -512,7 +519,7 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
     const f32 far = length(Vec3{off.x, 0, off.z});
     if (b.hoof[k].bears && far > worst) worst = far, which = i32(k);
     all &= b.hoof[k].bears;
-    if (b.hoof[k].bears && !(b.lifts && b.steps == i32(k))) middle += off, stood += 1;
+    if (b.hoof[k].bears && !(b.lifts && b.steps == i32(k))) middle += off, stood += 1.f;
   }
   const f32 aside = dot(goes, face.right);
   b.square = pace.gait == Gait::Halt ? abs(b.pace) < .45f && abs(aside) < .30f && worst < .34f : abs(b.pace) < .30f && abs(aside) < .20f && worst < .24f;
@@ -534,8 +541,10 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
 
   // 3. The neck, the head and the back.
   const f32 low = clamp(v / 14, 0.f, 1.f) * .30f - .16f * o.frame;
-  want[9] = -low - .55f * swing.pitch, want[10] = -.55f * o.bend, want[11] = 0;
-  want[12] = -.10f * clamp(v / 14, 0.f, 1.f) - .25f * o.frame, want[13] = .5f * low - .30f * o.frame - .3f * swing.pitch;
+  // As he comes down he keeps his head up, and does not let it go down with his forehand.
+  const f32 nose_ = asin(clamp(rotate(s.q, {0, 0, -1}).y, -1.f, 1.f)), neck_ = clears ? nose_ : swing.pitch, lifts_ = (leaps || clears) && nose_ < 0 ? kHeadUp : .55f;
+  want[9] = -low - lifts_ * neck_, want[10] = -.55f * o.bend, want[11] = 0;
+  want[12] = -.10f * clamp(v / 14, 0.f, 1.f) - .25f * o.frame, want[13] = .5f * low - .30f * o.frame - .3f * neck_;
   want[7] = -.10f * o.bend;
   if (pace.gait == Gait::Canter || pace.gait == Gait::Gallop) {
     // Hips forward as the first hind foot comes down, back as the last one leaves: that makes both of them longer.
@@ -554,7 +563,9 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
   // In a turn the push leans in with him: sideways he goes in and out as he goes up and down, and in the air nothing holds him.
   const f32 aslant = tan(tip);
   lift += face.right * (aslant * (kGravity + swing.rises + stops * swing.climbs + firm * swing.up)) + face.on * (swing.ahead + habit.lagPush * b.lags);
-  Vec3 roll = habit.turnFirm * wrong + habit.turnStop * (turns - spin) + face.right * swing.spins;
+  // Far off he comes back at a pace that he can stop again: a foot pushes only while it stands, and not to every side.
+  const f32 hangs = dot(wrong, face.right), quick = kNods * habit.turnStop / habit.turnFirm;
+  Vec3 roll = habit.turnFirm * (wrong + face.right * (clamp(hangs, -quick, quick) - hangs)) + habit.turnStop * (turns - spin) + face.right * swing.spins;
   for (u32 d = 6; d < m.dofs; d++) {
     const f32 fast = d < a.leg[0].dof ? clamp((want[d] - b.want[d]) / dt, -28.f, 28.f) : speeds[d];
     accel[d] = clamp((fast - b.goes[d]) / dt, -420.f, 420.f);
@@ -562,7 +573,7 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
   }
   if (drawn) {
     for (u32 d = 6; d < m.dofs; d++) s.angle[d] = b.want[d] = want[d], s.speed[d] = b.goes[d];
-    for (u32 i = 1; i < m.links; i++)
+    for (u32 i = 1.f; i < m.links; i++)
       if (m.link[i].joint == Joint::Ball) s.turn[i] = Quat::fromRotation({want[m.link[i].dof], want[m.link[i].dof + 1], want[m.link[i].dof + 2]});
     for (u32 k = 0; k < kLegs; k++) b.hoof[k].plan = bears[k].asks, b.hoof[k].down = b.hoof[k].bears;
     return;
@@ -588,6 +599,23 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
   if (bore) {
     const Vec3 more = sum.v - all_.v, turn = sum.w - all_.w, nods = face.right * dot(turn, face.right), sways = face.right * dot(more, face.right);
     all_.v += (more - sways) * trust + sways * leansOn, all_.w += nods * trust + (turn - nods) * leansOn;
+  }
+  // No leg gives more than its muscles hold as it stands and moves now. A joint that is at its stop needs none. Fetlock and
+  // hoof hang on their long sinews.
+  constexpr u32 kHeld = 5;
+  Bearer::Bound bounds[kLegs][kHeld];
+  for (u32 k = 0; k < kLegs; k++) {
+    Bearer& x = bears[k];
+    if (x.ready <= 0) continue;
+    x.bounds = bounds[k];
+    const Limb& l = a.leg[k];
+    for (u32 i = 0; i + 2 < l.count; i++) {
+      const u32 d = l.dof + i;
+      const Range& r = a.range[d];
+      const f32 speed = .5f * (s.speed[d] + b.goes[d]), angle = s.angle[d];
+      const f32 most = angle > r.most - .05f ? 1e6f : r.forth * b.tone * hill(speed, r.fast), least = angle < r.least + .05f ? -1e6f : -r.back * b.tone * hill(-speed, r.fast);
+      bounds[k][x.count++] = {cross(w.axis[d].w, x.arm) + w.axis[d].v, min(torque[d] - kStrains * most, 0.f), max(torque[d] - kStrains * least, 0.f)};
+    }
   }
   Spatial left = spread(bears, kLegs, all_, weight, tall, habit.softPush, habit.softTurn);
   left.v += Vec3{torque[0], torque[1], torque[2]} - all_.v, left.w += Vec3{torque[3], torque[4], torque[5]} - all_.w;
@@ -664,7 +692,7 @@ void take(Body& b, const Anatomy& a, const State& now, f32 tips) {
   const Vec3 on = rotate(now.q, {0, 0, -1}), goes{now.speed[0], now.speed[1], now.speed[2]};
   b.x = now.p.x, b.z = now.p.z, b.yaw = atan2(on.x, -on.z), b.pace = on.x * goes.x + on.z * goes.z;
   for (u32 d = 6; d < a.model.dofs; d++) b.want[d] = now.angle[d];
-  for (u32 i = 1; i < a.model.links; i++) {
+  for (u32 i = 1.f; i < a.model.links; i++) {
     if (a.model.link[i].joint != Joint::Ball) continue;
     const Vec3 is = toRotation(now.turn[i]);
     for (u32 j = 0; j < 3; j++) b.want[a.model.link[i].dof + j] = is[int(j)];
@@ -673,6 +701,6 @@ void take(Body& b, const Anatomy& a, const State& now, f32 tips) {
   if (tips == 0) return;
   const Vec3 rolls = on * tips - Vec3{0, 1, 0} * (.4f * tips);
   for (u32 k = 0; k < 3; k++) b.state.speed[3 + k] += rolls[int(k)];
-  b.fall.part = Feet::Falls, b.fall.side = tips < 0 ? -1.f : 1.f, b.fall.rests = 1.2f, b.fall.flies = 1;
+  b.fall.part = Feet::Falls, b.fall.side = tips < 0 ? -1.f : 1.f, b.fall.rests = 1.2f, b.fall.flies = 1.f;
 }
 }  // namespace eq::horse

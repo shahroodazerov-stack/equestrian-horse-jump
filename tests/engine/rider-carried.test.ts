@@ -13,7 +13,7 @@ import {ridden} from '../../tools/shoot/scripted'
 import type {Way} from '../../web/horse/reactions'
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')));setEngine(new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm'))))
 const model=await mare(false),version=37
-for(const {name,type,...ask} of [{name:'stumble',type:H.Stumble,land:203,seed:1,horse:3},{name:'slip',type:H.Slip,land:202,seed:5,horse:4},{name:'fall',type:H.Stumble,land:201,seed:2,horse:3,rails:1.4}]){
+for(const {name,type,...ask} of [{name:'stumble',type:H.Stumble,land:203,seed:1,horse:3},{name:'slip',type:H.Slip,land:202,seed:5,horse:4},{name:'fall',type:H.Stumble,land:200,seed:8,horse:2,rails:1.5}]){
  const run=ridden({rider:'good',version,...ask}),e=run.rec.events.findLast(e=>e.type===type)!,p=pair(model,0,run.course.mode,true,run.course),way=p.way as Way
  const to=name==='fall'?run.rec.ticks+24:e.tick+300
  const film=(from=e.tick-30)=>{
@@ -28,8 +28,8 @@ for(const {name,type,...ask} of [{name:'stumble',type:H.Stumble,land:203,seed:1,
  }
  const one=film(),two=film()
  one.at.forEach((v,i)=>assert.ok(v.distanceTo(two.at[i])<.02,`picture ${i} is another the second time, by ${v.distanceTo(two.at[i])} m`))
- // Metres a second a second, in the weight that things have. Three pictures make one number, and as soon as he has some weight the first of them must have it too. While the picture goes over from the drawn horse to his own body the back itself is thrown about.
- const g=(l:Vector3[])=>l.slice(2).map((q,i)=>q.clone().addScaledVector(l[i+1],-2).add(l[i]).length()*3600/9.81),head=g(one.at),seat=g(one.seat),most=(l:number[],own:(b:number)=>boolean)=>Math.max(0,...l.filter((_,i)=>own(one.body[i+1])&&(!one.body[i+1]||one.body[i]>0)&&!one.fell[i+2]))
+ // Metres a second a second, in the weight that things have. Three pictures make one number, and as soon as he has some weight the first of them must have it too. Without weight only what comes before it counts here: after it he rides on as drawn, over whatever comes next. While the picture goes over from the drawn horse to his own body the back itself is thrown about.
+ const g=(l:Vector3[])=>l.slice(2).map((q,i)=>q.clone().addScaledVector(l[i+1],-2).add(l[i]).length()*3600/9.81),head=g(one.at),seat=g(one.seat),first=one.body.findIndex(b=>b>0),most=(l:number[],own:(b:number)=>boolean)=>Math.max(0,...l.filter((_,i)=>own(one.body[i+1])&&(one.body[i+1]>0||i<first)&&(!one.body[i+1]||one.body[i]>0)&&!one.fell[i+2]))
  console.log(`${name}: on a horse who looks for his feet his head is braked with ${most(head,b=>b===1).toFixed(1)} g at the most, the saddle with ${most(seat,b=>b===1).toFixed(1)}. On the way there ${most(head,b=>b>0&&b<1).toFixed(1)} and ${most(seat,b=>b>0&&b<1).toFixed(1)}, before it ${most(head,b=>!b).toFixed(1)}`)
  // How hard the horse hits the ground to stay on his feet is his affair: the rider's head gets what the saddle gets, and not much more.
  // Before that, in the tick in which he slips, the pair stays where the ride has it, and the rider does not leap to one side.

@@ -55,7 +55,8 @@ Ends saves(Room& room, Save& s, const Anatomy& a, const Goes& goes, f32 dt) {
   const State& is = b.state;
   const Vec3 up = rotate(is.q, {0, 1, 0}), on = rotate(is.q, {0, 0, -1});
   s.pace = lerp(s.pace, length(Vec3{is.speed[0], 0, is.speed[2]}), min(1.f, 6 * dt));
-  if (b.fall.part != Feet::On) return s.ends = Ends::Fell;
+  // Once the picture is on its way back to the riding he has his feet: to throw him down from there would throw him about as well.
+  if (b.fall.part != Feet::On && s.ebbs <= 0) return s.ends = Ends::Fell;
   const bool well = up.y > .95f && abs(on.y - s.slope) < .24f && is.p.y + s.slope * is.p.z > .84f * a.height && s.back <= 0;
   s.calm = well ? s.calm + dt : 0;
   if (s.ebbs > 0 || (s.t > kLeast && s.calm > kCalm) || s.t > kLongest) s.ebbs += dt;
