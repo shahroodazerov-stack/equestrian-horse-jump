@@ -25,9 +25,9 @@ export type Fall={
 // How dense a streak is, how dense a sheet, and how long the shutter of a camera
 // in poor light stays open. At sixty pictures a second a streak then nearly
 // reaches the next one, and the rain flows without looking like scratches. A picture can try others: scene.userData.fall.taste.
-const taste=[.25,.18,1/54]
+const taste=[.25,.075,1/54]
 // Boxes of drops that go along with the lens. Metres across, drops, and drops on Performance.
-const boxes=[[5,2600,800],[13,8000,2400],[30,8000,1200]],sheets=52,sheetBox=120
+const boxes=[[5,2600,800],[13,8000,2400],[30,8000,1200]],sheets=30,sheetBox=120
 
 // Trackside, Portrait, Footwork, Grandstand, Close-up and the crane stand out in the rain.
 const wetLenses=[3,5,6,7,8,9]
@@ -65,7 +65,7 @@ const streak=`
    // A sheet of rain: a tall soft curtain that leans and travels with the wind.
    vec2 mid=cameraPosition.xz+normalize(ahead.xz+1e-4)*L*.40,inside=mod(luck.xy*L+blow.xy*1.15-mid+.5*L,L),p=mid-.5*L+inside;
    vec2 rim=min(inside,L-inside)/L;
-   float wide=mix(4.,11.,luck.z),high=mix(11.,19.,luck.w),y=position.y*high;
+   float wide=mix(12.,26.,luck.z),high=mix(11.,19.,luck.w),y=position.y*high;
    vec2 look=normalize(cameraPosition.xz-p+1e-4);
    vec3 w=vec3(p.x,base-.3+y,p.y)+vec3(-look.y,0.,look.x)*position.x*wide+vec3(wind.x,0.,wind.z)*-(y-high*.3)/7.;
    vec4 q=viewMatrix*vec4(w,1.);
@@ -94,7 +94,7 @@ const drop=`
    float side=1.-on.x*on.x,a=tell.x*side*side*smoothstep(0.,.34,on.y)*smoothstep(1.,.55,on.y)*smoothstep(0.,7.,behind-far);
    a*=.62+.76*noise(vec2(tell.y,tell.z*3.))*(.6+.8*noise(vec2(tell.y*.31+9.,tell.z)));
    if(a<.003)discard;
-   gl_FragColor=vec4(air,a);
+   gl_FragColor=vec4(air*.8,a);
   }
  }`
 
