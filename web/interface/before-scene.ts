@@ -15,6 +15,7 @@ import {boardLine} from '../app/format'
 import {input} from '../app/input'
 import {gaps} from '../app/pace'
 import {app,canvas} from '../app/state'
+import {tidy} from '../app/tidy'
 import {firstView} from '../present'
 import {groundOf} from '../ride/ground'
 import {coreOf,newest} from '../riding-core'
@@ -187,7 +188,7 @@ export function frame(time:number,dt:number){
  const p=now;if(!p||document.hidden)return
  // The first picture is on its way to the screen. Until then the still stands.
  if(!p.on&&(!app.view.steps.linked()||app.view.steps.lay()))return
- if(p.ready){if(p.ready.poll()==='pending')return;p.ready.dispose();p.ready=undefined;if(p.drawn>2&&!p.on&&app.view.steps.done){p.on=true;app.audio.clear();arrival.begin({stand:p.stand,aspect:p.win.w/p.win.h,floor:floorOf(p.c)});label();ui.querySelector('.before')?.classList.add('alive')}}
+ if(p.ready){if(p.ready.poll()==='pending')return;p.ready.dispose();p.ready=undefined;if(p.drawn>2&&!p.on&&app.view.steps.done){p.on=true;app.audio.clear();tidy();arrival.begin({stand:p.stand,aspect:p.win.w/p.win.h,floor:floorOf(p.c)});label();ui.querySelector('.before')?.classList.add('alive')}}
  const gap=gaps[app.cfg.fps]-1.5
  if(time-p.drawn<gap)return
  if(innerWidth!==p.win.w||innerHeight!==p.win.h){quality();p.win={w:innerWidth,h:innerHeight};p.stand=standOf(p.c,innerWidth/innerHeight,floorOf(p.c));const s=p.shown;if(p.face||p.cloth)face(p);lay(p);p.shown=s;label()}

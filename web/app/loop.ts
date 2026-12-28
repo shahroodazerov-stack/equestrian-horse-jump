@@ -13,12 +13,14 @@ import {el,ui} from '../ui'
 import {budget} from './apply'
 import {input} from './input'
 import {atBeat,gaps,tick} from './pace'
+import {mend} from './mend'
 import {canDraw,discardDraw,finishPresentation} from './preview'
 import {drawMarks,updateHud} from './ride/hud'
 import {actionStop} from './ride/replay'
 import {advanceRide,endRide,pause,startPulse} from './ride/ride'
 import {screenOf} from './screens'
 import {app,motion} from './state'
+import {tidy} from './tidy'
 export {gaps}
 // The next picture is counted from when this one was due, see pace.ts.
 export const dueFrame=(now:number)=>now-app.lastView>=gaps[app.cfg.fps]-1.5
@@ -32,7 +34,7 @@ function ringMade(){
  if(steps.linked()&&!steps.lay()){
   view.optics.patient=true
   try{const s=app.run.s;view.draw(s,1/60,s[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov)}finally{view.optics.patient=false}
-  if(steps.done){view.reset();built();return true}
+  if(steps.done){view.reset();tidy();built();return true}
  }
  building(steps.share());return false
 }
@@ -40,7 +42,7 @@ function ringMade(){
 // A beat of a fast display that gets no picture is left out as a whole, so the time that has gone by is
 // right for the next one. With a limit that somebody chose the ride goes on in between, and `owed` adds up.
 let owed=0
-export function loop(now:number){tick(now);try{if(app.cfg.fps||now-app.prevClock>=gaps[0]-1.5)picture(now)}finally{requestAnimationFrame(loop)}}
+export function loop(now:number){tick(now);try{if(app.cfg.fps||now-app.prevClock>=gaps[0]-1.5)picture(now)}catch(e){if(!mend(e))throw e}finally{requestAnimationFrame(loop)}}
 function picture(now:number){
  let dt=Math.max(.001,(now-app.prevClock)/1000);app.prevClock=now;owed=Math.min(.1,owed+dt)
  if(!screenOf(app.screen)?.rides?.())input.poll((app.screen==='riding'||!!app.lap)&&!app.photo,Math.min(dt,.09));let live=app.screen==='riding',rep=app.screen==='replay'

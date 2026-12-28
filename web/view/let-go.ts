@@ -4,18 +4,19 @@
 // and otherwise it is read back from the card. Such a shape is then left alone for good, because that takes a moment.
 //
 // Only shapes that stand still are let go: nothing that was sent a second time, no rows of instances.
+import {lighter} from '../app/tidy'
 import * as T from 'three'
 
 type Holder=(T.BufferAttribute|T.InterleavedBuffer)&{array:T.TypedArray}
 type Sent={buffer:WebGLBuffer,moves:boolean}
-type Gone={who:WeakRef<Holder>,ref:WeakRef<T.TypedArray>,make:(n:number)=>T.TypedArray,length:number,size:number}
+type Gone={who:WeakRef<Holder>,ref:WeakRef<T.TypedArray>,make:new(n:number)=>T.TypedArray,length:number,size:number}
 export const least=32768
 // How many bytes are held by the card alone, and what had to be read back since the page began.
 export const count={bytes:0,back:0,names:[] as string[]}
 let gl:WebGL2RenderingContext|undefined
 const sent=new WeakMap<object,Sent>(),gone=new WeakMap<WebGLBuffer,Gone>(),asked=new WeakSet<Holder>()
 // Buffers that three has thrown away while script may still want what is in them.
-let limbo:{buffer:WebGLBuffer,since:number}[]=[]
+let limbo:{buffer:WebGLBuffer,since:number}[]=[],lately=0
 
 export const onCard=(array:T.TypedArray)=>sent.has(array)
 // Before the first shape is sent.
@@ -40,14 +41,16 @@ let bury=(_:WebGLBuffer)=>{}
 function give(h:Holder,array:T.TypedArray){Object.defineProperty(h,'array',{value:array,writable:true,enumerable:true,configurable:true})}
 function read(b:WebGLBuffer,q:Gone){
  const there=q.ref.deref();if(there)return there
- const array=q.make(q.length);gl!.bindBuffer(gl!.COPY_READ_BUFFER,b);gl!.getBufferSubData(gl!.COPY_READ_BUFFER,0,array);gl!.bindBuffer(gl!.COPY_READ_BUFFER,null)
+ const array=new q.make(q.length);gl!.bindBuffer(gl!.COPY_READ_BUFFER,b);gl!.getBufferSubData(gl!.COPY_READ_BUFFER,0,array);gl!.bindBuffer(gl!.COPY_READ_BUFFER,null)
  return array
 }
 // The numbers of one attribute, if they may go. `name` is for whoever wonders who asked for them again.
 export function letGo(h:Holder,name=''){
  if(!gl||asked.has(h)||(Object.getOwnPropertyDescriptor(h,'array')?.get))return false
  const array=h.array,s=array&&sent.get(array);if(!s||s.moves||h.usage!==T.StaticDrawUsage||array.byteLength<least||gone.has(s.buffer))return false
- const make=array.constructor as new(n:number)=>T.TypedArray,size=array.byteLength,q:Gone={who:new WeakRef(h),ref:new WeakRef(array),make:n=>new make(n),length:array.length,size},{buffer}=s
+ const size=array.byteLength,{buffer}=s
+ // No function in here: it would remember this shape for as long as its buffer is there, and the shape would never be gone.
+ const q:Gone={who:new WeakRef(h),ref:new WeakRef(array),make:array.constructor as Gone['make'],length:array.length,size}
  gone.set(buffer,q);count.bytes+=size
  const over=(a:T.TypedArray)=>{asked.add(h);gone.delete(buffer);count.bytes-=size;give(h,a);sent.set(a,{buffer,moves:false})}
  Object.defineProperty(h,'array',{enumerable:true,configurable:true,
@@ -68,6 +71,7 @@ export function letGoShape(g:T.BufferGeometry,name='',list=true){
   const h=(a as T.InterleavedBufferAttribute).data??a;if(!(h as {isInstancedInterleavedBuffer?:boolean}).isInstancedInterleavedBuffer)letGo(h as Holder,name+' '+k)
  }
 }
+const ofFence=(o:T.Object3D)=>{if((o as T.BatchedMesh).isBatchedMesh||(o as T.InstancedMesh).isInstancedMesh)return false;for(let q:T.Object3D|null=o;q;q=q.parent)if(q.userData.fence)return true;return false}
 // Who still wants to read shapes of the place that stands, on another core for example. As long as one says so, nothing goes.
 export const readers=new Set<()=>boolean>()
 // What web/surface-view.ts draws in part: it picks its triangles from the whole list in every picture.
@@ -104,6 +108,10 @@ export function* letGoPlace(root:T.Object3D):Generator<undefined,void,undefined>
  const all=new Map<T.BufferGeometry,[string,boolean]>();root.traverse(o=>{
   const g=(o as T.Mesh).geometry;if(!g||all.has(g)||(o as T.SkinnedMesh).isSkinnedMesh||g.morphAttributes.position)return
   let name='',list=true;for(let q:T.Object3D|null=o;q; q=q.parent){name||=q.name;if(!(o instanceof T.BatchedMesh)&&picked.some(k=>q!.userData[k]))list=false}
+  // A wing that is hit is looked up in its shape and copied (venue/rocking.ts, arena/fence-rock.ts). To read that back from the
+  // card would hold the picture of the knock.
+  if(ofFence(o)){g.userData.held=true;return}
+  if(o.userData.wings)asked.add(g.attributes.position as Holder)
   // Flags that wave are drawn from the whole list as well.
   if(g.userData.flagRuns||g.userData.motionRuns)list=false
   all.set(g,[name,list])
@@ -111,7 +119,7 @@ export function* letGoPlace(root:T.Object3D):Generator<undefined,void,undefined>
  while([...readers].some(f=>f()))yield
  yield* measure(root)
  let n=0;for(const [g,[name,list]] of all){letGoShape(g,name,list);if(++n%8===0)yield}
- yield;yield* moveOut(root)
+ yield;yield* moveOut(root);lighter()
 }
 // A finished place comes as one large file, and each of its lists is a window into it. The small ones that stay here would keep
 // all of it, sixty million bytes for less than ten. They get a home of their own, and the file goes. Only lists that
@@ -144,7 +152,9 @@ export function clean(now=performance.now()){
  const old=limbo;limbo=[]
  for(const e of old){
   const q=gone.get(e.buffer),h=q?.who.deref()
-  if(q&&h&&now-e.since<20000){limbo.push(e);continue}
+  // Most of them are only not cleared away yet, and whoever asks gets his numbers from here all the same. To read one
+  // back waits for the card, so that is for what is still there after two minutes, and one in a second.
+  if(q&&h){if(now-e.since<120000||now-lately<1000){limbo.push(e);continue}lately=now}
   if(q){count.bytes-=q.size;if(h)give(h,read(e.buffer,q))}
   gone.delete(e.buffer);bury(e.buffer)
  }

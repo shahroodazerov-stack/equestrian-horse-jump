@@ -73,6 +73,7 @@ import {aim,clockDone} from '../../interface/clock-page'
 import {wildDone} from '../../interface/wild-page'
 import {curtain} from '../../interface/curtain'
 import {knownOf} from '../../career/recall/rules'
+import {tidyLater,tidyNow} from '../tidy'
 import {lineLent,lineSaid} from '../../interface/lent-line'
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
@@ -87,6 +88,7 @@ export function begin(again=false){
  // The jump-off again: the first round stands as it was.
  const first=app.outcome?.first;if(once&&!app.grandPrix&&first?.off===app.course)app.grandPrix={course:first.course,line:first.line}
  const still=curtain(app.run?.course,app.course);page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
+ if(once)tidyNow()
  lineLent()
  const make=()=>{
   const help=app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),helped=version>=22&&unpackAssists(help).takeOff
@@ -148,6 +150,7 @@ export function practise(ridden:Run|(()=>Run),course:Course,horse:number){
 }
 export function pause(reason=''){
  if(app.screen==='riding')app.pausedSteps=input.steps.slice()
+ tidyLater()
  page('pause','riding')
  const d=app.run.judge,own=atLiberty(app.run),fence=own??fenceRow()
  panel(tr`Paused`,titleOf(app.course),`${own?'':`<div class="stats">${stat(tr`Time`,timeOf(app.course,app.run.s[26]))}${stat(d?tr`Score`:tr`Faults`,d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>`}

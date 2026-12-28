@@ -63,9 +63,28 @@ export function roomOf(a:BaseAudioContext,decay:number){
  rooms.set(id,b);return b
 }
 
+// A desk that gets a hall splits it into pieces first, and that holds the picture for 50 ms. So a hall stays at its
+// desk, also when nobody plays into it: it rings out unheard, and only then is it given to somebody else.
+type Hall={desk:ConvolverNode,free:number}
+const halls=new WeakMap<BaseAudioContext,{mute:GainNode,of:Map<number,Hall[]>}>()
+const atDesk=(a:BaseAudioContext)=>{let h=halls.get(a);if(!h){const mute=a.createGain();mute.gain.value=0;mute.connect(a.destination);halls.set(a,h={mute,of:new Map()})}return h}
+function freeHall(a:BaseAudioContext,decay:number){
+ const {of}=atDesk(a),all=of.get(decay)??[];of.set(decay,all);let h=all.find(h=>h.free<=a.currentTime)
+ if(!h){const desk=a.createConvolver();desk.normalize=false;desk.buffer=roomOf(a,decay);all.push(h={desk,free:0})}
+ return h
+}
+// What comes back takes the hall away from `out` again. The caller takes his own sound out of it.
+export function hallAt(a:BaseAudioContext,decay:number){
+ const h=freeHall(a,decay),{mute}=atDesk(a);h.free=Infinity;h.desk.disconnect()
+ return {desk:h.desk,leave(){h.desk.disconnect();h.desk.connect(mute);h.free=a.currentTime+Math.min(5,decay*1.1)+.1}}
+}
+export const wood=.9
+// Behind the loading screen, so that the first hoof finds its echo there.
+export function readyEcho(a:BaseAudioContext,c:Course){const {decay}=acoustic(c);if(decay)freeHall(a,decay);if(c.land)freeHall(a,wood)}
+
 export function reflections(a:BaseAudioContext,input:GainNode,out:AudioNode,c:Course){
  const {taps,decay}=acoustic(c)
- const entries:AudioNode[]=[],loops:GainNode[]=[]
+ const entries:AudioNode[]=[],loops:GainNode[]=[];let hall:ReturnType<typeof hallAt>|undefined
  for(const [i,tap] of taps.entries()){
   const delay=a.createDelay(1),eq=a.createBiquadFilter(),gain=a.createGain(),side=a.createStereoPanner()
   delay.delayTime.value=tap.time;eq.frequency.value=tap.cut;eq.Q.value=-3
@@ -75,10 +94,11 @@ export function reflections(a:BaseAudioContext,input:GainNode,out:AudioNode,c:Co
  }
  // Beside the first echoes the whole hall. A seek or another course takes it away at once.
  if(decay){
-  const hall=a.createConvolver(),wet=a.createGain();hall.normalize=false;hall.buffer=roomOf(a,decay);wet.gain.value=decay>3?.2:.17
-  input.connect(hall).connect(wet).connect(out);entries.push(hall);loops.push(wet)
+  const wet=a.createGain();hall=hallAt(a,decay);wet.gain.value=decay>3?.2:.17
+  input.connect(hall.desk).connect(wet).connect(out);loops.push(wet)
  }
  return ()=>{
+  if(hall){input.disconnect(hall.desk);hall.leave()}
   for(const node of entries){input.disconnect(node);node.disconnect()}
   for(const gain of loops)gain.disconnect()
  }

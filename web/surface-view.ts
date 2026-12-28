@@ -7,6 +7,48 @@ type Run={box:T.Box3,start:number,end:number}
 // Animated batches use conservative world envelopes. A skin's raw
 // positions are relative to its joints and cannot be culled directly.
 const motionRuns=(g:T.BufferGeometry):Run[]|undefined=>g.userData.flagRuns??g.userData.motionRuns
+// Boxes in one list of plain numbers, and one box for every sixteen that follow each other. A hall has four thousand strips of roof and stand, and one after the other
+// they took a millisecond of every picture. Most sixteens lie wholly in the picture or wholly beside it.
+const crew=16
+class Boxes{
+ private own=new Float64Array(0);private crews=new Float64Array(0);private count=0
+ // The planes of what is seen, for a mesh that stands elsewhere: only the distance is another there.
+ private readonly planes=new Float64Array(48);private views=0
+ take(runs:readonly Run[]){
+  const n=this.count=runs.length,m=Math.ceil(n/crew);if(this.own.length<6*n){this.own=new Float64Array(6*n);this.crews=new Float64Array(6*m)}
+  const {own,crews}=this
+  for(let j=0;j<n;j++){
+   const {min,max}=runs[j].box,o=6*j,c=6*Math.floor(j/crew);own[o]=min.x;own[o+1]=min.y;own[o+2]=min.z;own[o+3]=max.x;own[o+4]=max.y;own[o+5]=max.z
+   for(let k=0;k<3;k++){crews[c+k]=j%crew?Math.min(crews[c+k],own[o+k]):own[o+k];crews[c+3+k]=j%crew?Math.max(crews[c+3+k],own[o+3+k]):own[o+3+k]}
+  }
+ }
+ look(at:T.Vector3,...views:(T.Frustum|undefined)[]){
+  let o=0;this.views=0;for(const v of views)if(v){this.views++;for(const {normal:n,constant} of v.planes){this.planes[o++]=n.x;this.planes[o++]=n.y;this.planes[o++]=n.z;this.planes[o++]=constant+n.x*at.x+n.y*at.y+n.z*at.z}}
+ }
+ // 0 outside of all views, 1 cut by the edge of one, 2 wholly inside one.
+ private place(b:Float64Array,o:number){
+  const p=this.planes;let most=0
+  for(let v=0;v<this.views;v++){
+   let now=2
+   for(let k=24*v,e=k+24;k<e;k+=4){
+    const x=p[k],y=p[k+1],z=p[k+2],d=p[k+3]
+    if((x>0?b[o+3]:b[o])*x+(y>0?b[o+4]:b[o+1])*y+(z>0?b[o+5]:b[o+2])*z+d<0){now=0;break}
+    if(now===2&&(x>0?b[o]:b[o+3])*x+(y>0?b[o+1]:b[o+4])*y+(z>0?b[o+2]:b[o+5])*z+d<0)now=1
+   }
+   if(now===2)return 2;if(now>most)most=now
+  }
+  return most
+ }
+ // Writes 1 for each box that is seen and 0 for the others. Whether anything is another than before.
+ seen(to:Uint8Array){
+  let changed=false
+  for(let c=0,j=0;j<this.count;c++){
+   const all=this.place(this.crews,6*c),end=Math.min(this.count,j+crew)
+   for(;j<end;j++){const keep=all===1?+(this.place(this.own,6*j)>0):all>>1;if(to[j]!==keep){to[j]=keep;changed=true}}
+  }
+  return changed
+ }
+}
 function strips(source:T.BufferGeometry,court:boolean,step=60){
  const positions=source.attributes.position as T.BufferAttribute,order=source.index!
  const flat=!!positions.isBufferAttribute&&positions.itemSize===3&&!positions.normalized
@@ -25,7 +67,7 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
  // The horizon instead uses a strip of six neighbouring longitudes.
  const envelopes=motionRuns(source)
  const runs:Run[]=envelopes??[],point=new T.Vector3(),world=new T.Box3()
- const visible=new Uint8Array(envelopes?.length??Math.ceil(order.count/step))
+ const boxes=new Boxes(),visible=new Uint8Array(envelopes?.length??Math.ceil(order.count/step))
  // `read` is the list of triangles that the boxes were measured from, `lastIndex`
  // the one that was handed on. What stands behind the camera is only measured.
  let lastPosition=-1,read=-1,lastIndex=-1,lastCount=-1
@@ -55,7 +97,7 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
    geometry.boundingBox=all
    geometry.boundingSphere=all.getBoundingSphere(new T.Sphere())
    lastPosition=positions.version;lastCount=count;read=order.version
-   visible.fill(2)
+   visible.fill(2);boxes.take(runs)
   }
   // All tiles are translations. Transform their bounding boxes alone,
   // leaving vertex coordinates and normals identical to the full mesh.
@@ -65,12 +107,9 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
    return frustum.intersectsBox(world)||!!sun?.intersectsBox(world)
   }
   if(!inside(geometry.boundingBox!))return null
-  let changed=edited
+  boxes.look(point,frustum,sun)
+  const changed=boxes.seen(visible)||edited
   lastIndex=order.version
-  for(let j=0;j<runs.length;j++){
-   const keep=Number(inside(runs[j].box))
-   if(visible[j]!==keep){visible[j]=keep;changed=true}
-  }
   if(changed){
    let length=0
    for(let j=0;j<runs.length;j++)if(visible[j]){
