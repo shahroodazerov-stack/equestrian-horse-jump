@@ -15,7 +15,8 @@ export const closest={colour:42,cover:40,rough:.01}
 // `row` gives the rows from y on. Nothing if too much would go astray.
 export function squeezeAll(rows:(y:number,n:number)=>Pixels,wide:number,high:number,light:boolean,all:boolean,holes=false):Squeezed|undefined{
  const e=engine();if(!e)return
- const from=e.alloc(4*wide*Math.min(high,band),'stream'),to=e.alloc(Math.max(blocks(wide,band),4*(wide>>1||1)*band),'stream'),loss=e.alloc(32,'stream'),levels:Level[]=[]
+ const from=e.alloc(4*wide*Math.min(high,band),'stream'),loss=e.alloc(32,'stream'),levels:Level[]=[]
+ let to=e.alloc(Math.max(blocks(wide,band),4*(wide>>1||1)*band),'stream')
  let big=from,colour=0,cover=0
  try{
   for(let w=wide,h=high,next:Uint8Array|undefined,take=rows;;){
@@ -33,7 +34,7 @@ export function squeezeAll(rows:(y:number,n:number)=>Pixels,wide:number,high:num
     }
     if(half){
      // The small one goes where the blocks were.
-     const m=Math.max(1,n>>1);if(4*W*m>to.bytes)throw Error('No room')
+     const m=Math.max(1,n>>1);if(4*W*m>to.bytes){to.free();to=e.alloc(4*W*m,'stream')}
      e.run(x=>x.eq_halve(big.at,w,n,+light,+holes,to.at));half.set(to.u8.subarray(0,4*W*m),4*W*(y>>1))
     }
     // Who is far from good after a quarter will not become good. At the end it has to be.

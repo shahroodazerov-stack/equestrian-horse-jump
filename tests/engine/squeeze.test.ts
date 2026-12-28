@@ -14,6 +14,10 @@ test('every level down to one point, each a quarter of a byte row as wide',async
  assert.ok(a.colour>45&&a.cover>45)
  assert.equal((await squeezeThere({...ask,levels:false,wide:w,high:h,data}))!.levels.length,1)
 })
+test('a tall narrow picture, whose odd levels are halved in one piece',async()=>{
+ const a=(await squeezeThere({...ask,wide:260,high:4096,data:painted(260,4096,(x,y)=>[40+x*.4,60+y*.03,150-x*.3,255])}))!
+ assert.deepEqual(a.levels.slice(0,4).map(l=>[l.width,l.height]),[[260,4096],[130,2048],[65,1024],[32,512]]);assert.equal(a.levels.length,13)
+})
 test('turned over is the same as turned before',async()=>{
  const w=64,h=200,f=(x:number,y:number)=>[x*3,y,128+40*Math.sin(x*.2+y*.1),255]
  const a=await squeezeThere({...ask,turn:true,wide:w,high:h,data:painted(w,h,f)}),b=await squeezeThere({...ask,wide:w,high:h,data:painted(w,h,(x,y)=>f(x,h-1-y))})
