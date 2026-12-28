@@ -6,7 +6,7 @@ import {Matrix4,Vector3,type SkinnedMesh} from 'three'
 import {mare} from '../rig-canvas'
 import {Happens} from '../../content/ride-events'
 import {limber,supple} from '../../web/horse/rig-bend'
-import {elbows,fold,near} from '../../web/jump/elbow'
+import {elbows,fold,near,over} from '../../web/jump/elbow'
 import {skeleton} from '../../tools/jump/joints'
 import {ridden} from '../../tools/shoot/scripted'
 
@@ -21,7 +21,7 @@ for(const low of [false,true]){
  elbows(mesh);const now=sharesOf(mesh);let moved=0
  for(let i=0;i<p.count;i++){
   const apart=[...new Set([...was[i].keys(),...now[i].keys()])].reduce((s,k)=>s+Math.abs((was[i].get(k)??0)-(now[i].get(k)??0)),0),sum=[...now[i].values()].reduce((a,b)=>a+b,0)
-  if(near(p.getX(i),p.getY(i),p.getZ(i))<=0)assert(apart<1e-6,'skin far from the fold has changed');else{moved=Math.max(moved,apart);assert(Math.abs(sum-1)<1e-3)}
+  if(Math.max(near(p.getX(i),p.getY(i),p.getZ(i)),over(p.getX(i),p.getY(i),p.getZ(i)))<=0)assert(apart<1e-6,'skin far from the fold has changed');else{moved=Math.max(moved,apart);assert(Math.abs(sum-1)<1e-3)}
  }
  assert(moved>.3);const before=mesh.geometry.attributes.skinWeight.array.slice();elbows(mesh);assert.deepEqual(mesh.geometry.attributes.skinWeight.array,before,'done twice')
  // The outside of both forelegs, where the camera sees it. Points in one place count as one.
