@@ -24,6 +24,8 @@ export type Show={
  fill:{sky:number,ground:number,power:number}
  mirror?:number // strength of what polished things reflect
  exposure:number,fog?:{colour:number,density:number}
+ // How light black is in the picture, 0 to 1: the lens and the haze scatter some of the white sand over everything.
+ black?:number
 }
 // A box truss: four tubes with a zigzag between them. `bay` metres from knot to knot.
 export function truss(b:Body,m:T.Material,p:P3,q:P3,w:number,o:{bay?:number,h?:number,tube?:number,low?:boolean,three?:boolean}={}){
@@ -36,29 +38,34 @@ export function truss(b:Body,m:T.Material,p:P3,q:P3,w:number,o:{bay?:number,h?:n
  const n=max(1,round(l/(o.bay??max(w,h))))
  for(const [s,[i,j]] of legs.entries()){const [u,v]=legs[(s+1)%legs.length];for(let a=0;a<n;a++){const c=along(p,q,a/n),e=along(p,q,(a+1)/n),odd=(a+s)%2;b.bar(m,odd?k(c,i,j):k(c,u,v),odd?k(e,u,v):k(e,i,j),t*.6,t*.6,false)}}
 }
-export type Burning={at:P3,aim?:P3,size?:number,colour:readonly [number,number,number],halo?:number,power?:number}
+// `bars` for a flood of the house: it is a box with a row of bright tubes, and round only from very far.
+export type Burning={at:P3,aim?:P3,size?:number,colour:readonly [number,number,number],halo?:number,power?:number,bars?:true}
 // The glass of each lamp and the light that its lens scatters round it. Seen from the side of its beam there is little.
 export function lit(sc:T.Object3D,list:readonly Burning[]){
  if(!list.length)return
  const g=new T.InstancedBufferGeometry(),n=list.length;g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);g.instanceCount=n
- const at=new Float32Array(4*n),way=new Float32Array(4*n),ink=new Float32Array(4*n)
- list.forEach((l,i)=>{const d=l.aim?[l.aim[0]-l.at[0],l.aim[1]-l.at[1],l.aim[2]-l.at[2]]:[0,0,0],k=hypot(...d as [number,number,number])||1;at.set([...l.at,l.size??.35],4*i);way.set([d[0]/k,d[1]/k,d[2]/k,l.halo??1.6],4*i);ink.set([...l.colour,l.power??1],4*i)})
+ const at=new Float32Array(4*n),way=new Float32Array(4*n),ink=new Float32Array(4*n),turn=new Float32Array(n)
+ list.forEach((l,i)=>{const d=l.aim?[l.aim[0]-l.at[0],l.aim[1]-l.at[1],l.aim[2]-l.at[2]]:[0,0,0],k=hypot(...d as [number,number,number])||1;at.set([...l.at,l.size??.35],4*i);way.set([d[0]/k,d[1]/k,d[2]/k,l.halo??1.6],4*i);ink.set([...l.colour,l.power??1],4*i);turn[i]=l.bars?1+(i*.618%1):-1-(i*.618%1)})
  for(const [k,v] of [['at',at],['way',way],['ink',ink]] as const)g.setAttribute(k,new T.InstancedBufferAttribute(v,4))
+ g.setAttribute('turn',new T.InstancedBufferAttribute(turn,1))
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-  vertexShader:`attribute vec4 at;attribute vec4 way;attribute vec4 ink;varying vec2 on;varying vec4 ink_;varying float core_;
+  vertexShader:`attribute vec4 at;attribute vec4 way;attribute vec4 ink;attribute float turn;varying vec2 on;varying vec4 ink_;varying float core_,turn_,point_;
    void main(){
     vec4 c=viewMatrix*vec4(at.xyz,1.);vec3 to=normalize(cameraPosition-at.xyz);
     // Into the beam it dazzles. From behind one sees the case of the lamp and nothing of its light.
     float into=dot(way.xyz,way.xyz)>.5?dot(to,way.xyz):.6,seen=smoothstep(-.12,.35,into)*(.35+.65*smoothstep(.3,.95,into));
     // Far away a lamp is still a point of light and never less than a point of the picture.
-    float r=max(at.w*(1.+way.w),-c.z*.0028);on=position.xy*r/at.w;core_=1.+way.w;ink_=vec4(ink.rgb,ink.a*seen);
+    float r=max(at.w*(1.+way.w),-c.z*.0028);on=position.xy*r/at.w;core_=1.+way.w;turn_=turn;point_=clamp(-c.z*.0028/at.w,0.,1.);ink_=vec4(ink.rgb,ink.a*seen);
     c.xy+=position.xy*r;c.z+=.25;gl_Position=seen>.004?projectionMatrix*c:vec4(2.,2.,2.,1.);}`,
-  fragmentShader:`varying vec2 on;varying vec4 ink_;varying float core_;
+  fragmentShader:`varying vec2 on;varying vec4 ink_;varying float core_,turn_,point_;
    void main(){
-    float d=length(on),glass=1.-smoothstep(.55,1.15,d),k=d/core_,halo=(1.-smoothstep(.55,1.,k))*(.80*exp(-k*k*14.)+.10*exp(-k*k*4.));
+    // The front of a flood lies on the slant, as it was hung: five tubes behind glass. A moving head has a square of lenses.
+    float a=turn_<0.?turn_*.9:turn_*5.3,flood=step(0.,turn_);vec2 p=vec2(cos(a)*on.x-sin(a)*on.y,sin(a)*on.x+cos(a)*on.y)*mix(vec2(1.25),vec2(.92,1.7),flood);p.x+=.45*p.y*flood;
+    vec2 e=smoothstep(vec2(1.08),vec2(.86),abs(p));float d=length(on),glass=mix(e.x*e.y*mix(1.,.30+.95*smoothstep(-.2,.5,cos(p.x*15.7)),flood),1.-smoothstep(.45,1.1,d),smoothstep(.35,.9,point_)),k=d/core_,halo=(1.-smoothstep(.55,1.,k))*(.80*exp(-k*k*14.)+.10*exp(-k*k*4.));
     float most=max(ink_.r,max(ink_.g,ink_.b));
-    // The middle burns out to white, whatever colour the lamp has.
-    gl_FragColor=vec4((mix(ink_.rgb,vec3(most),.45)*glass*3.2+ink_.rgb*halo*1.5)*ink_.a,1.);
+    // The middle burns out. White does so to white, red to the yellow that a camera makes of it.
+    vec3 hot=mix(vec3(most),vec3(1.,.72,.34)*most,smoothstep(.3,.8,(most-min(ink_.g,ink_.b))/most));
+    gl_FragColor=vec4((mix(ink_.rgb,hot,.6)*glass*4.+ink_.rgb*halo*1.3)*ink_.a,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`})
