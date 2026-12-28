@@ -63,18 +63,13 @@ function canopy(b:Body,list:readonly Rib[],o:{low:boolean,up:boolean,fold:number
   if(o.bare&&(s+unit*.5<o.bare||w.long-s-unit*.5<o.bare)){const N=low?3:6,line=(a:P3,c:P3,t:number):P3=>{const p=along(a,c,t);return [p[0],p[1]-1.5*Math.sin(3.1416*t)*(1-t),p[2]]};for(let j=0;j<N;j++){const t=j/N,u=(j+1)/N,h=.86+.14*hash(i,j+20);b.hue=[h,h,h];b.quad(panel(),line(g,B[i+1],t),line(f,B[i],t),line(f,B[i],u),line(g,B[i+1],u),[1,0,0]);b.hue=undefined}
    if(!low)for(let e=1;e<6;e++){const a=along(f,g,e/6),c=along(B[i],B[i+1],e/6);for(let j=0;j<N;j++)b.bar(joint(),lower(line(a,c,j/N),.015),lower(line(a,c,(j+1)/N),.015),.03,.02,false)}
    continue}
-  if(o.tail){
-   // The lens is carried otherwise: long girders straight from the edge to the back, two to a field, and thin bars in a zigzag between them.
-   b.quad(lid(),up(g,.42),up(f,.42),up(B[i],.62),up(B[i+1],.62),[1,0,0]);const at=(k:number,t:number):P3=>{const r=w.on(s+unit*k),e=along(r.edge,r.back,.05),z=t<.5?along([e[0],r.edge[1]-band+.02,e[2]],rim(r,.5,.3),t*2):along(rim(r,.5,.3),[r.back[0],r.back[1]+.05,r.back[2]],t*2-1);return z}
-   for(const k of i===n-1?[0,.5,1]:[0,.5]){const h=.62+.22*hash(i,k*9);b.hue=[h,h*.97,h*.93];b.pipe(tube(),[at(k,0),at(k,.5),at(k,1)],.14,sides);if(!low)b.pipe(tube(),[up(at(k,0),.34),up(at(k,.5),.34),up(at(k,1),.34)],.07,3)
-    if(!low)for(let j=0;j<13;j++){const t=(j+.5)/13;b.bar(thin(),at(k,t),up(at(k,t+.035),.34),.05,.05,false)}}
-   const J=low?4:9;for(const k of [0,.5])for(let j=0;j<J;j++){const t=.04+.92*j/J,h=.50+.24*hash(i*2+k*3,j);b.hue=[h,h*.97,h*.93];const a=j%2?at(k,t):at(k+.5,t),c=j%2?at(k+.5,t+.92/J):at(k,t+.92/J);b.bar(thin(),a,c,.11,.09,false);b.hue=undefined}
-   b.hue=undefined;{const M=along(at(0,.60),at(.5,.60),.5);o.spots.push({at:[M[0],M[1]-.3,M[2]],to:[M[0]*.3,M[2]*.3]})}continue}
   // The dark deck lies half a metre over the bars. One looks up between them and sees nothing but its ribs.
   b.quad(lid(),up(g,.42),up(f,.42),up(B[i],.62),up(B[i+1],.62),[1,0,0])
   b.pipe(tube(),[f,P],.115,sides);b.pipe(tube(),[g,Q],.115,sides);b.pipe(tube(),[P,Q],.10,sides);if(i)b.pipe(tube(),[f,k],.10,sides)
   // The first metre behind the edge stays open: there hang the floods of the day.
   {const a=along(f,P,.62),c=along(g,Q,.62),M:P3=[(a[0]+c[0])/2,(a[1]+c[1])/2-.34,(a[2]+c[2])/2];o.spots.push({at:M,to:[M[0]*.3,M[2]*.3]})}
+  // Over the guests the folds run through to the glass, their rungs lie two paces apart, and short posts carry the deck.
+  if(o.tail&&!low)for(const [p,q] of [[f,P],[g,Q],...(i?[[f,k]]:[])] as [P3,P3][])for(let e=2;e<m;e+=2){const c=along(p,q,e/m),h=.6+.25*hash(i,e);b.hue=[h,h*.98,h*.95];b.bar(thin(),c,[c[0],f[1]+(B[i][1]-f[1])*e/m+.5,c[2]],.09,.09,false);b.hue=undefined}
   ribs(f,g,P,Q,m,.16);if(i)ribs(k,P,f,f,m,0,.12);if(i<n-1)ribs(l,Q,g,g,m,0,.12);b.bar(tube(),k,P,.16,.16);b.bar(tube(),l,Q,.16,.16)
   {
    // Over the last rows hangs a ceiling of pierced sheet in large triangles, a disc where six of them meet.
@@ -104,7 +99,7 @@ const both=()=>ways??={r:smooth(ribbon),l:smooth(lens)}
 export function edgeAt(x:number,z:number){const k=x>26&&Math.abs(z)<40?both().l:both().r;return k.on(k.find(x,z)).edge[1]-.2}
 export function roof(s:Stage){
  const {low,night,evening}=s,up=night||evening,root=group(s.root,0,0,middle),b=new Body();root.name='Roof';const spots:Spot[]=[]
- canopy(b,ribbon,{low,up,fold:6.1,step:.68,deep:.56,feet:floods.slice(7),bare:19,spots});canopy(b,lens,{low,up,fold:6.4,step:.74,deep:.5,feet:floods.slice(0,7),tail:true,spots})
+ canopy(b,ribbon,{low,up,fold:6.1,step:.68,deep:.56,feet:floods.slice(7),bare:19,spots});canopy(b,lens,{low,up,fold:6.4,step:1.35,deep:.86,feet:floods.slice(0,7),tail:true,spots})
  // The ribbon goes over the lens where they cross: a wall of the same sheet closes the step between them.
  for(const k of [-1,1]){const p=both().r,e=[0,3.2,6.4,9.6,12.8,16].map(d=>p.on(k>0?p.long*.0+d:p.long-d));for(let i=1;i<e.length;i++){const A=e[i-1].edge,C=e[i].edge,Q:P3[]=[[A[0],10.4,A[2]],[C[0],10.4,C[2]],lower(C,.9),lower(A,.9)];b.hue=[.8,.8,.8];k>0?b.quad(bronze(),...Q as [P3,P3,P3,P3],[1,0,0]):b.quad(bronze(),Q[1],Q[0],Q[3],Q[2],[1,0,0]);b.hue=undefined}}
  // What hangs under it: clusters of loudspeakers, two trusses with show lights before the corners.

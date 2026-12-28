@@ -81,6 +81,13 @@ BEAK=[(198,-373,4),(218,-371,6),(226,-370,16),(229,-369,46),(236,-365,46),(249,-
 DOWN=[Tw(150,184,-655,-597,74,26,9,1.),Tw(172,214,-720,-650,82,34,10,1.),Tw(186,236,-800,-716,86,40,9,1.),Tw(194,228,-934,-904,78,24,9,.8,.3),Tw(203,242,-976,-934,85,40,9,1.),Tw(200,238,-1036,-986,84,30,11,1.,.3),
  Tw(182,202,-1022,-984,57,22,8,1.),Tw(170,192,-1030,-986,46,16,8,1.),Tw(160,167.5,-1000,-990,44,6,3.2,.6,.32),Tw(60,92,-1046,-992,38,14,5,1.,.2),Tw(84,104,-1040,-1000,42,18,4,1.,.2),Tw(98,130,-1046,-990,46,20,5,1.,.2),Tw(122,146,-1040,-996,40,16,5,1.,.2),Tw(140,164,-1044,-1000,35,12,6,1.,.2)]
 CORNER=[Tw(137,161,-416,-386,77,34,8,1.,.3),Tw(113,137,-436,-398,62,26,8,1.,.3),Tw(119,142,-476,-440,60,28,9,1.,.3)]
+# What closes the view beyond the far end, half a mile off: broad buttresses that stand forward from a wall, with hollows between them that
+# lie in shade, none as wide or as high as the next, each drawing back as it rises. So the walls of this valley look in the photographs
+# from its floor.
+FAR=[Tw(566,628,-216,-158,40,4,15,1.,.3),Tw(550,634,-280,-204,68,4,21,1.,.3),Tw(584,644,-308,-264,49,4,12,1.,.3),Tw(588,680,-368,-288,86,4,27,1.,.28),Tw(626,686,-388,-346,60,4,11,1.,.3),Tw(612,710,-450,-370,76,4,24,1.,.3),
+ Tw(668,736,-462,-416,56,4,12,1.,.3),Tw(690,788,-538,-442,101,6,30,1.,.28),Tw(738,808,-560,-518,72,6,11,1.,.3),Tw(744,840,-614,-532,90,6,24,1.,.28),Tw(638,718,-240,-178,63,6,18,1.,.3),Tw(714,792,-228,-158,78,6,21,1.,.3)]
+# The wall behind them goes in and out of sight over their heads.
+back_=lambda M:np.interp(M[:,0],[-610,-560,-500,-440,-400,-350,-300,-250,-200,-160],[70,84,78,82,64,66,72,54,60,46])
 PARTS=[('A',(-618,-170,-575,62),1.75,3,dict(beds=.5,heads=9.,cell=(40,26),small=(13,9),crown=.68,back=9,apart=.14,towers=SOUTH[6:],away=SOUTH[:6],top=near,vary=.09,least=58),(66000,14000)),
  # The three that stand over the ring are one real rock of the same stone, seen from its two ends, pulled to their height and width.
  ('T',(-304,-184,-124,46),.7,3,dict(own=False,scans=OVER,talus=1.,relief=.22),(74000,12500)),
@@ -96,7 +103,7 @@ PARTS=[('A',(-618,-170,-575,62),1.75,3,dict(beds=.5,heads=9.,cell=(40,26),small=
  # high from the photograph of the ring; the last five stand for what is farther off, a mile and more, as high
  # as they look from the ring: from there on the ground has the rocks in it.
  ('E',(-1062,-590,54,300),1.9,17,dict(own=False,towers=DOWN,talus=.8,relief=.5,small=(12,9)),(20000,5000)),
- ('W',(-618,-140,540,898),1.8,15,dict(beds=1.3,heads=5.5,cell=(31,19),small=(11,7.5),crown=.70,back=12,vary=.13,gap=2.,apart=.24,least=62,relief=1.6),(25000,6000))]
+ ('W',(-618,-140,540,898),1.8,15,dict(beds=2.3,heads=9.,cell=(46,30),small=(15,9),crown=.6,back=13,vary=.2,gap=1.8,apart=.2,least=36,relief=.8,talus=.55,top=back_,towers=FAR),(44000,6500))]
 def seen(P,N):
     # how much of the ring sees a face: towards any of these places, near counts more
     w=np.zeros(len(P))

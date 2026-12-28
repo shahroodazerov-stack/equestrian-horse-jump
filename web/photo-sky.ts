@@ -348,8 +348,9 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     // as light as the blue beside it: set apart by colour it got a white line round it.
     if(belly<1.){float y=max(dot(c,vec3(.2126,.7152,.0722))/most,1e-4),y0=.60*wanted/most,a_=min(y,y0+(y-y0)*.04),b_=belly*y;c*=pow(pow(a_,6.)+pow(b_,6.),1./6.)/y;}
     // A filter on the lens takes the glare out of clear blue air.
-    // Below nought: haze that takes the blue out of the sky, and leaves it mauve over dry land at dusk.
-    if(polar<0.)c=mix(c,dot(c,vec3(.2126,.7152,.0722))*${rig.dusk?'vec3(1.10,.95,1.12)':'vec3(1.)'},-polar);else
+    // Below nought: haze that takes the blue out of the sky, and leaves it mauve over dry land at dusk. By day what is left is the
+    // pale blue of 490 photographs, 66 and 85 of a hundred beside the blue: haze without a colour of its own turned the sky violet.
+    if(polar<0.)c=mix(c,dot(c,vec3(.2126,.7152,.0722))*${rig.dusk?'vec3(1.10,.95,1.12)':'vec3(.90,1.01,1.16)'},-polar);else
     c*=mix(vec3(1.),vec3(.46,.76,1.02),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
     // And nothing of the sky is lighter than white cloth in the sun.
     {float y_=dot(c,vec3(.2126,.7152,.0722))/most;c/=sqrt(1.+y_*y_);}
