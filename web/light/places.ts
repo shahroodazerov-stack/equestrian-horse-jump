@@ -66,7 +66,7 @@ export const spots:Record<string,Spot>={
  dublin:{plate:13,turn:-40,sun:[-74,44],rig:day(5.4,[1.05,1,.93],2.4,1.90,.0006,{relief:.9,glare:1.1,even:.5,round:1.15,wooded:.7}),clouds:[.30,.66,64],mood:{most:.90,nook:.55,fill:.54,film:[.75,.85,.018,.86],blue:128}},
  // Five in the afternoon at the end of May, when the Grand Prix is ridden. The sun stands behind him on the right, over the road, high enough
  // to light the whole lawn, and only the cypresses on that side lay their shade across it. A clear, deep sky with a rim of haze over the pines.
- rome:{plate:45,turn:185,sun:[134,37],rig:day(5.9,[1.06,1,.92],2.0,1.60,.0006,{relief:1.3,glare:1.1,even:.72,round:1.15}),clouds:[.14,.74],mood:{most:.90,nook:.55,film:[.65,.85,.030,.86],cool:.05,contrast:1.10,blue:190,canopy:[1.5,4.6,4.5,.006],gaps:[1.4,1.4],sap:[1.0,1,1.15]}},
+ rome:{plate:45,turn:185,sun:[134,37],rig:day(5.9,[1.06,1,.92],2.0,1.60,.0006,{relief:1.3,glare:1.1,even:.72,round:1.15,body:.62}),clouds:[.14,.74],mood:{most:.90,nook:.55,film:[.65,.85,.030,.86],cool:.05,contrast:1.10,blue:190,canopy:[1.5,4.6,4.5,.006],gaps:[1.4,1.4],sap:[1.0,1,1.15]}},
  // Three in the afternoon in March, under the glass roof, from the right and a little ahead:
  // the pair comes out of the lane into it, his shadow comes towards the lens and grazing light
  // gives the sand its shape. From sixty degrees a helmet put every face in the dark. The sun lies on the sand in
