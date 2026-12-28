@@ -11,20 +11,21 @@ export type Flood={x:number,z:number,h:number,aim:readonly [number,number],share
 type Beam=readonly [x:number,z:number,share:number]
 // `key` and `rim` are places in the list. `ground` is the light on level sand from the rig, and `strength` that of the two with a shadow.
 export type Floods={list:readonly Flood[],key:number,rim:number,strength:readonly [number,number],ground:number,beam:number,field:number,
- sand?:[number,number,number],near?:readonly LampOf[],aim?:[number,number],open?:number,white?:number,wood?:[number,number],plants?:[number,number,number]}   // the sand under these lamps, the small lamps under a roof beside the ring, how far the lens is open (web/light/moods.ts), and what the crowns behind the rail get: the share beside it and after how many metres nothing is left. `plants`: times the colour of leaves and petals at the fences, where the lamps make them glow yellow
+ sand?:[number,number,number],near?:readonly LampOf[],aim?:[number,number],open?:number,white?:number,wood?:[number,number],plants?:[number,number,number],leaf?:[number,number,number]}   // the sand under these lamps, the small lamps under a roof beside the ring, how far the lens is open and what turns white (web/light/moods.ts), and what the crowns behind the rail get: the share beside it and after how many metres nothing is left. `plants`: times the colour of leaves and petals at the fences, where the lamps make them glow yellow, `leaf` times that for the leaves alone
 const mast=(x:number,z:number,h:number,tx:number,tz:number,share=1,kelvin=5600,...fan:Beam[]):Flood=>({x,z,h,aim:[tx,tz],share,kelvin,...(fan.length?{fan}:{})})
 export const floods:Record<string,Floods>={
  // Eight masts of 27 m round the International Arena, from the air and from pictures of its Saturday nights. The two behind
  // the hall do most, since the cameras stand under its roof. Their lamps have been changed at different times: some are a little greener.
- wellington:{plants:[.52,.62,.94],key:2,rim:6,strength:[5.8,3.4],ground:2.0,wood:[.42,46],beam:48,field:86,sand:[.40,.375,.315],aim:[.58,.90],open:.57,white:.84,list:[
-  mast(-27,-62,27,-12,-22,.9,5300),mast(30,-62.2,27.5,14,-24,.9),mast(75.5,-23,27,16,-12,1.25,5900),mast(76.5,26,27,14,14,1.25),
-  mast(31,75.5,27,12,30,.9,5200),mast(-24,77,27,-14,32,.9),mast(-69,37.2,27,-16,18,1.05,5500),mast(-72.5,-20,25.6,-15,-10,1.05,5800)]},
+ wellington:{plants:[.52,.55,.62],leaf:[.38,.80,2.1],key:2,rim:6,strength:[5.8,3.4],ground:2.0,wood:[.42,46],beam:48,field:86,sand:[.415,.405,.355],aim:[.58,.90],open:.64,white:.84,list:[
+  mast(-27,-62,27,-12,-22,.9,5800),mast(30,-62.2,27.5,14,-24,.9,6100),mast(75.5,-23,27,16,-12,1.25,6400),mast(76.5,26,27,14,14,1.25,6100),
+  mast(31,75.5,27,12,30,.9,5700),mast(-24,77,27,-14,32,.9,6100),mast(-69,37.2,27,-16,18,1.05,6000),mast(-72.5,-20,25.6,-15,-10,1.05,6300)]},
  // The club at the lagoon: four lattice masts with 24 lamps each at the corners of the eastern ring and two more at the western
  // one. Those behind the clubhouse shine over its roof, so the front of the sheets stays in the dark.
- rio:{plants:[.52,.62,.94],key:1,rim:2,strength:[4.2,2.7],ground:.95,beam:46,field:80,sand:[.70,.755,.80],aim:[.45,.74],open:.52,wood:[.62,64],
+ rio:{plants:[.52,.56,.66],leaf:[.50,.88,1.6],key:1,rim:2,strength:[4.2,2.7],ground:.95,beam:46,field:80,sand:[.70,.755,.80],aim:[.45,.74],open:.52,wood:[.62,64],
   // Straw shades with a yellow bulb under the sheets, in twos. They reach the tables and no farther.
   near:Array.from({length:7},(_,i)=>({at:[-37.4-.5*(i%2),2.85,7+6.1*i] as [number,number,number],power:.0021,kelvin:2350,size:.35,reach:9,soft:true})),list:[
-  mast(-40.7,64.4,30,-8,28,1.1,5300),mast(25.9,71.9,30,2,30,1.15,5600),mast(-33.8,-17,30,-6,4,1.05,5100),mast(19.4,-34.8,30,2,-6,1.1,5700),
+  mast(-40.7,64.4,30,-8,28,1.1,5300,[4,-36,.81],[-12,36,.71],[28,52,.47]),mast(25.9,71.9,30,2,30,1.15,5600,[-12,-44,.36],[28,-44,.60],[12,36,.65]),
+  mast(-33.8,-17,30,-6,4,1.05,5100,[4,-44,.30],[-12,28,.58],[-12,-20,.37]),mast(19.4,-34.8,30,2,-6,1.1,5700,[-12,-28,.48],[28,-4,.59],[-4,60,.70]),
   mast(-61,101,30,-14,112,.8,5200),mast(44.6,112,30,8,116,.8)]},
  // The four masts of the town's own ground, 24.5 m, three rows of five on each. The Grand Prix is ridden under them at nine
  // in the evening: grass bright green, and behind the stand nothing but the flags.
