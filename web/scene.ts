@@ -41,7 +41,7 @@ import {meet} from './view/auto'
 import {loadModels} from './view/load'
 import {alike,bench,detailed,type Parts} from './view/parts'
 import {early,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
-import {picturesFor,pictureSize} from './view/textures'
+import {letGoOfNumbers,picturesFor,pictureSize} from './view/textures'
 import {squeezeFor} from './view/squeeze'
 import {fitting,lookOf} from './wardrobe'
 import {waterMirror} from './water-mirror'
@@ -208,6 +208,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    exposeUnlit(sc)
    sight=onlySeen(sc,land.key,tier.leafShade)
   })
+  letGoOfNumbers()
  }
  // Names the shaders of the new place to the driver, once.
  function shaders(){works.finish();if(fresh&&!named&&!software){named=true;early(r,sc,camera,actor.root)}}

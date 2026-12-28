@@ -2,10 +2,11 @@ import {tr} from '../../content/text'
 import {schooling} from '../../content/courses'
 import {recall,rides} from '../disk'
 import {loadEngine} from '../engine/engine'
-import {closeShelf,shelf} from '../engine/kept'
+import {shelf} from '../engine/kept'
 import {quickShapes} from '../engine/shapes'
 import {liveCore,openCores} from '../riding-core'
 import {Run} from '../run'
+import {packsAway} from '../travel'
 import {aloneWhile} from '../home/at-work'
 import {first} from '../interface/first'
 import {readSettings} from '../interface/kept-settings'
@@ -41,7 +42,7 @@ async function init(){
   if(damaged)toast(tr`Part of the save could not be read. A copy of it is kept.`)
   requestAnimationFrame(loop)
   // By then the first pages have taken what they need.
-  setTimeout(()=>closeShelf('start'),12e4)
+  packsAway()
  }catch(error){
   el('stage').textContent=tr`The game could not start. It needs a browser with WebGL 2. ${(error as Error).message}`
   el('load').insertAdjacentHTML('beforeend',btn('reload',tr`Retry`)+filesLink());console.error(error)

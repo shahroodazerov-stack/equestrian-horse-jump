@@ -67,6 +67,19 @@ function given(){
 }
 setBetween(given)
 type Squeezable=T.CompressedTexture&{isCompressedTexture:boolean,isCompressedArrayTexture?:boolean}
+// Once a picture lies on the card its numbers are let go (view/textures.ts). What it was painted from is still there, so if it
+// leaves the card and somebody wants it again after all, it goes there as it was painted.
+let here:{t:T.Texture,back():void}[]=[]
+const gone=new Set<T.Texture>()
+export const blocksLost=()=>{for(const t of gone)t.dispose()}
+export function letGoOfBlocks(there:(t:T.Texture)=>boolean){
+ here=here.filter(({t,back})=>{
+  if(!there(t))return true
+  const empty=new Uint8Array(0);t.mipmaps=(t.mipmaps as unknown as {width:number,height:number}[]).map(l=>({...l,data:empty})) as never
+  Object.defineProperty(t,'dispose',{configurable:true,value(){gone.delete(t);delete (t as {dispose?:unknown}).dispose;back();proto.set!.call(t,true)}});gone.add(t);return false
+ })
+}
+const isRows=(t:T.Texture)=>!!(t as T.DataArrayTexture).isDataArrayTexture
 const proto=Object.getOwnPropertyDescriptor(T.Texture.prototype,'needsUpdate')!
 function put(t:T.Texture,a:Squeezed){
  const q=t as unknown as Squeezable,was={format:t.format,mipmaps:t.mipmaps,flipY:t.flipY,generateMipmaps:t.generateMipmaps},rows=(t as T.DataArrayTexture).isDataArrayTexture
@@ -76,6 +89,7 @@ function put(t:T.Texture,a:Squeezed){
  const back=()=>{delete (t as {needsUpdate?:unknown}).needsUpdate;delete (t as {clone?:unknown}).clone;t.dispose();Object.assign(t,was,{isCompressedTexture:false});if(rows)q.isCompressedArrayTexture=false}
  Object.defineProperty(t,'needsUpdate',{configurable:true,enumerable:false,set(v:boolean){if(v){back();proto.set!.call(t,v)}}})
  Object.defineProperty(t,'clone',{configurable:true,enumerable:false,value:()=>{const c=T.Texture.prototype.clone.call(t) as unknown as Squeezable;c.isCompressedTexture=true;if(rows)c.isCompressedArrayTexture=true;return c}})
+ here.push({t,back})
  squeezed.pictures++;squeezed.saved+=3*a.levels.reduce((n,l)=>n+l.data.length,0)
 }
 // Before the pictures go to the card. What is not finished then goes as it is.
@@ -87,6 +101,8 @@ export function* settled():Parts<void>{
   yield* wait(work)
   if(work.got&&t.version===version)put(t,work.got)
  }
+ // Each picture has its own now. Two that were painted from one canvas had to share the answer until here.
+ for(const {t,work} of open){const all=works.get(isRows(t)?(t.image as {data:object}).data:t.image as object);if(all)for(const [k,w] of all)if(w===work&&w.got)all.delete(k)}
  open=[];waiting=[];squeezed.waited=Math.round(performance.now()-from)
  function* wait(w:Work):Parts<void>{if(w.got===undefined){w.got=w.going?(yield* w.going.or(none))??null:null;if(w.going&&!w.got)squeezed.refused.push(w.name);if(!w.going&&!w.got)squeezed.late++;w.going=undefined}}
 }
