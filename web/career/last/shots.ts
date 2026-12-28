@@ -79,6 +79,8 @@ export function setOf(c:Course,side:Side):Set{
  for(let mid=-30;mid<=min(30,f.north-long/2-4);mid+=2){
   let least=Infinity,way:Way={from:[side*(f.half-6),-s*long/2],yaw:dir}
   for(let x=f.half-(f.outline?24:11);x<=f.half-3;x+=.5){
+   // Beside the boards, not down the middle of a narrow ring.
+   if(f.outline&&within(f,side*x,-mid)>13)continue
    let r=9;for(let k=-3;k<=long+3;k+=1)r=min(r,room(c,[side*x,mid+s*(k-long/2)]))
    const cost=30*max(0,(f.half<20?.95:1.5)-r)+.10*abs(f.outline?within(f,side*x,-mid)-6.5:x-f.half+5.5)+.012*abs(mid);if(cost<least){least=cost;way={from:[side*x,mid-s*long/2],yaw:dir}}
   }

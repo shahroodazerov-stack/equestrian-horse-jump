@@ -21,19 +21,20 @@ export type Lawn={
 const row=(sun:number,shade=1.1,red=1):Lawn=>({toward:[.50*sun*red,.50*sun,.60*sun],away:[1.42*sun*red,1.36*sun,1.36*sun],shade,tips:.70})
 // Aachen is seen against the sun from the side; Dublin, Hickstead and Hamburg lie under bright stands and cloud, for which
 // the lens closes a little.
+// Shade on a lawn keeps 34 to 43 per cent of the light beside it in the photographs, where ours kept 12 to 26: hence the second number.
 // Under a high sun every level thing gets half as much light again as under one of thirty degrees: Aachen and Calgary give way to that.
 export const lawns:Record<string,Lawn>={
- aachen:row(1.24,3.5,1.14),
- calgary:row(1.20,3.5,1.28),
- stgallen:row(1.08,3.5,1.22),
- hamburg:row(1.0,4.0,1.21),
- labaule:row(1),
- mexico:row(1.26,2.2,1.19),
- cascais:row(1.14,1.1,1.05),
- vejer:{toward:[.92,.97,1.05],away:[1.42,1.45,1.55],shade:1.1,tips:.70},
- dublin:row(1.13,3.5,1.0),
- hickstead:row(1.20,3.0,1.25),
- falsterbo:row(1)
+ aachen:row(1.36,1.5,1.27),
+ calgary:row(1.3,1.55,1.35),
+ stgallen:row(1.19,1.15,1.34),
+ hamburg:row(1.1,1.0,1.30),
+ labaule:row(1,1.15,1.10),
+ mexico:row(1.26,1.5,1.19),
+ cascais:row(1.14,2.5,1.14),
+ vejer:{toward:[.98,.97,1.05],away:[1.51,1.45,1.55],shade:3.0,tips:.70},
+ dublin:row(1.24,1.25,1.10),
+ hickstead:row(1.32,1.4,1.31),
+ falsterbo:row(1,1.5,1.14)
 }
 export const between=(a:number)=>{const t=Math.min(1,Math.max(0,(a+.9)/1.6));return t*t*(3-2*t)}
 // Only under the sun of a day. Lamps and the last sun have been set with the paint as it is.

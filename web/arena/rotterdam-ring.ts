@@ -117,7 +117,7 @@ export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,c:Course,low:boole
  g.end(k.glass);yield
  // ---- the bed before the gate
  {
-  const [x,z]=island,rx=5.0,rz=3.5,yaw=.62,f=new Face(b,x,0,z,yaw),at=(u:number,v:number,y=0):P3=>f.at(u*rx,y,v*rz),n=low?18:40;for(let i=0;i<n;i++){const a=i*2*PI/n,e=(i+1)*2*PI/n;b.tri(bark(),at(cos(e),sin(e),.03),at(cos(a),sin(a),.03),at(0,0,.30),[1,0,0]);b.bar(paint('timber',0x5b4632),at(cos(a)*1.02,sin(a)*1.02,.06),at(cos(e)*1.02,sin(e)*1.02,.06),.12,.08,false)}
+  const [x,z]=island,rx=4.7,rz=3.3,yaw=.62,f=new Face(b,x,0,z,yaw),at=(u:number,v:number,y=0):P3=>f.at(u*rx,y,v*rz),n=low?18:40;for(let i=0;i<n;i++){const a=i*2*PI/n,e=(i+1)*2*PI/n;b.tri(bark(),at(cos(e),sin(e),.03),at(cos(a),sin(a),.03),at(0,0,.30),[1,0,0]);b.bar(paint('timber',0x5b4632),at(cos(a)*1.02,sin(a)*1.02,.06),at(cos(e)*1.02,sin(e)*1.02,.06),.12,.08,false)}
   // Broad leaves all round, ferns behind them.
   for(let j=0;j<2;j++)for(let i=0,m=low?26:58;i<m;i++){const a=(i+j*.5+.3*r())*2*PI/m,q=.93-.13*j,p=at(cos(a)*q,sin(a)*q,.04);const w=.7+.5*r(),v=.50+.34*r();l.tuft((i+j)%4===1?'sedge':'fern',p[0]+.12*(r()-.5),p[1],p[2]+.12*(r()-.5),(low?.9:.74)*w,(low?.5:.40)*(.7+.6*r()),low?2:4,{ao:.8,tint:new T.Color(v,v*1.02,v*.86)})}
   // Balls of box on stems, no two at one height; gold privet low between them; a few small firs; hydrangeas.

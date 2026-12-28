@@ -22,8 +22,8 @@ import {Stock} from '../../web/show/replay/stock'
 import {spokenWhy} from '../../web/show/replay/why'
 const version=newest(0),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version))),kinds=new Set<string>(),you={name:'Shahrad Test',team:'CAN',horse:'Thalia'}
 const praised=new Set(['turn','bold','last'])
-let behind=0,shown=0,why=0,bends=0
-for(const [site,track,who,seed] of [[5,3,'near',3],[5,2,'good',4],[7,1,'near',5],[9,2,'near',10],[12,1,'good',6],[1,1,'keyboard',8],[14,1,'near',3],[2,1,'good',3],[9,1,'good',4]] as const){
+let behind=0,shown=0,why=0,bends=0,lying=0
+for(const [site,track,who,seed] of [[5,3,'near',3],[5,2,'good',4],[7,1,'near',5],[9,2,'near',10],[12,1,'good',6],[1,1,'keyboard',8],[14,1,'near',3],[2,1,'good',3],[9,1,'good',4],[1,1,'near',3],[17,1,'near',2]] as const){
  const c=visit(coursesAt(site)[track],site,0,stops[site].sand),run=new Run(wasm,c,0,0,0,0,undefined,{version,mount:neutral,ground:{grip:1,deep:0,seed}}),man=new Rider(c,skills[who],seed),live=new Stock(run as never,c,true)
  while(!run.finished&&run.s[0]<36000){run.step(man.ride(run.s),e=>live.event(e,run as never));live.step(run.s)}
  const ride=run.finish(0);if(ride.result.status!==1)continue
@@ -48,7 +48,8 @@ for(const [site,track,who,seed] of [[5,3,'near',3],[5,2,'good',4],[7,1,'near',5]
  else if(d.study.hoof)for(const t of [e.lift,e.down,at])ok.ok(t===d.study.hoof.tick||speedAt(m,t)>speedAt(m,d.study.hoof.tick))
  // Every picture has its tripod.
  const list=analysis(live,d,true);ok.ok(list.filter((q,i)=>q.shot?.eye&&(list[i+1]?.from??1e9)>at+60)[0].from<e.lift)
- if(d.kind==='bold')ok.ok(list.length===2&&list[1].shot!.eye!(live.body(e.lift),16/9,0).at[1]<1.6,d.head)
+ // Where a plant or the boards take the place in the grass, he is shown as every other fence is.
+ if(d.kind==='bold'&&list.length===2){ok.ok(list[1].shot!.eye!(live.body(e.lift),16/9,0).at[1]<1.6,d.head);lying++}
  // Her words begin with the picture and end with it, before anybody talks about the board.
  for(let k=0;k<6;k++){
   const talk=new Commentary(en,c,fromSingle(c,0,you,field(c,0,1),'only')!,seed*100+k,fresh()),reason=spokenWhy(d.study),a:Again={from:5.9,to:6.1+s,kind:d.kind,gate:d.gate,why:reason,...(e.jump?{jump:e.jump}:{})},end=live.reader.moments.at(-1)!.tick
@@ -60,5 +61,5 @@ for(const [site,track,who,seed] of [[5,3,'near',3],[5,2,'good',4],[7,1,'near',5]
   const l=lines.find(q=>q.id===said[0].id)!;if(reason&&d.kind==='rail'){why++;const w=l.when.why as string|readonly string[]|undefined;ok.ok(w===undefined?!l.when.is:[w].flat().includes(reason),`${reason}, and she says: ${said[0].text}`)}
  }
 }
-ok.ok(behind>2,'nothing was praised');ok.ok(bends>0,'no short turn among them');ok.ok(kinds.size>1&&shown>20,'Different kinds of fences: '+[...kinds])
+ok.ok(behind>2,'nothing was praised');ok.ok(bends>0,'no short turn among them');ok.ok(lying>0,'no bold one from the grass');ok.ok(kinds.size>1&&shown>20,'Different kinds of fences: '+[...kinds])
 console.log(`${shown} replays after the finish, shown for ${[...kinds].join(', ')}, ${why} times with a reason`)

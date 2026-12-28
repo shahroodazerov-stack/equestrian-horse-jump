@@ -44,9 +44,11 @@ export function valance(k:Work,f:Face,u0:number,u1:number,v:number,o:number,h:nu
 // An upright wall of cloth. It bellies between the posts, and the seams show. A high one hangs in rails of aluminium every few metres,
 // and its foot is splashed as far up as the rain throws the mud.
 export function curtain(k:Work,f:Face,u0:number,u1:number,v0:number,v1:number|((u:number)=>number),o:number,m:Mat=pvc(),seam=1.25){
+ // The rail in which two lengths meet is bare metal on white cloth and laced over in its own colour on dark cloth.
+ const c_=(m as {color?:{r:number,g:number,b:number}}).color,dark=!!c_&&c_.r+c_.g+c_.b<.9
  const n=max(1,round((u1-u0)/(k.low?seam*2:seam))),top=typeof v1==='number'?()=>v1:v1,tall=!k.low&&top((u0+u1)/2)-v0>1.9,foot=tall?v0+.30:v0
  for(let i=0;i<n;i++){const a=u0+(u1-u0)*i/n,c=u0+(u1-u0)*(i+1)/n,m_=(a+c)/2,d=.05*lot([a,o,f.x+f.z]),t=.88+.12*lot([a+f.z,v0,1])
-  if(tall){const g=.70+.16*lot([a,f.z,2]),mud:P3=[g*t,g*t*.965,g*t*.89];tinted(k,mud,()=>{k.b.leaf(m,f.at(a,v0,o),f.at(m_,v0,o+d),f.at(m_,foot,o+d),f.at(a,foot,o),f.way(0,1));k.b.leaf(m,f.at(m_,v0,o+d),f.at(c,v0,o),f.at(c,foot,o),f.at(m_,foot,o+d),f.way(0,1))});if(i%4===0&&i)f.box(paint('steel',0xaeb3b3),a-.035,a+.035,v0,top(a),o-.01,o+.025,'kbt')}
+  if(tall){const g=.70+.16*lot([a,f.z,2]),mud:P3=[g*t,g*t*.965,g*t*.89];tinted(k,mud,()=>{k.b.leaf(m,f.at(a,v0,o),f.at(m_,v0,o+d),f.at(m_,foot,o+d),f.at(a,foot,o),f.way(0,1));k.b.leaf(m,f.at(m_,v0,o+d),f.at(c,v0,o),f.at(c,foot,o),f.at(m_,foot,o+d),f.way(0,1))});if(i%4===0&&i){const strip=(q:Mat)=>f.box(q,a-.035,a+.035,v0,top(a),o-.01,o+.025,'kbt');dark?tinted(k,grey(.6),()=>strip(m)):strip(paint('steel',0xaeb3b3))}}
   tinted(k,grey(t),()=>k.b.leaf(m,f.at(a,foot,o),f.at(m_,foot,o+d),f.at(m_,top(m_),o+d),f.at(a,top(a),o),f.way(0,1)));tinted(k,grey(t*.955),()=>k.b.leaf(m,f.at(m_,foot,o+d),f.at(c,foot,o),f.at(c,top(c),o),f.at(m_,top(m_),o+d),f.way(0,1)))}
 }
 // A curtain that is tied back to its post: wide at the eave, narrow at the height of a hand, loose below.

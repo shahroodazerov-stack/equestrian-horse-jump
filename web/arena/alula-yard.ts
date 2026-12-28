@@ -26,11 +26,11 @@ function board(b:Body,low:boolean):Wall{
 }
 function frames(b:Body,low:boolean):Wall{
  // Four beams a foot thick, nine metres high, and a picture hung in them on chains; lamps along the bar above it.
- const wood=timber(),x=-27.6,z0=-47.2,z1=-53.8,h=9.1,t=.44,k=steel();for(const z of [z0-t/2,z1+t/2]){b.bar(wood,[x,0,z],[x,h,z],t,t,false);b.bar(wood,[x-3.1,.05,z],[x-.1,h*.62,z],.2,.24,false);b.slab(paint('concrete',0xb9b2a2),x-2.9,.3,z,1.1,.6,1.1,'b')}b.bar(wood,[x,h-t/2,z0],[x,h-t/2,z1],t,t);b.bar(wood,[x,.24,z0-t],[x,.24,z1+t],t,t,false);b.bar(wood,[x,6.86,z0-t],[x,6.86,z1+t],.2,.24,false)
+ const wood=paint('timber',0xd9bf9c),x=-27.6,z0=-47.2,z1=-53.8,h=9.1,t=.44,k=steel();for(const z of [z0-t/2,z1+t/2]){b.bar(wood,[x,0,z],[x,h,z],t,t,false);b.bar(wood,[x-3.1,.05,z],[x-.1,h*.62,z],.2,.24,false);b.slab(paint('concrete',0xb9b2a2),x-2.9,.3,z,1.1,.6,1.1,'b')}b.bar(wood,[x,h-t/2,z0],[x,h-t/2,z1],t,t);b.bar(wood,[x,.24,z0-t],[x,.24,z1+t],t,t,false);b.bar(wood,[x,6.86,z0-t],[x,6.86,z1+t],.2,.24,false)
  const a=z0-.62,c=z1+.62,y0=2.05,y1=6.1;b.slab(k,x-.05,(y0+y1)/2,(a+c)/2,.2,y1-y0,a-c,'');for(const z of [a-.5,c+.5])b.pipe(k,[[x,y1,z],[x,6.8,z]],.02,4)
  for(let i=0;i<3;i++){const z=a-.9-i*1.7;b.slab(k,x+.28,7.2,z,.34,.3,.4,'');if(!low)b.quad(paint('fibre',0xe9e6da),[x+.46,7.07,z+.17],[x+.46,7.07,z-.17],[x+.46,7.33,z-.17],[x+.46,7.33,z+.17]);b.bar(k,[x+.28,7.1,z],[x+.1,6.9,z],.04,.04,false)}
  // The narrow one beside it holds loudspeakers.
- for(const z of [-61.3,-63.1])b.bar(wood,[x-.3,0,z],[x-.3,5.3,z],.26,.26);b.bar(wood,[x-.3,5.17,-61.2],[x-.3,5.17,-63.2],.26,.26);b.bar(wood,[x-.3,1.5,-61.2],[x-.3,1.5,-63.2],.2,.2,false);for(let i=0;i<5;i++)b.slab(k,x-.24+.05*i*i*.12,4.62-.44*i,-62.2,.52,.4,1.2,'');b.pipe(k,[[x-.3,5.1,-62.2],[x-.3,4.8,-62.2]],.02,4)
+ for(const z of [-57.3,-59.1])b.bar(wood,[x-.3,0,z],[x-.3,6.3,z],.26,.26);b.bar(wood,[x-.3,6.17,-57.2],[x-.3,6.17,-59.2],.26,.26);for(let i=0;i<5;i++)b.slab(k,x-.24+.05*i*i*.12,5.0-.44*i,-58.2,.52,.4,.86,'');b.pipe(k,[[x-.3,6.1,-58.2],[x-.3,5.2,-58.2]],.02,4);for(const u of [-.3,.3])b.pipe(k,[[x-.1,5.1,-58.2+u],[x+.9,.05,-58.2+u*4]],.012,3)
  return {x:x+.07,y:(y0+y1)/2,z:(a+c)/2,yaw:PI/2,w:a-c-.14,h:y1-y0-.14}
 }
 // A low screen of pale boards beside the score board, and what it is there to hide.

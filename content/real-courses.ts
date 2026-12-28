@@ -7,6 +7,8 @@ export const up=(drop:number,style:number,more:Partial<Fence>={}):Fence=>({drop,
 export const ox=(drop:number,l:number,style:number,more:Partial<Fence>={}):Fence=>({drop,l,style,...more})
 // Venues that ask in the real ring what they asked in the field.
 export const relaid:readonly number[]=[1,2,3,10,14,16]
+// The boards of the real ring stand nearer behind the last fence of these, so the finish does too: he has to pull up in front of them.
+export const nearer:Readonly<Record<string,number>>={masters303:8,gp314s:8,gp314m:6,gp316m:8}
 const water=(more:Partial<Fence>={}):Fence=>({drop:0,l:2.75,style:6,water:true,...more})
 // The Grand Prix itself is the one that was ridden there: fence after fence as the builder had it on his plan
 // (tools/courses/measured-grass.ts), with the strides that the distances on the plan come to.
@@ -36,7 +38,7 @@ export const official:readonly Design[]=[
   [ox(4,1.1,6)],
   [ox(9,1,5,{part:1}),up(8,0,{strides:2,part:2}),ox(8,1,5,{strides:1,part:3})],
   [up(0,3)]]},
- {id:'masters314',name:'Großer Preis von Hamburg',home:8,question:'The fourteen fences of 16 May 2026. A long curve from the wall to 2, back through the middle to the double at 4, and over the water at 7. The treble at 11 runs on to 12 in six.',lines:[
+ {id:'masters314',name:'Großer Preis von Hamburg',home:6,question:'The fourteen fences of 16 May 2026. A long curve from the wall to 2, back through the middle to the double at 4, and over the water at 7. The treble at 11 runs on to 12 in six.',lines:[
   [ox(16,.95,1)],
   [up(7,5)],
   [ox(7,1.04,2)],
@@ -299,7 +301,7 @@ export const realCourses:Record<number,Design[]>={0:[
 4:[
  // Piazza di Siena. Twice as long as it is wide, and round at the far end: long lines down the lawn, a wide
  // half circle under the clock house and a short one before the judges.
- {id:'masters304',question:'The lawn is long and pulls every horse forward. Six strides from 2 to 3 come at a gallop; the five from 9 to 10 come after the triple, and he is still pulling.',name:'Grand Prix of Rome',lines:[
+ {id:'masters304',question:'The lawn is long and pulls every horse forward. Six strides from 2 to 3 come at a gallop; the five from 9 to 10 come after the triple, and he is still pulling.',name:'Grand Prix of Rome',home:10,lines:[
   [ox(15,.95,0)],
   [up(6,3),ox(5,1.04,6,{strides:6})],
   [up(4,1)],
@@ -310,7 +312,7 @@ export const realCourses:Record<number,Design[]>={0:[
   [up(4,3),ox(2,1.04,1,{strides:5})],
   [up(3,6)],
   [ox(0,1.1,0)]]},
- {id:'gp304s',question:'There is room to gallop from 3 to 4 and again from 8 to 9. The time is won there, and lost in the double.',name:'Speed class',mode:3,lines:[
+ {id:'gp304s',question:'There is room to gallop from 3 to 4 and again from 8 to 9. The time is won there, and lost in the double.',name:'Speed class',mode:3,home:10,lines:[
   [ox(12,.95,5)],
   [up(6,1)],
   [up(7,2),ox(6,1,2,{strides:6})],
@@ -512,7 +514,7 @@ export const realCourses:Record<number,Design[]>={0:[
 17:[
  // Rotterdam. The Grand Prix is that of 25 June 2023, thirteen fences and sixteen jumps by Quintin Maertens and Louis Konickx, the Nations Cup that
  // of 20 June 2025 by Bart Vonck, both off the plans of the builders. Where they stood is written in tools/courses/measured.ts.
- {id:'masters317',question:'The treble at 6 runs along the tent with nobody behind you, and then the ring is suddenly full. From 7 to 9 you turn twice under the big stand, and only the horse who waits for you there jumps 12 without a rub.',name:'Grand Prix of Rotterdam',home:11,lines:[
+ {id:'masters317',question:'The treble at 6 runs along the tent with nobody behind you, and then the ring is suddenly full. From 7 to 9 you turn twice under the big stand, and only the horse who waits for you there jumps 12 without a rub.',name:'Grand Prix of Rotterdam',home:6,lines:[
   [up(12,1)],
   [ox(9,1.1,0)],
   [ox(5,1.15,2)],
@@ -523,7 +525,7 @@ export const realCourses:Record<number,Design[]>={0:[
   [ox(4,1.15,5)],
   [up(3,3),ox(9,1.1,6,{strides:6,part:1}),up(6,6,{strides:1,part:2,more:.3})],
   [ox(1,1.15,1)]]},
- {id:'gp317s',question:'Everything turns left until the double, and then the clock wants a turn to the right in front of the island. The brave cut it, and the island is closer than it looks.',name:'Speed class',mode:3,lines:[
+ {id:'gp317s',question:'Everything turns left until the double, and then the clock wants a turn to the right in front of the island. The brave cut it, and the island is closer than it looks.',name:'Speed class',mode:3,home:8,lines:[
   [ox(12,.95,2)],
   [up(6,1)],
   [up(7,3),ox(6,1,3,{strides:5})],
@@ -532,7 +534,7 @@ export const realCourses:Record<number,Design[]>={0:[
   [ox(4,1.04,0)],
   [up(4,5)],
   [ox(2,1.04,1)]]},
- {id:'gp317m',question:'Seven strides from 3 to 4 across the middle, then a wide turn to the water. The treble at 11 comes last but one, along the tent, when he is tired and the poles are light.',name:'Nations Cup',lines:[
+ {id:'gp317m',question:'Seven strides from 3 to 4 across the middle, then a wide turn to the water. The treble at 11 comes last but one, along the tent, when he is tired and the poles are light.',name:'Nations Cup',home:7,lines:[
   [ox(12,1.0,3)],
   [up(6,1)],
   [up(6,5),ox(5,1.1,7,{strides:7})],
