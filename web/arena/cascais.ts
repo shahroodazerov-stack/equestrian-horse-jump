@@ -258,7 +258,7 @@ function growth():Plant[]{
  for(const [x,z,h] of [[-19.2,65.6,13.2],[-11.4,66.9,14.4],[1.9,65.9,12.2],[28.2,65.8,11.8]] as const)out.push({kind:'cypress',x,y:0,z:z+clear(x),w:h*.16,h,yaw:x,tint:.60+.2*r(x,1)})
  for(let i=0;i<8;i++){const x=[-26,-18,-10,-4,3.6,25,30.6,34.5][i],h=6.2+3.0*r(i,4);out.push({kind:i%3?'olive':'pine',x:x+1.2*r(i,2),y:0,z:65.4+1.6*r(i,3)+clear(x+1),w:h*(.62+.14*r(i,5)),h,yaw:i*2.3,tint:.60+.22*r(i,6)})}
  // Norfolk pines look over everything on three sides, planted when the villas were built.
- for(const [x,z,h,n] of [[-68,-24,19,0],[-74,41,17.5,1],[47,90,18.5,0],[-38,88,16.5,1],[118,24,20,0],[24,-92,18,1]] as const)out.push({kind:'pine',name:'norfolk'+n,x,y:0,z,w:h*.42,h,yaw:x,tint:.95})
+ for(const [x,z,h,n] of [[-68,-24,19,0],[-74,41,17.5,1],[47,90,18.5,0],[-38,88,16.5,1],[118,24,20,0],[24,-92,18,1]] as const)out.push({kind:'pine',name:'norfolk'+n,x,y:0,z,w:h*.45,h,yaw:x,tint:.62+.16*r(x,31)})
  for(const [x,z,h,n] of [[-61,-35,13.5,1],[-59.4,-44,12,0],[-71,56,14,2],[-64,72,12.8,0],[62,71,14.8,2],[70,75,13,1],[112,40,15,2],[108,18,13.6,0],[97,14,14.4,1],[84,8,13,2]] as const)out.push({kind:'pine',name:'macro'+n,x,y:0,z,w:h*[.50,.66,.42][n],h,yaw:x*1.7,tint:.84+.22*r(x,1)})
  // The green wall behind the steps.
  for(let i=0;i<34;i++){const h=5.2+2.2*r(i,7);out.push({kind:'cypress',x:-54.6-.5*r(i,8),y:0,z:-32+2.5*i,w:h*(.42+.1*r(i,9)),h,yaw:i,tint:.66+.24*r(i,10)})}
