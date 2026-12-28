@@ -280,8 +280,9 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
    vec3 taken(sampler2D s,vec2 at){
     vec3 a=texture2D(s,at).rgb;float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),w=6.2831853*n;
     vec2 px=1./vec2(textureSize(s,0)),d=vec2(cos(w),sin(w))*(9.+17.*fract(n*7.3)),q=vec2(-d.y,d.x);d*=px;q*=px;
-    vec3 m=.25*(texture2D(s,at+d).rgb+texture2D(s,at-d).rgb+texture2D(s,at+q).rgb+texture2D(s,at-q).rgb),o=abs(m-a);
-    return mix(m,a,smoothstep(.007,.018,max(o.r,max(o.g,o.b))));
+    // All four have to be alike: in the shaded belly of a cloud their mean may be, and the points taken from it were scratches.
+    vec3 A=texture2D(s,at+d).rgb,B=texture2D(s,at-d).rgb,C=texture2D(s,at+q).rgb,D=texture2D(s,at-q).rgb,o=max(max(A,B),max(C,D))-min(min(A,B),min(C,D));
+    return mix(.25*(A+B+C+D),a,smoothstep(.012,.022,max(o.r,max(o.g,o.b))));
    }
    #else
    vec3 taken(sampler2D s,vec2 at){return texture2D(s,at).rgb;}
@@ -314,7 +315,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     }
     // Round the mean of a plate, one over pi: the ground gets the same light.
     c*=gain*shaped(c,relief);
-    if(even>0.){float x_=fract((atan(d.z,d.x)-azimuth)/6.2831853)*64.-.5;c*=mix(texture2D(veil,vec2((floor(x_)+.5)/64.,.5)).a,texture2D(veil,vec2((floor(x_)+1.5)/64.,.5)).a,fract(x_));float k_=smoothstep(.44,.68,(c.b-c.r)/max(c.b,1e-4));c*=mix(1.,pow(clamp(wanted/max(c.b,1e-4),.1,10.),even*.45),k_);
+    if(even>0.){float x_=fract((atan(d.z,d.x)-azimuth)/6.2831853)*64.-.5;c*=mix(texture2D(veil,vec2((floor(x_)+.5)/64.,.5)).a,texture2D(veil,vec2((floor(x_)+1.5)/64.,.5)).a,fract(x_));float k_=smoothstep(.44,.68,(c.b-c.r)/max(c.b,1e-4));c*=mix(1.,pow(clamp(wanted/max(c.b,1e-4),.1,10.),even*.70),k_);
      // The blue of a film is milder than that of a plate: 47, 61 and 76 of a hundred in the middle of all photographs.
      c=mix(c,c.b*vec3(.36,.62,1.),.75*even*k_);}
     // A filter on the lens takes the glare out of clear blue air.
