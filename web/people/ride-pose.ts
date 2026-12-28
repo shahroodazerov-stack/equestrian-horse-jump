@@ -131,7 +131,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(known?.key!==key)known={key,plan:planOf(frame,start)}
   const over=(x:number,z:number)=>xc?terrain(x,-z):start.ground
   // With the engine his own weight decides how he comes down. He is one body for all his falls, and begins again with each.
-  const by=t>=leaves&&(way.told?.version??0)>=weighsFrom&&(body_??=heavyOf(frame))?known.heavy??=fallsBy(body_,frame,known.plan,over,xc?.6:1):undefined
+  const by=t>=leaves&&(way.told?.version??0)>=weighsFrom&&(body_??=heavyOf(frame))?known.heavy??=fallsBy(body_,frame,known.plan,over,xc?.6:1,start.speed,start.yaw):undefined
   const {position:place,quaternion:q}=root;home.compose(place,q,unit)
   const world=(v:Vector3)=>v.clone().applyMatrix4(home),turned=(r:Quaternion)=>q.clone().multiply(r)
   const from:Seated={hip:world(torso.position),turn:turned(torso.quaternion),chest:new Quaternion().setFromRotationMatrix(back.thoracic),face:turned(face.quaternion),head:world(face.position),

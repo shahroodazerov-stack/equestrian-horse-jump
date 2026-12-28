@@ -9,20 +9,27 @@ type Four={x:number,y:number,z:number,w:number}
 interface Persons{
  eq_person_make():number,eq_person_free(f:number):void,eq_person_part(f:number,part:number):number,eq_person_build(f:number):void,eq_person_begin(f:number):void,eq_person_step(f:number):number
  eq_person_want(f:number,k:number,x:number,y:number,z:number,w:number,tone:number):void,eq_person_help(f:number,i:number,x:number,y:number,z:number,w:number,most:number):void
+ eq_person_bars(f:number,n:number):void,eq_person_struck(f:number):number,eq_person_brace(f:number,most:number):void
 }
 export class Heavy implements Looks{
- part!:Float32Array;blow!:Float32Array;kg!:Float32Array;private ground!:Float32Array;private x:Exports&Persons
+ part!:Float32Array;blow!:Float32Array;kg!:Float32Array;private ground!:Float32Array;private bar!:Float32Array;private x:Exports&Persons
  constructor(private e:Engine,private f:number,b:Bones){
   this.x=e.x as Exports&Persons;e.f32(this.x.eq_person_part(f,0),12).set([b.thigh,b.shin,b.upper,b.fore,b.hip,b.shoulder.x,b.shoulder.y,b.shoulder.z,b.nape.x,b.nape.y,b.nape.z,b.weight]);this.x.eq_person_build(f)
  }
- look(){const at=(i:number,n:number)=>this.e.f32(this.x.eq_person_part(this.f,i),n);this.part=at(1,parts*size);this.blow=at(2,parts);this.ground=at(3,8);this.kg=at(4,parts)}
+ look(){const at=(i:number,n:number)=>this.e.f32(this.x.eq_person_part(this.f,i),n);this.part=at(1,parts*size);this.blow=at(2,parts);this.ground=at(3,8);this.kg=at(4,parts);this.bar=at(5,80)}
  // The plane under him, how well cloth holds on it, and how soft it is: 1 is sand.
  on(at:readonly number[],up:readonly number[],rub=.75,soft=1){this.ground.set([...at,...up,rub,soft])}
+ // Round bars in his way, up to eight: both ends, how thick, and where they go in metres a second.
+ bars(all:readonly (readonly [from:readonly number[],to:readonly number[],r:number,goes:readonly number[]])[]){all.forEach(([a,b,r,v],i)=>this.bar.set([...a,...b,r,...v],10*i));this.x.eq_person_bars(this.f,all.length)}
+ // Which of them he touched in the last step, by bits.
+ get struck(){return this.x.eq_person_struck(this.f)}
  // What is written in `part` is how he begins.
  begin(){this.x.eq_person_begin(this.f)}
  want(joint:number,q:Four,tone=1){this.x.eq_person_want(this.f,joint,q.x,q.y,q.z,q.w,tone)}
  // Newton metres that turn pelvis (0) or chest (1) towards a direction in the world.
  help(i:0|1,q:Four,most:number){this.x.eq_person_help(this.f,i,q.x,q.y,q.z,q.w,most)}
+ // Newtons with which hands and boots hold him where he is.
+ brace(most:number){this.x.eq_person_brace(this.f,most)}
  // One tick, 1/120 s. The bits of what is given back say which pieces touch something.
  step(){return this.x.eq_person_step(this.f)}
 }

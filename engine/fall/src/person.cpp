@@ -49,7 +49,7 @@ void Person::make(const Lengths& l) {
     Muscle& m = joint(b, strong, quick);
     m.least = least, m.most = most;
   };
-  const auto touch = [&](int part_, Vec3 at, f32 r) { ball_[balls_++] = {part_, at, r, 0, {}}; };
+  const auto touch = [&](int part_, Vec3 at, f32 r) { ball_[balls_++] = {part_, at, r, 0, {}, 0}; };
   const Vec3 c{0, kChestAt, 0};
   // A forearm without its hand, a shin without its foot: those are pieces of
   // their own.
@@ -104,7 +104,7 @@ void Person::make(const Lengths& l) {
 
 void Person::begin() {
   state_ = State{}, shock_ = 0;
-  for (int i = 0; i < balls_; i++) ball_[i].warm = 0, ball_[i].rubbed = {};
+  for (int i = 0; i < balls_; i++) ball_[i].warm = 0, ball_[i].rubbed = {}, ball_[i].clear = 0;
   state_.p = part[0].at, state_.q = normalize(part[0].turn);
   const Vec3 v[2] = {part[0].goes, part[0].spins};
   for (int k = 0; k < 3; k++) state_.speed[k] = v[0][k], state_.speed[3 + k] = v[1][k];
@@ -173,9 +173,10 @@ void Person::step() {
   static thread_local Solver solver;
   static thread_local Work w;
   constexpr f32 h = kTick / kSmall;
+  constexpr int kStruck = 16;
   Drive drives[kMaxDofs];
   for (f32& b : blow) b = 0;
-  met = 0;
+  met = 0, struck = 0;
   const Vec3 up = ground.up;
   // Flesh and sand give way by some centimetres, a road does not.
   const f32 stiff = lerp(4e5f, 2.2e5f, saturate(ground.soft));
@@ -187,6 +188,11 @@ void Person::step() {
       const Vec3 off = left(help_[i].to, w.q[i]), to = off * (help_[i].most * 2.5f) - w.moves[i].w * (help_[i].most * .5f);
       const f32 l = length(to);
       w.pushed[i].w += l > help_[i].most ? to * (help_[i].most / l) : to;
+    }
+    if (brace_ > 0) {
+      const Vec3 v = w.moves[0].v, on = (v - up * dot(v, up)) * -900.f;
+      const f32 l = length(on);
+      w.pushed[0].v += l > brace_ ? on * (brace_ / l) : on;
     }
     solver.begin(h);
     const u32 tree = solver.add(model_, state_, {drives, model_.dofs}, w);
@@ -208,6 +214,32 @@ void Person::step() {
       hold.warmRub = b.rubbed;
       at[i] = solver.point(tree, u32(b.part), p - up * (b.r + .5f * gap), up, hold);
     }
+    // What stands or runs in his way. He leaves it from where he sat on it, so a
+    // place that lies inside a bar from the start may first come out.
+    struct Struck {
+      i32 at;
+      u8 ball, bar;
+    } struck_[kStruck];
+    int hits = 0;
+    for (int k = 0; k < bars; k++) {
+      Bar& s = bar[k];
+      const Vec3 along = s.to - s.from;
+      const f32 long_ = max(dot(along, along), 1e-9f);
+      for (int i = 0; i < balls_; i++) {
+        Ball& b = ball_[i];
+        const Vec3 p = pointOn(w, u32(b.part), b.at + middle_[b.part]), off = p - (s.from + along * saturate(dot(p - s.from, along) / long_));
+        const f32 l = length(off), gap = l - s.r - b.r;
+        if (gap > 0) b.clear |= u8(1u << k);
+        if (gap > .02f || l < 1e-5f || !(b.clear >> k & 1) || hits == kStruck) continue;
+        // Softer than the ground: hide and flesh on both sides, and it steps aside.
+        const f32 kg = min(model_.link[b.part].mass * 2 + 4, 16.f);
+        const Vec3 away = off / l;
+        Hold hold;
+        hold.gap = gap, hold.stiff = 6e4f, hold.damp = 1.2f * sqrt(hold.stiff * kg), hold.rub = .35f, hold.carried = s.goes;
+        struck_[hits++] = {solver.point(tree, u32(b.part), p - away * (b.r + .5f * gap), away, hold), u8(i), u8(k)};
+      }
+      s.from += s.goes * h, s.to += s.goes * h;
+    }
     solver.solve(kRounds);
     solver.finish();
     for (int i = 0; i < balls_; i++) {
@@ -216,6 +248,12 @@ void Person::step() {
       Ball& b = ball_[i];
       b.warm = c.push, b.rubbed = c.rubbed;
       if (c.push > 0) met |= 1u << b.part, blow[b.part] += c.push / model_.link[b.part].mass;
+    }
+    for (int i = 0; i < hits; i++) {
+      if (struck_[i].at < 0) continue;
+      const f32 push = solver.at(struck_[i].at).push;
+      const int part_ = ball_[struck_[i].ball].part;
+      if (push > 0) struck |= 1u << struck_[i].bar, blow[part_] += push / model_.link[part_].mass;
     }
   }
   // Trunk and head feel a blow, a hand doesn't knock the wind out of anybody.

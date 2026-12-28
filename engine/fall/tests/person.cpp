@@ -38,6 +38,33 @@ EQ_TEST(whoever_falls_hangs_together_and_comes_to_rest) {
   }
   SAME_BITS("six falls", all);
 }
+EQ_TEST(a_rail_and_a_running_horse_are_in_his_way) {
+  const auto falls = [&](int bars, Bar b) {
+    Person p;
+    put(p, Quat::around({0, 0, 1}, -1.4f), {}, 1.7f);
+    p.bars = bars, p.bar[0] = b;
+    for (int k = 0; k < kBends; k++) p.want(k, {}, .3f);
+    f32 deepest = 0;
+    u32 any = 0;
+    for (int n = 0; n < 240; n++) {
+      p.step(), any |= p.struck;
+      // Nothing of the trunk goes through it.
+      const Bar& s = p.bar[0];
+      for (int i = 0; i < 2 && bars; i++) {
+        const Vec3 d = s.to - s.from, off = p.part[i].at - (s.from + d * saturate(dot(p.part[i].at - s.from, d) / dot(d, d)));
+        deepest = max(deepest, s.r + .06f - length(off));
+      }
+    }
+    EXPECT(!bars == !any && deepest < .02f);
+    return p.part[kPelvis].at;
+  };
+  // Across a rail a metre high he stays higher, or beside it: not where he falls without one.
+  const Vec3 free = falls(0, {}), rail = falls(1, {{.1f, .9f, -2}, {.1f, .9f, 2}, .05f, {}});
+  EXPECT(length(rail - free) > .15f);
+  // A horse that runs into him takes him along.
+  const Vec3 run = falls(1, {{-3.f, 1.1f, 0}, {-2.f, 1.1f, 0}, .28f, {6, 0, 0}});
+  EXPECT(run.x > free.x + .3f);
+}
 EQ_TEST(in_the_air_he_falls_as_a_stone_falls) {
   Person p;
   put(p, {}, {3, 2, 0}, 20);

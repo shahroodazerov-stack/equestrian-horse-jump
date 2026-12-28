@@ -37,7 +37,7 @@ export async function falls(version:number,riders:readonly number[],leap:(t:numb
    })
    // In the end he sits: seat on the ground, head well above it, one hand down, and still.
    const end=seen[360],[hip,crown]=end;assert(hip.y<.20&&crown.y>.62&&crown.y<1,`${who} ${name}: he does not sit, head at ${crown.y.toFixed(2)}`);assert(Math.min(end[4].y,end[10].y)<.13,`${who} ${name}: no hand on the ground, ${end[4].y.toFixed(2)} ${end[10].y.toFixed(2)}`)
-   assert(seen[371][0].distanceTo(seen[360][0])<.01&&Math.min(end[7].y,end[13].y)<.10)
+   const creeps=seen[371][0].distanceTo(seen[360][0]),boot=Math.min(end[7].y,end[13].y);assert(creeps<.01&&boot<.10,`${who} ${name}: creeps ${(creeps*1000).toFixed(0)} mm, lowest ankle ${(boot*100).toFixed(0)} cm`)
    // He looks after the horse.
    const gaze=new Vector3(1,0,0).applyQuaternion(actor.face.quaternion).setY(0).normalize(),to=actor.root.position.clone().add(new Vector3(.6,0,0)).sub(crown).setY(0).normalize();assert(gaze.dot(to)>(scene.still?.2:.35),`${who} ${name}: he looks away from the horse, ${gaze.dot(to).toFixed(2)}`)
    // Back and forth, and after another fall.

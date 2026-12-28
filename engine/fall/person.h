@@ -3,11 +3,10 @@
 // and are no stronger than muscles are. The ground pushes back. So a fall is
 // never the same twice, unless it is the same fall.
 //
-//   Person p;p.make(lengths);        // the bones of this rider
-//   p.part[i] = ...;p.begin();       // how they sat, and how fast, when it
-//   began p.want(kBack, turn, tone);       // what a muscle tries: child
-//   against parent p.step();                        // 1/120 s, then p.part
-//   again
+//   Person p; p.make(lengths);      // the bones of this rider
+//   p.part[i] = ...; p.begin();     // how they sat and how fast, as it began
+//   p.want(kBack, turn, tone);      // what a muscle tries: child in its parent
+//   p.step();                       // 1/120 s, and p.part is where they are
 //
 // The jointed body is that of the horse (horse/tree.h). A joint is an angle in
 // it, so nothing ever comes apart, however hard the blow. x ahead, y up, z to
@@ -35,8 +34,16 @@ struct Ground {
   f32 rub = .75f;       // how cloth holds on it
   f32 soft = 1;         // 1 sand, 0 a road
 };
+// Something in his way, as a round bar: the barrel of his horse, a neck, a leg,
+// a rail. It is as heavy as it likes and goes its own way.
+struct Bar {
+  Vec3 from, to;
+  f32 r = 0;
+  Vec3 goes; // m/s
+};
 class Person {
  public:
+  static constexpr int kBars = 8;
   static constexpr int kBalls = 40, kSmall = 4, kRounds = 8;
   void make(const Lengths& l);
   void begin();
@@ -44,11 +51,17 @@ class Person {
   // Newton metres that turn the pelvis (0) or the chest (1) towards a direction
   // in the world: getting up is more than joints alone can do here.
   void help(int i, Quat to, f32 most) { help_[i] = {to, most}; }
+  // Hands and boots that hold where he is while he gets up: newtons that brake
+  // the pelvis along the ground.
+  void brace(f32 most) { brace_ = most; }
   void step();
   Piece part[kParts];
   f32 blow[kParts] = {}; // m/s that the ground took from each in this tick
   u32 met = 0;           // which of them lie on something, by bits
   Ground ground;
+  Bar bar[kBars];
+  int bars = 0;   // how many of them there are. They move on by themselves in a step
+  u32 struck = 0; // which bars he touches
   f32 weighs(int i) const { return model_.link[i].mass; }
 
  private:
@@ -68,6 +81,7 @@ class Person {
     f32 r;
     f32 warm;
     Vec3 rubbed;
+    u8 clear; // of which bars it has once been free. Until then it lies on them as he sat
   };
   struct Help {
     Quat to;
@@ -81,6 +95,7 @@ class Person {
   Ball ball_[kBalls];
   Vec3 middle_[kParts]; // of each piece, from its joint
   Help help_[2];
+  f32 brace_ = 0;
   int balls_ = 0;
   f32 shock_ = 0; // a blow leaves the muscles slack for a moment
 };

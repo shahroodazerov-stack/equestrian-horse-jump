@@ -39,11 +39,15 @@ function partsOf(b:Frame,d:Body):Pose{
  }
  return out
 }
+// His horse as he passes it, on its own axes: barrel, neck, and the legs while it stands. In the canter they are
+// somewhere else at every moment, and he lands beside them.
+const HORSE:readonly (readonly [readonly number[],readonly number[],number])[]=[[[-.50,1.22,0],[.42,1.20,0],.27],[[.52,1.38,0],[1.02,1.86,0],.12],
+ ...[-1,1].flatMap(o=>[[[.47,0,.13*o],[.46,1,.13*o],.055],[[-.66,0,.13*o],[-.58,1,.15*o],.055]] as const)]
 const between=(a:Quaternion,b:Quaternion)=>a.clone().invert().multiply(b)
 export const heavyOf=(b:Frame)=>heavy({...b,weight:72*((b.thigh+b.shin)/.87)**2})
 export type Fallen={at(t:number,horse:Vector3):Body,blows:Float32Array[]}
-// `ground` is the height at a place of the world. `soft`: 1 sand, 0 a road.
-export function fallsBy(he:Heavy,b:Frame,plan:Plan,ground:(x:number,z:number)=>number,soft=1):Fallen{
+// `ground` is the height at a place of the world. `soft`: 1 sand, 0 a road. The horse goes on at `speed` and `towards` where it went.
+export function fallsBy(he:Heavy,b:Frame,plan:Plan,ground:(x:number,z:number)=>number,soft=1,speed=0,towards=0):Fallen{
  const {yaw,origin}=plan,world=about(Y,yaw),level:Plan={...plan,yaw:0,origin:V()},none=still()
  const place=(v:Vector3)=>v.clone().applyQuaternion(world).add(origin),high=(x:number,z:number)=>{const p=place(V(x,0,z));return ground(p.x,p.z)-origin.y}
  const kept:Float32Array[]=[],blows:Float32Array[]=[]
@@ -54,6 +58,9 @@ export function fallsBy(he:Heavy,b:Frame,plan:Plan,ground:(x:number,z:number)=>n
    const v=V().subVectors(next[i].p,p).divideScalar(TICK),d=next[i].q.clone().multiply(q.clone().invert()),s=(d.w<0?-2:2)/TICK
    he.part.set([p.x,p.y,p.z,q.x,q.y,q.z,q.w,v.x,v.y,v.z,d.x*s,d.y*s,d.z*s],i*size)
   });he.begin()
+  // Where the horse goes, on the axes of the fall.
+  const own=about(Y,towards-yaw),gone=speed*leaves,of=(p:readonly number[])=>V(p[0]+gone,p[1],p[2]).applyQuaternion(own).toArray(),goes=V(speed).applyQuaternion(own).toArray()
+  he.bars(HORSE.slice(0,speed<1?6:2).map(([a,c,r])=>[of(a),of(c),r,goes] as const))
  }
  const keep=()=>{const k=new Float32Array(each);for(let i=0;i<parts;i++)k.set(he.part.subarray(i*size,i*size+7),7*i);kept.push(k)}
  keep()
@@ -78,7 +85,7 @@ export function fallsBy(he:Heavy,b:Frame,plan:Plan,ground:(x:number,z:number)=>n
    if(!fixed){if(q_.length()>.05){q_.normalize();sits.slerp(q_,.06);const a=2*Math.atan2(sits.y,sits.w);sits.setFromAxisAngle(Y,clip(Math.atan2(Math.sin(a),Math.cos(a)),-FAR,FAR))}if(stage>2.6)fixed=true}
   }
   he.help(0,q_.multiplyQuaternions(sits,want[Part.pelvis].q),most);he.help(1,q_.multiplyQuaternions(sits,want[Part.chest].q),most)
-  he.step();keep();blows.push(he.blow.slice())
+  he.brace(450*up);he.step();keep();blows.push(he.blow.slice())
  }
  const last=ticks-1
  return {blows,at(t,horse){
