@@ -76,32 +76,39 @@ export function draw(d:Design,p:Drawn,every?:number):Course|undefined{
 }
 // The courses of a venue that has its own: Grand Prix, speed class, classic and derby.
 // The number in their ids is 100 more than that of the venue, so that the courses
-// which stood there before keep theirs, and with it every ride on them.
-export const isDrawn=(c:Pick<Course,'id'>)=>/^[a-z]+1\d\d(?!\d)/.test(c.id)
-const made=new Map<number,Course[]>()
-export function drawnAt(site:number):Course[]|undefined{
- const had=made.get(site),list=designs[site];if(had||!list?.some(d=>!small.test(d.id)))return had
- const out=list.filter(d=>!small.test(d.id)).map(lay);made.set(site,out);return out
+// which stood there before keep theirs, and with it every ride on them. Those that are
+// drawn for a ring in its real size have 300 more. They stand first in the list, and the
+// ones for a field stay behind them.
+export const isDrawn=(c:Pick<Course,'id'>)=>/^[a-z]+[13]\d\d(?!\d)/.test(c.id)
+const real=(d:Design)=>/^[a-z]+3\d\d/.test(d.id)
+const made=new Map<number,Course[]>(),fields=new Map<number,Course[]>()
+const big=(site:number,own:boolean)=>designs[site]?.filter(d=>!small.test(d.id)&&real(d)===own)??[]
+function four(site:number,kept:Map<number,Course[]>,list:Design[]){
+ let had=kept.get(site);if(!had&&list.length)kept.set(site,had=list.map(lay))
+ return had
 }
+export const drawnAt=(site:number):Course[]|undefined=>{const own=big(site,true);return four(site,made,own.length?own:big(site,false))}
+// What was drawn for a field, where the ring has got its real size since.
+export const drawnForField=(site:number):Course[]|undefined=>big(site,true).length?four(site,fields,big(site,false)):undefined
 const small=/^(?:masters\d+s|dash\d+|nights?\d+)$/
-function lay(d:Design){const p=(plans as unknown as Record<string,Drawn>)[d.id],c=p&&draw(d,p);if(!c)throw Error('No plan for '+d.id);return c}
+// Each is worked out once.
+const laid=new Map<string,Course>()
+function lay(d:Design):Course{
+ const had=laid.get(d.id);if(had)return had
+ const p=(plans as unknown as Record<string,Drawn>)[d.id],c=p&&draw(d,p);if(!c)throw Error('No plan for '+d.id)
+ laid.set(d.id,c);return c
+}
+const listed=(site:number,kind:string)=>(designs[site]??[]).filter(q=>q.id.startsWith(kind))
+// The course of a first evening, for somebody who has jumped one fence in his life.
+// The ones before it as well: somebody may have a ride on them.
+export const nightsAt=(site:number):readonly Course[]=>listed(site,'night').map(lay)
+export const nightAt=(site:number):Course|undefined=>nightsAt(site)[0]
 // The short course of a venue, to be ridden again and again: every turn has a safe
 // way round the outside and a brave one inside.
-// The course of a first evening, for somebody who has jumped one fence in his life.
-export function nightAt(site:number):Course|undefined{
- const had=evenings.get(site),d=designs[site]?.find(q=>q.id.startsWith('night'));if(had||!d)return had
- const c=lay(d);evenings.set(site,c);return c
-}
-const evenings=new Map<number,Course>()
-// The one before it as well: somebody may have a ride on it.
-export const nightsAt=(site:number):readonly Course[]=>(designs[site]??[]).filter(q=>q.id.startsWith('night')).map((q,i)=>i?drawnAlone(q.id)!:nightAt(site)!)
+export const dashes=(site:number):readonly Course[]=>listed(site,'dash').map(lay)
+export const dash=(site:number):Course|undefined=>dashes(site)[0]
+const at=(id:string)=>designs[Number(/\d+/.exec(id)?.[0])%100]
 // One course of the list by its id, also one that stands at no show.
-const alone=new Map<string,Course>()
-export const drawnAlone=(id:string)=>{const d=designs[Number(/\d+/.exec(id)?.[0])%100]?.find(q=>q.id===id);if(d&&!alone.has(id))alone.set(id,lay(d));return alone.get(id)}
-const quick=new Map<number,Course>()
-export function dash(site:number):Course|undefined{
- const had=quick.get(site),d=designs[site]?.find(q=>q.id.startsWith('dash'));if(had||!d)return had
- const c=lay(d);quick.set(site,c);return c
-}
+export const drawnAlone=(id:string):Course|undefined=>{const d=at(id)?.find(q=>q.id===id);return d&&lay(d)}
 // The Small Grand Prix that belongs to one of them, if it has a ground plan of its own.
-export function drawnSunday(c:Pick<Course,'id'>):Course|undefined{const d=isDrawn(c)?designs[Number(/\d+/.exec(c.id)![0])%100]?.find(q=>q.id===c.id+'s'&&small.test(q.id)):undefined;return d&&lay(d)}
+export function drawnSunday(c:Pick<Course,'id'>):Course|undefined{const d=isDrawn(c)?at(c.id)?.find(q=>q.id===c.id+'s'&&small.test(q.id)):undefined;return d&&lay(d)}
