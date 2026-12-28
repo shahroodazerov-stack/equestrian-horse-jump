@@ -474,7 +474,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  mat.addEventListener('dispose',()=>{lay.dispose();near?.dispose();tile.dispose()})
  const page=lay.image.data as Uint16Array;let first:Uint16Array|undefined
  crews.set(mat,gone=>{first??=page.slice();page.set(first);smoothed(page,lay.image.width,g,gone);lay.needsUpdate=true})
- const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d),comb=court?0:rake.comb,{loose,crumbs,swept}=rake,turned=many||!near||!height?0:rake.turned
+ const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d),comb=court?0:rake.comb,{loose,crumbs,swept}=rake,turned=!near||!height?0:rake.turned
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{groundColour:{value:albedo},sandLay:{value:lay},sandTile:{value:tile.texture},sandBase:{value:new T.Vector3(...g.base)},groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]*(g.lamps?1.16:1)))},
    ...(near?{sandNear:{value:near.relief},sandGrain:{value:crumb??null},sandHeight:{value:height??null},sandArea:{value:near.area},sandFine:{value:near.close},sandFineArea:{value:near.closeArea}}:{})})
@@ -535,8 +535,8 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     m_.zw=clamp(c_.zw+(m_.zw-c_.zw)*(deep_+.3),0.,1.);groundCavity*=mix(1.,m_.z,dense_*.8);thrown_=max(thrown_,(1.-m_.w)*dense_*(1.-.30*smoothstep(.006,.030,px)));}`:`sandShade=mix(1.,pits.y,min(1.,much*${n(1.1*rake.pits)}));`}
    ${turned?`// What a hoof has kicked out of the ground is damp and dark. It lies in patches where horses have gone, big lumps and small ones,
    // and dries in an hour: between the patches the sand is pale again.
-   float went_=smoothstep(.40,.66,.42*worn+.40*groundNoise(q*.55+31.)+.34*groundNoise(q*1.6+9.)),kicked_=smoothstep(.10,.70,textureGrad(sandHeight,turn_*at_+lies_,gx_,gy_).g)*(.10+.90*went_);
-   {const vec2 t_=vec2(.9135,.4067)*${n(2.1/tile_,7)};mat2 half_=mat2(t_.x,t_.y,-t_.y,t_.x);float dense_=smoothstep(.36,.62,.5*went_+.5*groundNoise(q*2.6+3.));
+   float gone_=smoothstep(.40,.66,.42*worn+.40*groundNoise(q*.55+31.)+.34*groundNoise(q*1.6+9.)),kicked_=smoothstep(.10,.70,textureGrad(sandHeight,turn_*at_+lies_,gx_,gy_).g)*(.10+.90*gone_);
+   {const vec2 t_=vec2(.9135,.4067)*${n(2.1/tile_,7)};mat2 half_=mat2(t_.x,t_.y,-t_.y,t_.x);float dense_=smoothstep(.36,.62,.5*gone_+.5*groundNoise(q*2.6+3.));
     kicked_=max(kicked_,smoothstep(.10,.65,textureGrad(sandHeight,half_*at_+vec2(.53,.17),half_*qx_*.8,half_*qy_*.8).g)*dense_*.95);}
    kicked_=min(1.,kicked_*(1.+.12*far_));`:''}
    ${near?`if(px<.03){

@@ -80,12 +80,12 @@ export const soil:Record<string,number[]>={
 // `lump`: what a lump takes from the light of the sand it lies on, warmer where bark or clay is in it.
 // `bands`: where the drag has left lines, how much lighter or darker one of its passes is than the next, seen from the stands.
 // `clod`: how dark a lump that has been thrown up is under many lamps, 1 the wet sand of a hall, .3 dry shell sand out of doors.
-// `turned`: in daylight, how plainly the damp sand shows that horses have kicked up, dark lumps in patches on the dry sand. Its colour is `lump`.
+// `turned`: how plainly the damp sand shows that horses have kicked up, dark lumps in patches on the dry sand. Its colour is `lump`.
 // `pits`: how dark it is at the foot of a crumb in daylight. Under a high white sky, on pale sand, hardly.
 // `shade`: the colour that open shade gives back. The owner of a place sets its numbers beside the photograph.
 export type Lie={bands?:number,loose?:number,crumbs?:number,damp?:number,comb?:number,swept?:number,clod?:number,turned?:number,pits?:number,lump?:readonly [number,number,number],shade?:readonly [number,number,number]}
 const lies:Record<string,Lie>={
- bercy:{loose:1,crumbs:1},palexpo:{loose:.55,crumbs:.34,damp:.12},doha:{loose:.5,crumbs:.85,damp:.8,comb:.3,swept:.2,lump:[.44,.315,.195]},london:{loose:1,crumbs:.12,damp:.2,comb:1,pits:.8,turned:.4,lump:[.64,.52,.38]},stockholm:{loose:.72,crumbs:.3,damp:.4,comb:.35,swept:.12,pits:1,turned:1,lump:[.44,.35,.275]},
+ bercy:{loose:1,crumbs:1},palexpo:{loose:.55,crumbs:.34,damp:.12},doha:{loose:.5,crumbs:.85,damp:.5,comb:.3,swept:.2,turned:.8,lump:[.56,.46,.345]},london:{loose:1,crumbs:.12,damp:.2,comb:1,pits:.8,turned:.4,lump:[.64,.52,.38]},stockholm:{loose:.72,crumbs:.3,damp:.4,comb:.35,swept:.12,pits:1,turned:1,lump:[.44,.35,.275]},
  monaco:{loose:1,crumbs:.05,damp:.2},ramatuelle:{loose:.95,crumbs:.1,comb:.25,damp:.35},barcelona:{loose:.8,crumbs:.15,comb:.2},vejer:{loose:.9,crumbs:.15,comb:.3},cascais:{loose:.8,crumbs:.1},
  shanghai:{comb:.42,loose:.62,crumbs:.14,pits:.42,clod:.34,shade:[1.02,1,.97]},tokyo:{comb:.66,loose:.8,crumbs:.10,pits:.32,clod:.26,shade:[1.04,1,.94]},sydney:{comb:.34,loose:.9,crumbs:.26,pits:.46,clod:.42},alula:{comb:.12,loose:1,crumbs:.12,pits:.65,clod:.4},
  // Fine, rolled and watered between two horses; the ring of the Kralingse Bos is trodden and has bits of bark in it.
