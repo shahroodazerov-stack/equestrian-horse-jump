@@ -192,12 +192,18 @@ function made(low:boolean){
    if(kind_==${names.indexOf('canvas')})reflectedLight.directDiffuse+=directionalLights[0].color*max(0.,-dot(nonPerturbedNormal,directionalLights[0].direction))*diffuseColor.rgb*vec3(.27,.268,.255);
    #endif`)
   s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>',`{float o=sqrt(clamp(vOpen,.02,1.));reflectedLight.indirectDiffuse*=o;reflectedLight.indirectSpecular*=o*mix(o,1.,.4);
+   // Where the light that comes back is worked out for the place (web/light/nooks.ts) it brings its own colour and the people's sun with
+   // it, and these two guesses stand back. With both of them the white roof of a stand over a lawn was lilac.
+   float guess_=1.;
+   #ifdef NOOKED_
+   guess_=1.-bouncedTold();
+   #endif
    // What little light turns twice under a roof has lost the green of the lawn.
    float g=dot(reflectedLight.indirectDiffuse,vec3(.2126,.7152,.0722)),i=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
-   reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,g/max(i,1e-3)*diffuseColor.rgb,min(1.,3.*(1.-o)));
+   reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,g/max(i,1e-3)*diffuseColor.rgb,guess_*min(1.,3.*(1.-o)));
    // Rows of people in the sun light the roof above them.
    #if NUM_DIR_LIGHTS > 0
-   reflectedLight.indirectDiffuse+=diffuseColor.rgb*directionalLights[0].color*vec3(.036,.034,.030)*(1.-o)*(1.-smoothstep(-.6,1.,vUp));
+   reflectedLight.indirectDiffuse+=guess_*diffuseColor.rgb*directionalLights[0].color*vec3(.036,.034,.030)*(1.-o)*(1.-smoothstep(-.6,1.,vUp));
    #endif
    }`)
  }

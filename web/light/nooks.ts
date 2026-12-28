@@ -41,7 +41,8 @@ export function countSky(sc:T.Object3D){
  const data=new Uint8Array(nx*ny*nz);points.forEach((p,i)=>{data[i]=Math.round(255*((p as unknown as {sky:number}).sky??1))})
  return data
 }
-export const nookShader=bouncedShader+`
+// NOOKED_ tells a material that made up some of this light by itself that it need not (web/arena/surfaces.ts).
+export const nookShader='#define NOOKED_\n'+bouncedShader+`
  uniform sampler2D openSky;uniform vec4 openBox;
  vec3 nookOpen(vec3 p,vec3 n){
   // Read a step in front of the surface: the points behind it know another room.

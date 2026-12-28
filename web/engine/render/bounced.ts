@@ -48,6 +48,8 @@ export function bounced(root:T.Object3D,o:BouncedOptions,then:(b:Bounced)=>void)
 // What a surface at p that looks along n gets, against the ring.
 export const bouncedShader=`
  uniform highp sampler3D bouncedMap;uniform vec3 bouncedRing,bouncedUp,bouncedTall;uniform float bouncedHigh;
+ // 1 where the light is worked out, 0 as long as there is only the count of the open sky.
+ float bouncedTold(){return step(1e-5,abs(bouncedUp.x)+abs(bouncedTall.x));}
  vec3 bouncedShare(vec3 p,vec3 n){
   if(bouncedHigh<=0.)return vec3(1.);
   vec3 q=vec3((p.x-(${first(nx).toFixed(1)}))/${(step*nx).toFixed(1)}+${(.5/nx).toFixed(5)},(p.z-(${first(nz).toFixed(1)}))/${(step*nz).toFixed(1)}+${(.5/nz).toFixed(5)},(sqrt(clamp((p.y-${low.toFixed(1)})/bouncedHigh,0.,1.))*${(ny-1).toFixed(1)}+.5)/${(3*ny).toFixed(1)});
