@@ -63,7 +63,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  course(b,sandIn,{low,out:1,posts:0xe9eae4});course(b,sandOut,{low,out:-1,posts:0x2f6a45,double:true});course(b,turfOut,{low,out:-1,posts:0xe9eae4})
  yield
  ecuries(b,print,low,.75);yield
- castle(b,low);yield
+ castle(group(sc),low);yield
  // ---- west: the tent of the guests. Its long side stands open to the ring, dark inside, a floor of planks half a metre up.
  {
   const x0=-46,x1=8,z0=63.2,z1=83.2,cx=(x0+x1)/2,h=4.1,rise_=3.7,F_=.55,f=frame(b,cx,0,(z0+z1)/2,PI,x1-x0,z1-z0,{...look,h,rise:rise_,bay:5.4,floor:F_,wall:0x3f1322}),deck=paint('timber',0x9a7450)
