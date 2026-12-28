@@ -37,10 +37,12 @@ const looks={
  fibre:{tile:2,deep:1,metal:0,lie:'along',rain:.2,tread:.25},
  glass:{tile:2,deep:1,metal:0,lie:'upright',rain:.3,tread:.2},
  // Roofing slate has no layer of its own: the shader lays it over the grain of the precast.
- slate:{tile:1,deep:.7,metal:0,lie:'upright',rain:.4,tread:.2}
+ slate:{tile:1,deep:.7,metal:0,lie:'upright',rain:.4,tread:.2},
+ // Limestone of a palace, cut in blocks that the builder lays himself: three hundred years of rain, soot and lichen. No layer either.
+ ashlar:{tile:1,deep:1.3,metal:0,lie:'upright',rain:.95,tread:.6}
 } as const satisfies Record<string,Look>
 export type Finish=keyof typeof looks
-const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-1
+const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-2
 
 // How a place is lived in. lived.ts sets it when a venue is built: age from 0
 // (opened yesterday) to 1, how far old roofs have settled in metres, and how
@@ -115,7 +117,7 @@ function made(low:boolean){
      U=na>max(n1,n2)?b1:a;V=na>max(n1,n2)?b2:n2>n1?b1:b2;
      if(${rows.map((r,i)=>r.lie==='across'?'kind_=='+i:'').filter(Boolean).join('||')}){vec3 t=U;U=V;V=t;}
     }
-    float k=1./tile_[kind_],l=kind_==${names.indexOf('slate')}?${names.indexOf('precast')}.:float(kind_);vec3 px=dFdx(at_),py=dFdy(at_);
+    float k=1./tile_[kind_],l=kind_>=${LAYERS}?${names.indexOf('precast')}.:float(kind_);vec3 px=dFdx(at_),py=dFdy(at_);
     vec2 uv=vec2(dot(at_,U),dot(at_,V))*k;gx_=vec2(dot(px,U),dot(px,V))*k;gy_=vec2(dot(py,U),dot(py,V))*k;
     vec3 c=textureGrad(finishA,vec3(uv,l),gx_,gy_).rgb,q=textureGrad(finishN,vec3(uv,l),gx_,gy_).rgb;
     diffuseColor.rgb*=2.*c*c;slope_=(q.rg*2.-1.)*deep_[kind_];rough_=q.b;met_=metal_[kind_];
@@ -170,6 +172,15 @@ function made(low:boolean){
       vec2 in_=fract(vec2(way+.5*mod(row,2.),at_.y*2.)),dw_=max(fwidth(vec2(way,at_.y*2.)),1e-4);slope_+=body_*seen_*(vec2(one,ha_(vec2(row,col+9.)))-.5)*.16;
       diffuseColor.rgb*=1.-body_*seen_*.34*max(1.-smoothstep(.0,.045+dw_.y,in_.y),.8*(1.-smoothstep(.0,.022+dw_.x,in_.x)))*(.45+.55*one);
      }
+    }
+    if(kind_==${names.indexOf('ashlar')}&&flat_<.5){
+     // The sun has bleached what it reaches, iron in the stone runs out ochre, and under every ledge soot and lichen come down in tongues.
+     float a1=va_(vec2(way*.31,at_.y*.47)),a2=va_(vec2(way*1.27,at_.y*1.09)+9.),a3=va_(vec2(way*5.3,at_.y*4.7)),a4=va_(vec2(way*17.,at_.y*15.));
+     diffuseColor.rgb*=mix(vec3(1.),vec3(1.17,1.16,1.15),smoothstep(.42,.78,a1*.6+a2*.4)*old_);
+     diffuseColor.rgb*=mix(vec3(1.),vec3(1.03,.92,.77),smoothstep(.58,.88,a2*.7+a3*.3)*.75*old_);
+     float tongue=va_(vec2(way*2.7,at_.y*.19)+3.)*.62+va_(vec2(way*.43,at_.y*.83)+4.)*.38;
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.19,.182,.165)+diffuseColor.rgb*.18,smoothstep(.56,.86,tongue+.10*(a3-.5))*.62*old_);
+     diffuseColor.rgb*=1.+fine_*(.16*(a3-.5)+.20*(a4-.5));slope_+=fine_*vec2(a4-.5,a3-.5)*.10;
     }
     if(kind_==${names.indexOf('slate')}&&abs(up)<.97){
      // Slates of a hand and a half by a hand, nailed row over row, each in the half of the one below. No two were split from
