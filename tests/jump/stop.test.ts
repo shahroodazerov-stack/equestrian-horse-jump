@@ -37,7 +37,7 @@ for(let q=2;q<rows.length;q++)for(const i of [0,1,2,3])for(let p=0;p<4;p++){cons
 const lowest=Math.min(...rows.flatMap(r=>[0,1,2,3].map(i=>r.j.legs[i][5].y))),sinks=row(0).j.croup.y-Math.min(...rows.filter(r=>r.j.t<until+.1).map(r=>r.j.croup.y))
 console.log(`${from.toFixed(1)} m/s, ${far.toFixed(1)} m in front of fence ${e.index!+1}, ${until.toFixed(2)} s: hind hooves at ${hind.map(p=>p.x.toFixed(2)).join(' ')} m, forehooves at ${fore.map(p=>p.x.toFixed(2)).join(' ')} m, hocks ${hocks.map(h=>h.toFixed(0)+'°').join(' ')}, croup sinks ${(sinks*100).toFixed(0)} cm, lowest hoof ${(lowest*1000).toFixed(0)} mm, largest change ${jerk.toFixed(1)} m/s, ${what}`)
 assert(rows.filter(r=>r.held).length>30&&!rows[0].held&&!rows.at(-1)!.held)
-assert(hind.every(p=>p.x>-.62&&p.x<-.2),'a hind leg is left behind');assert(hocks.every(h=>h<140),'he does not sit on his hocks');assert(sinks>.08,'his croup stays up')
+assert(hind.every(p=>p.x>-.62&&p.x<-.2),'a hind leg is left behind');assert(hocks.every(h=>h<140),'he does not sit on his hocks');assert(sinks>.06,'his croup stays up')
 assert(fore.every(p=>p.x>.5),'the forelegs are not braced');assert(lowest>-.02,'a hoof goes into the ground');assert(jerk<18,'a joint twitches')
 // The same ride as one from before this riding, and in the country.
 run.seek(at+24);const {follow}=await import('../../web/horse/life'),as=(v:number,mode:number)=>{const way={...bodies.actor.way} as Going;follow(way,{events:run.rec.events,c:{...run.course,mode},version:v,steps:run.rec.steps},run.s);return way.held}

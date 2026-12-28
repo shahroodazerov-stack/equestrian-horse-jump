@@ -12,13 +12,16 @@
 #include "over.h"
 extern "C"{
 void door_clear();void door_mend(int gate);void door_solid(int gate,const short*blocks,int n);void door_beside(int gate,const short*pots,int n);void door_step(const over::Gate*g,int n,const float*s,over::Told*t);
-int door_keep(void*to);void door_back(const void*from);int door_most();const void*door_shown(int place);
+int door_keep(void*to);void door_break(int gate,const short*log,const float*push);void door_back(const void*from);int door_most();const void*door_shown(int place);
 }
 namespace doors{
 inline void clear(){door_clear();}
 inline void mend(int i){door_mend(i);}
 inline void solid(int i,const short*blocks,int n){door_solid(i,blocks,n);}
 inline void beside(int i,const short*pots,int n){door_beside(i,pots,n);}
+// A log on clips gives way: thick, wide, the height of its top and how far behind the front its middle lies, in centimetres; and the
+// blow in newton seconds, to the right, up and the way of the jump. No leg meets it from here on.
+inline void breaks(int i,const short*log,const float*push){door_break(i,log,push);}
 inline over::Told step(const over::Gate*g,int n,const float*s){over::Told t;door_step(g,n,s,&t);return t;}
 inline int keep(void*to){return door_keep(to);}
 inline void back(const void*from){door_back(from);}

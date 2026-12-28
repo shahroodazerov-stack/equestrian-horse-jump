@@ -57,8 +57,11 @@ export class Rails{
  private by=new Set<number>() // the fences he is close to
  private called=new Map<number,number>()
  private feet:Feet
- constructor(private c:Course,readonly free=false,private built?:number[][],private floor?:number[][],readonly pots?:number[][]){this.feet=new Feet(c)}
- private plan(i:number){let p=this.plans.get(i);if(!p){p=planOf(this.c,this.c.g[i],this.built?polesOf(this.built[i]):undefined,this.floor?.[i]);this.plans.set(i,p)}return p}
+ constructor(private c:Course,readonly free=false,private built?:number[][],private floor?:number[][],readonly pots?:number[][],private hangs?:number[][]){this.feet=new Feet(c)}
+ private plan(i:number){let p=this.plans.get(i);if(!p){p=planOf(this.c,this.c.g[i],this.built?polesOf(this.built[i]):undefined,this.floor?.[i])
+  // The log of a cross-country fence that hangs on clips, web/nature/fence-names.ts, is the one thing there that can come down.
+  const [thick,wide,high,deep]=(this.hangs?.[i]??[]).map(v=>v/100);if(thick)p={...p,rails:[{y:high-thick/2,z:deep,half:wide/2,mass:wide*Math.PI/4*thick*thick*650,cup:0,plane:0}]}
+  this.plans.set(i,p)}return p}
  private begin(){const w=new World(worldModule()!);if(this.free)w.gates(this.c,this.built,this.floor);return w}
  // A fence as it was built.
  private build(world:World,i:number){if(this.free)world.build(i);else world.set(i,this.plan(i))}

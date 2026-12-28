@@ -1,4 +1,5 @@
 import {say,tr} from '../../../content/text'
+import {logCosts} from '../../nature/fence-names'
 import {atHome} from '../../../content/home'
 import {schoolmaster,traitsOf} from '../../../content/horses'
 import {neutral} from '../../../content/horse'
@@ -191,7 +192,7 @@ function record(e:RideEvent){
   if([6,7,8].includes(e.type)||e.type===Happens.WrongWay&&e.value){
    app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)
    if(e.type===6&&s[27]===e.value)offerAgain()
-   if(e.type!==Happens.WrongWay)caption(e.type===6?tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
+   if(e.type!==Happens.WrongWay)caption(e.type===6?e.value===logCosts?tr`Log falls`:tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
    if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${hint(canterKey(app.run,input.device==='pad'))} Come round again`:tr`Hold ${backHint()} to step back`,3.4)
   }
   if(e.type===4&&app.course.mode===2&&app.course.id==='xc'&&segment(app.course.g[e.index].num).b===app.course.g[e.index].num){

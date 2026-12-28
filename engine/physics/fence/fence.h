@@ -70,6 +70,7 @@ struct Yard{
  i32 build(World&w,const FencePlan&p,const Pose&at);
  void mend(World&w,i32 fence);                             // the builders put it up again
  void leg(World&w,i32 i,V3 foot,V3 up,f32 kg,bool on=true);
+ void part(World&w,i32 rail);                              // both its clips break
  void step(World&w,f32 dt);
  i32 lies(const World&w,i32 rail)const;                    // 2, 1 or 0 of its ends in their cups. A rail without cups: 2 as long as nobody moved it
  bool down(const World&w,i32 fence,i32 plane)const;        // knocked down as the rules mean it (FEI article 217)

@@ -2,14 +2,15 @@
 // itself, in the report of the jump. For older rides they are worked out from
 // what the simulation wrote down at the take-off, with its own figures (launch
 // in sim/ride.cpp). What is not known is left out.
+import {logCosts} from '../nature/fence-names'
 import {label,type Course} from '../../content/courses'
 import {Happens,causeOf,type Call,type Cause,type Jump} from '../../content/ride-events'
 import type {RideEvent} from '../sim'
 import type {Ride} from '../vault'
 import {say,tr} from '../../content/text'
 
-export type Word='deep'|'right'|'long'|'rail'|'stop'|'out'|'water'|'hit'|'lucky'
-export const words:Record<Word,string>={deep:'Too close',right:'Good take-off',long:'Too far off',rail:'Rail down',stop:'Stopped',out:'Ran out',water:'In the water',hit:'Hit it',lucky:'Touched it'}
+export type Word='deep'|'right'|'long'|'rail'|'log'|'stop'|'out'|'water'|'hit'|'lucky'
+export const words:Record<Word,string>={deep:'Too close',right:'Good take-off',long:'Too far off',rail:'Rail down',log:'Log gave way',stop:'Stopped',out:'Ran out',water:'In the water',hit:'Hit it',lucky:'Touched it'}
 // Every cause of content/ride-events.ts, some of them split by how it came
 // about. First what it was, then what to do instead.
 export type Why=Cause|'deep'|'long'|'turn'|'landing'|'angle'|'spread'|'early'|'stride'|'late'|'unasked'|'leg'|'behind'|'ahead'|'mouth'|'wide'|'inside'|'narrow'
@@ -219,7 +220,7 @@ export function judge(ride:Pick<Ride,'steps'|'events'|'fatigue'|'version'>,c:Cou
  }
  if(fault){
   out.fault=fault;out.faults=events.filter(e=>faulty.includes(e.type)&&within(e,at)).reduce((n,e)=>n+(e.type===Happens.Solid?0:e.value),0)
-  out.word=fault.type===Happens.Rail?'rail':fault.type===Happens.Water?'water':fault.type===Happens.Solid?'hit':'stop'
+  out.word=fault.type===Happens.Rail?fault.value===logCosts?'log':'rail':fault.type===Happens.Water?'water':fault.type===Happens.Solid?'hit':'stop'
   if(fault.type===Happens.Water&&(out.why==='none'||out.why==='height'))out.why='slow'
  }else if(touch||out.saved)out.word='lucky'
  else out.word=out.call??'right'

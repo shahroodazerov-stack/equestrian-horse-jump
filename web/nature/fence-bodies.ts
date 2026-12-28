@@ -9,7 +9,7 @@ import {bump,type Bench} from './fence-bench'
 import {skep} from './skep'
 import {heap,pumpkin} from './fence-fruit'
 import {hen,litter} from './fence-hen'
-import {lashed} from './fence-rope'
+import {cord,lashed} from './fence-rope'
 import {tornRoot} from './torn-root'
 import {holeOf,opening,roofing,siding,stacked,type Hole} from './fence-house'
 const {sin,cos,PI,abs,hypot,sqrt}=Math,V=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
@@ -68,14 +68,22 @@ export const splitRails=(tint:C=[1,1,1]):Body=>b=>{
  }
  for(let i=0;i<=n;i++){const x=-w+2*w*i/n;for(const e of [-1,1])b.log(parts.bark,V(x+.03*e,low0-.05,-l/2+e*(d+.10)),V(x-.03*e,top-.05,-l/2+e*.09),.045,.1,.6,1.05,.008)}})
 }
-// One great trunk hung between trestles, daylight under it and a second one along the ground.
+// One great trunk behind two posts, daylight under it and a second one along the ground. Red clips hold it to the posts and
+// break under a hard blow: then it drops into the ropes, as at every big event today. How far it falls is in engine/physics/fence.
+const clip_:C=[.50,.022,.016],zinc:C=[.30,.31,.32]
 export const hung=():Body=>b=>{
- const {w,l,r,low,parts,top,at}=b,R=Math.min(.40,l/2+.24,top*.37),z=-l/2
- b.log(parts.bark,V(-w-.25,top-R,z),V(w+.27,top-R*.97,z),R*.965,.05,.98,1.1,.007);knots(b,top-R,z,R,b.slim?2:5)
+ const {w,l,r,low,parts,top,at}=b,R=Math.min(.40,l/2+.24,top*.37),z=-l/2,y=top-R
+ b.loose(()=>{b.log(parts.bark,V(-w-.25,y,z),V(w+.27,top-R*.97,z),R*.965,.05,.98,1.1,.007);knots(b,y,z,R,b.slim?2:5)
+  for(const x of [-w-.10,w+.10])if(low)rope(b,[[x-.09,top-.02,z+R*.6],[x-.09,y,z+R*1.02],[x-.09,y-R*.98,z]],.022);else lashed(b,x-.10,y,z,R*.965,3+(r()<.4?1:0))})
  const g=.145;b.log(parts.bark,V(-w-.10,Math.max(at(-w,.02),-.05)+g*.8,.0),V(w+.14,Math.max(at(w,.02),-.05)+g*.8,.0),g,.06,.98,.92,.012)
- if(!b.slim&&R<.25){b.log(parts.bark,V(-w-.05,top*.47,z-.02),V(w+.12,top*.45,z-.02),.115,.09,.9,.98,.012)}
- for(const x of [-w-.16,w+.18,...(b.g.w>4?[0]:[])]){for(const e of [-1,1])b.log(parts.timber,V(x+.05*e,low?-.1:at(x,z)-.12,z+e*(l*.5+.10)),V(x-.05*e,top-R*.65-(abs(x)<.2?.16:0),z-e*(abs(x)<.2?.03:R*.9)),.068,.05,1.05,1,.006)
-  if(low)rope(b,[[x-.03,top-.02,z+R*.6],[x-.03,top-R,z+R*1.06],[x,top-R*2.0,z+R*.7]],.022);else lashed(b,x-.045,top-R*(abs(x)<.2?.985:1),z,R*.965,3+(r()<.4?1:0))}
+ for(const s of [-1,1]){
+  const x=s*(w+.10),Z=z+R+.085,head=y+R*(.42+.16*r());b.log(parts.timber,V(x+.012*(r()-.5),low?-.1:at(x,Z)-.12,Z),V(x+.02*(r()-.5),head,Z+.01),.078,.05,1.05,1,.005)
+  // The bracket on the post with the clip in it, and the rope that lies slack until the log hangs in it.
+  b.k.box(x,y-.02,Z-.080,.075,.16,.012,L.plain,zinc);b.k.box(x,y-.015,Z-.100,.044,.070,.030,L.plain,clip_)
+  if(!low){for(const e of [-1,1])b.k.box(x,y-.02+.062*e,Z-.071,.016,.016,.010,L.plain,dim(zinc,.6))
+   const X=x-s*.105,from=y+.10,long=R*2.4+.6;b.k.box(x-s*.05,from,Z,.13,.022,.022,L.plain,zinc)
+   cord(b,v=>[X+.012*sin(5*v+s),from+(y-R-from)*v-1.05*v*(1-v)*(1+.35*v),Z-.01+(z-Z)*v],long,.0125,6,18)}
+ }
 }
 // One giant, peeled, oiled and sawn square at both ends, on two blocks between four short posts. A metre of it in front
 // of the horse is what a fence in Kentucky is remembered by.

@@ -13,6 +13,8 @@ import {numberMarker} from '../arena/numbers'
 import {flagPost,lineSign} from '../arena/ring-line'
 import {aqueductPanel,coping} from '../aqueduct'
 import {gunwale} from '../caique'
+import {hangOf} from '../nature/fence-names'
+import {looseLog} from '../nature/loose-log'
 import {countryJump,shore,skins,type Skins} from '../country-fence'
 import {ultramarine} from '../courtyard'
 import {fenceDepth} from '../fence-depth'
@@ -222,7 +224,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    poolside(local,p,c,g)
   }
  }
- const cloth=k>=3?countryJump(local,g,low,skin??=skins(),c):undefined
+ const cloth=k>=3?countryJump(local,g,low,skin??=skins(),c):undefined,hang=k>=3?hangOf(c,g):undefined,log=hang&&looseLog(local,i,hang)
  const sockets=k===1?sortSockets(p):0
  bake(p,true)
  let range:ReturnType<typeof socketRange>|undefined
@@ -235,7 +237,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  return {local,parts,pool,ford,range,update:(s:Float32Array,cam=0,rails?:Rails)=>{
   pool?.draw(s[0])
   wind?.(s[0])
-  cloth?.(s[0])
+  cloth?.(s[0]);log?.(rails,s[0])
    rock?.(rails,s[0]);lean?.(rails,s[0])
    home?.update?.()
   const tick=s[64+i]

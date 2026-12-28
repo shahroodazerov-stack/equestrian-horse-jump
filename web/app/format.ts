@@ -1,4 +1,5 @@
 import {language,say,spelt,tr} from '../../content/text'
+import {logCosts} from '../nature/fence-names'
 import {coursesAt,stops} from '../../content/circuit'
 import {landOf,trails} from '../../content/country'
 import {atHome} from '../../content/home'
@@ -36,7 +37,7 @@ export const detail=(c:Course)=>c.mode===1?tr`${test(c.id).length} movements`+' 
 const ruleset:Record<string,[string,string][]>={
  'Jumping faults':[[tr`Rail down, or a foot in the water`,'4'],[tr`First refusal`,'4'],[tr`Second refusal`,tr`Out`],[tr`Time, each second over`,'1'],[tr`Twice the time allowed`,tr`Out`]],
  'Dressage marks':[[tr`Line`,'30%'],[tr`Rhythm`,'25%'],[tr`Execution`,'20%'],[tr`Balance`,'15%'],[tr`Transitions`,'10%'],[tr`Missed movement`,'0']],
- 'Cross-country penalties':[[tr`First refusal`,'20'],[tr`Second refusal`,'40'],[tr`Third refusal`,tr`Out`],[tr`Time, each second over`,'0.4']]
+ 'Cross-country penalties':[[tr`First refusal`,'20'],[tr`Second refusal`,'40'],[tr`Third refusal`,tr`Out`],[tr`A hanging log gives way`,String(logCosts)],[tr`Time, each second over`,'0.4']]
 }
 const notes:Record<string,string>={
  jump:tr`Best 45 after three rounds go to Final A, three per nation at most, and start from zero. Best 20 go to Final B. Equal faults: time decides.`,
@@ -98,7 +99,7 @@ export const classes=[tr`Grand Prix`,tr`Speed class`,tr`Classic`,tr`Speed Derby`
 export const scenery=(c:Course)=>atHome(c)?'../home-wide':c.land?'land-'+c.land:c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)
 export function eventLabel(e:RideEvent){
  const name=e.index>=0&&app.course.g[e.index]?label(app.course.g[e.index]):''
- return ({2:tr`Clock started`,3:tr`Takeoff, ${name}`,4:tr`Cleared ${name}`,5:[tr`Left hind`,tr`Left fore`,tr`Right hind`,tr`Right fore`][e.limb]+', '+(e.plane?tr`contact, ${name} back rail`:tr`contact, ${name}`),6:tr`Rail down, ${name}`,7:tr`Refusal, ${name}`,8:tr`Water or ditch, ${name}`,9:tr`Finish`,10:tr`Time penalties`,11:tr`Elimination`,12:tr`Landing, ${name}`,13:tr`Lead changed`,14:tr`Fixed obstacle`,15:e.value?tr`${name} was not next`:tr`Wrong approach, ${name}`,16:tr`Finish crossed early`,
+ return ({2:tr`Clock started`,3:tr`Takeoff, ${name}`,4:tr`Cleared ${name}`,5:[tr`Left hind`,tr`Left fore`,tr`Right hind`,tr`Right fore`][e.limb]+', '+(e.plane?tr`contact, ${name} back rail`:tr`contact, ${name}`),6:e.value===logCosts?tr`Log gave way, ${name}`:tr`Rail down, ${name}`,7:tr`Refusal, ${name}`,8:tr`Water or ditch, ${name}`,9:tr`Finish`,10:tr`Time penalties`,11:tr`Elimination`,12:tr`Landing, ${name}`,13:tr`Lead changed`,14:tr`Fixed obstacle`,15:e.value?tr`${name} was not next`:tr`Wrong approach, ${name}`,16:tr`Finish crossed early`,
   20:tr`Looks at ${name}`,21:tr`Shies`,22:tr`Short stride, ${name}`,23:tr`Stands off, ${name}`,24:tr`Ducks out, ${name}`,25:tr`Stumbles`,26:tr`Slips`,27:tr`Stirrup lost`,28:tr`Stirrup found`,29:tr`Rider thrown about`,30:tr`Rider falls`,31:tr`Bucks`,32:tr`Landed, ${name}`,33:tr`Out of strength`} as Record<number,string>)[e.type]||tr`Ride`
 }
 export const teamFlag=(team:string)=>!hasFlag(team)?'':`<img class="fl" alt="" src="${colours(team)}">`

@@ -67,4 +67,13 @@ TEST("course: what the page is shown is the fence as it was built, and what fell
    if(!s.moves&&s.ticks>300&&fell>>s.gate&1)IS(s.pose[0].p.y<.9f);}}
  IS(begun==31);IS(fell==31);IS(met>5);IS(lean<1.01f);
 }
+TEST("course: a log whose clips break comes to hang lower and not on the ground, and stays there"){
+ for(f32 thick:{.4f,.7f}){
+  Gate g{};g.dv=1;g.width=4.8f;const Hung log{thick,5.3f,1.1f,.35f};Own o;o.c.breaks(0,g,log,{0,-20,160});IS(!o.c.whole(0));
+  Ridden r{};r.v=1;for(auto&f:r.foot)f={{0,.9f,-.3f},{0,1,0},3};// right in it: no leg meets it any more
+  Shown s{},n{};f32 low=9,fast=0,was=0;i32 i=0;for(;i<1200;i++){const Told t=o.c.step(&g,1,r);IS(t.down==0&&t.gate<0);n=o.c.shown(0);if(n.gate<0)break;if(i==0){IS(n.ticks==1&&n.rail==1);was=n.pose[0].p.y;IS(was>1.1f-.5f*thick-.02f);}s=n;low=least(low,s.pose[0].p.y);fast=most(fast,positive(s.pose[0].p.y-was));was=s.pose[0].p.y;}
+  std::printf("       %.1f m thick: from %.2f to %.2f m, %.2f m on, at rest after %.1f s\n",thick,1.1f-.5f*thick,s.pose[0].p.y,s.pose[0].p.z-.35f,(f32)i/120);
+  IS(i<1200);IS(s.pose[0].p.y<1.1f-.5f*thick-.2f);IS(low-.5f*thick>.05f);IS(fast<.06f);IS(positive(s.pose[0].p.z-.35f)<.4f);
+ }
+}
 }

@@ -18,6 +18,7 @@ void door_beside(int i,const short*p,int n){
  Pot*o=d.pot+i*potMost;n=least(n,potMost);for(int k=0;k<n;k++,p+=6)o[k]={.01f*(f32)p[0],.01f*(f32)p[1],.01f*(f32)p[2],.01f*(f32)p[3],.01f*(f32)p[4],.01f*(f32)p[5]};d.pots[i]={o,n};
 }
 void door_step(const void*g,int n,const f32*s,void*told){*(Told*)told=course().step((const Gate*)g,n,ridden(s),d.solid,d.pots);}
+void door_break(int i,const short*p,const f32*by){Gate g{};g.width=.01f*(f32)p[1];course().breaks(i,g,{.01f*(f32)p[0],.01f*(f32)p[1],.01f*(f32)p[2],.01f*(f32)p[3]},{by[0],by[1],by[2]});}
 int door_keep(void*to){return (int)course().keep(to);}
 void door_back(const void*from){course().back(from);}
 const void*door_shown(int k){static Shown s;s=course().shown(k);return &s;}

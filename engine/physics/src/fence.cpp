@@ -171,6 +171,7 @@ void Yard::strain(World&w,f32 dt){
  }
  for(i32 i=0;i<w.h->brokes;i++){const i32 j=w.broke[i].joint;for(i32 k=0;k<h->rails;k++)for(i32 e=0;e<2;e++)if(rail[k].joint[e]==j){rail[k].joint[e]=none;rail[k].left|=(u8)(1<<e);}}
 }
+void Yard::part(World&w,i32 k){Rail&r=rail[k];for(i32 e=0;e<2;e++)if(r.joint[e]!=none){w.unjoin(r.joint[e]);r.joint[e]=none;r.left|=(u8)(1<<e);}w.wake(r.body);}
 void Yard::listen(World&w,f32){
  for(i32 i=0;i<w.h->mets;i++){
   const Met&m=w.met[i];const Part*a=&w.part[m.a],*b=&w.part[m.b];if(a->kind!=IsRail)swap(a,b);if(a->kind!=IsRail&&a->kind!=IsBlock)swap(a,b);if(a->kind!=IsRail&&a->kind!=IsBlock)continue;

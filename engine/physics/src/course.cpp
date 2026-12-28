@@ -4,7 +4,7 @@ namespace eq::phys{
 namespace{
 // What one fence can be at most.
 constexpr YardSize yardSize{1,FencePlan::rails,4,solidMost+potMost,4,32};
-Size worldSize(){Size s=Yard::world(yardSize);s.bodies=yardSize.rails+yardSize.stands+yardSize.blocks+yardSize.legs+2;s.parts=yardSize.rails*7+yardSize.stands*4+yardSize.blocks+yardSize.legs+2;s.pairs=192;s.touches=96;s.joints=1;s.events=64;return s;}
+Size worldSize(){Size s=Yard::world(yardSize);s.bodies=yardSize.rails+yardSize.stands+yardSize.blocks+yardSize.legs+2;s.parts=yardSize.rails*7+yardSize.stands*4+yardSize.blocks+yardSize.legs+2;s.pairs=192;s.touches=96;s.joints=4;s.events=64;return s;}
 usize worldBytes(){const Size s=worldSize();return World::bytes(s)-World::scratch(s)+64;}
 usize slotBytes(){return (worldBytes()+Yard::bytes(yardSize)+63)/64*64;}
 // The feet and the cannon bones that a pole feels, hind and fore. The rest of the horse hardly takes part. Judgement.
@@ -61,13 +61,20 @@ void Course::back(const void*from){
  for(i32 k=0;k<most_;k++)if(h->one[k].gate){const u8*bits=p;p+=n/8+1;for(usize i=0;i<n;i++){const bool own=bits[i>>3]>>(i&7)&1;std::memcpy(room[k]+i*piece,own?p:blank+i*piece,piece);if(own)p+=piece;}}
 }
 void Course::mend(i32 i){h->fallen[i>>5]&=~(1<<(i&31));for(One&o:h->one)if(o.gate==i+1)o={};}
-void Course::begin(i32 k,const Gate&g,const Solid*solid,const Pots*pots){
+i32 Course::room_()const{i32 k=0;for(i32 j=0;j<most_;j++){if(!h->one[j].gate)return j;if(h->one[j].ticks>h->one[k].ticks)k=j;}return k;}
+void Course::breaks(i32 gate,const Gate&g,const Hung&log,V3 push){
+ if(!whole(gate))return;
+ const i32 had=slot(gate),k=had>=0?had:room_();h->one[k]={gate+1,3,0,1};h->fallen[gate>>5]|=1<<(gate&31);
+ FencePlan p=logs(log.high,0,log.thick,log.wide);p.rail[0].a.z=p.rail[0].b.z=-log.deep;for(StandPlan&s:p.stand)s.at.z-=log.deep;
+ begin(k,g,nullptr,nullptr,&p);y[k].part(w[k],0);w[k].push(y[k].rail[0].body,w[k].body[y[k].rail[0].body].c,{push.x,push.y,-push.z});
+}
+void Course::begin(i32 k,const Gate&g,const Solid*solid,const Pots*pots,const FencePlan*own){
  // From nothing, so that not one bit is left of the fence that was here before.
  std::memset(room[k],0,slotBytes());Block a(room[k],worldBytes()),b(room[k]+worldBytes(),slotBytes()-worldBytes()),t(shared,World::scratch(worldSize())+64);
  Rules r;World&W=w[k];W.make(a,worldSize(),r,&t);y[k].make(b,yardSize);y[k].h->fine=8;if(g.width<=0)return;// twice as fine as a yard of many fences: here is only one, and four faults hang on it
  const f32 rub=g.sand?.62f:.5f;const i32 floor_=W.add({.role=Role::Fixed});
  W.attach(floor_,box({40,.5f,40}),{.stuff={.rub=rub*rub/paintRubs,.bounce=g.sand?.14f:.24f,.roll=g.sand?.02f:.009f},.kind=IsGround,.meets=~(u32)IsLeg,.at={{0,-.5f,0},still}});
- FencePlan p;
+ FencePlan p;if(own)p=*own;else
  // Down into the ground, for it may fall away beside the fence.
  if(solid&&solid->n){p.wide=g.width;constexpr f32 under=.4f;for(i32 i=0;i<least(solid->n,solidMost);i++){const Fitted&f=solid->of[i];p.block.add({{f.x,.5f*(f.high-under),f.z},{f.wide,.5f*(f.high+under),f.deep},0,0});}}else p=planOf(g);
  if(pots)for(i32 i=0;i<least(pots->n,potMost);i++){const Pot&f=pots->of[i];p.block.add({{f.x,.5f*f.high,f.z},{f.wide,.5f*f.high,f.deep},4*f.wide*f.deep*f.high*earth,f.turn});}
@@ -95,11 +102,10 @@ Told Course::step(const Gate*g,i32 n,const Ridden&r,const Solid*solid,const Pots
  for(i32 i=0;i<n&&i<96;i++){
   if((g[i].front+g[i].hung<1&&!(solid&&solid[i].n))||!near(g[i],r)||!whole(i)||slot(i)>=0)continue;
   // The one that has waited longest makes room.
-  i32 k=0;for(i32 j=0;j<most_;j++){if(!h->one[j].gate){k=j;break;}if(h->one[j].ticks>h->one[k].ticks)k=j;}
-  h->one[k]={i+1,0,0};begin(k,g[i],solid?solid+i:nullptr,pots?pots+i:nullptr);
+  const i32 k=room_();h->one[k]={i+1,0,0,0};begin(k,g[i],solid?solid+i:nullptr,pots?pots+i:nullptr);
  }
  for(i32 k=0;k<most_;k++)if(h->one[k].gate){
-  One&o=h->one[k];const Gate&q=g[o.gate-1];World&W=w[k];Yard&Y=y[k];const bool by=near(q,r),stands=solid&&solid[o.gate-1].n;o.ticks++;
+  One&o=h->one[k];const Gate&q=g[o.gate-1];World&W=w[k];Yard&Y=y[k];const bool by=!o.alone&&near(q,r),stands=solid&&solid[o.gate-1].n;o.ticks++;
   // The space of the fence: x to the right, -z the way he jumps.
   const auto in=[&](V3 a){return V3{a.x*q.dv+a.z*q.dx,a.y,-(a.x*q.dx-a.z*q.dv)};};
   const V3 at{q.x,q.hills?q.base-r.land:0,-q.v};

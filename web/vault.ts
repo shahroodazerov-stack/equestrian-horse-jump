@@ -30,7 +30,7 @@ import {checkedRounds,type Past} from './ride/better'
 import {potMost,potWords} from './arena/fence-pots'
 import {engineFences,solidGround,type Tack,type Things} from './ride/core'
 import {checkedEvening,type Evening} from './evening'
-export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:0|1,taught?:number[],known?:number[],pots?:number[][]}
+export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:0|1,taught?:number[],known?:number[],pots?:number[][],hangs?:number[][]}
 // The day of the ride, for revisions that ask: how the ground is, by number of
 // the riding, and the seed of its chances.
 export type Ground={grip:number,deep:number,seed:number}
@@ -138,6 +138,7 @@ function validateRide(r:Ride){
  }),'Invalid ground lines')
  assert(r.version<engineFences||c.mode===1?r.pots===undefined:Array.isArray(r.pots)&&r.pots.length===c.g.length&&r.pots.every(b=>Array.isArray(b)&&b.length<=potMost*potWords&&b.length%potWords===0&&
   b.every((v,k)=>k%potWords<2?int(v,-1500,1500):k%potWords<5?int(v,2,200):int(v,-315,315))),'Invalid pots')
+ assert(r.version<engineFences||c.mode!==2?r.hangs===undefined:Array.isArray(r.hangs)&&r.hangs.length===c.g.length&&r.hangs.every(b=>Array.isArray(b)&&(!b.length||b.length===4&&b.every((v,k)=>int(v,k?0:10,k===1?1500:250)))),'Invalid hanging logs')
  assert(r.choreography===undefined||int(r.choreography,1,newestJudging),'Unsupported movement sheet')
  const movements=c.mode===1?test(c.id,r.choreography??1):[]
  assert(r.marks.length<=movements.length,'Invalid marks')

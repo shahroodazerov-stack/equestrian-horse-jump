@@ -10,6 +10,7 @@ import {calls,causes,stateSize,type Jump} from '../../content/ride-events'
 import {floorsOf,gatesOf,gateWords} from '../physics/over'
 import type {Knock} from '../physics/world'
 import {potMost,potsOf,potWords} from '../arena/fence-pots'
+import {hangsOf} from '../nature/fence-names'
 import {neutral,type Traits,type Training} from '../../content/horse'
 
 // The first version that this wrapper rides. The module says itself which one it is.
@@ -34,7 +35,7 @@ export type Things=[number,number,number,...number[]][]
 // sharp, the leathers from -1 long to 1 short, spurs and studs from 0 to 2.
 export type Tack={bit:number,leathers:number,spurs:number,studs:number}
 export const plainTack:Tack={bit:0,leathers:0,spurs:0,studs:1}
-export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:number,taught?:number[],known?:number[],pots?:number[][]}
+export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:number,taught?:number[],known?:number[],pots?:number[][],hangs?:number[][]}
 export type Knob={name:string,unit:string,feel:string,value:number}
 // Values that only the scripts need, behind those of events.ts.
 export const Dev={
@@ -185,6 +186,7 @@ export class Core{
    if(!row.length)return
    new Int16Array(this.mem,this.a.sim_pots(),potMost*potWords).set(row);this.a.sim_set_pots(i,row.length/potWords)
   })
+  if(this.version>=engineFences&&c.mode===2){const to=new Int16Array(this.mem,this.a.sim_hangs(),4*64);(o.hangs??hangsOf(c)).forEach((row,i)=>to.set(row,4*i))}
  }
  // A fence was built in another way while the ride goes on, see setFence in run.ts. The
  // course is read again and the horse put back into the same instant: he has not moved.

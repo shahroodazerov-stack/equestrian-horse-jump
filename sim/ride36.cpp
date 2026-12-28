@@ -186,7 +186,7 @@ static struct Kept:World{alignas(16) unsigned char fences[240<<10];}copybuf;
 static World& w=world;static State& s=world.s;
 // Neither standing nor going on: he steps back, or round.
 int stepping(){return w.backing|w.spins<<1;}
-static Gate gates[64],loadbuf[64];static int n;static over::Gate posts[64];static rider::Move felt; // what the saddle did in the last tick, for the bench
+static short hangs[64][4];static Gate gates[64],loadbuf[64];static int n;static over::Gate posts[64];static rider::Move felt; // what the saddle did in the last tick, for the bench
 // A corner in the country: a point on one flag, -1 on the right one and 1 on the left one, and
 // the full depth on the other. `spreads` is that depth. gates[i].depth is what he has to jump
 // where he comes to it.
@@ -1190,15 +1190,23 @@ void feet(){
  w.wasGait=s.gait;w.wasLead=s.lead;w.wasBacking=stepping();
  w.oldU=s.u;w.oldV=s.v;w.oldGround=s.ground;w.oldYaw=s.yaw;
 }
+// Newton seconds at which both clips of a hanging log break. The FEI standard for frangible devices (March 2025) asks that
+// 250 J of a swinging weight of 40 kg do it from the front: that weight comes at 3.5 m/s.
+constexpr float clipHolds=142;
 // A leg against a fence that does not give way. It is stopped, and the horse goes on above it: a
 // hoof only rubs, a forearm turns him, and with his breast against it he hangs there. How that
 // ends is worked out in world/horse.h. Brush lets a leg through down to the frame inside it.
 void strikes(int i,float gap,int leg){
  const Gate&g=gates[i];const float low=-gap-(g.kind==Brush?.28f:0);
  if(low<.03f||s.air<0||s.status)return;
+ const bool hung=hangs[i][0]>0;if(hung&&s.rails[i])return; // it hangs in its ropes already
  const int bit=leg%2?1:2;if(w.struck&bit)return;w.struck|=bit;
- const horse::Solid l={s.speed,s.rise,low,s.ground+s.height+horse::tall-terrain(g.u,g.v)-g.h,g.kind==Timber?.8f:g.kind==Brush?.6f:.15f,0,fallAt[i],w.man.ahead,leg%2==0};
+ const horse::Solid l={s.speed,s.rise,low,s.ground+s.height+horse::tall-terrain(g.u,g.v)-g.h,g.kind==Timber?.8f:g.kind==Brush?.6f:.15f,hung?clipHolds:0,fallAt[i],w.man.ahead,leg%2==0};
  const horse::Met o=horse::meets(w.body,l);
+ if(o.broke){
+  // The rule of the sport: eleven, and he goes on.
+  const float push[3]={0,-.25f*clipHolds,clipHolds};doors::breaks(i,hangs[i],push);s.rails[i]=-s.tick;fault(i,Rail,11,leg,0);
+ }
  // What it took from him he does not have for the rest of the flight.
  const float took=min(s.speed-.4f,s.speed-o.speed);
  if(took>0&&w.time>w.a.push){w.a.lost+=took*(w.time-w.a.push)+.5f*w.a.push*took;w.a.out-=took;}
@@ -1352,6 +1360,9 @@ ABI over::Gate* sim_posts(){return posts;}
 static short pots[72];
 ABI short* sim_pots(){return pots;}
 ABI void sim_set_pots(int i,int k){doors::beside(i,pots,k);}
+// The logs of the country that hang on clips, four numbers for each fence as sim/world/doors.h has them, thickness 0 for none.
+// Written after the course is loaded.
+ABI short* sim_hangs(){return hangs[0];}
 ABI int sim_rises_room(){return sizeof rises/sizeof*rises;}
 ABI Thing* sim_things(){return things;}
 ABI int sim_things_room(){return sizeof things/sizeof*things;}
@@ -1386,7 +1397,7 @@ ABI int sim_load_course(int len,int version){
  stood=settings[29];half=settings[30]?settings[30]:44;farRail=settings[31]?settings[31]:59;
  for(int i=0;i<stood;i++){Thing&o=things[i];if(!std::isfinite(o.u+o.v+o.r)||o.r<=0||o.r>8)return 0;o.met=0;}
  for(int i=0;i<len;i++)if(!(fabsf(corners[i])<=1&&fabsf(known[i])<=1))return 0;
- n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;doors::clear();if(doors::most()>(int)sizeof copybuf.fences)return 0;
+ n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;memset(hangs,0,sizeof hangs);doors::clear();if(doors::most()>(int)sizeof copybuf.fences)return 0;
  memcpy(&w.t,settings+10,sizeof(Traits));
  w.hash=settings[8];w.grip=settings[18];w.deep=settings[19];w.seed=settings[20];
  s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.before=min(3.f,s.gait);s.changed=9;s.mode=settings[4];s.limit=settings[5];

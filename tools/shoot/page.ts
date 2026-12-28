@@ -223,7 +223,7 @@ export async function open(canvas:HTMLCanvasElement){
   const go=()=>view.draw(s,1/120,s[0]/120,cam,!!calm,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails)
   if(eye?.gate){
    const [n,ahead,up,side,fov,aim=.6]=eye.v,g=run.course.g[n%run.course.g.length],[u,v]=g.d
-   const y=run===field?terrain(g.p[0],g.p[1]):0
+   const y=run===field?terrain(g.p[0],g.p[1]):run.course.mode===2?relief(run.course).height(g.p[0],g.p[1]):0
    eye={world:true,v:[g.p[0]-u*ahead+v*side,up+y,-(g.p[1]-v*ahead-u*side),g.p[0],aim+y,-g.p[1],fov]}
   }
   if(herd){

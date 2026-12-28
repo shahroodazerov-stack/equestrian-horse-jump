@@ -51,9 +51,11 @@ struct Shown{
  struct{V3 by;Quat q;}wing[wings],pots[potMost];// left and right of the front, then of the back: how far its foot has slid from where it was put, and how it is turned from standing. Pots the same, in their order
  struct{f32 x,z,speed,kg;i32 what,with;}met[knocks];// with: another rail, 20 the ground, 21 a cup, 22 a wing, 23 a wall, from 30 on a leg
 };
+// A log of the country that hangs on clips. Nothing of it moves until a blow has broken them: then it falls into its ropes.
+struct Hung{f32 thick,wide,high,deep;};       // the top of it over the ground at the middle of the fence, and how far behind the front its middle lies
 struct Course{
  static constexpr i32 most_=2;            // poles of A may still roll when he comes to B
- struct One{i32 gate,down,ticks;};        // gate from 1, 0 for none
+ struct One{i32 gate,down,ticks,alone;};  // gate from 1, 0 for none. alone: no leg meets it any more
  struct Head{One one[most_];i32 fallen[3];}*h=nullptr;
  World w[most_];Yard y[most_];u8*room[most_]={};u8*shared=nullptr,*blank=nullptr;// blank: a place without a fence. A snapshot holds only what differs from it
  static usize bytes(),scratch();
@@ -61,12 +63,14 @@ struct Course{
  void clear();
  usize keep(void*out)const;void back(const void*from);static usize keepMost();// keep() writes no more than keepMost()
  Told step(const Gate*g,i32 n,const Ridden&r,const Solid*solid=nullptr,const Pots*pots=nullptr);
+ void breaks(i32 gate,const Gate&g,const Hung&log,V3 push);// newton seconds. x to the right, y up, z the way he jumps
  bool whole(i32 i)const{return !(h->fallen[i>>5]>>(i&31)&1);}
  void mend(i32 i);                        // the builders have put it up again
  i32 lost()const{i32 n=0;for(const World&W:w)n+=W.h->count.lost;return n;}// something had no room
  Shown shown(i32 k)const;                 // of place k, right after step()
  i32 slot(i32 gate)const{for(i32 k=0;k<most_;k++)if(h->one[k].gate==gate+1)return k;return none;}
 private:
- void begin(i32 k,const Gate&g,const Solid*solid,const Pots*pots);
+ void begin(i32 k,const Gate&g,const Solid*solid,const Pots*pots,const FencePlan*own=nullptr);
+ i32 room_()const;                        // the place that is free, or the one that has waited longest
 };
 }

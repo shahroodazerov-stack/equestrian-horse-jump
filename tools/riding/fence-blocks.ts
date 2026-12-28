@@ -10,7 +10,7 @@ import * as T from 'three'
 import {trails} from '../../content/country'
 import {groundAt,type Course,type Gate} from '../../content/courses'
 import {countryJump,skins} from '../../web/country-fence'
-import {nameOf} from '../../web/nature/fence-list'
+import {nameOf} from '../../web/nature/fence-names'
 const word=(...n:number[])=>Buffer.from(Int32Array.of(...n).buffer),real=(n:readonly number[])=>Buffer.from(Float32Array.from(n).buffer)
 // The triangles of a fence as it is built near by, in its own space.
 export function drawn(c:Course,g:Gate,skin=skins()){
