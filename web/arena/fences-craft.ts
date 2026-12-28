@@ -120,7 +120,7 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:T.Color,low:
     float run=texture(craftB,vec3(wuv*vec2(1.7,.11)+.6,${WEAR}.)).b,dust=smoothstep(.40,.80,wide.b*.6+w.b*.4)*(.25+.75*used);
     diffuseColor.rgb*=1.-.17*used*smoothstep(.45,.9,run)*(1.-up);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.68,.63,.56)+soil*.06,dust*.5*(1.-clean));
-    float mud=smoothstep(.44,.98,w.b*.62+w.g*.30+wide.b*.16+exp(-max(vAt.y,0.)*mix(9.5,4.2,used))*.66);
+    float mud=smoothstep(.44,.98,w.b*.62+w.g*.30+wide.b*.16+exp(-max(vAt.y,0.)*mix(15.,4.2,used))*.66);
     // Soil runs off leaves, and what is left lies between them. Nothing splashes a curtain over the head of a horse, and a carpet is swept.
     // What came from the laundry or the paint shop this morning has none of it, but for the sand at its foot.
     float washed=layer==${CLOTH}.||coat?.06+.94*smoothstep(0.,.015,used):1.;dust*=washed;mud*=coat?max(washed,.8*exp(-max(vAt.y,0.)*11.)):washed;
@@ -136,7 +136,7 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:T.Color,low:
      diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(lum),diffuseColor.rgb,.55)*1.10+.025,rub*.62);
      diffuseColor.rgb=mix(diffuseColor.rgb,under*(.8+.4*w.r),hit*min(.92,.45+.8*used));craftRough=max(craftRough,.75*hit);
      // Rain throws the ring up to the knee: drops that ran a little before they dried.
-     vec2 q=wuv*vec2(46.,31.),e=floor(q),k=knock_(e+3.7),o=q-e-.5-(k-.5)*.5;float drop=step(k.x*.96+.02,(exp(-max(vAt.y,0.)*8.5)-.055)*(.35+.9*used)*(.5+wide.b))*(1.-smoothstep(.16,.30,length(o*vec2(1.,.62))))*(1.-smoothstep(.006,.014,px));
+     vec2 q=wuv*vec2(46.,31.),e=floor(q),k=knock_(e+3.7),o=q-e-.5-(k-.5)*.5;float drop=step(k.x*.96+.02,(exp(-max(vAt.y,0.)*8.5)-.055)*(.16+1.05*used)*(.5+wide.b))*(1.-smoothstep(.16,.30,length(o*vec2(1.,.62))))*(1.-smoothstep(.006,.014,px));
      mud=max(mud,drop*1.2);
     }
     mud*=neat;diffuseColor.rgb=mix(diffuseColor.rgb,soil*(.72+.5*w.b),mud*.70);
@@ -188,7 +188,7 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:T.Color,low:
 }
 const kept=new Map<string,T.MeshStandardMaterial>()
 // What splashes up at the foot of a fence has the colour of the footing of the place, where that is not a brown sand.
-const pale:Record<number,number>={6:0xc6b692,28:0xc9b896}
+const pale:Record<number,number>={6:0xc6b692,20:0xc9bb9d,28:0xc9b896,31:0xc3af88}
 // One material for a ring. The place in use keeps its own, the last one goes.
 export function craftMaterial(site:number,low:boolean,sand:boolean,art?:()=>T.Texture){
  const key=[site,low,sand,!!art].join()

@@ -86,7 +86,9 @@ function leafage(low:boolean){
     if((solid-.42)/max(fwidth(solid),.1)+.5<.25+.5*dither)discard;
     // Petals are grey on the sheet: only what has no colour takes the dye.
     float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),petal=vLeaf.z*mix(1.-smoothstep(.22,.42,(hi-lo)/max(hi,.02)),1.,clamp((level-1.8)/2.6,0.,1.));
-    c.rgb=mix(c.rgb*(twig?1.45:1.3)*mix(vColor.rgb,vec3(1.),vLeaf.z),vColor.rgb*pow(hi,1.05)*1.04,petal);
+    // A white head is light down into its gaps, for each petal lights the next. A red one drinks that light, and between its florets it is nearly black.
+    float dyed=max(vColor.r,max(vColor.g,vColor.b));dyed=clamp(1.-dot(vColor.rgb,vec3(.2126,.7152,.0722))/max(dyed,.02),0.,1.);dyed*=dyed;
+    c.rgb=mix(c.rgb*(twig?1.45:1.3)*mix(vColor.rgb,vec3(1.),vLeaf.z),vColor.rgb*pow(hi,mix(.74,2.3,dyed))*mix(1.,1.30,dyed),petal);
     diffuseColor.rgb=c.rgb;`)
    .replace('#include <color_fragment>','')
    .replace('#include <normal_fragment_begin>',`vec3 normal=normalize(vNormal),nonPerturbedNormal=normal;
@@ -270,6 +272,13 @@ export class Leaves{
    const h=.92-1.05*(i+.4)/m+.10*(this.r()-.5),a=i*2.39996+this.r()*.8,c=sqrt(max(0,1-h*h)),q=r*(.90+.12*this.r());D.set(c*cos(a),c*sin(a),h).applyQuaternion(turn)
    const j=.34;this.face(ripe<.4||ripe<1&&this.r()<.6?'floretC':this.r()<.4?'floretB':'floretA',x+D.x*q,y+D.y*q,z+D.z*q,[D.x+j*(this.r()-.5),D.y+j*(this.r()-.5)+.06,D.z+j*(this.r()-.5)],r*(1.12+.30*this.r()),this.r()*6.3,{sway:.25,...o,bloom:true,ao:(o.ao??1)*min(1,.66+.30*(h+.2)+.12*this.r()),tint:tone(.90+.16*this.r()),n:[D.x*.8,D.y*.8+.22,D.z*.8]})
   }
+  this.casts=was
+ }
+ // A head of geraniums: a ball of small florets that closes below, so it is never a parasol, and a few of them stand out of its outline.
+ pelargonium(x:number,y:number,z:number,r:number,n:P3,o:Card={}){
+  this.knob('geraniums',x,y,z,r*.92,n,{...o,whole:true});if(this.low)return
+  const was=this.casts,l=Math.hypot(...n)||1,m=this.fine>.75?6:this.fine>.55?4:2;this.casts=false
+  for(let i=0;i<m;i++){const h=.75-1.15*(i+.5)/m,a=i*2.39996+this.r()*1.2,c=sqrt(1-h*h),d:P3=[n[0]/l*.35+c*cos(a),n[1]/l*.35+h,n[2]/l*.35+c*sin(a)],s=r*(.78+.14*this.r());this.face(this.r()<.5?'floretA':'floretB',x+d[0]*s,y+d[1]*s,z+d[2]*s,[d[0]+.5*(this.r()-.5),d[1]+.25,d[2]+.5*(this.r()-.5)],r*(.92+.4*this.r()),this.r()*6.3,{...o,bloom:true,ao:(o.ao??1)*(.72+.25*(h+.4)),n:[d[0]*.8,d[1]*.8+.2,d[2]*.8]})}
   this.casts=was
  }
  // Sprigs over a ball or a dome, faces outward, tips up. `from` is the lowest
