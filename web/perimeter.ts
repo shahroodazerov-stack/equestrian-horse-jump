@@ -276,12 +276,12 @@ export function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low
   m.material.vertexColors=true
  }
  let posed=false
- const e=stiff?undefined:engine();if(e)reshade(g)
- const core=e&&hanging(e,panels.map(a=>({x:a.x,y:a.y,z:a.z,s:sin(a.turn),c:cos(a.turn),width:a.width,phase:a.phase,use:a.use,lot:a.lot,kind:!flags?'tied' as const:a.band<16?'pennant' as const:'standard' as const})),cols,rows,p,g.attributes.normal as T.BufferAttribute,tint,sun)
+ const e=stiff||flags?undefined:engine();if(e)reshade(g)
+ const core=e&&hanging(e,panels.map(a=>({x:a.x,y:a.y,z:a.z,s:sin(a.turn),c:cos(a.turn),width:a.width,phase:a.phase,use:a.use,lot:a.lot,kind:'tied' as const})),cols,rows,p,g.attributes.normal as T.BufferAttribute)
  if(core)g.addEventListener('dispose',()=>core.free())
  function pose(time:number){
   if(stiff&&posed)return
-  if(core){core.move(time);p.needsUpdate=g.attributes.normal.needsUpdate=true;if(tint)tint.needsUpdate=true;return}
+  if(core){core.move(time);p.needsUpdate=g.attributes.normal.needsUpdate=true;return}
   let t=0;posed=true
   for(const a of panels){
    const c=cos(a.turn),s=sin(a.turn)
