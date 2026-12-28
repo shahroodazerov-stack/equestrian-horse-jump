@@ -1,10 +1,11 @@
 // web/engine/stage.ts is the other side of this.
-#include "core/memory.h"
+#include "core/jobs.h"
 #include "stage/stage.h"
 using namespace eq;
 
-EQ_EXPORT void eq_wave(const stage::Flag* flags, u32 count, const stage::Banner* banners, u32 many, f64 seconds, f32 still, f32* positions, f32* normals, u32 numbers) {
-  stage::wave({flags, count}, {banners, many}, seconds, still, {positions, numbers}, {normals, numbers});
+EQ_EXPORT void eq_wave(const stage::Flag* flags, u32 count, const stage::Banner* banners, u32 many, f64 seconds, f32 still, f32* positions, f32* normals, u32 numbers, jobs::Errand* errand) {
+  const auto work = [=] { stage::wave({flags, count}, {banners, many}, seconds, still, {positions, numbers}, {normals, numbers}); };
+  errand ? errand->begin(work) : work();
 }
 // Heights of a tile, kept by script from one picture to the next.
 EQ_EXPORT void eq_sand_press(f64 step, f64 x0, f64 v0, i32 left, i32 top, u32 segments, const stage::Print* prints, u32 count, f32* heights) {

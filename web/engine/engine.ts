@@ -12,13 +12,17 @@ export interface Exports{
  eq_start(workers:number):void
  eq_alloc(bytes:number,part:number):number
  eq_free(at:number,bytes:number,part:number):void
+ eq_workers():number
+ eq_errand():number
+ eq_errand_end(errand:number):void
+ eq_errand_free(errand:number):void
  eq_profile(on:number):void
  eq_next_picture():void
  eq_report():number
  eq_trace():number
 }
 // The version of the functions above, kVersion in engine/bridge/web/bridge.cpp.
-export const engineVersion=1
+export const engineVersion=2
 // Whose memory it is, in the order of MemTag in engine/core/memory.h.
 export const parts=['core','world','frame','physics','horse','anim','soft','render','stream','audio','tools'] as const
 export type Part=typeof parts[number]
@@ -44,13 +48,37 @@ export class Block{
  free(){if(!this.gone){this.gone=true;this.made={};this.of.x.eq_free(this.at,this.bytes,parts.indexOf(this.part))}}
 }
 
+// Work of the engine that goes on while script does something else. Without threads it is done
+// when it was begun, so nobody has to know. at goes to the function that begins it, and
+// begun() after that. Whoever needs what comes out calls end() first.
+export class Errand{
+ readonly at:number
+ private open=false
+ constructor(private of:Engine){this.at=of.x.eq_errand()}
+ begun(){this.open=true}
+ end(){if(this.open){this.open=false;this.of.run(x=>x.eq_errand_end(this.at))}}
+ free(){this.end();this.of.x.eq_errand_free(this.at)}
+}
+
+type Threads={wasmMemory:WebAssembly.Memory}&Record<`_${string}`,unknown>
+type Start=(o:{helpers:number,print(t:string):void,printErr(t:string):void})=>Promise<Threads>
 export class Engine{
  readonly x:Exports
  private sealed=false
  private said=''    // the last line of the engine, for the reason when it stops
  private open=['','','']
  grown=0            // how often the memory grew after seal()
- constructor(module:WebAssembly.Module,private write=(text:string,wrong:boolean)=>{wrong?console.warn(text):console.log(text)}){
+ // With several cores, where the page may share memory between them.
+ static async threads(start:Start,helpers:number){
+  let e:Engine|undefined;const before:string[]=[],say=(t:string,wrong:boolean)=>{if(e){e.said=t;e.write(t,wrong)}else before.push(t)}
+  const m=await start({helpers,print:t=>say(t,false),printErr:t=>say(t,true)})
+  // Emscripten calls eq_wave _eq_wave.
+  const x=Object.fromEntries(Object.entries(m).filter(([k])=>k.startsWith('_eq_')).map(([k,f])=>[k.slice(1),f]))
+  e=new Engine({...x,memory:m.wasmMemory} as unknown as Exports,undefined,helpers);for(const t of before)e.write(t,true)
+  return e
+ }
+ constructor(module:WebAssembly.Module|Exports,private write=(text:string,wrong:boolean)=>{wrong?console.warn(text):console.log(text)},helpers=0){
+  if(!(module instanceof WebAssembly.Module)){this.x=module;this.begin(helpers);return}
   const clock=()=>performance.now()
   const wasi={
    fd_write:(fd:number,list:number,count:number,done:number)=>this.print(fd,list,count,done),
@@ -67,9 +95,11 @@ export class Engine{
    emscripten_get_now:clock
   }
   this.x=new WebAssembly.Instance(module,{wasi_snapshot_preview1:wasi,env}).exports as unknown as Exports
-  this.x._initialize()
+  this.x._initialize();this.begin(0)
+ }
+ private begin(helpers:number){
   if(this.x.eq_version()!==engineVersion)throw Error(`engine.wasm is version ${this.x.eq_version()}, the game wants ${engineVersion}. Run bash tools/compile-engine.sh`)
-  this.x.eq_start(0)
+  this.x.eq_start(helpers)
  }
  private print(fd:number,list:number,count:number,done:number){
   const v=new DataView(this.x.memory.buffer);let n=0
@@ -99,6 +129,9 @@ export class Engine{
  reserve(bytes:number){const b=this.alloc(bytes,'core');b.free()}
  seal(on=true){this.sealed=on}
  get bytes(){return this.x.memory.buffer.byteLength}
+ // How many threads work beside the one of script.
+ get workers(){return this.x.eq_workers()}
+ errand(){return new Errand(this)}
  measure(on:boolean){this.x.eq_profile(+on)}
  nextPicture(){this.x.eq_next_picture()}
  report():Report{return JSON.parse(this.text(this.run(x=>x.eq_report())))}
@@ -108,10 +141,12 @@ export class Engine{
 
 // Gives an attribute of a picture numbers of a block to draw from. It finds them again by itself
 // when the memory grows, also in a picture made before the part that writes them runs again.
-export function lend(to:{array:ArrayLike<number>},block:Block,from=0,count=(block.bytes>>2)-from){
+// `errand` is the work that writes them: it is waited for when the picture wants to have them.
+export function lend(to:{array:ArrayLike<number>},block:Block,from=0,count=(block.bytes>>2)-from,errand?:Errand){
  let whole:Float32Array|undefined,part:Float32Array=new Float32Array(0)
  Object.defineProperty(to,'array',{configurable:true,enumerable:true,get(){
   if(!block.live)return part=new Float32Array(0)
+  errand?.end()
   if(whole!==block.f32){whole=block.f32;part=whole.subarray(from,from+count)}
   return part
  }})
@@ -125,8 +160,23 @@ export const engine=()=>ready
 export const setEngine=(e:Engine|undefined)=>{ready=e}
 export function loadEngine(){
  if(ready||!engineWanted())return Promise.resolve(ready)
- return coming??=fetch('./engine.wasm').then(async r=>{
-  if(!r.ok)throw Error('Missing engine.wasm')
+ return coming??=(async()=>{
+  const helpers=helpersFor()
+  if(helpers)try{return ready=await Engine.threads(await threadsScript(),helpers)}catch(e){console.warn('The engine works on one core: '+e)}
+  const r=await fetch('./engine.wasm');if(!r.ok)throw Error('Missing engine.wasm')
   return ready=new Engine(await WebAssembly.compile(await r.arrayBuffer()))
- }).catch(e=>{console.warn('The engine did not start: '+e);return undefined})
+ })().catch(e=>{console.warn('The engine did not start: '+e);return undefined})
 }
+// Threads beside this one. The browser needs a core itself, and one more for the driver of the
+// graphics card. ?engine=1 keeps everything on this one.
+export function helpersFor(cores=globalThis.navigator?.hardwareConcurrency??1){
+ if(typeof SharedArrayBuffer==='undefined'||new URLSearchParams(location.search).get('engine')==='1')return 0
+ return Math.max(0,Math.min(6,cores-2))
+}
+// public/engine-threads.js, that Emscripten wrote. Its workers start from the same address.
+const threadsScript=()=>new Promise<Start>((done,wrong)=>{
+ const s=document.createElement('script');s.src='./engine-threads.js'
+ s.onload=()=>{s.remove();const f=(globalThis as unknown as {equestrianEngine?:Start}).equestrianEngine;f?done(f):wrong(Error('engine-threads.js holds no engine'))}
+ s.onerror=()=>{s.remove();wrong(Error('Missing engine-threads.js'))}
+ document.head.append(s)
+})

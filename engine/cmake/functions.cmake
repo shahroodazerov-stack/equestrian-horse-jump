@@ -70,8 +70,10 @@ function(eq_finish)
   set(common --no-entry -sFILESYSTEM=0 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=16MB -sMAXIMUM_MEMORY=2GB -sSTACK_SIZE=1MB)
   if(EQ_THREADS)
     # Workers need Emscripten's script beside the module.
-    set_target_properties(engine PROPERTIES SUFFIX ".mjs")
-    target_link_options(engine PRIVATE ${common} -sEXPORT_ES6=1 -sMODULARIZE=1 -sENVIRONMENT=web,worker,node -Wno-pthreads-mem-growth)
+    set_target_properties(engine PROPERTIES OUTPUT_NAME engine-threads SUFFIX ".js")
+    # A plain script and not a module: its address is then what the workers start with, in the page as it is while one works on it and when it is packed.
+    target_link_options(engine PRIVATE ${common} -sMODULARIZE=1 -sEXPORT_NAME=equestrianEngine -sENVIRONMENT=web,worker -sEXPORTED_RUNTIME_METHODS=wasmMemory
+      -sINCOMING_MODULE_JS_API=print,printErr -sPTHREAD_POOL_SIZE=Module.helpers -sPTHREAD_POOL_SIZE_STRICT=2 -Wno-pthreads-mem-growth)
   else()
     # Alone, without a script: web/engine/engine.ts gives it the few things that it asks for.
     set_target_properties(engine PROPERTIES SUFFIX ".wasm")

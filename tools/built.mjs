@@ -28,10 +28,12 @@ export function sourcesOf(file,all=new Set()){
  return all
 }
 const sum=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,16)
+// The engine is built twice, for one core and for several.
+const outOf=name=>name==='engine'?['engine.wasm','engine-threads.wasm','engine-threads.js']:[name+'.wasm']
 export function stateOf(name){
  const [source,script]=engines[name],h=createHash('sha256')
  for(const file of [...source==='engine/'?inEngine():sourcesOf(source),script].sort())h.update(file+'\0').update(readFileSync(join(root,file))).update('\0')
- return {from:h.digest('hex').slice(0,16),wasm:sum(readFileSync(join(root,'public',name+'.wasm')))}
+ return {from:h.digest('hex').slice(0,16),wasm:sum(Buffer.concat(outOf(name).map(f=>readFileSync(join(root,'public',f)))))}
 }
 export function stale(){
  const noted=JSON.parse(readFileSync(notes,'utf8'))

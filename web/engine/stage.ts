@@ -3,7 +3,7 @@
 // script stay beside each for a browser without the engine and to compare with.
 import {lend,type Engine} from './engine'
 declare module './engine'{interface Exports{
- eq_wave(flags:number,count:number,banners:number,many:number,seconds:number,still:number,positions:number,normals:number,numbers:number):void
+ eq_wave(flags:number,count:number,banners:number,many:number,seconds:number,still:number,positions:number,normals:number,numbers:number,errand:number):void
  eq_sand_press(step:number,x0:number,v0:number,left:number,top:number,segments:number,prints:number,count:number,heights:number):void
  eq_sand_cover(step:number,x0:number,v0:number,left:number,top:number,segments:number,heights:number,x:number,v:number,reach:number,whole:number,stain:number,tint:number,positions:number,normals:number,colours:number):void
  eq_light_around(room:number,rays:number,near:number,sky:number):void
@@ -16,21 +16,22 @@ export type BannerShape={a:Spot,b:Spot,centre:Spot,depth:number,s:number,c:numbe
 // Corners and normals live in the engine and the picture reads them from there.
 export function waving(e:Engine,flags:readonly FlagShape[],banners:readonly BannerShape[],position:Attribute,normal:Attribute){
  const numbers=position.array.length
- const shapes=e.alloc(48*flags.length+64*banners.length+16,'anim'),out=e.alloc(8*numbers,'anim')
+ const shapes=e.alloc(48*flags.length+64*banners.length+16,'anim'),out=e.alloc(8*numbers,'anim'),errand=e.errand()
  {
   const f=shapes.f32,u=shapes.u32
   flags.forEach((q,i)=>{const k=12*i;f.set([q.grip.x,q.grip.y,q.grip.z,q.phase,q.s,q.c,q.span,q.height,0],k);u.set([q.width,q.rows,q.start],k+9)})
   banners.forEach((q,i)=>{const k=12*flags.length+16*i;f.set([q.a.x,q.a.y,q.a.z,q.b.x,q.b.y,q.b.z,q.centre.x,q.centre.z,q.depth,q.s,q.c,0],k);u.set([q.width,q.rows,q.start,q.swedish?2:q.visiting?1:0],k+12)})
  }
- lend(position,out,0,numbers);lend(normal,out,numbers,numbers)
+ lend(position,out,0,numbers,errand);lend(normal,out,numbers,numbers,errand)
  return {
-  amplitude(i:number,v:number){shapes.f32[12*i+8]=v},
-  cheer(i:number,v:number){shapes.f32[12*flags.length+16*i+11]=v},
+  amplitude(i:number,v:number){errand.end();shapes.f32[12*i+8]=v},
+  cheer(i:number,v:number){errand.end();shapes.f32[12*flags.length+16*i+11]=v},
+  // Goes on beside script until the picture is drawn.
   wave(seconds:number,still:number){
    const at=shapes.at
-   e.run(x=>x.eq_wave(at,flags.length,at+48*flags.length,banners.length,seconds,still,out.at,out.at+4*numbers,numbers))
+   e.run(x=>x.eq_wave(at,flags.length,at+48*flags.length,banners.length,seconds,still,out.at,out.at+4*numbers,numbers,errand.at));errand.begun()
   },
-  free(){shapes.free();out.free()}
+  free(){errand.free();shapes.free();out.free()}
  }
 }
 
