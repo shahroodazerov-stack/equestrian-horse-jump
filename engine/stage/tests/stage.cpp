@@ -207,4 +207,32 @@ EQ_TEST(rows_in_sight_like_one_after_the_other) {
   }
   EXPECT(missing > 30 && counted > 30);
 }
+EQ_TEST(balls_of_rows_hold_their_shapes) {
+  Random r(31);
+  const f32 shape[4] = {.2f, .9f, -.1f, 1.1f};
+  f32 world[16] = {}, rows[16 * 20] = {}, balls[4 * 20];
+  const SinCos w = sincos(.7f);
+  world[0] = w.cos, world[2] = -w.sin, world[5] = 1, world[8] = w.sin, world[10] = w.cos, world[12] = 40, world[14] = -7, world[15] = 1;
+  for (u32 i = 0; i < 20; i++) {
+    f32* m = rows + 16 * i;
+    const SinCos a = sincos(r.between(0, 6));
+    const f32 k = r.between(.5f, 2), tall = r.between(.5f, 2);
+    m[0] = k * a.cos, m[2] = -k * a.sin, m[5] = tall, m[8] = k * a.sin, m[10] = k * a.cos, m[12] = r.between(-9, 9), m[13] = r.between(0, 2), m[14] = r.between(-9, 9), m[15] = 1;
+  }
+  ballsOfRows(rows, world, shape, .35f, balls);
+  const auto through = [](const f32* m, const f32* p, f32* out) {
+    for (u32 c = 0; c < 3; c++) out[c] = m[c] * p[0] + m[4 + c] * p[1] + m[8 + c] * p[2] + m[12 + c];
+  };
+  for (u32 i = 0; i < 20; i++)
+    for (u32 k = 0; k < 50; k++) {
+      // Any point of the shape's ball lies in the ball of its row.
+      f32 d[3] = {r.between(-1, 1), r.between(-1, 1), r.between(-1, 1)}, a[3], b[3];
+      const f32 l = shape[3] / sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2] + 1e-9f);
+      for (u32 c = 0; c < 3; c++) d[c] = shape[c] + d[c] * l;
+      through(rows + 16 * i, d, a), through(world, a, b);
+      const f32 *q = balls + 4 * i, x = b[0] - q[0], y = b[1] - q[1], z = b[2] - q[2];
+      EXPECT(sqrt(x * x + y * y + z * z) <= q[3] - .35f + 1e-4f);
+    }
+  SAME_BITS("stage.balls", hash64(balls, sizeof balls, kHashStart));
+}
 }  // namespace eq::stage
