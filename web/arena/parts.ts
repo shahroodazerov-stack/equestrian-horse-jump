@@ -28,6 +28,8 @@ export class Print{
  private c:CanvasRenderingContext2D|null=null;private x=0;private y=0;private tall=0
  private faces=new Map<string,number[]>();private p:number[]=[];private n:number[]=[];private uv:number[]=[]
  private jobs:((c:CanvasRenderingContext2D)=>void)[]=[]
+ // Set when a sign on this sheet is letters alone: what it leaves clear one looks through.
+ cut=false
  // What found no room any more. Such a sign hangs there as a grey card, so tests/arenas/real.test.ts wants this empty.
  static lost:string[]=[]
  constructor(readonly w=2048,readonly h=2048){}
@@ -60,7 +62,7 @@ export class Print{
   // A sign hangs a finger's breadth before its wall. From the far end of the ring that is less than the depth of a picture can tell apart.
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   const map=canvasTexture(this.w,h,c=>{c.fillStyle='#777';c.fillRect(0,0,this.w,h);for(const j of this.jobs)j(c)});map.anisotropy=8
-  const m=new T.Mesh(g,new T.MeshStandardMaterial({map,roughness:.55,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6}));m.name=name;m.receiveShadow=true;root.add(m);return m
+  const m=new T.Mesh(g,new T.MeshStandardMaterial({map,roughness:.55,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6,alphaTest:this.cut?.35:0}));m.name=name;m.receiveShadow=true;root.add(m);return m
  }
 }
 export const words=(text:string,paper:string,ink:string,face='600',fit=.62)=>(c:CanvasRenderingContext2D,w:number,h:number)=>{

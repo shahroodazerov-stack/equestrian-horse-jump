@@ -28,6 +28,8 @@ const room:Record<number,readonly [left:readonly Stretch[],right:readonly Stretc
  13:[[[-44,-31.4,1.62,2.3],[-5,3,.5,2.8],[5,49,.92,2]],[[-60,53,1.86,2.8]]],
  // Hamburg: benches along the whole left side, with the walk behind them.
  14:[[[-79,54,1.98,2.8]],[[-70,49,.72,2.8]]],
+ // Stockholm: green cloth between the rail and the seats, with the cameras' stands on it and the cars at the bow. The side is straight from 12 on.
+ 15:[[[12,13.5,.76,2.8],[14,18,.6,1.8],[20,26,.76,2.8],[29,31,.42,1.5],[32,58,.76,2.8]],[[12,15,.42,2.8],[16,20,.76,1.5],[22,58,.76,2.8]]],
  // Falsterbo: the frame of the stands behind a walk that is wider here and narrower there.
  18:[[[-58.5,-53.2,.92,2.6],[-49.5,-43.2,.92,2.6],[-38,8,.92,2.6],[16,21,.84,1.1],[23.2,45,.84,1.3]],[[-59,22,.92,1.4],[25.4,38,.84,1.38],[40,58,.84,2]]],
  // Wellington: the ledge of the clubs is as deep as an arm behind the boards.

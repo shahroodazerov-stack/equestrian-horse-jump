@@ -6,12 +6,13 @@
 import {stops} from '../../../content/circuit'
 import {floorAt} from '../../../content/small'
 import type {Known} from './known'
+import {hallName} from '../../../content/hall-name'
 export const arenas:Record<string,readonly Known[]>={
  Paris:[
   {what:'the golden staircase with the red carpet',at:[0,7,-floorAt(5).north-11.7],tall:14,half:15},
   {what:'the glass roof, and the clock below it',at:[0,15,-floorAt(5).north-13],tall:26,half:22,move:'tilt'}],
  // The other show of the town has a hall to itself, so it stands here by the name of its hall.
- 'Paris Bercy':[
+ [hallName]:[
   {what:'the cube over the ring',at:[-3.4,16.3,22.5],tall:7,half:8,move:'tilt'},
   {what:'the tiers of the hall',at:[34,12,20],tall:18,half:34}],
  Athens:[
