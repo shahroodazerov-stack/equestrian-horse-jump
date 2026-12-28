@@ -147,12 +147,12 @@ export function slip(t:number,a:number,limb:number,side:number):Part{
  }
 }
 // The core lowers the forehand and lifts the quarters for half a second. twist is the
-// side to which the quarters go.
-export function buck(t:number,a:number,twist:number):Part{
- const hump=bell(t,.15,.05,.22),kick=bell(t-.17,.12,.05,.26),low=bell(t,.16,.17,.34),out=a*smooth((a-.2)/.45),off=(late:number)=>out*bell(t-.14-late,.15,.03,.27),after=bell(t-.55,.18,.05,.45)
+// side to which the quarters go. high: from riding 37 on the croup goes well above the withers and the hind legs are stretched, also in an ordinary one.
+export function buck(t:number,a:number,twist:number,high=false):Part{
+ const hump=bell(t,.15,.05,.22),kick=bell(t-.17,.12,.05,.26),low=bell(t,.16,.17,.34),out=high?smooth((a-.08)/.45):a*smooth((a-.2)/.45),off=(late:number)=>out*bell(t-.14-late,high?.19:.15,.03,high?.30:.27),after=bell(t-.55,.18,.05,.45)
  return {
   neck:a*(-.74*low+.14*after),head:a*(-.32*low+.10*kick),bend:-twist*.09*a*low,
-  chest:-.085*a*low,arch:.042*a*hump,tuck:a*(.20*hump-.19*kick),pitch:-(.055*a+.045*out)*kick,up:.012*a*hump+.018*out*kick,
+  chest:-.085*a*low,arch:.042*a*hump,tuck:a*(.20*hump-.19*kick),pitch:-(.055*a+(high?.290:.045)*out)*kick,up:.012*a*hump+(high?.100:.018)*out*kick,
   roll:twist*.17*a*kick,yaw:twist*.12*a*kick,swing:twist*.05*a*kick,
   ears:both(-a*bell(t,.10,.38,.35)),flag:a*bell(t-.08,.16,.18,.45),swish:twist*.8*a*bell(t-.15,.10,.05,.20)-twist*.5*a*bell(t-.40,.14,.02,.25),
   // A small one stays in his back. In a real one both hind feet leave the ground and are thrown out, never quite together.
@@ -234,7 +234,7 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
   if(e.type===H.Spook)add(m,spook(t,v,side||1))
   else if(e.type===H.Stumble)add(m,stumble(t,v,limb))
   else if(e.type===H.Slip)add(m,slip(t,v,limb,side))
-  else if(e.type===H.Buck)add(m,buck(t,v,e.tick%2?1:-1))
+  else if(e.type===H.Buck)add(m,buck(t,v,e.tick%2?1:-1,revision>=37))
   else if(e.type===H.Refusal&&!side)add(m,stop(t,now?1:.8,revision>=strides&&e.approach?halt(t,e.approach[0],e.approach[2]??9):undefined))
   else if(e.type===H.RunOut){
    // Past it, or caught: a refusal follows, and he comes back.

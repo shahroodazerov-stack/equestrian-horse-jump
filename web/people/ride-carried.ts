@@ -5,7 +5,7 @@
 // He may want no more than the light seat: behind a fence the drawn one folds him down to where the neck of a horse would be who lands as he should.
 //   Only how far the trunk is off its ordinary place is taken from it. Arms and legs find hands and irons from there, as always.
 import {Euler,Quaternion,Vector3,type Matrix4} from 'three'
-import {clip} from '../mesh'
+import {clip,mix} from '../mesh'
 import {Bend,Part,parts,size,type Grips,type Heavy} from '../engine/person'
 import {partsOf} from './ride-fall-weight'
 import type {Body,Frame,Seated} from './ride-fall'
@@ -17,14 +17,17 @@ export type Seat={home:Matrix4,spine:Matrix4,neck:Matrix4,seat:Vector3,pelvis:nu
 const most={pelvis:.95,chest:1.20},hardest=30 // and metres a second in a second: three times his weight
 // pelvis and chest are where they are, the others how far off.
 export type Off={ahead:number,lift:number,across:number,pelvis:number,chest:number,tip:number,bend:number,nod:number}
+// What he comes down on when the horse stops: the neck, on the standing horse.
+const NECK=[[.52,1.42,0],[.98,1.84,0]] as const
 type Place={p:Vector3,q:Quaternion}
 const placeOf=(m:Matrix4):Place=>{const p=V(),q=new Quaternion();m.decompose(p,q,V());return {p,q}}
 const lean=(q:Quaternion)=>new Euler().setFromQuaternion(q)
 // No farther than that, and slower and slower on the way there.
 const within=(x:number,a:number,b:number)=>{const m=(a+b)/2,h=(b-a)/2,u=Math.abs((x-m)/h);return u<.6?x:m+Math.sign(x-m)*h*(.6+.4*Math.tanh((u-.6)/.4))}
 export class Carried{
- private was?:{clock:number,tick:number,back:Place,limbs:Place[],reins:number[],pelvis:Quaternion,chest:Quaternion,at:Vector3,goes?:Vector3,runs:boolean}
+ private was?:{clock:number,tick:number,back:Place,limbs:Place[],reins:number[],pelvis:Quaternion,chest:Quaternion,at:Vector3,goes?:Vector3,neck?:Matrix4,runs:boolean}
  private origin=V()
+ private since=-9
  private gave={tip:0,bend:0}
  constructor(private he:Heavy,private b:Frame){}
  off(){this.was=undefined;this.gave={tip:0,bend:0}}
@@ -57,7 +60,7 @@ export class Carried{
   if(!old!.runs){
    const h=max(1e-3,dt),q_=back.q.clone().multiply(old!.back.q.clone().invert()),s=(q_.w<0?-2:2)/h,spin=[q_.x*s,q_.y*s,q_.z*s]
    old!.limbs.forEach((l,i)=>{const p=l.p.clone().applyQuaternion(old!.back.q).add(old!.back.p),q=old!.back.q.clone().multiply(l.q),v=l.p.clone().applyQuaternion(back.q).add(back.p).sub(p).divideScalar(h);he.part.set([p.x,p.y,p.z,q.x,q.y,q.z,q.w,v.x,v.y,v.z,...spin],i*size)})
-   he.bars([]);he.brace(0);he.begin()
+   he.bars([]);he.brace(0);he.begin();this.since=o.much>.3?old!.clock:-9
   }
   // How fast the back goes there. The drawn seat can change its place on it at once, for another moment of the ride, and that is no blow to him.
   const goes=o.seat.clone().applyQuaternion(back.q).add(back.p).sub(o.seat.clone().applyQuaternion(old!.back.q).add(old!.back.p)).divideScalar(max(1e-3,dt)),p_=V(),q_=new Quaternion(),of=(l:Place,u:number,on:Vector3)=>p_.copy(on).applyQuaternion(l.q).add(l.p).applyQuaternion(q_.slerpQuaternions(old!.back.q,back.q,u)).add(V().lerpVectors(old!.back.p,back.p,u)).clone()
@@ -65,6 +68,8 @@ export class Carried{
   // weight. No back does that. What is beyond the strongest that one can do takes all of him along, and he does not feel it.
   const felt=old!.goes?goes.clone().sub(old!.goes):V(),beyond=felt.length()-hardest*dt;now.goes=goes
   if(beyond>0){felt.setLength(beyond);for(let i=0;i<parts;i++){const q=he.part.subarray(i*size+7);q[0]+=felt.x;q[1]+=felt.y;q[2]+=felt.z}he.begin()}
+  {const m=o.home.clone().multiply(o.neck),was=old!.neck??m,end=(m:Matrix4,p:readonly number[])=>V(p[0],p[1],p[2]).applyMatrix4(m).sub(this.origin),a=end(was,NECK[0]),c=end(was,NECK[1]),va=end(m,NECK[0]).sub(a).divideScalar(max(1e-3,dt)),vc=end(m,NECK[1]).sub(c).divideScalar(max(1e-3,dt)),way=c.clone().sub(a);now.neck=m
+   he.bars([{from:a.toArray(),to:c.toArray(),r:.10,goes:va.clone().lerp(vc,.5).toArray(),spins:way.clone().cross(vc.clone().sub(va)).divideScalar(way.lengthSq()).toArray()}])}
   he.on([0,at.y-3,0],[0,1,0]);const L=old!.limbs
   const joint=(k:number,a:number,c:number,tone:number)=>he.want(k,between(L[a].q,L[c].q),tone)
   he.want(Bend.back,between(pelvis,chest),.75);joint(Bend.neck,Part.chest,Part.head,.8)
@@ -83,7 +88,10 @@ export class Carried{
   }
   const P=(i:number)=>he.part.subarray(i*size,i*size+size),Q=(i:number)=>{const s=P(i);return home.q.clone().invert().multiply(new Quaternion(s[3],s[4],s[5],s[6]))}
   const s=P(0),off=V(s[0],s[1],s[2]).sub(at).applyQuaternion(back.q.clone().invert()),hips=lean(Q(0)),chest_=lean(Q(1)),head=lean(Q(2)),drawn=lean(home.q.clone().invert().multiply(chest.clone().multiply(between(L[1].q,L[2].q))))
-  const tip=within(hips.x-roll,-.40,.40),bend=within(chest_.x-ribs-tip,-.26,.26);this.gave={tip:o.much*tip,bend:o.much*bend}
-  return {ahead:within(off.x,-.17,.20),lift:within(off.y,-.12,.24),across:within(off.z,-.14,.14),pelvis:within(-hips.z,-.5,1.35),chest:within(-chest_.z,-.7,1.75),tip,bend,nod:within(.6*(head.z-drawn.z-(chest_.z+ribs_)),-.45,.45)}
+  const tip=within(hips.x-roll,-.40,.40),bend=within(chest_.x-ribs-tip,-.26,.26)
+  const now_:Off={ahead:within(off.x,-.17,.20),lift:within(off.y,-.12,.24),across:within(off.z,-.14,.14),pelvis:within(-hips.z,-.5,1.35),chest:within(-chest_.z,-.7,1.75),tip,bend,nod:within(.6*(head.z-drawn.z-(chest_.z+ribs_)),-.45,.45)}
+  // Somebody who has jumped to the middle of it sees all of him at once, and then what lies between him and the drawing comes little by little.
+  const fresh=clip((o.clock-this.since)/.2);if(fresh<1)for(const k of Object.keys(now_) as (keyof Off)[])now_[k]=mix(drawn_[k],now_[k],fresh*fresh*(3-2*fresh))
+  this.gave={tip:o.much*now_.tip,bend:o.much*now_.bend};return now_
  }
 }

@@ -154,6 +154,19 @@ export function balanceAt(events:readonly Told[],tick:number,s:Float32Array){
  }
  return {seat,lean}
 }
+// How much of him goes by his own weight, from riding 37 on: all of him from the moment in which the horse stops, bucks or jumps aside,
+// and the drawn seat again when that is over.
+export function thrownAt(events:readonly Told[],tick:number,revision:number){
+ let much=0;if(revision<37)return much
+ for(let i=events.length-1;i>=0;i--){
+  const e=events[i],t=(tick-e.tick)/120
+  if(t<=0)continue
+  if(t>3)break
+  if(e.type!==H.Unseated&&e.type!==H.Spook&&e.type!==H.Buck&&e.type!==H.RunOut&&(e.type!==H.Refusal||e.side))continue
+  much=Math.max(much,smooth(t/.15)*(1-smooth((t-lasts[e.type]+.1)/.5)))
+ }
+ return much
+}
 // Undefined when nothing is the matter, and then nobody touches the seat.
 // by: how much of him goes by its own weight already (ride-carried.ts). Then only what he does himself is left of a stumble or a slip.
 const happens=['pelvis','chest','ahead','rise','across','tip','bend'] as const
@@ -166,15 +179,15 @@ export function joltAt(events:readonly Told[],tick:number,s:Float32Array,revisio
   if(t>12)break
   if(t>(lasts[e.type]??0))continue
   const v=e.value??0,side=e.side??0
-  if(e.type===H.Unseated)add(m,unseated(t,v,side||1))
-  else if(e.type===H.Spook)add(m,spook(t,v,side||1))
-  else if(e.type===H.Buck)add(m,buck(t,v))
+  if(e.type===H.Unseated)add(m,left(unseated(t,v,side||1),by))
+  else if(e.type===H.Spook)add(m,left(spook(t,v,side||1),by))
+  else if(e.type===H.Buck)add(m,left(buck(t,v),by))
   else if(e.type===H.Stumble)add(m,left(stumble(t,v,(e.limb??1)<2?-1:1),by))
   else if(e.type===H.Slip)add(m,left(slip(t,v,side||(((e.limb??0)<2)?-1:1)),by))
-  else if(e.type===H.Refusal&&!side)add(m,stop(t,now?.85:.7,e.tick%2?1:-1))
+  else if(e.type===H.Refusal&&!side)add(m,left(stop(t,now?.85:.7,e.tick%2?1:-1),by))
   else if(e.type===H.RunOut){
    const past=events.find(q=>q.type===H.Refusal&&q.tick>=e.tick&&q.tick<=tick),end=past?(tick-past.tick)/120:t-1.2
-   add(m,runOut(smooth(t/.24)*(1-smooth(end/.55)),side||1))
+   add(m,left(runOut(smooth(t/.24)*(1-smooth(end/.55)),side||1),by))
   }else continue
   any=true
  }
@@ -190,6 +203,8 @@ export function joltAt(events:readonly Told[],tick:number,s:Float32Array,revisio
 // since it came back.
 export type Iron={free:number,since:number,found:number}
 const none:readonly Iron[]=[0,1].map(()=>Object.freeze({free:0,since:Infinity,found:Infinity}))
+// His horse goes down with him: the boots come out as soon as the saddle goes from under him.
+export const slipsOut=(t:number):readonly Iron[]=>t<.22?none:[0,1].map(()=>({free:smooth((t-.22)/.16),since:t-.22,found:Infinity}))
 export function ironsAt(events:readonly Told[],tick:number,s:Float32Array,revision:number):readonly Iron[]{
  if(revision<22)return none
  const lost=s[St.Irons];let any=lost>0

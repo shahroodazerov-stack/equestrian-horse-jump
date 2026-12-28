@@ -52,7 +52,7 @@ function film(run:Ride,from:number,to:number){
 }
 // A hind foot slides away in a turn and this one is not saved: he goes down away from every fence. The ride is at its end, he is not.
 {
- const run=ridden({rider:'good',seed:12,land:200,horse:4,version}),e=at(run,H.Solid);assert.equal(run.rec.result!.status,Ends.Unsafe);assert.equal(e.index,-1)
+ const run=ridden({rider:'good',seed:5,land:202,horse:4,version}),e=at(run,H.Solid);assert.equal(run.rec.result!.status,Ends.Unsafe);assert.equal(e.index,-1)
  const slip=at(run,H.Slip);assert.ok(e.tick>slip.tick&&e.tick<slip.tick+360);film(run,slip.tick-2,e.tick)
  run.seek(run.rec.ticks)
  const p=pair(model,0,run.course.mode,true,run.course),way=p.root.userData.way as Way,was=new Vector3(),v=new Vector3(),skin=skinOf(p,run);let deep=9,flat=9,far=0,up=0

@@ -35,7 +35,7 @@ import {actOf,clasp,earned,nothing,smiles,type Asked} from './ride-moments'
 import {leftBehind} from './ride-left'
 import {byHimself,closes,down as sunk,foldsBy,goes,heels,seen,stays,tips,tucks,waitsBy,waveOf} from './ride-shape'
 import {engineStirrup} from '../engine/stirrup'
-import {ironsAt,joltAt} from './ride-jolt'
+import {ironsAt,joltAt,slipsOut,thrownAt} from './ride-jolt'
 import {coatOf,fistsOf} from './ride-fists'
 import {ARM,PATS,leansFor,nearFor,touchAt,type Touch} from './ride-touch'
 import {bar,shade} from './ride-shade'
@@ -146,8 +146,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const from:Seated={hip:to(now.hip),turn:as(now.turn),chest:now.chest,face:as(now.face),head:to(now.head),shoulders:now.shoulders.map(to),elbows:now.elbows.map(to),wrists:now.wrists.map(to),
    hands:now.hands.map(as),knees:now.knees.map(to),ankles:now.ankles.map(to),feet:now.feet.map(as)}
   // Did his horse fall with him, then his weight decides from the blow on.
-  const horse_=way.fell,sits=horse_&&satOn(horse_,from,home.clone().multiply(spine),frame.hip,start,carriedOn?.goes),by=(t>=leaves||sits)&&(way.told?.version??0)>=weighsFrom&&(body_??=heavyOf(frame))?known.heavy??=fallsBy(body_,frame,known.plan,over,xc?.6:1,start.speed,start.yaw,way.crash,horse_&&sits&&{horse:horse_,sits}):undefined
-  const at=(when:number)=>by&&(when>=leaves||sits)?by.at(when,world(V(.6,1.5,0))):fallenAt(frame,known!.plan,when,from,world(V(.6,1.5,0)),floor),floor=xc?(x:number,z:number)=>terrain(x,-z):()=>place.y
+  const horse_=way.fell,sits=!horse_?on&&{body:{...from,hips:[-1,1].map(o=>new Vector3(0,0,frame.hip*o).applyQuaternion(from.turn).add(from.hip))},goes:(v:Vector3)=>v,turns:new Quaternion(),own:on.goes}:satOn(horse_,from,home.clone().multiply(spine),frame.hip,start,carriedOn?.goes),by=(t>=leaves||sits||known.heavy)&&(way.told?.version??0)>=weighsFrom&&(body_??=heavyOf(frame))?known.heavy??=fallsBy(body_,frame,known.plan,over,xc?.6:1,start.speed,start.yaw,way.crash,sits&&{horse:horse_,sits}):undefined
+  const at=(when:number)=>by&&(when>=leaves||by.first)?by.at(when,world(V(.6,1.5,0))):fallenAt(frame,known!.plan,when,from,world(V(.6,1.5,0)),floor),floor=xc?(x:number,z:number)=>terrain(x,-z):()=>place.y
   const b:Body=t<rises?at(t):rising(frame,at(rises),start.side,t-rises,world(V(.6,1.5,0)),floor)
   // The irons stay with the horse.
   settle(b,irons.map(hung=>hung&&home.clone().multiply(hung)))
@@ -239,7 +239,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const since=air?touchdown<.58?mix(touchdown,.58,ramp(prepared,.30,.99)):touchdown:resume
   // What the horse has just done to him: ride-jolt.ts. Undefined when nothing is the matter.
   const way=root.userData.way as Way|undefined,told=way?.told,fall=told&&told.version>=22&&s[St.Down]>0?fallOf(told.events,s[0],s,s[St.Down],s[St.DownSide]):way?.falling?.thrown,stands=root.userData.afoot as Stands|undefined,letGo=fall?ramp(fall.t,0,.20):stands?1:0,goneFor=fall?.t??99
-  const byWeight=fall||stands?0:way?.body??0,j_=told&&!dress?joltAt(told.events,s[0],s,told.version,byWeight):undefined,free=told?ironsAt(told.events,s[0],s,told.version):undefined
+  const byWeight=fall||stands||dress?0:Math.max(way?.body??0,told?thrownAt(told.events,s[0],told.version):0),j_=told&&!dress?joltAt(told.events,s[0],s,told.version,byWeight):undefined,free=told?way?.fell&&fall?slipsOut(fall.t):ironsAt(told.events,s[0],s,told.version):undefined
   // What his face does: ride-face.ts, or what a ceremony wants of it: web/faces/prize.ts.
   const given=root.userData.mien as ReturnType<typeof unmoved>|undefined,mien=given?{...given}:(told?faceAt(told,s[0],s,who,t):unmoved())
   // A hand on the neck after the last fence: ride-pat.ts. Marcus pats with his left. From standsFrom on (ride-light.ts), and
@@ -380,7 +380,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(corner){seat.x+=slide-2.1*releaseSeat-slideBack;seat.y-=1.52*releaseSeat+.45*slideBack}
   // While the horse looks for his feet his weight goes its own way: ride-carried.ts.
   // Does the horse go down from there, then he goes on as he was in the last picture: how he sat on the back, and what he did on it.
-  if(!byWeight){const goes=way?.fell&&carried?.goes(t);carriedOn=goes?{at:seatedNow(),home:lastHome.clone(),clock:lastClock,goes}:undefined;carried?.off()}else if(body_??=heavyOf(frame))carried??=new Carried(body_,frame)
+  if(!byWeight){const goes=(fall||way?.fell)&&carried?.goes(t);carriedOn=goes?{at:seatedNow(),home:lastHome.clone(),clock:lastClock,goes}:undefined;carried?.off()}else if(body_??=heavyOf(frame))carried??=new Carried(body_,frame)
   const own=byWeight&&carried?carried.to({home:home.compose(root.position,root.quaternion,unit),spine,neck:neckM,seat:seat.clone().applyMatrix4(spine.clone().invert()),pelvis:sit.pelvis,chest:sit.chest,much:byWeight,bits:sx.map(o=>apply(V(BIT[0]-.02,BIT[1]-.03,.083*o),headM)),mane:j_?.hold??[0,0],clock:t},t>=lastClock&&t-lastClock<.12?seatedNow():undefined,lastSpine):undefined;lastSpine.copy(spine);lastHome.compose(root.position,root.quaternion,unit);lastClock=fall||stands?-9:t
   if(own){seat.add(V(own.ahead,own.lift,own.across).applyQuaternion(new Quaternion().setFromRotationMatrix(spine)).multiplyScalar(byWeight));sit.pelvis=mix(sit.pelvis,own.pelvis,byWeight);sit.chest=mix(sit.chest,own.chest,byWeight);sit.head+=byWeight*own.nod}
   // ---- Trunk --------------------------------------------------------------------
