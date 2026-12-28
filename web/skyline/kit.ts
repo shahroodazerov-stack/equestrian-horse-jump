@@ -28,6 +28,8 @@ export class Kit{
  back?:[day:number,evening:number]
  // A town on dry land that is only a part of the view: the hills and the sky of the place stay as they are.
  plain=false
+ // By day: how far haze makes one white lamp of the sky, 0 to 1.
+ mist=0
  rows:number[][]=[];solids:Solid[]=[];lamps:number[][]=[];feet:{name:string,c:[number,number][]}[]=[]
  constructor(readonly low:boolean){}
  skin(s:Skin){

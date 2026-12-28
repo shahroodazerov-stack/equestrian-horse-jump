@@ -25,7 +25,7 @@ function shaft(k:Kit,plan:XZ[],y0:number,y1:number,skin:number,o:{storey?:number
 const drawn=(p:XZ[],by:number)=>{const n=p.length,x=p.reduce((s,q)=>s+q[0],0)/n,z=p.reduce((s,q)=>s+q[1],0)/n;return p.map(([a,b]):XZ=>{const d=hypot(a-x,b-z),t=1-by/d;return [x+(a-x)*t,z+(b-z)*t]})}
 // Offices with a pier of pale stone every two and a half metres and a floor of machines half way up; on top a screen of slats under a rail.
 function round_(k:Kit,plan:XZ[],H:number,machines:number,seed:number,name:string){
- const low=k.low,wall=0xb5aea4,storey=4.2,f=k.skin({form:0,wall,trim:0xc4bdb2,glass:0x3f5a66,shine:.16,storey,bay:2.45,wide:1.62,tall:3.05,sill:.62,reveal:.34,seed,use:0,lit:.24,warm:4.1,power:.9,blinds:.3,aged:.25}),dark=k.skin({form:5,wall:0x38373a,storey:4.2,bay:2.45,wide:1.6,tall:3.4,use:3,lit:0})
+ const low=k.low,wall=0xc2bcb0,storey=4.2,f=k.skin({form:0,wall,trim:0xc4bdb2,glass:0x55747e,shine:.18,storey,bay:2.45,wide:1.62,tall:3.05,sill:.62,reveal:.34,seed,use:0,lit:.24,warm:4.1,power:.9,blinds:.3,aged:.25}),dark=k.skin({form:5,wall:0x38373a,storey:4.2,bay:2.45,wide:1.6,tall:3.4,use:3,lit:0})
  const m=storey*round(machines/storey),top=storey*round((H-7)/storey)+.9
  shaft(k,plan,0,top,f,{name});if(machines)shaft(k,drawn(plan,-.06),m,m+storey,dark)
  // The piers stand out a hand's breadth, so that the sun draws them.
@@ -56,7 +56,7 @@ function home(k:Kit,[x,z,W,D,deg,H]:readonly [number,number,number,number,number
 }
 // Grey stone, almost without windows but for one field of balconies in the middle and more of them on its left corner.
 function stone(k:Kit,H:number){
- const low=k.low,storey=3.12,wall=0xa3a9a8,b=k.skin({form:0,wall,trim:0xb2b7b6,glass:0x4d5b60,storey:3.12,bay:9,wide:.6,tall:2.2,sill:.5,reveal:.2,seed:.37,use:0,lit:.1,warm:3.6,aged:.45}),bare=k.skin({form:4,wall,storey:1.56,bay:1.5,wide:1,tall:1,use:3,lit:0,aged:.5}),deep=k.skin({form:0,wall:0x7e8586,trim:0x99a0a0,glass:0x36454c,shine:.1,storey,bay:4.3,wide:3.4,tall:2.3,sill:.1,reveal:.5,seed:.71,use:1,lit:.3,warm:3.1,power:.9,blinds:.4})
+ const low=k.low,storey=3.12,wall=0xb0b6b3,b=k.skin({form:0,wall,trim:0xb2b7b6,glass:0x4d5b60,storey:3.12,bay:9,wide:.6,tall:2.2,sill:.5,reveal:.2,seed:.37,use:0,lit:.1,warm:3.6,aged:.45}),bare=k.skin({form:4,wall,storey:1.56,bay:1.5,wide:1,tall:1,use:3,lit:0,aged:.5}),deep=k.skin({form:0,wall:0x7e8586,trim:0x99a0a0,glass:0x36454c,shine:.1,storey,bay:4.3,wide:3.4,tall:2.3,sill:.1,reveal:.5,seed:.71,use:1,lit:.3,warm:3.1,power:.9,blinds:.4})
  shaft(k,grey,0,H,bare,{name:'grey stone'});const s=new Site(k,(39.3-7.6)/2,(-323.6-314.8)/2,atan2(8.8,46.9)),h=23.8
  // Two fields of narrow windows left and right, the balconies between them.
  for(const [a,c] of [[-13.6,-10.2],[13.2,15.4]])s.box(a,c,-.6,.14,8,H-7.5,b);s.box(-7.6,9.4,-.6,.1,8,H-6,deep)
@@ -66,7 +66,7 @@ function stone(k:Kit,H:number){
  for(const u of [-h+4.4,-9.2,11.4,h-5.2])s.lump(u-.25,u+.25,0,.35,4,H-.5,bare,0x949a9a);s.lump(-h-.2,h+.2,-.3,.5,H-.7,H+.1,bare,0xb6bbba);s.lump(-10,12,-13,-4,H,H+3.4,bare,0x9aa0a0)
 }
 export const plan:Plan=low=>{
- const k=new Kit(low);k.plain=true
+ const k=new Kit(low);k.plain=true;k.mist=.5
  // Far things first.
  {const s=new Site(k,137,-906,-.15,'far office'),f=k.skin({form:3,wall:0x8a979f,trim:0x9aa7ae,glass:0x5b7180,shine:.2,storey:4,bay:1.6,wide:1.4,tall:2.8,use:0,lit:.3,warm:4.2,away:40});s.foot([[-14,12],[14,12],[14,-12],[-14,-12]]);s.box(-14,14,-12,12,0,120,f);s.lump(-10,10,-8,8,120,127,f,0x7d8a92)}
  // The white one: two hundred and seventy-six metres, its windows shifted by half a bay from floor to floor.

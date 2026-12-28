@@ -132,12 +132,12 @@ function glare(list:readonly MastPlan[],level:number){
  const g=new T.BufferGeometry();for(const [name,list_] of [['position',p],['at',at],['way',way],['head',size]] as const)g.setAttribute(name,new T.Float32BufferAttribute(list_,3))
  const m=new T.ShaderMaterial({name:'Glare of the banks',transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{level:{value:level}},
   vertexShader:`attribute vec3 at,way,head;varying vec2 on;varying vec3 box;uniform float level;
-   void main(){vec3 to=cameraPosition-at;float far=length(to);to/=far;vec4 q=viewMatrix*vec4(at+to*(head.x+.6),1.);
+   void main(){vec3 at_=(modelMatrix*vec4(at,1.)).xyz,to=cameraPosition-at_;float far=length(to);to/=far;vec4 q=viewMatrix*vec4(at_+to*(head.x+.6),1.);
     // From beside one sees the bowls and no light.
-    float seen=smoothstep(.05,.75,dot(to,way));vec2 half_=head.xy+vec2(6.5+.02*far);on=position.xy*half_;box=vec3(head.xy,seen*seen*head.z*level);q.xy+=on;gl_Position=projectionMatrix*q;}`,
-  fragmentShader:`varying vec2 on;varying vec3 box;
+    float seen=smoothstep(.05,.75,dot(to,mat3(modelMatrix)*way));vec2 half_=head.xy+vec2(6.5+.02*far);on=position.xy*half_;box=vec3(head.xy,seen*seen*head.z*level);q.xy+=on;gl_Position=projectionMatrix*q;}`,
+  fragmentShader:`varying vec2 on;varying vec3 box;uniform float level;
    void main(){vec2 o=max(abs(on)-box.xy*.78,0.);float d=length(o),core=exp(-d*d*2.6),halo=pow(max(0.,1.-d/6.6),3.);
-    gl_FragColor=vec4(vec3(1.,.985,.95)*(5.5*core+.22*halo)*box.z,1.);}`})
+    gl_FragColor=vec4(vec3(1.,.985,.95)*(5.5*core*level+.22*halo)*box.z,1.);}`})
  m.userData.emitter=true
  const o=new T.Mesh(g,m);o.name='Glare of the banks';o.frustumCulled=false;o.renderOrder=7;o.userData.noShadow=true;return o
 }

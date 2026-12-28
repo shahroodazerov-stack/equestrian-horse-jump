@@ -38,7 +38,7 @@ export const grounds:Entry[]=[
  {city:'Rio de Janeiro',name:'Lagoa',scene:'survey',place:'rio',footing:[223,202,166],like:6,region:'guanabara',flag:'br',sky:14,murk:2.2,sides:[open,{roof:'canopy'},{},open],
   seat:0xf1eee4,trim:0x136b4c,gold:0xf2c94b,light:'Tropical afternoon',sand:true},
  {city:'Shanghai',name:'Expo Culture Park',scene:'survey',place:'shanghai',real:true,footing:[214,186,148],like:7,region:'huangpu',flag:'cn',sky:14,murk:2.6,sides:[{},{},{},{}],
-  seat:0xa3abb2,trim:0x1c2f66,gold:0xc4603a,light:'Golden haze',sand:true},
+  seat:0xa3abb2,trim:0x1c2f66,gold:0xc4603a,light:'May haze',sand:true},
  {city:'Tokyo',name:'Baji Koen',scene:'survey',place:'tokyo',real:true,footing:[214,206,193],like:8,region:'setagaya',flag:'jp',sky:2,murk:2.2,sides:[open,open,{},open],
   seat:0x2b3856,trim:0x4b2183,gold:0xa62a8c,light:'Winter blue',sand:true},
  {city:'Sydney',name:'Horsley Park',scene:'survey',place:'sydney',screen:{x:-37,y:-.2,z:-67.5},footing:[215,184,141],like:2,region:'cumberland',flag:'au',sky:26,murk:1.4,sides:[open,{roof:'timber'},{},open],

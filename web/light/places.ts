@@ -139,7 +139,7 @@ export const spots:Record<string,Spot>={
  rio:{veil:.02,plate:32,turn:-158,sun:[-112,27],rig:day(6.2,[1.12,1,.83],1.05,1.42,.0006),clouds:[.18,.60],damp:.22,sand:[.66,.65,.64],low:[.0008,30],row:'broken',mood:{sky:.86,contrast:1.20,open:1.12}},
  // Half past ten on a morning in May, thin white cloud on a pale sky. The sun comes over the roof of the long side, whose shade
  // lies on the first fifteen metres of the sand; under the roofs it is grey and even.
- shanghai:{plate:10,turn:150,sun:[-66,50],rig:day(2.9,[1.03,1,.95],5.2,1.16,.0011),clouds:false,veil:.05,mood:{fill:.9,sky:.92}},
+ shanghai:{plate:6,turn:40,sun:[-66,50],rig:day(3.7,[1.03,1,.95],4.3,1.16,.0011,{pale:.5}),clouds:false,veil:.05,mood:{fill:.8,sky:1.2}},
  // Three on an afternoon at the beginning of August: a high white sun from the left behind him, so the whole east stand
  // lies in the light, and heaped summer cloud all round the horizon.
  tokyo:{plate:14,turn:140,sun:[-84,47],rig:day(4.6,[1.04,1,.94],2.05,1.25,.0008),clouds:[.16,.60],mood:{fill:.52,sky:.96}},
@@ -205,6 +205,9 @@ export const evenings:Record<string,Spot>={
  // Tokyo, the qualifiers: they began at seven in the evening. The sun goes down behind the west stand and the main building, the
  // masts are on already, and the upper rows of the east stand have the last of it.
  tokyo:{plate:41,sun:[-62,12],rig:s(4.4,[1.20,.99,.74],1.18,1.52,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.10,cool:.05,sky:.86}},
+ // Half past six on the same day in May. The haze has eaten the sun but for a warm light from the right, the flaps in the edge of
+ // the roof are open, and the boxes with the floods stand in the gaps before the towers.
+ shanghai:{plate:38,sun:[72,12],rig:s(3.0,[1.13,1,.86],2.6,1.46,.0012,{pale:.35}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.04,sky:.92}},
  // The end of the day at the sea. The sun lies on the horizon to the right, the green lawn is striped with long
  // shade, and behind the lighthouse stand mauve cloud and a green blue.
  falsterbo:{plate:38,sun:[70,9],rig:s(4.4,[1.27,.98,.64],1.22,1.58,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.12,cool:.04,sky:.92,contrast:1.16,balance:[.985,1.02,.995]}},
@@ -230,6 +233,7 @@ export const blueFrom=17.5,duskFrom=19
 export const nights:Record<string,Spot>=Object.fromEntries(lit.map(p=>[p,{plate:11,rig:{sun:0,sky:.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:sandTone} satisfies Spot]))
 // White metal halide on nearly white sand: in every photograph of the finals it is the brightest thing after the lamps.
 nights.tokyo.sand=[.80,.755,.655]
+nights.shanghai.sand=[.79,.745,.65]
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}

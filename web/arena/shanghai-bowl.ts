@@ -13,7 +13,7 @@ const hash=(a:number,b=0,c=0)=>{const s=sin(a*12.9898+b*78.233+c*37.719)*43758.5
 // The middle of the sand lies here: the ring is 60 by 90 m and its gate end stands where every ring has it.
 export const middle=15
 export const tread=.83,rise=.485,rows=15,foot=1.3
-export const deck=()=>paint('concrete',0x9a9fa2),riser=()=>paint('concrete',0xabb0b3),pale=()=>paint('concrete',0xbdc1c2),cheek=()=>paint('concrete',0xa0a5a9),wall=()=>paint('render',0xa5aaad),dim=()=>paint('render',0x63676a),dark=()=>paint('render',0x17181a),rail=()=>paint('steel',0x23262a),clay=()=>paint('render',0xc4603a)
+export const deck=()=>paint('concrete',0x9a9fa2),riser=()=>paint('concrete',0xabb0b3),pale=()=>paint('concrete',0xbdc1c2),cheek=()=>paint('concrete',0xa0a5a9),wall=()=>paint('steel',0x8e8c88),dim=()=>paint('steel',0x5b5d5f),dark=()=>paint('render',0x17181a),rail=()=>paint('steel',0x23262a),clay=()=>paint('render',0xc4603a)
 // A way out: its middle, its width and the rows it takes.
 export type Way={x:number,w:number,from:number,to:number,open?:boolean,n?:number}
 export type Block={

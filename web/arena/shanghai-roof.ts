@@ -10,7 +10,7 @@ import {paint,settle} from './surfaces'
 
 const {sin,hypot,max,min,round,floor,atan2}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
-const bronze=()=>paint('steel',0x9a8263),tube=()=>paint('steel',0xb8a48f),thin=()=>paint('steel',0xb09c87),lid=()=>paint('steel',0x37322d),panel=()=>paint('steel',0xb0a598),joint=()=>paint('steel',0x3b3733),silver=()=>paint('sheet',0xaab1b6),box=()=>paint('steel',0x20242b),black=()=>paint('steel',0x15171a)
+const bronze=()=>paint('steel',0x87735a),tube=()=>paint('steel',0xa1978c),thin=()=>paint('steel',0x938a80),lid=()=>paint('steel',0x2e2a27),panel=()=>paint('steel',0x8b857d),joint=()=>paint('steel',0x3b3733),silver=()=>paint('sheet',0xaab1b6),box=()=>paint('steel',0x20242b),black=()=>paint('steel',0x15171a)
 // Where the edge stands over the sand, where the walls behind the seats meet the roof, where it ends outside: [x, z, height] in
 // metres from the middle of the ring, the gate end on the side of plus.
 type Rib={edge:P3,back:P3,out:P3}
@@ -48,24 +48,25 @@ function canopy(b:Body,list:readonly Rib[],o:{low:boolean,up:boolean,fold:number
   let R=w.on(0);for(let i=0;i<n;i++){const s=w.long*(i+.5)/n,Q=w.on(w.long*(i+1)/n),cut=gaps.some(g=>Math.abs(g-s)<1.7);for(let j=1;j<rows.length;j++){const from=cut&&j===1?[.13,.5] as [number,number]:rows[j-1];b.quad(silver(),top(R,from),top(Q,from),top(Q,rows[j]),top(R,rows[j]),[0,0,1])}
    // The outer edge falls a metre and a half.
    b.quad(silver(),top(R,rows[rows.length-1]),top(Q,rows[rows.length-1]),lower(top(Q,rows[rows.length-1]),1.3),lower(top(R,rows[rows.length-1]),1.3),[0,1,0]);R=Q}}
- // ---- the underside: sheets of tube and rib, folded: every fold hangs down behind the edge and runs out towards the wall
- const n=2*round(w.long/o.fold/2),S=Array.from({length:n+1},(_,i)=>w.on(w.long*i/n)),M=Array.from({length:n},(_,i)=>w.on(w.long*(i+.5)/n))
- const F=S.map(r=>{const p=along(r.edge,r.back,.05);return [p[0],r.edge[1]-band+.02,p[2]] as P3}),L=M.map(r=>{const p=along(r.edge,r.back,o.deep);return [p[0],r.back[1]+.12+.1*(r.edge[1]-band-r.back[1]),p[2]] as P3}),B=S.map(r=>[r.back[0],r.back[1]+.02,r.back[2]] as P3),up=(p:P3,d:number):P3=>[p[0],p[1]+d,p[2]]
- const sides=low?3:6
- const ribs=(a:P3,c:P3,d:P3,e:P3,m:number)=>{for(let i=1;i<m;i++){const p=along(a,d,i/m),q=along(c,e,i/m);if(hypot(p[0]-q[0],p[2]-q[2])<.7)continue;b.bar(thin(),p,q,.15,.17,false)}}
+ // ---- the underside: broad fields of ribs, wide at the edge and narrower at the back, and between two of them a fold that starts in
+ // one point behind the edge and hangs lower and broader the further it runs. Its ribs stand like the bones of a fish.
+ const n=round(w.long/o.fold),unit=w.long/n,S=Array.from({length:n+1},(_,i)=>w.on(w.long*i/n)),sides=low?3:6,rim=(r:Rib,k:number,d=0):P3=>{const p=along(r.edge,r.back,k);return [p[0],r.back[1]+.12-d+(r.edge[1]-band-r.back[1])*(1-k/o.deep*.9),p[2]]}
+ const F=S.map(r=>{const p=along(r.edge,r.back,.05);return [p[0],r.edge[1]-band+.02,p[2]] as P3}),K=S.map(r=>rim(r,o.deep,o.tail?.35:.8)),B=S.map(r=>[r.back[0],r.back[1]+.02,r.back[2]] as P3),up=(p:P3,d:number):P3=>[p[0],p[1]+d,p[2]]
+ const ribs=(a:P3,c:P3,d:P3,e:P3,m:number,from=0,on=0)=>{for(let i=1;i<m;i++){const t=i/m;if(t<from)continue;const p=along(a,d,t),q=along(c,e,min(1,t+on));if(hypot(p[0]-q[0],p[2]-q[2])<.5)continue;b.bar(thin(),p,q,.13,.17,false)}}
  for(let i=0;i<n;i++){
-  const l=L[i],m=low?4:max(6,round(hypot(F[i][0]-l[0],F[i][2]-l[2])/o.step))
+  const f=F[i],g=F[i+1],s=unit*i,P=rim(w.on(s+unit*.21),o.deep),Q=rim(w.on(s+unit*.79),o.deep),k=K[i],l=K[i+1],m=low?4:max(6,round(hypot(f[0]-P[0],f[2]-P[2])/o.step)),W=w.on(s+unit*.5).back,X:P3=[W[0],W[1]+.02,W[2]]
   // The dark deck lies half a metre over the bars. One looks up between them and sees nothing but its ribs.
-  b.quad(lid(),up(F[i+1],.42),up(F[i],.42),up(B[i],.5),up(B[i+1],.5),[1,0,0])
-  b.pipe(tube(),[F[i],l],.17,sides);b.pipe(tube(),[F[i+1],l],.17,sides);ribs(F[i],F[i+1],l,l,m)
-  if(i){const k=L[i-1];ribs(F[i],F[i],k,l,m);if(!o.tail){b.pipe(tube(),[k,l],.12,sides)}}
+  b.quad(lid(),up(g,.42),up(f,.42),up(B[i],.62),up(B[i+1],.62),[1,0,0])
+  b.pipe(tube(),[f,P],.15,sides);b.pipe(tube(),[g,Q],.15,sides);b.pipe(tube(),[P,Q],.12,sides);if(i)b.pipe(tube(),[f,k],.13,sides)
+  // The first metre behind the edge stays open: there hang the floods of the day.
+  ribs(f,g,P,Q,m,.16);if(i)ribs(k,P,f,f,m,0,.12);if(i<n-1)ribs(l,Q,g,g,m,0,.12);b.bar(tube(),k,P,.16,.16);b.bar(tube(),l,Q,.16,.16)
   if(o.tail){
    // Over the guests the bars run on to the wall.
-   b.pipe(tube(),[l,B[i]],.15,sides);b.pipe(tube(),[l,B[i+1]],.15,sides);ribs(l,l,B[i],B[i+1],m);if(i)ribs(L[i-1],l,B[i],B[i],m)
+   b.pipe(tube(),[P,B[i]],.13,sides);b.pipe(tube(),[Q,B[i+1]],.13,sides);b.pipe(tube(),[P,X],.13,sides);b.pipe(tube(),[Q,X],.13,sides);ribs(P,Q,X,X,m);ribs(P,P,B[i],X,m);ribs(Q,Q,X,B[i+1],m);if(i)ribs(k,P,B[i],B[i],m);if(i<n-1)ribs(l,Q,B[i+1],B[i+1],m)
   }else{
    // Over the last rows hangs a ceiling of pierced sheet in large triangles, a disc where six of them meet.
-   const p=along(L[i],B[i],.5),q=along(L[i],B[i+1],.5),k=.93+.12*hash(i,4);b.hue=[k,k,k];b.tri(panel(),B[i],B[i+1],l,[1,0,0]);b.hue=undefined;if(i){const j=.93+.12*hash(i,9);b.hue=[j,j,j];b.tri(panel(),B[i],l,L[i-1],[1,0,0]);b.hue=undefined}
-   if(!low){for(const [a,c] of [[l,B[i]],[l,B[i+1]],[p,q]] as const)b.bar(joint(),lower(a,.02),lower(c,.02),.09,.03,false);for(const c of [p,q])b.turn(paint('steel',0xb5ada2),c[0],c[2],[[0,c[1]-.07],[.42,c[1]-.05],[.42,c[1]+.02]],10)}
+   ([[B[i],X,P],[P,X,Q],[X,B[i+1],Q],[B[i],P,k],[B[i+1],l,Q]] as [P3,P3,P3][]).forEach((t,j)=>{const h=.92+.13*hash(i,j+4);b.hue=[h,h,h];b.tri(panel(),...t,[1,0,0]);b.hue=undefined})
+   if(!low){for(const [a,c] of [[P,B[i]],[P,X],[Q,X],[Q,B[i+1]]] as const)b.bar(joint(),lower(a,.02),lower(c,.02),.09,.03,false);for(const c of [along(P,X,.5),along(Q,X,.5)])b.turn(paint('steel',0x948e85),c[0],c[2],[[0,c[1]-.07],[.42,c[1]-.05],[.42,c[1]+.02]],10)}
   }
  }
  // ---- along the edge: a bay of floods in every second fold by day, a gap for the tall box in the evening

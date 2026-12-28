@@ -45,8 +45,15 @@ const groves:Slot[][]=[
  [['tall',1.02,.02,1.08],['tall',1.42,-.34,.94],['mass',.62,.70,1.02,-.06],['mass',1.52,.62,1,.14],['filler',.56,-.58,1],['tall',1.78,.16,.82],['low',-.12,.72,.9,.05]],
  [['shrub',.82,.30,1.24],['mass',.60,.80,1,.04],['filler',1.32,.62,1.2],['tall',1.50,-.22,1.02],['filler',.60,-.58,1.0],['mass',1.52,.84,.96,-.10],['bush',1.10,-.56,.9]]
 ]
+// Shanghai, 2025: four or five cushions heaped into one low bank, flowers on the front of it and a dark shrub at the back.
+const heaps:Slot[][]=[
+ [['filler',.60,.36,1.26],['filler',1.06,.42,1.20],['tall',1.12,-.24,.80],['mass',.74,-.04,.86,.10],['filler',1.46,.10,1.16],['filler',.62,-.52,1.1],['shrub',1.52,-.36,.9]],
+ [['mass',.70,.44,.92,-.06],['filler',1.24,.36,1.28],['filler',.60,.02,1.12],['tall',1.10,-.16,.86],['filler',1.54,-.06,1.10],['filler',.98,-.60,1.16]],
+ [['filler',.64,.40,1.30],['shrub',1.02,.02,1.12],['filler',1.30,.40,1.18],['filler',.58,-.10,1.08],['tall',1.40,-.34,.76],['mass',.80,-.62,.9,.12],['filler',1.62,.12,1]]
+]
 // Before a pool there are no poles to look at, so the front corners carry it all.
 const water:Slot[]=[['spill',.62,.42,1,.10],['filler',.42,-.10,.94],['tall',1.06,-.34,.86],['stems',.62,-.74,.90],['filler',1.26,.34,.84],['filler',.46,-1.24,.92],['shrub',.96,-1.24,.72]]
+const heapWater:Slot[]=[['filler',.56,.40,1.2],['filler',1.0,.34,1.15],['mass',.62,-.12,.9,.1],['tall',1.10,-.30,.8],['filler',.60,-.70,1.15],['filler',1.02,-.98,1.1]]
 const dice=(a:number,b:number,c:number)=>{const q=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return q-Math.floor(q)}
 // Metres ahead of a fence and to its right.
 export const across=(g:Gate,x:number,v:number):[number,number]=>{const a=x-g.p[0],b=v-g.p[1];return [a*g.d[0]+b*g.d[1],a*g.d[1]-b*g.d[0]]}
@@ -61,11 +68,11 @@ export function feetOf(c:Course):Foot[]{
    return o.k?wide<1.9+r&&a>-1.3-r&&a<to+1.3+r||wide<.35+r&&a>-9&&a<to+7:wide<1.9+r&&a>-1.6-r&&a<1.6+r||wide<.4+r&&abs(a)<6
   })
   &&!set.some(o=>o.g!==g&&hypot(o.x-x,o.v-v)<r+reach[o.role]*o.size+.3)
- const plans=site===25?groves:clips.includes(site)?cut:loose,many=plans.length
+ const plans=site===25?groves:site===24?heaps:clips.includes(site)?cut:loose,many=plans.length
  for(const g of jumps){
   const first=g.num===1&&g.part<2,sponsor=design(c,g)?.kind==='sign'||g===jumps[jumps.length-1],pool=g.k===2,own=g.num*5+site*3
   // The parts of a combination share one choice, and its later parts are thinner: there the eye wants poles.
-  const big=!pool&&design(c,g)?.giant,plan=pool?water:plans[own%many],rich=first||sponsor?3:pool?1:g.part>1?0:1
+  const big=!pool&&design(c,g)?.giant,plan=pool?site===24?heapWater:water:plans[own%many],rich=first||sponsor?3:pool?1:g.part>1?0:1
   for(const side of [-1,1]){
    const seed=own+g.part*.37+(side>0?.5:0),slots=pool?plan:side>0===(own%3>0)?plan:plans[(own+1+(g.num&1))%many],more=rich+(dice(seed,site,1)<.4?1:0)-(dice(seed,site,2)<.35?1:0),plants:Plant[]=[]
    const put=([was,o,z,size,yaw=0]:Slot,i:number)=>{

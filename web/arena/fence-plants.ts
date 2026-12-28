@@ -16,11 +16,11 @@ const C=(r:number,g:number,b:number)=>new T.Color(r,g,b)
 const petals={white:[C(1.26,1.22,1.10),C(1.14,1.12,.94)],pink:[C(.80,.30,.44),C(.88,.54,.62)],rose:[C(.62,.06,.20),C(.72,.18,.32)],red:[C(.58,.024,.02),C(.68,.06,.03)],yellow:[C(.88,.58,.04),C(.88,.72,.20)],orange:[C(.82,.22,.012),C(.86,.38,.03)],
  violet:[C(.25,.09,.44),C(.36,.17,.54)],lilac:[C(.54,.38,.68),C(.68,.57,.77)],blue:[C(.17,.25,.64),C(.36,.45,.78)],apricot:[C(.86,.50,.28),C(.90,.68,.46)]}
 export type Colour=keyof typeof petals
-type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo'|'plume'|'lime'|'citrus'|'holly'|'banana'|'grasstree'
+type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo'|'plume'|'lime'|'citrus'|'holly'|'banana'|'grasstree'|'privet'
 type Bloom='cyclamen'|'petunia'|'daisy'|'geranium'|'mum'|'hydrangea'|'lavender'|'salvia'|'heather'|'rose'|'azalea'|'dahlia'|'cornflower'|'edelweiss'|'gentian'|'thrift'|'lantana'|'hibiscus'
 type Shrub=Bloom|'laurel'|'oleander'|'bougainvillea'|'agapanthus'|'paws'|'grass'
-type Filler='fern'|'hosta'|'sedge'|'ivy'|'thistle'|'agave'|'santolina'|'croton'|'strap'|'moss'
-type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'
+type Filler='fern'|'hosta'|'sedge'|'ivy'|'thistle'|'agave'|'santolina'|'croton'|'strap'|'moss'|'cushion'
+type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'|'none'
 export type Florist={tall:Tall,shrub:Shrub,mass:Bloom,low:Bloom,filler:Filler,pot:Pot,paint:number,colours:[Colour]|[Colour,Colour],greens:[number,number]}
 const row=(tall:Tall,shrub:Shrub,mass:Bloom,low:Bloom,filler:Filler,pot:Pot,paint:number,colours:Florist['colours'],dark=.80,light=1.2):Florist=>({tall,shrub,mass,low,filler,pot,paint,colours,greens:[dark,light]})
 // In the order of `stops`. The shrub and the box wear the first colour, what is low the second.
@@ -49,7 +49,7 @@ export const florists:Florist[]=[
  row('birch','hydrangea','hydrangea','salvia','sedge','zinc',0x90989b,['white','violet'],.84,1.14), // New York: the old rail line in Manhattan, birch and grasses in sheet metal
  row('citrus','dahlia','mum','mum','agave','clay',0xb05f38,['orange','rose'],.86,1.12),             // Mexico City: marigolds of the Day of the Dead, dahlias are the flower of the country
  row('banana','lantana','hibiscus','petunia','fern','stone',0x9d9a90,['violet','white'],.80,1.24),  // Rio: the forest comes down to the lagoon, glory bush violet in it
- row('bamboo','dahlia','rose','mum','moss','glaze',0x2b3733,['rose','white'],.80,1.16),             // Shanghai: peonies and bamboo in dark glaze
+ row('privet','oleander','petunia','petunia','cushion','none',0x3a2c20,['white','violet'],.62,.82),    // Shanghai: no pot to be seen. Low green cushions heaped together, white or violet on them, a dark shrub behind
  row('cypress','laurel','geranium','petunia','hosta','plaster',0xe9e8e2,['red','violet'],.74,1.06), // Tokyo: young conifers, red and violet in white plastic troughs, as in August 2021
  row('grasstree','paws','daisy','lantana','strap','zinc',0xa2a7a6,['yellow','red'],.92,1.12),       // Sydney: grass trees, kangaroo paw and paper daisies out of a rain tank
  row('plume','grass','lantana','thrift','agave','stone',0xd6bd94,['apricot'],.94,1.1),              // AlUla: grasses and pale stone, hardly a flower
@@ -65,6 +65,8 @@ const sizes:Record<Shape,[r:number,h:number,long:number]>={round:[.205,.25,0],de
 // Sets the pot down and says how high the earth in it lies. It stands in the ground, not on it.
 function vessel(k:Craft,pot:Pot,paint:number,shape:Shape){
  const [r,h,long]=sizes[shape],r_=k.r,slack=pot==='clay'||pot==='glaze'||pot==='sack'||pot==='basket',top=h-.03
+ // Heaped earth with the root ball in it.
+ if(pot==='none'){k.turn(soil,[[r*1.3,-sunk],[r*1.05,.03],[r*.5,.055],[0,.06]],0,0,0,{n:12,s:long?[long/r*.92,1,1.1]:[1,1,1]});return .04}
  const turned=(m:Mat,p:readonly P2[],n=20)=>k.turn(m,p.map(([a,b]):P2=>[a*r,b*(h+sunk)-sunk]),0,0,0,{n,s:long?[long/r*.98,1,1.02]:[1,1,1]})
  // The four boards, corner posts and a rail on top; `t` is how thick they are.
  const boards=(m:Mat,t:number,o:{rows?:number,post?:Mat,cap?:boolean,flare?:number}={})=>{
@@ -144,6 +146,8 @@ const talls:Record<Tall,(g:G,y:number)=>void>={
  citrus:(g,y)=>{tree(g,0,y,0,.80,.32,'citrus',{fruit:M('glaze',g.site===11||g.site===22?0xd9690f:0xe9c021,{rough:.5,wear:0})});skirt(g,y,.16,12)},
  cone:(g,y)=>{cone(g,0,y,0,.25,1.12);skirt(g,y,.16,10)},
  holly:(g,y)=>{shaggy(g,y,'bay',C(.70,.80,.72));skirt(g,y,.18,22)},
+ // Leaves from the ground up, dark, an arm wide and as high as a hip.
+ privet:({k,l,r},y)=>{k.ball(inside,0,y+.40,0,[.16,.36,.16],9);for(let i=0;i<190;i++){const s=1-1.9*(i+.5)/190,c=sqrt(max(0,1-s*s)),a=i*2.4+r(),q=.62+.46*r(),f=.62+.34*r(),R=.25*(1-.28*max(0,s))*q;l.twig('bayT',R*c*cos(a),y+.47+.46*s*(.8+.25*q),R*c*sin(a),[c*cos(a)+(r()-.5)*.7,.55+s*.7+(r()-.5)*.4,c*sin(a)+(r()-.5)*.7],.36+.18*r(),r()*PI,{ao:min(1,.34+.26*max(0,s)+.62*(q-.5)),sway:.22,n:[c*cos(a)*.8,s*.7+.35,c*sin(a)*.8],tint:C(f*.92,f,f*.86)})}},
  lime:(g,y)=>{shaggy(g,y,'lime');skirt(g,y,.16,14)},
  birch:(g,y)=>{at(g,y,q=>grow(q,[0,0,0],.98,.36,{kind:'birch',stems:2,flat:1.2,size:.85}));at(g,y,q=>grow(q,[.03,0,.02],.80,.27,{kind:'birch',flat:1.1,size:.75}));for(let i=0;i<5;i++)g.l.tuft('sedge',.10*cos(i*2.4),y,.10*sin(i*2.4),.32,.26,2)},
  spruce:(g,y)=>spruce(g,0,y-.03,0,1.36),
@@ -170,6 +174,7 @@ const fillers:Record<Filler,(g:G)=>void>={
  fern:({l,r,k})=>{k.ball(inside,0,.02,0,[.12,.09,.12],7);fern(l,r,.02,.44,26)},
  hosta:({l,r,k})=>{k.ball(inside,0,.02,0,[.12,.08,.12],7);for(let i=0;i<30;i++)l.folded('hosta',.03*sin(i*2.4),.01,.03*cos(i*2.4),i*2.4+r()*.4,1.25-1.0*i/30,.30*(.75+.4*r()),.17*(.75+.4*r()),1.3,.42,{ao:.95-.45*i/30,tint:green[floor(r()*2)],dull:-.08})},
  sedge:({l,r})=>{for(let i=0;i<15;i++)l.tuft('sedge',.09*cos(i*2.4)*(i/15+.2),-.01,.09*sin(i*2.4)*(i/15+.2),.50+.1*r(),.40+.1*r(),3,{pitch:.15,tint:green[i%2]})},
+ cushion:({k,l,r})=>{k.ball(inside,0,-.02,0,[.25,.15,.23],8);mound({k,l,r} as unknown as G,0,.29,.19,.27,false,{f:'box',s:.1,n:0,leaf:'box',ls:.105,ln:420,tint:C(.80,.86,.66)},[green[0],green[1]])},
  ivy:({k,l,r})=>{k.ball(inside,0,0,0,[.24,.10,.24],8);mound({k,l,r} as unknown as G,0,.27,.17,.27,false,{f:'ivy',s:.12,n:0,leaf:'ivy',ls:.14,ln:300},[green[0],green[1]])},
  thistle:({l,r})=>{for(let i=0;i<14;i++)l.tuft('holly',.15*cos(i*2.4)*(i/14+.2),-.01,.15*sin(i*2.4)*(i/14+.2),.34,.40*(.8+.35*r()),3)},
  agave:g=>agave(g,0,-.01,0,.38,M('glaze',0x86a497,{rough:.58,wear:.05}),18),
@@ -180,7 +185,7 @@ const fillers:Record<Filler,(g:G)=>void>={
 }
 // ---- loose ----
 // The leaf under it is the filler of the show, longer: arching ferns, straps or grass.
-const wild:Record<Filler,'fern'|'strap'|'grass'>={fern:'fern',hosta:'fern',ivy:'fern',moss:'fern',croton:'fern',strap:'strap',agave:'strap',sedge:'grass',thistle:'grass',santolina:'grass'}
+const wild:Record<Filler,'fern'|'strap'|'grass'>={cushion:'fern',fern:'fern',hosta:'fern',ivy:'fern',moss:'fern',croton:'fern',strap:'strap',agave:'strap',sedge:'grass',thistle:'grass',santolina:'grass'}
 // And what flowers over it: a lily is a star, a phlox a head, a daisy a daisy.
 const above=(f:Florist):'lily'|'phlox'|'daisy'=>/daisy|mum|cornflower|edelweiss|thrift/.test(f.low)?'daisy':/petunia|lantana|lavender|cyclamen/.test(f.low)?'lily':'phlox'
 const stalk=M('glaze',0x5d7a3c,{rough:.65,wear:0})
