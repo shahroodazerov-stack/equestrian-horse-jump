@@ -24,5 +24,5 @@ for(const p of [{site:1,seed:11},{site:4,seed:13},{site:1,seed:31},{site:2,seed:
 }
 still.sort((a,b)=>a-b);const half=still[still.length>>1],worst=still.at(-1)!
 console.log(`home ok, ${rounds} clear jump-offs, longest silence at the end ${half.toFixed(1)} s in the middle and ${worst.toFixed(1)} s at worst, ${used.size} sentences`)
-// In the jump-off of Rome one long turn leads to the last fence but one.
-assert.ok(rounds>=6&&half<8.5&&worst<11,'too quiet');assert.ok(used.size>=12)
+// In the jump-off of Rome one long turn leads to the last fence but one, and in Aachen a gallop over half the meadow.
+assert.ok(rounds>=6&&half<8.5&&worst<12.5,'too quiet');assert.ok(used.size>=12)

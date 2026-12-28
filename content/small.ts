@@ -19,10 +19,10 @@ export const drawn=(gate:number,outline:readonly Corner[],isles?:readonly Isle[]
 const hauptstadion=drawn(51,[[-61,60],[-61,-42],[-58,-51],[-53,-58.5],[-46,-64.5],[-37,-70],[-26,-75],[-14,-78],[-1,-79.2],[12,-78.6],[24,-76.2],[35,-72],[45,-65.5],[53,-57.5],[59.5,-48],[62,-41],[62,60]],
  // The pond, the leaves of box, the two long hedges before the bow.
  [[-31,-37,8.5],[-31,-28,7.5],[-31,-19,6.5],[-31,-12.5,4.5],[-30,25,8.6],[-4,-60.6,5.5],[3,-61.2,5],[9.6,-61.7,5]])
-// The International Ring of Spruce Meadows: eleven corners, the clock tower at the far end. In it four cottonwoods
+// The International Ring of Spruce Meadows: eleven corners, the horses come in under the clock tower. In it four cottonwoods
 // in two groups, the gazebo of the judges, and two old runs of split rail.
-const spruceMeadows=drawn(-22.5,[[-27,60],[-48,45],[-55.4,-17.9],[-57,-21.1],[-46.9,-84.4],[-43.9,-94.6],[-10.4,-109.6],[37.5,-109.6],[53.3,-96],[53.3,-7.2],[50,3.4],[41.6,21.5],[22.4,47.1],[11.7,60]],
- [[-24.6,-35.4,7],[-25.2,-15.2,6.8],[3.2,-25,5.2],[14.6,28.2,7],[20.4,28,7],[17.2,22.4,6]])
+const spruceMeadows=drawn(4.8,[[-37.5,60],[-53.3,46.4],[-53.3,-42.4],[-50,-53],[-41.6,-71.1],[-22.4,-96.7],[-11.7,-109.6],[27,-109.6],[48,-94.6],[55.4,-31.7],[57,-28.5],[46.9,34.8],[43.9,45],[10.4,60]],
+ [[24.6,-14.2,7],[25.2,-34.4,6.8],[-3.2,-24.6,5],[-14.6,-77.8,7],[-20.4,-77.6,7],[-17.2,-72,6]])
 // The Main Arena in Dublin with the way in beside the clock tower: two hundred metres long, all four corners round.
 // In it the bed with the flags before the box of honour, and near the gate the old bank between its hedges.
 const ballsbridge=drawn(30,[[-1,60],[-10,56.5],[-20,49.5],[-29,41],[-36,31.5],[-36,-127],[-33.5,-134],[-28,-139.5],[-10,-144.5],[5,-148],[17,-146.5],[26,-142.5],[33.5,-136],[38,-130],[40.5,-121],[40.5,30],[38.5,45],[35,60]],

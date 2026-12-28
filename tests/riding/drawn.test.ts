@@ -13,7 +13,7 @@ import {cut,shortened,shortWays} from '../../content/jumpoff'
 import {homeCourse} from '../../content/exercises'
 import {atHome} from '../../content/home'
 import {homeDash} from '../../content/home-dash'
-import {barsIn,planned} from '../../content/small'
+import {barsIn,inside,planned} from '../../content/small'
 import {sunday,sundayOf} from '../../content/sunday'
 import {goldTime} from '../../content/pace'
 import {Run} from '../../web/run'
@@ -30,7 +30,7 @@ for(const site of Object.keys(designs).map(Number).filter(drawnAt)){
   let k=0
   for(const row of d.lines){const s=stations(row);row.forEach((f,i)=>{if(i)assert.ok(Math.abs(len(jumps[k+i].p,jumps[k].p)-s[i])<1e-6&&Math.abs(s[i]-s[i-1]-(row[i-1].l??0)-(f.more??0)-whole[f.strides!-1])<1e-9)});k+=row.length}
   for(const q of [c,...shortened(c)?[cut(c)]:[]]){
-   assert.ok(q.route.every(([x,y])=>Math.abs(x)<half-3&&y<north-3&&y>-56),q.id+' leaves the ring')
+   assert.ok(q.route.every(([x,y])=>'outline' in ring&&ring.outline?inside(ring,x,-y)>2.5:Math.abs(x)<half-3&&y<north-3&&y>-56),q.id+' leaves the ring')
    assert.ok(q.route.every((p,i)=>!i||len(p,q.route[i-1])<1.1),q.id+' has a hole in the track');assert.ok(q.question)
    for(const g of q.g)if(g.k){let n=0,inside=false;for(const p of q.route){const near=len(p,g.p)<4.4;if(near&&!inside)n++;inside=near}assert.equal(n,1,q.id+' passes fence '+g.num+' once')}
    for(const x of [false,true]){const h=raised(q,130,x);assert.equal(courseAt(site,h.id),h,h.id)}

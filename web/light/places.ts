@@ -54,7 +54,7 @@ export const spots:Record<string,Spot>={
  aachen:{plate:39,turn:60,sun:[98,31],rig:day(5.6,[1.04,1,.93],1.05,1.36,.0006,{relief:1.05}),clouds:[.30,.62],mood:{fill:.46,sky:.60}},
  // Three on a Sunday in September, when the Grand Prix is ridden. The far end looks south, so the sun stands ahead on
  // the right, over the roof of the grandstand: it lights the lawn, the white stand and the cottonwoods from the side.
- calgary:{plate:26,turn:0,sun:[56,34],rig:day(5.8,[1.07,1,.91],1.02,1.40,.0004,{polar:.6}),clouds:false,mood:{fill:.46,sky:.72}},
+ calgary:{plate:26,turn:0,sun:[-124,34],rig:day(5.8,[1.07,1,.91],1.02,1.40,.0004,{polar:.6}),clouds:false,mood:{fill:.46,sky:.72}},
  // Three on the Sunday of the Horse Show in August, when the Grand Prix is ridden. The sun stands over the white cloth of
  // the Grandstand, which lays its shade on the edge of the lawn, and the whole new stand across from it is in the light.
  dublin:{plate:19,turn:-40,sun:[-74,44],rig:day(5.4,[1.05,1,.93],1.40,1.34,.0006,{relief:.9}),clouds:[.30,.66],mood:{fill:.54,sky:1.0}},
@@ -187,7 +187,7 @@ export const evenings:Record<string,Spot>={
  barcelona:{plate:32,sun:[-54,9],rig:s(4.4,[1.25,.98,.66],1.12,1.60,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.10,cool:.05,leaf:.10,sky:.80,contrast:1.16,balance:[.985,1.015,1]}},
  // Ten minutes before the sun is behind the hills in his back: the Rockies stand violet under a yellow sky, the stand on the right
  // burns, and the lawn is green gold between long bars of shade. From ahead on the left the whole start lay in the shade of the stand.
- calgary:{plate:37,sun:[-108,12],rig:s(4.6,[1.28,.97,.64],1.08,1.54,.0005,{pale:-1}),clouds:false,row:'late',mood:{open:1.10,cool:.05,sky:.76}},
+ calgary:{plate:37,sun:[72,12],rig:s(4.6,[1.28,.97,.64],1.08,1.54,.0005,{pale:-1}),clouds:false,row:'late',mood:{open:1.10,cool:.05,sky:.76}},
  // The heat is over. Rose clouds over the bridge, the glass towers lit from the side, and the red rock on the way
  // back takes the last of the sun.
  sydney:{plate:29,sun:[-72,13],rig:s(4.8,[1.27,.98,.65],1.05,1.52,.0010,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.86}},

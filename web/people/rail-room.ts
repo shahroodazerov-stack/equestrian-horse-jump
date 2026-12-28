@@ -8,8 +8,8 @@ type Stretch=readonly [from:number,to:number,near:number,far:number]
 const room:Record<number,readonly [left:readonly Stretch[],right:readonly Stretch[]]>={
  // Aachen: the frame of the stands comes to the rail where the bow begins.
  1:[[[-40.5,57,.36,2.8]],[[-39.5,57,.36,2.8]]],
- // Calgary: the seats of the grandstand begin a step behind the rail, the bank of lawn on the other side right at it.
- 2:[[[-94,-87,.72,2],[-85,-22,.72,.72],[-20,43,.72,2]],[[-92,-88.5,.72,1.9],[-9,0,.72,1.9],[17,20,.72,1.9]]],
+ // Calgary: the seats of the grandstand on the right begin a step behind the rail, the bank of lawn on the left right at it.
+ 2:[[[-69.6,-66.6,.72,1.9],[-49.6,-40.6,.72,1.9],[38.9,42.4,.72,1.9]],[[-92.6,-29.6,.72,2],[-27.6,35.4,.72,.72],[37.4,44.4,.72,2]]],
  // Dublin: hydrangeas and box behind the rail before the stands, and the walk behind them.
  3:[[[-134,23,1.96,2.2],[24,31,1.96,2]],[[-129,-119,.72,2.2],[20,56,.72,2.2]]],
  // Hickstead: the boxes stand nearer on the right.

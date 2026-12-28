@@ -83,7 +83,7 @@ export function build(c:Course,keep:readonly number[],all=groups(c)):Course|unde
  const last=route.at(-1)!,[x,y]=route.at(-2)!,m=len([x,y],last),g=[c.g[0],...gates,gate(last,[(last[0]-x)/m,(last[1]-y)/m],end.num+1)]
  // In a ring drawn after a real one the first round passes hedges and fences as close as the plan says. Those pieces are
  // good as they are, and what is new was looked at on its own.
- const real=!!floorIn(c)?.outline;if(!fits(real?out:route,c)||!once(route,g,real?1.2:small?2.7:3.6))return
+ const real=!!floorIn(c)?.outline;if(!fits(real?out:route,c)||!once(route,g,small||real?2.7:3.6))return
  const metres=length(route)
  return {...c,id:c.id+'j',mode:3,g,route,len:metres,limit:Math.ceil(metres*c.limit/c.len),question:small?choice(c,{g,route}):tip(c,gates,route)}
 }

@@ -13,7 +13,7 @@ const {hypot,max,abs}=Math
 // corners are: a wider one passes a garden that the first one meets. Six fences may go, or half
 // of a long course: with fewer left it is no course any more. The garden in a corner of the ring
 // is planted and stays, whatever is smaller than it can go.
-const wings=2.1,pots=1.7,corners=[12,17],few=6,garden=2.5
+const wings=2.1,pots=1.7,corners=[12,17],few=6,garden=2.8
 export type Emptied={course:Course,lane:Lane,gone:Gate[],stuff:Disc[]}
 const from=(g:Gate,p:P)=>{const x=p[0]-g.p[0]-g.d[0]*g.l/2,y=p[1]-g.p[1]-g.d[1]*g.l/2;return hypot(max(0,abs(x*g.d[0]+y*g.d[1])-g.l/2),max(0,abs(x*g.d[1]-y*g.d[0])-g.w/2-1.05))}
 const gap=(a:Disc,b:Disc)=>hypot(a.x-b.x,a.z-b.z)-a.r-b.r

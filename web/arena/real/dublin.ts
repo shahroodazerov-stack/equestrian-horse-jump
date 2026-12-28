@@ -223,11 +223,11 @@ function edge(s:Stage,line:Line){
  for(const z of [-22,-68]){const f0=new Face(b,-36.15,0,z,PI/2);for(const e of [-1.55,1.55])f0.box(P.white(),e-.09,e+.09,0,1.25,-.09,.09,'b');for(const v of [.25,.62,1.02])f0.box(P.white(),-1.5,1.5,v,v+.09,-.03,.03,'');for(const [a,c] of [[-1.5,0],[0,1.5]])for(const [v,w] of [[.3,1.05],[1.05,.3]])b.bar(P.white(),f0.at(a,v,0),f0.at(c,w,0),.04,.06,false)}
  // Before the new stand: black, white, magenta, and low box with yellow in it.
  side(17,-60,false,.95,.9,.78);side(-61,-116,false,.95,.9,.78);on(N(40.5,17),N(40.5,-20),[black,health,rds,black,health]);on(N(40.5,-21),N(40.5,-78),[health,health,health,rds,black,health,house],3.6);on(N(40.5,-79),N(40.5,-116),[black,feed,green,health,vets])
- for(let i=0;i<(low?5:14);i++){const z=12-i*(low?26:9.2),p=line.at(N(40.5,z),1.75);g.bed([[p[0]-.32,p[2]-2.2],[p[0]+.32,p[2]-2.2],[p[0]+.32,p[2]+2.2],[p[0]-.32,p[2]+2.2]],{leaf:'geranium',flower:'geraniums',tints:i%3?[0xe3b832,0xeac64a]:[0xd8556a,0xe9e6da],h:.55,s:.3,gap:.32})}
+ for(let i=0;i<(low?5:14);i++){const z=12-i*(low?26:9.2),p=line.at(N(40.5,z),1.75);g.bed([[p[0]-.32,p[2]-2.2],[p[0]+.32,p[2]-2.2],[p[0]+.32,p[2]+2.2],[p[0]-.32,p[2]+2.2]],{leaf:'geranium',flower:i%3?'marigolds':'petunias',tints:i%3?[0xe3b832,0xeac64a]:[0xd8556a,0xe9e6da],h:.55,s:.3,gap:.32})}
  // Before the pavilion green and gold with flowers behind, from the clock tower on dark green, white and green again.
  on(N(40.4,18),N(40.2,27),[black]);on(N(40.0,27.5),N(35.4,56),[house],2.75);const n1=line.length,b0=N(26.4,60);void n1;on(b0,N(16,60),[sales],5.1);on(N(15.5,60),N(9,60),[house],3.1);on(N(8.5,60),N(-1,60),[green],3.1);on(N(-2.5,59.5),N(-27,43),[house],2.75);on(N(-28,42),N(-35.6,31),[rds,box,feed])
  on(N(-35.8,-127),N(-10,-144),[feed,farm,health,rds]);on(N(-9,-144.4),N(18,-146),[house],2.75);on(N(19,-145.8),N(39.5,-125),[green,vets,teal,lodge,box])
- for(const [x,z,c] of [[25.6,61.8,1],[24.4,62.1,2],[34.6,61.9,1],[35.6,60.6,0],[36.6,58.4,2]] as const){g.dome(x,z,.5+.12*c,.9+.2*c,{tint:c===1?0xffffff:0xd9e2b0});g.bed([[x-.7,z-1.3],[x+.7,z-1.3],[x+.7,z-.6],[x-.7,z-.6]],{leaf:'geranium',flower:'geraniums',tints:[0xe6dfc0,0xe2b52f],h:.5,s:.3,gap:.3})}
+ for(const [x,z,c] of [[25.6,61.8,1],[24.4,62.1,2],[34.6,61.9,1],[35.6,60.6,0],[36.6,58.4,2]] as const){g.dome(x,z,.5+.12*c,.9+.2*c,{tint:c===1?0xffffff:0xd9e2b0});g.bed([[x-.7,z-1.3],[x+.7,z-1.3],[x+.7,z-.6],[x-.7,z-.6]],{leaf:'geranium',flower:['petunias','marigolds'],tints:[0xe6dfc0,0xe2b52f],h:.5,s:.3,gap:.3})}
  // High clipped hedges at the far end, beside the screen.
  g.hedge([4.5,-151.4],[8.6,-151.6],2.4,3.4);g.dome(20.8,-151.5,2.6,4.3);g.hedge([24,-149.5],[34,-143.5],1.8,2.6)
  // Ground: tarmac under the stands and behind the gate, brick before the bar.
@@ -241,7 +241,7 @@ function edge(s:Stage,line:Line){
 function lawn(s:Stage):NonNullable<Built['things']>{
  const things:NonNullable<Built['things']>=[],near=track(s.c),free=(x:number,z:number,r:number)=>near(x,z)>r,{k,end}=works(s,119,[512,512]),{b,low,print,r}=k,g=garden(s.site,low,9)
  {const x=-13,z=-42,oval=(R:number,q:number,n=low?14:26):Corner[]=>Array.from({length:n},(_,i)=>{const a=i*2*PI/n;return [x+q*cos(a)*(1+.06*sin(a*3)),z+R*sin(a)*(1+.05*cos(a*2))]})
-  const rim=oval(6.8,2.5),stone=paint('stone',0x7d6a58);rim.forEach((p,i)=>{const q=rim[(i+1)%rim.length];b.bar(stone,[p[0],.16,p[1]],[q[0],.16,q[1]],.34,.4+.06*sin(i*5),false)});g.bed(oval(6.5,2.2),{leaf:'geranium',flower:'geraniums',tints:[0x7a2436,0x5c2a3c,0xa8322e,0x6d3b52,0xc9a04a],h:.78,s:.36,gap:low?.6:.36,y:.12})
+  const rim=oval(6.8,2.5),stone=paint('stone',0x7d6a58);rim.forEach((p,i)=>{const q=rim[(i+1)%rim.length];b.bar(stone,[p[0],.16,p[1]],[q[0],.16,q[1]],.34,.4+.06*sin(i*5),false)});g.bed(oval(6.5,2.2),{leaf:'geranium',flower:['dahlias','salvia','geraniums','salvia','marigolds'],tints:[0x7a2436,0x5c2a3c,0xa8322e,0x6d3b52,0xc9a04a],h:.78,s:.36,gap:low?.6:.36,y:.12})
   for(const [u,v,R,h] of [[-4.6,.4,.7,1.15],[-2.2,-.7,.6,.95],[1.6,.6,.8,1.25],[4.2,-.4,.65,1.05],[.1,-.9,.5,.8]] as const)g.dome(x+v,z+u,R,h)
   for(const [i,t] of ['GBR','IRL','NED'].filter(drawn).entries())flying(k,t,x+.2*(i%2),0,z-3.2+i*3.2,10.8,[.86,-.5],2.3)
   // Two heads of horses, cut from oak with a chain saw: neck, jaw, ears, a mane in steps.

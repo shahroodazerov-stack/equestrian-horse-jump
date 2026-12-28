@@ -257,7 +257,7 @@ function gardens(s:Stage):NonNullable<Built['things']>{
   if(free(leaves.map(l=>[c[0]+l[0],c[1]+l[1]] as Corner),3.2)&&free([c],4))for(const [x,z,turn] of leaves){
    const e=(a:number,w:number):Corner=>{const u=2.75*a,v=1.55*w*(1-a*a)**.75;return [c[0]+x+u*cos(turn)-v*sin(turn),c[1]+z+u*sin(turn)+v*cos(turn)]},N=low?4:7
    for(const w of [-1,1])for(let i=0;i<N;i++)g.hedge(e(-1+2*i/N,w),e(-1+2*(i+1)/N,w),.44,.43,{piece:3})
-   g.bed([...Array.from({length:7},(_,i)=>e(-.86+i*.287,.74)),...Array.from({length:7},(_,i)=>e(.86-i*.287,-.74))],{leaf:'geranium',flower:'geraniums',tints:[0xc4501f,0xc4501f,0xb3202b,0xe0a02c],h:.34,s:.24,gap:.33});stand([[c[0]+x,c[1]+z]],2,.45)}}
+   g.bed([...Array.from({length:7},(_,i)=>e(-.86+i*.287,.74)),...Array.from({length:7},(_,i)=>e(.86-i*.287,-.74))],{leaf:'geranium',flower:['geraniums','geraniums','salvia','marigolds'],tints:[0xc4501f,0xc4501f,0xb3202b,0xe0a02c],h:.34,s:.24,gap:.33});stand([[c[0]+x,c[1]+z]],2,.45)}}
  // Domes of yew by the pond, two more before a short wall of brick opposite the main stand.
  for(const [x,z,q] of [[-15.6,-30.6,1.0],[-19.3,-18.4,.85]] as const)if(free([[x,z]],3)){g.dome(x,z,q,q*1.9);stand([[x,z]],q,1.7)}
  {const p:Corner[]=[[-15,45.4],[-9,45.4]];if(free([...p,[-12,45.4]],3)){for(const q of p){g.dome(q[0],q[1],1.05,1.95);stand([q],1.1,1.9)}b.slab(brickwork,-12,.55,44.6,4.4,1.1,.36,'b');b.slab(P.precast(),-12,1.13,44.6,4.6,.08,.46);b.wall(brickwork,0,[-14.2,0,44.78],[-9.8,0,44.78],0,1.1,[1,0,0]);stand([[-13.4,44.6],[-10.6,44.6]],.8,1.1)}}

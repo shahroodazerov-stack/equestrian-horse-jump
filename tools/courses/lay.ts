@@ -17,7 +17,7 @@ const {abs,max,min,hypot,PI,exp,round}=Math
 const turn=10,see=10
 const indexOf=(c:Course)=>{let k=0;return c.g.map((g,i)=>{if(!i)return 0;let best=k,least=Infinity;for(let j=k;j<c.route.length;j++){const d=len(c.route[j],g.p);if(d<least-1e-9){least=d;best=j}if(least<.01&&d>3)break}return k=best})}
 export function judge(c:Course,d:Design,p:Drawn){
- const m=measured[d.id]??free,ring=drawnFor(d.id)!,why:Record<string,number>={},add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v},wide=(d.wide??3.6)/2,foot=wide+.8
+ const m=measured[d.id]??free,ring=drawnFor(d.id)!,why:Record<string,number>={},add=(k:string,v:number)=>{if(v>0)why[k]=(why[k]??0)+v},wide=(d.wide??3.6)/2,foot=wide+.8,apart=ring.isles?4.6:3.1
  // How far each fence stands from where it stood, and how much it is turned.
  const jumps=c.g.slice(1,-1);if(m.at.length)jumps.forEach((g,i)=>{const at=m.at[i],q:P=[g.p[0]+g.d[0]*g.l/2,g.p[1]+g.d[1]*g.l/2],off=len(q,[at[0],-at[1]]);add('place',.4*max(0,off-.5)**2+.4*off);const a=Math.atan2(g.d[0],g.d[1])*180/PI,t=abs(((a-at[2])%360+540)%360-180);add('angle',.02*max(0,t-4)**2)})
  const route=c.route,step=.45,at=indexOf(c)
@@ -30,7 +30,7 @@ export function judge(c:Course,d:Design,p:Drawn){
   for(const s of [-1,1]){const e:P=[g.p[0]+s*(foot-.05)*g.d[1],g.p[1]-s*(foot-.05)*g.d[0]];add('wing',60*max(0,.12-inside(ring,e[0],-e[1])))}
   for(let k=0;k<route.length;k++){
    if(abs(k-own)<reach)continue
-   const x=route[k][0]-g.p[0],y=route[k][1]-g.p[1],u=max(0,abs(x*g.d[1]-y*g.d[0])-foot),w=x*g.d[0]+y*g.d[1],v=max(0,-w,w-g.l);add('blocked',22*step*max(0,1.45-hypot(u,v),3.1-hypot(x,y)))
+   const x=route[k][0]-g.p[0],y=route[k][1]-g.p[1],u=max(0,abs(x*g.d[1]-y*g.d[0])-foot),w=x*g.d[0]+y*g.d[1],v=max(0,-w,w-g.l);add('blocked',22*step*max(0,1.45-hypot(u,v),apart-hypot(x,y)))
   }
  })
  d.lines.forEach((row,i)=>{if(!i)return;const [r]=p.turns[i];if(row[0].bend)add('sharp',6*max(0,12-r));else{add('tight',14*max(0,turn-r)**1.4);const [a,b]=p.room![i];add('late',4*max(0,(row[0].part?see+1.5:see)-b)+3*max(0,4.4-a))}})

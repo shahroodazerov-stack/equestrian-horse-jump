@@ -74,7 +74,7 @@ function flowers(s:Stage){
  const g=garden(s.site,s.low,41),{l}=g,mix=[0xe9e6ea,0x6d2a86,0xb05bb0,0x8a3aa0,0xf0edf0].map(c=>new T.Color(c))
  for(let i=0,n=s.low?70:230;i<n;i++){const z=39.4-91*(i+.5)/n;if(abs(abs(z+6)-15.2)<1.2)continue;const t=lot([i,1,2],7),x=-70.78;l.tuft('geranium',x+.03,2.55,z,.46,.36,2,{ao:.85});l.dome('geraniums',[x+.12,2.60+.07*t,z],[.22,.20,.22],s.low?3:6,.14,{from:-.25,bloom:true,tints:[mix[floor((.5+.5*sin(i*.21)+t*.5)*2.6)%5]],shade:.6})}
  // Marigolds round the foot of the arch, box along the path on the bank, white bowls by the way in.
- const G=floorOf(s.c).gate;for(const e of [-1,1])g.bed([[G+e*2.6,62.3],[G+e*4.4,62.0],[G+e*4.6,63.6],[G+e*2.7,64.0]] as Corner[],{leaf:'geranium',flower:'geraniums',tints:[0xd9541e,0xe07a22,0xc93d1c],h:.42,s:.36})
+ const G=floorOf(s.c).gate;for(const e of [-1,1])g.bed([[G+e*2.6,62.3],[G+e*4.4,62.0],[G+e*4.6,63.6],[G+e*2.7,64.0]] as Corner[],{leaf:'geranium',flower:'marigolds',tints:[0xd9541e,0xe07a22,0xc93d1c],h:.42,s:.36})
  return g
 }
 // ---- what stands on the grass for the Grand Prix, where the plan of the builders has it: two groups of shrubs that one turns
@@ -83,7 +83,7 @@ function dress(s:Stage):NonNullable<Built['things']>{
  const things:NonNullable<Built['things']>=[],near=track(s.c),{k,end}=works(s,331,[64,64]),{b,low}=k,g=garden(s.site,low,47)
  for(const [i,[x,z]] of ([[37.7,-8.8],[20,-34.7]] as Corner[]).entries()){if(near(x,z)<4.2)continue
   for(let j=0;j<(low?5:9);j++){const t=lot([i,j,5],3),a=j*2.4+i,q=.22+.44*Math.sqrt(j)*(.8+.4*t),d=.42+.30*t;g.dome(x+q*cos(a),z+q*sin(a),d,j<3?1.5+.5*t:.7+.5*t,{tint:j%4===3?0xd8c89a:undefined})}
-  g.bed(Array.from({length:9},(_,j):Corner=>{const a=j*2*PI/9,q=1.75+.22*sin(j*2.7+i);return [x+q*cos(a),z+q*sin(a)]}),{leaf:'geranium',flower:'geraniums',tints:i?[0xf0edf0,0xd9541e]:[0xd9541e,0xe9c03a],h:.42,s:.36})
+  g.bed(Array.from({length:9},(_,j):Corner=>{const a=j*2*PI/9,q=1.75+.22*sin(j*2.7+i);return [x+q*cos(a),z+q*sin(a)]}),{leaf:'geranium',flower:i?['petunias','geraniums']:['geraniums','marigolds'],tints:i?[0xf0edf0,0xd9541e]:[0xd9541e,0xe9c03a],h:.42,s:.36})
   things.push({x,z,r:1.9,h:2})}
  const [x,z]=[5.1,19.6];if(near(x,z)>4.4){const f=new Face(b,x,0,z,-.18),wood=[0x6e5640,0x7a604a,0x655039].map(c=>paint('timber',c)),hw=1.3,D=1.9,v=1.72,W=wood[0]
   for(const [q,l,deep] of [[f,hw,0],[f.turned(hw,0,-D/2,PI/2),D/2,0],[f.turned(-hw,0,-D/2,-PI/2),D/2,0],[f.turned(0,0,-D,PI),hw,0]] as const){void deep;q.boards(W,-l,l,.08,v,0,low?.5:.17);for(const e of [-1,1])q.box(wood[2],e*l-.07,e*l+.07,0,v,-.02,.06,'b')}

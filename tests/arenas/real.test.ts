@@ -14,8 +14,10 @@ const only=process.argv[2]?.split(',').map(Number),{max,min}=Math
 for(const site of stops.keys()){
  const f=floorAt(site);if(!f.outline)continue
  for(const c of coursesAt(site)){
-  for(const p of c.route)assert(roomAt(f,p[0],-p[1])>.8,`${c.id} leads through something at ${p.map(v=>v.toFixed(1))}`)
-  for(const g of c.g)assert(roomAt(f,g.p[0],-g.p[1])>2,`${c.id}: fence ${g.num} stands in something`)
+  // Whoever built the course over the water of the ring jumps it: that one is no obstacle then.
+  const over={...f,isles:f.isles?.filter(([x,z])=>!c.g.some(g=>g.k===2&&Math.hypot(g.p[0]-x,-g.p[1]-z)<6.5))}
+  for(const p of c.route)assert(roomAt(over,p[0],-p[1])>.8,`${c.id} leads through something at ${p.map(v=>v.toFixed(1))}`)
+  for(const g of c.g)assert(roomAt(over,g.p[0],-g.p[1])>2,`${c.id}: fence ${g.num} stands in something`)
  }
 }
 let n=0

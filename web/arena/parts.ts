@@ -106,7 +106,7 @@ export function begin(m:Making,open:Open,seed:number){
  k.b.dry=m.side<4
  return {root,k,end(){
   const frame=group(root);k.b.into(frame);settle(frame,{open})
-  glazing(m.sc as T.Scene,k.rooms as T.Group,m.night,false,'Lounge windows');glazing(m.sc as T.Scene,k.glass as T.Group,m.night,false,'Wind screens',true)
+  glazing(m.air??m.sc as T.Scene,k.rooms as T.Group,m.night,false,'Lounge windows');glazing(m.air??m.sc as T.Scene,k.glass as T.Group,m.night,false,'Wind screens',true)
   root.remove(k.glass,k.rooms);seats(root,list,m.low);k.print.into(root)
   return root
  }}
