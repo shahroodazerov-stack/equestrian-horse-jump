@@ -4,7 +4,7 @@
 export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]>={
  'arena/craft':[512,512,27,0,1,'9143b5482468b91a'],
  'arena/craft-n':[512,512,27,0,0,'86a8e9c22e9a6364'],
- 'arena/greens':[2048,5120,0,1,1,'bf59177e96e1bdf5'],
+ 'arena/greens':[2048,5120,0,1,1,'a7b53791e826c1b5'],
  'country/bark':[1024,1024,0,1,1,'d4510c6d5650081e'],
  'country/bark-n':[1024,1024,0,1,0,'0053d82d3d7a7f46'],
  'country/birch':[1024,1024,0,1,1,'662f96d611ddb109'],
@@ -81,6 +81,8 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'footing/trail-n':[1024,1024,0,1,0,'1482b891c1b1397f'],
  'footing/turf':[2048,2048,0,1,1,'a5479a6a320f7431'],
  'footing/turf-n':[1024,1024,0,1,0,'b50b6945fa949cce'],
+ 'gear/sheet':[2048,2048,0,0,1,'a3f44959fc6601b4'],
+ 'gear/sheet-n':[2048,2048,0,0,0,'530da226b66171fa'],
  'horse/form':[1536,1536,0,1,0,'99824f77fe839567'],
  'horse/pigment':[2048,2048,0,1,0,'2aa5c7481a42822e'],
  'horse/relief':[2048,2048,0,1,0,'d8fc1dd492180bd0'],
