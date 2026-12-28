@@ -73,11 +73,16 @@ export const onTurf={open:1.08,curve:.7,black:.1,fill:1.15}
 // films of real shows sand has a lightness of 62 to 80 and a lawn of 44 to 49, and right beside it the darkest tenth
 // of the picture lies at 4 to 20. A meter that lay lower (.21) gave the shade, and sand and grass like before a storm.
 export const inDaylight={aim:[.31,.77] as [number,number],fill:.5,toe:2.3,contrast:1,curve:1.5,black:1.2,white:.92}
+// And under lamps in a hall. Out of doors half of a night is black sky, and that stays black. Photographs of rings in Geneva and Stuttgart have their darkest tenth at 13 to 17 of 255 and the brightest
+// hundredth at 234 to 248: the stands are dark but one sees into them, and rails and sand are white. Ours stood at 4 and
+// at 198, with the iris a third of a stop too far shut.
+export const underLamps={aim:[.55,.85] as [number,number],toe:1.9,white:.88}
 // A roof of glass, a wood and a grey sky have the same day. After dark the lamps have rows of their own.
 const byDay=(c:Course,name:MoodName)=>!c.night&&!c.circuit?.floodlights&&!['blue','lamps','final','barn'].includes(name)
+const roofed=(c:Course)=>['hall','glass'].includes(stops[c.circuit?.site??0].scene)
 // The row of this ride, with what is different at its place.
 export function moodFor(c:Course):Mood|undefined{
- const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...name==='blue'||name==='lamps'||name==='final'?{toe:2.8}:name==='late'?{toe:2.1}:{},...own},{rain,wet}=conditionsOf(c)
+ const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...(name==='lamps'||name==='final')&&roofed(c)?{...underLamps,aim:[...underLamps.aim]}:name==='blue'||name==='lamps'||name==='final'?{toe:2.8}:name==='late'?{toe:2.1}:{},...own},{rain,wet}=conditionsOf(c)
  // The meter takes a green ring for dusk and opens by more than a stop, so that grass in the
  // sun lay as pale as straw. A man at a camera looks at the white rails and stops down a little.
  if(mood&&(c.mode===0||c.mode===3)&&c.circuit&&!c.circuit.sand&&!c.home&&!c.land&&!c.night){mood.open*=onTurf.open;mood.punch=[mood.punch[0]*onTurf.curve,mood.punch[1]*onTurf.black];mood.fill+=onTurf.fill}
