@@ -26,7 +26,7 @@ export type Tent={
  // Front, the end at +u, back, the end at -u.
  sides?:readonly [Side,Side,Side,Side],
  // The triangle over an end: closed cloth, or panes. And what is written there: [end, text, height, colour, face].
- gable?:readonly [('white'|'glass'|'open')?,('white'|'glass'|'open')?],sign?:{end:1|-1,text:string,h:number,wide:number,face:string,ink:string}[],
+ gable?:readonly [('white'|'glass'|'open')?,('white'|'glass'|'open')?],sign?:{end:1|-1,text:string,h:number,wide:number,face:string,ink:string,up?:number,draw?:(c:CanvasRenderingContext2D,w:number,h:number)=>void}[],
  // tones: cloths of different age, one picked for every bay and slope of the roof. tied: a pair of white curtains at every post of the front.
  roof?:number,tones?:readonly number[],tied?:boolean,under?:boolean,over?:number,blocks?:boolean,doors?:number,rail?:number
 }
@@ -103,7 +103,7 @@ export function pavilion(k:Works,p:Tent){
   for(let j=0;j<(arch?N:2);j++){const c=arch?N:2,q0=-1+2*j/c,q1=-1+2*(j+1)/c;b.bar(white(),g.at(W*q0*edge,hp(q0)-.02-(abs(q0)===1?over*p.rise/W:0),over),g.at(W*q1*edge,hp(q1)-.02-(abs(q1)===1?over*p.rise/W:0),over),.05,.09,false)}
  }
  for(const q of p.sign??[]){
-  const g=q.end>0?right:left,px=min(1024,round(q.wide*90)),py=round(px*q.h/q.wide),pic=k.cloth.face('tent'+q.text+q.face,px,py,words(q.text,'#efefeb',q.ink,q.face,.7)),v=E+p.rise*(arch?.34:.30)
+  const g=q.end>0?right:left,px=min(1024,round(q.wide*90)),py=round(px*q.h/q.wide),pic=k.cloth.face('tent'+q.text+q.face,px,py,q.draw??words(q.text,'#efefeb',q.ink,q.face,.7)),v=E+p.rise*(q.up??(arch?.34:.30))
   k.cloth.quad(g.at(-q.wide/2,v-q.h/2,.012),g.at(q.wide/2,v-q.h/2,.012),g.at(q.wide/2,v+q.h/2,.012),g.at(-q.wide/2,v+q.h/2,.012),pic)
  }
  // The floor on its feet, with a skirt that hides them.

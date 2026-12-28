@@ -90,12 +90,12 @@ export const terrace=.45,house={wall:-48.6,porch:-44.9,wing:-47.1,z0:16.9,z1:44.
 export function clubhouse(k:Works,g:Garden,dine:Dine,night:boolean){
  const {b,low}=k,H=house,Y=terrace,W=white(),N=trim(),R=new Tiled(k),F=new Face(b,0,Y,0,PI/2),u=(z:number)=>-z,fascia=paint('timber',0x2b2f45),under=paint('timber',0x5a4433)
  // The fronts of the wings stand half under the sheets, so they are laid in fields. At night the light there comes from the straw lamps.
- const front=(z0:number,z1:number,h:number)=>{const m=round((z1-z0)/2.3),v=[-.4,1,2.4,h];for(let i=0;i<m;i++)for(let j=0;j<3;j++){const z=z0+(z1-z0)*i/m,e=z+(z1-z0)/m;if(night&&z>awning.z0-1&&z<awning.z1)b.hue=[1.02,.74,.44];F.sheet(W,u(e),v[j],u(z),v[j+1],H.wing);b.hue=undefined}}
+ const front=(z0:number,z1:number,h:number)=>{const m=round((z1-z0)/2.3),v=[-.4,1,2.4,h];for(let i=0;i<m;i++)for(let j=0;j<3;j++){const z=z0+(z1-z0)*i/m,e=z+(z1-z0)/m;if(night&&z>awning.z0-1&&z<awning.z1)b.hue=[1,.83,.66];F.sheet(W,u(e),v[j],u(z),v[j+1],H.wing);b.hue=undefined}}
  // The body, its two wings before it, and the floor of the porch one step above the garden.
  F.box(W,u(H.south),u(H.north),-.4,3.4,H.back,H.wall,'bt');for(const [z0,z1,h] of [[H.north,H.z0-.2,3.8],[H.z1+.4,H.south,4.4]] as const){F.box(W,u(z1),u(z0),-.4,h,H.wall,H.wing,'bkf');front(z0,z1,h);F.box(N,u(z1)-.02,u(z0)+.02,-.4,.55,H.wall,H.wing+.03,'bk');F.box(N,u(z1)-.02,u(z0)+.02,h-.22,h,H.wall,H.wing+.04,'bk')}
  F.box(paint('stone',0x9d8a78),u(H.z1),u(H.z0),-.4,.26,H.wall,H.porch+.75,'b');F.box(paint('brick',0x8d4d38),u(H.z1),u(H.z0),.26,.28,H.wall,H.porch+.75,'b')
  // The room behind the pillars lies in shade: cream walls with a navy foot, tall doors, whatever hangs there.
- F.sheet(paint('render',night?0xcf9f62:0xcfc3a9),u(H.z1),.28,u(H.z0),3.4,H.wall+.03);F.box(N,u(H.z1),u(H.z0),.28,.92,H.wall,H.wall+.05,'k');for(let i=0,z=H.z0+2.2;z<H.z1-1.5;z+=4.05,i++){const q=new Face(b,H.wall+.05,Y,z,PI/2);if(i%3===1)sash(k,q,0,1.1,1.5,1.5);else door(k,q,0,1.7,2.4,.28)}
+ F.sheet(paint('render',night?0xcfb192:0xcfc3a9),u(H.z1),.28,u(H.z0),3.4,H.wall+.03);F.box(N,u(H.z1),u(H.z0),.28,.92,H.wall,H.wall+.05,'k');for(let i=0,z=H.z0+2.2;z<H.z1-1.5;z+=4.05,i++){const q=new Face(b,H.wall+.05,Y,z,PI/2);if(i%3===1)sash(k,q,0,1.1,1.5,1.5);else door(k,q,0,1.7,2.4,.28)}
  // ---- square pillars with a navy band under their heads, a planted pot at the foot of each ----
  const n=6,P=paint('render',0xf0eee6);for(let i=0;i<=n;i++){const z=H.z0+.7+(H.z1-H.z0-1.3)*i/n,q=new Face(b,H.porch,Y,z,PI/2);q.box(P,-.27,.27,.2,2.76,-.27,.27,'bt');q.box(N,-.31,.31,2.42,2.50,-.31,.31,'');q.box(P,-.33,.33,2.66,2.80,-.33,.33,'');lantern(k,q,0,1.62,.27)
   if(i<n){const c=[H.porch+1.15+.2*lot(i,5),z+.75+.3*lot(i,6)] as const,m=paint('render',0xdedbd0);b.turn(m,c[0],c[1],[[.17,Y],[.28,Y+.5],[.25,Y+.5],[.24,Y+.44],[0,Y+.44]],low?5:4,[0,1,0],undefined,PI/4,PI/4+2*PI);g.row([c[0]-.08,c[1]-.1],[c[0]+.08,c[1]+.1],{leaf:i%3?'fern':'croton',h:.8+.4*lot(i,8),wide:.2,thick:12,y:Y+.44,cards:6})}}
@@ -134,12 +134,15 @@ const slope=(x:number)=>awning.low+(awning.front-x)*(awning.high-awning.low)/(aw
 export function sheets(k:Works,dine:Dine,night:boolean){
  const {b,low}=k,A=awning,Y=terrace,M=paint('steel',navy),C=paint('canvas',0xe4e3dc),D=paint('canvas',0xcfd0cb),rope=paint('timber',0x6f675a),n=10,L=A.z1-A.z0,Z=(t:number)=>A.z0+L*t
  // Between two frames the sheet hangs through, and it is never pulled equally tight. Every length has been washed as often as it has.
- const lay=(z0:number,z1:number,x0:number,x1:number,y0:number,y1:number,w:number)=>{for(let i=0;i<w;i++){const a=z0+(z1-z0)*i/w,c=z0+(z1-z0)*(i+1)/w,d=low?0:.09+.10*lot(i,w,round(x0)),g=.90+.13*lot(i,w,3),P=(o:number)=>(t:number,v:number):P3=>[x0+(x1-x0)*v,y0+(y1-y0)*v-d*sin(PI*t)*(.30+.70*sin(PI*v))-(low?0:.05*sin(PI*t)*(1-v)**4+.014*sin(t*19+v*5+i))-o,c+(a-c)*t]
+ const lay=(z0:number,z1:number,x0:number,x1:number,y0:number,y1:number,w:number)=>{for(let i=0;i<w;i++){const a=z0+(z1-z0)*i/w,c=z0+(z1-z0)*(i+1)/w,d=low?0:.09+.10*lot(i,w,round(x0)),g=(.90+.13*lot(i,w,3))*(night?.72:1),P=(o:number)=>(t:number,v:number):P3=>[x0+(x1-x0)*v,y0+(y1-y0)*v-d*sin(PI*t)*(.30+.70*sin(PI*v))-(low?0:.05*sin(PI*t)*(1-v)**4+.014*sin(t*19+v*5+i))-o,c+(a-c)*t]
    b.hue=[g,g*(.985+.02*lot(i,w,4)),g*(.95+.05*lot(i,w,5))];membrane(b,C,P(0),low?1:6,low?1:5,false);membrane(b,D,(t,v)=>P(.012)(t,1-v),low?1:6,low?1:5,false);b.hue=undefined
    // Two lengths are laced to each other over the frame, with rope through eyelets.
    if(i&&!low){const at=(v:number,o:number):P3=>[x0+(x1-x0)*v,y0+(y1-y0)*v+.03,a+o];b.pipe(rope,[at(0,0),at(.5,.01),at(1,0)],.013,4);for(let q=0;q<12;q++)b.bar(rope,at((q+.2)/12,-.06),at((q+.7)/12,.06),.012,.012,false)}}
   for(const z of [z0,z1])b.pipe(M,[[x0,y0+.02,z],[x1,y1+.02,z]],.035,low?4:6)}
  lay(A.z0,A.z1,A.front,A.mid,A.low,A.high,n);lay(A.z0,A.z1,A.mid+.7,A.mid-1.5,A.high+.24,A.high+.72,n);for(const [z0,z1,w] of [[A.z0,16.4,3],[34.6,A.z1,3]] as const)lay(z0,z1,A.mid-1.5,-47,A.high+.72,z0<20?6.3:6.7,w)
+ // From the back row one more goes down to the tiles of the porch, so that nobody sits in the drip. From the sand it is the strip over the old tiles,
+ // and at night the blue tubes on the beam shine up into it.
+ lay(16.4,A.z1,A.mid-.1,-44.1,A.high-.14,4.14,7)
  for(let i=0;i<=n;i++){const z=Z(i/n);for(const [x,y] of [[A.front+.12,A.low-.02],[A.mid,A.high+.03]] as const)b.bar(M,[x,Y,z],[x,y,z],.09,.09,false);b.bar(M,[A.front+.12,A.low-.10,z],[A.mid,A.high-.10,z],.07,.10,false);b.bar(M,[A.mid,A.high-.5,z],[A.mid-1.5,A.high+.62,z],.05,.05,false)
   // Braces lean out of the back row to the ground, as they always did.
   if(i%2===0)b.bar(M,[A.mid,3.7,z],[A.front-.5,Y+.05,z+4.0],.05,.05,false)}
