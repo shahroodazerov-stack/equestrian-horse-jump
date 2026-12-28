@@ -3,6 +3,7 @@
 import * as T from 'three'
 import type {Course} from '../../../content/courses'
 import {floorOf,inside} from '../../../content/small'
+import {fern as houseFern} from '../fence-plants'
 import type {Design} from '../fence-style'
 import {planOf} from '../ring-plan'
 import {Craft,M,painted,type Mat,type P2} from '../fences-craft'
@@ -11,7 +12,7 @@ import {figure} from '../numbers'
 import {ringLot} from '../planters-lot'
 import {Leaves} from '../planters-leaves'
 import {plate,print,type Forms} from './forms'
-import type {Gear,Piece} from './gear'
+import type {Gear,Piece} from './show-fences'
 
 const drawn:Record<number,Forms>={8:palexpoForms}
 
@@ -72,23 +73,19 @@ function tray(k:Craft,w:number,deep:number){
  k.box(b,0,.012,z,2*x,.024,deep,{b:0});k.raw(M('glaze',0x2f86ee,{rough:.10,wear:0}),[-x+.05,.034,z+deep/2-.05,x-.05,.034,z+deep/2-.05,x-.05,.034,z-deep/2+.05,-x+.05,.034,z-deep/2+.05],[0,1,0,0,1,0,0,1,0,0,1,0],[0,1,2,0,2,3])
  for(const s of [-1,1]){k.box(b,0,.03,z+s*(deep/2-.025),2*x,.06,.05);k.box(b,s*(x-.025),.03,z,.05,.06,deep-.1)}
 }
-// House ferns in black pots, as the florist lends them out by the hundred: from the middle the young fronds stand
-// up, the old ones hang over the rim down to the sand, and two pots grow into each other.
-const leaf=[new T.Color(.54,.49,.45),new T.Color(.34,.35,.35),new T.Color(.72,.61,.46),new T.Color(.44,.43,.43)],shady=leaf.map(c=>c.clone().multiplyScalar(.62)),milk=[new T.Color(1.32,1.31,1.27),new T.Color(1.26,1.27,1.18)]
+// House ferns in black pots, as the florist lends them out by the hundred. Two pots grow into each other, and nobody
+// sees the pot: the old fronds hang over its rim down to the sand.
+const leaf=[new T.Color(.54,.49,.45),new T.Color(.34,.35,.35),new T.Color(.72,.61,.46),new T.Color(.44,.43,.43)],milk=[new T.Color(1.32,1.31,1.27),new T.Color(1.26,1.27,1.18)]
 function fern(k:Craft,l:Leaves,x:number,z:number,s:number){
- const r=l.r,n=Math.round((l.low?30:112)*(.88+.24*r())),lean=.10*(r()-.5),yaw0=r()*6.3
- for(let i=0;i<n;i++){
-  const t=(i+.5)/n,a=yaw0+i*2.39996+r()*.7,rise=1.44-1.10*t**.9+.30*(r()-.5)+lean*sin(a),len=(.37+.13*r()+.10*t)*s,q=.015+.085*t
-  l.pinnate(x+q*sin(a),.155*s-.05*t,z+q*cos(a),len,(.082+.022*r())*s*(l.low?1.35:1),a,rise,(.55+1.15*t)*(.75+.55*r()),{tint:l.low?shady[(r()*4)|0]:leaf[(r()*4)|0],ao:min(1,1.02-.30*t+.12*(r()-.5)),sway:.12})
- }
- k.turn(M('clay',0x1a1b1c,{rough:.62}),[[.105*s,0],[.135*s,.17*s],[.128*s,.185*s],[.09*s,.16*s]],x,0,z,{n:l.low?6:10})
+ const r=l.r;houseFern(l,r,.13*s,(.46+.08*r())*s,l.low?36:150,x,z)
+ k.turn(M('clay',0x1a1b1c,{rough:.62}),[[.105*s,0],[.135*s,.13*s],[.128*s,.145*s],[.09*s,.12*s]],x,0,z,{n:l.low?6:10})
 }
 // White hydrangeas in one pot: a cushion of heads that touch, a few dark leaves between them.
 function cushion(l:Leaves,x:number,z:number,s:number,h=.40){
  const r=l.r,n=l.low?5:9,w=r()*6.3
  for(let i=0;i<n;i++){
   const a=i*2.39996+w,q=(i?.052*Math.sqrt(i)+.022:0)*s*(.92+.2*r()),R=(.078+.020*r())*s,y=(h+.115)*s-q*q*2.6+.022*(r()-.5),N:[number,number,number]=[cos(a)*q*5.2,1,sin(a)*q*5.2]
-  l.low?l.knob('hydrangeas',x+q*cos(a),y,z+q*sin(a),R*1.1,N,{tint:milk[i&1],sway:.06}):l.mophead(x+q*cos(a),y,z+q*sin(a),R,N,milk,.34+.24*r(),{sway:.06,full:1})
+  l.low?l.knob('hydrangeas',x+q*cos(a),y,z+q*sin(a),R*1.1,N,{tint:milk[i&1],sway:.06}):l.mophead(x+q*cos(a),y,z+q*sin(a),R,N,milk,.34+.24*r(),{sway:.06})
  }
  for(let i=0,m=l.low?4:11;i<m;i++){const a=i*2.4+w,q=(.13+.07*r())*s;l.card('bigleaf',x+q*cos(a),(h-.06+.06*r())*s,z+q*sin(a),.15*s,.15*s,{yaw:PI/2-a,pitch:.5+.5*r(),tint:leaf[1],ao:.62,sway:.1})}
 }

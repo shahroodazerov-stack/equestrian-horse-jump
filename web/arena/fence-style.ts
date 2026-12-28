@@ -6,7 +6,7 @@ import {risingHere,risingPoles} from '../../content/home-fence'
 import {giantOf} from './fence-giants'
 import {identities,identity} from './identity'
 import {gears} from './real/gears'
-import {hangs,pieceOf,type Gear,type Piece} from './real/gear'
+import {hangs,pieceOf,type Gear,type Piece} from './real/show-fences'
 
 // What a course designer has on his lorry. Two fences in a row are never of one kind, and a
 // course of twelve has at least seven. The number is the one behind the dash in a name.

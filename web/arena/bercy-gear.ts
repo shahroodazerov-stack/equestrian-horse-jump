@@ -1,7 +1,7 @@
 // The fences in Bercy, one after the other as they stood on 2 December 2026: black panels with the red mark, panels
 // with red arches, red ones, a dark red wall, a wall of letters, a plain white fence over blue water. The names of
 // firms are left out. In their place stands the name of the hall, of the show or of the town.
-import type {Gear,Tone} from './real/gear'
+import type {Gear,Tone} from './real/show-fences'
 const red=0xd8301e,black=0x17181a,white=0xf6f4ee
 const row=(...c:number[]):Tone=>a=>c[a]
 const checked=row(white,black,white,black,white,black,white,black,white),rings=row(white,red,white,red,white,red,white,red,white),dark=row(black,red,black,red,black,red,black,red,black),mixed=row(white,black,white,white,red,white,white,black,white),wine=row(red,red,white,red,red,red,white,red,red),plain:Tone=()=>white

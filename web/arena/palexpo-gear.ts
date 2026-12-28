@@ -2,7 +2,7 @@
 // towers of a castle with a gate between them, marble columns with gilded horses, black panels, a tree trunk to each
 // side, red figures for the hundred years of the show. The names of firms are left out: the show and its hall stand
 // in their place. What each looks like is drawn in palexpo-forms.ts.
-import type {Gear,Tone} from './real/gear'
+import type {Gear,Tone} from './real/show-fences'
 const row=(...c:number[]):Tone=>a=>c[a],twice=(a:number,b:number)=>row(a,b,a,b,a,b,a,b,a)
 const green=0x0b5a3a,gold=0xf2c417,white=0xf5f4ef,black=0x191a1c,brown=0x4a3024,red=0xc8201d,lake=0x35b3c6,violet=0x5a3b8c
 const arch=row(gold,green,green,gold,green,gold,green,green,gold),bee=row(gold,gold,green,gold,gold,gold,green,gold,gold)
