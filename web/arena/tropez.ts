@@ -13,7 +13,7 @@ import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crane,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import {sails} from './real/sails'
 import {scaffoldStand} from './real/truss'
-import {flat,slabs,under,yard,type Lid} from './real/yard'
+import {atHome,flat,slabs,under,yard,type Lid} from './real/yard'
 import type {Stage} from './real/stage'
 import {lamp} from '../bulbs'
 import type {P3} from './body'
@@ -209,7 +209,8 @@ function atWork(k:Work,s:Stage,G:Put[]){
  // The quad with the harrow and what the men of the ground have put down behind the tent of the riders.
  G.push({kind:'quad',x:-22.3,z:74.6,yaw:2.7},{kind:'barrow',x:-23.8,z:71.8,yaw:.7},{kind:'broom',x:-23.4,z:70.4,yaw:1.1},{kind:'golf',x:21.8,z:75.4,yaw:-1.3},{kind:'cone',x:-9.4,z:77.8,yaw:1},{kind:'cone',x:-16.9,z:77.9,yaw:2})
 }
-function* whole(s:Stage){
+function* whole(asked:Stage){
+ const s=atHome(asked,28)
  const lids:Lid[]=[{x:23,z:14.6,w:11.4,d:91,y:3.4},{x:4,z:68.6,w:49,d:15,y:3.5},{x:-7.9,z:-21,w:8.6,d:10.2,y:3.3},{x:11,z:-21,w:8.7,d:10.2,y:3.3},...blocks.map(q=>({x:-23.4,z:(q.z0+q.z1)/2,w:6.8,d:q.z0-q.z1-.6,y:4.9,through:.12}))],open=under(lids)
  const base=yard(s,1,open);ground(base.k);walk(base.k);base.end();fanPalms(s,fans);yield
  for(const i of [0,1,2]){const y=yard(s,2+i,open);stand(y.k,s,i);y.end();yield}

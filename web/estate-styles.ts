@@ -20,6 +20,8 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  thickets?:{box:readonly [number,number,number,number],gap:number,steep:number,over?:number,spires?:number}[],
  // How high a crown may reach above zero at a place, for walls that in fact stand free over the wood at their foot.
  crown?:(x:number,z:number)=>number|undefined,
+ // The survey has a point every fifteen metres and turns a wall of rock into a slope: what the ground really is there.
+ carve?:(x:number,z:number,y:number)=>number,
  keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number,at?:number})[],town?:(b:Building,far:boolean)=>Building|Building[]|undefined,built?:Building[],mark?:(m:Mark)=>Mark|undefined,quay?:number,
  // A town of its own architecture, see web/skyline/city.ts. The water shows it.
  city?:CityPlan}

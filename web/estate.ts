@@ -352,14 +352,14 @@ const cliffs=`{
 // In parts, see view/parts.ts.
 export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:number,night:boolean,low:boolean,evening=false,white=1){
  const found=places.get(name);if(!found||!sheets)return
- const {data:d}=found,root=new T.Group();root.name='Show ground';sc.add(root);spare=low
+ const {data:d}=found,lie=region.carve?(x:number,z:number)=>region.carve!(x,z,height(d,x,z)):(x:number,z:number)=>height(d,x,z),root=new T.Group();root.name='Show ground';sc.add(root);spare=low
  const cover=plain(found.cover),shade=plain(found.shade),sheet=sheets,axis=sun.clone().normalize()
  {
   // One grid for the lie of the land, drawn out at its edge to meet the haze.
   const n=d.water.i.length&&!low?2*d.grid-1:d.grid,N=n+2,p:number[]=[],i:number[]=[]
   const at=(k:number)=>k===0?-1700:k===N-1?1700:-d.half+(k-1)*2*d.half/(n-1)
   const shore=beach(found.shade,d.half,region.quay),slope=region.surf?30:7
-  for(let j=0;j<N;j++)for(let k=0;k<N;k++){const x=at(k),z=at(j);let y=height(d,clip(x,-d.half,d.half),clip(z,-d.half,d.half))-.07
+  for(let j=0;j<N;j++)for(let k=0;k<N;k++){const x=at(k),z=at(j);let y=lie(clip(x,-d.half,d.half),clip(z,-d.half,d.half))-.07
    // Behind the last ridge the ground drops away. The horizon stands there.
    if(!j||!k||j===N-1||k===N-1)y=Math.min(y,1.4)
    // Fall away to the water, and pass under it a little before its edge.
@@ -422,41 +422,41 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
  const water=d.water.i.length?sea(sc,root,d,shade,region,murk,axis,night,city?.dry?undefined:city):undefined
  yield
  // Trees where the map has them. Performance keeps the nearer half.
- const plan:Plant[]=[],r=rand(977),t=d.trees,count=t.length/5,low_=(x:number,z:number,y:number,h:number)=>Math.min(h,(region.crown?.(x,z)??1e4)-y)
+ const plan:Plant[]=[],r=rand(977),t=d.trees,count=t.length/5,low_=(x:number,z:number,y:number,h:number)=>Math.min(h,Math.max(1.3+.13*h,(region.crown?.(x,z)??1e4)-y))
  const shore=d.water.i.length?beach(found.shade,d.half,region.quay):()=>-999,pave=channel(found.cover,d.half,0)
- const fair=region.fair===null?undefined:yield* villageInParts(sc,root,d,region.fair??{trim:0x2c4a6b},{height:(x,z)=>height(d,x,z),wet:shore,paved:pave,inside:within},{sun:axis,night,evening,low,white})
+ const fair=region.fair===null?undefined:yield* villageInParts(sc,root,d,region.fair??{trim:0x2c4a6b},{height:(x,z)=>lie(x,z),wet:shore,paved:pave,inside:within},{sun:axis,night,evening,low,white})
  yield
  // No tree grows through a grandstand.
  const [c0,c1,c2,c3]=fair?.clear??[0,0,0,0],free=(x:number,z:number)=>keep(x,z,0)&&!(fair&&x>-46-c1&&x<46+c3&&z>-61-c0&&z<61+c2)&&!fair?.taken.some(([a,b,c,e])=>x>a&&x<b&&z>c&&z<e)
  // The broad trees stay below the crowns of the pines beside the ring.
  const under=(x:number,z:number)=>region.fair?.under&&Math.hypot(x,z)<230?region.fair.under:1
  for(let i=0;i<count;i++){
-  const [x,y,z,H_,k]=t.slice(5*i,5*i+5),h=low_(x,z,y,H_);if(low&&Math.hypot(x,z)>260&&i%2||!free(x,z)||h<1.3)continue
+  const [x,y0,z,H_,k]=t.slice(5*i,5*i+5),y=region.carve?region.carve(x,z,y0):y0,h=low_(x,z,y,H_);if(low&&Math.hypot(x,z)>260&&i%2||!free(x,z)||h<1.3)continue
   plan.push({kind:k===3?'scrub':k===1||k===6?'pine':k===2?'palm' as Plant['kind']:k===5?'cypress':region.spires&&r()<region.spires?'cypress':'olive',x,y:y-.12,z,w:(k===1||k===6?h:h*under(x,z))*(k===1?.24:k===2?.3:k===3?.62:k===5?.21:k===6?region.woods==='pinede'?1.12:.92:.40)*(.85+.35*r()),h:k===1||k===6?h:h*under(x,z),yaw:r()*6.283,tint:.72+r()*.5})
   // Shrubs and saplings gather round the foot of the older trees.
   if(!low&&k<2&&Math.hypot(x,z)<210)for(let n=r()<.62?1+Math.floor(r()*2.6):0;n>0;n--){
-   const a=r()*6.283,d=1+r()*2.6,X=x+d*Math.cos(a),Z=z+d*Math.sin(a),H=.6+1.7*r()*r()+.2*r();if(pave(X,Z)<.3&&shore(X,Z)<-3&&free(X,Z))plan.push({kind:'scrub',x:X,y:height(found.data,X,Z)-.15,z:Z,w:H*(.55+.3*r()),h:H,yaw:r()*6.283,tint:.62+r()*.5})
+   const a=r()*6.283,d=1+r()*2.6,X=x+d*Math.cos(a),Z=z+d*Math.sin(a),H=.6+1.7*r()*r()+.2*r();if(pave(X,Z)<.3&&shore(X,Z)<-3&&free(X,Z))plan.push({kind:'scrub',x:X,y:lie(X,Z)-.15,z:Z,w:H*(.55+.3*r()),h:H,yaw:r()*6.283,tint:.62+r()*.5})
   }
  }
  for(const row of region.fair?.rows??[])for(const side of row.sides){
   const l=(side%2?60:45)+row.off*.8,e=(side%2?45:60)+row.off
   for(let u=-l+row.gap*r()*.5;u<=l;u+=row.gap*(.82+.36*r())){
    const o=e+(r()-.5)*row.gap*.42,x=side%2?(side===1?-o:o):u,z=side%2?u:side?o:-o,h=row.h*(.82+.34*r())
-   if(free(x,z)&&shore(x,z)<-4&&pave(x,z)<.7&&!near.some(b=>within(b.p,x,z)))plan.push({kind:row.kind,x,y:height(d,x,z)-.12,z,w:h*(row.kind==='pine'?.34:row.kind==='cypress'?.2:row.kind==='palm'?.3:.42),h,yaw:r()*6.283,tint:.74+r()*.42})
+   if(free(x,z)&&shore(x,z)<-4&&pave(x,z)<.7&&!near.some(b=>within(b.p,x,z)))plan.push({kind:row.kind,x,y:lie(x,z)-.12,z,w:h*(row.kind==='pine'?.34:row.kind==='cypress'?.2:row.kind==='palm'?.3:.42),h,yaw:r()*6.283,tint:.74+r()*.42})
   }
  }
  // What sows itself where it is too steep to build or to mow: closed macchia, low at the edge, with a tree every few steps.
  for(const g of region.thickets??[]){
   const taken=near.filter(b=>{const x=b.p.filter((_,i)=>!(i%2)),z=b.p.filter((_,i)=>i%2);return Math.min(...x)<g.box[2]&&Math.max(...x)>g.box[0]&&Math.min(...z)<g.box[3]&&Math.max(...z)>g.box[1]}),gap=g.gap*(low?1.5:1)
   for(let u=g.box[0];u<g.box[2];u+=gap)for(let v=g.box[1];v<g.box[3];v+=gap){
-   const x=u+gap*r()*1.1,z=v+gap*r()*1.1,y=height(d,x,z),fall=Math.hypot(height(d,x+3,z)-y,height(d,x,z+3)-y)/3
+   const x=u+gap*r()*1.1,z=v+gap*r()*1.1,y=lie(x,z),fall=Math.hypot(lie(x+3,z)-y,lie(x,z+3)-y)/3
    if(fall<g.steep*(.8+.5*r())||fall>1.2||y<(g.over??2)||pave(x,z)>.3&&fall<.38||shore(x,z)>-4||!free(x,z)||taken.some(b=>within(b.p,x,z)))continue
    const k=r(),h=low_(x,z,y,k<.34?1.6+2.6*r():4.2+5.2*r()),bush=k<.34||h<3.6,spire=k>=.44&&k<.44+(g.spires??.06);if(h<1)continue
    plan.push({kind:bush?'scrub':k<.44?'pine':spire?'cypress':'olive',x,y:y-.4,z,w:h*(bush?1.1:k<.44?.8:spire?.24:.66+.3*r()),h:spire?h*1.3:h,yaw:r()*6.283,tint:.62+r()*.5})
   }
  }
- for(const p of region.plants??[])if(!low||p.kind!=='scrub')plan.push({...p,y:p.at??height(d,p.x,p.z)+(p.up??0)-.12})
- if(d.marks?.some(m=>m.k==='rock'))theRock(root,sheet,low,night||evening,murk,plan,(x,z)=>height(d,x,z))
+ for(const p of region.plants??[])if(!low||p.kind!=='scrub')plan.push({...p,y:p.at??lie(p.x,p.z)+(p.up??0)-.12})
+ if(d.marks?.some(m=>m.k==='rock'))theRock(root,sheet,low,night||evening,murk,plan,(x,z)=>lie(x,z))
  const stir=landmarks(root,region.mark?(d.marks??[]).flatMap(m=>region.mark!(m)??[]):d.marks??[],{sun:axis,murk},sheet,low,night||evening)
  if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half,region.quay),low,region.parasols,region.hut_??0)
  const wave=forest(root as unknown as T.Scene,plan,region.woods,false,{name:'Trees'})

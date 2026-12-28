@@ -19,7 +19,7 @@ import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
 import type {Stage} from './real/stage'
 import {flags,scaffoldStand,type Pole} from './real/truss'
-import {aside,slabs,under,yard,type Lid} from './real/yard'
+import {atHome,aside,slabs,under,yard,type Lid} from './real/yard'
 import {boardsAt} from './sponsors'
 import {mound,turfed} from './sward'
 import {paint} from './surfaces'
@@ -180,7 +180,8 @@ function atWork(k:Work,s:Stage,G:Put[]){
  for(const [x,z] of [[-19.4,-104.4],[10.6,-95.6],[27.6,-90.8]] as const){const p=at(x,z,-.7,.1);G.push({kind:'speaker',x:p[0],z:p[1],yaw:p[2]})}tap(G,-37.4,-47.6,1.0);cable(k,[[34.4,5.6],[35.1,9],[35.2,20],[35.2,36.4]],{y:.02,r:.012,seed:5})
  G.push({kind:'ambulance',x:41.0,z:44.4,yaw:-PI/2+.06},{kind:'golf',x:40.4,z:-17.0,yaw:-1.9},{kind:'quad',x:-33.4,z:51.4,yaw:2.3},{kind:'barrow',x:-35.2,z:-26.2,yaw:.5},{kind:'cone',x:38.0,z:41.4,yaw:1},{kind:'cone',x:38.1,z:46.6,yaw:2})
 }
-function* whole(s:Stage){
+function* whole(asked:Stage){
+ const s=atHome(asked,30)
  const lids:Lid[]=[{x:43.3,z:12,w:15.6,d:51.6,y:5},{x:43.4,z:-44,w:7,d:20.6,y:4.6},{x:42.8,z:59,w:6.4,d:20.4,y:3.4},{x:-27,z:-110.4,w:23,d:6,y:3},{x:-2.6,z:-105,w:29.4,d:9,y:3.2},{x:18.4,z:-97.4,w:14,d:6.4,y:3}],open=under(lids),f=s.floor
  const base=yard(s,351,open);ground(base.k);base.end();hedges(s);fanPalms(s,palms);yield
  const big=yard(s,352,open);whiteHall(big.k);big.end();yield
