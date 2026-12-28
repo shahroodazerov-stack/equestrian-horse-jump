@@ -255,7 +255,9 @@ ${crowdLight}${paleHeads}${crewShirt}${trousersGL}
     vec2 p0=clamp(head?on_+shift_.xy:on_,.004,.996),p1=clamp(head?on_+shift_.zw:on_,.004,.996),cell=${seated?'CELL':`claps_>.5?vec2(${onFeet.cell.join()}):CELL`},dx=dFdx(on_)*cell,dy=dFdy(on_)*cell;dx.y=-dx.y;dy.y=-dy.y;
     vec2 u0=(head?head_.xy:body_.xy)+p0*cell,u1=(head?head_.zw:body_.zw)+p1*cell;u0.y=1.-u0.y;u1.y=1.-u1.y;float w_=head?swap.w:swap.x;
  ${seated?'   vec4 c0=textureGrad(people,u0,dx,dy),c1=textureGrad(people,u1,dx,dy);':'   vec4 c0,c1;if(claps_>.5){c0=textureGrad(clapping,u0,dx,dy);c1=textureGrad(clapping,u1,dx,dy);}else{c0=textureGrad(people,u0,dx,dy);c1=textureGrad(people,u1,dx,dy);}'}
-    float solid=mix(c0.a,c1.a,w_);
+    // Far away, or drawn small, a texel holds a shoulder and the air beside it. Without this the public of a stand across the
+    // ring thinned out until only the seats were left.
+    vec2 big_=vec2(textureSize(people,0)),bx_=dx*big_,by_=dy*big_;float solid=mix(c0.a,c1.a,w_)*(1.+.20*clamp(.5*log2(max(max(dot(bx_,bx_),dot(by_,by_)),1e-6))-.5,0.,4.));
     float edge=clamp((solid-.5)/max(fwidth(solid),.08)+.5,0.,1.);if(edge<.5)discard;
     float t0=(1.-w_)*(c0.a+1e-3),t1=w_*(c1.a+1e-3);float share=t1/(t0+t1);
     vec3 r_=${seated?'':'claps_>.5?mix(textureGrad(clapping_,u0,dx,dy).rga,textureGrad(clapping_,u1,dx,dy).rga,share):'}mix(textureGrad(relief_,u0,dx,dy).rga,textureGrad(relief_,u1,dx,dy).rga,share);r_.z=smoothstep(.54,.80,r_.z);

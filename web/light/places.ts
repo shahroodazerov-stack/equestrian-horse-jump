@@ -127,10 +127,10 @@ export const spots:Record<string,Spot>={
  wellington:{plate:14,turn:-80,sun:[69,55],rig:day(5.9,[1.045,1,.935],1.35,1.46,.0008,{relief:.9,polar:0,milk:.35}),clouds:false,sand:[.67,.62,.68],mood:{most:.90,bed:[1.25,1.1,1.15],nook:.75,film:[.55,.88,.034,.87],contrast:1.08,blue:170,open:1.02}},
  // Half past three on a Saturday in April, when most of the photographs were taken: the sun is still high over the town, every
  // fence stands on a short hard shadow, the sand of crushed shell is nearly white and the water turquoise to where the bank ends.
- miami:{plate:49,turn:-30,sand:[.61,.745,.95],sun:[-131,53],rig:day(6.1,[1.035,1,.95],1.15,1.34,.0004,{relief:1,polar:0,milk:.05}),clouds:false,mood:{most:.90,nook:.75,film:[.55,.88,.034,.87],contrast:1.06,blue:178,bed:[1.25,1.1,1.15]}},
+ miami:{plate:49,turn:-30,sand:[.61,.745,.95],sun:[-131,53],rig:day(6.1,[1.035,1,.95],1.15,1.34,.0004,{relief:1,polar:0,milk:.05}),clouds:false,mood:{most:.90,nook:.85,film:[.45,.90,.040,.87],contrast:1.06,blue:178,bed:[1.25,1.1,1.15]}},
  // One o'clock in September on the harbour: the sun is high behind the long tent and lays its shadow along the rail, streaks
  // of ice cloud stand over the harbour, the towers have one bright side. The sand is crushed stone, warm and pale like oats.
- newyork:{plate:15,turn:0,sun:[131,49],rig:day(5.8,[1.05,1,.93],2.3,1.25,.0004,{relief:1.0,polar:1,milk:.22}),clouds:false,sand:[.73,.695,.70],mood:{most:.90,nook:.75,film:[.55,.88,.034,.87],contrast:1.06,blue:170,bed:[1.25,1.1,1.15],canopy:[1.5,1.05,1.5,.010],sap:[.66,.62,.66]}},
+ newyork:{plate:15,turn:0,sun:[131,49],rig:day(5.8,[1.05,1,.93],2.3,1.25,.0004,{relief:1.0,polar:1,milk:.12}),clouds:false,sand:[.70,.68,.725],mood:{most:.90,nook:.88,film:[.40,.90,.042,.87],contrast:1.06,blue:166,bed:[1.25,1.1,1.15],canopy:[1.5,1.05,1.5,.010],sap:[.66,.62,.66]}},
  // Three o'clock on a Saturday in April, 2,250 m up and at the end of the dry months: white clouds stand in a sky pale with dust, the sun
  // comes over the red roofs, on the backs of those who stand there and full on the tents of the guests. The grass is watered and bright.
  mexico:{plate:1,turn:0,sun:[-108,64],rig:day(5.7,[1.05,1,.93],2.2,1.33,.0008,{polar:-.15,relief:1.05,milk:.28,even:.5,round:1.15}),clouds:false,mood:{most:.90,nook:.6,film:[.95,.66,.004,.87],contrast:1.10,open:.95,blue:182,bed:[1.25,1.1,1.15],canopy:[1.9,1.9,2.2,.012],sap:[.88,.88,.72]}},
@@ -216,7 +216,7 @@ export const evenings:Record<string,Spot>={
  falsterbo:{plate:38,sun:[70,9],rig:s(4.4,[1.27,.98,.64],1.22,1.58,.0004,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.12,cool:.04,sky:.92,contrast:1.16,balance:[.985,1.02,.995],canopy:[1.3,.55,1.5,.003],sap:[1.06,1,1.6]}},
  // The last class of the day in April, an hour and a half before sunset: the sky is still blue, the sun stands behind the hotels, and the
  // edge of their shadow runs down the middle of the ring from one end to the other.
- miami:{plate:49,turn:-20,sun:[-102,15.4],rig:s(5.0,[1.12,1,.86],1.95,1.56,.0002,{mist:.20}),clouds:false,row:'late',sand:[.73,.735,.78],mood:{fill:1,contrast:1.05,blue:300,bed:[1.25,1.1,1.15]}},
+ miami:{plate:49,turn:-20,sun:[-102,15.4],rig:s(5.0,[1.12,1,.86],1.95,1.56,.0002,{mist:.20,milk:.12}),clouds:false,row:'late',sand:[.73,.735,.78],mood:{fill:1,contrast:1.05,blue:236,bed:[1.25,1.1,1.15]}},
  // Five in the afternoon in April. The sun stands behind the red roofs and the gums, and their shadow has reached the first fences.
  mexico:{plate:26,turn:0,sun:[-95,25],rig:s(5.1,[1.11,1,.84],.85,1.46,.0004),clouds:false,row:'late',mood:{bed:[1.25,1.1,1.15],canopy:[1.4,1.15,1.5,.010],sap:[.88,.82,.72]}}
 }

@@ -82,10 +82,12 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
   k.print.quad([a[0]+x,a[1]-h,a[2]+y],[c[0]+x,c[1]-h,c[2]+y],[c[0]+x,c[1],c[2]+y],[a[0]+x,a[1],a[2]+y],pic);k.print.quad([c[0],c[1]-h,c[2]],[a[0],a[1]-h,a[2]],[a[0],a[1],a[2]],[c[0],c[1],c[2]],pic)}}
  for(let i=0;i<p.tiers;i++){const a=o0-.08-i*T,c=i===p.tiers-1?-p.deep+.2:a-T;deck(k,f,{u0:-L+.02,u1:L-.02,o0:c,o1:a,h:h(i),wall:0x23293a,floor:0x6d6459});
   if(i&&!low)b.pipe(paint('steel',0x24272b),[f.at(-L+.2,h(i)+.9,a+.04),f.at(L-.2,h(i)+.9,a+.04)],.022,4)
-  const full=p.full?.[i]??[.92,.84,.7,.5,.4][i]??.4,gap=(low?2:1)*3.55;for(let j=0,u=-L+2+1.4*(i%2);u<L-1.6;j++,u+=gap){const q=f.at(u+.5*lot(j,i,p.z),0,a-T*.52+.2*lot(i,j));if(i<p.tiers-1||lot(j,3,p.x)<.6)dine(q[0],q[2],h(i),5,full)}}
+  const full=p.full?.[i]??[.97,.95,.9,.84,.7][i]??.7,gap=(low?2:1)*2.95;for(let j=0,u=-L+2+1.4*(i%2);u<L-1.6;j++,u+=gap){const q=f.at(u+.4*lot(j,i,p.z),0,a-T*.55+.2*lot(i,j));if(i<p.tiers-1||lot(j,3,p.x)<.75)dine(q[0],q[2],h(i),6,full)}
+  // Between the parties some are always on their feet, with a glass or a telephone in the hand, and look over the heads before them.
+  for(let j=0;i&&!low&&j<long/2.4;j++)if(lot(floor(j/3),i,p.x+7)<.6){const q=f.at(-L+1+2.4*(j+.8*lot(j,i,91)),0,c+.42+.2*lot(j,i,92));k.person(q[0],h(i),q[2],false,p.yaw+(lot(j,i,93)-.5)*1.1,'loge')}}
  // They stand at the back with a glass in the hand, and lean on the rail in front.
  const top=h(p.tiers-1);for(let i=0;i<long/(low?4:1.25);i++){const q=f.at(-L+1+(long-2)*lot(i,61,p.x),0,-p.deep+.7+1.4*lot(i,62));k.person(q[0],top,q[2],false,p.yaw+(lot(i,63)-.5)*2.2)}
- for(let i=0;i<long/(low?6:2.1);i++){const q=f.at(-L+.6+(long-1.2)*lot(i,71,p.z),0,o0-.42);k.person(q[0],h(0),q[2],false,p.yaw+(lot(i,73)-.5)*.8)}
+ for(let i=0;i<long/(low?6:.74);i++){if(!low&&lot(floor(i/6),72,p.z)>.62)continue;const q=f.at(-L+.6+(low?(long-1.2)*lot(i,71,p.z):.74*i+.3*lot(i,71)),0,o0-.40-.12*lot(i,74));k.person(q[0],h(0),q[2],false,p.yaw+(lot(i,73)-.5)*.8,'loge')}
  // Behind them dark cloth from the floor to the roof, with the doors of the kitchen in it.
  const Q=new Face(b,...(f.at(0,0,-p.deep+.2) as [number,number,number]),p.yaw);Q.sheet(paint('canvas',0x1f2228),-L,.02,L,p.back-.05,.01,'v');const O=new Face(b,...(f.at(0,0,-p.deep-.02) as [number,number,number]),p.yaw+PI);for(let i=0;i<n;i++)O.sheet(rear[i%3],-L+i*bay,.02,-L+(i+1)*bay,p.back-.03,.02,'v')
  // The ends: a rail in front, then cloth that is laced to the last frame.

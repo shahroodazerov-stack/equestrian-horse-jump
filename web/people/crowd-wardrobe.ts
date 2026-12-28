@@ -68,7 +68,7 @@ const dresses:Record<string,Dress>={
 // Four real shows as their photographs have them, counted seat by seat: white shirts first, then black and navy, light blue, a few pastels, and
 // hardly a pattern. `gulls` is the beach rail in Miami, `campo` the stands of Campo Marte, where every fourth wears a pale straw hat.
 Object.assign(dresses,{
- harbor:{most:[navy,chalk,sky,chalk,denim,powder,chalk,ink],some:[chalk,powder,blush,linen,sky,petal,steel,stone],rare:[red,coral,tomato,royal,teal],share:[.52,.42,.06],white:.42,calm:.5},
+ harbor:{most:[navy,chalk,sky,chalk,denim,powder,chalk,ink],some:[chalk,powder,blush,linen,sky,petal,steel,stone],rare:[red,coral,tomato,royal,teal],share:[.52,.42,.06],white:.42,calm:.57},
  gulls:{most:[chalk,powder,chalk,linen,chalk,denim,chalk,sky,navy],some:[ink,sky,blush,aqua,chalk,royal,peach,tomato],rare:[coral,fuchsia,teal,lemon,red,royal,orange,azalea],share:[.46,.36,.18],white:.38,calm:.6},
  campo:{most:[chalk,ink,navy,chalk,white,powder,denim,coal],some:[ink,blush,sky,cream,olive,chalk,wine,coal],rare:[bottle,red,fuchsia,teal],share:[.60,.36,.04],white:.42,calm:.6},
  palm:{most:[navy,chalk,denim,ink,sky,chalk,coal,powder],some:[chalk,linen,blush,stone,steel,aqua,ash],rare:[coral,royal,red,pistachio],share:[.56,.40,.04],white:.30,calm:.55},
