@@ -6,28 +6,28 @@
 // Four locks go side by side. What no moment changes about a place is worked out once (Place), so
 // a picture costs sums and hardly any wave.
 #pragma once
-#include "clearance.h"
+#include "anim/clearance.h"
 namespace eq::anim{
 struct LocksShape{int count,joints,fine,lines;};   // locks, joints of each, steps of a line, lines
 // How each place of a lock was given: 30 numbers and 3 steps, one place after the other.
 constexpr int each=30;
 struct LocksIn{
  // c, s of the six waves that run through the hair at this moment.
- float wave[12];
- float airS,airC,sideS,sideC;                       // two slow ones that move whole locks
- float open,gale,fans,bursts,soaked,damp,wet,held,puffs,frays,trails,step,keeps,air0,air1,stirs,wind;
- float sx,sy,dockZ,back,rise;                       // where the hair begins, and how far the dock has moved
- float hock[4];                                     // x y of the left one, then of the right one
- float sits[17];                                    // how far back the quarters reach, every 5 cm from .85 m on
+ f32 wave[12];
+ f32 airS,airC,sideS,sideC;                       // two slow ones that move whole locks
+ f32 open,gale,fans,bursts,soaked,damp,wet,held,puffs,frays,trails,step,keeps,air0,air1,stirs,wind;
+ f32 sx,sy,dockZ,back,rise;                       // where the hair begins, and how far the dock has moved
+ f32 hock[4];                                     // x y of the left one, then of the right one
+ f32 sits[17];                                    // how far back the quarters reach, every 5 cm from .85 m on
  Bar bar[bars];
- int32_t ropes,whole;                               // whether the lines come from ropes; whether all corners are wanted
+ i32 ropes,whole;                               // whether the lines come from ropes; whether all corners are wanted
 };
 struct Locks{
  LocksShape shape;int blocks;
- float*given;int32_t*steps;float*lock;              // as the page wrote them: each*count*(joints), 3*count*joints, 6*count
+ f32*given;i32*steps;f32*lock;              // as the page wrote them: each*count*(joints), 3*count*joints, 6*count
  F4*place;I4*at;F4*own;                             // the same in lanes
- float*spun,*middle,*cross;                         // the lines, their middle, and nine numbers for the cut through each step
- float*position,*normal,*flow,*curves,*ends;        // what comes out
+ f32*spun,*middle,*cross;                         // the lines, their middle, and nine numbers for the cut through each step
+ f32*position,*normal,*flow,*curves,*ends;        // what comes out
  F4*x,*y,*z,*slid;
  LocksIn in;
 };

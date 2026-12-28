@@ -10,35 +10,35 @@
 //
 // Both work on lists of corners that the page makes once for each coat.
 #pragma once
-#include "../base/space.h"
+#include "anim/wide.h"
 namespace eq::anim{
 // A corner as it was made: place, slope (x y z, 127 is one) and up to four bones.
-struct Corner{float p[3];int8_t n[4];uint8_t bone[4];uint8_t pull[4];};
-struct Net{static constexpr int cols=72,rows=26,cells=cols*rows;static constexpr float axis=.03f,round=2.2f,low=-.12f,high=.075f,air=.0065f,most=.05f,step=2*round/(cols-1),up=(high-low)/(rows-1);};
+struct Corner{f32 p[3];i8 n[4];u8 bone[4];u8 pull[4];};
+struct Net{static constexpr int cols=72,rows=26,cells=cols*rows;static constexpr f32 axis=.03f,round=2.2f,low=-.12f,high=.075f,air=.0065f,most=.05f,step=2*round/(cols-1),up=(high-low)/(rows-1);};
 struct Skirts{
  int coat,legs,clothFaces,legFaces;
  Corner*corner;                    // first those of the coat, then those of the breeches
- int32_t*to;float*loose;           // where each corner of the coat lies in the whole suit, and how freely it moves
- int32_t*cloth,*leg;               // triangles: of the coat, of the breeches (counted from their first)
- float*net;                        // column, row and distance of every corner
+ i32*to;f32*loose;           // where each corner of the coat lies in the whole suit, and how freely it moves
+ i32*cloth,*leg;               // triangles: of the coat, of the breeches (counted from their first)
+ f32*net;                        // column, row and distance of every corner
  int had;
 };
 // A joint whose places are evened, as web/costume/raised.ts measures it.
 struct Sleeve{
  int places,free,corners,faces,parts;
- Corner*at;float*much;int32_t*first;int32_t*bone;float*part;float*away;int32_t*face;
- int32_t*corner,*place;int8_t*sign;int8_t*look; // the corners that are written, their place, which way they look and their own slope
- float*now,*up,*by;
+ Corner*at;f32*much;i32*first;i32*bone;f32*part;f32*away;i32*face;
+ i32*corner,*place;i8*sign;i8*look; // the corners that are written, their place, which way they look and their own slope
+ f32*now,*up,*by;
 };
 struct Coat{
- int count,bones;float*at;int8_t*up;     // the places and slopes of the whole suit, as they are uploaded
+ int count,bones;f32*at;i8*up;     // the places and slopes of the whole suit, as they are uploaded
  Frame*bone;                             // where the bones are, sixteen numbers each on the way in
- float*in;
+ f32*in;
 };
 Coat*coatMake(int count,int bones);
 Skirts*skirtsMake(int coat,int legs,int clothFaces,int legFaces);
 Sleeve*sleeveMake(int places,int free,int corners,int faces,int parts);
 // The highest lift in metres, less than nothing if there is and was none and nothing has been written.
-float skirtsLay(Coat&,Skirts&,const Frame&pelvis);
-void sleeveLay(Coat&,Sleeve&,float much);
+f32 skirtsLay(Coat&,Skirts&,const Frame&pelvis);
+void sleeveLay(Coat&,Sleeve&,f32 much);
 }
