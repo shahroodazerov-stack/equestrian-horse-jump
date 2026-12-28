@@ -2,7 +2,7 @@
 // Pure geometry on the course and what is planted in the ring, so every ring can be tried
 // without a picture. Points on the ground are (u, v) as in a course, z of the world is -v.
 import type {Course,P} from '../../../content/courses'
-import {entryOf} from '../../arena/entry'
+import {entryOf,signTall} from '../../arena/entry'
 import {free,open} from '../../show/ground'
 import {beside,eyeAt,parade,type Side,type Stand} from '../../show/honour/place'
 import {sight as over,type Eye} from '../../show/replay/shots'
@@ -29,13 +29,13 @@ function poles(list:P[],a:At,b:At){
 // The outer one of each pair is a board with a word on it (web/arena/ring-line.ts), up to a metre and a
 // half wide with the frame round it, and nobody looks through that. No lens stands in one, and none has
 // one between itself and the pair: how many metres are free beside it, or above it.
-const broad=1,high=2.2
-export const boards=(c:Course):P[]=>posts(c).filter((_,i)=>i%2===1)
+const broad=1
+export const boards=(c:Course)=>posts(c).filter((_,i)=>i%2===1).map(([u,v]):[number,number,number]=>[u,v,signTall(c.circuit?.site)??2.2])
 // A board of the start or the finish that stands closer to the lens than this fills the picture.
 const NEAR=1.25
-export function clears(list:readonly P[],a:At,b:At){
+export function clears(list:readonly (readonly [number,number,number])[],a:At,b:At){
  const x=b[0]-a[0],z=b[2]-a[2],long=x*x+z*z||1;let out=9
- for(const [u,v] of list){const t=max(0,min(1,((u-a[0])*x-(v+a[2])*z)/long)),side=hypot(a[0]+x*t-u,a[2]+z*t+v)-broad;out=min(out,t?max(side,a[1]+(b[1]-a[1])*t-high):side)}
+ for(const [u,v,high] of list){const t=max(0,min(1,((u-a[0])*x-(v+a[2])*z)/long)),side=hypot(a[0]+x*t-u,a[2]+z*t+v)-broad;out=min(out,t?max(side,a[1]+(b[1]-a[1])*t-high):side)}
  return out
 }
 type Found={at:At,room:number}
@@ -92,7 +92,7 @@ export function setOf(c:Course,side:Side):Set{
   const f=best(c,list(mid,[1,3,-1,5,-3,7,-5,9,-8,11],[17,14.5,20,12,23,10,26,8,6.5],[1.5,2.0,2.8,3.8,5,7],(a,l,u)=>.12*abs(a-1.5)+.12*abs(l-17)+.7*(u-1.5)),seen),all=cost+30*max(0,.35-f.room)
   if(all<least){least=all;walk=way;tripod=f}if(all<1)break
  }
- const last=best(c,[1.2,0,-1.2,2.4,-2.4,3.8,-3.8].flatMap(x=>[42,39,45,36].flatMap(z=>[1.55,2.1,2.8].map((u):[At,number]=>[[out.from[0]+x,u,z],.4*abs(x-1.2)+.25*abs(z-42)+(u-1.55)]))),[on(out,0),on(out,8),on(out,14)],.2)
+ const last=best(c,[1.2,0,-1.2,2.4,-2.4,3.8,-3.8,5.6,-5.6,7.4].flatMap(x=>[42,39,45,36,48,33].flatMap(z=>[1.55,2.1,2.8].map((u):[At,number]=>[[out.from[0]+x,u,z],.4*abs(x-1.2)+.25*abs(z-42)+(u-1.55)]))),[on(out,0),on(out,8),on(out,14)],.2)
  return {side,slot,walk,out,eyes:{alone:alone.at,face:face.at,saddle:saddle.at,rug:rug.at,walk:tripod.at,beside:tripod.at,gate:last.at},rooms:{alone:alone.room,face:face.room,saddle:saddle.room,rug:rug.room,walk:tripod.room,beside:9,gate:last.room}}
 }
 // `horse` is where the middle of him is, `yaw` where he looks, `t` from 0 to 1 in the shot.

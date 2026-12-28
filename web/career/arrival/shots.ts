@@ -4,7 +4,7 @@
 import {stops} from '../../../content/circuit'
 import type {Course,P} from '../../../content/courses'
 import {floorOf,inside} from '../../../content/small'
-import {entryOf} from '../../arena/entry'
+import {entryOf,signTall} from '../../arena/entry'
 import {crane} from '../../crane'
 import {heightOn} from '../../wild-relief'
 import {free,open} from '../../show/ground'
@@ -72,9 +72,9 @@ export function placeLens(c:Course,turn:number):Lens{
 const spot=(c:Course,from:P,yaw:number,far:number,a:number,up:number):At=>{const b=yaw+a,x=from[0]+far*sin(b),v=from[1]+far*cos(b);return [x,ground(c,x,-v)+up,-v]}
 // The boards of start and finish are no fences, so `sight` knows nothing of them. Metres
 // by which a line of sight goes past the nearest one, below nought behind it.
-const board=1.2,tallest=2.8
+const board=1.2
 export function signs(c:Course,from:At,to:At){
- let room=9
+ const tallest=signTall(c.circuit?.site)??2.8;let room=9
  for(const g of c.g)if(!g.k)for(const s of [1,-1]){
   const [x,,z]=on(g,0,s*(g.w/2+1.7),0),dx=to[0]-from[0],dz=to[2]-from[2],u=max(0,min(1,((x-from[0])*dx+(z-from[2])*dz)/(dx*dx+dz*dz||1)))
   room=min(room,max(hypot(from[0]+dx*u-x,from[2]+dz*u-z)-board,from[1]+(to[1]-from[1])*u-tallest))

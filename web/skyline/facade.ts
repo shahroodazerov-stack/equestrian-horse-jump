@@ -60,7 +60,7 @@ const vertex=`
  void main(){vAt=at_;vDye=vec4(dye.rgb*dye.rgb/65025.,dye.a/51.);vKind=vec2(kind.x,mod(kind.y,16.));vP=(modelMatrix*vec4(position,1.)).xyz;int own=int(kind.y/16.);if(own>0)vP+=carried(own-1,time);vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`
 const fragment=`
  varying vec4 vAt,vDye;varying vec3 vP,vN;flat varying vec2 vKind;
- uniform highp sampler2D rows,shadow;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,lamps,time,damp,casts,dusk;uniform vec3 sun,key,gild,air,ax,ay;uniform vec4 frame;
+ uniform highp sampler2D rows,shadow;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,lamps,time,damp,casts,dusk,tone_;uniform vec3 sun,key,gild,air,ax,ay;uniform vec4 frame;
  #define KEY (key*gild)
  ${dice}${heavens}${halo}${veil}
  float cover(float a,float b,float lo,float hi){return max(0.,min(b,hi)-max(a,lo));}
@@ -226,7 +226,7 @@ const fragment=`
    col+=glass*(room*.3183*(E*open_+A*.8+flood*.4)+F*(mirror+glint));
    shine=inner*lamps*mix(vec3(1.30,.72,.28),vec3(1.),night);
   }
-  gl_FragColor=vec4(veiled(col+shine,vP,dist+k7.z,eye),1.);
+  gl_FragColor=vec4(veiled(col*tone_+shine,vP,dist+k7.z,eye),1.);
   #include <colorspace_fragment>
  }`
 // The uniforms of sky and air are those of the dome itself, so that the city follows the weather.
@@ -235,13 +235,13 @@ export function borrowed(l:Light,k?:Kit){
  const haze=Math.abs(fog?.density??0)%1
  return {defines:{...(sky?.plate?{SKY:''}:{}),...(l.low?{LOW:''}:{})} as Record<string,string>,uniforms:{plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},
   key:l.night?{value:new T.Vector3()}:hills?.key??{value:new T.Vector3(3,3,3)},fill:l.night?{value:.012}:hills?.fill??{value:1},air:{value:fog?.color??new T.Color(.6,.7,.8)},
-  night:{value:l.night?1:0},from_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(0,4)??[0,0,0,0])))},by_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(4)??[0,0,0,1])))},lamps:{value:l.night?1:l.evening?.6:.22},damp:{value:(1+Math.min(7,Math.max(0,haze-.0005)*2600))*(l.evening?.9:1)},time:{value:0},sun:{value:l.sun},
+  night:{value:l.night?1:0},from_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(0,4)??[0,0,0,0])))},by_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(4)??[0,0,0,1])))},lamps:{value:l.night?1:l.evening?.6:.22},damp:{value:(1+Math.min(7,Math.max(0,haze-.0005)*2600))*(l.evening?.9:1)*(k?.clear??1)},time:{value:0},sun:{value:l.sun},
    // Late in the day the light that reaches the towers has come through all the air of the river: gold on one side, blue on the other.
    gild:{value:l.evening?new T.Vector3(1.62,1.02,.50):new T.Vector3(1.40,1.27,1.07)},dusk:{value:l.evening?1:0}}}
 }
 export type Shadow={map:T.Texture,ax:T.Vector3,ay:T.Vector3,frame:T.Vector4}|undefined
 export function facade(k:Kit,l:Light,shadow:Shadow){
  const b=borrowed(l,k),m=new T.ShaderMaterial({name:'Skyline',side:T.DoubleSide,defines:b.defines,vertexShader:vertex,fragmentShader:fragment,
-  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
+  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},tone_:{value:k.tone},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
  m.userData.emitter=true;m.addEventListener('dispose',()=>{m.uniforms.rows.value.dispose();shadow?.map.dispose()});return m
 }

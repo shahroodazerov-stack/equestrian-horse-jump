@@ -57,7 +57,9 @@ function find(c:Course,all:readonly Group[],i:number,j:number):P[][]{
  if(j===i+1)return [c.route.slice(all[i].to+1,all[j].from)]
  const double=all[j].g.length>1
  // A combination wants a longer straight in front of it than a single fence.
- return floorIn(c)?turnsBetween(c,all,i,j,[13,11.5,10.5],double?[16,13.5]:[14,11]):turnsBetween(c,all,i,j,[16,13,11.5,10],double?[21,17]:[17,13])
+ // A ring of forty metres leaves no room for wide turns, and nobody rides them there.
+ const f=floorIn(c);if(f&&f.half<20)return turnsBetween(c,all,i,j,[11.5,10.3,9.3],double?[14,11.5]:[12.5,10])
+ return f?turnsBetween(c,all,i,j,[13,11.5,10.5],double?[16,13.5]:[14,11]):turnsBetween(c,all,i,j,[16,13,11.5,10],double?[21,17]:[17,13])
 }
 function turnsBetween(c:Course,all:readonly Group[],i:number,j:number,radii:readonly number[],meets:readonly number[]):P[][]{
  const a=all[i].g.at(-1)!,b=all[j].g[0],from:Pose={p:ahead(a.p,a.d,floorIn(c)?7+a.l:leave),a:Math.atan2(a.d[1],a.d[0])},list:P[][]=[]
@@ -81,7 +83,8 @@ export function build(c:Course,keep:readonly number[],all=groups(c)):Course|unde
  // Where two pieces meet at a fence, no step may go back.
  for(let i=2;i<route.length;i++){const [p,q,r]=[route[i-2],route[i-1],route[i]];if((q[0]-p[0])*(r[0]-q[0])+(q[1]-p[1])*(r[1]-q[1])<=0)route.splice(--i,1)}
  const last=route.at(-1)!,[x,y]=route.at(-2)!,m=len([x,y],last),g=[c.g[0],...gates,gate(last,[(last[0]-x)/m,(last[1]-y)/m],end.num+1)]
- if(!fits(route,c)||!once(route,g,small?2.7:3.6))return
+ // In forty metres the way has to come past the start and the finish again. They count only when it is their turn.
+ const narrow=(floorIn(c)?.half??99)<20;if(!fits(route,c)||!once(route,narrow?gates:g,small?2.7:3.6))return
  const metres=length(route)
  return {...c,id:c.id+'j',mode:3,g,route,len:metres,limit:Math.ceil(metres*c.limit/c.len),question:small?choice(c,{g,route}):tip(c,gates,route)}
 }

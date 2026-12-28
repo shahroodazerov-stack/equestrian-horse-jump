@@ -16,7 +16,9 @@ export const drawn=(gate:number,outline:readonly Corner[]):Floor=>({half:Math.ma
 const wellington=drawn(5.5,[[-31,60],[-36,56],[-38.3,50],[-39.3,38],[-39.3,-43],[-34,-50],[31.5,-50.3],[38.8,-40],[40,0],[40.6,53],[35.5,60]])
 // The lawn of Governors Island, from the course plan and from the air: 40 by 83 m, the gate in the corner by the stands.
 const newyork:Floor={half:19,north:22,south:59,gate:-16}
-export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},19:wellington,21:newyork}
+// The sand between 21st and 22nd Street in Miami Beach: the same ring, with the gate on the side of the water.
+const miami:Floor={half:19,north:22,south:59,gate:14}
+export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},19:wellington,20:miami,21:newyork}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
@@ -39,7 +41,7 @@ export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&
 // same result, and another view behind it.
 // What stands in a real ring all year and is never carried out for a course: x, z and radius with its planting.
 export const standing:Record<number,readonly (readonly [x:number,z:number,r:number])[]>={19:[[.7,-13,3.5],[.7,25,3.5]]}
-const elsewhere:Record<number,number>={5:12,8:15,19:12,21:12},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={5:12,8:15,19:12,20:12,21:12},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c
@@ -78,17 +80,19 @@ export function round(f:Floor){
  }}
 }
 // The simulation holds a horse in a box. What the box has more than the ring is filled with round
-// things nobody can ride into: [across, up the ring, radius].
+// things nobody can ride into: [across, up the ring, radius]. It knows no box narrower than 40 m, so
+// the long sides of a ring like that are filled as well.
+export const boxed=(v:number)=>Math.max(20,v)
 const filled=new WeakMap<Floor,[number,number,number][]>()
 export function corners(f:Floor):[number,number,number][]{
- if(!f.outline)return []
+ if(!f.outline&&f.half>=20)return []
  let list=filled.get(f);if(list)return list
  filled.set(f,list=[])
  const r=8,way=round(f)
  for(let s=0;s<way.length;s+=2.4){
   const {x,z,out:[a,b]}=way.at(s),X=x+a*(r-.6),Z=z+b*(r-.6)
   // Along the sides of the box the box itself is the limit.
-  if(Math.abs(x)>f.half-.2||z<-f.north+.2||z>f.south-.2)continue
+  if(Math.abs(x)>boxed(f.half)-.2&&f.half>=20||z<-f.north+.2||z>f.south-.2)continue
   list.push([X,-Z,r])
  }
  return list

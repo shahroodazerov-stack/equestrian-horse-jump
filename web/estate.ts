@@ -402,7 +402,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
  const town=buildings(root,rest,region,axis,murk,lamps,'Town');if(town)town.castShadow=town.receiveShadow=false
  buildings(root,own(d.far,true).concat(region.built??[]),region,axis,murk,lamps,'Skyline',2)
  const city=region.city&&raiseCity(root,region.city,{sun:axis,night,evening,murk,sc,low})
- const water=d.water.i.length?sea(sc,root,d,shade,region,murk,axis,night,city):undefined
+ const water=d.water.i.length?sea(sc,root,d,shade,region,murk,axis,night,city?.dry?undefined:city):undefined
  yield
  // Trees where the map has them. Performance keeps the nearer half.
  const plan:Plant[]=[],r=rand(977),t=d.trees,count=t.length/5

@@ -1,0 +1,86 @@
+// What the big tour carries from town to town in its containers and sets up in three days: the printed cloth, a white tent
+// of a hundred metres along one side, a house of two decks beside the gate, the navy arch, benches of aluminium planks.
+// New York and Miami Beach are built of it. Every measure is of those two rings, taken from photographs and the course plan.
+import {Face} from '../joinery'
+import type {P3} from '../body'
+import type {Print} from '../parts'
+import {boardsAt,letter,paintBoard} from '../sponsors'
+import {paint} from '../surfaces'
+import {bleacher,deck} from './bleacher'
+import {chairs,table} from './furniture'
+import {lot} from './garden'
+import {alloy,pavilion} from './pavilion'
+import type {Stage} from './stage'
+import {stamp,type At,type Works} from './works'
+
+const {PI,abs,round,sin,cos}=Math
+export const navy=0x1b2c55,red=0xb3202c
+const navy_='#1b2c55',red_='#b3202c'
+export const cloth=(i:number)=>[navy,0xf0f0ec,navy,red,navy,0xf0f0ec,red][i%7]
+export type Tour=ReturnType<typeof tour>
+export function tour(s:Stage,k:Works,site:number,town:string,ground:string){
+ const {b,low}=k,A=alloy(),tag='tour'+site,houses=boardsAt(site),tables:At[]=[],seats:At[]=[]
+ // The name of the town in white on navy, and the houses that pay for the show in between.
+ const names=(i:number,wide=512,high=128)=>{const q=i%7,c=[navy_,'#f3f3ef',red_][[0,1,0,2,0,1,2][q]];return k.print.face(tag+q+wide,wide,high,(d,w,h)=>{d.fillStyle=c;d.fillRect(0,0,w,h);if(q===0||q===4){d.fillStyle='#f4f5f3';d.textAlign='center';d.textBaseline='middle';d.font=`700 ${round(h*.40)}px "Archivo Variable",Archivo,sans-serif`;d.fillText(q?ground:town,w/2,h*.53,w*.9)}
+  else{const m={...houses[(q*2+1)%houses.length],paper:c,ink:c==='#f3f3ef'?navy_:'#f4f5f3'};if(q===2)letter(Object.assign(d,{fillStyle:c}),m,w,h,.5);else paintBoard(d,m,w,h)}})}
+ type Pic=ReturnType<Print['face']>
+ const show=(f:Face,u0:number,u1:number,v0:number,v1:number,o:number,p:Pic)=>k.print.quad(f.at(u0,v0,o),f.at(u1,v0,o),f.at(u1,v1,o),f.at(u0,v1,o),p)
+ // One house in one colour, for the boards that carry a single name all along a side.
+ const plain=(n:number,paper:string,ink:string)=>k.print.face(tag+'plain'+n+paper,768,128,(c,w,h)=>{c.fillStyle=paper;c.fillRect(0,0,w,h);letter(c,{...houses[n],paper,ink},w,h,.5)})
+ // A table with a cloth, and who sits at it.
+ const dine=(x:number,z:number,y:number,n=6,full=.8)=>{const turn=lot(x,z)*6;tables.push([x,y,z,turn,1]);for(let i=0;i<n;i++){const a=turn+i*2*PI/n+.12*(lot(i,x)-.5),r=1.02+.1*lot(i,z);seats.push([x+r*sin(a),y,z+r*cos(a),a+PI,1]);if(lot(x+i,z,2)<full&&(!low||i%2))k.person(x+r*sin(a),y,z+r*cos(a),true,a+PI)}}
+ return {names,show,plain,dine,
+  // Plants along a railing, tables and chairs are set down at the end, all at once.
+  end(){stamp(s,'Tables',table,tables,{open:k.under});stamp(s,'Chairs',chairs,seats,{open:k.under})},
+  // Benches of planks with printed cloth behind the last row; `net` puts a light net on frames over them. Looks to +x with side -1.
+  stand(o:{side:1|-1,at:number,z:number,long:number,rows?:number,first?:number,up?:number,net?:boolean,yaw?:number,full?:number,free?:readonly (readonly [number,number,number])[]}){
+   const rows=o.rows??8,first=o.first??.42,up=o.up??.3,back=.78,yaw=o.yaw??-o.side*PI/2,x=o.yaw===undefined?o.side*o.at:o.at;bleacher(k,{x,z:o.z,yaw,long:o.long,rows,first,up,back,blocks:2,aisle:1.2,full:o.full??.93,rail:0xa7adb0,free:o.free??[],frontRail:first>.8})
+   const q=new Face(b,x,0,o.z,yaw),top=first+up*(rows-1),deep=-rows*back,L=o.long/2,n=round(o.long/3.95),net=paint('canvas',0x9a9b96)
+   for(let i=0;i<n;i++){const u0=-L+i*o.long/n,u1=u0+o.long/n,j=i*2+round(o.z)+70;q.box(paint('canvas',cloth(j)),u0+.02,u1-.02,top+.12,top+1.42,deep-.06,deep-.03,'');show(q,u0+.02,u1-.02,top+.12,top+1.42,deep-.02,names(j%7))}
+   if(o.net===false){for(let i=0;i<=n;i++)b.pipe(A,[q.at(-L+.05+(o.long-.1)*i/n,0,deep-.12),q.at(-L+.05+(o.long-.1)*i/n,top+1.5,deep-.12)],.03,low?4:6);return}
+   for(let i=0;i<=n;i++){const u=-L+.05+(o.long-.1)*i/n;b.pipe(A,[q.at(u,0,deep-.12),q.at(u,top+2.7,deep-.12)],.04,low?4:6);b.pipe(A,[q.at(u,top+2.7,deep-.12),q.at(u,top+2.25,deep+3.9)],.035,low?4:6);b.pipe(A,[q.at(u,top+1.5,deep-.12),q.at(u,top+2.48,deep+1.9)],.022,4);if(i<n)for(const [e,v] of [[deep-.12,2.72],[deep+3.9,2.27]] as const)b.pipe(A,[q.at(u,top+v,e),q.at(u+o.long/n,top+v,e)],.03,4)
+    if(i<n){const m=low?1:4,Y=(t:number,e:number)=>top+2.72-.45*t-(.16*sin(PI*e)*sin(PI*t));for(let j=0;j<m;j++)for(let e=0;e<m;e++){const V=(t:number,d:number)=>q.at(u+d*o.long/n,Y(t,d),deep-.12+4.02*t);b.leaf(net,V((j+1)/m,e/m),V((j+1)/m,(e+1)/m),V(j/m,(e+1)/m),V(j/m,e/m),[0,1,0])}}}
+   if(o.yaw===undefined)k.shades.push((X,y,Z)=>{const d=X*o.side-o.at;return d>-deep-4.2&&d<-deep+.3&&abs(Z-o.z)<L&&y>top-1&&y<top+2.2?.55:undefined})
+  },
+  // The long tent. The guests sit two steps over the sand and look at it from the shade, over a board and a row of green.
+  tent(o:{side:1|-1,front:number,wide:number,long:number,mid:number,eave?:number,rise?:number,floor?:number,closed:readonly [number,number],text?:string,signs?:readonly (readonly [number,number])[],bars?:readonly (readonly [number,number])[],aisle?:number}){
+   const S=o.side,T=o.front,L=o.long,mid=o.mid,y=o.floor??.62,E=o.eave??4.15,yaw=-S*PI/2,X=(d:number)=>S*(T+d)
+   pavilion(k,{x:X(o.wide/2),z:mid,yaw,long:L,wide:o.wide,eave:E,rise:o.rise??1.45,shape:'arch',floor:y,deck:0x7a6a55,skirt:navy,sides:['open','white','white','white']})
+   // The ends of the front that are closed: that is where the kitchens are. u runs along z on the right, against it on the left.
+   const F=new Face(b,S*T,0,mid,yaw),[c0,c1]=o.closed,u0=-L/2+c0,u1=L/2-c1,v0=y+E-1.04,v1=y+E-.08
+   if(o.text){F.box(paint('canvas',0xb9c6d2),u0,u1,v0,v1,.02,.06,'k');const w=(v1-v0-.08)*42.7/2;show(F,-w,w,v0+.04,v1-.04,.07,k.print.face(tag+'fascia',2048,48,(c,W,h)=>{c.fillStyle='#b9c6d2';c.fillRect(0,0,W,h);c.fillStyle='#fbfcfc';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${round(h*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='6px';c.fillText(o.text!,W/2,h*.54)}))}
+   for(const [u,i] of o.signs??[])show(F,u,u+4.4,v0+.04,v1-.04,.07,names(i))
+   for(const [a,c] of [[-L/2+.1,u0],[u1,L/2-.1]] as const)if(c-a>.3)F.sheet(paint('canvas',0xf1f1ec),a,y,c,y+E-.05,.01,'v')
+   // The back of the room is hung with dark cloth, and the bar stands before it.
+   const B=new Face(b,X(o.wide-.4),y,mid,yaw);B.sheet(paint('canvas',0x2a2d33),u0,.05,u1,E-.2,.02,'v');for(const [a,c] of o.bars??[]){B.box(paint('timber',0xe8e5dc),a,c,0,1.08,1.9,2.6,'b');B.box(paint('timber',0x3b3029),a-.05,c+.05,1.08,1.14,1.8,2.7,'b');for(let i=0;i<4;i++)k.person(...B.at(a+1.4+i*1.7,0,1.3),false,yaw)}
+   for(let i=0;;i++){const u=u0+6.6+i*(low?7.8:3.9)+.5*lot(i,2);if(u>u1-3.4)break;const z=F.at(u,0)[2];dine(X(2.1+.3*lot(i,3)),z,y,6,.86);if(!low||i%2)dine(X(5.3+.4*lot(i,4)),z+1.7,y,6,.66);if(o.wide>14&&(!low||i%3===0))dine(X(8.9+.4*lot(i,6)),z+.4,y,6,.5)}
+   return {F,u0,u1,y}
+  },
+  // Two decks. `x0` is the end beside the gate, `x1` the one at the tent, `z` the front on the ring. Below, the third by the gate is
+  // glazed and the rest a bar that is open to the ring; above, the far third is glazed against the wind from the water.
+  house(o:{x0:number,x1:number,z:number,wide:number,glazed?:number,sheltered?:number,rise?:number}){
+   const d=Math.sign(o.x1-o.x0),long=abs(o.x1-o.x0),Z=o.z+o.wide/2,gl=o.glazed??long*.4,sh=o.sheltered??long*.33,X=(t:number)=>o.x0+d*t,part=(a:number,c:number)=>({x:X((a+c)/2),z:Z,yaw:PI,long:c-a,wide:o.wide})
+   // Seen from the ring its right end is the one with the lower x.
+   const ends=<Q>(gate:Q,tent:Q):[Q,Q]=>d>0?[tent,gate]:[gate,tent],W=(front:'open'|'rail'|'glass',gate:'open'|'rail'|'glass'|'white',back:'white'|'window',tent:'open'|'rail'|'glass'|'white')=>{const [l,r]=ends(gate,tent);return [front,l,back,r] as const}
+   pavilion(k,{...part(0,gl),bay:4.4,eave:3.02,rise:.05,sides:W('glass','glass','window','white'),doors:2});pavilion(k,{...part(gl,long),bay:4.95,eave:3.02,rise:.05,sides:W('open','white','white','white')})
+   deck(k,new Face(b,X(long/2),0,Z,PI),{u0:-long/2-.05,u1:long/2+.05,o0:-o.wide/2-.06,o1:o.wide/2+.9,h:3.3,foot:3.0,wall:0xe9e9e4,floor:0x85817a})
+   for(let i=0,n=Math.floor((long-gl-2)/(low?4.6:1.75));i<n;i++)k.person(X(gl+1.4+i*(low?4.6:1.75)+lot(i,7)),0,Z-1.6+2.2*lot(i,8),i%3===0,PI)
+   pavilion(k,{...part(0,long-sh),bay:4.4,eave:2.75,rise:o.rise??1.7,shape:'arch',ground:3.3,sides:W('rail','rail','white','open'),rail:0xf0f0ec});pavilion(k,{...part(long-sh,long),bay:5.5,eave:2.75,rise:o.rise??1.7,shape:'arch',ground:3.3,sides:W('glass','open','white','glass')})
+   for(let i=0,n=Math.floor((long-3)/3.5)+1;i<n;i++)dine(X(2.6+i*3.5),Z-2.2+.6*lot(i,5),3.32,5,.8);for(let i=0,n=Math.floor((long-sh-1)/(low?2.7:1.02));i<n;i++)k.person(X(1+i*(low?2.7:1.02)+lot(i,6)),3.32,o.z+.5,false,PI)
+   // A stair of steel at the end by the gate, up to the second deck.
+   const sx=X(-1.0),z1=Z+3.5,n=low?9:18,G=paint('zinc',0xa9afb2);for(let i=0;i<n;i++)b.slab(G,sx,3.3*(i+1)/n-.03,z1-.1-6.2*i/n-.17,1.5,.05,.34,'');for(const e of [-.76,.76]){b.bar(G,[sx+e,.05,z1],[sx+e,3.3,z1-6.3],.06,.24);b.pipe(G,[[sx+e,1.05,z1],[sx+e,4.3,z1-6.3]],.025,5);for(let i=0;i<=6;i++)b.pipe(G,[[sx+e,.05+3.25*i/6,z1-6.3*i/6],[sx+e,1.05+3.25*i/6,z1-6.3*i/6]],.02,4)}
+  },
+  // The arch through which they come in: cloth over a frame, the name of the town on both sides.
+  arch(x:number,z:number){
+   const M=paint('canvas',navy),R=new Face(b,x,0,z,PI),h=5.1;for(const e of [-1,1]){R.box(M,e*2.75-.48,e*2.75+.48,0,h,-.45,.45,'b');for(let i=0;i<3;i++){const v=1.1+i*1.15;show(R,e*2.75-.36,e*2.75+.36,v,v+.3,.46,names([1,3,2][i],256,96))}}
+   R.box(M,-3.23,3.23,h-1.05,h,-.46,.46,'');const pic=k.print.face(tag+'arch',1024,150,(c,w,H)=>{c.fillStyle=navy_;c.fillRect(0,0,w,H);c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#eef1f4';c.font=`800 ${round(H*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='8px';c.strokeText(town,w/2,H*.55,w*.62);for(const X of [70,w-150]){for(let i=0;i<7;i++){c.fillStyle=i%2?'#f2f2f0':'#b22234';c.fillRect(X,H*.3+i*H*.057,80,H*.057)}c.fillStyle='#3c3b6e';c.fillRect(X,H*.3,34,H*.228)}})
+   for(const o of [1,-1])show(o>0?R:R.turned(0,0,0,PI),-3.2,3.2,h-1,h-.06,.47,pic)
+  },
+  // A large umbrella with a table under it.
+  parasol(x:number,z:number,o:{r?:number,colour?:number,y?:number,guests?:number}={}){
+   const r=o.r??1.62,y=o.y??0,c=o.colour??0xf3f3ee;b.pipe(paint('zinc',0xc8cccd),[[x,y,z],[x,y+2.75,z]],.03,6);b.turn(paint('canvas',c),x,z,[[r,y+2.18],[r*.555,y+2.52],[0,y+2.8]],8);b.turn(paint('canvas',c),x,z,[[0,y+2.76],[r*.555,y+2.48],[r,y+2.16]],8);if(o.guests!==0)dine(x,z,y+.01,o.guests??4,.75)
+  },
+  // Four fences for schooling, two posts and three poles each.
+  practice(list:readonly (readonly [x:number,z:number,turn:number,high:number])[]){for(const [x,z,t,v] of list){const q=new Face(b,x,0,z,t);for(const u of [-1.75,1.75]){q.box(paint('timber',0xf2f1ea),u-.06,u+.06,0,1.7,-.06,.06,'b');q.box(paint('timber',0xf2f1ea),u-.4,u+.4,0,.09,-.3,.3,'b')}for(let j=0;j<3;j++)for(let i=0;i<5;i++)b.pipe(paint('steel',i%2?0xf4f3ee:j%2?0x2a4fa0:red),[q.at(-1.75+i*.7,v-j*.32,.09),q.at(-1.05+i*.7,v-j*.32,.09)] as P3[],.05,low?5:8)}}
+ }
+}

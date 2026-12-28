@@ -28,6 +28,12 @@ export class Kit{
  back?:[day:number,evening:number]
  // A town on dry land that is only a part of the view: the hills and the sky of the place stay as they are.
  plain=false
+ // It stands behind the beach and not beyond the water, so the water does not show it.
+ dry=false
+ // How much of the usual haze lies before it: 1 as at sea, less on a clear day.
+ clear=1
+ // How light its walls and panes are: 1 as they were painted.
+ tone=1
  rows:number[][]=[];solids:Solid[]=[];lamps:number[][]=[];feet:{name:string,c:[number,number][]}[]=[]
  constructor(readonly low:boolean){}
  skin(s:Skin){

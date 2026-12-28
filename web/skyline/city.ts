@@ -8,7 +8,7 @@ import {glow,lamps} from './lamps'
 import {reflection,sunMap} from './shade'
 import {steam} from './steam'
 
-export type City={mirror:T.Texture,step:(t:number)=>void}
+export type City={mirror:T.Texture,dry?:boolean,step:(t:number)=>void}
 export type Plan=(low:boolean)=>Kit
 // The sun of the ring stands where it is good for the horse. On the city it shines from further round to
 // its own side, so that every tower has one face in the light and one in the shade. Nobody can see both.
@@ -34,5 +34,5 @@ export function raise(root:T.Object3D,plan:Plan,at:Light):City{
  // The painted hills would stand in the middle of the bay. This town has its own far shore.
  const hills=l.sc.getObjectByName('Surveyed horizon');if(hills&&!k.plain)hills.visible=false
  const times=[...m,...more.map(o=>o.material as T.ShaderMaterial)].map(q=>q.uniforms.time)
- return {mirror:reflection(k,l.night),step(t){for(const q of times)q.value=t}}
+ return {mirror:reflection(k,l.night),dry:k.dry,step(t){for(const q of times)q.value=t}}
 }

@@ -280,7 +280,8 @@ def survey(src, tiles, out, name, plan):
         if c in taken: return False
         q = Point(x, z)
         if solid and solid.intersects(q.buffer(1.2)) or lake and lake.contains(q): return False
-        taken[c] = 1; trees.append((x, ground(x, z), z, h, k)); return True
+        near, small = s.get('young', (0, 1))                           # what was planted lately stands nearer than this, and is so much smaller
+        taken[c] = 1; trees.append((x, ground(x, z), z, h * small if math.hypot(x, z) < near and h > 3 else h, k)); return True
     leaf = lambda t: 1 if t.get('leaf_type') == 'needleleaved' else 2 if t.get('leaf_type') == 'palm' or 'palm' in (t.get('species', '') + t.get('genus', '')).lower() or 'arecaceae' in str(t).lower() else 0
     for p, t in tagged:
         if t.get('natural') == 'tree': tree(*p, number(t.get('height')) or s.get('tree', 11) * (.7 + .6 * r.random()), leaf(t))
@@ -310,7 +311,7 @@ def survey(src, tiles, out, name, plan):
                 a_, b_ = x + r.random() * step, y + r.random() * step; e = Point(a_, b_); dist = math.hypot(a_, b_)
                 if dist > HALF or not pq.contains(e) or road.contains(e): continue
                 depth = edge.distance(e); p = (1 if depth < 9 else .42 if depth < 26 else .10) * min(1, 240 / max(dist, 1)) ** 1.1
-                if r.random() < p: wanted.append((dist * (1 + depth * .02), a_, b_, 3 if n == 'scrub' and r.random() < .7 else 1 if r.random() < s.get('fir', .1) else 0, n == 'scrub'))
+                if r.random() < p: wanted.append((dist * (1 + depth * .02), a_, b_, 3 if n == 'scrub' and r.random() < s.get('low', .7) else 1 if r.random() < s.get('fir', .1) else 0, n == 'scrub'))
     for q in gardens:         # gardens between the houses
         x0, y0, x1, y1 = q.bounds; pq = prep(q)
         for _ in range(int(min(2600, q.area / s.get('garden', 420)))):

@@ -5,6 +5,7 @@ import {apart,palette} from './fence-colours'
 import {risingHere,risingPoles} from '../../content/home-fence'
 import {giantOf} from './fence-giants'
 import {identities,identity} from './identity'
+import {lorries} from './real/lots'
 
 // What a course designer has on his lorry. Two fences in a row are never of one kind, and a
 // course of twelve has at least seven. The number is the one behind the dash in a name.
@@ -48,11 +49,11 @@ const rows:Row[]=[
  ['under','wtlsnovb','casks poles gate brush water planks open flowers cross wall box'],
  ['tall','ashbfnrv','open planks water gate casks poles flowers wall cross brush box'],
  ['low','nwsrhtob','planks open poles casks water gate brush box cross flowers wall'],
- ['tall','plshvobn','flowers poles water planks wall gate open cross brush box'],
- ['under','hrbfanso','open planks cross poles water flowers gate wall box brush'],
- ['tall','fapbonhs','gate poles wall planks water casks brush open cross box flowers'],
- ['tall','bprlvosn','wall flowers planks cross poles gate water casks open box brush'],
- ['under','hbnfrvas','planks poles flowers water open wall gate cross casks box'],
+ ['plank','plshvobn','planks open poles wall water gate flowers'],
+ ['plank','hrbfanso','open planks poles water wall gate flowers'],
+ ['plank','fapbonhs','planks open poles water wall gate flowers'],
+ ['plank','bprlvosn','planks poles open wall water gate flowers'],
+ ['plank','hbnfrvas','poles planks open water wall gate flowers'],
  ['under','olbnhvsr','gate water poles wall flowers planks open cross brush box'],
  ['low','lwnosbvh','poles brush water gate planks open flowers box cross wall'],
  ['plank','fsatwbno','casks open planks poles water gate cross brush wall box flowers'],
@@ -168,7 +169,7 @@ export function asBuilt(c:Course,built?:readonly (readonly number[])[]):Course{
 // there, or nothing but that, gives way to one that fits.
 const filled:Kind[]=['sign','box','flowers','brush','casks','wall']
 export function design(c:Course,g:Gate):Design|undefined{
- const own=designToday(c,g),row=stood.get(g);if(own&&!g.part&&g===giantOf(c,a=>designToday(c,a)))own.giant=true;if(!own||!row)return own
+ const own=designToday(c,g),row=stood.get(g);if(own&&!lorries[own.site]&&!g.part&&g===giantOf(c,a=>designToday(c,a)))own.giant=true;if(!own||!row)return own
  const {front,room,hung=[]}=polesOf(row),kind=room>0===filled.includes(own.kind)?own.kind:room>0?'box':'poles'
  return {...own,kind,rails:front,room,hung}
 }

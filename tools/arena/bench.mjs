@@ -37,7 +37,7 @@ if(mode==='shot'){
   await p.goto((process.env.BASE||'http://127.0.0.1:5173/')+'ride.html?graphics=gl')
   await p.evaluate(async()=>{
    await import('/tools/arena/features.ts')
-   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts'),{visit,tracks,stops,floodlit}=await import('/content/circuit.ts'),{schooling:source}=await import('/content/courses.ts')
+   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts'),{visit,tracks,stops,floodlit,coursesAt}=await import('/content/circuit.ts'),{schooling:source}=await import('/content/courses.ts')
    const {PerspectiveCamera}=await import('/tests/film-camera.ts'),{group}=await import('/web/mesh.ts'),{travel}=await import('/web/travel.ts')
    const schooling=tracks.find(t=>t.id===source.id),canvas=document.querySelector('canvas'),view=await gameView(canvas)
    const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),data=(await (await fetch('/rounds.json')).json()).find(r=>r.id==='balanced')
@@ -48,8 +48,8 @@ if(mode==='shot'){
    window.bench=async job=>{
     const site=job.site??1,hour=job.hour??'day',next=[site,hour,job.low,job.ring,job.as].join()
     if(next!==key||job.fresh){
-     const c=visit(job.ring===undefined?schooling:tracks[job.ring],site,0,stops[site].sand||hour==='night'&&site<1,hour==='night'&&(site===0||floodlit(site)),hour==='evening')
-     // A place in its real size takes courses with its number plus 200 in their id.
+     // A course of the place itself stands with all its fences, any other name only says which ring it is.
+     const own=job.as&&coursesAt(site).find(q=>q.id===job.as),c=visit(own||(job.ring===undefined?schooling:tracks[job.ring]),site,0,stops[site].sand||hour==='night'&&site<1,hour==='night'&&(site===0||floodlit(site)),hour==='evening')
      if(job.as)c.id=job.as
      await Promise.all([travel(c),import('/web/arena/planters-leaves.ts').then(m=>m.loadGreens())]);root=undefined;hidden=[];view.prepare(c,0,!!job.low,!job.low,false);key=next
     }

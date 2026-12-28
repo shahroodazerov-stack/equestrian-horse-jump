@@ -44,9 +44,9 @@ export const florists:Florist[]=[
  row('spruce','heather','gentian','edelweiss','fern','crate',0xa5835a,['violet','white'],.82,1.12), // St. Gallen: carried down from the alp
  row('lime','hydrangea','mum','petunia','hosta','glaze',0x27509a,['orange','white'],.84,1.2),       // Rotterdam: orange, of course, in delft blue
  row('plume','rose','heather','thrift','thistle','crate',0xbcb4a6,['pink','white'],.90,1.14),       // Falsterbo: beach roses, sea holly, boards that came ashore
- row('palm','hibiscus','petunia','petunia','fern','plaster',0xdccbaa,['white','orange'],.84,1.18),  // Wellington: ferns and palms that never see frost, coral stone
+ row('holly','azalea','petunia','mum','fern','glaze',0x6d6257,['rose','yellow'],.84,1.18),            // Wellington: big ferns that never see frost, magenta azaleas, yellow at the last fence
  row('palm','bougainvillea','petunia','petunia','croton','plaster',0xe9cfc4,['pink'],.86,1.2),      // Miami Beach: one pink for the whole beach
- row('birch','hydrangea','hydrangea','salvia','sedge','zinc',0x90989b,['white','violet'],.84,1.14), // New York: the old rail line in Manhattan, birch and grasses in sheet metal
+ row('cypress','hydrangea','mum','mum','fern','glaze',0x2a2d2b,['rose','yellow'],.80,1.14),              // New York: pots of chrysanthemums in magenta and yellow, small cones and ferns, as the tour buys them in September
  row('citrus','dahlia','mum','mum','agave','clay',0xb05f38,['orange','rose'],.86,1.12),             // Mexico City: marigolds of the Day of the Dead, dahlias are the flower of the country
  row('banana','lantana','hibiscus','petunia','fern','stone',0x9d9a90,['violet','white'],.80,1.24),  // Rio: the forest comes down to the lagoon, glory bush violet in it
  row('bamboo','dahlia','rose','mum','moss','glaze',0x2b3733,['rose','white'],.80,1.16),             // Shanghai: peonies and bamboo in dark glaze

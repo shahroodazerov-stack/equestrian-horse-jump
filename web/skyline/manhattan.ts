@@ -10,9 +10,9 @@ import plan_ from './newyork.json'
 const {hypot,PI,round,atan2}=Math
 // The shores, read from the map in the axes of the ring, in metres.
 export const shores:Record<'city'|'brooklyn'|'jersey',XZ[]>={
- city:[[-2224,-2371],[-1302,-1476],[-736,-1295],[-605,-1514],[-524,-2097],[-505,-2567],[-565,-2939],[-292,-3638],[461,-4496],[-739,-5665],[-3013,-3699]],
- brooklyn:[[361,-3388],[28,-2791],[201,-2384],[625,-1668],[1006,-718],[1089,427],[1559,908],[3400,-524],[2568,-3574],[1091,-4688]],
- jersey:[[-2291,-590],[-2804,-1106],[-3273,-1587],[-3600,-1900],[-3900,-700],[-3600,300]]
+ city:[[-2224,-2371],[-1302,-1476],[-736,-1295],[-605,-1514],[-524,-2097],[-505,-2567],[-565,-2939],[-292,-3638],[300,-3860],[-739,-3800],[-1600,-3530],[-2450,-2990]],
+ brooklyn:[[361,-3388],[28,-2791],[201,-2384],[625,-1668],[1006,-718],[1089,427],[1559,908],[3400,-524],[2450,-3000],[900,-3780]],
+ jersey:[[-2291,-590],[-2804,-1106],[-3273,-1587],[-3430,-1750],[-3780,-700],[-3600,300]]
 }
 // Stone towers and a web of stays, or steel and four cables: a tower at each end, half a span beyond it to the land.
 function bridge(k:Kit,a:XZ,b:XZ,o:{tower:number,deck:number,wide:number,stone:boolean,low:boolean}){
@@ -25,7 +25,7 @@ function bridge(k:Kit,a:XZ,b:XZ,o:{tower:number,deck:number,wide:number,stone:bo
  for(const e of [-1,1])for(const w of [-h,h])s.strut([e*L/2,o.tower-2,w],[e*L*1.03,o.deck,w],.6,W,0x8d8878)
 }
 export const plan:Plan=low=>{
- const k=new Kit(low),rows=plan_ as Row[],stone=k.skin({form:4,wall:0x7f7a70,storey:3,bay:6,wide:3,tall:2,aged:1})
+ const k=new Kit(low);k.plain=true;k.clear=.34;k.tone=.62;const rows=plan_ as Row[],stone=k.skin({form:4,wall:0x7f7a70,storey:3,bay:6,wide:3,tall:2,aged:1})
  // The land under it all, a wall of stone at the water and the trees of the promenades before the first houses.
  for(const p of Object.values(shores)){const n=p.length;let cx=0,cz=0;for(const [x,z] of p){cx+=x/n;cz+=z/n}for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];for(const [q,r] of [[a,b],[b,a]]){k.wall([[q[0],-3,q[1]],[r[0],-3,r[1]],[r[0],2.6,r[1]],[q[0],2.6,q[1]]],stone);k.wall([[q[0],2.6,q[1]],[r[0],2.6,r[1]],[cx,2.6,cz]],stone,part.plain,0x6b6a60)}}}
  const wood=new Site(k,0,0,0),green=[0x3d4a2b,0x4b5630,0x57603a,0x465234]

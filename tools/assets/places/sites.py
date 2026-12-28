@@ -34,8 +34,11 @@ SITES = dict(
          ('sand', [(-17, 238), (16, 209), (66, 262), (30, 291)]),
          ('sand', [(-260, -174), (-197, -112), (-238, -60), (-260, -65)]),
          ('earth', [(-163, 78), (-113, 132), (-70, 174), (68, 174), (119, 138), (172, 84), (178, 90), (72, 181), (-75, 182), (-119, 138), (-169, 82)])]),
-    miami=dict(at=(25.7970, -80.1262, 0), tree=8, flatroofs=True, coast=True, level=.12, flat=True, apron=(0, 0, 255), base=(0, 0, 255), sun=(105, 30), scatter=[(220, 2, 2, 420)], street=(12, 2)),
-    newyork=dict(at=(40.688061, -74.022078, 51.5), tree=12, coast=True, level=.15, flat=True, flatroofs=True, sun=(112, 25)),
+    miami=dict(at=(25.79632, -80.12585, 12), tree=8, flatroofs=True, coast=True, level=.12, flat=True, base=(0, 0, 255), sun=(105, 30), street=(12, 2), low=1, trees=5200,
+        real=[[(-46, -78), (27, -78), (27, 112), (-46, 112)]],
+        # The coconut palms along the walk behind the dune.
+        rows=[(-62, -330, -74, -150, 2, 8.5, 9.5), (-77, -150, -86, 0, 2, 8.5, 9.5), (-86, 0, -101, 120, 2, 8.5, 9.5), (-101, 120, -112, 330, 2, 9, 9.5), (-92, -140, -99, 0, 2, 13, 8.5), (-99, 0, -112, 120, 2, 13, 8.5)]),
+    newyork=dict(at=(40.688061, -74.022078, 51.5), tree=11.5, young=(190, .62), coast=True, level=.15, flat=True, flatroofs=True, sun=(112, 25)),
     mexico=dict(at=(19.42458, -99.19735, 9), tree=14, flatroofs=True, sun=(114, 33), street=(11, 0), marks=[('standard', 19.42433, -99.19665, 0, 270)]),
     rio=dict(at=(-22.96313, -43.21415, 56), tree=13, near=240., lakes=[(-22.9722, -43.2085, 960), (-22.9660, -43.2080, 620)],  flatroofs=True, sun=(262, 31), trees=9500, scatter=[(260, 2, 3, 420), (500, 0, 4, 520), (26000, 0, 5, 640, .2), (1500, 2, 2, 640, .2)], street=(13, 0), marks=[dict(k='redeemer', x=-949, z=-894, up=654, turn=146)]),
     shanghai=dict(at=(31.18455, 121.48995, 0), tree=9, level=.1, flat=True, flatroofs=True, sun=(105, 28), scatter=[(700, 0, 5, 500)], street=(9, 0), marks=[('pavilion', 31.18638, 121.48987, 0, 180)]),

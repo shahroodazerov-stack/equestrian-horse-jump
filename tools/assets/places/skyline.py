@@ -26,9 +26,20 @@ KNOWN = {
 }
 AREA = [('70 Pine', 'w2860327'), ('40 Wall', 'w28605'), ('40 Wall', 'w27755517')]
 SKIP = ('2 World Trade Center',)
+# From where to where the city of a place is taken, and the least height. `left` leaves out what the sea or the trees have in front of them.
+REACH = dict(newyork=dict(near=1100, far=3900, least=9), miami=dict(near=100, far=1420, least=8, storey=3.15, east=-58))
+# Houses of Miami Beach whose height nobody has written into the map, by where they stand from the middle of the ring: x, z,
+# height, wall, colour. Storeys were counted, and the heights follow from the horizon and the known width of the ring.
+COUNTED = dict(miami=[
+    (-206, 135, 0, '', 0), (-180, 89, 28.5, 'bands', 0xe9e7df), (-170, 145, 30, 'bands', 0xeceae3), (-268, 94, 29, 'stone', 0xe2ddcf), (-206, 145, 0, '', 0), (-284, 170, 19, 'stone', 0xefece2), (-249, 226, 26, 'stone', 0xece9df),
+    (-250, 262, 27, 'stone', 0xf0ede4), (-242, 295, 48, 'bands', 0xe8e5da), (-248, 348, 27, 'stone', 0xece4d2), (-337, 372, 14, 'stone', 0xe3dccb), (-239, 372, 31, 'stone', 0xe9e3d3), (-238, 389, 27, 'bands', 0xe8e4d8), (-336, 404, 20, 'stone', 0xdcd3c1),
+    (-246, 407, 34, 'stone', 0xefe9da), (-337, 433, 16, 'stone', 0xf1eee6), (-235, 436, 15, 'stone', 0xe6e2d6), (-222, 467, 37, 'stone', 0xf0ede6), (-333, 469, 14, 'stone', 0xe2d6bf), (-137, 494, 8.5, 'stone', 0xe5e0d3), (-329, 501, 12, 'stone', 0xeee6d4),
+    (-247, 533, 9, 'stone', 0xf2f0ea), (-244, 532, 47, 'stone', 0xf4f2ec), (-336, 550, 24, 'stone', 0xd9cfbc), (-214, 551, 42, 'stone', 0xefe9d9), (-334, 574, 12, 'stone', 0xe9dfca), (-203, 583, 22, 'bands', 0xf0eee7), (-311, 586, 12, 'stone', 0xe3d8c2),
+    (-189, 634, 43, 'stone', 0xe9e1cf), (-187, 709, 19, 'stone', 0xe0d9ca), (-189, 713, 24, 'stone', 0xe4ddcd), (-155, 806, 57, 'bands', 0xe6dcc6), (-169, 825, 18, 'stone', 0xe6dcc6), (-199, 844, 30, 'stone', 0xe4d5ba), (-164, 893, 34, 'stone', 0xeadfc8),
+    (-177, 935, 50, 'bands', 0xeeebe2), (-304, 950, 13, 'stone', 0xe9e2d1), (-194, -102, 70.4, 'bands', 0xe7e6e0), (-287, -125, 27.9, 'stone', 0xd8cdb8), (-244, -144, 17, 'stone', 0xe5dfd1), (-185, -267, 58, 'bands', 0xe9e6dc), (-308, -259, 20, 'stone', 0xd9d0bd), (-51, -1007, 48, 'bands', 0xefeade)])
 
 
-def polygons(files, frame):
+def polygons(files, frame, storey=3.7, told=()):
     out = {}
     for f in files:
         r = ET.parse(f).getroot()
@@ -38,13 +49,15 @@ def polygons(files, frame):
             for x in r.iter(kind):
                 t = {k.get('k'): k.get('v') for k in x.iter('tag')}
                 if not (t.get('building') or t.get('building:part')): continue
-                h = number(t.get('height')) or 3.7 * (number(t.get('building:levels')) or 0)
-                if not h: continue
+                h = number(t.get('height')) or storey * (number(t.get('building:levels')) or 0)
                 rings = [w.get(x.get('id'))] if kind == 'way' else [w.get(m.get('ref')) for m in x.iter('member') if m.get('role') == 'outer']
                 for i, p in enumerate(rings):
                     if not p or len(p) < 4: continue
-                    p = np.array(p[:-1] if p[0] == p[-1] else p)
-                    out[kind[0] + x.get('id') + str(i)] = dict(id=kind[0] + x.get('id'), p=p, c=p.mean(0), h=h, b=number(t.get('min_height')) or 0., t=t, part=bool(t.get('building:part')) and not t.get('building'))
+                    p = np.array(p[:-1] if p[0] == p[-1] else p); H = h
+                    for x_, z_, h_, wall_, colour_ in told:
+                        if abs(p[:, 0].mean() - x_) < 3 and abs(p[:, 1].mean() - z_) < 3 and (h_ or 1e9) > 0: H = h_; t = {**t, 'told': (wall_, colour_)}
+                    if not H: continue
+                    out[kind[0] + x.get('id') + str(i)] = dict(id=kind[0] + x.get('id'), p=p, c=p.mean(0), h=H, b=number(t.get('min_height')) or 0., t=t, part=bool(t.get('building:part')) and not t.get('building'))
     return list(out.values())
 
 
@@ -103,6 +116,7 @@ def wall(l):
     t = l['t']; name = l.get('of') or t.get('name') or ''; name = next((n for n, i in AREA if l['id'].startswith(i)), name); k = next((v for n, v in KNOWN.items() if name.startswith(n)), None)
     c = (t.get('building:colour') or t.get('building:facade:colour') or '').lower().replace(' ', ''); c = int(c[1:], 16) if c.startswith('#') and len(c) == 7 else NAMED.get(c); m = t.get('building:material', ''); q = int(l['id'][1:]) % 97 / 97
     top = t.get('roof:colour', ''); top = int(top[1:], 16) if top.startswith('#') and len(top) == 7 else 0
+    if t.get('told'): return t['told'][0], t['told'][1], top
     if m == 'copper': return 'bare', c or 0x8fae9b, c or 0x8fae9b
     if k: return k[0], k[1], k[2] or top
     if m == 'glass': return 'glass', c or [0x7e95a1, 0x6b828f, 0x93a5ad][int(q * 3)], top
@@ -114,8 +128,8 @@ def wall(l):
 def main():
     name, out, files = sys.argv[1], sys.argv[2], sys.argv[3:]; la, lo, turn = SITES[name]['at']; s, c = math.sin(math.radians(turn)), math.cos(math.radians(turn)); k = 111320 * math.cos(math.radians(la))
     def frame(a, o): e, n = (o - lo) * k, (a - la) * 111132; return e * c - n * s, -(e * s + n * c)
-    L = [l for l in owned(polygons(files, frame)) if (l.get('of') or l['t'].get('name')) not in SKIP and l['h'] > 9]
-    L = [l for l in seen(L) if l['d'] > 1100 and (l['h'] > 30 or l['d'] > 1500)]; L.sort(key=lambda l: -l['d']); groups = {}; rows = []
+    R = REACH[name]; L = [l for l in owned(polygons(files, frame, R.get('storey', 3.7), COUNTED.get(name, ()))) if (l.get('of') or l['t'].get('name')) not in SKIP and l['h'] > R['least'] and l['c'][0] < R.get('east', 1e9)]
+    L = [l for l in seen(L) if R['far'] >= l['d'] > R['near'] and (l['h'] > 30 or l['d'] > 1500 or R['near'] < 1000)]; L.sort(key=lambda l: -l['d']); groups = {}; rows = []
     for l in L:
         if 'One World Trade' in (l.get('of') or l['t'].get('name') or ''): continue
         p = corners(l['p'], 1.6 if l['d'] < 2600 else 2.5)

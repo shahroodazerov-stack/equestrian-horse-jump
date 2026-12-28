@@ -63,11 +63,11 @@ export function bleacher(k:Works,p:Bleacher){
  if(p.sides!==undefined)f.box(paint('canvas',p.sides),-L,L,.02,top,-deep-.02,-deep,'bt')
  return {f,top,deep}
 }
-export type Deck={u0:number,u1:number,o0:number,o1:number,h:number,wall:number,floor?:number,coping?:number,wallAs?:'render'|'timber'|'canvas'|'concrete',rail?:string,railColour?:number,railHeight?:number}
-// rail names the sides that have a railing: f front, b back, l and r.
+export type Deck={u0:number,u1:number,o0:number,o1:number,h:number,wall:number,foot?:number,floor?:number,coping?:number,wallAs?:'render'|'timber'|'canvas'|'concrete',rail?:string,railColour?:number,railHeight?:number}
+// rail names the sides that have a railing: f front, b back, l and r. With a foot it is a floor over something else.
 export function deck(k:Works,f:Face,p:Deck){
  const {b,low}=k,W=paint(p.wallAs??'render',p.wall),{u0,u1,o0,o1,h}=p
- f.box(W,u0,u1,0,h-.08,o0,o1,'bt');f.box(paint('timber',p.floor??0x8f8a80),u0-.05,u1+.05,h-.08,h,o0-.05,o1+.05,'b')
+ f.box(W,u0,u1,p.foot??0,h-.08,o0,o1,p.foot?'t':'bt');f.box(paint('timber',p.floor??0x8f8a80),u0-.05,u1+.05,h-.08,h,o0-.05,o1+.05,'b')
  if(p.coping!==undefined)f.box(paint('timber',p.coping),u0-.07,u1+.07,h-.16,h+.02,o1,o1+.08,'k')
  const rail=p.rail??'',c=p.railColour,H=p.railHeight,side=(at:P3,turn:number)=>new Face(b,...at,f.yaw+turn)
  if(rail.includes('f'))railing(k,f,u0+.05,u1-.05,h,o1-.08,c,H);if(rail.includes('b'))railing(k,side(f.at((u0+u1)/2,0,o0),PI),-(u1-u0)/2+.05,(u1-u0)/2-.05,h,-.08,c,H)
