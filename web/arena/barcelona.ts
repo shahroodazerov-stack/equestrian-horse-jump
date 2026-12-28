@@ -6,6 +6,7 @@
 // the needle beside it, and in the haze a basilica of slender spires.
 import * as T from 'three'
 import {flag,nations} from '../flags'
+import {flagsOn} from '../flag-film'
 import {canvasTexture,group} from '../mesh'
 import type {Making} from '../tribunes'
 import {ridge as hills,stand as far} from './behind'
@@ -77,13 +78,12 @@ function stand(m:Making){
 // ---------------------------------------------------------------- the flags
 type Pennant={p:P3,h:number,w:number,n:number}
 function pole(b:Body,{p:[x,y,z],h}:Pennant,low:boolean){b.pipe(P.white(),[[x,y,z],[x,y+h,z]],.085,low?5:8,.05);ball(b,paint('zinc',0xd6a743),x,y+h+.1,z,.17,low?5:8)}
-// All flags of one group are one mesh. They fill and fall while they are drawn.
+// All flags of one group are one mesh of filmed cloth. They run on the clock of the page: nobody jumps here while they blow.
 export function pennants(root:T.Object3D,list:Pennant[],low:boolean,seed=0){
  const cw=low?90:180,ch=cw*2/3,map=canvasTexture(6*cw,4*ch,c=>nations.slice(0,24).forEach((n,i)=>{c.save();c.translate(i%6*cw,floor(i/6)*ch);c.scale(cw/60,cw/60);flag(c,n);c.restore()}));map.anisotropy=8
- const p:number[]=[],uv:number[]=[],sway:number[]=[],ix:number[]=[],nx=low?5:12,ny=low?1:4;for(const [i,q] of list.entries()){const n=q.n%nations.length,h=q.w*2/3,o=p.length/3;for(let j=0;j<=ny;j++)for(let a=0;a<=nx;a++){const u=a/nx,v=j/ny;p.push(q.p[0]+.08+u*q.w,q.p[1]+q.h-.15-h*(1-v),q.p[2]);uv.push((n%6+.01+.98*u)/6,1-(floor(n/6)+1-(.01+.98*v))/4);sway.push(u,i*1.7+seed*2.1,q.w);if(a&&j){const e=o+j*(nx+1)+a;ix.push(e-nx-2,e-nx-1,e,e-nx-2,e,e-1)}}}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('sway',new T.Float32BufferAttribute(sway,3));g.setIndex(ix);g.computeVertexNormals()
- const now={value:0},m=new T.MeshStandardMaterial({map,roughness:.85,side:T.DoubleSide});m.onBeforeCompile=s=>{s.uniforms.now_=now;s.vertexShader='attribute vec3 sway;uniform float now_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`float u_=sway.x,a_=u_*6.2-now_*4.6+sway.y,gust=.72+.28*sin(now_*.7+sway.y*3.);vec3 objectNormal=normalize(vec3(-(1.05*cos(a_)+.35*sin(a_*1.7))*sqrt(u_)*.8,.12,1.));`).replace('#include <begin_vertex>',`vec3 transformed=position;transformed.z+=sway.z*(.15*sin(a_)+.05*sin(a_*1.9+position.y*1.3))*sqrt(u_);transformed.y-=sway.z*(.10+.16*(1.-gust))*u_*u_;transformed.x-=sway.z*.07*u_;`)};m.customProgramCacheKey=()=>'pennants'
- const e=new T.Mesh(g,m);e.name='Flags of the nations';e.castShadow=true;e.onBeforeRender=()=>{now.value=performance.now()/1000%3600};root.add(e);return e
+ // The wind of a day in October comes up from the harbour, 220 degrees.
+ const e=flagsOn(root,list.map(({p:[x,y,z],h,w,n},i)=>{const k=n%nations.length%24;return {x:x+.08,y:y+h-.15-w*2/3,z,turn:-.12+.05*sin(i*2.4),width:w,height:w*2/3,phase:i*1.7+seed*2.1,cell:[(k%6+.01)/6,1-(floor(k/6)+.99)/4,.98/6,.98/4]}}),{map,wind:3,low,shadow:!low})
+ e.name='Flags of the nations';e.onBeforeRender=()=>{e.fly(performance.now()/1000%3600)};return e
 }
 
 // ---------------------------------------------------------------- the terrace

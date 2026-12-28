@@ -18,6 +18,7 @@ import {bank,flight,heads,P,screen,speakers,words} from '../parts'
 import type {Sponsor} from '../sponsors'
 import {ease,mound,turfed} from '../sward'
 import {paint,type Open} from '../surfaces'
+import {atWork} from './at-work'
 import {chair,flying,glow,parasol,table} from './bits'
 import {lineOf,nearest,yawAt,type Line} from './bowl'
 import {hoarding,paling,pavement} from './edge'
@@ -63,7 +64,7 @@ function stand(s:Stage){
  const cell=[0x151c26,0x19222e,0x131a24].map(c=>paint('glass',c));for(let i=0;i<15;i++)for(let j=0;j<4;j++){if(low&&(i+j)%2&&j>1)continue;const u0=-44.7+i*6,a=-1.0-j*3.25,c=a-3.0;b.quad(cell[(i*2+j)%3],[u0,roofH(a)+.24,a],[u0+5.5,roofH(a)+.24,a],[u0+5.5,roofH(c)+.24,c],[u0,roofH(c)+.24,c],[0,0,1]);if(!low)for(const v of [1.83,3.67])b.quad(seam,[u0+v-.02,roofH(a)+.255,a],[u0+v+.02,roofH(a)+.255,a],[u0+v+.02,roofH(c)+.255,c],[u0+v-.02,roofH(c)+.255,c],[0,0,1])}
  // The band of navy along the edge, with who pays for it; under it a truss with the lamps and the loudspeakers.
  b.slab(paint('sheet',0x232b45),0,roofH(0)-.28,.06,92.6,1.0,.10,'');b.slab(tin,0,roofH(-24.8)-.05,-24.85,92.6,.34,.10,'');for(const e of [-46.25,46.25]){b.bar(tin,[e,roofH(0)-.05,0],[e,12.86,-14.5],.10,.5,false);b.bar(tin,[e,12.86,-14.5],[e,roofH(-24.8)-.05,-24.8],.10,.5,false)}
- {const n=print.face('fascia',1024,56,(c,w,h)=>{c.fillStyle='#14234a';c.fillRect(0,0,w,h);c.fillStyle='#f4f4f0';c.textAlign='center';c.textBaseline='middle';for(const [i,t] of ['STEINACHBANK','GRÜNDENMOOS','STEINACHBANK','ST. GALLEN'].entries()){c.font=`600 ${h*.52}px ${i%2?'"Archivo Variable",Archivo,sans-serif':'Besley,Georgia,serif'}`;c.fillText(t,w*(i+.5)/4,h*.54)}});for(let i=0;i<4;i++)print.quad([-46+i*23,roofH(0)-.74,.13],[-23+i*23,roofH(0)-.74,.13],[-23+i*23,roofH(0)+.18,.13],[-46+i*23,roofH(0)+.18,.13],n)}
+ {const n=print.face('fascia',2048,64,(c,w,h)=>{c.fillStyle='#14234a';c.fillRect(0,0,w,h);c.fillStyle='#f4f4f0';c.textAlign='center';c.textBaseline='middle';for(const [i,t] of ['STEINACHBANK','GRÜNDENMOOS','STEINACHBANK','ST. GALLEN'].entries()){c.font=`600 ${h*.50}px ${i%2?'"Archivo Variable",Archivo,sans-serif':'Besley,Georgia,serif'}`;c.fillText(t,w*(i+.5)/4,h*.54)}});for(let i=0;i<4;i++)print.quad([-46+i*23,roofH(0)-.74,.13],[-23+i*23,roofH(0)-.74,.13],[-23+i*23,roofH(0)+.18,.13],[-46+i*23,roofH(0)+.18,.13],n)}
  {const y=roofH(-1)-1.45,m=P.zinc();for(const [q,o] of [[0,-1.0],[0,-1.5],[.42,-1.25]] as const)b.pipe(m,[[-44,y+q,o],[44,y+q,o]],.03,low?4:6);if(!low)for(let i=0;i<88;i++){const u=-44+i;b.pipe(m,[[u,y,-1.0],[u+.5,y+.42,-1.25],[u+1,y,-1.0]],.012,3);b.pipe(m,[[u,y,-1.5],[u+.5,y+.42,-1.25],[u+1,y,-1.5]],.012,3)}
   for(let i=0;i<8;i++){const u=-42+i*12;heads(b,k.glass,u,y-.35,-1.25);if(i<7&&i%2===0)speakers(b,u+6,y-.05,-.9,4)}for(let i=0;i<15;i++)glow(s,k,-42+i*6,roofH(-8)-.5,-8,1.2,.1,.16)}
  // The ends: a lattice of steel with plates of glass, stairs on scaffold up to the walk behind the rows.
@@ -109,7 +110,7 @@ const bankH=(x:number,z:number)=>{
  return k*min(5,up)*ease(-69,-60,x)*(1-ease(98,114,x)*.9)*(1-ease(-104,-113,z)*.8)*(1-ease(40,52,z)*.7)+.05*sin(x*.8+z*.3)*sin(z*.7)*ease(1,4,d)*(1-ease(18,22,d))+.022
 }
 function hill(s:Stage,screens:NonNullable<Built['screens']>){
- const {k,end}=works(s,311,[1024,1024]),{b,low,r,print}=k,lawn=turfed('alps',{wild:.42,mown:0,bare:0x8b7a56,like:[.150,.214,.044]}),run=lineOf(foot,true)
+ const {k,end}=works(s,311,[1024,1024]),{b,low,r,print}=k,lawn=turfed('alps',{as:'stgallen',wild:.42,mown:0,bare:0x8b7a56}),run=lineOf(foot,true)
  mound(s.root,lawn,{x0:-70,x1:116,z0:-114,z1:54,nx:low?62:132,nz:low?56:120,h:bankH,name:'Bank of the public'})
  const Y=(x:number,z:number)=>max(0,bankH(x,z)),on=(t:number,d:number):P3=>{const p=run.at(t,d);return [p[0],Y(p[0],p[2]),p[2]]}
  const from=nearest(run,22,-66),to=nearest(run,63.6,33),L=to-from
@@ -174,7 +175,7 @@ function tents(s:Stage){
 // ---- the rail with its boards, the grey walk outside it, the arch at the way in ----
 function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
  const {k,end}=works(s,317,[2048,1024]),{b,low,r,print}=k,G=floorOf(s.c).gate,N=(x:number,z:number)=>nearest(line,x,z)
- const on=(p:Corner,q:Corner,list:readonly Sponsor[],each=4.6,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:.10,y:.08,h:.90,each,list,scale:.9,key:'e',...o})}
+ const on=(p:Corner,q:Corner,list:readonly Sponsor[],each=4.6,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:-.11,y:.08,h:.90,each,list,scale:.9,key:'e',...o})}
  on([44,60],[-62,60],[own,black,plum,own,mill],5.0);on([-64,58],[-64,20],[pale,own,red],4.8);on([-64,19],[-64,-45],[own,plum,own,pale,own],5.2);on([-60,-53.6],[18,-54],[own,green,own,mill,plum],5.0);on([21,-53],[41,-32],[lilac,lilac,plum],5.2);on([42,-31],[57,-7],[lilac],5.2);on([57.4,-6],[58.6,36],[lilac,plum,lilac,lilac],5.2);on([58,38],[54.2,58],[plum,own],4.6)
  // On top a round white bar on white posts; the backs of the boards are bare and dark.
  paling(k,line,{h:1.12,rails:1,every:low?6:2.5,colour:0xe9eae5,finish:'steel',wear:.6})
@@ -245,6 +246,7 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
  hill(s,screens);yield
  beyond(s);yield
  const things=dress(s);yield
+ things.push(...atWork(s,things));yield
  return {screens,things}
 }
 type Land=NonNullable<Setting['land']>

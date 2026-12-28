@@ -60,7 +60,7 @@ const vertex=`
  void main(){vAt=at_;vDye=vec4(dye.rgb*dye.rgb/65025.,dye.a/51.);vKind=vec2(kind.x,mod(kind.y,16.));vP=(modelMatrix*vec4(position,1.)).xyz;int own=int(kind.y/16.);if(own>0)vP+=carried(own-1,time);vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`
 const fragment=`
  varying vec4 vAt,vDye;varying vec3 vP,vN;flat varying vec2 vKind;
- uniform highp sampler2D rows,shadow;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,lamps,time,damp,casts,dusk;uniform vec3 sun,key,gild,air,ax,ay;uniform vec4 frame;
+ uniform highp sampler2D rows,shadow;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,lamps,time,damp,casts,dusk,tone_,shade_,afar;uniform vec3 sun,key,gild,air,ax,ay;uniform vec4 frame;
  #define KEY (key*gild)
  ${dice}${heavens}${halo}${veil}
  float cover(float a,float b,float lo,float hi){return max(0.,min(b,hi)-max(a,lo));}
@@ -110,7 +110,7 @@ const fragment=`
   float seed=k4.w,ndl=dot(n,sun),lit=ndl>0.?shaded(vP+n*1.5):0.;
   vec3 skylight=fill*mix(mix(vec3(.80,.96,1.24),vec3(.66,.90,1.42),dusk),vec3(.99,1.,1.02),night)*mix(mix(.385,.74,dusk),.84,night)*(.52+.48*n.y)*mix(.42,1.,max(step(dist,560.),smoothstep(0.,70.,vP.y)))+(KEY*max(0.,sun.y)+fill)*vec3(.060,.056,.048)*(1.-n.y);
   // Beside the sun the sky is brighter than opposite to it.
-  skylight*=1.+.28*dot(n.xz,normalize(sun.xz+1e-4));
+  skylight*=shade_*(1.+.28*dot(n.xz,normalize(sun.xz+1e-4)));
   // After dark: lamps in the street, the sky over the town, and a trace of whoever lives across.
   // Some streets are avenues with theatres, and the light of those climbs up the walls.
   float avenue=smoothstep(.52,.80,ns(vP.xz*.0105+4.));k5.w*=mix(1.,.50+.95*h1(k4.w*77.),night);
@@ -138,7 +138,7 @@ const fragment=`
    float form=k1.w,cols=max(1.,floor(L/k3.y+.3)),w=L/cols,wide=min(k3.z*w/k3.y,w-.12),lo=.5*(w-wide),hi=lo+wide,sill=k4.x,tall=min(k3.w,S-sill-.2),head=sill+tall,topmost=vAt.w-k4.z;
    if(v<0.&&k4.z>0.){S=k4.z;v=vAt.y;sill=.7;tall=S*.74;head=sill+tall;float m=max(1.,floor(L/5.2+.5));cols=m;w=L/m;lo=w*.1;hi=w*.9;wide=hi-lo;topmost=S;}
    bool shop=v>=0.&&S==k4.z&&k4.z>0.&&vAt.y<k4.z;
-   float mean=clamp(max(pu/w,pv/S)*1.1-1.1,0.,1.),Pu=min(pu,w),Pv=min(pv,S),ua=clamp(u,0.,L)-.5*Pu,va=v-.5*Pv;
+   float mean=mix(clamp(max(pu/w,pv/S)*1.1-1.1,0.,1.),clamp(pu/w*1.4-.7,0.,1.),afar),level=afar*clamp(pv/S*2.-.2,0.,1.),Pu=min(pu,w),Pv=min(pv,S),ua=clamp(u,0.,L)-.5*Pu,va=v-.5*Pv;
    vec3 to=vec3(dot(sun,right),sun.y,max(.05,ndl));float rv=k4.y,sx=clamp(rv*to.x/to.z,-wide,wide),sy=clamp(rv*to.y/to.z,0.,tall);
    float age_=k0.w,x0=floor(ua/w),y0=floor(va/S),glass=0.,strip=0.,band=0.,sunny=0.,ledge=0.,blind=0.,upper=0.,cool_=0.;vec3 inner=vec3(0.),tone=vec3(0.);
    for(int j=0;j<2;j++){
@@ -177,6 +177,9 @@ const fragment=`
    }
    float mg=wide*tall/(w*S);
    if(mean>0.){vec3 q=vec3(0.);float z;for(int i=0;i<4;i++)q+=home_(vec2(floor(u/w)+float(i-2)*2.,floor(v/S)+float(i)),cols,k5,seed,z);glass=mix(glass,mg,mean);strip=mix(strip,wide/w,mean);band=mix(band,tall/S,mean);sunny=mix(sunny,mg*.7,mean);inner=mix(inner,q*.25*mg,mean);}
+   // Two miles off a window is smaller than a point, and one with a blind beside one without it was a grain of salt. The storeys run
+   // together, the bays stay: from the lawn such a tower is a bundle of fine upright lines.
+   if(level>0.){glass=mix(glass,strip*tall/S,level);band=mix(band,tall/S,level);sunny=mix(sunny,glass*.7,level);blind=mix(blind,glass*k7.x*.45,level);tone=mix(tone,vec3(glass*.87),level);cool_*=1.-level;ledge*=1.-.6*level;}
    // The wall. Rain has run down it from every ledge.
    float age=k0.w,broad=ns(vec2(u*.07,v*.05)+seed*50.),rain=ns(vec2(u*.9,v*.035)+seed*80.),patch_=ns(vec2(u*.31,v*.27)+seed*20.);
    vec3 wall=k0.rgb*(1.+age*(.42*(broad-.5)+.30*(rain-.5)*smoothstep(1.4,.5,pu)+.22*(patch_-.5)))*(.97+.06*h2(vec2(floor(v/S),seed*70.)));
@@ -197,20 +200,20 @@ const fragment=`
    vec3 E=KEY*face,A=around;
    col=(1.-glass-hollow)*wall*.3183*(E+A+flood)+hollow*recess*.3183*(E*mix(1.,rs,step(form,1.5))+A*.72+flood*.5);
    // The room by day, and what its pane shows of the sky.
-   float open_=glass>0.?clamp(sunny/max(glass,1e-3),0.,1.):0.,bl=glass>0.?blind/glass:0.;tone/=max(glass,1e-3);
+   float open_=glass>0.?clamp(sunny/max(glass,1e-3),0.,1.):0.,bl=glass>0.?blind/glass:0.;tone/=max(glass,1e-3);bl=mix(bl,k7.x*.45,mean*afar);tone=mix(tone,vec3(.87),mean*afar);
    vec3 room=mix(mix(vec3(.030,.032,.034),k2.rgb*.22,step(2.5,form)),mix(vec3(.40,.37,.31),vec3(.21,.20,.18),step(2.5,form)),bl*.62)*(.82+.36*tone);
    vec2 pane=vec2(floor(u/w),floor(v/S)),tilt=(vec2(h2(pane+seed*11.),h2(pane.yx+seed*23.))-.5)*mix(.050,.011,step(2.5,form))*smoothstep(3.,.8,pu/w);
    vec2 bent=(vec2(ns(vec2(u,v)*.045+seed*3.),ns(vec2(v,u)*.045+seed*5.))-.5)*.022*step(2.5,form);
    vec3 m=normalize(n+right*(tilt.x+bent.x)+vec3(0.,tilt.y+bent.y,0.)),q=reflect(eye,m);float c=clamp(-dot(eye,m),0.,1.),F=k2.a+(1.-k2.a)*pow(1.-c,5.);
-   vec3 mirror=heavens(normalize(vec3(q.x,max(q.y,.0)+.02,q.z)));
+   vec3 mirror=heavens(normalize(vec3(q.x,max(q.y,.0)+.02+.34*afar,q.z)));
    // The street is in the glass: the houses across it with their own roofs, and over them a cloud.
    // Each pane hangs a little askew, so every edge breaks from one pane to the next.
    if(form>1.5&&night<.5){
     float qn=max(.24,dot(q,n)),D=48.+80.*h1(seed*51.);vec2 hit=vec2(u+dot(q,right)/qn*D,vAt.y+q.y/qn*D);
     float cell=hit.x/(19.+15.*h1(seed*7.))+seed*40.,id=floor(cell),high=vAt.w*(.10+.80*h1(id*1.7+seed*19.))*step(.26,h1(id*3.1+seed*31.)),cut=smoothstep(high+.8,high-.8,hit.y);
     float cloud=smoothstep(.46,.74,ns(hit*vec2(.013,.024)+seed*19.)*.66+ns(hit*vec2(.041,.066)+seed*7.)*.34);
-    mirror=mix(mirror,KEY*.21+vec3(fill)*.34,cloud*.72);
-    vec3 other=mix(vec3(.26,.20,.155),vec3(.10,.115,.13),step(.5,h1(id*5.3)))*(.5+h1(id*2.3))*.3183*(KEY*(.10+.5*max(0.,dot(sun.xz,-q.xz)))+around*.9)*(1.+.35*(step(.5,fract(hit.y/3.7))*2.-1.)*smoothstep(3.,1.,pv));mirror=mix(mirror,other,cut*.88);
+    mirror=mix(mirror,KEY*.21+vec3(fill)*.34,cloud*.72*(1.-.85*afar));
+    vec3 other=mix(vec3(.26,.20,.155),vec3(.10,.115,.13),step(.5,h1(id*5.3)))*(.5+h1(id*2.3))*.3183*(KEY*(.10+.5*max(0.,dot(sun.xz,-q.xz)))+around*.9)*(1.+.35*(step(.5,fract(hit.y/3.7))*2.-1.)*smoothstep(3.,1.,pv));mirror=mix(mirror,other,cut*.88*(1.-.8*afar));
    }else if(form>1.5){
     float a=atan(q.z,q.x)*9.+seed*30.,roof=.015+.14*h1(floor(a))*step(.35,h1(floor(a)+7.)),cut=smoothstep(roof+.01,roof-.01,q.y-.012);mirror=mix(mirror,vec3(.20,.18,.165)*.3183*around*.9*(.8+.4*step(.5,fract(q.y*90.))),cut*.85);
    }
@@ -218,15 +221,17 @@ const fragment=`
    float g2=max(0.,dot(q,sun));vec3 glint=KEY*(900.*pow(g2,2600.)+9.*pow(g2,130.))*.10*lit*step(0.,ndl)*(.6+tone.x*.4);
    // Here and there one pane catches the sun, and lets go of it a few strides later.
    float big=exp2(ceil(log2(max(1.,max(pu/w,pv/S)*.45)))),one=h2(floor(pane/big)+seed*9.);
-   glint+=KEY*2.4*step(.982,one)*smoothstep(.07,.02,abs(fract(one*371.+dot(eye,right)*9.+eye.y*5.)-.5))*lit*step(.03,ndl);
+   glint+=KEY*2.4*(1.-afar)*step(.982,one)*smoothstep(.07,.02,abs(fract(one*371.+dot(eye,right)*9.+eye.y*5.)-.5))*lit*step(.03,ndl);
    // Glass that stands at the right angle hands the sun on, and only to whoever crosses that line.
    if(form>2.5&&night<.5)glint+=KEY*.60*pow(max(0.,dot(normalize(q.xz+1e-4),normalize(sun.xz+1e-4))),130.)*lit*smoothstep(0.,.08,ndl)*(.45+.55*tone.x);
    F=min(.9,F*mix(1.,1.45,step(2.5,form)));
    glass=max(0.,glass-cool_);col+=cool_*vec3(.40,.395,.375)*.3183*(E*.85+A);
    col+=glass*(room*.3183*(E*open_+A*.8+flood*.4)+F*(mirror+glint));
+   // Glass over the harbour has the blue of the whole sky in it, not only of the piece that this one pane mirrors.
+   if(afar>.5&&form>1.5)col=mix(col,dot(col,vec3(.30,.59,.11))*.68*vec3(.62,1.,1.90),(form>2.5?.82:.35)*(1.-night));
    shine=inner*lamps*mix(vec3(1.30,.72,.28),vec3(1.),night);
   }
-  gl_FragColor=vec4(veiled(col+shine,vP,dist+k7.z,eye),1.);
+  gl_FragColor=vec4(veiled(col*tone_+shine,vP,dist+k7.z,eye),1.);
   #include <colorspace_fragment>
  }`
 // The uniforms of sky and air are those of the dome itself, so that the city follows the weather.
@@ -235,13 +240,13 @@ export function borrowed(l:Light,k?:Kit){
  const haze=Math.abs(fog?.density??0)%1
  return {defines:{...(sky?.plate?{SKY:''}:{}),...(l.low?{LOW:''}:{})} as Record<string,string>,uniforms:{plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},
   key:l.night?{value:new T.Vector3()}:hills?.key??{value:new T.Vector3(3,3,3)},fill:l.night?{value:.012}:hills?.fill??{value:1},air:{value:fog?.color??new T.Color(.6,.7,.8)},
-  night:{value:l.night?1:0},from_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(0,4)??[0,0,0,0])))},by_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(4)??[0,0,0,1])))},lamps:{value:l.night?1:l.evening?.6:.22},damp:{value:(1+Math.min(7,Math.max(0,haze-.0005)*2600))*(l.evening?.9:1)},time:{value:0},sun:{value:l.sun},
+  night:{value:l.night?1:0},from_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(0,4)??[0,0,0,0])))},by_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(4)??[0,0,0,1])))},lamps:{value:l.night?1:l.evening?.6:.22},damp:{value:(1+Math.min(7,Math.max(0,haze-.0005)*2600))*(l.evening?.9:1)*(k?.clear??1)},time:{value:0},sun:{value:l.sun},
    // Late in the day the light that reaches the towers has come through all the air of the river: gold on one side, blue on the other.
-   gild:{value:l.evening?new T.Vector3(1.62,1.02,.50):new T.Vector3(1.40,1.27,1.07)},dusk:{value:l.evening?1:0}}}
+   gild:{value:l.evening?new T.Vector3(1.62,1.02,.50):k?.afar?new T.Vector3(1.27,1.26,1.22):new T.Vector3(1.40,1.27,1.07)},dusk:{value:l.evening?1:0}}}
 }
 export type Shadow={map:T.Texture,ax:T.Vector3,ay:T.Vector3,frame:T.Vector4}|undefined
 export function facade(k:Kit,l:Light,shadow:Shadow){
  const b=borrowed(l,k),m=new T.ShaderMaterial({name:'Skyline',side:T.DoubleSide,defines:b.defines,vertexShader:vertex,fragmentShader:fragment,
-  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
+  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},tone_:{value:k.tone},shade_:{value:k.shade},afar:{value:k.afar},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
  m.userData.emitter=true;m.addEventListener('dispose',()=>{m.uniforms.rows.value.dispose();shadow?.map.dispose()});return m
 }

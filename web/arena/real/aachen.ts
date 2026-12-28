@@ -10,6 +10,7 @@ import type {P3} from '../body'
 import {arch,bank,begin,clear,fence,flank,flight,P,screen,speakers,words,type Work} from '../parts'
 import {letter,type Sponsor} from '../sponsors'
 import {paint,shelter} from '../surfaces'
+import {atWork} from './at-work'
 import {bowl,lineOf,nearest,tubes,yawAt,type Line} from './bowl'
 import {hoarding,legend,paling,pavement} from './edge'
 import {mound,turfed} from '../sward'
@@ -135,7 +136,7 @@ function bow(s:Stage,line:Line){
  tubes(k,line,first,L,deep+2.1,top,1.1,2,low?4:2);hoarding(k,line,{from:a,to:z,d:deep+2.02,y:top+.35,h:.72,each:5.2,list:[pale,white,pale,blue],key:'bow'})
  // Outside the wall goes down into a bank of high grass with three stairs in it, and a kerb of concrete at its foot.
  {const crown=4.3,d0=deep+2.35,d1=deep+10.2,slope=(x:number,Z:number)=>{const t=nearest(line,x,Z),p=line.at(t),o=line.out(t),d=(x-p[0])*o[0]+(Z-p[2])*o[1];if(t<3||t>line.length-3||d<d0-1.2||d>d1+1.5)return -.6;return d<d0?crown:d>d1?-.35-.2*(d-d1):crown*(1-(d-d0)/(d1-d0))+.12*sin(x*.9+Z*.7)}
-  mound(s.root,turfed('soers',{wild:.75,bare:0x8f8a63}),{x0:-92,x1:92,z0:-109,z1:-34,nx:low?62:150,nz:low?26:64,h:slope,name:'Bank behind the bow'})
+  mound(s.root,turfed('soers',{as:'aachen',wild:.75,bare:0x8f8a63}),{x0:-92,x1:92,z0:-109,z1:-34,nx:low?62:150,nz:low?26:64,h:slope,name:'Bank behind the bow'})
   for(const t of [line.length*.2,line.length*.46,line.length*.74]){const A=q(t,d1+.4,.03),B=q(t,d0+.1,crown+.05);flight(b,A,B,2.2,low);for(const e of [-1,1]){const o=line.out(t),m=(p:P3,v:number):P3=>[p[0]-o[1]*e*1.15,p[1]+v,p[2]+o[0]*e*1.15];b.pipe(P.zinc(),[m(A,0),m(A,.95),m(B,.95),m(B,0)],.026,5)}}
   for(let i=0;i<N;i++){const t=first+(L-first)*i/N,u=first+(L-first)*(i+1)/N;b.quad(paint('precast',0xa29f94),q(u,d1+.25,0),q(t,d1+.25,0),q(t,d1+.25,.34),q(u,d1+.25,.34));b.quad(paint('precast',0xa29f94),q(t,d1-.05,.34),q(u,d1-.05,.34),q(u,d1+.25,.34),q(t,d1+.25,.34))}}
  // The ends of the bow: white walls that climb with the rows, and a stair beside each.
@@ -252,6 +253,18 @@ function gardens(s:Stage):NonNullable<Built['things']>{
    for(const [x,z,yaw] of [[-30.4,-12.6,.2],[-31.6,-11.4,.31]] as const)b.pipe(paint('timber',0x7b6a53),[[x-3.0*cos(yaw),.32,z+3.0*sin(yaw)],[x+3.0*cos(yaw),.3,z-3.0*sin(yaw)]],.25,low?7:12,.23,true)
    for(const [x,z,q] of [[-37.6,-14.5,.55],[-38,-17.4,.8],[-24.2,-20.4,.7],[-23.4,-27.2,.5]] as const)g.dome(x,z,q,q*1.5)
    stand(pond.slice(0,6),1.2,1.1);stand([[-31,-37],[-31,-28],[-31,-19],[-34,-32],[-28,-32]],4,.5)}}
+ // The open water before the stand at the gate, and a red wall that waits beside it: both are on the plan of the builder
+ // every year, whether the course of the day jumps them or not.
+ {const [x,z]=[-12.5,45] as Corner,r=(a:number,c:number):Corner[]=>[[x-a,z-c],[x+a,z-c],[x+a,z+c],[x-a,z+c]]
+  if(free(r(2.2,4.4),2.8)){
+   pavement(k,r(1.62,2.35),'render',0xd9d8ce,.028);pavement(k,r(1.45,2.18),'render',0x3f7fae,.036);pavement(k,r(1.45,2.18),'glass',0x5b93b4,.052);b.slab(paint('timber',0xe9e8e2),x-1.78,.05,z,.12,.10,4.5);b.slab(paint('timber',0xe9e8e2),x+1.78,.04,z,.10,.08,4.5)
+   for(const e of [-1,1])for(const [dx,dz,q,h,t] of [[-1.25,3.1,.72,1.25,0],[-.1,3.35,.86,1.5,0],[1.15,3.05,.66,1.1,1],[-.75,4.05,.55,.85,1],[.65,4.1,.6,.95,0]] as const)g.dome(x+dx*(e>0?1:-1)+.1*e,z+e*dz,q,h,{tint:t?0xc98a6e:undefined})
+   stand([[x,z-3.4],[x,z+3.4],[x,z-1.2],[x,z+1.2]],1.9,1.4)}
+  const [u,v]=[3,50.5],bricks=paint('render',0xa8322b),cap=paint('timber',0xe6e2d8)
+  if(free([[u,v-3.2],[u,v],[u,v+3.2]],2.6)){
+   for(let i=0;i<4;i++)b.slab(bricks,u+.012*sin(i*2.3),.46,v-1.95+1.3*i,.42,.92,1.28);for(let i=0;i<4;i++)b.slab(cap,u+.02*sin(i*3.1),.97,v-1.95+1.3*i,.5,.10,1.27)
+   for(const e of [-1,1]){b.slab(bricks,u,.68,v+e*2.95,.62,1.36,.62);b.slab(cap,u,1.40,v+e*2.95,.72,.09,.72)}
+   stand([[u,v-2],[u,v],[u,v+2]],.9,1.3)}}
  // Four low beds in the shape of a leaf round an empty middle: box a foot high, bedding plants in it.
  {const c:Corner=[-30,25],leaves=[[-4.4,-6,-.62],[6,-3.3,.55],[-6.2,4.4,.6],[3.8,6.3,-.55]] as const
   if(free(leaves.map(l=>[c[0]+l[0],c[1]+l[1]] as Corner),3.2)&&free([c],4))for(const [x,z,turn] of leaves){
@@ -287,6 +300,7 @@ export function* build(s:Stage):Generator<undefined,Built,undefined>{
  village(s,line);yield
  masts(s.root,[[-76,-66],[78,-49],[-66,83],[91,80]].map(([x,z],i)=>({x,z,h:39,pole:'tube' as const,foot:1.25,neck:.72,colour:0xe3e8ea,aim:[x>0?14:-14,z>0?16:-18] as [number,number],lamps:{cols:6,rows:7,gap:[.72,.78] as [number,number],size:.52},dead:i===2?[17]:[],uneven:.4})),{lit:s.night,low:s.low});yield
  const things=gardens(s);yield
+ things.push(...atWork(s,things));yield
  return {screens,things}
 }
 void yawAt

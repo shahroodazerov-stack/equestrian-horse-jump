@@ -84,7 +84,6 @@ The [goal](goal.md) is a game that passes for a television broadcast and can be 
 | Saudi Arabia shows as KSA without a flag | `web/flags.ts` or the sheet of flags | The flag carries writing that was not drawn |
 | Several venues share a photograph of the sky | `sky` in `content/grounds.ts` | Turned differently for each |
 | Evening classes: only Shanghai, New York, AlUla and Stockholm were looked at after the last change to sun and sky | `web/photo-sky.ts` | All four are good |
-| Rio: the statue moves with the horizon | `web/landmarks.ts` | Seen in one still only |
 | Forest far up the mountains repeats a fine pattern in the Flathead Valley | `web/wild-peaks.ts` | Seen in stills from the track |
 | Leaves dissolve in a dot pattern at middle distance | `web/near-trees.ts`, `web/forest.ts` | Frame gathering should hide it on real hardware |
 | Grass on Performance forms clumps | `web/lawn.ts`, the low layers | Better than before. More, smaller cards cost more |

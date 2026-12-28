@@ -18,6 +18,7 @@ import {ringLot} from './planters-lot'
 import {beside,settle,turned,type Disc} from './ring-plan'
 import {others,spare,type Prop} from './ring-props'
 import {ringSets,type Item} from './ring-sets'
+import {realCourse} from './real/stage'
 import {behind} from './verge'
 import {settle as settle_} from './surfaces'
 import {group} from '../mesh'
@@ -38,6 +39,8 @@ const measure=(k:Craft,l:Leaves,p:Prop,people=true):Piece=>{
 // The pieces of the last place are kept: its next class starts sooner.
 let kept:{site:number,low:boolean,made:Map<Prop,Piece>}={site:-1,low:false,made:new Map()}
 export function dressRing(sc:T.Scene,c:Course,low:boolean){
+ // A ring that is built as it really is (real/stage.ts) puts up its own things.
+ if(realCourse(c))return
  const lot=ringLot(sc);if(!lot||c.mode!==0&&c.mode!==3)return
  const floor=floorOf(c),part=partOf(floor),site=c.circuit?.site??0,sets=ringSets(site),at=planOf(c),stood:{x:number,z:number,R:number,kind?:number}[]=[],out:Disc[]=[],past:(Disc&{x:number,z:number})[]=[],id=identity(site),roofed=site===5||site===8
  if(kept.site!==site||kept.low!==low)kept={site,low,made:new Map()}

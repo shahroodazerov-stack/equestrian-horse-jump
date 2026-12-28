@@ -3,7 +3,7 @@
 // the pool of the swimmers behind the far end, two screens on towers, and beyond them the lawn, the water and the
 // palace a long way off. All of it was taken down that autumn. Our own signs hang where those of the Games hung.
 // Measures and sources: arenas/real/versailles in the project files.
-import {atWork} from './real/at-work'
+import {atWork} from './real/ring-crew'
 import * as T from 'three'
 import {group,rand} from '../mesh'
 import {Body,type P3} from './body'

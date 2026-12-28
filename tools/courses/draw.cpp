@@ -45,13 +45,16 @@ static bool extend(Way&w,const vector<Line>&l,int i){
  w.upto[i]=w.n;return w.n<820;}
 static void finish(Way&w,const vector<Line>&l){const Line&t=l.back();const Row&q=rows.back();straight(w,t.x+cos(t.a)*q.along[q.n-1],t.y+sin(t.a)*q.along[q.n-1],t.a,16);}
 static double over(double x){return x>0?x:0;}
-static double railAt(const Way&w,int from){double s=0;for(int i=from;i<w.n;i++){double x=w.p[i].x,y=w.p[i].y;s+=over(fabs(x)-(half_-3.4))+over(y-(north-3.4))+over(-55-y)+over(4.4-room(x,y));}return 60*every*s;}
+// What stands in the ring all year, a bandstand or a tree: x, y and its radius. The way and the uprights keep clear of it.
+struct Thing{double x,y,r;};static vector<Thing> things;
+static double clear(double x,double y,double room){double s=0;for(const Thing&t:things)s+=over(t.r+room-hypot(x-t.x,y-t.y));return s;}
+static double railAt(const Way&w,int from){double s=0;for(int i=from;i<w.n;i++){double x=w.p[i].x,y=w.p[i].y;s+=over(fabs(x)-(half_-3.4))+over(y-(north-3.4))+over(-55-y)+over(4.4-room(x,y))+clear(x,y,2.4);}return 60*every*s;}
 static double pass(const Way&w,const Gate&g,int from,int to){
  int n=0;bool in=false;double b=0;const double reach=6/every+g.l*2;
  for(int k=from;k<to;k++){double x=w.p[k].x-g.x,y=w.p[k].y-g.y,h=x*x+y*y;if(h>49){in=false;continue;}if(h<4.7*4.7){if(!in)n++;in=true;}else in=false;
   if(abs(k-g.at)<reach)continue;double u=over(fabs(x*g.dy-y*g.dx)-wing),v=x*g.dx+y*g.dy;b+=over(1.9-sqrt(u*u+v*v));}
  return 30*every*b+220.*n;}
-static double stands(const Way&w,int i){const Gate&g=w.g[i];double c=0;for(int s:{-1,1}){double x=g.x+s*wing*g.dy,y=g.y-s*wing*g.dx;c+=200*(over(fabs(x)-(half_-.8))+over(y-(north-.8))+over(-56-y)+over(1.8-room(x,y)));}
+static double stands(const Way&w,int i){const Gate&g=w.g[i];double c=0;for(int s:{-1,1}){double x=g.x+s*wing*g.dy,y=g.y-s*wing*g.dx;c+=200*(over(fabs(x)-(half_-.8))+over(y-(north-.8))+over(-56-y)+over(1.8-room(x,y))+clear(x,y,1.2));}c+=200*clear(g.x,g.y,2.4);
  for(int j=0;j<i;j++)if(w.g[j].num!=g.num)c+=60*over(7.6-hypot(g.x-w.g[j].x,g.y-w.g[j].y));return c+8*over(min(11-fabs(g.x),g.y-(north-10)));}
 static double join(const Way&w,const vector<Line>&l,int i){double m=w.gap[i];const Row&q=rows[i];
  if(!i)return 10*over(fabs(l[0].x-startX)-5)+5*over(q.least-m)+3*over(m-q.most);
@@ -76,6 +79,7 @@ static void follow(vector<Line>&l,int i){if(!i||rows[i].bend)return;const Row&o=
 int main(int c,char**v){
  int n;seed=atoi(v[1])*7919+17;int width=atoi(v[2]),tries=atoi(v[3]);if(scanf("%lf%lf%lf%lf%d",&half_,&north,&target,&startX,&n)!=5)return 1;rows.resize(n);
  for(auto&q:rows){if(scanf("%d%d%d%lf%lf%lf",&q.n,&q.bend,&q.part,&q.arc,&q.least,&q.most)!=6)return 1;for(int k=0;k<q.n;k++)if(scanf("%lf%lf%d",&q.along[k],&q.deep[k],&q.num[k])!=3)return 1;}
+ {int k=0;if(scanf("%d",&k)==1)for(int i=0;i<k;i++){Thing t;if(scanf("%lf%lf%lf",&t.x,&t.y,&t.r)!=3)return 1;things.push_back(t);}}
  if(scanf("%d%d%lf%lf",&wide,&high,&left_,&low_)==4){grid.resize(wide*high);for(float&g:grid)if(scanf("%f",&g)!=1)return 1;}else wide=0;
  struct Try{vector<Line> l;Way w;double c,z;};vector<Try> row(1);row[0].c=0;row[0].l.assign(n,{0,0,0,12,1,1});
  for(int i=0;i<n;i++){vector<Try> next;next.reserve(width*3);double bar=1e18;

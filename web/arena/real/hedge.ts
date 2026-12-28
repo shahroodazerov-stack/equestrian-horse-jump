@@ -3,12 +3,12 @@
 import * as T from 'three'
 import type {Corner} from '../../../content/small'
 import {Craft,M,type Mat,type P3} from '../fences-craft'
-import {ball,clipped,cone,finish,type G} from '../planters'
+import {ball,clipped,coat,cone,finish,shoots,type G} from '../planters'
 import {Leaves,type Sprig} from '../planters-leaves'
 import {comeTo} from '../wear'
 const {hypot,atan2,round,max,PI,sin,cos,sqrt}=Math
 // The leaves that belong to a flower, where they are not those of the row.
-const leaves:Partial<Record<Sprig,Sprig>>={lavenders:'lavender',hydrangeas:'broad',roses:'rose',petunias:'rhodo',dahlias:'rose',marigolds:'moss',salvia:'rose'}
+const leaves:Partial<Record<Sprig,Sprig>>={lavenders:'lavender',hydrangeas:'broad',roses:'rose',petunias:'rhodo',dahlias:'rose',marigolds:'feather',salvia:'rose'}
 // Half as wide as one head is, in metres.
 const sizes:Partial<Record<Sprig,number>>={marigolds:.034,geraniums:.046,petunias:.040,dahlias:.050,hydrangeas:.085,roses:.044,rhodos:.06}
 const leafy=[0xffffff,0xe4f0d2,0xd2dcc4].map(c=>new T.Color(c))
@@ -27,6 +27,26 @@ export function garden(site:number,low:boolean,seed=1){
    const L=hypot(b[0]-a[0],b[1]-a[1]),n=max(1,round(L/(o.piece??6))),ry=-atan2(b[1]-a[1],b[0]-a[0])
    for(let i=0;i<n;i++){const t=(i+.5)/n,e=1+.05*sin(i*7.3+a[0]*3.1+a[1]);dyed(o.tint,()=>clipped(g,a[0]+(b[0]-a[0])*t,o.y??0,a[1]+(b[1]-a[1])*t,L/n+(n>1?.02:0),h*e,w*(1+.05*sin(i*3.7+a[1])),ry,o.heart===undefined?undefined:heart(o.heart)))}
   },
+  // An old hedge of one piece, as the shears leave it: round at the shoulders, hollow at the foot, never quite level. It follows
+  // a line of [x, z, foot, width, height], and closes itself at both ends.
+  bank(line:readonly (readonly [number,number,number,number,number])[],o:{tint?:number,loose?:number}={}){
+   const S=[0];for(let i=1;i<line.length;i++)S.push(S[i-1]+hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));const L=S[S.length-1],loose=o.loose??1
+   const at=(s:number)=>{s=Math.min(L,max(0,s));let i=1;while(i<line.length-1&&S[i]<s)i++;const f=(s-S[i-1])/(S[i]-S[i-1]||1),a=line[i-1],b=line[i],e=f*f*(3-2*f),l=S[i]-S[i-1]||1;return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*e,a[3]+(b[3]-a[3])*e,a[4]+(b[4]-a[4])*e,(b[0]-a[0])/l,(b[1]-a[1])/l] as const}
+   // v runs from the foot on the left over the top to the foot on the right.
+   const on=(s:number,v:number):P3=>{const q=at(s),near=Math.min(s,L-s),half=q[3]/2,end=near<half?sqrt(max(0,1-(1-near/half)**3.2)):1,a=PI*v,c=-cos(a),n=sin(a),X=Math.sign(c)*Math.abs(c)**.42,Y=n**.34,x=q[0]*1.7+q[1]*1.3
+    const lump=.05*sin(s*2.1+v*5+x)+.035*sin(s*4.7-v*9)+.022*sin(s*9.3+v*17+2),w=half*end*(1-.10*(1-Y))*(1+lump*.6/max(half,.3)),h=q[4]*(.72+.28*end)*Y*(1+(.05*sin(s*1.3+x)+lump*.7)/max(q[4],.4))
+    return [q[0]-q[6]*X*w,q[2]+h,q[1]+q[5]*X*w]}
+   const nor=(s:number,v:number):P3=>{const e=.06,a=on(Math.min(L,s+e),v),b=on(max(0,s-e),v),c=on(s,Math.min(1,v+.02)),d=on(s,max(0,v-.02)),x=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],y=[c[0]-d[0],c[1]-d[1],c[2]-d[2]],n=[x[2]*y[1]-x[1]*y[2],x[0]*y[2]-x[2]*y[0],x[1]*y[0]-x[0]*y[1]],l=hypot(...n)||1;return [n[0]/l,n[1]/l,n[2]/l]}
+   const mid=at(L/2),round_=mid[3]+2*mid[4],nu=max(6,round(L/(low?1.1:.34))),nv=low?7:16,pos:number[]=[],N:number[]=[],uv:number[]=[],sh:number[]=[],idx:number[]=[]
+   for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const s=L*i/nu,v=j/nv,p=on(s,v),n=nor(s,v);pos.push(...p);N.push(...n);uv.push(s/.8,v*round_/.8);sh.push((.50+.50*Math.min(1,sin(PI*v)*2.2))*(.90+.14*sin(s*1.9+v*7)));if(i&&j){const a=(i-1)*(nv+1)+j-1,b=a+nv+1;idx.push(a,b,a+1,b,b+1,a+1)}}
+   dyed(o.tint,()=>{
+    k.raw(green(),pos,N,idx,uv,sh)
+    const P=(a:number,b:number)=>{const s=a*L,v=.03+.94*b;return {p:on(s,v),n:nor(s,v)}},A=L*round_
+    // The skin is a picture of leaves. Loose tufts break it up everywhere, thicker over the shoulders where it is seen against the light.
+    coat(g,A,low?.24:.105,P,low?.55:.42);coat(g,L*mid[3],low?.24:.12,(a,b)=>P(a,.24+.52*b),low?.4:.75)
+    shoots(g,round((low?0:7)*L*mid[3]*loose+3*L),(a,b)=>P(a,.27+.46*b))
+   })
+  },
   dome(x:number,z:number,r:number,h:number,o:{tint?:number,y?:number}={}){
    // Taller than wide: a short drum of leaves with a half ball on it.
    dyed(o.tint,()=>{const y=o.y??0;if(h>r*1.25)clippedRound(g,x,y,z,r,h-r*.9);ball(g,x,y+max(r*.25,h-r),z,r)})
@@ -44,7 +64,7 @@ export function garden(site:number,low:boolean,seed=1){
     const u=.5+.5*sin(X*1.3+2.2*sin(Z*.8))*cos(Z*1.7-X*.4),of=Math.min(tints.length-1,Math.floor(u*tints.length)),c=tints[of],kind=typeof o.flower==='string'?o.flower:o.flower[of%o.flower.length],h=o.h*(.78+.4*l.r()),R=gap*.62,a0=6.3*l.r()
     // One plant is a cushion: leaves that look outward and up, darker towards the soil, and the heads just out of them.
     const leaf=leaves[kind]??o.leaf,small=leaf==='geranium'?.62:.74
-    if(leaf==='lavender')l.tuft(leaf,X,y+.02,Z,o.s*1.1,h*.72,low?2:3,{ao:.8})
+    if(leaf==='lavender'||leaf==='feather')l.tuft(leaf,X,y+.02,Z,o.s*(leaf==='feather'?1.25:1.1),h*(leaf==='feather'?.95:.72),low?2:leaf==='feather'?4:3,{ao:.85})
     else for(let j=0,m=low?2:8;j<m;j++){const a=a0+j*2.39996,up=j?.35+.6*l.r():1.4,q=j?R*(.45+.65*l.r()):0,s=o.s*(low?1.3:small)*(.8+.35*l.r());D[0]=cos(a);D[1]=up;D[2]=sin(a)
      l.face(leaf,X+q*cos(a),y+h*(j?.18+.52*l.r():.72),Z+q*sin(a),D,s,6.3*l.r(),{ao:j?.50+.34*l.r():.88,n:[D[0]*.5,.85,D[2]*.5],sway:.2,tint:leafy[(i+j)%3]})}
     const spike=kind==='salvia'||kind==='lavenders'

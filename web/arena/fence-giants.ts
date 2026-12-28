@@ -3,7 +3,7 @@
 import type {Course,Gate} from '../../content/courses'
 import type {Kind} from './fence-style'
 // The places that have one, and what its designer would like to hang it on, best first.
-export const wants:Partial<Record<number,Kind[]>>={5:[],7:[],8:[],9:[],21:[],25:[]}
+export const wants:Partial<Record<number,Kind[]>>={5:[],7:[],8:[],9:[],25:[]}
 type Look={kind:Kind,room:number}
 // The last single fence with nothing on the ground between its uprights: there the figure is
 // seen from head to foot, and the stand has the whole round to look forward to it. A course may

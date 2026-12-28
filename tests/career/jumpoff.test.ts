@@ -9,13 +9,13 @@ import {ridden} from '../../tools/career/saddle'
 import {length,len} from '../../content/courses'
 import {raised} from '../../content/classes'
 import {isDrawn} from '../../content/drawn'
+import {drawnFor} from '../../content/small'
 import {cut,shortened} from '../../content/jumpoff'
 import {calendar,places} from '../../content/season-plan'
 import {classes,courseOf,turned} from '../../web/contest'
 import {faceOff,sameRing} from '../../web/interface/face-off'
 import {skills} from '../../tools/riding/players'
 import {clear,round} from '../../tools/riding/round'
-import {drawnFor} from '../../content/small'
 import {measured} from '../../web/career/riding'
 import {empty} from '../../web/sim'
 import {Run} from '../../web/run'
@@ -29,7 +29,8 @@ for(const site of stops.keys())for(const c of [coursesAt(site)[0],coursesAt(site
  assert.ok(jumps.every(g=>c.g.includes(g)),'The same fences, the same numbers');assert.deepEqual([...jumps].sort((a,b)=>c.g.indexOf(a)-c.g.indexOf(b)),jumps)
  assert.ok(jumps.every((g,i)=>g.part<2||jumps[i-1].num===g.num),'Combinations stay whole')
  assert.ok(j.route.every((p,i)=>!i||len(p,j.route[i-1])<1.1),c.id+' has a hole in the track');assert.ok(Math.abs(length(j.route)-j.len)<1e-6)
- for(const g of j.g){let times=0,inside=false;for(const p of j.route){const near=len(p,g.p)<g.w/2+(isDrawn(c)?2.7:3.6);if(near&&!inside)times++;inside=near}assert.equal(times,1,c.id+' passes fence '+g.num+' once')}
+ // In forty metres the way comes past the start and the finish again, which count only when it is their turn.
+ for(const g of j.g){if(!g.k&&(drawnFor(c.id)?.half??44)<30)continue;let times=0,inside=false;for(const p of j.route){const near=len(p,g.p)<g.w/2+(isDrawn(c)?2.7:3.6);if(near&&!inside)times++;inside=near}assert.equal(times,1,c.id+' passes fence '+g.num+' once')}
  for(const tall of [120,160])for(const x of [false,true]){const h=raised(j,tall,x);assert.equal(courseAt(site,h.id),h,'A stored ride finds it: '+h.id);visit(h,site,0,false)}
  // A course that is drawn for its ring was never ridden on the first riding, so today's has the word.
  // One in four may stop once at open water, which stands in the jump-off of Aachen only.
@@ -57,7 +58,8 @@ for(const s of calendar(1).filter(s=>!places[s.place].land)){
   const small=list.filter(k=>k.day===4&&k.need<=120);assert.equal(small.length,1);const c=courseOf(s,1,small[0]),g=c.g.filter(g=>g.k)
   // The small course of a drawn venue may be short, where its question is a tight turn or a line of three.
   assert.ok(sundayOf(coursesAt(places[s.place].site!)),stops[places[s.place].site!].city+' has a small course');assert.equal(first.filter(id=>id===c.id.replace(/h\d+/,'')).length,1,'Nobody else rides it');assert.equal(c.id.endsWith('x'),turned(s,1))
-  assert.ok(g.every(g=>g.k===1&&g.part<3&&g.h<=1.2)&&g.length>8&&g.length<13&&c.len>295&&c.len<545,c.id);assert.deepEqual([...new Set(g.map(q=>q.num))],Array.from({length:new Set(g.map(q=>q.num)).size},(_,i)=>i+1),'Numbered from one')
+  // In a ring of forty by eighty metres there is room for eight.
+  const tight=(drawnFor(c.id)?.half??44)<30;assert.ok(g.every(g=>g.k===1&&g.part<3&&g.h<=1.2)&&g.length>(tight?7:8)&&g.length<13&&c.len>(tight?285:295)&&c.len<545,c.id);assert.deepEqual([...new Set(g.map(q=>q.num))],Array.from({length:new Set(g.map(q=>q.num)).size},(_,i)=>i+1),'Numbered from one')
   const off=courseOf(s,1,small[0],1);assert.ok(off.id.includes('sj')&&off.mode===3&&off.len<c.len*.85,off.id)
   for(const q of [c,off]){assert.equal(courseAt(places[s.place].site!,q.id),q,'A stored ride finds it: '+q.id);if(!tried.has(q.id)){tried.add(q.id);const at=places[s.place].site!,r=[1,2].map(seed=>(drawnFor(q.id)?.outline?ridden(visit(q,at,0,stops[at].sand),{...day,version:measured},'good',{seed}):ridden(q,day,'good',{seed})).result);assert.ok(r.every(r=>r.status===1&&r.score<=8),q.id+' is rideable: '+r.map(r=>r.status+'/'+r.score))}}
  }

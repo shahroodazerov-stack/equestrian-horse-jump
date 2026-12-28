@@ -18,6 +18,7 @@ import {arch,bank,begin,clear,fence,flank,flight,lounge,P,screen,speakers,words,
 import type {Sponsor} from '../sponsors'
 import {mound,turfed} from '../sward'
 import {paint,shelter} from '../surfaces'
+import {atWork} from './at-work'
 import {bleacher,deck} from './bleacher'
 import {lineOf,type Line} from './bowl'
 import {hoarding,legend,pavement} from './edge'
@@ -55,7 +56,7 @@ function flying(k:Work,team:string,x:number,y0:number,z:number,h:number,wind:rea
 }
 // Half-timbering between two heights: pale stone, dark beams, a cross where the plan has one.
 function timbered(f:Face,u0:number,u1:number,v0:number,v1:number,o:{posts:number,cross?:readonly number[],o?:number}){
- const z=o.o??0,W=paint('stone',plaster),B=paint('timber',beam),n=o.posts,d=(u1-u0)/n;f.sheet(W,u0,v0,u1,v1,z)
+ const z=o.o??0,W=paint('render',plaster),B=paint('timber',beam),n=o.posts,d=(u1-u0)/n;f.sheet(W,u0,v0,u1,v1,z)
  for(let i=0;i<=n;i++)f.box(B,u0+i*d-.13,u0+i*d+.13,v0,v1,z,z+.09,'kb');for(const v of [v0,v1-.24])f.box(B,u0,u1,v,v+.24,z,z+.10,'k')
  for(const i of o.cross??[])for(const s of [-1,1]){const m=u0+(i+.5)*d,a=f.at(m-s*d/2,v0+.12,z+.05),c=f.at(m+s*d/2,v1-.12,z+.05);f.b.bar(B,a,c,.12,.24,false)}
 }
@@ -188,7 +189,7 @@ function canada(s:Stage,screens:NonNullable<Built['screens']>){
  b.pipe(paint('steel',0xeceeec),[[42.6,0,-96.4],[42.6,17.5,-96.4]],.09,low?6:10,.05);nation(k,'CAN',[42.6+1.7,17.2,-96.4+1.1],[.84,.54],{upright:false,w:3.6,h:2.0,wind:.3,pole:false})
  end('Stand, Canada House')
  // The lawn climbs to its foot: a smooth steep bank from the corner of the ring, no wall before it.
- const [ax,az]=corner,out:Corner=[.71,-.70],way:Corner=[.70,.71];mound(s.root,turfed('foothills',{wild:.05,mown:0,bare:0x7d7352}),{x0:30,x1:72,z0:-122,z1:-80,nx:low?26:60,nz:low?26:60,name:'Bank before Canada House',h:(x,z)=>{const d=(x-ax)*out[0]+(z-az)*out[1],u=(x-ax)*way[0]+(z-az)*way[1];if(d<-.3||d>11.5||u<-9||u>30)return -.6;const e=min(1,max(0,(u+9)/9))*min(1,max(0,(30-u)/5)),q=min(1,max(0,d/7.4));return 2.75*q*q*(3-2*q)*e*e*(3-2*e)-.03}})
+ const [ax,az]=corner,out:Corner=[.71,-.70],way:Corner=[.70,.71];mound(s.root,turfed('foothills',{as:'calgary',wild:.05,mown:0,bare:0x7d7352}),{x0:30,x1:72,z0:-122,z1:-80,nx:low?26:60,nz:low?26:60,name:'Bank before Canada House',h:(x,z)=>{const d=(x-ax)*out[0]+(z-az)*out[1],u=(x-ax)*way[0]+(z-az)*way[1];if(d<-.3||d>11.5||u<-9||u>30)return -.6;const e=min(1,max(0,(u+9)/9))*min(1,max(0,(30-u)/5)),q=min(1,max(0,d/7.4));return 2.75*q*q*(3-2*q)*e*e*(3-2*e)-.03}})
 }
 const corner:Corner=[37.5,-109.6]
 // ---- the right: a bank of lawn, a walk of pavers, steps of concrete, and over them the balcony of the boxes ----
@@ -223,7 +224,7 @@ function right(s:Stage){
 // The bank itself with everybody on it: rugs, low chairs, cool boxes, and a path of concrete with steps down the middle.
 function slope(s:Stage){
  const X0=53.9,X1=65.3,Z0=-87.5,Z1=-8.5,H=(x:number,z:number)=>{const t=max(0,min(1,(x-X0)/(X1-X0-.6))),e=min(1,min(z-Z0,Z1-z)/2.2);return x<X0-.4||z<Z0-1||z>Z1+1?-.5:.35*max(0,e)+(walk-.41)*(t*(1.35-.35*t))*max(0,e)+.03}
- mound(s.root,turfed('foothills',{wild:.15,mown:0,bare:0x7d7352}),{x0:X0-.8,x1:X1,z0:Z0-1.5,z1:Z1+1.5,nx:s.low?8:16,nz:s.low?30:70,h:H,name:'Bank with rugs'})
+ mound(s.root,turfed('foothills',{as:'calgary',wild:.15,mown:0,bare:0x7d7352}),{x0:X0-.8,x1:X1,z0:Z0-1.5,z1:Z1+1.5,nx:s.low?8:16,nz:s.low?30:70,h:H,name:'Bank with rugs'})
  const {k,end}=works(s,71,[256,256]),{b,low,r}=k,tints=[0x3a4d63,0x74423c,0x4c6049,0xa3976e,0x57505f,0xb5b0a0,0x35484b,0x8f6547,0x737c80]
  let last=-9;for(let i=0,n=low?46:150;i<n;i++){
   const x=X0+1.4+(X1-X0-2.6)*((i*.755)%1)+.4*(r()-.5),z=Z0+3+(Z1-Z0-6)*((i*.5698)%1)+.6*(r()-.5);if(abs(z+50)<2.4||abs(z+38)<6&&x<58.6)continue;const v=H(x,z),e=H(x+.9,z),a=-PI/2+(r()-.5)*.5,w=.62+.2*r(),l=.8+.2*r(),tilt=(e-v)/.9;last=i
@@ -237,7 +238,7 @@ function slope(s:Stage){
 }
 // ---- the clubhouses: half-timber and brown tiles, two floors of glass that look into the ring ----
 function clubs(s:Stage){
- const {k,end}=works(s,73,[1024,512]),{b,low,print,r}=k,B=paint('timber',beam),stone_=paint('stone',plaster),wall=paint('brick',brick),R=roofs(),step=low?.9:.42
+ const {k,end}=works(s,73,[1024,512]),{b,low,print,r}=k,B=paint('timber',beam),stone_=paint('render',plaster),wall=paint('brick',brick),R=roofs(),step=low?.9:.42
  // One: the great hall at the end of the grandstand, its long side to the lawn, a gable towards the bank.
  {const yaw=-2.228,f=new Face(b,55.2,0,8.9,yaw),h=16.2,D=-13.6
   f.box(stone_,-h,h,0,8.6,D,0,'b');f.box(wall,-h-.05,h+.05,0,1.0,D-.05,.05,'b');for(const [v,q] of [[1.5,2.7],[5.2,2.6]] as const){rooms(k,f,-h+.8,h-.8,v,q,.03,2.05,beam,.2);f.box(B,-h,h,v+q,v+q+.3,0,.14,'k')}
@@ -304,7 +305,7 @@ function patio(s:Stage){
  for(const u of [-h+2.5,h-3]){const p=f.at(u,.6,-13);peaks(k,{x:p[0],z:p[2],yaw,long:5,wide:5,eave:2.4,rise:2.0,n:1,guys:false,sides:true})}
  end('Stand patio')
  const H=(x:number,z:number)=>{const dx=x-(A[0]+C[0])/2,dz=z-(A[1]+C[1])/2,u=dx*cos(yaw)-dz*sin(yaw),o=dx*sin(yaw)+dz*cos(yaw);if(abs(u)>h+1||o>-10.4||o<-22)return -.6;const e=min(1,(h+1-abs(u))/3),q=o>-13?(-10.4-o)/2.6:o<-17?(o+22)/5:1;return 1.7*min(1,q)*e+.08*sin(x*.7+z*.4)-.05}
- mound(s.root,turfed('foothills',{wild:.8,bare:0x9a8a62}),{x0:-84,x1:-56,z0:-24,z1:52,nx:s.low?14:28,nz:s.low?26:54,h:H,name:'Bank over the road'})
+ mound(s.root,turfed('foothills',{as:'calgary',wild:.8,bare:0x9a8a62}),{x0:-84,x1:-56,z0:-24,z1:52,nx:s.low?14:28,nz:s.low?26:54,h:H,name:'Bank over the road'})
 }
 // ---- the wall round the lawn, the brick and the gravel ----
 function ground(s:Stage){
@@ -336,13 +337,13 @@ function lawn(s:Stage):NonNullable<Built['things']>{
  if(free(3.2,-25,4.2)){const [x,z]=[3.2,-25],n=8,R=2.75,W=P.white(),G=[0x1f5b45,0x24644c,0x1b5340].map(c=>paint('sheet',c)),a=(i:number)=>(i+.5)*2*PI/n,p=(i:number,q:number,y:number):P3=>[x+q*sin(a(i)),y,z+q*cos(a(i))]
   b.turn(paint('timber',0xdcdcd4),x,z,[[R+.1,0],[R+.1,.42],[0,.42]],n);for(let i=0;i<n;i++){b.bar(W,p(i,R,.42),p(i,R,2.75),.11,.11);const A=p(i,R,0),C=p(i+1,R,0),L=hypot(C[0]-A[0],C[2]-A[2]);if(i!==1){for(const y of [.55,1.25])b.bar(W,[A[0],y,A[2]],[C[0],y,C[2]],.06,.07,false);for(let j=1,m=round(L/(low?.4:.16));j<m;j++){const t=j/m;b.bar(W,[A[0]+(C[0]-A[0])*t,.55,A[2]+(C[2]-A[2])*t],[A[0]+(C[0]-A[0])*t,1.25,A[2]+(C[2]-A[2])*t],.03,.03,false)}}b.bar(W,[A[0],2.7,A[2]],[C[0],2.7,C[2]],.1,.16,false);b.leaf(W,[A[0],2.4,A[2]],[C[0],2.46,C[2]],[C[0],2.66,C[2]],[A[0],2.66,A[2]])
    for(const [q0,y0,q1,y1] of [[3.5,2.6,1.15,3.72],[1.35,3.86,0,4.6]] as const)for(let j=0,m=low?1:3;j<m;j++){const t=j/m,e=(j+1)/m,Q=(i:number,t:number)=>p(i,q0+(q1-q0)*t,y0+(y1-y0)*t);b.quad(G[(i+j)%3],Q(i,t),Q(i+1,t),Q(i+1,e),Q(i,e));if(!j)b.quad(paint('timber',0xd8d6ca),Q(i+1,0),Q(i,0),p(i,q1,y0+.02),p(i+1,q1,y0+.02))}b.quad(W,p(i,1.1,3.7),p(i+1,1.1,3.7),p(i+1,1.1,3.9),p(i,1.1,3.9))}
-  for(let i=0;i<n;i++)b.tri(W,p(i+1,1.15,3.73),p(i,1.15,3.73),[x,3.73,z],[1,0,0],[0,-1,0],[0,-1,0],[0,-1,0]);b.pipe(W,[[x,4.55,z],[x,5.0,z]],.05,6);for(let i=0;i<4;i++)k.person(x+1.5*sin(i*1.7),.42,z+1.5*cos(i*1.7),i%2===0,i*1.4)
+  for(let i=0;i<n;i++)b.tri(paint('timber',0xd8d6ca),p(i+1,1.15,2.62),p(i,1.15,2.62),[x,2.62,z],[1,0,0],[0,-1,0],[0,-1,0],[0,-1,0]);b.pipe(W,[[x,4.55,z],[x,5.0,z]],.05,6);for(let i=0;i<4;i++)k.person(x+1.5*sin(i*1.7),.42,z+1.5*cos(i*1.7),i%2===0,i*1.4)
   for(let i=0;i<n;i++)if(i!==1){const A=p(i,R+.55,0),C=p(i+1,R+.55,0);g.bed([[A[0],A[2]],[C[0],C[2]],[p(i+1,R+.15,0)[0],p(i+1,R+.15,0)[2]],[p(i,R+.15,0)[0],p(i,R+.15,0)[2]]],{leaf:'geranium',flower:'marigolds',tints:[0xe2b32c,0xe9c03a,0xd99a26],h:.46,s:.3,gap:.22})}
   things.push({x,z,r:3.4,h:4.6})}
  // Old cottonwoods: the trees are planted by the country (land.plants), here is only the room they need.
  for(const [x,z] of trunks)things.push({x,z,r:1.1,h:14});things.push({x:42.6,z:-96.4,r:.3,h:17})
  // Two bent runs of split rail with rough growth on both sides, as old as the ring.
- {const runs:Corner[][]=[[[9.6,33],[12.2,28],[16.4,23.6],[20,19]],[[14.6,37.4],[18.4,33.4],[22,28],[24.2,22.4]]];if(runs.flat().every(q=>free(q[0],q[1],2.6)))for(const run of runs){const m=paint('timber',0x84705a);for(let i=0;i<run.length-1;i++){const [A,C]=[run[i],run[i+1]],L=hypot(C[0]-A[0],C[1]-A[1]);for(const y of [.42,.78,1.12])b.pipe(m,[[A[0],y+.03*sin(i*3+y*9),A[1]],[C[0],y+.03*sin(i*5+y*7),C[1]]],.06,low?5:7,.05,true);for(const e of i?[C]:[A,C])b.pipe(m,[[e[0],0,e[1]],[e[0],1.32,e[1]]],.085,low?5:8,.08,true)
+ {const runs:Corner[][]=[[[9.6,33],[12.2,28],[16.4,23.6],[20,19]],[[14.6,37.4],[18.4,33.4],[22,28],[24.2,22.4]]];for(const run of runs){while(run.length&&!free(run[0][0],run[0][1],2.6))run.shift();if(run.length<2||!run.every(q=>free(q[0],q[1],2.6)))continue;const m=paint('timber',0x84705a);for(let i=0;i<run.length-1;i++){const [A,C]=[run[i],run[i+1]],L=hypot(C[0]-A[0],C[1]-A[1]);for(const y of [.42,.78,1.12])b.pipe(m,[[A[0],y+.03*sin(i*3+y*9),A[1]],[C[0],y+.03*sin(i*5+y*7),C[1]]],.06,low?5:7,.05,true);for(const e of i?[C]:[A,C])b.pipe(m,[[e[0],0,e[1]],[e[0],1.32,e[1]]],.085,low?5:8,.08,true)
    const nx=-(C[1]-A[1])/L,nz=(C[0]-A[0])/L;for(const e of [-1,1])g.bed([[A[0]+nx*e*.15,A[1]+nz*e*.15],[C[0]+nx*e*.15,C[1]+nz*e*.15],[C[0]+nx*e*1.05,C[1]+nz*e*1.05],[A[0]+nx*e*1.05,A[1]+nz*e*1.05]],{leaf:'geranium',flower:i%2?['geraniums','marigolds']:['marigolds','petunias','geraniums'],tints:i%2?[0xb23a2b,0xd6c44a]:[0xd6c44a,0xe8e4d2,0xb85a3a],h:.62,s:.34,gap:.42});things.push({x:(A[0]+C[0])/2,z:(A[1]+C[1])/2,r:1.9,h:1.3})}}}
  // A black buggy with its hood up, twice, where the course leaves room for it.
  for(const [list,turn] of [[[[31,33],[-36,31],[38,-14],[-40,8]],.7],[[[-39,-2],[44,-44],[-12,46],[33,-74]],-.5]] as [Corner[],number][]){const q=list.find(q=>free(q[0],q[1],3.4)&&things.every(t=>hypot(t.x-q[0],t.z-q[1])>6));if(q){buggy(k,q[0],q[1],turn);things.push({x:q[0],z:q[1],r:1.7,h:2.2})}}
@@ -372,7 +373,7 @@ export function* build(world:Stage):Generator<undefined,Built,undefined>{
  // What was put up goes over into the ring, and nothing of the turn is left behind.
  for(const o of [...root.children]){o.applyMatrix4(root.matrix);world.root.add(o)}world.root.remove(root)
  for(const g of mine.guests)world.guests.push(turned(g));for(const q of mine.chairs)world.chairs.push([-q[0],q[1],across-q[2],...q.slice(3,7),q[7]+PI]);for(const q of mine.bays)world.bays.push({...over(q),people:q.people.map(turned)})
- return {screens:screens.map(turned),things:things.map(over)}
+ const all=things.map(over);all.push(...atWork(world,all));return {screens:screens.map(turned),things:all}
 }
 function* raise(s:Stage):Generator<undefined,{screens:NonNullable<Built['screens']>,things:NonNullable<Built['things']>},undefined>{
  const screens:NonNullable<Built['screens']>=[],line=lineOf(survey.outline!,true)
@@ -394,8 +395,8 @@ function* raise(s:Stage):Generator<undefined,{screens:NonNullable<Built['screens
 }
 // The cottonwoods stand in two clumps where they stood when the ring was laid round them.
 const trunks:Corner[]=[[-27.6,-38.2],[-21.8,-37.4],[-24.4,-32.2],[-28.2,-17.2],[-23.0,-18.6],[-25.4,-11.8]]
-const tree=(x:number,z:number,h:number,i:number,w=.62,name?:string):Plant=>({kind:'olive',x,y:0,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:.86+.16*abs(sin(i*4.1)),...(name??i%6?{name:name??['maple1+','oak2+','birch1+','maple2+'][i%4]}:{})})
-const trees:Plant[]=([...trunks.map(([x,z],i)=>tree(x,z,[15.6,16.4,14.2,15.8,14.6,13.6][i],i,.55,['maple1+','oak2+','maple2+','maple1+','oak1+','maple2+'][i])),
+const tree=(x:number,z:number,h:number,i:number,w=.62,name?:string):Plant=>({kind:'olive',x,y:0,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:.86+.16*abs(sin(i*4.1)),...(name??i%6?{name:name??['poplar0+','poplar2+','birch1+','poplar1+','maple2+'][i%5]}:{})})
+const trees:Plant[]=([...trunks.map(([x,z],i)=>tree(x,z,[15.6,16.4,14.2,15.8,14.6,13.6][i],i,.55,['poplar0+','poplar1+','poplar2+','poplar1+','poplar0+','poplar2+'][i])),
  // Behind the grandstand and the clubhouses grows a belt of them, with spruces between.
  ...Array.from({length:22},(_,i)=>tree(97+6*sin(i*3.1)+(i%3)*5,-112+i*5.4,12+5*abs(sin(i*2.3)),i+10)),...Array.from({length:14},(_,i)=>tree(44+i*3.6+3*sin(i*2.2),-138+4*sin(i*1.7),11+5*abs(sin(i*1.9)),i+40)),...Array.from({length:26},(_,i)=>tree(22+i*2.6+2*sin(i*1.3),78+6*sin(i*2.9)-i*2.1+(i%2)*7,13+5*abs(sin(i*2.1)),i+60)),...Array.from({length:10},(_,i)=>tree(-24+i*4.4,84+6*sin(i*2.3),12+4*abs(sin(i*1.9)),i+100)),
  ...Array.from({length:9},(_,i)=>tree(-15+i*2.4+2*sin(i*2),-146-5*abs(sin(i*2.4)),9+5*abs(sin(i*1.7)),i+80)),...[[-14,-128],[-9.5,-137],[2,-130],[1.6,-141]].map(([x,z],i):Plant=>({kind:'pine',x,y:0,z,w:4.2,h:8.5+2.4*sin(i*2),yaw:i,tint:.9}))] as Plant[]).map(p=>({...p,x:-p.x,z:across-p.z,yaw:(p.yaw??0)+PI}))

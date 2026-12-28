@@ -85,7 +85,7 @@ const patch=on(512,512,(c,r)=>{const t=['#f2ede6','#e2702c','#e3cf5a','#d9a0cf',
 export const pictures:Record<string,Cell>={rose:[0,6,4,2,rose],field:[4,6,4,2,field],poster:[0,3,1.6,3,poster],palace:[1.6,4,2.56,2,palace],balloon:[4.2,4.1,1.8,1.8,balloon],bill:[6,4,2,2,bill],'line Versailles':[4,3,4,1,line],'mark Versailles':[1.6,2,2,2,plate],patch:[4,1,2,2,patch]}
 
 // ---- the wings. Each is drawn as the right one, outwards from the post.
-export type French='oval'|'poster'|'stone'|'lattice'|'cabins'|'kiosk'|'field'|'triomphe'|'balloon'|'torch'|'baroque'|'heart'|'sweets'|'parterre'|'cards'
+export type French='oval'|'poster'|'stone'|'trellis'|'cabins'|'kiosk'|'field'|'triomphe'|'balloon'|'torch'|'baroque'|'heart'|'sweets'|'parterre'|'cards'
 export type Wing=(j:Job,seed:number,pic:Pic)=>void
 const iron=()=>M('iron',0x6a5646,{rough:.55,metal:.15,wear:.35}),blue=()=>coat(0x1c3f94),limestone=()=>M('stone',0xd9cdb2,{wear:.35,rough:.85})
 export const ellipse=(x:number,y:number,a:number,b:number,n:number):P2[]=>arc(x,y,a,b,0,2*PI,n).slice(0,-1)
@@ -112,7 +112,7 @@ export const french:Record<French,Wing>={
   k.cut(m,[[c-w,.2],[c+w,.2],[c+w,s],[c-w,s]],0,.28,{b:.008,holes:[[[c-.13,.36],[c+.13,.36],[c+.13,s-.36],...arc(c+.02,s-.36,.11,.24,0,PI*.44,n),...arc(c-.02,s-.36,.11,.24,PI*.56,PI,n),[c-.13,s-.36]]]});k.box(d,c,(.36+s-.2)/2,0,.25,s-.5,.10,{b:0})
   for(const x of [c-w-.03,c+w+.03])k.turn(m,[[.042,.2],[.042,.24],[.028,.27],[.028,s-.10],[.04,s-.07],[.05,s-.02]],x,0,.10,{n:k.low?6:12});k.box(m,c,s+.02,0,2*w+.18,.05,.36,{b:.010});k.cut(m,[[c-w-.04,s+.04],[c+w+.04,s+.04],[c,h+.10]],0,.24,{b:.006,holes:[ellipse(c,s+.13,.06,.06,k.low?6:12)]});for(const x of [-.6,-.2,.2,.6])k.ball(m,c+x*w,s+.06+(1-Math.abs(x))*.24,0,.026,6);void seed
  },
- lattice({k,H},seed){
+ trellis({k,H},seed){
   const m=iron(),n=k.low?3:7,h=H+.06;for(const z of k.low?[.0]:[.13,-.13]){truss(k,m,t=>.30+.22*(1-t)**1.8*0,t=>.60+.52*(1-t)**1.7,.10,h-.34,n,z*(1),.020)}if(!k.low)for(const y of [.10,.55,1.0,h-.34])for(const x of [.31,.60+.52*(1-min(1,(y-.10)/(h-.44)))**1.7])k.box(m,x,y,0,.022,.022,.26,{b:0})
   // Its platform with a rail, and the four stone feet.
   k.box(m,.47,h-.30,0,.46,.05,.40,{b:.004});for(const z of [.18,-.18]){k.box(m,.47,h-.18,z,.44,.016,.016,{b:0});for(let i=0,q=k.low?3:9;i<q;i++)k.box(m,.26+.42*i/(q-1),h-.23,z,.010,.10,.010,{b:0})}k.box(M('stone',0x9c948a,{wear:.4}),.68,.05,0,.96,.10,.44,{b:.012});void seed
@@ -211,7 +211,7 @@ export function floor(form:French,{k,w,F}:Job,pic:Pic):boolean{
   // Rose window as a wall, its frame of stone, small roofs on the piers.
   const m=limestone();k.box(m,0,h/2,-.02,2*w,h,.17,{b:.006});const W=2*w-.18,part=min(1,h/(W*.5));for(const s of [1,-1])k.in(0,h/2,-.02+s*.0865,()=>k.face(art(pic('rose',[0,1-part,1,part]),.35),0,0,0,W,h-.05),{ry:s<0?PI:0});for(const x of [-w+.05,w-.05])k.box(m,x,h/2,-.02,.13,h-.004,.24,{b:.008});return true
  }
- if(form==='lattice'&&h>.22){
+ if(form==='trellis'&&h>.22){
   // The great arch between the feet of the tower.
   const m=iron(),n=k.low?8:22,y=(t:number)=>.02+(h-.10)*sin(PI*t)**.62,x=(t:number)=>-w+.06+(2*w-.12)*t;for(const z of k.low?[0]:[.07,-.09]){k.bar(m,Array.from({length:n+1},(_,i):P2=>[x(i/n),y(i/n)*.84]),z,.022,.022);k.bar(m,Array.from({length:n+1},(_,i):P2=>[x(i/n),y(i/n)]),z,.022,.022);for(let i=1;i<n;i++)k.beam(m,[x(i/n),y(i/n)*.84],[x((i+(i%2?.6:-.6))/n),y((i+(i%2?.6:-.6))/n)],z,.010,.012,0);for(let i=0;i<=n;i++){const X=-w+.03+(2*w-.06)*i/n;if(h-.03-y((X+w-.06)/(2*w-.12))>.02)k.beam(m,[X,max(.03,y(max(0,min(1,(X+w-.06)/(2*w-.12)))))],[X,h-.02],z,.010,.012,0)}k.box(m,0,h-.018,z,2*w-.03,.034,.026,{b:.003})}k.box(m,0,h-.005,-.01,2*w-.02,.010,.22,{b:0});return true
  }

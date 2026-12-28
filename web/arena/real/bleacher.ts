@@ -11,7 +11,7 @@ import {alloy,railing} from './pavilion'
 import type {Works} from './works'
 
 const {floor,max,min,round,PI}=Math
-const plank=()=>paint('zinc',0xb9bfc2),truss=()=>paint('zinc',0x9ba1a3)
+const plank=()=>paint('zinc',0x94999b),truss=()=>paint('zinc',0x868b8d)
 export type Bleacher={
  x:number,z:number,yaw:number,long:number,rows:number,ground?:number,
  // Height of the first tread, rise and depth of a row, blocks between the stairs, width of a stair.
@@ -25,7 +25,7 @@ export type Bleacher={
 }
 export function bleacher(k:Works,p:Bleacher){
  const {b,low}=k,y=p.ground??0,f=new Face(b,p.x,y,p.z,p.yaw),first=p.first??.42,up=p.up??.31,back=p.back??.76,blocks=p.blocks??1,aisle=p.aisle??1.2,L=p.long/2,full=p.full??.95,pitch=p.pitch??(p.seat?.53:.47)
- const ty=(j:number)=>first+j*up,zo=(j:number)=>-j*back,B=(p.long-aisle*(blocks-1))/blocks,start=(i:number)=>-L+i*(B+aisle),A=plank(),step=paint('steel',p.stair??0xb9bfc2),bar=paint('steel',p.rail??0x9ba1a3)
+ const ty=(j:number)=>first+j*up,zo=(j:number)=>-j*back,B=(p.long-aisle*(blocks-1))/blocks,start=(i:number)=>-L+i*(B+aisle),A=plank(),step=paint('steel',p.stair??0x9a9fa1),bar=paint('steel',p.rail??0x9ba1a3)
  for(let i=0;i<blocks;i++){
   const u0=start(i),u1=u0+B
   for(let j=0;j<p.rows;j++){
@@ -63,11 +63,11 @@ export function bleacher(k:Works,p:Bleacher){
  if(p.sides!==undefined)f.box(paint('canvas',p.sides),-L,L,.02,top,-deep-.02,-deep,'bt')
  return {f,top,deep}
 }
-export type Deck={u0:number,u1:number,o0:number,o1:number,h:number,wall:number,floor?:number,coping?:number,wallAs?:'render'|'timber'|'canvas'|'concrete',rail?:string,railColour?:number,railHeight?:number}
-// rail names the sides that have a railing: f front, b back, l and r.
+export type Deck={u0:number,u1:number,o0:number,o1:number,h:number,wall:number,foot?:number,floor?:number,coping?:number,wallAs?:'render'|'timber'|'canvas'|'concrete',rail?:string,railColour?:number,railHeight?:number}
+// rail names the sides that have a railing: f front, b back, l and r. With a foot it is a floor over something else.
 export function deck(k:Works,f:Face,p:Deck){
  const {b,low}=k,W=paint(p.wallAs??'render',p.wall),{u0,u1,o0,o1,h}=p
- f.box(W,u0,u1,0,h-.08,o0,o1,'bt');f.box(paint('timber',p.floor??0x8f8a80),u0-.05,u1+.05,h-.08,h,o0-.05,o1+.05,'b')
+ f.box(W,u0,u1,p.foot??0,h-.08,o0,o1,p.foot?'t':'bt');f.box(paint('timber',p.floor??0x8f8a80),u0-.05,u1+.05,h-.08,h,o0-.05,o1+.05,'b')
  if(p.coping!==undefined)f.box(paint('timber',p.coping),u0-.07,u1+.07,h-.16,h+.02,o1,o1+.08,'k')
  const rail=p.rail??'',c=p.railColour,H=p.railHeight,side=(at:P3,turn:number)=>new Face(b,...at,f.yaw+turn)
  if(rail.includes('f'))railing(k,f,u0+.05,u1-.05,h,o1-.08,c,H);if(rail.includes('b'))railing(k,side(f.at((u0+u1)/2,0,o0),PI),-(u1-u0)/2+.05,(u1-u0)/2-.05,h,-.08,c,H)
@@ -79,8 +79,16 @@ export function steps(k:Works,f:Face,u:number,w:number,h:number,o:number,c=0x8f8
  const n=max(1,round(h/.17)),m=paint('timber',c),{b,low}=k;for(let i=0;i<n;i++){const v=h*(n-i)/(n+1),q=o+.29*(i+1);f.box(m,u-w/2,u+w/2,low?0:v-.05,v,q-.31,q,'b')}
  for(const s of [-1,1]){const e=o+.29*n,r=paint('steel',railColour),x=u+s*(w/2+.02);b.bar(m,f.at(x,h-.12,o),f.at(x,.02,e),.05,.24,false);b.pipe(r,[f.at(x,h,o+.03),f.at(x,h+.95,o+.03),f.at(x,h/(n+1)+.95,e-.05),f.at(x,h/(n+1),e-.05)],.021,low?4:6);if(!low)for(let i=1;i<n;i++)b.pipe(r,[f.at(x,h*(1-i/(n+1)),o+.29*i),f.at(x,h*(1-i/(n+1))+.93,o+.29*i)],.009,4)}
 }
+// A camera for television on three legs: the long lens with its hood, the box behind it, the finder on top of it and two
+// handles. Whoever works it stands behind, so it begins half a metre before the point it is given.
+function camera(k:Works,f:Face){
+ const {b,low}=k,B=paint('fibre',0x17181a),G=paint('fibre',0x34373a),o=.58,y=1.42
+ for(let i=0;i<3;i++){const a=PI/3+i*2*PI/3;b.pipe(B,[f.at(0,y-.16,o),f.at(.42*Math.sin(a),0,o+.42*Math.cos(a))],.02,4)}
+ f.box(B,-.09,.09,y-.18,y-.08,o-.1,o+.1,'b');f.box(G,-.12,.12,y-.08,y+.20,o-.30,o+.12,'b');f.box(B,-.13,.13,y-.07,y+.19,o+.12,o+.62,'b');if(low)return
+ f.box(B,-.145,.145,y-.09,y+.21,o+.62,o+.74,'b');f.box(B,-.10,.10,y+.24,y+.38,o-.22,o-.04,'b');for(const e of [-1,1])b.pipe(B,[f.at(e*.13,y-.06,o-.2),f.at(e*.22,y-.16,o-.48)],.012,4)
+}
 // A tower of scaffold tubes: decks at the heights given, braces, a ladder, a roof of cloth over the last.
-export function tower(k:Works,p:{x:number,z:number,yaw:number,w:number,d:number,decks:readonly number[],roof?:number,skirt?:number,crew?:readonly (readonly [u:number,o:number,turn:number])[]}){
+export function tower(k:Works,p:{x:number,z:number,yaw:number,w:number,d:number,decks:readonly number[],roof?:number,skirt?:number,crew?:readonly (readonly [u:number,o:number,turn:number])[],cameras?:boolean}){
  const {b,low}=k,f=new Face(b,p.x,0,p.z,p.yaw),T=alloy(),W=p.w/2,D=p.d/2,last=p.decks[p.decks.length-1],H=last+(p.roof?2.35:1.05),tube=(a:P3,c:P3,r=.024)=>b.pipe(T,[a,c],r,low?4:6)
  for(const u of [-W,W])for(const o of [-D,D]){tube(f.at(u,.0,o),f.at(u,H,o));f.box(paint('zinc',0x8f9598),u-.1,u+.1,0,.012,o-.1,o+.1,'b')}
  let from=.25;for(const v of [...p.decks,last+1.0]){for(const s of [-1,1]){tube(f.at(-W,v,s*D),f.at(W,v,s*D));tube(f.at(s*W,v,-D),f.at(s*W,v,D))}
@@ -89,6 +97,6 @@ export function tower(k:Works,p:{x:number,z:number,yaw:number,w:number,d:number,
  if(p.skirt!==undefined)for(const s of [-1,1]){b.leaf(paint('canvas',p.skirt),f.at(-W,last-.55,s*(D+.03)),f.at(W,last-.55,s*(D+.03)),f.at(W,last+1.0,s*(D+.03)),f.at(-W,last+1.0,s*(D+.03)),f.way(0,1));b.leaf(paint('canvas',p.skirt),f.at(s*(W+.03),last-.55,D),f.at(s*(W+.03),last-.55,-D),f.at(s*(W+.03),last+1.0,-D),f.at(s*(W+.03),last+1.0,D),f.way(0,1))}
  if(p.roof!==undefined){const C=paint('canvas',p.roof),e=.25,a=f.at(-W-e,H,D+e),c=f.at(W+e,H,D+e),d=f.at(W+e,H,-D-e),g=f.at(-W-e,H,-D-e),q=f.at(0,H+.7,0);for(const [s,t] of [[a,c],[c,d],[d,g],[g,a]] as const){b.tri(C,s,t,q);b.tri(C,t,s,q);b.leaf(C,[s[0],s[1]-.2,s[2]],[t[0],t[1]-.2,t[2]],t,s,[0,1,0])}}
  if(!low){for(const s of [-1,1])tube(f.at(-W-.12,0,s*.2),f.at(-W-.12,last+1,s*.2),.018);for(let v=.3;v<last;v+=.3)tube(f.at(-W-.12,v,-.2),f.at(-W-.12,v,.2),.012)}
- for(const [u,o,t] of p.crew??[])k.person(...f.at(u,last+.05,o),false,p.yaw+t)
+ for(const [i,[u,o,t]] of (p.crew??[]).entries()){k.person(...f.at(u,last+.05,o),false,p.yaw+t);if(p.cameras||!i)camera(k,f.turned(u,last+.05,o,t))}
  return f
 }

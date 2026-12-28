@@ -61,7 +61,7 @@ export const pictures:Record<string,Cell>={knot:[0,6,2,2,knot],panel:[2,7,2,1,pa
 // A picture laid flat on a disc that is drawn from its middle outwards, on the front (s=1) or on the back.
 export const flat=(k:Craft,s:number)=>(u:number,v:number):P2=>{const t=2*PI*(s>0?u:1-u);return [.5+.5*v*cos(t)*((s>0)!==turned(k)?1:-1),.5+.5*v*sin(t)]}
 // ---- the wings, each drawn as the right one, outwards from the post
-export type Domaine='discs'|'ladder'|'surf'|'dancers'|'head'|'carved'|'monogram'|'pillar'|'planks'|'medal'|'ecurie'|'post'|'glow'
+export type Domaine='discs'|'ladder'|'boards'|'dancers'|'mare'|'carved'|'monogram'|'pillar'|'planks'|'rosette'|'ecurie'|'post'|'glow'
 const white=()=>coat(0xf5f5f2,.10),honey=()=>M('wood',0xd08a35,{rough:.5,wear:.18}),grey=()=>coat(0x5d6467)
 const shape=(p:Dots,x:number,y:number,s:number,flip=1):P2[]=>{const o=p.map(([a,b]):P2=>[x+flip*a*s,y-b*s]);let e=0;for(let i=0;i<o.length;i++){const [a,b]=o[i],[c,d]=o[(i+1)%o.length];e+=a*d-c*b}return e<0?o.reverse():o}
 export const chantilly:Record<Domaine,Wing>={
@@ -75,7 +75,7 @@ export const chantilly:Record<Domaine,Wing>={
   const m=honey(),h=H+.01,x0=.30,x1=.96,n=4;for(const x of [x0,x1]){k.box(m,x,h/2+.03,0,.082,h-.05,.082,{b:.007});k.box(m,x,h+.005,0,.10,.03,.10,{b:.006})}for(let i=0;i<=n;i++)k.box(m,(x0+x1)/2,.14+(h-.24)*i/n,0,x1-x0-.08,.07,.052,{b:.005})
   for(let i=0;i<n;i++){const a=.14+(h-.24)*i/n+.035,b=.14+(h-.24)*(i+1)/n-.035;if((i+seed)%2)k.beam(m,[x0+.04,a],[x1-.04,b],0,.05,.036,.004);else k.beam(m,[x1-.04,a],[x0+.04,b],0,.05,.036,.004)}feet(k,m,[x0,x1],.76,.08,.085)
  },
- surf({k,H},seed,pic){
+ boards({k,H},seed,pic){
   // Two boards stand in a rack of white tube, one is taller.
   const n=k.low?10:26;for(const [i,[x,z,h,w]] of ([[.42,-.05,H-.02,.205],[.90,.06,H+.34,.235]] as const).entries()){
    const o=Array.from({length:2*n},(_,j):P2=>{const t=2*PI*j/(2*n),s=sin(t);return [x+w*cos(t)*(1-.10*s)*(1-.25*Math.max(0,s)**3),.06+(h-.06)/2+(h-.06)/2*Math.sign(s)*Math.abs(s)**.86]}),name=(i+seed)%2?'palm':'wave';k.cut(white(),o,z,.055,{b:.016})
@@ -96,7 +96,7 @@ export const chantilly:Record<Domaine,Wing>={
    k.box(coat(0xf2f1ec),x,.03,z,.36,.05,.44,{b:.010})
   }
  },
- head({k,H},seed){
+ mare({k,H},seed){
   // It stands on a white chest, and the red board behind it shows all round.
   const s=.0101,x=.74,y=H+.20-60*s,o=shape(head,x-.02,y,s),r=coat(0xc22430),w=white(),foot=y-60*s+.02,g=o.map(([a,b]):P2=>[x-.02+(a-x+.02)*1.10,y+(b-y)*1.055]);k.cut(r,g.map(([a,b]):P2=>[Math.max(.27,Math.min(1.24,a)),b]),-.018,.030,{b:.004});k.cut(w,o,.018,.034,{b:.004})
   for(const z of [.037,-.035]){k.bar(r,[[x-.02-14*s,y+14*s],[x-.02+20*s,y-2*s],[x-.02+42*s,y-10*s]],z,.018,.006);k.bar(r,[[x-.02+4*s,y+40*s],[x-.02+14*s,y+6*s],[x-.02+22*s,y-18*s]],z,.018,.006);k.turn(r,[[.016,0],[0,.004]],x-.02+14*s,y+20*s,z,{n:8,rx:z>0?PI/2:-PI/2})}
@@ -122,8 +122,8 @@ export const chantilly:Record<Domaine,Wing>={
   const m=M('wood',0x8a4a2a,{rough:.8,wear:.4}),d=M('wood',0x4a2a1a,{rough:.8,wear:.4}),x0=.30,x1=1.16,h=H-.02,n=6;for(const x of [x0,x1])k.box(d,x,(x===x0?h:h-.12)/2+.02,0,.095,(x===x0?h:h-.12),.095,{b:.008});for(let i=0;i<n;i++){const y=.20+(h-.36)*(i+.5)/n;k.box(m,(x0+x1)/2,y,0,x1-x0-.10,(h-.36)/n-.014,.030,{b:.004,rz:.006*((i*7+seed)%3-1)})}
   const s=.0045,cx=(x0+x1)/2,cy=h*.55;for(const z of [.020,-.020])k.cut(coat(0xefe2c8),shape(trot,cx,cy,s),z,.008,{b:.001});feet(k,d,[x0,x1],.74,.08,.09)
  },
- medal({k,H},seed,pic){
-  const n=k.low?16:40,x=.74,a=.40,b=min(.58,H*.36),y=H-.005-b,ring=M('paint',0xdcc9a2,{rough:.35,wear:.1}),d=coat(0x18284e);k.cut(ring,ellipse(x,y,a+.045,b+.045,n),0,.070,{b:.010});k.cut(d,ellipse(x,y,a-.01,b-.01,n),0,.078,{b:.004});const p=art(pic('medal'));for(const s of [1,-1])k.skin(p,n,2,(u,v)=>{const t=2*PI*(s>0?u:1-u);return [x+(a-.02)*v*cos(t),y+(b-.02)*v*sin(t),s*.0402]},{back:false,uv:flat(k,s)})
+ rosette({k,H},seed,pic){
+  const n=k.low?16:40,x=.74,a=.40,b=min(.58,H*.36),y=H-.005-b,ring=M('paint',0xdcc9a2,{rough:.35,wear:.1}),d=coat(0x18284e);k.cut(ring,ellipse(x,y,a+.045,b+.045,n),0,.070,{b:.010});k.cut(d,ellipse(x,y,a-.01,b-.01,n),0,.078,{b:.004});const p=art(pic('rosette'));for(const s of [1,-1])k.skin(p,n,2,(u,v)=>{const t=2*PI*(s>0?u:1-u);return [x+(a-.02)*v*cos(t),y+(b-.02)*v*sin(t),s*.0402]},{back:false,uv:flat(k,s)})
   k.box(d,x,.34,0,.10,.66,.06,{b:.006});k.box(ring,x,.70,0,.16,.03,.10,{b:.005});k.box(d,x,.05,0,.86,.09,.36,{b:.012});k.box(ring,x,.105,0,.78,.016,.28,{b:.004});void seed
  },
  ecurie({k,H},seed,pic){
@@ -149,10 +149,10 @@ export function floor(form:Domaine,{k,w,F}:Job,pic:Pic):boolean{
  const h=F-.015,W=2*w-.03
  const board=(name:string,m:Mat,H1:number,part?:readonly [number,number,number,number],wide=W-.05)=>{k.box(m,0,H1/2+.01,.02,W,H1-.02,.045,{b:.004});for(const s of [1,-1])k.in(0,H1/2+.01,.02+s*.0235,()=>k.face(art(pic(name,part)),0,0,0,wide,H1-.05),{ry:s<0?PI:0});for(const x of [-w*.7,w*.7])k.box(M('wood',0x7b6852,{rough:.85,wear:.6}),x,.02,.02,.07,.04,.46,{b:.006});return true}
  if(form==='discs')return board('plank',coat(0xededea),min(h,.52),undefined,min(W-.05,(min(h,.52)-.05)*4))
- if(form==='planks'||form==='head')return board('horses',M('wood',0x8a4a2a,{rough:.8,wear:.4}),min(h,.46),undefined,min(W-.05,(min(h,.46)-.05)*4*1.6))
+ if(form==='planks'||form==='mare')return board('horses',M('wood',0x8a4a2a,{rough:.8,wear:.4}),min(h,.46),undefined,min(W-.05,(min(h,.46)-.05)*4*1.6))
  if(form==='post'||form==='pillar'){const m=form==='post'?coat(0xb01f2e):coat(0x17181c),e=form==='post'?white():coat(0x9ad7d0),H1=min(h,.50),n=round(W/.17);k.box(e,0,.05,.02,W,.07,.05,{b:.004});k.box(e,0,H1-.03,.02,W,.05,.05,{b:.004});for(let i=0;i<n;i++)k.box(i%2?e:m,-W/2+W*(i+.5)/n,H1/2,.02,W/n-.05,H1-.12,.026,{b:.003});return true}
  if(form==='ladder'){const m=honey(),H1=min(h,.58),n=4;for(const y of [.06,H1-.035])k.box(m,0,y,.02,W,.07,.05,{b:.005});for(let i=0;i<=n;i++)k.box(m,-W/2+.035+(W-.07)*i/n,H1/2,.02,.07,H1-.10,.046,{b:.004});for(let i=0;i<n;i++){const a=-W/2+.07+(W-.07)*i/n,b=a+(W-.07)/n-.07;k.beam(m,i%2?[a,.10]:[b,.10],i%2?[b,H1-.07]:[a,H1-.07],.02,.045,.034,.003)}return true}
- if(form==='ecurie'||form==='carved'||form==='medal'||form==='monogram')return board('line Chantilly',coat(form==='carved'?0x14382c:form==='medal'?0x18284e:form==='monogram'?0x5b3a24:0x46618a),min(h,.42),undefined,min(W-.05,(min(h,.42)-.05)*4))
+ if(form==='ecurie'||form==='carved'||form==='rosette'||form==='monogram')return board('line Chantilly',coat(form==='carved'?0x14382c:form==='rosette'?0x18284e:form==='monogram'?0x5b3a24:0x46618a),min(h,.42),undefined,min(W-.05,(min(h,.42)-.05)*4))
  // Planks in the paint of the wings, with air between them.
- const [a,b]=({surf:[0x1c78ae,0xee7a26],dancers:[0x1f5fa8,0xf2f1ec],glow:[0xd9541c,0xf39a34]} as Record<string,[number,number]>)[form],H1=min(h,.54),n=Math.max(1,round(H1/.18));for(let i=0;i<n;i++)k.box(coat(i%2?b:a),0,.03+(H1-.03)*(i+.5)/n,.01+.012*(i%2),W-.03*(i%2),(H1-.03)/n-.024,.028,{b:.004});for(const x of [-w*.62,w*.58])k.box(M('wood',0x7b6852,{rough:.85,wear:.6}),x,H1/2,-.018,.06,H1-.02,.03,{b:.003});return true
+ const [a,b]=({boards:[0x1c78ae,0xee7a26],dancers:[0x1f5fa8,0xf2f1ec],glow:[0xd9541c,0xf39a34]} as Record<string,[number,number]>)[form],H1=min(h,.54),n=Math.max(1,round(H1/.18));for(let i=0;i<n;i++)k.box(coat(i%2?b:a),0,.03+(H1-.03)*(i+.5)/n,.01+.012*(i%2),W-.03*(i%2),(H1-.03)/n-.024,.028,{b:.004});for(const x of [-w*.62,w*.58])k.box(M('wood',0x7b6852,{rough:.85,wear:.6}),x,H1/2,-.018,.06,H1-.02,.03,{b:.003});return true
 }

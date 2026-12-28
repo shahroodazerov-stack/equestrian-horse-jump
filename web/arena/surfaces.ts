@@ -99,6 +99,8 @@ function made(low:boolean){
    const float tile_[${rows.length}]=${list(rows.map(r=>r.tile))};const float deep_[${rows.length}]=${list(rows.map(r=>r.deep))};const float metal_[${rows.length}]=${list(rows.map(r=>r.metal))};
    const float rain_[${rows.length}]=${list(rows.map(r=>r.rain))};const float tread_[${rows.length}]=${list(rows.map(r=>r.tread))};
    vec2 slope_;float rough_,met_;vec2 gx_,gy_;
+   // One layer of the scans as a stain metres wide. Those need no sharpness along the slant, which reads up to eight times.
+   float stain_(vec2 p,float l,vec2 gx,vec2 gy){return textureLod(finishA,vec3(p,l),.5*log2(max(max(dot(gx,gx),dot(gy,gy))*float(textureSize(finishA,0).x*textureSize(finishA,0).x),1e-9))).g;}
    mat3 frame_(vec3 P,vec3 N,vec2 a,vec2 b){vec3 q0=dFdx(P),q1=dFdy(P),u=cross(q1,N),v=cross(N,q0),t=u*a.x+v*b.x,w=u*a.y+v*b.y;float d=max(dot(t,t),dot(w,w)),k=d==0.?0.:inversesqrt(d);return mat3(t*k,w*k,N);}\n`)
    +s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    diffuseColor.rgb*=vInk;
@@ -119,13 +121,14 @@ function made(low:boolean){
     diffuseColor.rgb*=2.*c*c;slope_=(q.rg*2.-1.)*deep_[kind_];rough_=q.b;met_=metal_[kind_];
     // The same wall is never one colour over its whole length.
     vec2 far_=vec2(at_.x+at_.z*.83,at_.y+at_.z*.31);
-    float wide=texture(finishA,vec3(far_*.043,1.)).g,mid=texture(finishA,vec3(far_.yx*.17+.3,9.)).g;
+    vec2 fx=dFdx(far_),fy=dFdy(far_);float wide=stain_(far_*.043,1.,fx*.043,fy*.043),mid=stain_(far_.yx*.17+.3,9.,fx*.17,fy*.17);
     diffuseColor.rgb*=1.+.34*(wide-.707)+.3*(mid-.707);
     // Rain washes dust down the wall. It gathers under ledges, where little light comes.
-    float way=abs(n.x)>abs(n.z)?at_.z:at_.x,run=texture(finishA,vec3(way*.37,at_.y*.021+.4,1.)).g,run2=texture(finishA,vec3(way*1.31+.2,at_.y*.05,1.)).g;
-    float rain=(1.-flat_)*rain_[kind_]*(1.-smoothstep(.56,.70,run*.6+run2*.4));
+    float way=abs(n.x)>abs(n.z)?at_.z:at_.x,rain=0.;
+    if(flat_<1.){vec2 wx=abs(n.x)>abs(n.z)?px.zy:px.xy,wy=abs(n.x)>abs(n.z)?py.zy:py.xy,k1=vec2(.37,.021),k2=vec2(1.31,.05);float run=stain_(vec2(way,at_.y)*k1+vec2(0.,.4),1.,wx*k1,wy*k1),run2=stain_(vec2(way,at_.y)*k2+vec2(.2,0.),1.,wx*k2,wy*k2);
+     rain=(1.-flat_)*rain_[kind_]*(1.-smoothstep(.56,.70,run*.6+run2*.4));}
     // Feet, birds and leaves on the level faces.
-    float spot=texture(finishA,vec3(at_.xz*.31,1.)).g,worn=(1.-smoothstep(.60,.76,spot*.6+wide*.4))*smoothstep(.5,.9,up)*tread_[kind_];
+    float worn=0.;if(up>.5){float spot=stain_(at_.xz*.31,1.,px.xz*.31,py.xz*.31);worn=(1.-smoothstep(.60,.76,spot*.6+wide*.4))*smoothstep(.5,.9,up)*tread_[kind_];}
     float hem=(1.-flat_)*exp(-max(at_.y,0.)*2.6)*.5*min(1.,rain_[kind_]*1.6);
     float dirt=clamp(rain*(.55+.45*(1.-vOpen))+worn*.75+hem,0.,1.);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.44,.40,.34)+vec3(.008,.007,.005),dirt*.62);
@@ -208,12 +211,18 @@ function made(low:boolean){
    if(kind_==${names.indexOf('canvas')})reflectedLight.directDiffuse+=directionalLights[0].color*max(0.,-dot(nonPerturbedNormal,directionalLights[0].direction))*diffuseColor.rgb*vec3(.27,.268,.255);
    #endif`)
   s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>',`{float o=sqrt(clamp(vOpen,.02,1.));reflectedLight.indirectDiffuse*=o;reflectedLight.indirectSpecular*=o*mix(o,1.,.4);
+   // Where the light that comes back is worked out for the place (web/light/nooks.ts) it brings its own colour and the people's sun with
+   // it, and these two guesses stand back. With both of them the white roof of a stand over a lawn was lilac.
+   float guess_=1.;
+   #ifdef NOOKED_
+   guess_=1.-bouncedTold();
+   #endif
    // What little light turns twice under a roof has lost the green of the lawn.
    float g=dot(reflectedLight.indirectDiffuse,vec3(.2126,.7152,.0722)),i=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
-   reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,g/max(i,1e-3)*diffuseColor.rgb,min(1.,3.*(1.-o)));
+   reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,g/max(i,1e-3)*diffuseColor.rgb,guess_*min(1.,3.*(1.-o)));
    // Rows of people in the sun light the roof above them.
    #if NUM_DIR_LIGHTS > 0
-   reflectedLight.indirectDiffuse+=diffuseColor.rgb*directionalLights[0].color*vec3(.036,.034,.030)*(1.-o)*(1.-smoothstep(-.6,1.,vUp));
+   reflectedLight.indirectDiffuse+=guess_*diffuseColor.rgb*directionalLights[0].color*vec3(.036,.034,.030)*(1.-o)*(1.-smoothstep(-.6,1.,vUp));
    #endif
    }`)
  }

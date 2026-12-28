@@ -47,6 +47,7 @@ export function hedgerow(root:T.Object3D,list:Hedge[],low:boolean){
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*lean_*(gl_FrontFacing?1.:-1.));')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularF90=.18;material.specularColor*=.6;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=.55+.45*deep_;reflectedLight.indirectSpecular*=.3;')}
+ m.userData.gives=[.064,.110,.019] // of the light
  m.customProgramCacheKey=()=>'long-hedge'
  const o=new T.Mesh(g,m);o.name='Clipped hedges';o.receiveShadow=true;root.add(o)
  if(l.tris){const twigs=l.build();twigs.name='Twigs on the hedges';twigs.castShadow=false;root.add(twigs)}

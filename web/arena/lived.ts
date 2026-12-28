@@ -178,7 +178,8 @@ function cloth(b:Body,m:ReturnType<typeof paint>,n:number,k:number,at:(u:number,
 // A coat thrown over a rail: gathered where it bends, wider and in deeper folds further down, the hem no straight line,
 // and its sleeves hang lower than the rest. What is narrow is a scarf, with both ends in front of each other.
 export function thrown(b:Body,x:number,y:number,z:number,w:number,c:number,t:number){
- const m=paint('canvas',c),scarf=w<.26,long=scarf?.40+.24*t:.30+.16*t,back=scarf?.30+.3*lot([x,t,1]):long*.86,r=.034,turn=PI*r
+ // Not canvas: the sun comes through that, and wool under the roof of a stand would shine like a lamp.
+ const m=paint('fibre',c),scarf=w<.26,long=scarf?.40+.24*t:.30+.16*t,back=scarf?.30+.3*lot([x,t,1]):long*.86,r=.034,turn=PI*r
  // The way over the rail, from the hem in front to that behind: height, depth, and how far down it hangs there.
  const whole=long+turn+back,over=(v:number):[number,number,number]=>{const s=v*whole;if(s<long)return [y-(long-s),z+r,(long-s)/long];if(s>long+turn)return [y-(s-long-turn),z-r-.004,(s-long-turn)/back];const a=(s-long)/r;return [y+r*sin(a),z+r*Math.cos(a),0]}
  const fold=(u:number,down:number)=>(sin(u*(scarf?9:15)+t*40)+.55*sin(u*(scarf?17:27)+t*23+down*1.4))*(.25+.75*down)

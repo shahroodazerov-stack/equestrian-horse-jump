@@ -62,7 +62,18 @@ const gruendenmoos=drawn(49,[[46,60],[-62,60],[-64,58],[-64,-50],[-60,-54],[19,-
 // east end, and one cut off where the riders come in beside the stand. Three small trees on an island before the gate stay there all year.
 const kralingseBos:Floor={...drawn(31.3,[[28.5,60],[22,57],[-43.8,54.4],[-50,50.8],[-50.2,10.2],[37.3,-10.4],[50.2,41.3],[34.1,60]],
  [[32.8,44.8,5.4]]),tight:true}
-export const floors:Record<number,Floor>={1:hauptstadion,2:spruceMeadows,3:ballsbridge,4:siena,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},10:allEngland,11:etoile,12:ecuries,13:francoisAndre,14:kleinFlottbek,16:gruendenmoos,17:kralingseBos}
+// The International Arena at Wellington, measured from the air: 79 by 110 m, its corners cut off.
+const wellington=drawn(5.5,[[-31,60],[-36,56],[-38.3,50],[-39.3,38],[-39.3,-43],[-34,-50],[31.5,-50.3],[38.8,-40],[40,0],[40.6,53],[35.5,60]])
+// The lawn of Governors Island, from the course plan and from the air: 40 by 83 m, the gate in the corner by the stands.
+const newyork:Floor={half:19,north:22,south:59,gate:-16}
+// The sand between 21st and 22nd Street in Miami Beach: the same ring, with the gate on the side of the water.
+const miami:Floor={half:19,north:22,south:59,gate:14}
+// Campo Marte in April 2026, measured from the photos and the satellite: 82 by 117 m of grass, the gate in the corner under the steel pergola.
+const mexico:Floor={half:40,north:56,south:59,gate:35.5}
+// The eastern ring of the Sociedade Hípica Brasileira, measured from the air: straight along the clubhouse and along the gate,
+// a long bow round the trees at the far end. The gate is in the corner by the avenue.
+const rio=drawn(23,[[-27,60],[-31,56],[-32.4,50],[-32.2,5],[-31.4,-10.6],[-29.4,-24.8],[-25.4,-33.3],[-19.4,-38.8],[-12.3,-41.6],[-2.8,-41.8],[7.3,-38],[17.2,-29.1],[24.2,-18],[28,-4.9],[31.7,13.6],[34.3,38],[34.5,51],[31,57.5],[28,60]])
+export const floors:Record<number,Floor>={1:hauptstadion,2:spruceMeadows,3:ballsbridge,4:siena,5:{half:22,north:41,south:59,gate:-13},8:{half:25,north:31,south:59,gate:-16},10:allEngland,11:etoile,12:ecuries,13:francoisAndre,14:kleinFlottbek,16:gruendenmoos,17:kralingseBos,19:wellington,20:miami,21:newyork,22:mexico,23:rio}
 // A hall whose courses are drawn before it is as narrow stands only here.
 export const planned:Record<number,Floor>={...floors}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
@@ -84,10 +95,12 @@ export const barsIn=(f:Floor)=>Math.min(80,Math.floor(f.north))
 export const northOf=(c:Pick<Course,'id'>)=>{const f=drawnFor(c.id);return f&&barsIn(f)}
 // A plan that nobody has carried to a venue yet still knows the ring it was measured in.
 export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>{const at=c&&!c.home?c.circuit?.site:undefined,plan=c&&!c.home&&!c.circuit?drawnFor(c.id):undefined;return plan?.outline?plan:floorAt(at!==undefined&&(roomy(floorAt(at))||own(c!.id,at))?at:undefined)}
+// What stands in a real ring all year and is never carried out for a course: x, z and radius with its planting.
+export const standing:Record<number,readonly (readonly [x:number,z:number,r:number])[]>={19:[[.7,-13,3.5],[.7,25,3.5]],22:[[2,-1.5,3.4]]}
 // A hall that has become smaller has no room for the rounds that were ridden in it before.
 // They are shown in the open air, in a ring of the size they had: the same ride with the
 // same result, and another view behind it.
-const elsewhere:Record<number,number>={2:1,3:1,4:1,5:12,8:15,10:1,11:1,13:1,14:1,16:1},moved=new WeakMap<Course,Course>()
+const elsewhere:Record<number,number>={2:1,3:1,4:1,5:12,8:15,10:1,11:1,13:1,14:1,16:1,19:12,20:12,21:12,22:12,23:12},moved=new WeakMap<Course,Course>()
 export function shownIn(c:Course):Course{
  const at=c.circuit,to=at&&!c.home&&floors[at.site]&&!own(c.id,at.site)?elsewhere[at.site]:undefined
  if(!at||to===undefined)return c
@@ -136,17 +149,19 @@ export function round(f:Floor){
  }}
 }
 // The simulation holds a horse in a box. What the box has more than the ring is filled with round
-// things nobody can ride into: [across, up the ring, radius].
+// things nobody can ride into: [across, up the ring, radius]. It knows no box narrower than 40 m, so
+// the long sides of a ring like that are filled as well.
+export const boxed=(v:number)=>Math.max(20,v)
 const filled=new WeakMap<Floor,[number,number,number][]>()
 export function corners(f:Floor):[number,number,number][]{
- if(!f.outline)return []
+ if(!f.outline&&f.half>=20)return []
  let list=filled.get(f);if(list)return list
  filled.set(f,list=[])
  const r=8,way=round(f)
  for(let s=0;s<way.length;s+=2.4){
   const {x,z,out:[a,b]}=way.at(s),X=x+a*(r-.6),Z=z+b*(r-.6)
   // Along the sides of the box the box itself is the limit.
-  if(Math.abs(x)>f.half-.2||z<-Math.max(20,f.north)+.2||z>f.south-.2)continue
+  if(Math.abs(x)>boxed(f.half)-.2&&f.half>=20||z<-Math.max(20,f.north)+.2||z>f.south-.2)continue
   list.push([X,-Z,r])
  }
  return list

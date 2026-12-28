@@ -39,7 +39,7 @@ export function groups(c:Course):Group[]{
 }
 const leave=8.5,wing=3.7
 // In a ring that has a size of its own the turns are shorter and the fences narrower. A flower bed may be passed closer than the rail.
-const floorIn=(c:Pick<Course,'id'>)=>drawnFor(c.id),narrow=(c:Pick<Course,'id'>)=>{const f=floorIn(c);return !!f&&(f.half<36||!!f.tight)}
+const floorIn=(c:Pick<Course,'id'>)=>drawnFor(c.id),narrow=(c:Pick<Course,'id'>)=>{const f=floorIn(c);return !!f&&(f.half<36||!!f.tight||f.half<44&&f.north<60)}
 const fits=(way:readonly P[],c:Course)=>{const f=floorIn(c),m=f?.tight?2.6:3.2;return f?way.every(([x,y])=>Math.abs(x)<f.half-m&&y<f.north-m&&y>-57&&(!f.outline||inside(f,x,-y)>m&&roomAt(f,x,-y)>m-.8)):way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)}
 // Nothing that still stands is ridden into on the way.
 const free=(way:readonly P[],gates:readonly Gate[],small=false)=>gates.every(g=>way.every(p=>small?beside(p,g)>1.7:len(p,g.p)>g.w/2+wing))
@@ -57,6 +57,8 @@ function find(c:Course,all:readonly Group[],i:number,j:number):P[][]{
  if(j===i+1)return [c.route.slice(all[i].to+1,all[j].from)]
  const double=all[j].g.length>1
  // A combination wants a longer straight in front of it than a single fence.
+ // A ring of forty metres leaves no room for wide turns, and nobody rides them there.
+ const f=floorIn(c);if(f&&f.half<20)return turnsBetween(c,all,i,j,[11.5,10.3,9.3],double?[14,11.5]:[12.5,10])
  return narrow(c)?turnsBetween(c,all,i,j,[13,11.5,10.5],double?[16,13.5]:[14,11]):turnsBetween(c,all,i,j,[16,13,11.5,10],double?[21,17]:[17,13])
 }
 function turnsBetween(c:Course,all:readonly Group[],i:number,j:number,radii:readonly number[],meets:readonly number[]):P[][]{
@@ -84,7 +86,8 @@ export function build(c:Course,keep:readonly number[],all=groups(c)):Course|unde
   // The line of the start may be crossed again, as on many a real course. Its two posts step aside (web/venue/line-place.ts).
   // In a ring drawn after a real one the first round passes hedges and fences as close as the plan says. Those pieces are
   // good as they are, and what is new was looked at on its own.
-  const real=!!floorIn(c)?.outline;if(!fits(real?out:route,c)||!once(route,floorIn(c)?g.slice(1):g,small||real?2.7:3.6))return
+  // In forty metres the way has to come past the start and the finish again. They count only when it is their turn.
+  const real=!!floorIn(c)?.outline,tight=(floorIn(c)?.half??99)<20;if(!fits(real?out:route,c)||!once(route,tight?gates:floorIn(c)?g.slice(1):g,small||real?2.7:3.6))return
  const metres=length(route)
  return {...c,id:c.id+'j',mode:3,g,route,len:metres,limit:Math.ceil(metres*c.limit/c.len),question:small?choice(c,{g,route}):tip(c,gates,route)}
 }

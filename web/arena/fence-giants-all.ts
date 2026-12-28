@@ -2,7 +2,6 @@
 import type {Job} from './fences-parts'
 import {falcon,pot} from './fence-giants-doha'
 import {cups,teapot} from './fence-giants-london'
-import {kerb,ta,xi} from './fence-giants-newyork'
 import {bows,head,quarters} from './fence-giants-paris'
 import {daruma,taiko} from './fence-giants-tokyo'
 import {bridge,gatehouse,keep} from './fence-giants-towers'
@@ -14,6 +13,5 @@ export const giants:Partial<Record<number,Giant>>={
  7:{right:pot,left:falcon},
  8:{right:gatehouse,left:keep,floor:bridge},
  9:{right:teapot,left:cups},
- 21:{right:xi,left:ta,floor:kerb},
  25:{right:daruma,left:taiko}
 }

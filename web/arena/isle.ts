@@ -96,4 +96,4 @@ export const isleTrees=(c:Course):Plant[]=>islesFor(c).flatMap(s=>(s.isle.grown?
  const a=cos(s.ry),b=sin(s.ry);return {kind:'olive' as const,x:s.x+x*a+z*b,y:0,z:s.z-x*b+z*a,h,w,yaw:s.ry+i*2.1,tint:1,name}
 }))
 // With the bed, which any course may ask for: what it adds the small things of the ring gave up (`share`).
-export const isleCost={high:94000,low:16500}
+export const isleCost={high:108000,low:16500}

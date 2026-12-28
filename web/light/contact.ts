@@ -24,7 +24,7 @@ export const shade={
  bodyA:{value:Array.from({length:most},()=>new T.Vector4(0,-9,0,0))},   // one end, and the radius
  bodyB:{value:Array.from({length:most},()=>new T.Vector4(0,-9,0,0))},   // the other end
  bodyAt:{value:new T.Vector4(0,-99,0,2)},                              // the middle, and how much more light comes from straight above
- overLamps:{value:0},                                                  // share of the straight light that hangs over him in many lamps, see palace.ts
+ overLamps:{value:0},                                                  // share of the straight light that hangs over him in many lamps, see palace.ts and `manyLamps`
  openSky:{value:null as T.Texture|null},
  openBox:{value:new T.Vector4(0,0,0,0)}                                // corner and size of the picture from above, in metres
 }
@@ -88,6 +88,11 @@ export const shadeShader=`
 // that one, so much of the straight light is gone as well.
 export const foot={from:.06,to:.72,dark:.52} as const
 
+// A hall like that of Geneva has hundreds of lamps in its roof, over the whole ring. In photographs nobody there has a
+// shadow to one side: under a horse lies a soft pool a sixth darker than the sand, and a fence stands in a soft dark seam.
+// Three straight lights stand for those lamps here and two of them threw no shadow, so he floated.
+export const manyLamps=.8
+
 const worked=new WeakSet<T.Material>()
 // Give a material one more line at the end of its light. Whatever else has been
 // built into its shader stays.
@@ -109,7 +114,7 @@ const openShader=shadeShader.replace('uniform sampler2D openSky;','').replace('t
 export function grounded(m:T.Material,open=false){
  if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
  worked.add(m)
- lastLight(m,'-contact'+(open?' open':''),open?openShader:shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),b_=underBody(p_),o_=mix(b_,.78,h_.z)*t_*h_.x;h_.y*=1.-overLamps*(1.-b_);h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
+ lastLight(m,'-contact'+(open?' open':''),open?openShader:shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),b_=underBody(p_),o_=mix(b_,.78,h_.z)*t_*h_.x;h_.y*=1.-overLamps*(1.-b_*t_);h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
   reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;reflectedLight.directDiffuse*=h_.y;reflectedLight.directSpecular*=h_.y;}`,{...shade,soleAt:soles.soleAt})
 }
 
@@ -254,8 +259,11 @@ onVenue('contact',({scene,course,low})=>{
  shade.openBox.value.set(0,0,0,0);shade.openSky.value=null;shade.bodyAt.value.y=-99
  for(const a of shade.bodyA.value)a.set(0,-9,0,0)
  noFeet()
+ const roof=course.mode!==1&&course.mode!==2&&!course.land&&stops[course.circuit?.site??0].scene==='hall'
+ if(roof)shade.overLamps.value=manyLamps
  const row=spotFor(course)?.row,offHim=(o:T.Object3D)=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())offTheHair(m)}
  hair.lamps.value=row==='final'?.12:row==='blue'||course.night&&row==='lamps'?1:row==='lamps'||row==='barn'?0:hair.sun
+ hair.below.value=['hall','glass'].includes(stops[course.circuit?.site??0].scene)&&(row==='final'||row==='lamps')?hair.lit:.32
  // The strength of it is set for the lens of the day, which is shut by a stop. Under lamps the lens is open and he needs less
  // than half: with all of it a bay in Geneva was a pink horse. The prize-giving in Paris changes the hour in one scene.
  // In Geneva the lamps are twice as strong as elsewhere at night, and an eighth of it is enough: a brown horse there is brown.
@@ -292,5 +300,5 @@ onVenue('contact',({scene,course,low})=>{
   }
   follow(list,zenith)
  }
- return {update:s=>treadAt(course,s),change(){stale=!!box},dispose(){scene.onBeforeRender=before;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
+ return {update:s=>treadAt(course,s),change(){stale=!!box},dispose(){scene.onBeforeRender=before;if(roof)shade.overLamps.value=0;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
 })

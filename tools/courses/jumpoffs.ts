@@ -6,7 +6,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {coursesAt,stops} from '../../content/circuit'
 import {build,groups,shortWays} from '../../content/jumpoff'
 import type {Course} from '../../content/courses'
-import {drawnFor} from '../../content/small'
+import {drawnFor,standing} from '../../content/small'
 import {packAssists} from '../../content/ride-events'
 import {aboard} from '../../web/career/watch/aboard'
 import {measured} from '../../web/career/riding'
@@ -53,7 +53,9 @@ export function choose(c:Course):number[]|undefined{
  }
  look([0],all[0].g.length)
  // Two thirds of the first round, turns that were not there before, and one of them that can be cut by who dares.
- const good=list.flatMap(q=>{const j=build(c,q.keep,all);return j&&shortWays(c,j).some(w=>w.metres>3)?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
+ // Not through a bandstand that stands in the ring all year.
+ const around=drawnFor(c.id)?standing[Number(/\d+/.exec(c.id)![0])%100]??[]:[],free=(j:Course)=>around.every(([x,z,r])=>j.route.every(p=>Math.hypot(p[0]-x,p[1]+z)>r+1.4))
+ const good=list.flatMap(q=>{const j=build(c,q.keep,all);return j&&free(j)&&shortWays(c,j).some(w=>w.metres>3)?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
  // On the small course of a Sunday in a large ring there may be none that is so much shorter.
  const less=good.filter(q=>q.j.len<c.len*.81),built=less.length?less:good
  let spare:typeof built[number]|undefined

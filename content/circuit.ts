@@ -6,21 +6,19 @@ import {tour} from './tour'
 import {dashes,drawnAt,drawnForField,nightsAt} from './drawn'
 import {opened} from './opening'
 import {Course,ring,schooling} from './courses'
-import {grounds,type Ground} from './grounds'
+import {grounds,type Crew,type Ground} from './grounds'
 import type {Conditions} from '../web/light/conditions'
 
 // Where the first ten really stand. Two of them are halls. See docs/arenas.md.
 const open={open:true},terrace={open:true,stand:'terrace'}
 // Stable order in stored replays. Every stop uses the same 90 × 120 m rideable footprint.
 // `grit` is how much its sand crumbles, 0 to 1: dark feet under the crumbs, as a lens sees them (web/nature/arena-sand.ts).
-// What the ring crew of a place wears: shirt, trousers, cap with its peak, how many have one on and how many a pass.
-export type Crew={top?:number,legs?:number,cap?:[number,number],caps?:number,passes?:number}
 type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean,hall?:string,was?:number,grit?:number,crew?:Crew}&Partial<Ground>
 export const stops:Stop[]=[
  {city:'Athens',name:'Markopoulo',scene:'athens',seat:0x62b4ce,trim:0x0865ac,gold:0xffc044,light:'Attica sun',sand:false,place:'athens',region:'attica',murk:1.35,flag:'athens',sides:[{},{},{},{stand:'markopoulo'}]},
- {city:'Aachen',name:'Hauptstadion',scene:'cable',screen:{x:-43,y:5.6,z:-84},seat:0x2a55b8,trim:0x174c44,gold:0xd2b366,light:'Summer noon',sand:false,place:'aachen',real:true,region:'soers',murk:1.7,flag:'cable',sides:[{},{stand:'soers'},{},{stand:'soers'}]},
- {city:'Calgary',name:'Spruce Meadows',scene:'alpine',seat:0x1f4b39,trim:0x0d4a36,gold:0xdcc77e,light:'Late sun',sand:false,place:'calgary',real:true,region:'foothills',murk:.9,flag:'alpine',screen:{x:0,y:15.4,z:-80},sides:[open,{stand:'spruce'},{},{stand:'spruce'}]},
- {city:'Dublin',name:'RDS Main Arena',scene:'iron',seat:0x26304f,trim:0x1d2845,gold:0xefb958,light:'Irish summer',sand:false,place:'dublin',real:true,region:'ballsbridge',murk:1.7,flag:'iron',sky:18,screen:{x:-39,y:.2,z:-69},sides:[terrace,{stand:'anglesea'},{},{stand:'iron'}]},
+ {city:'Aachen',name:'Hauptstadion',crew:{top:0x1f2a44,legs:0xb3a07f,cap:[0x1f2a44,0x1f2a44],caps:.30,passes:.8},scene:'cable',screen:{x:-43,y:5.6,z:-84},seat:0x2a55b8,trim:0x174c44,gold:0xd2b366,light:'Summer noon',sand:false,place:'aachen',real:true,region:'soers',murk:1.7,flag:'cable',sides:[{},{stand:'soers'},{},{stand:'soers'}]},
+ {city:'Calgary',name:'Spruce Meadows',crew:{top:0x1c4a34,legs:0xb9a884,cap:[0x1c4a34,0xe8e6dc],caps:.55,passes:.4},scene:'alpine',seat:0x1f4b39,trim:0x0d4a36,gold:0xdcc77e,light:'Late sun',sand:false,place:'calgary',real:true,region:'foothills',murk:.9,flag:'alpine',screen:{x:0,y:15.4,z:-80},sides:[open,{stand:'spruce'},{},{stand:'spruce'}]},
+ {city:'Dublin',name:'RDS Main Arena',crew:{top:0xe9e8e2,legs:0x1c1d22,cap:[0x14623c,0x14623c],caps:.92,passes:.35},scene:'iron',seat:0x26304f,trim:0x1d2845,gold:0xefb958,light:'Irish summer',sand:false,place:'dublin',real:true,region:'ballsbridge',murk:1.7,flag:'iron',sky:18,screen:{x:-39,y:.2,z:-69},sides:[terrace,{stand:'anglesea'},{},{stand:'iron'}]},
  {city:'Rome',name:'Piazza di Siena',scene:'villa',seat:0xd3b499,trim:0x74313a,gold:0xe1af66,light:'Golden hour',sand:false,place:'rome',region:'borghese',murk:1.6,flag:'villa',sky:25,real:true,sides:[{},{},{},{}]},
  {city:'Paris',name:'Grand Palais',scene:'glass',seat:0x486966,trim:0x2f5f56,gold:0xd9ac5d,light:'Glass daylight',sand:true,screen:{x:-27,y:8.3,z:-58.2}},
  {city:'Monaco',name:'Port Hercule',scene:'harbour',seat:0xe7d5cd,trim:0xaf2936,gold:0xf5cb91,light:'Riviera sun',sand:true,place:'monaco',region:'riviera',murk:1.25,flag:'harbour',screen:{x:36,y:.2,z:-68},sides:[open,open,{},{roof:'canopy'}]},
@@ -75,12 +73,12 @@ export function formerly(site:number):Course[]{
 // The times of day a venue can be ridden at, in their order. The two halls and the night class in
 // Doha have one light only, and these seven have a night class under floodlights.
 export type Hour='morning'|'day'|'evening'|'night'
-const lit=['athens','wellington','calgary','mexico','sydney','newyork','rome']
+const lit=['athens','wellington','calgary','mexico','rio','sydney','rome']
 export const floodlit=(site:number)=>lit.includes(stops[site]?.place??'')
 export const hours=(site:number):Hour[]=>stops[site].scene==='crescent'?['night']:!stops[site].place?['day']:floodlit(site)?['day','evening','night']:['day','evening']
-// These are best known in their last light, so they are offered in it first. A place that
+// This one is best known in its last light, so it is offered in it first. A place that
 // has the low sun in its day already does not stand here.
-const byEvening=['newyork','ramatuelle']
+const byEvening=['ramatuelle']
 export const firstHour=(site:number):Hour=>byEvening.includes(stops[site]?.place??'')?'evening':hours(site)[0]
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.

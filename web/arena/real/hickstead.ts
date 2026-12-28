@@ -16,6 +16,11 @@ import {bank,begin,fence,flight,P,speakers,words} from '../parts'
 import type {Sponsor} from '../sponsors'
 import {ease,mound,turfed} from '../sward'
 import {paint,shelter,type Open} from '../surfaces'
+import {crafted} from './carved'
+import {M} from '../fences-craft'
+import {noise} from '../isles-a-kit'
+import {limb} from '../planters-trees'
+import {atWork} from './at-work'
 import {chair,flying,glow,parasol,rooms,table} from './bits'
 import {bleacher} from './bleacher'
 import {bowl,lineOf,nearest,type Line} from './bowl'
@@ -217,7 +222,7 @@ function village(s:Stage){
 }
 // ---- what stands in the ring all year: the pond, the hedges, the water, the trees, and the bank ----
 function field_(s:Stage,screens:NonNullable<Built['screens']>):NonNullable<Built['things']>{
- const things:NonNullable<Built['things']>=[],{k,end}=works(s,173,[1024,512]),{b,low,print,r}=k,g=garden(s.site,low,13),near=track(s.c),lawn=turfed('weald',{wild:.30,mown:0,bare:0x7a6a4a,like:[.108,.176,.044]})
+ const things:NonNullable<Built['things']>=[],{k,end}=works(s,173,[1024,512]),{b,low,print,r}=k,g=garden(s.site,low,13),near=track(s.c),lawn=turfed('weald',{as:'hickstead',wild:.30,mown:0,bare:0x7a6a4a})
  // The Derby Bank: a slow climb from behind, ten feet six inches, and a face that drops three metres in three towards the gate.
  {const h=(x:number,z:number)=>{const cx=-43.5+.10*(z+92),u=abs(x-cx),t=ease(-104.8,-94.5,z)*(1-ease(-88.6,-84.9,z)),w=5.4+1.2*(1-t),side=1-ease(w-1.6,w+4.6,u);return 3.25*t*side-.05+(t*side>.97?.03*sin(x*2.1+z):0)};mound(s.root,lawn,{x0:-57,x1:-30,z0:-105.6,z1:-83.6,nx:low?26:62,nz:low?22:58,h,name:'Derby Bank'})
   // The face is worn to the earth where the horses slide; bushes at its foot, a white rail two strides on.
@@ -242,7 +247,15 @@ function field_(s:Stage,screens:NonNullable<Built['screens']>):NonNullable<Built
  for(const [x,z,t] of [[13.4,-93.6,.35],[20.6,-88.4,.2]] as const){const f=new Face(b,x,0,z,t);for(const u of [-3.1,3.1]){const p=f.at(u,0,0),q=f.at(u,0,-2.6);block(p[0],p[2],q[0],q[2],1.35,1.75)}f.box(paint('render',0x2f7fb8),-2.3,2.3,.0,.05,-2.4,-.2,'b');for(const v of [.55,.95,1.3])f.box(P.white(),-2.5,2.5,v,v+.1,.05,.12,'');f.box(P.white(),-2.5,2.5,.02,.14,-2.6,-2.42,'b')}
  block(-51.6,-63.8,-44,-63.8,1.0,1.15,0xe9dd86);for(const x of [-52.4,-43.2])g.dome(x,-63.8,1.0,1.6,{tint:0xf2e27a});things.push({x:-47.8,z:-63.8,r:5.2,h:1.6})
  // A fallen trunk with young firs on either side, a hedge under the trees near the gate.
- {b.pipe(paint('timber',0x6e5b46),[[-16.4,.55,22.8],[-12.4,.62,19.6],[-8.4,.5,16.6]],.33,low?7:12,.24);for(const [x,z] of [[-17.4,23.4],[-7.4,15.9],[-15.8,21],[-9.6,18.6]])g.cone(x,z,.62,1.55);things.push({x:-10,z:17.8,r:2.6,h:1.6},{x:-14.6,z:21.6,r:2.8,h:1.6});block(-22.2,37.6,-18.6,34.6,1.0,1.2);things.push({x:-20.4,z:36.1,r:2.8,h:1.3})}
+ {crafted(s,'Fallen trunk',173,q=>{
+   // Thick and torn where the roots were, thinner towards the crown, and not round anywhere: bark that has come off in plates over grey wood.
+   const bark=M('bark',0x6d6153,{wear:.35,size:2.1,rough:.95}),wood=M('oak',0x8f8272,{wear:.9,size:.7}),way:[number,number,number][]=[[-16.6,.41,22.9],[-14.6,.42,21.3],[-12.4,.40,19.6],[-10.3,.37,18.1],[-8.3,.35,16.5]]
+   const at=(t:number):[number,number,number]=>{const u=Math.min(3.999,t*4),i=Math.floor(u),f=u-i;const g=(k:number)=>way[i][k]*(1-f)+way[i+1][k]*f;return [g(0),g(1),g(2)]},nx=.62,nz=.784
+   const face=(a:number,t:number):[number,number,number]=>{const p=at(t),c=Math.cos(a),e=Math.sin(a),flare=Math.max(0,1-t/.09)**2,R=(.42-.14*t)*(1+.13*(noise(c*1.4+5,e*1.4,t*5)-.5)+.09*(noise(c*4,e*4+3,t*17)-.5))+flare*(.05+.17*Math.max(0,Math.sin(a*5+1)));return [p[0]+nx*R*c,Math.max(-.03,p[1]+R*e*(1-.10*(e<0?1:0))),p[2]+nz*R*c]}
+   q.skin(bark,low?9:26,low?8:44,(u,v)=>face(2*Math.PI*u,v),{t:.02,back:false})
+   for(const [t,d] of [[0,-.03],[1,.03]] as const)q.skin(wood,low?9:26,3,(u,v)=>{const p=at(t),e=face(2*Math.PI*u,t),r=.02+.98*v,o=d*(1-v*v)*3+.05*(noise(u*9,v*5,t)-.5);return [p[0]+(e[0]-p[0])*r+o*nz,p[1]+(e[1]-p[1])*r,p[2]+(e[2]-p[2])*r-o*nx]},{t:.01})
+   for(const [p,r0,r1] of [[[[-11.7,.66,19.1],[-11.45,.98,18.8],[-11.05,1.14,18.35]],.115,.06],[[[-13.9,.62,20.9],[-14.1,.86,21.2],[-14.05,1.0,21.45]],.09,.07],[[[-9.6,.5,17.4],[-9.9,.62,16.95],[-10.5,.60,16.5]],.08,.03]] as [[number,number,number][],number,number][])limb(q,bark,p,r0,r1,low?5:9)
+  });things.push({x:-10,z:17.8,r:2.6,h:1.6},{x:-14.6,z:21.6,r:2.8,h:1.6});block(-22.2,37.6,-18.6,34.6,1.0,1.2);things.push({x:-20.4,z:36.1,r:2.8,h:1.3})}
  for(const [x,z,q] of [[-31,29,3.9],[17,-99,5.4],[19,-91,5.6],[23.5,-85.5,2]] as const)things.push({x,z,r:q,h:12})
  // The screen on its trailer, among the cars, and a second clock on the grass.
  {const f=new Face(b,-52.4,0,-13.6,PI/2-.12);screens.push({x:f.at(0,0,.2)[0],y:5.2,z:f.at(0,0,.2)[2],yaw:f.yaw,w:7.2,h:4.05});f.box(P.dark(),-3.75,3.75,3.05,7.35,-.45,.12,'');for(const u of [-3,3])f.box(P.zinc(),u-.12,u+.12,0,7.2,-.7,-.45,'tb');f.box(paint('steel',0xd9dbd8),-4.2,4.2,.45,1.0,-2.2,.1,'');for(const u of [-2.6,2.6])f.turned(u,.36,.0,0).box(P.dark(),-.36,.36,0,.7,-.2,.14,'');const n=print.face('screenboard',512,90,words('HICKSTEAD','#eef0ea','#27405f','600',.66));f.box(P.white(),-3.7,3.7,1.5,2.7,0,.06,'k');print.quad(f.at(-3.65,1.55,.08),f.at(3.65,1.55,.08),f.at(3.65,2.65,.08),f.at(-3.65,2.65,.08),n)}
@@ -260,6 +273,7 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
  houses(s,line);yield
  village(s);yield
  const things=field_(s,screens);yield
+ things.push(...atWork(s,things));yield
  return {screens,things}
 }
 type Land=NonNullable<Setting['land']>

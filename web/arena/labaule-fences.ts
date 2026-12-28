@@ -40,7 +40,7 @@ export const pictures:Record<string,Cell>={coin:[0,6,2,2,coin],chest:[2,7,2,1,ch
  'line La Baule':[4,2,4,1,line],'mark La Baule':[4.7,0,2,1.5,plinth]}
 
 // ---- the wings, each drawn as the right one, outwards from the post
-export type Baulois='hut'|'boat'|'trestles'|'fin'|'louvre'|'beacon'|'roundel'|'plinth'|'lozenge'|'loops'|'blade'|'stake'|'wicket'|'sailcloth'|'dial'
+export type Baulois='hut'|'boat'|'trestles'|'keel'|'louvre'|'beacon'|'roundel'|'plinth'|'lozenge'|'loops'|'blade'|'stake'|'wicket'|'sailcloth'|'clockface'
 const white=()=>coat(0xf5f5f1,.12),pine=()=>coat(0x1d4b3b,.28),bark=()=>M('wood',0x5a3a28,{rough:.9,wear:.45}),old=()=>M('wood',0x9a948a,{rough:.92,wear:.6}),sack=()=>M('iron',0x24282b,{rough:.8,wear:.3})
 // What a man leaves on the foot of a wing so that the wind does not take it.
 const bag=(k:Craft,x:number,z:number)=>{if(!k.low)k.ball(M('stone',0xa79b84,{rough:.95,wear:.2}),x,.05,z,[.15,.055,.10],8)}
@@ -76,7 +76,7 @@ export const labaule:Record<Baulois,Wing>={
   bag(k,x1-.06,.36*(seed%2?1:-1))
  },
  // Three horns one before the other, sea blue, yellow and green, on a white post.
- fin({k,H},seed){
+ keel({k,H},seed){
   const n=k.low?8:20,horn=(x:number,h:number,w:number,bend:number):P2[]=>{const a:P2[]=[],b:P2[]=[];for(let i=0;i<=n;i++){const t=i/n,X=x+bend*(1-(1-t)**1.7)+.04*sin(t*PI*2.2),W=w*(1-t)**.62*(1-.18*sin(t*PI*3));a.push([X,.07+(h-.07)*t]);if(t<1)b.push([X+W+.004,.07+(h-.07)*t])}return [...b,...a.reverse()]}
   const o=seed%2;for(const [x,h,w,e,z,c] of [[.30,H+.02,.52,.20,-.040,0x2c9f86],[.27,H+.02,.36,.10,0,o?0xf2c935:0x2a86c8],[.255,H-.20,.20,.03,.036,o?0x2a86c8:0xf2c935]] as const)k.cut(coat(c),horn(x,h,w,e),z,.032,{b:.004})
   k.box(coat(0x2a86c8),.62,.045,0,.86,.07,.16,{b:.010});k.turn(coat(0xf2c935),[[.0,-.09],[.12,-.09],[.12,.09],[0,.09]],.98,.13,0,{n:k.low?8:20,rx:PI/2});feet(k,white(),[.36,.92],.70,.07,.09)
@@ -133,7 +133,7 @@ export const labaule:Record<Baulois,Wing>={
   const r=coat(0xa8202b),h=H-.02;for(const [x,z,w,g] of [[.52,.05,.50,h],[1.01,-.08,.36,h-.10]] as const){k.box(r,x,g/2+.04,z,w,g-.08,.20,{b:.010});k.box(sack(),x,.03,z,w+.06,.05,.42,{b:.008});if(x<.6)k.in(0,0,z,()=>both(k,art(pic('yard')),x,g-.36,.1015,.47,.47));else if(!k.low)for(const s of [1,-1])k.in(x,g*.5,z+s*.1015,()=>k.face(art(pic('yardLine')),0,0,0,.96,.24,{rz:PI/2}),{ry:s<0?PI:0,flip:turned(k)})}void seed
  },
  // A white frame, black board, the face of a clock.
- dial({k,H},seed,pic){
+ clockface({k,H},seed,pic){
   const w=white(),h=H-.02,x=.70,W=.70;k.box(coat(0x12161f),x,h/2+.10,0,W-.06,h-.26,.05,{b:.003});for(const s of [-1,1]){k.box(w,x+s*W/2,h/2+.03,0,.08,h-.02,.10,{b:.007});k.box(w,x+s*W/2,.045,0,.12,.09,.66,{b:.012})}for(const y of [.24,h-.02])k.box(w,x,y,0,W-.05,.085,.09,{b:.006});both(k,art(pic('clock',[0,.22,1,.62])),x,h*.60,.0265,.62,.62*1.24*.62/.62*.62/.62);k.box(w,.30,H/2,-.03,.05,H,.05,{b:.004});void seed
  }
 }
@@ -143,9 +143,9 @@ export function floor(form:Baulois,{k,w,F}:Job,pic:Pic):boolean{
  const h=F-.015,W=2*w-.03,foot=()=>{for(const x of [-w*.7,w*.7])k.box(M('wood',0x7b6852,{rough:.85,wear:.6}),x,.02,.02,.07,.04,.46,{b:.006})}
  const board=(name:string,m:Mat,H1:number,ratio:number)=>{k.box(m,0,H1/2+.01,.02,W,H1-.02,.045,{b:.004});const t=H1-.05,x=min(W-.05,t*ratio);for(const s of [1,-1])k.in(0,H1/2+.01,.02+s*.0235,()=>k.face(art(pic(name)),0,0,0,x,x/ratio),{ry:s<0?PI:0});foot();return true}
  if(form==='wicket')return board('prize',coat(0xf3f2ee),min(h,.44),5.33)
- if(form==='boat'||form==='plinth'||form==='lozenge'||form==='dial')return board('line',coat(0x1b3f8f),min(h,.50),4)
+ if(form==='boat'||form==='plinth'||form==='lozenge'||form==='clockface')return board('line',coat(0x1b3f8f),min(h,.50),4)
  if(form==='sailcloth')return board('yardLine',coat(0xa8202b),min(h,.46),4)
  if(form==='trestles'||form==='hut'){const m=form==='hut'?bark():pine(),H1=min(h,.60),n=max(2,round(W/.72));for(const y of [.07,H1-.04])k.box(m,0,y,.02,W,.08,.06,{b:.005});for(let i=0;i<=n;i++)k.box(m,-W/2+.04+(W-.08)*i/n,H1/2,.02,.08,H1-.04,.066,{b:.005});for(let i=0;i<n;i++){const a=-W/2+.08+(W-.08)*i/n,b=a+(W-.08)/n-.08;k.beam(m,[a,.11],[b,H1-.08],.032,.05,.026,.003);k.beam(m,[b,.11],[a,H1-.08],.004,.05,.026,.003)}return true}
- const [a,b]=({fin:[0x2a86c8,0xf2c935],louvre:[0xf5f5f1,0x1d2c57],beacon:[0x35c3c0,0x1c3f66],roundel:[0xf5f5f1,0xb08d45],loops:[0xf5f5f1,0x6b35b5],blade:[0xc8202a,0xf5f5f1],stake:[0x7a3a2b,0xe9e0d0]} as Record<string,[number,number]>)[form],H1=min(h,.50),n=max(1,round(H1/.17))
+ const [a,b]=({keel:[0x2a86c8,0xf2c935],louvre:[0xf5f5f1,0x1d2c57],beacon:[0x35c3c0,0x1c3f66],roundel:[0xf5f5f1,0xb08d45],loops:[0xf5f5f1,0x6b35b5],blade:[0xc8202a,0xf5f5f1],stake:[0x7a3a2b,0xe9e0d0]} as Record<string,[number,number]>)[form],H1=min(h,.50),n=max(1,round(H1/.17))
  for(let i=0;i<n;i++)k.box(coat(i%2?b:a),0,.03+(H1-.03)*(i+.5)/n,.01+.012*(i%2),W-.03*(i%2),(H1-.03)/n-.024,.028,{b:.004});for(const x of [-w*.62,w*.58])k.box(M('wood',0x7b6852,{rough:.85,wear:.6}),x,H1/2,-.018,.06,H1-.02,.03,{b:.003});return true
 }

@@ -11,6 +11,7 @@ import {bake,group,withDetail} from '../web/mesh'
 import {design} from '../web/arena/fences'
 import {identities,identity} from '../web/arena/identity'
 import {borders} from '../web/borders'
+import {lorries} from '../web/arena/real/lots'
 import {decorateWing,filler,marker,wingStyle} from '../web/wings'
 import {aqueductPanel,coping} from '../web/aqueduct'
 import {fall,polePose} from '../web/impacts'
@@ -41,6 +42,7 @@ const check=(root:T.Group,fn:(x:number,y:number,z:number)=>void)=>{
 }
 assert.equal(wingStyle(intro,gate([0,0],[0,1])),'')
 assert.equal(wingStyle({...intro,mode:2},intro.g[1]),'')
+// The wings of the real shows are pictures, some of them a metre and a half wide.
 for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(const sand of [false,true]){
  const c=visit(track,site,0,sand),source=JSON.stringify(c)
  const first=c.g.find(g=>g.k===1)!
@@ -64,7 +66,7 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
     bake(p,true)
     const n=check(local,(x,y)=>{
      const outside=x*side-g.w/2
-     assert.ok(outside>.022&&outside<(own?1.265:1.2),key+' wing horizontal '+outside)
+     assert.ok(outside>.022&&outside<(lorries[site]?1.52:own?1.265:1.2),key+' wing horizontal '+outside)
      assert.ok(y>=-.001&&y<h+(own&&outside>.57?.75:.045),key+' wing vertical '+y+' at '+outside)
     })
     assert.ok(n>50,key+' missing wing')
@@ -83,8 +85,8 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
  }
  assert.equal(JSON.stringify(c),source)
 }
-// Three designs in each ring, all of them its own.
-for(const {fence} of identities.slice(1))for(const v of ['','-1','-2'])assert.ok(kinds.has(fence+v),fence+v)
+// Three designs in each ring, all of them its own. Where a real show is, its own fences stand (arena/real/lots.ts).
+for(const [i,{fence}] of identities.entries())if(i&&!lorries[i])for(const v of ['','-1','-2'])assert.ok(kinds.has(fence+v),fence+v)
 assert.ok(kinds.has('aegean')&&![...kinds].some(k=>stops.some((s,i)=>i&&s.scene===k)))
 const islands:string[]=[]
 for(const [site] of stops.entries())for(const course of offered(site)){

@@ -5,7 +5,7 @@ import {hash,type Controls,type RideEvent} from '../sim'
 import {fordsOf,type Course} from '../../content/courses'
 import {inWater} from '../../content/country'
 import {bed} from '../../content/going'
-import {floorOf} from '../../content/small'
+import {boxed,floorOf} from '../../content/small'
 import {calls,causes,stateSize,type Jump} from '../../content/ride-events'
 import {floorsOf,gatesOf,gateWords} from '../physics/over'
 import {neutral,type Traits,type Training} from '../../content/horse'
@@ -117,7 +117,7 @@ export class Core{
   // in a ring in its real size it goes along the true rail. No rail across lies nearer to the middle than 20 m for the
    // simulation; the ring of Kralingen ends before that, and there its corners hold him (posts in content/small.ts).
   if(this.version>=30&&(c.mode===0||c.mode===3)){
-   const f=floorOf(c);if(c.g.every(g=>f.outline&&g.p[1]>=nowhere||Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south))settings.set([f.half,Math.max(20,f.north)],30)
+   const f=floorOf(c);if(c.g.every(g=>f.outline&&g.p[1]>=nowhere||Math.abs(g.p[0])<f.half&&g.p[1]<f.north&&g.p[1]>-f.south))settings.set([boxed(f.half),Math.max(20,boxed(f.north))],30)
   }
   const things=this.version>=24?o.things??[]:[]
   if(things.length){

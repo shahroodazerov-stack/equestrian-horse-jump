@@ -10,6 +10,7 @@ import {ringLight} from './crowd-light'
 import {neckAt} from './crowd-necks'
 import {pairFrom,type Guest} from './crowd-parties'
 import {crownOf} from './crowd-scans'
+import {fidgetGL} from './crowd-restless'
 import {myLike,restCode,restGL,seatFirst} from './crowd-rest'
 import {coolness,indoors,placeOf,type Hat,type HatKind} from './crowd-wardrobe'
 
@@ -86,7 +87,7 @@ export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
  // Against the sun nobody needs one after dark, and a cap comes off in a hall.
  const share=(h:Hat)=>h.share*(h.kind==='visor'?night||roof?0:1:h.kind==='boater'?night?.35:1:flat(h.kind)?(roof?.45:night?.75:1):1)*(h.kind==='visor'&&coolness(c)>1.6?.3:1)
  for(const g of list){
-  if(g.scan?g.job||g.gear||g.wears?.includes('cap'):g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom)continue
+  if(g.bareheaded||(g.scan?g.job||g.gear||g.wears?.includes('cap'):g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom))continue
   let r=own(g,1);const child=!g.scan&&small[g.sheet].includes(g.who!)
   for(const [k,h] of hats.entries()){
    const w=share(h)*(child?flat(h.kind)?1.3:.55:1)*(!g.scan&&formal[g.sheet].includes(g.who!)&&flat(h.kind)?0:1)/(g.scan?1:.62)// six in ten come without a hat of their own
@@ -142,8 +143,8 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
  const far=body(kinds,[0,.40,line,1],7),slot=new T.InstancedBufferAttribute(new Float32Array(n).fill(-1),1).setUsage(T.DynamicDrawUsage)
  for(const [k,v] of [['place',place],['trait',trait],['cell',cell],['dyeA',dyeA],['dyeB',dyeB],['hold',hold]] as const)far.setAttribute(k,new T.InstancedBufferAttribute(v,4))
  far.setAttribute('slot',slot);far.instanceCount=n;box.expandByScalar(2.4);far.boundingBox=box;far.boundingSphere=box.getBoundingSphere(new T.Sphere())
- const cards=add(far,make('attribute vec4 place,trait,cell;'+acting+restGL+`
- uniform sampler2D neckTable;float pose_;
+ const cards=add(far,make('attribute vec4 place,trait,cell;float pose_;'+acting+restGL+fidgetGL+`
+ uniform sampler2D neckTable;
  vec3 neckOf(float k){int i=int(k+.5)+int(cell.x+.5);return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}`,`
   vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x),eye=cameraPosition-place.xyz;eye.y=0.;eye=normalize(eye);
   float size=abs(trait.z),flip=sign(trait.z),seated=cell.w,up_,rise_,back_=step(1.5,mod(hold.w,4.));pose_=act(seated*${frontRow.toFixed(2)}*(1.-back_),up_,rise_);rise_*=back_*seated;pose_=min(pose_,4.);${myLike}
@@ -153,11 +154,12 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
   if(n0.y>1.5&&seated>.5){first=mine<27.5?mine*25.+5.:1156.+(mine-31.)*30.+5.;n0=neckOf(first);}
   vec2 horse=ride.xz-place.xz;float gap=length(horse),seen_=atan(dot(horse,right.xz),dot(horse,facing.xz)),swing_=swings(seen_,gap)*(1.-seated),keen=mix(.30+.55*fract(trait.y*4.7),.94+.12*fract(trait.y*4.7),mood.x),reach=trait.w*keen*smoothstep(150.,35.,gap)*notices(),aim=clamp(seen_-swing_,-1.3,1.3);
   facing=vec3(sin(place.w-swing_),0.,cos(place.w-swing_));right=vec3(-facing.z,0.,facing.x);
-  float whole=step(1.5,n0.y),turned=aim*mix(.24,mix(.80,.66,seated),whole)*reach,gaze=turned+clamp(mix(-n0.z*flip,aim-turned,min(1.,reach)),-1.02,1.02);
+  vec4 own_=fidget(seated,easy(abs(cell.x-${neckAt.rail}.)<.5?.45:.85),flip);
+  float whole=step(1.5,n0.y),turned=aim*mix(.24,mix(.80,.66,seated),whole)*reach+own_.z,gaze=turned+clamp(mix(-n0.z*flip,aim-turned,min(1.,reach))+own_.w,-1.02,1.02);
   float view=atan(dot(eye,right),dot(eye,facing)),a=(mod(view-turned+3.14159265,6.2831853)-3.14159265)*flip,turn_=seated>.5?clamp(a/.50615+2.,0.,4.):mod(a/.785398+8.,8.),i0=seated>.5?min(3.,floor(turn_)):floor(turn_),i1=seated>.5?i0+1.:mod(i0+1.,8.);
   vec2 stem=mix(neckOf(first+i0).xy,neckOf(first+i1).xy,smoothstep(.22,.78,turn_-i0));if(stem.y>1.5)stem=vec2(.5,.69);
   vec3 across=normalize(cross(vec3(0.,1.,0.),eye));float high_=stem.y*cell.z-mix(.02,0.,seated)+.40*stands,cs=cos(gaze),sn=sin(gaze);vec3 f_=facing*cs+right*sn,r_=right*cs-facing*sn;
-  vec3 joint=place.xyz+eye*mix(.05,.24,seated)+facing*(stands*.16+.05*mood.x+.07*mood.y+.05*bad)+right*hold.z*high_+across*((stem.x-.5)*flip*cell.y*size)
+  vec3 joint=place.xyz+eye*mix(.05,.24,seated)+facing*(stands*.16+.05*mood.x+.07*mood.y+.05*bad+own_.x*high_)+right*(hold.z+own_.y)*high_+across*((stem.x-.5)*flip*cell.y*size)
    +vec3(0.,(high_+.035)*size-.035*bad+.02*mood.y-stands*(1.-min(1.,up_))*.42+max(0.,up_-1.)+${cardRise.toFixed(2)}*rise_,0.)-f_*.01;
   vec3 local=(hold.x>.5?shapeB:position)*hold.y,turn=hold.x>.5?turnB:turnA;
   vec3 transformed=joint+size*(f_*local.x+vec3(0.,local.y,0.)+r_*local.z*flip),turned_=f_*turn.x+vec3(0.,turn.y,0.)+r_*turn.z*flip;if(slot>-.5)transformed=place.xyz;`,'far'),'Hats')

@@ -30,7 +30,7 @@ export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'m
  // Not more than this: every blade near him has 14 triangles. With 165 a square metre Calgary was built of 2.09 million, and
  // one picture of St. Gallen drew 2.25.
  return blades(sc,{height:.056,key:'ring',dispose:[map],short:true,
-  layers:low?[{span:9,density:22,wide:.17,solid:9}]:[{span:11,density:130,wide:.126,solid:14},{span:21,density:26,wide:.125}],
+  layers:low?[{span:9,density:22,wide:.17,solid:9}]:[{span:11,density:130,wide:.126,solid:14},{span:27,density:50,wide:.125,solid:5}],
   uniforms:{ring:{value:ring},cover:{value:map},extent:{value:new T.Vector3(g.width,g.length,g.mid)},lawnTint:{value:new T.Vector3(...g.base.map(v=>1/v))},...turfUniforms(g.sward!,g.mower!,sun)},
   declare:`#define STANDS_
    uniform sampler2D ring,cover;uniform vec3 extent;uniform vec3 lawnTint;
@@ -118,13 +118,13 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
    vec3 look_e=cameraPosition-stem;float far_=length(look_e);look_e/=far_;vec3 W_=normalize(cross(look_e,T_)+vec3(1e-4,0.,0.));
    float w_=max(.0021*(.75+.6*h_.w),.5*pix*far_*${low?'1.25':'.92'});
    vec3 made=stem+W_*position.x*w_;if(tall<.06)made=vec3(0.,-50.,0.);
-   lawnBase*=mix(vec3(.78,.91,.92),vec3(1.18,1.07,.92),h_.y)*(.68+.60*h_.z);
+   lawnBase*=mix(vec3(.78,.91,.92),vec3(1.18,1.07,.92),h_.y)*${blades<8&&!low?'(.42+1.02*h_.z*h_.z+.2*h_.z)':'(.68+.60*h_.z)'};
    lawnBase=mix(lawnBase,dot(lawnBase,vec3(.3,.6,.1))*vec3(2.05,1.62,.78),dead);lawnBase*=1.-.35*load;
    vec3 N_=normalize(cross(T_,W_));N_*=N_.y<0.?-1.:1.;vec3 objectNormal=normalize(N_*.55+vec3(0.,.75,0.)+W_*position.x*.30);
   `).replace('#include <begin_vertex>','vec3 transformed=made;')
   shader.fragmentShader='varying vec3 lawnBase;varying float bladeUp,bladeSide;uniform vec3 toSun;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
    // The feet stand in the shade of the others, the tips in the sun.
-   diffuseColor=vec4(lawnBase*${low?'mix(.66,1.00,bladeUp)':'mix(.36,2.02,smoothstep(0.,.85,bladeUp))*vec3(.98,.97,1.27)'},1.);
+   diffuseColor=vec4(lawnBase*${low?'mix(.66,1.00,bladeUp)':blades<8?'mix(.80,2.05,smoothstep(0.,.7,bladeUp))*vec3(1.02,.98,1.34)':'mix(.36,2.02,smoothstep(0.,.85,bladeUp))*vec3(.98,.97,1.27)'},1.);
   `).replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
   .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
    float through=pow(max(0.,dot(normalize(vViewPosition),-normalize((viewMatrix*vec4(toSun,0.)).xyz))),2.5);
@@ -156,7 +156,8 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
   const geo=new T.InstancedBufferGeometry()
   // One leaning quad with a hinge halfway up.
   geo.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,.5,0,.5,.5,0,-.5,1,0,.5,1,0],3))
-  geo.setIndex([0,1,2,1,3,2,2,3,4,3,5,4])
+  // What stands farther off in a mown lawn needs no bend.
+  geo.setIndex(site.short&&layer?[0,1,4,1,5,4]:[0,1,2,1,3,2,2,3,4,3,5,4])
   const root=new Float32Array(n*4),look=new Float32Array(n*4)
   // A low discrepancy sequence spaces the roots evenly.
   for(let i=0;i<n;i++){
@@ -239,8 +240,9 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
   let dx=camera.x-s[1],dz=camera.z+s[2]
   const d=Math.hypot(dx,dz)
   centres.forEach((c,i)=>{
-   const reach=Math.min(d*(i?.5:.38),(i?.33:.28)*layers[i].span)/Math.max(d,.01)
-   c.set(s[1]+dx*reach,-s[2]+dz*reach)
+   // Farther from the lens than this a blade is finer than a pixel: with the horse far away they stand before the lens.
+   const reach=Math.min(d*(i?.5:.38),(i?.33:.28)*layers[i].span)/Math.max(d,.01),off=Math.max(0,d*(1-reach)-(i?9:7))/Math.max(d,.01)
+   c.set(s[1]+dx*(reach+off),-s[2]+dz*(reach+off))
   })
   let n=0
   for(let i=records.length-1;i>=0&&n<prints;i--){

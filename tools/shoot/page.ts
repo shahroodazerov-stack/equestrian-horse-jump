@@ -1,8 +1,10 @@
+import {settled} from '../../web/engine/render/pieces'
 // The part of shoot.mjs and quick.mjs that runs in the page. It asks the game
 // for one state and one camera and hands back the finished picture.
 import {crowded,most} from './units'
 import * as T from 'three'
 import {gameView} from '../../web/scene'
+import {loadEngine} from '../../web/engine/engine'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 import {look as grade} from '../../web/broadcast'
@@ -69,6 +71,7 @@ export async function open(canvas:HTMLCanvasElement){
  // Lettering on boards waits for its typeface, or the first picture differs.
  await Promise.all([600,700].map(w=>document.fonts.load(w+' 20px "Barlow Condensed"').catch(()=>[])))
  for(const [file,load] of Object.entries(added))try{await load()}catch(e){console.error(file.slice(6)+' is missing in this picture: '+(e as Error).message)}
+ await loadEngine()
  const view=await gameView(canvas),cut=cropper(view)
  const {contrast,colour}=grade
  const riding=await cores?.(),wasm=riding?await riding.loadCore(riding.ratedVersion??(typeof riding.newest==='function'?riding.newest(0):riding.newest)):await plain()
@@ -149,6 +152,8 @@ export async function open(canvas:HTMLCanvasElement){
    await travel(place)
    lap('load the venue')
    view.prepare(place,mount%3,low,rich&&!low,false,preset)
+   // What is drawn of a mesh from here is chosen by itself, once its pieces are made.
+   await settled()
    lap('build the venue')
    key=next
   }
@@ -246,10 +251,11 @@ export async function open(canvas:HTMLCanvasElement){
   }
   Object.assign(window,{again:go,view})
   // A film: ride so many ticks further and draw one picture from a place in the world. For tools/interface/film.mjs.
-  Object.assign(window,{roll(ticks:number,v:number[],from?:number){
+  // beside: the place is counted from the horse, as with eye=.
+  Object.assign(window,{roll(ticks:number,v:number[],from?:number,beside=false){
    if(from!==undefined)run.seek(from)
    for(let i=0;i<ticks;i++)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)})
-   s=over(run.s);eye={world:true,v};aim();go();return canvas.toDataURL('image/jpeg',.96).split(',')[1]
+   s=over(run.s);eye={world:!beside,v};aim();go();return canvas.toDataURL('image/jpeg',.96).split(',')[1]
   }})
   let part:ReturnType<typeof regionOf>|undefined
   const top=way.times===2?watch():undefined

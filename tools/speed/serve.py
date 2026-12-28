@@ -11,6 +11,12 @@ done = threading.Event()
 class Game(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, '.js': 'text/javascript', '.wasm': 'application/wasm', '.webp': 'image/webp', '.glb': 'model/gltf-binary'}
 
+    # With these the page may share memory between its threads, and the engine works on several cores.
+    def end_headers(self):
+        self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
+        self.send_header('Cross-Origin-Embedder-Policy', 'require-corp')
+        super().end_headers()
+
     def do_POST(self):
         if self.path != '/report':
             self.send_error(404)
@@ -24,8 +30,8 @@ class Game(http.server.SimpleHTTPRequestHandler):
         self.send_header('Content-Length', str(len(name)))
         self.end_headers()
         self.wfile.write(name.encode())
-        print('\nDone. The report is', os.path.join(out, name))
-        print('Please send that file to the project.')
+        print('\nDone. The result is in the browser window.')
+        print('Every detail is also in', os.path.join(out, name))
         done.set()
 
     def log_message(self, *_):

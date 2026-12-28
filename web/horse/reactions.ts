@@ -48,6 +48,7 @@ export type Mood=Shape&{
  tilt:number     // the head tips over, right ear down
  ears:number[]   // left and right: 1 pricked, -1 flat back, 0 what they do anyway
  step:number     // knees and hocks higher, as knee and hock in style-table.ts
+ kick:number[]   // each hind foot thrown up and out behind him, left and right: 1 is a grown horse in earnest
  curl:number[]   // each foot folds more in the swing, as a share: 0 to 3 as the events count
  jaw:number      // 0 shut to 1 open
  nostril:number  // wide
@@ -76,7 +77,7 @@ export type Mood=Shape&{
  bounce:number   // how much more the trunk goes up and down, as bounce in style-table.ts
 }
 export const blank=():Mood=>({pitch:0,neck:0,head:0,chest:0,tuck:0,arch:0,roll:0,yaw:0,sink:0,lift:0,
- up:0,bank:0,aside:0,ahead:0,swing:0,bend:0,face:0,tilt:0,ears:[0,0],step:0,curl:[0,0,0,0],jaw:0,nostril:0,lid:0,white:0,heave:0,puff:0,clamp:0,flag:0,swish:0,open:0,still:0,trail:0,mane:0,rest:[0,0],picks:[0,0,0,0],reaches:[0,0,0,0],crest:0,under:0,bounce:0,twitch:0,fetlock:0,dig:0,nod:0,lilt:0,late:0})
+ up:0,bank:0,aside:0,ahead:0,swing:0,bend:0,face:0,tilt:0,ears:[0,0],step:0,kick:[0,0],curl:[0,0,0,0],jaw:0,nostril:0,lid:0,white:0,heave:0,puff:0,clamp:0,flag:0,swish:0,open:0,still:0,trail:0,mane:0,rest:[0,0],picks:[0,0,0,0],reaches:[0,0,0,0],crest:0,under:0,bounce:0,twitch:0,fetlock:0,dig:0,nod:0,lilt:0,late:0})
 export const calm:Readonly<Mood>=Object.freeze(blank())
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
@@ -148,13 +149,14 @@ export function slip(t:number,a:number,limb:number,side:number):Part{
 // The core lowers the forehand and lifts the quarters for half a second. twist is the
 // side to which the quarters go.
 export function buck(t:number,a:number,twist:number):Part{
- const hump=bell(t,.15,.05,.22),kick=bell(t-.17,.12,.05,.26),low=bell(t,.16,.17,.34),after=bell(t-.55,.18,.05,.45)
+ const hump=bell(t,.15,.05,.22),kick=bell(t-.17,.12,.05,.26),low=bell(t,.16,.17,.34),out=a*smooth((a-.2)/.45),off=(late:number)=>out*bell(t-.14-late,.15,.03,.27),after=bell(t-.55,.18,.05,.45)
  return {
   neck:a*(-.74*low+.14*after),head:a*(-.32*low+.10*kick),bend:-twist*.09*a*low,
-  chest:-.085*a*low,arch:.042*a*hump,tuck:a*(.20*hump-.19*kick),pitch:-.055*a*kick,up:.012*a*hump,
+  chest:-.085*a*low,arch:.042*a*hump,tuck:a*(.20*hump-.19*kick),pitch:-(.055*a+.045*out)*kick,up:.012*a*hump+.018*out*kick,
   roll:twist*.17*a*kick,yaw:twist*.12*a*kick,swing:twist*.05*a*kick,
   ears:both(-a*bell(t,.10,.38,.35)),flag:a*bell(t-.08,.16,.18,.45),swish:twist*.8*a*bell(t-.15,.10,.05,.20)-twist*.5*a*bell(t-.40,.14,.02,.25),
-  curl:[.5*a*kick,0,.5*a*kick,0],white:.4*a*low,puff:.8*a*bell(t-.30,.05,.08,.25),nostril:.6*a*kick
+  // A small one stays in his back. In a real one both hind feet leave the ground and are thrown out, never quite together.
+  kick:twist>0?[off(0),.82*off(.035)]:[.82*off(.035),off(0)],curl:[.5*a*kick,0,.5*a*kick,0],white:.4*a*low,puff:.8*a*bell(t-.30,.05,.08,.25),nostril:.6*a*kick
  }
 }
 // He sits down in front of it and stands. a is how much way he had on.
