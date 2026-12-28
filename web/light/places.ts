@@ -61,7 +61,7 @@ export const spots:Record<string,Spot>={
  dublin:{plate:19,turn:-40,sun:[-74,44],rig:day(5.4,[1.05,1,.93],1.40,1.36,.0006,{relief:.9}),clouds:[.30,.66],mood:{fill:.54,sky:1.0}},
  // Five in the afternoon at the end of May, when the Grand Prix is ridden. The sun stands behind him on the right, over the road, high enough
  // to light the whole lawn, and only the cypresses on that side lay their shade across it. A clear, deep sky with a rim of haze over the pines.
- rome:{plate:26,turn:0,sun:[134,37],rig:day(5.9,[1.06,1,.92],1.02,1.16,.0005,{polar:.5}),clouds:false,mood:{fill:.92,cool:.05,contrast:1.17,sky:.90,toe:1.35}},
+ rome:{plate:12,turn:0,sun:[134,37],rig:day(5.9,[1.06,1,.92],1.15,1.16,.0006),clouds:[.14,.74],mood:{fill:.92,cool:.05,contrast:1.17,blue:208,toe:1.35}},
  // Three in the afternoon in March, under the glass roof, from the right and a little ahead:
  // the pair comes out of the lane into it, his shadow comes towards the lens and grazing light
  // gives the sand its shape. From sixty degrees a helmet put every face in the dark. The sun lies on the sand in
@@ -93,13 +93,13 @@ export const spots:Record<string,Spot>={
  hickstead:{plate:12,turn:150,sun:[150,42],rig:day(5.7,[1.05,1,.93],1.30,1.42,.0004,{relief:1}),clouds:[.24,.70],mood:{leaf:.24,sky:.96,fill:.54}},
  // Half past twelve on the sixth of August, when the medals of 2024 were ridden for: the sun stands high over the canal on the right, small white clouds
  // over the trees, and the sand is the pale grey of crushed quarry stone: nothing here is gold.
- versailles:{plate:14,crowd:2.1,turn:0,sun:[32,53],rig:day(5.9,[1.04,1,.95],1.15,1.34,.0004,{polar:.5}),clouds:false,row:'midday',mood:{leaf:.24,sky:.80}},
+ versailles:{plate:16,crowd:2.1,turn:0,sun:[32,53],rig:day(5.9,[1.04,1,.95],1.15,1.34,.0006),clouds:false,row:'midday',mood:{leaf:.12,blue:185,canopy:[2.0,1.4,2.4,.012]}},
  // Three in the afternoon in the middle of July: the sun stands high behind him on the right, over the stand, and full on the
  // front of the stables. Small fair-weather clouds, and grass that has not seen rain for two weeks.
- chantilly:{plate:14,crowd:1.5,turn:0,sun:[129,59],rig:day(5.9,[1.05,1,.94],1.30,1.25,.0006,{polar:.55,glare:2}),clouds:[.14,.80],row:'midday',mood:{contrast:1.24,leaf:.24,sky:3.0}},
+ chantilly:{plate:22,crowd:1.5,turn:0,sun:[129,59],rig:day(5.2,[1.04,1,.95],1.70,1.25,.0009),veil:.08,clouds:[.14,.70],row:'midday',mood:{contrast:1.20,leaf:.12,blue:205}},
  // A fresh morning by the sea. The sun comes from behind on the left and stands on the hotel: each balcony has
  // its shade, the white is white, and the long clouds of the Atlantic are a tone darker than the walls.
- labaule:{plate:0,crowd:1.4,turn:0,sun:[136,62],rig:day(5.9,[1.05,1,.94],1.30,1.25,.0005,{polar:.55,glare:2}),clouds:[.10,.80],row:'midday',mood:{contrast:1.20,leaf:.24,sky:2.8}},
+ labaule:{plate:44,crowd:1.4,turn:0,sun:[136,62],rig:day(5.9,[1.05,1,.94],1.30,1.25,.0006),clouds:[.12,.74],row:'midday',mood:{contrast:1.20,leaf:.12,blue:208}},
  // April by the harbour: white cloud on the left, a dark one on the right behind the cranes, and their
  // shadows go over the lawn quickly. The sun comes from the left, a third of the way up.
  hamburg:{plate:14,turn:-116,sun:[-116,52],rig:day(5.6,[1.05,1,.93],1.35,1.42,.0004,{relief:1}),clouds:[.26,.72],mood:{sky:.96,fill:.54,leaf:.30}},
@@ -111,7 +111,7 @@ export const spots:Record<string,Spot>={
  stgallen:{plate:1,turn:60,sun:[-38,44],rig:day(5.7,[1.05,1,.93],1.30,1.40,.0004,{relief:1}),clouds:[.24,.62],mood:{leaf:.26,sky:.97,fill:.54}},
  // Sunday at three in June, the hour of the Grand Prix: a high sun on the seats of the grandstand, fair clouds, the wood in
  // full leaf and sand so pale that it lights the horses from below.
- rotterdam:{plate:12,crowd:1.5,turn:0,sun:[15,56],rig:day(5.7,[1.05,1,.94],1.35,1.25,.0008,{polar:.45,glare:1.6}),clouds:[.12,.80],row:'midday',mood:{contrast:1.20,leaf:.26,sky:3.0}},
+ rotterdam:{plate:13,crowd:1.5,turn:0,sun:[15,56],rig:day(3.6,[1.03,1,.97],2.60,1.25,.0010),veil:.30,clouds:false,row:'midday',mood:{contrast:1.16,leaf:.12,blue:208}},
  // Four in the afternoon in July, wind off the sea: a clear pale sky with a few wisps on the side of the sun, which stands
  // half way down on the right. It was eight in the evening here under pink and mauve, and the lawn was a grey field.
  falsterbo:{plate:15,turn:0,sun:[78,28],rig:day(5.6,[1.06,1,.91],1.10,1.38,.0006),clouds:false,mood:{contrast:1.18}},
