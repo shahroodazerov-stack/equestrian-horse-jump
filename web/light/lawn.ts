@@ -24,6 +24,8 @@ const row=(sun:number,shade=1.1,red=1):Lawn=>({toward:[.50*sun*red,.50*sun,.60*s
 // Shade on a lawn keeps 34 to 43 per cent of the light beside it in the photographs, where ours kept 12 to 26: hence the second number.
 // Under a high sun every level thing gets half as much light again as under one of thirty degrees: Aachen and Calgary give way to that.
 export const lawns:Record<string,Lawn>={
+ // Watered every night in July: (107, 119, 64) on the picture of 2021, and no more yellow than that against the sun.
+ athens:{toward:[.44,.51,.60],away:[.93,.97,.98],shade:1.1,tips:.75},
  aachen:row(1.55,1.4,1.31),
  calgary:row(1.3,1.55,1.35),
  stgallen:row(1.19,1.15,1.34),

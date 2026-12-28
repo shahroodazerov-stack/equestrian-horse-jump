@@ -28,7 +28,8 @@ const row:readonly (readonly [name:string,x:number,z:number,h:number,w:number])[
 export const athens:Setting={fair:null,whole,land:{
  keep:(x,z,h)=>!(h===0&&z>84&&z<91&&x>-56&&x<34),
  plants:[...([[15.6,4.4,5],[7.7,4.5,4.3],[.1,4.3,3.9]] as const).map(([x,h,w],i)=>({kind:'scrub' as const,name:'hazel0',x,z:85,at:3,h,w:w*.5,yaw:2*i,tint:.76,dye:[1.10,.97,.95] as [number,number,number]})),
-  ...row.map(([name,x,z,h,w],i)=>({kind:'cypress' as const,name,x,z,at:4.7-.17*h,h:h*1.17,w:w*1.12,yaw:i*2.4,tint:.88+.07*(i*7%5),dye:[.96,1.05,.90] as [number,number,number]})),
+  // Each has two or three leaders of its own height, open against the sky; every fifth has lost its lower branches.
+  ...row.flatMap(([name,x,z,h,w],i)=>[0,1,2].slice(0,w>1.7?3:2).map(n=>{const a=wild(i*5+n),b=wild(i*9.7+n*3),bare=i%5===2&&!n,tall=h*(n?.62+.24*a:1.05);return {kind:'cypress' as const,name:bare?name:'cypress3',x:x+(n?(n*2-3)*w*(.20+.14*b):0),z:z+.5*(b-.5),at:4.6,h:tall,w:bare?w:Math.min(w*.62,tall*.27)*(.8+.4*a),yaw:6.283*b,tint:.60+.14*a,dye:bare?[.80,.98,.86] as [number,number,number]:[.86,1.02,.80] as [number,number,number]}})),
   // Low ones between them hide the trunks, as in the photograph.
   ...row.filter((_,i)=>i%3!==1).map(([,x,z,h,w],i)=>({kind:'cypress' as const,name:i%2?'cypress3':'cypress5',x:x+.7-1.4*(i%2),z:z-.7,at:4.65,h:h*(.36+.05*(i%4)),w,yaw:i*1.7,tint:.98+.06*(i%4)})),...thicket(-16,-5.4,64.5,4.1),...thicket(-37,-31,63.8,3.9)],
  house:{kind:1,walls:[[render,0xeee7d6],[render,0xe2d3b4],[render,0xf1eee4]],roofs:[[clay,0xb0603c],[gravel,0xcfc8b8],[clay,0xa2563a]],trim:[0xf4f1e6],storey:3,pitch:.34},
