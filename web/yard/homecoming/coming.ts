@@ -113,7 +113,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  const pale:[T.Color,T.Color,readonly [number,number,number]][]=[],copies:T.Material[]=[],fades=(root:T.Object3D,to:readonly [number,number,number],mixes=false)=>root.traverse(q=>{
   const o_=q as T.Mesh,m=o_.material;if(!(m instanceof T.MeshStandardMaterial))return
   if(!mixes){if(!pale.some(x=>x[0]===m.color))pale.push([m.color,m.color.clone(),to]);return}
-  const over={value:new T.Color(1,1,1)},c=m.clone();c.onBeforeCompile=(s_,r_)=>{m.onBeforeCompile(s_,r_);s_.uniforms.paleNow=over;s_.fragmentShader='uniform vec3 paleNow;\n'+s_.fragmentShader.replace('#include <lights_physical_fragment>','diffuseColor.rgb*=paleNow;\n#include <lights_physical_fragment>')}
+  const over={value:new T.Color(1,1,1)},c=m.clone(),made=m.onBeforeCompile;c.onBeforeCompile=(s_,r_)=>{made.call(m,s_,r_);s_.uniforms.paleNow=over;s_.fragmentShader='uniform vec3 paleNow;\n'+s_.fragmentShader.replace('#include <lights_physical_fragment>','diffuseColor.rgb*=paleNow;\n#include <lights_physical_fragment>')}
   c.customProgramCacheKey=()=>m.customProgramCacheKey()+'-pale';o_.material=c;copies.push(c);pale.push([over.value,over.value.clone(),to])})
  fades(bed.root,[.80,.84,1.45]);fades(hay,[.86,.78,1.5]);fades(wisp,[.92,.80,1.35],true);fades(collar,[.42,.80,1.9],true);fades(last.knob,[.50,.72,1.3],true)
  // Chaff and dust out of the straw, golden in the light of the one lamp and gone again before the hand goes up to it.

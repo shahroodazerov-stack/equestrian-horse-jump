@@ -58,7 +58,7 @@ function filled(g:T.Group,name:Tool,l?:Loose){
  const m=mesh.material as T.Material;let own=loads.get(m);mesh.geometry.computeBoundingBox();const {min:a,max:b}=mesh.geometry.boundingBox!
  if(!own){
   const load={value:0},give={value:new T.Vector4()},c=m.clone(),key=m.customProgramCacheKey;own={own:c,load,give};loads.set(m,own)
-  c.onBeforeCompile=(s,r)=>{m.onBeforeCompile(s,r);s.uniforms.load_=load;s.uniforms.give_={value:give.value}
+  const made=m.onBeforeCompile;c.onBeforeCompile=(s,r)=>{made.call(m,s,r);s.uniforms.load_=load;s.uniforms.give_={value:give.value}
    // Bristles that stand free are straight and close together. Under the hand they are shorter than they are long: they bend out
    // to all sides from the wood, those at the rim most, and all of them trail behind the way it goes.
    s.vertexShader='uniform vec4 give_;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -71,7 +71,7 @@ function filled(g:T.Group,name:Tool,l?:Loose){
  mesh.material=own.own
  // The wood gets it too: in the pores, along the lower edge and where the fingers are not.
  const board=g.children.find((m):m is T.Mesh=>m instanceof T.Mesh&&m.name.endsWith('beech'));if(board){const m=board.material as T.Material;let mine=woods.get(m);if(!mine){
-  const c=m.clone(),key=m.customProgramCacheKey,{load}=own;c.onBeforeCompile=(s,r)=>{m.onBeforeCompile(s,r);s.uniforms.load_=load;s.fragmentShader='uniform float load_;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+  const c=m.clone(),key=m.customProgramCacheKey,made=m.onBeforeCompile,{load}=own;c.onBeforeCompile=(s,r)=>{made.call(m,s,r);s.uniforms.load_=load;s.fragmentShader='uniform float load_;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
    {float n_=nn_(on_*vec3(60.,90.,240.)),t_=nn_(on_*vec3(27.)),low_=smoothstep(.022,.004,on_.y);float d_=clamp(load_*(.22+.55*low_+.75*smoothstep(.45,.8,t_))*(.35+.9*n_),0.,.72);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.175,.138,.102),d_);roughnessFactor=mix(roughnessFactor,.95,d_);}`)}
   c.customProgramCacheKey=()=>key.call(m)+'-worked';mine=c;woods.set(m,c)}
   board.material=mine}

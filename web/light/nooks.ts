@@ -8,44 +8,30 @@
 // small block of numbers. Whatever is lit there looks itself up in it. What stands
 // in the ring gets a dark foot from the picture from above in contact.ts.
 import * as T from 'three'
-import {stops} from '../../content/circuit'
-import {ring} from '../arena/palais-form'
 import {openness} from '../people/crowd-light'
 import type {Guest} from '../people/crowd-parties'
-import {showerOf} from '../people/crowd-rain'
+import {groundOf} from '../daylit'
+import {blockOf,bounced,bouncedShader,field,type Bounced} from '../engine/render/bounced'
+import type {LampRig} from '../engine/render/lamps'
 import {onVenue} from '../venue/parts'
 import {lastLight,shade} from './contact'
-import {lateUnderGlass} from './places'
+
+// In the open that count is the first answer, for the hair of a horse and for whoever stands in a lane. What walls,
+// stands, fences and public get is more than a count: the light that comes back from everything around them, in its
+// own colour and from its own side (web/engine/render/bounced.ts). It is worked out on a second core while the rest of the place
+// is built, and until it is there the count has its place.
 
 // The block: metres between two points, and how many of them each way.
 export const block={step:2.4,nx:72,ny:10,nz:88} as const
 const {step,nx,ny,nz}=block
-// What is left of the light from all sides where no sky is seen: on what looks up
-// or to the side, on the underside of a roof, which the ring lights from below, and
-// on people, whose own shader has already counted their neighbours.
-export const deepest={side:.16,under:.30,people:.30}
-// Share of that dark which a roof of white cloth takes away again. It lets an eighth of
-// the sun through, and under a high one that is nearly as much as the shade outside has.
-// The vault in Paris is glass from end to end. The iron and the walls under it have the
-// light of its panes and of the bright sand on them. In photographs the pale wall
-// behind the gallery is a third as bright as the floor, and here it was a tenth.
-// In Shanghai the roof is deep and its deck black: seats and walls under it have a sixth of the light of the sand (photograph 605).
-// At Markopoulo the lawn, a white wall and forty metres of open side throw so much under the roof that the upper rows show their blue.
-const cloth:Record<string,number>={mexico:.5,rio:.5,miami:.5,glass:.26,shanghai:.05,athens:.36}
+// What is left of the light from all sides where no sky is seen, as long as only the count is known.
+export const deepest=.20
 const open={
- nookLeft:{value:new T.Vector3(deepest.side,deepest.under,deepest.people)},
- nookDeep:{value:1},
- nookSky:{value:null as T.Data3DTexture|null},
- nookAt:{value:new T.Vector4(0,0,0,0)},
- // Half of the ring along x and z under a roof that is a lamp, and what is left of its light behind the rail (palace.ts).
- nookRing:{value:new T.Vector3(1e4,1e4,1)}
+ bouncedMap:{value:null as T.Data3DTexture|null},
+ bouncedRing:{value:new T.Vector3()},  // from where the light over the ring comes, and how upright it is
+ bouncedUp:{value:new T.Vector3()},bouncedTall:{value:new T.Vector3()}, // the same two for each colour
+ bouncedHigh:{value:0}                 // metres from the lowest layer to the highest. 0: nothing is known
 }
-// Beside a lawn in full sun a covered stand sinks further than the share of its sky: the sun gives the ring
-// five times what the sky does, and the lens is set for the ring. In broadcasts from Aachen the public under the
-// roof has a third of the brightness of the grass on the screen, and the blocks beside it, in the sun, two thirds.
-// Its roof is deep and dark. The others are smaller and stand higher, and more light finds its way in.
-const besideTheSun:Record<string,number>={cable:2.6},smallRoof=1.45
-export const underTheRoof=(scene:string)=>besideTheSun[scene]??smallRoof
 const at=(i:number,n:number)=>(i-(n-1)/2)*step
 export function countSky(sc:T.Object3D){
  const points:Guest[]=[]
@@ -55,24 +41,12 @@ export function countSky(sc:T.Object3D){
  const data=new Uint8Array(nx*ny*nz);points.forEach((p,i)=>{data[i]=Math.round(255*((p as unknown as {sky:number}).sky??1))})
  return data
 }
-export const nookShader=`
- uniform highp sampler3D nookSky;uniform vec4 nookAt;uniform vec3 nookLeft,nookRing;uniform float nookDeep;uniform sampler2D openSky;uniform vec4 openBox;
- float nookOpen(vec3 p,vec3 n,float side_,float under_){
-  float k=1.;
-  if(nookAt.w>0.){
-   vec3 q=((p+n*1.1-nookAt.xyz)/nookAt.w+.5)/vec3(${nx}.,${ny}.,${nz}.);
-   if(all(greaterThan(q.xz,vec2(0.)))&&all(lessThan(q.xz,vec2(1.)))&&q.y<1.)
-    {
-     // A wall hides half of the sky itself, and that half never lit it: the probe is read along its normal.
-     float sky_=min(1.,texture(nookSky,max(q,vec3(0.)).xzy).r*(1.75-.75*smoothstep(.15,.45,abs(n.y))));
-     k=mix(mix(side_,under_,smoothstep(-.2,-.8,n.y)),1.,smoothstep(.03,.92,sky_));
-     k=pow(k,nookDeep)*mix(1.,.42,smoothstep(1.,2.6,nookDeep)*smoothstep(-.3,-.8,n.y)*smoothstep(4.,7.,p.y));
-     // Nothing was counted above the block and beside it. It ends softly, or every tall house shows a level line.
-     vec2 rim_=min(q.xz,1.-q.xz)*vec2(${(nx*step).toFixed(1)},${(nz*step).toFixed(1)});
-     k=mix(k,1.,max(smoothstep(mix(.42,.84,smoothstep(.1,.5,-n.y)),.97,q.y),1.-smoothstep(0.,9.,min(rim_.x,rim_.y))));
-    }
-  }
-  if(nookRing.z<1.){vec2 o_=max(abs(p.xz)-nookRing.xy,0.);k*=mix(1.,nookRing.z,smoothstep(.5,4.,length(o_))*smoothstep(16.,9.,p.y));}
+// NOOKED_ tells a material that made up some of this light by itself that it need not (web/arena/surfaces.ts).
+export const nookShader='#define NOOKED_\n'+bouncedShader+`
+ uniform sampler2D openSky;uniform vec4 openBox;
+ vec3 nookOpen(vec3 p,vec3 n){
+  // Read a step in front of the surface: the points behind it know another room.
+  vec3 k=bouncedShare(p+n*1.2,n);
   // The foot of what stands in the ring.
   if(openBox.z>0.&&p.y<.8&&n.y<.7){
    vec2 a=(p.xz+n.xz*.10-openBox.xy)/openBox.zw;
@@ -82,47 +56,62 @@ export const nookShader=`
   return k;
  }`
 const people=/public|Ring crew/i
-const never=/^(Competition surface|Run-off|Pressed sand|Standing blades|Distant blades|Photographed sky)$/
+const never=/^(Competition surface|Pressed sand|Standing blades|Distant blades|Photographed sky)$/
 const done=new WeakSet<T.Material>()
 export function nooked(m:T.Material,person:boolean){
  if(done.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
  done.add(m)
- lastLight(m,person?'-nook-person':'-nook',nookShader,`{float o_=nookOpen(cameraPosition-vViewPosition*mat3(viewMatrix),${person?'vec3(0.,.5,0.),nookLeft.z,nookLeft.z':'inverseTransformDirection(normal,viewMatrix),nookLeft.x,nookLeft.y'});
-  reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;}`,{...open,openSky:shade.openSky,openBox:shade.openBox})
+ // Somebody in the crowd has his own shader for what his neighbours leave him, so here he looks up.
+ lastLight(m,person?'-nook-person':'-nook',nookShader,`{vec3 o_=nookOpen(cameraPosition-vViewPosition*mat3(viewMatrix),${person?'vec3(0.,.5,0.)':'inverseTransformDirection(normal,viewMatrix)'});
+  reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=min(o_,1.4);}`,{...open,openSky:shade.openSky,openBox:shade.openBox})
 }
 // The same for a point that only the program asks for: 1 in the open, 0 where no sky is seen.
 let counted:Uint8Array|undefined
 export function openAt(x:number,y:number,z:number){
- if(!counted||!open.nookAt.value.w)return 1
+ if(!counted)return 1
  const q=[x/step+(nx-1)/2,z/step+(nz-1)/2,(y-.4)/step].map((v,i)=>Math.max(0,Math.min([nx,nz,ny][i]-1.001,v))),[i,k,j]=q.map(Math.floor),[a,b,c]=[q[0]-i,q[1]-k,q[2]-j]
  let sum=0;for(let n=0;n<8;n++){const u=n&1,v=n>>1&1,w=n>>2;sum+=(u?a:1-a)*(v?b:1-b)*(w?c:1-c)*counted[(j+w)*nz*nx+(k+v)*nx+i+u]}
  return sum/255
 }
-// The same for the light of another hour. After dark the panes give nothing.
-let ofRoof=0
-const leave=(thin:number)=>open.nookLeft.value.set(deepest.side,deepest.under,deepest.people).multiplyScalar(1-thin).addScalar(thin)
-export function underRoof(thin=ofRoof,behind=1){leave(thin);open.nookRing.value.set(ring.x+.8,ring.near+.8,behind)}
-onVenue('nooks',({scene,course,low})=>{
- counted=undefined
- open.nookAt.value.w=0;open.nookRing.value.z=1
+// The count in the form of the light that comes back: the same grey from all sides.
+function asCounted(data:Uint8Array):Bounced{
+ const {nx,ny,nz,low}=field,high=block.ny*step,all=nx*ny*nz,rows=new Uint16Array(12*all),half=new Uint16Array(256)
+ for(let v=0;v<256;v++){const t=Math.min(1,Math.max(0,(v/255-.03)/.89));half[v]=T.DataUtils.toHalfFloat(deepest+(1-deepest)*t*t*(3-2*t))}
+ for(let j=0;j<ny;j++){const y=Math.min(block.ny-1,Math.round((high*(j/(ny-1))**2+low-.4)/step));for(let i=0;i<nx*nz;i++){const k=4*(j*nx*nz+i);rows[k]=rows[k+1]=rows[k+2]=half[data[y*nx*nz+i]]}}
+ return {map:blockOf(rows),high}
+}
+onVenue('nooks',({scene,course,low,sun})=>{
+ counted=undefined;open.bouncedHigh.value=0
  if(low||course.mode===2)return
- const stop=stops[course.circuit?.site??0],thin=lateUnderGlass(course)?0:cloth[stop.place??stop.scene]??0
- ofRoof=thin;leave(thin)
- let sunny=false;scene.traverse(o=>{if(o instanceof T.DirectionalLight&&o.castShadow&&o.visible)sunny=true})
- open.nookDeep.value=sunny&&!thin&&!course.night&&!showerOf(course)?underTheRoof(stop.scene):1
  const data=countSky(scene)
  // The ring itself is the open field that the light was measured for. Under a closed
  // roof there is no sky to count: a hall is lit by its lamps.
- const ring:number[]=[];for(let k=0;k<nz;k++)for(let i=0;i<nx;i++)if(Math.abs(at(i,nx))<22&&Math.abs(at(k,nz))<30)ring.push(data[k*nx+i])
- const full=ring.sort((a,b)=>a-b)[ring.length>>1]
- if(full<90)return
- for(let i=0;i<data.length;i++)data[i]=Math.min(255,Math.round(data[i]*255/full))
- counted=data
- const map=new T.Data3DTexture(data,nx,nz,ny);map.format=T.RedFormat;map.minFilter=map.magFilter=T.LinearFilter;map.unpackAlignment=1;map.needsUpdate=true
- open.nookSky.value=map;open.nookAt.value.set(at(0,nx),.4,at(0,nz),step)
+ const middle:number[]=[];for(let k=0;k<nz;k++)for(let i=0;i<nx;i++)if(Math.abs(at(i,nx))<22&&Math.abs(at(k,nz))<30)middle.push(data[k*nx+i])
+ const full=middle.sort((a,b)=>a-b)[middle.length>>1],closed=full<90
+ if(!closed){for(let i=0;i<data.length;i++)data[i]=Math.min(255,Math.round(data[i]*255/full));counted=data}
+ let now:Bounced|undefined,relit=scene.userData.relit as number|undefined,asked=0,gone=false
+ const show=(b:Bounced)=>{now?.map.dispose();now=b;open.bouncedMap.value=b.map;open.bouncedHigh.value=b.high;const r=b.report,none=[0,0,0];open.bouncedRing.value.fromArray(r?.way??none);open.bouncedUp.value.fromArray(r?.up??none);open.bouncedTall.value.fromArray(r?.tall??none)}
+ const far=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,dress=course.mode===1
+ // A roof that is a lamp lets the sun through in one place only, and spreads the rest of it (web/sun-shadow.ts).
+ const share=(l:T.DirectionalLight)=>l===sun&&far&&far.color.g<-1&&far.color.g>-3?-2-far.color.g:1
+ function ask(){
+  const mine=++asked,beams=scene.children.filter((o):o is T.DirectionalLight=>o instanceof T.DirectionalLight&&o!==far&&o.visible&&o.intensity>0)
+   .map(l=>({to:l.position.clone().sub(l.target.position).normalize(),light:l.color.clone().multiplyScalar(l.intensity*share(l)),top:closed||scene.userData.hall?lampsHang:course.night?mastsStand:undefined}))
+  const ground=groundOf(course);scene.updateMatrixWorld()
+  bounced(scene,{ground,beyond:ground.map(v=>.6*v) as [number,number,number],ring:dress?[10,30]:[30,45],sky:closed||!(scene.environment instanceof T.DataTexture)?undefined:scene.environment,strength:scene.environmentIntensity,beams,rig:scene.userData.lampRig as LampRig|undefined},b=>{if(gone||mine!==asked)b.map.dispose();else show(b)})
+ }
+ if(counted)show(asCounted(counted))
+ ask()
  scene.traverse(o=>{if(o instanceof T.Mesh&&!never.test(o.name))for(const m of [o.material].flat())nooked(m,people.test(o.name))})
- return {dispose(){map.dispose();if(open.nookSky.value===map){open.nookSky.value=null;open.nookAt.value.w=0;open.nookRing.value.z=1}}}
+ return {
+  // After dark the panes give nothing and the lamps do, so the light comes from somewhere else (web/light/palace.ts).
+  update(){if(scene.userData.relit!==relit){relit=scene.userData.relit;ask()}},
+  change:ask,
+  dispose(){gone=true;now?.map.dispose();if(open.bouncedMap.value===now?.map){open.bouncedMap.value=null;open.bouncedHigh.value=0}}
+ }
 })
+// Metres above the ground: what is higher than that throws no shade in the light of the lamps.
+const lampsHang=13,mastsStand=34
 
 // A trunk stands under its own crown. What lights its shaded side has come off leaves
 // and grass or through them, and the blue sky reaches it hardly at all. The probe

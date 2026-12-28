@@ -341,8 +341,10 @@ function potMaterial(site:number,low:boolean){
  const key=site+' '+low;let m=potCloth.get(key);if(m)return m
  for(const [k,old] of potCloth){old.dispose();potCloth.delete(k)}
  const from=craftMaterial(site,low,!!stops[site]?.sand);m=from.clone();m.name='Craft'
- m.onBeforeCompile=(s,r)=>{from.onBeforeCompile(s,r);s.vertexShader=s.vertexShader.replace('vAt=position;vAtN=normal;','vAt=(batchingMatrix*vec4(position,1.)).xyz;vAtN=normalize(mat3(batchingMatrix)*normal);')}
- m.customProgramCacheKey=()=>from.customProgramCacheKey()+'-set';potCloth.set(key,m);return m
+ // As the workshop made it. By the time this compiles both may carry the light and the shade of a place, and each its own.
+ const made=from.onBeforeCompile,key_=from.customProgramCacheKey.call(from)
+ m.onBeforeCompile=(s,r)=>{made.call(from,s,r);s.vertexShader=s.vertexShader.replace('vAt=position;vAtN=normal;','vAt=(batchingMatrix*vec4(position,1.)).xyz;vAtN=normalize(mat3(batchingMatrix)*normal);')}
+ m.customProgramCacheKey=()=>key_+'-set';potCloth.set(key,m);return m
 }
 const potShade=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})
 const eye=new T.Vector3()

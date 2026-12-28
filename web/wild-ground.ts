@@ -102,7 +102,12 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     if(w<.01)return;float foot=sqrt(length(px)*length(py)),z=clamp(log2(max(foot/.0034,1.)),0.,1.99),k=floor(z),part=smoothstep(.15,.85,z-k),s0=exp2(-k)/${size[1].toFixed(1)},s1=s0*.5,far_=mix(1.,.72,smoothstep(5.,15.,d))*(1.-smoothstep(16.,85.,d));
     mat2 R0=k<.5?mat2(1.,0.,0.,1.):k<1.5?mat2(.777,-.629,.629,.777):mat2(.208,-.978,.978,.208),R1=k<.5?mat2(.777,-.629,.629,.777):k<1.5?mat2(.208,-.978,.978,.208):mat2(-.454,-.891,.891,-.454);
     vec3 u0=vec3(R0*p*s0+k*.37,${layer.meadow}.),u1=vec3(R1*p*s1+(k+1.)*.37,${layer.meadow}.);vec2 x0=R0*px*s0,y0=R0*py*s0,x1=R1*px*s1,y1=R1*py*s1;
-    vec4 c=mix(textureGrad(sheet,u0,x0,y0),textureGrad(sheet,u1,x1,y1),part);vec3 n0=textureGrad(slopes,u0,x0,y0).xyz,n1=textureGrad(slopes,u1,x1,y1).xyz;vec2 n=mix((n0.xy*2.-1.)*R0,(n1.xy*2.-1.)*R1,part);
+    // Beside the lens only the first octave counts and from six metres on only the second. Reading the scans is half the cost of
+    // this whole shader, so the one that counts nothing is not read, and no slope where the last contrast has gone.
+    vec4 c0=vec4(0.),c1=c0;vec3 n0=vec3(.5,.5,1.),n1=n0;
+    if(part<1.){c0=textureGrad(sheet,u0,x0,y0);if(far_>0.)n0=textureGrad(slopes,u0,x0,y0).xyz;}
+    if(part>0.){c1=textureGrad(sheet,u1,x1,y1);if(far_>0.)n1=textureGrad(slopes,u1,x1,y1).xyz;}
+    vec4 c=mix(c0,c1,part);vec2 n=mix((n0.xy*2.-1.)*R0,(n1.xy*2.-1.)*R1,part);
     vec3 r=c.rgb/means[${layer.meadow}];float l=dot(r,vec3(.3,.6,.1));r=mix(vec3(l),r,.55);r=mix(vec3(1.),pow(max(r,vec3(.02)),vec3(mix(1.,1.30,part*(1.-part)*4.))),mix(.14,.95,far_));
     w=pow(w,1.4)*exp(5.*(c.a-.5)*w*(1.-w)*4.);sumC+=w*green*r;sumN+=w*n*.9*far_;sumA+=w*mix(1.,mix(n0.z,n1.z,part),far_);sumW+=w;}
   ${b.trail===layer.trail?mireShader(size[layer.trail],!!wild,low):'float pond_=0.,brim_=0.,shut_=1.,soaked_=0.;vec2 drops_=vec2(0.);'}\n`+s.fragmentShader.replace('#include <map_fragment>',`{
