@@ -4,7 +4,7 @@ import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {Course} from '../../content/courses'
 import {floorOf,sideOf} from '../../content/small'
-import {airlight,bridgeAir,floodAir} from '../airlight'
+import {airlight,floodAir} from '../airlight'
 import {glance,outside,strips} from '../arena/glance'
 import {mast,masts} from '../arena/masts'
 import {settings} from '../arena/places'
@@ -310,9 +310,8 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
   const {cover}=galleryShade(roots,sun,illumination(c).soft,c.night,performanceMode)
   // The vault of Paris has thrown its shadow. Its iron is drawn by arena/paris.ts.
   for(const r of roots)for(const o of [...r.children])if(o.userData.shadeOnly&&o instanceof T.Mesh){r.remove(o);o.geometry.dispose()}
-  if(cinematic&&!c.night&&sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(illumination(c),cover,crowns??(dress?orchard():garden(c.circuit?.site??0)),c.circuit?.hour==='evening')
+  if(cinematic&&!c.night&&sun.y>0)sc.userData.airlight=airlight(illumination(c),cover,crowns??(dress?orchard():garden(c.circuit?.site??0)),c.circuit?.hour==='evening')
   if(cinematic&&c.night&&outdoor)sc.userData.airlight=floodAir(mastX,mastZ,z0)
-  if(cinematic&&stop.scene==='hall')sc.userData.airlight=bridgeAir()
   yield
   indirect=galleryBounce(roots,{...illumination(c),site:c.circuit?.site??0,sand:dress||!!c.circuit?.sand,night:c.night,low:performanceMode,cover},
    cinematic?(dress?(x,z)=>1-.57*cover(x,0,z):arenaLight(c.circuit?.site??0,c.night)):undefined).indirect

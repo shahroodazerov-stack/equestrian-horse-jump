@@ -203,7 +203,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    if(!land.distant&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
    if(c.night&&(c.mode===0||c.mode===3)&&!sc.userData.lampRig){
     const room=stops[c.circuit?.site??0].scene
-    if(room==='athens'||room==='hall')banks=crosslight(sc,actor,light,undefined,room==='hall')
+    if(room==='athens')banks=crosslight(sc,actor,light)
    }
    if(land.indirect)restoreIndirect=receiveLight(actor.root,land.indirect)
    if(smooth&&light&&!land.distant)restoreSun=daylight(sc)

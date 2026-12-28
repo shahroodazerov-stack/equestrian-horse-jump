@@ -184,7 +184,6 @@
  "tsx tests/interface/damaged-save.test.ts": 18,
  "tsx tests/career/rail.test.ts": 17,
  "tsx tests/gait/round.test.ts": 17,
- "tsx tests/loges.ts": 17,
  "tsx tests/horse/motion.test.ts": 17,
  "tsx tests/gait/back.test.ts": 17,
  "tsx tests/interface/first-night.test.ts": 17,
