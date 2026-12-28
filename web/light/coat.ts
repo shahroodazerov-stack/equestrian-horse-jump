@@ -64,6 +64,8 @@ export function offTheHair(m:T.Material){
    float ink_=smoothstep(.62,.30,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/most_)*(1.-hideWhite),dyed_=dot(hideDye,vec3(.3,.6,.1));
    float back_=furry*hideAO*(1.-hideDock)*(1.-.8*hideVelvet)*(1.-.5*hideWhite)*(1.-dyed_)*(1.-dyed_)*mix(.22,1.,smoothstep(.45,1.0,restAt.y))*(1.-.84*ink_)*hideDay*clamp(1.+.45*hideGlint+.20*hideLock+.35*hideForm,.24,2.0);
    vec3 tone_=min(hideDye/most_*vec3(1.,1.03,.88),vec3(1.));
+   // Brown coats in eight photographs, in the sun and in halls: where they shine (120 to 180 of 255) blue is .72 to .81 of green.
+   // Ours was at .87 to .97, and white with too much blue over red hair is pink. So the shine at a flat angle loses blue as well (skim, below), on hair that has a colour.
    vec3 up_=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);float high_=dot(normal,up_),lay_=smoothstep(-.45,.85,high_);
    // What lights him from all sides was made half as strong again in bounce.ts, for the way from hair to hair. This light goes no such way.
    #ifdef PLACE_
@@ -88,7 +90,7 @@ export function offTheHair(m:T.Material){
     come_+=ring_*(.30*RECIPROCAL_PI)*(.5-.5*high_);
    #endif
    if(hairLamps>0.)come_+=min(hairLamps*${hair.share.toFixed(2)}*reflectedLight.directDiffuse/max(material.diffuseColor,vec3(.004)),vec3(2.));
-   reflectedLight.indirectSpecular+=hairMuch*hairLens*mix(1.,.5,even_)*back_*come_*(${hair.straight.toFixed(3)}*mix(${of(hair.under.straight,hair.over.straight)},lay_)*tone_+${hair.skim.toFixed(3)}*mix(${of(hair.under.skim,hair.over.skim)},lay_)*flat_*flat_*sqrt(flat_)*mix(vec3(1.),sqrt(tone_),mix(.80,.90,even_)));
+   reflectedLight.indirectSpecular+=hairMuch*hairLens*mix(1.,.5,even_)*back_*come_*(${hair.straight.toFixed(3)}*mix(${of(hair.under.straight,hair.over.straight)},lay_)*tone_+${hair.skim.toFixed(3)}*mix(${of(hair.under.skim,hair.over.skim)},lay_)*flat_*flat_*sqrt(flat_)*mix(vec3(1.),sqrt(tone_)*mix(vec3(1.),vec3(1.,1.02,.78),smoothstep(.30,.65,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/most_)*(1.-hideWhite)),mix(.80,.90,even_)));
   }
   vec3 totalDiffuse =`)
  }
