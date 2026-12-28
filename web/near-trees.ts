@@ -72,14 +72,17 @@ export const canopy={value:new T.Vector4(1,1,1,0)},sap={value:new T.Vector3(1,1,
  // How deep the holes in a crown are: 1 as the light was reckoned, more where what sees half of the light keeps it and what sees
  // less loses more. x for the sun, y for the sky.
  gaps={value:new T.Vector2(1,1)},
+ // How much light of the sun and of the sky reaches a stem: 1 for a tree by itself. In a wood the neighbours stand in its way, and on photographs the stems
+ // behind a rail are the darkest thing in the picture.
+ bole={value:1},
  // A cypress is closed like a hedge. Its foliage lies in one skin and has no gaps to look into: with the depth of an oak it stood
  // black in full sun, with bright tips on it, and the photographs of Rome have it an even olive.
  shut={get value(){return skin.set(1+.12*(gaps.value.x-1),1+.12*(gaps.value.y-1))}},dense=(name:string)=>/^cypress[4-7]/.test(name)
 const skin=new T.Vector2()
 const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('vec3'))=>`
- uniform vec4 canopy;uniform vec2 gaps;flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm,own_;float deep_=1.;vec3 sheen_=vec3(0.);
+ uniform vec4 canopy;uniform vec2 gaps;${leaf?'':'uniform float bole;'}flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm,own_;float deep_=1.;vec3 sheen_=vec3(0.);
  void RE_Near(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
-  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);${leaf?'pass*=pow(2.*pass+1e-4,gaps.x-1.);\n  #ifdef DENSE\n  pass=mix(pass,.36,.40);\n  #endif':''}
+  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);${leaf?'':'pass*=bole;'}${leaf?'pass*=pow(2.*pass+1e-4,gaps.x-1.);\n  #ifdef DENSE\n  pass=mix(pass,.36,.40);\n  #endif':''}
   ${leaf?stem?`// Leaf by leaf: each turns its own way, shades the ones behind it, and shines a little.
   vec3 face=canopy.x*vec3(${petal?'.26+.80*max(c,0.)':'.12+1.16*max(0.,c*.82+.18)'})+canopy.z*max(-c,0.)*${petal?through:`vec3(1.05,1.08,.42)*${through}`};face*=mix(${petal?'.58':'.26'},1.08,deep_);sheen_+=directLight.color*pass*deep_*(${petal?'.004':'.016'}*pow(max(0.,dot(geometryNormal,normalize(l+geometryViewDir))),18.));`:`vec3 face=canopy.x*vec3(.20+.80*max(c,0.))+canopy.z*max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.42,1.,deep_);`:'vec3 face=vec3(max(0.,.12+.88*c));'}
   #ifdef DENSE
@@ -125,7 +128,7 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
  const over=m.info.over,shed=over?sheds(over,name.startsWith('maple')):''
  const mat=new T.MeshLambertMaterial({name:'Bark'})
  mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,u,{canopy,gaps,bark:{value:m.bark},tints:{value:m.tints},moss:{value:moss}})
+  Object.assign(s.uniforms,u,{canopy,gaps,bole,bark:{value:m.bark},tints:{value:m.tints},moss:{value:moss}})
   s.vertexShader=stage+'varying vec3 bark_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 k_;vec3 spot_=stood(k_);common_();bark_=vec3(uv,kind);nrm=(viewMatrix*vec4(normalize(turned(normal/k_)),0.)).xyz;vec3 objectNormal=normal;').replace('#include <begin_vertex>','vec3 transformed=spot_;')
   s.fragmentShader='uniform float moss;uniform highp sampler2DArray bark;uniform vec3 tints['+m.tints.length+'];varying vec3 bark_;\n'+(shed?pieces:'')+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(false,'0.'))
    .replace('#include <map_fragment>','if(shown<.3){vec3 q_=own_*9.;if(.5+.25*(sin(q_.x+2.*sin(q_.y*.7))+sin(q_.z*1.3+q_.y*.9+1.7*sin(q_.x*.6)))>=shown/.3)discard;}int layer_=int(bark_.z+.5);vec3 b_=texture(bark,vec3(bark_.xy,float(layer_))).rgb;'+(shed?'b_=texture(bark,vec3(bark_.xy,0.)).rgb;vec3 raw_=b_;'+shed+'diffuseColor.rgb=b_*dot(dye,vec3(.3,.6,.1));b_=raw_;':'diffuseColor.rgb=b_*tints[layer_]*dot(dye,vec3(.3,.6,.1));')+foot)
@@ -137,7 +140,7 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
     vec2 e=vec2(max(1./512.,length(fwidth(bark_.xy))*.35),0.),slope=vec2(H_(e.xy)-H_(-e.xy),H_(e.yx)-H_(-e.yx))/(2.*e.x);
     vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);vec2 u1=dFdx(bark_.xy),u2=dFdy(bark_.xy);
     float det=dot(px,r1);vec3 g=sign(det)*(dot(slope,u1)*r1+dot(slope,u2)*r2);normal=normalize(abs(det)*normal-g*.045*(1.-smoothstep(16.,40.,length(vViewPosition))));}vec3 nonPerturbedNormal=normal;`)
-   .replace('#include <aomap_fragment>',shade.replace(filtered('g1.y'),filtered('g1.y*.35')))
+   .replace('#include <aomap_fragment>',shade.replace(filtered('g1.y'),filtered('g1.y*.35')).replace('*=canopy.y','*=bole*canopy.y'))
  }
  mat.customProgramCacheKey=()=>'near wood '+m.tints.length+(shed?name[0]+over:'');return mat
 }

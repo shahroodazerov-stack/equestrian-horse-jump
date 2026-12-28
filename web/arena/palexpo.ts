@@ -46,7 +46,7 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
   // Under the screen: the riders and those who came with them.
   {front:[[-19.9,61.5],[11.9,61.5]],back:[[-19.9,67.7],[11.9,67.7]],y:.95,rows:8,rise:.36,stairs:[.02,.19,.98],full:.9,shade:.8,rail:'bars',cheeks:[true,true]}
  ]
- tribune(s,b,blocks,{seat:0x243b33,step:0x3d3f42,riser:0x2e3033,stair:0x5a5b5c,nose:0x9a9a96,cheek:0x15161a})
+ tribune(s,b,blocks,{seat:0x243b33,step:0x3d3f42,riser:0x2e3033,stair:0xb3a193,nose:0xc2b8ae,cheek:0x15161a})
  // The gangway between the two halves.
  b.quad(paint('concrete',0x3d3f42),[front+13*.8,rail+13*up-.2,54.8],[front+13*.8+1.3,rail+13*up-.2,54.8],[front+13*.8+1.3,rail+13*up-.2,-25.6],[front+13*.8,rail+13*up-.2,-25.6])
  yield
@@ -114,8 +114,8 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
   board:hallScreen({aspect:S.w/S.h,side:.2,bright:1.9,dark:'#0c3322',colour:'#c9a24a',title:'Grand Prix de Genève',crest}),
   show:{
    lamps:lights_.lamps,ground:1.5,ring:[25,44],
-   key:{from:[9,42,6],power:2.8,colour:0xfffdf6,shadow:.80,ring:[27.6,35.2,60.2]},
-   fill:{sky:0x33363c,ground:0x9c978a,power:.62},mirror:.10,exposure:1.12,fog:{colour:0x14161a,density:.0022},black:.016
+   key:{from:[9,42,6],power:3.1,colour:0xfffef9,shadow:.80,ring:[27.6,35.2,60.2]},
+   fill:{sky:0x33363c,ground:0x979a90,power:.62},mirror:.10,exposure:1.12,fog:{colour:0x14161a,density:.0022},black:.016
   }
  }
 }}
@@ -210,7 +210,7 @@ function shell(b:Body,low:boolean){
 // The roof of the hall: a deck of ribbed steel on long lattice girders, every one 9.6 m from the next, with purlins
 // on them, two great air ducts, and rows of white tubes that stay on during the show at half their light.
 function roof(b:Body,low:boolean){
- const rib=paint('sheet',0x6b685c),s=paint('steel',0x3b3e42),dim=paint('steel',0x2a2c30),{x0,x1,z0,z1}=room,Z=z0-6
+ const rib=paint('sheet',0x848a82),s=paint('steel',0x5a5e60),dim=paint('steel',0x42464a),{x0,x1,z0,z1}=room,Z=z0-6
  b.leaf(rib,[x0-4,deck,Z],[x1,deck,Z],[x1,deck,z1+4],[x0-4,deck,z1+4],[0,0,1])
  if(!low){const n=150,w=(x1-x0+4)/n;for(let i=0;i<n;i++){const x=x0-4+i*w;b.quad(rib,[x,deck-.02,Z],[x,deck-.02,z1+4],[x+w*.32,deck-.15,z1+4],[x+w*.32,deck-.15,Z],[0,0,1]);b.quad(rib,[x+w*.32,deck-.15,Z],[x+w*.32,deck-.15,z1+4],[x+w*.68,deck-.15,z1+4],[x+w*.68,deck-.15,Z],[0,0,1])}}
  for(let z=-53;z<z1+2;z+=9.6){
@@ -220,7 +220,7 @@ function roof(b:Body,low:boolean){
  for(let x=x0+1.4;x<x1;x+=low?9.6:4.8)b.bar(dim,[x,deck-.28,Z],[x,deck-.28,z1+3],.12,.22,false)
  // Bracing in the plane of the lower chords, in every other bay.
  if(!low)for(let z=-53;z<z1-8;z+=19.2)for(let x=x0+2;x<border;x+=14.4)b.bar(dim,[x,chord+.1,z],[x+14.4,chord+.1,z+9.6],.07,.07,false)
- const tin=paint('zinc',0x86836f);for(const [x,r] of [[-14.5,.82],[-41,.72],[19,.70],[3.4,.46],[-28.5,.40]] as const){b.pipe(tin,[[x,19.5,Z],[x,19.5,z1+3]],r,low?8:14);if(!low)for(let z=-46;z<z1;z+=9.6){b.pipe(tin,[[x+.6,19.4,z],[x+2.4,19.2,z],[x+2.7,17.6,z]],.17,7);b.turn(tin,x+2.7,z,[[.17,17.65],[.44,17.42],[.44,17.38]],10)}}
+ const tin=paint('zinc',0x959a90);for(const [x,r] of [[-14.5,.82],[-41,.72],[19,.70],[3.4,.46],[-28.5,.40]] as const){b.pipe(tin,[[x,19.5,Z],[x,19.5,z1+3]],r,low?8:14);if(!low)for(let z=-46;z<z1;z+=9.6){b.pipe(tin,[[x+.6,19.4,z],[x+2.4,19.2,z],[x+2.7,17.6,z]],.17,7);b.turn(tin,x+2.7,z,[[.17,17.65],[.44,17.42],[.44,17.38]],10)}}
 }
 // The rows of the show: black trusses along the hall with a white bell every few metres, and the red ones for the
 // public between them. What one sees and what gives light, both.
@@ -232,7 +232,7 @@ function lights(b:Body,low:boolean,tube:(a:P3,c:P3)=>void){
   if(!low)for(let z=-36;z<66;z+=9.6)b.bar(t,[x,high+.2,z],[x,chord,z],.02,.02,false)
   for(let j=0;j<24;j++){
    const z=-37.6+j*4.35+.7*(r()-.5)+(i%2)*1.7,X=x+.5*(r()-.5),aim:P3=[X*.86,0,z*.95+1],over=z>-36&&z<61
-   burning.push({at:[X,high-.75,z],aim,size:.235*(.9+.25*r()),colour:[.93,.96,1],halo:2.2,power:(over?1.15:.8)*(.75+.35*r()),disc:true})
+   burning.push({at:[X,high-.75,z],aim,size:.19*(.85+.4*r()),colour:[.93,.96,1],halo:1.5,power:(over?1.15:.8)*(.35+.95*r()*r()),disc:true})
    if(!low)b.turn(t,X,z,[[.05,high-.3],[.10,high-.42],[.24,high-.66],[.24,high-.72]],8);
    // Between the bells hang moving heads that are dark this evening, and lamps for the theatre nobody has turned on.
    if(!low&&r()<.62){const q=z+1.5+1.4*r();lampCase(b,t,[X,high-.62-.2*r(),q],[X+6*(r()-.5),0,q+7*(r()-.5)],.17+.07*r())}
@@ -246,14 +246,17 @@ function lights(b:Body,low:boolean,tube:(a:P3,c:P3)=>void){
  if(!low)for(let z=-48;z<72;z+=9.6)for(let x=room.x0+3;x<border-2;x+=1.9)if(r()<.62)tube([x,chord-.2,z],[x+1.5,chord-.2,z])
  if(!low)for(const x of [-34.6,-20.8,-7.2,7.4,21.6])for(let z=-52;z<72;z+=1.9)if(r()<.86)tube([x,chord-.42,z],[x,chord-.42,z+1.5])
  const red:[number,number,number]=[1,.125,.05]
- const wash=(at:P3,aim:P3,power:number,tint=red,show=true)=>{if(show)burning.push({at,aim,size:.16,colour:[1,.22,.08],halo:2.6,power:.8});lampCase(b,t,at,aim,.26);lamps.push({at,aim,power,beam:40,field:70,spill:.004,tint,size:.4})}
- for(let i=0;i<8;i++)wash([27.4,high-.9,-20.5+i*10.2],[43,3.4,-20.5+i*10.2],11)
+ const wash=(at:P3,aim:P3,power:number,tint=red,show=true,beam=40,field=70)=>{if(show)burning.push({at,aim,size:.16,colour:[1,.22,.08],halo:2.6,power:.8});lampCase(b,t,at,aim,.26);lamps.push({at,aim,power,beam,field,spill:field<60?0:.004,tint,size:.4})}
+ // One row of lamps for the seats below and above the gangway, one with narrow beams for the last rows. Both are cut
+ // off over the heads there: the curtain behind the flags and the pale wall stay without red.
+ for(let i=0;i<8;i++)wash([27.4,high-.9,-20.8+i*10.1],[38.2,2.6,-20.8+i*10.1+(i%3-1)*.9],5.6,red,true,46,66)
+ for(let i=0;i<10;i++)wash([27.6,high-.9,-22.4+i*8.3],[50.4,5.8,-22+i*8.2],8.6,red,i%2>0,20,30)
  for(const x of [-15,-5,5,15])wash([x,high-.9,-37.2],[x*1.05,2.8,-45],8.5)
  for(const x of [-15,-4.5,6])wash([x,high-.9,59],[x,2.4,66],4.6)
  // Over the tables it is dim and warm, a pink wash that leaves the white cloths white enough to eat by.
  for(let i=0;i<8;i++)wash([-33.5,high-.6,-26+i*10.6],[-42,3.6,-26+i*10.6],.5,[1,.62,.52],false)
  // Loudspeakers in long curved rows.
- for(const [x,z,k] of [[4.8,29.3,1],[-.2,-1.3,-1],[-7.9,-21.4,-1],[17.4,10,1],[17.8,38,1],[-19,24,-1],[-19.4,47,-1],[17.2,-18,1]] as const)array(b,x,high+.3,z,k>0?PI/2:-PI/2,12,{low,end:.72})
+ for(const [x,z,k] of [[4.8,29.3,1],[-.2,-1.3,-1],[-7.9,-21.4,-1],[17.4,10,1],[17.8,38,1],[-19,24,-1],[-19.4,47,-1],[17.2,-18,1]] as const)array(b,x,high+.3,z,k>0?PI/2:-PI/2,10,{low,end:.78,wide:1.3,high:.42,deep:.75})
  return {burning,lamps}
 }
 // Tubes of white light, a metre and a half each: they shine by themselves and light nothing.

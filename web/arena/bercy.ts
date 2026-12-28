@@ -268,7 +268,7 @@ function lights(){
  // They hang where the photo of the evening has them, five to nine metres apart, and one end of the bridge stays dark.
  for(const W of [-35.4,-26.3,-17.2,-8.8,.4,9.2,18.1,27])wash(-11.3,W,-29,W+3,3.6)
  for(const W of [-33,-23.6,-14.8,-5.9,3.2,12,21,29.6])wash(11.3,W,30.6,W+3,W<-30?1.8:W<-20?5.6:7)
- for(const X of [-1.4,4.6,10.5,16.3,22.2,27.3]){wash(X,-29.8,X*1.05,-50,1.2);wash(5-X,29.8,5-X*1.05,50,2)}
+ for(const X of [-1.4,4.6,10.5,16.3,22.2,27.3]){wash(X,-29.8,X*1.05,-50,2.8);wash(5-X,29.8,5-X*1.05,50,3.6)}
  // The rows next to the ring are the only ones the white light reaches. It is a pale rose there, not white: the red of the bridge lies in it as well.
  for(const W of [-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,3,W+1.5),power:W<-20?.35:W<0?1.6:.9,beam:22,field:46,spill:.004,tint:[1,.62,.56],size:.4})
  // Two follow spots that wait, and the work light of the tower.

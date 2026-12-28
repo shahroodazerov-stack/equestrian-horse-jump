@@ -92,9 +92,11 @@ function slope(place:string,{bare,wild,scar,long}:{bare:number,wild:number,scar?
     // sun has not been, and shallow runs where the horses have come down.
     vec2 e_=vec2(at3.x,at3.z*.86-at3.y*.9),r_=vec2(e_.x*.8-e_.y*.6,e_.x*.6+e_.y*.8),w_=vec2(gn(r_*1.1)+.5*gn(r_*2.7+4.),gn(r_*1.1+9.)+.5*gn(r_*2.7+13.))-.75;
     vec3 mean_=vec3(.244,.149,.084),a_=texture2D(trail_,r_*.62+w_*.10).rgb/mean_,b_=texture2D(trail_,vec2(-r_.y,r_.x)*.23+.4).rgb/mean_,d_=texture2D(trail_,vec2(r_.y,-r_.x)*1.7+w_*.16).rgb/mean_;
-    float lump_=gn(r_*2.6+w_*1.6)*.6+gn(r_*6.3+w_*3.)*.4,run_=gn(vec2(e_.x*2.3+w_.x*2.4,e_.y*.5+w_.y));
-    bare_soil=pow(a_,vec3(.60))*mix(vec3(1.),b_,.34)*mix(vec3(1.),pow(d_,vec3(.7)),.45)*(.60+.36*lump_+.20*run_)*mix(vec3(.72,.68,.64),vec3(1.10,1.09,1.06),smoothstep(.26,.70,gn(r_*.55+3.)+.3*w_.x));
-    vec2 l_=(texture2D(trailLean_,r_*.62+w_*.10).xy*2.-1.)*1.5;tilt_=vec2(l_.x*.8+l_.y*.6,-l_.x*.6+l_.y*.8)+w_*.5;`:''}}`+scarred(scar,earth):''}
+    float lump_=gn(r_*2.6+w_*1.6)*.6+gn(r_*6.3+w_*3.)*.4,run_=gn(vec2(e_.x*2.3+w_.x*1.5,e_.y*.42+w_.y*.7))*.62+gn(vec2(e_.x*6.1+w_.y*1.4,e_.y*.8+w_.x))*.38;
+    bare_soil=pow(a_,vec3(.92))*mix(vec3(1.),b_,.34)*mix(vec3(1.),pow(d_,vec3(.7)),.45)*(.44+.36*lump_+.54*run_)*mix(vec3(.72,.68,.64),vec3(1.10,1.09,1.06),smoothstep(.26,.70,gn(r_*.55+3.)+.3*w_.x));
+    // Crumbs as large as a thumb and as a fist, with the dark of the holes between them.
+    {float cr_=dot(texture2D(trail_,r_*2.6+w_*.4).rgb/mean_,vec3(.34))*.5+gn(r_*13.+w_*3.)*.30+gn(r_*31.)*.20;bare_soil*=mix(.60,1.18,smoothstep(.40,1.05,cr_));}
+    vec2 l_=(texture2D(trailLean_,r_*.62+w_*.10).xy*2.-1.)*2.2;tilt_=vec2(l_.x*.8+l_.y*.6,-l_.x*.6+l_.y*.8)+w_*.5;`:''}}`+scarred(scar,earth):''}
    diffuseColor.rgb=c;open_=clamp(leafOpen*.70,0.,1.)*mix(1.,.72+.28*tuft,tall_);glow_=max(0.,-along_)*(1.-eye.y*eye.y);tilt_=${earth?'mix(leafLean*.42,tilt_,scar_)':'leafLean*.42'};}`)
    .replace('float open_=1.','vec2 tilt_=vec2(0.);float open_=1.')
    .replace('#include <normal_fragment_maps>','{float fine=1.-.35*smoothstep(12.,60.,length(vViewPosition));normal=normalize(normal+mat3(viewMatrix)*vec3(tilt_.x*fine,0.,-tilt_.y*fine)*.62);}')
@@ -106,9 +108,12 @@ function slope(place:string,{bare,wild,scar,long}:{bare:number,wild:number,scar?
  m.customProgramCacheKey=()=>'slope'+wild+(scar??'')+long;return m
 }
 // A grid lifted by h. Corners may be pinched by warp to follow a curved rail.
-export function mound(root:T.Object3D,m:T.Material,o:{x0:number,x1:number,z0:number,z1:number,nx:number,nz:number,h:(x:number,z:number)=>number,name?:string}){
- const p:number[]=[],i:number[]=[],{nx,nz}=o
- for(let j=0;j<=nz;j++)for(let k=0;k<=nx;k++){const x=o.x0+(o.x1-o.x0)*k/nx,z=o.z0+(o.z1-o.z0)*j/nz;p.push(x,o.h(x,z),z);if(j&&k){const a=j*(nx+1)+k;if(max(p[3*a+1],p[3*a-2],p[3*(a-nx-1)+1],p[3*(a-nx-2)+1])>-.25)i.push(a-nx-2,a-1,a-nx-1,a-nx-1,a-1,a)}}
+// xs, zs: where the lines of the net run, for a slope that needs it finer in one place.
+// Lines from a to b, close together between c and d.
+export const lines=(a:number,b:number,c:number,d:number,wide:number,fine:number)=>{const o:number[]=[];for(const [f,t,w] of [[a,c,wide],[c,d,fine],[d,b,wide]] as const){const n=max(1,Math.round((t-f)/w));for(let i=0;i<n;i++)o.push(f+(t-f)*i/n)}o.push(b);return o}
+export function mound(root:T.Object3D,m:T.Material,o:{x0:number,x1:number,z0:number,z1:number,nx:number,nz:number,h:(x:number,z:number)=>number,name?:string,xs?:number[],zs?:number[]}){
+ const p:number[]=[],i:number[]=[],{xs,zs}=o,nx=xs?xs.length-1:o.nx,nz=zs?zs.length-1:o.nz
+ for(let j=0;j<=nz;j++)for(let k=0;k<=nx;k++){const x=xs?xs[k]!:o.x0+(o.x1-o.x0)*k/nx,z=zs?zs[j]!:o.z0+(o.z1-o.z0)*j/nz;p.push(x,o.h(x,z),z);if(j&&k){const a=j*(nx+1)+k;if(max(p[3*a+1],p[3*a-2],p[3*(a-nx-1)+1],p[3*(a-nx-2)+1])>-.25)i.push(a-nx-2,a-1,a-nx-1,a-nx-1,a-1,a)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(i);g.computeVertexNormals()
  const e=new T.Mesh(g,m);e.name=o.name??'Turf bank';e.castShadow=e.receiveShadow=true;root.add(e);return e
 }

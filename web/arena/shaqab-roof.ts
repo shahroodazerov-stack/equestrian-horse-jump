@@ -59,14 +59,14 @@ export function roof(b:Body,g:Glow,low:boolean){
     const k=(z-mid)/step,glass=a<left-15&&a>left-66&&abs(k)<3&&abs(abs(k%1)-.5)<.1
     if(low){see(b,panel,at(a,p),at(c,p),at(c,q),at(a,q),below,[1,0,0]);continue}
     // Sheets as long as the roof is deep: one sees where two lie beside each other, hardly where one ends.
-    const e=.055,o=.007,t=.94+.06*sin(i*7.3+j*3.1)+(((i*5+j*11)%13)<1?-.05:0),deep=c<left-14?.72:1;b.hue=[t*deep,t*deep,t*deep]
+    const e=.055,o=.007,t=.94+.06*sin(i*7.3+j*3.1)+(((i*5+j*11)%13)<1?-.05:0),deep=max(.16,min(1,1-.84*(left-9-c)/13));b.hue=[t*deep*(.93+.07*deep),t*deep*(.88+.12*deep),t*deep*(1.12-.12*deep)]
     see(b,joint,at(a,p,.10),at(c,p,.10),at(c,q,.10),at(a,q,.10),below)
     if(!glass)see(b,panel,at(a+o,p+e),at(c-o,p+e),at(c-o,q-e),at(a+o,q-e),below,[1,0,0]);b.hue=undefined
    }
   }
   // The glass. Violet along its sides, almost the colour of the sky in the middle.
   for(let k=-2.5;k<3;k++){const z=mid+k*step,n=low?3:8;for(let i=0;i<n;i++){const a=left-16-46*i/n,c=left-16-46*(i+1)/n,f=(t:number)=>.35+.65*sin(PI*min(1,.18+t)),A=f(i/n),B=f((i+1)/n)
-   for(const s of [-1,1])g.quad([at(a,z,-.05),at(c,z,-.05),at(c,z+s*1.9,-.08),at(a,z+s*1.9,-.08)],[[.016*A,.013*A,.050*A],[.016*B,.013*B,.050*B],[.085*B,.045*B,.29*B],[.085*A,.045*A,.29*A]])}}
+   for(const s of [-1,1])g.quad([at(a,z,-.05),at(c,z,-.05),at(c,z+s*1.9,-.08),at(a,z+s*1.9,-.08)],[[.008*A,.007*A,.026*A],[.008*B,.007*B,.026*B],[.050*B,.027*B,.175*B],[.050*A,.027*A,.175*A]])}}
   // The skin above it all, for whoever looks from outside.
   for(const [x0,x1,z0,z1] of [[left,right,-68.5,mid-half],[left,right,mid+half,59.8]] as const)for(let i=0;i<8;i++){const a=x0+(x1-x0)*i/8,c=x0+(x1-x0)*(i+1)/8;see(b,skin,at(a,z0,lip+.1),at(c,z0,lip+.1),at(c,z1,lip+.1),at(a,z1,lip+.1),[0,90,0])}
   for(let i=1;i<xs.length;i++){const a=xs[i-1],c=xs[i];if(a>=left&&c<=right+.1)continue;const n=8,A=reach(a),B=reach(c);for(let j=0;j<n;j++){const p=(x:number,w:number,t:number):P3=>at(x,centre-w+2*w*t,x>left-30?lip+.1:.6);see(b,skin,p(a,A,j/n),p(c,B,j/n),p(c,B,(j+1)/n),p(a,A,(j+1)/n),[0,120,0])}}
@@ -159,4 +159,4 @@ export function roof(b:Body,g:Glow,low:boolean){
  }
  return lamps
 }
-export const burning=(l:readonly Light[]):Burning[]=>l.map(q=>({at:q.at,aim:q.aim,size:q.size*1.35,colour:[.90,.95,1],halo:3,power:q.power*1.5,glare:8}))
+export const burning=(l:readonly Light[]):Burning[]=>l.map(q=>({at:q.at,aim:q.aim,size:q.size*1.15,colour:[.90,.95,1],halo:1.7,power:q.power*1.35,glare:2.6}))

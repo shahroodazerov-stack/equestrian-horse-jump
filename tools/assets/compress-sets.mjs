@@ -66,6 +66,7 @@ export const sets={
  'crags/worn|rubble|face|tower':{up:1,repeat:1,how:'small'},
  'cars/cars':{srgb:1,how:'small'},
  // What stands round a ring (tools/assets/gear).
+ 'arena/alebrijes':{srgb:1,how:'small'},
  'gear/sheet':{srgb:1,how:'small'},
  'gear/sheet-n':{loss:1},
  'gear/sheet-n':{loss:1},

@@ -14,9 +14,11 @@ import {paint} from './surfaces'
 const {PI,abs,cos,floor,hypot,max,min,round,sin}=Math
 const C=(r:number,g:number,b:number)=>new T.Color(r,g,b)
 export const petals={pink:C(1.18,.40,.66),deep:C(1.0,.16,.44),blue:C(.46,.58,1.16),violet:C(.66,.42,1.0),white:C(1.12,1.10,1.02),yellow:C(1.22,.98,.10),lemon:C(1.62,1.40,.10),gold:C(1.36,1.0,.06),red:C(1.05,.14,.12)}
+// Ivy with cream edges in the sun and in the shade of itself, and ferns that were watered yesterday.
+const IVY=[C(5.0,3.1,6.4),C(1.35,1.30,1.25),C(8.6,4.5,12)],FERN=[C(1.45,1.60,1.15),C(1.15,1.35,1.05),C(1.95,2.05,1.35)]
 // White paint of last spring, brighter than the plaster of other places.
 const WHITE:[number,number,number]=[1.34,1.33,1.31]
-const wall=()=>paint('render',0xefeeea),trim=()=>paint('fibre',0xf2f2ee),pane=(c=0x36434a)=>paint('glass',c)
+const wall=()=>paint('render',0xefeeea),panel=()=>paint('fibre',0xf0f0ec),seam=()=>paint('zinc',0xa9adad),trim=()=>paint('fibre',0xf2f2ee),pane=(c=0x36434a)=>paint('glass',c)
 // Petunias that hang over the edge of a box, pink and white and dark red.
 export function hanging(k:Kit,x:number,y:number,z:number,w:number,tints=[petals.pink,petals.deep,petals.white],d=.24,full=1){
  const {l,r,low}=k,t=tints[floor(r()*tints.length)],u=tints[floor(r()*tints.length)];l.dome('geranium',[x,y,z],[w,.24,d*.86],low?3:7,.24,{from:-.3,shade:.45})
@@ -52,8 +54,8 @@ function loges(k:Kit,f:Face,n:number,bay:number,o:{deep:number,floor:number,uppe
   b.hue=undefined;if(!low)for(let j=0;j<S;j++){const [q0,v0]=arch(j),[q1,v1]=arch(j+1);if(i)b.bar(paint('canvas',0xd4d5d2),f.at(a,v0+.02,q0),f.at(a,v1+.02,q1),.09,.03)}
   if(o.awning){const d=1.5+.35*r(),y=E+.18,K=.95+.05*r();b.hue=[K,K,K];b.quad(g,f.at(a+.25,y-.62,.55+d),f.at(c-.25,y-.62,.55+d),f.at(c-.25,y,.5),f.at(a+.25,y,.5),f.way(0,1,-.4));b.quad(paint('canvas',0xdcdcd8),f.at(c-.25,y-.64,.55+d),f.at(a+.25,y-.64,.55+d),f.at(a+.25,y-.02,.5),f.at(c-.25,y-.02,.5));f.box(g,a+.25,c-.25,y-.80,y-.60,.53+d,.57+d,'');b.hue=undefined}}
  f.box(m,-w/2,w/2,E,E+.40,.50,.58,'');b.quad(paint('render',0xb9b8b3),f.at(-w/2,E+.02,-D),f.at(w/2,E+.02,-D),f.at(w/2,E+.02,.5),f.at(-w/2,E+.02,.5),f.way(1,0))
- for(const s of [-1,1]){const g=f.turned(s*L,0,-D/2,s*PI/2),q=D/2;g.sheet(wall(),-q,0,q,E+.4,.02);for(let j=0;j<S;j++){const [q0,v0]=arch(j),[q1,v1]=arch(j+1),P=(z:number,v:number)=>g.at((z+D/2)*(s>0?-1:1),v,.3);b.quad(o.awning?pane(0x8d9ba2):paint('canvas',0xf0f0ec),P(q0,E+.38),P(q1,E+.38),P(q1,v1),P(q0,v0),g.way(0,1));if(o.awning){b.bar(m,P(q0,v0),P(q1,v1),.10,.10);if(j&&j%2===0)b.bar(m,P(q0,E+.38),P(q0,v0),.06,.06)}}if(!low)for(const v of [V+.9,U+.9])for(const u of [-q*.4,q*.45])g.box(pane(),u-.7,u+.7,v,v+1.4,.02,.06,'k')}
- const g=f.turned(0,0,-D,PI);g.sheet(wall(),-L,0,L,E+.4,.02);for(let i=0;i<n;i++)for(const v of [V+.6,U+.6])if(r()<.85){const u=-L+(i+.5)*bay;g.box(pane(0x47555c),u-1.1,u+1.1,v,v+1.7,.02,.06,'k')}
+ for(const s of [-1,1]){const g=f.turned(s*L,0,-D/2,s*PI/2),q=D/2;g.sheet(panel(),-q,0,q,E+.4,.02);if(!low)for(let u=-q+1.2;u<q-.2;u+=1.2)g.box(seam(),u-.012,u+.012,0,E+.4,.02,.028,'k');for(let j=0;j<S;j++){const [q0,v0]=arch(j),[q1,v1]=arch(j+1),P=(z:number,v:number)=>g.at((z+D/2)*(s>0?-1:1),v,.3);b.quad(o.awning?pane(0x8d9ba2):paint('canvas',0xf0f0ec),P(q0,E+.38),P(q1,E+.38),P(q1,v1),P(q0,v0),g.way(0,1));if(o.awning){b.bar(m,P(q0,v0),P(q1,v1),.10,.10);if(j&&j%2===0)b.bar(m,P(q0,E+.38),P(q0,v0),.06,.06)}}if(!low)for(const v of [V+.9,U+.9])for(const u of [-q*.4,q*.45])g.box(pane(),u-.7,u+.7,v,v+1.4,.02,.06,'k')}
+ const g=f.turned(0,0,-D,PI);g.sheet(panel(),-L,0,L,E+.4,.02);if(!low)for(let u=-L+1.2;u<L-.2;u+=1.2)g.box(seam(),u-.012,u+.012,0,E+.4,.02,.028,'k');for(let i=0;i<n;i++)for(const v of [V+.6,U+.6])if(r()<.85){const u=-L+(i+.5)*bay;g.box(pane(0x47555c),u-1.1,u+1.1,v,v+1.7,.02,.06,'k')}
 }
 export function*boxes(k:Kit,cloth:Cloths,low:boolean){
  const {b,r,l,person}=k,look={low,r}
@@ -89,15 +91,22 @@ export function*boxes(k:Kit,cloth:Cloths,low:boolean){
   for(const s of [-1,1]){
    const at=(i:number,j:number):[number,number]=>[X+s*(half+(i?.86:0)),Z+(j?.42:-.42)];for(const i of [0,1])for(const j of [0,1]){const [x,z]=at(i,j);b.pipe(m,[[x,0,z],[x,H+.6,z]],.038,low?4:6)}
    for(let y=0;y<H;y+=.94)for(const [p,q] of [[at(0,0),at(1,0)],[at(0,1),at(1,1)],[at(0,0),at(0,1)],[at(1,0),at(1,1)]]){b.bar(m,[p[0],y+.05,p[1]],[q[0],y+.9,q[1]],.035,.035,false);if(!low)b.bar(m,[p[0],y+.94,p[1]],[q[0],y+.94,q[1]],.03,.03,false)}
-   // Ferns in pots on the shelves of the lattice, ivy and jasmine that somebody has tied to it.
-   for(let y=.5;y<H+.6;y+=low?1.1:.36)for(let i=0;i<(low?1:2);i++){const x=X+s*(half+.43)+(r()-.5)*.6,z=Z+(r()-.5)*.8,q=r();if(q<.34)l.tuft('fern',x,y,z,.55+.3*r(),.36+.24*r(),low?2:4);else l.dome('box',[x,y+.2,z],[.24+.16*r(),.30+.16*r(),.28+.16*r()],low?4:10,.15,{from:-.8});
-    // Jasmine in flower, tied in here and there.
-    if(!low&&q>.55)for(let j=0;j<5;j++)l.knob('hydrangeas',x+(r()-.5)*.6,y+.1+.5*r(),z+(r()<.5?-1:1)*(.30+.12*r()),.055+.03*r(),[0,.3,1],{tint:petals.white})}
-   for(let i=0;i<(low?4:10);i++){const x=X+s*(half+1.0+.5*r()),z=Z-3.4+7.4*r();l.tuft('fern',x,0,z,.9+.4*r(),.65+.35*r(),low?2:4);if(r()<.4)l.dome('box',[x,.35,z],[.42,.40,.42],low?5:10,.28,{from:-.5})}
+   // Pots on the shelves of the lattice, ivy with cream edges that hangs from one to the next (0169), and a box of the olive
+   // board at the foot with sword ferns in it.
+   const mid=X+s*(half+.43);for(let y=H+.5;y>1.2;y-=low?1.25:.62){const x=mid+(r()-.5)*.24,z=Z+(r()-.5)*.24;if(!low){b.pipe(r()<.4?paint('tile',0x9a5a41):black(),[[x,y-.02,z],[x,y+.15,z]],.10,7)
+     l.dome('trail',[x,y+.18,z],[.20,.12,.20],5,.34,{tint:IVY[1]})}
+    // Three of ten leaves are green all over, the others have more cream than green. One sees through it to the wall.
+    l.trail('trail',x,y+.14,z,.26+.10*r(),.28+.08*r(),.46+.22*r(),low?2:3,{w:.50,tint:IVY[0],bend:.10,arc:[r()*6,r()*6+5]});l.trail('trail',x,y+.08,z,.33+.10*r(),.35+.06*r(),.36+.24*r(),low?2:3,{w:.46,tint:IVY[2],bend:.08,arc:[r()*6,r()*6+5]});if(!low)l.trail('cascade',x,y+.12,z,.26,.28,.56,5,{w:.50,tint:IVY[1],bend:.08})}
+   b.slab(paint('fibre',0xd2c592),mid,.40,Z,1.16,.80,1.16,'');b.slab(paint('steel',0x8b8052),mid,.80,Z,1.20,.05,1.20,'')
+   for(let i=0;i<(low?5:26);i++){const a=i*2.4+r(),q=.15+.30*r();l.frond('boston',mid+q*sin(a),.80,Z+q*cos(a),.42+.26*r(),.22+.08*r(),a,1.15-.6*r(),1.2+.6*r(),{ao:.7+.3*r(),tint:FERN[i%3]})}
+   for(let i=0;i<(low?4:11);i++){const x=X+s*(half+1.0+.5*r()),z=Z-3.4+7.4*r();if(abs(z-Z)<.8)continue;for(let j=0,n=low?3:9;j<n;j++){const a=j*2.4+r();l.frond('boston',x+.12*sin(a),.03,z+.12*cos(a),.50+.32*r(),.24+.08*r(),a,1.2-.5*r(),1.1+.6*r(),{ao:.65+.35*r(),tint:FERN[(i+j)%3]})}}
   }
   for(const z of [-.42,.42])for(const d of [0,.62]){const p:P3[]=[];for(let i=0;i<=cs;i++){const q=arc(i/cs,d);p.push([q[0],q[1],Z+z])}b.pipe(m,p,.036,low?4:6)}
   for(let i=0;i<(low?8:22);i++){const t=i/(low?8:22),u=(i+1)/(low?8:22);for(const z of [-.42,.42]){const p=arc(t,i%2?0:.62),q=arc(u,i%2?.62:0);b.bar(m,[p[0],p[1],Z+z],[q[0],q[1],Z+z],.028,.028,false)}
-   const e=abs(t-.5);if(e>.24){const p=arc(t,.3);for(let j=0;j<(low?1:2);j++)r()<.45?l.tuft('fern',p[0]+(r()-.5)*.3,p[1]-.25+.4*r(),Z+(r()-.5)*.9,.55,.36+.24*r(),low?2:3):l.dome('box',[p[0],p[1]+.35*r()-.15,Z+(r()-.5)*.7],[.26+.18*r(),.20+.16*r(),.36],low?4:10,.15,{from:-.9})}}
+   // Asparagus ferns in black pots, tied in between the two hoops: a cushion of needles and long threads that hang from it.
+   const e=abs(t-.5);if(e>.235)for(const d of low?[.1]:[.02,.52]){const p=arc(t+.02*(r()-.5),d),z=Z+(r()-.5)*.7,x=p[0]+(r()-.5)*.16,y=p[1]+.06,big=.75+.5*r();if(!low&&r()<.55)b.pipe(black(),[[x,y-.14,z],[x,y+.03,z]],.10,7)
+    for(let j=0,n=low?3:12;j<n;j++){const a=j*2.4+r(),down=j%3>0,h=(down?.42+.42*r():.26+.16*r())*big;l.card('sedge',x+.10*sin(a),y+(down?.10:0),z+.14*cos(a),h*(down?.62:1.1),h,{yaw:a,pitch:down?2.25+.65*r():.25+.8*r(),bend:down?-.10:.06,n:[.5*sin(a),.75,.5*cos(a)],ao:(j<3?.55:.75)+.25*r(),sway:.5,tint:FERN[(i+j)%3]})}
+    if(!low)for(let j=0,n=round(4*big);j<n;j++){const a=j*2.4+6*r(),len=(.36+.50*r())*big;l.plume(x+.14*sin(a),y+.03,z+.18*cos(a),len,.070,a,.5-.5*r(),1.9+.5*r(),14,.013,{ao:.8+.2*r(),sway:.6,tint:FERN[floor(3*r())]})}}}
   // The pale sign bends with the arch, on both its sides.
   const n=low?3:7;for(const s of [-1,1])for(let i=0;i<n;i++){const t=(q:number)=>.27+.46*q,a=t(i/n),c=t((i+1)/n),z=Z+s*.47,p=arc(s>0?a:1-a,-.12),q=arc(s>0?c:1-c,-.12),W=(half+.42)*2*.46,at:(v:P3,up:number)=>P3=(v,up)=>[v[0],v[1]+up,z];void W
    arcSheet(cloth,at(p,0),at(q,0),at(q,1.02),at(p,1.02),'arch',i/n,(i+1)/n)}

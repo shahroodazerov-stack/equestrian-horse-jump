@@ -1,6 +1,6 @@
 """Skies photographed over open country, with the land taken out.
 
-    python3 open_skies.py ID NAME SRC.hdr public/sky [mirror] [low=1.3] [tint=1,1,1] [sat=1]
+    python3 open_skies.py ID NAME SRC.hdr public/sky [mirror] [low=1.3] [tint=1,1,1] [sat=1] [q=96]
 
 skies.py takes Poly Haven's "pure sky" panoramas. There are few of them, and so one bank of cumulus stood over five
 shows. A panorama with a level horizon does as well: whatever stands above the horizon is found column by column (darker
@@ -10,6 +10,9 @@ ring hide that strip. Writes the plate (4096 x 1024, the whole hemisphere) and t
 
 `low` is how many degrees over the horizon are always filled (hills far off), `tint` a white balance, `sat` how much of its
 colour the sky keeps: these were developed far bluer than a camera beside a ring sees it.
+
+`q` is how fine the file is packed. A thin veil has soft tones only: at 88 it fell into flat squares, seen beside a flag.
+    47 pansy_shell_bank sat=.75 low=2.6 q=96        51 horn-koppe_spring tint=.98,1,.94 q=96
 
 Source: Poly Haven, CC0. NAME goes into content/skies.json by hand, with the elevation that is printed.
 """
@@ -49,6 +52,6 @@ sat = float(opt.get('sat', 1)); a = np.maximum(0, a * sat + (a @ Y)[..., None] *
 def put(b, path, q):
     x = (b / (b + 1)) ** (1 / 2.2) * 255 + np.random.default_rng(int(i)).random((*b.shape[:2], 1)) - .5; os.makedirs(os.path.dirname(path), exist_ok=True)
     cv2.imwrite(path, np.clip(np.round(x), 0, 255).astype(np.uint8)[:, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, q]); print(path, os.path.getsize(path) // 1024, 'KB')
-put(cv2.resize(a, (4096, 1024), interpolation=cv2.INTER_AREA), f'{out}/{i}.webp', 90)
-put(cv2.resize(a[-round(h * top / 90):], (8192, 768), interpolation=cv2.INTER_AREA), f'{out}/fine/{name}.webp', 88)
+put(cv2.resize(a, (4096, 1024), interpolation=cv2.INTER_AREA), f'{out}/{i}.webp', int(opt.get('q', 90)))
+put(cv2.resize(a[-round(h * top / 90):], (8192, 768), interpolation=cv2.INTER_AREA), f'{out}/fine/{name}.webp', int(opt.get('q', 88)))
 print(i, name, 'sun at', round(float(np.degrees(up)), 1))
