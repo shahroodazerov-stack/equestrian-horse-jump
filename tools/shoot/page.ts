@@ -2,6 +2,7 @@
 // for one state and one camera and hands back the finished picture.
 import {crowded,most} from './units'
 import * as T from 'three'
+import {loadEngine} from '../../web/engine/engine'
 import {gameView} from '../../web/scene'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
@@ -69,6 +70,7 @@ export async function open(canvas:HTMLCanvasElement){
  // Lettering on boards waits for its typeface, or the first picture differs.
  await Promise.all([600,700].map(w=>document.fonts.load(w+' 20px "Barlow Condensed"').catch(()=>[])))
  for(const [file,load] of Object.entries(added))try{await load()}catch(e){console.error(file.slice(6)+' is missing in this picture: '+(e as Error).message)}
+ await loadEngine() // as the game does before it builds anything
  const view=await gameView(canvas),cut=cropper(view)
  const {contrast,colour}=grade
  const riding=await cores?.(),wasm=riding?await riding.loadCore(riding.ratedVersion??(typeof riding.newest==='function'?riding.newest(0):riding.newest)):await plain()
