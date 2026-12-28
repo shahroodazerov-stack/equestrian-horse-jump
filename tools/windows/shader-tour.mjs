@@ -58,7 +58,10 @@ async function walk(card,quality){
   const ride=async()=>{for(let i=0;i<40&&!await page.evaluate(()=>!!document.getElementById('hud')||!!document.getElementById('preparing')||/Loading/.test(document.body.innerText));i++){await press('before-ride');await pause(700)}}
   // Out of whatever it is, back to the first page.
   const leave=async()=>{await page.keyboard.press('Escape');await pause(400);await press('home');await pause(600)}
-  if(!await page.waitForSelector('#ui',{state:'attached',timeout:600000}).catch(()=>{})){
+  // Asked in the page itself. Playwright looks for an element from a room of its own, and if it comes to the program while the page
+  // is loading it never gets one: three of eighteen machines waited forty minutes for a page that had long been there.
+  const there=async()=>{for(const end=Date.now()+600000;Date.now()<end;await pause(1000))if(await Promise.race([page.evaluate(()=>!!document.getElementById('ui')).catch(()=>false),pause(60000)]))return true}
+  if(!await there()){
    const last=await Promise.race([page.evaluate(()=>location.href+' '+document.readyState+' '+document.documentElement.outerHTML.length+' isolated '+self.crossOriginIsolated),pause(5000).then(()=>'the page does not answer')]).catch(e=>e.message.split('\n')[0])
    console.log(`  ${cpus()[0].model}, ${cpus().length} cores, ${many()} shaders so far: ${last}`);throw again_
   }
