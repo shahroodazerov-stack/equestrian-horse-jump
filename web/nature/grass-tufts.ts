@@ -26,6 +26,8 @@ import {floorOf} from './trunks'
 import {builtMaps} from './built-map'
 import {finds,heap,thingPaint,thingVertex} from './small-things'
 import type {Lawn} from '../lawn'
+import {engine} from '../engine/engine'
+import {grassRoots} from '../engine/stage'
 
 // What grows in a landscape, in metres. `line` is the bitten turf of the rides,
 // `side` the grass beside them, `rough` the tussocks where nobody mows and
@@ -83,25 +85,36 @@ export function pattern(ring:Ring,seed:number){
  for(let i=0;i<n;i++){const stray=.85/Math.sqrt(Math.max(i,n*.2)),x=(i*.7548776662+q()*stray)%1*across,z=(i*.5698402910+q()*stray)%1*across,a=Math.floor(x),b=Math.floor(z);cells[b*across+a].push((x-a)*ring.cell,(z-b)*ring.cell,i/n,q())}
  return cells.map(c=>Float32Array.from(c))
 }
-// Lists the roots of one ring that this lens sees. Returns their number.
-const list:{a:number,b:number,d:number}[]=[],ball=new T.Sphere(),frustum=new T.Frustum();export const room=(ring:Ring)=>wide_*(ring.kind==='leaf'||ring.kind==='thing'?6:ring.full>20?40:ring.tufts>120?28:18)
-export function inSight(ring:Ring,cells:readonly Float32Array[],r:Relief,lens:T.Matrix4,x:number,z:number,data:Float32Array){
- const size=ring.cell,R=ring.reach,most=data.length/4,far=ring.kind==='blade'&&ring.full>=7&&!!r.c.land&&growths[r.c.land]?.own!==true;frustum.setFromProjectionMatrix(lens);list.length=0
+// What never changes about one square of a ring: how high it lies, how far from the way, whether it is
+// under water. It is asked once.
+type Square={a:number,b:number,y:number,way:number,wet:boolean,own:number,d:number}
+const squares=new WeakMap<readonly Float32Array[],{r:Relief,at:Map<number,Square>}>(),held=6000
+function squaresOf(cells:readonly Float32Array[],r:Relief){
+ let k=squares.get(cells);if(k?.r!==r)squares.set(cells,k={r,at:new Map()});if(k.at.size>held)k.at.clear();return k.at
+}
+// Lists the roots of one ring that this lens sees. Returns their number. The engine writes them down where there is one.
+const list:Square[]=[],ball=new T.Sphere(),frustum=new T.Frustum();export const room=(ring:Ring)=>wide_*(ring.kind==='leaf'||ring.kind==='thing'?6:ring.full>20?40:ring.tufts>120?28:18)
+export function inSight(ring:Ring,cells:readonly Float32Array[],r:Relief,lens:T.Matrix4,x:number,z:number,data:Float32Array,quick?:ReturnType<typeof grassRoots>){
+ const size=ring.cell,R=ring.reach,most=data.length/4,far=ring.kind==='blade'&&ring.full>=7&&!!r.c.land&&growths[r.c.land]?.own!==true,known=squaresOf(cells,r);frustum.setFromProjectionMatrix(lens);list.length=0
  for(let b=Math.floor((z-R)/size);b*size<z+R;b++)for(let a=Math.floor((x-R)/size);a*size<x+R;a++){
-  const X=(a+.5)*size,Z=(b+.5)*size,d=Math.hypot(Math.max(0,Math.abs(X-x)-size/2),Math.max(0,Math.abs(Z-z)-size/2));if(d>=R||ring.kind==='stalk'&&r.near(X,-Z)<4-size)continue
-  const y=r.height(X,-Z);ball.center.set(X,y+.3,Z);ball.radius=size*.71+.5;if(!frustum.intersectsSphere(ball)||sunk(r,X,Z,size,y))continue
-  list.push({a,b,d})
+  const X=(a+.5)*size,Z=(b+.5)*size,d=Math.hypot(Math.max(0,Math.abs(X-x)-size/2),Math.max(0,Math.abs(Z-z)-size/2));if(d>=R)continue
+  const key=(a+32768)*65536+b+32768;let q=known.get(key)
+  if(!q){const y=r.height(X,-Z);known.set(key,q={a,b,y,way:r.near(X,-Z),wet:sunk(r,X,Z,size,y),own:mix_(a,b),d})}
+  if(q.wet||ring.kind==='stalk'&&q.way<4-size)continue
+  ball.center.set(X,q.y+.3,Z);ball.radius=size*.71+.5;if(!frustum.intersectsSphere(ball))continue
+  q.d=d;list.push(q)
  }
  // From near to far, so that what stands in front hides what lies behind before it costs anything.
- list.sort((p,q)=>p.d-q.d);let n=0
- for(const {a,b,d} of list){
-  const cell=cells[mod(b)*across+mod(a)],way=far&&d>21-size*1.5&&r.near((a+.5)*size,-(b+.5)*size)<size*.75+3,keep=Math.min(1,Math.pow(ring.full/Math.max(d,.1),1.35))*(1-smooth(R*.70,R,d))*1.18,own=mix_(a,b)
+ list.sort((p,q)=>p.d-q.d);let n=0;quick?.begin()
+ for(const q of list){
+  const {a,b,d,own}=q,which=mod(b)*across+mod(a),cell=cells[which],way=far&&d>21-size*1.5&&q.way<size*.75+3,keep=Math.min(1,Math.pow(ring.full/Math.max(d,.1),1.35))*(1-smooth(R*.70,R,d))*1.18
+  if(quick){quick.square(which,a*size,b*size,keep,own,way);continue}
   for(let i=0;i<cell.length&&cell[i+2]<keep&&n<most;i+=4){const o=4*n,X=a*size+cell[i],Z=b*size+cell[i+1]
    // On the way itself the tufts have sunk into the ground by here (see `keep` in the shader). Root by root, or a square ends at a line.
    if(way&&(X-x)**2+(Z-z)**2>484&&r.near(X,-Z)<3)continue
    n++;data[o]=X;data[o+1]=Z;data[o+2]=cell[i+2];data[o+3]=(cell[i+3]+own)%1}
  }
- return n
+ return quick?quick.grow(x,z,data):n
 }
 // A square that lies under water from corner to corner grows nothing.
 const level=(r:Relief,x:number,z:number)=>r.level[Math.min(r.nz-1,Math.max(0,Math.round((z-r.z0)/step)))*r.nx+Math.min(r.nx-1,Math.max(0,Math.round((x-r.x0)/step)))]
@@ -274,6 +287,7 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
   if(ring.kind==='leaf'&&!sheets)return
   const cells=pattern(ring,5101+k),most=room(ring),data=new Float32Array(4*most),roots=new T.DataTexture(data,wide_,most/wide_,T.RGBAFormat,T.FloatType)
   roots.minFilter=roots.magFilter=T.NearestFilter;roots.generateMipmaps=false;roots.needsUpdate=true
+  const e=engine();let quick=e&&grassRoots(e,cells,r,step,most)
   const geo=shape(ring);geo.instanceCount=0
   const pix={value:.001},leaf=leaf_(ring),mat=new T.MeshLambertMaterial({side:T.DoubleSide})
   mat.onBeforeCompile=s=>{
@@ -308,10 +322,10 @@ reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.42,1.,.46),clamp((1.-air_.y)
    const c=lens as T.PerspectiveCamera;if(!c.isPerspectiveCamera)return
    const target=gl.getRenderTarget(),tall=target?target.height:gl.domElement.height;pix.value=2/(c.projectionMatrix.elements[5]*Math.max(tall,1))
    see.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);if(full&&was.equals(see))return
-   was.copy(see);const n=inSight(ring,cells,r,see,c.matrixWorld.elements[12],c.matrixWorld.elements[14],data)
+   was.copy(see);const n=inSight(ring,cells,r,see,c.matrixWorld.elements[12],c.matrixWorld.elements[14],data,quick)
    geo.instanceCount=n;full=1;roots.clearUpdateRanges();for(let i=0;i<n;i+=wide_)roots.addUpdateRange(4*i,4*Math.min(wide_,n-i));roots.needsUpdate=n>0
   }
-  mat.addEventListener('dispose',()=>roots.dispose())
+  mat.addEventListener('dispose',()=>{roots.dispose();quick?.free();quick=undefined})
   sc.add(m);meshes.push(m)
  })
  return {meshes,clear(){for(const s of steps)s.set(0,0,0,0)},update(s){
