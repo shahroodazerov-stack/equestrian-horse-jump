@@ -17,7 +17,7 @@ export function placeOf(c:Course):Place{
  let p=known.get(c)
  if(!p){
   const top=c.g.reduce((n,g)=>g.k===1?Math.max(n,g.h):n,0),alone=atHome(c),size=people(c)*(c.mode!==2&&c.mode!==1&&top<1.3?.7:1)
-  const hall=!alone&&c.mode!==2&&!stops[c.circuit?.site??0].sides
+  const stop=stops[c.circuit?.site??0],hall=!alone&&c.mode!==2&&!stop.sides&&!stop.place
   known.set(c,p={size,hall,alone,near:hall?0:1-smooth(.3,.72,size),mass:smooth(.4,.9,size)})
  }
  return p
