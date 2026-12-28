@@ -200,7 +200,7 @@ export const realCourses:Record<number,Design[]>={0:[
 ],27:[
  // The sand of the equestrian village. A hundred and twenty metres long and only forty-five wide: the lines run up and down, and every
  // turn is at an end, between the boards.
- {id:'masters327',question:'Six strides from 1 to 2 at once, up the whole side. The double at 4 stands on the way back, and from 8 to 9 it is five after the treble.',name:'Grand Prix of AlUla',lines:[
+ {id:'masters327',home:10.5,question:'Six strides from 1 to 2 at once, up the whole side. The double at 4 stands on the way back, and from 8 to 9 it is five after the treble.',name:'Grand Prix of AlUla',lines:[
   [ox(14,.95,1),up(7,4,{strides:6})],
   [ox(6,1,2)],
   [up(9,0,{part:1}),ox(12,.95,0,{strides:1,part:2})],
@@ -216,7 +216,7 @@ export const realCourses:Record<number,Design[]>={0:[
   [ox(5,1,0)],
   [up(4,2),ox(5,1.04,2,{strides:6})],
   [ox(3,1.06,5)]]},
- {id:'gp327m',question:'Three lines on the long sides: five strides, then five, then six.',name:'Team competition',lines:[
+ {id:'gp327m',home:10.5,question:'Three lines on the long sides: five strides, then five, then six.',name:'Team competition',lines:[
   [up(12,2)],
   [ox(8,.95,4),up(6,4,{strides:5})],
   [up(9,5,{part:1}),ox(12,.95,5,{strides:2,part:2})],
