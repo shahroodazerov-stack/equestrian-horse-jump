@@ -9,7 +9,7 @@
 // but desktop/main.mjs asks for the same way everywhere. After a new Electron: walk one ring with each --card
 // into a folder of its own, and the three have to hold the same names.
 import {mkdirSync,readdirSync,rmSync} from 'node:fs'
-import {tmpdir} from 'node:os'
+import {cpus,tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {chromium} from 'playwright'
 import {stops,hours} from '../../content/circuit.ts'
@@ -57,7 +57,10 @@ async function walk(card,quality){
   const ride=async()=>{for(let i=0;i<40&&!await page.evaluate(()=>!!document.getElementById('hud')||!!document.getElementById('preparing')||/Loading/.test(document.body.innerText));i++){await press('before-ride');await pause(700)}}
   // Out of whatever it is, back to the first page.
   const leave=async()=>{await page.keyboard.press('Escape');await pause(400);await press('home');await pause(600)}
-  if(!await page.waitForSelector('#ui',{state:'attached',timeout:90000}).catch(()=>{}))throw again_
+  if(!await page.waitForSelector('#ui',{state:'attached',timeout:90000}).catch(()=>{})){
+   const last=await Promise.race([page.evaluate(()=>location.href+' '+document.readyState+' '+document.documentElement.outerHTML.length+' isolated '+self.crossOriginIsolated),pause(5000).then(()=>'the page does not answer')]).catch(e=>e.message.split('\n')[0])
+   console.log(`  ${cpus()[0].model}, ${cpus().length} cores, ${many()} shaders so far: ${last}`);throw again_
+  }
   await pause(1500)
   // The name of the card decides what Auto begins with, and Wine has a name of its own. The quality is set before anything
   // is built, so that every page is taken down in it.

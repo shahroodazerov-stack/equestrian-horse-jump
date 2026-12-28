@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {sections} from './batches'
 import {eased,lengthwise,weathered} from './wear'
+import {squeeze} from './view/squeeze'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 export const mix=T.MathUtils.lerp,clip=(x:number,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x))
@@ -104,6 +105,8 @@ export function separate(root:T.Object3D){
  root.traverse(o=>{if(o instanceof T.Mesh&&o.material===plain)o.material=carried})
 }
 export function canvasTexture(w:number,h:number,fn:(ctx:CanvasRenderingContext2D)=>void){
- let c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d')!);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=compact?1:4;return t
+ let c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d')!);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=compact?1:4
+ // Who paints nothing yet goes on painting for as long as the place stands: a board of lights.
+ return fn.length?squeeze(t):t
 }
 export function rand(seed=2004){return ()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296}

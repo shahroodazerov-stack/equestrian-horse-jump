@@ -42,12 +42,13 @@ import {loadModels} from './view/load'
 import {alike,bench,detailed,type Parts} from './view/parts'
 import {early,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
 import {picturesFor,pictureSize} from './view/textures'
+import {squeezeFor} from './view/squeeze'
 import {fitting,lookOf} from './wardrobe'
 import {waterMirror} from './water-mirror'
 export {cameras} from './view/cameras'
 export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  const {r,gpu,software,backend}=await renderer(canvas);meet(gpu)
- picturesFor(r)
+ picturesFor(r);squeezeFor(r)
  // How long the card works on a picture, where the browser says so.
  const card=new CardClock(r.getContext() as WebGL2RenderingContext)
  const smooth=software

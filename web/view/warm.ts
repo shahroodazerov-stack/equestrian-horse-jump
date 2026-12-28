@@ -6,6 +6,7 @@
 // still comes late.
 import * as T from 'three'
 import type {Parts} from './parts'
+import {settled as inBlocks} from './squeeze'
 const small=()=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace})
 // Drawing asks for one shader, waits until the driver has it, and then asks for
 // the next. A driver works on several at once if it knows them. So all shaders of
@@ -35,6 +36,7 @@ export function picturesOf(root:T.Object3D){
 // only the pictures go.
 export function* unpack(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Object3D,most=45):Parts<void>{
  const lights=sc.children.filter(o=>(o as T.Light).isLight||o.userData.light),things=sc.children.filter(o=>o!==pair&&!lights.includes(o)&&o.visible)
+ yield* inBlocks()
  let since=performance.now()
  const coats=picturesOf(pair)
  for(const t of coats){r.initTexture(t);if(performance.now()-since>most){yield;since=performance.now()}}

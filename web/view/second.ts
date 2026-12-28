@@ -9,12 +9,14 @@
 import {read} from '../engine/kept'
 import type {Jobs} from './second-core'
 import {pressed,type Parts} from './parts'
-type Ask=<K extends keyof Jobs>(job:K,with_:Parameters<Jobs[K]>[0])=>Later<ReturnType<Jobs[K]>>
+type Ask=<K extends keyof Jobs>(job:K,with_:Parameters<Jobs[K]>[0])=>Later<Awaited<ReturnType<Jobs[K]>>>
 export type Later<T>={
  // What the second core has made, or `own` if there is nothing. Asked for once.
  or(own:()=>Parts<T>):Parts<T>
  // The same for whoever cannot pause: what is finished or begun, or nothing.
  now():T|undefined
+ // Whether the answer is there, or will never come. Does not wait.
+ there():boolean
 }
 let cores:Worker[]|undefined|null,number=0
 // With four cores there are two of them. The browser and the driver of the graphics card need some as well.
@@ -56,7 +58,7 @@ function look(id:number){
  if(now===state.done){open.delete(id);o.give(from(o.shared),true)}
 }
 // For what is wanted some time later, if at all: `take` gets the answer when it is there.
-export const aside=<K extends keyof Jobs>(job:K,with_:Parameters<Jobs[K]>[0],take:(answer:ReturnType<Jobs[K]>)=>void)=>{hand(job,with_,(a,done)=>{if(done)take(a as ReturnType<Jobs[K]>)})}
+export const aside=<K extends keyof Jobs>(job:K,with_:Parameters<Jobs[K]>[0],take:(answer:Awaited<ReturnType<Jobs[K]>>)=>void)=>{hand(job,with_,(a,done)=>{if(done)take(a as Awaited<ReturnType<Jobs[K]>>)})}
 export const later:Ask=(job,with_)=>{
  let answer:unknown,here=false,waits=true
  const id=hand(job,with_,(a,done)=>{answer=a;here=done;waits=false})
@@ -65,11 +67,13 @@ export const later:Ask=(job,with_)=>{
   if(id&&waits)look(id)
   if(id)open.delete(id)
   if(!here)return yield* own()
-  const got=answer as ReturnType<Jobs[typeof job]>;answer=undefined;here=false
+  const got=answer as Awaited<ReturnType<Jobs[typeof job]>>;answer=undefined;here=false
   return got
  },now(){
   if(id&&waits)look(id)
   if(id)open.delete(id)
-  const got=here?answer as ReturnType<Jobs[typeof job]>:undefined;answer=undefined;here=false;return got
+  const got=here?answer as Awaited<ReturnType<Jobs[typeof job]>>:undefined;answer=undefined;here=false;return got
+ },there(){
+  const o=id&&waits?open.get(id):undefined;return !o||!!o.shared&&Atomics.load(new Int32Array(o.shared,0,2),0)>=state.done
  }}
 }

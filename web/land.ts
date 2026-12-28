@@ -6,6 +6,7 @@ import type {Course} from '../content/courses'
 import {plateMap,type Plate,type Rig} from './photo-sky'
 import {stops} from '../content/circuit'
 import {biomes} from './wild-lands'
+import {coming,squeeze} from './view/squeeze'
 
 type View={low:number,high:number}
 // How hazy the day is, against a clear one with sixty kilometres of sight.
@@ -14,7 +15,7 @@ type View={low:number,high:number}
 const places=['athens']
 const land=new Map<string,[HTMLImageElement,HTMLImageElement,View]>()
 let pending:Promise<void>|undefined
-const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
+const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();coming(i,url);return i}
 let book:Record<string,View>|undefined
 async function one(name:string){
  if(land.has(name)||!book?.[name])return
@@ -47,7 +48,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  const texture=(img:HTMLImageElement,shrink:number)=>{
   let source:TexImageSource=img
   if(shrink>1){const k=document.createElement('canvas');k.width=img.naturalWidth/shrink;k.height=img.naturalHeight/shrink;const x=k.getContext('2d')!;x.imageSmoothingQuality='high';x.drawImage(img,0,0,k.width,k.height);source=k}
-  const t=new T.Texture(source);t.colorSpace=T.NoColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.needsUpdate=true;return t
+  const t=new T.Texture(source);t.colorSpace=T.NoColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.needsUpdate=true;return squeeze(t)
  }
  const map=texture(colour,low?2:1),slope=texture(form,low?2:1),plate=plateMap(p)
  const g=new T.BufferGeometry(),at:number[]=[],index:number[]=[],n=128,r=690

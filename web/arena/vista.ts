@@ -3,6 +3,7 @@
 // colour and outline, slope and shadow, and how far away every part is. Here that is hung up again
 // as a relief, in one call however many ranges lie behind one another, and lit like all the rest.
 import * as T from 'three'
+import {coming,squeeze} from '../view/squeeze'
 
 // Which pictures a place asks for. The first is its own, the others are hills that several share.
 const wanted:Record<string,string[]>={calgary:['calgary','weald'],stgallen:['stgallen','weald'],rio:['rio'],tokyo:['tokyo','weald'],hickstead:['downs','weald'],
@@ -12,6 +13,8 @@ type Strip={a0:number,a1:number,e0:number,e1:number,nx:number,ny:number,top:numb
 type Sight={strips:Strip[],high:number,large:HTMLImageElement[],small:HTMLImageElement[]}
 const sights=new Map<string,Sight>()
 const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
+// The large ones are the ones that nearly everybody sees, so another core begins with them.
+const large=(i:HTMLImageElement,url:string,light:boolean)=>coming(i,url,{light})
 export function readStrips(b:ArrayBuffer):{strips:Strip[],high:number}{
  const v=new DataView(b),n=v.getUint16(4,true),high=v.getUint16(8,true),strips:Strip[]=[];let o=10
  for(let k=0;k<n;k++){
@@ -23,7 +26,7 @@ export function readStrips(b:ArrayBuffer):{strips:Strip[],high:number}{
 async function one(name:string){
  if(sights.has(name))return
  const at='./land/vista-'+name,[b,...i]=await Promise.all([fetch(at+'.bin').then(r=>r.arrayBuffer()),...['','-form','-small','-small-form'].map(q=>picture(at+q+'.webp'))] as const)
- sights.set(name,{...readStrips(b),large:i.slice(0,2),small:i.slice(2)})
+ large(i[0],at+'.webp',true);large(i[1],at+'-form.webp',false);sights.set(name,{...readStrips(b),large:i.slice(0,2),small:i.slice(2)})
 }
 export async function loadVistas(place:string){
  const names=wanted[place]??[];for(const k of [...sights.keys()])if(sights.size>4&&!names.includes(k))sights.delete(k)
@@ -52,7 +55,7 @@ export function vista(root:T.Object3D,name:string,o:Air&{low:boolean,name:string
   }
  })
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('normal',new T.Float32BufferAttribute(new Float32Array(p.length).map((_,i)=>+(i%3===1)),3));g.setIndex(ix)
- const [col,form]=(o.low?s.small:s.large).map((img,i)=>{const t=new T.Texture(img);t.colorSpace=i?T.NoColorSpace:T.SRGBColorSpace;t.wrapS=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=2;t.needsUpdate=true;return t})
+ const [col,form]=(o.low?s.small:s.large).map((img,i)=>{const t=new T.Texture(img);t.colorSpace=i?T.NoColorSpace:T.SRGBColorSpace;t.wrapS=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=2;t.needsUpdate=true;return squeeze(t)})
  const f=(v:number)=>v.toFixed(4),m=new T.MeshStandardMaterial({roughness:1,transparent:true}),[az,el]=(o.sun??[0,90]).map(v=>v*Math.PI/180),tint=o.tint??[1,1,1]
  m.onBeforeCompile=c=>{
   Object.assign(c.uniforms,{col_:{value:col},form_:{value:form}})

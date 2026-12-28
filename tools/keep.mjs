@@ -22,7 +22,7 @@ const page=await browser.newPage({viewport:{width:1280,height:720}});page.setDef
 const heard=new Map();page.on('pageerror',e=>{const m=e.message.slice(0,200),n=(heard.get(m)??0)+1;heard.set(m,n);if(n===1)console.log('  page: '+(e.stack??m).slice(0,700));if(n===300)throw Error('300 times: '+m)})
 const all=new Map(),times=new Map(),again=new Set()
 // Nobody looks at the picture, so nothing is drawn, and no shader is built.
-await page.addInitScript(()=>{
+await page.addInitScript(plain=>{
  for(const n of ['drawArrays','drawElements','drawRangeElements','drawArraysInstanced','drawElementsInstanced'])WebGL2RenderingContext.prototype[n]=()=>{}
  const give=WebGL2RenderingContext.prototype.shaderSource;WebGL2RenderingContext.prototype.shaderSource=function(s,text){give.call(this,s,'#version 300 es\n'+(/gl_Position/.test(text)?'void main(){gl_Position=vec4(0.);}':'precision highp float;out vec4 o;void main(){o=vec4(1.);}'))}
  const ask=WebGL2RenderingContext.prototype.getParameter;WebGL2RenderingContext.prototype.getParameter=function(n){return n===37446?'ANGLE (NVIDIA GeForce RTX 3060 Direct3D11)':ask.call(this,n)}
@@ -40,8 +40,8 @@ await page.addInitScript(()=>{
  const from=function(a){const o=own.get(bound.get(unit+' '+cube(a[0]))),q=a.at(-1);if(o&&!o.from){const src=q?.src||q?.currentSrc;o.from=src?String(src).slice(-40):q?.constructor?.name}};wrap('texSubImage2D',from)
  wrap('renderbufferStorageMultisample',([,n,f,w,h])=>say(bound.get('r'),w,h,n,f,1,1,'targets'));wrap('renderbufferStorage',([,f,w,h])=>say(bound.get('r'),w,h,1,f,1,1,'targets'))
  wrap('bufferData',([t,q])=>{const b=bound.get('b'+t);if(b)own.set(b,{bytes:typeof q==='number'?q:q?.byteLength??0,kind:'numbers'})})
- window.keptHere=[];window.keeping=(name,bytes,ms)=>window.keptHere.push([name,bytes.slice(),ms])
-})
+ window.plainPictures=plain;window.keptHere=[];window.keeping=(name,bytes,ms)=>window.keptHere.push([name,bytes.slice(),ms])
+},process.argv.includes('--plain'))
 const e=new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm'))),home=`http://127.0.0.1:${server.address().port}/`
 const quiet=()=>page.waitForFunction(()=>!/Loading/.test(document.body.innerText)&&!document.getElementById('preparing'),undefined,{polling:200})
 // Before the page goes: what it worked out comes over here.
@@ -82,7 +82,7 @@ try{
  await file('start')
  // What more than one ring asks for goes into a second file. The rest belongs to one place at one hour: there are too many of
  // them to be sent along, and the player's own disk keeps those that are ridden. `--rings=paris-day,...` takes others than these three,
- // `--rings=` none, and `--card` says of each what it puts on the card.
+ // `--rings=` none, and `--card` says of each what it puts on the card, with `--plain` as if no picture were written in blocks.
  const rings=(named('rings')??'athens-day,aachen-day,paris-day').split(',').filter(Boolean),asked=new Map()
  for(const quality of rings.length?named('quality')?.split(',').map(Number)??[3,1]:[]){
   for(const [site,s] of stops.entries())for(const [h,hour] of hours(site).entries()){
@@ -96,7 +96,7 @@ try{
    })
    // The coats are bent and pressed in quiet moments of the first seconds.
    await page.waitForTimeout(8000)
-   if(words.includes('--card')){const {list,...sum}=await page.evaluate(()=>window.onCard());console.log('   on the card: '+Object.entries(sum).map(([k,v])=>`${k} ${(v/1e6).toFixed(0)} MB`).join(', '));if(process.env.SAY)console.log(list.slice(0,80).map(t=>`   ${(t.bytes/1e6).toFixed(1).padStart(6)}  ${t.w}x${t.h}x${t.d} ${t.f.toString(16)} ${t.kind} ${t.from??''}`).join('\n'))}
+   if(words.includes('--card')){const {list,...sum}=await page.evaluate(()=>window.onCard());console.log('   on the card: '+Object.entries(sum).map(([k,v])=>`${k} ${(v/1e6).toFixed(0)} MB`).join(', ')+'  '+await page.evaluate(()=>JSON.stringify(window.pictures)));if(process.env.SAY)console.log('   '+list.join('\n   '))}
    await fetchAll();for(const n of again)if(!taken.has(n))asked.set(n,(asked.get(n)??new Set()).add(site))
    for(const n of all.keys())if(!before.has(n)&&!taken.has(n))asked.set(n,(asked.get(n)??new Set()).add(site))
   }
