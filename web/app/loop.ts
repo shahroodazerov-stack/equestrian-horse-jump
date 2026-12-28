@@ -19,6 +19,7 @@ import {actionStop} from './ride/replay'
 import {advanceRide,endRide,pause,startPulse} from './ride/ride'
 import {screenOf} from './screens'
 import {app,motion} from './state'
+import {tidy} from './tidy'
 export {gaps}
 // The next picture is counted from when this one was due, see pace.ts.
 export const dueFrame=(now:number)=>now-app.lastView>=gaps[app.cfg.fps]-1.5
@@ -32,7 +33,7 @@ function ringMade(){
  if(steps.linked()&&!steps.lay()){
   view.optics.patient=true
   try{const s=app.run.s;view.draw(s,1/60,s[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov)}finally{view.optics.patient=false}
-  if(steps.done){view.reset();built();return true}
+  if(steps.done){view.reset();tidy();built();return true}
  }
  building(steps.share());return false
 }
