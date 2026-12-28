@@ -597,6 +597,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // A hoof that was all but down goes up again there for three ticks, and it may not curl for that.
    if(!fore&&held){const h=tucks(held,toe.x,side*s[8]>0);flex=Math.min(flex,9*Math.max(0,toe.y));toe.x+=h.ahead;toe.y+=h.up-toe.y*h.share;flex=flex*(1-h.share)+2.6*h.up}
    flex*=1+mood.curl[i]
+   // Thrown out behind him in a buck: up as the quarters go up, and back only once it is clear of the ground.
+   if(!fore&&revision>=34&&mood.kick[i/2]>0){const k=mood.kick[i/2];toe.y+=.60*k;toe.x+=(-1.36-toe.x)*.85*k*k;flex+=.55*k*(1-.6*k)}
    // Standing at ease a hind foot is put down on its toe, a little forward (life.ts).
    const rest=fore?0:mood.rest[i/2]*(1-active)
    if(rest){flex+=.62*rest;toe.x+=.055*rest;toe.y+=.075*sin(flex)+.12*rest*(1-rest)}
