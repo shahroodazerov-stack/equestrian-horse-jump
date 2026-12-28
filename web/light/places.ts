@@ -144,7 +144,7 @@ export const spots:Record<string,Spot>={
  tokyo:{plate:14,turn:100,sun:[156,60],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95}),clouds:[.16,.60],mood:{fill:.75,sky:1.3}},
  // Two in the afternoon in October, dry and clear, a white sun half way up on the right. What lies far off beyond the paddocks is a
  // little paler with dust.
- sydney:{plate:20,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.22,.0004,{polar:.2}),clouds:false,mood:{fill:.55,contrast:1.10,sky:.50,canopy:[1.45,1.0,1.3,.006],sap:[1.02,.88,.92]}},
+ sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.22,.0004,{polar:.25}),clouds:false,mood:{fill:.55,contrast:1.12,sky:.84,canopy:[1.20,.72,1.0,.003],sap:[.66,.58,.60]}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
@@ -181,7 +181,7 @@ export const evenings:Record<string,Spot>={
  // Athens: the classes of July go on after eight, when it is cool, and the prizes are given when the sun has just gone. Pictures of 2019
  // and 2021 show a mauve sky, the hills dark under it, and the lawn even and green under the four masts. The one on the left behind the
  // gate throws the shadows. The glow lies where the sun went down, over the horse box park.
- athens:{plate:33,turn:-69,sun:[-146,38],rig:{sun:0,sky:.30,exposure:1.7,haze:.0009,disc:false,polar:0},clouds:false,row:'blue',lamps:true,mood:{open:.80,fill:.24,contrast:1.12,sky:.72}},
+ athens:{plate:33,turn:-69,sun:[-146,38],rig:{dusk:true,sun:2.3,tint:[1,.99,.95],sky:.42,exposure:1.7,haze:.0009,disc:false,polar:-.55,pale:.5},clouds:false,row:'late',lamps:true,mood:{open:1,cool:.05,sky:.78}},
  rome:{plate:24,sun:[128,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
  alula:{plate:37,sun:[-38,12],rig:s(4.4,[1.22,.98,.72],1.15,1.50,.0006,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.88}},
  ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true},

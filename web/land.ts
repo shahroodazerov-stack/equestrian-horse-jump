@@ -54,8 +54,8 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;for(const e of [e0,e1])at.push(r*Math.sin(a),r*Math.tan(e*rad),-r*Math.cos(a));if(i){const k=2*i;index.push(k-2,k-1,k,k,k-1,k+1)}}
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
-  uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25},span:{value:new T.Vector2(e0*rad,e1*rad)},
-   sun:{value:sun.clone().normalize()},key:{value:c.night?new T.Vector3(.20,.27,.42):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(c.circuit?.hour==='evening'?1.4:1)}},
+  uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25*(rig.filter??1)},span:{value:new T.Vector2(e0*rad,e1*rad)},
+   sun:{value:sun.clone().normalize()},key:{value:c.night?new T.Vector3(.20,.27,.42):new T.Vector3(...rig.tint).multiplyScalar(rig.dusk?.04:rig.sun)},fill:{value:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(c.circuit?.hour==='evening'?1.4:1)}},
   vertexShader:'varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
    ${airShader}
@@ -87,7 +87,8 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      float crowd=.5+.5*sin(a*.21+1.)*sin(a*.083+2.);crowd*=.5+.5*sin(a*1.7+3.*sin(a*.6));float p=.34*crowd*exp(-max(0.,el-.4)*.42)*smoothstep(700.,1500.,far_)*smoothstep(-.5,-.1,el);
      vec2 at_=(o-vec2(r2-.5,fract(r1*7.)-.5)*.6)*vec2(.11,.09);float px=length(vec2(length(gx),length(gy)))/flat_*57.3;float s=max(.006,px*.55);
      towns=step(1.-p,r1)*exp(-dot(at_,at_)/(s*s))*mix(vec3(1.5,.86,.36),vec3(1.1,1.1,1.),step(.8,r2))*(.4+.9*r2)*min(1.,.011/s);}`:''}
-    gl_FragColor=vec4(lit*through+veil*(1.-through)+towns,c.a);
+    vec3 sum_=lit*through+veil*(1.-through)+towns;${rig.dusk?'// Under a mauve sky the far slopes are slate, not blue.\n    sum_=mix(sum_,dot(sum_,vec3(.2126,.7152,.0722))*vec3(1.06,.97,1.10),.62)*.80;':''}
+    gl_FragColor=vec4(sum_,c.a);
     #include <colorspace_fragment>
    }`})
  m.userData.emitter=true

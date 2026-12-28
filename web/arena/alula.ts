@@ -8,6 +8,7 @@ import {terrace} from './alula-terrace'
 import {yard} from './alula-yard'
 import type {Setting} from './places'
 import {crags} from './real/crags'
+import {atWork} from './real/at-work'
 import type {Built,Stage} from './real/stage'
 
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
@@ -15,7 +16,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  ring(s,q);yield
  terrace(s,q);yield
  const screens=yard(s,q);q.print.into(group(s.sc),'Boards and cloths');yield
- return {screens}
+ return {screens,things:atWork(s)}
 }
 const render=2,gravel=9
 export const alula:Setting={fair:null,whole,land:{house:{kind:0,walls:[[render,0xc9a57c]],roofs:[[gravel,0xc4a077]],trim:[0xd9bb92],storey:3.2,pitch:.02}}}

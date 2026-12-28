@@ -5,6 +5,7 @@ import {lorries} from './lorries'
 import {Body,type P3} from './body'
 import type {Stage,Wall} from './real/stage'
 import {masts} from './real/masts'
+import {vehicles,type Car} from './real/vehicles'
 import {room} from './ring-plan'
 import {paint,settle} from './surfaces'
 import {roadAt} from './sydney-bank'
@@ -16,7 +17,7 @@ const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-
 // Hexagonal, white timber, a grey hipped roof with a cap, rails crossed below and a board cut in curves under the eave.
 function pavilion(s:Stage,q:Signs,x:number,z:number,yaw:number,seed:number){
  const {low}=s,b=new Body(),root=group(s.root,x,0,z);root.rotation.y=yaw;root.name='Pavilion'
- const white=paint('timber',0xeceae3),tile=paint('sheet',seed?0x70756f:0x6a706e),dark=paint('render',0x2a2c2b),R=2.12,E=2.85,y0=.3,eave=2.62,top=4.02,p=(i:number,r:number,y:number):P3=>[r*sin(i*PI/3+PI/6),y,r*cos(i*PI/3+PI/6)]
+ const white=paint('steel',0xe9e7df),tile=paint('sheet',seed?0x70756f:0x6a706e),dark=paint('render',0x2a2c2b),R=2.12,E=2.85,y0=.3,eave=2.62,top=4.02,p=(i:number,r:number,y:number):P3=>[r*sin(i*PI/3+PI/6),y,r*cos(i*PI/3+PI/6)]
  const mix=(a:P3,c:P3,t:number):P3=>[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t,a[2]+(c[2]-a[2])*t]
  for(let i=0;i<6;i++){
   const A=p(i,R,0),C=p(i+1,R,0),up=(o:P3,y:number):P3=>[o[0],y,o[2]]
@@ -55,10 +56,17 @@ function flags(b:Body,low:boolean){
 }
 // ---------------------------------------------------------------- the road on the left
 const lot=[{make:'coach',z:12.2,yaw:PI/2,paint:0xe9e9e4,band:0x7c8a92},{make:'trailer',z:2.4,yaw:PI/2+.06,paint:0xdfe0dc,band:0x9a4a38},{make:'van',z:-9.2,yaw:PI/2-.05,paint:0xe7e8e6,band:0xe7e8e6},{make:'gooseneck',z:-34.6,yaw:-PI/2+.03,paint:0xe5e6e2,band:0x4c6f8c},{make:'continental',z:-48.6,yaw:PI/2-.03,paint:0xe2e4e3,band:0x30424f},{make:'trailer',z:-58.4,yaw:PI/2,paint:0x3a4248,band:0x9aa3a6}] as const
+// Utes, estates and off-roaders: white and silver most of them, with the dust of a dry road up to the doors.
+const day:readonly (readonly [Car['kind'],number,number,number,number,number,number?])[]=[
+ ['SUV',-19.4,-101.8,.10,0x16181a,.35],['Pickup',.6,-103.4,1.48,0x2a2d30,.5],['Wagon',5.1,-103.1,1.61,0xb9bec0,.3],['Pickup',24.6,-101.5,.04,0xe9e9e6,.45],['SUV',31.2,-101.2,3.09,0xe6e7e5,.3],['Hatchback',40.7,-98.8,3.2,0xeceeee,.2],['Sedan',47.2,-97.2,3.34,0x3a4654,.3],
+ ['Offroad',-55.4,-99.8,.42,0x6d6a55,.7],['Pickup',-81.4,-21.6,1.60,0xdcdedd,.5],['SUV',-81.9,-25.4,1.52,0x7b1f1f,.35],['Wagon',-81.6,24.8,1.66,0x2f4a3c,.4],['Pickup',-82.1,39.6,1.55,0xf0f0ee,.55],['Offroad',-81.7,44.1,-1.50,0xcfc6ae,.65],['SUV',81.2,-10.4,1.62,0xd3d6d7,.3],['Wagon',81.5,6.6,-1.55,0x1d2226,.25],['Hatchback',81.1,14.8,1.51,0xa8322b,.3]]
 function road(s:Stage,b:Body,low:boolean){
  // Pale rails along the edge of the parking, white once.
  const m=paint('timber',0x9d978a);for(const [z0,z1] of [[56,20],[-14,-30],[-66,-74]] as const){const n=max(1,round((z0-z1)/2.6));for(let i=0;i<=n;i++){const z=z0+(z1-z0)*i/n,y=roadAt(-78),k=.82+.3*hash(i,z0);b.hue=[k,k,k*.97];b.bar(m,[-78.6,y-.2,z],[-78.6,y+1.12,z],.11,.11);if(i<n)for(const h of [.5,.98])b.bar(m,[-78.55,y+h,z],[-78.55,y+h+.03*(hash(i,h)-.5),z+(z1-z0)/n],.035,.095,false)}}b.hue=undefined
- const y=roadAt(-80)+.03;lorries(s.root,s.site,low,[...lot.map(p=>({make:p.make,x:-82+.8*hash(p.z,2),y,z:p.z,yaw:p.yaw,paint:p.paint,band:p.band,open:p.make==='coach'})),{make:'van',x:-46,y:roadAt(0),z:-100.5,yaw:.35,paint:0xe5e6e4,band:0xc9ccd0},{make:'trailer',x:62,y:roadAt(62),z:-93,yaw:-.7,paint:0xd9dbd6,band:0x2f4a66},{make:'coach',x:80.5,y:roadAt(80),z:-32,yaw:PI/2,paint:0xe8e8e3,band:0x8a2f2c},{make:'van',x:81,y:roadAt(80),z:32,yaw:-PI/2+.05,paint:0xdadcdc,band:0x3b4a52}])
+ const y=roadAt(-80)+.03;lorries(s.root,s.site,low,[...lot.map(p=>({make:p.make,x:-82+.8*hash(p.z,2),y,z:p.z,yaw:p.yaw,paint:p.paint,band:p.band,open:p.make==='coach'})),{make:'van',x:-46,y:roadAt(0),z:-100.5,yaw:.35,paint:0xe5e6e4,band:0xc9ccd0},{make:'trailer',x:62,y:roadAt(62),z:-93,yaw:-.7,paint:0xd9dbd6,band:0x2f4a66},{make:'coach',x:80.5,y:roadAt(80),z:-32,yaw:PI/2,paint:0xe8e8e3,band:0x8a2f2c},{make:'van',x:81,y:roadAt(80),z:32,yaw:-PI/2+.05,paint:0xdadcdc,band:0x3b4a52},
+  // Along the far side of the ring road stand the floats of those who came for the day, each behind its own ute.
+  {make:'trailer',x:-31.5,y:roadAt(0),z:-101.4,yaw:.08,paint:0x23272a,band:0x8f979a},{make:'trailer',x:-9.6,y:roadAt(0),z:-102.2,yaw:PI-.11,paint:0xeceded,band:0x2c3f63},{make:'trailer',x:14.8,y:roadAt(14),z:-101.1,yaw:.05,paint:0x33383a,band:0xb8bdbf},{make:'gooseneck',x:-69,y:roadAt(0),z:-99.6,yaw:.52,paint:0x2a2e31,band:0x6d7579}])
+ vehicles(group(s.root),day.map(([kind,x,z,yaw,paint,dust,y])=>({kind,x,z,yaw,paint,dust,y:y??roadAt(x),far:true})),{low})
 }
 // The board with the time stands on a trailer at the far left corner of the road and looks down into the ring.
 function board(b:Body):Wall{

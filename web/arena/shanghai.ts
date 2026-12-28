@@ -2,6 +2,7 @@
 // thousand sunk under a ribbon of silver roof that is open over the sand, terraces with tables for the guests on the right, and over
 // the low far end the towers of Houtan. Every measure comes from photographs and an aerial picture (arenas/real/shanghai/venue.md).
 import {glazing} from '../glazing'
+import {atWork} from './real/at-work'
 import {group} from '../mesh'
 import type {Setting} from './places'
 import type {Built,Stage} from './real/stage'
@@ -37,6 +38,6 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const screens=corners(s,q,panes,rooms);yield
  glazing(sc,root,night,false,'Glass of the walks',true,.10,{line:.165,through:.42,far:[.26,.29,.31]});for(const g of [panes,rooms])g.removeFromParent()
  foldedSeats(root,list,low);q.print.into(root,'Boards and cloths')
- return {screens}
+ return {screens,things:atWork(s)}
 }
 export const shanghai:Setting={fair:null,whole,land:{city:plan,town:b=>{const n=b.p.length/2;let x=0,z=0;for(let i=0;i<n;i++){x+=b.p[2*i]/n;z+=b.p[2*i+1]/n}return built.some(([a,c,r])=>Math.hypot(x-a,z-c)<r)?undefined:b}}}

@@ -12,7 +12,7 @@ import {paint,settle} from './surfaces'
 const {PI,cos,sin,hypot,floor,round,min,max}=Math
 type P2=readonly [number,number]
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
-const white=()=>paint('steel',0xf0f0ec),tar=()=>paint('concrete',0x55565a),slab=()=>paint('precast',0xa9a69c),kerb=()=>paint('concrete',0xa5a199),brown=()=>paint('render',0x6d5442),steel=()=>paint('steel',0x3a3d42)
+const white=()=>paint('steel',0xf0f0ec),tar=()=>paint('concrete',0x5e5751),slab=()=>paint('precast',0xa9a69c),kerb=()=>paint('concrete',0xa5a199),brown=()=>paint('render',0x6d5442),steel=()=>paint('steel',0x3a3d42)
 export const ring={x:41.5,north:-42.2,south:60}
 // Two rails of white timber on square posts, a metre and a quarter high, on a low kerb. gap: from and to along the line where a gate stands.
 function rail(b:Body,p:P2,q:P2,low:boolean,out:P2,gaps:readonly P2[]=[]){

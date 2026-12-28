@@ -32,7 +32,8 @@ for(const [id,s] of Object.entries(newer))photographed[+id]=s.elevation
 // sky is softer than a photograph of one, and thin cloud round the sun is so bright that
 // half of the picture would be white: there it is less than 1. white: how light the brightest cloud may be, .38 as light as
 // a white rail in the sun. Photographs exposed for the shade of a stand have their summer clouds at .7 to .9.
-export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number,pale?:number,relief?:number,white?:number}
+// `dusk`: the sun is down and what `sun` says comes from the masts. It lies on the ring and the stands; the country behind them has the sky alone.
+export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number,pale?:number,relief?:number,white?:number}
 const noon=[1.05,1,.9] as [number,number,number]
 const rigs:Record<number,Rig>={
  0:{sun:5.4,tint:[1.06,1,.89],sky:1.02,exposure:1.37,haze:.0021,disc:true},
@@ -225,6 +226,8 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     // Round the mean of a plate, one over pi: the ground gets the same light.
     c*=gain*shaped(c,relief);
     // A filter on the lens takes the glare out of clear blue air.
+    // Below nought: dust over dry land at dusk, which takes the blue out of the sky and leaves it mauve.
+    if(polar<0.)c=mix(c,dot(c,vec3(.2126,.7152,.0722))*vec3(1.10,.95,1.12),-polar);else
     c*=mix(vec3(1.),vec3(.46,.76,1.02),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
     // And nothing of the sky is lighter than white cloth in the sun.
     {float y_=dot(c,vec3(.2126,.7152,.0722))/most;c/=sqrt(1.+y_*y_);}

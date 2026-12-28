@@ -6,7 +6,7 @@ import {Body,type P3} from './body'
 import type {Stage} from './real/stage'
 import {galv} from './real/tiers'
 import {paint,settle} from './surfaces'
-import {ripple,skins,turfed} from './sward'
+import {ripple,skins,strand,turfed} from './sward'
 import type {Signs} from './sydney-signs'
 
 const {PI,hypot,max,min,round,floor,sin,cos}=Math
@@ -89,14 +89,16 @@ function deck(b:Body,q:Signs,x:number,z:number,low:boolean){
 }
 export function grounds(s:Stage,q:Signs){
  const {low}=s,b=new Body(),root=group(s.root),green=group(s.sc);root.name='Hollow'
- const turf=turfed('cumberland',{bare:0x7d7a4c,wild:.30});skins(green,turf,[bank(slope,low),bank(near,low)],'Grass bank')
+ skins(green,turfed('cumberland',{bare:0x8a7a50,wild:.34,shade:.68}),[bank(slope,low),bank(near,low)],'Grass bank')
  wall(b,feet(slope),low);wall(b,feet(near),low)
  // ---- the sand road on top, all the way round, and the level ground on both sides of it
  const inner=slope.map(r=>[r[2],r[3]] as P2),turn=(p:P2,i:number,l:readonly P2[],w:number):P2=>{const a=l[max(0,i-1)],c=l[min(l.length-1,i+1)],k=hypot(c[0]-a[0],c[1]-a[1]);return [p[0]+(c[1]-a[1])/k*w,p[1]-(c[0]-a[0])/k*w]}
- const road:P2[]=[[-71.2,96],[-71,74],...inner,[70.5,0],[70,43.4],[69.5,49.5],[68.8,56],[67.6,74],[66.6,96]],out=road.map((p,i)=>turn(p,i,road,6.1)),far=road.map((p,i)=>turn(p,i,road,9.6)),sand=paint('concrete',0xcfae8b),worn=paint('concrete',0xb39a78)
- level(b,sand,road,out,roadAt,.02);level(b,worn,out,far,roadAt,-.02)
+ const road:P2[]=[[-71.2,96],[-71,74],...inner,[70.5,0],[70,43.4],[69.5,49.5],[68.8,56],[67.6,74],[66.6,96]],out=road.map((p,i)=>turn(p,i,road,6.1)),far=road.map((p,i)=>turn(p,i,road,9.6)),way=new Body()
+ // Pale sand that tyres have pressed, grass coming in from its edges.
+ const sand=strand({sand:0xcdb089,sand2:0xb3966e,grass:0x7d7a45,grass2:0x5d6b34,cover:.10,rib:0}),worn=strand({sand:0xa8906a,sand2:0x8f7a55,grass:0x77753f,grass2:0x586732,cover:.52,rib:0})
+ level(way,sand,road,out,roadAt,.02);level(way,worn,out,far,roadAt,-.02)
  // Behind the stand the same sand runs up to its back wall.
- level(b,sand,[[67.6,-41.5],[67.6,0],[67.6,43.4]],[[70.2,-41.5],[70.5,0],[70,43.4]],()=>roadAt(70),.01)
+ level(way,sand,[[67.6,-41.5],[67.6,0],[67.6,43.4]],[[70.2,-41.5],[70.5,0],[70,43.4]],()=>roadAt(70),.01)
  // ---- the board round the sand: flat white concrete, chipped where tractors turn
  const white=paint('concrete',0xe9e6dd);for(const [p,e] of [[[-40.1,60],[-40.1,-60.1]],[[-40.1,-60.1],[40.1,-60.1]],[[40.1,-60.1],[40.1,60]]] as const){const l=hypot(e[0]-p[0],e[1]-p[1]),n=low?6:round(l/2.4);for(let i=0;i<n;i++){const a=i/n,c=(i+1)/n-.012/l,k=.86+.2*hash(i,l+p[0]);b.hue=[k,k,k*.98];const v=(t:number):P3=>[p[0]+(e[0]-p[0])*t,.02,p[1]+(e[1]-p[1])*t];b.bar(white,v(a),v(c),.24,.12,false)}}b.hue=undefined
  // The bed before the stand is gravel now. A path leads from the sand through its gap to the steps.
@@ -106,6 +108,6 @@ export function grounds(s:Stage,q:Signs){
  // ---- the way in on the left, the way out on the right, a fence of brown timber between them
  paling(b,[[-39.6,64.9],[-39.6,60.6],[-32.4,60.6],[-32.9,66.9]],low);paling(b,[[-27.2,66.2],[-27.4,60.6],[24.9,60.6],[25.3,65.8]],low);paling(b,[[30.3,66.6],[30.2,60.6],[39.6,60.6],[39.8,65]],low)
  deck(b,q,-23.6,62.3,low)
- for(const [x0,x1,k] of [[-32.4,-27.4,-1],[25,30.2,1]] as const)b.quad(sand,[x0+k*22,.05,96],[x1+k*22,.05,96],[x1,.03,60.2],[x0,.03,60.2],[0,0,1])
- b.into(root);settle(root,{cell:64})
+ for(const [x0,x1,k] of [[-32.4,-27.4,-1],[25,30.2,1]] as const)way.quad(sand,[x0+k*22,.05,96],[x1+k*22,.05,96],[x1,.03,60.2],[x0,.03,60.2],[0,0,1])
+ way.into(green);b.into(root);settle(root,{cell:64})
 }

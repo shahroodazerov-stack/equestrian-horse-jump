@@ -8,8 +8,8 @@ import {regions} from '../estate-styles'
 const {max,min,hypot}=Math
 const noise=`float gh2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh2(i),gh2(i+vec2(1.,0.)),f.x),mix(gh2(i+vec2(0.,1.)),gh2(i+1.),f.x),f.y);}`
-// Mown on the level, long and darker where it is steep. bare shows soil or rock through it.
-export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0}:{bare?:number,wild?:number,mown?:number}={}){
+// Mown on the level, long and darker where it is steep. bare shows soil or rock through it. shade: how light it is, 1 as the lawn of its country.
+export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0,shade=1}:{bare?:number,wild?:number,mown?:number,shade?:number}={}){
  const r=regions[region],m=new T.MeshStandardMaterial({roughness:.95}),pic=scan('turf'),lean=scan('turf-n')
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{pic:{value:pic??null},lean:{value:lean??null},lawn_:{value:new T.Color(r.lawn)},field_:{value:new T.Color(r.field)},bare_:{value:new T.Color(bare)}})
@@ -17,18 +17,24 @@ export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0}:{bare?:numb
   s.fragmentShader=`varying vec3 at3,n3;uniform sampler2D pic,lean;uniform vec3 lawn_,field_,bare_;${noise}\nvec2 tilt_;float deep_;\n`+s.fragmentShader.replace('#include <map_fragment>',`{
    // Laid along the slope, so that a steep face is not drawn out.
    vec2 q=vec2(at3.x+at3.z*.31,at3.z*.95-at3.x*.31-at3.y*1.25);float away=smoothstep(25.,120.,length(vViewPosition)),steep=smoothstep(.93,.62,n3.y);
-   ${pic?'vec3 mean=vec3(.1376,.2424,.0239);float grain=mix(dot(texture2D(pic,q*.62).rgb/mean,vec3(.3,.6,.1)),dot(texture2D(pic,q.yx*.23+.3).rgb/mean,vec3(.3,.6,.1)),.35);vec3 gn_=texture2D(lean,q*.62).xyz;':'float grain=1.;vec3 gn_=vec3(.5,.5,1.);'}
+   // The photograph is laid larger the farther away the ground is, each size running into the next: so grass has a grain at every
+   // distance and never turns into a smooth sheet.
+   ${pic?`vec3 y_=vec3(.3,.6,.1)/vec3(.1376,.2424,.0239);vec2 qx=dFdx(q),qy=dFdy(q);float k_=max(0.,log2(length(vViewPosition)/7.)),k0=floor(k_),kf=smoothstep(.2,.8,k_-k0),s0=.62*exp2(-k0),s1=s0*.5;
+   float grain=mix(mix(dot(textureGrad(pic,q*s0,qx*s0,qy*s0).rgb,y_),dot(textureGrad(pic,q*s1,qx*s1,qy*s1).rgb,y_),kf),dot(texture2D(pic,q.yx*.071+.3).rgb,y_),.30);
+   vec3 gn_=mix(textureGrad(lean,q*s0,qx*s0,qy*s0).xyz,textureGrad(lean,q*s1,qx*s1,qy*s1).xyz,kf);`:'float grain=1.;vec3 gn_=vec3(.5,.5,1.);'}
    float big=gn(q*.021+7.)*.5+gn(q*.083)*.3+gn(q*.31)*.2,tuft=gn(q*1.9)*.55+gn(q*4.7)*.45;
-   vec3 c=vec3(.60,.62,.66)*mix(lawn_,field_,clamp(${wild.toFixed(2)}+.45*(big-.5)+.1*steep,0.,1.))*(.55+.45*grain)*(.78+.44*big);
+   vec3 c=vec3(.60,.62,.66)*${shade.toFixed(3)}*mix(lawn_,field_,clamp(${wild.toFixed(2)}+.45*(big-.5)+.1*steep,0.,1.))*(.30+.70*grain)*(.70+.60*big);
+   // Blades that have dried stand among the green, thicker where the ground is poor.
+   float dry_=smoothstep(1.25,1.9,grain+.9*(gn(q*.9+11.)-.5)+.5*(big-.5));c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(1.62,1.34,.72),.55*dry_);
    ${mown?`c*=1.+(1.-steep)*(step(.5,fract(at3.x/${(2*mown).toFixed(2)}))*.11-.055);`:''}
    c*=mix(1.,.5+.66*tuft,steep*.85);
    float worn=smoothstep(.66,.9,gn(q*.37+3.)+.25*steep+.12*(tuft-.5));c=mix(c,bare_*(.7+.5*tuft),worn*.3);
-   diffuseColor.rgb=c;tilt_=(gn_.xy*2.-1.)*(1.-away*.8)*(.7+.8*steep);deep_=mix(1.,.72+.28*tuft,steep);}`)
+   diffuseColor.rgb=c;tilt_=(gn_.xy*2.-1.)*(1.-away*.45)*(.7+.8*steep);deep_=mix(1.,.72+.28*tuft,steep);}`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(tilt_.x,0.,-tilt_.y));')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.4;material.specularF90=.12;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=deep_;')
  }
- m.customProgramCacheKey=()=>'turfed'+wild+mown+!!pic;return m
+ m.customProgramCacheKey=()=>'turfed'+wild+mown+shade+!!pic;return m
 }
 // A grid lifted by h. Corners may be pinched by warp to follow a curved rail.
 export function mound(root:T.Object3D,m:T.Material,o:{x0:number,x1:number,z0:number,z1:number,nx:number,nz:number,h:(x:number,z:number)=>number,name?:string}){

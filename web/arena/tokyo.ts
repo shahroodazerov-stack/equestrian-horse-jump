@@ -1,6 +1,7 @@
 // Tokyo: the equestrian park Baji Koen in Setagaya as it stood in the summer of 2021, when the championships were ridden there at
 // night under eight masts. Every measure comes from photos and an aerial picture of that June (arenas/real/tokyo/venue.md).
 import {glazing} from '../glazing'
+import {atWork} from './real/at-work'
 import type {Built,Stage} from './real/stage'
 import {masts} from './real/masts'
 import {foldedSeats,Tiers,type Place} from './real/tiers'
@@ -26,7 +27,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  masts(root,lampPosts.map(([x,z],i)=>({x,z,h:33.5,plain:true,foot:1.15,neck:.8,colour:0x9b9ea1,lamps:{cols:9,rows:5},aim:[0,8],dead:Array.from({length:45},(_,k)=>k).filter(k=>(k*7+i*5)%9<4),rod:3.4})),{lit:night||s.evening,low,level:night?1:.22})
  foldedSeats(root,seats,low);cloth.print.into(root,'Cloth of the stands')
  const mid=(plan:'east'|'west')=>plan==='east'?{x:41.5+34.5-.42,y:24.6,z:7.95,yaw:-PI/2,w:22.1,h:7}:{x:-41.5-39.5+.42,y:25.8,z:.5,yaw:PI/2,w:22.8,h:7.4}
- return {screens:[mid('east'),mid('west')]}
+ return {screens:[mid('east'),mid('west')],things:atWork(s)}
 }
 // Setagaya round the park: flats of six to twelve floors with a balcony along every one, tiled in beige, grey and brown, under
 // flat roofs, and small houses of two floors with dark slates between them.

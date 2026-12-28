@@ -3,6 +3,7 @@
 // road full of lorries. Every measure comes from photographs and an aerial picture (arenas/real/sydney/venue.md).
 import {group} from '../mesh'
 import type {Setting} from './places'
+import {atWork} from './real/at-work'
 import type {Built,Stage} from './real/stage'
 import {grounds,wallHead} from './sydney-bank'
 import {Signs} from './sydney-signs'
@@ -16,7 +17,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  for(const [x0,z0,x1,z1,k] of hung){const l=Math.hypot(x1-x0,z1-z0),n=[-(z1-z0)/l,(x1-x0)/l];q.hang((t,y)=>[x0+(x1-x0)*t+n[0]*.09,wallHead-.05+y,z0+(z1-z0)*t+n[1]*.09],1.02,k,s.low)}
  stand(s,q);yield
  const {screen,things}=yard(s,q);q.print.into(group(s.sc),'Cloths');yield
- return {screens:[screen],things}
+ return {screens:[screen],things:[...things,...atWork(s)]}
 }
 // Brick houses under tiles and long sheds of sheet along the road to the south, as Western Sydney builds them.
 const render=2,brick=0,sheet=6,clay=7

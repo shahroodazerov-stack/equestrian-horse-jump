@@ -66,7 +66,7 @@ export const soil:Record<string,number[]>={
  chantilly:[218,183,136],
  shanghai:[222,197,167],
  rio:[239,207,166],
- sydney:[214,180,152],
+ sydney:[223,184,152],
  miami:[250,230,210],
  mexico:[227,180,148],
  alula:[214,203,182]
@@ -78,7 +78,7 @@ export const soil:Record<string,number[]>={
 export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,shade?:readonly [number,number,number]}
 const lies:Record<string,Lie>={
  bercy:{loose:.62,crumbs:.7},palexpo:{loose:.55,crumbs:.6},doha:{loose:.62,crumbs:.4},london:{loose:1,crumbs:.15},stockholm:{loose:.6,crumbs:.35},
- shanghai:{comb:.8,loose:.70,crumbs:.5,shade:[1.02,1,.97]},tokyo:{comb:.5,loose:.8,crumbs:.35,shade:[1.04,1,.94]},sydney:{comb:.6,loose:.9,crumbs:.4},alula:{comb:.12,loose:1,crumbs:.12}
+ shanghai:{comb:.8,loose:.70,crumbs:.5,shade:[1.02,1,.97]},tokyo:{comb:.5,loose:.8,crumbs:.35,shade:[1.04,1,.94]},sydney:{comb:.22,loose:.55,crumbs:.2},alula:{comb:.12,loose:1,crumbs:.12}
 }
 const usual={loose:.8,crumbs:.3,damp:.3,comb:0,shade:[1.10,1.01,.83] as readonly [number,number,number]}
 // The surveyed colour of a place keeps its lightness and most of its hue. Seen

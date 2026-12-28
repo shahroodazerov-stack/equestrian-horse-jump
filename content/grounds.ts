@@ -1,3 +1,4 @@
+import type {Crew} from './circuit'
 import survey from './grounds.json'
 
 // A show ground set out from a survey. Sides run ahead, left, behind and
@@ -7,7 +8,7 @@ export type Ground={place:string,like:number,region:string,sides:Side[],sky:numb
 export type Survey={lat:number,lon:number,bearing:number,sun:number[]}
 export const surveyed=(place:string)=>(survey as unknown as Record<string,Survey>)[place]
 const open={open:true}
-type Entry=Ground&{city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean}
+type Entry=Ground&{crew?:Crew,city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean}
 export const grounds:Entry[]=[
  {city:'Hickstead',name:'The International Arena',scene:'survey',place:'hickstead',screen:{x:-34.5,y:-.35,z:-69},like:3,region:'weald',flag:'gb',sky:1,murk:2.0,sides:[open,{roof:'canopy'},{},open],
   seat:0x24456b,trim:0x173a63,gold:0xe3c26b,light:'Sussex summer',sand:false},
@@ -37,13 +38,13 @@ export const grounds:Entry[]=[
   seat:0xefe9dc,trim:0x0f5c46,gold:0xe6b651,light:'High altitude sun',sand:true},
  {city:'Rio de Janeiro',name:'Lagoa',scene:'survey',place:'rio',footing:[223,202,166],like:6,region:'guanabara',flag:'br',sky:14,murk:2.2,sides:[open,{roof:'canopy'},{},open],
   seat:0xf1eee4,trim:0x136b4c,gold:0xf2c94b,light:'Tropical afternoon',sand:true},
- {city:'Shanghai',name:'Expo Culture Park',scene:'survey',place:'shanghai',real:true,footing:[214,186,148],like:7,region:'huangpu',flag:'cn',sky:14,murk:2.6,sides:[{},{},{},{}],
+ {city:'Shanghai',name:'Expo Culture Park',scene:'survey',place:'shanghai',real:true,crew:{top:0x1a1b1e,legs:0x1c1d21,cap:[0x17181b,0x17181b],caps:.35,passes:.8},footing:[214,186,148],like:7,region:'huangpu',flag:'cn',sky:14,murk:2.6,sides:[{},{},{},{}],
   seat:0xa3abb2,trim:0x1c2f66,gold:0xc4603a,light:'May haze',sand:true},
- {city:'Tokyo',name:'Baji Koen',scene:'survey',place:'tokyo',real:true,footing:[214,206,193],like:8,region:'setagaya',flag:'jp',sky:2,murk:2.2,sides:[open,open,{},open],
+ {city:'Tokyo',name:'Baji Koen',scene:'survey',place:'tokyo',real:true,crew:{top:0x2f7fbe,legs:0x55585e,cap:[0xdcd6c8,0xdcd6c8],caps:.75,passes:.95},footing:[214,206,193],like:8,region:'setagaya',flag:'jp',sky:2,murk:2.2,sides:[open,open,{},open],
   seat:0x2b3856,trim:0x4b2183,gold:0xa62a8c,light:'Winter blue',sand:true},
- {city:'Sydney',name:'Horsley Park',scene:'survey',place:'sydney',real:true,footing:[214,190,158],like:2,region:'cumberland',flag:'au',sky:26,murk:.8,sides:[open,open,open,{}],
+ {city:'Sydney',name:'Horsley Park',scene:'survey',place:'sydney',real:true,crew:{top:0x22355c,legs:0xb9a27c,cap:[0xcdbb94,0xcdbb94],caps:.7,passes:.4},footing:[214,190,158],like:2,region:'cumberland',flag:'au',sky:26,murk:.8,sides:[open,open,open,{}],
   seat:0xb6bfc6,trim:0x33383c,gold:0x6fb3d0,light:'Spring afternoon',sand:true},
- {city:'AlUla',name:'AlFursan Equestrian Village',scene:'survey',place:'alula',real:true,footing:[205,196,182],like:7,region:'hejaz',flag:'sa',sky:9,murk:0.7,sides:[{},{},{},{}],
+ {city:'AlUla',name:'AlFursan Equestrian Village',scene:'survey',place:'alula',real:true,crew:{top:0x202226,legs:0xb7a07a,cap:[0x202226,0x202226],caps:.6,passes:.75},footing:[205,196,182],like:7,region:'hejaz',flag:'sa',sky:9,murk:0.7,sides:[{},{},{},{}],
   seat:0xe9e4d8,trim:0x5e2a2c,gold:0xc9a063,light:'January afternoon',sand:true},
  {city:'Saint-Tropez',name:'Pampelonne Beach',scene:'survey',place:'ramatuelle',screen:{x:-51,y:-.2,z:-66.8},footing:[233,209,169],like:6,region:'maures',flag:'fr',sky:19,murk:1.2,sides:[open,{roof:'canvas'},{},open],
   seat:0xf4efe4,trim:0x1c6e9e,gold:0xf0c672,light:'Riviera morning',sand:true},

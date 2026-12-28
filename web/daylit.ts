@@ -55,6 +55,8 @@ export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,r
  // Ribs and glass bars, 35 metres up.
  if(!low&&stops[c.circuit?.site??0].scene==='glass'){const s=distant.light.shadow;s.radius=highFrom+.17*s.mapSize.x/(s.camera.right-s.camera.left)}
  const air=horizonColour(p,rig.sky)
+ // The sun is down: what hangs over the land is as dark as the land.
+ if(rig.dusk)air.multiplyScalar(.40)
  sc.userData.exposure=rig.exposure
  // Beams between trees and stands need a low sun and moist air. Without both there are none.
  if(rig.disc&&rig.sun>2&&axis.y<.42&&rig.haze>.0004)sc.userData.shafts={sun:axis,key:new T.Vector3(...rig.tint).multiplyScalar(rig.sun*(.006+.012*Math.max(0,1-axis.y*1.6))*Math.min(1.5,.55+rig.haze*320))}
@@ -62,7 +64,7 @@ export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,r
  sc.userData.ambient=rig.sky/Math.PI
  // Unlit scenery stores its colour under a white of one.
  sc.userData.white=total/Math.PI
- return {sun,distant,fog:new T.FogExp2(air,xc||dress?rig.haze:veiled(rig.haze))}
+ return {sun,distant,fog:new T.FogExp2(air,rig.dusk?8+rig.haze:xc||dress?rig.haze:veiled(rig.haze))}
 }
 export function exposeUnlit(sc:T.Scene){
  const white=sc.userData.white as number|undefined
