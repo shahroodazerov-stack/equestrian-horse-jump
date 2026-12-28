@@ -260,19 +260,24 @@ def macrocarpa(k):
 
 
 def norfolk(k):
-    """Araucaria heterophylla: a mast with a wheel of six branches every yard, each branch a green rope that dips and lifts its end."""
+    """Araucaria heterophylla: a mast with a wheel of six branches every yard. Each branch is a flat fan, broadest past its middle, whose side
+    shoots stand off like the teeth of a comb; from below the wheels lie over each other like shelves and hide the mast."""
     r = rng(160 + k); t = Tree(); s = Scan('fir_sapling'); H = [17., 14.][k]; few = [thinned(s[q], .45) for q in 'abc']; wood = Scan('pine_sapling_small')['a'][0]['tex']
-    t.limb(curve([0, -.3, 0], [.12, H * .985, .05], [.05, 0, .06], 18), np.linspace(.30, .025, 18), wood, 11, 2.2); y = 2.3 - .6 * k; j = 0
-    while y < H * .97:
-        q = y / H; L = 3.35 * (1 - q) ** .82 + .22; n = 6 if q < .8 else 5; spin = r.random() * 6.28
+    t.limb(curve([0, -.3, 0], [.12, H * .985, .05], [.05, 0, .06], 18), np.linspace(.30, .025, 18), wood, 11, 2.2); y = 1.7 - .5 * k
+    while y < H * .975:
+        q = y / H; L = 3.5 * (1 - q) ** .74 * min(1, .72 + q * 1.6) + .26; n = 6 if q < .85 else 5; spin = r.random() * 6.28
         for i in range(n):
-            if r.random() < .06: continue
-            a = spin + i * 6.283 / n + r.normal() * .10; l = L * (.86 + .24 * r.random()); rise = .10 + .30 * q; at = lambda e: np.array([np.cos(a) * l * e, y + l * (rise * e - .22 * np.sin(np.pi * min(1, e * .9)) + .14 * e ** 4), np.sin(a) * l * e])
-            t.limb([at(e) for e in np.linspace(0, .96, 7)], np.linspace(.050 * (1 - .6 * q), .012, 7), wood, 5, 1.); m = max(4, int(l / .105))
+            if r.random() < .04: continue
+            a = spin + i * 6.283 / n + r.normal() * .09; l = L * (.88 + .22 * r.random()); rise = .08 + .34 * q; side = np.array([-np.sin(a), 0, np.cos(a)])
+            at = lambda e: np.array([np.cos(a) * l * e, y + l * (rise * e - .20 * np.sin(np.pi * min(1, e * .9)) + .15 * e ** 4), np.sin(a) * l * e])
+            t.limb([at(e) for e in np.linspace(0, .97, 7)], np.linspace(.050 * (1 - .6 * q), .012, 7), wood, 5, 1.); m = max(4, int(l / .135)); lit = .84 + .30 * r.random()
             for u in range(m):
-                e = .16 + .84 * (u + .5) / m; size = (.50 + .14 * r.random()) * (1.1 - .35 * e)
-                t.add(few[u % 3], at(e) - np.array([0, .06, 0]), size, turn(np.pi / 2 - a, 0, 0) @ turn((r.random() - .5) * 1.2, 0, 0) @ turn(0, 1.02 + .25 * r.random(), 0) @ turn(r.random() * 6.28), np.array([.66, .86, .46]) * (.80 + .40 * r.random()), wood=False, squash=(.70, 1., .70))
-        y += (.98 - .55 * q) * (.92 + .16 * r.random()); j += 1
+                e = .13 + .87 * (u + .5) / m; broad = (.16 + .40 * np.sin(np.pi * min(1, .12 + .86 * e)) ** .8) * min(1, l / 2.2)
+                for w in (-1, 0, 1):                                      # the shoot on the branch and one to either side, a little lower at its tip
+                    if w and broad < .12: continue
+                    size = (.52 + .12 * r.random()) * (1.05 - .30 * e) * (1. if w == 0 else .92); way = a + w * (.95 + .20 * r.random())
+                    t.add(few[(u + w) % 3], at(e) + side * w * broad * .42 - np.array([0, .05 + .05 * abs(w), 0]), size, turn(np.pi / 2 - way, 0, 0) @ turn(0, 1.20 + .22 * r.random(), 0) @ turn(r.random() * 6.28), np.array([.62, .84, .44]) * lit * (.82 + .36 * r.random()), wood=False, squash=(.72, 1., .62))
+        y += (.92 - .50 * q) * (.92 + .16 * r.random())
     return t
 
 

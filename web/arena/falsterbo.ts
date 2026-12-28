@@ -256,13 +256,20 @@ function* whole(s:Stage){
 }
 // ---------------------------------------------------------------- what grows
 function growth():Plant[]{
- const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,18]),put=(kind:Plant['kind'],x:number,z:number,h:number,i:number,wide=.72)=>out.push({kind,x,y:0,z,w:h*(wide+.12*(r(i,1)-.5)),h,yaw:r(i,2)*6.3,tint:.82+.26*r(i,3)})
- ;[[-38,-94,12.5],[-68,-90,11],[-100,-68,12],[44.6,62.5,7.6],[54,61,8.2],[70,58,9.4],[94,30,8.8],[90,-94,12.6],[63,-104,10],[-86,-98,11],[-104,20,9],[-92,52,8]].forEach(([x,z,h],i)=>put(i%4===1?'pine':'olive',x,z,h,i))
- // The wood begins behind the ring where they warm up: birch and alder in front, pines over them.
- for(let i=0;i<64;i++){const x=-150+4.7*i+3*r(i,4),h=14+7*r(i,5);put(i%5===2?'pine':'olive',x,132+20*r(i,6)+(x>0?8:0)+(x<-90?-34:0),h,i+20,i%5===2?.5:.66)}
- for(let i=0;i<26;i++)put(i%3?'olive':'pine',-124-14*r(i,7),-70+7.4*i,11+5*r(i,8),i+90,.62)
- // Birches over the road in the south, behind the last row.
- for(let i=0;i<30;i++)put(i%4===3?'pine':'olive',-64+4.6*i+2*r(i,9),-108-12*r(i,10),13.5+6.5*r(i,11),i+120,.62)
+ const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,18]),put=(kind:Plant['kind'],x:number,z:number,h:number,i:number,wide=.72,name?:string)=>out.push({kind,name,x,y:0,z,w:h*(wide+.12*(r(i,1)-.5)),h,yaw:r(i,2)*6.3,tint:.82+.26*r(i,3)})
+ ;[[-38,-94,12.5],[-68,-90,11],[-100,-68,12],[44.6,62.5,7.6],[54,61,8.2],[70,58,9.4],[94,30,8.8],[90,-94,12.6],[63,-104,10],[-86,-98,11],[-104,20,9],[-92,52,8]].forEach(([x,z,h],i)=>put(i%4===1?'pine':'olive',x,z,h,i,i%4===1?.74:.70))
+ // The heath ends at a wood that nobody thins: a closed wall behind the rings of sand, hazel and young birch at its foot, high birches and
+ // oaks behind them, and Scots pines that look over all of it.
+ const wall=(x0:number,x1:number,z:number,way:number,by:number)=>{
+  const row=(gap:number,seed:number,put_:(x:number,i:number)=>void)=>{for(let i=0,x=x0;x<x1;i++,x+=gap*(.7+.6*r(i,seed)))put_(x,i)}
+  row(3.6,by+1,(x,i)=>put('scrub',x,z-way*(1.5-2.4*r(i,by+2)),2.6+2.6*r(i,by+3),i+by,1.25,i%3?'hazel0':'hazel1'))
+  row(4.4,by+4,(x,i)=>put('olive',x,z+way*(2+5*r(i,by+5)),9.5+5.5*r(i,by+6),i+by+200,.62,i%4?'birch1+':'birch2+'))
+  row(5.2,by+7,(x,i)=>put('olive',x,z+way*(10+7*r(i,by+8)),15+5*r(i,by+9),i+by+400,i%5<2?.80:.60,['oak1+','birch2+','birch1+','oak2+','birch1+'][i%5]))
+  row(8.4,by+10,(x,i)=>put('pine',x,z+way*(20+9*r(i,by+11)),18+4.5*r(i,by+12),i+by+600,.70,'pine'+[3,2,4][i%3]))}
+ wall(-172,122,172,1,20);wall(-78,96,-138,-1,60)
+ // Beyond the fields where they park, and beyond the lawns behind the guests, other pieces of the same wood.
+ for(let i=0;i<30;i++)put(i%4===2?'pine':'olive',-152-34*r(i,7),-128+2.9*i,13+6*r(i,8),i+990,.66);for(let i=0;i<26;i++)put(i%3?'olive':'pine',-232-10*r(i,14),-40+6.6*i,13+6*r(i,15),i+1030,.70)
+ for(let i=0;i<9;i++)put(i%3?'olive':'pine',148+60*r(i,16),-120+34*i+14*r(i,17),9+6*r(i,18),i+1070,.74)
  return out
 }
-export const falsterbo:Setting={fair:null,whole,land:{keep:(x,z)=>!(x>-108&&x<132&&z>-108&&z<100),plants:growth()}}
+export const falsterbo:Setting={fair:null,whole,land:{keep:(x,z)=>!(x>-108&&x<132&&z>-108&&z<100||x>-180&&x<130&&(z>164&&z<206||z<-132&&z>-172)),plants:growth()}}

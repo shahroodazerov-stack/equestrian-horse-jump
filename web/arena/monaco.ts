@@ -2,6 +2,7 @@
 // and the road under the boulevard. Measured in aerial pictures and in those the show took from the
 // air; docs/venues/monaco.md has the sizes. x runs from the water to the town, -z to the Rascasse.
 import type {Corner} from '../../content/small'
+import type {Plant} from '../groves'
 import {barrier,facing,leafy,lorry} from './real/bits'
 import {boats,moor,type Berth} from './real/boats'
 import {atFoot,bankWoods,palace,palaceLit,town} from './real/condamine'
@@ -55,7 +56,7 @@ function ground(k:Work,s:Stage){
 const spans=[[2.2,24.2],[33.4,56.2],[65.6,86.8],[94.2,111.6]] as const
 const onWall=(s:number):Corner=>{let l=s;for(let i=1;i<wall.length;i++){const [a,c]=[wall[i-1],wall[i]],d=hypot(c[0]-a[0],c[1]-a[1]);if(l<=d||i===wall.length-1){const t=max(0,Math.min(1,l/d));return [a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t]}l-=d}return wall[0]}
 function arcade(k:Work,s:Stage){
- const {b,low}=k,W=paint('render',0xb3b0aa),C=paint('render',0xc3c0b8),deep=2.6,all=wall.slice(1).reduce((t,q,i)=>t+hypot(q[0]-wall[i][0],q[1]-wall[i][1]),0),H=up-.02,step=low?2.6:1.15
+ const {b,low}=k,W=paint('precast',0xc2b69f),C=paint('precast',0xcbc0aa),deep=2.6,all=wall.slice(1).reduce((t,q,i)=>t+hypot(q[0]-wall[i][0],q[1]-wall[i][1]),0),H=up-.02,step=low?2.6:1.15
  const strip=(s0:number,s1:number)=>facing(b,onWall(s0),onWall(s1)),stain=(u:number,j:number)=>grey(.95+.05*lot([round(u*3),j,41])+.025*sin(u*.7+j))
  const cuts=[0,...spans.flat(),all]
  for(let c=0;c<cuts.length-1;c++){
@@ -73,17 +74,30 @@ function arcade(k:Work,s:Stage){
   }
   if(arch)for(const [u,e] of [[s0,1],[s1,-1]] as const){const {f,L}=e>0?strip(u,u+.6):strip(u-.6,u),x=e>0?0:L,h=y(u+e*.02),p=f.at(x,0,0),q=f.at(x,0,-deep),t=f.at(x,h,-deep),v=f.at(x,h,0);washed(b,grey(.58),()=>e>0?b.quad(W,p,q,t,v):b.quad(W,q,p,v,t))}
   // Joints of the plates on the solid pieces.
-  if(high&&!low)for(let u=s0+1.6;u<s1-1;u+=1.9){const {f}=strip(u,u+.4);f.box(paint('render',0x8e8b85),0,.018,.1,H+high-.04,.0,.024,'b')}
+  if(high&&!low)for(let u=s0+1.6;u<s1-1;u+=1.9){const {f}=strip(u,u+.4);f.box(paint('precast',0x8b8474),0,.018,.1,H+high-.04,.0,.006,'')}
   // What stands on it: three thin bars, brown.
   const line:P3[]=[];for(let j=0;j<=max(1,round((s1-s0)/3.2));j++){const u=s0+(s1-s0)*j/max(1,round((s1-s0)/3.2)),q=onWall(u);line.push([q[0]+.32,H+.15+high,q[1]])}
   handrail(k,line,high?.42:1.0,paint('steel',0x5b4f45),1.7,high?[1]:[1,.66,.33])
  }
 }
+// A parasol that is shut: a mast, and the cloth hangs down round it in folds, tied once.
+function shut({b,low}:Work,x:number,y:number,z:number,h:number,cloth:number){
+ const m=paint('canvas',cloth),n=low?6:10,ring=(r:number,v:number):P3[]=>Array.from({length:n},(_,i)=>{const a=2*PI*i/n,q=r*(i%2?1.12:.72);return [x+q*cos(a),y+v,z+q*sin(a)]}),rows=[ring(.03,h),ring(.075,h-.35),ring(.085,h*.60),ring(.13,h*.46),ring(.15,h*.34)]
+ b.pipe(paint('timber',0xb9a98a),[[x,y,z],[x,y+h+.10,z]],.026,low?4:6);b.slab(paint('concrete',0x8c8a84),x,y+.05,z,.55,.1,.55,'b')
+ for(let j=0;j<rows.length-1;j++)for(let i=0;i<n;i++){const e=(i+1)%n;b.quad(m,rows[j+1][i],rows[j+1][e],rows[j][e],rows[j][i])}
+}
+// What grows at the foot of the wall, in the boxes of the restaurants and between them: bamboo, privet that nobody cuts, a few high ones.
+const atWall=():Plant[]=>{
+ const out:Plant[]=[];for(let i=2;i<wall.length;i++){const [a,c]=[wall[i-1],wall[i]],L=hypot(c[0]-a[0],c[1]-a[1]),dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L
+  for(let u=.6;u<L;u+=1.15){const r=(n:number)=>lot([i,round(u*9),n]);if(r(71)<.42)continue;const o=3.75+.35*r(72),high=r(73)<.24,h=high?2.1+.7*r(74):.95+.6*r(74),x=a[0]+dx*u-dz*o,z=a[1]+dz*u+dx*o;out.push({kind:'scrub',name:high?'bamboo0':r(75)<.55?'hazel1':'briar0+',x,y:high?0:.28,z,h,w:h*(high?.42:.62+.2*r(76)),yaw:r(77)*6.3,tint:.50+.35*r(78)})}}
+ return out}
 // Restaurant terraces under the wall: planters, parasols, tables, and what climbs over the wall.
 function terraces(k:Work){
  const {b,low}=k
  for(const [i,n,o] of [[4,4,1.9],[5,3,2.0],[7,2,1.8],[2,2,1.8]] as const){const {f,L}=facing(b,wall[i-1],wall[i])
   for(let j=0;j<n;j++){const u=L*(j+.5)/n;parasol(k,...f.at(u,0,o),1.62,2.72,0xf3f2ec,i*9+j)}
+  // The second restaurant has black ones, and by the time of the Grand Prix half of them are shut again.
+  for(let j=0;j<=n;j++){if(lot([i,j,61])<.35)continue;const [x,y,z]=f.at(min(L-.3,max(.3,L*j/n+.5*(lot([i,j,62])-.5))),0,o+.9+.5*lot([i,j,63]));if(lot([i,j,64])<.28)parasol(k,x,y,z,1.45,2.6,0x24262a,i*31+j);else shut(k,x,y,z,2.75,lot([i,j,65])<.7?0x232528:0xe4e0d4)}
   dining(k,f,{u0:.6,u1:L-.4,o0:3.1,o1:.9,rows:1,w:1.1,gap:.9,full:.8,seed:i*17,stand:.05,cloth:0xe9e6de,sides:'fk'})
   // Boxes with green in front of it, not one of them full in the same way.
   for(let u=.3;u<L-1.2;u+=1.5){if(lot([i,u,1])<.2)continue;f.box(paint('timber',0x4d4a45),u,u+1.35,0,.5,3.5,3.92,'b');for(let e=0;e<(low?2:5);e++)leafy(b,f.at(u+.15+1.05*(e+.5)/(low?2:5),.5,3.72),.26+.14*lot([u,e,i]),.35+.5*lot([e,u,i]),[i,e,u],low)}}
@@ -305,5 +319,5 @@ function deckOver(k:Work){slabs(k.b,asphalt(),[...wall.map(([x,z])=>[x+4.6,z] as
 const poles=()=>{const list:{x:number,z:number,h:number,team:string}[]=[],put=(a:Corner,c:Corner,n:number,from:number)=>{for(let i=0;i<n;i++){const t=(i+.5)/n;list.push({x:a[0]+(c[0]-a[0])*t,z:a[1]+(c[1]-a[1])*t,h:8.2+.12*sin(i*4),team:row[(from+i)%row.length]})}};put([-7.3,58.4],[-14.2,34.4],14,0);put([-19.6,17.4],[-29.6,-6.6],5,14);return list}
 export const monaco:Setting={fair:null,whole,
  land:{shallow:0x12353a,town,built:atFoot,thickets:[{box:[50,-190,330,-34],gap:4.4,steep:.30,over:5}],keep:(x,z,h)=>!(h>0&&x>-40&&x<72&&z>-58&&z<134)&&!(x>-1&&x<72&&z>-34&&z<134),
-  plants:[...bankWoods(),...([[48,-20,9.6],[56,-3,10.4],[63,25,9.2],[65,49,10],[66,62,9.4],[67.5,75,10.2],[68.5,85,9],[69.5,95,9.8],[70,106,9.4],[70.5,118,10],[42,-61,9],[70,-61,10],[58,-44,9.4]] as const).map(([x,z,h],i)=>({kind:'pine' as const,name:i%3?'stone2':'stone3',x,y:up,z,h:h*1.06,w:h*(.78+.1*(i%2)),yaw:i*2.3,tint:.82+.05*(i%4)}))]}
+  plants:[...bankWoods(),...atWall(),...([[48,-20,9.6],[56,-3,10.4],[63,25,9.2],[65,49,10],[66,62,9.4],[67.5,75,10.2],[68.5,85,9],[69.5,95,9.8],[70,106,9.4],[70.5,118,10],[42,-61,9],[70,-61,10],[58,-44,9.4]] as const).map(([x,z,h],i)=>({kind:'pine' as const,name:i%3?'stone2':'stone3',x,y:up,z,h:h*1.06,w:h*(.78+.1*(i%2)),yaw:i*2.3,tint:.82+.05*(i%4)}))]}
 }

@@ -29,6 +29,8 @@ const regions:Record<string,Record<Species,string[]>>={
  estuary:{palm:[],olive:['oak2+','macro0','oak1+','olive1','macro1'],pine:['grove0','grove2','macro2','grove1'],cypress:['cypress0','macro2','cypress1'],scrub:['bush1','bush0','bush2']},
  // An estate between Vejer and the marsh: stone pines over cork oaks and wild olives.
  dehesa:{palm:[],olive:['oak2+','olive1','oak1+','olive0'],pine:['grove0','grove2','grove1'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']},
+ // The heath of Skanör: birch, oak and Scots pine, hazel under them.
+ ljung:{palm:[],olive:['birch1+','oak2+','birch2+','oak1+','birch2+'],pine:['pine3','pine2','pine4'],cypress:['pine2'],scrub:['hazel0','hazel1','bush0']},
  // The gardens above Barcelona: holm oaks and planes, stone pines, cypresses.
  collserola:{palm:[],olive:['oak1+','oak2+','maple1+','olive1'],pine:['grove1','grove0','grove2'],cypress:['cypress0','cypress1'],scrub:['bush1','bush0','bush2']},
  // The terraces of Monaco.
@@ -62,7 +64,7 @@ export function palette(site:number|string,field:boolean){
 // a maple or an oak in autumn.
 const plain=(n:string)=>n.replace(/[+!]$/,'')
 // What a setting asks for by name (Plant.name) and no species of its country stands for.
-const besides:Record<string,string[]>={pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
+const besides:Record<string,string[]>={ljung:['pine2','pine3','pine4','hazel0','hazel1'],pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
 export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|grove)/.test(n)))]
 
 // Large crowns never come from a small, ancient olive.

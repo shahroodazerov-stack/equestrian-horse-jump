@@ -200,6 +200,9 @@ function behind(k:Work){
  // Boxes for the horses under blue-green cloth, ten rows beside the road behind the trees.
  const T=paint('canvas',0x3f7f84),W=paint('canvas',0xe6e6e0),f=new Face(b,78,0,-46,-.42);for(let i=0;i<4;i++)for(let j=0;j<3;j++){if(i===3&&j===2)continue;const u=-14+i*8.2,o=26-j*25;f.box(W,u-2.7,u+2.7,0,2.5,o-22,o,'bt');for(const e of [-1,1])b.quad(T,...(e>0?[f.at(u+2.8,2.5,o),f.at(u+2.8,2.5,o-22),f.at(u,3.5,o-22),f.at(u,3.5,o)]:[f.at(u-2.8,2.5,o-22),f.at(u-2.8,2.5,o),f.at(u,3.5,o),f.at(u,3.5,o-22)]) as [P3,P3,P3,P3])}
  lorry(k,-57.6,0,16.5,0,0xeceae4,0x2c3f63);lorry(k,-57.2,0,36.5,.02,0xdfe1df,0x243a66);lorry(k,-69.6,0,-7,PI,0xeeece6,0x9b2f2c)
+ // The lamps of the avenue behind the steps: a slim mast that parts into two bows, some with one. From the ring one sees the bows over the last row.
+ const post=paint('steel',0xb4b9ba),head=paint('steel',0xd9dcda);for(let i=0;i<7;i++){const x=-57.4-.4*lot([i,1,52]),z=-26+12.6*i+1.4*lot([i,2,52]),h=9.4+.5*lot([i,3,52]),yaw=.10*(lot([i,4,52])-.5);b.pipe(post,[[x,0,z],[x,h-1.5,z]],.055,low?4:7)
+  for(const e of i%3===1?[1]:[-1,1]){const at=(t:number):P3=>[x+.4*yaw*t,h-1.5+1.5*Math.sin(t*1.9)/Math.sin(1.35),z+e*(2.3*t*t+.25*t)],n=low?3:7;b.pipe(post,Array.from({length:n+1},(_,j)=>at(.86*j/n)),.034,low?3:5);const q=at(.90);b.slab(head,q[0],q[1]+.01,q[2]+e*.18,.20,.10,.62,'')}}
  for(let i=0;i<(low?10:46);i++){const r=(j:number)=>lot([i,j,51]);k.person(-64+8.6*r(1),.03,-26+88*r(2),false,r(3)<.5?0:PI)}
 }
 const marks=(s:Stage):Panel[]=>{
