@@ -12,7 +12,10 @@ It needs CMake, Ninja and Clang, for the web Emscripten 4.0.15 (`../emsdk`), for
 
 | Folder | What is in it |
 | --- | --- |
+| `stage/` | What moves around the ring and is not the pair: waving flags, prints in the sand, the light around the rider |
 | `bridge/` | What script needs of every module: memory, profiler, report |
+| `world/` | Entities and their components, in blocks by kind |
+| `frame/` | Fixed steps, who may work at the same time, snapshots, going back, the journal of a ride |
 | `core/` | Numbers, vectors, four at once, memory, lists, jobs, profiler, reading and writing of state, tests |
 
 **A new module** is a folder with a `module.cmake`: `eq_module(physics DEPENDS core)`. Its `*.cpp` and `src/*.cpp` become the library, `tests/*.cpp` its tests, each file in `bench/` and `tools/` a program, and `web/*.cpp` goes into `engine.wasm`.
@@ -22,6 +25,10 @@ It needs CMake, Ninja and Clang, for the web Emscripten 4.0.15 (`../emsdk`), for
 `bash tools/compile-engine.sh` writes `public/engine.wasm`, one file with every module. After a merge it belongs to one side only: build it again (`node tools/built.mjs` says when). `web/engine/engine.ts` loads it with the first page. A module puts the functions for script into `<module>/web/*.cpp` with `EQ_EXPORT` and adds them in a file of its own beside the loader:
 
     declare module './engine'{interface Exports{eq_tail_step(tail:number,dt:number):void}}
+
+The engine comes twice. `public/engine.wasm` runs on one core in every browser. `public/engine-threads.js` with its `.wasm` works on up to six more. It is taken where the page may share memory between threads: in the desktop program (`alone` in `desktop/files.mjs`), and wherever the server sends the two headers that `vite.config` names. `bash tools/compile-engine.sh` builds both. `?engine=1` keeps everything on one core.
+
+What takes more than a tenth of a millisecond should not hold up script. A function of a module takes an `Errand` as its last argument, begins the work with `errand->begin([=]{ ... })` and returns. In script: `const errand=e.errand()`, `x.eq_wave(..., errand.at);errand.begun()`, and `errand.end()` before anybody reads what comes out. `lend(attribute,block,from,count,errand)` gives an attribute of three.js the numbers in a block and waits for them only when the picture is sent to the graphics card. `web/engine/stage.ts` with the flags is the shortest example. On one core the work is done when it is begun, and nothing else changes.
 
 Memory that both sides use is a `Block`: `const b=engine()!.alloc(4096,'anim'); b.f32[0]=1`. Ask for `b.f32` each time, because the array dies when the memory grows. `?engine=off` in the address keeps the older ways, so `engine()` may be nothing, and whoever calls it needs the older way as well until that is taken out.
 
