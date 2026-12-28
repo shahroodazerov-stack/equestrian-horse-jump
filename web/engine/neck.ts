@@ -1,0 +1,85 @@
+// Script's side of engine/anim/neck.h: the neck of a horse, and the reins and their loose end that lie on it.
+import type {BufferAttribute,BufferGeometry,Object3D,Quaternion,SkinnedMesh,Vector3} from 'three'
+import {engine,type Engine,type Exports,type Looks} from './engine'
+interface Necks{
+ neck_make(spots:number,bones:number):number
+ neck_free(n:number):void
+ neck_part(n:number,part:number):number
+ neck_bones(n:number):void
+ neck_fit(n:number):void
+ neck_crest(n:number):void
+ neck_middle(n:number):number
+ neck_out(n:number,x:number,y:number,side:number,free:number,widest:number):number
+ neck_seen(n:number,x:number,y:number,side:number,free:number):number
+ rein_make(neck:number,side:number):number
+ rein_free(r:number):void
+ rein_part(r:number,part:number):number
+ rein_lay(r:number):void
+ rein_high(r:number):number
+ bight_make(neck:number,rings:number,hair:number):number
+ bight_free(b:number):void
+ bight_part(b:number,part:number):number
+ bight_lay(b:number):void
+}
+type Floats=Float32Array<ArrayBuffer>
+export type Spot={bind:Vector3,bones:readonly number[],weights:readonly number[]}
+const row=({bind:{x,y,z},bones,weights}:Spot)=>[x,y,z,...[0,1,2,3].map(k=>bones[k]??0),...[0,1,2,3].map(k=>weights[k]??0)]
+export class EngineNeck implements Looks{
+ readonly x:Exports&Necks
+ private inn!:Floats;private lens!:Floats
+ constructor(readonly e:Engine,readonly n:number,private horse:SkinnedMesh){this.x=e.x as Exports&Necks}
+ look(){const at=(i:number,n:number)=>this.e.f32(this.x.neck_part(this.n,i),n) as Floats;this.inn=at(2,16*this.horse.skeleton.bones.length);this.lens=at(3,3)}
+ spots(list:readonly Spot[]){this.e.f32(this.x.neck_part(this.n,0),11*list.length).set(list.flatMap(row))}
+ // The grid over the top line, once: 18 rows of 11.
+ crest(list:readonly Spot[]){this.e.f32(this.x.neck_part(this.n,1),11*list.length).set(list.flatMap(row))}
+ private bones(){this.horse.skeleton.bones.forEach((b:Object3D,i)=>this.inn.set(b.matrix.elements,16*i));this.x.neck_bones(this.n)}
+ fit(){this.bones();this.x.neck_fit(this.n)}
+ fitCrest(){this.bones();this.x.neck_crest(this.n)}
+ // How far to the side the neck stands.
+ middle(){return this.x.neck_middle(this.n)}
+ eyes(at:ArrayLike<number>){this.lens.set(at)}
+ out(x:number,y:number,side:number,free:number,widest=false){return this.x.neck_out(this.n,x,y,side,free,+widest)}
+ seen(x:number,y:number,side:number,free:number){return this.x.neck_seen(this.n,x,y,side,free)}
+}
+export function engineNeck(horse:SkinnedMesh,spots:readonly Spot[]){
+ const e=engine();if(!e)return
+ const n=e.run(x=>(x as Exports&Necks).neck_make(spots.length,horse.skeleton.bones.length)),o=e.keep(new EngineNeck(e,n,horse),x=>(x as Exports&Necks).neck_free(n))
+ o.spots(spots);return o
+}
+// The attributes of a strap (web/horse/rein-strap.ts) over the memory of the engine. What is sewn and gripped stays as it is.
+const names=['position','normal','core','face','uv','color']
+const lend=(g:BufferGeometry,at:(i:number,n:number)=>Floats)=>names.forEach((name,i)=>{const a=g.getAttribute(name) as BufferAttribute;a.array=at(i,a.count*a.itemSize);a.needsUpdate=true})
+const moves=(g:BufferGeometry)=>{for(let i=0;i<5;i++)g.getAttribute(names[i]).needsUpdate=true}
+export type Hung={sag:number,bow:number,time:number,speed:number}
+export class EngineRein implements Looks{
+ private now!:Floats;private off!:Floats;private dyed=false;high=0
+ constructor(private neck:EngineNeck,private r:number,private g:BufferGeometry){}
+ look(){const {e,x}=this.neck,at=(i:number,n:number)=>e.f32(x.rein_part(this.r,i),n) as Floats;lend(this.g,at);this.now=at(6,16);this.off=at(7,21)}
+ // off: how far the neck pushes each place out, for whoever asks where the rein lies.
+ lay(bit:Vector3,hand:Vector3,{sag,bow,time,speed}:Hung,much:number,beat:number,eyes:boolean,poll:Vector3,off:Float64Array){
+  const {x}=this.neck,f=this.now;f[0]=bit.x;f[1]=bit.y;f[2]=bit.z;f[3]=hand.x;f[4]=hand.y;f[5]=hand.z;f[6]=sag;f[7]=bow;f[8]=Math.min(99,time);f[9]=speed;f[10]=much;f[11]=beat;f[12]=+eyes;f[13]=poll.x;f[14]=poll.y;f[15]=poll.z
+  x.rein_lay(this.r);this.high=x.rein_high(this.r);off.set(this.off);moves(this.g);if(!this.dyed){this.dyed=true;this.g.getAttribute('color').needsUpdate=true}
+ }
+}
+export function engineRein(neck:EngineNeck|undefined,side:number,g:BufferGeometry){
+ if(!neck)return
+ const r=neck.e.run(()=>neck.x.rein_make(neck.n,side));return neck.e.keep(new EngineRein(neck,r,g),x=>(x as Exports&Necks).rein_free(r))
+}
+type Hand={position:Vector3,quaternion:Quaternion}
+export class EngineBight implements Looks{
+ private now!:Floats;private at!:Floats;private dyed=false
+ constructor(private neck:EngineNeck,private b:number,private g:BufferGeometry,private rings:number){}
+ look(){const {e,x}=this.neck,at=(i:number,n:number)=>e.f32(x.bight_part(this.b,i),n) as Floats;lend(this.g,at);this.now=at(6,20);this.at=at(8,3*(this.rings+1))}
+ ends(list:readonly {over:Vector3,way:Vector3}[]){this.neck.e.f32(this.neck.x.bight_part(this.b,7),12).set(list.flatMap(({over,way})=>[...over.toArray(),...way.toArray()]))}
+ lay(hands:readonly Hand[],clock:number,close:number,swing:number,lean:number,joined:readonly number[]){
+  const f=this.now;hands.forEach(({position:p,quaternion:q},i)=>{p.toArray(f,3*i);q.toArray(f,6+4*i)})
+  f[14]=clock;f[15]=close;f[16]=swing;f[17]=lean;f[18]=joined[0];f[19]=joined[1]
+  this.neck.x.bight_lay(this.b);moves(this.g);if(!this.dyed){this.dyed=true;this.g.getAttribute('color').needsUpdate=true}
+ }
+ points(to:readonly Vector3[]){to.forEach((p,i)=>p.fromArray(this.at,3*i))}
+}
+export function engineBight(neck:EngineNeck|undefined,crest:readonly Spot[],rings:number,hair:number,ends:readonly {over:Vector3,way:Vector3}[],g:BufferGeometry){
+ if(!neck)return
+ neck.crest(crest)
+ const b=neck.e.run(()=>neck.x.bight_make(neck.n,rings,hair)),o=neck.e.keep(new EngineBight(neck,b,g,rings),x=>(x as Exports&Necks).bight_free(b));o.ends(ends);return o
+}
