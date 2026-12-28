@@ -4,7 +4,7 @@
   "wasm": "d6a48d71ab14c448"
  },
  "ride36": {
-  "from": "17e49f35faae8066",
+  "from": "d2a1337edfdf9911",
   "wasm": "b6004fbffde14557"
  },
  "world": {
@@ -12,7 +12,7 @@
   "wasm": "12e762c38239923a"
  },
  "engine": {
-  "from": "03f175132257cb81",
-  "wasm": "6b1cbbdb6d35ca80"
+  "from": "3c1c0de90de9af4d",
+  "wasm": "f383296188f95051"
  }
 }
