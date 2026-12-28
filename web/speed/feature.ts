@@ -12,6 +12,8 @@ import {app} from '../app/state'
 import {perform} from './drive'
 import {summary,type Cell} from './sums'
 import {autoStep} from '../view/auto'
+import {EngineTimes,engineIs} from './engine-times'
+import './live'
 import './speed.css'
 
 const seconds=9,warmUp=1.5,apart=3
@@ -50,11 +52,13 @@ async function ride(place:string,course:Course,quality:number,preset:string):Pro
  cell.width=gl.drawingBufferWidth;cell.height=gl.drawingBufferHeight
  // What one picture costs, over all its passes.
  const {info}=app.view.r,own=app.view.draw
+ const times=new EngineTimes();times.begin()
  info.autoReset=false
  app.view.draw=(...of)=>{
   info.reset();const at=performance.now()
   try{return own(...of)}finally{
    if(!app.view.card.apart)cell.cpu.push(performance.now()-at)
+   times.picture()
    cell.calls=Math.max(cell.calls,info.render.calls);cell.triangles=Math.max(cell.triangles,info.render.triangles)
   }
  }
@@ -81,7 +85,7 @@ async function ride(place:string,course:Course,quality:number,preset:string):Pro
     card.apart={targets:r as never,name:()=>{const t=r.getRenderTarget();return t?(t.texture.name?t.texture.name+' ':'')+t.width+' × '+t.height:'screen'}}
    }
   }
- }finally{app.view.draw=own;info.autoReset=true;card.apart=undefined}
+ }finally{app.view.draw=own;info.autoReset=true;card.apart=undefined;cell.engine=times.end()}
  const middle=(l:number[])=>[...l].sort((a,b)=>a-b)[l.length>>1]
  cell.steps=[...card.steps].filter(([,l])=>l.length>2).map(([k,l])=>[k,middle(l)]);card.forget()
  cell.textures=info.memory.textures;cell.geometries=info.memory.geometries
@@ -94,7 +98,7 @@ async function machine(){
  const empty:number[]=[];let last=await frame();for(let i=0;i<60;i++){const now=await frame();empty.push(now-last);last=now}
  return {game:version,gpu:app.view.gpu,auto:['Cinematic','Balanced','Performance'][autoStep()],software:app.view.software,threads:nav.hardwareConcurrency,memory:nav.deviceMemory??0,
   system:more?[nav.userAgentData!.platform,more.platformVersion,more.architecture].join(' '):nav.platform,browser:nav.userAgentData?.brands.map(b=>b.brand+' '+b.version).join(', ')??nav.userAgent,
-  window:innerWidth+' × '+innerHeight,ratio:devicePixelRatio,display:Math.round(1000/(empty.sort((a,b)=>a-b)[30]||1)),unlimited:new URLSearchParams(location.search).has('unlimited')}
+  window:innerWidth+' × '+innerHeight,ratio:devicePixelRatio,display:Math.round(1000/(empty.sort((a,b)=>a-b)[30]||1)),engine:engineIs(),unlimited:new URLSearchParams(location.search).has('unlimited')}
 }
 async function test(){
  box.id='speed';document.body.append(box)

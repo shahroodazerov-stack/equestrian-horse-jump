@@ -66,4 +66,20 @@ struct Room {
 };
 // rays: x y z and how much of the sphere, for the upper half. room and sky: 48 by 24, red green blue covered.
 void lightAround(const Room& r, Span<const f32> rays, Span<const f32> room, Span<const f32> sky, Span<f32> harmonics);
+
+// The wings of a fence that rock on their feet after a blow. They are part of
+// larger shapes, one for each paint, so every corner says which wing it is of.
+constexpr u8 kNoWing = 255;
+constexpr u32 kWings = 4; // left and right of the front, then of the back
+struct FenceShape {
+  f32 width, spread, top; // between the wings, the way of the horse, and how high they are
+};
+static_assert(sizeof(FenceShape) == 12);
+// Matrices are sixteen numbers, column by column. `to` leads from the shape to
+// the middle of the fence. One bit for each wing that has a corner here.
+u32 findWings(Span<const f32> positions, const f32 to[16], const FenceShape& fence, Span<u8> which);
+// Every corner of a wing whose bit is in `moving` goes by the matrix of its
+// wing, and the others are where they were built. Without `which` all corners
+// are of wing 0. `out` may be `built`.
+void turnWings(Span<const f32> built, Span<const u8> which, const f32 (*moves)[16], u32 moving, Span<f32> out);
 }  // namespace eq::stage
