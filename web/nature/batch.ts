@@ -13,6 +13,7 @@ export class Pieces{
  shape(forms:Form[],boxes:readonly T.Matrix4[]=[]){return this.shapes.push({forms,boxes})-1}
  put(shape:number,m:T.Matrix4,tone=new T.Color(1,1,1)){this.list.push({shape,m,tone})}
  get size(){return this.list.length}
+ // Once only: the shapes are in the batch then, and what chooses among them would keep the forms they were copied from.
  raise(root:T.Object3D,low:boolean){
   const {list,shapes}=this;if(!list.length)return undefined
   const used=[...new Set(list.map(p=>p.shape))],all=used.flatMap(i=>shapes[i].forms),o=new T.BatchedMesh(list.length,all.reduce((n,f)=>n+f.g.getAttribute('position').count,0),all.reduce((n,f)=>n+f.g.index!.count,0),this.mat)
@@ -28,7 +29,7 @@ export class Pieces{
     const on=k<ids.length;if(on!==p.on)o.setVisibleAt(p.id,p.on=on);if(on&&k!==p.k)o.setGeometryIdAt(p.id,ids[p.k=k])}
   }
   root.add(o)
-  const shade=list.flatMap(p=>made.get(p.shape)!.boxes.map(b=>p.m.clone().multiply(b)));if(!shade.length||low)return o
+  const shade=list.flatMap(p=>made.get(p.shape)!.boxes.map(b=>p.m.clone().multiply(b)));list.length=shapes.length=all.length=0;if(!shade.length||low)return o
   const c=new T.InstancedMesh(new T.BoxGeometry(1,1,1),this.mat,shade.length),n=shade.length;shade.forEach((m,i)=>c.setMatrixAt(i,m));c.name=this.name+' · shade';c.castShadow=true;c.frustumCulled=false;c.userData.castFar=true;c.onBeforeRender=()=>{c.count=0};shadowOnly(c);c.onBeforeShadow=()=>{c.count=n};root.add(c);return o
  }
 }
