@@ -71,7 +71,7 @@ export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,r
  sc.userData.ambient=rig.sky/Math.PI
  // Unlit scenery stores its colour under a white of one.
  sc.userData.white=total/Math.PI
- return {sun,distant,fog:new T.FogExp2(air,rig.dusk?8+rig.haze:xc||dress?rig.haze:veiled(rig.haze))}
+ return {sun,distant,fog:new T.FogExp2(air,rig.dusk?10+rig.haze:xc||dress?rig.haze:veiled(rig.haze))}
 }
 export function exposeUnlit(sc:T.Scene){
  const white=sc.userData.white as number|undefined

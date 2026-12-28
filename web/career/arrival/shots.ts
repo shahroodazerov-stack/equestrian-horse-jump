@@ -53,7 +53,7 @@ const views:Record<string,View[]>={
  bercy:[[[12.5,1.8,46],[-1,11,14],62],[[-19.5,8.6,48],[4,3.5,10],60],[[17.5,6.2,-9],[-6,5,40],58]],
  paris:[[[17.5,1.9,-37.5],[0,8.5,-52],62],[[-8,3.4,55],[2,26,-24],64],[[-17,15,56],[7,5,-15],56]],
  // The port and the wall of the boulevard from the first rail; along the quay with the masts; from the deck above the red stand down on the sand.
- monaco:[[[-14,3.4,20],[36,5,12],56],[[-6,2.4,26],[40,5,-8],62],[[34,9.5,38],[-12,0,4],50]],
+ monaco:[[[-11,3.4,19.5],[36,5,12],56],[[-6,2.4,26],[40,5,-8],62],[[34,9.5,38],[-12,0,4],50]],
  // From a seat behind the gate over the whole beach ring, then from the sand to the white sails.
  ramatuelle:[[[-12,8.1,58.4],[-1,2.5,-20],43],[[8,2.4,30],[-20,3,2],55],[[11,2.2,-30],[-9,3.5,24],52]],
  // The two long stands under their flags, the judges' house with the screens, and once from the top row.
