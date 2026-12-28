@@ -397,7 +397,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  if(!low)weave([...list,...jobs],dressOf(course))
  // Where the horses come past close by real people take over from the drawn ones.
  if(!low&&!shower)list=recast(course,list,jobs,hasFigure)
- if(!low)seatPublic(course,list,goers,hasFigure,pairOf)
+ if(!low)seatPublic(course,list,goers,hasFigure,pairOf,jobs)
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  // In a hall the lamps hang over the ring, and the broadcast sets its lens for the rider: the public behind him is darker than he is.
