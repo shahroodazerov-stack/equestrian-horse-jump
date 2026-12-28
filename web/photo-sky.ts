@@ -100,6 +100,29 @@ export function loadPlate(id:number){
  })
 }
 
+// The lowest third of some skies once more, twice as sharp (tools/assets/places/fine.py). A plate has eleven columns to a
+// degree and a lens of 40 degrees asks for forty, so a bank of cumulus over the trees was a smear. For the dome only: light
+// and reflections come from the plate. A minus is a mirrored one, like in skies.json.
+const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05'}
+const fineTop=33.75/90,fines=new Map<string,Promise<HTMLImageElement|undefined>>()
+export function loadFine(id:number){
+ const name=fineOf[id]?.replace('-','');if(!name||typeof Image==='undefined')return Promise.resolve(undefined)
+ if(!fines.has(name))fines.set(name,new Promise(done=>{const img=new Image();img.onload=()=>void img.decode().then(()=>done(img),()=>done(undefined));img.onerror=()=>done(undefined);img.src='./sky/fine/'+name+'.webp'}))
+ return fines.get(name)!
+}
+// The full dome of a strong machine. It opens with the plate and takes the sharp picture when that is there.
+export function sharpen(mat:T.ShaderMaterial,p:Plate){
+ if(!fineOf[p.id])return
+ const blank=new T.DataTexture(new Uint8Array(4),1,1);blank.needsUpdate=true
+ mat.defines={...mat.defines,FINE:''};const u=Object.assign(mat.uniforms,{fine:{value:blank as T.Texture},fineOn:{value:0},fineTurn:{value:fineOf[p.id][0]==='-'?-1:1}});let gone=false
+ mat.addEventListener('dispose',()=>{gone=true;u.fine.value.dispose()})
+ void loadFine(p.id).then(img=>{
+  if(!img||gone)return
+  const map=new T.Texture(img);map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping;map.minFilter=map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
+  blank.dispose();u.fine.value=map;u.fineOn.value=1
+ })
+}
+
 // Slide the clouds vertically so the bright part of the sky surrounds
 // the sun of this venue. Schlick's bias keeps the horizon and the
 // zenith fixed with a continuous slope between them. Clear air can be pulled as far as it
@@ -180,12 +203,20 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
    #ifdef TURNS
    uniform sampler2D nextPlate;uniform float nextAzimuth,nextBias,nextGain,nextRelief,turned;uniform vec2 upwind;
    #endif
+   #ifdef FINE
+   uniform sampler2D fine;uniform float fineOn,fineTurn;
+   #endif
    ${driftShader}
    vec3 skyAt(vec3 d){
     float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.);
     float e=t/(bias*(1.-t)+1.);
     float u=fract((atan(d.z,d.x)-azimuth)/6.2831853);
-    return decode(texture2D(plate,vec2(u,max(.0008,e))).rgb);
+    vec3 c=decode(texture2D(plate,vec2(u,max(.0008,e))).rgb);
+    #ifdef FINE
+    float v=e*${(1/fineTop).toFixed(5)},near=fineOn*smoothstep(1.,.86,v);
+    if(near>0.)c=mix(c,decode(texture2D(fine,vec2(u*fineTurn,max(.0007,v))).rgb),near);
+    #endif
+    return c;
    }
    void main(){
     vec3 d=normalize(ray),s=drifted(d,sun,gone.xy);
