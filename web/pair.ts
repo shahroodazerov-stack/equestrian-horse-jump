@@ -144,7 +144,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  // The short hair was made from the skin as it is now.
  for(const part of [tack,mane])part.traverse(o=>{if(o instanceof T.SkinnedMesh&&o.geometry.userData.part!=='fur'){supple(o);o.geometry=shaped(o===oral?o.geometry:drawnIn(o.geometry),build_,true);straight(o.geometry,horse.geometry)}})
  const dock=group(body);dock.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0)
- const tail=plume(dock,low,mount,turnout,build_,care,field&&breeze(field));ownTail(dock,marks,turnout.coat)
+ const tail=plume(dock,low,mount,turnout,build_,care,field&&breeze(field));root.userData.blows=field&&breeze(field);ownTail(dock,marks,turnout.coat)
  const rear=[V(),V(),V(),V()]
  const neck_=beside(horse),loose=engineFlesh(horse.skeleton.bones)
  const lying=new Lying(),eased=(g:Record<'walk'|'trot'|'canter'|'gallop',number>,by:number)=>({walk:g.walk*by,trot:g.trot*by,canter:g.canter*by,gallop:g.gallop*by})

@@ -17,6 +17,7 @@ It needs CMake, Ninja and Clang, for the web Emscripten 4.0.15 (`../emsdk`), for
 | `fall/` | A rider who comes off: fifteen pieces with muscles (`person`). `web/people/ride-fall-weight.ts` says what he tries to do on his way down |
 | `stage/` | What moves around the ring and is not the pair: waving flags, prints in the sand, the light around the rider, wings of a fence that rock after a blow |
 | `horse/` | A horse with weight, muscles and balance, hung together at joints (`tree`), and a rider in the saddle: gaits, fences, falls and getting up. `treads` puts the soil of `physics/` under each hoof. `src/ahead` looks one stride ahead: which pushes and which places for the feet bring him where he should be. `src/spread` shares out what is to be pushed among hooves, knees, irons and hands, and none of them is counted on for more than it can give. Poles that he hits fly and hold him back as much as they weigh. `saves` is what the riding asks after a stumble or a slip: does he find his feet? What he remembers from one tick to the next belongs into `Body`: the room he works in may be used by others in between. `horse/tools/learn.cpp` finds the numbers of `habits.h` |
+| `sound/` | Recordings that wait for their turn, packed: bit for bit, or with a loss that lies so many decibels below the sound |
 | `bridge/` | What script needs of every module: memory, profiler, report |
 | `world/` | Entities and their components, in blocks by kind |
 | `frame/` | Fixed steps, who may work at the same time, snapshots, going back, the journal of a ride |
@@ -48,7 +49,7 @@ Work that comes seldom but in the picture where something happens belongs here t
     node tools/cost-script.mjs Burghley        which functions the slow pictures have more than their share of
     node tools/cost-ab.mjs ../before . Paris      two copies of the game in turns, because a machine changes its pace
 
-**Little asked, little sent.** `web/view/batch-lists.ts` takes the place of the part of three.js that finds what a batch shows: it keeps the sphere round each part until the part moves, and gives each lens a list of its own that goes to the card only when it has changed. A part is moved with `setMatrixAt`, never by writing into its texture. What only throws a shadow is told so with `shadowOnly(mesh)` (`web/view/shadow-only.ts`) and is then no part of the picture at all.
+**Little asked, little sent.** `web/view/batch-lists.ts` takes the place of the part of three.js that finds what a batch shows: it keeps the sphere round each part until the part moves, and gives each lens a list of its own that goes to the card only when it has changed. A part is moved with `setMatrixAt`, never by writing into its texture. What only throws a shadow is told so with `shadowOnly(mesh)` (`web/view/shadow-only.ts`) and is then no part of the picture at all. The grass (`Ahead` in `web/nature/grass-tufts.ts`) is chosen for a lens that sees a little more, and again only when the camera looks past that.
 
 ### Memory of a place
 

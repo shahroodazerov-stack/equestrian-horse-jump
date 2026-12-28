@@ -92,14 +92,32 @@ const lit=`
 `
 // Leaves and petals cut from one sheet. Wild plants take a tint for the
 // season from each instance in place of the two dyes of a bed.
-function leafage(map:T.Texture,air:T.IUniform,season=false,fine=false,brush=false){
+// Plants of the last level are written down for a while to come, and the shader says what the lens has of them just now: none that
+// stands in a finer form already, each smaller towards the end, and from some way off only some of them, a little larger.
+// ring_: the lens and how far the finer forms go; the rider, where they begin to shrink and where they end; from where on they thin
+// out and by how much the others grow. All distances as squares. A tint below nought in red marks such a plant, in green one that goes.
+export type Ring=[T.Vector4,T.Vector4,T.Vector4]
+const ringed=`
+ uniform vec4 ring_[3];
+ mat4 rooted_(){return instanceMatrix;}
+ mat4 placed_;
+ #define instanceMatrix placed_
+ void place_(){
+  placed_=rooted_();if(season.r>=0.)return;
+  vec3 a=placed_[3].xyz-ring_[0].xyz;vec2 b=placed_[3].xz-ring_[1].xy;float d=dot(a,a),r=dot(b,b),g=clamp((ring_[1].w-r)/(ring_[1].w-ring_[1].z),0.,1.),k=g*g*(3.-2.*g);
+  bool thin=d>ring_[2].x;if(thin)k*=ring_[2].y;
+  if(d<ring_[0].w||k<.03||thin&&season.g<0.){placed_[3].y-=1e4;return;}
+  placed_[0]*=k;placed_[1]*=k;placed_[2]*=k;
+ }
+`
+function leafage(map:T.Texture,air:T.IUniform,season=false,fine=false,brush=false,ring?:T.IUniform<Ring>){
  const mat=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.72,vertexColors:true})
  mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{air,...stirred,crisp:fine?crisp:{value:0}});if(season)Object.assign(s.uniforms,{wake,breath});if(brush)Object.assign(s.uniforms,bentUniforms)
-  s.vertexShader=(season?wakeShader+windShader:'')+(brush?bentShader:'')+'#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;uniform vec4 landed,passing;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
+  Object.assign(s.uniforms,{air,...stirred,crisp:fine?crisp:{value:0}});if(season)Object.assign(s.uniforms,{wake,breath});if(brush)Object.assign(s.uniforms,bentUniforms);if(ring)s.uniforms.ring_=ring
+  s.vertexShader=(season?wakeShader+windShader:'')+(brush?bentShader:'')+'#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;uniform vec4 landed,passing;varying vec4 leafy;varying vec3 petal;\n'+(ring?ringed:'')+(ring?s.vertexShader.replace('void main() {','void main() {\nplace_();'):s.vertexShader)
    .replace('#include <color_vertex>',`leafy=color;
     #ifdef SEASON
-    petal=season;
+    petal=abs(season);
     #else
     {
      float tone=fract(color.b*2.);petal=mix(dyeMain,dyeOther,step(.5,color.b));
@@ -161,7 +179,7 @@ function leafage(map:T.Texture,air:T.IUniform,season=false,fine=false,brush=fals
     reflectedLight.indirectSpecular*=.40;reflectedLight.directSpecular*=.42;
     #endif`)
  }
- if(season){Object.assign(mat,{defines:{STANDARD:'',SEASON:'',...(brush?{BRUSH:''}:{})}});mat.customProgramCacheKey=()=>'wild-leafage'+fine+brush}
+ if(season){Object.assign(mat,{defines:{STANDARD:'',SEASON:'',...(brush?{BRUSH:''}:{})}});mat.customProgramCacheKey=()=>'wild-leafage'+fine+brush+!!ring}
  return mat
 }
 const breeze=(air:{value:T.Vector3},t:number)=>air.value.set(t,.51+.25*Math.sin(1.92*t)+.09*Math.cos(2.3*t),1.01+.15*Math.sin(1.51*t))
@@ -248,14 +266,14 @@ const october=new Set(['bracken','dock','thistle','rush','nettle']),southern=new
 // `rooms`: how many of one kind there can be in each level, or one number for all three.
 export function undergrowth(sc:T.Scene,kinds_:readonly string[],rooms:number|readonly number[],low=false){
  if(!wild||!country||!parkland||!warm)return undefined
- const air={value:new T.Vector3()},own=new Set<string>(herbs),sheets=[wild,country,parkland,warm],mats=sheets.map(map=>leafage(map,air,true,true))
+ const air={value:new T.Vector3()},own=new Set<string>(herbs),sheets=[wild,country,parkland,warm],ring:T.IUniform<Ring>={value:[new T.Vector4(),new T.Vector4(),new T.Vector4()]},mats=sheets.map(map=>leafage(map,air,true,true,false,ring))
  const cast=sheets.map(map=>new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:.4,side:T.DoubleSide}))
  const levels=kinds_.map(kind=>['','-far','-thin'].map((end,k)=>{
   const capacity=typeof rooms==='number'?rooms:rooms[k],old=own.has(kind),page=old?0:october.has(kind)?2:southern.has(kind)?3:1,g=shapes.get((old?'':'wilds-')+kind+end)!.clone(),season=new T.InstancedBufferAttribute(new Float32Array(3*capacity),3).setUsage(T.DynamicDrawUsage)
   g.setAttribute('season',season)
-  const m=new T.InstancedMesh(g,mats[page],capacity);dissolve(m,mats[page]);m.count=0;m.name='Undergrowth · '+kind+end;m.frustumCulled=false;m.receiveShadow=true;/* On Performance a frond is thinner than its own shadow would be, so herbs cast none there. */m.castShadow=!low&&k<2&&kind!=='leaves'&&kind!=='petals';m.customDepthMaterial=cast[page]
+  const m=new T.InstancedMesh(g,mats[page],capacity);dissolve(m,mats[page]);m.count=0;m.name='Undergrowth · '+kind+end;m.frustumCulled=false;m.receiveShadow=true;/* On Performance a frond is thinner than its own shadow would be, so herbs cast none there. */m.userData.ring=ring.value;m.castShadow=!low&&k<2&&kind!=='leaves'&&kind!=='petals';m.customDepthMaterial=cast[page]
   if(m.castShadow)thinShadow(m,k?.42:.34)
   m.instanceMatrix.setUsage(T.DynamicDrawUsage);sc.add(m);return {m,season}
  }))
- return {levels,step:(tick:number)=>{breeze(air,tick/120)}}
+ return {levels,ring:ring.value,step:(tick:number)=>{breeze(air,tick/120)}}
 }

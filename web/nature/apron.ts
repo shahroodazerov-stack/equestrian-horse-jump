@@ -15,10 +15,13 @@ const smooth=(a:number,b:number,x:number)=>{const t=clip((x-a)/(b-a));return t*t
 export const strewn:Record<string,{kind:1|2,tint:readonly [number,number,number]}>={autumn:{kind:2,tint:[.40,.335,.235]},alps:{kind:1,tint:[.50,.325,.165]},jungle:{kind:2,tint:[.265,.112,.056]},shore:{kind:2,tint:[.52,.435,.300]},blossom:{kind:1,tint:[.235,.145,.085]},lavender:{kind:2,tint:[.50,.385,.225]},heather:{kind:1,tint:[.200,.135,.085]},bluegrass:{kind:1,tint:[.385,.265,.150]}}
 const spread=(c:Course,g:Gate)=>g.num%2?strewn[c.land??'']?.kind??1:0
 const jumps=(c:Course)=>c.g.filter(g=>g.k>0&&g.num>0)
+// Every herb asks how well kept its place is, so the fences are looked up once for each list of gates.
+const asked=new WeakMap<readonly Gate[],readonly Gate[]>()
+const jumpsOf=(c:Course)=>{let l=asked.get(c.g);if(!l)asked.set(c.g,l=jumps(c));return l}
 // How well kept a point is, from 0 to 1, a step inside the edge that the shader draws. z runs from the fence towards the rider.
 export function kept(c:Course,x:number,v:number){
  let best=laneAt(c,x,v)
- for(const g of jumps(c)){
+ for(const g of jumpsOf(c)){
   const dx=x-g.p[0],dv=v-g.p[1];if(dx*dx+dv*dv>ahead*ahead*1.3)continue
   const z=-(dx*g.d[0]+dv*g.d[1]),a=Math.abs(dx*g.d[1]-dv*g.d[0]);best=Math.max(best,smooth(-.1,-1.5,a-width(z))*smooth(ahead,ahead-3,z)*smooth(-behind,-behind+3,z))
  }
