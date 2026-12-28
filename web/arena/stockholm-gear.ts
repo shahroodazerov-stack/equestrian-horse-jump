@@ -42,7 +42,7 @@ export const stockholmGear:Gear={
  },
  // The Grand Prix of 2022. 5 can be read on its block (0061), the house has the water before it (0001); the others are where a picture
  // from the roof shows their colour, or free.
- grand:{1:'watch',2:'slant',3:'colours',4:'birch',5:['boxes','boxes'],6:'laths',7:'lantern',8:'wheel',9:['iced','iced','iced'],10:'rearing',11:'hall',12:'watched',13:'house'},
+ grand:{1:'lantern',2:'slant',3:'colours',4:'birch',5:['boxes','boxes'],6:'laths',7:'watch',8:'wheel',9:['iced','iced','iced'],10:'rearing',11:'hall',12:'watched',13:'house'},
  rest:['watch','house','birch','boxed','wheels','slant','laths','lantern','rearing','iced','splash','lattice','league','timber','wheel','boxes','colours','ice','watched','hall'],
  number:{block:navy,ink:white,tall:1.35},firs:true
 }

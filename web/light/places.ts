@@ -202,10 +202,9 @@ export const evenings:Record<string,Spot>={
  calgary:{plate:37,sun:[72,12],rig:s(4.6,[1.28,.97,.64],1.08,1.54,.0005,{pale:-1}),clouds:false,row:'late',mood:{open:1.10,cool:.05,sky:.76}},
  // The heat is over and the day visitors have gone home. The sun stands just over the gums and lies flat across the sand.
  sydney:{plate:26,turn:0,sun:[55,13],rig:s(4.8,[1.22,.98,.70],1.12,1.52,.0004,{pale:-.1,polar:.05,clear:.4,even:.35}),clouds:false,row:'late',lamps:true,mood:{blue:190,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.92,canopy:[1.15,1.6,.6,.003],sap:[.90,.85,.96]}},
- // Half past nine in June. The sun is almost behind him and has gone from half of the sand: both towers glow
- // under a blue sky with small clouds that are pale gold on the side of the sun, and his shadow runs ahead of him into the shade.
- // With plate 37 whoever rode back towards the sun had half of the picture in plain orange.
- stockholm:{plate:41,sun:[-147,13],rig:s(5.2,[1.17,1,.79],1.10,1.46,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,sand:[.675,.71,.705],mood:{open:1.08,cool:.05,sky:.84,contrast:1.16}},
+ // Seven in June. The sun stands over the roof on his right and has gone from half of the sand; the towers and the stand on the
+ // left glow under a blue sky, and the lamps are on because the last class ends at nine.
+ stockholm:{plate:41,sun:[69,15],rig:s(5.2,[1.17,1,.79],1.10,1.46,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,sand:[1.02,.90,.79],mood:{open:1.08,cool:.05,sky:.84,contrast:1.16}},
  // The sun goes down in the strait. Rose clouds stand over the windmills and the white village turns the colour of
  // cream; the long house on the right already lays its shade over a part of the ring.
  vejer:{plate:38,sun:[58,10],rig:s(4.6,[1.26,.98,.66],1.12,1.56,.0004,{pale:-1}),clouds:false,row:'late',mood:{open:1.10,cool:.05,sky:.88,contrast:1.14}},
