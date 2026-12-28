@@ -12,7 +12,7 @@ import {aim,mark} from '../show/replay/film'
 import {el,ui} from '../ui'
 import {budget} from './apply'
 import {input} from './input'
-import {gaps,tick} from './pace'
+import {atBeat,gaps,tick} from './pace'
 import {canDraw,discardDraw,finishPresentation} from './preview'
 import {drawMarks,updateHud} from './ride/hud'
 import {actionStop} from './ride/replay'
@@ -70,7 +70,7 @@ function picture(now:number){
   if(app.startWait){budget.skip();motion.reset();app.tickTime=performance.now();app.carry=0}
   if(app.startWait&&!ringMade())return
   const audible=live||app.play&&app.seekSpeed<=1
-  advanceRide(live)
+  advanceRide(live,atBeat(now))
   if(app.screen!=='riding'&&app.screen!=='replay'){return}
   if(rep&&(s[0]>=app.run.rec.ticks||app.run.finished)&&app.play)actionStop()
   if(live&&app.run.finished){updateHud();app.view.draw(s,dt,s[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails);endRide();return}
