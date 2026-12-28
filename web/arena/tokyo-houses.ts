@@ -63,9 +63,9 @@ export function office(s:Stage){
  front(k,-w,w,9.4,12.1,-1.5,1.16,11.55,i=>i===12||i===46);b.slab(frame(),0,12.32,-.7,2*w,.5,1.7,'')
  front(k,-w,w,12.55,15.12,0,1.16)
  eave(k,-41.6,42.2,[[3.4,16.35],[-3,17],[-12,17.35],[-22,17.1],[-27.5,16.2]],.05,15.12,Array.from({length:13},(_,i)=>-35.7+i*6.008),w)
- for(const q of [-1,1]){const Y=q*PI/2,x=q*w;const Q:P3[]=[[x,0,0],[x,0,back],[x,16.4,back],[x,15.4,0]];q>0?b.quad(wall(),Q[0],Q[1],Q[2],Q[3]):b.quad(wall(),Q[1],Q[0],Q[3],Q[2]);for(const [z,n] of [[-7.6,5.6],[-14.2,5.6],[-20.6,5.2]])louvre(k,Y,[x,5.4,z],n,9.6);b.slab(frame(),x+q*.05,10.2,-2.2,.1,9.6,1.6,'')}
- // On the roof: coolers behind a screen, a mast for the net.
- b.slab(paint('sheet',0x8c9194),-24,18.1,-14,13,1.7,6,'b');b.slab(paint('sheet',0x9a9ea0),8,18,-15,22,1.4,7,'b');if(!k.low)for(let i=0;i<7;i++)b.slab(paint('steel',0xb9bcbc),-1+i*3,18.95,-15,1.9,.5,1.9,'b');b.pipe(frame(),[[30,17,-12],[30,23.5,-12]],.05,5)
+ for(const q of [-1,1]){const Y=q*PI/2,x=q*w;const Q:P3[]=[[x,0,0],[x,0,back],[x,16.4,back],[x,15.4,0]];q>0?b.quad(wall(),Q[0],Q[1],Q[2],Q[3]):b.quad(wall(),Q[1],Q[0],Q[3],Q[2]);for(const [z,n] of [[-10.9,5.2],[-16.3,5.2],[-21.6,4.6]])louvre(k,Y,[x,5.4,z],n,9.6);b.slab(frame(),x+q*.05,10.2,-2.2,.1,9.6,1.6,'')}
+ // On the roof one white box with the head of the lift, and a mast for the net.
+ b.slab(paint('render',0xd9dad6),9.5,18.4,-15.5,4.2,2.9,3.6,'b');b.slab(paint('steel',0xb9bcbc),9.5,19.95,-15.5,4.5,.14,3.9,'b');b.pipe(frame(),[[30,17,-12],[30,23.5,-12]],.05,5)
  k.end()
 }
 export function hall(s:Stage){

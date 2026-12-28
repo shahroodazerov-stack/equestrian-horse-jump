@@ -4,7 +4,7 @@
 import type {sow} from '../flora'
 type Dyes=Parameters<typeof sow>[5]
 export type Vessel='amphora'|'trough'|'barrel'|'stone-trough'|'terracotta'|'orangery'|'cube'|'brass'|'window-box'|'lead-tank'|'cut-hedge'|'parterre'|'urn'|'wicker'|'fernery'|'granite'|'log'|'delft'|'driftwood'|'coral'|'pastel-cube'|'zinc'|'talavera'|'jungle'|'lotus'|'moss-garden'|'tin-tank'|'boulders'|'white-jar'|'tile-box'|'pot-wall'|'broken-tile'
-export type Marker='slab'|'lozenge'|'timber'|'street-sign'|'tablet'|'house-number'|'pennant'|'pierced-lantern'|'dial'|'lamp-post'|'milestone'|'cartouche'|'saddle-cloth'|'lifebuoy'|'brick-pier'|'enamel'|'bell'|'delft-tile'|'net-float'|'coral-tablet'|'surfboard'|'roundel'|'talavera-tile'|'pebble'|'red-lantern'|'paper-lantern'|'road-sign'|'sandstone'|'oar'|'painted-tile'|'white-pier'|'medallion'
+export type Marker='slab'|'lozenge'|'timber'|'street-sign'|'tablet'|'house-number'|'pennant'|'pierced-lantern'|'dial'|'lamp-post'|'milestone'|'cartouche'|'saddle-cloth'|'lifebuoy'|'brick-pier'|'enamel'|'bell'|'delft-tile'|'net-float'|'coral-tablet'|'surfboard'|'roundel'|'talavera-tile'|'pebble'|'red-lantern'|'block'|'road-sign'|'sandstone'|'oar'|'painted-tile'|'white-pier'|'medallion'
 export type Mast='lattice'|'tube'|'timber'|'globe'|'yard'|'white'|'pylon'|'slim'|'banded'|'pennant'|'iron-lamp'|'lantern'|'none'
 export type Identity={
  // The three paints of the show: body, second, accent.
@@ -41,7 +41,7 @@ export const identities:Identity[]=[
  row([0x0f6a52,0xe2582c,0xe9b642],'clay-sun','talavera','talavera-tile','none',['orange','yellow'],['rose','red']),
  row([0x101418,0xfaf8f0,0x1b7a50],'wave','jungle','pebble','none',['violet','lilac'],['white','white']),
  row([0xb4262a,0x2b2a28,0xe0b256],'moon-gate','lotus','red-lantern','none',['rose','pink'],['white','white']),
- row([0xc9a26e,0xf4f0e6,0xc4452f],'cedar','moss-garden','paper-lantern','slim',['white','white'],['yellow','white']),
+ row([0xc9a26e,0xf4f0e6,0xc4452f],'cedar','moss-garden','block','slim',['white','white'],['yellow','white']),
  row([0x5f7f8d,0xe9c347,0xa9542f],'bridge','tin-tank','road-sign','timber',['red','yellow'],['yellow','orange']),
  row([0xb9643c,0xe8cfa3,0x5d2e20],'tomb','boulders','sandstone','none',['apricot','white'],['apricot','apricot']),
  row([0x1f74a8,0xfaf6ec,0xe98a3a],'lateen','white-jar','oar','none',['rose','pink'],['lilac','violet']),

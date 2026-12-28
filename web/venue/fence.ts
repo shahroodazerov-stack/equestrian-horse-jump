@@ -7,7 +7,7 @@ import {hungBoard} from '../arena/fence-boards'
 import {rockWings} from '../arena/fence-rock'
 import {floorAt,linesIn} from '../arena/fence-floor'
 import {makeOf} from '../arena/fence-style'
-import {apart,design as designOfPlace,dress,floorTone,poleTone,tonesOf} from '../arena/fences'
+import {apart,design as designOfPlace,dress,floorTone,layoutOf,poleTone,tonesOf} from '../arena/fences'
 import {identity} from '../arena/identity'
 import {numberMarker} from '../arena/numbers'
 import {flagPost,lineSign} from '../arena/ring-line'
@@ -62,8 +62,10 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   // The track runs over this end of the line: a white mark on the ground is all that lies there.
   if(!k&&c.mode!==2&&!place){rod(p,white,V((w+.14)*side,0,0),V((w+.14)*side,.014,0),.11,.11,20);continue}
   let x=place?place.at*side:(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
-  if(k!==2&&(c.mode!==2||!k)&&(c.mode===2||apart.includes(stops[site].scene)||!flagPost(local,site,x,y+.29,0,low)))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
-  if(c.mode!==2){if(k<3)for(const z of k===2?[.02,-g.l]:[0])hoistFlag(p,k===2?side*(w+.17):x,k===2?1.93:y+.282,z,side)}
+  const stick=own?.own!==undefined
+  if(stick)rod(p,white,V(x,y-.03,0),V(x,y+.26,0),.011,.011,6)
+  else if(k!==2&&(c.mode!==2||!k)&&(c.mode===2||apart.includes(stops[site].scene)||!flagPost(local,site,x,y+.29,0,low)))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
+  if(c.mode!==2){if(k<3)for(const z of k===2?[.02,-g.l]:[0])hoistFlag(p,k===2?side*(w+.17):x,k===2?1.93:stick?y+.255:y+.282,z,side)}
   else if(!k)marker(p,x,y,side)
   else if(k<3){
    let flag=new T.BufferGeometry(),f=side===1?.405:.335
@@ -120,11 +122,11 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    const span=design==='span',top=j&&span?level+.14:y
    // The braced beam of an old set has been painted over in the colour of the day.
    const paint=own?own.make%4===3?identity(site).paint[1]:0xf6f3ea:fan?ochre:design==='pergola'?walnut:design==='aqueduct'?0xa6b5a3:!j&&design==='meander'?foot:white
-   standard(p,side,w,z,top,level,paint,foot,!j||span,design!=='aqueduct',low,!!make&&make!=='b')
+   standard(p,side,w,z,top,level,paint,foot,!j||span,design!=='aqueduct',low,stick||!!make&&make!=='b')
    if(design==='aqueduct')box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
   }
   if(!design)pot(p,X,.43,style)
-  if(side===1&&c.mode!==2)numberMarker(local,site,label(g),site&&own?w+(own.giant?1.76:1.42)+.11*(g.num%3):X+.36+(own?.12:0),site&&own?.30+.17*(g.num%2):own?.62:1.05,low)
+  if(side===1&&c.mode!==2)numberMarker(local,site,label(g),site&&own?w+(own.giant?1.76:stick?1.62:1.42)+.11*(g.num%3):X+.36+(own?.12:0),stick?1.14+.08*(g.num%2):site&&own?.30+.17*(g.num%2):own?.62:1.05,low)
   else if(side===1){
    const z=design?.968:.85
    plaque(local,label(g),X+.36,.28,z,.52);box(p,navy,X+.36,.28,z-.035,.654,.559,.058)
@@ -157,7 +159,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
      const height=level-b*.305,depth=z+.045*b
      for(const side of [-1,1])cup(p,side,w,height,depth,low,b)
      // Every set of poles has its own fields. Those of one plane belong together.
-     const layout=design==='meander'||(style===0&&c.night)?-1:own?own.make*2+site+(own.wing==='S'?0:j):style+(c.circuit?.site??0)
+     const layout=own&&layoutOf(own,b,j)||(design==='meander'||(style===0&&c.night)?-1:own?own.make*2+site+(own.wing==='S'?0:j):style+(c.circuit?.site??0))
      // The loose pole is already a single coloured mesh. Keep its UVs
      // outside the static wing batch so the wear follows the fall.
      const finish=enamel??railFinish(c.circuit?.site)

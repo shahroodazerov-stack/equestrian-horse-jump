@@ -55,7 +55,7 @@ export function houseLights(){
    }
    // A ring as it really is, under its own masts (web/arena/real). They stand behind the last rows and light those as well: the top of a
    // stand has two thirds of what the first row has. What lies behind the masts has only its own windows.
-   else if(fogDensity>6.5){vec2 q=(abs(at.xz)-vec2(21.,30.))/vec2(26.,32.);gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(.74+.34*exp(-dot(q,q))),vec3(.66,.67,.69)*mix(1.,.62,smoothstep(3.,24.,at.y))*mix(1.,.045,smoothstep(38.,90.,out_)),smoothstep(-.5,7.,out_));}
+   else if(fogDensity>6.5){vec2 q=(abs(at.xz)-vec2(21.,30.))/vec2(26.,32.);gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(.74+.34*exp(-dot(q,q))),vec3(.66,.67,.69)*mix(1.,.62,smoothstep(3.,24.,at.y))*mix(1.,.045,smoothstep(30.,72.,out_)),smoothstep(-.5,7.,out_));}
    // Paris, the prize-giving. The beams are in web/sun-shadow.ts and stay as they are. What
    // is left of the house light lies on the seats, and one wide soft lamp on the stairs.
    else if(fogDensity>5.5){

@@ -3,6 +3,7 @@
 import type * as T from 'three'
 import {canvasTexture,rand} from '../mesh'
 import {azulejo} from './azulejo'
+import {tokyoPrints} from './tokyo-fences-paint'
 type Pen=CanvasRenderingContext2D
 type P=[number,number]
 const {PI,sin,cos,floor,min}=Math
@@ -128,6 +129,7 @@ const sheets:Record<number,Record<string,Cell>>={
   wave:[0,0,4,4,(c,r)=>{c.fillStyle='#5f5a50';c.fillRect(0,0,1,1);const n=34;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=(i+.5)/n,y=(j+.5)/n,black=((y+.085*sin(x*4*PI))*3%1+1)%1<.48,k=r()*28|0,q=.47/n
    fill(c,black?`rgb(${22+k},${23+k},${25+k})`:`rgb(${214+k},${208+k},${192+k})`,[[x-q*(.8+.3*r()),y-q*(.8+.3*r())],[x+q*(.8+.3*r()),y-q*(.8+.3*r())],[x+q*(.8+.3*r()),y+q*(.8+.3*r())],[x-q*(.8+.3*r()),y+q*(.8+.3*r())]])}}],
   white:[4,0,2,2,(c,r)=>{c.fillStyle='#6b655a';c.fillRect(0,0,1,1);const n=17;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=(i+.5)/n,y=(j+.5)/n,k=r()*30|0,q=.46/n;fill(c,`rgb(${212+k},${206+k},${190+k})`,[[x-q,y-q*(.7+.4*r())],[x+q*(.7+.4*r()),y-q],[x+q,y+q*(.7+.4*r())],[x-q*(.7+.4*r()),y+q]])}}]},
+ 25:tokyoPrints,
  29:{
   ship:[0,0,4,6,(c,r)=>{const b='#1d4a9a',l='#7ea0d6',p='#b7c9e8',H=1.5
    c.fillStyle='#f3f1e7';c.fillRect(0,0,1,H);for(let i=0;i<9;i++){c.globalAlpha=.5;line(c,p,.02,wave(12,t=>[.1+.8*t,1.02+.05*i+.02*sin(t*7+i*1.9)]))}c.globalAlpha=1

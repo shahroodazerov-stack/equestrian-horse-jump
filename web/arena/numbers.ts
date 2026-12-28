@@ -238,12 +238,12 @@ const makes:Record<Marker,Make>={
   // A panel of paper pasted on the silk carries the figure.
   k.in(0,0,.05,()=>{k.bend=(x,y)=>Math.sqrt(Math.max(0,rad(y)**2-x*x));both(k,()=>{k.skin(lamp(0xffecb8,.75,{rough:.5}),10,10,(u,v)=>[(u-.5)*.30,y0+(v-.5)*.30,.006],{t:.002,back:false});figure(k,l,painted(0x2a0a08,{wear:0}),0,y0,.026,.25,.265,.003)});k.bend=undefined})
  },
- 'paper-lantern'(k,l,[o]){
-  const c=M('oak',0xb98a56,{rough:.5,wear:.15}),a=.19
-  for(const x of [-1,1])for(const z of [-1,1])k.beam(c,[x*.215,0],[x*a,.88],z*(a+.0),.026,.026)
-  for(const y of [.16,.31,.86])for(let i=0;i<4;i++)k.in(0,0,0,()=>k.box(c,0,y,a,2*a,.022,.022),{ry:i*PI/2})
-  for(let i=0;i<4;i++)k.in(0,0,0,()=>{k.face(lamp(0xfff3dc,1.15,{rough:.8}),0,.585,a-.012,2*a-.02,.54);for(const y of [.44,.73])k.box(c,0,y,a-.006,2*a-.02,.008,.008,{b:0});for(const x of [-.10,.10])k.box(c,x,.585,a-.006,.008,.54,.008,{b:0});if(i%2===0)figure(k,l,painted(0x191513,{wear:0}),0,.585,a-.004,.30,.33,.004)},{ry:i*PI/2})
-  k.box(c,0,.89,0,.47,.03,.47,{b:.006});k.box(c,0,.91,0,.30,.02,.30);k.box(M('granite',0x9c9a94),0,.02,0,.52,.04,.52,{b:.012})
+ // A block of white foam board as every big show of today has it: a pyramid cut off half way up, the
+ // number on all sides, black, so that the jury and the cameras read it from anywhere.
+ block(k,l){
+  const m=painted(0xf6f6f3,{rough:.55,wear:.35}),b=.245,t=.150,h=.50,s=(b-t)/h,a=Math.atan(s)
+  for(let i=0;i<4;i++)k.in(0,0,0,()=>{k.raw(m,[-b,.004,b,b,.004,b,t,h,t,-t,h,t],[0,s,1,0,s,1,0,s,1,0,s,1],[0,1,2,0,2,3]);k.in(0,.27,(b+t)/2-.004,()=>figure(k,l,painted(0x15171a,{wear:.10,rough:.6}),0,0,.003,.26,.23,.003),{rx:-a})},{ry:i*PI/2})
+  k.box(m,0,h,0,2*t,.006,2*t,{b:0})
  },
  'road-sign'(k,l,[,y]){
   const z=M('zinc',0x9aa0a2,{rough:.45,metal:.8,wear:.5})

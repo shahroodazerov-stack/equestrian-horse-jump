@@ -8,7 +8,6 @@ import {cups,teapot} from './fence-giants-london'
 import {kerb,ta,xi} from './fence-giants-newyork'
 import {bows,head,quarters} from './fence-giants-paris'
 import {foot,hand} from './fence-giants-rome'
-import {daruma,taiko} from './fence-giants-tokyo'
 import {bridge,gatehouse,keep,roofed,ruined} from './fence-giants-towers'
 import {frog,sun} from './fence-giants-versailles'
 // Both hands are drawn outwards like every wing. `floor` lies between the uprights, behind the
@@ -25,6 +24,5 @@ export const giants:Partial<Record<number,Giant>>={
  9:{right:teapot,left:cups},
  10:{right:boots,left:lunch},
  11:{right:frog,left:sun},
- 21:{right:xi,left:ta,floor:kerb},
- 25:{right:daruma,left:taiko}
+ 21:{right:xi,left:ta,floor:kerb}
 }

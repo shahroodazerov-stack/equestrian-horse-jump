@@ -50,7 +50,7 @@ export const florists:Florist[]=[
  row('citrus','dahlia','mum','mum','agave','clay',0xb05f38,['orange','rose'],.86,1.12),             // Mexico City: marigolds of the Day of the Dead, dahlias are the flower of the country
  row('banana','lantana','hibiscus','petunia','fern','stone',0x9d9a90,['violet','white'],.80,1.24),  // Rio: the forest comes down to the lagoon, glory bush violet in it
  row('bamboo','dahlia','rose','mum','moss','glaze',0x2b3733,['rose','white'],.80,1.16),             // Shanghai: peonies and bamboo in dark glaze
- row('cloud','laurel','mum','mum','moss','box',0xb08a58,['white','yellow'],.80,1.10),               // Tokyo: pines cut by hand, chrysanthemums for the emperor's month
+ row('cypress','laurel','geranium','petunia','hosta','plaster',0xe9e8e2,['red','violet'],.74,1.06), // Tokyo: young conifers, red and violet in white plastic troughs, as in August 2021
  row('grasstree','paws','daisy','lantana','strap','zinc',0xa2a7a6,['yellow','red'],.92,1.12),       // Sydney: grass trees, kangaroo paw and paper daisies out of a rain tank
  row('plume','grass','lantana','thrift','agave','stone',0xd6bd94,['apricot'],.94,1.1),              // AlUla: grasses and pale stone, hardly a flower
  row('olive','bougainvillea','lavender','lavender','santolina','plaster',0xf0eadd,['rose','violet'],.88,1.14), // Saint-Tropez: lavender from inland, bougainvillea over whitewash

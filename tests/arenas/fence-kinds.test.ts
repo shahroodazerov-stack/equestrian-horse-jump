@@ -7,6 +7,7 @@ import {coursesAt,stops,visit} from '../../content/circuit'
 import {floorAt} from '../../web/arena/fence-floor'
 import {design,makeOf,polesAt} from '../../web/arena/fence-style'
 import {dress} from '../../web/arena/fences'
+import {lorries} from '../../web/arena/real/lorries'
 import {hungBoard} from '../../web/arena/fence-boards'
 import {tonesOf} from '../../web/arena/fences'
 import {railFinish} from '../../web/rail-finish'
@@ -24,9 +25,16 @@ for(const site of stops.keys())if(site)for(const track of coursesAt(site)){
  own.forEach((d,i)=>assert(d,where+' '+i))
  // One number is one question: its parts belong together, the numbers do not.
  const first=fs.map((g,i)=>i).filter(i=>!i||fs[i].num!==fs[i-1].num).map(i=>own[i]),kinds=new Set(first.map(d=>d.kind))
+ // The lorry of a ring as it really is carries whole fences: none comes twice before all have been out,
+ // and never two of one kind one after the other.
+ if(lorries[site]){
+  const sets=own.map(d=>d.own!);sets.forEach((s,i)=>{assert(s>=0,where);if(i)assert.notEqual(s,sets[i-1],where+' fence '+(i+1))})
+  assert(new Set(sets).size>=Math.min(sets.length,lorries[site]!.length)-2,where+': '+sets)
+ }else{
  assert.equal(first[0].kind,'sign',where)
  first.forEach((d,i)=>{if(!i)return;assert.notEqual(d.kind,first[i-1].kind,where+' number '+(i+1));assert.notEqual(d.wing,first[i-1].wing,where+' wing '+(i+1))})
  if(first.length>=12){courses++;least=Math.min(least,kinds.size);assert(kinds.size>=7,where+': '+[...kinds]);assert(new Set(first.map(makeOf)).size>=3,where+' uprights');assert(first.filter(d=>d.kind==='sign').length<=3,where)}
+ }
  own.forEach(d=>posts.add(makeOf(d)))
  fs.forEach((g,i)=>{const d=own[i],low=d.level-(d.rails-1)*.305
   assert(d.rails>=1&&d.rails<=4&&d.hung.length<=3&&d.rails+(g.l?1:0)+d.hung.length<=8,where)

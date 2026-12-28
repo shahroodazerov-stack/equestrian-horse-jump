@@ -32,6 +32,8 @@ export type Side={
  type:readonly [number,number]
  // Up to where the boards stand further out, with open scaffolding over them, and sheets that close the two ends.
  bare?:number,closed:[boolean,boolean]
+ // Height of the slats along the walk on top.
+ fence:number
 }
 const boards=-7,walk=5.2
 export function side(t:Tiers,cloth:Cloth,o:Side,seed:number){
@@ -75,10 +77,10 @@ export function side(t:Tiers,cloth:Cloth,o:Side,seed:number){
  if(o.camera)balcony(t,cloth,o.camera[0]+.5,o.camera[1]-.5,B)
  if(o.press)desks(t,cloth,o.press,C)
  // ---- the walk on top with its fence of slats
- const r1=rear-3.3;b.quad(paint('timber',0x625c57),[o.x0,top,rear],[o.x1,top,rear],[o.x1,top,r1],[o.x0,top,r1],[1,0,0]);slats(t,[o.x0,top,r1],[o.x1,top,r1],1.9)
+ const r1=rear-3.3;b.quad(paint('timber',0x625c57),[o.x0,top,rear],[o.x1,top,rear],[o.x1,top,r1],[o.x0,top,r1],[1,0,0]);slats(t,[o.x0,top,r1],[o.x1,top,r1],o.fence)
  t.scaffold([o.x0,r1],[o.x1,r1],()=>top-.1,{bay:3,lift:2.2});t.scaffold([o.x0,rear+1],[o.x1,rear+1],()=>top-1,{bay:3,lift:2.2})
  // ---- the two ends
- for(const s of [0,1] as const)end(t,s?o.x1:o.x0,s?1:-1,o.tiers,{walk,mid,top,g1,g2,r1,closed:o.closed[s]})
+ for(const s of [0,1] as const)end(t,s?o.x1:o.x0,s?1:-1,o.tiers,{walk,mid,top,g1,g2,r1,fence:o.fence,closed:o.closed[s]})
  return {top,rear,r1,mid}
 }
 // Flights that run along the wall, one to every stair of the tier above. All of them climb the same way.
@@ -123,7 +125,7 @@ export function slats(t:Tiers,p:P3,q:P3,h:number){
  for(let i=0;i<=l/3;i++){const o=along(p,q,min(1,i*3/l));b.bar(m,[o[0],o[1],o[2]],[o[0],o[1]+h,o[2]],.07,.07)}
 }
 // The end of a stand: strings under the outer stair, a rail that climbs with it, sheets or open scaffolding below.
-function end(t:Tiers,x:number,s:number,[A,B,C]:readonly Tier[],o:{walk:number,mid:number,top:number,g1:number,g2:number,r1:number,closed:boolean}){
+function end(t:Tiers,x:number,s:number,[A,B,C]:readonly Tier[],o:{walk:number,mid:number,top:number,g1:number,g2:number,r1:number,closed:boolean,fence:number}){
  const {b,low}=t,m=paint('steel',0x9ba1a6),out=x+s*.06
  for(const k of [A,B,C]){
   const e=k.rows,p:P3=[out,k.y,k.z],q:P3=[out,k.y+e*k.rise,k.z-e*k.tread];b.bar(m,[p[0],p[1]-.24,p[2]+.1],[q[0],q[1]-.24,q[2]],.06,.34)
@@ -132,7 +134,7 @@ function end(t:Tiers,x:number,s:number,[A,B,C]:readonly Tier[],o:{walk:number,mi
   if(!low)for(let j=0;j<e;j++){const Y=k.y+j*k.rise,Z=k.z-j*k.tread;b.tri(m,[out+s*.031,Y-k.rise,Z],[out+s*.031,Y,Z],[out+s*.031,Y,Z-k.tread]);b.tri(m,[out+s*.031,Y-k.rise,Z],[out+s*.031,Y,Z-k.tread],[out+s*.031,Y,Z])}
  }
  const zA=A.z-A.rows*A.tread,zB=B.z-B.rows*B.tread,zC=C.z-C.rows*C.tread
- t.guard([out,o.walk,zA],[out,o.walk,o.g1],1.1);t.guard([out,o.mid,zB],[out,o.mid,o.g2],1.1);slats(t,[out,o.top,zC],[out,o.top,o.r1],1.9)
+ t.guard([out,o.walk,zA],[out,o.walk,o.g1],1.1);t.guard([out,o.mid,zB],[out,o.mid,o.g2],1.1);slats(t,[out,o.top,zC],[out,o.top,o.r1],o.fence)
  const line=[[A.z,A.y-.2],[zA,A.y+(A.rows-1)*A.rise-.2],[zA,o.walk-.1],[o.g1,o.walk-.1],[B.z,B.y-.2],[zB,B.y+(B.rows-1)*B.rise-.2],[zB,o.mid-.1],[o.g2,o.mid-.1],[C.z,C.y-.2],[zC,o.top-.2],[o.r1,o.top-.1]]
  const h=(z:number)=>{for(let i=1;i<line.length;i++)if(z<=line[i-1][0]+1e-6&&z>=line[i][0]-1e-6){const [a,c]=[line[i-1],line[i]],d=a[0]-c[0];return d<.01?c[1]:a[1]+(c[1]-a[1])*(a[0]-z)/d}return 0}
  if(o.closed)for(let i=1;i<line.length;i++){const [z0,y0]=line[i-1],[z1,y1]=line[i];if(z0-z1<.02)continue;const q:[P3,P3,P3,P3]=[[x,0,z0],[x,0,z1],[x,y1,z1],[x,y0,z0]];s>0?b.quad(grey(),...q,[0,0,1]):b.quad(grey(),q[1],q[0],q[3],q[2],[0,0,1])}
@@ -166,7 +168,7 @@ export function poles(t:Tiers,cloth:Cloth,list:readonly number[],z:number,y0:num
  })
 }
 export const sides={
- east:{x0:-43,x1:59,edges:[every(-43,6,17),[-43,-40,-34,-28,-22,-16,-10,-4,-1,5,11,14,20,26,32,38,44,50,56,59],[-43,...every(-40,6,16),59]],tiers:[{z:-7.25,y:2.5,rows:6,tread:.8,rise:.42},{z:-14.9,y:7.2,rows:11,tread:.8,rise:.425},{z:-24.9,y:13.6,rows:10,tread:.8,rise:.41}],outs:[-34,-10,14,38],camera:[5,11],front:[-37,-25,-13,-1,11,23,35,47],boxes:[-33.6,-11.7,9.2,29.4,50.6],type:[-7.1,2],closed:[false,false]},
- west:{x0:-49,x1:44,edges:[every(-49,5.8125,16),[-49,-44,-38,-32,-26,-20,-14,-11,-5,1,4,10,16,22,28,34,39,44],[-49,-44,-38,-32,-26,-20,-14,-8,-2,4,10,16,22,28,34,39,44]],tiers:[{z:-7.25,y:2.5,rows:6,tread:.8,rise:.42},{z:-14.9,y:7.2,rows:12,tread:.8,rise:.425},{z:-25.7,y:14,rows:13,tread:.8,rise:.41}],outs:[-44,-20,4,28],camera:[-5,1],press:[-26,10],front:[-14.125,-2.5,9.125,20.75,32.375],boxes:[-9,14.6,37],bare:-25.75,type:[-6.5,0],closed:[true,false]}
+ east:{fence:1.25,x0:-43,x1:59,edges:[every(-43,6,17),[-43,-40,-34,-28,-22,-16,-10,-4,-1,5,11,14,20,26,32,38,44,50,56,59],[-43,...every(-40,6,16),59]],tiers:[{z:-7.25,y:2.5,rows:6,tread:.8,rise:.42},{z:-14.9,y:7.2,rows:11,tread:.8,rise:.425},{z:-24.9,y:13.6,rows:10,tread:.8,rise:.41}],outs:[-34,-10,14,38],camera:[5,11],front:[-37,-25,-13,-1,11,23,35,47],boxes:[-33.6,-11.7,9.2,29.4,50.6],type:[-7.1,2],closed:[false,false]},
+ west:{fence:1.9,x0:-49,x1:44,edges:[every(-49,5.8125,16),[-49,-44,-38,-32,-26,-20,-14,-11,-5,1,4,10,16,22,28,34,39,44],[-49,-44,-38,-32,-26,-20,-14,-8,-2,4,10,16,22,28,34,39,44]],tiers:[{z:-7.25,y:2.5,rows:6,tread:.8,rise:.42},{z:-14.9,y:7.2,rows:12,tread:.8,rise:.425},{z:-25.7,y:14,rows:13,tread:.8,rise:.41}],outs:[-44,-20,4,28],camera:[-5,1],press:[-26,10],front:[-14.125,-2.5,9.125,20.75,32.375],boxes:[-9,14.6,37],bare:-25.75,type:[-6.5,0],closed:[true,false]}
 } satisfies Record<string,Side>
 

@@ -5,6 +5,7 @@ import {apart,palette} from './fence-colours'
 import {risingHere,risingPoles} from '../../content/home-fence'
 import {giantOf} from './fence-giants'
 import {identities,identity} from './identity'
+import {lorries,type Piece} from './real/lorries'
 
 // What a course designer has on his lorry. Two fences in a row are never of one kind, and a
 // course of twelve has at least seven. The number is the one behind the dash in a name.
@@ -20,7 +21,9 @@ export type Wing='S'|'o'|'v'|'s'|'b'|'f'|'a'|'t'|'p'|'l'|'n'|'h'|'w'|'r'|'1'|'2'
 // which of the two or three fences of a combination it is.
 export type Design={site:number,v:number,name:string,rails:number,room:number,num?:number,part?:number,kind:Kind,wing:Wing,hung:Hung[],make:number,level:number,hue?:number,
  // The sculpture of the show (fence-giants.ts).
- giant?:boolean}
+ giant?:boolean,
+ // In a ring as it really is, the piece of its lorry (real/lorries.ts).
+ own?:number}
 // One row for each place, in the order of `stops`: how its first fence is put together, the
 // wings on the lorry in the order in which they come down, and the kinds that this designer
 // likes best. The first fence of a show wears the wing of the place and nothing else does,
@@ -114,6 +117,25 @@ function hang(site:number,kind:Kind,level:number,num:number,part:number):{rails:
  const set=[[.20,.20,.20],[.30,.18],[.22,.22],[.18,.18,.18],[.34],[.24,.24]][turn],n=turn===4||turn===2?poles(.5,2):level>1.25&&turn%2?2:1
  return {rails:n,room:0,hung:boards(n,part?set.slice(0,max(1,set.length-1)):set,.17)}
 }
+// A piece of the lorry of a real ring. Where the fence is low, what does not fit stays off.
+function hangReal(p:Piece,level:number):{rails:number,room:number,hung:Hung[]}{
+ const low=p.room?.30:p.boards?.62:.24;let n=max(1,min(p.rails,1+floor((level-low)/pitch)));const under=(n:number)=>level-(n-1)*pitch-thick
+ while(p.room&&n>1&&under(n)-.04<Math.min(p.room,.30))n--
+ const hung:Hung[]=[];let y=under(n)-.045;for(const s of p.boards??[]){if(y-s<.17)break;hung.push({y:y-s/2,height:s,thick:.026,mass:58*s});y-=s+.062}
+ return {rails:n,room:p.room?max(.12,min(p.room,level-.41,under(n)-.04)):0,hung}
+}
+// The lorry of a real ring is unloaded once for the course, each part of a combination a piece of its own.
+const loads=new WeakMap<Course['g'],Map<Gate,number>>()
+function laid(c:Course,site:number):Map<Gate,number>{
+ const had=loads.get(c.g);if(had)return had
+ const list=lorries[site]!,id=c.id.replace(/h\d+x?$/,''),off=[...id].reduce((a,q)=>(a*31+q.charCodeAt(0))%997,7),out=new Map<Gate,number>(),used=list.map(()=>0)
+ let last=-1;for(const g of c.g){
+  if(g.k!==1)continue
+  const twin=g.alt?[...out.keys()].find(q=>q.num===g.num&&q.part===g.part):undefined;if(twin){out.set(g,out.get(twin)!);continue}
+  const level=g.h-(g.l?.11:0);let own=0,best=1e9;list.forEach((p,i)=>{const cost=used[i]*20+(i===last?40:0)+(p.least&&level<p.least?99:0)+(p.wide&&!g.l?99:0)+(i-off-out.size+list.length*99)%list.length;if(cost<best){best=cost;own=i}});out.set(g,own);used[own]++;last=own
+ }
+ loads.set(c.g,out);return out
+}
 const named=new Map(identities.map((d,i)=>[d.fence,i]))
 const nameOf=(site:number,kind:Kind)=>identity(site).fence+(kind==='sign'?'':'-'+kinds.indexOf(kind))
 // From its name alone, for callers that only know the style of a wing.
@@ -168,13 +190,17 @@ export function asBuilt(c:Course,built?:readonly (readonly number[])[]):Course{
 // there, or nothing but that, gives way to one that fits.
 const filled:Kind[]=['sign','box','flowers','brush','casks','wall']
 export function design(c:Course,g:Gate):Design|undefined{
- const own=designToday(c,g),row=stood.get(g);if(own&&!g.part&&g===giantOf(c,a=>designToday(c,a)))own.giant=true;if(!own||!row)return own
+ const own=designToday(c,g),row=stood.get(g);if(own&&own.own===undefined&&!g.part&&g===giantOf(c,a=>designToday(c,a)))own.giant=true;if(!own||!row)return own
  const {front,room,hung=[]}=polesOf(row),kind=room>0===filled.includes(own.kind)?own.kind:room>0?'box':'poles'
  return {...own,kind,rails:front,room,hung}
 }
 function designToday(c:Course,g:Gate):Design|undefined{
  if(g.k!==1||c.mode===2)return
- const site=c.circuit?.site??0
+ const site=c.circuit?.site??0,lorry=lorries[site]
+ if(lorry){
+  const own=laid(c,site).get(g)??0,p=lorry[own],level=g.h-(g.l?.11:0)
+  return {site,v:kinds.indexOf(p.kind),name:nameOf(site,p.kind),num:g.num,part:g.part,wing:'S',make:g.num+own,own,kind:p.kind,level,...hangReal(p,level)}
+ }
  if(!site&&g!==c.g.find(a=>a.k===1))return
  if(!site)return {site,v:0,name:identity(0).fence,num:g.num,part:g.part,kind:'sign',wing:'S',make:0,...shape(0,'sign',g.h,g.l,1)}
  const first=c.g.find(a=>a.k===1)!,own=unload(c,site).get(g.num)??{kind:'poles' as Kind,wing:'o' as Wing,make:0,hue:0},level=g.h-(g.l?.11:0)

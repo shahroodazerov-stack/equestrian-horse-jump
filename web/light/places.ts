@@ -142,7 +142,7 @@ export const spots:Record<string,Spot>={
  shanghai:{plate:28,turn:0,sun:[-104,24],rig:day(5.4,[1.09,1,.88],1.20,1.44,.0009,{pale:-1}),clouds:false,row:'late',lamps:true,damp:.10,sand:[.80,.85,1.02],mood:{contrast:1.16,sky:.78,balance:[.97,1,1.04]}},
  // Three on an afternoon at the beginning of August: a high white sun from the left behind him, so the whole east stand
  // lies in the light, and heaped summer cloud all round the horizon.
- tokyo:{plate:14,turn:140,sun:[-84,47],rig:day(5.8,[1.04,1,.94],1.25,1.46,.0008),clouds:[.16,.60],mood:{fill:.46}},
+ tokyo:{plate:14,turn:140,sun:[-84,47],rig:day(5.8,[1.04,1,.94],1.25,1.46,.0008),clouds:[.16,.60],mood:{fill:.58,sky:.94}},
  // Dry heat at five in October, a brassy sun on the left behind him. The shells of the opera have a side in the light and
  // one in the shade, the rock on the way back glows, and what lies far off is a little paler with dust.
  sydney:{plate:16,turn:0,sun:[-114,28],rig:day(5.9,[1.12,1,.83],1.0,1.38,.0009,{polar:.45}),clouds:false,sand:[.69,.685,.68],mood:{fill:.48,contrast:1.20}},
@@ -202,6 +202,9 @@ export const evenings:Record<string,Spot>={
  // The sun goes down in the strait. Rose clouds stand over the windmills and the white village turns the colour of
  // cream; the long house on the right already lays its shade over a part of the ring.
  vejer:{plate:42,sun:[108,15],rig:s(4.8,[1.26,.98,.66],1.05,1.52,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,round:[.34,.27,.18],mood:{open:1.08,cool:.05,sky:.88}},
+ // Tokyo, the qualifiers: they began at seven in the evening. The sun goes down behind the west stand and the main building, the
+ // masts are on already, and the upper rows of the east stand have the last of it.
+ tokyo:{plate:41,sun:[-62,12],rig:s(4.4,[1.20,.99,.74],1.18,1.52,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.10,cool:.05,sky:.86}},
  // The end of the day at the sea. The sun lies on the horizon to the right, the green lawn is striped with long
  // shade, and behind the lighthouse stand mauve cloud and a green blue.
  falsterbo:{plate:38,sun:[70,9],rig:s(4.4,[1.27,.98,.64],1.22,1.58,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.12,cool:.04,sky:.92,contrast:1.16,balance:[.985,1.02,.995]}},

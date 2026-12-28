@@ -20,7 +20,7 @@ export const bed=[.75,.60] as const
 type Slot=[role:Role,out:number,z:number,size:number,yaw?:number]
 // Where somebody clips (a palace, a hall, a Japanese garden) there may be balls of box, one large
 // and one small. Everywhere else the florist brings what grows as it likes.
-const clips=[5,8,11,25]
+const clips=[5,8,11]
 // Ways to dress a foot, `out` metres outside the end of the poles, z towards the horse that comes.
 // Neighbours grow into each other. The first ones are always there, the others where more is wanted.
 // Two of three have the large loose bush, the third is quiet.
@@ -36,6 +36,14 @@ const cut:Slot[][]=[
  [['bush',.70,.72,1.02],['tall',1.50,-.32,1.22],['ball',1.42,.70,.86],['shrub',.92,-.64,1.02],['low',-.19,.60,.92,.10],['filler',.40,-.62,1.02],['stems',1.84,.16,.84]],
  [['mass',.48,.76,1.02,-.09],['bush',1.22,.68,1.08],['tall',1.52,-.36,1.22],['ball',.48,-.62,.96],['filler',1.68,.62,1.0],['low',-.20,.68,1,.08],['stems',1.02,-.64,1],['ball',.90,1.22,.60]],
  [['shrub',.46,.76,1.02],['bush',1.22,.66,1],['tall',1.56,-.32,1.22],['spill',.70,-.66,1,.06],['low',-.23,.62,.9,-.12],['filler',1.30,-.70,.96],['ball',.80,1.20,.64]]
+]
+// Baji Koen, 2021: two or three young conifers close together, a white trough of flowers before them, or
+// one loose shrub and ferns. The photographs show no foot with more than that.
+const groves:Slot[][]=[
+ [['tall',1.18,-.10,1.04],['tall',1.56,.22,.90],['mass',.86,.66,1,.10],['filler',1.62,.74,1.0],['tall',1.62,-.42,.98],['low',.24,.68,.9,.10],['filler',.66,-.60,.9]],
+ [['bush',.96,.20,1.30],['filler',.42,.66,1.12],['filler',1.52,.60,1.2],['mass',1.10,.86,.98,-.12],['filler',1.30,-.50,1],['low',.18,.72,.9,-.08],['shrub',.70,-.62,1]],
+ [['tall',1.02,.02,1.08],['tall',1.42,-.34,.94],['mass',.62,.70,1.02,-.06],['mass',1.52,.62,1,.14],['filler',.56,-.58,1],['tall',1.78,.16,.82],['low',-.12,.72,.9,.05]],
+ [['shrub',.82,.30,1.24],['mass',.60,.80,1,.04],['filler',1.32,.62,1.2],['tall',1.50,-.22,1.02],['filler',.60,-.58,1.0],['mass',1.52,.84,.96,-.10],['bush',1.10,-.56,.9]]
 ]
 // Before a pool there are no poles to look at, so the front corners carry it all.
 const water:Slot[]=[['spill',.62,.42,1,.10],['filler',.42,-.10,.94],['tall',1.06,-.34,.86],['stems',.62,-.74,.90],['filler',1.26,.34,.84],['filler',.46,-1.24,.92],['shrub',.96,-1.24,.72]]
@@ -53,7 +61,7 @@ export function feetOf(c:Course):Foot[]{
    return o.k?wide<1.9+r&&a>-1.3-r&&a<to+1.3+r||wide<.35+r&&a>-9&&a<to+7:wide<1.9+r&&a>-1.6-r&&a<1.6+r||wide<.4+r&&abs(a)<6
   })
   &&!set.some(o=>o.g!==g&&hypot(o.x-x,o.v-v)<r+reach[o.role]*o.size+.3)
- const plans=clips.includes(site)?cut:loose,many=plans.length
+ const plans=site===25?groves:clips.includes(site)?cut:loose,many=plans.length
  for(const g of jumps){
   const first=g.num===1&&g.part<2,sponsor=design(c,g)?.kind==='sign'||g===jumps[jumps.length-1],pool=g.k===2,own=g.num*5+site*3
   // The parts of a combination share one choice, and its later parts are thinner: there the eye wants poles.

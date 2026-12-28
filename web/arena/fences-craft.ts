@@ -9,6 +9,8 @@ import {rand} from '../mesh'
 import {picture} from '../view/textures'
 import {air} from './planters-leaves'
 import {shadeOf} from './glance'
+import {stops} from '../../content/circuit'
+import {soil} from '../harrow'
 
 // Order in public/arena/craft.webp: metres covered by one tile, which way the
 // photograph runs (g: grain along V, u: grain along U, c: courses that stay
@@ -192,7 +194,9 @@ export function craftMaterial(site:number,low:boolean,sand:boolean,art?:()=>T.Te
  if(!m){
   for(const [k,old] of kept)if(parseInt(k)!==site){(old.userData.art as T.Texture|undefined)?.dispose();old.dispose();kept.delete(k)}
   const map=art?.()
-  m=shader(new T.MeshStandardMaterial({vertexColors:true}),map,sand?0x9b7f5c:0x5c4a33,low)
+  // What splashes up in a ring as it really is has the colour of its own sand, a little damp.
+  const real=stops[site]?.real?soil[stops[site].place??'']:undefined,dirt=real&&sand?real.reduce((a,v)=>a<<8|Math.round(v*.80),0):sand?0x9b7f5c:0x5c4a33
+  m=shader(new T.MeshStandardMaterial({vertexColors:true}),map,dirt,low)
   m.name='Craft';m.userData.art=map;kept.set(key,m)
  }
  if(typeof fetch!=='undefined')loadCraft().catch(()=>{})
