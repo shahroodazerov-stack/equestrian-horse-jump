@@ -19,7 +19,7 @@ const {PI,sin,cos,min,max,round,sqrt}=Math
 export type Size='wing'|'bed'|'corner'
 // `way` counts the boxes of a course, so that no box gets the plan of its neighbour.
 export type G={k:Craft,l:Leaves,size:Size,site:number,paint:[number,number,number],d:T.Color[][],r:()=>number,way?:number}
-const C=(h:number)=>new T.Color(h),leafy=M('hedge',0x4e6326,{rough:.7,wear:0}),deep=M('hedge',0x26401a,{rough:1,wear:0}),wood=M('bark',0x7d6248,{wear:.1}),soil=M('soil',undefined,{wear:0}),smooth=M('plaster',0x74664f,{wear:.55,rough:.92})
+const C=(h:number)=>new T.Color(h),leafy=M('hedge',0x4e6326,{rough:.7,wear:0}),deep=M('hedge',0x26401a,{rough:1,wear:0}),close=M('hedge',0x33501f,{rough:.8,wear:0}),wood=M('bark',0x7d6248,{wear:.1}),soil=M('soil',undefined,{wear:0}),smooth=M('plaster',0x74664f,{wear:.55,rough:.92})
 
 // ---- what a gardener does ----
 export const earth=({k}:G,x:number,y:number,z:number,rx:number,rz=rx,m=soil)=>k.turn(m,[[1,0],[.55,.018],[0,.03]],x,y,z,{n:14,s:[rx,1,rz]})
@@ -29,15 +29,15 @@ const bed=({k}:G,x:number,y:number,z:number,w:number,d:number,m=soil)=>k.box(m,x
 const cut=new T.Color(1.12,1.12,1.02)
 export const shoots=({l,r}:G,n:number,at:(a:number,b:number)=>{p:P3,n:P3})=>{if(l.low)return;for(let i=0;i<n;i++){const {p,n:m}=at((i*.754877+.3)%1,(i*.569840+.6)%1),f=.95+.4*r();l.twig('boxS',p[0]-m[0]*.03,p[1]-m[1]*.03,p[2]-m[2]*.03,[m[0]*.8+(r()-.5)*.5,m[1]*.8+.55,m[2]*.8+(r()-.5)*.5],.30+.22*r(),r()*PI,{ao:.9,sway:.06,n:[m[0]*.8,m[1]*.8+.3,m[2]*.8],tint:new T.Color(f*1.08,f*1.12,f*.8)})}}
 const dice=(i:number,k:number)=>{const v=sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)},shade=new T.Color()
-export const coat=({l}:{l:Leaves},area:number,s:number,on:(a:number,b:number)=>{p:P3,n:P3},thick=1)=>{
+export const coat=({l}:{l:Leaves},area:number,s:number,on:(a:number,b:number)=>{p:P3,n:P3},thick=1,lift=1,dye:P3=[1,1,1])=>{
  // The mass has the leaves painted on it. These stand out of it, most of them flat to it and lifted at
  // one end like tiles, some straight out, so that the outline is leaves and nowhere a line.
  if(l.low)s*=1.3
  for(let i=0,n=max(10,round((l.low?.95:2.2)*thick*area/(s*s*.57)));i<n;i++){
-  const {p,n:m}=on((i*.754877)%1,(i*.569840)%1),k=dice(i,1),u=s*(.72+.50*dice(i,2)),y=dice(i,3),t=.90+.20*dice(i,4),out=.35+1.3*dice(i,5)**1.6,a=6.283*dice(i,6),flat=Math.abs(m[1]),side:P3=Math.abs(m[1])<.9?[m[2],0,-m[0]]:[1,0,0],q=Math.hypot(...side)||1,X:P3=[side[0]/q,0,side[2]/q],Y:P3=[m[1]*X[2],m[2]*X[0]-m[0]*X[2],-m[1]*X[0]],c=cos(a),e=sin(a)*(.8+.2*flat)+.35*(1-flat)
+  const {p,n:m}=on((i*.754877)%1,(i*.569840)%1),k=dice(i,1),u=s*(.72+.50*dice(i,2)),y=dice(i,3),t=.90+.20*dice(i,4),out=(.35+1.3*dice(i,5)**1.6)*lift,a=6.283*dice(i,6),flat=Math.abs(m[1]),side:P3=Math.abs(m[1])<.9?[m[2],0,-m[0]]:[1,0,0],q=Math.hypot(...side)||1,X:P3=[side[0]/q,0,side[2]/q],Y:P3=[m[1]*X[2],m[2]*X[0]-m[0]*X[2],-m[1]*X[0]],c=cos(a),e=sin(a)*(.8+.2*flat)+.35*(1-flat)
   const d:P3=[m[0]*out+X[0]*c+Y[0]*e,m[1]*out+Y[1]*e,m[2]*out+X[2]*c+Y[2]*e],deep=u*(.34+.30*out*.4)-.010*k,big=y<.5
   const L=Math.hypot(...d),D:P3=[d[0]/L,d[1]/L,d[2]/L]
-  l.twig(big?'boxT':'boxS',p[0]-m[0]*deep*.62-D[0]*u*.4,p[1]-m[1]*deep*.62-D[1]*u*.4,p[2]-m[2]*deep*.62-D[2]*u*.4,D,u/(big?.34:.24)*(big?1:.9),(dice(i,7)-.5)*1.3,{out:m,sway:.05,ao:(.80+.20*k)*(m[1]<-.3?.72:1),tint:shade.setRGB(t*(1.0+.20*y*k),t*(1.04+.06*y*k),t*(1.10-.18*y*k)),n:[m[0]*.85,m[1]*.85+.22,m[2]*.85]})
+  l.twig(big?'boxT':'boxS',p[0]-m[0]*deep*.62-D[0]*u*.4,p[1]-m[1]*deep*.62-D[1]*u*.4,p[2]-m[2]*deep*.62-D[2]*u*.4,D,u/(big?.34:.24)*(big?1:.9),(dice(i,7)-.5)*1.3,{out:m,sway:.05,ao:(.80+.20*k)*(m[1]<-.3?.72:1),tint:shade.setRGB(t*(1.0+.20*y*k)*dye[0],t*(1.04+.06*y*k)*dye[1],t*(1.10-.18*y*k)*dye[2]),n:[m[0]*.85,m[1]*.85+.22,m[2]*.85]})
  }
 }
 // Where few tufts lie on it, the mass itself has the colour of leaves.
@@ -45,12 +45,17 @@ const thin=(l:Leaves)=>l.low
 export const heart=(l:Leaves)=>thin(l)?leafy:deep
 export const ball=(g:G,x:number,y:number,z:number,r:number)=>{
  const {k,l}=g,on=(from:number)=>(a:number,b:number):{p:P3,n:P3}=>{const h=1-(1+from)*b,c=sqrt(1-h*h),t=a*2*PI;return {p:[x+r*c*cos(t),y+r*h,z+r*c*sin(t)],n:[c*cos(t),h,c*sin(t)]}}
- k.ball(leafy,x,y,z,r*.955,thin(l)?10:14);coat(g,12*r*r,min(.13,.055+.17*r),on(.92));shoots(g,round(12+210*r*r),on(.55))
+ // A ball as big as a head and shoulders, on a stem or in a pot, is cut every other week: fine leaves close to it, as
+ // round as if turned, dark at the heart. The large domes of a garden have longer shoots and show them.
+ const small=r<.4
+ k.ball(small&&!thin(l)?close:leafy,x,y,z,r*.965,thin(l)?10:small?18:14)
+ if(small)coat(g,12*r*r,.042+.10*r,on(.92),.85,.42,[.66,.80,.98]);else coat(g,12*r*r,min(.13,.055+.17*r),on(.92))
+ shoots(g,round((small?.35:1)*(12+210*r*r)),on(.55))
 }
 export const cone=(g:G,x:number,y:number,z:number,r:number,h:number,leaf:Sprig='box',m?:Mat)=>{
- const {k,l}=g,in_=leaf==='box'?.955:1;k.turn(m??leafy,[[r*.90*in_,0],[r*.98*in_,.05],[r*.84*in_,h*.2],[.03*in_,h*.96*in_],[0,h*.985*in_]],x,y,z,{n:thin(l)?10:16});const s=sqrt(h*h+r*r),box=leaf==='box',on=(a:number,b:number):{p:P3,n:P3}=>{const t=1-sqrt(1-b*.98),q=r*(1-t),g=a*2*PI;return {p:[x+q*cos(g),y+.03+t*h,z+q*sin(g)],n:[cos(g)*h/s,r/s,sin(g)*h/s]}}
+ const {k,l}=g,in_=leaf==='box'?.955:1,small=leaf==='box'&&r<.4&&!m;k.turn(m??(small&&!thin(l)?close:leafy),[[r*.90*in_,0],[r*.98*in_,.05],[r*.84*in_,h*.2],[.03*in_,h*.96*in_],[0,h*.985*in_]],x,y,z,{n:thin(l)?10:16});const s=sqrt(h*h+r*r),box=leaf==='box',on=(a:number,b:number):{p:P3,n:P3}=>{const t=1-sqrt(1-b*.98),q=r*(1-t),g=a*2*PI;return {p:[x+q*cos(g),y+.03+t*h,z+q*sin(g)],n:[cos(g)*h/s,r/s,sin(g)*h/s]}}
  if(leaf==='cypress'){for(let i=0,n=round((l.low?40:110)*r*h/.2);i<n;i++){const {p,n:m}=on((i*.754877)%1,(i*.569840)%1),f=.9+.3*g.r();l.twig('cypressT',p[0]-m[0]*.10,p[1]-.10,p[2]-m[2]*.10,[m[0]*.5,1,m[2]*.5],.62*(.8+.4*g.r()),(g.r()-.5)*2,{ao:.6+.4*g.r(),sway:.1,n:[m[0]*.9,.3,m[2]*.9],tint:new T.Color(f,f,f*.9)})};return}
- if(box){coat(g,PI*r*s,min(.14,.055+.22*r),on);shoots(g,round(8+26*r*h),on);return}
+ if(box){if(small)coat(g,PI*r*s,.045+.10*r,on,.85,.5,[.72,.85,.98]);else coat(g,PI*r*s,min(.14,.055+.22*r),on);shoots(g,round((small?.4:1)*(8+26*r*h)),on);return}
  l.skin(leaf,round(60+190*r*h),.12,on)
 }
 export const clipped=(g:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,m?:Mat,leaf:Sprig='box',n=1)=>{

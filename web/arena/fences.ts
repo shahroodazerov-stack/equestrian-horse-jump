@@ -20,7 +20,7 @@ import {upright,type Tones} from './fence-posts'
 import type {Span} from './fence-rock'
 import {fills} from './fences-fill'
 import type {Job} from './fences-parts'
-import {leaning,lookOf,shows,showTones} from './real/jumps'
+import {postOf,leaning,lookOf,shows,showTones} from './real/jumps'
 import {bridge,byNumber,kiosk,lamppost,metro} from './fences-paris'
 import {plain,low as lowWall} from './fences-plain'
 import {artwork,hasArt,pic} from './fences-paint'
@@ -105,7 +105,7 @@ function drawWing(d:Design,side:number,w:number,height:number,low:boolean):Sketc
 }
 function drawPost(k:Craft,d:Design,side:number,w:number,z:number,height:number,level:number,front:boolean){
  if(d.own!==undefined){k.in(w*side,0,z,()=>plainPost(k,d,height,front),{flip:side<0});return}
- const make=makeOf(d),seed=d.make*5+(side>0?2:0)+(front?0:3)+(d.num??0);k.in(w*side,0,z,()=>upright({k,site:d.site},{make,H:height,level,front,tones:tonesOf(d),seed,pair:d.make+(d.num??0),bag:seed%7===3,strap:seed%9===4}),{flip:side<0})
+ const make=makeOf(d),seed=d.make*5+(side>0?2:0)+(front?0:3)+(d.num??0);k.in(w*side,0,z,()=>upright({k,site:d.site},{make,H:height,level,front,tones:tonesOf(d),seed,pair:postOf(d)??d.make+(d.num??0),bag:seed%7===3,strap:seed%9===4}),{flip:side<0})
 }
 // The upright of a real set: a square beam in white, a strip of steel, a flat foot that crosses it.
 function plainPost(k:Craft,d:Design,H:number,front:boolean){
