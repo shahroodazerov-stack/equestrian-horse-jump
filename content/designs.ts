@@ -318,6 +318,12 @@ export const designs:Record<number,Design[]>={5:[
   [up(4,3)],[ox(5,1,5,{bend:6})],
   [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
   [ox(3,1.04,4)]]},
+ // In the ring as it is, and below it the one from before that.
+ {id:'dash304',question:'Two turns back. Inside to the double and inside to the last is faster. Outside you see them coming.',name:'Pincio dash',mode:3,lines:[
+  [up(10,1),ox(8,.95,3,{strides:6})],
+  [up(6,5,{part:1}),up(8,5,{strides:1,part:2})],
+  [up(2,0)],
+  [ox(4,1.04,4)]]},
  {id:'dash104',question:'Two turns back. Inside to the double and inside to the last is faster. Outside you see them coming.',name:'Pincio dash',mode:3,lines:[
   [up(10,1),ox(8,.95,3,{strides:6})],
   [up(6,5,{part:1}),up(8,5,{strides:1,part:2})],
@@ -546,6 +552,12 @@ export const designs:Record<number,Design[]>={5:[
   [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
   [ox(4,1,4),up(3,1,{strides:6})]]},
  // The double stands in the middle of the round, so the short way to it is the bold one.
+ {id:'dash303',question:'The double decides. Turn short to it and short again to 4, or go round and see it early.',name:'Ballsbridge dash',mode:3,lines:[
+  [up(12,3)],
+  [ox(8,.95,1)],
+  [up(6,5,{part:1}),up(7,5,{strides:1,part:2})],
+  [ox(5,1,2),up(2,4,{strides:4})],
+  [ox(4,1.04,6)]]},
  {id:'dash103',question:'The double decides. Turn short to it and short again to 4, or go round and see it early.',name:'Ballsbridge dash',mode:3,lines:[
   [up(12,3)],
   [ox(8,.95,1)],
@@ -1103,7 +1115,12 @@ export const designs:Record<number,Design[]>={5:[
   [ox(5,1,0)],
   [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2}),up(5,5,{strides:5})],
   [ox(4,1.04,6)]]},
- // Two lines and nothing else to count: five strides up, five strides back.
+ // Two lines and nothing else to count: five strides up, five strides back. The second one is from before the ring had its real size.
+ {id:'dash317',question:'Two lines of five strides, with one way back between them. All the time lies in the turns to 4 and to the last.',name:'Kralingen dash',mode:3,lines:[
+  [ox(12,.95,4)],
+  [up(6,1),ox(6,1,1,{strides:5})],
+  [up(4,3),up(3,5,{strides:5})],
+  [ox(4,1.04,2)]]},
  {id:'dash117',question:'Two lines of five strides, with one way back between them. All the time lies in the turns to 4 and to the last.',name:'Kralingen dash',mode:3,lines:[
   [ox(12,.95,4)],
   [up(6,1),ox(6,1,1,{strides:5})],
@@ -1159,6 +1176,13 @@ export const designs:Record<number,Design[]>={5:[
   [ox(4,1.04,6),up(4,5,{strides:5})],
   [ox(3,1.04,1)]]},
  // No line at all. Every fence has its own turn, right and left in changing order.
+ {id:'dash331',question:'Six fences and no line between them. From 2 to 3 and from 4 to 5 there is a way inside.',name:'Pedralbes dash',mode:3,lines:[
+  [up(12,5)],
+  [ox(8,.95,2)],
+  [up(5,1)],
+  [ox(6,1,4)],
+  [up(2,6)],
+  [ox(4,1.04,3)]]},
  {id:'dash131',question:'Six fences and no line between them. From 2 to 3 and from 4 to 5 there is a way inside.',name:'Pedralbes dash',mode:3,lines:[
   [up(12,5)],
   [ox(8,.95,2)],
