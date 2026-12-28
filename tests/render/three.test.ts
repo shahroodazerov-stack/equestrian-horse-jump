@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url'
 import {faster} from '../../tools/three/patch'
 const text=readFileSync('node_modules/three/build/three.module.js','utf8'),out=faster(text)
 const before=text.split('\n'),after=new Set(out.split('\n')),lost=before.filter(l=>l.trim()&&!after.has(l))
-assert(lost.length<25,`${lost.length} lines of three.js are gone`)
+assert(lost.length<40,`${lost.length} lines of three.js are gone`)
 assert.throws(()=>faster(out),/three\.js has changed/,'a second time it is another text')
 assert.throws(()=>faster(text.replace('let rangeFactor = 1;','let rangeFactor = 2;')),/rangeFactor|let index/)
 // It still is a module that starts, with everything that it gave before.

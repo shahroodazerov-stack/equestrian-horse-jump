@@ -14,7 +14,7 @@ export const detail={
  bent:.6,      // the same for what bends: a crease in a sleeve opens what lay flat when the pieces were made
  pixels:.7,    // points of the picture that a surface may be off. Below one nobody finds it, and above two the outline gets corners
  shadow:1,     // the same for a shadow map, in points of that map
- least:1500    // triangles. A smaller mesh is not worth asking about
+ least:4000    // triangles. A smaller mesh is not worth asking about
 }
 export type Cut={index:T.BufferAttribute,starts:Int32Array,counts:Int32Array,ranges:number}
 declare module 'three'{interface Mesh{pieces?:Pieces} interface BufferGeometry{ofPieces?:T.BufferAttribute}}

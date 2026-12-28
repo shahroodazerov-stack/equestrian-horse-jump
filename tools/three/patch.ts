@@ -20,6 +20,19 @@ const changes:[was:string,is:string,times?:number][]=[
  // Places for the pictures that everybody shares.
  ['	const unit = textures.allocateTextureUnit();','	const unit = places_[ this.id ] ?? textures.allocateTextureUnit();',4],
  ['	const units = allocTexUnits( textures, n );','	const units = placesFor_( this.id, n ) ?? allocTexUnits( textures, n );',4],
+ // A name that no batch has: each of them looked for its shader again in every picture.
+ ['materialProperties.batchingColor === true && object.colorTexture === null','materialProperties.batchingColor === true && object._colorsTexture === null'],
+ ['materialProperties.batchingColor === false && object.colorTexture !== null','materialProperties.batchingColor === false && object._colorsTexture !== null'],
+ // Backs first and then fronts, with the search for a shader each time: not where the order cannot be seen, because light is only added or only depth is written.
+ ['material.transparent === true && material.side === DoubleSide && material.forceSinglePass === false','material.transparent === true && material.side === DoubleSide && material.forceSinglePass === false && material.colorWrite !== false && ( material.blending !== AdditiveBlending || material.depthWrite )',2],
+ // A shadow map is only its depth. Three.js writes the same depth a second time as a colour and reads that: twice the memory, and
+ // as much again to write for every point. A lamp that shines to all sides keeps its colour, because that holds a distance.
+ ['				shadow.map = new WebGLRenderTarget( _shadowMapSize.x, _shadowMapSize.y, pars );','				shadow.map = new WebGLRenderTarget( _shadowMapSize.x, _shadowMapSize.y, pars );\n				if ( this.type !== VSMShadowMap && shadow.isPointLightShadow !== true ) { shadow.map.depthOnly = true; shadow.map.depthTexture = new DepthTexture( _shadowMapSize.x, _shadowMapSize.y, UnsignedIntType ); }'],
+ ['( light.shadow && light.shadow.map ) ? light.shadow.map.texture : null','( light.shadow && light.shadow.map ) ? ( light.shadow.map.depthOnly ? light.shadow.map.depthTexture : light.shadow.map.texture ) : null'],
+ ['		textureProperties.__renderTarget = renderTarget;\n\n		if ( ! renderTargetProperties.__hasExternalTextures ) {','		textureProperties.__renderTarget = renderTarget;\n\n		if ( renderTarget.depthOnly ) return;\n\n		if ( ! renderTargetProperties.__hasExternalTextures ) {'],
+ ['				drawBuffers = [];\n				currentDrawbuffers.set( framebuffer, drawBuffers );\n\n			}\n','				drawBuffers = [];\n				currentDrawbuffers.set( framebuffer, drawBuffers );\n				if ( renderTarget.depthOnly ) gl.drawBuffers( [ gl.NONE ] );\n\n			}\n\n			if ( renderTarget.depthOnly ) return;\n'],
+ ['float texture2DCompare( sampler2D depths, vec2 uv, float compare ) {\\n\\t\\tfloat depth = unpackRGBAToDepth( texture2D( depths, uv ) );','#ifdef PACKED_SHADOW\\n\\t#define shadowDepth( look ) unpackRGBAToDepth( look )\\n\\t#else\\n\\t#define shadowDepth( look ) ( look ).r\\n\\t#endif\\n\\tfloat packedCompare( sampler2D depths, vec2 uv, float compare ) { return step( compare, unpackRGBAToDepth( texture2D( depths, uv ) ) ); }\\n\\tfloat texture2DCompare( sampler2D depths, vec2 uv, float compare ) {\\n\\t\\tfloat depth = shadowDepth( texture2D( depths, uv ) );'],
+ ['texture2DCompare( shadowMap, cubeToUV(','packedCompare( shadowMap, cubeToUV(',10],
  // Heavy meshes are drawn in pieces, web/engine/render/pieces.ts. Of what lies outside of the picture nothing is asked at all.
  ['			const frontFaceCW = ( object.isMesh && object.matrixWorld.determinant() < 0 );\n\n			const program = setProgram(',
   '			const cut_ = object.pieces !== undefined && group === null && material.wireframe !== true ? object.pieces.cut( camera, material, object, _currentViewport.w ) : undefined;\n			if ( cut_ !== undefined && cut_.ranges === 0 ) return;\n\n			const frontFaceCW = ( object.isMesh && object.matrixWorld.determinant() < 0 );\n\n			const program = setProgram('],

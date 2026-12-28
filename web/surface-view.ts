@@ -28,14 +28,16 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
  const visible=new Uint8Array(envelopes?.length??Math.ceil(order.count/step))
  // `read` is the list of triangles that the boxes were measured from, `lastIndex`
  // the one that was handed on. What stands behind the camera is only measured.
- let lastPosition=-1,read=-1,lastIndex=-1,lastCount=-1,moves=0
+ let lastPosition=-1,read=-1,lastIndex=-1,lastCount=-1,seen=-1,moves=0
  return (matrix:T.Matrix4,frustum:T.Frustum,sun?:T.Frustum)=>{
   const count=Math.min(order.count,source.drawRange.count)
   const edited=lastIndex!==order.version
   const rebuild=(!court&&read!==order.version)||(!envelopes&&lastPosition!==positions.version)||lastCount!==count
   // Sand that is pressed in every picture lies under the horse, and the horse is what the lens looks at. To measure all
   // of it again and send a new list took longer than the few triangles beside the picture ever could.
-  if(!envelopes&&lastPosition>=0&&lastPosition!==positions.version&&++moves>3)return source
+  // Once it lies still for a picture it is measured as before.
+  moves=seen>=0&&seen!==positions.version?moves+1:0;seen=positions.version
+  if(!envelopes&&moves>3)return source
   if(rebuild){
    const reference=original??order.array
    const all=new T.Box3()
