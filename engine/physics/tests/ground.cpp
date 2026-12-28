@@ -1,5 +1,5 @@
 #include "physics/tests/check.h"
-#include "physics/ground/hoof.h"
+#include "physics/ground/sole.h"
 #include "core/hash.h"
 #include <vector>
 #include <cstring>
@@ -46,5 +46,42 @@ TEST("ground: the surface follows from its prints, back in time and on every mac
  Sand a,b;const Soil soil=soilOf(Footing::Sand,.2f);ride(a,soil,400,7);const u64 whole=a.sum();ride(b,soil,400,7);IS(b.sum()==whole);
  b.b.back(200);Sand c;Chance q(1);for(i32 i=0;i<200;i++)c.b.press(a.b.print[i]);IS(c.sum()==b.sum());for(i32 i=200;i<400;i++)b.b.press(a.b.print[i]);IS(b.sum()==whole);IS(b.b.h->prints==400);SAME_BITS("physics ground",whole);
  b.b.rake(-20,-20,20,20);IS(b.b.height(11,0)==0);IS(b.b.h->prints==0);
+}
+namespace{
+// A weight on one hoof, as a solver of joints has it: the spring and the damper taken at the end of each half step, asked anew
+// once a tick. With `force` newtons more on it for `time` seconds, then as much upwards.
+struct Fell{f32 top=0,deep=0,rest=0,back=0,rings=0;};
+Fell fall(const Soil&s,f32 kg,f32 speed,f32 force,f32 time,f32 lift,const Bed*bed=nullptr){
+ Sole q[2];Fell o;f32 y=.05f,v=-speed,load=0,was[2]={},had=0;i32 turns=0;constexpr f32 dt=1.f/240;
+ for(i32 i=0;(f32)i*dt*2<time+.4f;i++){
+  Tread t[2];for(i32 e=0;e<2;e++){t[e]=q[e].ask(s,bed,{0,y,.05f*(f32)e},0,{0,1,0},load);IS(t[e].stiff>0&&t[e].damp>0&&t[e].stiff<1e7f&&t[e].grip>0);if(was[e]>0)IS(t[e].stiff<was[e]*1.201f&&t[e].stiff>was[e]*.799f);was[e]=t[e].stiff;}
+  load=0;for(i32 n=0;n<2;n++){
+   const f32 now=(f32)i*dt*2,pull=now<time?-force:lift;f32 k=0,c=0,f=0;for(i32 e=0;e<2;e++){const f32 gap=y-t[e].height;{k+=t[e].stiff;c+=gap<0?t[e].damp:0;f+=-t[e].stiff*gap;}}
+   const f32 u=(v+dt*(pull/kg-9.81f+f/kg))/(1+dt*(c+k*dt)/kg),r=f-k*dt*u-c*u;
+   v=r>0?u:v+dt*(pull/kg-9.81f);y+=v*dt;const f32 g=most(0.f,r);load+=.5f*g;o.top=most(o.top,g);o.deep=most(o.deep,-y);
+  }
+  if((f32)i*dt*2<time&&(f32)i*dt*2>time*.6f){turns+=(load-had)*0<0;o.rings=most(o.rings,positive(load-force-kg*9.81f));}
+  if((f32)i*dt*2<time)o.rest=-y;had=load;
+ }
+ o.back=y;return o;
+}
+}
+TEST("ground: a horse of joints that asks once a tick stands on the same soil"){
+ f32 worst=0,most_=0;for(i32 f=0;f<footings;f++)for(f32 wet:{0.f,.5f,1.f})for(f32 kg:{2.f,8.f,30.f,60.f}){
+  const Soil s=soilOf((Footing)f,wet);const f32 force=3000;const Fell o=fall(s,kg,1,force,.5f,400+12*kg);const f32 real=depthOf(s,(force+kg*9.81f)/soleArea);
+  // It never lies shallower than this load presses it in. It may lie deeper, for it came down on it with a speed.
+  IS(o.rest>real-.0015f);IS(o.deep<s.m*1.02f);IS(o.rings<.03f*force);IS(o.back>.05f);worst=most(worst,o.rings);most_=most(most_,o.rest-real);
+ }
+ std::printf("       trembles by %.0f of 3000 N at most, up to %.1f mm deeper than at rest\n",worst,most_*1000);
+}
+TEST("ground: a horse of joints finds the hole of the one before, and wet ground holds him less"){
+ Sand s;const Soil soil=soilOf(Footing::Sand,.4f);Sole toe,heel;for(i32 i=0;i<40;i++){const f32 y=i<20?-.012f:.03f,l=i<20?6000.f:0;toe.ask(soil,&s.b,{0,y-.002f,.05f},0,{0,1,0},l);heel.ask(soil,&s.b,{0,y,-.05f},0,{0,1,0},l);if(i==19)s.b.press(holeOf(toe,heel,soil,{0,0,-.03f},{0,0,0},0,1,6,19,1));}
+ const Print&p=s.b.print[0];IS(p.toe>p.heel);NEAR(p.slide,.03f,1e-4f);IS(s.b.height(0,0)<-.006f);
+ Sole on,off;const Tread a=on.ask(soil,&s.b,{0,.01f,0},0,{0,1,0},0),b=off.ask(soil,&s.b,{2,.01f,0},0,{0,1,0},0);IS(a.height<-.005f);IS(b.height==0);IS(a.stiff>b.stiff);
+ Sole rim;const Tread r=rim.ask(soil,&s.b,{0,.01f,.085f},0,{0,1,0},0);IS(r.normal.y<.9995f);
+ const auto grips=[](Footing f,f32 wet){Sole q;const Soil s=soilOf(f,wet);q.ask(s,nullptr,{0,-.005f,0},0,{0,1,0},5000);return q.ask(s,nullptr,{0,-.005f,0},0,{0,1,0},5000).grip;};
+ const f32 fibre=grips(Footing::Fibre,.5f),wet=grips(Footing::Turf,1),mud=grips(Footing::Mud,1);std::printf("       fibre %.2f, soaked turf %.2f, mud %.2f\n",fibre,wet,mud);IS(fibre>.65f&&fibre<1);IS(wet<fibre&&mud<wet);IS(mud>.1f);
+ // Uphill the plane of the spring goes through the place where the soil pushes as hard.
+ Sole hill;const V3 up=unit(V3{-.2f,1,0});hill.ask(soil,nullptr,{0,-.008f,0},0,up,3000);const Tread t=hill.ask(soil,nullptr,{0,-.008f,0},0,up,3000);NEAR((t.height+.008f)*up.y*t.stiff,hill.pushed,.01f*hill.pushed);
 }
 }
