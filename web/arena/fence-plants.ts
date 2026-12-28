@@ -52,7 +52,7 @@ export const florists:Florist[]=[
  row('privet','oleander','petunia','petunia','cushion','none',0x3a2c20,['white','violet'],.62,.82),    // Shanghai: no pot to be seen. Low green cushions heaped together, white or violet on them, a dark shrub behind
  row('cypress','laurel','geranium','petunia','hosta','plaster',0xe9e8e2,['red','violet'],.74,1.06), // Tokyo: young conifers, red and violet in white plastic troughs, as in August 2021
  row('trained','geranium','petunia','geranium','fern','slats',0xeceae2,['red','violet'],.56,.80),       // Sydney: a dark climber trained on a cone, white boxes of pales with whatever was in flower at the nursery
- row('plume','grass','lantana','thrift','agave','stone',0xd6bd94,['apricot'],.94,1.1),              // AlUla: grasses and pale stone, hardly a flower
+ row('palm','laurel','petunia','mum','cushion','tub',0x6d7274,['white','rose'],.86,1.02),              // AlUla: what stands at the fences near Riyadh: a palm no higher than a wing, white and rose petunias, all in the grey plastic pot from the nursery
  row('olive','bougainvillea','lavender','lavender','santolina','plaster',0xf0eadd,['rose','violet'],.88,1.14), // Saint-Tropez: lavender from inland, bougainvillea over whitewash
  row('cypress','agapanthus','geranium','geranium','strap','glaze',0xf2eee2,['blue','white'],.82,1.16), // Cascais: African lilies stand along every road there in July
  row('citrus','geranium','geranium','geranium','agave','plaster',0xf6f1e6,['red','pink'],.84,1.12), // Vejer: the patios, pots on white walls

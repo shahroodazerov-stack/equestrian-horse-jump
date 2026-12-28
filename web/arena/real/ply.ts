@@ -6,7 +6,7 @@ import {pic} from '../fences-paint'
 import {max,min,PI} from '../fences-parts'
 export const board=painted(0xe4e1d8,{wear:.6}),ply=M('wood',0xb79c74,{rough:.85,wear:.4}),rubber=M('rust',0x1b1a19,{rough:.95,wear:.2})
 // A wing on the left is the right one turned round. What has letters or signs on it is turned back.
-const lettered:Record<number,readonly string[]>={0:['dial','post','name','class'],24:['luck','slice','pillarL','dial','navy'],26:['disc','badge','shield']}
+const lettered:Record<number,readonly string[]>={0:['dial','post','name','class'],24:['luck','slice','pillarL','dial','navy'],26:['disc','badge','shield'],27:['title','medal']}
 export const picture=(k:Craft,site:number,name:string)=>{const [a,b,c,d]=pic(site,name);return k.m.determinant()<0&&lettered[site]?.includes(name)?[c,b,a,d]:[a,b,c,d]}
 // A printed sheet cut to an outline, with the board behind it. `W` and `H` are what the picture covers,
 // its lower left corner at x0, y0.

@@ -248,7 +248,7 @@ export const pairIn=(scene:T.Scene)=>scene.children.find(o=>o.name!=='Home'&&!o.
 
 // Steel under a hoof, and whatever is strapped to a pastern.
 const lowest=(o:T.Mesh)=>/^tack-(steel|guard)/.test((o.material as T.Material).customProgramCacheKey?.()??'')
-const floors=/^(Competition surface|Pressed sand|Standing blades|Distant blades)$/
+const floors=/^(Competition surface|Run-off|Pressed sand|Standing blades|Distant blades)$/
 let busy=false
 onVenue('contact',({scene,course,low})=>{
  shade.openBox.value.set(0,0,0,0);shade.openSky.value=null;shade.bodyAt.value.y=-99

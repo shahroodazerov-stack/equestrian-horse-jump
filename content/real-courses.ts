@@ -197,4 +197,47 @@ export const realCourses:Record<number,Design[]>={0:[
   [up(5,0)],
   [ox(5,1,6),up(5,6,{strides:6})],
   [ox(3,1.04,5)]]}
+],27:[
+ // The sand of the equestrian village. A hundred and twenty metres long and only forty-five wide: the lines run up and down, and every
+ // turn is at an end, between the boards.
+ {id:'masters327',question:'Six strides from 1 to 2 at once, up the whole side. The double at 4 stands on the way back, and from 8 to 9 it is five after the treble.',name:'Grand Prix of AlUla',lines:[
+  [ox(14,.95,1),up(7,4,{strides:6})],
+  [ox(6,1,2)],
+  [up(9,0,{part:1}),ox(12,.95,0,{strides:1,part:2})],
+  [up(4,3),ox(5,1.04,3,{strides:5})],
+  [ox(4,1.06,6)],
+  [ox(11,.9,1,{part:1}),up(11,1,{strides:1,part:2}),up(12,1,{strides:2,part:3})],
+  [up(3,5),ox(4,1.04,5,{strides:5})],
+  [ox(0,1.1,4)]]},
+ {id:'gp327s',question:'Seven strides from 2 to 3 and six from 6 to 7. Both can be ridden in one less, and in a ring this narrow nobody gets the time back in the turns.',name:'Speed class',mode:3,lines:[
+  [ox(12,.95,3)],
+  [ox(8,.95,6),up(6,6,{strides:7})],
+  [up(8,4,{part:1}),ox(12,.95,4,{strides:1,part:2})],
+  [ox(5,1,0)],
+  [up(4,2),ox(5,1.04,2,{strides:6})],
+  [ox(3,1.06,5)]]},
+ {id:'gp327m',question:'Three lines on the long sides: five strides, then five, then six.',name:'Team competition',lines:[
+  [up(12,2)],
+  [ox(8,.95,4),up(6,4,{strides:5})],
+  [up(9,5,{part:1}),ox(12,.95,5,{strides:2,part:2})],
+  [ox(5,1.02,1),up(4,1,{strides:5})],
+  [ox(4,1.04,6)],
+  [up(4,3),ox(3,1.06,3,{strides:6})],
+  [up(2,0)]]},
+ {id:'challenge327',question:'The treble stands at 4, before anybody has settled, and the double at 9 on the way home.',name:'Village championship',lines:[
+  [ox(16,.9,5)],
+  [up(7,3),ox(6,1,3,{strides:6})],
+  [up(9,1,{part:1}),ox(12,.95,1,{strides:1,part:2}),up(12,1,{strides:2,part:3})],
+  [ox(5,1.02,4)],
+  [up(4,2),ox(4,1.04,2,{strides:5})],
+  [up(3,6)],
+  [ox(10,.95,0,{part:1}),up(11,0,{strides:1,part:2})],
+  [ox(0,1.1,5)]]},
+ {id:'masters327s',question:'Six strides from 2 to 3 up one side, five from 5 to 6 down the other.',name:'Small Grand Prix',lines:[
+  [up(14,4)],
+  [up(8,2),ox(7,.95,2,{strides:6})],
+  [up(10,3,{part:1}),ox(12,.95,3,{strides:1,part:2})],
+  [up(5,5),ox(5,1,5,{strides:5})],
+  [up(3,0)],
+  [ox(2,1.05,6)]]}
 ]}

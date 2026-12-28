@@ -1,0 +1,68 @@
+// Cliffs round a ring that stand as they do in reality. tools/assets/places/crags measures their outlines from above and their heights
+// from photographs, breaks them into pillars and tells every corner how much sky it sees and whether the sun reaches it. Their skin is
+// one long wall of real sandstone, 533 metres of it, with its stains, seams and cracks. Two small tiles add what lies loose on it.
+import * as T from 'three'
+import {MeshoptDecoder} from 'meshoptimizer'
+import {distant} from '../sward'
+import {picture} from '../../view/textures'
+
+const wanted=new Set(['alula'])
+type Part={n:number,t:number,at:[number,number,number],s:number,a:number,b:number}
+type Rock={small:ArrayBuffer,large:ArrayBuffer}
+const rocks=new Map<string,Rock>();let skin:Promise<T.Texture[]>|undefined,skins:T.Texture[]|undefined
+export async function loadCrags(place:string){
+ if(!wanted.has(place)||typeof Image==='undefined')return
+ skin??=Promise.all([picture('crags/wall',{srgb:true,repeat:true,up:true}),...['wall-n','worn','rubble'].map(n=>picture('crags/'+n,{repeat:true,up:true}))])
+ const [s,small,large]=await Promise.all([skin,...['-small',''].map(q=>rocks.get(place)?.[q?'small':'large']??fetch(`./crags/${place}${q}.bin`).then(r=>r.arrayBuffer()))] as const)
+ skins=s;for(const t of s){t.wrapS=T.RepeatWrapping;t.wrapT=T.RepeatWrapping}
+ rocks.set(place,{small,large})
+}
+// suns: where it stood for the first and for the second set of shadows, degrees right of straight ahead and up. murk is the air of the place.
+export type Look={low:boolean,murk:number,suns:[[number,number],[number,number]],tint?:[number,number,number],top?:[number,number,number],scree?:[number,number,number]}
+const LONG=533
+function stone(o:Look){
+ const m=new T.MeshStandardMaterial({roughness:1}),[wall,form,worn,rubble]=skins!,v3=(v:readonly number[])=>`vec3(${v.map(x=>x.toFixed(4)).join(',')})`
+ const dir=([a,e]:[number,number])=>{a*=Math.PI/180;e*=Math.PI/180;return v3([Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)])}
+ m.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,{wall_:{value:wall},form_:{value:form},worn_:{value:worn},rubble_:{value:rubble}})
+  s.vertexShader='attribute vec2 rise;attribute vec4 lit;varying vec3 at_,n_;varying vec2 rise_;varying vec3 lit_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat_=(modelMatrix*vec4(transformed,1.)).xyz;n_=normal;rise_=rise;lit_=lit.xyz;')
+  s.fragmentShader=`varying vec3 at_,n_;varying vec2 rise_;varying vec3 lit_;uniform sampler2D wall_,form_,worn_,rubble_;vec3 lean_;float sun_;\n`+s.fragmentShader
+   .replace('#include <map_fragment>',`{
+    vec3 n=normalize(n_);float v=clamp(rise_.x,.012,.985),a=n.x*n.x/max(n.x*n.x+n.z*n.z,1e-4),k=smoothstep(.38,.62,a);
+    // The wall hangs on two upright planes. The photograph never lies on a slope: there weathered stone shows, and scree at the foot.
+    vec2 p=vec2(-at_.z+.25*at_.x,at_.x-.25*at_.z)/${LONG.toFixed(1)};vec2 dx=dFdx(at_.xz),dy=dFdy(at_.xz),vx=vec2(dFdx(v),dFdy(v));
+    vec2 ax=vec2(-dx.y+.25*dx.x,vx.x*${LONG.toFixed(1)}),ay=vec2(-dy.y+.25*dy.x,vx.y*${LONG.toFixed(1)}),bx=vec2(dx.x-.25*dx.y,ax.y),by=vec2(dy.x-.25*dy.y,ay.y);
+    vec3 c1=textureGrad(wall_,vec2(p.x,v),ax/${LONG.toFixed(1)},ay/${LONG.toFixed(1)}).rgb,c2=textureGrad(wall_,vec2(p.y,v),bx/${LONG.toFixed(1)},by/${LONG.toFixed(1)}).rgb;
+    vec3 f1=textureGrad(form_,vec2(p.x,v),ax/${LONG.toFixed(1)},ay/${LONG.toFixed(1)}).rgb*2.-1.,f2=textureGrad(form_,vec2(p.y,v),bx/${LONG.toFixed(1)},by/${LONG.toFixed(1)}).rgb*2.-1.;
+    vec3 rock=mix(c2,c1,k)*${v3(o.tint??[1,1,1])},t1=vec3(.243,0.,-.970),t2=vec3(.970,0.,-.243),up=vec3(0.,1.,0.);
+    // Fresh pale scars stand out far more on the wall of the photograph than on these rocks.
+    rock*=pow(max(dot(rock,vec3(.21,.72,.07)),.05)/.20,-.42);
+    lean_=mix(t2*f2.x+up*f2.y,t1*f1.x+up*f1.y,k)*1.25;
+    vec3 w=texture2D(worn_,at_.xz/19.).rgb,w2=texture2D(worn_,(k>.5?at_.zy:at_.xy)/11.).rgb,r=texture2D(rubble_,at_.xz/9.).rgb;
+    float flat_=smoothstep(.52,.80,n.y+.22*(w.b-.67)),foot=smoothstep(.30,.75,rise_.y+.5*(r.b-.6));
+    rock*=mix(1.,w2.b*w2.b*2.15,.45);lean_+=(k>.5?t1:t2)*(w2.g*2.-1.)*.30+up*(w2.r*2.-1.)*.30;
+    vec3 head=${v3(o.top??[.42,.30,.19])}*w.b*w.b*2.2,loose=${v3(o.scree??[.40,.27,.165])}*r.b*r.b*2.2;
+    vec3 flatN=vec3(w.g*2.-1.,0.,-(w.r*2.-1.)),looseN=vec3(r.g*2.-1.,0.,-(r.r*2.-1.));
+    rock=mix(rock,head,flat_*.85);lean_=mix(lean_,flatN*.8,flat_);rock=mix(rock,loose,foot);lean_=mix(lean_,looseN*1.1,foot);
+    diffuseColor.rgb=rock;sun_=1.;
+    #if NUM_DIR_LIGHTS>0
+    {vec3 d=directionalLights[0].direction;sun_=mix(1.,smoothstep(.15,.85,lit_.y),smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[0])})));sun_*=mix(1.,smoothstep(.15,.85,lit_.z),smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[1])})));}
+    #endif
+   }`)
+   .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*lean_);')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.3;material.specularF90=.08;')
+   .replace('#include <aomap_fragment>','{float o=mix(.26,1.,lit_.x)*(1.+.85*(1.-abs(normalize(n_).y)));reflectedLight.indirectDiffuse*=o;reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
+ }
+ m.customProgramCacheKey=()=>'crags'+JSON.stringify(o);return distant(m,o.murk,1)
+}
+export function crags(root:T.Object3D,place:string,o:Look){
+ const all=rocks.get(place);if(!all||!skins)return
+ const b=o.low?all.small:all.large,size=new DataView(b).getUint32(0,true),list=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,size))) as Part[],m=stone(o);let at=4+size
+ for(const p of list){
+  const v=new Uint8Array(p.n*16),i=new Uint8Array(p.t*12);MeshoptDecoder.decodeVertexBuffer(v,p.n,16,new Uint8Array(b,at,p.a));at+=p.a;MeshoptDecoder.decodeIndexBuffer(i,p.t*3,4,new Uint8Array(b,at,p.b));at+=p.b
+  const g=new T.BufferGeometry(),short=new T.InterleavedBuffer(new Uint16Array(v.buffer),8),byte=new T.InterleavedBuffer(v,16)
+  g.setAttribute('position',new T.InterleavedBufferAttribute(short,3,0));g.setAttribute('rise',new T.InterleavedBufferAttribute(byte,2,6,true));g.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new Int8Array(v.buffer),16),3,8,true));g.setAttribute('lit',new T.InterleavedBufferAttribute(byte,4,12,true))
+  g.setIndex(new T.BufferAttribute(new Uint32Array(i.buffer),1));const e=new T.Mesh(g,m);e.name='Cliffs';e.position.set(...p.at);e.scale.setScalar(p.s);g.computeBoundingSphere();e.castShadow=e.receiveShadow=false;e.userData.noShadow=true;root.add(e)
+ }
+}
+export const forgetCrags=(place:string)=>rocks.delete(place)

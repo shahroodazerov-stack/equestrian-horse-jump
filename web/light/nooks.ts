@@ -82,7 +82,7 @@ export const nookShader=`
   return k;
  }`
 const people=/public|Ring crew/i
-const never=/^(Competition surface|Pressed sand|Standing blades|Distant blades|Photographed sky)$/
+const never=/^(Competition surface|Run-off|Pressed sand|Standing blades|Distant blades|Photographed sky)$/
 const done=new WeakSet<T.Material>()
 export function nooked(m:T.Material,person:boolean){
  if(done.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return

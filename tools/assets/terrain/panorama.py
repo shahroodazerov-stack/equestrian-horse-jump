@@ -17,10 +17,13 @@ sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from places import PLACES, SITES, LANDS
 
 # The pictures were graded to please. Bring them back to measured reflectance.
-TONE = dict(athens=(.64, .76, .80), monaco=(.86, .93, .92), rome=(.9, .95, .9))
+TONE = dict(athens=(.64, .76, .80), monaco=(.86, .93, .92), rome=(.9, .95, .9), alula=(.46, .50, .93))
 # Pictures from orbit are taken in high summer and wash scrub out to straw. Against a photo from the ring the slopes are half as light and
 # nearly grey. Only bare rock, a quarry for instance, keeps most of its light.
 SCRUB = dict(athens=(.50, .62, .52))
+# Sand and sandstone come out of the same pictures pink and green, most of the sand burnt out. Only how light they are is worth keeping: the
+# lightness at the fifth, fiftieth and ninety-fifth hundredth, and the colour from dark rock to sand, measured on photographs from the ring.
+DESERT = dict(alula=((.13, .25, .44), (1.30, .92, .66), (1.25, .97, .66)))
 HALF, PAD, ROWS, SS = 6112, 16, 512, 2      # half a turn, its margins, height, samples
 CIRC = 40075016.7
 lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
@@ -31,6 +34,11 @@ def scrub(rgb, light, grey, rock):
     y = rgb @ np.array([.21, .72, .07], 'f4'); t = np.clip((y - .36) / .20, 0, 1); t = t * t * (3 - 2 * t)
     q = rgb * (1 - grey * (1 - .5 * t))[..., None] + (y * grey * (1 - .5 * t))[..., None] * np.array([1.05, 1.01, .84], 'f4')
     return q * (light + (rock - light) * t)[..., None]
+
+
+def desert(rgb, solid, out, dark, sand):
+    y = rgb @ np.array([.21, .72, .07], 'f4'); y = np.interp(y, np.percentile(y[solid], (5, 50, 95)), out).astype('f4'); t = np.clip((y - out[1] * .8) / (out[2] - out[1]), 0, 1)[..., None]
+    return y[..., None] * (np.array(dark, 'f4') * (1 - t) + np.array(sand, 'f4') * t)
 
 
 def mosaic(tiles, kind, z, lat, lon, reach):
@@ -156,7 +164,7 @@ def masks(sat, frame, H, hf, tall):
 
 def render(tiles, out, name):
     lat, lon, eye, north = PLACES[name]; N, nf = mosaic(tiles, 'dem', 13, lat, lon, 13000); F, ff = mosaic(tiles, 'dem', 11, lat, lon, 75000)
-    N = gaussian_filter(N, .9); F = gaussian_filter(F, .6); site = LANDS.get(name) or SITES.get(name, {}); snow = site.get('snow', (0., 0.)); sea = name == 'monaco' or site.get('coast', False); start = site.get('near', 690.) if site else 190.
+    N = gaussian_filter(N, .9); F = gaussian_filter(F, .6); site = LANDS.get(name) or SITES.get(name, {}); snow = site.get('snow', (0., 0.)); sea = name == 'monaco' or site.get('coast', False); start = site.get('near', 690.) if site else 190.; open_ = site.get('clear', 0); open_ = float(site.get('band', 0) if isinstance(open_, list) else open_)   # a list is a box of the survey, band says the same for the horizon
     if site.get('level'): # the survey from orbit measured the roofs of the town
         k = site['level']; base_ = float(np.median(N[int(nf[1]) - 20:int(nf[1]) + 20, int(nf[0]) - 20:int(nf[0]) + 20])); N = np.where(N < .6, N, base_ + (gaussian_filter(N, 6) - base_) * k).astype(N.dtype)
     # Lakes the radar could not read: latitude, longitude and radius in metres.
@@ -182,14 +190,15 @@ def render(tiles, out, name):
     shade = 1 - np.clip((gaussian_filter(N, 7) - N) / 60, -.12, .5); shade = shade.astype('f4')
     G = tileable(2048, 1, 6, 8, True, .55); B = tileable(1024, 2, 24, 5, False, .6); C, T = crowns(1024, 3, 5200)
     tree = dict(calgary=15., athens=7., monaco=8.).get(name, 12.); arg = (N, nf, F, ff, *m0, s[0][1], *m1, s[1][1], S0, s[0][1], S1, s[1][1], S2, s[2][1], shade, G, C, B, T, tree)
-    A, M = march(math.radians(north), 1440, 720, math.radians(-2), math.radians(30), eye, *arg, start, 78000., sea, *map(float, snow), float(site.get('clear', 0))); high = 32 * (1 - np.argmax(A[..., 3].any(1)) / 720) - 2
-    e0, e1 = -1.2, high * 1.04 + .4; A, M = march(math.radians(north), HALF * 2 * SS, ROWS * SS, math.radians(e0), math.radians(e1), eye, *arg, start, 78000., sea, *map(float, snow), float(site.get('clear', 0)))
+    A, M = march(math.radians(north), 1440, 720, math.radians(-2), math.radians(30), eye, *arg, start, 78000., sea, *map(float, snow), open_); high = 32 * (1 - np.argmax(A[..., 3].any(1)) / 720) - 2
+    e0, e1 = -1.2, high * 1.04 + .4; A, M = march(math.radians(north), HALF * 2 * SS, ROWS * SS, math.radians(e0), math.radians(e1), eye, *arg, start, 78000., sea, *map(float, snow), open_)
     k = lambda a: a.reshape(ROWS, SS, HALF * 2, SS, 4).mean((1, 3)); cover = k(A)[..., 3]; A = k(np.dstack([A[..., :3] * A[..., 3:], A[..., 3]])); M = k(M * A.repeat(SS, 0).repeat(SS, 1)[..., 3:] ** 0 * 1.)
     w = np.maximum(cover, 1e-3)[..., None]; rgb = A[..., :3] / w; form = M / w
     # Let colour and distance run on past the skyline, for clean filtering.
     solid = cover > .5; first = np.argmax(solid, 0); r = np.arange(ROWS)[:, None]; src = np.where(r < first, first, r); c = np.arange(HALF * 2)[None]; rgb = rgb[src, c]; form = form[src, c]
     print(name, 'rises to %.1f degrees' % high, 'mean', rgb[solid].mean(0).round(3), flush=True)
     if name in SCRUB: rgb = scrub(rgb, *SCRUB[name])
+    if name in DESERT: rgb = desert(rgb, solid, *DESERT[name])
     def fold(a): a = np.concatenate([a[:, -PAD:], a, a[:, :PAD]], 1); return np.concatenate([a[:, :HALF + 2 * PAD], a[:, HALF:HALF * 2 + 2 * PAD]], 0)
     pic = np.dstack([srgb(np.clip(rgb * 1.6, 0, 1)), cover]); Image.fromarray((fold(pic) * 255 + .5).astype('u1')).save(f'{out}/{name}.webp', quality=80, alpha_quality=90, method=6, exact=True)
     # The normal in the frame of the arena: x to the right of north, z towards the south.

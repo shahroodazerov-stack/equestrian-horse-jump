@@ -171,6 +171,8 @@ def survey(src, tiles, out, name, plan):
     ring = box(-W, -L, W, L); keep = s.get('clear', [22, 22, 30, 22]); clear = box(-W - keep[1], -L - keep[0], W + keep[3], L + keep[2])      # sides 0 north, 1 left, 2 south, 3 right
     H = heights(tiles, lat, lon, bearing, s.get('smooth', 28)); k = (GRID - 1) / (2 * HALF)
     if s.get('flat'): H *= 0
+    crags = np.load(f'{os.path.dirname(os.path.abspath(__file__))}/crags/{name}.npz') if s.get('crags') else None      # cliffs that are models of their own: the sand between them, and how high they stand
+    if crags is not None: H = crags['ground'] / 10.
     for la, lo, R_ in s.get('lakes', []):      # water the radar could not read
         z_ = (la - lat) * 111320; e_ = (lo - lon) * 111320 * math.cos(math.radians(lat)); t_ = math.radians(bearing); X_, Z_ = e_ * math.cos(t_) - z_ * math.sin(t_), -(e_ * math.sin(t_) + z_ * math.cos(t_))
         yy_, xx_ = np.mgrid[0:GRID, 0:GRID]; w_ = np.clip((R_ + 40 - np.hypot(xx_ / k - HALF - X_, yy_ / k - HALF - Z_)) / 80, 0, 1); H = H * (1 - w_) + np.minimum(H, 0) * w_
@@ -219,12 +221,14 @@ def survey(src, tiles, out, name, plan):
         elif u in ('residential', 'commercial', 'retail', 'industrial', 'education', 'military'): paint(q, s.get('town', (120, 135, 0))); gardens.append(q)
         elif u in ('farmland', 'farmyard', 'orchard', 'vineyard', 'allotments', 'brownfield', 'construction', 'greenfield'): paint(q, FIELD)
         elif n in ('beach', 'sand', 'dune', 'bare_rock', 'shingle') or f in ('sand', 'earth', 'dirt', 'ground') or v == 'horse_riding' and f != 'grass' and p.area < 9000: paint(q, SAND)
+        elif s.get('unpaved') and (t.get('amenity') == 'parking' or t.get('highway')): continue
         elif t.get('amenity') == 'parking' or f in ('asphalt', 'concrete', 'paved', 'paving_stones') or t.get('highway') or t.get('area:highway'): paint(q, PAVE)
         elif f in ('gravel', 'fine_gravel', 'compacted'): paint(q, (90, 0, 165))
         elif u in ('grass', 'meadow', 'village_green', 'recreation_ground', 'cemetery', 'flowerbed') or v in ('park', 'garden', 'pitch', 'golf_course', 'common', 'playground', 'track') or n in ('grassland', 'heath'): paint(q, LAWN)
     for l, t in sorted(lines, key=lambda a: a[1].get('highway') not in SOFT):
         h = t.get('highway')
-        if h in ROAD and not t.get('tunnel') and l.intersects(extent): paint(l.buffer(ROAD[h] / 2, cap_style=2), (90, 0, 165) if h in SOFT or t.get('surface') in ('gravel', 'fine_gravel', 'compacted', 'unpaved', 'dirt', 'ground', 'sand') else PAVE)
+        if h in ROAD and not t.get('tunnel') and l.intersects(extent): paint(l.buffer(ROAD[h] / 2, cap_style=2), (90, 0, 165) if h in SOFT or s.get('unpaved') or t.get('surface') in ('gravel', 'fine_gravel', 'compacted', 'unpaved', 'dirt', 'ground', 'sand') else PAVE)
+    for w_, p_ in s.get('tracks', []): paint(LineString(p_).buffer(w_ / 2), (100, 0, 155))      # tracks in the sand that the map lacks: width, places along it
     paint(box(-W - 30, -L - 30, W + 30, L + 40), tuple(s.get('apron', (0, 255, 0))))
     if not water.is_empty: paint(water, (0, 0, 0))
     a = np.asarray(im, 'f4'); a = np.dstack([gaussian_filter(a[..., i], .8) for i in range(3)])
@@ -348,11 +352,13 @@ def survey(src, tiles, out, name, plan):
     # What stands on the ground, how it shades its neighbours, and the way to the shore.
     M = 1024; q = M / (2 * HALF); tall = Image.new('F', (M, M), 0.); d = ImageDraw.Draw(tall)
     for b in sorted(book, key=lambda b: b['h']): d.polygon([((b['p'][i] + HALF) * q, (b['p'][i + 1] + HALF) * q) for i in range(0, len(b['p']), 2)], fill=float(b['h'] * (.82 if b['r'] else 1)))
-    walls = np.asarray(tall).copy(); crowns = Image.new('F', (M, M), 0.); d = ImageDraw.Draw(crowns)
+    walls = np.asarray(tall).copy()
+    if crags is not None: walls = np.maximum(walls, crags['rock'] / 2.)
+    crowns = Image.new('F', (M, M), 0.); d = ImageDraw.Draw(crowns)
     for x, _, z, h, k_ in sorted(trees, key=lambda t: t[3]):
         if k_ != 3: c = h * (.20 if k_ in (1, 2) else .34); d.ellipse([(x - c + HALF) * q, (z - c + HALF) * q, (x + c + HALF) * q, (z + c + HALF) * q], fill=float(h * .82))
     crowns = np.asarray(crowns).copy(); az, el = s.get('sun', (225, 42)); t = math.radians(az - bearing); sx, sz, slope = math.sin(t), -math.cos(t), math.tan(math.radians(el)); yy, xx = np.mgrid[0:M, 0:M].astype('f4'); lit = np.ones((M, M), 'f4'); g = map_coordinates(H, [yy / (M - 1) * (GRID - 1), xx / (M - 1) * (GRID - 1)], order=1).astype('f4'); top = np.maximum(walls, crowns)
-    for r_ in np.arange(1.5, 210 if el < 25 else 130, 1.1):
+    for r_ in np.arange(1.5, 400 if crags is not None else 210 if el < 25 else 130, 1.1):
         u, v = xx + sx * r_ * q, yy + sz * r_ * q; rise = r_ * slope; o = (v.astype(int).clip(0, M - 1), u.astype(int).clip(0, M - 1)); hard = walls[o] + g[o] - g > rise; soft = (crowns[o] + g[o] - g > rise) & (crowns[o] * .25 + g[o] - g < rise); lit = np.minimum(lit, np.where(hard, 0, np.where(soft, .16, 1)))
     if s.get('overcast'): lit = .5 + .5 * lit
     from scipy.ndimage import distance_transform_edt as edt

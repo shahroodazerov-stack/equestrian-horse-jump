@@ -7,7 +7,6 @@
 // unlit materials and keep their brightness.
 import * as T from 'three'
 import type {Course} from '../../content/courses'
-import {bowls} from '../arena/alula'
 import {stops} from '../../content/circuit'
 import {photographed} from '../daylit'
 import {diffuseProbe,horizonColour,shareDiffuse,skyProbe,standLine} from '../photo-sky'
@@ -209,13 +208,6 @@ export function show(sc:T.Scene,c:Course,low:boolean){
  }
  const pair=sc.userData.twoMasts as Follow[]|undefined
  if(pair){delete sc.userData.twoMasts;if(pair.length)ringOnly(sc);return ahead(sc,pair)}
- if(stops[c.circuit?.site??0].place==='alula'&&c.mode!==1&&c.mode!==2){
-  // A bowl of fire lights the sand round it. In the last sun one sees that where the shade begins.
-  // Those of the far end burn behind the boards, so their light comes over them: it begins two
-  // metres before the rail.
-  const glow=poolsAt(sc,bowls.flatMap(([x,h,z])=>h<1.6?[x,z+8,5.2]:[x,z,4.2+h]),fireLight)
-  return {update:()=>{},dispose:()=>{glow.geometry.dispose();(glow.material as T.Material).dispose()}}
- }
  if(spotFor(c)?.row!=='final')return
  const dim=(name:string,by:number)=>{const m=(sc.getObjectByName(name) as T.Mesh|undefined)?.material as T.MeshBasicMaterial|undefined;m?.color?.multiplyScalar(by)}
  dim('LED matrices',.16);dim('Lamp diffusion',.2);dim('Strips of light',.4);dim('Lake at dusk',.22);dim('Halo',.42)

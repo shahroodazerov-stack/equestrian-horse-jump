@@ -77,5 +77,22 @@ export const lorries:Partial<Record<number,readonly Piece[]>>={
   {kind:'sign',rails:3,room:.38,deep:.26},             // six green drums
   {kind:'poles',rails:4},                              // grey windows in brown frames
   {kind:'poles',rails:3}                               // black fretwork on ivory
+ ],
+ // AlUla: the lorry of the big shows of the country, 2020 to 2025.
+ 27:[
+  {kind:'poles',rails:4},                              // white pillars with the paint of the Najd
+  {kind:'sign',rails:2,room:.50,deep:.05},             // yellow tubes in knots and waves
+  {kind:'poles',rails:4},                              // portals of sand colour, a blue basin
+  {kind:'sign',rails:2,room:.44,deep:.04,least:.90},   // white nets, half wheels
+  {kind:'poles',rails:3},                              // red nets, blue rings on the ground
+  {kind:'sign',rails:3,room:.34,deep:.04},             // half moons in green and black
+  {kind:'sign',rails:3,room:.28,deep:.04},             // hoops in green and pink
+  {kind:'poles',rails:4},                              // four leaves on a board
+  {kind:'sign',rails:3,room:.30,deep:.05},             // blue doors
+  {kind:'sign',rails:3,room:.24,deep:.05},             // black boards, one gold line
+  {kind:'sign',rails:3,room:.32,deep:.05},             // white heads of horses
+  {kind:'poles',rails:4},                              // two peaks
+  {kind:'poles',rails:4},                              // crossed laths in brown frames
+  {kind:'sign',rails:2,room:.62,deep:.14,least:1}      // black boxes with the name of the village
  ]
 }

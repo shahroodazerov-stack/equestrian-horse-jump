@@ -49,7 +49,7 @@ const undo:Record<string,number[]>={
  sydney:[1.00,0.93,0.95],
  ramatuelle:[1.21,1.28,1.59],
  vejer:[1.11,1.14,1.39],
- alula:[.90,1.05,1.40]
+ alula:[.96,.98,1.02]
 }
 // How much of the colour of the sand is the light of the place. Undefined where nothing is taken back.
 export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as number[]|undefined
@@ -67,7 +67,7 @@ export const soil:Record<string,number[]>={
  sydney:[214,180,152],
  miami:[250,230,210],
  mexico:[227,180,148],
- alula:[222,160,116]
+ alula:[214,206,192]
 }
 // The surveyed colour of a place keeps its lightness and most of its hue. Seen
 // from the ring sand is far greyer than on a sunny photograph of it.

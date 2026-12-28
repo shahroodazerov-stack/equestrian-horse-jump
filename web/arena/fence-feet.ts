@@ -62,6 +62,14 @@ const sparse:Slot[][]=[
 // Before a pool there are no poles to look at, so the front corners carry it all.
 const water:Slot[]=[['spill',.62,.42,1,.10],['filler',.42,-.10,.94],['tall',1.06,-.34,.86],['stems',.62,-.74,.90],['filler',1.26,.34,.84],['filler',.46,-1.24,.92],['shrub',.96,-1.24,.72]]
 const heapWater:Slot[]=[['filler',.56,.40,1.2],['filler',1.0,.34,1.15],['mass',.62,-.12,.9,.1],['tall',1.10,-.30,.8],['filler',.60,-.70,1.15],['filler',1.02,-.98,1.1]]
+// AlUla: pots set down one by one where the camera looks, two or three to a wing, some wings with none in front.
+const pots:Slot[][]=[
+ [['tall',1.28,.10,1.05],['mass',.70,.62,.92,.06],['filler',1.66,.40,.95]],
+ [['mass',1.02,.52,.96,-.08],['shrub',1.46,-.24,.92]],
+ [['mass',.62,.58,.90,.10],['mass',1.24,.66,.98,-.05],['tall',1.52,-.12,.98]],
+ [['tall',1.18,-.30,1.0],['filler',.84,.54,1.0]],
+ [['shrub',1.10,.36,.96],['filler',1.50,.56,.92],['mass',.60,-.58,.9,.12]]
+]
 const dice=(a:number,b:number,c:number)=>{const q=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return q-Math.floor(q)}
 // Metres ahead of a fence and to its right.
 export const across=(g:Gate,x:number,v:number):[number,number]=>{const a=x-g.p[0],b=v-g.p[1];return [a*g.d[0]+b*g.d[1],a*g.d[1]-b*g.d[0]]}
@@ -84,7 +92,7 @@ export function feetOf(c:Course):Foot[]{
    return o.k?wide<1.9+r&&a>-1.3-r&&a<to+1.3+r||wide<.35+r&&a>-9&&a<to+7:wide<1.9+r&&a>-1.6-r&&a<1.6+r||wide<.4+r&&abs(a)<6
   })
   &&!set.some(o=>o.g!==g&&hypot(o.x-x,o.v-v)<r+reach[o.role]*o.size+.3)
- const plans=site===0?shrubs:site===26?sparse:site===25?groves:site===24?heaps:clips.includes(site)?cut:loose,many=plans.length
+ const plans=site===0?shrubs:site===26?sparse:site===25?groves:site===24?heaps:site===27?pots:clips.includes(site)?cut:loose,many=plans.length
  for(const g of jumps){
   const first=g.num===1&&g.part<2,sponsor=design(c,g)?.kind==='sign'||g===jumps[jumps.length-1],pool=g.k===2,own=g.num*5+site*3
   // The parts of a combination share one choice, and its later parts are thinner: there the eye wants poles.

@@ -1,0 +1,105 @@
+# all rocks: solid, fewer triangles where nobody looks, light of the sky and shadow of the sun
+import sys,time;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+from where import WORK,SOURCES
+import numpy as np,pymeshlab
+from numba import njit,prange
+from scipy import ndimage as nd
+from solid import solid,G,rock,X0,Y0,d
+import json
+from multiprocessing import Pool
+AZ,EL=json.load(open(WORK+'suns.json')) if False else ((220,33),(243,14))
+full=G.astype('f4').copy();HL=full.copy()
+@njit(parallel=True,cache=True)
+def sky(P,N,F,x0,y0,d,na,reach):
+    o=np.zeros(len(P),np.float32)
+    for q in prange(len(P)):
+        s=0.
+        for a in range(na):
+            t=(a+.5)/na*6.2831853;cx,cy=np.cos(t),np.sin(t);best=0.
+            px,py,pz=P[q,0]+N[q,0]*1.6,P[q,1]+N[q,1]*1.6,P[q,2]+N[q,2]*1.6+.4;r=2.
+            while r<reach:
+                i=int((px+cx*r-x0)/d+.5);j=int((py+cy*r-y0)/d+.5)
+                if i<0 or j<0 or i>=F.shape[0] or j>=F.shape[1]:break
+                e=(F[i,j]-pz)/r
+                if e>best:best=e
+                r*=1.12;r+=.5
+            # what this slice of the sky gives a face that leans like this one
+            nh=N[q,0]*cx+N[q,1]*cy;nz=N[q,2];th=np.arctan(best);c=np.cos(th);s_=np.sin(th)
+            s+=max(0.,nz*(c*c)*.5+nh*.5*(1.5707963-th-s_*c))
+        o[q]=s/na*2
+    return o
+@njit(parallel=True,cache=True)
+def sun(P,N,F,x0,y0,d,cx,cy,tanel):
+    o=np.zeros(len(P),np.float32)
+    for q in prange(len(P)):
+        px,py,pz=P[q,0]+N[q,0]*2.2,P[q,1]+N[q,1]*2.2,P[q,2]+N[q,2]*2.2+.3;r=2.5;m=1.
+        while r<700:
+            i=int((px+cx*r-x0)/d+.5);j=int((py+cy*r-y0)/d+.5)
+            if i<0 or j<0 or i>=F.shape[0] or j>=F.shape[1]:break
+            k=(pz+r*tanel-F[i,j])/(r*.03+1.2)
+            if k<m:m=k
+            if m<-1:break
+            r+=1.5+r*.006
+        o[q]=min(1.,max(0.,m*.5+.5))
+    return o
+r_=np.random.default_rng(4)
+def block(y0,y1,x0,x1,cut=.24):
+    # a block with broken corners, seen from above; sides as the photograph shows them
+    a,b=x1-x0,y1-y0;c=lambda:cut*(.5+r_.random());return [(x0+a*c(),y0),(x1-a*c(),y0+.06*b*r_.random()),(x1,y0+b*c()),(x1-.05*a*r_.random(),y1-b*c()),(x1-a*c(),y1),(x0+a*c(),y1-.05*b*r_.random()),(x0,y1-b*c()),(x0+.05*a,y0+b*c())]
+Tw=lambda y0,y1,x0,x1,h,t0,lean,gap=.9,cut=.24:(block(y0,y1,x0,x1,cut),h,t0,lean,gap)
+SOUTH=[Tw(-109,-44,-278,-226,66,8,15,1.),Tw(-56,-1,-248,-199,33,10,9,1.2),Tw(-45,-27,-236,-210,53,30,3.5,1.),Tw(-50,-3,-250,-203,84.5,6,18,1.2),Tw(-91,-71,-266,-236,99.5,66,5,.8),Tw(-78,-47,-270,-231,101,58,7.5,1.1),Tw(16.5,27.5,-514,-502,50,20,3.5,.5)]
+FIST=[Tw(58,124,-198,-149,4.6,1,3,.1,.3),Tw(64,121,-194,-153,7.4,3,2.5,.1,.3),Tw(81.5,111,-191,-157,30,13,4.8,.5,.2),Tw(84.6,93.2,-185,-164,45.2,34,1.9,.5,.2),Tw(90.8,99.8,-187,-163,48.6,37,2.1,.5,.2),Tw(97.4,106.8,-185,-163,46.2,35,2.,.5,.2),Tw(113.5,126,-192,-177,20.5,9,4.6,.4,.3),Tw(108,130,-198,-172,9,3,3.5,.2,.3)]
+TWO=[Tw(172,202,-106,-79,5,1,3,.2),Tw(147,176,-127,-100,4.2,1,2.5,.2),Tw(177.5,190,-102,-82,22,8,4.2,.8),Tw(189,199,-101,-84,20.5,8,4,.8),Tw(150,172,-123,-103,17,6,4.5,.6)]
+def near(M):
+    # beside the towers the rest of the rock stays low, so they stand free
+    o=np.full(len(M),200.)
+    for x,y,r,h in ((-222,-26,34,28),(-260,-22,42,34),(-250,-64,27,40),(-226,-70,20,34),(-508,22,20,12)):o=np.where(np.hypot(M[:,0]-x,M[:,1]-y)<r,np.minimum(o,h),o)
+    o=np.where((M[:,0]>-278)&(M[:,1]>-93),np.minimum(o,30),o);o=np.where((M[:,0]>-226)&(M[:,1]>-110),np.minimum(o,11),o)
+    return o
+PARTS=[('A',(-618,-170,-575,62),1.75,3,dict(cell=(40,26),small=(13,9),crown=.68,back=9,apart=.14,towers=SOUTH,top=near,vary=.09,least=58),(76000,17000)),
+ ('B',(-618,-300,88,392),1.75,7,dict(cell=(26,13.5),small=(9,7),crown=.74,back=7,vary=.10,gap=1.6,apart=.22,least=62),(26000,7000)),
+ ('C',(-262,172,-702,-258),2.,9,dict(cell=(80,52),small=(15,10),crown=.50,back=24,vary=.07,gap=.4,apart=.03,talus=.7),(22000,5500)),
+ ('D',(178,388,-472,-312),1.9,11,dict(cell=(66,46),small=(14,10),crown=.48,back=20,vary=.07,gap=.4,apart=.03,talus=.7),(8000,2300)),
+ ('S1',(-206,-140,50,136),.8,5,dict(own=False,towers=FIST,talus=.22,relief=.3,small=(16,12)),(12000,3000)),
+ ('r1',(-134,-70,140,210),.8,13,dict(own=False,towers=TWO,talus=.2,relief=.4,small=(12,9)),(7000,2000)),
+ ('W',(-618,-140,540,898),2.6,15,dict(cell=(60,38),small=(16,11),crown=.58,back=15,vary=.09,gap=1.2,apart=.06,least=66),(12000,4000))]
+def seen(P,N):
+    # how much of the ring sees a face: towards any of these places, near counts more
+    w=np.zeros(len(P))
+    for e in ((-20,-58,3),(20,58,3),(-20,58,3),(24,-50,6),(24,20,6),(0,0,14)):
+        v=np.array(e)-P;r=np.linalg.norm(v,axis=1);w=np.maximum(w,np.clip((v*N).sum(1)/r+.25,0,1)*np.clip(300/r,.25,1.5))
+    return w
+def one(p):
+    n,box,step,seed,o,want=p;t=time.time();P,Q,N,roof=solid(*box,step,seed,**o)
+    x0,x1,y0,y1=box
+    T=np.r_[Q[:,[0,1,2]],Q[:,[0,2,3]]];b=np.empty(len(P));
+    # nothing that lies under the sand
+    from scipy.ndimage import map_coordinates
+    g=map_coordinates(G,[(P[:,0]-X0)/d,(P[:,1]-Y0)/d],order=1);under=P[:,2]<g-1.4;T=T[~under[T].all(1)]
+    w=seen(P,N);out=[]
+    for k in want:
+        ms=pymeshlab.MeshSet();ms.add_mesh(pymeshlab.Mesh(P.astype('f8'),T.astype('i4'),v_normals_matrix=N.astype('f8'),v_scalar_array=(.04+w)))
+        ms.meshing_remove_unreferenced_vertices();ms.meshing_decimation_quadric_edge_collapse(targetfacenum=k,qualityweight=True,preservenormal=True,optimalplacement=True,planarquadric=True,preserveboundary=True)
+        m=ms.current_mesh();V=m.vertex_matrix();F=m.face_matrix()
+        from scipy.spatial import cKDTree
+        n_=N[cKDTree(P).query(V,k=3)[1]].mean(1);fn=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]);vn=np.zeros_like(V);[np.add.at(vn,F[:,i],fn) for i in range(3)];vn/=np.linalg.norm(vn,axis=1,keepdims=True)+1e-9;n_=n_*.35+vn*.65;n_/=np.linalg.norm(n_,axis=1,keepdims=True)+1e-9
+        out.append((V.astype('f4'),F.astype('i4'),n_.astype('f4')))
+    print(n,len(T),[len(o[1]) for o in out],round(time.time()-t,1),flush=True);return out,roof
+if __name__=='__main__':
+    t=time.time()
+    with Pool(4) as p:R=p.map(one,PARTS,chunksize=1)
+    full[:]=G
+    FT=np.full_like(full,-99)
+    for _,q_ in R:
+        x0,y0,s=q_['at'];r,ft=q_['roof'],q_['foot']
+        i,j=np.meshgrid((np.arange(full.shape[0])*d+X0-x0)/s,(np.arange(full.shape[1])*d+Y0-y0)/s,indexing='ij');q=nd.map_coordinates(r,[i,j],order=0,mode='constant',cval=-99);full[:]=np.maximum(full,q);FT[:]=np.maximum(FT,nd.map_coordinates(ft,[i,j],order=1,mode='constant',cval=-99));HL[:]=np.maximum(HL,nd.map_coordinates(q_['high'],[i,j],order=1,mode='constant',cval=-99))
+    np.save(WORK+'full.npy',full);low_=nd.grey_erosion(full,size=(3,3));R=[r[0] for r in R]
+    B=np.radians(280.9)
+    for lod in (0,1):
+        V=np.concatenate([r[lod][0] for r in R]);N=np.concatenate([r[lod][2] for r in R]);k=np.cumsum([0]+[len(r[lod][0]) for r in R]);F=np.concatenate([r[lod][1]+q for r,q in zip(R,k)])
+        ao=sky(V,N,low_,X0,Y0,d,24,160.);suns=[]
+        for az,el in (AZ,EL):
+            a=np.radians(az);e,n=np.sin(a),np.cos(a);cx=np.cos(B)*e-np.sin(B)*n;cy=np.sin(B)*e+np.cos(B)*n;suns.append(sun(V,N,low_,X0,Y0,d,cx,cy,np.tan(np.radians(el))))
+        at=lambda a:nd.map_coordinates(a,[(V[:,0]-X0)/d,(V[:,1]-Y0)/d],order=1,mode='nearest')
+        gg=at(G);v=np.clip((V[:,2]-gg)/np.maximum(at(HL)-gg,8),0,1);ta=np.clip((at(FT)-V[:,2]+1.6)/1.6,0,1)*(at(FT)>-50)
+        np.savez(WORK+f'out{lod}.npz',part=np.concatenate([np.full(len(r[lod][1]),i) for i,r in enumerate(R)]),v=v,ta=ta,V=V,N=N,F=F,ao=ao,s0=suns[0],s1=suns[1]);print(lod,V.shape,F.shape,ao.mean(),suns[0].mean(),suns[1].mean(),round(time.time()-t,1))

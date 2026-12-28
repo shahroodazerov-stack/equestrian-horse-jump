@@ -13,6 +13,8 @@ import {picture as layered} from './view/textures'
 import {landmarks,beachClub,type Mark} from './landmarks'
 import {raise as raiseCity,type City} from './skyline/city'
 import {across} from './skyline/shade'
+import {loadCrags} from './arena/real/crags'
+import {loadVehicles} from './arena/real/vehicles'
 import {loadVistas} from './arena/vista'
 
 export type Building={k:number,h:number,b:number,y:number,r:number,c:string,rc:string,m:string,n:string,p:number[],s?:number[]}
@@ -27,7 +29,7 @@ export const loadWalls=()=>walling??=Promise.all(['places/walls','places/walls-n
 export async function loadPlace(name:string){
  if(places.has(name)||typeof Image==='undefined')return
  const base='./places/'+name
- const [data,cover,shade]=await Promise.all([fetch(base+'.json').then(r=>r.json() as Promise<Place>),picture(base+'.webp'),picture(base+'-shade.webp'),loadWalls(),loadVistas(name)])
+ const [data,cover,shade]=await Promise.all([fetch(base+'.json').then(r=>r.json() as Promise<Place>),picture(base+'.webp'),picture(base+'-shade.webp'),loadWalls(),loadVistas(name),loadCrags(name),loadVehicles(name)])
  // Two show grounds at a time are enough. The rest can be read again.
  while(places.size>1)places.delete(places.keys().next().value!)
  places.set(name,{data,cover,shade})

@@ -45,6 +45,8 @@ const makes:Record<string,(q:Ask)=>void>={
  stele(q){const {k,text,end,a}=q,m=stones[a]??M('travertine',0xf0dfbf,{wear:.3});k.box(m,0,.08,0,.98,.16,.40,{b:.02});k.box(m,0,.20,0,.86,.08,.30,{b:.012});k.cut(m,[[-.38,.24],[.38,.24],[.35,1.52],[-.35,1.52]],0,.17,{b:.01});k.box(m,0,1.55,0,.80,.06,.25,{b:.012});k.cut(m,[[-.40,1.58],[.40,1.58],[.40,1.62],[0,1.80],[-.40,1.62]],0,.22,{b:.008});both(k,()=>{word(k,text,painted(dark(a)?a:0x4a3a2a,{wear:.2}),0,1.28,.090,.58,.20);k.box(gilt(),0,1.08,.087,.52,.012,.006,{b:0});if(end)for(let i=0;i<8;i++)for(let j=0;j<3;j++)if((i+j)%2)k.box(painted(0x4a3a2a),-.28+i*.08,.50+j*.08,.090,.078,.078,.006,{b:0})})},
  // Two peeled posts, a shingle roof and a board on chains.
  timber(q){const {k,b}=q,w=M('oak',0x8a5a34,{wear:.4});for(const s of [-1,1]){k.rod(w,[s*.58,0,0],[s*.56,1.98,0],.085,.07,9);k.beam(w,[s*.56,1.45],[s*.26,1.86],0,.06,.06)}k.box(w,0,1.92,0,1.42,.10,.12);for(const s of [-1,1])k.in(0,2.06,s*.13,()=>k.box(M('shingle',0x8b6a4c,{wear:.3}),0,0,0,1.62,.035,.40,{b:0}),{rx:s*.62});for(const s of [-1,1])k.rod(iron(0x2a2d31),[s*.36,1.87,0],[s*.36,1.70,0],.008,.008,5);sign({...q,c:b},1.52,.94,.32,q.a,w);for(const s of [-1,1])k.ball(M('stone',0x8c877c),s*.60,.05,.02,[.20,.13,.17],8)},
+ // A black box as high as a hip, a printed board on top with the word, as at the boards of the ring behind it.
+ upright(q){const {k,text}=q,n=painted(0x1b1c1f,{rough:.5,wear:.4}),w=painted(0xeeece6,{rough:.5,wear:.35});k.box(black,0,.012,0,.72,.024,.46,{b:.004});k.box(n,0,.52,0,.60,1.0,.32,{b:.006});k.box(w,0,1.16,0,.74,.24,.045,{b:.004});for(const s of [-1,1])k.box(black,s*.24,1.03,0,.03,.05,.03);both(k,()=>{word(k,text,painted(0x1b1c1f),0,1.16,.024,.62,.15);word(k,'ALFURSAN',white,0,.72,.162,.48,.085);k.box(white,0,.58,.162,.40,.006,.004,{b:0});word(k,'ALULA',white,0,.48,.162,.24,.065)})},
  // A navy box that narrows towards the top, as sponsors give them, a red plate on it with the word.
  plinth(q){const {k,text}=q,n=painted(0x1b2242,{rough:.45,wear:.3}),r=painted(0xc02b30,{rough:.5,wear:.3}),h=.78;k.cut(n,[[-.52,.02],[.52,.02],[.36,h],[-.36,h]],0,.46,{b:.008});k.box(black,0,.012,0,1.06,.024,.50,{b:.004});k.box(r,0,h+.12,0,.54,.20,.05,{b:.006});for(const s of [-1,1])k.box(black,s*.18,h+.02,0,.03,.06,.03);both(k,()=>{word(k,text,white,0,h+.12,.027,.46,.13);word(k,'MARKOPOULO',white,0,.40,.232,.74,.15)})},
  // One smooth block, the word from top to bottom.
@@ -61,7 +63,7 @@ const makes:Record<string,(q:Ask)=>void>={
 }
 const stones:Record<number,Mat>={0x0f63a8:M('marble',0xf4f1ea,{wear:.25}),0xcdbb97:M('travertine',0xf0dfbf,{wear:.3}),0xb9643c:M('sandstone',0xe0a878,{wear:.3}),0x0f6a52:M('stone',0xb9a78e,{wear:.3})}
 // By the row of the arena.
-const kinds='plinth column timber lantern stele column mast lantern pylon column brick column column mast brick pylon timber mast mast coral pylon pylon stele coral lantern pylon timber stele mast lime lime pylon'.split(' ')
+const kinds='plinth column timber lantern stele column mast lantern pylon column brick column column mast brick pylon timber mast mast coral pylon pylon stele coral lantern pylon timber upright mast lime lime pylon'.split(' ')
 // What crowns the post of a flag, and its paint: white, or the paint of the show.
 const crowns='ball ball cone spear ball ball ball spear disc spear disc ball ball ball disc disc cone ball cone ball disc disc cone ball spear disc cone cone ball ball ball ball'.split(' ')
 const outfit=(root:T.Object3D,low:boolean,seed:number,at:T.Matrix4,make:(k:Craft)=>void)=>{
