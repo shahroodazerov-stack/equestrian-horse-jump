@@ -87,14 +87,16 @@ function judges(b:Body,low:boolean){
 }
 // ---------------------------------------------------------------- the roof
 function roof(b:Body,low:boolean){
- const steel=paint('steel',0xd9d2be),tip=paint('steel',0xf0efe8),sheet=paint('sheet',0xf1f2ef),under=paint('sheet',0xd8cbd0),grate=paint('zinc',0x7f8687),tail=319.3,node=18.95,n=low?3:5
+ const steel=paint('steel',0xcdc5b0),tip=paint('steel',0xf0efe8),sheet=paint('sheet',0xf1f2ef),under=paint('sheet',0xa79f92),grate=paint('zinc',0x7f8687),tail=319.3,node=18.95,n=low?3:5
  const top=(a:number,r:number)=>bent(a,roofLine(r),r),foot=(r:number)=>r<column?roofLine(271.8)-.3+(node-roofLine(271.8)+.3)*(r-271.8)/(column-271.8):node+(roofLine(tail)-node)*(r-column)/(tail-column)
  const low_=(a:number,r:number)=>bent(a,foot(r),r),lines=[276,281.6,287.2,292.8,298.4,column,309,314]
  const double=[5,10,14,19],list:number[]=[];for(let i=0;i<=bays;i++){const a=at(i);double.includes(i)?list.push(a-degrees(.42,300),a+degrees(.42,300)):list.push(a)}
  for(const a of list){
-  b.pipe(steel,[top(a,271.8),top(a,tail)],.13,low?4:6);b.pipe(steel,[low_(a,272.2),low_(a,column),low_(a,tail-.3)],.17,low?4:6)
+  // The upper one is a plate girder as deep as a man's leg, thinner at its tip. The lower one is a tube.
+  const deep=(r:number)=>bent(a,roofLine(r)-.16,r);b.bar(steel,bent(a,roofLine(271.8)-.02,271.8),bent(a,roofLine(274.6)-.09,274.6),.26,.42,true);b.bar(steel,deep(274.4),deep(tail),.26,.64,false);b.pipe(steel,[low_(a,272.2),low_(a,column),low_(a,tail-.3)],.15,low?4:7)
+  if(!low)for(const q of lines.slice(0,-1)){const w=degrees(.02,q),y=foot(q),g=(o:number,u:number,v:number)=>bent(a+o*w,y+v,q+u);for(const o of [1,-1])o>0?b.quad(steel,g(o,-.42,-.2),g(o,.42,-.2),g(o,.26,.42),g(o,-.26,.42)):b.quad(steel,g(o,.42,-.2),g(o,-.42,-.2),g(o,-.26,.42),g(o,.26,.42))}
   // Uprights and slanting bars between the two, five fields in front of the column and two behind it.
-  for(let i=1;i<lines.length;i++){const p=lines[i-1],q=lines[i];if(i<5)b.pipe(steel,[top(a,q),low_(a,q)],.07,n);if(!low||i>2)b.pipe(steel,i<6?[top(a,q),low_(a,p)]:[top(a,q),low_(a,i===6?column:q-3)],.075,n)}
+  for(let i=1;i<lines.length;i++){const p=lines[i-1],q=lines[i];if(i<5)b.pipe(steel,[top(a,q),low_(a,q)],.085,n);if(!low||i>2)b.pipe(steel,i<6?[top(a,q),low_(a,p)]:[top(a,q),low_(a,i===6?column:q-3)],.095,n)}
   // White plates close the ends of the tubes.
   const e=degrees(.3,271.8),y=roofLine(271.8);b.quad(tip,bent(a-e,y-.36,271.6),bent(a+e,y-.36,271.6),bent(a+e,y+.24,271.6),bent(a-e,y+.24,271.6));if(!low){b.quad(tip,bent(a-e,y+.24,271.6),bent(a+e,y+.24,271.6),bent(a+e,y+.2,272.5),bent(a-e,y+.2,272.5));b.quad(tip,bent(a+e,y-.36,271.6),bent(a+e,y-.36,272.5),bent(a+e,y+.2,272.5),bent(a+e,y+.24,271.6));b.quad(tip,bent(a-e,y-.36,272.5),bent(a-e,y-.36,271.6),bent(a-e,y+.24,271.6),bent(a-e,y+.2,272.5))}
   // The strut behind, from a block of concrete in the square up to the tail.
@@ -102,8 +104,10 @@ function roof(b:Body,low:boolean){
  }
  for(let i=0;i<bays;i++){const p=at(i),q=at(i+1),m=(p+q)/2
   // Rods from the head of each column to the middle of the next field: from the lawn they look like the ribs of a fan.
-  for(const [c,r] of low?[[p,298.4]] as const:[[p,298.4],[q,298.4],[p,309],[q,309],[p,293.6],[q,293.6]] as const)b.pipe(steel,[bent(c,node,column),bent(m,roofLine(r)-.1,r)],.06,n)
-  for(const r of lines)b.bar(steel,top(p,r),top(q,r),.09,.16,false)
+  for(const [c,r] of low?[[p,298.4]] as const:[[p,298.4],[q,298.4],[p,309],[q,309],[p,293.6],[q,293.6]] as const)b.pipe(steel,[bent(c,node,column),bent(m,roofLine(r)-.1,r)],.095,n)
+  // Purlins: a deep one over every joint of the girders, lighter ones between, and a rod across every other field.
+  for(const [j,r] of lines.entries()){b.bar(steel,top(p,r),top(q,r),.12,.26,false);if(!low&&j<lines.length-1){const h=(r+lines[j+1])/2;b.bar(steel,bent(p,roofLine(h)+.03,h),bent(q,roofLine(h)+.03,h),.08,.18,false)}}
+  if(!low&&i%4<2)for(let j=0;j<5;j++)b.pipe(steel,[bent(j%2===i%2?p:q,roofLine(lines[j])-.12,lines[j]),bent(j%2===i%2?q:p,roofLine(lines[j+1])-.12,lines[j+1])],.028,3)
   // Sheet on top, its lining below, a gutter in front. The end field stands over by a metre.
   const a=i?p:p-degrees(1.1,290),c=i<bays-1?q:q+degrees(1.1,290),s=.96+.07*hash(i,4);b.hue=[s,s,s];b.quad(sheet,bent(a,roofLine(273)+.2,273),bent(c,roofLine(273)+.2,273),bent(c,roofLine(309.5)+.2,309.5),bent(a,roofLine(309.5)+.2,309.5),[cos(m*PI/180),0,sin(m*PI/180)]);const d=.9+.16*hash(i,8);b.hue=[d,d,d*.98];b.quad(under,bent(c,roofLine(273)+.14,273),bent(a,roofLine(273)+.14,273),bent(a,roofLine(309.5)+.14,309.5),bent(c,roofLine(309.5)+.14,309.5),[cos(m*PI/180),0,sin(m*PI/180)]);b.hue=undefined
   b.bar(paint('sheet',0xe5e4dc),bent(a,roofLine(273)+.12,272.95),bent(c,roofLine(273)+.12,272.95),.12,.3,false)
@@ -137,5 +141,5 @@ export function stand(s:Stage){
  for(const [i,a] of [e0,...doors].entries()){const c=i<doors.length?doors[i]:e1,w=degrees(.75,front);guard(b,a+(i?w:.1),c-(i<doors.length?w:.1),front+.1,1.92,.95,low);guard(b,a+(i?w:.1),c-(i<doors.length?w:.1),edge(lower,8)-.05,walk,1.05,low)
   const o=degrees(half,upper.r);guard(b,a+(i?o:.1),c-(i<doors.length?o:.1),upper.r-.2,6.55,.5,low,2)}
  for(const [p,c] of [[e0,house.a0-.8],[house.a1+.8,e1]] as const)guard(b,p,c,back+.1,head+1.05,.35,low,1)
- b.into(root);settle(root,{cell:58,open:(x,y,z,_nx,ny)=>{const r=hypot(x+217,z+9.2),a=atan2(z+9.2,x+217)*180/PI;if(a<e0||a>e1||r<272||r>309||y>roofLine(r)+.1)return 1;const deepIn=(r-272)/34;return ny<-.3?.62:(ny>.5?.86:.9)-.24*min(1,deepIn*1.2)}})
+ b.into(root);settle(root,{cell:58,open:(x,y,z,_nx,ny)=>{const r=hypot(x+217,z+9.2),a=atan2(z+9.2,x+217)*180/PI;if(a<e0||a>e1||r<272||r>309||y>roofLine(r)+.1)return 1;const deepIn=(r-272)/34;return ny<-.3?.46:(ny>.5?.86:.9)-.24*min(1,deepIn*1.2)}})
 }
