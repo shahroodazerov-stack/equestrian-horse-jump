@@ -76,3 +76,8 @@ test('Small lists leave the file that a place came in, and lists somebody writes
  const full=new T.BufferAttribute(new Float32Array(file,0,200000),3),h=new T.BufferGeometry();h.setAttribute('position',full);const other=new T.Group();other.add(new T.Mesh(h))
  for(const _ of moveOut(other,1<<19));assert.equal(full.array.buffer,file)
 })
+test('What a knock moves is there without asking the card',()=>{
+ const gone=(a:unknown)=>!!Object.getOwnPropertyDescriptor(a,'array')?.get,shape=()=>{const g=new T.BufferGeometry();g.setAttribute('position',numbers());g.setAttribute('normal',numbers());for(const a of Object.values(g.attributes))card(a as T.BufferAttribute);return g}
+ const root=new T.Group(),fence=new T.Group(),wing=shape(),border=shape(),wall=shape(),flowers=new T.Mesh(border);fence.userData.fence=true;fence.add(new T.Group().add(new T.Mesh(wing)));flowers.userData.wings=true;root.add(fence,flowers,new T.Mesh(wall))
+ const work=letGoPlace(root);while(!work.next().done);assert.ok(!gone(wing.attributes.position)&&!gone(wing.attributes.normal));assert.ok(!gone(border.attributes.position)&&gone(border.attributes.normal));assert.ok(gone(wall.attributes.position))
+})
