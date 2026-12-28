@@ -732,6 +732,10 @@ const openShader=`
 // Stops over the middle where the knee begins, and the share that it holds back. It began at three, with
 // six tenths, and towards the sun a cloud was white paper.
 export const knee=[2.3,.69]
+// No lens and no sensor gives a picture whose darkest places are nothing. In 49 photographs of rings by day (Athens, Aachen) the darkest hundredth lies at 11
+// of 255 and the darkest twentieth at 28, and ours lay at 5 to 8 and at 14 to 24. This much light, after the iris, lies over every picture that does not
+// say its own (web/light/moods.ts).
+const haze=.005
 const gradeShader=`
  varying vec2 at;varying float iris;
  uniform float contrast,colour,fill,leaf,toe,stray;uniform vec3 punch;uniform vec4 shade;uniform vec3 balance;
@@ -1087,7 +1091,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    grade.uniforms.overlay.value=finish.uniforms.overlay.value=Number(!!shot.overlay)
    const mood=world.userData.mood as Mood|undefined,g=grade.uniforms
    g.contrast.value=look.contrast*(mood?.contrast??1);g.colour.value=look.colour*(mood?.colour??1);g.punch.value.set(...(mood?.punch??(world.userData.punch as [number,number]|undefined)??[0,0]) as [number,number],mood?.white??1)
-   g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.toe.value=mood?2**-(mood.toe??1.7):0;g.stray.value=mood?.stray??0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
+   g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.toe.value=mood?2**-(mood.toe??1.7):0;g.stray.value=mood?mood.stray??haze:0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
    if(fall)g.glass.value.copy(fall.glass);else g.glass.value.set(0,0,0,0)
    run(grade,picture)
    // The face of a rider stays on the big screens until the next one comes: 560 by 436 lamps of them.

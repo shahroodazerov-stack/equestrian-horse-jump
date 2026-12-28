@@ -20,7 +20,7 @@ export type Mood={
  balance:[number,number,number]    // what the camera calls white
  aim?:[number,number]               // where the meter puts the middle of the picture, and how far the lens shuts at most. Without it as under lamps, see web/broadcast.ts
  toe?:number                       // how many stops under the plain picture the darkest shade may lie. 1.7 without it, more is blacker
- stray?:number                     // light that the glass scatters over all of the picture, after the iris. 0 without it
+ stray?:number                     // light that the glass scatters over all of the picture, after the iris. Without it what every lens has, see web/broadcast.ts
 }
 const row=(fill:number,curve:number,black:number,calm:number,cool:number,leaf:number,contrast:number,colour:number,open:number,sky:number,balance:Mood['balance']):Mood=>({fill,punch:[curve,black],calm,cool,leaf,contrast,colour,open,sky,balance})
 // Set against photographs of live shows (notes.md of the department, slice 6): white
