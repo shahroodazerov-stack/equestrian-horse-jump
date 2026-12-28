@@ -21,6 +21,8 @@ export const sets={
  'crowd/figures-slope':{layers:111,loss:1},
  'crowd/heads-slope':{layers:111,loss:1.2},
  'crowd/heads':{srgb:1,layers:111,loss:1},
+ 'crowd/scans':{srgb:1,layers:8,how:'small'},
+ 'crowd/scans-worn':{layers:8,how:'small'},
  'crowd/standing|rail|upright':{srgb:1,up:1,loss:2},
  'stable/hand-own.*':{up:1,how:'small'},
  'crowd/.*-relief':{up:1,loss:1},

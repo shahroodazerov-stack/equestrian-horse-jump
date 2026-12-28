@@ -33,7 +33,9 @@ import {crewColour,crewShirt,crewWho,inLane,passing,starsAt,uniform,uniformed} f
 import {isStar} from './people/cast'
 import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
 import {hats} from './people/crowd-hats'
+import type {ScanName,Wear} from './people/crowd-scans'
 import {linen} from './people/crowd-linen'
+import {recast} from './people/crowd-faces'
 import {crush,emptySeats,invite,pairFrom,type Guest} from './people/crowd-parties'
 import {comers,leftOnSeats} from './people/crowd-ways'
 
@@ -43,7 +45,10 @@ export type Person={x:number,y:number,z:number,yaw:number,size:number,phase:numb
  // Clothes in other colours, for a fixed member who plays many people.
  dyed?:boolean,
  // A guest of the boxes, who has dressed for it, or whoever serves there.
- role?:Role}
+ role?:Role,
+ // Somebody who was scanned from life (web/people/crowd-scans.ts), by name: what they do, wear and carry, the colour
+ // of the shirt and of the trousers, and those of a cap. Without a colour the clothes are their own.
+ scan?:ScanName,job?:string,wears?:Wear[],hat?:[number,number],top?:number,legs?:number}
 export type Role='loge'|'waiter'
 // Everyone placed while a venue is being built.
 export const roster:Person[]=[]
@@ -345,6 +350,8 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
   const past=(sc.userData.ringThings as {beyond?:{x:number,z:number,r:number}[]}|undefined)?.beyond;if(past?.length)people=people.filter(p=>p.y>1||past.every(o=>Math.hypot(o.x-p.x,o.z-p.z)>o.r+.25))
   jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p,floorOf(course));if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})
  }
+ // Those who were scanned are figures at any distance too, on a chair as well as on their feet.
+ jobs.push(...people.filter(p=>p.scan).map(p=>({...p,sheet:p.stand?'standing' as const:'seated' as const,cloth:p.top??0xcfccc3,alt:p.legs,mirror:false,tilt:0,packed:0,sky:1})));people=people.filter(p=>!p.scan)
  // Whoever waits at the tables of the boxes. Nobody sits on their tray.
  jobs.push(...people.filter(p=>p.role==='waiter').map(waiterOf));people=people.filter(p=>p.role!=='waiter')
  // The ring crew, who go in when the round is over. Where nobody could be loaded, web/answer.ts sends cards.
@@ -375,6 +382,8 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  if(shower){list=rainOn(list,shower,above.over);crush(list)
   for(const p of jobs){p.dry=above.over(p);if(isStar(p.job)||p.sits!==undefined)continue;p.wait=p.phase*.13%1;if(!p.dry){p.gear=4;p.cloth=p.figure==='job0'?0x2b3d5c:p.figure==='job2'?p.cloth:0x23282f;p.dye=p.cloth}}}
  if(!low)weave([...list,...jobs],dressOf(course))
+ // Where the horses come past close by real people take over from the drawn ones.
+ if(!low&&!shower)list=recast(course,list,jobs,hasFigure)
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  // In a hall the lamps hang over the ring, and the broadcast sets its lens for the rider: the public behind him is darker than he is.
@@ -388,7 +397,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
   // Where no fixed shadow map covers the ground, lay the picture there.
   if(kind!=='seated'&&!fixed&&sun&&sun.y>.04&&strength>0)sc.add(shadows(some.filter(p=>p.shade>.7),sun,strength,kind))
  }
- const upright=[...list,...stars].filter(p=>p.sheet!=='seated');if(upright.length&&!low)sc.add(footing(upright))
+ const upright=[...list,...stars,...jobs.filter(p=>p.scan&&!p.walk)].filter(p=>p.sheet!=='seated');if(upright.length&&!low)sc.add(footing(upright))
  if(!low){const parked=prams(list);if(parked)sc.add(parked)}
  const soul=feel(course),worn:{seat(lines:number,who:(row:number)=>number):void}[]=wet?[wet]:[],close=figures(sc,list,live,low?0:near.most,wet,jobs,indoors(course),worn)
  if(close)seen.stage=close.stage
