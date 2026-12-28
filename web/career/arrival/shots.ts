@@ -50,7 +50,7 @@ const views:Record<string,View[]>={
  // with the shadow of its ribs on the sand.
  // The cube over the ring from low down in the sand, and the whole bowl from the seats beside the gate.
  palexpo:[[[-15,1.8,47],[8,9,10],60],[[-24,7.6,44],[8,3,4],60],[[24,6.2,-24],[-8,4,34],58]],
- bercy:[[[12.5,1.8,46],[-1,11,14],62],[[-19.5,8.6,48],[4,3.5,10],60],[[13.6,6.2,1.5],[-6,5,40],58]],
+ bercy:[[[12.5,1.8,46],[-1,11,14],62],[[-16,8,42.6],[4,3.5,10],62],[[14.6,6.2,3],[-6,5,48],58]],
  paris:[[[17.5,1.9,-37.5],[0,8.5,-52],62],[[-8,3.4,55],[2,26,-24],64],[[-17,15,56],[7,5,-15],56]],
  // The port and the wall of the boulevard from the first rail; along the quay with the masts; from the deck above the red stand down on the sand.
  monaco:[[[-11,3.4,19.5],[36,5,12],56],[[-6,2.4,26],[40,5,-8],62],[[18.2,6.8,26.2],[-12,0,4],58]],

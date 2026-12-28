@@ -49,7 +49,7 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  // The same for the light all round alone, `even` where it is left out. A sky with thin cloud wants little of the first, or its blue is one flat
  // colour with cut edges, and all of the second.
  round?:number,
- // How light the middle of its clouds lies against the brightest of them, 0 to 1, .7 in photographs of a fair day. The light that makes the blue
+ // How light the middle of its clouds lies against the open blue beside it: 1.3 to 1.6 times in photographs of a fair day.
  // as pale as in a photograph lifted every cloud above white, and with nothing left of its grey belly it looked cut out of paper.
  body?:number,
  // Woods stand on the hills all round, 0 to 1: their outline is one of trees, and by day they are a greyed green and never navy.
@@ -250,7 +250,7 @@ function cloudLevel(p:Plate,relief:number){
  const v=own.length<.03*s.width*s.height*31/90?0:own.sort((a,b)=>a-b)[own.length>>1]
  bellies.set(key,v);return v
 }
-const bodyOf=(p:Plate,sun:T.Vector3,rig:Rig)=>{const v=rig.body?skyLevel(p,sun,rig)*cloudLevel(p,rig.relief??1)/(brightest(sun,rig)*(rig.glare??1)):0;return v?clip(rig.body!/v,.25,1):1}
+const bodyOf=(p:Plate,sun:T.Vector3,rig:Rig)=>{const v=rig.body?skyLevel(p,sun,rig)*cloudLevel(p,rig.relief??1):0;return v?clip(rig.body!*.60*openTo(sun,rig)/v,.25,1):1}
 
 // How light open blue is towards each of 64 points of the compass, against its middle: round the sun ten times as light as opposite
 // it. The fourth part of the veil below says what takes `even` of that away. Clouds go with it: with the sun in one's back they are white.
@@ -340,10 +340,13 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
      float y0=dot(c,vec3(.2126,.7152,.0722));c.g=max(c.g,mix(c.g,.5*(c.r+c.b),smoothstep(.62,.84,c.r/max(1e-5,c.b))));c.rg=max(c.rg,mix(c.rg,vec2(.30,.55)*c.b,.75));c*=y0/max(1e-5,dot(c,vec3(.2126,.7152,.0722)));
     }
     // Round the mean of a plate, one over pi: the ground gets the same light.
-    c*=gain*shaped(c,relief)*mix(belly,1.,smoothstep(.22,.50,(c.b-c.r)/max(c.b,1e-4)));
+    c*=gain*shaped(c,relief);
     if(even>0.){float x_=fract((atan(d.z,d.x)-azimuth)/6.2831853)*64.-.5;c*=mix(texture2D(veil,vec2((floor(x_)+.5)/64.,.5)).a,texture2D(veil,vec2((floor(x_)+1.5)/64.,.5)).a,fract(x_));float k_=smoothstep(.44,.68,(c.b-c.r)/max(c.b,1e-4));c*=mix(1.,pow(clamp(wanted/max(c.b,1e-4),.1,10.),even*.70),k_);
      // The blue of a film is milder than that of a plate: 47, 61 and 76 of a hundred in the middle of all photographs.
      c=mix(c,c.b*vec3(.36,.62,1.),.75*even*k_);}
+    // Clouds come down to where a photograph has them, and with their light their form comes back. The rim of a cloud, half of it blue, stays
+    // as light as the blue beside it: set apart by colour it got a white line round it.
+    if(belly<1.){float y=max(dot(c,vec3(.2126,.7152,.0722))/most,1e-4),y0=.60*wanted/most,a_=min(y,y0+(y-y0)*.04),b_=belly*y;c*=pow(pow(a_,6.)+pow(b_,6.),1./6.)/y;}
     // A filter on the lens takes the glare out of clear blue air.
     // Below nought: haze that takes the blue out of the sky, and leaves it mauve over dry land at dusk. By day what is left is the
     // pale blue of 490 photographs, 66 and 85 of a hundred beside the blue: haze without a colour of its own turned the sky violet.
