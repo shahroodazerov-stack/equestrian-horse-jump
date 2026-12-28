@@ -17,6 +17,7 @@ import {masts} from './real/masts'
 import {palms} from './real/palms'
 import {pavilion,peaks,railing} from './real/pavilion'
 import {crane,crewCorner,cable,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
+import {cubes} from './real/pots'
 import {roomFor} from './real/room'
 import {room} from './real/salon'
 import {standards} from './real/standards'
@@ -50,15 +51,11 @@ function roofShade(){
 const royals=[[-94,-48,10.4],[-92.4,-41,12.6],[-95,-28,8.2],[-93.4,-21,11],[-94,-17.5,12.9],[-95.4,-1,9.4],[-93,9,11.4],[-94.5,12.5,8.8],[-93,27,12.3],[-61,-70,9.6],[-52,-77,13.1],[-47.6,-79,10.4],[-29,-84,13.4],[-24.4,-85,11.2],[-8,-88,8.8],[12.6,-88,13.2],[17,-86.6,11.4],[21.4,-88.4,9.2],[41,-82,12.4],[57,-78,10.2],[61.4,-76,13],[74,-68,12.4],[84.6,-41,11],[85,-36,12.8],[86,-9,10],[86,5,12.4],[85.4,9.4,9.2],[84.6,41,12.4]] as const
 const sabals=[[-90,-44,5.2],[-89.6,-25,6.8],[-90.4,-7,4.6],[-90,12,6.2],[-89,30,5.4],[-55,-73,6],[-36,-79,7.2],[-24,-81,4.8],[-13,-83,6.4],[11,-84,5.6],[23,-83,7],[34,-80,5.2],[46,-77,6.6],[57,-73,5],[80,-60,6.4],[84,-24,7.4],[84.4,34,5.8],[70,70,6.2],[-72,62,5.6],[-78,54,6.8]] as const
 // Two that are lifted into the ring in boxes for the season.
-const boxes=[[13.4,18,2.5],[11.6,-27,3],[18,-5,2.7],[21,8,2.5],[-14,30,2.8],[15,32,2.6],[4,20,2.5],[-20,-14,2.9],[-30,12,2.6],[30,-47,3],[2,-25,2.8]] as const
 const dates=[[-46,77,8.4],[-33.5,78.6,7.2],[20.6,78.2,10.2],[25.4,95,9.2],[-14.8,79.6,10.8],[43.6,79.6,8.8],[-57,68,5.2],[53,81,7.9],[-62,57.6,6.1]] as const
 // Coconuts stand in twos and threes between them, thinner, with their heads together.
 const cocos=[[13.6,77.4,8.4],[15.9,79.2,7.3],[17.6,76.6,9.1],[-7.6,77.8,8.6],[-10.2,79.8,7.5],[-19.4,80.6,8.2],[31,78.4,7.8],[33.2,79.8,8.9],[-28.6,79.4,8.0],[-52.4,74.6,7.7],[10.8,97,8.8],[-12.6,98.4,9.3],[21.6,101,8.4],[-36,103,9],[47,97,8.6]] as const
-// A cube of boards that a lorry sets down, grown over with ferns so that one hardly sees it.
-const box_=(k:ReturnType<typeof works>['k'],g:ReturnType<typeof garden>,x:number,z:number)=>{
- const f=new Face(k.b,x,0,z,.3+lot(x,z)),m=paint('timber',0x5d4a37);f.box(m,-.72,.72,0,.62,-.72,.72,'b');f.box(paint('timber',0x3a3029),-.66,.66,.62,.64,-.66,.66,'b')
- const n=k.low?7:13;for(let i=0;i<n;i++){const a=i*2*PI/n,b=(i+1)*2*PI/n,r=1.12+.1*lot(i,x),at=(t:number,q:number):P2=>[x+q*Math.sin(t),z+q*Math.cos(t)];g.row(at(a,r),at(b,r),{leaf:'fern',h:.74,wide:.5,thick:3.2,cards:7,tint:0xdcebc6});if(i%3===0)g.row(at(a,r+.28),at(b,r+.28),{leaf:'strap',h:.55,wide:.3,thick:3,flower:'geraniums',every:2,dye:[0xe06a2f,0xf0913c,0xd8492c]})}
-}
+// A cube of boards that a lorry sets down, with ferns all round it (real/pots.ts) so that one hardly sees it.
+const box_=(k:ReturnType<typeof works>['k'],x:number,z:number)=>{const f=new Face(k.b,x,0,z,.3+lot(x,z)),m=paint('timber',0x5d4a37);f.box(m,-.72,.72,0,.62,-.72,.72,'b');f.box(paint('stone',0x2a211a),-.66,.66,.60,.625,-.66,.66,'b')}
 export const wellington:Setting={fair:null,land:{plants:[
  // Ficus, black olive and live oak behind everything, a dark wall that the palms stand out of.
  ...([[[-101,-58],[-103,52],34],[[-66,-82],[70,-92],38],[[95,-60],[98,58],30],[[-96,66],[-58,96],14],[[62,92],[94,66],11],[[-62,113],[-16,124],17],[[-14,125],[26,125],15],[[28,124],[74,108],17]] as const).flatMap(([a,c,n],k)=>Array.from({length:n},(_,i)=>{const t=(i+.5)/n,e=lot(i,k),f=lot(k,i,7),h=6.4+4.8*e*e+1.6*f;return {kind:(f<.22?'scrub':'olive') as 'scrub'|'olive',x:a[0]+(c[0]-a[0])*t+9*(e-.5),z:a[1]+(c[1]-a[1])*t+9*(f-.5),h:f<.22?h*.6:h,w:h*(.9+.35*f),yaw:e*6.28,tint:.62+.26*f}}))
@@ -122,7 +119,7 @@ export const wellington:Setting={fair:null,land:{plants:[
  }
  const screens=[wall(-51,-56.6,PI/4,9.9,7.2,6.7,true),wall(36.8,-57.6,-.12,4,2.25,5.4,false)]
  // ---- in the ring, the two gazebos ----
- gazebo(k,g,.7,-13,.2);gazebo(k,g,.7,25,.55)
+ gazebo(k,.7,-13,.2);gazebo(k,.7,25,.55)
  // ---- what grows along the edge ----
  // Clusia before the wall of the terraces, clipped at the height of a man's chest, and in front of it whatever flowers this week.
  for(const [x0,x1] of [[-30.4,lane.x-3],[lane.x+3,35]] as const){
@@ -132,8 +129,8 @@ export const wellington:Setting={fair:null,land:{plants:[
  }
  for(const [x,z,q] of [[-46.5,-49,5.4],[-41.2,-46.2,4.2],[24.4,-54.6,5.2],[41.5,-44.5,4.6],[-42.6,38.4,4.4],[37.5,63.8,0]] as const)if(q)g.put(potted([0,0,q],[1.1,.7,q*.72]),x,z,lot(x,z)*6)
  for(let z=-46;z<36;z+=6.6)if(abs((z+4.5)%16.6)>1.5)g.row([-49.9,z],[-49.9,z+4.6],{leaf:'croton',h:.6,wide:.35,thick:2.4})
- const boxed=roomFor(s.c,boxes,2);for(const [x,z] of boxed)box_(k,g,x,z)
- const wind=palms(s,[...royals.map(([x,z,h])=>({kind:'royal' as const,x,z,h})),...sabals.map(([x,z,h])=>({kind:'sabal' as const,x,z,h})),...dates.map(([x,z,h],i)=>({kind:'date' as const,x,z,h,size:1.08+.2*lot(i,5)})),...cocos.map(([x,z,h],i)=>({kind:'coconut' as const,x,z,h,size:.84+.12*lot(i,8),lean:[.9*(lot(i,x)-.5),.9*(lot(z,i)-.5)] as const})),...boxed.map(([x,z,h],i)=>({kind:'date' as const,x,z,h,y:.6,size:.86+.12*lot(i,6)}))]);yield
+ const boxed=roomFor(s.c,cubes,2);for(const [x,z] of boxed)box_(k,x,z)
+ const wind=palms(s,[...royals.map(([x,z,h])=>({kind:'royal' as const,x,z,h})),...sabals.map(([x,z,h])=>({kind:'sabal' as const,x,z,h})),...dates.map(([x,z,h],i)=>({kind:'date' as const,x,z,h,size:1.08+.2*lot(i,5)})),...cocos.map(([x,z,h],i)=>({kind:'coconut' as const,x,z,h,size:.84+.12*lot(i,8),lean:[.9*(lot(i,x)-.5),.9*(lot(z,i)-.5)] as const})),...boxed.map(([x,z,h],i)=>({kind:'groomed' as const,x,z,h:h+1.1,y:.6,size:.92+.14*lot(i,6),/* No leaf shades another under lamps from eight sides. */dark:night?.52:0,tint:night?[.42,1.15,1.2] as const:undefined}))]);yield
  // Nations fly along the hall and on both sides of the gate.
  const teams=['USA','CAN','MEX','IRL','GBR','BRA','GER','FRA','SUI','BEL','NED','SWE','ITA','ESP','COL','AUS'].filter((_,i)=>i!==2&&i!==14),flags=standards(k,[...Array.from({length:15},(_,i)=>({x:49.6,z:-38.4+i*6.72,h:7.4,team:teams[i%teams.length],wide:1.75})),...[-26,-17.5,-9,11.6,19.4,27.2,35].map((x,i)=>({x,z:62.9,h:6.6,ground:1.25,team:teams[(i*3+1)%teams.length],wide:1.6}))])
  tower(k,{x:-45,z:-40.6,yaw:PI/2,w:2.2,d:2.2,decks:[2.6],roof:0xefefe9,skirt:0x1d2b4d,crew:[[.3,.2,0],[-.6,-.4,.5]]})
@@ -145,5 +142,5 @@ export const wellington:Setting={fair:null,land:{plants:[
  // Two masts stand behind the hall, and its roof keeps their light from the walk and from half of the lawn.
  if(night)s.sc.add(roofShade())
  masts(s.sc,floods.wellington.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.5,foot:.74,neck:.34,colour:0xb0a794,ladder:false,lamps:{cols:6,rows:3,gap:[1.05,1.02],size:.70}})),{lit:night,low})
- return {screens,seldom:tick=>{flags(tick);wind(tick)},things:[inside(39.6,-20,-1.5,1,2),inside(-39.3,30,-1.6,.9,1.8),inside(-39.3,2,-1.6,2.8,1.6),inside(38.9,-37,-1.7,2.4,1.6),inside(37.6,57,-1.2,1.8,1.7),inside(-34.6,-49.4,-1.1,1.4,1.7),{x:.7,z:-13,r:3.6,h:4},{x:.7,z:25,r:3.6,h:4},...boxed.map(([x,z])=>({x,z,r:1.7,h:3}))]}
+ return {screens,step:q=>{flags(q[0]);wind(q[0])},things:[inside(39.6,-20,-1.5,1,2),inside(-39.3,30,-1.6,.9,1.8),inside(-39.3,2,-1.6,2.8,1.6),inside(38.9,-37,-1.7,2.4,1.6),inside(37.6,57,-1.2,1.8,1.7),inside(-34.6,-49.4,-1.1,1.4,1.7),{x:.7,z:-13,r:3.6,h:4},{x:.7,z:25,r:3.6,h:4},...boxed.map(([x,z])=>({x,z,r:1.7,h:3}))]}
 }}

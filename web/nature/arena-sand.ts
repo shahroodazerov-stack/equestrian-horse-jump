@@ -527,12 +527,12 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    if(other){f.xy-=.5;f.xy=vec2(.2588*f.x+.9659*f.y,.2588*f.y-.9659*f.x)+.5;}
    float far_=clamp(log2(max(thin,max(ax_,ay_)*.35*(${near?'1.-stand_':'1.'}))/${n(tile_/2048,5)}),0.,6.),gain=1.+.26*far_,deep_=1.+${many?'.38':'.4'}*far_;
    groundSlope=(f.xy-.5)*1.95*gain*much;
-   vec2 pits=clamp(calm_.zw+(f.zw-calm_.zw)*deep_,0.,1.);groundCavity=mix(1.,pits.x,min(1.,much*${many?n(.9+rake.clod):'1.25'}));${many?`// A lump ends where it ends, also where a point of the tile is larger than one of the picture.
+   vec2 pits=clamp(calm_.zw+(f.zw-calm_.zw)*deep_,0.,1.);groundCavity=mix(1.,pits.x,min(1.,much*${n(many?.9+rake.clod:1.25*rake.pits)}));${many?`// A lump ends where it ends, also where a point of the tile is larger than one of the picture.
    float thrown_=1.-pits.y;thrown_*=min(1.,much*1.9)*(1.-.30*smoothstep(.008,.040,px));
    // Between them lie as many again of half the size, thickest where horses have gone.
    {const vec2 t_=vec2(.9135,.4067)*${n(1.83/tile_,7)};mat2 half_=mat2(t_.x,t_.y,-t_.y,t_.x);vec4 m_=textureGrad(sandTile,half_*at_+vec2(.53,.17),half_*qx_*.8,half_*qy_*.8),c_=calm_;
     float dense_=clamp(.30+.95*worn+.55*(a3_-.45),0.,1.)*(.08+.92*went_);vec2 s_=(m_.xy-.5)*1.95*gain*dense_*.8;groundSlope+=vec2(dot(s_,vec2(.9135,.4067)),dot(s_,vec2(-.4067,.9135)));
-    m_.zw=clamp(c_.zw+(m_.zw-c_.zw)*(deep_+.3),0.,1.);groundCavity*=mix(1.,m_.z,dense_*.8);thrown_=max(thrown_,(1.-m_.w)*dense_*(1.-.30*smoothstep(.006,.030,px)));}`:'sandShade=mix(1.,pits.y,min(1.,much*1.1));'}
+    m_.zw=clamp(c_.zw+(m_.zw-c_.zw)*(deep_+.3),0.,1.);groundCavity*=mix(1.,m_.z,dense_*.8);thrown_=max(thrown_,(1.-m_.w)*dense_*(1.-.30*smoothstep(.006,.030,px)));}`:`sandShade=mix(1.,pits.y,min(1.,much*${n(1.1*rake.pits)}));`}
    ${near?`if(px<.03){
     // Crumbs and grains of a metre and a half, read twice and turned.
     vec2 q2=vec2(.8193*at_.x-.5734*at_.y,.5734*at_.x+.8193*at_.y)*.554+.37;
@@ -546,7 +546,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    float small_=1.-smoothstep(${many?'.012,.034':'.0035,.010'},px);
    if(small_>0.){vec4 e_=texture2D(sandTile,vec2(.7986*at_.x+.6018*at_.y,.7986*at_.y-.6018*at_.x)*${n(3.3/tile_,6)}+.19);vec2 s_=(e_.xy-.5)*1.7;
     groundSlope+=vec2(.7986*s_.x-.6018*s_.y,.7986*s_.y+.6018*s_.x)*small_*(.3+.7*much);small_*=.35+.65*much;
-    groundCavity*=mix(1.,min(1.,e_.z*1.12),small_*.9);${many?'thrown_=max(thrown_*.62,smoothstep(.12,.55,1.-e_.w)*small_);':'sandShade*=mix(1.,e_.w,small_*.85);'}}`:''}
+    groundCavity*=mix(1.,min(1.,e_.z*1.12),small_*${n(many?.9:.9*rake.pits)});${many?'thrown_=max(thrown_*.62,smoothstep(.12,.55,1.-e_.w)*small_);':`sandShade*=mix(1.,e_.w,small_*${n(.85*rake.pits)});`}}`:''}
    // The photograph gives the single grains, the ring its colour. In photographs the ground is one calm colour from board to
    // board: what has been ridden on shows by its crumbs, hardly by its shade.
    vec3 photo=texture2D(groundColour,at_*.62).rgb,ring=texture2D(map,vMapUv,1.1).rgb;
@@ -592,7 +592,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,comb?site:'',comb,loose,crumbs,swept,rake.damp,rake.shade.join(),g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,comb?site:'',comb,loose,crumbs,swept,rake.damp,rake.shade.join(),rake.pits,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0].join('-')
  mat.needsUpdate=true
  return true
 }

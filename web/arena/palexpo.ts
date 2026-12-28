@@ -4,6 +4,7 @@
 // screen are was read off the plan the show publishes of its hall, and how high they are off two photos of 2024 whose
 // cameras were worked out: arenas/real/geneva/venue.md. Metres of the game: x to the right of a rider who comes in,
 // z towards the gate. The long stand is on his right, the tables are on his left.
+import {floorAt} from '../../content/small'
 import * as T from 'three'
 import type {LampOf} from '../engine/render/lamps'
 import {group,rand} from '../mesh'
@@ -32,7 +33,7 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
  const s=atHome(asked,8)
  const {root,low}=s,b=new Body(),hall=group(root),r=rand(2612)
  hall.name='Hall in Palexpo'
- const o=s.floor.outline!
+ const o=floorAt(s.site).outline!
  // ---- The stands
  const front=29.1,up=.2
  const from=(z:number)=>(z+25.6)/80.4,way=(z:number,row:number,last:number)=>({from:from(z)-.018,to:from(z)+.018,row,last})

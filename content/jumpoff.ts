@@ -85,7 +85,8 @@ export function build(c:Course,keep:readonly number[],all=groups(c)):Course|unde
   const w=ways(c,all,i,j).find(w=>free(w,gates.filter(g=>g!==a&&g!==b),small,room)&&(tight?free(w.filter(p=>len(p,a.p)>7.6&&len(p,b.p)>7.6),[a,b],true,room):free(w.filter(p=>len(p,a.p)>(small==='laid'?8:12)&&len(p,b.p)>(small==='laid'?8:12)),[a,b])));if(!w)return
   route.push(...w,...c.route.slice(all[j].from,all[j].to+1))
  }
- const at=keep.at(-1)!,end=gates.at(-1)!,out=at===all.length-1?[]:[...straight(end.p,ahead(end.p,end.d,16),end.d),ahead(end.p,end.d,16)];route.push(...out.length?out:c.route.slice(all[at].to+1))
+ // Sixteen metres to the finish, a little less where the boards at the gate come too near.
+ const at=keep.at(-1)!,end=gates.at(-1)!,way=ahead(end.p,end.d,16)[1]>-56?16:14.4,out=at===all.length-1?[]:[...straight(end.p,ahead(end.p,end.d,way),end.d),ahead(end.p,end.d,way)];route.push(...out.length?out:c.route.slice(all[at].to+1))
  // Where two pieces meet at a fence, no step may go back.
  for(let i=2;i<route.length;i++){const [p,q,r]=[route[i-2],route[i-1],route[i]];if((q[0]-p[0])*(r[0]-q[0])+(q[1]-p[1])*(r[1]-q[1])<=0)route.splice(--i,1)}
  const last=route.at(-1)!,[x,y]=route.at(-2)!,m=len([x,y],last),g=[c.g[0],...gates,gate(last,[(last[0]-x)/m,(last[1]-y)/m],end.num+1)]

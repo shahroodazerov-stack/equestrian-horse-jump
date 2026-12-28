@@ -19,7 +19,7 @@ export function works(s:Stage,seed:number,sheet:readonly [number,number]=[2048,2
  live(s.site,s.low)
  const {low}=s,root=group(s.root),r=dice(7001+seed),flags=waving(s.site),list:Seat[]=[],shades:Shade[]=[],b=new Body()
  const open:Open=(x,y,z,_nx,ny)=>{let o=1;for(const f of shades){const v=f(x,y,z,ny);if(v!==undefined&&v<o)o=v}return o}
- const k:Works={b,glass:group(root),rooms:group(root),print:new Print(...sheet),cloth:new Print(1024,1024),low,r,open,seats:list,shades,stage:s,under:(x,y,z)=>open(x,y,z,0,1,0),
+ const k:Works={b,glass:group(root),rooms:group(root),print:new Print(...sheet),cloth:new Print(1024,1024),low,r,open,seats:list,shades,stage:s,under:(x,y,z)=>open(x,y,z,0,1,0),fly:f=>s.flown.push(f),
   // One in four hundred in the seats has brought a small flag, most of them that of the country: on the photographs of a
   // real show one looks for it.
   person(x,y,z,sit,turn=0,role){

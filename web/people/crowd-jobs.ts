@@ -54,7 +54,8 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  // Beside a fence, outside the wing. `u` runs along the fence, `v` with the horse.
  const jumps=c.g.map((g,i)=>({g,i})).filter(q=>q.g.k),at=(g:(typeof c.g)[number],u:number,v:number)=>[g.p[0]+u*g.d[1]+v*g.d[0],-(g.p[1]-u*g.d[0]+v*g.d[1])]
  let best=-1,crew:{g:(typeof c.g)[number],u:number,i:number}|undefined
- for(const {g,i} of jumps)for(const u of [-1,1])for(const far of [2.7,3.3]){
+ // In the narrow ring of Monaco only the place right beside a wing is out of the way.
+ for(const reach of [[2.7,3.3],[2.0,1.6]])if(!crew)for(const {g,i} of jumps)for(const u of [-1,1])for(const far of reach){
   const spots=[at(g,u*(g.w/2+far),-.75),at(g,u*(g.w/2+far),.75),at(g,u*(g.w/2+far+.9),0)],room=min(...spots.map(([x,z])=>free(x,z,.5)));if(room<3.4)continue
   const score=min(room,7)-.05*hypot(g.p[0]-gate,-g.p[1]-30)-.2*far;if(score>best){best=score;crew={g,u:u*(g.w/2+far),i}}
  }

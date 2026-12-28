@@ -11,20 +11,21 @@ export type Flood={x:number,z:number,h:number,aim:readonly [number,number],share
 type Beam=readonly [x:number,z:number,share:number]
 // `key` and `rim` are places in the list. `ground` is the light on level sand from the rig, and `strength` that of the two with a shadow.
 export type Floods={list:readonly Flood[],key:number,rim:number,strength:readonly [number,number],ground:number,beam:number,field:number,
- sand?:[number,number,number],near?:readonly LampOf[],aim?:[number,number],open?:number,wood?:[number,number],plants?:[number,number,number],box?:[number,number,number]}   // the sand under these lamps, the small lamps under a roof beside the ring, how far the lens is open (web/light/moods.ts), and what the crowns behind the rail get: the share beside it and after how many metres nothing is left. `plants`: times the colour of leaves and petals at the fences, where the lamps make them glow yellow. `box`: the same for the clipped balls and trees in pots alone, whose flowers stay white.
+ sand?:[number,number,number],near?:readonly LampOf[],aim?:[number,number],open?:number,white?:number,wood?:[number,number],plants?:[number,number,number],leaf?:[number,number,number],box?:[number,number,number]}   // the sand under these lamps, the small lamps under a roof beside the ring, how far the lens is open and what turns white (web/light/moods.ts), and what the crowns behind the rail get: the share beside it and after how many metres nothing is left. `plants`: times the colour of leaves and petals at the fences, where the lamps make them glow yellow, `leaf` times that for the leaves alone. `box`: the same for the clipped balls and trees in pots alone, whose flowers stay white.
 const mast=(x:number,z:number,h:number,tx:number,tz:number,share=1,kelvin=5600,...fan:Beam[]):Flood=>({x,z,h,aim:[tx,tz],share,kelvin,...(fan.length?{fan}:{})})
 export const floods:Record<string,Floods>={
  // Eight masts of 27 m round the International Arena, from the air and from pictures of its Saturday nights. The two behind
  // the hall do most, since the cameras stand under its roof. Their lamps have been changed at different times: some are a little greener.
- wellington:{plants:[.52,.62,.94],key:2,rim:6,strength:[5.8,3.4],ground:2.0,wood:[.42,46],beam:48,field:86,sand:[.80,.835,.80],aim:[.34,.90],open:.66,list:[
-  mast(-27,-62,27,-12,-22,.9,5300),mast(30,-62.2,27.5,14,-24,.9),mast(75.5,-23,27,16,-12,1.25,5900),mast(76.5,26,27,14,14,1.25),
-  mast(31,75.5,27,12,30,.9,5200),mast(-24,77,27,-14,32,.9),mast(-69,37.2,27,-16,18,1.05,5500),mast(-72.5,-20,25.6,-15,-10,1.05,5800)]},
+ wellington:{plants:[.52,.55,.62],leaf:[.62,.82,2.0],key:2,rim:6,strength:[5.8,3.4],ground:2.0,wood:[.42,46],beam:48,field:86,sand:[.415,.405,.355],aim:[.58,.90],open:.64,white:.84,list:[
+  mast(-27,-62,27,-12,-22,.9,5800),mast(30,-62.2,27.5,14,-24,.9,6100),mast(75.5,-23,27,16,-12,1.25,6400),mast(76.5,26,27,14,14,1.25,6100),
+  mast(31,75.5,27,12,30,.9,5700),mast(-24,77,27,-14,32,.9,6100),mast(-69,37.2,27,-16,18,1.05,6000),mast(-72.5,-20,25.6,-15,-10,1.05,6300)]},
  // The club at the lagoon: four lattice masts with 24 lamps each at the corners of the eastern ring and two more at the western
  // one. Those behind the clubhouse shine over its roof, so the front of the sheets stays in the dark.
- rio:{plants:[.52,.62,.94],key:1,rim:2,strength:[4.2,2.7],ground:.95,beam:46,field:80,sand:[.70,.755,.80],aim:[.34,.74],open:.52,wood:[.62,64],
+ rio:{plants:[.52,.56,.66],leaf:[.50,.88,1.6],key:1,rim:2,strength:[4.2,2.7],ground:.95,beam:46,field:80,sand:[.70,.755,.80],aim:[.45,.74],open:.52,wood:[.62,64],
   // Straw shades with a yellow bulb under the sheets, in twos. They reach the tables and no farther.
   near:Array.from({length:7},(_,i)=>({at:[-37.4-.5*(i%2),2.85,7+6.1*i] as [number,number,number],power:.0021,kelvin:2350,size:.35,reach:9,soft:true})),list:[
-  mast(-40.7,64.4,30,-8,28,1.1,5300),mast(25.9,71.9,30,2,30,1.15,5600),mast(-33.8,-17,30,-6,4,1.05,5100),mast(19.4,-34.8,30,2,-6,1.1,5700),
+  mast(-40.7,64.4,30,-8,28,1.1,5300,[4,-36,.81],[-12,36,.71],[28,52,.47]),mast(25.9,71.9,30,2,30,1.15,5600,[-12,-44,.36],[28,-44,.60],[12,36,.65]),
+  mast(-33.8,-17,30,-6,4,1.05,5100,[4,-44,.30],[-12,28,.58],[-12,-20,.37]),mast(19.4,-34.8,30,2,-6,1.1,5700,[-12,-28,.48],[28,-4,.59],[-4,60,.70]),
   mast(-61,101,30,-14,112,.8,5200),mast(44.6,112,30,8,116,.8)]},
  // The four masts of the town's own ground, 24.5 m, three rows of five on each. The Grand Prix is ridden under them at nine
  // in the evening: grass bright green, and behind the stand nothing but the flags.
@@ -38,6 +39,18 @@ export const floods:Record<string,Floods>={
   mast(37.4,-36,22,8,-26,1.2,4900,[12,-12,.68],[20,-52,.43],[28,-44,.21]),mast(36,-4,22,8,-2,1.2,5000,[-28,20,.44],[-20,-28,.50],[20,12,.39]),
   mast(33.9,45,22,8,32,1.2,4800,[-20,44,.33],[12,-4,.58],[20,44,.44]),mast(-32.7,-56.6,22,-8,-30,1.2,4900,[-12,-44,.57],[-4,4,.31],[28,-28,.49]),
   mast(-36.6,6,22,-8,4,1.2,5100,[-20,-12,.36],[-20,20,.51],[-4,-28,.48]),mast(-38.4,50.5,22,-10,34,1.2,4900,[-20,44,.49],[-4,-4,.26],[28,36,.57])]},
+ // The four leaning masts of the stadium at Markopoulo, fifty metres up, six lamps across and nine high. They stand outside the
+ // corners and look over the ring to the far side. web/arena/athens-yard.ts draws them.
+ athens:{key:2,rim:0,strength:[5.0,2.7],ground:1.15,aim:[.43,.66],open:.58,white:.86,beam:50,field:94,list:[
+  mast(-45,70.3,50,-14,20,1.3,5600,[-28,-44,.76],[-20,-44,.17],[28,44,.36]),mast(-43.5,-73.2,48.2,-14,-20,1.6,5400,[-28,44,.92],[28,-44,.66]),
+  mast(45,-69.2,47.8,14,-20,1.5,5700,[-28,-44,.48],[28,44,1]),mast(40,81.9,50,14,20,1.6,5300,[-28,44,.67],[20,44,.09],[28,-44,.89])]},
+ // Baji Koen: eight steel poles of 33.5 m round the main ring, put up for the summer of 2021, when the finals were jumped from seven in
+ // the evening. White light from all sides, the sand as bright as by day. web/arena/tokyo.ts draws the poles.
+ tokyo:{key:1,rim:5,strength:[4.8,3.0],ground:1.4,aim:[.62,.90],open:.64,white:.88,beam:46,field:84,sand:[.76,.80,.80],list:[
+  mast(54.4,-65,33.5,0,8,1,5700,[-28,-44,.54],[-28,44,.30],[28,-44,.18]),mast(74,-42.6,33.5,0,8,1.3,5600,[-28,44,.99],[28,-44,.33]),
+  mast(71.5,57.4,33.5,0,8,1.2,5800,[20,-28,.91],[28,44,.34]),mast(37,70,33.5,0,8,1,5600,[-20,-44,.47],[-20,44,.33],[28,44,.19]),
+  mast(-35.5,71.4,33.5,0,8,1,5500,[-28,44,.22],[4,-44,.44],[20,44,.38]),mast(-76,49,33.5,0,8,1.4,5700,[-28,44,.37],[4,-44,.78],[12,-44,.23]),
+  mast(-80,-48.5,33.5,0,8,1.3,5600,[-28,-44,.33],[20,44,.72],[28,44,.30]),mast(-51,-71,33.5,0,8,1.1,5800,[-28,-44,.24],[28,-44,.54],[28,44,.30])]},
  // Port Hercule: no masts, only what hangs on truss for the week, eleven metres up. Five short towers on the wall in front of
  // the guests, the beam over the big screen, two towers at the harbour end, one behind the pagodas and a bar over the judges.
  monaco:{box:[.60,.54,1.6],key:2,rim:6,strength:[3.4,1.2],ground:1.2,beam:66,field:118,list:[

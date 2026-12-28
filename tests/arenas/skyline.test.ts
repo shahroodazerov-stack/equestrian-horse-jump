@@ -1,6 +1,6 @@
 // The cities round the ring in New York and in Shanghai. New York is the town of the map, Shanghai is built after it. Every building stands on land and in Shanghai clear of its
 // neighbours, nothing of it is in the ring or in the harbour, it costs what it may cost,
-// and it is the same city each time. The smaller towns are in towns.test.ts.
+// and it is the same city each time.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {settings} from '../../web/arena/places'
@@ -52,6 +52,7 @@ for(const c of [k,small,south,smallSouth]){
  assert.equal(c.kind.reduce((m,v,i)=>i%2?max(m,Math.floor(v/16)):m,0),c.movers.length,'each mover has its own shape')
  assert(c.movers.flat().every(Number.isFinite)&&c.steam.flat().every(Number.isFinite))
 }
+const dry=(x:number,z:number)=>Object.values(shores).some(p=>within(p,x/share,z/share))
 for(const [x,y,z,,dx,,dz] of k.movers)if(y<20)for(let u=0;u<=1;u+=.02){const p=[x+dx*u,z+dz*u];assert(!dry(p[0],p[1]),`a boat runs ashore at ${p[0].toFixed()}, ${p[1].toFixed()}`);assert(hypot(p[0],p[1])>230,'a boat in the ring')}
 
 // --- What stands round the centre in Shanghai --------------------------------------

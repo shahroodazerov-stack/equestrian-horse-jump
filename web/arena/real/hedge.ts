@@ -18,19 +18,21 @@ export type Bloom={leaf:Sprig,flower:Sprig|readonly Sprig[],tints:readonly numbe
 export function garden(site:number,low:boolean,seed=1){
  comeTo(site)
  const k=new Craft(low,site+seed),l=new Leaves(low,site+seed),g:G={k,l,size:'bed',site,paint:[0x888888,0x888888,0x888888],d:[],r:l.r}
- // Leaves laid while `draw` runs take this tint: copper beech, photinia, a yellow privet.
- const dyed=(c:number|undefined,draw:()=>void)=>{const a=l.col.length;draw();if(c===undefined)return;const t=new T.Color(c);for(let i=a;i<l.col.length;i+=3){l.col[i]*=t.r;l.col[i+1]*=t.g;l.col[i+2]*=t.b}}
+ // Leaves laid while `draw` runs take this tint: copper beech, photinia, a yellow privet; `lit` is for leaves lighter than their picture.
+ const dyed=(c:number|undefined,draw:()=>void,lit=1)=>{const a=l.col.length;draw();if(c===undefined)return;const t=new T.Color(c).multiplyScalar(lit);for(let i=a;i<l.col.length;i+=3){l.col[i]*=t.r;l.col[i+1]*=t.g;l.col[i+2]*=t.b}}
  const heart=(c?:number):Mat=>c===undefined?green():M('hedge',c,{rough:.7,wear:0})
  return {k,l,g,dyed,
   // A straight piece from a to b. Long ones are cut into lengths, each a little higher or lower than the last.
-  hedge(a:Corner,b:Corner,w:number,h:number,o:{tint?:number,heart?:number,y?:number,piece?:number}={}){
+  hedge(a:Corner,b:Corner,w:number,h:number,o:{tint?:number,lit?:number,heart?:number,y?:number,piece?:number}={}){
    const L=hypot(b[0]-a[0],b[1]-a[1]),n=max(1,round(L/(o.piece??6))),ry=-atan2(b[1]-a[1],b[0]-a[0])
-   for(let i=0;i<n;i++){const t=(i+.5)/n,e=1+.05*sin(i*7.3+a[0]*3.1+a[1]);dyed(o.tint,()=>clipped(g,a[0]+(b[0]-a[0])*t,o.y??0,a[1]+(b[1]-a[1])*t,L/n+(n>1?.02:0),h*e,w*(1+.05*sin(i*3.7+a[1])),ry,o.heart===undefined?undefined:heart(o.heart)))}
+   for(let i=0;i<n;i++){const t=(i+.5)/n,e=1+.05*sin(i*7.3+a[0]*3.1+a[1]);dyed(o.tint,()=>clipped(g,a[0]+(b[0]-a[0])*t,o.y??0,a[1]+(b[1]-a[1])*t,L/n+(n>1?.02:0),h*e,w*(1+.05*sin(i*3.7+a[1])),ry,o.heart===undefined?undefined:heart(o.heart)),o.lit)}
   },
   // An old hedge of one piece, as the shears leave it: round at the shoulders, hollow at the foot, never quite level. It follows
   // a line of [x, z, foot, width, height], and closes itself at both ends.
-  bank(line:readonly (readonly [number,number,number,number,number])[],o:{tint?:number,loose?:number}={}){
-   const S=[0];for(let i=1;i<line.length;i++)S.push(S[i-1]+hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));const L=S[S.length-1],loose=o.loose??1
+  bank(line:readonly (readonly [number,number,number,number,number])[],o:{tint?:number,loose?:number,
+   // How far apart its leaves lie, one as close as beside a ring. A hedge forty metres off needs a third of them.
+   gap?:number}={}){
+   const S=[0];for(let i=1;i<line.length;i++)S.push(S[i-1]+hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));const L=S[S.length-1],loose=o.loose??1,wide=o.gap??1
    const at=(s:number)=>{s=Math.min(L,max(0,s));let i=1;while(i<line.length-1&&S[i]<s)i++;const f=(s-S[i-1])/(S[i]-S[i-1]||1),a=line[i-1],b=line[i],e=f*f*(3-2*f),l=S[i]-S[i-1]||1;return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*e,a[3]+(b[3]-a[3])*e,a[4]+(b[4]-a[4])*e,(b[0]-a[0])/l,(b[1]-a[1])/l] as const}
    // v runs from the foot on the left over the top to the foot on the right.
    const on=(s:number,v:number):P3=>{const q=at(s),near=Math.min(s,L-s),half=q[3]/2,end=near<half?sqrt(max(0,1-(1-near/half)**3.2)):1,a=PI*v,c=-cos(a),n=sin(a),X=Math.sign(c)*Math.abs(c)**.42,Y=n**.34,x=q[0]*1.7+q[1]*1.3
@@ -40,13 +42,13 @@ export function garden(site:number,low:boolean,seed=1){
    // The sides stand nearly upright, so equal steps of v are half the height at the foot and nothing over the top: walk along the skin instead.
    const walk=[0],many=96;for(let i=1,was=on(L/2,0);i<=many;i++){const p=on(L/2,i/many);walk.push(walk[i-1]+hypot(p[0]-was[0],p[1]-was[1],p[2]-was[2]));was=p}
    const round_=walk[many],along=(b:number)=>{const l=b*round_;let i=1;while(i<many&&walk[i]<l)i++;return (i-1+(l-walk[i-1])/(walk[i]-walk[i-1]||1))/many}
-   const mid=at(L/2),nu=max(6,round(L/(low?1.1:.34))),nv=low?8:20,pos:number[]=[],N:number[]=[],uv:number[]=[],sh:number[]=[],idx:number[]=[]
+   const mid=at(L/2),nu=max(6,round(L/(low?1.1:.34*wide))),nv=low||wide>1.5?8:20,pos:number[]=[],N:number[]=[],uv:number[]=[],sh:number[]=[],idx:number[]=[]
    for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const s=L*i/nu,v=along(j/nv),p=on(s,v),n=nor(s,v);pos.push(...p);N.push(...n);uv.push(s/.8,j/nv*round_/.8);sh.push((.50+.50*Math.min(1,sin(PI*v)*2.2))*(.90+.14*sin(s*1.9+v*7)));if(i&&j){const a=(i-1)*(nv+1)+j-1,b=a+nv+1;idx.push(a,a+1,b,b,a+1,b+1)}}
    dyed(o.tint,()=>{
     k.raw(green(),pos,N,idx,uv,sh)
     const P=(a:number,b:number)=>{const s=a*L,v=along(.03+.94*b);return {p:on(s,v),n:nor(s,v)}},A=L*round_
     // The skin is a picture of leaves. Loose tufts break it up everywhere, thicker over the shoulders where it is seen against the light.
-    coat(g,A,low?.24:.105,P,low?.55:.42);coat(g,L*mid[3],low?.24:.12,(a,b)=>P(a,.33+.34*b),low?.4:.75)
+    coat(g,A,low?.24:.105*wide,P,(low?.55:.42)*(low?1:wide**.6));coat(g,L*mid[3],low?.24:.12*wide,(a,b)=>P(a,.33+.34*b),low?.4:.75)
     shoots(g,round((low?0:7)*L*mid[3]*loose+3*L),(a,b)=>P(a,.35+.30*b))
    })
   },

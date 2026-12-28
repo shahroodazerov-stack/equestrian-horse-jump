@@ -16,42 +16,35 @@ import {boards,hoarding,paddock,where} from './real/boards'
 import {garden,lot} from './real/garden'
 import {pavilion,peaks} from './real/pavilion'
 import {backstage,cable,crane,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
-import {roomFor} from './real/room'
+import {heapsOf} from './real/pots'
 import {screen} from './real/screen'
 import {sanded} from './real/soil'
 import type {Stage} from './real/stage'
 import {standards} from './real/standards'
 import {tour} from './real/tour'
 import {level,sheet,works,type Works} from './real/works'
-import {cypresses} from './ring-props'
 import {paint} from './surfaces'
 
 const {PI,sin,cos,round,min:min_}=Math
-type Garden=ReturnType<typeof garden>
 // The kiosk in the ring: eight posts, a counter of boards, a low roof of planks and a cap on it, all of the same oiled pine.
-function kiosk(k:Works,g:Garden,x:number,z:number){
- const {b,low}=k,T=paint('timber',0x7d5836),R=[0xb98a52,0xae7e47,0xc4965e].map(c=>paint('timber',c)),at=(i:number,r:number,y:number):P3=>[x+r*sin((i+.5)*PI/4),y,z+r*cos((i+.5)*PI/4)]
+function kiosk(k:Works,x:number,z:number){
+ const {b,low}=k,T=paint('timber',0x7d5836),R=[0xa87b48,0x95693b,0xb0854f].map(c=>paint('timber',c)),at=(i:number,r:number,y:number):P3=>[x+r*sin((i+.5)*PI/4),y,z+r*cos((i+.5)*PI/4)]
  for(let i=0;i<8;i++){b.bar(T,at(i,1.75,0),at(i,1.75,2.3),.12,.12,false);b.bar(T,at(i,1.75,2.24),at(i+1,1.75,2.24),.10,.20,false);b.bar(T,at(i,1.8,1.0),at(i+1,1.8,1.0),.30,.05,false);b.leaf(paint('timber',0x94683f),at(i,1.72,.05),at(i+1,1.72,.05),at(i+1,1.72,.98),at(i,1.72,.98))
   // Boards up the slope, each lapped over the one below it.
-  const n=low?1:5,f=(t:number,r:number,y:number):P3=>{const a=at(i,r,y),c=at(i+1,r,y);return [a[0]+(c[0]-a[0])*t,y,a[2]+(c[2]-a[2])*t]};for(let j=0;j<n;j++){const r0=2.2-1.75*j/n,y0=2.26+.62*j/n,r1=2.2-1.75*(j+1)/n+(low?0:.03),y1=2.26+.62*(j+1)/n+(low?0:.025);b.leaf(R[(i*2+j)%3],f(0,r0,y0),f(1,r0,y0),f(1,r1,y1),f(0,r1,y1))}
+  const n=low?1:10,f=(t:number,r:number,y:number):P3=>{const a=at(i,r,y),c=at(i+1,r,y);return [a[0]+(c[0]-a[0])*t,y,a[2]+(c[2]-a[2])*t]};for(let j=0;j<n;j++){const lap=low?0:1,r0=2.2-1.75*j/n+.028*lap,y0=2.26+.62*j/n+.020*lap,r1=2.2-1.75*(j+1)/n,y1=2.26+.62*(j+1)/n;b.leaf(R[(i*2+j*j)%3],f(0,r0,y0),f(1,r0,y0),f(1,r1,y1),f(0,r1,y1));if(!low)b.leaf(T,f(0,r0,y0-.022),f(1,r0,y0-.022),f(1,r0,y0),f(0,r0,y0))}
   b.leaf(T,at(i,.40,2.84),at(i+1,.40,2.84),at(i+1,.40,2.99),at(i,.40,2.99));b.tri(R[i%3],at(i,.62,2.97),at(i+1,.62,2.97),[x,3.22,z]);b.tri(T,at(i+1,.62,2.96),at(i,.62,2.96),[x,3.18,z])}
  b.turn(paint('timber',0x86592f),x,z,[[0,.12],[1.72,.12]],8);k.person(x+.4,.12,z-.5,false,.6);k.person(x-.6,.12,z+.3,false,3.4)
- bed(g,x,z,2.35,3.0,[0xf2b21c,0xf0c93a,0xe07a2a],.72)
 }
-// Ferns in a ring with whatever flowers between them, and in the middle something taller.
-function bed(g:Garden,x:number,z:number,r0:number,r1:number,dye:number[],h:number){
- const n=round(5+3*r1),p=(r:number,i:number)=>[x+r*cos(2*PI*i/n),z+r*sin(2*PI*i/n)] as const
- for(let i=0;i<n;i++){const e=lot(i,x,z);g.row(p(r1,i),p(r1,i+1),{leaf:'fern',h:h*.66,wide:.5,thick:2.6,cards:7});g.row(p((r0+r1)/2,i),p((r0+r1)/2,i+1),e<.62?{leaf:'fern',h:h*.8,wide:.5,thick:2.2,cards:6,flower:e<.3?'daisies':'geraniums',dye:[dye[i%dye.length],dye[(i+1)%dye.length]],every:1}:{leaf:'croton',h,wide:.4,thick:2.2})}
- if(r0<1)g.put(cypresses([0,0,h*2.1]),x,z,e_(x,z))
-}
-const e_=(x:number,z:number)=>lot(x,z)*6.28
 // Hotels that polanco.ts builds itself, and houses that no picture shows.
 const built=[[232,-281],[186,-270],[369,-305],[277,-276],[279,-18]] as const
 // Trees that one knows from the photographs: jacarandas in flower behind the red roofs, eucalyptus over twenty metres high round the
-// corner of the flags, and one between them that dried up and turned brown.
-const known=[['blossom0!',-64,-15,12.5,9],['blossom1!',-70.5,-25,14,10],['blossom0!',-66,27,11.5,9],['blossom1!',-75,58,13,9.5],['blossom0!',-70,-64,10.5,8],['blossom1!',34,-104,11,8],
- ['gum2',-60.5,-84,25,12],['gum3',-67,-79,22.5,13],['gum2',-71.5,-91,27,13],['gum2!',-19,-108,25,16],['gum3',-33,-104,21,13],['gum2',-4,-112,23,12],['gum3',12,-104,19,12],['gum2',-79,-46,24,12],['gum3',-74,-36,21,12],['gum2',-81,-9,25,13],['gum3',-76,5,20,12],['gum2',-73,17,23,11],['gum2',-84,39,26,13],['gum3',-76,47,20,12],['gum2',-74,74,22,12],['gum3',-80,90,23,13],['gum2',44,-101,22,12],['gum3',58,-96,20,12]] as const
-export const mexico:Setting={fair:null,land:{plants:known.map(([name,x,z,h,w],i)=>({kind:'olive' as const,name,x,z,h:h*(.96+.1*lot(i,81)),w:w*.5,yaw:6.28*lot(i,82),tint:.72+.42*lot(i,83)})),city,town:b=>built.some(([x,z])=>Math.hypot(b.p[0]-x,b.p[1]-z)<34)||b.h>55?undefined:b,keep:(x,z,h)=>h>0||!(x>-69&&x<104&&z>-82&&z<186),earth:0x9a8a66},whole:function*(s:Stage){
+// corner of the flags. The last of them stands alone with a crown like an umbrella; from there on trees step down behind the
+// tent, and over its middle there is nothing but sky.
+const known:readonly (readonly [string,number,number,number,number,number?])[]=[['blossom0!',-64,-15,12.5,9],['blossom1!',-70.5,-25,14,10],['blossom0!',-66,27,11.5,9],['blossom1!',-75,58,13,9.5],['blossom0!',-70,-64,10.5,8],['blossom1!',34,-104,11,8],
+ ['gum2',-60.5,-84,25,12],['gum3',-67,-79,22.5,13],['gum2',-71.5,-91,27,13],['gum3',-33,-104,21.6,19,.8],['gum2',-24.5,-107,17.2,12,.85],['oak1+',-17,-110,14.6,10,.8],['oak0+',-9.5,-112,11.4,9,.9],['gum2',-79,-46,24,12],['gum3',-74,-36,21,12],['gum2',-81,-9,25,13],['gum3',-76,5,20,12],['gum2',-73,17,23,11],['gum2',-84,39,26,13],['gum3',-76,47,20,12],['gum2',-74,74,22,12],['gum3',-80,90,23,13],['gum2',44,-101,13.4,8],['gum3',57,-97,14,9],['oak0+',66.5,-93,14.8,11,.8],
+ // And over the tents on the east a pair of spruces and one dark cedar, before the concert hall, and at their south end a broad old tree.
+ ['spruce0!',80,-48.3,17.6,17],['spruce1!',81,-52,15.4,16],['spruce1!',80,-25.6,16.4,19,.5],['oak1+',81,-11,13.1,9],['oak0+',82,-3,13.3,10],['oak1+',83,4,12.3,9],['oak0+',88,55,13.6,8],['oak1+',86,83,21.6,19,.62],['oak0+',95,-89,18.9,13,1.75],['oak1+',96,-79,18.5,13,1.6],['oak0+',95,-68,16.6,12,1.85]]
+export const mexico:Setting={fair:null,land:{plants:known.map(([name,x,z,h,w,own],i)=>({kind:'olive' as const,name,x,z,h:h*(.96+.1*lot(i,81)),w:w*.5,yaw:6.28*lot(i,82),tint:own??.72+.42*lot(i,83)})),city,town:b=>built.some(([x,z])=>Math.hypot(b.p[0]-x,b.p[1]-z)<34)||b.h>55?undefined:b,keep:(x,z,h)=>h>0||!(x>-69&&x<104&&z>-82&&z<186),earth:0x9a8a66},whole:function*(s:Stage){
  const {low,floor:f}=s,{k,end}=works(s,22,[4096,2048]),{b}=k,g=garden(s,22),sail=sailcloth(low),t=tour(s,k,22,'CIUDAD DE MÉXICO','CAMPO MARTE',g),{plain,dine}=t,navy_='#1c2848'
  // The firms of the week in their own colours: navy, red, black, white, turquoise.
  const firm=(i:number)=>[plain(0,navy_,'#f2f3f1'),plain(2,'#cf2433','#f8f4ee'),plain(1,'#17181b','#f1efe9'),plain(0,navy_,'#f2f3f1'),plain(4,'#f1f1ed','#9c2338'),plain(3,'#1f5b47','#f3eedd')][((i%6)+6)%6],at=(x:number,z:number)=>where(f,x,z)
@@ -91,9 +84,9 @@ export const mexico:Setting={fair:null,land:{plants:known.map(([name,x,z,h,w],i)
  // ---- north west: the house of the firm that pays for all this, a camera on a crane before it, and ten flags of Mexico close together behind ----
  const corner=house(k,g,-39.6,-62.6,.34,{head:plain(0,'#2450a4','#f4f6f8',512,256),wall:i=>plain(i%2?0:3,'#2450a4','#f4f6f8',512,384),side:plain(1,'#77736f','#d8b25a')})
  tower(k,{x:-37.6,z:-66,yaw:.3,w:2.4,d:2.4,decks:[2.7,5.2],skirt:navy,crew:[[.3,.4,0],[-.5,.2,.4]]});for(const [x,z,a] of [[-54,-66,.3],[-60,-61,.9],[-50.6,-72,.1]] as const)peaks(k,{x,z,yaw:a,long:5,wide:5,eave:2.4,rise:1.9,n:1,steep:1.3})
- const flags=standards(k,[...['MEX','USA','GBR','SWE','IRL','NED'].map((team,i)=>({x:62+.3*lot(i,53),z:-40+i*17,h:8.4,team,wide:2,pole:0xd6d9d9}))],.55),mexican=standards(k,Array.from({length:10},(_,i)=>({x:-46.6-.92*i+.4*lot(i,51),z:-69-1.9*lot(i,52),h:12.9+.7*lot(i,54),team:'MEX',wide:5.6,pole:0xe4e6e6})),.17);yield
- // ---- in the ring: the kiosk, and beds that are set down where the course of the day leaves room for them ----
- kiosk(k,g,2,-1.5);const spots=roomFor(s.c,[[-24,30],[23,40],[-27,-6],[26,-14],[-16,-38],[10,-46],[29,14],[-31,48],[4,18],[-33,-28],[31,-42],[12,30]] as const,low?4:7,4.2);spots.forEach(([x,z],i)=>bed(g,x,z,.6,1.75+.4*lot(i,55),[[0xf2b21c,0xf6d543],[0xef6a24,0xd93a2a],[0xf2b21c,0x8c2f6b],[0xf0f0ea,0xe85f8b]][i%4],.8))
+ const flags=standards(k,[...['MEX','USA','GBR','SWE','IRL','NED'].map((team,i)=>({x:62+.3*lot(i,53),z:-40+i*17,h:8.4,team,wide:2,pole:0xd6d9d9}))],.55),/* Those of the country and the dark red ones of the army, whose ground this is, in turn. */mexican=standards(k,Array.from({length:8},(_,i)=>({x:-46.6-1.14*i+.3*lot(i,51),z:-69-1.9*lot(i,52),h:12.9+.7*lot(i,54),team:i%2?'army':'MEX',wide:4.7+.5*lot(i,56),pole:0xe4e6e6})),.30,{army:c=>{c.fillStyle='#4a1626';c.fillRect(0,0,60,40);c.fillStyle='#c98f2e';c.beginPath();for(let j=0;j<16;j++){const a=j*Math.PI/8,r=j%2?3.4:7.4;c.lineTo(30+r*Math.cos(a),20+r*Math.sin(a))}c.fill()}});yield
+ // ---- in the ring: the kiosk; its flowers and those that are set down where the course of the day leaves room are in real/pots.ts ----
+ kiosk(k,2,-1.5);const spots=heapsOf(s.c)
  // ---- behind the south gallery two schooling rings of sand with their fences, and the white halls of the stables ----
  for(const [x0,x1,seed] of [[30,60,1],[-2,28,2]] as const){sheet(s,sanded({colour:0xc9b48f,ridden:.9,damp:.4}),[[x0,97],[x1,97],[x1,150],[x0,150]],.02,'Schooling ring');for(const [a,c] of [[[x0,97],[x0,150]],[[x1,97],[x1,150]],[[x0,150],[x1,150]]] as const)paddock(k,a,c,{h:1.25,rails:2,colour:0xe9e8e2,wide:.12,every:3});t.practice([[x0+9,112,.2,1.2],[x0+20,121,1.5,.9],[x0+11,134,-.3,1.35]]);for(let i=0;i<5;i++)k.person(x0+5+20*lot(i,seed,5),.02,103+40*lot(i,seed,6),false,6.28*lot(i,seed,7))}
  pavilion(k,{x:82,z:139,yaw:PI/2,long:82,wide:34,eave:4.2,rise:6.4,shape:'arch',sides:['white','white','white','white']});for(const z of [-36,-12])pavilion(k,{x:90,z,yaw:0,long:26,wide:22,eave:4.4,rise:5.4,shape:'arch',sides:['white','white','white','white']})
@@ -108,5 +101,5 @@ export const mexico:Setting={fair:null,land:{plants:known.map(([name,x,z,h,w],i)
  for(const [x,z] of [[-41,30],[-41,-22],[41,4],[41,38],[10,-57],[-12,60]] as const)mike(k,...by(x,z,-.5));for(const [x,z] of [[41,20],[-41,-40],[-4,60]] as const)remote(k,...by(x,z,.14),1.0,x);for(const [x,z,yaw] of [[27.2,63.2,2.6],[42.6,59.4,-2.2]] as const)speaker(k,G,x,z,yaw)
  backstage(k,G,44,64.6,.5,5);cable(k,[[-39.6,-60.2],[-41.9,-54],[-42.1,-40]],{seed:4});tap(G,-40.2,20,.4);gear(s,G);const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}
  end('Campo Marte');sail.into(s.root);g.end();t.end()
- return {screens:[north,south,middle],seldom:(tick:number)=>{flags(tick);mexican(tick)},things:[inside(41,-49,-1.4,1,2),inside(-41,52,-1.6,.9,1.8),inside(-41,10,-1.6,2.8,1.6),inside(41,-53.6,-1.7,2.4,1.6),inside(26.4,60,-1,1.8,1.7),inside(-36,-57,-.9,1.4,1.7),{x:2,z:-1.5,r:3.3,h:3.3},...spots.map(([x,z])=>({x,z,r:1.9,h:2}))]}
+ return {screens:[north,south,middle],step:q=>{flags(q[0]);mexican(q[0])},things:[inside(41,-49,-1.4,1,2),inside(-41,52,-1.6,.9,1.8),inside(-41,10,-1.6,2.8,1.6),inside(41,-53.6,-1.7,2.4,1.6),inside(26.4,60,-1,1.8,1.7),inside(-36,-57,-.9,1.4,1.7),{x:2,z:-1.5,r:3.3,h:3.3},...spots.filter(h=>!h.stays).map(({x,z})=>({x,z,r:1.7,h:2}))]}
 }}

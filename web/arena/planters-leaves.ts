@@ -38,11 +38,14 @@ export const air={value:new T.Vector4(0,.5,1,0)}
 // How a bed takes the light of day: what leaves have in the shade, what comes through them from behind, what petals have in the
 // shade. Measured beside photographs of beds against the sun and with it. In a hall all three are one. web/light/feature.ts sets them.
 export const bed={value:new T.Vector3(1,1,1)}
+// What lamps do to the colour of a leaf, petals left out (`leaf` in web/light/floods.ts). On photographs of a night class green is dark and
+// a little blue, for the lens is set for white sand.
+export const lamplit={value:new T.Vector3(1,1,1)}
 const {sin,cos,PI,sqrt,max,min,round,atan2}=Math
 function leafage(low:boolean){
  const m=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.7,vertexColors:true,map:sheet});if(!sheet.name)early.add(m)
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{air,bed,...stirred})
+  Object.assign(s.uniforms,{air,bed,lamplit,...stirred})
   s.vertexShader='attribute vec4 leaf;uniform vec4 air,landed,passing;varying vec4 vLeaf;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    {
     // Stems bend from the foot. A horse drags its air along.
@@ -60,7 +63,7 @@ function leafage(low:boolean){
     #endif
     transformed+=push_;
    }`)
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vLeaf;uniform vec3 bed;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vLeaf;uniform vec3 bed,lamplit;')
    .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    // A leaf has no lacquer: little of the sky lies on it, even where one looks along it.
    if(vLeaf.z<.5){material.specularF90=.26;material.specularColor*=.7;}else{material.specularF90=.5;}`)
@@ -98,7 +101,7 @@ function leafage(low:boolean){
     // No leaf beside a fence is as green as the sheet is. In photographs of Hamburg and Hickstead a laurel, a thuja and a fir have
     // 80 to 94 parts of red to a hundred of green, ours had 60 to 70, and shone out of the lawn. What is olive already stays so.
     c.g*=1.-.9*(1.-petal)*clamp(1.-c.r/max(c.g*.72,1e-4),0.,1.);
-    diffuseColor.rgb=c.rgb;`)
+    diffuseColor.rgb=c.rgb*mix(lamplit,vec3(1.),petal);`)
    .replace('#include <color_fragment>','')
    .replace('#include <normal_fragment_begin>',`vec3 normal=normalize(vNormal),nonPerturbedNormal=normal;
    ${low?'':`if(twig){
