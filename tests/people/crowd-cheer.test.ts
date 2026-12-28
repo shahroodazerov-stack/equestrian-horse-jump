@@ -100,5 +100,5 @@ const first=(k:number,f:(q:Look)=>boolean)=>{for(const {t,l} of film)if(t>=0&&f(
  let before=look(0,enters),worst=0,when=0,crowdly=0;const clapping:number[]=[]
  for(let i=1;i<330;i++){const now=look(i/30,enters);let many=0;now.forEach((q,k)=>{const d=changed(q,before[k]);if(d>.25)many++;if(d>worst){worst=d;when=i/30}});crowdly=Math.max(crowdly,many);clapping.push(now.filter(q=>q.hands>.5).length/all.length);before=now}
  const at=(t:number)=>clapping[Math.round(t*30)-1];console.log('Riding in: largest step',worst.toFixed(2),'at',when.toFixed(2),' at once',crowdly,' hands at 1, 2, 4, 6.6 and 10 s',[1,2,4,6.6,10].map(t=>at(t).toFixed(2)).join(' '))
- assert(worst<.45&&crowdly<all.length*.04,'Hands fall as the horse halts');assert(at(1)<at(2)&&at(2)<at(4)&&at(4)>.6&&at(6.6)<.03&&at(10)>.1&&at(10)<.35)
+ assert(worst<.45&&crowdly<all.length*.04,'Hands fall as the horse halts');assert(at(1)<at(2)&&at(2)<at(4)&&at(4)>.2&&at(4)<.4&&at(6.6)<.03&&at(10)>.05&&at(10)<.2)
 }

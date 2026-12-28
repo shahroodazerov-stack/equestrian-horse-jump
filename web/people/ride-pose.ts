@@ -437,11 +437,12 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     const seek=gone*ramp(free![j].since,.35,.9)
     foot.x+=gone*-.045+seek*(.050*sin(4.3*t+1.3)+.016*sin(phase));foot.y+=gone*-.105+seek*.018*sin(4.3*t+2.9);foot.z+=gone*-.022+seek*.022*sin(4.3*t+.2)
    }
-   reach(h,foot,(build.thigh+build.shin)*(press?.982:.992),.034+.03*(press?.stretch??0))
+   const hung=foot.clone(),stretched=()=>reach(h,foot,(build.thigh+build.shin)*(press?.982:.992),.034+.03*(press?.stretch??0));stretched()
    // Knee on the flap, calf on the horse.
    // Where the calf would lift it off, the iron swings out a little.
    const near=iron[2]+his.apart+(press?press.foot[2]+press.legs[j]*press.calf.foot[2]:0)+(goes?.[2]??0)
-   const {knee}=kneeOf(room,build,h,foot,4,lift=>{foot.z=near+.024*Math.tanh((foot.z-near+1.2*lift)/.024)},press&&press.legs[j]*press.calf.into+.016*press.outer[j],his.snug)
+   // And it must not pull the leg straight then: from there the knee has nowhere to go but round in one tick.
+   let out_=foot.z;const {knee}=kneeOf(room,build,h,foot,4,lift=>{out_=near+.024*Math.tanh((out_-near+1.2*lift)/.024);foot.set(hung.x,hung.y,out_);stretched()},press&&press.legs[j]*press.calf.into+.016*press.outer[j],his.snug)
    for(const p of [knee,foot])p.z*=side
    const heel=apply(foot,spine);knee.applyMatrix4(spine)
    // The toe looks out a little and the outer edge of the foot is up, as the leg slopes.

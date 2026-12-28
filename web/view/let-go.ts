@@ -17,6 +17,7 @@ const sent=new WeakMap<object,Sent>(),gone=new WeakMap<WebGLBuffer,Gone>(),asked
 // Buffers that three has thrown away while script may still want what is in them.
 let limbo:{buffer:WebGLBuffer,since:number}[]=[]
 
+export const onCard=(array:T.TypedArray)=>sent.has(array)
 // Before the first shape is sent.
 export function watch(r:T.WebGLRenderer){
  const g=r.getContext() as WebGL2RenderingContext;if(gl||!g.getBufferSubData)return
@@ -75,11 +76,19 @@ type Part={start:number,count:number,boundingBox:T.Box3|null,boundingSphere:T.Sp
 // How far each shape of a batch reaches. three asks when it first looks for the shape, and that may be a long way down the course:
 // a large one takes some milliseconds. So it is done while the place is built, with the same sums and the same answer.
 export function* measure(root:T.Object3D):Generator<undefined,void,undefined>{
- const many:T.BatchedMesh[]=[];root.traverse(o=>{if(o instanceof T.BatchedMesh)many.push(o)});let read=0
+ const many:T.BatchedMesh[]=[],lone=new Set<T.BufferGeometry>();root.traverse(o=>{
+  if(o instanceof T.BatchedMesh){many.push(o);return}
+  const g=(o as T.Mesh).geometry as T.BufferGeometry|undefined,p=g?.attributes.position
+  if(g&&o.frustumCulled&&!g.boundingSphere&&!(o as T.SkinnedMesh).isSkinnedMesh&&p instanceof T.BufferAttribute&&!(p instanceof T.InstancedBufferAttribute)&&p.usage===T.StaticDrawUsage)lone.add(g)
+ });let read=0
+ for(const g of lone){g.computeBoundingSphere();if((read+=g.attributes.position.count)>200000){read=0;yield}}
  for(const o of many){
   const p=o.geometry?.getAttribute('position'),info=(o as unknown as {_geometryInfo?:Part[]})._geometryInfo
-  if(!info||!p||(p as unknown as {isInterleavedBufferAttribute?:boolean}).isInterleavedBufferAttribute||p.normalized||info.every(q=>q.boundingSphere))continue
-  const a=p.array,k=p.itemSize,at=o.geometry.index?.array
+  if(!info||!p||info.every(q=>q.boundingSphere))continue
+  // Packed numbers are taken apart once.
+  const packed=p.normalized||(p as unknown as {isInterleavedBufferAttribute?:boolean}).isInterleavedBufferAttribute,a=packed?new Float64Array(3*p.count):p.array,k=packed?3:p.itemSize
+  if(packed)for(let i=0;i<p.count;i++){a[3*i]=p.getX(i);a[3*i+1]=p.getY(i);a[3*i+2]=p.getZ(i)}
+  const at=o.geometry.index?.array
   for(const q of info)if(!q.boundingSphere){
    const box=q.boundingBox??new T.Box3(),{min,max}=box,end=q.start+q.count
    if(!q.boundingBox)for(let i=q.start;i<end;i++){const j=(at?at[i]:i)*k,x=a[j],y=a[j+1],z=a[j+2];if(x<min.x)min.x=x;if(y<min.y)min.y=y;if(z<min.z)min.z=z;if(x>max.x)max.x=x;if(y>max.y)max.y=y;if(z>max.z)max.z=z}
@@ -94,7 +103,9 @@ export function* measure(root:T.Object3D):Generator<undefined,void,undefined>{
 export function* letGoPlace(root:T.Object3D):Generator<undefined,void,undefined>{
  const all=new Map<T.BufferGeometry,[string,boolean]>();root.traverse(o=>{
   const g=(o as T.Mesh).geometry;if(!g||all.has(g)||(o as T.SkinnedMesh).isSkinnedMesh||g.morphAttributes.position)return
-  let name='',list=true;for(let q:T.Object3D|null=o;q; q=q.parent){name||=q.name;if(picked.some(k=>q!.userData[k]))list=false}
+  let name='',list=true;for(let q:T.Object3D|null=o;q; q=q.parent){name||=q.name;if(!(o instanceof T.BatchedMesh)&&picked.some(k=>q!.userData[k]))list=false}
+  // Flags that wave are drawn from the whole list as well.
+  if(g.userData.flagRuns||g.userData.motionRuns)list=false
   all.set(g,[name,list])
  })
  while([...readers].some(f=>f()))yield

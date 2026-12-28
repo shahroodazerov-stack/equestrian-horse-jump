@@ -246,7 +246,7 @@ void Cloth::collide(const Around& around, f32 from, f32 to, f32 h) {
       const F4 l = length(out), deep = F4(r.at) + F4(r.bt - r.at) * t + thick - l;
       push(deep, out * (one / max(l, F4(1e-9f))), spread(da) + spread(db - da) * t);
     }
-    push(F4(around.ground) + thick - p.y, spread(Vec3(0, 1, 0)), V3x4::zero());
+    push(F4(around.ground) + thick - dot(p, spread(around.up)), spread(around.up), V3x4::zero());
     a = p.x, b = p.y, c = p.z;
     transpose(a, b, c, w);
     p_[i] = a, p_[i + 1] = b, p_[i + 2] = c, p_[i + 3] = w;

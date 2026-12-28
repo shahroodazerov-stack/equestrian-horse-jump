@@ -207,6 +207,7 @@ void onRopes(Tail& t, const Wave& w, const OnRopes& o) {
   Hanging::Asked a;
   a.clock = t.wide.clock, a.at = lerp(guide[first], guide[first + 1], s - f32(first)) + dock;
   a.along = normalize(guide[first + 1] - guide[first - 1]), a.up = normalize(Vec3(a.along.y, -a.along.x, 0));
+  a.ground = Vec3(n.floor[0], n.floor[1], n.floor[2]), a.low = n.floor[1] * n.floor[3];
   a.speed = n.speed, a.turn = n.turning, a.length = length * kLong, a.wet = o.wet, a.calm = o.calmed, a.fence = o.fence;
   const f32 throws = abs(w.swish);
   a.swing = throws > 0 ? -.60f * w.swish * pow(throws, .6f) : 0;
@@ -411,12 +412,14 @@ void tailLay(Tail& t) {
   t.begun = false;
   const TailNow& n = t.now;
   const int joints = t.shape.joints - 1, fine = t.shape.fine;
+  const bool fallen = n.floor[0] != 0 || n.floor[1] != 0 || n.floor[2] != 0;
   const Frame turned = n.moves != 0 ? inverse(read16(n.trunk) * read16(n.group)) * read16(n.joints[4]) : Frame{};
   const Wave w(t, n.moves != 0 ? atan2(turned.x.y, turned.x.x) : 0, t.strung);
   const f32 soaked_ = ease((n.wet - .12f) / .48f), wet = t.strung ? soaked_ : 0;
   if (n.calmed != 0)
     t.flight.set(n.touch, n.flight, n.prepare, t.wide.clock, saturate((n.speed - 2.5f) / 2), w.carriage, w.flag - .8f * w.clamp, soaked_);
   else t.flight = {};
+  if (fallen) t.flight.on *= 1 - n.lets;
   Locks& l = *t.locks;
   F4 *spun = reinterpret_cast<F4*>(l.spun), *middle = reinterpret_cast<F4*>(l.middle), *cut = reinterpret_cast<F4*>(l.cross);
   Vec3 path[Tail::maxFine / 4 + 1], line[Tail::maxFine + 1];
@@ -430,6 +433,8 @@ void tailLay(Tail& t) {
     // One that is pressed on hangs there like a wet one, thin and dead.
     o.wet = max(wet, .85f * w.clamp), o.still = max(.88f * ease((w.clamp - .15f) / .7f), .60f * t.mood[4] * w.grounded);
     o.held = held + (.90f - held) * t.flight.on, o.calmed = n.calmed != 0, o.fence = o.calmed ? fenceIn(n.touch, n.flight, n.prepare) : 0;
+    // On his side in the grass no muscle holds it, and neither fence nor stride is left in it.
+    if (fallen) o.still *= 1 - n.lets, o.held *= 1 - n.lets, o.fence = 0, o.calmed = false;
     onRopes(t, w, o);
   } else {
     for (int j = 0; j <= fine; j++) spun[j] = four(t.line[j]);
@@ -481,6 +486,16 @@ void tailLay(Tail& t) {
   for (int i = 0; i < 17; i++) in.sits[i] = t.sits[i];
   for (int i = 0; i < bars; i++) in.bar[i] = n.bar[i];
   in.ropes = t.strung;
+  in.grounded = fallen;
+  if (fallen) {
+    // The same ground from the frame of the tail.
+    const f64 *d = t.wide.dock, *r = t.wide.root;
+    const Vec3 up(n.floor[0], n.floor[1], n.floor[2]);
+    const auto side = [&](int i) { return dot(Vec3(f32(d[i]), f32(d[i + 1]), f32(d[i + 2])), up); };
+    const f32 one = 1 / max(1e-6f, sqrt(side(0) * side(0) + side(4) * side(4) + side(8) * side(8)));
+    in.ground = Vec3(side(0), side(4), side(8)) * one;
+    in.low = (up.y * n.floor[3] - dot(up, Vec3(f32(d[12] - r[12]), f32(d[13] - r[13]), f32(d[14] - r[14])))) * one;
+  }
   EQ_PROFILE("tail locks");
   locksLay(l);
 }

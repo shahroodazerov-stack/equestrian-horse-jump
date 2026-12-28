@@ -60,6 +60,6 @@ test('A part of a batch that shares its numbers reads them through the batch',as
  const was=(whole.array as Float32Array).slice(300,330);card(whole);letGo(whole);assert.deepEqual(new Float32Array(part.array),was);letGoShape(new T.BufferGeometry())
 })
 test('The parts of a batch reach as far as three.js says, to the bit',()=>{
- const make=()=>{const o=new T.BatchedMesh(3,9000,30000);for(const g of [new T.TorusKnotGeometry(3,.7,90,9).translate(5,1,-2),new T.SphereGeometry(.31,17,9).rotateX(1.1),new T.BoxGeometry(1,9,.01)])o.addInstance(o.addGeometry(g));return o},a=make(),b=make()
- for(const _ of measure(a));for(let i=0;i<3;i++){assert.deepEqual(a.getBoundingSphereAt(i,new T.Sphere()),b.getBoundingSphereAt(i,new T.Sphere()));assert.deepEqual(a.getBoundingBoxAt(i,new T.Box3()),b.getBoundingBoxAt(i,new T.Box3()))}
+ for(const packed of [false,true]){const make=()=>{const o=new T.BatchedMesh(3,9000,30000);for(const g of [new T.TorusKnotGeometry(3,.7,90,9).translate(5,1,-2),new T.SphereGeometry(.31,17,9).rotateX(1.1),new T.BoxGeometry(1,9,.01)]){if(packed){const from=g.attributes.position;g.setAttribute('position',new T.BufferAttribute(Int16Array.from({length:from.count*3},(_,i)=>from.array[i]*2000),3,true))}o.addInstance(o.addGeometry(g))}return o},a=make(),b=make()
+ for(const _ of measure(a));for(let i=0;i<3;i++){assert.deepEqual(a.getBoundingSphereAt(i,new T.Sphere()),b.getBoundingSphereAt(i,new T.Sphere()));assert.deepEqual(a.getBoundingBoxAt(i,new T.Box3()),b.getBoundingBoxAt(i,new T.Box3()))}}
 })

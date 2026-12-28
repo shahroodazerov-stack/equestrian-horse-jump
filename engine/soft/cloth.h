@@ -31,6 +31,7 @@ struct Around {
   Wind wind;
   Span<const Round> rounds, before; // as they are at the end of the step, and as they were at its beginning. Empty: they stand still
   f32 ground = -1e9f;
+  Vec3 up{0, 1, 0}; // the ground is where dot(up, place) is that much
 };
 class Cloth {
  public:

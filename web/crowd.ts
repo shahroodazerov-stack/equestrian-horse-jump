@@ -119,7 +119,7 @@ const acting=`
  // Who has the hands together on their feet, from the picture of somebody like them (alike in crowd-rest.ts).
  float likeOf(float who){return ${Object.entries(alike).map(([a,b])=>`who==${a}.?${b}.:`).join('')}who;}
  // They get up for the winner, and raise their arms at the name: getsUp and hurrah in crowd-acting.ts.
- float getsUp(float b){return step(b,given.y)*smoothstep(0.,.8,given.z+cares.w-cares.z*sqrt(b));}
+ float getsUp(float b){return step(b,given.y)*smoothstep(0.,1.1,given.z+cares.w-cares.z*sqrt(b));}
  float hurrah(){float u=given.z-.15-.7*fract(trait.y*2.93);return given.y>0.&&given.x>.01?smoothstep(0.,.35,u)*(1.-smoothstep(0.,.6,u-1.1-1.5*fract(trait.y*7.13))):0.;}
  float act(float front,out float up,out float rise){
   float a=fract(trait.y*7.13),b=fract(trait.y*5.31),c=fract(trait.y*2.93),beat=1.+step(.5,given.w>1.+2.*c?fract(given.w-.35+.09*(b-.5)):fract(ride.y*(2.7+1.3*b)+trait.y)),pose=0.,keeps=1.;up=rise=0.;
@@ -134,7 +134,7 @@ const acting=`
   float t=since(relief,.4);if(t>0.&&t<.7+.9*b&&a<.30*close_(relief,17.))pose=beat;
   if(stir.w>0.){t=since(stir,.35)-.15;if(t>.08&&t<1.0+1.3*b&&a+.035<stir.w&&ebbing>.36)pose=beat;
    // Those beside it spring up: springs and sprung in crowd-acting.ts.
-   if(b<min(.7,2.2*close_(stir,22.))){float v=keeps*smoothstep(0.,.77,ebbing)*smoothstep(0.,.50,t-.05-.30*c)*(1.-smoothstep(0.,.75,t-1.30-.80*c));if(v>.01){pose=5.;hands_=0.;up=v*(1.+.05*abs(sin(t*6.)));}}} // a fence that counts has stayed up, and w is how many clap for it
+   if(b<min(.7,2.2*close_(stir,22.))){float v=keeps*smoothstep(0.,.77,ebbing)*smoothstep(0.,.65,t-.05-.30*c)*(1.-smoothstep(0.,.75,t-1.30-.80*c));if(v>.01){pose=5.;hands_=0.;up=v*(1.+.05*abs(sin(t*6.)));}}} // a fence that counts has stayed up, and w is how many clap for it
   t=clap.z-.30-distance(clap.xy,place.xz)*.022-.8*c;if(clap.z>0.&&t>0.&&t<1.5+2.2*b&&a<.86*min(1.,1.6*close_(clap,26.)))pose=beat;
   float lag=clamp(.5+(place.x-.7*place.z)/150.,0.,1.);
   t=since(gasp,.18);if(t>0.&&t<.5+.8*b&&c<.36*close_(gasp,24.*wide))pose=3.;
@@ -142,7 +142,7 @@ const acting=`
   t=mood.w-.45-.7*c-1.1*lag;if(mood.w>0.&&t>0.&&t<2.6+2.2*b&&a<cares.y)pose=beat;
   // Some get up late and some stay up: lateBy and lingers in crowd-acting.ts.
   float slow=fract(trait.y*8.3)<.13?1.3+2.6*fract(trait.y*6.37):0.,stay=fract(trait.y*4.57)<.02+.14*cares.x?4.5+5.5*fract(trait.y*9.73):0.,sits=both?${staysUp(0).toFixed(2)}+${(staysUp(1)-staysUp(0)).toFixed(2)}*cares.x+5.2*c-3.4*clamp(.5*(place.y-1.)/7.+.5*(length(place.xz)-26.)/42.,0.,1.):2.2+2.4*fract(trait.y*4.1);
-  t=mood.z-.12-1.0*c*c-.45*lag;if(mood.z>0.&&t>0.&&t<max(sits+stay,${lastsFor(0).toFixed(2)}+${(lastsFor(1)-lastsFor(0)).toFixed(2)}*cares.x+3.*b)){pose=a<.93?beat:0.;if(b<${risen(0).toFixed(2)}+${(risen(1)-risen(0)).toFixed(2)}*cares.x&&t<sits+stay&&t>slow){pose=4.;hands_=both&&!odd?step(1.8+2.6*fract(trait.y*4.1),t-slow):0.;up=smoothstep(0.,.40,t-slow)*(1.+.045*abs(sin(t*(6.+2.*a)))*step(c,.5));}}
+  t=mood.z-.12-1.0*c*c-.45*lag;if(mood.z>0.&&t>0.&&t<max(sits+stay,${lastsFor(0).toFixed(2)}+${(lastsFor(1)-lastsFor(0)).toFixed(2)}*cares.x+3.*b)){pose=a<.93?beat:0.;if(b<${risen(0).toFixed(2)}+${(risen(1)-risen(0)).toFixed(2)}*cares.x&&t<sits+stay&&t>slow){pose=4.;hands_=both&&!odd?step(1.8+2.6*fract(trait.y*4.1),t-slow):0.;up=smoothstep(0.,.60,t-slow)*(1.+.045*abs(sin(t*(6.+2.*a)))*step(c,.5));}}
   // The rider has fallen: hands to the head, then applause when they sit up. See crowd-acting.ts.
   t=since(fall,.22);if(fall.w>0.&&t>0.){
    float after=fall.z-${sitsUp.toFixed(2)}-.12-.45*fract(trait.y*3.3),on=after-.12-.55*c;pose=after<.28&&c<.30+.38*close_(fall,60.)?3.:0.;if(a<.92&&on>.08&&on<4.4+2.*b)pose=beat;

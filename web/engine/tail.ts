@@ -28,7 +28,7 @@ export type Given={
 // TailNow in C++, number by number.
 const names=['speed','phase','k','bend','seek','receive','touch','lead','pitch','x','y','z','flight','prepare','gathering','clamp','flag','swish','lay','open','still','walk','trot','canter','gallop','turning','calmed','wet','near','moves'] as const
 export type Now=Omit<Record<typeof names[number],number>,keyof Gaits|'moves'>
-const HOCK=names.length,TRUNK=HOCK+4,GROUP=TRUNK+16,JOINTS=GROUP+16,BARS=JOINTS+80,WIND=BARS+60,WINDS=31,SIZE=WIND+2*WINDS,WAY=3/120
+const HOCK=names.length,TRUNK=HOCK+4,GROUP=TRUNK+16,JOINTS=GROUP+16,BARS=JOINTS+80,WIND=BARS+60,WINDS=31,FLOOR=WIND+2*WINDS,SIZE=FLOOR+5,WAY=3/120
 export class EngineTail{
  // For three.js. The locks are laid while script goes on, so nobody may read these before errand.end(). New ones whenever the memory grows, see keep() in engine.ts.
  // position, normal and flow are those of a band under each lock: two corners at every second joint and at the last one.
@@ -52,7 +52,9 @@ export class EngineTail{
   x.eq_tail_ready(t)
  }
  // hocks: the left one, then the right one. bars: what the hair goes round between the hind legs.
- lay(clock:number,n:Now,gait:Gaits,hocks:readonly {x:number,y:number}[],bars:readonly Bar[]){
+ // floor: off his feet, which way the ground looks where he lies and how far it is over the place of the horse, and
+ // how far the muscles have let go since, as web/horse/lying.ts has it.
+ lay(clock:number,n:Now,gait:Gaits,hocks:readonly {x:number,y:number}[],bars:readonly Bar[],floor?:ArrayLike<number>){
   this.errand.end();const {g,now:f,wide}=this,{dock,horse,pelvis,flesh}=g,trunk=dock.parent!;let i=0
   // Seconds, and the many of a clock that has not come yet, are the same to it.
   for(const k of names)f[i++]=k==='moves'?+!!pelvis:k==='touch'?Math.max(-99,Math.min(99,n.touch)):(k in gait?gait[k as keyof Gaits]:n[k as keyof Now])
@@ -63,6 +65,7 @@ export class EngineTail{
    if(flesh)flesh.forEach(({joint},k)=>f.set(joint.matrix.elements,JOINTS+16*k));else f.set(pelvis.matrix.elements,JOINTS+64)
   }
   for(let k=0,o=BARS;k<6;k++){const {a:p,delta:d,inverse,radius,taper,side}=bars[k];f[o++]=p.x;f[o++]=p.y;f[o++]=p.z;f[o++]=d.x;f[o++]=d.y;f[o++]=d.z;f[o++]=inverse;f[o++]=radius;f[o++]=taper;f[o++]=side}
+  for(let k=0;k<5;k++)f[FLOOR+k]=floor?.[k]??0
   wide[0]=clock
   if(flesh&&horse){
    horse.updateWorldMatrix(true,false);dock.updateWorldMatrix(true,false)

@@ -177,5 +177,5 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   }
   done()
  }
- return {pose,get points(){if(drawn)engine!.points(points);return points},strip}
+ return {pose,engine,get points(){if(drawn)engine!.points(points);return points},strip}
 }

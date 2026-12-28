@@ -85,7 +85,8 @@ export class Falls{
    this.at=0;owner=this
   }
   if(!this.at)this.keep(h)
-  while(this.at<to)h.step(),this.at++,this.keep(h)
+  // The first tick is known at once: who comes off now asks how fast he goes.
+  while(this.at<Math.max(to,1))h.step(),this.at++,this.keep(h)
   h.show(1-(this.at-to))
   wears(h,q,root)
   const speed=Math.hypot(f.goes.x,f.goes.z),down=h.tells.down

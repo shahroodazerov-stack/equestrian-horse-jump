@@ -43,6 +43,8 @@ import {drawnIn,narrowed} from './horse/head-form'
 import {haunchShadow} from './horse/haunch'
 import {dirty,soiling} from './horse/soil'
 import {engineFlesh} from './engine/flesh'
+import {Lying} from './horse/lying'
+import {looseReins} from './horse/loose-reins'
 import {at,exert,neckOf,shakeAt,type Effort} from './horse/muscles'
 import {marksFor} from './horse/marks'
 import {careOf} from './horse/care'
@@ -145,11 +147,12 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const tail=plume(dock,low,mount,turnout,build_,care,field&&breeze(field));ownTail(dock,marks,turnout.coat)
  const rear=[V(),V(),V(),V()]
  const neck_=beside(horse),loose=engineFlesh(horse.skeleton.bones)
+ const lying=new Lying(),eased=(g:Record<'walk'|'trot'|'canter'|'gallop',number>,by:number)=>({walk:g.walk*by,trot:g.trot*by,canter:g.canter*by,gallop:g.gallop*by})
  const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,leather,dress?'stops':'rubber',neck_)))
  const fork=!dress&&turnout.breast==='martingale'?martingale(root,leather,turnout.metal==='brass',low):undefined,slides=reins.map(r=>r[0].along)
  const dirt=soiling(field,film.dirt,film.water)
  // The rider: people/ride-pose.ts.
- const sit=seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,bit:BIT}),{person,rider,torso,back,face,limbs,spare}=sit
+ const sit=seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,bit:BIT}),{person,rider,torso,back,face,limbs,spare}=sit,dropped=field&&mode===2&&!dress?looseReins(horse,neck_,reins.map(r=>r[0]),spare):undefined
  // His boots hang beside the girth, where the forefeet throw what they pick up.
  rider.traverse(o=>{const m=(o as T.Mesh).material as T.MeshStandardMaterial|undefined;if(m?.isMeshStandardMaterial&&/^tack-boot/.test(m.customProgramCacheKey()))dirty(m,film.dirt,'vec3(.08+.36*(uv.x-.5),.80+2.*_rest.x,position.z<0.?-.34:.34)',.3)})
  // How this jump went, how this horse moves and what it feels. web/horse/feature.ts
@@ -704,11 +707,15 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   if(mood.twitch)for(const right of [false,true]){work[at('thigh',right)]=clip(work[at('thigh',right)]+.35*mood.twitch);work[at('loin',right)]=clip(work[at('loin',right)]+.2*mood.twitch);if(right)work[shakeAt('bellyUp')]+=.006*mood.twitch}
   for(const e of sight)e.follow()
   const touch=air?(fly-1)*s[43]:landing+lacks
-  setMane(t,speed,sway*(1+mood.mane),touch,{steps,ground:active*stay,touch,flight:s[43],bounce:mood.mane})
+  // Off his feet the stride is over, and what hangs on him comes to the ground: horse/lying.ts.
+  const fell=(way as {falling?:{thrown:{t:number}}}).falling?.thrown,lies=fell&&field?lying.to(root,spine,(x,v)=>standOn(field,x,v),t,fell.t,speed):void lying.off(root)
+  const up=lies?1-lies.floor[4]:1,drags=lies?lies.speed:speed
+  setMane(t,drags,up*sway*(1+mood.mane),touch,lies?undefined:{steps,ground:active*stay,touch,flight:s[43],bounce:mood.mane})
   // He may land on the other lead than he flew on. The tail went over to that side with it, 15 cm in the tick of the touchdown. It swings through instead.
   const landedOn=(at?:number)=>Math.abs((at??9)-landing)<.006,swung_=revision>=strides&&!air&&touch<.34&&(landedOn(way.changed)||landedOn(way.earlier))?mix(-s[8]*since_(way.changed),s[8],ease(touch/.34)):s[8]
-  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,touch,swung_,pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81,revision),stride,turn,revision>=strides)
+  tail.set(t,drags,phase,up*k,up*bend,up*seek,(g===4?.575:.48)*2*pi,touch,swung_,up*pitch,pelvis.dock,s[43],up*s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81,revision),lies?eased(stride,up):stride,up*turn,revision>=strides)
   neck_.eyes=!!root.userData.eyes;neck_.fit(neck_.eyes?root.userData.lens:undefined,work);sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
+  if(lies)dropped?.to(root.matrixWorld,lies,t,speed);else dropped?.held()
   fork?.set(chest,slides)
  }
  firstTime(root,pose)

@@ -34,7 +34,7 @@ export class EngineNeck implements Looks{
  crest(list:readonly Spot[]){this.e.f32(this.x.eq_neck_part(this.n,1),11*list.length).set(list.flatMap(row))}
  // Of those who read this neck while script goes on. It keeps still until they are done.
  readonly busy:Errand[]=[]
- private bones(){for(const b of this.busy)b.end();this.horse.skeleton.bones.forEach((b:Object3D,i)=>this.inn.set(b.matrix.elements,16*i));this.x.eq_neck_bones(this.n)}
+ bones(){for(const b of this.busy)b.end();this.horse.skeleton.bones.forEach((b:Object3D,i)=>this.inn.set(b.matrix.elements,16*i));this.x.eq_neck_bones(this.n)}
  fit(){this.bones();this.x.eq_neck_fit(this.n)}
  fitCrest(){this.bones();this.x.eq_neck_crest(this.n)}
  // How far to the side the neck stands.
@@ -55,7 +55,8 @@ const moves=(g:BufferGeometry)=>{for(let i=0;i<5;i++)g.getAttribute(names[i]).ne
 export type Hung={sag:number,bow:number,time:number,speed:number}
 export class EngineRein implements Looks{
  private now!:Floats;private off!:Floats;private dyed=false;high=0
- constructor(private neck:EngineNeck,private r:number,private g:BufferGeometry){}
+ constructor(private neck:EngineNeck,readonly r:number,private g:BufferGeometry){}
+ moved(){moves(this.g)}
  look(){const {e,x}=this.neck,at=(i:number,n:number)=>e.f32(x.eq_rein_part(this.r,i),n) as Floats;lend(this.g,at);this.now=at(6,16);this.off=at(7,21)}
  // off: how far the neck pushes each place out, for whoever asks where the rein lies.
  lay(bit:Vector3,hand:Vector3,{sag,bow,time,speed}:Hung,much:number,beat:number,eyes:boolean,poll:Vector3,off:Float64Array){
@@ -70,7 +71,9 @@ export function engineRein(neck:EngineNeck|undefined,side:number,g:BufferGeometr
 type Hand={position:Vector3,quaternion:Quaternion}
 export class EngineBight implements Looks{
  private now!:Floats;private at!:Floats;private dyed=false
- constructor(private neck:EngineNeck,private b:number,private g:BufferGeometry,private rings:number,private errand:Errand){}
+ constructor(private neck:EngineNeck,readonly b:number,private g:BufferGeometry,private rings:number,private errand:Errand){}
+ moved(){moves(this.g)}
+ still(){this.errand.end()}
  look(){const {e,x}=this.neck,at=(i:number,n:number)=>e.f32(x.eq_bight_part(this.b,i),n) as Floats;lend(this.g,at);this.now=at(6,20);this.at=at(8,3*(this.rings+1))}
  ends(list:readonly {over:Vector3,way:Vector3}[]){this.neck.e.f32(this.neck.x.eq_bight_part(this.b,7),12).set(list.flatMap(({over,way})=>[...over.toArray(),...way.toArray()]))}
  lay(hands:readonly Hand[],clock:number,close:number,swing:number,lean:number,joined:readonly number[]){

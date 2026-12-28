@@ -42,10 +42,10 @@ const stand=Array.from({length:400},(_,i)=>({x:i%2?28:-28,z:55-i*.2,phase:i*2.39
 // Nobody looks while he is in the lane, not all at once then, and everybody soon.
 assert.equal(looking(0),0);const seen=[1,1.4,1.9].map(looking);assert(seen[0]>.05&&seen[0]<.5&&seen[1]>seen[0]&&seen[2]>seen[1]&&looking(3)===1,seen.join())
 {const m=mood({what:'arrives',age:0,sees:0});assert(!m.claps&&m.hush<.2,'They talk while they wait')}
-{const first=mood({what:'arrives',age:2,sees:2,named:0}).claps,known=mood({what:'arrives',age:4,sees:4,named:2}).claps;assert(first>.2&&known>first+.2,'His name brings more applause')
+{const first=mood({what:'arrives',age:2,sees:2,named:0}).claps,known=mood({what:'arrives',age:4,sees:4,named:2}).claps;assert(first>.15&&first<.25&&known>first+.1&&known<.36,'His name brings more applause')
  s[4]=0;assert(!mood({what:'arrives',age:6,sees:6,bows:1.2}).claps,'Quiet at the salute');const few=mood({what:'arrives',age:7,sees:7,bows:2}).claps;s[4]=3;assert(few>.1&&few<first,'A few hands as he takes up the reins')
  // The ride begins where that ended, and it is quiet before the first fence.
- const start=(t:number,saluted:boolean)=>{const q=new Float32Array(stateSize);q[0]=t*120;q[19]=-1;q[24]=1;return soul.read(q,Infinity,{events:[],saluted}).claps};assert(Math.abs(start(0,true)-few)<.02&&start(1,true)<few&&start(2.2,true)===0);assert(start(0,false)>.6)}
+ const start=(t:number,saluted:boolean)=>{const q=new Float32Array(stateSize);q[0]=t*120;q[19]=-1;q[24]=1;return soul.read(q,Infinity,{events:[],saluted}).claps};assert(Math.abs(start(0,true)-few)<.02&&start(1,true)<few&&start(2.2,true)===0);assert(start(0,false)>.25&&start(0,false)<.36)}
 // The hymn: on their feet, and no hand moves. On the lap those near him wave back.
 {const m=mood({what:'prizes',age:20,quiet:true});assert(m.stands>.5&&m.claps<.01&&!m.beat&&stand.every(g=>!hails(m,g)))}
 // The winner. While the names are called the stand gets up, a few at first, and with the name all of them are
