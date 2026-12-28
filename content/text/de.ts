@@ -1315,6 +1315,8 @@ export default {
  // web/app/input.ts
  "{0}Select":"{0}Wählen",
  "{0}{1}Section":"{0}{1}Abschnitt",
+ // web/app/mend.ts
+ "The picture had stopped for a moment. Continue when you are ready.":"Das Bild war kurz stehen geblieben. Reite weiter, wenn du bereit bist.",
  // web/app/loop.ts
  "The picture could not be drawn. Lower the graphics in Settings, then continue.":"Das Bild konnte nicht gezeichnet werden. Stell die Grafik in den Einstellungen niedriger, dann reite weiter.",
  "Descent":"Abstieg",

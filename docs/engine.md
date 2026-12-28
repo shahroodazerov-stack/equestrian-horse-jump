@@ -59,6 +59,10 @@ Work that comes seldom but in the picture where something happens belongs here t
 - **The place that is left goes.** A function given to something that outlives the place (the horse's shape, the sound, a list of a module) is written in a module function of its own. Written in the middle of the place's own code it remembers all of that code's variables, and the whole place with them. A list of a module that has to know a place knows it through a `WeakRef`, and no function lies beside that in the list: functions that are made in one place share all their variables. What the old place has on the card goes before the new one is sent (`clean` in `web/view/let-go.ts`).
 - **`node tools/cost-memory.mjs Burghley Paris --last`** rides both and says who holds what is left. Whatever belongs to Burghley then is a leak. `--short` gives the totals for each place in turn; `held by the card alone` and `read back` tell whether the first rule holds.
 
+## When it fails
+
+A fault stops the code of the engine for good. `web/app/mend.ts` then gives it up, pauses the ride, builds the place once more with the older ways and lets the player ride on; in a menu it loads the page again. Whoever still holds the engine gets nought from every function, and memory it wrote can be read. That is why each way of the engine keeps its older way beside it. Cores that have not begun after eight seconds are not waited for: then the engine works on one.
+
 ## When two branches meet
 `public/engine*.wasm`, `public/engine-threads.js` and `sim/built.json` are made from the sources. If they clash in a merge, take either side and run `bash tools/compile-engine.sh`.
 
