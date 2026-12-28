@@ -2,6 +2,8 @@
 // the lighting bridges. All dimensions are in the stand frame.
 import * as T from 'three'
 import {floorAt,sideOf} from '../content/small'
+import {engine} from './engine/engine'
+import {hanging} from './engine/stage'
 import {V,box,rod,group,rand,canvasTexture,clip} from './mesh'
 
 const {sin,cos,PI,sqrt}=Math
@@ -118,12 +120,15 @@ export function fabricGrid(low:boolean,floor=floorAt(8)){
   const ext=V(2.01*Math.abs(c)+.76*Math.abs(s),height*.5+.14,2.01*Math.abs(s)+.76*Math.abs(c))
   return {box:new T.Box3(centre.clone().sub(ext),centre.clone().add(ext)),start:i*span,end:(i+1)*span}
  })
+ const e=engine(),cloth=e&&hanging(e,pieces.map(({x,z,s,c,phase})=>({x,y:top,z,s,c,width,phase,use:height,kind:'hung' as const})),columns,rows,pos,normal)
+ if(cloth)geo.addEventListener('dispose',()=>cloth.free())
  let last=-1
  function pose(tick:number){
   const frame=Math.floor(tick/5)
   if(last===frame)return
   const time=frame/24
   last=frame
+  if(cloth){cloth.move(time);pos.needsUpdate=normal.needsUpdate=true;return}
   let index=0
   for(const {x,z,c,s,phase,fold} of pieces){
    const flutter=sin(1.052*time+phase),roll=sin(.853*time+1.12*phase)

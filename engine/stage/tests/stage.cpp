@@ -194,6 +194,23 @@ EQ_TEST(cloths_hang_by_their_seams) {
   // The same cloths once more, one after the other: none leaves anything behind for the next.
   for (u32 i = 0; i < count; i++) hang({cloths + i, 1}, columns, rows, 1804.77, {again.data + 3 * corners * i, 3 * corners}, {normal.data + 3 * corners * i, 3 * corners});
   for (u32 i = 0; i < at.count; i++) EXPECT(at[i] == again[i]);
+  // A sheet that hangs free is as wide and as long as it was cut, however it blows.
+  constexpr u32 wide = 24, tall = 29;
+  const Cloth sheet{{17.2f, 20.22f, -47}, 1, 0, 3.46f, 4.9f, 8.04f, 0, ClothKind::Hung};
+  Span<f32> hung = s.make<f32>((wide + 1) * (tall + 1) * 3), light = s.make<f32>(hung.count);
+  for (const f64 seconds : {0., 44.4, 2399.96}) {
+    hang({&sheet, 1}, wide, tall, seconds, hung, light);
+    const auto apart = [&](u32 a, u32 b) { return length(Vec3{hung[3 * a], hung[3 * a + 1], hung[3 * a + 2]} - Vec3{hung[3 * b], hung[3 * b + 1], hung[3 * b + 2]}); };
+    for (u32 r = 0; r <= tall; r++)
+      for (u32 c = 0; c <= wide; c++) {
+        const u32 k = r * (wide + 1) + c;
+        if (r) EXPECT(abs(apart(k, k - wide - 1) - 8.04f / tall) < 1e-5f);
+        else EXPECT(hung[3 * k + 1] == 20.22f);
+        if (c) EXPECT(abs(apart(k, k - 1) - 3.46f / wide) < .004f);
+        EXPECT(light[3 * k] > .5f);
+      }
+    all = hash64(hung.data, 4 * hung.count, hash64(light.data, 4 * light.count, all));
+  }
   SAME_BITS("stage.cloths", all);
 }
 EQ_TEST(grass_squares_from_near_to_far_and_asked_for_once) {

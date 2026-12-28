@@ -5,18 +5,20 @@ import {readFileSync} from 'node:fs'
 import * as T from 'three'
 import {schooling} from '../../content/courses'
 import {Engine,setEngine} from '../../web/engine/engine'
+import {fabricGrid} from '../../web/standards'
 import {fabric,railFlags} from '../../web/perimeter'
 await backlot()
 const e=new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm'))),course=schooling
 const held=()=>e.report().memory.find(m=>m[0]==='anim')?.[1]??0;let first:number|undefined
 const panels=Array.from({length:12},(_,i)=>({x:4*i,y:.1,z:i,turn:i*.55,phase:i*1.3,width:3+.4*i,band:1,use:[.05,.16,.19,.5,.95,.7][i%6],lot:[.2,.7,.95,.4][i%4]}))
-const make=(who:'panels'|'rail',low:boolean)=>{
+const make=(who:'panels'|'rail'|'sheets',low:boolean)=>{
+ if(who==='sheets'){const {geo:g,pose}=fabricGrid(low);return {g,pose:(t:number)=>pose(Math.round(t*120))}}
  const sc=new T.Scene()
  const pose=who==='rail'?railFlags(sc,new T.Texture(),true,low,new T.Vector3(.4,.7,.2)):fabric(sc,course,panels,false,low)
  return {pose,g:(sc.children[0] as T.Mesh).geometry}
 }
 const list=(a:unknown)=>Float32Array.from((a as T.BufferAttribute).array)
-for(const who of ['panels','rail'] as const)for(const low of [false,true]){
+for(const who of ['panels','rail','sheets'] as const)for(const low of [false,true]){
  setEngine(undefined);const script=make(who,low);setEngine(e);const engine=make(who,low)
  let far=0,turned=0,time=[0,0],moved=0,last:Float32Array|undefined
  for(const t of [0,.37,12.9,61.2,999.5,1800.25]){
