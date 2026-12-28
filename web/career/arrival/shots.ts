@@ -48,7 +48,19 @@ const views:Record<string,View[]>={
  // The great stair and its clock, from the sand: they say at once which hall this is. Then
  // the roof, from low down as whoever stands there sees it, and once from the gallery,
  // with the shadow of its ribs on the sand.
- paris:[[[17.5,1.9,-37.5],[0,8.5,-52],62],[[-8,3.4,55],[2,26,-24],64],[[-17,15,56],[7,5,-15],56]]
+ paris:[[[17.5,1.9,-37.5],[0,8.5,-52],62],[[-8,3.4,55],[2,26,-24],64],[[-17,15,56],[7,5,-15],56]],
+ // The port and the wall of the boulevard from the first rail; along the quay with the masts; from the deck above the red stand down on the sand.
+ monaco:[[[-14,3.4,20],[36,5,12],56],[[-6,2.4,26],[40,5,-8],62],[[34,9.5,38],[-12,0,4],50]],
+ // From a seat behind the gate over the whole beach ring, then from the sand to the white sails.
+ ramatuelle:[[[-12,8.5,63],[-1,2.5,-20],40],[[8,2.4,30],[-20,3,2],55],[[11,2.2,-30],[-9,3.5,24],52]],
+ // The two long stands under their flags, the judges' house with the screens, and once from the top row.
+ cascais:[[[14,2.4,6],[-40,4,-6],50],[[-6,2.4,14],[-22,3,60],55],[[-45,6.6,-24],[4,2,26],46]],
+ // The lawn from the bank beside the gate, the grandstand from the grass, the far corner with the heath behind.
+ falsterbo:[[[-29,7.4,58],[-24,1,-14],52],[[0,2.4,-10],[46,4,20],55],[[-14,2.4,-30],[-40,3,-66],55]],
+ // The clubhouse with its long roof, the white canopies at the gate, and the house of the guests.
+ barcelona:[[[10,2.4,-22],[34,4,-58],50],[[-10,2.4,16],[-30,4,60],55],[[-6,2.4,-20],[-8,3,-60],40]],
+ // The wall of conifers with the flags, the green roof, and the town on its hill over the tents.
+ vejer:[[[8,2.4,-10],[-38,4,-24],50],[[6,2.4,-30],[40,3,-50],40],[[-20,3,30],[10,7,-90],46]]
 }
 const nameOf=(c:Course)=>{const site=c.circuit?.site??0;return stops[site].place??(site===5?'paris':site===8?'geneva':'')}
 export function viewsOf(c:Course):View[]{
