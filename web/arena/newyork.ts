@@ -17,6 +17,7 @@ import {garden,lot} from './real/garden'
 import {pavilion,peaks} from './real/pavilion'
 import {screen} from './real/screen'
 import {sanded} from './real/soil'
+import {apples} from './real/pots'
 import {roomFor} from './real/room'
 import {backstage,cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tv,type Put} from './real/ringside'
 import type {Stage} from './real/stage'
@@ -73,9 +74,8 @@ export const newyork:Setting={fair:null,land:{city,town:b=>b.n==='Liggett Hall'|
  for(const [x,z] of [[-19.7,61.4],[-13.7,59.9],[-12.8,60.4],[19.2,59.8]] as const)for(let i=0;i<3;i++)g.row([x-.5+.4*i,z-.3],[x-.1+.4*i,z+.3],{leaf:'fern',h:.8,wide:.4,thick:5,cards:7,...(i===1?{flower:'hydrangeas' as const,dye:[0x6d86d8,0x8fa4e4],every:1}:{})})
  for(let x=-18;x<19;x+=3.1)if(abs(x-3)>4.6)g.row([x,-24.1],[x+2.2,-24.1],{leaf:lot(x,2)<.5?'fern':'strap',h:.7,wide:.4,thick:3.4,cards:6,flower:lot(x,3)<.5?'geraniums':'hydrangeas',dye:lot(x,3)<.5?[0xe2702c,0xef9440]:[0x7a8fdd,0xb79ad6,0xf0f0ee],every:2})
  // The apple of the city: glass fibre, chest high, in a mound of ferns, wherever the course of the day leaves a corner of the ring free.
- const [spot_]=roomFor(s.c,[[15.6,-18.4],[-15.8,-18.2],[15.8,53.6],[-15.6,-16.4],[15.2,-15.4]] as const,1,2.1);if(spot_){const [x,z]=spot_;/* Broad shoulders over five soft ribs, a hollow for the stalk, polished like a car. */const skin=(u:number,v:number):P3=>{const a=2*PI*u,q=PI*v,w=Math.sin(q),rib=1+.035*Math.cos(5*a+.4)*(.35+.65*Math.cos(q)**2)*w,r=.80*rib*w*(1+.16*Math.cos(q)),y=.96+.60*Math.cos(q)*(1-.34*Math.exp(-((w/.36)**2)));return [x+r*Math.sin(a),y+.012*Math.sin(2*a+1)*w,z+r*Math.cos(a)]};membrane(b,paint('fibre',0xb80f16),(u,v)=>skin(u,1-v),low?14:44,low?9:26)
-  b.pipe(paint('timber',0x3d2a1c),[[x,1.32,z],[x+.03,1.50,z+.02],[x+.13,1.68,z+.05]],.032,6,.045)
-  for(const [r,n,h] of [[.86,9,.62],[1.22,13,.66],[1.60,17,.54]] as const)for(let i=0;i<n;i++){const p=(j:number)=>[x+r*Math.cos(2*PI*j/n+r),z+r*Math.sin(2*PI*j/n+r)] as const;g.row(p(i),p(i+.92),{leaf:'fern',h:h*(.84+.34*lot(i,r,5)),wide:.55,thick:3.4,cards:9})}}
+ const [spot_]=roomFor(s.c,apples,1,2.1);if(spot_){const [x,z]=spot_;/* Broad shoulders over five soft ribs, a hollow for the stalk, polished like a car. */const skin=(u:number,v:number):P3=>{const a=2*PI*u,q=PI*v,w=Math.sin(q),rib=1+.035*Math.cos(5*a+.4)*(.35+.65*Math.cos(q)**2)*w,r=.80*rib*w*(1+.16*Math.cos(q)),y=.96+.60*Math.cos(q)*(1-.34*Math.exp(-((w/.36)**2)));return [x+r*Math.sin(a),y+.012*Math.sin(2*a+1)*w,z+r*Math.cos(a)]};membrane(b,paint('fibre',0xb80f16),(u,v)=>skin(u,1-v),low?14:44,low?9:26)
+  b.pipe(paint('timber',0x3d2a1c),[[x,1.32,z],[x+.03,1.50,z+.02],[x+.13,1.68,z+.05]],.032,6,.045)}
  // ---- who works here: a camera beside the last fence, the crew in the free corner, photographers under the house, the woman who counts the horses in ----
  const G:Put[]=[],e=edge(f),by=(x:number,z:number,d:number,turn=0)=>e.at(at(x,z),d,turn),corner=spot_&&spot_[0]<0&&spot_[1]<0?[19.2,-18]:[-19.2,-17.6]
  tv(k,G,...by(20,54.4,-1.0,.35),4,{kind:'tripod',alone:true});tv(k,G,...by(-20,8.6,1.1,-.2),9,{kind:'tripod',alone:true});crewCorner(k,G,...by(corner[0],corner[1],-1.2,.25),5,{people:3,poles:[0xf4f4f1,0xd8263a],barrow:false});press(k,G,...by(8.6,60,-.85,.1),4,6);press(k,G,...by(-10.6,60,.85,-.2),2,11);steward(k,G,...by(-12.9,60,-.8,-.3),3)

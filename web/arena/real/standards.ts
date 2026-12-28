@@ -20,9 +20,9 @@ export function standards(k:Works,list:readonly Standard[],wind=.9,own_:Record<s
  own.setAttribute('from_',new T.InstancedBufferAttribute(from,3));own.setAttribute('part_',new T.InstancedBufferAttribute(part,2));own.setAttribute('size_',new T.InstancedBufferAttribute(size,3))
  // The cloth hangs from its hoist and is blown out as far as the wind allows. Folds run from the hoist to the fly.
  const move=`uniform float time_,wind_;attribute vec3 from_,size_;attribute vec2 part_;
-  vec3 fly_(vec3 p){float x=p.x,t=time_*(1.25+.3*sin(size_.z*3.))+size_.z,gust=.62+.38*sin(time_*.37+size_.z*.2)*sin(time_*.13+1.),k=wind_*gust;
+  vec3 fly_(vec3 p){float x=p.x,t=time_*(1.25+.3*sin(size_.z*3.))+size_.z,gust=.62+.38*sin(time_*.37+size_.z*.9)*sin(time_*.13+1.+size_.z*.4),k=wind_*gust;
    float fall=(1.-k)*1.25+.10,a=-fall*(.35+.65*x),wave=sin(x*7.2-t*4.6+p.y*1.3)*.085*x+sin(x*13.-t*7.7)*.022*x;
-   vec2 along=vec2(cos(a),sin(a));float way=-.55+.25*sin(time_*.21+size_.z*.4);
+   vec2 along=vec2(cos(a),sin(a));float way=-.55+.25*sin(time_*.21+size_.z*.4)+.30*sin(size_.z*2.7);
    vec3 q=vec3(along.x*x*size_.x,along.y*x*size_.x*.8+p.y*size_.y*(1.-.10*x*(1.-k)),wave*size_.x);
    return vec3(q.x*cos(way)+q.z*sin(way),q.y,-q.x*sin(way)+q.z*cos(way));}\n`
  const m=new T.MeshStandardMaterial({map,roughness:.78,side:T.DoubleSide}),turn=(s:{vertexShader:string,uniforms:Record<string,T.IUniform>})=>{s.uniforms.time_=time;s.uniforms.wind_={value:wind};s.uniforms.cell_={value:new T.Vector2(1/cols,1/rows)};s.vertexShader=move+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=from_+fly_(position);')}

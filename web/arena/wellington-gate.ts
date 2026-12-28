@@ -95,9 +95,9 @@ export function beyond(k:Works,night=false){
  const Z=paint('zinc',0x8c9193),D=paint('steel',0x24282a);for(const [X,Q,h] of [[15.6,93,9.4],[-6.4,92.4,9.4],[38,103,9.8],[-29,104,9.6]] as const){b.pipe(Z,[[X,0,Q],[X,h,Q]],.09,low?5:8);b.slab(Z,X,h-.1,Q,2.6,.08,.08,'');for(const u of [-1.2,-.42,.42,1.2]){b.slab(D,X+u,h+.18,Q-.12,.44,.36,.30,'');night?lamp(k.stage.root,X+u,h+.17,Q-.285,.34,.26,.02):low||b.slab(paint('glass',0xdfe4e6),X+u,h+.17,Q-.29,.36,.28,.02,'')}}
 }
 const bush6=(i:number)=>(g:Parameters<ReturnType<typeof palms>>[0])=>{bush(g,[0,.08,0],[.42,.26,.24],'trail',i%2?'hydrangeas':'petunias',g.d[i%g.d.length],26,.12,.11,1.1)}
-// Round, white, with a roof of grey shingles, eight posts and a white box round its foot. Ferns, lilies and
-// crotons grow up to the rail.
-export function gazebo(k:Works,g:Garden,x:number,z:number,turn:number){
+// Round, white, with a roof of grey shingles, eight posts and a white box round its foot. What grows
+// round it stands in real/pots.ts.
+export function gazebo(k:Works,x:number,z:number,turn:number){
  const {b,low}=k,W=paint('timber',0xf0efe8),n=8,R=2.05,P=(r:number,i:number,v:number):P3=>[x+r*sin(turn+i*2*PI/n),v,z+r*cos(turn+i*2*PI/n)]
  b.turn(paint('timber',0xe6e3d8),x,z,[[R+.18,0],[R+.18,.34],[R+.24,.36],[R+.24,.42],[0,.42]],n,[1,0,0],undefined,turn,turn+2*PI)
  for(let i=0;i<n;i++){
@@ -115,22 +115,6 @@ export function gazebo(k:Works,g:Garden,x:number,z:number,turn:number){
   if(!j){b.quad(W,P(r(0),i+1,2.56),P(r(0),i,2.56),P(.1,i,2.72),P(.1,i+1,2.72));b.tri(W,P(.1,i+1,2.72),P(.1,i,2.72),P(0,i,2.72))}}
  b.turn(paint('zinc',0x8b8f90),x,z,[[.16,3.98],[.12,4.06],[.05,4.12],[.09,4.24],[0,4.42]],low?6:10)
  k.shades.push((X,Y,Z,ny)=>Math.hypot(X-x,Z-z)<R+.3&&Y<2.7&&Y>.4?ny<-.1?.28:.45:undefined)
- // What grows round it: slim podocarpus, each by itself, one or two between the posts and none at the way in, so that the white
- // of the house shows between them. At their feet young shrubs of every green, then ferns, then low flowers that change with the week.
- const spot=(a:number,r:number,o:Growth)=>{const u=x+r*sin(a),v=z+r*cos(a);g.row([u,v],[u+.02,v],o)}
- for(let i=0;i<n*2;i++){
-  const e=lot(i,x,z);if(i>>1===5||e<.30)continue
-  const a=turn+(i/2+.34*(e-.5)+.12)*2*PI/n,r=R+.46+.22*lot(i,7),tall=1.25+1.0*lot(i,9,z),lean=.10*(lot(i,4,z)-.5),m=low?3:round(tall/.24)
-  for(let j=0;j<m;j++){const t=j/m;spot(a+lean*t,r-.10*t,{leaf:'feather',y:tall*t*.86,h:(.60-.26*t)*(.86+.3*lot(i,j,3)),wide:.10,cards:low?3:5,tint:[0xf0ffc8,0xdcf0b4,0xffffd4][(i+j)%3]})}
- }
- const m=low?14:30;for(let i=0;i<m;i++){
-  const a=turn+(i+.5*lot(i,21,x))*2*PI/m,e=lot(i,11,z),r=R+.62+.24*lot(i,12)
-  spot(a,r,e<.22?{leaf:'croton',h:.62+.2*e,tint:0xffffff,cards:5}:e<.44?{leaf:'broad',h:.52+.3*lot(i,13),tint:0xf6ffd8,cards:5}:e<.52?{leaf:'strap',h:.85,tint:0xeaf6c4,cards:5}:{leaf:'fern',h:.56+.3*lot(i,13),cards:7,tint:i%2?0xf4ffd0:0xe2f0b8})
- }
- const w=low?16:36;for(let i=0;i<w;i++){
-  const a=turn+(i+.6*lot(i,31,z))*2*PI/w,r=R+1.02+.20*sin(i*2.4)+.14*lot(i,5),bloom=sin(a*2.6+x)>.35
-  spot(a,r,bloom?{leaf:'geranium',h:.36+.12*lot(i,2),cards:5,tint:0xf0ffd8,flower:'geraniums',every:1,dye:i%7===3?[0xf6f4ee]:[0xd8326e,0xc92a5f,0xe04a80]}:{leaf:'fern',h:.40+.20*lot(i,2),cards:8,tint:i%3?0xfaffdc:0xe8f6c8})
- }
 }
 // The lane: sand between two black fences, out under the bridge to the schooling ring.
 export function way(k:Works,sand:number){

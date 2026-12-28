@@ -7,6 +7,7 @@
 //
 // A job: {"name":"wall","site":1,"hour":"evening","module":"/web/arena/planters.ts","fn":"demo","args":[...],
 //         "course":"masters306","tick":600,"hide":["Ring gardens"],"views":{"front":[x,y,z, tx,ty,tz, fov]},"w":960,"h":540}
+// A view that is null is what the player sees at that tick, with the camera of the ride.
 // "pick":{"front":[[.25,.4]]} tells what stands at that point of the picture, in parts of its width and height.
 // The function gets (group, {site, stop, low, scene, hour}, ...args) and may return a promise. Its triangles
 // and draw calls are reported on their own. Without a module the venue is shown as it stands.
@@ -83,9 +84,12 @@ if(mode==='shot'){
     const t0=performance.now()
     let info={}
     for(const [name,e] of Object.entries(job.views??{_:[-20,2.6,75,0,3,0,55]})){
-     const lens=new PerspectiveCamera(e[6]??50,innerWidth/innerHeight,.03,1800);lens.position.set(e[0],e[1],e[2]);lens.lookAt(e[3],e[4],e[5]);lens.updateMatrixWorld()
-     plants?.select(lens,innerHeight)
-     view.lend(lens,{focus:Math.hypot(e[3]-e[0],e[4]-e[1],e[5]-e[2]),aperture:e[7]??.004})
+     const lens=new PerspectiveCamera(e?.[6]??50,innerWidth/innerHeight,.03,1800)
+     if(e){
+      lens.position.set(e[0],e[1],e[2]);lens.lookAt(e[3],e[4],e[5]);lens.updateMatrixWorld()
+      plants?.select(lens,innerHeight)
+      view.lend(lens,{focus:Math.hypot(e[3]-e[0],e[4]-e[1],e[5]-e[2]),aperture:e[7]??.004})
+     }else view.lend()
      for(let f=0;f<(job.frames??1);f++)view.draw(s,1/120,s[0]/120,0,false,6.1,47,0,0,at.landingAt(s),false,false,at.prepared,at.leanAt(s),at.lookAt(),at.rec.version,at.travelAt(),at.shoesAt())
      pictures[name]=canvas.toDataURL('image/jpeg',.9).split(',')[1]
      if(job.pick?.[name]){const {pick}=await import('/tools/arena/pick.ts');info['at '+name]=job.pick[name].map(([x,y])=>pick(sc,lens,x,y))}
