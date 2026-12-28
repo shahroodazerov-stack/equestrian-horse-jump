@@ -1,7 +1,7 @@
 // The ridden body of sim/world/horse.h on its own, for the bench and the tests. In the
 // game the ride carries the same body inside.
 import {worldModule} from './module'
-export type Aids={hand:[number,number],rein:number,leg:[number,number],behind:[number,number],ahead:number,side:number,up:number,look:number,lift?:number}
+export type Aids={hand:[number,number],rein:number,leg:[number,number],behind:[number,number],ahead:number,side:number,up:number,look:number,drive?:[number,number],lift?:number}
 export type Soil={grip:number,slope:number,deep:number,water?:number}
 export type Kind={power:number,stride:number,forward:number,supple:number,crooked:number,school:number}
 export const still=():Aids=>({hand:[0,0],rein:0,leg:[0,0],behind:[0,0],ahead:0,side:0,up:.1,look:0})
@@ -16,7 +16,7 @@ export class Ridden{
   const k={power:1,stride:1,forward:1,supple:1,crooked:0,school:0,...kind};this.f.set([k.power,k.stride,k.forward,k.supple,k.crooked,k.school],this.o.horse_traits()/4);this.o.horse_set(speed,lead)
  }
  step(a:Aids,soil:Soil={grip:1,slope:0,deep:0}){
-  this.f.set([...a.hand,a.rein,...a.leg,...a.behind,a.ahead,a.side,a.up,a.look,a.lift??0],this.o.horse_aids()/4);this.f.set([soil.grip,soil.slope,soil.deep,soil.water??0],this.o.horse_ground()/4);this.o.horse_step()
+  this.f.set([...a.hand,a.rein,...a.leg,...a.behind,a.ahead,a.side,a.up,a.look,...a.drive??[0,0],a.lift??0],this.o.horse_aids()/4);this.f.set([soil.grip,soil.slope,soil.deep,soil.water??0],this.o.horse_ground()/4);this.o.horse_step()
  }
  get body():Body{
   const a=this.o.horse_at()/4,b={} as Body;names.forEach((n,i)=>b[n]=n==='lead'||n==='gait'?this.n[a+i]:this.f[a+i])

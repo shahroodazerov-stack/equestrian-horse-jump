@@ -54,11 +54,11 @@ export const styles:readonly Readonly<Style>[]=[
  plain,   // Thalia, the warmblood of the textbook: correct, even, quiet
  // Orion, a thoroughbred: long and low, daisy-cutting, throws his forelegs out, flat in the back, jumps off power
  of({knee:-.35,hock:-.20,reach:.09,step:.06,neck:-.165,rein:-.150,poll:.09,nod:1.5,tail:.06,ears:.2,look:.15,
-  back:1.15,bounce:.52,roll:.8,tilt:-.018,under:-.09,rock:.55,croup:.8,round:.80,tight:.1,fling:1.25,top:{stretch:.75,throws:1,trails:1},
+  back:1.15,bounce:.60,roll:.8,tilt:-.018,under:-.10,rock:.66,croup:.8,round:.80,tight:.1,fling:1.25,top:{stretch:.75,throws:1,trails:1},
   fret:.5,rush:1,pins:.2,lash:0,mild:0,glad:.75}),   // a wrong word and he is off, short and tight
  // Sienna, a pony: upright, quick, knees to the chin, tail up, sees everything
  of({knee:.90,hock:.36,reach:-.02,step:-.03,neck:.235,rein:.060,poll:-.06,nod:.55,tail:.26,ears:.9,look:.7,
-  back:.80,bounce:.95,roll:.7,tilt:.020,under:.03,rock:.70,croup:1.9,crook:-.040,jig:.15,round:1.15,tight:.9,fling:.95,top:{stretch:-.45,holds:1,heels:1,kicks:.4},
+  back:.80,bounce:.95,roll:.7,tilt:.020,under:.03,rock:.84,croup:1.9,crook:-.040,jig:.15,round:1.15,tight:.9,fling:.95,top:{stretch:-.45,holds:1,heels:1,kicks:.4},
   fret:.7,lash:1,pins:.25,mild:0,glad:1.0}),         // says it with the tail, at once and twice
  // Selene, a dressage-bred mare: soft in the poll, sits and swings, a basket over the rail
  of({knee:.35,hock:.30,reach:.03,step:.05,neck:.105,rein:-.030,poll:-.25,nod:1.15,tail:.10,sways:1,ears:.45,look:.2,
