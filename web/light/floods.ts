@@ -11,17 +11,17 @@ export type Flood={x:number,z:number,h:number,aim:readonly [number,number],share
 type Beam=readonly [x:number,z:number,share:number]
 // `key` and `rim` are places in the list. `ground` is the light on level sand from the rig, and `strength` that of the two with a shadow.
 export type Floods={list:readonly Flood[],key:number,rim:number,strength:readonly [number,number],ground:number,beam:number,field:number,
- sand?:[number,number,number],near?:readonly LampOf[],aim?:[number,number],open?:number,wood?:[number,number]}   // the sand under these lamps, the small lamps under a roof beside the ring, how far the lens is open (web/light/moods.ts), and what the crowns behind the rail get: the share beside it and after how many metres nothing is left
+ sand?:[number,number,number],near?:readonly LampOf[],aim?:[number,number],open?:number,wood?:[number,number],plants?:[number,number,number]}   // the sand under these lamps, the small lamps under a roof beside the ring, how far the lens is open (web/light/moods.ts), and what the crowns behind the rail get: the share beside it and after how many metres nothing is left. `plants`: times the colour of leaves and petals at the fences, where the lamps make them glow yellow
 const mast=(x:number,z:number,h:number,tx:number,tz:number,share=1,kelvin=5600,...fan:Beam[]):Flood=>({x,z,h,aim:[tx,tz],share,kelvin,...(fan.length?{fan}:{})})
 export const floods:Record<string,Floods>={
  // Eight masts of 27 m round the International Arena, from the air and from pictures of its Saturday nights. The two behind
  // the hall do most, since the cameras stand under its roof. Their lamps have been changed at different times: some are a little greener.
- wellington:{key:2,rim:6,strength:[5.8,3.4],ground:2.0,wood:[.42,46],beam:48,field:86,sand:[.80,.835,.80],aim:[.34,.90],open:.66,list:[
+ wellington:{plants:[.52,.62,.94],key:2,rim:6,strength:[5.8,3.4],ground:2.0,wood:[.42,46],beam:48,field:86,sand:[.80,.835,.80],aim:[.34,.90],open:.66,list:[
   mast(-27,-62,27,-12,-22,.9,5300),mast(30,-62.2,27.5,14,-24,.9),mast(75.5,-23,27,16,-12,1.25,5900),mast(76.5,26,27,14,14,1.25),
   mast(31,75.5,27,12,30,.9,5200),mast(-24,77,27,-14,32,.9),mast(-69,37.2,27,-16,18,1.05,5500),mast(-72.5,-20,25.6,-15,-10,1.05,5800)]},
  // The club at the lagoon: four lattice masts with 24 lamps each at the corners of the eastern ring and two more at the western
  // one. Those behind the clubhouse shine over its roof, so the front of the sheets stays in the dark.
- rio:{key:1,rim:2,strength:[4.2,2.7],ground:.95,beam:46,field:80,sand:[.70,.755,.80],aim:[.34,.74],open:.52,wood:[.62,64],
+ rio:{plants:[.52,.62,.94],key:1,rim:2,strength:[4.2,2.7],ground:.95,beam:46,field:80,sand:[.70,.755,.80],aim:[.34,.74],open:.52,wood:[.62,64],
   // Straw shades with a yellow bulb under the sheets, in twos. They reach the tables and no farther.
   near:Array.from({length:7},(_,i)=>({at:[-37.4-.5*(i%2),2.85,7+6.1*i] as [number,number,number],power:.0021,kelvin:2350,size:.35,reach:9,soft:true})),list:[
   mast(-40.7,64.4,30,-8,28,1.1,5300),mast(25.9,71.9,30,2,30,1.15,5600),mast(-33.8,-17,30,-6,4,1.05,5100),mast(19.4,-34.8,30,2,-6,1.1,5700),
@@ -40,7 +40,7 @@ export const floods:Record<string,Floods>={
   mast(-36.6,6,22,-8,4,1.2,5100,[-20,-12,.36],[-20,20,.51],[-4,-28,.48]),mast(-38.4,50.5,22,-10,34,1.2,4900,[-20,44,.49],[-4,-4,.26],[28,36,.57])]},
  // Port Hercule: no masts, only what hangs on truss for the week, eleven metres up. Five short towers on the wall in front of
  // the guests, the beam over the big screen, two towers at the harbour end, one behind the pagodas and a bar over the judges.
- monaco:{key:2,rim:6,strength:[2.4,1.0],ground:1.5,beam:66,field:118,list:[
+ monaco:{key:2,rim:6,strength:[3.4,1.2],ground:1.2,beam:66,field:118,list:[
   mast(21.1,-3.5,10.9,1,-6,.9,6300,[-12,-4,.28],[-12,4,.64]),mast(24.7,6.7,10.9,-3,5,.7,6100,[-12,4,.19],[-4,12,.51]),mast(28.3,16.9,10.9,-4,14,.75,6300,[-4,20,.75]),
   mast(31.9,27.1,10.9,-2,24,.7,6600,[-4,28,.55],[-4,36,.16]),mast(35.5,37.3,10.9,3,34,.8,6300),mast(-12.2,27,10.8,6,20,1.3,6200,[4,-4,.70],[4,36,.65]),
   mast(-26.9,4.1,11.2,-6,4,1.3,6300,[-12,-12,.55],[4,4,.76]),mast(4.4,-25.2,8.7,-3,-6,1.1,6300,[-12,-4,1.12]),mast(1.4,61.6,11.5,8,40,1.1,6100,[12,36,.51],[20,28,.59]),mast(30.4,58.2,11.5,14,40,1.1,6300,[4,44,.81],[4,52,.28])]},

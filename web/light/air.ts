@@ -38,7 +38,7 @@ export function houseLights(){
  // before the haze, because town, wood and fields have a haze of their own (estate.ts).
  T.ShaderChunk.tonemapping_fragment+=`
  #if defined(USE_FOG)&&defined(FOG_EXP2)&&(defined(STANDARD)||defined(LAMBERT)||defined(PHONG))
-  if(fogDensity>7.5){
+  if(fogDensity>9.5){
    vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);float out_=length(max(abs(at.xz)-vec2(43.5,58.5),0.));
    gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(1.,.82,smoothstep(6.,24.,at.y)*smoothstep(0.,7.,out_))*mix(1.,.20,smoothstep(-3.,30.,out_));
   }
@@ -48,7 +48,7 @@ export function houseLights(){
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
   if(fogDensity>.5){float thin=fract(fogDensity)*vFogDepth;fogFactor=1.-exp(-thin*thin);}`).replace(start,`#ifdef USE_FOG
   #if defined(FOG_EXP2)&&(defined(STANDARD)||defined(LAMBERT)||defined(PHONG))
-  if(fogDensity>.5&&fogDensity<7.5){
+  if(fogDensity>.5&&fogDensity<9.5){
    vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);
    float out_=length(max(abs(at.xz)-vec2(43.5,58.5),0.)),up=smoothstep(5.,12.,at.y);
    // Geneva, a final in the dark, in a ring of fifty by ninety metres. The lamps of the bridges are aimed at the fences, and the pools
