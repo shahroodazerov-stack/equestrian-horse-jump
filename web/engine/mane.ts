@@ -2,7 +2,7 @@
 // (web/horse/mane-strands.ts) and says in each picture how he stands and what he does.
 import type {DataTexture,Matrix4,Object3D,SkinnedMesh} from 'three'
 import type {Stride} from '../horse/hair-swing'
-import {engine,lateOf,type Engine,type Errand,type Exports,type Looks} from './engine'
+import {ending,engine,lateOf,type Engine,type Errand,type Exports,type Looks} from './engine'
 interface Manes{
  eq_mane_make(rows:number,crest:number,n:number,bones:number):number
  eq_mane_free(m:number):void
@@ -50,6 +50,6 @@ export class EngineMane implements Looks{
 }
 export function engineMane(o:Laid,horse:SkinnedMesh,curves:DataTexture,hangs:readonly number[],air:number){
  const e=engine();if(!e)return
- const m=e.run(x=>(x as Exports&Manes).eq_mane_make(o.rows,o.crest,o.n,horse.skeleton.bones.length)),errand=e.errand(),own=e.keep(new EngineMane(e,m,o,horse,curves,errand),x=>(x as Exports&Manes).eq_mane_free(m),errand)
+ const m=e.run(x=>(x as Exports&Manes).eq_mane_make(o.rows,o.crest,o.n,horse.skeleton.bones.length)),errand=e.errand(),own=e.keep(new EngineMane(e,m,o,horse,curves,errand),ending('eq_mane_free',m),errand)
  own.ready(hangs,air);lateOf(curves.image as unknown as {data:Floats},'data',errand);return own
 }

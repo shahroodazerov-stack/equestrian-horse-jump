@@ -2,7 +2,7 @@
 // the stride. That is what a picture out of the blue shows and what this begins with.
 import type {Matrix4,Skeleton} from 'three'
 import {shakeAt,type Shake} from '../horse/muscles'
-import {engine,type Engine,type Exports,type Looks} from './engine'
+import {ending,engine,type Engine,type Exports,type Looks} from './engine'
 interface Fleshes{eq_flesh_make(lumps:number,bones:number):number,eq_flesh_free(f:number):void,eq_flesh_part(f:number,part:number):number,eq_flesh_step(f:number):void}
 // Where it is and on which joint, how often it swings in a second and how soon it is still, how much it feels of its bone up and to the side, how far
 // it may go, what it gets of a blow on each foot (left and right in front, left and right behind) and how much later.
@@ -38,5 +38,5 @@ export class EngineFlesh implements Looks{
 }
 export function engineFlesh(bones:Skeleton['bones']){
  const e=engine();if(!e)return
- const f=e.run(x=>(x as Exports&Fleshes).eq_flesh_make(lumps.length,bones.length)),o=e.keep(new EngineFlesh(e,f,bones),x=>(x as Exports&Fleshes).eq_flesh_free(f));o.ready();return o
+ const f=e.run(x=>(x as Exports&Fleshes).eq_flesh_make(lumps.length,bones.length)),o=e.keep(new EngineFlesh(e,f,bones),ending('eq_flesh_free',f));o.ready();return o
 }

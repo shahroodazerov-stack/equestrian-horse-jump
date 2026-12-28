@@ -4,7 +4,7 @@ import type * as T from 'three'
 import type {Suit} from '../people/suit'
 import type {Skirts} from '../costume/skirts'
 import type {Side} from '../costume/raised'
-import {engine,type Exports} from './engine'
+import {ending,engine,type Exports} from './engine'
 type Bones=readonly {matrix:T.Matrix4}[]
 interface Coats{
  eq_coat_make(count:number,bones:number):number
@@ -52,6 +52,6 @@ export function coatEngine({buffers:{position:p,normal:q,skinIndex:j,skinWeight:
    pose(bones);x.eq_sleeve_lay(coat,l,much)
   }
  }
- e.keep(own,x=>(x as Exports&Coats).eq_coat_free(coat),errand);own.at.set(p.array);own.up.set(q.array);return own
+ e.keep(own,ending('eq_coat_free',coat),errand);own.at.set(p.array);own.up.set(q.array);return own
 }
 export type CoatEngine=NonNullable<ReturnType<typeof coatEngine>>

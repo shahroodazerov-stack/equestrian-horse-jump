@@ -4,7 +4,7 @@ import type {Matrix4,Object3D,Vector3} from 'three'
 import type {Bar} from '../clearance'
 import type {Gaits} from '../horse/gait-trunk'
 import {still} from '../horse/tail-ropes'
-import {engine,type Engine,type Errand,type Exports} from './engine'
+import {ending,engine,type Engine,type Errand,type Exports} from './engine'
 interface Tails{
  eq_tail_make(count:number,joints:number,wisps:number,which:number,low:number,level:number,ropes:number,full:number):number
  eq_tail_free(t:number):void
@@ -75,6 +75,6 @@ export class EngineTail{
 export function engineTail(g:Given){
  const e=engine();if(!e)return
  const t=e.run(x=>(x as Exports&Tails).eq_tail_make(g.count,g.joints,g.wisps.length,g.which,+g.low,+g.level,+!!g.flesh,g.full)),errand=e.errand()
- const o=e.keep(new EngineTail(e,t,g,errand),x=>(x as Exports&Tails).eq_tail_free(t),errand)
+ const o=e.keep(new EngineTail(e,t,g,errand),ending('eq_tail_free',t),errand)
  o.ready();return o
 }

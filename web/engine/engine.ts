@@ -152,6 +152,10 @@ export class Engine{
  trace(){return this.text(this.run(x=>x.eq_trace()))}
 }
 
+// The end for Engine.keep. A function written where the thing is made remembers all that any function there uses, the thing
+// itself or the horse it lies on too, and then neither of them ever ends. This one knows a name and a number.
+export const ending=(name:string,of:number)=>(x:object)=>{(x as Record<string,(of:number)=>void>)[name](of)}
+
 // Gives an attribute of a picture numbers of a block to draw from. It finds them again by itself
 // when the memory grows, also in a picture made before the part that writes them runs again.
 // `errand` is the work that writes them: it is waited for when the picture wants to have them.

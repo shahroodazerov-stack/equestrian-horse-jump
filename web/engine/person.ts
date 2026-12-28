@@ -1,5 +1,5 @@
 // Script's side of engine/fall/person.h: a person as fifteen pieces with joints and muscles.
-import {engine,type Engine,type Exports,type Looks} from './engine'
+import {ending,engine,type Engine,type Exports,type Looks} from './engine'
 export const Part={pelvis:0,chest:1,head:2,arm:[3,5],fore:[4,6],thigh:[7,9],shin:[8,10],hand:[11,12],foot:[13,14]} as const
 export const Bend={back:0,neck:1,shoulder:[2,4],elbow:[3,5],hip:[6,8],knee:[7,9],wrist:[10,11],ankle:[12,13]} as const
 export const parts=15,size=13 // numbers of one piece: place 3, turn 4, speed 3, spin 3
@@ -42,5 +42,5 @@ export class Heavy implements Looks{
 }
 export function heavy(b:Bones){
  const e=engine();if(!e)return
- const f=e.run(x=>(x as Exports&Persons).eq_person_make());return e.keep(new Heavy(e,f,b),x=>(x as Exports&Persons).eq_person_free(f))
+ const f=e.run(x=>(x as Exports&Persons).eq_person_make());return e.keep(new Heavy(e,f,b),ending('eq_person_free',f))
 }

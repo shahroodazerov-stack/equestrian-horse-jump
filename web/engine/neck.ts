@@ -1,6 +1,6 @@
 // Script's side of engine/anim/neck.h: the neck of a horse, and the reins and their loose end that lie on it.
 import type {BufferAttribute,BufferGeometry,Object3D,Quaternion,SkinnedMesh,Vector3} from 'three'
-import {engine,lateOf,type Engine,type Errand,type Exports,type Looks} from './engine'
+import {ending,engine,lateOf,type Engine,type Errand,type Exports,type Looks} from './engine'
 interface Necks{
  eq_neck_make(spots:number,bones:number):number
  eq_neck_free(n:number):void
@@ -45,7 +45,7 @@ export class EngineNeck implements Looks{
 }
 export function engineNeck(horse:SkinnedMesh,spots:readonly Spot[]){
  const e=engine();if(!e)return
- const n=e.run(x=>(x as Exports&Necks).eq_neck_make(spots.length,horse.skeleton.bones.length)),o=e.keep(new EngineNeck(e,n,horse,spots.length),x=>(x as Exports&Necks).eq_neck_free(n))
+ const n=e.run(x=>(x as Exports&Necks).eq_neck_make(spots.length,horse.skeleton.bones.length)),o=e.keep(new EngineNeck(e,n,horse,spots.length),ending('eq_neck_free',n))
  o.spots(spots);return o
 }
 // The attributes of a strap (web/horse/rein-strap.ts) over the memory of the engine. What is sewn and gripped stays as it is.
@@ -65,7 +65,7 @@ export class EngineRein implements Looks{
 }
 export function engineRein(neck:EngineNeck|undefined,side:number,g:BufferGeometry){
  if(!neck)return
- const r=neck.e.run(()=>neck.x.eq_rein_make(neck.n,side));return neck.e.keep(new EngineRein(neck,r,g),x=>(x as Exports&Necks).eq_rein_free(r))
+ const r=neck.e.run(()=>neck.x.eq_rein_make(neck.n,side));return neck.e.keep(new EngineRein(neck,r,g),ending('eq_rein_free',r))
 }
 type Hand={position:Vector3,quaternion:Quaternion}
 export class EngineBight implements Looks{
@@ -83,6 +83,6 @@ export class EngineBight implements Looks{
 export function engineBight(neck:EngineNeck|undefined,crest:readonly Spot[],rings:number,hair:number,ends:readonly {over:Vector3,way:Vector3}[],g:BufferGeometry){
  if(!neck)return
  neck.crest(crest)
- const b=neck.e.run(()=>neck.x.eq_bight_make(neck.n,rings,hair)),errand=neck.e.errand(),o=neck.e.keep(new EngineBight(neck,b,g,rings,errand),x=>(x as Exports&Necks).eq_bight_free(b),errand)
+ const b=neck.e.run(()=>neck.x.eq_bight_make(neck.n,rings,hair)),errand=neck.e.errand(),o=neck.e.keep(new EngineBight(neck,b,g,rings,errand),ending('eq_bight_free',b),errand)
  neck.busy.push(errand);for(const name of names)lateOf(g.getAttribute(name) as BufferAttribute,'array',errand);o.ends(ends);return o
 }

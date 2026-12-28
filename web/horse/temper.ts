@@ -44,9 +44,9 @@ export function takes(m:Mood,{t,a,side,leg}:Wrong,of:Taken,free:number){
  // A leg is over sooner than a bad jump, and heard() forgets it after a second and four tenths.
  const k=leg?.62:1,w=free*a*(1-.62*of.mild),at=(from:number,x:number,b:number,c:number)=>bell(t/k-from,x,b,c)
  if(of.pins){
-  // She looks round at the leg for a moment. Then she gets tight and stays so: the croup is tucked
+  // She looks round at the leg for a moment, and a head of thirty kilos takes a fifth of a second for that. Then she gets tight and stays so: the croup is tucked
   // under and held, short quick steps behind, the tail shut in between her thighs and still.
-  const q=w*of.pins*at(0,.08,.35,.6),tight=w*of.pins*at(.05,.20,1.25,.75);add(m,{bend:-.20*side,face:-.26*side,head:-.05,neck:-.03},q)
+  const q=w*of.pins*at(0,.20,.23,.6),tight=w*of.pins*at(.05,.20,1.25,.75);add(m,{bend:-.20*side,face:-.26*side,head:-.05,neck:-.03},q)
   add(m,{ears:[-1.25,-1.25],clamp:.85,flag:-1,tuck:.150,sink:.060,arch:.012,lilt:-.85,bounce:-.35,step:.30,under:-.095,neck:.06,head:-.10},tight)
  }
  if(of.toss){const q=w*of.toss*(at(.02,.16,.04,.42)+.60*at(.66,.18,.03,.42));add(m,{neck:.40,head:.22,bend:.24*side,face:.10*side,tilt:-.10*side,chest:.012,jaw:.45,white:.5,ears:[-.5,-.5]},q)}
