@@ -451,10 +451,10 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
  const time={value:0},deep=new T.Color(region.deep??0x0d2a33),shallow=new T.Color(region.shallow??0x3c6a5c),fog=sc.fog as T.FogExp2|null
  const m=new T.ShaderMaterial({name:'Water',side:T.DoubleSide,defines:{...(sky?.plate?{SKY:''}:{}),...(hills?.map?{HILLS:''}:{}),...(city?{CITY:''}:{})},
   uniforms:{...(city?{city:{value:city.mirror},dark:{value:night?1:0}}:{}),plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},tint:sky?.tint??{value:V(1,1,1)},key:hills?.key??{value:V(3,3,3)},fill:hills?.fill??{value:1},hillMap:hills?.map??{value:null},hillSpan:hills?.span??{value:new T.Vector2(0,1)},
-   sun:{value:sun},shade:{value:shade},half_:{value:H},time,deep:{value:deep},shallow:{value:shallow},surf:{value:region.surf??0},chop:{value:region.chop??.5},air:{value:fog?.color??new T.Color(.6,.7,.8)},wood:{value:new T.Color(.035,.05,.02)}},
+   sun:{value:sun},shade:{value:shade},half_:{value:H},time,deep:{value:deep},shallow:{value:shallow},offing:{value:new T.Color(region.offing??region.deep??0x0d2a33)},surf:{value:region.surf??0},chop:{value:region.chop??.5},air:{value:fog?.color??new T.Color(.6,.7,.8)},wood:{value:new T.Color(.035,.05,.02)}},
   // The far edge is lifted to the eye, so that the water meets the sky.
   vertexShader:'varying vec3 at3;void main(){vec4 w=modelMatrix*vec4(position,1.);if(max(abs(w.x),abs(w.z))>1690.)w.y=max(w.y,cameraPosition.y-.7);at3=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:`varying vec3 at3;uniform sampler2D plate,shade,hillMap;uniform float azimuth,bias,gain,half_,time,surf,chop,fill;uniform vec2 hillSpan;uniform vec3 sun,tint,deep,shallow,air,key,wood;
+  fragmentShader:`varying vec3 at3;uniform sampler2D plate,shade,hillMap;uniform float azimuth,bias,gain,half_,time,surf,chop,fill;uniform vec2 hillSpan;uniform vec3 sun,tint,deep,shallow,offing,air,key,wood;
    ${common}
    #ifdef CITY
    uniform sampler2D city;uniform float dark;
@@ -502,7 +502,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     {vec2 dir=normalize(r.xz);float slope=max(.004,r.y/length(r.xz)),step_=3.2,hit=0.,hh=0.;vec2 a=q;
      for(int i=0;i<26;i++){a+=dir*step_;float up=length(a-q)*slope;vec2 w=a/(2.*half_)+.5;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)break;float t=textureLod(shade,w,0.).g;t=t*t*90.${region.quay===undefined?'':`*step(${region.quay.toFixed(2)},a.y)`};if(t>up+.3){hit=smoothstep(0.,2.5,t-up);hh=up/t;break;}step_*=1.13;}
      float side=.5+.5*dot(-normalize(vec2(dir)),normalize(sun.xz+1e-4));vec3 bank=wood*(key*.3183*(.16+.5*side)+fill*.3)*(.7+.6*noise(a*.9));sky_=mix(sky_,mix(bank,air,.06),hit*.92);}
-    float depth=reach*.06*${(region.fall??1).toFixed(2)};vec3 body=mix(shallow,deep,1.-exp(-depth*1.15))*(key*max(0.,sun.y)*mix(.5,1.,h.r)+fill)*.3183;
+    float depth=reach*.06*${(region.fall??1).toFixed(2)};vec3 body=mix(mix(shallow,deep,1.-exp(-depth*1.15)),offing,smoothstep(${region.offing===undefined?'1e7,2e7':'90.,620.'},reach+70.*noise(q*vec2(.004,.0011))-35.))*(key*max(0.,sun.y)*mix(.5,1.,h.r)+fill)*.3183;
     body*=1.+.35*surf;vec3 col=body*(1.-f)+sky_*f;
     // The sun on the slopes that face it.
     {vec3 hv=normalize(sun-eye);float v2=.0009+lost*1.6+.0016*chop,t2=(1.-hv.y*hv.y)/(hv.y*hv.y);vec2 gl=hv.xz/hv.y+s;float g2=dot(gl,gl);float sparkle=exp(-g2/(2.*v2))/(6.2832*v2*pow(hv.y,4.));float fr=.02+.98*pow(1.-clamp(dot(hv,sun),0.,1.),5.);

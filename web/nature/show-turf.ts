@@ -44,7 +44,7 @@ const plots:Record<string,Turf>={
  cascais:   row([.112,.168,.050],[.168,.198,.080],.20,.15,.22,.14,.12,.14),
  vejer:     row([.104,.174,.041],[.156,.194,.065],.13,.11,.18,.22,.08,.36),
  // Watered every night and cut every morning: a light, yellow green, and the only ring where one counts the stripes from the saddle.
- mexico:    row([.112,.172,.042],[.150,.192,.058],.10,.32,.22,.12,.02,.50),
+ mexico:    row([.105,.176,.040],[.138,.192,.054],.05,.40,.22,.05,.02,.50),
  barcelona: row([.099,.154,.061],[.161,.178,.088],.28,.18,.34,.18,.12,.55),
 }
 // Seen in daylight the greens were a shade too emerald: photographs of show rings are more olive.

@@ -89,7 +89,7 @@ export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
  ...Array.from({length:64},(_,i)=>{const t=i/64,z=-24+92*t,x=z<14?33.4+.06*(z+10):36.2+.02*(z-14),e=lot(i,8);return {kind:'scrub' as const,x:x+1.6*(e-.3)+(z<-12?(-12-z)*-.42:0),z,h:1.7+1.9*lot(i,9),w:1.5+.9*e,yaw:e*6.28,tint:.6+.4*lot(i,10)}}),
  ...Array.from({length:34},(_,i)=>{const a=-.62+1.5*i/34,e=lot(i,11),r=2.6+3*e;return {kind:'scrub' as const,x:-4+(33.6+r)*sin(a-.05),z:-10.4-(35+r)*cos(a-.05),h:1.3+1.9*lot(i,12),w:1.4+.9*e,yaw:e*6.28,tint:.6+.4*lot(i,13)}})
 ]},whole:function*(s:Stage){
- const {low,floor:f,night,sc}=s,{k,end}=works(s,23,[2048,2048]),{b}=k,g=garden(s,23),t=tour(s,k,23,'RIO DE JANEIRO','LAGOA'),{plain,dine}=t,blue='#1c2a50',at=(x:number,z:number)=>where(f,x,z)
+ const {low,floor:f,night,sc}=s,{k,end}=works(s,23,[2048,2048]),{b}=k,g=garden(s,23),t=tour(s,k,23,'RIO DE JANEIRO','LAGOA',g),{plain,dine}=t,blue='#1c2a50',at=(x:number,z:number)=>where(f,x,z)
  // ---- the mountains, and nothing of the horizon that every other place has ----
  const far=group(s.root),old=sc.getObjectByName('Surveyed horizon');if(old)old.visible=false
  vista(far,'rio',{name:'Range beyond',low,sun,murk:2.2,k:4.6,mist:.8,damp:160,only:[0]});vista(far,'rio',{name:'Corcovado',low,sun,murk:2.2,k:1.35,mist:1.0,damp:90,only:[1]});vista(far,'rio',{name:'Cantagalo',low,sun,murk:2.2,k:1.45,mist:1.0,damp:90,only:[2]});redeemer(far,low);yield

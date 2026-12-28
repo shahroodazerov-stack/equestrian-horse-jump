@@ -87,13 +87,16 @@ export const west:Record<WestForm,Wing>={
   k.cut(e,[[x0,.05],[x1,.05],...side(1),[x1,h],[x0,h],...side(-1)],0,.10,{b:.005});for(const v of [h-.155,.215]){k.box(b,c,v,0,x1-x0-.05,.235,.112,{b:.003});name(k,pic,l,c,v,.0572,.70)}
   k.cut(b,ring(c,y,r,n),0,.124,{b:.004});k.bar(e,ring(c,y,r-.030,n),0,.012,.128,true);for(const s of [1,-1])k.in(c,y,s*.0635,()=>{if(!k.low)for(let i=0;i<12;i++)k.box(e,.215*sin(i*PI/6),.215*cos(i*PI/6),0,i%3?.012:.024,i%3?.012:.024,.004,{b:0});k.bar(e,[[0,-.03],[-.115,.075]],0,.020,.006);k.bar(e,[[0,-.03],[.075,.165]],0,.014,.008)},{ry:s<0?PI:0});feet(k,e,[x0+.10,x1-.10],.62,.08,.06);void seed
  },
- // Leaves of an agave, taller at the poles, bent over at the outside, with gold along the rib. A second fan stands before the first.
+ // A fan of broad leaves, carved and painted: every leaf leaves the foot upright, turns over at the tip and is edged in gold on
+ // the side of the light, the way it stands in Miami Beach.
  agave({k,H},l,seed){
-  const n=k.low?4:10,b=coat(l.body,.2),d=coat(tone(l.body,.80),.2),e=coat(l.edge,.25),h=H+.03
-  const leaf=(x:number,y:number,long:number,a:number,bend:number,w:number)=>{const L:P2[]=[],R:P2[]=[],l1:P2[]=[],r1:P2[]=[];let X=x,Y=y;for(let i=0;i<=n;i++){const t=i/n,q=a-bend*t*t,s=w*(.55+.45*sin(PI*Math.min(1,t*1.25+.12)))*(1-t**2.6),nx=-sin(q),ny=cos(q);L.push([X+nx*s,Y+ny*s]);R.push([X-nx*s,Y-ny*s]);if(t>.10&&t<.95){l1.push([X+nx*s*.10,Y+ny*s*.10]);r1.push([X-nx*s*.34,Y-ny*s*.34])}X+=long/n*cos(q);Y+=long/n*sin(q)}return [[...R,...L.reverse()],[...r1,...l1.reverse()]]}
-  const fan=(z:number,m:typeof b,all:readonly (readonly [number,number,number,number,number,number])[])=>{for(const [i,q] of all.entries()){const [o,rib]=leaf(...q);k.cut(m,o,z-.004*i,.030,{b:k.low?0:.004});k.cut(e,rib,z-.004*i,.0345,{b:0})}}
-  fan(-.02,b,[[.335,.08,h-.08,PI/2,.02,.085],[.43,.08,h*.90,1.44,.10,.095],[.52,.08,h*.80,1.26,.20,.10],[.60,.08,h*.70,1.05,.28,.10],[.65,.08,h*.57,.84,.36,.090],[.69,.08,h*.45,.60,.40,.080]]);fan(.045,d,[[.36,.06,h*.62,1.50,.08,.085],[.46,.06,h*.56,1.26,.20,.09],[.56,.06,h*.50,.98,.32,.085],[.64,.06,h*.39,.68,.40,.072]])
-  k.box(b,.72,.05,0,1.0,.07,.13,{b:.004});feet(k,b,[.36,1.12],.66,.07,.07);void seed
+  const n=k.low?5:12,b=coat(l.body,.24),d=coat(tone(l.body,.74),.24),e=coat(l.edge,.3),h=H+.02
+  // Outline of one leaf: x, y of the foot, where it points to, how far it bows out, half its width. The tip is round and hangs a little.
+  const leaf=(x:number,y:number,X:number,Y:number,bow:number,w:number,in_:number):P2[]=>{
+   const L:P2[]=[],R:P2[]=[],l_=Math.hypot(X-x,Y-y),nx=(Y-y)/l_,ny=-(X-x)/l_;for(let i=0;i<=n;i++){const t=i/n,q=bow*sin(PI*t**1.5)*l_,s=max(.004,w*(.42+.58*sin(PI*min_(1,.10+t*.80)))*(t>.80?Math.sqrt(max(0,1-((t-.80)/.20)**2)):1)-in_),c:P2=[x+(X-x)*t-nx*q+(t**3)*nx*bow*l_*.9,y+(Y-y)*t-ny*q+(t**3)*ny*bow*l_*.9];L.push([c[0]-nx*s,c[1]-ny*s]);R.push([c[0]+nx*s,c[1]+ny*s])}return [...R,...L.reverse()]}
+  const all:readonly (readonly [number,number,number,number,number,number])[]=[[.36,.10,.36,h,.03,.095],[.44,.10,.60,h*.955,.10,.115],[.52,.10,.80,h*.83,.15,.12],[.60,.10,.97,h*.66,.19,.12],[.66,.10,1.10,h*.47,.22,.11],[.70,.09,1.18,h*.29,.24,.09]]
+  for(const [i,[x,y,X,Y,bow,w]] of all.entries()){const z=.034-.013*i;k.cut(i%2?d:b,leaf(x,y,X,Y,bow,w,0),z,.040,{b:k.low?0:.006});k.cut(e,leaf(x+.012,y+.02,X+.006,Y-.006,bow,w,.012).map(([a,c],j,o):P2=>j<o.length/2?[a,c]:[(a+(o[o.length-1-j]?.[0]??a)*2.2)/3.2,(c+(o[o.length-1-j]?.[1]??c)*2.2)/3.2]),z,.045,{b:0});if(!k.low)k.cut(i%2?b:d,leaf(x+.004,y+.02,X-.02,Y-.05,bow,w*.60,0),z,.049,{b:0})}
+  k.box(b,.72,.055,0,1.0,.09,.12,{b:.004});feet(k,b,[.36,1.12],.66,.07,.07);void seed
  },
  // Three waves behind each other, the highest at the poles, each with the white curl of its crest.
  surf({k,H},l,seed){
@@ -124,6 +127,37 @@ export const west:Record<WestForm,Wing>={
   for(let i=1;i<cols;i++)k.box(b,x0+.03+w*i,h/2,0,.024,h-.12,.04,{b:0});for(let j=1;j<rows;j++)k.box(b,(x0+x1)/2,.09+t*j,0,x1-x0-.06,.024,.04,{b:0})
   for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x=x0+.03+w*(i+.5),y=.09+t*(j+.5),q=.27*Math.min(w,t),o=(i+j)%2?.6:1;k.bar(b,[[x-q*o,y-q*o],[x+q*o,y-q*o],[x+q*o,y+q*o],[x-q*o,y+q*o]],0,.022,.036,true);for(const [u,v] of k.low?[]:[[1,0],[-1,0],[0,1],[0,-1]])k.bar(b,[[x+u*q*o,y+v*q*o],[x+u*w*.5,y+v*t*.5]],0,.018,.032)}
   feet(k,b,[x0+.05,x1-.05],.66,.08,.08);void seed;void l
+ },
+ // The letters of the town, as high as the fence, sawn out of thick board with a dark edge and rows of rubber studs on the face.
+ letter({k,H},l,seed){
+  const h=H-.02,x0=.33,x1=1.03,y0=.13,s=.20,b=coat(l.body,.2),d=coat(0x191b1e,.25),e=coat(l.edge,.14),left=turned(k),w=x1-x0,q=(p:P2[]):P2[]=>left?p.map(([x,y]):P2=>[x0+x1-x,y]).reverse():p
+  const N=(i:number):P2[]=>[[x0+i,y0+i],[x0+s-i,y0+i],[x0+s-i,y0+.62*(h-y0)-i*1.6],[x1-s+i*.4,y0+i],[x1-i,y0+i],[x1-i,h-i],[x1-s+i,h-i],[x1-s+i,h-.62*(h-y0)+i*1.6],[x0+s-i*.4,h-i],[x0+i,h-i]]
+  const c=(x0+x1)/2,m=y0+(h-y0)*.46,Y=(i:number):P2[]=>[[c-s/2+i,y0+i],[c+s/2-i,y0+i],[c+s/2-i,m-.03],[x1-i*.6,h-i],[x1-s*1.12+i*1.1,h-i],[c,m+.21+i],[x0+s*1.12-i*1.1,h-i],[x0+i*.6,h-i],[c-s/2+i,m-.03]]
+  const form=(i:number)=>left?q(N(i)):Y(i);k.cut(d,form(0),0,.17,{b:.006});k.cut(b,form(.030),0,.182,{b:0})
+  // Studs in rows, only where the board is.
+  if(!k.low){const p=form(.055),inside=(X:number,Z:number)=>{let on=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,c_]=p[i],[u,v]=p[j];if(c_>Z!==v>Z&&X<(u-a)*(Z-c_)/(v-c_)+a)on=!on}return on};for(let y=y0+.07;y<h-.05;y+=.075)for(let x=x0+.05;x<x1;x+=.075)if(inside(x,y))k.box(d,x,y,0,.032,.032,.190,{b:0})}
+  k.box(e,.285,h/2,0,.055,h,.10,{b:.004});k.box(e,x1+.055,h*.30,0,.045,h*.60,.09,{b:.004});k.box(e,(x0+x1)/2+.01,.085,0,w+.16,.09,.13,{b:.005});feet(k,e,[.30,x1+.02],.70,.08,.08);void seed
+ },
+ // Four floors of brick with stone sills, a black cornice on brackets, the stoop with its red door, and ivy up one side.
+ house({k,H},l,seed){
+  const h=H-.02,x0=.27,x1=.98,c=(x0+x1)/2,B=M('brick',l.body,{wear:.35,size:.42}),K=coat(l.edge,.2),S=coat(0xcdbfa8,.4),G=coat(0x27384a,.1),t=h-.17,rows=3,up=(t-.36)/rows
+  k.box(B,c,t/2+.02,0,x1-x0,t-.04,.17,{b:.004});k.box(K,c,t+.045,0,x1-x0+.08,.09,.25,{b:.004});k.box(K,c,t+.115,0,x1-x0+.12,.045,.29,{b:.005});for(let i=0,n=k.low?4:7;i<n;i++)k.box(K,x0+.05+(x1-x0-.10)*i/(n-1),t-.03,0,.035,.075,.225,{b:.003})
+  for(let j=0;j<rows;j++)for(const x of [x0+.15,c,x1-.15]){const y=.42+up*(j+.42),w=.125,v=up*.60;for(const z of [.0855,-.0855]){k.box(G,x,y,z,w,v,.010,{b:0});k.box(coat(0xe9e6dd,.1),x,y,z*1.05,.010,v,.010,{b:0});k.box(coat(0xe9e6dd,.1),x,y+.01,z*1.05,w,.010,.010,{b:0});k.box(S,x,y-v/2-.016,z*1.08,w+.045,.026,.030,{b:.002});k.box(S,x,y+v/2+.018,z*1.05,w+.045,.034,.018,{b:.002})}}
+  for(const z of [.0855,-.0855]){k.box(S,c,.385,z,x1-x0,.022,.022,{b:.002});k.box(coat(0xa02a24,.2),x0+.17,.20,z,.13,.28,.012,{b:0});k.box(S,x0+.17,.355,z*1.05,.19,.034,.03,{b:.002});for(const x of [c+.05,x1-.12])k.box(G,x,.22,z,.13,.17,.010,{b:0});for(let i=0;i<3;i++)k.box(S,x0+.17,.02+.028*i,z*(1.75-.28*i),.21,.03,.06,{b:.002})}
+  // The ivy is sawn out of thin board in patches and nailed on, dark green under light green.
+  const r=(i:number)=>{const v=Math.sin(i*127.1+seed*3.7+9)*43758.5453;return v-Math.floor(v)},blob=(x:number,y:number,q:number,i:number):P2[]=>Array.from({length:k.low?6:11},(_,j,)=>{const a=j/(k.low?6:11)*2*PI,f=q*(.78+.42*r(i*13+j));return [x+f*cos(a),y+f*1.25*sin(a)] as P2})
+  for(const z of [1,-1])for(let i=0,n=k.low?7:20;i<n;i++){const f=i/n,x=x0+.31+.055*sin(f*9+seed)+.05*(r(i)-.5),y=.10+(t-.22)*f;k.cut(coat([0x2f5a2a,0x3f7434,0x588f3d][i%3],.1),blob(x,y,.052+.03*r(i+40),i),z*(.098+.004*(i%3)),.006,{b:0})}
+  feet(k,K,[x0+.08,x1-.08],.66,.09,.07)
+ },
+ // The front of a yellow cab, three times.
+ cab({k,H},l,seed){
+  const h=H-.03,x0=.29,w=.80,c=x0+w/2,b=coat(l.body,.18),d=coat(l.edge,.1),e=coat(0xc9ced1,.1),g=coat(0x8fa3ad,.05),each=(h-.10)/3,n=k.low?8:16
+  k.box(b,x0+.02,h/2,-.03,.05,h,.07,{b:.004});k.box(b,x0+w-.12,h*.40,-.03,.05,h*.8,.07,{b:.004})
+  for(let i=0;i<3;i++){const y=.09+each*i,f=each/.50,X=c-.035*i,P=(p:readonly (readonly [number,number])[]):P2[]=>p.map(([u,v])=>[X+u*f,y+v*f])
+   k.cut(b,P([[-.36,.06],[.36,.06],[.385,.14],[.37,.235],[.29,.27],[.215,.405],[.15,.43],[-.15,.43],[-.215,.405],[-.29,.27],[-.37,.235],[-.385,.14]]),0,.15,{b:.008})
+   for(const s of [1,-1])k.in(0,0,s*.0765,()=>{k.cut(g,P([[-.235,.275],[.235,.275],[.180,.390],[.14,.405],[-.14,.405],[-.180,.390]]),0,.006,{b:0});k.cut(d,P([[-.20,.115],[.20,.115],[.215,.205],[-.215,.205]]),0,.008,{b:0});if(!k.low)for(let q=0;q<4;q++)k.box(e,X,y+(.130+.021*q)*f,.003,.39*f,.007*f,.008,{b:0});for(const q of [-1,1]){k.cut(e,ring(X+q*.285*f,y+.165*f,.054*f,n),0,.016,{b:0});k.cut(coat(0xf3f1e6,.02),ring(X+q*.285*f,y+.165*f,.040*f,n),0,.024,{b:0})}k.box(e,X,y+.075*f,.008,.76*f,.040*f,.030,{b:.004});k.box(coat(0xf4f3ee,.05),X,y+.078*f,.026,.15*f,.05*f,.004,{b:0})})
+   for(const q of [-1,1])k.box(d,X+q*.275*f,y+.035*f,0,.11*f,.085*f,.12,{b:.006});k.box(coat(0xf6efcf,.05),X,y+.452*f,0,.20*f,.05*f,.08,{b:.005})}
+  k.box(d,c,.03,0,w,.05,.16,{b:.004});feet(k,d,[x0+.08,x0+w-.12],.68,.08,.06);void seed
  }
 }
 void max;void round

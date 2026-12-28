@@ -124,15 +124,15 @@ export const spots:Record<string,Spot>={
  // Three in the afternoon in March, as in the photographs of its Grand Prix days: white cumulus stands over the flat land,
  // the sun comes from the right over the long roof, and the sand is pale and nearly grey.
  wellington:{plate:14,turn:-30,sun:[77,40],rig:day(5.4,[1.045,1,.935],1.15,1.42,.0009,{relief:.9}),clouds:[.24,.72],sand:[.745,.735,.785],mood:{fill:.46,contrast:1.12,sky:1.06,open:1.05}},
- // Ten past six on the fifth of April, as the Grand Prix ends: the sun stands fifteen degrees high over the town, the tent lays
- // its shadow to the middle of the ring and the fences theirs towards the sea. The sand is crushed shell and quartz, grey-beige.
- miami:{plate:2,turn:0,sand:[.73,.735,.78],sun:[-102,15.4],rig:day(5.0,[1.12,1,.86],1.95,1.56,.0002,{polar:0,mist:.20}),clouds:false,mood:{fill:1,contrast:1.05,sky:1.05}},
+ // Half past three on a Saturday in April, when most of the photographs were taken: the sun is still high over the town, every
+ // fence stands on a short hard shadow, the sand of crushed shell is nearly white and the water turquoise to where the bank ends.
+ miami:{plate:12,turn:70,sand:[.73,.88,1.17],sun:[-50,55],rig:day(6.1,[1.035,1,.95],1.15,1.34,.0004,{relief:1,polar:0}),clouds:false,mood:{fill:.66,contrast:1.06,sky:1.45}},
  // One o'clock in September on the harbour: the sun is high behind the long tent and lays its shadow along the rail, the
  // sky is clean, the towers have one bright side. The sand is crushed stone, pale grey, and in the photographs almost white.
  newyork:{plate:26,turn:0,sun:[126,43],rig:day(5.8,[1.05,1,.93],2.3,1.36,.0005,{relief:1.0,polar:.1}),clouds:false,sand:[.86,.80,.82],mood:{fill:1.1,contrast:1.04,sky:1}},
- // Half past three on a Saturday in April, 2,250 m up: white cumulus over the whole valley with deep blue between, a hard sun from
+ // Half past two on a Saturday in April, 2,250 m up and at the end of the dry months: the sky is pale with dust, a hard sun from
  // the left over the red roofs, and the fronts of the hotels in it. The grass is watered and bright.
- mexico:{plate:14,turn:-150,sun:[-101,46],rig:day(5.8,[1.04,1,.95],1.0,1.31,.0004,{polar:.5,relief:1.1}),clouds:[.26,.72],mood:{fill:.42,contrast:1.14,sky:1}},
+ mexico:{plate:20,turn:0,sun:[-78,61],rig:day(5.8,[1.05,1,.93],1.5,1.33,.0006),clouds:false,mood:{fill:.52,contrast:1.10,sky:1.5,canopy:[1.5,1.25,1.6,.010],sap:[.80,1.0,.80]}},
  // The rain has gone out to sea an hour ago. Dark blue cloud hangs behind the mountains, vapour lies
  // at their feet, and the sun has broken through on the left and lies on the whole ring: gold on sand that is nearly dry.
  rio:{plate:14,turn:0,sun:[30,38],rig:day(5.8,[1.06,1,.92],1.05,1.38,.0005,{polar:.4,relief:1.05}),clouds:[.24,.70],damp:.22,sand:[.735,.725,.76],low:[.0006,30],mood:{fill:.46,contrast:1.14,sky:1,open:1.05}},

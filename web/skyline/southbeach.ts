@@ -29,9 +29,15 @@ function setai(k:Kit){
  s.strut([-191,118,140],[-191,126,140],.12,glass,0xd8d8d4);s.lamp(-191,126.4,140,0xff2a14,2.4,1,.8);s.lamp(-212,115,132,0xff2a14,2,1,.7)
 }
 export const plan:Plan=low=>{
- const k=new Kit(low);k.plain=true;k.back=[-104,262];k.clear=.2;k.tone=1.05;k.shade=2.3;k.dry=true;const rows=plan_ as Row[]
+ const k=new Kit(low);k.plain=true;k.back=[-104,262];k.clear=.2;k.tone=1.05;k.shade=2.3;k.dry=true
+ // The hotels nearest to the ring were painted last winter: white without any cream in it, and the rails of their balconies are blue glass.
+ const white=new Map([[64,0xf4f7fa],[62,0xf1f4f6],[60,0xf4f6f6],[59,0xf3f6f9],[48,0xeff2f4]]),rows=(plan_ as Row[]).map(r=>white.has(r[6])?[r[0],white.get(r[6])!,...r.slice(2)]:r)
  // The slabs of the balconies stand out from the bands of glass on whatever is near enough to show it.
- if(!low)for(const [kind,colour,,foot,roof,d,own,...xz] of rows){if(kind!==2||d>720||roof<40)continue;const q:XZ[]=[];for(let i=0;i<xz.length;i+=2)q.push([xz[i]*.5,xz[i+1]*.5]);const s=new Site(k,0,0,0,'balconies '+own),f=k.skin({form:4,wall:colour,storey:3,bay:5,wide:3,tall:2,aged:.3}),o=grown(q,()=>1.1);for(let y=foot*.5+6.6;y<roof*.5-1;y+=3.8){s.tube(o,o,y-.26,y,f,part.plain,stained(colour,1.02));s.tube(o,o,y,y+1,f,part.plain,stained(0xaebabb,.96))}}
+ if(!low)for(const [kind,colour,,foot,roof,d,own,...xz] of rows){if(kind!==2||d>720||roof<40)continue;const q:XZ[]=[];for(let i=0;i<xz.length;i+=2)q.push([xz[i]*.5,xz[i+1]*.5]);const s=new Site(k,0,0,0,'balconies '+own),f=k.skin({form:4,wall:colour,storey:3,bay:5,wide:3,tall:2,aged:.3}),o=grown(q,()=>1.1);for(let y=foot*.5+6.6;y<roof*.5-1;y+=3.8){s.tube(o,o,y-.26,y,f,part.plain,stained(colour,1.02));s.tube(o,o,y,y+1,f,part.plain,white.has(own)?0x7fa3b8:0xa3b4b8)}
+  // Between two flats a wall runs from the lobby to the roof as far out as the balconies, and here and there a bay is closed: a
+  // front of these hotels is ruled both ways.
+  q.forEach((p,i)=>{const c=q[(i+1)%q.length],l=hypot(c[0]-p[0],c[1]-p[1]);if(l<9)return;const d:XZ=[(c[0]-p[0])/l,(c[1]-p[1])/l],n:XZ=[-d[1],d[0]],m=Math.max(2,Math.round(l/7.4)),at=(t:number,h:number,out:number,paint:number)=>{const e=(a:number,b:number):XZ=>[p[0]+d[0]*(t+a)+n[0]*b,p[1]+d[1]*(t+a)+n[1]*b],w=[e(-h,out),e(h,out),e(h,-.4),e(-h,-.4)];s.tube(w,w,foot*.5+5.4,roof*.5+.5,f,part.plain,stained(paint,1.04))}
+   for(let j=0;j<=m;j++){at(Math.min(l-.2,Math.max(.2,l*j/m)),.17,1.22,colour);if(j<m&&luck(i*13+j,own+3)<.2)at(l*(j+.5)/m+.8*(luck(j,own)-.5),1.25,.62,colour)}})}
  raised(k,rows,low,true);setai(k)
  // What the hotels of the forties put on their roofs so that one would find them from the beach.
  const w=k.skin({form:4,wall:0xf2f0ea,storey:3,bay:5,wide:3,tall:2,aged:.3}),D=new Site(k,-244,532,0,'Delano');D.lump(-4,4,-4,4,47,53,w,0xf4f2ec);for(const [a,b,c,d] of [[-6.4,-4,-.4,.4],[4,6.4,-.4,.4],[-.4,.4,-6.4,-4],[-.4,.4,4,6.4]])D.lump(a,b,c,d,44,59,w,0xf7f5ef)

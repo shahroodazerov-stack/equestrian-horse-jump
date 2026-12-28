@@ -54,7 +54,14 @@ const firs:Slot[][]=[
  [['tall',.62,-.18,1.04],['stems',.56,.70,1.02],['shrub',1.26,.44,1.10],['low',-.18,.66,.94],['bush',1.24,-.62,.98],['spill',1.70,.92,1,.20],['filler',.44,-.66,1]],
  [['shrub',.56,.64,1.06],['bush',1.30,.30,1.04],['low',-.19,.60,1.0],['tall',.66,-.70,1.06],['stems',1.50,-.62,1.10],['mass',1.10,1.0,1.0,.10],['filler',1.92,.10,.9]]
 ]
-const grounds:Partial<Record<number,Slot[][]>>={1:banks,2:banks,3:bowls,10:firs,14:banks,16:bowls}
+// The tour on sand: two or three great ferns at each wing that touch, flowers in the middle of them, and at one foot in three something higher.
+const sands:Slot[][]=[
+ [['bush',.62,.74,1.06],['shrub',1.42,.50,1.06],['stems',.60,-.68,1.06],['low',-.20,.62,.98,-.06],['filler',1.78,-.30,1.10],['mass',1.20,-.74,1,.08],['filler',1.96,.62,1]],
+ [['mass',.54,.76,1.04,.06],['bush',1.44,.58,1.02],['shrub',.58,-.68,1.06],['tall',1.52,-.46,1.0],['low',-.21,.64,.94,.08],['stems',1.86,.02,.94],['filler',1.06,-.80,1]],
+ [['shrub',.46,.74,1.08],['stems',1.14,.70,1.10],['bush',.70,-.76,.98],['filler',1.72,.48,1.16],['spill',1.52,-.60,1,-.10],['low',-.20,.62,.96,.10],['filler',1.30,.02,1]],
+ [['spill',.52,.76,1.04,-.05],['filler',1.24,.60,1.16],['stems',.52,-.66,1.04],['ball',1.34,-.58,1.05],['shrub',1.78,.40,1],['filler',.92,-.76,1.1]]
+]
+const grounds:Partial<Record<number,Slot[][]>>={1:banks,2:banks,3:bowls,10:firs,14:banks,16:bowls,20:sands,21:sands,22:sands}
 // Before a pool there are no poles to look at, so the front corners carry it all.
 const water:Slot[]=[['spill',.62,.42,1,.10],['filler',.42,-.10,.94],['tall',1.06,-.34,.86],['stems',.62,-.74,.90],['filler',1.26,.34,.84],['filler',.46,-1.24,.92],['shrub',.96,-1.24,.72]]
 const dice=(a:number,b:number,c:number)=>{const q=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return q-Math.floor(q)}
