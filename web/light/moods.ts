@@ -22,7 +22,8 @@ export type Mood={
  // How the leaves take the light: what the sun side gives back, what the shade keeps, what shines through, and the
  // share of plain white sky that lies on every leaf. Then the colour of the sap beside the scan of the plant.
  canopy?:[number,number,number,number]
- // Beds and pots by day: leaves in the shade, light that comes through them, petals in the shade. 4, 3, 1.8 if nothing is set, 1.5, 1.4, 1.3 on a film fitted to photographs.
+ // Beds and pots by day: leaves in the shade, light that comes through them, petals in the shade. 4, 3, 1.8 if nothing is set, 2.2, 1.7, 1.4 where the
+ // place has a canopy of its own, 1.5, 1.4, 1.3 on a film fitted to photographs.
  bed?:[number,number,number]
  // How dark it is under roofs, 1 as counted, less for a day on which the sand lights them (web/light/nooks.ts).
  nook?:number
@@ -110,13 +111,13 @@ const roofed=(c:Course)=>['hall','glass'].includes(stops[c.circuit?.site??0].sce
 const underSky=(c:Course)=>!!c.circuit&&(c.mode===0||c.mode===3)&&!c.land&&!c.home&&!roofed(c)
 // The row of this ride, with what is different at its place.
 export function moodFor(c:Course):Mood|undefined{
- const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...(name==='lamps'||name==='final')&&roofed(c)?{...underLamps,aim:[...underLamps.aim]}:name==='lamps'||name==='final'?{...underMasts}:name==='blue'?{toe:2.8}:name==='late'?{toe:2.1}:{},...own},{rain,wet}=conditionsOf(c)
+ const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...(name==='lamps'||name==='final')&&roofed(c)?{...underLamps,aim:[...underLamps.aim]}:name==='lamps'||name==='final'?{...underMasts}:name==='blue'?spotFor(c)?.floods?{...underMasts}:{toe:2.8}:name==='late'?{toe:2.1}:{},...own},{rain,wet}=conditionsOf(c)
  // The meter takes a green ring for dusk and opens by more than a stop, so that grass in the
  // sun lay as pale as straw. A man at a camera looks at the white rails and stops down a little.
  if(mood&&(c.mode===0||c.mode===3)&&c.circuit&&!c.circuit.sand&&!c.home&&!c.land&&!c.night){mood.open*=onTurf.open;mood.punch=[mood.punch[0]*onTurf.curve,mood.punch[1]*onTurf.black];mood.fill+=onTurf.fill}
  if(mood&&byDay(c,name!)){mood.aim=[...inDaylight.aim];mood.fill*=inDaylight.fill;mood.toe=Math.max(mood.toe??0,inDaylight.toe);mood.contrast*=inDaylight.contrast;mood.white=inDaylight.white;mood.punch=[Math.min(1,mood.punch[0]*inDaylight.curve),mood.punch[1]*inDaylight.black]}
  // Who has set how the leaves of a place take the light has done it with the holes as they are.
- if(mood&&byDay(c,name!)&&underSky(c)){mood.gaps??=mood.canopy?[1,1]:[...summer.gaps];mood.canopy??=[...summer.canopy];mood.sap??=[...summer.sap];if(c.circuit!.hour!=='evening')mood.blue??=summer.blue}
+ if(mood&&byDay(c,name!)&&underSky(c)){if(mood.canopy&&!mood.film)mood.bed??=[2.2,1.7,1.4];mood.gaps??=mood.canopy?[1,1]:[...summer.gaps];mood.canopy??=[...summer.canopy];mood.sap??=[...summer.sap];if(c.circuit!.hour!=='evening')mood.blue??=summer.blue}
  if(mood?.film&&byDay(c,name!)&&!conditionsOf(c).rain){const [fill,curve,black,white]=mood.film;mood.fill=fill;mood.punch=[curve,black];mood.white=white}
  // The clouds of a dry grey day are lighter than those of rain.
  if(mood&&name==='grey'&&skyKind(c)==='grey')mood.sky*=.68

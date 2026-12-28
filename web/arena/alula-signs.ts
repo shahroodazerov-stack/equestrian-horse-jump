@@ -32,18 +32,20 @@ function season(c:C,w:number,h:number,seed:number,dark:boolean){
  for(let i=0;i<46;i++){const x=w*r(i+2100),l=h*(.12+.5*r(i+2200));const g=c.createLinearGradient(0,0,0,l);g.addColorStop(0,dark?'rgba(200,188,165,.16)':'rgba(120,100,75,.16)');g.addColorStop(1,'rgba(160,140,110,0)');c.fillStyle=g;c.fillRect(x,0,1.5+3*r(i+2300),l)}
  c.fillStyle='rgba(204,188,158,.55)';c.fillRect(0,h-3,w,3)
 }
-const black=(seed:number):Draw=>(c,w,h)=>{c.fillStyle=seed?'#1c1d1f':'#191a1d';c.fillRect(0,0,w,h);const x=w*(seed?.52:.60);type(c,'ALFURSAN',x,h*.33,h*.27,'#eeece6',.07);type(c,'GRAND PRIX OF ALULA',x,h*.65,h*.25,'#eeece6',.02,500);mark(c,x+h*1.62,h*.49,h*.29,'#eeece6');season(c,w,h,seed+3,true)}
-const white=(seed:number):Draw=>(c,w,h)=>{c.fillStyle=seed?'#eceae5':'#f0eeea';c.fillRect(0,0,w,h);const n=5,ink='#26282b';for(let i=0;i<n;i++){const [name,draw]=firms[(i+seed*2)%5],x=w*(.115+i*.193);c.save();c.translate(x,h*.38);c.strokeStyle=c.fillStyle=ink;c.lineCap='round';c.lineJoin='round';draw(c,h*.5,h*.3);c.restore();type(c,name,x,h*.66,h*.125,ink,.06,600)}season(c,w,h,seed+9,false)}
+const black=(seed:number):Draw=>(c,w,h)=>{c.fillStyle=seed?'#1c1d1f':'#191a1d';c.fillRect(0,0,w,h);const x=w*(seed===1?.52:seed?.53:.60);type(c,'ALFURSAN',x,h*.33,h*.27,'#eeece6',.07);type(c,'GRAND PRIX OF ALULA',x,h*.65,h*.25,'#eeece6',.02,500);mark(c,x+h*1.62,h*.49,h*.29,'#eeece6');season(c,w,h,seed+3,true)}
+const white=(seed:number,n=5):Draw=>(c,w,h)=>{c.fillStyle=seed?'#c6c6c7':'#cbcbcb';c.fillRect(0,0,w,h);const ink='#26282b';for(let i=0;i<n;i++){const [name,draw]=firms[(i+seed*2)%5],x=n===5?w*(.115+i*.193):w*(.10+i*.158);c.save();c.translate(x,h*.38);c.strokeStyle=c.fillStyle=ink;c.lineCap='round';c.lineJoin='round';draw(c,h*.5,h*.3);c.restore();type(c,name,x,h*.66,h*.125,ink,.06,600)}season(c,w,h,seed+9,false)}
 const flag=(ground:string,ink:string):Draw=>(c,w,h)=>{c.fillStyle=ground;c.fillRect(0,0,w,h);c.save();c.translate(w*.5,h*.62);c.rotate(-PI/2);type(c,'ALFURSAN',0,0,w*.46,ink,.12);c.restore();mark(c,w*.5,h*.16,w*.3,ink);for(let i=0;i<7;i++){c.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.13)';c.fillRect(0,h*(.1+.13*i),w,h*.05)}}
 const faces:Record<string,[number,number,Draw]>={
  black0:[2040,226,black(0)],black1:[2040,226,black(1)],white0:[2040,226,white(0)],white1:[2040,226,white(1)],
+ // The panels before the terrace and at the gate end are longer, with the same print: photographs of both from the sand.
+ longblack:[2040,167,black(2)],longwhite0:[2040,167,white(2,6)],longwhite1:[2040,167,white(4,6)],
  navy:[92,350,flag('#1f2748','#e9e6dc')],violet:[92,350,flag('#4b3a7a','#efeae0')],
  lounge:[180,128,(c,w,h)=>{c.fillStyle='#16171a';c.fillRect(0,0,w,h);type(c,'MEMBERS',w/2,h*.36,h*.24,'#ece7da',.1);type(c,'TERRACE',w/2,h*.66,h*.24,'#ece7da',.1)}],
  staff:[96,64,(c,w,h)=>{c.fillStyle='#eceae3';c.fillRect(0,0,w,h);c.fillStyle='#20242a';c.fillRect(0,0,w,h*.34);type(c,'RIDERS ONLY',w/2,h*.18,h*.24,'#eceae3',.03);for(let i=0;i<3;i++){c.fillStyle='#5b5e60';c.fillRect(9,h*(.46+.15*i),w-18-(i*19)%25,3)}}],
  wave:[1000,300,(c,w,h)=>{c.fillStyle='#e6dfd0';c.fillRect(0,0,w,h);c.fillStyle='#191a1c';c.beginPath();c.moveTo(w*.30,h);c.bezierCurveTo(w*.33,h*.35,w*.44,h*.12,w*.60,h*.10);c.bezierCurveTo(w*.72,h*.10,w*.80,h*.42,w*.83,h);c.fill();c.strokeStyle='#e6dfd0';c.lineWidth=5;for(let i=0;i<5;i++){c.beginPath();c.moveTo(w*(.42+.055*i),h);c.bezierCurveTo(w*(.43+.05*i),h*(.62-.05*i),w*(.50+.035*i),h*.30,w*(.60+.012*i),h*.24);c.stroke()}c.strokeStyle='#191a1c';c.lineWidth=4;for(let i=0;i<4;i++){c.beginPath();c.moveTo(w*(.02+.045*i),h);c.bezierCurveTo(w*(.06+.045*i),h*.5,w*(.14+.04*i),h*.32,w*(.27+.02*i),h*(.2-.04*i));c.stroke()}}]}
 export class Signs{
- readonly print=new Print(2048,1312)
+ readonly print=new Print(2048,1792)
  face(k:string){const [w,h,draw]=faces[k];return this.print.face(k,w,h,draw)}
  quad(a:P3,b:P3,c:P3,d:P3,k:string,part?:[number,number]){this.print.quad(a,b,c,d,this.face(k),part)}
 }
-export const which=(k:number)=>(k&1?'white':'black')+(floor(hash(k,5)*2))
+export const which=(k:number,long=false)=>long?k&1?'longwhite'+(k>>1&1):'longblack':(k&1?'white':'black')+(floor(hash(k,5)*2))

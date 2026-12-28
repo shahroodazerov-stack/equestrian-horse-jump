@@ -8,6 +8,7 @@ import type {Foot,Plant,Role} from '../fence-feet'
 import {lot} from '../lived'
 import {bedding} from '../shanghai-sand'
 import {edge} from './ringside'
+import {roomFor} from './room'
 import {realCourse} from './stage'
 type Row=readonly [role:Role,x:number,z:number,size:number,by?:number,up?:number,yaw?:number]
 const rows:Record<number,readonly Row[]>={
@@ -176,11 +177,39 @@ const rows:Record<number,readonly Row[]>={
   ['mass',35.6,-10.4,1.05,.5],['low',35.6,-9.0,1.4,.4],['mass',35.6,20.2,1.1,.5],['low',35.6,21.5,1.5,.4],['low',35.6,34.8,1.4,.4],['mass',-3.4,-100.8,1.1,.55],['low',-2.1,-100.4,1.4,.45],['mass',10.8,-96.6,1.05,.55]
  ]
 }
+// And out in the ring, where the course of the day leaves room: a dozen pots carried together by two people in a hurry. Where
+// they stand, in the order in which the place likes it, how many of them, how far from the way of the round, and the pots from
+// the middle of the heap in metres. `stays` is what stands round a thing that never moves.
+type Pot=readonly [role:Role,x:number,z:number,size:number,load?:number]
+type Heaps={at:readonly (readonly [number,number])[],n:number,clear?:number,stays?:true,pots:readonly Pot[]}
+// Pots in a ring: how many, how far out, which, and of what load of the nursery. Some are missing where the gardener ran out, and
+// `door` is the way in, an angle from the long side of the ring towards the gate.
+const around=(n:number,r:number,roles:readonly Role[],seed:number,o:{load?:number,size?:readonly [number,number],door?:number}={}):Pot[]=>Array.from({length:n},(_,i)=>(i+.5*(lot([i,seed,2])-.5))/n*2*Math.PI).flatMap((a,i):Pot[]=>{const q=r+.16*(lot([i,seed,3])-.5),[low,high]=o.size??[.92,1.16];return lot([i,seed,1])<.10||o.door!==undefined&&Math.cos(a-o.door)>.93?[]:[[roles[i%roles.length],q*Math.cos(a),q*Math.sin(a),low+(high-low)*lot([i,seed,4]),o.load]]})
+// Round a gazebo in Wellington: slim conifers against the white rail, ferns before them, azaleas and yellow chrysanthemums at the edge.
+const gazebo=(x:number,z:number,turn:number,seed:number):Heaps=>{const door=Math.PI/2-turn-5.5*Math.PI/4;return {at:[[x,z]],n:1,stays:true,pots:[...around(11,2.66,['tall'],seed,{load:1,size:[1.05,1.75],door}),...around(19,3.00,['filler'],seed+1,{size:[1.0,1.3],door}),...around(9,3.16,['shrub','shrub','low'],seed+2,{load:2,size:[.9,1.12],door}),...around(13,3.42,['low','filler','low'],seed+3,{load:1,size:[1.0,1.25],door})]}}
+// Where a palm in its cube may stand in Wellington, and how high it is, and the apple in New York.
+export const cubes=[[13.4,18,2.5],[11.6,-27,3],[18,-5,2.7],[21,8,2.5],[-14,30,2.8],[15,32,2.6],[4,20,2.5],[-20,-14,2.9],[-30,12,2.6],[30,-47,3],[2,-25,2.8]] as const
+export const apples=[[15.6,-18.4],[-15.8,-18.2],[15.8,53.6],[-15.6,-16.4],[15.2,-15.4]] as const
+const heaps:Record<number,readonly Heaps[]>={
+ // Wellington: the two gazebos, and ferns that hide the cubes of the palms.
+ 19:[gazebo(.7,-13,.2,3),gazebo(.7,25,.55,17),{at:cubes.map(([x,z])=>[x,z] as const),n:2,pots:[...around(14,1.10,['filler'],31,{load:0,size:[1.0,1.35]}),...around(12,1.36,['low','filler','low','shrub'],32,{load:3,size:[.92,1.14]})]}],
+ // New York: the apple lies in nothing but ferns.
+ 21:[{at:apples,n:1,clear:2.1,pots:[...around(8,.64,['filler'],44,{size:[.80,.98]}),...around(9,.96,['filler'],41,{size:[.85,1.08]}),...around(12,1.24,['filler'],42,{size:[.95,1.22]}),...around(14,1.60,['filler'],43,{size:[.8,1.1]})]}],
+ // Rio: areca, red ti and ferns.
+ 23:[{at:[[-24,22],[24,30],[-14,-26],[14,-16],[-8,46],[8,8],[-22,-8],[20,8],[0,-32],[-26,40]],n:4,pots:[['tall',.05,-.1,1.2],['tall',.72,.28,.92],['shrub',-.55,.34,1.08],['shrub',.24,-.74,.96],['filler',.98,-.42,1.12],['filler',-.92,-.30,1.18],['filler',-.38,-.94,1.04],['filler',.40,.90,1.14],['filler',-.62,1.02,.98],['low',1.30,.62,1.2],['filler',-1.34,.42,.92]]}],
+ // Mexico City: chrysanthemums by the lorry load, yellow, red and orange, ferns to hide the clay and a cypress in the middle. The
+ // kiosk stands in a wreath of them.
+ 22:[{at:[[2,-1.5]],n:1,stays:true,pots:[...around(15,2.20,['shrub','shrub','filler','shrub'],5,{load:0}),...around(21,2.58,['low','low','filler','low'],6,{load:0,size:[1.2,1.5]})]},
+  {at:[[-24,30],[23,40],[-27,-6],[26,-14],[-16,-38],[10,-46],[29,14],[-31,48],[4,18],[-33,-28],[31,-42],[12,30]],n:7,clear:4.2,pots:[['tall',0,0,1.28],['shrub',.52,.30,1.1],['shrub',-.44,.42,1.16],['shrub',.10,-.62,1.12],['shrub',-.62,-.24,.98],['low',1.06,-.10,1.55],['low',.66,-.70,1.5],['low',1.0,.56,1.45],['low',-.06,.90,1.6],['low',-.98,.20,1.55],['low',-.44,-.96,1.45],['low',.46,1.22,1.4],['low',-1.30,-.36,1.5],['low',1.42,-.52,1.4],['low',-.72,.92,1.45],['filler',1.50,.24,.86],['filler',.30,-1.30,.84],['filler',-.98,-1.0,.80],['filler',-1.42,.34,.86],['filler',.02,1.44,.82]]}]
+}
+export const heapsOf=(c:Course)=>(realCourse(c)?heaps[c.circuit?.site??-1]??[]:[]).flatMap(h=>(h.stays?h.at:roomFor(c,h.at,h.n,h.clear)).map(([x,z])=>({x,z,stays:!!h.stays,pots:h.pots})))
 // As one foot more for setOut in fence-plants.ts.
 export function pots(c:Course):Foot[]{
  // Shanghai: the bed round the car and the foot of the clock, which stand where the course lets them.
  const site=c.circuit?.site??-1,list=realCourse(c)?site===24?bedding(c):rows[site]:undefined;if(!list)return []
  const e=edge(floorOf(c)),near=(x:number,z:number)=>{let best=0,d=1e9;for(let t=0;t<e.long;t+=.5){const [a,b]=e.at(t,0),q=Math.hypot(a-x,b-z);if(q<d){d=q;best=t}}return best}
  const plants=(list as readonly Row[]).map(([role,x,z,size,by,up,lies],i):Plant=>{const [X,Z,yaw]=by===undefined?[x,z,lies??lot([i,site,71])*6.28]:e.at(near(x,z),-by),turn=role==='mass'||lies!==undefined?0:lot([i,site,72])*6.28;return {g:c.g[0],side:1,role,x:X,v:-Z,yaw:yaw+turn,size:size*(.96+.08*lot([i,site,73])),tone:lot([i,site,74]),out:0,z:0,...(up?{up}:{})}})
+ // Each heap is one load of the nursery, so its flowers go together.
+ heapsOf(c).forEach((h,j)=>{const turn=h.stays?0:lot([j,site,75])*6.28,s=Math.sin(turn),q=Math.cos(turn);h.pots.forEach(([role,x,z,size,load=j%2],i)=>{if(!h.stays&&i>2&&lot([i,j,76])<.12)return;const a=x+.16*(lot([i,j,77])-.5),b=z+.16*(lot([i,j,78])-.5);plants.push({g:c.g[0],side:1,role,x:h.x+a*q+b*s,v:-(h.z-a*s+b*q),yaw:lot([i,j,79])*6.28,size:size*(.92+.16*lot([i,j,80])),tone:lot([i,j,81]),out:0,z:0,load})})})
  return [{g:c.g[0],side:1,x:0,v:0,plants}]
 }

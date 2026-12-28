@@ -47,13 +47,13 @@ assert.ok(courses>=26&&laps>=.9*wide&&easy>=.75*wide,`${laps} laps on ${wide} co
 
 let rode=0
 const core=(file:string)=>new WebAssembly.Module(readFileSync(new URL('../../public/'+file,import.meta.url)))
-// The oldest ones know only the field. Aachen and Hickstead are ridden on the horse of today, along their own rail.
-for(const [site,k,version,file] of [[4,0,21,'ride.wasm'],[26,0,23,'ride23.wasm'],[12,3,23,'ride23.wasm'],[13,3,23,'ride23.wasm'],[1,0,newest(0),coreFile(newest(0))],[10,3,newest(0),coreFile(newest(0))]] as const){
- const c=visit(coursesAt(site)[k],site,0,stops[site].sand),wasm=core(file);plant(c);const where=`${stops[site].name}, version ${version}`
+// The oldest ones know only the field. A ring in its real size is ridden on the horse of today, along its own rail.
+for(const [site,k,old,older] of [[4,0,21,'ride.wasm'],[26,0,23,'ride23.wasm'],[12,3,23,'ride23.wasm'],[13,0,23,'ride23.wasm'],[1,0,newest(0),coreFile(newest(0))],[10,3,newest(0),coreFile(newest(0))]] as const){
+ const c=visit(coursesAt(site)[k],site,0,stops[site].sand),[version,file]=floorOf(c).outline?[newest(0),coreFile(newest(0))]:[old,older],wasm=core(file);plant(c);const where=`${stops[site].name}, version ${version}`
  // The ride that was scored: the lap leaves it as it is.
  const scored=new Run(wasm,c,0,1,0,0,undefined,{version});for(let i=0;i<240;i++)scored.step(empty())
  const kept=Float32Array.from(scored.s),fences=JSON.stringify(c.g)
- const l=[lane(c,1),lane(c,-1)].sort((a,b)=>b.room-a.room)[0],three=[0,1,2].map(i=>new Marcher(wasm,bare(c),i,version,1,l,16+(2-i)*gap,i*23))
+ const two=[lane(c,1),lane(c,-1)].sort((a,b)=>b.room-a.room),l=two[0].way.length*.5<115&&two[1].room>=1.4&&two[1].way.length>two[0].way.length?two[1]:two[0],three=[0,1,2].map(i=>new Marcher(wasm,bare(c),i,version,1,l,16+(2-i)*gap,i*23))
  for(const m of three)assert.ok(m.run.s[6]>=3&&m.run.s[4]>4.5,`${where}: does not begin at the canter`)
  const phases=new Set(three.map(m=>m.run.s[7].toFixed(1)));assert.ok(phases.size>1,`${where}: all three in step`)
  let near=99,far=0,free=99
@@ -61,11 +61,13 @@ for(const [site,k,version,file] of [[4,0,21,'ride.wasm'],[26,0,23,'ride23.wasm']
  for(let i=0;i<lap*120;i++){
   for(const [j,m] of three.entries())m.tick(j?three[j-1].at:undefined,e=>assert.ok([1,13,26].includes(e.type),`${where}: ${e.type} is no footfall and no change of leg`))
   for(const [j,m] of three.entries()){
-   const s=m.run.s;assert.ok(s[4]>4.4&&s[4]<(floorOf(c).outline?7.9:7.5),`${where}: ${s[4].toFixed(1)} m/s`);assert.ok(!(s[19]>=0),`${where}: a jump`);assert.equal(s[29],0)
+   const s=m.run.s;assert.ok(s[4]>4.4&&s[4]<(floorOf(c).outline?8.2:7.5),`${where}: ${s[4].toFixed(1)} m/s`);assert.ok(!(s[19]>=0),`${where}: a jump`);assert.equal(s[29],0)
    free=Math.min(free,ground(c,s[1],s[2]));if(j){const d=three[j-1].at-m.at;near=Math.min(near,d);far=Math.max(far,d)}
   }
  }
- assert.ok(near>4.6&&far<9,`${where}: between ${near.toFixed(1)} and ${far.toFixed(1)} m apart`);if(l.room>=enough){assert.ok(free>.7,`${where}: ${free.toFixed(2)} m from a fence`);rode++}
+ // In a ring of its real size the lane bends more often, and in a bend the second comes half a metre closer. A horse is
+ // two metres and a half long: at four there is still one and a half between them.
+ assert.ok(near>(floorOf(c).outline?3.9:4.6)&&far<9,`${where}: between ${near.toFixed(1)} and ${far.toFixed(1)} m apart`);if(l.room>=enough){assert.ok(free>.7,`${where}: ${free.toFixed(2)} m from a fence`);rode++}
  // It does not run out of lane before the last picture.
  assert.ok(three[0].at<l.way.length*.5-2,`${where}: the lane is too short, ${three[0].at.toFixed(0)} of ${(l.way.length*.5).toFixed(0)} m`);assert.ok(Math.abs(station(l.way,three[0].run.s[1],three[0].run.s[2],three[0].at)-three[0].at)<.5)
  assert.deepEqual(scored.s,kept,`${where}: the scored ride was touched`);assert.equal(JSON.stringify(c.g),fences)

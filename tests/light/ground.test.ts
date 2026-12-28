@@ -25,7 +25,8 @@ for(const [site,s] of stops.entries()){
  const c=visit(tracks[0],site,0,s.sand),k=s.scene==='hall'||s.scene==='crescent'?undefined:cloudsOf(c);if(!k)continue
  const lit=(t:number,x:number,z:number)=>(cloudShade(k,t,x,z)-1+k.depth)/k.depth,way=wayOf(c);let split=0
  for(let t=0;t<=80;t+=5){let n=0;for(let x=-42;x<=42;x+=12)for(let z=-56;z<=56;z+=14)n+=lit(t,x,z)/72;if(n>.2&&n<.8)split++}
- assert.ok(split>=7,`${s.city}: the ring is half in the sun at ${split} of 17 moments`)
+ // With small clouds a long way apart, as over Rome, Chantilly and La Baule in the photographs, the ring may lie in the sun all the time.
+ if(k.cover>=.2)assert.ok(split>=7,`${s.city}: the ring is half in the sun at ${split} of 17 moments`)
  assert.ok(lit(0,way[0][1],way[0][2])>.7,s.city+' begins in the shade of a cloud')
  assert.ok(Number.isFinite(shows(k,way)))
 }

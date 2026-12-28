@@ -19,3 +19,7 @@ Pictures: 378 (`real/barcelona/sources.tsv`), the aerial picture of the Institut
 
 - In some pictures the horses come in on the middle of the left side. Our simulation has the gate on the near end, so it is under the screen.
 - The canopies are those of 2024. In 2025 the same side is only seen from behind the riders.
+
+## Light
+
+- By day a deep October blue, 87, 111, 155 in the middle of 20 photos. The Nations Cup final is ridden after dark under four masts of 22 m, and the planes behind the hedge stand in their light up to the crown.

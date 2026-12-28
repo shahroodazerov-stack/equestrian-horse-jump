@@ -10,6 +10,7 @@ import {stops} from '../../../content/circuit'
 import type {Floor} from '../../../content/small'
 import type {Bay,Patron} from '../../terrace'
 import type {Show} from './rig'
+import type {Flown} from './flag-cloth'
 import type {hallScreen} from './screen'
 export type Stage={
  sc:T.Scene,
@@ -21,7 +22,9 @@ export type Stage={
  night:boolean,evening:boolean,sun:T.Vector3,
  // Who stands or sits anywhere, the shells of single seats [x, y, z, 1, 1, 1, colour, turn], and
  // blocks of the public that wave flags. All in metres of the world.
- guests:Patron[],chairs:number[][],bays:Bay[]
+ guests:Patron[],chairs:number[][],bays:Bay[],
+ // Flags on their poles, in metres of the world: web/venue/real.ts puts the cloth of all of them up and lets the wind at it.
+ flown:Flown[]
 }
 // A screen: middle, which way it faces (0 looks to +z) and its size. The first shows the class, the others the same.
 export type Wall={x:number,y:number,z:number,yaw:number,w:number,h:number}

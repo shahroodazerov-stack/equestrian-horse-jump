@@ -103,7 +103,7 @@ function piecesOf(s:Scan):Record<Wear,Piece>{
  // The cap: the same shape as on the heads of the public.
  {const rings=[0,.14,.27,.34,.42,.55,.60,line,.67,.78,.90,1],n=22,g=new T.BufferGeometry(),p:number[]=[],uv:number[]=[],index:number[]=[]
   rings.forEach((t,i)=>{for(let j=0;j<=n;j++){const q=j/n*2*PI,[x,y,z]=hatAt('cap',t,q);p.push(fx+x*size,fy+y*size,fz+z*size);uv.push(t,cos(q));if(i&&j<n){const a=(i-1)*(n+1)+j,b=a+1,c=a+n+1;index.push(a,b,c,b,c+1,c)}}})
-  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);/* The crown is one point, and a corner without a face has no side of its own. */g.computeVertexNormals();for(let j=0;j<=n;j++)g.attributes.normal.setXYZ(j,0,1,0);add(out.cap,g,B.head,(_,u)=>[0xffffff,u.x>line?second:first])
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);/* The crown is one point, and a corner without a face has no side of its own. */g.computeVertexNormals();for(let j=0;j<=n;j++)g.attributes.normal.setXYZ(j,0,1,0);add(out.cap,g,B.head,(_,u)=>[0xffffff,u.x>line&&u.y>.38?second:first])
   const knob=new T.SphereGeometry(.007,8,5,0,2*PI,0,PI/2);knob.scale(1,.6,1);knob.translate(fx+hatAt('cap',0,0)[0]*size,fy+hatAt('cap',0,0)[1]*size-.001,fz);add(out.cap,knob,B.head,0xffffff,second)}
  // Dark glasses. They follow the brow, a finger before the eyes.
  {const [ex,y,ez,apart]=s.eyes,rim=0x16171a,bow=(c:number)=>ex+.013-.055*(c/.060)**2*.45
@@ -184,12 +184,12 @@ function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:num
  g.setAttribute('position',one(position,4,3,true));g.setAttribute('normal',one(slope,4,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2,true));g.setAttribute('limb',new T.BufferAttribute(limb,4));g.setAttribute('pull',new T.BufferAttribute(pull,4,true));g.setAttribute('tone',new T.BufferAttribute(tone,4,true));g.setIndex(new T.BufferAttribute(new Uint32Array(index),1))
  g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.85,side:T.DoubleSide}),means=team.map(s=>s.light.map(l=>{const y=(l+16)/116;return max(.012,l>8?y**3:l/903.3)}))
- const layers=scans.reduce((n,s)=>n+ +(s.book===book),0),mean=Array.from({length:layers},()=>new T.Vector3(.2,.2,.2)),brims=Array.from({length:layers},()=>new T.Vector4());team.forEach((s,i)=>{mean[s.layer].fromArray(means[i]);brims[s.layer].set(s.joints[15],s.joints[16],s.nod,s.crown[1]+.0835*s.crown[3])})
+ const layers=scans.reduce((n,s)=>n+ +(s.book===book),0),mean=Array.from({length:layers},()=>new T.Vector4(.2,.2,.2,-1)),brims=Array.from({length:layers},()=>new T.Vector4());team.forEach((s,i)=>{let sole=0;for(let k=1;k<s.position.length;k+=4)sole=min(sole,s.position[k]);mean[s.layer].set(means[i][0],means[i][1],means[i][2],sole/unit);brims[s.layer].set(s.joints[15],s.joints[16],s.nod,s.crown[1]+.0835*s.crown[3])})
  m.onBeforeCompile=s=>{
   vertex(s,stage);Object.assign(s.uniforms,live,{tiles:{value:tiles},worn:{value:worn},mean:{value:mean},brim:{value:brims}})
   s.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
- uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,worn;uniform float grain;uniform vec3 mean[${layers}];uniform vec4 brim[${layers}];
+ uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,worn;uniform float grain;uniform vec4 mean[${layers}];uniform vec4 brim[${layers}];
  varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_;
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
 ${crowdLight}
@@ -205,8 +205,12 @@ ${crowdLight}
    // Another colour of the same cloth. The folds and the wear of the picture stay, a dark cloth shows them less.
    c_=mix(c_,SLOT(53).rgb*clamp(l/mean[me].x,.15,2.4),cloth.r*top_);c_=mix(c_,own.rgb*clamp(l/mean[me].y,.15,2.4),cloth.g*low_);
    // And another colour of hair, for whoever has a double farther along the row.
-   vec4 mane=SLOT(65);c_=mix(c_,mane.rgb*clamp(l/mean[me].z,.25,2.6),cloth.b*mane.a);
-   float covered=max(cloth.r,max(cloth.g,cloth.b));skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));gloss_=(1.-covered)*.35;
+   // The sheets have a white seam where a strand ends, and no hair is three times as light as the rest of the head.
+   vec4 mane=SLOT(65);float lock_=l/mean[me].z;c_=mix(c_*mix(1.,min(1.,1.7/max(lock_,.01)),cloth.b),mane.rgb*clamp(lock_,.45,1.7),cloth.b*mane.a);
+   float covered=max(cloth.r,max(cloth.g,cloth.b));
+   skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));gloss_=max((1.-covered)*.35,cloth.b*.9);
+   // Nobody has white shoes who has stood in a ring for a day: the sand sits in them, most of it along the sole.
+   c_*=mix(vec3(1.),vec3(.66,.59,.50),(1.-covered)*(1.-smoothstep(.02,.125,rest_.y-mean[me].w)));
   }else if(code<1.5)c_=tone_.rgb*tone_.rgb;
   else if(code<2.5){c_=tone_.rgb*tone_.rgb;gloss_=1.;}
   else c_=code<3.5?SLOT(66).rgb:SLOT(67).rgb;

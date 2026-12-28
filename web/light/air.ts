@@ -38,7 +38,7 @@ export function houseLights(){
  // before the haze, because town, wood and fields have a haze of their own (estate.ts).
  T.ShaderChunk.tonemapping_fragment+=`
  #if defined(USE_FOG)&&defined(FOG_EXP2)&&(defined(STANDARD)||defined(LAMBERT)||defined(PHONG))
-  if(fogDensity>7.5){
+  if(fogDensity>9.5){
    vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);float out_=length(max(abs(at.xz)-vec2(43.5,58.5),0.));
    gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(1.,.82,smoothstep(6.,24.,at.y)*smoothstep(0.,7.,out_))*mix(1.,.20,smoothstep(-3.,30.,out_));
   }
@@ -46,9 +46,9 @@ export function houseLights(){
  const chunk=T.ShaderChunk.fog_fragment,start='#ifdef USE_FOG'
  if(!chunk.includes(start)||!chunk.includes(line))throw Error('Unexpected fog shader')
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
-  if(fogDensity>.5){float thin=fract(fogDensity)*vFogDepth;fogFactor=1.-exp(-thin*thin);}`).replace(start,`#ifdef USE_FOG
+  if(fogDensity>.5){float thin=fract(fogDensity);if(thin>.5)thin-=.7;thin*=vFogDepth;fogFactor=1.-exp(-thin*thin);}`).replace(start,`#ifdef USE_FOG
   #if defined(FOG_EXP2)&&(defined(STANDARD)||defined(LAMBERT)||defined(PHONG))
-  if(fogDensity>.5&&fogDensity<7.5){
+  if(fogDensity>.5&&fogDensity<9.5){
    vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);
    float out_=length(max(abs(at.xz)-vec2(43.5,58.5),0.)),up=smoothstep(5.,12.,at.y);
    // Geneva, a final in the dark, in a ring of fifty by ninety metres. The lamps of the bridges are aimed at the fences, and the pools
@@ -63,10 +63,19 @@ export function houseLights(){
     vec3 house=mix(vec3(.120,.140,.195)+vec3(1.02,.86,.66)*exp(-out_/4.4),vec3(.085,.10,.14),up);
     gl_FragColor.rgb*=mix(vec3(pool),house,max(smoothstep(0.,5.,out_),up*.9));
    }
-   // Port Hercule at the blue hour. The lamps hang eleven metres up on truss and look down on the sand: the first rows and the
-   // guests under the canvas have their light, the roofs above them, the boats and the town have only what is left of the sky.
-   else if(fogDensity>7.5){
+   // Port Hercule at dusk. The lamps hang eleven metres up on truss and look down on the sand: the first rows and the
+   // guests under the canvas have their light, the roofs above them, the boats and the town have what is left of the sky.
+   else if(fogDensity>8.5){
     out_=length(max(abs(at.xz-vec2(2.,22.))-vec2(24.,41.),0.));float gone=max(smoothstep(7.,30.,out_),smoothstep(6.6,9.2,at.y)*smoothstep(-6.,4.,out_));
+    gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(1.),vec3(.95),gone);
+    // The gardens between the houses have no lamp and stand before a dark mountain. UMBRELLA is only defined for trees.
+    #ifdef UMBRELLA
+    gl_FragColor.rgb*=mix(vec3(1.),vec3(.50,.52,.46),smoothstep(95.,190.,out_));
+    #endif
+   }
+   // Barcelona at nine in the evening. Masts of twenty-two metres: the trees behind the hedge stand in their light up to the crown.
+   else if(fogDensity>7.5){
+    float gone=max(smoothstep(14.,70.,out_),.7*smoothstep(13.,24.,at.y)*smoothstep(-6.,4.,out_));
     gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(1.),vec3(.085,.150,.235),gone);
    }
    // A ring with its own masts (floods.ts). Their beams end by themselves, and white canvas a few metres behind the rail

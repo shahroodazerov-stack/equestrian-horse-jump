@@ -441,6 +441,13 @@ export const designs:Record<number,Design[]>={5:[
   [up(2,6)],
   [ox(3,1.04,3)]]},
  // Grass and room: the only one with a gallop, six strides on a line, before it asks for a turn.
+ // In the ring as it is, and below it the one from before that.
+ {id:'dash301',question:'Gallop the long line, then sit up. There is a way inside to 2 and one to the last.',name:'Soers dash',mode:3,lines:[
+  [ox(12,.95,1)],
+  [up(6,2),ox(5,1,5,{strides:6})],
+  [up(3,4)],
+  [up(6,0)],
+  [ox(3,1.04,3)]]},
  {id:'dash101',question:'Gallop the long line, then sit up. There is a way inside to 5 and one to the last.',name:'Soers dash',mode:3,lines:[
   [ox(12,.95,1)],
   [up(6,2),ox(5,1,5,{strides:6})],
@@ -498,6 +505,12 @@ export const designs:Record<number,Design[]>={5:[
   [up(11,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
   [up(4,3)],[ox(4,1.04,4,{bend:6})],
   [up(3,1)]]},
+ // In the ring as it is, and below it the one from before that.
+ {id:'dash302',question:'Six strides from 1 to 2, or five at a gallop. Then inside to 4. The widest turn is the one to the last, and most of the time is lost there.',name:'Prairie dash',mode:3,lines:[
+  [up(12,1),ox(8,.95,5,{strides:6})],
+  [ox(6,1,3)],
+  [up(3,4),up(3,2,{strides:5})],
+  [ox(4,1.04,0)]]},
  {id:'dash102',question:'Six strides from 1 to 2, or five at a gallop. Then inside to 4. The widest turn is the one to the last, and most of the time is lost there.',name:'Prairie dash',mode:3,lines:[
   [up(12,1),ox(8,.95,5,{strides:6})],
   [ox(6,1,3)],

@@ -6,6 +6,10 @@ import {backlot} from '../rig-canvas'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {floorAt,inside,roomAt,standing} from '../../content/small'
 import {loadSkies} from '../../web/sky-atlas'
+import {readFileSync} from 'node:fs'
+import {Core,type Things} from '../../web/ride/core'
+import {roundThings} from '../../web/ride/round-things'
+const riding=new WebAssembly.Module(readFileSync(new URL('../../public/ride34.wasm',import.meta.url)))
 await Promise.all([backlot(),loadSkies()])
 const {venue}=await import('../../web/venue'),{Print}=await import('../../web/arena/parts')
 // The six great rings on grass. The others have tests of their own.
@@ -25,6 +29,9 @@ let n=0
 for(const site of stops.keys()){
  if(!stops[site].real||!floorAt(site).outline||!only.includes(site))continue
  const f=floorAt(site),at=stops[site].name,sc=new T.Scene();venue(sc,visit(coursesAt(site)[0],site,0,stops[site].sand),true,false);sc.updateMatrixWorld(true)
+ // A ride begins with all of it in the ring.
+ const stood=(sc.userData.ringThings?.things??[] as {x:number,z:number,r:number}[]).filter((t:{r:number})=>t.r>.05).map((t:{x:number,z:number,r:number})=>[t.x,-t.z,t.r] as Things[number])
+ new Core(riding,coursesAt(site)[0],{things:roundThings(stood)});for(const t of stood)for(let i=0;i<12;i++){const a=i*Math.PI/6,x=t[0]+(t[2]*.95)*Math.cos(a),v=t[1]+(t[2]*.95)*Math.sin(a);assert.ok(roundThings([t]).some(q=>Math.hypot(q[0]-x,q[1]-v)<=q[2]),at+': a hole in what stands there')}
  // Everything that is a metre high and more keeps off the lawn, two metres inside the rail.
  const wrong=new Map<string,[number,number]>(),things=(sc.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[];let triangles=0
  sc.traverse(o=>{

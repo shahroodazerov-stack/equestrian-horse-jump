@@ -3,8 +3,9 @@
 // stood since 2023, when the whole lawn became the ring. The riders come in between the screen and the box of the
 // judges, as they did until 2022; today they use a gap on the long side, where our rides cannot start.
 // Measures and sources: arenas/real/rome in the project files.
+import {floorAt} from '../../content/small'
 import * as T from 'three'
-import {flag,nations} from '../flags'
+import {nations} from '../flags'
 import {glazing} from '../glazing'
 import {group,rand} from '../mesh'
 import {hedgerow,type Hedge} from '../nature/hedge-face'
@@ -17,6 +18,8 @@ import type {Setting} from './places'
 import {Leaves} from './planters-leaves'
 import {ballPost,crossRail,ironRail,steps,sweep,walk} from './real/terrace'
 import {atWork} from './real/ring-crew'
+import {flagpoles} from './real/poles'
+import type {Flown} from './real/flag-cloth'
 import type {Built,Stage} from './real/stage'
 import {at,behind,box,ground,marks,outer,rise,seat,tier,top,trees,upper} from './rome-ground'
 import {clockHouse,raffaello} from './rome-houses'
@@ -40,18 +43,12 @@ function band(root:T.Object3D,rail:ReturnType<typeof walk>,from:number,to:number
  const m=new T.Mesh(geo,new T.MeshStandardMaterial({map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.35,roughness:.5}));m.name='Boards along the rail';m.receiveShadow=true;root.add(m)
 }
 // National flags on slim poles along the walk. The air of a warm afternoon hardly lifts them.
-function banners(b:Body,print:Print,r:()=>number,low:boolean){
- const pole=paint('steel',0xd9dad6);let i=0
- for(let s=24;s<marks.turn-6;s+=9.4){
-  const [x,z]=outer.at(s,-1.4),h=6.6,team=nations[(i*7+3)%nations.length],f=print.face('flag'+team,192,128,c=>{c.save();c.scale(192/60,128/40);flag(c,team);c.restore()}),n=low?3:7,turn=.4+.5*r(),dir:[number,number]=[cos(turn),sin(turn)];i++
-  b.pipe(pole,[[x,-.1,z],[x,h,z]],.045,low?4:7,.03,true)
-  // The cloth hangs from its upper corner in three or four folds.
-  const P=(u:number,v:number):P3=>{const fall=.55*u*u+.18*u,w=.16*sin(u*7+i)*u;return [x+dir[0]*(.05+.95*u*(1-.25*(1-v)))-dir[1]*w,h-.1-(1-v)*1.05-fall,z+dir[1]*(.05+.95*u*(1-.25*(1-v)))+dir[0]*w]}
-  for(let k=0;k<n;k++){const a=k/n,c=(k+1)/n;print.quad(P(a,0),P(c,0),P(c,1),P(a,1),f,[a,c]);print.quad(P(c,0),P(a,0),P(a,1),P(c,1),f,[c,a])}
- }
+function banners(b:Body,r:()=>number,low:boolean,flown:Flown[]){
+ const at:P3[]=[];for(let s=24;s<marks.turn-6;s+=9.4){const [x,z]=outer.at(s,-1.4);at.push([x,0,z])}
+ flagpoles(b,undefined,at,{low,r,h:6.6,w:1.6,foot:.1,turn:.65,force:.42,flown,teams:at.map((_,i)=>nations[(i*7+3)%nations.length])})
 }
 function* whole(stage:Stage):Generator<undefined,Built,undefined>{
- const {sc,root,site,floor:ring,low,guests}=stage;live(site,low)
+ const {sc,root,site,low,guests}=stage,ring=floorAt(site);live(site,low)
  const r=rand(4201),b=new Body(),l=new Leaves(low,41,low?.3:.62),print=new Print(1024,1024),glass=group(root),rooms=group(root),rail=walk(ring.outline!,true),L=rail.length,gateFrom=L-8-2.4,gateTo=L-8+2.6
  const person=(x:number,y:number,z:number,sit:boolean,yaw:number,role?:Role)=>{guests.push({x,y,z,yaw,size:.93+.13*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.16-.28*r(),row:0,seated:sit,...(role?{role}:{})})}
  const kit:Kit={b,l,glass,low,r,person},work:Work={b,glass,rooms,print,low,r,open:()=>1,seats:[],person:()=>{}}
@@ -111,7 +108,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  // Cabins of the cameras and of the timekeepers on the walk behind the hedge.
  for(const [s,t,w] of [[52,-39.8,2.6],[52,39.6,2.6],[2,40.6,2.2]]){const [x,z]=at(s,t),q=outer.near(x,z).s;cabin(new Face(b,x,rise(x,z),z,outer.way(q).yaw+PI),w,2,2.5,low)}
  yield
- banners(b,print,r,low)
+ banners(b,r,low,stage.flown)
  // Loudspeakers and small floods on poles, benches of the park, bins, boxes for cables, an umbrella here and there.
  const dark=paint('steel',0x2b3033);for(const [s,t] of [[-52,-46],[4,-47],[58,-46],[97,-12],[92,24],[40,53.6],[-30,54],[-88,40]]){const p=Q(s,t),h=5.6;b.pipe(dark,[[p.x,p.y,p.z],[p.x,p.y+h,p.z]],.05,low?4:7,.04);for(const e of [-1,1]){b.slab(dark,p.x+e*.28,p.y+h-.3,p.z,.34,.62,.3);b.slab(paint('steel',0xb9bdbd),p.x+e*.34,p.y+h+.2,p.z+.1,.42,.3,.12)}}
  for(let i=0;i<(low?5:14);i++){const s=8+i*8.6+3*r(),[x,z]=outer.at(s,-2.0-.6*r()),f=new Face(b,x,rise(x,z),z,outer.way(s).yaw+PI);if(i%3===1)b.turn(paint('steel',0x2f4a3a),x,z,[[.26,f.y],[.28,f.y+.85],[.22,f.y+.9]],low?6:10);else{f.box(stone(),-1.0,1.0,.38,.46,-.24,.24);for(const u of [-.7,.7])f.box(stone(),u-.12,u+.12,-.05,.38,-.18,.18)}}

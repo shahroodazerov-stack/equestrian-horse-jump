@@ -52,8 +52,9 @@ const jumping=(paper:string,ink:string)=>(g:CanvasRenderingContext2D,W:number,H:
  g.beginPath();for(let i=0;i<=n;i++){const [a,b]=leap[i%n],[c,d]=leap[(i+1)%n];if(i)g.quadraticCurveTo(x+a*k,y+b*k,x+(a+c)*k/2,y+(b+d)*k/2);else g.moveTo(x+(a+c)*k/2,y+(b+d)*k/2)}g.fill()}
 // A cloth on a pole, blown out to one side.
 function flying(k:Work,team:string,x:number,y0:number,z:number,h:number,wind:readonly [number,number],size=1.55,lean:readonly [number,number]=[0,0]){
- const top:P3=[x+lean[0]*h,y0+h,z+lean[1]*h],w=size;k.b.pipe(P.zinc(),[[x,y0,z],top],.028,k.low?4:6,.018)
- nation(k,team,[top[0]+wind[0]*(w/2+.03),top[1]-.06,top[2]+wind[1]*(w/2+.03)],wind,{upright:false,w,h:w*.62,wind:.20+.12*lot([x,y0,z],2),pole:false})
+ const top:P3=[x+lean[0]*h,y0+h,z+lean[1]*h],thick=h>7?.05:.03;k.b.pipe(P.zinc(),[[x,y0,z],top],thick,k.low?4:6,thick*.64)
+ if(!k.low)k.b.turn(P.zinc(),top[0],top[2],[[0,top[1]-.02],[thick*1.4,top[1]],[thick*1.4,top[1]+.04],[0,top[1]+.06]],7)
+ k.fly?.({at:[top[0]+wind[0]*thick,top[1]-.06,top[2]+wind[1]*thick],w:size,h:size*.62,team,dir:atan2(wind[1],wind[0]),force:.66+.12*lot([x,y0,z],2)})
 }
 // Half-timbering between two heights: pale stone, dark beams, a cross where the plan has one.
 function timbered(f:Face,u0:number,u1:number,v0:number,v1:number,o:{posts:number,cross?:readonly number[],o?:number}){
@@ -134,7 +135,7 @@ function clock(s:Stage,screens:NonNullable<Built['screens']>){
  // The box: white boards between dark beams, on the front the board with the name of the ring and the screen.
  const sides:[Face,number][]=[[f.turned(0,0,d,0),w],[f.turned(w,0,0,PI/2),d],[f.turned(0,0,-d,PI),w],[f.turned(-w,0,0,-PI/2),d]]
  sides.forEach(([g,h],i)=>{g.sheet(W,-h,y0,h,y1);if(i){const n=i===2?4:5;for(let j=0;j<=n;j++)g.box(B,-h+2*h*j/n-.1,-h+2*h*j/n+.1,y0,y1,0,.07,'kb');for(const v of [y0,y1-.22,(y0+y1)/2])g.box(B,-h,h,v,v+.22,0,.08,'k');for(const j of [0,n-1])for(const q of [0,1]){const u0=-h+2*h*j/n,u1=u0+2*h/n,m=(y0+y1)/2;b.bar(B,g.at(j?u1:u0,q?m:y0,.03),g.at(j?u0:u1,q?y1:m,.03),.05,.18,false)}}})
- {const g=sides[0][0],m=paint('steel',0x26343c);g.box(m,-w+.1,w-.1,y0+.05,y1-.05,.02,.34,'k');const t=print.face('ring-name',900,300,(c,W,H)=>{c.fillStyle='#26343c';c.fillRect(0,0,W,H);western('SPRUCE MEADOWS','#26343c','#eceee9',.8)(c,W,H*.52);c.fillStyle='#eceee9';c.font=`700 ${H*.30}px "Barlow",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('INTERNATIONAL RING',W/2,H*.72)});print.board(0,y1-1.35,d+.36,2*w-1.1,2.25,t)
+ {const g=sides[0][0],m=paint('steel',0x26343c);g.box(m,-w+.1,w-.1,y0+.05,y1-.05,.02,.34,'k');const t=print.face('ring-name',900,300,(c,W,H)=>{c.fillStyle='#26343c';c.fillRect(0,0,W,H);western('SPRUCE MEADOWS','#26343c','#eceee9',.8)(c,W,H*.52);c.fillStyle='#eceee9';c.textAlign='center';c.textBaseline='middle';let z=H*.30;do{z-=2;c.font=`700 ${z}px "Barlow",sans-serif`}while(c.measureText('INTERNATIONAL RING').width>W*.86);c.fillText('INTERNATIONAL RING',W/2,H*.72)});print.board(0,y1-1.35,d+.36,2*w-1.1,2.25,t)
   g.box(m,-w+.45,w-.45,y0+.35,y1-2.55,.34,.46,'k');const c=cos(.05),v=sin(.05),z=d+.52;screens.push({x:-4.6+v*z,y:(y0+.35+y1-2.55)/2,z:-115.2+c*z,yaw:.05,w:2*w-1.5,h:y1-y0-3.25})
   for(const e of [-1,1]){b.slab(paint('steel',0x1b2022),e*(w-.12),y0+.75,d+.42,.3,.8,.26);k.glass&&lamp(k.glass,e*(w-.12),y0+.56,d+.56,.16,.16,.03)}}
  // The roof in two steps with the clock between them.
@@ -369,11 +370,11 @@ const survey:Floor=shape(-22.5,[[-27,60],[-48,45],[-55.4,-17.9],[-57,-21.1],[-46
 const across=-49.6
 export function* build(world:Stage):Generator<undefined,Built,undefined>{
  // The same stage in the frame of the survey: its own group, half a turn round, and lists of its own.
- const root=new T.Group(),mine:Stage={...world,root,guests:[],chairs:[],bays:[],floor:survey,c:{...world.c,route:world.c.route.map(([x,v])=>[-x,-across-v])}};root.rotation.y=PI;root.position.z=across;world.root.add(root);root.updateMatrixWorld(true)
+ const root=new T.Group(),mine:Stage={...world,root,guests:[],chairs:[],bays:[],flown:[],floor:survey,c:{...world.c,route:world.c.route.map(([x,v])=>[-x,-across-v])}};root.rotation.y=PI;root.position.z=across;world.root.add(root);root.updateMatrixWorld(true)
  const {screens,things}=yield* raise(mine),over=<Q extends {x:number,z:number}>(q:Q):Q=>({...q,x:-q.x,z:across-q.z}),turned=<Q extends {x:number,z:number,yaw:number}>(q:Q):Q=>({...over(q),yaw:q.yaw+PI})
  // What was put up goes over into the ring, and nothing of the turn is left behind.
  for(const o of [...root.children]){o.applyMatrix4(root.matrix);world.root.add(o)}world.root.remove(root)
- for(const g of mine.guests)world.guests.push(turned(g));for(const q of mine.chairs)world.chairs.push([-q[0],q[1],across-q[2],...q.slice(3,7),q[7]+PI]);for(const q of mine.bays)world.bays.push({...over(q),people:q.people.map(turned)})
+ for(const g of mine.guests)world.guests.push(turned(g));for(const q of mine.chairs)world.chairs.push([-q[0],q[1],across-q[2],...q.slice(3,7),q[7]+PI]);for(const f of mine.flown)world.flown.push({...f,at:[-f.at[0],f.at[1],across-f.at[2]],dir:f.dir+PI});for(const q of mine.bays)world.bays.push({...over(q),people:q.people.map(turned)})
  const all=things.map(over);all.push(...atWork(world,all));return {screens:screens.map(turned),things:all}
 }
 function* raise(s:Stage):Generator<undefined,{screens:NonNullable<Built['screens']>,things:NonNullable<Built['things']>},undefined>{

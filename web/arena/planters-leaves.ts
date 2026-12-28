@@ -38,11 +38,14 @@ export const air={value:new T.Vector4(0,.5,1,0)}
 // How a bed takes the light of day: what leaves have in the shade, what comes through them from behind, what petals have in the
 // shade. Measured beside photographs of beds against the sun and with it. In a hall all three are one. web/light/feature.ts sets them.
 export const bed={value:new T.Vector3(1,1,1)}
+// What lamps do to the colour of a leaf, petals left out (`leaf` in web/light/floods.ts). On photographs of a night class green is dark and
+// a little blue, for the lens is set for white sand.
+export const lamplit={value:new T.Vector3(1,1,1)}
 const {sin,cos,PI,sqrt,max,min,round,atan2}=Math
 function leafage(low:boolean){
  const m=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.7,vertexColors:true,map:sheet});if(!sheet.name)early.add(m)
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{air,bed,...stirred})
+  Object.assign(s.uniforms,{air,bed,lamplit,...stirred})
   s.vertexShader='attribute vec4 leaf;uniform vec4 air,landed,passing;varying vec4 vLeaf;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    {
     // Stems bend from the foot. A horse drags its air along.
@@ -60,7 +63,7 @@ function leafage(low:boolean){
     #endif
     transformed+=push_;
    }`)
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vLeaf;uniform vec3 bed;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vLeaf;uniform vec3 bed,lamplit;')
    .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    // A leaf has no lacquer: little of the sky lies on it, even where one looks along it.
    if(vLeaf.z<.5){material.specularF90=.26;material.specularColor*=.7;}else{material.specularF90=.5;}`)
@@ -74,10 +77,12 @@ function leafage(low:boolean){
    #undef RE_Direct
    #define RE_Direct RE_Greens`)
    // Sunlight comes through a twig yellower than it went in, less so deep in the crown.
-   .replace('r.directDiffuse+=max(0.,.15-dot(n,l.direction))*.55*l.color*','r.directDiffuse+=max(0.,.15-dot(n,l.direction))*(vMapUv.y<.6?.72*vLeaf.x:mix(.55,1.05,vLeaf.z))*(1.-saturate(vLeaf.w*3.4))*mix(bed.y,1.,vLeaf.z*.5)*l.color*').replace('vec3(1.05,1.18,.72)','(vMapUv.y<.6?vec3(1.12,1.22,.55):vec3(1.05,1.18,.72))')
+   .replace('r.directDiffuse+=max(0.,.15-dot(n,l.direction))*.55*l.color*','r.directDiffuse+=max(0.,.15-dot(n,l.direction))*(vMapUv.y<.6?.72*vLeaf.x:mix(.55,1.05,vLeaf.z))*(1.-saturate(vLeaf.w*3.4))*mix(bed.y,1.,vLeaf.z*.5)*l.color*').replace('vec3(1.05,1.18,.72)','(vMapUv.y<.6?vec3(1.20,1.18,.55):vec3(1.10,1.14,.72))')
    .replace('#include <map_fragment>',`
-    vec4 c=texture2D(map,vMapUv);
-    vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y)));
+    // Needles are the finest thing on the sheet: a few metres away they would close to scales, so they are taken from sharper pictures.
+    float needles_=step(vMapUv.x,.5)*step(.3,vMapUv.y)*step(vMapUv.y,.4);
+    vec4 c=texture2D(map,vMapUv,-1.4*needles_);
+    vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y))-1.4*needles_);
     // Twigs lie in the lower part, and under them, half as large, the way each leaf looks.
     bool twig=vMapUv.y<.6&&vMapUv.y>.2;
     // The Boston fern is drawn as wide as its cell is, eight times too wide for its length: only the length says how small it is.
@@ -90,8 +95,13 @@ function leafage(low:boolean){
     if((solid-.42)/max(fwidth(solid),.1)+.5<.25+.5*dither)discard;
     // Petals are grey on the sheet: only what has no colour takes the dye.
     float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),petal=vLeaf.z*mix(1.-smoothstep(.22,.42,(hi-lo)/max(hi,.02)),1.,clamp((level-1.8)/2.6,0.,1.));
-    c.rgb=mix(c.rgb*(twig?1.45:1.3)*mix(vColor.rgb,vec3(1.),vLeaf.z),vColor.rgb*pow(hi,1.05)*1.04,petal);
-    diffuseColor.rgb=c.rgb;`)
+    // A white head is light down into its gaps, for each petal lights the next. A red one drinks that light, and between its florets it is nearly black.
+    float dyed=max(vColor.r,max(vColor.g,vColor.b));dyed=clamp(1.-dot(vColor.rgb,vec3(.2126,.7152,.0722))/max(dyed,.02),0.,1.);dyed*=dyed;
+    c.rgb=mix(c.rgb*(twig?1.45:1.3)*mix(vColor.rgb,vec3(1.),vLeaf.z),vColor.rgb*pow(hi,mix(.74,2.3,dyed))*mix(1.,1.30,dyed),petal);
+    // No leaf beside a fence is as green as the sheet is. In photographs of Hamburg and Hickstead a laurel, a thuja and a fir have
+    // 80 to 94 parts of red to a hundred of green, ours had 60 to 70, and shone out of the lawn. What is olive already stays so.
+    c.g*=1.-.9*(1.-petal)*clamp(1.-c.r/max(c.g*.72,1e-4),0.,1.);
+    diffuseColor.rgb=c.rgb*mix(lamplit,vec3(1.),petal);`)
    .replace('#include <color_fragment>','')
    .replace('#include <normal_fragment_begin>',`vec3 normal=normalize(vNormal),nonPerturbedNormal=normal;
    ${low?'':`if(twig){
@@ -315,6 +325,13 @@ export class Leaves{
    const h=.92-1.05*(i+.4)/m+.10*(this.r()-.5),a=i*2.39996+this.r()*.8,c=sqrt(max(0,1-h*h)),q=r*(.90+.12*this.r());D.set(c*cos(a),c*sin(a),h).applyQuaternion(turn)
    const j=.34;this.face(ripe<.4||ripe<1&&this.r()<.6?'floretC':this.r()<.4?'floretB':'floretA',x+D.x*q,y+D.y*q,z+D.z*q,[D.x+j*(this.r()-.5),D.y+j*(this.r()-.5)+.06,D.z+j*(this.r()-.5)],r*(1.12+.30*this.r()),this.r()*6.3,{sway:.25,...o,bloom:true,ao:(o.ao??1)*min(1,.66+.30*(h+.2)+.12*this.r()),tint:tone(.90+.16*this.r()),n:[D.x*.8,D.y*.8+.22,D.z*.8]})
   }
+  this.casts=was
+ }
+ // A head of geraniums: a ball of small florets that closes below, so it is never a parasol, and a few of them stand out of its outline.
+ pelargonium(x:number,y:number,z:number,r:number,n:P3,o:Card={}){
+  this.knob('geraniums',x,y,z,r*.92,n,{...o,whole:true});if(this.low)return
+  const was=this.casts,l=Math.hypot(...n)||1,m=this.fine>.75?6:this.fine>.55?4:2;this.casts=false
+  for(let i=0;i<m;i++){const h=.75-1.15*(i+.5)/m,a=i*2.39996+this.r()*1.2,c=sqrt(1-h*h),d:P3=[n[0]/l*.35+c*cos(a),n[1]/l*.35+h,n[2]/l*.35+c*sin(a)],s=r*(.78+.14*this.r());this.face(this.r()<.5?'floretA':'floretB',x+d[0]*s,y+d[1]*s,z+d[2]*s,[d[0]+.5*(this.r()-.5),d[1]+.25,d[2]+.5*(this.r()-.5)],r*(.92+.4*this.r()),this.r()*6.3,{...o,bloom:true,ao:(o.ao??1)*(.72+.25*(h+.4)),n:[d[0]*.8,d[1]*.8+.2,d[2]*.8]})}
   this.casts=was
  }
  // Sprigs over a ball or a dome, faces outward, tips up. `from` is the lowest

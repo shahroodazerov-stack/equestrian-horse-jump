@@ -7,7 +7,7 @@ const plans=[
  [113,4.3,.22,.124],[45,5.5,.4,.091],[90,3.3,.34,.083],[-39,4,.18,.147]
 ]
 // Grounds whose pattern was read off a photograph: Campo Marte is cut in stripes of a mower and a half along its whole length.
-export const seen:Record<number,number[]>={22:[90,3.6,.5,.150]}
+export const seen:Record<number,number[]>={22:[90,3.6,.5,.115]}
 export function mowing(site:number){
  const [angle,width,offset,strength]=seen[site]??plans[like(site)]
  const x=Math.cos(angle*Math.PI/180),z=Math.sin(angle*Math.PI/180)

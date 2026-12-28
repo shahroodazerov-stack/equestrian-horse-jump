@@ -10,6 +10,7 @@ import {paint} from '../surfaces'
 import {handrail,curtain,type Mat} from './marquee'
 import type {Stage} from './stage'
 import {aside} from './yard'
+import {fly} from './flag-cloth'
 
 const {sin,cos,PI,hypot,max,min,round,floor,abs,ceil}=Math
 const alu=()=>paint('zinc',0xc6cacb),black=()=>paint('steel',0x15171a)
@@ -92,31 +93,9 @@ export function screenFrame(k:Work,o:{x:number,z:number,y?:number,yaw:number,w:n
 }
 // ---------------------------------------------------------------- flags
 export type Pole={x:number,z:number,y?:number,h:number,team:string,w?:number}
-// Flags on white poles in one wind. The cloth of all of them is one mesh, and the wind is worked out on the card.
+// Flags on white poles in one wind, see flag-cloth.ts.
 export function flags(s:Stage,k:Work,list:readonly Pole[],o:{wind?:number,force?:number,pole?:number,r?:number,own?:Record<string,(c:CanvasRenderingContext2D)=>void>}={}){
- const {low}=k,m=paint('steel',o.pole??0xe9e9e4),nx=low?5:9,ny=low?2:4,teams=[...new Set(list.map(p=>p.team))],cols=4,rows=ceil(teams.length/cols),cw=low?96:180,ch=cw*2/3
+ const {low}=k,m=paint('steel',o.pole??0xe9e9e4)
  for(const p of list){k.b.pipe(m,[[p.x,p.y??0,p.z],[p.x,(p.y??0)+p.h,p.z]],o.r??.045,low?4:7,.026);k.b.turn(paint('zinc',0xd8d8d2),p.x,p.z,[[0,(p.y??0)+p.h],[.06,(p.y??0)+p.h+.05],[0,(p.y??0)+p.h+.1]],5)}
- const e=document.createElement('canvas');e.width=cols*cw;e.height=rows*ch;const c=e.getContext('2d')!
- teams.forEach((t,i)=>{c.save();c.translate(i%cols*cw,floor(i/cols)*ch);c.scale(cw/60,ch/40);const own=o.own?.[t];if(own)own(c);else flag(c,t);c.restore()})
- const map=new T.CanvasTexture(e);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
- const P:number[]=[],U:number[]=[],W:number[]=[],I:number[]=[]
- list.forEach((p,i)=>{const t=teams.indexOf(p.team),cu=t%cols,cv=floor(t/cols),w=p.w??1.5,h=w*2/3,o0=P.length/3
-  for(let j=0;j<=ny;j++)for(let q=0;q<=nx;q++){P.push(p.x,(p.y??0)+p.h-.12-h*j/ny,p.z);U.push((cu+.012+.976*q/nx)/cols,1-(cv+.012+.976*j/ny)/rows);W.push(w*q/nx,j/ny*h,lot([p.x,p.z,i])*6.28,.75+.5*lot([i,p.x,p.z]))}
-  for(let j=0;j<ny;j++)for(let q=0;q<nx;q++){const a=o0+j*(nx+1)+q;I.push(a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2)}})
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('blow',new T.Float32BufferAttribute(W,4));g.setAttribute('normal',new T.Float32BufferAttribute(P.map((_,i)=>i%3===2?1:0),3));g.setIndex(I);g.computeBoundingSphere();g.boundingSphere!.radius+=2
- const time={value:0},dir={value:new T.Vector2(sin(o.wind??.6),cos(o.wind??.6))},force={value:o.force??.8},mat=new T.MeshStandardMaterial({map,roughness:.85,side:T.DoubleSide})
- mat.onBeforeCompile=h=>{Object.assign(h.uniforms,{flagTime:time,flagWay:dir,flagForce:force})
-  h.vertexShader=h.vertexShader.replace('#include <common>',`#include <common>
-   attribute vec4 blow;uniform float flagTime,flagForce;uniform vec2 flagWay;
-   // The cloth leaves the pole with the wind, droops where there is too little of it, and carries waves to its end.
-   vec3 flagAt(float a,float d,out vec3 n){float gust=flagForce*blow.w*(.82+.18*sin(flagTime*.7+blow.z*3.)),fall=(1.-min(1.,gust))*1.15;
-    float k=2.6,ph=a*k*2.-flagTime*5.2*gust+blow.z+d*1.1,amp=.10*smoothstep(0.,.7,a)*(.5+gust);
-    float w=amp*sin(ph)+.05*a*sin(ph*.43+2.),dw=amp*k*2.*cos(ph);
-    vec2 side=vec2(-flagWay.y,flagWay.x);n=normalize(vec3(side.x-flagWay.x*dw,.12*sin(ph*.5),side.y-flagWay.y*dw));
-    float run=a*cos(fall);return vec3(flagWay.x*run+side.x*w,-a*sin(fall)-.03*a*sin(ph*.5),flagWay.y*run+side.y*w);}`)
-   .replace('#include <beginnormal_vertex>','vec3 flagN,flagP=flagAt(blow.x,blow.y,flagN);vec3 objectNormal=flagN;')
-   .replace('#include <begin_vertex>','vec3 transformed=position+flagP;')}
- mat.customProgramCacheKey=()=>'pole flags'
- const mesh=new T.Mesh(g,mat);mesh.name='Flags of the nations';mesh.receiveShadow=true;mesh.castShadow=false;aside(s).add(mesh)
- return (t:number)=>{time.value=t}
+ return fly(aside(s),list.map(p=>({at:[p.x,(p.y??0)+p.h-.12,p.z] as P3,w:p.w??1.5,team:p.team,dir:PI/2-(o.wind??.6),force:o.force??.8})),{low,own:o.own})
 }

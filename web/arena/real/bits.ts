@@ -15,8 +15,9 @@ const {PI,atan2,cos,floor,hypot,max,round,sin}=Math
 export const glow=(s:Stage,k:Work,x:number,y:number,z:number,w:number,h:number,d:number)=>{s.night||s.evening?lamp(k.glass,x,y,z,w,h,d):k.b.slab(paint('fibre',0xdfe2df),x,y,z,w,h,d,'t')}
 // A cloth on a pole, blown out to one side.
 export function flying(k:Work,team:string,x:number,y0:number,z:number,h:number,wind:readonly [number,number],size=1.55,lean:readonly [number,number]=[0,0]){
- const top:P3=[x+lean[0]*h,y0+h,z+lean[1]*h],w=size;k.b.pipe(P.zinc(),[[x,y0,z],top],.028,k.low?4:6,.018)
- nation(k,team,[top[0]+wind[0]*(w/2+.03),top[1]-.06,top[2]+wind[1]*(w/2+.03)],wind,{upright:false,w,h:w*.62,wind:.20+.12*lot([x,y0,z],2),pole:false})
+ const top:P3=[x+lean[0]*h,y0+h,z+lean[1]*h],thick=h>7?.05:.03;k.b.pipe(P.zinc(),[[x,y0,z],top],thick,k.low?4:6,thick*.64)
+ if(!k.low)k.b.turn(P.zinc(),top[0],top[2],[[0,top[1]-.02],[thick*1.4,top[1]],[thick*1.4,top[1]+.04],[0,top[1]+.06]],7)
+ k.fly?.({at:[top[0]+wind[0]*thick,top[1]-.06,top[2]+wind[1]*thick],w:size,h:size*.62,team,dir:atan2(wind[1],wind[0]),force:.66+.12*lot([x,y0,z],2)})
 }
 // Rooms behind glass on any face: lounge() of the kit stands along x only.
 export function rooms(k:Work,f:Face,u0:number,u1:number,v:number,h:number,o:number,bay:number,frame:number,mullion=.09,pane=0x2c3a42){

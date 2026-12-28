@@ -31,7 +31,13 @@ export function lineOf(p:readonly Corner[],bare=false):Line{
  return {length,out,at(s,d=0){const i=where(s),t=(s-S[i])/(S[i+1]-S[i]||1),n=out(s);return [fine[i][0]+(fine[i+1][0]-fine[i][0])*t+n[0]*d,0,fine[i][1]+(fine[i+1][1]-fine[i][1])*t+n[1]*d]}}
 }
 // Where on the line a point comes nearest.
-export function nearest(l:Line,x:number,z:number){let best=1e9,at=0;for(let s=0;s<=l.length;s+=.5){const p=l.at(s),d=hypot(p[0]-x,p[2]-z);if(d<best){best=d;at=s}}return at}
+// A stand asks this for thousands of points, so the places along the line are worked out once.
+const places=new WeakMap<Line,Float64Array>()
+export function nearest(l:Line,x:number,z:number){
+ let p=places.get(l);if(!p){p=new Float64Array(2*(Math.floor(l.length*2)+1));for(let i=0;2*i<p.length;i++){const q=l.at(i/2);p[2*i]=q[0];p[2*i+1]=q[2]}places.set(l,p)}
+ let best=1e18,at=0;for(let i=0;i<p.length;i+=2){const a=p[i]-x,b=p[i+1]-z,d=a*a+b*b;if(d<best){best=d;at=i/4}}
+ return at
+}
 const up=(p:P3,y:number):P3=>[p[0],y,p[2]]
 export const yawAt=(l:Line,s:number)=>{const [x,z]=l.out(s);return atan2(-x,-z)}
 export type Bowl={line:Line,from:number,to:number,
