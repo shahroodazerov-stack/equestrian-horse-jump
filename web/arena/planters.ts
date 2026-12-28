@@ -29,12 +29,15 @@ const bed=({k}:G,x:number,y:number,z:number,w:number,d:number,m=soil)=>k.box(m,x
 const cut=new T.Color(1.12,1.12,1.02)
 export const shoots=({l,r}:G,n:number,at:(a:number,b:number)=>{p:P3,n:P3})=>{if(l.low)return;for(let i=0;i<n;i++){const {p,n:m}=at((i*.754877+.3)%1,(i*.569840+.6)%1),f=.95+.4*r();l.twig('boxS',p[0]-m[0]*.03,p[1]-m[1]*.03,p[2]-m[2]*.03,[m[0]*.8+(r()-.5)*.5,m[1]*.8+.55,m[2]*.8+(r()-.5)*.5],.30+.22*r(),r()*PI,{ao:.9,sway:.06,n:[m[0]*.8,m[1]*.8+.3,m[2]*.8],tint:new T.Color(f*1.08,f*1.12,f*.8)})}}
 const dice=(i:number,k:number)=>{const v=sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)},shade=new T.Color()
-export const coat=({l}:{l:Leaves},area:number,s:number,on:(a:number,b:number)=>{p:P3,n:P3},thick=1.60)=>{
- if(l.low)s*=1.35
- for(let i=0,n=max(10,round((l.low?1.15:thick)*area/(s*s*.57)*(thin(l)?.9:1)));i<n;i++){
-  // What lies deep is dark and old, what stands out has this year's green.
-  const {p,n:m}=on((i*.754877)%1,(i*.569840)%1),k=dice(i,1)**.7,d=thin(l)?.006+.12*s*k:.012-.24*s*(1-k),u=s*(.82+.36*dice(i,2)),y=dice(i,3),t=.93+.16*dice(i,4)
-  l.card('boxT',p[0]+m[0]*d,p[1]+m[1]*d,p[2]+m[2]*d,u,u,{yaw:Math.atan2(m[0],m[2])+(dice(i,5)-.5)*.9,pitch:-Math.asin(max(-1,min(1,m[1])))*.92+(dice(i,6)-.5)*.6,roll:6.3*dice(i,7),sway:.05,ao:(.58+.42*k)*(m[1]<-.3?.7:1),tint:shade.setRGB(t*(1.0+.14*y*k),t*1.04,t*(1.12-.16*y*k)),n:[m[0]*.8,m[1]*.8+.25,m[2]*.8]})
+export const coat=({l}:{l:Leaves},area:number,s:number,on:(a:number,b:number)=>{p:P3,n:P3},thick=1)=>{
+ // The mass has the leaves painted on it. These stand out of it, most of them flat to it and lifted at
+ // one end like tiles, some straight out, so that the outline is leaves and nowhere a line.
+ if(l.low)s*=1.3
+ for(let i=0,n=max(10,round((l.low?.95:2.2)*thick*area/(s*s*.57)));i<n;i++){
+  const {p,n:m}=on((i*.754877)%1,(i*.569840)%1),k=dice(i,1),u=s*(.72+.50*dice(i,2)),y=dice(i,3),t=.90+.20*dice(i,4),out=.35+1.3*dice(i,5)**1.6,a=6.283*dice(i,6),flat=Math.abs(m[1]),side:P3=Math.abs(m[1])<.9?[m[2],0,-m[0]]:[1,0,0],q=Math.hypot(...side)||1,X:P3=[side[0]/q,0,side[2]/q],Y:P3=[m[1]*X[2],m[2]*X[0]-m[0]*X[2],-m[1]*X[0]],c=cos(a),e=sin(a)*(.8+.2*flat)+.35*(1-flat)
+  const d:P3=[m[0]*out+X[0]*c+Y[0]*e,m[1]*out+Y[1]*e,m[2]*out+X[2]*c+Y[2]*e],deep=u*(.34+.30*out*.4)-.010*k,big=y<.5
+  const L=Math.hypot(...d),D:P3=[d[0]/L,d[1]/L,d[2]/L]
+  l.twig(big?'boxT':'boxS',p[0]-m[0]*deep*.62-D[0]*u*.4,p[1]-m[1]*deep*.62-D[1]*u*.4,p[2]-m[2]*deep*.62-D[2]*u*.4,D,u/(big?.34:.24)*(big?1:.9),(dice(i,7)-.5)*1.3,{out:m,sway:.05,ao:(.80+.20*k)*(m[1]<-.3?.72:1),tint:shade.setRGB(t*(1.0+.20*y*k),t*(1.04+.06*y*k),t*(1.10-.18*y*k)),n:[m[0]*.85,m[1]*.85+.22,m[2]*.85]})
  }
 }
 // Where few tufts lie on it, the mass itself has the colour of leaves.
@@ -42,12 +45,12 @@ const thin=(l:Leaves)=>l.low
 export const heart=(l:Leaves)=>thin(l)?leafy:deep
 export const ball=(g:G,x:number,y:number,z:number,r:number)=>{
  const {k,l}=g,on=(from:number)=>(a:number,b:number):{p:P3,n:P3}=>{const h=1-(1+from)*b,c=sqrt(1-h*h),t=a*2*PI;return {p:[x+r*c*cos(t),y+r*h,z+r*c*sin(t)],n:[c*cos(t),h,c*sin(t)]}}
- k.ball(heart(l),x,y,z,r*(thin(l)?.95:.92),thin(l)?10:9);coat(g,12*r*r,min(.17,.075+.26*r),on(.92));shoots(g,round(5+80*r*r),on(.3))
+ k.ball(leafy,x,y,z,r*.955,thin(l)?10:14);coat(g,12*r*r,min(.13,.055+.17*r),on(.92));shoots(g,round(12+210*r*r),on(.55))
 }
 export const cone=(g:G,x:number,y:number,z:number,r:number,h:number,leaf:Sprig='box',m?:Mat)=>{
- const {k,l}=g,in_=leaf==='box'&&!thin(l)?.86:1;k.turn(m??(leaf==='box'?heart(l):leafy),[[r*.90*in_,0],[r*.98*in_,.05],[r*.84*in_,h*.2],[.03*in_,h*.96*in_],[0,h*.985*in_]],x,y,z,{n:leaf==='box'?9:16});const s=sqrt(h*h+r*r),box=leaf==='box',on=(a:number,b:number):{p:P3,n:P3}=>{const t=1-sqrt(1-b*.98),q=r*(1-t),g=a*2*PI;return {p:[x+q*cos(g),y+.03+t*h,z+q*sin(g)],n:[cos(g)*h/s,r/s,sin(g)*h/s]}}
+ const {k,l}=g,in_=leaf==='box'?.955:1;k.turn(m??leafy,[[r*.90*in_,0],[r*.98*in_,.05],[r*.84*in_,h*.2],[.03*in_,h*.96*in_],[0,h*.985*in_]],x,y,z,{n:thin(l)?10:16});const s=sqrt(h*h+r*r),box=leaf==='box',on=(a:number,b:number):{p:P3,n:P3}=>{const t=1-sqrt(1-b*.98),q=r*(1-t),g=a*2*PI;return {p:[x+q*cos(g),y+.03+t*h,z+q*sin(g)],n:[cos(g)*h/s,r/s,sin(g)*h/s]}}
  if(leaf==='cypress'){for(let i=0,n=round((l.low?40:110)*r*h/.2);i<n;i++){const {p,n:m}=on((i*.754877)%1,(i*.569840)%1),f=.9+.3*g.r();l.twig('cypressT',p[0]-m[0]*.10,p[1]-.10,p[2]-m[2]*.10,[m[0]*.5,1,m[2]*.5],.62*(.8+.4*g.r()),(g.r()-.5)*2,{ao:.6+.4*g.r(),sway:.1,n:[m[0]*.9,.3,m[2]*.9],tint:new T.Color(f,f,f*.9)})};return}
- if(box){coat(g,PI*r*s,min(.16,.065+.26*r),on);shoots(g,round(6+20*r*h),on);return}
+ if(box){coat(g,PI*r*s,min(.14,.055+.22*r),on);shoots(g,round(8+26*r*h),on);return}
  l.skin(leaf,round(60+190*r*h),.12,on)
 }
 export const clipped=(g:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,m?:Mat,leaf:Sprig='box',n=1)=>{
