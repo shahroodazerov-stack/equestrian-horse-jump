@@ -14,7 +14,7 @@ const panels=Array.from({length:12},(_,i)=>({x:4*i,y:.1,z:i,turn:i*.55,phase:i*1
 const make=(who:'panels'|'rail'|'sheets',low:boolean)=>{
  if(who==='sheets'){const {geo:g,pose}=fabricGrid(low);return {g,pose:(t:number)=>pose(Math.round(t*120))}}
  const sc=new T.Scene()
- const pose=who==='rail'?railFlags(sc,new T.Texture(),true,low,new T.Vector3(.4,.7,.2)):fabric(sc,course,panels,false,low)
+ const pose=who==='rail'?railFlags(sc,new T.Texture(),true,low,new T.Vector3(.4,.7,.2)):fabric(sc,course,panels,low)
  return {pose,g:(sc.children[0] as T.Mesh).geometry}
 }
 const list=(a:unknown)=>Float32Array.from((a as T.BufferAttribute).array)

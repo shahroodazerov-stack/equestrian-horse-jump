@@ -72,6 +72,11 @@ struct BightNow {
   Quat turn[2]; // the fists
   f32 clock, close, swing, lean;
   f32 joined[2]; // how far the left end and the right one are held by the other hand
+  // The horse in the world at the last picture and at this one, his place counted from the last: place, then turn.
+  f32 from[7], to[7];
+  f32 dt;      // seconds between them. 0: the same picture again
+  f32 wind[2]; // in the world, along x and z, metres a second
+  f32 free;    // whether it swings by its own weight. Else it lies where the hands and the neck put it
 };
 struct Bight {
   static constexpr int most = 72;
@@ -84,6 +89,11 @@ struct Bight {
   Strap strap;
   BightNow now = {};
   Vec3 points[most + 1];
+  // While it swings: where each part of it is and how fast in the world, and where it would come to rest.
+  static constexpr int parts = 20;
+  Vec3 at[parts + 1], goes[parts + 1], rests[parts + 1];
+  f32 drop = 0; // how far down it reached
+  bool runs = false;
 };
 Bight* bightMake(Allocator& from, const Neck* neck, int rings, f32 hair);
 void bightLay(Bight& b);

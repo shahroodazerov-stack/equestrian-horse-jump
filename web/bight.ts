@@ -5,7 +5,7 @@ import * as T from 'three'
 import {V,clip,mix,mesh} from './mesh'
 import {ramp} from './grip'
 import {beside} from './costume/beside'
-import {engineBight} from './engine/neck'
+import {engineBight,type Rides} from './engine/neck'
 
 // Heights in millimetres over the pommel and the front of the pad, every
 // 50 mm forward from the withers and every 40 mm outward.
@@ -127,10 +127,11 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   return run[fine]
  }
  // own: under his own eyes it lies on the skin itself (web/people/ride-spare.ts).
+ // flies: with the engine it swings by its own weight on a horse who moves in the world.
  // joined: how far the left end and the right one are held by the other hand, 0 to 1. There both come out of the same fist.
- function pose(left:T.Group,right:T.Group,clock:number,close:number,swing:number,own?:Own,joined:readonly number[]=[0,0]){
+ function pose(left:T.Group,right:T.Group,clock:number,close:number,swing:number,own?:Own,joined:readonly number[]=[0,0],flies?:Rides){
   // Under his own eyes it lies on what is drawn there, and that is known to script alone.
-  drawn=!own&&!!engine;if(engine&&!own){neck.engine!.fitCrest();engine.lay([left,right],clock,close,swing,crest.lean(),joined);return}
+  drawn=!own&&!!engine;if(engine&&!own){neck.engine!.fitCrest();engine.lay([left,right],clock,close,swing,crest.lean(),joined,flies);return}
   crest.fit()
   const [k0,k1,k2,k3,k4,k5,k6,k7,k8]=knots
   // The thumb presses it on the index finger, over which it falls to the front. The first

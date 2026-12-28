@@ -72,4 +72,18 @@ EQ_TEST(cord_is_pulled_along_by_its_end_and_does_not_give) {
   EXPECT(most < 1.415f && most > 1.2f);
   EXPECT(r.stretched() < .02f);
 }
+EQ_TEST(cord_that_begins_inside_something_comes_out_without_a_leap) {
+  Rope r({0, 1.4f, -.5f}, {0, 1.4f, .5f}, 30);
+  const Round bar[] = {{{-1, 1.35f, 0}, {1, 1.35f, 0}, .2f, .2f}};
+  Around a;
+  a.rounds = {bar, 1}, a.ground = 0;
+  f32 high = 0, fast = 0;
+  for (int i = 0; i < 90; i++) {
+    r.cord->step(1 / 60.f, 16, a);
+    for (int k = 0; k <= 30; k++) high = max(high, r.cord->at(k).y), fast = max(fast, r.cord->speed(k).y);
+  }
+  EXPECT(high < 1.63f); // the bar ends at 1.55. All at once it flew up to twice that
+  EXPECT(fast < 2.6f);
+  EXPECT(r.cord->at(15).y > 1.5f); // and there it lies
+}
 } // namespace eq::soft

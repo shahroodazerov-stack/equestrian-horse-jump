@@ -274,6 +274,83 @@ EQ_INLINE Vec3 turned(Vec3 v, Vec3 axis, f32 angle) {
   const f32 c = cos(angle);
   return v * c + cross(axis, v) * sin(angle) + axis * (dot(axis, v) * (1 - c));
 }
+// Ridden, it swings. Every part of it hangs on the place where it would come to rest like a pendulum as long as the strap is there from
+// where it is held. So it needs no gravity of its own: a horse who falls away under it leaves it floating, and one who stops lets it swing on.
+constexpr f32 kG = 9.81f;
+f32 pendulum(f32 u) { return .015f + .21f * rise(u, .22f, .50f) * (1 - rise(u, .78f, .98f)); }
+void swing(Bight& b, const Laying& l) {
+  constexpr int n = Bight::parts;
+  const BightNow& w = b.now;
+  Vec3 goal[n + 1], off[n + 1];
+  for (int i = 0; i <= n; i++) {
+    const f32 at = f32(i * b.rings) / n;
+    const int k = min(int(at), b.rings - 1);
+    goal[i] = lerp(b.points[k], b.points[k + 1], at - f32(k));
+  }
+  const auto read = [](const f32* f) { return Transform{Vec3(f[0], f[1], f[2]), Quat(f[3], f[4], f[5], f[6])}; };
+  const Transform a = read(w.from), c = read(w.to);
+  if (!b.runs) {
+    for (int i = 0; i <= n; i++) b.at[i] = b.rests[i] = goal[i], b.goes[i] = w.dt > 0 ? (apply(c, goal[i]) - apply(a, goal[i])) / w.dt : Vec3(0);
+    b.runs = true;
+    return;
+  }
+  if (w.dt > 0) {
+    const int steps = max(1, int(w.dt * 240 + .5f));
+    const f32 h = w.dt / f32(steps);
+    Vec3 p[n + 1], was[n + 1], aim[n + 1], aimWas[n + 1];
+    f32 link[n];
+    for (int i = 0; i < n; i++) link[i] = distance(goal[i], goal[i + 1]);
+    for (int i = 0; i <= n; i++) p[i] = apply(a, b.at[i]), aim[i] = apply(a, b.rests[i]);
+    for (int s = 0; s < steps; s++) {
+      const f32 to = f32(s + 1) / f32(steps);
+      const Transform now = lerp(a, c, to);
+      for (int i = 0; i <= n; i++) {
+        aimWas[i] = aim[i], was[i] = p[i], aim[i] = apply(now, lerp(b.rests[i], goal[i], to));
+        const f32 stiff = kG / pendulum(f32(i) / n), loses = .32f * sqrt(stiff);
+        // The air on a strap two centimetres broad that stands half edge on.
+        const Vec3 along = (aim[i] - aimWas[i]) / h, blows = Vec3(w.wind[0], 0, w.wind[1]) - b.goes[i];
+        const Vec3 pushed = blows * (.05f * length(blows));
+        b.goes[i] = (b.goes[i] + ((aim[i] - p[i]) * stiff + along * loses + pushed) * h) / (1 + loses * h + stiff * h * h);
+        p[i] += b.goes[i] * h;
+      }
+      p[0] = aim[0], p[n] = aim[n];
+      // Leather does not kink: what one part is off its place, its neighbours are nearly as well.
+      for (int i = 0; i <= n; i++) off[i] = p[i] - aim[i];
+      for (int i = 1; i < n; i++) p[i] += (off[i - 1] + off[i + 1] - off[i] * 2) * .12f;
+      const auto tie = [&](int i) {
+        const Vec3 d = p[i + 1] - p[i];
+        const f32 long_ = length(d), x = i ? 1.f : 0.f, y = i + 1 < n ? 1.f : 0.f;
+        const Vec3 by = d * ((long_ - link[i]) / max(1e-6f, long_ * (x + y)));
+        p[i] += by * x, p[i + 1] -= by * y;
+      };
+      for (int r = 0; r < 3; r++) {
+        for (int i = 0; i < n; i++) tie(i);
+        for (int i = n - 1; i >= 0; i--) tie(i);
+      }
+      for (int i = 1; i < n; i++) {
+        const Vec3 in = applyBack(now, p[i]);
+        Vec3 lies = in;
+        l.rest(lies, f32(i) / n);
+        const f32 pushes = distance(lies, in) / h;
+        p[i] = apply(now, lies), b.goes[i] = (p[i] - was[i]) / h;
+        // It rubs on the hair, and nothing throws it faster than a hand would.
+        const Vec3 along = (aim[i] - aimWas[i]) / h, slides = b.goes[i] - along;
+        const f32 fast = length(slides);
+        if (fast > 1e-5f) b.goes[i] = along + slides * (min(max(0.f, fast - .35f * pushes), 3.5f) / fast);
+      }
+    }
+    for (int i = 0; i <= n; i++) b.at[i] = applyBack(c, p[i]), b.rests[i] = goal[i];
+  }
+  // What is drawn is the strap as it lies, moved by as much as its parts are off their places.
+  for (int i = 0; i <= n; i++) off[i] = b.at[i] - b.rests[i];
+  for (int i = 1; i < b.rings; i++) {
+    const f32 at = f32(i * n) / f32(b.rings);
+    const int k = min(int(at), n - 1);
+    const f32 t = at - f32(k);
+    const Vec3 q0 = off[max(k - 1, 0)], q1 = off[k], q2 = off[k + 1], q3 = off[min(k + 2, n)];
+    b.points[i] += (q1 * 2 + (q2 - q0) * t + (q0 * 2 - q1 * 5 + q2 * 4 - q3) * (t * t) + (q1 * 3 - q0 - q2 * 3 + q3) * (t * t * t)) * .5f;
+  }
+}
 } // namespace
 
 Bight* bightMake(Allocator& from, const Neck* neck, int rings, f32 hair) {
@@ -307,17 +384,21 @@ void bightLay(Bight& b) {
   // Over the crest a little behind the thumbs, then down, and up again further ahead.
   k[2] = {lerp(x, ahead, .35f) + .004f, lerp(k[1].y, top + .02f, .6f), lerp(k[1].z, l.middle, .55f)};
   k[3] = {ahead - .022f, top + .012f, l.middle + .030f};
-  f32 drop = .26f, was = 0, lacked = 0;
+  // While it swings this is only where it would come to rest, and that is near where it was in the last picture.
+  const bool goes = w.free != 0 && b.runs;
+  const f32 good = goes ? 1e-3f : 2e-5f;
+  f32 drop = goes ? b.drop : .26f, was = 0, lacked = 0;
   for (int r = 0;; r++) {
     const f32 y = top - drop, half = lerp(top, y, .55f);
     k[4] = {ahead - .046f - .5f * back, half, 0}, k[5] = {ahead - .004f - back, y - .040f, 0}, k[6] = {ahead + .052f - .6f * back, half, 0};
     for (int i = 4; i < 7; i++) k[i].z = l.beside(k[i].x, k[i].y) + (i == 5 ? .006f : .002f) + sway;
     // The strap is as long as it is: it falls as far as that lets it.
     const f32 lacks = kLong - l.curve(fine);
-    if (r == 3 || abs(lacks) < 2e-5f) break;
+    if (r == 3 || abs(lacks) < good) break;
     const f32 slope = r ? clamp((drop - was) / (lacked != lacks ? lacked - lacks : 1), .3f, 1.2f) : .6f;
     was = drop, lacked = lacks, drop = clamp(drop + lacks * slope, .05f, .42f);
   }
+  b.drop = drop;
   // Even steps along it.
   Vec3 *points = b.points, tangents[Bight::most + 1], wides[Bight::most + 1];
   const f32 all = l.run[fine];
@@ -327,6 +408,8 @@ void bightLay(Bight& b) {
     const f32 d = l.run[j + 1] - l.run[j];
     points[i] = lerp(l.raw[j], l.raw[j + 1], saturate((want - l.run[j]) / (d > 0 ? d : 1)));
   }
+  if (w.free != 0) swing(b, l);
+  else b.runs = false;
   for (int i = 0; i <= n; i++) tangents[i] = normalize(points[min(i + 1, n)] - points[max(i - 1, 0)]);
   // It comes out flat under the thumb. At the lowest place it bends as every strap does, over its flat side, and stands on
   // edge to the neck. The quarter turns between lie where it falls.
