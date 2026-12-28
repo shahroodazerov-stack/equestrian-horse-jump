@@ -121,9 +121,9 @@ export const spots:Record<string,Spot>={
  // Four in the afternoon in July, wind off the sea: a clear pale sky with a few wisps on the side of the sun, which stands
  // half way down on the right. It was eight in the evening here under pink and mauve, and the lawn was a grey field.
  falsterbo:{plate:15,turn:0,sun:[78,28],sand:[.62,.62,.62],rig:day(5.8,[1.05,1,.93],1.18,1.38,.0004),clouds:false,mood:{contrast:1.08,open:1.38,fill:.80,sky:.94}},
- // Three in the afternoon in March, as in the photographs of its Grand Prix days: white cumulus stands over the flat land,
- // the sun comes from the right over the long roof, and the sand is pale and nearly grey.
- wellington:{plate:14,turn:-30,sun:[77,40],rig:day(5.4,[1.045,1,.935],1.15,1.42,.0009,{relief:.9}),clouds:[.24,.72],sand:[.745,.735,.785],mood:{fill:.46,contrast:1.12,sky:1.06,open:1.05}},
+ // Half past two in March, as in the photographs of its Grand Prix days: small white cumulus to the horizon, a sky that is paler
+ // than one remembers, and the sun behind the clubs, half way up. The gate lies in the east and has it full in the face.
+ wellington:{plate:14,turn:118,sun:[-128,43],rig:day(5.9,[1.045,1,.935],1.35,1.46,.0008,{relief:.9,polar:0}),clouds:false,sand:[.80,.80,.86],mood:{fill:.74,contrast:1.06,sky:1.75,open:1.05}},
  // Half past three on a Saturday in April, when most of the photographs were taken: the sun is still high over the town, every
  // fence stands on a short hard shadow, the sand of crushed shell is nearly white and the water turquoise to where the bank ends.
  miami:{plate:12,turn:70,sand:[.73,.88,1.17],sun:[-50,55],rig:day(6.1,[1.035,1,.95],1.15,1.34,.0004,{relief:1,polar:0}),clouds:false,mood:{fill:.66,contrast:1.06,sky:1.45}},
@@ -132,10 +132,10 @@ export const spots:Record<string,Spot>={
  newyork:{plate:26,turn:0,sun:[126,43],rig:day(5.8,[1.05,1,.93],2.3,1.36,.0005,{relief:1.0,polar:.1}),clouds:false,sand:[.86,.80,.82],mood:{fill:1.1,contrast:1.04,sky:1}},
  // Half past two on a Saturday in April, 2,250 m up and at the end of the dry months: the sky is pale with dust, a hard sun from
  // the left over the red roofs, and the fronts of the hotels in it. The grass is watered and bright.
- mexico:{plate:20,turn:0,sun:[-78,61],rig:day(5.8,[1.05,1,.93],1.5,1.33,.0006),clouds:false,mood:{fill:.52,contrast:1.10,sky:1.5,canopy:[1.5,1.25,1.6,.010],sap:[.80,1.0,.80]}},
- // The rain has gone out to sea an hour ago. Dark blue cloud hangs behind the mountains, vapour lies
- // at their feet, and the sun has broken through on the left and lies on the whole ring: gold on sand that is nearly dry.
- rio:{plate:14,turn:0,sun:[30,38],rig:day(5.8,[1.06,1,.92],1.05,1.38,.0005,{polar:.4,relief:1.05}),clouds:[.24,.70],damp:.22,sand:[.735,.725,.76],low:[.0006,30],mood:{fill:.46,contrast:1.14,sky:1,open:1.05}},
+ mexico:{plate:20,turn:0,sun:[-78,61],rig:day(5.8,[1.05,1,.93],1.5,1.33,.0006),clouds:false,mood:{fill:.52,contrast:1.10,sky:1.85,canopy:[1.5,1.25,1.6,.010],sap:[.80,1.0,.80]}},
+ // Ten in the morning in November: a high veil of cloud is breaking up over the lagoon, the wall of Corcovado has the sun from the
+ // left and the haze of the forest before it. The sand is pale when it is dry, as in the club's own photographs.
+ rio:{plate:13,turn:0,sun:[30,38],rig:day(5.8,[1.05,1,.93],1.2,1.40,.0008,{polar:0,relief:1.05}),clouds:false,damp:.12,sand:[.83,.92,1.20],low:[.0006,30],mood:{fill:.60,contrast:1.08,sky:1.6,open:1.05}},
  // Five in the afternoon in October. The sun comes over the stand on the left onto the whole ring, the lanterns are
  // lit, and the red of pavilion, roofs and lanterns stands before pale sand and a light sky.
  shanghai:{plate:28,turn:0,sun:[-104,24],rig:day(5.4,[1.09,1,.88],1.20,1.44,.0009,{pale:-1}),clouds:false,row:'late',lamps:true,damp:.10,sand:[.80,.85,1.02],mood:{contrast:1.16,sky:.78,balance:[.97,1,1.04]}},

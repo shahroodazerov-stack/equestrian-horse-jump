@@ -144,9 +144,11 @@ export const west:Record<WestForm,Wing>={
   k.box(B,c,t/2+.02,0,x1-x0,t-.04,.17,{b:.004});k.box(K,c,t+.045,0,x1-x0+.08,.09,.25,{b:.004});k.box(K,c,t+.115,0,x1-x0+.12,.045,.29,{b:.005});for(let i=0,n=k.low?4:7;i<n;i++)k.box(K,x0+.05+(x1-x0-.10)*i/(n-1),t-.03,0,.035,.075,.225,{b:.003})
   for(let j=0;j<rows;j++)for(const x of [x0+.15,c,x1-.15]){const y=.42+up*(j+.42),w=.125,v=up*.60;for(const z of [.0855,-.0855]){k.box(G,x,y,z,w,v,.010,{b:0});k.box(coat(0xe9e6dd,.1),x,y,z*1.05,.010,v,.010,{b:0});k.box(coat(0xe9e6dd,.1),x,y+.01,z*1.05,w,.010,.010,{b:0});k.box(S,x,y-v/2-.016,z*1.08,w+.045,.026,.030,{b:.002});k.box(S,x,y+v/2+.018,z*1.05,w+.045,.034,.018,{b:.002})}}
   for(const z of [.0855,-.0855]){k.box(S,c,.385,z,x1-x0,.022,.022,{b:.002});k.box(coat(0xa02a24,.2),x0+.17,.20,z,.13,.28,.012,{b:0});k.box(S,x0+.17,.355,z*1.05,.19,.034,.03,{b:.002});for(const x of [c+.05,x1-.12])k.box(G,x,.22,z,.13,.17,.010,{b:0});for(let i=0;i<3;i++)k.box(S,x0+.17,.02+.028*i,z*(1.75-.28*i),.21,.03,.06,{b:.002})}
-  // The ivy is sawn out of thin board in patches and nailed on, dark green under light green.
-  const r=(i:number)=>{const v=Math.sin(i*127.1+seed*3.7+9)*43758.5453;return v-Math.floor(v)},blob=(x:number,y:number,q:number,i:number):P2[]=>Array.from({length:k.low?6:11},(_,j,)=>{const a=j/(k.low?6:11)*2*PI,f=q*(.78+.42*r(i*13+j));return [x+f*cos(a),y+f*1.25*sin(a)] as P2})
-  for(const z of [1,-1])for(let i=0,n=k.low?7:20;i<n;i++){const f=i/n,x=x0+.31+.055*sin(f*9+seed)+.05*(r(i)-.5),y=.10+(t-.22)*f;k.cut(coat([0x2f5a2a,0x3f7434,0x588f3d][i%3],.1),blob(x,y,.052+.03*r(i+40),i),z*(.098+.004*(i%3)),.006,{b:0})}
+  // The ivy is cut leaf by leaf out of thin board, dark under light, and climbs the right side: two shoots that fork, with bare
+  // brick between them.
+  const r=(i:number)=>{const v=Math.sin(i*127.1+seed*3.7+9)*43758.5453;return v-Math.floor(v)},leaf=(x:number,y:number,q:number,a:number):P2[]=>([[0,-.9],[.55,-.62],[.95,-.05],[.42,.12],[.30,.62],[0,1.05],[-.30,.62],[-.42,.12],[-.95,-.05],[-.55,-.62]] as const).map(([u,v])=>[x+q*(u*cos(a)-v*sin(a)),y+q*(u*sin(a)+v*cos(a))] as P2)
+  const shoots=[[x1-.10,.08,1.62,.92,0],[x1-.19,.08,1.80,.55,1],[x1-.12,.46,2.25,.42,2],[x1-.05,.62,1.40,.30,3]] as const
+  for(const z of [1,-1])for(const [X,Y,A,L,q] of shoots){let x=X,y=Y,a=A;const n=k.low?6:round(L*44);for(let i=0;i<n;i++){const s=L/n;a+=.55*(r(i+q*61)-.5)+(A-a)*.12;x+=s*cos(a)*.8;y+=s*sin(a);if(y>t-.06||x>x1-.01||x<x0+.03)break;const w=(.032-.012*i/n)*(k.low?2:1);for(let e=-1;e<=1;e+=2){const j=i*2+(e>0?1:0)+q*90;if(r(j)<.16)continue;k.cut(coat([0x274d22,0x38682d,0x4f7f38,0x6b9647][Math.floor(r(j+7)*4)],.1),leaf(x+e*w*.8+.02*(r(j+3)-.5),y+.03*(r(j+5)-.5),w*(.75+.5*r(j+9)),a-PI/2-e*.9+(r(j+11)-.5)),z*(.093+.012*r(j+13)),.004,{b:0})}}}
   feet(k,K,[x0+.08,x1-.08],.66,.09,.07)
  },
  // The front of a yellow cab, three times.
