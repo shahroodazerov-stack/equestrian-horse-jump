@@ -2,7 +2,7 @@
 // six sides (eight for the grown species), or from above for the high cameras. Baked light from every
 // direction lets the sun rake, back-light and shade the crown as it would
 // the living one. The pictures are made in tools/assets/plants/trees.py and grow.py.
-import {canopy,sap,gaps,shut,dense,filtered,nearTrees,rocked} from './near-trees'
+import {bole,canopy,sap,gaps,shut,dense,filtered,nearTrees,rocked} from './near-trees'
 import {breath,grown,grownBy} from './nature/wind'
 import {crisp,dissolve,edges,first} from './nature/edges'
 import * as T from 'three'
@@ -78,7 +78,7 @@ export function palette(site:number|string,field:boolean){
 // a maple or an oak in autumn.
 const plain=(n:string)=>n.replace(/[+!]$/,'')
 // What a setting asks for by name (Plant.name) and no species of its country stands for.
-const besides:Record<string,string[]>={borghese:['cypress7'],lagoon:['hazel1'],ljung:['pine2','pine3','pine4','hazel0','hazel1'],pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
+const besides:Record<string,string[]>={borghese:['cypress7'],mesogeia:['cypress8','cypress9'],lagoon:['hazel1'],ljung:['pine2','pine3','pine4','hazel0','hazel1'],pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
 export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|roman|monterey|abele|cypress[2-6]|olive[23]|hazel0|grove|banana|treefern)/.test(n)))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
@@ -107,7 +107,7 @@ export function loadForest(){
  })()
 }
 const lobes=edges+`
- uniform vec4 canopy;uniform vec3 sap;uniform vec2 gaps;uniform sampler2D wood,sunlit;uniform vec4 page,page2;uniform vec2 metres;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;
+ uniform vec4 canopy;uniform vec3 sap;uniform vec2 gaps;uniform float bole;uniform sampler2D wood,sunlit;uniform vec4 page,page2;uniform vec2 metres;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;
  // The nearest of many scattered leaves: distance from its middle, its own number and the light across it.
  vec4 leaves(vec2 g){vec2 i=floor(g);vec4 r=vec4(9.,0.,0.,0.);
   for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=i+vec2(x,y),h=fract(sin(vec2(dot(o,vec2(127.1,311.7)),dot(o,vec2(269.5,183.3))))*43758.5453),d=o+h-g;float a=6.2832*fract(h.x*7.3+h.y*3.1);vec2 e=vec2(d.x*cos(a)+d.y*sin(a),(d.y*cos(a)-d.x*sin(a))*1.7);float k=dot(e,e)+1.5*abs(e.x*e.y)+.35*e.x*e.x;if(k<r.x)r=vec4(k,fract(h.x*17.3+h.y*9.1),.5*e.x-.25*abs(e.y),a);}
@@ -272,7 +272,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
   const s:Stand={name,place,shape,dye,geometries:[],meshes:[],e};stands.set(name,s)
   const page=new T.Vector4(e.cell[0]/e.size[0],e.cell[1]/e.size[1],e.roof/e.size[0],e.roof/e.size[1])
   const uniforms={wood:{value:wood},sunlit:{value:sunlit},page:{value:page},// Shrubs are drawn denser than they grow. Let some light back in.
-   page2:{value:new T.Vector4(e.base/e.metres[1],e.metres[1]/e.top,name.startsWith('bush')?.10:.02,name.startsWith('bush')?1.9:1.18)},breeze,breath,grown,crisp,canopy,sap,gaps:dense(name)?shut:gaps,reach:{value:0},metres:{value:new T.Vector2(...e.metres)}}
+   page2:{value:new T.Vector4(e.base/e.metres[1],e.metres[1]/e.top,name.startsWith('bush')?.10:.02,name.startsWith('bush')?1.9:1.18)},breeze,breath,grown,crisp,bole,canopy,sap,gaps:dense(name)?shut:gaps,reach:{value:0},metres:{value:new T.Vector2(...e.metres)}}
   s.reach=uniforms.reach
   for(const roof of [false,true]){
    const g=new T.InstancedBufferGeometry()
@@ -328,7 +328,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       // Grey bark has almost as much blue as green, a leaf never has. Bark takes no dye, and it looks out sideways,
       // over the ground and into the wood, so that it counts less of the sky than a leaf in its place.
       float stem_=${dense(name)?'0.':twoTone(name)?'1.-smoothstep(1.9,2.8,diffuseColor.g/max(diffuseColor.b,.002))':'max(bark_,smoothstep(1.02,1.16,diffuseColor.r/max(diffuseColor.g,.002)))'};
-      diffuseColor.rgb*=${twoTone(name)?'mix(dye,vec3(dot(dye,vec3(.3,.6,.1))),stem_)':'dye'}*leaf;diffuseColor.rgb=diffuseColor.rgb*mix(sap,vec3(1.),stem_)+canopy.w*leaf*(1.-stem_);
+      diffuseColor.rgb*=${twoTone(name)?'mix(dye,vec3(dot(dye,vec3(.3,.6,.1))),stem_)':'dye'}*leaf;diffuseColor.rgb=diffuseColor.rgb*mix(sap,vec3(1.),stem_)*mix(1.,bole,stem_)+canopy.w*leaf*(1.-stem_);
       ${name.startsWith('maple3')?'// The white boughs of a sycamore lie in the shade of their own leaves; from far off they glimmer and do not shine.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.40,.385,.33),stem_);':''}
       ${name.startsWith('roman')?'// The plates of an old umbrella pine are grey with a little red in them, not orange.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.98,1.04,1.16),stem_);':''}
       ${name==='bush0'?'{float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.30,.26),smoothstep(.66,.34,(hi-lo)/max(hi,.001)));}':''}

@@ -7,7 +7,7 @@ import {group} from '../../mesh'
 import {Body,type P3} from '../body'
 import {paint,settle} from '../surfaces'
 
-const {sin,cos,PI,hypot,atan2,max,min,round}=Math
+const {sin,cos,PI,hypot,atan2,max,min,round,floor}=Math
 export type MastPlan={
  x:number,z:number
  // Height of the middle of the lamps, and of the ground the mast stands on.
@@ -140,36 +140,46 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
  if(under)for(const q of [-1,1])b.bar(skin,at(0,neckY-.1,0),face(q*W*.62,-V-size*.45,-.27),.09,.09)
  return {top:H+V}
 }
-// A bank that looks into the lens is no picture of forty lamps any more: they run into one white patch with a short halo, the more so
-// the straighter it looks at one. Its edge stays that of the lamps, row by row, and it leans and narrows with the bank. One card for each head, all in one call.
-function glare(list:readonly MastPlan[],level:number){
- const p:number[]=[],at:number[]=[],way:number[]=[],size:number[]=[],grid:number[]=[]
+// What a lens makes of a bank that burns. No lamp of a mast looks where its neighbour looks: those that are set to the far end of the ring
+// under the camera run into one ragged white patch, the others stay single points beside it, and what is switched off stays dark in its
+// frame (Tokyo, August 2021, from the top of the west stand). One card for each head, all in one call.
+// `spread` below 1: the lens is stopped down for a lit ring, and the lamps stay single points, each with little round it (Stockholm).
+function glare(list:readonly MastPlan[],level:number,spread:number){
+ const p:number[]=[],at:number[]=[],way:number[]=[],size:number[]=[],grid:number[]=[],bits:number[]=[]
  for(const k of list){
-  const [ax,az]=k.aim??[0,0],l=hypot(ax-k.x,k.h,az-k.z),{cols,rows,form='round',size:s=form==='led'?.62:.56}=k.lamps,share=1-(k.dead?.length??0)/(cols*rows)
-  for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){p.push(a,b,0);at.push(k.x,k.h,k.z);way.push((ax-k.x)/l,-k.h/l,(az-k.z)/l);size.push(k.lamps.gap?.[0]??s*1.22,k.lamps.gap?.[1]??s*1.3,share);grid.push(cols,rows,s)}
+  const [ax,az]=k.aim??[0,0],l=hypot(ax-k.x,k.h,az-k.z),{cols,rows,form='round',size:s=form==='led'?.62:.56}=k.lamps,on=[0,0,0],seed=6.28*hash(k.x*1.7,k.z)
+  for(let i=0;i<cols*rows&&i<72;i++)if(!k.dead?.includes(i))on[floor(i/24)]+=2**(i%24)
+  for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){p.push(a,b,0);at.push(k.x,k.h,k.z);way.push((ax-k.x)/l,-k.h/l,(az-k.z)/l);size.push(k.lamps.gap?.[0]??s*1.22,k.lamps.gap?.[1]??s*1.3,seed);grid.push(cols,rows,s);bits.push(...on)}
  }
- const g=new T.BufferGeometry();for(const [name,list_] of [['position',p],['at',at],['way',way],['head',size],['grid',grid]] as const)g.setAttribute(name,new T.Float32BufferAttribute(list_,3))
- const m=new T.ShaderMaterial({name:'Glare of the banks',transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{level:{value:level}},
-  vertexShader:`attribute vec3 at,way,head,grid;varying vec2 on;varying vec3 lamp_;varying vec4 lie;varying vec2 many;uniform float level;
+ const g=new T.BufferGeometry();for(const [name,list_] of [['position',p],['at',at],['way',way],['head',size],['grid',grid],['bits',bits]] as const)g.setAttribute(name,new T.Float32BufferAttribute(list_,3))
+ const m=new T.ShaderMaterial({name:'Glare of the banks',transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{level:{value:level},spread:{value:spread}},
+  vertexShader:`attribute vec3 at,way,head,grid,bits;varying vec2 on;flat varying vec4 lamp_,lie;flat varying vec3 bits_,grid_;
    void main(){vec3 at_=(modelMatrix*vec4(at,1.)).xyz,to=cameraPosition-at_,look=mat3(modelMatrix)*way;float far=length(to);to/=far;vec4 q=viewMatrix*vec4(at_+to*(grid.x*head.x*.5+.6),1.);
     // Where one lamp to the right and one row up lie in the picture.
-    vec3 flat_=normalize(vec3(look.x,0.,look.z)),along_=vec3(flat_.z,0.,-flat_.x);float lean=min(.62,.5*asin(-look.y));vec3 up_=flat_*sin(lean)+vec3(0.,cos(lean),0.);lie=vec4((viewMatrix*vec4(along_*head.x,0.)).xy,(viewMatrix*vec4(up_*head.y,0.)).xy);many=(grid.xy-1.)*.5;
+    vec3 flat_=normalize(vec3(look.x,0.,look.z)),along_=vec3(flat_.z,0.,-flat_.x);float lean=min(.62,.5*asin(-look.y));vec3 up_=flat_*sin(lean)+vec3(0.,cos(lean),0.);lie=vec4((viewMatrix*vec4(along_*head.x,0.)).xy,(viewMatrix*vec4(up_*head.y,0.)).xy);
     // From beside one sees the bowls and no light.
-    float seen=smoothstep(.05,.75,dot(to,look));vec2 half_=(grid.xy-1.)*.5*head.xy+vec2(7.+.02*far);on=position.xy*half_;lamp_=vec3(grid.z*.50+.0045*far,seen*seen*head.z*level,0.);q.xy+=on;gl_Position=projectionMatrix*q;}`,
-  fragmentShader:`varying vec2 on;varying vec3 lamp_;varying vec4 lie;varying vec2 many;uniform float level;
-   void main(){float det=lie.x*lie.w-lie.y*lie.z;det=abs(det)<.02?.02:det;vec2 cell=vec2(on.x*lie.w-on.y*lie.z,on.y*lie.x-on.x*lie.y)/det;
-    vec2 near_=clamp(floor(cell+many+.5)-many,-many,many);float d=length(on-near_.x*lie.xy-near_.y*lie.zw),k=d/lamp_.x,core=exp(-k*k*.8),halo=pow(max(0.,1.-d/6.6),3.);
-    gl_FragColor=vec4(vec3(1.,.985,.95)*(5.5*core*level+.20*halo)*lamp_.y,1.);}`})
+    float into=dot(to,look);vec2 half_=(grid.xy-1.)*.5*head.xy+vec2(5.+.012*far);on=position.xy*half_;lamp_=vec4(grid.z*.40+.0009*far,smoothstep(.02,.40,into),smoothstep(.25,.95,into),head.z);bits_=bits;grid_=vec3(grid.xy,max(head.x,head.y));q.xy+=on;gl_Position=projectionMatrix*q;}`,
+  fragmentShader:`varying vec2 on;flat varying vec4 lamp_,lie;flat varying vec3 bits_,grid_;uniform float level,spread;
+   bool burns(float n){float w=n<24.?bits_.x:n<48.?bits_.y:bits_.z;return mod(floor(w/exp2(mod(n,24.))),2.)>.5;}
+   void main(){float det=lie.x*lie.w-lie.y*lie.z;det=abs(det)<.02?.02:det;vec2 many=(grid_.xy-1.)*.5,cell=vec2(on.x*lie.w-on.y*lie.z,on.y*lie.x-on.x*lie.y)/det,near_=floor(cell+many+.5);
+    float light=0.,halo=0.,end_=2.4*grid_.z;
+    for(int j=-2;j<3;j++)for(int i=-2;i<3;i++){vec2 c=clamp(near_,vec2(0.),grid_.xy-1.)+vec2(i,j);if(c.x<0.||c.y<0.||c.x>=grid_.x||c.y>=grid_.y||!burns(c.y*grid_.x+c.x))continue;
+     vec2 o=c-many;float d=length(on-o.x*lie.xy-o.y*lie.zw),own=fract(sin(c.x*12.9+c.y*78.2+lamp_.w)*43758.5),set_=.5+.5*sin(c.x*.95+lamp_.w)*cos(c.y*1.25+lamp_.w*1.7);
+     // How straight this one looks at us.
+     float full=lamp_.z*smoothstep(.46,.78,set_+.40*(own-.5))*spread,k=d/(lamp_.x*(.74+.42*full)*mix(1.,spread,.5));
+     light+=lamp_.y*(3.4+3.2*full)*exp(-k*k*1.35)+lamp_.z*full*.62/(1.+pow(d/(lamp_.x*1.30),3.2))*smoothstep(end_,.35*end_,d);halo+=full*pow(max(0.,1.-d/4.6),3.);}
+    float turn=atan(on.y,on.x),rays=.72+.28*sin(turn*19.+lamp_.w)*sin(turn*31.+2.3*lamp_.w);
+    gl_FragColor=vec4(vec3(1.,.985,.95)*(light*level*1.6+.034*halo*rays*lamp_.y),1.);}`})
  m.userData.emitter=true
  const o=new T.Mesh(g,m);o.name='Glare of the banks';o.frustumCulled=false;o.renderOrder=7;o.userData.noShadow=true;return o
 }
-export function masts(parent:T.Object3D,list:readonly MastPlan[],{lit=false,low=false,level=1}:{lit?:boolean,low?:boolean,level?:number}={}){
+export function masts(parent:T.Object3D,list:readonly MastPlan[],{lit=false,low=false,level=1,spread=1}:{lit?:boolean,low?:boolean,level?:number,spread?:number}={}){
  const b=new Body(),up=new Body(),g=new Lens(),hold=group(parent);hold.name='Floodlight masts';for(const k of list)buildMast(b,g,k,low,up)
  b.into(hold);settle(hold)
  // Forty metres up the sun is wider than a lamp: on the sand lies the shadow of the pole, and of the head hardly more than a haze.
  const heads=group(hold);up.into(heads);settle(heads);heads.traverse(o=>{o.castShadow=false;o.userData.noShadow=true})
  const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute(g.p,3));f.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));f.setAttribute('heart',new T.Float32BufferAttribute(g.c,3))
  const lamps=new T.Mesh(f,glass(lit,level));lamps.name='Floodlights';lamps.castShadow=lamps.receiveShadow=false;lamps.userData.noShadow=true;hold.add(lamps)
- if(lit)hold.add(glare(list,level))
+ if(lit)hold.add(glare(list,level,spread))
  return hold
 }

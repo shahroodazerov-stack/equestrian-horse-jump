@@ -46,4 +46,5 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  foldedSeats(root,list,low);const sand=onSand(s,q);q.print.into(root,'Boards and cloths')
  return {screens,things:[...sand,...atWork(s)]}
 }
-export const shanghai:Setting={fair:null,whole,land:{city:plan,town:b=>{const n=b.p.length/2;let x=0,z=0;for(let i=0;i<n;i++){x+=b.p[2*i]/n;z+=b.p[2*i+1]/n}return built.some(([a,c,r])=>Math.hypot(x-a,z-c)<r)?undefined:b}}}
+export const shanghai:Setting={fair:null,whole,land:{city:plan,town:b=>{const n=b.p.length/2;let x=0,z=0;for(let i=0;i<n;i++){x+=b.p[2*i]/n;z+=b.p[2*i+1]/n}// Right of the grey block the sky is empty but for one far office (605): whatever is tall there stands lower or not at all.
+ if(b.h>40&&z<-250&&x>0&&x<-.8*z)return undefined;return built.some(([a,c,r])=>Math.hypot(x-a,z-c)<r)?undefined:b}}}

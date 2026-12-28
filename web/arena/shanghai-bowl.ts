@@ -13,7 +13,7 @@ const hash=(a:number,b=0,c=0)=>{const s=sin(a*12.9898+b*78.233+c*37.719)*43758.5
 // The middle of the sand lies here: the ring is 60 by 90 m and its gate end stands where every ring has it.
 export const middle=15
 export const tread=.83,rise=.485,rows=15,foot=1.3
-export const deck=()=>paint('concrete',0x90979d),riser=()=>paint('concrete',0x9ca3aa),pale=()=>paint('concrete',0xacb2b7),cheek=()=>paint('concrete',0xa0a5a9),wall=()=>paint('steel',0x7b8088),dim=()=>paint('steel',0x5b5d5f),dark=()=>paint('render',0x17181a),rail=()=>paint('steel',0x23262a),clay=()=>paint('render',0xc4603a)
+export const deck=()=>paint('concrete',0x90979d),riser=()=>paint('concrete',0x9ca3aa),pale=()=>paint('concrete',0xacb2b7),cheek=()=>paint('concrete',0xa0a5a9),wall=()=>paint('steel',0x7b8088),dim=()=>paint('steel',0x5b5d5f),dark=()=>paint('render',0x17181a),rail=()=>paint('steel',0x23262a),clay=()=>paint('render',0x9a4a34)
 // A way out: its middle, its width and the rows it takes.
 export type Way={x:number,w:number,from:number,to:number,open?:boolean,n?:number}
 export type Block={
@@ -117,7 +117,7 @@ const stretches=(j:number)=>between(-long+.4,long-.4,[...stairs.filter(s=>j>=s.f
 const round_=(i:number,j:number,k:number):[number,number][]=>{const h=half(depth(j));return i?between(-h+(i===2&&k<0?1.4:.2),h-(i===2&&k>0?1.4:.2),[]):j>3?between(-h+.25,h-.25,[]):[]}
 const frame=(i:number,k:number)=>{const a=(i+.5)*step;return {x:bend.x+flat*Math.cos(a),z:middle+k*(long+flat*sin(a)),yaw:-PI/2-k*a}}
 // White boxes with flowers hang on the rail of the glass, by twos and threes and not before every table. In the frame of the bank.
-const hung=(j:number,l:number,e:number):P3[]=>{const out:P3[]=[];if(j)for(let x=l+1.2+3*hash(j,l);x<e-(e-l<8?1:2.6);x+=6.2+8*hash(x,j)){const n=1+floor(hash(j,x)*2.4);for(let i=0;i<n;i++)if(x+i*1.02<e-.5)out.push([x+i*1.02,level(j)+.70+.012*(hash(x,i)-.5),.10-depth(j)])}return out}
+const hung=(j:number,l:number,e:number):P3[]=>{const out:P3[]=[];if(j)for(let x=l+1.2+3*hash(j,l);x<e-(e-l<8?1:2.6);x+=6.2+8*hash(x,j)){const n=1+floor(hash(j,x)*2.4);for(let i=0;i<n;i++)if(x+i*1.02<e-.5)out.push([x+i*1.02,level(j)+.34+.012*(hash(x,i)-.5),.10-depth(j)])}return out}
 // All of them in the world, and which way they lie, for the flowers.
 export function boxes(){
  const out:(readonly [number,number,number,number])[]=[],put=(f:{x:number,z:number,yaw:number},[u,y,v]:P3)=>{const c=Math.cos(f.yaw),s=sin(f.yaw);out.push([f.x+c*u+s*v,f.z-s*u+c*v,y,f.yaw+PI])}
@@ -136,9 +136,9 @@ function covered(b:Tiers['b'],m:ReturnType<typeof paint>,x:number,y:number,z:num
 const slab_=()=>paint('concrete',0x92989e),tread_=()=>paint('concrete',0x9ba1a6),navy=()=>paint('render',0x1b2746)
 // The glass, the tables and whoever sits there, on one terrace from l to e.
 function laid(t:Tiers,q:Boards,j:number,l:number,e:number){
- const {b,low,r}=t,T=terrace.tread,y=level(j),z=-depth(j),cover=paint('canvas',0xb9bec6),cloths=[paint('canvas',0x4c5f8e),paint('canvas',0xa9b0ba),paint('canvas',0x7485a6)],ware=paint('render',0xe6e7e6),steel=rail()
- // The glass stands a hand's breadth behind the edge, in panes of a metre and a half, a dark tube along its head.
- if(j){const g=z-.07,h=y+.94;for(let a=l;a<e-.01;){const u=((a-l)%run)/run,c=min(e,a+(1-u)*run);q.print.quad(...four(t,a,c,y+.03,h,g),q.film(),[u,u+(c-a)/run]);a=c}
+ const {b,low,r}=t,T=terrace.tread,y=level(j),z=-depth(j),cover=paint('canvas',0xd3d8df),cloths=[paint('canvas',0x4c5f8e),paint('canvas',0xc9cfd8),paint('canvas',0xb4bfd0)],ware=paint('render',0xe6e7e6),steel=rail()
+ // The glass stands a hand's breadth behind the edge, only as high as the seat of a chair (605), a dark tube along its head.
+ if(j){const g=z-.07,h=y+.60;for(let a=l;a<e-.01;){const u=((a-l)%run)/run,c=min(e,a+(1-u)*run);q.print.quad(...four(t,a,c,y+.03,h,g),q.film(),[u,u+(c-a)/run]);a=c}
   b.pipe(steel,[[l,h+.02,g],[e,h+.02,g]],.019,low?3:5);for(let i=0,n=max(1,round((e-l)/(low?3:1.5)));i<=n;i++)b.bar(steel,[l+(e-l)*i/n,y,g-.03],[l+(e-l)*i/n,h,g-.03],.03,.012,false)
   for(const x of [l,e]){b.pipe(steel,[[x,h+.02,g],[x,h+.02,g-T+.5]],.017,3);b.pipe(steel,[[x,y,g-T*.45],[x,h,g-T*.45]],.017,3)}}
  const n=max(1,floor((e-l)/2.55)),w=(e-l)/n

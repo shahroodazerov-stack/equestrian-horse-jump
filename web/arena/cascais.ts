@@ -13,7 +13,7 @@ import {Face} from './joinery'
 import {lot,washed} from './lived'
 import type {Work} from './parts'
 import type {Setting} from './places'
-import {barrier,leafy,lorry} from './real/bits'
+import {barrier,lorry} from './real/bits'
 import {cars,lane} from './real/cars'
 import {vehicles} from './real/vehicles'
 import {group} from '../mesh'
@@ -89,10 +89,12 @@ function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number){
  const {b,low}=k,o=outlineOf(f,.62),pts=[2,3,4,5,6,7].map(i=>o[i]),g=garden(site,low,31),line:[number,number,number,number,number][]=[]
  for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],l=hypot(q[0]-p[0],q[1]-p[1]),m=max(1,round(l/(low?3:1.1)));for(let j=i?1:0;j<=m;j++){const t=j/m,n=line.length;line.push([p[0]+(q[0]-p[0])*t+.05*(lot([n,1,29])-.5),p[1]+(q[1]-p[1])*t+.05*(lot([n,2,29])-.5),.60,.54+.12*lot([n,3,29]),.56+.20*lot([n,4,29])])}
   for(let j=0;j<round(l/2);j++){const a=j/round(l/2),c=(j+.985)/round(l/2),P=(t:number,y:number):P3=>[p[0]+(q[0]-p[0])*t,y,p[1]+(q[1]-p[1])*t];b.bar(paint('fibre',0x2c3036),P(a,.50),P(c,.50),.52,.34,false)}}
- g.bank(line,{loose:1.6,tint:0xb9c7a4});g.end(root)
+ g.bank(line,{loose:1.6,tint:0xb9c7a4})
+ const w=new Face(b,tent.x,0,tent.z,tent.yaw);for(let i=0;i<13;i++)for(const e of [-.2,.18]){const p=w.at(trough(i)+e,.2,.29);g.shrub(p[0],p[1],p[2],.17+.05*lot([i,e*50,13]),.24+.10*lot([i,e*50,14]),'broad',{tint:0x9fb58a})}
+ g.end(root)
 }
 // ---------------------------------------------------------------- the white tent
-const tent={x:34.75,z:8.6,yaw:-PI/2+.0275,u0:-34.4,u1:34,d:19.4,v:2.35} as const
+const tent={x:34.75,z:8.6,yaw:-PI/2+.0275,u0:-34.4,u1:34,d:19.4,v:2.35} as const,trough=(i:number)=>tent.u0+2.4+i*5.3+.8*lot([i,1,13])
 function guests(k:Work,s:Stage){
  const {b,low}=k,f=new Face(b,tent.x,0,tent.z,tent.yaw),{u0,u1,d,v}=tent,n=13,bay=(u1-u0)/n
  deck(k,f,{u0,u1,d,h:v,legs:false,sides:'',top:paint('fibre',0x77736c)})
@@ -116,8 +118,8 @@ function guests(k:Work,s:Stage){
  if(!low)for(let i=0;i<n;i++){lamp(s.root,...f.at(u0+(i+.5)*bay,v+4.5,-4.4),.5,.10,.5);if(i%2)lamp(s.root,...f.at(u0+(i+.5)*bay,v+5.0,-9.6),.5,.10,.5)}
  // In the evening the lamps of the caterers are on: warm on the cloth overhead, in pools on the curtain at the back.
  if(s.night||s.evening){const share=s.night?1:.55,point=(u:number,y:number,o:number)=>f.at(u,y,o);litRoof(s,{u0,u1,d,every:bay,top:roof,point,hue:[1,.76,.46],share:.42*share});litWall(s,{u0:u0+.5,u1:u1-.5,v0:v+.1,v1:v+4.5,o:-13.0,every:bay*.62,point,hue:[1,.66,.34],share:.62*share})}
- // Black troughs with a few flowers stand along the foot of the wall.
- for(let i=0;i<13;i++){const u=u0+2.4+i*5.3+.8*lot([i,1,13]);f.box(paint('fibre',0x24262a),u-.42,u+.42,0,.24,.16,.42,'b');leafy(b,f.at(u-.18,.22,.29),.17,.22,[i,1,13],low);leafy(b,f.at(u+.2,.22,.29),.18,.26,[i,2,13],low)}
+ // Black troughs stand along the foot of the wall; `planter` puts the ivy in.
+ for(let i=0;i<13;i++){const u=trough(i);f.box(paint('fibre',0x24262a),u-.42,u+.42,0,.24,.16,.42,'b');}
  // The terrace in the sun at the park end, one step lower, and the smaller tent behind it.
  const t={u0:u0-12.8,u1:u0-.1,d:11.6,v:1.9};deck(k,f,{u0:t.u0,u1:t.u1,d:t.d,h:t.v,legs:false,skirt:0xe9e9e4,sides:'fkl',top:paint('timber',0x8d857a),o:-1.6});handrail(k,[f.at(t.u1,t.v,-1.7),f.at(t.u0+.1,t.v,-1.7),f.at(t.u0+.1,t.v,-13)],1.08,steel(),1.6);stairs(k,f.at(t.u0-3.0,0,-9.2),f.at(t.u0-.1,t.v,-9.2),1.8,paint('timber',0x8d857a))
  for(const [u,o,q] of [[-44.4,-4.4,1],[-40.1,-8.8,2],[-38.6,-4.0,3]] as const){const p=f.at(u,t.v,o);parasol(k,p[0],p[1],p[2],1.7,2.6,0xf0efe9,q)}dining(k,f,{u0:t.u0+.6,u1:t.u1-.4,o0:-3,o1:-12,v:t.v,rows:3,w:1.4,gap:1.6,full:.7,seed:131,stand:.3,cloth:0xe9e6dd})
