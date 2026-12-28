@@ -57,7 +57,7 @@ const stems:readonly Palm[]=[
  {kind:'royal',x:-73,z:3.6,h:13},{kind:'royal',x:-75.4,z:49.4,h:14.4},{kind:'royal',x:-77.4,z:12,h:12.8},{kind:'coconut',x:-61,z:-6.4,h:10.6,lean:[.8,0]},{kind:'coconut',x:-55.6,z:-9.8,h:12.4,lean:[.2,1.1]},{kind:'coconut',x:-51.4,z:-13.4,h:10.2,lean:[1.1,.2]},
  {kind:'royal',x:12.4,z:-47.8,h:9.6},{kind:'coconut',x:-7.4,z:-46.4,h:6.4,lean:[-.6,.4]},{kind:'coconut',x:20.6,z:-37.6,h:7.4,lean:[-.8,.6]},{kind:'royal',x:-48,z:104,h:12.4},{kind:'royal',x:-46,z:90.6,h:11.2},{kind:'coconut',x:37.8,z:52,h:7.6,lean:[-.4,.5],size:.85}]
 // The club's own colours, blue over yellow.
-const club=(c:CanvasRenderingContext2D)=>{c.fillStyle='#2b7fc4';c.fillRect(0,0,60,20);c.fillStyle='#f3cf2f';c.fillRect(0,20,60,20)}
+const club=(c:CanvasRenderingContext2D)=>{c.fillStyle='#2170b8';c.fillRect(0,0,60,20);c.fillStyle='#efc52a';c.fillRect(0,20,60,20)}
 // What stands on the rock, 38 m with its foot: eight metres of plinth, the robe in long folds, the arms spread. From the ring it is no more than a sign on the ridge.
 function redeemer(root:T.Object3D,low:boolean,night:boolean){
  const b=new Body(),S=paint('render',0xc9c5b6),g=group(root,-1040,699,-675),yaw=PI-.185,f=new Face(b,0,0,0,yaw),n=low?8:18
@@ -111,7 +111,7 @@ export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
  cloth(NW+.5,MID-1.3,0,()=>false);cloth(MID+1.3,HS+4,3,i=>i===4);cloth(HS+6,NE,2,i=>i===2||i===3);cloth(NE,E0,1,i=>i%5===4);cloth(E0,SE,4,i=>i===3);cloth(SE,SW,0,i=>i%7===5);cloth(at(17.5,60),all-6,3,i=>i===1);yield
  // ---- the house, its sheets, the poles with the colours of the club ----
  clubhouse(k,g,dine,night);yield;sheets(k,dine,night);yield
- const poles=Array.from({length:18},(_,i)=>({x:-33.95+.05*(lot(i,31)-.5),z:52.1-3.18*i,h:7.6+.1*lot(i,32),team:i===5||i===12?'BRA':'club',wide:1.3,pole:0xe8e8e3})),flags=standards(k,poles,.62,{club})
+ const poles=Array.from({length:18},(_,i)=>({x:-33.95+.05*(lot(i,31)-.5),z:52.1-3.18*i,h:7.6+.1*lot(i,32),team:i===5||i===12?'BRA':'club',wide:1.2,lean:.22*(lot(i,33)-.5),pole:0xe8e8e3})),flags=standards(k,poles,.40,{club})
  for(const [x,z,a] of [[-43.9,48.4,.06],[-41.7,48.2,-.04],[-39.5,48.3,.05],[-37.4,48.1,-.03],[-42.9,47.0,.02],[-40.8,46.9,.08],[-38.5,46.8,-.05],[-36.4,46.9,.03]] as const)slatted(k,x,z,a,1.95,Y);for(const [o,w] of [[-.95,1.3],[-.5,2.1],[0,2.5],[.5,2.2],[.98,1.25]] as const)g.put(hedge(w,.98+.05*lot(w,2)),-42.5+o*.12,52.1+o,.12,1.1,Y);for(let i=0;i<14;i++){const p=(q:number):P2=>[-42.5+1.95*cos(q*6.2832/14),52.1+1.8*sin(q*6.2832/14)];g.row(p(i),p(i+1),{leaf:'fern',h:.24,wide:.5,thick:4,cards:7})}for(let i=0;i<9;i++)g.row([-46+10*lot(i,33),50.4+4*lot(i,34)],[-45.6+10*lot(i,33),50.7+4*lot(i,34)],{leaf:i%2?'croton':'strap',h:.45,wide:.6,thick:6,y:Y})
  for(let i=0;i<(low?24:34);i++){const z=-2+58*lot(i,35),x=z>47?-45+10*lot(i,36):-34.0-.3*lot(i,36);k.person(x,Y+.02,z,false,PI/2+(lot(i,37)-.5)*(z>47?4:.9))}yield
  // ---- between the rings: the awnings of the stables, the wall of diodes, the portal of the gate ----

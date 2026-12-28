@@ -498,7 +498,7 @@ export const realCourses:Record<number,Design[]>={6:[
   [up(3,6)],
   [ox(10,.95,0,{part:1}),up(9,0,{strides:1,part:2})],
   [up(2,3),ox(1,1.06,5,{strides:6})]]},
- {id:'challenge323',question:'Twelve numbers in a ring this narrow means turning, and turning takes the canter out of a horse. Keep some of it for the treble at 8.',name:'Derby da Sociedade Hípica',home:12,lines:[
+ {id:'challenge323',question:'Twelve numbers in a ring this narrow means turning, and turning takes the canter out of a horse. Keep some of it for the treble at 8.',name:'Derby da Sociedade Hípica',home:9,lines:[
   [ox(15,.9,2)],
   [up(8,5)],
   [ox(6,1,1),up(6,3,{strides:5})],
