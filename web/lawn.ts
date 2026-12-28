@@ -20,20 +20,20 @@ export async function loadBlades(){
 // country with a mask of the trail. The snippets run once per blade.
 type Site={uniforms:Record<string,T.IUniform>,declare:string,place:string,key:string,height:number,layers:{span:number,density:number,wide:number,solid?:number}[],dispose:T.Texture[],short?:boolean,wild?:readonly string[]}
 export type Lawn={update:(s:Float32Array,camera:T.Vector3)=>void,clear:()=>void,meshes:T.Mesh[]}
-export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'colour'|'base'|'sward'|'mower'>,
+export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'mid'|'colour'|'base'|'sward'|'mower'>,
  grows:(x:number,z:number)=>number,records:Impression[],low:boolean,sun:T.Vector3){
  // Blade length over the ring, four samples to a metre.
  const mw=g.width*4+1,mh=g.length*4+1,cover=new Uint8Array(mw*mh)
- for(let j=0;j<mh;j++)for(let i=0;i<mw;i++)cover[j*mw+i]=Math.round(255*Math.min(1,Math.max(0,grows(i*.25-g.width/2,j*.25-g.length/2))))
+ for(let j=0;j<mh;j++)for(let i=0;i<mw;i++)cover[j*mw+i]=Math.round(255*Math.min(1,Math.max(0,grows(i*.25-g.width/2,j*.25-g.length/2+g.mid))))
  const map=new T.DataTexture(cover,mw,mh,T.RedFormat)
  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
  // Not more than this: every blade near him has 14 triangles. With 165 a square metre Calgary was built of 2.09 million, and
  // one picture of St. Gallen drew 2.25.
  return blades(sc,{height:.056,key:'ring',dispose:[map],short:true,
   layers:low?[{span:9,density:22,wide:.17,solid:9}]:[{span:11,density:130,wide:.126,solid:14},{span:21,density:26,wide:.125}],
-  uniforms:{ring:{value:ring},cover:{value:map},extent:{value:new T.Vector2(g.width,g.length)},lawnTint:{value:new T.Vector3(...g.base.map(v=>1/v))},...turfUniforms(g.sward!,g.mower!,sun)},
+  uniforms:{ring:{value:ring},cover:{value:map},extent:{value:new T.Vector3(g.width,g.length,g.mid)},lawnTint:{value:new T.Vector3(...g.base.map(v=>1/v))},...turfUniforms(g.sward!,g.mower!,sun)},
   declare:`#define STANDS_
-   uniform sampler2D ring,cover;uniform vec2 extent;uniform vec3 lawnTint;
+   uniform sampler2D ring,cover;uniform vec3 extent;uniform vec3 lawnTint;
    float groundNoise(vec2 p){
     vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1.,0.),vec2(127.1,311.7)),dot(i+vec2(0.,1.),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5453);
@@ -45,9 +45,9 @@ export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'c
    vec2 q=vec2(at.x,-at.y);
    vec2 torn=(vec2(groundNoise(q*2.3),groundNoise(q*2.3+17.))-.5)*.62+(vec2(groundNoise(q*8.7+3.),groundNoise(q*8.7+29.))-.5)*.24;
    vec2 look_=vec2(at.x+torn.x,at.y-torn.y);
-   tall=textureLod(cover,look_/extent+.5,0.).r;
-   tall*=step(abs(at.x),extent.x*.5-.05)*step(abs(at.y),extent.y*.5-.05);
-   lawnBase=swardAt(q,textureLod(ring,vec2(look_.x/extent.x+.5,.5-look_.y/extent.y),1.6).rgb*lawnTint);
+   tall=textureLod(cover,(look_-vec2(0.,extent.z))/extent.xy+.5,0.).r;
+   tall*=step(abs(at.x),extent.x*.5-.05)*step(abs(at.y-extent.z),extent.y*.5-.05);
+   lawnBase=swardAt(q,textureLod(ring,vec2(look_.x/extent.x+.5,.5-(look_.y-extent.z)/extent.y),1.6).rgb*lawnTint);
    // The roller laid them over, and an old pasture grows in tufts.
    combed=layAt(at,1.);
    tall*=1.+turfWay.z*.9*(groundNoise(q*1.7)-.42);

@@ -384,10 +384,10 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
  // By day the stands throw their shade from the map of the whole arena alone.
  if(!dress&&!c.night&&photographed(c))outside(sc,ring)
  else if(!dress&&!performanceMode)for(const o of sc.children)if(o===structure||o.name==='Grandstand frame')o.traverse(m=>{if(m instanceof T.Mesh&&m.castShadow&&!(m instanceof T.InstancedMesh))strips(m)})
- if(relay)return {indirect,seating,weather,board:results(score,c),relay}
+ if(relay)return {indirect,seating,weather,step:undefined,board:results(score,c),relay}
  const {mat:board,draw:drawBoard,tune}=ledWall(c)
  tune(plane(score,board,16.45,5.61,0,6,.325))
  const displays=sc.getObjectByName('Ringside rooms')?.userData.displays
  if(displays)monitors(sc,displays,c,performanceMode,board)
- return {indirect,seating,weather,board:drawBoard,relay}
+ return {indirect,seating,weather,step:undefined,board:drawBoard,relay}
 }

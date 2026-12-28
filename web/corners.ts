@@ -28,10 +28,11 @@ export function islands(sc:T.Scene,c:Course,low:boolean){
   dressRing(sc,c,low)
   machines(sc,c,low)
  }
- // The last thing that is planted: all of it becomes two meshes. By day their
- // shadows lie in the map of the whole arena, which is enough for Performance.
- for(const o of closeRing(sc))if(low&&!c.night)o.castShadow=false
+ finishRing(sc,c,low)
 }
+// The last thing that is planted: all of it becomes two meshes. By day their
+// shadows lie in the map of the whole arena, which is enough for Performance.
+export function finishRing(sc:T.Scene,c:Course,low:boolean){for(const o of closeRing(sc))if(low&&!c.night)o.castShadow=false}
 // The same family in each corner, turned to the middle of the ring.
 export function corners(sc:T.Scene,c:Course,low:boolean){
  if(c.mode!==0&&c.mode!==3)return

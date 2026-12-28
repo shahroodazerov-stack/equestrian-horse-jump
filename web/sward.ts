@@ -1,7 +1,7 @@
 import type {Course} from '../content/courses'
 import {clip} from './mesh'
 import {like,stops} from '../content/circuit'
-import {bend,floorOf} from '../content/small'
+import {bend,floorOf,sheetOf} from '../content/small'
 import {noise} from './weather'
 
 // Base sRGB and summer stress. Independent of sun colour and cut.
@@ -27,10 +27,10 @@ export function groundTraffic(c:Course,grass=false){
  const field=grass?noise(4431+site*187):undefined
  // Stamp a quarter-metre grid in floor coordinates. Arc points are
  // closer together than straight points, so weight by distance travelled.
- const w=361,h=481,arc=bend(floorOf(c))
+ const ring=floorOf(c),of=sheetOf(ring),w=4*of.wide+1,h=4*of.long+1,arc=bend(ring)
  const traffic=new Float32Array(w*h)
  function stamp(x:number,z:number,r:number,power:number){
-  const u=(x+45)*4,v=(z+60)*4,r2=16*r*r
+  const u=(x+of.x)*4,v=(z+of.z)*4,r2=16*r*r
   for(let j=Math.max(0,Math.ceil(v-4*r));j<=Math.min(h-1,v+4*r);j++){
    for(let i=Math.max(0,Math.ceil(u-4*r));i<=Math.min(w-1,u+4*r);i++){
     const f=1-((i-u)**2+(j-v)**2)/r2
@@ -78,7 +78,7 @@ export function groundTraffic(c:Course,grass=false){
   stamp(x+a*g.l*.5,-v-b*g.l*.5,1.54,-1)
  }
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-  const x=i*.25-45,z=j*.25-60,k=j*w+i
+  const x=i*.25-of.x,z=j*.25-of.z,k=j*w+i
   if(!field){traffic[k]=Math.max(0,traffic[k]);continue}
   const moisture=field(.096*x-.058*z,.058*x+.096*z)
   const edge=arc(x,z)
@@ -86,7 +86,7 @@ export function groundTraffic(c:Course,grass=false){
   traffic[k]=Math.max(0,traffic[k])+.33*rail+stress+.34*moisture+.14*field(x*.87,z*.87)
  }
  function wear(x:number,z:number){
-  const u=clip((x+45)*4,0,w-1.001),v=clip((z+60)*4,0,h-1.001)
+  const u=clip((x+of.x)*4,0,w-1.001),v=clip((z+of.z)*4,0,h-1.001)
   const i=Math.floor(u),j=Math.floor(v),k=i+j*w,a=u-i,b=v-j
   return (traffic[k]*(1-a)+traffic[k+1]*a)*(1-b)+(traffic[k+w]*(1-a)+traffic[k+w+1]*a)*b
  }
