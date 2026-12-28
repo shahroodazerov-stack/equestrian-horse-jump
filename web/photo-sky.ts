@@ -33,7 +33,9 @@ for(const [id,s] of Object.entries(newer))photographed[+id]=s.elevation
 // half of the picture would be white: there it is less than 1.
 export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number,pale?:number,relief?:number,
  // How light the brightest cloud may come out, in times of what brightest() allows. A day of thin high cloud is a light sky.
- glare?:number}
+ glare?:number,
+ // How light open blue comes out in the picture, 0 to 255 of its blue. See skyLevel.
+ blue?:number}
 const noon=[1.05,1,.9] as [number,number,number]
 const rigs:Record<number,Rig>={
  0:{sun:5.4,tint:[1.06,1,.89],sky:1.02,exposure:1.37,haze:.0021,disc:true},
@@ -64,6 +66,8 @@ export function plateFor(c:Course){
 }
 export function rigFor(c:Course):Rig{
  const rig=weatherLight(c,clearRig(c),rigs),mood=moodFor(c),polar=rig.polar??0
+ // Over an open ring by day the sky is as light as in photographs of the place.
+ if(mood?.blue&&!closed(skyKind(c)))return {...rig,blue:mood.blue,relief:rig.relief??(cloudless.has(plateFor(c))?1:.6),glare:rig.glare??2}
  // A clear blue sky is dark enough behind its polarizing filter.
  const filter=mood?1-(1-mood.sky)*(1-.75*polar):1
  return filter===1?rig:{...rig,filter}
@@ -171,12 +175,13 @@ export function radiance(p:Plate,x:number,y:number,z:number,out:number[]){
  return out
 }
 // Mean colour of the air a few degrees above the horizon.
-export function horizonColour(p:Plate,gain:number){
+export function horizonColour(p:Plate,gain:number,relief=1){
  const c=[0,0,0],sum=new T.Color(0,0,0)
  for(let j=0;j<6;j++)for(let i=0;i<48;i++){
   const a=i/48*2*PI,y=.012+.018*j,r=sqrt(1-y*y)
   radiance(p,r*cos(a),y,r*sin(a),c)
-  sum.r+=c[0];sum.g+=c[1];sum.b+=c[2]
+  const k=relief===1?1:clip((.2126*c[0]+.7152*c[1]+.0722*c[2])*PI,.05,60)**(relief-1)
+  sum.r+=k*c[0];sum.g+=k*c[1];sum.b+=k*c[2]
  }
  return sum.multiplyScalar(gain/288)
 }
@@ -187,12 +192,37 @@ export function horizonColour(p:Plate,gain:number){
 // form. Without a sun the sky itself is what lights the ring, and there it stays as it is.
 export const brightest=(sun:T.Vector3,rig:Rig)=>rig.sun<2?1e4:.38*(rig.sun*max(.25,sun.clone().normalize().y)+rig.sky)/PI
 
+// How many times the light of its plate a sky gets in the picture. In 1,632 photographs with open sky from five shows its
+// blue lies between 190 and 225 of 255, whether the air is pale or as deep as at noon in Rome, and clouds are white. A
+// plate gives level ground the right light as a whole, but where half of it is cloud the blue between was three times too
+// dark, the colour of dusk. The level is that of open sky from four to 35 degrees up, beside the light on the ground.
+const levels=new Map<string,number>()
+function openBlue(p:Plate,relief:number){
+ const key=p.id+' '+relief,was=levels.get(key);if(was!==undefined)return was
+ const s=pixels(p),blue:number[]=[]
+ for(let j=0;j<s.height;j++){
+  const el=(1-(j+.5)/s.height)*90;if(el<4||el>35)continue
+  for(let i=0;i<s.width;i++){
+   const k=4*(j*s.width+i),r=linear[s.data[k]],g=linear[s.data[k+1]],b=linear[s.data[k+2]]
+   if(b>1.25*r)blue.push(b*clip((.2126*r+.7152*g+.0722*b)*PI,.05,60)**(relief-1))
+  }
+ }
+ // A sky that is nearly closed has nothing to measure.
+ const v=blue.length<.12*s.width*s.height*31/90?0:blue.sort((a,b)=>a-b)[blue.length>>1]
+ levels.set(key,v);return v
+}
+export function skyLevel(p:Plate,sun:T.Vector3,rig:Rig){
+ const plain=rig.sky*1.25*(rig.filter??1),blue=rig.blue?openBlue(p,rig.relief??1):0;if(!blue)return plain
+ const ground=(rig.sun*max(.25,sun.clone().normalize().y)+rig.sky)/PI
+ return .56*ground*(rig.blue!/198)**2.2/blue
+}
+
 export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  const map=plateMap(p)
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
-  uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25*(rig.filter??1)},relief:{value:rig.relief??1},
-   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},most:{value:brightest(sun,rig)*(rig.glare??1)},polar:{value:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0}},
+  uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},relief:{value:rig.relief??1},
+   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},most:{value:brightest(sun,rig)*(rig.glare??1)},polar:{value:rig.blue?0:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0}},
   vertexShader:`varying vec3 ray;
    void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar,most;uniform vec3 sun,tint;
