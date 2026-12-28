@@ -50,13 +50,13 @@ export function sailcloth(low:boolean){
   }}
 }
 export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailcloth>){
- const {b,low}=k,n=p.cloth.length,long=n*bay,L=long/2,f=new Face(b,p.x,0,p.z,p.yaw),grey=[0x585c66,0x515661,0x5d626b],blue=0x141f42,rear=grey.map(c=>paint('render',c)),lining=paint('canvas',0x23262e),inner=paint('canvas',0x565c66),M=paint('steel',post),A=paint('steel',0x7c828a)
+ const {b,low}=k,n=p.cloth.length,long=n*bay,L=long/2,f=new Face(b,p.x,0,p.z,p.yaw),grey=[0x757d84,0x6d767e,0x7d858a],blue=0x25354f,rear=grey.map(c=>paint('render',c)),lining=paint('canvas',0x23262e),inner=paint('canvas',0x565c66),M=paint('steel',post),A=paint('steel',0x7c828a)
  const [sd,sh]=p.shade??[0,0],own=(i:number)=>p.cloth[i]==='n'?blue:grey[floor(3*lot(i,p.x,2))]
  // The height of the cloth over the depth: a quarter of an egg up to the ridge and a long fall behind it.
  const R=(d:number)=>d<p.crest?p.eave+(p.ridge-p.eave)*(1-(1-d/p.crest)**2.15):p.ridge-(p.ridge-p.back)*((d-p.crest)/(p.deep-p.crest))**1.22
  const D=(v:number)=>v<.55?p.crest*(v/.55)**1.5:p.crest+(p.deep-p.crest)*(v-.55)/.45
  // Between two frames the hem is cut in a bow, and the cloth is drawn in a little.
- const P=(drop:number)=>(u:number,v:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6)),d=D(v),bow=4*e*(1-e);return f.at(-L+u*long,R(d)-drop+(low?0:.46*bow*max(0,1-d/1.5)-.07*sin(PI*e)*min(1,d/2)),-d)}
+ const P=(drop:number)=>(u:number,v:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6)),d=D(v),bow=4*e*(1-e);return f.at(-L+u*long,R(d)-drop+(low?0:.30*bow*max(0,1-d/1.5)-.07*sin(PI*e)*min(1,d/2)),-d)}
  const nu=low?n:n*6,nv=low?6:14;for(let i=0;i<n;i++)sail.bay(P(0),i/n,(i+1)/n,low?1:6,nv,own(i),i+p.x*3+p.z);membrane(b,lining,(u,v)=>P(.10)(u,1-v),nu,low?4:9,false)
  for(let i=0;i<=n;i++){
   const u=-L+i*bay+(i===0?.06:i===n?-.06:0),m=low?5:12;for(let j=0;j<m;j++){const a=D(j/m),c=D((j+1)/m);b.bar(A,f.at(u,R(a)+.02,-a),f.at(u,R(c)+.02,-c),.11,.10,false);if(!low)b.bar(M,f.at(u,R(a)-.2,-a),f.at(u,R(c)-.2,-c),.12,.22,false)}

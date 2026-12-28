@@ -126,13 +126,13 @@ export const spots:Record<string,Spot>={
  wellington:{plate:14,turn:-80,sun:[69,55],rig:day(5.9,[1.045,1,.935],1.35,1.46,.0008,{relief:.9,polar:0}),clouds:false,sand:[.80,.80,.86],mood:{fill:.74,contrast:1.06,sky:1.75,open:1.05}},
  // Half past three on a Saturday in April, when most of the photographs were taken: the sun is still high over the town, every
  // fence stands on a short hard shadow, the sand of crushed shell is nearly white and the water turquoise to where the bank ends.
- miami:{plate:12,turn:70,sand:[.73,.88,1.17],sun:[-131,53],rig:day(6.1,[1.035,1,.95],1.15,1.34,.0004,{relief:1,polar:0}),clouds:false,mood:{fill:.66,contrast:1.06,sky:1.45}},
+ miami:{plate:12,turn:70,sand:[.70,.84,1.11],sun:[-131,53],rig:day(6.1,[1.035,1,.95],1.15,1.34,.0004,{relief:1,polar:0}),clouds:false,mood:{fill:.66,contrast:1.06,sky:1.45}},
  // One o'clock in September on the harbour: the sun is high behind the long tent and lays its shadow along the rail, streaks
  // of ice cloud stand over the harbour, the towers have one bright side. The sand is crushed stone, warm and pale like oats.
- newyork:{plate:16,turn:0,sun:[131,49],rig:day(5.8,[1.05,1,.93],2.3,1.25,.0005,{relief:1.0,polar:.6}),clouds:false,sand:[.86,.735,.63],mood:{fill:1.1,contrast:1.04,sky:.94,canopy:[1.5,1.05,1.5,.010],sap:[.66,.62,.66]}},
- // Half past eleven on a Saturday in April, 2,250 m up and at the end of the dry months: white clouds stand in a sky pale with dust, the
- // sun nearly overhead and over the tents of the guests, so those who stand before the red roofs have it in their faces. The grass is watered and bright.
- mexico:{plate:1,turn:0,sun:[112,69],rig:day(5.8,[1.05,1,.93],1.5,1.33,.0008,{polar:-.15,relief:1.05}),clouds:false,mood:{fill:.52,contrast:1.10,sky:1.25,canopy:[1.4,1.15,1.5,.010],sap:[.88,.82,.72]}},
+ newyork:{plate:16,turn:0,sun:[131,49],rig:day(5.8,[1.05,1,.93],2.3,1.25,.0004,{relief:1.0,polar:1}),clouds:false,sand:[.73,.695,.70],mood:{fill:.66,contrast:1.06,sky:-1.2,canopy:[1.5,1.05,1.5,.010],sap:[.66,.62,.66]}},
+ // Three o'clock on a Saturday in April, 2,250 m up and at the end of the dry months: white clouds stand in a sky pale with dust, the sun
+ // comes over the red roofs, on the backs of those who stand there and full on the tents of the guests. The grass is watered and bright.
+ mexico:{plate:1,turn:0,sun:[-108,54],rig:day(5.8,[1.05,1,.93],1.5,1.33,.0008,{polar:-.15,relief:1.05}),clouds:false,mood:{fill:.52,contrast:1.10,sky:1.25,canopy:[1.4,1.15,1.5,.010],sap:[.88,.82,.72]}},
  // Half past eight in the morning in November: small white cloud in rows is breaking up over the mountains, the wall of Corcovado has the sun from the
  // left and the haze of the forest before it. The sand is pale when it is dry, as in the club's own photographs.
  rio:{plate:10,turn:-120,sun:[30,38],rig:day(5.8,[1.05,1,.93],1.2,1.40,.0008,{polar:0,relief:1.05}),clouds:false,damp:.12,sand:[.83,.92,1.20],low:[.0006,30],mood:{fill:.60,contrast:1.08,sky:1.9,open:1.05,canopy:[2.0,1.5,2.1,.010],sap:[.74,.84,.80]}},

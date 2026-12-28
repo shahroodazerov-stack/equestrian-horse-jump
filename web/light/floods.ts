@@ -13,7 +13,7 @@ const mast=(x:number,z:number,h:number,tx:number,tz:number,share=1,kelvin=5600):
 export const floods:Record<string,Floods>={
  // Eight masts of 27 m round the International Arena, from the air and from pictures of its Saturday nights. The two behind
  // the hall do most, since the cameras stand under its roof. Their lamps have been changed at different times: some are a little greener.
- wellington:{key:2,rim:6,strength:[5.8,3.4],ground:2.0,wood:[.42,46],beam:48,field:86,sand:[.87,.825,.725],aim:[.52,.90],open:.66,list:[
+ wellington:{key:2,rim:6,strength:[5.8,3.4],ground:2.0,wood:[.42,46],beam:48,field:86,sand:[.86,.857,.73],aim:[.62,.90],open:.86,list:[
   mast(-27,-62,27,-12,-22,.9,5300),mast(30,-62.2,27.5,14,-24,.9),mast(75.5,-23,27,16,-12,1.25,5900),mast(76.5,26,27,14,14,1.25),
   mast(31,75.5,27,12,30,.9,5200),mast(-24,77,27,-14,32,.9),mast(-69,37.2,27,-16,18,1.05,5500),mast(-72.5,-20,25.6,-15,-10,1.05,5800)]},
  // The club at the lagoon: four lattice masts with 24 lamps each at the corners of the eastern ring and two more at the western
