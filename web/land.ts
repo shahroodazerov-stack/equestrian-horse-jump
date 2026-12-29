@@ -56,14 +56,15 @@ const views:Record<string,readonly [number,number]>={versailles:[.4,7.2],alula:[
 // From the top of the stands at Versailles one looks over the park and sees wood behind wood and no hill: the survey's hills stood over them like snow.
 const sunk=new Set(['versailles'])
 const behind=new Set(['chantilly','monaco','ramatuelle','cascais','barcelona','falsterbo','vejer','newyork','miami'])
-// Where the photographs of the show have a mountain higher than the survey sees it from the middle of the ring, because the houses under it stand
-// closer than the grid of the survey can tell: degrees right of ahead, half the width, how many times higher.
-const raised:Record<string,readonly [number,number,number]>={monaco:[177,52,1.25]}
+// Where the photographs of a show have a mountain higher than the survey sees it from the middle of the ring: degrees right of ahead, half the
+// width, how many times higher. Monaco had 1.25 here, measured by a tower that stood too high itself; from the place of the camera of 0183
+// every ridge lies where the survey has it.
+const raised:Record<string,readonly [number,number,number]>={}
 // How light the ground of a place is against what the satellite says: over the Riviera at noon in July it says bare chalk.
-const tone:Record<string,number>={monaco:.60,athens:.80}
+const tone:Record<string,number>={monaco:.46,athens:.80}
 // How many times thicker the air stands before the hills by day than `murk` says. Over the harbour of Monaco on a summer day the mountain
 // behind the town is 100, 121, 153 in the light and 65, 86, 116 in the shade (0179 of the show's gallery).
-const summer:Record<string,number>={monaco:2.5,aachen:3.2,athens:1.9}
+const summer:Record<string,number>={monaco:2.8,aachen:3.2,athens:1.9}
 // Air that carries dust and salt from the strait is grey and a little yellow, not blue: how much of the blue is left in it.
 const dusty:Record<string,number>={vejer:.28}
 // Where the plate is lighter at the horizon than the sky over the hills, the haze before them came out white. How much of its light is left.

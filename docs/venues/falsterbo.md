@@ -11,8 +11,9 @@ Pictures: 420 (`real/falsterbo/sources.tsv`), an aerial picture taken during the
 - Gate end: the clock house, 59 m of white boards over the last of nine rows, red geraniums, a stair of planks at its end by the gate.
 - The gate: a white arch, 6 m from post to post, turned to the middle of the ring. Behind it on the right a white house of two floors, 8.5 m wide, eaves at 8.9 m, a balcony of grey planks over a green beam, a bar and a saddler under it. Its place is worked out from nine photographs that show it together with the arch (0017, 0088, 0152, 0158, 0165, 0190, 0196, 0375, 0395), and it falls on the white roof beside the way of the horses in the aerial picture. On the left the end of the stand, a green tent with a shop and three peaks along the way to the ring where they warm up, where a second arch stands across.
 - Left: the terrace of the guests under white halls, boxes with flowers on its edge.
-- Far end: rows of planks, two boxes one on the other for the judges, the screen behind the last row.
-- Round it: behind the rings of sand, 172 m from the middle of the lawn, the heath ends at a closed wood of birch, oak and Scots pine; the same wood again behind the far end at 138 m. In between single trees, parked cars and the lawns behind the guests.
+- Far end: rows of planks, two boxes one on the other for the judges, the screen behind the last row. The camera of photograph 0019 was worked out from the ends of the rows, the posts of the derby stand and the great birch (it stood 6.4 m up at -19, 68): the screen is 15.2 by 9 m with its lower edge at 6.6 m, five flags stand 12 m high on both sides of it, and a cloth with one name three times over hangs on the last row.
+- The stand of the derby: one roof with a bend of 62 degrees, 9.3 m high to the ring and 7.3 m behind, on zinc posts, open at the back, so that the birches show over the last row (0054, 0198, 0333, 0019).
+- Round it: 215 trees at the places of the aerial picture (`web/arena/real/heath-wood.ts`), the closed wood of birch, oak and pine 172 m behind the gate end, and the great weeping birch 22 m high behind the stand of the derby (0019, 0198, 0333).
 - Colours: grey timber, dark green boards, white. Everything is built by the club and used every summer.
 
 ## The courses
