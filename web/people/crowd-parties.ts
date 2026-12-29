@@ -143,7 +143,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
    if(alike&&!kit.includes('G')&&r()<.6){const same=colourFor(dress,cool,alike[0],alike[1]);if(!pale(same))q.cloth=same}
    if(c&&!kit.includes('F')&&!kit.includes('G')&&r()<(c.young?.8:.46)){const w=.70+.62*w_(),f=(b:number)=>min(255,round((c.colour>>b&255)*w));q.cloth=f(16)<<16|f(8)<<8|f(0)}
    // Knees go where there is room. People who know each other turn and lean in.
-   const e=n>1?(k<(n-1)/2?1:k>(n-1)/2?-1:0):0,near=g.kind==='two'?1:.6,s=sin(p.yaw),w=cos(p.yaw),dx=e*.045*near+(r()-.5)*.07,dz=(r()-.5)*.09
+   const e=n>1?(k<(n-1)/2?1:k>(n-1)/2?-1:0):0,near=g.kind==='two'?1:.6,s=sin(p.yaw),w=cos(p.yaw),dx=e*.03*near+(r()-.5)*.05,dz=(r()-.5)*.09
    q.x+=w*dx*-1+s*dz;q.z+=-s*dx*-1+w*dz
    q.yaw+=-e*(.10+.26*r())*near*(r()<.6?1:-.2)+(r()-.5)*.24+(g.kind==='friends'?lean*.4:0);q.tilt+=e*.035*near*r()
    if(q.who!<flagged||q.who!>=others){

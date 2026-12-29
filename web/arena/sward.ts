@@ -35,8 +35,8 @@ const scarred=(scar:readonly [number,number,number,number],earth=false,fray=fals
 // scar: x, z and the half widths of a place where hooves have left nothing but earth.
 // like: the green the slope has in the light of the day, linear, so that it goes with the lawn of the ring (nature/show-turf.ts).
 // as: the place whose lawn goes on up the slope, leaf by leaf (nature/show-turf.ts), and like is not asked for.
-export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0,shade=1,like,scar,long=0,fresh=0,as,lawn,field,cut,dim=1}:{/* How much of the light of the lawn reaches a slope behind it, where masts are aimed at the ring. */dim?:number,cut?:boolean,bare?:number,fresh?:number,wild?:number,mown?:number,shade?:number,lawn?:number,field?:number,like?:readonly [number,number,number],scar?:readonly [number,number,number,number],long?:number,as?:string}={}){
- if(as&&scan('sward'))return slope(as,{bare,wild,scar,long,fresh,cut,dim})
+export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0,shade=1,like,scar,long=0,fresh=0,as,lawn,field,cut,dim=1,lift}:{/* How much lighter than the lawn its steep face is, red, green and blue: turf that hangs is thin, dry and pale. */lift?:readonly [number,number,number],/* How much of the light of the lawn reaches a slope behind it, where masts are aimed at the ring. */dim?:number,cut?:boolean,bare?:number,fresh?:number,wild?:number,mown?:number,shade?:number,lawn?:number,field?:number,like?:readonly [number,number,number],scar?:readonly [number,number,number,number],long?:number,as?:string}={}){
+ if(as&&scan('sward'))return slope(as,{bare,wild,scar,long,fresh,cut,dim,lift})
  const r=regions[region],m=new T.MeshStandardMaterial({roughness:.95}),pic=scan('turf'),lean=scan('turf-n'),base=new T.Color(lawn??r.lawn),cast=like?like.map((v,i)=>v/[base.r,base.g,base.b][i]):[.60*shade,.62*shade,.66*shade]
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{pic:{value:pic??null},lean:{value:lean??null},lawn_:{value:new T.Color(lawn??r.lawn)},field_:{value:new T.Color(field??r.field)},bare_:{value:new T.Color(bare)}})
@@ -69,7 +69,7 @@ export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0,shade=1,like
 }
 // The lawn of a ring where it climbs: the same leaves, greens and patches as on the level, no mower's stripes, and as much longer
 // and more tufted as it is wild.
-function slope(place:string,{bare,wild,scar,long,fresh,cut,dim}:{dim:number,cut?:boolean,bare:number,fresh:number,wild:number,scar?:readonly [number,number,number,number],long:number}){
+function slope(place:string,{bare,wild,scar,long,fresh,cut,dim,lift}:{dim:number,lift?:readonly [number,number,number],cut?:boolean,bare:number,fresh:number,wild:number,scar?:readonly [number,number,number,number],long:number}){
  const earth=!!scar&&!!scan('trail')
  const m=new T.MeshStandardMaterial({roughness:.8}),turf=turfUniforms(turfAt(place),new T.Vector4(),new T.Vector3(0,1,0));m.name='Bank of lawn'
  m.onBeforeCompile=s=>{
@@ -124,7 +124,7 @@ function slope(place:string,{bare,wild,scar,long,fresh,cut,dim}:{dim:number,cut?
     {float px_=length(fwidth(e_)),h_=slides(e_,px_),dx_=slides(e_+vec2(.014,0.),px_)-h_,dy_=slides(e_+vec2(0.,.014),px_)-h_,damp_=smoothstep(.30,.74,gn(r_*.55+3.)*.65+gn(e_*vec2(1.3,.8)+17.)*.35);
      bare_soil=mix(vec3(.15,.18,.25),vec3(1.52,1.80,2.25),smoothstep(.30,.72,h_))*mix(vec3(1.),a_,.62)*mix(vec3(1.),vec3(dot(texture2D(trail_,r_*2.3+w_*.2).rgb/mean_,vec3(.34))),.62)*mix(vec3(.66,.64,.66),vec3(1.12),damp_)*(.80+.40*gn(e_*vec2(5.,2.2)+31.));rut_=vec2(-dx_,dy_)*9.;}`:''}
     vec2 l_=(texture2D(trailLean_,r_*.62+w_*.10).xy*2.-1.)*2.2;tilt_=vec2(l_.x*.8+l_.y*.6,-l_.x*.6+l_.y*.8)+w_*.5;${fresh?'tilt_=tilt_*.55+rut_*.8;':''}`:''}}`+scarred(scar,earth,!!fresh):''}
-   diffuseColor.rgb=c${dim===1?'':'*'+dim.toFixed(3)};open_=clamp(leafOpen*.70,0.,1.)*mix(1.,.72+.28*tuft,tall_);glow_=max(0.,-along_)*(1.-eye.y*eye.y);tilt_=${earth?'mix(leafLean*.42'+(fresh?'+lie_':'')+',tilt_,scar_)':'leafLean*.42'+(fresh?'+lie_':'')};}`)
+   diffuseColor.rgb=c${dim===1?'':'*'+dim.toFixed(3)}${lift?`*mix(vec3(1.),vec3(${lift.map(v=>v.toFixed(2)).join()})${earth?'*mix(vec3(1.),vec3(.80,.76,.44),scar_)':''},smoothstep(.95,.80,n3.y))`:''};open_=clamp(leafOpen*.70,0.,1.)*mix(1.,.72+.28*tuft,tall_);glow_=max(0.,-along_)*(1.-eye.y*eye.y);tilt_=${earth?'mix(leafLean*.42'+(fresh?'+lie_':'')+',tilt_,scar_)':'leafLean*.42'+(fresh?'+lie_':'')};}`)
    .replace('float open_=1.','vec2 tilt_=vec2(0.);float open_=1.')
    .replace('#include <normal_fragment_maps>','{float fine=1.-.35*smoothstep(12.,60.,length(vViewPosition));normal=normalize(normal+mat3(viewMatrix)*vec3(tilt_.x*fine,0.,-tilt_.y*fine)*.62);}')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.42;material.specularF90=.12;')
@@ -132,7 +132,7 @@ function slope(place:string,{bare,wild,scar,long,fresh,cut,dim}:{dim:number,cut?
     reflectedLight.indirectDiffuse*=mix(1.,open_,.8);reflectedLight.indirectSpecular*=open_*open_;`)
  }
  {const c=turf.turfGreen.value,d=turf.turfPale.value;m.userData.gives=[(c.x+d.x)/2,(c.y+d.y)/2,(c.z+d.z)/2]}
- m.customProgramCacheKey=()=>'slope2'+wild+(scar??'')+long+fresh+!!cut+dim;return m
+ m.customProgramCacheKey=()=>'slope2'+wild+(scar??'')+long+fresh+!!cut+dim+(lift??'');return m
 }
 // A grid lifted by h. Corners may be pinched by warp to follow a curved rail.
 // xs, zs: where the lines of the net run, for a slope that needs it finer in one place.

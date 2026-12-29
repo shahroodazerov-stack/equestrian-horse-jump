@@ -40,9 +40,9 @@ export function birches(s:Pick<Stage,'root'|'low'|'site'>,g:ReturnType<typeof ga
       const w=(last?.05:.34)+(last?1:.68)*(j+.6*r())/p,e=way(min(1,w)),strands=low?2:4
       for(let d=0;d<strands;d++){
        if(r()>(t.full??1)*(.50+.45*w))continue
-       const f=r()*6.3,off_=.10+.32*r(),x=e[0]+sin(f)*off_,z=e[2]+cos(f)*off_,len=min(e[1]-1.35,(.75+1.25*r())*(.65+.55*w)*(1.15-.35*u)*t.h/10),size=.92+.42*r(),step=.52*size*.74,N:P3=[sin(a)*.7+sin(f)*.4,.55,cos(a)*.7+cos(f)*.4],l=hypot(...N),lean:P3=[sin(a)*.10+(r()-.5)*.14,-1,cos(a)*.10+(r()-.5)*.14],own=1.9*(.72+.5*r())
+       const f=r()*6.3,off_=.10+.32*r(),x=e[0]+sin(f)*off_,z=e[2]+cos(f)*off_,len=min(e[1]-1.35,(.75+1.25*r())*(.65+.55*w)*(1.15-.35*u)*t.h/10),size=.60+.30*r(),step=.52*size*.84,N:P3=[sin(a)*.7+sin(f)*.4,.55,cos(a)*.7+cos(f)*.4],l=hypot(...N),lean:P3=[sin(a)*.10+(r()-.5)*.14,-1,cos(a)*.10+(r()-.5)*.14],own=1.9*(.72+.5*r())
        for(let y=0;y<len;y+=low?step*1.7:step){
-        const v=y/len;g.l.twig(r()<.72?'birchT':'birchS',x+lean[0]*y,e[1]+.12-y,z+lean[2]*y,[lean[0]+(r()-.5)*.45,-1,lean[2]+(r()-.5)*.45],size*(low?1.7:1)*(1.04-.36*v),r()*6.3,{wide:.78,sag:0,sway:.55+2.35*v*min(1,len/1.6),ao:min(1,(.62+.38*w)*(.78+.30*v)),n:[N[0]/l,N[1]/l,N[2]/l],tint:new T.Color(own*(.98+.10*v),own,own*(1.12+.2*r()))})
+        const v=y/len;g.l.twig(r()<.72?'birchT':'birchS',x+lean[0]*y,e[1]+.12-y,z+lean[2]*y,[lean[0]+(r()-.5)*.45,-1,lean[2]+(r()-.5)*.45],size*(low?1.7:1)*(1.04-.36*v),r()*6.3,{wide:.66,sag:0,sway:.55+2.35*v*min(1,len/1.6),ao:min(1,(.62+.38*w)*(.78+.30*v)),n:[N[0]/l,N[1]/l,N[2]/l],tint:new T.Color(own*(1.10+.12*v),own*.95,own*(1.45+.35*r()))})
        }
       }
      }
