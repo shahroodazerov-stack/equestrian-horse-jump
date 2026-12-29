@@ -1,5 +1,6 @@
 // The ground at Markopoulo. The lawn lies in a hollow: dry banks on the left and at the far end, two walls of concrete with a bed
 // between them at the gate, a paved square nearly five metres up behind all of it. On the right the path before the stand is level.
+import {pieces} from './real/pieces'
 import type * as T from 'three'
 import {Color} from 'three'
 import {group} from '../mesh'
@@ -108,5 +109,5 @@ export function grounds(s:Stage){
  const arc=(z0:number,z1:number,k:number):P2[]=>Array.from({length:k+1},(_,i)=>{const z=z0+(z1-z0)*i/k,a=Math.asin((z-centre[1])/rail);return [centre[0]+rail*Math.cos(a)+.12,z] as P2})
  const fence:P2[]=[[34.7,60.15],...arc(60.15,far-.1,low?10:24),[43.7,far-.12],[-37.3,far-.12],...Array.from({length:low?9:20},(_,i)=>{const z=far+(60.15-far)*(i+1)/(low?9:20);return [left(z)-.12,z] as P2}),[-27.4,60.2]];whiteRail(b,fence,low)
  if(!low){const l=new Leaves(low,61);verge(l,fence);const m=l.build();m.name='Long grass under the rail';m.castShadow=false;s.sc.add(m)}
- b.into(root);settle(root,{cell:64})
+ b.into(root);pieces(settle(root,{cell:64}))
 }

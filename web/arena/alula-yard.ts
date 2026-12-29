@@ -1,5 +1,6 @@
 // What stands round the sand at AlFursan village: seven masts painted like timber, the score board and two frames of beams on the desert
 // side, cars left wherever there was room, a tent of black goat hair, pony lines under palm leaf, and the stables behind the hall.
+import {pieces} from './real/pieces'
 import {group} from '../mesh'
 import {hash} from './alula-plan'
 import {pictureOf,type Signs} from './alula-signs'
@@ -83,7 +84,7 @@ export function yard(s:Stage,q:Signs):Wall[]{
  // The camera stands on a scaffold at the far end, behind the black boards.
  const rod=paint('zinc',0xa9aeae);for(const x of [15.4,18.2])for(const z of [-63.4,-65.4])b.pipe(rod,[[x,0,z],[x,3.05,z]],.026,low?4:6);b.slab(paint('timber',0x9c8156),16.8,1.98,-64.4,3,.06,2.2,'');for(const y of [2.5,3])for(const [p,r] of [[[15.4,-63.4],[18.2,-63.4]],[[15.4,-65.4],[18.2,-65.4]],[[15.4,-63.4],[15.4,-65.4]],[[18.2,-63.4],[18.2,-65.4]]] as const)b.pipe(rod,[[p[0],y,p[1]],[r[0],y,r[1]]],.022,low?3:5)
  b.slab(steel(),16.9,3.28,-63.9,.26,.26,.62,'');b.pipe(steel(),[[16.9,2,-63.9],[16.9,3.16,-63.9]],.05,6)
- b.into(root);settle(root,{cell:70});cars(s)
+ b.into(root);pieces(settle(root,{cell:70}));cars(s)
  // With the sun still over the canyon nobody has switched them on (photograph 0438).
  const lit=s.night;masts(s.root,([[-23.7,-1,0,0],[-23.7,-32,0,-32],[22.8,61.9,2,20],[.2,62,-4,24],[12.4,-62,2,-22],[-1.1,-61.9,-6,-24]] as const).map(([x,z,ax,az],i)=>({x,z,h:16.8+.3*hash(i,2),foot:.27,neck:.17,colour:0xb98a4c,frame:0x8d969a,lamps:{cols:3,rows:2,gap:[.78,.82] as const,size:.58,form:'led' as const,top:3,under:2,body:0x9da5a6},aim:[ax,az] as const,white:5000,ladder:false,rod:0})),{lit,low,level:s.night?1:.35})
  // The tractor with its leveller and the water lorry wait in the run-off at the far end; poles and wings of the builder beside them.

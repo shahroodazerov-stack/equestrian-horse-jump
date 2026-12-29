@@ -1,5 +1,6 @@
 // The four corners of the ring in Shanghai: the wall with the big screen over the place of the prize-giving, a small screen
 // opposite, two round towers of glass, and the way in for the horses under the seats of the gate end.
+import {pieces} from './real/pieces'
 import {group} from '../mesh'
 import {along,Body,type P3} from './body'
 import {clear} from './parts'
@@ -106,7 +107,7 @@ export function corners(s:Stage,q:Boards,panes:Glass,rooms:Glass):Wall[]{
   lit(-W,W,h,H,q.lit.face('lintel',300,68,lintel));for(const [a,c] of [[-W,-w],[w,W]] as const)lit(a,c,0,h,q.lit.face('post',62,148,post_))
   paper(G,-8.2,8.7,4.0,5.52,z0+.14,q.one('long',1100,62,long))
  }
- b.into(root);settle(root,{cell:70});void along
+ b.into(root);pieces(settle(root,{cell:70}));void along
  const face=(at:ReturnType<typeof corner>,y:number,d:number,yaw:number,w:number,h:number,u=0):Wall=>{const [x,,z]=at(u,y,d);return {x,y,z:z+middle,yaw,w,h}}
  return [face(A,9.43,.44,yaw,12.5,5,1.52),face(B,10.36,.22,yawB,8.4,4.72)]
 }
