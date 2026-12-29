@@ -82,17 +82,22 @@ export function litLikeLawn(m:T.Material,leaf:boolean,bare=leaf?'':'earth_'){
    if(lawnDry>0.){
     // Where on the lawn: the same for the ground and for the blade that stands on it, or a rug lies round the horse.
     vec2 at_=((vec4(-vViewPosition,0.)*viewMatrix).xyz+cameraPosition).xz+vec2(400.,400.);float reach_=length(vViewPosition),near_=1.-smoothstep(60.,170.,reach_);
-    float wide_=.55*lawnLump_(at_/5.7)+.45*lawnLump_(at_/2.1+17.),worn_=lawnLump_(at_/11.+80.),/* scuffs with a torn edge, a hoof wide to a horse long */torn_=.46*lawnLump_(at_/vec2(1.35,.80)+5.)+.32*lawnLump_(at_/.43+31.)+.22*lawnLump_(at_/.17+11.)+.30*(worn_-.5),bare_=smoothstep(.675,.745,torn_);
-    // Tufts a hand wide, and the marks of studs: dark, torn open, most of them where the leaf is worn already. Both go over into their mean before they
-    // are finer than a dot of the picture (0019: 165, 153, 116 in a scuff and 60 to 125 in a cut, beside turf of 175, 175, 108).
-    float dot_=max(length(dFdx(at_)),length(dFdy(at_))),tuft_=0.,cut_=0.;
-    if(reach_<150.){
-     tuft_=(lawnLump_(at_/.115+3.)-.5)*(1.-smoothstep(.07,.20,dot_))+(lawnLump_(at_/.29+47.)-.5)*(1.-smoothstep(.17,.50,dot_));
-     vec2 cell_=floor(at_/.37),off_=fract(at_/.37)-.5-.34*(vec2(lawnLot_(cell_+7.),lawnLot_(cell_+13.))-.5);float turn_=6.28*lawnLot_(cell_+29.),broad_=.10+.13*lawnLot_(cell_+5.);
-     off_=vec2(off_.x*cos(turn_)+off_.y*sin(turn_),(off_.y*cos(turn_)-off_.x*sin(turn_))*1.8)+.13*vec2(lawnLump_(at_/.045)-.5,lawnLump_(at_/.045+9.)-.5);
-     cut_=step(lawnLot_(cell_+3.),.015+.40*smoothstep(.47,.66,torn_))*mix(1.-smoothstep(broad_*.55,broad_,length(off_)),.10,smoothstep(.09,.26,dot_));
+    float wide_=.275*lawnLump_(at_/5.7)+.225*lawnLump_(at_/2.1+17.)+.5*lawnLump_(at_/.9+23.),worn_=lawnLump_(at_/11.+80.),trod_=smoothstep(.58,.86,lawnLump_(at_/3.1+61.));
+    /* scuffs with a torn edge, a hoof wide to a horse long */
+    float torn_=.54*lawnLump_(at_/vec2(2.1,1.45)+5.)+.28*lawnLump_(at_/.47+31.)+.18*lawnLump_(at_/.17+11.)+.34*(worn_-.5),bare_=smoothstep(.655,.745,torn_);
+    // Tufts a hand wide, and what studs have torn open: dark, most of it where many have landed. All of it goes over into its mean before it is finer
+    // than a dot of the picture. Beside turf of 175, 175, 108 a scuff on 0019 has 165, 153, 116 and a cut 60 to 125.
+    float dot_=max(length(dFdx(at_)),length(dFdy(at_))),fine_=0.,tuft_=0.,cut_=0.;
+    if(dot_<.13)fine_=(lawnLump_(at_/.052+3.)-.5)*(1.-smoothstep(.045,.13,dot_));
+    if(dot_<.6)tuft_=.8*fine_+(lawnLump_(at_/.13+3.)-.5)*(1.-smoothstep(.10,.26,dot_))+.6*(lawnLump_(at_/.31+47.)-.5)*(1.-smoothstep(.2,.6,dot_));
+    vec2 cell_=floor(at_/.44);float often_=.02+.55*trod_;
+    if(dot_<.34&&lawnLot_(cell_+3.)<often_){
+     vec2 off_=fract(at_/.44)-.5-.34*(vec2(lawnLot_(cell_+7.),lawnLot_(cell_+13.))-.5);float turn_=6.28*lawnLot_(cell_+29.),broad_=.15+.24*lawnLot_(cell_+5.);
+     off_=vec2(off_.x*cos(turn_)+off_.y*sin(turn_),(off_.y*cos(turn_)-off_.x*sin(turn_))*1.5)+.30*vec2(lawnLump_(at_/.06)-.5,lawnLump_(at_/.06+9.)-.5);
+     cut_=1.-smoothstep(broad_*.25,broad_,length(off_));
     }
-    reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.86,.90,.86),vec3(1.12,1.07,.98),smoothstep(.25,.75,wide_)),lawnDry)*(1.+lawnDry*.62*tuft_)*mix(vec3(1.),vec3(.88,.70,1.10)*(1.+.9*tuft_),lawnDry*bare_*mix(.60,1.,near_))*mix(vec3(1.),vec3(1.08,1.01,.96),lawnDry*(1.-bare_)*smoothstep(.56,.67,torn_))*mix(vec3(1.),vec3(.34,.31,.40),lawnDry*cut_);
+    cut_=mix(cut_,.12*often_,smoothstep(.12,.34,dot_));
+    reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.91,1.02,.76),vec3(1.09,.99,1.14),smoothstep(.28,.72,wide_))*(1.+.8*tuft_)*(1.-.2*trod_)*mix(vec3(1.),vec3(.84,.71,1.06)*(1.+.9*fine_),bare_*mix(.60,1.,near_))*mix(vec3(1.),vec3(1.04,.94,1.04),(1.-bare_)*smoothstep(.52,.66,torn_))*mix(vec3(1.),vec3(.24,.22,.27),cut_),lawnDry);
    }
    #if NUM_DIR_LIGHTS > 0
     vec2 look_=-inverseTransformDirection(geometryViewDir,viewMatrix).xz,sun_=inverseTransformDirection(directionalLights[0].direction,viewMatrix).xz;
