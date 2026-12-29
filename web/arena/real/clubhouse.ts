@@ -17,18 +17,20 @@ import type {Stage} from './stage'
 import {stamp,works,type At,type Works} from './works'
 import type * as T from 'three'
 const {sin,cos,PI,min,max,round,abs,atan2,floor,ceil,hypot}=Math
-const taupe=0xd2c7bb,slate=0x5f6a79,orange=0xa98270,old=0x8c8475
+const taupe=0xd2c7bb,slate=0x59616a,orange=0xb39a80,old=0x8c8475
 // Concrete tiles with one roll each, laid sixty years ago: every tile is there, a flat pan and a roll that throws its shade on the next,
 // none of the colour of its neighbour, pale where lichen sits and dark where water runs. Corners as in courses(): eave left and right as
 // one sees them, then ridge right and left.
 function rolled(b:Body,m:T.Material,a:P3,c:P3,d:P3,e:P3,{step=.36,wide=.30,roll=.046,seed=0}:{step?:number,wide?:number,roll?:number,seed?:number}={}){
  const sub=(p:P3,q:P3):P3=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],dot=(p:P3,q:P3)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],W=hypot(...sub(c,a)),U=sub(c,a).map(v=>v/W) as unknown as P3,E=sub(e,a),lean=dot(E,U),V0:P3=[E[0]-U[0]*lean,E[1]-U[1]*lean,E[2]-U[2]*lean],L=hypot(...V0),V=V0.map(v=>v/L) as unknown as P3
  const N:P3=[U[1]*V[2]-U[2]*V[1],U[2]*V[0]-U[0]*V[2],U[0]*V[1]-U[1]*V[0]],far=dot(sub(d,c),U),n=max(1,round(L/step)),P_=(u:number,v:number,h:number):P3=>[a[0]+U[0]*u+V[0]*v+N[0]*h,a[1]+U[1]*u+V[1]*v+N[1]*h,a[2]+U[2]*u+V[2]*v+N[2]*h]
+ // The felt under them, for wherever a tile is cut at a hip and one could look through.
+ b.hue=[.30,.29,.28];b.quad(m,a,c,d,e,U);b.hue=undefined
  for(let i=0;i<n;i++){const v0=L*i/n,v1=L*(i+1)/n,t=(i+.5)/n,l=lean*t,r=W+far*t
   for(let k=floor(l/wide);k<ceil(r/wide);k++){const x0=max(l,k*wide),x1=min(r,(k+1)*wide),w=x1-x0;if(w<.05)continue
    const p=P_(x0,v0,0),q=lot([k,i,seed],1),moss=drift(p[0]*.7+p[2]*.7+seed,p[1]*1.3+seed*3),slip=lot([k,i,seed],2)<.03?.018:0
    // Soot in the joints near the eave, lichen in clouds, and one tile in fourteen put in new.
-   let g=.58+.62*q+.46*(moss-.5);if(lot([k,i,seed],3)<.07)g*=q<.5?1.42:.60;b.hue=[g*(1+.05*(q-.5)+.05*moss),g,g*(1-.05*moss-.06*(q-.5))]
+   let g=.56+.64*q+.72*(moss-.5);if(lot([k,i,seed],3)<.07)g*=q<.5?1.42:.60;b.hue=[g*(1+.09*(q-.5)+.05*moss),g*(1+.02*moss),g*(1-.13*moss-.09*(q-.5))]
    const lo=(x:number,h:number)=>P_(x,v0-slip,.052+h),hi=(x:number,h:number)=>P_(x,v1,.016+h),xa=x0+w*.50,xm=x0+w*.76
    b.quad(m,lo(x0,0),lo(xa,0),hi(xa,0),hi(x0,0),U);b.quad(m,lo(xa,0),lo(xm,roll),hi(xm,roll),hi(xa,0),U);b.quad(m,lo(xm,roll),lo(x1,.006),hi(x1,.006),hi(xm,roll),U)
    const old_=b.hue;b.hue=[g*.42,g*.41,g*.40];b.quad(m,P_(x0,v0-slip,.012),P_(x1,v0-slip,.012),lo(x1,.004),lo(x0,0),U);b.quad(m,lo(xa,0),lo(x1,.004),lo(xm,roll),lo(xm,roll),U);b.hue=old_}}
@@ -39,7 +41,7 @@ function rolled(b:Body,m:T.Material,a:P3,c:P3,d:P3,e:P3,{step=.36,wide=.30,roll=
 type House={x:number,z:number,yaw:number,w:number,d:number,ground:number,first:number,storey:number,floors:number,top:number,rise:number,front:number,roof?:'half',stack?:number,wrap?:number}
 type Lay=(a:P3,c:P3,d:P3,e:P3,seen?:boolean)=>void
 function house(k:Works,s:Stage,h:House,chairs:At[]){
- const {b,low,r}=k,f=new Face(b,h.x,h.ground,h.z,h.yaw),W=paint('fibre',taupe),I=paint('steel',slate),K=paint('steel',0x23272b),hw=h.w/2,side=1.5,far=h.wrap?hw+side:hw+.2,{top,front:o}=h,white=paint('timber',0xecebe5),tone=h.wrap?0x8f867a:0x876f60,tile=paint('precast',tone),plain=paint('tile',0x7a6858),deck=(j:number)=>h.first+(j-1)*h.storey
+ const {b,low,r}=k,f=new Face(b,h.x,h.ground,h.z,h.yaw),W=paint('fibre',taupe),I=paint('steel',slate),K=paint('steel',0x23272b),hw=h.w/2,side=1.5,far=h.wrap?hw+side:hw+.2,{top,front:o}=h,white=paint('timber',0xecebe5),tone=h.wrap?0x8f867a:0x766a5f,tile=paint('precast',tone),plain=paint('tile',0x7a6858),deck=(j:number)=>h.first+(j-1)*h.storey
  const people=(u0:number,u1:number,v:number,o0:number,o1:number,n:number)=>{for(let i=0;i<n;i++)k.person(...f.at(u0+(u1-u0)*r(),v,o0+(o1-o0)*r()),false,h.yaw+(r()-.5)*.9)},sits=(u:number,v:number,q:number,turn=h.yaw+(r()-.5)*.6)=>{const p=f.at(u,v,q);k.person(...p,true,turn);if(!low)chairs.push([p[0],p[1],p[2],turn])}
  // Under a balcony little of the sky is left, most of it at the outer edge.
  k.shades.push((x,y,z)=>{const q=h.x-x,u=z-h.z,v=y-h.ground;if(q<-.3||q>o||u<-hw-.3||u>far)return undefined;for(let j=1;j<h.floors;j++)if(v<deck(j)-.05)return .24+.44*(q/o)**1.5;return h.floors===2&&v<top?.34+.44*(q/o)**1.5:undefined})
@@ -73,7 +75,7 @@ function house(k:Works,s:Stage,h:House,chairs:At[]){
  const v=top,t=top+h.rise,u0=-hw-.5,u1=hw+.5,o0=-h.d-.55,o1=.55,om=(o0+o1)/2,half=(o1-o0)/2,A=(u:number,q:number,y:number)=>f.at(u,y,q)
  // What the ring can see is laid tile by tile, the back in courses.
  let seed=0;const lay:Lay=(a,c,d,e,seen=true)=>{seed++;if(seen&&!low)rolled(b,tile,a,c,d,e,h.wrap?{seed}:{seed,step:.33,wide:.27,roll:.036});else courses(b,plain,a,c,d,e,.4)}
- const gutter=(p:readonly [number,number],q:readonly [number,number],y=v)=>{b.pipe(K,[A(p[0],p[1],y-.03),A(q[0],q[1],y-.03)],.062,low?4:6);b.bar(K,A(p[0],p[1],y-.10),A(q[0],q[1],y-.10),.05,.16,false)},ridge=(p:P3,q:P3,w=.22)=>crest(b,paint('precast',h.wrap?0xb0a698:0xa38a76),p,q,w,.13),soffit=paint('render',0xcfc9bd)
+ const gutter=(p:readonly [number,number],q:readonly [number,number],y=v)=>{b.pipe(K,[A(p[0],p[1],y-.03),A(q[0],q[1],y-.03)],.062,low?4:6);b.bar(K,A(p[0],p[1],y-.10),A(q[0],q[1],y-.10),.05,.16,false)},ridge=(p:P3,q:P3,w=.22)=>crest(b,paint('precast',h.wrap?0x9c9286:0x8b7c6e),p,q,w,.13),soffit=paint('render',0xcfc9bd)
  if(h.roof==='half'){
   // The largest has its ends cut off half way up: a wall below, a short slope of tiles over it (photographs 0006, 0084, 0090).
   const m=.56,vm=v+h.rise*m,q=2.3
@@ -95,19 +97,19 @@ export function houses(s:Stage,line:Line){
  // The terrace. Its front wall is of old stock brick, grey with weather, as high as a horse's chest; tables stand right behind it. Before
  // the two tall houses a second step, a parapet of new orange brick with a rail of steel on it.
  const lower=.85,upper=1.6,a=N(58.8,28.3),c=N(63.6,-25),L=abs(c-a),at=(t:number,d:number)=>line.at(a+(c>a?1:-1)*t,d),n=low?12:28,O=paint('brick',orange),S=paint('brick',old),cap=paint('precast',0xb7ab98)
- pavement(k,[[59.8,28.3],[61.4,24.6],[60.9,4],[62.2,-14.4],[65.2,-25.6],[71.5,-25.6],[71.5,8.4],[74.6,8.4],[74.6,28.3]],'stone',0xa79c88,lower);pavement(k,[[67.2,8.4],[67.2,-5.6],[68.2,-5.6],[68.2,-25.4],[72,-25.4],[72,8.4]],'stone',0xb0a592,upper)
+ const e0=at(0,.62);pavement(k,[[e0[0]+.3,e0[2]],[61.4,24.6],[60.9,4],[62.2,-14.4],[65.2,-25.6],[71.5,-25.6],[71.5,8.4],[74.6,8.4],[74.6,28.3]],'stone',0xa79c88,lower);pavement(k,[[67.2,8.4],[67.2,-5.6],[68.2,-5.6],[68.2,-25.4],[72,-25.4],[72,8.4]],'stone',0xb0a592,upper)
  const w=(p:P3,y:number):P3=>[p[0],y,p[2]],wall=(m:T.Material,p0:P3,p1:P3,q0:P3,q1:P3,y:number,h:number,back:number,i:number)=>{const t=.86+.24*lot([i,2,h],4);b.hue=[t,t*.985,t*.96];b.quad(m,w(p0,y),w(p1,y),w(p1,h),w(p0,h));b.quad(m,w(q1,back),w(q0,back),w(q0,h),w(q1,h));b.hue=undefined;b.quad(cap,w(p0,h),w(p1,h),w(q1,h),w(q0,h))}
  for(let i=0;i<n;i++){const u=L*i/n,v=L*(i+1)/n,Q0=at(v,.94),Q1=at(u,.94),h=1.50+.04*sin(i*2.1);wall(S,at(v,.62),at(u,.62),Q0,Q1,0,h,lower,i);if(Q0[2]>9||i%9===7){b.pipe(P.zinc(),[w(Q0,h),w(Q0,h+.55)],.022,5);b.pipe(P.zinc(),[w(Q0,h+.55),w(Q1,h+.55)],.024,5)}}
- for(const [x0,z0,x1,z1,m,h,y] of [[67.2,-5.6,67.2,8.4,O,2.28,lower],[68.2,-25.4,68.2,-5.6,O,2.28,lower],[67.2,8.4,71,8.4,O,2.28,lower],[68.2,-5.6,67.2,-5.6,O,2.28,lower],[59.9,28.3,66.2,28.3,O,1.46,0],[66.2,28.3,74.6,28.3,O,1.72,0],[74.6,28.3,74.6,8.4,O,1.72,0],[71.5,-25.6,64.9,-25.6,S,1.5,0]] as const){const l=hypot(x1-x0,z1-z0),q=low?1:max(1,round(l/2.3)),nx=(z1-z0)/l*.24,nz=-(x1-x0)/l*.24
+ for(const [x0,z0,x1,z1,m,h,y] of [[67.2,-5.6,67.2,8.4,O,2.28,lower],[68.2,-25.4,68.2,-5.6,O,2.28,lower],[67.2,8.4,71,8.4,O,2.28,lower],[68.2,-5.6,67.2,-5.6,O,2.28,lower],[e0[0],e0[2],66.2,28.3,O,1.46,0],[66.2,28.3,74.6,28.3,O,1.72,0],[74.6,28.3,74.6,8.4,O,1.72,0],[71.5,-25.6,64.9,-25.6,S,1.5,0]] as const){const l=hypot(x1-x0,z1-z0),q=low?1:max(1,round(l/2.3)),nx=(z1-z0)/l*.24,nz=-(x1-x0)/l*.24
   for(let i=0;i<q;i++){const p=(t:number):P3=>[x0+(x1-x0)*t/q,0,z0+(z1-z0)*t/q],g=(t:number):P3=>{const e=p(t);return [e[0]+nx,0,e[2]+nz]};wall(m,p(i),p(i+1),g(i),g(i+1),y,h,y,i+x0);if(m===O&&h>2){const e=g(i),v=g(i+1);b.pipe(P.zinc(),[w(e,h),w(e,h+.36)],.022,5);b.pipe(P.zinc(),[w(e,h+.36),w(v,h+.36)],.026,5)}}}
  // Tables of planks with their benches, one parasol to two of them: blue before the low house, red before the others.
  const T_:At[]=[],C:At[]=[],U:At[]=[],B_:At[]=[]
- for(let i=0,q=low?9:17;i<q;i++){const t=1.6+(L-3.4)*(i+.5)/q,p=at(t,2.55+.12*sin(i*2.3)),g=at(t+.4,2.55+.12*sin(i*2.3)),yaw=atan2(-(g[2]-p[2]),g[0]-p[0])+.06*sin(i*3.7);B_.push([p[0],lower,p[2],yaw]);if(i%3!==1)U.push([p[0]+.2*sin(i),lower,p[2]+.4*cos(i*2),i,.96+.03*(i%3),p[2]>7?[0x3563a4,0x305d9c,0x3c6bad][i%3]!:[0xc4222e,0xce2c36,0xb51f2b][i%3]!])
+ for(let i=0,q=low?9:17;i<q;i++){const t=1.6+(L-3.4)*(i+.5)/q,p=at(t,2.55+.12*sin(i*2.3)),g=at(t+.4,2.55+.12*sin(i*2.3)),yaw=atan2(-(g[2]-p[2]),g[0]-p[0])+.06*sin(i*3.7);B_.push([p[0],lower,p[2],yaw]);U.push([p[0]+.2*sin(i),lower,p[2]+.3*cos(i*2),i,.97+.03*(i%3),p[2]>7?[0x34527f,0x304c78,0x3a5a8a][i%3]!:[0xa3262c,0xac2d31,0x96242a][i%3]!])
   for(const e of [-1,1])for(const u of [-.62,0,.62])if(r()<.80){const x=p[0]+cos(yaw)*u+sin(yaw)*e*.74,z=p[2]-sin(yaw)*u+cos(yaw)*e*.74;k.person(x,lower,z,true,r()<.72?-PI/2+(r()-.5)*.7:atan2(p[0]-x,p[2]-z))}}
  stamp(s,'Picnic tables',e=>{const m=paint('timber',0x8d7050),q=low?1:5;for(let i=0;i<q;i++)e.slab(m,0,.74,(i-(q-1)/2)*.15,1.85,.04,low?.72:.135,'');for(const z of [-.74,.74])for(const o of low?[0]:[-.075,.075])e.slab(m,0,.44,z+o,1.85,.04,low?.28:.135,'');for(const x of [-.62,.62]){e.slab(m,x,.40,0,.045,.09,1.66,'');for(const z of [-1,1])e.bar(m,[x+.05,0,z*.52],[x+.05,.72,z*.20],.045,.09,false)}},B_)
- parasol(s,U,1.4)
+ parasol(s,U,1.12)
  // Those who found no table stand behind the wall, and in the door of the bar.
- for(let i=0;i<(low?26:130);i++){const p=at(1+(L-2)*r(),3.8+2.0*r());k.person(p[0],lower,p[2],false,-PI/2+(r()-.5)*.9)}for(let i=0;i<(low?6:26);i++)k.person(60.6+13*r(),lower,25+2.7*r(),false,-PI/2-.5+(r()-.5)*.9)
+ for(let i=0;i<(low?26:130);i++){const p=at(1+(L-2)*r(),3.8+2.0*r());if(p[2]<27.3)k.person(p[0],lower,p[2],false,-PI/2+(r()-.5)*.9)}for(let i=0;i<(low?6:26);i++)k.person(60.9+12.6*r(),lower,24.4+2.5*r(),false,-PI/2-.5+(r()-.5)*.9);for(let i=0;i<(low?4:15);i++){const t=(i+.2+.6*r())/15;k.person(59.6+6.6*t+.5*r(),0,29.1+.5*r()+1.7*r()*(1-t),false,-PI/2-.35+(r()-.5)*.7)}
  for(let i=0;i<(low?4:9);i++){const z=6.6-i*(low?6.4:3.5),x=z>-5.6?68.45:69.45;if(abs(z+5.6)<1.2)continue;T_.push([x+.5,upper,z,0,.82]);for(const e of [-1,1]){C.push([x+.35,upper,z+e*.85,-PI/2-e*.5]);if(r()<.85)k.person(x+.35,upper,z+e*.85,true,-PI/2-e*.35)}if(r()<.7)k.person(x+.1,upper,z+1.7,false,-PI/2+(r()-.5))}
  table(s,T_,0x8f9290);chair(s,C,0x6f7678)
  // The terrace past the houses: a deck behind a rail, three white tents, parasols in white, tables for four.

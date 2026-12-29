@@ -3,6 +3,7 @@
 // riders come in under the arch between the judges' house and the bent stand; along the right the three houses with
 // their balconies and the terrace, at the far end a stand under a roof, an open one and the Derby Bank, and all along
 // the left a white rail, parked cars, the road and the trade stands before the wood.
+import * as T from 'three'
 import type {Corner} from '../../../content/small'
 import {floorAt} from '../../../content/small'
 import {drawn} from '../../flags'
@@ -172,6 +173,8 @@ function edge(s:Stage,line:Line){
  on([-16.4,-106.5],[18.4,-106.5],[own,dark,insurer,feed],4.3);on([37.6,-107.6],[65,-87.6],[dark,own,box],4.1);on([68.5,-83],[68.5,-76],[farm,vet],3.4);on([68.5,-73],[68.5,-38],[dark,own,insurer,own,feed],3.45);on([67.6,-35],[64.6,-28],[wax,own],3.4);void t0;void L
  // Roses, hydrangeas and lavender at the foot of the wall before the houses, some of them as high as the wall (0047, 0055).
  {const a=N(60.4,23.5),c=N(63.2,-24),n=low?7:17,D=(c-a)/n;for(let i=0;i<n;i++){const u=a+D*(i+.08),v=a+D*(i+.92),p=(t:number,d:number):Corner=>{const q=line.at(t,d);return [q[0],q[2]]},m=i%4;g.bed([p(u,-.55),p(v,-.55),p(v,.5),p(u,.5)],{leaf:'geranium',flower:(['hydrangeas','petunias','lavenders','roses'] as const)[m],tints:m===0?[0xc48aa0,0xb58fae,0xd0a6b0]:m===1?[0xdfe0d0,0xe8e4dc]:m===2?[0x7f76a8,0x8a7cb0]:[0xb4607a,0xc98a94,0xd9c3b4],h:m===2?.5:m===0?1.0:.66,s:.34,gap:.36});for(let j=0;j<(i%3===1?1:3);j++){const q=line.at(u+(v-u)*(.18+.3*j+.1*lot([i,j,0],2)),.62);{const pick=lot([i,j,5],2);if(pick<.42)g.dome(q[0],q[2],.5+.32*lot([i,1,j],2),.95+.65*lot([i,2,j],2),{gap:1.3});else if(pick<.74)g.shrub(q[0],0,q[2],.60+.34*lot([i,1,j],2),1.05+.45*lot([i,2,j],2),'broad',{tint:[0xdde6c4,0xcfdcb2,0xe6ebcc][(i+j)%3]!,flower:['hydrangeas',[0xc98fb0,0xece8dd,0xa38fc0,0xd7a3b6][(i*2+j)%4]!]})}}}}
+ // The last of them before the corner of the wall is a round viburnum as high as a man's shoulder, with two low pink hydrangeas at its foot (0026).
+ {const at=(x:number,z:number,d:number)=>line.at(N(x,z),d),q=at(60,26.1,.66),u=at(60.1,24.9,.5),v=at(59.7,27.5,.42);g.shrub(q[0],0,q[2],.92,1.42,'broad',{tint:0xcfe09a});for(const [p,R] of [[u,.44],[v,.36]] as const)g.shrub(p[0],0,p[2],R,.52,'broad',{tint:0xdde6c4,flower:['hydrangeas',0xd28fb4]})}
  // White poles in the grass outside the rail. The flags of the countries on some, the flag of the show on the rest.
  for(const [i,[x,z]] of ([[-29,43.5],[-45.4,12],[-49.4,-24],[-55,-61],[-59.8,-93],[-24,-109.2],[23.5,-109],[70.6,-34],[70.8,-79]] as Corner[]).entries())flying(k,teams[(i*2)%teams.length],x,0,z,12.4,[.82,-.57],2.2)
  // Members park with the bonnet to the rail and eat out of the boot. A gap where the screen stands.
@@ -192,6 +195,10 @@ function edge(s:Stage,line:Line){
  // The public on the grass, at the corner by the trees and beside the open stand.
  for(let i=0;i<(low?30:120);i++){const q=i%3,a=q===0?N(-28,40):q===1?N(-41,-106.2):N(-58,-90),c=q===0?N(-43,12):q===1?N(-18,-106.5):N(-53,-104),t=a+(c-a)*r(),p=line.at(t,1.2+2.6*r()*r()),o=line.out(t);const sits=r()<.3,yaw=atan2(-o[0],-o[1])+(r()-.5)*.8;k.person(p[0],0,p[2],sits,yaw);if(sits)seats.push([p[0],0,p[2],yaw])}
  chair(s,seats,0x2f4a3c);
+ // Before the covered stand the rail stands a stride behind the edge of the ring, and the lawn goes on to it and past the corner of the terrace.
+ {const a=N(59.4,24),c=N(28,58.4),n=low?30:90,p:number[]=[],i:number[]=[];for(let j=0;j<=n;j++)for(const d of [-.03,.9,1.9,3.2]){const q=line.at(min(a,c)+abs(c-a)*j/n,d);p.push(q[0],.016,q[2]);const m=p.length/3-1;if(j&&d>0)i.push(m-1,m,m-4,m-1,m-4,m-5)}
+  const g_=new T.BufferGeometry();g_.setAttribute('position',new T.Float32BufferAttribute(p,3));g_.setIndex(i);g_.computeVertexNormals();if(g_.attributes.normal.getY(0)<0){for(let k=0;k<i.length;k+=3){const t=i[k+1];i[k+1]=i[k+2];i[k+2]=t}g_.setIndex(i);g_.computeVertexNormals()}
+  const e=new T.Mesh(g_,turfed('weald',{as:'hickstead',wild:.05,mown:1,bare:0x7d6348}));e.name='Lawn before the covered stand';e.receiveShadow=true;s.root.add(e)}
  // Tracks: the road behind the rail, gravel by the houses, hard standing behind the stands.
   laid(s,{kind:'gravel',tone:0xa89c84},[[[-13,71],[-22,60],[-37,43],[-50,26],[-57,8],[-60,-12],[-64,-34],[-68,-56],[-70,-78],[-69,-100],[-63,-116],[-52,-126],[-34,-135],[-12,-139],[20,-140],[48,-138.5],[62,-133],[88,-108],[104,-90],[107,-93],[92,-111],[65,-136],[50,-142],[20,-143.5],[-13,-142.5],[-36,-138],[-55,-129],[-66,-118],[-72.4,-101],[-73.6,-78],[-71.4,-55],[-67.4,-33],[-63.4,-11],[-60.4,9],[-53,28],[-39.6,45.6],[-24.6,62.6],[-16,73.6]],[[-24,60],[-12.6,58.6],[-2,61.6],[6.4,61.6],[6.6,97],[-26,97],[-33,78]],[[13.4,61],[27,60.4],[52,59],[59,36],[86,40],[78,86],[13.6,97]],[[62,25],[98,24],[98,-34],[66,-34]],[[-18,-108],[19,-108],[19,-141],[-18,-141]]],0.012)
  // Hedges behind the rail left and right of the terrace.

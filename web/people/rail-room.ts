@@ -23,7 +23,7 @@ const room:Record<number,readonly [left:readonly Stretch[],right:readonly Stretc
  // London: a hedge along the rail before the seats, and on the right the tower with its sign and the gate.
  9:[[[-58,-19,.42,2.8],[-17.6,11.4,.86,1.86],[14.4,45,.86,1.86]],[[-58,-19,.42,2.8],[-15.6,2.8,1.04,2.5],[30.4,33.6,1.04,2.8],[38.4,45,1.04,2.8]]],
  // Hickstead: the boxes stand nearer on the right.
- 10:[[[-98,17,1.24,1.96]],[[-83,-73,.72,1.6],[-66,-44,1.24,1.5],[-36,-27,.72,1.5],[25,33,.72,1.6]]],
+ 10:[[[-98,17,1.24,1.96]],[[-83,-73,.72,1.6],[-66,-44,1.24,1.5],[-36,-28,.72,1.5],[29.6,33,.72,1.6]]],
  // La Baule: planting along both sides, the walk behind it.
  13:[[[-44,-31.4,1.62,2.3],[-5,3,.5,2.8],[5,49,.92,2]],[[-60,53,1.86,2.8]]],
  // Hamburg: benches along the whole left side, with the walk behind them.
