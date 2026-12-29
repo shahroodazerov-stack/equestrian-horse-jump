@@ -247,7 +247,7 @@ export const evenings:Record<string,Spot>={
  // A clear evening after a windy day, the usual one there in March: the long house on the right already lays its shade over a part of the
  // ring. A sky with rose clouds made every tree milky and looked like a painting.
  vejer:{plate:25,sun:[58,12],rig:s(5.0,[1.25,1,.64],1.15,1.58,.00016),clouds:false,row:'late',mood:{fill:.85,toe:1.2,cool:.05,blue:170,canopy:[1.3,.48,1.5,.003],sap:[1.10,1,1.9]}},
- tokyo:{plate:33,turn:0,pull:2.6,sun:[-41,7.4],round:[.34,.28,.19],rig:s(2.8,[1.24,1.05,.42],1.32,1.5,.0004,{polar:-.10,glare:1.9,aureole:1.2,west:[1.24,.92,.59,36],clear:.35,deep:1.1,dew:1,dust:.25,east:.82}),clouds:false,crowd:[.70,1],row:'late',lamps:true,mood:{fill:1.0,toe:2.3,contrast:1.09,bed:[1.5,1.15,1.2],open:1.17,cool:.05,sky:1.27,canopy:[1,1,.9,.003],sap:[.84,.88,.8]}},
+ tokyo:{plate:33,turn:0,pull:2.6,sun:[-41,7.4],round:[.34,.28,.19],rig:s(2.8,[1.24,1.05,.42],1.32,1.5,.0004,{polar:-.10,glare:1.9,aureole:1.2,west:[1.24,.92,.59,36],clear:.35,deep:1.1,dew:1,dust:.25,east:.82}),clouds:false,crowd:[.70,1],row:'late',lamps:true,mood:{fill:.42,toe:2.3,contrast:1.09,bed:[1.5,1.15,1.2],open:1.28,cool:.05,sky:1.27,canopy:[1,1,.9,.003],sap:[.84,.88,.8]}},
  // Half past six on the same day in May. The haze has eaten the sun but for a warm light from the right, the flaps in the edge of
  // the roof are open, and the boxes with the floods stand in the gaps before the towers.
  shanghai:{sand:[.76,.67,.62],plate:38,sun:[72,12],rig:s(3.0,[1.13,1,.86],2.6,1.46,.0012,{pale:.35}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.08,cool:.04,sky:.92}},
