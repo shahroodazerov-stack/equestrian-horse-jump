@@ -17,7 +17,7 @@ let book:Record<string,Entry>|undefined
 const ready=new Map<string,[T.Texture,T.Texture]>()
 const pictures=(name:string):Promise<[T.Texture,T.Texture]>=>Promise.all([picture('trees/'+name,{srgb:true,anisotropy:4}),picture('trees/'+name+'-light',{anisotropy:4})])
 // Which specimens stand in for a species depends on the country.
-const south:Record<Species,string[]>={palm:[],olive:['olive0','olive1'],pine:['stone0','stone1'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']}
+const south:Record<Species,string[]>={palm:[],olive:['olive0','olive1'],pine:['roman0','roman1'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']}
 const parkland:Record<Species,string[]>={palm:[],olive:['oak1+','oak0+','maple1+','oak2+'],pine:['oak2+','oak1+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
 const alps:Record<Species,string[]>={palm:[],olive:['spruce0','leaf1','spruce1','spruce0'],pine:['spruce0','spruce1','spruce0'],cypress:['spruce1'],scrub:['bush0','bush2']}
 const palm=['palm0','palm1']
@@ -34,8 +34,8 @@ const regions:Record<string,Record<Species,string[]>>={
  // The gardens above Barcelona: holm oaks and planes, stone pines, cypresses.
  collserola:{palm:[],olive:['oak1+','oak2+','maple1+','olive1'],pine:['grove1','grove0','grove2'],cypress:['cypress0','cypress1'],scrub:['bush1','bush0','bush2']},
  // The terraces of Monaco.
- corniche:{palm:[],olive:['oak2+','maple1+','olive0','oak1+','maple2+'],pine:['stone2!','stone3!','stone0'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']},
- pines:{palm:[],olive:['stone2!','oak2+','pine0','stone3!','maple2+'],pine:['stone3!','stone2!','pine0'],cypress:['cypress0'],scrub:['bush0','bush1']},
+ corniche:{palm:[],olive:['oak2+','maple1+','olive0','oak1+','maple2+'],pine:['roman1','roman4','roman5'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']},
+ pines:{palm:[],olive:['roman1','oak2+','pine0','roman4','maple2+'],pine:['roman4','roman1','pine0'],cypress:['cypress0'],scrub:['bush0','bush1']},
  nordic:{palm:[],olive:['oak0+','birch1+','maple0+','birch2+','oak2+'],pine:['pine0','fir0','fir1'],cypress:['fir1'],scrub:['bush0','small0']},
  coastal:{palm:[],olive:['oak2+','birch1+','maple2+','birch2+'],pine:['pine0','small0'],cypress:['pine0'],scrub:['bush1','bush2']},
  tropics:{palm:[],olive:['palm0','leaf1','palm1','leaf2','palm0'],pine:['leaf1','palm1'],cypress:['palm1'],scrub:['bush0','bush2']},
@@ -45,13 +45,13 @@ const regions:Record<string,Record<Species,string[]>>={
  // Mexico City, 2,250 m up: tall eucalyptus with thin crowns, ash trees and oaks between them, dark and dusty at the end of the dry months.
  altiplano:{palm:[],olive:['gum2','oak2+','gum3','oak1+','oak0+','gum4','maple1+','gum3'],pine:['gum3','gum2'],cypress:['cypress0'],scrub:['bush0','bush1','bush2']},
  // The coast by La Baule: Monterey cypresses and sea pines over holm oaks, and what the gardens add.
- atlantic:{palm:[],olive:['oak1+','oak0+','monterey2','oak2+','maple1+','monterey0'],pine:['monterey0','stone2!','monterey1','pine1','monterey2'],cypress:['monterey1','cypress2'],scrub:['bush0','bush2']},
+ atlantic:{palm:[],olive:['oak1+','oak0+','monterey2','oak2+','maple1+','monterey0'],pine:['monterey0','roman1','monterey1','pine1','monterey2'],cypress:['monterey1','cypress2'],scrub:['bush0','bush2']},
  desert:{palm:[],olive:['palm2','small0','palm2'],pine:['palm2'],cypress:['palm2'],scrub:['bush1','bush2']}
 }
 Object.assign(regions,{
  // The plain east of Athens: old olives, cypresses that wind and drought have left ragged, stone pines along the roads.
- mesogeia:{palm:[],olive:['olive3','olive2','olive3'],pine:['stone2','stone3'],cypress:['cypress5','cypress4','cypress6'],scrub:['bush1','bush2','bush1','hazel0']},
- villa:{palm:[],olive:['stone2!','maple1+','stone3!','oak1+'],pine:['stone3!','stone2!'],cypress:['cypress0','cypress1'],scrub:['bush0','bush1']},
+ mesogeia:{palm:[],olive:['olive3','olive2','olive3'],pine:['roman4','roman3'],cypress:['cypress5','cypress4','cypress6'],scrub:['bush1','bush2','bush1','hazel0']},
+ villa:{palm:[],olive:['roman1','maple1+','roman4','oak1+'],pine:['roman4','roman1'],cypress:['cypress0','cypress1'],scrub:['bush0','bush1']},
  foothills:{palm:[],olive:['maple1+','birch1+','oak2+','maple2+','spruce0','maple1+','oak2+'],pine:['spruce0','spruce1','spruce0'],cypress:['spruce1'],scrub:['bush0','small0','bush0']},
  // Villa Borghese: tall umbrella pines over holm oaks, and planes along the roads.
  borghese:{palm:[],olive:['oak1+','oak0+','roman1','oak2+','maple1+','oak0+'],pine:['roman0','roman2','roman1','roman5','roman3','roman4'],cypress:['cypress4','cypress6','cypress5'],scrub:['bush0','bush1']},

@@ -89,7 +89,7 @@ export function chateau(root:T.Object3D,paint:Paint){
  // Porches of columns break the long line, each with statues above.
  for(const x of [-35,0,35]){box(g,stone,x,4.4,2.4,15.6,8.8,4.8);box(g,pale,x,20.6,2.5,16.2,1.4,5.2);for(let i=0;i<6;i++){const u=x-6.6+i*2.64;rod(g,pale,V(u,8.9,4.1),V(u,20,4.1),.62,.52,8);box(g,pale,u,22.6,4,.9,2.7,.9)}for(const u of [-4.4,0,4.4])box(g,glass,x+u,4.2,5.2,2,5.2,1.6)}
  // The terrace, and the flights of steps round the pool of Latona below it.
- box(g,0xc9b98f,0,-1.1,40,74,2,90);for(const [y,z,w,c] of [[-2.6,86,46,0xb3a994],[-5.4,96,40,0x7f8a5c]] as const)box(g,c,0,y,z,w,2.2,6)
+ box(g,0xc9b98f,0,-1.1,20,60,2,50);for(const [y,z,w,c] of [[-2.6,86,46,0xb3a994],[-5.4,96,40,0x7f8a5c]] as const)box(g,c,0,y,z,w,2.2,6)
  bake(g,true);g.traverse(o=>{if(o instanceof T.Mesh){const m=(o.material as T.MeshStandardMaterial).clone();m.onBeforeCompile=(o.material as T.MeshStandardMaterial).onBeforeCompile;o.material=paint(m);o.castShadow=o.receiveShadow=false}})
 }
 // Chelsea. The Doric portico of the Royal Hospital, the colonnade on either

@@ -106,8 +106,8 @@ export function swag(b:Body,m:M,fringe:M,a:P3,c:P3,drop:number,h:number,low:bool
 // floats on it stands on `swell(lift)`. `gleam` [bearing,width,strength] is where the sun gets through.
 export type Lift=[number,number,number]
 export const swell=(l:Lift)=>(x:number,z:number)=>l[2]*max(0,(hypot(x+30,z-66)-l[0])/(l[1]-l[0]))**1.15
-export function pool(root:T.Object3D,o:{x0:number,x1:number,z0:number,z1:number,y:number,colour?:number,name?:string,lift?:Lift,gleam?:[number,number,number],dull?:number}){
- const m=new T.MeshStandardMaterial({color:o.colour??0x20332f,roughness:o.dull?.92:.07,metalness:.0});if(o.dull)m.envMapIntensity=o.dull;if(o.lift)m.envMapIntensity=.62;m.onBeforeCompile=s=>{
+export function pool(root:T.Object3D,o:{x0:number,x1:number,z0:number,z1:number,y:number,colour?:number,name?:string,lift?:Lift,gleam?:[number,number,number],dull?:readonly [number,number]}){
+ const m=new T.MeshStandardMaterial({color:o.colour??0x20332f,roughness:o.dull?.[0]??.07,metalness:.0});if(o.dull)m.envMapIntensity=o.dull[1];if(o.lift)m.envMapIntensity=.62;m.onBeforeCompile=s=>{
   s.vertexShader='varying vec3 at3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;')
   s.fragmentShader=`varying vec3 at3;float wh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1.,0.)),f.x),mix(wh(i+vec2(0.,1.)),wh(i+1.),f.x),f.y);}\n`+s.fragmentShader.replace('#include <normal_fragment_maps>',`{float k=1.-smoothstep(30.,160.,length(vViewPosition));vec2 q=at3.xz;vec2 e=vec2(wn(q*1.3)-.5+.5*(wn(q*3.7+9.)-.5),wn(q*1.3+31.)-.5+.5*(wn(q*3.7+57.)-.5));normal=normalize(normal+mat3(viewMatrix)*vec3(e.x,0.,e.y)*mix(.02,.09,k));}`)}
  const sun=o.gleam,near=m.onBeforeCompile;if(sun)m.onBeforeCompile=(s,r)=>{near.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`{vec2 q=at3.xz-vec2(-30.,66.);float d=length(q),a=degrees(atan(q.x,-q.y)),px=fwidth(log(d)*22.),e=(a-${sun[0].toFixed(1)})/${sun[1].toFixed(1)},w=exp(-e*e);
