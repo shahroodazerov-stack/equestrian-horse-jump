@@ -51,7 +51,7 @@ export const floods:Record<string,Floods>={
  // Six pairs of leaning poles between the hedge and the stands, 22 m high, twelve lamps on each. The Grand Prix of the city begins
  // at eight in the evening: sand nearly yellow under them, the hedge bright, black behind the roofs.
  // The poplars behind the stand on the left and the pines at the short sides stand in what spills, a dim green one can count the branches in (0001, 0010, 0041).
- barcelona:{box:[.60,.54,1.6],wood:[.55,80],lit:[[-46,-8,13,9],[-45,20,13,10],[-46,48,13,9],[-10,-74,20,7],[24,-76,20,7],[8,82,24,7]],key:1,rim:4,strength:[2.9,2.0],ground:1.9,beam:50,field:94,list:[
+ barcelona:{box:[.60,.54,1.6],houses:[[37,-56.5,30.8,60,30,.80,.62]],wood:[.55,80],lit:[[-46,-8,13,9],[-45,20,13,10],[-46,48,13,9],[-10,-74,20,7],[24,-76,20,7],[8,82,24,7]],key:1,rim:4,strength:[2.9,2.0],ground:1.9,beam:50,field:94,list:[
   mast(37.4,-36,22,8,-26,1.2,4900,[12,-12,.68],[20,-52,.43],[28,-44,.21]),mast(36,-4,22,8,-2,1.2,5000,[-28,20,.44],[-20,-28,.50],[20,12,.39]),
   mast(33.9,45,22,8,32,1.2,4800,[-20,44,.33],[12,-4,.58],[20,44,.44]),mast(-32.7,-56.6,22,-8,-30,1.2,4900,[-12,-44,.57],[-4,4,.31],[28,-28,.49]),
   mast(-36.6,6,22,-8,4,1.2,5100,[-20,-12,.36],[-20,20,.51],[-4,-28,.48]),mast(-38.4,50.5,22,-10,34,1.2,4900,[-20,44,.49],[-4,-4,.26],[28,36,.57])]},
