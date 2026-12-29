@@ -11,7 +11,8 @@ import {aside} from './yard'
 
 const {sin,cos,PI,hypot,max,min,abs,round}=Math
 // x, z, where the bow points (0 is +z), kind, size, colour of the hull.
-export type Berth={x:number,z:number,yaw:number,kind:number,size?:number,hull?:number}
+// `whole`: built to the last pane although it lies far out, because it lies there alone and everybody looks at it.
+export type Berth={x:number,z:number,yaw:number,kind:number,size?:number,hull?:number,whole?:boolean}
 export const gel=0xf3f3ef,navy=0x1c2a3f
 // Stations from the stern to the stem: place along the boat, half beam at the deck, height of the deck,
 // half beam and height of the chine, depth of the keel. z runs to the bow.
@@ -210,7 +211,7 @@ export function mirror(s:Stage,level:number,foot=level){
 }
 export function boats(s:Stage,list:readonly Berth[],level:number,o:{far?:number}={}){
  const out:T.InstancedMesh[]=[],far=o.far??95,at=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),p=new T.Vector3(),z=new T.Vector3(),glass=mirror(s,level)
- const heaps=new Map<string,Berth[]>();for(const b of list){const key=b.kind+'|'+(b.hull??gel)+'|'+(hypot(b.x,b.z)>far?1:0);heaps.set(key,[...heaps.get(key)??[],b])}
+ const heaps=new Map<string,Berth[]>();for(const b of list){const key=b.kind+'|'+(b.hull??gel)+'|'+(hypot(b.x,b.z)>far&&!b.whole?1:0);heaps.set(key,[...heaps.get(key)??[],b])}
  for(const [key,mine] of heaps){
   const [kind,c,away]=key.split('|').map(Number),b=new Body(),g=group(s.root);kinds[kind](b,s.low||!!away,c);b.into(g);settle(g)
   for(const m of [...g.children])if(m instanceof T.Mesh){
