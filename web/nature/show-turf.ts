@@ -24,7 +24,10 @@ export type Turf={green:[number,number,number],pale:[number,number,number],dry:n
  // Where forty horses have gone before this one, see treads.ts.
  tread?:T.Texture,
  // The ground under the roots where it is no brown garden soil: how much more red, green and blue it gives back.
- earth?:readonly [number,number,number]}
+ earth?:readonly [number,number,number],
+ // How much of the light and dark between the bunches is left some metres away: 1 all of it. Lawns that are watered at night and lit from four masts
+ // lie there like cloth in photographs.
+ calm?:number}
 const row=(green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number):Turf=>({green,pale,dry,nap,gang,lumps,cross,worn})
 const plots:Record<string,Turf>={
  //              green              pale              dry  nap  gang lump cross worn
@@ -47,9 +50,9 @@ const plots:Record<string,Turf>={
  hamburg:   row([.102,.175,.048],[.143,.190,.052],.16,.16,.22,.27,.12,.70),
  stgallen:  row([.100,.198,.057],[.136,.216,.063],.12,.14,.16,.28,.10,.65),
  rotterdam: row([.081,.148,.065],[.123,.170,.077],.10,.17,.30,.24,.10,.55),
- falsterbo: row([.172,.238,.062],[.248,.262,.099],.33,.20,.12,.22,.06,.95),
- cascais:   row([.112,.168,.050],[.168,.198,.080],.20,.15,.22,.14,.12,.14),
- vejer:     row([.091,.143,.024],[.152,.170,.042],.13,.20,.18,.22,.08,.36),
+ falsterbo: {...row([.172,.238,.062],[.248,.262,.099],.33,.20,.12,.22,.06,.95),calm:.62},
+ cascais:   {...row([.112,.168,.050],[.168,.198,.080],.20,.15,.22,.14,.12,.14),calm:.42},
+ vejer:     {...row([.091,.143,.024],[.152,.170,.042],.13,.20,.18,.22,.08,.36),calm:.6},
  // Watered every night and cut every morning: a light, yellow green, and the only ring where one counts the stripes from the saddle.
  mexico:    row([.110,.176,.050],[.144,.192,.068],.05,.40,.22,.05,.02,.50),
  // Kikuyu of western Sydney in September, mown by a tractor: olive, dry at the tips. It lies round the sand, not under it.
@@ -64,7 +67,7 @@ export const turfAt=(place?:string):Turf=>plots[place??'']??plots.aachen
 // Two numbers that everybody who draws the sward needs, besides the mower.
 export const turfUniforms=(t:Turf,mower:T.Vector4,sun:T.Vector3)=>({
  ...swardUniforms,turfTread:{value:t.tread??null}, mower:{value:mower},turfHalf:{value:t.round?new T.Vector4(...t.round,2):new T.Vector4(...(t.half??[0,0]),t.mid??0,t.open?0:1)},turfGreen:{value:new T.Vector3(...t.green)},turfPale:{value:new T.Vector3(...t.pale)},
- turfWay:{value:new T.Vector4(t.nap,t.gang,t.lumps,t.dry)},turfEarth:{value:new T.Vector3(...(t.earth??[1,1,1]))},turfSun:{value:new T.Vector3(sun.x,sun.z,t.cross).multiply(new T.Vector3(1/sun.length(),1/sun.length(),1))}
+ turfWay:{value:new T.Vector4(t.nap,t.gang,t.lumps,t.dry)},turfEarth:{value:new T.Vector3(...(t.earth??[1,1,1]))},turfCalm:{value:t.calm??1},turfSun:{value:new T.Vector3(sun.x,sun.z,t.cross).multiply(new T.Vector3(1/sun.length(),1/sun.length(),1))}
 })
 // The lawn itself is a photograph of nothing: tools/assets/sward grows a piece of it leaf by leaf and writes down what
 // lies on top. `leafAt` lays that piece out over the ring, near by with the depth between the leaves, and farther off at
@@ -140,7 +143,7 @@ export const leafShader=(low:boolean)=>`
  vec3 leafTint(float g){float t=clamp(g-1.,-.55,.8);return vec3(1.+.05*t,1.,1.+.62*t);}
 `
 export const turfShader=`
- uniform vec4 mower,turfWay;uniform vec3 turfGreen,turfPale,turfSun,turfEarth;uniform vec4 turfHalf;
+ uniform float turfCalm;uniform vec4 mower,turfWay;uniform vec3 turfGreen,turfPale,turfSun,turfEarth;uniform vec4 turfHalf;
  uniform sampler2D swardMap,swardLean,swardWide;
  // Clouds of every size, 51 m wide before they repeat. A blade asks at its root, the ground by its pixel.
  #ifdef STANDS_

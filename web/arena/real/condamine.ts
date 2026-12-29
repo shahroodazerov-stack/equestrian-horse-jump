@@ -6,9 +6,9 @@
 import type {Building} from '../../estate'
 import {cloth,front,parapet} from '../../estate-fronts'
 import type {Skin,Style} from '../../estate-styles'
-import {Body} from '../body'
+import {Body,type P3} from '../body'
 import {Face} from '../joinery'
-import {lot,washed} from '../lived'
+import {lot,washed as tinted} from '../lived'
 import type {Work} from '../parts'
 import {paint} from '../surfaces'
 import {facing} from './bits'
@@ -94,8 +94,10 @@ export function town(b:Building,far:boolean):Building|Building[]|undefined{
 }
 // ---------------------------------------------------------------- the palace
 // Under the blue sky of dusk the old wall stays grey: the haze over the harbour takes the blue that the open sky lays on it.
+// Measured on 0059: what stands there without a lamp of its own has half as much again of blue as of red, no more.
 let late=false
-const stone=()=>paint('stone',late?0xbfa14a:0xb8a37e),pale=()=>paint('render',late?0xeccf66:0xead3a4),tile=()=>paint('brick',0xa8623f)
+const washed=(b:Body,h:P3,draw:()=>void)=>tinted(b,late?[h[0]*1.7,h[1]*1.62,h[2]*1.3]:h,draw)
+const stone=()=>paint('stone',late?0xffe98a:0xb8a37e),pale=()=>paint('render',late?0xfff0a0:0xead3a4),tile=()=>paint('brick',0xa8623f)
 // A square tower with a crown of merlons.
 function keep(k:Work,x:number,z:number,yaw:number,w:number,d:number,y0:number,y1:number,m:ReturnType<typeof paint>,seed:number){
  const {b,low}=k,f=new Face(b,x,y0,z,yaw),h=y1-y0,D=paint('steel',0x1d1c1a)
@@ -112,7 +114,7 @@ const edge=[[-112,-163],[-93,-153],[-88,-138.6],[-35,-138.2],[-26,-139.6],[22,-1
 const between=(l:readonly (readonly [number,number])[],x:number)=>{for(let i=0;i<l.length-1;i++)if(x<=l[i+1][0])return l[i][1]+(l[i+1][1]-l[i][1])*max(0,x-l[i][0])/(l[i+1][0]-l[i][0]);return l[l.length-1][1]}
 const crest=(x:number)=>43.5-7*max(0,(abs(x+28)-62)/40)**2-1.4*sin(x*.11)
 export const bank=(x:number,t:number):[number,number,number]=>{const z=between(edge,x)+.6+27*t,a=crest(x),e=between(foot,x)-1;return [x,z,a-(a-e)*t**.86]}
-const wall=()=>paint('stone',0xc2beb2)
+const wall=()=>paint('stone',late?0xffe98a:0xc2beb2)
 function terrace(k:Work){
  const {b,low}=k,W=54.9
  for(let i=0;i<edge.length-1;i++){const [x0,z0]=edge[i],[x1,z1]=edge[i+1],l=hypot(x1-x0,z1-z0),m=low?1:max(1,round(l/7.5));for(let j=0;j<m;j++){
