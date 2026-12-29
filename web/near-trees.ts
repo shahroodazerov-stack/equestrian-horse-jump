@@ -115,9 +115,9 @@ const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('ve
 // sideways into the wood and over the grass, so it counts a third of the sky that a leaf at its place would.
 export const filtered=(open:string)=>`mix(vec3(1.26,1.05,.60),vec3(1.),smoothstep(.10,.85,${open}))`
 const shade=`reflectedLight.indirectDiffuse*=canopy.y*min(1.,(g1.y*1.18+.02)*1.15+.03)*pow(g1.y*2.9+.03,gaps.y-1.)*mix(.55,1.,deep_)*${filtered('g1.y')};`
-// The skin of an old cypress looks out at the open sky and not into a wood. In photographs 101, 279 and 1290 its shaded side is a cold dark green,
-// three quarters as much blue as green, and its sunny one olive.
-const shadeOfOld='reflectedLight.indirectDiffuse*=vec3(1.38,1.44,1.60)*mix(1.95,1.,smoothstep(0.,.75,g1.y));'
+// The skin of an old cypress looks out at the open sky and not into a wood. In photographs 101, 279 and 1290 its shaded side is a dark green,
+// three quarters as much blue as green, and its sunny one olive. The blue is in the light of the sky already.
+const shadeOfOld='reflectedLight.indirectDiffuse*=vec3(1.40,1.44,1.32)*mix(1.95,1.,smoothstep(0.,.75,g1.y));'
 // White petals throw the light on, so that the inside of a cherry is never dark.
 const glow='reflectedLight.indirectDiffuse*=(min(1.,g1.y*1.05)+.24)*vec3(1.14,.95,.89)*mix(.78,1.,deep_);'
 // How much moss has climbed a stem from the ground, by how wet its wood is.
@@ -249,7 +249,7 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    .replace('#include <aomap_fragment>',(through.startsWith('vec3')?glow:shade)+(shut_?shadeOfOld:'')+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
   if(brushes)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',brushed('0.','1.06','-.56','.022'))
  }
- mat.customProgramCacheKey=()=>'near leaves36 '+slim+through+(stem??'')+(m.info.rows??2)+silver+brushes+hue+(/^birch/.test(m.info.sheet??'')?'fine':'');return mat
+ mat.customProgramCacheKey=()=>'near leaves37 '+slim+through+(stem??'')+(m.info.rows??2)+silver+brushes+hue+(/^birch/.test(m.info.sheet??'')?'fine':'');return mat
 }
 
 export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,metres:number,top:number,reach:T.IUniform<number>,through:string}

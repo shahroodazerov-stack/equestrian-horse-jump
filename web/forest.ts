@@ -147,10 +147,10 @@ const lobes=edges+`
  #define RE_Direct RE_Crown
 `
 // Two flat pictures side by side cut through each other along one upright line, and that line walks as you ride. So a crown has a body for the depth
-// test alone: its middle stands out, its rim lies back, every bough a little otherwise. Nothing of it moves on the screen.
+// test alone: its middle stands out, its rim lies back, every bough a little otherwise, bough by bough and not in one straight line. Nothing of it moves on the screen.
 const rounded=`
- {float knot_=fract(sin(dot(position.xy+place.xz*.37,vec2(127.1,311.7)))*43758.5453),r_=min(shape.y*.10,1.1),far_=max(length(mvPosition.xyz),6.);
- float body_=smoothstep(.05,.35,position.y)*r_*(.55-2.6*position.x*position.x+1.1*(knot_-.5));
+ {float knot_=fract(sin(dot(position.xy+place.xz*.37,vec2(127.1,311.7)))*43758.5453),r_=min(shape.y*.10,1.2),far_=max(length(mvPosition.xyz),6.);
+ float body_=smoothstep(.05,.35,position.y)*r_*(.55-2.6*position.x*position.x+1.7*(knot_-.5));
  vec4 deep_=projectionMatrix*vec4(mvPosition.xyz*(1.-body_/far_),1.);gl_Position.z=deep_.z/deep_.w*gl_Position.w;}`
 const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3,cell=(i:string)=>`vec2(mod(${i},${wide}.),floor(${i}/${wide}.))`;return `
  vec3 eye=${depth?'vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])':'cameraPosition-(place.xyz+vec3(0.,shape.x*.5,0.))'};
@@ -315,7 +315,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
   s.reach=uniforms.reach
   for(const roof of [false,true]){
    const g=new T.InstancedBufferGeometry()
-   const n_=roof||!shade?1:3,at:number[]=[],up:number[]=[],faces:number[]=[]
+   const n_=roof||!shade?1:4,at:number[]=[],up:number[]=[],faces:number[]=[]
    for(let y=0;y<=n_;y++)for(let x=0;x<=n_;x++){at.push(x/n_-.5,y/n_,0);up.push(0,1,0);if(x<n_&&y<n_){const q=y*(n_+1)+x;faces.push(q,q+1,q+n_+1,q+1,q+n_+2,q+n_+1)}}
    g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setAttribute('normal',new T.Float32BufferAttribute(up,3));g.setIndex(faces)
    g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('tone',dye);g.instanceCount=n;s.geometries.push(g)
@@ -404,11 +404,11 @@ ${flaming(name)?`
       diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.62)*mix(vec3(.80,.82,.80),vec3(2.1,1.85,1.7),bark);
       #endif`)
      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
-     .replace('#include <aomap_fragment>',petals(name)?'reflectedLight.indirectDiffuse*=(min(1.,lit1.z*1.05)+.18)*vec3(1.17,.95,.87);':`reflectedLight.indirectDiffuse*=canopy.y*min(1.,lit1.z*1.15+.03)*pow(lit1.z*2.9+.03,gaps.y-1.)*${name.startsWith('birch')?`mix(${filtered('lit1.z')},vec3(1.08,1.03,.90),stem_)`:filtered('lit1.z*(1.-.65*stem_)')};${dense(name)?'// The shaded side of a cypress is no hole: thirteen trees in eight photographs of show days have a median of 19 to 56 of 255 and are the darkest thing in the picture (Rome 0125, 0279, 0319, 1290, 1736).\n      reflectedLight.indirectDiffuse*=vec3(1.08,1.10,1.02)*mix(1.10,.62,smoothstep(.30,.90,lit1.z));':''}`)
+     .replace('#include <aomap_fragment>',petals(name)?'reflectedLight.indirectDiffuse*=(min(1.,lit1.z*1.05)+.18)*vec3(1.17,.95,.87);':`reflectedLight.indirectDiffuse*=canopy.y*min(1.,lit1.z*1.15+.03)*pow(lit1.z*2.9+.03,gaps.y-1.)*${name.startsWith('birch')?`mix(${filtered('lit1.z')},vec3(1.08,1.03,.90),stem_)`:filtered('lit1.z*(1.-.65*stem_)')};${dense(name)?'// The shaded side of a cypress is no hole: thirteen trees in eight photographs of show days have a median of 19 to 56 of 255 and are the darkest thing in the picture (Rome 0125, 0279, 0319, 1290, 1736).\n      reflectedLight.indirectDiffuse*=vec3(1.10,1.09,.80)*mix(1.10,.62,smoothstep(.30,.90,lit1.z));':''}`)
     if(dome_)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',name.startsWith('roman')?brushed('stem_','.62','-.40','.03'):brushed('stem_','.80','-.20'))
    }
    Object.assign(mat,{defines:{...(dense(name)?{DENSE:1}:{}),...(spread(name)?{NEEDLES:spread(name)}:{}),THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
-   mat.customProgramCacheKey=()=>'crown48'+/^pine[56]/.test(name)+sides+tawny(name)+silvery(name)+roof+flaming(name)+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+name.startsWith('grove')+name.startsWith('birch')+dome_+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
+   mat.customProgramCacheKey=()=>'crown50'+/^pine[56]/.test(name)+sides+tawny(name)+silvery(name)+roof+flaming(name)+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+name.startsWith('grove')+name.startsWith('birch')+dome_+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);dissolve(m,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m);onlyWhere(m,s,g)
    if(!roof&&shade){
     m.castShadow=true
