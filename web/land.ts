@@ -254,7 +254,10 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     {vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_)*1.35)*mat2(.87,.5,-.5,.87);float px=length(gx+gy)/flat_,tone_=dot(albedo,vec3(.3,.6,.1)),rock_=tone_;
      // The survey has the shade of its own morning in it.
      albedo*=mix(1.,.20/max(tone_,.02),.46);
-     float A=bough(q*62.),B=bough(q*190.+7.3),C=bough(q*520.+vec2(31.,3.)),fine_=clamp(1.7-px*560.,0.,1.),mid_=clamp(1.7-px*200.,0.,1.);
+     float A=bough(q*62.),B=bough(q*190.+7.3),C=bough(q*520.+vec2(31.,3.));
+     // Seen from high up the foot of a hill is foreshortened, and clumps would run down it like rain.
+     {vec2 a_=dFdx(q),b_=dFdy(q);float s_=length(a_),r_=length(b_),even_=smoothstep(.12,.55,min(s_,r_)/max(max(s_,r_),1e-9));A=mix(.5,A,even_);B=mix(.5,B,even_);C=mix(.5,C,even_);}
+     float fine_=clamp(1.7-px*560.,0.,1.),mid_=clamp(1.7-px*200.,0.,1.);
      float bare_=smoothstep(.10,.30,tone_)*.24+.26*(A-.5)+.24*mid_*(B-.5)+.50*fine_*(C-.5),coat=1.-smoothstep(-.04,.46,bare_);
      albedo=mix(albedo*vec3(1.06,1.02,.96),vec3(.056,.064,.047)*(.84+.32*mix(.5,B,mid_))*(.72+.56*mix(.5,C,fine_)),coat*.92);
      // Where the hill has been quarried nothing grows: benches of pale rock, a shadow under the edge of each, runs of loose stone.

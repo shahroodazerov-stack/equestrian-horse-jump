@@ -478,7 +478,8 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  // Many lamps from all sides light a hollow a little, one sun not at all.
  const site=course.circuit?.site??0,court=course.mode===1,lay=layout(course,g),rake=harrow(site),box=railBox(course),many=g.lamps||!g.sun||stops[site].hall||lateUnderGlass(course)?1:0,tile=treadOf(g,height,standard?2048:1024,many),near=standard?closeUp(course,g,lay,sheets,tile,many):undefined
  if(rake.low&&g.sun&&g.sun.y<.4*g.sun.length()&&rake.comb&&!court)rake.grit*=rake.low;else rake.low=0
- const drag=sheets.rows&&rake.comb&&!court?rowsOf(sheets.rows,standard):undefined,upright=!!rake.upright&&standard,before=rake.rides&&!court?rides(course,g,rounds):undefined,trod=rake.marks&&standard&&!court?marks(course,g,earlier,[-box.half,box.half,box.mid-box.long,box.mid+box.long]):undefined
+ const ring_=[-box.half,box.half,box.mid-box.long,box.mid+box.long]
+ const drag=sheets.rows&&rake.comb&&!court?rowsOf(sheets.rows,standard):undefined,upright=!!rake.upright&&standard,before=rake.rides&&!court?rides(course,g,rounds):undefined,trod=rake.marks&&standard&&!court?marks(course,g,earlier,ring_):undefined
  if(drag){const all=tile.again;tile.again=()=>{all();drag.again()}}
  tiles.set(mat,tile);if(near)beds.set(mat,near);if(drag)furrows.set(mat,drag)
  mat.addEventListener('dispose',()=>{lay.dispose();near?.dispose();tile.dispose();drag?.dispose();before?.dispose();trod?.dispose()})
@@ -601,7 +602,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     ${!court&&comb&&rake.bands?`{float s_=comb_.x/${n(rake.width)},p_=floor(s_),z_=.05+min(.3,px);diffuseColor.rgb*=1.+(1.-.6*worn)*${n(rake.bands)}*(mix(groundHash(vec2(p_,3.)),groundHash(vec2(p_+1.,3.)),smoothstep(1.-z_,1.,s_-p_))-.5)*vec3(1.12,1.,.72);}`:''}
     ${court||comb?'':`vec2 way=vec2(${n(rake.x,6)},${n(rake.z,6)});float s_=(dot(q,way)+lay.r)/${n(rake.width)},p_=floor(s_),t_=s_-p_,z_=.08+px;
     diffuseColor.rgb*=1.+(1.-.7*worn)*.045*(mix(groundHash(vec2(p_,3.)),groundHash(vec2(p_+1.,3.)),smoothstep(1.-z_,1.,t_))-.5);`}
-    ${comb?lines(drag?{...rake,spacing:gap}:rake,comb,!!drag):''}${comb&&rake.wheels?wheels(box,site,rake.wheels):''}${before&&rake.rides?ridesShader(g,rake.rides,rake.apron):''}${trod?marksShader(g,rake.marks):''}
+    ${comb?lines(drag?{...rake,spacing:gap}:rake,comb,!!drag):''}${comb&&rake.wheels?wheels(box,site,rake.wheels):''}${before&&rake.rides?ridesShader(g,rake.rides,rake.apron):''}${trod?marksShader(ring_,rake.marks):''}
     ${g.lamps?`// Sand that was watered at sunset is dark all through. White sand under white lamps is noon.
     diffuseColor.rgb*=vec3(.80,.77,.73);`:''}
    }

@@ -7,7 +7,7 @@ import {paint} from './surfaces'
 
 export function second(b:Body,low:boolean){
  const x0=-130,x1=-90.6,z0=57.5,z1=135,y=4.75,n=12,step=(z1-z0)/n,round=low?4:6
- const rib=paint('steel',0xd8c9ae),sheet=paint('sheet',0xf1f2ef),under=paint('sheet',0xb9a585),pale=paint('concrete',0xc3c2bd),grey=paint('concrete',0xa3a4a2),white=paint('render',0xe6e7e6),dark=paint('render',0x35383a),deep=paint('render',0x1e2123),glass=paint('glass',0x35444c),rail=paint('zinc',0xa9adad)
+ const rib=paint('steel',0xd8c9ae),sheet=paint('sheet',0xf1f2ef),under=paint('sheet',0xb9a585),pale=paint('concrete',0xcbc3b2),grey=paint('concrete',0xaca596),white=paint('concrete',0xe6e2d8),truss=paint('steel',0x9d8a70),dark=paint('render',0x35383a),deep=paint('render',0x1e2123),glass=paint('glass',0x35444c),rail=paint('zinc',0xa9adad)
  // How high the roof lies over a line along the stand: it climbs from its back edge to the front, away from us.
  const roof=(x:number)=>y+18.9+2.65*(x1-x)/(x1-x0)
  // ---- the roof
@@ -15,14 +15,18 @@ export function second(b:Body,low:boolean){
  b.quad(under,[x0,roof(x0)-.02,z1],[x0,roof(x0)-.02,z0],[x1,roof(x1)-.02,z0],[x1,roof(x1)-.02,z1],[0,0,1])
  b.bar(rib,[x1+.05,roof(x1)-.03,z0-.1],[x1+.05,roof(x1)-.03,z1+.1],.16,.34);b.bar(rib,[x0,roof(x0),z0-.1],[x0,roof(x0),z1+.1],.14,.3)
  for(const z of [z0,z1])b.bar(rib,[x1,roof(x1),z],[x0,roof(x0),z],.12,.26)
- if(!low)for(let i=1;i<10;i++){const x=x1+(x0-x1)*i/10;b.bar(rib,[x,roof(x)-.12,z0],[x,roof(x)-.12,z1],.09,.16,false)}
+ if(!low)for(let i=1;i<10;i++){const x=x1+(x0-x1)*i/10;b.bar(truss,[x,roof(x)-.12,z0],[x,roof(x)-.12,z1],.09,.16,false)}
  for(let i=0;i<=n;i++){
   const z=z0+step*i,head:P3=[-97.1,y+16.1,z],inner:P3=[-112.4,roof(-112.4)-3.7,z]
   // The strut stands on a block out on the paving and leans in. From its head arms go up to the roof, and a tube back over the seats.
   b.pipe(rib,[[-92.2,y+.35,z],head],.21,low?5:8);b.slab(grey,-92.1,y+.1,z,1.5,.7,1.3,'b')
-  b.pipe(rib,[head,[x1,roof(x1)-.15,z]],.12,round);b.pipe(rib,[head,[-104.4,roof(-104.4)-.15,z]],.1,round);b.pipe(rib,[head,inner,[x0+7,roof(x0+7)-.3,z]],.13,round)
-  b.pipe(rib,[inner,[-104.4,roof(-104.4)-.15,z]],.08,round);b.pipe(rib,[inner,[-118.5,roof(-118.5)-.15,z]],.09,round);b.pipe(rib,[inner,[-112.4,roof(-112.4)-.1,z]],.07,round)
-  if(i<n&&!low){const e=z+step/2,w=head[1];for(const c of [z,z+step])b.pipe(rib,[[head[0],w,c],[-93.4,roof(-93.4)-.15,e]],.065,4);b.pipe(rib,[[head[0],w,z],[head[0],w,z+step]],.065,4);b.pipe(rib,[[inner[0],inner[1],z],[inner[0],inner[1],z+step]],.08,4);b.pipe(rib,[[inner[0],inner[1],z],[-108.6,roof(-108.6)-.15,e],[inner[0],inner[1],z+step]],.06,4)}
+  b.pipe(truss,[head,[x1,roof(x1)-.15,z]],.12,round);b.pipe(truss,[head,[-104.4,roof(-104.4)-.15,z]],.1,round);b.pipe(truss,[head,inner,[x0+7,roof(x0+7)-.3,z]],.13,round)
+  b.pipe(truss,[inner,[-104.4,roof(-104.4)-.15,z]],.08,round);b.pipe(truss,[inner,[-118.5,roof(-118.5)-.15,z]],.09,round);b.pipe(truss,[inner,[-112.4,roof(-112.4)-.1,z]],.07,round)
+  if(i<n&&!low){const e=z+step/2,w=head[1];
+   // Between two frames hang three rafters with a tube under each, and lattice runs along the middle of the depth: from the lawn it is a brown thicket.
+   for(const k of [.25,.5,.75]){const c=z+step*k;b.bar(truss,[x1,roof(x1)-.2,c],[x0,roof(x0)-.2,c],.08,.2,false);b.pipe(truss,[[-93.8,roof(-93.8)-1.1,c],[-104.4,roof(-104.4)-1.9,c],[-118.5,roof(-118.5)-1.5,c]],.055,4)}
+   for(const [x,d] of [[-93.8,1.1],[-104.4,1.9],[-118.5,1.5]] as const){b.pipe(truss,[[x,roof(x)-d,z],[x,roof(x)-d,z+step]],.06,4);for(let k=0;k<4;k++)b.pipe(truss,[[x,roof(x)-d,z+step*(k+(k%2?1:0))/4],[x,roof(x)-.15,z+step*(k+(k%2?0:1))/4]],.045,3)}
+   for(const c of [z,z+step])b.pipe(truss,[[head[0],w,c],[-93.4,roof(-93.4)-.15,e]],.065,4);b.pipe(truss,[[head[0],w,z],[head[0],w,z+step]],.065,4);b.pipe(truss,[[inner[0],inner[1],z],[inner[0],inner[1],z+step]],.08,4);b.pipe(truss,[[inner[0],inner[1],z],[-108.6,roof(-108.6)-.15,e],[inner[0],inner[1],z+step]],.06,4)}
   // Dark pipes for the rain run down two of the struts.
   if(i===2||i===9)for(const e of [.32,.5])b.pipe(deep,[[-93.5,y+4.8,z+e],[head[0]+.2,head[1]-.5,z+e]],.1,round)
  }
