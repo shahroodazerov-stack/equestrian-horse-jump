@@ -62,8 +62,8 @@ export function furniture(s:Stage,k:Work){
  // The king in gilded bronze, dressed as a Roman, and the flag of the house before him.
  b.slab(S,167.6,court.y+.9,mid,1.9,1.8,1.9,'b');b.slab(S,167.6,court.y+1.86,mid,2.2,.14,2.2,'');statue(b,paint('zinc',0xd9a83c),167.6,court.y+1.93,mid,2.3,low,-PI/2)
  b.pipe(paint('steel',0x5b4b45),[[135.6,court.y,mid],[135.6,19.4,mid]],.10,low?5:9,.06);b.turn(paint('zinc',0xc99a35),135.6,mid,[[0,19.35],[.16,19.5],[0,19.68]],7);b.slab(S,135.6,court.y+.2,mid,1.3,.5,1.3,'b')
- // No wind: the flag hangs down the pole in four heavy folds.
- {const z0=mid+.1,fold=[[0x23305c,.0,.34,.10],[0xc9c4bc,.20,.52,-.06],[0xa02a34,.34,.66,.12],[0x23305c,.50,.86,-.04]] as const;for(const [i,[c,a,d,o]] of fold.entries()){const y1=18.9-i*.22,y0=15.6-i*.10+.35*lot([i,3,z0]);b.quad(paint('canvas',c),[135.5-o,y0,z0+a+.12],[135.5+o,y0+.2,z0+d+.02],[135.5+o*.6,y1,z0+d*.55],[135.5-o*.6,y1+.1,z0+a*.4],[0,1,0])}}
+ // The flag of the house on it. There is no more wind on these August days than turns a leaf.
+ s.flown.push({at:[135.6,19.1,mid],w:3.4,h:1.7,team:'GBR',dir:-2.2,force:.42})
  // The guns taken at Waterloo, on their carriages, and a heap of shot at each end of the row.
  const gun=(x:number,z:number,yaw:number)=>{const f=new Face(b,x,1.52,z,yaw),W=paint('timber',0x4a4d47),B=paint('zinc',0x3d4a43),R=low?8:14
   for(const u of [-.72,.72]){const q=(r:number,a:number):readonly [number,number,number]=>f.at(u,.68+r*sin(a),r*cos(a));for(let i=0;i<R;i++){const a=2*PI*i/R,c=2*PI*(i+1)/R;b.bar(I,q(.66,a),q(.66,c),.075,.075,false);if(!low&&i%2<1)b.bar(W,q(.1,a),q(.62,a),.05,.05,false)}b.pipe(W,[f.at(u-.1,.68,0),f.at(u+.1,.68,0)],.11,6)}

@@ -11,6 +11,7 @@ import {group,rand} from '../mesh'
 import {Body,type P3} from './body'
 import {pond} from './palexpo-pond'
 import {board,boards,cloths,fittings,flags,head,nations,plain,type Board} from './palexpo-signs'
+import {strolls} from './real/passing'
 import {tables} from './palexpo-tables'
 import {hang} from './real/drapes'
 import {ledSheet} from './real/led'
@@ -48,7 +49,8 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
   {front:[[-19.9,61.5],[11.9,61.5]],back:[[-19.9,67.7],[11.9,67.7]],y:.95,rows:8,rise:.36,stairs:[.02,.19,.98],full:.9,shade:.8,rail:'bars',cheeks:[true,true]}
  ]
  tribune(s,b,blocks,{seat:0x243b33,step:0x3d3f42,riser:0x2e3033,stair:0xb3a193,nose:0xc2b8ae,cheek:0x15161a})
- // The gangway between the two halves.
+ // The gangway between the two halves, and who walks along it.
+ strolls(s.sc,[{way:[[front+13*.8+.62,-24.6],[front+13*.8+.66,15],[front+13*.8+.62,53.6]],y:rail+13*up-.19,n:12,wide:.3}],{low,seed:1926})
  b.quad(paint('concrete',0x3d3f42),[front+13*.8,rail+13*up-.2,54.8],[front+13*.8+1.3,rail+13*up-.2,54.8],[front+13*.8+1.3,rail+13*up-.2,-25.6],[front+13*.8,rail+13*up-.2,-25.6])
  yield
  // ---- The wall of the ring: grey boards as high as a chest, artificial grass at its foot

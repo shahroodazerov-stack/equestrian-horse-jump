@@ -61,7 +61,7 @@ const linear=(hex:string|number)=>new T.Color(hex)
 const named:Record<string,string>={white:'#e8e6df',grey:'#8d8d8a',gray:'#8d8d8a',beige:'#d9c8a4',yellow:'#dcc07a',brown:'#7a5a44',red:'#96483a',brick:'#96503f',black:'#33333a',green:'#6f8468',blue:'#7f97ac',orange:'#c98b58',cream:'#e6dabb',silver:'#b4b8ba',pink:'#d9aba0'}
 const eyes=[-75,75].flatMap(x=>[0,60].flatMap(y=>[-85,85].map(z=>[x,y,z])))
 let spare=false
-function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=false){
+function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=false,dim=1){
  const seed=r(),q=b.p.map(v=>v*scale),n=q.length/2,h=b.h*scale,low=b.b*scale,y=b.y*scale
  let area=0;for(let i=0;i<n;i++){const j=(i+1)%n;area+=q[2*i]*q[2*j+1]-q[2*j]*q[2*i+1]}
  if(area<0){const p:number[]=[],s:number[]=[];for(let i=n-1;i>=0;i--){p.push(q[2*i],q[2*i+1]);s.push(b.s?.[i]??0)}q.splice(0,q.length,...p);b={...b,s}}
@@ -152,12 +152,12 @@ function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=fals
   if(parapet>.2*scale){const p=ring(.28*scale),o=ring(0);for(let i=0;i<n;i++){const j=(i+1)%n,l=len[i]||1;quad([[o[i][0],y+h,o[i][1]],[o[j][0],y+h,o[j][1]],[p[j][0],y+h,p[j][1]],[p[i][0],y+h,p[i][1]]].reverse(),[0,1,0],[[0,0],[l,0],[l,.3],[0,.3]].reverse(),l,1,-2,4,trim,[])}}
   if(built||rich&&scale===1&&gone<560&&style.kind<9&&h>8)roofline(quad,{ring,lid:(p,H,layer,col)=>lid(p,h+H,layer,col),box:wallbox,within:(x,z)=>within(q,x,z),at,lo,hi,area,y,h:h-parapet*.4,seed,tint,trim,near:gone<330,tower:h>44&&area<1000,layer:wall[0]})
   // Lift housings, plant and stairs on the larger roofs.
-  else if(area>260*scale*scale&&h>8*scale){const k=Math.min(5,1+Math.floor(area/scale/scale/700));for(let i=0;i<k;i++){const a=lo[0]+long*(.2+.6*r()),e=lo[1]+wide*(.25+.5*r()),[x,z]=at(a,e);if(!within(q,x,z))continue;wallbox(x,z,(3+6*r())*scale,(2.6+3.4*r())*scale,y+h-parapet,y+h+(1.6+2.2*r())*scale,linear(i%2?0x9a9c9a:0xc9c6bd),i%2?6:2,-3)}}
+  else if(area>260*scale*scale&&h>8*scale){const k=Math.min(5,1+Math.floor(area/scale/scale/700));for(let i=0;i<k;i++){const a=lo[0]+long*(.2+.6*r()),e=lo[1]+wide*(.25+.5*r()),[x,z]=at(a,e);if(!within(q,x,z))continue;wallbox(x,z,(3+6*r())*scale,(2.6+3.4*r())*scale,y+h-parapet,y+h+(1.6+2.2*r())*scale,linear(i%2?0x9a9c9a:0xc9c6bd).clone().multiplyScalar(dim),i%2?6:2,-3)}}
   // A flat roof is where a house keeps what nobody should see from the street: the head of the stairs, a tank, coolers, an aerial.
   // They stand where the pipes come up, some at the edge, and none is as wide as the next.
   else if(!spare&&area>45*scale*scale&&h>5*scale)for(let i=0,k=1+Math.floor(r()*3);i<k;i++){const [x,z]=at(lo[0]+long*(.12+.76*r()),lo[1]+wide*(.15+.7*r())),t=r(),s=scale;if(!within(q,x,z))continue
    if(t<.34)wallbox(x,z,(2+1.6*r())*s,(1.8+r())*s,y+h-parapet,y+h+(1.5+.8*r())*s,tint,wall[0],-3)
-   else if(t<.72)wallbox(x,z,(.8+.9*r())*s,(.5+.5*r())*s,y+h-parapet,y+h+(.25+.7*r())*s,linear(t<.5?0xb9b9b4:0x8b8d8c),2,-3)
+   else if(t<.72)wallbox(x,z,(.8+.9*r())*s,(.5+.5*r())*s,y+h-parapet,y+h+(.25+.7*r())*s,linear(t<.5?0xb9b9b4:0x8b8d8c).clone().multiplyScalar(dim),2,-3)
    else wallbox(x,z,.09*s,.09*s,y+h-parapet,y+h+(2+2*r())*s,linear(0x6a6c6e),2,-3)}
  }else if(b.r===1){
   const o=.45*scale,g=.3*scale,drop=o*Math.tan(style.pitch),e0=lo[1]-o,e1=hi[1]+o,a0=lo[0]-g,a1=hi[0]+g
@@ -354,7 +354,7 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
  const out:Buffers={p:[],n:[],at:[],kind:[],tint:[],trim:[],far:[],i:[]},r=rand(4711)
  for(const b of list){
   const cx=b.p[0],cz=b.p[1],k=scale===1?1:Math.min(1,960/Math.hypot(cx,cz))
-  raise(out,b,styles(region,b),r,k,!!region.fronts&&!spare)
+  raise(out,b,styles(region,b),r,k,!!region.fronts&&!spare,(region.gloom??2)/2)
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(out.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(out.n,3))
@@ -464,7 +464,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
      // Damp towards the water, dark below it.
      float reach=h.b<.5?(.5-h.b)*(.5-h.b)*400.:0.;float wet=smoothstep(5.5,.2,reach+1.6*(n1-.5))*step(.02,h.b);
      col*=mix(vec3(1.),vec3(.50,.47,.44),wet*(sand+.4*green));
-     open_=mix(${low?'h.r':'1.'},${evening?'.30+.52*h.r':'h.r'},smoothstep(-9.,-1.,max(abs(q.x)-shadeAt.x,abs(q.y-shadeAt.z)-shadeAt.y)));float around=textureLod(shade,uv,4.5).g,near_=textureLod(shade,uv,2.5).g;cavity*=1.-.55*clamp(around*1.7,0.,1.)-.2*clamp(near_*1.5,0.,1.);
+     open_=mix(${low?'h.r':'1.'},${evening?'.30+.52*h.r':'h.r'},smoothstep(-9.,-1.,max(abs(q.x)-shadeAt.x,abs(q.y-shadeAt.z)-shadeAt.y)));float around=textureLod(shade,uv,4.5).g,near_=textureLod(shade,uv,2.5).g;cavity*=1.-.55*clamp(around*1.7,0.,1.)-.2*clamp(near_*1.5,0.,1.);${region.gloom===undefined?'':`{float dim_=mix(1.,${(region.gloom*.12).toFixed(3)},smoothstep(-6.,14.,max(abs(q.x)-shadeAt.x,abs(q.y-shadeAt.z)-shadeAt.y)));open_*=dim_;cavity*=mix(1.,dim_,.6);}`}
      {float tilt=1.-normalize(cross(dFdx(at3),dFdy(at3))).y;tilt=abs(tilt)>1.?2.-abs(tilt):abs(tilt);float wild_=smoothstep(.035,.10,tilt+.03*(big-.5))*${region.cliffs?'(1.-pave*step(tilt,.05))':'green'};
       float crown=noise(q*.16)*.5+noise(q*.37+5.)*.35+noise(q*.9)*.15;vec3 cloth=${region.crag?`vec3(${new T.Color(region.crag).toArray().map(v=>v.toFixed(4)).join(',')})*tone(15.,vec2(q.x+q.y,at3.y),m1)*(.6+.8*noise(vec2(at3.y*.35,q.x*.02)))`:'mix(vec3(.010,.022,.006),vec3(.052,.088,.022),smoothstep(.25,.8,crown))*(.7+.6*noise(q*.012))'};
       ${region.cliffs?region.overgrown?cliffs.replace('fold+.16','.20*smoothstep('+region.overgrown.map(v=>v.toFixed(1)).join(',')+',q.y)+fold+.16'):cliffs:''}col=mix(col,cloth,wild_);}
@@ -475,7 +475,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
     .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=open_;reflectedLight.directSpecular*=open_;reflectedLight.indirectDiffuse*=cavity;reflectedLight.indirectSpecular*=cavity*.5;')
     .replace('#include <fog_fragment>',veil(murk,!!region.fronts))
   }
-  mat.customProgramCacheKey=()=>'estate-ground2'+murk+(region.fronts?'f':'')+evening+low+(region.beach?region.surf?'bw':'b':'')+(region.soil===undefined?'':'e')+(region.stripes?'s':'')+(region.tufts?'t':'')
+  mat.customProgramCacheKey=()=>'estate-ground2'+murk+(region.fronts?'f':'')+evening+low+(region.beach?region.surf?'bw':'b':'')+(region.soil===undefined?'':'e')+(region.stripes?'s':'')+(region.tufts?'t':'')+(region.gloom??'')
   const m=new T.Mesh(g,mat);m.name='Surrounding ground';m.receiveShadow=true;m.frustumCulled=false;root.add(m)
  }
  const lamps=night?region.dusk?.85:1:evening?1.15:0

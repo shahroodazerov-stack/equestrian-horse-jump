@@ -10,6 +10,7 @@ import type {LampOf} from '../engine/render/lamps'
 import {group,rand} from '../mesh'
 import {Body,type P3} from './body'
 import {ledSheet} from './real/led'
+import {strolls} from './real/passing'
 import {array,lit,truss,type Burning} from './real/rig'
 import {hallScreen} from './real/screen'
 import {chair} from './real/bits'
@@ -126,14 +127,16 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
  // ---- The boards, the ribbon and what else is made of light
  const led=ledSheet([board,arrows,ribbon,letters,banner,cloth,scores,rooms],{metres:10.4,gain:.78})
  const far=[...line(16,19),[gate.x1,60.02] as P2]
- led.strip(line(1,4),{y:.06,h:.96,row:0,turn:[1,31,5]})
- led.strip(far,{y:.06,h:.96,row:0,from:4.1,turn:[1,31,5]})
- // The last three metres up to the gate show red arrows the whole evening.
- led.strip([[gate.x0,60.02],...line(0,1)],{y:.06,h:.96,row:1,from:.35,gain:.7})
+ led.strip(line(1,4),{y:.06,h:.96,row:0,turn:[1,27,4]})
+ led.strip(far,{y:.06,h:.96,row:0,from:4.1,turn:[1,33,4]})
+ // The last three metres up to the gate show red arrows the whole evening, and they run towards it.
+ led.strip([[gate.x0,60.02],...line(0,1)],{y:.06,h:.96,row:1,from:.35,gain:.7,pace:.55})
  const face=(X0:number,W0:number,X1:number,W1:number,q:Parameters<typeof led.strip>[1])=>led.strip([at(X0,W0),at(X1,W1)],q)
  // Along the edge of the balcony: both long sides and both ends, not in the corners.
- face(39.5,29.1,39.5,12.4,{y:edge+.02,h:1.26,row:2,metres:20.8,gain:.9});face(39.5,12.4,39.5,-6.2,{y:edge+.02,h:1.26,row:6,metres:20.8,gain:.9});face(39.5,-6.2,39.5,-34.5,{y:edge+.02,h:1.26,row:2,metres:20.8,gain:.9,from:8.2});face(-32.1,-34,-32.1,30,{y:edge+.02,h:1.26,row:2,metres:20.8,gain:.9,from:7})
- face(axis-10.9,52.65,axis+10.9,52.65,{y:edge+.02,h:1.26,row:2,metres:20.8,gain:.9,from:20.8*.5});face(axis+10.9,-52.65,axis-10.9,-52.65,{y:edge+.02,h:1.26,row:2,metres:20.8,gain:.9,from:20.8*.5})
+ face(39.5,29.1,39.5,12.4,{y:edge+.02,h:1.26,row:2,metres:20.8,pace:-.28,gain:.9});face(39.5,12.4,39.5,-6.2,{y:edge+.02,h:1.26,row:6,metres:20.8,gain:.9});face(39.5,-6.2,39.5,-34.5,{y:edge+.02,h:1.26,row:2,metres:20.8,pace:-.28,gain:.9,from:8.2});face(-32.1,-34,-32.1,30,{y:edge+.02,h:1.26,row:2,metres:20.8,pace:-.28,gain:.9,from:7})
+ face(axis-10.9,52.65,axis+10.9,52.65,{y:edge+.02,h:1.26,row:2,metres:20.8,pace:-.28,gain:.9,from:20.8*.5});face(axis+10.9,-52.65,axis-10.9,-52.65,{y:edge+.02,h:1.26,row:2,metres:20.8,pace:-.28,gain:.9,from:20.8*.5})
+ // Behind the last row somebody is always on the way to a seat, to the bar or back.
+ strolls(s.sc,[{way:[at(42.5,-33),at(42.2,0),at(42.6,33)],y:landing+.012,n:11,wide:1.5},{way:[at(15.5,55.4),at(2,55.2),at(-11,55.5)],y:landing+.012,n:6,wide:1.2},{way:[at(-34.8,-27),at(-35,27)],y:landing+.012,n:7,wide:1}],{low,seed:75})
  // The name of the hall on the black wall over both ends, left and right of the tower.
  for(const [w,q] of [[60.6,1],[-60.6,-1]] as const)for(const k of [-1,1])face(axis+(k*10.6-4.9)*q,w,axis+(k*10.6+4.9)*q,w,{y:17.2,h:1.7,row:3,metres:10.4*1.46,from:-.12,gain:.85})
  // And once more over each screen of the cube.

@@ -4,14 +4,19 @@ import type {Body,P3} from './body'
 import type {Stage} from './real/stage'
 import {townLamps,type Lit} from './real/town-lamps'
 import type {Glow} from './shaqab-roof'
+import {height,placeOf} from '../estate'
+import {lamps as burning,posts,traffic,type Fleet,type Road} from './real/passing'
 import {paint} from './surfaces'
 
 const {PI,sin,cos,hypot,floor}=Math
+// The road behind the far end, as the map has it, and what drives there at nine in the evening. (On this side of the world on the right.)
+const fleet:Fleet=[['SUV',46,[0xe9e9e6,0xe9e9e6,0x1d2023,0xb9a98c]],['Pickup',14,[0xe9e9e6,0xc9c5ba]],['Sedan',22,[0xe9e9e6,0x9ea3a6,0x1c1f23]],['minivan',6,[0xe6e6e2]],['Bus',4,[0xe6e6e2]],['Lorry',8,[0xe9e8e2]]]
+const streets:readonly Road[]=[{way:[[-487,-418],[-334,-304],[-250,-256],[-195,-241],[-141,-235],[-61,-231],[49,-228],[172,-222],[267,-219],[435,-213],[570,-210],[626,-234]],lanes:[{off:1.6,n:8,speed:13.5},{off:-1.9,n:5,speed:15.5}]},
+ {way:[[630,-242],[578,-216],[472,-216],[382,-219],[122,-230],[33,-233],[-61,-237],[-143,-240],[-214,-251],[-293,-284],[-344,-319],[-487,-424]],lanes:[{off:1.6,n:8,speed:13.8},{off:-1.9,n:4,speed:16}]}]
 const amber:P3=[1,.58,.24],white:P3=[1,.90,.74],cool:P3=[.80,.90,1],red:P3=[1,.06,.03]
 // The avenues, corner by corner, how far from one lamp to the next, how high, and on which side the second row stands.
 const roads:readonly {at:readonly (readonly [number,number])[],every:number,up:number,dye:P3,twin?:number}[]=[
  {at:[[-640,236],[-210,214],[90,228],[420,262],[690,300]],every:33,up:11,dye:amber,twin:19},
- {at:[[-660,-214],[-190,-196],[160,-226],[640,-330]],every:36,up:11,dye:amber,twin:-19},
  {at:[[-238,-660],[-252,-190],[-262,210],[-330,650]],every:35,up:10,dye:amber},
  {at:[[262,-640],[286,-230],[300,250],[372,660]],every:38,up:10,dye:white},
  {at:[[-560,420],[-120,392],[330,470]],every:44,up:9,dye:amber},
@@ -33,5 +38,8 @@ export function night(s:Stage,b:Body,g:Glow){
  // Two cranes over a building site, only their lamps, and one on the mast of the college.
  for(const [x,z,h,t] of [[372,418,62,1.9],[404,398,55,2.6],[-420,300,48,3.1],[210,-560,58,2.1]] as const)l.push({at:[x,h,z],dye:red,size:1.1,beat:t})
  const steel=paint('zinc',0x9ba0a3),head=paint('steel',0x3a3c40);for(const {x,z,h,n} of poles){b.bar(steel,[x,-1,z],[x,h,z],.30,.30,false);b.slab(head,x,h+.12,z,.5+n*.7,.16,.5)}
- const lamps=townLamps(s.sc,l,.85);return lamps.userData.tick as (seconds:number)=>void
+ const lamps=townLamps(s.sc,l,.85),beat=lamps.userData.tick as (seconds:number)=>void,ground=(x:number,z:number)=>{const p=placeOf('doha');return (p?height(p,x,z):0)+.10},go=traffic(s.sc,streets,{low,ground,lit:'night',fleet,seed:8})
+ // Its lamps stand on both outer kerbs, and each has its pool on the asphalt.
+ const shine=burning(s.sc,posts(s.sc,[{way:streets[0].way,every:34,off:6.4,high:11,arm:2.2,tint:amber},{way:streets[1].way,every:34,off:6.4,high:11,arm:2.2,tint:amber,from:9}],{low,ground}),1.5)
+ return (seconds:number)=>{beat(seconds);go(seconds);shine(seconds)}
 }
