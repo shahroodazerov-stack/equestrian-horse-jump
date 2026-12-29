@@ -105,7 +105,7 @@ export function says(m:Mood,s:Float32Array,o:{c:Course,version:number,steps:Step
  // A half halt is no pain: a good rider has less than .8 in his hand for 97 hundredths of a round.
  const pain=smooth((Math.max(steady(s,St.ReinL),steady(s,St.ReinR))-.84)/.11);for(const i of [0,1])over(i,-.80,pain)
  // Himself first. An ear goes back in a tenth of a second and never farther than flat: who was very cross had it there in a twentieth.
- const holds=Math.max(clip(1.4*Math.max(...felt.map(Math.abs))),smooth((steady(s,St.Against)-.12)/.45),smooth(cross/.85))
+ const holds=Math.max(clip(1.4*Math.max(...felt.map(Math.abs))),smooth((steady(s,St.Against)-.12)/.45),smooth(cross/.78))
  // Behind a fence he has first to put them where the landing leaves them (ears-fence.ts).
  const have=w*(1-holds)*smooth((land-.10)/.25)
  for(const i of [0,1]){const has=have?Math.max(-1,m.ears[i]):m.ears[i];m.ears[i]=has+have*(to[i]-has)}
