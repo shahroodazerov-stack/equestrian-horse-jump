@@ -65,7 +65,7 @@ export const spots:Record<string,Spot>={
  calgary:{plate:14,turn:-90,sun:[-138,42],crowd:1.25,rig:day(5.9,[1.05,1,.91],2.1,1.60,.0006,{relief:1,glare:1.7,body:2.3,even:.3,round:1.15,milk:-.70}),clouds:false,mood:{most:.90,nook:.55,fill:.46,film:[.65,.85,.030,.86],blue:164,sap:[1.0,1.06,1.10],canopy:[1.0,4.0,2.3,.004],bole:.55,gaps:[1.3,1.2]}},
  // Half past five on the Sunday of the Horse Show in August, after the jump-off. The sun stands over the white cloth of
  // the Grandstand, which lays its shade on the edge of the lawn, and the whole new stand across from it is in the light.
- dublin:{plate:39,turn:-38,pull:1,sun:[-47,31],crowd:1.25,rig:day(5.7,[1.15,1,.76],2.1,1.82,.0009,{relief:1,glare:1.9,body:2.5,even:.05,round:1.15,milk:.30,wooded:.7}),clouds:[.16,.42,64],mood:{most:.90,nook:.55,balance:[1.02,1,.955],canopy:[0.82,3.5,2.9,0.0024],bole:.55,gaps:[1.45,1.4],sap:[1.29,1.03,1.06],fill:.54,film:[.75,.85,.018,.86],blue:188}},
+ dublin:{plate:46,turn:-20,pull:1,sun:[-47,31],crowd:1.25,rig:day(5.7,[1.15,1,.76],2.1,1.82,.0009,{relief:1,glare:1.9,body:2.5,even:.05,round:1.15,milk:.30,wooded:.7}),clouds:[.16,.42,64],mood:{most:.90,nook:.55,balance:[1.02,1,.955],canopy:[0.82,3.5,2.9,0.0024],bole:.55,gaps:[1.45,1.4],sap:[1.29,1.03,1.06],fill:.54,film:[.75,.85,.018,.86],blue:188}},
  // Five in the afternoon at the end of May, when the Grand Prix is ridden, measured beside a photograph from the far corner. The sun stands over
  // the road and rakes along the front of the clock house. Long streaks of high cloud in a blue that is darker than the lawn in the sun: that is
  // what lets the crowns of the pines stand out against it.

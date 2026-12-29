@@ -168,7 +168,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
     hoof.x=mix(hoof.x,smoothstep(.34,.60,hoof.x*(1.-.62*felt_)+(.52-leafHigh)*1.1*(1.-abs(2.*hoof.x-1.))),1.-smoothstep(.006,.022,px));}
    // Where all of them come down on the same few steps, no sod holds: earth, and tufts that are still standing in it.
    hoof.x=max(max(hoof.x,(1.-one_)*(tread.x*.02+tread.w*.20)),smoothstep(.62,.80,tread.w*.62+.34*groundNoise(q*3.7+3.)+.22*groundNoise(q*13.)+.12*groundNoise(q*47.)-.10));bare=max(bare,hoof.x);
-   sward*=1.-.42*hoof.y;sward=mix(sward,vec3(.27,.245,.11)*(.6+.8*groundNoise(q*70.)),hoof.z*.75);
+   sward*=1.-.42*hoof.y;sward=mix(sward,vec3(.215,.200,.085)*(.45+1.0*groundNoise(q*70.)),hoof.z*.55*smoothstep(.30,.62,groundNoise(q*29.+7.)));
    groundSlope+=vec2(hoofLean.x,-hoofLean.y)*one_*.9;groundCavity*=1.-.40*max(hoof.x,hoof.y*.4);
    vec3 dirt=vec3(0.);
    if(bare>0.){

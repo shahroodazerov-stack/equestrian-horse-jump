@@ -281,7 +281,7 @@ type Land=NonNullable<Setting['land']>
 const tree=(x:number,z:number,h:number,i:number,w=.76,name?:string,y=0):Plant=>({kind:'olive',x,y,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:1.0+.24*abs(sin(i*4.1)),name:name??['oak1+','maple1+','oak2+','maple2+','oak0+','maple1+'][(i*7)%6]})
 const fir=(x:number,z:number,h:number,i:number):Plant=>({kind:'pine',x,y:0,z,w:h*(.38+.05*sin(i*1.9)),h,yaw:i*2.1,tint:.92+.2*abs(sin(i*3.3)),name:i%3?'spruce0':'spruce1'})
 // Lombardy poplars, planted when the motorway was built and never cut: columns a fifth as wide as they are high.
-const poplar=(x:number,z:number,h:number,i:number):Plant=>({kind:'olive',x,y:max(0,bankH(x,z))-.1,z,w:h*(.31+.03*sin(i*2.3)),h:h*(1.04+.07*sin(i*3.7)),yaw:i*1.7,tint:.92+.16*abs(sin(i*2.9)),name:['poplar3+','poplar4+','poplar3+','poplar3+','poplar4+'][i%5]})
+const poplar=(x:number,z:number,h:number,i:number):Plant=>({kind:'olive',x,y:max(0,bankH(x,z))-.1,z,w:h*(.255+.03*sin(i*2.3)),h:h*(1.04+.07*sin(i*3.7)),yaw:i*1.7,tint:.92+.16*abs(sin(i*2.9)),name:['poplar3+','poplar4+','poplar3+','poplar3+','poplar4+'][i%5]})
 const row=(n:number,f:(i:number)=>[number,number,number])=>Array.from({length:n},(_,i)=>f(i))
 const trees:Plant[]=[
  // Oaks and maples at the way in: the branches of the first hang over the arch and the end of the bank.
