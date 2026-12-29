@@ -138,6 +138,9 @@ const fragment=`
    if(what==1)base=clay(mix(base,vec3(dot(base,vec3(.3,.5,.2))),.24*(1.-night)));
    if(what==1)base*=mix(1.,.70+.42*ns(vec2((vP.x-vP.z)*1.1,vP.y*.13+seed*20.)),(1.-night)*k0.w);col=base*.3183*(KEY*max(0.,ndl)*lit+around+flood);
    if(what==2)shine=vDye.rgb*vDye.a*lamps*(.75+.5*smoothstep(0.,1.,ns(vP.xy*.4)));
+   // A rail of glass: a post every step and a half, a bar along the top, and behind it whatever a flat keeps on its balcony, darker here and lighter there.
+   if(what==5){float st_=clamp((.03+.5*pw_-abs(fract(vAt.x/1.4+.5)-.5)*1.4)/pw_,0.,1.)*min(1.,.06/pw_)*smoothstep(1.2,.3,pw_);
+    col*=.70+.62*h2(vec2(floor(vAt.x/2.8),floor(vP.y/2.8))+seed*7.);col=mix(col,vec3(.17)*(KEY*max(0.,ndl)*lit+around),max(st_,.8*smoothstep(.10,.03,vAt.w-vAt.y)));}
    if(what==5){vec3 q=reflect(eye,n);float skim=pow(1.-abs(dot(eye,n)),3.);col=col*.62+heavens(vec3(q.x,abs(q.y)+.03,q.z))*(.035+.30*skim);shine=vec3(1.,.94,.84)*vDye.a*lamps*.35;}
    if(what==4){float fin=smoothstep(1.6,.5,pw_)*.30*smoothstep(.38,.5,abs(fract(vAt.x/1.5)-.5));vec3 q=reflect(eye,n);col=col*.5+heavens(vec3(q.x,abs(q.y)+.03,q.z))*vDye.rgb*(.35+.4*pow(1.-abs(dot(eye,n)),3.));shine=vec3(1.,.94,.84)*vDye.a*lamps*.35*(.6+.8*ns(vec2(vAt.x*.2,vAt.y*.5)));
     // A screen, not a wall: the sky comes through it, most of all at the top.
@@ -213,7 +216,7 @@ const fragment=`
    if(form<.5){recess=wall;hollow=0.;wall=mix(wall,deep*1.1,clamp(ledge,0.,1.)*.75);}
    else if(form<1.5){hollow=clamp(strip-glass,0.,1.);recess=deep;}
    else if(form<2.5){hollow=0.;wall=mix(wall,deep,clamp(band-glass,0.,1.));}
-   else if(form<3.5){hollow=clamp(strip-glass,0.,1.)*.9;recess=mix(k2.rgb*.7,deep,.45);}
+   else if(form<3.5){hollow=clamp(strip-glass,0.,1.)*.9;recess=mix(k2.rgb*.7,deep,mix(.45,1.,shore));}
    else if(form<4.5){glass=0.;inner=vec3(0.);float e=min(abs(fract(v/S)-.5),.5);wall*=1.-.25*smoothstep(.47,.5,e)*smoothstep(1.2,.3,pv)*(smog>0.&&afar<.5?0.:1.);}
    else{glass=0.;inner=vec3(0.);float s=.5+.5*sin(v*9.)*smoothstep(.5,.15,pv);wall*=.55+.5*s;}
    if(upper>0.){wall=mix(wall,wall*.42,upper*.85);inner*=1.-upper;}
@@ -224,7 +227,7 @@ const fragment=`
    col=(1.-glass-hollow)*wall*.3183*(E+A+flood)+hollow*recess*.3183*(E*mix(1.,rs,step(form,1.5))+A*.72+flood*.5);
    // The room by day, and what its pane shows of the sky.
    float open_=glass>0.?clamp(sunny/max(glass,1e-3),0.,1.):0.,bl=glass>0.?blind/glass:0.;tone/=max(glass,1e-3);bl=mix(bl,k7.x*.45,mean*afar);tone=mix(tone,vec3(.87),mean*afar);
-   vec3 room=mix(mix(vec3(.030,.032,.034),k2.rgb*mix(.22,.62,shore*step(2.5,form)),max(shore,step(2.5,form))),mix(mix(vec3(.40,.37,.31),vec3(.21,.20,.18),step(2.5,form)),vec3(.36,.38,.40),shore),bl*.62)*(.82+.36*tone);
+   vec3 room=mix(mix(vec3(.030,.032,.034),k2.rgb*mix(.22,mix(.42,.62,step(2.5,form)),shore*step(1.5,form)),max(shore,step(2.5,form))),mix(mix(vec3(.40,.37,.31),vec3(.21,.20,.18),step(2.5,form)),vec3(.36,.38,.40),shore),bl*.62)*(.82+.36*tone);
    vec2 pane=vec2(floor(u/w)+.13*sub*step(.01,sharp),floor(v/S)),tilt=(vec2(h2(pane+seed*11.),h2(pane.yx+seed*23.))-.5)*mix(.050,.011,step(2.5,form))*smoothstep(3.,.8,pu/w)*(1.-.9*level);
    vec2 bent=(vec2(ns(vec2(u,v)*.045+seed*3.),ns(vec2(v,u)*.045+seed*5.))-.5)*.022*step(2.5,form);
    vec3 m=normalize(n+right*(tilt.x+bent.x)+vec3(0.,tilt.y+bent.y,0.)),q=reflect(eye,m);float c=clamp(-dot(eye,m),0.,1.),F=k2.a+(1.-k2.a)*pow(1.-c,5.);

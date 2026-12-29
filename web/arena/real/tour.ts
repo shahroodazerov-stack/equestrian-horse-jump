@@ -135,7 +135,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
   net(wide:number,high:number,seed=site){
    return k.print.face(tag+'gauze'+seed+round(wide*10),340,round(340*high/wide),(c,w,H)=>{const sea=site===20;c.fillStyle=sea?'#1a3164':'#16264f';c.fillRect(0,0,w,H);const g=c.createLinearGradient(0,0,w*.35,H);g.addColorStop(0,sea?'rgba(22,34,74,.45)':'rgba(20,24,52,.55)');g.addColorStop(.45,sea?'rgba(36,84,176,.50)':'rgba(38,72,150,.35)');g.addColorStop(1,sea?'rgba(48,116,222,.80)':'rgba(44,96,190,.62)');c.fillStyle=g;c.fillRect(0,0,w,H)
     c.save();c.globalAlpha=.30;c.strokeStyle='#6f95d8';c.lineWidth=1.6;for(let i=0;i<26;i++){c.beginPath();c.moveTo(w*(.05+.05*i),H*1.02);c.quadraticCurveTo(w*(.3+.034*i),H*(.80-.006*i),w*(.62+.02*i),H*(.70+.013*i));c.stroke()}c.restore()
-    c.fillStyle='rgba(8,12,30,.45)';c.fillRect(w*.497,0,4,H);for(let i=0;i<2;i++)for(let j=0;j<3;j++)stack(c,houses[(i*2+j*3+1+seed)%houses.length],w*(.25+.5*i),H*(.17+.30*j),w*.34,H*.050,'#dfe4ee')
+    c.fillStyle='rgba(8,12,30,.45)';c.fillRect(w*.497,0,4,H);for(let i=0;i<2;i++)for(let j=0;j<3;j++)stack(c,houses[(i*2+j*3+1+seed)%houses.length],w*(.25+.5*i),H*(.208+.30*j),w*.34,H*.050,'#dfe4ee')
     creased(c,w,H,wide,seed+3)})
   },
   // The scaffold for the two cameras at the gate, in printed gauze from the grass to the platform. The tubes stand before it.
