@@ -25,16 +25,16 @@ const drift=(a:number,b:number)=>{const i=floor(a),j=floor(b),f=a-i,g=b-j,s=f*f*
 const pane=(c:CanvasRenderingContext2D,w:number,h:number)=>{
  const r=rand(311);c.fillStyle='#121314';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(112,126,138,.50)');g.addColorStop(.35,'rgba(80,88,94,.30)');g.addColorStop(1,'rgba(20,18,15,.2)');c.fillStyle=g;c.fillRect(0,0,w,h)
  const nx=6,ny=16;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const v=r();c.fillStyle=v<.5?`rgba(168,170,164,${.46*r()*r()})`:`rgba(10,9,8,${.32*r()})`;c.fillRect(i*w/nx,j*h/ny,w/nx,h/ny)}
- c.strokeStyle='#8a6552';for(let i=0;i<=nx;i++){c.lineWidth=i%3?w*.036:w*.078;c.beginPath();c.moveTo(i*w/nx,0);c.lineTo(i*w/nx,h);c.stroke()}
+ c.strokeStyle='#694836';for(let i=0;i<=nx;i++){c.lineWidth=i%3?w*.036:w*.078;c.beginPath();c.moveTo(i*w/nx,0);c.lineTo(i*w/nx,h);c.stroke()}
  for(let j=0;j<=ny;j++){c.lineWidth=j===5||j===11?h*.026:h*.0100;c.beginPath();c.moveTo(0,j*h/ny);c.lineTo(w,j*h/ny);c.stroke()}
 }
 // The great door, painted in a red brown that has gone chalky: a wheel of iron in the field above it with foliage carved
 // round its foot, a carved rail, and two leaves with a trophy, a rosette and swags over a long plain panel. At its foot
 // the paint has come off in flakes.
 const door=(c:CanvasRenderingContext2D,w:number,h:number)=>{
- const r=rand(77),base='#a07060';c.fillStyle=base;c.fillRect(0,0,w,h);for(let i=0;i<260;i++){c.fillStyle=`rgba(${r()<.55?'72,40,30':'222,178,156'},${.03+.08*r()})`;c.fillRect(w*r(),h*r(),1+2*r(),h*.04+h*.14*r())}
+ const r=rand(77),base='#c48a72';c.fillStyle=base;c.fillRect(0,0,w,h);for(let i=0;i<260;i++){c.fillStyle=`rgba(${r()<.55?'72,40,30':'222,178,156'},${.03+.08*r()})`;c.fillRect(w*r(),h*r(),1+2*r(),h*.04+h*.14*r())}
  // Everything that is carved: its shade, its lit edge, and the wood itself.
- const cut=(p:(d:CanvasRenderingContext2D)=>void,o=1.3)=>{for(const [x,y,q] of [[o,o*1.3,'rgba(46,22,14,.85)'],[-o*.6,-o*.7,'rgba(240,206,186,.75)'],[0,0,'#a97a68']] as const){c.save();c.translate(x,y);c.fillStyle=q;c.beginPath();p(c);c.fill();c.restore()}}
+ const cut=(p:(d:CanvasRenderingContext2D)=>void,o=1.3)=>{for(const [x,y,q] of [[o,o*1.3,'rgba(46,22,14,.85)'],[-o*.6,-o*.7,'rgba(240,206,186,.75)'],[0,0,'#cc967d']] as const){c.save();c.translate(x,y);c.fillStyle=q;c.beginPath();p(c);c.fill();c.restore()}}
  const leaf=(d:CanvasRenderingContext2D,x:number,y:number,a:number,l:number,b=l*.36)=>{d.moveTo(x,y);d.ellipse(x+l*.5*cos(a),y+l*.5*sin(a),l*.5,b*.5,a,0,7)}
  const frame=(x:number,y:number,a:number,b:number)=>{for(const [d,q] of [[0,'rgba(58,28,20,.75)'],[1.6,'rgba(234,196,176,.55)'],[3.2,'rgba(58,28,20,.55)']] as const){c.strokeStyle=q;c.lineWidth=1.5;c.strokeRect(x+d,y+d,a-2*d,b-2*d)}}
  // The field over the leaves.
@@ -64,8 +64,8 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
  // The slates: long pale runs under the lead, moss where it stays damp, and blue where a storm took the old ones.
  const wet=(p:P3):P3=>{const [x,y,z]=p,s=drift(x*.55+z*.55,y*.10+3),q=drift(x*.13+z*.17+7,y*.21),e=mark(x*2.3+z,y*3.1),k=.60+.56*s+.26*q+.12*(e-.5);return [k*(1.02-.05*q),k,k*(1.03-.10*s)]}
  // One slope of the roof. The finish draws every slate, the faces only carry what the rain has done to them.
- const slope=(m:M,a:P3,c:P3,d:P3,e:P3)=>{const mix=(p:P3,q:P3,t:number):P3=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t],w=hypot(c[0]-a[0],c[1]-a[1],c[2]-a[2]),l=hypot(e[0]-a[0],e[1]-a[1],e[2]-a[2]),n=low?1:max(1,Math.round(w/2.4)),k=low?1:max(1,Math.round(l/1.7))
-  for(let i=0;i<k;i++)for(let j=0;j<n;j++){const A=mix(a,e,i/k),B=mix(c,d,i/k),D=mix(a,e,(i+1)/k),C=mix(c,d,(i+1)/k),p=mix(A,B,(j+.5)/n);b.hue=wet(p);b.quad(m,mix(A,B,j/n),mix(A,B,(j+1)/n),mix(D,C,(j+1)/n),mix(D,C,j/n))}b.hue=undefined}
+ const slope=(m:M,a:P3,c:P3,d:P3,e:P3)=>{const mix=(p:P3,q:P3,t:number):P3=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t],w=hypot(c[0]-a[0],c[1]-a[1],c[2]-a[2]),l=hypot(e[0]-a[0],e[1]-a[1],e[2]-a[2]),run=m===upper&&!low,n=low?1:max(1,Math.round(w/(run?.85:2.4))),k=low?1:max(1,Math.round(l/1.7))
+  for(let i=0;i<k;i++)for(let j=0;j<n;j++){const A=mix(a,e,i/k),B=mix(c,d,i/k),D=mix(a,e,(i+1)/k),C=mix(c,d,(i+1)/k),p=mix(A,B,(j+.5)/n);b.hue=wet(p);if(run){const z=max(0,drift((p[0]+p[2])*1.15,7)*.62+drift((p[0]-p[2])*2.9+5,3)*.38-.40)*(.35+1.5*i/k)*(1.25-.5*mark(j*2.1,i)),q=1+4.2*z;b.hue=[b.hue[0]*q,b.hue[1]*q*1.01,b.hue[2]*q*1.03]}b.quad(m,mix(A,B,j/n),mix(A,B,(j+1)/n),mix(D,C,(j+1)/n),mix(D,C,j/n))}b.hue=undefined}
  // A sheet that shows its face to someone who stands at `eye`.
  const seen=(eye:P3,m:M,p:P3,q:P3,t:P3,o:P3,lay?:P3)=>{const a=[q[0]-p[0],q[1]-p[1],q[2]-p[2]],c=[t[0]-p[0],t[1]-p[1],t[2]-p[2]],n=[a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]];if(n[0]*(eye[0]-p[0])+n[1]*(eye[1]-p[1])+n[2]*(eye[2]-p[2])>0)b.quad(m,p,q,t,o,lay);else b.quad(m,o,t,q,p,lay)}
  // One bay of the front as Aubert cut it. Level joints run through the piers and turn into a fan of rays over a
@@ -168,7 +168,7 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
   // A small vent of zinc between the slates, a triangle that stands up like a tent.
   const vent=(P:P3,U:P3,V:P3,out:(o:P3,k?:number)=>P3)=>{const l:P3=[P[0]-U[0]*.21,P[1]-U[1]*.21,P[2]-U[2]*.21],r_:P3=[P[0]+U[0]*.21,P[1]+U[1]*.21,P[2]+U[2]*.21],T_:P3=[P[0]+V[0]*.36,P[1]+V[1]*.36,P[2]+V[2]*.36];b.tri(pale,out(l,.22),out(r_,.22),out(T_,.03));b.tri(lead,out(l,.02),out(l,.22),out(T_,.03));b.tri(lead,out(r_,.22),out(r_,.02),out(T_,.03))}
   const unit=(p:P3,q:P3):P3=>{const l=hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])||1;return [(q[0]-p[0])/l,(q[1]-p[1])/l,(q[2]-p[2])/l]}
-  const steep:[number,number][]=[[14.2,CORNICE+.2],[13.4,18.5],[12.2,22.9],[11.85,24.35]]
+  const steep:[number,number][]=[[14.2,CORNICE+.2],[13.75,18.5],[13.05,22.9],[12.8,24.35]]
   for(let j=1;j<steep.length;j++)zone(high,steep[j-1][0],steep[j-1][1],steep[j][0],steep[j][1],(p,q,t,s,i)=>{
    if(low||i>2&&i<6)return
    // Cushions of lead over the corners, one on the other like the stones at the edge of a house.
@@ -179,8 +179,8 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
    const U=unit(p,q),V=unit(p,s),flat_=off(p,q,s,0),cols=i?2:7;for(let c=0;c<cols;c++)if(mark(c*5.1+j,i*3+1)<(i?.45:.72)&&!(i&&j===2)&&!(!i&&c>1&&c<5&&j<3))vent(mix(mix(p,q,.13+.74*(c+.5*(j%2))/cols),mix(s,t,.13+.74*(c+.5*(j%2))/cols),.35+.3*mark(c,j)),U,V,flat_)
   })
   // Under the edge a band of lead, a strip in the shade, and the roll of the gutter with its nosing.
-  zone(edgeLead,11.85,24.35,12.02,24.40);zone(edgeLead,12.02,24.40,12.00,24.68);zone(edgeLead,12.00,24.68,11.76,24.74);zone(high,11.76,24.74,11.68,25.18);zone(lead,11.68,25.18,12.35,25.30);zone(pale,12.35,25.30,12.52,25.52);zone(pale,12.52,25.52,12.42,25.78);zone(edgeLead,12.42,25.78,11.95,25.95)
-  const flats:[number,number][]=[[12.0,25.9],[7.9,28.0],[4.35,30.15]]
+  zone(edgeLead,12.80,24.35,12.97,24.40);zone(edgeLead,12.97,24.40,12.95,24.68);zone(edgeLead,12.95,24.68,12.71,24.74);zone(high,12.71,24.74,12.63,25.18);zone(lead,12.63,25.18,13.30,25.30);zone(pale,13.30,25.30,13.47,25.52);zone(pale,13.47,25.52,13.37,25.78);zone(edgeLead,13.37,25.78,12.90,25.95)
+  const flats:[number,number][]=[[12.95,25.9],[8.3,28.55],[3.70,31.2]]
   for(let j=1;j<flats.length;j++)zone(upper,flats[j-1][0],flats[j-1][1],flats[j][0],flats[j][1],(p,q,t,s,i)=>{
    const out=off(p,q,s,.10),W0=hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]),W1=hypot(t[0]-s[0],t[1]-s[1],t[2]-s[2]);
    // The hips lie under two rolls of lead, wide enough to walk on.
@@ -191,27 +191,27 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
    if(j===2&&i<3&&i!==1){const a_=mix(p,s,.46),c_=mix(q,t,.46),k=i?.30:.34;b.quad(pale,out(mix(a_,c_,k+.05)),out(mix(a_,c_,1-k-.05)),out(mix(s,t,1-k+.16)),out(mix(s,t,k-.16)))}
   })
   // The crown: a drum of lead that swells and draws in under the plinth, ribbed at its eight corners.
-  const crown:[number,number,M][]=[[4.42,30.05,ridgeLead],[4.62,30.22,pale],[4.60,30.42,ridgeLead],[4.05,30.58,cap],[3.45,31.0,cap],[2.65,31.62,cap],[2.02,32.2,pale],[1.98,32.36,cap]]
-  for(let j=1;j<crown.length;j++)zone(crown[j][2],crown[j-1][0],crown[j-1][1],crown[j][0],crown[j][1],(p,_q,_t,s)=>{if(j>3&&j<7)line(ridgeLead,p,s,.24)});{const T_=ring(1.98,1),C=f.at(mid,32.4,o1-HU);for(let i=0;i<8;i++){const k=(i+1)%8;b.tri(cap,f.at(T_[i][0],32.36,T_[i][1]),f.at(T_[k][0],32.36,T_[k][1]),C)}}
-  const O_=o1-HU;f.box(lead,mid-1.62,mid+1.62,32.3,32.5,O_-1.15,O_+1.15,'bk');f.box(cap,mid-1.5,mid+1.5,32.5,33.05,O_-1.05,O_+1.05,'bk');f.box(pale,mid-1.6,mid+1.6,33.05,33.2,O_-1.15,O_+1.15,'k')
+  const crown:[number,number,M][]=[[3.72,31.05,ridgeLead],[3.98,31.22,pale],[3.98,31.50,ridgeLead],[3.62,31.66,cap],[3.30,31.95,cap],[2.72,32.42,cap],[1.98,32.82,cap],[1.62,33.12,pale],[1.58,33.26,cap]]
+  for(let j=1;j<crown.length;j++)zone(crown[j][2],crown[j-1][0],crown[j-1][1],crown[j][0],crown[j][1],(p,_q,_t,s)=>{if(j>3&&j<8)line(ridgeLead,p,s,.22)});{const T_=ring(1.58,1),C=f.at(mid,33.3,o1-HU);for(let i=0;i<8;i++){const k=(i+1)%8;b.tri(cap,f.at(T_[i][0],33.26,T_[i][1]),f.at(T_[k][0],33.26,T_[k][1]),C)}}
+  const O_=o1-HU;f.box(lead,mid-1.36,mid+1.36,33.2,33.4,O_-1.1,O_+1.1,'bk');f.box(cap,mid-1.25,mid+1.25,33.4,33.92,O_-1.0,O_+1.0,'bk');f.box(pale,mid-1.33,mid+1.33,33.92,34.05,O_-1.08,O_+1.08,'k')
   const [X,Y,Z]=f.at(mid,0,O_)
   // The Fame of Coysevox, whose copy in lead the town put back up there in 1989.
-  const top=new Face(b,X,Y,Z,front.yaw);if(!statue(b,top,lead,'fame',{u:0,v:33.2,o:0,h:3.75,flip:-1,low,dirt:.9}))fame(b,lead,X,Y+33.2,Z,front.yaw,low)
+  const top=new Face(b,X,Y,Z,front.yaw);if(!statue(b,top,lead,'fame',{u:0,v:34.05,o:0,h:3.75,flip:1,low,dirt:.9}))fame(b,lead,X,Y+34.05,Z,front.yaw,low)
   // Scrolls of lead at the corners of the crown, and leaves that run out from them down the hips.
-  if(!low){const A=ring(4.55,1),C=ring(7.6,1);for(const i of [7,0,1,2]){const [u,o]=A[i],[x,q]=C[i],l=hypot(x-u,q-o),e=(x-u)/l,c=(q-o)/l;
-    for(const k of [-1,1]){const S=(t:number,R:number):P3=>f.at(u-c*k*.34+e*(R*cos(t)-.02),30.46+R*sin(t),o+e*k*.34+c*(R*cos(t)-.02));b.pipe(edgeLead,Array.from({length:9},(_,n)=>S(n*.72-.6,.34-.03*n)),.13,5,.07)}
-    for(let k=0;k<6;k++){const t=.10+k*.15,h=30.1-(l*t)*.60,w=.40-.045*k;for(const [d,z] of [[0,.10],[-.24,.03],[.24,.03]] as const){const p=f.at(u+e*l*t-c*d*w*1.6,h+z+.06,o+c*l*t+e*d*w*1.6),n=f.at(u+e*l*(t+.12)-c*d*w*2.6,h-l*.12*.6+z*.4+.05,o+c*l*(t+.12)+e*d*w*2.6);b.pipe(k%2?ridgeLead:edgeLead,[p,n],w*.36,5,w*.10)}}}
-   const g=new Face(b,...f.at(mid,0,O_+5.45),front.yaw);chisel(g,garland(1.1),{u:0,v:29.62,o:-.10,s:.78,m:edgeLead})}
+  if(!low){const A=ring(3.95,1),C=ring(7.0,1);for(const i of [7,0,1,2]){const [u,o]=A[i],[x,q]=C[i],l=hypot(x-u,q-o),e=(x-u)/l,c=(q-o)/l;
+    for(const k of [-1,1]){const S=(t:number,R:number):P3=>f.at(u-c*k*.34+e*(R*cos(t)-.02),31.55+R*sin(t),o+e*k*.34+c*(R*cos(t)-.02));b.pipe(edgeLead,Array.from({length:9},(_,n)=>S(n*.72-.6,.34-.03*n)),.13,5,.07)}
+    for(let k=0;k<6;k++){const t=.10+k*.15,h=31.2-(l*t)*.60,w=.40-.045*k;for(const [d,z] of [[0,.10],[-.24,.03],[.24,.03]] as const){const p=f.at(u+e*l*t-c*d*w*1.6,h+z+.06,o+c*l*t+e*d*w*1.6),n=f.at(u+e*l*(t+.12)-c*d*w*2.6,h-l*.12*.6+z*.4+.05,o+c*l*(t+.12)+e*d*w*2.6);b.pipe(k%2?ridgeLead:edgeLead,[p,n],w*.36,5,w*.10)}}}
+   const g=new Face(b,...f.at(mid,0,O_+5.10),front.yaw);chisel(g,garland(1.1),{u:0,v:30.55,o:-.10,s:.78,m:edgeLead})}
   // Round windows of stone look out of the slates on the slanting sides, with a garland under each.
-  for(const i of [1,7]){const A=ring(13.85,1),[u,o]=A[i],[x,q]=A[(i+1)%8],g=new Face(b,...f.at((u+x)/2,0,(o+q)/2),front.yaw+(i===1?PI/4:-PI/4)),V=20.9,N=low?8:16;for(let j=0;j<N;j++){const a=2*PI*j/N,e=2*PI*(j+1)/N,P=(R:number,t:number,k:number)=>g.at(R*cos(t),V+R*1.42*sin(t),k-.62);b.quad(trim,P(1.05,a,.35),P(1.62,a,.35),P(1.62,e,.35),P(1.05,e,.35));b.quad(trim,P(1.62,a,.35),P(1.62,a,.0),P(1.62,e,.0),P(1.62,e,.35));b.quad(lead,P(1.60,a,.02),P(1.60,a,-1.8),P(1.60,e,-1.8),P(1.60,e,.02));b.quad(dim,P(1.05,e,.35),P(1.05,a,.35),P(1.05,a,.08),P(1.05,e,.08));if(!low){b.quad(timber,P(.50,a,.14),P(.58,a,.14),P(.58,e,.14),P(.50,e,.14));b.quad(timber,P(.96,a,.14),P(1.06,a,.14),P(1.06,e,.14),P(.96,e,.14));if(!(j%2)){const c=.035;b.quad(timber,P(.12,a-c*3,.13),P(1.05,a-c*.8,.13),P(1.05,a+c*.8,.13),P(.12,a+c*3,.13))}};b.tri(glass,g.at(0,V,.1-.62),P(1.05,a,.1),P(1.05,e,.1))}chisel(g,garland(1.25),{u:0,v:V+2.25,o:-.45,s:1.25});chisel(g,garland(.95),{u:0,v:V-2.7,o:-.28,s:.9});if(!low)for(const e of [-1,1])for(const [y,q] of [[1.1,.55],[.05,.62],[-1.0,.55]] as const)chisel(g,garland(.62),{u:e*(1.78-.18*abs(y)),v:V-.2+y,o:-.42,s:q})}
+  for(const i of [1,7]){const A=ring(14.35,1),[u,o]=A[i],[x,q]=A[(i+1)%8],g=new Face(b,...f.at((u+x)/2,0,(o+q)/2),front.yaw+(i===1?PI/4:-PI/4)),V=20.9,N=low?8:16;for(let j=0;j<N;j++){const a=2*PI*j/N,e=2*PI*(j+1)/N,P=(R:number,t:number,k:number)=>g.at(R*cos(t),V+R*1.42*sin(t),k-.62);b.quad(trim,P(1.05,a,.35),P(1.62,a,.35),P(1.62,e,.35),P(1.05,e,.35));b.quad(trim,P(1.62,a,.35),P(1.62,a,.0),P(1.62,e,.0),P(1.62,e,.35));b.quad(lead,P(1.60,a,.02),P(1.60,a,-1.8),P(1.60,e,-1.8),P(1.60,e,.02));b.quad(dim,P(1.05,e,.35),P(1.05,a,.35),P(1.05,a,.08),P(1.05,e,.08));if(!low){b.quad(timber,P(.50,a,.14),P(.58,a,.14),P(.58,e,.14),P(.50,e,.14));b.quad(timber,P(.96,a,.14),P(1.06,a,.14),P(1.06,e,.14),P(.96,e,.14));if(!(j%2)){const c=.035;b.quad(timber,P(.12,a-c*3,.13),P(1.05,a-c*.8,.13),P(1.05,a+c*.8,.13),P(.12,a+c*3,.13))}};b.tri(glass,g.at(0,V,.1-.62),P(1.05,a,.1),P(1.05,e,.1))}chisel(g,garland(1.25),{u:0,v:V+2.25,o:-.45,s:1.25});chisel(g,garland(.95),{u:0,v:V-2.7,o:-.28,s:.9});if(!low)for(const e of [-1,1])for(const [y,q] of [[1.1,.55],[.05,.62],[-1.0,.55]] as const)chisel(g,garland(.62),{u:e*(1.78-.18*abs(y)),v:V-.2+y,o:-.42,s:q})}
  }
  // The portal stands before the wall: a deep round arch on groups of pilasters, the door in it, and horses in the field above.
  {
-  const g=new Face(b,...f.at(mid,0,o1),front.yaw),R=6.15,V=13.9,O=1.35,N=low?10:45,big:P3=[.97,.965,.94]
+  const g=new Face(b,...f.at(mid,0,o1),front.yaw),R=6.15,V=13.9,D=.95,I=V-D,O=1.35,N=low?10:45,big:P3=[.97,.965,.94]
   for(const s of [-1,1]){
-   b.hue=big;g.box(ashlar,s>0?4.55:-7.4,s>0?7.4:-4.55,-2.6,V+.6,-.2,O,'kb');b.hue=undefined;if(!low)level(g,s>0?4.57:-7.38,s>0?7.38:-4.57,.4,12.4,O+.12,.97)
-   for(const u of [5.15,6.75]){g.box(trim,s*u-.5,s*u+.5,1.9,12.4,O,O+.28,low?'kb':'kbf');if(!low)level(g,s*u-.5,s*u+.5,1.9,12.4,O+.28,1.03);g.box(trim,s*u-.66,s*u+.66,.4,1.9,O,O+.42,'kb');g.box(trim,s*u-.62,s*u+.62,12.4,13.3,O,O+.44,'k');if(!low){for(const y of [12.5,12.9])g.box(trim,s*u-.7,s*u+.7,y+.25,y+.38,O,O+.56,'k');for(const e of [-1,1])for(const [R_,o] of [[.26,.50],[.15,.56],[.06,.61]] as const){const C=(t:number):P3=>g.at(s*u+e*.60+R_*cos(t),12.42+R_*sin(t),O+o);for(let q=0;q<10;q++){const a=q*PI/5,c=a+PI/5;b.tri(trim,g.at(s*u+e*.60,12.42,O+o),C(a),C(c));b.quad(dim,C(a),g.at(s*u+e*.60+R_*cos(a),12.42+R_*sin(a),O+.26),g.at(s*u+e*.60+R_*cos(c),12.42+R_*sin(c),O+.26),C(c))}}chisel(g,garland(.62),{u:s*u,v:12.0,o:O+.27,s:.58})}}
-   g.box(trim,s>0?4.45:-7.55,s>0?7.55:-4.45,V-.5,V-.1,-.2,O+.5,'k');g.box(dim,s>0?4.35:-7.75,s>0?7.75:-4.35,V-.1,V+.35,-.2,O+.75,'k')
+   b.hue=big;g.box(ashlar,s>0?4.55:-7.4,s>0?7.4:-4.55,-2.6,I+.6,-.2,O,'kb');b.hue=undefined;if(!low)level(g,s>0?4.57:-7.38,s>0?7.38:-4.57,.4,12.4-D,O+.12,.97)
+   for(const u of [5.15,6.75]){g.box(trim,s*u-.5,s*u+.5,1.9,12.4-D,O,O+.28,low?'kb':'kbf');if(!low)level(g,s*u-.5,s*u+.5,1.9,12.4-D,O+.28,1.03);g.box(trim,s*u-.66,s*u+.66,.4,1.9,O,O+.42,'kb');g.box(trim,s*u-.62,s*u+.62,12.4-D,13.3-D,O,O+.44,'k');if(!low){for(const y of [12.5-D,12.9-D])g.box(trim,s*u-.7,s*u+.7,y+.25,y+.38,O,O+.56,'k');for(const e of [-1,1])for(const [R_,o] of [[.26,.50],[.15,.56],[.06,.61]] as const){const C=(t:number):P3=>g.at(s*u+e*.60+R_*cos(t),12.42-D+R_*sin(t),O+o);for(let q=0;q<10;q++){const a=q*PI/5,c=a+PI/5;b.tri(trim,g.at(s*u+e*.60,12.42-D,O+o),C(a),C(c));b.quad(dim,C(a),g.at(s*u+e*.60+R_*cos(a),12.42-D+R_*sin(a),O+.26),g.at(s*u+e*.60+R_*cos(c),12.42-D+R_*sin(c),O+.26),C(c))}}chisel(g,garland(.62),{u:s*u,v:12.0-D,o:O+.27,s:.58})}}
+   g.box(trim,s>0?4.45:-7.55,s>0?7.55:-4.45,I-.5,I-.1,-.2,O+.5,'k');g.box(dim,s>0?4.35:-7.75,s>0?7.75:-4.35,I-.1,I+.35,-.2,O+.75,'k');g.box(ashlar,s>0?6.5:-7.4,s>0?7.4:-6.5,I+.3,V+.05,-2.6,.35,'kb');g.box(trim,s>0?6.5:-7.55,s>0?7.55:-6.5,V+.05,V+.6,-2.6,.75,'k');for(const [q0,q1,o] of [[6.0,R+.55,O+.35],[5.05,6.0,O-.02],[4.55,5.05,O-.5]] as const)g.box(trim,s>0?q0:-q1,s>0?q1:-q0,I+.3,V+.36,-2.4,o,'kbt')
    // On either side of the arch, over the cornice, trophies of the hunt.
    g.box(trim,s*8.7-1.25,s*8.7+1.25,CORNICE+.1,15.75,-.4,.9,'b');g.box(dim,s*8.7-1.35,s*8.7+1.35,15.75,15.92,-.5,1.0,'b');if(!statue(b,g,old,'boar',{u:s*8.8,v:15.9,o:.25,h:3.25,flip:s,deep:.8,low,dirt:1.25}))chisel(g,hunt(),{u:s*8.75,v:16.8,o:.05,s:.98,flip:s})
   }
@@ -224,10 +224,10 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
   for(const s of [-1,1]){g.box(trim,s*2.4-.3,s*2.4+.3,0,9.0,-.55,-.2,'kb');g.sheet(dim,s>0?4.55:-4.56,-2,s>0?4.56:-4.55,V)}
   const a0=print.face('stable door',220,500,door);print.quad(g.at(-2.15,-.1,-1.1),g.at(2.15,-.1,-1.1),g.at(2.15,10.0,-1.1),g.at(-2.15,10.0,-1.1),a0)
   for(let j=0;j<(low?6:10);j++){const n=low?6:10,a=PI*j/n,e=PI*(j+1)/n,Q=(q:number,t:number,o:number)=>g.at(-q*cos(t),8.9+q*.62*sin(t),o);b.quad(trim,Q(2.1,a,-.2),Q(2.1,e,-.2),Q(2.75,e,-.2),Q(2.75,a,-.2));b.quad(dim,Q(2.1,e,-.2),Q(2.1,a,-.2),Q(2.1,a,-1.1),Q(2.1,e,-1.1));b.quad(trim,Q(2.75,a,-.2),Q(2.75,e,-.2),Q(2.75,e,-.6),Q(2.75,a,-.6))}
-  chisel(g,garland(1.5),{u:0,v:10.95,o:-.2,s:.95});for(const s of [-1,1])chisel(g,garland(.7),{u:s*3.0,v:11.2,o:-.25,s:.6});g.box(trim,-3.6,3.6,13.0,13.45,-.6,-.1,'k');g.box(dim,-3.8,3.8,13.45,13.7,-.6,.1,'k')
+  chisel(g,garland(1.5),{u:0,v:10.55,o:-.2,s:.90});for(const s of [-1,1])chisel(g,garland(.7),{u:s*3.0,v:10.7,o:-.25,s:.6});g.box(trim,-3.9,3.9,13.0-D,13.45-D,-.6,-.1,'k');g.box(dim,-4.15,4.15,13.45-D,13.7-D,-.6,.1,'k')
   // Three horses come out of the water in the round field.
-  const wet_=statue(b,g,trim,'marly',{u:-2.15,v:14.15,o:-.42,h:3.75,flip:-1,deep:.42,low,dirt:1.1})
-  if(wet_){statue(b,g,trim,'marly',{u:2.05,v:14.1,o:-.44,h:3.5,deep:.40,low,dirt:1.1});statue(b,g,trim,'marly',{u:.1,v:14.2,o:-.50,h:3.0,turn:PI,deep:.34,low,dirt:1.2});chisel(g,shore(4.0,low?7:16),{u:0,v:14.05,o:-.40})}
+  const wet_=statue(b,g,trim,'marly',{u:-2.35,v:13.2,o:-.42,h:4.1,flip:-1,deep:.42,low,dirt:1.1})
+  if(wet_){statue(b,g,trim,'marly',{u:2.25,v:13.15,o:-.44,h:3.85,deep:.40,low,dirt:1.1});statue(b,g,trim,'marly',{u:.1,v:13.3,o:-.50,h:3.4,turn:PI,deep:.34,low,dirt:1.2});chisel(g,shore(4.2,low?7:16),{u:0,v:13.1,o:-.40})}
   else{
    chisel(g,shore(4.0,low?7:16),{u:0,v:14.3,o:-.55});for(const [u,v,e,q,o] of [[-2.35,16.05,1,.2,-.62],[2.1,16.1,-1,.35,-.52],[-.35,15.8,1,0,-.42]] as const)chisel(g,horse(q),{u,v,o,s:.92,flip:e})
    chisel(g,[{p:[[0,-.6],[.1,.2],[.05,.7]],a:.26,b:.2},{p:[[.05,1.0],[.05,1.02]],a:.2},{p:[[.05,.6],[-.5,.8],[-.7,1.3]],a:.1,b:.06,z:.1},{p:[[0,-.6],[.5,-.9],[.2,-1.2]],a:.24,b:.08}],{u:3.55,v:15.6,o:-.5,s:.8})

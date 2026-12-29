@@ -118,8 +118,8 @@ export function avenue(){
  const tree=(x:number,z:number,h:number,sunk:number,w:number,tint=.58+.50*r())=>{
   const g=climb(z),[X,Y,Z,k]=seen(x,g-sunk,z),p={kind:'olive' as const,name:names[Math.floor(4*r())],x:X,z:Z,h:h*k,w:h*w*k,yaw:6.283*r(),tint,away:1/k,dye:[.86,.76,.50] as const}
   list.push({...p,on:Y})}
- const row=(l:readonly number[],step:number,h:number,sunk:number,w=.46)=>{for(let q=2;q<l.length;q+=2){const a=l[q-2],b=l[q-1],e=l[q]-a,f=l[q+1]-b,n=hypot(e,f);for(let s=step*r();s<n;s+=step*(.9+.2*r()))if(r()>.025)tree(a+e*s/n+.8*(r()-.5),b+f*s/n+.8*(r()-.5),h*(.94+.12*r()),sunk,w*(.92+.16*r()))}}
- const fill=(x0:number,z0:number,x1:number,z1:number,n:number,h:number)=>{for(let q=0;q<n;q++)tree(x0+(x1-x0)*r(),z0+(z1-z0)*(q+r())/n,h*(.86+.28*r()),1.5,.46+.12*r(),.62+.26*r())}
+ const row=(l:readonly number[],step:number,h:number,sunk:number,w=.46)=>{for(let q=2;q<l.length;q+=2){const a=l[q-2],b=l[q-1],e=l[q]-a,f=l[q+1]-b,n=hypot(e,f);for(let s=step*r();s<n;s+=step*(.9+.2*r()))if(r()>.025)tree(a+e*s/n+.8*(r()-.5),b+f*s/n+.8*(r()-.5),h*(.90+.14*r()+(r()<.12?.10+.08*r():0)),sunk,w*(.86+.28*r()))}}
+ const fill=(x0:number,z0:number,x1:number,z1:number,n:number,h:number)=>{for(let q=0;q<n;q++)tree(x0+(x1-x0)*r(),z0+(z1-z0)*(q+r())/n,h*(.80+.32*r()+(r()<.10?.12:0)),1.5,.40+.20*r(),.62+.26*r())}
  for(const s of [-1,1]){const m=(...l:number[])=>l.map((v,q)=>q%2?v:s<0?v:10.6-v)
   // Before the arms cross.
   row(m(-51.3,-651,-50.2,-1099),6.4,21,3.2,.44);row(m(-62.7,-664,-61.2,-1088),7.4,25,3,.46);row(m(-132.4,-588.2,-99.6,-588.7,-63,-651),6.4,21,3.2,.44);row(m(-143.3,-598.6,-106.4,-600,-71,-663),6.8,26,3)

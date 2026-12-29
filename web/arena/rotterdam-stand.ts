@@ -11,7 +11,7 @@ import {group} from '../mesh'
 import {paint} from './surfaces'
 
 const {PI,abs,asin,floor,hypot,max,min,round}=Math
-const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0xc6a988,BEAM=0xb0916f,NIGHT=0x333d44
+const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0xb89a7a,BEAM=0xa38563,NIGHT=0x333d44
 export const levels={walk:1.28,first:1.72,rise:.335,tread:.82,rows:8,terrace:4.45,balcony:8.86,eave:13.55} as const
 const {walk:W,first:Y0,rise,tread,rows,terrace:F,balcony:U,eave:R}=levels
 const bay=7.04,half=38.7,back=-20.7
@@ -85,8 +85,9 @@ export function grandstand(stage:Stage,cloth:Cloths){
   b.quad(paint('zinc',0xdfe2e3),[-half,R-.03,z1],[half,R-.03,z1],[half,R+.30,z1],[-half,R+.30,z1],[1,0,0]);b.quad(paint('zinc',0xc8cccd),[-half,R-.03,z1-.13],[half,R-.03,z1-.13],[half,R-.03,z1],[-half,R-.03,z1],[1,0,0]);b.slab(dark,0,R+.36,z1-.02,2*half+.06,.12,.12,'k',[1,0,0])
   const felt=paint('render',0x33373a);b.quad(felt,[-half,R+.40,z1],[half,R+.40,z1],[half,R+.62,z0],[-half,R+.62,z0],[1,0,0]);for(const s of [-1,1]){const A:P3=[s*half,R-.03,z1],B_:P3=[s*half,R+.2,z0],C_:P3=[s*half,R+.64,z0],D_:P3=[s*half,R+.40,z1];b.quad(paint('zinc',0xd6dadb),...(s>0?[A,B_,C_,D_]:[B_,A,D_,C_]) as [P3,P3,P3,P3])}
   if(!low)for(const [x,z,w] of [[-29,-9,1.3],[-22,-16,.5],[-9,-8,.5],[-3,-14,.5],[6,-7.5,.9],[14,-15,.5],[26,-9,.5],[33,-13,1.3]] as const)b.slab(paint('zinc',0xd9dcdc),x,R+.75,z,w,.5,w,'b')
-  // Lamps for the winter lessons and boxes of the loudspeakers, white, on short stems.
-  for(let i=0;i<N;i++)for(const [dx,z,k] of [[.16,-2.6,0],[.30,-6.1,2]] as const){if(k&&(low||i%3===1))continue;const x=X(i)+bay*dx,y=rake(z);b.pipe(galv(),[[x,y,z],[x,y-.30,z]],.018,low?3:4);b.slab(paint('fibre',0xe4e5e1),x,y-.42,z,.40,.27,.34,'')}
+  // Floodlights for the winter lessons, dark, their glass clouded, and a grey loudspeaker by every other one.
+  for(let i=0;i<N;i++)for(const [dx,z,k] of [[.16,-2.6,0],[.30,-6.1,2]] as const){if(k&&(low||i%3===1))continue;const x=X(i)+bay*dx,y=rake(z);b.pipe(galv(),[[x,y,z],[x,y-.22,z]],.016,low?3:4);b.slab(paint('steel',0x34383a),x,y-.27,z,.40,.10,.31,'');b.slab(paint('fibre',0xc9ccca),x,y-.325,z,.33,.012,.24,'t')
+   if(!k&&i%2){const u=x+.55,v=z+.42,g=paint('render',0xa7a69f);b.pipe(galv(),[[u,y,v],[u,y-.14,v]],.014,low?3:4);b.slab(g,u,y-.27,v,.36,.24,.22,'f');b.slab(paint('canvas',0x5b5c58),u,y-.27,v+.11,.31,.19,.012,'k')}}
  }
  // ---- both ends: blocks of the same brick with a rounded corner on the outside, a terrace on each, cloth in its rail
  for(const s of [-1,1] as const){
@@ -112,5 +113,5 @@ export function grandstand(stage:Stage,cloth:Cloths){
  void alu
  // Under the balcony it is always dusk, and under the roof the light comes in from the ring.
  t.end((x,y,z,nx,ny)=>{void x;void nx;if(z>-1.7)return y>R-.2?.62:1;const deep=max(0,min(1,(-z-1.7)/9.5));if(y>U-.9&&y<R+.2)return .80-.26*deep+(ny<-.5?-.04:0);if(y>=F-.3&&z<-8)return 1-.10*min(1,(-8-z)/4.5);return y>W-.1?.86-.22*deep:.9})
- glazing(stage.sc,rooms,false,false,'Rooms of the stand',false,.10,{line:.17,far:[.15,.18,.115]});rooms.removeFromParent()
+ glazing(stage.sc,rooms,false,false,'Rooms of the stand',false,.10,{line:.115,far:[.15,.18,.115]});rooms.removeFromParent()
 }
