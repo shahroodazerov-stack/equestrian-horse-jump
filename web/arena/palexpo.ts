@@ -18,6 +18,7 @@ import {hang} from './real/drapes'
 import {Face} from './joinery'
 import {atWarmUp,way,wayIn,wayLamps} from './palexpo-way'
 import {ledSheet} from './real/led'
+import {shining,type Shine} from './real/lit-room'
 import {array,head as lampCase,lit,truss,type Burning} from './real/rig'
 import {hallScreen} from './real/screen'
 import {cable,gear,press,remote,speaker,tv,type Put} from './real/ringside'
@@ -145,13 +146,6 @@ function atWork(k:Work,G:Put[]):[number,number,number][]{
 const clocks:[number,number,number][]=[[19.0,59.55,PI],[-27.0,51.9,PI*.75],[26.9,-24.2,-PI*.75],[-19.4,59.55,PI]]
 // The frame of the screen, and the picture in it.
 const big={x:-3.7,y0:4.6,y1:16.2,z:69.6,w:17.9},screen_={x:-3.7,y:9.05,w:14.2,h:6.6}
-// Quads that shine by themselves, a colour for every corner: rooms behind an opening that no lamp of the hall reaches.
-function shining(){
- const p:number[]=[],c:number[]=[]
- return {quad:(q:readonly P3[],k:readonly P3[])=>{for(const i of [0,1,2,0,2,3]){p.push(...q[i]);c.push(...k[i%k.length])}},
-  mesh:()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));m.name='Lit rooms';return m}}
-}
-export type Shine=ReturnType<typeof shining>
 // Where the horses come in: a grey portal as wide as a street with the name of the show in white letters, a curtain drawn to both sides,
 // and behind it the white room with photographs on its walls through which they come from the warm-up (0036, 0055).
 function gateway(b:Body,lit_:Shine,low:boolean){

@@ -3,12 +3,11 @@
 // floor and rails carry their light as a colour at every corner.
 import * as T from 'three'
 import {rand} from '../mesh'
-import {picture} from '../view/textures'
 import type {LampOf} from '../engine/render/lamps'
 import type {Body,P3} from './body'
-import type {Shine} from './palexpo'
 import type {Work} from './parts'
 import {hang} from './real/drapes'
+import {blocks,dim,practice,shown,trodden,type Sand,type Shine} from './real/lit-room'
 import type {Put} from './real/ringside'
 import {paint} from './surfaces'
 
@@ -16,11 +15,9 @@ const {PI,max,min,round,abs,cos,sin,exp}=Math
 export const way={x0:19.8,x1:25.5,back:61.1,end:75.2,high:4}
 const mid=(way.x0+way.x1)/2,hall={x0:2,x1:45,z:124,high:8.6}
 type Shot=readonly [k:number,x:number,z0:number,z1:number,y0:number,y1:number,side:number]
-type Floor=(q:readonly [x:number,z:number][],k:readonly P3[])=>void
-const dim=(p:P3,e:number):P3=>[p[0]*e,p[1]*e,p[2]*e]
 
 export function wayIn(b:Body,lit:Shine,dark:T.Material,low:boolean){
- const {x0,x1,back,end,high:H}=way,foot=paint('steel',0x2b2d30),prints:Shot[]=[],sand=floor()
+ const {x0,x1,back,end,high:H}=way,foot=paint('steel',0x2b2d30),prints:Shot[]=[],sand=trodden()
  // Its walls are white cloth on frames, brighter where a tube hangs before them, and they grow dim towards the warm-up.
  const n=low?3:7,k=(t:number,v:number):P3=>{const e=(.62-.26*t)*(.72+.28*v)*(1+.10*cos(t*n*2*PI));return [e,e*.985,e*.94]}
  for(let i=0;i<n;i++){const a=back+(end-back)*i/n,c=back+(end-back)*(i+1)/n,u=i/n,v=(i+1)/n
@@ -41,10 +38,9 @@ export function wayIn(b:Body,lit:Shine,dark:T.Material,low:boolean){
  return {stood:sand.stood,meshes:()=>[photographs(prints),sand.mesh()]}
 }
 // The next hall: rows of tubes under a dark roof, walls of concrete with rolling doors, and the ring where they warm up behind white rails.
-function warmUp(lit:Shine,sand:Floor,low:boolean){
+function warmUp(lit:Shine,sand:Sand,low:boolean){
  const {x0,x1,z:far,high:H}=hall,near=way.end,r=rand(811)
- // A solid thing: brightest on top, darker on the sides that turn from the tubes.
- const block=(a:P3,c:P3,k:P3)=>{const [x,y,z]=a,[X,Y,Z]=c,t=dim(k,1.15),s=dim(k,.62),f=dim(k,.80);lit.quad([[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]],[t]);for(const q of [x,X])lit.quad([[q,y,z],[q,y,Z],[q,Y,Z],[q,Y,z]],[s]);for(const q of [z,Z])lit.quad([[x,y,q],[X,y,q],[X,Y,q],[x,Y,q]],[f])}
+ const block=blocks(lit)
  // Light on the floor lies under the rows, and thins out towards the walls.
  const pool=(x:number,z:number)=>{let e=0;for(const q of rows)e+=exp(-(((x-q)/3.4)**2));return (.13+.20*min(1.2,e))*(1-.45*max(0,(z-108)/16))*(1-.35*max(0,(abs(x-mid)-12)/10))}
  const rows=[7,14.4,mid+.7,30.6,38.4]
@@ -77,12 +73,7 @@ function warmUp(lit:Shine,sand:Floor,low:boolean){
   for(const y of [.50,1.08])block([min(a[0],c[0])-(alongX?0:.03),y,min(a[1],c[1])-(alongX?.03:0)],[max(a[0],c[0])+(alongX?0:.03),y+.12,max(a[1],c[1])+(alongX?.03:0)],white((a[0]+c[0])/2,(a[1]+c[1])/2))
   for(let i=0;i<=m;i++){const x=a[0]+(c[0]-a[0])*i/m,z=a[1]+(c[1]-a[1])*i/m;block([x-.05,0,z-.05],[x+.05,1.26,z+.05],dim(white(x,z),.9))}}
  const L=mid-3.1,R=mid+3.1;for(const x of [L,R])rail([x,near+.6],[x,88]);rail([7.5,88],[L,88]);rail([R,88],[37.8,88]);rail([7.5,88],[7.5,117]);rail([37.8,88],[37.8,117]);rail([7.5,117],[37.8,117])
- // Two fences to practise over, as everywhere: a cross with a rail behind it and an upright, red and white.
- const pole=(a:P3,c:P3,hue:P3)=>{const m=low?3:7,at=(t:number):P3=>[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t,a[2]+(c[2]-a[2])*t];for(let i=0;i<m;i++){const p=at(i/m),q=at((i+1)/m),e=2.2*pool(p[0],p[2]),k=i%2?dim(hue,e):con(.85*e);for(const [o,t] of [[-.05,.62],[.05,.62]] as const)lit.quad([[p[0],p[1]-.05,p[2]+o],[q[0],q[1]-.05,q[2]+o],[q[0],q[1]+.05,q[2]+o],[p[0],p[1]+.05,p[2]+o]],[dim(k,t)]);lit.quad([[p[0],p[1]+.05,p[2]-.05],[q[0],q[1]+.05,q[2]-.05],[q[0],q[1]+.05,q[2]+.05],[p[0],p[1]+.05,p[2]+.05]],[k])}}
- for(const [x,z,hue,high] of [[13.2,99,[.62,.05,.04],1.25],[28.4,103.5,[.04,.20,.10],1.40]] as const){const w=3.4,K=white(x,z)
-  for(const q of [x-.12,x+w+.12]){block([q-.05,0,z-.05],[q+.05,1.75,z+.05],K);block([q-.30,0,z-.03],[q+.30,.09,z+.03],K);const o=q<x?-.42:.42;block([min(q,q+o),.35,z-.03],[max(q,q+o),.45,z+.03],K);block([min(q,q+o),1.25,z-.03],[max(q,q+o),1.35,z+.03],K);block([q+o-.04,0,z-.04],[q+o+.04,1.40,z+.04],K)}
-  if(high<1.3){pole([x,.25,z],[x+w,.75,z],hue as unknown as P3);pole([x,.75,z],[x+w,.25,z],hue as unknown as P3);pole([x,high,z+1.1],[x+w,high,z+1.1],hue as unknown as P3)}else for(const y of [.45,.92,high])pole([x,y,z],[x+w,y,z],hue as unknown as P3)
-  pole([x+.2,.05,z-2.6],[x+w-.1,.05,z-2.4],hue as unknown as P3)}
+ practice(lit,block,pool,[[13.2,99,[.62,.05,.04],1.25],[28.4,103.5,[.04,.20,.10],1.40]],low)
 }
 // What has gathered along the lane, and who works here: the lamps over the lane reach them, so they are things and people like everywhere else.
 export function atWarmUp(k:Work,G:Put[],low:boolean):[number,number,number][]{
@@ -98,22 +89,6 @@ export function atWarmUp(k:Work,G:Put[],low:boolean):[number,number,number][]{
   b.quad(m,[x-.055,1.225,z],[x-.055,1.225,z+long],[x+.055,1.225,z+long],[x+.055,1.225,z])}
  return feet
 }
-// Trodden sand: one picture of 2.9 m, laid again and again, with the light of the place in its corners.
-function floor(){
- const p:number[]=[],c:number[]=[],u:number[]=[]
- const quad:Floor=(q,k)=>{for(const i of [0,2,1,0,3,2]){p.push(q[i][0],.003,q[i][1]);c.push(...k[i]);u.push(q[i][0]/2.9,q[i][1]/2.9)}}
- // What stands on it takes the light of the tubes from the sand at its foot: a soft disc, darkest in the middle.
- const at:[number,number,number][]=[]
- return {quad,stood:(list:readonly [number,number,number][])=>{at.push(...list)},mesh:()=>{
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2))
-  const m=shown(g,'Trodden sand','arena/geneva-way',true)
-  if(at.length){const q:number[]=[],a:number[]=[],n=10;for(const [x,z,r] of at)for(let i=0;i<n;i++){const t=(j:number)=>[x+r*cos(2*PI*j/n),z+r*sin(2*PI*j/n)] as const,h=(j:number)=>[x+r*.5*cos(2*PI*j/n),z+r*.5*sin(2*PI*j/n)] as const,[b,c,d,e]=[h(i),h(i+1),t(i+1),t(i)]
-    const put=(p:readonly [number,number],k:number)=>{q.push(p[0],.0075,p[1]);a.push(.012,.010,.008,k)};put([x,z],.78);put(c,.46);put(b,.46);put(b,.46);put(c,.46);put(d,0);put(b,.46);put(d,0);put(e,0)}
-   const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute(q,3));f.setAttribute('color',new T.Float32BufferAttribute(a,4))
-   const o=new T.Mesh(f,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:T.DoubleSide}));o.name='Shade at the foot of things';m.add(o)}
-  return m
- }}
-}
 // Four photographs on one sheet, lit by the tubes over them.
 function photographs(list:readonly Shot[]){
  const p:number[]=[],u:number[]=[]
@@ -121,13 +96,6 @@ function photographs(list:readonly Shot[]){
   p.push(x,y0,a,x,y0,c,x,y1,c,x,y0,a,x,y1,c,x,y1,a);u.push(l,f,r,f,r,t,l,f,r,t,l,t)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2))
  const m=shown(g,'Photographs','arena/geneva-prints',false);m.material.color.setScalar(.62);return m
-}
-// A grey stands in until the picture is there, so that the shader is made once.
-function shown(g:T.BufferGeometry,name:string,file:string,repeat:boolean){
- const grey=new T.DataTexture(new Uint8Array(repeat?[212,210,204,255]:[92,95,98,255]),1,1);grey.colorSpace=T.SRGBColorSpace;grey.needsUpdate=true
- const m=new T.MeshBasicMaterial({map:grey,side:T.DoubleSide,vertexColors:repeat}),mesh=new T.Mesh(g,m);mesh.name=name
- if(typeof document!=='undefined')void picture(file,{srgb:true,repeat}).then(t=>{m.map=t;grey.dispose()},e=>console.warn('Not on the way in: '+file,e))
- return mesh
 }
 // Whoever walks here has light on him too.
 export const wayLamps:readonly LampOf[]=[
