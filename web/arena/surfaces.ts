@@ -276,7 +276,7 @@ function made(low:boolean){
     if(facing_.z>facing_.x){
      // A real ring before it. The ray goes over the lawn to its far side and meets what stands there; beside the ring it ends in the trees of the next path.
      vec3 w_=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;vec2 i_=1./(r_.xz+vec2(1e-5)),a_=(facing_.xy-w_.xz)*i_,b_=(facing_.zw-w_.xz)*i_,n_=min(a_,b_),f_=max(a_,b_);
-     float in_=max(max(n_.x,n_.y),0.),exit_=min(f_.x,f_.y),ring_=step(in_+1.,exit_)*step(in_,26.),d_=ring_>.5?exit_:13.+6.*va_(vec2(az_*.31,2.)),y_=w_.y+r_.y*d_,u_=ring_>.5?dot(w_.xz+r_.xz*d_,f_.x<f_.y?vec2(0.,1.):vec2(1.,0.)):az_*.45,p_=max(e_*d_,.02);
+     float in_=max(max(n_.x,n_.y),0.),exit_=min(f_.x,f_.y),ring_=step(in_+32.,exit_)*step(in_,26.),d_=ring_>.5?exit_:13.+6.*va_(vec2(az_*.31,2.)),y_=w_.y+r_.y*d_,u_=ring_>.5?dot(w_.xz+r_.xz*d_,f_.x<f_.y?vec2(0.,1.):vec2(1.,0.)):az_*.45,p_=max(e_*d_,.02);
      vec2 q_=w_.xz+r_.xz*(w_.y/max(-r_.y,1e-4));
      // The leaves of a tree near by: light and dark in clumps, holes with the sky in them near the top.
      float A_=va_(vec2(u_*1.3,y_*1.1)),B_=va_(vec2(u_*4.1+3.,y_*3.7)),C_=va_(vec2(u_*10.7,y_*9.9+7.));

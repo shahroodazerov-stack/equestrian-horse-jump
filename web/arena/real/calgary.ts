@@ -59,7 +59,7 @@ function flying(k:Work,team:string,x:number,y0:number,z:number,h:number,wind:rea
 }
 // Half-timbering between two heights: pale stone, dark beams, a cross where the plan has one.
 function timbered(f:Face,u0:number,u1:number,v0:number,v1:number,o:{posts:number,cross?:readonly number[],o?:number}){
- const z=o.o??0,W=paint('blocks',0xfffdf6),B=paint('timber',beam),n=o.posts,d=(u1-u0)/n;f.sheet(W,u0,v0,u1,v1,z)
+ const z=o.o??0,W=paint('brick',0xfffaf0),B=paint('timber',beam),n=o.posts,d=(u1-u0)/n;f.sheet(W,u0,v0,u1,v1,z)
  for(let i=0;i<=n;i++)f.box(B,u0+i*d-.13,u0+i*d+.13,v0,v1,z,z+.09,'kb');for(const v of [v0,v1-.24])f.box(B,u0,u1,v,v+.24,z,z+.10,'k')
  for(const i of o.cross??[])for(const s of [-1,1]){const m=u0+(i+.5)*d,a=f.at(m-s*d/2,v0+.12,z+.05),c=f.at(m+s*d/2,v1-.12,z+.05);f.b.bar(B,a,c,.12,.24,false)}
 }
@@ -278,7 +278,9 @@ function clubs(s:Stage){
    const A=(q:number,v:number,o:number)=>g.at(q,v,o);b.quad(stone_,A(-w,9.4,-deep),A(w,9.4,-deep),A(w*.2,9.5+up*.8,-deep),A(-w*.2,9.5+up*.8,-deep),g.way(0,0,-1))}
   f.box(paint('steel',0x3b5563),-3.6,2.6,10.4,13.6,-5.8,-2.6,'b');rooms(k,f,-3.5,2.5,10.9,2.4,-2.55,1.5,0x2b3a43,.08)
   // The awning: cloth on frames, two metres twenty at the wall, twice as high at the house.
-  const C=paint('canvas',0x8f918c),un=paint('canvas',0xa9aca8),a=16.2,n=low?8:32,F=(t:number,o:number):P3=>f.at(-a+2*a*t,3.9-1.25*o-.05*sin(PI*min(1,o))-.075*abs(sin(PI*t*8))*(.5+.5*o),1.0+5.6*o);for(let i=0;i<n;i++)for(let j=0;j<2;j++){const t=i/n,e=(i+1)/n,o=j/2,q=(j+1)/2;b.quad(C,F(t,q),F(e,q),F(e,o),F(t,o));b.quad(un,F(e,q),F(t,q),F(t,o),F(e,o))}
+  const C=paint('canvas',0x6d6f6b),un=paint('canvas',0xa9aca8),a=16.2,n=low?8:32,F=(t:number,o:number):P3=>f.at(-a+2*a*t,3.9-1.25*o-.05*sin(PI*min(1,o))-.075*abs(sin(PI*t*8))*(.5+.5*o),1.0+5.6*o);for(let i=0;i<n;i++)for(let j=0;j<2;j++){const t=i/n,e=(i+1)/n,o=j/2,q=(j+1)/2;b.quad(C,F(t,q),F(e,q),F(e,o),F(t,o));b.quad(un,F(e,q),F(t,q),F(t,o),F(e,o))}
+  // Over every frame the cloth is sewn and rubbed grey.
+  for(let i=0;i<=16;i++){const t=i/16,p=F(t,0),q=F(t,.5),e=F(t,1),up=(v:P3):P3=>[v[0],v[1]+.012,v[2]],m=paint('canvas',i%2?0x5d5f5c:0x4f514e);b.bar(m,up(p),up(q),.05,.012,false);b.bar(m,up(q),up(e),.05,.012,false)}
   for(let i=0;i<n*2;i++){const t=i/n/2,e=(i+1)/n/2,g=(v:P3,d:number):P3=>[v[0],v[1]-d,v[2]];b.leaf(C,g(F(t,1),.26),g(F(e,1),i%2?.26:.34),F(e,1),F(t,1))}for(let i=0;i<=8;i++){const u=-a+.2+i*(2*a-.4)/8;f.box(paint('steel',0x4a3a30),u-.05,u+.05,0,2.6,6.3,6.4,'tb')}
   k.shades.push((x,y,z)=>{const dx=x-37.8,dz=z-38.6,u=dx*cos(yaw)-dz*sin(yaw),o=dx*sin(yaw)+dz*cos(yaw);return y<3.4&&abs(u)<a&&o>.2&&o<6.8?.42+.35*max(0,(o-3)/3.8):undefined})
   const t:At[]=[],c:At[]=[];for(let i=0;i<(low?12:26);i++){const u=-a+1.6+(2*a-3.2)*(i+.5)/(low?12:26),o=2.2+3.4*((i*.618)%1),p=f.at(u,.25,o);t.push([p[0],p[1],p[2]]);for(let j=0;j<3;j++){const w=j*2.1+i,q=f.at(u+.8*sin(w),.25,o+.8*cos(w));c.push([q[0],q[1],q[2],yaw+w+PI]);k.person(q[0],q[1],q[2],true,yaw+(r()<.7?(r()-.5)*.8:w+PI))}}table(s,t);chair(s,c);f.box(paint('precast',0xa98f7c),-a-.4,a+.4,0,.25,.3,6.7,'b')}
@@ -417,9 +419,10 @@ const tree=(x:number,z:number,h:number,i:number,w=.62,name?:string):Plant=>({kin
 const belt:[number,number,number]=[.66,.68,.72],side:[number,number,number]=[1.02,1.05,1.0]
 // Two kinds of picture stand for them, and one of them is painted half as light.
 const leafy=(p:Plant):Plant=>({...p,dye:p.name!.startsWith('poplar')?[1.62,1.74,1.50]:p.name!.startsWith('oak')?[1.30,1.42,1.34]:[1.12,1.22,1.16]})
-const trees:Plant[]=([...trunks.map(([x,z],i)=>{const h=[18.4,20.2,17.0,19.2,17.6,16.2][i];/* A bare trunk to twice the height of a rider, then a crown one can see the sky through. */return {...tree(x,z,h,i,[.78,.60,.74,.62,.80,.72][i],['maple3+','poplar0+','maple3+','poplar2+','maple3+','oak1+'][i]),y:-.10*h}}).map(leafy),
+const trees:Plant[]=([...trunks.map(([x,z],i)=>{const h=[22.6,24.4,21.0,23.4,21.8,20.4][i];/* A bare trunk to twice the height of a rider, then a crown one can see the sky through. */return {...tree(x,z,h,i,[.80,.72,.84,.76,.80,.74][i],['poplar0+','poplar2+','poplar1+'][i%3]),y:-.215*h}}).map(leafy),
  // They have two or three stems from one root, and the lower one carries its leaves almost down to the horses: five metres of trunk are free, not eight.
- ...trunks.map(([x,z],i)=>{const h=[13.4,14.0,12.6,13.8,12.4,12.8][i];return {...tree(x+[.7,-.6,.5,-.7,.8,-.5][i],z+[.5,.6,-.7,-.4,.5,.7][i],h,i+3,.84,['oak1+','maple3+','poplar1+','maple3+','oak1+','maple3+'][i]),y:-.12*h,tint:.98}}).map(leafy),
+ ...trunks.map(([x,z],i)=>{const h=[17.8,18.6,17.0,18.4,16.8,17.2][i],a=i*2.3;return {...tree(x+1.5*cos(a),z+1.5*sin(a),h,i+3,.92,['poplar2+','poplar1+','poplar0+'][(i*2)%3]),y:-.245*h,tint:.98}}).map(leafy),
+ ...trunks.slice(0,4).map(([x,z],i)=>{const h=[15.0,16.2,14.4,15.6][i],a=i*2.3+2.6;return {...tree(x+2.1*cos(a),z+2.1*sin(a),h,i+9,1.0,['poplar1+','poplar0+','poplar2+'][i%3]),y:-.25*h,tint:1.04}}).map(leafy),
  // Behind the grandstand and the clubhouses grows a belt of them, with spruces between.
  ...Array.from({length:22},(_,i)=>tree(97+6*sin(i*3.1)+(i%3)*5,-112+i*5.4,17+5*abs(sin(i*2.3)),i+10)),...Array.from({length:14},(_,i)=>tree(44+i*3.6+3*sin(i*2.2),-138+4*sin(i*1.7),14+5*abs(sin(i*1.9)),i+40)),...Array.from({length:32},(_,i)=>tree(20+i*2.2+2*sin(i*1.3),80+6*sin(i*2.9)-i*1.75+(i%2)*7,18+6*abs(sin(i*2.1)),i+60)),...Array.from({length:17},(_,i)=>tree(-46+i*4.1,86+6*sin(i*2.3),17+6*abs(sin(i*1.9)),i+100)),
  ...Array.from({length:9},(_,i)=>tree(-15+i*2.4+2*sin(i*2),-146-5*abs(sin(i*2.4)),9+5*abs(sin(i*1.7)),i+80)),...[[-14,-128],[-9.5,-137],[2,-130],[1.6,-141]].map(([x,z],i):Plant=>({kind:'pine',x,y:0,z,w:4.2,h:8.5+2.4*sin(i*2),yaw:i,tint:.9}))] as Plant[]).map(p=>({...p,dye:p.dye??(hypot(50-p.x,across-p.z+78)<26?side:belt),x:-p.x,z:across-p.z,yaw:(p.yaw??0)+PI}))

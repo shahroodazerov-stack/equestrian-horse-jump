@@ -43,7 +43,7 @@ const own=S('HICKSTEAD','#eef0ea','#27405f',1),dark=S('MARLOWE & FINCH','#15181d
 const mixed=[dark,insurer,farm,own,feed,box,vet,own,bank_,wax]
 const teal=0x4c7f8b,pale=0x8fa8bd,sea=0x2b8a80,taupe=0xb5aca2,iron=0x33383d,stock=0xb39a68,oak=0x57412f,linen=0xeeeee8
 // Clay tiles with a roll, sixty years old: brown, ochre where lichen sits on them.
-const tiles=()=>[paint('tile',0x675c52)]
+const tiles=(c=0x675c52)=>[paint('tile',c)]
 const teams=['GBR','IRL','FRA','GER','NED','BEL','SUI','SWE','USA'].filter(drawn)
 // ---- behind the start, on the right: twelve rows that turn a corner under one roof of grey sheet ----
 function bent(s:Stage){
@@ -126,7 +126,7 @@ function judges(s:Stage){
  const name=print.face('house',1024,110,(c,w,h)=>{c.fillStyle='#eef0ea';c.fillRect(0,0,w,h);c.fillStyle='#27405f';c.font=`600 ${h*.52}px Besley,Georgia,serif`;c.textAlign='center';c.textBaseline='middle';c.letterSpacing='4px';for(const x of [.265,.735])c.fillText('HICKSTEAD',w*x,h*.54,w*.36);c.fillStyle='#c9a23c';for(const x of [.03,.5,.97]){c.beginPath();c.arc(w*x,h*.5,h*.24,0,7);c.fill()}}),low_=print.face('house2',1024,110,words('MARLOWE & FINCH      MARLOWE & FINCH','#15181d','#ece6d6','600',.5))
  f.box(P.white(),-3.6,6.6,V+.02,V+1.0,1.68,1.80,'k');print.quad(f.at(-3.55,V+.05,1.82),f.at(6.55,V+.05,1.82),f.at(6.55,V+.97,1.82),f.at(-3.55,V+.97,1.82),name);f.box(P.dark(),-2.9,3.3,2.22,3.08,.05,.22,'k');print.quad(f.at(-2.85,2.25,.24),f.at(3.25,2.25,.24),f.at(3.25,3.05,.24),f.at(-2.85,3.05,.24),low_)
  // The roof: four slopes that turn up at the foot, a short ridge, grey-brown tiles.
- const T=tiles(),q=(u:number,o:number,v:number)=>f.at(u,v,o),ring=(e:number,v:number):P3[]=>[q(-hw-e,e,v),q(hw+e,e,v),q(hw+e,D-e,v),q(-hw-e,D-e,v)],A=ring(1.25,top-.05),C=ring(-.6,top+.9);for(let i=0;i<4;i++)courses(b,T,A[i],A[(i+1)%4],C[(i+1)%4],C[i],40,W)
+ const T=tiles(0x877d70),q=(u:number,o:number,v:number)=>f.at(u,v,o),ring=(e:number,v:number):P3[]=>[q(-hw-e,e,v),q(hw+e,e,v),q(hw+e,D-e,v),q(-hw-e,D-e,v)],A=ring(1.25,top-.05),C=ring(-.6,top+.9);for(let i=0;i<4;i++)courses(b,T,A[i],A[(i+1)%4],C[(i+1)%4],C[i],40,W)
  hip(f,{u0:-hw+.6,u1:hw-.6,o0:D+.6,o1:-.6,v:top+.9,rise:4.0,tiles:T,trim:K,step:40,flat:.1});for(let i=0;i<4;i++)b.bar(K,along(A[i],A[i],0),A[(i+1)%4],.08,.22,false)
  {const g=f.turned(-hw,0,-1.6,-PI/2);g.box(K,-1.2,1.2,V+2.3,V+2.45,0,1.3,'k');for(const u of [-1.1,1.1])g.box(K,u-.05,u+.05,V,V+3.4,1.2,1.3,'');for(const v of [V+2.9,V+3.3])g.box(K,-1.1,1.1,v,v+.09,1.22,1.28,'')}
  end('House of the judges')
@@ -322,7 +322,7 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
 type Land=NonNullable<Setting['land']>
 const tree=(x:number,z:number,h:number,i:number,w=.68,name?:string):Plant=>({kind:'olive',x,y:0,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:.84+.18*abs(sin(i*4.1)),name:name??['oak1+','maple2+','oak2+','maple1+','oak0+'][(i*7)%5]})
 // No two trees of the Weald have the same green: oak, ash, field maple, willow, thorn.
-const shades:readonly (readonly [number,number,number])[]=[[1.05,1.02,.86],[.80,.86,.80],[1.42,1.30,.80],[.92,.96,.98],[1.22,1.14,.94],[.86,.92,.74],[1.12,1.18,1.04]]
+const shades:readonly (readonly [number,number,number])[]=[[1.24,1.18,.90],[.84,.88,.76],[1.78,1.62,.86],[1.02,1.04,.96],[1.46,1.34,1.0],[.92,.96,.70],[1.30,1.34,1.08]]
 const trees:Plant[]=[
  // In the ring: three maples at the corner by the gate, the weeping birches before the open stand, a thorn by the bank.
  ...[tree(-33.6,30.4,10.2,1,.96,'birch2+'),tree(-28.0,28.0,9.0,2,1.0,'birch1+'),tree(-30.6,34.2,8.8,3,.9,'birch2+')].map((t,i)=>({...t,y:-.13*t.h,dye:[1.34,1.22,.86-.06*i] as [number,number,number]})),
@@ -332,7 +332,7 @@ const trees:Plant[]=[
  // Two copper beeches between the gate and the bent stand.
  ...([[17.4,72.4,8.8,.8],[21.8,77.6,9.6,.76],[85,45,10.4,.9],[88,33,12.6,.86],[93,26,13.4,.9]] as const).map(([x,z,h,w],i)=>({...tree(x,z,h,i+40,w,'maple2+'),tint:.44-.03*(i%2),dye:[1.12,.50,1.30] as [number,number,number]})),
  // Tall thin poplars in threes and fours behind the bent stand and past the gate.
- ...[[30,116,24],[34.5,117,25],[39,115.6,23],[43,118,24],[58,112,22],[62,113,24],[2,128,26],[7,129,24],[-6,126,25],[74,110,21]].map(([x,z,h],i)=>({...tree(x,z,h*.90,i+50,.40,i%3?'abele1':'abele0'),y:-.07*h,tint:.80+.10*(i%3),dye:[1.06,1.04,1.02] as [number,number,number]})),
+ ...[[30,116,24],[34.5,117,25],[39,115.6,23],[43,118,24],[58,112,22],[62,113,24],[2,128,26],[7,129,24],[-6,126,25],[74,110,21]].map(([x,z,h],i)=>({...tree(x,z,h*.90,i+50,.40,i%3?'abele1':'abele0'),y:-.07*h,tint:1.12+.12*(i%3),dye:[1.12,1.04,.98] as [number,number,number]})),
  // The wood past the road, and the oaks behind the gate.
  ...Array.from({length:62},(_,i)=>tree(-98-3.4*abs(sin(i*1.9))-(i%2)*5.6,182-i*5.2+1.6*sin(i*2.6),26+4.6*abs(sin(i*2.3)),i+70,.50,['maple1+','abele1','oak2+','maple2+','abele2'][i%5]!)).map((t,i)=>({...t,tint:t.tint!*(.62+.12*(i%3))})),
  // Its edge: young ash and thorn that close it down to the grass.
