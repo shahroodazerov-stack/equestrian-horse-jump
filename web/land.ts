@@ -169,14 +169,15 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      tilled=in_*smoothstep(.22,.06,e_+.16*(bough(vec2(turn*130.,2.))-.5));far_=mix(far_,430.+.36*d_,step(.5,tilled));
      // The woods on the far edge of the valley stand in kilometres of white evening air, one low back behind the other.
      far_=mix(far_,far_*2.1+1200.,in_*(1.-tilled)*smoothstep(1.7,.9,e_));
+     c.a*=1.-in_*(1.-tilled)*smoothstep(.50,.62,e_);
      if(tilled<.5&&in_>.5)for(int j=0;j<3;j++){float f_=float(j),c_=h_*(4.2+1.6*f_),b_=0.;for(float m=-1.;m<=1.;m++){float i2_=floor(c_)+m,a_=lot_(vec2(i2_,f_+31.)),o_=(c_-i2_-.5-(lot_(vec2(i2_,f_+37.))-.5)*.7)/(.6+.5*a_);b_=max(b_,sqrt(max(0.,1.-o_*o_))*(.4+.6*a_));}
-      float back_=(1.02-.30*f_)+(.34-.05*f_)*(bough(vec2(h_*.085+f_*5.3,f_*3.))-.5)+.13*(bough(vec2(h_*.31+f_*9.1,7.))-.5)+(.045+.018*f_)*(b_-.6);
-      if(e_<back_&&e_>-.1){float n0_=bough(vec2(h_*7.,e_*13.+f_*4.)),n1_=bough(vec2(h_*23.,e_*31.+f_));crop=mix(vec3(.050,.078,.028),vec3(.092,.124,.042),n0_)*(.62+.6*n1_)*(.72+.5*smoothstep(.35,0.,back_-e_));stem_=.4;tilled=1.;far_=5200.-1500.*f_-500.*n0_;}}
+      float back_=(.86-.26*f_)+(.62-.12*f_)*(bough(vec2(h_*.085+f_*5.3,f_*3.))-.5)+.20*(bough(vec2(h_*.31+f_*9.1,7.))-.5)+(.075+.030*f_)*(b_-.6);
+      if(e_<back_&&e_>-.1){float n0_=bough(vec2(h_*7.,e_*13.+f_*4.)),n1_=bough(vec2(h_*23.,e_*31.+f_));crop=mix(vec3(.050,.078,.028),vec3(.092,.124,.042),n0_)*(.62+.6*n1_)*(.72+.5*smoothstep(.35,0.,back_-e_));stem_=.4;tilled=1.;c.a=1.;far_=3000.-950.*f_-260.*n0_;}}
      // Rows of trees along the borders, one behind the other. Each stands on its own piece of ground and as high as a tree is, so they pass before
      // one another and before the fields when the lens moves or rises.
      float D_=${farmed[2].toFixed(1)}*1.1;
      for(int k=0;k<8;k++){float f_=float(k),x_=h_/57.29578*D_,D1_=D_*(1.+.10*sin(h_*.11+f_*2.1)+.05*sin(h_*.37+f_*4.7)),foot_=-H_/D1_;
-      float here_=smoothstep(.40,.56,.62*bough(vec2(x_/(120.+D_*.05)+f_*7.3,f_*3.1))+.38*bough(vec2(x_/38.+f_*3.7,1.7)));
+      float here_=smoothstep(.50,.64,.62*bough(vec2(x_/(120.+D_*.05)+f_*7.3,f_*3.1))+.38*bough(vec2(x_/38.+f_*3.7,1.7)));
       if(here_>.01){float top_=-1.,q_=x_/8.5,n0_=0.,own2_=.5;for(float m=-1.;m<=1.;m++){float c_=floor(q_)+m,a_=lot_(vec2(c_,f_+3.)),r_=.62+.50*a_,o_=(q_-c_-.5-(lot_(vec2(c_,f_+9.))-.5)*.7)/r_,b_=sqrt(max(0.,1.-o_*o_))*(5.+7.5*a_*a_+(a_>.93?7.:0.));if(b_>top_){top_=b_;n0_=o_;own2_=a_;}}
        top_=top_*here_+1.7*(bough(vec2(x_*.9,f_))-.5)+.9*(bough(vec2(x_*2.3,f_+5.))-.5);
        float up_=(tan(e_/57.29578)-foot_)*D1_,w1_=max(pix_*D1_,.15),on_=smoothstep(-w1_,w1_,up_)*smoothstep(w1_,-w1_,up_-top_)*in_;
