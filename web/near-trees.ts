@@ -66,7 +66,7 @@ export const rocked=windShader+`
 export const footing=`float footing_(float up,float slot){return 1.-.66*min(1.,floor(slot)/8.)*(1.-up);}
 `
 // A Lombardy poplar runs out into a point. The columns that were scanned are cut off broad above: how wide one stays at a share of its height.
-export const flame='float flame_(float t){return 1.-.80*pow(clamp((t-.38)/.62,0.,1.),1.45);}\n',flaming=(name:string)=>/^poplar[34]/.test(name)
+export const flame='float flame_(float t){return 1.-.84*pow(clamp((t-.46)/.54,0.,1.),1.6);}\n',flaming=(name:string)=>/^poplar[34]/.test(name)
 const stage=rocked+footing+flame+`
  attribute vec4 place,shape,glow0,glow1;attribute vec3 dye0;attribute float kind;uniform vec4 box,crown;uniform float breeze,reach;
  flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm;varying vec3 own_;

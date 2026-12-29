@@ -35,7 +35,7 @@ function trace(torn:boolean){
    const light=.70+.52*r()
    // The iron presses a dark horseshoe, open at the heel. Inside it the leaves only lie flat.
    const e=Math.sqrt(1.75*x*x+1.55*v*v)+.35*fibres,iron=exp(-(((e-.78)/.17)**2))*clip(1.4+2*v)
-   const colour=torn?[82,60,38]:[46+16*(1-iron),54+20*(1-iron),24+8*(1-iron)]
+   const colour=torn?[60,44,27]:[46+16*(1-iron),54+20*(1-iron),24+8*(1-iron)]
    rgba.data.set([...colour.map(f=>f*light),torn?cover*205*(.55+.45*r()):255*clip(.72*iron+.20*cover)*(.6+.4*r())],4*(j*128+i))
   }
   ctx.putImageData(rgba,0,0)
@@ -54,9 +54,9 @@ function trace(torn:boolean){
    varying vec2 lies_;float lot_t(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
    float tuft_(vec2 p){vec2 i=floor(p),o=p-i;o=o*o*(3.-2.*o);return mix(mix(lot_t(i),lot_t(i+vec2(1.,0.)),o.x),mix(lot_t(i+vec2(0.,1.)),lot_t(i+1.),o.x),o.y);}`)
    .replace('#include <map_fragment>',`#include <map_fragment>
-   {float n_=.5*tuft_(lies_*19.)+.3*tuft_(lies_*61.+7.)+.2*tuft_(lies_*vec2(190.,140.)+3.);diffuseColor.a*=${torn?'mix(.45,1.,smoothstep(.34,.52,n_))':'.12+.88*smoothstep(.42,.62,n_)'};}`)
+   {float n_=.5*tuft_(lies_*19.)+.3*tuft_(lies_*61.+7.)+.2*tuft_(lies_*vec2(190.,140.)+3.);diffuseColor.a*=${torn?'smoothstep(.10,.62,diffuseColor.a*1.1+1.5*(n_-.5))*mix(.55,1.,smoothstep(.34,.52,n_))':'.12+.88*smoothstep(.42,.62,n_)'};}`)
  }
- m.customProgramCacheKey=()=>'hoof'+torn
+ m.customProgramCacheKey=()=>'hoof2'+torn
  return m
 }
 // Everything a shoe leaves behind on grass. The standing blades live in

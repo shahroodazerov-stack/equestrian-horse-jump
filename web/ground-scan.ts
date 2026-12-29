@@ -67,7 +67,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    varying vec2 groundAt;varying float groundLift;
    uniform sampler2D groundColour,groundRelief,ridden${g.history?',history':''};
    uniform vec3 groundTint;uniform sampler2D soil,soilRelief;uniform vec3 turfPaint;uniform vec2 harrowAxis;
-   vec2 groundSlope;float groundCavity,sheen_=0.,relief_=0.;vec2 tuft_=vec2(1.,.65);
+   vec2 groundSlope;float groundCavity,sheen_=0.,relief_=0.,earth_=0.;vec2 tuft_=vec2(1.,.65);
    vec2 turn(vec2 p,vec2 r){return vec2(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y);}
    vec2 back(vec2 p,vec2 r){return vec2(p.x*r.x-p.y*r.y,p.y*r.x+p.x*r.y);}
    float groundNoise(vec2 p){
@@ -145,11 +145,11 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    sward*=napTint(groundAt,eye,fine_);
    // A low sun finds every tuft: one side of it is light, and its shade lies over the next. In a photograph from the stand that is the grain of a
    // lawn in the evening, from a hand's width to a metre, and at noon it is hardly there.
-   {float e_=length(turfSun.xy),rise_=max(.10,sqrt(max(0.,1.-e_*e_))/max(e_,1e-3)),k_=evening_*mix(.3,1.,turfCalm);
+   {float e_=length(turfSun.xy),rise_=max(.10,sqrt(max(0.,1.-e_*e_))/max(e_,1e-3)),k_=evening_*mix(.08,1.,turfCalm*turfCalm);
     if(k_>.01){vec2 to_=vec2(turfSun.x,-turfSun.y)/max(e_,1e-3);
      // The tile is pulled about by a slow noise, or a hundred of them side by side are a carpet; and the tufts stand higher here than there.
      vec2 pull_=vec2(groundNoise(q*.071+3.),groundNoise(q*.071+47.))*2.4+vec2(groundNoise(q*.43+13.),groundNoise(q*.43+71.))*.22;
-     tuft_=tuftAt(turn(q,vec2(.914,.406))+pull_+leafLean*.012,turn(to_,vec2(.914,.406)),rise_,.068*(.60+.80*groundNoise(q*.55+31.))*(1.-.5*tread.x)*(1.-.55*tread.w));
+     tuft_=tuftAt(turn(q,vec2(.914,.406))+pull_+leafLean*.012,turn(to_,vec2(.914,.406)),rise_,.068*(1.+.80*turfCalm*(groundNoise(q*.55+31.)-.5))*(1.-.5*tread.x)*(1.-.55*tread.w));
      // From the saddle one sees their heads and not the creases between them.
      tuft_.x=mix(1.,tuft_.x,k_*smoothstep(.0,.17,eye.z));tuft_.y=mix(.65,tuft_.y,k_);
      // No meadow is a table: swells of two and of nine metres that one only sees at this hour.
@@ -185,7 +185,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    }
    sward*=1.-.40*hoof.w;dirt*=1.-.42*hoof.w;
    // Roots, torn leaves and the grass around hang into every hole.
-   dirt=mix(dirt,sward*.55,.30+.25*groundNoise(q*90.));diffuseColor.rgb*=mix(sward,dirt,max(bare*.72,hoof.x*.86));
+   dirt=mix(dirt,sward*.55,.30+.25*groundNoise(q*90.));earth_=max(bare*.72,hoof.x*.86);diffuseColor.rgb*=mix(sward,dirt,earth_);
    `}
   `).replace('#include <normal_fragment_maps>',`
    {

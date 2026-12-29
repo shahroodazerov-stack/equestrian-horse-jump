@@ -242,10 +242,12 @@ function hotel(k:Works,wing:(x:number,z:number,yaw:number,w:number,d:number,h:nu
 // The offices beyond the road: long houses of pale green glass, floor on floor between white bands, a glass parapet on
 // top. pts goes round the house against the clock, as the map has it.
 function glasshouse(k:Works,pts:readonly Corner[],h:number,storey:number){
- const {b,low}=k,G=[0xb4cdc2,0xc2d8cd,0xa6c0b5,0xcfe0d4].map(c=>paint('mirror',c)),W=paint('sheet',0xcfd8d0),n=round(h/storey),roof=paint('sheet',0xaeb6b2);let area=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];area+=p[0]*q[1]-q[0]*p[1]}
+ const {b,low}=k,G=[0xb4cdc2,0xc2d8cd,0xa6c0b5,0xcfe0d4].map(c=>paint('mirror',c)),W=paint('sheet',0xcfd8d0),n=round(h/storey),roof=paint('sheet',0xaeb6b2),dim=[0x5d7f7a,0x6c8c85].map(c=>paint('glass',c)),blind=paint('sheet',0xbccbc3);
+ // Behind a third of the panes the room is dark, behind a few the blind is down: only the rest gives back the sky.
+ const behind=(t:number,q:number)=>q<.34?dim[t<.5?0:1]:q<.44?blind:G[floor(4*t)];let area=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];area+=p[0]*q[1]-q[0]*p[1]}
  const P=area>0?[...pts].reverse():pts,mx=P.reduce((a,p)=>a+p[0],0)/P.length,mz=P.reduce((a,p)=>a+p[1],0)/P.length
  for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],L=hypot(q[0]-p[0],q[1]-p[1]);let yaw=atan2(-(q[1]-p[1]),q[0]-p[0]);const g0=new Face(b,(p[0]+q[0])/2,0,(p[1]+q[1])/2,yaw),out=g0.way(0,0,1);if(out[0]*(g0.x-mx)+out[2]*(g0.z-mz)<0)yaw+=PI;const g=new Face(b,g0.x,0,g0.z,yaw),m=max(1,round(L/(low?6:3)))
-  for(let j=0;j<n;j++){const v=j*h/n;for(let e=0;e<m;e++)g.sheet(G[floor(4*lot([round(p[0]),i*9+e,j],3))],-L/2+L*e/m+.05,v+.55,-L/2+L*(e+1)/m-.05,v+h/n,0);g.box(W,-L/2,L/2,v,v+.55,-.3,.10,'k');if(!low)for(let e=0;e<=m;e++)g.box(W,-L/2+L*e/m-.05,-L/2+L*e/m+.05,v+.55,v+h/n,0,.07,'ktb')}
+  for(let j=0;j<n;j++){const v=j*h/n;for(let e=0;e<m;e++)g.sheet(behind(lot([round(p[0]),i*9+e,j],3),lot([round(p[1]),e,j],7)),-L/2+L*e/m+.05,v+.55,-L/2+L*(e+1)/m-.05,v+h/n,0);g.box(W,-L/2,L/2,v,v+.55,-.3,.10,'k');if(!low)for(let e=0;e<=m;e++)g.box(W,-L/2+L*e/m-.05,-L/2+L*e/m+.05,v+.55,v+h/n,0,.07,'ktb')}
   g.box(W,-L/2,L/2,h,h+.4,-.4,.2,'k');for(let e=0;e<m;e++)g.sheet(G[(e*3)%4],-L/2+L*e/m+.04,h+.4,-L/2+L*(e+1)/m-.04,h+1.7,-.1)
   b.tri(roof,[p[0],h+.3,p[1]],[q[0],h+.3,q[1]],[mx,h+.3,mz],[1,0,0],[0,1,0],[0,1,0],[0,1,0]);b.tri(roof,[q[0],h+.3,q[1]],[p[0],h+.3,p[1]],[mx,h+.3,mz],[1,0,0],[0,1,0],[0,1,0],[0,1,0])}
 }
@@ -267,14 +269,7 @@ function town(s:Stage){
   // Its nave of the same stone, slates on it, towards the gate. A block of flats of pale render farther off, left of the tower.
   const n=new Face(b,-111,0,-41,PI/2-.32);n.box(g,-29,0,0,8.4,-13,0,'b');for(let i=0;i<7;i++){n.sheet(paint('render',0x2a2924),-27+i*4,3.2,-25.6+i*4,7.2,.04);n.box(t,-29.2+i*4,-28.5+i*4,0,7.6,0,.6,'b')}gable(n.turned(0,0,-6.5,PI/2),{u0:-6.9,u1:6.9,v:8.4,rise:8.2,deep:29,over:.3,tiles:slate,trim:t,wall:g,step:low?2.4:1.1})
   const u=new Face(b,-262,0,-20,PI/2-.1),c=paint('render',0xc3b69c);u.box(c,-7,7,0,25,-12,0,'b');u.box(c,-3,3,25,27.4,-8,-3,'b');for(let i=0;i<4;i++)for(let j=0;j<8;j++)u.sheet(pane,-5.9+i*3.2,1.2+j*3,-4.1+i*3.2,2.9+j*3,.05)}
- pleached(s,k)
  end('Town')
-}
-// Two rows of limes, nine metres wide, that the shears have made one long loaf on stems. It hides the lower floors of the hotel.
-function pleached(s:Stage,k:Works){
- const g=garden(s.site,s.low,31),bark=paint('timber',0x5c5346);// Five old limes cut to one hedge: each still has its own round back, and there is a fold where two of them meet (photograph 0223).
- g.bank([[80.5,61.6,3.3,7.4,6.2],[85.6,61.4,3.3,9.0,7.3],[90.6,61.5,3.2,7.9,6.3],[95.4,61.3,3.2,9.3,7.5],[100.2,61.7,3.3,8.1,6.5],[105.6,61.6,3.2,9.1,7.4],[110.4,61.4,3.1,8.0,6.4],[116,61.3,3.1,9.4,7.7],[121.2,61.5,3.2,8.0,6.5],[125.2,61.6,3.3,8.8,7.2],[128.5,61.7,3.3,7.6,6.3]],{tint:0xf6e898,lit:2.7,gap:s.low?6:3.4,soft:.40,loose:.5,lift:.7,heart:0x8d8a3e})
- for(let i=0;i<30;i++){const x=82+(i>>1)*3.2,z=i%2?64.2:58.9;k.b.pipe(bark,[[x,0,z],[x+.08*sin(i*3),4.6,z+.06*cos(i*2)]],.15+.03*abs(sin(i*5)),s.low?4:6)}g.end(s.root)
 }
 // ---- the edge of the lawn: boards, clipped hedges behind them, white gates, tarmac ----
 function edge(s:Stage,line:Line){
@@ -341,7 +336,7 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
 }
 type Land=NonNullable<Setting['land']>
 const tree=(x:number,z:number,h:number,i:number,w=.62):Plant=>({kind:'olive',x,y:0,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:.84+.18*abs(sin(i*4.1)),name:['maple1+','oak2+','maple2+','oak1+','oak0+'][(i*7)%5]})
-const lime:[number,number,number]=[1.62,1.50,1.10],olive:[number,number,number]=[1.42,1.16,.92],gold:[number,number,number]=[1.72,1.30,.84]
+const hedge:[number,number,number]=[1.22,1.10,.76],lime:[number,number,number]=[1.50,1.46,.98],olive:[number,number,number]=[1.16,.98,.74],gold:[number,number,number]=[1.38,1.08,.66]
 const trees:Plant[]=[
  // Limes and planes along the road behind the flags, and round the far end.
  ...[[-14,73,20],[-24,64,22],[-34,57,19],[-46,56,21],[-52,43,17],[-62,31,19],[4,87,18],[-6,83,21],[-36,74,18],[-20,84,20],[14,90,17],[-46,72,20],[-58,62,18],[-30,90,19],[-4,98,20],[24,97,18]].map(([x,z,h],i)=>({...tree(x,z,h,i,.74),dye:lime})),
@@ -349,7 +344,9 @@ const trees:Plant[]=[
  ...Array.from({length:9},(_,i)=>tree(-50+i*12+3*sin(i*3.1),-184-4*abs(sin(i*1.3)),21+4*abs(sin(i*2.7)),i+110,.7)),
  // The clipped limes between the two small rings and the stables: round heads on straight stems.
  ...Array.from({length:17},(_,i)=>tree(126+.6*sin(i*3),-44+i*6.1,9.2+.7*sin(i*2.7),i+50,.66)),...Array.from({length:7},(_,i)=>tree(138+.5*sin(i*2),-50+i*6.2,8.8+.6*sin(i*2.1),i+66,.66)),
- // The double row before the hall is clipped to one long flat head: pleached() below.
+ // Before the hotel stand two rows of old limes whose heads have grown together: each still has its own round back, with a fold where two of
+ // them meet. They hide its lower floors (photograph 0223).
+ ...Array.from({length:18},(_,i)=>({...tree(81.5+(i>>1)*5.7+(i%2)*2.6+.8*sin(i*2.9),(i%2?64.4:59.6)+.6*sin(i*1.7),8.7+1.1*abs(sin(i*2.3)),i+240,.92),dye:hedge})),
  ...Array.from({length:7},(_,i)=>tree(74.5,-104+i*12.4,8.6+.8*sin(i*2),i+70,.62))]
 // Before the hotel and the offices stand planes older than either: crowns of eighteen to twenty metres that leave only the top floors to be seen,
 // gone olive and gold by August.

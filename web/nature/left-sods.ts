@@ -57,7 +57,7 @@ onVenue('left sods',({scene,course,low})=>{
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,name:'Left sods'})
  // Both faces of a leaf have the light of its upper one.
  m.onBeforeCompile=s=>{s.vertexShader='attribute float leaf;varying float bladeUp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bladeUp=leaf;');s.fragmentShader='varying float bladeUp;\n'+s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n if(bladeUp>.01){normal=normalize(vNormal);nonPerturbedNormal=normal;}')}
- m.customProgramCacheKey=()=>'left-sods';litLikeLawn(m,true)
+ m.customProgramCacheKey=()=>'left-sods';litLikeLawn(m,true,'1.-step(.01,bladeUp)')
  const shapes=[...[0,1,2].map(()=>sod(r,turf.green,turf.pale,earth,low?12:60)),crumbs(r,earth)],up=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler()
  for(const [k,g] of shapes.entries()){
   const list=all.filter(l=>l.kind===k);if(!list.length)continue
