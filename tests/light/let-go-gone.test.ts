@@ -15,4 +15,6 @@ place();assert.equal(alive.size,20)
 await new Promise(r=>setTimeout(r,20));gc();await new Promise(r=>setTimeout(r,20))
 clean();assert.equal(alive.size,1,'only what somebody has kept stays');assert.equal(read,0);assert.equal(count.bytes,120000)
 assert.equal(kept[0].array.length,30000);assert.equal(read,1);clean();assert.equal(alive.size,0);assert.equal(count.bytes,0)
+// Travelling on while the last shapes of a place are still being looked at: this one has left the card already, and keeps its numbers.
+{const a=new T.BufferAttribute(new Float32Array(30000).fill(7),3),b={};now=b;(gl.bufferData as (...a:unknown[])=>void)(1,a.array,0);now=null;gl.deleteBuffer(b);assert.ok(!letGo(a),'nothing is on the card to read it back from');assert.equal(a.array[5],7);assert.equal(count.bytes,0)}
 console.log('Nineteen of twenty shapes left the card, none was read back')
