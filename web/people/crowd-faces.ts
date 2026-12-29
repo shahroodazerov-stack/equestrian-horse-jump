@@ -3,7 +3,7 @@
 // eight of them, so nobody has a double within sight: whoever is asked next is the one whose last place is farthest away.
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
-import {floorOf} from '../../content/small'
+import {floorOf,inside} from '../../content/small'
 import type {Guest} from './crowd-parties'
 import {pairFrom} from './crowd-parties'
 import type {ScanName,Wear} from './crowd-scans'
@@ -68,7 +68,8 @@ export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest
   if(gone.size>=facesMost)break
   // Nobody goes to a beach in a waistcoat or a blazer.
   const own=part(sin(g.phase*37.7+g.x*3.1+g.z*1.7)*24634.6345),q=part(own*13.7),r=part(own*29.3),pool=cool>1.7?guests.filter(s=>!summer.has(s)||r<.3&&s!=='shorts'):cool>1.05?guests.filter(s=>s!=='shorts'):cool<.35&&g.role!=='loge'&&!(placeOf(c).smart??0)?guests.filter(s=>!smart.includes(s)):guests
-  const {scan,far}=ask(g,pool,own);if(far<(g.sheet==='seated'?4.6:6.5))continue
+  // Whoever stands on the sand itself trains one of those who ride. He has not come in torn shorts and sandals.
+  const {scan,far}=ask(g,inside(f,g.x,g.z)>.2?pool.filter(s=>s!=='shorts'):pool,own);if(far<(g.sheet==='seated'?4.6:6.5))continue
   // Half of them keep what they came in. The others have been to another shop.
   const other=q<.58,legs=[navy,navy,ink,ink,khaki,khaki,stone,chalk,olive][floor(part(own*41.7)*9)]
   const wears:Wear[]=[];if(sun&&r<.42)wears.push('glasses');if(g.role==='loge'&&part(own*7.7)<.5)wears.push('badge')
