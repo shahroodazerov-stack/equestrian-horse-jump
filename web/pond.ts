@@ -116,7 +116,7 @@ export function poolWater(half:readonly [number,number],look?:Tray){
 // place opens, and all of them twice more, one in a frame so that nobody feels it, when the last leaves and boards have come in. A second picture of the
 // whole arena in every frame, as a true mirror needs, would cost more than all its flowers.
 export function around(water:T.Mesh,at:readonly [number,number,number]){
- const target=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),eye=new T.CubeCamera(.25,1200,target);eye.position.set(...at);eye.updateMatrixWorld(true)
+ const target=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),eye=new T.CubeCamera(.25,2400,target);eye.position.set(...at);eye.updateMatrixWorld(true)
  let frame=0,busy=false,stage:T.Scene|undefined,due:readonly number[]=[];const ready={value:0}
  // Drawn before a picture begins and not in the middle of it: in the middle every lit material would take on the lamps of this
  // small picture and then those of the large one again, which costs as much as the drawing.
@@ -132,8 +132,9 @@ export function around(water:T.Mesh,at:readonly [number,number,number]){
  water.onBeforeRender=(_r,scene,lens)=>{
   const sc=scene as T.Scene;if(busy||!large(sc,lens))return
   if(!stage){stage=sc;const own=sc.onBeforeRender;sc.onBeforeRender=function(...all){if(due.length&&!busy&&large(sc,all[2]))draw(all[0],sc);own.apply(this,all)}}
-  const again=[90,480].find(k=>frame>=k&&frame<k+6);due=frame++===0?[0,1,2,3,4,5]:again?[frame-1-again]:due
+  const again=[90,480].find(k=>frame>=k&&frame<k+6);due=frame++===0?[0,1,2,4,5]:again&&frame-1-again!==3?[frame-1-again]:due
  }
+ water.userData.mirrored=()=>{frame=0}
  return {map:target.texture,ready,dispose(){target.dispose()}}
 }
 

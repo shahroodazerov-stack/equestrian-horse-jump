@@ -32,13 +32,13 @@ export const lawns:Record<string,Lawn>={
  aachen:{toward:[2.00,1.80,.50],away:[3.20,2.66,1.24],shade:1.85,tips:.85},
  calgary:{toward:[.52,.55,.29],away:[1.34,1.16,.58],shade:1.6,tips:.80},
  stgallen:{toward:[.80,.76,.44],away:[1.62,1.50,.82],shade:1.5,tips:.80},
- hamburg:{toward:[.92,.86,.55],away:[1.46,1.27,.79],shade:1.45,tips:.76},
+ hamburg:{toward:[1.15,1.01,.65],away:[1.48,1.28,.82],shade:1.45,tips:.76},
  labaule:row(1,1.15,1.10),
  mexico:row(1.2,1.5,1.16),
  cascais:row(1.14,2.5,1.14),
  vejer:{toward:[.98,.97,1.05],away:[1.51,1.45,1.55],shade:3.0,tips:.70},
- dublin:{toward:[1.62,1.46,1.18],away:[7.6,6.7,5.2],shade:2.4,rest:[.94,.84,.60],tips:.85},
- hickstead:{toward:[1.52,1.35,.94],away:[3.1,2.6,1.8],shade:1.7,tips:.85},
+ dublin:{toward:[1.05,.96,.78],away:[4.4,3.9,3.05],shade:2.4,rest:[.94,.84,.60],tips:.85},
+ hickstead:{toward:[1.33,1.19,.83],away:[2.44,2.06,1.42],shade:1.7,tips:.85},
  falsterbo:row(1,1.5,1.14)
 }
 export const between=(a:number)=>{const t=Math.min(1,Math.max(0,(a+.9)/1.6));return t*t*(3-2*t)}
