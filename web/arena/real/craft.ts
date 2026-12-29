@@ -29,7 +29,9 @@ const dialOf=(k:Work)=>{
 // The case of a watch as large as a table: a rounded rim, the dial let into it.
 function drum(k:Work,f:Face,y:number,R:number,sides:readonly number[],out=0){
  const {b,low}=k,steel=paint('steel',0xb4babf),face=dialOf(k),n=low?16:44,s=R/.66,rows:[number,number][]=[[R,-.002],[R,.075*s],[R*.985,.105*s],[R*.95,.122*s],[R*.915,.118*s],[R*.905,.098*s]]
- for(const e of sides){const p=(j:number,r:number,o:number)=>f.at(e*r*cos(j/n*2*PI),y+r*sin(j/n*2*PI),e*(o+out));for(let i=0;i<n;i++)for(let j=0;j+1<rows.length;j++){const [r0,o0]=rows[j],[r1,o1]=rows[j+1];b.quad(steel,p(i,r0,o0),p(i+1,r0,o0),p(i+1,r1,o1),p(i,r1,o1))}
+ for(const e of sides){const p=(j:number,r:number,o:number)=>f.at(e*r*cos(j/n*2*PI),y+r*sin(j/n*2*PI),e*(o+out));// It was turned on a lathe: the light goes round it without an edge, and only the lip at the dial is sharp.
+  const seg=rows.slice(1).map(([r,o],j)=>{const x=o-rows[j][1],y=rows[j][0]-r,l=Math.hypot(x,y);return [x/l,y/l]}),lip=seg.length-1,N=(i:number,j:number,own:number):P3=>{const A=own===lip||j===0?seg[own]:j===lip?seg[lip-1]:[seg[j-1][0]+seg[j][0],seg[j-1][1]+seg[j][1]],l=Math.hypot(A[0],A[1]),t=i/n*2*PI,h=f.way(e*cos(t)*A[0]/l,0,e*A[1]/l);return [h[0],h[1]+sin(t)*A[0]/l,h[2]]},lay=f.way(0,0,1)
+  for(let i=0;i<n;i++)for(let j=0;j+1<rows.length;j++){const [r0,o0]=rows[j],[r1,o1]=rows[j+1],P=[p(i,r0,o0),p(i+1,r0,o0),p(i+1,r1,o1),p(i,r1,o1)],Q=[N(i,j,j),N(i+1,j,j),N(i+1,j+1,j),N(i,j+1,j)];b.tri(steel,P[0],P[1],P[2],lay,Q[0],Q[1],Q[2]);b.tri(steel,P[0],P[2],P[3],lay,Q[0],Q[2],Q[3])}
   const q:P3[]=[],at:[number,number][]=[];for(let i=0;i<n;i++){const A=i/n*2*PI;q.push(p(i,R*.915,.099*s));at.push([(face[0]+face[2])/2+(face[2]-face[0])/2*.985*cos(A),(face[1]+face[3])/2+(face[3]-face[1])/2*.985*sin(A)])}k.print.poly(q,at)}
 }
 // The timekeeper's tower beside the way in (Monaco 0059): a box of royal blue on a post, a watch as large as a table on three of its sides with its

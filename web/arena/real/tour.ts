@@ -13,6 +13,7 @@ import {boarded} from './boarded'
 import {laced,printed} from './laced'
 import {setTables} from './laid-table'
 import {lot,type garden} from './garden'
+import {parasol as shade} from './marquee'
 import {alloy,pavilion} from './pavilion'
 import {room} from './salon'
 import type {Stage} from './stage'
@@ -89,8 +90,11 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
      const u=-L/2+(i+.5)*w;if(u<u0+1||u>u1-1)continue;const m=lot(i,91)<.3?6:5;for(let j=0;j<m;j++)heads.push([...F.at(u+(j-(m-1)/2)*.37+.05*(lot(i,j,92)-.5),e-.28,.345),yaw+.35*(lot(i,93)-.5)+.12*(lot(i,j,94)-.5)])
      if(i%2===0)shades.push([...F.at(u+.8*(lot(i,95)-.5),y+E+.22,-3.1-.4*lot(i,96)),6*lot(i,97)]);else if(o.wide>12)shades.push([...F.at(u,y+E+.62,-7.6),6*lot(i,97)])
     }
-    stamp(s,'Moving lamps',q=>{const D=paint('steel',0x141518);q.slab(D,0,-.08,0,.29,.13,.25,'');if(low){q.slab(D,0,-.30,.04,.24,.28,.28,'');return}for(const u of [-.165,.165])q.slab(D,u,-.24,0,.035,.24,.10,'');q.pipe(D,[[0,-.19,-.13],[0,-.36,.17]],.115,9,.135,true);q.pipe(paint('glass',0x74828b),[[0,-.36,.17],[0,-.367,.183]],.115,9,.11,true)},heads,{cast:false,cell:900})
-    stamp(s,'Shades of fringe',q=>{const c=paint('canvas',0xece4d2),n=low?7:20;q.pipe(paint('steel',0x3a3b3c),[[0,0,0],[0,1.25,0]],.008,3);for(const [r,v0,v1] of [[.62,0,-.36],[.45,-.26,-.62],[.27,-.52,-.88]] as const)for(let i=0;i<n;i++){const a=2*PI*i/n,h=2*PI*(i+1)/n,p=(a:number,v:number,k=1):P3=>[r*k*sin(a),v,r*k*cos(a)];q.leaf(c,p(a,v0),p(h,v0),p(h,v1+(i%2?.05:0),1.03),p(a,v1+(i%2?0:.05),1.03),[sin(a),0,cos(a)])}},shades,{cast:false,open:k.under,cell:900})
+    stamp(s,'Moving lamps',q=>{const D=paint('steel',0x141518);q.slab(D,0,-.08,0,.29,.13,.25,'');if(low){q.slab(D,0,-.30,.04,.24,.28,.28,'');return}for(const u of [-.165,.165])q.slab(D,u,-.24,0,.035,.24,.10,'');q.pipe(D,[[0,-.19,-.13],[0,-.36,.17]],.115,14,.135,true);q.pipe(paint('zinc',0x55595c),[[0,-.352,.155],[0,-.362,.174]],.138,14,.138,false);q.pipe(paint('glass',0x74828b),[[0,-.36,.17],[0,-.367,.183]],.115,14,.105,true)},heads,{cast:false,cell:900})
+    stamp(s,'Shades of fringe',q=>{const c=paint('canvas',0xece4d2);q.pipe(paint('steel',0x3a3b3c),[[0,0,0],[0,1.25,0]],.008,3);for(const [t,[r,v0,v1]] of ([[.62,0,-.36],[.45,-.26,-.62],[.27,-.52,-.88]] as const).entries()){
+      // Strings of cotton, each a little longer or shorter than its neighbour and lit in its own way, from a hoop with a braid.
+      const n=low?7:[72,54,34][t];for(let i=0;i<n;i++){const a=2*PI*i/n,h=2*PI*(i+1)/n,m=(a+h)/2,p=(a:number,v:number,k=1):P3=>[r*k*sin(a),v,r*k*cos(a)],end=v1+.035*lot(i,t,71),g=low?1:.80+.24*lot(i,t,72);q.hue=[g,g,g*.985];q.leaf(c,p(a,v0),p(h,v0),p(m+(h-m)*.7,end,1.03+.03*lot(i,t,73)),p(m+(a-m)*.7,end+.012,1.03+.03*lot(i,t,74)),[sin(m),0,cos(m)])}
+      q.hue=undefined;if(!low)for(let i=0;i<24;i++){const a=2*PI*i/24,h=2*PI*(i+1)/24,p=(a:number,v:number):P3=>[(r+.006)*sin(a),v,(r+.006)*cos(a)];q.leaf(paint('canvas',0xcfc5af),p(a,v0-.035),p(h,v0-.035),p(h,v0+.008),p(a,v0+.008),[sin(a),0,cos(a)])}}},shades,{cast:false,open:k.under,cell:900})
    }
    for(let i=0;i<round((u1-u0)/13);i++)k.person(...F.at(u0+6+i*13+4*lot(i,81),y,-3.9-1.4*lot(i,82)),false,yaw+6*lot(i,83),'waiter')
    const {gap=3.9,full:busy=[.86,.66,.5]}=hired[site]??{};for(let i=0;;i++){const u=u0+6.6+i*(low?2:1)*gap+.5*lot(i,2);if(u>u1-3.4)break;const z=F.at(u,0)[2];dine(X(2.1+.3*lot(i,3)),z,y,6,busy[0]);if(!low||i%2)dine(X(5.3+.4*lot(i,4)),z+gap*.45,y,6,busy[1]);if(o.wide>14&&(!low||i%3===0))dine(X(8.9+.4*lot(i,6)),z+.4,y,6,busy[2])}
@@ -181,7 +185,9 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
   },
   // A large umbrella with a table under it.
   parasol(x:number,z:number,o:{r?:number,colour?:number,y?:number,guests?:number}={}){
-   const r=o.r??1.62,y=o.y??0,c=o.colour??0xf3f3ee;b.pipe(paint('zinc',0xc8cccd),[[x,y,z],[x,y+2.75,z]],.03,6);b.turn(paint('canvas',c),x,z,[[r,y+2.18],[r*.555,y+2.52],[0,y+2.8]],8);b.turn(paint('canvas',c),x,z,[[0,y+2.76],[r*.555,y+2.48],[r,y+2.16]],8);if(o.guests!==0)dine(x,z,y+.01,o.guests??4,.75)
+   // The good one has ribs, panels that sag between them, a border and a foot (marquee.ts).
+   const r=o.r??1.62,y=o.y??0,c=o.colour??(low?0xf3f3ee:0xe4e3dc);if(!low){shade(k,x,y,z,r*1.06,2.80,c,round(x*7+z*3));if(o.guests!==0)dine(x,z,y+.01,o.guests??4,.75);return}
+   b.pipe(paint('zinc',0xc8cccd),[[x,y,z],[x,y+2.75,z]],.03,6);b.turn(paint('canvas',c),x,z,[[r,y+2.18],[r*.555,y+2.52],[0,y+2.8]],8);b.turn(paint('canvas',c),x,z,[[0,y+2.76],[r*.555,y+2.48],[r,y+2.16]],8);if(o.guests!==0)dine(x,z,y+.01,o.guests??4,.75)
   },
   // Four fences for schooling, two posts and three poles each.
   practice(list:readonly (readonly [x:number,z:number,turn:number,high:number])[]){for(const [x,z,t,v] of list){const q=new Face(b,x,0,z,t);for(const u of [-1.75,1.75]){q.box(paint('timber',0xf2f1ea),u-.06,u+.06,0,1.7,-.06,.06,'b');q.box(paint('timber',0xf2f1ea),u-.4,u+.4,0,.09,-.3,.3,'b')}for(let j=0;j<3;j++)for(let i=0;i<5;i++)b.pipe(paint('steel',i%2?0xf4f3ee:j%2?0x2a4fa0:red),[q.at(-1.75+i*.7,v-j*.32,.09),q.at(-1.05+i*.7,v-j*.32,.09)] as P3[],.05,low?5:8)}}
