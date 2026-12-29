@@ -1,6 +1,7 @@
 // The house in the north west corner of Campo Marte, where the firm that pays for the show receives: two frames of painted board
 // side by side, the left one taupe with a counter of dark wood and plants in it, the right one with orange legs and a blue
 // head, stepped seats under a black ceiling, and a blue wall with names before them. Measured from photographs of April 2026.
+import {boarded} from './real/boarded'
 import {Face} from './joinery'
 import {bleacher} from './real/bleacher'
 import type {garden} from './real/garden'
@@ -21,7 +22,10 @@ export function house(k:Works,g:ReturnType<typeof garden>,x:number,z:number,yaw:
  const s=f.at((R0+R1)/2,0,-1.3);bleacher(k,{x:s[0],z:s[2],yaw,ground:1.25,long:R1-R0-1.8,rows:5,first:.2,up:.40,back:1.05,full:.96,seat:()=>0x2c2e33});f.box(B,R0+.75,R1-.75,0,1.62,-.22,.0,'');for(let i=0;i<4;i++){const w=(R1-R0-1.5)/4,u=R0+.75+i*w;show(f,u,u+w,.02,1.60,pic.wall(i),.012)}
  {const a=f.at(R0+.9,0,-.45),c=f.at(R1-.9,0,-.45);g.row([a[0],a[2]],[c[0],c[2]],{leaf:'croton',h:.62,wide:.35,thick:4,y:1.45,tint:0x8fa77c})}
  // ---- the left half ----
- const L0=-9.6,L1=R0;f.box(G,L0,L0+1.05,0,H-.05,D,.1,'');f.box(G,L1-.95,L1-.02,0,H-.05,D,.1,'');f.box(G,L0,L1-.02,M-.35,H-.05,D,.1,'');f.box(K,L0+1,L1-.9,.2,M-.3,D-.1,D,'');show(f,L0+.5,L0+3.4,M+.0,M+.80,pic.side,.115);f.box(paint('timber',0x6d5a47),L0+1,L1-.9,.86,.94,D,-.1,'')
+ const L0=-9.6,L1=R0;f.box(G,L0,L0+1.05,0,H-.05,D,.1,'');f.box(G,L1-.95,L1-.02,0,H-.05,D,.1,'');f.box(G,L0,L1-.02,M-.35,H-.05,D,.1,'');
+ // It is faced with sheets of fibre cement, screwed on with a gap between them, and an angle of black steel runs round the edge and the opening.
+ for(const [a,c,v,w] of [[L0,L0+1.05,0,M-.35],[L1-.95,L1-.02,0,M-.35],[L0,L1-.02,M-.35,H-.05]] as const)boarded(f,'render',0x77736f,a,c,v,w,{low,out:.125,wide:1.5,high:1.25,even:.09});{const S=paint('steel',0x1f2124);f.box(S,L0-.02,L1,H-.07,H-.01,.0,.15,'');f.box(S,L0+1.03,L1-.93,M-.40,M-.34,.02,.15,'');for(const u of [L0+1.05,L1-.95])f.box(S,u-.03,u+.03,0,M-.35,.02,.15,'b');f.box(S,L0-.03,L0+.01,0,H-.03,.0,.15,'b')}
+f.box(K,L0+1,L1-.9,.2,M-.3,D-.1,D,'');show(f,L0+.5,L0+3.4,M+.0,M+.80,pic.side,.137);f.box(paint('timber',0x6d5a47),L0+1,L1-.9,.86,.94,D,-.1,'')
  f.box(W,L0+1.05,L1-.95,0,2.0,-.35,-.05,'');if(!low)for(let i=1;i<9;i++)f.box(N,L0+1.05+i*.76-.006,L0+1.05+i*.76+.006,.04,1.96,-.05,-.046,'k')
  for(let i=0;i<(low?4:11);i++){const q=f.at(L0+1.6+6*lot(i,3),.94,-.9-3.2*lot(i,4)**1.6);k.person(q[0],q[1],q[2],false,yaw+.8*(lot(i,5)-.5),'loge')}{const a=f.at(L0+1.2,0,-.6),c=f.at(L0+4.6,0,-.6);g.row([a[0],a[2]],[c[0],c[2]],{leaf:'fern',h:1.05,wide:.5,thick:3,y:1.7,cards:7})}
  // A shelf with photographs along the back, and the white shaft of the lift for the cameras.

@@ -4,12 +4,15 @@
 //
 //   return {screens:[{x,y,z,yaw,w,h}],board:hallScreen({look:{...}})}
 import {Face} from '../joinery'
+import {laced} from './laced'
 import {paint} from '../surfaces'
 import type {Works} from './works'
 import * as T from 'three'
 import {canvasTexture} from '../../mesh'
 import {flag} from '../../flags'
 import {onColour} from '../../interface/team'
+
+const {PI,max,round,sin}=Math
 
 export type Look={
  // The picture on the screen, width by height.
@@ -98,15 +101,27 @@ export function hallScreen(q:Look){
 export type Wall={x:number,z:number,yaw:number,w:number,h:number,y:number,
  // Cloth round the picture: how wide at the sides, over and under it, and its colours.
  side?:number,over?:number,under?:number,cloth?:number,foot?:number,
+ // A name that runs up the cloth on both sides of the picture.
+ upright?:number[],
  // Something printed on the cloth: [u from, u to, v from, v to, picture].
  signs?:readonly (readonly [number,number,number,number,number[]])[]}
 export function screen(k:Works,p:Wall){
- const {b,low}=k,q=new Face(b,p.x,0,p.z,p.yaw),K=paint('steel',0x1c1e20),Z=paint('zinc',0x9ca2a4),w=p.w/2,h=p.h/2,s=p.side??.12,o=p.over??.12,u=p.under??.12,C=paint('canvas',p.cloth??0x1c1e20),y=p.y
+ const {b,low}=k,q=new Face(b,p.x,0,p.z,p.yaw),K=paint('steel',0x1c1e20),Z=paint('zinc',0x9ca2a4),w=p.w/2,h=p.h/2,s=p.side??.12,o=p.over??.12,u=p.under??.12,C=paint('canvas',p.cloth??0x1c1e20),y=p.y,D=p.cloth===undefined||s<.4?.5:1.45
  q.box(K,-w-.05,w+.05,y-h-.05,y+h+.05,-.6,-.02,'')
- if(p.cloth!==undefined){q.box(C,-w-s,-w,y-h-u,y+h+o,-.5,.05,'');q.box(C,w,w+s,y-h-u,y+h+o,-.5,.05,'');q.box(C,-w,w,y+h,y+h+o,-.5,.05,'lr');q.box(p.foot===undefined?C:paint('canvas',p.foot),-w,w,y-h-u,y-h,-.5,.05,'lr')}
- for(const [a,c,v,t,pic] of p.signs??[])k.print.quad(q.at(a,v,.065),q.at(c,v,.065),q.at(c,t,.065),q.at(a,t,.065),pic)
+ if(p.cloth!==undefined){
+  const cloth=(f:Face,m:T.Material,u0:number,u1:number,v0:number,v1:number,out:number)=>laced(f,m,u0,u1,v0,v1,out,{low})
+  cloth(q,C,-w-s,-w,y-h-u,y+h+o,.05);cloth(q,C,w,w+s,y-h-u,y+h+o,.05);cloth(q,C,-w,w,y+h,y+h+o,.05);cloth(q,p.foot===undefined?C:paint('canvas',p.foot),-w,w,y-h-u,y-h,.05)
+  // Round the corner it goes on to the back of the frame. A tube shows along every edge, and the reveal round the picture is black.
+  for(const g of [1,-1]){const f=q.turned(g*(w+s),0,.05-D/2,g*PI/2);cloth(f,C,-D/2,D/2,y-h-u,y+h+o,0);b.pipe(C,[q.at(g*(w+s-.02),y-h-u,.03),q.at(g*(w+s-.02),y+h+o,.03)],.034,low?4:7);q.box(K,g>0?w-.004:-w-.03,g>0?w+.03:-w+.004,y-h,y+h,-.05,.058,'k')}
+  b.pipe(C,[q.at(-w-s,y+h+o-.02,.03),q.at(w+s,y+h+o-.02,.03)],.034,low?4:7);q.box(C,-w-s,w+s,y+h+o-.05,y+h+o,.04-D,.03,'b');q.box(K,-w,w,y+h-.004,y+h+.03,-.05,.058,'k');q.box(K,-w,w,y-h-.03,y-h+.004,-.05,.058,'k')
+  if(!low&&D>1){for(let i=0;i<=6;i++)for(const g of [1,-1]){const v=y-h-u+.12+(2*h+u+o-.24)*i/6;q.box(Z,g*(w+s)-.012,g*(w+s)+.012,v-.02,v+.02,-D+.03,-D+.09,'')}}
+  // The name is dyed in, so it goes with the creases: a strip as wide as the cloth in short lengths.
+  if(p.upright)for(const g of [1,-1]){const c=g*(w+s/2),v0=y-h-u,l=2*h+u+o,n=low?1:28,d=(t:number)=>.068+(low?0:.010*sin(t*l*2*PI/.50+g)+.012*sin(t*9+g*2)*sin(PI*t));for(let i=0;i<n;i++){const a=i/n,e=(i+1)/n;k.print.quad(q.at(c+s/2,v0+l*a,d(a)),q.at(c+s/2,v0+l*e,d(e)),q.at(c-s/2,v0+l*e,d(e+.02)),q.at(c-s/2,v0+l*a,d(a+.02)),p.upright,[a,e])}}}
+ for(const [a,c,v,t,pic] of p.signs??[])k.print.quad(q.at(a,v,.085),q.at(c,v,.085),q.at(c,t,.085),q.at(a,t,.085),pic)
  for(const e of [-w+.4,w-.4]){for(const [a,c] of [[-.56,-.7],[0,-.7],[-.56,-1.4],[0,-1.4]] as const)b.pipe(Z,[q.at(e+a*Math.sign(e),0,c),q.at(e+a*Math.sign(e),y+h+.3,c)],.03,low?4:6)
   for(let v=.2,i=0;v<y+h-.4;v+=low?1.6:.8,i++)b.pipe(Z,[q.at(e-(i%2?0:.56)*Math.sign(e),v,-.7),q.at(e-(i%2?.56:0)*Math.sign(e),v+(low?1.6:.8),-.7)],.014,4)}
- q.box(paint('concrete',0x9b978d),-w-.2,w+.2,0,.6,-2.4,-1.4,'b')
+ // What holds it when the wind comes: blocks of concrete with their lifting eyes, in three layers, and two chains.
+ for(let i=0,n=low?1:max(3,round(2*w/1.3));i<n;i++){const g=(2*w+.4)/n,a=-w-.2+g*i;for(const v of low?[0]:[0,.31]){q.box(paint('concrete',v?0xa39f94:0x9b978d),a+.03,a+g-.03,v,v+(low?.6:.30),-2.4,-1.4,'b')}if(!low)b.pipe(Z,[q.at(a+g/2-.08,.6,-1.9),q.at(a+g/2-.06,.70,-1.9),q.at(a+g/2+.06,.70,-1.9),q.at(a+g/2+.08,.6,-1.9)],.012,4)}
+ if(!low)for(const g of [-1,1])b.pipe(Z,[q.at(g*(w-.3),y+h-.2,-1.4),q.at(g*(w-.1),.62,-2.2)],.014,4)
  const at=q.at(0,y,0);return {x:at[0],y,z:at[2],yaw:p.yaw,w:p.w,h:p.h}
 }
