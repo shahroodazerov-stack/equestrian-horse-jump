@@ -108,7 +108,7 @@ export function yard(s:Stage,q:Signs){
  // Street lamps, each with one arm; for a class under lights every second one carries two floods as well.
  const lit=s.night||s.evening;for(const [x,z,e] of lamps){const y=roadAt(x),g=paint('zinc',0x8f979a),h=14.6;b.pipe(g,[[x,y,z],[x,y+h*.5,z],[x,y+h,z]],.13,low?5:8,.07);b.pipe(g,[[x,y+h,z],[x+e*.5,y+h+.35,z],[x+e*1.7,y+h+.45,z]],.045,low?3:5);b.slab(paint('fibre',0xc5cbcc),x+e*2,y+h+.44,z,.8,.12,.3,'')}
  b.into(root);settle(root,{cell:70})
- masts(s.root,lamps.map(([x,z])=>({x,z,h:12.6,ground:roadAt(x),pole:'none',lamps:{cols:3,rows:1,gap:[.72,.6],size:.56,form:'led'},aim:[0,z*.35],plain:true})),{lit,low,level:s.night?1:.3})
+ masts(s.root,lamps.map(([x,z])=>({x,z,h:roadAt(x)+12.5,ground:roadAt(x),pole:'none',lamps:{cols:3,rows:1,gap:[.72,.6],size:.56,form:'led'},aim:[0,z*.35],plain:true})),{lit,low,level:s.night?1:.3})
  // Riders and grooms along the rail of the road, never two in step.
  for(const [x,z,yaw] of [[-76.5,16.4,1.4],[-76.2,17.3,1.9],[-75.9,-3.2,1.2],[-76.8,-22.4,1.6],[-76.3,-23.3,1.1],[-75.4,-42,1.7],[73.4,-6,-1.4],[73.9,-7.2,-2.2],[73.2,4.4,-1.7],[-20.4,62.4,3.3],[-24.6,62,2.9],[-25.3,62.7,3.4],[29.4,62.9,2.7]] as const)s.guests.push({x,y:x<-30||x>40?roadAt(x):x<-22?.89:0,z,yaw,size:.93+.12*hash(x,z),width:.9+.15*hash(z,x),kind:floor(hash(x,1)*8),shirt:floor(hash(z,1)*3),phase:hash(x,2)*6.28,lean:0,shade:.95,row:0,seated:false})
  return {screen,things:at.map(p=>({x:p.x,z:p.z,r:2.5,h:4.4}))}
