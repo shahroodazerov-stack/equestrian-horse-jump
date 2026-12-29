@@ -282,4 +282,4 @@ function rowing(sc:T.Object3D,low:boolean){
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The garden front, 2,870 metres from the ring, on its terrace over the park.
 const palace=(m:Mark):Mark=>{const x=16,y=23,z=-2812,[X,Y,Z,k]=seen(x,y,z);return {...m,x:X,y:Y,z:Z,s:1,k_:k,murk:1.4}}
-export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal:canal(),greens,lawn:0x7c9444,field:0x8c9449,carve:(x,z,y)=>{const e=Math.min(x-box[0],box[2]-x,z-box[1],box[3]-z);return e<5?y:Math.min(y,rise(x,z)-.5*Math.min(1,(e-5)/9))},mark:m=>m.k==='chateau'?palace(m):m,plants:[...trees().map(p=>({...p,on:rise(p.x,p.z)-.08})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<440:!inner(x,z)&&!gone(x,z)}}
+export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal:canal(),greens,lawn:0x7c9444,field:0x8c9449,carve:(x,z,y)=>{const e=Math.min(x-box[0],box[2]-x,z-box[1],box[3]-z);return e<5?y:Math.min(y,rise(x,z)-.5*Math.min(1,(e-5)/9))},mark:m=>m.k==='chateau'?palace(m):m,plants:[...trees().map(p=>({...p,on:rise(p.x,p.z)+(p.up??0)-.08})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<440:!inner(x,z)&&!gone(x,z)}}

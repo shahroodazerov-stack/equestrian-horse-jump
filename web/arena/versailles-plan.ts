@@ -44,10 +44,10 @@ export function trees(){
    const far=z<-62||abs(x)>112,h=(far?6.9:6.0)+3.1*r(),q=r(),k=r(),n=k<.22?0:k<.70?1:2;list.push({kind:'olive',name:names[n],x,z,h:n===2?.93*h:h,w:h*(n===2?.36+.07*r():.46+.14*r()),yaw:r()*6.283,tint:1.02+.46*r(),dye:n===2?[1.12+.22*q,1.02+.07*q,.62-.12*q]:[1.02+.22*q,1.0+.07*q,.80-.20*q],up:0})}left=s-l}
  }
  // Three shrubs on the lawn before the water, never clipped.
- for(const [x,z,h] of [[-.6,-190,2.2],[2.4,-188,1.3],[10.6,-191,2.4]])list.push({kind:'olive',name:'maple1+',x,z,h,w:h*.62,yaw:x*2,tint:.9,up:0})
+ for(const [x,z,h] of [[-.6,-190,2.2],[2.4,-188,1.3],[10.6,-191,2.4]])list.push({kind:'olive',name:'maple1+',x,z,h:h*1.3,w:h*.86,yaw:x*2,tint:.9,up:-.34*h})
  // Behind the boards of the pool, at both ends of the dam and where the walk meets the way: young shrubs out of the pot, loose and none like the next (photograph 477).
  for(const [x,z,h,k] of [[.6,-119.5,2.6,1],[-22.7,-127,2.0,0],[-21.4,-126,1.4,1],[-18.9,-122,1.0,0],[17.0,-124,1.7,0],[20.6,-129,2.1,1],[18.6,-124.5,1.0,0],[26.8,-126.5,1.6,1],[-3.6,-143.5,1.35,0],[4.8,-143.6,1.4,0],[-5.2,-181,1.9,1],[5.9,-180,2.1,1],[-19.6,-178,.8,0]])
-  list.push({kind:'scrub',name:k?'bush1':'hazel0',x,z,h,w:h*(k?.74:.86),yaw:x*2+z,tint:.95+.2*r(),dye:k?[.86,1.0,.86]:[1.0,1.0,.82],up:0})
+  list.push(k?{kind:'olive',name:'lime1+',x,z,h:h*1.28,w:h*.66,yaw:x*2+z,tint:.9+.2*r(),dye:[.52,.60,.62],up:-.30*h}:{kind:'scrub',name:'hazel0',x,z,h,w:h*.86,yaw:x*2+z,tint:.95+.2*r(),dye:[1.0,1.0,.82],up:0})
  return list
 }
 // ---- what lies behind the survey, 700 to 2,900 metres ahead: the long canal with the basin where its arms cross it, the basin at
