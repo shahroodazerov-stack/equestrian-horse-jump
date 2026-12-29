@@ -17,6 +17,11 @@ const grey=(t:number):P3=>[t,t,t]
 
 // ---------------------------------------------------------------- horses
 // The show village has its own herd, but it is drawn before a place is built.
+// Riders at work: [x, z, half the length and half the width of their track, how it lies, metres a second, where they are on it]. Two who share
+// a track have the same speed, and no two tracks cross, so nobody ever rides through anybody. `onTrack` keeps the people on foot off them.
+export type Round=readonly [x:number,z:number,a:number,b:number,yaw:number,speed:number,phase:number]
+export const riders=(list:readonly Round[],low=false):Pony[]=>list.slice(0,low?1:9).map(([x,z,a,b,yaw,speed,phase],i)=>({x,y:.03,z,yaw:0,coat:lot([i,61,3]),gait:abs(speed)>4?'canter':abs(speed)>2?'trot':'walk',track:{x,z,a,b,yaw,speed,phase}}))
+export const onTrack=(list:readonly Round[],x:number,z:number,free=1.5)=>list.some(([X,Z,a,b,yaw])=>{const c=cos(yaw),s=sin(yaw),q=(v:number)=>Math.sign(v)*abs(v)**.72;for(let i=0;i<90;i++){const u=a*q(cos(i*PI/45)),w=b*q(sin(i*PI/45));if(hypot(X+c*u+s*w-x,Z-s*u+c*w-z)<free)return true}return false})
 export function herd(root:T.Object3D,list:Pony[]){
  if(typeof window==='undefined'||!list.length)return
  loadPonies().then(()=>{if(!root.parent)return
