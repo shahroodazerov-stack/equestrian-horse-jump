@@ -358,15 +358,16 @@ function made(low:boolean){
     {float roof_=smoothstep(.45,.75,abs(inverseTransformDirection(nonPerturbedNormal,viewMatrix).y))*step(.4,directionalLights[0].color.g);float down_=dot(nonPerturbedNormal,directionalLights[0].direction);reflectedLight.directDiffuse*=mix(1.,smoothstep(.03,.30,down_),roof_);reflectedLight.directSpecular*=mix(1.,smoothstep(.10,.55,down_),roof_);}
     float through_=max(0.,-dot(nonPerturbedNormal,directionalLights[0].direction));
     // Not if something stands before what hangs: the cloths of the tables glowed far back under a roof. Looked up a third of a metre nearer to
-    // the sun, so that no cloth lies in its own shadow. A roof is left alone. The low sun grazes it, and the steps of the map were teeth on it.
+    // the sun, so that no cloth lies in its own shadow. A roof is left alone, a steep
+    // peak too: the low sun grazes it, and the steps of the map were teeth on it (Falsterbo, from the lane).
     #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
     vec3 before_=vDirectionalShadowCoord[ 1 ].xyz;before_.z-=.35/${farDeep}.;
-    float hangs_=1.-smoothstep(.25,.5,abs(inverseTransformDirection(nonPerturbedNormal,viewMatrix).y));
+    float hangs_=1.-smoothstep(.08,.20,abs(inverseTransformDirection(nonPerturbedNormal,viewMatrix).y));
     if(through_*hangs_>0.&&directionalLights[ 1 ].color.g<=0.&&all(greaterThan(before_,vec3(0.)))&&all(lessThan(before_,vec3(1.)))){
-     // Four neighbours of the far map, blended: one alone laid the shade of a tree on a white tent in squares (Rotterdam, from the lane).
-     vec2 size_=vec2(textureSize(directionalShadowMap[ 1 ],0)),grid_=before_.xy*size_-.5,own4_=(floor(grid_)+.5)/size_,step_=1./size_,part_=smoothstep(0.,1.,fract(grid_));
-     float near4_=mix(mix(texture2DCompare(directionalShadowMap[ 1 ],own4_,before_.z),texture2DCompare(directionalShadowMap[ 1 ],own4_+vec2(step_.x,0.),before_.z),part_.x),mix(texture2DCompare(directionalShadowMap[ 1 ],own4_+vec2(0.,step_.y),before_.z),texture2DCompare(directionalShadowMap[ 1 ],own4_+step_,before_.z),part_.x),part_.y);
-     through_*=mix(1.,near4_,hangs_);
+     // Nine neighbours of the far map under a soft hill: one alone laid the shade of a tree on a white tent in squares (Rotterdam, from the lane).
+     vec2 size_=vec2(textureSize(directionalShadowMap[ 1 ],0)),grid_=before_.xy*size_,own9_=floor(grid_)+.5,part_=grid_-own9_,w0_=.5*(.5-part_)*(.5-part_),w2_=.5*(.5+part_)*(.5+part_),w1_=1.-w0_-w2_;
+     float near9_=0.;for(int i_=0;i_<3;i_++)for(int j_=0;j_<3;j_++)near9_+=(i_==0?w0_.x:i_==1?w1_.x:w2_.x)*(j_==0?w0_.y:j_==1?w1_.y:w2_.y)*texture2DCompare(directionalShadowMap[ 1 ],(own9_+vec2(float(i_-1),float(j_-1)))/size_,before_.z);
+     through_*=mix(1.,near9_,hangs_);
     }
     #endif
     reflectedLight.directDiffuse+=directionalLights[0].color*through_*diffuseColor.rgb*vec3(.27,.268,.255);
