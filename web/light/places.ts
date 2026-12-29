@@ -127,7 +127,7 @@ export const spots:Record<string,Spot>={
  rotterdam:{plate:13,crowd:1.5,turn:0,sun:[15,56],rig:day(3.6,[1.03,1,.98],2.80,1.16,.0006,{glare:1.9,white:.86,milk:.45,even:.5}),veil:.30,clouds:false,row:'midday',mood:{film:[.65,.85,.030,.86],contrast:1.12,leaf:.12,blue:186,canopy:[1.08,3.9,3.6,.002],gaps:[1.35,1.40],sap:[1.05,1.50,.47],nook:.50,bed:[1.8,1.5,1.12]}},
  // Four in the afternoon in July, wind off the sea: thin high cloud drawn out over pale blue, thickest towards the sun half way down on
  // the right (0018, 0172, 0260). Fat white cumulus stood here, evened out until they had cut edges, and no photograph has them.
- falsterbo:{plate:70,turn:0,sun:[41,37],sand:[.62,.62,.62],rig:day(5.8,[1.045,1,.94],1.19,1.52,.0004,{relief:1,glare:1.4,clear:.6,polar:.35,aureole:.5,even:0,round:1.3,milk:.30,wooded:1}),clouds:false,mood:{most:.90,nook:.16,blue:200,film:[.50,.85,.036,.87],contrast:1.08,open:1.30,fill:.92,sky:.94,canopy:[.62,1.8,1.3,.003],bole:.62,sap:[1.02,1,.95]}},
+ falsterbo:{plate:70,turn:0,sun:[41,37],sand:[.62,.62,.62],rig:day(5.6,[1.045,1,.94],1.66,1.47,.0004,{relief:1,glare:1.4,clear:.6,polar:.35,aureole:.5,even:0,round:1.3,milk:.30,wooded:1}),clouds:false,mood:{most:.90,nook:.16,blue:200,film:[.50,.85,.036,.87],contrast:1.08,open:1.30,fill:.92,sky:.94,canopy:[.62,1.8,1.3,.003],bole:.62,sap:[1.02,1,.95]}},
  // Half past one in March, as in the photographs of its Grand Prix days: small white cumulus to the horizon, a sky that is paler
  // than one remembers, and the sun high in the south over the long roof. It has the clubs full in the face and grazes the gate.
  wellington:{plate:14,turn:-80,sun:[69,55],rig:day(5.9,[1.045,1,.935],1.35,1.46,.0008,{relief:.9,polar:0,milk:.35}),clouds:false,sand:[.70,.632,.625],mood:{most:.90,bed:[1.25,1.1,1.15],nook:.75,film:[.55,.88,.034,.87],contrast:1.08,blue:170,open:1.02}},
@@ -190,7 +190,7 @@ export const evenings:Record<string,Spot>={
  athens:{plate:7,turn:0,glow:[145,9],sun:[-146,38],rig:{dusk:true,sun:1.2,tint:[1,.99,.95],sky:.74,exposure:1.7,haze:.0004,disc:false,polar:0,pale:.3,ember:{at:143,light:.265}},clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.28,cool:.18,sky:.57,nook:.42,canopy:[.52,1.5,.7,.002]}},
  rome:{plate:24,sun:[149,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
  alula:{plate:33,turn:0,sun:[-38,14],pull:2.6,round:[.40,.32,.23],rig:s(5.4,[1.19,1,.79],.95,1.58,.0009,{polar:-.10,aureole:1.5,clear:.35,deep:.5,dew:.8,dust:.8}),clouds:false,row:'late',mood:{blue:188,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.88,canopy:[.8,.8,.5,.002],sap:[.8,.72,.72]}},
- cascais:{plate:25,sun:[116,13],rig:s(5.0,[1.26,1,.62],.90,1.60,.0003,{even:.5}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:164,canopy:[1.3,.50,1.5,.003],sap:[1.08,1,2.0]}},
+ cascais:{plate:25,sun:[116,13],rig:s(5.0,[1.26,1,.62],.90,1.60,.0003,{even:.5}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:190,canopy:[1.3,.50,1.5,.003],sap:[1.08,1,2.0]}},
  // Half past seven at the start of July. The sun stands over the Tete de Chien, behind him on the right: the sand is cream and gold between long
  // shadows, the fronts along the harbour have it full, and the lamps on the masts are already on (photograph 0058, half an hour later).
  monaco:{plate:15,turn:0,sun:[113,15],sand:[.61,.585,.555],rig:s(5.1,[1.21,1,.70],1.55,1.58,.0006,{even:.5,pale:.55,glare:1.2}),clouds:false,row:'late',lamps:true,mood:{open:1.18,sky:1.40,fill:1.0,toe:1.2,cool:.05,blue:205,film:[.50,.85,.036,.87],canopy:[1.3,.6,1.5,.003],sap:[1.06,1,1.5],contrast:1.05}},
@@ -198,7 +198,7 @@ export const evenings:Record<string,Spot>={
  // white peaks towards the sea have it full.
  // In fact it stands 25 degrees farther round, straight behind, where every fence would be flat.
  // The sky is still bright and blue, so the long shadows on the pale sand are blue grey and not black.
- ramatuelle:{plate:52,turn:0,sun:[-150,14],rig:s(5.0,[1.25,1,.62],1.45,1.62,.0002,{even:.7}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:162,canopy:[1.3,.50,1.5,.003],sap:[1.03,1,1.1]}},
+ ramatuelle:{plate:52,turn:0,sun:[-150,14],sand:[.88,.90,.95],rig:s(5.4,[1.21,1,.68],1.55,1.62,.0002,{even:.7,milk:-.5,glare:1.2}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:208,canopy:[1.3,.50,1.5,.003],sap:[1.03,1,1.1]}},
  // Behind the gate over the water, as at half past five in September: the towers of the city have it on the side they turn to
  // the island, and on the other the windows are lit. The camera is set for the horse, not for the city.
  newyork:{plate:52,turn:0,sun:[-150,18],rig:s(5.7,[1.19,1,.73],1.12,1.42,.0003),clouds:false,row:'late',lamps:true,sand:[1.06,.98,.97],mood:{open:1.22,fill:.56,blue:285,bed:[1.25,1.1,1.15],canopy:[1.6,1.1,1.6,.010],sap:[.74,.66,.64]}},

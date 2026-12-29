@@ -50,7 +50,8 @@ const plots:Record<string,Turf>={
  hamburg:   row([.102,.175,.048],[.143,.190,.052],.16,.16,.22,.27,.12,.70),
  stgallen:  row([.100,.198,.057],[.136,.216,.063],.12,.14,.16,.28,.10,.65),
  rotterdam: row([.081,.148,.065],[.123,.170,.077],.10,.17,.30,.24,.10,.55),
- falsterbo: {...row([.172,.238,.062],[.248,.262,.099],.33,.20,.12,.22,.06,.95),calm:.62},
+ // Under a hand of grass the whole spit is blown sand: what a hoof turns up there is grey and light.
+ falsterbo: {...row([.166,.240,.061],[.240,.264,.096],.33,.20,.12,.22,.06,.95),calm:.62,earth:[2.1,2.2,2.35]},
  cascais:   {...row([.112,.168,.050],[.168,.198,.080],.20,.15,.22,.14,.12,.14),calm:.42},
  vejer:     {...row([.091,.143,.024],[.152,.170,.042],.13,.20,.18,.22,.08,.36),calm:.6},
  // Watered every night and cut every morning: a light, yellow green, and the only ring where one counts the stripes from the saddle.

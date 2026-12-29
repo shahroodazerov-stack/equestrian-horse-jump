@@ -71,10 +71,10 @@ function longStand(k:Work,s:Stage){
  const {b,low}=k,f=new Face(b,47.3,0,-6.5,-PI/2),[u0,u1]=longU,G=green(),P=post(),dark=paint('timber',0x2f3a30)
  benches(k,f,{w:50,rows:11,first:1.12,up:.38,full:.97,seed:181,aisles:[-16.6,-8.3,0,8.3,16.6],rail:false,shade:.8})
  // The wall at the back is of upright green boards, with a slit of light under the roof.
- const back=-11*.80-.3;for(let u=u0;u<u1-.1;u+=low?10:2.5)washed(b,grey(.82+.3*lot([round(u*2),4,181])),()=>f.box(G,u,u+(low?10:2.48),0,6.15,back-.08,back,'b'));f.box(dark,u0,u1,6.15,6.24,back-.1,back+.02,'')
- slope(k,f,u0-.8,u1+.8,[1.9,7.55],[back-1.1,6.65],paint('sheet',0x7f978a),paint('sheet',0x93a48c),{rib:.62,edge:paint('timber',0x4a5a4c)})
+ const back=-11*.80-.3;for(let u=u0;u<u1-.1;u+=low?10:2.5)washed(b,grey(.82+.3*lot([round(u*2),4,181])),()=>f.box(G,u,u+(low?10:2.48),0,6.62,back-.08,back,'b'));f.box(dark,u0,u1,6.62,6.71,back-.1,back+.02,'')
+ slope(k,f,u0-.8,u1+.8,[1.9,7.80],[back-1.1,7.15],paint('sheet',0x7f978a),paint('sheet',0x93a48c),{rib:.62,edge:paint('timber',0x4a5a4c)})
  // Posts of green steel every eight metres, a beam between them, brackets that reach for the eaves.
- for(let i=0;i<=6;i++){const u=u0+.15+(u1-u0-.3)*i/6;f.box(P,u-.11,u+.11,0,7.2,-1.15,-.90,'b');f.box(P,u-.10,u+.10,0,6.7,back+.05,back+.27,'b');b.bar(P,f.at(u,7.26,1.7),f.at(u,6.48,back-.8),.14,.26);b.bar(P,f.at(u,5.5,-1.0),f.at(u,6.98,.9),.10,.12)}
+ for(let i=0;i<=6;i++){const u=u0+.15+(u1-u0-.3)*i/6;f.box(P,u-.11,u+.11,0,7.2,-1.15,-.90,'b');f.box(P,u-.10,u+.10,0,7.1,back+.05,back+.27,'b');b.bar(P,f.at(u,7.51,1.7),f.at(u,6.98,back-.8),.14,.26);b.bar(P,f.at(u,5.5,-1.0),f.at(u,6.98,.9),.10,.12)}
  f.box(P,u0,u1,6.05,6.30,-1.12,-.94,'')
  // White boards hang between the posts and say where one is.
  const text=['FALSTERBO','LÅNGA LÄKTAREN','FALSTERBO','HORSE SHOW','LÅNGA LÄKTAREN','FALSTERBO'];for(let i=0;i<6;i++){const a=u0+.35+(u1-u0-.3)*i/6,c=a+(u1-u0-.3)/6-.42;f.box(board(),a,c,6.02,7.05,-.92,-.86,'');sign(k,f,'long stand '+text[i],a+.05,c-.05,6.06,7.01,-.85,(q,w,h)=>{fill(q,w,h,'#efeee8');q.strokeStyle='rgba(60,62,70,.35)';q.lineWidth=2;q.strokeRect(4,4,w-8,h-8);word(q,text[i],w/2,h*.54,h*(text[i].length>10?.82:.94),text[i].length>10?'#23252b':navy)},64)}
@@ -235,9 +235,9 @@ function guests(k:Work,s:Stage){
 // The covered stand beside the gate: grey planks, green posts, an iron roof that rises to the ring and stops over the rail.
 function gateStand(k:Work,s:Stage){
  const {b,low}=k,q=facing(b,[-41.6,45.2],[-42.7,8.4]),f=new Face(b,...q.f.at(q.L/2,0,0),q.yaw),w=q.L/2,P=post(),G=green(),back=-12*.80-.3
- benches(k,f,{w:q.L,rows:12,first:1.12,up:.40,full:.96,seed:204,aisles:[-12.4,-4,4.4,12.6],rail:false,shade:.82});for(let u=-w;u<w-.1;u+=low?9.2:2.3)washed(b,grey(.84+.24*lot([round(u*3),4,204])),()=>f.box(G,u,min(w,u+(low?9.2:2.28)),0,6.5,back-.08,back,'b'))
- slope(k,f,-w-.7,w+.7,[2.2,8.5],[back-2.4,6.95],paint('sheet',0x474d52),paint('sheet',0xa6aaa0),{rib:.7,edge:paint('sheet',0xe8e7e1)})
- for(let i=0;i<=5;i++){const u=-w+.2+(2*w-.4)*i/5;f.box(P,u-.11,u+.11,0,7.6,-2.0,-1.75,'b');f.box(P,u-.10,u+.10,0,7.0,back+.05,back+.25,'b');b.bar(P,f.at(u,8.18,1.9),f.at(u,6.86,back-2),.14,.24);b.bar(P,f.at(u,6.0,-1.9),f.at(u,8.0,.7),.09,.11);if(!low)b.bar(P,f.at(u,6.0,-1.9),f.at(u,7.5,-4.6),.09,.11)}
+ benches(k,f,{w:q.L,rows:12,first:1.12,up:.40,full:.96,seed:204,aisles:[-12.4,-4,4.4,12.6],rail:false,shade:.82});for(let u=-w;u<w-.1;u+=low?9.2:2.3)washed(b,grey(.84+.24*lot([round(u*3),4,204])),()=>f.box(G,u,min(w,u+(low?9.2:2.28)),0,7.1,back-.08,back,'b'))
+ slope(k,f,-w-.7,w+.7,[2.2,8.9],[back-2.4,7.6],paint('sheet',0x474d52),paint('sheet',0xa6aaa0),{rib:.7,edge:paint('sheet',0xe8e7e1)})
+ for(let i=0;i<=5;i++){const u=-w+.2+(2*w-.4)*i/5;f.box(P,u-.11,u+.11,0,8.1,-2.0,-1.75,'b');f.box(P,u-.10,u+.10,0,7.6,back+.05,back+.25,'b');b.bar(P,f.at(u,8.58,1.9),f.at(u,7.50,back-2),.14,.24);b.bar(P,f.at(u,6.0,-1.9),f.at(u,8.4,.7),.09,.11);if(!low)b.bar(P,f.at(u,6.0,-1.9),f.at(u,7.5,-4.6),.09,.11)}
  for(const v of [7.1,7.5])f.box(P,-w,w,v,v+.09,-1.95,-1.80,'');if(!low)for(let i=0;i<9;i++)lamp(s.root,...f.at(-w+2.2+i*4.05,7.0,-4.4),1.2,.05,.12)
 }
 // ---------------------------------------------------------------- the street of the shops

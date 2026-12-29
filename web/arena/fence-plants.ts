@@ -325,7 +325,8 @@ const talls:Record<Tall,(g:G,y:number)=>void>={
  // A weeping fig as every garden centre in Andalusia sells it: three thin stems, a crown a little wider than an arm is long, its small dark leaves
  // hanging down in tiers with gaps between them, and lighter ones at the ends.
  ficus:({k,l,r},y)=>{const m=M('bark',0x9a907d,{wear:.05}),n=k.low?150:l.fine<.4?420:1050,lobe=[r()*6,r()*6,r()*6],H=.98+.14*r();for(let i=0;i<4;i++){const a=i*1.6+r(),q=.10+.05*r();k.rod(m,[.035*cos(a),y-.03,.035*sin(a)],[.05*cos(a+.7),y+.42,.05*sin(a+.7)],.014,.010,k.low?3:5);k.rod(m,[.05*cos(a+.7),y+.42,.05*sin(a+.7)],[q*cos(a+.4),y+.92,q*sin(a+.4)],.010,.005,k.low?3:5)}
-  k.turn(k.low?inside:M('hedge',0x2c4119,{rough:1,wear:0}),[[0,.50],[.05,.55],[.09,.74],[.085,1.0],[.03,1.16],[0,1.18]],0,y,0,{n:k.low?6:9});const wide=k.low?2.0:n<500?1.45:1
+  // No dark body inside it: one sees through a fig, and from across the ring such a body hung there like a bottle.
+  const wide=k.low?2.15:n<500?1.45:1
   // Its crown is a cloud of small leaves with holes in it, lower on one side than on the other, and the longest twigs hang down past the rest.
   for(let i=0;i<n;i++){const v=((i+.5)/n)**.86,a=i*2.39996+.8*r(),deep=r(),low_=.10*sin(a+lobe[0]),R=.345*sqrt(max(.02,1-((v-.44)/.60)**2))*(1+.18*sin(a*2+lobe[0]+4*v)+.19*sin(a*3+lobe[1]-9*v)+.13*sin(a*5+lobe[2]+15*v)),q=R*(1-(i%4?.60:.74)*deep*deep-(i%4?0:.22)),tip=(1-deep)*(1-deep),f=(.78+.62*r())*(.76+.38*v)*(.85+.60*tip),hang=r()<.12&&v<.5?.10+.10*r():0;
    l.twig(i%4?'boxT':'oliveT',q*cos(a),y+.42+low_*(1-v)+H*v-hang,q*sin(a),[cos(a)+(r()-.5)*.8,-.55+1.3*v*v+(r()-.5)*.6,sin(a)+(r()-.5)*.8],(i%4?.21:.26)*wide*(.62+.60*r()),r()*PI,{ao:min(1,.36+.32*v+.42*(1-deep)),sway:.20+.25*v,n:[cos(a)*.8,.35+.5*v,sin(a)*.8],tint:C(f*(.78+.36*tip),f*(.86+.26*tip),f*(.62+.04*tip))})}
@@ -787,7 +788,7 @@ export function thin(l:Flat,most:number):Flat{
  // Of the flowers three times as many stay as of the leaves: they are what one sees from the stand.
  const cut=parts.map(fewer),blooms=parts.map(p=>l.leaf[4*p.v+2]>0),sum=(on:boolean)=>cut.reduce((s,c,i)=>s+(blooms[i]===on?c[1].length/3:0),0),A=sum(true),B=sum(false),t=most/(3*A+B),few=min(1,3*t),rest=min(1,few<1?t:max(0,most-A)/max(1,B)),out:Flat={pos:[],nor:[],uv:[],col:[],leaf:[],idx:[]}
  parts.forEach((p,q)=>{
-  const bloom=blooms[q],keep=bloom?few:rest,grow=min(bloom?1.9:1.55,.10+.90*max(.01,keep)**-.47),chance=sin(q*12.9898+4.1)*43758.5453;if(chance-floor(chance)>=keep)return
+  const bloom=blooms[q],keep=bloom?few:rest,grow=min(bloom?1.9:most<400?2.3:1.65,.10+.90*max(.01,keep)**-.47),chance=sin(q*12.9898+4.1)*43758.5453;if(chance-floor(chance)>=keep)return
   const [who,how]=cut[q],base=out.pos.length/3,c=[0,0,0];for(const w of who)for(let a=0;a<3;a++)c[a]+=l.pos[3*(p.v+w)+a]/who.length
   // A larger leaf sits deeper, so that it does not cover the flowers.
   if(!bloom&&grow>1){const d=1-.11*(grow-1);c[0]*=d;c[1]*=d;c[2]*=d}
@@ -829,7 +830,8 @@ export function grown(site:number,low:boolean,f:Florist=loadsOf(site)[0]):Record
   const rich=low?undefined:make(false,.9),half_=make(true,.45),far=make(true,.12),l=(rich??half_).l
   // The shoots of a spruce are narrow brushes. One in twenty of them is a bare pole with three rungs: from across the ring it is
   // grown again from boughs of one broad piece each.
-  const firs=f.tall==='spruce'&&(role==='tall'||f.pot==='fir'),broad=firs?make(true,.12,true).l:undefined
+  // So is a fig, whose crown of a thousand small leaves went down to sixty that hung in the air.
+  const firs=f.tall==='ficus'&&role==='tall'||f.tall==='spruce'&&(role==='tall'||f.pot==='fir'),broad=firs?make(true,.12,true).l:undefined
   out[role]={leaf:s.tris.map(t=>leafy(t===Infinity?l:broad?thin(t<200?broad:l,t*(t<200?2:1.8)):thin(l,t*((f.tall==='podocarp'?brushes:['tub','terracotta','cube'].includes(f.pot)?inTubs:fuller)[role]??1)))),pot:(rich?[rich,half_,far]:[half_,far]).map((o,i)=>potted(plain(o.k,s.pots[i])))}
  })
  return out

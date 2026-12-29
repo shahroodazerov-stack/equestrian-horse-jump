@@ -74,7 +74,7 @@ export function thujas(root:T.Object3D,list:readonly Thuja[],low:boolean){
    const dx=m[0]*out+tx*way*.6,dy=1-.35*max(0,m[1])+.2*(e(4)-.5),dz=m[2]*out+tz*way*.6
    // Which way its flat side looks: mostly outwards, some edgewise.
    const s=(e(5)-.5)*2.2,k=cos(s),g=sin(s);const ax=tx*k+m[0]*g,ay=m[1]*g*.5,az=tz*k+m[2]*g;
-   const sink=-.30*L-.012,see=sees(a,b)*(.74+.50*e(8))*(e(9)<.05?.7:1)*warm,w=brown(a,b)+(e(9)<.05?.9:0)
+   const sink=-.30*L-.012,see=sees(a,b)*(.74+.50*e(8))*(e(9)<.04?.52:1)*warm,w=brown(a,b)+(e(9)<.04?.42:0)
    loose.add(p[0]+m[0]*sink*.7,p[1]+sink*.6,p[2]+m[2]*sink*.7,[dx,dy,dz],[ax,ay,az],L,W,[m[0]*.8+dx*.15,m[1]*.7+.32,m[2]*.8+dz*.15],e(6),.20*see,(.50+.42*e(10)**2)*see,[1.42*(1+.45*w)*kr,1.40*(1-.20*w)*kg,.20*(1-.1*w)*kb*kb])
   }
  }
