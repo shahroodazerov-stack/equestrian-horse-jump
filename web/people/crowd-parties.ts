@@ -12,6 +12,7 @@ import {attendance} from '../season'
 import {stature} from './crowd-bodies'
 import type {ScanName,Wear} from './crowd-scans'
 import {flagged,mirrored,others} from './crowd-rest'
+import {seatHigh} from './on-grass'
 import {dressedUp,logeCloth,looks,settledAt} from './crowd-loge'
 import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,pale,placeOf,railKit,seatedKit,standingKit,warmth,wool} from './crowd-wardrobe'
 
@@ -158,6 +159,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
     // and only the head follows the horse. Row after row with the chest to the ring is a choir.
     const own=rand(place(p)^31337);if(own()<.34)q.yaw+=(side?-side:own()<.5?1:-1)*(.32+.36*own())
    }
+   if(q.lawn!==undefined)q.y-=q.stand?.45:seatHigh*q.size
    out.push(q)
   })
  })

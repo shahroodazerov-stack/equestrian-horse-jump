@@ -122,7 +122,7 @@ export function begin(m:Making,open:Open,seed:number){
 // glass: clear sheets. rooms: windows with a room behind.
 export type Work={b:Body,glass:T.Object3D,rooms:T.Object3D,print:Print,low:boolean,r:()=>number,open:Open,seats:Seat[],
  // `role`: a guest of the boxes or somebody who waits on them (web/people/crowd-loge.ts). Everybody else is the public.
- person:(x:number,y:number,z:number,sit:boolean,turn?:number,role?:Role|Watcher)=>void,
+ /* lawn: they sit on the ground, which falls so many metres on one before their feet. */person:(x:number,y:number,z:number,sit:boolean,turn?:number,role?:Role|Watcher,lawn?:number)=>void,
  // The cloth of a flag, in the metres of the work. Whoever has nowhere to put it leaves the pole bare.
  fly?:(f:Flown)=>void}
 // `floor` is where one walks in, when the way out is cut down to the ground: then the front wall is open there too. `lined` is a paint on the

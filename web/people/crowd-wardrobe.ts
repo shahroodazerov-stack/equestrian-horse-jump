@@ -91,12 +91,13 @@ Object.assign(dresses,{
 // Hickstead, `foothills` the September evenings of Calgary, `meadow` the families on the bank at St. Gallen.
 Object.assign(dresses,{
  // Aachen from the stand at the gate (0417): pink, salmon and brick red between the white shirts, bare arms, black, and blue only here and there.
- soers:{most:[chalk,blush,ink,white,peach,navy,chalk,petal,powder],some:[red,petal,coral,peony,cream,peach,azure,blush,chalk,coal,rust],rare:[tomato,azalea,royal,orange,bottle,sun],share:[.46,.40,.14],white:.40,calm:.6},
- elbe:{most:[chalk,navy,white,ink,blush,denim,powder,petal],some:[chalk,blush,petal,red,peony,mallow,ink,azure],rare:[red,tomato,bottle,azure,coral,sun],share:[.50,.40,.10],white:.44,calm:.55},
+ soers:{most:[chalk,sky,ink,white,linen,navy,chalk,powder,sand],some:[red,petal,straw,coral,cream,linen,azure,blush,chalk,coal,rust],rare:[tomato,azalea,royal,orange,bottle,sun],share:[.46,.40,.14],white:.40,calm:.6},
+ elbe:{most:[chalk,navy,white,ink,denim,linen,powder,sand],some:[chalk,blush,red,olive,petal,linen,ink,azure,straw],rare:[red,tomato,bottle,azure,coral,sun],share:[.50,.40,.10],white:.44,calm:.55},
  ballsbridge:{most:[ink,navy,chalk,coal,denim,navy,azure,grey],some:[chalk,petal,sky,peony,powder,red,royal,steel,olive],rare:[red,azalea,orange,teal,royal,sun],share:[.53,.39,.08],white:.22,calm:.6},
- sussex:{most:[chalk,azure,powder,chalk,sky,white,blush,denim],some:[chalk,petal,sky,mallow,linen,navy,coral,peony,azure],rare:[peony,red,azalea,royal,aqua,tomato],share:[.48,.42,.10],white:.44,calm:.8},
+ sussex:{most:[chalk,azure,powder,chalk,sky,white,navy,denim],some:[chalk,petal,sky,mallow,linen,navy,coral,olive,azure],rare:[peony,red,azalea,royal,aqua,tomato],share:[.48,.42,.10],white:.44,calm:.8},
  foothills:{most:[denim,chalk,navy,ink,azure,grey,sky,white],some:[chalk,petal,powder,red,peony,royal,azure,coal],rare:[red,azalea,sun,rust,teal,red],share:[.52,.38,.10],white:.27,calm:.8},
- meadow:{most:[blush,navy,peach,petal,chalk,powder,blush,linen],some:[chalk,red,peach,petal,coral,denim,peony,royal,olive,rust],rare:[tomato,orange,azalea,sun,bottle,aqua],share:[.52,.38,.10],white:.32,calm:.8}
+ // Counted on the bank in photographs 0001, 0035, 0048 and 0057: white and undyed cloth on two of five, navy or black on one of four, few in blue. Rose is the skin.
+ meadow:{most:[chalk,navy,linen,sand,chalk,ink,cream,denim],some:[linen,straw,red,sand,peach,olive,coal,petal,camel,powder,rust],rare:[tomato,orange,azalea,sun,bottle,aqua],share:[.52,.38,.10],white:.32,calm:.8}
 } satisfies Record<string,Dress>)
 // Where the whole country wears one colour, the few who stand out have chosen that one.
 Object.assign(dresses,{

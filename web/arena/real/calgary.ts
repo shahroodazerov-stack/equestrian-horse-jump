@@ -234,13 +234,13 @@ function slope(s:Stage){
  const {k,end}=works(s,71,[256,256]),{b,low,r}=k,tints=[0x3a4d63,0x74423c,0x4c6049,0xa3976e,0x57505f,0xb5b0a0,0x35484b,0x8f6547,0x737c80]
  const taken:[number,number][]=[];for(let i=0,n=low?46:150;i<n;i++){
   const x=X0+1.4+(X1-X0-2.6)*((i*.755)%1)+.4*(r()-.5),z=Z0+3+(Z1-Z0-6)*((i*.5698)%1)+.6*(r()-.5);if(abs(z+50)<2.4||abs(z+38)<6&&x<58.6)continue;const v=H(x,z),e=H(x+.9,z),a=-PI/2+(r()-.5)*.5,w=.62+.2*r(),l=.8+.2*r(),tilt=(e-v)/.9;taken.push([x,z])
-  if(r()<.7){const q=(u:number,d:number):P3=>{const X=x+u*cos(a)+d*sin(a),Z=z-u*sin(a)+d*cos(a);return [X,v+(X-x)*tilt+.022,Z]};b.quad(paint('canvas',tints[floor(r()*tints.length)]),q(-w,l),q(w,l),q(w,-l),q(-w,-l));for(let j=0,m=1+floor(r()*2.6);j<m;j++){const u=(j-(m-1)/2)*.62,p=q(u,-.1);k.person(p[0],p[1]-.40,p[2],true,a+(r()-.5)*.6)}if(r()<.3){const p=q(w*.7,-l*.6);b.slab(paint('fibre',[0x3c5878,0x8f3f39,0xd6d5cc,0x6b6f6c][floor(r()*4)]),p[0],p[1]+.18,p[2],.44,.30,.30)}}
+  if(r()<.7){const q=(u:number,d:number):P3=>{const X=x+u*cos(a)+d*sin(a),Z=z-u*sin(a)+d*cos(a);return [X,v+(X-x)*tilt+.022,Z]};b.quad(paint('canvas',tints[floor(r()*tints.length)]),q(-w,l),q(w,l),q(w,-l),q(-w,-l));for(let j=0,m=1+floor(r()*2.6);j<m;j++){const u=(j-(m-1)/2)*.62,p=q(u,-.1);k.person(p[0],p[1]-.01,p[2],true,a+(r()-.5)*.6,undefined,max(0,tilt))}if(r()<.3){const p=q(w*.7,-l*.6);b.slab(paint('fibre',[0x3c5878,0x8f3f39,0xd6d5cc,0x6b6f6c][floor(r()*4)]),p[0],p[1]+.18,p[2],.44,.30,.30)}}
   else{const m=paint('canvas',tints[floor(r()*tints.length)]),q=(u:number,h:number,d:number):P3=>[x+u*cos(a)+d*sin(a),v+h,z-u*sin(a)+d*cos(a)];b.leaf(m,q(-.27,.30,.24),q(.27,.30,.24),q(.27,.28,-.2),q(-.27,.28,-.2));b.leaf(m,q(-.27,.28,-.2),q(.27,.28,-.2),q(.27,.85,-.34),q(-.27,.85,-.34));for(const u of [-.27,.27])b.pipe(P.zinc(),[q(u,0,.24),q(u,.5,-.24)],.012,4);k.person(x,v-.15,z,true,a)}}
  // On the Sunday of the Masters nobody finds a rug's width of grass here: they sit knee to back from the boards to the walk,
  // in rows that nobody drew, a little thinner towards the top.
  for(let j=0,m=low?6:12;j<m;j++)for(let z=Z0+2.2+r()*.5;z<Z1-2;z+=(low?1.7:.60)+.22*r()){
   const x=X0+1.05+(X1-X0-2.3)*(j+.5)/m+.34*sin(z*.31+j*2.3)+.3*(r()-.5);if(r()>.90-.16*j/m-.10*max(0,sin(z*.23+j*.4))||abs(z+50)<1.9||abs(z+38)<5.9&&x<58.4||taken.some(([X,Z])=>abs(X-x)<.75&&abs(Z-z)<.8))continue
-  k.person(x,H(x,z)-.40,z,true,-PI/2+(r()-.5)*.7)}
+  k.person(x,H(x,z)-.01,z,true,-PI/2+(r()-.5)*.7,undefined,max(0,H(x+.5,z)-H(x-.5,z)))}
  // The path with its two flights, and a deck for the cameras half way up.
  {const m=paint('concrete',0xb3aea2);for(let i=0;i<12;i++){const x=X0+.3+i*(X1-X0-.5)/12,v=.3+(walk-.3)*(i+1)/12;b.slab(m,x+.45,v/2-.2,-50,(X1-X0)/12+.02,v+.4,2.6,'b')}for(const e of [-1.35,1.35])b.pipe(paint('steel',0x1a1f1e),[[X0+.3,.95,-50+e],[X1-.3,walk+.95,-50+e]],.026,6)}
  deck(k,new Face(b,56.3,0,-38,-PI/2),{u0:-5.2,u1:5.2,o0:-1.7,o1:1.7,h:1.55,wall:0x8a7b62,rail:'flbr',railColour:0x2b2a26});for(let i=0;i<4;i++)k.person(56.3-.4*(i%2),1.55,-41.5+i*2.4,false,-PI/2);for(const z of [-40.6,-36]){b.pipe(P.dark(),[[55.5,1.55,z],[55.5,2.7,z]],.05,6);b.slab(P.dark(),55.4,2.85,z,.75,.34,.3)}

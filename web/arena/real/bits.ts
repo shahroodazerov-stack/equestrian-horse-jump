@@ -29,6 +29,14 @@ export function rooms(k:Work,f:Face,u0:number,u1:number,v:number,h:number,o:numb
 // open: how much sky one sees where it stands. Under the roof of a stand a white cloth without it was the lightest thing in the ring.
 export const table=(s:Stage,at:readonly At[],top=0xeceae2,open?:(x:number,y:number,z:number)=>number)=>stamp(s,'Tables',b=>{b.turn(paint('canvas',top),0,0,[[.60,.18],[.62,.72],[.62,.75],[0,.75]],s.low?8:14);b.turn(paint('steel',0x5a5f60),0,0,[[.26,0],[.26,.03],[.04,.05],[.04,.7]],s.low?6:10)},at,{cast:false,open})
 export const chair=(s:Stage,at:readonly At[],c=0xe9e8e2,open?:(x:number,y:number,z:number)=>number)=>stamp(s,'Chairs',b=>{const m=paint('fibre',c);b.slab(m,0,.45,0,.42,.04,.42,'');b.slab(m,0,.70,-.20,.42,.40,.03,'');for(const u of [-.18,.18])for(const o of [-.18,.18])b.slab(m,u,.22,o,.03,.45,.03,'tb')},at,{cast:false,open})
+// What people bring along to sit on a meadow: a seat of cloth that hangs in a frame of thin tubes, crossed on all four sides, with straps for the arms.
+export const campChairs=(s:Stage,at:readonly At[],open?:(x:number,y:number,z:number)=>number)=>stamp(s,'Camp chairs',b=>{
+ const m=paint('canvas',0xf2f2f0),t=paint('steel',0x6c6e70),w=.27,k=s.low?3:5,q=(x:number,y:number,z:number):P3=>[x,y,z]
+ for(const [a,c] of [[[-w,0,.24],[w,.40,.22]],[[w,0,.24],[-w,.40,.22]],[[-w,0,-.24],[w,.42,-.22]],[[w,0,-.24],[-w,.42,-.22]],[[-w,0,.24],[-w,.42,-.22]],[[-w,0,-.24],[-w,.60,.24]],[[w,0,.24],[w,.42,-.22]],[[w,0,-.24],[w,.60,.24]]] as const)b.pipe(t,[q(a[0],a[1],a[2]),q(c[0],c[1],c[2])],.0085,k)
+ for(const e of [-1,1]){b.pipe(t,[[e*w,.30,-.24],[e*w,.90,-.33]],.0095,k);b.leaf(m,[e*(w-.035),.605,.25],[e*(w+.035),.605,.25],[e*(w+.035),.63,-.28],[e*(w-.035),.63,-.28])}
+ // The seat sags under whoever has sat in it all day, the back between its two poles.
+ const seat=(u:number,v:number):P3=>[u*w,.405-.045*(1-u*u)*(1-v*v)+.012*v,.23*v],rest=(u:number,v:number):P3=>[u*w,.40+.49*v,-.245-.085*v-.05*(1-u*u)*(1-.5*v)],n=s.low?1:4
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=-1+2*i/n,c=a+2/n,d=-1+2*j/n,e=d+2/n;b.leaf(m,seat(a,e),seat(c,e),seat(c,d),seat(a,d));b.leaf(m,rest(a,j/n),rest(c,j/n),rest(c,(j+1)/n),rest(a,(j+1)/n))}},at,{open,cast:false})
 export const parasol=(s:Stage,at:readonly At[],r=1.35,n=8)=>stamp(s,'Parasols',b=>{const c=paint('canvas',0xffffff);b.pipe(paint('timber',0xcbb58a),[[0,0,0],[0,2.62,0]],.022,6);for(let i=0;i<n;i++){const a=i*2*PI/n,e=(i+1)*2*PI/n,p=(w:number,y:number,q=r):P3=>[q*sin(w),y,q*cos(w)];b.leaf(c,p(a,2.08),p(e,2.08),[0,2.6,0],[0,2.6,0]);b.leaf(c,p(a,1.94),p(e,1.94),p(e,2.08),p(a,2.08))}},at)
 // Letters in the seats: twelve rows of eight places, laid over a block of stand. u runs along it, v up, both from 0 to 1.
 const glyphs:Record<string,string>={
