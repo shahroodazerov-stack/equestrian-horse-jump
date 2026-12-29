@@ -162,7 +162,7 @@ export function yard(s:Stage,q:Signs){
  b.turn(paint('fibre',0x2f5a3c),41.5,-61.1,[[.27,0],[.31,.9],[.33,.92],[.3,.98],[0,1.02]],low?7:12);b.turn(paint('fibre',0x3b3f42),42.4,-61.3,[[.27,0],[.31,.9],[.33,.92],[.3,.98],[0,1.02]],low?7:12)
  {const m=paint('steel',0x2b6a8c),x=-46.7,z=-31;for(const e of [-1,1])b.pipe(m,[[x,.55,z+e*.34],[x,.55,z+e*.3]],.5,low?8:14,.5,true);b.pipe(paint('fibre',0x2f7a4f),[[x,.55,z-.3],[x,.55,z+.3]],.38,low?7:12,.38);b.bar(m,[x-.3,.06,z],[x+.3,.06,z],.9,.08)}
  // Cloths on the wall of the stand, tied at their corners, and tables with a parasol on the path below them.
- for(const [z,w,k] of [[-49,5.2,'navy'],[-36,6.4,'purple'],[-27.6,5,'teal'],[-6,6.4,'purple'],[3.4,5.2,'navy'],[12.6,5,'wine'],[26,5.2,'oil'],[36.4,6.4,'purple'],[50.2,5.2,'navy']] as const){const g=(u:number):P3=>{const a=Math.asin((z+u+9.2)/274.5);return [-217+274.44*cos(a),.62+.03*hash(z,u),-9.2+274.44*sin(a)]};q.one(g(-w/2),g(w/2),w*.17,k)}
+ for(const [z,w,k] of [[-49,5.2,'navy'],[-36,6.4,'purple'],[-27.6,5,'teal'],[26,5.2,'oil'],[36.4,6.4,'purple'],[50.2,5.2,'navy']] as const){const g=(u:number):P3=>{const a=Math.asin((z+u+9.2)/274.5);return [-217+274.44*cos(a),.62+.03*hash(z,u),-9.2+274.44*sin(a)]};q.one(g(-w/2),g(w/2),w*.17,k)}
  for(const [z,r,k] of [[-18.6,272.1,0],[-15.4,271.6,1],[9.8,272,2],[29,271.9,0],[41.6,272.3,1],[44.8,271.7,2]] as const){const a=Math.asin((z+9.2)/r);table(b,-217+r*cos(a),-9.2+r*sin(a),k,low)}
  second(b,low);hall(b,low)
  // Where the horses wait on the way from the stables: a sheet roof on steel tubes, low, with a row of water tubs under it.
