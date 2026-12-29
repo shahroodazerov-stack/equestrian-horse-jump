@@ -5,8 +5,9 @@ import * as T from 'three'
 import type {Body,P3} from './body'
 import {Face,membrane} from './joinery'
 import {petals} from './labaule-boxes'
-import type {Cloths} from './rotterdam-cloth'
-import {C,D,south,southYaw,west,westYaw} from './rotterdam-plan'
+import {tall,type Cloths} from './rotterdam-cloth'
+import type {Flown} from './real/flag-cloth'
+import {birches,C,D,south,southYaw,west,westYaw} from './rotterdam-plan'
 import {frame,open,pagoda,parasol} from './real/tent'
 import {black,galv} from './real/tiers'
 import {stamp,type At} from './real/works'
@@ -58,22 +59,20 @@ function*lodge(k:Kit,cloth:Cloths,room:Room,f:Face,u0:number,n:number,bay:number
  for(let i=0;i<n;i++){if(o.blank?.includes(i))continue;const a=u0+bay*i;for(const [v,rows] of [[U,[-2.0,-4.7]],[.12,[-1.7,-4.4]]] as const)for(const q of rows)for(const s of [.27,.73]){if(low&&q<-3)continue;const u=a+bay*s+.3*(r()-.5),w=q+.3*(r()-.5),p=f.at(u,v,w);room.tables.push([p[0],v,p[2],0,1]);for(let e=0;e<4;e++){const x=e*PI/2+.5+.5*r(),du=.86*sin(x),dq=.86*cos(x);if(!low||e%2)room.chairs.push([...f.at(u+du,v,w+dq),f.yaw+x+PI+.2*(r()-.5)]);if(r()<o.full*(q<-3?.26:.44))person(u+du,v,w+dq,true,x+PI)}}
   const g=low?5:15;for(let j=0;j<g;j++)if(r()<o.full)person(a+.45+(bay-.9)*(j+.2+.6*r())/g,U,-.42-(r()<.68?.25*r():.4+.9*r()),false);for(let j=0;j<(low?1:4);j++)if(r()<o.full)person(a+.5+(bay-1)*r(),.12,-.5-1.0*r(),false)}
 }
-// A young birch in a square black tub: a white stem, thin as a wrist, and leaves that never keep still.
-export function birch(k:Kit,x:number,z:number,h:number,y=0){
- const {b,l,r,low}=k,m=paint('timber',0xcfcac0),lean=.16*(r()-.5),turn=.16*(r()-.5),P=(s:number):P3=>[x+lean*h*s*s*.6,y+.5+h*s,z+turn*h*s*s*.6];b.slab(paint('fibre',0x26282a),x,y+.27,z,.62,.54,.62,'b');b.quad(paint('render',0x3a2e22),[x-.3,y+.5,z+.3],[x+.3,y+.5,z+.3],[x+.3,y+.5,z-.3],[x-.3,y+.5,z-.3])
- b.pipe(m,[P(0),P(.3),P(.62),P(1)],.034,low?3:6,.012);const n=low?18:120;for(let i=0;i<n;i++){const s=.30+.70*(i/n),q=P(s),a=i*2.4+r(),R=(.62*(1-s)+.16)*(.5+.8*r()),e:P3=[q[0]+R*cos(a),q[1]+.12+.28*R*r(),q[2]+R*sin(a)];if(!low&&i%4===0)b.pipe(m,[q,e],.010,3);l.card(i%2?'birchT':'birchS',e[0],e[1]-.1,e[2],low?.60:.27,low?.60:.27,{yaw:6.3*r(),pitch:.7*(r()-.5),sway:.5,ao:.8+.3*r()})}
-}
+// The square black tubs of the young birches; the trees in them come with all the others (trees() in the plan).
+export function birchTub({b}:Kit,x:number,z:number){b.slab(paint('fibre',0x26282a),x,.27,z,.62,.54,.62,'b');b.quad(paint('render',0x3a2e22),[x-.3,.5,z+.3],[x+.3,.5,z+.3],[x+.3,.5,z-.3],[x-.3,.5,z-.3])}
 // Leaves that hang over the edge of a dark tub, for the terraces: grasses, hostas, or petunias in violet.
 export function tub(k:Kit,x:number,y:number,z:number,w:number,what:'grass'|'violet'|'box'|'pink'|'white',size=.46){
  const {b,l,r,low}=k;b.slab(paint('fibre',0x25282a),x,y+size*.42,z,w,size*.84,size,'b');const Y=y+size*.84;if(what==='grass'){for(let i=0,n=max(1,round(w/.42));i<n;i++)l.tuft('sedge',x-w/2+w*(i+.5)/n,Y-.05,z,.70,.66+.2*r(),low?2:7)}
  else if(what==='box')l.dome('box',[x,Y+.10,z],[w*.55,.34,size*.6],low?5:16,.20,{from:-.3,shade:.45});else{const t=what==='violet'?[plum,aubergine,plum]:what==='pink'?[petals.deep,petals.pink,petals.deep]:[petals.white,petals.white,petals.violet];l.dome('geranium',[x,Y-.02,z],[w*.55,.2,size*.62],low?3:7,.22,{from:-.3,shade:.4});l.dome('petunias',[x,Y+.02,z],[w*.6,.26,size*.72],low?4:round(14+22*w),.15,{from:-.4,bloom:true,tints:t,shade:.65})}
 }
 export function*tents(k:Kit,cloth:Cloths,stage:Stage,low:boolean){
+ const fly=(f:Flown)=>{stage.flown.push(f)}
  const {b,r,l,person}=k,look={low,r},room:Room={chairs:[],tables:[]},F=new Face(b,C[0],0,C[1],southYaw),dark={...look,c:ANTHRACITE}
  // ---- the south side
  yield*lodge(k,cloth,room,F.turned(0,0,-4.2,0),1.7,14,5,15,{upper:3.7,eave:6.5,rise:2.35,ink:'band',shift:.3,full:.86});yield
  for(let i=0;i<14;i++){const u=1.7+5*(i+.5)+.5*(r()-.5),p=south(u,-2.75+.3*(r()-.5));parasol(b,p[0],0,p[1],{...dark,size:1.95,h:2.72,shut:i===9});const q=F.at(u,0,-2.75);room.tables.push([q[0],0,q[2]]);for(let e=0;e<4;e++){const a=e*PI/2+.8*r(),s=F.at(u+.85*sin(a),0,-2.75+.85*cos(a));room.chairs.push([s[0],0,s[2],southYaw+a+PI]);if(r()<.5)person(s[0],0,s[2],true,southYaw+a+PI)}}
- for(let i=0;i<=14;i++)if(i%2===1||r()<.3){const [x,z]=south(1.9+5*i+.5*(r()-.5),-2.2-.4*r());birch(k,x,z,3.3+1.2*r())}
+ for(const [x,z] of birches)birchTub(k,x,z)
  for(let i=0;i<(low?22:96);i++){const [x,z]=south(2.5+69*r(),-1.05-.8*r()*r());person(x,0,z,false,southYaw+.7*(r()-.5))}
  // Violet petunias in long troughs stand along the back of the boards.
  for(let u=3;u<90;u+=2.6+1.8*r())if(r()<(low?.35:.62)){const f=F.turned(u,0,-.55,0),p=f.at(0,0,0);b.slab(paint('fibre',0x25282a),p[0],.62,p[2],.95,.26,.36,'b');l.dome('geranium',[p[0],.74,p[2]],[.62,.16,.34],low?3:7,.2,{from:-.3,shade:.4});l.dome('petunias',[p[0],.78,p[2]],[.66,.22,.36],low?3:10,.18,{from:-.4,bloom:true,tints:[plum,aubergine,plum],shade:.65})}
@@ -83,7 +82,7 @@ export function*tents(k:Kit,cloth:Cloths,stage:Stage,low:boolean){
   b.quad(paint('render',0x35383a),f.at(-n*w/2,0,-4.2),f.at(n*w/2,0,-4.2),f.at(n*w/2,2.9,-4.2),f.at(-n*w/2,2.9,-4.2));for(let i=0;i<=n;i++)for(const s of [-1,1])if(i+(s-1)/2>=0&&i+(s-1)/2<n)drape(f,-n*w/2+w*i,s,.03,2.7,4.45,.7,r,low);for(let i=0;i<n;i++){const u=-n*w/2+w*(i+.5),p=f.at(u,0,6.1);if(i!==2)parasol(b,p[0],0,p[2],{...dark,size:1.85,h:2.65});for(const q of [6.1,2.4]){const e=f.at(u,0,q);room.tables.push([e[0],0,e[2]]);for(let j=0;j<4;j++){const x=j*PI/2+.8*r(),s=f.at(u+.86*sin(x),0,q+.86*cos(x));room.chairs.push([s[0],0,s[2],southYaw+x+PI]);if(r()<.55)person(s[0],0,s[2],true,southYaw+x+PI)}}}
   for(let i=0;i<(low?6:26);i++){const p=f.at(-9+18*r(),0,7.3+1.0*r());person(p[0],0,p[2],false,southYaw+.7*(r()-.5))}}
  // Flags of the show and of the firms on their own poles, along the outer lane of the tent.
- {let i=0;for(const u of [3,14.2,24.6,34,44.5,55.2,65.8,74.8,83.6])hangs(b,cloth,...south(u,-1.55),6.9+.3*r(),southYaw+.5+.5*r(),['flagN','flagG','flagO','flagN','flagW','flagD','flagG','flagN','flagO'][i++],low)}
+ {let i=0;for(const u of [3,14.2,24.6,34,44.5,55.2,65.8,74.8,83.6])hangs(b,fly,...south(u,-1.55),6.9+.3*r(),['flagN','flagG','flagO','flagN','flagW','flagD','flagG','flagN','flagO'][i++],low)}
  yield
  // ---- the east side: the tent of the town's athletes stands back behind a hedge and a terrace of black boards
  {
@@ -94,19 +93,18 @@ export function*tents(k:Kit,cloth:Cloths,stage:Stage,low:boolean){
   for(let i=0;i<3;i++)g.turned(-1.9-3.0*i,0,-1.2+.4*i,.05*i).box(cloth_(),-1.45,1.45,0,2.6,0,.05,'b')
  }
  yield
- yield*westSide(k,cloth,room,low);yield
+ yield*westSide(k,cloth,room,low,fly);yield
  stamp(stage,'Tables of the guests',q=>{q.turn(paint('canvas',0xf0eee8),0,0,[[.58,.10],[.55,.73],[.55,.76],[0,.76]],low?7:12)},room.tables,{cast:false})
  stamp(stage,'Chairs of the guests',q=>{const m=paint('fibre',0xe9e8e4),s=paint('steel',0x9ea4a6);q.slab(m,0,.45,.01,.43,.035,.42,'');q.slab(m,0,.69,-.205,.42,.40,.03,'');for(const u of [-.18,.18])for(const e of [-.17,.17])q.bar(s,[u*1.12,0,e*1.15],[u,.44,e],.022,.022,false)},room.chairs,{cast:false})
 }
-// A flag that hangs along its pole from an arm, a little twisted by the wind.
-export function hangs(b:Body,cloth:Cloths,x:number,z:number,h:number,yaw:number,what:string,low:boolean){
- b.pipe(paint('fibre',0xe9eae8),[[x,0,z],[x+.05,h,z]],.042,low?4:7,.028);const f=new Face(b,x,0,z,yaw),w=.95,L=3.1,n=low?1:3,P=(u:number,s:number):P3=>f.at(.07+w*u,h-.12-L*(1-s),.13*sin(3.1*(1-s)+.6)*u*(1.2-s)+.05*sin(6*s)*u);b.pipe(paint('fibre',0xe9eae8),[f.at(0,h-.08,0),f.at(.07+w,h-.08,0)],.016,3)
- // The print follows the folds, on both sides of the cloth: a flat picture before a bent flag would sink into it.
- for(let j=0;j<n;j++){const s=j/n,t=(j+1)/n;for(const [p,q,e] of [[0,1,.006],[1,0,-.006]] as const){const o=f.way(0,0,e),R=(u:number,v:number):P3=>{const w=P(u,v);return [w[0]+o[0],w[1],w[2]+o[2]]};cloth.slice(R(p,s),R(q,s),R(q,t),R(p,t),what,0,1,s,t)}}
+// A tall flag at its pole, the upper edge on an arm. They all stand to the side the wind blows, none quite like the next.
+export function hangs(b:Body,fly:(f:Flown)=>void,x:number,z:number,h:number,what:string,low:boolean){
+ const w=.95,dir=1.0+.35*sin(x*1.7+z*.9),m=paint('fibre',0xe9eae8),c=cos(dir),s=sin(dir);b.pipe(m,[[x,0,z],[x+.05,h,z]],.042,low?4:7,.028);b.pipe(m,[[x+.05,h-.08,z],[x+.05+c*(w+.05),h-.06,z+s*(w+.05)]],.014,3)
+ fly({at:[x+.05+c*.05,h-.10,z+s*.05],w,h:3.1,team:what,dir,force:.80,art:tall(what)})
 }
 export const screenAt={u:32.2,o:-6.2,y:5.05,w:7.3,h:4.05} as const
 // The west side, from the corner by the veranda to the gate: traders, the screen, the stand without a roof, more white cloth.
-function*westSide(k:Kit,cloth:Cloths,room:Room,low:boolean){
+function*westSide(k:Kit,cloth:Cloths,room:Room,low:boolean,fly:(f:Flown)=>void){
  const {b,r,person}=k,look={low,r},F=new Face(b,D[0],0,D[1],westYaw),put=(u:number,o:number):P3=>F.at(u,0,o)
  // Five pagodas of five metres that share their posts, the counters open to the lane.
  for(let i=0;i<5;i++){const p=put(4.6+5.05*i,-9.4-.15*r());pagoda(b,p[0],0,p[2],westYaw+.01*(r()-.5),5,{...look,h:2.5,peak:.66,walls:i%2?'kr':'kl',curtains:true});const f=F.turned(4.6+5.05*i,0,-9.4,0);f.box(paint('timber',[0x3a3f44,0x8a6a48,0xe6e4de,0x3a3f44,0x7a2830][i]),-1.8,1.7,0,1.05,.9,1.4,'b');b.quad(paint('render',0x4b4c4d),f.at(-2.4,0,-2.3),f.at(2.4,0,-2.3),f.at(2.4,2.3,-2.3),f.at(-2.4,2.3,-2.3));for(let j=0;j<(low?1:4);j++){const q=f.at(-1.9+3.8*r(),0,r()<.4?.3:2.2+1.6*r());person(q[0],0,q[2],false,westYaw+(r()<.5?PI:0)+r()-.5)}
@@ -127,7 +125,7 @@ function*westSide(k:Kit,cloth:Cloths,room:Room,low:boolean){
  // The corner before the gate: two small tents of the stewards, a hut for the camera on a scaffold, chairs left over.
  {const p=put(54.6,-8.6);pagoda(b,p[0],0,p[2],westYaw+.3,4,{...look,h:2.4,walls:'kl'});const q=put(1.2,-3.6),g=new Face(b,q[0],0,q[2],westYaw+.5),t=galv();for(const s of [-1,1])for(const e of [-1,1])b.pipe(t,[g.at(s*1.0,0,e*1.0),g.at(s*1.0,3.4,e*1.0)],.026,low?3:5);g.box(paint('timber',0x9b8a70),-1.05,1.05,2.3,2.36,-1.05,1.05,'');for(const v of [2.85,3.38])for(const e of [-1,1]){b.bar(t,g.at(-1,v,e),g.at(1,v,e),.03,.03,false);b.bar(t,g.at(e,v,-1),g.at(e,v,1),.03,.03,false)}
   const c=g.at(-.3,2.36,-.2);person(c[0],c[1],c[2],false,westYaw+.5);b.pipe(black(),[g.at(.1,2.36,.35),g.at(.1,3.75,.35)],.045,5);g.box(black(),-.05,.28,3.72,4.06,-.15,.75,'')}
- {let i=0;for(const [u,o] of [[2.4,-2.6],[11.5,-5.2],[20,-3.0],[27.0,-3.6],[37.0,-2.3],[44.6,-8.6],[52.9,-2.5]] as const){const p=put(u,o);hangs(b,cloth,p[0],p[2],6.7+.4*r(),westYaw+.4+.6*r(),['flagN','flagD','flagG','flagO','flagW','flagN','flagG'][i++],low)}}
+ {let i=0;for(const [u,o] of [[2.4,-2.6],[11.5,-5.2],[20,-3.0],[27.0,-3.6],[37.0,-2.3],[44.6,-8.6],[52.9,-2.5]] as const){const p=put(u,o);hangs(b,fly,p[0],p[2],6.7+.4*r(),['flagN','flagD','flagG','flagO','flagW','flagN','flagG'][i++],low)}}
  // Who has not found a seat stands along the lane.
  for(let i=0;i<(low?16:74);i++){const p=put(1.5+34*r(),-1.3-1.6*r()*r());person(p[0],0,p[2],false,westYaw+.8*(r()-.5))}
  for(let i=0;i<(low?6:22);i++){const p=put(4+50*r(),-3.6-3*r());person(p[0],0,p[2],false,westYaw+6.3*r())}

@@ -9,7 +9,7 @@ import {pins,plate,print,type Forms,type Wing} from './real/forms'
 
 const {PI,sin,cos,min,max,hypot}=Math
 type P3=[number,number,number]
-const chalk=0xf3f1ec,ink=0x213562,pale=painted(chalk,{wear:.34}),navy=painted(ink,{wear:.2,rough:.38}),alloy=M('iron',0xaab0b8,{rough:.26,metal:.85,wear:.12}),black=painted(0x15171a,{wear:.24,rough:.46}),leafy=M('hedge',0x3b5a22,{rough:.9,wear:0}),brass=gilt({rough:.36})
+const chalk=0xf3f1ec,ink=0x213562,pale=painted(chalk,{wear:.34}),navy=painted(ink,{wear:.2,rough:.38}),alloy=M('iron',0xaab0b8,{rough:.26,metal:.85,wear:.12}),black=painted(0x15171a,{wear:.08,rough:.46}),leafy=M('hedge',0x3b5a22,{rough:.9,wear:0}),brass=gilt({rough:.36})
 const coal_=painted(0x22252a,{wear:.16,rough:.34})
 export const cups=(o:Wing,c:number,H=o.H)=>{const {k,side,w,z,site}=o;k.box(painted(c,{wear:.25}),side*(w+.012),H/2,z,.05,H,.07,{b:.003});for(const b of [1,-1])k.in(side*(w+.012),H/2,z+b*.0362,()=>k.face(print(site,'strip'),0,0,0,.034,H-.04),{ry:b<0?PI:0})}
 // Timbers across, with their ends cut to a slope.

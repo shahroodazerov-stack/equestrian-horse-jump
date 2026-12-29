@@ -638,5 +638,101 @@
    "haze": 0.002,
    "disc": false
   }
+ },
+ "63": {
+  "name": "ingwe_beach_sunny",
+  "elevation": 68.0,
+  "rig": {
+   "sun": 5.4,
+   "tint": [
+    1.05,
+    1,
+    0.92
+   ],
+   "sky": 1.2,
+   "exposure": 1.42,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "66": {
+  "name": "fouriesburg_mountain_midday",
+  "elevation": 48.2,
+  "rig": {
+   "sun": 5.4,
+   "tint": [
+    1.05,
+    1,
+    0.92
+   ],
+   "sky": 1.2,
+   "exposure": 1.42,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "67": {
+  "name": "quarry_02",
+  "elevation": 47.2,
+  "rig": {
+   "sun": 5.4,
+   "tint": [
+    1.05,
+    1,
+    0.92
+   ],
+   "sky": 1.2,
+   "exposure": 1.42,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "69": {
+  "name": "golden_gate_hills",
+  "elevation": 42.8,
+  "rig": {
+   "sun": 5.4,
+   "tint": [
+    1.05,
+    1,
+    0.92
+   ],
+   "sky": 1.2,
+   "exposure": 1.42,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "71": {
+  "name": "fransmanshoek_hill",
+  "elevation": 30.0,
+  "rig": {
+   "sun": 5.4,
+   "tint": [
+    1.05,
+    1,
+    0.92
+   ],
+   "sky": 1.2,
+   "exposure": 1.42,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "72": {
+  "name": "rosendal_plains_1",
+  "elevation": 54.2,
+  "rig": {
+   "sun": 5.6,
+   "tint": [
+    1.04,
+    1,
+    0.93
+   ],
+   "sky": 1.2,
+   "exposure": 1.4,
+   "haze": 0.002,
+   "disc": true
+  }
  }
 }

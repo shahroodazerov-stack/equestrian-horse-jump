@@ -17,7 +17,7 @@ const foot=(o:Wing,u:number,deep=.9)=>{o.k.box(steel,o.side*(o.w+u),.02,o.z,.05,
 
 // A box with a round top as deep as an arm, green, a gold bead along both edges. Two stand side by side, the outer one a hand further back.
 function arches(o:Wing){
- const {k,side,w,site,low}=o,W=.55,R=W/2,n=low?6:20,green=painted(0x0f6b48,{wear:.10,rough:.34}),deep=.40,m=print(site,'arch')
+ const {k,side,w,site,low}=o,W=.55,R=W/2,n=low?6:34,green=painted(0x105f4a,{wear:.10,rough:.34}),deep=.40,m=print(site,'arch')
  for(const i of o.back?[0]:[0,1]){
   const x=side*(w+.055+R+i*(W+.035)),H=1.80-.015*i,z=o.z-.05-.11*i,top:P2[]=arc(x,H-R,R,R,0,PI,n),out:P2[]=[[x-R,.03],[x+R,.03],...top]
   k.cut(green,out,z,deep,{b:.003});const inner:P2[]=[[x-R+.02,.06],[x+R-.02,.06],...arc(x,H-R,R-.02,R-.02,0,PI,n)]
@@ -25,7 +25,7 @@ function arches(o:Wing){
   // A latch and a hand hole in the side that everybody lifts it by.
   if(!low)k.box(painted(0x062e1d,{wear:0}),x,.62,z+deep/2+.004,.055,.02,.004,{b:0})
  }
- cups(o,0x0f6b48,1.74);pins(o,1.74);foot(o,.03,.8)
+ cups(o,0x105f4a,1.74);pins(o,1.74);foot(o,.03,.8)
 }
 // The castle of the lake: a tower of pale blocks to each side, four slopes of red tiles on it.
 function castle(o:Wing){
@@ -157,7 +157,7 @@ const dark=new T.Color(.55,.60,.58),needle=new T.Color(.25,.29,.33),sprayed=new 
 export function bed(k:Craft,l:Leaves,x:number,z:number,n:number,side:number,seed:number,form?:string){
  const r=l.r,g={k,l,r},list=(form&&planted[form])||(['gold','red','violet','white','star'] as const),q:Bed=beds[list[seed%list.length]],R=[0,.30,.42,.56][n],low=l.low,mid=x+side*R*.35
  // Earth and bark under it, not a mat: it shows between the stems and at the rim.
- k.turn(M('soil',0x4a3b2c,{size:.4,rough:1,wear:0}),[[R*1.02,0],[R*.8,.05],[0,.07]],mid,0,z,{n:low?7:14})
+ k.turn(M('soil',0x4a3b2c,{size:.4,rough:1,wear:0}),[[R*.80,-.02],[R*.72,.085],[R*.4,.10],[0,.10]],mid,0,z,{n:low?7:14})
  const round_=(i:number,m:number,d:number,at=0)=>{const a=at+i*2*PI/m+.35*(r()-.5);return [mid+R*d*cos(a),z+R*d*sin(a)*.86,a] as const}
  // The rim: ferns that hang over it, or balls of box and laurel.
  for(let i=0,m=low?3:2+2*n;i<m;i++){const [u,v]=round_(i,m,.78,seed);if(q.leaf==='fern'&&(q.lush?i%3===0:i%3))fern(l,r,.05,.27+.09*r(),low?12:46,u,v,[.62,.64,.85],1);else l.dome(i%2?'broad':'fir',[u,.10,v],[.17,.15+.05*r(),.17],low?6:15,.14,{shade:.55,tint:dark})}
@@ -170,7 +170,7 @@ export function bed(k:Craft,l:Leaves,x:number,z:number,n:number,side:number,seed
  else {fern(l,r,.10,(.40+.05*n)*(.9+.2*r())*(q.lush?.86:1),low?20:84,mid,back,[.60,.63,.90],.85);if(n>1)spruce(g,mid-side*.20,.02,back-.05,.55+.2*r(),needle)}
  // The colour, in patches that touch, more of it on the side one sees first.
  for(let i=0,m=low?1:q.lush?2+n:1+n;i<m;i++){const a=q.lush?.9+i*2*PI/m:.55+i*(PI-.4)/Math.max(1,m-1),[f,c]=q.second&&i%2?q.second:[q.flower,q.colour];patch(g,mid+R*.62*cos(a)*(i%2?1:.86),z+R*.58*sin(a),(q.lush?.62:.46)+.18*r(),f,c,q.lush?.36:.20,q.lush?2:1.25)}
- if(q.star!==undefined&&(n>1||q.lush)){const s=(n>2?.30:n>1?.21:.17)*(q.lush?1.35:1),pts:P2[]=Array.from({length:10},(_,i)=>{const a=PI/2+i*PI/5,t=(i%2?.42:1)*s;return [t*cos(a),s*.9+t*sin(a)]});k.in(mid+side*R*.35,.12,z+R*.45,()=>k.cut(painted(q.lush?0xe2c777:0xb9683a,{rough:.62,wear:.1}),pts,0,.05,{b:.012}),{ry:side*.35+.5*(r()-.5),rz:.3*(r()-.5),rx:-.16})}
+ if(q.star!==undefined&&(n>1||q.lush)){const s=(n>2?.30:n>1?.21:.17)*(q.lush?1.35:1),pts:P2[]=Array.from({length:10},(_,i)=>{const a=PI/2+i*PI/5,t=(i%2?.42:1)*s;return [t*cos(a),s*.9+t*sin(a)]});k.in(mid+side*R*.35,.12,z+R*.45,()=>k.cut(painted(q.lush?0xe6cd86:0xc07a4c,{rough:.40,metal:.56,wear:0}),pts,0,.05,{b:.012}),{ry:side*.35+.5*(r()-.5),rz:.3*(r()-.5),rx:-.16})}
  if(seed%3)for(let i=0,m=n+1;i<m;i++){const [u,v]=round_(i,m,.93,.4+seed);bauble(k,u,.075,v+.03,.052+.035*((i*.618+seed*.31)%1),q.ball)}
 }
 const set:Forms['set']={

@@ -7,9 +7,9 @@ import {stops} from '../content/circuit'
 import type {Course} from '../content/courses'
 import {floorOf,inside} from '../content/small'
 import {prams} from './people/crowd-pram'
-import {girthGL,trousersGL,trousersOf} from './people/crowd-bodies'
+import {baredOf,girthGL,trousersGL,trousersOf} from './people/crowd-bodies'
 import {crowdLight,crowdLit,openness,shadeOf,shadowOf,ringLight,toneOf} from './people/crowd-light'
-import {spotOf} from './light/places'
+import {spotFor,spotOf} from './light/places'
 import {floods} from './light/floods'
 import {figures,hasFigure,loadFigures,pairOf} from './people/crowd-figures'
 import {feel,gather,sitsUp} from './people/crowd-mood'
@@ -29,7 +29,7 @@ import {alike,myLike,restCode,restGL,seatFirst} from './people/crowd-rest'
 import {picture} from './view/textures'
 import {atTheOwnersRail,atWork,kit,promoted} from './people/crowd-jobs'
 import {meanCloth,weave} from './people/crowd-cloth'
-import {dressOf,indoors,placeOf} from './people/crowd-wardrobe'
+import {dressOf,hemmed,hotLegs,indoors,placeOf} from './people/crowd-wardrobe'
 import {maneOf,paleHeads} from './people/crowd-heads'
 import {waiterOf} from './people/crowd-loge'
 import {isAtWork,ringsideOf} from './people/crowd-ringside'
@@ -40,10 +40,12 @@ import {crewColour,crewShirt,crewWho,inLane,passing,pressPlaces,starsAt,uniform,
 import {isStar} from './people/cast'
 import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
 import {hats} from './people/crowd-hats'
+import {loosen,manes} from './people/crowd-manes'
 import type {ScanName,Wear} from './people/crowd-scans'
 import {linen} from './people/crowd-linen'
 import {recast} from './people/crowd-faces'
 import {seatPublic} from './people/crowd-public'
+import {castPosed,posedPeople} from './people/posed'
 import {crush,emptySeats,invite,pairFrom,type Guest} from './people/crowd-parties'
 import {comers,leftOnSeats} from './people/crowd-ways'
 
@@ -53,12 +55,14 @@ export type Person={x:number,y:number,z:number,yaw:number,size:number,phase:numb
  // Clothes in other colours, for a fixed member who plays many people.
  dyed?:boolean,
  // A guest of the boxes, who has dressed for it, or whoever serves there.
- role?:Role,
+ role?:Role,watches?:Watcher,
  // Somebody who was scanned from life (web/people/crowd-scans.ts), by name: what they do, wear and carry, the colour
  // of the shirt and of the trousers, and those of a cap. Without a colour the clothes are their own.
  scan?:ScanName,does?:Does,job?:string,wears?:Wear[],hat?:[number,number],top?:number,legs?:number}
 // The veterans are the old soldiers of the Royal Hospital in Chelsea, in scarlet.
 export type Role='loge'|'waiter'|'crew'|'lens'|'staff'|'tv'|'veteran'
+// Whoever has come to the board of a ring without a seat: with both arms on it, or behind them and looking between two heads.
+export type Watcher='leans'|'peers'
 // Everyone placed while a venue is being built.
 export const roster:Person[]=[]
 // Put someone in the frame of an object that may itself be nested.
@@ -104,7 +108,7 @@ const shapes={
 const onFeet={cell:[64/2048,88/2048],columns:32,metres:[64/40.5,88/40.5],of:{standing:(who:string)=>`(${who}<15.5?${who}+32.:-1.)`,rail:(who:string)=>who}}
 // Waving arms and two people in one cell were pictured from further away.
 const scaleOf=(p:Guest)=>p.size*(p.sheet==='standing'&&p.who!>=16&&p.who!<21||p.sheet==='rail'&&p.who!>=pairFrom?131/112:1)
-const calm=()=>({fidgets:{value:fidgets()},ride:{value:new T.Vector4(0,0,0,99)},waves:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},stir:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},ola:{value:-1},ebbing:{value:1},turns:{value:0},browns:{value:0},goes:{value:new T.Vector3(0,0,-1)},given:{value:new T.Vector4()},cares:{value:new T.Vector4(.2,.78,gather,0)},board:{value:new T.Vector4()},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},opened:{value:0},lidded:{value:0},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
+const calm=()=>({fidgets:{value:fidgets()},ride:{value:new T.Vector4(0,0,0,99)},waves:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},stir:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},ola:{value:-1},ebbing:{value:1},turns:{value:0},bared:{value:0},raised:{value:0},cooled:{value:0},browns:{value:0},goes:{value:new T.Vector3(0,0,-1)},given:{value:new T.Vector4()},cares:{value:new T.Vector4(.2,.78,gather,0)},board:{value:new T.Vector4()},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},opened:{value:0},lidded:{value:0},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
 export type Live=ReturnType<typeof calm>
 const common=(kind:Kind)=>`
  attribute vec4 place;  // where, and which way they face
@@ -115,7 +119,7 @@ const common=(kind:Kind)=>`
 // What each person does now. One picture for each: watch, clap, clap, take it
 // badly, stand and cheer. Nobody starts on the same beat.
 const acting=`
- uniform vec4 ride,mood,gasp,groan,relief,stir,clap,fall,given,board,waves;uniform vec4 cares;uniform float wide,ola,ebbing,turns,browns;float hands_=0.;uniform vec3 goes; // where all look, time, and since when somebody comes in; hush, breath, roar, polite; where, how long ago, how much; who claps and gets up for a welcome or a prize, since the winner has a name, and the claps since all clap as one; the board; what is at stake, how many clap for a rail, how long it takes until all are up, and how long before the name it begins; which way he rides on the lap of honour, and since when they sit again
+ uniform vec4 ride,mood,gasp,groan,relief,stir,clap,fall,given,board,waves;uniform vec4 cares;uniform float wide,ola,ebbing,turns,browns,bared,raised,cooled;float hands_=0.;uniform vec3 goes; // where all look, time, and since when somebody comes in; hush, breath, roar, polite; where, how long ago, how much; who claps and gets up for a welcome or a prize, since the winner has a name, and the claps since all clap as one; the board; what is at stake, how many clap for a rail, how long it takes until all are up, and how long before the name it begins; which way he rides on the lap of honour, and since when they sit again
  float since(vec4 e,float slow){return e.z-.10-distance(e.xy,place.xz)*.005-slow*fract(trait.y*3.3);}
  float close_(vec4 e,float reach){vec2 d=(e.xy-place.xz)/reach;return e.w*exp(-dot(d,d));}
  // They notice one after the other who comes in, and answer him on the lap of honour: see notices, hails, raises and seatedAgain in crowd-acting.ts.
@@ -171,7 +175,7 @@ const wetVertex=`
     float worn=gear.x<.9?0.:gear.x<1.5?opening(gear.y):gear.x<3.5?.8*donned(gear.y):gear.x<4.5?.45*donned(gear.y):0.,held=gear.w<0.?0.:opening(gear.w);
     wet_=vec2(shower.w*(gear.w<0.?1.-gear.z:1.)*(1.-max(worn,held)),max(held,gear.x>.9&&gear.x<1.5?worn:0.));if(gear.x>4.5&&opening(gear.y)>.5)pose_=3.;`
 function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:{value:T.Vector4}){
- const sheet=sheets.get(kind)!,shape=shapes[kind],seated=kind==='seated',n=list.length
+ const sheet=sheets.get(kind)!,shape=shapes[kind],seated=kind==='seated',n=list.length,legs=hemmed(kind)
  const g=new T.InstancedBufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3))
  g.setAttribute('normal',new T.Float32BufferAttribute([0,0,1,0,0,1,0,0,1,0,0,1],3))
@@ -190,7 +194,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
  m.side=T.DoubleSide
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,live,{people:{value:sheet.colour},relief_:{value:sheet.relief},neckTable:{value:neckTable()},...seated?{}:{clapping:{value:sheets.get('upright')!.colour},clapping_:{value:sheets.get('upright')!.relief}}})
-  shader.vertexShader=common(kind)+'float pose_;'+acting+restGL+fidgetGL+'attribute vec4 cloth;uniform sampler2D neckTable;uniform vec4 nearTo;uniform vec2 nearEdge;varying float gone,crew_,claps_,mane_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float up_,rise_,arms_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
+  shader.vertexShader=common(kind)+'float pose_;'+acting+restGL+fidgetGL+'attribute vec4 cloth;const float legs_['+legs.length+']=float['+legs.length+']('+legs.map(v=>v.toFixed(1)).join()+');uniform sampler2D neckTable;uniform vec4 nearTo;uniform vec2 nearEdge;varying float gone,crew_,claps_,mane_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float up_,rise_,arms_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
    .replace('#include <beginnormal_vertex>',`
     vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x);
     vec3 eye=cameraPosition-place.xyz;eye.y=0.;eye=normalize(eye);
@@ -210,11 +214,14 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     float aim=clamp(seen,-1.3,1.3),turned=aim*mix(.24,${seated?'.66':'.80'},whole)*reach+own_.z,view=atan(dot(eye,right),dot(eye,facing));
     float rest_=-n0.z*flip,gaze=turned+clamp(mix(rest_,aim-turned,min(1.,reach))+own_.w,-1.02,1.02);
     float a=(mod(view-turned+3.14159265,6.2831853)-3.14159265)*flip,h=(mod(view-gaze+3.14159265,6.2831853)-3.14159265)*flip-n0.z;
-    across=normalize(cross(vec3(0.,1.,0.),eye));ahead=eye;
+    across=normalize(cross(vec3(0.,1.,0.),eye));
+    // The pictures were taken from straight in front. Whoever looks down from the top of a stand sees caps, crowns of hats and shoulders, and
+    // the high sun lies on them: the slopes in the picture lean back by the angle at which it is seen.
+    ahead=normalize(eye+vec3(0.,clamp((cameraPosition.y-place.y-1.)/max(1.,distance(cameraPosition.xz,place.xz)),0.,.85),0.));
     ${seated?`float turn=clamp(a/.50615+2.,0.,4.),i0=min(3.,floor(turn)),i1=i0+1.,w=turn-i0,turnH=clamp(h/.50615+2.,0.,4.),j0=min(3.,floor(turnH)),j1=j0+1.,wH=turnH-j0;`
      :`float turn=mod(a/.785398+8.,8.),i0=floor(turn),i1=mod(i0+1.,8.),w=turn-i0,turnH=mod(h/.785398+8.,8.),j0=floor(turnH),j1=mod(j0+1.,8.),wH=turnH-j0;`}
     w=smoothstep(.22,.78,w);wH=smoothstep(.22,.78,wH);
-    swap=vec4(w,flip,lit.x,wH);body_=vec4(cellOf(first+i0),cellOf(first+i1));head_=vec4(cellOf(first+j0),cellOf(first+j1));
+    swap=vec4(w,flip,lit.x*(1.+raised*smoothstep(.02,.20,ahead.y)),wH);body_=vec4(cellOf(first+i0),cellOf(first+i1));head_=vec4(cellOf(first+j0),cellOf(first+j1));
     claps_=0.;${kind==='seated'?'':`
     // The arms go up for a few seconds, then the hands find each other. Whoever leans on the rail keeps
     // the elbows there for a welcome. There are no pictures of this from behind.
@@ -242,11 +249,11 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     ${seated?'':'high_+=.05*abs(sin(ride.y*(5.+2.*fract(trait.y*2.3))+trait.y*5.))*step(fract(trait.y*4.7),.5)*step(.3,mood.z)*(1.-smoothstep(4.,6.,mood.z));'}
     vec3 transformed=place.xyz+eye*${shape.push.toFixed(3)}+facing*(stands*.16+upper*bow+own_.x*max(0.,high_))+right*((lit.w+own_.y)*max(0.,high_))+across*(position.x*metres.x*size*${girthGL('trait.y')}+upper*(.006*breath+.05*arms_*sin(ride.y*4.+trait.y*9.)))
      +vec3(0.,high_*size+upper*(.004*breath-.035*bad+.02*mood.y)-stands*(1.-min(1.,up_))*.42+max(0.,up_-1.)${seated?`+${cardRise.toFixed(2)}*rise_`:''},0.);
-    crew_=${kind==='standing'?`step(${cast.crew[0]-.5},trait.x)*step(trait.x,${cast.crew[1]+.5})`:'0.'};if(crew_<.5${kind==='standing'?`&&trait.x<${cast.lens[0]-.5}`:''})crew_=-${trousersOf('trait.y')};${seated?'claps_=stands;':''}mane_=${maneOf('trait.y')};around=vec4(lit.y,lit.z,high_,distance(cameraPosition,place.xyz));
+    crew_=${kind==='standing'?`step(${cast.crew[0]-.5},trait.x)*step(trait.x,${cast.crew[1]+.5})`:'0.'};if(crew_<.5${kind==='standing'?`&&trait.x<${cast.lens[0]-.5}`:''}){int who=int(trait.x+.5);float tone=who<${legs.length}?legs_[who]:0.,bare=${baredOf('trait.y','bared','tone')};crew_=bare>0.?-bare:-${trousersOf('trait.y')};}${seated?'claps_=stands;':''}mane_=${maneOf('trait.y')};around=vec4(lit.y,lit.z,high_,distance(cameraPosition,place.xyz));
     vec2 on=vec2(flip<0.?1.-uv.x:uv.x,1.-uv.y);on_=on;`)
    .replace('#include <project_vertex>','#include <project_vertex>\nif(gone>=1.)gl_Position=vec4(2.,2.,2.,1.);')
   shader.fragmentShader=`#define CELL vec2(${shape.cell})
-uniform sampler2D people,relief_,clapping,clapping_;uniform float grain;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying float gone,crew_,claps_,mane_;vec3 form;
+uniform sampler2D people,relief_,clapping,clapping_;uniform float grain,cooled;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying float gone,crew_,claps_,mane_;vec3 form;
 ${crowdLight}${paleHeads}${crewShirt}${trousersGL}
 `+shader.fragmentShader
    .replace('#include <map_fragment>',`
@@ -264,7 +271,7 @@ ${crowdLight}${paleHeads}${crewShirt}${trousersGL}
     vec3 r_=${seated?'':'claps_>.5?mix(textureGrad(clapping_,u0,dx,dy).rga,textureGrad(clapping_,u1,dx,dy).rga,share):'}mix(textureGrad(relief_,u0,dx,dy).rga,textureGrad(relief_,u1,dx,dy).rga,share);r_.z=smoothstep(.54,.80,r_.z);
     form=vec3(r_.xy*2.-1.,0.);form.z=sqrt(max(.05,1.-dot(form.xy,form.xy)));form.x*=swap.y;
     vec3 both=mix(c0.rgb,c1.rgb,share);${kind==='standing'?'if(crew_>.5)both=crewShirt(both,wash);':''}
-    both=mix(both,trousers_(both,-crew_),(1.-r_.z)*(1.-smoothstep(${seated?'mix(.50,.84,claps_),mix(.60,.94,claps_)':'.84,.94'},around.z)));
+    both=mix(both,trousers_(both,-crew_,${seated?'mix(-.868+1.355*around.z,-.884+1.68*around.z,claps_)':'-.884+1.68*around.z'}),(1.-r_.z)*(1.-smoothstep(${seated?'mix(.50,.84,claps_),mix(.60,.94,claps_)':'.84,.94'},around.z)));
     if(head)both=paleHeads(both,r_.z,mane_);
     vec3 body=both*mix(vec3(.88),wash,r_.z)*swap.z*mix(.66,1.,smoothstep(.5,.97,solid));
     ${low?'// Without the soft light of the higher settings a white robe would shine.\n    body*=1.-.16*smoothstep(.45,.80,min(body.r,min(body.g,body.b)));':''}
@@ -272,8 +279,8 @@ ${crowdLight}${paleHeads}${crewShirt}${trousersGL}
     // on dark wool, so skin grows a little stronger with the distance. Cloth does not: that made confetti of a stand.
     diffuseColor.rgb=max(vec3(.004),mix(vec3(dot(body,vec3(.2126,.7152,.0722))),body,1.+mix(.16,-.04,r_.z)*smoothstep(16.,60.,around.w)));`)
    .replace('#include <normal_fragment_maps>',`
-    normal=normalize((viewMatrix*vec4(normalize(across*form.x+vec3(0.,form.y,0.)+ahead*form.z),0.)).xyz);`)
-   .replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+crowdLit)
+    normal=normalize((viewMatrix*vec4(normalize(across*form.x+cross(ahead,across)*form.y+ahead*form.z),0.)).xyz);`)
+   .replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+crowdLit+'\n    reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.88,.98,1.30),cooled*r_.z);')
   if(!shower)return
   // Hair and shoulders are dark with water and shine a little. Under an umbrella there is less sky.
   shader.uniforms.shower=shower
@@ -281,7 +288,7 @@ ${crowdLight}${paleHeads}${crewShirt}${trousersGL}
   shader.fragmentShader='varying vec2 wet_;\n'+shader.fragmentShader
    .replace('#include <normal_fragment_maps>',`{float w_=wet_.x*(.38+.62*clamp(form.y*1.5+.25,0.,1.))*smoothstep(.10,.95,around.z);diffuseColor.rgb*=1.-.50*w_;diffuseColor.rgb*=1.-.34*wet_.y;${low?'':'roughnessFactor=mix(roughnessFactor,.46,.75*w_);'}}\n#include <normal_fragment_maps>`)
  }
- m.customProgramCacheKey=()=>'crowd-'+kind+low+(shower?'-rain':'')
+ m.customProgramCacheKey=()=>'crowd2-'+kind+low+(shower?'-rain':'')
  const mesh=new T.Mesh(g,m);mesh.name=seated?'Seated public':kind==='rail'?'Public at the rail':'Standing public';mesh.userData.patrons=n;mesh.frustumCulled=true
  // The arena's fixed shadow falls on them, and theirs on whoever is behind.
  mesh.receiveShadow=true
@@ -291,7 +298,9 @@ ${crowdLight}${paleHeads}${crewShirt}${trousersGL}
    float flip=sign(trait.z),size=abs(trait.z),a=atan(dot(sun,right),dot(sun,facing))*flip;
    ${seated?'float k=(trait.x<27.5?trait.x*25.:trait.x<30.5?700.+(trait.x-28.)*5.:1156.+(trait.x-31.)*30.)+floor(clamp(a/.50615+2.5,0.,4.99));':'float k=trait.x*8.+mod(floor(a/.785398+8.5),8.);'}
    cut=cellOf(k)+vec2(flip<0.?1.-uv.x:uv.x,1.-uv.y)*CELL;
-   return place.xyz-sun*.26+cross(vec3(0.,1.,0.),sun)*(position.x*${shape.metres[0].toFixed(4)}*size)+vec3(0.,(position.y*${shape.metres[1].toFixed(4)}-${shape.foot.toFixed(3)})*size,0.);
+   // With the light behind them the card itself stands a hand nearer to the lens than its owner. The picture that throws stands behind it even then:
+   // it stood just before it, and every face below the brow was in its own shadow.
+   return place.xyz-sun*${Math.max(.26,shape.push+.09).toFixed(2)}+cross(vec3(0.,1.,0.),sun)*(position.x*${shape.metres[0].toFixed(4)}*size)+vec3(0.,(position.y*${shape.metres[1].toFixed(4)}-${shape.foot.toFixed(3)})*size,0.);
   }\n`,sheet.colour,kind)
  // The cards already hold world coordinates.
  mesh.matrixAutoUpdate=false
@@ -403,31 +412,39 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  if(shower){list=rainOn(list,shower,above.over);crush(list)
   for(const p of jobs){p.dry=above.over(p);if(isStar(p.job)||p.sits!==undefined)continue;p.wait=p.phase*.13%1;if(!p.dry){p.gear=4;p.cloth=p.figure==='job0'?0x2b3d5c:p.figure==='job2'?p.cloth:0x23282f;p.dye=p.cloth}}}
  if(!low)weave([...list,...jobs],dressOf(course))
+ // On their feet and close to the ring stand those who were scanned as they stood (web/people/posed.ts).
+ const stood=low||shower?undefined:castPosed(course,list,jobs,cast.lens,cast.steward);if(stood){list=stood.list;jobs.splice(0,jobs.length,...stood.jobs)}
  // Where the horses come past close by real people take over from the drawn ones.
  if(!low&&!shower)list=recast(course,list,jobs,hasFigure)
- if(!low)seatPublic(course,list,goers,hasFigure,pairOf)
  if(!low)seatPublic(course,list,goers,hasFigure,pairOf,jobs)
+ if(!low)loosen(list,course)
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  // In a hall the lamps hang over the ring, and the broadcast sets its lens for the rider: the public behind him is darker than he is.
- const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88,bright=course?.circuit&&!indoors(course)&&course.mode!==2?spotOf(course.circuit.site)?.crowd??1:1;for(const p of list)p.shade*=dimmed*bright
+ const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88,open=course?.circuit&&!indoors(course)&&course.mode!==2,here=open?spotFor(course):undefined,home=open?spotOf(course.circuit!.site):undefined
+ // Whoever looks towards the sun has it on the shirt, whoever sits with it behind has only the sky: a place may give a measure for each.
+ const lights=here?.crowd??home?.crowd??1,[shady,sunny,raised=0,blue=0]=typeof lights==='object'?lights:[lights,lights],way=((here?.sun??home?.sun)?.[0]??0)*Math.PI/180
+ for(const p of [...list,...stood?.standing.map(s=>s.guest)??[]]){const to=Math.sin(p.yaw)*Math.sin(way)-Math.cos(p.yaw)*Math.cos(way);p.shade*=dimmed*(shady+(sunny-shady)*T.MathUtils.smoothstep(to,-.35,.88))}
  // Under open masts whoever stands in their light is no brighter than the sand (web/light/floods.ts).
- const folk=course?.night&&course.circuit?floods[stops[course.circuit.site].place??'']?.folk:undefined;if(folk)for(const p of new Set([...list,...jobs]))p.shade*=1-(1-folk)*p.sky
+ const folk=course?.night&&course.circuit?floods[stops[course.circuit.site].place??'']?.folk:undefined;if(folk)for(const p of new Set([...list,...jobs,...stood?.standing.map(s=>s.guest)??[]]))p.shade*=1-(1-folk)*p.sky
+ for(const s of stood?.standing??[])s.shade=s.guest.shade*shadeOf(s.phase);
  for(const p of [...list,...jobs]){p.shade*=shadeOf(p.phase);p.near=!low&&hasFigure(p)}
  const seen:{stage?:{value:T.DataTexture}}={},wet=shower&&rain(sc,[...list,...jobs],shower,course,low,live,actsWet('hold.w'),neckTable,seen)
- live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1;live.ringed.value=course?.mode===2?0:1;live.browns.value=course?.mode===2?.30:.30+.38*(placeOf(course).smart??0);live.turns.value=course?.mode===2&&!shower?1:0;live.lidded.value=sun&&!shower&&!course?.night?1-(placeOf(course).lid??1):0;live.opened.value=(1-live.lidded.value)*(indoors(course)?.45:shower?.62:sun&&!course?.night?stops[course?.circuit?.site??0].scene==='cable'&&course?.mode!==2?.16:placeOf(course).front??.55:1)*(low?.65:1)
+ live.bared.value=hotLegs(course);live.raised.value=raised;live.cooled.value=blue;live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1;live.ringed.value=course?.mode===2?0:1;live.browns.value=course?.mode===2?.30:.30+.38*(placeOf(course).smart??0);live.turns.value=course?.mode===2&&!shower?1:0;live.lidded.value=sun&&!shower&&!course?.night?1-(placeOf(course).lid??1):0;live.opened.value=(1-live.lidded.value)*(indoors(course)?.45:shower?.62:sun&&!course?.night?stops[course?.circuit?.site??0].scene==='cable'&&course?.mode!==2?.16:placeOf(course).front??.55:1)*(low?.65:1)
  for(const kind of ['seated','standing','rail'] as const){
   const some=list.filter(p=>p.sheet===kind);if(!some.length)continue
   const mesh=cards(kind,some,live,low,true,wet?.shower);mesh.userData.above=above;sc.add(mesh)
   // Where no fixed shadow map covers the ground, lay the picture there.
   if(kind!=='seated'&&!fixed&&sun&&sun.y>.04&&strength>0)sc.add(shadows(some.filter(p=>p.shade>.7),sun,strength,kind))
  }
- const upright=[...list,...stars,...jobs.filter(p=>p.scan&&!p.walk)].filter(p=>p.sheet!=='seated');if(upright.length&&!low)sc.add(footing(upright))
+ const upright=[...list,...stars,...jobs.filter(p=>p.scan&&!p.walk),...stood?.standing.map(s=>({...s.guest,x:s.x,z:s.z,yaw:s.yaw,sheet:'standing' as const}))??[]].filter(p=>p.sheet!=='seated');if(upright.length&&!low)sc.add(footing(upright))
  if(!low){const parked=prams(list);if(parked)sc.add(parked)}
  const soul=feel(course),worn:{seat(lines:number,who:(row:number)=>number):void}[]=wet?[wet]:[],close=figures(sc,list,live,low?0:near.most,wet,jobs,indoors(course),worn)
  if(close)seen.stage=close.stage
+ if(stood?.standing.length){const them=posedPeople(course!,stood.standing,live);if(them)sc.add(them)}
  const holding=close&&tools(jobs,close.toolOf);if(holding)sc.add(holding.mesh)
  const hatted=low?undefined:hats(sc,[...list,...jobs],course,low,live,acting,neckTable,seen);if(hatted)worn.push(hatted)
+ const flowing=low?undefined:manes(sc,[...list,...jobs],course,low,live,acting,neckTable,seen);if(flowing)worn.push(flowing)
  const farewell=linen(sc,[...list,...jobs],course,low,live,acting,seen);if(farewell)worn.push(farewell)
  // `guests` are those who really came.
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{

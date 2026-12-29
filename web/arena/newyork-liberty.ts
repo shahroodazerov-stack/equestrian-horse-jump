@@ -36,10 +36,12 @@ export function liberty(s:Stage){
  else for(const u of [-6.4,6.4])for(const o of [-6.4,6.4])f.box(S,u-1,u+1,33.8,40.7,o-1,o+1,'b')
  tier(7.6,7.6,40.7,1);tier(8.6,8.8,41.7,1.1);tier(8.7,8.7,42.8,.9);tier(6.5,6.2,43.7,3.25)
  b.into(g);settle(g,{cast:false});g.traverse(o=>{if(o instanceof T.Mesh){const m=o.material as T.MeshStandardMaterial,c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;delete c.userData.kept;far(o,c)}})
- // The planes of the island, a dark line with a ragged top. The quay in front of them is a thread of stone.
  {const p:number[]=[],c:number[]=[],n:number[]=[],ix:number[]=[],m=low?60:190,q=new T.Color(),put=(x:number,y:number,z:number,k:number,h:number)=>{q.set(h).multiplyScalar(k);p.push(x,y,z);n.push(.8,.6,-.1);c.push(q.r,q.g,q.b)}
-  for(let i=0;i<=m;i++){const t=i/m,u=-150+300*t,edge=Math.min(1,8*t,8*(1-t)),h=edge*(6.4+4.4*lot(round(i/3),5)+2.6*lot(i,6)),x=30-.0011*u*u;put(x+8,-3,-u,1,0x9a9183);put(x+8,.7,-u,1,0x9a9183);put(x,.7,-u,.34,0x5d6f43);put(x-3,h*.62,-u,.62+.3*lot(i,7),0x5d6f43);put(x-6,h,-u,.95+.35*lot(i,8),0x66793f)}
-  for(let i=0;i<m;i++)for(let k=0;k<4;k++){const a=5*i+k;ix.push(a,a+5,a+6,a,a+6,a+1)}
+  // The quay, then old planes and a few younger trees before them: every crown a heap of its own, light where the sky is and dark towards its foot.
+  for(let i=0;i<=40;i++){const u=-150+7.5*i,x=30-.0011*u*u;put(x+8,-3,-u,1,0x9a9183);put(x+8,.7,-u,1,0x9a9183);put(x-7,.8,-u,.7,0x6f7a4a);if(i<40)for(let k=0;k<2;k++){const a=3*i+k;ix.push(a,a+3,a+4,a,a+4,a+1)}}
+  const seg=low?6:9,rows=low?3:5;for(let i=0;i<m;i+=low?4:3){const t=(i+.5)/m,u=-146+292*t+3*lot(i,3),back=i%2,edge=Math.min(1,.35+5*t,.35+5*(1-t)),H=edge*(8.6+3.6*lot(i,5)+2.4*back),R=edge*(3.4+2.2*lot(i,6)),x=30-.0011*u*u-(back?5:0),from=p.length/3,tone=.58+.30*lot(i,8),hue=lot(i,9)<.25?0x6d7440:0x57693c
+   for(let a=0;a<=rows;a++)for(let k=0;k<seg;k++){const e=-1.1+2.67*a/rows,b_=2*PI*k/seg+.4*a,q_=1+.42*(lot(i*31+a*7,k,2)-.5),y=H*.58+H*.42*sin(e)*q_;put(x+R*cos(e)*q_*cos(b_),Math.max(.6,y),-u+R*cos(e)*q_*sin(b_)*1.1,tone*(.46+.62*(y/H)**1.5)*(.86+.28*lot(i,a,k)),hue)}
+   for(let a=0;a<rows;a++)for(let k=0;k<seg;k++){const A=from+a*seg+k,B=from+a*seg+(k+1)%seg;ix.push(A,A+seg,B+seg,A,B+seg,B)}}
   const w=new T.BufferGeometry();w.setAttribute('position',new T.Float32BufferAttribute(p,3));w.setAttribute('normal',new T.Float32BufferAttribute(n,3));w.setAttribute('color',new T.Float32BufferAttribute(c,3));w.setIndex(ix)
   const o=new T.Mesh(w);far(o,new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide}));o.name='Trees of the island';g.add(o)}
  // Copper that has been in salt air for a hundred and forty years.

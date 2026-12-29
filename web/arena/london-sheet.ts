@@ -24,25 +24,41 @@ export const face=(c:C,x:number,y:number,R:number)=>{
 // A running horse out of six strokes of a brush, for the league.
 export const runner=(c:C,x:number,y:number,s:number,k:string)=>{c.save();c.translate(x,y);c.scale(s/100,s/100);c.fillStyle=k
  for(const p of [[[-46,40],[-34,2,-6,-26,30,-36],[2,-16,-20,10,-28,40]],[[-20,40],[-12,14,4,-6,30,-20],[16,0,2,18,-2,40]],[[30,-36],[36,-42],[38,-30],[48,-14,50,4],[52,14,44,18],[34,12,28,6,20,8],[24,-4,30,-10,28,-20]],[[-50,14],[-40,-14,-18,-34,8,-42],[-18,-26,-34,-6,-50,14]]]){path(c,p);c.fill()}c.restore()}
-// A guardsman as he is printed on the back wall of his box: bearskin, scarlet, white belt, black trousers, the rifle at the slope.
+// A guardsman as he is printed on the back wall of his box, measured on photograph 0072: the bearskin comes down over his eyes and is a
+// fifth of him, scarlet tunic with one row of buttons, white belt and cuffs, black trousers, the rifle at the slope.
 const guard=(c:C,w:number,h:number)=>{
  const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#9ea3a4');g.addColorStop(.3,'#cdd0cf');g.addColorStop(.7,'#d8dad8');g.addColorStop(1,'#a9adae');c.fillStyle=g;c.fillRect(-1,-1,w+2,h+2)
- const u=h/100,X=w/2,P=(...q:number[][])=>path(c,q.map(v=>v.map((n,i)=>i%2?n*u:X+n*u))),shade=(k:string,l:string,x0:number,x1:number)=>{const g=c.createLinearGradient(X+x0*u,0,X+x1*u,0);g.addColorStop(0,k);g.addColorStop(.45,l);g.addColorStop(1,k);c.fillStyle=g}
- c.fillStyle='rgba(20,22,28,.25)';c.beginPath();c.ellipse(X+3*u,96*u,12*u,2*u,0,0,7);c.fill()
- // trousers and boots
- shade('#0d0f14','#23262f',-8,-.5);P([-7.6,52],[-6.8,74],[-6.6,93],[-1.4,93],[-.8,74],[-.4,54]);c.fill();shade('#0d0f14','#262a34',.5,8);P([7.6,52],[6.8,74],[6.6,93],[1.4,93],[.8,74],[.4,54]);c.fill()
- c.strokeStyle='#a3232c';c.lineWidth=.6*u;P([-7.0,56],[-6.4,92]);c.stroke();P([7.0,56],[6.4,92]);c.stroke();c.fillStyle='#08090c';P([-7.4,96],[-7.2,92.5],[-1.2,92.5],[-1.0,96]);c.fill();P([7.4,96],[7.2,92.5],[1.2,92.5],[1.0,96]);c.fill()
- // arms, then the tunic
- shade('#8f1420','#c92431',-14,-8);P([-9.5,25],[-13.2,27,-13.6,34],[-13.4,45],[-12.4,53],[-9.0,53],[-8.8,40]);c.fill();shade('#8f1420','#c92431',8,14);P([9.5,25],[13.2,27,13.6,34],[13.2,43],[11.0,49],[8.0,46],[8.8,36]);c.fill()
- shade('#9d1622','#d42a37',-11,11);P([-10.6,25],[-5,22.4,0,22.4],[5,22.4,10.6,25],[10.0,38],[9.2,45],[10.4,57],[0,58.6],[-10.4,57],[-9.2,45],[-10.0,38]);c.fill()
- c.fillStyle='#eceae2';c.fillRect(X-9.4*u,43*u,18.8*u,2.6*u);c.fillStyle='#caa544';c.fillRect(X-1.5*u,42.8*u,3*u,3*u);for(let i=0;i<8;i++)disc(c,X,(27+i*2.1)*u,.55*u,'#d8b552');c.fillRect(X-.35*u,24*u,.7*u,0);c.strokeStyle='#efe9dc';c.lineWidth=.5*u;P([0,23],[0,58]);c.stroke()
- c.fillStyle='#1b2450';P([-3.4,20.8],[3.4,20.8],[3.8,23.8],[-3.8,23.8]);c.fill();for(const s of [-1,1]){c.fillStyle='#efe9dc';P([s*7,24],[s*11,25.2],[s*10.6,26.6],[s*7,25.6]);c.fill();c.fillStyle='#1b2450';P([s*13.2,48],[s*9.2,48],[s*9.4,51],[s*13,51]);if(s<0)c.fill()}
- disc(c,X-11*u,55*u,1.9*u,'#eceae2');disc(c,X+8.4*u,46.6*u,1.9*u,'#eceae2')
- // the rifle on his left shoulder
- c.strokeStyle='#1c1a19';c.lineWidth=1.5*u;P([9,50],[13.4,12]);c.stroke();c.lineWidth=2.4*u;c.strokeStyle='#3b2a20';P([8.4,56],[10.2,40]);c.stroke();c.strokeStyle='#b8bcc0';c.lineWidth=.6*u;P([13.4,12],[14.3,4]);c.stroke()
- // head and bearskin
- const f=c.createLinearGradient(X-4*u,0,X+4*u,0);f.addColorStop(0,'#a87a63');f.addColorStop(.5,'#dcae95');f.addColorStop(1,'#a87a63');c.fillStyle=f;c.beginPath();c.ellipse(X,17.6*u,3.7*u,4.6*u,0,0,7);c.fill();c.strokeStyle='#c8a13f';c.lineWidth=.5*u;P([-3.4,17],[0,24,3.4,17]);c.stroke();c.fillStyle='#5a3527';c.fillRect(X-1.3*u,19.4*u,2.6*u,.45*u)
- c.fillStyle='#0b0b0d';P([-5.8,16],[-7.6,8,-5.4,2.2],[0,-1.4,5.4,2.2],[7.6,8,5.8,16],[0,14.2,-5.8,16]);c.fill();const r=roll(9);c.strokeStyle='#2c2c31';c.lineWidth=.25*u;for(let i=0;i<120;i++){const a=r()*2-1,y=2+12*r();P([a*5.8,y],[a*6.4+(r()-.5),y+2.4]);c.stroke()}
+ const u=h/103,X=w/2,rr=roll(9),pt=(q:readonly number[][])=>q.map(v=>v.map((n,i)=>i%2?n*u:X+n*u)),P=(...q:number[][])=>path(c,pt(q)),S=(...q:number[][])=>path(c,pt(q),false)
+ // What one garment is made of: its shape, light from the left on it, and folds that stay inside the shape.
+ const cloth=(shape:number[][],dark:string,mid:string,light:string,x0:number,x1:number,folds:readonly (readonly [number,number,number,number,number,number,number,string])[])=>{c.save();P(...shape);const k=c.createLinearGradient(X+x0*u,0,X+x1*u,0);k.addColorStop(0,mid);k.addColorStop(.28,light);k.addColorStop(.62,mid);k.addColorStop(1,dark);c.fillStyle=k;c.fill();c.clip();c.lineCap='round'
+  for(const [ax,ay,bx,by,cx,cy,wide,ink] of folds)for(const [m,al] of [[1,.10],[.62,.14],[.28,.22]] as const){c.globalAlpha=al*2;c.strokeStyle=ink;c.lineWidth=wide*m*u;S([ax,ay],[bx,by,cx,cy]);c.stroke()}
+  c.globalAlpha=1;c.restore()}
+ const D='#4e0913',L='#ee5a68',K='#000000',G='#4a4d58'
+ c.save();c.translate(0,2.2*u);c.fillStyle='rgba(30,33,40,.12)';for(let i=0;i<7;i++){c.beginPath();c.ellipse(X+(3+i)*u,97*u,(7+i*1.1)*u,(.8+i*.3)*u,0,0,7);c.fill()}
+ // Trousers with a thin red seam, a crease down the front, boots.
+ for(const e of [-1,1]){cloth([[e*.2,58],[e*7.6,58],[e*7.9,64,e*7.0,80],[e*6.6,94],[e*1.7,94],[e*1.5,80,e*.4,65]],'#07080b','#14161c','#2a2d36',e<0?-8:.5,e<0?-.5:8,[[e*4.3,60,e*4.6,76,e*4.2,94,.5,G],[e*1.4,62,e*4,64,e*7,61,1.4,K],[e*2,84,e*4,86.5,e*6.6,84.5,1.2,K],[e*2,89.5,e*4.4,92,e*6.6,89,1.1,G]])
+  c.strokeStyle='#8e1a26';c.lineWidth=.45*u;S([e*7.55,60],[e*7.5,72,e*6.5,93]);c.stroke();cloth([[e*1.5,93.2],[e*6.9,93.2],[e*8.2,95.4,e*7.8,97],[e*1.3,97],[e*1.0,95,e*1.5,93.2]],'#020203','#0b0b0d','#33353c',e<0?-8:1,e<0?-1:8,[[e*2.4,94.6,e*4.6,94,e*6.8,95,.6,'#8c909a']])}
+ // Both arms hang; the left one bends to hold the rifle.
+ cloth([[-9.2,25.5],[-11.6,28,-11.9,33],[-12.6,44,-12.1,52.6],[-8.7,52.8],[-8.3,42,-7.2,32]],'#7d0f1d','#b51c2d','#d93345',-12.6,-7.4,[[-11.8,36,-9.6,37.6,-7.8,35.4,1.3,D],[-12.2,41,-10.2,43,-8.4,41.4,1.5,D],[-12.2,42.6,-10.4,44.6,-8.6,43.2,.8,L],[-12.0,47.4,-10.4,48.8,-8.8,47.6,1.0,D],[-10.8,29,-11.2,38,-10.9,50,1.4,L]])
+ cloth([[9.2,25.5],[11.6,28,12.1,34],[13.0,42,12.2,51],[8.9,52.4],[7.4,44,7.6,32]],'#6d0c18','#a81827','#c62a3b',7.6,13,[[8,35,10.2,37.4,12.2,35.4,1.4,D],[7.8,40,10.6,43.4,12.8,42,1.6,D],[8,42,10.6,45.2,12.6,44,.8,L],[8.4,47,10.4,49,12.4,47.6,1.1,D]])
+ for(const [e,y] of [[-1,53],[1,51.8]] as const){cloth([[e*8.7,y],[e*12.2,y-.2],[e*12.0,y+6],[e*9.0,y+6.2]],'#a9a8a2','#d8d6ce','#f4f2ea',e<0?-12.4:8.6,e<0?-8.6:12.4,[[e*9,y+2,e*10.6,y+2.6,e*12,y+1.8,.5,'#77777a']]);cloth([[e*9.0,y+6],[e*11.8,y+5.8],[e*12.2,y+8.6,e*10.6,y+10],[e*8.6,y+9.4,e*9.0,y+6]],'#8f8d88','#c9c5bc','#efece4',e<0?-12:8.6,e<0?-8.6:12,[[e*10.2,y+7,e*10.4,y+8.6,e*10.0,y+9.6,.35,'#5d5a58']])}
+ // The tunic: narrow at the belt, a skirt under it that flares.
+ cloth([[-3.4,24],[-7,24.6,-9.6,26.2],[-9.6,33,-8.0,38],[-6.9,43.6],[-7.6,52,-8.9,61.4],[0,62.6,8.9,61.2],[7.6,52,6.9,43.6],[8.0,38],[9.6,33,9.6,26.2],[7,24.6,3.4,24]],'#7d0f1d','#bb1f31','#df3a4c',-9.6,9.6,
+  [[-8.4,27.5,-6,33,-7.2,41,1.6,D],[8.4,27.5,5.6,33,6.8,41,2.0,D],[-6.6,40.6,-3.4,41.8,-.8,40.2,1.1,D],[6.4,40,3.4,41.6,.8,40.4,1.2,D],[-5.6,28.6,-3.6,33,-4.4,38,2.4,L],[-4.6,48,-5.2,54,-6.4,61.4,1.3,D],[-2.2,48,-2.6,55,-3.2,62,.8,L],[3.6,48,4.2,54,5.2,61.4,1.5,D],[6.6,50,7.4,56,8.2,61,1.4,D],[-8.4,58,-8.6,60,-8.7,61.4,.8,L]])
+ c.strokeStyle='rgba(60,6,14,.55)';c.lineWidth=.35*u;S([.8,25],[.8,61.8]);c.stroke();c.strokeStyle='#e9e0d2';c.lineWidth=.38*u;S([.15,25],[.15,43]);c.stroke();S([.15,47],[.15,61.8]);c.stroke();for(let i=0;i<8;i++){const y=26.4+i*2.2;disc(c,X-.1*u,y*u,.66*u,'#8a6420');disc(c,X-.25*u,(y-.14)*u,.46*u,'#f0d684')}
+ cloth([[-7.1,43.4],[0,44.4,7.1,43.4],[7.3,46.6],[0,47.7,-7.3,46.6]],'#aaa9a4','#dedcd4','#fbfaf4',-7.2,7.2,[[-7,46.4,0,47.5,7,46.4,.5,'#6d6d70']]);cloth([[-1.5,43.6],[1.7,43.6],[1.7,47.4],[-1.5,47.4]],'#7b5a1c','#c49b3f','#f4dd92',-1.6,1.8,[[-.8,45.5,.1,44.6,1.0,45.5,.4,'#6b4a12']])
+ // Shoulder straps, the blue collar with its white edge.
+ for(const e of [-1,1]){c.fillStyle='#1a2145';P([e*4.2,24.2],[e*9.3,26.1],[e*9.5,27.4],[e*4.4,25.7]);c.fill();c.strokeStyle='#e9e5da';c.lineWidth=.3*u;S([e*4.2,24.2],[e*9.3,26.1],[e*9.5,27.4],[e*4.4,25.7]);c.stroke()}
+ cloth([[-3.6,21.6],[0,23.6,3.6,21.6],[4.0,24.4],[0,26.4,-4.0,24.4]],'#0b0f22','#161d3e','#2b3564',-4,4,[]);c.strokeStyle='#ece8de';c.lineWidth=.35*u;S([-3.6,21.7],[0,23.7,3.6,21.7]);c.stroke();S([0,23.4],[0,26]);c.stroke()
+ // Of the face one sees the nose, the mouth and the chin; the rest is in the shade of the fur. The chain of the strap lies under the lip.
+ cloth([[-4.0,15],[4.0,15],[4.1,19,3.0,21.6],[1.6,23.4,0,23.5],[-1.6,23.4,-3.0,21.6],[-4.1,19,-4.0,15]],'#7d5140','#c08f78','#e2b59d',-4.1,4.1,[[-3.8,17,0,18.2,3.8,17,2.6,'#3a221b'],[.9,17.4,1.1,19,.9,19.7,.9,'#7a4a3a'],[-2.6,22.4,0,24,2.6,22.4,1.0,'#7a4a3a'],[-2.4,19.4,-2.8,20.4,-2.2,21.4,1.0,'#f1cbb6']])
+ c.fillStyle='#8b5548';P([-.85,19.55],[0,20.0,.95,19.55],[.5,19.95,0,20.0]);c.fill();c.strokeStyle='#6d3a33';c.lineWidth=.32*u;S([-1.35,20.95],[0,21.2,1.4,20.95]);c.stroke();c.strokeStyle='#c4a052';c.lineWidth=.42*u;S([-3.7,17.6],[-2.6,21.6,0,21.95],[2.6,21.6,3.7,17.6]);c.stroke()
+ // The fur: every hair its own stroke, longer and greyer where the light comes from.
+ c.fillStyle='#0a0a0c';P([-5.6,16.8],[-7.3,9,-6.2,3.6],[-4.4,-.6,0,-.7],[4.4,-.6,6.2,3.6],[7.3,9,5.6,16.8],[3,18.4,0,18.3],[-3,18.4,-5.6,16.8]);c.fill();c.lineCap='round'
+ for(let i=0;i<900;i++){const a=rr()*2*PI,q=Math.sqrt(rr()),x=q*6.3*cos(a),y=8.4+q*9.0*sin(a),v=Math.max(0,.55-.55*(x+3.2)/7)*(1-.5*(y/18));c.strokeStyle=rr()<.35+.5*v?`rgba(${70+Math.round(70*v)},${70+Math.round(70*v)},${80+Math.round(74*v)},.5)`:'rgba(4,4,6,.8)';c.lineWidth=(.10+.14*rr())*u;const l=1.1+1.5*rr(),d=.22*x/6+(rr()-.5)*.5;S([x,y],[x+l*d*.5,y+l*.6,x+l*d,y+l]);c.stroke()}
+ // The rifle on his left shoulder, short and black, the hand under its butt.
+ c.fillStyle='#0e0f11';P([7.0,22.4],[7.7,22.4],[8.0,29],[9.0,31],[9.2,38],[10.0,40],[9.8,47],[9.2,49],[9.8,57.6],[7.2,58.4],[6.7,49],[6.1,46],[6.5,39],[5.9,36],[6.5,30],[7.0,28]);c.fill();c.strokeStyle='rgba(120,126,136,.6)';c.lineWidth=.3*u;S([7.2,24],[7.2,34],[6.9,46],[7.6,57]);c.stroke();c.strokeStyle='#2c2e33';c.lineWidth=.8*u;S([8.4,33],[8.6,45]);c.stroke()
+ cloth([[7.0,57.6],[10.4,57.0],[11.4,59.4,10.0,61.2],[7.4,61.6],[6.4,59.6,7.0,57.6]],'#8f8d88','#cbc7be','#f0ede5',6.6,11,[[7.2,58.8,8.8,58.8,10.6,58.4,.35,'#5d5a58'],[7.2,60.1,8.8,60.2,10.4,59.8,.35,'#5d5a58']]);c.restore()
 }
 // The front of a black cab, seen from the kerb.
 const cab=(c:C,w:number,h:number)=>{

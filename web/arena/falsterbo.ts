@@ -3,17 +3,20 @@
 // it; docs/venues/falsterbo.md has them. The gate with the white arch is at +z beside the clock house, with the house of the riders behind it on the right; the stand of the derby
 // in the far corner on the right, the terrace of the guests on the left, the long green stand on the right.
 import type {Plant} from '../groves'
+import {aloft} from './real/aloft'
 import {lamp} from '../bulbs'
 import type {P3} from './body'
 import {Face} from './joinery'
 import {lot,washed} from './lived'
 import type {Work} from './parts'
 import type {Setting} from './places'
-import {barrier,facing,lorry} from './real/bits'
+import {barrier,facing} from './real/bits'
+import {truck} from './real/trailer-truck'
 import {cars,lane} from './real/cars'
 import {garden} from './real/hedge'
 import {derbyLawn} from './real/derby-lawn'
 import {fill,sign,slope,word} from './real/craft'
+import {hallScreen} from './real/screen'
 import {curtain,deck,dining,hall,handrail,pagoda,parasol,stairs} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
@@ -23,6 +26,7 @@ import {atHome,aside,outlineOf,slabs,under,yard,type Lid} from './real/yard'
 import {boardsAt} from './sponsors'
 import {ease,mound,turfed} from './sward'
 import {paint} from './surfaces'
+import {passers} from './real/ways'
 
 const {sin,cos,PI,max,min,round,floor,abs,hypot}=Math
 const navy='#1f2c55',violet=0x2a2c55
@@ -38,7 +42,7 @@ function benches(k:Work,f:Face,p:Bench){
  const {b,low}=k,{w,rows,first,up=.37,back=.80,full,seed,aisles=[],ends='lr'}=p,r=(i:number,j=0)=>lot([seed,i,j]),G=green(),W=worn(),D=paint('timber',0x4c4a43),free=(u:number)=>aisles.every(a=>abs(u-a)>.66),long=low?w:5.2,n=max(1,round(w/long))
  for(let v=.03;v<first-.1;v+=low?first:.21)washed(b,grey(.86+.22*r(round(v*50),1)),()=>f.box(G,-w/2,w/2,v,min(first-.06,v+(low?first:.195)),-.03,0,'kb'))
  for(let j=0;j<rows;j++){const v=first+j*up,o=-j*back;for(let i=0;i<n;i++){const a=-w/2+w*i/n,c=a+w/n-.015,t=(p.shade??1)*(.84+.26*r(i,j+40));washed(b,[t,t*.99,t*.97],()=>f.box(W,a,c,v-.05,v,o-back-.02,o+.02,'kb'));f.box(D,a,c,v-up+.0,v-.05,o-.04,o-.01,'kbtlr');const q=t*(.92+.16*r(i,j+60));washed(b,[q,q*.985,q*.955],()=>f.box(W,a+.02,c,v+.39,v+.435,o-.66,o-.35,low?'kb':''))}
-  const pitch=low?1.06:.53;for(let u=-w/2+.34;u<w/2-.3;u+=pitch){if(!free(u))continue;const e=1-min(1,abs(u)/(w/2))**8*.55,g=.80+.20*sin(u*.62+j*1.7+seed);if(r(round(u*20),j+3)<full*e*g)k.person(...f.at(u+.10*(r(round(u*20),j+90)-.5),v,o-.46),!(j===rows-1&&r(round(u*20),7)<.35),f.yaw)}}
+  /* On the day of the derby they sit shoulder to shoulder, out to the last seat of the row (0161, 0115). */const pitch=low?1.02:.505;for(let u=-w/2+.34;u<w/2-.3;u+=pitch){if(!free(u))continue;const e=1-min(1,abs(u)/(w/2))**20*.22,g=.95+.05*sin(u*.62+j*1.7+seed);if(r(round(u*20),j+3)<full*e*g)k.person(...f.at(u+.10*(r(round(u*20),j+90)-.5),v,o-.46),!(j===rows-1&&r(round(u*20),7)<.35),f.yaw)}}
  for(const a of aisles)for(let j=0;j<rows;j++)f.box(W,a-.55,a+.55,first+(j-1)*up+up/2-.04,first+(j-1)*up+up/2,-j*back,-j*back+.30,'b')
  const H=first+(rows-1)*up,O=-rows*back;for(const e of ends?[...ends].map(q=>q==='l'?-1:1):[]){const u=e*(w/2+.02),m=low?1:6;for(let i=0;i<m;i++){const t0=i/m,t1=(i+1)/m,o0=O*t0,o1=O*t1,q=(o:number,v:number)=>f.at(u,v,o),top=(t:number)=>first+.12+(H-first)*t;washed(b,grey(.85+.24*r(i,e+77)),()=>b.leaf(G,q(o0,.03),q(o1,.03),q(o1,top(t1)),q(o0,top(t0))))}
   for(const y of [.62,1.02])b.bar(W,f.at(u,first+y,.0),f.at(u,H+y,O),.045,.13);for(let i=0;i<=4;i++)b.bar(W,f.at(u,first+(H-first)*i/4,O*i/4),f.at(u,first+(H-first)*i/4+1.06,O*i/4),.08,.08,false)}
@@ -69,10 +73,10 @@ function longStand(k:Work,s:Stage){
  const {b,low}=k,f=new Face(b,47.3,0,-6.5,-PI/2),[u0,u1]=longU,G=green(),P=post(),dark=paint('timber',0x2f3a30)
  benches(k,f,{w:50,rows:11,first:1.12,up:.38,full:.97,seed:181,aisles:[-16.6,-8.3,0,8.3,16.6],rail:false,shade:.8})
  // The wall at the back is of upright green boards, with a slit of light under the roof.
- const back=-11*.80-.3;for(let u=u0;u<u1-.1;u+=low?10:2.5)washed(b,grey(.82+.3*lot([round(u*2),4,181])),()=>f.box(G,u,u+(low?10:2.48),0,6.15,back-.08,back,'b'));f.box(dark,u0,u1,6.15,6.24,back-.1,back+.02,'')
- slope(k,f,u0-.8,u1+.8,[1.9,7.55],[back-1.1,6.65],paint('sheet',0x7f978a),paint('sheet',0x93a48c),{rib:.62,edge:paint('timber',0x4a5a4c)})
+ const back=-11*.80-.3;for(let u=u0;u<u1-.1;u+=low?10:2.5)washed(b,grey(.82+.3*lot([round(u*2),4,181])),()=>f.box(G,u,u+(low?10:2.48),0,6.62,back-.08,back,'b'));f.box(dark,u0,u1,6.62,6.71,back-.1,back+.02,'')
+ slope(k,f,u0-.8,u1+.8,[1.9,7.80],[back-1.1,7.15],paint('sheet',0x7f978a),paint('sheet',0x93a48c),{rib:.62,edge:paint('timber',0x4a5a4c)})
  // Posts of green steel every eight metres, a beam between them, brackets that reach for the eaves.
- for(let i=0;i<=6;i++){const u=u0+.15+(u1-u0-.3)*i/6;f.box(P,u-.11,u+.11,0,7.2,-1.15,-.90,'b');f.box(P,u-.10,u+.10,0,6.7,back+.05,back+.27,'b');b.bar(P,f.at(u,7.26,1.7),f.at(u,6.48,back-.8),.14,.26);b.bar(P,f.at(u,5.5,-1.0),f.at(u,6.98,.9),.10,.12)}
+ for(let i=0;i<=6;i++){const u=u0+.15+(u1-u0-.3)*i/6;f.box(P,u-.11,u+.11,0,7.2,-1.15,-.90,'b');f.box(P,u-.10,u+.10,0,7.1,back+.05,back+.27,'b');b.bar(P,f.at(u,7.51,1.7),f.at(u,6.98,back-.8),.14,.26);b.bar(P,f.at(u,5.5,-1.0),f.at(u,6.98,.9),.10,.12)}
  f.box(P,u0,u1,6.05,6.30,-1.12,-.94,'')
  // White boards hang between the posts and say where one is.
  const text=['FALSTERBO','LÅNGA LÄKTAREN','FALSTERBO','HORSE SHOW','LÅNGA LÄKTAREN','FALSTERBO'];for(let i=0;i<6;i++){const a=u0+.35+(u1-u0-.3)*i/6,c=a+(u1-u0-.3)/6-.42;f.box(board(),a,c,6.02,7.05,-.92,-.86,'');sign(k,f,'long stand '+text[i],a+.05,c-.05,6.06,7.01,-.85,(q,w,h)=>{fill(q,w,h,'#efeee8');q.strokeStyle='rgba(60,62,70,.35)';q.lineWidth=2;q.strokeRect(4,4,w-8,h-8);word(q,text[i],w/2,h*.54,h*(text[i].length>10?.82:.94),text[i].length>10?'#23252b':navy)},64)}
@@ -233,9 +237,9 @@ function guests(k:Work,s:Stage){
 // The covered stand beside the gate: grey planks, green posts, an iron roof that rises to the ring and stops over the rail.
 function gateStand(k:Work,s:Stage){
  const {b,low}=k,q=facing(b,[-41.6,45.2],[-42.7,8.4]),f=new Face(b,...q.f.at(q.L/2,0,0),q.yaw),w=q.L/2,P=post(),G=green(),back=-12*.80-.3
- benches(k,f,{w:q.L,rows:12,first:1.12,up:.40,full:.96,seed:204,aisles:[-12.4,-4,4.4,12.6],rail:false,shade:.82});for(let u=-w;u<w-.1;u+=low?9.2:2.3)washed(b,grey(.84+.24*lot([round(u*3),4,204])),()=>f.box(G,u,min(w,u+(low?9.2:2.28)),0,6.5,back-.08,back,'b'))
- slope(k,f,-w-.7,w+.7,[2.2,8.5],[back-2.4,6.95],paint('sheet',0x474d52),paint('sheet',0xa6aaa0),{rib:.7,edge:paint('sheet',0xe8e7e1)})
- for(let i=0;i<=5;i++){const u=-w+.2+(2*w-.4)*i/5;f.box(P,u-.11,u+.11,0,7.6,-2.0,-1.75,'b');f.box(P,u-.10,u+.10,0,7.0,back+.05,back+.25,'b');b.bar(P,f.at(u,8.18,1.9),f.at(u,6.86,back-2),.14,.24);b.bar(P,f.at(u,6.0,-1.9),f.at(u,8.0,.7),.09,.11);if(!low)b.bar(P,f.at(u,6.0,-1.9),f.at(u,7.5,-4.6),.09,.11)}
+ benches(k,f,{w:q.L,rows:12,first:1.12,up:.40,full:.96,seed:204,aisles:[-12.4,-4,4.4,12.6],rail:false,shade:.82});for(let u=-w;u<w-.1;u+=low?9.2:2.3)washed(b,grey(.84+.24*lot([round(u*3),4,204])),()=>f.box(G,u,min(w,u+(low?9.2:2.28)),0,7.1,back-.08,back,'b'))
+ slope(k,f,-w-.7,w+.7,[2.2,8.9],[back-2.4,7.6],paint('sheet',0x474d52),paint('sheet',0xa6aaa0),{rib:.7,edge:paint('sheet',0xe8e7e1)})
+ for(let i=0;i<=5;i++){const u=-w+.2+(2*w-.4)*i/5;f.box(P,u-.11,u+.11,0,8.1,-2.0,-1.75,'b');f.box(P,u-.10,u+.10,0,7.6,back+.05,back+.25,'b');b.bar(P,f.at(u,8.58,1.9),f.at(u,7.50,back-2),.14,.24);b.bar(P,f.at(u,6.0,-1.9),f.at(u,8.4,.7),.09,.11);if(!low)b.bar(P,f.at(u,6.0,-1.9),f.at(u,7.5,-4.6),.09,.11)}
  for(const v of [7.1,7.5])f.box(P,-w,w,v,v+.09,-1.95,-1.80,'');if(!low)for(let i=0;i<9;i++)lamp(s.root,...f.at(-w+2.2+i*4.05,7.0,-4.4),1.2,.05,.12)
 }
 // ---------------------------------------------------------------- the street of the shops
@@ -308,8 +312,8 @@ function* whole(asked:Stage){
  const way=yard(s,194,open);gateHouse(way.k);gate(way.k);const wind=flags(s,way.k,poles(),{wind:-.9,force:1.05,own:cloths(s.site)});way.end();yield
  const guest=yard(s,186,open);guests(guest.k,s);guest.end();yield
  const by=yard(s,187,open);gateStand(by.k,s);by.end();yield
- for(const i of [0,1]){const v=yard(s,188+i,open);village(v.k,i);if(!i)for(const [x,z,yaw,c,q] of [[-68,18,.2,0xe7e6e0,0x1c2b45],[-98,42,.0,0x2b2f36,0x2b2f36]] as const)lorry(v.k,x,0,z,yaw,c,q);v.end();yield}
- cars(s,[...lane([-9,-92],[22,-95],1,.9),...lane([96,-84],[128,-96],2,.9),...lane([90,-58],[122,-60],3,.85),...lane([-112,60],[-112,130],4,.8)],.02)
+ for(const i of [0,1]){const v=yard(s,188+i,open);village(v.k,i);if(!i)for(const [x,z,yaw,c,q] of [[-68,18,.2,0xe7e6e0,0x1c2b45],[-98,42,.0,0x2b2f36,0x2b2f36]] as const)truck(v.k,x,0,z,yaw,{c,cab:q,horses:c>0x800000});v.end();yield}
+ cars(s,[...lane([-9,-92],[22,-95],1,.9),...lane([96,-84],[128,-96],2,.9),...lane([90,-58],[122,-60],3,.85),...lane([-112,60],[-112,130],4,.8)],.02,100)
  const lawn=yard(s,192,open);derbyLawn(lawn.k,s);lawn.end();yield
  const work=yard(s,193,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  const b=yard(s,190),p=(x:number,z:number)=>along(f,x,z)
@@ -317,7 +321,8 @@ function* whole(asked:Stage){
   {from:p(-39.6,46),to:p(-41.4,8),show:[1,2,1,0,1,2]},{from:p(-41.4,7),to:p(-41.4,-44),show:[4,5,8,7,2,9,6,0]},{from:p(-41.4,-45),to:p(-41.4,-64),show:[8,5,7,2]},
   {from:p(-28,-68.4),to:p(23,-68.4),show:[0,1,3,1,0,2]},{from:p(32.4,-68.4),to:p(43,-42),show:[7,4,0,6]},{from:p(43,-42),to:p(45.3,-25),show:[5,7,3,8]},{from:p(45.3,-25),to:p(44.3,18),show:[1,1,0,1,2,3]},{from:p(44.3,18),to:p(41.6,36.6),show:[4,0,2,6]},{from:p(39,46),to:p(33,58.4),show:[2,0]},
   {from:p(30,60),to:p(-23.2,60),show:[1,0,2,3,1]}]});b.end()
- return {screens:[{x:-4,y:9.27,z:-82.3,yaw:0,w:10.2,h:5.75}],seldom:(t:number)=>wind(t/60),things:(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7}))}
+ const pass=passers(s,'falsterbo'),air=aloft(s,'falsterbo')
+ return {step:(q:ArrayLike<number>)=>{pass(q[0]/120);air(q[0])},screens:[{x:-4,y:9.27,z:-82.3,yaw:0,w:10.2,h:5.75}],board:hallScreen({aspect:10.2/5.75,side:0,bright:asked.night?1.35:1.12,dark:'#1c2b59',colour:'#1f4a8c',title:'Falsterbo Grand Prix',crest:()=>{}}),seldom:(t:number)=>wind(t/60),things:[...today(asked)?crew:[],...f.keep??[],...[-29.3,-27.2,-25.1].map(x=>[x,58.2,1.2] as const)].map(([x,z,r])=>({x,z,r,h:1.7}))}
 }
 // ---------------------------------------------------------------- what grows
 function growth():Plant[]{

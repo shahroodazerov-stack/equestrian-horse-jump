@@ -1,7 +1,9 @@
 // What the wings of a show look like that are no flat panels: towers, columns, trunks, arches. Every show draws its
 // own; here is what all of them need for it.
 import {M,painted,type Craft,type Mat,type P2} from '../fences-craft'
+import type {Course} from '../../../content/courses'
 import {pic} from '../fences-paint'
+import type {Disc} from '../ring-plan'
 import type {Leaves} from '../planters-leaves'
 
 const {PI}=Math
@@ -14,6 +16,8 @@ export type Forms={
  fills:Record<string,(k:Craft,site:number,w:number,F:number,l:Leaves)=>void>
  // What stands in the ring by itself, and how much room each needs around its middle.
  set:Record<string,(k:Craft,l:Leaves,site:number,low:boolean)=>void>,room:Record<string,number>
+ // How far each of these may step aside from its place, 3.5 m if nothing is said, and what has taken its place in this class before them.
+ roam?:number,taken?:(c:Course)=>readonly Disc[]
  // At the foot of a wing: where, how much of it (1 to 3), which way is outwards, and what the wing is.
  foot?:(k:Craft,l:Leaves,x:number,z:number,n:number,side:number,seed:number,form?:string)=>void
  // One end of the start or of the finish, `x` out from its middle.

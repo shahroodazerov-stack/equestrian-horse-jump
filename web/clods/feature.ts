@@ -16,7 +16,7 @@ onVenue('clods',({scene,course,low,sun})=>{
  const all=clods(scene,course,low,sun),flung=scene.getObjectByName('Thrown footing');let ground:Ground|undefined
  // The litres that a step tore loose, for grains and dust. The print is one of the newest.
  if(flung)flung.userData.lost=(m:Impression)=>{for(let g=ground,k=(g?.count??0)-1,n=0;g&&k>=0&&n<24;k--,n++){const p=g.print(k);if(p.limb===m.limb&&Math.abs(p.from-m.tick)<5)return p.to?p.litres:undefined}}
- return {update(s,_cam,rails,late=0){ground=runOf(rails)?.ground;all.update(ground,s[0]+late)},clear:all.clear,dispose:all.dispose}
+ return {update(s,_cam,rails,late=0){ground=runOf(rails)?.ground;all.lay(s[1],-s[2]);all.update(ground,s[0]+late)},clear:all.clear,dispose:all.dispose}
 })
 
 // And what the poles do to it as they come down.

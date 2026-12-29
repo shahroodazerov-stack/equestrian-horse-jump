@@ -5,7 +5,7 @@
 // each trade answers the ride in its own way, all of it from the ride at one tick.
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import type {Course} from '../../content/courses'
+import {wayIn,type Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
 import {floorAt,floorOf,inside,roomAt} from '../../content/small'
 import {cast,type Person} from '../crowd'
@@ -28,10 +28,10 @@ type Disc={x:number,z:number,r:number}
 // take-off and the landing of every fence, clear of what stands in the ring.
 export function freeGround(c:Course,things:readonly Disc[]=[]){
  const line=(x:number,z:number,a:readonly number[],b:readonly number[])=>{const dx=b[0]-a[0],dz=-b[1]+a[1],t=clip(((x-a[0])*dx+(z+a[1])*dz)/(dx*dx+dz*dz||1));return hypot(x-a[0]-t*dx,z+a[1]-t*dz)}
- const f=floorOf(c)
+ const f=floorOf(c),route=[...wayIn(c),...c.route]
  return (x:number,z:number,room=.45)=>{
   if(abs(x)>f.half-.4||z>f.south-.6||z<.6-f.north||f.outline&&roomAt(f,x,z)<1.4)return -1
-  let way=99;for(let i=1;i<c.route.length;i++)way=min(way,line(x,z,c.route[i-1],c.route[i]))
+  let way=99;for(let i=1;i<route.length;i++)way=min(way,line(x,z,route[i-1],route[i]))
   for(const g of c.g){
    const dx=x-g.p[0],dv=-z-g.p[1],along=dx*g.d[0]+dv*g.d[1],across=abs(dx*g.d[1]-dv*g.d[0])
    if(across<g.w/2+1.35&&along>-12&&along<(g.l??0)+12)return -1
@@ -72,24 +72,27 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  // The course builder where most of the course can be seen, on open ground.
  // A real hall is full of fences: there it is the best of what is left.
  let view=-1,place:number[]|undefined;const slim=f.half<25
- for(const least of [4.6,3.2]){if(place)break;for(let x=(slim?2:8)-f.half;x<=f.half-(slim?2:8);x+=least>4?3:1.5)for(let z=13-f.north;z<=f.south-13;z+=least>4?3:1.5){const room=free(x,z,.9);if(room<least||beside(x,z,least>4?9:6))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}}
+ for(const least of [4.6,3.2,3.05]){if(place)break;const last=least<3.1,e=last?1:slim?2:8,o=last?3:13;for(let x=e-f.half;x<=f.half-e;x+=least>4?3:last?1:1.5)for(let z=o-f.north;z<=f.south-o;z+=least>4?3:1.5){const room=free(x,z,.9);/* In a narrow ring nobody stands in the middle during a round: with the wheel he waits at the boards. */if(room<(f.tight?last?least:2.4:least)||f.tight&&inside(f,x,z)>2.6||beside(x,z,least>4?9:6))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}}
  if(place)out.push(worker(place[0],place[1],atan2(-place[0],-place[1]+4),'builder','job1',cast.official[0],5.2,{cloth:0x4a4f38}))
  // At a Grand Prix the crew stands ready at more than one fence, in twos and threes, and nearly every picture on
  // television has some of them in it: one looks along the fence, one has the hands behind the back, two talk.
  const troops=site===undefined?0:round(.4+2.2*stakeOf(c)),stood:number[][]=crew?[at(crew.g,crew.u,0)]:[]
  // Every place beside a fence that has room for them is looked at once. The best of those left takes the next troop.
- type Troop={at:number[][],in:number,score:number}
+ // How three people wait: two with their heads together and one a few steps off, one alone at the wing, or strung out along the poles.
+ // Along the fence outwards, with the horse, and how far each is turned from the fence towards where the horse goes.
+ const waits=[[[0,-.5,.75],[.30,.16,-.95],[1.95,1.45,.12]],[[-.30,-1.05,-.22],[1.0,.95,-1.25],[1.62,.46,.35]],[[.05,-1.35,.30],[.55,-.15,-.15],[.15,1.95,-.72]],[[.1,.05,.95],[.72,.42,-.50],[2.55,-.85,.35]]] as const
+ type Troop={at:number[][],in:number,score:number,how:number,turn:number}
  const open:Troop[]=[]
- if(troops)for(const {g} of jumps)for(const u of [-1,1])for(const far of [2.5,3.2,4]){
-  const w=u*(g.w/2+far),spots=[at(g,w,-.55),at(g,w+u*.35,.38),at(g,w+u*1.15,-.28)],mid=spots[0]
+ if(troops)for(const {g,i} of jumps)for(const u of [-1,1])for(const far of [2.5,3.2,4]){
+  const w=u*(g.w/2+far),how=(i*3+(site??0)+(u>0?1:0))%4,spots=waits[how].map(([a,v])=>at(g,w+u*a,v)),mid=spots[0]
   if(spots.some(([x,z])=>beside(x,z,4.5)))continue
-  const room=min(...spots.map(([x,z])=>free(x,z,.45)));if(room>=3.3)open.push({at:spots,in:atan2(-u*g.d[1],-u*g.d[0]),score:min(room,6)-.3*far-.02*hypot(mid[0],mid[1])})
+  const room=min(...spots.map(([x,z])=>free(x,z,.45)));if(room>=3.3)open.push({at:spots,in:atan2(-u*g.d[1],-u*g.d[0]),score:min(room,6)-.3*far-.02*hypot(mid[0],mid[1]),how,turn:-u})
  }
  for(let n=0;n<troops;n++){
   const troop=open.reduce<Troop|undefined>((best,q)=>q.score>(best?.score??-1)&&!stood.some(o=>hypot(o[0]-q.at[0][0],o[1]-q.at[0][1])<17)?q:best,undefined)
   if(!troop)break
   stood.push(troop.at[0]);const many=(n+(site??0))%3===1?2:3
-  for(const [k,[x,z]] of troop.at.slice(0,many).entries())out.push(worker(x,z,troop.in+[.35,-.5,.15][k],'hand','standing'+cast.crew[k%2],cast.crew[k%2],.9+1.7*k+2.3*n,{...uniform(site,k+2*n+1),size:[1.01,.96,1.04][(k+n)%3]}))
+  for(const [k,[x,z]] of troop.at.slice(0,many).entries())out.push(worker(x,z,troop.in+troop.turn*waits[troop.how][k][2],'hand','standing'+cast.crew[k%2],cast.crew[k%2],.9+1.7*k+2.3*n,{...uniform(site,k+2*n+1),size:[1.01,.96,1.04][(k+n)%3]}))
  }
  return out
 }
@@ -192,10 +195,10 @@ export function kit(jobs:Guest[],c:Course|undefined,left:Left[]=[]){
    }
   }
   if(p.job==='builder'){
-   // The wheel that measures every distance, on its little stand.
-   const g=new T.TorusGeometry(.150,.013,6,20);g.rotateY(PI/2);g.translate(-.42,.163,.22);add(g,0x1b1c1e);const hub=new T.CylinderGeometry(.028,.028,.05,8);hub.rotateZ(PI/2);hub.translate(-.42,.163,.22);add(hub,0xd9a520)
-   for(let i=0;i<5;i++){const a=i/5*2*PI;rod(0xd9a520,[.22,.163,-.42],[.22+.145*cos(a),.163+.145*sin(a),-.42],.006,.006,4)}
-   rod(0xd9a520,[.22,.163,-.385],[-.18,1.02,-.385],.011,.011,6);rod(0x1b1c1e,[-.16,.98,-.385],[-.245,1.10,-.385],.017,.017,6);box(0x26282b,.10,.42,-.385,.07,.06,.05);rod(0x8f9498,[.02,.58,-.385],[-.26,0,-.43],.006,.006,4)
+   // The wheel that measures every distance, with the handle in the hand that hangs beside it.
+   const g=new T.TorusGeometry(.150,.013,6,20);g.rotateY(PI/2);g.translate(-.31,.163,.33);add(g,0x1b1c1e);const hub=new T.CylinderGeometry(.028,.028,.05,8);hub.rotateZ(PI/2);hub.translate(-.31,.163,.33);add(hub,0xd9a520)
+   for(let i=0;i<5;i++){const a=i/5*2*PI;rod(0xd9a520,[.33,.163,-.31],[.33+.145*cos(a),.163+.145*sin(a),-.31],.006,.006,4)}
+   rod(0xd9a520,[.33,.163,-.275],[-.07,1.02,-.275],.011,.011,6);rod(0x1b1c1e,[-.05,.98,-.275],[-.135,1.10,-.275],.017,.017,6);box(0x26282b,.21,.42,-.275,.07,.06,.05);rod(0x8f9498,[.13,.58,-.275],[-.15,0,-.32],.006,.006,4)
   }
   if(p.has==='case'){box(0x1f4a3a,-.02,.19,0,.30,.38,.50);box(0x15332a,-.02,.388,0,.31,.022,.51);box(0xe8e6df,.136,.21,-.12,.012,.13,.13);for(const z of [-.14,.14])box(0x9aa0a4,.134,.335,z,.014,.05,.035)}
   else if(p.job==='vet'){box(0x1f4a3a,.10,.17,-.42,.26,.28,.44,.15);box(0x15332a,.10,.32,-.42,.20,.03,.40,.15);box(0xe8e6df,.236,.19,-.44,.012,.12,.12,.15);rod(0x14171a,[.10,.33,-.54],[.10,.40,-.50],.010,.010,5);rod(0x14171a,[.10,.40,-.50],[.10,.40,-.34],.010,.010,5);rod(0x14171a,[.10,.40,-.34],[.10,.33,-.30],.010,.010,5)}

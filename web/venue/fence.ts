@@ -78,7 +78,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   }
   if(!k){
    // The sign of the place stands outside the cell and its cable, off every line.
-   const ground=floorOf(c),far=x+side*1.61,u=g.p[0]+far*g.d[1],t=g.p[1]-far*g.d[0],signed=!!c.circuit&&c.mode!==2&&(ground.outline?open(ground,u,-t)>1:Math.abs(u)<43.4&&Math.abs(t)<58.4)&&!c.route.some(q=>Math.hypot(u-q[0],t-q[1])<2.8)&&lineSign(local,site,far,side,!!g.num,low)
+   const ground=floorOf(c),far=x+side*1.61,u=g.p[0]+far*g.d[1],t=g.p[1]-far*g.d[0],signed=!!c.circuit&&c.mode!==2&&(ground.outline?open(ground,u,-t)>1:Math.abs(u)<43.4&&Math.abs(t)<58.4)&&!c.route.some(q=>Math.hypot(u-q[0],t-q[1])<(ground.tight?1.95:2.8))&&lineSign(local,site,far,side,!!g.num,low)
    timePost(local,p,x,side,!!g.num,c.circuit?stops[c.circuit.site].trim:navy,!signed&&place?.board!==false)
    continue
   }

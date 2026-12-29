@@ -9,9 +9,13 @@ import {Body,type P3} from './body'
 import {castle} from './castle'
 import {Cloths} from './chantilly-cloth'
 import {box,far,garden,ground,half,near,rise,sandIn,sandOut,trees,turfOut} from './chantilly-plan'
+import {houses,town} from './chantilly-town'
+import {islandsOf} from './real/islands'
+import {apron,stands,tribune} from './chantilly-tribune'
 import {ecuries} from './ecuries'
 import {Face} from './joinery'
 import {live,motor} from './lived'
+import {strolls} from './real/passing'
 import {Print} from './parts'
 import type {Setting} from './places'
 import {Leaves} from './planters-leaves'
@@ -41,6 +45,8 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const person=(x:number,y:number,z:number,sit:boolean,yaw:number)=>{guests.push({x,y,z,yaw,size:.93+.13*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.14-.28*r(),row:0,seated:sit})}
  const kit:Kit={b,l,glass,low,r,person}
  ground(sc,rail,low)
+ // The path at the foot of the stables, and the lane of the grooms.
+ strolls(sc,[{way:[[-131.4,43],[-126.4,0.8],[-121.3,-42],[-116.2,-85],[-111,-128]],n:14,wide:2.2},{way:[[-118,57.6],[-69,65],[-44,86],[0,89],[55,86],[92,72]],n:9,wide:2.6}],{low,seed:2309,ground:(x,z)=>rise(x,z)+.03})
  yield
  // ---- the boards: cloth over frames of three metres and a half, none of them quite in line with the next
  const board=(p:Q,q:Q,what:string,u0:number,back=true)=>{
@@ -50,7 +56,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
    if(back)cloth.quad(c,a,[a[0],h,a[2]],[c[0],h,c[2]],what,u0+L-s);const m=black();b.pipe(m,[[a[0]-out[0]*.09,0,a[2]-out[1]*.09],[a[0]-out[0]*.09,h+.03,a[2]-out[1]*.09]],.022,low?3:4);if(!low)b.bar(m,[a[0]-out[0]*.09,.55,a[2]-out[1]*.09],[a[0]-out[0]*.55,.02,a[2]-out[1]*.55],.025,.025,false)}
  }
  const e=.45,W=-half-e,E=half+e,N=near+e,F=far-e
- board([W,N],[W,F],'far',4);board([W,F],[E,F],'ring',11);board([E,F],[E,N],'ring',2);board([E,N],[GATE+2.7,N],'ring',20);board([GATE-2.7,N],[W,N],'far',17)
+ board([W,N],[W,F],'far',4);board([W,F],[E,F],'ring',11);board([E,F],[E,N],'south',0);board([E,N],[GATE+2.7,N],'ring',20);board([GATE-2.7,N],[W,N],'far',17)
  // The gate: two leaves of tube with cloth, one of them open, and the lane of rails that leads to it from the warm-up.
  for(const [x,yaw] of [[GATE-2.6,-1.9],[GATE+2.6,PI+1.75]] as const){const f=new Face(b,x,0,N,yaw),m=galv();for(const v of [.15,1.1])b.pipe(m,[f.at(0,v),f.at(2.5,v)],.022,low?3:5);for(const u of [0,1.25,2.5])b.pipe(m,[f.at(u,.05),f.at(u,1.12)],.022,low?3:5);const a=f.at(.05,.2),c=f.at(2.45,.2);cloth.quad(a,c,[c[0],1.05,c[2]],[a[0],1.05,a[2]],'far',9);cloth.quad(c,a,[a[0],1.05,a[2]],[c[0],1.05,c[2]],'far',14)}
  const planks=(p:Q,q:Q)=>{const L=hypot(q[0]-p[0],q[1]-p[1]),f=new Face(b,p[0],0,p[1],atan2(-(q[1]-p[1]),q[0]-p[0])),n=max(1,round(L/2.6)),y=(u:number)=>{const [x,,z]=f.at(u,0);return rise(x,z)}
@@ -59,11 +65,12 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(const [p,q] of [[[36.6,63],[36.6,84]],[[43.4,63],[43.4,88]],[[43.4,88],[70,92]],[[36.6,84],[30,96]],[[30,96],[64,118]],[[-57.5,57],[-57.5,-66]],[[-57.5,-66],[-55,-88]]] as [Q,Q][])planks(p,q)
  yield
  // ---- north: the flags of the nations along the boards, then both tracks and the stables
- {const at:P3[]=[];for(let z=54,i=0;z>-88;z-=6.05+.3*(r()-.5),i++)at.push([-53.6+.25*(r()-.5),rise(-53.6,z),z]);flagpoles(b,print,at,{...look,h:6.7,w:1.65,turn:WIND,force:.82,flown,first:3})}
+ {const at:P3[]=[];for(let z=54,i=0;z>-88;z-=4.05+.25*(r()-.5),i++)at.push([-53.6+.25*(r()-.5),rise(-53.6,z),z]);flagpoles(b,print,at,{...look,h:6.7,w:2.35,turn:WIND,force:1.62,flown,first:3})}
  course(b,sandIn,{low,out:1,posts:0xe9eae4});course(b,sandOut,{low,out:-1,posts:0x2f6a45,double:true});course(b,turfOut,{low,out:-1,posts:0xe9eae4})
  yield
  ecuries(b,print,low,.75);yield
  castle(group(sc),low);yield
+ tribune(b,low);houses(b,rise,low,rand(1846));yield
  // ---- west: the tent of the guests. Its long side stands open to the ring, dark inside, a floor of planks half a metre up.
  {
   const x0=-46,x1=8,z0=63.2,z1=83.2,cx=(x0+x1)/2,h=4.1,rise_=3.7,F_=.55,f=frame(b,cx,0,(z0+z1)/2,PI,x1-x0,z1-z0,{...look,h,rise:rise_,bay:5.4,floor:F_,wall:0x3f1322}),deck=paint('timber',0x9a7450)
@@ -98,21 +105,23 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
   for(let i=0,n=low?11:26;i<n;i++){const x=x0+.4+(x1-x0-.8)*(i+.5)/n,z=z0-.42,t=[red,red,pink,white][floor(r()*4)];l.dome('geranium',[x,.16,z],[.52,.34,.36],low?4:9,.32,{from:-.1,shade:.45});l.dome(r()<.7?'geranium':'hydrangeas',[x,.26,z],[.50,.32,.34],low?4:9,.26,{from:.05,bloom:true,tints:[t,t,white],shade:.66})}
  }
  yield
- // ---- south: one stand of twelve low rows with seats the colour of sand, wine-red cloth along its back
- const t=new Tiers(stage,{x:53.4,z:-19,yaw:-PI/2},5),rows=12,tread=.8,up=.31,x0=-26,x1=26,y0=.62,z0=-1.5
+ // ---- south: one stand of nine low rows with seats the colour of sand, wine-red cloth along its back. A head over the cloth
+ // of the last row is as high as the lorry behind it: the peaks of the tents look over it by a metre or two (photographs of 2025)
+ const t=new Tiers(stage,{x:53.4,z:-19,yaw:-PI/2},5),rows=9,tread=.78,up=.245,x0=-26,x1=26,y0=.42,z0=-1.5
  {
   const edges=[x0,-13.2,0,13.2,x1],top=y0+up*(rows-1),back=z0-rows*tread
-  t.rows({edges,aisle:1.2,gap:low?1.06:.52,tier:{z:z0,y:y0,rows,tread,rise:up},colour:()=>CREAM,full:(x,j)=>abs(x)>22&&j>8?.6:.94,hoops:0,deck:0x6f675c,ends:true})
+  t.rows({edges,aisle:1.2,gap:low?1.06:.52,tier:{z:z0,y:y0,rows,tread,rise:up},colour:()=>CREAM,full:(x,j)=>abs(x)>22&&j>6?.6:.90,hoops:0,deck:0x6f675c,ends:true})
   b.quad(alu(),t.world([x0,y0,-.25]),t.world([x1,y0,-.25]),t.world([x1,y0,z0]),t.world([x0,y0,z0]));cloth.quad(t.world([x0,0,-.24]),t.world([x1,0,-.24]),t.world([x1,y0-.02,-.24]),t.world([x0,y0-.02,-.24]),'plain')
-  t.guard([x0,y0,-.28],[x1,y0,-.28],1.0,{bars:low?9:.9,every:2.3})
   // The cloth behind the last row, a rail of steps down either end as one sees it from the ring.
-  cloth.quad(t.world([x0,top,back+.03]),t.world([x1,top,back+.03]),t.world([x1,top+1.25,back+.03]),t.world([x0,top+1.25,back+.03]),'plain',3);cloth.quad(t.world([x1,.6,back-.03]),t.world([x0,.6,back-.03]),t.world([x0,top+1.25,back-.03]),t.world([x1,top+1.25,back-.03]),'plain',9)
+  // The day comes through it from behind, so from the ring it is a brighter red than the boards, slack between its ties and in folds.
+  {const m=paint('canvas',0x8f2a50),n=low?26:104,at=(i:number,h:number):P3=>t.world([x0+(x1-x0)*i/n,top+h*(1.12-(i%4===2?.035:0)),back+.05+(i%2?.045:0)*(1-.5*h)]);for(let i=0;i<n;i++){const k=.80+.34*r()+(i%2?.08:0);b.hue=[k,k*.98,k];b.leaf(m,at(i,0),at(i+1,0),at(i+1,1),at(i,1))}b.hue=undefined}
+  cloth.quad(t.world([x1,.3,back-.03]),t.world([x0,.3,back-.03]),t.world([x0,top+1.12,back-.03]),t.world([x1,top+1.12,back-.03]),'plain',9)
   for(const x of [x0,x1])for(let j=0;j<rows;j++)t.guard([x,y0+up*j,z0-tread*j+.02],[x,y0+up*j,z0-tread*(j+1)],1.08,{bars:low?9:.16,every:.8});for(const x of low?[x0,x1]:[x0,-13.2,0,13.2,x1])t.scaffold([x,z0],[x,back],q=>y0-.2+up*floor(q*(rows-1)),{bay:1.8,lift:1.6});t.scaffold([x0,back+.1],[x1,back+.1],()=>top-.2,{bay:low?7.8:2.6})
   for(const x of [-13.2,13.2]){t.stair([x,0,back-3.6],[x,top,back-.05],1.4);}
-  for(let i=0;i<(low?16:60);i++)t.person(x0+53*r()-1,0,.15-.0-.05*r()>9?0:-.02,false)
+  for(let i=0;i<(low?20:84);i++)t.person(x0+53*r()-1,0,.15-.0-.05*r()>9?0:-.02,false)
   t.end()
   // White poles behind the last row, a flag on each, and the same on the ground before the big tent.
-  const at:P3[]=[];for(let x=x1-1;x>x0;x-=3.9+.3*(r()-.5)){const p=t.world([x,0,back-.45]);at.push([p[0],0,p[2]])}flagpoles(b,print,at,{...look,h:10.8,w:3.5,turn:WIND,force:.82,flown,first:9,foot:.3})
+  const at:P3[]=[];for(let x=x1-1;x>x0;x-=3.15+.3*(r()-.5)){const p=t.world([x,0,back-.45]);at.push([p[0],0,p[2]])}flagpoles(b,print,at,{...look,h:7.1,w:1.62,turn:WIND,force:.82,flown,first:9,foot:.3})
  }
  yield
  // ---- both ends of the stand: a big tent with a drawn-up roof, by the gate for the riders who wait, by the castle for a bar
@@ -124,11 +133,11 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(let i=0;i<(low?16:58);i++){const z=-47-24*r(),x=51.6+(i%3?1.2*r():9*r());person(x,rise(x,z),z,i%5===4,-PI/2+(r()-.5)*.8)}
  for(let i=0;i<(low?22:92);i++){const z=8.5+48*r(),x=51.5+(i%3?1.2:4.6)*r();person(x,0,z,false,-PI/2+(r()-.5)*.8)}
  yield
- // ---- the street of the traders behind the stand: planks underfoot, small tents with a peak on either side
+ // ---- the street of the traders behind the stand: planks underfoot, tents of five metres with a high peak on either side
  {
   const m=paint('timber',0xbd9566);for(let i=0;i<(low?8:44);i++){const n=low?8:44,z=42-108*i/n,h=108/n,k=.85+.25*r();b.hue=[k,k*.99,k*.96];const y=(x:number)=>rise(x,z)+.09;b.quad(m,[75.2,y(75),z],[80.8,y(81),z],[80.8,y(81),z-h+.02],[75.2,y(75),z-h+.02],[1,0,0])}b.hue=undefined
-  for(const [x,yaw,from] of [[71.6,PI/2,39],[84.4,-PI/2,41.5]] as const)for(let i=0;i<19;i++){
-   if(r()<.10)continue;const z=from-5.35*i-(i>9?2.4:0),w=4.9,y=rise(x,z);pagoda(b,x,y,z,yaw,w,{...look,walls:r()<.8?'krl':'k',peak:.70,curtains:i%3===0});if(low||x>80)continue
+  for(const [x,yaw,from] of [[70.6,PI/2,40],[84.4,-PI/2,41.5]] as const)for(let i=0;i<(x<80?20:19);i++){
+   if(r()<(x<80?.03:.10))continue;const near=x<80,z=from-(near?5.12:5.35)*i-(i>(near?10:9)?2.4:0),w=near?4.95:4.9,y=rise(x,z);pagoda(b,x,y,z,yaw,w,{...look,walls:r()<.8?'krl':'k',h:near?2.9:2.45,peak:near?.72+.04*r():.70,curve:near?1.55:2.1,bare:near,curtains:i%3===0});if(low||x>80)continue
    const f=new Face(b,x,y,z,yaw);f.box(paint('timber',0x9c7a52),-1.9,1.9,.02,.9,1.2,1.7,'b');for(let k=0;k<4;k++)f.box(paint('canvas',[0x24324a,0x7d2338,0xd8cdb6,0x3f5a46,0xb98a4d,0x1f2022][floor(6*r())]),-1.8+k*.95,-1.1+k*.95+.1*r(),1.0,1.7+.3*r(),-1.9,-1.7)
   }
   for(let i=0;i<(low?20:120);i++){const z=42-106*r(),x=75.4+5.2*r();person(x,rise(x,z)+.09,z,false,(r()<.5?0:PI)+(r()-.5)*.9)}
@@ -170,6 +179,9 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
   // The deer of rusty plate that watches over the terrace is cut from one sheet.
  }
  yield
+ // The pool between the fences: a blue skin over a kerb of planks, full to a hand below it.
+ for(const o of islandsOf(stage.c)){const w=o.bed.pool;if(!w)continue;const f=new Face(b,o.x,rise(o.x,o.z),o.z,o.ry),skin=paint('fibre',0x3f86c6),L=w.l,D=w.d
+  f.box(paint('glass',0x2c6ea6),-L,L,0,.10,-D,D,'b');for(const [u0,u1,o0,o1] of [[-L-.22,L+.22,D,D+.22],[-L-.22,L+.22,-D-.22,-D],[-L-.22,-L,-D,D],[L,L+.22,-D,D]] as const)f.box(skin,u0,u1,0,.17,o0,o1,'b')}
  const things=atWork(stage,b,r)
  const frame_=group(root);b.into(frame_);settle(frame_,{cell:70})
  yield
@@ -181,4 +193,4 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The front block of the stables, the whole castle and the house of Enghien are built here, from their plans. What stands behind them is the survey's.
 const ours=(x:number,z:number)=>x>-160&&x<-30&&z>-568&&z<-455||x>-152&&x<-112&&z>-136&&z<48||x>-240&&x<-185&&z>-80&&z<-20||x>10&&x<122&&z>-652&&z<-594
-export const chantilly:Setting={fair:null,whole,land:{plants:trees().map(p=>({up:0,...p})),keep:(x,z,h)=>h>0?!ours(x,z)&&hypot(x,z)<700:!inner(x,z)&&!garden(x,z)}}
+export const chantilly:Setting={fair:null,whole,land:{plants:trees().map(p=>({up:0,...p})),keep:(x,z,h)=>h>0?!ours(x,z)&&!stands(x,z)&&!town(x,z)&&hypot(x,z)<700:!inner(x,z)&&!garden(x,z)&&!apron(x,z)}}

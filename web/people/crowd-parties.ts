@@ -4,6 +4,7 @@
 // Everything follows from where the seats are, so a replay fills the same ones.
 import type {Does} from './crowd-tasks'
 import type {Pace} from './crowd-walk'
+import {stops} from '../../content/circuit'
 import type {Course} from '../../content/courses'
 import {floorOf,inside,sideOf,type Floor} from '../../content/small'
 import type {Person} from '../crowd'
@@ -12,7 +13,7 @@ import {attendance} from '../season'
 import {stature} from './crowd-bodies'
 import type {ScanName,Wear} from './crowd-scans'
 import {flagged,mirrored,others} from './crowd-rest'
-import {dressedUp,logeCloth,looks,settledAt} from './crowd-loge'
+import {dressedUp,logeCloth,looks,lunching,settledAt} from './crowd-loge'
 import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,pale,placeOf,railKit,seatedKit,standingKit,warmth,wool} from './crowd-wardrobe'
 
 const {floor,min,max,abs,sin,cos,hypot,round,PI,atan2}=Math
@@ -25,17 +26,19 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  behind?:boolean,
  // In the rain (crowd-rain.ts): what they wear or hold, how long they wait with it, its
  // colour, towards whom the umbrella leans, whether they stay dry, and under whose umbrella.
+ // `films`: has the telephone before the eyes for as long as there is a horse to see.
+ films?:boolean,
  waves?:'linen'|'scarf'|'phone',gear?:number,wait?:number,dye?:number,shares?:number,dry?:boolean,under?:Guest,
  // People with a job (crowd-jobs.ts): which, the figure that plays them, and where a spare rail lies.
  // `has`: sits on her case, keeps a cooler ready, or talks to the one beside.
  job?:string,figure?:string,rail?:number,
  // Whoever was scanned from life (crowd-scans.ts): which of them, what they have on, and the two colours of a cap.
- scan?:ScanName,wears?:Wear[],hat?:[number,number],hatted?:boolean,brimmed?:boolean,mane?:number,has?:'case'|'cooler'|'talk'|'seat',
+ scan?:ScanName,wears?:Wear[],hat?:[number,number],hatted?:boolean,brimmed?:boolean,mane?:number,/* Long hair over the shoulders 1, to the collar 2 (crowd-manes.ts). */loose?:1|2,has?:'case'|'cooler'|'talk'|'seat',
  // One of the public near by (crowd-public.ts): what is dyed of the clothes they were photographed in, and the colour that is
  // seen from afar. `pair` are the two of a card for two.
  // `twin`: at work beside somebody with the same face, so one of the public takes the place, in the shirt and trousers of the crew.
  twin?:boolean,legs?:number,
- dressed?:{top?:number,legs?:number,cloth:number},pair?:{scan:ScanName,dressed:NonNullable<Guest['dressed']>,mane?:number}[],bareheaded?:boolean,
+ dressed?:{top?:number,legs?:number,/* In shorts: 1 on a man, 2 on a woman. */bare?:1|2,cloth:number},pair?:{scan:ScanName,dressed:NonNullable<Guest['dressed']>,mane?:number}[],bareheaded?:boolean,
  // `two` where somebody else says how many metres two steps of his are (crowd-course-walk.ts): then `step` is for his own legs.
  // On the way somewhere: sets the place for a time, how far through the step, and how much of a walk it is.
  walk?:(now:number,home?:number)=>void,step?:number,two?:number,going?:number,brisk?:Pace,climb?:{rise:number,row:number},
@@ -90,7 +93,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
  // Everyone with a flag, a job or a fixed part keeps it, and their place.
  const free=(p:Person)=>p.who===undefined
  for(const p of people)if(!free(p)){const r=rand(place(p));out.push({...p,sheet:p.stand?'standing':'seated',cloth:p.dyed?colourFor(dress,cool,r(),r()):0xcfccc3,mirror:false,tilt:0,packed:0,sky:1})}
- const seated=people.filter(p=>free(p)&&!p.role&&!p.stand),upright=people.filter(p=>free(p)&&!p.role&&p.stand)
+ const seated=people.filter(p=>free(p)&&!p.role&&!p.stand),upright=people.filter(p=>free(p)&&!p.role&&p.stand&&!p.watches)
  // The stand as a whole: which way it faces, how long and how high it is.
  const stands=new Map<number,{u0:number,u1:number,y0:number,y1:number}>(),side=(p:Person)=>((round(p.yaw/(PI/2))%4)+4)%4,along=(p:Person)=>side(p)%2?p.z:p.x
  for(const p of seated){const k=side(p),s=stands.get(k)??{u0:1e9,u1:-1e9,y0:1e9,y1:-1e9};s.u0=min(s.u0,along(p));s.u1=max(s.u1,along(p));s.y0=min(s.y0,p.y);s.y1=max(s.y1,p.y);stands.set(k,s)}
@@ -124,7 +127,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
   const kit=kits[sheet][who]??'',shy=r();let cloth=colourFor(dress,cool,shy,r());
   // Pale sleeves run into each other and into the hands. One of them is enough for a few seats.
   if(pale(cloth)){let next=false;for(let a=-1;a<=1&&!next;a++)for(let b=-1;b<=1&&!next;b++)for(const q of met.get('pale'+block(p.x+3*a,p.z+3*b))??[])if(hypot(q.x-p.x,q.z-p.z)<1.75){next=true;break}
-   if(next&&shy*5333%1<.62)cloth=dress.most[floor(shy*7919%1*dress.most.length)];else if(warmth[sheet].includes(who))cloth=wool(shy*3571%1)}
+   if(next&&shy*5333%1<.62)cloth=dress.most[floor(shy*7919%1*dress.most.length)];else if(warmth[sheet].includes(who))cloth=wool(shy*3571%1,dress,cool)}
   if(pale(cloth)){const k='pale'+block(p.x,p.z),l=met.get(k);if(l)l.push(p);else met.set(k,[p])}
   const key=sheet+block(p.x,p.z),here=met.get(key),me={...p,who};if(here)here.push(me);else met.set(key,[me])
   if(kit.includes('G'))cloth=[0xf0ede6,0xe8e5dd,0xdedbd2,0xc4bda9][floor(4*r())]
@@ -160,17 +163,24 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
   })
  })
  // The boxes are sold out, and nobody there has wandered in from the stand.
+ const lunch=!course?.night&&course?.circuit?.hour!=='evening'&&lunching.has(stops[course?.circuit?.site??0]?.place??'')
  for(const p of people)if(p.role&&free(p)){
   // Nobody sits near their double here either, and with so few to choose from the one comes who is furthest from it.
   const r=rand(place(p)^4211),sheet=p.stand?'standing':'seated',from=looks[sheet],alike=(l:typeof from[number])=>{let d=6;for(const q of out)if(q.role&&q.sheet===sheet&&q.who===l.who&&q.figure===l.figure)d=min(d,hypot(q.x-p.x,q.z-p.z));return d}
   let look=from[0],top=-1;for(const l of from){const s=alike(l)*(.55+.45*r())*min(1.25,.62+.25*l.often);if(s>top){top=s;look=l}}
-  const who=look.who,q:Guest={...p,who,sheet,...(look.figure?{figure:look.figure,weave:0}:{}),cloth:logeCloth(look,r(),r()),mirror:r()<.5,tilt:(r()-.5)*.07,size:stature(r()),packed:0,sky:1,follow:r()<.2?.25:.85+.2*r()}
+  const who=look.who,q:Guest={...p,who,sheet,...(look.figure?{figure:look.figure,weave:0}:{}),cloth:logeCloth(look,r(),r(),lunch),mirror:r()<.5,tilt:(r()-.5)*.07,size:stature(r()),packed:0,sky:1,follow:r()<.2?.25:.85+.2*r()}
   if(!p.stand){q.rest=settledAt(r());q.mirror=mirrored(who,q.rest[0],r()<.5?1:-1)??q.mirror}
   out.push(q)
  }
  emptySeats.set(out,groups.filter((_,i)=>!stay.has(i)).flatMap(g=>g.people))
  const strolling=(p:Person,r:()=>number,near:'standing'|'rail'='standing')=>guest(p,near,r)
  out.push(...atTheRail(upright,strolling,lists.rail,sold,floorOf(course)))
+ // At a board without seats behind it they come for the horse and nobody turns the back to it. Those in front have both arms on it.
+ for(const p of people)if(p.watches&&free(p)){
+  const r=rand(place(p)^9173),films=r()<.22,q=guest(p,!films&&(p.watches==='leans'?r()<.8:r()<.5)?'rail':'standing',r);if(films)q.films=true;if(q.sheet==='rail'){const arms=leaning.includes(q.who!),free_=leaning.filter(i=>(lists.rail[i]??0)>0&&!double(i,p,'rail'))
+   if(p.watches==='leans'&&!arms&&r()<.30&&free_.length)q.who=free_[floor(r()*free_.length)];else if(p.watches!=='leans'&&arms)q.who=[10,17,18][floor(3*r())]}
+  if(films||q.who===10||p.watches==='leans')q.follow=.9+.3*r();out.push(q)
+ }
  // Stairs are never empty: somebody is late, or fetches coffee.
  out.push(...stairs(seated,r0).map(p=>strolling(p,rand(place(p)))))
  return out

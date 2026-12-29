@@ -14,6 +14,9 @@ const ease=(a:number,b:number,x:number)=>{const t=min(1,max(0,(x-a)/(b-a)));retu
 // how much of its weight it carries. There is one horse, so all materials share them.
 export const soles={
  soleAt:{value:Array.from({length:4},()=>new T.Vector4(0,-99,0,0))},
+ // How the sole leans: how much it rises for each metre to x and to z, and how high its middle is. A hoof that rolls over its toe still
+ // stands, and its heel is already in the air. web/light/contact.ts reads it off the drawn hoof.
+ soleLean:{value:Array.from({length:4},()=>new T.Vector3())},
  // How tall the grass is, how high the sand comes, in metres. Nought where there is none.
  soleIn:{value:new T.Vector2()},
  // Which way his shadow falls on the level ground, as long as one where one sun makes it. Nought under many lamps.
@@ -35,7 +38,7 @@ export function treadAt(c:Course,s:Float32Array){
   o.set(u,y,w,1-ease(.004,.035,s[33]+s[49+4*i]-y))
  })
 }
-export const noFeet=()=>{for(const o of soles.soleAt.value)o.set(0,-99,0,0)}
+export const noFeet=()=>{for(const o of soles.soleAt.value)o.set(0,-99,0,0);for(const o of soles.soleLean.value)o.set(0,0,0)}
 
 // Two rows of blades, pointed and leaning, in the plane that faces the lens. The
 // nearer row is taller and thinner. `u` runs to the right in metres from the sole.

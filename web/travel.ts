@@ -5,6 +5,7 @@ import {openPacks,packsOpen} from './engine/packs'
 import {stops} from '../content/circuit'
 import {atHome} from '../content/home'
 import {loadPlace,placeOf} from './estate'
+import {loadPosed,posedReady} from './people/posed'
 import {regions} from './estate-styles'
 import {loadFlags} from './flag-film'
 import {borrowed,loadTrees} from './forest'
@@ -35,7 +36,7 @@ export const fetchRing=(c:Course,horse=saddled.horse())=>loadRing(atHome(c),sits
 // Whether a place stands already, so that nobody has to open a pack for it. The game says so (app/boot.ts).
 export const standing={here:(_c:Course,_horse?:number)=>false}
 export const arrived=(c:Course,horse?:number)=>ringFor(c,horse)&&surveyed(c)&&(atHome(c)||packsOpen(packsOf(c))||standing.here(c,horse))
-const surveyed=(c:Course)=>{if(atHome(c))return homeReady(c);if(c.land)return landReady(c.land)&&platesFor(c).every(plateReady);const place=placeFor(c);return c.mode===1||c.mode===2||(!place||!!placeOf(place)&&horizonReady(place))&&there.has(key(c))}
+const surveyed=(c:Course)=>{if(atHome(c))return homeReady(c);if(c.land)return landReady(c.land)&&platesFor(c).every(plateReady);const place=placeFor(c);return c.mode===1||c.mode===2||(!place||!!placeOf(place)&&horizonReady(place))&&there.has(key(c))&&posedReady(c)}
 // Packed work: what every ring asks for (kept/rings.vault) and what this machine has worked out for this one before.
 // What the start had open (kept/start.vault) is asked for again by whoever rides with another rider or over water.
 // They stay open until the last of it is taken, some seconds after the start, and then the memory goes back (engine/packs.ts).
@@ -52,7 +53,7 @@ function survey(c:Course){
  if(surveyed(c))return Promise.resolve()
  const k=key(c);let going=under.get(k)
  // The halls came with the game, all but the horses that wait behind the scenes.
- if(!place)return loadPonies().then(()=>{there.add(k)})
- if(!going)under.set(k,going=Promise.all([loadFlags(),loadPlace(place),loadHorizon(place),loadPlates(c),loadPonies(),loadTrees(treesOf(c))]).then(()=>{there.add(k)}).finally(()=>{under.delete(k)}))
+ if(!place)return Promise.all([loadPonies(),loadPosed(c)]).then(()=>{there.add(k)})
+ if(!going)under.set(k,going=Promise.all([loadFlags(),loadPlace(place),loadHorizon(place),loadPlates(c),loadPonies(),loadTrees(treesOf(c)),loadPosed(c)]).then(()=>{there.add(k)}).finally(()=>{under.delete(k)}))
  return going
 }

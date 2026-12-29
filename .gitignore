@@ -19,3 +19,6 @@ desktop/pictures/
 /dist/
 /evidence/
 .passed/
+
+# Scratch files of the workshop.
+/tools/tmp/

@@ -126,7 +126,7 @@ export function atWork(k:Work,s:Stage,G_:Put[]):[number,number,number][]{
  // Whoever walks round with a pass, in ones and twos, on the green cloth.
  for(let i=0;i<(s.low?14:46);i++){const q=sideAt(58,-1)+(sideAt(58,1)-sideAt(58,-1))*lot([i,1,61]),d=1.0+1.6*lot([i,2,61]),p=place(q,d);if(Math.abs(q-middle)<14&&d<2)continue;const yaw=yawAt(inner,q)+(lot([i,3,61])<.55?0:PI*2*lot([i,4,61]));k.person(p[0],G,p[2],false,yaw);if(lot([i,5,61])<.45)k.person(p[0]+.62*cos(yaw),G,p[2]-.62*sin(yaw),false,yaw+.5*(lot([i,6,61])-.5))}
  // The car of whoever pays for the class, and the tractor's place.
- cars(s,[{x:-42.2,z:27.5,yaw:PI/2+.06,kind:1,tone:0xe2e3e0,y:G},{x:39.5,z:96,yaw:.1,kind:2,tone:0xdfe0dd,y:G},{x:-40.5,z:98,yaw:PI-.1,kind:2,y:G}])
+ cars(s,[{x:-42.2,z:27.5,yaw:PI/2+.06,kind:1,tone:0xe2e3e0,y:G},...[-21.5,23.5].map((o,i)=>{const p=place(middle+o,3.4);return {x:p[0],z:p[2],yaw:yawAt(inner,middle+o)+(i?-.5:.45),kind:1,tone:i?0x23303f:0xc9ccca,y:G+.14}}),{x:39.5,z:96,yaw:.1,kind:2,tone:0xdfe0dd,y:G},{x:-40.5,z:98,yaw:PI-.1,kind:2,y:G}])
  return feet
 }
 // The wall where a rider is asked how it was, by the corner.

@@ -58,9 +58,10 @@ export function vista(root:T.Object3D,name:string,o:Air&{low:boolean,name:string
  s.strips.forEach((q,n)=>{
   if(o.only&&!o.only.includes(n))return
   const {nx,ny}=q,NX=Math.ceil(nx/leap),NY=Math.ceil(ny/leap),first=p.length/3
+  // The upper edge stays three rows inside its strip. On the edge itself the one above shone through, as a dotted line in the sky.
   for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){
    const I=Math.min(nx,i*leap),J=Math.min(ny,j*leap),u=I/nx,v=J/ny,a=hand*(q.a0+(q.a1-q.a0)*u)+turn,d=q.far[J*(nx+1)+I]/16*away
-   p.push(d*Math.sin(a),EYE+d*(q.e0+(q.e1-q.e0)*v)*rise,-d*Math.cos(a));uv.push(u,1-(q.top+q.high*(1-v))/s.high)
+   p.push(d*Math.sin(a),EYE+d*(q.e0+(q.e1-q.e0)*v)*rise,-d*Math.cos(a));uv.push(u,1-(q.top+Math.max(3,q.high*(1-v)))/s.high)
    if(!i||!j)continue
    let any=0;for(let y=J-1;y>=(j-1)*leap;y--)for(let x=I-1;x>=(i-1)*leap;x--)any|=q.full[y*nx+x]
    if(any){const c=first+j*(NX+1)+i,f=c-NX-1;if(hand>0)ix.push(f-1,f,c,f-1,c,c-1);else ix.push(f-1,c,f,f-1,c-1,c)}

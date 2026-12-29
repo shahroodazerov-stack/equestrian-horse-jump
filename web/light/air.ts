@@ -52,7 +52,9 @@ export function houseLights(){
  const chunk=T.ShaderChunk.fog_fragment,start='#ifdef USE_FOG'
  if(!chunk.includes(start)||!chunk.includes(line))throw Error('Unexpected fog shader')
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
-  if(fogDensity>.5){float thin=fract(fogDensity);if(thin>.5)thin-=.7;else if(thin>.25)thin-=.3;thin*=vFogDepth;fogFactor=1.-exp(-thin*thin);}`).replace(start,`#ifdef USE_FOG
+  if(fogDensity>.5){float thin=fract(fogDensity);if(thin>.5)thin-=.7;else if(thin>.25)thin-=.3;thin*=vFogDepth;fogFactor=1.-exp(-thin*thin);
+   // The haze of a harbour at dusk has the colour of its lamps, and none of them stands between the houses on the slope.
+   if(fogDensity>8.5&&fogDensity<9.5)fogFactor*=mix(1.,.12,smoothstep(90.,200.,vFogDepth));}`).replace(start,`#ifdef USE_FOG
   #if defined(FOG_EXP2)&&(defined(STANDARD)||defined(LAMBERT)||defined(PHONG))
   if(fogDensity>.5&&fogDensity<9.5){
    vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);
@@ -73,10 +75,18 @@ export function houseLights(){
    // guests under the canvas have their light, the roofs above them, the boats and the town have what is left of the sky.
    else if(fogDensity>8.5){
     out_=length(max(abs(at.xz-vec2(2.,22.))-vec2(24.,41.),0.));float gone=max(smoothstep(7.,30.,out_),smoothstep(6.6,9.2,at.y)*smoothstep(-6.,4.,out_));
-    gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(1.),vec3(.115,.135,.28),gone);
+    // The truss of a mast stands in the light of its own heads up to the top, and so do the frames that hold them (0059). Five of them stand in a row before the red tent.
+    float mast_=1.;if(at.y>2.&&at.y<12.6){vec2 r_=at.xz-vec2(21.1,-3.5),m0=abs(at.xz-vec2(1.4,61.6)),m1=abs(at.xz-vec2(30.4,58.2)),m2=abs(r_-vec2(3.6,10.2)*clamp(floor(dot(r_,vec2(.03077,.08718))+.5),0.,4.)),m3=abs(at.xz-vec2(-26.9,4.1)),m4=abs(at.xz-vec2(4.4,-25.2)),m5=at.xz-vec2(-13.33,27.74);
+     m5=abs(vec2(dot(m5,vec2(-.4061,-.9138)),dot(m5,vec2(.9138,-.4061))));m5.x=at.y>9.3?m5.x-5.9:abs(m5.x-5.);// the two towers and the beam over the screen
+     float wide_=at.y>10.2?1.9:.66;mast_=smoothstep(wide_-.06,wide_+.09,min(min(max(m0.x,m0.y),max(m1.x,m1.y)),min(max(m2.x,m2.y),min(max(m3.x,m3.y),min(max(m4.x,m4.y),max(m5.x,m5.y))))));}
+    // A white roof is as blue as the sky over it. The boats at the quay have what spills over the first row, a cool grey that fades from berth to berth (0060).
+    vec3 rest_=mix(vec3(.125,.14,.62),vec3(.44,.40,.42)*mix(1.,.45,smoothstep(16.,95.,out_)),smoothstep(-25.,-28.,at.x)*smoothstep(46.,24.,at.y));
+    // The blue lies on a roof and not under it.
+    rest_=mix(rest_,vec3(.20,.17,.15),smoothstep(-.1,-.4,dot(normal,viewMatrix[1].xyz)));
+    gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(2.4,2.45,2.5)*smoothstep(0.,8.,at.y)+.8,mix(vec3(1.),rest_,gone),mast_);
     // The gardens between the houses have no lamp and stand before a dark mountain. UMBRELLA is only defined for trees.
     #ifdef UMBRELLA
-    gl_FragColor.rgb*=mix(vec3(1.),vec3(.50,.52,.46),smoothstep(95.,190.,out_));
+    gl_FragColor.rgb*=mix(vec3(1.),vec3(.26,.40,.44),smoothstep(60.,150.,out_));
     #endif
    }
    // Barcelona at nine in the evening. Masts of twenty-two metres: the trees behind the hedge stand in their light up to the crown.

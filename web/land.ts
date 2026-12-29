@@ -54,7 +54,10 @@ const boughs=`float lot_(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973
    float bough(vec2 p){vec2 i=floor(p),o=p-i;o=o*o*(3.-2.*o);return mix(mix(lot_(i),lot_(i+vec2(1.,0.)),o.x),mix(lot_(i+vec2(0.,1.)),lot_(i+1.),o.x),o.y);}`
 // Where a place has built its own far view, the hills leave it free: degrees right of ahead and half its width.
 const views:Record<string,readonly [number,number]>={versailles:[.4,7.2],alula:[-83,11]}
-const behind=new Set(['chantilly'])
+// So do they where water lies between: the woods of Staten Island were drawn before the ferry and over the harbour.
+// From the top of the stands at Versailles one looks over the park and sees wood behind wood and no hill: the survey's hills stood over them like snow.
+const sunk=new Set(['versailles'])
+const behind=new Set(['chantilly','monaco','ramatuelle','cascais','barcelona','falsterbo','vejer','newyork','miami'])
 // Where the photographs of the show have a mountain higher than the survey sees it from the middle of the ring, because the houses under it stand
 // closer than the grid of the survey can tell: degrees right of ahead, half the width, how many times higher.
 const raised:Record<string,readonly [number,number,number]>={monaco:[177,52,1.25]}
@@ -62,7 +65,7 @@ const raised:Record<string,readonly [number,number,number]>={monaco:[177,52,1.25
 const tone:Record<string,number>={monaco:.60,athens:.80}
 // How many times thicker the air stands before the hills by day than `murk` says. Over the harbour of Monaco on a summer day the mountain
 // behind the town is 100, 121, 153 in the light and 65, 86, 116 in the shade (0179 of the show's gallery).
-const summer:Record<string,number>={monaco:4,aachen:3.2,athens:1.9}
+const summer:Record<string,number>={monaco:2.5,aachen:3.2,athens:1.9}
 // Air that carries dust and salt from the strait is grey and a little yellow, not blue: how much of the blue is left in it.
 const dusty:Record<string,number>={vejer:.28}
 // Where the plate is lighter at the horizon than the sky over the hills, the haze before them came out white. How much of its light is left.
@@ -78,29 +81,34 @@ const crowned=`float crown_(vec2 way,float cell,out vec3 n_,out vec2 own_){
     for(int j=-2;j<=1;j++)for(int i=-1;i<=1;i++){vec2 k=c+vec2(i,j),h=vec2(lot_(k+17.),lot_(k*1.31+71.));float s_=lot_(k+131.),R=.46+.44*s_*s_+.10*h.x;
      vec2 m=k+.5+(h-.5)*vec2(.95,.9),d=(p-m)/vec2(R,R*1.15);float r=dot(d,d);if(r<1.&&m.y-R*.3<low_){low_=m.y-R*.3;n_=vec3(d,sqrt(1.-r));own_=h;}}
     return low_<1e8?1.:0.;}`
-// Dust in dry air is the colour of the ground: far ridges fade to a brownish grey, not to blue.
-const arid=new Set(['alula'])
 // The mountain behind Monaco, as one sees it from the port: pale ribs of limestone where it is too steep for trees, and villas in groups along
 // its roads, thick at the foot and few above, each a pale wall under a brown roof with a lamp or two beside it. All in metres on the slope; the
 // distance goes in steps, as for the boughs.
-const terraces=(night:boolean,last:boolean)=>`{float el=atan(ray.y/flat_),D_=exp2(floor(log2(far_)*2.)/2.+.25),pix=length(gx+gy)/flat_*D_;vec2 m_=vec2(turn*6.2831853,el)*D_;
+const terraces=(night:boolean,last:boolean,crowns:boolean)=>`{float el=atan(ray.y/flat_),D_=exp2(floor(log2(far_)*2.)/2.+.25),pix=length(gx+gy)/flat_*D_;vec2 m_=vec2(turn*6.2831853,el)*D_;
      float soft_=1.-smoothstep(2.5,9.,pix),bare=.62*bough(m_/vec2(150.,46.)+3.)+.38*bough(m_/vec2(48.,17.)+17.);
      float cliff=smoothstep(.05,.20,(bare-.60)+.55*(.76-N.y))*smoothstep(500.,900.,far_);
-     vec3 stone=mix(vec3(.17,.155,.135),vec3(.46,.43,.37),clamp(.55*bough(m_*vec2(.21,.035)+5.)+.45*bough(m_*vec2(.07,.16)+9.)+.25*(bough(m_*.5)-.5),0.,1.))*(1.-.35*smoothstep(.62,.8,bough(m_*vec2(.4,.09)+2.)));
-     cliff*=smoothstep(.66,.50,.65*bough(m_/19.+4.)+.35*bough(m_/7.+8.));albedo=mix(albedo,stone,cliff*.92);
-     float quarter=smoothstep(.46,.66,.6*bough(m_/260.+7.)+.4*bough(m_/90.+31.))*exp(-max(0.,el*57.3-4.5)*.17)*smoothstep(420.,640.,far_)*(1.-.8*cliff);
+     vec3 stone=mix(vec3(.095,.092,.088),vec3(.235,.225,.205),clamp(.55*bough(m_*vec2(.21,.035)+5.)+.45*bough(m_*vec2(.07,.16)+9.)+.25*(bough(m_*.5)-.5),0.,1.))*(1.-.35*smoothstep(.62,.8,bough(m_*vec2(.4,.09)+2.)));
+     cliff*=smoothstep(.80,.44,.75*bough(m_/vec2(26.,15.)+4.)+.25*bough(m_/7.+8.));albedo=mix(albedo,stone,cliff*.80);grown*=1.-.9*cliff;${crowns?'lobe*=1.-.9*cliff;':''}
+     // Where the distance takes its next step a house was cut in two along the slope: there it goes behind the trees.
+     float step_=fract(log2(far_)*2.),seam=smoothstep(.0,.09,step_)*smoothstep(1.,.91,step_);
+     float quarter=smoothstep(.46,.66,.6*bough(m_/260.+7.)+.4*bough(m_/90.+31.))*exp(-max(0.,el*57.3-3.2)*.42)*smoothstep(420.,640.,far_)*(1.-.9*cliff);
      for(int k=0;k<3;k++){vec2 z_=vec2(47.-9.*float(k),27.-5.*float(k)),g_=m_/z_+float(k)*vec2(.37,.61),i=floor(g_),h=vec2(lot_(i+7.+float(k)*13.),lot_(i*1.3+51.)),e=vec2(lot_(i+91.),lot_(i*1.7+23.));
-      vec2 a_=(fract(g_)-.5-.4*(e-.5))*z_,w_=vec2(4.6+8.*h.y*h.y,3.0+4.2*e.x);float on=step(1.-.52*quarter,h.x);if(on<.5)continue;
+      vec2 a_=(fract(g_)-.5-.4*(e-.5))*z_,w_=vec2(4.6+8.*h.y*h.y,3.0+4.2*e.x);float on=step(1.-.40*quarter,h.x)*seam;if(on<.02)continue;
       float wall_=clamp(.5-max(abs(a_.x)-w_.x,abs(a_.y)-w_.y)/pix,0.,1.),roof_=clamp(.5-max(abs(a_.x)-w_.x-.5+(a_.y-w_.y)*1.4,abs(a_.y-w_.y-.9)-.9)/pix,0.,1.)*step(e.y,.75),floor_=step(.32,fract((a_.y+w_.y)/2.9));
-      vec3 paint_=mix(vec3(.66,.62,.54),e.x<.25?vec3(.62,.44,.30):vec3(.74,.70,.62),h.y)*(.7+.5*e.y);float pane=step(.45,fract(a_.x/2.3+e.y))*step(.35,floor_)*(1.-smoothstep(.5,1.6,pix));
-      albedo=mix(albedo,vec3(.26,.13,.075)*(.8+.5*h.y),roof_);albedo=mix(albedo,paint_*(1.-.7*pane),wall_);N=normalize(mix(N,vec3(-ray.x/flat_,.55,-ray.z/flat_),max(wall_,roof_)));grown*=1.-max(wall_,roof_);
+      vec3 paint_=mix(vec3(.40,.375,.33),e.x<.25?vec3(.38,.27,.19):vec3(.46,.44,.40),h.y)*(.7+.5*e.y);float pane=step(.45,fract(a_.x/2.3+e.y))*step(.35,floor_)*(1.-smoothstep(.5,1.6,pix));
+      wall_*=on;roof_*=on;albedo=mix(albedo,vec3(.26,.13,.075)*(.8+.5*h.y),roof_);albedo=mix(albedo,paint_*(1.-.7*pane),wall_);N=normalize(mix(N,vec3(-ray.x/flat_,.55,-ray.z/flat_),max(wall_,roof_)));grown*=1.-max(wall_,roof_);${crowns?'lobe*=1.-max(wall_,roof_);':''}
       // The garden's own trees stand before the lower half of it.
       ${night?`for(int j=0;j<2;j++){vec2 t_=vec2(lot_(i+float(j)*5.+3.),lot_(i+float(j)*9.+61.));if(t_.x>${last?'.62':'.8'})continue;vec2 b_=a_-vec2((t_.x*3.2-1.)*w_.x*1.3,-w_.y+(t_.y*1.6)*w_.y);float s_=max(.55,pix*.62);
        lights_+=exp(-dot(b_,b_)/(s_*s_))*mix(vec3(1.,.74,.44),vec3(.95,.93,.86),step(.45,t_.y))*(.35+1.1*lot_(i+float(j)*3.+33.))*min(1.,1.5/(s_*s_))*${last?'.85':'1.3'};}`:''}
      }}`
+// Hills are surveyed as angles from the ring. Round the horse, 690 metres off, they sank by a degree for a lens high up in a stand,
+// behind the roofs they stand over in a photograph from that seat. So they stand round the lens, at its height.
+// Dust in dry air is the colour of the ground: far ridges fade to a brownish grey, not to blue.
+const arid=new Set(['alula'])
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
  const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,free=open?undefined:views[stops[site].place??''],found=land.get(open?open.horizon??'':stops[site].place??''),shrub=open?undefined:scrubby[stops[site].place??'']
  if(!found)return false
+ if(!open&&sunk.has(stops[site].place??''))return true
  const [colour,form,{low:e0,high:e1}]=found,rad=Math.PI/180
  const texture=(img:HTMLImageElement,shrink:number)=>{
   let source:TexImageSource=img
@@ -162,14 +170,16 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      dx*=mix(1.,3.2,grown);dy*=mix(1.,3.2,grown);}`:`float grown=0.,clump=.5;
     {vec3 a_=textureGrad(map,at,dx*2.,dy*2.).rgb;float d_=exp2(floor(log2(200.*pow(500.,textureGrad(slope,at,dx*2.,dy*2.).z))*1.5)/1.5+.33),px=length(gx+gy)/flat_*d_;
      grown=smoothstep(-.02,.05,a_.g-a_.r)*smoothstep(.52,.38,a_.g)*(1.-smoothstep(1.2,4.5,px))*smoothstep(.985,.94,rise)*smoothstep(.0,.04,rise);
-     if(grown>.01){vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_))*d_;float A=bough(q*.17+3.7),B=bough(q*.17+vec2(41.3,9.1)),C=bough(q*.52+7.9),D=bough(q*.52+vec2(12.7,53.9)),E=bough(q*1.35+2.3);
+     if(grown>.01${stops[site].place==='newyork'?'&&false':''}){vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_))*d_;float A=bough(q*.17+3.7),B=bough(q*.17+vec2(41.3,9.1)),C=bough(q*.52+7.9),D=bough(q*.52+vec2(12.7,53.9)),E=bough(q*1.35+2.3);
       // Never through the cut or over the edge of the strip.
       at.x+=(3.6*(A-.5)+2.6*(C-.5))/6.2831853*k.x*grown/d_;at.y=1.-(back+1.-clamp(rise+(4.4*(B-.5)+2.8*(D-.5)+1.2*(E-.5))*grown/d_/(span.y-span.x),.004,.996))*.5;clump=.42*C+.33*D+.25*E;}}`}
     vec4 c=textureGrad(map,at,dx,dy);${open?'':/* It hangs down three degrees farther than the survey, for eyes high up; from below there is nothing in that part. */`c.a*=step(rise,.999)*step(${(-.6/(e1-e0)).toFixed(4)},rise)*there_;`}${free?`c.a*=smoothstep(${free[1].toFixed(1)},${(free[1]+1.6).toFixed(1)},abs(turn*360.-180.-(${free[0].toFixed(1)})));`:''}${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}if(c.a<.01)discard;
     vec3 f=textureGrad(slope,at,dx${open?'*1.7':''},dy${open?'*1.7':''}).rgb;
     vec3 albedo=pow(c.rgb,vec3(2.2))*${((open?1:tone[stops[site].place??'']??1)/1.6).toFixed(4)}${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:shrub?`*vec3(${shrub.slice(1).map(v=>v.toFixed(2)).join()})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':shrub?'*'+shrub[0].toFixed(2):''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
     float far_=200.*pow(500.,f.z);
-    ${riviera?'vec3 lights_=vec3(0.);'+terraces(!!c.night,last):''}
+    ${stops[site].place==='newyork'?`// The survey took the swell of the harbour and the trees of the island itself for land. What lies over the water is built: web/arena/newyork-shore.ts.
+    {float a_=turn*360.-180.;if(far_<1500.||a_<-100.||a_>138.)discard;}`:''}
+    ${riviera?'vec3 lights_=vec3(0.);'+terraces(!!c.night,last,!!rig.wooded):''}
     ${shrub?`// Kermes oak and lentisk as high as a man, grown together to a coat with holes in it: grey green, the pale stone only in the holes and along the
     // edges. A single bush is no wider than a dot from here, so what one sees is their clumps, some as large as a house.
     {vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_)*1.35)*mat2(.87,.5,-.5,.87);float px=length(gx+gy)/flat_,tone_=dot(albedo,vec3(.3,.6,.1)),rock_=tone_;

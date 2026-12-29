@@ -82,6 +82,8 @@ function leafage(low:boolean){
     // Needles are the finest thing on the sheet: a few metres away they would close to scales, so they are taken from sharper pictures.
     float needles_=step(vMapUv.x,.5)*step(.3,vMapUv.y)*step(vMapUv.y,.4);
     vec4 c=texture2D(map,vMapUv,-1.4*needles_);
+    // Between the leaves of the rose and the geranium the scan kept pale buds and stalks. With the sun behind them they shone like little lamps.
+    if(vMapUv.x>.25&&vMapUv.x<.5&&vMapUv.y>.95)c.rgb=mix(c.rgb,vec3(.075,.150,.040),smoothstep(.15,.27,dot(c.rgb,vec3(.2126,.7152,.0722))));
     vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y))-1.4*needles_);
     // Twigs lie in the lower part, and under them, half as large, the way each leaf looks.
     bool twig=vMapUv.y<.6&&vMapUv.y>.2;
@@ -99,6 +101,8 @@ function leafage(low:boolean){
     float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),petal=vLeaf.z*mix(1.-smoothstep(.22,.42,(hi-lo)/max(hi,.02)),1.,clamp((level-1.8)/2.6,0.,1.));
     // A white head is light down into its gaps, for each petal lights the next. A red one drinks that light, and between its florets it is nearly black.
     float dyed=max(vColor.r,max(vColor.g,vColor.b));dyed=clamp(1.-dot(vColor.rgb,vec3(.2126,.7152,.0722))/max(dyed,.02),0.,1.);dyed*=dyed;
+    // The folds of a white rose are grey, not black: its petals light each other.
+    if(vMapUv.x>.125&&vMapUv.x<.25&&vMapUv.y>.75&&vMapUv.y<.80)hi=mix(hi,.24+.76*hi,1.-dyed);
     c.rgb=mix(c.rgb*(twig?1.45:1.3)*mix(vColor.rgb,vec3(1.),vLeaf.z),vColor.rgb*pow(hi,mix(.74,2.3,dyed))*mix(1.,1.30,dyed),petal);
     // No leaf beside a fence is as green as the sheet is. In photographs of Hamburg and Hickstead a laurel, a thuja and a fir have
     // 80 to 94 parts of red to a hundred of green, ours had 60 to 70, and shone out of the lawn. What is olive already stays so.
@@ -200,11 +204,11 @@ export class Leaves{
  }
  // One flower, or one head of them, photographed whole: the picture lies on a low cup whose rim is cut out petal by
  // petal. `cup` is how high its middle stands against its shoulder: a rose sinks in there, a daisy rises.
- bloom(name:Sprig,x:number,y:number,z:number,r:number,n:P3,o:Card&{cup?:number,which?:number,ball?:boolean}={}){
-  const all=heads[name]!,[cx,cy,cr]=all[o.which??((this.r()*min(3,all.length))|0)],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,N=this.fine<.62?5:6,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,own=this.r()*6.3,mid=o.cup??.5
+ bloom(name:Sprig,x:number,y:number,z:number,r:number,n:P3,o:Card&{cup?:number,which?:number,ball?:boolean,ring?:number,sides?:number}={}){
+  const all=heads[name]!,[cx,cy,cr]=all[o.which??((this.r()*min(3,all.length))|0)],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,N=o.sides&&!this.low?o.sides:this.fine<.62?5:6,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,own=this.r()*6.3,mid=o.cup??.5
   q.setFromUnitVectors(v.set(0,0,1),w.set(...n).normalize())
   const put=(f:number,a:number,h:number,U:number,l:number)=>{const X=f*cos(turn+a),Y=f*sin(turn+a);v.set(r*X,r*Y,r*h).applyQuaternion(q);this.pos.push(x+v.x,y+v.y,z+v.z);v.set(X*1.05,Y*1.05,.62+.3*h).normalize().applyQuaternion(q);this.nor.push(v.x*.85+n[0]*.15,v.y*.85+n[1]*.15+.10,v.z*.85+n[2]*.15);this.uv.push((X0+(cx+cr*U*cos(own+a))*S0)/wide,1-(Y0+(cy+cr*U*sin(own+a))*S0)/high);this.col.push(c.r,c.g,c.b);this.leaf.push(ao*l,o.sway??.25,1,o.dull??0)}
-  put(0,0,mid,0,.90);if(!this.low)for(let k=0;k<N;k++)put(.58*(.94+.12*this.r()),2*PI*(k+.5)/N,.42,.58,1);for(let k=0;k<N;k++)put((o.ball?1:1.06)*(.94+.12*this.r()),2*PI*k/N,(o.ball?.02:-.14)+.16*(this.r()-.5),o.ball?.90:1.10,.70)
+  put(0,0,mid,0,.90);if(!this.low)for(let k=0;k<N;k++)put(.58*(.94+.12*this.r()),2*PI*(k+.5)/N,o.ring??.42,.58,1);for(let k=0;k<N;k++)put((o.ball?1:1.06)*(.94+.12*this.r()),2*PI*k/N,(o.ball?.02:-.14)+.16*(this.r()-.5),o.ball?.90:1.10,.70)
   // A rose is as deep as it is wide: below the shoulder the outer petals run in again to the stalk.
   const deep=o.ball&&!this.low&&this.fine>.62;if(deep)for(let k=0;k<N;k++)put(.46,2*PI*(k+.5)/N,-.58,.66,.40)
   if(this.low)for(let k=0;k<N;k++)this.idx.push(base,base+1+k,base+1+(k+1)%N)

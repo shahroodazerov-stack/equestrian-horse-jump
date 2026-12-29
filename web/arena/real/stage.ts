@@ -25,6 +25,8 @@ export type Stage={
  guests:Patron[],chairs:number[][],bays:Bay[],
  // Flags on their poles, in metres of the world: web/venue/real.ts puts the cloth of all of them up and lets the wind at it.
  flown:Flown[]
+ // What moves by itself for as long as the ring stands: called for every picture with the seconds of the ride.
+ moves?:((seconds:number)=>void)[]
 }
 // A screen: middle, which way it faces (0 looks to +z) and its size. The first shows the class, the others the same.
 export type Wall={x:number,y:number,z:number,yaw:number,w:number,h:number}
