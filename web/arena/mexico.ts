@@ -17,6 +17,8 @@ import {bleacher,deck,steps,tower} from './real/bleacher'
 import {boarded} from './real/boarded'
 import {boards,hoarding,paddock,where} from './real/boards'
 import {clear} from './parts'
+import {herd} from './far-end'
+import {lorries} from './lorries'
 import {garden,lot} from './real/garden'
 import {pavilion,peaks} from './real/pavilion'
 import {container,cooler,genset,loos,office} from './real/plant'
@@ -88,7 +90,7 @@ export const mexico:Setting={fair:null,land:{worn:.7,plants:known.map(([name,x,z
  const box=gate(k,{x:35.5,z:66.8,turn:.45,u0:-11.4,u1:6.1,deep:6,lane:1.95},{board:(u0,u1,H,half,q)=>{tray(q,-2.6,2.6,H-1.02,H-.15,plain(0,navy_,'#f4f5f3'),{lamps:3});tray(q,-half-6.6,-half-1.4,1.35,3.8,results,{deep:.16,edge:0x111317});tray(q,u0+.4,u0+3.4,3.98,4.48,plain(1,navy_,'#f4f5f3'),{lamps:2});tray(q,half+.5,u1-.2,2.7,3.25,plain(3,navy_,'#f4f5f3'),{lamps:2})}})
  for(const [u0,u1] of [[-5.4,-2.5],[2.5,4.9]] as const){box.box(paint('timber',0x5d4330),u0,u1,0,.62,.35,1.0,'b');const a=box.at(u0+.1,0,.68),c=box.at(u1-.1,0,.68);g.row([a[0],a[2]],[c[0],c[2]],{leaf:'strap',h:1.35,wide:.35,thick:7,y:.55,cards:5,tint:0xb7c58e})}
  // From the box a lane of hurdles goes to the schooling rings.
- for(const x of [33.2,37.9])hoarding(k,[[x+(x>35?1.2:-.9),76],[x+(x>35?1.2:-.9),96.5]],{h:1.3,wide:3.4,pic:()=>undefined,cloth:()=>navy,out:x>35?-1:1})
+ for(const x of [33.2,37.9])hoarding(k,[[x+(x>35?1.2:-.9),76],[x+(x>35?1.2:-.9),96.5]],{h:1.3,wide:3.4,pic:i=>i%3===1?plain(x>35?1:3,navy_,'#f4f5f3'):undefined,cloth:()=>navy,out:x>35?-1:1})
  // ---- west: the red roofs, and between them the tower with the second screen ----
  const nations=['GRE','GBR','GER','DEN','NOR','POR','ITA','CAN','BRA','BEL','AUT','FIN','USA','SWE','SUI','ESP','POL','NED','MEX','IRL','FRA','AUS','NZL','UAE','JPN'];redRoof(k,{x:-48.2,z0:-53,z1:-11,flags:nations,seed:3});yield;redRoof(k,{x:-48.2,z0:.8,z1:43,flags:nations,seed:16,full:.94});yield;redRoof(k,{x:-48.2,z0:53,z1:96,flags:nations,seed:9,full:.7});yield
  const N=new Face(b,-49,0,-5.2,PI/2),W=paint('fibre',navy);N.box(W,-3.88,3.88,0,4.6,-4.98,-.024,'b');N.box(paint('timber',0x6b4a35),-4,4,4.6,4.74,-5.1,.1,'');tray(N,-3.2,3.2,3.35,4.35,firm(0),{lamps:3})
@@ -112,9 +114,14 @@ export const mexico:Setting={fair:null,land:{worn:.7,plants:known.map(([name,x,z
  // ---- in the ring: the kiosk; its flowers and those that are set down where the course of the day leaves room are in real/pots.ts ----
  kiosk(k,2,-1.5);const spots=heapsOf(s.c);figures(s,k,spots)
  // ---- behind the south gallery two schooling rings of sand with their fences, and the white halls of the stables ----
- for(const [x0,x1,seed] of [[30,60,1],[-2,28,2]] as const){sheet(s,sanded({colour:0xc9b48f,ridden:.9,damp:.4}),[[x0,97],[x1,97],[x1,150],[x0,150]],.02,'Schooling ring');for(const [a,c] of [[[x0,97],[x0,150]],[[x1,97],[x1,150]],[[x0,150],[x1,150]]] as const)paddock(k,a,c,{h:1.25,rails:2,colour:0xe9e8e2,wide:.12,every:3});t.practice([[x0+9,112,.2,1.2],[x0+20,121,1.5,.9],[x0+11,134,-.3,1.35]]);for(let i=0;i<5;i++)k.person(x0+5+20*lot(i,seed,5),.02,103+40*lot(i,seed,6),false,6.28*lot(i,seed,7))}
+ for(const [x0,x1,seed] of [[30,60,1],[-2,28,2]] as const){sheet(s,sanded({colour:0xbba988,ridden:.9,damp:.4}),[[x0,97],[x1,97],[x1,150],[x0,150]],.02,'Schooling ring');for(const [a,c] of [[[x0,97],[x0,150]],[[x1,97],[x1,150]],[[x0,150],[x1,150]]] as const)paddock(k,a,c,{h:1.25,rails:2,colour:0xe9e8e2,wide:.12,every:3});t.practice([[x0+9,112,.2,1.2],[x0+20,121,1.5,.9],[x0+11,134,-.3,1.35]]);for(let i=0;i<5;i++)k.person(x0+5+20*lot(i,seed,5),.02,103+40*lot(i,seed,6),false,6.28*lot(i,seed,7))}
  pavilion(k,{x:82,z:139,yaw:PI/2,long:82,wide:34,eave:4.2,rise:6.4,shape:'arch',sides:['white','window','white','window'],doors:3,roof:0xe0e0da});for(const z of [-36,-12])pavilion(k,{x:90,z,yaw:0,long:26,wide:22,eave:4.4,rise:5.4,shape:'arch',sides:['white','white','white','white'],welds:true,roof:0xe0e0da})
  for(let i=0;i<4;i++)pavilion(k,{x:-14+i*13,z:-92,yaw:PI/2,long:26,wide:10,eave:2.8,rise:2.2,sides:['white','open','white','open']})
+ // Six are at work in the two rings.
+ herd(s.root,[[46,129,11,16,4.7,.3],[44,127,8,12,3.2,2.4],[47,131,12,17,-1.6,4.6],[13,126,11,17,-4.9,1.1],[14,128,8,13,3.1,3.3],[12,124,12,18,1.6,5.4]].slice(0,low?1:9).map(([x,z,a,c,v,p],i)=>({x,y:.03,z,yaw:0,coat:lot(i,61),gait:Math.abs(v)>4?'canter' as const:Math.abs(v)>2?'trot' as const:'walk' as const,track:{x,z,a,b:c,yaw:0,speed:v,phase:p}})));
+ // Those who came with one or two horses have parked where the sand is left over beside the lane, ramps down towards it, two more along the first hall.
+ lorries(s.root,s.site,low,[{make:'coach',x:52.6,z:91.4,yaw:.05,paint:0xe6e3da,band:0x7a2f2b,open:true},{make:'continental',x:53.8,z:84.6,yaw:-.06,paint:0x51606a,band:0xc9ccc8,open:true},{make:'van',x:18.6,z:90.8,yaw:PI+.09,paint:0xe9e7e0,band:0x2c4a6b,open:true},{make:'coach',x:64.6,z:108.5,yaw:PI/2+.03,paint:0x24324f,band:0xb59a5c},{make:'trailer',x:64.2,z:122.5,yaw:-PI/2-.05,paint:0xe2e0d6,band:0x6e5a3c}],true);
+ for(const [x,z,a] of [[45.4,92.9,1.9],[46.4,88.0,.4],[25.8,92.4,-2.2],[26.6,93.3,-1.1]] as const)k.person(x,.02,z,false,a);
  // What stands behind the galleries where nobody was to look: cool boxes, generators, a water cart, crates.
  cooler(k,{x:64,z:-44,yaw:-PI/2});container(k,{x:64.4,z:-30,yaw:PI/2,colour:0x9c3b2e,long:12.19});genset(k,{x:63.8,z:-8,yaw:-PI/2+.03,colour:0xe3b534,long:4.4,high:2.2});container(k,{x:64.2,z:8,yaw:-PI/2-.02,colour:0x44617c});office(k,{x:63.9,z:31,yaw:-PI/2});genset(k,{x:65,z:44,yaw:-PI/2,colour:0x5b6b53,long:4,high:2});loos(k,{x:64.6,z:21.4,yaw:-PI/2,n:5,colour:0x2c6a4a})
  for(const [x,z,colour] of [[-20,79,0xe6e7e3],[8,79,0x44617c]] as const)container(k,{x,z,yaw:PI+.02,colour});genset(k,{x:-8,z:79.4,yaw:PI,colour:0xe3b534,long:4.2,high:2.1})

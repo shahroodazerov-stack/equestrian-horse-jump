@@ -188,7 +188,10 @@ export const plan:Plan=low=>{
  shore(k);shelborne(k)
  const L=new Site(k,-155,806,0,'Loews');L.lump(-6,6,-5,5,57,63,w,0xe9dfca);L.lump(-3.4,3.4,-3.4,3.4,63,69,w,0xeee5d2);L.round(0,0,[[2.6,69],[2.6,72],[1.2,74],[.25,75],[.1,84]],low?6:8,w,0xc9c4b4)
  // The towers at South Pointe are three kilometres off. They stand here at half that way and half that size.
- const far=(px:number,H:number,W:number,c:number)=>{const a=.179+Math.atan((800-px)/692)*-1,d=1330,x=-7.3-d*Math.sin(a),z=-32.5+d*Math.cos(a),q=new Site(k,x,z,a,'South Pointe '+px);q.box(-W/2,W/2,-9,9,0,H,k.skin({form:1,wall:c,shine:.03,storey:1.8,bay:2.4,wide:1.5,tall:.9,sill:.3,reveal:.1,away:700,aged:.2}))};far(640,56,22,0xb9c3c6);far(652,41,18,0xc6c8c4)
+ const far=(px:number,H:number,W:number,c:number)=>{const a=.179+Math.atan((800-px)/692)*-1,d=1330,x=-7.3-d*Math.sin(a),z=-32.5+d*Math.cos(a),q=new Site(k,x,z,a,'South Pointe '+px);const skin=(wall:number,wide:number,tall:number)=>k.skin({form:1,wall,shine:.03,storey:1.45,bay:2.4,wide,tall,sill:.2,reveal:.1,away:700,aged:.2}),m=skin(c,1.5,.8),g=skin(0x6d8088,2.2,1.1)
+  // Two wings of flats with a shaft of glass between them that stands back, a balcony round each floor of the wings, and the penthouse with its lifts on top.
+  q.box(-W*.5,-W*.15,-8,8.4,0,H*.94,m);q.box(W*.13,W*.5,-8.6,7.8,0,H,m);q.box(-W*.15,W*.13,-6,6,0,H*.975,g);q.box(-W*.42,-W*.2,-5,5,H*.94,H*.94+2.2,g);q.box(W*.18,W*.42,-5,5,H,H+2.6,g);q.box(-W*.09,W*.10,-3.4,3.4,H*.975,H+4.4,m)
+  if(!k.low)for(let i=1,y=2.9;y<H-.6;i++,y+=1.45)for(const [u0,u1,o,top] of [[-W*.5,-W*.19,8.4,H*.94],[W*.17,W*.5,7.8,H]] as const)if(y<top-.5)for(const s of [-1,1])q.box(u0-.5*(i%2),u1,s>0?o:-o-1.5,s>0?o+.9:-o-.2,y,y+.42,m)};far(640,56,22,0xb9c3c6);far(652,41,18,0xc6c8c4)
  // Out over the water from the pier towards the north, half a kilometre off and as high as they may.
  if(!low)carry(k,[520,126,2700],[520,126,-2700],-196,.44,q=>towed(q,126,'MIAMI BEACH'))
  return k

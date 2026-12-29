@@ -50,7 +50,7 @@ export function board(k:Works){
  for(const u of [-1.8,2.6])f.box(paint('glass',0xf4f0df),u-.6,u+.6,y0-.07,y0-.02,-1.9,-1.72)
  if(k.stage.night)for(const u of [-1.8,2.6]){const q=f.at(u,y0-.09,-1.81);lamp(k.stage.root,q[0],q[1],q[2],1.16,.03,.14)}
  // Its legs are walls of the same green on both sides of the lane.
- for(const s of [-1,1]){const u=-1.5-s*3.2;f.box(paint('render',0x1c4b3c),u-.22,u+.22,0,y0,-.4-D-.9,.2,'b')}
+ for(const s of [-1,1]){const u=-1.5-s*3.2;f.box(paint('render',0x1c4b3c),u-.22,u+.22,0,v0+.01,back-.02,.0,'b');f.box(paint('concrete',0x9a958a),u-.27,u+.27,0,.16,back-.07,.05,'b')}
  k.shades.push((X,Y,Z)=>{const u=4-X,o=72.1-Z;return abs(u)<half&&o<-.3&&o>-3.3&&Y<y0+.1?.30+.4*max(0,(y0-Y)/y0-.5):undefined})
 }
 // Flags of all nations sewn into a ball. It is as high as the board and stands before its end.
@@ -96,7 +96,7 @@ export function terraces(k:Works,g:Garden,o:ReturnType<typeof room>,seats:At[],n
  // The sides of the tent are drawn together for the day and tied to the posts, clear ones and white ones, some on the left of the post and some on the right.
  for(const [x0,x1,z,n] of [[-36.4,-6.4,61.6,9],[17.4,43.4,61.6,8]] as const)for(let i=0;i<=n;i+=2){const x=x0+(x1-x0)*i/n+(i?i===n?-.12:0:.12),e=lot(i,x0,5)<.5?-1:1;if(lot(i,x0,6)<.22)continue;tied(new Face(b,x,H,z+.34,PI),paint('canvas',i%4?0xf1efe8:0xd9dcda),e*.16,.02,2.72,0,{low,wide:.40+.12*lot(i,x0,8),lean:e*.3,tie:.44+.1*lot(i,x0,9)})}
  // The wall for photographs at the end of the left one: white, with small marks in rows.
- const wall=new Face(b,-3.4,H,69.4,PI-.5),marks=k.print.face('photo wall',256,192,(c,w,h)=>{c.fillStyle='#f1f0eb';c.fillRect(0,0,w,h);for(let j=0;j<6;j++)for(let i=0;i<8;i++){const x=(i+.5+(j%2)*.5)*w/8,y=(j+.5)*h/6;c.fillStyle=(i+j)%3?'#2a5b49':'#8d9592';if((i+j)%2){c.beginPath();c.arc(x,y,5,0,7);c.fill()}else c.fillRect(x-9,y-2.5,18,5)}});wall.box(paint('steel',0x2a2c2d),-1.7,1.7,0,2.45,-.08,-.01,'b');k.print.quad(wall.at(-1.66,.05,0),wall.at(1.66,.05,0),wall.at(1.66,2.41,0),wall.at(-1.66,2.41,0),marks)
+ const wall=new Face(b,-3.4,H,69.4,PI-.5),marks=k.print.face('photo wall',256,192,(c,w,h)=>{c.fillStyle='#f1f0eb';c.fillRect(0,0,w,h);for(let j=0;j<6;j++)for(let i=0;i<8;i++){const x=(i+.5+(j%2)*.5)*w/8,y=(j+.5)*h/6;c.fillStyle=(i+j)%3?'#2a5b49':'#8d9592';if((i+j)%2){c.beginPath();c.arc(x,y,5,0,7);c.fill()}else c.fillRect(x-9,y-2.5,18,5)}});wall.box(paint('fibre',0xd4d1c7),-1.68,1.68,.02,2.43,-.03,-.01,'b');/* Whoever comes up the lane sees its back: a frame of square tube, two struts and sacks of sand. */for(const u of [-1.68,-.56,.56,1.68])wall.box(paint('zinc',0x8f9496),u-.02,u+.02,0,2.45,-.07,-.03,'b');for(const v of [.04,1.22,2.42])wall.box(paint('zinc',0x8f9496),-1.7,1.7,v-.02,v+.02,-.07,-.03,'');for(const u of [-1.1,1.1]){b.pipe(paint('zinc',0x8f9496),[wall.at(u,1.9,-.06),wall.at(u,.03,-.95)],.02,5);wall.box(paint('canvas',0x4c4a44),u-.24,u+.24,0,.16,-1.1,-.72,'b')}k.print.quad(wall.at(-1.66,.05,0),wall.at(1.66,.05,0),wall.at(1.66,2.41,0),wall.at(-1.66,2.41,0),marks)
  for(const x of [1.3,9.7])lattice(k,x,H+1.06,62.9,.46)
 }
 // Balls of white rings, welded together where they touch. One stands on a post at each side of the lane.
@@ -105,14 +105,6 @@ function lattice(k:Works,x:number,y:number,z:number,r:number){
  for(let i=0;i<32;i++){const v=i<12?[[0,1,q],[0,-1,q],[0,1,-q],[0,-1,-q],[1,q,0],[-1,q,0],[1,-q,0],[-1,-q,0],[q,0,1],[-q,0,1],[q,0,-1],[-q,0,-1]][i]:[...[1,-1].flatMap(a=>[1,-1].flatMap(c=>[1,-1].map(d=>[a,c,d]))),...[1,-1].flatMap(a=>[1,-1].flatMap(c=>[[0,a/q,c*q],[a/q,c*q,0],[c*q,0,a/q]]))][i-12]
   const l=Math.hypot(v[0],v[1],v[2]),d=v.map(e=>e/l),u=abs(d[1])>.9?[1,0,0]:[d[2]/Math.hypot(d[0],d[2]),0,-d[0]/Math.hypot(d[0],d[2])],w=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]],s=i<12?.30:.34,h=Math.sqrt(1-s*s)
   b.pipe(W,Array.from({length:n+1},(_,j):P3=>{const a=j/n*2*PI,e=s*cos(a),t=s*sin(a);return [x+r*(d[0]*h+u[0]*e+w[0]*t),y+r*(d[1]*h+u[1]*e+w[1]*t),z+r*(d[2]*h+u[2]*e+w[2]*t)]}),.016,low?3:5)}
-}
-// Beyond the schooling ring: the old bandstand with two roofs of black shingle one over the other, and round the ring
-// poles with four lamps each.
-export function beyond(k:Works,night=false){
- const {b,low}=k,S=paint('brick',0x2e2d2e),P=paint('timber',0x3b2c22),x=3.4,z=108,tier=(w:number,d:number,y0:number,y1:number,t:number)=>{const A=(s:number,e:number,q:number,y:number):P3=>[x+s*w*q,y,z+e*d*q],n=low?1:5;for(let i=0;i<n;i++){const q0=1-(1-t)*i/n,q1=1-(1-t)*(i+1)/n,a=y0+(y1-y0)*(i/n)**1.12,c=y0+(y1-y0)*((i+1)/n)**1.12;for(const [s,e,s2,e2] of [[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]] as const){b.quad(S,A(s2,e2,q0,a+.05),A(s,e,q0,a+.05),A(s,e,q1,c),A(s2,e2,q1,c));b.quad(S,A(s,e,q0,a),A(s,e,q0,a+.05),A(s2,e2,q0,a+.05),A(s2,e2,q0,a))}}}
- tier(9.2,5.4,3.05,4.9,.50);b.slab(P,x,5.25,z,8.6,.9,5,'');tier(5.2,3.2,5.6,7.3,.06);b.slab(P,x,.2,z,16.4,.4,9.4,'b');for(let i=0;i<=6;i++)for(const e of [-1,1])b.slab(P,x-8+16*i/6,1.7,z+e*4.5,.2,2.8,.2,'');for(const e of [-1,1])railing(k,new Face(b,x,0,z+e*4.6,e>0?0:PI),-8,8,.4,0,0x1f1d1c,1.0)
- k.shades.push((X,Y,Z,ny)=>abs(X-x)<8.6&&abs(Z-z)<5&&Y<3.2&&Y>.05?ny>.5?.34:.45:undefined)
- const Z=paint('zinc',0x8c9193),D=paint('steel',0x24282a);for(const [X,Q,h] of [[15.6,93,9.4],[-6.4,92.4,9.4],[38,103,9.8],[-29,104,9.6]] as const){b.pipe(Z,[[X,0,Q],[X,h,Q]],.09,low?5:8);b.slab(Z,X,h-.1,Q,2.6,.08,.08,'');for(const u of [-1.2,-.42,.42,1.2]){b.slab(D,X+u,h+.18,Q-.12,.44,.36,.30,'');night?lamp(k.stage.root,X+u,h+.17,Q-.285,.34,.26,.02):low||b.slab(paint('glass',0xdfe4e6),X+u,h+.17,Q-.29,.36,.28,.02,'')}}
 }
 const bush6=(i:number)=>(g:Parameters<ReturnType<typeof palms>>[0])=>{bush(g,[0,.08,0],[.42,.26,.24],'trail',i%2?'hydrangeas':'petunias',g.d[i%g.d.length],26,.12,.11,1.1)}
 // Round, white, with a roof of grey shingles, eight posts and a white box round its foot. What grows

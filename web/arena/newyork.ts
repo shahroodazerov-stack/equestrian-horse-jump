@@ -16,6 +16,7 @@ import {shore} from './newyork-shore'
 import {deck,steps,tower} from './real/bleacher'
 import {container,cooler,genset,haulier,loos,office} from './real/plant'
 import {boards,hoarding,panels,pickets,where} from './real/boards'
+import {herd} from './far-end'
 import {garden,lot} from './real/garden'
 import {laced,printed} from './real/laced'
 import {alloy,pavilion,peaks} from './real/pavilion'
@@ -23,8 +24,9 @@ import {screen} from './real/screen'
 import {sanded} from './real/soil'
 import {apples} from './real/pots'
 import {roomFor} from './real/room'
-import {backstage,cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tv,type Put} from './real/ringside'
+import {backstage,cable,crewCorner,edge,gear,mike,press,remote,speaker,steward,tv,type Put} from './real/ringside'
 import type {Stage} from './real/stage'
+import {spare} from './real/practice'
 import {cloth,navy,red,tour} from './real/tour'
 import {level,sheet,works} from './real/works'
 import {boardsAt,letter} from './sponsors'
@@ -47,7 +49,7 @@ export const newyork:Setting={fair:null,land:{worn:.9,city,plants:belt(),town:b=
  const {low,floor:f}=s,{k,end}=works(s,21,[4096,2048]),{b}=k,g=garden(s,21),t=tour(s,k,21,'NEW YORK','GOVERNORS ISLAND',g),{names,dine}=t
  // ---- the ground: the lawn is worn to earth where the trucks went, mats and green carpet lie where the public walks ----
  level(k,paint('canvas',0x3a8a4c),[[-24.2,-26],[-21.5,-26],[-21.5,62],[-24.2,62]],.05);level(k,paint('timber',0x8d8a83),[[-24.8,-27],[-24.2,-27],[-24.2,62],[-24.8,62]],.04)
- sheet(s,sanded({colour:0xc4b9a2,ridden:.9,damp:.35}),[[-20.6,59.5],[-13.6,59.5],[-13.6,71],[21,71],[21,109],[-31,109],[-31,71],[-20.6,71]],.012,'Schooling ring')
+ sheet(s,sanded({colour:0xb3ada0,ridden:.9,damp:.35}),[[-20.6,59.5],[-13.6,59.5],[-13.6,71],[21,71],[21,109],[-31,109],[-31,71],[-20.6,71]],.012,'Schooling ring')
  sheet(s,sanded({colour:0xa3947a,ridden:.35,damp:.5,big:1.6}),[[-33.5,-28],[-24.8,-28],[-24.8,63.5],[-33.5,63.5]],.01,'Worn earth');sheet(s,sanded({colour:0x9d9078,ridden:.3,damp:.6,big:1.7}),[[-21,-50],[21,-50],[21,-23.6],[-21,-23.6]],.008,'Worn earth at the end');yield
  // ---- the rail ----
  const at=(x:number,z:number)=>where(f,x,z),P0=at(-20,58.9),P1=at(-20,-23),P2=at(20,-23),P3=at(20,59),slate='#46505c'
@@ -67,7 +69,7 @@ export const newyork:Setting={fair:null,land:{worn:.9,city,plants:belt(),town:b=
  // The kitchen tent behind it, generators, a cold store, and the bins that nobody was to see.
  pavilion(k,{x:44,z:-6,yaw:-PI/2,long:14,wide:10,eave:3.4,rise:2.4,sides:['white','white','window','white'],welds:true,roof:0xe4e4e0});cooler(k,{x:38.6,z:16,yaw:-PI/2});container(k,{x:38.7,z:25,yaw:PI/2-.02,colour:0x4b7a63});genset(k,{x:39,z:34.6,yaw:-PI/2+.03,colour:0xd9b53a});genset(k,{x:39.1,z:40.4,yaw:-PI/2,colour:0xd8d9d6});office(k,{x:38.6,z:50,yaw:-PI/2+.02,colour:0xe9e9e5});loos(k,{x:40.2,z:57.4,yaw:-PI/2,n:3,colour:0x2f6e8f})
  // ---- the gate end: two decks, glass below, white rails above ----
- t.house({x0:-13.8,x1:19.2,z:61.9,wide:9});t.arch(-16.75,60.1,{high:5.5,wide:6.04,leg:1.2,plain:true});t.watch(-12.7,59.55,PI+.1)
+ t.house({x0:-13.8,x1:19.2,z:61.9,wide:9,behind:true});t.arch(-16.75,60.1,{high:5.5,wide:6.04,leg:1.2,plain:true});t.watch(-12.7,59.55,PI+.1)
  pickets(k,[-13.3,60.2],[-12.6,60.2]);yield
  // ---- the far end: the screen, two decks with white roofs, the tent of the owners, umbrellas ----
  const screens=[screen(k,{x:3.2,z:-27.4,yaw:-.03,w:6.3,h:3.4,y:3.85,side:.8,over:.7,under:2.1,cloth:0x27388f,foot:0xb0235f,upright:k.print.face('nyside',1240,160,(c,w,h)=>{c.fillStyle='#27388f';c.fillRect(0,0,w,h);c.fillStyle='#eef0f4';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${round(h*.86)}px "Barlow Condensed",sans-serif`;c.letterSpacing='14px';c.fillText('NEW YORK',w*.62,h*.54)}),signs:[[-3.1,3.1,5.60,6.24,k.print.face('nytop',1024,106,(c,w,h)=>{c.fillStyle='#27388f';c.fillRect(0,0,w,h);c.fillStyle='#eef0f4';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${round(h*.70)}px "Barlow Condensed",sans-serif`;c.letterSpacing='10px';c.fillText('GOVERNORS ISLAND',w/2,h*.54)})],[-3.0,3.0,.35,1.75,k.print.face('nyfoot',640,140,(c,w,H)=>{c.fillStyle='#b0235f';c.fillRect(0,0,w,H);letter(Object.assign(c,{fillStyle:'#b0235f'}),{...boardsAt(21)[1],paper:'#b0235f',ink:'#fbf3f6'},w,H,.5)})]]})]
@@ -84,9 +86,12 @@ export const newyork:Setting={fair:null,land:{worn:.9,city,plants:belt(),town:b=
  {const G=paint('steel',0x4d6156),X=74.8,Z=-65.3,H=15.5,q=new Face(b,X,0,Z,-.35);b.pipe(G,[[X,0,Z],[X,H*.6,Z],[X,H,Z]],.17,low?5:9);for(const [y,w] of [[H,2.3],[H-1.15,1.6]] as const){b.pipe(G,[q.at(-w,y,0),q.at(w,y,0)],.07,4);for(let i=0;i<5;i++){const u=-w+.25+(2*w-.5)*i/4;q.box(paint('sheet',i%3?0xb9bdb8:0x8f958f),u-.24,u+.24,y+.08,y+.62,.02,.34,'')}}
   for(const e of [-1,1])b.pipe(G,[q.at(e*1.5,H-1.15,0),q.at(e*2.1,H,0)],.04,4);q.box(G,-2.0,2.0,H-1.75,H-1.68,-.7,.5,'');for(const e of [-2,2])b.pipe(G,[q.at(e,H-1.7,-.7),q.at(e,H-.8,-.7)],.03,4);b.pipe(G,[q.at(-2,H-.8,-.7),q.at(2,H-.8,-.7)],.03,4)}
  // ---- the schooling ring behind the gate: rails of navy cloth, four fences, whoever is next ----
- hoarding(k,[[-20.9,71.4],[-31,71.4],[-31,109],[21,109],[21,71.6]],{h:1.05,wide:3.3,pic:i=>i%3===1?names(i,512,128):undefined,cloth:()=>0x1f4a9c,out:-1})
- t.practice([[-18,84,.2,1.2],[-4,92,1.4,.9],[8,82,-.3,1.3],[-10,101,.1,1.05]])
+ hoarding(k,[[-20.9,71.4],[-31,71.4],[-31,109],[21,109],[21,71.6]],{h:1.05,wide:3.3,pic:i=>i%3===1?names(i,512,128):undefined,cloth:()=>0x24396b,out:-1})
+ t.practice([[-24.4,86,.2,1.2],[-4,92,1.4,.9],[8,82,-.3,1.3],[-10,101,.1,1.05]])
+ // Behind its far rail stand two tents for the grooms, and what is needed to build another fence lies at the corner.
+ peaks(k,{x:-23,z:114.4,yaw:.06,long:12,wide:6,eave:2.4,rise:1.7,n:3});peaks(k,{x:2.4,z:115,yaw:-.12,long:8,wide:8,eave:2.5,rise:3.6,n:1,steep:1.4});spare(k,-28.6,104.5,1.5,7,[0x2450a0,0xb52a2a]);
  for(const [x,z,a] of [[-14,86,.4],[-13,87.2,1.9],[-2,95,2.6],[6.6,85,.2],[12,96,3],[-24,98,1.4],[-23,99.1,4.4]] as const)k.person(x,.02,z,false,a)
+ herd(s.root,[[10,97,8,8.5,4.6,.2],[9,98,9,9,-1.6,3.0]].slice(0,low?1:9).map(([x,z,a,c,v,p],i)=>({x,y:.03,z,yaw:0,coat:lot(i,61),gait:Math.abs(v)>4?'canter' as const:Math.abs(v)>2?'trot' as const:'walk' as const,track:{x,z,a,b:c,yaw:0,speed:v,phase:p}})));
  // The boards that close the show off from the lawn follow the road on the right and the path along the cabins on the left.
  const pic=(i:number)=>names(i),out={pic,cloth,wide:3.6,h:1.85};hoarding(k,[[-8,-61],[18,-60],[40,-52],[51,-34],[55.4,-8],[55,20],[51.5,46],[44,70],[32,92],[25,113]],out);hoarding(k,[[-8,-61],[-34,-56],[-50,-40],[-57.6,-14],[-59.6,16],[-58.4,46],[-51,72],[-39,98],[-34,113]],{...out,out:-1})
  // What stands about on the lawn behind the benches: two pole tents, tables, the bins and the carts of the crew.
@@ -101,7 +106,7 @@ export const newyork:Setting={fair:null,land:{worn:.9,city,plants:belt(),town:b=
  const G:Put[]=[],e=edge(f),by=(x:number,z:number,d:number,turn=0)=>e.at(at(x,z),d,turn),corner=spot_&&spot_[0]<0&&spot_[1]<0?[19.2,-18]:[-19.2,-17.6]
  tv(k,G,...by(20,54.4,-1.0,.35),4,{kind:'camera',alone:true});tv(k,G,...by(-20,8.6,1.1,-.2),9,{kind:'camera',alone:true});crewCorner(k,G,...by(corner[0],corner[1],-1.2,.25),5,{people:3,poles:[0xf4f4f1,0xd8263a],barrow:false});press(k,G,...by(8.6,60,-.85,.1),4,6);press(k,G,...by(-10.6,60,.85,-.2),2,11);steward(k,G,...by(-12.9,60,-.8,-.3),3)
  for(const [x,z] of [[-20,33],[-20,-4],[20,12],[20,40],[3,-23]] as const)mike(k,...by(x,z,-.45));for(const [x,z] of [[20,-8],[-20,45],[-6,-23]] as const)remote(k,...by(x,z,.12),1.02,x);for(const [x,z,yaw] of [[-21,59.4,2.4],[20.9,-24.3,-.7],[-21.2,-24.2,.8]] as const)speaker(k,G,x,z,yaw)
- backstage(k,G,-26.8,66.6,.4,7);backstage(k,G,17.4,-30.6,2.9,3);cable(k,[[-22.9,61.8],[-22.2,52],[-22.6,38],[-22.1,24.5]],{seed:5});cable(k,[[1.2,-26.4],[-6.4,-25.5],[-13,-26.2],[-21,-25.4]],{seed:2});ramp(k,-16.7,62.4,0,3)
+ backstage(k,G,-26.8,66.6,.4,7);backstage(k,G,17.4,-30.6,2.9,3);cable(k,[[-22.9,61.8],[-22.2,52],[-22.6,38],[-22.1,24.5]],{seed:5});cable(k,[[1.2,-26.4],[-6.4,-25.5],[-13,-26.2],[-21,-25.4]],{seed:2})
  gear(s,G);end('Governors Island');g.end();t.end();liggett(s);liberty(s);shore(s,s.root)
  const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}
  // Behind the stands the way from the ferry runs under the trees, and no car drives on this island.
