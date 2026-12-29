@@ -253,7 +253,7 @@ export const evenings:Record<string,Spot>={
  /* The land behind the dunes lies in a warm haze in the last hour, a thin veil high up takes the light (0261, 0266). */
  vejer:{plate:29,sun:[58,12],rig:s(5.0,[1.25,1,.64],1.25,1.58,.00010),clouds:false,row:'late',mood:{sky:1.25,fill:.95,toe:1.2,cool:.05,blue:170,canopy:[1.3,.48,1.5,.003],sap:[1.10,1,1.9]}},
  /* Clean air after a day of wind: towards the sun the stands and the flats stand black before the sky (photograph 1259). */
- tokyo:{plate:33,turn:0,pull:2.6,dust:.14,sun:[-35.8,7.1],sand:[.63,.645,.685],round:[.34,.28,.19],rig:s(2.8,[1.22,1.05,.50],1.32,1.5,.00013,{polar:-.10,glare:1.9,aureole:1.5,west:[1.26,.93,.54,36],clear:.35,deep:1.1,dew:1,dust:.25,east:.82}),clouds:false,crowd:[.70,1],row:'late',lamps:true,mood:{blue:192,fill:.62,toe:2.7,contrast:1.10,bed:[1.5,1.15,1.2],open:1.02,cool:.05,sky:.57,canopy:[1,1,.9,.003],sap:[.84,.88,.8]}},
+ tokyo:{plate:33,turn:0,pull:2.6,dust:.14,sun:[-35.8,7.1],sand:[.70,.70,.68],round:[.34,.28,.19],rig:s(2.8,[1.20,1.05,.60],1.32,1.5,.00013,{polar:-.10,glare:1.9,aureole:1.5,west:[1.26,.93,.54,36],clear:.35,deep:1.1,dew:1,dust:.25,east:.82}),clouds:false,crowd:[.70,1],row:'late',lamps:true,mood:{blue:192,fill:.62,toe:2.7,contrast:1.10,bed:[1.5,1.15,1.2],open:1.02,cool:.05,sky:.57,canopy:[1,1,.9,.003],sap:[.84,.88,.8]}},
  // Half past six on the same day in May. The haze has eaten the sun but for a warm light from the right, the flaps in the edge of
  // the roof are open, and the boxes with the floods stand in the gaps before the towers.
  shanghai:{sand:[.76,.67,.62],plate:38,sun:[72,12],rig:s(3.0,[1.13,1,.86],2.6,1.46,.0012,{pale:.35}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.08,cool:.04,sky:.92}},
