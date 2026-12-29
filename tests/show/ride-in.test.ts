@@ -15,9 +15,7 @@ import {plant} from './planted'
 const core=(f:string)=>new WebAssembly.Module(readFileSync(new URL('../../public/'+f,import.meta.url))),last=newest(0),riding=[21,23,last],cores=[core('ride.wasm'),core('ride23.wasm'),core(coreFile(last))]
 let n=0,courses=0,hidden=0,off=0,stopped=0,met=0,cut=0,away=0
 // Every eighth course, and each one that was drawn for its own ring. A ring in its real size is only known to the ridings from 30 on.
-// One place alone: its number behind the name of the test.
-const one=process.argv[2]===undefined?undefined:Number(process.argv[2])
-for(const site of stops.keys())if(one===undefined||one===site)for(const [k,plain] of [...formerly(site),...coursesAt(site).filter(isDrawn)].entries()){
+for(const site of stops.keys())for(const [k,plain] of [...formerly(site),...coursesAt(site).filter(isDrawn)].entries()){
  if(!isDrawn(plain)&&n++%8)continue
  // One from before a ring had its real size is shown where it has room.
  const c=shownIn(visit(plain,site,0,stops[site].sand));if(c.mode!==0&&c.mode!==3||c.land)continue
@@ -42,15 +40,14 @@ for(const site of stops.keys())if(one===undefined||one===site)for(const [k,plain
   assert.ok(s[4]<(which===2?1:.4),`${where}: he still goes ${s[4].toFixed(1)} m/s`);stopped++
  }else{
   // On his way to the start line, inside the boards.
-  assert.ok(s[4]>(noLane(c)?1:2)&&s[2]>-58.6&&Math.abs(s[1])<floorOf(c).half-.3,`${where}: at ${s[1].toFixed(1)}, ${s[2].toFixed(1)} with ${s[4].toFixed(1)} m/s`)
+  assert.ok(s[4]>2&&s[2]>-58.6&&Math.abs(s[1])<floorOf(c).half-.3,`${where}: at ${s[1].toFixed(1)}, ${s[2].toFixed(1)} with ${s[4].toFixed(1)} m/s`)
   // In a hall he goes where there is room.
   if(floorOf(c).outline)assert.ok(inside(floorOf(c),s[1],-s[2])>1,`${where}: beside the boards`);else assert.ok((s[1]-entryOf(c))*by>-.3,`${where}: he turns away from the start`)
  }
- // At a walk four hooves come down where eight do at a trot.
+ // Where the way is short he is there after half as many steps.
  assert.ok(heard.filter(t=>t===1).length>(noLane(c)?16:30)&&heard.every(t=>[1,13].includes(t)),`${where}: ${heard.filter(t=>t!==1)}`)
  assert.equal(JSON.stringify(c),fences);if(blocked>2)hidden++
 }
-if(one!==undefined){console.log(`ride in: ${courses} courses of ${stops[one].name}, ${hidden} with something in the way`);process.exit()}
 assert.ok(courses>40&&stopped>5&&off<1.2,`stops ${off.toFixed(2)} m from the place`);assert.ok(hidden<=courses*.05,`${hidden} of ${courses} openings are hidden by something`)
 assert.ok(cut<=met*.03,`something stands before him in ${cut} of ${met} pictures after the gate`);assert.ok(away<=met*.1,`he rides away from the lens in ${away} of ${met}`)
 console.log(`ride in: ${courses} courses, stops within ${off.toFixed(2)} m, ${hidden} with something in the way`)
