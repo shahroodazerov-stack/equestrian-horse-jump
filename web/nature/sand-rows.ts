@@ -49,7 +49,7 @@ export const rowsRead=(sun:T.Vector3|undefined)=>{
   vec4 r_=textureGrad(sandRows,vec3(at,0.),gx,gy),e_=textureGrad(sandRows,vec3(at,1.),gx,gy)*${far.toFixed(2)};vec2 s_=(r_.xy-.5)*2.667;
   ${sun?`vec2 sun_=vec2(dot(${to},along),dot(${to},across));
   lit_=1.-smoothstep(-.14,.20,dot(sun_*sun_,vec2(sun_.x>0.?e_.x:e_.y,sun_.y>0.?e_.z:e_.w))-${f(sun.y/flat)});`
-  :'lit_=1.-.62*dot(smoothstep(.25,1.05,e_),vec4(.32,.18,.30,.20));'}
+  :'lit_=1.-.86*dot(smoothstep(.12,.80,e_),vec4(.36,.14,.32,.18));'}
   return vec4(along*s_.x+across*s_.y,r_.zw);}
 `}
 export const rowsLight=(sun:boolean,pits:number,broken:number)=>{
