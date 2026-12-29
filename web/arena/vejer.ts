@@ -60,7 +60,10 @@ function whiteHall(k:Work,s:Stage){
  b.bar(W,f.at(-L-.3,v+2.52,.86),f.at(L+.3,v+2.52,.86),.10,.16,false)
  // One looks through it: tables, people who stand up, and the umbrella pines beyond the other glass.
  if(!low)panes(aside(s),[{f,a:-L,c:L,v0:v+.08,v1:v+2.28,o:-.30},{f:f.turned(0,0,-d+.3,PI),a:-L,c:L,v0:v+.08,v1:v+2.28,o:0}],{dim:.24})
- dining(k,f,{u0:-L+1,u1:L-1,o0:-1.2,o1:-6.4,v,rows:low?1:2,w:1.8,gap:1.5,full:.86,seed:321,stand:.15,waiters:5,round:true});for(let i=0;i<(low?14:52);i++){const r=(j:number)=>lot([i,j,322]);k.person(...f.at(-L+1+(2*L-2)*r(1),v,-.75-.5*r(2)),false,f.yaw+.6*(r(3)-.5),'loge')}
+ dining(k,f,{u0:-L+1,u1:L-1,o0:-1.2,o1:-6.4,v,rows:low?1:2,w:1.8,gap:1.5,full:.86,seed:321,stand:.15,waiters:5,round:true});
+ // Those who stand talk to one another in threes and fours, glass in hand, and only some of them look out: at the pane, elbows on the rail.
+ for(let i=0;i<(low?5:19);i++){const r=(j:number)=>lot([i,j,322]),u=-L+1.4+(2*L-2.8)*(i+.75*r(1))/(low?5:19),o=-1.35-1.1*r(2),n=2+floor(3.4*r(3)),R=.42+.10*n;for(let j=0;j<n;j++){const a=2*PI*(j+.35*r(j+10))/n+r(4)*6;k.person(...f.at(u+R*sin(a),v,o+R*cos(a)),false,f.yaw+a+PI+.5*(r(j+20)-.5),'loge')}}
+ for(let i=0;i<(low?5:17);i++){const r=(j:number)=>lot([i,j,319]);if(r(4)<.25)continue;k.person(...f.at(-L+1+(2*L-2)*r(1),v,-.62-.12*r(2)),false,f.yaw+.7*(r(3)-.5),r(5)<.45?'leans':'loge')}
  // At its southern end they built a landing with steps, and somebody always stands there with a telephone.
  const g=f.turned(-L-1.7,0,-2.4,0);g.box(paint('timber',0x9a8d78),-1.5,1.5,v-.15,v,-3,0,'b');stairs(k,g.at(0,0,1.9),g.at(0,v,0),1.6,alu());handrail(k,[g.at(-1.5,v,0),g.at(-1.5,v,-3),g.at(1.4,v,-3)],1.0,W);for(let i=0;i<4;i++)k.person(...g.at(-1+.62*i,v,-1.4-.4*lot([i,2,323])),false,f.yaw+(lot([i,1,323])-.5))
 }
@@ -230,7 +233,7 @@ const house=(b:Body)=>{const f=new Face(b,-87,0,-76,.12);f.box(lime(),-12,12,0,3
 const palms:readonly Fan[]=[{x:-3.9,z:50.8,h:12.4,r:1.75,girth:.24,lean:.5},{x:-2.5,z:54.6,h:11.2,r:1.7,girth:.23,lean:-.3},{x:13.2,z:-23,h:4.3,r:2.05,girth:.36,lean:.1,skirt:8},{x:-37.6,z:12.7,h:5.5,r:2.0,girth:.27,lean:.15,skirt:4},{x:-37.0,z:17.6,h:7.9,r:1.85,girth:.20,lean:-.25,skirt:3},{x:12,z:88,h:6.4,r:1.8,girth:.30},{x:45.8,z:-53.2,h:3.4,r:1.8,girth:.32},{x:54.6,z:-61,h:3.2,r:1.7,girth:.30}]
 const poles=():Pole[]=>['ESP','IRL','GBR','GER','BEL','SWE','NED','FRA','ITA','SUI','POR','USA','DEN','NOR','BRA','AUT','POL','CAN'].map((team,i)=>({x:-39.3+.14*lot([i,1,345]),z:i<13?-71+4.75*i+.3*lot([i,2,345]):13.5+4.4*(i-13),h:8.9+.3*lot([i,3,345]),team,w:1.7})).filter(p=>abs(p.z)>8.4)
 // Boards of the tour: white with the word of the region in as many colours as it has letters, navy, black, and those of the firms from around.
-const marks=(s:Stage):Panel[]=>{const l=boardsAt(s.site),p=(w:number,draw:(c:Pen,W:number,H:number)=>void):Panel=>({w,draw}),plain=(w:number,ground:string,ink:string,text:string,big:number,font=sans,face='700'):Panel=>p(w,(c,W,H)=>{fill(c,W,H,ground);word(c,text,W/2,H*.54,H*big,ink,font,face,.03)});return [
+const marks=(s:Stage):Panel[]=>{const l=boardsAt(s.site),p=(w:number,draw:(c:Pen,W:number,H:number)=>void):Panel=>({w,draw}),plain=(w:number,ground:string,ink:string,text:string,big:number,font=sans,face='700'):Panel=>p(w,(c,W,H)=>{fill(c,W,H,ground);c.font=`${face} ${H*big}px ${font}`;/* a long name in smaller letters, not cut off by the edge */const q=min(1,W*.86/(c.measureText(text).width*1.05));word(c,text,W/2,H*.54,H*big*q,ink,font,face,.03)});return [
  p(5.0,(c,W,H)=>{fill(c,W,H,'#f5f4ef');const t='Andalucía',k=['#d2372c','#e58a1f','#e3b81d','#5fa23a','#2b8f86','#2c6fb3','#5b4a9c','#a63a80','#d2372c'];c.font=`italic 700 ${H*.66}px ${serif}`;c.textBaseline='middle';c.textAlign='left';let x=(W-c.measureText(t).width)/2;[...t].forEach((q,i)=>{c.fillStyle=k[i];c.fillText(q,x,H*(.54+.05*sin(i*2.1)));x+=c.measureText(q).width})}),
  plain(4.8,navy,'#eef0ee','MONTENMEDIO',.62,serif,'600'),plain(3.8,'#17181b','#efece3',l[0].name,.46,serif,'600'),plain(4.0,'#f5f4ef','#244a8f',l[1].name,.40,sans,'700'),plain(3.6,'#f5f4ef','#7a4a24',l[2].name,.44,serif,'600'),plain(3.8,'#1f5b46','#f1efe4',l[3].name,.44,sans,'700'),
  p(4.6,(c,W,H)=>{fill(c,W,H,'#f5f4ef');c.fillStyle='#c0532c';c.beginPath();c.moveTo(W*.07,H*.78);c.lineTo(W*.13,H*.30);c.lineTo(W*.19,H*.78);c.fill();word(c,'Vejer de la Frontera',W*.58,H*.54,H*.42,'#2a2c30',serif,'600',.02)})]}
@@ -247,7 +250,7 @@ function atWork(k:Work,s:Stage,G:Put[]){
 }
 function* whole(asked:Stage){
  const s=atHome(asked,30)
- const lids:Lid[]=[{x:43.3,z:12,w:15.6,d:51.6,y:5},{x:43.4,z:-44,w:7,d:20.6,y:4.6},{x:42.8,z:59,w:6.4,d:20.4,y:3.4},{x:-27,z:-110.4,w:23,d:6,y:3},{x:-2.6,z:-105,w:29.4,d:9,y:3.2},{x:18.4,z:-97.4,w:14,d:6.4,y:3}],open=under(lids),f=s.floor
+ const lids:Lid[]=[{x:43.3,z:12,w:15.6,d:51.6,y:5,through:.52},{x:43.4,z:-44,w:7,d:20.6,y:4.6},{x:42.8,z:59,w:6.4,d:20.4,y:3.4},{x:-27,z:-110.4,w:23,d:6,y:3},{x:-2.6,z:-105,w:29.4,d:9,y:3.2},{x:18.4,z:-97.4,w:14,d:6.4,y:3}],open=under(lids),f=s.floor
  const base=yard(s,351,open);ground(base.k);base.end();hedges(s);fanPalms(s,palms);yield
  const big=yard(s,352,open);whiteHall(big.k,s);big.end();yield
  const right=yard(s,353,open);rightSide(right.k);right.end();yield
