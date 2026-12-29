@@ -72,11 +72,13 @@ const occlusionShader=`
   vec2 uv=(floor(at/pixel*.5)*2.+.5)*pixel;
   float raw=texture2D(depthMap,uv).x;
   vec3 p=positionAt(uv);
-  if(raw>=1.||p.z<-150.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+  if(raw>=1.||p.z<-1500.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
   vec3 n=normalize(cross(tangent(p,uv,vec2(pixel.x,0.)),tangent(p,uv,vec2(0.,pixel.y))));
   vec3 v=normalize(-p);
   float metre=.5*projection[1][1]/(pixel.y*-p.z);
-  float span=clamp(reach*metre,5.,150.),radius=span/metre;
+  // Beside the lens the shade belongs to a pot or a seat. Two hundred metres off the seats are a point wide, and what one sees of
+  // it lies under eaves, in the bays of a front and between two houses: the farther, the larger the things that shade each other.
+  float span=clamp(min(reach*(1.-.036*p.z),16.)*metre,5.,150.),radius=span/metre;
   vec2 cell=mod(floor(gl_FragCoord.xy),4.);
   float turn=fract(dot(cell,vec2(.4375,.1875))),shift=fract(dot(cell,vec2(.3125,.6875)));
   float open=0.;
@@ -115,7 +117,7 @@ const occlusionShader=`
     open+=len*.25*(c+2.*a*sin(tilt)-cos(2.*a-tilt));
    }
   }
-  float fade=1.-smoothstep(90.,150.,-p.z);
+  float fade=1.-smoothstep(700.,1500.,-p.z);
   gl_FragColor=vec4(gather/float(SLICES)*fade,mix(1.,clamp(open/float(SLICES),0.,1.),fade));
  }`
 // Sixteen texels cover the whole repeating pattern of ray angles.
@@ -199,13 +201,50 @@ const beamShader=`
 const spreadShader=`
  varying vec2 at;uniform sampler2D src;uniform vec2 pixel;
  void main(){vec4 c=vec4(0.);for(int i=0;i<4;i++)c+=texture2D(src,at+pixel*vec2(i%2==0?-1.:1.,i<2?-1.:1.));gl_FragColor=c*.25;}`
+// What the pass over the contacts leaves of the light at one point.
+const shadeShader=`
+ uniform sampler2D contacts;
+ uniform float ambient,apart;
+ vec3 shadeAt(vec2 at,float cover){
+  // Choose the half resolution samples that share this surface.
+  float z=distanceAt(at),total=0.;
+  vec4 near=vec4(0.);
+  for(int i=0;i<4;i++){
+   vec2 to=at+pixel*vec2(i%2==0?-1.:1.,i<2?-1.:1.);
+   float w=1./(abs(distanceAt(to)-z)/z+.0015);
+   near+=texture2D(contacts,to)*w;total+=w;
+  }
+  near=dot(near,near)<1e9?near/total:vec4(0.,0.,0.,1.);
+  // Shade falls on skylight. What replaces it is the light that
+  // leaves the surfaces doing the shading, relative to open sky.
+  float open=pow(clamp(near.a,0.,1.),1.3); // so coarse a pass leaves deep corners too light and open ground right
+  vec3 bounce=near.rgb*1.7/ambient;
+  // Where the sun or a lamp lights the leaf it lights the ground beside it too, and that has no colour. Without this the
+  // sand around every fern shone green at night.
+  bounce=mix(bounce,vec3(dot(bounce,vec3(.2126,.7152,.0722))),.8*smoothstep(.6,2.4,max(bounce.r,max(bounce.g,bounce.b))));bounce=min(bounce,vec3(.95));
+  vec3 light=open+(1.-open)*bounce*.48;
+  // The skin of the pair already knows its own hollows. Counted twice he turns black.
+  return mix(vec3(1.),light,apart>.5&&cover<.97?.62:.92);
+ }`
+// The shade alone, for the setting without the other passes of the lens.
+const plainShader=`
+ varying vec2 at;
+ uniform sampler2D src;
+ uniform vec2 pixel;
+ ${unproject}
+ ${shadeShader}
+ void main(){
+  vec4 c=texture2D(src,at);
+  if(texture2D(depthMap,at).x<1.)c.rgb*=shadeAt(at,c.a);
+  gl_FragColor=c;
+ }`
 const combineShader=`
  varying vec2 at;
- uniform sampler2D src,contacts,beams;
+ uniform sampler2D src,beams;
  uniform vec3 beamKey;
  uniform vec2 pixel;
- uniform float ambient,apart;
  ${unproject}
+ ${shadeShader}
  ${soundShader}
  ${airShader}
  ${mistShader}
@@ -215,25 +254,7 @@ const combineShader=`
   c.rgb=clamp(c.rgb,0.,4000.);
   float raw=texture2D(depthMap,at).x;
   if(raw<1.){
-   // Choose the half resolution samples that share this surface.
-   float z=distanceAt(at),total=0.;
-   vec4 near=vec4(0.);
-   for(int i=0;i<4;i++){
-    vec2 to=at+pixel*vec2(i%2==0?-1.:1.,i<2?-1.:1.);
-    float w=1./(abs(distanceAt(to)-z)/z+.0015);
-    near+=texture2D(contacts,to)*w;total+=w;
-   }
-   near=dot(near,near)<1e9?near/total:vec4(0.,0.,0.,1.);
-   // Shade falls on skylight. What replaces it is the light that
-   // leaves the surfaces doing the shading, relative to open sky.
-   float open=near.a;
-   vec3 bounce=near.rgb*1.7/ambient;
-   // Where the sun or a lamp lights the leaf it lights the ground beside it too, and that has no colour. Without this the
-   // sand around every fern shone green at night.
-   bounce=mix(bounce,vec3(dot(bounce,vec3(.2126,.7152,.0722))),.8*smoothstep(.6,2.4,max(bounce.r,max(bounce.g,bounce.b))));bounce=min(bounce,vec3(1.4));
-   vec3 light=open+(1.-open)*bounce*.62;
-   // The skin of the pair already knows its own hollows. Counted twice he turns black.
-   c.rgb*=mix(vec3(1.),light,apart>.5&&c.a<.97?.5:.86);
+   c.rgb*=shadeAt(at,c.a);
    c.rgb=atmosphere(at,c.rgb);
   }
   c.rgb=mistOver(at,c.rgb,raw);
@@ -924,13 +945,15 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  }
  const own=(t:T.WebGLRenderTarget)=>{targets.push(t);return t}
  const lens={focus:{value:5},strength:{value:0},widest:{value:16}}
- const contact=rich?make(occlusionShader,{reach:{value:.95},apart:{value:0}},{SLICES:passes.arcs,STEPS:passes.steps}):undefined
- const calm=rich?make(smoothShader,{}):undefined
+ const shades=rich||steady&&passes.arcs>0
+ const contact=shades?make(occlusionShader,{reach:{value:.95},apart:{value:0}},{SLICES:passes.arcs,STEPS:passes.steps}):undefined
+ const calm=shades?make(smoothShader,{}):undefined
  const beam=rich?make(beamShader,{spot:{value:new T.Vector2()},aspect:{value:1}},{STEPS:passes.beams}):undefined,spread=rich?make(spreadShader,{}):undefined
  const shafts=[rich?own(surface()):undefined,rich?own(surface()):undefined],ahead=new T.Vector3(),toward=new T.Vector3()
  const air={airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},
   airSource:{value:new T.Vector3()},airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()}}
  const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},apart:{value:0},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value}}):undefined
+ const plain=shades&&!rich?make(plainShader,{contacts:{value:null},ambient:{value:.35},apart:{value:1}}):undefined
  const halve=rich?make(halveShader,{...lens}):undefined
  const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
@@ -944,7 +967,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const opening=[0,1].map(()=>own(surface(T.NearestFilter,gl.getExtension('EXT_color_buffer_float')?T.FloatType:type))),cut={lens:undefined as T.Camera|undefined,fov:0,eye:new T.Matrix4()}
  let turned=0
  const finish=make(finishShader,{overlay:{value:0},single:{value:1}},{SHARP:rich?'.15':'.09'})
- const half=[rich?own(surface()):undefined,rich?own(surface()):undefined]
+ const half=[shades?own(surface()):undefined,shades?own(surface()):undefined]
  const full=[own(surface()),own(surface())],early=[own(surface()),own(surface())]
  const gathered=settle?[own(surface()),own(surface())]:[]
  const last={frames:0,clip:new T.Matrix4()},still=new T.Matrix4(),seen=new T.Matrix4()
@@ -1022,13 +1045,19 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    }
    let image=stage,spare=0
    const next=()=>(part<1&&image!==gathered[0]&&image!==gathered[1]&&!full.includes(image)?early:full)[spare++%2]
-   if(contact&&calm&&combine&&!shot.overlay){
+   if(contact&&calm&&!shot.overlay){
     contact.uniforms.src.value=stage.texture;texel(contact,stage)
     contact.uniforms.reach.value=world.userData.occlusionReach??.95
-    contact.uniforms.apart.value=Number(!!world.userData.contact)
+    contact.uniforms.apart.value=Number(!!world.userData.contact||!!plain)
     run(contact,half[0]!)
     calm.uniforms.src.value=half[0]!.texture;texel(calm,half[0]!)
     run(calm,half[1]!)
+    if(plain){
+     plain.uniforms.src.value=stage.texture;plain.uniforms.contacts.value=half[1]!.texture;plain.uniforms.ambient.value=world.userData.ambient??.35;texel(plain,stage)
+     const to=next();run(plain,to);image=to
+    }
+   }
+   if(contact&&combine&&!shot.overlay){
     const field=world.userData.airlight as Airlight|undefined,u=combine.uniforms
     u.src.value=stage.texture;u.contacts.value=half[1]!.texture;texel(combine,stage)
     u.ambient.value=world.userData.ambient??.35;u.apart.value=contact.uniforms.apart.value

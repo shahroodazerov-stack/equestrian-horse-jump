@@ -64,7 +64,7 @@ export function forecourt(k:Works){
  for(let i=0;i<(low?5:12);i++){const t=lot([i,1,91]),z=-39-22*t,x=(lot([i,2,91])-.5)*(4+7*t);k.person(x,y,z,false,6.3*lot([i,3,91]))}
 }
 // The words on the gutter. They stand there all year, letters as long as an arm, exactly as wide as the block above them.
-export function words(k:Works){const n=k.low?6:11,h=face.up+face.down,f=k.print.face('welcome',k.low?1000:2040,k.low?44:90,welcome),a=middle-9.6,c=middle+9.6;for(let i=0;i<n;i++){const s=a+(c-a)*i/n,t=a+(c-a)*(i+1)/n,d=roof.d0-.012,y=roof.y0-face.down;k.print.quad(at(s,d,y+.02),at(t,d,y+.02),at(t,d,y+h-.02),at(s,d,y+h-.02),f,[i/n,(i+1)/n])}}
+export function words(k:Works){const n=k.low?6:11,h=face.up+face.down,f=k.print.face('welcome',k.low?1000:2040,k.low?44:90,welcome),a=middle-9.6,c=middle+9.6;for(let i=0;i<n;i++){const s=a+(c-a)*i/n,t=a+(c-a)*(i+1)/n,d=roof.d0-.07,y=roof.y0-face.down;k.print.quad(at(s,d,y+.02),at(t,d,y+.02),at(t,d,y+h-.02),at(s,d,y+h-.02),f,[i/n,(i+1)/n])}}
 // The gate house as one sees it from the ring: a wall between two towers with eight sides, broad merlons with narrow gaps, and a wild
 // vine that has climbed over the right tower and half of the wall. Ten masts stand on it, close together at both ends; the two in the
 // middle carry the blue of the week. Photographs 0106, 0070 and 0503 from the sand, 0264, 0302 and 1348 from the street, 1061 from the air.

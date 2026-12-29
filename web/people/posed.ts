@@ -13,7 +13,8 @@ import {Company,order} from './crowd-company'
 import {crowdLight,crowdLit,toneOf} from './crowd-light'
 import {body as hatShape,cloth as hatCloth,hatFor,kindsAt} from './crowd-hats'
 import {pairFrom,type Guest} from './crowd-parties'
-import {colourFor,coolness,dressOf} from './crowd-wardrobe'
+import {alike,colourFor,coolness,dressOf} from './crowd-wardrobe'
+import {shaded} from './roofs'
 
 const {max,min,hypot,sin,cos,floor}=Math
 const part=(x:number)=>x-floor(x)
@@ -41,6 +42,8 @@ function headOf(o:One,unit:number){
  heads.set(o,h=[tx+f*s+w*c,top-.090,tz+f*c-w*s,max(.90,min(1.04,.5*((f1-f0)/.222+(s1-s0)/.186)))]);return h
 }
 const idOf=(o:Row)=>o.who+'-'+o.pose
+// What nobody can dye looks the same on every place it is given.
+const plain=(o:Row)=>!o.dyed||asWorn.has(idOf(o))
 // Those who can be taken for somebody at work: on their feet, both hands free or folded, in shoes one can walk on sand in.
 const handy=new Set(['0023-042','0023-054','0040-074','0040-086','0042-018','0023-017','0023-029','0040-023','0040-027','0040-037','0112-018'])
 export const bookFor=(c:Course):Which=>coolness(c)<.95?'warm':'cool'
@@ -66,7 +69,7 @@ const reach=11,high=2.2
 export function castPosed(c:Course|undefined,list:Guest[],jobs:Guest[],lens:readonly number[],keep:readonly number[]):{list:Guest[],jobs:Guest[],standing:Standing[]}{
  const nobody={list,jobs,standing:[] as Standing[]};if(!c||!comes(c))return nobody
  const book=books.get(bookFor(c));if(!book)return nobody
- const cool=coolness(c),site=c.circuit!.site,f=floorOf(c),dress=dressOf(c),crew=stops[site].crew,standing:Standing[]=[],gone=new Set<Guest>(),given:{x:number,z:number,o:One,dye?:number}[]=[]
+ const cool=coolness(c),site=c.circuit!.site,f=floorOf(c),dress=dressOf(c),crew=stops[site].crew,standing:Standing[]=[],gone=new Set<Guest>(),given:{x:number,z:number,o:One,dye?:number,top?:number}[]=[]
  const wearing=(o:One)=>coats.has(idOf(o))?(cool>1.7?1:0):jumpers.has(idOf(o))?(cool<.25?0:cool<.95?.35:1):1
  // How often one sees somebody do that at a rail.
  const often:Record<Does,number>={stands:1,walks:.35,folded:1.1,phone:.55,films:.4,cup:.9,calls:.4,waves:.12,points:.4,holds:0}
@@ -74,15 +77,18 @@ export function castPosed(c:Course|undefined,list:Guest[],jobs:Guest[],lens:read
  const ask=(x:number,z:number,own:number,work:boolean,beside?:string)=>{
   let best:One|undefined,far=-1e9;for(const [i,o] of book.people.entries()){
    const k=wearing(o)*(work?handy.has(idOf(o))?1:0:often[o.does]);if(!k||o.who===beside)continue
-   let him=60,stance=90;for(const g of given){const d=hypot(g.x-x,g.z-z);if(g.o.who===o.who)him=min(him,d);if(g.o===o)stance=min(stance,d)}
-   const v=work&&him<9?-99:1.3*him+.45*stance+(him<(asWorn.has(idOf(o))?9:5.2)?-75:0)+(stance<26?-30:0)+13*k*part(own*7.31+i*.618);if(v>far){far=v;best=o}}
+   let him=60,stance=90,same=90;for(const g of given){const d=hypot(g.x-x,g.z-z);if(g.o.who===o.who){him=min(him,d);if(!work&&plain(o)&&plain(g.o))same=min(same,d)}if(g.o===o)stance=min(stance,d)}
+   // A blouse with stripes that no dye may touch is known again across half the ring.
+   const v=work&&him<45?-99:1.3*him+.45*stance+(him<5.2||same<(asWorn.has(idOf(o))?26:14)?-75:0)+(stance<26?-30:0)+13*k*part(own*7.31+i*.618);if(v>far){far=v;best=o}}
   return far>(work?-1:-12)?best:undefined
  }
+ // Nobody has a shirt of the same colour as the one beside him.
+ const other=(x:number,z:number,r:(k:number)=>number)=>{let c=0;for(let i=0;i<5;i++){c=colourFor(dress,cool,part(r(2)+i*.382),r(3));if(!given.some(g=>g.top!==undefined&&hypot(g.x-x,g.z-z)<4&&alike(g.top,c)))break}return c}
  const stand=(g:Guest,x:number,z:number,yaw:number,own:number,work:boolean,beside?:string)=>{
   const o=ask(x,z,own,work,beside);if(!o)return undefined;const r=(k:number)=>part(own*(17.3+k*9.7)+k*.37);let near=99;for(const q of given)if(q.o.who===o.who)near=min(near,hypot(q.x-x,q.z-z))
   // In the shirt of the crew, or in another one than his double farther along. The last look decides where the feet point: whoever was scanned with the head turned stands a little aslant.
-  const dye=asWorn.has(idOf(o))?undefined:violet.has(idOf(o))?near<60||r(1)<.5?dark[floor(r(2)*4)]:undefined:work?crew?.top??g.cloth:o.dyed&&(near<45||r(1)<.35)?colourFor(dress,cool,r(2),r(3)):undefined
-  given.push({x,z,o,dye});standing.push({x,y:g.y,z,yaw:yaw-.55*o.look*(r(5)<.5?1:-1)+(r(4)-.5)*.5,size:(.975+.05*r(6))*(g.size>1.06?1.03:1),flip:r(5)<.5?1:-1,i:book.people.indexOf(o),phase:own,sky:g.sky,packed:g.packed,shade:g.shade,dye,guest:g,
+  const dye=asWorn.has(idOf(o))?undefined:violet.has(idOf(o))?near<60||r(1)<.5?dark[floor(r(2)*4)]:undefined:work?crew?.top??g.cloth:o.dyed&&(near<45||r(1)<.35)?other(x,z,r):undefined
+  given.push({x,z,o,dye,top:work?undefined:dye??o.shirt});standing.push({x,y:g.y,z,yaw:yaw-.55*o.look*(r(5)<.5?1:-1)+(r(4)-.5)*.5,size:(.975+.05*r(6))*(g.size>1.06?1.03:1),flip:r(5)<.5?1:-1,i:book.people.indexOf(o),phase:own,sky:g.sky,packed:g.packed,shade:g.shade,dye,guest:g,
    hat:crowned.has(o.who)||coats.has(idOf(o))||o.tall<1.4?undefined:hatFor(c,part(own*61.7+.21),part(own*23.9+.4))});return o.who
  }
  // Those who stay at their post in the ring. Whoever has something to do with his hands keeps the figure that can do it.
@@ -108,7 +114,7 @@ export function castPosed(c:Course|undefined,list:Guest[],jobs:Guest[],lens:read
 const body=`
  uniform highp sampler2D posts;uniform vec4 ride;
  #define POST(i) texelFetch(posts,ivec2(i,post_),0)
- varying vec3 slope_;varying vec2 on_;varying vec4 around;varying float front_;flat varying vec4 dye_;flat varying vec2 is_;flat varying vec3 brim_;
+ varying vec3 slope_;varying vec2 on_;varying vec4 around;varying float front_;flat varying vec4 dye_;flat varying vec3 is_;flat varying vec3 brim_;
  varying vec3 hat_;flat varying vec4 facing_;
  // The head goes after the horse, as far as a neck does that without the shoulders, a little late and each in his own measure.
  float turnOf(vec4 place,vec4 how,vec4 neck,vec4 more){
@@ -117,7 +123,7 @@ const body=`
  }
  vec2 swayOf(float ph,float t){return vec2(.013*sin(t*.31+ph)+.006*sin(t*.71+ph*3.),.008*sin(t*.43+ph*2.));}
  vec3 posed(){
-  int post_=int(getIndirectIndex(gl_DrawID));vec4 place=POST(0),how=POST(1),neck=POST(3),more=POST(4),head=POST(5),wears=POST(6);on_=uv;dye_=POST(2);is_=how.yw;brim_=wears.xyz;
+  int post_=int(getIndirectIndex(gl_DrawID));vec4 place=POST(0),how=POST(1),neck=POST(3),more=POST(4),head=POST(5),wears=POST(6);on_=uv;dye_=POST(2);is_=vec3(how.yw,more.y);brim_=wears.xyz;
   vec3 p=position*UNIT,n=normal;float t=ride.y,ph=how.z*6.2832;
   // Under a hat the hair lies flat.
   hat_=vec3(9.);if(wears.x>0.){vec2 f_=vec2(sin(neck.w),cos(neck.w));vec3 q=p-head.xyz;q=vec3(dot(q.xz,f_),q.y,dot(q.xz,vec2(f_.y,-f_.x)));
@@ -155,22 +161,23 @@ export function posedPeople(c:Course,standing:Standing[],live:Record<string,{val
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.85,side:T.DoubleSide})
  m.onBeforeCompile=s=>{
   vertex(s);Object.assign(s.uniforms,live,{tiles:{value:book.tiles}})
-  s.fragmentShader=`uniform mediump sampler2DArray tiles;varying vec3 slope_;varying vec2 on_;varying float front_;flat varying vec4 dye_;flat varying vec2 is_;varying vec3 hat_;flat varying vec4 facing_;flat varying vec3 brim_;float skin_;
+  s.fragmentShader=`uniform mediump sampler2DArray tiles;varying vec3 slope_;varying vec2 on_;varying float front_;flat varying vec4 dye_;flat varying vec3 is_;varying vec3 hat_;flat varying vec4 facing_;flat varying vec3 brim_;float skin_;
 ${crowdLight}
 `+s.fragmentShader.replace('#include <map_fragment>',`
   vec4 seen_=texture(tiles,vec3(on_,is_.x));vec3 c_=seen_.rgb;float cloth_=clamp((1.-seen_.a)*1.244,0.,1.),l_=dot(c_,vec3(.2126,.7152,.0722));
   // Another colour of the same cloth. The folds and the pattern of the picture stay in it.
   // The deepest folds were too dark to be told from hair when the mask was made. A dark cloth that becomes a light one must not become a loud pattern.
-  if(dye_.w>0.){float of_=mod(dye_.w,2.),mean_=pow(of_,2.2),up_=around.z/around.y;if(dye_.w>1.99)cloth_=max(cloth_,step(.55,up_)*step(up_,.84)*smoothstep(.030,.012,l_));c_=mix(c_,dye_.rgb*clamp(pow(max(.03,l_/mean_),mix(.42,.85,smoothstep(.16,.5,of_))),.18,2.1),cloth_);}
+  if(dye_.w>0.){float of_=mod(dye_.w,2.),mean_=pow(of_,2.2),up_=around.z/is_.z;if(dye_.w>1.99)cloth_=max(cloth_,step(.55,up_)*step(up_,.84)*smoothstep(.030,.012,l_));c_=mix(c_,dye_.rgb*clamp(pow(max(.03,l_/mean_),mix(.42,.85,smoothstep(.16,.5,of_))),.18,2.1),cloth_);}
   skin_=(1.-cloth_)*smoothstep(1.35,1.9,c_.r/max(c_.b,.01))*smoothstep(.02,.06,l_);
   // The same measure of cheeks as with the scanned (crowd-scans.ts).
   if(skin_>0.){vec3 k_=max(c_,vec3(1e-3)),q_=k_;float gb_=k_.g/k_.b,rg_=k_.r/k_.g;q_.r=k_.g*mix(rg_,1.60+.55*(rg_-1.60),step(1.60,rg_));q_.b=k_.g/mix(gb_,1.24+mix(.6,.30,smoothstep(.03,.18,l_))*(gb_-1.24),step(1.24,gb_));c_=mix(c_,q_*l_/max(dot(q_,vec3(.2126,.7152,.0722)),1e-3),skin_);}
+  // is_.z is how tall he is. Up to now the height was divided by how close the others stand, so whoever stood alone kept the pale denim.
   // Whoever was scanned in jeans wore one pair on every photograph, and under lamps their pale blue turned to turquoise. Jeans are dark indigo,
   // stone washed, black or grey, by the one who has them on. The seams and the worn knees stay.
-  {float up_=around.z/around.y,jean_=(1.-cloth_)*(1.-skin_)*smoothstep(1.35,1.9,c_.b/max(c_.r,.004))*smoothstep(.60,.55,up_)*step(.045,up_),o_=brim_.z;
+  {float up_=around.z/is_.z,jean_=(1.-cloth_)*(1.-skin_)*smoothstep(1.35,1.9,c_.b/max(c_.r,.004))*smoothstep(.60,.55,up_)*step(.045,up_),o_=brim_.z;
    vec3 t_=o_<.34?vec3(.034,.047,.088):o_<.60?vec3(.078,.112,.190):o_<.78?vec3(.030,.031,.036):o_<.90?vec3(.150,.195,.270):vec3(.120,.116,.106);c_=mix(c_,t_*clamp(pow(max(l_,.01)/.13,.80),.25,1.9),jean_);}
   // What is left of a washed blue gets the blue of jeans at the same lightness, or shorts of old denim are turquoise in a warm sun.
-  {float up_=around.z/around.y,w_=(dye_.w>0.?1.-cloth_:1.)*(1.-skin_)*step(up_,.60)*step(.045,up_)*smoothstep(1.04,1.18,max(c_.g,c_.b)/max(c_.r,.004))*smoothstep(1.30,1.12,c_.g/max(c_.b,.004));c_=mix(c_,dot(c_,vec3(.2126,.7152,.0722))*vec3(.79,1.0,1.55),.85*w_);}
+  {float up_=around.z/is_.z,w_=(dye_.w>0.?1.-cloth_:1.)*(1.-skin_)*step(up_,.60)*step(.045,up_)*smoothstep(1.04,1.18,max(c_.g,c_.b)/max(c_.r,.004))*smoothstep(1.30,1.12,c_.g/max(c_.b,.004));c_=mix(c_,dot(c_,vec3(.2126,.7152,.0722))*vec3(.79,1.0,1.55),.85*w_);}
   c_*=mix(.80,.92,skin_);
   // The studio lit them from everywhere. What lay in the shade there is a little deeper, and nobody's shoes are clean who stands on sand.
   c_*=mix(vec3(1.),vec3(.74,.68,.60),1.-smoothstep(.015,.10,around.z));
@@ -213,14 +220,15 @@ ${crowdLight}
   vec3 transformed=place.xyz+vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);turned_=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);`,'posed'))
   w.name='Hats of those who stand';w.frustumCulled=false;w.matrixAutoUpdate=false;w.receiveShadow=true;mesh.add(w);g.addEventListener('dispose',()=>{h.dispose();(w.material as T.Material).dispose()})
  }
+ const roofed=shaded(standing)
  // Who is in the picture, and how finely. A long lens brings them nearer.
  const choose=(pass:0|1,eye:T.Camera,level:(d:number)=>number,zoom:number)=>{
   planes.setFromProjectionMatrix(P.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse));const e=eye.matrixWorld.elements,row=ids[pass].image.data as unknown as Uint32Array;let n=0,tri=0
-  standing.forEach((s,j)=>{ball.center.set(s.x,s.y+.92,s.z);if(!planes.intersectsSphere(ball))return;const [at,many]=runs[own[j]][level(hypot(s.x-e[12],s.y+1.5-e[13],s.z-e[14])*zoom)];row[n]=j;mesh._multiDrawStarts[n]=at;mesh._multiDrawCounts[n]=many;tri+=many/3;n++})
+  standing.forEach((s,j)=>{if(pass&&roofed.has(s))return;ball.center.set(s.x,s.y+.92,s.z);if(!planes.intersectsSphere(ball))return;const all=runs[own[j]],[at,many]=all[Math.min(all.length-1,level(hypot(s.x-e[12],s.y+1.5-e[13],s.z-e[14])*zoom))];row[n]=j;mesh._multiDrawStarts[n]=at;mesh._multiDrawCounts[n]=many;tri+=many/3;n++})
   mesh._multiDrawCount=n;mesh._indirectTexture=ids[pass];ids[pass].needsUpdate=true;return [n,tri]
  }
  mesh.onBeforeRender=(_r,_s,eye)=>{const zoom=eye instanceof T.PerspectiveCamera?2.7475/eye.projectionMatrix.elements[5]:1;[cost.people,cost.triangles]=choose(0,eye,d=>d<5.5?0:d<14?1:2,zoom)}
- mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{cost.shadow=choose(1,sun,()=>2,1)[1]}
+ mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{let top:T.Object3D=mesh;while(top.parent)top=top.parent;roofed.look(top,sun);cost.shadow=choose(1,sun,()=>3,1)[1]}
  g.addEventListener('dispose',()=>{posts.dispose();depth.dispose();for(const t of [...ids,mesh._matricesTexture])t.dispose()})
  return mesh
 }

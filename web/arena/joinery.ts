@@ -134,7 +134,12 @@ export function membrane(b:Body,m:T.Material|((u:number,v:number)=>T.Material),P
  const e=.002,N=(u:number,v:number):P3=>{const a=P(max(0,u-e),v),c=P(min(1,u+e),v),d=P(u,max(0,v-e)),q=P(u,min(1,v+e)),x=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],y=[q[0]-d[0],q[1]-d[1],q[2]-d[2]],n=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...n)||1;return [n[0]/l,n[1]/l,n[2]/l]}
  const p:P3[]=[],n:P3[]=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){p.push(P(i/nu,j/nv));n.push(N(i/nu,max(.015,min(.985,j/nv))))}
  const back=(q:P3):P3=>[-q[0],-q[1],-q[2]]
- for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,c=a+1,d=a+nu+2,q=a+nu+1,k=typeof m==='function'?m((i+.5)/nu,(j+.5)/nv):m,[s,t]=lay==='u'?[a,c]:[a,q],w=hypot(p[t][0]-p[s][0],p[t][1]-p[s][1],p[t][2]-p[s][2])||1,l:P3=[(p[t][0]-p[s][0])/w,(p[t][1]-p[s][1])/w,(p[t][2]-p[s][2])/w]
+ // Which way its threads run. Where each patch had its own, the picture of the weave jumped by a hand from one to the next, for it is laid
+ // on from the middle of the ring: cloth that only creases has one way for the whole piece, a vault one for each strip.
+ const way=(from:number,to:number):P3=>{const w=[p[to][0]-p[from][0],p[to][1]-p[from][1],p[to][2]-p[from][2]],l=hypot(...w)||1;return [w[0]/l,w[1]/l,w[2]/l]},at=(i:number,j:number)=>j*(nu+1)+i
+ const strip:P3[]=lay==='u'?Array.from({length:nu},(_,i)=>way(at(i,nv>>1),at(i+1,nv>>1))):Array.from({length:nv},(_,j)=>way(at(nu>>1,j),at(nu>>1,j+1)))
+ const over=lay==='u'?way(at(0,nv>>1),at(nu,nv>>1)):way(at(nu>>1,0),at(nu>>1,nv)),whole=strip.every(q=>q[0]*over[0]+q[1]*over[1]+q[2]*over[2]>.90)?over:undefined
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,c=a+1,d=a+nu+2,q=a+nu+1,k=typeof m==='function'?m((i+.5)/nu,(j+.5)/nv):m,l=whole??strip[lay==='u'?i:j]
   b.tri(k,p[a],p[c],p[d],l,n[a],n[c],n[d]);b.tri(k,p[a],p[d],p[q],l,n[a],n[d],n[q])
   if(both){b.tri(k,p[a],p[d],p[c],l,back(n[a]),back(n[d]),back(n[c]));b.tri(k,p[a],p[q],p[d],l,back(n[a]),back(n[q]),back(n[d]))}}
 }

@@ -30,11 +30,11 @@ export const board=(c:C,w:number,h:number)=>{
 // Over 12 m, 1.0 m high: the head of the gate, the wall behind the stage of the winners, the clocks.
 export const fittings=(c:C,w:number,h:number)=>{
  metres(c,w,h,12,1)
- rect(c,'#b9bbbd',0,0,6,1);say(c,'GENÈVE 2026',3,.71,.60,{weight:700,colour:'#fbfbfa',max:5.3})
+ rect(c,'#7b7f85',0,0,6,1);for(const [d,k] of [[.030,'#4c4f54'],[.018,'#5b5e63'],[0,'#fdfdfb']] as const)say(c,'GENÈVE 2026',3+d,.80+d,.80,{weight:700,colour:k,max:5.35})
  rect(c,green,6,0,1,1);c.fillStyle='#f4f2ea';c.beginPath();c.arc(6.5,.5,.38,0,7);c.fill();c.lineWidth=.02;c.strokeStyle=gold;c.stroke()
  for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.moveTo(6.5+.31*Math.sin(a),.5-.31*Math.cos(a));c.lineTo(6.5+.355*Math.sin(a),.5-.355*Math.cos(a));c.strokeStyle='#14382a';c.lineWidth=i%3?.012:.026;c.stroke()}
  for(const [a,l,k] of [[2.2,.2,.03],[4.9,.29,.02]]){c.beginPath();c.moveTo(6.5,.5);c.lineTo(6.5+l*Math.sin(a),.5-l*Math.cos(a));c.strokeStyle='#14382a';c.lineWidth=k;c.stroke()}
- rect(c,'#e9e9e6',7,0,5,1);for(let i=0;i<14;i++)for(let j=0;j<4;j++)say(c,(i+j)%2?'GENÈVE 2026':'palexpo',7.2+i*.36,.2+j*.24,.052,{weight:700,colour:(i+j)%2?green:'#555b62',max:.3})
+ rect(c,'#e4e4e1',7,0,5,1);say(c,'GRAND PRIX DE GENÈVE',9.5,.15,.085,{weight:700,colour:'#4c5258',max:2.6});for(let i=0;i<10;i++)for(let j=0;j<4;j++)say(c,(i+j)%2?'GENÈVE 2026':'palexpo',7.25+i*.5,.35+j*.18,.056,{weight:700,colour:(i+j)%2?green:'#555b62',max:.34})
 }
 // The board over the great screen, dark green with gold: 17.9 m wide, 2.9 m high. The rest of the frame is plain.
 export const head=(c:C,w:number,h:number)=>{metres(c,w,h,17.9,2.9);rect(c,green,0,0,17.9,2.9);say(c,'GENÈVE',8.95,1.72,1.02,{weight:600,colour:gold,face:book,gap:.10});say(c,'GRAND PRIX 2026',8.95,2.32,.38,{weight:600,colour:gold,gap:.09})}

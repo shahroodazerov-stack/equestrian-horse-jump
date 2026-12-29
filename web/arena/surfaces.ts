@@ -113,7 +113,7 @@ function made(low:boolean){
     return vec3(.62*sin(A)+.26*sin(B)+.34*sin(C),(.62*cos(A)*vec2(.62,.23)+.26*cos(B)*vec2(1.35,-.55)+.34*cos(C)*vec2(.31,.83)))*gust;}`}
    ${low?'varying vec3 at_;varying float mass_;':'varying vec3 at_,out_,lay_;flat varying int kind_;'}\n`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    vInk=ink.rgb*ink.rgb;vOpen=lay.w*(1.-dim);vUp=normal.y;
-   ${low?`at_=position;{int k=int(ink.w*255.+.5);mass_=abs(normal.y)>.3?0.:k==${names.indexOf('ashlar')}?2.:${masses('k')}?1.:0.;}`:`{
+   ${low?`at_=position;{int k=int(ink.w*255.+.5);mass_=abs(normal.y)>.3?k==${names.indexOf('canvas')}?-1.:0.:k==${names.indexOf('ashlar')}?2.:${masses('k')}?1.:0.;}`:`{
     vec3 size_=vec3(1.);
     #ifdef USE_INSTANCING
     size_=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
@@ -159,6 +159,9 @@ function made(low:boolean){
     float k=1./tile_[kind_],l=kind_==${names.indexOf('blocks')}?${names.indexOf('render')}.:kind_>=${LAYERS}?${names.indexOf('precast')}.:float(kind_);vec3 px=dFdx(at_),py=dFdy(at_);
     vec2 uv=vec2(dot(at_,U),dot(at_,V))*k;gx_=vec2(dot(px,U),dot(px,V))*k;gy_=vec2(dot(py,U),dot(py,V))*k;
     vec3 c=textureGrad(finishA,vec3(uv,l),gx_,gy_).rgb,q=textureGrad(finishN,vec3(uv,l),gx_,gy_).rgb;
+    // A square metre of brick is laid again and again over a tower. From afar its light and dark halves stood there as a check: what is
+    // broader than a few bricks is taken out of it again, and the long stains below, which never repeat, do that work.
+    if(kind_==${names.indexOf('brick')}){float gone_=smoothstep(.004,.022,max(length(px),length(py)));if(gone_>0.){float top_=log2(float(textureSize(finishA,0).x));vec3 w_=vec3(.333);c*=mix(1.,dot(textureLod(finishA,vec3(uv,l),top_).rgb,w_)/max(.1,dot(textureLod(finishA,vec3(uv,l),max(0.,top_-2.6)).rgb,w_)),gone_);}}
     // Three coats of light paint fill the grain of a board: what is left of it is a breath of tone and the ridges a low sun finds. Bare, it was marble.
     float coat_=0.;if(kind_==${names.indexOf('timber')}){float most_=max(vInk.r,max(vInk.g,vInk.b));coat_=smoothstep(.22,.50,dot(vInk,vec3(.3,.6,.1)))*(1.-smoothstep(.22,.45,(most_-min(vInk.r,min(vInk.g,vInk.b)))/max(most_,.01)));c=mix(c,vec3(.707),.76*coat_);}
     diffuseColor.rgb*=2.*c*c;slope_=(q.rg*2.-1.)*deep_[kind_]*(1.-.62*coat_);rough_=mix(q.b,.52,.6*coat_);met_=metal_[kind_];
@@ -177,7 +180,7 @@ function made(low:boolean){
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.44,.40,.34)+vec3(.008,.007,.005),dirt*.62);
     rough_=mix(rough_,.92,dirt*.6);met_*=1.-.6*dirt;
     // Navy cloth and navy boards with the low sun behind the eye: every crease and every wiped patch threw a gleam, and they looked like marble. Dark vinyl on a scaffold is dull.
-    if(kind_==${names.indexOf('canvas')}||kind_==${names.indexOf('fibre')}){float dark_=1.-smoothstep(.03,.22,dot(vInk,vec3(.2126,.7152,.0722)));rough_=mix(rough_,.92,.8*dark_);slope_*=1.-.5*dark_;}
+    if(kind_==${names.indexOf('canvas')}||kind_==${names.indexOf('fibre')}){float dark_=1.-smoothstep(.03,.22,dot(vInk,vec3(.2126,.7152,.0722)));rough_=mix(rough_,.92,min(1.,(kind_==${names.indexOf('fibre')}?1.3:.8)*dark_));slope_*=1.-.5*dark_;}
     vec2 seat_=uv*tile_[kind_];float reach_=max(length(px),length(py));
     if(body_>0.&&flat_<.5&&(${masses('kind_')})){
      // Built by hand: no wall is flat over four metres, nor over one. Hollows keep the dust, humps the sun.
@@ -289,10 +292,17 @@ function made(low:boolean){
      // Rain draws the dust down the slope in lines.
      float line=va_(vec2(dot(at_,a)*2.1,at_.y*.35));diffuseColor.rgb*=1.-.16*smoothstep(.55,.95,line)*slope_up*old_;rough_=mix(rough_,.95,green);met_*=1.-green;
     }}`}`)
+  // The sun comes through a roof of cloth on the fast setting too: from below the white tents of Rome were olive.
+  if(low)s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+   #if NUM_DIR_LIGHTS > 0
+   if(mass_<-.5)reflectedLight.directDiffuse+=directionalLights[0].color*max(0.,-dot(nonPerturbedNormal,directionalLights[0].direction))*diffuseColor.rgb*vec3(.27,.268,.255);
+   #endif`)
   if(!low)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(rough_,.06,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=met_;')
    .replace('#include <normal_fragment_maps>',`{vec2 t=slope_;float z=sqrt(max(.05,1.-dot(t,t)));mat3 f=frame_(-vViewPosition,normal,gx_,gy_);normal=normalize(f*vec3(t*faceDirection,z));}`)
    // A window is two sheets of glass: it gives back three times what paint does.
-   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\n   if(kind_==${names.indexOf('glass')})material.specularColor=mix(material.specularColor,vec3(.075),body_);if(kind_==${names.indexOf('mirror')})material.specularColor=vec3(.34,.36,.37);`)
+   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\n   if(kind_==${names.indexOf('glass')})material.specularColor=mix(material.specularColor,vec3(.075),body_);if(kind_==${names.indexOf('mirror')})material.specularColor=vec3(.34,.36,.37);
+   // Painted sheet that has gone dull, seen along its slope with the sun beyond: the red roofs of a stand were as white as a cloud.
+   if(kind_==${names.indexOf('fibre')}){float dull_=smoothstep(.72,.90,rough_);material.specularF90=mix(1.,.24,dull_);material.specularColor*=mix(1.,.4,dull_);}`)
    // Sun on the far side of a cloth comes through it, warmed by the weave.
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
    #if NUM_DIR_LIGHTS > 0

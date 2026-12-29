@@ -9,9 +9,10 @@ import {barrier,facing} from './real/bits'
 import {truck} from './real/trailer-truck'
 import {boats,moor,type Berth} from './real/boats'
 import {clear,underway,type Course} from './real/underway'
-import {atFoot,avenue,bankLamps,bankLit,bankWoods,carve,crag,crown,ostende,palace,palaceLit,rim,town,viaduct} from './real/condamine'
+import {atFoot,avenue,bankLamps,bankLit,bankWoods,carve,crag,crown,ostende,palace,palaceLit,rim,town,uphill,viaduct} from './real/condamine'
 import {clock,fill,sans,serif,sign,watchTower,word} from './real/craft'
 import {hallScreen} from './real/screen'
+import {towerCranes,type TowerCrane} from './real/tower-cranes'
 import {garden} from './real/hedge'
 import {curtain,deck,dining,hall,handrail,lattice,pagoda,parasol,pickets,pvc,stairs} from './real/marquee'
 import {along,ribbon} from './real/ribbon'
@@ -36,7 +37,9 @@ import {passers} from './real/ways'
 
 const {sin,cos,PI,hypot,atan2,max,min,round,floor,abs}=Math
 type Green=ReturnType<typeof garden>
-const navy=0x18243c,/* (150, 25, 50) in the shade of the roof on 0183: a red with some wine in it */red=0xa51630,carpet=0xa31a22
+// The trees between the houses and at the head of the port stand in the shade of the mountain by the afternoon: 45, 52, 42 on 0183.
+const shaded=[.30,.34,.42] as const
+const navy=0x18243c,/* (150, 25, 50) in the shade of the roof on 0183: a red with some wine in it */red=0xc41c42,carpet=0xa31a22
 const concrete=()=>paint('concrete',0xc4c2bc),paving=()=>paint('concrete',0xb9b4a9),asphalt=()=>paint('render',0x5b5b5c),steel=()=>paint('zinc',0xaeb4b6),dark=()=>paint('steel',0x1b1d20)
 const grey=(t:number):P3=>[t,t,t]
 
@@ -70,7 +73,7 @@ function ground(k:Work,s:Stage){
 const spans=[[2.2,24.2],[33.4,56.2],[65.6,86.8],[94.2,111.6]] as const
 const onWall=(s:number):Corner=>{let l=s;for(let i=1;i<wall.length;i++){const [a,c]=[wall[i-1],wall[i]],d=hypot(c[0]-a[0],c[1]-a[1]);if(l<=d||i===wall.length-1){const t=max(0,Math.min(1,l/d));return [a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t]}l-=d}return wall[0]}
 function arcade(k:Work,s:Stage){
- const {b,low}=k,W=paint('precast',0xb8b2a5),C=paint('precast',0xc3bdb0),deep=2.6,all=wall.slice(1).reduce((t,q,i)=>t+hypot(q[0]-wall[i][0],q[1]-wall[i][1]),0),H=up-.02,step=low?2.6:1.15
+ const {b,low}=k,/* pale and a little blue in the shade it always stands in by day: 126, 128, 150 on 0183 */W=paint('precast',0xc9cad2),C=paint('precast',0xd3d4da),deep=2.6,all=wall.slice(1).reduce((t,q,i)=>t+hypot(q[0]-wall[i][0],q[1]-wall[i][1]),0),H=up-.02,step=low?2.6:1.15
  const strip=(s0:number,s1:number)=>facing(b,onWall(s0),onWall(s1)),stain=(u:number,j:number)=>grey(.95+.05*lot([round(u*3),j,41])+.025*sin(u*.7+j))
  const cuts=[0,...spans.flat(),all]
  for(let c=0;c<cuts.length-1;c++){
@@ -89,6 +92,12 @@ function arcade(k:Work,s:Stage){
   if(arch)for(const [u,e] of [[s0,1],[s1,-1]] as const){const {f,L}=e>0?strip(u,u+.6):strip(u-.6,u),x=e>0?0:L,h=y(u+e*.02),p=f.at(x,0,0),q=f.at(x,0,-deep),t=f.at(x,h,-deep),v=f.at(x,h,0);washed(b,grey(.58),()=>e>0?b.quad(W,p,q,t,v):b.quad(W,q,p,v,t))}
   // Joints of the plates on the solid pieces.
   if(high&&!low)for(let u=s0+1.6;u<s1-1;u+=1.9){const {f}=strip(u,u+.4);f.box(paint('precast',0x8b8474),0,.018,.1,H+high-.04,.0,.006,'')}
+  // Over the arches the plates are cut as wedges, a long course runs under the slab, and from every joint of the slab the rain has drawn a line (0183).
+  if(!low){const J=paint('precast',0x7d7d80),X=paint('steel',0x3a3d42);for(let u=s0+(arch?.95:1.0),i=0;u<s1-.5;u+=arch?1.52:1.9,i++){const {f}=strip(u,min(all,u+.5)),v0=arch?y(u):.1,T=H+high;if(arch){const x=(u-mid)/r*.30;b.bar(J,f.at(-x*.5,v0+.02,.004),f.at(x*.5,H-.62,.004),.016,.006,false);f.box(J,-.008,.008,H-.62,H,.0,.006,'kbt')}
+     const l=.25+1.5*lot([i,c,43])**2,q=.70+.20*lot([i,c,44]),d=.15+1.1*lot([i,c,45]);for(let n=0;n<4;n++){const g=q+(1-q)*n/4;if(T-l*(n+1)/4>v0+.05)washed(b,[g,g*.99,g*.95],()=>f.sheet(W,d*.3-.05+.012*n,T-l*(n+1)/4,d*.3+.05-.012*n,T-l*n/4,.008))}}
+   for(let u=s0+.3;u<s1-.3;u+=1.4){const {f,L}=strip(u,min(s1,u+1.4));f.box(J,0,L,H-.63,H-.615,0,.005,'kbt');if(!arch)f.box(J,0,L,1.55,1.565,0,.005,'kbt')}
+   // A black camera under a dome, a round lamp behind a grille, a spout of the deck, a box with the switches.
+   for(let u=s0+2.4,i=0;u<s1-1;u+=arch?6.7:4.1,i++){const {f}=strip(u,min(all,u+.5)),v=arch?H-.42:H-.30;if(i%3===0){f.box(X,-.05,.05,v,v+.10,0,.14,'k');b.turn(paint('fibre',0x17191c),...([f.at(0,0,.16)[0],f.at(0,0,.16)[2]] as [number,number]),[[.02,v-.11],[.07,v-.06],[.085,v],[.085,v+.05]],9)}else if(i%3===1){const p=f.at(0,v,0),q=f.at(0,v,.42);b.pipe(paint('zinc',0x9aa0a2),[p,q],.045,7)}else if(!arch){f.box(paint('steel',0x9b9ea0),-.22,.22,1.0,1.62,0,.10,'k');f.box(X,.12,.15,1.25,1.38,.10,.112,'k')}else{f.box(X,-.13,.13,v-.07,v+.07,0,.05,'k');f.box(paint('glass',0xe6e2d4),-.105,.105,v-.045,v+.045,.05,.056,'k')}}}
   // What stands on it: three thin bars, brown.
   const line:P3[]=[];for(let j=0;j<=max(1,round((s1-s0)/3.2));j++){const u=s0+(s1-s0)*j/max(1,round((s1-s0)/3.2)),q=onWall(u);line.push([q[0]+.32,H+.15+high,q[1]])}
   handrail(k,line,high?.42:1.0,paint('steel',0x5b4f45),1.7,high?[1]:[1,.66,.33])
@@ -400,6 +409,11 @@ const marks=(s:Stage)=>{
   {w:5.76,draw:(c,w,q)=>{plain(c,w,q,'#f4f3f0');word(c,h.name.split(' ')[0],w/2,q*.53,q*.46,'#1c2c49')}}
  ] satisfies import('./real/ribbon').Panel[]
 }
+// The three building sites of the upper town on 0183.
+const sites:TowerCrane[]=[
+ {x:95.3,z:617,foot:50,top:131,mast:0xa8392f,jib:[0xa8392f],long:44,yaw:.55,swing:.75,round:410,at:1.9},
+ {x:39.7,z:590,foot:40,top:125,mast:0xc49a34,jib:[0xc49a34],long:48,yaw:-1.42,swing:.42,round:560,at:4.4},
+ {x:-98.9,z:584,foot:42,top:115.5,mast:0x3d6b9c,jib:[0xb03a33,0xe4e1da],long:46,yaw:2.05,swing:.62,round:330,at:.4}]
 function* whole(asked:Stage){
  const s=atHome(asked,6),green=garden(6,s.low,61)
  const lids:Lid[]=[{x:16.5,z:72.5,w:21.6,d:22,y:6.2},{x:-18.5,z:-20,w:19.2,d:14.4,yaw:.44,y:6.2},{x:38,z:12,w:54,d:16.6,yaw:1.91,y:up+4.2},{x:-21,z:8,w:30,d:5.2,yaw:1.96,y:3.9}],open=under(lids),lens:Lens[]=[]
@@ -410,8 +424,8 @@ function* whole(asked:Stage){
  const gate=yard(s,5,open);pavilion(gate.k,s);corner(gate.k,lens);gate.end();yield
  const high=yard(s,6,open);deckOver(high.k);patrons(high.k,s,lens,green);cornerStand(high.k);for(const [x,z,c,d] of [[24.4,-20.5,0x5f6b70,0x2c4a44],[27.6,-21.6,0x9aa2a5,0x9aa2a5],[31,-22.6,0xe4e5e2,0x27364f]] as const)truck(high.k,x,up,z,-.30,{c,cab:d});high.end();green.end(s.root);yield
  const side=yard(s,9,open),G:Put[]=[];if(today(asked))atWork(side.k,s,G);side.end();gear(s,G);yield
- const far=yard(s,7);bend(far.k,s);pontoons(far.k);village(far.k);palace(far.k,s);viaduct(far.k);crag(far.k);ostende(far.k);if(s.night){palaceLit(s);bankLit(s)}const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);yield
- const ways=traffic(s.low),afloat=clear(fleet(),ways,1.6);boats(s,afloat,sea,{far:80});underway(s,ways,sea);if(s.night)townLamps(s.root,[...onBoard(afloat,sea),...bankLamps()],1,sea);lenses(s,lens,{spill:.30});yield
+ const far=yard(s,7);bend(far.k,s);pontoons(far.k);village(far.k);palace(far.k,s);viaduct(far.k);crag(far.k);ostende(far.k);if(s.night){palaceLit(s);bankLit(s)}const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);towerCranes(s.root,sites,s.low);yield
+ const ways=traffic(s.low),afloat=clear(fleet(),ways,1.6);boats(s,afloat,sea,{far:80});underway(s,ways,sea);if(s.night)townLamps(s.root,[...onBoard(afloat,sea),...bankLamps(),...sites.map((q,i)=>({at:[q.x,q.top+8,q.z] as [number,number,number],dye:[1,.14,.07] as const,size:.9,beat:1.9+.35*i}))],1,sea);lenses(s,lens,{spill:.30});yield
  const b=yard(s,8),f=s.floor,a=along(f,1.5,60),c=along(f,-24.2,-8),e=along(f,-1.5,-17),g=along(f,26.8,60);ribbon(s,b.k.b,f,{panels:marks(s),mud:'#8f8a80',led:s.night,glow:s.night?.80:s.evening?.45:.30,runs:[{from:a,to:c,show:[0,1,2,1]},{from:c,to:e,show:[2,0,1],start:0},{from:e,to:g,show:[4,3,5,3]},{from:g+6.0,to:g+26,show:[0,1,2]}]});b.end()
  const by=passers(s,'monaco'),air=aloft(s,'monaco')
  return {step:(q:ArrayLike<number>)=>{by(q[0]/120);air(q[0])},screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:asked.night?1.35:1.12,dark:'#1a2747',colour:'#b3202c',title:'Grand Prix de Monaco',crest:()=>{}}),seldom:(t:number)=>{wind(t/60);calm(t/60+7.3)},things:today(asked)?[{x:-4.1,z:-15.4,r:1.1,h:2.7},{x:-9.4,z:-12.55,r:1.6,h:2},{x:-12.6,z:-11.2,r:.7,h:1.7}]:[]}
@@ -449,6 +463,6 @@ const banners=()=>Array.from({length:8},(_,i)=>({x:15.5-.36*i+.2*sin(i*5),z:88+4
 const burgeeCloth=(s:Stage)=>{const h=houseOf(s.site);return (c:CanvasRenderingContext2D)=>{/* the sky alone lights them after sunset */const L=s.night?'#fff0b4':'#d6d5ee',M=s.night?'#a08a5c':'#5a57a0';c.fillStyle=L;c.fillRect(0,0,60,40);c.fillStyle=M;c.beginPath();c.moveTo(17,9);c.lineTo(43,17.5);c.lineTo(17,26);c.closePath();c.fill();c.fillStyle=L;c.beginPath();c.arc(23,17.5,3,0,7);c.fill();c.fillStyle=M;c.textAlign='center';c.textBaseline='middle';c.font='700 7px "Barlow Condensed",sans-serif';c.fillText(h.name.split(' ')[0].toUpperCase(),30,33)}}
 const poles=()=>{const list:{x:number,z:number,h:number,team:string}[]=[],put=(a:Corner,c:Corner,n:number,from:number)=>{for(let i=0;i<n;i++){const t=(i+.5)/n;list.push({x:a[0]+(c[0]-a[0])*t,z:a[1]+(c[1]-a[1])*t,h:8.2+.12*sin(i*4),team:row[(from+i)%row.length]})}};put([-7.3,58.4],[-14.2,34.4],14,0);put([-19.6,17.4],[-29.6,-6.6],5,14);return list}
 export const monaco:Setting={fair:null,whole,
- land:{/* The light in the shade of the town on 0183: a sandy wall is 107, 94, 90 there, a cream one 116, 117, 122, and all of the slope 81, 89, 106, before sand of 222, 216, 208. */umbra:[.75,.87,1.24],/* 22, 21, 40 at the back on 0059, a quarter of an hour after sunset. */gloaming:[1.3,1.42,2.15],shallow:0x12353a,dusk:true,town,built:atFoot,carve,crown,spires:.01,thickets:[{box:[50,-190,330,-34],gap:4.4,steep:.30,over:5,spires:.006,low:['oak1+','oak2+','olive0','oak1+']},{box:[-170,190,430,650],gap:5.6,steep:.13,over:6,spires:.10,low:['oak1+','oak2+','olive0','oak1+'],rich:true}],overgrown:[120,190],keep:(x,z,h)=>!(h>0&&x>-40&&x<72&&z>-58&&z<134)&&!(x>-1&&x<72&&z>-34&&z<134),
-  plants:[...bankWoods(),...rim,...avenue(),...([[48,-20,9.6],[56,-3,10.4],[63,25,9.2],[65,49,10],[66,62,9.4],[67.5,75,10.2],[68.5,85,9],[69.5,95,9.8],[70,106,9.4],[70.5,118,10],[42,-61,9],[70,-61,10],[58,-44,9.4]] as const).map(([x,z,h],i)=>({kind:'pine' as const,name:i%3?'stone2!':'stone3!',x,y:up,z,h:h*1.06,w:h*(.78+.1*(i%2)),yaw:i*2.3,tint:.82+.05*(i%4),dye:[.60,.62,.84] as const}))]}
+ land:{/* The light in the shade of the town on 0183: a sandy wall is 107, 94, 90 there, a cream one 116, 117, 122, and all of the slope 81, 89, 106, before sand of 222, 216, 208. */umbra:[.75,.87,1.24,.98,.97,1.08],/* 22, 21, 40 at the back on 0059, a quarter of an hour after sunset. */gloaming:[1.3,1.42,2.15],shallow:0x12353a,dusk:true,town,uphill,built:atFoot,carve,crown,spires:.01,thickets:[{box:[50,-190,330,-34],gap:4.4,steep:.30,over:5,spires:.006,low:['oak1+','oak2+','olive0','oak1+']},/* the gardens between the blocks of the Moneghetti: on 0183 dark crowns wall to wall, and no meadow anywhere */{box:[346,200,482,456],gap:5.2,steep:.04,over:6,spires:.07,low:['oak1+','oak2+','olive0','oak1+'],dye:shaded,rich:true},{box:[-170,190,430,650],gap:5.6,steep:.13,over:6,spires:.10,low:['oak1+','oak2+','olive0','oak1+'],dye:shaded,rich:true}],overgrown:[120,190],keep:(x,z,h)=>!(h>0&&x>-40&&x<72&&z>-58&&z<134)&&!(x>-1&&x<72&&z>-34&&z<134),
+  plants:[...[...bankWoods(),...rim].map(p=>({...p,dye:[.56,.60,.72] as const})),...avenue().map(p=>p.z<300?p:{...p,h:p.kind==='pine'&&p.z>380?p.h*.74:p.h,w:p.kind==='pine'&&p.z>380?p.w*.8:p.w,dye:shaded}),...([[48,-20,9.6],[56,-3,10.4],[63,25,9.2],[65,49,10],[66,62,9.4],[67.5,75,10.2],[68.5,85,9],[69.5,95,9.8],[70,106,9.4],[70.5,118,10],[42,-61,9],[70,-61,10],[58,-44,9.4]] as const).map(([x,z,h],i)=>({kind:'pine' as const,name:i%3?'stone2!':'stone3!',x,y:up,z,h:h*1.06,w:h*(.78+.1*(i%2)),yaw:i*2.3,tint:.82+.05*(i%4),dye:[.60,.62,.84] as const}))]}
 }

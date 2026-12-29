@@ -7,6 +7,7 @@
 import {Face} from '../joinery'
 import type {P3} from '../body'
 import {paint} from '../surfaces'
+import {laced,printed} from './laced'
 import {alloy,railing} from './pavilion'
 import {taken} from '../parts'
 import type {Works} from './works'
@@ -89,13 +90,13 @@ function camera(k:Works,f:Face){
  f.box(B,-.145,.145,y-.09,y+.21,o+.62,o+.74,'b');f.box(B,-.10,.10,y+.24,y+.38,o-.22,o-.04,'b');for(const e of [-1,1])b.pipe(B,[f.at(e*.13,y-.06,o-.2),f.at(e*.22,y-.16,o-.48)],.012,4)
 }
 // A tower of scaffold tubes: decks at the heights given, braces, a ladder, a roof of cloth over the last.
-export function tower(k:Works,p:{x:number,z:number,yaw:number,w:number,d:number,decks:readonly number[],roof?:number,skirt?:number,crew?:readonly (readonly [u:number,o:number,turn:number])[],cameras?:boolean}){
+export function tower(k:Works,p:{x:number,z:number,yaw:number,w:number,d:number,decks:readonly number[],roof?:number,skirt?:number,signs?:readonly (number[]|undefined)[],crew?:readonly (readonly [u:number,o:number,turn:number])[],cameras?:boolean}){
  const {b,low}=k,f=new Face(b,p.x,0,p.z,p.yaw),T=alloy(),W=p.w/2,D=p.d/2,last=p.decks[p.decks.length-1],H=last+(p.roof?2.35:1.05),tube=(a:P3,c:P3,r=.024)=>b.pipe(T,[a,c],r,low?4:6)
  for(const u of [-W,W])for(const o of [-D,D]){tube(f.at(u,.0,o),f.at(u,H,o));f.box(paint('zinc',0x8f9598),u-.1,u+.1,0,.012,o-.1,o+.1,'b')}
  let from=.25;for(const v of [...p.decks,last+1.0]){for(const s of [-1,1]){tube(f.at(-W,v,s*D),f.at(W,v,s*D));tube(f.at(s*W,v,-D),f.at(s*W,v,D))}
   if(v<=last){f.box(paint('timber',0x8a7a60),-W,W,v,v+.045,-D,D,'');for(const s of [-1,1]){tube(f.at(-W,from,s*D),f.at(W,v,s*D),.02);if(!low)tube(f.at(s*W,v,-D),f.at(s*W,from,D),.02)}from=v+.05}}
  for(const v of [.5])for(const s of [-1,1]){tube(f.at(-W,last+v,s*D),f.at(W,last+v,s*D),.02);tube(f.at(s*W,last+v,-D),f.at(s*W,last+v,D),.02)}
- if(p.skirt!==undefined)for(const s of [-1,1]){b.leaf(paint('canvas',p.skirt),f.at(-W,last-.55,s*(D+.03)),f.at(W,last-.55,s*(D+.03)),f.at(W,last+1.0,s*(D+.03)),f.at(-W,last+1.0,s*(D+.03)),f.way(0,1));b.leaf(paint('canvas',p.skirt),f.at(s*(W+.03),last-.55,D),f.at(s*(W+.03),last-.55,-D),f.at(s*(W+.03),last+1.0,-D),f.at(s*(W+.03),last+1.0,D),f.way(0,1))}
+ /* Dark cloth is woven so close that no sun comes through it. */if(p.skirt!==undefined){const S=paint((p.skirt>>8&255)<0x60?'fibre':'canvas',p.skirt);for(const [i,[g,l]] of ([[f.turned(0,0,D+.07,0),W],[f.turned(W+.07,0,0,PI/2),D],[f.turned(0,0,-D-.07,PI),W],[f.turned(-W-.07,0,0,-PI/2),D]] as const).entries()){laced(g,S,-l,l,last-.55,last+1.0,0,{low,slack:1.7,both:true,hem:true});const pic=p.signs?.[i];if(pic)printed(k.print,g,-l,l,last-.55,last+1.0,.009,pic,{low,slack:1.7,hem:true});if(!low)for(let u=-l+.12;u<l;u+=.46)g.box(T,u-.012,u+.012,last+.965,last+1.03,-.09,.012,'')}}
  if(p.roof!==undefined){const C=paint('canvas',p.roof),e=.25,a=f.at(-W-e,H,D+e),c=f.at(W+e,H,D+e),d=f.at(W+e,H,-D-e),g=f.at(-W-e,H,-D-e),q=f.at(0,H+.7,0);for(const [s,t] of [[a,c],[c,d],[d,g],[g,a]] as const){b.tri(C,s,t,q);b.tri(C,t,s,q);b.leaf(C,[s[0],s[1]-.2,s[2]],[t[0],t[1]-.2,t[2]],t,s,[0,1,0])}}
  if(!low){for(const s of [-1,1])tube(f.at(-W-.12,0,s*.2),f.at(-W-.12,last+1,s*.2),.018);for(let v=.3;v<last;v+=.3)tube(f.at(-W-.12,v,-.2),f.at(-W-.12,v,.2),.012)}
  for(const [i,[u,o,t]] of (p.crew??[]).entries()){k.person(...f.at(u,last+.05,o),false,p.yaw+t);if(p.cameras||!i)camera(k,f.turned(u,last+.05,o,t))}

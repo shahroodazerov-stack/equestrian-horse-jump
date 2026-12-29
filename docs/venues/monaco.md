@@ -16,6 +16,12 @@ Pictures: 373 of the show and of the harbour (`/mnt/project-files/arenas/real/mo
 - Behind the gate, from left to right as one sees them from the ring: the long balconies of the Shangri-La, the cream tower beside it, the red frame of Les Caravelles, the round end of the Ermanno Palace, then the gorge of Sainte-Dévote with a viaduct before a face of limestone, the yellow flats of the Beau Rivage. Two rows of umbrella pines stand along the boulevard before them. The chapel in the gorge can't be seen from the ring and is left out.
 - The plaster of the town by day has 0.03 to 0.12 of colour on two pictures from the ring (0167 and 0179 of the show's gallery), the mountain behind it 94, 101, 111.
 
+## Buildings (29 December)
+
+- Every house within 780 m of the ring has real balconies, rails, awnings and a roofline; the fifty that show most on 0183 were measured one by one from the camera's own place (`web/arena/real/condamine.ts`).
+- The rows over the Moyenne Corniche, 700 to 1700 m off, stood as plain blocks with a grid of windows. Each is now a stack of light edges over dark rooms with a floor set back on top and the house of the lifts, stands eight to nine metres lower (the survey took roofs for ground there; the rows of 0183 are the measure), and has pines, holm oaks and cypresses of its garden before it.
+- Not certain: the paint of single houses that far up. The colours are the seven that occur there on 0183, not each on its own house.
+
 ## Light
 
 - The first picture of the place is at dusk: the Grand Prix starts at eight in the evening in July and ends under the lamps. Photo 0058 of the show's own gallery is the measure: bank 46, 50, 43, rock 78, 92, 116, sand 217, 209, 188 of 255, and the sky still light behind the palace.

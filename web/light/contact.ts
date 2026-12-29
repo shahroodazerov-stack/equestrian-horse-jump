@@ -63,8 +63,8 @@ export const shadeShader=`
  float underThings(vec3 p){
   if(openBox.z<=0.)return 1.;
   vec2 at=(p.xz-openBox.xy)/openBox.zw;
-  if(any(lessThan(at,vec2(0.)))||any(greaterThan(at,vec2(1.))))return 1.;
-  return mix(1.,texture2D(openSky,at).r,1.-smoothstep(.05,.6,p.y));
+  vec2 rim=min(at,1.-at)*openBox.zw;float in_=smoothstep(.1,3.,min(rim.x,rim.y));if(in_<=0.)return 1.;
+  return mix(1.,texture2D(openSky,at).r,in_*(1.-smoothstep(.05,.6,p.y)));
  }
  // The seam right at a hoof that stands: no light finds its way in there, not
  // even the sun. x: how much light from all sides is left, y: how much sun. What

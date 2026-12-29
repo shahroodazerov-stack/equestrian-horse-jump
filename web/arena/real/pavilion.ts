@@ -6,6 +6,7 @@
 //   peaks(k,{x,z,yaw,long:35,wide:9,eave:2.6,rise:2.6,n:5})
 import * as T from 'three'
 import {pane} from '../../glazing'
+import {roofOver} from '../../people/roofs'
 import {Face,membrane} from '../joinery'
 import {lot} from '../lived'
 import {clear,words} from '../parts'
@@ -20,13 +21,15 @@ export const lining=(c=0x9a9b96)=>paint('canvas',c),within=(c=0xc4c5c0)=>paint('
 // open: nothing. rail: a railing. white: closed cloth. window: cloth with a clear window. glass: panes from the floor.
 // room: panes with a lit room behind. knee: white to the hip, open above it.
 export type Side='open'|'rail'|'white'|'window'|'glass'|'room'|'knee'
+// A side is one of these, or one for each of its bays, seen from outside and beginning on the left.
+export type Bays=Side|readonly Side[]
 export type Tent={
  x:number,z:number,yaw:number,long:number,wide:number,eave:number,rise:number,shape?:'gable'|'arch',
  // Cloth that keeps the light out has a dark inside, and a tent lined with it is a black room with people at its edge.
  inner?:number,
  bay?:number,ground?:number,floor?:number,skirt?:number,deck?:number,
  // Front, the end at +u, back, the end at -u.
- sides?:readonly [Side,Side,Side,Side],
+ sides?:readonly [Bays,Bays,Bays,Bays],
  // The triangle over an end: closed cloth, or panes. And what is written there: [end, text, height, colour, face].
  gable?:readonly [('white'|'glass'|'open')?,('white'|'glass'|'open')?],sign?:{end:1|-1,text:string,h:number,wide:number,face:string,ink:string,up?:number,draw?:(c:CanvasRenderingContext2D,w:number,h:number)=>void}[],
  // tones: cloths of different age, one picked for every bay and slope of the roof. tied: a pair of white curtains at every post of the front.
@@ -44,26 +47,27 @@ const crease=(i:number,s:number,t:number,k:number)=>{const a=lot([i,t>0?1:2,5],6
 export function pavilion(k:Works,p:Tent){
  const {b,low}=k,y=(p.ground??0)+(p.floor??0),f=new Face(b,p.x,y,p.z,p.yaw),L=p.long/2,W=p.wide/2,n=max(1,round(p.long/(p.bay??5))),w=p.long/n,h=profile(p),C=cloth(p.roof),A=alloy(),over=p.over??.12,E=p.eave
  const sides=p.sides??['white','white','white','white'],arch=p.shape==='arch'
+ if(p.under??true)roofOver(k.stage.sc,p.x,p.z,p.yaw,L+over,W+over,y+E)
  // The roof. Between two frames the cloth lies a hand lower, and every frame shows as a seam.
  const F=low?0:p.folds??0,sag=low?0:.05*(1+.5*F),nu=low?n:n*(F?22:4),skin=(from:number,to:number,rows:number)=>{
   const lie=(u:number,t:number,lift:number):P3=>{const q=u*n,i=Math.floor(min(q,n-1e-6)),s=q-i,d=sag*sin(PI*s)**.8*(1-t**4)+(F?crease(i,s,t,F):0);return f.at(-L-over+(2*L+2*over)*u,E+h(min(1,abs(t)))-(abs(t)>1?(abs(t)-1)*p.rise*(arch?1.6:1):0)-d+lift,W*t)},P=(u:number,v:number)=>lie(u,from+(to-from)*v,0)
   const old=p.tones?.map(c=>cloth(c));membrane(b,old?(u:number)=>old[Math.floor(lot([Math.floor(u*n*.9999),from>to?1:0,p.x+(from>0?3:0)],6)*old.length)]:C,P,nu,F?rows*3:rows);if(p.under??true)membrane(b,lining(p.inner),(u,v)=>P(1-u,v),low?n:n*4,rows)
   if(p.welds&&!low){
-   const q=from+to>0?1:-1,tone=(i:number,k:number)=>{const c=new T.Color(p.tones?p.tones[Math.floor(lot([i,from>to?1:0,p.x+(from>0?3:0)],6)*p.tones.length)]:p.roof??0xf3f3ef);return cloth(c.multiplyScalar(k).getHex())}
+   for(const q of arch?[1,-1]:[from+to>0?1:-1]){const tone=(i:number,k:number)=>{const c=new T.Color(p.tones?p.tones[Math.floor(lot([i,from>to?1:0,p.x+(from>0?3:0)],6)*p.tones.length)]:p.roof??0xf3f3ef);return cloth(c.multiplyScalar(k).getHex())}
    for(let i=0;i<n;i++){
-    // Two lengths of cloth to a bay, or three. The lap is double and a shade darker, and no bay has it where the next one has.
-    const strip=(s:number,w0:number,k:number)=>membrane(b,tone(i,k),(a,v)=>{const s0=max(.03,min(.97,s+(a-.5)*w0/w));return lie((i+s0)/n,q>0?1-v:-v,.006)},1,rows*8),band=(t:number,h0:number,k:number)=>membrane(b,tone(i,k),(a,v)=>lie((i+.03+.94*a)/n,t*q+(.5-v)*h0/W,.004),16,1)
+    // They bend where the roof under them bends, or they would lie below it here and there. Two lengths of cloth to a bay, or three. The lap is double and a shade darker, and no bay has it where the next one has.
+    const strip=(s:number,w0:number,k:number)=>membrane(b,tone(i,k),(a,v)=>{const s0=max(.03,min(.97,s+(a-.5)*w0/w));return lie((i+s0)/n,q>0?1-v:-v,.006)},1,arch?rows*3:F?rows*8:rows*2),band=(t:number,h0:number,k:number)=>membrane(b,tone(i,k),(a,v)=>lie((i+(F?.03+.94*a:(a<.25?.03+.88*a:a>.75?.09+.88*a:a)))/n,t*q+(.5-v)*h0/W,.004),F?16:4,1)
     strip(.5+.03*(lot([i,q+2,9],3)-.5),.07,.86)
     for(const t of [.36,.70])band(t+.02*(lot([i,q+4,t],3)-.5),.09,.88);
     // Where a purlin lies close under the cloth it takes the light from it: a broad stripe with soft edges.
     for(const t of [.25,.5,.77])for(const [h0,k] of [[.52,.965],[.30,.94],[.16,.92]] as const)band(t,h0,k)
    }
    // The valance: a strip of the same cloth hung in the rail, grey because it faces the ground more than the sky.
-   const o=W+over,v0=E-over*p.rise/W;membrane(b,(u)=>tone(Math.floor((q>0?1-u:u)*n*.9999),.80),(u,v)=>{const x=-L-over+(2*L+2*over)*(q>0?1-u:u);return f.at(x,v0-.01-(.21+.035*abs(sin(x*PI/.42)))*v,q*(o+.012+.02*sin(x*5+v*2)*v))},n*24,2,true)
+   if(arch&&q>0)continue;const o=W+over,v0=E-over*p.rise/W;membrane(b,(u)=>tone(Math.floor((q>0?1-u:u)*n*.9999),.80),(u,v)=>{const x=-L-over+(2*L+2*over)*(q>0?1-u:u);return f.at(x,v0-.01-(.21+.035*abs(sin(x*PI/.42)))*v,q*(o+.012+.02*sin(x*5+v*2)*v))},n*24,2,true)}
   }
  }
  const edge=1+over/W
- if(arch)skin(edge,-edge,low?8:16);else{skin(edge,0,low?1:3);skin(0,-edge,low?1:3)}
+ if(arch)skin(edge,-edge,low?8:16);else{const m=low?1:p.welds&&!F?6:3;skin(edge,0,m);skin(0,-edge,m)}
  // Portals: posts, rafters, and purlins that carry nothing but keep them upright.
  const m=low?(arch?4:1):arch?7:1,at=(u:number,t:number,d=0):P3=>f.at(u,E+h(abs(t))-d,W*t)
  for(let i=0;i<=n;i++){
@@ -84,12 +88,20 @@ export function pavilion(k:Works,p:Tent){
  // Eave rails with the gutter cloth hung in them.
  for(const s of [-1,1]){f.box(white(),-L,L,E-.16,E+.05,s<0?-W-.03:W,s<0?-W:W+.03);if(!low)b.pipe(white(),[f.at(-L-over,E-over*p.rise/W-.02,s*(W+over)),f.at(L+over,E-over*p.rise/W-.02,s*(W+over))],.028,6)}
  // Walls. g looks out of a side, half is half its length, tops give the height over u.
- const wall=(g:Face,half:number,kind:Side,bays:number)=>{
+ const wall=(g:Face,half:number,row:Bays,bays:number)=>{
   const d=2*half/bays,H=E-.14
   for(let i=0;i<bays;i++){
-   const a=-half+i*d+.07,c=a+d-.14,mid=(a+c)/2
+   const kind=typeof row==='string'?row:row[i%row.length],a=-half+i*d+.07,c=a+d-.14,mid=(a+c)/2
    if(kind==='white'||kind==='window'){
-    g.sheet(C,a-.07,.02,c+.07,H,-.02,'v');b.quad(within(p.inner),g.at(c+.07,.02,-.04),g.at(a-.07,.02,-.04),g.at(a-.07,H,-.04),g.at(c+.07,H,-.04),g.way(0,1))
+    if(low){g.sheet(C,a-.07,.02,c+.07,H,-.02,'v');b.quad(within(p.inner),g.at(c+.07,.02,-.04),g.at(a-.07,.02,-.04),g.at(a-.07,H,-.04),g.at(c+.07,H,-.04),g.way(0,1))}
+    else{
+     // The cloth of a wall runs in a groove of every post and is pegged at the foot. Between them the air pushes it out in one bay and in in the
+     // next, it lies in slack folds over the floor, and in the middle two lengths are welded over each other.
+     const out=(lot([i,round(half*10),round(p.z)],5)-.42)*(kind==='window'?.05:.17),lie=(u:number,v:number,back=0):P3=>g.at(a-.07+(c-a+.14)*u,.02+(H-.02)*v,-.02-back+min(kind==='window'?.0:1,out*sin(PI*u)**.7*(4*v*(1-v)+.35*(1-v))**.6+.016*sin(u*15+i*2.1)*(1-v)**3+.006*sin(u*31+v*5+i)*v**2))
+     membrane(b,C,(u,v)=>lie(u,v),6,4,false,'v');membrane(b,within(p.inner),(u,v)=>lie(1-u,v,.02),6,4,false,'v')
+     const S=paint('canvas',0xd5d4cd);for(const u of kind==='window'?[]:[.5])for(let j=0;j<4;j++){const e=.022/(c-a);b.quad(S,...[[u-e,j/4],[u+e,j/4],[u+e,(j+1)/4],[u-e,(j+1)/4]].map(([x,y])=>{const q=lie(x,y),n=g.at(0,0,.006),z=g.at(0,0,0);return [q[0]+n[0]-z[0],q[1],q[2]+n[2]-z[2]]}) as unknown as [P3,P3,P3,P3],g.way(0,1))}
+     g.box(white(),a-.12,a-.02,.0,H,-.07,.012,'kbt')
+    }
     if(kind==='window'){
      // A clear window with a round head and welded bars, as every hired wall has it.
      const wv=min(1.35,(c-a)*.36),v0=.95,v1=min(H-.75,v0+1.5),G=paint('glass',0x5b6a70),N=low?4:8,pt=(q:number,o:number):P3=>g.at(mid-wv*cos(PI*q),v1+wv*.42*sin(PI*q),o)
@@ -119,20 +131,28 @@ export function pavilion(k:Works,p:Tent){
  for(const [s,g] of [[1,right],[-1,left]] as const){
   const kind=p.gable?.[s>0?0:1]??'white',N=arch?(low?10:20):2,hp=(q:number)=>E+h(abs(q))-.02
   g.box(white(),-W,W,E-.14,E+.0,-.08,.02,'lr')
-  if(kind!=='open')for(let j=0;j<N;j++){const q0=-1+2*j/N,q1=-1+2*(j+1)/N,M=kind==='glass'?paint('glass',0x4f5f66):C;for(const [d,e] of [[-.01,1],[-.04,-1]]){const Q:[P3,P3,P3,P3]=[g.at(W*q0,E,d),g.at(W*q1,E,d),g.at(W*q1,hp(q1),d),g.at(W*q0,hp(q0),d)];if(e>0)b.quad(M,...Q,g.way(0,1));else b.quad(M===C?within():M,Q[1],Q[0],Q[3],Q[2],g.way(0,1))}}
+  // Cloth in a gable is held by the posts behind it: between two of them it hangs a little in or out, each bay in its own way, it is lapped at
+  // every post and once between, and its foot has a hem. A white end without any of that is a sheet of paper.
+  const sewn=kind==='white'&&!low;if(sewn){
+   const bay=(u:number)=>min(across-1e-6,max(0,u*across)),lie=(u:number,v:number,lift=0):P3=>{const q=-1+2*u,i=Math.floor(bay(u)),c=bay(u)-i,H=max(.02,hp(q)-E),a=.11*(lot([i,s,round(p.x)],3)-.38),r=.010*sin(u*across*19+i)*(1-v)**3*min(1,H/.8);return g.at(W*q,E+H*v,-.01+lift+min(1,H/1.4)*(a*sin(PI*c)**.7*(4*v*(1-v))**.6+r))}
+   const dim=(k:number)=>cloth(new T.Color(p.roof??0xf3f3ef).multiplyScalar(k).getHex()),lap=(u:number,wide:number,k:number)=>membrane(b,dim(k),(a,v)=>lie(u+(a-.5)*wide/(2*W),.01+.98*v,.007),1,6)
+   membrane(b,C,(u,v)=>lie(u,v),across*8,6);for(let i=0;i<across;i++){if(i)lap(i/across,.10,.74);lap((i+.5+.06*(lot([i,s,4],2)-.5))/across,.06,.84)}
+   for(let i=0;i<across;i++)membrane(b,dim(.80),(u,v)=>{const q=(i+.01+.98*u)/across;return lie(q,min(.9,.09/max(.1,hp(-1+2*q)-E))*v,.008)},6,1)
+  }
+  if(kind!=='open')for(let j=0;j<N;j++){const q0=-1+2*j/N,q1=-1+2*(j+1)/N,M=kind==='glass'?paint('glass',0x4f5f66):C;for(const [d,e] of [[-.01,1],[-.04,-1]]){if(sewn&&e>0)continue;const Q:[P3,P3,P3,P3]=[g.at(W*q0,E,d),g.at(W*q1,E,d),g.at(W*q1,hp(q1),d),g.at(W*q0,hp(q0),d)];if(e>0)b.quad(M,...Q,g.way(0,1));else b.quad(M===C?within():M,Q[1],Q[0],Q[3],Q[2],g.way(0,1))}}
   for(let j=1;j<across;j++){const q=-1+2*j/across;g.box(A,W*q-.05,W*q+.05,0,E+h(abs(q))-.12,-.2,-.06,'b')}
   // The edge of the cloth over the end.
   for(let j=0;j<(arch?N:2);j++){const c=arch?N:2,q0=-1+2*j/c,q1=-1+2*(j+1)/c;b.bar(white(),g.at(W*q0*edge,hp(q0)-.02-(abs(q0)===1?over*p.rise/W:0),over),g.at(W*q1*edge,hp(q1)-.02-(abs(q1)===1?over*p.rise/W:0),over),.05,.09,false)}
  }
  for(const q of p.sign??[]){
   const g=q.end>0?right:left,px=min(1024,round(q.wide*90)),py=round(px*q.h/q.wide),pic=k.cloth.face('tent'+q.text+q.face,px,py,q.draw??words(q.text,'#efefeb',q.ink,q.face,.7)),v=E+p.rise*(q.up??(arch?.34:.30))
-  k.cloth.quad(g.at(-q.wide/2,v-q.h/2,.012),g.at(q.wide/2,v-q.h/2,.012),g.at(q.wide/2,v+q.h/2,.012),g.at(-q.wide/2,v+q.h/2,.012),pic)
+  /* before the belly of the sewn cloth */const o=!low&&(p.gable?.[q.end>0?0:1]??'white')==='white'?.085:.012;k.cloth.quad(g.at(-q.wide/2,v-q.h/2,o),g.at(q.wide/2,v-q.h/2,o),g.at(q.wide/2,v+q.h/2,o),g.at(-q.wide/2,v+q.h/2,o),pic)
  }
  // The floor on its feet, with a skirt that hides them.
  if(p.floor){const S=paint('timber',p.skirt??0xe9e7df);f.box(S,-L-.06,L+.06,-p.floor,-.04,-W-.06,W+.06,'bt');f.box(paint('timber',p.deck??0x8d8a83),-L-.08,L+.08,-.05,0,-W-.08,W+.08,'b')}
  else if(p.deck!==undefined)f.box(paint('timber',p.deck),-L,L,0,.06,-W,W,'b')
  // Light under it: what comes in through the open sides, and a little through the cloth.
- const gone=(kind:Side)=>kind==='open'||kind==='rail'?1:kind==='knee'||kind==='glass'||kind==='room'?.62:kind==='window'?.25:.04,through=sides.map(gone),c=cos(p.yaw),s=sin(p.yaw)
+ const gone=(kind:Side)=>kind==='open'||kind==='rail'?1:kind==='knee'||kind==='glass'||kind==='room'?.62:kind==='window'?.25:.04,through=sides.map(q=>typeof q==='string'?gone(q):q.reduce((a,x)=>a+gone(x),0)/q.length),c=cos(p.yaw),s=sin(p.yaw)
  k.shades.push((X,Y,Z,ny)=>{
   const dx=X-p.x,dz=Z-p.z,u=c*dx-s*dz,o=s*dx+c*dz;if(abs(u)>L-.005||abs(o)>W-.005||Y<y-.02)return
   const top=y+E+h(abs(o)/W);if(Y>top+.3||Y>top-.12&&ny>.02)return

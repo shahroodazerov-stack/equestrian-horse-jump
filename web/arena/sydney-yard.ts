@@ -1,5 +1,6 @@
 // What stands on the grounds of Horsley Park round the ring: the pavilions of the judges on the sand, lamps and flags behind the
 // stand, the kiosk, and up on the left road the lorries of whoever rides today.
+import {wheelie} from './real/bins'
 import {group} from '../mesh'
 import {lorries} from './lorries'
 import {Body,type P3} from './body'
@@ -9,6 +10,7 @@ import {vehicles,type Car} from './real/vehicles'
 import {room} from './ring-plan'
 import {paint,settle} from './surfaces'
 import {roadAt} from './sydney-bank'
+import {house} from './sydney-house'
 import type {Signs} from './sydney-signs'
 
 const {PI,sin,cos,hypot,max,round,floor}=Math
@@ -51,7 +53,7 @@ function pavilion(s:Stage,q:Signs,x:number,z:number,yaw:number,seed:number){
  const world=(o:P3):P3=>{const c=cos(yaw),m=sin(yaw);return [x+o[0]*c+o[2]*m,o[1],z-o[0]*m+o[2]*c]},hang=(k:number,u0:number,u1:number,y1:number,y2:number,out:number,what:string)=>{const f=q.face(what),a=world(on(k,u0,y1,out)),c=world(on(k,u1,y1,out)),up=(o:P3):P3=>[o[0],y2,o[2]];q.print.quad(a,c,up(c),up(a),f);q.print.quad(c,a,up(a),up(c),f)}
  hang(1,-h+.05*wide,-h+.25*wide,y0+.06,eave-.05,h+.03,'tall');hang(1,-h+.48*wide,-h+.68*wide,y0+.05,eave-.05,h+.03,'tall');hang(0,h-.72,h-.08,y0+.02,y0+.98,h+.04,'notice')
  // A bin with its yellow lid stands in the corner of every photograph. A table, the radio, a cool box, cups, garden chairs.
- b.slab(paint('fibre',0x27302b),h-.42,y0+.47,h-.45,.5,.94,.52,'b');b.slab(paint('fibre',0xd9a927),h-.42,y0+.97,h-.45,.55,.07,.58,'b')
+ wheelie(b,low,h-.42,y0,h-.47,PI-.2,0x24302b,0xd9a927)
  b.slab(chalk,-.1,y0+.74,-.35,1.4,.04,.7,'');for(const [u,v] of [[-.72,-.62],[.52,-.62],[-.72,-.08],[.52,-.08]])b.pipe(dark,[[u,y0,v],[u,y0+.72,v]],.016,4);b.slab(dark,-.35,y0+.86,-.4,.32,.18,.22,'b');b.slab(chalk,.27,y0+.79,-.3,.3,.03,.22,'b');b.slab(paint('fibre',seed?0x2f6fb0:0xb33a30),-1.0,y0+.2,.95,.62,.4,.4,'b');b.slab(chalk,-1.0,y0+.43,.95,.64,.07,.42,'b')
  for(const [u,v,a] of [[-.5,.45,2.8],[.5,.5,3.3],[.9,-.75,1.2]] as const){const c=cos(a),m=sin(a),at=(i:number,y:number,o:number):P3=>[u+i*c+o*m,y,v-i*m+o*c];b.quad(chalk,at(-.22,y0+.45,.2),at(.22,y0+.45,.2),at(.22,y0+.45,-.2),at(-.22,y0+.45,-.2));b.leaf(chalk,at(-.22,y0+.5,-.21),at(.22,y0+.5,-.21),at(.2,y0+.88,-.28),at(-.2,y0+.88,-.28));for(const i of [-.2,.2]){for(const o of [-.19,.19])b.pipe(chalk,[at(i,y0,o*1.15),at(i,y0+.45,o)],.02,4);if(!low)b.pipe(chalk,[at(i*1.12,y0+.45,.19),at(i*1.12,y0+.66,.16),at(i*1.12,y0+.67,-.24)],.018,4)}}
  b.into(root);settle(root)
@@ -74,17 +76,17 @@ function flags(s:Stage,b:Body,low:boolean){
  for(const [i,z] of [51.5,45.6].entries()){const x=42.5,h=9.2,pole=paint('zinc',0xe4e6e6);b.pipe(pole,[[x,0,z],[x,h,z]],.06,low?4:7,.036);b.turn(pole,x,z,[[.07,h],[.07,h+.1],[0,h+.14]],6);b.slab(paint('concrete',0xa9a598),x,.04,z,.5,.08,.5,'b');if(i)s.flown.push({at:[x+.04,h-.12,z],w:1.8,h:.95,team:'AUS',dir:.95,force:.36})}
 }
 // ---------------------------------------------------------------- the road on the left
-const lot=[{make:'coach',z:12.2,yaw:PI/2,paint:0xe9e9e4,band:0x7c8a92},{make:'trailer',z:2.4,yaw:PI/2+.06,paint:0xdfe0dc,band:0x9a4a38},{make:'van',z:-9.2,yaw:PI/2-.05,paint:0xe7e8e6,band:0xe7e8e6},{make:'gooseneck',z:-34.6,yaw:-PI/2+.03,paint:0xe5e6e2,band:0x4c6f8c},{make:'continental',z:-48.6,yaw:PI/2-.03,paint:0xe2e4e3,band:0x30424f},{make:'trailer',z:-58.4,yaw:PI/2,paint:0x3a4248,band:0x9aa3a6}] as const
+const lot=[{make:'coach',z:12.2,yaw:PI/2,paint:0xc8c8c4,band:0x7c8a92},{make:'trailer',z:2.4,yaw:PI/2+.06,paint:0xc0c1bd,band:0x9a4a38},{make:'van',z:-9.2,yaw:PI/2-.05,paint:0xc7c8c6,band:0xe7e8e6},{make:'gooseneck',z:-34.6,yaw:-PI/2+.03,paint:0xc5c6c2,band:0x4c6f8c},{make:'continental',z:-48.6,yaw:PI/2-.03,paint:0xc2c4c3,band:0x30424f},{make:'trailer',z:-58.4,yaw:PI/2,paint:0x3a4248,band:0x9aa3a6}] as const
 // Utes, estates and off-roaders: white and silver most of them, with the dust of a dry road up to the doors.
 const day:readonly (readonly [Car['kind'],number,number,number,number,number,number?])[]=[
  ['SUV',-19.4,-101.8,.10,0x16181a,.35],['Pickup',.6,-103.4,1.48,0x2a2d30,.5],['Wagon',5.1,-103.1,1.61,0xb9bec0,.3],['Pickup',24.6,-101.5,.04,0xe9e9e6,.45],['SUV',31.2,-101.2,3.09,0xe6e7e5,.3],['Hatchback',40.7,-98.8,3.2,0xeceeee,.2],['Sedan',47.2,-97.2,3.34,0x3a4654,.3],
- ['Offroad',-55.4,-99.8,.42,0x6d6a55,.7],['Pickup',-81.4,-21.6,1.60,0xdcdedd,.5],['SUV',-81.9,-25.4,1.52,0x7b1f1f,.35],['Wagon',-81.6,24.8,1.66,0x2f4a3c,.4],['Pickup',-82.1,39.6,1.55,0xf0f0ee,.55],['Offroad',-81.7,44.1,-1.50,0xcfc6ae,.65],['SUV',81.2,-10.4,1.62,0xd3d6d7,.3],['Wagon',81.5,6.6,-1.55,0x1d2226,.25],['Hatchback',81.1,14.8,1.51,0xa8322b,.3]]
+ ['Offroad',-55.4,-99.8,.42,0x6d6a55,.7],['Pickup',-81.4,-21.6,1.60,0xdcdedd,.5],['SUV',-81.9,-25.4,1.52,0x7b1f1f,.35],['Wagon',-81.6,24.8,1.66,0x2f4a3c,.4],['Pickup',-82.1,39.6,1.55,0xf0f0ee,.55],['Offroad',-81.7,44.1,-1.50,0xcfc6ae,.65],['SUV',81.2,-10.4,1.62,0xd3d6d7,.3],['Wagon',81.0,8.6,-1.55,0x1d2226,.25],['Hatchback',81.1,14.8,1.51,0xa8322b,.3]]
 function road(s:Stage,b:Body,low:boolean){
  // Pale rails along the edge of the parking, white once.
  const m=paint('timber',0x9d978a);for(const [z0,z1] of [[56,20],[-14,-30],[-66,-74]] as const){const n=max(1,round((z0-z1)/2.6));for(let i=0;i<=n;i++){const z=z0+(z1-z0)*i/n,y=roadAt(-78),k=.82+.3*hash(i,z0);b.hue=[k,k,k*.97];b.bar(m,[-78.6,y-.2,z],[-78.6,y+1.12,z],.11,.11);if(i<n)for(const h of [.5,.98])b.bar(m,[-78.55,y+h,z],[-78.55,y+h+.03*(hash(i,h)-.5),z+(z1-z0)/n],.035,.095,false)}}b.hue=undefined
- const y=roadAt(-80)+.03;lorries(s.root,s.site,low,[...lot.map(p=>({make:p.make,x:-82+.8*hash(p.z,2),y,z:p.z,yaw:p.yaw,paint:p.paint,band:p.band,open:p.make==='coach'})),{make:'van',x:-46,y:roadAt(0),z:-100.5,yaw:.35,paint:0xe5e6e4,band:0xc9ccd0},{make:'trailer',x:62,y:roadAt(62),z:-93,yaw:-.7,paint:0xd9dbd6,band:0x2f4a66},{make:'coach',x:80.5,y:roadAt(80),z:-32,yaw:PI/2,paint:0xe8e8e3,band:0x8a2f2c},{make:'van',x:81,y:roadAt(80),z:32,yaw:-PI/2+.05,paint:0xdadcdc,band:0x3b4a52},
+ const y=roadAt(-80)+.03;lorries(s.root,s.site,low,[...lot.map(p=>({make:p.make,x:-82+.8*hash(p.z,2),y,z:p.z,yaw:p.yaw,paint:p.paint,band:p.band,open:p.make==='coach'})),{make:'van',x:-46,y:roadAt(0),z:-100.5,yaw:.35,paint:0xc5c6c4,band:0xc9ccd0},{make:'trailer',x:62,y:roadAt(62),z:-93,yaw:-.7,paint:0xbbbcb8,band:0x2f4a66},{make:'coach',x:80.5,y:roadAt(80),z:-32,yaw:PI/2,paint:0xc8c8c3,band:0x8a2f2c},{make:'van',x:81,y:roadAt(80),z:32,yaw:-PI/2+.05,paint:0xbbbdbd,band:0x3b4a52},
   // Along the far side of the ring road stand the floats of those who came for the day, each behind its own ute.
-  {make:'trailer',x:-31.5,y:roadAt(0),z:-101.4,yaw:.08,paint:0x23272a,band:0x8f979a},{make:'trailer',x:-9.6,y:roadAt(0),z:-102.2,yaw:PI-.11,paint:0xeceded,band:0x2c3f63},{make:'trailer',x:14.8,y:roadAt(14),z:-101.1,yaw:.05,paint:0x33383a,band:0xb8bdbf},{make:'gooseneck',x:-69,y:roadAt(0),z:-99.6,yaw:.52,paint:0x2a2e31,band:0x6d7579}])
+  {make:'trailer',x:-31.5,y:roadAt(0),z:-101.4,yaw:.08,paint:0x23272a,band:0x8f979a},{make:'trailer',x:-9.6,y:roadAt(0),z:-102.2,yaw:PI-.11,paint:0xcbcccc,band:0x2c3f63},{make:'trailer',x:14.8,y:roadAt(14),z:-101.1,yaw:.05,paint:0x33383a,band:0xb8bdbf},{make:'gooseneck',x:-69,y:roadAt(0),z:-99.6,yaw:.52,paint:0x2a2e31,band:0x6d7579}])
  vehicles(group(s.root),day.map(([kind,x,z,yaw,paint,dust,y])=>({kind,x,z,yaw:yaw+PI/2,paint,dust,y:y??roadAt(x),far:true})),{low})
 }
 // The board with the time stands on a trailer at the far left corner of the road and looks down into the ring.
@@ -102,7 +104,7 @@ function tents(b:Body,low:boolean){
 }
 export function yard(s:Stage,q:Signs){
  const {low}=s,b=new Body(),root=group(s.root);root.name='Grounds';const at=spots(s);for(const [i,p] of at.entries())pavilion(s,q,p.x,p.z,p.yaw,i)
- flags(s,b,low);road(s,b,low);tents(b,low);const screen=board(b)
+ flags(s,b,low);road(s,b,low);tents(b,low);house(b,low);const screen=board(b)
  // Street lamps, each with one arm; for a class under lights every second one carries two floods as well.
  const lit=s.night||s.evening;for(const [x,z,e] of lamps){const y=roadAt(x),g=paint('zinc',0x8f979a),h=14.6;b.pipe(g,[[x,y,z],[x,y+h*.5,z],[x,y+h,z]],.13,low?5:8,.07);b.pipe(g,[[x,y+h,z],[x+e*.5,y+h+.35,z],[x+e*1.7,y+h+.45,z]],.045,low?3:5);b.slab(paint('fibre',0xc5cbcc),x+e*2,y+h+.44,z,.8,.12,.3,'')}
  b.into(root);settle(root,{cell:70})

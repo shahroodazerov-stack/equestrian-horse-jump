@@ -17,12 +17,15 @@ const bays:readonly Bay[]=[{x:-19,what:'plaster'},{x:-10.4,what:'pass'},{x:-6.8,
 const base:Record<Bay['what'],P3>={plaster:[.105,.058,.030],panel:[.150,.100,.060],niches:[.100,.052,.025],gold:[.130,.074,.034],lattice:[.050,.026,.012],pass:[.022,.015,.011]}
 export function longhouse(s:Stage,b:Body,g:Glow,put:Put){
  const {low}=s,{r,guest}=guests(s,2207),x0=-19,x1=37,z0=-83,z1=-67.8,y=.75,top=5.25
- const rust=paint('steel',0x6b3524),front=paint('steel',0xc9c6c0),seam=paint('render',0x77756f),floor_=paint('timber',0x7d6c58),dark=paint('render',0x1c1a1b),sofa=paint('canvas',0x8b98a3),taupe=paint('canvas',0x75675a),oak=paint('timber',0x7a5236),plaster=paint('render',0xd9d2c6),steel=paint('zinc',0x9a9ea0),green=paint('fibre',0x2b4426),pot=paint('stone',0x8f8a80)
+ const rust=paint('steel',0x6b3524),front=paint('steel',0xdcd8d0),cap=paint('zinc',0xb4b3ae),seam=paint('render',0x77756f),floor_=paint('timber',0x7d6c58),dark=paint('render',0x1c1a1b),sofa=paint('canvas',0x8b98a3),taupe=paint('canvas',0x75675a),oak=paint('timber',0x7a5236),plaster=paint('render',0xd9d2c6),steel=paint('zinc',0x9a9ea0),green=paint('fibre',0x2b4426),pot=paint('stone',0x8f8a80)
  b.slab(floor_,(x0+x1)/2,y/2,(z0+z1)/2,x1-x0,y,z1-z0,'b',[1,0,0]);b.slab(dark,(x0+x1)/2,y*.5,z1+.02,x1-x0,y*.96,.04)
  // The front: three metres of white sheet over the opening, in five lengths of different height. Every sheet has a joint.
  for(const [a,c,h] of [[x0,-15.8,7.75],[-15.8,-5.9,8.05],[-5.9,17.2,8.55],[17.2,28.6,8.2],[28.6,x1,7.85]] as const){
-  const Z=z1-(h-7.75)*.10;b.slab(front,(a+c)/2,(top+h)/2,Z,c-a,h-top,.34);b.slab(front,(a+c)/2,h-.14,(z0+Z)/2,c-a,.12,Z-z0-.3,'b')
-  const n=floor((c-a)/2.9)+1;if(!low)for(let i=1;i<n;i++)b.slab(seam,a+(c-a)*i/n,(top+h)/2,Z+.174,.022,h-top,.006,'kbtlr');b.slab(seam,(a+c)/2,h+.02,Z,c-a+.06,.05,.42)
+  const Z=z1-(h-7.75)*.42;b.slab(front,(a+c)/2,(top+h)/2,Z,c-a,h-top,.34);b.slab(front,(a+c)/2,h-.14,(z0+Z)/2,c-a,.12,Z-z0-.3,'b')
+  const n=floor((c-a)/2.9)+1;if(!low)for(let i=1;i<n;i++)b.slab(seam,a+(c-a)*i/n,(top+h)/2,Z+.174,.022,h-top,.006,'kbtlr');b.slab(cap,(a+c)/2,h+.03,Z,c-a+.10,.07,.48);b.slab(seam,(a+c)/2,h-.035,Z+.172,c-a,.03,.004,'kbtlr')
+  // Its foot is folded round a rail, with a line of shade over the fold, and over every step stands a lamp on an arm that lights the sheet.
+  b.slab(cap,(a+c)/2,top+.05,Z+.02,c-a,.10,.40);b.slab(seam,(a+c)/2,top+.115,Z+.172,c-a,.03,.004,'kbtlr')
+  if(!low)for(let x=a+2.4;x<c-1;x+=4.6){b.bar(dark,[x,h+.05,Z],[x,h+.42,Z+.62],.045,.045);b.slab(dark,x,h+.44,Z+.72,.42,.10,.20);g.quad([[x-.19,h+.38,Z+.63],[x+.19,h+.38,Z+.63],[x+.19,h+.38,Z+.81],[x-.19,h+.38,Z+.81]],[[1.9,1.8,1.6]])}
  }
  b.slab(dark,(x0+x1)/2,top-.05,z1-.08,x1-x0,.10,.22)
  // The ceiling: dark boards, a line of light where it meets the wall, small lamps let into it.
@@ -76,7 +79,7 @@ export function longhouse(s:Stage,b:Body,g:Glow,put:Put){
  for(const [x,h,w] of [[-7.5,1.25,.27],[-6.7,.8,.33],[-3.9,.95,.25]] as const)b.turn(plaster,x,z1-.7,[[w*.45,y],[w,y+h*.42],[w*.42,y+h*.80],[w*.62,y+h]],low?7:12)
  // Small lamps with a shade on some of the tables.
  if(!low)for(let i=0;i<17;i++){const x=x0+2+(x1-x0-4)*(i+.6*r())/17,z=z1-1.6-9*r(),h=y+.98,k=.5+.6*r();if(x>-3&&x<13&&z>z1-3)continue;g.quad([[x-.10,h,z],[x+.10,h,z],[x+.075,h+.17,z],[x-.075,h+.17,z]],[times([1.5,.95,.45],k),times([1.5,.95,.45],k),times([.7,.40,.17],k),times([.7,.40,.17],k)])}
- put([[-.4,z1+.12],[10.6,z1+.12]],6.0,1.54,'letters',.62)
+ put([[-2.4,z1-.10],[13.6,z1-.10]],5.78,2.24,'letters',.62)
  // Beside it a wall of white concrete with holes in it, lamps at its foot, and the way in between the two.
  {const a=-26.4,c=-20.6,Zw=-70.4;stars(b,g,low,a,c,Zw,5.35)
   for(let i=0;i<3;i++){const X=a+1.1+i*1.8;b.slab(dark,X,.10,Zw+.7,.24,.2,.24);g.quad([[X-.08,.205,Zw+.62],[X+.08,.205,Zw+.62],[X+.08,.205,Zw+.78],[X-.08,.205,Zw+.78]],[[1.6,1.5,1.3]])}}

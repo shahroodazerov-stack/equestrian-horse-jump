@@ -15,6 +15,8 @@ import {boards,hoarding,panels,pickets,ribbed,where} from './real/boards'
 import {clock} from './real/craft'
 import {garden,lot} from './real/garden'
 import {alloy,pavilion,peaks} from './real/pavilion'
+import {container,cooler,genset,loos,office} from './real/plant'
+import {laced,printed} from './real/laced'
 import {palms,type Palm} from './real/palms'
 import {heapsOf} from './real/pots'
 import {sanded} from './real/soil'
@@ -51,7 +53,7 @@ const bank=(x:number,z:number)=>{
  return -(at(j)*(1-b)+at(j+1)*b)/100
 }
 export const miami:Setting={fair:null,land:{city,woods:'dune',plants:wild,sown:p=>p.kind==='palm'&&p.x>-190&&abs(p.z)<240?undefined:p,town:()=>undefined,keep:(x,z,h)=>h>0||!(x>-52&&x<60&&z>-90&&z<120),earth:0xd8cbb4,breakers:true,chop:1.25,crests:5},whole:function*(s:Stage){
- const {low,floor:f}=s,{k,end}=works(s,20,[4096,2048]),{b}=k,g=garden(s,20),t=tour(s,k,20,'MIAMI BEACH','COLLINS PARK',g),{names,dine}=t,houses=boardsAt(20)
+ const {low,floor:f}=s,{k,end}=works(s,20,[4096,3072]),{b}=k,g=garden(s,20),t=tour(s,k,20,'MIAMI BEACH','COLLINS PARK',g),{names,dine}=t,houses=boardsAt(20)
  // The two towers beside the screen first: their print is the tallest on the sheet.
  t.shroud({x:25,z:51.2,w:3.2,d:2.8,h:8.7});t.shroud({x:25,z:59.1,w:3.2,d:2.8,h:8.7,seed:2})
  // The board under the tent is navy with leaves of palms on it, lighter blue, and one name to every six metres.
@@ -75,14 +77,14 @@ export const miami:Setting={fair:null,land:{city,woods:'dune',plants:wild,sown:p
  const T0=21.9,L=110,mid=10;t.tent({side:-1,front:T0,wide:15.4,long:L,mid,eave:3.12,rise:2.15,closed:[8,6],signs:[],dressed:true,bars:[[-34,-22],[2,12],[30,38]]})
  for(let z=mid-L/2+6.6;z<mid+L/2-8.4;z+=low?4.6:2.3)g.row([-T0+.25,z+(low?4.4:2.2)],[-T0+.25,z],{leaf:lot(z,1)<.75?'fern':'strap',h:.62+.12*lot(z,2),wide:.42,thick:low?3:4.4,y:.5,tint:0xd2e4c0,gain:1.75})
  // What the public sees of it from the road: a wall of cloth, printed, and the coolers that keep the kitchen cold.
- hoarding(k,[[-38.4,-44],[-38.4,64]],{h:1.9,wide:3.6,pic:i=>[undefined,names(1),undefined,names(0),undefined,names(5)][i%6],cloth:i=>[navy,0xf0f0ec,red,navy,navy,0xf0f0ec][i%6],out:1});for(const [z,w,d,h,c] of [[-30,2.4,6.1,2.6,0xe7e8e4],[-12,2.3,3.2,2.1,0xd9dad6],[-7.6,2.3,3.2,2.1,0xd9dad6],[21,2.4,6.1,2.6,0x2f5f8c],[44,2.4,6.1,2.6,0xe9e9e5]] as const){b.slab(paint('sheet',c),-40.2,h/2+.14,z,w,h,d,'b');b.slab(paint('steel',0x2c2f31),-40.2,.07,z,w*.9,.14,d*.94,'b')}yield
+ hoarding(k,[[-38.4,-44],[-38.4,64]],{h:1.9,wide:3.6,pic:i=>[undefined,names(1),undefined,names(0),undefined,names(5)][i%6],cloth:i=>[navy,0xf0f0ec,red,navy,navy,0xf0f0ec][i%6],out:1});container(k,{x:-40.2,z:-30,yaw:PI/2,colour:0xe7e8e4});cooler(k,{x:-40.3,z:-14.6,yaw:PI/2+.02,long:4.4});cooler(k,{x:-40.2,z:-6.8,yaw:PI/2-.02,long:4.4});container(k,{x:-40.2,z:21,yaw:PI/2,colour:0x2f5f8c});office(k,{x:-40.3,z:44,yaw:PI/2});genset(k,{x:-40.4,z:34.6,yaw:PI/2,colour:0xd9dad6});loos(k,{x:-40.4,z:50.4,yaw:PI/2,n:4,colour:0x3f6f58});yield
  // ---- the gate: the house, the arch at the water, the platform of the speaker beside it ----
  t.house({x0:10.2,x1:-18.9,z:61.9,wide:9,glazed:9.8,sheltered:14.6,rise:.95});t.arch(14.1,60.4,{bold:true});t.gauze({x:20.4,z:62.4,yaw:PI,w:2.9,d:2.7,h:3.9});t.parasol(20.0,62.7,{y:3.95,guests:0,r:1.5});t.watch(9.75,58.75,PI,{r:.52,foot:1.06})
- pavilion(k,{x:-14.5,z:77,yaw:0,long:22,wide:19,eave:4.2,rise:3.4,sides:['white','white','window','white']});pavilion(k,{x:-34.4,z:76,yaw:PI/2,long:13,wide:8,eave:3,rise:2,sides:['white','white','white','open']});yield
+ pavilion(k,{x:-14.5,z:77,yaw:0,long:22,wide:19,eave:4.2,rise:3.4,sides:['white','white','window','white'],welds:true,roof:0xd0d1ce});pavilion(k,{x:-34.4,z:76,yaw:PI/2,long:13,wide:8,eave:3,rise:2,sides:['white','white','white','open'],welds:true,roof:0xd0d1ce});yield
  // ---- the far end: ten rows of planks, the only seats for whom has not paid for lunch ----
  t.stand({side:1,at:2.2,z:-27.4,long:37,yaw:0,rows:10,first:1.0,up:.36,rail:false,net:false,full:.96});const F=new Face(b,2.2,0,-27.4,0);for(const u of [-.6,.6,-18.4,18.4])b.pipe(alloy(),[F.at(u,1.0,.02),F.at(u,.03,1.7)],.03,6);steps(k,F,0,1.3,1.0,.02)
  // The cameras stand at both ends of it, on towers in navy cloth with a white umbrella.
- const crew=[[-.6,.3,0],[.7,-.2,.5]] as const;for(const [x,z,yaw] of [[-18.8,-25.9,0],[22.7,-25.6,0]] as const){const H=2.72,q=new Face(b,x,0,z,yaw);tower(k,{x,z,yaw,w:3.2,d:3,decks:[H],skirt:navy,crew});for(const [r,v] of [[q.turned(0,0,1.53,0),0],[q.turned(1.63,0,0,PI/2),1],[q.turned(-1.63,0,0,-PI/2),2],[q.turned(0,0,-1.53,PI),3]] as const){const w=v%3?1.48:1.58;r.box(paint('canvas',navy),-w,w,.02,H+1.05,0,.03,'k');t.show(r,-w,w,.02,H+1.05,.036,t.net(3.1,H+1.03,v%2));if(!low)for(const u of [-w-.03,0,w+.03]){b.pipe(paint('zinc',0xa9aeb1),[r.at(u,0,.075),r.at(u,H+1.16,.075)],.024,6);if(u<w)for(const y of [.35,2.05,H+.9])b.pipe(paint('zinc',0xa9aeb1),[r.at(u-.06,y,.10),r.at(u+w+.06,y,.10)],.024,6)}}t.parasol(...(()=>{const p=q.at(.2,0,-.5);return [p[0],p[2]] as const})(),{y:H+.05,guests:0,r:1.75})}
+ const crew=[[-.6,.3,0],[.7,-.2,.5]] as const;for(const [x,z,yaw] of [[-18.8,-25.9,0],[22.7,-25.6,0]] as const){const H=2.72,q=new Face(b,x,0,z,yaw);tower(k,{x,z,yaw,w:3.2,d:3,decks:[H],crew});for(const [r,v] of [[q.turned(0,0,1.53,0),0],[q.turned(1.63,0,0,PI/2),1],[q.turned(-1.63,0,0,-PI/2),2],[q.turned(0,0,-1.53,PI),3]] as const){const w=v%3?1.48:1.58;laced(r,paint('canvas',navy),-w,w,.02,H+1.05,.012,{low,slack:1.5,both:true});printed(k.print,r,-w,w,.02,H+1.05,.021,t.net(3.1,H+1.03,v%2),{low,slack:1.5});if(!low)for(const u of [-w-.03,0,w+.03]){b.pipe(paint('zinc',0xa9aeb1),[r.at(u,0,.075),r.at(u,H+1.16,.075)],.024,6);if(u<w)for(const y of [.35,2.05,H+.9])b.pipe(paint('zinc',0xa9aeb1),[r.at(u-.06,y,.10),r.at(u+w+.06,y,.10)],.024,6)}}t.parasol(...(()=>{const p=q.at(.2,0,-.5);return [p[0],p[2]] as const})(),{y:H+.05,guests:0,r:1.75})}
  // Behind it the tents of the owners in one row, and the sponsors under pointed roofs.
  for(let i=0;i<9;i++)pavilion(k,{x:-16.5+i*4.7,z:-47.5,yaw:0,long:4.6,wide:5,eave:2.6,rise:.95,shape:'arch',sides:['open','white','white','white']});peaks(k,{x:2,z:-41.4,yaw:0,long:27,wide:3,eave:2.5,rise:1.1,n:9});for(let i=0;i<7;i++)dine(-14+i*4.6+lot(i,3),-41.2+.5*lot(i,4),.01,5,.7);for(let i=0;i<(low?12:44);i++)k.person(-19+40*lot(i,21),.01,-44.4+2.2*lot(i,22),false,6.28*lot(i,23))
  hoarding(k,[[-22,-51],[25,-51],[25,-31]],{h:1.05,wide:3.4,pic:i=>i%2?names(i%4===1?2:0):undefined,cloth:i=>[red,navy,0xf0f0ec,navy][i%4],out:-1});const flags=standards(k,Array.from({length:14},(_,i)=>({x:-15+i*2.6,z:-38.7,h:6.4,team:['FRA','GER','USA','GBR','BEL','NED','IRL','SWE','ITA','SUI','BRA','MEX','ESP','JPN'][i],wide:1.5})));yield

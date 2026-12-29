@@ -23,3 +23,7 @@ Pictures: 378 (`real/barcelona/sources.tsv`), the aerial picture of the Institut
 ## Light
 
 - By day a deep October blue, 87, 111, 155 in the middle of 20 photos. The Nations Cup final is ridden after dark under four masts of 22 m, and the planes behind the hedge stand in their light up to the crown.
+
+## Buildings (29 December)
+
+The covered stand is open at the back and at its ends (0228): gangway with a rail behind the last row, scaffold stairs at the ends. Behind it a hall of cast concrete, 11.4 m high, with a strip of windows, and a lower wall with lamps (0228, 0268). How long that hall is cannot be seen on any photograph.

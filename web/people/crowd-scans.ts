@@ -201,10 +201,12 @@ export function scanned(present:number[],stage:{value:T.DataTexture},slots:numbe
  return {books:there,layer:(i:number)=>scans[present[i]].layer,crown:(i:number)=>scans[present[i]].crown,
   hide(){for(const b of there)b.mesh.visible=false},
   begin(pass:0|1){for(const b of there)b.begin(pass)},end(pass:0|1){for(const b of there)b.end(pass)},
-  // `far` is how many metres it is to the eye behind the lens. A photographed body has fewer triangles to begin with.
-  draw(row:number,i:number,far:number,has:readonly Wear[]){const {b,k}=of[i];return books[b]!.draw(0,row,k,b?far<5?0:far<14?1:2:far<6.5?0:far<24?1:2,has)},
-  // The small picture of the sun, for one book: `each` says who is in it.
-  shade(book:Company_,each:(add:(row:number,i:number)=>void)=>void){book.begin(1);each((row,i)=>{const {b,k}=of[i];if(books[b]===book)book.draw(1,row,k,b?2:1,[])});book.end(1);book.use(1)},
+  // `far` is how many metres it is to the eye behind the lens. A photographed body has fewer triangles to begin with. Past forty metres one
+  // of the public is fifty dots high and goes with the body that was made for the shadows.
+  draw(row:number,i:number,far:number,has:readonly Wear[]){const {b,k}=of[i];return books[b]!.draw(0,row,k,b?far<5?0:far<14?1:far<34?2:3:far<6.5?0:far<24?1:2,has)},
+  // The small picture of the sun, for one book: `each` says who is in it. The public has a coarse body of its own for it, a fifth of the
+  // triangles, made so that its outline stays: on the ground nobody can tell one from the other.
+  shade(book:Company_,each:(add:(row:number,i:number)=>void)=>void){book.begin(1);each((row,i)=>{const {b,k}=of[i];if(books[b]===book)book.draw(1,row,k,b?3:1,[])});book.end(1);book.use(1)},
   fill(r:T.WebGLRenderer){for(const b of there)b.fill(r)}}
 }
 type Company_=ReturnType<typeof company>
@@ -248,7 +250,9 @@ ${crowdLight}
    // Another colour of the same cloth. The folds and the wear of the picture stay, a dark cloth shows them less.
    // The light of the studio is in the picture, and ours comes on top of it: taken as it was, cotton shone like satin.
    float fold=max(.02,l/mean[me].x),crease=max(.02,l/mean[me].y);
-   c_=mix(c_*mix(1.,pow(fold,-.18),cloth.r),SLOT(53).rgb*clamp(pow(fold,.80),.2,1.9),cloth.r*top_);c_=mix(c_*mix(1.,pow(crease,-.36),cloth.g*(1.-low_)),own.rgb*clamp(pow(crease,.60),.3,1.6),cloth.g*low_);
+   // A grey sweater under a light dye: its flecks and the wear of years came out as clouds. The lighter the dye is than the cloth, the less of them is kept.
+   float lift=0.;if(top_>.5&&cloth.r>.05){lift=smoothstep(1.,2.8,dot(SLOT(53).rgb,vec3(.2126,.7152,.0722))/mean[me].x);if(lift>0.){float s_=max(.004,dot(textureLod(tiles,vec3(on_,layer_),4.5).rgb,vec3(.2126,.7152,.0722)));fold=mix(fold,max(.02,s_*pow(max(.05,l/s_),.35)/mean[me].x),lift);}}
+   c_=mix(c_*mix(1.,pow(fold,-.18),cloth.r),SLOT(53).rgb*clamp(pow(fold,mix(.80,.46,lift)),.2,1.9),cloth.r*top_);c_=mix(c_*mix(1.,pow(crease,-.36),cloth.g*(1.-low_)),own.rgb*clamp(pow(crease,.60),.3,1.6),cloth.g*low_);
    // Everybody in the library wore the same pale jeans, and under lamps that blue turned to turquoise. They are dark indigo, stone washed, black,
    // bleached or grey, by the one who has them on. The seams and the worn knees stay (posed.ts does the same).
    if(low_<.5&&cloth.g>.01){float o_=fract(SLOT(58).w*31.7+.37),j_;/* Asked of the cloth round about and not of the single point, or the worn knees keep their pale blue in patches with hard edges. */{vec3 d_=textureLod(tiles,vec3(on_,layer_),4.).rgb;j_=cloth.g*max(smoothstep(1.35,1.9,c_.b/max(c_.r,.004)),smoothstep(1.20,1.50,d_.b/max(d_.r,.004)));}
@@ -345,9 +349,9 @@ ${crowdLight}
  return {mesh,use,
   begin(pass:0|1){shown[pass]=0},
   // Whoever is beside the lens has every triangle. The things are small and go with the first two levels.
-  draw(pass:0|1,row:number,i:number,level:0|1|2,has:readonly Wear[]){
+  draw(pass:0|1,row:number,i:number,level:0|1|2|3,has:readonly Wear[]){
    let tri=0;const r=runs[i],one=([from,n]:[number,number])=>{const k=shown[pass];if(k>=most)return;(ids[pass].image.data as unknown as Uint32Array)[k]=row;starts[pass][k]=from;counts[pass][k]=n;shown[pass]++;tri+=n/3}
-   one(r.levels[level]);for(const w of has)if(level<2||w==='cap')one(r.things[w]!);return tri
+   one(r.levels[Math.min(level,r.levels.length-1)]);for(const w of has)if(level<2||w==='cap')one(r.things[w]!);return tri
   },
   end(pass:0|1){ids[pass].needsUpdate=true;if(!pass)mesh.visible=shown[0]>0;return shown[pass]},
   fill(r:T.WebGLRenderer){for(const t of pictures[book])r.initTexture(t)}}

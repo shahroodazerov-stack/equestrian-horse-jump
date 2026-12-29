@@ -29,9 +29,10 @@ type Flats={wall:number,rail:'glass'|'wall'|'brow',ends:'blank'|'holes'|'ribs'|'
 function flats(k:Kit,r:Row,o:Flats){
  const [,,,foot,roof,d,own,...xz]=r,all:XZ[]=[];for(let i=0;i<xz.length;i+=2)all.push([xz[i]*.5,xz[i+1]*.5])
  const q=trimmed(all),n=q.length,H=roof*.5,S=3.05,bay=o.bay??4.1,brow=o.rail==='brow',deep=o.deep??(brow?.62:1.55),y0=foot*.5+6.4,N=Math.max(3,Math.floor((H-y0-1)/S)),top=y0+N*S,s=new Site(k,0,0,0,'flats '+own),p=part.plain,W=o.wall
- const doors=k.skin({form:2,wall:stained(W,.86),trim:stained(W,.62),glass:o.glass??0x3c5863,shine:.07,storey:S,bay:bay*.5,wide:bay*.5-.16,tall:2.44,sill:.06,reveal:.55,foot:y0,seed:luck(own,3),use:1,lit:.3,warm:3.2,blinds:.30,aged:.2}),holes=k.skin({form:o.twos?.25:0,wall:W,trim:stained(W,.9),glass:o.twos?0x2b3740:0x43565f,storey:S,bay:brow?2.7:o.twos?3.4:3.6,wide:brow?1.75:o.twos?1.72:1.5,tall:1.5,sill:.92,reveal:.24,foot:y0,seed:luck(own,4),use:1,lit:.25,warm:3.1,blinds:.42,aged:.34})
+ // The wall behind a balcony never sees the sun at noon: the slab above it, the rail before it and the partitions keep all but a little of the sky away.
+ const doors=k.skin({form:2,wall:stained(W,.50),trim:stained(W,.36),glass:stained(o.glass??0x3c5863,.62),shine:.05,storey:S,bay:bay*.5,wide:bay*.5-.16,tall:2.44,sill:.06,reveal:.55,foot:y0,seed:luck(own,3),use:1,lit:.3,warm:3.2,blinds:.30,aged:.2}),holes=k.skin({form:o.twos?.25:0,wall:W,trim:stained(W,.9),glass:o.twos?0x2b3740:0x43565f,storey:S,bay:brow?2.7:o.twos?3.4:3.6,wide:brow?1.75:o.twos?1.72:1.5,tall:1.5,sill:.92,reveal:.24,foot:y0,seed:luck(own,4),use:1,lit:.25,warm:3.1,blinds:.42,aged:.34})
  s.tube(q,q,0,y0,holes);s.tube(q,q,y0,top,brow?holes:doors);s.solid(q,0,H,holes);s.foot(q)
- const out=grown(q,()=>deep),long=Math.max(...q.map((a,i)=>hypot(q[(i+1)%n][0]-a[0],q[(i+1)%n][1]-a[1]))),pale=stained(W,1.04),under=stained(W,.36),brim=stained(W,.68),pane=o.tint??0x6f8f9d
+ const out=grown(q,()=>deep),long=Math.max(...q.map((a,i)=>hypot(q[(i+1)%n][0]-a[0],q[(i+1)%n][1]-a[1]))),pale=stained(W,1.04),under=stained(W,.24),brim=stained(W,.56),pane=o.tint??0x6f8f9d
  if(brow)s.tube(q,q,top,H,holes,p,pale);else s.tube(out,out,top-.26,Math.min(H,top+1.15),holes,p,pale)
  q.forEach((A,i)=>{
   const j=(i+1)%n,B=q[j],a=out[i],b=out[j],l=hypot(B[0]-A[0],B[1]-A[1]),e:XZ=[(B[0]-A[0])/l,(B[1]-A[1])/l],m:XZ=[-e[1],e[0]],face=(y0:number,y1:number,skin:number,kind:number,tint=0xffffff,P=a,Q=b)=>k.wall([s.at(P[0],y0,P[1]),s.at(Q[0],y0,Q[1]),s.at(Q[0],y1,Q[1]),s.at(P[0],y1,P[1])],skin,kind,tint)
@@ -39,7 +40,7 @@ function flats(k:Kit,r:Row,o:Flats){
   const post=(t:number,h:number,f:number,w:number,skin=holes,kind:number=p)=>{const c=(u:number,v:number):XZ=>[A[0]+e[0]*(t+u)+m[0]*v,A[1]+e[1]*(t+u)+m[1]*v],z=[c(-h,f),c(h,f),c(h,-.3),c(-h,-.3)];s.tube(z,z,y0,top+(w>1?0:.6),skin,kind,kind===p?stained(W,w>1?1.03:w):0xffffff)}
   if(!brow&&(o.along?Math.abs(e[0])<.7||l<9:l<long*.5||l<11)){
    // Two windows side by side from the kitchens and baths, column by column, or a whole end of glass behind white posts.
-   const own_=o.ends==='pairs'?k.skin({form:.25,wall:W,trim:stained(W,.9),glass:0x2b3740,shine:.06,storey:S,bay:5.1,wide:1.86,tall:1.62,sill:.86,reveal:.26,foot:y0,seed:luck(own,5+i),use:1,lit:.25,warm:3.1,blinds:.16,aged:.3}):o.ends==='grid'?k.skin({form:2,wall:W,trim:stained(W,.94),glass:0x3a5a68,shine:.13,storey:S,bay:2.6,wide:2.36,tall:2.5,sill:.22,reveal:.12,foot:y0,seed:luck(own,5+i),use:3,lit:.1,warm:3.2,blinds:.06,aged:.1}):holes
+   const own_=o.ends==='pairs'?k.skin({form:.25,wall:W,trim:stained(W,.9),glass:0x2b3740,shine:.06,storey:S,bay:5.1,wide:1.86,tall:1.62,sill:.86,reveal:.26,foot:y0,seed:luck(own,5+i),use:1,lit:.25,warm:3.1,blinds:.44,aged:.6}):o.ends==='grid'?k.skin({form:2,wall:W,trim:stained(W,.94),glass:0x3a5a68,shine:.13,storey:S,bay:2.6,wide:2.36,tall:2.5,sill:.22,reveal:.12,foot:y0,seed:luck(own,5+i),use:3,lit:.1,warm:3.2,blinds:.06,aged:.1}):holes
    face(y0,top,own_,o.ends==='blank'&&l<34?p:part.face,o.ends==='blank'&&l<34?stained(W,1.0):0xffffff)
    // Not every column has a room behind it: at the lifts and the stairs the wall is shut from the lobby to the roof.
    if(o.ends==='pairs'){const c=Math.max(1,Math.floor(l/5.1+.3)),w=l/c;for(let g=0;g<c;g++)if(c>2&&luck(own+i*7,g)<.20)post(w*(g+.5),w*.5-.6,deep+.17,1.0);if(!k.low&&c>3)for(const t of [w*2+.1,l-w*2])post(t,.32,deep+.16,.93)}
@@ -176,7 +177,7 @@ function towed(s:Site,y:number,text:string){
  for(const o of [1.55,-1.45])s.strut([-46,y-2+o,0],[u+.6,y-2+o,0],.025,H,0x4a4a46)
 }
 export const plan:Plan=low=>{
- const k=new Kit(low);k.plain=true;k.back=[-104,262];k.clear=.2;k.tone=1.05;k.shade=1.5;k.cloudy=.34;k.dry=true
+ const k=new Kit(low);k.plain=true;k.back=[-104,262];k.clear=.2;k.tone=.90;k.shade=1.18;k.cloudy=.34;k.dry=true
  // From near enough to see them the hotels have their balconies; what is farther off or lower is a wall with windows.
  // The old hotel (62) and the one with the bands of glass (48) are built by hand.
  const rows=(plan_ as Row[]).map(r=>r[6]===60?[...r.slice(0,4),41,...r.slice(5)] as Row:r).filter(r=>r[6]!==62&&r[6]!==48),near=low?[]:rows.filter(r=>flatsOf(r));for(const r of near)flats(k,r,flatsOf(r)!)

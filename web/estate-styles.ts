@@ -11,9 +11,9 @@ import type {Plan as CityPlan} from './skyline/city'
 // wall, 5 balconies, 6 shed or hall, 7 shops below tall windows, 8 church.
 // A wall or roof is a photograph (see tools/assets/places/walls.py) and a tint.
 export type Skin=readonly [number,number]
-export type Style={kind:number,walls:readonly Skin[],roofs:readonly Skin[],deck:Skin,trim:readonly number[],storey:number,pitch:number,parapet:number,chimneys?:number}
+export type Style={kind:number,walls:readonly Skin[],roofs:readonly Skin[],deck:Skin,trim:readonly number[],storey:number,pitch:number,parapet:number,chimneys?:number,/* Its narrow ends have the long balconies too, and they go on round the corner. */wrap?:true}
 export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,office?:Partial<Style>,hall?:Partial<Style>,barn?:Partial<Style>,church?:Partial<Style>,palace?:Partial<Style>,hut?:Partial<Style>,stand?:Partial<Style>,
- shutter?:number,balconies?:number,fronts?:boolean,/* Lit flats have a lamp, a curtain and a dark rail before them, and are no bright squares. */rooms?:boolean,spires?:number,woods:string,lawn:number,field:number,earth:number,soil?:number,paving:number,stripes?:boolean,tufts?:boolean,/* How much a show has walked its lawn down, 0 to 1. */worn?:number,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,breakers?:boolean,chop?:number,/* Rows of single crests out to the horizon, so many metres long. */crests?:number,open?:number,fall?:number,deep?:number,shallow?:number,
+ shutter?:number,balconies?:number,fronts?:boolean,/* Lit flats have a lamp, a curtain and a dark rail before them, and are no bright squares. */rooms?:boolean,spires?:number,woods:string,/* A valley floor of sand: dark gravel in sheets, old wheel tracks, ripples. */barren?:boolean,lawn:number,field:number,earth:number,soil?:number,paving:number,stripes?:boolean,tufts?:boolean,/* How much a show has walked its lawn down, 0 to 1. */worn?:number,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,breakers?:boolean,chop?:number,/* Rows of single crests out to the horizon, so many metres long. */crests?:number,open?:number,fall?:number,deep?:number,shallow?:number,
  // The water half a kilometre out, where the bank ends and it turns blue. Without it the deep colour runs to the horizon.
  offing?:number,/* The other side of the water is built and reaches below the edge of the sea: web/arena/newyork-shore.ts. */met?:true,scans:{turf?:T.Texture,relief?:T.Texture},
  // `earth` is the sand of a beach. `soil`: the bare ground away from the water, where that is another colour.
@@ -25,7 +25,7 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  // At night, behind a ring whose floods are shut off from it, the wood is a dark shape: what share of its colour is left.
  gloom?:number,
  // Ground steeper than `steep` inside the box [x0,z0,x1,z1] is overgrown, a plant every `gap` metres.
- thickets?:{box:readonly [number,number,number,number],gap:number,steep:number,over?:number,spires?:number,low?:readonly string[],
+ thickets?:{box:readonly [number,number,number,number],gap:number,steep:number,over?:number,spires?:number,low?:readonly string[],/* How light its leaves are in each colour, 1 where nothing is said. */dye?:readonly [number,number,number],
   // Only on the higher presets.
   rich?:boolean}[],
  // Behind this line, from z to z, bare rock is the exception: gardens, walls and macchia fill what the houses leave.
@@ -41,7 +41,8 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  distant?:{air:number,light:number,near:number,dusk?:readonly [number,number,number,number,number],low?:number},
  // What share of the sky's light, in each colour, falls by day on the walls of its town. A front that looks away from the sun has other houses
  // before it and half a sky over it, and the light that the ring counts with is that of an open field.
- umbra?:readonly [number,number,number],
+ // Three more numbers are the same for the houses at the ring itself, which stand over sunlit ground: up to 170 metres, and none of it left at 420.
+ umbra?:readonly [number,number,number]|readonly [number,number,number,number,number,number],
  // The same after sunset, while the sky over the hills still gives a blue light of its own.
  gloaming?:readonly [number,number,number],
  // afterglow: in the evening class, when the sun has gone, what its last light is worth on the houses, red, green and blue. Without it they have the blue of a harbour.
@@ -50,7 +51,7 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  dusk?:boolean,
  // `sown`: what grows where the map has a tree, if the place knows better.
  sown?:(p:Plant)=>Plant|undefined,
- keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number,on?:number,at?:number})[],town?:(b:Building,far:boolean)=>Building|Building[]|undefined,built?:Building[],mark?:(m:Mark)=>Mark|undefined,quay?:number,
+ keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number,on?:number,at?:number})[],town?:(b:Building,far:boolean)=>Building|Building[]|undefined,built?:Building[],/* Trees round the houses beyond the edge of the survey. */uphill?:(far:readonly Building[])=>(Omit<Plant,'y'>&{at:number})[],mark?:(m:Mark)=>Mark|undefined,quay?:number,
  // Water that leaves the survey ahead goes on in these triangles, and the place brings the land beside it, `free` from x to x beyond z. walls: the trees that
  // the water shows, left and right of it, where they begin and how high they stand over it. Beyond the other edges is land.
  canal?:{v:number[],i:number[],free:[number,number,number],walls:[number,number,number,number]},
@@ -63,7 +64,7 @@ const generic:Record<string,Partial<Style>>={
  hall:{kind:6,walls:[[sheet,0xb9bfbe],[sheet,0x8b9aa0],[sheet,0xd6d5cc],[concrete,0xb9b4a6]],roofs:[[sheet,0x9aa0a0]],deck:[gravel,0xb5b3ab],trim:[0xe2e2dc,0x5d6a70],storey:9,pitch:.2},
  barn:{kind:6,walls:[[boards,0x4b3a2c],[boards,0x2e2924],[brick,0x93503c]],roofs:[[clay,0x8a4a34],[sheet,0x77807f],[slate,0x5a5d60]],trim:[0xd8d4c6,0x4a4036],storey:8,pitch:.62},
  church:{kind:8,walls:[[ashlar,0xb5a78a],[limestone,0xa79f8d]],roofs:[[slate,0x54585e]],trim:[0xd5ccb8],storey:40,pitch:1.02},
- tent:{kind:0,walls:[[render,0xeeeeea]],roofs:[[render,0xf1f1ed]],trim:[0xf5f5f1],storey:9,pitch:.5},
+ tent:{kind:16,walls:[[render,0xeeeeea]],roofs:[[render,0xf1f1ed]],trim:[0xf5f5f1],storey:9,pitch:.5},
  stand:{kind:3,walls:[[concrete,0xb9b6ac],[sheet,0xd4d6d4]],roofs:[[sheet,0xc9cdcd]],trim:[0xe6e6e1],storey:4,pitch:.12,parapet:.3},
  hut:{kind:0,walls:[[boards,0x6a4f39],[render,0xd8d2c4],[brick,0x935541]],roofs:[[sheet,0x80807b],[clay,0x8d4c36],[slate,0x5c5f63]],trim:[0xe4e1d7],storey:3,pitch:.5},
  arena:{kind:8,walls:[[brick,0x6d554e]],roofs:[[slate,0x3c3a3a],[sheet,0x4a3a30]],trim:[0xa99a86],storey:11,pitch:.42},
@@ -94,7 +95,7 @@ export const regions:Record<string,Omit<Region,'scans'>>={
   woods:'avenue',lawn:0x557f34,field:0x64873f,earth:0x9f8f74,paving:0x73736f,stripes:true,deep:0x18281f,shallow:0x36452f,chop:.35},
  borghese:{house:{kind:1,walls:[[render,0xd9a566],[render,0xe2c08a],[render,0xc98a58]],roofs:[[clay,0xa9683f]],trim:[0xe9dcc2],pitch:.36},block:{kind:2,walls:[[render,0xdfae6e],[render,0xe6c896],[render,0xd29a6a]],roofs:[[clay,0xa3643f]],trim:[0xe8dcc4],storey:4,pitch:.34},palace:{kind:2,walls:[[render,0xe0b276],[ashlar,0xd6c6a2]],roofs:[[clay,0xa3643f]],trim:[0xeee3cb],storey:4.8,pitch:.32},hall:{kind:0,walls:[[render,0xd9b27e]],roofs:[[clay,0xa3643f]],trim:[0xe9dcc2],storey:6,pitch:.3},shutter:0x6c6a4a,spires:.03,
   woods:'borghese',lawn:0x6b813e,field:0x8f8a52,earth:0xc7ab7f,paving:0x827d74},
- riviera:{house:{kind:1,walls:[[render,0xdfd4c2],[render,0xdbc7b3],[render,0xe8e3da],[render,0xcfb8a7]],roofs:[[clay,0xb4694a]],trim:[0xf0eee8],pitch:.34},block:{kind:5,walls:[[render,0xdfd6c5],[render,0xcdb7a1],[render,0xe8e3da],[render,0xbe9f8d],[render,0xd7c6b2],[brick,0x9f6d59],[render,0xe2dccd]],roofs:[[clay,0xb06a4a],[gravel,0xc8c4bd]],trim:[0xf3f1ec,0xe9e3d8],deck:[gravel,0xc5c1ba],pitch:.3},office:{kind:5,walls:[[render,0xe6e1da],[render,0xdbd2c6],[render,0xdad7d0]],trim:[0xf1efea],deck:[gravel,0xc0bcb6],storey:3.1},palace:{kind:2,walls:[[render,0xdbcbb8],[render,0xe2d7c5]],roofs:[[clay,0xb06a4a]],trim:[0xf0ede6],storey:4.6,pitch:.28},hall:{kind:3,walls:[[render,0xe4e0d8],[concrete,0xc7c2ba]],trim:[0xedebe6],storey:4.2},shutter:0x7fa39a,spires:.14,
+ riviera:{house:{kind:1,walls:[[render,0xdfd4c2],[render,0xdbc7b3],[render,0xe8e3da],[render,0xcfb8a7]],roofs:[[clay,0x9c6f5e]],trim:[0xf0eee8],pitch:.34},block:{kind:5,walls:[[render,0xdfd6c5],[render,0xcdb7a1],[render,0xe8e3da],[render,0xbe9f8d],[render,0xd7c6b2],[brick,0x9f6d59],[render,0xe2dccd]],roofs:[[clay,0x976857],[gravel,0xc8c4bd]],trim:[0xf3f1ec,0xe9e3d8],deck:[gravel,0xc5c1ba],pitch:.3},office:{kind:5,walls:[[render,0xe6e1da],[render,0xdbd2c6],[render,0xdad7d0]],trim:[0xf1efea],deck:[gravel,0xc0bcb6],storey:3.1},palace:{kind:2,walls:[[render,0xdbcbb8],[render,0xe2d7c5]],roofs:[[clay,0x976857]],trim:[0xf0ede6],storey:4.6,pitch:.28},hall:{kind:3,walls:[[render,0xe4e0d8],[concrete,0xc7c2ba]],trim:[0xedebe6],storey:4.2},shutter:0x747a72,spires:.14,
   fronts:true,woods:'corniche',lawn:0x4d6634,field:0x5f6a40,earth:0x9c8f74,paving:0x8e8b84,crag:0x7d7863,cliffs:true,balconies:.93,deep:0x0b2a31,shallow:0x23524f,chop:.30,fall:2.6},
  rayyan:{house:{kind:1,walls:[[render,0xe9dcc2],[render,0xdfcdac],[render,0xf0e8d8]],roofs:[[gravel,0xd9ccb2]],trim:[0xf3ecdc]},block:{kind:2,walls:[[render,0xe6d7ba],[render,0xefe6d4]],trim:[0xf5efe2],deck:[gravel,0xd3c6ac]},office:{kind:4,walls:[[render,0x7a94a0],[render,0xb7a98d]],trim:[0xd9cfba],deck:[gravel,0xc9bda4]},hall:{kind:0,walls:[[render,0xe2d3b4],[render,0xd9c8a6]],trim:[0xefe6d2],deck:[gravel,0xcfc2a8],storey:7},barn:{kind:6,walls:[[render,0xe6d8bb]],roofs:[[sheet,0xcbbfa6]],trim:[0xf0e7d4],storey:7,pitch:.2},hut:{kind:0,walls:[[render,0xe0d0b0]],roofs:[[gravel,0xd3c6ac]],trim:[0xf0e7d4]},
   woods:'desert',lawn:0x5f8a3c,field:0xc9ae7f,earth:0xd9bf92,paving:0x9a948a,deep:0x123a42,shallow:0x2f7a7c},
