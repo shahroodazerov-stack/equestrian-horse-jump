@@ -58,9 +58,13 @@ function ground(k:Work,s:Stage){
  slabs(b,tar,[[-46,78],[34,77],[48,71],[56,63],[60,64],[50,77],[36,82.5],[-46,84]],.022,{w:6,d:4,yaw:.03,tone:(i,j)=>grey(.90+.18*lot([i,j,2]))})
  slabs(b,tar,[[-44,-84],[-10,-93],[24,-97],[42,-104],[56,-100],[54,-88],[62,-60],[64,30],[58,63],[54,62],[59.5,28],[59.5,-55],[50,-86],[46,-94],[26,-91.5],[-8,-87.5],[-44,-79]],.024,{w:7,d:5,tone:(i,j)=>grey(.88+.2*lot([i,j,3]))})
  // Where the public walks nothing grows any more. Bark was strewn on the wet corners.
- slabs(b,sand,[[-46.2,-64],[-41.9,-64],[-41.9,45],[-39.9,59],[-46.2,20]],.016,{w:3.2,d:3.2,yaw:.4,tone:(i,j)=>grey(.72+.30*lot([i,j,4]))});for(const [x,z,w,d] of [[-36.4,61.0,4.6,3.4],[-36.6,65.9,2.6,4.8],[-35.5,74.2,2.3,6.4],[-36.3,83.6,2.7,5.2],[-35.8,91.0,3.4,4.0]] as const){
+ slabs(b,sand,[[-46.2,-64],[-41.9,-64],[-41.9,45],[-39.9,59],[-46.2,20]],.016,{w:3.2,d:3.2,yaw:.4,tone:(i,j)=>grey(.72+.30*lot([i,j,4]))});const trod:readonly (readonly [number,number,number,number,number])[]=[[-36.4,61.0,4.2,2.6,120],[-36.6,64.6,2.2,3.0,70],
+  // Every rider keeps to the middle, none to the same line: a path of small bare places as far as the hard ground, and one along its edge.
+  ...Array.from({length:12},(_,i)=>[-35.9+1.7*(lot([i,1,306])-.5),66.4+1.12*i+.6*lot([i,2,306]),.7+1.7*lot([i,3,306])**1.6,1.0+1.9*lot([i,4,306]),34] as const),
+  ...Array.from({length:9},(_,i)=>[-39.2+.78*i+.3*lot([i,5,306]),77.72+.10*lot([i,6,306]),.8+.7*lot([i,7,306]),.35+.5*lot([i,8,306]),18] as const),[-35.8,91.0,3.0,3.2,80]];
+ for(const [x,z,w,d,many] of trod){
   // Trodden through in clods: whole in the middle, single ones between the grass toward the edge.
-  for(let i=0,n=low?40:210;i<n;i++){const q=sqrt(lot([i,round(x*10),301])),e=q*q*q,a=2*PI*lot([i,round(z*10),302]),r=(.25-.17*e)*(.6+.8*lot([i,round(z*10),303])),X=x+w*.58*q*cos(a),Z=z+d*.58*q*sin(a),y=.013+.006*lot([i,round(z*10),304]),tone=.62+.34*lot([i,round(z*10),305])+.12*(1-e),P=(k:number):P3=>{const t=k*PI/3+a,l=r*(.68+.5*lot([i,k%6,round(z*10)]));return [X+l*cos(t),y,Z+l*1.25*sin(t)]}
+  for(let i=0,n=low?max(5,many>>2):many;i<n;i++){const q=sqrt(lot([i,round(x*10),301])),e=q*q*q,a=2*PI*lot([i,round(z*10),302]),r=(.24-.16*e)*(.6+.8*lot([i,round(z*10),303])),X=x+w*.58*q*cos(a),Z=z+d*.58*q*sin(a),y=.013+.006*lot([i,round(z*10),304]),tone=.62+.34*lot([i,round(z*10),305])+.12*(1-e),P=(k:number):P3=>{const t=k*PI/3+a,l=r*(.68+.5*lot([i,k%6,round(z*10)]));return [X+l*cos(t),y,Z+l*1.25*sin(t)]}
    washed(b,[tone*(1-.16*e),tone*(1+.02*e),tone*(1-.22*e)],()=>{b.leaf(earth,P(0),P(1),P(2),P(3),[0,1,0]);b.leaf(earth,P(3),P(4),P(5),P(0),[0,1,0])})}}
  slabs(b,sand,[[46.2,-24],[47.2,-24],[47.2,18],[42.8,38],[40,58],[33,66],[31,61],[37.8,52.4],[42,37],[45,18]],.017,{w:2.8,d:2.8,yaw:.2,tone:(i,j)=>grey(.72+.28*lot([i,j,6]))});slabs(b,sand,[[57,66],[62,64],[84,64],[84,76],[52,76]],.02,{w:4,d:3,yaw:.1,tone:(i,j)=>[.92+.2*lot([i,j,7]),.80,.68]})
  // Two rings of sand behind it, one for those who are next.
