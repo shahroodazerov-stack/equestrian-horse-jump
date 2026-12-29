@@ -121,6 +121,9 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
  if(maps.relief&&maps.pigment&&maps.form&&maps.work){
   material.normalMap=maps.relief
   material.defines={...material.defines,HIDE_RICH:low?0:1}
+  // His near side makes the shadow. Left alone Three.js takes the far side, and then a crease a few centimetres deep on that far side counts as open air: the sun
+  // shone right through him into the fold at the flank and behind the elbow.
+  material.shadowSide=T.FrontSide
   material.onBeforeCompile=shader=>{
    const v=(a:number[])=>({value:new T.Vector3(...a as [number,number,number])})
    Object.assign(shader.uniforms,{pigmentMap:{value:maps.pigment},formMap:{value:maps.form},workMap:{value:maps.work},water:{value:film.water},shadeOf:{value:new T.Vector2(c.top??1,c.sheen)},strands:{value:shortHair()},hideMotion:{value:state},sweatNow:{value:film.sweat},muscleWork:{value:work},bend_:{value:bend},hindNow:{value:film.hind},hindSize:{value:film.hindSize},
