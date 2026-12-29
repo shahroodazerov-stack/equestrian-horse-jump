@@ -49,8 +49,9 @@ export function trees(){
   ['oak0+',-122,-318,12,22],['oak2+',-108,-322,12,23],['maple2+',-97,-314,11,21],['hazel0',-84.5,-279,10.5,18.2,YEW],['hazel1',-78.3,-280,10.5,17.4,YEW],['hazel0',-73.4,-283,10.5,15.9,YEW],['hazel1',-69.6,-278,8.6,12.6,YEW],['hazel0',-81.5,-271,9,11,YEW],['hazel1',-75,-273,8.4,9.4,YEW],
   ['hazel0',-95.8,-420,8.2,19.5,YEW],['hazel1',-90.2,-419,6.4,16.4,YEW],['hazel1',-86.6,-436,8,14.8,GOLD],['hazel0',-81.6,-437,7,13.9,GOLD],['hazel0',-101.5,-424,7,11.6,[.62,.55,.40]],['hazel1',-97.4,-428,6,10.8,[.50,.20,.32]]
  ] as [string,number,number,number,number,(readonly [number,number,number])?][])plant(name,x,z,w,h,dye)
- // The edge of the forest along the south side of the racecourse, one dark wall over the stand and the tents.
- wood([[262,-215],[268,-120],[270,-20],[272,80],[270,180],[262,280]],34,132,28,35,['oak2+','oak1+','oak2+','maple1+','leaf1'])
+ // The edge of the forest along the south side of the racecourse: loose crowns with sky between them, which stand just over the
+ // peaks of the tents where the castle is and get lower and further apart towards the start of the racecourse.
+ wood([[262,-215],[266,-130],[270,-60]],34,46,20,28,['oak2+','oak1+','maple1+','leaf1']);wood([[268,-60],[272,60]],40,34,14,22,['maple1+','leaf1','oak2+','birch1+']);wood([[272,60],[270,180],[262,280]],44,38,9,16,['oak1+','maple1+','leaf1','maple2+'])
  return list
 }
 export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
