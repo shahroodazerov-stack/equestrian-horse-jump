@@ -75,7 +75,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
    for(const [u,i] of o.signs??[])show(F,u,u+4.4,v0+.04,v1-.04,.175,names(i))
    for(const [a,c] of [[-L/2+.1,u0],[u1,L/2-.1]] as const)if(c-a>.3)F.sheet(paint('canvas',0xf1f1ec),a,y,c,y+E-.05,.01,'v')
    // The back of the room is hung with dark cloth, and the bar stands before it.
-   const B=new Face(b,X(o.wide-.4),y,mid,yaw);for(let u=u0;u<u1-.5;u+=9.6)inside.drape(B,u,Math.min(u1,u+9.6),E-.35,.03,round(u)%3?0x30333a:0x40454f,lot(u,3)<.62?1+round(lot(u,4)):0)
+   const B=new Face(b,X(o.wide-.4),y,mid,yaw);for(let u=u0;u<u1-.5;u+=9.6)inside.drape(B,u,Math.min(u1,u+9.6),E-.35,.03,round(u)%3?0x4a4f59:0x5a606c,lot(u,3)<.62?1+round(lot(u,4)):0)
    for(const [a,c] of o.bars??[])inside.bar(B,a,c,.25,{staff:3,guests:5});for(let u=u0+4,i=0;u<u1-3;u+=7.6,i++){const p=B.at(u+1.4*lot(i,71),0,.75+.5*lot(i,72));if(!(o.bars??[]).some(([a,c])=>u+1.4>a-1&&u<c+1))inside.leafy(p[0],y,p[2],.86+.35*lot(i,73));if(i%3===1)inside.tv(B,u+3.1,1.95,1.2,1.5)}
    // Lamps and loudspeakers hang on every second post of the front.
    for(let i=1,n=round(L/5);i<n;i++){const u=-L/2+i*L/n;if(u<u0||u>u1)continue;if(i%2){if(!o.dressed)inside.lights(F,u,E-.55,-.42,i%4===1?2:1)}else if(i%4===0)F.box(paint('sheet',0xf0f0ec),u+.12,u+.40,E-1.45,E-.85,-.36,-.12,'')}
@@ -112,11 +112,11 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
    deck(k,new Face(b,X(long/2),0,Z,PI),{u0:-long/2-.05,u1:long/2+.05,o0:-o.wide/2-.06,o1:o.wide/2+.9,h:3.3,foot:3.0,wall:0xe9e9e4,wallAs:'canvas',floor:0x85817a})
    // Below, a bar runs along the back and whoever has no table stands before it; the wall behind is black cloth with pictures.
    const D0=new Face(b,X(long/2),0,o.z+o.wide-.35,PI),U0=new Face(b,X(long/2),3.32,o.z+o.wide-.35,PI),q=(t:number)=>d>0?long/2-t:t-long/2,span=(a:number,c:number):[number,number]=>[Math.min(q(a),q(c)),Math.max(q(a),q(c))]
-   {const [a,c]=span(gl+.4,long-.3);inside.drape(D0,a,c,2.75,.02,0x2e3138,3);inside.bar(D0,(a+c)/2-3.6,(a+c)/2+3.6,.25,{staff:3,guests:5});for(const e of [a+1,c-1.1]){const p=D0.at(e,0,1);inside.leafy(p[0],.0,p[2],.95)}inside.tv(D0,a+3.2,1.95,.9,1.4)}
+   {const [a,c]=span(gl+.4,long-.3);inside.drape(D0,a,c,2.75,.02,0x4a4e57,3);inside.bar(D0,(a+c)/2-3.6,(a+c)/2+3.6,.25,{staff:3,guests:5});for(const e of [a+1,c-1.1]){const p=D0.at(e,0,1);inside.leafy(p[0],.0,p[2],.95)}inside.tv(D0,a+3.2,1.95,.9,1.4)}
    for(let i=0,n=Math.floor((long-gl-2)/(low?4.6:1.75));i<n;i++)k.person(X(gl+1.4+i*(low?4.6:1.75)+lot(i,7)),0,Z-1.6+2.2*lot(i,8),false,PI+.8*(lot(i,9)-.5),'loge')
    pavilion(k,{...part(0,long-sh),bay:4.4,eave:2.75,rise:o.rise??1.7,shape:'arch',welds:true,roof:site===20?0xd0d1ce:0xe4e4e0,ground:3.3,sides:W('rail','rail','white','open'),rail:0xf0f0ec});pavilion(k,{...part(long-sh,long),bay:5.5,eave:2.75,rise:o.rise??1.7,shape:'arch',welds:true,roof:site===20?0xd0d1ce:0xe4e4e0,ground:3.3,sides:W('glass','open','white','glass')})
    for(let i=0,n=Math.floor((long-3)/3.5)+1;i<n;i++){dine(X(2.6+i*3.5),Z-2.2+.6*lot(i,5),3.32,5,.8);if(!low||i%2)dine(X(4.1+i*3.5),Z+.9+.5*lot(i,15),3.32,5,.7)}
-   {const [a,c]=span(.5,long-.5);inside.drape(U0,a,c,2.35,.02,0x373b44,4);inside.bar(U0,(a+c)/2-2.4,(a+c)/2+5,.2,{staff:3,guests:4});for(let i=0;i<5;i++){const p=U0.at(a+1.2+(c-a-2.4)*i/4,0,.9);if(abs(a+1.2+(c-a-2.4)*i/4-(a+c)/2-1.3)>4.6)inside.leafy(p[0],3.32,p[2],.8+.3*lot(i,5))}inside.tv(U0,a+4.2,1.85,1.1,1.4);inside.tv(U0,c-3.4,1.85,1.1,1.4)}
+   {const [a,c]=span(.5,long-.5);inside.drape(U0,a,c,2.35,.02,0x555b67,4);inside.bar(U0,(a+c)/2-2.4,(a+c)/2+5,.2,{staff:3,guests:4});for(let i=0;i<5;i++){const p=U0.at(a+1.2+(c-a-2.4)*i/4,0,.9);if(abs(a+1.2+(c-a-2.4)*i/4-(a+c)/2-1.3)>4.6)inside.leafy(p[0],3.32,p[2],.8+.3*lot(i,5))}inside.tv(U0,a+4.2,1.85,1.1,1.4);inside.tv(U0,c-3.4,1.85,1.1,1.4)}
    // Panes stand in the white rail of the upper deck.
    for(let t=.05;t<long-sh-1;t+=1.85)clear(k.glass,X(t+.9),3.88,o.z-.02,1.74,.86,PI)
    // They stand together in twos and threes at the parapet and talk half turned to each other, with gaps between.

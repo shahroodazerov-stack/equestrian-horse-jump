@@ -81,10 +81,10 @@ export function tools(crew:readonly Guest[],of:(g:Guest,to:Tool)=>boolean){
  const id=Object.fromEntries(used.map(k=>[k,mesh.addGeometry(all[k])])) as Record<Kind,number>;for(const k of kinds)all[k].dispose()
  const rows=hold.map(h=>({...h,row:mesh.addInstance(id[h.kind]),stand:h.kind==='camera'?mesh.addInstance(id.legs):-1}))
  mesh.name='What they hold';mesh.castShadow=mesh.receiveShadow=mesh.userData.ownShade=true;mesh.frustumCulled=false
- // The shadow of a rake is a line of sand that is a little darker. From forty metres nobody misses it, and the sun is spared four in five of them.
+ // The shadow of a rake is a line of sand that is a little darker. From twenty-six metres nobody misses it, and a camera on its legs has eight thousand triangles.
  const cast=mesh.onBeforeShadow,back=mesh.onAfterShadow,away:number[]=[]
  mesh.onBeforeShadow=(...q)=>{const e=q[2].matrixWorld.elements,k=(q[2] as T.PerspectiveCamera).fov?Math.tan((q[2] as T.PerspectiveCamera).fov*Math.PI/360)/.364:1;away.length=0
-  for(const {g,row,stand} of rows)if(Math.hypot(g.x-e[12],g.y-e[13],g.z-e[14])*k>40)for(const i of [row,stand])if(i>=0&&mesh.getVisibleAt(i)){mesh.setVisibleAt(i,false);away.push(i)}
+  for(const {g,row,stand} of rows)if(Math.hypot(g.x-e[12],g.y-e[13],g.z-e[14])*k>26)for(const i of [row,stand])if(i>=0&&mesh.getVisibleAt(i)){mesh.setVisibleAt(i,false);away.push(i)}
   cast.apply(mesh,q)}
  mesh.onAfterShadow=(...q)=>{for(const i of away)mesh.setVisibleAt(i,true);back.apply(mesh,q)}
  const to:Tool={at:[0,0,0],along:[1,0,0],up:[0,1,0]},m=new T.Matrix4(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3()
