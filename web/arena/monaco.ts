@@ -198,12 +198,12 @@ function house(k:Work,s:Stage){
  leaning(k,f,.6,L-.5,v1,41,low);leaning(k,f,.3,L,v2,43,low)
  // Brass lamps with candle bulbs hang from the masts.
  for(const u of [L*.27,L*.5,L*.74])for(const o of [-2.6,-6.6])candles(b,s,f.at(u,v2+3.0+(top(u,o)-v2-3.0)*.12,o),low)
- if(s.night)redRoof(s,f,L,d,top,L/4)
+ if(s.night||s.evening)redRoof(s,f,L,d,top,L/4)
  // White cloth over the stair, the carpet goes up it.
  const g=f.turned(0,0,-d/2,-PI/2);stairs(k,g.at(5.6,0,1.15),g.at(-1.4,v2,1.15),1.7,paint('canvas',carpet));for(const o of [.2,2.1])b.quad(pvc(),...slope(g,5.7,-1.5,v2,o));for(const o of [.2,2.1])b.quad(pvc(),...slope(g,5.7,-1.5,v2,o).reverse() as [P3,P3,P3,P3]);g.box(paint('canvas',carpet),-4.4,-1.4,v2-.15,v2,.2,2.1,'')
 }
 // After dark they turn lamps with a red gel up into the cloth. One sees it from the ring as a red ceiling, strongest over each lamp.
-const redRoof=(s:Stage,f:Face,L:number,d:number,top:(u:number,o:number)=>number,every:number)=>litRoof(s,{u0:0,u1:L,d,every,top,point:(u,v,o)=>f.at(u,v,o),hue:[1,.075,.085]})
+const redRoof=(s:Stage,f:Face,L:number,d:number,top:(u:number,o:number)=>number,every:number)=>litRoof(s,{u0:0,u1:L,d,every,top,point:(u,v,o)=>f.at(u,v,o),hue:[1,.075,.085],/* before it is dark the same lamps only tinge the cloth (0058) */share:s.night?1:.62})
 const slope=(g:Face,a:number,c:number,h:number,o:number):[P3,P3,P3,P3]=>[g.at(a,.02,o),g.at(a,1.05,o),g.at(c,h+1.0,o),g.at(c,.02,o)]
 function candles(b:Body,s:Stage,p:P3,low:boolean){
  const G=paint('zinc',0xb08a4a),n=low?3:6;b.pipe(G,[[p[0],p[1]+1.4,p[2]],[p[0],p[1]-.3,p[2]]],.015,3);b.turn(G,p[0],p[2],[[0,p[1]-.5],[.09,p[1]-.4],[.03,p[1]-.2],[.05,p[1]],[0,p[1]+.1]],6)
@@ -264,7 +264,7 @@ function draped(k:Work,f:Face,u0:number,u1:number,v:number,o:number,h:number){
 function patrons(k:Work,s:Stage,lens:Lens[],green:Green){
  const {b,low}=k,{f,L,yaw}=facing(b,[20.6,-9.6],[39.4,43.4],up),d=16.5,T=paint('canvas',0x84141d),n=11,base=.62,step=1.12 // three steps, a metre and more from one to the next: from the sand one sees the red front of each
  deck(k,f,{u0:.1,u1:L-.1,d:d-.3,h:base,legs:false,top:T,o:-.1})
- const roof=hall(k,f,{u0:0,u1:L,d,v:0,h:4.9,rise:2.4,bay:L/n,roof:'along',sides:'oowo',post:paint('steel',0xf0f0ec),hem:.42,gable:'w'});if(s.night)redRoof(s,f,L,d,roof,L/n)
+ const roof=hall(k,f,{u0:0,u1:L,d,v:0,h:4.9,rise:2.4,bay:L/n,roof:'along',sides:'oowo',post:paint('steel',0xf0f0ec),hem:.42,gable:'w'});if(s.night||s.evening)redRoof(s,f,L,d,roof,L/n)
  // Three steps, each with its red front.
  for(const [i,o] of [[1,-5.4],[2,-10.6]] as const){const h=base+step*i;f.box(T,.3,L-.3,base,h,-d+.3,o,'kb');draped(k,f,.4,L-.4,h-.12,o+.05,.96)}
  for(let i=0;i<3;i++){const g=[[.4,L*.243],[L*.255,L*.80],[L*.812,L-.4]][i];draped(k,f,g[0],g[1],.06,.02,1.40)}

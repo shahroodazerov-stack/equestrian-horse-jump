@@ -8,6 +8,7 @@ import type {Plant} from '../groves'
 import type {Pony} from '../village'
 import {hedgerow,type Hedge} from '../nature/hedge-face'
 import {leafHedge,type Clipped} from './real/leaf-hedge'
+import {thicket,type Shrub} from './real/thicket'
 import {lamp} from '../bulbs'
 import type {P3} from './body'
 import {herd} from './far-end'
@@ -236,11 +237,14 @@ function hedges(s:Stage){
  hedgerow(aside(s),clipped(),s.low)
  // In the strip of earth between the hedge and the slats whatever the gardeners had: laurel and viburnum that nobody clips, up to the print of the
  // terrace, grey germander, thin dark ones that never got enough water, and gaps where one sees the metal (0246, 0270).
- const {f:g,L:long}=facing(undefined as never,club.a,club.c),wild:Clipped[][]=[[],[],[]],r=(i:number,j:number)=>lot([i,j,51]);let u=1.2,i=0
- while(u<long-1.6){const t=r(++i,1),kind=t<.46?0:t<.80?1:2,w=[2.3,1.5,1.7][kind]*(.75+.6*r(i,2)),h=[3.05,2.85,2.35][kind]*(.86+.26*r(i,3)),deep=[1.15,.85,.8][kind],o=2.1+.35*r(i,4),mid=u+w/2-long/2
-  if((mid>4.4+w/2||mid<-7.4-w/2)&&r(i,5)>.09)for(const [a,b,k,d] of [[0,.30,.80,.72],[.24,.74,1,1],[.68,1,.84,.70]] as const){const p=g.at(u+w*a,0,-o),q=g.at(u+w*b,0,-o);wild[kind].push({a:[p[0],p[2]],b:[q[0],q[2]],h:h*k*(.94+.12*r(i,6+round(a*9))),w:deep*d,from:1.55,ends:'ab'})}
-  u+=w+(r(i,8)<.5?-.15:1.3*r(i,9))}
- for(const [n,o] of ([{twig:'bayT',s:.42,every:.165,loose:.34,tint:[1.28,1.62,.92],heart:0x1d2e10,seed:61,shoots:.40,name:'Laurel before the terrace'},{twig:'boxT',s:.40,every:.155,loose:.34,tint:[.80,1.06,.70],heart:0x16220e,seed:62,shoots:.50,name:'Viburnum before the terrace'},{twig:'oliveT',s:.42,every:.155,loose:.36,tint:[1.22,1.42,1.30],heart:0x2f3a26,seed:63,shoots:.6,name:'Germander before the terrace'}] as const).entries())leafHedge(aside(s),wild[n],s.low,o)
+ const {f:g,L:long,yaw}=facing(undefined as never,club.a,club.c),wild:Shrub[]=[],r=(i:number,j:number)=>lot([i,j,51]);let u=1.0,i=0
+ while(u<long-1.6){const t=r(++i,1),kind=t<.40?0:t<.72?1:2,R=[1.35,.80,1.0][kind]*(.72+.55*r(i,2)),h=[3.12,3.0,2.62][kind]*(.90+.16*r(i,3)),mid=u+R-long/2
+  if((mid>4.4+R||mid<-7.4-R)&&r(i,5)>.08){const p=g.at(u+R,0,-(1.95+.40*r(i,4)));wild.push({x:p[0],z:p[2],from:1.5,h,r:R,deep:[.72,.55,.58][kind],yaw,kind,seed:i*17+5})}
+  u+=2*R*(.80+.12*r(i,8))+(r(i,9)<.55?0:1.1*r(i,10))}
+ thicket(aside(s),wild,[
+  {twig:'bayT',s:.36,dense:150,tint:[1.02,1.34,.72],young:[1.62,1.90,.78],heart:0x25391a,masses:3.4,shoots:5,name:'Laurel before the terrace'},
+  {twig:'boxT',s:.30,dense:170,tint:[.78,1.02,.70],young:[1.20,1.45,.80],heart:0x1d2c14,masses:2.6,shoots:7,name:'Viburnum before the terrace'},
+  {twig:'oliveT',s:.34,dense:165,tint:[1.16,1.34,1.20],young:[1.50,1.70,1.45],heart:0x3a4634,masses:3.0,shoots:9,name:'Germander before the terrace'}],s.low)
 }
 function ground(k:Work,s:Stage){
  const {b}=k,A=outlineOf(s.floor,.1),E=outlineOf(s.floor,2.6),n=A.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(i===n-1){slabs(b,paint('render',0x7d6c51),[A[i],[-27.6,60.1],[-27.6,62.6],E[i]],.02,{w:3,d:2,tone:(p,q)=>grey(.9+.2*lot([p,q,5]))});continue}slabs(b,paint('render',0x7d6c51),[A[i],A[j],E[j],E[i]],.02,{w:3,d:2,tone:(p,q)=>grey(.9+.2*lot([p,q,i]))})}

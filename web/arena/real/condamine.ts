@@ -230,7 +230,7 @@ export const bankLamps=():Lit[]=>[
 export const bankTrees=posts.map(([x,t,h],i)=>{const [X,y,z]=bank(x,t);return [X,z+h+.6,y,6.6+1.8*lot([i,1,661]),.8+.5*lot([i,2,661])] as const})
 export function bankLit(s:Stage){
  const b=new Body()
- for(const [x,z,W,h,lamps] of [[-31.6,-78.0,26,16.4,[[-18.4,6.2,5.4,.85],[1.6,6.2,5.8,1.0],[19.2,6.2,5.2,.75]]],[3.9,-77.0,9.5,13,[[.4,6.1,5.2,.9]]],[-74.6,-84.0,13,12.4,[[-9.4,6.1,5.2,.8],[11.6,6.1,5.4,.7]]]] as const){const f=new Face(b,x,2,z,.06);pools(s,{u0:-W,u1:W,v0:0,v1:h,hue:sodium,lamps:lamps.map(([u,v,r,a])=>[u,v,r,a*.085] as const),point:(u,v)=>f.at(u,v,.32)})}
+ for(const [x,z,W,h,lamps] of [[-31.6,-78.0,26,16.4,[[-18.4,6.2,5.4,.85],[1.6,6.2,5.8,1.0],[19.2,6.2,5.2,.75]]],[3.9,-77.0,9.5,13,[[.4,6.1,5.2,.9]]],[-74.6,-84.0,13,12.4,[[-9.4,6.1,5.2,.8],[11.6,6.1,5.4,.7]]]] as const){const f=new Face(b,x,2,z,.06);pools(s,{u0:-W,u1:W,v0:0,v1:h,hue:sodium,lamps:lamps.map(([u,v,r,a])=>[u,v,r,a*.17] as const),point:(u,v)=>f.at(u,v,.32)})}
  for(let i=0;i<edge.length-1;i++){const [x0,z0]=edge[i],[x1,z1]=edge[i+1],l=hypot(x1-x0,z1-z0),n=max(1,round(l/12)),p=(u:number,v:number):[number,number,number]=>{const o=(v<47?1.5-(v-37)/10:.5*(55-v)/8)+.22;return [x0+(x1-x0)*u/l-(z1-z0)/l*o,v,z0+(z1-z0)*u/l+(x1-x0)/l*o]}
-  pools(s,{u0:0,u1:l,v0:crest((x0+x1)/2)-3,v1:54.8,hue:[1,.66,.34],lamps:Array.from({length:n},(_,j)=>[l*(j+.3+.4*lot([i,j,662]))/n,crest((x0+x1)/2)+1.2,6.4+2*lot([i,j,663]),lot([i,j,664])<.14?0:.030+.022*lot([i,j,665])] as const),point:p})}
+  pools(s,{u0:0,u1:l,v0:crest((x0+x1)/2)-3,v1:54.8,hue:[1,.66,.34],lamps:Array.from({length:n},(_,j)=>[l*(j+.3+.4*lot([i,j,662]))/n,crest((x0+x1)/2)+1.2,6.4+2*lot([i,j,663]),lot([i,j,664])<.14?0:.075+.060*lot([i,j,665])] as const),point:p})}
 }

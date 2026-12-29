@@ -195,7 +195,7 @@ export const evenings:Record<string,Spot>={
  // shadows, the fronts along the harbour have it full, and the lamps on the masts are already on (photograph 0058, half an hour later).
  // The sun has gone behind the Tete de Chien and the lamps are on, but the sky is still pale: (161, 193, 246) high up and nearly white over the hill, the sand under
  // the lamps (219, 210, 190), the rock (85, 99, 123) and the town before it in even light (0058).
- monaco:{plate:15,turn:0,sun:[113,15],sand:[1.24,1.17,1.07],crowd:1.5,rig:s(1.5,[1.15,1,.84],2.5,2.35,.00020,{even:.75,pale:.80,glare:1.0,wooded:.8}),clouds:false,row:'late',lamps:true,mood:{open:1.18,sky:1.40,fill:1.0,toe:1.2,cool:.05,blue:232,film:[.50,.85,.036,.87],canopy:[1.3,.6,1.5,.003],sap:[1.06,1,1.5],contrast:1.05}},
+ monaco:{plate:15,turn:0,sun:[113,15],sand:[1.38,1.31,1.19],crowd:1.5,rig:s(1.5,[1.15,1,.84],2.5,2.35,.00020,{even:.75,pale:.80,glare:1.0,wooded:.8}),clouds:false,row:'late',lamps:true,mood:{open:1.18,sky:1.40,fill:1.0,toe:1.2,cool:.05,blue:232,film:[.50,.85,.036,.87],canopy:[1.3,.6,1.5,.003],sap:[1.06,1,1.5],contrast:1.05}},
  // Half past seven at the end of May. The sun goes down behind the road, in the back of whoever rides in, and the shells and the
  // white peaks towards the sea have it full.
  // In fact it stands 25 degrees farther round, straight behind, where every fence would be flat.
