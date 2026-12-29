@@ -270,7 +270,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const flying=1-(air?1-ramp(arc,0,.22):1)*(1+since/.9<1.63?ramp(1+since/.9,1.14,1.62):1)
   // Across the country he is down there already, and the light seat adds less.
   // A long leg stays on the horse when the aid is over: the calf springs off by less in the light seat.
-  const less=(x:number)=>x>0?x*(1-.65*crouch):x,does=aid?answerOf({...aid,hips:less(aid.hips),chest:less(aid.chest),calf:half&&aid.calf<0?aid.calf*(1-.6*clip(half.up)):aid.calf},who,phase,flying,gait.canter,bend):undefined
+  const less=(x:number)=>x>0?x*(1-.65*crouch):x,does=aid?answerOf({...aid,hips:less(aid.hips),chest:less(aid.chest),calf:half&&aid.calf<0?aid.calf*(1-.6*clip(half.up)):aid.calf},who,phase,flying,gait.canter,bend,
+   // In the air there is no stride. He may come down in the middle of one, and who still pulled then had back and arms of it in that tick, eight centimetres at the hands.
+   air?1-ramp(arc,0,.25):ramp(touchdown,0,.16)):undefined
   // One rein alone, seen from behind: he sits down into that side, and the shoulder goes back and down with the hand.
   let stands_=0
   if(does&&half&&aid){
