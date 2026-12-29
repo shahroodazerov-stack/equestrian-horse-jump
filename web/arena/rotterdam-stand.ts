@@ -11,7 +11,7 @@ import {group} from '../mesh'
 import {paint} from './surfaces'
 
 const {PI,abs,asin,floor,hypot,max,min,round}=Math
-const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0xa98668,BEAM=0x966c50,NIGHT=0x333d44
+const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0x8c6d55,BEAM=0x966c50,NIGHT=0x333d44
 export const levels={walk:1.28,first:1.72,rise:.335,tread:.82,rows:8,terrace:4.45,balcony:8.86,eave:13.55} as const
 const {walk:W,first:Y0,rise,tread,rows,terrace:F,balcony:U,eave:R}=levels
 const bay=7.04,half=38.7,back=-20.7

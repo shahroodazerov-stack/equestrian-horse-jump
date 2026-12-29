@@ -61,8 +61,8 @@ box(f,oak,0,4.05,6.3,12.6,.3,.3)
 // Versailles. The garden front of the palace at the end of the Grand Canal,
 // on its terrace above the long lawn and the clipped woods.
 export function chateau(root:T.Object3D,paint:Paint){
- // In the shade of the morning the front is the colour of a rose gone over, for between the pale columns the wall is built with brick-coloured mortar.
- const g=group(root),stone=0xa98d78,pale=0xcdbba6,glass=0x3f3d42,lead=0x7c8087
+ // The stone of the front has gone grey with a little rose in it. The columns stay paler, and between them the windows are black.
+ const g=group(root),stone=0xa89684,pale=0xdac9b3,glass=0x2f3138,lead=0x767b84
  const front=(x:number,z:number,w:number,bays:number)=>{
   box(g,stone,x,13,z-12,w,26,24);for(const [y,h,d] of [[8.7,.9,3.4],[20.5,1,3.8],[26.4,1.1,4.4],[28.5,.35,1.2]])box(g,pale,x,y,z+.4,w+.9,h,d)
   box(g,pale,x,27.6,z+.1,w,1.5,.3);box(g,lead,x,28.4,z-13,w-6,3.2,17)
@@ -75,6 +75,8 @@ export function chateau(root:T.Object3D,paint:Paint){
  // Beyond the wings the line goes on: the opera under its hipped slate on the left, the long roof of the outbuildings on the right.
  box(g,stone,-214,12.5,-96,30,25,24);box(g,pale,-214,25.6,-96,31,1,25);g.add(shape([[-229,26,-84],[-199,26,-84],[-199,26,-108],[-229,26,-108],[-220,35.5,-96],[-206,35.5,-96]],[[0,1,5],[0,5,4],[1,2,5],[2,3,4],[2,4,5],[3,0,4]],new T.MeshStandardMaterial({color:lead,roughness:.8,side:T.DoubleSide})))
  box(g,stone,222,12,-104,46,24,22);box(g,lead,222,26,-104,44,4.5,18);for(const u of [205,214,226,238])box(g,stone,u,30,-104,2.2,4.5,2)
+ // Both ends have their rows of windows as well, and mouldings that run on from the wings.
+ for(const [x,z,w,n] of [[-214,-84,30,7],[222,-93,46,11]] as const){for(const y of [8.7,20.2])box(g,pale,x,y,z+.3,w+.6,.8,.9);for(let i=0;i<n;i++){const u=x-w/2+w*(i+.5)/n;box(g,glass,u,4.1,z+.2,1.7,5.2,1);box(g,glass,u,14.2,z+.2,1.8,7.2,1);box(g,glass,u,22.6,z+.2,1.5,2.1,1);if(i)box(g,pale,u-w/n/2,14.6,z+.3,.8,10.6,.9)}}
  // Behind the north wing stands the chapel. Its roof of slate bends in towards the ridge, and the gilding on it is long grey.
  {const X=-78,Z=-132,w=15,d=42,roof=0x8f8c86,gilt=0xf0b544;box(g,stone,X,15.5,Z,w,31,d);box(g,pale,X,31.2,Z,w+.9,1.1,d+.9);for(let i=0;i<4;i++)for(const s of [-1,1])box(g,glass,X+s*w/4,20,Z+d/2+.5,2.2,8,1.4)
   // The gable towards the park, with its round-headed window between two scrolls, and figures on the corners.
