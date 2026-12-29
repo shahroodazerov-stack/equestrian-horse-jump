@@ -238,15 +238,16 @@ function made(low:boolean){
      vec3 h_=normalize(vec3(n.z+1e-5,0.,-n.x)),s_=cross(h_,n);s_*=s_.y<0.?-1.:1.;
      vec2 to_=vec2(1./.30,1./.29),p=vec2(dot(at_,h_),dot(at_,s_))*to_,dw_=vec2(max(abs(dot(px,h_)),abs(dot(py,h_))),max(abs(dot(px,s_)),abs(dot(py,s_))))*to_;
      float row=floor(p.y);p.x+=.06*ha_(vec2(row,3.));vec2 id=vec2(floor(p.x),row),in_=fract(p);float one=ha_(id),two=ha_(id.yx+7.),near_=1.-smoothstep(.35,1.3,max(dw_.x,dw_.y)),mid_=1.-smoothstep(1.2,5.,dw_.y);
-     float bed=va_(p*vec2(.11,.09)),patch_=va_(p*vec2(.045,.06)+31.),few=va_(p*vec2(.43,.55)+5.);
-     diffuseColor.rgb*=1.+near_*(.30*(one-.5)+.16*step(.95,two)-.20*step(two,.05))+mid_*.24*(few-.5)+.34*(bed-.5);
-     diffuseColor.rgb*=mix(vec3(1.),two<.5?vec3(.97,1.,1.06):vec3(1.05,1.,.95),near_*.7)*mix(vec3(1.),vec3(1.12,.94,.84),smoothstep(.68,.74,patch_)*.8);
+     float even_=facing_.z>facing_.x?.36:1.,bed=va_(p*vec2(.11,.09)),patch_=va_(p*vec2(.045,.06)+31.),few=va_(p*vec2(.43,.55)+5.);
+     // On the houses round the ring in Calgary the rows are pressed sheets under one coat of paint: the same steps, and nothing of the kiln.
+     diffuseColor.rgb*=1.+even_*(near_*(.30*(one-.5)+.16*step(.95,two)-.20*step(two,.05))+mid_*.24*(few-.5)+.34*(bed-.5));
+     diffuseColor.rgb*=mix(vec3(1.),two<.5?vec3(.97,1.,1.06):vec3(1.05,1.,.95),near_*.7*even_)*mix(vec3(1.),vec3(1.12,.94,.84),smoothstep(.68,.74,patch_)*.8*even_);
      // The tail of each row lies a finger proud: a dark line under it, and a pale one where the edge was cut.
      float tail=1.-smoothstep(.10,.20+dw_.y,in_.y),head=(1.-smoothstep(.02,.05+dw_.y,abs(in_.y-.25)))*step(.2,in_.y),side=1.-smoothstep(.02,.07+dw_.x,min(in_.x,1.-in_.x));
-     diffuseColor.rgb*=(1.-.68*near_*tail)*(1.+.16*near_*head)*(1.-.26*near_*side)*mix(1.,.86,mid_*(1.-near_));
+     diffuseColor.rgb*=(1.-.68*near_*tail*mix(.45,1.,step(.9,even_)))*(1.+.16*near_*head*even_)*(1.-.26*near_*side*even_)*mix(1.,.86,mid_*(1.-near_)*even_);
      // The roll in the middle of each, and the pan beside it.
      slope_.x+=near_*.13*sin(6.283*in_.x);
-     slope_+=near_*(vec2(one,ha_(id+19.))-.5)*vec2(.13,.17);rough_=mix(.90,.82+.16*two,near_);
+     slope_+=near_*even_*(vec2(one,ha_(id+19.))-.5)*vec2(.13,.17);rough_=mix(.90,.82+.16*two,near_);
      // Grey lichen in rounds, and soot that rain has drawn down in lines.
      float li=va_(p*vec2(1.7,1.2)+3.)*.55+va_(p*vec2(4.6,3.1))*.45;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.225,.16),smoothstep(.56,.78,li)*.36*old_);
      diffuseColor.rgb*=1.-.24*smoothstep(.52,.9,va_(vec2(p.x*.31,p.y*.02)))*old_;
@@ -310,8 +311,8 @@ function made(low:boolean){
      float in_=max(max(n_.x,n_.y),0.),exit_=min(f_.x,f_.y),ring_=step(in_+32.,exit_)*step(in_,26.),d_=ring_>.5?exit_:13.+6.*va_(vec2(az_*.31,2.)),y_=w_.y+r_.y*d_,u_=ring_>.5?dot(w_.xz+r_.xz*d_,f_.x<f_.y?vec2(0.,1.):vec2(1.,0.)):az_*.45,p_=max(e_*d_,.02);
      vec2 q_=w_.xz+r_.xz*(w_.y/max(-r_.y,1e-4));
      // The leaves of a tree near by: light and dark in clumps, holes with the sky in them near the top.
-     float A_=va_(vec2(u_*1.3,y_*1.1)),B_=va_(vec2(u_*4.1+3.,y_*3.7)),C_=va_(vec2(u_*10.7,y_*9.9+7.));
-     vec3 leaf_=(lit_*.62*smoothstep(.42,.72,.42*A_+.36*B_+.22*C_)+all_*.75)*mix(vec3(.045,.075,.022),vec3(.115,.155,.046),B_);leaf_*=mix(.35,1.,smoothstep(.22,.50,.5*A_+.5*C_));
+     float A_=va_(vec2(u_*1.3,y_*1.1)),B_=mix(va_(vec2(u_*3.1+3.,y_*2.8)),.5,smoothstep(.20,.55,p_)),C_=mix(va_(vec2(u_*7.3,y_*6.7+7.)),.5,smoothstep(.10,.30,p_)),gone_=-1.;
+     vec3 leaf_=(lit_*.40*smoothstep(.34,.86,.36*A_+.34*B_+.30*C_)+all_*.62)*mix(vec3(.050,.066,.026),vec3(.108,.128,.050),.5*B_+.5*C_);leaf_*=mix(.55,1.,smoothstep(.15,.65,.5*A_+.5*C_));
      if(ring_<.5){
       float crown_=9.5+5.*va_(vec2(u_*.23,1.))+1.8*(B_-.5);
       vec3 path_=(lit_*.45+all_)*mix(vec3(.24,.115,.075),vec3(.10,.11,.10),step(.55,va_(q_*.9))*.7);path_=mix(path_,(lit_*.5+all_)*vec3(.40,.41,.40),step(.80,va_(q_*1.7+9.)));
@@ -329,12 +330,13 @@ function made(low:boolean){
       side_=mix(side_,(lit_*.8+all_)*vec3(.62,.62,.60),smoothstep(6.9-p_,6.9+p_,y_)*(1.-smoothstep(7.7-p_,7.7+p_,y_)));side_*=1.-.6*step(bay_,.05)*step(1.05,y_)*step(y_,6.9);
       // Single old trees before the row behind: a round head each, ragged at its edge.
       float tops_=10.5+4.5*va_(vec2(u_*.055,4.))+2.2*va_(vec2(u_*.31,6.));
-      for(int k=-1;k<2;k++){float n_=floor(u_/12.5)+float(k),t1_=ha_(vec2(n_,31.)),t2_=ha_(vec2(n_,47.)),v_=(u_-(n_+.5+.6*(t1_-.5))*12.5)/(4.6+4.2*t2_);tops_=max(tops_,step(.24,t1_)*(15.+16.*t1_)*(.42+.58*sqrt(max(0.,1.-v_*v_)))*step(abs(v_),1.));}
-      tops_+=3.4*(B_-.5)+2.2*(C_-.5)+2.4*(A_-.5);side_=mix(side_,leaf_,smoothstep(7.7-p_,7.7+p_,y_));
-      c_=mix(mix(turf_,side_,smoothstep(-p_*.5,p_*.5,y_)),over_,smoothstep(tops_-p_,tops_+p_,y_));top_=tops_;
+      for(int k=-1;k<2;k++){float n_=floor(u_/14.)+float(k),t1_=ha_(vec2(n_,31.)),t2_=ha_(vec2(n_,47.)),v_=(u_-(n_+.5+.6*(t1_-.5))*14.)/(6.4+4.6*t2_);tops_=max(tops_,step(.22,t1_)*(19.+17.*t1_)*(.42+.58*sqrt(max(0.,1.-v_*v_)))*step(abs(v_),1.));}
+      tops_+=2.4*(A_-.5);side_=mix(side_,leaf_,smoothstep(7.7-p_,7.7+p_,y_));
+      // Toward its top a crown opens: the sky comes through between the sprays, first in specks, then in gaps.
+      gone_=smoothstep(-.10-.25*p_,.10+.25*p_,(y_-tops_)*.16+.95*(B_-.5)+.85*(C_-.5));c_=mix(turf_,side_,smoothstep(-p_*.5,p_*.5,y_));
      }
      // A coated pane gives back more than half; behind it, where nothing bright is mirrored, one sees a little of the room.
-     float skim_=pow(1.-saturate(dot(normal,geometryViewDir)),5.);reflectedLight.indirectSpecular=mix(c_*mix(.66,1.,skim_)*mix(1.,vOpen,.5)+all_*.012,over_*vec3(.92,1.,.97)*mix(.31,.92,skim_),smoothstep(top_-p_,top_+p_,y_));
+     float skim_=pow(1.-saturate(dot(normal,geometryViewDir)),5.);reflectedLight.indirectSpecular=mix(c_*mix(.66,1.,skim_)*mix(1.,vOpen,.5)+all_*.012,over_*vec3(.92,1.,.97)*mix(.34,.92,skim_),gone_<0.?smoothstep(top_-p_,top_+p_,y_):gone_);
     }else{
     float skim_=pow(1.-saturate(dot(normal,geometryViewDir)),5.);reflectedLight.indirectSpecular=mix(over_,c_*mix(.40,1.,skim_)*vOpen,r_.y<top_+e_?1.:0.);
     }

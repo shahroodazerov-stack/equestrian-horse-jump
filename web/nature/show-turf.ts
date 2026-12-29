@@ -27,7 +27,10 @@ export type Turf={green:[number,number,number],pale:[number,number,number],dry:n
  earth?:readonly [number,number,number],
  // How much of the light and dark between the bunches is left some metres away: 1 all of it. Lawns that are watered at night and lit from four masts
  // lie there like cloth in photographs.
- calm?:number}
+ calm?:number,
+ // How much of its tufts a low sun finds all the same when one looks down on it from the stand: a lawn that is cloth from the saddle is all light and
+ // shade from up there (photograph 0417 of Aachen).
+ hills?:number}
 const row=(green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number):Turf=>({green,pale,dry,nap,gang,lumps,cross,worn})
 const plots:Record<string,Turf>={
  //              green              pale              dry  nap  gang lump cross worn
@@ -35,7 +38,7 @@ const plots:Record<string,Turf>={
  // The banks beside that lawn, where nobody waters: straw with some green low down.
  markopoulo:row([.150,.150,.052],[.300,.246,.126],.62,.05,.10,.42,.03,.60),
  // Cut every morning and rolled: under its low sun the tufts are a fine grain in the photographs (0417, 0285), no waves.
- aachen:    {...row([.091,.158,.040],[.137,.188,.058],.05,.15,.30,.08,.10,.26),calm:.25},
+ aachen:    {...row([.091,.158,.040],[.137,.188,.058],.05,.15,.30,.08,.10,.26),calm:.25,hills:.74},
  calgary:   row([.078,.150,.050],[.116,.176,.064],.05,.27,.34,.14,.08,.50),
  dublin:    row([.074,.139,.051],[.108,.162,.063],.05,.09,.16,.19,.05,.55),
  // Late May after a warm fortnight: yellow green, no two square metres alike, pale where it drains, with thin places round every fence.
@@ -56,7 +59,7 @@ const plots:Record<string,Turf>={
  cascais:   {...row([.114,.171,.058],[.146,.189,.079],.14,.15,.20,.14,.12,.14),calm:.27},
  vejer:     {...row([.091,.143,.024],[.152,.170,.042],.13,.20,.18,.22,.08,.36),calm:.6},
  // Watered every night and cut every morning: a light, yellow green, and the only ring where one counts the stripes from the saddle.
- mexico:    row([.098,.168,.036],[.138,.188,.050],.07,.20,.22,.12,.05,.36),
+ mexico:    row([.098,.168,.036],[.146,.188,.050],.17,.33,.22,.24,.05,.48),
  // Kikuyu of western Sydney in September, mown by a tractor: olive, dry at the tips. It lies round the sand, not under it.
  sydney:    row([.104,.150,.052],[.170,.182,.082],.34,.05,.10,.40,.04,.20),
  barcelona: row([.099,.154,.061],[.161,.178,.088],.28,.18,.34,.18,.12,.55),
@@ -69,7 +72,7 @@ export const turfAt=(place?:string):Turf=>plots[place??'']??plots.aachen
 // Two numbers that everybody who draws the sward needs, besides the mower.
 export const turfUniforms=(t:Turf,mower:T.Vector4,sun:T.Vector3)=>({
  ...swardUniforms,turfTread:{value:t.tread??null}, mower:{value:mower},turfHalf:{value:t.round?new T.Vector4(...t.round,2):new T.Vector4(...(t.half??[0,0]),t.mid??0,t.open?0:1)},turfGreen:{value:new T.Vector3(...t.green)},turfPale:{value:new T.Vector3(...t.pale)},
- turfWay:{value:new T.Vector4(t.nap,t.gang,t.lumps,t.dry)},turfEarth:{value:new T.Vector3(...(t.earth??[1,1,1]))},turfCalm:{value:t.calm??1},turfSun:{value:new T.Vector3(sun.x,sun.z,t.cross).multiply(new T.Vector3(1/sun.length(),1/sun.length(),1))}
+ turfWay:{value:new T.Vector4(t.nap,t.gang,t.lumps,t.dry)},turfEarth:{value:new T.Vector3(...(t.earth??[1,1,1]))},turfCalm:{value:t.calm??1},turfHills:{value:t.hills??0},turfSun:{value:new T.Vector3(sun.x,sun.z,t.cross).multiply(new T.Vector3(1/sun.length(),1/sun.length(),1))}
 })
 // The lawn itself is a photograph of nothing: tools/assets/sward grows a piece of it leaf by leaf and writes down what
 // lies on top. `leafAt` lays that piece out over the ring, near by with the depth between the leaves, and farther off at
@@ -145,7 +148,7 @@ export const leafShader=(low:boolean)=>`
  vec3 leafTint(float g){float t=clamp(g-1.,-.55,.8);return vec3(1.+.05*t,1.,1.+.62*t);}
 `
 export const turfShader=`
- uniform float turfCalm;uniform vec4 mower,turfWay;uniform vec3 turfGreen,turfPale,turfSun,turfEarth;uniform vec4 turfHalf;
+ uniform float turfCalm,turfHills;uniform vec4 mower,turfWay;uniform vec3 turfGreen,turfPale,turfSun,turfEarth;uniform vec4 turfHalf;
  uniform sampler2D swardMap,swardLean,swardWide;
  // Clouds of every size, 51 m wide before they repeat. A blade asks at its root, the ground by its pixel.
  #ifdef STANDS_
