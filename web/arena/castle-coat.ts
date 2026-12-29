@@ -24,7 +24,7 @@ const things={
 export type Strip=keyof typeof strips
 export type Thing=keyof typeof things
 const ink=([r,g,b]:Ink,k=1,a=1)=>`rgba(${min(255,r*k)|0},${min(255,g*k)|0},${min(255,b*k)|0},${a})`
-const STONE:Ink=[212,188,154],PALE:Ink=[214,199,170],SOOT:Ink=[54,51,46],LEAD:Ink=[138,134,127],SLATE:Ink=[98,103,112]
+const STONE:Ink=[189,166,134],PALE:Ink=[197,182,154],SOOT:Ink=[54,51,46],LEAD:Ink=[138,134,127],SLATE:Ink=[98,103,112]
 
 // Courses of blocks, each its own shade, with a joint between them.
 function courses(c:Pen,w:number,h:number,tone:Ink,tall:number,wide:number,own:number,joint:number,r:()=>number){

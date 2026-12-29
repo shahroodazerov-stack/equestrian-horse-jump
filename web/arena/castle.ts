@@ -19,7 +19,7 @@ const mix=(p:Q,q:Q,t:number):Q=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]
 // What each window shows of itself round its light: sill, head and both sides, as parts of the light.
 const rims={tall:[.154,.05,.075],round:[.22,.068,.114],small:[.185,.086,.11]} as const
 export function castle(g:T.Object3D,low:boolean){
- const stone=paint('precast',0xd6b88e),trim=paint('precast',0xd3c3a2),worn=paint('stone',0x77736a),slate=paint('stone',0x5c606b),lead=paint('zinc',0x7d7f78),glass=paint('stone',0x23272b),copper=paint('zinc',0x4f6b5e),turf=paint('stone',0x77805a),pot=paint('brick',0x9a5a44),r=rand(1484)
+ const stone=paint('precast',0xc1a57e),trim=paint('precast',0xc3b392),worn=paint('stone',0x77736a),slate=paint('stone',0x5c606b),lead=paint('zinc',0x7d7f78),glass=paint('stone',0x23272b),copper=paint('zinc',0x4f6b5e),turf=paint('stone',0x77805a),pot=paint('brick',0x9a5a44),r=rand(1484)
  // The far side of the street has no need of the rain that the shared walls get: this one brings its own (castle-coat.ts).
  const b=new Body(),coat=new Coat(low),was={body:habit.body,age:habit.age};habit.body=0;habit.age=0
  const spike=(x:number,y:number,z:number,h:number,w=.13)=>b.pipe(lead,[[x,y,z],[x,y+h,z]],w,3,.03)
