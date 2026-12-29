@@ -32,9 +32,9 @@ const pane=(c:CanvasRenderingContext2D,w:number,h:number)=>{
 // round its foot, a carved rail, and two leaves with a trophy, a rosette and swags over a long plain panel. At its foot
 // the paint has come off in flakes.
 const door=(c:CanvasRenderingContext2D,w:number,h:number)=>{
- const r=rand(77),base='#c48a72';c.fillStyle=base;c.fillRect(0,0,w,h);for(let i=0;i<260;i++){c.fillStyle=`rgba(${r()<.55?'72,40,30':'222,178,156'},${.03+.08*r()})`;c.fillRect(w*r(),h*r(),1+2*r(),h*.04+h*.14*r())}
+ const r=rand(77),base='#c08f76';c.fillStyle=base;c.fillRect(0,0,w,h);for(let i=0;i<260;i++){c.fillStyle=`rgba(${r()<.55?'72,40,30':'222,178,156'},${.03+.08*r()})`;c.fillRect(w*r(),h*r(),1+2*r(),h*.04+h*.14*r())}
  // Everything that is carved: its shade, its lit edge, and the wood itself.
- const cut=(p:(d:CanvasRenderingContext2D)=>void,o=1.3)=>{for(const [x,y,q] of [[o,o*1.3,'rgba(46,22,14,.85)'],[-o*.6,-o*.7,'rgba(240,206,186,.75)'],[0,0,'#cc967d']] as const){c.save();c.translate(x,y);c.fillStyle=q;c.beginPath();p(c);c.fill();c.restore()}}
+ const cut=(p:(d:CanvasRenderingContext2D)=>void,o=1.3)=>{for(const [x,y,q] of [[o,o*1.3,'rgba(46,22,14,.85)'],[-o*.6,-o*.7,'rgba(240,206,186,.75)'],[0,0,'#c99b82']] as const){c.save();c.translate(x,y);c.fillStyle=q;c.beginPath();p(c);c.fill();c.restore()}}
  const leaf=(d:CanvasRenderingContext2D,x:number,y:number,a:number,l:number,b=l*.36)=>{d.moveTo(x,y);d.ellipse(x+l*.5*cos(a),y+l*.5*sin(a),l*.5,b*.5,a,0,7)}
  const frame=(x:number,y:number,a:number,b:number)=>{for(const [d,q] of [[0,'rgba(58,28,20,.75)'],[1.6,'rgba(234,196,176,.55)'],[3.2,'rgba(58,28,20,.55)']] as const){c.strokeStyle=q;c.lineWidth=1.5;c.strokeRect(x+d,y+d,a-2*d,b-2*d)}}
  // The field over the leaves.

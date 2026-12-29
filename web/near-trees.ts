@@ -52,6 +52,11 @@ const model=(name:string)=>{if(!models.has(name))models.set(name,read(name).catc
 export const rocked=windShader+`
  float rocking(float q,vec4 shape,float t,float gust){return q*q*(sin(t*(.9+.3*fract(shape.z))+fract(shape.z)*9.)+.4*sin(t*2.3+fract(shape.z)*31.))*(.0030+.0072*gust)*shape.x;}
  vec3 leaning(float q,vec4 shape,float t,float gust){return vec3(breath.x,0.,breath.y)*q*q*shape.x*.017*gust*(1.+.22*sin(t*1.7+fract(shape.z)*17.));}
+ // Boughs go their own ways: every part of a crown swings in its own time, at the tips as far as a hand is long, at the stem not at all.
+ vec3 boughs(vec3 p,vec4 shape,float t,float gust){vec3 a=vec3(dot(p,vec3(.41,.73,.29)),dot(p,vec3(-.37,.52,.61)),dot(p,vec3(.58,-.33,.47)))*1.25+fract(shape.z)*40.;
+  return (sin(a+t*vec3(1.15,1.53,.94))+.45*sin(a.yzx*2.3-t*vec3(2.6,2.2,3.1)))*vec3(1.,.55,1.)*(.022+.15*gust)*smoothstep(.5,5.,length(p.xz))*smoothstep(.12,.55,p.y/shape.x);}
+ // Leaves that a gust turns over show their paler backs, so that light runs over the woods with it.
+ float ruffled(float gust){return .94+.11*gust/max(breath.z,.05);}
  uniform vec4 grown;vec3 blown(float q,vec4 shape,vec2 at){return grown.x<.001?vec3(0.):vec3(breath.x,0.,breath.y)*pow(max(0.,q),1.5)*shape.x*grown.x*(.7+.6*fract(shape.z))*smoothstep(grown.z,25.,at.y-grown.y);}
  // A tree that leans says so in whole turns below nought (web/nature/boughs.ts): it is bent as a whole, more at the foot than above.
  float yawOf(float w){return w<0.?mod(w,6.2831853):w;}
@@ -66,7 +71,7 @@ const stage=rocked+footing+`
  float gust_=0.;
  vec3 turned(vec3 p){float w_=yawOf(place.w),c=cos(w_),s=sin(w_);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}
  vec3 stood(out vec3 k){k=vec3(shape.y/crown.x,shape.x/crown.y,shape.y/crown.x);vec3 own=(position*box.y+box.x)*k;float q=max(0.,own.y)/shape.x;
-  gust_=gustAt(place.xz,breeze);float bend=rocking(q,shape,breeze,gust_);return place.xyz+leant(turned(own),place.w,shape.x)+vec3(cos(shape.z*6.28),0.,sin(shape.z*6.28))*bend+leaning(q,shape,breeze,gust_)+blown(q,shape,place.xz);}
+  gust_=gustAt(place.xz,breeze);float bend=rocking(q,shape,breeze,gust_);own+=boughs(own,shape,breeze,gust_);return place.xyz+leant(turned(own),place.w,shape.x)+vec3(cos(shape.z*6.28),0.,sin(shape.z*6.28))*bend+leaning(q,shape,breeze,gust_)+blown(q,shape,place.xz);}
  void common_(){g0=glow0*glow0;g1=glow1.xy*glow1.xy;dye=dye0*footing_(clamp(((position.y*box.y+box.x))/crown.y,0.,1.),shape.z);shown=clamp((reach*.995-distance(cameraPosition.xz,place.xz))/(reach*.135),0.,1.);own_=position*box.y+vec3(0.,box.x,0.);
   across=(viewMatrix*vec4(turned(vec3(1.,0.,0.)),0.)).xyz;above=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;ahead=(viewMatrix*vec4(turned(vec3(0.,0.,1.)),0.)).xyz;}
 `
@@ -87,7 +92,7 @@ const skin=new T.Vector2()
 const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('vec3'))=>`
  uniform vec4 canopy;uniform vec2 gaps;${leaf?'':'uniform float bole;'}flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm,own_;float deep_=1.;vec3 sheen_=vec3(0.);
  void RE_Near(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
-  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);${leaf?'':'pass*=bole;'}${leaf?'pass*=pow(2.*pass+1e-4,gaps.x-1.);\n  #ifdef DENSE\n  pass=mix(pass,.36,.10);\n  #endif':''}
+  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);${leaf?'':'pass*=bole;'}${leaf?'pass*=pow(2.*pass+1e-4,gaps.x-1.);\n  #ifdef DENSE\n  pass=mix(pass,.36,.10);\n  #endif\n  #ifdef BRUSHES\n  // The needles of a stone pine stand on end and let the light run on from one brush to the next.\n  pass=pow(pass,.62)*.74;\n  #endif':''}
   ${leaf?stem?`// Leaf by leaf: each turns its own way, shades the ones behind it, and shines a little.
   vec3 face=canopy.x*vec3(${petal?'.26+.80*max(c,0.)':'.12+1.16*max(0.,c*.82+.18)'})+canopy.z*max(-c,0.)*${petal?through:`vec3(1.05,1.08,.42)*${through}`};face*=mix(${petal?'.58':'.26'},1.08,deep_);sheen_+=directLight.color*pass*deep_*(${petal?'.004':'.016'}*pow(max(0.,dot(geometryNormal,normalize(l+geometryViewDir))),18.));`:`vec3 face=canopy.x*vec3(.20+.80*max(c,0.))+canopy.z*max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.42,1.,deep_);`:'vec3 face=vec3(max(0.,.12+.88*c));'}
   #ifdef DENSE
@@ -149,15 +154,15 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
  }
  mat.customProgramCacheKey=()=>'near wood2 '+m.tints.length+(shed?name[0]+over:'');return mat
 }
-function leaves(m:Model,u:Record<string,T.IUniform>,through:string,silver=false,shut_=false){
- const stem=m.info.stem,mat=new T.MeshLambertMaterial({name:'Leaves',side:T.DoubleSide});if(shut_)Object.assign(mat,{defines:{DENSE:1}})
+function leaves(m:Model,u:Record<string,T.IUniform>,through:string,silver=false,shut_=false,brushes=false){
+ const stem=m.info.stem,mat=new T.MeshLambertMaterial({name:'Leaves',side:T.DoubleSide});if(shut_||brushes)Object.assign(mat,{defines:shut_?{DENSE:1}:{BRUSHES:1}})
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{gaps},u,{canopy,sap,crisp,spray:{value:m.spray},relief:{value:m.relief},size:{value:m.info.size}})
   s.vertexShader=stage+'attribute vec4 tone'+(stem?',axis':'')+';uniform float size;varying vec2 at_;varying vec3 sx,sy,sz;'+(silver?'varying float pale_;':'')+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 k_;vec3 spot_=stood(k_);common_();
    #ifdef DENSE
    dye*=mix(vec3(.5),tone.rgb,.92)*vec3(1.72,1.80,1.86);
    #else
-   dye*=tone.rgb*1.5;
+   dye*=tone.rgb*1.5*ruffled(gust_);
    #endif
    vec2 corner=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;vec3 out_=normalize(turned(normal)),v_=normalize(cameraPosition-spot_)${stem?',face_=out_-v_*min(0.,2.*dot(out_,v_))':''},D=normalize(${stem?'face_*.75':'out_*.5'}+v_); // Leaves that look away are seen from behind.
    float own=fract(position.x*913.7+position.z*571.3)*6.28;
@@ -182,7 +187,7 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    .replace('#include <normal_fragment_begin>',`vec2 n_=r_.xy*2.-1.;vec3 normal=normalize(sx*n_.x+sy*n_.y+sz*sqrt(max(.05,1.-dot(n_,n_)))+nrm*${stem?'.80':'.75'});vec3 nonPerturbedNormal=normal;`)
    .replace('#include <aomap_fragment>',(through.startsWith('vec3')?glow:shade)+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
  }
- mat.customProgramCacheKey=()=>'near leaves2 '+through+(stem??'')+(m.info.rows??2)+silver;return mat
+ mat.customProgramCacheKey=()=>'near leaves3 '+through+(stem??'')+(m.info.rows??2)+silver+brushes;return mat
 }
 
 export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,metres:number,top:number,reach:T.IUniform<number>,through:string}
@@ -202,7 +207,7 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
   const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={grown,box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,breath,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
   for(const leafy of [false,true]){
    const g=new T.InstancedBufferGeometry(),set=leafy?m.crown:m.wood;for(const k of Object.keys(set))g.setAttribute(k,set[k]);g.setIndex(leafy?m.quads:m.index);g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('dye0',dye);g.instanceCount=0
-   const o=new T.Mesh(g,leafy?leaves(m,domed(s.name)?{...u,gaps:shut}:u,s.through,/^olive[23]/.test(s.name),dense(s.name)):timber(m,u,mossy(s.name),s.name));if(leafy)dissolve(o,o.material as T.Material);o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)
+   const o=new T.Mesh(g,leafy?leaves(m,domed(s.name)?{...u,gaps:shut}:u,s.through,/^olive[23]/.test(s.name),dense(s.name),s.name.startsWith('roman')):timber(m,u,mossy(s.name),s.name));if(leafy)dissolve(o,o.material as T.Material);o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)
   }
   // The thinner boughs of a crown, for those who stand below it. They grow out of the thick ones over the last two metres.
   let limbs:Kind['limbs']

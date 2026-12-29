@@ -285,7 +285,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
   uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},relief:{value:rig.relief??1},
-   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},aureole:{value:rig.aureole??0},most:{value:brightest(sun,rig)*(rig.glare??1)},polar:{value:rig.blue?-(rig.milk??0):rig.polar??0},air:{value:new T.Vector3(...rig.air??[0,0,0])},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0},veil:{value:veil},clear:{value:rig.clear??0},even:{value:rig.blue?rig.even??0:0},wanted:{value:openTo(sun,rig)},belly:{value:bodyOf(p,sun,rig)}},
+   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},aureole:{value:rig.aureole??0},most:{value:brightest(sun,rig)*(rig.glare??1)},polar:{value:rig.blue?-(rig.milk??0):rig.polar??0},air:{value:new T.Vector3(...rig.air??[0,0,0])},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0},aged:{value:0},veil:{value:veil},clear:{value:rig.clear??0},even:{value:rig.blue?rig.even??0:0},wanted:{value:openTo(sun,rig)},belly:{value:bodyOf(p,sun,rig)}},
   vertexShader:`varying vec3 ray;
    void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar,most,aureole;uniform vec3 sun,tint,air;uniform highp sampler2D veil;uniform float clear,even,wanted,belly;
