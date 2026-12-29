@@ -13,6 +13,7 @@ import {turfAt} from '../nature/show-turf'
 import {stops} from '../../content/circuit'
 import type {Ground} from '../physics/ground'
 import {rand} from '../mesh'
+import {across,cell,most,reach,strewn} from './strewn'
 import {drag,g as fall,lumpsOf,sod,type Lump,type Under} from './flight'
 
 type C=[number,number,number]
@@ -41,7 +42,9 @@ function turfPiece(blades:number){
 }
 
 const fly=`
- attribute vec4 home,push,rest,trait;attribute float made;uniform float now,wetHere;uniform vec3 sunAt;varying float made_;varying vec3 own_;varying vec2 luck_;
+ attribute vec4 home,push,rest,trait;attribute float made;uniform float now,wetHere;uniform vec3 sunAt;uniform vec2 focus;varying float made_;varying vec3 own_;varying vec2 luck_;
+ // Those that lay there before (strewn.ts) grow out of the ground where he comes near, too small to be seen when they start.
+ float grown(){return home.w<-1e8?1.-smoothstep(${reach[0].toFixed(1)},${reach[1].toFixed(1)},distance(rest.xz,focus)):1.;}
  // home: place and tick it left. push: speed, and seconds until it lies still after the fall. rest: where it lies, seconds until it falls. trait: size, luck, hop, kind.
  bool there(out vec3 c,out float turn,out float lies){
   float t=(now-home.w)/120.,T_=rest.w;c=vec3(0.,-900.,0.);turn=0.;lies=0.;if(t<=0.)return false;
@@ -54,7 +57,7 @@ const fly=`
 const place=`
  vec3 c_;float turn_,lies_;vec3 lump_=vec3(0.,-900.,0.),objectNormal=vec3(0.,1.,0.);made_=made;own_=position;luck_=vec2(trait.y,trait.w);
  if(there(c_,turn_,lies_)){
-  float luck=trait.y,size=trait.x,sod_=step(.5,trait.w)*step(trait.w,1.5),cake_=step(1.5,trait.w);
+  float luck=trait.y,size=trait.x*grown(),sod_=step(.5,trait.w)*step(trait.w,1.5),cake_=step(1.5,trait.w);
   // It turns over along its way, and more often the smaller it is. A sod comes to rest on one of its two sides.
   vec3 ahead=normalize(vec3(push.x,0.,push.z)+vec3(1e-4,0.,0.)),axis=normalize(cross(vec3(0.,1.,0.),ahead)+(fract(luck*vec3(17.3,5.1,29.7))-.5)*.9*(1.-.6*lies_*sod_));
   float turns=floor(mix(1.2,4.6,clamp((.034-size)/.03,0.,1.))*(.5+fract(luck*41.)));
@@ -70,19 +73,20 @@ type Set={mesh:T.Mesh,shade?:T.Mesh,room:number,data:T.InstancedBufferAttribute[
 // Short grass carries a sod, long grass half hides it.
 export const under=(c:Course):Under=>({height:c.mode===2?(x,v)=>heightOn(c,x,v):()=>0,wet:(x,v)=>!!c.land&&inWater(c,x,v),lift:c.land?.022:.020})
 export function clods(scene:T.Scene,c:Course,low:boolean,sun:T.DirectionalLight){
- const site=c.circuit?.site??0,ringSand=!!c.circuit?.sand,now={value:0},wetHere={value:0},sunAt={value:new T.Vector3(0,1,0)},shaded={value:.42}
+ const site=c.circuit?.site??0,ringSand=!!c.circuit?.sand,now={value:0},wetHere={value:0},sunAt={value:new T.Vector3(0,1,0)},shaded={value:.42},focus={value:new T.Vector2()}
  const turf=turfAt(stops[site]?.place),life=c.land?biomes[c.land]:undefined,light=sandAt(c),dye=harrow(site,c.home)
  const lin=(r:number,g:number,b:number):C=>{const q=new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace);return [q.r,q.g,q.b]}
  const sand:C=c.land?[.52,.41,.27]:lin(dye.red,dye.green,dye.blue).map((v,i)=>v*light[i]*.80) as C
  // Earth under a dry lawn is paler than under a wet one.
  const dry=c.land?.25:turf.dry,earth:C=life?[.115*life.trailTint[0],.078*life.trailTint[1],.050*life.trailTint[2]]:[.080+.075*dry,.053+.052*dry,.034+.034*dry]
  const green:C=life?life.blade.base.map((v,i)=>.62*v+.38*life.blade.ripe[i]) as C:turf.green.map((v,i)=>v*(1-.5*dry)+.5*dry*turf.pale[i]) as C
- const paint={earth:{value:new T.Vector3(...earth)},green:{value:new T.Vector3(...green)},sand:{value:new T.Vector3(...sand)}}
+ const before=strewn(c,low)
+ const paint={earth:{value:new T.Vector3(...earth)},green:{value:new T.Vector3(...green)},sand:{value:new T.Vector3(...sand)},damp:{value:new T.Vector3(...before?before.rake.lump.map(v=>1-(1-v)*Math.max(before.rake.turned,before.rake.clod)) as C:[1,1,1])}}
  const material=new T.MeshStandardMaterial({name:'Clods',roughness:.96,metalness:0,side:T.DoubleSide})
  material.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{now,sunAt,wetHere,...paint})
+  Object.assign(s.uniforms,{now,sunAt,wetHere,focus,...paint})
   s.vertexShader=fly+s.vertexShader.replace('#include <beginnormal_vertex>',place).replace('#include <begin_vertex>','vec3 transformed=lump_;')
-  s.fragmentShader=`uniform vec3 earth,green,sand;uniform float wetHere;varying float made_;varying vec3 own_;varying vec2 luck_;
+  s.fragmentShader=`uniform vec3 earth,green,sand,damp;uniform float wetHere;varying float made_;varying vec3 own_;varying vec2 luck_;
    float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=fract(sin(vec4(0.,57.,113.,170.)+dot(i,vec3(1.,57.,113.)))*437.58),b=fract(sin(vec4(1.,58.,114.,171.)+dot(i,vec3(1.,57.,113.)))*437.58);vec4 x=mix(a,b,f.x);vec2 y=mix(x.xz,x.yw,f.y);return mix(y.x,y.y,f.z);}
   `+s.fragmentShader.replace('#include <color_fragment>',`
    float grain_=n3(own_*5.+luck_.x*40.)*.6+n3(own_*13.+luck_.x*90.)*.4,shade_=.62+.70*grain_;
@@ -91,7 +95,8 @@ export function clods(scene:T.Scene,c:Course,low:boolean,sun:T.DirectionalLight)
    soil_=mix(soil_,vec3(.30,.25,.17),.42*smoothstep(.70,.80,n3(own_*vec3(9.,2.2,9.)+luck_.x*30.))*step(.5,luck_.y)*step(luck_.y,1.5));
    vec3 leaf_=green*mix(.55,1.35,smoothstep(2.,3.,made_))*mix(.85,1.15,luck_.x);
    vec3 felt_=mix(green*.62,vec3(.20,.165,.085),.35+.4*grain_)*shade_;
-   diffuseColor.rgb=luck_.y>1.5?sand*mix(.70,.98,luck_.x)*(.74+.42*grain_):made_>1.5?leaf_:mix(soil_,felt_,smoothstep(.35,.9,made_));
+   // What was kicked up in the last quarter of an hour is still dark, what lies longer is as pale as the rest.
+   diffuseColor.rgb=luck_.y>1.5?sand*(luck_.y>2.5?mix(damp,vec3(.76,.74,.70),smoothstep(3.50,4.,luck_.y)):vec3(mix(.70,.98,luck_.x)))*(.74+.42*grain_):made_>1.5?leaf_:mix(soil_,felt_,smoothstep(.35,.9,made_));
    diffuseColor.rgb*=1.-.45*wetHere*step(made_,1.5);`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness-.42*wetHere*step(made_,1.5);')
    // No face of a lump is smooth.
@@ -101,13 +106,13 @@ export function clods(scene:T.Scene,c:Course,low:boolean,sun:T.DirectionalLight)
  // The shadow of a lump on the ground under it. The map of the sun has a texel of two centimetres and cannot hold one.
  const dark=new T.MeshBasicMaterial({name:'Shade of clods',color:0,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})
  dark.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{now,sunAt,wetHere,shaded})
+  Object.assign(s.uniforms,{now,sunAt,wetHere,shaded,focus})
   s.vertexShader=fly+s.vertexShader.replace('#include <begin_vertex>',`
    vec3 c_;float turn_,lies_;vec3 transformed=vec3(0.,-900.,0.);own_=position;made_=made;luck_=vec2(0.);
    if(there(c_,turn_,lies_)){
-    float t=clamp((now-home.w)/120./rest.w,0.,1.),ground=mix(home.y-.01,rest.y-trait.x*.4,t),up=max(0.,c_.y-ground),long_=min(3.2,1./max(.18,sunAt.y));
-    vec2 to=-sunAt.xz/max(.18,sunAt.y),way=length(to)>.01?normalize(to):vec2(1.,0.),q=position.xz*trait.x*(1.25+up*.35);
-    q.x*=mix(1.,long_,.6);transformed=vec3(c_.x+to.x*(up+trait.x*.25)+q.x*way.x-q.y*way.y,ground+.004,c_.z+to.y*(up+trait.x*.25)+q.x*way.y+q.y*way.x);luck_=vec2(1./(1.+up*2.2),0.);
+    float w_=trait.x*grown(),t=clamp((now-home.w)/120./rest.w,0.,1.),ground=mix(home.y-.01,rest.y-trait.x*.4,t),up=max(0.,c_.y-ground),long_=min(3.2,1./max(.18,sunAt.y));
+    vec2 to=-sunAt.xz/max(.18,sunAt.y),way=length(to)>.01?normalize(to):vec2(1.,0.),q=position.xz*w_*(1.25+up*.35);
+    q.x*=mix(1.,long_,.6);transformed=vec3(c_.x+to.x*(up+w_*.25)+q.x*way.x-q.y*way.y,ground+.004,c_.z+to.y*(up+w_*.25)+q.x*way.y+q.y*way.x);luck_=vec2(1./(1.+up*2.2),0.);
    }`)
   s.fragmentShader='uniform float shaded;varying vec3 own_;varying vec2 luck_;\n'+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.a=shaded*luck_.x*smoothstep(1.,.35,length(own_.xz));if(diffuseColor.a<.01)discard;')
  }
@@ -160,8 +165,20 @@ export function clods(scene:T.Scene,c:Course,low:boolean,sun:T.DirectionalLight)
   open.sort((a,b)=>a-b)
   for(const k of open.filter(k=>{const to=g.print(k).to;return !!to&&to<=tick}).sort((a,b)=>g.print(a).to-g.print(b).to||a-b)){write(k,g);open.splice(open.indexOf(k),1)}
  }
- scene.add(group)
- return {group,sets,follow,update(g:Ground|undefined,tick:number){
+ // The squares round the horse. When he comes into the next one, only those that are new are written.
+ const lain=before&&make(ball(0),across*across*most),laid:string[]=[]
+ if(lain){lain.used=lain.room;lain.mesh.name='Lumps in the ring';for(const m of [lain.mesh,lain.shade])if(m)(m.geometry as T.InstancedBufferGeometry).instanceCount=lain.room;group.remove(lain.mesh);scene.add(lain.mesh);if(lain.shade){group.remove(lain.shade);scene.add(lain.shade)}}
+ const lay=(x:number,z:number)=>{
+  if(!lain)return
+  focus.value.set(x,z);const i0=Math.round(x/cell)-across/2,j0=Math.round(z/cell)-across/2,[home,,rest,trait]=lain.data;let fresh=false
+  for(let i=i0;i<i0+across;i++)for(let j=j0;j<j0+across;j++){
+   const at=(((i%across)+across)%across)*across+((j%across)+across)%across,key=i+','+j;if(laid[at]===key)continue
+   laid[at]=key;fresh=true;const all=before!.square(i,j);for(let k=0;k<most;k++){const n=at*most+k,l=all[k],y=l?.25*l.size:-900;home.setXYZW(n,l?.x??0,y,l?.z??0,-1e9);rest.setXYZW(n,l?.x??0,y,l?.z??0,.06);trait.setXYZW(n,l?.size??0,l?.seed??0,0,3+(l?.dry??0))}
+  }
+  if(fresh)for(const a of [home,rest,trait])a.needsUpdate=true
+ }
+ lay(0,0);scene.add(group)
+ return {group,sets,lay,follow,update(g:Ground|undefined,tick:number){
   if(g)follow(g,tick)
   group.visible=!!g;now.value=tick;wetHere.value=wetness(tick);sunAt.value.copy(sun.position).sub(sun.target.position).normalize();shaded.value=(c.night||c.circuit&&['hall','glass'].includes(stops[site].scene)?.26:.52)*(1-.5*wetHere.value)
   for(const s of sets){
@@ -170,5 +187,5 @@ export function clods(scene:T.Scene,c:Course,low:boolean,sun:T.DirectionalLight)
    for(const a of s.data){a.clearUpdateRanges();if(s.first+s.count<=s.room)a.addUpdateRange(s.first*4,s.count*4);a.needsUpdate=true}
    s.count=0
   }
- },clear(){ride=undefined;seen=NaN;wipe()},dispose(){for(const s of sets){s.mesh.geometry.dispose();s.shade?.geometry.dispose()}material.dispose();dark.dispose();scene.remove(group)}}
+ },clear(){ride=undefined;seen=NaN;wipe()},dispose(){for(const s of lain?[...sets,lain]:sets){s.mesh.geometry.dispose();s.shade?.geometry.dispose()}material.dispose();dark.dispose();scene.remove(group);if(lain){scene.remove(lain.mesh);if(lain.shade)scene.remove(lain.shade)}}}
 }

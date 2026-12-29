@@ -72,9 +72,9 @@ function filling(k:Craft,site:number,p:Piece,w:number,F:number){
  if(p.fill==='plank')letterbox(k,site,print(site,p.face??'plank'),0,.05+Math.min(F-.05,.15)/2,0,2*w-.16,Math.min(F-.05,.15),.035,p.ink,'plank')
 }
 // Blue canvas over a low frame, with water in it that a horse sees and does not touch.
-function tray(k:Craft,w:number,deep:number){
- const b=painted(0x1552c8,{wear:.2,rough:.5}),x=w-.02,z=.10+deep/2
- k.box(b,0,.012,z,2*x,.024,deep,{b:0});k.raw(painted(0x2f86ee,{rough:.08,wear:0}),[-x+.05,.034,z+deep/2-.05,x-.05,.034,z+deep/2-.05,x-.05,.034,z-deep/2+.05,-x+.05,.034,z-deep/2+.05],[0,1,0,0,1,0,0,1,0,0,1,0],[0,1,2,0,2,3])
+function tray(k:Craft,w:number,deep:number,site:number){
+ const b=painted(site===7?0x2f8fae:0x1552c8,{wear:.05,rough:.5}),x=w-.02,z=.10+deep/2
+ k.box(b,0,.012,z,2*x,.024,deep,{b:0});k.raw(painted(site===7?0x2f8297:0x2a78d2,{rough:.02,wear:0}),[-x+.05,.034,z+deep/2-.05,x-.05,.034,z+deep/2-.05,x-.05,.034,z-deep/2+.05,-x+.05,.034,z-deep/2+.05],[0,1,0,0,1,0,0,1,0,0,1,0],[0,1,2,0,2,3])
  for(const s of [-1,1]){k.box(b,0,.03,z+s*(deep/2-.025),2*x,.06,.05);k.box(b,s*(x-.025),.03,z,.05,.06,deep-.1)}
 }
 // House ferns in black pots, as the florist lends them out by the hundred. Two pots grow into each other, and nobody
@@ -136,7 +136,7 @@ export function gearParts(d:Design,g:{w:number,l:number},low:boolean):Part[]{
   parts.push({s:front,side,which:side>0?1:0})
   if(g.l){const k=new Craft(low,seed+side+90,low?.5:.75),l=new Leaves(low,1);own?own({k,l,side,w,z:-g.l,H,site,low,back:true}):wing(k,site,p,side,w,-g.l,H,low);parts.push({s:{k,l},side,which:side>0?3:2})}
  }
- const {k,l}=gearFill(d,w,low);if(p.tray)tray(k,w,p.tray)
+ const {k,l}=gearFill(d,w,low);if(p.tray)tray(k,w,p.tray,d.site)
  if(d.label)gearNumber(k,set,d.label,w+.20+.12*((d.num??1)%3),.36,-.08+.05*((d.num??1)%4))
  parts.push({s:{k,l},side:0});return parts
 }
@@ -168,7 +168,9 @@ export function gearBeds(sc:T.Object3D,c:Course,set:Gear,low:boolean){
   const R=own?.room[what]??1;let at:[number,number]|undefined;for(let i=0;i<40&&!at;i++){const a=i*2.39996,q=.55*Math.sqrt(i),X=x+q*cos(a),Z=z+q*sin(a);if(plan.free({x:X,z:Z,r:R,h:1.2})>=0)at=[X,Z]}
   if(at){const p=new Craft(low,x*3+z,low?.5:.75),q=new Leaves(low,z+7);own?.set[what]?.(p,q,c.circuit?.site??0,low);const m=new T.Matrix4().makeRotationY(Math.atan2(-at[0],-at[1]-6)).setPosition(at[0],0,at[1]);k.take(p,m);l.take(q,m)}
  }
- for(const [i,[x,z,n]] of set.beds.entries()){if(plan.free({x,z,r:.8,h:1})<0)continue;if(own?.foot){own.foot(k,l,x,z,n,x>0?1:-1,i*5+3);continue}for(let i=0;i<n;i++){const a=i*2.3+x,q=i?.34+.13*Math.floor(i/3):0;clump(k,l,x+q*cos(a),z+q*sin(a),.9+.2*l.r(),i%3===0?5:0)}}
+ // Pots may stand close against the boards, where nothing else would have room, as long as no horse comes by.
+ const close=(x:number,z:number)=>!!own?.foot&&plan.free({x,z,r:-.45,h:.5})>=0&&!c.route.some(p=>Math.hypot(p[0]-x,-p[1]-z)<2.9)
+ for(const [i,[x,z,n]] of set.beds.entries()){if(plan.free({x,z,r:.8,h:1})<0&&!close(x,z))continue;if(own?.foot){own.foot(k,l,x,z,n,x>0?1:-1,i*5+3);continue}for(let i=0;i<n;i++){const a=i*2.3+x,q=i?.34+.13*Math.floor(i/3):0;clump(k,l,x+q*cos(a),z+q*sin(a),.9+.2*l.r(),i%3===0?5:0)}}
  for(const [n,x,z,ry] of set.aside??[]){
   const p=set.pieces[n],w=1.5,at=waits(c,x,z,ry,w);if(!p||!at)continue
   k.in(at[0],0,at[1],()=>{for(const s of [-1,1])wing(k,(c.circuit?.site??0),p,s,w,0,1.76,low);filling(k,(c.circuit?.site??0),p,w,p.high??1)

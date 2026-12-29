@@ -4,7 +4,7 @@
 // in their place. What each looks like is drawn in palexpo-forms.ts.
 import type {Gear,Tone} from './real/show-fences'
 const row=(...c:number[]):Tone=>a=>c[a],twice=(a:number,b:number)=>row(a,b,a,b,a,b,a,b,a)
-const green=0x0f6b48,gold=0xffcb1a,white=0xf5f4ef,black=0x191a1c,brown=0x4a3024,red=0xc8201d,lake=0x35b3c6,violet=0x5a3b8c
+const green=0x105f4a,gold=0xf6cc1e,white=0xf5f4ef,black=0x191a1c,brown=0x4a3024,red=0xc8201d,lake=0x35b3c6,violet=0x5a3b8c
 const arch=row(gold,green,green,gold,green,gold,green,green,gold),bee=row(gold,gold,green,gold,gold,gold,green,gold,gold)
 export const palexpoGear:Gear={
  pieces:{

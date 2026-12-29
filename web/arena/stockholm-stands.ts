@@ -11,7 +11,7 @@ import {yawAt} from './real/bowl'
 import {paint} from './surfaces'
 
 const {round,max,min,floor,abs,PI,sin,cos}=Math
-export const brick=()=>paint('brick',0x90786a),wood=0x2e2622,tar=()=>paint('timber',wood),white=()=>paint('steel',0xe6e7e4)
+export const brick=()=>paint('brick',0x9a857a),wood=0x2e2622,tar=()=>paint('timber',wood),white=()=>paint('steel',0xe6e7e4)
 // Between full rows the concrete lies in the shade of legs and coats.
 const slab_=()=>paint('concrete',0x8f887c),edge=()=>paint('precast',0xd8b13c)
 // Where a house of brick leads down through the upper bank, where steps run between the benches, and how far from the middle the
@@ -92,16 +92,18 @@ function house(k:Works,s:number,far:boolean){
 // ---------------------------------------------------------------- posts and roof
 // The rings on the posts were painted for the Games of 1912 and are never the same twice: black and white zigzag, yellow, green.
 const rings=[[0xd2a63a,0x1b1a1a],[0x5f7f63,0xd9d6cb],[0xd9d6cb,0x1b1a1a],[0x8b3b2c,0xd9d6cb],[0x1b1a1a,0xc9a045]] as const
+// The gutter is a board a metre high, painted white: how far it reaches above and below the line of the roof.
+export const face={up:.40,down:.60}
 export function cover(k:Works,from:number,to:number,far=false){
  const {b,low}=k,{d0,y0,d1,y1}=roof,T=tar(),D=8.75,steps=rounds(from,to,low?bay:bay/2),posts:number[]=[];for(let i=-40;i<40;i++){const s=middle+(i+.5)*bay;if(s>from+.05&&s<to+.05)posts.push(s)}
- const tile=paint('tile',0xb0603f),face=paint('steel',0xb7b6b0),deck=paint('sheet',0x8f908c),soffit=paint('timber',0x37302b),lead=paint('zinc',0xa9adac)
+ const tile=paint('tile',0xb0603f),skin=paint('steel',0xf0efe8),deck=paint('sheet',0x8f908c),soffit=paint('timber',0x37302b),lead=paint('zinc',0xa9adac)
  const quad=(m:typeof tile,a:number,c:number,e0:number,h0:number,e1:number,h1:number)=>b.quad(m,at(a,e0,h0),at(c,e0,h0),at(c,e1,h1),at(a,e1,h1),way((a+c)/2))
- for(let i=0;i+1<steps.length;i++){const a=steps[i],c=steps[i+1],t=.90+.2*lot([a,1,9]);b.hue=[t,t*.985,t*.97];quad(face,a,c,d0,y0-.56,d0,y0);b.hue=[t,t,t];quad(deck,a,c,d0,y0,d0+.75,y0);b.hue=undefined
-  quad(face,a,c,d0+.75,y0,d0+.75,y0+.12)
+ for(let i=0;i+1<steps.length;i++){const a=steps[i],c=steps[i+1],t=.90+.2*lot([a,1,9]);b.hue=[t,t*.985,t*.97];quad(skin,a,c,d0,y0-face.down,d0,y0+face.up);b.hue=[t,t,t];quad(deck,a,c,d0,y0+face.up,d0+.75,y0+face.up);b.hue=undefined
+  b.quad(deck,at(c,d0+.75,y0+.12),at(a,d0+.75,y0+.12),at(a,d0+.75,y0+face.up),at(c,d0+.75,y0+face.up))
   const m=(d0+d1)/2,h=(y0+y1)/2+.06;for(const [e0,h0,e1,h1] of [[d0+.75,y0+.12,m,h],[m,h,d1,y1]] as const){const u=.88+.24*lot([a,e0,2]);b.hue=[u,u*.97,u*.94];quad(tile,a,c,e0,h0,e1,h1)}b.hue=undefined
-  quad(lead,a,c,d1,y1,d1+.12,y1-.03);b.quad(face,at(c,d1+.12,y1-.16),at(a,d1+.12,y1-.16),at(a,d1+.12,y1),at(c,d1+.12,y1))
+  quad(lead,a,c,d1,y1,d1+.12,y1-.03);b.quad(skin,at(c,d1+.12,y1-.16),at(a,d1+.12,y1-.16),at(a,d1+.12,y1),at(c,d1+.12,y1))
   // The dark boards one sees from below.
-  b.quad(soffit,at(c,d0,y0-.56),at(a,d0,y0-.56),at(a,d1-.3,under(d1-.3)),at(c,d1-.3,under(d1-.3)),way(a))
+  b.quad(soffit,at(c,d0,y0-face.down),at(a,d0,y0-face.down),at(a,d1-.3,under(d1-.3)),at(c,d1-.3,under(d1-.3)),way(a))
   // The street sees brick, and the arch through it.
   const foot=abs((a+c)/2-middle)<3?4.7:G-.2;b.quad(brick(),at(c,d1-.35,foot),at(a,d1-.35,foot),at(a,d1-.35,y1-.1),at(c,d1-.35,y1-.1),way(a))}
  // Beams along the roof, and in every bay a frame with its struts.
@@ -118,14 +120,14 @@ export function cover(k:Works,from:number,to:number,far=false){
     for(let g=0;g<n;g++){const an=(g_:number)=>g_*2*PI/n,P=(g_:number,y_:number):P3=>[p[0]+(R+.014)*sin(an(g_)),y_,p[2]+(R+.014)*cos(an(g_))],C=paint('render',j%2?c1:c0),F=paint('render',j%2?c0:c2);b.tri(C,P(g,a),P(g+1,a),P(g+.5,z),[0,1,0]);b.tri(F,P(g+1,a),P(g+1.5,z),P(g+.5,z),[0,1,0])}}}
   // Lamps on the edge, a grey box each, turned down to the ring; every fourth bay a loudspeaker hangs in the dark.
   if(far&&low)continue
-  const u=way(s),o=inner.out(min(inner.length-.01,s)),L=(du:number,dd:number,y_:number):P3=>{const q=at(s+.8,d0,0);return [q[0]+u[0]*du+o[0]*dd,y_,q[2]+u[2]*du+o[1]*dd]},K=paint('steel',0x9a9d9b),yy=y0+.42
-  b.bar(K,L(0,.25,y0),L(0,.05,yy),.06,.06,false);const q=(a:number,c:number,e:number):P3=>L(a*.26,-.1+c*.10-e*.13,yy+c*.17+e*.20);b.quad(paint('fibre',0xe9ecec),q(-1,-1,-1),q(1,-1,-1),q(1,1,-1),q(-1,1,-1));b.quad(K,q(1,-1,1),q(-1,-1,1),q(-1,1,1),q(1,1,1));for(const e of [-1,1])b.leaf(K,q(e,-1,-1),q(e,-1,1),q(e,1,1),q(e,1,-1));b.quad(K,q(-1,1,-1),q(1,1,-1),q(1,1,1),q(-1,1,1));b.quad(K,q(-1,-1,1),q(1,-1,1),q(1,-1,-1),q(-1,-1,-1))
+  const u=way(s),o=inner.out(min(inner.length-.01,s)),L=(du:number,dd:number,y_:number):P3=>{const q=at(s+.8,d0,0);return [q[0]+u[0]*du+o[0]*dd,y_,q[2]+u[2]*du+o[1]*dd]},K=paint('steel',0x9a9d9b),yT=y0+face.up,yy=yT+.42
+  b.bar(K,L(0,.25,yT),L(0,.05,yy),.06,.06,false);const q=(a:number,c:number,e:number):P3=>L(a*.26,-.1+c*.10-e*.13,yy+c*.17+e*.20);b.quad(paint('fibre',0xe9ecec),q(-1,-1,-1),q(1,-1,-1),q(1,1,-1),q(-1,1,-1));b.quad(K,q(1,-1,1),q(-1,-1,1),q(-1,1,1),q(1,1,1));for(const e of [-1,1])b.leaf(K,q(e,-1,-1),q(e,-1,1),q(e,1,1),q(e,1,-1));b.quad(K,q(-1,1,-1),q(1,1,-1),q(1,1,1),q(-1,1,1));b.quad(K,q(-1,-1,1),q(1,-1,1),q(1,-1,-1),q(-1,-1,-1))
   if(!far&&i%4===1){const h=at(s+1.6,d0+.9,9.35);b.slab(paint('fibre',0x17181a),h[0],h[1],h[2],.62,.72,.55);b.bar(T,at(s+1.6,d0+.9,9.7),at(s+1.6,d0+.9,10.6),.03,.03,false)}
   // A tube of light under every other frame.
   if(!far&&!low&&i%2){const c=at(s+bay/2-.7,D+1.6,under(D+1.6)-.42),e=at(s+bay/2+.7,D+1.6,under(D+1.6)-.42);b.bar(paint('fibre',0xdfe4e2),c,e,.12,.07)}
  }
  // Up there a rail of scaffold pipe runs along the edge, and the cables of the week lie behind it.
- const Z=paint('steel',0x9ea19e),R=rounds(from,to,low||far?bay:bay/2);for(const s of R)b.pipe(Z,[at(s,d0+.62,y0),at(s,d0+.62,y0+1.05)],.022,3);for(const h of low?[1.05]:[1.05,.55])b.pipe(Z,R.map(s=>at(s,d0+.62,y0+h)),.017,3)
+ const Z=paint('steel',0x9ea19e),R=rounds(from,to,low||far?bay:bay/2);for(const s of R)b.pipe(Z,[at(s,d0+.62,y0+face.up),at(s,d0+.62,y0+face.up+1.05)],.022,3);for(const h of low?[1.05]:[1.05,.55])b.pipe(Z,R.map(s=>at(s,d0+.62,y0+face.up+h)),.017,3)
 }
 // The cables on the roof of the bow, in a loose bundle, and the red pipe of the water for the lawn.
 export function cables(k:Works,from:number,to:number){
