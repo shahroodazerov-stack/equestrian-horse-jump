@@ -43,10 +43,16 @@ export function trodden(y=.003){
   return m
  }}
 }
-// A grey stands in until the picture is there, so that the shader is made once.
+// Both pictures come with what every ring needs (web/view/ring-files.ts), so that a round never opens on grey boards.
+const there=new Map<string,T.Texture>(),fetching=new Map<string,Promise<T.Texture>>()
+const fetched=(file:string,repeat:boolean)=>{let p=fetching.get(file);if(!p)fetching.set(file,p=picture(file,{srgb:true,repeat}).then(t=>{there.set(file,t);return t},e=>{fetching.delete(file);throw e}));return p}
+export const loadRooms=()=>Promise.all([fetched('arena/geneva-prints',false),fetched('arena/trodden-sand',true)])
+// Where nobody waited for them a grey stands in until the picture is there, so that the shader is made once.
 export function shown(g:T.BufferGeometry,name:string,file:string,repeat:boolean){
- const grey=new T.DataTexture(new Uint8Array(repeat?[212,210,204,255]:[92,95,98,255]),1,1);grey.colorSpace=T.SRGBColorSpace;grey.needsUpdate=true
- const m=new T.MeshBasicMaterial({map:grey,side:T.DoubleSide,vertexColors:repeat}),mesh=new T.Mesh(g,m);mesh.name=name
- if(typeof document!=='undefined')void picture(file,{srgb:true,repeat}).then(t=>{m.map=t;grey.dispose()},e=>console.warn('Not on the way in: '+file,e))
+ const ready=there.get(file),m=new T.MeshBasicMaterial({map:ready??null,side:T.DoubleSide,vertexColors:repeat}),mesh=new T.Mesh(g,m);mesh.name=name
+ if(!ready){
+  const grey=new T.DataTexture(new Uint8Array(repeat?[212,210,204,255]:[92,95,98,255]),1,1);grey.colorSpace=T.SRGBColorSpace;grey.needsUpdate=true;m.map=grey
+  if(typeof document!=='undefined')void fetched(file,repeat).then(t=>{m.map=t;grey.dispose()},e=>console.warn('Not on the way in: '+file,e))
+ }
  return mesh
 }
