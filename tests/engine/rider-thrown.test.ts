@@ -13,8 +13,11 @@ import {ridden} from '../../tools/shoot/scripted'
 import type {Way} from '../../web/horse/reactions'
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')));setEngine(new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm'))))
 const model=await mare(false),version=37,suit=(o:{getObjectByName(n:string):unknown},n:string)=>(o.getObjectByName('Rider suit') as {skeleton:{bones:{name:string,matrix:Matrix4}[]}}).skeleton.bones.find(b=>b.name===n)!.matrix
-for(const {name,type,least,limit,...ask} of [{name:'stop',type:H.Refusal,least:.38,limit:7,rider:'near',seed:233,horse:2,site:5,tall:140,most:7900},{name:'buck',type:H.Buck,least:.45,limit:7,rider:'good',seed:1,horse:4,land:202,most:9000},{name:'shy',type:H.Spook,least:.38,limit:10,rider:'pace',seed:7,horse:2,land:203,most:5700}]){
- const run=ridden({version,...ask}),e=run.rec.events.find(e=>e.type===type)!,p=pair(model,0,run.course.mode,true,run.course),way=p.way as Way,at:Vector3[]=[],seat:Vector3[]=[],neck=new Line3(),near=new Vector3();let close=9
+for(const {name,type,least,limit,...ask} of [{name:'stop',type:H.Refusal,least:.38,limit:7,rider:'near',seed:12,horse:2,site:5,tall:140,most:7900},{name:'buck',type:H.Buck,least:.45,limit:7,rider:'good',seed:1,horse:4,land:202,most:9000},{name:'shy',type:H.Spook,least:.38,limit:10,rider:'pace',seed:7,horse:2,land:203,most:5700}]){
+ // The stop is the one straight out of a landing, without a reason of its own. Which round has one depends on the ring.
+ const suits=(r:ReturnType<typeof ridden>)=>r.rec.events.find(e=>e.type===type&&(type!==H.Refusal||!e.cause&&!e.side))
+ let run=ridden({version,...ask});for(let seed=1;!suits(run)&&seed<60;seed++)run=ridden({version,...ask,seed})
+ const e=suits(run)!;assert.ok(e,`no ${name} in any of these rounds`);const p=pair(model,0,run.course.mode,true,run.course),way=p.way as Way,at:Vector3[]=[],seat:Vector3[]=[],neck=new Line3(),near=new Vector3();let close=9
  const from=e.tick-40,to=Math.min(run.rec.ticks-1,e.tick+330)
  for(let t=from;t<=to;t+=2){
   run.seek(t);way.footed=run.footing;follow(way,run.rec,run.s,t/120);p.pose(run.s,t/120,0,run.landingAt(),false,run.prepared,run.leanAt(run.s),undefined,version);p.root.updateMatrixWorld(true)

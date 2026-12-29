@@ -12,12 +12,27 @@ import {wornBy} from '../yard/record'
 import {buildOf,onBody,onCoat} from './build'
 import {good} from './jump-form'
 import {rideBehind} from '../nature/run-of'
+import {engine,type Engine} from '../engine/engine'
+import {since as landings} from '../jump/landing'
+import {Landed} from './landed'
 import {follow,stands} from './life'
 import {calm,onHorse,type Way} from './reactions'
 import {styleOf,styles,plain} from './style-table'
+import {deepOn,standOn} from '../wild-relief'
 
 // The test pictures (tools/shoot) load this file without the menus of the game. There a
 // tool says itself which ride it draws (way.ride), and the state of the app would not load.
+// One horse at a time comes down by his own weight, and that is the one whose ride is drawn.
+let landing:{e:Engine,of:Landed,run?:Run}|undefined
+export function landingOf(run:Run){
+ const e=engine();if(!e||run.judge||run.version<landings)return
+ if(landing?.e!==e)landing={e,of:new Landed(e)}
+ if(landing.run!==run){if(landing.run)landing.run.landed=undefined;landing.run=run;landing.of.back();run.landed=landing.of
+  const c=run.course;landing.of.ground=c.mode===2?(x,v)=>standOn(c,x,v):undefined;landing.of.water=c.mode===2?(x,v)=>deepOn(c,x,v):undefined
+  run.relives()
+ }
+ return run.landed
+}
 let game:typeof import('../app/state')|undefined
 if(document.getElementById('arena'))void import('../app/state').then(m=>{game=m})
 // Whose state this is: the ride, its slow motion behind the results, or the ghost. The
@@ -64,11 +79,11 @@ onHorse((way,course)=>{
   const own=rideOf(s),run=own??rideBehind<Run>(s)
   // At home, on the podium and in the walk round a course he has nothing on his mind and
   // does what horses do when they stand.
-  if(!run){way.told=way.crash=way.footed=undefined;way.form=good;way.mood=s[4]<.05?stands(clock,way):calm;return}
+  if(!run){way.told=way.crash=way.footed=way.landed=undefined;way.form=good;way.mood=s[4]<.05?stands(clock,way):calm;return}
   // Whoever only rides in or goes round has nobody's name on his ride: he stays who he was.
   if(known!==run.rec){known=run.rec;if(own||known.c.entry)mannerOf(way,known.c,known.mount,known.horse)}
   way.learns=own&&game&&!game.app.cfg.hasBeat&&!own.replaying?1:0
-  way.crash=run.crash;way.footed=run.footing
+  way.crash=run.crash;way.footed=run.footing;way.landed=run===game?.app.ghost?.run?undefined:landingOf(run)?.footing
   follow(way,run.rec,s,clock,run.leanAt(s),run.lookAt(s).rider.head)
  }
 })

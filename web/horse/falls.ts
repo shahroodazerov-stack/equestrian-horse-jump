@@ -5,7 +5,7 @@
 // the fence, and from there on he goes by his own weight: engine/horse in C++ takes over the pose that was drawn last, with
 // all its speed. The fence stands where it stands. He reaches for the ground, falls, lies until he has his breath, and gets up.
 //   The clock says how long that is ago, so a pause, slow motion and a step back agree.
-import {Matrix4,Vector3,type Object3D} from 'three'
+import {Matrix4,Quaternion,Vector3,type Object3D} from 'three'
 import type {Course} from '../../content/courses'
 import {Ends,Happens as H,St} from '../../content/ride-events'
 import {engine,type Engine} from '../engine/engine'
@@ -63,6 +63,15 @@ const rides=(s:Float32Array,q:Drawn,root:Object3D)=>{
   for(const m of [q.trunk,q.hips,q.neck,q.head,...q.limbs.flat()])m.premultiply(one_);for(const p of q.shoulders)p.applyMatrix4(one_)
   root.position.set(x,y,z);root.rotation.y=turn
 }
+// The body has fewer joints than the picture: put into its pose, his nose stands 3 cm beside where it was drawn. So the first and the last of
+// what is seen of it goes from matrix to matrix: `share` of what is drawn now, the rest of `was`, which hung on a root at `stood`.
+const edge=.25,p0=new Vector3(),p1=new Vector3(),big=new Vector3(),q0=new Quaternion(),q1=new Quaternion()
+const eases=(q:Drawn,was:Bones,stood:Matrix4,share:number,root:Object3D)=>{
+ one_.makeRotationY(root.rotation.y).setPosition(root.position).invert().multiply(stood)
+ const go=(m:Matrix4,w:Matrix4)=>{w.premultiply(one_).decompose(p0,q0,big);m.decompose(p1,q1,big);m.compose(p0.lerp(p1,share),q0.slerp(q1,share),big)}
+ go(q.trunk,was.trunk);go(q.hips,was.hips);go(q.neck,was.neck);go(q.head,was.head);q.limbs.forEach((l,k)=>l.forEach((m:Matrix4,i)=>go(m,was.limbs[k][i])))
+ q.shoulders.forEach((p,k)=>p.lerpVectors(p0.copy(was.shoulders[k]).applyMatrix4(one_),p.clone(),share))
+}
 export class Falls{
  private last:{tick:number,bones:Bones}|undefined
  private before:typeof this.last
@@ -76,11 +85,13 @@ export class Falls{
  private ground:(x:number,v:number)=>number
  constructor(private readonly course:Course){this.ground=(x,v)=>course.mode===2?standOn(course,x,v):0}
  // Undefined as long as he is on his feet. Else the bones are his own now, and root stands where he is.
- pose(s:Float32Array,clock:number,events:readonly Told[],footed:Footed|undefined,q:Drawn,root:Object3D):Falling|undefined{
+ pose(s:Float32Array,clock:number,events:readonly Told[],footed:Footed|undefined,q:Drawn,root:Object3D,landed?:Footed):Falling|undefined{
   this.finds=0
   const e=s[29]===Ends.Unsafe?events.filter(e=>e.type===H.Solid&&e.tick<=s[0]).at(-1):undefined
   if(!e){
    this.from=undefined
+   // A stumble as he lands begins from the landing.
+   if(landed)this.looks(landed,s,q,root)
    if(footed&&footed.now.seen>0&&!footed.now.fell)this.looks(footed,s,q,root)
    if(s[19]>=0){if(this.last&&s[0]<=this.last.tick)this.before=undefined;else this.before=this.last;if(this.last?.tick!==s[0])this.last={tick:s[0],bones:copy(q,placeOf(s))}}else this.last=this.before=undefined
    return
@@ -143,8 +154,9 @@ export class Falls{
  }
  private looks(o:Footed,s:Float32Array,q:Drawn,root:Object3D){
   const h=own(this);if(!h)return
-  this.hand(h,o);h.draw(copy(q,placeOf(s)))
-  h.mix(Math.max(0,Math.min(1,1-(o.tick-s[0]))),o.now.seen);wears(h,q,root);rides(s,q,root);this.finds=o.now.seen
+  const seen=o.now.seen,was=copy(q,placeOf(s)),stood=seen<edge?new Matrix4().makeRotationY(root.rotation.y).setPosition(root.position):undefined
+  this.hand(h,o);h.draw(was)
+  h.mix(Math.max(0,Math.min(1,1-(o.tick-s[0]))),seen);wears(h,q,root);rides(s,q,root);if(stood)eases(q,was,stood,seen/edge,root);this.finds=Math.max(this.finds,seen)
  }
 }
 // He is up again.

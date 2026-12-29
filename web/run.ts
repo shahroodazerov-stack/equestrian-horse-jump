@@ -17,6 +17,7 @@ import {potsOf} from './arena/fence-pots'
 import {hangsOf} from './nature/fence-names'
 import {Crash} from './ride/crash'
 import type {Footed} from './ride/footing'
+import type {Landed} from './horse/landed'
 import {Core,coreVersion,ownBody,plainTack,solidGround,engineFences,type Tack,type Things} from './ride/core'
 import {court,followTest} from './ride/court'
 import {LATER} from './jump/landing'
@@ -37,7 +38,7 @@ import {eventKey,reduceSheet} from './judging'
 // What a ride of revision 22 and up needs beside the course. All of it is saved
 // with the ride, so a replay does not ask how the horse is today.
 export type Day={version?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][],nature?:0|1,taught?:number[],known?:number[],pots?:number[][],hangs?:number[][]}
-export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number,number],sight:Sight,regard:Regard}
+export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number,number],sight:Sight,regard:Regard,landed?:ReturnType<Landed['keep']>}
 // Takes a finished ride up again at one moment and hands over the reins. The
 // horse, the ground and everything before are the same. What comes after is
 // practice: `from` says so, and it counts for no record.
@@ -114,6 +115,8 @@ export class Run{
   const now=this.sim instanceof Core?this.sim.footing():undefined
   return this.footed=now&&{tick:s[0],now,was:this.footed?.tick===s[0]-1?this.footed.now:undefined,x:s[1],y:s[33],v:s[2],yaw:s[3]}
  }
+ // The landing by his own weight, for the picture alone. Who draws the ride puts it here: horse/feature.ts.
+ landed?:Landed
  // What the hoofs have done to the ground so far, see physics/ground.ts.
  readonly ground:Footing
  // The water around the horse, see physics/water.ts.
@@ -266,7 +269,13 @@ export class Run{
   const state=this.sim.snapshot(),move=this.replaying?this.cursor:this.rec.steps.length
   let judge
   if(this.judge){let {moves,...rest}=this.judge;judge=structuredClone(rest)}
-  this.snaps[this.s[0]/240]={plant:structuredClone(this.plant),travel:this.travel,advance:this.advance,state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt,this.stands],sight:[...this.sight],regard:[...this.regard]}
+  this.snaps[this.s[0]/240]={plant:structuredClone(this.plant),travel:this.travel,advance:this.advance,state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt,this.stands],sight:[...this.sight],regard:[...this.regard],landed:this.landed?.keep()}
+ }
+ // A replay that nobody drew until now, and that stands in the middle of a landing perhaps: the last seconds once more, with it. No jump
+ // and its landing together last as long as two checkpoints. What was kept for later knows nothing of a landing either.
+ relives(){
+  const now=this.s[0];if(!this.replaying||!now)return
+  this.snaps.length=Math.max(1,Math.floor(now/240)-1);this.seek(now)
  }
  seek(tick:number){
   tick=clip(Math.round(tick),0,this.rec.ticks)
@@ -276,7 +285,7 @@ export class Run{
   this.travel=item.travel;this.advance=item.advance
   this.sim.restore(item.state);this.cursor=item.move;this.prepared=item.prepared
   ;[this.demand,this.tilt,this.previousTilt,this.stands]=item.lean
-  this.sight=[...item.sight];this.regard=[...item.regard]
+  this.sight=[...item.sight];this.regard=[...item.regard];this.landed?.back(item.landed)
   if(this.judge)Object.assign(this.judge,structuredClone(item.judge))
   this.active=this.rec.steps[this.cursor-1]?.input||empty()
   while(this.s[0]<tick&&!this.finished)this.step(empty())
@@ -386,7 +395,7 @@ export class Run{
    if(!this.crash?.holds(s))this.crash=new Crash(this.sim,this.rails,this.course,s,(x,v)=>this.course.mode===2?terrain(x,v):0)
    this.crash.note(s)
   }else this.crash=this.crash&&s[0]<this.crash.tick?this.crash:undefined
-  void this.footing
+  void this.footing;this.landed?.step(s,this.rec.events)
   if(!this.crash?.leads||s[0]<this.crash.tick)this.rails.step(s,this.sim instanceof Core?this.sim.shown():undefined)
   this.ground.step(s);this.water.step(s);this.brush.step(s)
   plantStep(this.plant,mask,s[15],s[3]-heading,s)

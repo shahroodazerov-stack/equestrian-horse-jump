@@ -570,7 +570,7 @@ static saves::Sits astride(){
 }
 void trips(int limb,float back,float dives,float slides){
  if(s.down>0||s.status||s.speed<2.5f||saves::open())return;
- saves::trips({s.speed,s.turn,slope(),s.phase,int(s.surface),w.wet,hard[2]*settings[35],back,dives,0,slides,int(s.gait),int(s.lead),limb},astride());
+ saves::trips({s.speed,s.turn,slope(),s.phase,int(s.surface),w.wet,hard[2]*settings[35],back,dives,0,slides,int(s.gait),int(s.lead),limb,sq(1-s.tank)},astride());
 }
 #endif
 void stumble(float how,int limb,int cause){
@@ -832,6 +832,10 @@ float foresees(){
 }
 // Once in every stride both hind feet come under. Only then can he leave the
 // ground: now, one stride later, or after a short one.
+#if RIDE>36
+// So near and so fast that he would slide into it, however hard he sits down: harder than one and a half g nobody brakes.
+bool tooLate(const Gate&g){return s.gait>=3&&s.speed*s.speed/30>-along(g,s.u,s.v)-closest+.35f;}
+#endif
 void moment(int i,float align){
  const Gate&g=gates[i];
  if(w.sour==i){refuse(i,w.sourWhy);return;}
@@ -882,7 +886,12 @@ void moment(int i,float align){
   s.imp*=1-.4f*(1-w.size);s.balance-=.34f*(1-w.size);
   return;
  }
- if(will<0||s.start<0){balk(i,align,d.cause);return;}
+ bool no=will<0||s.start<0;
+#if RIDE>36
+ // He would rather not, and can't stop any more. He goes, with half a heart.
+ if(no&&s.start>=0&&tooLate(g))no=false;
+#endif
+ if(no){balk(i,align,d.cause);return;}
  launch(i,off,align,will,d.cause);
 }
 

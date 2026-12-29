@@ -99,6 +99,7 @@ struct Fall {
   f32 rests = 1.5f;            // s that he stays down
   f32 flies = 0;               // he falls out of a jump and has not come down yet: how much of him still reaches for the ground, 1 to 0
   f32 helps = 0;               // s for which he is still helped to stand, once he is up
+  f32 tries = 0;               // how often he has tried to roll on to his breast and has not come round
   f32 yaw = 0, lean = 0;       // how he lay when he began to get up
   Vec3 from, planted[kLegs];   // where his trunk was then, and where each hoof goes from
 };

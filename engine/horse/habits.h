@@ -50,24 +50,24 @@ struct Galloping {
       1.60967553f, 0.613527954f, 1.46473908f, 0.864646137f, 1.92571628f, 0.282175094f, 0.0929619819f, 0.108831324f};
 };
 struct Jumping {
-  f32 way = 1.02391338f;                             // m that he goes over a foot at the take-off
-  f32 second = 0.349877775f, hind = 1.51794255f, hindStays = 0.908102632f; // when the second foreleg and the hind legs come, and how long those push, in stances
-  f32 foreAt = 0.786001325f, hindAt = 0.88632673f;       // m ahead of and behind his middle, halfway
-  f32 nose = 0.601164401f, noseHigh = 0.213755578f;       // rad: how he leaves the ground, and more for a metre of fence
-  f32 falls = 0.0786634088f, fallsHigh = 0.514835179f;   // and how he comes down
-  f32 folds = 0.8379215f;                           // how much slower he turns before his legs are folded
-  f32 over = 0.563613653f;                             // m of his middle over the top of the fence
-  f32 landWay = 1.59910119f, landSecond = 0.471710056f, landHind = 2.12764788f, landHindSecond = 0.256418794f; // as above, for the landing
-  f32 landForeAt = 0.525769174f, landHindAt = -0.0112613756f;
-  f32 pair = 0.0730042085f;                           // s between the two hind legs at the take-off
-  f32 least = 0.522730172f;                          // m that he jumps over the smallest fence
-  f32 straight = 1.69622421f, aside = 0.706274569f;      // against tipping sideways: by pushing, by where he puts his feet
-  f32 tuckFore = 1.85559285f, tuckHind = 1.99084044f;
-  f32 ready = 0.177639514f;                           // how much the feet may leave what was planned for them
-  f32 reaches = 0.39729476f, reachesFast = 0.134578303f;          // m ahead for each rad (and rad/s) that his nose falls too far
-  f32 opens = 0.348059446f, opened = 0.156091258f;               // s before a foot lands: when he begins to stretch the leg, and when it is ready
-  f32 landSees = .4f, landHurries = 1.3f;            // how far he trusts his look ahead while his hind legs are still over it, and how much sooner they come down
-  f32 landTurns = .3f, landAside = 1;                // what is left of a turn he is asked for meanwhile, and how far aside the forefeet go if he goes aside
+  f32 way = 1.12956309f;                             // m that he goes over a foot at the take-off
+  f32 second = 0.246749207f, hind = 1.52784455f, hindStays = 0.720206499f; // when the second foreleg and the hind legs come, and how long those push, in stances
+  f32 foreAt = 0.62194711f, hindAt = 0.858929038f;       // m ahead of and behind his middle, halfway
+  f32 nose = 0.642395616f, noseHigh = 0.185256749f;       // rad: how he leaves the ground, and more for a metre of fence
+  f32 falls = 0.0737889707f, fallsHigh = 0.471981287f;   // and how he comes down
+  f32 folds = 0.905459404f;                           // how much slower he turns before his legs are folded
+  f32 over = 0.503903508f;                             // m of his middle over the top of the fence
+  f32 landWay = 1.33330774f, landSecond = 0.463895708f, landHind = 2.0955081f, landHindSecond = 0.291671008f; // as above, for the landing
+  f32 landForeAt = 0.698470414f, landHindAt = -0.0131064495f;
+  f32 pair = 0.0972166881f;                           // s between the two hind legs at the take-off
+  f32 least = 0.52387929f;                          // m that he jumps over the smallest fence
+  f32 straight = 1.89863217f, aside = 0.728955746f;      // against tipping sideways: by pushing, by where he puts his feet
+  f32 tuckFore = 1.42650795f, tuckHind = 1.85525262f;
+  f32 ready = 0.261543721f;                           // how much the feet may leave what was planned for them
+  f32 reaches = 0.434895724f, reachesFast = 0.148926705f;          // m ahead for each rad (and rad/s) that his nose falls too far
+  f32 opens = 0.291486293f, opened = 0.122949004f;               // s before a foot lands: when he begins to stretch the leg, and when it is ready
+  f32 landSees = 0.395887077f, landHurries = 1.27227187f;            // how far he trusts his look ahead while his hind legs are still over it, and how much sooner they come down
+  f32 landTurns = 0.361627758f, landAside = 0.975271225f;                // what is left of a turn he is asked for meanwhile, and how far aside the forefeet go if he goes aside
 };
 // How he comes from his side on to his breast: three poses, one after the other. In each: neck up, neck to the side he does
 // not lie on, crest, back rolled; then out, forwards, elbow, knee of the foreleg he lies on and of the other; out, hip, stifle
@@ -95,26 +95,26 @@ struct Rising {
   f32 leans[3] = {0.0747883f, -0.249782f, -0.182418f};            // rad, towards that side
 };
 struct Sitting {
-  f32 firm = 1.02586627f;                                 // how much his legs bring his hips back
-  f32 goFirm = 60.3298607f, goStop = 2.41384721f;                   // of his hips along and across, 1/s2 and 1/s
-  f32 upFirm = 287.448517f, upSits = 50.8343239f, upStop = 3.70041275f, upStopSits = 8.22482491f; // up and down, and more when he sits
-  f32 turnFirm = 400.587067f, turnStop = 33.3591423f;
-  f32 knees = 0.407101184f, irons = 0.525743604f, seat = -0.033014562f;    // how much each may help beside its share
-  f32 deep = -0.0148984818f;                               // m of the hips over the saddle
-  f32 share = 0.206981346f;                               // of his weight in each stirrup when he sits
-  f32 softPush = 0.661449552f, softTurn = 4.25975466f;             // what he lets go first when nothing holds him
-  f32 stiff = 2.36058211f, damp = 2.91887903f;                        // of all his joints
-  f32 at = 0.0752491355f;                                  // m ahead of the deepest point
-  f32 heel = 0.186445177f;                                // the foot ahead of the bar, for a metre of leather
-  f32 grips = 11.543891f;                               // how much more he presses knees and calves on when he stands
-  f32 over = -0.00686097983f;                                 // m of his middle ahead of his feet when he stands in the stirrups
+  f32 firm = 0.985279441f;                                 // how much his legs bring his hips back
+  f32 goFirm = 55.7159729f, goStop = 2.43125868f;                   // of his hips along and across, 1/s2 and 1/s
+  f32 upFirm = 304.604614f, upSits = 50.3808517f, upStop = 3.8774364f, upStopSits = 9.38676262f; // up and down, and more when he sits
+  f32 turnFirm = 404.644806f, turnStop = 31.3347645f;
+  f32 knees = 0.403730392f, irons = 0.488210171f, seat = -0.0218943227f;    // how much each may help beside its share
+  f32 deep = 0.00588120101f;                               // m of the hips over the saddle
+  f32 share = 0.184944764f;                               // of his weight in each stirrup when he sits
+  f32 softPush = 0.699814737f, softTurn = 4.2460804f;             // what he lets go first when nothing holds him
+  f32 stiff = 1.93612719f, damp = 3.2092495f;                        // of all his joints
+  f32 at = 0.066203244f;                                  // m ahead of the deepest point
+  f32 heel = 0.175986484f;                                // the foot ahead of the bar, for a metre of leather
+  f32 grips = 12.8776731f;                               // how much more he presses knees and calves on when he stands
+  f32 over = -0.0277112909f;                                 // m of his middle ahead of his feet when he stands in the stirrups
   // The horse's nose goes down: how much of that he leans back, how far his feet go ahead, and how soon his hands are on the withers.
-  f32 stays = 1.76953506f, braces = 0.222260833f, fears = 0.473506331f;
+  f32 stays = 1.77572346f, braces = 0.236134395f, fears = 0.457826346f;
   // Over a fence: how much farther he leans ahead (rad), goes back with his seat (m) and lets his hands go to the mouth (m).
-  f32 foldLeans = 0.095938012f, foldBack = 0.0737385899f, foldGives = 0.053226836f;
+  f32 foldLeans = 0.0941508561f, foldBack = 0.0631319657f, foldGives = 0.0477665216f;
   // Left behind he takes hold of the mane: from how far on (m), and how hard for each m and m/s (N).
-  f32 minds = 0.0346759669f, maneFirm = 539.984436f, maneStop = 17.4176846f;
+  f32 minds = 0.0416631699f, maneFirm = 611.268677f, maneStop = 15.8418932f;
   // Coming down: how much he opens up (rad), goes back (m), has his feet ahead, and stands in the stirrups.
-  f32 landLeans = 0.115302302f, landBack = 0.0553681776f, landBraces = 0.126908347f, landRises = 0.101784401f;
+  f32 landLeans = 0.110854805f, landBack = 0.0707560405f, landBraces = 0.127445519f, landRises = 0.106172659f;
 };
 }  // namespace eq::horse

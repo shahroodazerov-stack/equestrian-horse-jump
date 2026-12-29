@@ -13,7 +13,8 @@ import type {Goes} from './ride-fall-horse'
 const TICK=1/120,V=(x=0,y=0,z=0)=>new Vector3(x,y,z),between=(a:Quaternion,b:Quaternion)=>a.clone().invert().multiply(b),{max,min,round}=Math
 // The ordinary seat in this picture. seat: the middle between his hips on the standing horse. pelvis, chest: how far each leans ahead, in radians.
 // much: how much of what comes back is shown. bits: where the reins begin, in the place of the horse. mane: how much each hand holds on there.
-export type Seat={home:Matrix4,spine:Matrix4,neck:Matrix4,seat:Vector3,pelvis:number,chest:number,much:number,bits:readonly Vector3[],mane:readonly number[],clock:number}
+// ready: he knows what is coming, as after a fence that he has ridden to. Then he opens a little before the ground and holds his trunk up with hips and back.
+export type Seat={home:Matrix4,spine:Matrix4,neck:Matrix4,seat:Vector3,pelvis:number,chest:number,much:number,bits:readonly Vector3[],mane:readonly number[],clock:number,ready?:boolean}
 const most={pelvis:.95,chest:1.20},hardest=30 // and metres a second in a second: three times his weight
 // pelvis and chest are where they are, the others how far off.
 export type Off={ahead:number,lift:number,across:number,pelvis:number,chest:number,tip:number,bend:number,nod:number}
@@ -75,7 +76,9 @@ export class Carried{
   he.want(Bend.back,between(pelvis,chest),.75);joint(Bend.neck,Part.chest,Part.head,.8)
   for(const j of [0,1]){joint(Bend.shoulder[j],Part.chest,Part.arm[j],.35);joint(Bend.elbow[j],Part.arm[j],Part.fore[j],.35);joint(Bend.wrist[j],Part.fore[j],Part.hand[j],1);joint(Bend.hip[j],Part.pelvis,Part.thigh[j],.6);joint(Bend.knee[j],Part.thigh[j],Part.shin[j],.7);joint(Bend.ankle[j],Part.shin[j],Part.foot[j],1)}
   // To keep upright he has his balance, and that is less than his weight can do with him.
-  he.help(0,pelvis,260);he.help(1,chest,110)
+  // Whoever has seen the ground coming has more: without it every landing threw his trunk to 66 degrees from upright. He gives by 15 degrees and comes up again.
+  const opened=(q:Quaternion)=>o.ready?q.clone().multiply(new Quaternion().setFromAxisAngle(V(0,0,1),.08)):q
+  he.help(0,opened(pelvis),o.ready?700:260);he.help(1,opened(chest),o.ready?330:110)
   for(let k=1;k<=n;k++){
    const u=(k-1)/n,w=k/n,v=(a:Vector3,c:Vector3)=>c.clone().sub(a).divideScalar(TICK).toArray(),none=V(),seat=V().lerpVectors(old!.at,at,u),grips:Grips[]=[{part:Part.pelvis,on:[0,0,0],to:seat.toArray(),goes:goes.toArray(),stiff:2.2e4,damp:1100,most:2600,lifts:.2}]
    for(const j of [0,1]){
