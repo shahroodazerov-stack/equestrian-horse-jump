@@ -13,7 +13,8 @@ import type {Work} from '../parts'
 import {paint} from '../surfaces'
 import {facing} from './bits'
 import type {Stage} from './stage'
-import {litWall} from './uplight'
+import {litWall,pools} from './uplight'
+import type {Lit} from './town-lamps'
 import {behind,taken,ville} from './ville'
 
 const {hypot,max,min,round,floor,PI,cos,sin,abs}=Math
@@ -218,4 +219,18 @@ export function palaceLit(s:Stage){
  const y=54,hue=[1,.60,.27] as const,up=(f:Face,u0:number,u1:number,h:number,share:number,every=4.4)=>litWall(s,{u0,u1,v0:0,v1:h/5,o:.5,every,hue,share:share*.35,point:(u,v,o)=>f.at(u,h-5*v,o)})
  for(const [x,z,yaw,w,h,share] of [[239,-137,-2.02,9,31,.55],[229.5,-119.5,-2.02,15,23,.8],[286,-61,-2.3,10,18,.7]] as const)up(new Face(new Body(),x,y,z,yaw),-w/2,w/2,h,share)
  up(new Face(new Body(),236,y,-84,-2.30),-13,13,7,.9);up(facing(new Body(),[214,-82],[262,-34],38,-1.6).f,0,67,17,.42,7)
+}
+// The bank under the wall at night. Between the flats and the ramparts it was one black shape; in fact a road runs below it and a path climbs through the
+// wood, both with the old yellow lamps, and the town lights its wall from the garden at the foot of it.
+const posts:readonly (readonly [number,number,number])[]=[[-101,.30,3.6],[-79,.44,3.8],[-60,.24,3.5],[-41,.40,3.9],[-19,.20,3.6],[2,.36,3.8],[21,.17,3.5],[43,.30,3.7]]
+const sodium=[1,.50,.16] as const
+export const bankLamps=():Lit[]=>[
+ ...posts.map(([x,t,h],i):Lit=>{const [X,y,z]=bank(x,t);return {at:[X,z+h+.9,y],dye:i===3||i===6?[1,.84,.62]:sodium,size:.72}}),
+ ...([[-84,8.2,-80.8],[-62.5,8.2,-73.8],[-50,8.4,-73.4],[-30,8.4,-74.6],[-12.4,8.4,-75.7],[4,8.2,-74.0]] as const).map((at):Lit=>({at:[at[0],at[1],at[2]],dye:sodium,size:.8}))]
+export const bankTrees=posts.map(([x,t,h],i)=>{const [X,y,z]=bank(x,t);return [X,z+h+.6,y,6.6+1.8*lot([i,1,661]),.8+.5*lot([i,2,661])] as const})
+export function bankLit(s:Stage){
+ const b=new Body()
+ for(const [x,z,W,h,lamps] of [[-31.6,-78.0,26,16.4,[[-18.4,6.2,5.4,.85],[1.6,6.2,5.8,1.0],[19.2,6.2,5.2,.75]]],[3.9,-77.0,9.5,13,[[.4,6.1,5.2,.9]]],[-74.6,-84.0,13,12.4,[[-9.4,6.1,5.2,.8],[11.6,6.1,5.4,.7]]]] as const){const f=new Face(b,x,2,z,.06);pools(s,{u0:-W,u1:W,v0:0,v1:h,hue:sodium,lamps:lamps.map(([u,v,r,a])=>[u,v,r,a*.17] as const),point:(u,v)=>f.at(u,v,.32)})}
+ for(let i=0;i<edge.length-1;i++){const [x0,z0]=edge[i],[x1,z1]=edge[i+1],l=hypot(x1-x0,z1-z0),n=max(1,round(l/12)),p=(u:number,v:number):[number,number,number]=>{const o=(v<47?1.5-(v-37)/10:.5*(55-v)/8)+.22;return [x0+(x1-x0)*u/l-(z1-z0)/l*o,v,z0+(z1-z0)*u/l+(x1-x0)/l*o]}
+  pools(s,{u0:0,u1:l,v0:crest((x0+x1)/2)-3,v1:54.8,hue:[1,.66,.34],lamps:Array.from({length:n},(_,j)=>[l*(j+.3+.4*lot([i,j,662]))/n,crest((x0+x1)/2)+1.2,6.4+2*lot([i,j,663]),lot([i,j,664])<.14?0:.075+.060*lot([i,j,665])] as const),point:p})}
 }

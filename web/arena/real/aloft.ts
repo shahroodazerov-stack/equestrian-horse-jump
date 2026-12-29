@@ -23,6 +23,8 @@ export type Flight={
  phase:number,
  // A town that is drawn at a part of its size and distance (shrunk, in skyline/real.ts) has what flies before it drawn in the same way.
  as?:number,
+ // A bird larger or smaller than the one that is drawn.
+ size?:number,
  paint?:number,
  // By day only, and only at night.
  day?:boolean}
@@ -77,13 +79,14 @@ const bodies:Record<Body,(s:Shape,paint:number,low:boolean)=>void>={
   s.lamp([2.4,-1.9,0],0xfff6e2,1,.4);s.lamp([-1.4,-.2,0],0xff3018,3,.35,.7);s.lamp([-8.8,.8,0],0xffffff,2,.3,.3)
  },
  // A turkey vulture: a hand under two metres from tip to tip, held in a shallow V that rocks, dark brown, and silver along the back of the wing.
- vulture(s,_,low){
-  s.hull([[-.34,.05,.03,0],[-.12,.10,.08,0],[.12,.09,.08,.01],[.24,.035,.035,.01],[.31,.02,.02,-.01]],low?5:7,0x231c17);s.dye(0x5a2a22);s.tri([.31,.01,.03],[.31,.01,-.03],[.38,-.02,0])
+ // With a colour of its own it is another bird on such wings: a griffon, a kite, a stork, pale to the half of the wing and dark behind.
+ vulture(s,paint,low){const own=paint!==0xdfe1e1
+  s.hull([[-.34,.05,.03,0],[-.12,.10,.08,0],[.12,.09,.08,.01],[.24,.035,.035,.01],[.31,.02,.02,-.01]],low?5:7,own?paint:0x231c17);s.dye(own?0xb9ad9c:0x5a2a22);s.tri([.31,.01,.03],[.31,.01,-.03],[.38,-.02,0])
   s.dye(0x2a221c);s.quad([-.30,0,-.05],[-.30,0,.05],[-.58,-.01,.12],[-.58,-.01,-.12])
-  s.both(e=>{const y=(z:number)=>.30*z;s.dye(0x261e18);s.quad([.17,y(.08),.08*e],[.0,y(.08),.08*e],[.03,y(.5),.5*e],[.20,y(.5),.5*e],3);s.quad([.20,y(.5),.5*e],[.03,y(.5),.5*e],[-.02,y(.92),.90*e],[.08,y(.95),.93*e],3)
-   s.dye(0x86807a);s.quad([.0,y(.08),.08*e],[-.20,y(.08),.08*e],[-.20,y(.5),.5*e],[.03,y(.5),.5*e],3);s.quad([.03,y(.5),.5*e],[-.20,y(.5),.5*e],[-.17,y(.78),.76*e],[.0,y(.8),.80*e],3)
+  s.both(e=>{const y=(z:number)=>.30*z;s.dye(own?paint:0x261e18);s.quad([.17,y(.08),.08*e],[.0,y(.08),.08*e],[.03,y(.5),.5*e],[.20,y(.5),.5*e],3);s.quad([.20,y(.5),.5*e],[.03,y(.5),.5*e],[-.02,y(.92),.90*e],[.08,y(.95),.93*e],3)
+   s.dye(own?0x1d1917:0x86807a);s.quad([.0,y(.08),.08*e],[-.20,y(.08),.08*e],[-.20,y(.5),.5*e],[.03,y(.5),.5*e],3);s.quad([.03,y(.5),.5*e],[-.20,y(.5),.5*e],[-.17,y(.78),.76*e],[.0,y(.8),.80*e],3)
    // Five fingers at the tip, with air between them.
-   s.dye(0x4a433d);for(let i=0;i<5;i++){const a=i*.10,x=-.15+.05*i;s.tri([x,y(.76),.74*e],[x+.045,y(.78),.77*e],[x-.05+a*.5,y(.98),(.93-.02*abs(i-3))*e],3)}})
+   s.dye(own?0x1d1917:0x4a433d);for(let i=0;i<5;i++){const a=i*.10,x=-.15+.05*i;s.tri([x,y(.76),.74*e],[x+.045,y(.78),.77*e],[x-.05+a*.5,y(.98),(.93-.02*abs(i-3))*e],3)}})
  },
  // A frigatebird: two metres and a quarter of wing on a body that weighs nothing, bent like a bow, and a tail like a pair of scissors.
  frigate(s,paint,low){
@@ -138,14 +141,37 @@ export const flights:Record<string,readonly Flight[]>={
   {is:'prop',from:[-2600,305,-1150],to:[2700,300,-1500],speed:49,every:139,phase:.44,paint:0x2b4a7d},{is:'prop',from:[1900,250,1500],to:[-2300,270,1000],speed:46,every:207,phase:.12,paint:0x9e2b25},{is:'heli',from:[-1900,210,-700],to:[1500,190,-1300],speed:55,every:283,phase:.74,paint:0x24282c},{is:'jet',from:[9400,1100,-6000],to:[-9000,3500,-8200],speed:142,every:331,phase:.33,paint:0x8c1f24}],
  miami:[
   ...([[60,58,-60,26],[88,74,-40,31],[74,66,120,28]] as const).map((round,i):Flight=>({is:'frigate',round:[...round],speed:i===1?-10:9.8,phase:(i*.381)%1,day:true,paint:i?0x15151a:0xe2ded6})),
-  {is:'jet',from:[-9600,1250,-3900],to:[8800,3100,-4700],speed:128,every:281,phase:.57,paint:0xa8242c},{is:'jet',from:[-9600,1400,3700],to:[9400,3400,5600],speed:131,every:397,phase:.20,paint:0x22417c},{is:'heli',from:[430,120,1900],to:[390,115,-1900],speed:43,every:193,phase:.28,paint:0xd7552a}]}
+  {is:'jet',from:[-9600,1250,-3900],to:[8800,3100,-4700],speed:128,every:281,phase:.57,paint:0xa8242c},{is:'jet',from:[-9600,1400,3700],to:[9400,3400,5600],speed:131,every:397,phase:.20,paint:0x22417c},{is:'heli',from:[430,120,1900],to:[390,115,-1900],speed:43,every:193,phase:.28,paint:0xd7552a}],
+ // The heliport of Monaco lies behind the Rock: whoever comes from Menton flies past the mouth of the harbour, every few minutes in summer.
+ monaco:[
+  {is:'heli',from:[-7200,235,1900],to:[260,95,-1250],speed:58,every:211,phase:.62,paint:0xb3262c},{is:'heli',from:[330,90,-1300],to:[-6900,260,2300],speed:55,every:293,phase:.30,paint:0x24324f},
+  {is:'jet',from:[-9800,2100,-5200],to:[9800,1250,-6100],speed:118,every:347,phase:.41,paint:0x2b5b9c},{is:'trail',from:[-6000,9800,14000],to:[15000,9800,-9000],speed:232,every:613,phase:.48,day:true}],
+ // Over the beach of Pampelonne: a plane that tows nothing but its own noise from one end of the bay to the other, and helicopters with guests.
+ ramatuelle:[
+  {is:'prop',from:[-3300,118,-560],to:[3400,112,-640],speed:41,every:263,phase:.55,paint:0xc7a12b},{is:'heli',from:[-5200,190,-2600],to:[1500,70,160],speed:56,every:337,phase:.77,paint:0x2a2d33},{is:'heli',from:[950,85,-100],to:[-5200,230,-2300],speed:54,every:419,phase:.20,paint:0xe6e3da},
+  {is:'trail',from:[-9000,10200,12500],to:[12000,10200,-8200],speed:236,every:547,phase:.52,day:true}],
+ // Small planes from the field of Tires, and what climbs out of Lisbon towards America.
+ cascais:[
+  {is:'prop',from:[-3900,290,2300],to:[2500,260,-1350],speed:47,every:241,phase:.35,paint:0x2c6b4a},{is:'jet',from:[-9800,2300,1700],to:[9800,4700,-3300],speed:142,every:181,phase:.44,paint:0x2f7a4d},{is:'jet',from:[-9400,2600,-4400],to:[9800,4900,-6200],speed:146,every:317,phase:.83,paint:0xa32a2f}],
+ // The way into Copenhagen goes over the point, and kites turn over the heath.
+ falsterbo:[
+  ...([[-96,46,-150,24],[118,62,-60,31]] as const).map((round,i):Flight=>({is:'vulture',round:[...round],size:.86,speed:i?-8.6:8.9,phase:.23+.41*i,day:true,paint:0x6b412a})),
+  {is:'jet',from:[-9600,1500,-4300],to:[9700,980,2600],speed:112,every:167,phase:.38,paint:0x31507f},{is:'jet',from:[-7000,1750,5200],to:[9800,1080,4400],speed:114,every:271,phase:.71,paint:0xb5312c},{is:'prop',from:[2700,240,-1900],to:[-2900,260,-900],speed:45,every:331,phase:.15,paint:0xd8a928},
+  {is:'trail',from:[14000,10400,-9000],to:[-9000,10400,8500],speed:235,every:463,phase:.60,day:true}],
+ // They come down along the coast to El Prat, one behind the other, and a helicopter looks at the cars on the Diagonal.
+ barcelona:[
+  {is:'jet',from:[-9800,1080,-4850],to:[8300,330,-4560],speed:92,every:139,phase:.42,paint:0xc9a227},{is:'jet',from:[-9800,1150,-5100],to:[8300,340,-4600],speed:90,every:223,phase:.86,paint:0xa52d2a},{is:'heli',from:[-2600,270,-1500],to:[2300,240,-700],speed:44,every:307,phase:.66,paint:0x1f2f57}],
+ // Griffons from the rocks behind Tarifa, high over the pines when the ground is warm, and storks from the villages lower down.
+ vejer:[
+  ...([[-150,118,-60,33],[-138,136,-84,29],[-171,127,-30,37],[96,104,-170,31],[-90,66,-190,22]] as const).map((round,i):Flight=>({is:'vulture',round:[...round],size:i===4?1.1:1.38,speed:i===3?-10.2:10.6+.3*i,phase:(i*.413)%1,day:true,paint:i===4?0xd9d4c8:0x4a382a})),
+  {is:'trail',from:[-12000,10600,-7000],to:[13000,10600,9000],speed:238,every:521,phase:.47,day:true},{is:'prop',from:[-2500,280,1700],to:[2700,270,1200],speed:46,every:389,phase:.24,paint:0x8d2f2a}]}
 
 export function aloft(s:Pick<Stage,'sc'|'root'|'low'|'night'|'evening'|'sun'>,place:string){
  const all=(flights[place]??[]).filter(f=>!(f.day&&s.night)&&!(s.low&&f.is==='trail'));if(!all.length)return()=>{}
  const parts=all.map(f=>{const q=new Shape();bodies[f.is](q,f.paint??0xdfe1e1,s.low);return q}),n=parts.reduce((a,q)=>a+q.p.length/3,0)
  const P=new Float32Array(3*n),N=new Float32Array(3*n),C=new Float32Array(3*n),K=new Float32Array(4*n),A=new Float32Array(4*n),B=new Float32Array(4*n),D=new Float32Array(3*n);let v=0
  all.forEach((f,i)=>{const q=parts[i],m=q.p.length/3,turn=f.round!==undefined,[x,y,z]=f.round??f.from!,to=f.to??[0,0,0],long=turn?2*PI*f.round![3]/f.speed:hypot(to[0]-x,to[1]-y,to[2]-z)/f.speed
-  P.set(q.p,3*v);N.set(q.n,3*v);C.set(q.c,3*v);K.set(q.k,4*v)
+  P.set(f.size?q.p.map(e=>e*f.size!):q.p,3*v);N.set(q.n,3*v);C.set(q.c,3*v);K.set(q.k,4*v)
   for(let j=v;j<v+m;j++){A.set([x,y,z,f.phase],4*j);B.set(turn?[f.round![3],0,0,long]:[to[0]-x,to[1]-y,to[2]-z,long],4*j);D.set([turn?0:max(long,f.every??long),f.as??1,.37*i],3*j)}v+=m})
  const g=new T.BufferGeometry();for(const [name,a,w] of [['position',P,3],['normal',N,3],['dye',C,3],['part',K,4],['from_',A,4],['way_',B,4],['more',D,3]] as const)g.setAttribute(name,new T.BufferAttribute(a,w))
  const b=borrowed({...s,murk:0}),{plate,azimuth,bias,gain,key,fill,air,night,sun,gild}=b.uniforms,time={value:0}

@@ -2,19 +2,20 @@
 // and the road under the boulevard. Measured in aerial pictures and in those the show took from the
 // air; docs/venues/monaco.md has the sizes. x runs from the water to the town, -z to the Rascasse.
 import {Color} from 'three'
+import {aloft} from './real/aloft'
 import {inside,type Corner} from '../../content/small'
 import type {Plant} from '../groves'
 import {barrier,facing,lorry} from './real/bits'
 import {boats,moor,type Berth} from './real/boats'
 import {clear,underway,type Course} from './real/underway'
-import {atFoot,avenue,bankWoods,carve,crown,palace,palaceLit,rim,town,viaduct} from './real/condamine'
+import {atFoot,avenue,bankLamps,bankLit,bankWoods,carve,crown,palace,palaceLit,rim,town,viaduct} from './real/condamine'
 import {clock,fill,sans,serif,sign,watchTower,word} from './real/craft'
 import {hallScreen} from './real/screen'
 import {garden} from './real/hedge'
 import {curtain,deck,dining,hall,handrail,lattice,pagoda,parasol,pickets,pvc,stairs} from './real/marquee'
 import {along,ribbon} from './real/ribbon'
 import {archTent,cane} from './real/arch-tent'
-import {litLine,litRoof,litWall} from './real/uplight'
+import {litLine,litRoof,litSign,litWall,uplit} from './real/uplight'
 import {onBoard,townLamps} from './real/town-lamps'
 import {ledHead} from './real/led-head'
 import {flags,lenses,scaffoldStand,screenFrame,tower,truss,type Lens} from './real/truss'
@@ -198,12 +199,12 @@ function house(k:Work,s:Stage){
  leaning(k,f,.6,L-.5,v1,41,low);leaning(k,f,.3,L,v2,43,low)
  // Brass lamps with candle bulbs hang from the masts.
  for(const u of [L*.27,L*.5,L*.74])for(const o of [-2.6,-6.6])candles(b,s,f.at(u,v2+3.0+(top(u,o)-v2-3.0)*.12,o),low)
- if(s.night)redRoof(s,f,L,d,top,L/4)
+ if(s.night||s.evening)redRoof(s,f,L,d,top,L/4)
  // White cloth over the stair, the carpet goes up it.
  const g=f.turned(0,0,-d/2,-PI/2);stairs(k,g.at(5.6,0,1.15),g.at(-1.4,v2,1.15),1.7,paint('canvas',carpet));for(const o of [.2,2.1])b.quad(pvc(),...slope(g,5.7,-1.5,v2,o));for(const o of [.2,2.1])b.quad(pvc(),...slope(g,5.7,-1.5,v2,o).reverse() as [P3,P3,P3,P3]);g.box(paint('canvas',carpet),-4.4,-1.4,v2-.15,v2,.2,2.1,'')
 }
 // After dark they turn lamps with a red gel up into the cloth. One sees it from the ring as a red ceiling, strongest over each lamp.
-const redRoof=(s:Stage,f:Face,L:number,d:number,top:(u:number,o:number)=>number,every:number)=>litRoof(s,{u0:0,u1:L,d,every,top,point:(u,v,o)=>f.at(u,v,o),hue:[1,.075,.085]})
+const redRoof=(s:Stage,f:Face,L:number,d:number,top:(u:number,o:number)=>number,every:number)=>litRoof(s,{u0:0,u1:L,d,every,top,point:(u,v,o)=>f.at(u,v,o),hue:[1,.075,.085],/* before it is dark the same lamps only tinge the cloth (0058) */share:s.night?1:.62})
 const slope=(g:Face,a:number,c:number,h:number,o:number):[P3,P3,P3,P3]=>[g.at(a,.02,o),g.at(a,1.05,o),g.at(c,h+1.0,o),g.at(c,.02,o)]
 function candles(b:Body,s:Stage,p:P3,low:boolean){
  const G=paint('zinc',0xb08a4a),n=low?3:6;b.pipe(G,[[p[0],p[1]+1.4,p[2]],[p[0],p[1]-.3,p[2]]],.015,3);b.turn(G,p[0],p[2],[[0,p[1]-.5],[.09,p[1]-.4],[.03,p[1]-.2],[.05,p[1]],[0,p[1]+.1]],6)
@@ -223,10 +224,10 @@ function pavilion(k:Work,s:Stage){
  deck(k,f,{u0:gate[1],u1:W,d,h:.35,skirt:0x25282c,sides:'f',legs:false,top:T});deck(k,f,{u0:0,u1:W+7.4,d:d-2,h:v2,legs:false,top:T})
  // Navy over the way in, grey cloth along the rest of the edge.
  // The edge of the upper floor: grey green cloth over the beams, pulled tight by hand and wrinkled, a stain where the rain runs off.
- {const C=paint('canvas',0xa6aca8),n=low?10:44,x0=gate[1]+.05,x1=W+7.4,q=(u:number,t:number)=>f.at(u,v2+.07-.86*t,.10+.05*sin(PI*t)+.018*sin(u*5.3+t*4));for(let i=0;i<n;i++){const u0=x0+(x1-x0)*i/n,u1=x0+(x1-x0)*(i+1)/n,m=.96+.03*lot([i,62,1])+.012*sin(i*.7);for(const [a,c,g] of [[0,.18,1.04],[.18,.80,1],[.80,1,.80]] as const)washed(b,[m*g,m*g*.995,m*g*.97],()=>b.leaf(C,q(u0,c),q(u1,c),q(u1,a),q(u0,a)))}}
+ {const C=paint('canvas',s.night?0x8b908f:0xa6aca8),n=low?10:44,x0=gate[1]+.05,x1=W+7.4,q=(u:number,t:number)=>f.at(u,v2+.07-.86*t,.10+.05*sin(PI*t)+.018*sin(u*5.3+t*4));for(let i=0;i<n;i++){const u0=x0+(x1-x0)*i/n,u1=x0+(x1-x0)*(i+1)/n,m=.96+.03*lot([i,62,1])+.012*sin(i*.7);for(const [a,c,g] of [[0,.18,1.04],[.18,.80,1],[.80,1,.80]] as const)washed(b,[m*g,m*g*.995,m*g*.97],()=>b.leaf(C,q(u0,c),q(u1,c),q(u1,a),q(u0,a)))}}
  for(let i=0;i<=6;i++){const u=gate[1]+.2+(W-gate[1]-.3)*i/6;for(const o of [-.25,-6,-12])f.box(B,u-.07,u+.07,.35,v2-.2,o-.07,o+.07,'bt')}
  for(let i=1;i<=3;i++)for(const o of [-.2,-7,-14])f.box(paint('zinc',0xa4a9aa),W+7.2*i/3-.05,W+7.2*i/3+.05,0,v2-.2,o-.05,o+.05,'bt')
- const tent=archTent(k,f,{w:W,d:13.6,v:v2,eave:3.0,point:6.8,at:.485,arch:[2.3,4.9],props:[.485,.705],walls:'lk',wall:s.night?0x4d4440:0x9a8f88,inner:s.night?0x9d928b:undefined})
+ const tent=archTent(k,f,{w:W,d:13.6,v:v2,eave:3.0,point:6.8,at:.485,arch:[2.3,4.9],props:[.485,.705],walls:'lk',wall:s.night?0x4d4440:0x9a8f88,/* under the masts the gable is (159, 160, 165) in 0059, a grey and no lamp; it was (205, 210, 246) */cloth:s.night?0xaaa79a:undefined,inner:s.night?0x746a63:undefined})
  // The second tent stands right behind it, higher and blue: from the ring one sees its point over the white gable.
  pagoda(k,f,{u:W*.37,o:-13.8,s:23.6,d:14,v:v2,h:2.9,rise:8.4,taut:.80,/* by night it has only the blue of the sky on it, and in 0059 it is a washed-out blue */cloth:s.night?0xf0e4b4:0x9aa2e6,wall:s.night?0x9a957e:0x6f7cc4,walls:'lr'})
  lattice(k,f,gate[1],W,.35,.02,1.0);pickets(k,f,0,W+7.4,v2,.05,1.0);pickets(k,f.turned(W+7.4,0,-(d-2)/2,PI/2),-(d-2)/2,(d-2)/2-2.4,v2,-.05,1.0)
@@ -237,7 +238,7 @@ function pavilion(k:Work,s:Stage){
   f.box(paint('canvas',0x8b7f72),W*.79,W-.5,v2,v2+2.5,-11.6,-11.4,'b');f.box(paint('timber',0x4b3627),W*.76,W-.6,v2,v2+1.12,-9.4,-8.9,'b')
   for(const [u,r] of [[W*.81,.36],[W*.87,.44],[W*.93,.36]] as const){const p=f.at(u,v2+2.15+.12*sin(u*9),-8.6);cane(k,p,r,1.0);if(s.night||s.evening)lamp(s.root,p[0],p[1]-.02,p[2],.11,.13,.11)}}
  // The cloth stays grey. Two strips of red diodes run up under it from the left wall to the point, and shine on what lies beside them.
- if(s.night){const strip=(u0:number,u1:number,o:number,share:number,wide:number)=>{const n=low?4:12,q=Array.from({length:n+1},(_,i)=>{const u=u0+(u1-u0)*i/n;return f.at(u,tent.top(u,o)-.13,o)});litLine(s,q,[0,0,1],[1,.035,.045],share,wide)};strip(.25,W*.45,-1.55,2.3,2.0);strip(.25,W*.40,-6.4,1.7,2.6);litRoof(s,{u0:0,u1:W*.34,fade:6.5,d:12.6,every:3.5,top:(u,o)=>tent.top(u,o)-.05,point:(u,v,o)=>f.at(u,v,o),hue:[1,.045,.055],share:.34});litRoof(s,{u0:W*.36,u1:W-.4,d:12.6,every:4.1,top:(u,o)=>tent.top(u,o)-.06,point:(u,v,o)=>f.at(u,v,o),hue:[1,.84,.72],share:.10});litWall(s,{u0:.2,u1:W*.56,v0:v2+.05,v1:v2+2.3,o:-13.45,every:2.6,hue:[1,.05,.06],share:.95,point:(u,v,o)=>f.at(u,v,o)});litWall(s,{u0:gate[1]+.2,u1:W-.2,v0:.4,v1:v2-.3,o:-10.25,every:3.3,hue:[1,.035,.05],share:.62,point:(u,v,o)=>f.at(u,v,o)})}
+ if(s.night){const strip=(u0:number,u1:number,o:number,share:number,wide:number)=>{const n=low?4:12,q=Array.from({length:n+1},(_,i)=>{const u=u0+(u1-u0)*i/n;return f.at(u,tent.top(u,o)-.13,o)});litLine(s,q,[0,0,1],[1,.035,.045],share,wide)};strip(.25,W*.45,-1.55,3.0,2.0);strip(.25,W*.40,-6.4,2.4,2.6);litRoof(s,{u0:0,u1:W*.34,fade:6.5,d:12.6,every:3.5,top:(u,o)=>tent.top(u,o)-.05,point:(u,v,o)=>f.at(u,v,o),hue:[1,.045,.055],share:.46});litRoof(s,{u0:W*.36,u1:W-.4,d:12.6,every:4.1,top:(u,o)=>tent.top(u,o)-.06,point:(u,v,o)=>f.at(u,v,o),hue:[1,.84,.72],share:.10});litWall(s,{u0:.2,u1:W*.56,v0:v2+.05,v1:v2+2.3,o:-13.45,every:2.6,hue:[1,.04,.05],share:1.5,point:(u,v,o)=>f.at(u,v,o)});litWall(s,{u0:gate[1]+.2,u1:W-.2,v0:.4,v1:v2-.3,o:-10.25,every:3.3,hue:[1,.03,.045],share:.95,point:(u,v,o)=>f.at(u,v,o)})}
  dining(k,f,{u0:gate[1]+.6,u1:W-.4,o0:-.7,o1:-9.5,v:.35,rows:4,w:1.7,gap:.7,full:1,seed:211,stand:.62,waiters:4});dining(k,f,{u0:.5,u1:W-.3,o0:-.30,o1:-1.7,v:v2,rows:1,w:1.55,gap:.95,full:1.0,seed:227,sides:'klr'});dining(k,f,{u0:.5,u1:W-.3,o0:-2.1,o1:-8.8,v:v2,rows:4,w:1.5,gap:.62,full:1.0,seed:223,stand:.16,waiters:5,sides:'fklr'});for(let i=0;i<(low?9:34);i++){const r=(j:number)=>lot([i,j,224]);k.person(...f.at(.8+(W-1.6)*r(1),v2,-8.6-2.6*r(2)),false,f.yaw+2.4*(r(3)-.5),'loge')}
  leaning(k,f,gate[1]+.5,W-.4,.35,47,low);leaning(k,f,.4,W+7,v2,49,low,2.6)
  // The mark of the house on the band under the point.
@@ -264,7 +265,7 @@ function draped(k:Work,f:Face,u0:number,u1:number,v:number,o:number,h:number){
 function patrons(k:Work,s:Stage,lens:Lens[],green:Green){
  const {b,low}=k,{f,L,yaw}=facing(b,[20.6,-9.6],[39.4,43.4],up),d=16.5,T=paint('canvas',0x84141d),n=11,base=.62,step=1.12 // three steps, a metre and more from one to the next: from the sand one sees the red front of each
  deck(k,f,{u0:.1,u1:L-.1,d:d-.3,h:base,legs:false,top:T,o:-.1})
- const roof=hall(k,f,{u0:0,u1:L,d,v:0,h:4.9,rise:2.4,bay:L/n,roof:'along',sides:'oowo',post:paint('steel',0xf0f0ec),hem:.42,gable:'w'});if(s.night)redRoof(s,f,L,d,roof,L/n)
+ const roof=hall(k,f,{u0:0,u1:L,d,v:0,h:4.9,rise:2.4,bay:L/n,roof:'along',sides:'oowo',post:paint('steel',0xf0f0ec),hem:.42,gable:'w'});if(s.night||s.evening)redRoof(s,f,L,d,roof,L/n)
  // Three steps, each with its red front.
  for(const [i,o] of [[1,-5.4],[2,-10.6]] as const){const h=base+step*i;f.box(T,.3,L-.3,base,h,-d+.3,o,'kb');draped(k,f,.4,L-.4,h-.12,o+.05,.96)}
  for(let i=0;i<3;i++){const g=[[.4,L*.243],[L*.255,L*.80],[L*.812,L-.4]][i];draped(k,f,g[0],g[1],.06,.02,1.40)}
@@ -300,7 +301,10 @@ function bend(k:Work,s:Stage){
  courses(b,T,f.at(-W-.7,h-.05,.9),f.at(W+.7,h-.05,.9),f.at(W-1,h+2.3,-6),f.at(-W+1,h+2.3,-6),low?.8:.27);courses(b,T,f.at(W+.7,h-.05,-12.7),f.at(-W-.7,h-.05,-12.7),f.at(-W+1,h+2.3,-6),f.at(W-1,h+2.3,-6),low?.8:.27);for(const e of [-1,1])b.tri(T[0],...(e>0?[f.at(W+.7,h-.05,.9),f.at(W+.7,h-.05,-12.7),f.at(W-1,h+2.3,-6)]:[f.at(-W-.7,h-.05,-12.7),f.at(-W-.7,h-.05,.9),f.at(-W+1,h+2.3,-6)]) as [P3,P3,P3])
  // Half of the roof is a flat one with a skylight and two plant rooms on it.
  f.box(S,-W+.6,-1.6,h+.2,h+1.75,-11.4,-1.2,'k');f.sheet(paint('zinc',0xd6d8d6),-W+.9,h+1.0,-1.9,h+1.5,-1.18);for(let i=0;i<4;i++)for(let j=0;j<3;j++)f.box(paint('glass',0x8fa6ad),-11.2+i*1.9,-9.5+i*1.9,h+1.75,h+1.86,-9.4+j*2.3,-7.4+j*2.3,'kb');f.box(paint('zinc',0xe6e6e2),-15.9,-13.4,h+1.75,h+3.1,-9.6,-3.2,'b')
- const face=k.print.face('restaurant',760,110,(c,w,h_)=>{c.fillStyle='#1d4e9e';c.fillRect(0,0,w,h_);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='600 66px "Barlow Condensed",sans-serif';c.letterSpacing='9px';c.fillText('RESTAURANT',w/2,h_*.54)});k.print.quad(f.at(-3.6,h+.15,1.0),f.at(3.6,h+.15,1.0),f.at(3.6,h+1.2,1.0),f.at(-3.6,h+1.2,1.0),face);f.box(dark(),-3.7,3.7,h+.05,h+1.3,.86,.98,'f')
+ const board=(c:CanvasRenderingContext2D,w:number,h_:number)=>{c.fillStyle='#1d4e9e';c.fillRect(0,0,w,h_);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='600 66px "Barlow Condensed",sans-serif';c.letterSpacing='9px';c.fillText('RESTAURANT',w/2,h_*.54)},plate=[f.at(-3.6,h+.15,1.0),f.at(3.6,h+.15,1.0),f.at(3.6,h+1.2,1.0),f.at(-3.6,h+1.2,1.0)] as const
+ if(s.night||s.evening)litSign(s,plate,760,110,board,s.night?1.15:.8);else k.print.quad(...plate,k.print.face('restaurant',760,110,board));f.box(dark(),-3.7,3.7,h+.05,h+1.3,.86,.98,'f')
+ // At night the pillars between the arches stand in amber light from the ground (0061), some of the lamps are out.
+ if(s.night)uplit(s,[1,2,4,5,7].map(i=>{const u=-W+2.2+(i-.5)*(2*W-4.4)/8;return {at:(e:number,v:number)=>f.at(u-.46+.92*e,.12+v,.05),h:3.5,share:.62+.34*lot([i,61,3])}}),[1,.29,.07])
  for(let i=0;i<6;i++)parasol(k,...f.at(-13+i*5.1,0,4.2),1.7,2.75,0xeceae4,i+80);dining(k,f,{u0:-15,u1:15,o0:5.6,o1:1.6,rows:2,w:1.2,gap:1.5,full:.6,seed:421,stand:.05,cloth:0xdedad0})
 }
 // The jury and the cameras, on a scaffold wrapped in navy.
@@ -315,9 +319,13 @@ const piers=[{x0:-57,x1:-50,z0:-34,z1:26,m:0},{x0:-57,x1:-53,z0:28,z1:41,m:1},{x
 function pontoons(k:Work){
  const {b,low}=k,C=concrete(),T=paint('timber',0x8d7a62),P=paint('zinc',0x8b9294),long=(a:Corner,c:Corner,w:number,m:typeof C)=>{const {f,L}=facing(b,a,c),n=max(1,round(L/6));for(let i=0;i<n;i++)f.box(m,L*i/n+.03,L*(i+1)/n-.03,-.95,-.42,-w/2,w/2,'b');for(let i=0;i<=n;i+=low?2:1)for(const e of [-1,1])b.pipe(P,[f.at(L*i/n,-2,e*(w/2+.12)),f.at(L*i/n,.55,e*(w/2+.12))],.11,low?5:7,.11,true);for(let i=0;i<n;i+=2){f.box(paint('steel',0xe9e9e4),L*(i+.4)/n-.12,L*(i+.4)/n+.12,-.42,.5,-.12,.12,'b')}}
  for(const {x0,x1,z0,z1,m} of piers)long([(x0+x1)/2,z0],[(x0+x1)/2,z1],x1-x0,m?T:C)
+ // The pier in the middle of the harbour stands on the ground: a wall of concrete with a pale cap, dark and green where the water works at it, a head across its end.
+ const foot=paint('concrete',0x55594c),cap=paint('concrete',0xc9c3b6),fixed=(a:Corner,c:Corner,w:number)=>{const {f,L}=facing(b,a,c);f.box(C,0,L,-2.6,-.10,-w/2,w/2,'b');f.box(cap,-.05,L+.05,-.10,.10,-w/2-.07,w/2+.07,'');for(const e of [-1,1])f.box(foot,.02,L-.02,-1.6,-.72-.05*e,e*w/2-.04,e*w/2+.04,'b');for(const u of [0,L])f.box(foot,u-.04,u+.04,-1.6,-.74,-w/2,w/2,'b')
+  for(let u=4,i=0;u<L-2;u+=low?16:8,i++)for(const e of [-1,1]){b.pipe(P,[f.at(u,.10,e*(w/2-.35)),f.at(u,.46,e*(w/2-.35))],.12,low?5:8,.15,true);if(!low)for(const v of [-.35,-.62])b.pipe(paint('fibre',0x24272a),[f.at(u+2.2-.34,v,e*(w/2+.12)),f.at(u+2.2+.34,v,e*(w/2+.12))],.16,7,.16,true);if((i+(e>0?1:0))%2)f.box(paint('steel',0xe4e5e0),u+3.0,u+3.26,.10,1.12,e*(w/2-.55)-.13,e*(w/2-.55)+.13,'b')}}
+ fixed([-121,-37.5],[-121,41],7.2);fixed([-146.5,46],[-99.5,46],12.6)
  long([-26,62],[-31,122],2.6,T);long([-35,122],[-46,184],6.5,C);long([-73,61],[-79,112],3,C);long([-79,113],[-86,190],8,C)
 }
-function fleet():Berth[]{
+export function fleet():Berth[]{
  const small=[0,1,2,0,1,2,4],mid=[2,3,4,3,6],o=(seed:number,kinds=small,size:readonly [number,number]=[.86,1.12])=>({kinds,seed,size})
  return [
   ...moor([-50,-33],[-50,25],1,o(3)),...moor([-57,-33],[-57,40],-1,o(5,[1,2,2,4,3])),...moor([-53,29],[-53,40],1,o(6)),
@@ -332,10 +340,10 @@ function fleet():Berth[]{
  ]
 }
 // What is on its way in the harbour: a tender that comes in between the piers, the ferry from quay to quay, and a boat that looks for its berth.
-const traffic=(low:boolean):Course[]=>([
- {kind:1,way:[[-420,44,5],[-330,24,4],[-236,9,3],[-196,16,2.4],[-168,37,1.8],[-138,46,1.7],[-100,54,1.6],[-62,53,1.2],[-38,53,.5],[-31,50,.35],[-37,47,.6],[-66,48,1.4],[-102,48,1.8],[-138,41,1.8],[-166,33,2],[-196,11,2.6],[-240,2,3.4],[-330,10,4.5],[-420,24,5]],at:.36},
+export const traffic=(low:boolean):Course[]=>([
+ {kind:1,way:[[-545,152,6],[-440,152,5],[-370,124,4],[-290,78,3.2],[-210,68,2.2],[-160,66,1.8],[-124,65,1.7],[-92,61,1.5],[-62,56,1.2],[-38,54,.5],[-31,51,.35],[-37,48,.6],[-66,49,1.4],[-92,55,1.7],[-124,58,1.8],[-160,58,2],[-210,57,2.4],[-290,66,3.4],[-370,112,4.2],[-440,140,5],[-545,138,6]],at:.36},
  {kind:'ferry',way:[[-262,-14,.06],[-265,8,1.2],[-263,60,2.6],[-257,240,2.6],[-251,318,.6],[-246,326,.06],[-241,318,.6],[-248,240,2.6],[-254,60,2.6],[-257,8,1.2]],at:.22},
- {kind:3,way:[[-190,335,1.6],[-155,255,1.5],[-176,186,1.7],[-245,140,2.4],[-330,122,3],[-430,150,4.5],[-440,240,4.5],[-310,335,2.6]],at:.18}
+ {kind:3,way:[[-190,335,1.6],[-155,255,1.5],[-176,186,1.7],[-245,140,2.4],[-330,130,2.6],[-376,176,2.4],[-380,250,2.4],[-310,328,2]],at:.18}
 ] as Course[]).slice(0,low?2:3)
 // ---------------------------------------------------------------- everything
 const marks=(s:Stage)=>{
@@ -378,11 +386,11 @@ function* whole(asked:Stage){
  const gate=yard(s,5,open);pavilion(gate.k,s);corner(gate.k,lens);gate.end();yield
  const high=yard(s,6,open);deckOver(high.k);patrons(high.k,s,lens,green);cornerStand(high.k);for(const [x,z,c,d] of [[24.4,-20.5,0x5f6b70,0x2c4a44],[27.6,-21.6,0x9aa2a5,0x9aa2a5],[31,-22.6,0xe4e5e2,0x27364f]] as const)lorry(high.k,x,up,z,-.30,c,d);high.end();green.end(s.root);yield
  const side=yard(s,9,open),G:Put[]=[];if(today(asked))atWork(side.k,s,G);side.end();gear(s,G);yield
- const far=yard(s,7);bend(far.k,s);pontoons(far.k);palace(far.k,s);viaduct(far.k);if(s.night)palaceLit(s);const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);yield
- const ways=traffic(s.low),afloat=clear(fleet(),ways,1.6);boats(s,afloat,sea,{far:80});underway(s,ways,sea);if(s.night)townLamps(s.root,onBoard(afloat,sea),1,sea);lenses(s,lens,{spill:.30});yield
- const b=yard(s,8),f=s.floor,a=along(f,1.5,60),c=along(f,-24.2,-8),e=along(f,-1.5,-17),g=along(f,26.8,60);ribbon(s,b.k.b,f,{panels:marks(s),mud:'#8f8a80',glow:s.night?.52:s.evening?.45:.30,runs:[{from:a,to:c,show:[0,1,2,1]},{from:c,to:e,show:[2,0,1],start:0},{from:e,to:g,show:[4,3,5,3]},{from:g+6.0,to:g+26,show:[0,1,2]}]});b.end()
- const by=passers(s,'monaco')
- return {step:(q:ArrayLike<number>)=>by(q[0]/120),screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:asked.night?1.35:1.12,dark:'#1a2747',colour:'#b3202c',title:'Grand Prix de Monaco',crest:()=>{}}),seldom:(t:number)=>{wind(t/60);calm(t/60+7.3)},things:today(asked)?[{x:-4.1,z:-15.4,r:1.1,h:2.7},{x:-9.4,z:-12.55,r:1.6,h:2},{x:-12.6,z:-11.2,r:.7,h:1.7}]:[]}
+ const far=yard(s,7);bend(far.k,s);pontoons(far.k);palace(far.k,s);viaduct(far.k);if(s.night){palaceLit(s);bankLit(s)}const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);yield
+ const ways=traffic(s.low),afloat=clear(fleet(),ways,1.6);boats(s,afloat,sea,{far:80});underway(s,ways,sea);if(s.night)townLamps(s.root,[...onBoard(afloat,sea),...bankLamps()],1,sea);lenses(s,lens,{spill:.30});yield
+ const b=yard(s,8),f=s.floor,a=along(f,1.5,60),c=along(f,-24.2,-8),e=along(f,-1.5,-17),g=along(f,26.8,60);ribbon(s,b.k.b,f,{panels:marks(s),mud:'#8f8a80',led:s.night,glow:s.night?.80:s.evening?.45:.30,runs:[{from:a,to:c,show:[0,1,2,1]},{from:c,to:e,show:[2,0,1],start:0},{from:e,to:g,show:[4,3,5,3]},{from:g+6.0,to:g+26,show:[0,1,2]}]});b.end()
+ const by=passers(s,'monaco'),air=aloft(s,'monaco')
+ return {step:(q:ArrayLike<number>)=>{by(q[0]/120);air(q[0])},screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:asked.night?1.35:1.12,dark:'#1a2747',colour:'#b3202c',title:'Grand Prix de Monaco',crest:()=>{}}),seldom:(t:number)=>{wind(t/60);calm(t/60+7.3)},things:today(asked)?[{x:-4.1,z:-15.4,r:1.1,h:2.7},{x:-9.4,z:-12.55,r:1.6,h:2},{x:-12.6,z:-11.2,r:.7,h:1.7}]:[]}
 }
 // Tall lamps of the port with two flat heads.
 function street(k:Work,s:Stage){const {b,low}=k,D=dark();for(const [x,z,a] of [[14.6,-12.2,.5],[21.8,3.2,.9],[29.6,24,1.2],[33.4,45.5,1.4],[-31.5,-20,0],[-16.5,26.8,2]] as const){b.pipe(D,[[x,0,z],[x,11.2,z]],.09,low?5:8,.06);b.turn(D,x,z,[[.2,0],[.2,.5],[.1,.6]],8);for(const e of [-1,1]){const X=x+e*1.15*sin(a),Z=z+e*1.15*cos(a);b.pipe(D,[[x,10.6,z],[X,11.15,Z]],.035,4);b.turn(D,X,Z,[[0,11.06],[.52,11.10],[.5,11.2],[.12,11.3],[0,11.32]],low?8:14);lamp(s.root,X,11.05,Z,.5,.02,.5)}}}
@@ -396,7 +404,7 @@ function atWork(k:Work,s:Stage,G:Put[]){
  clock(k,-4.1,-15.4,.12);watchTower(k,18.4,61.35,PI+.22,'GERVASI');palaceWall(k,-7.6,-17.4,.42)
  press(k,G,25.6,57.9,-2.5,3,4);steward(k,G,9.6,58.9,PI+.3,7);steward(k,G,-13.4,-14.2,.6,9)
  crewCorner(k,G,31.9,37.5,-1.9,6,{poles:[0xb01c26,0xf0efe8]});crewCorner(k,G,-2.6,47.5,PI/2+.2,14,{people:2,barrow:false})
- backstage(k,G,3.4,-25.3,.18,5);G.push({kind:'quad',x:8.4,z:-19.6,yaw:1.9},{kind:'barrow',x:6.1,z:-20.4,yaw:-.7},{kind:'golf',x:34.6,z:55.8,yaw:.25},{kind:'ambulance',x:14.2,z:-17.2,yaw:-2.55},{kind:'cone',x:11.6,z:-14.1,yaw:1},{kind:'cone',x:16.9,z:-14.6,yaw:2},{kind:'extinguisher',x:-.3,z:-18.9,yaw:.4},{kind:'broom',x:-24.9,z:-12.6,yaw:.8,lean:[-.16,0]},{kind:'can',x:33.1,z:41.2,yaw:2},{kind:'chair',x:23.2,z:58.6,yaw:-2.2},{kind:'chair',x:-14.2,z:-14.1,yaw:1.4})
+ backstage(k,G,3.4,-25.3,.18,5);G.push({kind:'quad',x:8.4,z:-19.6,yaw:1.9},{kind:'barrow',x:6.1,z:-20.4,yaw:-.7},{kind:'golf',x:34.6,z:55.8,yaw:.25},{kind:'ambulance',x:10.6,z:-22.4,yaw:-2.9},{kind:'cone',x:11.6,z:-14.1,yaw:1},{kind:'cone',x:12.3,z:-17.4,yaw:2},{kind:'extinguisher',x:-.3,z:-18.9,yaw:.4},{kind:'broom',x:-24.9,z:-12.6,yaw:.8,lean:[-.16,0]},{kind:'can',x:33.1,z:41.2,yaw:2},{kind:'chair',x:23.2,z:58.6,yaw:-2.2},{kind:'chair',x:-14.2,z:-14.1,yaw:1.4})
  tap(G,22.1,-6.2,-2.1);for(const [x,z,yaw] of [[-5.9,58.4,2.3],[24.9,-10.4,-2.2]] as const)speaker(k,G,x,z,yaw)
  cable(k,[at(-9.8,28,2.3),at(-6.5,37,2.6),at(-3,48,2.4),[-1.4,60.2]].map(p=>[p[0],p[1]] as const),{seed:4,y:.02});cable(k,[[28.9,21.3],[30.6,30],[33.2,44],[31.4,57.6]],{seed:6,y:.01});cable(k,[[29.2,22],[31.0,31],[33.6,45],[31.8,57.6]],{seed:9,y:.01,hue:0x24303d});ramp(k,32.4,49.5,.25,3)
 }

@@ -3,6 +3,7 @@
 // the air; docs/venues/saint-tropez.md has the sizes. -z runs to the beach, the road lies on the left (x -28),
 // the reeds on the right.
 import type {Corner} from '../../content/small'
+import {aloft} from './real/aloft'
 import {clock} from './real/craft'
 import {barrier,lorry} from './real/bits'
 import {garden} from './real/hedge'
@@ -16,7 +17,7 @@ import {cable,crane,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,t
 import {sails} from './real/sails'
 import {hallScreen} from './real/screen'
 import {scaffoldStand} from './real/truss'
-import {atHome,flat,slabs,under,yard,type Lid} from './real/yard'
+import {aside,atHome,flat,slabs,under,yard,type Lid} from './real/yard'
 import {today,type Stage} from './real/stage'
 import {lamp} from '../bulbs'
 import type {P3} from './body'
@@ -28,6 +29,7 @@ import type {Setting} from './places'
 import type {Plant} from '../groves'
 import {houseOf,letter} from './sponsors'
 import {paint} from './surfaces'
+import {panes} from './real/panes'
 import {passers} from './real/ways'
 
 const {sin,cos,PI,max,min,round,floor,abs,hypot}=Math
@@ -61,7 +63,9 @@ function stand(k:Work,s:Stage,part:number){
  const mid=(a:number,c:number)=>f.at((a+c)/2,0,0)
  if(box){const p=mid(-w/2,-w/2+box);scaffoldStand(k,{x:p[0],z:p[2],yaw:PI/2,w:box,rows:3,seat:shell,full:.96,seed:81,skirt:navy,first:.95,up:.34,back:.80})
   const g=new Face(b,...f.at(-w/2+box/2,0,-2.75),PI/2),W=box/2-.1;deck(k,g,{u0:-W,u1:W,d:4.4,h:2.15,top:paint('fibre',0x8b857a),skirt:navy,sides:'frkl'});g.box(blue(),-W,W,2.0,2.95,0,.07,'');for(const o of [0,-4.4])for(let i=0;i<=4;i++)g.box(white(),-W+2*W*i/4-.05,-W+2*W*i/4+.05,2.15,4.75,o-.05,o+.05,'bt')
-  front(k,g,-W,W,2.95,4.6,0,white());for(const e of [-1,1])front(k,g.turned(e*W,0,-2.2,e*PI/2),-2.2,2.2,2.2,4.6,0,white());curtain(k,g.turned(0,0,-4.4,PI),-W,W,2.2,4.7,.02,pvc(),1.25);g.box(paint('sheet',0xe9e9e4),-W-.1,W+.1,4.62,4.74,-4.5,.12,'')
+  front(k,g,-W,W,2.95,4.6,0,white(),low);for(const e of [-1,1])front(k,g.turned(e*W,0,-2.2,e*PI/2),-2.2,2.2,2.2,4.6,0,white(),low);
+  if(!low)panes(aside(s),[{f:g,a:-W,c:W,v0:3.0,v1:4.55,o:0},...[-1,1].map(e=>({f:g.turned(e*W,0,-2.2,e*PI/2),a:-2.2,c:2.2,v0:2.25,v1:4.55,o:0}))],{dim:.30})
+  curtain(k,g.turned(0,0,-4.4,PI),-W,W,2.2,4.7,.02,pvc(),1.25);g.box(paint('sheet',0xe9e9e4),-W-.1,W+.1,4.62,4.74,-4.5,.12,'')
   const face=k.print.face('name on the box',900,100,(c,W_,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,W_,h);letter(c,houseOf(s.site),W_,h,.5,.8)});k.print.quad(g.at(-W+.2,2.06,.08),g.at(W-.2,2.06,.08),g.at(W-.2,2.9,.08),g.at(-W+.2,2.9,.08),face)
   for(let i=0;i<9;i++)k.person(...g.at(-W+.6+(2*W-1.2)*lot([i,1,81]),2.15,-.6-3*lot([i,2,81])),false,PI/2+.6*(lot([i,3,81])-.5),'loge')}
  const a=-w/2+box+(box?.3:0),c=w/2,p=mid(a,c);scaffoldStand(k,{x:p[0],z:p[2],yaw:PI/2,w:c-a,rows:7,seat:shell,full:[.95,1,.9][part],seed:83+part,skirt:navy,first:.95,up:.34,back:.80,aisles:c-a>16?[-(c-a)*.24,(c-a)*.26]:[0]})
@@ -211,7 +215,7 @@ const marks=(s:Stage):Panel[]=>{
 // ---------------------------------------------------------------- the water
 // Motor yachts and sails at anchor in the bay from June on, tenders between them and the beach: some thirty on the photographs that the
 // show took from the air (0077, 0088, 0107), in loose groups, the large ones farther out.
-function bay():Berth[]{
+export function bay():Berth[]{
  const out:Berth[]=[],r=(i:number,j:number)=>lot([i,j,28])
  for(let i=0;i<34;i++){const far=430+980*r(i,1)**1.4,x=(-720+1440*(i+.5+.9*(r(i,2)-.5))/34)*(.7+.3*far/900);if(abs(x/far)<.13&&far>520)continue;out.push({x,z:-far-(x>0?.25*x:.10*x),yaw:-1.9+.5*(r(i,3)-.5),kind:far>820?[5,7,8,5,6,8,7,3][i%8]:[7,3,4,1,3,4,7,2][i%8],size:[.8,1.1,.7,1.25,.9,1.0,.65,.85][floor(r(i,4)*8)]})}
  // The big one of the final of 2024 lies alone in front of the others (0111).
@@ -221,7 +225,7 @@ function bay():Berth[]{
 }
 // Who is on the way there: the tender between the big one and the jetty of a beach club, a day boat along the shore at speed, two sloops on
 // their way home, and a yacht that leaves for the cape.
-const bound=(low:boolean):Course[]=>([
+export const bound=(low:boolean):Course[]=>([
  {kind:4,way:[[-520,-370,9],[-260,-412,10],[0,-452,10.5],[240,-512,10],[430,-610,9],[330,-700,8],[20,-640,9.5],[-300,-560,9.5],[-520,-470,9]],at:.12,hull:navy},
  {kind:'sail',way:[[-300,-610,2.9],[60,-655],[360,-690,2.7],[430,-745,2],[340,-790,2.7],[-20,-770],[-280,-715,2.9],[-350,-660,2]],at:.06},
  {kind:1,way:[[-42,-566,.25],[-62,-540,2.5],[-84,-470,5],[-86,-390,4.5],[-76,-352,.7],[-69,-345,.12],[-63,-352,.7],[-60,-400,4],[-56,-480,5],[-46,-548,2]],at:.30},
@@ -231,8 +235,8 @@ const bound=(low:boolean):Course[]=>([
 // The palms of the beach clubs, read off the photograph of the final (0111): a few fan palms on bare stems, hardly two of one height, and
 // between them low date palms whose oldest leaves have dried in the salt wind. x, z, height of the stem, size.
 const fans:readonly (readonly [number,number,number,number])[]=[[-31.8,-145,11.4,.74],[-28.4,-147,5.9,.72],[-6.9,-146,7.2,.80],[-3.1,-143,4.4,1.0],[10.7,-145,7.4,.88],[-44.5,-143,8.6,.8],[-49,-152,6.4,.9],[36.6,-152,9.4,.78],[47,-158,6.1,.95],[-61,-146,10.2,.76],[58,-171,8.4,.85]]
-const feathers:readonly (readonly [number,number,number,number])[]=[[-34.2,-143,3.6,.95],[-30.4,-141,1.1,.62],[-19.2,-142,1.5,.70],[-17.0,-142.5,.9,.60],[-7.8,-142,.8,.58],[1.7,-146,2.9,.78],[4.1,-144,3.0,.98],[23.8,-147,3.4,.90],[29.4,-151,4.6,.95],[-54,-141,4.2,1.0],[49.5,-146,3.8,.9]]
-const beach=():Palm[]=>[...fans.map(([x,z,h,size],i):Palm=>({kind:'washington',x,z,h,size,seed:i*7+3,lean:[.10*(lot([i,3,28])-.45),.06*(lot([i,4,28])-.5)],tint:[.52,.51,.50]})),...feathers.map(([x,z,h,size],i):Palm=>({kind:'date',x,z,h,size,seed:i*5+11,lean:[.2*(lot([i,5,28])-.5),.1],tint:i%3?[.74,.68,.54]:[1.05,.84,.60]}))]
+const feathers:readonly (readonly [number,number,number,number])[]=[[-36.0,-143,4.3,1.12],[-34.0,-141,2.4,.80],[-19.2,-142,2.6,.84],[-17.0,-142.5,1.9,.70],[-7.8,-142,2.0,.74],[1.7,-146,4.2,1.05],[5.0,-144,4.4,1.16],[19.4,-145,3.6,.92],[23.8,-147,3.4,.90],[29.4,-151,4.6,.95],[-54,-141,4.2,1.0],[49.5,-146,3.8,.9]]
+const beach=():Palm[]=>[...fans.map(([x,z,h,size],i):Palm=>({kind:'washington',x,z,h,size,seed:i*7+3,lean:[.10*(lot([i,3,28])-.45),.06*(lot([i,4,28])-.5)],tint:[.50,.47,.44],fine:.62})),...feathers.map(([x,z,h,size],i):Palm=>({kind:'date',x,z,h,size,seed:i*5+11,lean:[.2*(lot([i,5,28])-.5),.1],tint:i%3?[.74,.68,.54]:[1.05,.84,.60],fine:.5}))]
 // Who works here: a tripod and a large camera among the public on the white walk, the crane at the corner by the sea, photographers in
 // the two corners no track comes near, and the crew on their white chairs behind the last boards.
 function atWork(k:Work,s:Stage,G:Put[]){
@@ -257,13 +261,13 @@ function* whole(asked:Stage){
  const gate=yard(s,7,open);riders(gate.k,s);gate.end();yield
  const end=yard(s,8,open);const at=screen(end.k,s);terraces(end.k,s,green);end.end();green.end(s.root);yield
  const far=yard(s,9);behind(far.k);warm(far.k);const work=yard(s,12,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);const ride=schooling(far.k,{x0:-25.6,x1:16.6,z0:79.2,z1:108,y:.02,sand:0xcbbd9f,edge:'pole',paint:0x6b4a31,poles:[[0x20407a,0xf0efe8],[0x1b1d20,0xf0efe8]],gate:-13,seed:7});far.end();herd(s.root,ride);yield
- cars(s,[...lane([-3.6,-68],[-3.6,-133],1,.8),...lane([4.6,-68],[4.6,-133],2),...lane([9.8,-68],[9.8,-133],3,.92),...lane([21.2,-68],[21.2,-133],4),...lane([26.4,-72],[26.4,-133],5,.74),...lane([31.6,-60],[31.6,-133],6,.6)],.02)
+ cars(s,[...lane([-3.6,-68],[-3.6,-133],1,.8),...lane([4.6,-68],[4.6,-133],2),...lane([9.8,-68],[9.8,-133],3,.92),...lane([21.2,-68],[21.2,-133],4),...lane([26.4,-72],[26.4,-133],5,.74),...lane([31.6,-60],[31.6,-133],6,.6)],.02,100)
  {const ways=bound(s.low);boats(s,clear(bay(),ways,5),sea,{far:80});underway(s,ways,sea)}yield
  const b=yard(s,10),f=s.floor,p=(x:number,z:number)=>along(f,x,z),x=f.half+1,n=-f.north-1
  ribbon(s,b.k.b,f,{panels:marks(s),mud:'#a8906e',glow:s.night?.70:s.evening?.45:.30,runs:[
   {from:p(-x,60)+.6,to:p(-x,n),show:[2,3,2,2]},{from:p(-x,n),to:p(-3.4,n),show:[4,5,6]},{from:p(6.4,n),to:p(x,n),show:[4,6]},{from:p(x,n),to:p(x,60),show:[0,1,0,1,6]},{from:p(x,60),to:p(way[1]+.4,60),show:[0,1]}]});b.end()
- const by=passers(s,'ramatuelle')
- return {step:(q:ArrayLike<number>)=>{wind(q[0]);by(q[0]/120)},screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:1.12,dark:'#1a2747',colour:'#c3294f',title:'Grand Prix de Saint-Tropez',crest:()=>{}}),things:today(asked)?[{x:14.0,z:-13.2,r:1.2,h:1.7},{x:13.2,z:55.6,r:.9,h:1.7},{x:-12.5,z:-14.3,r:1.5,h:2.6}]:[]}
+ const by=passers(s,'ramatuelle'),air=aloft(s,'ramatuelle')
+ return {step:(q:ArrayLike<number>)=>{wind(q[0]);by(q[0]/120);air(q[0])},screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:1.12,dark:'#1a2747',colour:'#c3294f',title:'Grand Prix de Saint-Tropez',crest:()=>{}}),things:today(asked)?[{x:14.0,z:-13.2,r:1.2,h:1.7},{x:13.2,z:55.6,r:.9,h:1.7},{x:-12.9,z:-14.2,r:1.0,h:2.6},{x:-11.4,z:-14.1,r:1.0,h:2.6}]:[]}
 }
 // ---------------------------------------------------------------- what grows
 // Fan palms on slim stems at the clubs on both sides of the road, reeds on the wet field, oleander along the car park. The ring was
@@ -274,11 +278,11 @@ function growth():Plant[]{
  // Between the car park and the beach the dune is grown over: mastic, tamarisk, wild olive and cane, higher than a man and closed from the
  // ground up, so that one sees nothing of the clubs but their roofs.
  const kinds=['olive2','bush0','bamboo0','macro1','olive3','olive0','bush0','bamboo0'],belt=(x:number,z:number,i:number,k=1)=>{const n=kinds[floor(r(i,57)*8)],cane=n==='bamboo0',dark=n==='macro1',h=(dark?3.0+1.4*r(i,54):cane?4.4+1.8*r(i,54):3.6+2.4*r(i,54))*k;out.push({kind:'scrub',name:n,x,y:dark?-.3:n[0]==='o'?-.9:-.2,z,w:h*(dark?1.5:cane?.95:1.35+.5*r(i,55)),h,yaw:i*1.3,tint:(cane?.74:n==='bush0'?.50:.62)+.26*r(i,56)})}
- for(let i=0;i<120;i++){const x=-34+76*r(i,51);belt(x,-141.5-20*r(i,52)**1.3,i,.56+.42*Math.exp(-(((x-13)/6)**2))+.10*sin(x*.7))}for(let i=0;i<90;i++)belt(3+66*r(i,61),-160-22*r(i,62),i+130,.62);for(let i=0;i<70;i++)belt(-100+66*r(i,71),-150-26*r(i,72),i+250,.78)
+ for(let i=0;i<120;i++){const x=-34+76*r(i,51);belt(x,-141.5-20*r(i,52)**1.3,i,.82+.34*Math.exp(-(((x-13)/6)**2))+.12*sin(x*.7))}for(let i=0;i<90;i++)belt(3+66*r(i,61),-160-22*r(i,62),i+130,.62);for(let i=0;i<70;i++)belt(-100+66*r(i,71),-150-26*r(i,72),i+250,.92)
  // Cane and rushes fill the wet field behind the long tent. They stand in thick clumps with worn gaps between them.
  for(let i=0;i<46;i++){const cx=42+62*r(i,41)**1.2,cz=-86+112*r(i,42),wide=4+9*r(i,43),n=floor(9+wide*2.1);for(let j=0;j<n;j++){const a=6.3*lot([i,j,51]),d=wide*lot([i,j,52])**.5,x=cx+d*cos(a)*1.3,z=cz+d*.8*sin(a),h=(2.6+1.5*lot([i,j,53]))*(1-.25*d/wide);if(x<39.4||z>29)continue;out.push({kind:'scrub',name:'bamboo0',x,y:0,z,w:h*(.8+.4*lot([i,j,54])),h,yaw:a*3,tint:.62+.4*lot([i,j,55])})}}
  for(let i=0;i<46;i++){const z=-138+100*i/46;out.push({kind:'scrub',name:i%3?'bush0':'olive2',x:35.6+.8*r(i,21),y:-.3,z,w:2.1,h:2.2+1.2*r(i,22),yaw:i,tint:.8+.3*r(i,23)})}
- for(let i=0;i<44;i++){const h=3.1+1.3*r(i,31);out.push({kind:'scrub',name:['bush0','macro1','olive3','bush0'][i%4],x:2+39*i/44,y:-.3,z:-138.4-1.2*r(i,32),w:h*(i%4===1?.9:1.05),h,yaw:i*1.7,tint:.75+.3*r(i,33)})}
+ for(let i=0;i<44;i++){const h=3.7+1.7*r(i,31);out.push({kind:'scrub',name:['bush0','macro1','olive3','bamboo0'][i%4],x:2+39*i/44,y:-.3,z:-138.4-1.2*r(i,32),w:h*(i%4===1?.9:1.05),h,yaw:i*1.7,tint:.75+.3*r(i,33)})}
  // One closed wood on the side of the stand and round the ring where they warm up (0077, 0088, 0107): a stem every seven or eight
  // metres, crowns that touch, none in line with the next, and single bays where a car stands.
  const pine=(x:number,z:number,i:number)=>{const h=6.6+6.4*r(i,61)**1.6;/* A few old ones stand well above the rest, and beside them one sees through (0089, 0032). */out.push({kind:'pine',x,y:0,z,w:h*(.88+.42*r(i,62)),h,yaw:i*2.3,tint:.62+.46*r(i,63)})}

@@ -82,6 +82,8 @@ function leafage(low:boolean){
     // Needles are the finest thing on the sheet: a few metres away they would close to scales, so they are taken from sharper pictures.
     float needles_=step(vMapUv.x,.5)*step(.3,vMapUv.y)*step(vMapUv.y,.4);
     vec4 c=texture2D(map,vMapUv,-1.4*needles_);
+    // Between the leaves of the rose and the geranium the scan kept pale buds and stalks. With the sun behind them they shone like little lamps.
+    if(vMapUv.x>.25&&vMapUv.x<.5&&vMapUv.y>.95)c.rgb=mix(c.rgb,vec3(.075,.150,.040),smoothstep(.15,.27,dot(c.rgb,vec3(.2126,.7152,.0722))));
     vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y))-1.4*needles_);
     // Twigs lie in the lower part, and under them, half as large, the way each leaf looks.
     bool twig=vMapUv.y<.6&&vMapUv.y>.2;
@@ -99,6 +101,8 @@ function leafage(low:boolean){
     float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),petal=vLeaf.z*mix(1.-smoothstep(.22,.42,(hi-lo)/max(hi,.02)),1.,clamp((level-1.8)/2.6,0.,1.));
     // A white head is light down into its gaps, for each petal lights the next. A red one drinks that light, and between its florets it is nearly black.
     float dyed=max(vColor.r,max(vColor.g,vColor.b));dyed=clamp(1.-dot(vColor.rgb,vec3(.2126,.7152,.0722))/max(dyed,.02),0.,1.);dyed*=dyed;
+    // The folds of a white rose are grey, not black: its petals light each other.
+    if(vMapUv.x>.125&&vMapUv.x<.25&&vMapUv.y>.75&&vMapUv.y<.80)hi=mix(hi,.24+.76*hi,1.-dyed);
     c.rgb=mix(c.rgb*(twig?1.45:1.3)*mix(vColor.rgb,vec3(1.),vLeaf.z),vColor.rgb*pow(hi,mix(.74,2.3,dyed))*mix(1.,1.30,dyed),petal);
     // No leaf beside a fence is as green as the sheet is. In photographs of Hamburg and Hickstead a laurel, a thuja and a fir have
     // 80 to 94 parts of red to a hundred of green, ours had 60 to 70, and shone out of the lawn. What is olive already stays so.

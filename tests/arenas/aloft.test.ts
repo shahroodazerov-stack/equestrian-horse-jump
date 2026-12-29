@@ -24,6 +24,6 @@ for(const [place,all] of Object.entries(flights)){
   step(1200);assert.equal(o.material.uniforms.time.value,10);assert(!o.castShadow)
  }
 }
-assert.deepEqual(Object.keys(flights).sort(),['mexico','miami','newyork','rio','wellington'])
+assert.deepEqual(Object.keys(flights).sort(),['barcelona','cascais','falsterbo','mexico','miami','monaco','newyork','ramatuelle','rio','vejer','wellington'])
 assert.doesNotThrow(()=>aloft({sc:new T.Scene(),root:new T.Group(),low:false,night:false,evening:false,sun:new T.Vector3(0,1,0)} as never,'nowhere')(5))
-console.log(`aloft ok: ${Object.values(flights).flat().length} flights over five places, ${most} triangles at most, one draw each.`)
+console.log(`aloft ok: ${Object.values(flights).flat().length} flights over ${Object.keys(flights).length} places, ${most} triangles at most, one draw each.`)
