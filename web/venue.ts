@@ -181,8 +181,9 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  }
  function selectSockets(camera:T.PerspectiveCamera,height:number){
   const focal=.5*height*camera.projectionMatrix.elements[5]
-  // In the country the sky and the far hills stand round the lens, not round the horse: seen from far off, their ring would cut through the park.
-  if(c.land)sky.position.set(camera.position.x,0,camera.position.z)
+  // The sky and the far hills stand round the lens, not round the horse: from a camera at the rail they slid past behind the ring as he
+  // cantered by, and in the country their ring would cut through the park.
+  sky.position.set(camera.position.x,0,camera.position.z)
   // The country hides the fences far from the horse. A lens that stands somewhere else needs those round it all the same:
   // the flags of the whole course are one piece, and would hang there without poles.
   for(const o of obs){const d=camera.position.distanceTo(o.local.position);if(c.mode===2&&d<235)o.local.visible=true;o.range?.(d,focal)}

@@ -17,7 +17,7 @@ const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-
 // Hexagonal, white timber, a grey hipped roof with a cap, rails crossed below and a board cut in curves under the eave.
 function pavilion(s:Stage,q:Signs,x:number,z:number,yaw:number,seed:number){
  const {low}=s,b=new Body(),root=group(s.root,x,0,z);root.rotation.y=yaw;root.name='Pavilion'
- const white=paint('steel',0xe9e7df),tile=paint('sheet',seed?0x70756f:0x6a706e),dark=paint('render',0x2a2c2b),R=2.12,E=2.85,y0=.3,eave=2.62,top=4.02,p=(i:number,r:number,y:number):P3=>[r*sin(i*PI/3+PI/6),y,r*cos(i*PI/3+PI/6)]
+ const white=paint('steel',0xe9e7df),tile=paint('slate',seed?0x8b8271:0x857c6b),dark=paint('render',0x2a2c2b),R=2.12,E=2.85,y0=.3,eave=2.62,top=4.02,p=(i:number,r:number,y:number):P3=>[r*sin(i*PI/3+PI/6),y,r*cos(i*PI/3+PI/6)]
  const mix=(a:P3,c:P3,t:number):P3=>[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t,a[2]+(c[2]-a[2])*t]
  for(let i=0;i<6;i++){
   const A=p(i,R,0),C=p(i+1,R,0),up=(o:P3,y:number):P3=>[o[0],y,o[2]]
@@ -27,9 +27,8 @@ function pavilion(s:Stage,q:Signs,x:number,z:number,yaw:number,seed:number){
   else for(let k=0;k<2;k++)b.bar(white,mix(up(A,.1+k*.0),up(C,.1),.12),mix(up(A,.1),up(C,.1),.88),.5-k*.2,.12+k*.1)
   // Slats under the eave and a curved bracket at each post.
   b.bar(white,up(A,eave-.38),up(C,eave-.38),.05,.06,false);b.bar(white,up(A,eave-.03),up(C,eave-.03),.09,.12,false);if(!low){for(let k=1;k<13;k++)b.bar(white,mix(up(A,eave-.36),up(C,eave-.36),k/13),mix(up(A,eave-.06),up(C,eave-.06),k/13),.03,.022,false);for(const [m,n] of [[A,C],[C,A]] as const){let o=up(m,eave-.9);for(let k=1;k<=4;k++){const t=k/4,e=mix(up(m,eave-.9),up(n,eave-.9),.2*t*t);const w:P3=[e[0],eave-.9+.5*sin(t*PI/2),e[2]];b.bar(white,o,w,.05,.05,false);o=w}}}
-  // Sheet from the eave to the cap, its ribs running down, and the lining under it.
-  const a=p(i,E,eave+.02),c=p(i+1,E,eave+.02),d=p(i,.34,top),e=p(i+1,.34,top),k=.9+.16*hash(i,seed);b.hue=[k,k,k];b.quad(tile,a,c,e,d,[0,1,0]);b.hue=undefined;b.quad(white,c,a,up(A,eave+.12),up(C,eave+.12));b.quad(white,mix(a,[a[0],a[1]-.14,a[2]],1),mix(c,[c[0],c[1]-.14,c[2]],1),c,a);b.bar(paint('sheet',0x7f8582),a,d,.09,.06,false)
-  if(!low)for(let j=1;j<13;j++)b.bar(tile,mix(a,c,j/13),mix(d,e,j/13),.028,.05,false)
+  // Weathered shingles from the eave to the cap, a grey brown in every photograph, and the lining under them.
+  const a=p(i,E,eave+.02),c=p(i+1,E,eave+.02),d=p(i,.34,top),e=p(i+1,.34,top),k=.9+.16*hash(i,seed);b.hue=[k,k,k];b.quad(tile,a,c,e,d,[0,1,0]);b.hue=undefined;b.quad(white,c,a,up(A,eave+.12),up(C,eave+.12));b.quad(white,mix(a,[a[0],a[1]-.14,a[2]],1),mix(c,[c[0],c[1]-.14,c[2]],1),c,a);b.bar(paint('timber',0x7d7464),a,d,.09,.06,false)
  }
  b.turn(tile,0,0,[[.44,top-.03],[.42,top+.16],[.1,top+.42],[0,top+.5]],low?6:10)
  // Two navy cloths between posts, a table, the radio, a cool box, cups. One chair stands empty.
@@ -50,9 +49,9 @@ function spots(s:Stage){
 }
 // ---------------------------------------------------------------- poles
 const lamps:readonly (readonly [number,number,number])[]=[[72.2,-41,-1],[72.3,-14,-1],[72.4,10.5,-1],[72,36,-1],[-79.4,-46,1],[-79.6,-8,1],[-79.4,30,1],[-34,-101,1],[31,-100,1]]
-function flags(b:Body,low:boolean){
+function flags(s:Stage,b:Body,low:boolean){
  // Navy cloth that the west wind holds half open. Two are the same as the state gave out, the third is newer.
- for(const [i,[x,z]] of ([[71.8,-37],[72.1,-3.4],[72,15.5],[72.2,27.6]] as const).entries()){const y=roadAt(x),h=8.6,pole=paint('zinc',0xd9dcdc);b.pipe(pole,[[x,y,z],[x,y+h,z]],.055,low?4:7,.035);b.turn(pole,x,z,[[.07,y+h],[.07,y+h+.1],[0,y+h+.14]],6);const m=paint('canvas',i===2?0xc23b2e:[0x22306b,0x2a3c80,0,0x1f2b5c][i]),n=low?2:7,at=(u:number,v:number):P3=>{const a=.9+.25*sin(i*3+u*2.4),l=1.75*u;return [x+l*sin(a)*.72,y+h-.12-1.02*v-.55*u*u-.12*sin(u*5+i),z+l*cos(a)*.9+.12*sin(u*8+i)]};for(let k=0;k<n;k++)b.leaf(m,at(k/n,1),at((k+1)/n,1),at((k+1)/n,0),at(k/n,0))}
+ for(const [i,[x,z]] of ([[71.8,-37],[72.1,-3.4],[72,15.5],[72.2,27.6]] as const).entries()){const y=roadAt(x),h=8.6,pole=paint('zinc',0xd9dcdc);b.pipe(pole,[[x,y,z],[x,y+h,z]],.055,low?4:7,.035);b.turn(pole,x,z,[[.07,y+h],[.07,y+h+.1],[0,y+h+.14]],6);const c='#'+(i===2?0xb03428:[0x22306b,0x2a3c80,0,0x1f2b5c][i]).toString(16).padStart(6,'0');s.flown.push({at:[x+.04,y+h-.12,z],w:1.75,h:1.02,team:'cloth '+c,dir:.85+.2*(hash(i,3)-.5),force:.46+.14*hash(i,5),art:g=>{g.fillStyle=c;g.fillRect(0,0,60,40)}})}
 }
 // ---------------------------------------------------------------- the road on the left
 const lot=[{make:'coach',z:12.2,yaw:PI/2,paint:0xe9e9e4,band:0x7c8a92},{make:'trailer',z:2.4,yaw:PI/2+.06,paint:0xdfe0dc,band:0x9a4a38},{make:'van',z:-9.2,yaw:PI/2-.05,paint:0xe7e8e6,band:0xe7e8e6},{make:'gooseneck',z:-34.6,yaw:-PI/2+.03,paint:0xe5e6e2,band:0x4c6f8c},{make:'continental',z:-48.6,yaw:PI/2-.03,paint:0xe2e4e3,band:0x30424f},{make:'trailer',z:-58.4,yaw:PI/2,paint:0x3a4248,band:0x9aa3a6}] as const
@@ -83,7 +82,7 @@ function tents(b:Body,low:boolean){
 }
 export function yard(s:Stage,q:Signs){
  const {low}=s,b=new Body(),root=group(s.root);root.name='Grounds';const at=spots(s);for(const [i,p] of at.entries())pavilion(s,q,p.x,p.z,p.yaw,i)
- flags(b,low);road(s,b,low);tents(b,low);const screen=board(b)
+ flags(s,b,low);road(s,b,low);tents(b,low);const screen=board(b)
  // Street lamps, each with one arm; for a class under lights every second one carries two floods as well.
  const lit=s.night||s.evening;for(const [x,z,e] of lamps){const y=roadAt(x),g=paint('zinc',0x8f979a),h=14.6;b.pipe(g,[[x,y,z],[x,y+h*.5,z],[x,y+h,z]],.13,low?5:8,.07);b.pipe(g,[[x,y+h,z],[x+e*.5,y+h+.35,z],[x+e*1.7,y+h+.45,z]],.045,low?3:5);b.slab(paint('fibre',0xc5cbcc),x+e*2,y+h+.44,z,.8,.12,.3,'')}
  b.into(root);settle(root,{cell:70})

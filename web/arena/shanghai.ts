@@ -6,19 +6,26 @@ import {glazing} from '../glazing'
 import {atWork} from './real/crew'
 import {group} from '../mesh'
 import type {Setting} from './places'
+import {lamps,posts,strolls,traffic,type Fleet,type Road} from './real/passing'
 import type {Built,Stage} from './real/stage'
 import {foldedSeats,type Place} from './real/tiers'
 import {Boards,pictures} from './shanghai-boards'
-import {bank,face,lounge,middle,rows,seats,tables,terrace,tread,walk,wing} from './shanghai-bowl'
+import {bank,face,lounge,middle,rows,seats,tables,terrace,top,tread,walk,wing} from './shanghai-bowl'
 import {corners} from './shanghai-corners'
 import {roof} from './shanghai-roof'
 import {onSand} from './shanghai-sand'
-import {built,plan} from '../skyline/shanghai'
+import {built,plan,warned} from '../skyline/shanghai'
 
 const {PI,sin,floor}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
 // Fuller in the middle and low down; one block is always late back from the bar.
 const full=(seed:number,late:number)=>(x:number,j:number)=>.95-.008*j+(hash(floor(x/7.7),seed)-.5)*.22-(Math.abs(x-late)<4.5?.34:0)
+// Tongyao Road, one way on each side of the green, and Jiming Road, from the map.
+const fleet:Fleet=[['Sedan',30,[0x15181c,0xe9eaea,0x1d6e6a,0xc9a23a,0x8f9698]],['SUV',28,[0xe9eaea,0x1b1e22,0x5a6268,0x1f3a63]],['minivan',12,[0x17191c,0xe6e6e2]],['Hatchback',14,[0xe9eaea,0x9fc4c0,0xb8a9c8]],['Lorry',6,[0xe6e6e0]],['Bus',10,[0xd9dcd8,0xd9dcd8]]]
+const streets:readonly Road[]=[
+ {way:[[-208,102],[-190,69],[-182,53],[-157,15],[-29,-154],[-17,-173],[40,-255],[122,-363]],lanes:[{off:-1.6,n:4,speed:11},{off:1.6,n:4,speed:10}],stops:[{at:300,red:30,every:75}]},
+ {way:[[117,-381],[108,-368],[-41,-163],[-194,36],[-209,54],[-244,122]],lanes:[{off:-1.6,n:4,speed:11},{off:1.6,n:4,speed:10}],stops:[{at:262,red:30,every:75}]},
+ {way:[[355,123],[-29,-154],[-63,-180],[-107,-212],[-183,-267]],lanes:[{off:1.7,n:4,speed:10},{off:-1.7,back:true,n:4,speed:10}],stops:[{at:462,red:40,every:75,from:38}]}]
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const q=new Boards(s.night||s.evening),list:Place[]=[],{root,sc,low,night}=s,panes=group(root),rooms=group(root)
  // The long side on the left: four ways out with a stair before each, and a last block that turns into the ring (photo 531).
@@ -48,7 +55,13 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  foldedSeats(root,list,low);const sand=onSand(s,q);q.print.into(root,'Boards and cloths');pictures(q,root);if(night||s.evening)q.glow.into(root)
  // The boards glow: by day one hardly sees it, at night they are as bright as the sand.
  {const m=q.lit.into(root,'Lit boards')?.material;if(m){m.emissive.setHex(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=night?.62:s.evening?.34:.05}}
- return {screens,things:[...sand,...atWork(s)]}
+ // Along the walk behind the last row they come and go with their drinks all evening, and behind the tables of the guests.
+ const deck=(yaw:number,x:number,z:number,x0:number,x1:number,y:number,out:number)=>{const c=Math.cos(yaw),n=sin(yaw);return {way:[x0,x1].map(u=>[x+c*u+n*out,z-n*u+c*out] as const),y}},g=terrace.foot+terrace.rows*terrace.rise
+ strolls(sc,[{...deck(PI/2,-31.1,middle,-31,26,top.y,top.z-.5),n:8,wide:.3},{...deck(0,0,middle-45,-19,20,top.y,top.z-.5),n:5,wide:.3},{...deck(PI,0,middle+45,-19,-5,top.y,top.z-.5),n:3,wide:.3},{...deck(-PI/2,30,middle,-32,32,g,-.34-terrace.rows*terrace.tread-.55),n:7,wide:.5}],{low,seed:32})
+ const go=traffic(sc,streets,{low,ground:()=>.06,lit:night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:33})
+ // White lamps along the three roads, and the red ones on every tower of more than sixty metres.
+ const street=posts(sc,[{way:streets[0].way,every:33,off:4.6},{way:streets[1].way,every:33,off:4.6,from:9},{way:streets[2].way,every:35,off:5,high:9}],{low,ground:()=>.06}).map(l=>({...l,tint:[1,.90,.74] as const})),glow=night||s.evening?lamps(sc,[...street,...warned],night?1:.4):undefined
+ return {screens,things:[...sand,...atWork(s)],step:q=>{go(q[0]/120);glow?.(q[0]/120)}}
 }
 export const shanghai:Setting={fair:null,whole,land:{city:plan,town:b=>{const n=b.p.length/2;let x=0,z=0;for(let i=0;i<n;i++){x+=b.p[2*i]/n;z+=b.p[2*i+1]/n}// Right of the grey block the sky is empty but for one far office (605): whatever is tall there stands lower or not at all.
  if(b.h>40&&z<-250&&x>0&&x<-.8*z)return undefined;return built.some(([a,c,r])=>Math.hypot(x-a,z-c)<r)?undefined:b}}}

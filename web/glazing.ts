@@ -13,15 +13,17 @@ import {standees} from './crowd'
 // lift: the mirror looks so much higher into the sky, where the photographed one has hills that do not stand here.
 // lamps: the colour of the light inside after dark, where it is not that of an ordinary room.
 export type Pane={lamps?:readonly [number,number,number],line?:number,through?:number,far?:readonly [number,number,number],lift?:number,
- // After dark: how light the rooms are, 1 the usual house with people in it. Offices beside a floodlit ring are black to the lens.
- late?:number}
-function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:boolean,clear:boolean,dusk=false,coat=0,{line,through=1,far,lift=0,lamps,late=1}:Pane={}){
+ // From dusk on: how light the rooms are, 1 the usual house with people in it. Offices beside a floodlit ring are black to the lens.
+ late?:number,
+ // Over the skyline of trees stand houses, some of them high, as in the panes round a ring in a city.
+ town?:boolean}
+function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:boolean,clear:boolean,dusk=false,coat=0,{line,through=1,far,lift=0,lamps,late=1,town}:Pane={}){
  const open=!!sky?.plate&&!indoor,day=open&&!night,people=standees()
  const m=new T.ShaderMaterial({name:'Glass',transparent:clear,depthWrite:!clear,
   defines:{...(open?{SKY:''}:{}),...(indoor?{HALL:''}:{}),...(clear?{CLEAR:''}:{}),...(people?{PEOPLE:''}:{})},
   uniforms:{people:{value:people??null},plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:0},
    sun:sky?.sun??{value:V(0,1,0)},disc:sky?.disc??{value:0},tint:sky?.tint??{value:V(1,1,1)},
-   outside:{value:day?1.5:(indoor?.55:.25)*late},inside:{value:day?dusk?2.1:.24:(indoor?.75:.62)*late},lamp:{value:day?dusk?4:1.1:2.6},warm:{value:night&&lamps?V(...lamps):dusk?V(1,.72,.42):V(1,.93,.82)},
+   outside:{value:day?1.5:(indoor?.55:.25)*late},inside:{value:day?dusk?2.1*late:.24:(indoor?.75:.62)*late},lamp:{value:day?dusk?4*late:1.1:2.6},warm:{value:night&&lamps?V(...lamps):dusk?V(1,.72,.42):V(1,.93,.82)},
    coat:{value:night?0:coat},around:{value:day?far?V(...far):coat?V(.17,.205,.215):V(.075,.085,.055):V(.03,.03,.035)}},
   vertexShader:`attribute vec4 at;attribute float kind;varying vec4 pane;varying float seed;varying vec3 along,out_,place;
    void main(){pane=at;seed=kind;out_=normal;along=normalize(cross(vec3(0.,1.,0.),normal));vec4 w=modelMatrix*vec4(position,1.);place=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
@@ -100,14 +102,16 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
     vec3 bow=
     #ifdef CLEAR
     // A pane that one looks through is a new one and hangs straight.
-    .3*
+    ${town?'.05*':'.3*'}
     #endif
     (along*(h1(k+21.)-.5)*.030+vec3(0.,(h1(k+22.)-.5)*.026,0.)+along*.006*sin(pane.y*2.7+k)+vec3(0.,.006*sin(pane.x*2.1+k*1.7),0.));
     vec3 r=reflect(eye,normalize(n+bow));
     float f=.115+coat+(.885-coat)*pow(1.-front,5.);
     // Below the skyline stand the far side of the ring and the ground.
-    float line=${line===undefined?'(coat>.0?.042:.085)':line.toFixed(4)}+(coat>.0?.006:.03)*sin(atan(r.z,r.x)*7.)+.012*sin(atan(r.z,r.x)*31.);
-    vec3 mirror=mix(around*(r.y>0.?${far?'.95+.10':'.62+.25'}*sin(atan(r.z,r.x)*83.)*sin(r.y*160.):${far?'1.':'1.55'}),heavens(normalize(r+vec3(0.,${(1e-4+lift).toFixed(4)},0.))),smoothstep(line-.012,line+.012,r.y));
+    float line=${line===undefined?'(coat>.0?.042:.085)':line.toFixed(4)}+(coat>.0?.006:.03)*sin(atan(r.z,r.x)*7.)+.012*sin(atan(r.z,r.x)*31.)${town?'*.5':''};${town?`
+    line-=.022*sin(atan(r.z,r.x)*7.);{float a_=atan(r.z,r.x)*57.3,i_=floor(a_/1.7),j_=floor(a_/.62);line+=.020*h1(i_+3.)*step(.45,h1(i_))+.010*h1(j_+8.);line+=.034*step(.90,h1(floor(a_/2.1)+17.));}`:''}
+    ${town?'// A front that leans towards the ring, behind a deep roof, throws back less of the sky than a pane that stands free.\n    f=.075+.925*pow(1.-front,5.);':''}
+    vec3 mirror=mix(around*(r.y>0.?${far?'.95+.10':'.62+.25'}*sin(atan(r.z,r.x)*83.)*sin(r.y*160.):${far?'1.':'1.55'}),${town?'min(vec3(.62,.80,.98),heavens(normalize(vec3(r.x*.5-.2,r.y*1.2+.06,r.z))))':`heavens(normalize(r+vec3(0.,${(1e-4+lift).toFixed(4)},0.)))`},smoothstep(line-.012,line+.012,r.y));
     #ifdef CLEAR
     ${through<1?`// What the pane keeps, and a trace of green from its edge. The rest is what stands behind it.
     {float keep=1.-${through.toFixed(3)}*(1.-f);gl_FragColor=vec4((mirror*f+around*.10*vec3(.80,1.,.98))/keep,keep);}`:'gl_FragColor=vec4(mirror,clamp(f+.05,0.,1.));'}

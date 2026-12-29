@@ -24,7 +24,7 @@ const firms:readonly (readonly [string,Draw])[]=[
 // What the season has left on a panel of w by h dots.
 function season(c:C,w:number,h:number,seed:number,dark:boolean){
  const r=(i:number)=>hash(i,seed)
- for(let i=1;i<w/h*1.41;i++){const x=i*h/1.41;c.fillStyle=dark?'rgba(255,255,255,.055)':'rgba(0,0,0,.10)';c.fillRect(x,0,1.4,h);c.fillStyle=dark?'rgba(0,0,0,.5)':'rgba(255,255,255,.6)';c.fillRect(x+1.4,0,1,h);for(const v of [.12,.5,.88]){c.fillStyle=dark?'rgba(190,190,185,.35)':'rgba(70,65,60,.4)';c.fillRect(x-4,h*v,1.6,1.6);c.fillRect(x+6,h*v,1.6,1.6)}}
+ const sheets=h<200?6:5;for(let i=0;i<sheets;i++)for(let j=0;j<5;j++)for(const v of j%4?[.06,.94]:[.06,.36,.65,.94]){const x=w*(i+.018+.241*j)/sheets;c.fillStyle=dark?'rgba(190,190,185,.35)':'rgba(70,65,60,.42)';c.fillRect(x+r(i*9+j),h*v,1.7,1.7);c.fillStyle=dark?'rgba(120,96,64,.16)':'rgba(120,84,50,.13)';if(r(i*5+j+50)>.5)c.fillRect(x+r(i*9+j),h*v+1.7,1.5,h*.05*r(i+j*3))}
  // Scuffs: chalky on black, grey on white, most of them where hooves and boots reach.
  for(let i=0;i<150;i++){const x=w*r(i),y=h*(1-.62*r(i+300)**1.7),l=h*(.05+.38*r(i+600)**3),a=(r(i+900)-.5)*1.5;c.strokeStyle=dark?`rgba(206,198,182,${.05+.17*r(i+77)})`:`rgba(92,82,70,${.05+.16*r(i+77)})`;c.lineWidth=.6+1.6*r(i+41)**2;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+l*.5*cos(a),y+l*.5*sin(a)-2,x+l*cos(a),y+l*sin(a));c.stroke()}
  // Sand thrown up from below, and rain that ran through the dust from the head.
@@ -43,6 +43,8 @@ const faces:Record<string,[number,number,Draw]>={
  lounge:[180,128,(c,w,h)=>{c.fillStyle='#16171a';c.fillRect(0,0,w,h);type(c,'MEMBERS',w/2,h*.36,h*.24,'#ece7da',.1);type(c,'TERRACE',w/2,h*.66,h*.24,'#ece7da',.1)}],
  staff:[96,64,(c,w,h)=>{c.fillStyle='#eceae3';c.fillRect(0,0,w,h);c.fillStyle='#20242a';c.fillRect(0,0,w,h*.34);type(c,'RIDERS ONLY',w/2,h*.18,h*.24,'#eceae3',.03);for(let i=0;i<3;i++){c.fillStyle='#5b5e60';c.fillRect(9,h*(.46+.15*i),w-18-(i*19)%25,3)}}],
  wave:[1000,300,(c,w,h)=>{c.fillStyle='#e6dfd0';c.fillRect(0,0,w,h);c.fillStyle='#191a1c';c.beginPath();c.moveTo(w*.30,h);c.bezierCurveTo(w*.33,h*.35,w*.44,h*.12,w*.60,h*.10);c.bezierCurveTo(w*.72,h*.10,w*.80,h*.42,w*.83,h);c.fill();c.strokeStyle='#e6dfd0';c.lineWidth=5;for(let i=0;i<5;i++){c.beginPath();c.moveTo(w*(.42+.055*i),h);c.bezierCurveTo(w*(.43+.05*i),h*(.62-.05*i),w*(.50+.035*i),h*.30,w*(.60+.012*i),h*.24);c.stroke()}c.strokeStyle='#191a1c';c.lineWidth=4;for(let i=0;i<4;i++){c.beginPath();c.moveTo(w*(.02+.045*i),h);c.bezierCurveTo(w*(.06+.045*i),h*.5,w*(.14+.04*i),h*.32,w*(.27+.02*i),h*(.2-.04*i));c.stroke()}}]}
+// The same picture for the cloth of a flag, which is painted on 60 by 40.
+export const pictureOf=(k:string)=>(c:CanvasRenderingContext2D)=>{const [w,h,draw]=faces[k];c.save();c.scale(60/w,40/h);draw(c,w,h);c.restore()}
 export class Signs{
  readonly print=new Print(2048,1792)
  face(k:string){const [w,h,draw]=faces[k];return this.print.face(k,w,h,draw)}

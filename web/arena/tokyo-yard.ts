@@ -1,6 +1,7 @@
 // What lies between the ring of Baji Koen and its houses: the white rail on its kerb, lanes of asphalt, the brown track for the
 // vets, two low stands, the raised walks with their cloth, tents of shade for the grooms.
 import {group} from '../mesh'
+import {flag} from '../flags'
 import {lamp} from '../bulbs'
 import {Body,along,type P3} from './body'
 import {span,type Cloth} from './tokyo-boards'
@@ -62,11 +63,11 @@ export function lanes(s:Stage,cloth:Cloth){
  up([[44,far],[44,-59.8],[62,-57],[62,-43.2],[54.6,-43.2],[54.6,-49.6]],[1,2,5],3)
  up([[-38,far],[-53.8,-49.6],[-53.8,-44.3],[-64,-44.3],[-88,-58],[-60,-73],[-38,-60]],[0,1,3],1)
  up([[54.8,59.2],[59.8,59.2],[60.4,76.5],[43,76.5],[40,71.5],[54.8,71.5]],[0,1,4,5],2)
- b.quad(paint('timber',0x857768),[-46,5.2,77],[45,5.2,77],[45,5.2,75],[-46,5.2,75],[1,0,0])
+ b.quad(paint('timber',0x857768),[-42,5.2,77],[42,5.2,77],[42,5.2,75],[-42,5.2,75],[1,0,0])
  // Steps from the walk before the west stand down to the lane, on grey sheets.
  const w=(X:number,Y:number,Z:number):P3=>[-41.5-X,Y,Z];b.quad(paint('sheet',0x7d8288),w(7.6,0,58),w(18,0,58),w(18,5.1,58),w(7.6,5.1,58));b.quad(paint('sheet',0x7d8288),w(18,0,49.1),w(7.6,0,49.1),w(7.6,.1,49.1),w(18,.1,49.1));b.slab(paint('timber',0x625c57),-55.2,5.14,53.6,5,.12,9,'')
  // ---- white parasols before the west stand, tables, whoever waits there for a horse
- for(let i=0;i<8;i++){const X=-45.9-.5*hash(i,3),Z=28+i*2.75+.3*hash(i,5),c=paint('canvas',0xf3f1ea);b.pipe(alu(),[[X,0,Z],[X,2.7,Z]],.025,low?3:6);for(let k=0;k<4;k++){const a=PI/4+k*PI/2,e=a+PI/2,r=1.7;b.tri(c,[X+r*cos(a),2.32,Z-r*sin(a)],[X+r*cos(e),2.32,Z-r*sin(e)],[X,2.78,Z]);b.tri(paint('canvas',0xb9b6ae),[X+r*cos(e),2.32,Z-r*sin(e)],[X+r*cos(a),2.32,Z-r*sin(a)],[X,2.74,Z]);if(!low){const A:P3=[X+r*cos(a),2.32,Z-r*sin(a)],E:P3=[X+r*cos(e),2.32,Z-r*sin(e)];b.quad(c,[A[0],2.16,A[2]],[E[0],2.16,E[2]],E,A)}}
+ if(!s.evening)for(let i=0;i<8;i++){const X=-45.9-.5*hash(i,3),Z=28+i*2.75+.3*hash(i,5),c=paint('canvas',0xf3f1ea);b.pipe(alu(),[[X,0,Z],[X,2.7,Z]],.025,low?3:6);for(let k=0;k<4;k++){const a=PI/4+k*PI/2,e=a+PI/2,r=1.7;b.tri(c,[X+r*cos(a),2.32,Z-r*sin(a)],[X+r*cos(e),2.32,Z-r*sin(e)],[X,2.78,Z]);b.tri(paint('canvas',0xb9b6ae),[X+r*cos(e),2.32,Z-r*sin(e)],[X+r*cos(a),2.32,Z-r*sin(a)],[X,2.74,Z]);if(!low){const A:P3=[X+r*cos(a),2.32,Z-r*sin(a)],E:P3=[X+r*cos(e),2.32,Z-r*sin(e)];b.quad(c,[A[0],2.16,A[2]],[E[0],2.16,E[2]],E,A)}}
   b.slab(paint('fibre',0xe5e5e0),X,.74,Z,.75,.035,.75);b.pipe(alu(),[[X-.05,0,Z+.05],[X-.05,.74,Z+.05]],.03,4)
   for(const e of [-1,1])if(hash(i,e)<.7){b.slab(paint('fibre',0xdedfdc),X+.1*e,.44,Z+e*.72,.42,.04,.42);b.slab(paint('fibre',0xdedfdc),X+.1*e,.68,Z+e*.92,.42,.42,.03);if(!low)for(const [u,v] of [[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]])b.pipe(alu(),[[X+.1*e+u,0,Z+e*.72+v],[X+.1*e+u*.8,.44,Z+e*.72+v*.8]],.012,3)}}
  // The purple pen beside the gate, where the grooms stand.
@@ -96,6 +97,12 @@ export function end(s:Stage,cloth:Cloth,far:boolean){
   b.slab(paint('canvas',0xdfe0dc),x1+3.9,1.75,z-.5,5.8,1.75,.05,'');strip(t,cloth,'low',x1+.7,x1+7,0,.86,z-.35,2)
   slats(t,[-34.2,5.2,-10],[-41,5.2,-10],1.24)
  }else{strip(t,cloth,'low',x1-.6,x1+8,0,4.2,z-.6,0,x1-.6-1,1.5);
+  // The teams have hung their flags over the rail behind the last row, each where its people sat, tied at the corners and once or twice between.
+  const Y=tier.y+7*tier.rise+1.12,Z=tier.z-8*tier.tread-.06;b.bar(black(),[x0,Y+.03,Z-.05],[x1,Y+.03,Z-.05],.05,.05);for(let x=x0;x<=x1;x+=2.9)b.bar(black(),[x,Y-1.1,Z-.05],[x,Y,Z-.05],.045,.045)
+  for(const [team,x,w,h] of [['SUI',-9.6,1.5,1.4],['SUI',-7.3,1.15,1.05],['SUI',-6.1,1.15,1.05],['AUT',-.6,1.5,1],['BRA',4.6,2.8,1.35],['POR',7.1,1.5,1.1],['JPN',9.9,1.5,1],['GER',-20.4,1.5,1],['BEL',19.3,1.5,.98],['SWE',22.4,2.4,1.5]] as const){
+   const f=cloth.print.face('hung '+team,180,120,(c,W,H)=>{c.save();c.scale(W/60,H/40);flag(c,team);c.restore()}),n=low?2:8,k=hash(x,w),at=(u:number,v:number):P3=>{const g=Math.abs(sin(u*PI*(w>2?3:2)));return t.world([x+(u-.5)*w*(1-.03*v),Y-.03-v*h*(1-.03*k)-.05*g*(1-v)-.05*v*sin(u*4+k*6),Z+.06+.05*g*(1-v)+.07*v*sin(u*8+k*9)])}
+   for(let i=0;i<n;i++)for(let j=0;j<(low?1:3);j++){const m=low?1:3,u=i/n,e=(i+1)/n,F=[f[0],f[1]+(f[3]-f[1])*(1-(j+1)/m),f[2],f[1]+(f[3]-f[1])*(1-j/m)];cloth.print.quad(at(u,(j+1)/m),at(e,(j+1)/m),at(e,j/m),at(u,j/m),F,[u,e])}
+  }
   // Loudspeakers for the riders, each on a post of its own behind the front rail.
   for(const x of [x0+2.6,-12.4,x1-3.4]){b.pipe(alu(),[[x,tier.y,tier.z+.28],[x,tier.y+1.5,tier.z+.28]],.024,low?3:6);b.slab(black(),x,tier.y+1.66,tier.z+.3,.3,.46,.26)}}
  t.end();return t.seats

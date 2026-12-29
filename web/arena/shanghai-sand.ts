@@ -31,7 +31,7 @@ export function bedding(c:Course){
  if(clock)for(let k=0;k<8;k++){const a=k*PI/4+.3,r=.98+.05*sin(k*5);out.push([k%2?'low':'filler',clock.x+r*cos(a),clock.z+r*sin(a),.80+.12*sin(k*3)] as const)}
  // The boxes on the rails of the guests' side: height and which way they lie.
  // Violet ones and white ones by turns.
- boxes(rim_(!!c.night||c.circuit?.hour==='evening')).forEach(([x,z,y,yaw],i)=>{if(i*7%10<8)out.push(['mass',x,z,.66,undefined,y+.10,yaw,i%2] as const)})
+ boxes(rim_(!!c.night||c.circuit?.hour==='evening')).forEach(([x,z,y,yaw],i)=>{out.push(['mass',x,z,.86+.14*sin(i*2.7),undefined,y+.10,yaw,(i>>1)%2] as const)})
  // Green in tubs beside the steps of the terraces.
  for(const [x,j] of [[.76,3],[.72,4],[-13.2,2],[-1.56,5],[17.75,4],[-17.7,5]] as const)out.push(['shrub',30.34+1.7*j+.75,middle+x,1.25+.2*sin(j*3.1),undefined,1.42+.93*j] as const)
  return out
