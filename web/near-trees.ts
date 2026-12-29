@@ -92,7 +92,7 @@ const skin=new T.Vector2()
 const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('vec3'))=>`
  uniform vec4 canopy;uniform vec2 gaps;${leaf?'':'uniform float bole;'}flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm,own_;float deep_=1.;vec3 sheen_=vec3(0.);
  void RE_Near(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
-  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);${leaf?'':'pass*=bole;'}${leaf?'pass*=pow(2.*pass+1e-4,gaps.x-1.);\n  #ifdef DENSE\n  pass=mix(pass,.36,.10);\n  #endif\n  #ifdef BRUSHES\n  // The needles of a stone pine stand on end and let the light run on from one brush to the next.\n  pass=pow(pass,.42)*.58;\n  #endif':''}
+  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);${leaf?'':'pass*=bole;'}${leaf?'pass*=pow(2.*pass+1e-4,gaps.x-1.);\n  #ifdef DENSE\n  pass=mix(pass,.36,.10);\n  #endif\n  #ifdef BRUSHES\n  // The needles of a stone pine stand on end and let the light run on from one brush to the next.\n  pass=mix(pow(pass,.42)*.58,.30,.45);\n  #endif':''}
   ${leaf?stem?`// Leaf by leaf: each turns its own way, shades the ones behind it, and shines a little.
   vec3 face=canopy.x*vec3(${petal?'.26+.80*max(c,0.)':'.12+1.16*max(0.,c*.82+.18)'})+canopy.z*max(-c,0.)*${petal?through:`vec3(1.05,1.08,.42)*${through}`};face*=mix(${petal?'.58':'.26'},1.08,deep_);sheen_+=directLight.color*pass*deep_*(${petal?'.004':'.016'}*pow(max(0.,dot(geometryNormal,normalize(l+geometryViewDir))),18.));`:`vec3 face=canopy.x*vec3(.20+.80*max(c,0.))+canopy.z*max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.42,1.,deep_);`:'vec3 face=vec3(max(0.,.12+.88*c));'}
   #ifdef DENSE
@@ -195,7 +195,7 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    .replace('#include <aomap_fragment>',(through.startsWith('vec3')?glow:shade)+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
   if(brushes)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',brushed('0.'))
  }
- mat.customProgramCacheKey=()=>'near leaves5 '+through+(stem??'')+(m.info.rows??2)+silver+brushes;return mat
+ mat.customProgramCacheKey=()=>'near leaves6 '+through+(stem??'')+(m.info.rows??2)+silver+brushes;return mat
 }
 
 export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,metres:number,top:number,reach:T.IUniform<number>,through:string}

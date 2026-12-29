@@ -27,7 +27,7 @@ function muddy(){
   s.fragmentShader=`varying vec3 at3;uniform float lapping;float wh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1.,0.)),f.x),mix(wh(i+vec2(0.,1.)),wh(i+1.),f.x),f.y);}\n`+s.fragmentShader.replace('#include <opaque_fragment>',`{
    vec2 q=at3.xz,d_=vec2(.31,-.42)*lapping;vec2 e=vec2(wn(q*1.6+d_)-.5+.6*(wn(q*4.3-d_*1.7)-.5),wn(q*1.6+31.-d_*.8)-.5+.6*(wn(q*4.3+57.+d_*1.4)-.5));
    vec3 v=normalize(at3-cameraPosition),n=normalize(vec3(e.x*.020,1.,e.y*.030)),r=reflect(v,n);float up_=max(r.y,.004),f=.02+.98*pow(1.-clamp(-dot(v,n),0.,1.),5.);
-   vec3 lit=outgoingLight/max(diffuseColor.rgb,vec3(1e-3)),sky=vec3(.34,.37,.36);
+   vec3 lit=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(1e-3)),sky=vec3(.34,.37,.36);
    float far_=r.z<-.02?(at3.z+139.6)/-r.z:60.,high=far_*up_,x=at3.x+r.x*far_;
    float log_=abs(fract(high/.29)-.5)*2.;vec3 bark=mix(vec3(.46,.33,.19),vec3(.15,.10,.06),smoothstep(.45,1.,log_))*(.8+.4*wn(vec2(x*2.3,floor(high/.29)*7.)));
    vec3 grass=vec3(.10,.13,.035)*(.75+.5*wn(vec2(x*1.4,high*3.)));bool dam=abs(x-.75)<5.3;
