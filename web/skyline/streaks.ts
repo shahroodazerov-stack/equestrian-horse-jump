@@ -7,7 +7,7 @@ import {borrowed,dice,type Light} from './facade'
 import type {Kit} from './kit'
 
 export function streaks(l:Light,k:Kit){
- const b=borrowed(l,k),g=new T.CylinderGeometry(1,1,1.5,48,8,true).translate(0,.72,0)
+ const b=borrowed(l,k),g=new T.SphereGeometry(1,48,14,0,Math.PI*2,0,1.62)/* closed overhead: an open one ended in a ring round the zenith */
  const m=new T.ShaderMaterial({name:'Thin cloud',side:T.BackSide,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,defines:{...b.defines,ICE_:k.ice.toFixed(3)},uniforms:b.uniforms,
   vertexShader:'varying vec3 ray;void main(){ray=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;gl_Position.z*=.9999895;}',
   fragmentShader:`varying vec3 ray;uniform float fill,time,dusk;uniform vec3 key,gild;

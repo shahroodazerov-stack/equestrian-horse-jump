@@ -34,6 +34,8 @@ export type Mood={
  nook?:number
  // How deep the holes in a crown are, for the light of the sun and for that of the sky: one as the scan has them, more is darker between the boughs.
  gaps?:[number,number]
+ // The same for cypresses that are cut to a hedge, on top of what a cypress has.
+ cut?:[number,number]
  // How light the open blue of the sky comes out, 0 to 255 of its blue: `python3 tools/blues.py PHOTOS` measures it. Takes the place of `sky`.
  blue?:number
  sap?:[number,number,number]

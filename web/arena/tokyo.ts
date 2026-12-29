@@ -11,7 +11,8 @@ import {vehicles} from './real/vehicles'
 import {foldedSeats,Tiers,type Place} from './real/tiers'
 import type {Setting} from './places'
 import {Cloth} from './tokyo-boards'
-import {centre,hall,halls,judges,office,screens,sheets,windows} from './tokyo-houses'
+import {centre,hall,halls,office,screens,sheets,windows} from './tokyo-houses'
+import {corner,judges} from './tokyo-judges'
 import {poles,screenFrame,side,sides} from './tokyo-stands'
 import {lane} from './tokyo-lane'
 import {end,lanes,ring} from './tokyo-yard'
@@ -34,20 +35,20 @@ const streets:readonly Road[]=[
 const level_=(x:number,z:number)=>{const p=placeOf('tokyo');return p?height(p,x,z):0}
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const cloth=new Cloth(),seats:Place[]=[],{root,sc,low,night}=s
- for(const [plan,x,yaw,seed,at] of [[sides.east,41.5,-PI/2,1,{x0:-3.2,x1:19.1,z:-34.5,y0:20.5,y1:27.5,left:-41,right:23,poles:14}],[sides.west,-41.5,PI/2,2,{x0:-12,x1:11,z:-39.5,y0:22,y1:29.6,left:-46,right:14,poles:12}]] as const){
-  const t=new Tiers(s,{x,z:0,yaw},seed),{r1,top}=side(t,cloth,plan,seed);screenFrame(t,at.x0,at.x1,at.z,at.y0,at.y1);poles(t,[...row(at.left,at.poles),...row(at.right,at.poles)],r1-.4,top-1,top+8.6,seed*5,i=>i>4&&i<at.poles+5);t.end();seats.push(...t.seats);yield
+ for(const [plan,x,yaw,seed,at] of [[sides.east,41.5,-PI/2,1,{x0:-3.2,x1:19.1,z:-34.5,y0:20.5,y1:27.5,left:-34.9,right:21.8,poles:15,step:2.02}],[sides.west,-41.5,PI/2,2,{x0:-12,x1:11,z:-39.5,y0:22,y1:29.6,left:-46,right:13.2,poles:15,step:2.04}]] as const){
+  const t=new Tiers(s,{x,z:0,yaw},seed),{r1,top}=side(t,cloth,plan,seed);screenFrame(t,at.x0,at.x1,at.z,at.y0,at.y1);poles(t,[...row(at.left,at.poles,at.step),...row(at.right,at.poles,at.step)],r1-.4,top-1,top+8.6,seed*5,/* In the summer of the show nearly every pole had its flag (1063). On the evening of 1259 the whole far group of the west stand had them, the near one none (1247). */i=>seed===1?i!==4:s.evening?i>14&&i<28:i!==3&&i!==22);t.end();seats.push(...t.seats);yield
  }
  seats.push(...end(s,cloth,true),...end(s,cloth,false));lanes(s,cloth);lane(s,ring.south);yield
- office(s);hall(s);centre(s);judges(s);yield
- for(const [g,name,clear,coat,o] of [[windows(s),'Windows',false,s.evening?.20:.08,{line:s.evening?.30:.36,far:s.evening?[1.15,1.62,1.80]:[.36,.50,.62],late:.26}],[screens(s),'Windows with screens',false,s.evening?.40:.15,{line:s.evening?.30:.36,far:s.evening?[.50,.57,.66]:[.34,.44,.54],late:.16}],[sheets(s),'Balustrades',true,s.evening?.12:.03,s.evening?{line:.05,through:.72}:{line:.34,through:.80,far:[.30,.42,.44]}],[halls(s),'Glass of the riding hall',true,0,{line:.108,through:.78,far:[.055,.06,.062],town:true}]] as [ReturnType<typeof windows>,string,boolean,number,{line:number,far?:[number,number,number],through?:number,late?:number,town?:boolean}][]){if(s.evening&&!o.town){o.far=(o.far?o.far.map(v=>v*.16):[.20,.22,.24]) as [number,number,number];if(clear)o.line=.26,o.through=.9}glazing(sc,g,night,false,name,clear,coat,o);g.removeFromParent()}
- masts(root,lampPosts.map(([x,z],i)=>({x,z,h:33.5,plain:true,foot:1.15,neck:.8,colour:0xb4b7ba,lamps:{cols:9,rows:5},aim:[0,8],dead:off(i),rod:3.4})),{lit:night||s.evening,low,level:night?1:.22})
+ office(s);hall(s);centre(s);judges(s);corner(s);yield
+ for(const [g,name,clear,coat,o] of [[windows(s),'Windows',false,s.evening?.20:.08,{line:s.evening?.30:.36,far:s.evening?[1.15,1.62,1.80]:[.32,.51,.74],late:.26}],[screens(s),'Windows with screens',false,s.evening?.40:.15,{line:s.evening?.30:.36,far:s.evening?[.50,.57,.66]:[.30,.45,.64],late:.16}],[sheets(s),'Balustrades',true,s.evening?.12:.03,s.evening?{line:.05,through:.72}:{line:.34,through:.80,far:[.30,.42,.44]}],[halls(s),'Glass of the riding hall',true,0,{line:.108,through:s.evening?.78:night?.5:.17,far:s.evening||night?[.055,.06,.062]:[.115,.14,.175],town:true}]] as [ReturnType<typeof windows>,string,boolean,number,{line:number,far?:[number,number,number],through?:number,late?:number,town?:boolean}][]){if(s.evening&&!o.town){o.far=(o.far?o.far.map(v=>v*.16):[.20,.22,.24]) as [number,number,number];if(clear)o.line=.26,o.through=.9}glazing(sc,g,night,false,name,clear,coat,o);g.removeFromParent()}
+ masts(root,lampPosts.map(([x,z],i)=>({x,z,h:33.5,plain:true,foot:1.30,neck:.95,colour:0x8d9195,frame:0x3d4347,lamps:{cols:9,rows:5,size:.74,gap:[.785,.82]},aim:[0,8],dead:off(i),rod:3.4})),{lit:night||s.evening,low,level:night?1:.22})
  // Cars of the organisers in the lane under the walk, where the wide photograph has them.
- vehicles(s.sc,[{kind:'SUV',x:58.6,z:65.2,yaw:.42,paint:0xe9eaea,dust:.12},{kind:'minivan',x:61.8,z:71,yaw:.3,paint:0xc9ccce,dust:.15},{kind:'Hatchback',x:64.6,z:59.4,yaw:-2.7,paint:0x2b2f35,dust:.15}],{low})
+ vehicles(s.sc,[{kind:'SUV',x:63.8,z:72.2,yaw:.55,paint:0xe9eaea,dust:.12},{kind:'minivan',x:72.8,z:73.4,yaw:.8,paint:0xc9ccce,dust:.15},{kind:'Hatchback',x:64.6,z:59.4,yaw:-2.7,paint:0x2b2f35,dust:.15}],{low})
  // At six the sun is red: its light finds crimson in the cloth and next to nothing in navy shells, where the shade stays purple (photograph 1243).
  foldedSeats(root,s.evening?seats.map(([x,y,z,t,c,o])=>[x,y,z,t,rust(c),o] as const):seats,low);const hung=cloth.print.into(root,'Cloth of the stands')
  if(hung&&s.evening){const m=hung.material as T.MeshStandardMaterial;m.color.setScalar(.60);m.onBeforeCompile=w=>{w.fragmentShader=w.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse*=vec3(1.15,.42,.54);')};m.customProgramCacheKey=()=>'cloth at six'}
  const mid=(plan:'east'|'west')=>plan==='east'?{x:41.5+34.5-.42,y:24,z:7.95,yaw:-PI/2,w:22.1,h:6.8}:{x:-41.5-39.5+.42,y:25.8,z:.5,yaw:PI/2,w:22.8,h:7.4}
- strolls(sc,[{way:[[-41,76],[41,76]],y:5.2,n:6,wide:.8},{way:[[-49,70],[-49,-34]],y:.04,n:5},{way:[[49.4,56],[49.4,-34]],y:.04,n:4}],{low,seed:25})
+ strolls(sc,[{way:[[-35,80.2],[36,80.2]],y:5.75,n:9,wide:2.2},{way:[[-49,70],[-49,-34]],y:.04,n:5},{way:[[49.4,56],[49.4,-34]],y:.04,n:4}],{low,seed:25})
  const go=traffic(sc,streets,{low,ground:(x,z)=>level_(x,z)+.08,lit:night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:25})
  // White lamps on grey posts along the streets, a taller row on the ring road.
  const ground=(x:number,z:number)=>level_(x,z)+.08,street=posts(sc,[{way:streets[0].way,every:31,off:4.4},{way:streets[0].way,every:31,off:-4.4,from:2},{way:streets[1].way,every:29,off:4},{way:streets[2].way,every:36,off:8.6,high:10,arm:2.2},{way:streets[2].way,every:36,off:-8.6,high:10,arm:2.2,from:3},{way:streets[3].way,every:28,off:3.4,high:5.5,arm:.8}],{low,ground}),glow=night||s.evening?lamps(sc,street.map(l=>({...l,tint:[1,.93,.82] as const})),night?1:.4):undefined
@@ -59,7 +60,9 @@ const render=2,brick=0,sheet=6,slate=8,gravel=9
 const middleOf=(p:readonly number[])=>{const n=p.length/2;let x=0,z=0;for(let i=0;i<n;i++){x+=p[2*i]/n;z+=p[2*i+1]/n}return [x,z] as const}
 // Behind the stands, where two photographs of 2021 put them: the evergreen oaks before the old people's home, a tall cedar and an
 // oak over the last row in the east.
-const trees:readonly (readonly [name:string,x:number,z:number,h:number,w:number])[]=[['oak2+',-54,89,15.4,11],['oak0+',-64.5,85,13.2,10],['oak1+',49.5,-104,15.8,11],['oak2+',56,-110,17.0,12],['maple1+',63.5,-106,15.2,10.5],['oak0+',70.5,-112,16.4,12],['oak2+',84,-108,14.8,11],['oak1+',92,-101,16.0,12],['pine2',86.5,-61.9,25,9],['monterey2',82.1,-24.2,23,13]]
+const trees:readonly (readonly [name:string,x:number,z:number,h:number,w:number])[]=[['oak2+',-54,89,15.4,11],['oak0+',-64.5,85,13.2,10],['oak1+',49.5,-104,15.8,11],['oak2+',56,-110,17.0,12],['maple1+',63.5,-106,15.2,10.5],['oak0+',70.5,-112,16.4,12],['oak2+',84,-108,14.8,11],['oak1+',92,-101,16.0,12],['pine2',86.5,-61.9,25,9],['monterey2',82.1,-24.2,23,13],
+ // Over the far end of the west stand one crown looks past the last row, and a dark row stands before the flats up to their fifth floor (1259).
+ ['oak1+',-87.6,-76.8,17.4,12],['oak2+',-116.4,-123.6,17.6,13],['oak0+',-109.8,-129.4,16.2,12],['maple1+',-104.6,-130.2,15.0,10],['oak1+',-98.9,-137.4,15.8,12]]
 // Towers on the horizon that the map has and that summer had not.
 const later=/麻布台ヒルズ|Sakura Stage|TAKANAWA GATEWAY|LINKPILLAR|BLUE FRONT|三田ガーデンタワー|Grid Tower|歌舞伎町タワー|田町タワー|Akasaka Green Cross|白金ザ・スカイ/
 const rust=(c:number)=>new T.Color(c).multiply(new T.Color(.60,.50,.36)).getHex()

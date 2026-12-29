@@ -20,7 +20,7 @@ export async function loadCrags(place:string){
 // stone: its colour on the towers, bare: on the domes, both at a lightness of 1; top: on what lies flat, scree: at the foot.
 // suns: where it stood for the first and for the second set of shadows, degrees right of straight ahead and up. murk is the air of the place.
 // late: what is left of the light in the shade under the second sun, when it stands low behind the rock.
-export type Look={low:boolean,murk:number,suns:[[number,number],[number,number]],stone?:[number,number,number],top?:[number,number,number],scree?:[number,number,number],bare?:[number,number,number],late?:number}
+export type Look={low:boolean,murk:number,suns:[[number,number],[number,number]],stone?:[number,number,number],top?:[number,number,number],scree?:[number,number,number],bare?:[number,number,number],late?:number,/* where the bare stone may be */bareAt?:(x:number,z:number)=>boolean}
 function stone(o:Look){
  const m=new T.MeshStandardMaterial({roughness:1}),[worn,rubble,face,tower]=skins!,v3=(v:readonly number[])=>`vec3(${v.map(x=>x.toFixed(4)).join(',')})`
  const dir=([a,e]:[number,number])=>{a*=Math.PI/180;e*=Math.PI/180;return v3([Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)])}
@@ -56,7 +56,7 @@ function stone(o:Look){
     if(bare_>.5){
      up_=smoothstep(-1.5,2.5,at_.y-lit_.w*63.75+2.4*(wide_.b-.5)+1.2*sin(along_/17.));lean_*=.1;along_=atan(at_.x,at_.z)*345.;vec3 run_=normalize(vec3(at_.z,0.,-at_.x));
      vec3 fc_=texture2D(face_,vec2(along_/160.,clamp((at_.y-lit_.w*63.75+30.)/80.,.004,.996)),-.6).rgb;float tone_=fc_.b*2.;
-     rock*=pow(tone_,mix(1.12,1.05,up_))*mix(vec3(.88,.78,.66),vec3(1.02,1.,.96),smoothstep(.25,1.15,tone_))*mix(.70,.90-.26*smoothstep(4.,26.,at_.y-lit_.w*63.75+14.*(wide_.b-.5)),smoothstep(-1.,1.5,at_.y-lit_.w*63.75));lean_+=(up*(fc_.g*2.-1.)+run_*(fc_.r*2.-1.))*mix(1.75,2.1,up_);
+     rock*=pow(tone_,mix(.70,.90,up_))*mix(vec3(.96,.82,.66),vec3(1.03,1.,.95),smoothstep(.25,1.15,tone_))*mix(.70,.90-.26*smoothstep(4.,26.,at_.y-lit_.w*63.75+14.*(wide_.b-.5)),smoothstep(-1.,1.5,at_.y-lit_.w*63.75));lean_+=(up*(fc_.g*2.-1.)+run_*(fc_.r*2.-1.))*mix(1.15,1.9,up_);
     }
     // Close by it is knobbly and pitted, more in some places than in others, and the pits hold the dark crust of the desert.
     vec3 k3=texture2D(worn_,(k>.5?at_.zy:at_.xy)*mat2(.921,.389,-.389,.921)/4.3).rgb;float pit_=smoothstep(.25,.75,wide_.b*.6+w2.g*.4);
@@ -67,7 +67,7 @@ function stone(o:Look){
     // The rocks on the sand beyond the far end lie in thin beds, some dark, some pale, some worn back: a line to every hand of height.
     if(at_.x>-210.&&at_.z<-45.&&at_.z>-216.){
      float h_=at_.y+1.1*(wide_.b-.6)+.3*sin(along_/6.),pair_=step(at_.z,-136.);vec3 s1=texture2D(worn_,vec2(along_/170.,h_/15.)).rgb,s2=texture2D(worn_,vec2(along_/80.+.4,h_/6.3)).rgb;
-     float bed_=s1.b*.55+s2.b*.45;rock*=mix(1.,mix(.20,1.38,smoothstep(.58,.73,bed_)),.42+.58*pair_);lean_+=up*((s1.r*2.-1.)*.9+(s2.r*2.-1.)*.8)*(.5+.5*pair_);
+     float bed_=s1.b*.55+s2.b*.45;rock*=mix(1.,mix(.22,1.00,smoothstep(.460,.530,bed_)),.42+.58*pair_);lean_+=up*((s1.r*2.-1.)*.9+(s2.r*2.-1.)*.8)*(.5+.5*pair_);
     }
     vec3 head=${v3(o.top??[.42,.30,.19])}*w.b*w.b*2.2,loose=${v3(o.scree??[.40,.27,.165])}*r.b*r.b*2.2;
     if(bare_>.5)head=mix(head*vec3(.90,.80,.70)*mix(1.,r.b*r.b*2.2,.5),rock,.6);
@@ -78,6 +78,12 @@ function stone(o:Look){
     if(at_.z<-465.){
      float age_=smoothstep(.42,.80,wide_.b*.5+texture2D(worn_,at_.xz/210.).b*.5);
      rock=mix(vec3(.136,.104,.074)*mix(.70,1.35,old_*2.-.5),vec3(.122,.092,.064)*mix(.45,1.62,age_)*mix(1.,r.b*r.b*2.2,.55)*mix(1.,lit_.x*lit_.x*2.1,.8),smoothstep(.2,.7,rise_.y));lean_=mix(lean_,looseN*.9,.7);foot=0.;
+     // Seen from the ring it was one smooth sheet with folds. In the photograph it is broken stone: ledges that crop out for thirty or forty
+     // metres and end again, dark blocks as large as a lorry below them, pale runs of rubble between.
+     vec3 q1=texture2D(worn_,vec2(along_/118.,at_.y/29.+.2*wide_.b)).rgb,q2=texture2D(worn_,vec2(along_/41.+.3,at_.y/19.)).rgb,q3=texture2D(worn_,vec2(along_/330.+.6,at_.y/52.)).rgb;
+     float ledge_=smoothstep(.470,.520,q1.b*.6+q3.b*.4),block_=smoothstep(.455,.530,q2.b);
+     rock*=mix(.46,1.24,ledge_)*mix(.62,1.22,block_)*mix(vec3(1.),vec3(1.07,1.,.92),ledge_);
+     lean_+=(k>.5?t1:t2)*((q1.g*2.-1.)*.8+(q2.g*2.-1.)*.9)+up*((q1.r*2.-1.)*1.1+(q2.r*2.-1.)*.8);
     }
     // What stands for the range beyond the canyon has the air of its true distance before it.
     rock=mix(rock,vec3(.205,.180,.165),.55*smoothstep(980.,992.,-at_.x)*step(-196.,at_.z));
@@ -103,6 +109,8 @@ export function crags(root:T.Object3D,place:string,o:Look){
  const b=o.low?all.small:all.large,size=new DataView(b).getUint32(0,true),list=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,size))) as Part[],m=stone(o);let at=4+size
  for(const p of list){
   const v=new Uint8Array(p.n*16),i=new Uint8Array(p.t*12);MeshoptDecoder.decodeVertexBuffer(v,p.n,16,new Uint8Array(b,at,p.a));at+=p.a;MeshoptDecoder.decodeIndexBuffer(i,p.t*3,4,new Uint8Array(b,at,p.b));at+=p.b
+  // The survey took a piece of the cliff beside them for one of the bare domes: there their smooth stone stood in rags between the towers.
+  if(o.bareAt){const s=new Uint16Array(v.buffer);for(let q=0;q<p.n;q++)if(v[16*q+15]&&!o.bareAt(p.at[0]+p.s*s[8*q],p.at[2]+p.s*s[8*q+2]))v[16*q+15]=0}
   const g=new T.BufferGeometry(),short=new T.InterleavedBuffer(new Uint16Array(v.buffer),8),byte=new T.InterleavedBuffer(v,16)
   g.setAttribute('position',new T.InterleavedBufferAttribute(short,3,0));g.setAttribute('rise',new T.InterleavedBufferAttribute(byte,2,6,true));g.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new Int8Array(v.buffer),16),3,8,true));g.setAttribute('lit',new T.InterleavedBufferAttribute(byte,4,12,true))
   g.setIndex(new T.BufferAttribute(new Uint32Array(i.buffer),1));const e=new T.Mesh(g,m);e.name='Cliffs';e.position.set(...p.at);e.scale.setScalar(p.s);g.computeBoundingSphere();e.castShadow=e.receiveShadow=false;e.userData.noShadow=true;root.add(e)

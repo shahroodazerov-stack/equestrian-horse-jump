@@ -166,10 +166,11 @@ export function poles(t:Tiers,list:readonly number[],z:number,y0:number,y1:numbe
  const {b,low}=t,white=paint('steel',0xe4e6e6)
  list.forEach((x,i)=>{
   b.pipe(white,[[x,y0,z],[x,y1,z]],.05,low?3:6,.028);b.slab(paint('zinc',0xc9b27a),x,y1+.05,z,.09,.1,.09)
-  // Only those beside the screen carry one, the outer poles stay bare (0032 and 1063).
+  // One or two poles stay bare.
   if(!flies(i))return
   // The wind of the bay comes in the evening, and only the upper half of a flag lifts in it.
-  const team=teams[(i+from)%teams.length],p=t.world([x+.05,y1-.12,z]);t.stage.flown.push({at:p,w:1.5,h:1,team,dir:-2.2+.3*(hash(i,from)-.5),force:.34+.22*hash(i,from)})
+  // On the evening of 1259 it is stronger: all stand out towards the short side, each as far as the next pole.
+  const team=teams[(i+from)%teams.length],p=t.world([x+.05,y1-.12,z]),k=hash(i,from);t.stage.flown.push(t.stage.evening?{at:p,w:2.08,h:1.4,team,dir:-1.70+.16*(k-.5),force:.94+.1*k}:{at:p,w:1.5,h:1,team,dir:-2.2+.3*(k-.5),force:.34+.22*k})
  })
 }
 export const sides={

@@ -69,7 +69,7 @@ function guard(b:Body,y:number,z0:number,z1:number,w:number,low:boolean){
 // The yachts of three and four storeys that lie at anchor off every one of these towns: a long bow with nothing on it, cabins of panes one
 // above the other, each deck shorter than the one below and open to the stern, and on the roof an arch with its white domes.
 function great(b:Body,low:boolean,c:number,L:number,B:number,F:number,floors:number){
- const s=form(L,B,F),m=paint('steel',gel),dark=paint('glass',0x121920),w=B/2,U=paint('canvas',0xe9e3d4),k=L/36;hull(b,s,c,undefined,0xc2a77c,low)
+ const s=form(L,B,F),m=paint('steel',/* one that is painted grey or blue is so to the mast */c===gel||(c>>16)<0x90?gel:c),dark=paint('glass',0x121920),w=B/2,U=paint('canvas',0xe9e3d4),k=L/36;hull(b,s,c,undefined,0xc2a77c,low)
  // Portholes in the topsides, in twos and threes, and the boot stripe over the water.
  if(!low)for(const e of [-1,1])for(const z of [-.36,-.31,-.17,-.13,-.02,.03,.08,.20,.25])b.slab(dark,e*(w*(z<.1?.965:.90)+.0),F*.44,z*L,.10,.42*k,(z>-.2&&z<.1?1.5:.8)*k,'')
  let y=F*.90;const h=2.42*k**.5
@@ -154,8 +154,8 @@ export const dockside=(s:{vertexShader:string,fragmentShader:string,uniforms:Rec
 }
 function afloat(low:boolean,great:boolean){
  const key=+low+(great?'g':'s');let m=hulls.get(key);if(m)return m
- const dry=structure(low);m=dry.clone();m.userData.kept=true;hulls.set(key,m)
- m.onBeforeCompile=(s,r)=>{dry.onBeforeCompile(s,r);s.uniforms.air=air;s.vertexShader='uniform vec4 air;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ const dry=structure(low),own=dry.onBeforeCompile;m=dry.clone();m.userData.kept=true;hulls.set(key,m)
+ m.onBeforeCompile=(s,r)=>{own.call(dry,s,r);s.uniforms.air=air;s.vertexShader='uniform vec4 air;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   #ifdef USE_INSTANCING
   {float own=dot(instanceMatrix[3].xz,vec2(1.37,2.11)),t=air.x*${great?'.42':'1.15'};
    float roll=${great?'.0035':'.017'}*(sin(t+own)+.45*sin(t*1.63+own*2.3)),dip=${great?'.0012':'.006'}*sin(t*.81+own*1.7);
@@ -166,7 +166,7 @@ function afloat(low:boolean,great:boolean){
 // The same for a boat on its way, which is no instance.
 export function gliding(low:boolean){
  const key=+low+'way';let m=hulls.get(key);if(m)return m
- const dry=structure(low);m=dry.clone();m.userData.kept=true;hulls.set(key,m);m.onBeforeCompile=(s,r)=>{dry.onBeforeCompile(s,r);dockside(s,'2.7')};m.customProgramCacheKey=()=>dry.customProgramCacheKey()+'way';return m
+ const dry=structure(low),own=dry.onBeforeCompile;m=dry.clone();m.userData.kept=true;hulls.set(key,m);m.onBeforeCompile=(s,r)=>{own.call(dry,s,r);dockside(s,'2.7')};m.customProgramCacheKey=()=>dry.customProgramCacheKey()+'way';return m
 }
 // What the water shows of boats: every hull once more, upside down, in one piece. `level` is the height of the water; the hulls stand with
 // their waterline at `foot`.
@@ -200,7 +200,7 @@ export function mirror(s:Stage,level:number,foot=level){
      // Lines across the line of sight: close to the hull the image holds together, higher up only every other ripple still shows a piece of it.
      vec2 eye=normalize(wet-cameraPosition.xz),q=vec2(dot(wet,vec2(-eye.y,eye.x)),dot(wet,eye));float far=length(wet-cameraPosition.xz),px=max(fwidth(q.y),.001);
      float l=max(.17,px*3.),wave=.62*n_(vec2(q.x*.55,q.y/l+clock*.9))+.38*n_(vec2(q.x*1.7+9.,q.y/l*2.1-clock*1.3));
-     float torn=smoothstep(.0,.9,.10+up_*.30);float a=low_*smoothstep(.20+torn*.54-.12,.20+torn*.54+.12,wave)*(1.-.45*torn);
+     float torn=smoothstep(.0,.9,.10+up_*.30);/* On the open sea a mile out nothing is left of it but a darker or lighter breath on the water. */float a=mix(1.,.07,smoothstep(180.,700.,far))*low_*smoothstep(.20+torn*.54-.12,.20+torn*.54+.12,wave)*(1.-.45*torn);
      gl_FragColor=vec4(paint,clamp(a,0.,.85));
      #include <colorspace_fragment>
     }`})

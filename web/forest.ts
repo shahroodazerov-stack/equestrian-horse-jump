@@ -2,7 +2,7 @@
 // six sides (eight for the grown species), or from above for the high cameras. Baked light from every
 // direction lets the sun rake, back-light and shade the crown as it would
 // the living one. The pictures are made in tools/assets/plants/trees.py and grow.py.
-import {bole,brushed,canopy,sap,gaps,shut,dense,domed,needled,filtered,nearTrees,rocked,footing,flame,flaming} from './near-trees'
+import {bole,brushed,canopy,sap,gaps,shut,dense,domed,needled,filtered,nearTrees,rocked,footing,flame,flaming,point} from './near-trees'
 import {breath,grown,grownBy} from './nature/wind'
 import {crisp,dissolve,edges,first} from './nature/edges'
 import * as T from 'three'
@@ -38,7 +38,7 @@ const regions:Record<string,Record<Species,string[]>>={
  pines:{palm:[],olive:['roman1','oak2+','pine1','roman4','maple2+'],pine:['roman4','roman1','pine1'],cypress:['cypress2'],scrub:['bush0','bush1']},
  nordic:{palm:[],olive:['oak0+','birch1+','maple0+','birch2+','oak2+'],pine:['pine3','pine4','fir1'],cypress:['fir1'],scrub:['bush0','small0']},
  coastal:{palm:[],olive:['oak2+','birch1+','maple2+','birch2+'],pine:['pine3','small0'],cypress:['pine2'],scrub:['bush1','bush2']},
- tropics:{palm:[],olive:['palm0','leaf1','palm1','leaf2','palm0'],pine:['leaf1','palm1'],cypress:['palm1'],scrub:['bush0','bush2']},
+ tropics:{palm:[],olive:['palm0','giant4','palm1','oak1+','palm0'],pine:['giant4','palm1'],cypress:['palm1'],scrub:['bush0','bush2']},
  // The dune of Miami Beach (web/arena/miami.ts), which has palms of its own near the ring.
  dune:{palm:[],olive:['oak1+','oak2+','maple1+','oak0+'],pine:['oak2+','oak1+'],cypress:['palm1'],scrub:['hazel1','bush0','hazel0','bush2']},
  // Rio between the wood and the lagoon: figs, mangoes and almond trees with closed, dark crowns, bananas and ferns under them. Palms only where one was planted.
@@ -81,8 +81,8 @@ export function palette(site:number|string,field:boolean){
 // a maple or an oak in autumn.
 const plain=(n:string)=>n.replace(/[+!]$/,'')
 // What a setting asks for by name (Plant.name) and no species of its country stands for.
-const besides:Record<string,string[]>={borghese:['cypress7','pine5','pine6'],mesogeia:['cypress8','cypress9','cypress10'],lagoon:['hazel1'],ljung:['pine2','pine3','pine4','hazel0','hazel1'],pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
-export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|roman|monterey|abele|cypress[2-6]|olive[23]|hazel[01]|grove|banana|treefern)/.test(n)))]
+const besides:Record<string,string[]>={borghese:['cypress11','pine5','pine6'],mesogeia:['cypress8','cypress9','cypress10'],lagoon:['hazel1'],ljung:['pine2','pine3','pine4','hazel0','hazel1'],pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
+export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|roman|monterey|abele|cypress[2-6]|olive[23]|hazel[01]|grove|banana|treefern|giant)/.test(n)))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
  if(p.name&&(ready.has(p.name)||ready.has(plain(p.name))))return p.name
@@ -136,7 +136,7 @@ const lobes=edges+`
   vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;
   float front=w.x*(d.x>0.?lit0.x:lit0.y)+w.y*max(0.,sign(d.y))*lit0.z+w.z*(d.z>0.?lit1.x:0.),back=w.z*(d.z>0.?0.:lit1.y);
   #ifdef DENSE
-  front=mix(front,.38,.12);
+  front=mix(front,.34,.30);
   #endif
   // Where more light comes in from one side, there the bough looks out. That is its normal.
   front*=.62+.92*smoothstep(-.35,.85,dot(d,out_));front*=pow(2.*front+1e-4,gaps.x-1.);
@@ -147,10 +147,10 @@ const lobes=edges+`
  #define RE_Direct RE_Crown
 `
 // Two flat pictures side by side cut through each other along one upright line, and that line walks as you ride. So a crown has a body for the depth
-// test alone: its middle stands out, its rim lies back, every bough a little otherwise. Nothing of it moves on the screen.
+// test alone: its middle stands out, its rim lies back, every bough a little otherwise, bough by bough and not in one straight line. Nothing of it moves on the screen.
 const rounded=`
- {float knot_=fract(sin(dot(position.xy+place.xz*.37,vec2(127.1,311.7)))*43758.5453),r_=min(shape.y*.10,1.1),far_=max(length(mvPosition.xyz),6.);
- float body_=smoothstep(.05,.35,position.y)*r_*(.55-2.6*position.x*position.x+1.1*(knot_-.5));
+ {float knot_=fract(sin(dot(position.xy+place.xz*.37,vec2(127.1,311.7)))*43758.5453),r_=min(shape.y*.10,1.2),far_=max(length(mvPosition.xyz),6.);
+ float body_=smoothstep(.05,.35,position.y)*r_*(.55-2.6*position.x*position.x+1.7*(knot_-.5));
  vec4 deep_=projectionMatrix*vec4(mvPosition.xyz*(1.-body_/far_),1.);gl_Position.z=deep_.z/deep_.w*gl_Position.w;}`
 const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3,cell=(i:string)=>`vec2(mod(${i},${wide}.),floor(${i}/${wide}.))`;return `
  vec3 eye=${depth?'vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])':'cameraPosition-(place.xyz+vec3(0.,shape.x*.5,0.))'};
@@ -174,11 +174,11 @@ const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3
  float rest_=1.-clamp(length(place.xyz-cameraPosition)/(210.*max(.2,abs(projectionMatrix[1][1]))*max(1.,shape.x)),.003,.02);
  vec2 uv0=(${cell('i0')}+vec2(position.x+.5,1.-rest_*position.y))*cell,uv1=(${cell('i1')}+vec2(position.x+.5,1.-rest_*position.y))*cell;`}
 `}
-export type Look={tint?:(p:Plant)=>T.Color,name:string,strand?:number,crowd?:(p:Plant)=>number}  // strand: where the sea begins, for trees that its wind has bent
+export type Look={/* See point in near-trees.ts. */point?:number,tint?:(p:Plant)=>T.Color,name:string,strand?:number,crowd?:(p:Plant)=>number}  // strand: where the sea begins, for trees that its wind has bent
 // A specimen with a picture of its own is as it was painted, except these.
-const worn:Record<string,[number,number,number]>={'poplar0+':[.48,.50,.43],'poplar5+':[.58,.61,.56],'poplar6+':[.55,.58,.53],'poplar1+':[.52,.54,.47],'poplar2+':[.50,.52,.44],'lime0+':[1.42,1.46,.94],'lime1+':[1.56,1.52,.94],'poplar3+':[.70,.74,.64],'poplar4+':[.76,.79,.66]}
+const worn:Record<string,[number,number,number]>={'poplar0+':[.48,.50,.43],'poplar5+':[.58,.61,.56],'poplar6+':[.55,.58,.53],'poplar1+':[.52,.54,.47],'poplar2+':[.50,.52,.44],'lime0+':[1.42,1.46,.94],'lime1+':[1.56,1.52,.94],'poplar3+':[.70,.74,.64],'poplar4+':[.76,.79,.66],'birch1+':[.92,1,1.03],'birch2+':[.92,1,1.03]}
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
-export const season:Record<string,[number,number,number]>={'olive0!':[1.02,1.08,2.2],'olive1!':[.96,1.02,2.05],'blossom0!':[.105,.098,.22],'blossom1!':[.118,.106,.24],grove0:[.80,.72,.98],grove1:[.75,.70,.96],grove2:[.82,.73,.94],monterey0:[.62,.60,.40],monterey1:[.58,.58,.40],monterey2:[.62,.60,.40],cypress4:[.84,.76,.90],cypress5:[.84,.76,.90],cypress6:[.84,.76,.90],roman0:[.63,.80,.82],roman1:[.63,.80,.82],roman2:[.63,.80,.82],roman3:[.63,.80,.82],roman4:[.63,.80,.82],roman5:[.63,.80,.82],cypress7:[.86,.84,.90],birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.77,.72,.58],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce0!':[1.75,1.95,.95],'spruce4!':[1.18,1.10,.92],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],giant2:[.80,.98,.66],giant3:[.80,.98,.66],'giant3!':[1.30,1.14,.62],giant4:[.80,.98,.70],'giant4!':[1.22,1.22,.70],'stone2!':[.56,.70,.66],'stone3!':[.60,.73,.68],olive2:[.94,1.0,.80],olive3:[.95,1.0,.82],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],'poplar0+':[.50,.58,.40],'poplar1+':[.54,.63,.43],'poplar2+':[.53,.62,.43]}
+export const season:Record<string,[number,number,number]>={'olive0!':[1.02,1.08,2.2],'olive1!':[.96,1.02,2.05],'blossom0!':[.105,.098,.22],'blossom1!':[.118,.106,.24],grove0:[.80,.72,.98],grove1:[.75,.70,.96],grove2:[.82,.73,.94],monterey0:[.62,.60,.40],monterey1:[.58,.58,.40],monterey2:[.62,.60,.40],cypress4:[1.06,1.08,1.04],cypress5:[1.06,1.08,1.04],cypress6:[1.06,1.08,1.04],roman0:[.63,.80,.82],roman1:[.63,.80,.82],roman2:[.63,.80,.82],roman3:[.63,.80,.82],roman4:[.63,.80,.82],roman5:[.63,.80,.82],gum2:[.88,1.03,.90],gum3:[.88,1.03,.90],gum4:[.88,1.03,.90],cypress2:[.98,1.11,1.02],cypress3:[.98,1.11,1.02],cypress7:[1.08,1.19,1.04],birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.77,.72,.58],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce0!':[1.75,1.95,.95],'spruce4!':[1.18,1.10,.92],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],giant2:[.80,.98,.66],giant3:[.80,.98,.66],'giant3!':[1.30,1.14,.62],giant4:[.80,.98,.70],'giant4!':[1.22,1.22,.70],'stone2!':[.56,.70,.66],'stone3!':[.60,.73,.68],olive2:[.94,1.0,.80],olive3:[.95,1.0,.82],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],'poplar0+':[.50,.58,.40],'poplar1+':[.54,.63,.43],'poplar2+':[.53,.62,.43]}
 // Plants that never grow into trees, in metres.
 const tallest:Record<string,number>={hazel0:4.4,hazel1:2.6,briar0:1.7,'briar0+':1.7,banana0:5.6,banana1:6.4,treefern0:5.2,azalea0:2.1,azalea1:3.0}
 type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry,reach?:T.IUniform<number>}
@@ -255,6 +255,7 @@ export function crowding(plan:readonly Plant[]){
  }
 }
 export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field:boolean,look:Look){
+ point.now=look.point??1
  grownBy(look.strand)
  // The pictures of shrubs take no cast shadow. Darken those that stand under a crown.
  const cover=(p:Plant)=>{let d=1;if(p.h<4.5)for(const t of tall){const u=t.x-p.x,v=t.z-p.z,w=1.15*t.w;if(u*u+v*v<w*w)d=Math.min(d,.36+.64*Math.max(0,Math.sqrt(u*u+v*v)/t.w-.7)/.45)}return d}
@@ -276,7 +277,7 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field
  return made.wave
 }
 // Species that have a built form for the lens. Shrubs and palms keep their pictures.
-const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|poplar|olive|small|gum|giant|thicket|hazel|briar|azalea|cypress[2-7]|roman|monterey|abele|palm3)/
+const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|poplar|olive|small|gum|giant|thicket|hazel|briar|azalea|cypress(?:[2-7]|11)|roman|monterey|abele|palm3)/
 // Broad trees in every dress: a leaf has two or three times as much green as blue, bark has not, so it keeps its own
 // colour. A dye that makes orange leaves green made their stems violet.
 const twoTone=(name:string)=>/^(maple|oak|beech|birch|poplar)/.test(name)
@@ -286,8 +287,9 @@ const lit=(name:string)=>name.startsWith('spruce4')?'.80':name.startsWith('spruc
 // where petals are white there is no telling.
 // The needles of an umbrella pine are themselves a little redder than green, its bark half as red again: what divides leaf and wood elsewhere
 // would take the shaded half of such a crown for wood and paint it in brown squares.
-const tawny=(name:string)=>/^pine0/.test(name),redness=(name:string)=>tawny(name)?'1.22,1.38':'.96,1.06'
-const barked=(name:string)=>`float barkOf(vec3 b){float hi=max(b.r,max(b.g,b.b)),lo=min(b.r,min(b.g,b.b));return max(smoothstep(${redness(name)},b.r/max(b.g,.002))*(1.-smoothstep(.17,.23,b.r)),${petals(name)||name.startsWith('blossom')?'0.':'smoothstep(.44,.32,(hi-lo)/max(hi,.001))'});}\n`
+// The leaves of gums and olives are almost as grey as their bark, there only the red tells them apart.
+const tawny=(name:string)=>/^pine0/.test(name),silvery=(name:string)=>/^(gum|olive[23])/.test(name),redness=(name:string)=>tawny(name)?'1.22,1.38':silvery(name)?'.98,1.05':'.96,1.06'
+const barked=(name:string)=>`float barkOf(vec3 b){float hi=max(b.r,max(b.g,b.b)),lo=min(b.r,min(b.g,b.b));return max(smoothstep(${redness(name)},b.r/max(b.g,.002))*(1.-smoothstep(.17,.23,b.r)),${petals(name)||name.startsWith('blossom')?'0.':silvery(name)?'smoothstep(.24,.18,(hi-lo)/max(hi,.001))':'smoothstep(.44,.32,(hi-lo)/max(hi,.001))'});}\n`
 const known=new WeakMap<T.Object3D,((camera:T.Camera,limit:number,most:number)=>void)[]>()
 export function closeTrees(root:T.Object3D,camera:T.Camera,limit:number,most:number){
  if(!known.has(root)){const l:((camera:T.Camera,limit:number,most:number)=>void)[]=[];root.traverse(o=>{if(typeof o.userData.close==='function')l.push(o.userData.close)});known.set(root,l)}
@@ -314,7 +316,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
   s.reach=uniforms.reach
   for(const roof of [false,true]){
    const g=new T.InstancedBufferGeometry()
-   const n_=roof||!shade?1:3,at:number[]=[],up:number[]=[],faces:number[]=[]
+   const n_=roof||!shade?1:4,at:number[]=[],up:number[]=[],faces:number[]=[]
    for(let y=0;y<=n_;y++)for(let x=0;x<=n_;x++){at.push(x/n_-.5,y/n_,0);up.push(0,1,0);if(x<n_&&y<n_){const q=y*(n_+1)+x;faces.push(q,q+1,q+n_+1,q+1,q+n_+2,q+n_+1)}}
    g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setAttribute('normal',new T.Float32BufferAttribute(up,3));g.setIndex(faces)
    g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('tone',dye);g.instanceCount=n;s.geometries.push(g)
@@ -358,12 +360,12 @@ ${flaming(name)?`
       // The copies of the picture hold how much of each pixel is leaf. That is the cover, no more and no less. Where there
       // is one sample for a pixel, thin crowns are helped a little before the cut.
       float solid=mix(c0.a,c1.a,mixed);solid=(solid+cut_.x*step(.02,solid))*mix(1.+${petals(name)?'.13':'.22'}*level,1.,crisp)*mix(.3*(1.-crisp),1.,stays)*step(.001,stays);
-            diffuseColor.a=rim(crisp>.5?smoothstep(.04,.96,solid):solid,${/^(cypress[01]|bush|stone[01])/.test(name)?'.24':'.38'},rimOwn(seen.xy*vec2(textureSize(wood,0)),level));if(diffuseColor.a<.03)discard;
+            diffuseColor.a=rim(crisp>.5?smoothstep(.04,.96,solid):solid,${/^(cypress[01](?!1)|bush|stone[01])/.test(name)?'.24':'.38'},rimOwn(seen.xy*vec2(textureSize(wood,0)),level));if(diffuseColor.a<.03)discard;
       float t0=(1.-mixed)*(c0.a+1e-3),t1=mixed*(c1.a+1e-3),share=t1/(t0+t1);
       vec2 half_=vec2(.5,1.);
       lit0=mix(${beam('vec2(seen.x*.5,1.-seen.y)')},${beam('vec2(seen.z*.5,1.-seen.w)')},share);
       lit1=mix(${beam('vec2(seen.x*.5+.5,1.-seen.y)')},${beam('vec2(seen.z*.5+.5,1.-seen.w)')},share);
-      lit0=lit0*lit0*page2.w+page2.z;lit1=lit1*lit1*page2.w+page2.z;${name.startsWith('roman')?'lit0=mix(pow(lit0,vec3(.46))*.78,vec3(.34,.34,.44),.24);lit1.xy=mix(pow(lit1.xy,vec2(.46))*.78,vec2(.35),.24);':dome_?'lit0=pow(lit0,vec3(.70))*.86;lit1.xy=pow(lit1.xy,vec2(.70))*.86;':''}
+      lit0=lit0*lit0*page2.w+page2.z;lit1=lit1*lit1*page2.w+page2.z;${name.startsWith('roman')?'lit0=mix(pow(lit0,vec3(.60))*.86,vec3(.34,.34,.44),.14);lit1.xy=mix(pow(lit1.xy,vec2(.60))*.86,vec2(.35),.14);':dome_?'lit0=pow(lit0,vec3(.70))*.86;lit1.xy=pow(lit1.xy,vec2(.70))*.86;':''}
       out_=normalize(vec3(lit0.x-lit0.y,.75*lit0.z+.02-.25*(lit0.x+lit0.y),lit1.x-lit1.y+.25));
       diffuseColor.rgb=mix(c0.rgb,c1.rgb,share);
       // A leaf in the sun beside a leaf in the shade is what the eye takes for a crown. The smaller copies and the packing
@@ -371,17 +373,21 @@ ${flaming(name)?`
       float bark_=barkOf(diffuseColor.rgb);
       {const vec3 y_=vec3(.3,.6,.1);float round_=dot(mix(${wide('vec2(seen.x,1.-seen.y)')},${wide('vec2(seen.z,1.-seen.w)')},share),y_);
       vec2 texel=seen.xy*vec2(textureSize(wood,0))*.5;float grain=mix(rimOwn(texel,level),rimOwn(texel,level+1.),fract(level));
-      diffuseColor.rgb*=mix(clamp(pow(dot(diffuseColor.rgb,y_)/max(round_,.004),${dense(name)?'.06),.70,1.45)*(.82+.40*grain)':name.startsWith('roman')?'.06),.84,1.20)*(.74+.52*grain)':dome_?'.46),.70,1.45)*(.82+.36*grain)':'1.5),.40,2.1)*(.74+.68*grain)'},1.,bark_);}${name.startsWith('grove')?`
-      // A young stone pine by the sea is made of brushes as large as a head of cabbage, each with the light on its top and the dark of the crown round
+      diffuseColor.rgb*=mix(clamp(pow(dot(diffuseColor.rgb,y_)/max(round_,.004),${dense(name)?'.06),.74,1.22)*(.86+.28*grain)':name.startsWith('roman')?'-.55),.60,1.90)*(.74+.52*grain)':dome_?'.46),.70,1.45)*(.82+.36*grain)':'1.5),.40,2.1)*(.74+.68*grain)'},1.,bark_);}${dense(name)?`
+      // The cushions of web/near-trees.ts, on the picture of the tree.
+      {vec2 u_=(mixed<.5?seen.xy:seen.zw)/page.xy;vec2 q_=vec2(fract(u_.x)-.5,1.-fract(u_.y))*metres/${/^cypress[235]/.test(name)?'vec2(.42,.95)':'vec2(.80,.62)'}+fract(stir.y)*31.;float p_=length(fwidth(q_));q_+=.3*sin(q_.yx*1.9);vec2 i_=floor(q_-.5);float near_=9.,up_=0.,own_=0.;
+       for(int k=0;k<4;k++){vec2 c_=i_+vec2(k&1,k>>1),h_=fract(sin(vec2(dot(c_,vec2(127.1,311.7)),dot(c_,vec2(269.5,183.3))))*43758.5453),d_=q_-c_-.5-.7*(h_-.5);float r_=dot(d_,d_);if(r_<near_){near_=r_;up_=d_.y;own_=h_.x;}}
+       diffuseColor.rgb*=mix(1.,mix(${/^cypress[235]/.test(name)?'.92,.66+.42':'.78,.46+.58'}*smoothstep(.50,.08,near_)*(.72+.30*own_+.75*clamp(up_,-.4,.4)),1.-smoothstep(.35,1.1,p_)),1.-bark_);}`:''}${name.startsWith('grove')?`
+      // A young stone pine by the sea is made of cushions a step wide and of brushes on them, each with the light on its top and the dark of the crown round
       // its foot. In the needles alone the domes were felt.
-      {vec2 u_=(mixed<.5?seen.xy:seen.zw)/page.xy;vec2 q_=vec2(fract(u_.x)-.5,1.-fract(u_.y))*metres+fract(stir.y)*31.;float p_=max(length(fwidth(q_)),1e-4);if(p_>.6)p_=.6;
-       float sum_=0.;for(int k=0;k<2;k++){float size_=k==0?.74:.36;vec2 g_=q_/size_+.35*sin(q_.yx*2.1+float(k)*3.),i_=floor(g_);float near_=9.;vec2 at_=vec2(0.);
-        for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c_=i_+vec2(i,j),h_=fract(sin(vec2(dot(c_,vec2(127.1,311.7)),dot(c_,vec2(269.5,183.3)))+float(k)*9.)*43758.5453),d_=g_-c_-.5-.7*(h_-.5);float r_=dot(d_,d_);if(r_<near_){near_=r_;at_=d_;}}
-        sum_+=(k==0?.62:.38)*(smoothstep(.62,.02,near_)*(.80+.55*clamp(at_.y+.25,-.3,.6))-.52)*(1.-smoothstep(size_*.30,size_*.9,p_));}
-       diffuseColor.rgb*=mix(clamp(1.+1.05*sum_,.45,1.60),1.,bark_);}`:''}
+      {vec2 u_=(mixed<.5?seen.xy:seen.zw)/page.xy;vec2 q_=vec2(fract(u_.x)-.5,1.-fract(u_.y))*metres*vec2(.85,1.2)+fract(stir.y)*31.;float p_=max(length(fwidth(q_)),1e-4);if(p_>.6)p_=.6;
+       float sum_=0.;for(int k=0;k<2;k++){float size_=k==0?1.6:.66;vec2 g_=q_/size_+.35*sin(q_.yx*2.1+float(k)*3.)+.09*sin(q_.yx*vec2(7.3,8.9)+float(k)*5.),i_=floor(g_);float near_=9.,own_=0.;vec2 at_=vec2(0.);
+        for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c_=i_+vec2(i,j),h_=fract(sin(vec2(dot(c_,vec2(127.1,311.7)),dot(c_,vec2(269.5,183.3)))+float(k)*9.)*43758.5453),d_=g_-c_-.5-.8*(h_-.5);float r_=dot(d_,d_);if(r_<near_){near_=r_;at_=d_;own_=h_.x;}}
+        sum_+=(k==0?.70:.40)*(smoothstep(.62,.04,near_)*(.62+.36*own_+.85*clamp(at_.y+.08,-.45,.45))-.60)*(1.-smoothstep(size_*.30,size_*.9,p_));}
+       diffuseColor.rgb*=mix(clamp(1.+1.6*sum_,.18,1.65),1.,bark_);}`:''}
       #ifdef DENSE
       // As in web/near-trees.ts: the plumes of an old cypress are of one dusty olive.
-      diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(1.00,1.09,.62),.20);
+      diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(1.07,1.08,.62),.55);
       #endif
       // Grey bark has almost as much blue as green, a leaf never has. Bark takes no dye, and it looks out sideways,
       // over the ground and into the wood, so that it counts less of the sky than a leaf in its place.
@@ -390,7 +396,8 @@ ${flaming(name)?`
       diffuseColor.rgb*=${twoTone(name)||name==='giant4b'?'mix(dye,vec3(dot(dye,vec3(.3,.6,.1))),stem_)':dome_?'mix(dye,vec3(1.),stem_)':'dye'}*leaf*mix(.94+.11*stir.x/max(breath.z,.05),1.,stem_);diffuseColor.rgb=diffuseColor.rgb*mix(sap,vec3(1.),stem_)*mix(1.,bole,stem_)+canopy.w*leaf*(1.-stem_);
       ${name.startsWith('maple3')?'// The white boughs of a sycamore lie in the shade of their own leaves; from far off they glimmer and do not shine.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.40,.385,.33),stem_);':''}
       ${/^pine[56]/.test(name)?'// Stems that stand in the shade of their own crowns, grey like slate.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.30,.31,.33),stem_);':''}
-      ${name.startsWith('roman')?'// The plates of an old umbrella pine are grey with a little red in them, not orange.\n      diffuseColor.rgb*=mix(vec3(.63,.525,.46),vec3(.49,.475,.40),stem_);':''}
+      ${name.startsWith('roman')?'// The plates of an old umbrella pine are grey with a trace of brown in them, not orange (Rome 0279, 2394).\n      diffuseColor.rgb*=mix(vec3(.63,.525,.46),vec3(.40,.475,.48),stem_);':''}
+      ${name.startsWith('grove')?'// Grey-brown plates that keep their light under the crown.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(2.45,3.15,2.90),stem_);':''}
       ${name==='bush0'?'{float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.30,.26),smoothstep(.66,.34,(hi-lo)/max(hi,.001)));}':''}
       #if UMBRELLA
       // Mature needles are a deep, dusty green over grey-brown plates.
@@ -398,11 +405,11 @@ ${flaming(name)?`
       diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.62)*mix(vec3(.80,.82,.80),vec3(2.1,1.85,1.7),bark);
       #endif`)
      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
-     .replace('#include <aomap_fragment>',petals(name)?'reflectedLight.indirectDiffuse*=(min(1.,lit1.z*1.05)+.18)*vec3(1.17,.95,.87);':`reflectedLight.indirectDiffuse*=canopy.y*min(1.,lit1.z*1.15+.03)*pow(lit1.z*2.9+.03,gaps.y-1.)*${name.startsWith('birch')?`mix(${filtered('lit1.z')},vec3(1.08,1.03,.90),stem_)`:filtered('lit1.z*(1.-.65*stem_)')};${dense(name)?'// The shaded side of a cypress is no hole: across the ring it is half as light as the side in the sun (Rome 0868, 1740, 2171).\n      reflectedLight.indirectDiffuse*=vec3(1.86,1.78,1.70);':''}`)
+     .replace('#include <aomap_fragment>',petals(name)?'reflectedLight.indirectDiffuse*=(min(1.,lit1.z*1.05)+.18)*vec3(1.17,.95,.87);':`reflectedLight.indirectDiffuse*=canopy.y*min(1.,lit1.z*1.15+.03)*pow(lit1.z*2.9+.03,gaps.y-1.)*${name.startsWith('birch')?`mix(${filtered('lit1.z')},vec3(1.08,1.03,.90),stem_)`:filtered('lit1.z*(1.-.65*stem_)')};${dense(name)?'// The shaded side of a cypress is no hole: thirteen trees in eight photographs of show days have a median of 19 to 56 of 255 and are the darkest thing in the picture (Rome 0125, 0279, 0319, 1290, 1736).\n      reflectedLight.indirectDiffuse*=vec3(1.10,1.09,.80)*mix(1.10,.62,smoothstep(.30,.90,lit1.z));':''}`)
     if(dome_)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',name.startsWith('roman')?brushed('stem_','.62','-.40','.03'):brushed('stem_','.80','-.20'))
    }
    Object.assign(mat,{defines:{...(dense(name)?{DENSE:1}:{}),...(spread(name)?{NEEDLES:spread(name)}:{}),THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
-   mat.customProgramCacheKey=()=>'crown32'+/^pine[56]/.test(name)+sides+tawny(name)+roof+flaming(name)+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+name.startsWith('grove')+name.startsWith('birch')+dome_+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
+   mat.customProgramCacheKey=()=>'crown52'+/^pine[56]/.test(name)+sides+tawny(name)+silvery(name)+roof+flaming(name)+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+name.startsWith('grove')+name.startsWith('birch')+dome_+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);dissolve(m,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m);onlyWhere(m,s,g)
    if(!roof&&shade){
     m.castShadow=true

@@ -16,7 +16,7 @@ import type {Stage} from './stage'
 
 const {PI,sin,cos,min,max,hypot,round,abs,sqrt,floor}=Math
 type V=[number,number,number]
-export type PalmKind='royal'|'date'|'groomed'|'canary'|'sabal'|'coconut'|'washington'|'fishtail'|'pruned'
+export type PalmKind='royal'|'date'|'groomed'|'canary'|'sabal'|'coconut'|'washington'|'clipped'|'fishtail'|'pruned'
 export type Palm={kind:PalmKind|'norfolk',x:number,z:number,h:number,y?:number,size?:number,lean?:readonly [number,number],seed?:number,dark?:number,tint?:readonly [number,number,number],/** the least share of its leaflets, for one that stands far off against the sky */fine?:number}
 type Kind={
  stem:readonly [number,number][],stemHue:readonly [number,number],scales?:number,ringed?:number
@@ -26,6 +26,7 @@ type Kind={
  pairs:number,leaf:number,wide:number,ahead:number             // leaflets on a side, their length and width, and how far they lean to the tip, in degrees
  vee:number,loose:number,sag:number                            // how they stand to the rib, how much that differs, and how their tips hang
  hue:readonly [number,number],old:number,dead:number,rib:number,fan?:readonly [number,number,number],fruit?:readonly [number,number]
+ hang?:number                                                  // a fan whose segments are free from the middle on: how far their ends hang, and more so the older the leaf is
  twice?:readonly [number,number,number]                        // a leaf of leaves: branches on a side, their length, and how much of the stem wears fronds
 }
 const kinds:Record<PalmKind,Kind>={
@@ -40,6 +41,8 @@ const kinds:Record<PalmKind,Kind>={
  sabal:{stem:[[.25,0],[.20,.04],[.19,.5],[.20,.94],[.24,1]],stemHue:[0x8f887b,0x6a6357],ringed:.2,n:[26,34],long:1.55,bare:1,up:[82,-62],bend:[.25,.75],pairs:0,leaf:1.15,wide:.062,ahead:0,vee:0,loose:0,sag:.30,hue:[0x547538,0x6f8d4c],old:0x9b8f58,dead:.10,rib:0x8ea35c,fan:[34,2.55,.42]},
  fishtail:{stem:[[.21,0],[.165,.05],[.14,.5],[.125,.9],[.08,1]],stemHue:[0x8a8878,0x66655a],ringed:.24,n:[19,25],long:4.1,bare:.16,up:[74,-30],bend:[.85,1.55],pairs:8,leaf:.34,wide:.19,ahead:58,vee:-18,loose:30,sag:.9,hue:[0x33461f,0x4f632f],old:0x746c36,dead:.10,rib:0x55642f,twice:[9,1.35,.42]},
  washington:{stem:[[.46,0],[.30,.05],[.24,.4],[.19,.92],[.22,1]],stemHue:[0x8c7c68,0x6d5e4d],ringed:.12,n:[30,38],long:1.35,bare:1,up:[84,-40],bend:[.10,.42],pairs:0,leaf:.98,wide:.058,ahead:0,vee:0,loose:0,sag:.22,hue:[0x44602f,0x5f7d40],old:0x8d7f55,dead:.13,rib:0xa39a5a,fan:[36,3.3,.10]},
+ // The same palm at a beach club, where somebody climbs up every spring: a small open head, no dead fan under it, fingers that hang free (0111).
+ clipped:{stem:[[.40,0],[.24,.05],[.20,.4],[.17,.92],[.21,1]],stemHue:[0x6f6252,0x52473a],ringed:.12,n:[21,27],long:1.12,bare:1,up:[86,-24],bend:[.08,.34],pairs:0,leaf:.86,wide:.050,ahead:0,vee:0,loose:0,sag:.20,hue:[0x4c6331,0x77893f],old:0x8d7f55,dead:.03,rib:0xa39a5a,fan:[38,3.0,.22],hang:.55},
 }
 const rand=(seed:number)=>{let a=seed|0||1;return ()=>{a=Math.imul(a^a>>>15,1|a);a=a+Math.imul(a^a>>>7,61|a)^a;return ((a^a>>>14)>>>0)/4294967296}}
 const add=(a:V,b:V,k=1):V=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],cross=(a:V,b:V):V=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=(a:V):V=>{const l=hypot(...a)||1;return [a[0]/l,a[1]/l,a[2]/l]}
@@ -87,7 +90,7 @@ function grow(g:Green,o:Palm,fine:number){
  const n=round(q.n[0]+(q.n[1]-q.n[0])*r()),turn0=r()*6.28
  for(let i=0;i<n;i++){
   const age=(i+.5)/n,last=age>1-q.dead,yaw=turn0+i*2.39996+(r()-.5)*.25,rise=(q.up[0]+(q.up[1]-q.up[0])*age**.82+(r()-.5)*13)*PI/180,bend=(q.bend[0]+(q.bend[1]-q.bend[0])*age)*(.8+.4*r())+(last?.35:0),long=q.long*size*(age<.06?.62+4*age:1)*(.88+.2*r()),roll=(r()-.5)*(q.fan?.7:.9)*(.3+age)
-  const side0:V=[cos(yaw),0,-sin(yaw)],tint=.86+.28*r(),seat=1-(q.twice?.[2]??0)*age**1.7,foot=q.twice?add(spine(seat),[sin(yaw),0,cos(yaw)],radius(seat)*.8):add(add(top,aim,-.22*size*age),[sin(yaw),0,cos(yaw)],radius(1)*(q.shaft?.3:.62));c.copy(hue);if(age>.72)c.lerp(new T.Color(q.old),(age-.72)*(1.4+r()));if(last){c.set(q.old).lerp(new T.Color(0x8a7350),.75);if(o.fine)c.multiply(new T.Color(...(o.tint??[1,1,1])))}
+  const side0:V=[cos(yaw),0,-sin(yaw)],tint=.86+.28*r(),seat=1-(q.twice?.[2]??0)*age**1.7,foot=q.twice?add(spine(seat),[sin(yaw),0,cos(yaw)],radius(seat)*.8):add(add(top,aim,-.22*size*age),[sin(yaw),0,cos(yaw)],radius(1)*(q.shaft?.3:.62));c.copy(hue);const ripe=q.hang?.80:.72;if(age>ripe)c.lerp(new T.Color(q.old),(age-ripe)*(1.4+r()));if(last){c.set(q.old).lerp(new T.Color(0x8a7350),.75);if(o.fine)c.multiply(new T.Color(...(o.tint??[1,1,1])))}
   const angle=(t:number)=>rise-bend*t**1.25,steps=fine>=.7?10:fine>.3?6:4,line:V[]=[foot],ways:V[]=[];for(let j=0;j<=steps;j++){const a=angle(j/steps);ways.push([sin(yaw)*cos(a),sin(a),cos(yaw)*cos(a)]);if(j<steps)line.push(add(line[j],ways[j],long/steps))}
   const on=(t:number)=>{const f=min(steps-.001,t*steps),j=floor(f),u=f-j;return {p:add([line[j][0]*(1-u),line[j][1]*(1-u),line[j][2]*(1-u)],line[j+1],u),w:unit(add([ways[j][0]*(1-u),ways[j][1]*(1-u),ways[j][2]*(1-u)],ways[j+1],u))}}
   const rib=new T.Color(q.rib).multiplyScalar(tint*(last?.7:1)),thick=(q.fan?.017:.030)*size*(q.shaft?1.1:1)
@@ -96,12 +99,12 @@ function grow(g:Green,o:Palm,fine:number){
   const leaf=(p:V,way:V,over:V,L:number,W:number,t:number)=>{
    // The way up of a leaf leans outwards from the crown: that is what makes a head of leaves round in the light.
    let up=unit(cross(over,way));if(up[1]<0)up=[-up[0],-up[1],-up[2]];const out=unit([p[0]-top[0],p[1]-top[1]+.7*size,p[2]-top[2]]),far=hypot(p[0]-top[0],p[1]-top[1],p[2]-top[2])/(q.long*size);up=unit(add(up,out,.55))
-   g.blade(p,way,over,L,W*wideK*(fine<.3?1.15:1),q.sag*(.6+.8*r())*(last?2:1),up,c,tint*(.90+.22*r())*(.40+.60*min(1,far*1.7))*(rise<-.2?.86:1),.16*t*t)
+   g.blade(p,way,over,L,W*wideK*(fine<.3?1.15:1),q.sag*(.6+.8*r())*(last?2:1)*(q.hang?1+q.hang*(.35+1.1*age)*(.5+r()):1),up,c,tint*(q.hang?.72+.52*r():.90+.22*r())*(.40+.60*min(1,far*1.7))*(rise<-.2?.86:1),.16*t*t)
   }
   if(q.fan){
    // A fan: segments round the end of a stalk that runs on into the blade and folds it down the middle.
    const [segments,arc,fold]=q.fan,{p,w}=on(.999),m=max(7,round(segments*fine)),up=unit(cross(w,side0)),S=unit(add([side0[0]*cos(roll),side0[1]*cos(roll),side0[2]*cos(roll)],up,sin(roll))),U=unit(cross(w,S))
-   for(let j=0;j<m;j++){const u=((j+.5)/m-.5)*2,a=u*arc,way=unit(add(add([w[0]*cos(a),w[1]*cos(a),w[2]*cos(a)],S,sin(a)),U,-fold*abs(u)-.15)),L=q.leaf*size*(1-.24*u*u)*(.92+.16*r());leaf(p,way,unit(cross(U,way)),L,q.wide*size*2.1,.7+.3*r())}
+   for(let j=0;j<m;j++){const u=((j+.5)/m-.5)*2,a=u*arc,way=unit(add(add([w[0]*cos(a),w[1]*cos(a),w[2]*cos(a)],S,sin(a)),U,-fold*abs(u)-.15)),L=q.leaf*size*(1-.24*u*u)*(q.hang?.80+.34*r():.92+.16*r());leaf(p,way,unit(cross(U,way)),L,q.wide*size*(q.hang?1.42:2.1),.7+.3*r())}
    continue
   }
   if(q.twice){

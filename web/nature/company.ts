@@ -120,7 +120,7 @@ export function pathsOf(r:Relief):Path[]{
 // Where a person who rides leaves the middle of the way by more than two metres: metres of the way and to the side of it, as the
 // scripted rider of tests/nature/company-ridden.test.ts goes. Nothing stands on that line, or the lens would look through it.
 const strays:Record<string,readonly (readonly [m:number,off:number])[]>={
- alps:[[1973,-1.3],[1977,-3],[1982,3.3],[1986,4.5],[1991,3.8],[1995,.9]],
+ alps:[[1973,-1.3],[1977,-3],[1982,3.3],[1986,4.5],[1991,3.8],[1995,.9],[1996,-4.2],[1996,-8]],
  blossom:[[2399,.6],[2403,1.1],[2408,2.9],[2413,6.4],[2417,10.9],[2423,14.5],[2427,16.3],[2432,19],[2438,19.5],[2444,16.9],[2448,11.8],[2454,6],[2458,2.7],[2465,-.9],[2469,-2.2],[2474,-2.7],[2478,-2.3],[2482,-1.3],[2490,1.3],[2494,2.6],[2499,3.6],[2503,4.1],[2507,4.3],[2512,3.9],[2516,2.9],[2521,1.7],[2526,.8]],
  bluegrass:[[2445,-.9],[2450,-1],[2454,-2],[2459,-3.1],[2463,-2.3],[2469,1.4],[2475,5.9],[2479,7.5],[2485,7.6],[2490,6.3],[2494,4.2],[2499,2]]}
 function strayed(r:Relief){const l=strays[r.c.land!]??[],way=wayOf(r),out:{x:number,v:number,r:number}[]=[],p:[number,number,number]=[0,0,0];for(let i=1;i<l.length;i++){const [a,x]=l[i-1],[b,y]=l[i],n=Math.ceil(Math.hypot(b-a,y-x)/1.2);for(let j=0;j<n;j++){way.point(a+(b-a)*j/n,x+(y-x)*j/n,p);out.push({x:p[0],v:p[1],r:.9})}}return out}

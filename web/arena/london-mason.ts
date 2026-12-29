@@ -7,7 +7,7 @@ import {ease,ripple} from './sward'
 import {paint} from './surfaces'
 
 const {PI,max,min,round}=Math
-export const brick=()=>paint('brick',0x66574c),red=()=>paint('brick',0x965843),stone=()=>paint('stone',0xbab5ab),ashlar=()=>paint('precast',0xbab3a2),shade=()=>paint('render',0xa39c90),white=()=>paint('timber',0xc8c3b7),lead=()=>paint('zinc',0x7f878c),dull=()=>paint('precast',0x8b8d88),pipe=()=>paint('steel',0x2a2b2d),blind=()=>paint('canvas',0xbdb6a8)
+export const brick=()=>paint('brick',0x5c4a40),red=()=>paint('brick',0x965843),stone=()=>paint('stone',0xbab5ab),ashlar=()=>paint('precast',0xbab3a2),shade=()=>paint('render',0xa39c90),white=()=>paint('timber',0xc5c2ba),lead=()=>paint('zinc',0x7f878c),dull=()=>paint('precast',0x8b8d88),pipe=()=>paint('steel',0x2a2b2d),blind=()=>paint('canvas',0xbbbbb6)
 export const slates=()=>[paint('stoneslate',0x807868),paint('stoneslate',0x7b7364),paint('stoneslate',0x847c6c)],pane=()=>paint('glass',0x3a444a)
 // The ground of the forecourt, of the court, and the lines of the wings over it.
 export const front={x:109.75,west:[-30.6,-13.1],east:[56.6,74.1],wing:204.25,ground:1.5,court:2.4,plinth:2.6,eave:14.7,top:20.7}
@@ -32,14 +32,15 @@ export function light(f:Face,u:number,v:number,w:number,h:number,low:boolean,o:{
  b.quad(R,f.at(u-w/2-e*.9,v+h+.06,.064),f.at(u+w/2+e*.9,v+h+.06,.064),f.at(u+w/2+e*1.15,v+h+.52,.064),f.at(u-w/2-e*1.15,v+h+.52,.064),f.way(0,1));b.hue=undefined
  // The sides along the court are only ever seen at a slant. There a window lies behind the edge of its brick: a pale blade, half of it dark
  // where no blind hangs, and no frame that stands out.
- if(o.slant){const y=s<.30?v+h-.10:s<.62?v+h*(.30+.4*t):v+.08,q=.60+.16*t,k=.7+.6*t,a=u-w/2,c=u+w/2
-  b.hue=[q,q*.99,q*.96];f.sheet(W,a+.10,y,c-.10,v+h-.08,.03);b.hue=undefined;if(y>v+.1){b.hue=[k*.62,k*.60,k*.58];f.sheet(G,a+.10,v+.08,c-.10,y,.03);b.hue=undefined}
-  for(const [x0,x1] of [[a,a+.12],[c-.12,c]] as const)f.box(W,x0,x1,v,v+h,.0,.15,'ktb');f.box(W,a,c,v+h-.10,v+h,.0,.15,'klr');f.box(W,a,c,v,v+.10,.0,.15,'klr');f.box(W,a,c,v+h*.5-.05,v+h*.5+.05,.03,.12,'klr');if(!low)f.box(W,u-.03,u+.03,v,v+h,.03,.10,'ktb')
+ if(o.slant){const y=s<.30?v+h-.10:s<.62?v+h*(.30+.4*t):v+.08,q=.38+.16*t,k=.7+.6*t,a=u-w/2,c=u+w/2
+  b.hue=[q,q*.99,q*.97];f.sheet(W,a+.10,y,c-.10,v+h-.08,.03);b.hue=undefined;if(y>v+.1){b.hue=[k*.62,k*.62,k*.63];f.sheet(G,a+.10,v+.08,c-.10,y,.03)}
+  // The frame lies no further out than the brick: one that stood out hid the red from everybody who looks along the wall.
+  b.hue=[.70,.70,.70];for(const [x0,x1] of [[a,a+.12],[c-.12,c]] as const)f.box(W,x0,x1,v,v+h,.0,.055,'ktb');f.box(W,a,c,v+h-.10,v+h,.0,.055,'klr');f.box(W,a,c,v,v+.10,.0,.055,'klr');f.box(W,a,c,v+h*.5-.05,v+h*.5+.05,.03,.06,'klr');if(!low)f.box(W,u-.03,u+.03,v,v+h,.03,.055,'ktb');b.hue=undefined
   f.box(stone(),a-.10,c+.10,v-.12,v,0,.16,'k');return}
  f.box(stone(),u-w/2-.12,u+w/2+.12,v-.13,v,0,.16,'k')
  f.box(W,u-w/2,u-w/2+.11,v,v+h,0,.13,'ktb');f.box(W,u+w/2-.11,u+w/2,v,v+h,0,.13,'ktb');f.box(W,u-w/2,u+w/2,v+h-.10,v+h,0,.13,'klr');f.box(W,u-w/2,u+w/2,v,v+.09,0,.13,'klr')
  const a=u-w/2+.11,c=u+w/2-.11,y0=v+.09,y1=v+h-.10,down=s<.30?0:s<.62?.35+.5*t:1,y=y1-(y1-y0)*down,k=.45+.75*t
- if(down>0){const q=.80+.18*t;b.hue=[q,q*(.99-.02*s),q*(.95-.06*s)];f.sheet(blind(),a,y,c,y1,.064);b.hue=undefined}
+ if(down>0){const q=.80+.18*t;b.hue=[q,q*(1-.02*s),q*(.99-.05*s)];f.sheet(blind(),a,y,c,y1,.064);b.hue=undefined}
  if(down<1){b.hue=[k,k*1.03,k*1.07];f.sheet(G,a,y0,c,y,.06);b.hue=undefined}
  f.box(W,a,c,(y0+y1)/2-.035,(y0+y1)/2+.035,.06,.125,'klr');if(low)return
  b.hue=[.80,.80,.79];for(let i=1;i<3;i++){const p=a+(c-a)*i/3;f.box(W,p-.022,p+.022,y0,y1,.06,.115,'ktb')}
@@ -53,9 +54,14 @@ export function cornice(f:Face,u0:number,u1:number,v:number,low:boolean){
  if(!low){const n=round((u1-u0)/.75);for(let i=0;i<=n;i++){const u=u0+(u1-u0)*i/n;f.box(W,u-.10,u+.10,v-.40,v-.24,.12,.56,'kt')}}else b.quad(W,f.at(u0,v-.42,.14),f.at(u1,v-.42,.14),f.at(u1,v-.24,.62),f.at(u0,v-.24,.62))
 }
 export const drain=(f:Face,u:number,v0:number,v1:number)=>{f.box(pipe(),u-.065,u+.065,v0,v1-.55,.03,.16,'kb');f.box(pipe(),u-.15,u+.15,v1-.75,v1-.45,.02,.24,'k')}
-// A stack of the chimneys: tall, oblong, with a waist of thin bands and pots nobody sees from below.
+// A stack of the chimneys: tall, oblong, on each side a panel set back between strips of brick, a crown of bands. Three hundred years of coal have
+// left them black towards the top, and the rain runs down the panels in streaks (0001). Pots nobody sees from below.
 export function stack(b:Body,x:number,z:number,y0:number,y1:number,w:number,d:number,low:boolean){
- const f=new Face(b,x,0,z,-PI/2),m=paint('brick',0x453e36);for(const [a,c,k,g] of [[y0-1.2,y0+.5,1.06,.10],[y0+.5,y1-1.0,1,0],[y1-1.02,y1-.72,.86,.09],[y1-.74,y1-.42,.70,.12],[y1-.44,y1-.12,.60,.16],[y1-.14,y1,.5,.12]] as const){const t=k*(.80+.30*lot([x,a,z]));b.hue=[t,t*.97,t*.94];f.box(m,-w/2-g,w/2+g,a,c,-d/2-g,d/2+g)}b.hue=undefined
+ const f=new Face(b,x,0,z,-PI/2),m=paint('brick',0x4d453a),tone=(k:number,n:number)=>{const t=k*(.82+.30*lot([x,n,z]));b.hue=[t,t*.975,t*.90]},n=low?1:6,v0=y0+.5,v1=y1-1.0
+ tone(1.06,1);f.box(m,-w/2-.10,w/2+.10,y0-1.2,v0,-d/2-.10,d/2+.10)
+ for(let i=0;i<n;i++){const a=v0+(v1-v0)*i/n,c=v0+(v1-v0)*(i+1)/n,k=1.02-.44*((i+.5)/n)**1.4;tone(k*.86,2+i);f.box(m,-w/2,w/2,a,c,-d/2,d/2,'tb')
+  if(!low)for(const [u0,u1,o0,o1] of [[-w/2,-w/2+.24,d/2,d/2+.07],[w/2-.24,w/2,d/2,d/2+.07],[-w/2,-w/2+.24,-d/2-.07,-d/2],[w/2-.24,w/2,-d/2-.07,-d/2],[-w/2-.07,-w/2,d/2-.24,d/2],[-w/2-.07,-w/2,-d/2,-d/2+.24],[w/2,w/2+.07,d/2-.24,d/2],[w/2,w/2+.07,-d/2,-d/2+.24]] as const){tone(k*1.12,20+i+u0*3+o0*5);f.box(m,u0,u1,a,c,o0,o1,'tb')}}
+ for(const [a,c,k,g] of [[y1-1.02,y1-.72,.66,.13],[y1-.74,y1-.42,.56,.09],[y1-.44,y1-.12,.50,.17],[y1-.14,y1,.42,.11]] as const){tone(k,40+a);f.box(m,-w/2-g,w/2+g,a,c,-d/2-g,d/2+g)}b.hue=undefined
 }
 export function dormer(f:Face,u:number,v:number,o:number,low:boolean,gabled:boolean){
  const {b}=f,W=white(),w=.62,h=1.95;b.hue=[.46,.50,.47];f.box(dull(),u-w-.13,u+w+.13,v,v+h+.1,o-2.6,o-.02,'kb');b.hue=undefined;for(const s of [-1,1])f.box(W,s<0?u-w-.17:u+w,s<0?u-w:u+w+.17,v,v+h+.1,o-.12,o+.06,'kb');f.box(W,u-w,u+w,v,v+.18,o-.1,o+.06,'kblr');f.box(W,u-w,u+w,v+h-.08,v+h+.1,o-.1,o+.06,'klr')

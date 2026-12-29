@@ -5,6 +5,7 @@ import type {Body,P3} from './body'
 import type {Cloths} from './labaule-cloth'
 import {east,stand} from './labaule-plan'
 import {Face} from './joinery'
+import {lot} from './lived'
 import type {Print} from './parts'
 import {flagpoles} from './real/poles'
 import type {Stage} from './real/stage'
@@ -105,6 +106,22 @@ export function big(stage:Stage,cloth:Cloths){
  for(const s of [-1,1]){
   const x=s*(half+.16),n=low?3:9,e:[number,number][]=[[.4,Y+.35]];for(let i=0;i<=n;i++){const z=-1.2+(back+.6)*i/n;e.push([z,at(-z/tread)+1.0])}e.push([W1,WALK+1.05]);across(x,.34,e,0)
   const o=s*(half-.05),f=(y:number,z:number):P3=>[o,y,z];b.leaf(net,f(WALK+1.0,W0-.1),f(WALK+.5,W1),f(lean(W1)-1.3,W1),f(lean(-8.4)-1.0,-8.4))
+ }
+ // Outside, the same wall is hung with slabs of white concrete, course over course with open joints. Up under the walk is a room with a pane as tall as
+ // a man and a rail before it, on the ground a shutter of grey sheet with red letters beside it and a door of glass (photograph 0086).
+ for(const s of [-1,1]){
+  const X_=s*(half+.345),zs=[.4,-1.2,back-.6,W1],ys=[Y+.35,at(1.2/tread)+1.0,at(-(back-.6)/tread)+1.0,WALK+1.05],crown=(z:number)=>{for(let i=1;i<4;i++)if(z>=zs[i])return ys[i-1]+(ys[i]-ys[i-1])*(zs[i-1]-z)/(zs[i-1]-zs[i]);return ys[3]}
+  const face=(m:Parameters<typeof b.quad>[0],z0:number,z1:number,y0:number,y1:number,o=0)=>{const P=(z:number,y:number):P3=>[X_+s*o,y,z],[p,q]=s>0?[max(z0,z1),min(z0,z1)]:[min(z0,z1),max(z0,z1)];b.quad(m,P(p,y0),P(q,y0),P(q,y1),P(p,y1),[0,0,1])}
+  const reach=(y:number)=>{let z=.4;while(z>W1&&crown(z)<y)z-=.1;return z},slab_=1.16,wide=2.42,joint=paint('concrete',0x8f908c)
+  for(let i=0,y=0;y<WALK+.9;i++,y+=slab_){
+   const e=reach(y+slab_*.5);if(e-W1<.6)break
+   for(let z=W1,j=0;z<e;j++){const q=min(e,z+(j?wide:i%2?wide*.5:wide));if(!low){tint(.90+.12*lot([i,j,s],5));face(w,z+.008,q-.008,y+.008,min(y+slab_,crown(q))-.008,.012);b.hue=undefined}z=q}
+   face(joint,W1,e,y-.006,y+.006,.006)
+  }
+  const frame_=paint('steel',0xd9dbd9),glass_=paint('glass',0x55666d),zc=W1+2.6,yw=WALK-1.9;face(glass_,zc-1.25,zc+1.25,yw,yw+2.2,.02);for(const z of [-1.25,-.42,.42,1.25])face(frame_,zc+z-.04,zc+z+.04,yw-.04,yw+2.24,.05);for(const y of [-.04,2.2])face(frame_,zc-1.29,zc+1.29,yw+y-.04,yw+y+.04,.05)
+  if(!low){for(let i=0;i<=22;i++)face(galv(),zc-1.65+3.3*i/22-.012,zc-1.65+3.3*i/22+.012,yw-.25,yw+.85,.34);face(galv(),zc-1.68,zc+1.68,yw+.83,yw+.89,.35);face(galv(),zc-1.68,zc+1.68,yw-.28,yw-.20,.35);for(const z of [-1.66,1.66])b.bar(galv(),[X_,yw-.24,zc+z],[X_+s*.35,yw-.24,zc+z],.05,.05,false)}
+  const sheet_=paint('sheet',0xa9afb1);face(sheet_,W1+.5,W1+4.1,.05,2.25,.03);if(!low)for(let i=0;i<=18;i++)face(paint('sheet',0x8b9193),W1+.5+3.6*i/18-.012,W1+.5+3.6*i/18+.012,.05,2.25,.036)
+  face(glass_,W1+4.4,W1+6.3,.05,2.3,.03);for(const z of [4.4,5.35,6.3])face(frame_,W1+z-.05,W1+z+.05,.05,2.34,.05);face(paint('steel',0xb0322c),W1+4.45,W1+6.25,1.75,2.0,.045)
  }
  // The press sits in a white box that hangs under three bays of the roof over the last rows: a sill, a front of glass with the name of the show on it, and a white band up to the laths.
  {

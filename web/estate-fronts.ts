@@ -5,13 +5,13 @@
 // The numbers go with Style.kind; a hundred times the colour of the awnings and a thousand times what the
 // balconies are closed with may be added to them.
 export const front={long:10,loggia:11,frame:12,glass:13,lattice:14,row:15} as const
-export const cloth={none:0,blue:1,yellow:2,white:3,orange:4,green:5,plain:6,rose:7} as const
+export const cloth={none:0,blue:1,yellow:2,white:3,orange:4,green:5,plain:6,rose:7,/* White, and hardly one of them let down. */linen:8,/* The same in blue. */azure:9} as const
 export const parapet={any:0,solid:1000,glass:2000,bars:3000} as const
 // Width of one bay in metres. It takes the place of the last case in the table of the other fronts.
 export const bays='mod(style,100.)==10.?6.2:mod(style,100.)==11.?3.7:mod(style,100.)==12.?3.1:mod(style,100.)==13.?3.0:mod(style,100.)==15.?3.3:3.2'
 // After dark the lamps of the streets paint the foot of every house orange. In the half hour after sunset (0059) they are only just on: a
 // little of it by the doors, and the fronts above stand violet in what is left of the sky.
-export const streets='if(night>.5&&night<1.1&&wallN.y<.5&&style>-.5&&vKind.w>-500.)glow+=wall*vec3(1.,.50,.17)*(.055*(.62+.38*cos(u*.23+seed*40.))*exp(-v/3.2)+.0012);'
+export const streets='if(night>.5&&night<1.1&&wallN.y<.5&&style>-.5&&vKind.w>-500.)glow+=wall*vec3(1.,.50,.17)*(.055*(.62+.38*cos(u*.23+seed*40.))*exp(-v/3.2)+.0012)*/* Up on the hill the lamps stand behind garden walls: from the port one sees no light on the foot of a house there (0059). */mix(1.,.05,smoothstep(170.,420.,length(vViewPosition)*spread));'
 export const fronts=/* glsl */`else if(style>9.5){
     float shut_=floor(style/1000.),awn=floor((style-1000.*shut_)/100.),kin=mod(style,100.),calm=smoothstep(.07,.34,px),lie=smoothstep(-.6,.6,v-shadeTop);
     if(kin>14.5){
@@ -68,8 +68,8 @@ export const fronts=/* glsl */`else if(style>9.5){
      // A rail on top of the parapet catches the light.
      wall=mix(wall,vec3(.55),(1.-behind_)*hole*inside(abs(fv-top_)-.03,px)*(1.-calm)*.8);
      // Awnings, let down where somebody is at home: one here, three in a row there.
-     float choice=awn>.5?awn:floor(h1(seed*73.)*9.),some_=awn>.5?.34:.20,here=step(h1(floor(cu*.5+cv*.37)*3.3+cv*19.1+seed*61.),some_)*step(.12,id);
-     if((choice<6.5||awn>6.5)&&choice>.5&&kin<12.5&&behind_<.5){vec3 dye=awn>6.5?vec3(.60,.27,.27):choice<1.5?vec3(.030,.17,.50):choice<2.5?vec3(.80,.53,.05):choice<3.5?vec3(.70,.67,.60):choice<4.5?vec3(.62,.20,.05):choice<5.5?vec3(.04,.19,.11):vec3(.46,.38,.26);
+     float choice=awn>.5?awn:floor(h1(seed*73.)*9.),some_=awn>7.5?.07:awn>.5?.34:.20,here=step(h1(floor(cu*.5+cv*.37)*3.3+cv*19.1+seed*61.),some_)*step(.12,id);
+     if((choice<6.5||awn>6.5)&&choice>.5&&kin<12.5&&behind_<.5){vec3 dye=awn>8.5?vec3(.030,.17,.50):awn>7.5?vec3(.66,.65,.63):awn>6.5?vec3(.60,.27,.27):choice<1.5?vec3(.030,.17,.50):choice<2.5?vec3(.80,.53,.05):choice<3.5?vec3(.70,.67,.60):choice<4.5?vec3(.62,.20,.05):choice<5.5?vec3(.04,.19,.11):vec3(.46,.38,.26);
       float fall_=kin>11.5?.7:.75+.75*id2,aw=inside(max(abs(fu)-side*.94,abs(fv-(s-.06-fall_*.5))-fall_*.5),px);aw=mix(aw*here,some_*.17,haze_)*mix(1.,mid_*.6,gable);
       wall=mix(wall,dye*(.86+.22*smoothstep(s-.06-fall_,s-.06,fv)),aw);sunlit=mix(sunlit,lie,aw);glassy*=1.-aw;crease=mix(crease,1.,aw);}
      // Pots and hedges that hang over the edge, most of them on the top floor.

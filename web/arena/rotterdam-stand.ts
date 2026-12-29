@@ -12,7 +12,7 @@ import {paint} from './surfaces'
 import {strolls} from './real/passing'
 
 const {PI,abs,asin,floor,hypot,max,min,round}=Math
-const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0xc0a68e,BEAM=0xc3a287,NIGHT=0x333d44
+const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0xbba78e,BEAM=0xbfa588,NIGHT=0x333d44
 export const levels={walk:1.28,first:1.72,rise:.335,tread:.82,rows:8,terrace:4.45,balcony:8.86,eave:13.55} as const
 const {walk:W,first:Y0,rise,tread,rows,terrace:F,balcony:U,eave:R}=levels
 const bay=7.04,half=38.7,back=-20.7
@@ -76,21 +76,33 @@ export function grandstand(stage:Stage,cloth:Cloths){
  }
  // ---- the roof: pine boards underneath, a beam over every column that grows thinner towards its cut end, a pale edge, black felt
  {const z0=back,z1=-1.6,pine=paint('timber',PINE),beam=paint('timber',BEAM),rake=(z:number)=>R+.012*(z1-z)
-  const strips=low?3:50;for(let i=0;i<N;i++)for(let j=0;j<strips;j++){const a=z1-.12+(-11.3-z1)*j/strips,c=z1-.12+(-11.3-z1)*(j+1)/strips,k=(.84+.26*r())*(r()<.07?.82:1);b.hue=[k,k*(.955+.05*r()),k*(.90+.12*r())];b.quad(pine,[X(i),rake(c),c],[X(i+1),rake(c),c],[X(i+1),rake(a),a],[X(i),rake(a),a],[1,0,0])}
+  const strips=low?3:50;for(let i=0;i<N;i++)for(let j=0;j<strips;j++){const a=z1-.12+(-11.3-z1)*j/strips,c=z1-.12+(-11.3-z1)*(j+1)/strips,parts=low?[0,1]:[0,.22+.5*r(),1];
+   // No board is as long as a bay: where the next one was glued on, the tone changes.
+   for(let q=1;q<parts.length;q++){const k=(.80+.30*r())*(r()<.10?.80:1),x0=X(i)+(X(i+1)-X(i))*parts[q-1],x1=X(i)+(X(i+1)-X(i))*parts[q];b.hue=[k,k*(.955+.055*r()),k*(.90+.15*r())];b.quad(pine,[x0,rake(c),c],[x1,rake(c),c],[x1,rake(a),a],[x0,rake(a),a],[1,0,0])}}
   // The joints between the boards.
   // They came to the site as plates of six boards: between two plates one sees a dark gap, between two boards hardly a line.
   b.hue=undefined;if(!low){const w=(-11.3-z1)/50;for(let j=1;j<50;j++){const z=z1-.12+w*j,wide=j%6===4;b.slab(paint('render',wide?0x2a1a0e:0x8a6845),0,rake(z)-.001,z,2*half,.004,wide?.013:.005,'tlrkf',[1,0,0])}}
   // Spruce from the sawmill has knots, some no larger than a coin, dark and with a paler ring, and they come in rows where a whorl of branches was.
-  if(!low)for(let i=0;i<1100;i++){const x=-half+2*half*r(),z=-11.1+.186*(floor(r()*50)+.18+.64*r()),y=rake(z)-.004,w=.009+.013*r(),l=w*(1.1+.7*r()),k=.6+.8*r();b.hue=[k,k*.92,k*.86];const m=paint('render',0x55351e),p=.42;b.quad(m,[x-l,y,z+w*p],[x-l,y,z-w*p],[x+l,y,z-w*p],[x+l,y,z+w*p]);b.quad(m,[x-l*p,y-.0005,z+w],[x-l*p,y-.0005,z-w],[x+l*p,y-.0005,z-w],[x+l*p,y-.0005,z+w])}
+  if(!low)for(let i=0;i<4300;i++){const x=-half+2*half*r(),z=-11.1+.186*(floor(r()*50)+.18+.64*r()),y=rake(z)-.004,w=.009+.017*r()*r()+.004*r(),l=w*(1.1+.7*r()),k=.55+.95*r();b.hue=[k,k*.92,k*.86];const m=paint('render',0x55351e),p=.42;b.quad(m,[x-l,y,z+w*p],[x-l,y,z-w*p],[x+l,y,z-w*p],[x+l,y,z+w*p]);b.quad(m,[x-l*p,y-.0005,z+w],[x-l*p,y-.0005,z-w],[x+l*p,y-.0005,z-w],[x+l*p,y-.0005,z+w])}
   b.hue=undefined
-  for(let i=0;i<=N;i++){const x=min(half-.14,max(-half+.14,X(i))),k=.88+.22*r(),P=(z:number,d:number,s:number):P3=>[x+s*.12,rake(z)-d,z],cut:[number,number][]=[[-11.35,1.22],[-7.4,1.06],[-4.4,.72],[-2.35,.40]];b.hue=[k,k*.98,k*.94];for(let j=1;j<cut.length;j++){const [za,da]=cut[j-1],[ze,de]=cut[j];b.quad(beam,P(ze,de,1),P(za,da,1),P(za,0,1),P(ze,0,1),[0,0,1]);b.quad(beam,P(za,da,-1),P(ze,de,-1),P(ze,0,-1),P(za,0,-1),[0,0,1]);b.quad(beam,P(za,da,-1),P(za,da,1),P(ze,de,1),P(ze,de,-1),[0,0,1])}b.quad(beam,P(-2.35,.40,-1),P(-2.35,.40,1),P(-2.12,0,1),P(-2.12,0,-1));b.hue=undefined}
+  for(let i=0;i<=N;i++){const x=min(half-.14,max(-half+.14,X(i))),k=.88+.22*r(),P=(z:number,d:number,s:number):P3=>[x+s*.12,rake(z)-d,z],cut:[number,number][]=[[-11.35,1.22],[-7.4,1.06],[-4.4,.72],[-2.35,.40]];b.hue=[k,k*.98,k*.94];for(let j=1;j<cut.length;j++){const [za,da]=cut[j-1],[ze,de]=cut[j];if(low){b.quad(beam,P(ze,de,1),P(za,da,1),P(za,0,1),P(ze,0,1),[0,0,1]);b.quad(beam,P(za,da,-1),P(ze,de,-1),P(ze,0,-1),P(za,0,-1),[0,0,1])}b.quad(beam,P(za,da,-1),P(za,da,1),P(ze,de,1),P(ze,de,-1),[0,0,1])}b.quad(beam,P(-2.35,.40,-1),P(-2.35,.40,1),P(-2.12,0,1),P(-2.12,0,-1));
+   // Every beam is glued from boards laid flat on each other, and each board has the tone of its own tree. A thin line of glue between them.
+   const reach=(d:number)=>{for(let j=1;j<cut.length;j++){const [za,da]=cut[j-1],[ze,de]=cut[j];if(d>=de&&d<=da)return za+(ze-za)*(da-d)/(da-de)}return d>1.22?-11.35:-2.35+.23*(1-d/.40)}
+   if(!low)for(const s of [-1,1])for(let j=0;j<14;j++){const d0=1.22*j/14,d1=1.22*(j+1)/14,e0=reach(d0),e1=reach(d1),m=-11.35+(e1+11.35)*(.2+.6*r());for(const [a0,a1,c0,c1] of [[-11.35,-11.35,m,m],[m,m,e0,e1]]){const q=k*(.86+.24*r());b.hue=[q,q*(.95+.05*r()),q*(.90+.10*r())];const A=P(a1,d1,s),B=P(c1,d1,s),C=P(c0,d0,s),D=P(a0,d0,s);if(s>0)b.quad(beam,B,A,D,C,[0,0,1]);else b.quad(beam,A,B,C,D,[0,0,1])}
+    if(j){b.hue=undefined;const g=P(-11.3,d0+.0025,s*1.006),h=P(e0-.03,d0+.0025,s*1.006),g2=P(-11.3,d0-.0025,s*1.006),h2=P(e0-.03,d0-.0025,s*1.006);if(s>0)b.quad(paint('render',0x7c5f42),h,g,g2,h2,[0,0,1]);else b.quad(paint('render',0x7c5f42),g,h,h2,g2,[0,0,1])}}
+   b.hue=undefined
+   // The cables run in a white channel along the foot of every second beam, and at its end sits the steel eye for the banners.
+   if(!low&&i%2&&i<N){for(let j=1;j<cut.length;j++){const [za,da]=cut[j-1],[ze,de]=cut[j],q=j===cut.length-1?-.25:0;b.bar(paint('zinc',0xe3e1da),P(za,da-.045,1.26),P(ze+q,de-.045,1.26),.05,.075,j===cut.length-1)}b.bar(galv(),P(-2.62,.02,1.15),P(-2.62,.56,1.15),.05,.012);b.pipe(galv(),[P(-2.62,.56,1.15),P(-2.62,.66,1.0),P(-2.62,.60,.4)],.012,4)}
+   // Glued beams of the same wood have their knots on both sides.
+   if(!low)for(let j=0;j<64;j++){const t=j%2?1:-1,z=-11.2+8.6*r(),at=cut.findIndex(q=>q[0]>=z),[za,da]=cut[at-1],[ze,de]=cut[at],deep=da+(de-da)*(z-za)/(ze-za),w=.012+.017*r(),l=w*(1.2+.8*r()),y=rake(z)-.05-(deep-.10)*r(),c=.6+.7*r(),X_=x+t*.1215,p=.42,m=paint('render',0x55351e),face=(l:number,w:number,o:number)=>{const c4:P3[]=[[X_+t*o,y-w,z+l],[X_+t*o,y-w,z-l],[X_+t*o,y+w,z-l],[X_+t*o,y+w,z+l]];b.quad(m,...(t>0?c4:c4.reverse()) as [P3,P3,P3,P3])};b.hue=[c,c*.92,c*.86];face(l,w*p,0);face(l*p,w,.0005)}
+   b.hue=undefined}
   // The edge: a gutter of pale metal and the black rim of the felt over it.
   b.quad(paint('zinc',0xdfe2e3),[-half,R-.03,z1],[half,R-.03,z1],[half,R+.30,z1],[-half,R+.30,z1],[1,0,0]);b.quad(paint('zinc',0xc8cccd),[-half,R-.03,z1-.13],[half,R-.03,z1-.13],[half,R-.03,z1],[-half,R-.03,z1],[1,0,0]);b.slab(dark,0,R+.36,z1-.02,2*half+.06,.12,.12,'k',[1,0,0])
   const felt=paint('render',0x33373a);b.quad(felt,[-half,R+.40,z1],[half,R+.40,z1],[half,R+.62,z0],[-half,R+.62,z0],[1,0,0]);for(const s of [-1,1]){const A:P3=[s*half,R-.03,z1],B_:P3=[s*half,R+.2,z0],C_:P3=[s*half,R+.64,z0],D_:P3=[s*half,R+.40,z1];b.quad(paint('zinc',0xd6dadb),...(s>0?[A,B_,C_,D_]:[B_,A,D_,C_]) as [P3,P3,P3,P3])}
   if(!low)for(const [x,z,w] of [[-29,-9,1.3],[-22,-16,.5],[-9,-8,.5],[-3,-14,.5],[6,-7.5,.9],[14,-15,.5],[26,-9,.5],[33,-13,1.3]] as const)b.slab(paint('zinc',0xd9dcdc),x,R+.75,z,w,.5,w,'b')
   // Floodlights for the winter lessons, dark, their glass clouded, and a grey loudspeaker by every other one.
   for(let i=0;i<N;i++)for(const [dx,z,k] of [[.16,-2.6,0],[.30,-6.1,2]] as const){if(k&&(low||i%3===1))continue;const x=X(i)+bay*dx,y=rake(z);b.pipe(galv(),[[x,y,z],[x,y-.22,z]],.016,low?3:4);b.slab(paint('steel',0x34383a),x,y-.27,z,.40,.10,.31,'');b.slab(paint('fibre',0xc9ccca),x,y-.325,z,.33,.012,.24,'t')
-   if(!k&&i%2){const u=x+.55,v=z+.42,g=paint('render',0xa7a69f);b.pipe(galv(),[[u,y,v],[u,y-.14,v]],.014,low?3:4);b.slab(g,u,y-.27,v,.36,.24,.22,'f');b.slab(paint('canvas',0x5b5c58),u,y-.27,v+.11,.31,.19,.012,'k')}}
+   if(!k&&i%2){const u=x+.55,v=z+.42,g=paint('render',0xa7a69f);b.pipe(galv(),[[u,y,v],[u,y-.14,v]],.014,low?3:4);b.pipe(g,[[u,y-.27,v-.17],[u,y-.27,v+.13]],.135,low?6:14,.135,true);b.pipe(paint('canvas',0x5b5c58),[[u,y-.27,v+.128],[u,y-.27,v+.136]],.115,low?6:14,.115,true)}}
  }
  // ---- both ends: blocks of the same brick with a rounded corner on the outside, a terrace on each, cloth in its rail
  for(const s of [-1,1] as const){

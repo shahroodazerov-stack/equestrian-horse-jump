@@ -134,21 +134,24 @@ function tent(s:Stage){
 // ---- what stands on the meadow all year: the Derby wall, the ditch beside it, hedges, the water, the planks ----
 // Down towards the start it is as steep as a flight of stairs, fifty degrees, with the edge trodden round.
 const descent=(z:number)=>{const t=min(1,max(0,(z+39.3)/2.9));return 1-.72*t-.28*t*t*(3-2*t)}
-const slope=(z:number)=>3.05*ease(-57.4,-49.6,z)*descent(z)
+// Up from behind (0170): a row of sleepers one steps over, a lower half that bulges, a tread, and the steeper upper half. It is mown.
+const slope=(z:number)=>(.38*ease(-57.66,-57.42,z)+1.24*ease(-57.7,-54.1,z)+1.43*ease(-53.7,-49.7,z))*descent(z)
 // Where they come down the turf is torn in runs that follow the slope, with grass left between them, not in one bare strip.
 const torn=[27.0,-38.2,3.6,3.7] as const
 function meadow(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things']>{
- const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',wild:.26,mown:0,bare:0x776447,long:.62,fresh:.42,scar:torn}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2,tint:0x7f9a70})
+ const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',cut:true,wild:.26,mown:0,bare:0x67563e,long:.62,fresh:.42,scar:torn,lift:[1.95,1.90,2.9]}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2,tint:0x7f9a70})
  // The wall: a back of grass one climbs, a flat top, and three metres of bare earth to slide down towards the start.
  {const h=(x:number,z:number)=>{const u=abs(x-28),side=1-ease(5.6,8.2,u),face=z>-40.4&&z<-35.6?min(1,(z+40.4)/.8,(-35.6-z)/.5):0,open_=face>0?ease(-.02,.30,bareAt(torn,x,z)):0;
    // Without its turf the slope lies a hand lower, trodden into steps and hollows.
    return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)-face*open_*(.09+.20*(drift(x*1.9+3,z*2.9)-.35)+.13*(drift(x*4.6,z*5.6+8)-.5)+(low?0:.11*(drift(x*4.4+1,z*.9)-.5)+.085*(drift(x*10.5,z*9.4+3)-.5)+.045*(drift(x*21,z*19+5)-.5)))},net=low?undefined:{xs:lines(18.6,37.4,24.6,31.6,.34,.058),zs:lines(-58,-32.6,-40.4,-35.4,.30,.062)},hill=mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:20,nz:32,...net,h,name:'Derby wall'})
   if(!low)clods(s.root,lawn,h,r,{scar:torn,wide:4.6,z0:-40,deep:4.7,most:260})
-  if(!low)hang(s.root,h,r,hill,{scar:torn,box:[21.7,34.4,-40.7,-35.6],tufts:14500,at:[28,1.6,-38]})
+  if(!low)hang(s.root,h,r,hill,{scar:torn,box:[21.7,34.4,-40.7,-35.6],tufts:14500,at:[28,1.6,-38],light:[1.75,1.95,3.0]})
   // Hornbeam down both sides, cut to follow the slope once a year and grown out since: no two metres of it have one height, and here and
   // there a shoot of the summer stands over the rest (0047, 0090). A white rail on the top and crossed flags at the edge.
   for(const e of [-1,1]){const lump=(q:number)=>drift(q*13+e*7,e*3+4)-.5,line=Array.from({length:low?13:88},(_,i)=>{const q=i/(low?12:87),z=-56.8+(e<0?21.6:20.9)*q,h=slope(z);return [28+e*(6.75+.12*sin(q*9+e)),z,-.08,2.35+.70*(drift(q*6+e*4,2.5)-.5)+.14*(drift(q*23+e,5.5)-.5),1.18+.92*h+.70*lump(q)+.34*(drift(q*29,e+9)-.5)] as const});g.bank(line,{loose:4.2,lift:1.25,tint:0xd2dc92,lit:1.2,heart:0x4b6428,soft:.30})}
   const f=new Face(b,28,3.0,-48.6,0);for(const u of [-4.2,-1.4,1.4,4.2])f.box(W,u-.07,u+.07,-.2,1.05,-.07,.07,'b');for(const v of [.42,.9])f.box(W,-4.3,4.3,v,v+.12,.05,.11,'');for(const [e,c] of [[-1,0xc4262e],[1,0xf2f1ec]] as const){const x=28+e*3.6;b.pipe(W,[[x,2.6,-39.4],[x+e*.04,4.86,-39.36]],.022,6);const m=paint('timber',c),y=4.60;b.leaf(m,[x+e*.05,y,-39.36],[x+e*.27,y-.02,-39.30],[x+e*.20,y+.10,-39.32],[x+e*.05,y+.12,-39.36]);b.leaf(m,[x+e*.05,y+.12,-39.36],[x+e*.20,y+.10,-39.32],[x+e*.28,y+.23,-39.30],[x+e*.05,y+.25,-39.36])}
+  // The sleepers at the foot of the climb, two high, joined where they happened to end.
+  {const f=new Face(b,28,0,-57.6,PI),m=paint('timber',0x6a523e);for(const [y,ends] of [[0,[-6.3,-3.9,-1.3,1.25,3.8,6.3]],[.2,[-6.3,-5.1,-2.6,-.05,2.5,5.05,6.3]]] as const)for(let i=0;i+1<ends.length;i++){const o=.012*sin(i*5+y*40);f.box(m,ends[i]!+.006,ends[i+1]!-.006,y-.05,y+.195+.006*sin(i*3+y*9),-.12+o,.10+o,'b')}}
   // At its foot on the side of the stand young privet of the yellow sort, never two of a height.
   for(const [x,z,q,h,t] of [[18.6,-35.2,.62,1.05,0xf3e58a],[17.3,-34.5,.5,.8,0xe9dc86],[19.9,-34.7,.42,.62,0xf6eb9c],[37.6,-34.9,.6,.95,0xeee08a],[38.9,-34.3,.45,.7,0xf3e58a]] as const)g.shrub(x,0,z,q,h,'olive',{tint:t})
   things.push({x:28,z:-50,r:8.6,h:3.6},{x:28,z:-41,r:8.6,h:3.6})
@@ -260,11 +263,11 @@ const trees:Plant[]=[
  // Behind the tent the limes along the road, then the gardens on its other side.
  ...row(13,i=>[-74+i*9.2+2*sin(i*2.2),-110-3.4*abs(sin(i*1.9)),18+6*abs(sin(i*2.7))]).map(([x,z,h],i)=>tree(x,z,h,i+80,.66)),...row(12,i=>[-80+i*12.6+3*sin(i*1.4),-135-6*abs(sin(i*2.3)),19+6*abs(sin(i*1.5))]).map(([x,z,h],i)=>tree(x,z,h,i+100,.7)),
  // Beyond the wall and along the top of the slope on the right, far enough back that no crown grows through a tent.
- ...([[42.4,-80,26],[52,-79,24],[60,-96,20],[36.4,-88,24],[36,-97,25],[40.6,-96,22],[24.6,-99,27],[16.8,-104,24],[9,-108,25],[46,-101,22],[128,-74,19],[134,-90,20]] as const).map(([x,z,h],i)=>tree(x,z,h,i+120)),
+ ...([[42.4,-80,26],[52,-79,24],[60,-96,20],[36.4,-88,24],[36,-97,25],[40.6,-96,22],[24.6,-99,27],[16.8,-104,24],[9,-108,25],[46,-101,22],[128,-74,19],[134,-90,20]] as const).map(([x,z,h],i)=>{const t=tree(x,z,h,i+120);return {...t,tint:t.tint!*1.2,dye:(t.dye??[1,1,1]).map((v,k)=>v*[1.6,1.55,1.8][k]) as [number,number,number]}}),
  // Two old poplars side by side, bare to the height of a roof, and under their crowns one sees the houses over the road.
- ...([[56.4,-69.6,27,.50],[58.9,-71.2,25,.46]] as const).map(([x,z,h,w],i)=>({...tree(x,z,h,i+350,w,i?'poplar0+':'poplar2+'),tint:1.1})),
+ ...([[56.4,-69.6,27,.50],[58.9,-71.2,25,.46]] as const).map(([x,z,h,w],i)=>({...tree(x,z,h,i+350,w,i?'poplar0+':'poplar2+'),tint:1.3,dye:[1.75,1.70,2.0] as [number,number,number]})),
  // Weeping birches behind the wall, the youngest green in the park (0047, 0090).
- ...([[41.6,-68.4,17,.62],[37.4,-73.6,15,.66],[45.4,-73.2,18,.58],[33.6,-92,16,.6]] as const).map(([x,z,h,w],i)=>({...tree(x,z,h,i+360,w,i%2?'birch9+':'birch8+'),tint:1.18})),
+ ...([[41.6,-68.4,17,.62],[37.4,-73.6,15,.66],[45.4,-73.2,18,.58],[33.6,-92,16,.6]] as const).map(([x,z,h,w],i)=>({...tree(x,z,h,i+360,w,i%2?'birch9+':'birch8+'),tint:1.45,dye:[2.1,2.05,2.3] as [number,number,number]})),
  // Before the houses over the road the hedges have been let grow: hazel, hawthorn and one lilac, as high as the rail of the loggias and never closed.
  ...row(13,i=>[65.5+i*4.7+1.3*sin(i*2.7),-78.6-1.9*abs(sin(i*1.9)),i%4===2?2.6:4.1+1.9*abs(sin(i*2.3))]).map(([x,z,h],i)=>({...tree(x,z,h,i+340,1.25,i%2?'maple1+':'maple2+'),y:-.22*h,tint:1.25})),
  // Past the start one oak as old as the park, broader than it is high, then sky, then lower ones farther off (photographs 2387, 0320, 0338).

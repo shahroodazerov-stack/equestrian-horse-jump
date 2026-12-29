@@ -42,6 +42,8 @@ const under:[number,number,number,1?][]=[
 // Whatever the nursery had left over is pushed in between them, root ball against root ball: from ten paces a thicket is one dark
 // mass with white tips in it. The mat it stands on, how many, and how far from its middle they begin.
 const thickets:[mat:number,n:number,from:number][]=[[0,12,.25],[1,11,.15],[2,9,.25],[3,12,.20],[4,13,.20],[5,13,.10],[6,14,.10],[7,13,.12],[8,4,.3],[9,6,.3]]
+// The firs at the two gates: x, z, how high, and whether they are sprayed white.
+export const gateFirs=[[18.35,59.35,1.9,1],[17.55,59.5,1.15,1],[19.25,59.72,3.1,0],[26.35,59.35,2.2,1],[27.02,58.7,1.45,1],[26.95,59.6,3.3,0],[-20.25,59.55,2.0,1],[-21.15,59.0,1.3,1],[-19.75,59.75,2.9,0],[-27.0,53.05,1.8,1],[-26.35,54.0,1.2,1]] as const
 export function pond(s:Stage,b_:Body,lamps:{rows:readonly number[],high:number}){
  void b_
  const {low}=s,b=new Body(),root=group(s.root),r=rand(1926),turf=turfPaint(0x263a1f),dark=paint('render',0x1b1d1e),log=paint('timber',0x8a6442),pale=paint('timber',0xd2ab74)
@@ -91,18 +93,20 @@ export function pond(s:Stage,b_:Body,lamps:{rows:readonly number[],high:number})
  const k=new Craft(low,8*13+1926),l=new Leaves(low,8*17+1926),g={k,l,r:l.r}
  const red=new T.Color(15,1.7,.8),fir=(k:number):[number,number,number]=>[.48*k,.70*k,(.98-.08*k)*(.85+.3*r())]
  for(const [i,[x,z,h,what]] of firs.entries()){if(low&&i%3===1||!laid(x,z))continue;const c=.9+.25*r();spruce(g,x,.085,z,h*(.92+.16*r()),what==='w'?'flocked':what==='r'?red:fir(c),what==='w'?.80:.60,what==='w'?1.52:1.61)}
+ // At both gates firs from the same nursery, half of them sprayed white, low junipers at their feet (0055, 0010).
+ for(const [i,[x,z,h,white]] of gateFirs.entries()){if(low&&i%2)continue;const c=.9+.25*r();spruce(g,x,.03,z,h,white?'snow':fir(c*1.75),white?.64:.50,white?1.60:1.68);if(!low)for(let j=0;j<2;j++){const a=j*2.1+i;spruce(g,x+.42*cos(a),.03,z-.14-.30*Math.abs(sin(a)),.34+.20*r(),j===1&&white?'snow':fir(c*1.6),.30,1.9)}}
  // Between the firs hardly any turf shows: dwarf pines, low junipers and bushes of box from the same nursery fill the thickets up to the knee.
  if(!low)for(const [x,z,h,box] of under){if(!laid(x,z))continue;const c=.85+.3*r();if(box)shrub(g,[x,.085,z],h*(.9+.2*r()),h*(.60+.22*r()),{kind:'privet',tint:new T.Color(.62*c,.70*c,.52),size:.42,slim:.7,full:.62,stems:2});else spruce(g,x,.085,z,h*(.9+.35*r()),fir(c*.95),.38+.08*r(),2.0+.4*r())}
  if(!low)for(const [m,n,from] of thickets){const [x,z,a,c,turn]=mats[m],q=turn*PI/180;for(let i=0;i<n;i++){
   const t=i*2.39996+m,e=from+(.86-from)*Math.sqrt((i+.5)/n),u=a*e*cos(t),v=c*e*sin(t),X=x+u*cos(q)-v*sin(q)+.2*(r()-.5),Z=z+u*sin(q)+v*cos(q)+.2*(r()-.5);if(hypot(X-heart[0],Z-heart[1])<rim(Math.atan2(X-heart[0],Z-heart[1]))+.10||hypot(X-2.55,Z+13.75)<1.3||hypot(X-3.15,Z+12.9)<.95||firs.some(f=>hypot(f[0]-X,f[1]-Z)<.27)||!laid(X,Z))continue
-  const h=(.55+.75*r()**1.4)*(1.12-.35*e),k_=.82+.3*r(),white=r()<.17;spruce(g,X,.085,Z,h,white?'flocked':fir(k_*.95),.35+.08*r(),1.90+.45*r())}}
+  const h=(.55+.75*r()**1.4)*(1.12-.35*e),k_=.82+.3*r(),white=r()<.17;spruce(g,X,.085,Z,h,white?'flocked':fir(k_*.95),.325+.075*r(),1.95+.45*r())}}
  // What stands up out of the turf: blades all over it, more of them and longer ones along the cut edge.
  if(!low){
   const spots:[number,number,number,number][]=[]
   for(const [x,z,a,c,turn] of mats){const q=turn*PI/180,C=cos(q),S=sin(q);for(let i=0,m=Math.round(a*c*PI*430);i<m;i++){
    const t=r()*2*PI,rim_=i%4===0,e=rim_?.93+.075*r():Math.sqrt(r())*.96,k=e*(1+.07*sin(3*t+x)+.05*sin(5*t+z)),u=a*k*cos(t),v=c*k*sin(t),X=x+u*C-v*S,Z=z+u*S+v*C,d=hypot(X-heart[0],Z-heart[1]);if(d<rim(Math.atan2(X-heart[0],Z-heart[1]))+.08)continue
    spots.push([X,Z,e<.93?.088:.085-.043*min(1,(e-.93)/.07),rim_?1:0])}}
-  for(let i=0;i<13500;i++){const t=r()*2*PI,w=strip(t)<.12?0:edge(t)-rim(t)-.06;if(w<=0||r()>w/1.15)continue;const rim_=i%4===0,e=rim_?(r()<.7?1-.05*r():.03*r()):r(),[X,,Z]=at(t,.06+w*e,0);spots.push([X,Z,.085-.04*e,rim_?1:0])}
+  for(let i=0;i<11500;i++){const t=r()*2*PI,w=strip(t)<.12?0:edge(t)-rim(t)-.06;if(w<=0||r()>w/1.15)continue;const rim_=i%4===0,e=rim_?(r()<.7?1-.05*r():.03*r()):r(),[X,,Z]=at(t,.06+w*e,0);spots.push([X,Z,.085-.04*e,rim_?1:0])}
   root.add(turfBlades(0x263a1f,spots,1926))
  }
  // White poinsettias in twos and threes at the foot of the firs, dry grass, a bush that has lost its leaves.

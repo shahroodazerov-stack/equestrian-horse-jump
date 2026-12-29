@@ -54,7 +54,7 @@ export function ring(s:Stage,q:Signs){
  // Before the terrace they are twenty-one metres long: the corner one white, as in the photographs taken from the far rail.
  for(let i=0;i<6;i++){const z0=Z-21*i,z1=max(-Z,z0-21);boards(b,q,[X,z1],[X,z0],i+9,{low,part:[1-(z0-z1)/21,1],cap:0xdedbd3,long:true})}
  // Far end: black on the half before the terrace, slats before the run-off. Gate end the same, and a gate of slats at the corner too.
- boards(b,q,[-1.4,-Z],[6.6,-Z],20,{low,part:[.0,.52],back:true});boards(b,q,[6.6,-Z],[X,-Z],22,{low,back:true});gate(b,[-X,-Z],[-1.4,-Z],{low,seed:3})
+ boards(b,q,[-1.4,-Z],[6.6,-Z],20,{low,part:[.36,.88],back:true});boards(b,q,[6.6,-Z],[X,-Z],22,{low,back:true});gate(b,[-X,-Z],[-1.4,-Z],{low,seed:3})
  boards(b,q,[X,Z],[21.3,Z],5,{low,part:[.95,1]});gate(b,[21.3,Z],[17.1,Z],{low,seed:5});boards(b,q,[17.1,Z],[-2.1,Z],24,{low,part:[.05,.964],back:true,long:true})
  // Riders come in from the run-off on the gate side: one leaf stands open against the boards.
  gate(b,[-2.1,Z],[-8.9,Z],{low,seed:8});gate(b,[-15.1,Z],[-X,Z],{low,seed:9});gate(b,[-15.3,Z+.3],[-16.6,Z+6.3],{low,seed:11})

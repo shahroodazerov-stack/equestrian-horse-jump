@@ -51,7 +51,7 @@ const feet=(l:typeof slope):P2[]=>l.map(r=>[r[0],r[1]])
 // ---------------------------------------------------------------- the terraces on the corners
 type Terrace={poly:readonly P2[],hut:readonly [number,number,number],door:number}
 const terraces:readonly Terrace[]=[
- {poly:[[-47.2,57],[-39.5,65.2],[-47,73.2],[-51.5,70.2],[-71,70.2],[-71,57]],hut:[-57.2,63,.35],door:0},
+ {poly:[[-47.2,57],[-39.5,65.2],[-47,73.2],[-51.5,70.2],[-71,70.2],[-71,57]],hut:[-57.2,63,1.92],door:0},
  {poly:[[44,75.4],[36.8,68.8],[44.5,60],[67.4,60],[67.4,72.6],[52,72.6]],hut:[50.2,65.8,-.2],door:1}]
 function terrace(s:Stage,b:Body,g:ReturnType<typeof group>,q:Signs,o:Terrace,seed:number){
  const {low}=s,y=4.95,n=o.poly.length,brick=paint('stone',0xb9aa8d),dark=paint('render',0x23221f),trim=paint('concrete',0xc9c4b6),rail=galv(),mid=o.poly.reduce((a,p)=>[a[0]+p[0]/n,a[1]+p[1]/n],[0,0])
@@ -75,7 +75,28 @@ function terrace(s:Stage,b:Body,g:ReturnType<typeof group>,q:Signs,o:Terrace,see
  }
  // The box for the judges on top: white boards, a window along the front, a flat roof that stands over.
  const [hx,hz,yaw]=o.hut,k=group(g,hx,y,hz);k.rotation.y=yaw;const h=new Body(),white=paint('timber',0xe6e2d6),lid=paint('sheet',0xe9ebea)
- h.slab(white,0,.62,0,3.7,1.24,2.9,'b');for(const [x,z] of [[-1.78,1.38],[1.78,1.38],[-1.78,-1.38],[1.78,-1.38],[0,1.38]])h.slab(white,x,1.75,z,.12,1.1,.12,'tb');h.slab(white,0,2.38,0,3.7,.2,2.9,'');h.slab(lid,0,2.56,.15,4.5,.14,3.8,'');h.quad(paint('render',0x35383a),[-1.7,1.24,1.2],[1.7,1.24,1.2],[1.7,2.3,1.2],[-1.7,2.3,1.2]);h.quad(white,[1.8,1.24,-1.4],[-1.8,1.24,-1.4],[-1.8,2.3,-1.4],[1.8,2.3,-1.4])
+ // On the right one the box has made way for a white marquee with its gable to the ring (photograph 0053). Hall frames of alloy, cloth between them that
+ // has gone slack, open at the front, tables inside.
+ if(o.door){
+  const w=5,d=4,ev=2.5,ridge=4.25,skin=paint('canvas',0xf0f0ea),leg=paint('zinc',0xd3d6d6),bay=low?2:4;k.position.set(44.26,y,67.56);k.rotation.y=-2.289
+  for(let i=0;i<bay;i++)for(const e of [-1,1]){const z0=-d+2*d*i/bay,z1=-d+2*d*(i+1)/bay,m=(z0+z1)/2,sag=.05+.03*hash(i,e),in_:P3=[e*w*.5,(ev+ridge)/2-sag,m],q=[[e*w,ev,z0],[e*w,ev,z1],[0,ridge,z1],[0,ridge,z0]] as P3[];for(let j=0;j<4;j++){const a=q[j],c=q[(j+1)%4];h.tri(skin,...(e>0?[a,c,in_]:[c,a,in_]) as [P3,P3,P3]);h.tri(skin,...(e>0?[c,a,in_]:[a,c,in_]) as [P3,P3,P3])}h.leaf(skin,[e*w,ev-.26,z0],[e*w,ev-.24,z1],[e*w,ev,z1],[e*w,ev,z0]);h.leaf(skin,[e*w,.03,z0+.05],[e*w,.03,z1-.05],[e*w,ev-.02,z1-.05],[e*w,ev-.02,z0+.05])}
+  for(let i=0;i<=bay;i++){const z=-d+2*d*i/bay;for(const e of [-1,1]){h.bar(leg,[e*(w-.06),0,z],[e*(w-.06),ev,z],.11,.07,false);h.bar(leg,[e*(w-.06),ev-.05,z],[0,ridge-.07,z],.07,.11,false)}}
+  for(const z of [-d,d])h.leaf(skin,[-w,ev-.26,z],[w,ev-.26,z],[0,ridge,z],[0,ridge,z]);for(const z of [-d,d])for(const e of [-1,1])h.tri(skin,...(z*e>0?[[0,ev-.26,z],[e*w,ev-.26,z],[e*w,ev,z]]:[[e*w,ev-.26,z],[0,ev-.26,z],[e*w,ev,z]]) as [P3,P3,P3])
+  h.leaf(skin,[-w+.05,.03,-d+.02],[w-.05,.03,-d+.02],[w-.05,ev-.2,-d+.02],[-w+.05,ev-.2,-d+.02]);for(const x of [-3.4,-1.6,1.6,3.7])h.bar(leg,[x,0,d-.03],[x,ev-.2,d-.03],.07,.07,false);h.bar(leg,[-w,ev-.24,d-.03],[w,ev-.24,d-.03],.05,.07,false)
+  if(!low)for(const [x,z] of [[-3,1.2],[-.4,2],[2.6,.9],[.9,-1.4],[-2.4,-1.8]] as const){h.turn(paint('fibre',0xe6e4de),x,z,[[.02,.72],[.42,.72],[.42,.75],[0,.755]],12);h.bar(leg,[x,0,z],[x,.72,z],.05,.05,false);for(let i=0;i<4;i++){const a=i*1.57+hash(i,x);h.slab(paint('render',0x33373a),x+.72*cos(a),.24,z+.72*sin(a),.4,.48,.4,'b')}}
+  h.into(k);settle(k);return
+ }
+// Weatherboards on a frame, bleached and not all one white, sliding windows on three sides, a sheet roof with its gutter to the ring.
+ const X=1.85,Z=1.45,alu=paint('zinc',0xb4b9ba),pane_=paint('glass',0x2c383c),floor_=paint('timber',0x6d6455);h.quad(floor_,[-X,.1,Z],[X,.1,Z],[X,.1,-Z],[-X,.1,-Z],[1,0,0]);for(const [x,z] of [[-1.6,1.2],[1.6,1.2],[-1.6,-1.2],[1.6,-1.2]])h.slab(paint('concrete',0x9d978a),x,.05,z,.4,.12,.4,'b')
+ const face=(u:number,v:number,o:number,s:number):P3=>s===0?[u,v,Z+o]:s===1?[X+o,v,-u]:s===2?[-u,v,-Z-o]:[-X-o,v,u],wide=[X,Z,X,Z]
+ for(let s=0;s<4;s++){const w=wide[s],n=low?1:8,at=(u:number,v:number,o=0)=>face(u,v,o,s),boards=(u0:number,u1:number,y0:number,y1:number,m:number)=>{for(let j=0;j<m;j++){const v0=y0+(y1-y0)*j/m,v1=y0+(y1-y0)*(j+1)/m,k=(.80+.13*hash(j,s*3+u0))*(j===0&&y0<.2?.86:1);h.hue=[k,k*.985,k*.95];h.quad(white,at(u0,v0,low?0:.028),at(u1,v0,low?0:.028),at(u1,v1,0),at(u0,v1,0),[1,0,0]);if(!low)h.quad(white,at(u1,v0,.028),at(u0,v0,.028),at(u0,v0,0),at(u1,v0,0),[1,0,0])}h.hue=undefined}
+  if(s===2){boards(-w,-.35,.1,2.42,low?1:15);boards(.55,w,.1,2.42,low?1:15);boards(-.35,.55,2.14,2.42,low?1:2);h.quad(paint('steel',0x4f6660),at(-.35,.1,-.04),at(.55,.1,-.04),at(.55,2.14,-.04),at(-.35,2.14,-.04));h.slab(alu,...at(.42,1.1,.0),.05,.14,.06)}
+  else{boards(-w,w,.1,1.14,n);boards(-w,w,2.26,2.42,low?1:2);h.quad(pane_,at(-w,1.14,-.06),at(w,1.14,-.06),at(w,2.26,-.06),at(-w,2.26,-.06));const m=s?2:4;for(let i=0;i<=m;i++){const u=-w+.05+(2*w-.1)*i/m;h.bar(alu,at(u,1.14,-.02),at(u,2.26,-.02),.05,.06,false)}for(const v of [1.16,2.24])h.bar(alu,at(-w,v,-.02),at(w,v,-.02),.05,.06);h.bar(white,at(-w-.03,1.11,.05),at(w+.03,1.11,.05),.12,.05)
+   // One pane is slid open, a blind of another day behind the next.
+   if(!low&&s===0){h.quad(paint('render',0x101213),at(-w+.1,1.2,-.045),at(-w+.88,1.2,-.045),at(-w+.88,2.2,-.045),at(-w+.1,2.2,-.045));h.quad(paint('canvas',0xc3baa2),at(.04,1.62,-.05),at(.86,1.70,-.05),at(.86,2.2,-.05),at(.04,2.2,-.05))}}
+  h.bar(white,at(-w,.1,.02),at(-w,2.42,.02),.10,.10,false)}
+ {const y0=2.50,y1=2.72,x=2.25,z0=-1.85,z1=2.15,n=low?1:26;h.quad(paint('render',0xc6c3ba),[-x,y0-.02,z0],[x,y0-.02,z0],[x,y1-.06,z1],[-x,y1-.06,z1],[1,0,0]);for(let i=0;i<n;i++){const a=-x+2*x*i/n,c=-x+2*x*(i+1)/n,o=low?0:i%2?.012:-.012,p=low?0:-o,k=.86+.1*hash(floor(i/5),3);h.hue=[k,k,k];h.quad(lid,[a,y1+o,z1],[c,y1+p,z1],[c,y0+.04+p,z0],[a,y0+.04+o,z0],[0,0,1])}h.hue=undefined;for(const s of [-1,1])h.bar(white,[s*x,y0,z0],[s*x,y1-.02,z1],.05,.15,false);h.bar(white,[-x,y1-.05,z1],[x,y1-.05,z1],.05,.17,false);h.bar(alu,[-x,y0-.02,z0-.06],[x,y0-.02,z0-.06],.11,.11);if(!low)h.pipe(alu,[[x-.2,y0-.04,z0-.06],[x-.2,.1,z0+.34]],.035,5)}
+ if(!low){h.slab(paint('steel',0xc9cbc6),1.45,.42,-Z-.32,.82,.62,.34,'b');h.pipe(paint('steel',0x3b3e40),[[1.35,.42,-Z-.49],[1.35,.42,-Z-.505]],.23,10,.23,true);h.pipe(paint('fibre',0x26292b),[[-1.2,2.3,-Z-.02],[-1.2,.3,-Z-.05],[-2.3,.06,-Z-.4]],.018,4);h.slab(paint('render',0xe9e6da),...face(-1.3,1.55,.03,2),.42,.6,.02)}
  h.slab(paint('steel',0x2a2d30),1.2,2.86,.4,.5,.44,.42,'b');h.pipe(rail,[[-1.5,2.62,-.9],[-1.5,4.9,-.9]],.022,low?3:5);h.into(k);settle(k)
 }
 // ---------------------------------------------------------------- the gate end
@@ -113,7 +134,7 @@ export function grounds(s:Stage,q:Signs){
  // The bed before the stand is gravel now. A path leads from the sand through its gap to the steps. The grass eats into its edge.
  const grit=paving({kind:'gravel',tone:0x786a5c,ragged:.28,low,within:'log(exp(2.6*(1.75-length(vec2(p.x-43.9,max(abs(p.y+.5)-21.,0.)))))+exp(2.6*min(1.65-abs(p.y-1.4),53.2-p.x))+exp(2.6*min(p.x-50.7,5.3-abs(p.y-1.))))/2.6'})
  way.quad(grit,[40.25,.03,24],[52.75,.03,24],[52.75,.03,-25],[40.25,.03,-25])
- for(const [i,o] of terraces.entries())terrace(s,b,root,q,o,i*5)
+ for(const [i,o] of terraces.entries())terrace(s,b,group(s.root),q,o,i*5)
  // ---- the way in on the left, the way out on the right, a fence of brown timber between them
  paling(b,[[-39.6,64.9],[-39.6,60.6],[-32.4,60.6],[-32.9,66.9]],low);paling(b,[[-27.2,66.2],[-27.4,60.6],[24.9,60.6],[25.3,65.8]],low);paling(b,[[30.3,66.6],[30.2,60.6],[39.6,60.6],[39.8,65]],low)
  deck(b,q,-23.6,62.3,low)
