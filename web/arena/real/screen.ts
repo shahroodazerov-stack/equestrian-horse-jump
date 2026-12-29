@@ -119,8 +119,10 @@ export function screen(k:Works,p:Wall){
  if(p.cloth!==undefined){
   const cloth=(f:Face,m:T.Material,u0:number,u1:number,v0:number,v1:number,out:number)=>laced(f,m,u0,u1,v0,v1,out,{low})
   cloth(q,C,-w-s,-w,y-h-u,y+h+o,.05);cloth(q,C,w,w+s,y-h-u,y+h+o,.05);cloth(q,C,-w,w,y+h,y+h+o,.05);cloth(q,p.foot===undefined?C:paint('canvas',p.foot),-w,w,y-h-u,y-h,.05)
+  // The sides have a black lining: with the sun beyond them the frame inside stood on the cloth as a shadow with steps.
+  const shut=paint('fibre',p.cloth)
   // Round the corner it goes on to the back of the frame. A tube shows along every edge, and the reveal round the picture is black.
-  for(const g of [1,-1]){const f=q.turned(g*(w+s),0,.05-D/2,g*PI/2);cloth(f,C,-D/2,D/2,y-h-u,y+h+o,0);b.pipe(C,[q.at(g*(w+s-.02),y-h-u,.03),q.at(g*(w+s-.02),y+h+o,.03)],.034,low?4:7);q.box(K,g>0?w-.004:-w-.03,g>0?w+.03:-w+.004,y-h,y+h,-.05,.058,'k')}
+  for(const g of [1,-1]){const f=q.turned(g*(w+s),0,.05-D/2,g*PI/2);cloth(f,shut,-D/2,D/2,y-h-u,y+h+o,0);b.pipe(C,[q.at(g*(w+s-.02),y-h-u,.03),q.at(g*(w+s-.02),y+h+o,.03)],.034,low?4:7);q.box(K,g>0?w-.004:-w-.03,g>0?w+.03:-w+.004,y-h,y+h,-.05,.058,'k')}
   b.pipe(C,[q.at(-w-s,y+h+o-.02,.03),q.at(w+s,y+h+o-.02,.03)],.034,low?4:7);q.box(C,-w-s,w+s,y+h+o-.05,y+h+o,.04-D,.03,'b');q.box(K,-w,w,y+h-.004,y+h+.03,-.05,.058,'k');q.box(K,-w,w,y-h-.03,y-h+.004,-.05,.058,'k')
   if(!low&&D>1){for(let i=0;i<=6;i++)for(const g of [1,-1]){const v=y-h-u+.12+(2*h+u+o-.24)*i/6;q.box(Z,g*(w+s)-.012,g*(w+s)+.012,v-.02,v+.02,-D+.03,-D+.09,'')}}
   // The name is dyed in, so it goes with the creases: a strip as wide as the cloth in short lengths.
