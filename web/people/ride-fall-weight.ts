@@ -69,7 +69,7 @@ export function fallsBy(he:Heavy,b:Frame,plan:Plan,ground:(x:number,z:number)=>n
   });he.begin()
   // Where the horse goes, on the axes of the fall.
   const own=about(Y,towards-yaw),gone=speed*leaves,of=(p:readonly number[])=>V(p[0]+gone,p[1],p[2]).applyQuaternion(own).toArray(),goes=V(speed).applyQuaternion(own).toArray()
-  crash?.begin();mount=HORSE.slice(0,speed<1?6:2).map(([a,c,r])=>({from:of(a),to:of(c),r,goes}));he.bars(mount)
+  crash?.begin(first,tick=>{const n=Math.min(tick-crash.tick,ticks-1)-first;while(kept.length<=n)step()});mount=HORSE.slice(0,speed<1?6:2).map(([a,c,r])=>({from:of(a),to:of(c),r,goes}));he.bars(mount)
  }
  const keep=()=>{const k=new Float32Array(each);for(let i=0;i<parts;i++)k.set(he.part.subarray(i*size,i*size+7),7*i);kept.push(k)}
  keep()
