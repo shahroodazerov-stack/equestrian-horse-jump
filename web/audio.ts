@@ -276,6 +276,8 @@ export class ArenaAudio{
   return b
  }
  strike(a:BaseAudioContext,h:Struck,b:AudioBuffer,at:number,dest:AudioNode){
+  // What was due before the sound card began is heard as it begins: a time below nought is an error.
+  at=Math.max(0,at)
   const src=a.createBufferSource(),env=a.createGain(),pan=a.createStereoPanner()
   src.buffer=b;src.playbackRate.value=h.rate;env.gain.value=h.level;pan.pan.value=h.pan
   if(h.yielding){
