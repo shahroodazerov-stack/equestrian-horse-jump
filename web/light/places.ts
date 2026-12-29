@@ -171,7 +171,7 @@ export const spots:Record<string,Spot>={
  cascais:{plate:69,turn:0,sun:[92,44],sand:[.65,.65,.67],rig:day(5.8,[1.05,1,.94],1.15,1.66,.00018,{relief:1,glare:1.4,clear:.6,polar:.4,aureole:.5,milk:.04}),clouds:false,mood:{most:.90,nook:.45,blue:166,film:[.50,.85,.036,.88],contrast:1.12,fill:.62,open:1.20,sky:1.0,canopy:[1.55,1.6,1.5,.003],sap:[1.02,1,1.4]}},
  // Two hours before sunset in March, the wind off the strait: pale blue with a few small clouds low over the wood, as on nine of
  // its photographs (0204, 0207, 0304). The thin cloud of plate 35, seen away from its sun, was slate and brown and looked like smoke.
- vejer:{plate:67,turn:0,sun:[46,28],rig:day(5.8,[1.09,1,.88],1.40,1.74,.00016,{relief:1,glare:1.3,clear:.6,polar:.15,aureole:.4,even:.5,round:1.1,milk:.80}),clouds:false,mood:{most:.92,nook:.20,blue:240,film:[.50,.85,.036,.87],contrast:1.10,open:1.20,fill:.72,sky:1.60,canopy:[2.86,.50,2.0,.001],gaps:[.76,.55],/* half of the hedge is darker than 70 of 255 on 0182 and 0229, a quarter darker than 33 */cut:[.40,.58],sap:[1.02,1,1.4]}},
+ vejer:{plate:67,turn:0,sun:[46,28],rig:day(5.8,[1.09,1,.88],1.40,1.74,.00016,{relief:1,glare:1.3,clear:.6,polar:.15,aureole:.4,even:.5,round:1.1,milk:.80}),clouds:false,mood:{most:.92,nook:.20,blue:252,film:[.50,.85,.036,.87],contrast:1.10,open:1.20,fill:.72,sky:1.60,canopy:[3.45,.42,2.1,.001],gaps:[1.35,1.12],/* half of the hedge is darker than 70 of 255 on 0182 and 0229, a quarter darker than 33 */cut:[.40,.58],sap:[1.02,1,1.4]}},
  // Three in the afternoon in the first week of October: the sun stands over the grandstand, no cloud, pale sand and a dark hedge.
  barcelona:{plate:63,turn:-15,sun:[36,42],sand:[.525,.485,.455],rig:day(5.8,[1.06,1,.92],1.5,1.58,.00016,{relief:1,glare:1.4,clear:.6,polar:.4,aureole:.5,milk:.04}),clouds:false,mood:{most:1.05,nook:.12,blue:165,film:[.50,.85,.036,.86],contrast:1.08,fill:.94,open:1.22,sky:1.0,balance:[.955,1,1.075],canopy:[1.45,1.8,2.4,.003],sap:[1.0,1,1.35]}},
 }
@@ -222,7 +222,7 @@ export const evenings:Record<string,Spot>={
  // white peaks towards the sea have it full.
  // In fact it stands 25 degrees farther round, straight behind, where every fence would be flat.
  // The sky is still bright and blue, so the long shadows on the pale sand are blue grey and not black.
- ramatuelle:{plate:52,turn:0,sun:[-150,14],sand:[.97,.985,1.03],rig:s(5.4,[1.21,1,.68],1.55,1.62,.0002,{even:.7,milk:-.5,glare:1.2}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:290,canopy:[1.3,.50,1.5,.003],sap:[1.03,1,1.1]}},
+ ramatuelle:{plate:52,turn:0,sun:[-150,14],sand:[.88,.885,.90],rig:s(5.6,[1.26,1,.61],1.50,1.62,.0002,{even:.7,milk:-.05,glare:1.2}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:290,canopy:[1.3,.50,1.5,.003],sap:[1.03,1,1.1]}},
  // Behind the gate over the water, as at half past five in September: the towers of the city have it on the side they turn to
  // the island, and on the other the windows are lit. The camera is set for the horse, not for the city.
  newyork:{plate:52,turn:0,sun:[-150,18],rig:s(5.7,[1.19,1,.73],1.12,1.42,.0003),clouds:false,row:'late',lamps:true,sand:[1.06,.98,.97],mood:{open:1.22,fill:.56,blue:285,bed:[1.25,1.1,1.15],canopy:[1.6,1.0,1.6,.004],sap:[.74,.66,.64]}},
@@ -302,7 +302,7 @@ nights.barcelona={plate:33,turn:0,crowd:1.36,glow:[128,8],sun:[128,8],/* (214, 2
 // Cascais rides on the Saturday from nine, and in June the last light stands over the Atlantic until ten: a clear sky, deep blue down to a pale
 // rim behind the stand, and the pines black before it. The lens is shut for the lamps: white troughs lie at 215 and the lawn at 129, 147, 80
 // in four photographs, and with the lens wide open the lawn was as yellow as a lemon.
-nights.cascais={plate:33,turn:0,crowd:1.7,glow:[128,8],sun:[128,8],rig:{sun:0,sky:.13,haze:.0004,disc:false,pale:.2},row:'blue',mood:{most:1.4,open:.62,fill:.22,contrast:1.14,sky:.05,balance:[.995,1,.985]},floods:floods.cascais}
+nights.cascais={plate:33,turn:0,/* 120, 103, 99 in the middle of the crowd on 0019 */crowd:2.1,glow:[128,8],sun:[128,8],rig:{sun:0,sky:.13,haze:.0004,disc:false,pale:.2},row:'blue',mood:{most:1.4,open:.62,fill:.22,contrast:1.14,sky:.05,balance:[.995,1,.985]},floods:floods.cascais}
 // Calgary under its lamps in September, an hour after the sun has gone behind the mountains: the west still has a rim of light.
 nights.calgary={...nights.cascais,crowd:1.5,glow:[72,6],sun:[72,8],rig:{...nights.cascais.rig,sky:.24},mood:{...nights.cascais.mood,balance:[1,1,1]},floods:floods.calgary}
 // Monaco rides its Grand Prix half an hour after the sun has gone behind the Tete de Chien. In the photographs of those evenings the sky is

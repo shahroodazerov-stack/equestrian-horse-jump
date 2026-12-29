@@ -312,7 +312,9 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     ${riviera&&last?`// The rock and the houses keep the last of the sky when the wood is black already (0059).
     sum_*=mix(.72,2.7,smoothstep(.05,.27,dot(albedo,vec3(.3,.6,.1))));`:''}
     ${riviera&&!c.night&&c.circuit?.hour!=='evening'?`// In the afternoon the sun stands behind Mont Agel: its wood is dark, slate blue high up and warmer above the last houses (63, 83, 114 and 65, 77, 89 on 0183).
-    sum_*=mix(vec3(.86,.72,.68),vec3(.68,.68,.79),smoothstep(.17,.25,atan(ray.y/flat_)));`:''}
+    sum_*=mix(vec3(.86,.72,.68),vec3(.68,.68,.79),smoothstep(.17,.25,atan(ray.y/flat_)));
+    // Its limestone is pale and cool in that shade, neither pink nor brown: 150, 163, 184 beside a wood of 62, 82, 110.
+    {float pale_=smoothstep(.105,.24,dot(albedo,vec3(.3,.6,.1)))*(1.-smoothstep(.02,.07,albedo.r-albedo.b-.03));sum_=mix(sum_,dot(sum_,vec3(.2126,.7152,.0722))*vec3(.96,1.,1.16)*1.42,pale_*.85);}`:''}
     gl_FragColor=vec4(sum_,c.a);
     #include <colorspace_fragment>
    }`})
