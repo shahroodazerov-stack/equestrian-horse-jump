@@ -686,7 +686,7 @@ function tubs(g:G,role:Role,f:Florist,first:readonly T.Color[],second:readonly T
   // Three plants to a bowl, one of them ahead of the others, so that no bowl is a dome.
   const heap=(q:G,y:number,R:number,h:number,w:Habit,d:readonly T.Color[])=>{const a=q.r()*6.3;for(const [t,o,m,e] of [[0,.10,.80,1.05],[2.2,.15,.68,.74],[4.1,.13,.74,.88]] as const)at_(q,o*cos(a+t),o*sin(a+t),1,u=>mound(u,y-.04,R*m*(.9+.2*q.r()),h*e*(.85+.3*q.r()),R*m,false,w,d))}
   const white=(x:number,z:number,s:number)=>at_(g,x,z,s,q=>{const y=bowl(q,.265,.205);loose_(q,y,.36,.36,150);heap(q,y,.30,.32,{...habits.rose,head:.047,n:36,rise:.095,ls:.135,ln:300,tint:C(1.02,1.10,.72)},petals.white);heap(q,y+.01,.30,.31,{...habits.rose,head:.024,n:26,rise:.10,ln:1},petals.white)})
-  const blue=(x:number,z:number,s:number)=>at_(g,x,z,s,q=>{const y=bowl(q,.255,.20);for(let i=0;i<(q.l.low?6:20);i++)q.l.tuft('sedge',.13*cos(i*2.4)*r(),y-.02,.13*sin(i*2.4)*r(),.42+.18*r(),.30+.26*r(),2,{pitch:.30+.035*i,tint:C(1.2+.4*r(),1.25+.3*r(),.66)});loose_(q,y,.33,.24,80);heap(q,y+.02,.27,.27,{...habits.lavender,up:.36,s:.25,n:66,ls:.18,ln:120},[C(.46,.41,.68),C(.58,.53,.78),C(.48,.49,.74)])})
+  const blue=(x:number,z:number,s:number)=>at_(g,x,z,s,q=>{const y=bowl(q,.255,.20);for(let i=0;i<(q.l.low?6:20);i++)q.l.tuft('sedge',.13*cos(i*2.4)*r(),y-.02,.13*sin(i*2.4)*r(),.42+.18*r(),.30+.26*r(),2,{pitch:.30+.035*i,tint:C(1.2+.4*r(),1.25+.3*r(),.66)});loose_(q,y,.33,.24,80);heap(q,y+.02,.27,.27,{...habits.lavender,up:.36,s:.25,n:66,ls:.18,ln:120},[C(.56,.43,.56),C(.70,.58,.68),C(.58,.51,.62)])})
   const heads=(x:number,z:number,s:number)=>at_(g,x,z,s,q=>{const y=bowl(q,.255,.22);loose_(q,y,.34,.30,110);k.ball(inside,0,y,0,[.17,.13,.17],8);hortensia(q,[0,y-.04,0],[.33,.31,.33],petals.white,{heads:17,size:1.0,age:.30,spread:.6,leaves:2.2});fern(q.l,q.r,y-.02,.42,k.low?14:34,0,0,[.86,.90,.74],.95)})
   const one=f.mass==='hydrangea'?heads:violet?blue:white,other=violet?blue:f.low==='hydrangea'?heads:white
   if(role==='tall'&&(f.tall==='screw'||f.tall==='pompons'))at_(g,0,0,1.16,q=>{const y=vessel(k,'terracotta',f.paint,'deep');talls[f.tall](q,y);fern(q.l,q.r,y-.03,.26,k.low?8:20,0,0,[.86,.90,.74],.9)})
@@ -872,7 +872,8 @@ export function grown(site:number,low:boolean,f:Florist=loadsOf(site)[0]):Record
   // The shoots of a spruce are narrow brushes. One in twenty of them is a bare pole with three rungs: from across the ring it is
   // grown again from boughs of one broad piece each.
   // So is a fig, whose crown of a thousand small leaves went down to sixty that hung in the air.
-  const firs=f.tall==='ficus'&&role==='tall'||f.tall==='spruce'&&(role==='tall'||f.pot==='fir'),broad=firs?make(true,.12,true).l:undefined
+  // And the hedges in their cubes at Cascais: of three thousand shoots seventy were left, and what one saw was the box behind them, like felt.
+  const firs=f.tall==='ficus'&&role==='tall'||f.tall==='spruce'&&(role==='tall'||f.pot==='fir')||site===29&&(role==='tall'||role==='bush'),broad=firs?make(true,.12,true).l:undefined
   out[role]={leaf:s.tris.map(t=>leafy(t===Infinity?l:broad?thin(t<200?broad:l,t*(t<200?2:1.8)*(f.tall==='ficus'?1.5:1)):thin(l,t*((f.tall==='podocarp'?brushes:['tub','terracotta','cube'].includes(f.pot)?inTubs:fuller)[role]??1)))),pot:(rich?[rich,half_,far]:[half_,far]).map((o,i)=>potted(plain(o.k,s.pots[i])))}
  })
  return out
