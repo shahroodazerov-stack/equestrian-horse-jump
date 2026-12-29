@@ -1,5 +1,6 @@
 // What stands round the lawn at Markopoulo: the house of the judges, the big screen on its two posts, the ring of cloth over the way in,
 // a horse box and a jeep against the wall, four masts that lean over the ring, the second stand and the hall behind.
+import {pieces} from './real/pieces'
 import * as T from 'three'
 import {glazing,pane as room} from '../glazing'
 import {group} from '../mesh'
@@ -171,7 +172,7 @@ export function yard(s:Stage,q:Signs){
   b.slab(paint('concrete',0xcfc6b3),x,y+.1,z,6.4,1,6.4,'b');b.pipe(grey,[A,[(A[0]+C[0])/2,(y+top)/2,(A[2]+C[2])/2],C],.62,low?8:16,.4);b.turn(grey,x,z,[[.95,y+.6],[.95,y+.74],[.64,y+.76]],low?8:16)
   if(!low){const l=(t:number,u:number,o:number):P3=>[A[0]+(C[0]-A[0])*t+u*sz*.7-o*sx*.7,A[1]+(C[1]-A[1])*t,A[2]+(C[2]-A[2])*t-u*sx*.7*-1-o*sz*.7];for(const u of [-.2,.2])b.pipe(zinc(),[l(.05,u,.85),l(.96,u,.68)],.022,4);for(let j=0;j<46;j++)b.bar(zinc(),l(.06+j*.0195,-.2,.85),l(.06+j*.0195,.2,.85),.03,.03,false)}
   return {x:x+sx*k*(H-y),z:z+sz*k*(H-y),h:H,pole:'none' as const,colour:0xaeb4b6,neck:.9,lamps:{cols:6,rows:9,gap:[.84,1.2] as const,size:.74},aim:[-sx*-14,-sz*-20] as const,dead:i===1?[17,33]:i===3?[8]:[],plain:true}})
- b.into(root);settle(root,{cell:70})
+ b.into(root);pieces(settle(root,{cell:70}))
  const shafts=masts(s.root,list,{lit,low,level:s.night?1:.4})
  // Once their own lamps are the light, they throw no shade across the lawn.
  if(s.evening||s.night)shafts.traverse(o=>{o.castShadow=false})
