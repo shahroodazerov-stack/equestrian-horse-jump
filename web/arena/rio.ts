@@ -120,7 +120,7 @@ export const rio:Setting={fair:null,land:{worn:.45,earth:0xb08a68,plants:[
  // ---- between the rings: the awnings of the stables, the wall of diodes, the portal of the gate ----
  for(const [x,z,w,c,a] of [[-15.6,64.2,4.4,0x27357e,.06],[-6.6,64.5,4.5,0x2b3a86,-.05],[1.8,64.3,4.8,0x2f62a4,.03],[10.6,64.8,4.7,0x2a86ae,-.04],[15.9,68.0,4.2,0x2c4f9c,.1],[-52,66.6,4.6,0x26418f,.5]] as const)toldo(k,x,z,a,w,c,dine)
  const wall=screen(k,{x:-21.4,z:63.6,yaw:PI-.12,w:5.6,h:3.2,y:3.5,side:.25,over:.3,under:.4,cloth:0x1a1c1f});portal(k,23.2,60.9,0,5.6,4.4)
- for(let i=0;i<(low?30:44);i++){const x=-24+40*lot(i,41),z=60.9+2.3*lot(i,42);k.person(x,.03,z,false,PI+(lot(i,43)-.5)*1.4)}for(const [x,z,a] of [[19.4,61.6,2.9],[18.6,62.5,2.6],[27.4,62.2,-2.8],[28.6,63.4,-2.4],[21.4,69,.6],[25.4,71,2.2],[24.6,72,5.1]] as const)k.person(x,.02,z,false,a)
+ for(let i=0;i<(low?30:44);i++){const x=-24+40*lot(i,41),z=60.9+2.3*lot(i,42);k.person(x,-.07,z,false,PI+(lot(i,43)-.5)*1.4)}for(const [x,z,a] of [[19.4,61.6,2.9],[18.6,62.5,2.6],[27.4,62.2,-2.8],[28.6,63.4,-2.4],[21.4,69,.6],[25.4,71,2.2],[24.6,72,5.1]] as const)k.person(x,z>71.5?-.07:.02,z,false,a)
  // ---- right: the low house of the jury at the rail with its tiles, a camera on its scaffold, crates and a cool box behind the hedge ----
  juryHouse(k,28.4,-12.6,-PI/2+.28,plain(2,'#f1efe8',blue))
  tower(k,{x:36.9,z:20.6,yaw:-PI/2,w:2.4,d:2.2,decks:[2.4],skirt:0x23262a,crew:[[.3,.3,0],[-.5,.1,.3]]});tower(k,{x:-16.4,z:-45.4,yaw:.3,w:2.2,d:2.2,decks:[2.8],skirt:navy,crew:[[.1,.3,0]]})

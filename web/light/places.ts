@@ -206,7 +206,8 @@ export const evenings:Record<string,Spot>={
  chantilly:later('chantilly',41,0,[140,17],{sun:5.6,tint:[1.26,.99,.64],sky:1.30,exposure:1.62,milk:.10}),
  labaule:later('labaule',38,0,[-124,15],{sun:5.8,tint:[1.27,.99,.62],sky:1.25,exposure:1.72,milk:.08}),
  rotterdam:later('rotterdam',9,0,[70,14],{sun:5.2,tint:[1.25,.99,.66],sky:1.45,exposure:1.50,milk:.16}),
- wellington:later('wellington',41,0,[140,16],{sun:5.6,tint:[1.26,.99,.64],sky:1.30,exposure:1.60,milk:.10}),
+ // Wellington, three quarters of an hour before the sun is down: it stands low behind the gate, in the bright gap under a bank of cloud.
+ wellington:later('wellington',41,0,[140,10],{sun:5.4,tint:[1.29,.985,.58],sky:1.30,exposure:1.60,milk:.30,even:.5,clear:.4,brim:undefined,lens:undefined},{blue:225}),
  // Five o'clock in April. The sun goes down behind him, over the trees of the clubhouse, and that end of the ring is in their shade first. The wall of Corcovado
  // has it from the side. Small high cloud in rows, and the air over the lagoon pale.
  rio:later('rio',9,0,[-152,17],{sun:5.4,tint:[1.24,.99,.68],sky:1.35,exposure:1.55,milk:.12,even:.5,clear:.4,brim:undefined},{blue:235}),
