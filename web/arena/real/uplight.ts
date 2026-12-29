@@ -61,3 +61,8 @@ export function litSign(s:Stage,q:readonly [P3,P3,P3,P3],w:number,h:number,draw:
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals()
  const mesh=new T.Mesh(g,new T.MeshBasicMaterial({map,color:new T.Color().setScalar(power)}));mesh.name='Lit sign';s.root.add(new T.Group().add(mesh))
 }
+// The blue hour on a sail that stands behind the first one, out of reach of the masts: the sky lights its slopes, the one that looks up most the best.
+// `at` has the cloth of one side, e from edge to edge (-1 to 1) and t from the hem to the point.
+export function skyOn(s:Stage,at:(side:number,t:number,e:number)=>P3,sides:readonly number[],hue:Hue,share:number){
+ for(const i of sides)sheet(s,'Blue hour on the cloth',s.low?4:10,s.low?3:8,(x,t)=>at(i,t*.985,-1+2*x),(x,t)=>share*(i?.72:1)*(1-.35*t)*(.88+.12*Math.cos((x-.5)*5)),hue)
+}
