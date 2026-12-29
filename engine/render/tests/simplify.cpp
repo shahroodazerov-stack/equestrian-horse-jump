@@ -20,7 +20,7 @@ TEST(simplify_ball_stays_a_ball) {
   }
 }
 TEST(simplify_keeps_what_is_locked_and_the_rim) {
-  Shape s = sheet(24, [](f32 x, f32 z) { return .1f * sin(5 * x) * cos(4 * z); }); std::vector<u32> points; weld(s.view(), points);
+  Shape s = sheet(24, [](f32 x, f32 z) { return .1f * eq::sin(5 * x) * eq::cos(4 * z); }); std::vector<u32> points; weld(s.view(), points);
   std::vector<u8> locked(s.count(), 0); for (u32 i = 0; i < s.count(); i++) if (eq::abs(s.positions[3 * i]) == 1 || eq::abs(s.positions[3 * i + 2]) == 1) locked[points[i]] = 1;
   Simplifier q(s.view(), points); auto t = s.indices; q.run(t, 100, 1, locked); std::vector<u8> seen(s.count(), 0); for (u32 i : t) seen[points[i]] = 1;
   for (u32 i = 0; i < s.count(); i++) if (locked[points[i]]) SEE(seen[points[i]], "corner %u is gone", i);

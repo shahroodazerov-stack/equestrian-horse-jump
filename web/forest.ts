@@ -10,12 +10,13 @@ import {engine} from './engine/engine'
 import {rowsInSight} from './engine/stage'
 import type {Plant,Species} from './groves'
 import {stops} from '../content/circuit'
-import {picture} from './view/textures'
+import {need,picture} from './view/textures'
 
 type Entry={size:number[],cell:number[],roof:number,metres:number[],base:number,span:number,top:number,mean:number[],sides?:number,art?:string}
 let book:Record<string,Entry>|undefined
 const ready=new Map<string,[T.Texture,T.Texture]>()
-const pictures=(name:string):Promise<[T.Texture,T.Texture]>=>Promise.all([picture('trees/'+name,{srgb:true,anisotropy:4}),picture('trees/'+name+'-light',{anisotropy:4})])
+// The files themselves are read when a place plants such a tree.
+const pictures=(name:string):Promise<[T.Texture,T.Texture]>=>Promise.all([picture('trees/'+name,{srgb:true,anisotropy:4,when:true}),picture('trees/'+name+'-light',{anisotropy:4,when:true})])
 // Which specimens stand in for a species depends on the country.
 const south:Record<Species,string[]>={palm:[],olive:['olive0','olive1'],pine:['roman0','roman1'],cypress:['cypress2','cypress3'],scrub:['bush1','bush2','bush0']}
 const parkland:Record<Species,string[]>={palm:[],olive:['oak1+','oak0+','maple1+','oak2+'],pine:['oak2+','oak1+','pine1'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
@@ -258,8 +259,14 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field
  point.now=look.point??1
  grownBy(look.strand)
  // The pictures of shrubs take no cast shadow. Darken those that stand under a crown.
- const cover=(p:Plant)=>{let d=1;if(p.h<4.5)for(const t of tall){const u=t.x-p.x,v=t.z-p.z,w=1.15*t.w;if(u*u+v*v<w*w)d=Math.min(d,.36+.64*Math.max(0,Math.sqrt(u*u+v*v)/t.w-.7)/.45)}return d}
- const tall=plan.filter(p=>p.h>7&&p.kind!=='palm'),local=greens[site],given=look.tint,base=local?(p:Plant)=>{const own=local[p.name??'']??local[p.kind];return own?new T.Color(...own):given?.(p)??new T.Color(1,1,1)}:given,under=new Map<Plant,number>();for(const p of plan){const d=cover(p);if(d<1)under.set(p,d)}
+ // They lie in squares as wide as the widest crown reaches, so that nobody asks all of a wood.
+ const tall=plan.filter(p=>p.h>7&&p.kind!=='palm'),wide=tall.reduce((w,t)=>Math.max(w,1.15*t.w),1),square=(x:number,z:number)=>Math.floor(x/wide)*65536+Math.floor(z/wide),wood=new Map<number,Plant[]>()
+ for(const t of tall){const k=square(t.x,t.z),all=wood.get(k);if(all)all.push(t);else wood.set(k,[t])}
+ const cover=(p:Plant)=>{
+  let d=1;if(p.h<4.5)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const t of wood.get(square(p.x+i*wide,p.z+j*wide))??[]){const u=t.x-p.x,v=t.z-p.z,w=1.15*t.w;if(u*u+v*v<w*w)d=Math.min(d,.36+.64*Math.max(0,Math.sqrt(u*u+v*v)/t.w-.7)/.45)}
+  return d
+ }
+ const local=greens[site],given=look.tint,base=local?(p:Plant)=>{const own=local[p.name??'']??local[p.kind];return own?new T.Color(...own):given?.(p)??new T.Color(1,1,1)}:given,under=new Map<Plant,number>();for(const p of plan){const d=cover(p);if(d<1)under.set(p,d)}
  look={...look,crowd:crowding(plan),tint:p=>(base?base(p):new T.Color(1,1,1)).multiplyScalar(under.get(p)??1)}
  const sets=cast(plan,site,field),made=plant(sc,new Map([...sets].map(([name,trees])=>[name,trees.length])),look,true)
  for(const [name,s] of made.stands)stand(s,sets.get(name)!,look)
@@ -306,6 +313,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
  for(const [name,n] of counts){
   const e=book?.[name]??book?.[plain(name)],maps=ready.get(name)??ready.get(plain(name))
   if(!e||!maps)continue
+  if(n)maps.forEach(need)
   const [wood,sunlit]=maps,sides=e.sides??6
   const place=new T.InstancedBufferAttribute(new Float32Array(4*n),4),shape=new T.InstancedBufferAttribute(new Float32Array(4*n),4),dye=new T.InstancedBufferAttribute(new Float32Array(3*n),3)
   if(!shade)for(const a of [place,shape,dye])a.setUsage(T.DynamicDrawUsage)

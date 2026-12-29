@@ -9,6 +9,8 @@ import {stops} from '../content/circuit'
 import {floorOf} from '../content/small'
 import {surveyed} from '../content/grounds'
 import {clip} from './mesh'
+import {decoded} from './view/textures'
+import {coming,squeeze,squeezes} from './view/squeeze'
 import skies from '../content/skies.json'
 import {biomes} from './wild-lands'
 import {moodFor} from './light/moods'
@@ -187,8 +189,9 @@ export function sharpen(mat:T.ShaderMaterial,p:Plate){
  void loadFine(p.id).then(img=>{
   if(!img||gone)return
   // A mirrored picture runs the other way round.
+  if(p.alone===undefined)coming(img,'./sky/fine/'+fineOf[p.id].replace(/^-/,'')+'.webp',{levels:false})
   const map=new T.Texture(p.alone===undefined?img:withoutSun(img,'fine '+fineOf[p.id],fineOf[p.id][0]==='-'?1-p.alone:p.alone));map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping;map.minFilter=map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
-  blank.dispose();u.fine.value=map;u.fineOn.value=1
+  squeeze(map);blank.dispose();u.fine.value=map;u.fineOn.value=1
  })
 }
 
@@ -495,14 +498,16 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
 
 // The dome and the air before the hills show the same sky, so they share one
 // picture on the card. Both leave with the venue, and the next one that needs
-// the picture sends it to the card again.
+// the picture sends it to the card again. In the card's blocks a sky is off by less than half a step of its 256 (55 decibels
+// and more, all 44 of them), and takes a quarter of the 17 MB.
 const shown=new WeakMap<Plate['image'],T.Texture>()
 export const plateMap=(p:Plate)=>{
- const was=shown.get(p.image);if(was)return was
- const map=new T.Texture(p.image);shown.set(p.image,map)
+ const was=shown.get(p.image),url='./sky/'+p.id+'.webp',ready=(t:T.Texture)=>squeezes()?squeeze(t):decoded(t,url);if(was)return ready(was)
+ const map=new T.Texture(p.image);shown.set(p.image,map);// One with its sun painted out is pressed from what was painted, for the file still has it.
+ if(!('getContext' in p.image))coming(p.image,url,{levels:false})
  map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping
  map.minFilter=T.LinearFilter;map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
- return map
+ return ready(map)
 }
 // Give a sky a second plate to turn into during the ride. Returns its uniforms:
 // turned goes from 0 to 1, upwind is where the new clouds come from, x and z.

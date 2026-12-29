@@ -7,10 +7,12 @@
 //   node tools/cost-script.mjs                          Paris on Cinematic
 //   node tools/cost-script.mjs Rome --preset=balanced
 //   node tools/cost-script.mjs "Athens night"           under the lamps
+//   node tools/cost-script.mjs "Dublin rain"            on a wet day
 //   node tools/cost-script.mjs Burghley                 one of the landscapes
 //   node tools/cost-script.mjs --seconds=40 --most=40   longer, and more lines
 //   node tools/cost-script.mjs --json=before.json       keep the numbers
 //   node tools/cost-script.mjs --query=engine=off        the same without the compiled engine
+//   node tools/cost-script.mjs --tree=draw,update --least=.05   what these call, level by level
 //   node tools/cost-script.mjs --who=toArray,normalize  who calls these, and how much of their time is whose
 import {writeFileSync} from 'node:fs'
 import {serve,start} from './shoot/host.mjs'
@@ -26,7 +28,7 @@ try{
  p.on('pageerror',e=>trouble.add('PAGE '+e.message));p.on('console',m=>{if(m.type()==='error')trouble.add(m.text().slice(0,300))})
  await p.addInitScript(quiet)
  await p.routeWebSocket(/./,()=>{})
- await p.goto(base+'index.html?graphics=gl&menu'+(value('query','')&&'&'+value('query','')));await p.waitForSelector('.home')
+ await p.goto(base+'index.html?graphics=gl&menu'+(value('query','')&&'&'+value('query','')));await p.waitForSelector('body:not(.coming) .home')
  const city=await p.evaluate(ride,[place,quality])
  const c=await p.context().newCDPSession(p);await c.send('Profiler.enable');await c.send('Profiler.setSamplingInterval',{interval:250})
  // Setting off. Guided, he needs one word and then goes by himself.
@@ -48,6 +50,7 @@ try{
  const node=new Map(profile.nodes.map(k=>[k.id,k])),up=new Map();for(const k of profile.nodes)for(const j of k.children??[])up.set(j,k.id)
  const name=nameOf
  // For a function of three.js that everybody uses: the nearest file of the game above it.
+ const roots=(value('tree')??'').split(',').filter(Boolean).map(w=>({w,t:0,in:new Map()}))
  const asked=(value('who')??'').split(',').filter(Boolean),callers=new Map(asked.map(w=>[w,new Map()]))
  const add=(m,k,t)=>m.set(k,(m.get(k)??0)+t),own=new Map(),all=new Map(),files=new Map(),usual=beats.filter(b=>b.ms<=2*mid).length
  let clock=profile.startTime/1000-born*1000,j_=0
@@ -57,6 +60,7 @@ try{
   const me=name(node.get(id)),stop=b.ms>2*mid,A=stop?b.all??=new Map():all
   if(!stop){add(own,me,t);add(files,me.split(' ')[0],t)}
   if(!stop&&asked.length){const line=[];for(let j=id;j;j=up.get(j))line.push(name(node.get(j)));for(const w of asked){const at=line.findLastIndex(l=>l.replace(/:\d+$/,'').endsWith(w));if(at>=0)add(callers.get(w),line.slice(at+1).filter(l=>l.startsWith('web/')).slice(0,3).join(' < ')||'three alone',t)}}
+  if(!stop&&roots.length){const line=[];for(let j=id;j;j=up.get(j))line.push(name(node.get(j)));for(const root of roots){let at=line.findLastIndex(l=>l.replace(/:\d+$/,'').endsWith(' '+root.w));if(at<0)continue;root.t+=t;for(let k=root;--at>=0;){let q=k.in.get(line[at]);if(!q)k.in.set(line[at],q={t:0,in:new Map()});q.t+=t;k=q}}}
   const seen=new Set();let under;for(let j=id;j;j=up.get(j)){const w=name(node.get(j));if(!seen.has(w)){seen.add(w);add(A,w,t);if(b.ms>1.45*mid)add(b.each??=new Map(),w,t)}if(stop&&under)((b.calls??=new Map()).get(w)??b.calls.set(w,new Set()).get(w)).add(under);under=w}})
  const top=(m,k=most)=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,k).map(([w,t])=>[w,+(t/usual).toFixed(3)])
  // Of a stop only what took longer than it does in a usual picture, and of those only the deepest: a caller whose
@@ -77,6 +81,8 @@ try{
  for(const b of stops)console.log('  stop of '+b.ms+' ms after '+b.after+' s: '+b.in.join(', '))
  {console.log(`\nWhat ${sum.slow} slow pictures have more than their share of: beyond the share, there, usually, ms`);for(const c of sum.causes)console.log(c.slice(1).map(x=>x.toFixed(2).padStart(7)).join('')+'  '+c[0])}
  for(const [w,m] of callers){console.log('\nWho calls '+w+', ms in a usual picture');for(const [l,t] of top(m,10))console.log('  '+t.toFixed(3).padStart(7)+'  '+l)}
+ const least=+(value('least')??.05),branch=(k,deep)=>{for(const [w,q] of [...k.in].sort((a,b)=>b[1].t-a[1].t))if(q.t/usual>=least){console.log((q.t/usual).toFixed(3).padStart(9)+'  '+'  '.repeat(deep)+w);branch(q,deep+1)}}
+ for(const root of roots){console.log('\nWhat '+root.w+' calls, ms in a usual picture: '+(root.t/usual).toFixed(3));branch(root,0)}
  for(const [title,list] of [['By file, own time',sum.files],['By function, own time',sum.own],['With all it calls',sum.all]]){console.log('\n'+title+', ms in a usual picture');for(const [w,t] of list)console.log('  '+t.toFixed(3).padStart(7)+'  '+w)}
  if(value('json'))writeFileSync(value('json'),JSON.stringify(sum,null,1))
 }catch(e){console.error(e.message);process.exitCode=1}

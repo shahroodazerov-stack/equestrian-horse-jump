@@ -15,6 +15,11 @@ export type Foot={g:Gate,side:number,x:number,v:number,plants:Plant[]}
 // How far each reaches from its middle, in metres at size 1, and half the length of the boxes.
 export const reach:Record<Role,number>={tall:.30,shrub:.34,mass:.19,low:.17,ball:.27,filler:.27,bush:.50,stems:.33,spill:.22}
 export const half:Record<Role,number>={tall:0,shrub:0,mass:.46,low:.19,ball:0,filler:0,bush:0,stems:0,spill:.46}
+// The vessels: radius or half the breadth, height, and half the length of a long one. And in which of them each thing
+// grows. The others stand in the ground with their roots.
+export type Shape='round'|'deep'|'long'|'tray'|'small'
+export const vessels:Record<Shape,[r:number,h:number,long:number]>={round:[.205,.25,0],deep:[.205,.36,0],long:[.165,.235,.46],tray:[.125,.115,.19],small:[.15,.16,0]}
+export const potted:Partial<Record<Role,Shape>>={tall:'deep',shrub:'round',mass:'long',low:'tray',stems:'small',spill:'long'}
 // Nothing of a group is further out than this, so the crew walks behind it.
 export const outmost=2.2,middle=1.12
 export const bed=[.75,.60] as const

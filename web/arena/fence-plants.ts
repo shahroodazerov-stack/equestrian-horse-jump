@@ -5,7 +5,9 @@ import * as T from 'three'
 import {stops} from '../../content/circuit'
 import type {Course} from '../../content/courses'
 import {Craft,craftMaterial,iron,M,painted,type Mat,type P2,type P3} from './fences-craft'
-import {feetOf,half,reach,type Foot,type Plant,type Role} from './fence-feet'
+import {feetOf,half,reach,vessels as sizes,type Foot,type Plant,type Role,type Shape} from './fence-feet'
+import {pottedAt,potsOf} from './fence-pots'
+import type {Rails} from '../rail-motion'
 import {agave,ball,coat,cone,shoots,fronds,tree,type G} from './planters'
 import {breeze,greens,Leaves,type Sprig} from './planters-leaves'
 import {floods} from '../light/floods'
@@ -128,8 +130,6 @@ const lorry:Record<number,readonly Florist[]>={12:[
 export const loadsOf=(site:number):readonly Florist[]=>loads[site]??[florists[site]??florists[0]]
 // ---- pots ----
 const soil=M('soil',undefined,{wear:0}),mulch=M('soil',0x9c7c62,{size:.45,rough:1,wear:0}),sunk=.025
-type Shape='round'|'deep'|'long'|'tray'|'small'
-const sizes:Record<Shape,[r:number,h:number,long:number]>={round:[.205,.25,0],deep:[.205,.36,0],long:[.165,.235,.46],tray:[.125,.115,.19],small:[.15,.16,0]}
 // Sets the pot down and says how high the earth in it lies. It stands in the ground, not on it.
 function vessel(k:Craft,pot:Pot,paint:number,shape:Shape){
  const [r,h,long]=sizes[shape],r_=k.r,slack=pot==='clay'||pot==='glaze'||pot==='sack'||pot==='basket',top=h-.03
@@ -967,6 +967,7 @@ export function setOut(to:T.Object3D,c:Course,low:boolean,feet:Foot[]=feetOf(c))
   const g=a.role==='ball'?a.tone<.52?f.greens[0]:f.greens[1]:a.role==='tall'&&f.tall==='palm'?.68:f.pot==='staves'&&(a.role==='tall'||a.role==='filler')?1.5:1,v=(.92+.16*((a.tone*13.7)%1))*g,warm=.06*(((a.tone*5.1)%1)-.5)+(g>1?.05:0)
   leaves.setColorAt(i,tint.setRGB(v*(1+warm),v,v*(1-warm*1.6)).multiply(a.role==='ball'||a.role==='tall'?clipped:under));a.role==='ball'?pots.setColorAt(i,tint):pots.setColorAt(i,tint.setScalar(.90+.14*((a.tone*3.3)%1)))
  })
+ const m2=new T.Matrix4(),rest=both.map(o=>{const all=new Float32Array(16*plants.length);plants.forEach((_,i)=>{o.getMatrixAt(i,m);m.toArray(all,16*i)});return all})
  leaves.customDepthMaterial=cloth.cast;pots.customDepthMaterial=potShade;leaves.name='Plants at the fences';pots.name='Pots at the fences'
  // What stands still throws its long shadow on the painted ground once: one lump of the far shapes.
  const lump:number[]=[],index:number[]=[],from:number[]=[]
@@ -994,6 +995,25 @@ export function setOut(to:T.Object3D,c:Course,low:boolean,feet:Foot[]=feetOf(c))
   o.onBeforeShadow=function(this:T.BatchedMesh,r,_o,_c,lamp,g,mat){show(1);draw.call(this,r,null,lamp,g,mat)} as typeof o.onBeforeShadow
   o.onBeforeRender=function(this:T.BatchedMesh,r,sc,camera,g,mat){breeze();look(camera);show(0);draw.call(this,r,sc,camera,g,mat)} as typeof o.onBeforeRender
   to.add(o)
+ }
+ // From riding 36 on something can fall on a pot or knock it away, and then it goes with its plant. How it stands is told in the
+ // space of its fence and about its own foot. A ride of another year has other pots: then nothing here moves.
+ const loose=pottedAt(c,feet).flatMap((l,g)=>l.map((a,k)=>({i:plants.indexOf(a),g,k,moved:undefined as number[]|undefined}))),told=loose.length?potsOf(c,feet).map(r=>r.join()):[],turn=new T.Quaternion(),foot=new T.Vector3(),goes=new T.Matrix4(),way=new T.Quaternion()
+ const same=new WeakMap<Rails,boolean[]>()
+ to.userData.knocked=(rails:Rails|undefined,tick:number)=>{
+  if(!rails?.pots)rails=undefined
+  let fits=rails&&same.get(rails);if(rails&&!fits)same.set(rails,fits=told.map((r,g)=>rails!.pots![g]?.join()===r))
+  for(const l of loose){
+   const by=fits?.[l.g]?rails!.stand(l.g,4+l.k,tick):undefined,now=by&&(abs(by[0])+abs(by[1])+abs(by[2])>1e-3||abs(by[3])+abs(by[4])+abs(by[5])>1e-3)?by:undefined,had=l.moved;if(now?had?.every((v,j)=>v===now[j]):!had)continue
+   const a=plants[l.i],g=c.g[l.g];l.moved=now
+   both.forEach((o,n)=>{
+    m.fromArray(rest[n],16*l.i)
+    // The fence looks along its way: x to the right of it, and z against it.
+    if(now){way.setFromAxisAngle(up,-Math.atan2(g.d[0],g.d[1]));turn.set(-now[3],-now[4],now[5],now[6]).premultiply(way).multiply(way.invert());foot.set(a.x,0,-a.v)
+     goes.makeRotationFromQuaternion(turn).setPosition(p.set(now[0]*g.d[1]+now[2]*g.d[0],now[1],now[0]*g.d[0]-now[2]*g.d[1]).add(foot)).multiply(m2.makeTranslation(-foot.x,0,-foot.z));m.premultiply(goes)}
+    o.setMatrixAt(l.i,m)
+   })
+  }
  }
  // The crew carries off what `takes` says, and what comes back puts it there again.
  to.userData.lift=(takes:(x:number,v:number)=>boolean)=>{

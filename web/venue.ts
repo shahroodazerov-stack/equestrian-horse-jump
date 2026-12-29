@@ -28,13 +28,13 @@ import {castLight} from './mast'
 import {clip,rand,V} from './mesh'
 import {railFinish} from './rail-finish'
 import type {Rails} from './rail-motion'
-import {ringSoil} from './ring-soil'
+import {ringSoil,sandAhead} from './ring-soil'
 import {wakes} from './shallows'
 import {sandSpray} from './spray'
 import {thrown} from './thrown'
 import {sandAt} from './light/places'
 import {turf} from './turf'
-import {obstacle} from './venue/fence'
+import {fencesAhead,obstacle} from './venue/fence'
 import {gather} from './venue/gather'
 import {illumination} from './venue/illumination'
 import {cos,field,sin} from './venue/kit'
@@ -66,10 +66,12 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  roster.length=0;sown.length=0
  const photo=photographed(c),lit=!!photo&&!c.night
  castLight(lit)
- const home=c.home?homeland(sc,c,performanceMode,photo):undefined
+ const home=c.home?yield* homeland(sc,c,performanceMode,photo):undefined
  const light=illumination(c)
  // The ground of the ring is painted by the second core while this one builds everything else.
  const jumped=c.mode===0||c.mode===3,ask=jumped&&(home||!c.land)?groundOf(ring,performanceMode,light.sun):undefined,ground=ask&&later('ground',ask)
+ if(ask)sandAhead(ring,performanceMode)
+ if(jumped)fencesAhead(wholeOf(c),performanceMode)
  const real=realCourse(first)
  const enter=home?home.enter:!real&&(c.mode===0||c.mode===3)?inGate(sc,ring,performanceMode):()=>{}
  const {sky,updateGround,grove,court,wild,open,crowns}=home?{...home,wild:undefined,open:undefined}:yield* landscape(sc,ring,performanceMode,photo)
@@ -82,7 +84,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
  // What belongs to the ring itself is planted first and stays.
  if(moves&&!home&&!real){openRing(sc,0,performanceMode);corners(sc,ring,performanceMode);closeRing(sc)}
  const steady=moves?flora(sc,performanceMode,!roofed):undefined
- let planted:ReturnType<typeof flora>,colours:ReturnType<typeof jumpFlags>,border:string|undefined,obs:ReturnType<typeof obstacle>[]=[],others:ReturnType<typeof obstacle>[]=[],standing:T.Object3D[]=[],gathered:ReturnType<typeof gather>|undefined
+ let planted:ReturnType<typeof flora>,colours:ReturnType<typeof jumpFlags>,border:string|undefined,flowers:T.Object3D|undefined,obs:ReturnType<typeof obstacle>[]=[],others:ReturnType<typeof obstacle>[]=[],standing:T.Object3D[]=[],gathered:ReturnType<typeof gather>|undefined
  function* build():Parts<void>{
   const before=new Set(sc.children)
   border=!home&&(c.mode===0||c.mode===3)?borders(sc,c,performanceMode):undefined
@@ -208,7 +210,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
    impacts.push({x,y:field(c,x,-v)+(c.mode===2?.066:.02),z:-v,t:tick,vx:(r()-.5)*amp-sin(dir)*r(),vy:.55+1.52*r()*amp,vz:(r()-.5)*amp+cos(dir)*r()})
   }
   footing?.stepAt(mark||{x,v,dir,tick,limb,speed})
- },update:(s:Float32Array,cam=0,touchdown=Infinity,shoes?:number[],rails?:Rails)=>{
+ },update:(s:Float32Array,cam=0,touchdown=Infinity,shoes?:number[],rails?:Rails,late=0)=>{
   old.drawn()
   beds.step(s[0]);turfLayer?.update(s)
   enter(s);updateGround(s);waves?.update(s[0])
@@ -221,7 +223,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   }
   const x=s[1],z=-s[2]
   let n=0
-  flung.draw(s[0])
+  flung.draw(s[0]+late)
   impacts=impacts.filter(o=>{
    let t=(s[0]-o.t)/120,h=o.vy*t-4.905*t*t
    if(h<0||n>=360||t<0)return false
@@ -243,6 +245,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   for(const o of others)o.local.visible=Math.hypot(x-o.local.position.x,z-o.local.position.z)<235
   obs.forEach(o=>{o.local.visible=c.mode!==2||Math.hypot(x-o.local.position.x,z-o.local.position.z)<235;if(o.local.visible)o.update(s,cam,rails)})
   shade(s,shoes)
-  for(const p of added)p.update?.(s,cam,rails)
+  for(const p of added)p.update?.(s,cam,rails,late)
+  if(border){if(!flowers?.parent)flowers=sc.children.find(o=>o.userData.knocked);flowers?.userData.knocked(rails,s[0])}
  }}
 }

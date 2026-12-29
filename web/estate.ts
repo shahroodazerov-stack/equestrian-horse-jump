@@ -20,6 +20,8 @@ import {loadCrags} from './arena/real/crags'
 import {streets as lampRows,townLamps} from './arena/real/town-lamps'
 import {loadVehicles} from './arena/real/vehicles'
 import {loadVistas} from './arena/vista'
+import {coming,squeeze} from './view/squeeze'
+import {drawable} from './view/drawable'
 
 export type Building={k:number,h:number,b:number,y:number,r:number,c:string,rc:string,m:string,n:string,p:number[],s?:number[],
  // What this one house has that others of its kind have not.
@@ -31,7 +33,7 @@ export type Place={name:string,half:number,grid:number,relief:number[],level:num
 type Loaded={data:Place,cover:HTMLImageElement,shade:HTMLImageElement}
 const places=new Map<string,Loaded>()
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined
-const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
+const picture=async(url:string)=>{const i=new Image();i.src=url;await drawable(i);return i}
 // Walls and roofs, for the villages of the countryside.
 let walling:Promise<void>|undefined
 export const loadWalls=()=>walling??=Promise.all(['places/walls','places/walls-n'].map(n=>layered(n,{layers:16,repeat:true}))).then(p=>{sheets=p as typeof sheets},e=>{walling=undefined;throw e})
@@ -41,7 +43,7 @@ export async function loadPlace(name:string){
  const [data,cover,shade]=await Promise.all([fetch(base+'.json').then(r=>r.json() as Promise<Place>),picture(base+'.webp'),picture(base+'-shade.webp'),loadWalls(),loadVistas(name),loadCrags(name),loadVehicles(name)])
  // Two show grounds at a time are enough. The rest can be read again.
  while(places.size>1)places.delete(places.keys().next().value!)
- places.set(name,{data,cover,shade})
+ coming(cover,base+'.webp',{turn:false});coming(shade,base+'-shade.webp',{turn:false});places.set(name,{data,cover,shade})
 }
 // Pictures of stone, gravel, asphalt and earth, once a place is loaded. A test without pictures has none.
 export const wallSheets=()=>sheets
@@ -417,7 +419,7 @@ const facadeMap=`
     float can=inside(max(abs(u-e_)-3.1,abs(v-3.2)-.16),px)*step(.45,h1(wall_*3.9))*step(18.,L),shc=inside(max(abs(u-e_+drop_.x*1.1)-3.1,abs(v-3.1+min(drop_.y,2.4)*.8)-min(drop_.y,2.4)*.8),px)*step(.45,h1(wall_*3.9))*step(18.,L);
     sunlit*=1.-.85*shc;wall=mix(wall,vTrim*.7,can);glassy*=1.-can;}
    if(style==6.&&L>9.){float g_=L/max(1.,floor(L/14.)),p_=inside(abs(mod(u,g_)-.35)-.07,px)*min(1.,.14/px),s_=inside(abs(mod(u,g_)-.35-.13*sign(drop_.x))-.06,px)*min(1.,.12/px);wall*=1.-.35*s_;wall=mix(wall,mix(vTrim*.6,vTint.rgb*.5,step(.5,h1(seed*3.))),p_*.85);glassy*=1.-p_;}
-   if(style==6.&&cv<.5){float bay=max(1.,floor(L/9.)),bw=L/bay,bu=abs(mod(u,bw)-bw*.5),dk=inside(max(bu-1.9,v-3.6),px)*step(.4,h1(floor(u/bw)+seed*9.));vec3 col=mix(vTrim*.5,vTint.rgb*.7,.4)*(.8+.3*step(.5,fract(v*4.)));wall=mix(wall,col,dk);}
+   if(style==6.&&cv<.5){float bay=max(1.,floor(L/9.)),bw=L/bay,bu=abs(mod(u,bw)-bw*.5),dk=inside(max(bu-1.9,v-3.6),px)*step(.4,h1(floor(u/bw)+seed*9.));vec3 col=mix(vTrim*.5,vTint.rgb*.7,.4)*(.8+.3*mix(step(.5,fract(v*4.)),.5,smoothstep(.04,.10,px)));wall=mix(wall,col,dk);}
    // String course at each floor.
    if((style==2.||style==7.)&&cv>.5){float c=inside(max(fv-.16,-fv),px);wall=mix(wall,vTrim*.92,c*.8);}
   }
@@ -458,7 +460,7 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
    .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=sunlit;reflectedLight.directSpecular*=sunlit*mix(.35,1.,glassy);reflectedLight.indirectDiffuse*=crease'+umbra+';reflectedLight.indirectSpecular*=mix(.3,1.,glassy);totalEmissiveRadiance+=glow'+(region.fronts?'*(night>.5&&night<1.1?2.8:1.)':'')+';')
    .replace('#include <fog_fragment>',veil(murk,!!region.fronts,air,dusk,region.afterglow))
  }
- mat.customProgramCacheKey=()=>'estate5'+murk+(scale===1?'':'c'+air)+(dusk==='low'?'l':dusk?'n'+dusk.join():'')+light+umbra+(region.afterglow??'')+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')+(region.rooms?'r':'')
+ mat.customProgramCacheKey=()=>'estate6'+murk+(scale===1?'':'c'+air)+(dusk==='low'?'l':dusk?'n'+dusk.join():'')+light+umbra+(region.afterglow??'')+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')+(region.rooms?'r':'')
  const m=new T.Mesh(g,mat);m.name=name;m.castShadow=scale===1;m.receiveShadow=scale===1;m.frustumCulled=false;sc.add(m)
  return m
 }
@@ -502,7 +504,7 @@ function channel(img:HTMLImageElement,half:number,k:number){
  const x=c.getContext('2d',{willReadFrequently:true})!;x.drawImage(img,0,0,n,n);const a=x.getImageData(0,0,n,n).data
  return (X:number,Z:number)=>a[4*(clip(Math.floor((Z/(2*half)+.5)*n),0,n-1)*n+clip(Math.floor((X/(2*half)+.5)*n),0,n-1))+k]/255
 }
-function plain(img:HTMLImageElement,srgb=false){const t=new T.Texture(img);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=8;t.flipY=false;t.needsUpdate=true;return t}
+function plain(img:HTMLImageElement,srgb=false){const t=new T.Texture(img);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=8;t.flipY=false;t.needsUpdate=true;return squeeze(t)}
 // A mountain of limestone over the sea: scrub in the gullies and on the ledges, every crown with a light and a dark side, and pale
 // beds of rock with cracks across them where nothing holds.
 const cliffs=`{

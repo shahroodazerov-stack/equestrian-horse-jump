@@ -1,6 +1,9 @@
 import * as T from 'three'
 import {sections} from './batches'
+import {compact} from './detail'
+export {withDetail} from './detail'
 import {eased,lengthwise,weathered} from './wear'
+import {squeeze} from './view/squeeze'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 export const mix=T.MathUtils.lerp,clip=(x:number,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x))
@@ -16,12 +19,6 @@ export function mesh(root:T.Object3D,geo:T.BufferGeometry,c:M,x=0,y=0,z=0){
  const o=new T.Mesh(geo,material(c));o.position.set(x,y,z);root.add(o);o.castShadow=o.receiveShadow=true;return o
 }
 const unit=new T.BoxGeometry(),ball=new T.SphereGeometry(1,20,14),smallBall=new T.SphereGeometry(1,10,7)
-let compact=false
-// Geometry choice is scoped to synchronous scene assembly. Physics has no graphics dependency.
-export function withDetail<T>(low:boolean,build:()=>T){
- const prior=compact
- try{compact=low;return build()}finally{compact=prior}
-}
 export function box(r:T.Object3D,c:M,x:number,y:number,z:number,w:number,h:number,d:number){
  let o=mesh(r,unit,c,x,y,z);o.scale.set(w,h,d);return o
 }
@@ -74,15 +71,19 @@ export function bake(r:T.Object3D,vertex=false,cell=0){
   // Nothing sawn has a perfectly sharp edge. The light it catches shows.
   const e=to.elements,w=[0,1,2].map(i=>Math.hypot(e[4*i],e[4*i+1],e[4*i+2])),thin=Math.min(...w)
   const ease=object.geometry===unit&&vertex&&!compact&&thin>.008&&Math.max(...w)<6
-  const g:T.BufferGeometry=ease?eased(w[0],w[1],w[2],Math.min(.007,thin*.22)):object.geometry.clone()
+  // A copy of the numbers. clone() would build a cylinder from its measures first and then write over it.
+  const g:T.BufferGeometry=ease?eased(w[0],w[1],w[2],Math.min(.007,thin*.22)):new T.BufferGeometry().copy(object.geometry)
   if(ease)to.scale(new T.Vector3(1/w[0],1/w[1],1/w[2]))
   if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i))
   if(vertex)g.setAttribute('along',lengthwise(g,to,g.attributes.position.count))
   g.applyMatrix4(to)
-  if(vertex&&!g.userData.preserveTint){let p=g.getAttribute('position'),arr=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)m.color.toArray(arr,i*3)
-   g.setAttribute('color',new T.BufferAttribute(arr,3));g.deleteAttribute('uv')}
-  if(sheet&&m!==sheet)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2).fill(.75),2))
+  // A finish brings its own colour in four bytes, so the colour in plain numbers is only written where there is none.
   const own=vertex&&!sheet?finishing.dress?.(g,m,compact):undefined,key=own??(vertex?sheet??plain:m)
+  if(!own&&vertex&&!g.userData.preserveTint){
+   const {r,g:green,b}=m.color,n=g.attributes.position.count,ink=new Float32Array(n*3);for(let i=0;i<n;i++){ink[3*i]=r;ink[3*i+1]=green;ink[3*i+2]=b}
+   g.setAttribute('color',new T.BufferAttribute(ink,3));g.deleteAttribute('uv')
+  }
+  if(sheet&&m!==sheet)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2).fill(.75),2))
   if(!sets.has(key))sets.set(key,[])
   sets.get(key)!.push(g)
  })
@@ -104,6 +105,8 @@ export function separate(root:T.Object3D){
  root.traverse(o=>{if(o instanceof T.Mesh&&o.material===plain)o.material=carried})
 }
 export function canvasTexture(w:number,h:number,fn:(ctx:CanvasRenderingContext2D)=>void){
- let c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d')!);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=compact?1:4;return t
+ let c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d')!);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=compact?1:4
+ // Who paints nothing yet goes on painting for as long as the place stands: a board of lights.
+ return fn.length?squeeze(t):t
 }
 export function rand(seed=2004){return ()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296}

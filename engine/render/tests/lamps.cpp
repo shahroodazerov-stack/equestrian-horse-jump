@@ -39,8 +39,8 @@ void near(const char* name, const LampLayout& layout, const std::vector<Lamp>& l
   f32 floor = 0, all = 0, worst = 0, bias = 0; int n = 0;
   for (int i = 0; i < 4000; i++) {
     Vec3 p{ring.lo.x + 90 * dice(), 3 * dice() * dice(), ring.lo.z + 130 * dice()};
-    f32 y = i & 1 ? 1.f : 2 * dice() - .7f, a = 2 * kPi * dice(), r = sqrt(max(0.f, 1 - y * y));
-    Vec3 to = normalize(i & 1 ? Vec3{0, 1, 0} : Vec3{r * cos(a), y, r * sin(a)});
+    f32 y = i & 1 ? 1.f : 2 * dice() - .7f, a = 2 * kPi * dice(), r = eq::sqrt(max(0.f, 1 - y * y));
+    Vec3 to = normalize(i & 1 ? Vec3{0, 1, 0} : Vec3{r * eq::cos(a), y, r * eq::sin(a)});
     auto lit = b.field.irradiance(p, to); f32 got = luminance(lit.alone + lit.soft), want = luminance(truth(lamps, p, to));
     f32 off = eq::abs(got - want) / usual;
     if (i & 1) { floor += off; bias += (got - want) / usual; worst = max(worst, off); } else all += off;

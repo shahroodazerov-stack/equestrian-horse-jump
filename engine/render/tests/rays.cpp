@@ -11,7 +11,7 @@ TEST(rays_hit_a_ball_where_it_is) {
   SEE(r.triangles() == s.size() / 9);
   u32 wrong = 0;
   for (u32 i = 0; i < 4000; i++) {
-    const f32 a = f32(i) * 2.39996f, h = 2 * (f32(i) + .5f) / 4000 - 1, w = sqrt(1 - h * h); const Vec3 from = Vec3{w * cos(a), h, w * sin(a)} * 3.f;
+    const f32 a = f32(i) * 2.39996f, h = 2 * (f32(i) + .5f) / 4000 - 1, w = eq::sqrt(1 - h * h); const Vec3 from = Vec3{w * eq::cos(a), h, w * eq::sin(a)} * 3.f;
     const f32 d = r.reach(from, normalize(-from), 100);
     if (eq::abs(d - 2) > .002f) wrong++;
     if (!r.blocked(from, -from) || r.blocked(from, from * 1.5f)) wrong++;

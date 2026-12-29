@@ -1,0 +1,73 @@
+# The program on a real Windows, with its own Direct3D and its own sandbox: are the finished shaders
+# found there? A minute of Windows costs twice one of Linux, so this only runs when it is asked for, by hand
+# or with [windows] in the message of the last commit.
+name: Windows
+on:
+  push:
+    branches: ['claude/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  shaders:
+    name: Finished shaders are found on Windows
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[windows]') }}
+    runs-on: windows-latest
+    # Here and not above, so that a later push without the word does not stop it.
+    concurrency: {group: 'windows-${{ github.ref }}', cancel-in-progress: true}
+    timeout-minutes: 70
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 24, cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install chromium && npx tsx tools/keep.mjs --rings=athens-day,paris-day --lands= --quality=3 && node tools/pack.mjs
+        # Without it the game does the same work at the start.
+        continue-on-error: true
+      - name: Electron for Windows
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          v=$(node -p "require('./desktop/package.json').devDependencies.electron")
+          gh release download "v$v" --repo electron/electron --pattern "electron-v$v-win32-x64.zip" --output electron.zip
+          mkdir electron && /c/Windows/System32/tar.exe -xf electron.zip -C electron
+      - name: The finished shaders of the package
+        # shaders.yml walks through the whole game, and what it finished is what a player gets, so that is what is timed here.
+        # Without a run of it on this branch a short walk is made. It sees one quality only and misses part of the first ride.
+        env: {GH_TOKEN: '${{ github.token }}', BRANCH: '${{ github.ref_name }}'}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=finished-shaders&per_page=50" --jq '[.artifacts[]|select(.workflow_run.head_branch==env.BRANCH and (.expired|not))][0]|select(.)|"\(.id) \(.workflow_run.id) \(.workflow_run.head_sha)"')
+          if [ -n "$id" ]; then
+            set -- $id; mkdir -p store && gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip" > finished.zip && /c/Windows/System32/tar.exe -xf finished.zip -C store
+            echo "Finished shaders of run $2, commit $3" | tee store/from.txt; ls -l store/ready
+          else
+            npx tsx tools/windows/finished-shaders.mjs electron store --card=any --quality=3 --only=first,home,lesson,paris-day-0
+          fi
+      - name: The pictures as the package has them
+        run: npx tsx tools/pictures.mjs dist cards && cp -r cards/. dist/
+      - name: How long a player waits, before and after
+        timeout-minutes: 20
+        run: |
+          npx tsx tools/windows/first-minute.mjs electron --store=store | tee store/waits.txt
+          echo 'In the sandbox, as a player has it' | tee -a store/waits.txt
+          npx tsx tools/windows/first-minute.mjs electron --store=store --sandbox --only=after | tee -a store/waits.txt
+      - name: Where the time goes
+        if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[where]') }}
+        timeout-minutes: 25
+        # With readable names. Open the files on the page Performance of Chrome.
+        run: |
+          npx vite build --base=./ --minify false --outDir plain --emptyOutDir && GAME=plain node tools/pack.mjs && GAME=plain npx tsx tools/keep.mjs --rings=athens-day,paris-day --quality=3 || true
+          cp -r cards/. plain/
+          mkdir -p store/where && npx tsx tools/windows/first-minute.mjs electron --store=store --only=after --game=plain --profile=store/where --trace=store/where | tee store/where/waits.txt
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: shaders-of-windows
+          path: |
+            store/taken
+            store/ready
+            store/*.txt
+            store/where
+          retention-days: 7

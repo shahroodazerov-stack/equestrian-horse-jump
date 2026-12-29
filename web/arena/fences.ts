@@ -31,6 +31,7 @@ import {numberMarker} from './numbers'
 import {planter} from './planters'
 import {Leaves,loadGreens} from './planters-leaves'
 import {ringLot} from './planters-lot'
+import {later,type Later} from '../view/second'
 import {setOf} from './real/sets'
 import type {Layout} from '../poles'
 import {gearFill,gearParts} from './real/gear-draw'
@@ -140,13 +141,34 @@ export function placeFiller(to:T.Group,d:Design,width:number,low:boolean){
 // back plane, and what lies between. Where the ring has a lot it goes there, wing by wing,
 // so that each can rock (fence-rock.ts); in the two halls whose lamps are reckoned for each
 // fence it is one mesh.
-export function dress(to:T.Group,d:Design,g:{w:number,l:number},height:number,low:boolean){
- const w=g.w/2,parts:{s:Sketch,which?:number,side:number}[]=d.gear?gearParts(d,g,low):[],one=(a:Sketch,b:Sketch)=>{a.k.idx.length?a.k.append(b.k):a.k=b.k;if(b.l.idx.length)a.l.take(b.l,new T.Matrix4());return a}
+const one=(a:Sketch,b:Sketch)=>{a.k.idx.length?a.k.append(b.k):a.k=b.k;if(b.l.idx.length)a.l.take(b.l,new T.Matrix4());return a}
+type Drawn={s:Sketch,which?:number,side:number}
+function partsOf(d:Design,g:{w:number,l:number},height:number,low:boolean){
+ const w=g.w/2,parts:Drawn[]=d.gear?gearParts(d,g,low):[]
  if(!d.gear)for(const side of [-1,1]){const s=drawWing(d,side,w,height,low);drawPost(s.k,d,side,w,0,height,d.level,true);parts.push({s,side,which:side>0?1:0});if(g.l){const k=new Craft(low,d.make*3+side+90);drawPost(k,d,side,w,-g.l,height,d.level+.11,false);if(k.idx.length)parts.push({s:{k,l:new Leaves(low,1)},side,which:side>0?3:2})}}
- if(!d.gear)parts.push({s:one(drawFloor(d,g.w,g.l,low,0),drawFloor(d,g.w,g.l,low,1)),side:0})
+ if(!d.gear){const under_=drawFloor(d,g.w,g.l,low,0),rest=drawFloor(d,g.w,g.l,low,1);parts.push({s:one(under_,rest),side:0})}
  for(const p of parts)done(p.s)
- if(apart(d.site)||!ringLot(to)){const [a,...more]=parts;for(const p of more)one(a.s,p.s);return lay(to,d.site,a.s.k,a.s.l,low)}
+ return parts
+}
+export function dress(to:T.Group,d:Design,g:{w:number,l:number},height:number,low:boolean){
+ const w=g.w/2,single=apart(d.site)||!ringLot(to),parts=!single&&ahead(d,g,height,low)||partsOf(d,g,height,low)
+ if(single){const [a,...more]=parts;for(const p of more)one(a.s,p.s);return lay(to,d.site,a.s.k,a.s.l,low)}
  return parts.flatMap(({s,which,side})=>lay(to,d.site,s.k,s.l,low,which===undefined?undefined:{x:w*side,side,which}))
+}
+
+
+// Drawing takes longer than setting up, and it needs nothing of the ring. So another core draws all fences of a course while the
+// ground and the stands are being built (web/view/second.ts), and what it has not begun when a fence is wanted is drawn here.
+export type Fence={d:Design,g:{w:number,l:number},height:number,low:boolean}
+export const drawFence=({d,g,height,low}:Fence)=>partsOf(d,g,height,low).map(({s,which,side})=>({k:s.k.plain(),l:s.l.plain(),which,side}))
+const coming=new Map<string,Later<ReturnType<typeof drawFence>>>(),nameOf=(f:Fence)=>JSON.stringify([f.d,f.g.w,f.g.l,f.height,f.low])
+export function drawAhead(list:readonly Fence[]){
+ // The gear of a hall paints by a rule of its own, which cannot be sent to another core.
+ coming.clear();for(const f of list)if(!apart(f.d.site)&&!f.d.gear)coming.set(nameOf(f),later('fence',{...f,g:{w:f.g.w,l:f.g.l}}))
+}
+function ahead(d:Design,g:{w:number,l:number},height:number,low:boolean):Drawn[]|undefined{
+ const n=nameOf({d,g,height,low}),got=coming.get(n)?.now();coming.delete(n)
+ return got?.map(({k,l,which,side})=>({s:{k:Craft.of(k),l:Leaves.of(l)},which,side}))
 }
 
 // ---- fences that wait ----

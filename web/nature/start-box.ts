@@ -15,6 +15,7 @@ import {blades,limb,mix3,tone,turned} from './place-kit'
 import {boxOf,finishOf,gate,pen,type Frame} from './box-place'
 import {wayOf} from './progress'
 import {placeProp} from './props'
+import {squeeze} from '../view/squeeze'
 
 type Q=()=>number
 type Dye=Parameters<typeof sow>[5]
@@ -89,7 +90,7 @@ function sheet(name:string,o:Look){
  // Four summers of sun and rain.
  for(let i=0;i<900;i++){const x=q()*W,y=q()*H_,s=1+7*q()*q();c.fillStyle=q()<.5?'rgba(20,16,10,.10)':'rgba(255,250,235,.10)';c.fillRect(x,y,s*(1+3*q()),s)}
  for(const [x,y,w,h] of [cells.board,cells.finish]){const g=c.createLinearGradient(0,y+h*.6,0,y+h);g.addColorStop(0,'rgba(60,48,30,0)');g.addColorStop(1,'rgba(60,48,30,.30)');c.fillStyle=g;c.fillRect(x,y,w,h)}
- const t=new T.CanvasTexture(art);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t
+ const t=new T.CanvasTexture(art);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return squeeze(t)
 }
 type Cell=keyof typeof cells
 // Flat things with writing or colour on them; `wave` says how far the wind moves a corner.

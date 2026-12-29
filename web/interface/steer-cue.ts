@@ -15,7 +15,7 @@ import {aidsOf,presetOf} from './aids'
 import {Astray,type Asks} from './astray'
 import {learned,led,own} from './lesson-book'
 import {holds} from './lent-line'
-import {IdleHand} from './idle-hand'
+import {IdleHand,stuckAt} from './idle-hand'
 import {LostLine} from './lost-line'
 import {OwnTurn} from './own-turn'
 import {doubtOf} from '../ride/doubt'
@@ -75,7 +75,7 @@ export function sees(run:Run){
  // seconds of walk or trot he is told all the same that the turns are his.
  if(s[6]>=3)cantered=true;else if(s[4]>1.5)slow+=15
  if(!began&&(cantered||slow>360))began=s[0]
- if(leads(run)&&idle.look(s[0],!!asks?.turn,watch.steered,run.follow,.125))run.follow=true
+ if(leads(run)&&idle.look(s[0],!!asks?.turn,watch.steered,run.follow,.125,!run.round&&stuckAt(s,c.g[next])))run.follow=true
  // He doubts the fence. Of 17 scripted beginners who rode on as before 6 got over it, of 16 who gave a
  // leg in every stride from then on 13. The hands alone changed nothing.
  // Also in a trot: a horse without a leg falls out of the canter first, and then he stops.

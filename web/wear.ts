@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {decoded} from './view/textures'
 
 // Marks of use for everything painted. The grain follows the length of each
 // board, chips and rubs sit on top of it, dust gathers in patches and soil
@@ -10,7 +11,7 @@ export const footing={value:new T.Vector4(.105,.075,.046,0)}
 // Each place has its sand tinted after its photographs (web/light/places.ts), and what lies against a fence is the same sand. As light as before, only of its hue.
 export const footingHue={value:new T.Vector3(1,1,1)}
 let waiting:Promise<void>|undefined
-export const loadWear=()=>waiting??=new T.TextureLoader().loadAsync('./wear/wear.webp').then(t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;sheet.value=t},e=>{waiting=undefined;throw e})
+export const loadWear=()=>waiting??=new T.TextureLoader().loadAsync('./wear/wear.webp').then(t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;sheet.value=decoded(t,'./wear/wear.webp')},e=>{waiting=undefined;throw e})
 
 export type Use={grain?:number,chips?:number,grime?:number,splash?:boolean,pole?:boolean,relief?:number}
 export function weathered<M extends T.MeshStandardMaterial>(m:M,{grain=.5,chips=.5,grime=.5,splash=false,pole=false,relief=1}:Use={}):M{

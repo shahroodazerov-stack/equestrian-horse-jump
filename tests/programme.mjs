@@ -31,7 +31,7 @@ try{
   }
  })
  const begin=async()=>{
-  await p.goto(url);await p.waitForSelector('.home')
+  await p.goto(url);await p.waitForSelector('body:not(.coming) .home')
   assert.equal(await p.evaluate(()=>progression.length),0)
   await click('ride')
   await p.waitForFunction(()=>progression.some(r=>r.seconds>50))
@@ -73,7 +73,7 @@ try{
   OscillatorNode.prototype.start=function(...a){fallback++;return start.call(this,...a)}
  })
  await q.route('**/sound/*.mp3',r=>r.abort())
- await q.goto(url);await q.waitForSelector('.home')
+ await q.goto(url);await q.waitForSelector('body:not(.coming) .home')
  await q.locator('[data-act=ride]').first().click({force:true})
  await q.waitForFunction(()=>window.fallback>0)
  assert.deepEqual(errors,[])

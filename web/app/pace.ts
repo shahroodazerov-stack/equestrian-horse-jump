@@ -20,6 +20,14 @@ export function tick(now:number){
  const n=beats(beat);gaps[0]=n>1?n*beat-beat*.4+1.5:0
 }
 let slower=0
+// UP TO WHICH MOMENT THE RIDE GOES ON. The display shows its pictures at even distances and says when each beat was. The page hears of
+// it one to six milliseconds later, once more and once less, whatever it was busy with. A ride that went on until the
+// page got round to it stood a few centimetres too far in one picture and too short in the next, and at a gallop that is seen as a tremble.
+// So a picture shows the ride at its own beat, a moment later so that nothing arrives later than it did. In between, when the ride
+// goes on without a picture, it does not go past the next one.
+const after=2
+export const atBeat=(now:number)=>now+after
+export const between=(now:number)=>beat&&now-last<60?Math.min(now,last+beat+after):now
 export const forget=()=>{last=beat=slower=0;seen=[];gaps[0]=0}
 // Behind a menu, when nobody has touched anything for a moment, thirty are enough for a horse that breathes.
 export const calm=(gap:number)=>Math.max(gap,1000/30)

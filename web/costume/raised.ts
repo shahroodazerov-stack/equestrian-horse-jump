@@ -5,6 +5,7 @@
 // suit before the bones move them, so shadows and all shaders follow. The evening out itself is done once: a place that is the mean of
 // its neighbours is a sum over the same few bones, so what is left for a frame is one small sum for each place.
 import * as T from 'three'
+import {derived,type Numbers,type Plain} from '../engine/kept'
 import type {Suit,Piece} from '../people/suit'
 import {pieces} from '../people/suit'
 import {lateOf} from '../engine/engine'
@@ -23,8 +24,10 @@ export type Side={
 const known=new WeakMap<Suit,Map<string,Side>>()
 const ramp=(x:number,a:number,b:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
 export function around(suit:Suit,names:readonly Piece[],o:readonly number[],reach:readonly [number,number]=REACH,calm?:(x:number,y:number,z:number)=>number,not?:readonly number[]):Side{
- let had=known.get(suit);if(!had)known.set(suit,had=new Map());const worn=cloth.filter(n=>names.includes(n)),key=worn.join()+o.join();let s=had.get(key);if(!s)had.set(key,s=measured(suit,worn,o,reach,calm,not));return s
+ let had=known.get(suit);if(!had)known.set(suit,had=new Map());const worn=cloth.filter(n=>names.includes(n)),key=worn.join()+o.join();let s=had.get(key);if(!s)had.set(key,s=calm?measured(suit,worn,o,reach,calm,not):derived('raised',[clothOf(suit,worn),o,reach,not],()=>measured(suit,worn,o,reach,calm,not)));return s
 }
+// All that this file and elbow.ts read of a coat, for a name that is good for these numbers only.
+export const clothOf=({buffers:b,lists}:Suit,names:readonly Piece[]):Plain=>[[b.position,b.normal,b._rest,b.color,b.skinIndex,b.skinWeight].map(a=>a.array as Numbers),names,names.map(n=>lists.full.get(n) as Plain)]
 function measured(suit:Suit,worn:readonly Piece[],o:readonly number[],REACH_:readonly [number,number],calm?:(x:number,y:number,z:number)=>number,not?:readonly number[]):Side{
  const {position:p,normal:q,_rest:r,color:tint,skinIndex:j,skinWeight:w}=suit.buffers,lie=new Map<string,number>(),of=new Int32Array(p.count).fill(-1),one:number[]=[],own:number[]=[]
  // Pieces do not hold on to each other: a collar lies on a coat and is not sewn to it here.
@@ -132,6 +135,8 @@ export function ownCoat(suit:Suit,apart:()=>T.BufferGeometry){
   // The compiled one, if it is there. Its arrays are then those of the coat (web/engine/coat.ts).
   get engine(){return engine??=coatEngine(suit,()=>{if(had){had.at.array=engine!.at;had.up.array=engine!.up}})},
   get coat(){if(!had){const g=mine=apart(),fast=this.engine,at=fast?new T.BufferAttribute(fast.at,3):p.clone(),up=fast?new T.BufferAttribute(fast.up,4,true):q.clone();g.setAttribute('position',at);g.setAttribute('normal',up);at.usage=up.usage=T.DynamicDrawUsage;had={at,up};if(fast)for(const a of [at,up])lateOf(a,'array',fast.errand)}return had},
+  // When all bones are set: whatever has been asked for and not begun yet.
+  rest(bones:readonly T.Bone[]){if(had)this.engine?.rest(bones)},
   // What an ironed place knows of itself. Finer than it was stored: steps of three millimetres along the arm showed as triangles in its creases.
   cut({corners,to,cut}:Side){
    this.coat;if(!cut)return;if(!rest||!tint){rest=r.clone();tint=new T.BufferAttribute(new Uint16Array(c.array),4,true);for(let i=0;i<tint.array.length;i++)tint.array[i]*=257;mine!.setAttribute('_rest',rest).setAttribute('color',tint)}
@@ -148,7 +153,7 @@ export function raising(suit:Suit,names:readonly Piece[],joints:readonly (readon
   const much=ramp(high,UP[0],UP[1]);if(!much&&!was[side])return
   was[side]=much;const {position:p,normal:q}=suit.buffers,{at,up}=own.coat,s=around(suit,names,joints[side])
   if(!much)for(const i of s.corners){at.setXYZ(i,p.getX(i),p.getY(i),p.getZ(i));up.setXYZ(i,q.getX(i),q.getY(i),q.getZ(i))}
-  else if(own.engine)own.engine.sleeve(s,bones,much)
+  else if(own.engine)own.engine.sleeve(s,much)
   else lay(suit,s,bones,much,at.array as Float32Array,up.array as Int8Array)
   own.sent(s)
  }

@@ -25,6 +25,9 @@ struct Mane {
     f32 ground, touch, flight, bounce, strides; // as in web/horse/hair-swing.ts
     f32 stride[2][4];                           // phase, walk, trot, canter
     f32 free;                                   // whether it may move by itself
+    // Off his feet: which way the ground looks where he lies, in the world, and how far over the place of the horse it is.
+    // Nought as long as he stands, when no hair gets there.
+    f32 floor[4];
   };
   int rows, crest, n, bones, strings;
   f32 hangs[2], air, pace;
@@ -59,6 +62,9 @@ struct Mane {
   void stringUp(Vec3* to) const;
   Vec3 aside(int kind, Vec3 v) const; // over a rein and round a fist
   void move(f32 dt);
+  void lands();                                  // finds the ground in the frame of the horse
+  void rest(Vec3* to) const;                      // no joint below it
+  f32 rests(int lock) const;
 
   Vec3 *lies_, *middle_, *face_, *by_, *goal_, *goalWas_, *speed_, *mirror_, *dirs_, *pace_, *push_;
   f32 *up_, *here_, *grew_, *far_, *seat_, *floor_, *slow_, *loose_;
@@ -68,6 +74,9 @@ struct Mane {
   Mat4 worldWas_;
   f64 was_ = -1e30;
   bool fresh_ = true; // it has a place but no speed yet
+  Vec3 ground_;
+  f32 low_ = 0; // the ground is where dot(ground_, x) is this much
+  bool grounded_ = false;
 };
 Mane* maneMake(Allocator& from, int rows, int crest, int n, int bones);
 } // namespace eq::soft

@@ -8,7 +8,7 @@ import {stops} from '../../content/circuit'
 import type {Course} from '../../content/courses'
 import {floorOf,inside} from '../../content/small'
 import {packed} from '../view/packed'
-import {picture} from '../view/textures'
+import {only,picture} from '../view/textures'
 import {Company,order} from './crowd-company'
 import {crowdLight,crowdLit,toneOf} from './crowd-light'
 import {body as hatShape,cloth as hatCloth,hatFor,kindsAt} from './crowd-hats'
@@ -54,7 +54,7 @@ export function loadPosed(c:Course){
  if(!comes(c))return Promise.resolve()
  const which=bookFor(c);let going=coming.get(which)
  if(!going)coming.set(which,going=(async()=>{
-  const name='crowd/posed-'+which,layers=packed[name][2],[file,tiles]=await Promise.all([fetch('./'+name+'.bin'),picture(name,{srgb:true,layers,anisotropy:8,share:true})]);if(!file.ok)throw Error('no '+name)
+  const name='crowd/posed-'+which,layers=packed[name][2],[file,tiles]=await Promise.all([fetch('./'+name+'.bin'),picture(name,{srgb:true,layers,anisotropy:8,share:true,some:true})]);if(!file.ok)throw Error('no '+name)
   const b=await file.arrayBuffer(),n=new DataView(b).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))) as {unit:number,people:Row[]},from=4+n
   books.set(which,{unit:head.unit,tiles,people:head.people.map(r=>{const [p,s,u]=r.shape;return {...r,position:new Int16Array(b,from+p[0],p[1]),slope:new Int8Array(b,from+s[0],s[1]),uv:new Uint16Array(b,from+u[0],u[1]),index:r.levels.map(l=>new Uint16Array(b,from+l[0],l[1]))}})})
  })().catch(e=>{failed.add(which);console.warn('Nobody stands as he was scanned: '+(e as Error).message)}))
@@ -151,8 +151,8 @@ export function posedPeople(c:Course,standing:Standing[],live:Record<string,{val
  g.setAttribute('position',four(position));g.setAttribute('normal',four(slope));g.setAttribute('uv',new T.BufferAttribute(uv,2,true));g.setIndex(new T.BufferAttribute(index,1))
  g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
  // One line for each: the place, the size and who it is, the shirt, the neck, and what is round them.
- const kinds=kindsAt(c),wide=7,hats=standing.map((s,j)=>({s,j})).filter(q=>q.s.hat),data=new Float32Array(wide*4*standing.length),posts=new T.DataTexture(data,wide,standing.length,T.RGBAFormat,T.FloatType),tone=new T.Color(),own=standing.map(s=>used.indexOf(s.i))
- standing.forEach((s,j)=>{const o=book.people[s.i],t=toneOf(s.phase),m=.80+.20*(t[0]+t[1])/2;tone.setHex(s.dye??0);data.set([s.x,s.y,s.z,s.yaw, s.size*s.flip,s.i,s.phase,s.shade*m, tone.r,tone.g,tone.b,s.dye===undefined?0:o.dyed+(folds.has(o.who)?2:0), ...o.neck,o.look, max(o.still,o.does==='folded'?.35:0),o.tall,s.sky,s.packed, ...headOf(o,book.unit), s.hat?[.076,.066,.050,.092][['cap','panama','bucket','stetson'].indexOf(kinds[s.hat.kind])]??.07:0,s.hat?.flat===1||kinds[s.hat?.kind??0]==='visor'?1:0,part(s.phase*8.71),0],j*wide*4)});posts.needsUpdate=true
+ const kinds=kindsAt(c),wide=7,hats=standing.map((s,j)=>({s,j})).filter(q=>q.s.hat),data=new Float32Array(wide*4*standing.length),posts=new T.DataTexture(data,wide,standing.length,T.RGBAFormat,T.FloatType),tone=new T.Color(),own=standing.map(s=>used.indexOf(s.i)),place=only(book.tiles,used)
+ standing.forEach((s,j)=>{const o=book.people[s.i],t=toneOf(s.phase),m=.80+.20*(t[0]+t[1])/2;tone.setHex(s.dye??0);data.set([s.x,s.y,s.z,s.yaw, s.size*s.flip,place(s.i),s.phase,s.shade*m, tone.r,tone.g,tone.b,s.dye===undefined?0:o.dyed+(folds.has(o.who)?2:0), ...o.neck,o.look, max(o.still,o.does==='folded'?.35:0),o.tall,s.sky,s.packed, ...headOf(o,book.unit), s.hat?[.076,.066,.050,.092][['cap','panama','bucket','stetson'].indexOf(kinds[s.hat.kind])]??.07:0,s.hat?.flat===1||kinds[s.hat?.kind??0]==='visor'?1:0,part(s.phase*8.71),0],j*wide*4)});posts.needsUpdate=true
  const vertex=(s:T.WebGLProgramParametersWithUniforms)=>{
   s.uniforms.posts={value:posts};s.uniforms.ride=live.ride
   s.vertexShader=s.vertexShader.replace('#include <batching_pars_vertex>','#include <batching_pars_vertex>\n'+body.replace('UNIT',(32767/book.unit).toFixed(7))).replace('#include <batching_vertex>','mat4 batchingMatrix=mat4(1.);').replace('#include <begin_vertex>','vec3 transformed=posed();').replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);')

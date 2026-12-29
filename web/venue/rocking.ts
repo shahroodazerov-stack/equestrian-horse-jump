@@ -1,13 +1,14 @@
-// The wings of a fence rock on their feet after a blow. sim/world/fence.h says how far.
+// The wings of a fence rock on their feet after a blow, or go over: standing.ts says where they are.
 // What is built is one mesh for each paint, so the corners that belong to a wing are
 // looked up the first time it moves, and a fence that stands still costs nothing. The
 // flag stands on a post of its own behind the wing and stays where it is.
 import * as T from 'three'
 import type {Rails} from '../rail-motion'
-import {lean,leans,moves,turned,wingsOf} from './lean'
+import {moves,turned,wayOf,wingsOf} from './lean'
+import {wingAt} from './standing'
 type Part={at:T.BufferAttribute,built:Float32Array,to:T.Matrix4,back:T.Matrix4,which:Uint8Array}
 export function rocking(local:T.Object3D,i:number,width:number,spread:number,top:number){
- let parts:Part[]|undefined;const was=[0,0,0,0],m=moves()
+ let parts:Part[]|undefined,had:(T.Matrix4|undefined)[]=[];const m=moves()
  const find=()=>{
   const list:Part[]=[];local.updateWorldMatrix(true,true);const home=local.matrixWorld.clone().invert()
   const visit=(o:T.Object3D)=>{
@@ -24,12 +25,12 @@ export function rocking(local:T.Object3D,i:number,width:number,spread:number,top
   visit(local);return list
  }
  return (rails:Rails|undefined,tick:number)=>{
-  let same=true,moving=0
-  for(let k=0;k<4;k++){const q=rails?.wing(i,k,tick)??0,a=leans(q)?q:0;if(a!==was[k])same=false;was[k]=a;if(a)moving|=1<<k}
-  if(same)return
-  parts??=find()
+  const put=[0,1,2,3].map(k=>wingAt(rails,i,k,tick,width,spread))
+  // One that lies there after a crash costs as little as one that stands.
+  if(put.every((q,k)=>q?had[k]?.equals(q):!had[k]))return
+  parts??=find();had=put;const moving=put.reduce((all,q,k)=>q?all|1<<k:all,0)
   for(const {at,built,to,back,which} of parts){
-   for(let k=0;k<4;k++)if(moving>>k&1)lean(m,k,to,back,k,was[k],spread)
+   put.forEach((q,k)=>{if(q)wayOf(m,k,to,back,q)})
    turned(built,which,m,moving,at.array as Float32Array);at.needsUpdate=true
   }
  }

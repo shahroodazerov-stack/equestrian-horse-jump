@@ -14,12 +14,14 @@ import {overgrown} from './nature/moss'
 import {crafted,withSolid} from './nature/crafted'
 import {bench,rock,Sheet,type Bench,type Skin} from './nature/fence-bench'
 import {arch,reliefFrom} from './nature/fence-bodies'
-import {bodyOf,foliage,nameOf} from './nature/fence-list'
+import {bodyOf,foliage} from './nature/fence-list'
+import {hangOf,nameOf} from './nature/fence-names'
 import {drawProps,placeProp} from './nature/props'
 import {corner,ditch,lipLog,revet} from './nature/fence-ground'
 import {drawn} from './nature/fence-relief'
 import type {Into} from './venue/gather'
 import {Kit,L} from './wild-houses'
+import {drawable} from './view/drawable'
 const {sin,cos,PI,abs}=Math
 
 const names=['bark','stone','timber','birch','ends'] as const
@@ -29,7 +31,7 @@ export const loadCountry=()=>waiting??=Promise.all(names.flatMap(n=>[n,n+'-n']).
  sheets.set(name,await picture('country/'+name,{srgb:!name.endsWith('-n'),repeat:true}))
  if(name==='stone-n'){
   // The height of each stone also moves the wall itself.
-  const own=new Image();own.src='./country/'+name+'.webp';await own.decode()
+  const own=new Image();own.src='./country/'+name+'.webp';await drawable(own)
   const size=256,c=document.createElement('canvas');c.width=c.height=size
   const x=c.getContext('2d',{willReadFrequently:true})!;x.drawImage(own,0,0,size,size)
   heights={data:x.getImageData(0,0,size,size).data,size}
@@ -96,9 +98,12 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins,course?:C
   }
   quarried(b.k,b.slabs,b.aged('stone'))
   // No log is quite round. What stands a finger above the measured height is planed off.
-  for(const l of [...Object.values(b.parts).map(s=>s.pos),b.k.p])for(let i=1;i<l.length;i+=3)if(l[i]>g.h&&l[i]<g.h+.03&&abs(l[i-1])<g.w/2+.1)l[i]=g.h
+  for(const l of [b,b.free].flatMap(q=>[...Object.values(q.parts).map(s=>s.pos),q.k.p]))for(let i=1;i<l.length;i+=3)if(l[i]>g.h&&l[i]<g.h+.03&&abs(l[i-1])<g.w/2+.1)l[i]=g.h
   const name=['','','','Timber','Bank','Brush','Ditch','Step'][k]+' '+g.num+(g.alt?' • outside':'')+' '
   for(const [kind,s] of Object.entries(b.parts) as [Skin,Sheet][])if(s.pos.length)mesh(root as T.Group,s.geometry(kind==='earth'||kind==='ends'?undefined:b.aged(kind)),skin[kind]).name=name+kind
+  // The log that its clips let go of, see loose-log.ts.
+  for(const [kind,s] of Object.entries(b.free.parts) as [Skin,Sheet][])if(s.pos.length){const o=mesh(root as T.Group,s.geometry(kind==='earth'||kind==='ends'?undefined:b.aged(kind)),skin[kind]);o.name=name+'log '+kind;o.userData.loose=true}
+  if(b.free.k.p.length){const o=mesh(root as T.Group,withSolid(b.free.k),dressed(skin));o.name=name+'log rope';o.userData.loose=true}
   // Scans among it: one more call, near by only.
   if(b.things.length){for(const t of b.things)placeProp(root,t.name,...t.at,t.turn,{size:t.size});drawProps(root,false,true)}
   if(b.k.p.length)mesh(root as T.Group,withSolid(b.k),dressed(skin)).name=name+'dress'

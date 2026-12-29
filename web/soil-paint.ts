@@ -32,11 +32,17 @@ function cutUp(c:Course){
 export type Ground={c:Course,low:boolean,sun:{x:number,y:number,z:number},wet:number,cast:boolean}
 export const groundOf=(c:Course,low:boolean,{x,y,z}:Ground['sun']):Ground=>({c,low,sun:{x,y,z},wet:weather.wet,cast:castsLight()})
 export const seedOf=(c:Course)=>21337+211*(c.circuit?.site??0)
+// The card takes a picture in blocks of four by four, and one that ends within a block goes there whole, 23 MB for Rome instead
+// of 6. A few more points to the metre and both sides come out even: 1536 by 2816 there, and not 1530 by 2805.
+export function wholeBlocks(density:number,width:number,length:number){
+ for(let k=Math.ceil(density*width/4-1e-6);4*k<=1.06*density*width;k++){const high=k*length/width;if(Math.abs(high-Math.round(high))<1e-6)return 4*k/width}
+ return density
+}
 export function sizeOf(c:Course,low:boolean){
  const court=c.mode===1,of=sheetOf(floorOf(c)),width=court?40:of.wide,length=court?80:of.long
  // A larger ring gets no larger picture. The turf itself comes from the ground's own shader.
- const density=court?low?16:32:Math.round((low?12:20)*Math.min(1,Math.sqrt(10800/(width*length))))
- return {density,width,length,left:court?20:of.x,far:court?40:of.z,w:width*density,h:length*density}
+ const density=wholeBlocks(court?low?16:32:Math.round((low?12:20)*Math.min(1,Math.sqrt(10800/(width*length)))),width,length)
+ return {density,width,length,left:court?20:of.x,far:court?40:of.z,w:Math.round(width*density),h:Math.round(length*density)}
 }
 // The second core has a memory of its own. It is told there how wet the week is and whether the sun casts.
 export function paintThere(q:Ground){weather.wet=q.wet;castLight(q.cast);const work=paintGround(q);for(;;){const r=work.next();if(r.done)return r.value}}

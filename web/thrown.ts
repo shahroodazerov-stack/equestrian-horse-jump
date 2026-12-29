@@ -5,6 +5,7 @@ import type {Impression} from './footing'
 import type {Furrow} from './jump/stop'
 import type {Splash} from './physics/water'
 import {puddleAt,wetness} from './light/soak'
+import {drawable} from './view/drawable'
 
 // What the feet throw up. Each hoof strike and each push-off sends out a few
 // dozen small pictures that fly on their own arcs: sheets that tear into
@@ -13,10 +14,13 @@ import {puddleAt,wetness} from './light/soak'
 // back in a replay shows the same spray.
 export type Ground='water'|'sand'|'turf'
 let sheet:T.Texture|undefined,pending:Promise<void>|undefined
+// A pole on its way down that meets the ground: see clods/thuds.ts. And a horse who goes down (horse/falls.ts), who is `wide`,
+// half of him in metres, drives out `lots` times as much and takes it on with him at `on` metres a second.
+export type Thud={tick:number,limb:number,x:number,v:number,dx:number,dv:number,long:number,low:number,speed:number,mass:number,wet?:boolean,wide?:number,lots?:number,on?:number}
 export function loadThrown(){
  return pending??=(async()=>{
   try{
-   const img=new Image();img.src='./footing/thrown.webp';await img.decode()
+   const img=new Image();img.src='./footing/thrown.webp';await drawable(img)
    sheet=new T.Texture(img);sheet.anisotropy=2;sheet.needsUpdate=true
   }catch{/* The feet leave prints without spray. */}
  })()
@@ -295,6 +299,49 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    put(kind,r,q.x+f*at+b*aside,y+.02,-(q.v+b*at-f*aside),q.tick+120*t,f*ahead+b*out,up,f*out-b*ahead,kind==='mist'?2.8:kind==='clod'?.6:1.9,s0,s1,life,colour,shade,alpha)
   }
  }
+ // A pole that comes down. Along the whole of what touches, most where it hit first, sand spurts out to both sides, low and
+ // short, and dust stands over it for a moment. Turf gives a few torn blades. May be told more than once.
+ const landed=new Set<number>()
+ function thud(q:Thud){
+  const key=q.tick*256+q.limb;if(landed.has(key))return;landed.add(key)
+  const {ground,y}=place(q.x,q.v);if(ground==='water'&&!q.wet)return
+  const r=rand(Math.imul(q.tick*19+q.limb*5+3,2654435761)),e=Math.min(1.25,Math.sqrt(.5*q.mass*q.speed*q.speed/60)),sand=ground==='sand',wet=wetness(q.tick)>.12,l=q.long,wide=q.wide??.05,lots=q.lots??1
+  const fly=(n:number,kind:Kind,out:number,up:number,bend:number,drag:number,s0:()=>number,s1:number,life:number,col:T.Color,shade:number,alpha:number)=>{
+   for(let i=Math.floor(n*lots*share+r());i>0;i--){
+    let s=(r()-.5)*l;if(r()<Math.abs(q.low)*.6)s=Math.sign(q.low)*l*(.5-.3*r()*r())
+    const side=r()<.5?-1:1,o=side*out*(.25+.9*r())*e,a=q.wide?q.on!*(.2+r())+(r()-.5)*1.2*e:(r()-.5)*.9*e,x=q.x+q.dx*s+q.dv*side*wide,v=q.v+q.dv*s-q.dx*side*wide,size=s0()
+    put(kind,r,x,y+.012,-v,q.tick+2*r(),q.dx*a+q.dv*o,up*(.3+.7*r()**bend)*e+.12,-(q.dv*a-q.dx*o),drag,size,s1||size,life,col,shade*(.75+.5*r()),alpha)
+   }
+  }
+  const m=.35+.65*Math.min(1,l/2.4)
+  // Half a ton that slides on after it has come down: it goes ahead of him and out from under him, up to where his saddle was.
+  if(q.wide){
+   if(sand){
+    fly(230*e,'grains',3.2,2.8,1.8,1.3,()=>.03+.03*r(),.12+.12*e,.8,wet?clump:grain,.80,.7);fly(190*e,'grains',3.8,3.8,1.7,.55,()=>.012+.018*r()**2,.03,1.1,wet?clump:grain,.85,.95)
+    fly(50*e,'clod',3.2,3.4,1.7,.5,()=>.004+.012*r()**2,0,1.1,clump,1.,1.);if(!wet)fly(26*(1-damp)*e,'mist',1.8,.8,1.,2.4,()=>.12,.42+.3*e,1.3,grain,.98,.10)
+   }else{
+    // Whole tufts come out, with the crumbs that hang on them.
+    fly(38*e,'torn',3.,3.4,1.6,1.1,()=>.016+.030*r(),.03,1.2,leaf,.95,1.);fly(44*e,'clod',3.2,3.8,1.7,.35,()=>.006+.022*r()**2,0,1.2,loam,.95,1.)
+    fly(60*e,'grains',2.4,2.6,1.7,1.6,()=>.025,.11,.8,loam,.85,.8)
+   }
+   show(now.value);return
+  }
+  if(q.wet){
+   // It falls flat across a tray: a curtain to both sides, broken at once, and drops that go higher.
+   fly(34*e*m,'sheet',1.2,1.7,1.3,1.2,()=>.05+.03*r(),.17,.42,murk,.95,.62)
+   fly(110*e*m,'drops',1.9,2.4,1.5,1.4,()=>.03,.10,.7,murk,.9,.6);fly(130*e*m,'drop',2.2,3.,1.7,.6,()=>.0024+.0044*r()**3,.002,1.1,foam,.95,.9)
+  }else if(sand){
+   fly(170*e*m,'grains',1.5,1.5,1.7,1.5,()=>.035+.03*r(),.10+.07*e,.5,wet?clump:grain,.80,.75)
+   fly(120*e*m,'grains',2.1,2.2,1.5,.6,()=>.018+.022*r()**2,.05,.65,wet?clump:grain,.85,.95)
+   fly(34*e*m,'clod',1.6,1.6,1.6,.6,()=>.003+.008*r()**2,0,.8,clump,1.,1.)
+   if(!wet)fly(20*(1-damp)*e*m,'mist',.7,.42,1.,2.6,()=>.07,.24+.16*e,.8,grain,.98,.085)
+  }else{
+   fly(22*e*m,'torn',1.3,1.5,1.5,1.4,()=>.008+.014*r(),.014,.9,leaf,1.,1.);fly(12*e*m,'clod',1.4,1.5,1.5,.4,()=>.003+.006*r()**2,0,.9,loam,.9,1.)
+  }
+  // The picture of this tick is still to come.
+  show(now.value)
+ }
+ mesh.userData.thud=thud
  function upload(){
   if(!count)return
   for(const a of [...data,falls]){
@@ -324,6 +371,6 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    while(contacts.length&&contacts[0].struck&&(contacts[0].left||tick-contacts[0].m.tick>240))contacts.shift()
    show(tick)
   },
-  clear(){contacts.length=0;poured=0;before=undefined;slot=used=count=0;since=Infinity;until=-Infinity;g.instanceCount=0;mesh.visible=false}
+  clear(){contacts.length=0;landed.clear();poured=0;before=undefined;slot=used=count=0;since=Infinity;until=-Infinity;g.instanceCount=0;mesh.visible=false}
  }
 }

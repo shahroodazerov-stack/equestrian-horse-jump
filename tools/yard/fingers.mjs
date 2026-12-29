@@ -11,7 +11,7 @@ try{
  p.on('pageerror',e=>{console.log('PAGE',e.stack?.slice(0,600));process.exitCode=1})
  await p.routeWebSocket(/./,()=>{})
  await p.addInitScript(()=>localStorage.setItem('athens-04',JSON.stringify({quality:1})))
- await p.goto(base);await p.waitForSelector('.home')
+ await p.goto(base);await p.waitForSelector('body:not(.coming) .home')
  const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;document.querySelector('#ui').firstElementChild.append(b)}b.click()},a)
  const press=async s=>{const b=await p.locator(s).first().boundingBox(),at=[b.x+b.width/2,b.y+b.height/2];if(finger)await p.touchscreen.tap(...at);else{await p.mouse.move(at[0]-2,at[1]);await p.mouse.move(...at);await p.mouse.click(...at)}await p.waitForTimeout(250)}
  const text=s=>p.locator(s).first().innerText(),here=()=>p.evaluate(()=>document.querySelector('.here')?.dataset.act),day=i=>text(`[data-act=week-day${i}] strong`)

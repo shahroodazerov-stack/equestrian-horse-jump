@@ -27,6 +27,7 @@ import {railBox,type RailBox} from './rail-box'
 import {combOf,lines,wheels} from './comb'
 import {gap,rowsLight,rowsOf,rowsPlace,rowsRead} from './sand-rows'
 import {lateUnderGlass} from '../light/places'
+import {later,type Later} from '../view/second'
 import {marks,marksShader,rides,ridesShader} from './rides'
 import {stops} from '../../content/circuit'
 import {islandDiscs} from '../arena/real/islands'
@@ -54,7 +55,7 @@ const tall_='.03/127.'
 // all over, along their lines and, by itself, where they took off and landed. It is counted
 // from the very prints that lie there, so that the dark ground and the holes agree.
 const cell=.25
-export function trodden(c:Course,bed:Bed){
+export function trodden(c:Course,bed:Wide){
  const w=Math.round(bed.width/cell)+1,h=Math.round(bed.length/cell)+1
  const gather=(from:(c:Course,press:Press)=>void,half:number,wide:number)=>{
   let a=new Float32Array(w*h),b=new Float32Array(w*h)
@@ -75,7 +76,8 @@ export function trodden(c:Course,bed:Bed){
 }
 // Red: metres that the comb is pushed aside. Green: damp. Blue: how much it is
 // ridden on. Alpha: where take-off and landing churn it up.
-export function layout(c:Course,bed:Bed){
+type Wide={width:number,length:number,mid:number,lamps?:boolean}
+export function layoutOf({c,bed}:{c:Course,bed:Wide}){
  const court=c.mode===1,step=court?.5:cell,w=Math.round(bed.width/step)+1,h=Math.round(bed.length/step)+1
  const site=c.circuit?.site??0,seed=site*113+5077,field=noise(seed),rake=harrow(site),box=railBox(c)
  const used=court?courtTraffic():sandTraffic(c),old=court?undefined:trodden(c,bed),gone=court?undefined:lanes(c,seed)
@@ -103,6 +105,14 @@ export function layout(c:Course,bed:Bed){
    out[n++]=half(aside);out[n++]=half(Math.max(0,Math.min(1,damp)));out[n++]=half(wear);out[n++]=half(churn)
   }
  }
+ return {out,w,h}
+}
+// Another core works it out while this one builds the rest of the ring (web/view/second.ts).
+let coming:{c:Course,bed:Wide,sheet:Later<ReturnType<typeof layoutOf>>}|undefined
+export const layoutAhead=(c:Course,bed:Wide)=>{coming={c,bed,sheet:later('sand',{c,bed})}}
+export function layout(c:Course,bed:Bed){
+ const {width,length,mid,lamps}=bed,o:Wide={width,length,mid,lamps:!!lamps},q=coming;coming=undefined
+ const {out,w,h}=q?.c===c&&JSON.stringify(q.bed)===JSON.stringify(o)&&q.sheet.now()||layoutOf({c,bed:o})
  const map=new T.DataTexture(out,w,h,T.RGBAFormat,T.HalfFloatType)
  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true;map.name='Layout of the sand'
  return map
@@ -155,7 +165,7 @@ const grain=`
   float r=.13+.19*hash(c+5.5);d+=.10*(vec2(vn(p*3.1),vn(p*3.1+31.))-.5);
   float k=1.-dot(d,d)/(r*r);return k>0.?r*sqrt(k)*.85:0.;}
 `
-const slots=16
+const slots=16,troughs=36
 const quad=()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));return g}
 const flat='varying vec2 to;void main(){to=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}'
 const raw=(m:T.ShaderMaterialParameters)=>new T.ShaderMaterial({depthTest:false,depthWrite:false,...m})
@@ -185,7 +195,8 @@ const plain=(rake:ReturnType<typeof harrow>,bed:Bed,box:RailBox,court:boolean,se
 const printVertex=`
  attribute vec4 place,how,real,pull;uniform vec2 corner;uniform float span;varying vec2 at;flat varying vec4 own,real_,pull_;
  void main(){at=vec2(position.x>0.?.236:-.39,position.y*.31);own=how;real_=real;pull_=pull;
-  if(how.z>2.5)at=vec2(position.x>0.?.40:-real.x-.16,position.y*.25);
+  if(how.z>3.5)at=vec2(position.x*(real.x*.5+.10),position.y*.17);
+  else if(how.z>2.5)at=vec2(position.x>0.?.40:-real.x-.16,position.y*.25);
   vec2 p=place.xy+place.zw*at.x+vec2(-place.w,place.z)*at.y;
   gl_Position=vec4((p-corner)*2./span-1.,0.,1.);}`
 const printFragment=`
@@ -213,9 +224,19 @@ const printFragment=`
   float loose=bank+spread+wall*18.,lumps=clod(q*17.,.42*loose)*.052+clod(vec2(.8*q.x-.6*q.y,.6*q.x+.8*q.y)*31.,.65*loose)*.040+clod(vec2(.35*q.x+.94*q.y,.94*q.x-.35*q.y)*57.,.7*loose)*.020;
   float h=-deep*inside+lines*inside+deep*(.60*bank+.20*spread)+wall+lumps+.004*(n3-.5)*loose;
   return vec3(h,clamp(inside+.55*bank+wall*16.,0.,.96),clamp(.85*inside+.55*bank+wall*13.,0.,1.));}
+ // Where a pole has come down: a trough as wide as a round pole of ten centimetres sinks in, deeper where that end came first,
+ // and here and there it only touched the ridges. What it pressed out stands beside it as two low, broken banks.
+ vec3 trough(vec2 d){
+  float l=real_.x*.5,k=own.w*37.;vec2 q=d+k*vec2(3.1,1.7);float n1=vn(vec2(q.x*2.1,k)),n2=vn(q*19.),n3=vn(q*57.);
+  float ends=1.-smoothstep(l-.025,l+.015,abs(d.x)+.03*(n2-.5)),deep=real_.y*max(.12,1.+real_.z*clamp(d.x/l,-1.,1.))*(.35+1.1*smoothstep(.22,.70,n1));
+  float half_=sqrt(max(4e-5,.10*deep)),a=abs(d.y+.006*(n2-.5)),bed=max(0.,1.-a*a/(half_*half_))*ends;
+  float bank=exp(-pow((a-half_*1.35)/(.010+.35*half_),2.))*ends*(.25+1.1*n2),loose=bank*smoothstep(.002,.010,deep);
+  float lumps=clod(q*31.,.5*loose)*.030+clod(vec2(.8*q.x-.6*q.y,.6*q.x+.8*q.y)*57.,.7*loose)*.016;
+  return vec3(-deep*bed+.42*deep*bank+lumps+.0016*(n3-.5)*bed,clamp(1.2*bed+.4*bank,0.,.95)*smoothstep(0.,.0025,deep),clamp(.8*bed+.45*bank,0.,1.));}
  void main(){
   float h,cut,wet;
-  if(own.z>2.5){vec3 o=furrow(at);h=o.x;cut=o.y;wet=o.z*.8;}
+  if(own.z>3.5){vec3 o=trough(at);h=o.x;cut=o.y;wet=o.z*.75;}
+  else if(own.z>2.5){vec3 o=furrow(at);h=o.x;cut=o.y;wet=o.z*.8;}
   else if(own.z>1.5){
    // A hole that the physics has pressed: as deep and as long as it says. While the hoof
    // stands there only its sole shows, the heap and the clods come as it leaves.
@@ -316,6 +337,7 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture,{prints:shapes,rows}:Sheets,floo
  earlier(c,press)
  // Room for the furrows of a horse that stops in front of a fence. They lie under the prints of the ride.
  const lanes=count;count=Math.min(room,count+slots)
+ const laid=count;count=Math.min(room,count+troughs)
  const before=count
  const geo=new T.InstancedBufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));geo.setIndex([0,1,2,1,3,2])
  geo.setAttribute('place',place);geo.setAttribute('how',how);geo.setAttribute('real',real);geo.setAttribute('pull',pull)
@@ -428,21 +450,36 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture,{prints:shapes,rows}:Sheets,floo
    touch(x,z);if(run>.6&&(t===q.seconds||t===0))spoil()
   })
  }
- const plough=(q:Furrow)=>{if(before-lanes<slots)return;ploughed[turn]={q,run:-1};turn=(turn+1)%slots}
+ // Where poles have come down, the last of them. Each is written once.
+ const lying:(Trough|undefined)[]=[]
+ function trough(all:readonly Trough[]){
+  if(before-laid<troughs)return
+  const now=all.slice(-troughs),free:number[]=[];for(let i=0;i<troughs;i++)if(!lying[i]||!now.includes(lying[i]!))free.push(i)
+  const lay=(i:number,q?:Trough)=>{
+   const old=lying[i],n=laid+i;if(!old&&!q)return
+   for(const o of [old,q])if(o)for(let s=-o.long/2;s<o.long/2+.4;s+=.8)touch(o.x+o.dx*s,-(o.v+o.dv*s))
+   lying[i]=q;place.setXYZW(n,q?.x??0,q?-q.v:0,q?.dx??0,q?-q.dv:0);how.setXYZW(n,0,0,4,(n*.61803+.29)%1);real.setXYZW(n,q?.long??0,q?.deep??0,q?.low??0,0)
+   for(const b of [place,how,real]){b.addUpdateRange(n*4,4);b.needsUpdate=true}
+  }
+  const fresh=now.filter(q=>!lying.includes(q));for(const i of free)if(lying[i])lay(i);for(const q of fresh)lay(free.shift()!,q)
+ }
+ const plough=(q:Furrow)=>{if(laid-lanes<slots)return;ploughed[turn]={q,run:-1};turn=(turn+1)%slots}
  const follow=(g:Ground,tick:number)=>{slide(tick);if(own.follow(g,tick)){count=before+own.shown;geo.instanceCount=count}}
- return {relief:broad.relief,close:close.relief,follow,plough,slide,told:false,area:broad.area,closeArea:close.area,update,get drawn(){return drawn},get count(){return count},
+ return {relief:broad.relief,close:close.relief,follow,plough,slide,told:false,trough,area:broad.area,closeArea:close.area,update,get drawn(){return drawn},get count(){return count},
   press(...a:Parameters<Press>){
    const n=count;press(...a);if(n===count)return
    geo.instanceCount=count;for(const b of [place,how]){b.addUpdateRange(n*4,4);b.needsUpdate=true}
    touch(a[0],a[1])
   },
-  clear(){own.clear();if(ploughed.length){for(let i=0;i<ploughed.length;i++)lane(lanes+i,0,0,0,0,0);ploughed.length=0;turn=0;spoil()};if(count!==before){count=before;geo.instanceCount=count;spoil()}},
+  clear(){own.clear();trough([]);if(ploughed.length){for(let i=0;i<ploughed.length;i++)lane(lanes+i,0,0,0,0,0);ploughed.length=0;turn=0;spoil()};if(count!==before){count=before;geo.instanceCount=count;spoil()}},
   dispose(){known?.domElement.removeEventListener?.('webglcontextrestored',again);for(const m of parts){m.geometry.dispose();(m.material as T.Material).dispose()}for(const s of sheets)s.dispose()}
  }
 }
 // A hoof that slides: from where and when, which way, how fast, how much slower every second, and for how long.
 export type Furrow={x:number,v:number,dir:number,tick:number,speed:number,rate:number,seconds:number}
-export type Sand={press:Press,plough(q:Furrow):void,slide(tick:number):void,follow(ground:Ground,tick:number):void,told:boolean,readonly count:number,clear():void,area:T.Vector4,update(r:T.WebGLRenderer,lens:T.Camera):void,dispose():void}
+// A pole that came down: its middle on the plan, the way it lies, how long the part is that touched, how deep, and how much deeper at the far end than on average, -1 to 1.
+export type Trough={x:number,v:number,dx:number,dv:number,long:number,deep:number,low:number}
+export type Sand={press:Press,trough(all:readonly Trough[]):void,plough(q:Furrow):void,slide(tick:number):void,follow(ground:Ground,tick:number):void,told:boolean,readonly count:number,clear():void,area:T.Vector4,update(r:T.WebGLRenderer,lens:T.Camera):void,dispose():void}
 const beds=new WeakMap<T.Material,Sand>()
 export const sandOf=(m:T.Material)=>beds.get(m)
 const courses=new WeakMap<T.Material,Course>()

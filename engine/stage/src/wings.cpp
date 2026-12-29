@@ -20,7 +20,7 @@ u32 findWings(Span<const f32> positions, const f32 to[16], const FenceShape& fen
     const F4 p = move(&positions[3 * i]);
     const f32 x = p[0], y = p[1], beyond = -p[2], out = abs(x) - fence.width / 2;
     which[i] = kNoWing;
-    if (!(out > -.012f && out < 1.25f && y > .004f && y < fence.top + .08f)) continue;
+    if (!(out > -.012f && out < 1.25f && y > -.02f && y < fence.top + .08f)) continue;
     which[i] = u8((x > 0 ? 1 : 0) + (fence.spread > 0 && beyond > fence.spread / 2 ? 2 : 0));
     found |= 1u << which[i];
   }

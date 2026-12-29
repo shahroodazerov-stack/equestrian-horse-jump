@@ -7,8 +7,9 @@
 //           reach and how far in the coat lies; where they overlap the coat is lifted, evenly like cloth.
 //   Sleeve  the places round a joint are drawn towards the mean of their neighbours, and what stood out
 //           from that mean at rest stands out again.
+//   Crook   the sleeve at the elbow was ironed for a few bends of the arm, and lies between two of them.
 //
-// Both work on lists of corners that the page makes once for each coat.
+// All work on lists of corners that the page makes once for each coat.
 #pragma once
 #include "anim/frame.h"
 #include "anim/keeper.h"
@@ -50,6 +51,13 @@ struct Sleeve {
   i8* look; // the corners that are written, their place, which way they look and their own slope
   f32 *now, *up, *by;
 };
+// The crook of an elbow as web/costume/elbow.ts irons it: how its corners lie at a few bends of the arm. In between they are mixed.
+struct Crook {
+  int corners, bends;
+  i32* corner;
+  f32* place; // three for every corner, one bend after the other
+  i8* slope;
+};
 struct Coat {
   explicit Coat(Allocator& from) : keep(from) {}
   Keeper keep;
@@ -58,6 +66,18 @@ struct Coat {
   i8* up;      // the places and slopes of the whole suit, as they are uploaded
   Frame* bone; // where the bones are, sixteen numbers each on the way in
   f32* in;
+  // What is to be done in this picture, all of it in one errand: one shoulder or both, and the skirts.
+  struct Raised {
+    Sleeve* joint;
+    f32 much;
+  } raised[2];
+  int joints = 0;
+  struct Bent {
+    Crook* crook;
+    int from;  // this bend
+    f32 share; // and so much of the next
+  } bent[2];
+  int crooks = 0;
 };
 Coat* coatMake(Allocator& from, int count, int bones);
 Skirts* skirtsMake(Coat&, int coat, int legs, int clothFaces, int legFaces);
@@ -65,4 +85,6 @@ Sleeve* sleeveMake(Coat&, int places, int free, int corners, int faces, int part
 // The highest lift in metres, less than nothing if there is and was none and nothing has been written.
 f32 skirtsLay(Coat&, Skirts&, const Frame& pelvis);
 void sleeveLay(Coat&, Sleeve&, f32 much);
+Crook* crookMake(Coat&, int corners, int bends);
+void crookLay(Coat&, const Crook&, int from, f32 share);
 } // namespace eq::anim

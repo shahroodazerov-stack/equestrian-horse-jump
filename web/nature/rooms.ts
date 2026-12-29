@@ -6,6 +6,7 @@ import {clip,rand} from '../mesh'
 import {noise,smooth,type Relief} from '../wild-relief'
 import {groundAt,suggested,type Course,type P as Flat} from '../../content/courses'
 import {riverOf,tide} from '../../content/country'
+import {ofLand,planted} from './of-land'
 import {wayOf,type Way} from './progress'
 import {skirts} from './skirts'
 import type {Plant,Species} from '../groves'
@@ -283,7 +284,11 @@ export function riddenSpots(r:Relief){
 // land keeps before a fence and towards a landmark are not among them: a wood hides, and what it must not hide is in
 // `sightsOf`. `keep` is what everybody else asks; the ground of the rooms is written into it.
 export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean):Grown{
- const {c}=r,out:Grown={plants:[],dead:[],culms:[],great:[],firm,lost:[],reach:[]},way=wayOf(r),clear=clearOf(r),list=roomsOf(c);grown.set(r,out);if(!list.length)return out
+ const list=roomsOf(r.c),told=planted('rooms',r,keep,[firm,low],()=>{const {firm:_,great,...out}=growing(r,firm,keep,low);return {...out,great:great.map(g=>({...g,room:list.indexOf(g.room)}))}})
+ const out:Grown={...told,firm,great:told.great.map(g=>({...g,room:list[g.room]}))};grown.set(r,out);return out
+}
+function growing(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean):Grown{
+ const {c}=r,out:Grown={plants:[],dead:[],culms:[],great:[],firm,lost:[],reach:[]},way=wayOf(r),clear=clearOf(r),list=roomsOf(c);if(!list.length)return out
  for(const k of ringKeep(r))keep.push(k)
  for(const k of boxKeep(r))keep.push(k)
  const sights=sightsOf(c),{f,r:river,l}=riverOf(c)!,p:[number,number,number]=[0,0,0],own=[...firm,...riddenSpots(r)],taken:[number,number,number][]=[]
@@ -364,15 +369,17 @@ export function culmHangs(r:Relief,clear:(x:number,v:number)=>number,x:number,v:
 // How much of a room a place belongs to, from 0 to 1, on the grid of two metres that the ground and the grass read.
 const maps=new WeakMap<Relief,{a:Uint8Array,k:Uint8Array,way:Uint8Array}>()
 export function roomMap(r:Relief){
- let made=maps.get(r);if(made)return made
- const a=new Uint8Array(r.cx*r.cz),all=new Uint8Array(r.cx*r.cz),w=new Uint8Array(r.cx*r.cz),way=wayOf(r);maps.set(r,made={a,k:all,way:w})
+ let made=maps.get(r);if(!made)maps.set(r,made=ofLand('room map',r,[],()=>mapped(r)));return made
+}
+function mapped(r:Relief){
+ const a=new Uint8Array(r.cx*r.cz),all=new Uint8Array(r.cx*r.cz),w=new Uint8Array(r.cx*r.cz),way=wayOf(r)
  for(const o of roomsOf(r.c)){
   const l=lineOf(way,o.from-14,o.to+14),far=30;let x0=1e9,x1=-1e9,v0=1e9,v1=-1e9;for(let i=0;i<l.x.length;i++){x0=Math.min(x0,l.x[i]);x1=Math.max(x1,l.x[i]);v0=Math.min(v0,l.v[i]);v1=Math.max(v1,l.v[i])}
   for(let j=Math.max(0,Math.floor((-v1-far-r.z0)/2));j<=Math.min(r.cz-1,Math.ceil((-v0+far-r.z0)/2));j++)for(let i=Math.max(0,Math.floor((x0-far-r.x0)/2));i<=Math.min(r.cx-1,Math.ceil((x1+far-r.x0)/2));i++){
    const [m,off]=beside(l,r.x0+2*i,-(r.z0+2*j)),n=j*r.cx+i;if(Math.abs(off)>far||Math.abs(off)>4&&!(sidesOf(o) as readonly number[]).includes(off<0?-1:1))continue
    const k=smooth(o.from-9,o.from+9,m)*(1-smooth(o.to-8,o.to+7,m))*(1-smooth(far-8,far,Math.abs(off)));if(k*255>all[n]){all[n]=k*255;w[n]=(o.way??3.4)*40}if(o.kind!=='open'&&!(o.kind==='hollow'&&!o.roof))a[n]=Math.max(a[n],k*255)
   }}
- return made
+ return {a,k:all,way:w}
 }
 export const inRoom=(r:Relief,x:number,v:number)=>{const m=roomMap(r).a,i=Math.round((x-r.x0)/2),j=Math.round((-v-r.z0)/2);return i<0||j<0||i>=r.cx||j>=r.cz?0:m[j*r.cx+i]/255}
 // In a room the way is narrow and trodden to the soil. Ground and grass read how far they are from it from one map, so

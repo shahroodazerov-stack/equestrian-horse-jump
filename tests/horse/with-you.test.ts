@@ -38,10 +38,10 @@ const seen=styles.map((manner,h)=>{
 console.log('In Paris: '+seen.map((n,i)=>['Thalia','Orion','Sienna','Selene','Mistral','Vesper'][i]+' '+JSON.stringify(n)).join('  '))
 assert(seen.filter(n=>n.thanks>=1).length>=4&&seen.every(n=>n.thanks<=5),'thanks');assert(seen[3].asks>=2&&seen.every((n,i)=>i===3||!n.asks),'Selene is not known by it')
 assert(seen.every(n=>!n.hung),'a half halt is no hanging')
-// Held: nothing in the first second, plain after two, over as soon as the hand opens.
+// Held: nothing in the first second, plain after two, over a fifth of a second after the hand opens, and not in one tick.
 {const run=ridden({rider:'good',seed:1,most:500});run.seek(300);const tight=[0,0,0,1,0,0,0,0,0,0],loose=[0,0,0,.4,0,0,0,0,0,0],steps=[{tick:0,input:loose},{tick:1000,input:tight},{tick:1300,input:loose}]
- const at=(t:number,to=1)=>{const s=run.s.slice();s[0]=t;s[St.ReinL]=s[St.ReinR]=t>1000&&t<1300?.9:.4;const m=blank();thanks(m,s,{c:run.course,version:33,steps,events:[],manner:styles[0],free:to,clock:t/120});return {m,held:heldFor(steps,s)}}
- assert.equal(at(1100).m.jaw,0);const a=at(1250);assert(a.held>2&&a.m.jaw>.2&&a.m.ears[1]<-.8,'he does not say that it is too much');let far=0;for(let t=1130;t<1290;t++)far=Math.max(far,at(t).m.head);assert(far>.1);assert.deepEqual(at(1310).m,blank());assert.deepEqual(at(1250,0).m,blank())}
+ const at=(t:number,to=1)=>{const s=run.s.slice();s[0]=t;s[St.ReinL]=s[St.ReinR]=t>1000&&t<1300?.9:t<1300?.4:Math.max(.4,.9-.05*(t-1299));const m=blank();thanks(m,s,{c:run.course,version:33,steps,events:[],manner:styles[0],free:to,clock:t/120});return {m,held:heldFor(steps,s)}}
+ assert.equal(at(1100).m.jaw,0);const a=at(1250);assert(a.held>2&&a.m.jaw>.2&&a.m.ears[1]<-.8,'he does not say that it is too much');let far=0;for(let t=1130;t<1290;t++)far=Math.max(far,at(t).m.head);assert(far>.1);for(let t=1299;t<1326;t++){const a=at(t),b=at(t+1);assert(Math.abs(a.m.jaw-b.m.jaw)<.08&&Math.abs(a.m.ears[1]-b.m.ears[1])<.16,`he lets go of it at once, ${t}`)}assert.deepEqual(at(1326).m,blank());assert.deepEqual(at(1250,0).m,blank())}
 // The hand on his neck.
 {const run=ridden({rider:'good',seed:1}),end=run.rec.events.find(e=>e.type===H.Finish)!.tick;run.seek(run.rec.ticks);const at=(t:number)=>{const s=run.s.slice();s[0]=end+t;s[4]=5;s[19]=-1;const m=blank(),q=thanks(m,s,{c:run.course,version:33,steps:[],events:run.rec.events as never,manner:styles[0],free:1,clock:9});return {m,q}}
  assert(at(100).q.patted>.8&&at(100).m.ears[1]<-.7&&at(100).m.neck<-.05,'he does not notice the hand');assert.equal(at(500).q.patted,0)}

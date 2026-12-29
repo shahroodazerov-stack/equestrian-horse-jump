@@ -200,13 +200,19 @@ const side=96
 const flat=(x:number)=>T.DataUtils.fromHalfFloat(x)
 // Six pictures from the middle of the ring: colour before the open sky.
 function cubeOf(r:T.WebGLRenderer,sc:T.Scene,at:T.Vector3):Face[]{
- const eye=new T.PerspectiveCamera(90,1,.3,1200),target=new T.WebGLRenderTarget(side,side,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
- const out:Face[]=[]
- for(const [x,y,z,ux,uy,uz] of [[1,0,0,0,1,0],[-1,0,0,0,1,0],[0,1,0,0,0,1],[0,-1,0,0,0,1],[0,0,1,0,1,0],[0,0,-1,0,1,0]]){
+ // All six lie in one picture, side by side: reading back waits until the card has done everything it was given.
+ const eye=new T.PerspectiveCamera(90,1,.3,1200),target=new T.WebGLRenderTarget(6*side,side,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
+ const out:Face[]=[],turns:T.Matrix4[]=[],all=new Uint16Array(4*side*6*side);target.scissorTest=true
+ for(const [i,[x,y,z,ux,uy,uz]] of [[1,0,0,0,1,0],[-1,0,0,0,1,0],[0,1,0,0,0,1],[0,-1,0,0,0,1],[0,0,1,0,1,0],[0,0,-1,0,1,0]].entries()){
+  target.viewport.set(i*side,0,side,side);target.scissor.copy(target.viewport)
   eye.position.copy(at);eye.up.set(ux,uy,uz);eye.lookAt(at.x+x,at.y+y,at.z+z);eye.updateMatrixWorld()
   r.setRenderTarget(target);r.clear();r.render(sc,eye);r.shadowMap.autoUpdate=false
-  const data=new Uint16Array(4*side*side);r.readRenderTargetPixels(target,0,0,side,side,data)
-  out.push({data,to:new T.Matrix4().extractRotation(eye.matrixWorld).transpose()})
+  turns.push(new T.Matrix4().extractRotation(eye.matrixWorld).transpose())
+ }
+ r.readRenderTargetPixels(target,0,0,6*side,side,all)
+ for(const [i,to] of turns.entries()){
+  const data=new Uint16Array(4*side*side);for(let j=0;j<side;j++)data.set(all.subarray(4*side*(6*j+i),4*side*(6*j+i+1)),4*side*j)
+  out.push({data,to})
  }
  target.dispose()
  return out
@@ -277,7 +283,8 @@ const lum=(v:{x:number,y:number,z:number})=>.2126*v.x+.7152*v.y+.0722*v.z
 
 onVenue('bounce',({scene,course,low,sun})=>{
  const old=scene.getObjectByName('Diffuse surround') as T.LightProbe|undefined
- if(low||!old||course.mode===2||!(scene.environment instanceof T.DataTexture))return
+ // Performance too: it is drawn once for a place. With the light of the open sky alone a bay in the hall of Paris was twice as bright as on Cinematic, and orange.
+ if(!old||course.mode===2||!(scene.environment instanceof T.DataTexture))return
  const dress=course.mode===1,box:Box=dress?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128},eye=new T.Vector3(0,1.6,dress?-30:0)
  const sward=!course.home&&!course.circuit?.sand&&!dress?upFromTurf(stops[course.circuit?.site??0].place):[1,1,1]
  const first=scene.environment as T.DataTexture,wide=first.image.width,tall=first.image.height,far=first.image.data as unknown as Uint16Array

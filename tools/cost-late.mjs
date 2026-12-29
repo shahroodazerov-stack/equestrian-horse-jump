@@ -18,7 +18,7 @@ const listen=()=>{
 for(const place of given.length?given:['Athens','Paris','Burghley'])try{
  const p=await browser.newPage({viewport:{width:960,height:540}});p.setDefaultTimeout(90000);const gone=new Promise((_,no)=>p.on('crash',()=>no(Error('the page crashed'))));gone.catch(()=>{})
  await p.addInitScript(quiet);await p.addInitScript(listen);await p.routeWebSocket(/./,()=>{})
- await p.goto(base+'index.html?graphics=gl&menu');await p.waitForSelector('.home')
+ await p.goto(base+'index.html?graphics=gl&menu');await p.waitForSelector('body:not(.coming) .home')
  const name=await Promise.race([p.evaluate(ride,[place,quality]),gone]);await p.evaluate(()=>{window.riding_=true})
  const go=setInterval(()=>p.evaluate(()=>{const a=window.app_;if(a.screen==='pause')document.querySelector('[data-act=continue]')?.click();else if(a.run.s[4]<2)for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code:a.cfg.bindings.up,bubbles:true}))}).catch(()=>{}),700)
  await p.waitForTimeout(seconds*1000);clearInterval(go)

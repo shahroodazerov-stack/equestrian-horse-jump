@@ -135,7 +135,7 @@ export function sleeves(folds:Folds,look:SleeveLook,low:boolean,fore:number){
  const hem=look.cloth==='knit'?KNIT:HEM,root=new T.Group();root.name='Saddle sleeves';root.visible=false
  const wide=.93+1.5*Math.max(-.02,fore-.231),long=fore/folds.fore
  const pair=[0,1].map(i=>{
-  const reach={value:0},elbow={value:new T.Vector3(folds.fore,0,0)},upper={value:new T.Vector3(.3,0,0)},m=new T.Mesh(cut(folds,low,look.cloth==='wool'),cloth(look,{reach,elbow,upper}));m.name='Saddle sleeve';m.matrixAutoUpdate=false;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=false;root.add(m)
+  const reach={value:0},elbow={value:new T.Vector3(folds.fore,0,0)},upper={value:new T.Vector3(.3,0,0)},m=new T.Mesh(cut(folds,low,look.cloth==='wool'),cloth(look,{reach,elbow,upper}));m.name='Saddle sleeve';m.geometry.userData.held=true;m.matrixAutoUpdate=false;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=false;root.add(m)
   const side=i?1:-1,own=new T.Vector3()
   m.onBeforeRender=(_r,_s,camera)=>{
    lens.multiplyMatrices(camera.matrixWorldInverse,m.matrixWorld);P.copy(own).add(elbow.value).applyMatrix4(lens)

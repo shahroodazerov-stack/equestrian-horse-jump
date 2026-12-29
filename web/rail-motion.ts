@@ -1,7 +1,9 @@
+import {inTray} from './arena/fence-floor'
 import type {Course} from '../content/courses'
 import {polesOf} from './arena/fence-style'
 import {Feet} from './physics/feet'
 import {Met,World,type Knock} from './physics/world'
+import type {Shown} from './ride/core'
 import {worldModule} from './physics/module'
 import {planOf,type FencePlan} from './physics/plan'
 
@@ -15,12 +17,15 @@ import {planOf,type FencePlan} from './physics/plan'
 // what they say of the poles that hung there on the day. From 30 on `floor` is what stood
 // and lay under them.
 //
+// From 36 on the page works out nothing: the ride has the fences of the engine in it and shows
+// them after every tick, see `shown` in ride/core.ts. Here they are only written down.
+//
 // Every tick is worked out once and kept. So a replay that jumps back, a slow motion
 // and a still show the same pole at the same moment, in whatever order they ask.
 const {abs,hypot,max,min}=Math
-// flat: a plank or a gate comes down there and no pole. mass in kg.
-type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean,flat?:boolean,mass?:number}
-type Part={start:number,down:number,rail:number,frames:Float32Array[],wings:(readonly number[])[],sounds:Sound[],knocks:{tick:number,k:Knock}[],still:boolean}
+// flat: a plank or a gate comes down there and no pole. wet: into a tray of water. mass in kg.
+type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean,flat?:boolean,mass?:number,wet?:boolean}
+type Part={start:number,down:number,rail:number,frames:Float32Array[],wings:ArrayLike<number>[],sounds:Sound[],knocks:{tick:number,k:Knock}[],still:boolean}
 export type Pose={x:number,y:number,z:number,q:[number,number,number,number],moving:boolean}
 export type Motion={sounds:Sound[],duration:number}
 // A pole that is given a blow: by a leg, by its cup as it drops back into it, or, once it is
@@ -53,12 +58,16 @@ export class Rails{
  private by=new Set<number>() // the fences he is close to
  private called=new Map<number,number>()
  private feet:Feet
- constructor(private c:Course,readonly free=false,private built?:number[][],private floor?:number[][]){this.feet=new Feet(c)}
- private plan(i:number){let p=this.plans.get(i);if(!p){p=planOf(this.c,this.c.g[i],this.built?polesOf(this.built[i]):undefined,this.floor?.[i]);this.plans.set(i,p)}return p}
+ constructor(private c:Course,readonly free=false,private built?:number[][],private floor?:number[][],readonly pots?:number[][],private hangs?:number[][]){this.feet=new Feet(c)}
+ private plan(i:number){let p=this.plans.get(i);if(!p){p=planOf(this.c,this.c.g[i],this.built?polesOf(this.built[i]):undefined,this.floor?.[i])
+  // The log of a cross-country fence that hangs on clips, web/nature/fence-names.ts, is the one thing there that can come down.
+  const [thick,wide,high,deep]=(this.hangs?.[i]??[]).map(v=>v/100);if(thick)p={...p,rails:[{y:high-thick/2,z:deep,half:wide/2,mass:wide*Math.PI/4*thick*thick*650,cup:0,plane:0}]}
+  this.plans.set(i,p)}return p}
  private begin(){const w=new World(worldModule()!);if(this.free)w.gates(this.c,this.built,this.floor);return w}
  // A fence as it was built.
  private build(world:World,i:number){if(this.free)world.build(i);else world.set(i,this.plan(i))}
- step(s:Float32Array){
+ step(s:Float32Array,shown?:Shown[]){
+  if(shown)return this.write(s,shown)
   const module=worldModule(),tick=s[0]
   if(!module||tick<=this.last||this.c.mode===1)return
   // A gap means that somebody has put the ride at another moment. Feet do not jump.
@@ -109,17 +118,49 @@ export class Rails{
    if(!awake){if(part)part.still=true;this.busy.delete(i);continue}
    part=begin()
    this.busy.add(i);part.frames.push(world.pose(i,plan.rails.length));part.wings.push(world.wings(i))
-   for(const k of world.knocks(i)){
-    part.knocks.push({tick,k})
-    const down=[...all].reverse().find(p=>p.down)
-    if(k.with!==Met.ground||k.speed<.65||!down||down.sounds.at(-1)?.rolls)continue
-    const age=tick-abs(down.down),had=down.sounds.at(-1)
-    if(had&&age-had.age<=3){if(k.speed>had.speed)had.speed=k.speed;continue}
-    down.sounds.push({age,across:k.x,advance:k.z-(down.down>0?this.c.g[i].l:0),speed:k.speed,flat:!!plan.rails[k.what]?.flat,mass:plan.rails[k.what]?.mass})
+   this.listen(i,all,part,world.knocks(i),tick)
+  }
+ }
+ // What met what at fence i in this tick, and what of it is to be heard as it falls.
+ private listen(i:number,all:Part[],part:Part,knocks:Knock[],tick:number){
+  const {rails}=this.plan(i),down=[...all].reverse().find(p=>p.down)
+  for(const k of knocks){
+   part.knocks.push({tick,k})
+   const wet=(k.with===Met.ground||k.with===Met.wall)&&inTray(this.c,i,k.x,k.z)
+   if(k.with!==Met.ground&&!wet||k.speed<.65||!down||down.sounds.at(-1)?.rolls)continue
+   const age=tick-abs(down.down),had=down.sounds.at(-1)
+   if(had&&age-had.age<=3){if(k.speed>had.speed)had.speed=k.speed;continue}
+   down.sounds.push({age,across:k.x,advance:k.z-(down.down>0?this.c.g[i].l:0),speed:k.speed,flat:!!rails[k.what]?.flat,mass:rails[k.what]?.mass,...(wet?{wet}:{})})
+  }
+  // Nothing hits the ground any more: from here it rolls out. The ear hears that once.
+  const had=down?.sounds.at(-1)
+  if(down&&had&&!had.rolls){const age=tick-abs(down.down);if(age-had.age===12||age===238)down.sounds.push({...had,age,speed:.65,rolls:true})}
+ }
+ private written=false
+ // Where they are under a rider who has come down on them, ride/crash.ts.
+ lies(s:Float32Array,shown:Shown[]){this.write(s,shown)}
+ turned=0 // how often the ride was taken up again
+ // The same story, told by the ride.
+ private write(s:Float32Array,shown:Shown[]){
+  const tick=s[0];if(tick<=this.last)return
+  this.last=tick;this.written=true
+  const fresh=():Part=>({start:tick,down:0,rail:-1,frames:[],wings:[],sounds:[],knocks:[],still:true})
+  // Put up again for another try, or he comes to it once more and it stands as it was built.
+  for(const [i,parts] of this.told){
+   const own=shown.find(q=>q.gate===i),again=!!this.called.get(i)&&!s[64+i];if(!own)this.busy.delete(i)
+   if((again||own?.ticks===1)&&(parts.at(-1)?.frames.length||parts.at(-1)?.down))parts.push(fresh())
+   if(again)this.called.set(i,0)
+  }
+  for(const q of shown){
+   const i=q.gate,sign=s[64+i];let all=this.told.get(i),part=all?.at(-1);if(!all)this.told.set(i,all=[])
+   const begin=()=>{if(!part||part.still||!part.frames.length&&part.start!==tick)all.push(part={...fresh(),still:false});part.still=false;return part}
+   if(sign&&sign!==this.called.get(i)){
+    this.called.set(i,sign);const p=begin();p.down=sign;p.rail=this.plan(i).rails.findIndex(r=>r.plane===(sign>0?1:0))
    }
-   // Nothing hits the ground any more: from here it rolls out. The ear hears that once.
-   const down=[...all].reverse().find(p=>p.down),had=down?.sounds.at(-1)
-   if(down&&had&&!had.rolls){const age=tick-abs(down.down);if(age-had.age===12||age===238)down.sounds.push({...had,age,speed:.65,rolls:true})}
+   if(!q.moves){if(part)part.still=true;this.busy.delete(i);continue}
+   part=begin();this.busy.add(i);part.frames.push(q.frames);
+   // Most of the time no wing and no pot has moved. Then one list serves for all these ticks.
+   const last=part.wings.at(-1);part.wings.push(last&&q.wings.every((v,k)=>v===last[k])?last:q.wings);this.listen(i,all,part,q.knocks,tick)
   }
  }
  // Where a pole of fence i is at a tick, also between two of them. Undefined: where it
@@ -165,9 +206,19 @@ export class Rails{
   }
   return list
  }
+ // From riding 36 on: how far wing `which` has slid from where it was put, and how it is turned from standing. Seven numbers,
+ // or none where it was never touched. From 4 on they are the pots beside the fence, in the order of arena/fence-pots.ts.
+ stand(i:number,which:number,tick:number):number[]|undefined{
+  const parts=this.written?this.told.get(i):undefined;if(!parts)return
+  let j=parts.length-1;while(j>=0&&parts[j].start>tick+1e-6)j--
+  const w=parts[j]?.wings;if(!w?.length)return
+  const t=max(0,tick-parts[j].start),n=min(Math.floor(t),w.length-1),a=w[n],b=w[min(n+1,w.length-1)],k=min(1,t-n),o=7*which;if(o>=a.length)return
+  return Array.from({length:7},(_,m)=>a[o+m]+(b[o+m]-a[o+m])*k)
+ }
  // How far a wing leans the way the horse goes, radians. 0 left and 1 right of the front,
- // 2 and 3 of the back plane.
+ // 2 and 3 of the back plane. Up to riding 35.
  wing(i:number,which:number,tick:number){
+  if(this.written)return 0
   const parts=this.told.get(i);if(!parts)return 0
   let j=parts.length-1;while(j>=0&&parts[j].start>tick)j--
   const w=parts[j]?.wings,t=tick-(parts[j]?.start??0),n=Math.floor(t);if(!w||n+1>=w.length)return 0
@@ -176,27 +227,30 @@ export class Rails{
  // The ride is taken up again at this tick and goes another way from here. What came
  // after it is forgotten. A pole that was in the air just then falls on from there.
  back(tick:number){
+  this.turned++
   this.last=min(this.last,tick)
   for(const [i,parts] of this.told){
    if(!parts.some(p=>p.start>tick||p.start+p.frames.length-1>tick))continue
-   const kept=parts.filter(p=>p.start<=tick),p=kept.at(-1),world=this.world!
+   const kept=parts.filter(p=>p.start<=tick),p=kept.at(-1),world=this.world
    if(p&&p.start+p.frames.length-1>tick){p.frames.length=p.wings.length=tick-p.start+1;p.still=true}
    if(p&&abs(p.down)>tick){p.down=0;p.sounds=[]}
    for(const q of kept){q.knocks=q.knocks.filter(k=>k.tick<=tick);if(q.down)q.sounds=q.sounds.filter(h=>abs(q.down)+h.age<=tick)}
-   this.build(world,i);this.busy.delete(i)
+   if(world)this.build(world,i)
+   this.busy.delete(i)
    let called=0;for(const q of kept)called=q.frames.length||q.down?q.down||called:0
-   this.called.set(i,called);world.hold(i,!called&&!this.free)
-   if(p?.frames.length){world.put(i,p.frames[p.frames.length-1]);this.busy.add(i)}
+   this.called.set(i,called);world?.hold(i,!called&&!this.free)
+   if(world&&p?.frames.length){world.put(i,p.frames[p.frames.length-1]);this.busy.add(i)}
    if(kept.length)this.told.set(i,kept);else this.told.delete(i)
   }
  }
  // Somebody has set fence i to another height while nothing of it moved. What came before
  // stays as it was, and from here on it stands and falls at the new one.
  renew(i:number){
-  this.plans.delete(i);const w=this.world;if(!w)return
-  if(this.free)w.gates(this.c)
+  this.plans.delete(i);const w=this.world;if(!w&&!this.written)return
+  if(w&&this.free)w.gates(this.c)
   const parts=this.told.get(i);if(!parts)return
-  this.build(w,i);this.called.set(i,0);this.busy.delete(i);parts.push({start:this.last,down:0,rail:-1,frames:[],wings:[],sounds:[],knocks:[],still:true})
+  if(w)this.build(w,i)
+  this.called.set(i,0);this.busy.delete(i);parts.push({start:this.last,down:0,rail:-1,frames:[],wings:[],sounds:[],knocks:[],still:true})
  }
  // Whether a pole of it still moves.
  moves(i:number){return this.busy.has(i)}
@@ -206,7 +260,7 @@ export class Rails{
  // Whether this pole lies on the ground or on another one.
  fallen(i:number,rail:number,tick:number){const p=this.at(i,rail,tick);return !!p&&p.y<this.plan(i).rails[rail].y-.06}
  // Whether this ride has been worked out at all, or the plain fall has to do.
- get history(){return !!this.world}
+ get history(){return !!this.world||this.written}
  poles(i:number){return this.plan(i).rails}
  // How many ticks and knocks are kept in all.
  get kept(){let n=0;for(const parts of this.told.values())for(const p of parts)n+=1+p.frames.length+p.knocks.length+p.sounds.length;return n}

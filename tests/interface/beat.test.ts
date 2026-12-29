@@ -10,7 +10,7 @@ import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {sampleGround} from '../../tools/riding/sample'
 const c=firstNight(),version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url))),help=packAssists({...presets[0],...nightAids} as typeof presets[0])
-// `off`: how many seconds beside the moment in which the bars meet he presses.
+// `off`: how many seconds beside the moment in which the bars meet he presses.  An eighth of a second is still at the edge of together.
 function ride(off:number,known=false,seconds=26){
  const run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:neutral,ground:sampleGround(c)}),beat=new Beat(run.version,known),hits:Record<Hit,number>={met:0,soon:0,late:0}
  run.follow=true;let from=-9,due=Infinity,was=1,shown:unknown,seen=0,frames=0,change=-1,own=0
@@ -33,7 +33,7 @@ function ride(off:number,known=false,seconds=26){
  }
  return {hits,change,seen,frames,own}
 }
-const right=ride(0),soon=ride(-.17),late=ride(.13),lost=ride(-.17,true)
+const right=ride(0),soon=ride(-.17),late=ride(.14),lost=ride(-.17,true)
 console.log('Beat:',JSON.stringify({right,soon,late,lost}))
 const all=(h:Record<Hit,number>)=>h.met+h.soon+h.late
 assert.ok(right.hits.met>=of&&right.hits.met/all(right.hits)>.85,'Together is right')

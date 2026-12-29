@@ -34,7 +34,7 @@ async function walk(share){
   const Core=Worker;window.Worker=class extends Core{constructor(url,o){if(String(url).includes('second-core'))throw Error('No second core here');super(url,o)}}
   window.hold=()=>{mine=clock();held=true};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}
  },Number(process.env.Q||3))
- await p.goto(base);await p.waitForSelector('.home')
+ await p.goto(base);await p.waitForSelector('body:not(.coming) .home')
  await p.evaluate(async()=>{window.Q=await import('/tools/yard/scenes-page.ts');Q.listen();Q.act('career')})
  if(await p.locator('#horsename').count())await p.locator('#horsename').fill('Bright Harbour')
  await p.evaluate(()=>{Q.act('c-look3');Q.act('c-found');Q.founded();Q.act('back');hold()});await p.waitForTimeout(150)

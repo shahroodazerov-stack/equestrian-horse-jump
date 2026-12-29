@@ -8,5 +8,5 @@ export function caption(s:Shot):string{
  if(s.kind==='turn')return tr`The turn from ${s.from} to ${s.num}, ${s.seconds} s`
  if(s.kind==='walk')return tr`On a long rein after the finish`
  const fence=s.fence==='ford'?tr`Number ${s.num}, the ${what}`:tr`Number ${s.num}, the ${what}, ${size}`
- return s.kind==='rail'?tr`${fence}, rail down`:s.kind==='fall'?tr`${fence}, fall`:s.kind==='stop'?tr`${fence}, refusal`:s.kind==='close'?tr`${fence}, touched`:s.last?tr`${fence}, the last`:fence
+ return s.kind==='rail'?s.fence==='brush'||s.fence==='timber'?tr`${fence}, log down`:tr`${fence}, rail down`:s.kind==='fall'?tr`${fence}, fall`:s.kind==='stop'?tr`${fence}, refusal`:s.kind==='close'?tr`${fence}, touched`:s.last?tr`${fence}, the last`:fence
 }

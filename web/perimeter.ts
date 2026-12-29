@@ -1,4 +1,6 @@
 import {reshade} from './view/normals'
+import {engine} from './engine/engine'
+import {hanging} from './engine/stage'
 import {entryOf} from './arena/entry'
 import {dates} from './dates'
 import {salons} from './salon'
@@ -150,10 +152,19 @@ export function hangingFold(u:number,v:number,phase:number,time:number){
  const gust=.5+.5*sin(3.93*time+phase+4*u-2*v)
  const curl=v*v*gust*(.6+.4*cos(8*u+phase))
  const fall=.7+.044*sin(phase)+.027*(u-.5)*cos(phase*5)
- return {y:2.546-v*fall+.012*v*pleat+.026*curl,
-  z:-3.189+v*(.032+.019*pleat)+.068*curl}
+ return {y:2.546-v*fall+.016*v*pleat+.026*curl,
+  z:-3.189+v*(.044+.028*pleat)+.060*curl}
 }
-function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean){
+// How dark it is in a fold. The sun stands behind the camera there and lays every pleat flat, so the light that does not get down into a
+// hollow is worked out once and is part of the colour: the pleats stay where they are tied, only the hem goes with the wind.
+export function foldShade(u:number,v:number,phase:number){
+ if(v<0)return 1
+ const at=(q:number)=>sin(22*q+phase+v*.86)+.52*cos(41*q-phase-v),here=at(u),walls=(at(u-.035)+at(u+.035))/2-here
+ // Drawn together at the three ties, it lies in short creases that open downwards.
+ const tie=Math.min(...[.02,.5,.98].map(q=>Math.abs(u-q))),crease=Math.max(0,1-tie/.11)*Math.exp(-v*4.5)*(.5+.5*cos(150*(u-.5)+phase))
+ return 1-Math.min(.55,v**.6*(.30*Math.max(0,-here/1.5)+.62*Math.max(0,walls))+.45*crease)
+}
+export function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean){
  const cols=low?12:24,rows=low?3:6
  const g=new T.BufferGeometry(),tri:number[]=[],uv:number[]=[],tint:number[]=[]
  const p=new T.BufferAttribute(new Float32Array(railParties.length*(cols+1)*(rows+3)*3),3)
@@ -162,7 +173,7 @@ function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean){
   for(let j=-2;j<=rows;j++)for(let i=0;i<=cols;i++){
    const k=uv.length/2
    uv.push(...flagUV(band,i/cols,j<0?1:.998*(1-j/rows)))
-   const l=(.45+.65*light)*(j<0?.88:1)
+   const l=(.45+.65*light)*(j<0?.88:1)*foldShade(i/cols,j<0?j:j/rows,x*2.42)
    tint.push(l,l,l)
    if(i&&j>-2)tri.push(k-cols-2,k-1,k,k,k-cols-1,k-cols-2)
   }
@@ -172,7 +183,10 @@ function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean){
  g.setAttribute('color',new T.Float32BufferAttribute(tint,3))
  const m=mesh(sc,g,new T.MeshLambertMaterial({map:atlas,vertexColors:true,side:T.DoubleSide}))
  m.name='Rail flags';m.castShadow=m.receiveShadow=false
+ reshade(g);const e=engine(),core=e&&hanging(e,railParties.map(([side,x,,width])=>({x,y:0,z:0,s:side===1?1:-1,c:0,width,phase:x*2.42,kind:'rail' as const})),cols,rows+2,p,g.attributes.normal as T.BufferAttribute)
+ if(core)g.addEventListener('dispose',()=>core.free())
  const pose=(time:number)=>{
+  if(core){core.move(time);p.needsUpdate=g.attributes.normal.needsUpdate=true;return}
   let k=0
   for(const [side,x,,width] of railParties){
    const sign=side===1?1:-1
@@ -190,7 +204,7 @@ function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean){
 const flat={sag:0,z:0}
 // `use` and `lot`: what the wind, the sun and the crew have done to this one, 0 to 1.
 type Piece={x:number,y:number,z:number,turn:number,band:number,width:number,phase:number,use?:number,lot?:number}
-function fabric(sc:T.Scene,course:Course,panels:Piece[],low:boolean){
+export function fabric(sc:T.Scene,course:Course,panels:Piece[],low:boolean){
  const cols=low?9:21,rows=low?2:4
  const g=new T.BufferGeometry(),idx:number[]=[],uv:number[]=[]
  const per=(cols+1)*(rows+1)
@@ -208,8 +222,12 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],low:boolean){
  // Planks and walls stand still.
  const stiff=stock(course.circuit?.site??0).kind!=='cloth'
  let posed=false
+ const e=stiff?undefined:engine();if(e)reshade(g)
+ const core=e&&hanging(e,panels.map(a=>({x:a.x,y:a.y,z:a.z,s:sin(a.turn),c:cos(a.turn),width:a.width,phase:a.phase,use:a.use,lot:a.lot,kind:'tied' as const})),cols,rows,p,g.attributes.normal as T.BufferAttribute)
+ if(core)g.addEventListener('dispose',()=>core.free())
  function pose(time:number){
   if(stiff&&posed)return
+  if(core){core.move(time);p.needsUpdate=g.attributes.normal.needsUpdate=true;return}
   let t=0;posed=true
   for(const a of panels){
    const c=cos(a.turn),s=sin(a.turn)

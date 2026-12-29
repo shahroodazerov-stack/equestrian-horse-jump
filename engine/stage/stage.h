@@ -30,6 +30,47 @@ constexpr u32 kMostColumns = 63, kMostRows = 35;
 // `still` from 0 to 1: a rider lies on the ground and nobody waves.
 void wave(Span<const Flag> flags, Span<const Banner> banners, f64 seconds, f32 still, Span<f32> positions, Span<f32> normals);
 
+// Cloths that hang around the ring and move in one breeze, all of one mesh with as many squares each: panels tied to a
+// fence, what small parties lay over the front rail, and tall sheets that hang free from a rod.
+enum class ClothKind : u32 { Tied, Rail, Hung };
+struct Cloth {
+  f32 at[3];
+  f32 sin, cos;       // which way a tied panel looks. A rail: 1 or -1 for the side in sin, and where along it in at[0]
+  f32 width, phase;
+  f32 use, lot;       // what the wind, the sun and the crew have done to a tied panel, 0 to 1
+  ClothKind kind;
+};
+static_assert(sizeof(Cloth) == 40);
+constexpr u32 kMostClothColumns = 24, kMostClothRows = 32;
+constexpr f32 kStripHeight = 1.46f;
+// A hung sheet: at[0] along its rod and at[2] out, both in the frame of its side, at[1] the rod, and in use how far it reaches
+// down. (columns + 1) * (rows + 1) corners for each, row by row.
+void hang(Span<const Cloth> cloths, u32 columns, u32 rows, f64 seconds, Span<f32> positions, Span<f32> normals);
+
+// Open water in a pool under a crosswind, with rings where a hoof has gone in. `rest` holds four runs of `count` numbers, count a
+// multiple of four: x, z, the height at rest, and how freely the water moves there, 0 at the boards and 1 away from them.
+struct Splash {
+  f32 x, z;
+  f32 age; // seconds since the hoof
+};
+constexpr u32 kMostSplashes = 16;
+// Heights go into y of the positions, foam into the fourth part of the colours. True when there is foam anywhere.
+bool ripple(Span<const f32> rest, Span<const Splash> hits, f64 seconds, u32 corners, Span<f32> positions, Span<f32> normals, Span<f32> colours);
+
+// The sand that one hoof throws up, when it comes down or when it leaves. What each grain does follows from the seed, the
+// age and nothing else.
+struct Plume {
+  u32 seed, count;
+  f32 age;          // seconds
+  f32 energy, pace, wet;
+  f32 x, z;         // of the hoof
+  f32 sin, cos;     // of its way
+  u32 kick;         // it leaves
+};
+static_assert(sizeof(Plume) == 44);
+// `grain`: the colour of the sand. A matrix and a colour for each grain in the air, as many as there is room for. Returns how many.
+u32 spray(Span<const Plume> plumes, f32 damp, const f32 grain[3], Span<f32> matrices, Span<f32> colours);
+
 // The print of one shoe, with how far it has pressed itself in by now.
 struct Print {
   f32 x, v, sin, cos;
@@ -90,8 +131,31 @@ struct GrassSquare {
   f32 keep, own;   // the roots up to this share of it grow, and the lot of the square
   u32 from, count; // its roots in the pattern
   u32 trodden;     // the way of the horses goes through it
+  f32 y;           // how high it lies
 };
-static_assert(sizeof(GrassSquare) == 28);
+static_assert(sizeof(GrassSquare) == 32);
+// What never changes about one square of a ring of grass. A table of kGrassAcross by kGrassAcross goes round and round over
+// the country; script fills in what is asked for the first time.
+struct GrassPatch {
+  i32 a, b;      // which square of the country
+  f32 y, way;    // how high it lies, and metres to the middle of the way
+  f32 own;       // its lot
+  u32 state;     // kGrassUnknown, kGrassDry, or kGrassWet: under water from corner to corner
+};
+static_assert(sizeof(GrassPatch) == 24);
+constexpr u32 kGrassAcross = 64, kGrassUnknown = 0, kGrassDry = 1, kGrassWet = 2;
+struct GrassLook {
+  f64 sides[24];         // six planes of the lens, x y z and how far, a square's half width further out
+  f64 x, z;              // the camera
+  f64 size, reach, full; // of a square, of the ring, and up to where all of its roots grow
+  f64 slack;             // so many metres the camera may move until the squares are chosen anew
+  u32 stalks, sinks;     // stands beside the way only; sinks into the way from some twenty metres on
+};
+static_assert(sizeof(GrassLook) == 248);
+// Which squares of one ring the lens sees, from near to far, so that what stands in front hides the rest before it costs
+// anything. cells: where the roots of each of the eight by eight cells of the pattern begin, and how many there are.
+// When some are met for the first time the answer is their number with a minus, and `missing` has a and b of each.
+i32 findGrass(const GrassLook& look, Span<const GrassPatch> known, Span<const u32> cells, Span<GrassSquare> out, Span<i32> missing);
 // Metres to the middle of the way, on a grid.
 struct WayMap {
   const f32* metres;
@@ -99,9 +163,12 @@ struct WayMap {
   f32 x0, z0, step;
 };
 constexpr f32 kTroddenWithin = 3, kTroddenBeyond = 22; // of the way, and of the camera
+constexpr f32 kGrassBeside = 1.2f;                      // a tuft so far beside the picture still leans into it
 // pattern: x and z in its square, its turn from 0 to 1, its lot; in the order of their turns.
+// ends: how far from the camera each root is there at all. look: the same that found the squares. A root that is too far for
+// its turn or stands beside the picture is left out, because each costs the graphics card some forty corners.
 // out: x, z, turn, lot. Returns how many roots there are, at most what fits.
-u32 growGrass(Span<const GrassSquare> squares, Span<const f32> pattern, const WayMap& way, f32 eyeX, f32 eyeZ, Span<f32> out);
+u32 growGrass(const GrassLook& look, Span<const GrassSquare> squares, Span<const f32> pattern, Span<const f32> ends, const WayMap& way, Span<f32> out);
 
 // Rows of plants, seats and stones as balls, against what a camera or the sun
 // sees (web/in-sight.ts). A ball reaches into the view by its least distance

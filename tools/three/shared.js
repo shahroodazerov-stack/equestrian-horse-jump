@@ -148,3 +148,39 @@ function placesFor_( name, n ) {
 	return r;
 
 }
+
+// The copy of a shadow material for things of this kind. What is asked here is what three.js compares before it looks for a shader.
+const kindsOfShade_ = new WeakMap();
+
+function kindOfShade_( material, object ) {
+
+	const morphs = object.geometry.morphAttributes, shape = morphs.position || morphs.normal || morphs.color;
+	const kind = ( object.isInstancedMesh ? object.instanceColor !== null ? 3 : 1 : 0 ) + ( object.isInstancedMesh && object.morphTexture !== null ? 4 : 0 )
+		+ ( object.isSkinnedMesh ? 8 : 0 ) + ( object.isBatchedMesh ? object._colorsTexture !== null ? 48 : 16 : 0 )
+		+ ( morphs.position ? 64 : 0 ) + ( morphs.normal ? 128 : 0 ) + ( morphs.color ? 256 : 0 ) + ( shape ? 512 * shape.length : 0 );
+	if ( kind === 0 ) return material;
+
+	let copies = kindsOfShade_.get( material );
+	if ( copies === undefined ) kindsOfShade_.set( material, copies = new Map() );
+	let copy = copies.get( kind );
+	if ( copy === undefined ) copies.set( kind, copy = material.clone() );
+	return copy;
+
+}
+
+// Matrices only, see patch.ts.
+function sameMatrix_( kept, elements ) {
+
+	if ( kept.length !== elements.length ) return false;
+
+	for ( let i = 0, l = elements.length; i < l; i ++ ) if ( kept[ i ] !== elements[ i ] ) return false;
+
+	return true;
+
+}
+
+function keepMatrix_( kept, elements ) {
+
+	for ( let i = 0, l = elements.length; i < l; i ++ ) kept[ i ] = elements[ i ];
+
+}

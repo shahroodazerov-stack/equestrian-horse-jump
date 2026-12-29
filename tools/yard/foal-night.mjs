@@ -16,7 +16,7 @@ try{
   performance.now=()=>held?mine:clock();window.requestAnimationFrame=f=>{if(!held)return real(f);queue.push(f);return queue.length}
   window.hold=()=>{mine=clock();held=true};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}
  },Number(process.env.Q||3))
- await p.goto(process.env.BASE||'http://127.0.0.1:5183/');await p.waitForSelector('.home')
+ await p.goto(process.env.BASE||'http://127.0.0.1:5183/');await p.waitForSelector('body:not(.coming) .home')
  await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.Q=await import('/tools/yard/scenes-page.ts');window.N=await import(own('/web/yard/pages/night.ts'));Q.listen();Q.act('career')})
  if(await p.locator('#horsename').count())await p.locator('#horsename').fill('Bright Harbour')
  await p.evaluate(()=>{Q.act('c-look3');Q.act('c-found');Q.founded();Q.act('back');hold()});await p.waitForTimeout(150)

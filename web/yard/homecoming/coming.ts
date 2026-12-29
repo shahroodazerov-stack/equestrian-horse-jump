@@ -330,7 +330,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   }
   snap.matrixWorldNeedsUpdate=true
   // The end of the rope is fast to the snap, whoever has that. Near the fist it goes straight in.
-  const start=V(0,-.088,0).applyMatrix4(snap.matrix),into=at_(.004,mix(.056,-.012,q.grip),-.006),swing=hands.swing(s.t,start,palm),d=start.distanceTo(into);rope.set(start,into,at_(.004,mix(-.030,-.040,q.grip),-.006),d*mix(mix(1.06,1.003,ease(s.tight*1.6)),1.001,q.grip),swing.add(V(.05,0,.02)).multiplyScalar(1-q.grip),spare_)
+  const start=V(0,-.088,0).applyMatrix4(snap.matrix),into=at_(.004,mix(.056,-.012,q.grip),-.006),swing=hands.swing(s.t,start,palm),d=start.distanceTo(into);rope.set(start,into,at_(.004,mix(-.030,-.040,q.grip),-.006),d*mix(mix(1.06,1.003,ease(s.tight*1.6)),1.001,q.grip),swing.add(V(.05,0,.02)).multiplyScalar(1-q.grip),spare_,s.t)
  }
  {const a=over.at(starts);run.state.x=a.x;run.state.z=a.z;run.state.y=ground(a.x,a.z);run.feet.forEach((f,i)=>{const c=cos(heading),n=sin(heading),x=(i%2?.76:-.65),z=(i<2?-1:1)*.146;f.at.set(a.x+x*c+z*n,0,a.z-x*n+z*c);f.at.y=ground(f.at.x,f.at.z)})}
  // The others are led in while he is still outside, so that nobody has to wait for them at the cut.

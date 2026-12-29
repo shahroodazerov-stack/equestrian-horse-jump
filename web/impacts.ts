@@ -12,6 +12,8 @@ import type {RideEvent} from './sim'
 import {Answers,biggest} from './sound/answers'
 import {smooth} from './sound/place'
 import {doubtOf} from './ride/doubt'
+import {swings} from './feel'
+import type {Own} from './horse/own-feet'
 import {St,Happens as H} from '../content/ride-events'
 import {mix as shuffle} from './sound/takes'
 import {Beats,Ear,against,between,fading,going,leap,strain,tense,together,told} from './sound/ear'
@@ -69,7 +71,7 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
 // his hand on the rein. And the long breath of a horse who is pleased.
 // Of a pole that really moves: the leg that hits it, each time it drops back into its cups,
 // the slip over their edge, and what it strikes on its way down.
-export type How='snort'|'draw'|'strain'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'|'plough'|'brace'|'plunge'|'hit'|'seat'|'over'|'clack'|'cluck'|'pat'
+export type How='snort'|'draw'|'strain'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'fell'|'struck'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'|'plough'|'brace'|'plunge'|'hit'|'seat'|'over'|'clack'|'cluck'|'pat'|'slap'
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -89,6 +91,10 @@ const strength={
  lost:[.075,0],found:[.03,0],
  unseated:{heave:[.035,.085],swing:[.022,.045]},
  fall:{heave:[.12,0],swing:[.08,0],body:[.21,0]},
+ // A horse who goes down: his weight on the ground, and the breath that it presses out of him.
+ down:{ground:[.10,.26],grunt:[.05,.05]},
+ // The whole horse against a fence that does not give.
+ struck:[.30,0],
  buck:{grunt:[.03,.045],heave:[.04,.065],ring:[.004,.006]},
  cluck:[.016,.022],pat:[.030,.040],lift:[.004,.022],leg:[.03,.05],rein:[.012,.03],
  strain:[.007,.048],air:[.012,.03],shaken:[.02,.05],
@@ -144,7 +150,7 @@ export class Impacts{
  private last=new Map<Timbre,number>()
  private air=0
  private touch=-Infinity
- private lastBreath=-Infinity
+ private lastBreath=-Infinity;private puffed=-Infinity
  private sat=-Infinity
  private collection=false
  // The blow a rail had last, and when an empty iron swings against the girth.
@@ -169,7 +175,7 @@ export class Impacts{
  readonly beats=new Beats()
  private get lesson(){return this.teaches?.()?this.beats.need:0}
  listen(l?:Listener){this.listener=l}
- clear(){this.open=this.heave=0;this.high=0;this.clapped=-Infinity;this.stirs=60;this.spoke=-Infinity;this.poles=undefined;this.brushed=[];this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=this.nosed=-Infinity;this.puffs=0;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
+ clear(){this.puffed=-Infinity;this.blown=0;this.open=this.heave=0;this.high=0;this.clapped=-Infinity;this.stirs=60;this.spoke=-Infinity;this.poles=undefined;this.brushed=[];this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=this.nosed=-Infinity;this.puffs=0;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
  private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1,turf=false,more?:Partial<Hit>){
   const tick=s[0],hash=(Math.imul(tick+limb*13+17,2654435761)>>>0)
   const light=s[4]<3.85
@@ -192,6 +198,7 @@ export class Impacts{
  // rider thrown about often share a tick and an iron: it rings once, for the
  // hardest of them.
  private say(kind:Timbre,how:How,s:Float32Array,[least,more]:readonly number[],value=0,side=0,o:Partial<Hit>={}){
+  if(kind==='breath')this.puffed=s[0]
   const p=this.listener,right=p?p.rightX*Math.cos(s[3])-p.rightV*Math.sin(s[3]):1
   this.add(kind,s,s[1],s[2],least+more*clamp(value),-1,1,false,{how,...o,...(side?{pan:.45*side*right}:{})})
   const h=this.hits[this.hits.length-1],had=this.hits.find(x=>x!==h&&x.tick===h.tick&&x.kind===kind&&x.how===how)
@@ -202,7 +209,8 @@ export class Impacts{
   const side=e.side??0,on=sandy(c)?'sand' as const:'grass' as const
   if(e.type===12)this.touch=e.tick
   if(e.type===1){
-   if(!(s[15]&(1<<e.limb)))return
+   const own=(e as Partial<Own>).own
+   if(own===undefined&&!(s[15]&(1<<e.limb)))return
    this.feet[e.limb]=e
    const mix=pasture(c,e.u,e.v)
    const kind=wet(c,e.u,e.v)?'water':sandy(c)?'sand':c.mode===2&&mix<1?'earth':'grass'
@@ -219,9 +227,11 @@ export class Impacts{
    const outside=(e.limb>=2?-1:1)*turn
    const push=e.limb%2?0:(lead?.082:-.111)
    const supportShift=landing?1:1+gallop*(push+.114*outside-.067*clamp(s[13]))
-   const load=(.074+.143*speed)*(landing?1.59:1)*support*supportShift
+   // A long horse comes down from farther up: a heavier and deeper beat than that of a short one.
+   const swing=landing?1:swings(s)
+   const load=swing**.7*(.074+.143*speed)*(landing?1.59:1)*support*supportShift*(own===undefined?1:.75+.35*own)
    const fore=!!(e.limb%2)
-   const pace=kind==='water'?.95+speed*.11:.85+speed*.11+(fore?.029:-.046)+(lead?.013:-.013)
+   const pace=kind==='water'?.95+speed*.11:.85+speed*.11+(fore?.029:-.046)+(lead?.013:-.013)-.16*(swing-1)
    // Neighbouring contacts sample similar firmness. Two scales in
    // course coordinates avoid a fixed timbre at steady stride length.
    const firm=.57*Math.sin(1.73*e.u+.91*e.v)+.43*Math.sin(4.27*e.u-3.81*e.v)
@@ -343,7 +353,8 @@ export class Impacts{
    if(land>=0)this.hits.splice(land,1)
    this.say('scuff','stagger',s,f.stagger,e.value,at,{on});this.say('scuff','scrape',s,f.scrape,e.value,at,{on})
    this.say('breath','grunt',s,f.grunt,e.value);this.say('leather','swing',s,f.swing,e.value,at)
-  }else if(e.type===H.Slip)this.say('scuff','skid',s,strength.slip,e.value,side,{on})
+  }else if(e.type===H.Solid&&c.g[e.index])this.say('scuff','struck',s,strength.struck,0,0,{on,met:c.g[e.index].k===3||!c.g[e.index].k,flat:c.g[e.index].k===5})
+  else if(e.type===H.Slip)this.say('scuff','skid',s,strength.slip,e.value,side,{on})
   else if(e.type===H.StirrupLost)this.say('leather','swing',s,strength.lost,0,side)
   // The foot is home: leather, and nothing rings any more.
   else if(e.type===H.StirrupFound){if(!this.loose(s))this.swing=[];this.say('leather','heave',s,strength.found,0,side)}
@@ -453,6 +464,16 @@ export class Impacts{
   return openness((s[0]-this.touch)/120,Math.max(0,Math.hypot(g.p[0]-s[1],g.p[1]-s[2])-2)/Math.max(3,s[4]))
  }
  private ground(s:Float32Array,c:Course,late=0){this.say('scuff','body',s,strength.fall.body,0,.6*Math.sign(s[St.DownSide]),{on:sandy(c)?'sand':'grass',late})}
+ // Blow after blow, as his body comes down (horse/falls.ts), each when the picture shows it. Of the first hard one he groans.
+ private blown=0
+ lands(s:Float32Array,c:Course,blows:readonly {hard:number}[]){
+  if(blows.length<this.blown)this.blown=0
+  for(;this.blown<blows.length;this.blown++){
+   const i=this.blown,{hard}=blows[i]
+   this.say('scuff','fell',s,strength.down.ground,hard,0,{on:sandy(c)?'sand':'grass',force:hard,limb:i&3,back:!!(i&4)})
+   if(hard>.45&&blows.findIndex(b=>b.hard>.45)===i)this.say('breath','grunt',s,strength.down.grunt,hard,0,{late:.05})
+  }
+ }
  // An iron without a foot in it, and both of them without a rider.
  private loose(s:Float32Array){return s[St.Down]>0?3:s[St.Irons]|0}
  // A sound from the nostrils, 1.3 m ahead of the saddle.
@@ -461,7 +482,8 @@ export class Impacts{
  private spent(s:Float32Array){return clamp(told(s)?Math.max(.9*smooth(.7,.08,s[St.Tank]),.5*smooth(.95,.62,s[St.Tank]))+.2*s[30]/14:1.5*s[12]+.45*s[30]/14)}
  private heave=0
  private inhale(s:Float32Array){
-  if(!told(s))return
+  // A start is still going out of him: he draws no breath into it.
+  if(!told(s)||s[0]>=this.puffed&&s[0]-this.puffed<20)return
   const work=Math.max(clamp((s[4]-1)/8),s[6]<3?.85*this.heave:0),need=clamp(.5*work+.5*this.spent(s)+.35*tense(s))
   this.nose(s,.009+.020*need,{how:'draw',work:need},.94+.12*need)
  }
@@ -609,6 +631,7 @@ export class Impacts{
      const n=motion.sounds.indexOf(hit),hard=hit.speed<4?hit.speed:4+.35*(hit.speed-4)
      this.add('pole',s,x,v,.077*hard*(sand?.74:1),-1,(hit===motion.sounds[0]?1:1.13)*(sand?.89:1),false,
       {nth:rails!.free&&hit.speed>3.5?0:n,last:!!hit.rolls,on,met,back:!!p,...((hit as {flat?:boolean}).flat?{flat:true}:{})})
+     if(hit.wet&&!hit.rolls)this.add('water',s,x,v,.05*hard,-1,1,false,{how:'slap',back:!!p})
     }
     continue
    }
@@ -701,7 +724,7 @@ export class RideClock{
  reset(){this.feet.reset();this.effects.reset()}
  times(list:Hit[],tick:number,now:number){
   const feet:Hit[]=[],effects:Hit[]=[]
-  const contact=(h:Hit)=>h.how!=='plunge'&&(h.kind==='grass'||h.kind==='earth'||h.kind==='sand'||h.kind==='water')
+  const contact=(h:Hit)=>h.how!=='plunge'&&h.how!=='slap'&&(h.kind==='grass'||h.kind==='earth'||h.kind==='sand'||h.kind==='water')
   for(const h of list){
    if(contact(h))feet.push(h)
    else effects.push(h)

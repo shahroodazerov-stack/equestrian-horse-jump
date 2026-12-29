@@ -189,6 +189,14 @@ void Cloth::put(Span<const Vec3> at) {
   }
   ruffle();
 }
+void Cloth::go(Span<const Vec3> speed) {
+  EQ_ASSERT(int(speed.size()) == count_, "a speed for every corner");
+  for (int i = 0; i < count_; i++) v_[i] = wide(speed[usize(i)]);
+}
+void Cloth::shift(Vec3 by) {
+  const F4 all = wide(by);
+  for (int i = 0; i < count_; i++) p_[i] += all, was_[i] += all, aim_[i] += all;
+}
 // Weight and wind, into the speeds. The air pushes on a face that stands across it and slips along one that does not.
 void Cloth::blow(const Air& air, Vec3 gravity, f32 h) {
   const F4 g = wide(gravity * h), nought = F4::zero(), third(1 / 3.f), one(1.f);
@@ -215,7 +223,13 @@ void Cloth::blow(const Air& air, Vec3 gravity, f32 h) {
 void Cloth::collide(const Around& around, f32 from, f32 to, f32 h) {
   const F4 thick(fabric_.thick), one(1.f), nought = F4::zero();
   const usize rounds = around.rounds.size();
-  const bool moves = around.before.size() == rounds;
+  const bool moves = around.before.size() == rounds, worn = !around.skin.empty();
+  // The ground is told as it is at the end of the step.
+  const Vec3 ride = around.goes * h;
+  const V3x4 rides = spread(ride);
+  const f32 level = around.ground - dot(around.up, ride) * ((1 - to) / (to - from));
+  EQ_ASSERT(!worn || (int(around.skin.size()) >= count_ && around.skinBefore.size() == around.skin.size() && around.out.size() == around.skin.size()),
+            "skin for every corner");
   for (int i = 0; i < count_; i += 4) {
     F4 a = p_[i], b = p_[i + 1], c = p_[i + 2], w = p_[i + 3];
     transpose(a, b, c, w);
@@ -246,7 +260,15 @@ void Cloth::collide(const Around& around, f32 from, f32 to, f32 h) {
       const F4 l = length(out), deep = F4(r.at) + F4(r.bt - r.at) * t + thick - l;
       push(deep, out * (one / max(l, F4(1e-9f))), spread(da) + spread(db - da) * t);
     }
-    push(F4(around.ground) + thick - p.y, spread(Vec3(0, 1, 0)), V3x4::zero());
+    if (worn) {
+      const auto four = [&](Span<const Vec3> q) {
+        const auto one_ = [&](int k) { return q[usize(min(i + k, count_ - 1))]; };
+        return eq::wide(one_(0), one_(1), one_(2), one_(3));
+      };
+      const V3x4 before = four(around.skinBefore), goes = four(around.skin) - before, n = four(around.out);
+      push(dot(before + goes * F4(to) - p, n) + thick, n, goes * F4(to - from));
+    }
+    push(F4(level) + thick - dot(p, spread(around.up)), spread(around.up), rides);
     a = p.x, b = p.y, c = p.z;
     transpose(a, b, c, w);
     p_[i] = a, p_[i + 1] = b, p_[i + 2] = c, p_[i + 3] = w;
@@ -258,7 +280,7 @@ void Cloth::step(f32 dt, int steps, const Around& around) {
   const f32 h = dt / f32(steps), back = 1 / (h * h);
   const F4 one(1.f), nought = F4::zero();
   for (int i = 0; i < count_; i++) start_[i] = p_[i];
-  const F4 keeps(exp(-fabric_.inner * h));
+  const F4 keeps(exp(-fabric_.inner * h)), goes = wide(around.goes);
   for (int n = 0; n < steps; n++) {
     Wind w = around.wind;
     w.seconds += f64(h) * n;
@@ -303,7 +325,14 @@ void Cloth::step(f32 dt, int steps, const Around& around) {
       }
     collide(around, f32(n) / f32(steps), to, h);
     const F4 pace = one * (1 / h);
-    for (int i = 0; i < count_; i++) v_[i] = (p_[i] - was_[i]) * pace * keeps;
+    if (around.fastest > 0) {
+      for (int i = 0; i < count_; i++) {
+        const F4 v = ((p_[i] - was_[i]) * pace - goes) * keeps;
+        v_[i] = v * F4(min(1.f, around.fastest / max(1e-6f, eq::length(narrow(v))))) + goes;
+      }
+    } else {
+      for (int i = 0; i < count_; i++) v_[i] = ((p_[i] - was_[i]) * pace - goes) * keeps + goes;
+    }
   }
 }
 void Cloth::slopes(Span<Vec3> to) const {

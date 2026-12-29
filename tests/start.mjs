@@ -16,7 +16,7 @@ try{
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,400))})
  // The lightest picture: this asks whether the game runs, not how it looks.
  await p.addInitScript(()=>localStorage.setItem('athens-04',JSON.stringify({quality:1,render:.4,help:0})))
- await p.goto(url+'?graphics=gl');await p.waitForSelector('.home');said('First page')
+ await p.goto(url+'?graphics=gl');await p.waitForSelector('body:not(.coming) .home');said('First page')
  const picture=async name=>{
   const image=await p.screenshot({timeout:120000,...(shots?{path:`${shots}/${name}.png`}:{})})
   assert.ok(image.length>20000,name+' is empty')

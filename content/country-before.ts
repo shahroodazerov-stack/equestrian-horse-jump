@@ -62,4 +62,6 @@ const beside:Record<string,readonly Site[]>={
   one(log(1.0),on(5,pond()),on(7,either(brush(1.04,1.8)))),one(table(1.06)),one(log(1.02)),one(brush(1.04))]
 }
 // All eight had their ground flat and no corners before that (`flat` in country.ts).
-export const trailsBefore:readonly Course[]=[...lands.map(track),...lands.map(l=>trailOf(l.id)!),...lands.filter(l=>beside[l.id]).map(l=>lay(l,beside[l.id],'cross-'+l.id))]
+// Laid out when the first of them is asked for: a save with such a ride needs them, and no other start.
+let all:readonly Course[]|undefined
+export const trailsBefore=():readonly Course[]=>all??=[...lands.map(track),...lands.map(l=>trailOf(l.id)!),...lands.filter(l=>beside[l.id]).map(l=>lay(l,beside[l.id],'cross-'+l.id))]

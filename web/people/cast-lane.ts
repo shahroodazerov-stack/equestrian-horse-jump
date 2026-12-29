@@ -20,7 +20,8 @@ import {free} from '../show/ground'
 import {wayGone} from '../show/way-out'
 import {onVenue} from '../venue/parts'
 import {elsewhere,feels,type Star} from './cast'
-import {packOf} from './cast-body'
+import {loadCast,packOf} from './cast-body'
+import {awaited} from '../view/awaited'
 import {Cold,Hurt,Joy,Warm,Worry,talks} from './cast-say'
 import {openAt} from '../light/nooks'
 import {atWork} from './crowd-jobs'
@@ -127,7 +128,7 @@ export function covers(q:ReturnType<typeof wayOf>,lens:readonly number[],now:num
 }
 // ---- Them ----------------------------------------------------------------------------------
 export function team(world:T.Object3D,course:Course,low:boolean){
- const gate=entryOf(course),lane:Place={x:gate,z:60,turn:PI/2},whole:Place={x:0,z:0,turn:0},figures=new Map<Star,{me:Rig,shade:ReturnType<typeof tread>}>()
+ const gate=entryOf(course),lane:Place={x:gate,z:60,turn:PI/2},whole:Place={x:0,z:0,turn:0},figures=new Map<Star,{me:Rig,shade:ReturnType<typeof tread>}>();let gone=false
  const get=(who:'tomek'|'hanneke')=>{let f=figures.get(who);if(!f){f={me:rig(world,people[who],low),shade:tread(world)};figures.set(who,f)}return f}
  const rest=()=>{for(const [who,f] of figures){f.me.show(false);f.shade.show(false);elsewhere.delete(who)}if(cloth)cloth.mesh.visible=false}
  const draw=(who:'tomek'|'hanneke',t:number,d:Doing,place:Place,eye:T.Vector3|undefined,shade=1)=>{const {me,shade:s}=get(who),p=d.path(t);me.pose(t,d,place,eye?hypot(eye.x-place.x-cos(place.turn)*p.x-sin(place.turn)*p.z,eye.z-place.z+sin(place.turn)*p.x-cos(place.turn)*p.z):4,shade,roofed(place.x+cos(place.turn)*p.x+sin(place.turn)*p.z,place.z-sin(place.turn)*p.x+cos(place.turn)*p.z));me.show(true);s.show(true);s.set(me.feet,place,people[who].ball);elsewhere.add(who);return me}
@@ -212,7 +213,9 @@ export function team(world:T.Object3D,course:Course,low:boolean){
    rest()
   },
   get now(){return {plan,out,seen,clock}},figures,
-  dispose(){rest();for(const f of figures.values()){f.me.drop();f.shade.drop()}figures.clear();cloth?.drop()}
+  // Whoever is here today is made while the ring is, or the first picture of the ride would wait for his clothes and his hair.
+  async enter(){for(const who of ['tomek','hanneke'] as const){if(gone)return;if(!feels(who)||!packOf(who)||figures.has(who))continue;const f=get(who);f.me.show(false);f.shade.show(false);await new Promise(go=>setTimeout(go))}},
+  dispose(){gone=true;rest();for(const f of figures.values()){f.me.drop();f.shade.drop()}figures.clear();cloth?.drop()}
  }
 }
 // The rug, folded lengthwise and laid over a forearm: two halves that hang, and a fold on top.
@@ -236,6 +239,6 @@ function rugOver(world:T.Object3D){
 }
 onVenue('the team in the lane',({scene,course,low})=>{
  if(!course.circuit||course.land)return
- const t=team(scene,course,low);let eye:T.Vector3|undefined
+ const t=team(scene,course,low);let eye:T.Vector3|undefined;if(typeof document!=='undefined')awaited(loadCast().then(()=>t.enter()))
  return {update(s){eye??=undefined;t.update(s,eye)},dispose:t.dispose}
 })

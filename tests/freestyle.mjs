@@ -9,7 +9,7 @@ p.on('pageerror',e=>{errors.push(e.message);console.error(e)})
 const click=k=>p.locator('[data-act="'+k+'"]').first().click({force:true})
 try{
  await p.goto(process.env.BASE||'http://localhost:4173/')
- await p.waitForSelector('.home')
+ await p.waitForSelector('body:not(.coming) .home')
  await click('comp');await click('disc1')
  for(const [idx,count] of [[1,35],[2,44],[3,35]]){
   await click('quick'+idx)

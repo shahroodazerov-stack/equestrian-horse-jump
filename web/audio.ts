@@ -1,4 +1,4 @@
-import {reflections} from './reflections'
+import {readyEcho,reflections} from './reflections'
 import {competitionBell} from './bell'
 import {Freestyle,type Figure} from './music/freestyle'
 import {Programme} from './music/programme'
@@ -241,6 +241,7 @@ export class ArenaAudio{
   for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1
   let wind=a.createBufferSource(),filter=a.createBiquadFilter();wind.buffer=buf;wind.loop=true;filter.type='lowpass';filter.frequency.value=700;wind.connect(filter).connect(this.amb);wind.start()
   this.amb.gain.value=.02
+  if(this.coming)readyEcho(a,this.coming)
   return Promise.all([field,packs])
  }
  set(c:Settings){
@@ -275,6 +276,8 @@ export class ArenaAudio{
   return b
  }
  strike(a:BaseAudioContext,h:Struck,b:AudioBuffer,at:number,dest:AudioNode){
+  // What was due before the sound card began is heard as it begins: a time below nought is an error.
+  at=Math.max(0,at)
   const src=a.createBufferSource(),env=a.createGain(),pan=a.createStereoPanner()
   src.buffer=b;src.playbackRate.value=h.rate;env.gain.value=h.level;pan.pan.value=h.pan
   if(h.yielding){
@@ -329,6 +332,10 @@ export class ArenaAudio{
  private told(x:{group:string,take:number,db:number,pan:number,rate:number},at:number){this.heard?.({at,sound:x.group+' '+x.take,bus:'space',db:x.db,pan:x.pan,rate:x.rate})}
  // Somebody comes to this place: the one sound that it is known by, see web/sound/world.ts.
  arrive(c:Course){if(this.a?.state==='running'&&this.fx){this.enter(c);this.nature?.arrive(c)}}
+ // Behind the loading screen: what the first hoof at this place needs.
+ ready(c:Course){this.coming=c;if(this.a)readyEcho(this.a,c)}
+ // Whoever has not touched anything by then has no sound card yet.
+ private coming?:Course
  // The echo of this place.
  enter(c:Course){
   this.course=c

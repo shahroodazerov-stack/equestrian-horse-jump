@@ -45,7 +45,8 @@ for(const who of process.env.WHO?[+process.env.WHO]:[0,1,2])for(const gait of ga
    if(field){
     // From the eyes of the rider: how many centimetres of rein, counted from the fist, stand beside the neck before it goes behind it. What lies under the fist itself doesn't count.
     rein.along(.98,v);for(let i=97;i>0;i--){rein.along(i/100,q);let free=true;for(let u=.35;u<.99&&free;u+=.02){m.lerpVectors(eye,q,u);const w=field.get(Math.round(m.x/.015)+','+Math.round(m.y/.015));if(w&&m.z<w[1]-.004&&m.z>.004-w[0])free=false}if(!free){if(seen||i<82)break;v.copy(q);continue}seen+=q.distanceTo(v)*100;v.copy(q)}
-    shown=Math.min(shown,seen);wide=Math.min(wide,rein.along(.98,m).sub(eye).angleTo(t.copy(v).sub(eye))*180/Math.PI)
+    // Who has to turn short right behind the fence leads with the inner hand. The outer one comes over the crest, and its rein runs down behind the neck, as it should.
+    if(gait!=='jump'||s[19]>=0||(j?1:-1)*s[32]>-.13){shown=Math.min(shown,seen);wide=Math.min(wide,rein.along(.98,m).sub(eye).angleTo(t.copy(v).sub(eye))*180/Math.PI)}
     // How far up the picture it leads before that: 0 the fist, 1 the poll of the horse.
     const high=(q:Vector3)=>(q.y-eye.y)/(q.x-eye.x),fist=high(rein.along(1,m));leads+=(high(v)-fist)/(high(t.copy(crown).applyMatrix4(horse.skeleton.bones[poll].matrix))-fist);count++
    }

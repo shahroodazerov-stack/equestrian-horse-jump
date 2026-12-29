@@ -6,7 +6,7 @@ import {hungBoard} from '../arena/fence-boards'
 import {rockWings} from '../arena/fence-rock'
 import {floorAt,linesIn} from '../arena/fence-floor'
 import {makeOf} from '../arena/fence-style'
-import {apart,design as designOfPlace,dress,floorTone,layoutOf,poleTone,tonesOf} from '../arena/fences'
+import {apart,design as designOfPlace,drawAhead,dress,floorTone,layoutOf,poleTone,tonesOf} from '../arena/fences'
 import {identity} from '../arena/identity'
 import {numberMarker} from '../arena/numbers'
 import {gearLine} from '../arena/real/gear-draw'
@@ -14,6 +14,8 @@ import {gears} from '../arena/real/gears'
 import {flagUp} from '../arena/real/jumps'
 import {layOf} from '../arena/real/lots'
 import {flagPost,lineSign} from '../arena/ring-line'
+import {hangOf} from '../nature/fence-names'
+import {looseLog} from '../nature/loose-log'
 import {floorOf,open} from '../../content/small'
 import {countryJump,shore,skins,type Skins} from '../country-fence'
 import {fenceDepth} from '../fence-depth'
@@ -35,6 +37,9 @@ import {socketRange,sortSockets,standard} from '../standard'
 import {rocking} from './rocking'
 import {marker} from '../wings'
 import {cos,field,navy,pi,plaque,red,sin,white} from './kit'
+// All fences of a course that get their wings from the place, for a core that has time now.
+const wingHigh=(g:Gate)=>Math.max(1.55,g.h+.44)
+export const fencesAhead=(c:Course,low:boolean)=>{if(!c.home)drawAhead(c.g.flatMap(g=>{const d=g.k===1&&designOfPlace(c,g);return d?[{d,g,height:wingHigh(g),low}]:[]}))}
 export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Skins,enamel?:T.Material){
  const [x,v]=g.p,local=group(sc,x,field(c,x,-v),-v),p=group(local)
  local.userData.fence=true
@@ -105,7 +110,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   if(side===1&&c.mode!==2&&!(set&&own))numberMarker(local,site,label(g),site&&own?w+(own.giant?1.76:stick?1.62:1.42)+.11*(g.num%3):X+.36+(own?.12:0),stick?1.14+.08*(g.num%2):site&&own?.30+.17*(g.num%2):own?.62:1.05,low)
  }
  if(own&&!home){
-  dress(local,own,g,Math.max(1.55,h+.44),low)
+  dress(local,own,g,wingHigh(g),low)
   for(let j=0;j<(g.l?2:1);j++){
    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
    for(let b=0;b<own.rails;b++){
@@ -178,7 +183,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    poolside(local,p,c,g)
   }
  }
- const cloth=k>=3?countryJump(local,g,low,skin??=skins(),c):undefined
+ const cloth=k>=3?countryJump(local,g,low,skin??=skins(),c):undefined,hang=k>=3?hangOf(c,g):undefined,log=hang&&looseLog(local,i,hang)
  const sockets=k===1?sortSockets(p):0
  bake(p,true)
  let range:ReturnType<typeof socketRange>|undefined
@@ -187,11 +192,11 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   if(sockets)range=socketRange(o.geometry,sockets)
  }
  for(const {rail,level,rest} of order){rail.userData.jumpingPole=true;rail.userData.level=level;if(rest)rail.userData.rest=[rail.position.clone(),rest];else rail.rotation.order='YZX'}
- const drops=parts.map((_,j)=>fall(g,j)),rock=k===1&&!low?rocking(local,i,g.w,g.l,Math.max(home?.update?2:1.55,g.h+.44)):undefined,lean=k===1&&!low?rockWings(local,i,g.l):undefined
+ const drops=parts.map((_,j)=>fall(g,j)),rock=k===1&&!low?rocking(local,i,g.w,g.l,Math.max(home?.update?2:1.55,g.h+.44)):undefined,lean=k===1&&!low?rockWings(local,i,g.w,g.l):undefined
  return {local,parts,pool,ford,range,update:(s:Float32Array,cam=0,rails?:Rails)=>{
   pool?.draw(s[0])
   wind?.(s[0])
-  cloth?.(s[0])
+  cloth?.(s[0]);log?.(rails,s[0])
    rock?.(rails,s[0]);lean?.(rails,s[0])
    home?.update?.()
   const tick=s[64+i]

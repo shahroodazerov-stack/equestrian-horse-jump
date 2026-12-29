@@ -70,7 +70,8 @@ export class Kit{
   // It takes its light as one round thing and not as a cut stone.
   for(let i=0;i<v.length;i++){const a=v[i][0]-x,b=v[i][1]-y,c=v[i][2]-z,q=Math.hypot(a,b,c)||1,o=(this.n.length/3-v.length+i)*3;this.n[o]=a/q;this.n[o+1]=b/q;this.n[o+2]=c/q}g.dispose()
  }
- geometry(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('matter',new T.Float32BufferAttribute(this.m,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));return g}
+ // The end of this kit: its own lists go. They are several times as large as the shape, and whoever builds a place keeps them with it. `more`: it will be built on.
+ geometry(more=false){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('matter',new T.Float32BufferAttribute(this.m,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));if(!more)this.p=this.n=this.m=this.c=undefined as never;return g}
 }
 // The four walls of a block. Front is +z, then right, back and left.
 const wall=(w:number,d:number,side:number,u:number,y:number,out=0):P=>side===0?[u,y,d/2+out]:side===1?[w/2+out,y,-u]:side===2?[-u,y,-d/2-out]:[-w/2-out,y,u]

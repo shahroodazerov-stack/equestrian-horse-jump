@@ -33,6 +33,12 @@ let warm=false,fetched=false
 export function goHome(){
  if(firstTime()&&app.screen==='boot')return startFirst()
  page('home');app.round=undefined;app.rehearsal=false;app.lessonAt=-1;app.cam=0;app.hud=true;app.grandPrix=undefined
+ front()
+ // The first page may be there before the view (../first-page.ts). It is called again then.
+ if(app.view)behind();else barn().open()
+}
+// The ring that is most likely ridden next, and the horse, behind the page that stands.
+export function behind(){
  quality(true)
  // The processor alone builds one arena at the start and draws it once, out of sight, so that
  // the first ride does not wait for it. With a card the ring of the next ride comes while the
@@ -44,7 +50,7 @@ export function goHome(){
  if(barn().rested)stopReady();else makeReady(coming)
  // What a lesson at home needs is fetched while he reads the page, not when he presses.
  if(!fetched&&nextLesson()>=0){fetched=true;setTimeout(()=>{if(app.screen==='home')void travel(courses8[0]).catch(()=>{fetched=false})},900)}
- front();barn().open()
+ barn().open()
 }
 // What he will most likely ride: the class he is entered for, or what the first line says.
 function coming():{c:Course,horse:number}|undefined{

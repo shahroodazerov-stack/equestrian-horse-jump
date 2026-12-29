@@ -8,12 +8,13 @@ import {visit,tracks} from '../../content/circuit'
 import {packAssists} from '../../content/ride-events'
 import {neutral} from '../../content/horse'
 import {Run} from '../../web/run'
-import {coreFile,newest} from '../../web/riding-core'
+import {coreFile} from '../../web/riding-core'
 import {cameraman,type Take} from '../../web/view/cameras'
 import {follow,standing,weight} from '../../web/view/follow'
 import {Rider,skills} from '../../tools/riding/players'
 import {sampleGround} from '../../tools/riding/sample'
-const course=visit(tracks[3],1,0,false),version=newest(course.mode)
+// The moments below were found on riding 34, so it is ridden here. What is tested is the same for both.
+const course=visit(tracks[3],1,0,false),version=34
 const run=new Run(new WebAssembly.Module(readFileSync('public/'+coreFile(version))),course,0,packAssists(skills.good.help),0,3,undefined,{version,mount:neutral,ground:sampleGround(course)}),rider=new Rider(course,skills.good,1)
 type Frame={s:Float32Array,down:number,look:{head:number,eye:number}}
 const ride:Frame[]=[]

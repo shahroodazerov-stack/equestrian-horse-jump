@@ -35,9 +35,10 @@ export function prepareRide(c:Course,h:number,inParts=false){
  // What a preset is made of stands in web/view/presets.ts. The frame budget
  // of Auto lowers the resolution if a machine cannot hold the full picture.
  const preset=presetOf(app.cfg.quality,app.view.software)
- company();app.view[inParts?'prepareInParts':'prepare'](c,h,preset.low,preset.rich,preset.rich&&app.view.software,preset)
+ app.audio.ready(c);company();app.view[inParts?'prepareInParts':'prepare'](c,h,preset.low,preset.rich,preset.rich&&app.view.software,preset)
 }
-export function low(){return presetOf(app.cfg.quality,app.view.software).low}
+// The first page asks before the view is there.
+export function low(){return presetOf(app.cfg.quality,!!app.view?.software).low}
 export function quality(menu=false){
  if(!app.view)return
  const soft=app.view.software,least=low()

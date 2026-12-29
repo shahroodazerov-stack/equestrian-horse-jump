@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {Vector3} from 'three'
 import {Happens as H} from '../../content/ride-events'
-import {stage,type Scene} from './jolt-kit'
+import {stage,zero,type Scene} from './jolt-kit'
 const names=['hip','head',...[0,1].flatMap(i=>['shoulder','elbow','wrist','thigh','knee','ankle'].map(n=>n+i))]
 const scenes:Record<string,Scene>={
  'over the shoulder after a stop':{type:H.RiderFall,side:1,still:true,speed:0,also:[{type:H.Refusal,value:4,approach:[5,0,0,0,0,0,0]}]},
@@ -10,13 +10,16 @@ const scenes:Record<string,Scene>={
  'off the side in the canter':{type:H.RiderFall,side:1,speed:6.2,also:[{type:H.Spook,value:.7,side:-1}]},
  'off the side in a slow canter':{type:H.RiderFall,side:-1,speed:4.4},'off the side at a gallop':{type:H.RiderFall,side:1,speed:9}
 }
+// `early`: what threw him came so many ticks before, and he had his own weight since then (ride-carried.ts).
 // `leap`: how much a joint may change its way from one tick to the next, in mm, by the second of the fall.
-export async function falls(version:number,riders:readonly number[],leap:(t:number)=>number){
+export async function falls(version:number,riders:readonly number[],leap:(t:number)=>number,early=0){
  let deepest=0,hardest=0
  for(const who of riders){
   const {actor,show}=await stage(true,who,0,false,version),f=actor.person.fit
   const joints=()=>[actor.torso.position,actor.face.position,...actor.limbs.flatMap(l=>[l.arm.position,l.sleeve.position,l.wrist,l.thigh.position,l.shin.position,l.shoe.position])].map(v=>v.clone().applyMatrix4(actor.rider.matrixWorld))
-  for(const [name,scene] of Object.entries(scenes)){
+  for(const [name,made] of Object.entries(scenes)){
+   const scene=early?{...made,also:(made.also??[{type:H.Unseated,value:.6,side:made.side}]).map(e=>({...e,tick:zero-early}))}:made
+   for(let i=-early-8;i<0&&early;i++)show(scene,i/120)
    const seen:Vector3[][]=[];let shoulder=9,head=9,near=9
    for(let i=0;i<=372;i++){
     show(scene,i/120);const now=joints(),t=i/120;seen.push(now)
@@ -40,8 +43,8 @@ export async function falls(version:number,riders:readonly number[],leap:(t:numb
    const creeps=seen[371][0].distanceTo(seen[360][0]),boot=Math.min(end[7].y,end[13].y);assert(creeps<.01&&boot<.10,`${who} ${name}: creeps ${(creeps*1000).toFixed(0)} mm, lowest ankle ${(boot*100).toFixed(0)} cm`)
    // He looks after the horse.
    const gaze=new Vector3(1,0,0).applyQuaternion(actor.face.quaternion).setY(0).normalize(),to=actor.root.position.clone().add(new Vector3(.6,0,0)).sub(crown).setY(0).normalize();assert(gaze.dot(to)>(scene.still?.2:.35),`${who} ${name}: he looks away from the horse, ${gaze.dot(to).toFixed(2)}`)
-   // Back and forth, and after another fall.
-   show(scenes['off the side at a gallop'],1);show(scene,1.1);joints().forEach((p,k)=>assert(p.distanceTo(seen[132][k])<1e-9,'Another way to the same tick shows another fall'))
+   // Back and forth, and after another fall. What his weight did with him before is only known as long as this is the last fall.
+   if(early)show(scene,.4);else show(scenes['off the side at a gallop'],1);show(scene,1.1);joints().forEach((p,k)=>assert(p.distanceTo(seen[132][k])<1e-9,'Another way to the same tick shows another fall'))
   }
   // In the saddle again nothing is left of it.
   show({type:0},.3);assert(!actor.way.fallen);assert(actor.rider.matrixWorld.equals(actor.root.matrixWorld))

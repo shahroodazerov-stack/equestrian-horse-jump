@@ -18,6 +18,7 @@ import {worldModule} from './physics/module'
 import {economy} from './lite'
 import {wetNow} from './light/soak'
 import {engineTail} from './engine/tail'
+import {floorOf} from './horse/lying'
 import {lateOf} from './engine/engine'
 
 // The tail in three layers that share one set of curves: a dense heart of
@@ -320,7 +321,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number,lay?:number,open?:number,still?:number}=quietly,gait:Gaits=gaits(speed),turning=0,calmed=false){
   if(nearest<1e9){distance=nearest;nearest=Infinity}
   if(engine){
-   engine.lay(t,{speed,phase,k,bend,seek,receive,touch,lead,pitch:backPitch,x:dock.x,y:dock.y,z:dock.z,flight,prepare,gathering:+gathering,clamp:mood.clamp,flag:mood.flag,swish:mood.swish,lay:mood.lay??0,open:mood.open??0,still:mood.still??0,turning,calmed:+calmed,wet:wetNow(),near:distance},gait,hocks,bars)
+   engine.lay(t,{speed,phase,k,bend,seek,receive,touch,lead,pitch:backPitch,x:dock.x,y:dock.y,z:dock.z,flight,prepare,gathering:+gathering,clamp:mood.clamp,flag:mood.flag,swish:mood.swish,lay:mood.lay??0,open:mood.open??0,still:mood.still??0,turning,calmed:+calmed,wet:wetNow(),near:distance},gait,hocks,bars,floorOf(parent))
    pos.needsUpdate=nor.needsUpdate=flow.needsUpdate=true;single.done();if(straw)straw.set();return
   }
   if(hung===undefined&&worldModule())hung=!low&&hangingRopes(parent,breeze)||false

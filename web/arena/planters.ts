@@ -521,7 +521,11 @@ export function closeRing(root:T.Object3D){
  const lot=closeLot(root);if(!lot)return []
  const {craft:k,leaves:l,site,low,wings}=lot
  // Under the name of the beds the roof and the far shadows of a ring find it.
- const to=new T.Group();to.name='Flower border';root.add(to);const out=finish(to,site,k,l,low,false);if(k.idx.length)out[0].userData.wings=wings;return out
+ const to=new T.Group();to.name='Flower border';root.add(to);const out=finish(to,site,k,l,low,false);if(k.idx.length){
+  // Its corners stay in reach as well: the first wing that rocks (fence-rock.ts) had them read back from the card, a stop of 12 ms (web/view/let-go.ts).
+  out[0].userData.wings=wings;out[0].userData.points=out[0].geometry.getAttribute('position').array
+ }
+ return out
 }
 // The same vessel for someone who builds it into a larger piece.
 export const vessel=(site:number,size:Size,k:Craft,l:Leaves,way?:number)=>{const id=identity(site);makes[id.vessel]({k,l,size,site,paint:id.paint,d:id.dyes.map(p=>[...dyes(p)]),r:l.r,way})}

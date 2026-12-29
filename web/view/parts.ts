@@ -2,9 +2,10 @@
 // nothing moves. So whoever builds gives way between two parts, and the page before a ride
 // (interface/before-scene.ts) lets the browser draw and listen there. Whoever cannot wait
 // takes all parts at once. The order of the work is the same, and so is the picture.
-import {withDetail} from '../mesh'
+import {withDetail} from '../detail'
+import {between} from './between'
 export type Parts<T>=Generator<undefined,T,undefined>
-export function whole<T>(work:Parts<T>):T{const was=now;now=true;try{for(;;){const q=work.next();if(q.done)return q.value}}finally{now=was}}
+export function whole<T>(work:Parts<T>):T{const was=now;now=true;try{for(;;){const q=work.next();between();if(q.done)return q.value}}finally{now=was}}
 // Somebody needs the result at once: nobody may wait for the second core then (second.ts).
 let now=false
 export const pressed=()=>now
@@ -20,7 +21,7 @@ export function bench(){
  const step=()=>{
   if(!left||busy)return
   busy=begun=true
-  try{if(left.next().done)left=undefined}catch(e){left=undefined;throw e}finally{busy=false}
+  try{if(left.next().done)left=undefined;between()}catch(e){left=undefined;throw e}finally{busy=false}
  }
  return {begin(work:Parts<void>){left=work;begun=false;next=undefined},
   // Something else after what has been begun. What nobody has begun is forgotten.

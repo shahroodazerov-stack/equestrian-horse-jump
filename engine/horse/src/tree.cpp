@@ -70,6 +70,12 @@ EQ_INLINE f32 product(const f32* a, const f32* b, u32 n) {
 constexpr f32 kFastest = 90;  // rad/s: beyond it nothing alive turns, and numbers stay finite
 }  // namespace
 
+void between(const Model& m, const State& a, const State& b, f32 share, State& out) {
+  out.p = lerp(a.p, b.p, share), out.q = nlerp(a.q, b.q, share);
+  for (u32 d = 0; d < m.dofs; d++) out.angle[d] = lerp(a.angle[d], b.angle[d], share), out.speed[d] = lerp(a.speed[d], b.speed[d], share);
+  for (u32 i = 1; i < m.links; i++)
+    if (m.link[i].joint == Joint::Ball) out.turn[i] = nlerp(a.turn[i], b.turn[i], share);
+}
 void place(const Model& m, const State& s, Work& w) {
   Vec3 sum;
   for (u32 i = 0; i < m.links; i++) {
@@ -277,6 +283,8 @@ void Solver::ready(Row& r, const Hold& c, f32 gap, f32 speed, f32 least, f32 mos
   } else {
     r.soft = 0, r.want = speed + (gap > 0 ? -gap / h_ : min(-.2f * gap / h_, 1.f));
   }
+  // Something light goes with him, and what it takes on is as good as a give.
+  r.soft += c.light;
   r.one = 1 / max(k + r.soft, 1e-12f);
   r.least = least * h_, r.most = most * h_, r.took = 0;
 }
@@ -308,7 +316,7 @@ i32 Solver::point(u32 tree, u32 link, Vec3 p, Vec3 n, const Hold& c, u32 otherTr
       Row& s = *row();
       const Vec3 d = k ? t.u : t.t;
       ask(s, tree, link, p, d, otherTree, otherLink);
-      ready(s, {}, 0, dot(c.carried, d), -1e9f, 1e9f);
+      ready(s, {.light = c.light}, 0, dot(c.carried, d), -1e9f, 1e9f);
       s.took = dot(c.warmRub, d), s.normal = first, s.rub = c.rub, s.pair = k ? 0 : 1;
     }
   }

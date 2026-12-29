@@ -118,17 +118,20 @@ export function words(b:Both,name:string):string{
 // Where the two of them are drawn, `you` as you rode. Who is at one place with you at one moment rides beside you,
 // as in the ring at home. How far his way is moved for that is worked out once, so that the lines on
 // the sand are the ones that he leaves, and he rides on that side of you on which there is more room at the fence.
+const elbow=.82
 export function places(c:Course,b:Both,you:Stock,rival:Stock){
  const from=b.parts[0].from,to=b.parts.at(-1)!.to+4,pose=(f:Stock,t:number,k:number)=>{const p=f.body(t);return [k,p[0],-p[2],f.yaw(t)]}
- let by:number[]=[],room=-1
+ let by:number[]=[],room=-1,over=1
  for(const hand of [0,1,-1]){
-  const aside=beside(hand),list:number[]=[];let least=9
+  const aside=beside(hand),list:number[]=[];let least=9,to_=1
   for(let k=from;k<=to;k+=2){
    const s=pose(rival,ofHis(b,k),k),p=pose(you,ofMine(b,k),k),q=aside(c,s,p).by,x=Math.sin(s[3]),y=Math.cos(s[3]),dx=s[1]-p[1],dy=s[2]-p[2];list.push(q)
-   if(abs(dx*x+dy*y)<2.4)least=min(least,abs(dx*y-dy*x+q))
+   const side=dx*y-dy*x+q;if(abs(dx*x+dy*y)<2.4&&abs(side)<least){least=abs(side);to_=side<0?-1:1}
   }
-  if(least>room+.05){room=least;by=list}
+  if(least>room+.05){room=least;by=list;over=to_}
  }
+ // Where a stirrup would touch the other one's in the closest place, he rides that hand's breadth farther out all the way.
+ if(room<elbow)by=by.map(q=>q+over*(elbow-room))
  const shift=(k:number)=>{const x=max(0,min(by.length-1.001,(k-from)/2)),i=Math.floor(x);return by[i]+(by[i+1]-by[i])*(x-i)}
  return {shift,mine:(k:number)=>you.body(ofMine(b,k)),his:(k:number):At=>{const t=ofHis(b,k),[x,y,z]=rival.body(t),yaw=rival.yaw(t),s=shift(k);return [x+s*Math.cos(yaw),y,z+s*Math.sin(yaw)]}}
 }

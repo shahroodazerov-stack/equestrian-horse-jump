@@ -28,7 +28,8 @@ namespace {
 struct Yard {
   Heap heap{MemTag::Anim, 1 << 20};
   Hanging h;
-  f32 speed = 0;
+  f32 speed = 0, low = 0;
+  Vec3 ground;
   Yard() {
     h.init(heap);
     for (auto& r : h.flesh) r = {Vec3(-.45f, 1.1f, 0), Vec3(-.45f, 1.1f, 0), .2f};
@@ -44,7 +45,7 @@ struct Yard {
     h.begin(clock, m, feels, out);
     Hanging::Asked a = {};
     a.clock = clock, a.at = {-.75f, 1.35f, 0}, a.along = normalize(Vec3(-1, -.6f, 0)), a.up = normalize(Vec3(-.6f, 1, 0));
-    a.speed = speed, a.length = 1;
+    a.speed = speed, a.length = 1, a.ground = ground, a.low = low;
     const Frame still[Hanging::rounds] = {};
     h.to(a, m, m, still);
   }
@@ -66,6 +67,18 @@ EQ_TEST(a_tail_hangs_down_when_he_stands) {
       EXPECT(length(d) < 1.02f / 11 + (j < 2 ? .02f : 0));
       EXPECT(length(Vec3(b[0] + .45f, b[1] - 1.1f, b[2])) > .195f);
     }
+}
+EQ_TEST(on_the_ground_a_tail_lies_flat) {
+  Yard y;
+  y.ground = normalize(Vec3(.08f, 1, 0)), y.low = .9f;
+  for (int i = 0; i < 240; i++) y.at(100 + i / 60.);
+  for (int r = 0; r < Hanging::ropes; r++)
+    for (int j = 2; j < Hanging::points; j++) {
+      const F4 p = y.h.was[0][r][j];
+      EXPECT(p[0] * y.ground.x + p[1] * y.ground.y > .895f);
+    }
+  // It comes down to it and lies there, and does not stand on its ends.
+  EXPECT(y.end(0).y < 1.09f);
 }
 EQ_TEST(at_the_gallop_it_streams) {
   Yard still, fast;

@@ -10,11 +10,12 @@ import type {Ground} from './ground-scan'
 import type {Course} from '../content/courses'
 import {wake,wakeShader} from './wake'
 import {turfShader,turfUniforms} from './nature/show-turf'
+import {drawable} from './view/drawable'
 
 const prints=20
 let image:HTMLImageElement|undefined,cards:T.Texture|undefined
 export async function loadBlades(){
- try{const img=new Image();img.src='./footing/blades.webp';await img.decode();image=img}catch{/* The scanned floor stands alone. */}
+ try{const img=new Image();img.src='./footing/blades.webp';await drawable(img);image=img}catch{/* The scanned floor stands alone. */}
 }
 // Where the blades stand: a flat ring with its own map, or rolling
 // country with a mask of the trail. The snippets run once per blade.

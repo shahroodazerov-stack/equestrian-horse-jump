@@ -7,6 +7,7 @@ import {divots} from './divots'
 import {railShade} from './rail-shadow'
 import {sward} from './sward'
 import {harrow} from './harrow'
+import {layoutAhead} from './nature/arena-sand'
 import {photographGround} from './ground-scan'
 import * as T from 'three'
 import {canvasTexture} from './mesh'
@@ -21,6 +22,9 @@ import {floorOf} from '../content/small'
 // A single map covers the entire arena. Both the floor and the
 // replacement shoe patches use the same [0,1] UVs, including at seams.
 export const rakedWear=new WeakMap<T.Material,T.DataTexture>()
+const underLamps=(c:Course)=>c.night&&c.mode!==1&&!!stops[c.circuit?.site??0].place
+// What another core can do before it is wanted here.
+export function sandAhead(c:Course,low:boolean){const {width,length,far}=sizeOf(c,low);if(c.circuit?.sand)layoutAhead(c,{width,length,mid:length/2-far,lamps:underLamps(c)})}
 // `stands` is the course whose fences are in the ring, when they can change.
 // Then `renew` puts the shade at the feet of the ones that stand there now.
 // `painted` says where the colours come from if they are not made here (view/second.ts).
@@ -33,23 +37,26 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
  const plot=turfAt(stops[c.circuit?.site??0].place)
  const seed=seedOf(c),rake=harrow(c.circuit?.site??0),{cut}=rollPattern(c.circuit?.site??0,!!c.night)
  const {density,width,length,left,far,w,h}=sizeOf(c,low)
- const {data,prior}=yield* painted?painted():paintGround(groundOf(c,low,sun),court?courtTraffic():undefined,court?courtShadow(scene,sun,w,h):undefined)
- if(prior){
-  const {pixels,w,h}=prior
+ const drawn=yield* painted?painted():paintGround(groundOf(c,low,sun),court?courtTraffic():undefined,court?courtShadow(scene,sun,w,h):undefined)
+ // The numbers of the ground are seventeen million bytes, and every closure of this function would keep them with the place.
+ // So they are let go when the picture is painted, and only what is needed to paint it again stays.
+ let data:Uint8ClampedArray|undefined=drawn.data
+ if(drawn.prior){
+  const {pixels,w,h}=drawn.prior;drawn.prior=undefined
   const map=new T.DataTexture(pixels,w,h,T.RedFormat)
   map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
   rakedWear.set(mat,map)
   mat.addEventListener('dispose',()=>map.dispose())
  }
  const map=canvasTexture(w,h,ctx=>{
-  const buffer=ctx.createImageData(w,h),show=()=>{buffer.data.set(data);ctx.putImageData(buffer,0,0)}
+  const show=(of:Uint8ClampedArray)=>{const buffer=ctx.createImageData(w,h);buffer.data.set(of);ctx.putImageData(buffer,0,0)}
   // On grass the prints of the others are drawn one by one by the ground itself (nature/treads.ts).
-  if(court)divots(data,w,h,c,seed,sand,sun,undefined,previousTests)
-  if(court){show();return}
-  const bare=stands&&data.slice()
-  const paint=()=>{
+  if(court)divots(data!,w,h,c,seed,sand,sun,undefined,previousTests)
+  if(court){show(data!);data=undefined;return}
+  const bare=stands&&data!.slice()
+  const paint=(data:Uint8ClampedArray)=>{
   fenceContact(scene,data,w,h,{wide:width,long:length,x:left,z:far})
-  show()
+  show(data)
   if(c.night&&!c.circuit?.site)bankFooting(scene,ctx)
   ctx.save();ctx.scale(density,density);ctx.translate(left,far)
   if(sand)trackWear(ctx,c,seed,sand)
@@ -81,8 +88,8 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
   }
   ctx.restore()
   }
-  paint()
-  if(bare)repaint=()=>{data.set(bare);paint()}
+  paint(data!);data=undefined
+  if(bare)repaint=()=>paint(bare.slice())
  })
  map.anisotropy=low?2:8
  mat.map=map
@@ -101,7 +108,7 @@ export function* ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stand
   mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),sward:sand?undefined:{...turfAt(stops[c.circuit?.site??0].place),half:[width/2,length/2] as const,mid:length/2-far,open:!!floorOf(c).outline,tread},sun,
   harrow:sand?new T.Vector2(rake.x,-rake.z):undefined,
   // Masts that stand where the real ones do light a dry lawn: in no picture of Cascais does it shine.
-  lamps:c.night&&c.mode!==1&&!!stops[c.circuit?.site??0].place&&!(grass&&spotFor(c)?.floods)}
+  lamps:underLamps(c)&&!(grass&&spotFor(c)?.floods)}
  photographGround(mat,ground)
  mat.addEventListener('dispose',()=>detail.dispose())
  const renew=repaint&&(()=>{repaint!();map.needsUpdate=true})

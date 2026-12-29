@@ -17,7 +17,7 @@ const mesh=new Mesh(new BufferGeometry(),new MeshStandardMaterial());mesh.name='
 const at=new BufferAttribute(new Float32Array(corners),3);mesh.geometry.setAttribute('position',at)
 const fences=[here,there].map((g,i)=>{const o=new Group();o.userData.fence=true;o.position.set(g.p[0],0,-g.p[1]);o.rotation.y=-Math.atan2(g.d[0],g.d[1]);o.userData.spans=[{from:3*i,count:3,which:0}];scene.add(o);return o})
 scene.updateMatrixWorld(true)
-const rock=fences.map((o,i)=>rockWings(o,i,0)),leans=(by:number)=>({wing:()=>by}) as unknown as Rails
+const rock=fences.map((o,i)=>rockWings(o,i,3.6,0)),leans=(by:number)=>({wing:()=>by}) as unknown as Rails
 const was=Float32Array.from(at.array),same=(a:ArrayLike<number>,b:ArrayLike<number>,text:string)=>{for(let k=0;k<b.length;k++)assert.ok(Math.abs(a[k]-b[k])<1e-4,text)}
 // What the card holds after a picture: only the pieces that were sent, or everything without one.
 const card=Float32Array.from(at.array)

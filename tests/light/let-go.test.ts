@@ -7,7 +7,7 @@ import '../../web/view/batch-lists'
 const Real=globalThis.WeakRef
 let swept=true
 globalThis.WeakRef=class<V extends WeakKey>{constructor(private v:V){}deref(){return swept&&ArrayBuffer.isView(this.v)?undefined:this.v}} as unknown as typeof Real
-const {clean,count,letGo,letGoPlace,letGoShape,measure,readers,watch}=await import('../../web/view/let-go')
+const {clean,count,letGo,letGoPlace,letGoShape,moveOut,measure,readers,watch}=await import('../../web/view/let-go')
 
 const alive=new Map<object,Uint8Array>(),bound=new Map<number,object|null>()
 const gl={ARRAY_BUFFER:1,ELEMENT_ARRAY_BUFFER:2,UNIFORM_BUFFER:3,COPY_READ_BUFFER:4,ARRAY_BUFFER_BINDING:11,ELEMENT_ARRAY_BUFFER_BINDING:12,UNIFORM_BUFFER_BINDING:13,
@@ -40,7 +40,10 @@ test('New numbers take the place of those that were let go',()=>{
 })
 test('A shape thrown away by three but kept by somebody gets its numbers before the card forgets them',()=>{
  const a=numbers(),was=(a.array as Float32Array).slice(),b=card(a);letGo(a);gl.deleteBuffer(b);assert.ok(alive.has(b))
- clean(performance.now());assert.ok(alive.has(b));clean(performance.now()+30000);assert.ok(!alive.has(b));assert.deepEqual(a.array,was)
+ clean(performance.now());assert.ok(alive.has(b));clean(performance.now()+30000);assert.ok(alive.has(b))
+ // Two of them, but one in a second: each waits for the card.
+ const c=numbers(),d=card(c);letGo(c);gl.deleteBuffer(d);const late=performance.now()+130000;clean(late);clean(late+16);assert.equal(+alive.has(b)+ +alive.has(d),1)
+ clean(late+1100);assert.ok(!alive.has(b)&&!alive.has(d));assert.deepEqual(a.array,was);void c
 })
 test('A place: held shapes, shapes with bones and what is drawn in part stay',()=>{
  const root=new T.Group(),shape=()=>{const g=new T.BufferGeometry();g.setAttribute('position',numbers());g.setIndex(new T.BufferAttribute(Uint32Array.from({length:30000},(_,i)=>i%20000),1));return g}
@@ -62,4 +65,19 @@ test('A part of a batch that shares its numbers reads them through the batch',as
 test('The parts of a batch reach as far as three.js says, to the bit',()=>{
  for(const packed of [false,true]){const make=()=>{const o=new T.BatchedMesh(3,9000,30000);for(const g of [new T.TorusKnotGeometry(3,.7,90,9).translate(5,1,-2),new T.SphereGeometry(.31,17,9).rotateX(1.1),new T.BoxGeometry(1,9,.01)]){if(packed){const from=g.attributes.position;g.setAttribute('position',new T.BufferAttribute(Int16Array.from({length:from.count*3},(_,i)=>from.array[i]*2000),3,true))}o.addInstance(o.addGeometry(g))}return o},a=make(),b=make()
  for(const _ of measure(a));for(let i=0;i<3;i++){assert.deepEqual(a.getBoundingSphereAt(i,new T.Sphere()),b.getBoundingSphereAt(i,new T.Sphere()));assert.deepEqual(a.getBoundingBoxAt(i,new T.Box3()),b.getBoundingBoxAt(i,new T.Box3()))}}
+})
+test('Small lists leave the file that a place came in, and lists somebody writes to stay',()=>{
+ const file=new ArrayBuffer(1<<20),view=(at:number,n:number)=>{const a=new Float32Array(file,at,n);for(let i=0;i<n;i++)a[i]=at+i;return a}
+ const root=new T.Group(),g=new T.BufferGeometry(),shared=view(0,300),place=new T.BufferAttribute(shared,3),twin=new T.BufferAttribute(shared,3),live=new T.BufferAttribute(view(4096,300),3),moving=new T.BufferAttribute(view(8192,300),3).setUsage(T.DynamicDrawUsage)
+ live.needsUpdate=true;g.setAttribute('position',place);g.setAttribute('normal',twin);g.setAttribute('live',live);g.setAttribute('moving',moving);root.add(new T.Mesh(g))
+ for(const _ of moveOut(root,1<<19));assert.notEqual(place.array.buffer,file);assert.equal(place.array,twin.array);assert.deepEqual(place.array,shared);assert.equal(place.version,0)
+ assert.equal(live.array.buffer,file);assert.equal(moving.array.buffer,file)
+ // A file of which most is still wanted is not copied.
+ const full=new T.BufferAttribute(new Float32Array(file,0,200000),3),h=new T.BufferGeometry();h.setAttribute('position',full);const other=new T.Group();other.add(new T.Mesh(h))
+ for(const _ of moveOut(other,1<<19));assert.equal(full.array.buffer,file)
+})
+test('What a knock moves is there without asking the card',()=>{
+ const gone=(a:unknown)=>!!Object.getOwnPropertyDescriptor(a,'array')?.get,shape=()=>{const g=new T.BufferGeometry();g.setAttribute('position',numbers());g.setAttribute('normal',numbers());for(const a of Object.values(g.attributes))card(a as T.BufferAttribute);return g}
+ const root=new T.Group(),fence=new T.Group(),wing=shape(),border=shape(),wall=shape(),flowers=new T.Mesh(border);fence.userData.fence=true;fence.add(new T.Group().add(new T.Mesh(wing)));flowers.userData.wings=true;root.add(fence,flowers,new T.Mesh(wall))
+ const work=letGoPlace(root);while(!work.next().done);assert.ok(!gone(wing.attributes.position)&&!gone(wing.attributes.normal));assert.ok(!gone(border.attributes.position)&&gone(border.attributes.normal));assert.ok(gone(wall.attributes.position))
 })

@@ -23,7 +23,7 @@ import {spokenWhy} from '../../web/show/replay/why'
 const version=newest(0),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version))),kinds=new Set<string>(),you={name:'Shahrad Test',team:'CAN',horse:'Thalia'}
 const praised=new Set(['turn','bold','last'])
 let behind=0,shown=0,why=0,bends=0,lying=0
-for(const [site,track,who,seed] of [[5,3,'near',3],[5,2,'good',4],[7,1,'near',5],[9,2,'near',10],[12,1,'good',6],[1,1,'keyboard',8],[14,1,'near',3],[2,1,'good',3],[9,1,'good',4],[1,1,'near',3],[17,1,'near',2]] as const){
+for(const [site,track,who,seed] of [[5,3,'near',3],[5,2,'good',4],[7,1,'near',5],[9,2,'near',10],[12,1,'good',6],[1,1,'keyboard',8],[14,1,'near',3],[2,1,'good',3],[9,1,'good',4],[1,1,'near',3],[17,1,'near',2],[2,1,'near',8],[23,2,'near',6],[24,3,'good',31]] as const){
  const c=visit(coursesAt(site)[track],site,0,stops[site].sand),run=new Run(wasm,c,0,0,0,0,undefined,{version,mount:neutral,ground:{grip:1,deep:0,seed}}),man=new Rider(c,skills[who],seed),live=new Stock(run as never,c,true)
  while(!run.finished&&run.s[0]<36000){run.step(man.ride(run.s),e=>live.event(e,run as never));live.step(run.s)}
  const ride=run.finish(0);if(ride.result.status!==1)continue

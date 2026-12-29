@@ -4,6 +4,8 @@ import './engine/render/still'
 import type {LampRig} from './engine/render/lamps'
 import {carried} from './wild-relief'
 import * as T from 'three'
+import {flops} from './horse/falls'
+import type {Thud} from './thrown'
 import './view/plain'
 import './view/batch-lists'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -48,15 +50,18 @@ import {loadModels} from './view/load'
 import {nearSettled} from './near-trees'
 import {allThere} from './view/awaited'
 import {alike,bench,detailed,type Parts} from './view/parts'
-import {early,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
+import {early,farewell,hold,letGo,linked,naming,picturesOf,settled,share,unpack,warm} from './view/warm'
 import {clean,letGoPlace,measure,watch} from './view/let-go'
-import {picturesFor,pictureSize} from './view/textures'
+import {letGoOfNumbers,picturesFor,pictureSize} from './view/textures'
+import {squeezeFor} from './view/squeeze'
 import {fitting,lookOf} from './wardrobe'
 import {waterMirror} from './water-mirror'
+import {tidy} from './app/tidy'
 export {cameras} from './view/cameras'
 export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  const {r,gpu,software,backend}=await renderer(canvas);meet(gpu,software?undefined:()=>probe())
  picturesFor(r)
+ squeezeFor(r)
  // How long the card works on a picture, where the browser says so.
  const card=new CardClock(r.getContext() as WebGL2RenderingContext)
  const smooth=software;watch(r)
@@ -99,7 +104,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  let sight:ReturnType<typeof onlySeen>|undefined
  let scale=1,trickle:(()=>void)|undefined
  // The shapes of a place leave their numbers to the card some seconds after it stands (view/let-go.ts).
- let light_:ReturnType<typeof letGoPlace>|undefined,stood=0
+ let light_:ReturnType<typeof letGoPlace>|undefined,stood=0,goodbye:ReturnType<typeof farewell>|undefined
  // How the player likes the picture: length of the exposure, sway of the
  // camera, how far it opens with the pace, and the blur of near and far.
  // side moves the subject out from behind the text of a page, as a part of the width.
@@ -121,7 +126,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  }
  resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())
  let last:ReturnType<typeof hold>|undefined,older:typeof last
- let cinematic=false,compactVenue=false,fresh=false,named=false,unpacked=false,shaded=0,tier:Preset=presetFor(false)
+ let cinematic=false,compactVenue=false,fresh=false,named=false,cleared=true,unpacked=false,shaded=0,tier:Preset=presetFor(false)
  // What is still to be built, and what is still to be made ready after the first picture. Whoever
  // asks for anything of the place gets it whole. Only the page before a ride goes in steps.
  const works=bench(),ahead=bench(),ready=bench()
@@ -157,11 +162,11 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   if(cinematic!==rich||light!==compactVenue||preset.passes!==tier.passes){picture?.dispose();picture=undefined}
   picture??=broadcast(r,rich,light,!(software&&light),preset.passes)
   if(sc){
-   older?.release();older=last;last=hold(r)
+   older?.release();older=last;last=hold(r);goodbye=farewell(r,sc)
    sc.userData.airlight?.field.dispose()
    unlight()
    land.relay?.dispose();land.dispose()
-   reflection?.dispose();reflection=undefined
+   reflection?.dispose();reflection=undefined;cleared=false
    if(course?.mode===1||course?.mode===2||land.distant)sc.environment?.dispose()
    // In the reverse order of their making, or a shader is left with one of them.
    restoreSun?.();restoreSun=undefined
@@ -229,13 +234,15 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    // The same goes for everybody else who is on the way (view/awaited.ts).
    const mine=sc;grown=performance.now()+4000;land.beds.near(camera);void Promise.all([nearSettled(),allThere()]).then(()=>{if(sc===mine)grown=0})
   })
+  letGoOfNumbers()
  }
  // Until when the shaders wait for them. A tree that is not there then is a picture until it is.
  let grown=0
  // Names the shaders of the new place to the driver, once.
  function shaders(){works.finish();if(performance.now()<grown&&!software)return;if(fresh&&!named&&!software){named=true;early(r,sc,camera,actor.root)}}
  // Before the first picture: true as long as there is more of it.
- function lay(){if(!named){shaders();return named||performance.now()<grown&&!software}if(!unpacked){unpacked=true;ahead.begin(unpack(r,sc,camera,actor.root))}ahead.step();return ahead.open}
+ // What the place before still has on the card goes first, or for a while there would have to be room for both.
+ function lay(){if(!cleared){cleared=true;tidy()}clean();if(!named){shaders();return named||performance.now()<grown&&!software}if(!unpacked){unpacked=true;ahead.begin(unpack(r,sc,camera,actor.root))}ahead.step();return ahead.open}
  function* readying():Parts<void>{
   if(second&&!rival.root){prepareGhost(second.who,second.taken);yield}
   yield* measure(sc);trickle=yield* warm(r,sc,camera)
@@ -255,7 +262,11 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   works.finish();settle()
   if(course.land)s=carried(course,s)
   actor.root.userData.eyes=cam===2&&(comfort?2:1)
-  actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);land.update(s,cam,touchdown,shoes,rails)
+  actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);
+  // The ride has stopped at the fence, the horse has not, and what he throws up flies on.
+  const lies=actor.way.falling,late=lies?Math.max(0,time*120-s[0]):0
+  if(lies){const throws=actor.root.parent?.getObjectByName('Thrown footing')?.userData.thud as ((q:Thud)=>void)|undefined;if(throws)for(const q of flops(lies))throws(q)}
+  land.update(s,cam,touchdown,shoes,rails,late)
   syncInstances(s[0])
   const {pos,target,home,narrow,cut,h,x,z,lens,rest,near:close,armless,fov:angle_}=crew.frame(course,actor,{s,dt,time,cam,comfort,dist,fov,bottomInset,touchdown,hindLens,turn,look,rails})
   fov=angle_
@@ -283,7 +294,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   land.selectSockets(guest?.eye??camera,lines())
   sight?.arrange(guest?.eye??camera)
   trickle?.()
-  if(!fresh&&!ready.open){const now=performance.now();stood||=now;if(now-stood>8000){(light_??=letGoPlace(sc)).next();clean(now)}}
+  if(!fresh&&!ready.open){const now=performance.now();stood||=now;if(now-stood>8000){(light_??=letGoPlace(sc)).next();clean(now)}if(now-stood>3e4&&goodbye){goodbye(sc);goodbye=undefined}}
   if(!home)shaders()
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
   if(!home)reflection?.update(r,guest?.eye??camera)
@@ -341,6 +352,8 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   if(fresh){fresh=false;if(!software)ready.begin(readying())}
   if(ready.open)ready.finish()
  }
+ // The next course is built anew, also when it is the one that stands.
+ function forget(){horse=-1}
  // Another camera may take over the picture, or photograph a single pose
  // from anywhere through the same optics.
  let guest:{eye:T.PerspectiveCamera,shot:Partial<Shot>}|undefined
@@ -350,12 +363,12 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   works.finish();reflection?.update(r,eye)
   picture!(sc,eye,shot)
  }
- return {optics,stands,iris:()=>picture?.iris()??[1,1],jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){works.finish();return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareInParts,
+ return {forget,optics,stands,iris:()=>picture?.iris()??[1,1],jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){works.finish();return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareInParts,
   // The building in parts, see view/parts.ts: whether some is left, the next part, the shaders
   // named to the driver, whether it has them all, the way of the place to the card, and whether all is ready for the ride.
   steps:{get open(){return works.open},next:()=>{const from=performance.now();do works.step();while(works.open&&performance.now()-from<12)},shaders,linked:()=>linked(r),share:()=>share(r),lay,get done(){return !works.open&&!fresh&&!ready.open}},
   prepareGhost,nextGhost,showGhost,dropGhost,expectGhost(v:typeof second){second=v},card,draw:(...of:Parameters<typeof draw>)=>card.of(()=>draw(...of)),together,alone,drawTwo:(...of:Parameters<typeof drawTwo>)=>card.of(()=>drawTwo(...of)),get two(){return two},syncInstances,resize,get scale(){return scale},get scene(){works.finish();return sc},
-  // What stands in the ring, as the riding takes it: hedges, tables, tubs of flowers.
-  get things():Things{works.finish();return roundThings([...((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r] as Things[number]),...filled(floorOf(course))]).map(t=>t.map(n=>Math.round(n*100)/100) as Things[number])},
+  // What stands in the ring, as the riding takes it: hedges, tables, tubs of flowers. In the country all that stands there.
+  get things():Things{works.finish();return sc?.userData.landThings??roundThings([...((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r] as Things[number]),...filled(floorOf(course))]).map(t=>t.map(n=>Math.round(n*100)/100) as Things[number])},
   get actor(){works.finish();return actor},get land(){works.finish();return land},rotate:crew.rotate,reset:crew.reset}
 }

@@ -36,7 +36,7 @@ for(const c of trails){
    const lone=!g.alt&&!g.part&&g.w>4,crowded=c.g.some(o=>o!==g&&o.k&&Math.hypot(o.p[0]-g.p[0],o.p[1]-g.p[1])<50),half=g.w/2+gap,side=(x:number,v:number)=>Math.abs((x-g.p[0])*g.d[1]-(v-g.p[1])*g.d[0]),ahead=(x:number,v:number)=>(x-g.p[0])*g.d[0]+(v-g.p[1])*g.d[1]
    // Free between the flags over the whole height of a horse and rider in flight, from the last stride before to the second after.
    // Every face of the wings is felt for at least each quarter of a metre.
-   const p=(root.children.find(o=>o.name.startsWith('Landmark '+g.num+' ')) as T.Mesh).geometry.getAttribute('position') as T.BufferAttribute,P=[new T.Vector3,new T.Vector3,new T.Vector3],name=ideaOf(c,g)![0];let low_=1e9
+   const p=(root.children.find(o=>o.name.startsWith('Landmark '+g.num+' ')) as T.Mesh).geometry.toNonIndexed().getAttribute('position') as T.BufferAttribute,P=[new T.Vector3,new T.Vector3,new T.Vector3],name=ideaOf(c,g)![0];let low_=1e9
    for(let i=0;i<p.count;i+=3){
     P.forEach((q,j)=>q.fromBufferAttribute(p,i+j));const n=Math.min(40,Math.max(1,Math.ceil(Math.max(P[0].distanceTo(P[1]),P[1].distanceTo(P[2]),P[2].distanceTo(P[0]))/.25)))
     for(let j=0;j<=n;j++)for(let k=0;k<=n-j;k++){const u=j/n,w=k/n,t=1-u-w,x=P[0].x*u+P[1].x*w+P[2].x*t,v=-(P[0].z*u+P[1].z*w+P[2].z*t),a=side(x,v),f=ahead(x,v);if(a>=half-.02||f<(lone?-32:-6)||f>(lone?26:5))continue

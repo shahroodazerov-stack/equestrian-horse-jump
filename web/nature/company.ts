@@ -7,6 +7,7 @@
 import * as T from 'three'
 import {shadowOnly} from '../view/shadow-only'
 import {picture} from '../view/textures'
+import {due} from '../cells'
 import {sheet as twigSheet} from '../near-trees'
 import {herbSheets} from '../flora'
 import {rand} from '../mesh'
@@ -120,6 +121,7 @@ export function pathsOf(r:Relief):Path[]{
 // Where a person who rides leaves the middle of the way by more than two metres: metres of the way and to the side of it, as the
 // scripted rider of tests/nature/company-ridden.test.ts goes. Nothing stands on that line, or the lens would look through it.
 const strays:Record<string,readonly (readonly [m:number,off:number])[]>={
+ autumn:[[2742,-.4],[2746,-.8],[2749,-1.3],[2753,-2],[2758,-2.8],[2762,-3.4],[2766,-3.6],[2770,-3.2],[2774,-2.3],[2778,-1.4],[2782,-.6]],
  alps:[[1973,-1.3],[1977,-3],[1982,3.3],[1986,4.5],[1991,3.8],[1995,.9],[1996,-4.2],[1996,-8]],
  blossom:[[2399,.6],[2403,1.1],[2408,2.9],[2413,6.4],[2417,10.9],[2423,14.5],[2427,16.3],[2432,19],[2438,19.5],[2444,16.9],[2448,11.8],[2454,6],[2458,2.7],[2465,-.9],[2469,-2.2],[2474,-2.7],[2478,-2.3],[2482,-1.3],[2490,1.3],[2494,2.6],[2499,3.6],[2503,4.1],[2507,4.3],[2512,3.9],[2516,2.9],[2521,1.7],[2526,.8]],
  bluegrass:[[2445,-.9],[2450,-1],[2454,-2],[2459,-3.1],[2463,-2.3],[2469,1.4],[2475,5.9],[2479,7.5],[2485,7.6],[2490,6.3],[2494,4.2],[2499,2]]}
@@ -241,7 +243,7 @@ function cast(root:T.Object3D,list:readonly Friend[],low:boolean,over:boolean){
  o.name='Company · shade'+(over?' of boughs':'');o.castShadow=true;o.frustumCulled=false;o.userData.castFar=true;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0
  // Tufts only in the map that lies close round him; boughs in the wide one as well.
  o.onBeforeRender=()=>{o.count=0};shadowOnly(o);o.onBeforeShadow=(_r,_o,_e,map)=>{const b=map as T.OrthographicCamera;o.count=b.right-b.left<40?close:over?n:0}
- o.userData.select=(eye:T.Vector3)=>{if(Math.hypot(eye.x-last.x,eye.z-last.z)<1.5)return;last.copy(eye);n=0;for(const inner of [true,false]){for(let i=0;i<all.length&&n<most_;i++){const e=all[i].elements,d=Math.hypot(e[12]-eye.x,e[14]-eye.z);if(d>reach||d<24!==inner)continue;o.setMatrixAt(n++,all[i])}if(inner)close=n}o.instanceMatrix.clearUpdateRanges();o.instanceMatrix.addUpdateRange(0,16*n);o.instanceMatrix.needsUpdate=true}
+ o.userData.select=(eye:T.Vector3,busy=false)=>{if(!due(last,eye,1.5,busy))return false;last.copy(eye);n=0;for(const inner of [true,false]){for(let i=0;i<all.length&&n<most_;i++){const e=all[i].elements,d=Math.sqrt((e[12]-eye.x)**2+(e[14]-eye.z)**2);if(d>reach||d<24!==inner)continue;o.setMatrixAt(n++,all[i])}if(inner)close=n}o.instanceMatrix.clearUpdateRanges();o.instanceMatrix.addUpdateRange(0,16*n);o.instanceMatrix.needsUpdate=true;return true}
  root.add(o)
 }
 // What an old tree lets fall. Needles are too fine to be seen.

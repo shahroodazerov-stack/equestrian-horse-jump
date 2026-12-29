@@ -16,6 +16,7 @@ import {maneStrands} from './horse/mane-strands'
 import {plaited as sewn,type Sewn} from './horse/crest-band'
 import {fit} from './fit'
 import type {Stride} from './horse/hair-swing'
+import {drawable} from './view/drawable'
 
 type Part='mane'|'forelock'|'plaits'|'thread'|'wisps'|'whiskers'|'long'|'lock'|'hogged'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
@@ -35,7 +36,7 @@ export function loadHair(){
    })
   }),
   (async()=>{
-   const img=new Image();img.src='./horse/strands.webp';await img.decode()
+   const img=new Image();img.src='./horse/strands.webp';await drawable(img)
    strands=new T.Texture(img);strands.wrapS=T.RepeatWrapping;strands.anisotropy=8;strands.needsUpdate=true
   })()
  ]).then(()=>{})

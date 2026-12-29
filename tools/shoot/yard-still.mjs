@@ -13,7 +13,7 @@ try{for(const [shape,[W,H]] of Object.entries(sizes)){
  if(only&&only!==shape)continue
  const p=await browser.newPage({viewport:{width:Math.round(W*k),height:Math.round(H*k)}});p.setDefaultTimeout(900000);p.on('pageerror',e=>console.log('PAGE',e.message));await p.routeWebSocket(/./,()=>{})
  await p.addInitScript(()=>{localStorage.setItem('athens-04',JSON.stringify({quality:3}));const real=requestAnimationFrame.bind(window);let held=false;window.requestAnimationFrame=f=>held?0:real(f);window.hold=()=>{held=true}})
- await p.goto(base);await p.waitForSelector('.home')
+ await p.goto(base);await p.waitForSelector('body:not(.coming) .home')
  for(const [name,[at,week]] of Object.entries(hours)){
   // The first page lies over the canvas with a photograph of its own, so all but the canvas goes.
   await p.evaluate(async([at,week])=>{

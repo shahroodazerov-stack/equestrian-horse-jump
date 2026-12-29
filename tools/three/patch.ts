@@ -27,12 +27,15 @@ const changes:[was:string,is:string,times?:number][]=[
  ['material.transparent === true && material.side === DoubleSide && material.forceSinglePass === false','material.transparent === true && material.side === DoubleSide && material.forceSinglePass === false && material.colorWrite !== false && ( material.blending !== AdditiveBlending || material.depthWrite )',2],
  // A shadow map is only its depth. Three.js writes the same depth a second time as a colour and reads that: twice the memory, and
  // as much again to write for every point. A lamp that shines to all sides keeps its colour, because that holds a distance.
- ['				shadow.map = new WebGLRenderTarget( _shadowMapSize.x, _shadowMapSize.y, pars );','				shadow.map = new WebGLRenderTarget( _shadowMapSize.x, _shadowMapSize.y, pars );\n				if ( this.type !== VSMShadowMap && shadow.isPointLightShadow !== true ) { shadow.map.depthOnly = true; shadow.map.depthTexture = new DepthTexture( _shadowMapSize.x, _shadowMapSize.y, UnsignedIntType ); }'],
+ ['				shadow.map = new WebGLRenderTarget( _shadowMapSize.x, _shadowMapSize.y, pars );','				shadow.map = new WebGLRenderTarget( _shadowMapSize.x, _shadowMapSize.y, pars );\n				if ( this.type !== VSMShadowMap && shadow.isPointLightShadow !== true ) { shadow.map.depthOnly = true; shadow.map.depthTexture = new DepthTexture( _shadowMapSize.x, _shadowMapSize.y, UnsignedShortType ); }'],
  ['( light.shadow && light.shadow.map ) ? light.shadow.map.texture : null','( light.shadow && light.shadow.map ) ? ( light.shadow.map.depthOnly ? light.shadow.map.depthTexture : light.shadow.map.texture ) : null'],
  ['		textureProperties.__renderTarget = renderTarget;\n\n		if ( ! renderTargetProperties.__hasExternalTextures ) {','		textureProperties.__renderTarget = renderTarget;\n\n		if ( renderTarget.depthOnly ) return;\n\n		if ( ! renderTargetProperties.__hasExternalTextures ) {'],
  ['				drawBuffers = [];\n				currentDrawbuffers.set( framebuffer, drawBuffers );\n\n			}\n','				drawBuffers = [];\n				currentDrawbuffers.set( framebuffer, drawBuffers );\n				if ( renderTarget.depthOnly ) gl.drawBuffers( [ gl.NONE ] );\n\n			}\n\n			if ( renderTarget.depthOnly ) return;\n'],
  ['float texture2DCompare( sampler2D depths, vec2 uv, float compare ) {\\n\\t\\tfloat depth = unpackRGBAToDepth( texture2D( depths, uv ) );','#ifdef PACKED_SHADOW\\n\\t#define shadowDepth( look ) unpackRGBAToDepth( look )\\n\\t#else\\n\\t#define shadowDepth( look ) ( look ).r\\n\\t#endif\\n\\tfloat packedCompare( sampler2D depths, vec2 uv, float compare ) { return step( compare, unpackRGBAToDepth( texture2D( depths, uv ) ) ); }\\n\\tfloat texture2DCompare( sampler2D depths, vec2 uv, float compare ) {\\n\\t\\tfloat depth = shadowDepth( texture2D( depths, uv ) );'],
  ['texture2DCompare( shadowMap, cubeToUV(','packedCompare( shadowMap, cubeToUV(',10],
+ // One material writes the shadow of everything. Whenever a plain thing followed on a planted one or one with bones, three.js looked for
+ // its shader again, a dozen times in every picture. So each kind has a copy of its own, shared.js says which kinds there are.
+ ['			result = ( light.isPointLight === true ) ? _distanceMaterial : _depthMaterial;','			result = kindOfShade_( light.isPointLight === true ? _distanceMaterial : _depthMaterial, object );'],
  // Heavy meshes are drawn in pieces, web/engine/render/pieces.ts. Of what lies outside of the picture nothing is asked at all.
  ['			const frontFaceCW = ( object.isMesh && object.matrixWorld.determinant() < 0 );\n\n			const program = setProgram(',
   '			const cut_ = object.pieces !== undefined && group === null && material.wireframe !== true ? object.pieces.cut( camera, material, object, _currentViewport.w ) : undefined;\n			if ( cut_ !== undefined && cut_.ranges === 0 ) return;\n\n			const frontFaceCW = ( object.isMesh && object.matrixWorld.determinant() < 0 );\n\n			const program = setProgram('],
@@ -46,6 +49,10 @@ const changes:[was:string,is:string,times?:number][]=[
 			}
 
 		};`],
+ // The numbers of a matrix are compared and kept by lines of their own. In the lines for lists of every sort the browser makes each
+ // matrix that comes along a list of single objects, and every write to it leaves rubbish behind (measured by the core of the engine).
+ ['if ( arraysEqual( cache, elements ) ) return;','if ( sameMatrix_( cache, elements ) ) return;',3],
+ ['copyArray( cache, elements );','keepMatrix_( cache, elements );',3],
  ['class WebGLUniforms {',added+'\nclass WebGLUniforms {']
 ]
 export const faster=(text:string)=>{

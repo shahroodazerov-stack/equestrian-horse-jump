@@ -55,6 +55,7 @@ export function printInk(scene:string,u:number,v:number){
   case 'sa':return v>.80&&v<.88?white:0x0f6b3a
   case 'pt':{const a=(u-.4)*1.5,b=v-.5,d=a*a+b*b;return d<.012?white:d<.032?0xffe000:u<.4?0x0b6b3c:0xd8202c}
   case 'es':return y<.25?0xf5c21b:0xb8162c
+  case 'athens':{const n=Math.floor(v*9);if(u<10/27&&n<5)return Math.floor(u*13.5)===2||n===2?white:0x0d5eaf;return n%2?white:0x0d5eaf}
   default:throw Error('No home flag for '+scene)
  }
 }

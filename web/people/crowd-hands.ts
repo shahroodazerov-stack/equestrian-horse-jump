@@ -3,6 +3,7 @@
 // close them in a pose. They are closed here once, when the shapes arrive: each finger is turned at its knuckle
 // towards the two in the middle, and made a little fuller. Nothing is downloaded for it.
 import {unit,type Shape} from './crowd-pack'
+import {kept} from '../engine/kept'
 
 const {abs,hypot,max,min,round}=Math,dot=(a:number[],b:number[])=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
 // How much of the angle to the middle fingers is taken away, and how much fuller a finger gets.
@@ -45,9 +46,14 @@ export function fingers(s:Shape,side:number):Finger[]{
  return out
 }
 const done=new WeakSet<Shape>()
-export function closed(s:Shape,how=closing){
+export function closed(s:Shape,how=closing,name?:string){
  if(done.has(s))return;done.add(s)
- const {position:P,point,skin}=s
+ const {at,to}=name?kept('hands '+name+' '+how,()=>moved(s,how)):moved(s,how)
+ for(let i=0;i<at.length;i++)for(let e=0;e<3;e++)s.position[at[i]*4+e]=to[3*i+e]
+}
+// Which corners go, and where to.
+function moved(s:Shape,how:number){
+ const {position:P,point,skin}=s,at:number[]=[],to_:number[]=[]
  for(const side of [0,1]){
   const four=fingers(s,side);if(!four.length)continue
   // In the order of the row, so that the two in the middle can be told from the outer ones.
@@ -60,9 +66,10 @@ export function closed(s:Shape,how=closing){
    if(skin[i*8+3]!==1)continue
    const own=whose.get(point[i]);if(own===undefined)continue
    const {root:[a,b,c],along:[u,v,w]}=four[own],[U,V,W]=goals[own],x=P[i*4]/unit-a,y=P[i*4+1]/unit-b,z=P[i*4+2]/unit-c,t=x*u+y*v+z*w,k=min(1,max(0,t/.018)),full=1+(fuller-1)*k
-   P[i*4]=round((a+t*(u+(U-u)*k)+(x-t*u)*full)*unit);P[i*4+1]=round((b+t*(v+(V-v)*k)+(y-t*v)*full)*unit);P[i*4+2]=round((c+t*(w+(W-w)*k)+(z-t*w)*full)*unit)
+   at.push(i);to_.push(round((a+t*(u+(U-u)*k)+(x-t*u)*full)*unit),round((b+t*(v+(V-v)*k)+(y-t*v)*full)*unit),round((c+t*(w+(W-w)*k)+(z-t*w)*full)*unit))
   }
  }
+ return {at:Uint32Array.from(at),to:Int16Array.from(to_)}
 }
 // How far apart the tips of two neighbours are, as a share of the distance between their knuckles: 1 is parallel.
 export function spread(s:Shape,side:number){

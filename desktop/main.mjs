@@ -33,6 +33,8 @@ async function start(){
  mkdirSync(data,{recursive:true});try{writeFileSync(logFile,'')}catch{}
  protocol.registerSchemesAsPrivileged([{scheme,privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true,codeCache:true}}])
  app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required')
+ // The game says itself when to clear up what loading has left, before the ride and not in it (web/app/tidy.ts).
+ app.commandLine.appendSwitch('js-flags','--expose-gc')
  // On a laptop with two graphics cards, take the fast one.
  app.commandLine.appendSwitch('force_high_performance_gpu')
  // The very first start builds every shader. A slow driver takes longer for that than the watchdog waits,
@@ -42,6 +44,11 @@ async function start(){
  // times that, and what did not fit was built again at every start, minutes of it with the compiler of Windows.
  app.commandLine.appendSwitch('gpu-program-cache-size-kb',String(256*1024))
  app.commandLine.appendSwitch('gpu-disk-cache-size-kb',String(256*1024))
+ // ANGLE writes some shaders differently for each maker of graphics cards, to go round faults of their drivers:
+ // an empty first number and a base level asked for apart for NVIDIA, offsets added beforehand for Intel. These ways
+ // are right on every card, so all take them, and one set of finished shaders fits everywhere
+ // (tools/windows/finished-shaders.mjs).
+ app.commandLine.appendSwitch('enable-angle-features','skipVSConstantRegisterZero,getDimensionsIgnoresBaseLevel,preAddTexelFetchOffsets')
  const store=saves(join(data,'saves'))
  let window,leaving=false,awake=-1,crashes=0
  app.on('second-instance',()=>{if(window){if(window.isMinimized())window.restore();window.focus()}})

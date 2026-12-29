@@ -325,7 +325,10 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
       s=to+3*m
       // Thrown over the crest it lies on the other side, which is the same seen in a mirror that stands along the middle of the neck.
       // The skin that is known there is the left one where the locks beside it fall to the left.
-      if(m){zl=M[6]*(x-skin[to])+M[7]*(y-skin[to+1])+M[8]*(z-skin[to+2])+S[to+2];if(o.own[4*to/(3*(n+1))+3]===4?zl<=.004:zl>=-.004)zl=0;else{qx-=2*zl*M[6];qy-=2*zl*M[7];qz-=2*zl*M[8]}}
+      // At the very top it is where that one grew that says which way the skin falls off there, three fingers left or right of the middle. For hair on
+      // the other side that was a ramp: with the neck level it climbed it, and one lock in twenty stood up in a loop.
+      zl=M[6]*(x-skin[to])+M[7]*(y-skin[to+1])+M[8]*(z-skin[to+2])+S[to+2]
+      if(m?o.own[4*to/(3*(n+1))+3]===4?zl<=.004:zl>=-.004:zl*(M[6]*out[to]+M[7]*out[to+1]+M[8]*out[to+2])>=0)zl=0;else{qx-=2*zl*M[6];qy-=2*zl*M[7];qz-=2*zl*M[8]}
      }
      face[k]=out[s];face[k+1]=out[s+1];face[k+2]=out[s+2]
      const Nx=out[s],Ny=out[s+1],Nz=out[s+2],over=(qx-skin[s])*Nx+(qy-skin[s+1])*Ny+(qz-skin[s+2])*Nz-o.room[row+j]
@@ -369,7 +372,7 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
  }
  function set(t:number,speed:number,sweep:number,ride?:Stride){
   const wet=clip(((program?.uniforms.soakNow?.value as T.Vector4|undefined)?.x??0)*1.8);feel()
-  if(strong){parent.parent?.updateWorldMatrix(true,false);strong.lay(t,speed,sweep,wet,few,held_,line,fists,(parent.parent??parent).matrixWorld,ride);curves.needsUpdate=true;return}
+  if(strong){parent.parent?.updateWorldMatrix(true,false);strong.lay(t,speed,sweep,wet,few,held_,line,fists,(parent.parent??parent).matrixWorld,ride,(parent.parent??parent).userData.floor);curves.needsUpdate=true;return}
   carry()
   swing.to(t,aim,ride);solve(t,speed,sweep,wet);lift()
  }

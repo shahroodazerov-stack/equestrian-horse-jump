@@ -34,7 +34,7 @@ export class EngineNeck implements Looks{
  crest(list:readonly Spot[]){this.e.f32(this.x.eq_neck_part(this.n,1),11*list.length).set(list.flatMap(row))}
  // Of those who read this neck while script goes on. It keeps still until they are done.
  readonly busy:Errand[]=[]
- private bones(){for(const b of this.busy)b.end();this.horse.skeleton.bones.forEach((b:Object3D,i)=>this.inn.set(b.matrix.elements,16*i));this.x.eq_neck_bones(this.n)}
+ bones(){for(const b of this.busy)b.end();this.horse.skeleton.bones.forEach((b:Object3D,i)=>this.inn.set(b.matrix.elements,16*i));this.x.eq_neck_bones(this.n)}
  fit(){this.bones();this.x.eq_neck_fit(this.n)}
  fitCrest(){this.bones();this.x.eq_neck_crest(this.n)}
  // How far to the side the neck stands.
@@ -55,7 +55,8 @@ const moves=(g:BufferGeometry)=>{for(let i=0;i<5;i++)g.getAttribute(names[i]).ne
 export type Hung={sag:number,bow:number,time:number,speed:number}
 export class EngineRein implements Looks{
  private now!:Floats;private off!:Floats;private dyed=false;high=0
- constructor(private neck:EngineNeck,private r:number,private g:BufferGeometry){}
+ constructor(private neck:EngineNeck,readonly r:number,private g:BufferGeometry){}
+ moved(){moves(this.g)}
  look(){const {e,x}=this.neck,at=(i:number,n:number)=>e.f32(x.eq_rein_part(this.r,i),n) as Floats;lend(this.g,at);this.now=at(6,16);this.off=at(7,21)}
  // off: how far the neck pushes each place out, for whoever asks where the rein lies.
  lay(bit:Vector3,hand:Vector3,{sag,bow,time,speed}:Hung,much:number,beat:number,eyes:boolean,poll:Vector3,off:Float64Array){
@@ -67,16 +68,28 @@ export function engineRein(neck:EngineNeck|undefined,side:number,g:BufferGeometr
  if(!neck)return
  const r=neck.e.run(()=>neck.x.eq_rein_make(neck.n,side));return neck.e.keep(new EngineRein(neck,r,g),ending('eq_rein_free',r))
 }
+// The horse in the world and the wind there, along x and z, metres a second. t: the second of the ride.
+export type Rides={home:Object3D,t:number,wind?:readonly [number,number]}
 type Hand={position:Vector3,quaternion:Quaternion}
 export class EngineBight implements Looks{
  private now!:Floats;private at!:Floats;private dyed=false
- constructor(private neck:EngineNeck,private b:number,private g:BufferGeometry,private rings:number,private errand:Errand){}
- look(){const {e,x}=this.neck,at=(i:number,n:number)=>e.f32(x.eq_bight_part(this.b,i),n) as Floats;lend(this.g,at);this.now=at(6,20);this.at=at(8,3*(this.rings+1))}
+ constructor(private neck:EngineNeck,readonly b:number,private g:BufferGeometry,private rings:number,private errand:Errand){}
+ moved(){moves(this.g)}
+ still(){this.errand.end()}
+ look(){const {e,x}=this.neck,at=(i:number,n:number)=>e.f32(x.eq_bight_part(this.b,i),n) as Floats;lend(this.g,at);this.now=at(6,38);this.at=at(8,3*(this.rings+1))}
  ends(list:readonly {over:Vector3,way:Vector3}[]){this.neck.e.f32(this.neck.x.eq_bight_part(this.b,7),12).set(list.flatMap(({over,way})=>[...over.toArray(),...way.toArray()]))}
- lay(hands:readonly Hand[],clock:number,close:number,swing:number,lean:number,joined:readonly number[]){
-  this.errand.end();const f=this.now;hands.forEach(({position:p,quaternion:q},i)=>{p.toArray(f,3*i);q.toArray(f,6+4*i)})
-  f[14]=clock;f[15]=close;f[16]=swing;f[17]=lean;f[18]=joined[0];f[19]=joined[1]
+ lay(hands:readonly Hand[],clock:number,close:number,swing:number,lean:number,joined:readonly number[],flies?:Rides){
+  this.errand.end();const f=this.now;this.goes(flies);hands.forEach(({position:p,quaternion:q},i)=>{p.toArray(f,3*i);q.toArray(f,6+4*i)})
+  f[14]=clock;f[15]=close;f[16]=f[37]?0:swing;f[17]=lean;f[18]=joined[0];f[19]=joined[1]
   this.neck.x.eq_bight_lay(this.b,this.errand.at);this.errand.begun();moves(this.g);if(!this.dyed){this.dyed=true;this.g.getAttribute('color').needsUpdate=true}
+ }
+ // As long as the pictures follow one another it swings by its own weight. The first one has it at rest.
+ private clock=-9;private readonly was=[0,0,0,0,0,0,1]
+ private goes(r?:Rides){
+  const f=this.now,dt=r?r.t-this.clock:-1,runs=dt>=0&&dt<.12;f[37]=+runs;this.clock=r?.t??-9;if(!r)return
+  const {position:p,quaternion:q}=r.home,w=this.was,to=[p.x,p.y,p.z,q.x,q.y,q.z,q.w];if(!runs){this.was.splice(0,7,...to);return}
+  for(let i=0;i<7;i++){f[20+i]=i<3?0:w[i];f[27+i]=i<3?to[i]-w[i]:to[i];w[i]=to[i]}
+  f[34]=dt;f[35]=r.wind?.[0]??0;f[36]=r.wind?.[1]??0
  }
  points(to:readonly Vector3[]){this.errand.end();to.forEach((p,i)=>p.fromArray(this.at,3*i))}
 }

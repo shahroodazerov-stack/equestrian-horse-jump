@@ -14,7 +14,7 @@ import {raised} from '../../content/classes'
 const core=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0)))),height=110
 // On the plans of before: there he comes to the first fence in a dying canter. On those of today he gets
 // over it and falls into a trot in the first bend, which is another matter.
-const rides=[0,1,2,3,4,5].map(i=>({course:raised(drawnBefore(i)[0]??coursesAt(i)[0],height),seed:1}))
+const rides=[1,2,3].flatMap(seed=>[0,1,2,3,4,5].map(i=>({course:raised(drawnBefore(i)[0]??coursesAt(i)[0],height),seed})))
 function ride(who:'beginner'|'good',help:'club'|'expert',heeds:boolean){
  let words=0,fences=0,home=0,stops=0,ahead=0
  for(const e of rides){
@@ -33,7 +33,7 @@ function ride(who:'beginner'|'good',help:'club'|'expert',heeds:boolean){
 }
 const good=ride('good','expert',false),before=ride('beginner','club',false),after=ride('beginner','club',true)
 console.log('good',good,'\nbeginner',before,'\nwith a leg at the words',after)
-assert(good.fences>60&&good.words<=2,'whoever rides him is left alone')
+assert(good.fences>60&&good.words<=rides.length/3,'whoever rides him is left alone')
 assert(before.words>=3&&before.ahead>2,'the words come more than two seconds before a stop')
 assert(after.fences>2*before.fences,'and a leg then takes him on')
 console.log('A dying canter is said in time.')

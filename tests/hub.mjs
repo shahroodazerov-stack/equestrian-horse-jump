@@ -14,7 +14,7 @@ const click=async k=>page.locator('[data-act="'+k+'"]').first().click({force:tru
 const capture=name=>page.screenshot({path:out+'/'+name+'.png'})
 try{
  await page.goto(base)
- await page.waitForSelector('.home')
+ await page.waitForSelector('body:not(.coming) .home')
  if(await page.locator('a.kit').count()){
   const opened=page.waitForEvent('popup')
   await page.locator('a.kit').click({force:true})
@@ -183,7 +183,7 @@ try{
  await page.locator('#file').setInputFiles(await file.path())
  await page.waitForSelector('[data-act="commit"]');await click('commit')
  await page.waitForTimeout(500)
- await page.reload();await page.waitForSelector('.home');await click('archive')
+ await page.reload();await page.waitForSelector('body:not(.coming) .home');await click('archive')
  await page.waitForSelector('[data-act="watch0"]')
  assert.match(await page.locator('main').innerText(),/Retired/)
  console.log('Retired attempt exported, reimported, reloaded from storage')

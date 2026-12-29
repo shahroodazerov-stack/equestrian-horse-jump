@@ -1,6 +1,7 @@
 // Whoever works at the rail of a ring that is built as it really is: the crew inside it, the long lenses, those who have
 // stopped for a word and the people of the story behind it. The place is built as the game builds it, and none of them
 // stands in a wall, a hedge, a bench or a flag pole. Numbers of the stops as arguments look at those only.
+// To build a place takes ten seconds. So every second one is in crowd-rail-odd.test.ts, for the limit of four minutes.
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {backlot} from '../rig-canvas'
@@ -12,10 +13,10 @@ import {roomed} from '../../web/people/rail-room'
 import {loadSkies} from '../../web/sky-atlas'
 await Promise.all([backlot(),loadSkies()])
 const {venue}=await import('../../web/venue')
-const {min,max,hypot,ceil}=Math,only=process.argv.slice(2).map(Number),body=.2,from=.35,to=1.7
+const {min,max,hypot,ceil}=Math,only=process.argv.slice(2).map(Number),half=(globalThis as {half?:number}).half??0,body=.2,from=.35,to=1.7
 let rings=0,seen=0
 for(const [site,s] of stops.entries()){
- const f=floorAt(site);if(!s.real||!f.outline&&!roomed(site)||only.length&&!only.includes(site))continue
+ const f=floorAt(site);if(!s.real||!f.outline&&!roomed(site)||(only.length?!only.includes(site):site%2!==half))continue
  const c=visit(coursesAt(site)[0],site,0,s.sand),sc=new T.Scene();venue(sc,c,false,true);sc.updateMatrixWorld(true)
  const things=(sc.userData.ringThings as {things?:{x:number,z:number,r:number}[]}|undefined)?.things??[];present({hanneke:'rest',philippa:'rest'})
  const stars=starsAt(c,things),who=[...crewPosts(site,stars,f,c).flatMap(p=>[{what:'one of the crew',x:p.x,z:p.z},{what:'one of the crew',x:p.x,z:p.z+p.step}]),...pressPlaces(site,f).map(p=>({what:'a photographer',...p})),...passing(c).map(p=>({what:'somebody with a cup',x:p.x,z:p.z})),...stars.map(p=>({what:'somebody of the story',...p}))]

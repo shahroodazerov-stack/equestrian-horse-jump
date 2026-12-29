@@ -147,12 +147,12 @@ export function slip(t:number,a:number,limb:number,side:number):Part{
  }
 }
 // The core lowers the forehand and lifts the quarters for half a second. twist is the
-// side to which the quarters go.
-export function buck(t:number,a:number,twist:number):Part{
- const hump=bell(t,.15,.05,.22),kick=bell(t-.17,.12,.05,.26),low=bell(t,.16,.17,.34),out=a*smooth((a-.2)/.45),off=(late:number)=>out*bell(t-.14-late,.15,.03,.27),after=bell(t-.55,.18,.05,.45)
+// side to which the quarters go. high: from riding 37 on the croup goes well above the withers and the hind legs are stretched, also in an ordinary one.
+export function buck(t:number,a:number,twist:number,high=false):Part{
+ const hump=bell(t,.15,.05,.22),kick=bell(t-.17,.12,.05,.26),low=bell(t,.16,.17,.34),out=high?smooth((a-.08)/.45):a*smooth((a-.2)/.45),off=(late:number)=>out*bell(t-.14-late,high?.19:.15,.03,high?.30:.27),after=bell(t-.55,.18,.05,.45)
  return {
   neck:a*(-.74*low+.14*after),head:a*(-.32*low+.10*kick),bend:-twist*.09*a*low,
-  chest:-.085*a*low,arch:.042*a*hump,tuck:a*(.20*hump-.19*kick),pitch:-(.055*a+.045*out)*kick,up:.012*a*hump+.018*out*kick,
+  chest:-.085*a*low,arch:.042*a*hump,tuck:a*(.20*hump-.19*kick),pitch:-(.055*a+(high?.290:.045)*out)*kick,up:.012*a*hump+(high?.100:.018)*out*kick,
   roll:twist*.17*a*kick,yaw:twist*.12*a*kick,swing:twist*.05*a*kick,
   ears:both(-a*bell(t,.10,.38,.35)),flag:a*bell(t-.08,.16,.18,.45),swish:twist*.8*a*bell(t-.15,.10,.05,.20)-twist*.5*a*bell(t-.40,.14,.02,.25),
   // A small one stays in his back. In a real one both hind feet leave the ground and are thrown out, never quite together.
@@ -216,7 +216,7 @@ export function bounded(m:Mood){
  for(const k of ['jaw','nostril','white','heave','puff','clamp','flag'] as const)m[k]=clip(m[k])
  return m
 }
-export type Told=Detail&{type:number,tick:number,index?:number,value?:number,limb?:number,approach?:number[]}
+export type Told=Detail&{type:number,tick:number,index?:number,value?:number,limb?:number,approach?:number[],u?:number,v?:number}
 const lasts:Record<number,number>={[H.Spook]:1.4,[H.Stumble]:1.8,[H.Slip]:.9,[H.Buck]:1.3,[H.Refusal]:1.7,[H.Rattle]:.6,[H.Rail]:.6,[H.RunOut]:1.9}
 // From the events of a ride and the tick. s is its state, of which only rides from
 // revision 22 on tell of a look, of strength and of heat.
@@ -234,7 +234,7 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
   if(e.type===H.Spook)add(m,spook(t,v,side||1))
   else if(e.type===H.Stumble)add(m,stumble(t,v,limb))
   else if(e.type===H.Slip)add(m,slip(t,v,limb,side))
-  else if(e.type===H.Buck)add(m,buck(t,v,e.tick%2?1:-1))
+  else if(e.type===H.Buck)add(m,buck(t,v,e.tick%2?1:-1,revision>=37))
   else if(e.type===H.Refusal&&!side)add(m,stop(t,now?1:.8,revision>=strides&&e.approach?halt(t,e.approach[0],e.approach[2]??9):undefined))
   else if(e.type===H.RunOut){
    // Past it, or caught: a refusal follows, and he comes back.
@@ -290,7 +290,10 @@ export type Afoot=(frame:import('../people/ride-fall').Frame,clock:number)=>{bod
 // how much he wants to see it, 0 to 1.
 export type Row={thrill:number,rung:number,to?:number,keen?:number}
 // learns is 1 while the player has not found the beat of the leg yet, and loud what of it the last leg was answered with (aids.ts).
-export type Way={learns?:number,loud?:number,back:Back,form:Readonly<Form>,lately?:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,opens?:number,touched?:number,early?:number,runs?:number,braked?:number,stood?:number,square?:Feet,went?:number,rose?:{tick:number,had:number},gasp?:number,told?:Rode,row?:Row,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
+ // crossed: the fence that he has just landed behind.
+// body: how much of his bones comes from his own weight (falls.ts), 0 as drawn to 1 all of it.
+// fell: his horse, as long as it is going down under him.
+export type Way={crossed?:number,felt?:import('../feel').Weight,surge?:number,push?:number,fell?:import('../people/ride-fall-horse').Mount,crash?:import('../ride/crash').Crash,falling?:import('./falls').Falling,footed?:import('../ride/footing').Footed,landed?:import('../ride/footing').Footed,body?:number,learns?:number,loud?:number,back:Back,form:Readonly<Form>,lately?:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,opens?:number,touched?:number,early?:number,runs?:number,braked?:number,stood?:number,square?:Feet,went?:number,rose?:{tick:number,had:number},gasp?:number,told?:Rode,row?:Row,fallen?:{at:import('three').Vector3,since:number,now?:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
 // How hard the horse on the picture is blowing out just now, for the ear (Impacts.blows).
 export const puffOf=(actor?:{root:import('three').Object3D}):number=>(actor?.root.userData.way as Way|undefined)?.mood.puff??0
 // And how hard his flanks go, from 0 as ever to 1.

@@ -33,6 +33,8 @@ struct Hanging {
     f32 y = 0, yaw = 0;       // his height there and his heading
     f32 swing = 0;            // how hard he throws the tail himself, and to which side: -1 to 1
     Round round[rounds] = {}; // croup, thighs and hocks
+    Vec3 ground;              // which way the ground looks, if the hair can get there, and where: dot(ground, place) is low
+    f32 low = 0;
   };
   struct Hair {
     V3x4 p[blocks][points], v[blocks][points];
@@ -62,6 +64,8 @@ struct Hanging {
     f32 fence;
     f32 rise[steps + 1];  // how much higher the dock was that many steps of the way ago
     Vec2 wind[steps + 1]; // the air over the course, now and that many steps ago
+    Vec3 ground;          // as in TailNow::floor, nought for none
+    f32 low;
   };
   // The standing horse: which places of the flesh the hair may not go into. The first four are carried by the joints
   // of the legs, the last one by the pelvis.
