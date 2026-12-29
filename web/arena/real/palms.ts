@@ -16,7 +16,7 @@ import type {Stage} from './stage'
 
 const {PI,sin,cos,min,max,hypot,round,abs,sqrt,floor}=Math
 type V=[number,number,number]
-export type PalmKind='royal'|'date'|'groomed'|'canary'|'sabal'|'coconut'|'washington'|'fishtail'|'pruned'
+export type PalmKind='royal'|'date'|'groomed'|'canary'|'sabal'|'coconut'|'washington'|'clipped'|'fishtail'|'pruned'
 export type Palm={kind:PalmKind|'norfolk',x:number,z:number,h:number,y?:number,size?:number,lean?:readonly [number,number],seed?:number,dark?:number,tint?:readonly [number,number,number],/** the least share of its leaflets, for one that stands far off against the sky */fine?:number}
 type Kind={
  stem:readonly [number,number][],stemHue:readonly [number,number],scales?:number,ringed?:number
@@ -40,7 +40,9 @@ const kinds:Record<PalmKind,Kind>={
  coconut:{stem:[[.27,0],[.19,.05],[.155,.4],[.14,.85],[.16,1]],stemHue:[0x9b9385,0x766d60],ringed:.10,n:[27,33],long:4.9,bare:.17,up:[80,-48],bend:[.70,1.45],pairs:60,leaf:1.02,wide:.052,ahead:46,vee:-30,loose:13,sag:.52,hue:[0x50732b,0x6f8d3b],old:0xa39a4a,dead:.05,rib:0xb7a94f,fruit:[0x8a8b45,9]},
  sabal:{stem:[[.25,0],[.20,.04],[.19,.5],[.20,.94],[.24,1]],stemHue:[0x8f887b,0x6a6357],ringed:.2,n:[26,34],long:1.55,bare:1,up:[82,-62],bend:[.25,.75],pairs:0,leaf:1.15,wide:.062,ahead:0,vee:0,loose:0,sag:.30,hue:[0x547538,0x6f8d4c],old:0x9b8f58,dead:.10,rib:0x8ea35c,fan:[34,2.55,.42]},
  fishtail:{stem:[[.21,0],[.165,.05],[.14,.5],[.125,.9],[.08,1]],stemHue:[0x8a8878,0x66655a],ringed:.24,n:[19,25],long:4.1,bare:.16,up:[74,-30],bend:[.85,1.55],pairs:8,leaf:.34,wide:.19,ahead:58,vee:-18,loose:30,sag:.9,hue:[0x33461f,0x4f632f],old:0x746c36,dead:.10,rib:0x55642f,twice:[9,1.35,.42]},
- washington:{stem:[[.46,0],[.30,.05],[.24,.4],[.19,.92],[.22,1]],stemHue:[0x8c7c68,0x6d5e4d],ringed:.12,n:[36,44],long:1.45,bare:1,up:[84,-40],bend:[.10,.42],pairs:0,leaf:.98,wide:.058,ahead:0,vee:0,loose:0,sag:.22,hue:[0x44602f,0x5f7d40],old:0x8d7f55,dead:.11,rib:0xa39a5a,fan:[42,3.15,.24],hang:1.5},
+ washington:{stem:[[.46,0],[.30,.05],[.24,.4],[.19,.92],[.22,1]],stemHue:[0x8c7c68,0x6d5e4d],ringed:.12,n:[30,38],long:1.35,bare:1,up:[84,-40],bend:[.10,.42],pairs:0,leaf:.98,wide:.058,ahead:0,vee:0,loose:0,sag:.22,hue:[0x44602f,0x5f7d40],old:0x8d7f55,dead:.13,rib:0xa39a5a,fan:[36,3.3,.10]},
+ // The same palm at a beach club, where somebody climbs up every spring: a small open head, no dead fan under it, fingers that hang free (0111).
+ clipped:{stem:[[.40,0],[.24,.05],[.20,.4],[.17,.92],[.21,1]],stemHue:[0x6f6252,0x52473a],ringed:.12,n:[21,27],long:1.12,bare:1,up:[86,-24],bend:[.08,.34],pairs:0,leaf:.86,wide:.050,ahead:0,vee:0,loose:0,sag:.20,hue:[0x4c6331,0x77893f],old:0x8d7f55,dead:.03,rib:0xa39a5a,fan:[38,3.0,.22],hang:.55},
 }
 const rand=(seed:number)=>{let a=seed|0||1;return ()=>{a=Math.imul(a^a>>>15,1|a);a=a+Math.imul(a^a>>>7,61|a)^a;return ((a^a>>>14)>>>0)/4294967296}}
 const add=(a:V,b:V,k=1):V=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],cross=(a:V,b:V):V=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=(a:V):V=>{const l=hypot(...a)||1;return [a[0]/l,a[1]/l,a[2]/l]}

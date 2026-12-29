@@ -141,7 +141,7 @@ function screen(k:Work,s:Stage){
  // Where the first three stand: a box for each, signal red, with its number in white.
  for(const [u,v,t] of [[-1.75,.34,'2'],[0,.52,'1'],[1.75,.24,'3']] as const){f.box(paint('steel',0xc9282b),u-.86,u+.86,1.44,1.44+v,.10,.82,'b');k.print.quad(f.at(u-.42,1.46,.826),f.at(u+.42,1.46,.826),f.at(u+.42,1.42+v,.826),f.at(u-.42,1.42+v,.826),k.print.face('step '+t,160,96,(c,w,q)=>{c.fillStyle='#d02a2c';c.fillRect(0,0,w,q);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='700 78px "Barlow Condensed",sans-serif';c.fillText(t,w/2,q*.55)}))}
  // Under the picture the wall one is photographed in front of: small marks in rows.
- const h=houseOf(s.site),face=k.print.face('wall of marks',1024,560,(c,w,q)=>{c.fillStyle='#cb3a2b';c.fillRect(0,0,w,q);const g_=c.createLinearGradient(0,0,w,q);g_.addColorStop(0,'rgba(120,16,14,.30)');g_.addColorStop(.45,'rgba(244,84,52,.24)');g_.addColorStop(1,'rgba(110,14,12,.28)');c.fillStyle=g_;c.fillRect(0,0,w,q)
+ const h=houseOf(s.site),face=k.print.face('wall of marks',1024,560,(c,w,q)=>{c.fillStyle=s.evening?'#cb3a2b':'#c3294f';c.fillRect(0,0,w,q);const g_=c.createLinearGradient(0,0,w,q);g_.addColorStop(0,'rgba(120,16,14,.30)');g_.addColorStop(.45,'rgba(244,84,52,.24)');g_.addColorStop(1,'rgba(110,14,12,.28)');c.fillStyle=g_;c.fillRect(0,0,w,q)
   // Seven lengths of print, laced to a frame: the seams, and a pull at every eye along the edge.
   for(let i=1;i<7;i++){c.fillStyle='rgba(60,0,20,.20)';c.fillRect(w*i/7-1,0,2,q);c.fillStyle='rgba(255,190,200,.10)';c.fillRect(w*i/7+1,0,2,q)}
   for(const e of [.085,.915]){const x=w*e-44,y=q*.045;c.fillStyle='#1b2f86';c.fillRect(x,y,30,56);c.fillStyle='#f4f2ee';c.fillRect(x+30,y,30,56);c.fillStyle='#d3202f';c.fillRect(x+60,y,30,56)}
@@ -149,7 +149,7 @@ function screen(k:Work,s:Stage){
   const list=['PELISSERO','Figuières','MINOUCHE','Audiffret','CSI5*'];for(let j=0;j<5;j++)for(let i=0;i<7;i++){const t=list[(i*2+j*3)%5];c.globalAlpha=.86;c.font=(t===t.toUpperCase()?'600 24px "Barlow Condensed",sans-serif':'italic 400 26px "EB Garamond",serif');c.fillText(t,w*(i+.5+(j%2?.0:.0))/7,q*(.30+.14*j))}c.globalAlpha=1;void h})
  k.print.quad(f.at(-W+.58,1.45,.06),f.at(W-.58,1.45,.06),f.at(W-.58,4.70,.06),f.at(-W+.58,4.70,.06),face)
  // Loudspeakers and a mast for the wind on its top.
- for(const e of [-1,1])f.box(D,e*2.9-.25,e*2.9+.25,H+.1,H+.75,-1.2,-.6,'b');b.pipe(steel(),[f.at(.6,H,-2),f.at(.6,H+1.5,-2)],.025,5);b.turn(D,...([f.at(.6,0,-2)[0],f.at(.6,0,-2)[2]] as [number,number]),[[0,H+1.4],[.12,H+1.45],[.12,H+1.62],[0,H+1.68]],low?6:9)
+ for(const e of [-1,1])f.box(paint('canvas',0x141518),e*2.9-.25,e*2.9+.25,H+.1,H+.75,-1.2,-.6,'b');b.pipe(steel(),[f.at(.6,H,-2),f.at(.6,H+1.5,-2)],.025,5);b.turn(D,...([f.at(.6,0,-2)[0],f.at(.6,0,-2)[2]] as [number,number]),[[0,H+1.4],[.12,H+1.45],[.12,H+1.62],[0,H+1.68]],low?6:9)
  return {x:tower.x,y:6.80,z:tower.front+.10,yaw:0,w:7.3,h:4.10}
 }
 function pergola(k:Work,f:Face,u0:number,u1:number,d:number,v:number,seed:number,green:Green){
@@ -257,7 +257,7 @@ export const bound=(low:boolean):Course[]=>([
 // between them low date palms whose oldest leaves have dried in the salt wind. x, z, height of the stem, size.
 const fans:readonly (readonly [number,number,number,number])[]=[[-20.85,-145,10.7,.74],[-18.5,-147,6.8,.72],[-3.75,-146,8.2,.80],[-.85,-143,6.7,1.12],[8.4,-145,8.6,.90],[-44.5,-143,8.6,.8],[-49,-152,6.4,.9],[30.6,-152,9.4,.78],[47,-158,6.1,.95],[-61,-146,10.2,.76],[58,-171,8.4,.85]]
 const feathers:readonly (readonly [number,number,number,number])[]=[[-23.4,-143,4.7,1.12],[-21.9,-141,4.1,.86],[-12.1,-142,2.9,.84],[-9.6,-142.5,1.9,.70],[2.8,-145,5.0,1.10],[4.15,-143.4,5.2,1.18],[17.2,-145,4.6,.98],[21.8,-147,3.4,.90],[36.4,-151,4.6,.95],[-37,-141,4.2,1.0],[49.5,-146,3.8,.9]]
-const beach=():Palm[]=>[...fans.map(([x,z,h,size],i):Palm=>({kind:'washington',x,z,h,size,seed:i*7+3,lean:[.10*(lot([i,3,28])-.45),.06*(lot([i,4,28])-.5)],tint:[.46,.50,.44],fine:.85})),...feathers.map(([x,z,h,size],i):Palm=>({kind:'date',x,z,h,size,seed:i*5+11,lean:[.2*(lot([i,5,28])-.5),.1],tint:i%3?[.74,.68,.54]:[1.05,.84,.60],fine:.5}))]
+const beach=():Palm[]=>[...fans.map(([x,z,h,size],i):Palm=>({kind:'clipped',x,z,h,size,seed:i*7+3,lean:[.10*(lot([i,3,28])-.45),.06*(lot([i,4,28])-.5)],tint:[.60,.60,.46],fine:.85})),...feathers.map(([x,z,h,size],i):Palm=>({kind:'date',x,z,h:h*1.06,size:size*.80,seed:i*5+11,lean:[.2*(lot([i,5,28])-.5),.1],tint:i%3?[.86,.78,.58]:[1.08,.88,.62],fine:.8}))]
 // Who works here: a tripod and a large camera among the public on the white walk, the crane at the corner by the sea, photographers in
 // the two corners no track comes near, and the crew on their white chairs behind the last boards.
 // Box that was grown up a stick in a screw, as tall as a man, in a pot of clay: one on each side of the clock (0111).
