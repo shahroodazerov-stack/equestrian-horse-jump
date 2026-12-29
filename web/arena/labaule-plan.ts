@@ -64,7 +64,7 @@ export function trees(){
  put(69,-71,11.5,'pine1',.62)
  return list
 }
-export const paddock=[-25,80,42,149] as const
+export const paddock=[-26.9,80,42,149] as const
 export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
  const n=low?120:220,L=rail.length,base=Array.from({length:n},(_,k)=>L*k/n),[x0,z0,x1,z1]=box,r=rand(1927)
  const lines:Spot[][]=[-.35,1,2.5,5,8,12].map(d=>base.map((s):Spot=>{const [x,z]=rail.at(s,d);return [max(x0,min(x1,x)),max(z0,min(z1,z))]})),last=lines[lines.length-1]

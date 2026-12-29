@@ -106,6 +106,8 @@ export function trees(){
  for(let i=0;i<dark.length;i+=4)put('cypress',i%8?'cypress4':'cypress6',dark[i],dark[i+1],dark[i+2],dark[i+3],.72)
  for(let i=0;i<avenue.length;i+=3){put('olive',['maple1+','oak2+','maple2+'][(i/3)%3],avenue[i],avenue[i+1],avenue[i+2]*(.92+.34*r()),5+3.4*r(),.62+.46*r());list.at(-1)!.dye=[1.75,1.86,1.08]}
  for(let i=0;i<deep.length;i+=4){const pine=deep[i+3]>21;put(pine?'pine':'olive',pine?P[(i>>2)%4]:O[(i>>2)%3],deep[i],deep[i+1],deep[i+3],2*deep[i+2],pine?.50+.22*r():.36+.22*r())}
+ // The riders come to the gate on a straight way, and no crown hangs into it: two trees of the road stand beside it instead.
+ for(const p of list){const [x,z]=[p.x+3,p.z];if(z>62&&z<98&&Math.abs(x)<5&&p.h>3)p.x=x<-.2?-12.6:p.z<90?3.6:4.8}
  return list
 }
 // ---------------------------------------------------------------- ground

@@ -129,8 +129,13 @@ const mossy=(name:string)=>/^(giant(?!4b)|palm3)/.test(name)?.85:/^(cherry|spruc
 const foot=`
  if(own_.y<5.){
   float a_=sin(own_.x*3.1+1.7*sin(own_.z*2.3+own_.y))+sin(own_.z*3.7-own_.y*1.9+1.3*sin(own_.x*2.9)),c_=sin(own_.x*11.+own_.y*7.)*sin(own_.z*13.-own_.y*5.),deep=1.-smoothstep(.10,.42,sqrt(dot(b_,vec3(.3,.6,.1))));
-  float climb=1.-smoothstep(.15,3.4+1.1*a_,own_.y),m_=moss*smoothstep(.30,.78,climb*(.62+.17*a_+.12*c_)+.18*deep*climb);
-  diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.020,.034,.008),vec3(.062,.088,.018),clamp(.5+.28*a_+.24*c_-.3*deep,0.,1.)),m_*.88);
+  // Only in the wettest woods is it a thick green coat. Elsewhere it is a grey green film on the side that the sun does not reach, thin on
+  // the ridges of the bark, and the bark shows through it. Bright moss grows no higher than the roots (Rotterdam 1966).
+  float lush=smoothstep(.62,.84,moss),e_=sin(own_.x*23.+3.*sin(own_.y*5.3+own_.z*7.))*sin(own_.y*8.3+2.6*sin(own_.z*11.+own_.x*6.)),wet_=mix(smoothstep(-.55,.75,own_.z/(length(own_.xz)+.02)+.35*a_),1.,lush);
+  float climb=1.-smoothstep(.15,mix(2.5,3.4,lush)+1.1*a_,own_.y),m_=moss*smoothstep(.30,mix(1.05,.78,lush),climb*(.62+.17*a_+.12*c_+.08*e_)+mix(.34,.18,lush)*deep*climb)*mix(wet_,1.,lush),bark0_=dot(diffuseColor.rgb,vec3(.3,.6,.1));
+  vec3 coat_=mix(vec3(.020,.034,.008),vec3(.062,.088,.018),clamp(.5+.28*a_+.24*c_-.3*deep,0.,1.)),film_=bark0_*mix(vec3(.98,1.14,.72),vec3(1.22,1.42,.80),clamp(.5+.25*a_+.2*e_,0.,1.));
+  diffuseColor.rgb=mix(diffuseColor.rgb,mix(film_,coat_,lush),m_*mix(1.2,.88,lush));
+  diffuseColor.rgb=mix(diffuseColor.rgb,bark0_*vec3(1.05,1.62,.42),(1.-lush)*moss*(1.-smoothstep(.02,.26+.10*a_+.05*e_,own_.y))*smoothstep(-.1,.5,a_*.6+c_*.5));
   float mud=1.-smoothstep(.02,.34+.09*a_+.05*c_,own_.y);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.45+vec3(.022,.014,.007),mud*.80);
  }`
 // Where one bark gives way to another it comes off in pieces, and no height is the border. A sycamore drops plates as
@@ -183,9 +188,9 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
     vec2 e=vec2(max(1./512.,length(abs(GX_)+abs(GY_))*.35),0.),slope=vec2(H_(e.xy)-H_(-e.xy),H_(e.yx)-H_(-e.yx))/(2.*e.x);
     vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);vec2 u1=GX_,u2=GY_;
     float det=dot(px,r1);vec3 g=sign(det)*(dot(slope,u1)*r1+dot(slope,u2)*r2);normal=normalize(abs(det)*normal-g*${thick?'(layer_==1?.42:.045)':'.045'}*(1.-smoothstep(16.,40.,length(vViewPosition))));}vec3 nonPerturbedNormal=normal;`)
-   .replace('#include <aomap_fragment>',shade.replace(filtered('g1.y'),name.startsWith('birch')?'vec3(1.08,1.03,.90)':filtered('g1.y*.35')).replace('*=canopy.y','*=bole*canopy.y')+(thick?'if(layer_==1){reflectedLight.indirectDiffuse*=vec3(1.26,1.50,2.10);'+shadeOfOld+'}':''))
+   .replace('#include <aomap_fragment>',shade.replace(filtered('g1.y'),name.startsWith('birch')?'vec3(1.08,1.03,.90)':'mix(vec3(1.16,1.06,.76),vec3(1.),smoothstep(.10,.85,g1.y*.35))').replace('*=canopy.y','*=bole*canopy.y')+(thick?'if(layer_==1){reflectedLight.indirectDiffuse*=vec3(1.26,1.50,2.10);'+shadeOfOld+'}':''))
  }
- mat.customProgramCacheKey=()=>'near wood19 '+name.startsWith('roman')+slender(name)+name.startsWith('birch')+m.tints.length+thick+(shed?name[0]+over:'');return mat
+ mat.customProgramCacheKey=()=>'near wood21 '+name.startsWith('roman')+slender(name)+name.startsWith('birch')+m.tints.length+thick+(shed?name[0]+over:'');return mat
 }
 // Light goes through a crown of needles many times over. On photographs of stone pines the lit top is four times as light as the green
 // in the shade under it, and only what lies deep inside is dark. `keep` is the share of bark, which lets nothing through.
