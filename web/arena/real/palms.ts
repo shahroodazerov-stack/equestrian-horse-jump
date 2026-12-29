@@ -71,7 +71,8 @@ const lichen=(r:()=>number,sides:number)=>{const grid=Array.from({length:97},()=
 function grow(g:Green,o:Palm,fine:number){
  if(o.kind==='norfolk')return pine(g,o,fine)
  const q=kinds[o.kind],r=rand(round(o.x*31+o.z*57)+(o.seed??0)*7+11),size=(o.size??1)*(.93+.14*r()),y0=o.y??0,H=o.h,lx=o.lean?.[0]??(r()-.5)*.05*H,lz=o.lean?.[1]??(r()-.5)*.05*H
- const spine=(t:number):V=>[o.x+lx*t*t,y0+H*t,o.z+lz*t*t],hue=new T.Color(q.hue[0]).lerp(new T.Color(q.hue[1]),r()).multiplyScalar(1-(o.dark??0)).multiply(new T.Color(...(o.tint??[1,1,1]))),stem=new T.Color(q.stemHue[0]).lerp(new T.Color(q.stemHue[1]),r()*.7).multiplyScalar(1-.7*(o.dark??0)),c=new T.Color(),wideK=(fine>=1?1:fine**-.72)*(o.fine&&!q.fan?1.75:1)
+ const spine=(t:number):V=>[o.x+lx*t*t,y0+H*t,o.z+lz*t*t],hue=new T.Color(q.hue[0]).lerp(new T.Color(q.hue[1]),r()).multiplyScalar(1-(o.dark??0)).multiply(new T.Color(...(o.tint??[1,1,1]))),stem=new T.Color(q.stemHue[0]).lerp(new T.Color(q.stemHue[1]),r()*.7).multiplyScalar(1-.7*(o.dark??0)),c=new T.Color(),airy=!q.fan&&!q.twice&&q.n[1]<35,wideK=(fine>=1?1:fine**(airy?-1.08:-.72))*(o.fine&&!q.fan&&!airy?1.75:1)
+ // A crown of few fronds is closed only because every leaflet is there: with a third of them each is three times as wide.
  // Against the sky a stem is what its own shade makes of it, a dark stroke.
  if(o.fine)stem.multiplyScalar(.52)
  // ---- the stem
@@ -114,7 +115,7 @@ function grow(g:Green,o:Palm,fine:number){
   const m=max(5,round(q.pairs*fine*(age<.06?.6:1)))
   for(let j=0;j<m;j++)for(const s of [-1,1]){
    const t=q.bare+(1-q.bare)*(j+.2+.6*r())/m,{p,w}=on(t),e=(t-q.bare)/(1-q.bare),ro=roll*t,up=unit(cross(w,side0)),S=unit(add([side0[0]*cos(ro),side0[1]*cos(ro),side0[2]*cos(ro)],up,sin(ro))),U=unit(cross(w,S))
-   const shape=min(1,.42+2.6*e)*(e>.45?1-.72*((e-.45)/.55)**1.6:1),a=(q.ahead+22*e**2)*PI/180,v=(q.vee+(r()-.5)*2*q.loose)*PI/180,closed=age<.06?.35:1,way=unit(add(add([w[0]*cos(a),w[1]*cos(a),w[2]*cos(a)],S,s*sin(a)*cos(v)*closed),U,sin(a)*sin(v)))
+   const shape=min(1,.42+2.6*e)*(e>.45?1-.72*((e-.45)/.55)**1.6:1),a=(q.ahead+22*e**2)*PI/180,v=(q.vee+(r()-.5)*2*q.loose*(airy&&fine<.7?.6:1))*PI/180,closed=age<.06?.35:1,way=unit(add(add([w[0]*cos(a),w[1]*cos(a),w[2]*cos(a)],S,s*sin(a)*cos(v)*closed),U,sin(a)*sin(v)))
    leaf(p,way,unit(add(w,way,-(w[0]*way[0]+w[1]*way[1]+w[2]*way[2]))),q.leaf*size*shape*(.88+.24*r())*(last?.8:1),q.wide*size*(.75+.35*shape),t)
   }
  }
