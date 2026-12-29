@@ -83,7 +83,7 @@ export const spots:Record<string,Spot>={
  // Ten in the morning in June, beside the water. The sun comes from the left over the harbour and makes the hulls
  // almost too white, and the face of the Rock stands in clean blue shade. His shadow is longer than he is high.
  // Thin cloud drawn out by the wind (0194), pale over the mountain: fat cumulus stood there that looked like thick paint.
- monaco:{plate:67,turn:0,sun:[-42,55],sand:[.50,.505,.535],rig:day(5.2,[1.05,1,.93],1.5,1.45,.00036,{relief:1,glare:1.2,clear:.5,polar:.4,aureole:.3,even:.8,round:1.1,milk:-.25}),clouds:false,mood:{most:.90,nook:.50,blue:194,film:[.50,.85,.036,.87],sky:1.04,contrast:1.06,fill:.70,open:1.14}},
+ monaco:{plate:67,turn:0,sun:[-42,55],sand:[.50,.505,.535],rig:day(5.2,[1.05,1,.93],1.5,1.45,.00036,{relief:1,glare:1.2,clear:.5,polar:.4,aureole:.3,even:.8,round:1.1,milk:-.25,wooded:.8}),clouds:false,mood:{most:.90,nook:.50,blue:194,film:[.50,.85,.036,.87],sky:1.04,contrast:1.06,fill:.70,open:1.14}},
  // A February night. The lamps and what they do to the sand are in web/arena/shaqab.ts: here is only the sky over the hole
  // in the roof, navy with a little of the light of the town in it. The lens stands as fixed as in a hall.
  // Beside white poles its sand is two steps darker: 199, 188 and 172 of 255 on 0546, 0588 and 0245.
@@ -193,12 +193,12 @@ export const evenings:Record<string,Spot>={
  cascais:{plate:25,sun:[116,13],rig:s(5.0,[1.26,1,.62],.90,1.60,.0003,{even:.5}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:190,canopy:[1.3,.50,1.5,.003],sap:[1.08,1,2.0]}},
  // Half past seven at the start of July. The sun stands over the Tete de Chien, behind him on the right: the sand is cream and gold between long
  // shadows, the fronts along the harbour have it full, and the lamps on the masts are already on (photograph 0058, half an hour later).
- monaco:{plate:15,turn:0,sun:[113,15],sand:[.61,.585,.555],rig:s(5.1,[1.21,1,.70],1.55,1.58,.0006,{even:.5,pale:.55,glare:1.2}),clouds:false,row:'late',lamps:true,mood:{open:1.18,sky:1.40,fill:1.0,toe:1.2,cool:.05,blue:205,film:[.50,.85,.036,.87],canopy:[1.3,.6,1.5,.003],sap:[1.06,1,1.5],contrast:1.05}},
+ monaco:{plate:15,turn:0,sun:[113,15],sand:[.61,.585,.555],rig:s(5.1,[1.21,1,.70],1.55,1.58,.0006,{even:.5,pale:.55,glare:1.2,wooded:.8}),clouds:false,row:'late',lamps:true,mood:{open:1.18,sky:1.40,fill:1.0,toe:1.2,cool:.05,blue:205,film:[.50,.85,.036,.87],canopy:[1.3,.6,1.5,.003],sap:[1.06,1,1.5],contrast:1.05}},
  // Half past seven at the end of May. The sun goes down behind the road, in the back of whoever rides in, and the shells and the
  // white peaks towards the sea have it full.
  // In fact it stands 25 degrees farther round, straight behind, where every fence would be flat.
  // The sky is still bright and blue, so the long shadows on the pale sand are blue grey and not black.
- ramatuelle:{plate:52,turn:0,sun:[-150,14],sand:[.88,.90,.95],rig:s(5.4,[1.21,1,.68],1.55,1.62,.0002,{even:.7,milk:-.5,glare:1.2}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:208,canopy:[1.3,.50,1.5,.003],sap:[1.03,1,1.1]}},
+ ramatuelle:{plate:52,turn:0,sun:[-150,14],sand:[.97,.985,1.03],rig:s(5.4,[1.21,1,.68],1.55,1.62,.0002,{even:.7,milk:-.5,glare:1.2}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:290,canopy:[1.3,.50,1.5,.003],sap:[1.03,1,1.1]}},
  // Behind the gate over the water, as at half past five in September: the towers of the city have it on the side they turn to
  // the island, and on the other the windows are lit. The camera is set for the horse, not for the city.
  newyork:{plate:52,turn:0,sun:[-150,18],rig:s(5.7,[1.19,1,.73],1.12,1.42,.0003),clouds:false,row:'late',lamps:true,sand:[1.06,.98,.97],mood:{open:1.22,fill:.56,blue:285,bed:[1.25,1.1,1.15],canopy:[1.6,1.1,1.6,.010],sap:[.74,.66,.64]}},

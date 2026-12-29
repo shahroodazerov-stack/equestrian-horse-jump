@@ -130,13 +130,15 @@ export const dockside=(s:{vertexShader:string,fragmentShader:string,uniforms:Rec
  s.vertexShader='varying vec4 berth_;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   {float o_=${own};berth_=vec4(position,fract(sin(o_)*43758.5453));}`)
  s.fragmentShader='uniform float quay;varying vec4 berth_;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`if(quay>0.){
-   outgoingLight=mix(outgoingLight,dot(outgoingLight,vec3(.2126,.7152,.0722))*vec3(1.03,.96,1.22),.80*quay);
+   // The picture of the sky at that hour is all blue, and a fifth of it left in still made a blue boat.
+   outgoingLight=mix(outgoingLight,dot(outgoingLight,vec3(.30,.40,.17))*vec3(1.02,.98,1.13),.97*quay);
    vec3 n_=normalize(cross(dFdx(berth_.xyz),dFdy(berth_.xyz)));float side_=1.-abs(n_.y),low_=smoothstep(9.,1.,berth_.y);
    outgoingLight+=diffuseColor.rgb*vec3(.058,.050,.047)*quay*mix(.45,1.,side_)*mix(.5,1.,low_);
-   if(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))<.022&&berth_.y>.9){
+   float pane_=1.-smoothstep(.024,.040,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));
+   if(pane_>0.&&berth_.y>.9){
     float cabin_=floor(berth_.z/3.1+berth_.w*7.)+floor(berth_.y/2.2)*17.,r_=fract(sin(cabin_*12.9898+berth_.w*78.233)*43758.5453);
     float edge_=smoothstep(.02,.10,abs(fract(berth_.z/1.55+berth_.w)-.5));
-    outgoingLight+=step(r_,.10+.42*step(.62,berth_.w))*mix(vec3(.62,.36,.15),vec3(.50,.42,.32),fract(r_*37.))*quay*edge_*(.55+.45*fract(r_*91.));}
+    outgoingLight+=step(r_,.10+.42*step(.62,berth_.w))*mix(vec3(.62,.36,.15),vec3(.50,.42,.32),fract(r_*37.))*quay*pane_*edge_*(.55+.45*fract(r_*91.));}
   }
   #include <opaque_fragment>`)
 }
