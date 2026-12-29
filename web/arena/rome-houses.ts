@@ -1,6 +1,7 @@
 // The two houses that look into Piazza di Siena, at their real places and in their real size: the Casina
 // dell'Orologio with its bell turret among the pines on the north side, and the Casina di Raffaello above
 // the seats of the public. Measured on the survey and on photographs taken from all sides.
+import type {Material} from 'three'
 import {Body} from './body'
 import {Face,hip} from './joinery'
 import {arches} from './masonry'
@@ -8,8 +9,8 @@ import type {Work} from './parts'
 import {at,houses} from './rome-ground'
 import {paint} from './surfaces'
 
-const {atan2,hypot,PI,round,sin,cos}=Math
-const blocks=()=>paint('blocks',0xd39c5e),deep=()=>paint('render',0xb5733c),travertine=()=>paint('stone',0xd8ccb2),band=()=>paint('render',0xe3d3b0),shutter=()=>paint('timber',0xa9aca6),glass=()=>paint('glass',0x28343a),clay=()=>[paint('fibre',0xa58a77),paint('fibre',0xb39a86),paint('fibre',0x92796a)],iron=()=>paint('steel',0x33383a),cream=()=>paint('render',0xead6b2),rose=()=>paint('render',0xc77f6a),pale=()=>paint('render',0xebe1cb),green=()=>paint('timber',0x2d4a3b)
+const {abs,atan2,hypot,PI,round,sin,cos}=Math
+const blocks=()=>paint('blocks',0xd39c5e),deep=()=>paint('render',0xb5733c),travertine=()=>paint('stone',0xd8ccb2),band=()=>paint('render',0xe3d3b0),shutter=()=>paint('timber',0xa9aca6),glass=()=>paint('glass',0x28343a),clay=()=>[paint('fibre',0xa58a77),paint('fibre',0xb39a86),paint('fibre',0x92796a)],iron=()=>paint('steel',0x33383a),cream=()=>paint('render',0xe3cfa9),rose=()=>paint('render',0xc77f6a),pale=()=>paint('render',0xe6d9bd),green=()=>paint('timber',0x2d4a3b)
 // A front from its left to its right corner as somebody in the ring sees it, both as (s, t).
 const front=(b:Body,l:[number,number],r:[number,number],y:number)=>{const [a,c]=at(...l),[d,e]=at(...r),w=hypot(d-a,e-c);return {f:new Face(b,(a+d)/2,y,(c+e)/2,atan2(-(e-c)/w,(d-a)/w)),w:w/2}}
 // Two leaves folded back, or drawn.
@@ -75,6 +76,20 @@ export function clockHouse(k:Work,low:boolean){
  const c=f.turned(w-5.6,0,-wing-4,PI/2);c.box(O,-4,4,-1,3.8,-6,5.6);c.box(S,-4.2,4.2,3.8,4.0,-6.2,5.8)
  for(const u of [-w+.5,-2.2,w-.5])f.b.pipe(paint('zinc',0x8a5c42),[f.at(u,.4,.16),f.at(u,H-.3,.16)],.055,low?4:6)
 }
+// A window as one sees it across a ring: dark glass a hand deep between plastered jambs, a sash that is brown and not white, a sill with its own shade.
+// Everything lies at least five centimetres apart, or it flickers from the other side of the lawn.
+function framed(f:Face,m:Material,g:Material,u:number,v:number,w:number,h:number,low:boolean){
+ const e=.15,T=paint('timber',0x54432f);f.box(g,u-w/2+e,u+w/2-e,v+(v?e:.02),v+h-e,-.02,.05,'k')
+ f.box(m,u-w/2,u-w/2+e,v,v+h,0,.17,'k');f.box(m,u+w/2-e,u+w/2,v,v+h,0,.17,'k');f.box(m,u-w/2-.06,u+w/2+.06,v+h-e,v+h+.04,0,.21,'k');if(v)f.box(m,u-w/2-.08,u+w/2+.08,v-.02,v+e*.8,0,.25,'k')
+ if(!low){f.box(T,u-.035,u+.035,v+(v?e:.02),v+h-e,.05,.105,'k');for(const s of [-1,1])f.box(T,u+s*(w/2-e-.03)-.03,u+s*(w/2-e-.03)+.03,v+(v?e:.02),v+h-e,.05,.105,'k');for(const y of v?[.36,.68]:[.30,.72])f.box(T,u-w/2+e,u+w/2-e,v+h*y-.02,v+h*y+.02,.05,.10,'k')}
+}
+// What rain and two hundred winters do to plaster: grey tongues under every ledge, a dark foot, and places that were made good in another tone.
+function weathered(f:Face,l:number,ledge:number,foot:number,n:number,seed:number,low:boolean,open:readonly number[]=[],wide=0){
+ if(low)return;const shut=(u:number,w:number)=>open.every(o=>abs(o-u)>wide+w);let v=seed;const r=()=>(v=v*16807%2147483647)/2147483647,wet=paint('render',0xb9ab8c),dark=paint('render',0xa39678),good=[0xefe4cb,0xd9c49c].map(c=>paint('render',c))
+ for(let i=0;i<n;i++){const u=(r()*2-1)*(l-.3),h=.25+1.15*r()**3,W=.04+.11*r();if(shut(u,W)||h<.45)f.b.quad(wet,f.at(u-W,ledge,.075),f.at(u-W*.35,ledge-h*.8,.075),f.at(u+W*.2,ledge-h,.075),f.at(u+W,ledge,.075))}
+ for(let i=0;i<n*.6;i++){const u=(r()*2-1)*(l-.6),W=.5+1.1*r(),h=.12+.45*r()*r(),k=6;if(shut(u,W))for(let j=0;j<k;j++){const a=-1+2*j/k,c=-1+2*(j+1)/k,y=(t:number)=>foot+h*(1-t*t)*(.75+.25*sin(t*7+i));f.b.quad(dark,f.at(u+W*a,foot,.085),f.at(u+W*c,foot,.085),f.at(u+W*c,y(c),.085),f.at(u+W*a,y(a),.085))}}
+ for(let i=0;i<n*.35;i++){const u=(r()*2-1)*(l-.9),y=foot+1+(ledge-foot-2)*r(),W=.25+.6*r()*r(),h=.2+.5*r(),k=9;if(!shut(u,W*1.2))continue;const P=(j:number)=>{const a=2*PI*j/k,q=.7+.4*sin(j*2.4+i);return f.at(u+W*q*cos(a),y+h*q*sin(a),.06)};for(let j=0;j<k;j++)f.b.tri(good[i%2],f.at(u,y,.06),P(j),P((j+1)%k))}
+}
 export function raffaello(k:Work,low:boolean){
  const {b}=k,Y=houses.raffaello.y-.1,C=cream(),R=rose(),L=pale(),G=glass(),K=clay(),S=travertine(),{f,w}=front(b,[32.8,-89.5],[11,-85.1],Y),d=19.2,H=8.5,m=4.45
  // The house itself: plain below, above it fields of rose between flat pilasters, and a loggia of six bays.
@@ -84,22 +99,23 @@ export function raffaello(k:Work,low:boolean){
   if(n===7){
    // The loggia, glazed long ago behind its seven columns.
    const a=-l+2*e,z=l-2*e;g.box(paint('render',0x6f5b4e),a,z,m+.32,H-.75,-1.9,-1.86,'k');g.box(C,a,z,m+.32,m+.84,-1.9,-.02,'k');for(const u of [a,z])g.box(C,u-.03,u+.03,m+.32,H-.75,-1.9,-.02,'k');g.box(paint('timber',0x4c463e),a,z,m+.84,m+1.06,-.62,-.52,'k');g.box(G,a,z,m+1.06,H-.8,-.6,-.56,'k');if(!low)for(let i=0;i<=12;i++){const u=a+(z-a)*i/12;g.box(paint('timber',0x4c463e),u-.035,u+.035,m+1.0,H-.75,-.6,-.52,'k')}for(let i=0;i<=6;i++){const [x,y,q]=g.at(a+(z-a)*i/6,m+.8,.02);b.turn(L,x,q,[[.2,y],[.2,y+.1],[.155,y+.16],[.135,y+2.35],[.19,y+2.45],[.21,y+2.5]],low?6:10)}
-   for(const i of [0,1,5,6])if(i!==1&&i!==5||1){const u=-l+(i+.5)*e;g.box(L,u-.62,u+.62,m+1.0,m+3.05,0,.06,'k');g.box(G,u-.46,u+.46,m+1.15,m+2.95,.02,.075,'k');shutters(g,u,m+1.15,.92,1.8,i%5===0,low)}
+   for(const i of [0,1,5,6])framed(g,L,G,-l+(i+.5)*e,m+1.0,1.24,2.05,low)
    for(let i=0;i<4;i++){const u=-l+(i+.5)*2*l/4;g.box(L,u-.72,u+.72,.0,2.45,0,.05,'k');g.box(green(),u-.55,u+.55,.0,2.3,.02,.07,'k');for(let j=0,q=low?5:9;j<q;j++){const p=PI*j/q,t=PI*(j+1)/q,A=(r:number,a:number,o:number)=>g.at(u-r*cos(a),2.55+r*sin(a),o);b.quad(L,A(.55,p,.05),A(.55,t,.05),A(.74,t,.05),A(.74,p,.05));b.tri(paint('render',0xb9ae98),g.at(u,2.55,.03),A(.55,t,.03),A(.55,p,.03))}}
-  }else for(let i=0;i<n;i+=2){const u=-l+(i+.5)*e;g.box(L,u-.62,u+.62,m+1.0,m+3.05,0,.06,'k');g.box(G,u-.46,u+.46,m+1.15,m+2.95,.02,.075,'k');g.box(green(),u-.46,u-.02,m+1.15,m+2.95,.05,.10,'k');g.box(green(),u+.02,u+.46,m+1.15,m+2.95,.05,.10,'k')}
+  }else for(let i=0;i<n;i+=2){const u=-l+(i+.5)*e;framed(g,L,G,u,m+1.0,1.24,2.05,low);for(const q of [-1,1])g.box(green(),u+q*.86-.23,u+q*.86+.23,m+1.12,m+2.93,.06,.13,'k')}
  }
  f.turned(0,0,-d,PI).sheet(C,-w,-1.5,w,H)
  b.pipe(paint('zinc',0x6d4a3a),[f.at(-w+3.4,0,.12),f.at(-w+3.4,H-.4,.12)],.05,low?4:6);b.pipe(paint('zinc',0x6d4a3a),[f.at(w-2.6,0,.12),f.at(w-2.6,H-.4,.12)],.05,low?4:6)
  f.box(L,-w-.7,w+.7,H-.28,H-.1,-d-.7,.7,'t');hip(new Face(b,f.x,f.y,f.z,f.yaw),{u0:-w-.85,u1:w+.85,o0:-d-.85,o1:.85,v:H,rise:1.9,tiles:K,trim:paint('timber',0x5d4636),step:low?.9:.42,flat:.35})
  // The wing with the terrace on it, the chapel front that stands on the terrace, and the porch at its end.
  const {f:g,w:v}=front(b,[10.6,-87.3],[-6.3,-84],Y),D=16.2,E=4.9;g.sheet(C,-v,-1.5,v,0);g.sheet(C,-v,3.6,v,E);g.sheet(C,-v,0,-v+.6,3.6);g.sheet(C,v-.6,0,v,3.6);g.box(S,-v-.05,v+.05,-1.5,.35,-.1,.07,'k');g.box(L,-v-.25,v+.25,E-.1,E+.18,-.2,.3);g.box(L,-v,v,E-.75,E-.6,-.1,.06,'k')
+ weathered(g,v,E-.75,.35,26,11,low,[-2,-1,0,1,2].map(i=>i*(2*v-1.2)/5),1.0);weathered(f,w,m,.35,34,23,low,[-3,-1,1,3].map(i=>i*w/4),.8)
  arches(g,L,{u0:-v+.6,u1:v-.6,n:5,v0:0,v1:3.6,w:1.9,spring:2.35,glass:G,bars:paint('timber',0x4c463e),low,deep:.7})
  const p=g.turned(v,0,-D/2,PI/2);p.sheet(C,-D/2,-1.5,-6.2,E);p.sheet(C,6.2,-1.5,D/2,E);p.box(L,-D/2,D/2,3.6,E,-.6,.02);p.box(L,-D/2-.25,D/2+.25,E-.1,E+.18,-.2,.35);p.box(paint('render',0x9c917c),-6.2,6.2,-1.5,3.6,-3,-2.9,'k');for(let i=0;i<6;i++){const [x,y,z]=p.at(-5.2+i*2.08,-.1,-.3);b.turn(L,x,z,[[.36,y],[.33,y+.2],[.29,y+.3],[.25,y+3.35],[.34,y+3.5],[.36,y+3.72]],low?7:12)}
  b.quad(paint('concrete',0xbdb5a4),g.at(-v,E+.18,.2),g.at(v,E+.18,.2),g.at(v,E+.18,-D),g.at(-v,E+.18,-D));g.turned(0,0,-D,PI).sheet(C,-v,-1.5,v,E)
  for(const [q,l] of [[g,v],[p,D/2]] as const){const n=round(l);for(let i=0;i<=n;i++)q.box(iron(),-l+2*l*i/n-.02,-l+2*l*i/n+.02,E+.18,E+1.15,.05,.09,'tb');for(const y of [.55,1.12])q.box(iron(),-l,l,E+y,E+y+.035,.05,.09,'lr')}
  const c=p.turned(0,E+.18,-4.4,0),h=3.1;c.sheet(C,-3.3,0,3.3,h);c.turned(3.3,0,-5,PI/2).sheet(C,-5,0,5,h);{
   // Towards the ring it is rose too, with three doors to the terrace, and lies under the same low roof of pale clay.
-  const q=c.turned(-3.3,0,-5,-PI/2);q.sheet(R,-5,0,5,h);for(const u of [-3.1,0,3.1]){q.box(L,u-.68,u+.68,0,2.55,0,.05,'k');q.box(G,u-.5,u+.5,.05,2.35,.02,.065,'k');q.box(paint('timber',0x4c463e),u-.03,u+.03,.05,2.35,.06,.09,'k')}
+  const q=c.turned(-3.3,0,-5,-PI/2);q.sheet(R,-5,0,5,h);for(const u of [-3.1,0,3.1]){framed(q,L,G,u,0,1.36,2.5,low)}
   for(const u of [-4.8,4.8])q.box(L,u-.2,u+.2,0,h,0,.07,'k');q.box(L,-5,5,h-.34,h-.06,0,.10,'k')
  }b.tri(C,c.at(-3.3,h),c.at(3.3,h),c.at(0,h+1.5));c.box(L,-3.5,3.5,h-.12,h+.06,-.1,.2,'k')
  for(const s of [-1,1]){const P=(u:number,y:number,o:number)=>c.at(s*u,y,o);b.leaf(K[0],P(3.7,h-.12,.35),P(0,h+1.62,.35),P(0,h+1.62,-10),P(3.7,h-.12,-10));b.bar(L,P(3.65,h-.06,.3),P(0,h+1.6,.3),.24,.22)}
