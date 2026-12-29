@@ -50,7 +50,7 @@ export const between=(a:number)=>{const t=Math.min(1,Math.max(0,(a+.9)/1.6));ret
 // Under white lamps, where pictures of a night at the place say so. At Markopoulo a watered lawn is green and rather pale: 113, 145, 66 behind the winners.
 const lamps:Record<string,Lawn>={athens:{toward:[.70,.80,1.50],away:[.70,.80,1.50],shade:1,tips:1},
  // Cascais at nine in the evening: pale and yellow from wherever one looks, the masts leave no grey gloss on it, (198, 207, 121) in the middle of 0019 and (159, 167, 90) at the edge on 0023, where ours was (163, 168, 65).
- cascais:{/* against the key mast every blade glows yellow, with it in one's back the wax on them turns grey: both came out beside the photographs, (148, 150, 55) and (133, 150, 96) */toward:[1.46,1.50,5.0],away:[1.80,1.54,1.95],shade:2.9,warm:[1.31,1.12,.41],leaf:[.95,.95,.80],tips:.92,sheen:.14}}
+ cascais:{/* (166, 177, 91) before the lens and (207, 214, 144) across the ring on 0019, (180, 191, 96) on 0378, and never two greens in one picture */toward:[1.74,1.75,3.75],away:[2.40,2.12,4.0],shade:2.9,warm:[1.31,1.12,.41],leaf:[.95,.95,.80],tips:.92,sheen:.14}}
 // The six whose evening has the lens of their day (web/light/places.ts) keep its lawn as well, or it came out nearly black.
 const later=new Set(['aachen','calgary','dublin','hickstead','hamburg','stgallen'])
 // Else only under the sun of a day. Lamps and the last sun have been set with the paint as it is.

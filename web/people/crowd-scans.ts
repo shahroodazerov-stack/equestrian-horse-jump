@@ -317,7 +317,7 @@ ${crowdLight}
   reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;`)
  }
  m.customProgramCacheKey=()=>'crowd-scan2'+wet+book+layers
- const most=slots*(1+wearable.length),mesh=new Company(g,m,most);mesh.name=book?'The public, near':'Scanned people';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true;mesh.visible=false
+ const most=slots*(1+wearable.length),mesh=new Company(g,m,most);mesh.name=book?'The public, near':'Scanned people';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=mesh.userData.ownShade=true;mesh.visible=false
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=s=>{vertex(s,stage);if(!book)return;s.uniforms.tiles={value:tiles};s.fragmentShader='uniform mediump sampler2DArray tiles;varying vec2 on_;varying vec4 tone_;flat varying float layer_;\n'+s.fragmentShader.replace('#include <map_fragment>','if(tone_.w<.5&&texture(tiles,vec3(on_,layer_)).a<.42)discard;')};depth.customProgramCacheKey=()=>'crowd-scan-shadow'+book;mesh.customDepthMaterial=depth
  const ids=[mesh._indirectTexture,order(most)],starts=[mesh._multiDrawStarts,new Int32Array(most)],counts=[mesh._multiDrawCounts,new Int32Array(most)],shown=[0,0]
  const use=(pass:0|1)=>{mesh._multiDrawStarts=starts[pass];mesh._multiDrawCounts=counts[pass];mesh._multiDrawCount=shown[pass];mesh._indirectTexture=ids[pass]}

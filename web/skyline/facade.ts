@@ -269,6 +269,6 @@ export function borrowed(l:Light,k?:Kit){
 export type Shadow={map:T.Texture,ax:T.Vector3,ay:T.Vector3,frame:T.Vector4}|undefined
 export function facade(k:Kit,l:Light,shadow:Shadow){
  const b=borrowed(l,k),m=new T.ShaderMaterial({name:'Skyline',side:T.DoubleSide,defines:b.defines,vertexShader:vertex,fragmentShader:fragment,
-  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},tone_:{value:k.tone*(l.night?(.3+.7*k.town):k.dry&&l.sun.y<.4?.52:1)},shade_:{value:k.shade*(k.dry&&l.sun.y<.4?1.53:1)},cloudy:{value:l.evening?0:k.cloudy},hue_:{value:new T.Vector3(...(l.night||l.evening?[1,1,1]:k.hue))},afar:{value:k.afar},shore:{value:Number(k.dry)},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
+  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},tone_:{value:k.tone*(l.night?(.3+.7*k.town):k.dry&&l.sun.y<.4?.52:1)},shade_:{value:k.shade*(k.dry&&l.sun.y<.4?1.53:1)*(l.evening?k.late:1)},cloudy:{value:l.evening?0:k.cloudy},hue_:{value:new T.Vector3(...(l.night||l.evening?[1,1,1]:k.hue))},afar:{value:k.afar},shore:{value:Number(k.dry)},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
  m.userData.emitter=true;m.addEventListener('dispose',()=>{m.uniforms.rows.value.dispose();shadow?.map.dispose()});return m
 }

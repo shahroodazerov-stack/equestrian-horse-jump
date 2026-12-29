@@ -10,6 +10,7 @@ import type {LampOf} from '../engine/render/lamps'
 import {group,rand} from '../mesh'
 import {Body,type P3} from './body'
 import {pond} from './palexpo-pond'
+import {turfBlades,turfPaint} from './laid-turf'
 import {board,boards,cloths,fittings,flags,head,nations,plain,type Board} from './palexpo-signs'
 import {strolls} from './real/passing'
 import {tables} from './palexpo-tables'
@@ -26,7 +27,7 @@ import {paint,settle} from './surfaces'
 
 const {PI,sin,cos,hypot,abs,round,max}=Math
 // The grey of everything that was built for the show: the wall of the ring, terraces, portals.
-export const grey=()=>paint('canvas',0x6d7076),steel=()=>paint('steel',0x23252a),drape=0x060608
+export const grey=()=>paint('canvas',0x6c7580),steel=()=>paint('steel',0x23252a),drape=0x060608
 const black=()=>paint('canvas',drape),rail=1.28
 // The hall between its curtains, and the line where hall 5 begins: from there up to the roof stands a pale wall.
 const room={x0:-57.6,x1:57.4,z0:-57.4,z1:75},border=37,under=14.2,deck=21.9,chord=18
@@ -48,13 +49,13 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
   // Under the screen: the riders and those who came with them.
   {front:[[-19.9,61.5],[11.9,61.5]],back:[[-19.9,67.7],[11.9,67.7]],y:.95,rows:8,rise:.36,stairs:[.02,.19,.98],full:.9,shade:.8,rail:'bars',cheeks:[true,true]}
  ]
- tribune(s,b,blocks,{seat:0x243b33,step:0x3d3f42,riser:0x2e3033,stair:0xb3a193,nose:0xc2b8ae,cheek:0x15161a})
+ tribune(s,b,blocks,{seat:0x243b33,step:0x3d3f42,riser:0x2e3033,stair:0xb3a193,nose:0xc2b8ae,cheek:0x15161a,whole:2})
  // The gangway between the two halves, and who walks along it.
  strolls(s.sc,[{way:[[front+13*.8+.62,-24.6],[front+13*.8+.66,15],[front+13*.8+.62,53.6]],y:rail+13*up-.19,n:12,wide:.3}],{low,seed:1926})
  b.quad(paint('concrete',0x3d3f42),[front+13*.8,rail+13*up-.2,54.8],[front+13*.8+1.3,rail+13*up-.2,54.8],[front+13*.8+1.3,rail+13*up-.2,-25.6],[front+13*.8,rail+13*up-.2,-25.6])
  yield
  // ---- The wall of the ring: grey boards as high as a chest, artificial grass at its foot
- const wall=grey(),cap=paint('steel',0x4d5056),turf=paint('fibre',0x2b4d23)
+ const wall=grey(),cap=paint('steel',0x4d5056),turf=turfPaint(0x263a1f),blades:[number,number,number,number][]=[],q_=rand(52)
  const side=(i:number)=>{const [a,c]=[o[i],o[(i+1)%o.length]],l=hypot(c[0]-a[0],c[1]-a[1]),u:P2=[(c[0]-a[0])/l,(c[1]-a[1])/l];return {a,c,l,u,n:[-u[1],u[0]] as P2}}
  for(let i=0;i<o.length;i++){
   const {a,c,l,u,n}=side(i),inward=n[0]*(0-a[0])+n[1]*(12-a[1])>0?1:-1,p=(t:number,y:number,d:number):P3=>[a[0]+u[0]*t+n[0]*d*inward,y,a[1]+u[1]*t+n[1]*d*inward]
@@ -63,11 +64,15 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
   for(const [e,f] of parts){
    const k=low?1:max(1,round((f-e)/3.1));for(let j=0;j<k;j++){const A=e+(f-e)*j/k,B=e+(f-e)*(j+1)/k,q=1-.05*((j*7)%3);b.hue=[q,q,q];b.leaf(wall,p(A,0,0),p(B-(low?0:.012),0,0),p(B-(low?0:.012),rail,0),p(A,rail,0));b.hue=undefined}
    b.leaf(cap,p(e,rail,0),p(f,rail,0),p(f,rail,-.16),p(e,rail,-.16))
-   const w=.52;if(!(i===o.length-1))b.leaf(turf,p(e,.022,.01),p(f,.022,.01),p(f,.022,w),p(e,.022,w));else b.leaf(turf,p(e+1.2,.022,.01),p(f,.022,.01),p(f,.022,w),p(e+1.2,.022,w))
+   // Turf from the roll, laid in lengths that never end in one line, and sand kicked over its edge.
+   const E=i===o.length-1?e+1.2:e,m=low?max(1,round((f-E)/6)):max(1,round((f-E)/.8)),wide=(j:number)=>.47+.055*sin(j*1.9+i*2.3)+.05*sin(j*.63+i)+(j%4===0?.05:0)
+   for(let j=0;j<m;j++){const A=E+(f-E)*j/m,B=E+(f-E)*(j+1)/m,x=wide(j),y=wide(j+1);b.leaf(turf,p(A,.034,.01),p(B,.034,.01),p(B,.030,y-.07),p(A,.030,x-.07));b.leaf(turf,p(A,.030,x-.07),p(B,.030,y-.07),p(B,.002,y),p(A,.002,x))
+    if(!low)for(let n_=0;n_<22;n_++){const t=q_(),rim_=n_%3>0,wd=x+(y-x)*t,d=rim_?wd*(1-.16*q_()):wd*q_(),[X,,Z]=p(A+(B-A)*t,0,d);blades.push([X,Z,d>wd-.07?.004+.026*(wd-d)/.07:.030,rim_?1:0])}}
   }
  }
+ if(!low)root.add(turfBlades(0x263a1f,blades,626))
  yield
- tables(s,b,{rail,grey:wall,steel:steel()})
+ tables(s,b,{rail,grey:paint('render',0x4c4e53),steel:steel()})
  yield
  corners(s,b)
  const gate=gateway(b)
@@ -116,9 +121,9 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
   screens:[{x:S.x,y:S.y,z:z-.04,yaw:PI,w:S.w,h:S.h},...cube],
   board:hallScreen({aspect:S.w/S.h,side:.2,bright:1.9,dark:'#0c3322',colour:'#c9a24a',title:'Grand Prix de Genève',crest}),
   show:{
-   lamps:lights_.lamps,ground:1.5,ring:[25,44],
-   key:{from:[9,42,6],power:3.1,colour:0xfffef9,shadow:.80,ring:[27.6,35.2,60.2]},
-   fill:{sky:0x33363c,ground:0x979a90,power:.62},mirror:.10,exposure:1.12,most:1.8,fog:{colour:0x14161a,density:.0022},black:.016
+   lamps:lights_.lamps,ground:1.8,ring:[25,44],
+   key:{from:[9,42,6],power:3.1,colour:0xfffef9,shadow:1,soft:.09,ring:[27.6,35.2,60.2]},
+   fill:{sky:0x33363c,ground:0x979a90,power:.62},mirror:.10,exposure:1.70,most:2.0,fog:{colour:0x2b2f36,density:.0040},black:.013
   }
  }
 }}
@@ -254,10 +259,10 @@ function lights(b:Body,low:boolean,tube:(a:P3,c:P3)=>void){
  const wash=(at:P3,aim:P3,power:number,tint=red,show=true,beam=40,field=70)=>{if(show)burning.push({at,aim,size:.16,colour:[1,.22,.08],halo:2.6,power:.8});lampCase(b,t,at,aim,.26);lamps.push({at,aim,power,beam,field,spill:field<60?0:.004,tint,size:.4})}
  // One row of lamps for the seats below and above the gangway, one with narrow beams for the last rows. Both are cut
  // off over the heads there: the curtain behind the flags and the pale wall stay without red.
- for(let i=0;i<8;i++)wash([27.4,high-.9,-20.8+i*10.1],[38.2,2.6,-20.8+i*10.1+(i%3-1)*.9],5.6,red,true,46,66)
- for(let i=0;i<10;i++)wash([27.6,high-.9,-22.4+i*8.3],[50.4,5.8,-22+i*8.2],8.2,red,i%2>0,20,30)
- for(const x of [-15,-5,5,15])wash([x,high-.9,-37.2],[x*1.05,2.8,-45],3.6)
- for(const x of [-15,-4.5,6])wash([x,high-.9,59],[x,2.4,66],4.2)
+ for(let i=0;i<8;i++)wash([27.4,high-.9,-20.8+i*10.1],[38.2,2.6,-20.8+i*10.1+(i%3-1)*.9],4.4,red,true,46,66)
+ for(let i=0;i<10;i++)wash([27.6,high-.9,-22.4+i*8.3],[50.4,5.8,-22+i*8.2],6.2,red,i%2>0,20,30)
+ for(const x of [-15,-5,5,15])wash([x,high-.9,-37.2],[x*1.05,2.8,-45],2.9)
+ for(const x of [-15,-4.5,6])wash([x,high-.9,59],[x,2.4,66],3.3)
  // Over the tables it is dim and warm, a pink wash that leaves the white cloths white enough to eat by.
  for(let i=0;i<8;i++)wash([-33.5,high-.6,-26+i*10.6],[-42,3.6,-26+i*10.6],1.0,[1,.56,.50],false)
  // Loudspeakers in long curved rows.

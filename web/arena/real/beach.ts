@@ -30,21 +30,23 @@ const sewn=(...hues:number[])=>(b:Body_)=>{const n=8,R=1.14,S=4,V=4,tint=new Col
 }
 // A lounger looks to +z, its back is up.
 const lounger=(c:number,frame:number)=>(b:Body_)=>{const m=paint('canvas',c),f=paint('timber',frame);b.slab(m,0,.30,.35,.60,.07,1.15,'');b.leaf(m,[-.30,.34,-.22],[.30,.34,-.22],[.30,.80,-.78],[-.30,.80,-.78],[0,.8,.6]);for(const x of [-.31,.31]){b.bar(f,[x,.24,.95],[x,.24,-.75],.05,.07);b.bar(f,[x,.26,-.2],[x,.80,-.8],.04,.05);for(const z of [.8,-.6])b.bar(f,[x,0,z],[x,.24,z],.05,.05,false)}}
-export type Hire={at:readonly [x0:number,z0:number,x1:number,z1:number],umbrella:readonly [number,number],seat:number,frame?:number,step?:readonly [number,number],full?:number,turn?:number}
+export type Hire={at:readonly [x0:number,z0:number,x1:number,z1:number],umbrella:readonly [number,number],seat:number,frame?:number,step?:readonly [number,number],full?:number,turn?:number,lie?:Lie}
+// How high the sand lies there. A beach falls away to its water, and whatever stands on it goes down with it.
+export type Lie=(x:number,z:number)=>number
 // A field of them: two loungers to each umbrella, in rows that somebody pulled straight this morning. They look at the water, +x.
 export function hire(s:Stage,k:Works,name:string,o:Hire){
- const [x0,z0,x1,z1]=o.at,[dx,dz]=o.step??[3.7,3.1],shades:At[]=[],seats:At[]=[],turn=o.turn??PI/2;let i=0
+ const [x0,z0,x1,z1]=o.at,[dx,dz]=o.step??[3.7,3.1],lie=o.lie??(()=>0),shades:At[]=[],seats:At[]=[],turn=o.turn??PI/2;let i=0
  for(let x=x0;x<=x1;x+=s.low?dx*1.5:dx)for(let z=z0;z<=z1;z+=s.low?dz*1.5:dz,i++){
-  if(lot(i,3)>(o.full??.86))continue;const X=x+.7*(lot(i,1)-.5),Z=z+.6*(lot(i,2)-.5);shades.push([X-.4,0,Z,6*lot(i,4),.95+.12*lot(i,5)])
-  for(const e of [-.62,.62])if(lot(i,6+e)<.9)seats.push([X+.2*lot(i,e),0,Z+e,turn+.16*(lot(i,8+e)-.5)])
-  if(lot(i,9)<.34)k.person(X+.2,.36,Z+.62,true,turn);else if(lot(i,9)<.42)k.person(X+1.6,0,Z,false,6*lot(i,10))
+  if(lot(i,3)>(o.full??.86))continue;const X=x+.7*(lot(i,1)-.5),Z=z+.6*(lot(i,2)-.5);shades.push([X-.4,lie(X-.4,Z),Z,6*lot(i,4),.95+.12*lot(i,5)])
+  for(const e of [-.62,.62])if(lot(i,6+e)<.9)seats.push([X+.2*lot(i,e),lie(X,Z+e),Z+e,turn+.16*(lot(i,8+e)-.5)])
+  if(lot(i,9)<.34)k.person(X+.2,.36+lie(X,Z+.62),Z+.62,true,turn);else if(lot(i,9)<.42)k.person(X+1.6,lie(X+1.6,Z),Z,false,6*lot(i,10))
  }
  stamp(s,name+', umbrellas',shade(o.umbrella[1],o.umbrella[0]),shades);stamp(s,name+', loungers',lounger(o.seat,o.frame??0xe6e1d4),seats)
 }
 // What people bring themselves: large umbrellas pushed into the sand behind the last row, none like its neighbour.
 // They have been out in this sun for some summers, so no blue is as blue as in the shop.
 const brought:readonly (readonly number[])[]=[[0x4d78ad,0x5280b4,0x4a73a6,0x5681b2],[0xb9604f,0xc49a5c,0xcbbd7a,0x6f9a72,0x6483a8,0x7f6c90,0xae7389,0xd9d4c6],[0x52699a,0xcdb873],[0xe2dfd4,0x6b97b9],[0x92a86a,0x8b9d63],[0x6fb7bb,0x78bcbd,0x69afb5]]
-export const brollies=(s:Stage,at:readonly (readonly [x:number,z:number,kind:number])[])=>brought.forEach((hues,i)=>stamp(s,'Umbrellas from home '+i,(s.low?shade:sewn)(...hues),at.filter(a=>a[2]%brought.length===i).map(([x,z],n)=>[x,-.02,z,6*lot(n,i),1.0+.22*lot(n,i+9)] as const)))
+export const brollies=(s:Stage,at:readonly (readonly [x:number,z:number,kind:number])[],lie:Lie=()=>0)=>brought.forEach((hues,i)=>stamp(s,'Umbrellas from home '+i,(s.low?shade:sewn)(...hues),at.filter(a=>a[2]%brought.length===i).map(([x,z],n)=>[x,lie(x,z)-.03,z,6*lot(n,i),1.0+.22*lot(n,i+9)] as const)))
 // The tower at 21st Street, rebuilt after the hurricane: a cabin of turquoise boards whose walls lean out as they rise, a band of
 // lime green under a second row of lights, a roof like two wings, and a deck with a lime edge on slanted white posts.
 export function winged(k:Works,x:number,z:number,yaw:number){

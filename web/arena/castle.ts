@@ -59,8 +59,8 @@ export function castle(g:T.Object3D,low:boolean){
  }
  // A window in the roof: its painted front with the gable, stone cheeks and two small slopes of slate.
  const dormer=(p:Q,q:Q,t:number,y:number,s:number,back=2)=>{
-  const [x,z]=mix(p,q,t),f=new Face(b,x,y,z,atan2(-(q[1]-p[1]),q[0]-p[0])),k=.94+.1*r();f.box(trim,-1.15*s,1.15*s,0,2.9*s,-back,.3,'bfk');coat.cut(f,`dormer${r()*3|0}` as Thing,-1.4*s,0,2.8*s,4.05*s,[[.09,0],[.91,0],[.91,.74],[.09,.74]],.32,[k,k,k]);coat.cut(f,'dormer0',-1.4*s,0,2.8*s,4.05*s,[[0,.74],[1,.74],[.5,1]],.36,[k,k,k])
-  for(const k of [-1,1]){const a=f.at(k*1.4*s,2.95*s,.3),c=f.at(k*1.4*s,2.95*s,-back),d=f.at(0,4.02*s,-back),e=f.at(0,4.02*s,.3);if(k>0)b.quad(slate,a,c,d,e);else b.quad(slate,c,a,e,d)}
+  const [x,z]=mix(p,q,t),f=new Face(b,x,y,z,atan2(-(q[1]-p[1]),q[0]-p[0])),k=.94+.1*r();f.box(trim,-1.15*s,1.15*s,0,2.9*s,-back,.3,'bfk');coat.cut(f,`dormer${r()*3|0}` as Thing,-1.4*s,0,2.8*s,4.05*s,[[.09,0],[.91,0],[.91,.74],[.09,.74]],.32,[k,k,k]);coat.cut(f,'dormer0',-1.4*s,0,2.8*s,4.05*s,[[0,.74],[1,.74],[1,.79],[.86,.885],[.68,.94],[.5,.96],[.32,.94],[.14,.885],[0,.79]],.36,[k,k,k])
+  for(const k of [-1,1]){const p=[[1.4,3.2],[.95,3.62],[0,3.88]] as const;for(let i=1;i<3;i++){const [u,v]=p[i-1],[w,h]=p[i],a=f.at(k*u*s,v*s,.3),c=f.at(k*u*s,v*s,-back),d=f.at(k*w*s,h*s,-back),e=f.at(k*w*s,h*s,.3);if(k>0)b.quad(slate,a,c,d,e);else b.quad(slate,c,a,e,d)}}
  }
  const stack=(x:number,y:number,z:number,h:number,w=2.2)=>{const k=.86+.12*r();b.hue=[k,k*.98,k*.94];b.slab(stone,x,y+h/2,z,w,h,1.3,'b');b.hue=undefined;b.slab(trim,x,y+h,z,w+.3,.3,1.6)}
  // A high window that breaks through the edge of a roof: a round pediment on it and an urn on top.
@@ -77,7 +77,7 @@ export function castle(g:T.Object3D,low:boolean){
  {const {A,C}=roof(main,12.1,22.2,'lead',5);const on=(t:number):Q=>[A[0]+(C[0]-A[0])*t,A[2]+(C[2]-A[2])*t];for(const t of [.11,.27,.5,.66,.9]){const [x,z]=on(t);b.hue=[.95,.93,.88];b.slab(stone,x,22.4,z,3.0,1.3,1.5,'b');b.hue=undefined;b.slab(trim,x,23.15,z,3.4,.3,1.9)}
   for(const u of tall)if(u<24||u>40)crown(T0,T1,u/long,12.1)
   if(!low)for(let i=0;i<8;i++){const t=(8.45+i*3.85)/long,p=mix(T0,T1,t),q=mix(main[3],main[2],t),[x,z]=mix(p,q,.215);if(i===3)continue;b.slab(trim,x,16.2,z,1.0,1.3,1.1,'b');coat.thing(new Face(b,x,16.2,z,atan2(-(T1[1]-T0[1]),T1[0]-T0[0])),'eye',-.55,-.68,.55,.7,.85)}
-  for(const t of [.0,1]){const [x,z]=on(t);spike(x,22,z,10,.16)}}
+  for(const t of [.0,1]){const [x,z]=on(t);spike(x,22,z,7,.10)}}
  // The tall chimney at its left end, and the steep gable in the corner of the court.
  {b.hue=[.96,.95,.91];b.slab(stone,-127.2,16.6,-499,2.0,9.4,1.6,'b');b.hue=undefined;b.slab(trim,-127.2,21.5,-499,2.5,.5,2.1)}
  {const f=new Face(b,...((m:Q)=>[m[0],0,m[1]] as const)(mix(T0,T1,30.2/long)),atan2(-(T1[1]-T0[1]),T1[0]-T0[0])),top=f.at(0,18.9,.6),end=f.at(0,18.9,-4.6);b.tri(stone,f.at(-3.4,12.1,.5),f.at(3.4,12.1,.5),top);for(const k of [-1,1]){const p=f.at(k*3.6,12,.6),q=f.at(k*3.6,12,-1);if(k>0)slope('lead',[p,q,end,top]);else slope('lead',[p,q,end,top]);b.bar(trim,p,top,.4,.35,false)}}
@@ -88,9 +88,9 @@ export function castle(g:T.Object3D,low:boolean){
  if(!low)for(const a of [-.75,.12])coat.thing(new Face(b,-101.4+sin(a)*1.93,0,-496.2+cos(a)*1.93,a),'eye',-.65,12.9,.65,14.6,.3)
  b.turn(lead,-92,-503,[[1.1,14],[1.1,19.4],[1.5,19.6],[1.3,21],[.5,21.9],[.1,22.7]],low?6:10)
  // ---- the low wing before it, six dormers between a pavilion at each end
- const front:[Q,Q,Q,Q]=[[-81.2,-467.8],[-45,-481.2],[-47.2,-487.1],[-83.3,-474.1]];walls(front,5.8,[[-1.4,3.2]],{gap:6.4,w:1.4});roof(front,5.8,10.1,'slate',1);for(let i=0;i<6;i++)dormer(front[0],front[1],(i+.5)/6,3.05,1.25,3)
+ const front:[Q,Q,Q,Q]=[[-81.2,-467.8],[-45,-481.2],[-47.2,-487.1],[-83.3,-474.1]];walls(front,5.8,[[-1.4,3.2]],{gap:6.4,w:1.4});roof(front,5.8,10.1,'slate',1,{tint:[1.34,1.27,1.18]});for(let i=0;i<6;i++)dormer(front[0],front[1],(i+.5)/6,3.05,1.25,3)
  for(const P of [[[-88.7,-463],[-80.6,-465.7],[-83.7,-474.9],[-91.7,-472.2]],[[-44,-479.2],[-36.3,-481.9],[-45.2,-506.7],[-52.9,-504]]] as [Q,Q,Q,Q][]){
-  walls(P,5.9,[[-1.4,3.2]],{gap:6,w:2});const long=hypot(P[1][0]-P[0][0],P[1][1]-P[0][1])<hypot(P[2][0]-P[1][0],P[2][1]-P[1][1]),S:[Q,Q,Q,Q]=long?[P[1],P[2],P[3],P[0]]:P;const {A,C}=roof(S,5.9,14.2,'slate',4.4);for(const E of [A,C])spike(E[0],14,E[2],2.2);dormer(P[0],P[1],.5,2.9,1.45,3)}
+  walls(P,5.9,[[-1.4,3.2]],{gap:6,w:2});const long=hypot(P[1][0]-P[0][0],P[1][1]-P[0][1])<hypot(P[2][0]-P[1][0],P[2][1]-P[1][1]),S:[Q,Q,Q,Q]=long?[P[1],P[2],P[3],P[0]]:P;const {A,C}=roof(S,5.9,14.2,'slate',4.4,{tint:[1.16,1.12,1.08]});for(const E of [A,C])spike(E[0],14,E[2],2.2);dormer(P[0],P[1],.5,2.9,1.45,3)}
  stack(-90.2,8,-477,7,1.7);stack(-82.3,8,-479.5,7,1.7);stack(-51,8,-486,9.3,1.9)
  // ---- the long house on the left, its terrace with a railing and the pavilion of slate on it, the open pavilion, the towers
  const flat=(P:readonly Q[],y:number,rows:readonly (readonly [number,number])[],o:Parameters<typeof walls>[3]={gap:4.8,w:2})=>{walls(P,y,rows,o);const [a,c,d,e]=P;for(const [p,q] of [[a,c],[c,d],[d,e],[e,a]] as const)b.bar(trim,[p[0],y+.5,p[1]],[q[0],y+.5,q[1]],.3,1.0)}
@@ -103,7 +103,7 @@ export function castle(g:T.Object3D,low:boolean){
  const tower=(x:number,z:number,R:number,o:{by?:number,seen?:boolean}={})=>{
   const n=low?10:20,m=low?6:10;if(o.seen!==false)b.turn(stone,x,z,[[R,FOOT],[R,12.7],[R+.55,13.2],[R+.55,13.5]],n);b.turn(trim,x,z,[[R+.45,13.4],[R+.45,14.35],[R+.1,14.4],[R-.3,14.4]],n);b.turn(stone,x,z,[[R-.3,14.3],[R-.3,16.9],[R-.1,17.2]],n)
   b.turn(worn,x,z,[[R-.1,17.1],[R*.93,18.3],[R*.76,19.9],[R*.48,21.3],[1.05,21.9]],n);b.turn(trim,x,z,[[1.2,21.8],[1.2,22.2],[.55,22.3],[.55,24.9],[1.15,25.1],[1.2,25.4]],m);if(!low)for(let i=0;i<6;i++){const a=i*PI/3+.3;b.pipe(trim,[[x+.92*cos(a),22.1,z+.92*sin(a)],[x+.92*cos(a),25.1,z+.92*sin(a)]],.26,4)}
-  b.turn(lead,x,z,[[1.2,25.4],[1.0,26.3],[.45,27],[.3,27.6],[.08,28]],m);spike(x,27.8,z,6)
+  b.turn(lead,x,z,[[1.2,25.4],[1.0,26.3],[.45,27],[.3,27.6],[.08,28]],m);spike(x,27.8,z,3.2,.10)
   if(o.seen!==false)for(const a of [-.95,.32,1.45]){const f=new Face(b,x+sin(a)*(R-.35),0,z+cos(a)*(R-.35),a);f.box(trim,-.95,.95,14.3,19.2,-1.6,.25,'bk');coat.thing(f,'small0',-.75,14.5,.75,18.8,.5);b.tri(trim,f.at(-1.2,19.1,.55),f.at(1.2,19.1,.55),f.at(0,20.2,.55));f.box(trim,-1.15,1.15,18.9,19.2,-1.2,.55,'bk')
    const g=new Face(b,x+sin(a)*R,0,z+cos(a)*R,a);coat.thing(g,'tall0',-1.05,5.5,1.05,11.5,.32);g.box(trim,-1.4,1.4,11.4,11.9,-.3,.45,'k');coat.thing(g,'round1',-1,-2.2,1,2.8,.32)}
   if(o.by){b.hue=[.94,.92,.87];b.slab(stone,x+o.by,16.6,z-1.2,2.0,9.2,1.7,'b');b.hue=undefined;b.slab(trim,x+o.by,21.3,z-1.2,2.5,.5,2.2)}
@@ -116,14 +116,15 @@ export function castle(g:T.Object3D,low:boolean){
   const x=-58.8,z=-522,w=6.9,d=5.2,Y=19,f=new Face(b,x,0,z+d,0),P:[Q,Q,Q,Q]=[[x-w,z+d],[x+w,z+d],[x+w,z-d],[x-w,z-d]];walls(P,Y,[],{});f.box(trim,-w-.4,w+.4,Y-.2,Y+.9,-2*d-.4,.4,'b')
   // One tall window with a round head, tracery in it.
   coat.thing(f,'chapel',-.9,8.5,3.5,16.9,.34)
-  {const y0=Y+.9,y1=Y+9.2,k1=.42,c=(sx:number,sz:number,k:number,y:number):P3=>[x+sx*w*k,y,z+sz*d*k];for(const [p,q] of [[[-1,1],[1,1]],[[1,1],[1,-1]],[[1,-1],[-1,-1]],[[-1,-1],[-1,1]]] as const)slope('lead',[c(p[0],p[1],1,y0),c(q[0],q[1],1,y0),c(q[0],q[1],k1,y1),c(p[0],p[1],k1,y1)],[.86,.86,.88]);b.slab(lead,x,y1+.2,z,2*w*k1+.5,.4,2*d*k1+.5);if(!low)for(let i=0;i<=6;i++)for(const s of [-1,1])spike(x+(i/3-1)*w*k1,y1+.3,z+s*d*k1,1.5,.09)}
+  {const y0=Y+.7,y1=Y+10.2,k1=.45,c=(sx:number,sz:number,k:number,y:number):P3=>[x+sx*w*k,y,z+sz*d*k];for(const [p,q] of [[[-1,1],[1,1]],[[1,1],[1,-1]],[[1,-1],[-1,-1]],[[-1,-1],[-1,1]]] as const)slope('lead',[c(p[0],p[1],1.05,y0),c(q[0],q[1],1.05,y0),c(q[0],q[1],k1,y1),c(p[0],p[1],k1,y1)],[.86,.86,.88]);b.slab(lead,x,y1+.2,z,2*w*k1+.5,.4,2*d*k1+.5);if(!low)for(let i=0;i<=6;i++)for(const s of [-1,1])spike(x+(i/3-1)*w*k1,y1+.3,z+s*d*k1,1.5,.09)}
   // The lantern: open between eight thin posts, gables above them, then the needle.
-  const top=Y+9.4;b.turn(lead,x,z,[[1.9,top],[1.6,top+1],[1.5,top+1.2]],8);for(let i=0;i<8;i++){const a=i*PI/4;b.pipe(lead,[[x+1.35*cos(a),top+1,z+1.35*sin(a)],[x+1.35*cos(a),top+5.2,z+1.35*sin(a)]],.2,3);spike(x+1.6*cos(a),top+5,z+1.6*sin(a),1.9,.14)}
+  const top=Y+10.4;b.turn(lead,x,z,[[1.9,top],[1.6,top+1],[1.5,top+1.2]],8);for(let i=0;i<8;i++){const a=i*PI/4;b.pipe(lead,[[x+1.35*cos(a),top+1,z+1.35*sin(a)],[x+1.35*cos(a),top+5.2,z+1.35*sin(a)]],.2,3);spike(x+1.6*cos(a),top+5,z+1.6*sin(a),1.9,.14)}
   b.turn(lead,x,z,[[.8,top+1],[.8,top+5]],6);b.turn(lead,x,z,[[1.75,top+5],[1.7,top+5.5],[1.15,top+6.4],[.62,top+9.4],[.1,top+12.6]],8);spike(x,top+12.4,z,2.6)
   for(const [sx,sz] of [[-1,1],[1,1],[1,-1],[-1,-1]] as const){
-   const X=x+sx*(w+.1),Z=z+sz*(d+.1),n=low?6:8;b.hue=[.93,.92,.88];b.turn(stone,X,Z,[[1.05,FOOT],[1.05,Y-3.2],[1.3,Y-2.9],[1.3,Y-2.6],[1.0,Y-2.5],[1.0,Y+1.4],[1.25,Y+1.6],[1.2,Y+1.9]],n);b.hue=undefined
-   if(sx>0||sz<0){b.turn(trim,X,Z,[[.72,Y+1.9],[.68,Y+4.6],[1.0,Y+4.8],[1.0,Y+5.1]],n);b.turn(worn,X,Z,[[1.0,Y+5.1],[.72,Y+6.1],[.3,Y+6.9],[.12,Y+7.6]],n);if(!low)for(let i=0;i<4;i++){const a=.4+i*PI/2,f=new Face(b,X+sin(a)*.72,0,Z+cos(a)*.72,a);b.quad(glass,f.at(-.22,Y+2.4,.3),f.at(.22,Y+2.4,.3),f.at(.22,Y+4.2,.3),f.at(-.22,Y+4.2,.3))}}
+   const X=x+sx*(w+.1),Z=z+sz*(d+.1),n=low?6:8;b.hue=[.93,.92,.88];b.turn(stone,X,Z,[[1.05,FOOT],[1.05,Y-3.2],[1.3,Y-2.9],[1.3,Y-2.6],[1.0,Y-2.5],[1.0,Y+1.4],[1.25,Y+1.6],[1.2,Y+1.9]],n);b.hue=[.66,.67,.69]
+   if(sx>0||sz<0){b.turn(trim,X,Z,[[.62,Y+1.9],[.58,Y+4.6],[.86,Y+4.8],[.86,Y+5.1]],n);b.turn(worn,X,Z,[[1.0,Y+5.1],[.72,Y+6.1],[.3,Y+6.9],[.12,Y+7.6]],n);if(!low)for(let i=0;i<4;i++){const a=.4+i*PI/2,f=new Face(b,X+sin(a)*.72,0,Z+cos(a)*.72,a);b.quad(glass,f.at(-.22,Y+2.4,.3),f.at(.22,Y+2.4,.3),f.at(.22,Y+4.2,.3),f.at(-.22,Y+4.2,.3))}}
    else{b.turn(trim,X,Z,[[.7,Y+1.9],[.6,Y+4.4],[.8,Y+4.6]],6);b.pipe(copper,[[X,Y+4.5,Z],[X+.05,Y+6.2,Z],[X-.05,Y+7.0,Z]],.38,5,.2);ball(b,copper,X,Y+7.3,Z,.28,5)}
+   b.hue=undefined
   }
   if(!low){
    for(const u of [-4.7,-2.9,2.9,4.7])f.box(trim,u-.22,u+.22,FOOT,Y-1,0,.3,'kb');for(const v of [Y-3.1,Y-7.6]){f.box(trim,-w+.9,-2.2,v,v+.35,0,.42,'k');f.box(trim,2.2,w-.9,v,v+.35,0,.42,'k')}

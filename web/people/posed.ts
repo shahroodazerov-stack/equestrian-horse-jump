@@ -108,7 +108,7 @@ export function castPosed(c:Course|undefined,list:Guest[],jobs:Guest[],lens:read
 const body=`
  uniform highp sampler2D posts;uniform vec4 ride;
  #define POST(i) texelFetch(posts,ivec2(i,post_),0)
- varying vec3 slope_;varying vec2 on_;varying vec4 around;varying float front_;flat varying vec4 dye_;flat varying vec2 is_;flat varying vec2 brim_;
+ varying vec3 slope_;varying vec2 on_;varying vec4 around;varying float front_;flat varying vec4 dye_;flat varying vec2 is_;flat varying vec3 brim_;
  varying vec3 hat_;flat varying vec4 facing_;
  // The head goes after the horse, as far as a neck does that without the shoulders, a little late and each in his own measure.
  float turnOf(vec4 place,vec4 how,vec4 neck,vec4 more){
@@ -117,7 +117,7 @@ const body=`
  }
  vec2 swayOf(float ph,float t){return vec2(.013*sin(t*.31+ph)+.006*sin(t*.71+ph*3.),.008*sin(t*.43+ph*2.));}
  vec3 posed(){
-  int post_=int(getIndirectIndex(gl_DrawID));vec4 place=POST(0),how=POST(1),neck=POST(3),more=POST(4),head=POST(5),wears=POST(6);on_=uv;dye_=POST(2);is_=how.yw;brim_=wears.xy;
+  int post_=int(getIndirectIndex(gl_DrawID));vec4 place=POST(0),how=POST(1),neck=POST(3),more=POST(4),head=POST(5),wears=POST(6);on_=uv;dye_=POST(2);is_=how.yw;brim_=wears.xyz;
   vec3 p=position*UNIT,n=normal;float t=ride.y,ph=how.z*6.2832;
   // Under a hat the hair lies flat.
   hat_=vec3(9.);if(wears.x>0.){vec2 f_=vec2(sin(neck.w),cos(neck.w));vec3 q=p-head.xyz;q=vec3(dot(q.xz,f_),q.y,dot(q.xz,vec2(f_.y,-f_.x)));
@@ -146,7 +146,7 @@ export function posedPeople(c:Course,standing:Standing[],live:Record<string,{val
  g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
  // One line for each: the place, the size and who it is, the shirt, the neck, and what is round them.
  const kinds=kindsAt(c),wide=7,hats=standing.map((s,j)=>({s,j})).filter(q=>q.s.hat),data=new Float32Array(wide*4*standing.length),posts=new T.DataTexture(data,wide,standing.length,T.RGBAFormat,T.FloatType),tone=new T.Color(),own=standing.map(s=>used.indexOf(s.i))
- standing.forEach((s,j)=>{const o=book.people[s.i],t=toneOf(s.phase),m=.80+.20*(t[0]+t[1])/2;tone.setHex(s.dye??0);data.set([s.x,s.y,s.z,s.yaw, s.size*s.flip,s.i,s.phase,s.shade*m, tone.r,tone.g,tone.b,s.dye===undefined?0:o.dyed+(folds.has(o.who)?2:0), ...o.neck,o.look, max(o.still,o.does==='folded'?.35:0),o.tall,s.sky,s.packed, ...headOf(o,book.unit), s.hat?[.076,.066,.050,.092][['cap','panama','bucket','stetson'].indexOf(kinds[s.hat.kind])]??.07:0,s.hat?.flat===1||kinds[s.hat?.kind??0]==='visor'?1:0,0,0],j*wide*4)});posts.needsUpdate=true
+ standing.forEach((s,j)=>{const o=book.people[s.i],t=toneOf(s.phase),m=.80+.20*(t[0]+t[1])/2;tone.setHex(s.dye??0);data.set([s.x,s.y,s.z,s.yaw, s.size*s.flip,s.i,s.phase,s.shade*m, tone.r,tone.g,tone.b,s.dye===undefined?0:o.dyed+(folds.has(o.who)?2:0), ...o.neck,o.look, max(o.still,o.does==='folded'?.35:0),o.tall,s.sky,s.packed, ...headOf(o,book.unit), s.hat?[.076,.066,.050,.092][['cap','panama','bucket','stetson'].indexOf(kinds[s.hat.kind])]??.07:0,s.hat?.flat===1||kinds[s.hat?.kind??0]==='visor'?1:0,part(s.phase*8.71),0],j*wide*4)});posts.needsUpdate=true
  const vertex=(s:T.WebGLProgramParametersWithUniforms)=>{
   s.uniforms.posts={value:posts};s.uniforms.ride=live.ride
   s.vertexShader=s.vertexShader.replace('#include <batching_pars_vertex>','#include <batching_pars_vertex>\n'+body.replace('UNIT',(32767/book.unit).toFixed(7))).replace('#include <batching_vertex>','mat4 batchingMatrix=mat4(1.);').replace('#include <begin_vertex>','vec3 transformed=posed();').replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);')
@@ -155,7 +155,7 @@ export function posedPeople(c:Course,standing:Standing[],live:Record<string,{val
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.85,side:T.DoubleSide})
  m.onBeforeCompile=s=>{
   vertex(s);Object.assign(s.uniforms,live,{tiles:{value:book.tiles}})
-  s.fragmentShader=`uniform mediump sampler2DArray tiles;varying vec3 slope_;varying vec2 on_;varying float front_;flat varying vec4 dye_;flat varying vec2 is_;varying vec3 hat_;flat varying vec4 facing_;flat varying vec2 brim_;float skin_;
+  s.fragmentShader=`uniform mediump sampler2DArray tiles;varying vec3 slope_;varying vec2 on_;varying float front_;flat varying vec4 dye_;flat varying vec2 is_;varying vec3 hat_;flat varying vec4 facing_;flat varying vec3 brim_;float skin_;
 ${crowdLight}
 `+s.fragmentShader.replace('#include <map_fragment>',`
   vec4 seen_=texture(tiles,vec3(on_,is_.x));vec3 c_=seen_.rgb;float cloth_=clamp((1.-seen_.a)*1.244,0.,1.),l_=dot(c_,vec3(.2126,.7152,.0722));
@@ -165,6 +165,10 @@ ${crowdLight}
   skin_=(1.-cloth_)*smoothstep(1.35,1.9,c_.r/max(c_.b,.01))*smoothstep(.02,.06,l_);
   // The same measure of cheeks as with the scanned (crowd-scans.ts).
   if(skin_>0.){vec3 k_=max(c_,vec3(1e-3)),q_=k_;float gb_=k_.g/k_.b,rg_=k_.r/k_.g;q_.r=k_.g*mix(rg_,1.60+.55*(rg_-1.60),step(1.60,rg_));q_.b=k_.g/mix(gb_,1.24+mix(.6,.30,smoothstep(.03,.18,l_))*(gb_-1.24),step(1.24,gb_));c_=mix(c_,q_*l_/max(dot(q_,vec3(.2126,.7152,.0722)),1e-3),skin_);}
+  // Whoever was scanned in jeans wore one pair on every photograph, and under lamps their pale blue turned to turquoise. Jeans are dark indigo,
+  // stone washed, black or grey, by the one who has them on. The seams and the worn knees stay.
+  {float up_=around.z/around.y,jean_=(1.-cloth_)*(1.-skin_)*smoothstep(1.35,1.9,c_.b/max(c_.r,.004))*smoothstep(.60,.55,up_)*step(.045,up_),o_=brim_.z;
+   vec3 t_=o_<.34?vec3(.034,.047,.088):o_<.60?vec3(.078,.112,.190):o_<.78?vec3(.030,.031,.036):o_<.90?vec3(.150,.195,.270):vec3(.120,.116,.106);c_=mix(c_,t_*clamp(pow(max(l_,.01)/.13,.80),.25,1.9),jean_);}
   c_*=mix(.80,.92,skin_);
   // The studio lit them from everywhere. What lay in the shade there is a little deeper, and nobody's shoes are clean who stands on sand.
   c_*=mix(vec3(1.),vec3(.74,.68,.60),1.-smoothstep(.015,.10,around.z));
@@ -186,7 +190,7 @@ ${crowdLight}
   if(brim_.x>0.&&hat_.y<.02&&hat_.y>-.16&&length(hat_.xz)<.17)reflectedLight.indirectDiffuse*=mix(.62,1.,smoothstep(0.,-.14,hat_.y));`)
  }
  m.customProgramCacheKey=()=>'crowd-posed3'
- const mesh=new Company(g,m,standing.length);mesh.name='People as they stood';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true
+ const mesh=new Company(g,m,standing.length);mesh.name='People as they stood';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=mesh.userData.ownShade=true
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=vertex;depth.customProgramCacheKey=()=>'crowd-posed-shadow3';mesh.customDepthMaterial=depth
  const ids=[mesh._indirectTexture,order(standing.length)],P=new T.Matrix4(),planes=new T.Frustum(),ball=new T.Sphere(new T.Vector3(),1.15),cost={people:0,triangles:0,shadow:0};mesh.userData.cost=cost;mesh.userData.standing=standing
  // Their hats, one more draw: the shapes of crowd-hats.ts on heads that were measured.

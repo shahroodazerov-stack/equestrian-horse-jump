@@ -38,6 +38,8 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  glare?:number,
  // How much paler the open sky gets towards the sun: 1 is a warm evening with some dust in the air. Off where nothing is said.
  aureole?:number,
+ // The sky round a sun that is about to set, in times of the plate's red, green and blue, and how many degrees from the sun that ends.
+ west?:readonly [number,number,number,number],
  // How light open blue comes out in the picture, 0 to 255 of its blue. See skyLevel.
  blue?:number,
  // With `blue`: how much of its colour the open sky has lost to thin haze, 0 to 1. Over a big town in summer it is half.
@@ -54,6 +56,9 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  dew?:number,
  // With `deep`: how light the last degrees over the land are. Dry air there is nearly white, never mauve.
  dust?:number,
+ // With `deep`: a clean evening sky away from the sun as two photographs of the course walk at Baji Koen have it, pale blue green over the roofs and
+ // blue above, and never mauve. How light, 1 as there.
+ east?:number,
  // The colour of a hazy sky as photographs of the place have it, at a lightness of one: overhead, near the ground.
  // With a third number clouds that are white in the picture stay so.
  wash?:readonly [readonly [number,number,number],readonly [number,number,number],number?],
@@ -77,6 +82,8 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  // How light the middle of its clouds lies against the open blue beside it: 1.3 to 1.6 times in photographs of a fair day.
  // as pale as in a photograph lifted every cloud above white, and with nothing left of its grey belly it looked cut out of paper.
  body?:number,
+ // With `body`: how light the feet of its clouds are at least, against that middle. .5 to .75 in five photographs of one summer day in Tokyo.
+ foot?:number,
  // Small clouds beside the sun have grey middles and never black ones: how much of what they are darker than the blue beside them is taken
  // away, 0 to 1. Their own form stays, for the darkest is lifted most.
  lift?:number,
@@ -177,7 +184,8 @@ export function sharpen(mat:T.ShaderMaterial,p:Plate){
  mat.addEventListener('dispose',()=>{gone=true;u.fine.value.dispose()})
  void loadFine(p.id).then(img=>{
   if(!img||gone)return
-  const map=new T.Texture(img);map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping;map.minFilter=map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
+  // A mirrored picture runs the other way round.
+  const map=new T.Texture(p.alone===undefined?img:withoutSun(img,'fine '+fineOf[p.id],fineOf[p.id][0]==='-'?1-p.alone:p.alone));map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping;map.minFilter=map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
   blank.dispose();u.fine.value=map;u.fineOn.value=1
  })
 }
@@ -199,26 +207,40 @@ const flat=new Set([30,33,36,40])
 // photograph stands much lower than that of the land they would be drawn out to three times their
 // height, to one blur: there its glow stays on the hills under the sun.
 const drawn=.25
-export type Plate={id:number,image:HTMLImageElement,azimuth:number,bias:number}
+export type Plate={id:number,image:HTMLImageElement|HTMLCanvasElement,azimuth:number,bias:number,alone?:number}
+// Where the clouds are turned away from the sun, the bright part of the photograph stands somewhere else in the sky, and a
+// rider in Stockholm saw two suns. Over it goes the sky from `from` further round, a share of the whole circle, with soft sides.
+const sunless=new Map<string,HTMLCanvasElement>()
+function withoutSun(image:HTMLImageElement,id:string,from:number){
+ const key=id+' '+from,was=sunless.get(key);if(was)return was
+ const W=image.naturalWidth,H=image.naturalHeight,wide=Math.round(W*.36),all=document.createElement('canvas'),part=document.createElement('canvas')
+ all.width=W;all.height=part.height=H;part.width=wide
+ const a=all.getContext('2d')!,b=part.getContext('2d')!,x=Math.round(W*from-wide/2),fade=b.createLinearGradient(0,0,wide,0)
+ b.drawImage(image,-x,0);for(const [t,v] of [[0,0],[.10,.10],[.20,.5],[.30,.9],[.38,1],[.62,1],[.70,.9],[.80,.5],[.90,.10],[1,0]])fade.addColorStop(t,`rgba(0,0,0,${v})`)
+ b.globalCompositeOperation='destination-in';b.fillStyle=fade;b.fillRect(0,0,wide,H)
+ a.drawImage(image,0,0);a.drawImage(part,-wide/2,0);a.drawImage(part,W-wide/2,0)
+ sunless.set(key,all);return all
+}
 export function plate(c:Course,sun:T.Vector3):Plate|undefined{
- const id=plateFor(c),image=plates.get(id)
- if(!image)return
+ const id=plateFor(c),taken=plates.get(id),other=spotFor(c)?.alone
+ if(!taken)return
+ const image=other===undefined?taken:withoutSun(taken,id+'',other)
  // Under lamps the light comes from the masts. A row that says where the sun went down has the bright part of its sky there.
  const down=spotFor(c)?.glow?.map(v=>v*PI/180);if(down)sun=new T.Vector3(sin(down[0])*cos(down[1]),sin(down[1]),-cos(down[0])*cos(down[1]))
  // A closed sky has no bright part to turn to the sun. The one of a grey day is lighter on
  // one side all the same, and there it was white paper: that side lies behind the start.
  const ahead=skyKind(c)==='grey'&&stops[c.circuit?.site??0].scene!=='glass'?-PI/2-2*PI*(.50+.035*((c.circuit?.site??0)%5)):undefined
- return {id,image,azimuth:ahead??atan2(sun.z,sun.x)+(spotFor(c)?.turn??weatherTurn(c))*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:c.land?min(drawn,elevationBias(id,sun)):elevationBias(id,sun,spotFor(c)?.pull)}
+ return {id,image,alone:other,azimuth:ahead??atan2(sun.z,sun.x)+(spotFor(c)?.turn??weatherTurn(c))*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:c.land?min(drawn,elevationBias(id,sun)):elevationBias(id,sun,spotFor(c)?.pull)}
 }
 
-let sampler:{id:number,data:Uint8ClampedArray,width:number,height:number}|undefined
+let sampler:{image:Plate['image'],data:Uint8ClampedArray,width:number,height:number}|undefined
 const linear=Float32Array.from({length:256},(_,i)=>{const x=Math.min(.9975,(i/255)**2.2);return x/(1-x)})
 function pixels(p:Plate){
- if(sampler?.id===p.id)return sampler
+ if(sampler?.image===p.image)return sampler
  const canvas=document.createElement('canvas'),width=canvas.width=512,height=canvas.height=128
  const ctx=canvas.getContext('2d',{willReadFrequently:true})!
  ctx.imageSmoothingQuality='high';ctx.drawImage(p.image,0,0,width,height)
- return sampler={id:p.id,data:ctx.getImageData(0,0,width,height).data,width,height}
+ return sampler={image:p.image,data:ctx.getImageData(0,0,width,height).data,width,height}
 }
 // Radiance of the plate along a world direction, before the sky gain.
 export function radiance(p:Plate,x:number,y:number,z:number,out:number[]){
@@ -413,13 +435,16 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     // Clouds come down to where a photograph has them, and with their light their form comes back. The rim of a cloud, half of it blue, stays
     // as light as the blue beside it: set apart by colour it got a white line round it.
     if(belly<1.){float y=max(dot(c,vec3(.2126,.7152,.0722))/most,1e-4),y0=.60*wanted/most,a_=min(y,y0+(y-y0)*.04),b_=belly*y;c*=pow(pow(a_,6.)+pow(b_,6.),1./6.)/y;}
+    ${rig.foot?`// The feet of its clouds are no darker than photographs have them.
+    {float y=max(dot(c,vec3(.2126,.7152,.0722))/most,1e-4),f_=${rig.foot.toFixed(2)}*.60*wanted/most;c*=mix(1.,pow(pow(y,4.)+pow(f_,4.),.25)/y,1.-smoothstep(.18,.42,(c.b-c.r)/max(c.b,1e-4)));}`:''}
     ${rig.lift&&rig.blue?`{float y=max(dot(c,vec3(.2126,.7152,.0722)),1e-5),y0=.69*wanted;if(y<y0)c*=pow(y0/y,${rig.lift.toFixed(3)}*(1.-smoothstep(.30,.55,(c.b-c.r)/max(c.b,1e-4))));}`:''}
     // A filter on the lens takes the glare out of clear blue air.
     // Below nought: haze that takes the blue out of the sky, and leaves it mauve over dry land at dusk. By day what is left is the
     // pale blue of 490 photographs, 66 and 85 of a hundred beside the blue: haze without a colour of its own turned the sky violet.
     if(polar<0.)c=mix(c,dot(c,vec3(.2126,.7152,.0722))*${rig.dusk?'vec3(1.10,.95,1.12)':'vec3(.90,1.01,1.16)'},-polar);else
     c*=mix(vec3(1.),vec3(${(rig.lens??[.46,.76,1.02]).map(v=>v.toFixed(3))}),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
-    ${rig.wash?`{float l_=dot(c,vec3(.2126,.7152,.0722)),k_=smoothstep(0.,.75,d.y);vec3 w_=l_*mix(vec3(${rig.wash[1].map(v=>v.toFixed(3)).join()}),vec3(${rig.wash[0].map(v=>v.toFixed(3)).join()}),k_);c=mix(c,w_,${rig.wash[2]?'.95*smoothstep(.06,.34,(c.b-c.r)/max(c.b,1e-4))':'.9'});}`:''}${rig.deep?`{float e_=asin(clamp(d.y,0.,1.))*57.29578,g_=dot(d,sun);c.g=max(c.g,c.b*.585);float up_=max(0.,(e_-7.)/13.7);up_=min(up_,1.+.62*(1.-exp(-max(0.,up_-1.)/.62)));c*=pow(vec3(.30,.34,.57),vec3(up_*max(.2,1.15-1.4*g_*g_)*${rig.deep.toFixed(3)}));${rig.dust?`{float l_=dot(c,vec3(.2126,.7152,.0722)),w_=exp(-e_/5.);c=mix(c,l_*(1.+.35*w_)*vec3(1.02,1.,1.04),min(1.,1.25*w_)*${rig.dust.toFixed(3)});c.g=max(c.g,mix(c.g,.5*(c.r+c.b),${rig.dust.toFixed(3)}));}`:''}${rig.dew?`c*=mix(vec3(1.),mix(vec3(1.45,1.08,1.),vec3(2.2,1.4,1.15),min(1.,g_*min(g_,0.)*2.2)),${rig.dew.toFixed(3)});`:''}}`:''}
+    ${rig.wash?`{float l_=dot(c,vec3(.2126,.7152,.0722)),k_=smoothstep(0.,.75,d.y);vec3 w_=l_*mix(vec3(${rig.wash[1].map(v=>v.toFixed(3)).join()}),vec3(${rig.wash[0].map(v=>v.toFixed(3)).join()}),k_);c=mix(c,w_,${rig.wash[2]?'.95*smoothstep(.06,.34,(c.b-c.r)/max(c.b,1e-4))':'.9'});}`:''}${rig.deep?`{float e_=asin(clamp(d.y,0.,1.))*57.29578,g_=dot(d,sun);c.g=max(c.g,c.b*.585);float up_=max(0.,(e_-7.)/13.7);up_=min(up_,1.+.62*(1.-exp(-max(0.,up_-1.)/.62)));c*=pow(vec3(.30,.34,.57),vec3(up_*max(.2,1.15-1.4*g_*g_)*${rig.deep.toFixed(3)}));${rig.dust?`{float l_=dot(c,vec3(.2126,.7152,.0722)),w_=exp(-e_/5.);c=mix(c,l_*(1.+.35*w_)*vec3(1.02,1.,1.04),min(1.,1.25*w_)*${rig.dust.toFixed(3)});c.g=max(c.g,mix(c.g,.5*(c.r+c.b),${rig.dust.toFixed(3)}));}`:''}${rig.dew?`c*=mix(vec3(1.),mix(vec3(1.45,1.08,1.),vec3(2.2,1.4,1.15),min(1.,g_*min(g_,0.)*2.2)),${rig.dew.toFixed(3)});`:''}${rig.east?`
+     {vec3 e0=mix(vec3(.76,1.36,1.77),vec3(.46,.86,1.32),smoothstep(3.,18.,e_));e0=mix(e0,vec3(.19,.42,.86),smoothstep(16.,30.,e_));e0=mix(e0,vec3(.10,.26,.60),smoothstep(28.,65.,e_));c=mix(c,e0*most*${rig.east.toFixed(3)},.9*(1.-smoothstep(0.,.75,g_)));}`:''}}`:''}
     ${rig.ember?`{float e_=asin(clamp(d.y,0.,1.))*57.29578,t_=dot(normalize(d.xz+1e-5),vec2(${Math.sin(rig.ember.at*PI/180).toFixed(4)},${(-Math.cos(rig.ember.at*PI/180)).toFixed(4)})),n_=pow(max(t_,0.),14.);
      vec3 over=mix(vec3(.40,.43,.50),vec3(.115,.17,.33),smoothstep(16.,55.,e_));
      vec3 here_=mix(mix(vec3(.55,.235,.17),vec3(.61,.37,.30),smoothstep(0.,5.5,e_)),mix(vec3(.53,.42,.40),over,smoothstep(9.,20.,e_)),smoothstep(5.,10.,e_));
@@ -451,6 +476,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
      // camera optics can spread it without a single pixel dominating.
      float a=acos(clamp(dot(d,sun),-1.,1.))*57.29578;
      // Dust and moisture throw the light forwards: the plates were shot in dry air with the sun masked out, and stay dark there.
+     ${rig.west?`{float w_=exp(-pow(a/${rig.west[3].toFixed(1)},3.)),n_=exp(-a*a/60.);c*=mix(vec3(1.),vec3(${rig.west.slice(0,3).map(v=>v.toFixed(3)).join()}),w_)*(1.+n_*vec3(1.2,1.25,.95))*(1.+.45*w_*exp(-max(0.,d.y)*9.5));c.g=max(c.g,mix(c.g,.97*c.r,w_));}`:''}
      if(aureole>0.)c+=(1.-.55*smoothstep(.35,1.1,dot(c,vec3(.2126,.7152,.0722))/most))*mix(vec3(.84,.96,1.06),tint*1.05,exp(-a/9.))*most*aureole*(.16*exp(-a/20.)+.22*exp(-a/6.));
      c+=tint*disc*(9.*smoothstep(.42,.2,a)+.16*exp(-a*a/3.4)+.05*exp(-a/3.2));
     }
@@ -468,7 +494,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
 // The dome and the air before the hills show the same sky, so they share one
 // picture on the card. Both leave with the venue, and the next one that needs
 // the picture sends it to the card again.
-const shown=new WeakMap<HTMLImageElement,T.Texture>()
+const shown=new WeakMap<Plate['image'],T.Texture>()
 export const plateMap=(p:Plate)=>{
  const was=shown.get(p.image);if(was)return was
  const map=new T.Texture(p.image);shown.set(p.image,map)

@@ -60,6 +60,9 @@ export function ringOnly(sc:T.Scene,masts=false){
  const box=new T.Box3()
  sc.traverse(o=>{
   if(!(o instanceof T.Mesh)||!o.castShadow)return
+  // The public and the crew are one mesh for each kind, with a box as large as the world, and each time they choose who stands in the map at
+  // all. Taken for a roof by that box, photographers in the ring and everybody at the rail stood in the sun without a shadow, and no arm laid one on a shirt.
+  if(o.userData.ownShade)return
   // One mesh for all of them, and they stand outside the rail.
   if(/^(Prams|What they work with|Gate leaf)$/.test(o.name)||masts&&crown.test(o.name)){o.castShadow=false;return}
   // Trees and horses round the ring are cards that carry their places with them, and their box
@@ -73,7 +76,7 @@ export function ringOnly(sc:T.Scene,masts=false){
 // The same for the shadow that is drawn once. The masts shine over the houses from close behind them, but a light without a
 // place knows only their direction, and would lay the shadow of a hall over half of the ring. A place that knows of a roof whose shade is seen says so with `castFar`.
 function lowOnly(sc:T.Scene){
- const box=new T.Box3();sc.traverse(o=>{if(!(o instanceof T.Mesh)||o.userData.castFar)return;box.setFromObject(o);if(crown.test(o.name)||!box.isEmpty()&&(box.max.y>7||box.min.x>46||box.max.x<-46||box.min.z>61||box.max.z<-61))o.userData.noShadow=true})
+ const box=new T.Box3();sc.traverse(o=>{if(!(o instanceof T.Mesh)||o.userData.castFar||o.userData.ownShade)return;box.setFromObject(o);if(crown.test(o.name)||!box.isEmpty()&&(box.max.y>7||box.min.x>46||box.max.x<-46||box.min.z>61||box.max.z<-61))o.userData.noShadow=true})
 }
 // Geneva. Two groups of lamps on the bridges reach him wherever he is, one from the right and
 // one from the left. The bridges span the ring forty metres apart, and he rides from one to the

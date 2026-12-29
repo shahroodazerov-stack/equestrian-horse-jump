@@ -93,6 +93,10 @@ export const foot={from:.06,to:.72,dark:.52} as const
 // shadow to one side: under a horse lies a soft pool a sixth darker than the sand, and a fence stands in a soft dark seam.
 // Three straight lights stand for those lamps here and two of them threw no shadow, so he floated.
 export const manyLamps=.8
+// Round an open ring at night stand six or eight masts. Two of them throw a shadow here, the others light the sand under a wheelbarrow and between
+// somebody's feet as if nothing stood there. On photographs of Wellington on a Saturday night (3f4b8f0bc5, 221f703031) the sand under a row of people
+// is a fifth darker than a metre in front of them, without a direction.
+export const mastLamps=.95
 
 const worked=new WeakSet<T.Material>()
 // Give a material one more line at the end of its light. Whatever else has been
@@ -204,6 +208,19 @@ export function follow(list:readonly Limb[],zenith:number){
 }
 
 // ---- What stands still ------------------------------------------------------
+// The crew of a ring is bent by a shader of its own, which the picture from above cannot read: nobody was in it, and beside a tub that stood
+// in its soft dark people stood on nothing. For that one picture each of those who stay is a pair of legs, a trunk and a head of plain boxes.
+const parts=[[-.11,.44,.02,.13,.88,.24],[.11,.44,-.03,.13,.88,.24],[0,1.16,0,.44,.62,.25],[0,1.62,0,.17,.26,.20]] as const
+export function standIns(sc:T.Scene){
+ const who:[number,number,number][]=[];sc.traverse(o=>{
+  const posts=o.userData.posts as (()=>[string,number,number,number,boolean,number][])|undefined;if(typeof posts==='function')for(const [,,x,z,walks,y] of posts())if(!walks&&Math.abs(y)<.4)who.push([x,y,z])
+  for(const q of (o.userData.standing??[]) as {x:number,y:number,z:number}[])if(Math.abs(q.y)<.4)who.push([q.x,q.y,q.z])
+ })
+ if(!who.length)return
+ const e=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial(),who.length*parts.length),m=new T.Matrix4(),turn=new T.Quaternion(),up=new T.Vector3(0,1,0),at=new T.Vector3(),size=new T.Vector3()
+ who.forEach(([x,y,z],i)=>{const a=i*2.4,c=Math.cos(a),s=Math.sin(a);turn.setFromAxisAngle(up,a);parts.forEach(([u,v,w,b,h,d],k)=>e.setMatrixAt(i*parts.length+k,m.compose(at.set(x+c*u+s*w,y+v,z-s*u+c*w),turn,size.set(b,h,d))))})
+ e.name='Where the crew stands';e.frustumCulled=false;sc.add(e);return ()=>{sc.remove(e);e.geometry.dispose();(e.material as T.Material).dispose();e.dispose()}
+}
 // From above, once: how high the highest thing stands over each point of the
 // ring, and how low the lowest. Then the open sky over the ground.
 const tall=3.2
@@ -292,7 +309,7 @@ onVenue('contact',({scene,course,low})=>{
  for(const a of shade.bodyA.value)a.set(0,-9,0,0)
  noFeet()
  const roof=course.mode!==1&&course.mode!==2&&!course.land&&stops[course.circuit?.site??0].scene==='hall'
- if(roof)shade.overLamps.value=manyLamps
+ const masts=!roof&&!!spotFor(course)?.floods,over=roof?manyLamps:masts?mastLamps:0
  const row=spotFor(course)?.row,offHim=(o:T.Object3D)=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())offTheHair(m)}
  hair.lamps.value=row==='final'?.12:row==='blue'||course.night&&row==='lamps'?1:row==='lamps'||row==='barn'?0:hair.sun
  hair.below.value=['hall','glass'].includes(stops[course.circuit?.site??0].scene)&&(row==='final'||row==='lamps')?hair.lit:.32
@@ -311,7 +328,7 @@ onVenue('contact',({scene,course,low})=>{
  if(!low)scene.userData.contact=true
  const before=scene.onBeforeRender
  scene.onBeforeRender=(...all)=>{
-  before.apply(scene,all);lens();const [r,,eye]=all
+  before.apply(scene,all);lens();if(over)shade.overLamps.value=over;const [r,,eye]=all
   // The distant shadow aims at empty sky, with half of the place put away.
   if(busy||(eye as T.PerspectiveCamera).far<=1)return
   if(!pair?.parent){
@@ -330,11 +347,11 @@ onVenue('contact',({scene,course,low})=>{
    }
   }
   if(stale&&box){
-   stale=false;busy=true
+   stale=false;busy=true;const away=standIns(scene)
    try{picture?.dispose();picture=fromAbove(r,scene,box,scene.children.filter(o=>o===pair||!!o.getObjectByName('Thalia')),zenith,low?768:1024);shade.openSky.value=picture.texture;shade.openBox.value.set(box.x,box.z,box.w,box.l)}
-   finally{busy=false}
+   finally{busy=false;away?.()}
   }
   if(!low){follow(list,zenith);leaning(under)}
  }
- return {update:s=>{if(!low)treadAt(course,s)},change(){stale=!!box},dispose(){scene.onBeforeRender=before;if(roof)shade.overLamps.value=0;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
+ return {update:s=>{if(!low)treadAt(course,s)},change(){stale=!!box},dispose(){scene.onBeforeRender=before;if(over)shade.overLamps.value=0;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
 })

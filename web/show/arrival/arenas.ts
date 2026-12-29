@@ -108,7 +108,7 @@ export const arenas:Record<string,readonly Known[]>={
  AlUla:[
   {what:'the towers of sandstone behind the boards',at:[-215,44,15],tall:88,half:95},
   {what:'the terrace under its sails',at:[30,5,0],tall:10,half:50},
-  {what:'the great cliff past the far end',at:[-80,45,-560],tall:95,half:190}],
+  {what:'the brown mountain past the far end',at:[-420,48,-840],tall:95,half:330}],
  'Saint-Tropez':[
   {what:'the white tent of the guests',at:[17.4,4.4,14.6],tall:9,half:46},
   {what:'the terrace over the gate',at:[-4,4.4,61],tall:9,half:25},
