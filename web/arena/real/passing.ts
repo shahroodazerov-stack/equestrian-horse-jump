@@ -58,10 +58,10 @@ export function large(kind:'Bus'|'Lorry',left=false):Shape{
   const door=left?1:-1,x=1.256
   for(const e of [1,-1]){
    // A dark band with the panes in it, each with a bright bar where the upper part tips in.
-   const from=[-4.95,-3.55,-2.15,-.75,.65,2.05,3.45],doors=e===door?[1,5]:[]
-   from.forEach((z,i)=>{if(doors.includes(i)){side(e,x,.36,2.44,z,z+1.3,dark);for(const d of [0,1]){const a=z+.06+.61*d;side(e,x+.006,.50,1.28,a,a+.55,glassOf);side(e,x+.006,1.36,2.36,a,a+.55,glassOf);side(e,x+.012,.95,1.35,a+(d?.02:.49),a+(d?.06:.53),bright)}return}
+   const from=[-4.95,-3.55,-2.15,-.75,.65,2.05,3.45],doors=e===door?[3,6]:[]
+   from.forEach((z,i)=>{if(doors.includes(i)){if(i===6)z=3.72;side(e,x,.36,2.44,z,z+1.3,dark);for(const d of [0,1]){const a=z+.06+.61*d;side(e,x+.006,.50,1.28,a,a+.55,glassOf);side(e,x+.006,1.36,2.36,a,a+.55,glassOf);side(e,x+.012,.95,1.35,a+(d?.02:.49),a+(d?.06:.53),bright)}return}
     side(e,x,1.16,2.44,z-.05,z+1.35,dark);side(e,x+.006,1.22,2.02,z,z+1.30,glassOf);side(e,x+.006,2.06,2.38,z,z+1.30,glassOf)})
-   side(e,x,1.26,2.42,4.83,5.26,glassOf);side(e,x+.004,.92,.98,-5.3,5.2,dark);side(e,x+.004,.33,.38,-5.38,5.3,dark);for(const z of [-4.4,-1.9,-.6,1.6])side(e,x+.003,.40,.90,z,z+.02,dark);side(e,x+.004,.50,.84,-5.2,-4.5,dark)
+   side(e,x,1.26,2.42,e===door?5.08:4.83,5.26,glassOf);side(e,x+.004,.92,.98,-5.3,5.2,dark);side(e,x+.004,.33,.38,-5.38,5.3,dark);for(const z of [-4.4,-1.9,-.6,1.6])side(e,x+.003,.40,.90,z,z+.02,dark);side(e,x+.004,.50,.84,-5.2,-4.5,dark)
    box(.05,.98,1.08,5.24,5.34,bright,0,e*1.22)}
   nose(-1.13,1.13,1.02,2.40,5.335,dark);nose(-1.07,-.01,1.08,2.36,5.342,glassOf);nose(.01,1.07,1.08,2.36,5.342,glassOf);nose(-1.0,1.0,2.46,2.78,5.335,dark);nose(-1.2,1.2,.30,.62,5.36,dark);for(const e of [1,-1]){nose(e*.94-.17,e*.94+.17,.66,.84,5.335,bright);nose(e*.60-.07,e*.60+.07,.68,.82,5.335,bright);tail(e*1.06-.09,e*1.06+.09,.80,1.24,-5.41,red)}
   nose(-.26,.26,.44,.56,5.366,bright);tail(-.95,.95,1.52,2.36,-5.41,glassOf);tail(-.86,.86,.72,1.36,-5.41,dark);tail(-1.18,1.18,.30,.60,-5.43,dark);tail(-.26,.26,.62,.72,-5.436,bright)
