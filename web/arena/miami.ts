@@ -80,21 +80,23 @@ export const miami:Setting={fair:null,land:{city,woods:'dune',plants:wild,sown:p
  for(let i=0;i<9;i++)pavilion(k,{x:-16.5+i*4.7,z:-47.5,yaw:0,long:4.6,wide:5,eave:2.6,rise:.95,shape:'arch',sides:['open','white','white','white']});peaks(k,{x:2,z:-41.4,yaw:0,long:27,wide:3,eave:2.5,rise:1.1,n:9});for(let i=0;i<7;i++)dine(-14+i*4.6+lot(i,3),-41.2+.5*lot(i,4),.01,5,.7);for(let i=0;i<(low?12:44);i++)k.person(-19+40*lot(i,21),.01,-44.4+2.2*lot(i,22),false,6.28*lot(i,23))
  hoarding(k,[[-22,-51],[25,-51],[25,-31]],{h:1.05,wide:3.4,pic:i=>i%2?names(i%4===1?2:0):undefined,cloth:i=>[red,navy,0xf0f0ec,navy][i%4],out:-1});const flags=standards(k,Array.from({length:14},(_,i)=>({x:-15+i*2.6,z:-38.7,h:6.4,team:['FRA','GER','USA','GBR','BEL','NED','IRL','SWE','ITA','SUI','BRA','MEX','ESP','JPN'][i],wide:1.5})));yield
  // ---- the sea side: two towers of navy cloth with the screen between them, and four deep at the board ----
+ // The bank falls away to the water by a metre and a third, and whoever stands on it goes down with it.
+ const bank=(x:number,z:number)=>{const t=Math.min(1,Math.max(0,1+(x-48.4-.085*z)/30));return -1.35*t*t*(3-2*t)+.02}
  const A=alloy()
  const S=new Face(b,23.9,0,55.15,-PI/2),wide=4.9,high=2.9,y0=5.2;S.box(paint('steel',0x1b1d20),-wide/2-.08,wide/2+.08,y0-high/2-.08,y0+high/2+.08,-.35,-.02,'');for(const u of [-2.4,0,2.4])b.pipe(A,[S.at(u,0,-.6),S.at(u,8.9,-.6)],.03,5);for(const v of [1.2,2.6,3.6,7.2,8.8])b.pipe(A,[S.at(-2.5,v,-.6),S.at(2.5,v,-.6)],.024,4);const m=S.at(0,y0,0),screens=[{x:m[0],y:y0,z:m[2],yaw:-PI/2,w:wide,h:high}]
  // The first row has no gap that somebody could still squeeze into, and each row behind it stands looser and looks between the heads.
  // Round the man with the camera they leave him room.
  const lens=[46.6]
  for(const [row,gap] of [[0,.54],[1,.58],[2,.80],[3,1.4],[4,3.2]] as const)for(let i=0,z=-22.4+.2*row;z<48.6;i++){const q=row*977+i;z+=gap*(low?2.6:1)*(.82+.40*lot(q,2));if(lot(Math.floor(z/2.3),5)<.03+.11*row||lot(q,6)<.04||lens.some(o=>abs(o-z)<(row<2?1.05:.6)))continue;k.person(20.88+row*.60+(row?.18*lot(q,3):.05*lot(q,3)),-.16,z,false,-PI/2,row?'peers':'leans')}
- brollies(s,[[25.0,-14.5,0],[26.4,1.5,5],[26.2,17.4,0],[26.1,35.8,5],[29.4,24.5,1],[31.2,9.8,3],[32.5,33.4,4],[33.6,-15.6,5],[36.4,14.2,2],[35.1,45.0,0],[37.2,-1.8,1]])
- for(let i=0;i<(low?8:30);i++)k.person(26+13*lot(i,31),0,-34+130*lot(i,32),false,6.28*lot(i,33));yield
+ brollies(s,[[25.0,-14.5,0],[26.4,1.5,5],[26.2,17.4,0],[26.1,35.8,5],[29.4,24.5,1],[31.2,9.8,3],[32.5,33.4,4],[33.6,-15.6,5],[36.4,14.2,2],[35.1,45.0,0],[37.2,-1.8,1]],bank)
+ for(let i=0;i<(low?8:30);i++){const x=26+13*lot(i,31),z=-34+130*lot(i,32);k.person(x,bank(x,z),z,false,6.28*lot(i,33))};yield
  // ---- behind the house: the schooling ring at the water, boards in navy and red round it ----
  hoarding(k,[[20.2,65.4],[20.2,103.4],[-24.4,103.4],[-24.4,88]],{h:1.05,wide:3.35,pic:i=>[undefined,names(3),names(0),undefined,names(6)][i%5],cloth:i=>[navy,red,navy,navy,red][i%5]});t.practice([[12,80,.15,1.2],[4,90,1.45,.95],[-12,95,-.2,1.3],[13,96,.3,1.05]])
  for(const [x,z,a] of [[8.4,64.6,2.8],[7.6,65.9,.4],[10.6,82,2.2],[2.6,88.2,.9],[-10,97,3.1],[17,92,4.5],[18.6,75,4.6]] as const)k.person(x,.01,z,false,a)
  // ---- the beach ----
  winged(k,26.6,83.5,PI/2);shed(k,19.0+4.2,72.6,-PI/2-.25);guards(k,33,-236,PI/2+.1,{wall:0xd9688c,trim:0xf3e9d2,roof:0x3f7fb2,rail:0xf0f0ea});yield
- hire(s,k,'North',{at:[-8,-112,33,-62],umbrella:[0xf2ece8,0xdb5c86],seat:0xd9688f});hire(s,k,'Next',{at:[-4,-190,35,-136],umbrella:[0x2f7fb8,0xeceeea],seat:0x2f6fa6,full:.72});yield
- hire(s,k,'South',{at:[-14,118,33,158],umbrella:[0xe9dfc8,0xe3d7bb],seat:0xf0ebdf});hire(s,k,'Turquoise',{at:[-12,176,33,226],umbrella:[0x35a9ad,0x2f9ba2],seat:0x35a9ad,full:.8});if(!low)hire(s,k,'Red',{at:[-14,246,31,290],umbrella:[0xc9372f,0xc23029],seat:0xd8d2c4,full:.75})
+ hire(s,k,'North',{at:[-8,-112,33,-62],lie:bank,umbrella:[0xf2ece8,0xdb5c86],seat:0xd9688f});hire(s,k,'Next',{at:[-4,-190,35,-136],lie:bank,umbrella:[0x2f7fb8,0xeceeea],seat:0x2f6fa6,full:.72});yield
+ hire(s,k,'South',{at:[-14,118,33,158],lie:bank,umbrella:[0xe9dfc8,0xe3d7bb],seat:0xf0ebdf});hire(s,k,'Turquoise',{at:[-12,176,33,226],lie:bank,umbrella:[0x35a9ad,0x2f9ba2],seat:0x35a9ad,full:.8});if(!low)hire(s,k,'Red',{at:[-14,246,31,290],lie:bank,umbrella:[0xc9372f,0xc23029],seat:0xd8d2c4,full:.75})
  for(const [x,z,a] of [[-25.6,-60,.3],[-30,-71,.1],[-28,110.6,3],[-22,-98,PI/2]] as const)kiosk(k,x,z,a);for(const [x,z,a,c] of [[-43.6,-22,.05,0xf0f0ec],[-42.8,12,3.2,0x2c3134],[-44.4,15.6,3.1,0xf0f0ec],[-42.4,52,.1,0xf0f0ec],[-27.6,84,1.9,0x2c3134],[29,38,2.9,0xf0f0ec]] as const)cart(k,x,z,a,c)
  for(let i=0;i<(low?10:34);i++)k.person(-46+6*lot(i,41),.01,-74+178*lot(i,42),false,lot(i,43)<.5?0:PI);yield
  // ---- pots at the arch and the corners: geraniums there, blue hydrangeas under the house ----
@@ -106,7 +108,7 @@ export const miami:Setting={fair:null,land:{city,woods:'dune',plants:wild,sown:p
  backstage(k,G,-25.2,64.8,.2,5);cable(k,[[20.9,61],[21.8,56.6],[22.4,48.6],[21.9,40]],{seed:3});cable(k,[[20.7,61],[21.5,56],[22.1,48.2]],{seed:8});ramp(k,14.1,66.4,0,4)
  for(let x=-17.4;x<8.6;x+=3.4)g.row([x,60.7],[x+1.1,60.7],{leaf:'fern',h:.7,wide:.5,thick:5,flower:'hydrangeas',dye:[0x6b86dc,0x8fa6ea],every:2})
  /* With the sun behind them the crowns along Collins Avenue are a dull olive, 85, 80 and 51 on the photograph, and not lime. */const late_=s.c.circuit?.hour==='evening',sway=palms(s,stems.filter((_,i)=>!low||i%2).map(q=>late_?{...q,dark:Math.min(.62,(q.dark??0)+.34),tint:[1,.86,.80] as const}:q)),breaks=surf(s.sc,{at:49.9,lean:.085,level:-1.1,bars:[26,9],high:.62,every:5.2,mid:0,long:230,ships:[[-13.5,196,-1],[21,228,1],[-39,150,1]],skis:[[84,1,16.5,61,20,0xd9482c],[131,-1,19,83,31,0xe7c63a]]},low);const clocks=heapsOf(s.c);for(const [i,h] of clocks.entries())clock(k,h.x,h.z,Math.atan2(-h.x,17-h.z)+(i?.3:-.25));gear(s,G);end('Collins Park');g.end();t.end();const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}};
- // All day long people go up and down where the sand is wet and firm, and a few higher up on the way to the pier. The bank falls away under them.
- const bank=(x:number,z:number)=>{const t=Math.min(1,Math.max(0,1+(x-48.4-.085*z)/30));return -1.35*t*t*(3-2*t)+.02};strolls(s.sc,[{way:[[36.6,-128],[40.4,-66],[45.4,0],[50.6,62],[55.8,124]],y:bank,n:17,wide:4.4},{way:[[31.4,-96],[34.8,-30],[38.6,34],[43.6,96]],y:bank,n:8,wide:1.6}],{low,seed:20})
+ // All day long people go up and down where the sand is wet and firm, and a few higher up on the way to the pier. They go down with the bank.
+ strolls(s.sc,[{way:[[36.6,-128],[40.4,-66],[45.4,0],[50.6,62],[55.8,124]],y:bank,n:17,wide:4.4},{way:[[31.4,-96],[34.8,-30],[38.6,34],[43.6,96]],y:bank,n:8,wide:1.6}],{low,seed:20})
  const air=aloft(s,'miami');return {screens,step:q=>{flags(q[0]);sway(q[0]);breaks();air(q[0])},things:[inside(18.6,-23,-1.2,2.4,1.6),inside(-20,51.5,-.9,.8,1.8),inside(6.4,59,-1,1.6,1.7),inside(18.6,59,-1,.7,1.6),inside(-19.2,-22,-1,.7,1.6),{x:9.75,z:58.75,r:.6,h:2.3},...clocks.map(({x,z})=>({x,z,r:1.7,h:3.2}))]}}
 }

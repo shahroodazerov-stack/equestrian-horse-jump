@@ -49,6 +49,9 @@ const years=new Set<ScanName>(['f09','f14','w02','w04'])
 // In linear light, as hair is in a hall and in the shade: hardly anybody is as fair as the bottle promises.
 const black=0x1a1412,dark=0x2c1f18,brown=0x433024,chestnut=0x563f2f,fair=0x786046,blond=0x967e5a
 const north=[brown,brown,dark,chestnut,fair,blond,fair,brown],mixed=[dark,brown,brown,chestnut,dark,fair,black,blond],south=[black,dark,dark,brown,black]
+// Where it has been out in the sun all week it is a step fairer than it grew: on the photograph of the end stand at Collins Park hardly one
+// head in four is as dark as ours were, and with the sun from the side brown hair is a light red brown.
+const faded=new Map([[black,dark],[dark,brown],[brown,0x6a4a34],[chestnut,0x80603f],[fair,0xa3855a],[blond,0xb89a68]])
 // Has to come before the figures are made, for what is under it takes its colour.
 export function loosen(list:Guest[],c?:Course){
  const p=placeOf(c),share=p.long??.5,deep=p.dark??.3
@@ -56,7 +59,7 @@ export function loosen(list:Guest[],c?:Course){
   const size=g.scan&&!g.job&&!g.gear&&!g.pair?heads[g.scan]:undefined;if(!size||g.sheet==='rail'&&g.pair)continue
   const own=part(sin(g.phase*71.3+g.x*5.3+g.z*2.3)*27183.1828),r=(k:number)=>part(own*(13.7+k*7.3)+k*.41),old=years.has(g.scan!)
   if(r(1)>share*(old?.55:1))continue
-  const hues=r(2)<deep?south:deep<.2?north:mixed;g.mane=hues[floor(hues.length*r(3))];g.loose=r(4)<(old?.7:.26)?2:1
+  const hues=r(2)<deep?south:deep<.2?north:mixed,hue=hues[floor(hues.length*r(3))];g.mane=p.faded&&r(5)<p.faded?faded.get(hue)??hue:hue;g.loose=r(4)<(old?.7:.26)?2:1
  }
 }
 const hangs=`

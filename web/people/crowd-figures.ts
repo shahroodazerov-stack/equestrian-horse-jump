@@ -175,7 +175,9 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  if(!stars.length&&(!present.length||most<=0))return undefined
  crew.push(...stars)
  // Those who stand still at their work, a line of the stage for each below all the others: see `stand`.
- const posts=crew.map((_,i)=>i).filter(i=>i>=hired&&(!crew[i].walk||crew[i].job==='hand')&&!isStar(crew[i].job)).slice(0,120)
+ // A big ground has more of them than there are lines. First come those on the sand, then those behind the rail, and last who stands up in a house.
+ const off=(i:number)=>{const p=crew[i];return hypot(max(0,abs(p.x)-41),max(0,abs(p.z)-60))+(abs(p.y)>.5?30:0)}
+ const posts=crew.map((_,i)=>i).filter(i=>i>=hired&&(!crew[i].walk||crew[i].job==='hand')&&!isStar(crew[i].job)).sort((a,b)=>off(a)-off(b)).slice(0,120)
  const slots=most+90+crew.length-hired,lines_all=slots+posts.length,team=drawn.map(k=>members.get(k)!),frames:(Shape|Frame|ScanFrame)[]=[...team.map(m=>m.shape),...taken,...stars.map(g=>packOf(g.job!)!.frame)]
  // Everybody who may come, one after the other in the same buffers.
  const rounds=most>0&&near.finest()>0?team.map(m=>smooth(m.shape)):[],verts=team.reduce((n,m,i)=>n+m.shape.n+m.shape.far.n+(rounds[i]?.n??0),0),index=new Uint32Array(team.reduce((n,m,i)=>n+m.shape.full.length+m.shape.lite.length+m.shape.far.index.length+(rounds[i]?.index.length??0),0)),position=new Int16Array(verts*4),uv=new Int16Array(verts*2),skin=new Uint8Array(verts*8),face=new Int8Array(verts*8),runs:number[][]=[]
@@ -618,7 +620,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   })
  });g.addEventListener('dispose',()=>{for(const f of gone)f()})
  if(folk)for(const b of folk.books)sc.add(b.mesh)
- sc.add(mesh);mesh.userData.posts=()=>posts.map(i=>[crew[i].job,scanAt(i),crew[i].x,crew[i].z,!!crew[i].walk]);mesh.userData.cost=cost;mesh.userData.stars=bodies;mesh.visible=false
+ sc.add(mesh);mesh.userData.posts=()=>posts.map(i=>[crew[i].job,scanAt(i),crew[i].x,crew[i].z,!!crew[i].walk,crew[i].y]);mesh.userData.cost=cost;mesh.userData.stars=bodies;mesh.visible=false
  // The thing in somebody's hands, at the moment of the last picture, in the world: where it is held, which way it lies and what is its upper side.
  const lines_=new Map(crew.map((g,i)=>[g,i]))
  const toolOf=(g:Guest,to:Tool):boolean=>{
