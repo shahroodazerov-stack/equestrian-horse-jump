@@ -11,7 +11,7 @@ import {group} from '../mesh'
 import {paint} from './surfaces'
 
 const {PI,abs,asin,floor,hypot,max,min,round}=Math
-const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0xb89a7a,BEAM=0xa38563,NIGHT=0x333d44
+const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0xa98668,BEAM=0x966c50,NIGHT=0x333d44
 export const levels={walk:1.28,first:1.72,rise:.335,tread:.82,rows:8,terrace:4.45,balcony:8.86,eave:13.55} as const
 const {walk:W,first:Y0,rise,tread,rows,terrace:F,balcony:U,eave:R}=levels
 const bay=7.04,half=38.7,back=-20.7
@@ -47,10 +47,10 @@ export function grandstand(stage:Stage,cloth:Cloths){
  const rooms=group(t.root)
  // ---- the wall of the first floor: rooms of glass on the west, the open hall behind the box, white brick with slits of black glass on the east
  {const z=-12.6,pane=paint('glass',0x2b373d),top=U-.76,glaze=(p:number,q:number)=>{const n=max(1,round((q-p)/1.6));for(let i=0;i<n;i++){const u=p+(q-p)*i/n,v=p+(q-p)*(i+1)/n;room(rooms,0x5d747c,(u+v)/2,(F+top)/2+.01,z-.03,v-u-.08,top-F-.22,.02);b.slab(dark,u,(F+top)/2,z+.03,.09,top-F,.1,'tb')}b.slab(dark,(p+q)/2,F+2.55,z+.03,q-p,.07,.08,'lr',[1,0,0])}
-  const wall=(p:number,q:number)=>{tint(2.05+.09*r());b.quad(white,[p,F,z],[q,F,z],[q,top,z],[p,top,z],[1,0,0]);b.hue=undefined}
+  const wall=(p:number,q:number)=>{tint(2.75+.10*r());b.quad(white,[p,F,z],[q,F,z],[q,top,z],[p,top,z],[1,0,0]);b.hue=undefined}
   for(const [p,q] of [[-37,-31.2],[-29.6,-24],[-22.6,-17],[-15.8,-10.8],[-9.6,-5.4]] as const)glaze(p,q);for(const [p,q] of [[-31.2,-29.6],[-24,-22.6],[-17,-15.8],[-10.8,-9.6],[-5.4,-3.3]] as const)wall(p,q);b.quad(paint('render',0x14181a),[-3.3,F,z-2.6],[3.3,F,z-2.6],[3.3,top,z-2.6],[-3.3,top,z-2.6]);for(const s of [-1,1])b.quad(white,...(s<0?[[-3.3,F,z],[-3.3,F,z-2.6],[-3.3,top,z-2.6],[-3.3,top,z]]:[[3.3,F,z-2.6],[3.3,F,z],[3.3,top,z],[3.3,top,z-2.6]]) as [P3,P3,P3,P3])
   b.slab(galv(),-1.4,(F+top)/2-.2,z-2.2,.12,3.4,.3,'');b.slab(galv(),1.2,(F+top)/2-.2,z-2.2,.12,3.4,.3,'')
-  const slits=[8.6,10.0,11.3,13.6,15.0,16.3,19.4,20.8,22.1,24.4,25.8,27.1,29.6,31.0,32.4];let p=3.3;for(const s of slits){wall(p,s-.20);b.hue=r()<.45?[9+5*r(),6.4+3*r(),3.6+1.6*r()]:[3+3*r(),3+2.6*r(),2.8+2*r()];b.quad(pane,[s-.20,F+.05,z-.12],[s+.20,F+.05,z-.12],[s+.20,top,z-.12],[s-.20,top,z-.12],[0,1,0]);b.hue=undefined;for(const q of [-1,1])b.quad(dark,...(q<0?[[s-.20,F,z],[s-.20,F,z-.12],[s-.20,top,z-.12],[s-.20,top,z]]:[[s+.20,F,z-.12],[s+.20,F,z],[s+.20,top,z],[s+.20,top,z-.12]]) as [P3,P3,P3,P3]);p=s+.20}wall(p,half)}
+  const slits=[8.6,10.0,11.3,13.6,15.0,16.3,19.4,20.8,22.1,24.4,25.8,27.1,29.6,31.0,32.4];let p=3.3;for(const s of slits){wall(p,s-.20);b.hue=r()<.55?[15+9*r(),11+6*r(),6.4+3.5*r()]:[4+5*r(),4+4.6*r(),3.9+4*r()];b.quad(pane,[s-.20,F+.05,z-.12],[s+.20,F+.05,z-.12],[s+.20,top,z-.12],[s-.20,top,z-.12],[0,1,0]);b.hue=undefined;for(const q of [-1,1])b.quad(dark,...(q<0?[[s-.20,F,z],[s-.20,F,z-.12],[s-.20,top,z-.12],[s-.20,top,z]]:[[s+.20,F,z-.12],[s+.20,F,z],[s+.20,top,z],[s+.20,top,z-.12]]) as [P3,P3,P3,P3]);p=s+.20}wall(p,half)}
  // ---- black columns, the balcony on them with a pale edge of steel, and the rooms behind it
  const N=round(2*half/bay),X=(i:number)=>-bay*N/2+bay*i
  for(let i=0;i<=N;i++){b.pipe(dark,[[X(i),F,-10.5],[X(i),U-.7,-10.5]],.15,low?6:12);b.pipe(dark,[[X(i),U,-10.9],[X(i),R+.2,-10.9]],.12,low?5:10)}
@@ -113,5 +113,5 @@ export function grandstand(stage:Stage,cloth:Cloths){
  void alu
  // Under the balcony it is always dusk, and under the roof the light comes in from the ring.
  t.end((x,y,z,nx,ny)=>{void x;void nx;if(z>-1.7)return y>R-.2?.62:1;const deep=max(0,min(1,(-z-1.7)/9.5));if(y>U-.9&&y<R+.2)return .80-.26*deep+(ny<-.5?-.04:0);if(y>=F-.3&&z<-8)return 1-.10*min(1,(-8-z)/4.5);return y>W-.1?.86-.22*deep:.9})
- glazing(stage.sc,rooms,false,false,'Rooms of the stand',false,.10,{line:.115,far:[.15,.18,.115]});rooms.removeFromParent()
+ glazing(stage.sc,rooms,false,false,'Rooms of the stand',false,.10,{line:.088,far:[.15,.18,.115]});rooms.removeFromParent()
 }

@@ -21,7 +21,7 @@ import {walk} from './real/terrace'
 import {Tiers,alu,black,galv,night} from './real/tiers'
 import {paint,settle} from './surfaces'
 import {Cloths} from './versailles-cloth'
-import {garden} from './versailles-garden'
+import {garden,lapping} from './versailles-garden'
 import {avenue,box,canal,deck,edge,far,gone,ground,half,near,park,rise,screens,seen,trees} from './versailles-plan'
 
 const {PI,abs,floor,hypot,max,min,round,sin,cos}=Math
@@ -187,7 +187,7 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
  built.things=[...(built.things??[]),...atWork(stage,b,r)]
  const frame=group(root);b.into(frame);settle(frame,{cell:70})
  cloth.into(group(sc));print.into(group(sc))
- return built
+ built.step=s=>{lapping.value=s[0]/120};return built
 }
 const lawn_=-1.45
 // The land along the canal as far as the palace, in one piece.
