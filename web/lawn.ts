@@ -123,7 +123,7 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
    lawnBase*=mix(mix(vec3(.78,.91,.92),vec3(1.18,1.07,.92),h_.y)*${blades<8&&!low?'(.42+1.02*h_.z*h_.z+.2*h_.z)':'(.68+.60*h_.z)'},vec3(.88+.14*h_.z),.85*bladeFar);
    lawnBase=mix(lawnBase,dot(lawnBase,vec3(.3,.6,.1))*vec3(2.05,1.62,.78),dead);lawnBase*=1.-.35*load;
    // Against the sun the ground they stand on is lit through its leaves. The last blades before it were black ticks on that.
-   bladeBack=1.+max(0.,-dot(normalize(look_e.xz+1e-4),toSun.xz))*(1.-look_e.y*look_e.y)*mix(.45,1.65,smoothstep(4.,7.5,far_));
+   bladeBack=1.+max(0.,-dot(normalize(look_e.xz+1e-4),toSun.xz))*(1.-look_e.y*look_e.y)*mix(.10,1.45,smoothstep(4.2,8.,far_));
    vec3 N_=normalize(cross(T_,W_));N_*=N_.y<0.?-1.:1.;
    // Leaves that the mower laid towards a low sun lie in light all the same: it comes through them, and from those beside them. By
    // their angle alone one stripe of the mower was black and the next one yellow.

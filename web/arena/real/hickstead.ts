@@ -302,7 +302,6 @@ function field_(s:Stage,screens:NonNullable<Built['screens']>,wet:ReturnType<typ
  for(const [x,z,q] of [[-31,29,3.9],[10.6,-99.2,2.2],[17,-99,5.4],[19,-91,5.6],[23.5,-85.5,2]] as const)things.push({x,z,r:q,h:12})
  // The screen on its trailer, among the cars, and a second clock on the grass.
  {const f=new Face(b,-52.4,0,-13.6,PI/2-.12);screens.push({x:f.at(0,0,.2)[0],y:5.2,z:f.at(0,0,.2)[2],yaw:f.yaw,w:7.2,h:4.05});f.box(P.dark(),-3.75,3.75,3.05,7.35,-.45,.12,'');for(const u of [-3,3])f.box(P.zinc(),u-.12,u+.12,0,7.2,-.7,-.45,'tb');f.box(paint('steel',0xd9dbd8),-4.2,4.2,.45,1.0,-2.2,.1,'');for(const u of [-2.6,2.6])f.turned(u,.36,.0,0).box(P.dark(),-.36,.36,0,.7,-.2,.14,'');const n=print.face('screenboard',512,90,words('HICKSTEAD','#eef0ea','#27405f','600',.66));f.box(P.white(),-3.7,3.7,1.5,2.7,0,.06,'k');print.quad(f.at(-3.65,1.55,.08),f.at(3.65,1.55,.08),f.at(3.65,2.65,.08),f.at(-3.65,2.65,.08),n)}
- for(const q of [[-3,30],[28,-20],[-24,-60],[40,-70],[30,-88]] as Corner[])if(near(q[0],q[1])>2.6){k.person(q[0],0,q[1],false,r()*6);k.person(q[0]+.8,0,q[1]+.5,false,r()*6)}
  g.end(s.root);end('Field',true);return things
 }
 function* build(s:Stage):Generator<undefined,Built,undefined>{

@@ -370,7 +370,6 @@ function lawn(s:Stage):NonNullable<Built['things']>{
  let n=0;for(const q of [[-9,-6],[27,-52],[-34,-62],[34,-20],[-32,24],[8,46],[-6,-84],[40,-64]] as Corner[]){if(n>3||!free(q[0],q[1],2.8)||things.some(t=>hypot(t.x-q[0],t.z-q[1])<5))continue;n++;const f=new Face(b,q[0],0,q[1],atan2(-q[0],8-q[1]));f.box(paint('timber',0x14513b),-.07,.07,0,1.5,-.05,.05,'b');f.box(paint('steel',0x10492f),-.62,.62,1.45,3.0,-.09,.09,'');for(const e of [0,1]){const F=e?f.turned(0,0,0,PI):f;const t=print.face('clockboard',220,90,words('ARNSBECK','#0f4a33','#dcc77e','600',.6));print.quad(F.at(-.56,2.45,.10),F.at(.56,2.45,.10),F.at(.56,2.9,.10),F.at(-.56,2.9,.10),t);dial(k,F,0,1.98,.38,low,paint('steel',0xcdb56c),'#17241e','#f4f2ea')}
   g.bed([[q[0]-.9,q[1]-.7],[q[0]+.9,q[1]-.7],[q[0]+.9,q[1]+.7],[q[0]-.9,q[1]+.7]],{leaf:'geranium',flower:'marigolds',tints:[0xe2b32c,0xe9c03a],h:.6,s:.32,gap:.3});things.push({x:q[0],z:q[1],r:1.1,h:3})}
  // Stewards in green jackets with nothing to do for a minute.
- for(const q of [[-14,-41],[-31,-27],[24,33]] as Corner[])if(free(q[0],q[1],2.6)){k.person(q[0],0,q[1],false,r()*6);k.person(q[0]+.8,0,q[1]+.3,false,r()*6)}
  g.end(s.root);end('Ring dress',true);return things
 }
 function buggy(k:Works,x:number,z:number,turn:number){
