@@ -15,7 +15,7 @@ const {PI,sin,cos,min,max,round,sqrt,hypot,abs,floor}=Math
 const C=(r:number,g:number,b:number)=>new T.Color(r,g,b)
 // ---- the choice of each show ----
 const petals={white:[C(1.26,1.22,1.10),C(1.14,1.12,.94)],pink:[C(.80,.30,.44),C(.88,.54,.62)],rose:[C(.62,.06,.20),C(.72,.18,.32)],red:[C(.58,.024,.02),C(.68,.06,.03)],crimson:[C(.80,.013,.026),C(.90,.026,.034)],yellow:[C(.96,.62,.03),C(.95,.73,.11)],orange:[C(.82,.22,.012),C(.86,.38,.03)],
- violet:[C(.25,.09,.44),C(.36,.17,.54)],magenta:[C(.27,.045,.20),C(.40,.11,.33)],lilac:[C(.54,.38,.68),C(.68,.57,.77)],blue:[C(.17,.25,.64),C(.36,.45,.78)],apricot:[C(.86,.50,.28),C(.90,.68,.46)],
+ violet:[C(.25,.09,.44),C(.36,.17,.54)],magenta:[C(.27,.045,.20),C(.40,.11,.33)],lilac:[C(.54,.38,.68),C(.68,.57,.77)],haze:[C(.40,.32,.60),C(.57,.49,.71)],blue:[C(.17,.25,.64),C(.36,.45,.78)],apricot:[C(.86,.50,.28),C(.90,.68,.46)],
  wine:[C(.34,.020,.045),C(.46,.050,.075)],
  // Hydrangeas as the florist forces them for a show in spring: the blue of a washed shirt, green in the youngest.
  powder:[C(.31,.44,.80),C(.52,.63,.90)],
@@ -106,7 +106,7 @@ export const loads:Record<number,readonly Florist[]>={
  23:[load(1,'palm','ti','mum','mum','fern','canes',0x7d4a32,['wine','rose'],.92,1.30),load(1,'palm','ti','mum','mum','fern','canes',0x7d4a32,['yellow','orange'],.92,1.30),load(1,'palm','ti','mum','mum','fern','canes',0x7d4a32,['rose','white'],.92,1.30)],
  // Saint-Tropez, the finals of 2022 and 2024 (0110, 0111): low bowls of red clay, white flowers that hang over the rim at one fence, lavender
  // among long grass at the next, and at one in three a cypress cut to a screw or to pompons with white hydrangeas at its foot. No ball on a stem.
- 28:[load(1,'bay','geranium','geranium','geranium','fern','terracotta',0xb0603c,['white','white'],.84,1.16),load(1,'screw','hydrangea','hydrangea','hydrangea','fern','terracotta',0xb0603c,['white','white'],.84,1.16),load(1,'bay','lavender','lavender','lavender','sedge','terracotta',0xa85a38,['violet','white'],.84,1.16),load(1,'pompons','hydrangea','hydrangea','geranium','fern','terracotta',0xb0603c,['white','white'],.84,1.16)],
+ 28:[load(1,'bay','geranium','geranium','geranium','fern','terracotta',0xb0603c,['white','white'],.84,1.16),load(1,'screw','hydrangea','hydrangea','hydrangea','fern','terracotta',0xb0603c,['white','white'],.84,1.16),load(1,'bay','lavender','lavender','lavender','sedge','terracotta',0xa85a38,['haze','white'],.84,1.16),load(1,'pompons','hydrangea','hydrangea','geranium','fern','terracotta',0xb0603c,['white','white'],.84,1.16)],
  // Cascais at night (0019, 0023, 0378): pillars of privet in white cubes, white drums with red and white flowers, laurel and lavender in
  // black crates.
  29:[load(1,'pillar','laurel','daisy','geranium','ivy','cube',0xf4f4f1,['white','red'],.94,1.30),load(.9,'pillar','laurel','geranium','daisy','ivy','tub',0xf2f2ee,['red','white'],.94,1.30),load(.9,'bay','laurel','lavender','daisy','sedge','crate',0x202224,['violet','white'],.90,1.24)],
@@ -650,7 +650,7 @@ function tubs(g:G,role:Role,f:Florist,first:readonly T.Color[],second:readonly T
   // Three plants to a bowl, one of them ahead of the others, so that no bowl is a dome.
   const heap=(q:G,y:number,R:number,h:number,w:Habit,d:readonly T.Color[])=>{const a=q.r()*6.3;for(const [t,o,m,e] of [[0,.10,.80,1.05],[2.2,.15,.68,.74],[4.1,.13,.74,.88]] as const)at_(q,o*cos(a+t),o*sin(a+t),1,u=>mound(u,y-.04,R*m*(.9+.2*q.r()),h*e*(.85+.3*q.r()),R*m,false,w,d))}
   const white=(x:number,z:number,s:number)=>at_(g,x,z,s,q=>{const y=bowl(q,.265,.205);loose_(q,y,.36,.36,150);heap(q,y,.30,.32,{...habits.rose,head:.047,n:36,rise:.095,ls:.135,ln:300,tint:C(1.02,1.10,.72)},petals.white);heap(q,y+.01,.30,.31,{...habits.rose,head:.024,n:26,rise:.10,ln:1},petals.white)})
-  const blue=(x:number,z:number,s:number)=>at_(g,x,z,s,q=>{const y=bowl(q,.255,.20);for(let i=0;i<(q.l.low?6:20);i++)q.l.tuft('sedge',.13*cos(i*2.4)*r(),y-.02,.13*sin(i*2.4)*r(),.42+.18*r(),.30+.26*r(),2,{pitch:.30+.035*i,tint:C(1.2+.4*r(),1.25+.3*r(),.66)});loose_(q,y,.33,.24,80);heap(q,y,.34,.28,{...habits.lavender,up:.36,s:.27,n:105,ls:.22,ln:150},[C(.34,.30,.72),C(.46,.42,.84),C(.38,.42,.84)])})
+  const blue=(x:number,z:number,s:number)=>at_(g,x,z,s,q=>{const y=bowl(q,.255,.20);for(let i=0;i<(q.l.low?6:20);i++)q.l.tuft('sedge',.13*cos(i*2.4)*r(),y-.02,.13*sin(i*2.4)*r(),.42+.18*r(),.30+.26*r(),2,{pitch:.30+.035*i,tint:C(1.2+.4*r(),1.25+.3*r(),.66)});loose_(q,y,.33,.24,80);heap(q,y+.02,.27,.27,{...habits.lavender,up:.36,s:.25,n:66,ls:.18,ln:120},[C(.46,.41,.68),C(.58,.53,.78),C(.48,.49,.74)])})
   const heads=(x:number,z:number,s:number)=>at_(g,x,z,s,q=>{const y=bowl(q,.255,.22);loose_(q,y,.34,.30,110);k.ball(inside,0,y,0,[.17,.13,.17],8);hortensia(q,[0,y-.04,0],[.33,.31,.33],petals.white,{heads:17,size:1.0,age:.30,spread:.6,leaves:2.2});fern(q.l,q.r,y-.02,.42,k.low?14:34,0,0,[.86,.90,.74],.95)})
   const one=f.mass==='hydrangea'?heads:violet?blue:white,other=violet?blue:f.low==='hydrangea'?heads:white
   if(role==='tall'&&(f.tall==='screw'||f.tall==='pompons'))at_(g,0,0,1.16,q=>{const y=vessel(k,'terracotta',f.paint,'deep');talls[f.tall](q,y);fern(q.l,q.r,y-.03,.26,k.low?8:20,0,0,[.86,.90,.74],.9)})

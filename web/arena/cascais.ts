@@ -97,6 +97,36 @@ function terrace(k:Work){
 const poles=():Pole[]=>['town','town','town','town','show','house','club','SUI','MEX','JPN','ITA','QAT','IRL','NED','DEN','BRA','CAN','SWE','GBR','USA','FRA','ESP','GER','BEL','POR'].map((team,i)=>({x:-53.7+.1*lot([i,5,29]),z:-32.4+3.42*i+.2*lot([i,8,29]),y:6.3,h:6.75+.3*lot([i,6,29]),team,w:2.2}))
 const cloths=(site:number):Record<string,(c:CanvasRenderingContext2D)=>void>=>{const fill=(c:CanvasRenderingContext2D,p:string)=>{c.fillStyle=p;c.fillRect(0,0,60,40)};return {
  town:c=>{fill(c,'#20292e');word(c,'CASCAIS',30,21,12,'#e9e9e4','700',.10)},show:c=>{fill(c,'#b3232d');word(c,'CSI5*',30,21,15,'#f3efe6','700',.04)},house:c=>{fill(c,'#1d3767');letter(c,{...houseOf(site),ink:'#eef0ea'},60,40,.5,.62)},club:c=>{fill(c,'#eceae3');word(c,'MANUEL',30,15,10,ink,'700',.06);word(c,'POSSOLO',30,27,10,ink,'700',.06)}}}
+// The pavilion on the lawn before the steps, where the prizes stand until they are given away: six posts of planed and oiled
+// pine, trellis of laths below the rail and under the eave, a roof of boards (0023: 2.6 m from side to side, the eave at the
+// height of a man with his arm up). At its foot red boxes with low plants, at one corner a laurel tied to two white sticks.
+const kiosk={x:-23.6,z:-30.2,yaw:PI/2-.16,r:1.36} as const
+function pavilion({b,low}:Work,g:ReturnType<typeof garden>){
+ const {x,z,yaw}=kiosk,r:number=kiosk.r,W=[paint('timber',0xb98243),paint('timber',0xae783b),paint('timber',0xc28c4c)],lath=paint('timber',0xbd8848),pot=paint('fibre',0xa5432b),soil=paint('fibre',0x3a2c22)
+ const P=(i:number,q=r,y=0):P3=>{const a=yaw+PI/6+i*PI/3;return [x+q*sin(a),y,z+q*cos(a)]}
+ for(let i=0;i<6;i++){
+  const c=P(i),d=P(i+1),f=new Face(b,(c[0]+d[0])/2,0,(c[2]+d[2])/2,yaw+PI/6+i*PI/3+PI/6),w=r,h=w/2,m=W[i%3],door=i===4
+  b.slab(m,c[0],1.35,c[2],.105,2.62,.105,'bt')
+  for(const [v,t] of [[2.60,.10],[2.14,.085],...(door?[]:[[1.17,.085],[.10,.10]])] as [number,number][])f.box(W[(i+1)%3],-h+.05,h-.05,v-t/2,v+t/2,-.035,.035,'lr')
+  // The laths: two layers crosswise, the outer one a lath thicker than the inner.
+  const net=(v0:number,v1:number,o:number)=>{const n=low?7:15,H=v1-v0,step=(w-.1+H)/n
+   for(const s of [-1,1])for(let j=1;j<n;j++){const u=-h+.05-H+j*step+.006*(lot([i,j,s+61])-.5),l0=max(0,(-h+.05-u)/H),l1=min(1,(h-.05-u)/H);if(l1-l0<.04)continue
+    const a=s*(u+l0*H),e=s*(u+l1*H),t=low?.024:.0165,O=o+s*.007;b.leaf(lath,f.at(a-t,v0+l0*H,O),f.at(a+t,v0+l0*H,O),f.at(e+t,v0+l1*H,O),f.at(e-t,v0+l1*H,O))}}
+  net(2.18,2.55,0);if(!door)net(.15,1.13,0)
+  // The roof: boards from the eave to the top, each a finger over the next, and a lath on every hip.
+  const n=low?1:10,R=r+.17,top=3.16,eave=2.66,Q=(e:P3,t:number,up:number):P3=>[x+(e[0]-x)*(1-t),eave+(top-eave)*t+up,z+(e[2]-z)*(1-t)],A=P(i,R),B=P(i+1,R)
+  for(let j=0;j<n;j++){const t0=max(0,j/n-.02),t1=min(1,(j+1)/n),u=.018;b.quad(W[(i+j*2)%3],Q(A,t0,u),Q(B,t0,u),Q(B,t1,.002),Q(A,t1,.002),[(B[0]-A[0])/w,0,(B[2]-A[2])/w]);if(!low)b.quad(W[1],Q(A,t0,0),Q(B,t0,0),Q(B,t0,u),Q(A,t0,u))}
+  b.quad(W[1],Q(B,0,-.004),Q(A,0,-.004),Q(A,1,-.02),Q(B,1,-.02));b.bar(W[2],Q(A,0,.02),Q(A,.98,.02),.05,.024)
+  // Two boxes stand along each side that the ring sees, never pushed quite straight.
+  if(i<3)for(const e of [-1,1]){const u=e*.35+.05*(lot([i,e,62])-.5),o=.20+.05*lot([i,e,63]),v0=u-.31,v1=u+.31;f.box(pot,v0,v1,0,.17,o-.1,o+.1,'b');f.box(soil,v0+.02,v1-.02,.165,.176,o-.08,o+.08,'b')
+   for(let j=0;j<(low?2:5);j++){const q=f.at(v0+.07+j*(low?.36:.12),.16,o+.03*(lot([i,j,e+64])-.5));g.shrub(q[0],q[1],q[2],.10+.03*lot([i,j,e+65]),.13+.07*lot([i,j,e+66]),'broad',{tint:0x9fae7c})}}
+ }
+ b.turn(W[0],x,z,[[.07,3.10],[.075,3.2],[.03,3.27],[0,3.29]],low?6:10)
+ // The floor of planks, a table with a white cloth inside, and the laurel.
+ b.slab(W[1],x,.05,z,1.9,.05,1.9,'b');b.slab(paint('canvas',0xe9e6df),x,.41,z,.72,.74,.72,'b')
+ const L=P(1,r+.52);b.turn(paint('fibre',0x2e3033),L[0],L[2],[[.16,0],[.21,.30],[.19,.31],[.19,.27],[0,.27]],low?8:14);g.shrub(L[0],.27,L[2],.34,1.02,'broad',{tint:0x96a877});g.shrub(L[0]+.13,.30,L[2]-.10,.25,.78,'broad',{tint:0xaebb84})
+ for(const e of [-1,1])b.pipe(paint('fibre',0xe6e4dd),[[L[0]+e*.16,.2,L[2]+.2],[L[0]+e*.18,1.02,L[2]+.22]],.011,low?4:6)
+}
 function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number,night=false){
  // One hedge in long troughs follows the boards all along the stand, dark, uneven, with shoots that nobody has cut since the
  // week before (0021: seen from the steps it is a black-green line between the lawn and the first row).
@@ -105,6 +135,7 @@ function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number,night=false
   for(let j=0;j<round(l/2);j++){const a=j/round(l/2),c=(j+.985)/round(l/2),P=(t:number,y:number):P3=>[p[0]+(q[0]-p[0])*t,y,p[1]+(q[1]-p[1])*t];b.bar(paint('fibre',0x2c3036),P(a,.50),P(c,.50),.52,.34,false)}}
  g.bank(line,{loose:1.6,tint:0xb9c7a4})
  const w=new Face(b,tent.x,0,tent.z,tent.yaw);for(let i=0;i<13;i++)for(const e of [-.2,.18]){const p=w.at(trough(i)+e,.2,.29);g.shrub(p[0],p[1],p[2],.17+.05*lot([i,e*50,13]),.24+.10*lot([i,e*50,14]),'broad',{tint:0x9fb58a})}
+ pavilion(k,g)
  g.end(root)
  // The green wall behind the steps: Monterey cypress, planted as one row and never cut to one height.
  cypressWall(root,[{line:[[-54.8,-33.5],[-54.6,10],[-54.9,53]],h:6.4,deep:1.5,side:1,wave:1.0,gap:1.15,seed:29,young:[[31,4.4],[67,4.9]]}],low,undefined,night?.20:1)
@@ -241,12 +272,13 @@ const marks=(s:Stage):Panel[]=>{
 }
 // Who works here. The camera that looks over the stand rides on a red lift behind the last wall; one more stands on the sand of the old
 // track, one in the grass in front of the tent. The crew has its poles in the corner where nobody rides.
+const prize=[-20.0,-43.6,2.62] as const
 const crew=[[-27.0,40.4,2.9],[31.9,17.4,1.5],[31.6,28.2,1.6]] as const
 function atWork(k:Work,s:Stage,G:Put[]){
  const e=edge(s.floor),at=(x:number,z:number,by:number,turn=0)=>e.at(along(s.floor,x,z),by,turn)
  lift(k,-57.3,-13.4,PI/2+.05,{up:12.6,out:5.2});tv(k,G,...at(-33.7,-1.5,2.0,.2),3,{kind:'camera',shade:true});tv(k,G,crew[1][0],crew[1][1],-PI/2-.2,8,{kind:'camera'});tv(k,G,...at(24.6,57.8,1.5,.2),11,{kind:'tripod'})
  for(const [x,z] of [[-33.2,22],[-33.9,-14],[-21,-46.2],[8,-50.7],[32.7,-23],[34.4,34],[31.6,49],[-3,60]] as const)mike(k,...at(x,z,-.5));for(const [x,z] of [[-33.5,10],[4,-51.7],[33.6,-3]] as const)remote(k,...at(x,z,.12),1.02,x+z)
- press(k,G,crew[2][0],crew[2][1],-PI/2-.45,4,5);press(k,G,-23.8,-41.6,.62,2,9);steward(k,G,11.4,59.0,PI+.25,7);steward(k,G,...at(-32.9,30.4,1.6),4)
+ press(k,G,crew[2][0],crew[2][1],-PI/2-.45,4,5);press(k,G,-25.4,-40.2,.62,2,9);steward(k,G,-24.6,-28.0,1.9,12);steward(k,G,-25.4,-27.6,2.6,15);steward(k,G,11.4,59.0,PI+.25,7);steward(k,G,...at(-32.9,30.4,1.6),4)
  crewCorner(k,G,crew[0][0],crew[0][1],2.52,6,{poles:[0x24427f,0xf0efe8],people:4});backstage(k,G,-9.4,64.0,PI+.2,5);speaker(k,G,...at(-33.6,8.0,1.3),2.0);speaker(k,G,...at(-32.6,-31,1.3),2.0);tap(G,-35.6,-27.4,1.2)
  cable(k,[[-35.9,-1.2],[-36.0,-12],[-35.7,-22],[-35.0,-28.6]],{y:.02,r:.012,seed:4});cable(k,[[33.0,16.6],[34.1,14],[34.2,8]],{y:.03,r:.010,seed:7})
  G.push({kind:'ambulance',x:33.2,z:61.2,yaw:-1.95},{kind:'golf',x:25.6,z:61.6,yaw:-1.6},{kind:'quad',x:21.6,z:62.6,yaw:2.2},{kind:'cone',x:21.0,z:60.9,yaw:1},{kind:'cone',x:11.0,z:61.6,yaw:2},{kind:'barrow',x:-29.6,z:38.0,yaw:.5})
@@ -262,13 +294,13 @@ function* whole(asked:Stage){
  const far=yard(s,298,open);park(far.k,s);masts(far.k,lens);behind(far.k,s.root);far.end();lenses(s,lens);yield
  const work=yard(s,301,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  herd(s.root,riders());cars(s,[...lane([-73,17],[-112,17],1,.9),...lane([-73,27.5],[-112,27.5],2,.96),...lane([-73,32.6],[-112,32.6],3,.9),...lane([-73,43.5],[-112,43.5],4,.94),...lane([-73,52],[-112,52],5,.9),...lane([-73,64],[-112,64],6,.82),...lane([34,-107],[62,-93],7,.9)],.02,100)
- vehicles(group(s.root),[{kind:'Saloon',x:-20.6,z:51.2,yaw:.73+PI/2,paint:0x9d1418,dust:.05},{kind:'Hatchback',x:-13.4,z:56.6,yaw:1.21+PI/2,paint:0xe6e8e7,dust:.08}],{low:s.low});yield
+ vehicles(group(s.root),[{kind:'Saloon',x:-20.6,z:51.2,yaw:.73+PI/2,paint:0x9d1418,dust:.05},{kind:'Saloon',x:prize[0],z:prize[1],yaw:prize[2],paint:0x5e0d15,dust:0},{kind:'Hatchback',x:-13.4,z:56.6,yaw:1.21+PI/2,paint:0xe6e8e7,dust:.08}],{low:s.low});yield
  const b=yard(s,299),p=(x:number,z:number)=>along(f,x,z),L=p(34,43),R=p(33,-22)
  ribbon(s,b.k.b,f,{panels:marks(s),mud:'#5f5a3c',glow:s.night?.60:s.evening?.4:.18,runs:[
   {from:.2,to:p(-33.6,5),show:[0,1,2,1,3]},{from:p(-33.6,5),to:p(-29,-38.5),show:[1,0,1,2]},{from:p(-29,-38.5),to:R-.6,show:[0,2,4,0,5,3]},
   {from:L+.5,to:p(22,60),show:[2,0]},{from:p(9.2,60),to:p(2.2,60),show:[1,5]}]});b.end()
  const by=passers(s,'cascais')
- return {step:(q:ArrayLike<number>)=>by(q[0]/120),screens:at,board:hallScreen({aspect:at[0].w/at[0].h,side:0,bright:asked.night?1.35:1.12,dark:'#24427f',colour:'#24427f',title:'Grande Prémio de Cascais',crest:()=>{}}),seldom:(t:number)=>wind(t/60),things:(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7}))}
+ return {step:(q:ArrayLike<number>)=>by(q[0]/120),screens:at,board:hallScreen({aspect:at[0].w/at[0].h,side:0,bright:asked.night?1.35:1.12,dark:'#24427f',colour:'#24427f',title:'Grande Prémio de Cascais',crest:()=>{}}),seldom:(t:number)=>wind(t/60),things:[...(today(asked)?[...crew,[-25.0,-27.8,.9] as const]:[]),[kiosk.x,kiosk.z,2.0] as const,...[-1.5,0,1.5].map(q=>[prize[0]+q*sin(prize[2]),prize[1]+q*cos(prize[2]),1.0] as const)].map(([x,z,r])=>({x,z,r,h:1.7}))}
 }
 // Horses that wait for their turn walk and trot round the warm-up.
 function riders():Pony[]{
