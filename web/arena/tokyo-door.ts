@@ -3,18 +3,20 @@
 // knee in the saddle, white walls with a band of light sheet, dark girders under the roof. Every round begins here.
 import {group} from '../mesh'
 import {lamp} from '../bulbs'
-import type {Body,P3} from './body'
+import {Body,type P3} from './body'
 import type {Yard} from './tokyo-houses'
-import {paint} from './surfaces'
+import {lit,type Lamp} from './real/rooms'
+import {paint,settle} from './surfaces'
 
 const {sin,cos,floor,round,PI}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
 // In the frame of the hall: x runs along its front to the left of the rider, z out to the ring. The lane of the riders lies on x 30.
 const X=30,W=2.75,H=4.15
-export function door({b,low,root}:Yard,l:number,r:number,wall:()=>ReturnType<typeof paint>){
+export function door({b:front,low,root}:Yard,l:number,r:number,wall:()=>ReturnType<typeof paint>,dark:boolean){
+ const b=new Body(),room=group(root)
  const x0=X-W,x1=X+W,steel=()=>paint('steel',0x2b2d31),plaster=()=>paint('render',0xb7b1a5),board=()=>paint('timber',0x8b6b49),mat=paint('fibre',0x2d2c2c),sand=paint('render',0x92795a),lid=()=>paint('render',0x37342f),galv=()=>paint('zinc',0xa3a7a8),lights=group(root)
  // The front in three pieces round it, a frame of steel, and the leaf of ribbed sheet on its rail, slid to one side.
- for(const [a,c,y0,y1] of [[l,x0,0,5.2],[x1,r,0,5.2],[x0,x1,H,5.2]] as const)b.slab(wall(),(a+c)/2,(y0+y1)/2,-.14,c-a,y1-y0,.28,'t')
+ for(const [a,c,y0,y1] of [[l,x0,0,5.2],[x1,r,0,5.2],[x0,x1,H,5.2]] as const)front.slab(wall(),(a+c)/2,(y0+y1)/2,-.14,c-a,y1-y0,.28,'t')
  for(const x of [x0,x1])b.slab(steel(),x,H/2,-.1,.16,H,.44,'b');b.slab(steel(),X,H+.06,-.1,x1-x0+.16,.18,.44,'')
  b.bar(galv(),[x0-5.7,H+.34,.24],[x1+.3,H+.34,.24],.10,.14)
  {const a=x0-5.45,c=x0-.05,n=low?1:18;b.slab(paint('sheet',0x50545c),(a+c)/2,H/2+.06,.2,c-a,H+.1,.07,'');if(!low)for(let i=0;i<=n;i++)b.slab(paint('sheet',0x5b6068),a+(c-a)*i/n,H/2+.06,.25,.05,H+.1,.04,'tbk');for(const y of [.12,H*.52,H])b.slab(steel(),(a+c)/2,y,.26,c-a,.12,.05,'k');for(const x of [a+.6,c-.6])b.slab(steel(),x,H+.24,.24,.18,.3,.09,'');b.slab(galv(),c-.35,1.3,.31,.05,.5,.05,'')}
@@ -49,4 +51,7 @@ export function door({b,low,root}:Yard,l:number,r:number,wall:()=>ReturnType<typ
  for(const [z,c,hs] of [[-24,0xb5342b,[.35,.72,1.1]],[-40,0x2a5590,[.4,.8,1.2]],[-41.3,0x2a5590,[1.24]]] as const){for(const e of [-1,1])stand(21.5+e*1.9,z,0xeae7df,1.65);for(const [i,h] of hs.entries())pole(21.5,h,z,5+i%2,c)}
  b.slab(paint('timber',0x9a7a55),P1+1.3,.22,Z-1.5,.9,.44,1.2,'b');b.slab(paint('timber',0x9a7a55),P1+1.3,.6,Z-1.8,.9,.34,.6,'b')
  if(!low)for(let i=0;i<7;i++){const x=P1+3+.62*i,z=Z-1.1-.1*hash(i,2),m=paint('fibre',0xdfe0dc);b.slab(m,x,.45,z,.44,.04,.42);b.slab(m,x,.68,z+.21,.44,.42,.03);for(const [u,v] of [[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]])b.pipe(galv(),[[x+u,0,z+v],[x+u,.45,z+v]],.013,3)}
+ room.name='Inside of the riding hall';b.into(room);settle(room,{cell:90})
+ // The lamps that hang in it, a few for many: the way under the foyer, then the sand.
+ const k=dark?.30:.52,all:Lamp[]=[-1.8,-4.6,-7.4].map(z=>({at:[X,4.8,z] as P3,k}));for(const z of [-17,-33,-52])for(const x of [28,2])all.push({at:[x,top(z)-1.8,z],k:k*3.4});lit(room,all)
 }
