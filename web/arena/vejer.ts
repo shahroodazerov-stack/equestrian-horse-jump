@@ -16,7 +16,6 @@ import {cars,lane} from './real/cars'
 import {pavement} from './real/edge'
 import {garden} from './real/hedge'
 import {cypressWall} from './real/cypress-wall'
-import {vehicles} from './real/vehicles'
 import {group} from '../mesh'
 import {fill,sans,serif,sign,slope,word,type Pen} from './real/craft'
 import {hallScreen} from './real/screen'
@@ -168,6 +167,20 @@ function ditch(k:Work,wet:ReturnType<typeof waters>,x:number,z:number,yaw:number
  b.bar(E,f.at(-2.0,.62,0),f.at(2.0,.62,0),.10,.10);b.bar(paint('timber',0x5aa4cf),f.at(-1.0,.62,.003),f.at(-.4,.62,.003),.104,.104);b.bar(paint('timber',0x5aa4cf),f.at(.5,.62,.003),f.at(1.1,.62,.003),.104,.104);b.bar(E,f.at(-2.0,.30,.12),f.at(2.0,.30,.12),.10,.10)
  if(staves)for(let i=0;i<(low?3:5);i++){const u=-5.0-.42*i,t=.10*i-.12;b.bar(E,f.at(u,0,-.7+.3*i),f.at(u-.5-t*2,3.0+.28*((i*3)%4),-.5+.24*i),.09,.09)}
 }
+// Leyland cypresses, planted two strides apart thirty years ago and grown into one (0174, 0182, 0206, 0232). Every few winters a tractor with a saw
+// goes by; what has grown since stands out of the top. `back`: from the line of the stems to the dark behind them.
+const rows:readonly {line:readonly (readonly [number,number])[],h:number,side:1|-1,back:readonly [number,number],seed:number,young?:readonly number[]}[]=[
+ {line:[[-42.4,-103],[-42.3,-95]],h:7.0,side:1,back:[1.1,0],seed:3},{line:[[-42.3,-75],[-42.2,-20],[-42.1,29.2]],h:7.3,side:1,back:[1.1,0],seed:5,young:[12,34]},{line:[[-42.1,34.6],[-42.2,97]],h:7.1,side:1,back:[1.1,0],seed:8,young:[21]},
+ {line:[[111,-48],[110,58]],h:5.4,side:-1,back:[-1,0],seed:11},{line:[[52,60],[108,59]],h:4.9,side:1,back:[0,1],seed:12,young:[9]},{line:[[-40,146],[40,146]],h:5.6,side:1,back:[0,1],seed:13}]
+function windbreak():Plant[]{
+ const out:Plant[]=[]
+ for(const q of rows){const L=q.line.slice(1).reduce((l,p,i)=>l+hypot(p[0]-q.line[i][0],p[1]-q.line[i][1]),0),far=q.seed>10,step=far?2.5:1.62,n=round(L/step)
+  for(let i=0;i<=n;i++){const r=(j:number)=>lot([q.seed*31+i,j,3017]);let u=L*(i+.36*(r(1)-.5))/n,k=0;while(k<q.line.length-2&&u>hypot(q.line[k+1][0]-q.line[k][0],q.line[k+1][1]-q.line[k][1])){u-=hypot(q.line[k+1][0]-q.line[k][0],q.line[k+1][1]-q.line[k][1]);k++}
+   const [a,b]=[q.line[k],q.line[k+1]],l=hypot(b[0]-a[0],b[1]-a[1]),t=max(0,min(1,u/l)),aside_=(i%2?.45:-.35)+.5*(r(2)-.5),h=q.h*(q.young?.includes(i)?.70:1)*(.93+.15*r(3)+.05*sin(i*.7+q.seed)),x=a[0]+(b[0]-a[0])*t+(b[1]-a[1])/l*aside_,z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/l*aside_
+   // The lowest boughs lie on the grass, so the stem stands in the ground.
+   out.push({kind:'pine',name:'monterey1',x,y:-.06*h,z,w:h*(far?.74:.60)*(.94+.18*r(4)),h:h*1.06,yaw:r(5)*6.3,tint:.80+.40*r(6)**1.4})}}
+ return out
+}
 function hedges(s:Stage){
  const L:Hedge[]=[]
  // Those four one rides past at arm's length: they have real twigs, old wood below and shoots of this month on top.
@@ -177,9 +190,9 @@ function hedges(s:Stage){
  // The low one on the right, clipped on Fridays, and the tall one on the left, which nobody can reach any more.
  L.push([38.75,-74,37.95,-21,0,1.30,.85],[37.75,41,37.5,60,0,1.30,.85],[37.4,62,37.4,92,0,1.6,1.0],[-36.9,37,-29.4,48.4,0,1.2,.8],[-29.4,48.4,-21,58.6,0,1.2,.8],[36.7,-86.4,39.6,-80,0,2.6,2.2])
  hedgerow(aside(s),L,s.low)
- // The wall of cypresses behind the flags, open where the stands and the way to the stables are. The rows round the other rings, sixty metres off, have fewer boughs.
- cypressWall(aside(s),[{line:[[-42.6,-103],[-42.5,-95]],h:6.3,side:1,seed:3},{line:[[-42.5,-75],[-42.4,-20],[-42.3,29.2]],h:6.5,side:1,seed:5,young:[[21.5,4.4],[63,5.0]]},{line:[[-42.3,34.6],[-42.4,97]],h:6.4,side:1,seed:8,young:[[40,4.7]]}],s.low)
- cypressWall(aside(s),[{line:[[111,-48],[110,58]],h:4.4,side:-1,gap:1.7,wave:.6,seed:11},{line:[[52,60],[108,59]],h:4.0,side:1,gap:1.7,wave:.6,seed:12,young:[[20,2.6]]},{line:[[-40,146],[40,146]],h:4.6,side:1,gap:1.8,wave:.7,seed:13}],s.low,'Far hedges')
+ // The wall of cypresses behind the flags, open where the stands and the way to the stables are, and lower rows round the other rings: `windbreak` puts the
+ // trees there. Behind their boughs it is dark, and no sky comes through below their heads.
+ cypressWall(aside(s),rows.map(q=>({line:q.line.map(([x,z])=>[x-(q.back[0]),z+q.back[1]] as const),h:q.h-1.7,side:q.side,deep:.55,gap:2.2,wave:.5,seed:q.seed})),true,'Dark of the wind hedge',.26,true)
 }
 // ---------------------------------------------------------------- the ground
 function ground(k:Work){
@@ -237,7 +250,6 @@ function* whole(asked:Stage){
  const in_=yard(s,357,open),wet=waters(s);gate(in_.k);ditches.forEach(([x,z,yaw],i)=>ditch(in_.k,wet,x,z,yaw,i===1));in_.end();yield
  const work=yard(s,359,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  // The two on show stand where the horse goes by at ten metres.
- vehicles(group(s.root),[{kind:'SUV',x:-33.6,y:.04,z:-11.6,yaw:PI/2-.5,paint:0xe9e9e4,dust:.08},{kind:'Hatchback',x:-33.4,y:.04,z:11.4,yaw:PI/2+.45,paint:0x8c1f1c,dust:.05}],{low:s.low})
  cars(s,[...lane([-10,-150],[-42,-150],1,.8),...lane([-6,-160],[-42,-160],2,.7),...lane([50,-90],[80,-80],3,.6)],.04);yield
  const b=yard(s,358),p=(x:number,z:number)=>along(f,x,z)
  ribbon(s,b.k.b,f,{panels:marks(s),foot:.05,h:1.0,out:.14,mud:'#6a5f3e',glow:0,back:0xdcdad2,cap:0xeeede7,runs:[
@@ -251,6 +263,7 @@ function growth():Plant[]{
  const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,30]),put=(kind:Plant['kind'],x:number,z:number,h:number,i:number,wide=.72,name?:string)=>out.push({kind,name,x,y:0,z,w:h*(wide+.10*(r(i,1)-.5)),h,yaw:r(i,2)*6.3,tint:.84+.24*r(i,3)})
  // Two cypresses beside the tall palms, which fan-palm.ts makes.
  put('cypress',13.4,53.4,10.4,20,.36);put('cypress',15.4,55.4,8.6,21,.40)
+ out.push(...windbreak())
  // One old stone pine looks over the wall beside the screen, a smaller one further down.
  put('pine',-44.6,-13.5,10.6,24,1.16,'grove1');put('pine',-45,-37,9.2,25,1.05,'grove2')
  // Stone pines with crowns as wide as they are high stand along the road behind the tents. One of them shades the open stand all afternoon.

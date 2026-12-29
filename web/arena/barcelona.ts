@@ -9,7 +9,7 @@ import type {Pony} from '../village'
 import {hedgerow,type Hedge} from '../nature/hedge-face'
 import {leafHedge,type Clipped} from './real/leaf-hedge'
 import {lamp} from '../bulbs'
-import {Body,type P3} from './body'
+import type {P3} from './body'
 import {herd} from './far-end'
 import {Face} from './joinery'
 import {lot,washed} from './lived'
@@ -90,7 +90,7 @@ function clubhouse(k:Work,s:Stage){
  const {b,low}=k,f=clubFace(k),C=cream(),W=white(),G=paint('glass',0x323f46),S=step()
  // The white wall behind the chairs. Left of the stairs it is laid with gaps, a brick and a hole by turns; right of them the club has its shield and its name.
  const wall=paint('render',0xfcfaf5),dust=(c:Pen,w:number,h:number)=>{fill(c,w,h,'#f8f6f1');for(let i=0;i<260;i++){c.fillStyle=`rgba(${i%2?'120,112,98':'255,252,244'},.022)`;c.fillRect(w*lot([i,1,242]),h*lot([i,2,242]),w*.05,h*.10)}}
- washed(b,[1.22,1.22,1.24],()=>{f.box(wall,-22,-9,3.4,6.3,-11.1,-10.75,'b');f.box(wall,9,31,3.4,6.3,-11.1,-10.75,'b')})
+ washed(b,[1.5,1.5,1.53],()=>{f.box(wall,-22,-9,3.4,6.3,-11.1,-10.75,'b');f.box(wall,9,31,3.4,6.3,-11.1,-10.75,'b')})
  sign(k,f,'wall with gaps',-21,-9.6,4.10,6.12,-10.735,(c,w,h)=>{dust(c,w,h);const n=round(2.02/.135),m=round(11.4/.36);for(let j=0;j<n;j++)for(let i=0;i<m;i++){const x=(i+(j%2?.5:0))*w/m,y=j*h/n,t=lot([i,j,247]);c.fillStyle=`rgba(${38+30*t|0},${36+28*t|0},${32+24*t|0},.88)`;c.fillRect(x+w/m*.24,y+h/n*.30,w/m*.52,h/n*.46);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x+w/m*.24,y+h/n*.76,w/m*.52,h/n*.07)}},74)
  sign(k,f,'name on the wall',-9,9,entry,6.3,-10.74,(c,w,h)=>{dust(c,w,h)
   // Our shield, in the place of theirs: four fields, a crown of five points over it.
@@ -214,7 +214,7 @@ function behind(k:Work){
 }
 
 // ---------------------------------------------------------------- light, hedges, floors
-const stands=[[37.4,-36,-.98],[36.0,-4,-PI/2],[33.9,45,-2.1],[-32.7,-56.6,.72],[-36.6,6.0,PI/2],[-38.4,50.5,2.2]] as const
+const stands=[[37.4,-36,-.98],[36.1,-6.6,-PI/2],[33.9,45,-2.1],[-32.7,-56.6,.72],[-36.6,6.0,PI/2],[-38.4,50.5,2.2]] as const
 function masts(k:Work,lens:Lens[]){
  const {b,low}=k,H=22.5;stands.forEach(([x,z,yaw],i)=>{const f=new Face(b,x,0,z,yaw),Z=paint('zinc',0xa7abab),m=paint('zinc',0xb0b5b5)
   // Three tubes of steel a foot thick that stand a stride apart and lean to each other as they go up, a ladder on the middle one, and a frame of twelve lamps (0246).
@@ -232,7 +232,7 @@ function hedges(s:Stage){
  // Beside the gate no boards are lit. There a second, lower hedge stands in front, behind the letters.
  put([n[0][0]-.15,57.2],[-36.35,47.2],.92,.55,.05,'ab')
  // Pittosporum: small blunt leaves with a shine, yellow green where they are new. Under the lamps one looks between them into the dark (0339).
- leafHedge(aside(s),L,s.low,{twig:'bayT',s:.44,every:.145,tint:[1.12,1.20,.74],seed:31,shoots:.13,name:'Hedge round the ring'})
+ leafHedge(aside(s),L,s.low,{twig:'bayT',s:.34,every:.12,tint:[1.36,1.42,.86],seed:31,shoots:.13,name:'Hedge round the ring'})
  hedgerow(aside(s),clipped(),s.low)
 }
 function ground(k:Work,s:Stage){
@@ -272,7 +272,10 @@ function* whole(asked:Stage){
  const rows=yard(s,312,open);terraces(rows.k);planting(rows.k,s,clubFace(rows.k),[[-54,-5.6],[5.6,54]],Array.from({length:9},(_,i)=>{const p=pot(clubFace(rows.k),i);return [p[0],p[1]+.26,p[2]]}));rows.end();yield
  const mid=yard(s,321);inTheRing(mid.k,s);mid.end();yield
  const work=yard(s,322,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
- const house=yard(s,313,open);clubhouse(house.k,s);house.end();yield
+ const house=yard(s,313,open);clubhouse(house.k,s);house.end();
+ // Who sits under the roof has put the hat away: on the photographs one in ten has one on.
+ for(const g of s.guests)if(g.x>33&&lot([round(g.x*9),round(g.z*9),77])<.9)g.bareheaded=true
+ yield
  const roof=yard(s,314,open);bigRoof(roof.k,s);roof.end();yield
  const sail=yard(s,315,open);canopies(sail.k,s);sail.end();yield
  const guest=yard(s,316,open);guests(guest.k,s);guest.end();yield
@@ -298,13 +301,6 @@ const lodging=(s:Stage)=>{const g=new T.Group();g.name='The hotel';s.root.add(g)
 // The survey's own block of it goes away; the low wings round its garden stay.
 const others=(b:Building)=>b.h>47&&b.p[0]>220&&b.p[0]<340&&b.p[1]>-10&&b.p[1]<75?undefined:b
 // ---------------------------------------------------------------- what grows
-// Between the hedge and the slats under the terrace the gardener has let grow what wanted to: feijoa and laurustinus as tall as the slats, low grey rosemary
-// before them, gaps where the posts of the lamps stand (0246, 0270).
-function underTheTerrace():Plant[]{
- const q=facing(new Body(),club.a,club.c),f=new Face(new Body(),...q.f.at(q.L/2,0,0),q.yaw),out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,3121])
- for(let i=0,u=-53.4;u<53.6;i++){const tall=r(i,1)<.46,grey_=!tall&&r(i,2)<.5,h=tall?2.05+1.05*r(i,3):1.35+.75*r(i,3),w=h*(tall?.92+.40*r(i,4):1.15+.5*r(i,4));if(abs(u)>6.4&&r(i,5)>.10){const p=f.at(u,0,-1.72-.62*r(i,6));out.push({kind:'scrub',name:tall?(r(i,7)<.6?'hazel0':'hazel1'):grey_?'briar0':'briar0+',x:p[0],y:-.05,z:p[2],w,h,yaw:i*2.3+r(i,8)*6,tint:tall?.80+.34*r(i,9):.92+.3*r(i,9),...(grey_?{dye:[.86,.92,1.02] as const}:{})})}u+=w*(.50+.55*r(i,10))}
- return out
-}
 function growth():Plant[]{
  const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,31])
  // Stone pines over the drive and the car park, as wide as they are high.
@@ -323,9 +319,9 @@ function growth():Plant[]{
  for(let i=0;i<24;i++){const h=9.5+4*r(i,35);if(r(i,38)<.12)continue;out.push({kind:'olive',name:i%4===2?'maple2+':i%2?'maple1+':'oak2+',x:-83-5*r(i,36),y:0,z:-104+7.4*i+2*r(i,37),w:h*(.78+.2*r(i,39)),h,yaw:i*2.9,tint:.72+.22*r(i,40)})}
  // The park beyond the grandstand, dark, with cypresses in it.
  for(let i=0;i<30;i++){const x=68+44*r(i,11),z=34+84*r(i,12),h=10+6*r(i,13);out.push(i%4===1?{kind:'cypress',x,y:0,z,w:h*.2,h:h+2,yaw:i,tint:.7}:{kind:i%4===2?'pine':'olive',...(i%4===2?{name:'grove'+i%3}:{}),x,y:0,z,w:h*.86,h,yaw:i*2,tint:.66+.24*r(i,14)})}
- for(const [x,z,h] of [[-33.8,-25.2,8.6],[-29.6,-64.6,6],[-46,66,10],[-52,70,9]] as const)out.push({kind:'olive',x,y:0,z,w:h*.8,h,yaw:x,tint:.8})
+ for(const [x,z,h] of [[-40.6,-25.2,10.4],[-29.6,-64.6,6],[-46,66,10],[-52,70,9]] as const)out.push({kind:'olive',x,y:0,z,w:h*.8,h,yaw:x,tint:.8})
  for(let i=0;i<14;i++){const h=8+4*r(i,15);out.push({kind:i%3?'olive':'pine',x:-88+7.4*i,y:0,z:124+4*r(i,16)-.10*i,w:h*.8,h,yaw:i*1.7,tint:.72+.2*r(i,17)})}
- out.push(...bushes(),...underTheTerrace())
+ out.push(...bushes())
  return out
 }
 export const barcelona:Setting={fair:null,whole,land:{keep:(x,z)=>!(x>-54&&x<104&&z>-108&&z<122)&&!(x>-90&&x<-50&&z>62&&z<122),plants:growth(),soil:0x9c8a63,town:others}}

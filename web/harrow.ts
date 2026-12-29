@@ -59,7 +59,7 @@ export const dyed=(site:number)=>undo[stops[site].place??stops[site].hall??stops
 export const soil:Record<string,number[]>={
  monaco:[241,231,205],
  ramatuelle:[234,219,202],
- barcelona:[222,205,178],
+ barcelona:[225,206,173],
  doha:[226,209,180],
  vejer:[227,186,120],
  tokyo:[217,208,193],
@@ -92,7 +92,7 @@ export const soil:Record<string,number[]>={
 export type Lie={grit?:number,bands?:number,chips?:number,loose?:number,crumbs?:number,damp?:number,comb?:number,swept?:number,clod?:number,turned?:number,strewn?:number,pits?:number,lump?:readonly [number,number,number],stuck?:readonly [number,number,number],shade?:readonly [number,number,number]}
 const lies:Record<string,Lie>={
  bercy:{loose:1,comb:.5,crumbs:1.15,clod:1,turned:.85,lump:[.50,.485,.47]},palexpo:{loose:.55,crumbs:.34,damp:.12},doha:{loose:.5,crumbs:.85,damp:.5,comb:.3,swept:.2,turned:.8,lump:[.56,.46,.345]},london:{loose:1,crumbs:.12,damp:.2,comb:.8,pits:.7,turned:.26,lump:[.72,.63,.51]},stockholm:{loose:.8,crumbs:.3,damp:.4,comb:.35,swept:.12,pits:1,turned:.6,lump:[.52,.45,.385]},
- monaco:{grit:.8,loose:1,crumbs:.95,damp:.35,comb:.1,strewn:1,pits:2.4,clod:1,turned:.8,lump:[.53,.47,.34],shade:[1.05,1.01,.90]},ramatuelle:{grit:.75,loose:1,crumbs:.42,comb:.18,damp:.35,pits:1.5,turned:.28,lump:[.66,.61,.53]},barcelona:{grit:1,loose:1,crumbs:1.05,damp:.35,comb:.22,strewn:1,pits:2.2,clod:.9,turned:.6,lump:[.60,.52,.39]},vejer:{grit:.7,loose:.9,crumbs:.35,comb:.3},cascais:{loose:.8,crumbs:.1},
+ monaco:{grit:1.2,loose:1,crumbs:.95,damp:.35,comb:.1,strewn:1,pits:2.4,clod:1,turned:.8,lump:[.53,.47,.34],shade:[1.05,1.01,.90]},ramatuelle:{grit:1.2,loose:1,crumbs:.42,comb:.18,damp:.35,pits:1.5,turned:.28,lump:[.66,.61,.53]},barcelona:{grit:1.6,loose:1,crumbs:1.05,damp:.35,comb:.22,strewn:1,pits:2.2,clod:.9,turned:.6,lump:[.60,.52,.39]},vejer:{grit:1,loose:.9,crumbs:.35,comb:.3},cascais:{loose:.8,crumbs:.1},
  shanghai:{comb:.09,loose:.75,crumbs:.34,pits:.70,clod:.46,strewn:.42,turned:.45,lump:[.80,.70,.58],shade:[1.0,.93,.83]},tokyo:{chips:.12,comb:.06,loose:.62,crumbs:.55,pits:.95,clod:.55,strewn:.5,turned:.8,lump:[.50,.495,.49],stuck:[1,1.04,1.16],shade:[1.11,1.12,1.09]},sydney:{comb:.06,loose:.9,crumbs:.34,pits:.66,clod:.46,strewn:.36,turned:.4,lump:[.72,.62,.56],stuck:[.92,1.0,.84],shade:[.91,.90,.97]},alula:{comb:0,loose:1,crumbs:.42,pits:1,clod:.5,strewn:.75,turned:.55,lump:[.74,.70,.64]},
  // Fine, rolled and watered between two horses; the ring of the Kralingse Bos is trodden and has bits of bark in it.
  versailles:{loose:.55,crumbs:.06,damp:.16},rotterdam:{bands:.30,comb:.20,loose:1,crumbs:.85,damp:.44,turned:.35,lump:[.47,.345,.26]},

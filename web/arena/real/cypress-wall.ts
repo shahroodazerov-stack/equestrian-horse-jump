@@ -28,7 +28,7 @@ const deep=()=>form??=Uint8Array.from(atob(depth),c=>c.charCodeAt(0))
 const M=9,tall=4.5   // metres to one picture along the wall, and up
 // How far a bough stands out of the wall there, 0 in the fold between two trees to 1.
 const bough=(s:number,y:number)=>{const d=deep(),u=((s/M)%1+1)%1*wide,v=(((1-y/tall)%1+1)%1)*high,i=floor(u),j=floor(v),f=u-i,g=v-j,q=(a:number,b:number)=>d[(b%high)*wide+a%wide];return ((q(i,j)*(1-f)+q(i+1,j)*f)*(1-g)+(q(i,j+1)*(1-f)+q(i+1,j+1)*f)*g)/255}
-export function cypressWall(root:T.Object3D,rows:readonly Row[],low:boolean,name='Cypress hedge',lit=1){   // `lit`: how much of the lamps of a night class reaches it
+export function cypressWall(root:T.Object3D,rows:readonly Row[],low:boolean,name='Cypress hedge',lit=1,bare=false){   // `lit`: how much of the lamps of a night class reaches it
  const l=new Sprays(),pos:number[]=[],uv:number[]=[],idx:number[]=[]
  for(const q of rows){
   const {line,h,side,seed}=q,D=q.deep??1.35,gap=(q.gap??1)*(low?1.9:1),S=[0];for(let i=1;i<line.length;i++)S.push(S[i-1]+hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]))
@@ -44,6 +44,8 @@ export function cypressWall(root:T.Object3D,rows:readonly Row[],low:boolean,name
   const nu=round(L/(low?1.5:.34*gap)),nv=low?6:round(18/gap),base=pos.length/3,m=nv+3
   for(let i=0;i<=nu;i++){const s=L*i/nu,a=at(s),y=top(s);for(let j=0;j<=nv;j++){const p=P(s,j/nv*.985);pos.push(p[0]-a.ox*.10,p[1],p[2]-a.oz*.10);uv.push((s+seed*3.1)/M,p[1]/tall)}pos.push(a.x-a.ox*D*.8,y*.80,a.z-a.oz*D*.8,a.x-a.ox*D,0,a.z-a.oz*D);uv.push((s+seed*3.1)/M,y*.8/tall,(s+seed*3.1)/M,0)
    if(i)for(let j=1;j<m;j++){const b=base+i*m+j,c=b-m;side>0?idx.push(c-1,c,b-1,c,b,b-1):idx.push(c-1,b-1,c,c,b-1,b)}}
+  // Only the dark behind real trees.
+  if(bare)continue
   // The boughs. Each is a branch as long as an arm and a half that comes out of the dark, lifts itself and lets its end hang; its sprays lie on it like scales.
   const du=.92*gap,dv=.84*gap,n=round(L/du);let c=0
   for(let i=0;i<n;i++){const s0=(i+.5)*du,H=top(min(L-.1,s0)),k=max(2,round((H+D*.9)/dv));for(let j=0;j<k;j++){c++
@@ -67,5 +69,5 @@ export function cypressWall(root:T.Object3D,rows:readonly Row[],low:boolean,name
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals()
  const core=new T.Mesh(g,surface(lit));core.name=name+', inside';core.castShadow=core.receiveShadow=true;root.add(core)
- return l.build(root,name)
+ if(!bare)l.build(root,name)
 }
