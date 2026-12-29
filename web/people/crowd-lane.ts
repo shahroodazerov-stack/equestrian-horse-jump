@@ -87,3 +87,5 @@ export function starsAt(c:Course,things:readonly {x:number,z:number,r:number}[]=
  const own=ownersPlace(c,things);return [...atGate(c,things).filter(p=>p.z<58&&behind(floorOf(c),p)>0),...own?[own]:[]].map(({x,z})=>({x,z}))
 }
 export const inLane=(p:Spot,f=floorAt())=>{const d=behind(f,p);return d>.2&&d<3}
+// The way of who rides in: from the gate as far back as a round of a great class begins (web/show/ride-in.ts). Whoever waits there waits beside it.
+export const inWay=(p:Spot,f:ReturnType<typeof floorAt>)=>!!f.outline&&Math.abs(p.x-f.gate)<1.4&&p.z>60.6&&p.z<97
