@@ -65,7 +65,7 @@ export const spots:Record<string,Spot>={
  calgary:{plate:14,turn:-90,sun:[-138,42],crowd:1.25,rig:day(5.9,[1.05,1,.91],2.1,1.60,.0006,{relief:1,glare:1.7,body:2.2,even:.3,round:1.15,milk:-.70}),clouds:false,mood:{most:.90,nook:.55,fill:.46,film:[.65,.85,.030,.86],blue:164,sap:[1.0,1.06,1.10],canopy:[1.0,4.0,2.3,.004],bole:.55,gaps:[1.3,1.2]}},
  // Half past five on the Sunday of the Horse Show in August, after the jump-off. The sun stands over the white cloth of
  // the Grandstand, which lays its shade on the edge of the lawn, and the whole new stand across from it is in the light.
- dublin:{plate:4,turn:-6,sun:[-47,31],crowd:1.25,rig:day(5.7,[1.15,1,.76],2.1,2.02,.0009,{relief:1,glare:1.9,body:2.5,even:.05,round:1.15,milk:.30,wooded:.7}),clouds:[.16,.42,64],mood:{most:.90,nook:.55,balance:[1.02,1,.955],canopy:[0.82,3.5,2.9,0.0024],bole:.55,gaps:[1.45,1.4],sap:[1.29,1.03,1.06],fill:.54,film:[.75,.85,.018,.86],blue:246}},
+ dublin:{plate:4,turn:-6,sun:[-47,31],crowd:1.25,rig:day(5.7,[1.15,1,.76],2.1,2.02,.0009,{relief:1,glare:1.9,body:2.5,even:.05,round:1.15,milk:.30,wooded:.7}),clouds:[.16,.42,64],mood:{most:.90,nook:.55,balance:[1.02,1,.955],canopy:[0.82,3.5,2.9,0.0024],bole:.55,gaps:[1.45,1.4],sap:[1.29,1.03,1.06],fill:.54,film:[.75,.85,.018,.86],blue:188}},
  // Five in the afternoon at the end of May, when the Grand Prix is ridden, measured beside a photograph from the far corner. The sun stands over
  // the road and rakes along the front of the clock house. Long streaks of high cloud in a blue that is darker than the lawn in the sun: that is
  // what lets the crowns of the pines stand out against it.
@@ -210,7 +210,7 @@ export const evenings:Record<string,Spot>={
  barcelona:{plate:32,sun:[114,18],rig:s(4.4,[1.25,.98,.66],1.12,1.60,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.10,cool:.05,leaf:.10,sky:.80,contrast:1.16,balance:[.985,1.015,1],canopy:[1.3,.70,1.8,.003],sap:[1.08,1,1.9]}},
  // Ten minutes before the sun is behind the hills in his back: the Rockies stand violet under a yellow sky, the stand on the right
  // burns, and the lawn is green gold between long bars of shade. From ahead on the left the whole start lay in the shade of the stand.
- calgary:later('calgary',29,0,[72,12],{sun:5.0,tint:[1.28,.97,.64],sky:1.12,exposure:1.60,milk:.10,even:.05,aureole:.9},{open:1.10,sky:.9}),
+ calgary:later('calgary',42,-30,[72,12],{sun:5.0,tint:[1.28,.97,.64],sky:1.12,exposure:1.60,milk:.10,even:.05,aureole:.9},{open:1.10,sky:.9}),
  // Aachen: the Nations Cup of the Thursday goes on until the sun lies on the hill behind the far stand, ahead on the right.
  aachen:later('aachen',42,0,[24,10],{sun:6.0,tint:[1.30,.98,.58],sky:1.10,exposure:1.80,even:.05,milk:.05},{},{lamps:true}),
  // Dublin: half past seven in August. The sun comes over the houses behind the start and has the Anglesea Stand and the trees full in the face.
