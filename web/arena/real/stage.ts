@@ -29,7 +29,9 @@ export type Stage={
  moves?:((seconds:number)=>void)[]
 }
 // A screen: middle, which way it faces (0 looks to +z) and its size. The first shows the class, the others the same.
-export type Wall={x:number,y:number,z:number,yaw:number,w:number,h:number}
+export type Wall={x:number,y:number,z:number,yaw:number,w:number,h:number,
+ // A disc instead of a square, and a card of its own where the two are not of one shape.
+ round?:boolean,board?:ReturnType<typeof hallScreen>}
 export type Built={
  screens?:Wall[],
  // What they show, where it is not the wall of web/led-wall.ts.
