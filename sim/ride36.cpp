@@ -529,9 +529,14 @@ void shake(float amount,int cause,float side,bool holds){
  // Nobody falls out of a clear sky. Until he has hung on with a stirrup gone for
  // a while, he gets hold of the mane. After that the next one can throw him.
  const bool ripe=s.irons>0&&w.loose>1.2f;
+#if RIDE>36
+ const float leant=s.lean,sat=s.seat; // how he sat before it, for the picture: a hard one leaves nothing of that behind
+#else
+ const float leant=0,sat=0;
+#endif
  s.seat=max(helps(2)?.14f:holds?.03f:ripe?0:.05f,s.seat-amount);
  s.lean=clamp(s.lean+side*amount*1.7f,-1,1);
- if(amount>.13f)emit(Unseated,-1,clamp(amount*1.7f),-1,-1,0,0,cause,side);
+ if(amount>.13f)emit(Unseated,-1,clamp(amount*1.7f),-1,-1,leant,sat,cause,side);
  const int iron=side<0?1:2;
  if(s.seat<tune.ironSeat&&!(int(s.irons)&iron)&&amount>.08f){
   s.irons=int(s.irons)|iron;w.search=0;emit(StirrupLost,-1,1,-1,-1,0,0,cause,side);
