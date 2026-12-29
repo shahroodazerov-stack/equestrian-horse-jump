@@ -53,5 +53,5 @@ export function door({low,root}:Yard,l:number,r:number,dark:boolean){
  if(!low)for(let i=0;i<7;i++){const x=P1+3+.62*i,z=Z-1.1-.1*hash(i,2),m=paint('fibre',0xdfe0dc);b.slab(m,x,.45,z,.44,.04,.42);b.slab(m,x,.68,z+.21,.44,.42,.03);for(const [u,v] of [[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]])b.pipe(galv(),[[x+u,0,z+v],[x+u,.45,z+v]],.013,3)}
  room.name='Inside of the riding hall';b.into(room);settle(room,{cell:90})
  // The lamps that hang in it, a few for many: the way under the foyer, then the sand.
- const k=dark?.27:.43,all:Lamp[]=[-1.8,-4.6,-7.4].map(z=>({at:[X,2.7,z] as P3,k}));for(const z of [-17,-35,-55])for(const x of [29,5,-20])all.push({at:[x,6.2,z],k:k*3.1});lit(room,all,[1,.95,.85],{box:[-60,83,60,175],left:.04,soft:6})
+ const k=dark?.39:.43,all:Lamp[]=[-1.8,-4.6,-7.4].map(z=>({at:[X,2.7,z] as P3,k}));for(const z of [-17,-35,-55])for(const x of [29,5,-20])all.push({at:[x,6.2,z],k:k*3.1});lit(room,all,[1,.95,.85],{box:[-60,83,60,175],left:.04,soft:6})
 }
