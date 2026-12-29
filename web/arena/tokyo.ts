@@ -35,7 +35,7 @@ const level_=(x:number,z:number)=>{const p=placeOf('tokyo');return p?height(p,x,
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const cloth=new Cloth(),seats:Place[]=[],{root,sc,low,night}=s
  for(const [plan,x,yaw,seed,at] of [[sides.east,41.5,-PI/2,1,{x0:-3.2,x1:19.1,z:-34.5,y0:20.5,y1:27.5,left:-41,right:23,poles:14,step:2.62}],[sides.west,-41.5,PI/2,2,{x0:-12,x1:11,z:-39.5,y0:22,y1:29.6,left:-46,right:13.2,poles:15,step:2.04}]] as const){
-  const t=new Tiers(s,{x,z:0,yaw},seed),{r1,top}=side(t,cloth,plan,seed);screenFrame(t,at.x0,at.x1,at.z,at.y0,at.y1);poles(t,[...row(at.left,at.poles,at.step),...row(at.right,at.poles,at.step)],r1-.4,top-1,top+8.6,seed*5,/* On the evening of the finals nearly every pole had its flag (1259). */i=>s.evening?i>1&&i<at.poles*2-2:i>4&&i<at.poles+5);t.end();seats.push(...t.seats);yield
+  const t=new Tiers(s,{x,z:0,yaw},seed),{r1,top}=side(t,cloth,plan,seed);screenFrame(t,at.x0,at.x1,at.z,at.y0,at.y1);poles(t,[...row(at.left,at.poles,at.step),...row(at.right,at.poles,at.step)],r1-.4,top-1,top+8.6,seed*5,/* On the evening of 1259 the whole far group of the west stand had its flags, the near one none (1247). */i=>s.evening&&at.poles===15?i>14&&i<28:i>4&&i<at.poles+5);t.end();seats.push(...t.seats);yield
  }
  seats.push(...end(s,cloth,true),...end(s,cloth,false));lanes(s,cloth);lane(s,ring.south);yield
  office(s);hall(s);centre(s);judges(s);yield
@@ -59,7 +59,9 @@ const render=2,brick=0,sheet=6,slate=8,gravel=9
 const middleOf=(p:readonly number[])=>{const n=p.length/2;let x=0,z=0;for(let i=0;i<n;i++){x+=p[2*i]/n;z+=p[2*i+1]/n}return [x,z] as const}
 // Behind the stands, where two photographs of 2021 put them: the evergreen oaks before the old people's home, a tall cedar and an
 // oak over the last row in the east.
-const trees:readonly (readonly [name:string,x:number,z:number,h:number,w:number])[]=[['oak2+',-54,89,15.4,11],['oak0+',-64.5,85,13.2,10],['oak1+',49.5,-104,15.8,11],['oak2+',56,-110,17.0,12],['maple1+',63.5,-106,15.2,10.5],['oak0+',70.5,-112,16.4,12],['oak2+',84,-108,14.8,11],['oak1+',92,-101,16.0,12],['pine2',86.5,-61.9,25,9],['monterey2',82.1,-24.2,23,13]]
+const trees:readonly (readonly [name:string,x:number,z:number,h:number,w:number])[]=[['oak2+',-54,89,15.4,11],['oak0+',-64.5,85,13.2,10],['oak1+',49.5,-104,15.8,11],['oak2+',56,-110,17.0,12],['maple1+',63.5,-106,15.2,10.5],['oak0+',70.5,-112,16.4,12],['oak2+',84,-108,14.8,11],['oak1+',92,-101,16.0,12],['pine2',86.5,-61.9,25,9],['monterey2',82.1,-24.2,23,13],
+ // Over the far end of the west stand one crown looks past the last row, and a dark row stands before the flats up to their fifth floor (1259).
+ ['oak1+',-87.6,-76.8,17.4,12],['oak2+',-116.4,-123.6,17.6,13],['oak0+',-109.8,-129.4,16.2,12],['maple1+',-104.6,-130.2,15.0,10],['oak1+',-98.9,-137.4,15.8,12]]
 // Towers on the horizon that the map has and that summer had not.
 const later=/麻布台ヒルズ|Sakura Stage|TAKANAWA GATEWAY|LINKPILLAR|BLUE FRONT|三田ガーデンタワー|Grid Tower|歌舞伎町タワー|田町タワー|Akasaka Green Cross|白金ザ・スカイ/
 const rust=(c:number)=>new T.Color(c).multiply(new T.Color(.60,.50,.36)).getHex()
