@@ -396,7 +396,7 @@ ${flaming(name)?`
       ${name.startsWith('maple3')?'// The white boughs of a sycamore lie in the shade of their own leaves; from far off they glimmer and do not shine.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.40,.385,.33),stem_);':''}
       ${/^pine[56]/.test(name)?'// Stems that stand in the shade of their own crowns, grey like slate.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.30,.31,.33),stem_);':''}
       ${name.startsWith('roman')?'// The plates of an old umbrella pine are grey with a little red in them, not orange.\n      diffuseColor.rgb*=mix(vec3(.63,.525,.46),vec3(.49,.475,.40),stem_);':''}
-      ${name.startsWith('grove')?'// Grey-brown plates that keep their light under the crown.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(1.95,2.55,2.35),stem_);':''}
+      ${name.startsWith('grove')?'// Grey-brown plates that keep their light under the crown.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(2.45,3.15,2.90),stem_);':''}
       ${name==='bush0'?'{float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.30,.26),smoothstep(.66,.34,(hi-lo)/max(hi,.001)));}':''}
       #if UMBRELLA
       // Mature needles are a deep, dusty green over grey-brown plates.
@@ -408,7 +408,7 @@ ${flaming(name)?`
     if(dome_)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',name.startsWith('roman')?brushed('stem_','.62','-.40','.03'):brushed('stem_','.80','-.20'))
    }
    Object.assign(mat,{defines:{...(dense(name)?{DENSE:1}:{}),...(spread(name)?{NEEDLES:spread(name)}:{}),THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
-   mat.customProgramCacheKey=()=>'crown43'+/^pine[56]/.test(name)+sides+tawny(name)+silvery(name)+roof+flaming(name)+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+name.startsWith('grove')+name.startsWith('birch')+dome_+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
+   mat.customProgramCacheKey=()=>'crown44'+/^pine[56]/.test(name)+sides+tawny(name)+silvery(name)+roof+flaming(name)+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+name.startsWith('grove')+name.startsWith('birch')+dome_+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);dissolve(m,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m);onlyWhere(m,s,g)
    if(!roof&&shade){
     m.castShadow=true
