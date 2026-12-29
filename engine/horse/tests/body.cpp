@@ -97,6 +97,30 @@ EQ_TEST(up_and_down_through_the_gaits) {
   EXPECT_NEAR(length(r.t.goes), 0, .05f);
 }
 
+// Down a hill he has to reach lower with his forefeet, and what pulls him down does not make him run away. The country has up to nine in a hundred.
+EQ_TEST(he_goes_up_and_down_a_hill) {
+  const struct { Gait gait; f32 speed; } ways[] = {{Gait::Walk, 1.5f}, {Gait::Trot, 3.2f}, {Gait::Canter, 5}};
+  for (f32 slope : {-.15f, .15f})
+    for (const auto& way : ways)
+      for (i32 k = 0; k < 6; k++) {
+        const Ground g{[](const void* is, f32, f32 z, Turf& t) {
+                         const f32 up = *static_cast<const f32*>(is);
+                         t.height = -up * z, t.normal = normalize(Vec3{0, 1, up});
+                       },
+                       &slope, {}};
+        static Body b;
+        b = {};
+        Order o;
+        o.wish.gait = way.gait, o.wish.speed = way.speed, o.slope = slope, o.phase = f32(k) / 6;
+        enter(room, b, warmblood(), o, 0, 0, g);
+        o.phase = -1;
+        f32 low = 9;
+        for (u32 i = 0; i < 480; i++) step(room, b, warmblood(), o, g, kTick), low = min(low, b.state.p.y + slope * b.state.p.z);
+        EXPECT(b.fall.part == Feet::On && low > .85f);
+        EXPECT_NEAR(-b.state.p.z / 4, way.speed, .16f * way.speed);
+      }
+}
+
 EQ_TEST(in_the_air_only_gravity_has_a_say) {
   static Ride r;
   r.begin(Gait::Canter, 5.8f);
