@@ -98,7 +98,7 @@ export const loads:Record<number,readonly Florist[]>={
  29:[load(1,'pillar','laurel','daisy','geranium','ivy','cube',0xf4f4f1,['white','red'],.94,1.30),load(.9,'pillar','laurel','geranium','daisy','ivy','tub',0xf2f2ee,['red','white'],.94,1.30),load(.9,'bay','laurel','lavender','daisy','sedge','crate',0x202224,['violet','white'],.90,1.24)],
  // Vejer, spring: weeping figs in red clay (0182), long white boxes with laurel over whatever flowered at the market (0304), brown pots with
  // small white flowers under a shrub nobody cut (0174).
- 30:[load(1,'ficus','laurel','geranium','petunia','fern','terracotta',0xab5c3c,['red','white'],.66,.98),load(.8,'ficus','laurel','petunia','geranium','ivy','box',0xf0efe9,['pink','yellow'],.70,1.02),load(.7,'ficus','rose','daisy','petunia','sedge','terracotta',0x9c5236,['white','rose'],.66,1.0)],
+ 30:[load(1,'ficus','laurel','geranium','petunia','fern','terracotta',0x9a4c33,['red','white'],.66,.98),load(.8,'ficus','laurel','petunia','geranium','ivy','box',0xf0efe9,['pink','yellow'],.70,1.02),load(.7,'ficus','rose','daisy','petunia','sedge','terracotta',0x9c5236,['white','rose'],.66,1.0)],
 }
 export const loadsOf=(site:number):readonly Florist[]=>loads[site]??[florists[site]??florists[0]]
 // ---- pots ----
@@ -271,11 +271,12 @@ const talls:Record<Tall,(g:G,y:number)=>void>={
  pillar:(g,y)=>column(g,y,1.30,.235),
  // A weeping fig as every garden centre in Andalusia sells it: three thin stems, a crown a little wider than an arm is long, its small dark leaves
  // hanging down in tiers with gaps between them, and lighter ones at the ends.
- ficus:({k,l,r},y)=>{const m=M('bark',0x8d8371,{wear:.05}),n=k.low?110:l.fine<.4?240:470,lobe=[r()*6,r()*6,r()*6];for(let i=0;i<3;i++){const a=i*2.1+r();k.rod(m,[.03*cos(a),y-.03,.03*sin(a)],[.12*cos(a+.5),y+.95,.12*sin(a+.5)],.013,.006,k.low?3:5)}
-  k.turn(inside,[[0,.34],[.07,.40],[.13,.66],[.12,.92],[.05,1.10],[0,1.12]],0,y,0,{n:k.low?6:9});const wide=k.low?1.9:n<300?1.4:1.12
-  for(let i=0;i<n;i++){const v=((i+.5)/n)**.9,a=i*2.39996+.8*r(),deep=r(),R=.34*sqrt(max(.02,1-((v-.46)/.60)**2))*(1+.20*sin(a*2+lobe[0]+4*v)+.17*sin(a*3+lobe[1]-9*v)+.10*sin(a*5+lobe[2]+15*v)),q=R*(1-.62*deep*deep),tip=(1-deep)*(1-deep),f=(.80+.55*r())*(.74+.40*v)*(.85+.55*tip);
-   l.twig('bayT',q*cos(a),y+.28+1.02*v+.05*sin(a*3+lobe[2]),q*sin(a),[cos(a)+(r()-.5)*.7,-.35+1.1*v*v+(r()-.5)*.6,sin(a)+(r()-.5)*.7],.5*wide*(.55+.30*r()),r()*PI,{ao:min(1,.36+.32*v+.42*(1-deep)),sway:.16+.2*v,n:[cos(a)*.8,.35+.5*v,sin(a)*.8],tint:C(f*(.92+.30*tip),f*(1.02+.16*tip),f*.80)})}
-  skirt({k,l,r} as G,y,.14,8)},
+ ficus:({k,l,r},y)=>{const m=M('bark',0x8d8371,{wear:.05}),n=k.low?110:l.fine<.4?240:560,lobe=[r()*6,r()*6,r()*6];for(let i=0;i<3;i++){const a=i*2.1+r();k.rod(m,[.03*cos(a),y-.03,.03*sin(a)],[.12*cos(a+.5),y+.95,.12*sin(a+.5)],.013,.006,k.low?3:5)}
+  k.turn(k.low?inside:M('hedge',0x3a5226,{rough:1,wear:0}),[[0,.34],[.06,.42],[.105,.66],[.10,.92],[.04,1.08],[0,1.10]],0,y,0,{n:k.low?6:9});const wide=k.low?1.9:n<300?1.4:1.12
+  for(let i=0;i<n;i++){const v=((i+.5)/n)**.9,a=i*2.39996+.8*r(),deep=r(),R=.34*sqrt(max(.02,1-((v-.46)/.60)**2))*(1+.20*sin(a*2+lobe[0]+4*v)+.17*sin(a*3+lobe[1]-9*v)+.10*sin(a*5+lobe[2]+15*v)),q=R*(1-(i%4?.62:.74)*deep*deep-(i%4?0:.22)),tip=(1-deep)*(1-deep),f=(.80+.55*r())*(.74+.40*v)*(.85+.55*tip);
+   l.twig('bayT',q*cos(a),y+.28+1.02*v+.05*sin(a*3+lobe[2]),q*sin(a),[cos(a)+(r()-.5)*.7,-.35+1.1*v*v+(r()-.5)*.6,sin(a)+(r()-.5)*.7],.5*wide*(.55+.30*r()),r()*PI,{ao:min(1,.36+.32*v+.42*(1-deep)),sway:.16+.2*v,n:[cos(a)*.8,.35+.5*v,sin(a)*.8],tint:C(f*(.66+.30*tip),f*(.76+.20*tip),f*(.70+.06*tip))})}
+  // At its foot whatever was over from the beds, white and a little pink (0174).
+  mound({k,l,r} as G,y-.02,.155,.085,.155,false,{...carpet(habits.petunia,.34,.78)},[petals.white[1],petals.white[1],petals.white[0],petals.pink[1]])},
  // Red ginger, bought in flower: a dozen canes from one root, leaves like oars in two rows, and on some a cone of scarlet scales.
  ginger:({k,l,r},y)=>{const cane=M('glaze',0x5c7a38,{rough:.55,wear:0}),wax=M('glaze',0xb3121a,{rough:.42,wear:0});for(let j=0;j<(k.low?6:11);j++){const a=j*2.4+.5*r(),h=(.50+.42*r())*(1-.02*j),q=.03+.012*j,lean=.10+.16*r(),e:P3=[q*cos(a)+lean*h*cos(a),y+h,q*sin(a)+lean*h*sin(a)],yaw=Math.atan2(cos(a),sin(a));k.rod(cane,[q*cos(a),y-.02,q*sin(a)],e,.0075,.0055,5)
   for(let i=0;i<5;i++){const t=.34+.66*i/4,side=i%2?1:-1,x=q*cos(a)+(e[0]-q*cos(a))*t,z=q*sin(a)+(e[2]-q*sin(a))*t;l.folded('jungle',x,y+h*t,z,yaw+side*(1.05+.35*r())*(1-.25*t),.95-.30*r()+.25*t,(.34+.10*r())*(1.08-.25*t),.085+.02*r(),.85+.4*r(),.30,{ao:.50+.50*t,tint:C(.74+.2*r(),.88+.14*r(),.66),sway:.6})}

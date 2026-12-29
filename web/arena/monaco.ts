@@ -196,12 +196,12 @@ function pavilion(k:Work,s:Stage){
  deck(k,f,{u0:gate[1],u1:W,d,h:.35,skirt:0x25282c,sides:'f',legs:false,top:T});deck(k,f,{u0:0,u1:W+7.4,d:d-2,h:v2,legs:false,top:T})
  // Navy over the way in, grey cloth along the rest of the edge.
  // The edge of the upper floor: grey green cloth over the beams, pulled tight by hand and wrinkled, a stain where the rain runs off.
- {const C=paint('canvas',0xa6aca8),n=low?10:44,x0=gate[1]+.05,x1=W+7.4,q=(u:number,t:number)=>f.at(u,v2+.07-.86*t,.10+.05*sin(PI*t)+.018*sin(u*5.3+t*4));for(let i=0;i<n;i++){const u0=x0+(x1-x0)*i/n,u1=x0+(x1-x0)*(i+1)/n,m=.88+.12*lot([i,62,1]);for(const [a,c,g] of [[0,.18,1.04],[.18,.80,1],[.80,1,.80]] as const)washed(b,[m*g,m*g*.995,m*g*.97],()=>b.leaf(C,q(u0,c),q(u1,c),q(u1,a),q(u0,a)))}}
+ {const C=paint('canvas',0xa6aca8),n=low?10:44,x0=gate[1]+.05,x1=W+7.4,q=(u:number,t:number)=>f.at(u,v2+.07-.86*t,.10+.05*sin(PI*t)+.018*sin(u*5.3+t*4));for(let i=0;i<n;i++){const u0=x0+(x1-x0)*i/n,u1=x0+(x1-x0)*(i+1)/n,m=.96+.03*lot([i,62,1])+.012*sin(i*.7);for(const [a,c,g] of [[0,.18,1.04],[.18,.80,1],[.80,1,.80]] as const)washed(b,[m*g,m*g*.995,m*g*.97],()=>b.leaf(C,q(u0,c),q(u1,c),q(u1,a),q(u0,a)))}}
  for(let i=0;i<=6;i++){const u=gate[1]+.2+(W-gate[1]-.3)*i/6;for(const o of [-.25,-6,-12])f.box(B,u-.07,u+.07,.35,v2-.2,o-.07,o+.07,'bt')}
  for(let i=1;i<=3;i++)for(const o of [-.2,-7,-14])f.box(paint('zinc',0xa4a9aa),W+7.2*i/3-.05,W+7.2*i/3+.05,0,v2-.2,o-.05,o+.05,'bt')
  const tent=archTent(k,f,{w:W,d:13.6,v:v2,eave:3.0,point:6.8,at:.485,arch:[2.3,4.9],props:[.485,.705],walls:'lk',wall:s.night?0x4d4440:0x9a8f88,inner:s.night?0x6a605b:undefined})
  // The second tent stands right behind it, higher and blue: from the ring one sees its point over the white gable.
- pagoda(k,f,{u:W*.60,o:-13.8,s:15.6,d:12,v:v2,h:2.9,rise:9.0,cloth:0x9aa2e6,wall:0x6f7cc4,walls:'lr'})
+ pagoda(k,f,{u:W*.60,o:-13.8,s:15.6,d:12,v:v2,h:2.9,rise:9.0,/* by night it has only the blue of the sky on it, and in 0059 it is a washed-out blue */cloth:s.night?0xf0e4b4:0x9aa2e6,wall:s.night?0x9a957e:0x6f7cc4,walls:'lr'})
  lattice(k,f,gate[1],W,.35,.02,1.0);pickets(k,f,0,W+7.4,v2,.05,1.0);pickets(k,f.turned(W+7.4,0,-(d-2)/2,PI/2),-(d-2)/2,(d-2)/2-2.4,v2,-.05,1.0)
  curtain(k,f.turned(W/2,0,-10.4,0),-W/2+gate[1],W/2,.35,v2-.2,0,paint('canvas',0x5d5755),1.4)
  // Red lamps stand on the floor against the cloth, on the left half of the upper floor and all along the lower one (0059, 0062). They light

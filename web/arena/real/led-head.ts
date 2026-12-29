@@ -15,13 +15,13 @@ export type Head={yaw:number,seed:number,
  // How far a board leans out of the level, in radians.
  lean?:number}
 export function ledHead(k:Work,lens:Lens[],x:number,y:number,z:number,o:Head){
- const {b,low}=k,{yaw,seed,w=2.7,n=4,beam=true,covers=beam?3:0,lean=.36}=o,f=new Face(b,x,y,z,yaw),m=paint('zinc',0xc6cacb),C=paint('zinc',0x8b9093),r=(i:number,j:number)=>lot([seed+i,j,231])-.5
+ const {b,low}=k,{yaw,seed,w=3.3,n=4,beam=true,covers=beam?3:0,lean=.36}=o,f=new Face(b,x,y,z,yaw),m=paint('zinc',0xc6cacb),C=paint('zinc',0x8b9093),r=(i:number,j:number)=>lot([seed+i,j,231])-.5
  if(beam)truss(k,f.at(-w/2,.21,0),f.at(w/2,.21,0),.42)
  const turned=(a:P3,c:P3,d:P3,e:P3,out:P3,q=C)=>{const u=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],s=(u[1]*v[2]-u[2]*v[1])*out[0]+(u[2]*v[0]-u[0]*v[2])*out[1]+(u[0]*v[1]-u[1]*v[0])*out[2];s>0?b.quad(q,a,c,d,e):b.quad(q,e,d,c,a)}
  for(let i=0;i<n;i++){
   // Two on each side of the tower, with a gap over it. Whoever clamped them on did not measure.
-  const side=(i+.5)/n*2-1,u=side*(w/2-.22)+(n>2?Math.sign(side)*.07:0)+.10*r(i,1),way=yaw+.34*r(i,2),dip=lean+.16*r(i,3),D:P3=[sin(way)*sin(dip),-cos(dip),cos(way)*sin(dip)]
-  const R:P3=[cos(way),0,-sin(way)],U:P3=[sin(way)*cos(dip),sin(dip),cos(way)*cos(dip)],c=f.at(u,.80+.08*r(i,4),.50+.08*r(i,5)),W=.41,S=.26,at=(a:number,e:number,g:number):P3=>[c[0]+R[0]*a+U[0]*e+D[0]*g,c[1]+U[1]*e+D[1]*g,c[2]+R[2]*a+U[2]*e+D[2]*g]
+  const side=(i+.5)/n*2-1,u=side*(w/2-.22)+(n>2?Math.sign(side)*.07:0)+.10*r(i,1),way=yaw+.80*r(i,2)-side*.18,dip=lean+.30*r(i,3),D:P3=[sin(way)*sin(dip),-cos(dip),cos(way)*sin(dip)]
+  const R:P3=[cos(way),0,-sin(way)],U:P3=[sin(way)*cos(dip),sin(dip),cos(way)*cos(dip)],c=f.at(u,.80+.16*r(i,4),.50+.16*r(i,5)),W=.325,S=.25,at=(a:number,e:number,g:number):P3=>[c[0]+R[0]*a+U[0]*e+D[0]*g,c[1]+U[1]*e+D[1]*g,c[2]+R[2]*a+U[2]*e+D[2]*g]
   const back=[[-W,-S],[W,-S],[W,S],[-W,S]] as const,neg=(v:P3):P3=>[-v[0],-v[1],-v[2]]
   turned(at(-W,-S,-.05),at(W,-S,-.05),at(W,S,-.05),at(-W,S,-.05),neg(D))
   for(let e=0;e<4;e++){const [p,q]=back[e],[s,t]=back[(e+1)%4],out:P3=e===0?neg(U):e===2?U:e===1?R:neg(R);turned(at(p,q,-.05),at(s,t,-.05),at(s,t,.02),at(p,q,.02),out)}
