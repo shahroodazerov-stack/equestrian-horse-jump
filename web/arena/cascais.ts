@@ -127,6 +127,8 @@ function pavilion({b,low}:Work,g:ReturnType<typeof garden>){
  const L=P(0,r+.50);b.turn(paint('fibre',0x2e3033),L[0],L[2],[[.16,0],[.21,.30],[.19,.31],[.19,.27],[0,.27]],low?8:14);g.shrub(L[0],.27,L[2],.34,1.02,'broad',{tint:0x96a877});g.shrub(L[0]+.13,.30,L[2]-.10,.25,.78,'broad',{tint:0xaebb84})
  for(const e of [-1,1])b.pipe(paint('fibre',0xe6e4dd),[[L[0]+e*.16,.2,L[2]+.2],[L[0]+e*.18,1.02,L[2]+.22]],.011,low?4:6)
 }
+// Where the boards of the park end leave off, and where they begin again.
+const open_=[[2.2,-52.1],[14.6,-48.4]] as const
 function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number,night=false){
  // One hedge in long troughs follows the boards all along the stand, dark, uneven, with shoots that nobody has cut since the
  // week before (0021: seen from the steps it is a black-green line between the lawn and the first row).
@@ -136,6 +138,13 @@ function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number,night=false
  g.bank(line,{loose:1.6,tint:0xb9c7a4})
  const w=new Face(b,tent.x,0,tent.z,tent.yaw);for(let i=0;i<13;i++)for(const e of [-.2,.18]){const p=w.at(trough(i)+e,.2,.29);g.shrub(p[0],p[1],p[2],.17+.05*lot([i,e*50,13]),.24+.10*lot([i,e*50,14]),'broad',{tint:0x9fb58a})}
  pavilion(k,g)
+ // At the park end the boards stop for a dozen metres and people stand right behind the grass: a row of dark troughs is all there is
+ // between them and the horses, full of small white flowers over grey green leaves. The same ones stand on top of the last boards (0335, 0378).
+ const e=edge(f),box=paint('fibre',0x23262a),bloom=(x:number,y:number,z:number,yaw:number,i:number,L=.80)=>{const t=new Face(b,x,y,z,yaw),q=(u:number,o:number):Corner=>{const p=t.at(u,0,o);return [p[0],p[2]]},h=L/2;t.box(box,-h,h,0,.23,-.15,.15,'b')
+  g.bed([q(-h-.03,-.17),q(h+.03,-.17),q(h+.03,.17),q(-h-.03,.17)],{y:y+.17,leaf:'geranium',flower:'daisies',tints:[0xf6f6f0,0xe9eee2,0xffffff],h:.21+.09*lot([i,3,83]),s:.15,gap:.135})}
+ const u0=along(f,open_[0][0],open_[0][1]),u1=along(f,open_[1][0],open_[1][1])
+ for(let i=0,u=u0+.7;u<u1-.5;u+=1.42+.22*lot([i,1,83]),i++){const [x,z,yaw]=e.at(u,-.22+.10*(lot([i,2,83])-.5),.10*(lot([i,4,83])-.5));bloom(x,0,z,yaw,i)}
+ for(let i=0;i<9;i++){const [x,z,yaw]=e.at(u0-.55-i*.93,.10,0);bloom(x,1.0,z,yaw,i+40,.88)}
  g.end(root)
  // The green wall behind the steps: Monterey cypress, planted as one row and never cut to one height.
  cypressWall(root,[{line:[[-54.8,-33.5],[-54.6,10],[-54.9,53]],h:6.4,deep:1.5,side:1,wave:1.0,gap:1.15,seed:29,young:[[31,4.4],[67,4.9]]}],low,undefined,night?.20:1)
@@ -297,7 +306,7 @@ function* whole(asked:Stage){
  vehicles(group(s.root),[{kind:'Saloon',x:-20.6,z:51.2,yaw:.73+PI/2,paint:0x9d1418,dust:.05},{kind:'Saloon',x:prize[0],z:prize[1],yaw:prize[2],paint:0x5e0d15,dust:0},{kind:'Hatchback',x:-13.4,z:56.6,yaw:1.21+PI/2,paint:0xe6e8e7,dust:.08}],{low:s.low});yield
  const b=yard(s,299),p=(x:number,z:number)=>along(f,x,z),L=p(34,43),R=p(33,-22)
  ribbon(s,b.k.b,f,{panels:marks(s),mud:'#5f5a3c',glow:s.night?.60:s.evening?.4:.18,runs:[
-  {from:.2,to:p(-33.6,5),show:[0,1,2,1,3]},{from:p(-33.6,5),to:p(-29,-38.5),show:[1,0,1,2]},{from:p(-29,-38.5),to:R-.6,show:[0,2,4,0,5,3]},
+  {from:.2,to:p(-33.6,5),show:[0,1,2,1,3]},{from:p(-33.6,5),to:p(-29,-38.5),show:[1,0,1,2]},{from:p(-29,-38.5),to:p(...open_[0]),show:[0,2,4,0,1]},{from:p(...open_[1]),to:R-.6,show:[0,5,3,2]},
   {from:L+.5,to:p(22,60),show:[2,0]},{from:p(9.2,60),to:p(2.2,60),show:[1,5]}]});b.end()
  const by=passers(s,'cascais')
  return {step:(q:ArrayLike<number>)=>by(q[0]/120),screens:at,board:hallScreen({aspect:at[0].w/at[0].h,side:0,bright:asked.night?1.35:1.12,dark:'#24427f',colour:'#24427f',title:'Grande Prémio de Cascais',crest:()=>{}}),seldom:(t:number)=>wind(t/60),things:[...(today(asked)?[...crew,[-25.0,-27.8,.9] as const]:[]),...f.keep??[],...[-1.5,0,1.5].map(q=>[prize[0]+q*sin(prize[2]),prize[1]+q*cos(prize[2]),1.0] as const)].map(([x,z,r])=>({x,z,r,h:1.7}))}

@@ -46,7 +46,7 @@ const dresses:Record<string,Dress>={
  roma:{most:[chalk,ink,chalk,navy,chalk,denim,chalk,midnight],some:[chalk,petal,cream,red,blush,peony,powder,coral,chalk,peach],rare:[tomato,azalea,red,teal,lemon,royal],share:[.48,.42,.10],white:.58},
  south:{most:[denim,stone,navy,chalk,sky,ink,linen,navy],some:[chalk,linen,powder,cream,blush,olive,straw,aqua],rare:[coral,tomato,teal,lemon,royal],share:[.495,.455,.05],white:.33},
  // Skanör in July: white tops and bare arms, black and pale blue between them, pink in every row.
- skane:{most:[chalk,navy,sky,chalk,denim,linen,ink,powder],some:[blush,chalk,powder,coral,lavender,sand,cream,aqua,royal],rare:[red,fuchsia,sun,teal,mustard,pistachio],share:[.46,.45,.09],white:.44},
+ skane:{most:[chalk,navy,sky,chalk,powder,linen,ink,chalk],some:[blush,chalk,powder,coral,lavender,sand,cream,aqua,royal],rare:[red,fuchsia,sun,teal,mustard,pistachio],share:[.46,.45,.09],white:.54},
  // Pampelonne and Port Hercule in June and July: white linen in every second seat, salmon, sky blue and straw between, navy seldom.
  riviera:{most:[chalk,chalk,powder,linen,sky,chalk,blush,navy],some:[chalk,coral,aqua,peach,chalk,royal,lavender,straw,blush],rare:[tomato,lemon,fuchsia,red,teal,pistachio],share:[.50,.42,.08],white:.48},
  // Barcelona and Vejer under an autumn sun: navy, black and jeans in every other seat, white shirts between them, and red, coral and mustard in every row.
@@ -143,7 +143,7 @@ const hats:Record<string,Hat[]>={
  mexico:[hat('stetson',.17,[0xdccfa8,brown],[0xe4dcc6,black],[0xdccfa8,0xdccfa8],[0xe4dcc6,0xe4dcc6],[plait,brown],[0xdccfa8,black]),hat('cap',.08,[night,night],[chalk,chalk],[black,black],[chalk,navy],[0x23355c,chalk])],
  rio:[hat('cap',.13,[chalk,chalk],[night,night],[black,black],[stone,stone],[sun,bottle]),hat('visor',.03,[chalk,chalk])],
  sydney:[hat('stetson',.17,[brown,black],[0x6b5236,brown],[0x8c6d4d,brown],[plait,brown],[0x4b4a3c,black]),hat('cap',.14,...ball,[bottle,sun],[bottle,sun])],
- falsterbo:[hat('cap',.13,[navy,navy],[chalk,chalk],[night,night],[navy,chalk]),hat('bucket',.03,[chalk,chalk],[navy,navy],[stone,stone]),hat('panama',.02,...panama)],stockholm:[hat('bucket',.12,[royal,sun],[sun,royal],[navy,navy],[stone,stone])],
+ falsterbo:[hat('cap',.09,[navy,navy],[chalk,chalk],[night,night],[navy,chalk]),hat('bucket',.03,[chalk,chalk],[navy,navy],[stone,stone]),hat('panama',.02,...panama)],stockholm:[hat('bucket',.12,[royal,sun],[sun,royal],[navy,navy],[stone,stone])],
  rotterdam:[hat('bucket',.035,[orange,orange],[chalk,chalk],[navy,navy],[navy,navy]),hat('cap',.06,[navy,navy],[night,night],[orange,orange])],
  stgallen:[hat('bucket',.09,[red,red],[chalk,chalk],[linen,linen],[olive,olive])],hamburg:[hat('cap',.05,[night,night],[navy,red],[stone,stone])],iron:[hat('bucket',.07,[bottle,chalk],[bottle,bottle],[olive,olive],[navy,navy])],
  cable:[hat('cap',.085,[chalk,chalk],[chalk,chalk],[navy,navy],[stone,stone],[0x23355c,0x23355c],[blush,blush],[night,night],[olive,olive]),hat('panama',.05,...panama)],

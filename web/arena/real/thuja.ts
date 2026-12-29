@@ -31,7 +31,7 @@ function look(){
   // From afar the needles of a spray grow together, and none of them may get lost on the way.
   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n vec4 c=texture2D(map,vMapUv,-.8);vec2 e_=fwidth(vMapUv)*vec2(textureSize(map,0));diffuseColor.rgb*=c.rgb;diffuseColor.a*=c.a*(1.+.24*max(0.,log2(max(e_.x,e_.y))));\n#endif')
  };spray.customProgramCacheKey=()=>'thuja-spray'
- if(typeof Image!=='undefined')void Promise.all([picture('arena/thuja',{srgb:true,anisotropy:8}),picture('arena/thuja-n',{anisotropy:4}),picture('arena/thuja-frond',{srgb:true,anisotropy:4})]).then(([a,b,c])=>{for(const t of [a,b])t.wrapS=t.wrapT=T.RepeatWrapping;skin.map=a;skin.normalMap=b;skin.normalScale.setScalar(.85);skin.color.setScalar(1.18);spray.map=c;spray.color.setScalar(1.32);skin.needsUpdate=spray.needsUpdate=true}).catch(e=>console.warn('thuja: '+e))
+ if(typeof Image!=='undefined')void Promise.all([picture('arena/thuja',{srgb:true,anisotropy:8}),picture('arena/thuja-n',{anisotropy:4}),picture('arena/thuja-frond',{srgb:true,anisotropy:4})]).then(([a,b,c])=>{for(const t of [a,b])t.wrapS=t.wrapT=T.RepeatWrapping;skin.map=a;skin.normalMap=b;skin.normalScale.setScalar(.85);skin.color.setRGB(.96,1.12,.92);spray.map=c;spray.color.setScalar(1.16);skin.needsUpdate=spray.needsUpdate=true}).catch(e=>console.warn('thuja: '+e))
  return looks={skin,spray}
 }
 // Single sprays, thousands of them in one mesh: where its foot is, which way it grows, which way its width lies, how long and how wide it is,
@@ -75,7 +75,7 @@ export function thujas(root:T.Object3D,list:readonly Thuja[],low:boolean){
    // Which way its flat side looks: mostly outwards, some edgewise.
    const s=(e(5)-.5)*2.2,k=cos(s),g=sin(s);const ax=tx*k+m[0]*g,ay=m[1]*g*.5,az=tz*k+m[2]*g;
    const sink=-.30*L-.012,see=sees(a,b)*(.66+.40*e(8)+.95*clump)*(e(9)<.04?.52:1)*warm,w=brown(a,b)+(e(9)<.02?.12:0)
-   loose.add(p[0]+m[0]*(sink*.7+.035*clump),p[1]+sink*.6,p[2]+m[2]*(sink*.7+.035*clump),[dx,dy,dz],[ax,ay,az],L,W,[m[0]*.8+dx*.15,m[1]*.7+.32,m[2]*.8+dz*.15],e(6),.20*see,(.50+.42*e(10)**2)*see,[1.22*(1+.45*w)*kr,1.42*(1-.20*w)*kg,.20*(1-.1*w)*kb*kb])
+   loose.add(p[0]+m[0]*(sink*.7+.035*clump),p[1]+sink*.6,p[2]+m[2]*(sink*.7+.035*clump),[dx,dy,dz],[ax,ay,az],L,W,[m[0]*.8+dx*.15,m[1]*.7+.32,m[2]*.8+dz*.15],e(6),.20*see,(.50+.42*e(10)**2)*see,[1.00*(1+.45*w)*kr,1.30*(1-.20*w)*kg,.30*(1-.1*w)*kb*kb])
   }
  }
  const at=(g:T.BufferGeometry,name:string,v:number[],n:number)=>g.setAttribute(name,new T.Float32BufferAttribute(v,n)),{skin}=look()

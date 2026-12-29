@@ -129,7 +129,7 @@ export const dockside=(s:{vertexShader:string,fragmentShader:string,uniforms:Rec
  s.uniforms.quay=quay
  s.vertexShader='varying vec4 berth_;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   {float o_=${own};berth_=vec4(position,fract(sin(o_)*43758.5453));}`)
- s.fragmentShader='uniform float quay;varying vec4 berth_;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`if(quay>0.){
+ s.uniforms.air=air;s.fragmentShader='uniform float quay;uniform vec4 air;varying vec4 berth_;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`if(quay>0.){
    // The picture of the sky at that hour is all blue, and a fifth of it left in still made a blue boat.
    outgoingLight=mix(outgoingLight,dot(outgoingLight,vec3(.30,.40,.17))*vec3(1.02,.98,1.13),.97*quay);
    vec3 n_=normalize(cross(dFdx(berth_.xyz),dFdy(berth_.xyz)));float side_=1.-abs(n_.y),low_=smoothstep(9.,1.,berth_.y);
@@ -140,7 +140,16 @@ export const dockside=(s:{vertexShader:string,fragmentShader:string,uniforms:Rec
     float edge_=smoothstep(.02,.10,abs(fract(berth_.z/1.55+berth_.w)-.5));
     outgoingLight+=step(r_,.10+.42*step(.62,berth_.w))*mix(vec3(.62,.36,.15),vec3(.50,.42,.32),fract(r_*37.))*quay*pane_*edge_*(.55+.45*fract(r_*91.));}
   }
+  #if NUM_DIR_LIGHTS>0
+  // Sun off the water: the small waves throw a net of light up the topsides, brightest at the waterline and never still.
+  if(quay<1.){vec3 n_=normalize(cross(dFdx(berth_.xyz),dFdy(berth_.xyz)));float side_=1.-abs(n_.y),low_=exp(-max(0.,berth_.y)*.62),t_=air.x*1.1+berth_.w*40.;vec2 q_=vec2((berth_.z+berth_.x*.6)*.9,berth_.y*1.7);
+   float px_=fwidth(q_.x)+fwidth(q_.y);q_+=.55*vec2(sin(q_.y*1.3+t_*.7),sin(q_.x*1.1-t_*.6));float a_=abs(sin(q_.x*1.7+sin(q_.y*1.9+t_)+t_*.4)),c_=abs(sin(q_.x*1.1-q_.y*2.3+1.4*sin(q_.x*.8-t_*.8)));
+   float net_=mix(pow(1.-min(a_,c_),5.),.24,smoothstep(.25,1.1,px_));
+   outgoingLight+=diffuseColor.rgb*directionalLights[0].color*vec3(.94,1.,1.)*RECIPROCAL_PI*(.05+.34*net_)*low_*side_*(1.-quay);}
+  #endif
   #include <opaque_fragment>`)
+  // A yacht at a show is washed every morning: no mud up its foot and no rain down its side.
+  .replace('float dirt=clamp(','float dirt=.12*clamp(')
 }
 function afloat(low:boolean,great:boolean){
  const key=+low+(great?'g':'s');let m=hulls.get(key);if(m)return m
@@ -189,8 +198,8 @@ export function mirror(s:Stage,level:number,foot=level){
     void main(){
      // Lines across the line of sight: close to the hull the image holds together, higher up only every other ripple still shows a piece of it.
      vec2 eye=normalize(wet-cameraPosition.xz),q=vec2(dot(wet,vec2(-eye.y,eye.x)),dot(wet,eye));float far=length(wet-cameraPosition.xz),px=max(fwidth(q.y),.001);
-     float l=max(.32,px*3.),wave=.62*n_(vec2(q.x*.55,q.y/l+clock*.9))+.38*n_(vec2(q.x*1.7+9.,q.y/l*2.1-clock*1.3));
-     float torn=smoothstep(.0,.9,up_*.24);float a=low_*smoothstep(.12+torn*.62-.13,.12+torn*.62+.13,wave)*(1.-.45*torn);
+     float l=max(.17,px*3.),wave=.62*n_(vec2(q.x*.55,q.y/l+clock*.9))+.38*n_(vec2(q.x*1.7+9.,q.y/l*2.1-clock*1.3));
+     float torn=smoothstep(.0,.9,.10+up_*.30);float a=low_*smoothstep(.20+torn*.54-.12,.20+torn*.54+.12,wave)*(1.-.45*torn);
      gl_FragColor=vec4(paint,clamp(a,0.,.85));
      #include <colorspace_fragment>
     }`})
