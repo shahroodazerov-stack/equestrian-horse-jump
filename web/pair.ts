@@ -1,6 +1,6 @@
 import {fieldLoad} from './field-load'
 import {currentRevision} from './sim'
-import {martingale} from './martingale'
+import {martingale,HOLDS} from './martingale'
 import {attention,pinna} from './attention'
 import {carried,earsOf,lay,nodded,sleeved} from './horse/ears'
 import {living} from './horse/face-life'
@@ -150,7 +150,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const neck_=beside(horse),loose=engineFlesh(horse.skeleton.bones)
  const lying=new Lying(),eased=(g:Record<'walk'|'trot'|'canter'|'gallop',number>,by:number)=>({walk:g.walk*by,trot:g.trot*by,canter:g.canter*by,gallop:g.gallop*by})
  const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,leather,dress?'stops':'rubber',neck_)))
- const fork=!dress&&turnout.breast==='martingale'?martingale(root,leather,turnout.metal==='brass',low):undefined,ringed=fork&&pinned(horse,.8414,1.2625,0),ring_=new T.Matrix4(),slides=reins.map(r=>r[0].along)
+ const fork=!dress&&turnout.breast==='martingale'?martingale(root,leather,turnout.metal==='brass',low):undefined,breast_=fork&&pinned(horse,...HOLDS),slides=reins.map(r=>r[0].along)
  const dirt=soiling(field,film.dirt,film.water)
  // The rider: people/ride-pose.ts.
  const sit=seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,bit:BIT}),{person,rider,torso,back,face,limbs,spare}=sit,dropped=field&&mode===2&&!dress?looseReins(horse,neck_,reins.map(r=>r[0]),spare):undefined
@@ -712,7 +712,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   tail.set(t,drags,phase,up*k,up*bend,up*seek,(g===4?.575:.48)*2*pi,touch,swung_,up*pitch,pelvis.dock,s[43],up*s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81,revision),lies?eased(stride,up):stride,up*turn,revision>=strides)
   neck_.eyes=!!root.userData.eyes;neck_.fit(neck_.eyes?root.userData.lens:undefined,work);sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   if(lies)dropped?.to(root.matrixWorld,lies,t,speed);else dropped?.held()
-  if(fork){const w=root.userData.blows?.(t);fork.set(chest,slides,t,w?[w[0],-w[1]]:undefined,ringed?.(ring_))}
+  if(fork){const w=root.userData.blows?.(t);fork.set(chest,slides,t,w?[w[0],-w[1]]:undefined,breast_?.())}
   for(const f of hangs){const w=root.userData.blows?.(t);f(t,w?[w[0],-w[1]]:[0,0])}
  }
  // What somebody has hung on him and moves with a weight of its own: told after every pose. t: the second, wind: in the world, along x and z, metres a second.
