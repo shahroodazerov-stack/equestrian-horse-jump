@@ -62,7 +62,7 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
   // The near side: nine rows right behind the rail, and the boxes over them.
   {front:[at(-19.3,31.6),at(-18.9,-25.6)],back:[at(-28.8,33.6),at(-28.8,-31.6)],y:.62,rows:11,rise:.37,stairs:[.05,.18,.32,.45,.58,.71,.84,.95],full:.97,shade:.62}
  ]
- tribune(s,b,blocks,{seat:0x17181b,step:0x141416,riser:0x101012,stair:0x1b1818,nose:0x3a3535,cheek:0x08080a,whole:40})
+ tribune(s,b,blocks,{seat:0x17181b,step:0x0b0b0d,riser:0x0b0b0d,stair:0x161313,nose:0x3a3535,cheek:0x08080a,whole:40})
  yield
  // ---- What stands round the ring: the passage with its rail, behind which the near side sits
  const dark=paint('concrete',0x151517),flat=(m:T.Material,p:readonly P2[],y:number)=>{for(let i=1;i<p.length-1;i++){const [a,c,e]=[p[0],p[i],p[i+1]],cw=(c[0]-a[0])*(e[1]-a[1])-(c[1]-a[1])*(e[0]-a[0])>0;b.tri(m,[a[0],y,a[1]],cw?[e[0],y,e[1]]:[c[0],y,c[1]],cw?[c[0],y,c[1]]:[e[0],y,e[1]],[1,0,0])}}
@@ -169,7 +169,7 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
 // ---------------------------------------------------------------- the pieces
 // The table of the officials in the corner: a platform, desks along the ring, and the desk of the television behind it.
 function officials(s:Stage,b:Body){
- const deck=paint('timber',0x131315),cloth=paint('canvas',0x101113),top=paint('canvas',0x15161a),glow=paint('glass',0x8fb4d6),r=rand(611),chairs:[number,number,number,number][]=[]
+ const deck=paint('timber',0x060607),cloth=paint('canvas',0x101113),top=paint('canvas',0x15161a),glow=paint('glass',0x8fb4d6),r=rand(611),chairs:[number,number,number,number][]=[]
  const inner:[number,number][]=[[-3.9,-38.6],[0,-38.1],[4.3,-37.6],[8.5,-37.6],[13.4,-37.4],[16.3,-36.1]],outer:[number,number][]=[[-3.9,-42.3],[0,-41.9],[4.3,-41.6],[8.5,-41.6],[14.8,-41.3],[19.2,-38.8]]
  for(let i=0;i<inner.length-1;i++){
   const [a,c,d,e]=[inner[i],inner[i+1],outer[i+1],outer[i]],A=up(a[0],.72,a[1]),C=up(c[0],.72,c[1]),D=up(d[0],.72,d[1]),E=up(e[0],.72,e[1])
@@ -356,13 +356,13 @@ function lights(){
  // They hang where the photo of the evening has them, five to nine metres apart, and one end of the bridge stays dark.
  for(const W of [-35.4,-26.3,-17.2,-8.8,.4,9.2,18.1,27])wash(-11.3,W,-29,W+3,3.6)
  for(const W of [-33,-23.6,-14.8,-5.9,3.2,12,21,29.6])wash(11.3,W,30.6,W+3,W<-30?4.4:W<-20?6.2:7)
- for(const X of [-1.4,4.6,10.5,16.3,22.2,27.3]){wash(X,-29.8,X*1.05,-50,2.2);wash(5-X,29.8,5-X*1.05,50,1.5)}
+ for(const X of [-1.4,4.6,10.5,16.3,22.2,27.3]){wash(X,-29.8,X*1.05,-50,2.2);wash(5-X,29.8,5-X*1.05,50,.08)}
  // The corner of the officials has a head of its own.
  wash(9.5,-36.6,25,-47,1.5)
  // The rows next to the ring are the only ones the white light reaches. It is a pale rose there, not white: the red of the bridge lies in it as well.
  for(const W of [-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,3,W+1.5),power:W<-20?1:W<0?4.2:2.4,beam:22,field:46,spill:.004,tint:[1,.66,.86],size:.4})
- // Over the stage and the gate no red head hangs: the rows there have the light of the hall, weak and nearly white.
- for(const [X,W,power] of [[-6,18,1.7],[4,19,2.2],[13,18,3.6]] as const)lamps.push({at:up(X,21,W),aim:up(X*1.25,6.4,46),power:power*.95,beam:26,field:50,spill:.003,tint:[.97,.93,1],size:.4})
+ // Over the stage and the gate the red heads are nearly out: the rows there have the light of the hall, a little violet, and black winter coats stay black in it.
+ for(const [X,W,power] of [[-6,18,1.7],[4,19,2.2],[13,18,3.6]] as const)lamps.push({at:up(X,21,W),aim:up(X*1.25,6.4,46),power:power*2,beam:26,field:50,spill:.003,tint:[.86,.94,1.20],size:.4})
  // The towers catch the last of a lamp that hangs before their head.
  for(const q of [1,-1])lamps.push({at:up(axis+1.5,20.8,q*47.5),aim:up(axis,18.5,q*59),power:.95,beam:46,field:80,spill:.01,kelvin:5200,size:.5})
  // The stage and the desk of the television have small lamps of their own from the front: whoever is filmed there has a face.
