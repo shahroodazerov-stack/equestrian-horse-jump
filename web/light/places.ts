@@ -218,9 +218,9 @@ export const evenings:Record<string,Spot>={
  // Hickstead: the sun is over the far bank, and the oaks throw their shade towards the horse.
  hickstead:later('hickstead',9,0,[20,15],{sun:5.4,tint:[1.26,.98,.64],sky:1.35,exposure:1.66,milk:.10}),
  // Hamburg: behind the big stand on the left, so that half of the ring lies in its shade and the wood across it burns.
- hamburg:later('hamburg',39,0,[-88,17],{sun:5.4,tint:[1.25,.98,.66],sky:1.20,exposure:1.52,milk:.10}),
+ hamburg:later('hamburg',39,0,[-88,17],{sun:5.4,tint:[1.25,.98,.66],sky:1.35,exposure:1.70,milk:.16},{blue:230}),
  // St. Gallen: from behind, on the bank, the arena and the hills over it.
- stgallen:later('stgallen',41,0,[141,15],{sun:5.4,tint:[1.27,.98,.64],sky:1.20,exposure:1.64,milk:.15}),
+ stgallen:later('stgallen',41,0,[141,15],{sun:5.4,tint:[1.27,.98,.64],sky:1.42,exposure:1.70,milk:.15},{blue:182},{crowd:.80}),
  // The heat is over and the day visitors have gone home. The sun stands just over the gums and lies flat across the sand.
  sydney:{plate:41,turn:0,pull:1.8,sun:[55,13],rig:s(4.8,[1.22,.98,.70],1.12,1.52,.0004,{polar:.05,clear:.3,even:.3}),clouds:false,row:'late',lamps:true,mood:{blue:190,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.92,canopy:[1.15,1.6,.6,.003],sap:[.90,.85,.96]}},
  // Seven in June. The sun stands over the roof on his right and has gone from half of the sand; the towers and the stand on the
