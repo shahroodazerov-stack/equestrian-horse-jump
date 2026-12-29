@@ -18,8 +18,10 @@ const {PI,sin,cos,round,max}=Math,C=(r:number,g:number,b:number)=>new T.Color(r,
 const fresh=[C(1.45,1.40,.62),C(1.25,1.28,.66),C(1.6,1.5,.55)],mid=[C(1.0,1.08,.80),C(1.12,1.14,.74),C(.88,.98,.78)],red=[C(.62,.03,.03),C(.74,.05,.04),C(.52,.02,.035)],gold=[C(.92,.62,.03),C(.98,.70,.06)],lilac=[C(.52,.34,.66),C(.60,.44,.72)]
 // ---------------------------------------------------------------- the carriages
 function wheel(b:Body,f:Face,u:number,o:number,r:number,m:T.Material,low:boolean){
- const n=low?10:20,iron=paint('steel',0x2a2624),ring=(q:number,t:number,p:T.Material,k:number)=>b.pipe(p,Array.from({length:n+1},(_,i)=>f.at(u+q*cos(2*PI*i/n),r+q*sin(2*PI*i/n),o)),t,k)
- ring(r-.026,.026,m,low?3:6);if(!low)ring(r-.002,.013,paint('steel',0xb9b3a8),5)
+ // The rim is sawn from ash and square, with a flat band of iron on it that has worn bright; from the saddle one stands two metres away.
+ const n=low?12:36,iron=paint('steel',0x2a2624),band=paint('steel',0xb9b3a8),h=.021,p=(q:number,i:number,d:number)=>f.at(u+q*cos(2*PI*i/n),r+q*sin(2*PI*i/n),o+d)
+ for(let i=0;i<n;i++){b.quad(m,p(r-.052,i,h),p(r-.006,i,h),p(r-.006,i+1,h),p(r-.052,i+1,h));b.quad(m,p(r-.006,i,-h),p(r-.052,i,-h),p(r-.052,i+1,-h),p(r-.006,i+1,-h));b.quad(m,p(r-.052,i,-h),p(r-.052,i,h),p(r-.052,i+1,h),p(r-.052,i+1,-h))
+  b.quad(band,p(r+.004,i,h+.002),p(r+.004,i,-h-.002),p(r+.004,i+1,-h-.002),p(r+.004,i+1,h+.002));if(!low){b.quad(band,p(r-.006,i,h+.002),p(r+.004,i,h+.002),p(r+.004,i+1,h+.002),p(r-.006,i+1,h+.002));b.quad(band,p(r+.004,i,-h-.002),p(r-.006,i,-h-.002),p(r-.006,i+1,-h-.002),p(r+.004,i+1,-h-.002))}}
  const s=low?6:12,turn=lot([u,o,r])*PI;for(let i=0;i<s;i++){const a=turn+2*PI*i/s;b.pipe(m,[f.at(u+.05*cos(a),r+.05*sin(a),o),f.at(u+(r-.03)*cos(a),r+(r-.03)*sin(a),o)],.017,3,.012)}
  b.pipe(m,[f.at(u,r,o-.09),f.at(u,r,o+.10)],.062,low?5:8,.05,true);b.pipe(iron,[f.at(u,r,o+.09),f.at(u,r,o+.13)],.034,low?5:8,.026,true);if(!low)for(const q of [-.055,.075])b.pipe(iron,[f.at(u,r,o+q-.008),f.at(u,r,o+q+.008)],.066,8,.066,false)
 }

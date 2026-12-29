@@ -12,7 +12,8 @@ import {Face} from './joinery'
 import {lot,washed} from './lived'
 import type {Work} from './parts'
 import type {Setting} from './places'
-import {barrier,facing,lorry} from './real/bits'
+import {barrier,facing} from './real/bits'
+import {truck} from './real/trailer-truck'
 import {cars,lane} from './real/cars'
 import {pavement} from './real/edge'
 import {garden} from './real/hedge'
@@ -188,7 +189,7 @@ function windbreak():Plant[]{
   for(let i=0;i<=n;i++){const r=(j:number)=>lot([q.seed*31+i,j,3017]);let u=L*(i+.36*(r(1)-.5))/n,k=0;while(k<q.line.length-2&&u>hypot(q.line[k+1][0]-q.line[k][0],q.line[k+1][1]-q.line[k][1])){u-=hypot(q.line[k+1][0]-q.line[k][0],q.line[k+1][1]-q.line[k][1]);k++}
    const [a,b]=[q.line[k],q.line[k+1]],l=hypot(b[0]-a[0],b[1]-a[1]),t=max(0,min(1,u/l)),aside_=(i%2?.45:-.35)+.5*(r(2)-.5),h=q.h*(q.young?.includes(i)?.70:1)*(.93+.15*r(3)+.05*sin(i*.7+q.seed)),x=a[0]+(b[0]-a[0])*t+(b[1]-a[1])/l*aside_,z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/l*aside_
    // The lowest boughs lie on the grass, so the stem stands in the ground.
-   out.push({kind:'pine',name:'monterey1',x,y:-.12*h,z,w:h*(far?.76:.62)*(.94+.18*r(4)),h:h*1.12,yaw:r(5)*6.3,open:true,tint:.66+.40*r(6)**1.8,dye:r(7)<.20?[1.52,1.32,.80]:[1.10,1.08,.88]})}}
+   out.push({kind:'pine',name:'monterey1',x,y:-.12*h,z,w:h*(far?.76:.62)*(.94+.18*r(4)),h:h*1.12,yaw:r(5)*6.3,open:true,/* (76, 83, 42) with the sun on it in 0182, and black between the boughs; it was (37, 43, 21) */tint:1.55+1.05*r(6)**1.8,dye:r(7)<.20?[1.60,1.30,.76]:[1.16,1.09,.84]})}}
  return out
 }
 function hedges(s:Stage){
@@ -256,7 +257,7 @@ function* whole(asked:Stage){
  const right=yard(s,353,open);rightSide(right.k);right.end();yield
  const far=yard(s,354,open);tents(far.k);far.end();yield
  const left=yard(s,355,open);leftSide(left.k,s);const wind=flags(s,left.k,poles(),{wind:.5,force:1.15});heather(left.k,s);left.end();yield
- const back=yard(s,356,open);stables(back.k);loaf(back.k);house(back.k.b);for(const [x,z,yaw,c,q] of [[-25,-138,1.4,0xe9e8e2,0x24457f],[-17,-137,1.45,0x2b3038,0x2b3038],[70,-100,1.2,0xe7e6e0,0x7a1f26]] as const)lorry(back.k,x,0,z,yaw,c,q);back.end();yield
+ const back=yard(s,356,open);stables(back.k);loaf(back.k);house(back.k.b);for(const [x,z,yaw,c,q] of [[-25,-138,1.4,0xe9e8e2,0x24457f],[-17,-137,1.45,0x2b3038,0x2b3038],[70,-100,1.2,0xe7e6e0,0x7a1f26]] as const)truck(back.k,x,0,z,yaw,{c,cab:q,horses:x<0});back.end();yield
  const in_=yard(s,357,open),wet=waters(s);gate(in_.k);ditches.forEach(([x,z,yaw],i)=>ditch(in_.k,wet,x,z,yaw,i===1));in_.end();yield
  const work=yard(s,359,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  // The two on show stand where the horse goes by at ten metres.
