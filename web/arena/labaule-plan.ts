@@ -31,7 +31,7 @@ export function rise(x:number,z:number){
 export function trees(){
  // The conifers of the photographs are olive, 94 parts of red to a hundred of green (0019), and in the shade no brighter than the hedge. Ours had 68 and
  // shone mint green against the sky.
- const r=rand(1926),list:(Omit<Plant,'y'>&{up?:number})[]=[],put=(x:number,z:number,h:number,name:string,wide=.62,kind:Plant['kind']='pine')=>list.push({kind,name,x,z,h,w:h*wide*(.92+.16*r()),yaw:6.283*r(),tint:.74+.26*r(),...(name==='monterey1'?{dye:[1.16,.76,.64] as const}:name==='pine1'?{dye:[.66,.55,.40] as const}:name.startsWith('monterey')?{dye:[.98,.78,.62] as const}:{})})
+ const r=rand(1926),list:(Omit<Plant,'y'>&{up?:number})[]=[],put=(x:number,z:number,h:number,name:string,wide=.62,kind:Plant['kind']='pine')=>list.push({kind,name,x,z,h,w:h*wide*(.92+.16*r()),yaw:6.283*r(),tint:.74+.26*r(),...(name==='monterey1'?{dye:[1.38,.93,.62] as const}:name==='pine1'?{dye:[.80,.68,.42] as const}:name.startsWith('monterey')?{dye:[1.20,.96,.60] as const}:{})})
  // From the east stand, left to right: a broad pyramid, the two giants over the flags with their boughs in layers, three pyramids that
  // close up behind the last flags, a third giant before the screen, and then low and high in turn down to the end of the canal.
  for(const [x,z,h,k,wide] of [[-47.5,4.6,15.6,1,.72],[-47.4,-4.6,22.4,0,.70],[-48.2,-13.0,24.2,2,.74],[-50.6,-20.8,16.2,1,.54],[-49.2,-25.6,18.2,1,.52],[-51.4,-30.0,16.0,1,.58],[-47.6,-36.4,19.6,0,.80],[-49.4,-43.5,15.8,1,.56],[-51.4,-50.6,20.6,2,.72],[-50.2,-59.6,18.4,2,.66],[-52.8,-69.0,20.4,0,.74],[-51.6,-78.0,17.6,2,.68]] as const)put(x,z,h,'monterey'+k,wide)
