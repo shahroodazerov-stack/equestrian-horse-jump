@@ -94,12 +94,14 @@ function halo(list:readonly Lens[],level:number,spill=1){
 // ---------------------------------------------------------------- scaffold with seats
 export type Rows={x:number,z:number,y?:number,yaw:number,w:number,rows:number,up?:number,back?:number,first?:number,
  // Colour of a seat by its row and number. Without it one sits on planks.
- seat?:(u:number,row:number)=>number,full:number,/* Sold out: a gap here and there is somebody who fetches a drink. */packed?:boolean,seed:number,skirt?:number,aisles?:readonly number[],plank?:number,shade?:number}
+ seat?:(u:number,row:number)=>number,full:number,/* Sold out: a gap here and there is somebody who fetches a drink. */packed?:boolean,seed:number,skirt?:number,aisles?:readonly number[],plank?:number,shade?:number,
+ // How far the floor goes on before the feet of the first row: where cloth hangs on its rail, their knees need room behind it.
+ lane?:number}
 // A hired stand: treads on scaffold tube, single shells in rows, stairs between the blocks.
 export function scaffoldStand(k:Work,p:Rows){
- const {b,low}=k,{y=0,yaw,w,rows,up=.36,back=.84,first=1.05,seed,full,aisles=[]}=p,f=new Face(b,p.x,y,p.z,yaw),tread=paint('timber',p.plank??0x8d8579),tube=alu(),r=(i:number,j=0)=>lot([seed,i,j]),free=(u:number)=>aisles.every(a=>abs(u-a)>.62)
+ const {b,low}=k,{y=0,yaw,w,rows,up=.36,back=.84,first=1.05,seed,full,aisles=[],lane=0}=p,f=new Face(b,p.x,y,p.z,yaw),tread=paint('timber',p.plank??0x8d8579),tube=alu(),r=(i:number,j=0)=>lot([seed,i,j]),free=(u:number)=>aisles.every(a=>abs(u-a)>.62)
  for(let j=0;j<rows;j++){const v=first+j*up,o=-j*back
-  f.box(tread,-w/2,w/2,v-.05,v,o-back+.02,o,'k');f.box(paint('sheet',0x9da2a3),-w/2,w/2,v-up+.01,v-.05,o-.02,o,'ktb')
+  const e=j?o:lane;f.box(tread,-w/2,w/2,v-.05,v,o-back+.02,e,'k');f.box(paint('sheet',0x9da2a3),-w/2,w/2,v-up+.01,v-.05,e-.02,e,'ktb')
   const pitch=low?1.02:.51;for(let u=-w/2+.34;u<w/2-.2;u+=pitch){if(!free(u))continue
    if(p.seat)k.seats.push([...f.at(u,v,o-.44),yaw,p.seat(u,j),p.shade??1]);const e=1-min(1,abs(u)/(w/2))**6*.5
    if(p.packed?r(round(u*20),j+3)<.975:r(round(u*20),j+3)<full*e*(.72+.5*sin(u*.55+j*1.3)**2))k.person(...f.at(u,v,o-.40),true,yaw)}
@@ -108,9 +110,9 @@ export function scaffoldStand(k:Work,p:Rows){
  const H=first+(rows-1)*up,D=-rows*back,n=max(2,round(w/2.57))
  for(let i=0;i<=n;i++){const u=-w/2+w*i/n;for(let j=0;j<=(low?1:rows);j++){const t=low?j*rows:j,v=t<rows?first+t*up-.06:H+1.1;b.pipe(tube,[f.at(u,0,-t*back-.05),f.at(u,v,-t*back-.05)],.024,low?3:5)}
   b.pipe(tube,[f.at(u,.25,-.05),f.at(u,H-.1,D-.05)],.022,low?3:4);if(i<n&&!low){b.pipe(tube,[f.at(u,.2,D-.05),f.at(u+w/n,H,D-.05)],.022,4);if(i%2===0)b.pipe(tube,[f.at(u+w/n,.2,D-.05),f.at(u,H,D-.05)],.022,4)}}
- handrail(k,[f.at(-w/2,H,D-.05),f.at(w/2,H,D-.05)],1.1,tube,w/n,[1,.66,.33]);for(const s of [-1,1])handrail(k,[f.at(s*w/2,first,0),f.at(s*w/2,H,D)],1.05,tube,1.7)
- handrail(k,[f.at(-w/2,first,.04),f.at(w/2,first,.04)],.98,tube,w/n)
- if(p.skirt!==undefined)curtain(k,f,-w/2,w/2,.02,first-.04,.10,paint('canvas',p.skirt),2.57)
+ handrail(k,[f.at(-w/2,H,D-.05),f.at(w/2,H,D-.05)],1.1,tube,w/n,[1,.66,.33]);for(const s of [-1,1])handrail(k,[...lane?[f.at(s*w/2,first,lane)]:[],f.at(s*w/2,first,0),f.at(s*w/2,H,D)],1.05,tube,1.7)
+ handrail(k,[f.at(-w/2,first,.04+lane),f.at(w/2,first,.04+lane)],.98,tube,w/n)
+ if(p.skirt!==undefined)curtain(k,f,-w/2,w/2,.02,first-.04,.10+lane,paint('canvas',p.skirt),2.57)
 }
 // ---------------------------------------------------------------- the big picture
 // A screen on scaffold: two legs of truss, the wall of panels, ballast, and cloth round its foot. `v` is the foot of the picture.
