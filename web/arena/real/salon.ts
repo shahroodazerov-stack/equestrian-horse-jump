@@ -19,9 +19,9 @@ const {PI,round,max,sin,cos}=Math
 // Wine, spirits, water: what a guest sees of a bar from thirty metres is its rows of coloured glass.
 const glass=[0x17281b,0x1b2c1d,0x20140e,0x66431a,0x8f7032,0xa3aaa4,0x748f93,0x4c1b14,0xaba797,0x203f33]
 const bottle=(b:Works['b'])=>b.turn(paint('glass',0xffffff),0,0,[[.036,0],[.038,.19],[.014,.245],[.013,.31],[0,.312]],5)
-const bucket=(b:Works['b'])=>{const G=paint('glass',0x24402c);b.turn(paint('sheet',0xffffff),0,0,[[.080,0],[.086,.006],[.112,.205],[.117,.212],[.111,.214],[.106,.205],[.098,.17],[0,.168]],22)
+const bucket=(b:Works['b'])=>{const G=paint('glass',0x24402c);b.turn(paint('sheet',0xffffff),0,0,[[.080,0],[.086,.006],[.112,.205],[.117,.212],[.111,.214],[.106,.205],[.098,.17],[0,.168]],14)
  // Champagne: a shoulder that slopes, gold paper round the neck. It leans on the rim.
- for(const [r0,y0,r1,y1,m] of [[.040,.13,.039,.215,G],[.039,.215,.030,.250,G],[.030,.250,.0165,.292,G],[.0168,.292,.0165,.345,paint('sheet',0xb79a55)],[.0185,.345,.019,.362,paint('sheet',0xc4a964)],[.019,.362,.0,.371,paint('sheet',0xc4a964)]] as const)b.turn(m,.038,.014,[[r0,y0],[r1,y1]],14)}
+ for(const [r0,y0,r1,y1,m] of [[.040,.13,.039,.215,G],[.039,.215,.030,.250,G],[.030,.250,.0165,.292,G],[.0168,.292,.0165,.345,paint('sheet',0xb79a55)],[.0185,.345,.019,.362,paint('sheet',0xc4a964)],[.019,.362,.0,.371,paint('sheet',0xc4a964)]] as const)b.turn(m,.038,.014,[[r0,y0],[r1,y1]],8)}
 // A bird of paradise bush: stems in a fan and blades that a wind has split.
 const paradise:Prop=({k,l,r})=>{
  void k;for(let i=0;i<13;i++){const a=i*2.4+r()*.5,q=i/13,h=1.55-.95*q,x=.10*sin(a),z=.10*cos(a),e=[x+(.10+.30*q)*sin(a),h*(.80+.2*r()),z+(.10+.30*q)*cos(a)] as const
