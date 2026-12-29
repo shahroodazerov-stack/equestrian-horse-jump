@@ -37,11 +37,11 @@ const off=(p:readonly number[],x:number,z:number)=>{let d=1e9;for(let i=2;i<p.le
 export function trees(){
  const r=rand(1682),list:(Omit<Plant,'y'>&{up?:number})[]=[],names=['lime0+','lime1+']
  for(const row of rows){
-  // Young limes, clipped once and left to grow since, no two of a height.
+  // Young limes, clipped once and left to grow since, no two of a height: round heads, six to ten metres high, yellow where the sun comes through.
   const p=pairs(row);let left=2*r();for(let i=1;i<p.length;i++){const [a,b]=p[i-1],[c,d]=p[i],l=hypot(c-a,d-b);let s=left;for(;s<l;s+=5.6+.8*r()){
    const x=a+(c-a)*s/l+.5*(r()-.5),z=b+(d-b)*s/l+.5*(r()-.5);if(abs(x)>124||z<-139||z>144)continue
    if(taken.some(([q,w,e,t])=>x>q&&x<e&&z>w&&z<t)||tracks.some(([t,w])=>off(t,x,z)<w/2+1.2)||r()<.07)continue
-   const far=z<-62||abs(x)>112,h=(far?9.6:7.6)+4.6*r();list.push({kind:'olive',name:names[r()<.55?0:1],x,z,h,w:h*(.28+.09*r()),yaw:r()*6.283,tint:.96+.44*r(),up:0})}left=s-l}
+   const far=z<-62||abs(x)>112,h=(far?6.9:5.9)+3.0*r(),q=r();list.push({kind:'olive',name:names[r()<.55?0:1],x,z,h,w:h*(.43+.15*r()),yaw:r()*6.283,tint:1.02+.46*r(),dye:[1.02+.22*q,1.0+.07*q,.80-.20*q],up:0})}left=s-l}
  }
  // Three shrubs on the lawn before the water, never clipped.
  for(const [x,z,h] of [[-.6,-190,2.2],[2.4,-188,1.3],[10.6,-191,2.4]])list.push({kind:'olive',name:'maple1+',x,z,h,w:h*.62,yaw:x*2,tint:.9,up:0})
