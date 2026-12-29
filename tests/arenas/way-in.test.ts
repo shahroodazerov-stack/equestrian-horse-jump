@@ -8,7 +8,8 @@ import {floorAt} from '../../content/small'
 import {loadSkies} from '../../web/sky-atlas'
 await Promise.all([backlot(),loadSkies()])
 const {venue}=await import('../../web/venue'),{noLane}=await import('../../web/show/ride-in')
-const only=process.argv[2]?.split(',').map(Number)??[...stops.keys()],{max,min}=Math
+// The rings one asks for, 8,32 for example, or one of the four parts of all of them. By itself it takes the first part; the others stand in tools/test.sh.
+const asked=process.argv[2]??'1/4',[part,parts]=asked.split('/').map(Number),only=parts?[...stops.keys()].filter(s=>s%parts===part-1):asked.split(',').map(Number),{max,min}=Math
 // Half of what a horse with a rider needs, from the boards to behind the first lens, from the knee to over the hat.
 const half=1.25,from=60.8,low=.35,high=2.6,loud=!!process.argv[3]
 for(const site of only){
