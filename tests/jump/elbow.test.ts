@@ -35,9 +35,10 @@ for(const low of [false,true]){
   const ways=faces.map(([a,b,c])=>point(b).clone().sub(point(a)).cross(point(c).clone().sub(point(a))).normalize())
   return {over:pairs.filter(([a,b])=>ways[a].dot(ways[b])<0).length/pairs.length,long:Math.max(...edges.map(([a,b])=>point(a).distanceTo(point(b))))}
  }
- for(const [t,limit] of [[-.06,.35],[-.02,.35],[-.45,.45]] as const){
+ for(const t of [-.06,-.02,-.45]){
   at(land+Math.round(t*120),t);const a=drawn(was),b=drawn(now)
   console.log(`${low?'light':'fine '} body, ${t} s: ${(100*a.over).toFixed(1)} -> ${(100*b.over).toFixed(1)} % of the edges fold over, longest edge ${(1e3*a.long).toFixed(0)} -> ${(1e3*b.long).toFixed(0)} mm`)
-  if(!low)assert(b.over<limit*a.over&&b.over<.01,'the skin tears in front of the elbow');assert(b.over<=a.over&&b.long<=a.long+1e-3)
+  // Most of the tear is gone before this now: rig-bend.ts no longer cuts a joint off there. What the flesh does on top is in tests/horse/shoulder.test.ts.
+  assert(b.over<(low?.03:.01),'the skin tears in front of the elbow');assert(b.long<=a.long+1e-3)
  }
 }

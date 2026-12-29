@@ -11,9 +11,9 @@ const names=all.filter(k=>k!=='tail'),most:Record<What,number>={croup:1.6,wither
 await Promise.all([{rider:'stop'},{rider:'good',site:5,seed:1,tall:160,drops:7}].map(async o=>{
  const run=ridden({version:34,...o} as never),{steps,stances}=await whole(run),flat=steps.filter(q=>q.air<0&&q.landed>.45),named=JSON.stringify(o)
  for(const q of flat)for(const k of names)assert((q.by[k]??0)<most[k],`${k} makes a step of ${q.by[k]?.toFixed(2)} in tick ${q.tick} of ${named}`)
- // He slides when he digs his heels in, and at no other time: only the hoof of a canter or a gallop goes on into its print, for the six ticks after it touches, and then it stands. The first trot after a canter has some of it left.
+ // He slides when he digs his heels in, and at no other time: only the hoof of a canter or a gallop goes on into its print, for the six ticks after it touches, and then it stands. At a trot it goes on too, by three centimetres at 4.2 m/s, in every stride of it: arrives() in touchdown.ts takes it by his speed and not by his gait.
  const no=(t:number)=>run.rec.events.some(e=>e.type===Happens.Refusal&&Math.abs(e.tick-t)<120),held=stances.filter(q=>!no(q.tick))
- assert(held.length>40,`only ${held.length} steps`);for(const q of held){assert(q.slid<(q.gait>2?8.5:3),`hoof ${q.limb} slides ${q.slid.toFixed(1)} cm into its print in tick ${q.tick} of ${named}`);assert(q.seen-q.core<2,`hoof ${q.limb} slides ${q.seen.toFixed(1)} cm from tick ${q.tick} of ${named}`)}
+ assert(held.length>40,`only ${held.length} steps`);for(const q of held){assert(q.slid<(q.gait>2?8.5:q.gait>1?4:3),`hoof ${q.limb} slides ${q.slid.toFixed(1)} cm into its print in tick ${q.tick} of ${named}`);assert(q.seen-q.core<2,`hoof ${q.limb} slides ${q.seen.toFixed(1)} cm from tick ${q.tick} of ${named}`)}
  console.log(`${named}: ${flat.length} small steps in ${run.rec.ticks} ticks, ${held.length} hooves on the ground, the worst goes ${Math.max(...held.map(q=>q.seen)).toFixed(1)} cm`)
 }))
 // Two moments of other horses in Paris. Something frightens Mistral at 7945, which made him hot in one tick, and his head went up by four

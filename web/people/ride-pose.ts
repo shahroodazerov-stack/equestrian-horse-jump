@@ -61,7 +61,9 @@ const BAR=[.105,1.598] as const
 // round the neck, and how far the hands go along it over a fence.
 // The rein from the fist to the mouth in metres, how much of a longer or a shorter way the arms do, and how far they go for it.
 const CONTACT={long:.79,much:.62,goes:.125}
-const REIN={apart:.092,bow:.006,least:.012,walk:.07,deepest:.075,along:.15,climb:.25,rise:.095,sink:.09,taut:.8}
+// How far under the shoulders the hands stay on the way up, how softly, and how much of that goes straight down and not back along the crest.
+const UNDER=[.19,.05,.55]
+const REIN={apart:.092,bow:.006,least:.012,walk:.07,deepest:.075,along:.15,climb:.25,rise:.04,sink:.09,taut:.8}
 // Where a hand pats: on the side of the neck in front of the withers, metres in the frame of
 // the horse at rest, and how a flat hand lies there.
 const NECK=[.63,1.745,.092],FLAT=[-.42,.0,.16]
@@ -237,8 +239,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const push=air?ease(clip(arc/.467))*ease(clip((1-arc)/.372)):0,recovery=resume<.48?ease(clip(resume/.206))*ease(clip((.48-resume)/.258)):0
   const close=(.43*k+.57*push)*(1-.29*(air?ease(clip((arc-.57)/.384)):0))+.18*impact+.178*recovery
   const ready=air?ease(clip(1-arc/.236)):s[36]
-  // Seconds since the last landing. A prepared take-off in a short combination has ended the recovery.
-  const since=air?touchdown<.58?mix(touchdown,.58,ramp(prepared,.30,.99)):touchdown:resume
+  // Seconds since the last landing. A prepared take-off in a short combination ends the recovery, but not in its first tick: up two banks in a row he was still folded from
+  // the first, and his head flew up by seven centimetres. In the ring it has ended on the ground already (resume).
+  const since=air?touchdown<.58?mix(touchdown,.58,ramp(prepared,.30,.99)*(xc?ramp(arc,0,.3):1)):touchdown:resume
   // What the horse has just done to him: ride-jolt.ts. Undefined when nothing is the matter.
   const way=root.userData.way as Way|undefined,told=way?.told,fall=told&&told.version>=22&&s[St.Down]>0?fallOf(told.events,s[0],s,s[St.Down],s[St.DownSide]):way?.falling?.thrown,stands=root.userData.afoot as Stands|undefined,letGo=fall?ramp(fall.t,0,.20):stands?1:0,goneFor=fall?.t??99
   const byWeight=fall||stands||dress?0:Math.max(way?.body??0,told?thrownAt(told.events,s[0],told.version):0),j_=told&&!dress?joltAt(told.events,s[0],s,told.version,byWeight):undefined,free=told?way?.fell&&fall?slipsOut(fall.t):ironsAt(told.events,s[0],s,told.version):undefined
@@ -258,7 +261,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // The same gait as the horse shows, or he posts to the trot of a horse that has struck off.
   const pace=way as Going|undefined,gait=revision<25?gaits(speed):gaitsOf(s,revision,pace?.asked,pace?.stop,pace?.ran)
   // How far he stands in the irons between the fences: ride-light.ts.
-  const half=revision>=standsFrom&&!dress&&!xc&&!salute&&!fall&&!stands?standing(s,aid,bearsOf(s,1,told?.events),who,bend,touchdown):undefined
+  const half=revision>=standsFrom&&!dress&&!xc&&!salute&&!fall&&!stands?standing(s,aid,bearsOf(s,1,told?.events),who,bend,touchdown,revision):undefined
   if(half&&act)half.up=Math.max(half.up*(1-.8*act.long),act.up)
   // Across the country he stands up and sits down when the player does it, from version 27 on.
   const far_=!aid||root.userData.eyes||dress||xc?0:1-ramp(aid.behind,0,.6),light=xc&&revision>=27&&aid?clip(aid.perch):1,crouch=xc&&revision>=25?gait.gallop*light:0,sit=seatOf({half,mode,phase,gaits:gait,active,carriage:revision<25?carriage:carriage*gait.canter,race:crouch,light,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
@@ -279,12 +282,16 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const flying=1-(air?1-ramp(arc,0,.22):1)*(1+since/.9<1.63?ramp(1+since/.9,1.14,1.62):1)
   // Across the country he is down there already, and the light seat adds less.
   // A long leg stays on the horse when the aid is over: the calf springs off by less in the light seat.
-  const less=(x:number)=>x>0?x*(1-.65*crouch):x,does=aid?answerOf({...aid,hips:less(aid.hips),chest:less(aid.chest),calf:half&&aid.calf<0?aid.calf*(1-.6*clip(half.up)):aid.calf},who,phase,flying,gait.canter,bend):undefined
+  const less=(x:number)=>x>0?x*(1-.65*crouch):x,does=aid?answerOf({...aid,hips:less(aid.hips),chest:less(aid.chest),calf:half&&aid.calf<0?aid.calf*(1-.6*clip(half.up)):aid.calf},who,phase,flying,gait.canter,bend,
+   // In the air there is no stride. He may come down in the middle of one, and who still pulled then had back and arms of it in that tick, eight centimetres at the hands.
+   air?1-ramp(arc,0,.25):ramp(touchdown,0,.16)):undefined
   // One rein alone, seen from behind: he sits down into that side, and the shoulder goes back and down with the hand.
   let stands_=0
   if(does&&half&&aid){
    // The hand that steers does the same at once and by half as much, before the rein is tight.
-   const lies=1-flying,mine=(does.turn>0?1:-1)*Math.abs(clip(Math.abs(Math.max(0,aid.right-.5)-Math.max(0,aid.left-.5))/.42-.12)),whole=clip(mine+.62*aid.turns*(1-Math.abs(mine)),-1,1)*lies*(1-.6*clip(1.4*Math.abs(bend))),one=whole>0?1:-1,alone=Math.abs(whole)
+   // Which hand it is the reins say. The turn of his shoulders has more in it than that: where it went through nought with one rein still
+   // tighter, he sat over to the other side in one picture, and his head moved by 24 mm.
+   const lies=1-flying,tighter=Math.max(0,aid.right-.5)-Math.max(0,aid.left-.5),mine=Math.sign(tighter)*clip(Math.abs(tighter)/.42-.12),whole=clip(mine+.62*aid.turns*(1-Math.abs(mine)),-1,1)*lies*(1-.6*clip(1.4*Math.abs(bend))),one=whole>0?1:-1,alone=Math.abs(whole)
    // Its elbow comes back along the ribs, and the elbow of the other hand leaves them and gives: that is what a hand on a rein looks like.
    const pulls=one>0?1:0,follows=1-pulls
    does.elbow[pulls]-=.030*alone;does.hand[pulls][0]-=.130*alone;does.elbow[follows]+=.055*alone;does.hand[follows][0]+=.045*alone
@@ -542,6 +549,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const grip=apply(V(fist.x-.02*col+cue.handForward+.07*Math.max(0,-side*sight.chest)*(1-sit.give),fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow)
    // Over a fence the hands go along the neck.
    if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give+REIN.climb*sit.along+.11*sit.catch,GRIP[1]-REIN.sink*sit.low+REIN.rise*sit.along+nod*.076,apart),neckM),ramp(sit.give,0,.8))
+   // The mouth is lower than his shoulders, and so are the hands that follow it. Where the neck stands steeply they stay nearer to him.
+   if(far_&&sit.give>0){const over=grip.y-at(SX,SY,SZ*side).y+UNDER[0],much=far_*ramp(sit.give,0,.8)*.5*(over+Math.sqrt(over*over+UNDER[1]**2)),way=apply(V(1,.63,0),neckM).sub(apply(V(),neckM)).normalize();grip.addScaledVector(way,-much*way.y*(1-UNDER[2]));grip.y-=much*UNDER[2];grip.z+=.4*side*much*UNDER[2]}
    if(does){
     // The hand that takes comes back to the hip, the other one goes to the mouth. Whoever is left
     // behind has his arms pulled out, and whoever lies on the neck props himself on it.

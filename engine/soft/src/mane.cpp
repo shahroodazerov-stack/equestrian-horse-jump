@@ -267,11 +267,12 @@ void Mane::solve(f32 t, bool swings, Vec3* to) {
           s = near + m;
           // Thrown over the crest it lies on the other side, which is the same seen in a mirror along the middle of the neck. The skin that is
           // known there is the left one where the locks beside it fall to the left.
-          if (m) {
-            over = dot(M.c[2], v - skinNow[near]) + skin[near].z;
-            if (int(own[4 * (near / w) + 3]) == left_ ? over <= .004f : over >= -.004f) over = 0;
-            else q -= M.c[2] * (2 * over);
-          }
+          // At the very top it is where that one grew that says which way the skin falls off there, three fingers left or right of the middle. For
+          // hair on the other side that was a ramp: with the neck level it climbed it, and one lock in twenty stood up in a loop.
+          over = dot(M.c[2], v - skinNow[near]) + skin[near].z;
+          const bool own_side = !m ? over * dot(M.c[2], outNow[near]) >= 0 : int(own[4 * (near / w) + 3]) == left_ ? over <= .004f : over >= -.004f;
+          if (own_side) over = 0;
+          else q -= M.c[2] * (2 * over);
         }
         face_[k] = outNow[s];
         const f32 in = dot(q - skinNow[s], outNow[s]) - room[k];

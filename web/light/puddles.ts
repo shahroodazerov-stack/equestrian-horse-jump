@@ -1,6 +1,6 @@
 // What stands in the puddles: rails and wings, the pair, the stands, the trees
 // and the sky. Once a frame the place is drawn from below the ring, as large as
-// half the picture, just before the footing is drawn. The wet film of
+// half the picture, before the picture itself. The wet film of
 // web/light/soak.ts looks up in it: sharp where water stands, long and soft
 // where the sand is only soaked.
 //
@@ -34,9 +34,7 @@ export function puddles(sc:T.Scene,floor:T.Mesh){
    box.setFromObject(o);if(box.max.y<low)out.push(o)
   }
  });return out}
- floor.onBeforeRender=(r,scene,lens,...rest)=>{
-  was.call(floor,r,scene,lens,...rest)
-  if(busy||scene!==sc||!(lens instanceof T.PerspectiveCamera))return
+ const draw=(r:T.WebGLRenderer,lens:T.PerspectiveCamera)=>{
   glass.seen.value=0
   if(wetNow()<shows||lens.position.y<.05)return
   busy=true
@@ -62,5 +60,17 @@ export function puddles(sc:T.Scene,floor:T.Mesh){
   try{r.setRenderTarget(target);r.state.buffers.depth.setMask(true);r.render(sc,eye);glass.seen.value=1}
   finally{economy(brief);r.setClearColor(before,alpha);sc.matrixWorldAutoUpdate=world;r.autoClear=clears;r.shadowMap.autoUpdate=automatic;for(const o of off)o.visible=true;r.setRenderTarget(to);busy=false}
  }
- return {dispose(){floor.onBeforeRender=was;glass.seen.value=0;target.dispose()}}
+ // Before a picture begins. In the middle of it, where the footing is drawn, every lit material would take on the lamps of the
+ // mirror and then those of the picture again, and that takes longer than the drawing. A lens that has never shown the footing is met there.
+ const known=new WeakSet<T.Camera>(),first=sc.onBeforeRender,due=function(this:T.Scene,...all:Parameters<T.Scene['onBeforeRender']>){
+  if(!busy&&known.has(all[2]))draw(all[0],all[2] as T.PerspectiveCamera)
+  first.apply(this,all)
+ }
+ sc.onBeforeRender=due
+ floor.onBeforeRender=(r,scene,lens,...rest)=>{
+  was.call(floor,r,scene,lens,...rest)
+  if(busy||scene!==sc||!(lens instanceof T.PerspectiveCamera)||known.has(lens))return
+  known.add(lens);draw(r,lens)
+ }
+ return {dispose(){if(sc.onBeforeRender===due)sc.onBeforeRender=first;floor.onBeforeRender=was;glass.seen.value=0;target.dispose()}}
 }

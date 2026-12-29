@@ -18,7 +18,7 @@ function read(a:Actor){
  return {trunk:Math.atan2(mid.x-a.torso.position.x,mid.y-a.torso.position.y)*deg,arm:l.map(q=>q.arm.position.distanceTo(q.wrist)/reach),hand:l.map(q=>at(q.wrist).x*1000),rein:at(l[0].hand.position).x*1000,
   boots:(l[1].shoe.position.z-l[0].shoe.position.z)*1000,foot:at(l[1].shoe.position).x*1000,lift:at(a.torso.position).y*1000,across:mid.z*1000}
 }
-const none=aided('nothing')
+const none=aided('nothing'),big=ridden({site:8,rider:'good',tall:150})
 for(const who of [0,1,2]){
  const actor=pair(model,who,0,true,none.course)
  const than=(aid:Aid,t:number)=>{poseOf(actor,none,zeroAt+t);const n=read(actor);poseOf(actor,aided(aid),zeroAt+t);const r=read(actor);return {trunk:r.trunk-n.trunk,left:r.hand[0]-n.hand[0],right:r.hand[1]-n.hand[1],boots:r.boots-n.boots,foot:r.foot-n.foot,lift:r.lift-n.lift,arm:r.arm[0]-n.arm[0]}}
@@ -42,6 +42,12 @@ for(const who of [0,1,2]){
  hold(of('trunk over the fence, ridden right'),good.trunk,42,66);hold(of('trunk over the fence, left behind'),behind.trunk,-25,8);hold(of('arms of one left behind'),behind.arm[0],.78,1);hold(of('his feet in front of those of a good one'),behind.foot-good.foot,110,300)
  // His hands go up the mane with the forehand. Bent sharply the fists stood under his chin until the top of the jump.
  for(const at of [20,30,45])hold(of(`his arms ${at} ticks after the push, ridden right`),Math.min(...over_('good',at).arm),.70,.93)
+ // And the hands of a good rider stay under his shoulders on the way up, also over the big ones: they stood beside his helmet.
+ {let n=0,high=-1
+  for(let t=1,was=false,up=0;t<big.rec.ticks&&n<4;t++){big.seek(t);const air=big.s[19]>=0;if(air&&!was)up=t;was=air
+   if(!up||![18,24].includes(t-up))continue
+   poseOf(actor,big,t);for(const l of actor.limbs)high=Math.max(high,(l.wrist.y-l.arm.position.y)*1000);if(t-up===24)n++}
+  hold(of('hands against the shoulders over 1.50 m'),high,-170,5)}
  hold(of('trunk at the push, too early, against right'),push.trunk-first.trunk,32,75);hold(of('the feet of one who goes too early'),push.foot-first.foot,-260,-90)
  hold(of('trunk at the landing, on the neck, against right'),down.trunk-well.trunk,22,65)
  // Whoever answers the push a sixth of a second later rides well, and must not look left behind.

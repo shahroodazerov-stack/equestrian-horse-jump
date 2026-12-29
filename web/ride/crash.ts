@@ -17,6 +17,8 @@ export class Crash{
  readonly tick:number
  // From the first pole he moves on this one tells where they are, and no more the ride.
  leads=false
+ // Lets him fall as far as a tick. He goes first, for a pole must not be anywhere before he has been there.
+ private falls?:(tick:number)=>void
  private twin:Core;private from:Uint8Array;private states:Float32Array[]=[];private done:number;private turned:number
  private posts:Struck[]=[]
  private ways:{q:Quaternion,back:Quaternion,at:Vector3}[]
@@ -32,12 +34,12 @@ export class Crash{
  holds(s:Float32Array){const a=this.states[0];return s[0]>this.tick||s[0]===this.tick&&this.turned===this.rails.turned&&s[1]===a[1]&&s[2]===a[2]&&s[3]===a[3]}
  note(s:Float32Array){
   const n=s[0]-this.tick;if(n>=0)this.states[n]??=s.slice(0,words)
-  if(this.leads)this.to(s[0]-idle) // nobody draws him any more
+  if(this.leads){this.falls?.(s[0]-idle);this.to(s[0]-idle)} // nobody draws him just now
   else this.to(Math.min(s[0],this.tick+free)) // or all of it would come in the one picture in which he begins to fall
  }
- // He falls once more, from the beginning.
- begin(){
-  if(!this.leads&&this.done<=this.tick+free)return
+ // He falls once more, from the beginning. after: ticks until he is in the air.
+ begin(after:number,falls:(tick:number)=>void){
+  this.falls=falls;if(!this.leads&&this.done<=this.tick+after)return
   this.twin.restore(this.from);this.done=this.tick;if(this.leads){this.rails.back(this.tick);this.turned=this.rails.turned;this.leads=false}
  }
  private step(){

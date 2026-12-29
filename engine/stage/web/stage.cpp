@@ -41,3 +41,12 @@ EQ_EXPORT i32 eq_grass_find(const stage::GrassLook* look, const stage::GrassPatc
 }
 EQ_EXPORT u32 eq_rows_in_sight(const f32* balls, u32 count, u32 front, const stage::RowView* view, f32 room) { return stage::rowsInSight({balls, 4 * usize(count)}, front, *view, room); }
 EQ_EXPORT void eq_rows_balls(const f32* matrices, u32 count, const f32* world, const f32* shape, f32 more, f32* balls) { stage::ballsOfRows({matrices, 16 * usize(count)}, world, shape, more, {balls, 4 * usize(count)}); }
+// splashes: Splash, `count` of them. rest: four runs of `room` numbers.
+EQ_EXPORT u32 eq_ripple(const f32* rest, u32 room, const stage::Splash* splashes, u32 count, f64 seconds, u32 corners, f32* positions, f32* normals, f32* colours) {
+  const usize n = corners;
+  return stage::ripple({rest, 4 * usize(room)}, {splashes, count}, seconds, corners, {positions, 3 * n}, {normals, 3 * n}, {colours, 4 * n});
+}
+// What the hoofs throw up: `room` matrices and behind them as many colours.
+EQ_EXPORT u32 eq_spray(const stage::Plume* plumes, u32 count, f32 damp, const f32* grain, f32* out, u32 room) {
+  return stage::spray({plumes, count}, damp, grain, {out, 16 * usize(room)}, {out + 16 * usize(room), 3 * usize(room)});
+}
