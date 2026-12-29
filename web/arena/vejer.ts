@@ -132,8 +132,8 @@ function heather(k:Work,s:Stage){
  for(let i=0;i<n;i++){const u=-L/2+L*i/n,w=L/n,h=1.86+.10*(lot([i,1,362])-.5),t=.88+.24*lot([i,2,362]);f.box(stem,u,u+w,.02,h-.03,-.05,0,'b');washed(b,[t,t*(.97+.05*lot([i,3,362])),t*.97],()=>sign(k,f,'heather '+i%3,u,u+w,0,h,.012,heath,110));f.box(post,u-.045,u+.045,0,1.98,-.14,-.05,'b')
   // The ends of the stems stand out over the wire, no two as high.
   if(!low)for(let j=0;j<26;j++){const q=u+w*(j+lot([i,j,363]))/26;b.bar(stem,f.at(q,h-.10,-.02),f.at(q+.06*(lot([i,j,364])-.5),h+.02+.13*lot([i,j,365]),-.02),.014,.014,false)}}
- const trees:Thuja[]=[];for(let i=0;i<(low?12:30);i++){const r=(j:number)=>lot([i,j,366]);if(r(1)<.16)continue;const p=f.at(-L/2+.7+(L-1.4)*(i+.5*r(2))/(low?12:30),0,.40+.10*r(3));trees.push({x:p[0],z:p[2],w:.34+.14*r(4),h:1.62+.46*r(5),seed:i+40,lean:.02,tint:r(6)<.25?[.84,.98,1.05]:[.62,.86,1.1]})}thujas(aside(s),trees,low)
- const g=new Face(b,-40.75,0,20.5,PI/2),J=paint('sheet',0xdfe5dc);slope(k,g,-3.6,3.6,[1.1,2.35],[-1.5,3.75],J,paint('sheet',0xc4ccc4),{rib:.33,edge:white()});for(const u of [-3.3,0,3.3])g.box(paint('timber',0x3b342e),u-.06,u+.06,0,2.5,.7,.82,'b');g.box(paint('timber',0x2b2723),-3.5,3.5,0,3.5,-1.6,-1.5,'')
+ const trees:Thuja[]=[];for(let i=0;i<(low?12:30);i++){const r=(j:number)=>lot([i,j,366]);if(r(1)<.16)continue;const p=f.at(-L/2+.7+(L-1.4)*(i+.5*r(2))/(low?12:30),0,.40+.10*r(3));trees.push({x:p[0],z:p[2],w:.30+.15*r(4),h:1.52+.52*r(5)*r(7),seed:i+40,lean:.10*(r(8)-.5),upright:true,tint:r(6)<.25?[.88,.72,1.0]:[.68,.54,1.05]})}thujas(aside(s),trees,low)
+ const g=new Face(b,-40.75,0,20.5,PI/2),J=paint('sheet',0xbccab6);slope(k,g,-3.6,3.6,[1.1,2.35],[-1.5,3.75],J,paint('sheet',0xa9b5a4),{rib:.33,edge:white()});for(const u of [-3.3,0,3.3])g.box(paint('timber',0x3b342e),u-.06,u+.06,0,2.5,.7,.82,'b');g.box(paint('timber',0x2b2723),-3.5,3.5,0,3.5,-1.6,-1.5,'')
 }
 // The stables: ten long roofs of pale green cloth side by side, white walls, an alley between the two halves.
 function stables(k:Work){
@@ -184,7 +184,8 @@ function windbreak():Plant[]{
   for(let i=0;i<=n;i++){const r=(j:number)=>lot([q.seed*31+i,j,3017]);let u=L*(i+.36*(r(1)-.5))/n,k=0;while(k<q.line.length-2&&u>hypot(q.line[k+1][0]-q.line[k][0],q.line[k+1][1]-q.line[k][1])){u-=hypot(q.line[k+1][0]-q.line[k][0],q.line[k+1][1]-q.line[k][1]);k++}
    const [a,b]=[q.line[k],q.line[k+1]],l=hypot(b[0]-a[0],b[1]-a[1]),t=max(0,min(1,u/l)),aside_=(i%2?.45:-.35)+.5*(r(2)-.5),h=q.h*(q.young?.includes(i)?.70:1)*(.93+.15*r(3)+.05*sin(i*.7+q.seed)),x=a[0]+(b[0]-a[0])*t+(b[1]-a[1])/l*aside_,z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/l*aside_
    // The lowest boughs lie on the grass, so the stem stands in the ground.
-   out.push({kind:'pine',name:'monterey1',x,y:-.12*h,z,w:h*(far?.76:.62)*(.94+.18*r(4)),h:h*1.12,yaw:r(5)*6.3,open:true,tint:.80+.42*r(6)**1.8,dye:r(7)<.20?[1.75,1.45,.82]:[1.18,1.10,.90]})}}
+   // Behind the feeding roof they stand further back: their heads came up through its sheets.
+   out.push({kind:'pine',name:'monterey1',x:x-(x<-40&&Math.abs(z-20.5)<5.6?2.7:0),y:-.12*h,z,w:h*(far?.76:.62)*(.94+.18*r(4)),h:h*1.12,yaw:r(5)*6.3,open:true,tint:.80+.42*r(6)**1.8,dye:r(7)<.20?[1.75,1.45,.82]:[1.18,1.10,.90]})}}
  return out
 }
 function hedges(s:Stage){

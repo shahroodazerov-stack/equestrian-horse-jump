@@ -303,7 +303,7 @@ function bend(k:Work,s:Stage){
  const board=(c:CanvasRenderingContext2D,w:number,h_:number)=>{c.fillStyle='#1d4e9e';c.fillRect(0,0,w,h_);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='600 66px "Barlow Condensed",sans-serif';c.letterSpacing='9px';c.fillText('RESTAURANT',w/2,h_*.54)},plate=[f.at(-3.6,h+.15,1.0),f.at(3.6,h+.15,1.0),f.at(3.6,h+1.2,1.0),f.at(-3.6,h+1.2,1.0)] as const
  if(s.night||s.evening)litSign(s,plate,760,110,board,s.night?1.15:.8);else k.print.quad(...plate,k.print.face('restaurant',760,110,board));f.box(dark(),-3.7,3.7,h+.05,h+1.3,.86,.98,'f')
  // At night the pillars between the arches stand in amber light from the ground (0061), some of the lamps are out.
- if(s.night)uplit(s,[1,2,4,5,7].map(i=>{const u=-W+2.2+(i-.5)*(2*W-4.4)/8;return {at:(e:number,v:number)=>f.at(u-.46+.92*e,.12+v,.05),h:3.5,share:.34+.22*lot([i,61,3])}}),[1,.36,.10])
+ if(s.night)uplit(s,[1,2,4,5,7].map(i=>{const u=-W+2.2+(i-.5)*(2*W-4.4)/8;return {at:(e:number,v:number)=>f.at(u-.46+.92*e,.12+v,.05),h:3.5,share:.62+.34*lot([i,61,3])}}),[1,.29,.07])
  for(let i=0;i<6;i++)parasol(k,...f.at(-13+i*5.1,0,4.2),1.7,2.75,0xeceae4,i+80);dining(k,f,{u0:-15,u1:15,o0:5.6,o1:1.6,rows:2,w:1.2,gap:1.5,full:.6,seed:421,stand:.05,cloth:0xdedad0})
 }
 // The jury and the cameras, on a scaffold wrapped in navy.
