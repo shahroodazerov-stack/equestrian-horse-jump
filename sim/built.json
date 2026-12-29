@@ -3,9 +3,17 @@
   "from": "0d557459327b6b94",
   "wasm": "d6a48d71ab14c448"
  },
+ "ride36": {
+  "from": "1cb4db7bfa49a3ed",
+  "wasm": "b6004fbffde14557"
+ },
+ "ride37": {
+  "from": "1a76b40284947467",
+  "wasm": "da487924369c27f3"
+ },
  "world": {
-  "from": "61eef7bda8a0c064",
-  "wasm": "99bdf5e65ca514d5"
+  "from": "3040cb36e204c74d",
+  "wasm": "12e762c38239923a"
  },
  "engine": {
   "from": "796c3172130f2d5b",
