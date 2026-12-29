@@ -140,8 +140,8 @@ function hang(root:T.Object3D,h:(x:number,z:number)=>number,r:()=>number,hill:T.
   // A leaf takes its light from the slope it lies on, whichever face it shows.
   blades.onBeforeCompile=e=>{e.fragmentShader=e.fragmentShader.replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')};blades.customProgramCacheKey=()=>'wall-grass'}
  const spots:{x:number;z:number;s:number;c:T.Color}[][]=[[],[],[]]
- for(let i=0;i<6400;i++){
-  const x=22.3+11.4*r(),z=-40.5+4.7*r(),t=bareAt(torn,x,z),out=t>.03;if(r()>(out?.60*(1-ease(.10,.70,t)):t>-.24?.95:.26))continue
+ for(let i=0;i<8600;i++){
+  const x=21.9+12.2*r(),z=-40.5+4.7*r(),t=bareAt(torn,x,z),out=t>.03;if(r()>(out?.60*(1-ease(.10,.70,t)):t>-.24?.95:.38))continue
   const worn=ease(-.40,.15,t),dry=r()<.05+.62*worn,k=(.78+.44*r())*(dry?1:.92),e=1-min(1,abs(t)/.3)
   spots[i%3]!.push({x,z,s:(out?.62:.52)+.45*r()+.38*e,c:dry?new T.Color().setRGB(1.42*k,1.10*k,1.25*k):new T.Color().setRGB((.86+.22*r())*k,.84*k,.80*k)})}
  const all=new T.Group();all.name='Long grass on the wall';root.add(all)
@@ -205,7 +205,7 @@ function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
  // A round bar of dark wood lies on top of the boards on the side of the public. The line begins and ends at the way in.
  paling(k,line,{h:1.14,rails:1,every:low?6:2.4,colour:0x5a4636,finish:'timber',wear:.8})
  // Before the stand a walk of grey stones. Whoever has no seat sits on a bench at the rail or stands behind it.
- pavement(k,[[-53.3,41],[-53.3,-79],[-64.6,-79],[-62.8,-50],[-59.4,0],[-56.5,41]],'stone',0xaeaaa0,.02);{const m=paint('timber',0x7c6a52);b.slab(m,-54.45,.42,-17,.3,.05,112,'');for(let z=-72;z<39;z+=low?7:2.8)b.slab(m,-54.45,.2,z,.22,.4,.06,'tb');for(let i=0;i<(low?60:205);i++){const z=-72.5+i*(low?1.86:.545);if(r()<.90)k.person(-54.42,0,z,true,PI/2+(r()-.5)*.4)}for(let i=0;i<(low?46:235);i++)k.person(-55.35-1.9*r()**1.6,0,-73+111*r(),false,PI/2+(r()-.5)*.9)}
+ pavement(k,[[-53.3,41],[-53.3,-79],[-64.6,-79],[-62.8,-50],[-59.4,0],[-56.5,41]],'stone',0xd9d3c6,.02);{const m=paint('timber',0x7c6a52);b.slab(m,-54.45,.42,-17,.3,.05,112,'');for(let z=-72;z<39;z+=low?7:2.8)b.slab(m,-54.45,.2,z,.22,.4,.06,'tb');for(let i=0;i<(low?60:205);i++){const z=-72.5+i*(low?1.86:.545);if(r()<.90)k.person(-54.42,0,z,true,PI/2+(r()-.5)*.4)}for(let i=0;i<(low?46:235);i++)k.person(-55.35-1.9*r()**1.6,0,-73+111*r(),false,PI/2+(r()-.5)*.9)}
  // How far a point lies outside the rail.
  const out=(()=>{const p=floorAt(s.site).outline!;return (x:number,z:number)=>{let best=1e9;for(let i=0;i+1<p.length;i++){const [a,c]=p[i],[d,e]=p[i+1],l=(d-a)**2+(e-c)**2||1,t=max(0,min(1,((x-a)*(d-a)+(z-c)*(e-c))/l));best=min(best,hypot(x-a-t*(d-a),z-c-t*(e-c)))}return best}})(),within=(x:number,z:number)=>x>-53&&x<43&&z<60.6&&z>-82&&!(x<-38&&z>38&&(x+38)*-1>(60.6-z)*.72+.0&&hypot(x+38,z-46)>14.6)
  // Behind the start on the left: steps of earth and turf that go round the corner, held by old planks.

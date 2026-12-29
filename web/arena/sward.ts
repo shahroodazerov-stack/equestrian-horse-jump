@@ -86,7 +86,7 @@ function slope(place:string,{bare,wild,scar,long,fresh}:{bare:number,fresh:numbe
    {float side=-dot(leafLean,vec2(eye.x,-eye.z));c*=1.+side*vec3(.24,.23,.30)*(.5+.5*low_);}
    float against=clamp(-1.25*along_,-1.,1.);c*=mix(vec3(1.),against>0.?vec3(1.34,1.22,.78):vec3(.95,.96,1.05),abs(against));
    // Tufts that nobody cuts stand over their own shade, more of them where it is steep.
-   float tall_=clamp(.75*wild_+.55*steep,0.,1.);c*=mix(1.,.52+.90*tuft,tall_*(1.-.5*smoothstep(.05,.3,px)))*mix(vec3(1.),vec3(.78,.86,.94),steep);
+   float tall_=clamp(.75*wild_+.55*steep,0.,1.);c*=mix(1.,.66+.64*tuft,tall_*(1.-.5*smoothstep(.05,.3,px)))*mix(vec3(1.),vec3(.78,.86,.94),steep);
    ${long?`{vec2 w=vec2(at3.x*1.0,at3.y*1.9-at3.z*.8);float a=gn(w*vec2(5.2,2.1))*.5+gn(w*vec2(13.,4.6)+3.)*.32+gn(w*vec2(29.,9.)+7.)*.18,o=gn(w*.9+5.);c*=mix(1.,.34+1.22*a+.26*(o-.5),${long.toFixed(2)});c=mix(c,c*vec3(1.32,1.10,.72),smoothstep(.55,.8,a)*.5*${long.toFixed(2)});}`:''}
    ${fresh?`c*=mix(vec3(1.),vec3(1.30,1.32,.98),${fresh.toFixed(2)}*steep);
    // Leaf beside leaf, combed downhill by the rain, in handfuls that part from each other.

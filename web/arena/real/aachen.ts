@@ -17,9 +17,10 @@ import {hoarding,laid,legend,paling,pavement} from './edge'
 import {mound,turfed} from '../sward'
 import {garden} from './hedge'
 import {array,basket,nation} from './hung'
+import {chair} from './bits'
 import {masts} from './masts'
 import {peaks,pavilion} from './pavilion'
-import {works} from './works'
+import {works,type At} from './works'
 import type {Plant} from '../../groves'
 import {shells} from './seats'
 import {deep as rise,spot,track} from './spot'
@@ -113,7 +114,7 @@ function left(s:Stage){
 // ---- the stand on the right: a white shell, glass at the ends, a lane for lorries in front ----
 function right(s:Stage){
  const half=54,rows=22,up=.37,back=.84,y=1.72,line=arch([12.9,2.6],[14.3,-11.8],[11.7,-27.6]),head=(z:number)=>line(max(0,min(1,(2.6-z)/30.2)))[0]
- const open=bounced(shelter([12.8,2.4],[1.6,0],-27.2,half,(_,z)=>head(z))),{k,end,root}=rise(s,spot(s,72.2,21,-PI/2),open,83,.45),{b,low,print}=k,wall=paint('render',0xe6e6e1),top=y+(rows-1)*up,rear=-.6-(rows-.5)*back
+ const under=bounced(shelter([12.8,2.4],[1.6,0],-27.2,half,(_,z)=>head(z))),open:Open=(x,yy,z,nx,ny,nz)=>under(x,yy,z,nx,ny,nz)*(z<0&&ny>-.3?.70:1),{k,end,root}=rise(s,spot(s,72.2,21,-PI/2),open,83,.45),{b,low,print}=k,wall=paint('render',0xe6e6e1),top=y+(rows-1)*up,rear=-.6-(rows-.5)*back
  bank(k,{x0:-half,x1:half,y,z:-.6,rows,up,back,blocks:10,pitch:.52,aisle:1.25,full:.93,seat:()=>seat,wall,exits:[3,8].map((i,n)=>({x:-half+(i-.5)*10.8,w:2.3,from:4,to:7,name:'ST'[n],way:'Reihe 1–22'}))})
  // White stairs from the lane, one at every second block, with cheeks as thick as a step.
  for(let i=0;i<10;i+=1){const x=-half+(i+.5)*10.8+(i%3-1)*.7,n=8;if(i%5===4)continue;for(let j=0;j<n;j++)b.slab(wall,x,(j+1)*(y/n)/2,2.6-j*.3,1.9,(j+1)*(y/n),.31,'bk');for(const e of [-1,1]){b.quad(wall,[x+e*1.05,0,2.9],[x+e*1.05,0,.1],[x+e*1.05,y+.2,.1],[x+e*1.05,.25,2.9]);b.quad(wall,[x+e*1.05,0,.1],[x+e*1.05,0,2.9],[x+e*1.05,.25,2.9],[x+e*1.05,y+.2,.1])}b.pipe(P.zinc(),[[x+1.05,.9,2.8],[x+1.05,y+.95,.1]],.024,6)}
@@ -164,9 +165,9 @@ function bow(s:Stage,line:Line){
   post(5.0,.11,y+5*up);post(11.6,.11,y+13*up);b.bar(steel,q(t,deep+1.45,top),q(t,deep+1.45,dy(deep+1.45)-.4),.3,.42);b.leaf(steel,q(t,deep+1.3,dy(deep)-1.7),q(t,deep-.6,dy(deep)-.44),q(t,deep+1.3,dy(deep)-.44),q(t,deep+1.3,dy(deep)-.44))
   if(i<n){
    const u=t+span;for(const d of [front+.1,5.0,11.6,deep+1.45])b.bar(steel,q(t,d,dy(d)-.3),q(u,d,dy(d)-.3),.14,.26,false)
-   const F=vault(k,q(t+.12,front,H),q(u-.12,front,H),q(u-.12,far,h),q(t+.12,far,h),3.05,2.1,{top:0xb4babc,under:0x2c3032,rim:0x5b6266})
+   const F=vault(k,q(t+.12,front,H),q(u-.12,front,H),q(u-.12,far,h),q(t+.12,far,h),3.05,2.1,{top:0xb4babc,under:0x484d4f,rim:0x5b6266})
    // Two nations hang in every vault, one behind the other's shoulder, and a lamp behind them.
-   for(const [j,U] of [[0,-.34],[1,.36]] as const){const m=F(U,.05),A=q(t,front,0),C=q(u,front,0);nation(k,teams[(i*2+j)%teams.length],[m[0],m[1]-.25,m[2]],[(C[0]-A[0])/span,(C[2]-A[2])/span],{w:.95,h:1.9})}
+   for(const [j,U] of [[0,-.185],[1,.19]] as const){const m=F(U,.05),A=q(t,front,0),C=q(u,front,0);nation(k,teams[(i*2+j)%teams.length],[m[0],m[1]-.16,m[2]],[(C[0]-A[0])/span,(C[2]-A[2])/span],{w:1.32,h:3.1})}
    // Behind, the lower half of the arch is closed with a white board that the road can read.
    {const own=i>1&&i<11,f=print.face('arch'+(i%2),512,112,(g,W,H)=>{g.fillStyle='#e9ebea';g.fillRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';if(i%2){g.fillStyle='#2a3f66';g.font='700 62px "Barlow Condensed",sans-serif';g.fillText('WESTSTADT NETZ',W*.53,H*.6);g.fillStyle='#c1312c';g.fillRect(W*.10,H*.34,14,52);g.fillStyle='#3c78b4';g.fillRect(W*.14,H*.34,14,52)}else{g.fillStyle='#24478c';g.font='800 84px "Barlow Condensed",sans-serif';g.fillText('AACHEN',W/2,H*.58)}}),n=low?6:12,y0=dy(far)+.2,U=(j:number)=>.86-1.72*j/n,at=(j:number,h:number):P3=>{const p=F(U(j),1);return [p[0],y0+(max(y0+.05,min(p[1]-.18,y0+1.75))-y0)*h,p[2]]}
     if(own)for(let j=0;j<n;j++)print.quad(at(j,0),at(j+1,0),at(j+1,1),at(j,1),f,[j/n,(j+1)/n])}
@@ -216,7 +217,7 @@ function ground(s:Stage,line:Line){
  // Brick between the fence and the stands, asphalt on the right and behind the gate, gravel under the masts.
  pavement(k,[[-66.6,-44],[-61.2,-43],[-61.2,60.2],[62.2,60.2],[62.2,68.4],[-56,68.4],[-66.6,68.4]],'brick',brick,.015)
  laid(s,{kind:'gravel',tone:0x8d8a7e},[[[-90,-46],[-66,-44],[-60,-60],[-40,-76],[-14,-86],[14,-86],[40,-78],[62,-56],[70,-42],[96,-42],[96,-98],[70,-106],[20,-111],[-40,-119],[-86,-124]]],0.012);pavement(k,[[-90,68.4],[-56,68.4],[-56,110],[-90,110]],'concrete',0x75736c,.012)
- laid(s,{kind:'asphalt',tone:0x6a6a64,strewn:0xa9a08c,cover:.12},[[[62.2,-42],[73,-48],[73,98],[50,98],[50,68.4],[62.2,68.4]],[[-56,106],[73,106],[73,128],[-90,128],[-90,110],[-56,110]]],0.014)
+ laid(s,{kind:'asphalt',tone:0x8b867b,strewn:0xa9a08c,cover:.12},[[[62.2,-42],[73,-48],[73,98],[50,98],[50,68.4],[62.2,68.4]],[[-56,106],[73,106],[73,128],[-90,128],[-90,110],[-56,110]]],0.014)
  for(let i=0;i<4;i++){const x=64+i*2.1,z=20+i*17;b.turn(paint('steel',0x4a4c4b),x,z,[[0,.034],[.33,.034],[.36,.02]],14)}
  const side=lineOf([[-61.35,60.35],[-61.35,-42.6]],true),front=lineOf([[62.4,60.35],[-61.35,60.35]],true),rightSide=lineOf([[62.4,-41.4],[62.4,60.35]],true)
  // The fence of grey oak. One double gate at the lane by the judges, others where the pavement meets the bow.
@@ -238,6 +239,8 @@ function ground(s:Stage,line:Line){
  {const r=k.r;for(let row=0;row<4;row++)for(let z=-29;z<58.5;z+=(low?1.4:.45)+.17*r()){
    const full=.56+.20*sin(z*.29+.8)+.16*sin(z*.113+1.4)+.10*sin(z*.93)+.14*max(-1,min(1,(z-12)/26));if(r()>[1.5,1.3,1,.62][row]*full)continue
    k.person(62.96+row*.56+.20*r(),0,z+.1*r(),false,-PI/2+.30*sin(z*.23+1)+(row>1&&r()<.22?(r()-.5)*4:(r()-.5)*.5))}
+  // At the foot of the stand, between its stairs, stand two rows of folding chairs, a few of them pulled out of line.
+  const chairs:At[]=[];for(let i=0;i<9;i++)for(let row=0;row<2;row++)for(let q=0;q<(low?5:12);q++){if(r()>.84)continue;const z=21-54+10.8*(i+1)+(q-(low?2:5.5))*(low?1.2:.56)+.05*r(),x=70.25+row*.86+.12*r(),y=-PI/2+.24*(r()-.5);chairs.push([x,z,y]);if(r()<.9)k.person(x-.02,0,z,true,y)}chair(s,chairs,0x3b4146)
   for(let i=0;i<(low?10:40);i++){const z=-30+88*((i*.618+.11*r())%1),x=65.9+2.5*r();k.person(x,0,z,false,(i%2?0:PI)+.5*(r()-.5));if(i%3===0)k.person(x+.5*r(),0,z+.62,false,(i%2?0:PI)+.4*(r()-.5))}
   for(let x=-55.5;x<44;x+=(low?1.6:.62)+.5*r()){const full=.30+.26*sin(x*.31+.8)+.20*sin(x*.117+2.1);if(x>-30.4&&x<-24.8||r()>full)continue;k.person(x+.1*r(),0,60.86+.22*r()+(r()<.3?.55:0),false,PI+.30*sin(x*.23+1)+(r()-.5)*.5)}
   for(let i=0;i<(low?6:18);i++){const x=-54+97*((i*.618+.11*r())%1);k.person(x,0,64.2+2.6*r(),false,(i%2?1:-1)*PI/2+.5*(r()-.5));if(i%4===0)k.person(x+.2,0,64.75+2.1*r(),false,(i%2?1:-1)*PI/2+.4*(r()-.5))}}
