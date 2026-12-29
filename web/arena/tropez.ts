@@ -55,7 +55,7 @@ function ground(k:Work,s:Stage){
  // The gravel of the car park between strips of dry grass.
  slabs(b,paint('concrete',0xb9ad97),[[-7,-60],[-7,-138],[34,-138],[34,-36],[-7,-41]],.015,{w:6.4,d:5.2,yaw:.12,tone:(i,j,x,z)=>grey(.86+.14*lot([i,j,6])+.05*sin(x*.7+z*.05))})
  // The ring where they warm up lies behind the tent of the riders: sand that hooves have cut all week.
- mound(aside(s),turfed('gades',{as:'vejer',bare:0xc4b18c,wild:0,scar:[-6,94,900,900]}),{x0:-25.6,x1:16.6,z0:79.2,z1:108,nx:k.low?12:42,nz:k.low?8:28,h:(x,z)=>.088+.009*sin(x*1.1+z*.4)*sin(z*.9-x*.2),name:'Sand of the warm-up'})
+ mound(aside(s),turfed('gades',{as:'vejer',/* In the evening the pines lay their shade over all of it and the sky alone lights it. */bare:s.evening?0xf2cb92:0xc4b18c,dim:s.evening?1.6:1,wild:0,scar:[-6,94,900,900]}),{x0:-25.6,x1:16.6,z0:79.2,z1:108,nx:k.low?12:42,nz:k.low?8:28,h:(x,z)=>.088+.009*sin(x*1.1+z*.4)*sin(z*.9-x*.2),name:'Sand of the warm-up'})
  for(const x of [1.4,17.4])slabs(b,paint('canvas',0x8d8655),[[x-1.1,-66],[x-1.1,-134],[x+1.1,-134],[x+1.1,-66]],.03,{w:2.2,d:1.7,tone:(i,j)=>[.8+.4*lot([i,j,7]),.82+.32*lot([i,j,8]),.7+.4*lot([j,i,7])]})
  // The red court of the club beyond it, with its lines and green wind nets.
  const C=paint('render',0xa8502f),L=paint('render',0xe9e4da),court=(x0:number,x1:number)=>{const z0=-170,z1=-146,line=(a:number,c:number,d:number,e:number)=>flat(b,L,[[a,e],[a,d],[c,d],[c,e]],.045);for(const x of [x0,x0+1.4,x1-1.4,x1])line(x-.03,x+.03,z0,z1);for(const z of [z0,z0+5.5,z1-5.5,z1])line(x0,x1,z-.03,z+.03);line((x0+x1)/2-.03,(x0+x1)/2+.03,z0+5.5,z1-5.5)}

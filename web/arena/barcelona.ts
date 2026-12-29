@@ -299,8 +299,8 @@ function ground(k:Work,s:Stage){
  const tar=paint('render',0x88837c),pave=paint('concrete',0xb5a998),t=(p:number,q:number)=>grey(.92+.13*lot([p,q,301]))
  slabs(b,tar,[[-52,-62],[-32.6,-62],[-32.6,6],[-39,20],[-44,20],[-52,6]],.01,{w:6,d:7,tone:t});slabs(b,pave,[[-23.6,-60.5],[37,-60.5],[60,-62],[60,-78],[-26,-80]],.012,{w:3.6,d:3.6,yaw:.1,tone:t});slabs(b,pave,[[-23.6,62.6],[37,62.6],[37,80],[-27,80]],.012,{w:4,d:4,tone:t})
  {// The ring where they warm up and the way from it to the gate: sand that hooves have cut, over the plain ground.
-  const within=(x:number,z:number)=>{let i=false;for(let a=0,c=warm.length-1;a<warm.length;c=a++){const [x0,z0]=warm[a],[x1,z1]=warm[c];if(z0>z!==z1>z&&x<(x1-x0)*(z-z0)/(z1-z0)+x0)i=!i}return i},lane=(x:number,z:number)=>z<81&&x>-36.1-.2*(z-62)&&x<-28.2&&z>61.2
-  mound(aside(s),turfed('gades',{as:'vejer',bare:0xc2ad82,wild:0,scar:[-40,85,900,900]}),{x0:-74,x1:-6,z0:61,z1:112,nx:k.low?17:68,nz:k.low?13:51,h:(x,z)=>within(x,z)||lane(x,z)?.038+.008*sin(x*1.3)*sin(z*1.7):-.03,name:'Sand of the way in'})}
+  const within=(x:number,z:number)=>{let i=false;for(let a=0,c=warm.length-1;a<warm.length;c=a++){const [x0,z0]=warm[a],[x1,z1]=warm[c];if(z0>z!==z1>z&&x<(x1-x0)*(z-z0)/(z1-z0)+x0)i=!i}return i},/* a step over its edges, so that no bare sheet shows beside it */near=(x:number,z:number)=>[[0,0],[1.3,0],[-1.3,0],[0,1.3],[0,-1.3]].some(([u,v])=>within(x+u,z+v)),lane=(x:number,z:number)=>z<82&&x>-37.2-.24*(z-62)&&x<-26.4&&z>60.2
+  mound(aside(s),turfed('gades',{as:'vejer',bare:0xc2ad82,wild:0,scar:[-40,85,900,900]}),{x0:-81,x1:-5,z0:60,z1:114,nx:k.low?19:76,nz:k.low?14:54,h:(x,z)=>near(x,z)||lane(x,z)?.038+.008*sin(x*1.3)*sin(z*1.7):-.03,name:'Sand of the way in'})}
  slabs(b,paint('brick',0xb06a4c),[[-34,-80],[34,-80],[46,-98],[-46,-104]],.008,{w:2.4,d:2.4,yaw:.3,tone:(p,q)=>grey(.84+.24*lot([p,q,302]))});flat(b,paint('render',0x9c8a63),[[-44,20],[-36.8,20],[-37.6,58],[-44,62]],.006)
 }
 
