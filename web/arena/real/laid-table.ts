@@ -61,7 +61,7 @@ function glasses(v:number){
 }
 // All the tables of a place. Those by the rail are laid, two different ones by turns, the others have what one sees of them from there.
 export function setTables(s:Stage,k:Works,ring:Floor,tables:readonly At[],o:{cloth?:number,petals?:readonly number[],most?:number}={}){
- const {cloth=0xd9d6cd,petals=[0xf3f0e6,0xe9e2cf,0xd9d8a8],most=28}=o,far=(t:At)=>-inside(ring,t[0],t[2]),near=new Set(s.low?[]:[...tables].filter(t=>far(t)<11).sort((a,b)=>far(a)-far(b)).slice(0,most))
+ const {cloth=0xd9d6cd,petals=[0xf3f0e6,0xe9e2cf,0xd9d8a8],most=18}=o,far=(t:At)=>-inside(ring,t[0],t[2]),near=new Set(s.low?[]:[...tables].filter(t=>far(t)<11).sort((a,b)=>far(a)-far(b)).slice(0,most))
  stamp(s,'Tables',linen(cloth,s.low),tables.filter(t=>!near.has(t)),{open:k.under})
  for(const v of [0,1]){const own=[...near].filter((_,i)=>i%2===v);if(!own.length)continue;stamp(s,'Tables at the rail',laid(cloth,petals,v),own,{open:k.under,cell:900})
   const m=new T.InstancedMesh(glasses(v),clear(),own.length),to=new T.Matrix4();own.forEach(([x,y,z,yaw=0],i)=>m.setMatrixAt(i,to.makeRotationY(yaw).setPosition(x,y,z)));m.name='Glasses';m.castShadow=false;m.receiveShadow=true;m.renderOrder=2;m.userData.noShadow=true;m.computeBoundingSphere();s.root.add(m)}

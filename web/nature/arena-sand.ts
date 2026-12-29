@@ -588,9 +588,15 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    {float g_=log2(max(px*1.05,.0052)),i_=floor(g_),h_=g_-i_,a_=exp2(-i_)*.17;
     float chip=smoothstep(.76,.86,mix(groundNoise(q*a_+23.),groundNoise(q*a_*.5+23.),h_)*.62+mix(groundNoise(q*a_*2.4+5.),groundNoise(q*a_*1.2+5.),h_)*.38)*step(.42,groundNoise(q*a_*.31+3.));
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.44,.43,.44),chip*${n(crumbs)}*(1.-.5*smoothstep(.05,.25,px)));}`:''}
+   ${rake.trails?`// Whoever rode here before him rode in curves, twenty and thirty metres to a turn. A stride's breadth of sand was pressed or thrown up along each, and
+   // that is what one sees from a stand: long bows across each other, some pale, some with all the crumbs in them. Close by they are lost.
+   float bows_=.5;{vec2 b_=q+2.2*vec2(a1_-.5,a2_-.5);float far_=smoothstep(.003,.012,px),sum_=0.,all_=.001;
+    for(int i=0;i<3;i++){float k_=.55+float(i)*1.05,o_=float(i)*17.3;vec2 d_=vec2(cos(k_),sin(k_)),e_=vec2(-d_.y,d_.x);float v_=dot(b_,e_),u_=dot(b_,d_)+(i==1?-.017:.021)*v_*v_,m_=smoothstep(.42,.66,groundNoise(q*.075+o_));
+     sum_+=m_*(.62*groundNoise(vec2(u_*1.15+o_,v_*.055))+.38*groundNoise(vec2(u_*3.1+o_,v_*.13+4.)));all_+=m_;}
+    bows_=mix(.5,smoothstep(.26,.74,(sum_+.5*.45)/(all_+.45)),far_);diffuseColor.rgb*=1.+${n(rake.trails*.20)}*(bows_-.5)*vec3(1.05,1.,.90);}`:''}
    ${rake.grit?`// From across the ring every crumb is a speck, light on one side and dark on the other, never smaller than what a lens can draw.
    {float g_=log2(max(px*1.7,.010)),i_=floor(g_),h_=g_-i_,a_=exp2(-i_),w_=smoothstep(.004,.016,px)*${n(rake.grit)};
-    float n_=mix(groundNoise(q*a_+41.),groundNoise(q*a_*.5+41.),h_),m_=mix(groundNoise(q*a_*.43+9.),groundNoise(q*a_*.215+9.),h_),spot_=smoothstep(.66,.84,.60*n_+.40*m_)*${rake.trails?`mix(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn),.07+1.15*smoothstep(.22,.74,.26*a3_+.22*a1_+.62*worn),${n(rake.trails)})`:'(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn))'};
+    float n_=mix(groundNoise(q*a_+41.),groundNoise(q*a_*.5+41.),h_),m_=mix(groundNoise(q*a_*.43+9.),groundNoise(q*a_*.215+9.),h_),spot_=smoothstep(.66,.84,.60*n_+.40*m_)*${rake.trails?`mix(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn),.07+1.15*smoothstep(.22,.74,.26*a3_+.10*a1_+.62*worn)*(1.75-1.5*bows_),${n(rake.trails)})`:'(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn))'};
     diffuseColor.rgb*=1.+w_*.40*(n_-.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(${rake.lump.map(v=>n(v*.72)).join()}),spot_*w_*.9);}`:''}
    ${rake.chips&&near?`// Felt, cut small, holds this sand together. The flakes come to the top and lie there like leaves: pale, each at its own slant,
    // with its shadow on one side. From twenty metres they are one colour with the sand.
