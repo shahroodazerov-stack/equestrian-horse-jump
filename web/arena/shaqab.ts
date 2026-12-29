@@ -66,7 +66,7 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
    // The shell reaches ninety metres to the left and thirty up, and the lamps under it are to be told apart there too.
    lamps:floods(),room:[[-92,0,-66],[52,27,62]],ground:4.4,ring:[36,56],
    key:{from:[-24,34,8],power:4.4,colour:0xe6eeff,shadow:.62,ring:[40.3,60.2,60.2]},
-   fill:{sky:0x45407a,ground:0x625f80,power:.15},mirror:.11,exposure:1.85,most:1.12,fog:{colour:0x322e58,density:.0044},black:.006
+   fill:{sky:0x45407a,ground:0x625f80,power:.15},mirror:.11,exposure:1.85,most:.98,fog:{colour:0x322e58,density:.0044},black:.006
   }
  }
 }
@@ -81,14 +81,15 @@ export const doha:Setting={fair:null,whole,land:{gloom:.30,keep:(x,z)=>!(x>-128&
 function floods():LampOf[]{
  const l:LampOf[]=[],cold=8300
  for(let i=0;i<7;i++){const z=mid-38.5+i*12.8;l.push({at:[-48,edge(left,z)+4,z],aim:[-20,0,mid+(z-mid)*1.16],power:3.6,beam:74,field:112,spill:.02,kelvin:cold,size:1.6});l.push({at:[right-.5,edge(right,z)-.6,z],aim:[6,0,mid+(z-mid)*1.16],power:1.75,beam:74,field:112,spill:.02,kelvin:cold,size:1.6})}
- for(const e of [-1,1])for(const x of [-26,-6,14,30])l.push({at:[x,edge(x,mid+e*half)-.6,mid+e*half],aim:[x*.8,0,mid+e*22],power:2.1,beam:78,field:118,spill:.02,kelvin:cold,size:1.6},{at:[x,ceiling(x,mid+e*(half+6))-1.2,mid+e*(half+6)],aim:[x*.9,0,e*59],power:1.0,beam:90,field:130,spill:.02,kelvin:cold,size:1.6})
+ for(const e of [-1,1])for(const x of [-26,-6,14,30])l.push({at:[x,edge(x,mid+e*half)-.6,mid+e*half],aim:[x*.8,0,mid+e*22],power:2.1,beam:78,field:118,spill:.02,kelvin:cold,size:1.6},{at:[x,ceiling(x,mid+e*(half+6))-1.2,mid+e*(half+6)],aim:[x*.9,0,e*56],power:1.0,beam:70,field:96,spill:.02,kelvin:cold,size:1.6})
  // The seats on both sides, from the banks beside the blades and from the frames.
  for(let i=0;i<5;i++){const z=mid+(i-2)*step;l.push({at:[-50,ceiling(-50,z)-1.4,z],aim:[-50,3,z],power:.10,beam:84,field:130,spill:.01,kelvin:cold,size:1});l.push({at:[43,ceiling(43,z)-2,z],aim:[55,4,z],power:.07,beam:80,field:120,spill:.01,kelvin:cold,size:1.4})}
  // What the pale sand throws back up to the ceilings, and the violet behind the pillars.
  for(const [x,ps,to,far] of [[-32,1.7,1.2,36],[32,1.62,1.5,52]] as const)for(let i=0;i<5;i++)l.push({at:[x,.25,mid-42+21*i],aim:[x*to,26,mid-42+21*i],beam:120,field:178,spill:0,power:ps,tint:[.87,.89,1.27],size:14,reach:far,soft:true})
  // Every bank under the shell burns a pool on the panels right over it, 0588 and 1133: between them the ceiling is a stop darker.
  for(let k=-2;k<=2;k++)for(const o of [-3.9,3.9]){const z=mid+k*step+o,y=ceiling(-50.4,z);l.push({at:[-49.2,y-2.3,z],aim:[-47.6,y+.6,z],power:.040,beam:96,field:178,spill:0,kelvin:cold,size:1.6,reach:14,soft:true})}
- for(const e of [-1,1])for(let i=1;i<=9;i+=2){const x=left+4+i*7.9,z=mid+e*(half+6.6),y=ceiling(x,z);l.push({at:[x,y-2.2,z-e*.8],aim:[x,y+.6,z-e*2],power:.032,beam:96,field:178,spill:0,kelvin:cold,size:1.6,reach:14,soft:true})}
+ // Over the two ways in the ceiling is even, 0044: no pools there, only what comes up from the sand.
+ for(const e of [-1,1])for(const x of [-18,0,18])l.push({at:[x,.25,mid+e*(half-13)],aim:[x,26,mid+e*(half+7)],beam:120,field:178,spill:0,power:.95,tint:[.87,.89,1.22],size:12,reach:44,soft:true})
  // It stands at the feet of the pillars and hits the panels beside the girders, in pools.
  for(let k=-3;k<=2;k++)for(const [x,to,ps] of [[-64.5,-70,4.6],[-73,-83,4.0]] as const){const z=mid+(k+.5)*step+(x<-70?5.2:-5.2);l.push({at:[x,6,z],aim:[to,20,z+(x<-70?1.6:-1.6)],power:ps*.3,beam:46,field:112,spill:.01,tint:[.15,.05,1],size:1.2,reach:36})}
  return l
