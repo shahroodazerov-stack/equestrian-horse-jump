@@ -50,7 +50,7 @@ function stone(o:Look){
     if(bare_>.5){
      up_=smoothstep(-1.5,2.5,at_.y-lit_.w*63.75+2.4*(wide_.b-.5)+1.2*sin(along_/17.));lean_*=.1;along_=atan(at_.x,at_.z)*345.;vec3 run_=normalize(vec3(at_.z,0.,-at_.x));
      vec3 fc_=texture2D(face_,vec2(along_/160.,clamp((at_.y-lit_.w*63.75+30.)/80.,.004,.996)),-.6).rgb;float tone_=fc_.b*2.;
-     rock*=pow(tone_,mix(1.12,1.05,up_))*mix(vec3(.88,.78,.66),vec3(1.02,1.,.96),smoothstep(.25,1.15,tone_))*mix(.70,.92,smoothstep(-1.,1.5,at_.y-lit_.w*63.75));lean_+=(up*(fc_.g*2.-1.)+run_*(fc_.r*2.-1.))*mix(1.75,2.1,up_);
+     rock*=pow(tone_,mix(1.12,1.05,up_))*mix(vec3(.88,.78,.66),vec3(1.02,1.,.96),smoothstep(.25,1.15,tone_))*mix(.70,.90-.26*smoothstep(4.,26.,at_.y-lit_.w*63.75+14.*(wide_.b-.5)),smoothstep(-1.,1.5,at_.y-lit_.w*63.75));lean_+=(up*(fc_.g*2.-1.)+run_*(fc_.r*2.-1.))*mix(1.75,2.1,up_);
     }
     // Close by it is knobbly and pitted, more in some places than in others, and the pits hold the dark crust of the desert.
     vec3 k3=texture2D(worn_,(k>.5?at_.zy:at_.xy)*mat2(.921,.389,-.389,.921)/4.3).rgb;float pit_=smoothstep(.25,.75,wide_.b*.6+w2.g*.4);

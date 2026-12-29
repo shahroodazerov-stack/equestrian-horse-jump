@@ -145,7 +145,7 @@ export const spots:Record<string,Spot>={
  rio:{plate:71,turn:0,sun:[35,26],rig:day(6.6,[1.13,1,.80],1.02,1.42,.00012,{relief:1.08,even:.02,round:.80,brim:[.84,1.02,1.24]}),clouds:false,damp:.12,sand:[.79,.87,1.12],low:[.00007,30],mood:{most:.90,nook:.75,film:[.55,.88,.034,.87],contrast:1.10,blue:200,open:1.07,bed:[1.25,1.1,1.15],canopy:[2.0,1.25,2.2,.004],gaps:[1.25,1.4],sap:[.74,.84,.80]}},
  // Five in the afternoon in October. The sun comes over the stand on the left onto the whole ring, the lanterns are
  // lit, and the red of pavilion, roofs and lanterns stands before pale sand and a light sky.
- shanghai:{plate:48,turn:20,sun:[-128,55],rig:day(3.05,[1.07,1,.91],3.30,1.20,.00045,{milk:-.15,white:.62,relief:1,clear:.8,wash:[[.50,1.0,2.0],[.66,1.03,1.60],.8]}),clouds:false,veil:.05,mood:{blue:164,film:[.56,.85,.030,.86],contrast:1.10,under:.60,nook:.9,cool:-.10,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
+ shanghai:{plate:45,turn:-65,sun:[-128,55],rig:day(3.05,[1.07,1,.91],3.60,1.20,.00045,{milk:-.6,relief:1,pale:.55}),clouds:false,veil:.08,mood:{blue:164,film:[.56,.85,.030,.86],contrast:1.10,under:.60,nook:.9,cool:-.10,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
  // Noon at the end of July: the sun is almost overhead, a little behind the left shoulder, so the great stand on the right lies
  // in the light and everything stands on its own short shadow. Heaped summer cloud all round the horizon.
  // Summer cumulus with grey feet in a deep blue, as on 1068 and 0936. The bank that was here before had the colour of a wash of paint.
@@ -156,7 +156,7 @@ export const spots:Record<string,Spot>={
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
- alula:{plate:33,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:0,clear:.02,even:.8,round:1.1,deep:.60,dust:.32,wash:[[.50,.92,1.90],[.70,1.0,1.50],.5]}),clouds:false,round:[.36,.28,.19],mood:{film:[.20,.85,.046,.79],contrast:1.05,blue:174,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
+ alula:{plate:33,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:0,clear:.02,even:.8,round:1.1,deep:.60,dust:.32,wash:[[.54,.94,1.96],[.60,.95,1.62],.85]}),clouds:false,round:[.36,.28,.19],mood:{film:[.20,.85,.046,.79],contrast:1.05,blue:168,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
  // The mistral has swept the gulf. The sky is deep, the hills are close, and a sun half way down from the side
  // stands in every sail and draws each hoofprint.
  ramatuelle:{plate:66,turn:0,sun:[146,52],sand:[.635,.625,.61],rig:day(5.8,[1.05,1,.94],1.5,1.50,.00022,{relief:1,glare:1.2,clear:.62,polar:.4,aureole:.3,even:.55,round:1.1,milk:-1.3}),clouds:false,mood:{most:.90,nook:.45,blue:192,film:[.50,.85,.036,.89],contrast:1.12,fill:.62,open:1.14,sky:.96,canopy:[1.5,1.0,1.5,.003],sap:[.97,1,1.2]}},
