@@ -518,7 +518,11 @@ const grass:Record<'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'bank'|'nurser
  fir(g,role,f,first){
   const one=(x:number,z:number,h:number)=>lay(g,x,z,g.r()*6,1,u=>{spruce(u,0,-.03,0,h);foliage(u.l,[0,.02,0],[.12,.05,.12],8,.10,{name:'ivy',from:-.2,wide:1.1,droop:.5})})
   if(role==='tall')one(0,0,1.72);else if(role==='bush'){one(-.17,.03,1.16);one(.21,-.09,.88);one(.09,.21,.62)}else if(role==='shrub')one(0,0,1.28);else if(role==='stems')one(0,0,.96);else if(role==='low')one(0,0,.40)
-  else if(role==='mass'||role==='spill'){g.k.box(inside,0,.20,0,.84,.40,.28,{b:.03});const {l,r}=g;for(let i=0;i<150;i++){const u=2*((i*.618034+.05*r())%1)-1,v=(i*.7549+.05*r())%1,top=i%3===0,s=i%2?1:-1,x=u*.46,y=top?.44:.03+.40*v,z=top?(2*v-1)*.17:s*.185,n:P3=top?[u*.2,1,(2*v-1)*.3]:[u*.3,.35,s];l.face('box',x,y,z,[n[0]+(r()-.5)*.7,n[1]+(r()-.5)*.6,n[2]+(r()-.5)*.7],.15+.05*r(),r()*6.3,{ao:.55+.45*(top?1:v),sway:.06,n,tint:green[i%3]})}if(role==='spill')for(let i=0;i<12;i++)l.face('petunias',(2*((i*.618)%1)-1)*.44,.47,(2*((i*.31)%1)-1)*.15,[r()-.5,1,r()-.3],.10,r()*6.3,{bloom:true,tint:first[i%2].clone(),ao:1,sway:.1})}
+  else if(role==='mass'||role==='spill'){g.k.box(inside,0,.18,0,.80,.36,.24,{b:.05});const {l,r}=g,lean=(r()-.5)*.05
+   // A length of box out of the nursery: cut in May, and since then every shoot has gone its own way. The new wood is lighter and stands out of it.
+   for(let i=0,m=l.low?80:380;i<m;i++){const side=r(),new_=r()<.30,u=2*r()-1,v=r(),end=side>.84,top=!end&&side<.30,e=i%2?1:-1,wave=1+.09*sin(u*7+lean*90)+.06*sin(u*17+v*5),x=end?e*.43*wave:u*.44,y=top?.42*wave+lean*u:.02+.40*v,z=end?.15*(2*v-1):top?.16*(2*v-1):e*.165*wave,n:P3=end?[e,.25,0]:top?[u*.2,1,.2*(2*v-1)]:[u*.2,.25,e],f_=(.62+.55*r())*(top?1.12:.70+.36*v)
+    l.twig(new_?'boxS':'boxT',x-n[0]*.05,y-n[1]*.05,z-n[2]*.05,[n[0]+(r()-.5)*1.1,n[1]+.3+(r()-.5)*.8,n[2]+(r()-.5)*1.1],(l.low?.66:new_?.32:.38)+.18*r(),r()*PI,{ao:min(1,.45+.45*v+(top?.4:0)),sway:.08,n,out:n,tint:new_?C(f_*1.5,f_*1.45,f_*.8):C(f_*1.02,f_*1.06,f_*.78)})}
+   if(role==='spill')for(let i=0;i<12;i++)l.face('petunias',(2*((i*.618)%1)-1)*.44,.47,(2*((i*.31)%1)-1)*.15,[r()-.5,1,r()-.3],.10,r()*6.3,{bloom:true,tint:first[i%2].clone(),ao:1,sway:.1})}
   else if(role==='ball')ball(g,0,.27,0,.28);else fillers.sedge(g)
  },
  // Hamburg: grey baskets of willow in rows, whatever is green and stands well in them: spindle, photinia, grasses, now and then a hydrangea.
