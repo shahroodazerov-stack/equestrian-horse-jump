@@ -13,7 +13,7 @@ import {londonSheet} from './london-sheet'
 import {palexpoSheet} from './palexpo-sheet'
 import {shaqabSheet} from './shaqab-sheet'
 import {stockholmSheet} from './stockholm-sheet'
-import {coast,heath,tour} from './real/jump-art'
+import {bay,coast,heath,tour} from './real/jump-art'
 import {polo} from './real/jump-art-polo'
 import {pinar} from './real/jump-art-vejer'
 import {lettering} from './real/lorry'
@@ -92,7 +92,7 @@ type Cell=[number,number,number,number,(c:Pen,r:()=>number,w:number,h:number)=>v
 const sheets:Record<number,Record<string,Cell>>={
  // Monaco: the boards that a tour brings along.
  6:tour({town:'MONACO',firm:'RIVAROLA',paint:'#18284a',second:'#1f4fa3',name:'GERVASI',accent:'#c9241c'}),
- 28:tour({town:'RAMATUELLE',firm:'PELISSERO',paint:'#1a2747',second:'#2b62b8',name:'FIGUIERES',accent:'#b8232f'}),
+ 28:bay({town:'RAMATUELLE',firm:'PELISSERO',paint:'#1a2747',second:'#2b62b8',name:'FIGUIERES',accent:'#b8232f'}),
  // Calgary: one picture for a whole fence, in two halves, as a sign painter does it: flat inks,
  // one light, a dark line where two of them meet. The sky stands on the upper edge.
  2:{west:[0,4,8,4,(c,r)=>prairie(c,r,0)],east:[0,0,8,4,(c,r)=>prairie(c,r,1)]},
