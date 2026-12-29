@@ -102,7 +102,7 @@ export function end(s:Stage,cloth:Cloth,far:boolean){
  const edges=far?[-34.2,-30.9,-25.4,-19.8,-14.2,-8.2,-2.3,3.7,9.7,15.5,21.3,27,32.6,36.3]:[-36.4,...every(-32.9,5.97,10)],x0=edges[0],x1=edges[edges.length-1],tier=far?{z:z-.35,y:2.5,rows:8,tread:.84,rise:.31}:{z:z-.35,y:2.4,rows:9,tread:.84,rise:.37}
  for(const [p,q] of far?[[-46.1,x1]]:[[x0,x1]])strip(t,cloth,'low',p,q,0,far?2.62:2.5,z,far?1:3,far?-46.1:x0,far?.79:1);for(const [p,q] of far?[[x0-.2,x1+.2]]:[[x0-.2,x1+.2]])b.quad(night(),[p,0,z-.3],[q,0,z-.3],[q,2.4,z-.3],[p,2.4,z-.3]);b.bar(alu(),[x0,tier.y+.14,z-.03],[x1,tier.y+.14,z-.03],.07,.05)
  const last=tier.rows-1
- t.rows({edges,aisle:1,gap:.5,tier,colour:far?mixed(edges):navy(9),full:(x,j)=>(far?.42:.36)+(hash(floor(x/5.8),far?1:2)-.5)*.34-.01*j,ends:true})
+ t.rows({edges,aisle:1,gap:far?.5:.55,hoops:far?1:0,tier,colour:far?mixed(edges):navy(9),full:(x,j)=>(far?.42:.36)+(hash(floor(x/5.8),far?1:2)-.5)*.34-.01*j,ends:true})
  const stairs=far?[9.7,21.3,27]:[],down=far?[-19.8]:[];for(let i=1;i<edges.length;i++)t.guard([edges[i-1]+(stairs.includes(edges[i-1])||down.includes(edges[i-1])?.5:0),tier.y,tier.z+.1],[edges[i]-(stairs.includes(edges[i])||down.includes(edges[i])?.5:0),tier.y,tier.z+.1],1)
  for(const x of stairs)t.stair([x-3.9,0,z+.6],[x-.4,tier.y,z+.6],.9);for(const x of down)t.stair([x+3.9,0,z+.6],[x+.4,tier.y,z+.6],.9)
  // Open at the ends, dark a few metres in.

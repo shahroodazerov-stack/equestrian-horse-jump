@@ -59,8 +59,8 @@ function eave(k:Yard,x0:number,x1:number,line:readonly (readonly [number,number]
  // Seams of the sheet, a gutter at the edge, the edge itself in two steps.
  if(!low)for(let x=x0+.45;x<x1;x+=.9)for(let i=1;i<line.length;i++){const [a,p]=line[i-1],[c,q]=line[i];if(a-c>14&&i>3)continue;b.quad(lid(),[x-.012,p,a],[x-.012,p+.05,a],[x-.012,q+.05,c],[x-.012,q,c]);b.quad(lid(),[x+.012,p+.05,a],[x+.012,p,a],[x+.012,q,c],[x+.012,q+.05,c])}
  b.quad(pale(),[x0,y0-t*.55,z0],[x1,y0-t*.55,z0],[x1,y0+.02,z0],[x0,y0+.02,z0],[1,0,0]);b.quad(frame(),[x0+.1,y0-t,z0-.14],[x1-.1,y0-t,z0-.14],[x1-.1,y0-t*.55,z0-.14],[x0+.1,y0-t*.55,z0-.14],[1,0,0]);b.quad(pale(),[x0,y0-t*.55,z0-.14],[x1,y0-t*.55,z0-.14],[x1,y0-t*.55,z0],[x0,y0-t*.55,z0],[1,0,0])
- b.hue=[under,under*.97,under*.94];b.quad(soffit(),[x1,y0-t,z0-.14],[x0,y0-t,z0-.14],[x0,foot+lift,glass],[x1,foot+lift,glass],[1,0,0]);if(lift)b.quad(soffit(),[-half,foot,glass+.02],[half,foot,glass+.02],[half,foot+lift,glass+.02],[-half,foot+lift,glass+.02],[1,0,0]);b.hue=undefined
- for(const x of ribs){const w=.13,A:P3=[x,y0-t+.02,z0-.3],B:P3=[x,foot+lift,glass],d=lift?lift+.03:.62;for(const s of [-1,1])b.tri(rib(),...(s>0?[[x+w/2,A[1],A[2]],[x+w/2,B[1]-d,B[2]],[x+w/2,B[1],B[2]]]:[[x-w/2,A[1],A[2]],[x-w/2,B[1],B[2]],[x-w/2,B[1]-d,B[2]]]) as [P3,P3,P3]);b.quad(rib(),[x-w/2,A[1]-.06,A[2]],[x-w/2,B[1]-d,B[2]],[x+w/2,B[1]-d,B[2]],[x+w/2,A[1]-.06,A[2]]);b.quad(rib(),[x-w/2,A[1]-.06,A[2]],[x+w/2,A[1]-.06,A[2]],[x+w/2,A[1]+.02,A[2]],[x-w/2,A[1]+.02,A[2]])}
+ b.hue=[under,under*.97,under*.94];b.quad(soffit(),[x1,y0-t,z0-.14],[x0,y0-t,z0-.14],[x0,foot+lift,glass],[x1,foot+lift,glass],[1,0,0]);if(lift)b.quad(lift>.3?rib():soffit(),[-half,foot,glass+.02],[half,foot,glass+.02],[half,foot+lift,glass+.02],[-half,foot+lift,glass+.02],[1,0,0]);b.hue=undefined
+ for(const x of ribs){const w=lift>.3?.2:.13,A:P3=[x,y0-t+.02,z0-.3],B:P3=[x,foot+lift,glass],d=lift?lift+.03:.62;for(const s of [-1,1])b.tri(rib(),...(s>0?[[x+w/2,A[1],A[2]],[x+w/2,B[1]-d,B[2]],[x+w/2,B[1],B[2]]]:[[x-w/2,A[1],A[2]],[x-w/2,B[1],B[2]],[x-w/2,B[1]-d,B[2]]]) as [P3,P3,P3]);b.quad(rib(),[x-w/2,A[1]-.06,A[2]],[x-w/2,B[1]-d,B[2]],[x+w/2,B[1]-d,B[2]],[x+w/2,A[1]-.06,A[2]]);b.quad(rib(),[x-w/2,A[1]-.06,A[2]],[x+w/2,A[1]-.06,A[2]],[x+w/2,A[1]+.02,A[2]],[x-w/2,A[1]+.02,A[2]])}
  // The gables: the wall follows the line of the roof, its edge stands over.
  for(const s of [-1,1]){const x=s>0?x1:x0;for(let i=1;i<line.length;i++){const [a,p]=line[i-1],[c,q]=line[i],Q:P3[]=[[x,p-t*.6,a],[x,q-t*.6,c],[x,q+.02,c],[x,p+.02,a]];s>0?b.quad(pale(),Q[0],Q[1],Q[2],Q[3],[0,0,1]):b.quad(pale(),Q[1],Q[0],Q[3],Q[2],[0,0,1]);b.quad(soffit(),[s>0?half:x,p-t*.6,a],[s>0?half:x,q-t*.6,c],[s>0?x:x0+x1-half,q-t*.6,c],[s>0?x:x0+x1-half,p-t*.6,a],[0,0,1])}}
 }
@@ -127,9 +127,9 @@ export function hall(s:Stage){
  balcony(k,l-2,r+2.2,9.2,9.95,0,1.75);glassRail(k,l-2,r+2.2,9.95,1.68)
  // The upper glass leans outwards, as the roof does.
  front(k,l,r,9.95,15.28,-.1,1.55,12.35,()=>false,k.open)
- eave(k,l-2.2,r+2.6,line,-.05,15.28,Array.from({length:25},(_,i)=>l+.7+i*3.08),r,.88,.12)
+ eave(k,l-2.2,r+2.6,line,-.05,15.28,Array.from({length:25},(_,i)=>l+.7+i*3.08),r,.98,.58)
  // The rail for the blinds that runs through the ribs and catches the low sun.
- b.slab(soffit(),mid,16.42,5.5,r-l+4,.11,.09,'tb')
+ b.slab(soffit(),mid,16.78,5.5,r-l+4,.11,.09,'tb')
  // Skylights between the seams, from the shoulder down.
  for(let i=0;i<12;i++){const x=l+5.6+i*6.1,p=line[4],q=line[8];b.quad(paint('glass',0x3b4b55),[x-.95,p[1]+.25,p[0]],[x+.95,p[1]+.25,p[0]],[x+.95,q[1]+.25,q[0]],[x-.95,q[1]+.25,q[0]],[0,0,1]);for(const e of [-1,1])b.quad(lid(),[x+e*.95,p[1]-.2,p[0]],[x+e*.95,p[1]+.25,p[0]],[x+e*.95,q[1]+.25,q[0]],[x+e*.95,q[1]-.2,q[0]])}
  for(const q of [-1,1]){const x=q>0?r:l;for(let i=1;i<line.length;i++){const [a,p]=line[i-1],[c,v]=line[i],A=min(a,0);if(c>=A)continue;const h0=p+(v-p)*(a-A)/(a-c),Q:P3[]=[[x,0,A],[x,0,c],[x,v-.2,c],[x,h0-.2,A]];q>0?b.quad(clad(),Q[0],Q[1],Q[2],Q[3]):b.quad(clad(),Q[1],Q[0],Q[3],Q[2])}
