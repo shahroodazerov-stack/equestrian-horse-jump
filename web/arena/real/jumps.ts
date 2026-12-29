@@ -247,7 +247,7 @@ export const shows:Partial<Record<number,Show>>={6:{looks:tourLooks},28:{looks:e
 export const lookOf=(d:Pick<Design,'site'|'make'>):Look|undefined=>{const s=shows[d.site];return s?.looks[((d.make%s.looks.length)+s.looks.length)%s.looks.length]}
 // Some of these wings are towers and arches that rise above the cups close beside them. There the flag stands on a longer staff,
 // this many metres higher, so that it has the sky behind it and not the roof of a lighthouse through it.
-const staff:Partial<Record<number,Record<number,number>>>={18:{2:.27,7:.18},29:{0:.09,2:.08},30:{1:.09,2:.45,5:.09,8:.31,9:.26,10:.10,11:.18},31:{3:.85,7:.08}}
+const staff:Partial<Record<number,Record<number,number>>>={6:{1:.04},28:{2:.04},18:{2:.27,7:.18},29:{0:.09,2:.08},30:{1:.09,2:.45,5:.09,8:.31,9:.26,10:.10,11:.18},31:{3:.85,7:.08}}
 export const flagUp=(d:Pick<Design,'site'|'make'>)=>{const n=shows[d.site]?.looks.length;return n?staff[d.site]?.[((d.make%n)+n)%n]??0:0}
 // In Monaco every upright wears the paint of its own fence, and only the floats lie between posts of bare oak. `upright` counts
 // pairs in threes: bare wood, the second paint, the first.

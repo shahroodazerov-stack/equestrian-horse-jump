@@ -91,7 +91,7 @@ function made(low:boolean){
    varying vec3 vInk;varying float vOpen,vUp;
    ${low?'varying vec3 at_;varying float mass_;':'varying vec3 at_,out_,lay_;flat varying int kind_;'}\n`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    vInk=ink.rgb*ink.rgb;vOpen=lay.w*(1.-dim);vUp=normal.y;
-   ${low?`at_=position;{int k=int(ink.w*255.+.5);mass_=(${masses('k')})&&abs(normal.y)<.3?1.:0.;}`:`{
+   ${low?`at_=position;{int k=int(ink.w*255.+.5);mass_=abs(normal.y)>.3?0.:k==${names.indexOf('ashlar')}?2.:${masses('k')}?1.:0.;}`:`{
     vec3 size_=vec3(1.);
     #ifdef USE_INSTANCING
     size_=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
@@ -110,7 +110,12 @@ function made(low:boolean){
    mat3 frame_(vec3 P,vec3 N,vec2 a,vec2 b){vec3 q0=dFdx(P),q1=dFdy(P),u=cross(q1,N),v=cross(N,q0),t=u*a.x+v*b.x,w=u*a.y+v*b.y;float d=max(dot(t,t),dot(w,w)),k=d==0.?0.:inversesqrt(d);return mat3(t*k,w*k,N);}\n`)
    +s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    diffuseColor.rgb*=vInk;
-   ${low?`if(mass_>.5&&body_>0.){vec2 q=vec2(at_.x+at_.z*.83,at_.y);diffuseColor.rgb*=1.+body_*(.27*(va_(q*vec2(.62,.4))-.5)+.20*(va_(q*vec2(1.9,.8)+7.)-.5));}`:`{
+   ${low?`if(mass_>.5&&body_>0.){vec2 q=vec2(at_.x+at_.z*.83,at_.y);diffuseColor.rgb*=1.+body_*(.27*(va_(q*vec2(.62,.4))-.5)+.20*(va_(q*vec2(1.9,.8)+7.)-.5));}
+   // Cut stone keeps its courses in the plain look too, with the bleached, the ochre and the sooty patches of the full one.
+   if(mass_>1.5){vec2 q=vec2(at_.x+at_.z*.83,at_.y*2.8);float w=max(fwidth(q.y),1e-4),row=floor(q.y),x=q.x*.82+.5*mod(row,2.)+.22*ha_(vec2(row,5.)),near_=1.-smoothstep(.45,1.1,w),big=va_(q*vec2(.4,.2)),mid=va_(q*vec2(1.3,.4)+9.);
+    diffuseColor.rgb*=(1.+near_*.16*(ha_(vec2(floor(x),row))-.5))*(1.-near_*.5*(1.-smoothstep(.05,.09+w,fract(q.y)))/(1.+w*2.));
+    diffuseColor.rgb*=mix(vec3(1.),vec3(1.14,1.13,1.12),smoothstep(.42,.78,big*.6+mid*.4))*mix(vec3(1.),vec3(1.03,.93,.79),smoothstep(.55,.9,mid)*.6);
+    diffuseColor.rgb*=1.-.28*smoothstep(.56,.86,va_(vec2(q.x*2.7,q.y*.07)+3.)*.62+mid*.38);}`:`{
     vec3 n=normalize(out_),a=dot(lay_,lay_)>.1?normalize(lay_):vec3(1.,0.,0.),b1=normalize(cross(a,abs(a.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))),b2=cross(a,b1),U,V;
     float up=n.y,flat_=smoothstep(.55,.8,abs(up));
     if(${rows.map((r,i)=>r.lie==='upright'?'kind_=='+i:'').filter(Boolean).join('||')}){
@@ -183,7 +188,7 @@ function made(low:boolean){
      float bald=smoothstep(.52,.80,va_(vec2(way*.34+2.,at_.y*.21))*.55+va_(vec2(way*1.7,at_.y*.9)+4.)*.30+va_(vec2(way*6.,at_.y*3.1))*.15),soot=smoothstep(.55,.85,va_(vec2(way*1.9+8.,at_.y*.16))*.7+va_(vec2(way*7.,at_.y*1.3))*.3);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.42,.46,.12)))*vec3(1.42,1.22,.92),bald*.55*old_);diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.70,.58),soot*.6*old_);
      float bed_=1.-smoothstep(.05,.09+dw_.y,in_.y),head_=1.-smoothstep(.016,.03+dw_.x,in_.x),lip_=(1.-smoothstep(.02,.05+dw_.y,abs(in_.y-.13)));
-     diffuseColor.rgb*=(1.+seen_*.16*(one-.5))*(1.-seen_*.36*max(bed_,.8*head_)/(1.+dw_.y*3.))*(1.+seen_*.10*lip_);slope_.y+=seen_*.35*bed_;
+     diffuseColor.rgb*=(1.+seen_*.16*(one-.5))*(1.-seen_*.60*max(bed_,.8*head_)/(1.+dw_.y*2.))*(1.+seen_*.10*lip_);slope_.y+=seen_*.35*bed_;
     }
     if(kind_==${names.indexOf('ashlar')}&&flat_<.5){
      // The sun has bleached what it reaches, iron in the stone runs out ochre, and under every ledge soot and lichen come down in tongues.
@@ -227,7 +232,7 @@ function made(low:boolean){
      diffuseColor.rgb*=(1.-.40*near_*tail)*(1.+.10*near_*head)*(1.-.20*near_*side);
      slope_+=near_*(vec2(one,ha_(id+19.))-.5)*vec2(.13,.17);rough_=mix(.62,.50+.22*two,near_);
      // Grey lichen in rounds, and soot that rain has drawn down in lines.
-     float li=va_(p*vec2(.9,.5)+3.)*.6+va_(p*vec2(2.6,1.5))*.4;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.27,.24),smoothstep(.70,.80,li)*.45*old_);
+     float li=va_(p*vec2(.9,.5)+3.)*.6+va_(p*vec2(2.6,1.5))*.4;diffuseColor.rgb=mix(diffuseColor.rgb,min(vec3(.26,.27,.24),diffuseColor.rgb*2.2+.012),smoothstep(.70,.80,li)*.45*old_);
      diffuseColor.rgb*=1.-.24*smoothstep(.52,.9,va_(vec2(p.x*.31,p.y*.02)))*old_;
     }
     // Roofs: each tile its own tone, moss and lichen where the sun does not dry them.

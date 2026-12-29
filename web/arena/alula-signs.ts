@@ -43,6 +43,8 @@ const faces:Record<string,[number,number,Draw]>={
  lounge:[180,128,(c,w,h)=>{c.fillStyle='#16171a';c.fillRect(0,0,w,h);type(c,'MEMBERS',w/2,h*.36,h*.24,'#ece7da',.1);type(c,'TERRACE',w/2,h*.66,h*.24,'#ece7da',.1)}],
  staff:[96,64,(c,w,h)=>{c.fillStyle='#eceae3';c.fillRect(0,0,w,h);c.fillStyle='#20242a';c.fillRect(0,0,w,h*.34);type(c,'RIDERS ONLY',w/2,h*.18,h*.24,'#eceae3',.03);for(let i=0;i<3;i++){c.fillStyle='#5b5e60';c.fillRect(9,h*(.46+.15*i),w-18-(i*19)%25,3)}}],
  wave:[1000,300,(c,w,h)=>{c.fillStyle='#e6dfd0';c.fillRect(0,0,w,h);c.fillStyle='#191a1c';c.beginPath();c.moveTo(w*.30,h);c.bezierCurveTo(w*.33,h*.35,w*.44,h*.12,w*.60,h*.10);c.bezierCurveTo(w*.72,h*.10,w*.80,h*.42,w*.83,h);c.fill();c.strokeStyle='#e6dfd0';c.lineWidth=5;for(let i=0;i<5;i++){c.beginPath();c.moveTo(w*(.42+.055*i),h);c.bezierCurveTo(w*(.43+.05*i),h*(.62-.05*i),w*(.50+.035*i),h*.30,w*(.60+.012*i),h*.24);c.stroke()}c.strokeStyle='#191a1c';c.lineWidth=4;for(let i=0;i<4;i++){c.beginPath();c.moveTo(w*(.02+.045*i),h);c.bezierCurveTo(w*(.06+.045*i),h*.5,w*(.14+.04*i),h*.32,w*(.27+.02*i),h*(.2-.04*i));c.stroke()}}]}
+// The same picture for the cloth of a flag, which is painted on 60 by 40.
+export const pictureOf=(k:string)=>(c:CanvasRenderingContext2D)=>{const [w,h,draw]=faces[k];c.save();c.scale(60/w,40/h);draw(c,w,h);c.restore()}
 export class Signs{
  readonly print=new Print(2048,1792)
  face(k:string){const [w,h,draw]=faces[k];return this.print.face(k,w,h,draw)}

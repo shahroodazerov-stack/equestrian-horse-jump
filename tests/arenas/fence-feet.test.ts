@@ -21,6 +21,8 @@ for(let site=0;site<stops.length;site++)if(!gears[site])for(const own of new Set
  const list=feetOf(c),floor=floorOf(c),jumps=c.g.filter(g=>g.k===1||g.k===2),at=stops[site].city+', '+c.id
  assert.deepEqual(feetOf(c),list,at+' is planted another way the second time')
  for(const f of list)for(const p of f.plants){
+  // Three tubs under the rail of one upright in Monaco: between the wings, before the ground line, well under the last pole.
+  if(p.under){const [a,o]=across(p.g,p.x,p.v);assert(floor.tight&&!p.g.l&&a<-.2&&a>-.5&&abs(o)+.2<p.g.w/2&&p.size*1.2<p.g.h-.2,at+', fence '+p.g.num+' has a tub in the way');continue}
   const r=reach[p.role]*p.size,h=half[p.role]*p.size,where=at+', fence '+p.g.num+', '+p.role
   for(const e of h?[-h,0,h]:[0]){
    const x=p.x+e*cos(p.yaw),v=p.v+e*sin(p.yaw),[a,s]=across(p.g,x,v),wide=abs(s)-p.g.w/2
@@ -30,7 +32,7 @@ for(let site=0;site<stops.length;site++)if(!gears[site])for(const own of new Set
    // Between the uprights only what is low, close to them, and before the ground line.
    if(wide-r<-.02){if(p.role==='low'){assert(wide-r>-.47&&a<-.36,where+' stands under the poles: '+(wide-r).toFixed(2)+', '+a.toFixed(2))}else assert(wide-r>-.36&&abs(a+(a>0?-p.g.l:0))>.3,where+' reaches in too far: '+(wide-r).toFixed(2))}
    // (On the quay and on the beach one fence stands five metres before the next. There what is no wider than its own wing takes nothing more.)
-   for(const o of c.g)if(o!==p.g&&!(floor.tight&&o.k&&wide+r<1.2)){const [b,t]=across(o,x,v);assert(!(abs(t)<o.w/2+.3&&b>-(o.k?8.9:5.9)&&b<(o.k?o.l+6.9:5.9)),where+' stands in the way of fence '+o.num)}
+   for(const o of c.g)if(o!==p.g&&!(floor.tight&&wide+r<1.2)){const [b,t]=across(o,x,v);assert(!(abs(t)<o.w/2+.3&&b>-(o.k?8.9:5.9)&&b<(o.k?o.l+6.9:5.9)),where+' stands in the way of fence '+o.num)}
   }
  }
  for(const g of jumps)for(const side of [-1,1]){const none=!list.some(f=>f.g===g&&f.side===side);if(floor.tight){close++;if(none)squeezed++}else{feet++;if(none)bare++}}

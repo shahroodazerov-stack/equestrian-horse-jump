@@ -258,7 +258,7 @@ ${crowdLight}
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
   #if NUM_DIR_LIGHTS>0
   // The brim of a hat and the peak of a cap keep the sun off a face. Where the way to the sun goes through the brim, as it lies round this head, there is shade.
-  {float hat_=SLOT(63).w,big_=abs(hat_);vec3 r_=rest_-SLOT(63).xyz;if(big_>.1&&dot(r_,r_)<.16&&r_.y<.078*big_){
+  {float hat_=SLOT(67).w,big_=abs(hat_);vec3 r_=rest_-SLOT(63).xyz;if(big_>.1&&dot(r_,r_)<.16&&r_.y<.078*big_){
    vec4 pl=SLOT(52),q=SLOT(10);q.xyz=-q.xyz;float s=sin(pl.w),c=cos(pl.w);vec3 w_=(vec4(directionalLights[0].direction,0.)*viewMatrix).xyz,l_=vec3(w_.x*s+w_.z*c,w_.y,(-w_.x*c+w_.z*s)*sign(SLOT(53).w));l_+=2.*cross(q.xyz,cross(q.xyz,l_)+q.w*l_);
    if(l_.y>.05){float t_=(.078*big_-r_.y)/l_.y;vec2 h_=(r_.xz+l_.xz*t_)/big_-vec2(-.008,0.);float soft_=.03+.25*t_,e_=hat_>0.?length(h_/vec2(.183,.168)):min(length(h_/vec2(.113,.096)),h_.x>0.?max(abs(h_.y)/.092,h_.x/(.193-.055*pow(abs(h_.y)/.092,2.))):9.);
     float in_=1.-.90*(1.-smoothstep(1.-soft_,1.+soft_,e_))*smoothstep(.40,.26,t_);reflectedLight.directDiffuse*=in_;reflectedLight.directSpecular*=in_;}}}

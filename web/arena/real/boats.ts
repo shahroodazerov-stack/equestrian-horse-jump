@@ -3,12 +3,13 @@
 import * as T from 'three'
 import {Body,type P3} from '../body'
 import {lot} from '../lived'
+import {air,breeze} from '../planters-leaves'
 import {paint,settle,structure} from '../surfaces'
 import {group} from '../../mesh'
 import type {Stage} from './stage'
 import {aside} from './yard'
 
-const {sin,cos,PI,hypot,max,min,abs}=Math
+const {sin,cos,PI,hypot,max,min,abs,round}=Math
 // x, z, where the bow points (0 is +z), kind, size, colour of the hull.
 export type Berth={x:number,z:number,yaw:number,kind:number,size?:number,hull?:number}
 const gel=0xf3f3ef,navy=0x1c2a3f
@@ -42,6 +43,57 @@ const rail=(b:Body,s:readonly Station[],from:number,h:number,low:boolean)=>{cons
 function cover(b:Body,z0:number,z1:number,w:number,y:number,rise:number,c:number){const m=paint('canvas',c),n=4,h=(t:number)=>rise*(.35+.65*sin(PI*min(1,t*1.15)));for(let i=0;i<n;i++){const a=i/n,e=(i+1)/n,A=z0+(z1-z0)*a,C=z0+(z1-z0)*e,u=(t:number)=>w*(1-.35*t*t);for(const s of [-1,1]){const p:P3[]=[[s*u(a),y,A],[0,y+h(a),A],[0,y+h(e),C],[s*u(e),y,C]];s>0?b.quad(m,p[0],p[1],p[2],p[3]):b.quad(m,p[3],p[2],p[1],p[0])}}
  b.tri(m,[-w,y,z0],[0,y+h(0),z0],[w,y,z0])}
 const form=(L:number,B:number,F:number):Station[]=>[[-.5,.86,.82,.74,.06,-.22],[-.28,.98,.84,.84,.05,-.30],[-.02,1,.88,.84,.06,-.34],[.20,.92,.95,.70,.10,-.32],[.36,.68,1.04,.42,.20,-.24],[.46,.32,1.12,.13,.36,-.06],[.505,.03,1.17,.01,.62,.45]].map(([z,w,y,cw,cy,k])=>[z*L,w*B/2,y*F,cw*B/2,cy*F,k*F] as const)
+// The plan of a deck: straight sides, and a front that closes in a curve. Points from the port quarter round the bow to the starboard one.
+type Plan=readonly [number,number,number,number] // z of its back, z of its front, half width, length of the curve
+const plan=([z0,z1,w,n]:Plan,sides:number,turn:number):[number,number][]=>{
+ const out:[number,number][]=[];for(let i=0;i<sides;i++)out.push([-w,z0+(z1-n-z0)*i/sides]);for(let i=0;i<=turn;i++){const a=PI*i/turn;out.push([-w*cos(a),z1-n+n*sin(a)**.8])}for(let i=sides-1;i>=0;i--)out.push([w,z0+(z1-n-z0)*i/sides]);return out}
+// One storey: a wall that leans in to its head, and in every bay of it a pane of its own between white posts.
+function storey(b:Body,y0:number,y1:number,foot:Plan,head:Plan,bays:number,pane:readonly [number,number],low:boolean,slit=.09,glass=0x10161c){
+ const M=paint('steel',gel),G=paint('glass',glass),A=plan(foot,bays,low?4:8),C=plan(head,bays,low?4:8),p=(i:number,u:number,t:number,o=0):P3=>{const q=(k:0|1)=>{const a=A[i][k]+(A[i+1][k]-A[i][k])*u,c=C[i][k]+(C[i+1][k]-C[i][k])*u;return a+(c-a)*t},x=q(0),z=q(1),n=hypot(A[i+1][1]-A[i][1],A[i+1][0]-A[i][0])||1;return [x-o*(A[i+1][1]-A[i][1])/n,y0+(y1-y0)*t,z+o*(A[i+1][0]-A[i][0])/n]}
+ for(let i=0;i<A.length-1;i++){const [v0,v1]=pane,a=slit,c=1-slit,q=(m:ReturnType<typeof paint>,u0:number,u1:number,t0:number,t1:number,o=0)=>b.quad(m,p(i,u0,t0,o),p(i,u1,t0,o),p(i,u1,t1,o),p(i,u0,t1,o))
+  q(M,0,1,0,v0);q(M,0,1,v1,1);if(low){q(G,0,1,v0,v1);continue}q(M,0,a,v0,v1);q(M,c,1,v0,v1);q(G,a,c,v0,v1,-.05)
+  b.quad(M,p(i,a,v0),p(i,c,v0),p(i,c,v0,-.05),p(i,a,v0,-.05))}
+ const n=A.length-1;b.quad(M,[A[n][0],y0,A[n][1]],[A[0][0],y0,A[0][1]],[C[0][0],y1,C[0][1]],[C[n][0],y1,C[n][1]])
+ if(!low)b.quad(G,[A[n][0]*.62,y0+.05,A[n][1]-.02],[A[0][0]*.62,y0+.05,A[0][1]-.02],[C[0][0]*.62,y0+(y1-y0)*.86,C[0][1]-.02],[C[n][0]*.62,y0+(y1-y0)*.86,C[n][1]-.02])
+}
+// A deck that stands out over the one below, laid with teak, white at its edge.
+function shelf(b:Body,y:number,h:number,q:Plan,low:boolean,top:ReturnType<typeof paint>=paint('timber',0xb79a6e)){
+ const M=paint('steel',gel),U=paint('steel',0xd9d8d2),A=plan(q,2,low?5:12),n=A.length,m=(q[0]+q[1])/2
+ for(let i=0;i<n;i++){const a=A[i],c=A[(i+1)%n];b.quad(M,[a[0],y,a[1]],[c[0],y,c[1]],[c[0],y+h,c[1]],[a[0],y+h,a[1]]);b.tri(top,[0,y+h,m],[a[0],y+h,a[1]],[c[0],y+h,c[1]]);b.tri(U,[0,y,m],[c[0],y,c[1]],[a[0],y,a[1]])}
+}
+// A rail of thin steel round the after end of a deck, a sheet of glass in it where one looks at it from the quay.
+function guard(b:Body,y:number,z0:number,z1:number,w:number,low:boolean){
+ if(low)return;const Z=paint('zinc',0xd5dadb);for(const e of [-1,1]){b.pipe(Z,[[e*w,y+.98,z1],[e*w,y+.98,z0],[0,y+.98,z0]],.026,4);b.pipe(Z,[[e*w,y+.5,z1],[e*w,y+.5,z0],[0,y+.5,z0]],.011,3);for(let z=z0;z<=z1;z+=1.45)b.pipe(Z,[[e*w,y,z],[e*w,y+.98,z]],.017,3);for(let x=.9;x<w;x+=1.1)b.pipe(Z,[[e*x,y,z0],[e*x,y+.98,z0]],.017,3)}
+}
+// The yachts of three and four storeys that lie at anchor off every one of these towns: a long bow with nothing on it, cabins of panes one
+// above the other, each deck shorter than the one below and open to the stern, and on the roof an arch with its white domes.
+function great(b:Body,low:boolean,c:number,L:number,B:number,F:number,floors:number){
+ const s=form(L,B,F),m=paint('steel',gel),dark=paint('glass',0x121920),w=B/2,U=paint('canvas',0xe9e3d4),k=L/36;hull(b,s,c,undefined,0xc2a77c,low)
+ // Portholes in the topsides, in twos and threes, and the boot stripe over the water.
+ if(!low)for(const e of [-1,1])for(const z of [-.36,-.31,-.17,-.13,-.02,.03,.08,.20,.25])b.slab(dark,e*(w*(z<.1?.965:.90)+.0),F*.44,z*L,.10,.42*k,(z>-.2&&z<.1?1.5:.8)*k,'')
+ let y=F*.90;const h=2.42*k**.5
+ for(let i=0;i<floors;i++){
+  const back=(-.31+.075*i)*L,front=(.27-.105*i)*L,half=w*(.86-.10*i),bow=half*(1.25+.2*i)
+  // The upper parts of the sides run aft past the cabin as wings and hold the deck above.
+  storey(b,y,y+h,[back,front,half,bow],[back,front-.55-.35*i,half-.12,bow],low?5:round(((front-bow-back)/1.9)/k),i?[.30,.88]:[.36,.84],low)
+  const over=back-(.105-.012*i)*L;shelf(b,y+h,.26,[over,front-.1-.2*i,half+.34,bow+.1],low)
+  for(const e of [-1,1]){b.bar(m,[e*(half+.10),y,back-.2],[e*(half+.18),y+h,back-1.9*k],.16,1.5*k);if(!low)b.pipe(m,[[e*(half-.1),y,over+.5],[e*(half-.1),y+h,over+.4]],.055,5)}
+  guard(b,y+h+.26,over+.12,back+.075*L,half+.22,low)
+  // What stands on an open deck in the shade of the next one: a table, chairs, a long seat across the stern.
+  b.slab(U,0,y+h+.26,over+.9,half*1.35,.46,.8,'b');if(!low){b.slab(paint('timber',0x8d6a43),0,y+h+.26+.62,over+3.1*k,1.5,.07,.95,'');b.slab(m,0,y+h+.26,over+3.1*k,.3,.62,.3,'b');for(let j=0;j<6;j++)b.slab(U,-1.05+(j%3)*1.05,y+h+.26,over+3.1*k+(j<3?-.95:.95),.46,.78,.46,'b')}
+  y+=h+.26
+ }
+ // The roof: a low screen, a bench to steer from, the arch, a hard top on it, two domes, a radar bar that never stops, and the mast.
+ const z0=(-.31+.075*floors)*L,a=z0+1.5*k,W=w*.52;storey(b,y,y+.85*k,[a+2.8*k,a+6.4*k,W,W*1.1],[a+2.8*k,a+5.6*k,W-.1,W*1.1],2,[.30,1],low,.05,0x26343c)
+ for(const e of [-1,1]){b.bar(m,[e*W*1.15,y,a-1.1*k],[e*W*.95,y+2.25*k,a+.5*k],.22,1.25*k);if(!low)b.bar(m,[e*W*.95,y+.8*k,a+4.6*k],[e*W*.92,y+2.25*k,a+3.6*k],.09,.12)}
+ shelf(b,y+2.22*k,.20,[a-.9*k,a+4.6*k,W*1.12,W*.9],low,m);const t=y+2.42*k
+ b.bar(m,[0,t,a+.6*k],[0,t+1.9*k,a-.1*k],.32,.75);b.pipe(m,[[0,t+1.8*k,a],[0,t+4.4*k,a-.35*k]],.05,4,.02);b.slab(m,0,t+1.15*k,a+.35*k,2.3*k,.09,.34,'');b.slab(m,0,t+1.62*k,a+.75*k,1.7*k,.13,.16,'')
+ for(const e of [-1,1]){const r=.52*k,q=t+1.24*k;b.turn(m,e*1.02*k,a+.35*k,[[r*.55,q],[r*.96,q+r*.45],[r,q+r*.9],[r*.86,q+r*1.45],[r*.5,q+r*1.85],[0,q+r*1.98]],low?7:12);if(!low){b.pipe(m,[[e*.7*k,t+1.2*k,a],[e*.8*k,t+4.8*k,a-.5*k]],.014,3);b.pipe(m,[[e*W,t,a+3.8*k],[e*W*1.04,t+3.1*k,a+3.5*k]],.012,3)}}
+ // Steps of teak down to the water, the anchor, the flag at the stern, and the tender on its chocks before the wheelhouse.
+ b.slab(paint('timber',0xb48d5c),0,F*.22,-.5*L-.9*k,B*.78,.12,2.0*k,'');for(const e of [-1,1])for(let i=0;i<(low?1:4);i++)b.slab(paint('timber',0xb48d5c),e*B*.30,F*(.36+.14*i),-.5*L-.30*k+.22*i,1.1,.06,.34,'')
+ if(!low){b.pipe(m,[[0,F*.9,-.5*L+.4],[0,F*.9+2.0*k,-.5*L-.35]],.022,4);b.leaf(paint('canvas',0x9d2a2c),[0,F*.9+1.95*k,-.5*L-.34],[.03,F*.9+1.86*k,-.5*L-1.15],[.12,F*.9+1.22*k,-.5*L-1.0],[0,F*.9+1.28*k,-.5*L-.18]);b.slab(paint('fibre',0x59626a),0,F*1.02,.345*L,1.35*k,.55*k,3.4*k,'b');b.slab(U,0,F*1.0+.02,.27*L,w*.9,.36,1.7*k,'b')}
+ rail(b,s,.12*L,.92,low)
+}
 export const kinds:readonly ((b:Body,low:boolean,hull_:number)=>void)[]=[
  // An open boat of six and a half metres under its cover, with an outboard.
  (b,low,c)=>{const s=form(6.6,2.45,.92);hull(b,s,c,undefined,0xe9e7de,low);cover(b,-3.0,1.5,1.05,.80,.62,0x2c3d5a);b.slab(paint('steel',0x1f2326),0,.95,-3.55,.42,.7,.5,'');b.slab(paint('steel',0x2b2f33),0,.3,-3.5,.2,.8,.25,'');rail(b,s,1.2,.34,low)},
@@ -54,9 +106,7 @@ export const kinds:readonly ((b:Body,low:boolean,hull_:number)=>void)[]=[
  // A low sports boat of eleven metres with a hard top.
  (b,low,c)=>{const s=form(11.4,3.4,1.35);hull(b,s,c,undefined,0xb48d5c,low);house(b,1.20,1.62,[-1.0,4.0,1.35],[-1.0,3.0,1.15],undefined,gel);house(b,1.60,2.55,[-1.6,1.6,1.25],[-1.9,.2,1.0],[.06,.90],gel,0x10161c);b.slab(paint('canvas',0xd9d2c2),0,1.35,-3.8,2.5,.36,1.7,'b');b.slab(paint('steel',gel),0,1.35,-5.1,2.8,.4,.6,'b');rail(b,s,1.6,.42,low)},
  // A yacht of thirty-six metres.
- (b,low,c)=>{const s=form(36,7.6,3.7);hull(b,s,c,undefined,0xc9b48d,low);const m=paint('steel',gel);house(b,3.25,5.75,[-11.5,10.5,3.35],[-11.5,8.2,3.1],[.34,.80],gel);house(b,5.70,6.0,[-15.0,8.6,3.5],[-15.0,8.4,3.5],undefined,gel);house(b,5.98,8.25,[-8.5,6.0,2.9],[-8.5,3.4,2.6],[.30,.84],gel);house(b,8.2,8.48,[-12.0,4.6,3.0],[-12.0,4.4,3.0],undefined,gel);house(b,8.46,9.15,[-4.0,1.8,2.3],[-4.0,.9,2.1],[.25,.9],gel,0x2a3640)
-  for(const e of [-1,1]){b.bar(m,[e*2.5,8.45,-5.5],[e*1.8,11.0,-4.4],.3,1.1);if(!low)for(const [z,y] of [[-14.5,3.3],[-11.8,6.0]])b.pipe(m,[[e*3.2,y,z],[e*3.2,y+2.5,z]],.07,5)}b.slab(m,0,11.05,-4.2,4.0,.25,1.7,'');b.pipe(m,[[0,11.1,-4.4],[0,14.0,-4.8]],.07,5);for(const e of [-1,1])b.turn(m,e*1.2,-4.2,[[.5,11.2],[.56,11.6],[.3,12.05],[0,12.1]],low?6:10)
-  b.slab(paint('timber',0xb48d5c),0,.9,-18.8,6.0,.12,2.0,'');if(!low){for(const [y,z0,z1,w] of [[6.0,-15,-8.6,3.4],[8.48,-12,-4.2,2.9]])for(const e of [-1,1]){b.pipe(paint('zinc',0xd5dadb),[[e*w,y+.95,z0],[e*w,y+.95,z1]],.025,4);for(let z=z0;z<=z1;z+=1.6)b.pipe(paint('zinc',0xd5dadb),[[e*w,y,z],[e*w,y+.95,z]],.018,3)}for(let i=0;i<4;i++)b.slab(paint('canvas',0xefe9da),-1.6+(i%2)*3.2,3.75,-13.2+i*.6,1.3,.45,.8,'b')}rail(b,s,2,1.0,low)},
+ (b,low,c)=>great(b,low,c,36,7.6,3.7,2),
  // A sailing boat with its sail under a cover on the boom.
  (b,low,c)=>{const s=form(11.8,3.5,1.25);hull(b,s,c,undefined,0xc9b28c,low);house(b,1.10,1.62,[-1.8,3.2,1.15],[-1.8,2.7,.92],[.30,.72],gel);const m=paint('zinc',0xc9cfd1);b.pipe(m,[[0,1.4,1.0],[0,16.6,.8]],.085,low?4:6,.06);b.pipe(m,[[0,2.5,.9],[0,2.45,-3.9]],.07,4);b.pipe(paint('canvas',navy),[[0,2.85,.75],[0,2.72,-1.6],[0,2.62,-3.7]],.19,5,.10);for(const y of [6.4,11.4])b.bar(m,[-.75,y,.9],[.75,y,.9],.05,.03);const w=paint('steel',0x8b9294);b.pipe(w,[[0,16.4,.8],[0,1.5,5.8]],.012,3);b.pipe(w,[[0,16.4,.8],[0,1.3,-5.7]],.012,3);for(const e of [-1,1]){b.pipe(w,[[0,16.3,.8],[e*.75,11.4,.9],[e*.78,6.4,.9],[e*1.6,1.3,.8]],.012,3)}cover(b,-4.6,-1.7,1.1,1.25,1.0,navy);rail(b,s,1.4,.6,low)},
  // A motor yacht of twenty-five metres, older, with one open deck on top.
@@ -65,17 +115,33 @@ export const kinds:readonly ((b:Body,low:boolean,hull_:number)=>void)[]=[
   b.slab(paint('canvas',0xe9e2d0),0,5.1,-8.4,3.2,.45,1.5,'b');cover(b,-8.0,-5.4,1.0,4.8,1.0,0x3a4c69);rail(b,s,2.4,.7,low);if(!low)for(const e of [-1,1])b.pipe(paint('zinc',0xd5dadb),[[e*2.65,5.7,-10.2],[e*2.65,5.7,-1.6]],.022,4)},
  // A large sailing yacht, the masts of which stand over all the rest.
  (b,low,c)=>{const s=form(27,6.2,2.05);hull(b,s,c,undefined,0xb9966a,low);house(b,1.85,2.75,[-6.5,4.8,2.0],[-6.5,3.8,1.7],[.35,.80],gel);const m=paint('zinc',0xd9dcdc),K=paint('canvas',0xe6e0d0);b.pipe(m,[[0,2.0,3.4],[0,33.5,2.8]],.17,low?4:7,.09);b.pipe(m,[[0,3.6,3.1],[0,3.4,-6.4]],.13,5);b.pipe(K,[[0,4.15,2.8],[0,3.95,-2.4],[0,3.8,-6.2]],.34,6,.16);b.pipe(K,[[0,2.4,12.4],[0,31.0,3.3]],.11,4)
-  for(const y of [10.5,18,25.5])b.bar(m,[-1.5,y,3.1],[1.5,y,3.1],.07,.04);if(!low)for(const e of [-1,1]){b.pipe(m,[[e*2.9,2.0,2.4],[e*1.5,18,3.1],[0,33,2.8]],.018,3);b.pipe(m,[[e*2.6,2.0,-11],[0,33.3,2.8]],.016,3)}rail(b,s,-9,.75,low)}
+  for(const y of [10.5,18,25.5])b.bar(m,[-1.5,y,3.1],[1.5,y,3.1],.07,.04);if(!low)for(const e of [-1,1]){b.pipe(m,[[e*2.9,2.0,2.4],[e*1.5,18,3.1],[0,33,2.8]],.018,3);b.pipe(m,[[e*2.6,2.0,-11],[0,33.3,2.8]],.016,3)}rail(b,s,-9,.75,low)},
+ // Fifty metres, a storey more.
+ (b,low,c)=>great(b,low,c,50,9.4,4.7,3)
 ]
+// Moored, and still never at rest: a small boat rolls a hand's breadth at its rail in the wash of the others, each in its own time, and its mast draws
+// that large against the houses behind. The great ones hardly breathe.
+const hulls=new Map<string,T.MeshStandardMaterial>()
+function afloat(low:boolean,great:boolean){
+ const key=+low+(great?'g':'s');let m=hulls.get(key);if(m)return m
+ const dry=structure(low);m=dry.clone();m.userData.kept=true;hulls.set(key,m)
+ m.onBeforeCompile=(s,r)=>{dry.onBeforeCompile(s,r);s.uniforms.air=air;s.vertexShader='uniform vec4 air;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  {float own=dot(instanceMatrix[3].xz,vec2(1.37,2.11)),t=air.x*${great?'.42':'1.15'};
+   float roll=${great?'.0035':'.017'}*(sin(t+own)+.45*sin(t*1.63+own*2.3)),dip=${great?'.0012':'.006'}*sin(t*.81+own*1.7);
+   transformed+=vec3(-roll*transformed.y,roll*transformed.x+dip*transformed.z+${great?'.02':'.045'}*sin(t*.67+own*3.1),-dip*transformed.y);}
+  #endif`)}
+ m.customProgramCacheKey=()=>dry.customProgramCacheKey()+'afloat'+(great?'g':'s');return m
+}
 export function boats(s:Stage,list:readonly Berth[],level:number,o:{far?:number}={}){
  const out:T.InstancedMesh[]=[],far=o.far??95,at=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),p=new T.Vector3(),z=new T.Vector3()
  const heaps=new Map<string,Berth[]>();for(const b of list){const key=b.kind+'|'+(b.hull??gel)+'|'+(hypot(b.x,b.z)>far?1:0);heaps.set(key,[...heaps.get(key)??[],b])}
  for(const [key,mine] of heaps){
   const [kind,c,away]=key.split('|').map(Number),b=new Body(),g=group(s.root);kinds[kind](b,s.low||!!away,c);b.into(g);settle(g)
   for(const m of [...g.children])if(m instanceof T.Mesh){
-   const e=new T.InstancedMesh(m.geometry,structure(s.low),mine.length)
+   const e=new T.InstancedMesh(m.geometry,afloat(s.low,kind===5||kind>6),mine.length)
    mine.forEach((v,i)=>{const r=(j:number)=>lot([v.x,v.z,j])-.5,k=v.size??1;q.setFromAxisAngle(up,v.yaw+.05*r(1)).multiply(new T.Quaternion().setFromEuler(new T.Euler(.02*r(2),0,.05*r(3))));e.setMatrixAt(i,at.compose(p.set(v.x,level+.04*r(4),v.z),q,z.set(k*(1+.05*r(5)),k,k*(1+.07*r(6)))));const t=.90+.12*(r(7)+.5);e.setColorAt(i,new T.Color(t,t,t*(.97+.05*(r(8)+.5))))})
-   e.name='Boats in the harbour';e.castShadow=!s.low&&!away;e.receiveShadow=true;e.computeBoundingSphere();aside(s).add(e);out.push(e)
+   e.onBeforeRender=()=>breeze();e.name='Boats in the harbour';e.castShadow=!s.low&&!away;e.receiveShadow=true;e.computeBoundingSphere();aside(s).add(e);out.push(e)
   }
   s.root.remove(g)
  }

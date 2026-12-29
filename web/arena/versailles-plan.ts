@@ -51,7 +51,7 @@ export function trees(){
 // its far end, the green carpet between the groves and the garden front of the palace. OpenStreetMap (ODbL) has every edge
 // and every row of trees; how high things stand was read from a telephoto taken over the ring in the summer of 2024.
 // Behind 1,100 metres ours has only sky. So whatever is further than 760 is drawn nearer and smaller in one: from the ring it looks the same.
-const EYE=[0,6,20] as const
+const EYE=[0,10,20] as const
 export function seen(x:number,y:number,z:number):[number,number,number,number]{
  const a=x-EYE[0],c=z-EYE[2],d=hypot(a,c),g=d<760?d:760+330*(1-Math.exp(-(d-760)/820)),k=g/d
  return [EYE[0]+a*k,EYE[1]+(y-EYE[1])*k,EYE[2]+c*k,k]
@@ -72,7 +72,7 @@ export function canal(){
 // What is drawn nearer than it is gets the air of the way that it has lost.
 const through=(q:readonly number[],z:number)=>{const h=1-Math.exp(-max(0,-z-900)*1.05e-4);return q.map((v,k)=>v*(1-h)+[.50,.60,.66][k]*h)}
 export function park(){
- const p:number[]=[],c:number[]=[],i:number[]=[],stone=[.30,.285,.235],wet=[.105,.105,.075],grass=[.17,.255,.056],sand=[.50,.43,.32],wood=[.045,.050,.026]
+ const p:number[]=[],c:number[]=[],i:number[]=[],stone=[.19,.18,.145],wet=[.055,.055,.040],grass=[.076,.112,.022],sand=[.31,.265,.195],wood=[.011,.013,.007]
  const strip=(z0:number,z1:number,edges:(z:number)=>readonly (readonly [number,readonly number[]])[],step=45)=>{
   const n=max(1,round((z0-z1)/step))
   for(let j=0;j<n;j++){const a=z0+(z1-z0)*j/n,b=z0+(z1-z0)*(j+1)/n,A=edges(a),B=edges(b)
@@ -88,6 +88,7 @@ export function park(){
  // canal grows wide or narrow, and at its end.
  const wall=(x0:number,z0:number,x1:number,z1:number)=>{const n=max(1,round(hypot(x1-x0,z1-z0)/45))
   for(let k=0;k<n;k++)for(const [q,h0,h1] of [[wet,0,.45],[stone,.45,1]] as const){const o=p.length/3;for(const [t,h] of [[k/n,h0],[(k+1)/n,h0],[(k+1)/n,h1],[k/n,h1]]){const x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,y=climb(z),[X,Y,Z]=seen(x,level-.05+(y-level+.05)*h,z);p.push(X,Y,Z);c.push(...q)}i.push(o,o+1,o+2,o,o+2,o+3)}}
+ wall(-73.5,-552.4,-250,-552.4);wall(82.5,-552.4,262,-552.4)
  reaches.forEach(([z0,z1,l,r,l1=l,r1=r],k)=>{
   const e=k?reaches[k-1]:undefined,n=reaches[k+1];wall(l,z0,l1,z1);wall(r,z0,r1,z1)
   if(e&&z0<-600){const [,,a,b,a1=a,b1=b]=e;if(abs(a1-l)>.1)wall(a1,z0,l,z0);if(abs(b1-r)>.1)wall(b1,z0,r,z0)}
@@ -114,21 +115,21 @@ export const gone=(x:number,z:number)=>z<-553&&abs(x-5)<152
 // tree has leaves down to the grass, so its stem stands in the ground here.
 export function avenue(){
  const r=rand(1668),list:(Omit<Plant,'y'>&{up?:number,on?:number})[]=[],names=['oak1+','oak2+','maple1+','oak1+']
- const tree=(x:number,z:number,h:number,sunk:number,w:number,tint=.70+.24*r())=>{
-  const g=climb(z),[X,Y,Z,k]=seen(x,g-sunk,z),p={kind:'olive' as const,name:names[Math.floor(4*r())],x:X,z:Z,h:h*k,w:h*w*k,yaw:6.283*r(),tint,away:1/k,dye:[1.10,.84,.52] as const}
+ const tree=(x:number,z:number,h:number,sunk:number,w:number,tint=.58+.50*r())=>{
+  const g=climb(z),[X,Y,Z,k]=seen(x,g-sunk,z),p={kind:'olive' as const,name:names[Math.floor(4*r())],x:X,z:Z,h:h*k,w:h*w*k,yaw:6.283*r(),tint,away:1/k,dye:[.86,.76,.50] as const}
   list.push({...p,on:Y})}
- const row=(l:readonly number[],step:number,h:number,sunk:number,w=.46)=>{for(let q=2;q<l.length;q+=2){const a=l[q-2],b=l[q-1],e=l[q]-a,f=l[q+1]-b,n=hypot(e,f);for(let s=step*r();s<n;s+=step*(.9+.2*r()))if(r()>.025)tree(a+e*s/n+.8*(r()-.5),b+f*s/n+.8*(r()-.5),h*(.94+.12*r()),sunk,w*(.92+.16*r()))}}
- const fill=(x0:number,z0:number,x1:number,z1:number,n:number,h:number)=>{for(let q=0;q<n;q++)tree(x0+(x1-x0)*r(),z0+(z1-z0)*(q+r())/n,h*(.86+.28*r()),1.5,.46+.12*r(),.62+.26*r())}
+ const row=(l:readonly number[],step:number,h:number,sunk:number,w=.46)=>{for(let q=2;q<l.length;q+=2){const a=l[q-2],b=l[q-1],e=l[q]-a,f=l[q+1]-b,n=hypot(e,f);for(let s=step*r();s<n;s+=step*(.9+.2*r()))if(r()>.025)tree(a+e*s/n+.8*(r()-.5),b+f*s/n+.8*(r()-.5),h*(.90+.14*r()+(r()<.12?.10+.08*r():0)),sunk,w*(.86+.28*r()))}}
+ const fill=(x0:number,z0:number,x1:number,z1:number,n:number,h:number)=>{for(let q=0;q<n;q++)tree(x0+(x1-x0)*r(),z0+(z1-z0)*(q+r())/n,h*(.80+.32*r()+(r()<.10?.12:0)),1.5,.40+.20*r(),.62+.26*r())}
  for(const s of [-1,1]){const m=(...l:number[])=>l.map((v,q)=>q%2?v:s<0?v:10.6-v)
   // Before the arms cross.
-  row(m(-49.8,-651,-48.7,-1099),4.4,21,3.2,.27);row(m(-61.7,-664,-60.2,-1088),6.2,26,3,.36);row(m(-132.4,-586.7,-99.6,-587.2,-61.5,-651),4.4,21,3.2,.27);row(m(-143.3,-598.6,-106.4,-600,-71,-663),6.8,26,3)
+  row(m(-51.3,-651,-50.2,-1099),6.4,21,3.2,.44);row(m(-62.7,-664,-61.2,-1088),7.4,25,3,.46);row(m(-132.4,-588.2,-99.6,-588.7,-63,-651),6.4,21,3.2,.44);row(m(-143.3,-598.6,-106.4,-600,-71,-663),6.8,26,3)
   const f=(a:number,b:number,c:number,d:number,n:number,h:number)=>fill(s<0?a:10.6-a,b,s<0?c:10.6-c,d,n,h)
-  f(-76,-672,-145,-752,26,32);f(-68,-770,-102,-1085,44,33);row(m(-76,-1099,-76.4,-1131,-103,-1158),7,20,3)
+  f(-76,-672,-145,-752,26,29);f(-68,-770,-102,-1085,44,26.5);row(m(-76,-1099,-76.4,-1131,-103,-1158),7,20,3)
   // Behind them, as far as the last basin.
-  row(m(-102,-1283,-75.7,-1309,-76.3,-1341,-47.7,-1342,-44.3,-1777),4.8,21,3.2,.28);row(m(-58.5,-1356,-57.1,-1760),7,26,3);f(-66,-1360,-104,-1770,40,34)
-  f(-72,-1800,-128,-2040,34,36);f(-40,-2045,-105,-2125,16,24)
+  row(m(-102,-1283,-75.7,-1309,-76.3,-1341,-49.2,-1342,-45.8,-1777),6.6,21,3.2,.44);row(m(-58.5,-1356,-57.1,-1760),7,26,3);f(-66,-1360,-104,-1770,40,26.5)
+  f(-72,-1800,-128,-2040,34,24);f(-40,-2045,-105,-2125,16,24)
   // The green carpet between its groves, and the woods below the terrace.
-  row(m(-20.5,-2131,-19.5,-2465),9,19,1);f(-28,-2135,-120,-2460,44,29);f(-120,-2300,-300,-2560,34,38);f(-38,-2470,-190,-2650,26,17)
+  row(m(-20.5,-2131,-19.5,-2465),9,19,1);f(-28,-2135,-120,-2460,50,20);f(-120,-2300,-300,-2560,40,19);f(-38,-2470,-190,-2650,26,17)
  }
  return list
 }
@@ -145,7 +146,7 @@ export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
  for(const [x,z] of [[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){let best=0,e=1e9;rim.forEach((p,k)=>{const q=hypot(p[0]-x,p[1]-z);if(q<e){e=q;best=k}});rim[best]=[x,z]}
  for(const u of low?[.15,.35,.6,.82]:[.07,.15,.24,.34,.45,.57,.70,.80,.90])lines.push(last.map((p,k):Spot=>[p[0]+(rim[k][0]-p[0])*u,p[1]+(rim[k][1]-p[1])*u]));lines.push(rim)
  const all=trees(),stroke=(c:CanvasRenderingContext2D,p:readonly number[],w:number)=>{c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();pairs(p).forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));c.stroke()}
- return lie(sc,{lines,box:[...box],rise,low,name:'Ground of the Etoile Royale',tones:{grass:0x66802e,dry:0x99955a,gravel:0xc6bba5,paving:0x8d8a84,litter:0x8a6f4c},
+ return lie(sc,{lines,box:[...box],rise,low,name:'Ground of the Etoile Royale',tones:{grass:0x3f5318,dry:0x525f27,gravel:0xc6bba5,paving:0x8d8a84,litter:0x8a6f4c},
   paint:c=>{
    for(const p of all){const q=p.w*1.5,g=c.createRadialGradient(p.x,p.z,q*.1,p.x,p.z,q);g.addColorStop(0,'rgba(0,190,0,.8)');g.addColorStop(1,'rgba(0,120,0,0)');c.fillStyle=g;c.fillRect(p.x-q,p.z-q,2*q,2*q)}
    // Ground nobody has sown again: under the scaffolding, along the fence of the builders, where the crane stood.

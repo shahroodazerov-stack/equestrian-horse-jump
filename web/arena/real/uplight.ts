@@ -20,15 +20,24 @@ function sheet(s:Stage,name:string,m:number,n:number,at:(i:number,j:number)=>P3,
  s.root.add(new T.Group().add(mesh))
 }
 const near=(u:number,every:number)=>abs(((u/every+.5)%1+1)%1-.5)*every
-type Roof={u0:number,u1:number,d:number,every:number,hue:Hue,share?:number,top:(u:number,o:number)=>number,point:(u:number,v:number,o:number)=>P3}
+type Roof={u0:number,u1:number,d:number,every:number,hue:Hue,share?:number,
+ // Over how many metres the light dies away towards u1, where no lamp stands any more.
+ fade?:number,top:(u:number,o:number)=>number,point:(u:number,v:number,o:number)=>P3}
 // Lamps that stand on the floor and shine up into the roof.
 export function litRoof(s:Stage,r:Roof){
- const {u0,u1,d,every,hue,top,point,share=1}=r,w=u1-u0,m=s.low?10:Math.min(90,Math.round(w/1.1)),n=s.low?5:10
+ const {u0,u1,d,every,hue,top,point,share=1,fade=0}=r,w=u1-u0,m=s.low?10:Math.min(90,Math.round(w/1.1)),n=s.low?5:10
  const U=(i:number)=>u0+.15+(w-.3)*i,O=(j:number)=>-.15-(d-.3)*j
- sheet(s,'Light in the cloth',m,n,(i,j)=>point(U(i),top(U(i),O(j))-.12,O(j)),(i,j)=>{const q=near(U(i)-u0,every),o=O(j);return share*(.05+.62*exp(-(q*q)/2.2-((o+d*.55)**2)/16)+.26*exp(-(q*q)/9)*j)},hue)
+ sheet(s,'Light in the cloth',m,n,(i,j)=>point(U(i),top(U(i),O(j))-.12,O(j)),(i,j)=>{const q=near(U(i)-u0,every),o=O(j),left=fade?Math.max(0,Math.min(1,(u1-U(i))/fade)):1;return share*left*left*(3-2*left)*(.05+.62*exp(-(q*q)/2.2-((o+d*.55)**2)/16)+.26*exp(-(q*q)/9)*j)},hue)
 }
 // Lamps that hang under the roof and shine down a curtain.
 export function litWall(s:Stage,r:{u0:number,u1:number,v0:number,v1:number,o:number,every:number,hue:Hue,share?:number,point:Roof['point']}){
  const {u0,u1,v0,v1,o,every,hue,point,share=1}=r,w=u1-u0,h=v1-v0,m=s.low?12:Math.min(110,Math.round(w/.6)),n=s.low?3:6
  sheet(s,'Light on the curtain',m,n,(i,j)=>point(u0+w*i,v0+h*j,o),(i,j)=>{const u=w*i,q=near(u,every),y=h*(1-j),wide=.35+.55*y,own=.6+.5*lot([Math.round(u/every),7,31]);return share*(.05+own*.8*exp(-(q*q)/(wide*wide))/(1+.30*y*y))},hue)
+}
+// A strip of red diodes along a line, and what it throws on the cloth beside it. `wide` is how far that reaches to both sides.
+export function litLine(s:Stage,line:readonly P3[],across:P3,hue:Hue,share=1,wide=.9){
+ const m=s.low?8:line.length*4,n=s.low?6:16,at=(i:number):P3=>{const t=i*(line.length-1),j=Math.min(line.length-2,Math.floor(t)),u=t-j,[a,b]=[line[j],line[j+1]];return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}
+ // More of the points lie close to the strip, where the light falls away fast.
+ const off=(j:number)=>{const q=2*j-1;return wide*q*abs(q)}
+ sheet(s,'Red strip',m,n,(i,j)=>{const p=at(i),o=off(j);return [p[0]+across[0]*o,p[1]+across[1]*o,p[2]+across[2]*o]},(i,j)=>{const o=abs(off(j));return share*(o<.06?1.6:.70*exp(-o/.12)+.34*exp(-o/(wide*.42)))},hue)
 }

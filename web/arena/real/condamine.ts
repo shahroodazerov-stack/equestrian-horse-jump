@@ -23,7 +23,7 @@ const calm=(c:number,k=.5)=>{const r=c>>16,g=c>>8&255,b=c&255,l=.3*r+.59*g+.11*b
 const plaster=(...c:number[]):Skin[]=>c.map(v=>[render,calm(v)] as const)
 const flat=(kind:number,awning:keyof typeof cloth|undefined,wall:number,trim:number,o:Partial<Style>={}):Partial<Style>=>({kind:kind+100*(awning?cloth[awning]:0),walls:plaster(wall),trim:[calm(trim)],roofs:[[gravel,0xb9b2a4]],deck:[gravel,0xb4ada0],storey:3.1,...o})
 const known:Record<string,Partial<Style>>={
- 'Le Shangri-La':flat(front.long+parapet.solid,'white',0xd3b48c,0xe4dac6),
+ 'Le Shangri-La':flat(front.long+parapet.glass,'white',0xd3b48c,0xe9e0cf),
  'Palais Héraclès':flat(front.loggia+parapet.solid,'blue',0xf0dfae,0xf2e6c4),
  'Les Caravelles':flat(front.frame,'blue',0x9c5c42,0xa8a397),
  'Ermanno Palace':flat(front.long+parapet.glass,'plain',0xb7a68a,0xd9cfb8),
@@ -61,6 +61,9 @@ export function town(b:Building,far:boolean):Building|Building[]|undefined{
  if(b.c)b={...b,c:''}
  const own=known[b.n];if(own)return Object.keys(own).length?{...b,own}:b
  const x=b.p[0],z=b.p[1],q=(s:number)=>lot([round(x),round(z),s])
+ // Behind the terrace a round tower of bronze glass stands up to the skyline of the hill, darker than all the plaster round it, with an open rail
+ // round its roof (0058, 0059). The survey has its plan right and half its height.
+ if(b.k===1&&!b.n&&b.p.length===32&&b.y>78&&b.y<88)return {...b,h:78,r:0,own:{...flat(front.glass,undefined,0x4c4440,0x6a5f58),storey:3.2,parapet:2.4}}
  // The chapel of Sainte-Dévote stands at the bottom of its gorge, under the viaduct: from the ring nobody sees it. The other houses of prayer
  // in the streets have no steeple either.
  if(b.n==='Chapelle Sainte-Dévote')return undefined
@@ -90,7 +93,7 @@ export function town(b:Building,far:boolean):Building|Building[]|undefined{
  return b
 }
 // ---------------------------------------------------------------- the palace
-const stone=()=>paint('stone',0xaea796),pale=()=>paint('render',0xead3a4),tile=()=>paint('brick',0xa8623f)
+const stone=()=>paint('stone',0xb8a37e),pale=()=>paint('render',0xead3a4),tile=()=>paint('brick',0xa8623f)
 // A square tower with a crown of merlons.
 function keep(k:Work,x:number,z:number,yaw:number,w:number,d:number,y0:number,y1:number,m:ReturnType<typeof paint>,seed:number){
  const {b,low}=k,f=new Face(b,x,y0,z,yaw),h=y1-y0,D=paint('steel',0x1d1c1a)

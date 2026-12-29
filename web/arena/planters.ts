@@ -50,7 +50,8 @@ export const ball=(g:G,x:number,y:number,z:number,r:number)=>{
  // A ball as big as a head and shoulders, on a stem or in a pot, is cut every other week: fine leaves close to it, as
  // round as if turned, dark at the heart. The large domes of a garden have longer shoots and show them.
  const small=r<.4
- k.ball(small&&!thin(l)?close:leafy,x,y,z,r*(thin(l)?.965:.925),thin(l)?10:small?18:14)
+ // Well under the twigs: where the shears had left a dent they sank into it, and half the ball was bald.
+ k.ball(small&&!thin(l)?close:leafy,x,y,z,r*(thin(l)?.92:small?.845:.875),thin(l)?10:small?18:14)
  if(small)coat(g,12*r*r,.042+.10*r,on(.92),.95,.62,[.70,.82,.90]);else coat(g,12*r*r,min(.13,.055+.17*r),on(.92))
  shoots(g,round((small?.8:1)*(12+210*r*r)),on(.55))
 }

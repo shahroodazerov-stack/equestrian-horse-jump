@@ -13,7 +13,7 @@ type Entry=Ground&{city:string,name:string,scene:string,seat:number,trim:number,
 export const grounds:Entry[]=[
  {city:'Hickstead',name:'The International Arena',crew:{top:0xa3262c,legs:0x2a2c33,cap:[0x22304e,0x22304e],caps:.45,passes:.5},scene:'survey',place:'hickstead',real:true,screen:{x:-52.2,y:5.2,z:-13.6},like:3,region:'weald',flag:'gb',sky:1,murk:2.0,sides:[open,{roof:'canopy'},{},open],
   seat:0x24456b,trim:0x173a63,gold:0xe3c26b,light:'Sussex summer',sand:false},
- {city:'Versailles',name:'Étoile Royale',scene:'survey',place:'versailles',footing:[198,197,181],like:5,region:'ile',flag:'fr',sky:18,murk:4,real:true,sides:[{},{},{},{}],
+ {city:'Versailles',name:'Étoile Royale',scene:'survey',place:'versailles',footing:[198,197,181],like:5,region:'ile',flag:'fr',sky:18,murk:1.8,real:true,sides:[{},{},{},{}],
   seat:0x2b4a7c,trim:0x0d5876,gold:0x7ccfd4,light:'Summer afternoon',sand:true},
  {city:'Chantilly',name:'The Great Stables',scene:'survey',place:'chantilly',like:4,region:'oise',flag:'fr',sky:14,murk:1.8,real:true,sides:[{},{},{},{}],
   seat:0xd9cdb0,trim:0x6b1a3a,gold:0xe9e4da,light:'July afternoon',sand:false},

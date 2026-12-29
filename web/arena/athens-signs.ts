@@ -40,6 +40,8 @@ const faces:Record<string,[number,number,Draw]>={
  greek:[210,140,(c,w,h)=>{for(let i=0;i<9;i++){c.fillStyle=i%2?'#f1f3f4':'#1c5fae';c.fillRect(0,h*i/9,w,h/9+1)}c.fillStyle='#1c5fae';c.fillRect(0,0,h*5/9,h*5/9);c.fillStyle='#f1f3f4';c.fillRect(h*2/9,0,h/9,h*5/9);c.fillRect(0,h*2/9,h*5/9,h/9)}],
  stage:[620,150,(c,w,h)=>{c.fillStyle='#6d7074';c.fillRect(0,0,w,h);type(c,'STAGE HIRE',w*.42,h*.5,h*.46,'#1c1e20',plain,.02,700);type(c,'PEANIA',w*.8,h*.52,h*.24,'#26282b',plain,.12)}],
  day:[90,130,(c,w,h)=>{c.fillStyle='#f2f1ec';c.fillRect(0,0,w,h);c.fillStyle='#26427f';c.fillRect(0,0,w,h*.2);for(let i=0;i<9;i++){c.fillStyle='#6a6e72';c.fillRect(w*.1,h*(.28+.075*i),w*(.35+.4*hash(i,2)),2.4)}}]}
+// The same picture for the cloth of a flag, which is painted on 60 by 40.
+export const pictureOf=(k:string)=>(c:CanvasRenderingContext2D)=>{const [w,h,draw]=faces[k];c.save();c.scale(60/w,40/h);draw(c,w,h);c.restore()}
 export class Signs{
  readonly print=new Print(2048,1024)
  face(k:string){const [w,h,draw]=faces[k];return this.print.face(k,w,h,draw)}

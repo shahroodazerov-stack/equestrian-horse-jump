@@ -1,23 +1,36 @@
 // Sydney: the main arena of the equestrian centre at Horsley Park, forty kilometres west of the harbour, dug into a hill beside the
 // motorway for the summer of 2000 and still ridden on every October. Sand in a hollow of grass, one long stand, gum trees behind a
 // road full of lorries. Every measure comes from photographs and an aerial picture (arenas/real/sydney/venue.md).
+import {height,placeOf} from '../estate'
 import {group} from '../mesh'
 import type {Setting} from './places'
 import {atWork} from './real/crew'
+import {strolls,traffic,type Fleet,type Road} from './real/passing'
 import type {Built,Stage} from './real/stage'
-import {grounds,wallHead} from './sydney-bank'
+import {grounds,roadAt,wallHead} from './sydney-bank'
 import {Signs} from './sydney-signs'
 import {stand} from './sydney-stand'
 import {yard} from './sydney-yard'
 
 // Cloths on the wall on the left and at the far end: from, to, height of their upper edge.
-const hung=[[-50.2,-2.6,-50.1,-8,'blue'],[-48.9,-30.4,-48.4,-36.6,'park'],[-49.95,19.8,-50.05,14.6,'navy'],[13,-70.45,19,-70.05,'park'],[-31,-69.2,-25.4,-70.1,'navy']] as const
+const hung=[[-50.09,-2.6,-49.87,-8,'blue'],[-48.96,-30.4,-48.55,-36.6,'park'],[-49.85,19.8,-50.03,14.6,'navy'],[13,-70.41,19,-70.05,'park'],[-31,-69.36,-25.4,-70.13,'navy']] as const
+// The sand road on top of the bank, driven slowly all day, and the road of the centre behind the paddock, from the map. On the left here.
+const top=(p:readonly [number,number])=>roadAt(p[0])+.05
+const round_=[[-74.2,95],[-74.2,74],[-74.6,45],[-75,10],[-74.3,-18],[-72.6,-52],[-70.5,-70],[-66.5,-81],[-58.7,-89],[-48,-93.4],[-30,-95.3],[0,-95.8],[22,-95.1],[41,-93.2],[53,-90],[61.5,-83],[66.9,-76],[71,-63],[72.6,-51],[73.2,-41],[73.4,0],[73,50],[70,95]] as const
+const fleet:Fleet=[['Pickup',34,[0xeeeeec,0xe2e3e1,0x8d9496,0x2b2f33,0x7a2420]],['SUV',26,[0xeeeeec,0x9aa0a2,0x24282c,0x6b1f1d]],['Offroad',12,[0xcfc8b2,0xe6e6e2,0x566052]],['Wagon',12,[0xb5babc,0x2f4a3c]],['Hatchback',8,[0xe9eaea,0x2d4a78]],['Lorry',8,[0xe9e8e2]]]
+const streets:readonly Road[]=[
+ {way:round_,y:(x,z)=>top([x,z]),lanes:[{off:-1.2,n:2,speed:4.6},{off:1.2,back:true,n:2,speed:5.2}],dust:.35},
+ {way:[[118,-53],[118,-66],[115,-86],[101,-97],[95,-107],[86,-106],[62,-117],[46,-123],[29,-127],[3,-130],[-23,-128],[-39,-125],[-53,-121],[-69,-112],[-82,-105],[-92,-127],[-118,-150]],lanes:[{off:-1.4,n:4,speed:8.5},{off:1.4,back:true,n:4,speed:8}],dust:.18},
+ {way:[[172,31],[145,32],[140,14],[118,-40],[118,-53]],lanes:[{off:-1.3,n:2,speed:7},{off:1.3,back:true,n:2,speed:7}]}]
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const q=new Signs();grounds(s,q);yield
  for(const [x0,z0,x1,z1,k] of hung){const l=Math.hypot(x1-x0,z1-z0),n=[-(z1-z0)/l,(x1-x0)/l];q.hang((t,y)=>[x0+(x1-x0)*t+n[0]*.09,wallHead-.05+y,z0+(z1-z0)*t+n[1]*.09],1.02,k,s.low)}
  stand(s,q);yield
  const {screen,things}=yard(s,q);q.print.into(group(s.sc),'Cloths');yield
- return {screens:[screen],things:[...things,...atWork(s)]}
+ // On show days the whole village walks round on that road, along its inner edge.
+ const y=(x:number,z:number)=>top([x,z]);strolls(s.sc,[{way:round_.slice(2,9).map(([x,z])=>[x+2.6,z+.9] as const),y,n:8,wide:.7},{way:round_.slice(8,16).map(([x,z])=>[x,z+2.7] as const),y,n:9,wide:.7},{way:[[70.4,-34],[70.4,40]],y,n:4,wide:.8}],{low:s.low,seed:26})
+ const go=traffic(s.sc,streets,{low:s.low,ground:(x,z)=>height(placeOf('sydney')!,x,z)+.10,lit:s.night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:27,earth:0xc2a883})
+ return {screens:[screen],things:[...things,...atWork(s)],step:q=>go(q[0]/120)}
 }
 // Brick houses under tiles and long sheds of sheet along the road to the south, as Western Sydney builds them.
 const render=2,brick=0,sheet=6,clay=7

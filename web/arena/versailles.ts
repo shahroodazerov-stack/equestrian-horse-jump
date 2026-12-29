@@ -11,6 +11,7 @@ import {Body,type P3} from './body'
 import {Face} from './joinery'
 import {live} from './lived'
 import {pool} from './masonry'
+import {Leaves} from './planters-leaves'
 import {Print} from './parts'
 import type {Setting} from './places'
 import {hazed,type Mark} from '../landmarks'
@@ -20,6 +21,7 @@ import {walk} from './real/terrace'
 import {Tiers,alu,black,galv,night} from './real/tiers'
 import {paint,settle} from './surfaces'
 import {Cloths} from './versailles-cloth'
+import {garden,lapping} from './versailles-garden'
 import {avenue,box,canal,deck,edge,far,gone,ground,half,near,park,rise,screens,seen,trees} from './versailles-plan'
 
 const {PI,abs,floor,hypot,max,min,round,sin,cos}=Math
@@ -35,11 +37,11 @@ class Hall extends Tiers{
  }
  override seat(x:number,y:number,z:number,colour:number,open=1,turn=0){if(!this.low&&(open!==.55||y<this.y[5]))super.seat(x,y,z,colour,open,turn)}
  // Rows j0 to j1 between the edges, in groups of the same rise.
- block(j0:number,j1:number,edges:readonly number[],exits:readonly (readonly [number,number])[]=[],full=.95){
+ block(j0:number,j1:number,edges:readonly number[],exits:readonly (readonly [number,number])[]=[],full=.88){
   for(let a=j0;a<=j1;){
    let b=a;const up=a+1<this.y.length?this.y[a+1]-this.y[a]:.5;while(b<j1&&(b+1>>3)===(a>>3))b++
    const cuts=exits.filter(([,j])=>j<=b&&j+4>=a).map(([x,j])=>({x0:x-1.35,x1:x+1.35,from:j-a,to:j+4-a}))
-   this.rows({edges,aisle:1.15,gap:this.low?1.06:.53,tier:{z:this.z[a],y:this.y[a],rows:b-a+1,tread,rise:up},cuts,colour:()=>NAVY,full,hoops:0,deck:0x6a625a,steps:0xdedfdb});a=b+1
+   this.rows({edges,aisle:1.45,gap:this.low?1.06:.53,tier:{z:this.z[a],y:this.y[a],rows:b-a+1,tread,rise:up},cuts,colour:()=>NAVY,full,hoops:0,deck:0x6a625a,steps:0xdedfdb});a=b+1
   }
   // On a slow machine a bank of seats is one long board for each row.
   if(this.low)for(let j=j0;j<=j1;j++)for(let i=1;i<edges.length;i++){const p=edges[i-1]+.6,q=edges[i]-.6,y=this.y[j],z=this.z[j]-.56;this.b.quad(paint('sheet',NAVY),[p,y+.42,z+.06],[q,y+.42,z+.06],[q,y+.82,z-.12],[p,y+.82,z-.12],[1,0,0])}
@@ -133,14 +135,21 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
  for(const s of [left,right,t]){s.end();yield}
  // ---- the pool: a white deck, turquoise water with the lines of the lanes, a board of cloth on its far edge
  {
-  const [wx0,wx1,wz0,wz1]=deck.water,{x0,x1,z0,z1}=deck,m=paint('fibre',0xeceeed),top=.10,dark=paint('canvas',0x1f2b45),c=paint('sheet',0x7fd0dc)
+  const [wx0,wx1,wz0,wz1]=deck.water,{x0,x1,z0,z1}=deck,m=paint('fibre',0xeee7d8),top=.10,dark=paint('canvas',0x1f2b45),c=paint('sheet',0x7fd0dc)
   for(const [a,e,p,q] of [[x0,wx0,z0,z1],[wx1,x1,z0,z1],[wx0,wx1,z0,wz0],[wx0,wx1,wz1,z1]])b.quad(m,[a,top,q],[e,top,q],[e,top,p],[a,top,p],[1,0,0])
   b.quad(dark,[x0,top+.006,z1],[x1,top+.006,z1],[x1,top+.006,z1-1.3],[x0,top+.006,z1-1.3],[1,0,0])
   for(const [p,q] of [[[x1,z1],[x1,z0]],[[x1,z0],[x0,z0]],[[x0,z0],[x0,z1]]] as const)cloth.quad([p[0],lawn_-.25,p[1]],[q[0],lawn_-.25,q[1]],[q[0],top+.02,q[1]],[p[0],top+.02,p[1]],p[1]===z0&&q[1]===z0?'ring':'aqua')
   // The basin is a metre and a half deep, and light.
   for(const [p,q] of [[[wx0,wz0],[wx1,wz0]],[[wx1,wz0],[wx1,wz1]],[[wx1,wz1],[wx0,wz1]],[[wx0,wz1],[wx0,wz0]]] as const)b.quad(c,[p[0],-.12,p[1]],[q[0],-.12,q[1]],[q[0],top,q[1]],[p[0],top,p[1]])
-  const w=pool(sc,{x0:wx0,x1:wx1,z0:wz0,z1:wz1,y:-.06,colour:0x4fc4dd,name:'Water of the pool'}) as unknown as T.Object3D|undefined;void w
-  for(let i=1;i<6;i++){const z=wz0+(wz1-wz0)*i/6;for(let k=0;k<(low?1:26);k++){const l=(wx1-wx0)/(low?1:26);b.slab(paint('fibre',k%2?0x24406e:0xf2f2ee),wx0+l*(k+.5),-.035,z,l*.96,.07,.10,'b')}}
+  // In the week of the jumping it lay under its blue cover, with a corner of the bare tiles showing pale on the left. The lanes are seen
+  // through it as thin darker lines, steps go down on the left, and on the right stand the five starting blocks under white hoods.
+  const w=pool(sc,{x0:wx0,x1:wx1,z0:wz0,z1:wz1,y:-.06,colour:0x085d92,dull:[.92,.30],name:'Water of the pool'}) as unknown as T.Object3D|undefined;void w
+  {const pale=paint('sheet',0x74c3dd),y=-.035;let was:[number,number]=[wx0,wz1-6.4];for(const [x,z] of [[wx0+4,wz1-6.9],[wx0+7.4,wz1-5.0],[wx0+9.2,wz1-2.3],[wx0+13.4,wz1-1.2],[wx0+14.6,wz1]] as const){b.tri(pale,[wx0,y,wz1],[x,y,z],[was[0],y,was[1]]);was=[x,z]}
+   for(let i=1;i<6;i++){const z=wz0+(wz1-wz0)*i/6;b.quad(paint('sheet',0x0d5a98),[wx0,-.045,z+.09],[wx1,-.045,z+.09],[wx1,-.045,z-.09],[wx0,-.045,z-.09],[1,0,0])}
+   for(let i=0;i<(low?3:9);i++)b.slab(paint('fibre',0xf4f4f1),wx0-.35,.16+.012*i,wz0+1+(wz1-wz0-2)*i/8,.7,.10,1.5)
+   for(let i=0;i<5;i++){const z=wz0+1.6+(wz1-wz0-3.2)*i/4,q=.94+.08*r();b.hue=[q,q,q];b.slab(paint('canvas',0xe6e9ec),wx1+.75,.46,z,1.0,.72,.95,'b');b.slab(paint('canvas',0xd5dade),wx1+.62,.86,z,.7,.12,.8);b.hue=undefined}}
+  // A stand for a camera before it, boarded dark green, with a chair beside it.
+  b.slab(paint('canvas',0x17332b),-1.2,.62,z1-.6,2.6,1.05,1.7,'b');person(-1.3,1.15,z1-.5,false,0);b.pipe(black(),[[-.9,1.15,z1-1.0],[-.9,2.5,z1-1.0]],.05,5);b.slab(black(),-.9,2.68,z1-.95,.34,.36,.75);b.slab(black(),1.0,.42,z1-.7,.45,.06,.45);b.slab(black(),1.0,.75,z1-.5,.45,.5,.05)
   // The board behind the pool, seen from the ring over the water.
   cloth.quad([x0,top,z0+.05],[x1,top,z0+.05],[x1,top+1.15,z0+.05],[x0,top+1.15,z0+.05],'ring',5);cloth.quad([x1,top,z0-.03],[x0,top,z0-.03],[x0,top+1.15,z0-.03],[x1,top+1.15,z0-.03],'blue')
   for(const [x,z,q] of [[x0+2,z0+6,.4],[x1-3,z0+4,-.3],[-3,z0+2,.1]] as const){person(x,top,z,false,q);b.pipe(black(),[[x+.4,top,z+.5],[x+.45,top+1.35,z+.5]],.03,4);b.slab(black(),x+.45,top+1.5,z+.55,.3,.3,.62)}
@@ -172,19 +181,21 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
   const pale=paint('timber',0x9a7d55),line:[number,number][]=[[-58,-94],[-44,-97],[44,-99],[58,-94]];for(let i=1;i<line.length;i++){const [a,c]=line[i-1],[e,g]=line[i],l=hypot(e-a,g-c),n=round(l/(low?.7:.17));for(let k=0;k<n;k++){const x=a+(e-a)*k/n,z=c+(g-c)*k/n,y=rise(x,z),h=1.05+.12*r();b.bar(pale,[x,y,z],[x+.03*(r()-.5),y+h,z],low?.09:.05,.02,false)}}
  }
  yield
+ {const l=new Leaves(low,2024,low?.3:.5);garden(sc,b,l,low,rand(1668));if(l.tris){const m=l.build();m.name='Beds at the canal';m.castShadow=false;sc.add(m)}}
+ yield
  behind(sc)
  built.things=[...(built.things??[]),...atWork(stage,b,r)]
  const frame=group(root);b.into(frame);settle(frame,{cell:70})
  cloth.into(group(sc));print.into(group(sc))
- return built
+ built.step=s=>{lapping.value=s[0]/120};return built
 }
 const lawn_=-1.45
 // The land along the canal as far as the palace, in one piece.
 function behind(sc:T.Object3D){
  const {p,c,i}=park(),g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(i);g.computeVertexNormals()
- const m=hazed(new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide}),7,.75),o=new T.Mesh(g,m);o.name='Park along the canal';o.frustumCulled=false;sc.add(o)
+ const m=hazed(new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide}),2.6,.75),o=new T.Mesh(g,m);o.name='Park along the canal';o.frustumCulled=false;sc.add(o)
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The garden front, 2,870 metres from the ring, on its terrace over the park.
-const palace=(m:Mark):Mark=>{const x=16,y=23,z=-2812,[X,Y,Z,k]=seen(x,y,z);return {...m,x:X,y:Y,z:Z,s:1,k_:k,murk:5.2}}
+const palace=(m:Mark):Mark=>{const x=16,y=23,z=-2812,[X,Y,Z,k]=seen(x,y,z);return {...m,x:X,y:Y,z:Z,s:1,k_:k,murk:.72}}
 export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal:canal(),mark:m=>m.k==='chateau'?palace(m):m,plants:[...trees().map(p=>({...p,up:rise(p.x,p.z)})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<440:!inner(x,z)&&!gone(x,z)}}
