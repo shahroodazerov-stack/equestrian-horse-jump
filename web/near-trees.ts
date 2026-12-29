@@ -77,7 +77,9 @@ export const canopy={value:new T.Vector4(1,1,1,0)},sap={value:new T.Vector3(1,1,
  bole={value:1},
  // A cypress is closed like a hedge. Its foliage lies in one skin, hundreds of plumes side by side with a narrow dark gap round each, so
  // it takes less of the depth of an oak: with all of it it stood black in full sun.
- shut={get value(){return skin.set(1+.12*(gaps.value.x-1),1+.12*(gaps.value.y-1))}},dense=(name:string)=>/^cypress[4-7]/.test(name)
+ shut={get value(){return skin.set(1+.12*(gaps.value.x-1),1+.12*(gaps.value.y-1))}},dense=(name:string)=>/^cypress[4-7]/.test(name),
+ // The old stone pines of Rome are domes of brushes, closed on top like a cypress, with their dark between one dome and the next already in the picture.
+ domed=(name:string)=>dense(name)||name.startsWith('roman')
 const skin=new T.Vector2()
 const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('vec3'))=>`
  uniform vec4 canopy;uniform vec2 gaps;${leaf?'':'uniform float bole;'}flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm,own_;float deep_=1.;vec3 sheen_=vec3(0.);
@@ -171,7 +173,7 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    .replace('#include <map_fragment>',`float finer=${stem?'mix(1.3,.7,crisp)':'0.'};vec4 s_=texture2D(spray,at_,-finer);vec2 span=fwidth(at_)*vec2(textureSize(spray,0));float level=max(0.,log2(max(span.x,span.y))-finer),solid=s_.a*(1.+mix(${stem?'.10':'.24'},.05,crisp)*level);diffuseColor.a=rim(solid,.42,rimOwn(at_*vec2(textureSize(spray,0)),level));if(diffuseColor.a<.03)discard;vec3 r_=texture2D(relief,at_${stem?',-1.3':''}).xyz;deep_=smoothstep(.18,.86,r_.z);
    #ifdef DENSE
    // Brown seed heads and blue shade lie in one spray of the picture. On the whole tree they looked like confetti: its twigs are of one green.
-   s_.rgb=mix(s_.rgb,dot(s_.rgb,vec3(.3,.6,.1))*vec3(1.00,1.09,.62),.55)*.90;
+   s_.rgb=mix(s_.rgb,dot(s_.rgb,vec3(.3,.6,.1))*vec3(1.00,1.09,.62),.20);
    #endif
    diffuseColor.rgb=s_.rgb*dye;${silver?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.262,.290,.222)*mix(.55,1.10,deep_)*dot(dye,vec3(.3,.6,.1)),min(.86,pale_)*.80);':''}diffuseColor.rgb=diffuseColor.rgb*sap+canopy.w*deep_;`)
    .replace('#include <normal_fragment_begin>',`vec2 n_=r_.xy*2.-1.;vec3 normal=normalize(sx*n_.x+sy*n_.y+sz*sqrt(max(.05,1.-dot(n_,n_)))+nrm*${stem?'.80':'.75'});vec3 nonPerturbedNormal=normal;`)
@@ -197,7 +199,7 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
   const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={grown,box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,breath,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
   for(const leafy of [false,true]){
    const g=new T.InstancedBufferGeometry(),set=leafy?m.crown:m.wood;for(const k of Object.keys(set))g.setAttribute(k,set[k]);g.setIndex(leafy?m.quads:m.index);g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('dye0',dye);g.instanceCount=0
-   const o=new T.Mesh(g,leafy?leaves(m,dense(s.name)?{...u,gaps:shut}:u,s.through,/^olive[23]/.test(s.name),dense(s.name)):timber(m,u,mossy(s.name),s.name));if(leafy)dissolve(o,o.material as T.Material);o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)
+   const o=new T.Mesh(g,leafy?leaves(m,domed(s.name)?{...u,gaps:shut}:u,s.through,/^olive[23]/.test(s.name),dense(s.name)):timber(m,u,mossy(s.name),s.name));if(leafy)dissolve(o,o.material as T.Material);o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)
   }
   // The thinner boughs of a crown, for those who stand below it. They grow out of the thick ones over the last two metres.
   let limbs:Kind['limbs']

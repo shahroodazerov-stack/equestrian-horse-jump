@@ -13,7 +13,7 @@ import {Tiers,alu,black,every,galv} from './real/tiers'
 import {paint} from './surfaces'
 
 const {PI,abs,floor,max,min,round,sin}=Math
-const WHITE=0xf6f5f0,GREY=0x8b9196,BEAM=0x9c6a40,LATH=0x9a744b
+const WHITE=0xf6f5f0,GREY=0x8b9196,BEAM=0xb68458,LATH=0x9a744b
 const white=()=>paint('fibre',WHITE),tube=()=>paint('fibre',0xf0f0ec)
 // Where things stand along the big stand, in metres from its left end as the lawn sees it. The rows are walked up on broad
 // flights of steps. High mouths open half way up between two white walls, each with a landing in front of it, and low ones
@@ -26,7 +26,7 @@ const low_=[[15.1,-1],[30.9,-1],[51.9,1],[67.5,1],[84.2,1]] as const
 export const WIND=-.6
 export function big(stage:Stage,cloth:Cloths){
  const mid=(stand.z0+stand.z1)/2,half=(stand.z1-stand.z0)/2,t=new Tiers(stage,{x:stand.x,z:mid,yaw:-PI/2},17),{b,low,r}=t,{rows,tread,rise,y:Y}=stand
- const X=(u:number)=>u-half,at=(j:number)=>Y+rise*j,top=at(rows-1),back=-rows*tread,w=white(),floor_=paint('concrete',0xb9b5ab),grey=paint('concrete',0xc9c7c1),deep=paint('render',0x191a1b),tint=(k:number)=>{k*=1.86;b.hue=[k,k*.998,k*1.01]}
+ const X=(u:number)=>u-half,at=(j:number)=>Y+rise*j,top=at(rows-1),back=-rows*tread,w=white(),floor_=paint('concrete',0xb9b5ab),grey=paint('concrete',0xc9c7c1),deep=paint('render',0x191a1b),tint=(k:number)=>{k*=2.25;b.hue=[k*.985,k,k*1.045]}
  const edges=[-half,...flights.map(X),half],cuts=[...high.map(([u])=>({x0:X(u)-1.35,x1:X(u)+1.35,from:2,to:8})),...low_.flatMap(([u,s])=>{const q=[X(u)+s*.3,X(u)+s*2.3].sort((a,c)=>a-c),e=[X(u)-s*2.2,X(u)+s*.3].sort((a,c)=>a-c);return [{x0:q[0],x1:q[1],from:0,to:4},{x0:e[0],x1:e[1],from:2,to:4}]})]
  t.rows({edges,aisle:1.5,gap:low?1.02:.485,steps:0xd2cfc7,tier:{z:0,y:Y,rows,tread,rise},cuts,colour:(x,j)=>(floor(x*2.1)*7+j*13)%17===0?0x9aa0a3:GREY,full:(x,j)=>j>12&&abs(x-X(36))<7?.80:.99,hoops:0,ends:true,deck:0xbab6ad})
  // A white wall that lies across the stand, z along it: its two faces, its coping and its front edge.
@@ -60,8 +60,8 @@ export function big(stage:Stage,cloth:Cloths){
   // Landing, two walls that climb with the rows, the door at the end between them, and over it the rail of the row above.
   const x=X(u),F=at(2)+.01,z0=-2*tread,z1=-3.9*tread,z2=-9*tread,l=x-1.35,e=x+1.35;b.quad(grey,[l,F,z0],[e,F,z0],[e,F,z2],[l,F,z2],[1,0,0]);tint(.9);b.quad(w,[l,at(1),z0],[e,at(1),z0],[e,F,z0],[l,F,z0],[1,0,0]);b.hue=undefined
   for(const q of [l,e])across(q,.20,[[z1,at(3.9)+.95],[(z1+z2)/2,at(6.45)+.95],[z2,at(9)+.95]],F-.3);tint(.93);b.quad(w,[l,F+2.05,z2+.03],[e,F+2.05,z2+.03],[e,at(9)+.1,z2+.03],[l,at(9)+.1,z2+.03],[1,0,0]);b.quad(w,[l,F,z2+.03],[l+.55,F,z2+.03],[l+.55,F+2.05,z2+.03],[l,F+2.05,z2+.03],[1,0,0]);b.quad(w,[e-.55,F,z2+.03],[e,F,z2+.03],[e,F+2.05,z2+.03],[e-.55,F+2.05,z2+.03],[1,0,0]);b.hue=undefined
-  b.quad(deep,[l+.5,F,z2-.5],[e-.5,F,z2-.5],[e-.5,F+2.1,z2-.5],[l+.5,F+2.1,z2-.5],[1,0,0]);rails([l,at(9)+.08,z2],[e,at(9)+.08,z2]);rails([l,F,z0-.03],[e,F,z0-.03],1.05)
-  if(k!==2){const g=(q:number,v:number):P3=>t.world([x+q,v,z0+.03]);cloth.quad(g(-1.42,F+.10),g(1.42,F+.10),g(1.42,F+.90),g(-1.42,F+.90),'sign')}
+  b.quad(deep,[l+.5,F,z2-.5],[e-.5,F,z2-.5],[e-.5,F+2.1,z2-.5],[l+.5,F+2.1,z2-.5],[1,0,0]);rails([l,at(9)+.08,z2],[e,at(9)+.08,z2]);rails([l,F,z0-.03],[e,F,z0-.03],1.32)
+  if(k!==2){const g=(q:number,v:number):P3=>t.world([x+q,v,z0+.03]);cloth.quad(g(-1.42,F+.60),g(1.42,F+.60),g(1.42,F+1.30),g(-1.42,F+1.30),'sign')}
   for(let i=0;i<(low?2:5);i++)t.person(l+.4+(e-l-.8)*r(),F,z0-.4-1.0*r(),false);if(r()<.7)t.person(x+s*.3,F,-5.4,false,r()*2)
  }
  // Before the middle the wall comes forward as a block, a head higher, for those who are announced.
@@ -74,12 +74,12 @@ export function big(stage:Stage,cloth:Cloths){
  // sheets that let the daylight through.
  const rib=paint('canvas',0xb4bdc6),net=paint('canvas',0xb9b8b0),iron=paint('steel',0x33373a);b.quad(w,[-half,WALK,W1],[half,WALK,W1],[half,WALK+.5,W1],[-half,WALK+.5,W1],[1,0,0])
  for(let i=0;i<N;i++){
-  const a=-half+i*step+.34,c=a+step-.68,k=r();tint(.72+.1*r());const cloth_=(p:number,q:number,v0:number,v1:number)=>b.quad(net,[p,WALK+v0,W1-.03],[q,WALK+v0,W1-.03],[q,WALK+v1,W1-.03],[p,WALK+v1,W1-.03],[1,0,0])
+  const a=-half+i*step+.34,c=a+step-.68,k=r(),n_=.62+.12*r();b.hue=[n_,n_*.985,n_*.94];const cloth_=(p:number,q:number,v0:number,v1:number)=>b.quad(net,[p,WALK+v0,W1-.03],[q,WALK+v0,W1-.03],[q,WALK+v1,W1-.03],[p,WALK+v1,W1-.03],[1,0,0])
   // One sees the sky and the pines through the pane, so it is a hole in the cloth.
   if(k<.8){const l=a+(c-a)*(k<.4?.06:.30),e=l+(c-a)*(k<.4?.58:.62);cloth_(a,l,.5,2.3);cloth_(e,c,.5,2.3);cloth_(l,e,.5,.95);cloth_(l,e,2.12,2.3)}else cloth_(a,c,.5,2.3)
   b.hue=undefined
   b.slab(iron,(a+c)/2,WALK+2.36,W1-.02,c-a,.13,.10,'lr')
-  const n=low?2:8;for(let j=0;j<n;j++){const p=a+(c-a)*j/n,q=a+(c-a)*(j+1)/n;tint(.86+.10*r());b.quad(rib,[p,WALK+2.42,W1-.06],[q,WALK+2.42,W1-.06],[q,WALK+3.85,W1-.06],[p,WALK+3.85,W1-.06],[0,1,0]);b.hue=undefined;if(j&&!low)b.quad(iron,[p-.025,WALK+2.42,W1-.045],[p+.025,WALK+2.42,W1-.045],[p+.025,WALK+3.85,W1-.045],[p-.025,WALK+3.85,W1-.045],[0,1,0])}
+  const n=low?2:8;for(let j=0;j<n;j++){const p=a+(c-a)*j/n,q=a+(c-a)*(j+1)/n;{const q=.98+.16*r();b.hue=[q,q,q*1.01]}b.quad(rib,[p,WALK+2.42,W1-.06],[q,WALK+2.42,W1-.06],[q,WALK+3.85,W1-.06],[p,WALK+3.85,W1-.06],[0,1,0]);b.hue=undefined;if(j&&!low)b.quad(iron,[p-.025,WALK+2.42,W1-.045],[p+.025,WALK+2.42,W1-.045],[p+.025,WALK+3.85,W1-.045],[p-.025,WALK+3.85,W1-.045],[0,1,0])}
  }
  for(let i=0;i<(low?9:27);i++)t.person(-half+1.6+(2*half-3.2)*r(),WALK,W0-.4-1.5*r()*r(),r()<.35)
  // The roof. Nineteen beams of glued timber: each stands on a post behind the walk, is held once more by a strut from the
@@ -88,8 +88,8 @@ export function big(stage:Stage,cloth:Cloths){
  for(let i=0;i<=N;i++){
   const x=-half+.12+(2*half-.24)*i/N,k=.84+.22*r(),dark=[k*.62,k*.60,k*.58] as P3;b.hue=[k,k*.985,k*.96]
   const cut=low?[0,.5,1]:[0,.3,.62,.84,1],deep_=(q:number)=>1.30-.80*max(0,(q-.12)/.88)**1.15;for(let j=1;j<cut.length;j++){const q0=cut[j-1],q1=cut[j],P=(q:number,d:number,s:number):P3=>{const z=z0+(front-z0)*q;return [x+s*.12,lean(z)-d,z]};for(const s of [-1,1]){const g:[P3,P3,P3,P3]=[P(q0,deep_(q0),s),P(q1,deep_(q1),s),P(q1,.05,s),P(q0,.05,s)];s<0?b.quad(BEAM_,g[0],g[1],g[2],g[3]):b.quad(BEAM_,g[1],g[0],g[3],g[2])}b.quad(BEAM_,P(q0,deep_(q0),-1),P(q0,deep_(q0),1),P(q1,deep_(q1),1),P(q1,deep_(q1),-1))}
-  // The post, broad where it takes the beam.
-  const K=(s:number,l:[number,number][]):P3[]=>l.map(([y,z])=>[x+s*.13,y,z]),l:[number,number][]=[[WALK-.05,W1-.62],[WALK-.05,W1+.10],[lean(W1)-2.0,W1+.10],[lean(W1+1.5)-1.18,W1+1.5],[lean(W1-.62)-.9,W1-.62]],p=K(-1,l),q=K(1,l);for(let j=2;j<5;j++){b.tri(BEAM_,p[0],p[j-1],p[j]);b.tri(BEAM_,q[0],q[j],q[j-1])}for(let j=1;j<3;j++)b.quad(BEAM_,p[j],q[j],q[j+1],p[j+1])
+  // The post, straight up to the beam, with a short haunch where the two are bolted.
+  const K=(s:number,l:[number,number][]):P3[]=>l.map(([y,z])=>[x+s*.13,y,z]),l:[number,number][]=[[WALK-.05,W1-.62],[WALK-.05,W1+.10],[lean(W1)-1.42,W1+.10],[lean(W1+.5)-1.22,W1+.5],[lean(W1-.62)-.9,W1-.62]],p=K(-1,l),q=K(1,l);for(let j=2;j<5;j++){b.tri(BEAM_,p[0],p[j-1],p[j]);b.tri(BEAM_,q[0],q[j],q[j-1])}for(let j=1;j<3;j++)b.quad(BEAM_,p[j],q[j],q[j+1],p[j+1])
   b.hue=dark;b.bar(BEAM_,[x,WALK+.02,W0-.16],[x,lean(-7.9)-.85,-7.9],.17,.19,false);b.hue=undefined
   if(!low){b.slab(galv(),x,WALK+.12,W0-.18,.26,.26,.3,'b');b.bar(iron,[x,lean(-7.75)-1.28,-8.12],[x,lean(-7.9)-.62,-7.72],.05,.30,false);b.slab(galv(),x,lean(front)-.33,front+.02,.28,.46,.05,'k')}
  }
