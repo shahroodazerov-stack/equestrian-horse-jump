@@ -1,6 +1,7 @@
 // Athens: the main ring of the equestrian centre at Markopoulo, half an hour east of the city, built in fields of olives and vines for
 // the summer of 2004 and used every July since the show came back. Grass in a hollow, one great stand bent round its right side, dry
 // banks on the left. Every measure comes from an aerial picture and four photographs (arenas/real/athens/venue.md).
+import {height,placeOf} from '../estate'
 import {group} from '../mesh'
 import {grounds} from './athens-bank'
 import {Signs} from './athens-signs'
@@ -8,13 +9,25 @@ import {stand} from './athens-stand'
 import {yard} from './athens-yard'
 import type {Setting} from './places'
 import {atWork} from './real/crew'
+import {strolls,traffic,type Fleet,type Road} from './real/passing'
 import type {Built,Stage} from './real/stage'
 
+// The avenue to Lavrio and the roads round the centre, from the map.
+const fleet:Fleet=[['Hatchback',36,[0xeceae5,0xa9adaf,0x24272b,0xa3241f,0x2b4b80]],['SUV',18,[0xe8e7e3,0x2a2e32,0x7d8387]],['Sedan',14,[0x9fa4a7,0x1e2125,0xe4c63a]],['Wagon',8,[0x6d7377]],['Pickup',10,[0xe6e4dd,0x8a2a24]],['Lorry',11,[0xe7e4da]],['Bus',3,[0xd8dcdc]]]
+const streets:readonly Road[]=[
+ {way:[[-71,-606],[-29,-537],[39,-426],[104,-317],[172,-206],[216,-134],[250,-82],[292,-7],[344,51]],lanes:[{off:2,n:5,speed:21},{off:5.4,n:4,speed:18}]},
+ {way:[[352,42],[309,-1],[274,-61],[226,-139],[182,-211],[113,-323],[46,-430],[-20,-543]],lanes:[{off:2,n:5,speed:21},{off:5.4,n:4,speed:18}]},
+ {way:[[-146,-60],[-118,-82],[-103,-150],[-150,-240],[-212,-331],[-302,-344]],lanes:[{off:1.6,n:3,speed:12},{off:-1.6,back:true,n:3,speed:12}],dust:.12},
+ {way:[[317,10],[274,28],[226,35],[184,56],[163,100],[144,137],[105,192],[57,258],[30,272],[-119,270]],lanes:[{off:1.6,n:3,speed:12},{off:-1.6,back:true,n:3,speed:12}]},
+ {way:[[-91,-148],[-100,-104],[-109,-70],[-112,-20],[-108,40]],lanes:[{off:0,n:2,speed:6}],dust:.3}]
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const q=new Signs();grounds(s);yield
  stand(s);yield
  const screen=yard(s,q);q.print.into(group(s.sc),'Boards and cloths');yield
- return {screens:[screen],things:atWork(s)}
+ // The square on the bank is where one walks from the lorries to the stand, and who has ridden walks on behind the gate.
+ strolls(s.sc,[{way:[[-65.4,56],[-65.2,20],[-65.6,-14],[-65,-46]],y:4.74,n:8,wide:1.6},{way:[[-58,89],[-20,89.4],[14,89],[31,88.6]],y:4.76,n:6,wide:2.2},{way:[[30,65],[31,79],[12,79],[-3,78]],y:.02,n:5,wide:1.2},{way:[[36,-92],[10,-93],[-24,-92],[-44,-84]],y:4.76,n:4,wide:1.4}],{low:s.low,seed:30})
+ const go=traffic(s.sc,streets,{low:s.low,ground:(x,z)=>height(placeOf('athens')!,x,z)+.10,lit:s.night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:31,earth:0xb79a74})
+ return {screens:[screen],things:atWork(s),step:q=>go(q[0]/120)}
 }
 // Stables under red tiles, offices and houses in pale render, as they stand between the olive groves of the Mesogeia.
 const render=2,clay=7,sheet=6,gravel=9

@@ -24,7 +24,7 @@ function face(l:Edge,low:boolean,bend:number,rough:number){
  return {P,nu:(l.length-1)*(low?2:6),nv:low?4:12}
 }
 // Level ground as strips between two lines.
-export function level(b:Body,m:T.Material,a:readonly P2[],c:readonly P2[],y:number|((x:number,z:number)=>number)){const h=typeof y==='number'?()=>y:y;for(let i=1;i<a.length;i++){const [p,q,r,s]=[a[i-1],a[i],c[i],c[i-1]],v=(o:P2):P3=>[o[0],h(o[0],o[1]),o[1]],up=(q[0]-p[0])*(s[1]-p[1])-(q[1]-p[1])*(s[0]-p[0])<0;up?b.quad(m,v(p),v(q),v(r),v(s)):b.quad(m,v(s),v(r),v(q),v(p))}}
+export function level(b:Body,m:T.Material,a:readonly P2[],c:readonly P2[],y:number|((x:number,z:number)=>number)){const h=typeof y==='number'?()=>y:y;for(let i=1;i<a.length;i++){const [p,q,r,s]=[a[i-1],a[i],c[i],c[i-1]],v=(o:P2):P3=>[o[0],h(o[0],o[1]),o[1]],up=(r[0]-p[0])*(s[1]-q[1])-(r[1]-p[1])*(s[0]-q[0])<0;up?b.quad(m,v(p),v(q),v(r),v(s)):b.quad(m,v(s),v(r),v(q),v(p))}}
 // ---------------------------------------------------------------- the white rail
 // Square posts with a ball on each, three rails. White paint, the lower one always the dirtier.
 export function whiteRail(b:Body,line:readonly P2[],low:boolean,h=1.22){

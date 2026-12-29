@@ -5,7 +5,7 @@ import {glazing,pane as room} from '../glazing'
 import {group} from '../mesh'
 import {hurdles} from './athens-bank'
 import {hash} from './athens-plan'
-import type {Signs} from './athens-signs'
+import {pictureOf,type Signs} from './athens-signs'
 import {Body,type P3} from './body'
 import {lorries} from './lorries'
 import {masts} from './real/masts'
@@ -88,11 +88,9 @@ function arch(b:Body,q:Signs,low:boolean){
  for(const k of [0,1]){const p=at(k,w/2,0);b.slab(paint('steel',0x2a2e33),p[0],.05,p[2],.9,.1,1.5,'b');for(const o of [-.45,.45])b.slab(paint('concrete',0x9d978b),p[0]+(k?.12:-.12),.2,p[2]+o,.4,.22,.34,'b')}
 }
 // ---------------------------------------------------------------- poles, tents
-// A flag that the north wind of July holds out: cloth with a print, or three plain colours.
-function flag(b:Body,q:Signs|undefined,x:number,y:number,z:number,h:number,w:number,t:number,way:number,k:string|readonly number[],low:boolean,seed:number){
- b.pipe(paint('zinc',0xdadddc),[[x,y,z],[x,y+h,z]],.045,low?4:6,.03);b.turn(paint('zinc',0xdadddc),x,z,[[.05,y+h],[.05,y+h+.07],[0,y+h+.1]],5)
- const n=low?3:9,at=(u:number,v:number):P3=>{const a=way+.35*sin(u*4+seed)*u,l=w*u*(.93+.03*sin(seed));return [x+l*sin(a),y+h-.1-t*v-w*(.16+.12*hash(seed,2))*u*u-.05*sin(u*7+seed+v),z+l*cos(a)+.07*sin(u*9+seed)]}
- for(let i=0;i<n;i++){const A=at(i/n,1),B=at((i+1)/n,1),C=at((i+1)/n,0),D=at(i/n,0);if(typeof k==='string'){const f=q!.face(k);q!.print.quad(A,B,C,D,f,[i/n,(i+1)/n]);q!.print.quad(B,A,D,C,[f[2],f[1],f[0],f[3]],[1-(i+1)/n,1-i/n])}else b.leaf(paint('canvas',k[min(k.length-1,floor((i+.5)/n*k.length))]),A,B,C,D)}
+// A flag in the north wind of July, on a pole of its own: a national one or cloth with a print. dir: 0 is +x, a quarter turn +z.
+function flag(s:Stage,b:Body,x:number,y:number,z:number,h:number,w:number,t:number,dir:number,force:number,team:string,art?:(c:CanvasRenderingContext2D)=>void){
+ const {low}=s;b.pipe(paint('zinc',0xdadddc),[[x,y,z],[x,y+h,z]],.045,low?4:6,.03);b.turn(paint('zinc',0xdadddc),x,z,[[.05,y+h],[.05,y+h+.07],[0,y+h+.1]],5);s.flown.push({at:[x,y+h-.08,z],w,h:t,team,dir,force,art})
 }
 // A box for two horses on one axle, white sheet over a frame, the ramp up. The ambulance of the ring has a cross on it.
 function horsebox(b:Body,x:number,z:number,y:number,yaw:number,mark:number,low:boolean){
@@ -134,6 +132,8 @@ function hall(b:Body,low:boolean){
  // Five gates of steel stand before it and carry the ducts.
  for(const x of [21.4,8.1,-5,-26.3,-39.3]){const m=paint('steel',0xa59c90);for(const e of [-1.75,1.75])b.bar(m,[x+e,0,150.6],[x+e,15.6,150.6],.4,.4,false);b.bar(m,[x-1.95,15.4,150.6],[x+1.95,15.4,150.6],.4,.42);b.bar(m,[x-1.75,9,150.6],[x-1.75,9,153],.24,.24,false);b.bar(m,[x+1.75,9,150.6],[x+1.75,9,153],.24,.24,false)}
 }
+// Which nations the photographs show there, counted from the gate.
+const visitors=['FRA','ITA','BEL','AUT','IRL','GER','POL'] as const
 export function yard(s:Stage,q:Signs){
  const {low}=s,b=new Body(),root=group(s.root),lit=s.night||s.evening;root.name='Yard of Markopoulo'
  judges(s,b,q);const wall=screen(s,b);store(b,low);arch(b,q,low)
@@ -150,10 +150,9 @@ export function yard(s:Stage,q:Signs){
  // The lorry that brought the stage, on the corner of the square: only its side shows over the bank.
  {const x=-48.2,z=79.6,y=4.72,m=paint('fibre',0x6d7074);b.slab(m,x,y+2.35,z,9.4,2.7,2.5,'b');q.one([x+4.4,y+1.55,z-1.27],[x-4.4,y+1.55,z-1.27],1.75,'stage');b.slab(paint('steel',0x2b2d2f),x,y+.8,z,9.2,.3,1.2,'');for(const u of [-3.6,-2.5,3.4])for(const e of [-1,1])b.pipe(paint('fibre',0x18191b),[[x+u,y+.5,z+e*.8],[x+u,y+.5,z+e*1.2]],.5,low?8:12,.5,true)}
  // ---- flags at the gate, the national one a good deal higher than the two of the show
- flag(b,q,24.5,0,63.6,5.3,1.15,1.7,-PI/2-.5,'show',low,1);flag(b,q,19.5,0,63.7,5.35,1.35,1.5,-PI/2-.2,'lilac',low,2.6);flag(b,q,21.2,0,65.8,8,2.1,1.4,-PI/2-.35,'greek',low,4.1)
+ flag(s,b,24.5,0,63.6,5.3,1.15,1.7,PI+.5,.72,'show',pictureOf('show'));flag(s,b,19.5,0,63.7,5.35,1.35,1.5,PI+.2,.68,'lilac',pictureOf('lilac'));flag(s,b,21.2,0,65.8,8,2.1,1.4,PI+.35,.74,'GRE')
  // Those of the visiting teams on the bank to the left, eight metres high.
- const nations:readonly (readonly number[])[]=[[0x1b3f8f,0xf0efea,0xc42f32],[0x2b7a45,0xf0efea,0xc0342f],[0x1a1b1d,0xe5bd37,0xc0342f],[0xc0342f,0xf0efea,0xc0342f],[0x2b7a45,0xf0efea,0xd9812f],[0x24407c,0xe5bd37,0xc0342f],[0xf0efea,0xf0efea,0xc0342f]]
- for(const [i,z] of [43,29.5,16.5,2,-12.5,-26,-40].entries())flag(b,undefined,-61.6-.6*hash(i,2),4.7,z,7.6,1.9,1.25,-PI/2+.5+.3*hash(i,7),nations[i],low,i*1.7)
+ for(const [i,z] of [43,29.5,16.5,2,-12.5,-26,-40].entries())flag(s,b,-61.6-.6*hash(i,2),4.7,z,7.6,1.9,1.25,PI-.5-.3*hash(i,7),.62+.12*hash(i,4),visitors[i])
  // Lamp poles on the edge of the square, each with one arm.
  for(const [x,z,h,y] of [[20.9,80.8,9.6,0],[-66.5,38,9.4,4.7],[-68,8,9.4,4.7],[-66.8,-24,9.4,4.7],[-3.4,95,9.4,4.7],[-31,95,9.4,4.7],[-20,-96,9.4,4.7],[14,-96,9.4,4.7]] as const){const m=zinc();b.pipe(m,[[x,y,z],[x,y+h,z]],.085,low?5:8,.05);b.bar(m,[x-.7,y+h,z],[x+.7,y+h,z],.07,.07);for(const e of [-1,1])b.slab(paint('fibre',0xcdd0cd),x+e*.75,y+h+.02,z,.62,.12,.3,'');b.slab(paint('steel',0x8d9396),x,y+h*.47,z-.12,.26,.34,.16,'')}
  // Blue tents where riders wait, hurdles in front of them.

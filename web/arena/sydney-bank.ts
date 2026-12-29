@@ -28,7 +28,7 @@ function bank(line:typeof slope,low:boolean){
  return {P,nu:(line.length-1)*(low?2:6),nv:low?4:12}
 }
 // The road and everything level beside it, as strips between two lines at one height.
-function level(b:Body,m:T.Material,a:readonly P2[],c:readonly P2[],y:(x:number)=>number,lift=0){for(let i=1;i<a.length;i++){const [p,q,r,s]=[a[i-1],a[i],c[i],c[i-1]],v=(o:P2):P3=>[o[0],y(o[0])+lift,o[1]];const up=(q[0]-p[0])*(s[1]-p[1])-(q[1]-p[1])*(s[0]-p[0])<0;up?b.quad(m,v(p),v(q),v(r),v(s)):b.quad(m,v(s),v(r),v(q),v(p))}}
+function level(b:Body,m:T.Material,a:readonly P2[],c:readonly P2[],y:(x:number)=>number,lift=0){for(let i=1;i<a.length;i++){const [p,q,r,s]=[a[i-1],a[i],c[i],c[i-1]],v=(o:P2):P3=>[o[0],y(o[0])+lift,o[1]];const up=(r[0]-p[0])*(s[1]-q[1])-(r[1]-p[1])*(s[0]-q[0])<0;up?b.quad(m,v(p),v(q),v(r),v(s)):b.quad(m,v(s),v(r),v(q),v(p))}}
 // Split blocks in courses, no two of one colour, some a finger further out than others; a dark coping that has lost its line.
 const block=[[1,1,1],[.93,.92,.9],[1.07,1.05,1],[.86,.85,.84],[1.02,.97,.88],[.97,.95,.96]] as const
 function wall(b:Body,line:readonly P2[],low:boolean,head=wallHead){

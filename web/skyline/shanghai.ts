@@ -96,6 +96,10 @@ function stone(k:Kit,H:number){
   for(const [o,p] of [[1.7,3.2],[2.2,2.4],[2.45,1.4]] as const){s.lump(-h-o,-h+3.6-(3.2-p),-6,p-1.9,y-.24,y+1.3,bare,luck(j,3)<.3?0xb0b9b6:0xc6cecb)}s.lump(-h-1.0,-h+3.4,-6,.9,y+1.3,y+storey-.3,bare,0x5a6467)}
  for(const u of [-h+.1,-12.35,h-.3])s.lump(u-.12,u+.12,0,.3,4,H-.1,bare,0xb6bebb);s.lump(-h-.15,h+.15,-.3,.4,H-.35,H+.1,bare,0xbdc5c2)
 }
+// The red lamps on their roofs, web/arena/real/passing.ts: at the corners of the offices, one on each block of flats.
+export const warned:readonly {at:readonly [number,number,number],every:number}[]=[
+ ...[0,5,8,12].map(i=>({at:[cylinder[i][0],131,cylinder[i][1]] as const,every:2.4})),...[0,3,5].map(i=>({at:[lowerOne[i][0],86,lowerOne[i][1]] as const,every:2.9})),...chequered.map(([x,z])=>({at:[x,267.6,z] as const,every:3.2})),...[0,1,6].map(i=>({at:[grey[i][0],103,grey[i][1]] as const,every:0})),
+ ...homes.map(([x,z,,,,H],i)=>({at:[x,H+1.2,z] as const,every:i%3?0:2.7}))]
 export const plan:Plan=low=>{
  const k=new Kit(low);k.plain=true;k.mist=.5;k.shade=1.25;k.town=.16
  // Far things first.

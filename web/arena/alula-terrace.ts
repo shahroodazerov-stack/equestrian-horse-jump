@@ -1,6 +1,6 @@
 // The terrace at AlFursan village, the only place to watch from: a deck of yellow pine as long as the ring, level with the head of the
 // boards, and over it twenty-five cloths in three colours between black posts. From the front posts on it lies three steps higher. Behind it the hall, its front bent like a dune.
-import {Color} from 'three'
+import {Color,type Mesh} from 'three'
 import {group} from '../mesh'
 import {glazing} from '../glazing'
 import {deck,edge,front,hash,higher,kerb,planks,posts} from './alula-plan'
@@ -8,6 +8,7 @@ import type {Signs} from './alula-signs'
 import {Body,type P3} from './body'
 import {clear} from './parts'
 import {Leaves} from './planters-leaves'
+import {airy} from './real/airy'
 import type {Stage} from './real/stage'
 import {paint,settle} from './surfaces'
 
@@ -45,7 +46,14 @@ function balustrade(s:Stage,b:Body,g:ReturnType<typeof group>){
   if(i<n){const z2=Z0+.3+(Z1-Z0-.6)*(i+1)/n,l=z2-z-.05;if(low&&i%1)continue;clear(g,x,deck+.56,(z+z2)/2,l,1.06,PI/2);if(!low)for(const q of [z+.35,z2-.35])b.slab(clamp,x,deck+.04,q,.035,.08,.05,'b')}}
 }
 // ---------------------------------------------------------------- posts and cloths
-function shade(b:Body,low:boolean){
+// How much a point of a sail gives in the wind: nothing at the four ropes, half at the hem, all of it in the middle. The place on the
+// cloth is found again from the ground plan.
+const yields=(f:(u:number,v:number)=>P3)=>(x:number,y:number,z:number)=>{
+ let u=.5,v=.5;for(let k=0;k<7;k++){const p=f(u,v),e=.01,a=f(u+e,v),b=f(u,v+e),ax=(a[0]-p[0])/e,az=(a[2]-p[2])/e,bx=(b[0]-p[0])/e,bz=(b[2]-p[2])/e,d=ax*bz-az*bx;if(abs(d)<1e-6)return 0;const dx=x-p[0],dz=z-p[2];u=min(1.2,max(-.2,u+(dx*bz-dz*bx)/d));v=min(1.2,max(-.2,v+(ax*dz-az*dx)/d))}
+ const p=f(u,v);if(u<-.03||u>1.03||v<-.03||v>1.03||hypot(p[0]-x,p[2]-z)>.12||abs(p[1]-y)>.12)return 0
+ const a=max(0,4*u*(1-u)),b=max(0,4*v*(1-v));return min(1,.42*(a+b)*(1-.5*a*b)+.62*a*b)
+}
+function shade(b:Body,sails:Body,low:boolean,gives:((x:number,y:number,z:number)=>number)[]){
  const {all,hung}=posts(),steel=paint('steel',0x1d1c1c),wire=paint('zinc',0x8d8f8f)
  for(const p of all){const y=planks(p.x);b.pipe(steel,[[p.x,y,p.z],[p.x,deck+p.h,p.z]],.105,low?5:9,.105,true);if(!low){b.slab(steel,p.x,y+.012,p.z,.42,.024,.42,'b');b.slab(steel,p.x,deck+p.h-.10,p.z,.25,.05,.25,'')}}
  // Two wires over everything, from head to head along the front and across.
@@ -64,11 +72,12 @@ function shade(b:Body,low:boolean){
   const neg=(v:P3):P3=>[-v[0],-v[1],-v[2]],lay:P3=[0,0,1]
   for(let i_=0;i_<n;i_++)for(let j=0;j<n;j++){const u0=i_/n,u1=(i_+1)/n,v0=j/n,v1=(j+1)/n,A=f(u0,v0),B=f(u1,v0),D=f(u1,v1),E=f(u0,v1),nA=nrm(u0,v0),nB=nrm(u1,v0),nD=nrm(u1,v1),nE=nrm(u0,v1),up=(B[2]-A[2])*(E[0]-A[0])-(B[0]-A[0])*(E[2]-A[2])>0
    // Over it the sun, under it what comes through the weave.
-   const tri=(a:P3,c:P3,d:P3,na:P3,nc:P3,nd:P3)=>{b.hue=undefined;b.tri(m,a,c,d,lay,na,nc,nd);b.hue=lit;b.tri(m,a,d,c,lay,neg(na),neg(nd),neg(nc))}
+   const tri=(a:P3,c:P3,d:P3,na:P3,nc:P3,nd:P3)=>{sails.hue=undefined;sails.tri(m,a,c,d,lay,na,nc,nd);sails.hue=lit;sails.tri(m,a,d,c,lay,neg(na),neg(nd),neg(nc))}
    if(up){tri(A,B,D,nA,nB,nD);tri(A,D,E,nA,nD,nE)}else{tri(A,D,B,nA,nD,nB);tri(A,E,D,nA,nE,nD)}}
-  b.hue=undefined
+  sails.hue=undefined
   // A rope along the hem, and the seam of the two widths it is sewn from.
-  if(!low)for(const h of [[[0,0],[1,0]],[[0,1],[1,1]],[[0,0],[0,1]],[[1,0],[1,1]]])b.pipe(m,[0,.125,.25,.375,.5,.625,.75,.875,1].map(t=>f(h[0][0]+(h[1][0]-h[0][0])*t,h[0][1]+(h[1][1]-h[0][1])*t)),.022,3)
+  if(!low)for(const h of [[[0,0],[1,0]],[[0,1],[1,1]],[[0,0],[0,1]],[[1,0],[1,1]]])sails.pipe(m,[0,.125,.25,.375,.5,.625,.75,.875,1].map(t=>f(h[0][0]+(h[1][0]-h[0][0])*t,h[0][1]+(h[1][1]-h[0][1])*t)),.022,3)
+ gives.push(yields(f))
  }
  return all
 }
@@ -131,8 +140,10 @@ function hall(b:Body,q:Signs,low:boolean){
  for(const [xa,za,xb,zb] of [[35.7,-63.2,52.4,-63.2],[35.7,-84,35.7,-63.2]] as const)b.bar(paint('sheet',0xefeee9),[xa,y+.06,za],[xb,y+.06,zb],.12,.22)
 }
 export function terrace(s:Stage,q:Signs){
- const {low}=s,b=new Body(),panes=group(s.root),root=group(s.root);root.name='Terrace';floorboards(b,low);balustrade(s,b,panes);const p=shade(b,low);const l=new Leaves(low,27,.5);furnish(s,b,l,q,p);hall(b,q,low);b.into(root);settle(root,{cell:64})
+ const {low}=s,b=new Body(),panes=group(s.root),root=group(s.root);root.name='Terrace';floorboards(b,low);balustrade(s,b,panes);const sails=new Body(),gives:((x:number,y:number,z:number)=>number)[]=[],p=shade(b,sails,low,gives);const l=new Leaves(low,27,.5);furnish(s,b,l,q,p);hall(b,q,low);b.into(root);settle(root,{cell:64})
+ const over=group(s.root);over.name='Sails';sails.into(over);settle(over);const cloth=over.children[0] as Mesh,move=airy(cloth,(x,y,z)=>gives.reduce((a,g)=>Math.max(a,g(x,y,z)),0),{reach:.24,wind:[.35,-1]})
  // Leaves have a skin of their own, so they come after the paint.
  if(l.tris){const m=l.build();m.name='Dry grass of the terrace';m.castShadow=false;s.sc.add(m)}
  glazing(s.sc,panes as Parameters<typeof glazing>[1],s.night,false,'Wind screens',true);s.root.remove(panes)
+ return move
 }
