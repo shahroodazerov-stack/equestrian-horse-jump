@@ -175,8 +175,11 @@ export const stonePine=(g:Tools,h:number,R:number,at:P3=[0,0,0])=>{
  }
 }
 // A pad of a garden pine, needles standing up like the pile of a carpet.
+// From below one sees the shaded green of its shoots, not a black dish.
+const under=M('hedge',0x3d4a26,{rough:1,wear:0})
 export const pad=({k,l,r}:Tools,x:number,y:number,z:number,rx:number,ry:number,rz:number)=>{
- k.ball(inside,x,y-ry*.25,z,[rx*.62,ry*.35,rz*.62],7)
+ k.ball(under,x,y-ry*.16,z,[rx*.56,ry*.30,rz*.56],7)
+ if(!l.low)for(let i=0,m=max(5,round(15*rx*rz/.12));i<m;i++){const e=(j:number)=>{const t=sin(i*12.9898+j*78.233+x*3.1+z)*43758.5453;return t-Math.floor(t)},a=i*2.39996,q=.30+.62*sqrt((i+.5)/m),u=q*cos(a),w=q*sin(a),f=.60+.22*e(1);l.twig('padT',x+u*rx*.70,y-ry*.34,z+w*rz*.70,unit(u*1.2+(e(2)-.5)*.5,-.10+.35*q,w*1.2+(e(3)-.5)*.5),.66*(.75+.4*e(4)),e(5)*PI,{ao:.55+.2*q,sway:.06,n:[u*.7,-.2,w*.7],tint:new T.Color(f*(1.05+.2*e(6)),f,f*.72)})}
  const n=round((l.low?26:62)*rx*rz/.12);for(let i=0;i<n;i++){const q=sqrt((i+.5)/n),a=i*2.39996,u=q*cos(a),w=q*sin(a),f=.84+.32*r();l.twig('padT',x+u*rx*.86,y-ry*.30+ry*.55*(1-q*q),z+w*rz*.86,unit(u*.9+(r()-.5)*.6,1.0-.45*q,w*.9+(r()-.5)*.6),(l.low?1:.72)*(.72+.4*r()),r()*PI,{ao:(.52+.48*(1-q*q*.7))*(.75+.25*r()),sway:.08,n:[u*.6,.8,w*.6],tint:new T.Color(f*(1+.18*r()),f*(1+.06*r()),f*.8)})}
 }
 // A stand of bamboo: canes that lean apart under their own leaves.
