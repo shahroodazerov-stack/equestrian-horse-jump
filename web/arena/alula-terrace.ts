@@ -1,11 +1,14 @@
 // The terrace at AlFursan village, the only place to watch from: a deck of yellow pine as long as the ring, level with the head of the
 // boards, and over it twenty-five cloths in three colours between black posts. From the front posts on it lies three steps higher. Behind it the hall, its front bent like a dune.
+import {Color,type Mesh} from 'three'
 import {group} from '../mesh'
 import {glazing} from '../glazing'
 import {deck,edge,front,hash,higher,kerb,planks,posts} from './alula-plan'
 import type {Signs} from './alula-signs'
 import {Body,type P3} from './body'
 import {clear} from './parts'
+import {Leaves} from './planters-leaves'
+import {airy} from './real/airy'
 import type {Stage} from './real/stage'
 import {paint,settle} from './surfaces'
 
@@ -43,7 +46,14 @@ function balustrade(s:Stage,b:Body,g:ReturnType<typeof group>){
   if(i<n){const z2=Z0+.3+(Z1-Z0-.6)*(i+1)/n,l=z2-z-.05;if(low&&i%1)continue;clear(g,x,deck+.56,(z+z2)/2,l,1.06,PI/2);if(!low)for(const q of [z+.35,z2-.35])b.slab(clamp,x,deck+.04,q,.035,.08,.05,'b')}}
 }
 // ---------------------------------------------------------------- posts and cloths
-function shade(b:Body,low:boolean){
+// How much a point of a sail gives in the wind: nothing at the four ropes, half at the hem, all of it in the middle. The place on the
+// cloth is found again from the ground plan.
+const yields=(f:(u:number,v:number)=>P3)=>(x:number,y:number,z:number)=>{
+ let u=.5,v=.5;for(let k=0;k<7;k++){const p=f(u,v),e=.01,a=f(u+e,v),b=f(u,v+e),ax=(a[0]-p[0])/e,az=(a[2]-p[2])/e,bx=(b[0]-p[0])/e,bz=(b[2]-p[2])/e,d=ax*bz-az*bx;if(abs(d)<1e-6)return 0;const dx=x-p[0],dz=z-p[2];u=min(1.2,max(-.2,u+(dx*bz-dz*bx)/d));v=min(1.2,max(-.2,v+(ax*dz-az*dx)/d))}
+ const p=f(u,v);if(u<-.03||u>1.03||v<-.03||v>1.03||hypot(p[0]-x,p[2]-z)>.12||abs(p[1]-y)>.12)return 0
+ const a=max(0,4*u*(1-u)),b=max(0,4*v*(1-v));return min(1,.42*(a+b)*(1-.5*a*b)+.62*a*b)
+}
+function shade(b:Body,sails:Body,low:boolean,gives:((x:number,y:number,z:number)=>number)[]){
  const {all,hung}=posts(),steel=paint('steel',0x1d1c1c),wire=paint('zinc',0x8d8f8f)
  for(const p of all){const y=planks(p.x);b.pipe(steel,[[p.x,y,p.z],[p.x,deck+p.h,p.z]],.105,low?5:9,.105,true);if(!low){b.slab(steel,p.x,y+.012,p.z,.42,.024,.42,'b');b.slab(steel,p.x,deck+p.h-.10,p.z,.25,.05,.25,'')}}
  // Two wires over everything, from head to head along the front and across.
@@ -62,11 +72,12 @@ function shade(b:Body,low:boolean){
   const neg=(v:P3):P3=>[-v[0],-v[1],-v[2]],lay:P3=[0,0,1]
   for(let i_=0;i_<n;i_++)for(let j=0;j<n;j++){const u0=i_/n,u1=(i_+1)/n,v0=j/n,v1=(j+1)/n,A=f(u0,v0),B=f(u1,v0),D=f(u1,v1),E=f(u0,v1),nA=nrm(u0,v0),nB=nrm(u1,v0),nD=nrm(u1,v1),nE=nrm(u0,v1),up=(B[2]-A[2])*(E[0]-A[0])-(B[0]-A[0])*(E[2]-A[2])>0
    // Over it the sun, under it what comes through the weave.
-   const tri=(a:P3,c:P3,d:P3,na:P3,nc:P3,nd:P3)=>{b.hue=undefined;b.tri(m,a,c,d,lay,na,nc,nd);b.hue=lit;b.tri(m,a,d,c,lay,neg(na),neg(nd),neg(nc))}
+   const tri=(a:P3,c:P3,d:P3,na:P3,nc:P3,nd:P3)=>{sails.hue=undefined;sails.tri(m,a,c,d,lay,na,nc,nd);sails.hue=lit;sails.tri(m,a,d,c,lay,neg(na),neg(nd),neg(nc))}
    if(up){tri(A,B,D,nA,nB,nD);tri(A,D,E,nA,nD,nE)}else{tri(A,D,B,nA,nD,nB);tri(A,E,D,nA,nE,nD)}}
-  b.hue=undefined
+  sails.hue=undefined
   // A rope along the hem, and the seam of the two widths it is sewn from.
-  if(!low)for(const h of [[[0,0],[1,0]],[[0,1],[1,1]],[[0,0],[0,1]],[[1,0],[1,1]]])b.pipe(m,[0,.125,.25,.375,.5,.625,.75,.875,1].map(t=>f(h[0][0]+(h[1][0]-h[0][0])*t,h[0][1]+(h[1][1]-h[0][1])*t)),.022,3)
+  if(!low)for(const h of [[[0,0],[1,0]],[[0,1],[1,1]],[[0,0],[0,1]],[[1,0],[1,1]]])sails.pipe(m,[0,.125,.25,.375,.5,.625,.75,.875,1].map(t=>f(h[0][0]+(h[1][0]-h[0][0])*t,h[0][1]+(h[1][1]-h[0][1])*t)),.022,3)
+ gives.push(yields(f))
  }
  return all
 }
@@ -82,22 +93,24 @@ function easy(b:Body,x:number,z:number,yaw:number,seed:number,low:boolean){
  if(hash(seed,3)>.25){const m=paint('canvas',teal[floor(hash(seed,4)*4)]),t=.2+.5*(hash(seed,5)-.5),w=.21,o=(a:number,v:number):P3=>at(w*cos(a+t),.67+w*sin(a+t),v-.22*(w*sin(a+t)));const q=[0,1,2,3].map(i=>PI/2*i+PI/4),F=q.map(a=>o(a,-.20)),mid=at(0,.68,-.11);for(let i=0;i<4;i++)b.tri(m,F[i],F[(i+1)%4],mid)}
 }
 // Dry grass in a box between the chairs.
-function plume(b:Body,x:number,z:number,seed:number,low:boolean,y0=planks(x)){
- const stem=paint('canvas',0xb79f6c),head=paint('canvas',0xdccba6),box=paint('timber',0x7a5a36);b.slab(box,x,y0+.21,z,.5,.42,1.05,'b')
- for(let i=0,n=low?7:22;i<n;i++){const u=x+.3*(hash(i,seed)-.5),v=z+.85*(hash(seed,i)-.5),h=.75+.75*hash(i*3,seed),l=.42*(hash(i,seed+2)-.5)+.06,m=.42*(hash(i,seed+3)-.5),w=low?.09:.05,a=hash(i,7)*PI,cx=cos(a),cz=sin(a),A:P3=[u,y0+.4,v],T=(t:number,o=0):P3=>[u+l*t*t+cx*o,y0+.4+h*t,v+m*t*t+cz*o]
-  b.leaf(stem,[A[0]-cx*.012,A[1],A[2]-cz*.012],[A[0]+cx*.012,A[1],A[2]+cz*.012],T(.7,.01),T(.7,-.01));if(i%3){const k=.85+.3*hash(i,9);b.hue=[k,k,k];b.leaf(head,T(.62,-.015),T(.62,.015),T(.85,w),T(.85,-w));b.leaf(head,T(.85,-w),T(.85,w),T(1.12,.008),T(1.12,-.008));b.hue=undefined}else b.leaf(stem,T(.7,-.012),T(.7,.012),T(1.05,.004),T(1.05,-.004))}
+function plume(b:Body,l:Leaves,x:number,z:number,seed:number,low:boolean,y0=planks(x)){
+ b.slab(paint('timber',0x7a5a36),x,y0+.21,z,.5,.42,1.05,'b')
+ // Pampas: soft heads on thin stalks that lean out to all sides, over a tuft of dry blades.
+ for(let i=0,n=low?4:10;i<n;i++){const u=x+.30*(hash(i,seed)-.5),v=z+.86*(hash(seed,i)-.5),h=(.50+.42*hash(i*3,seed)),k=.86+.26*hash(i,9),a=hash(i,7)*6.28,p=.08+.34*hash(i,seed+2);l.card('plume',u,y0+.36,v,.26+.12*hash(i,4),h+.28,{yaw:a,pitch:p,bend:.12*h,sway:.6,tint:new Color(1.06*k,.92*k,.70*k)});if(i%2)l.tuft('plume',u,y0+.32,v,.30,.30+.22*hash(i,5),2,{sway:.4,tint:new Color(.80*k,.64*k,.42*k)})}
 }
-function furnish(s:Stage,b:Body,q:Signs,posts_:{x:number,z:number}[]){
+function furnish(s:Stage,b:Body,l:Leaves,q:Signs,posts_:{x:number,z:number}[]){
  const {low}=s,wood=paint('timber',0xa9743a),dark=paint('steel',0x1e1f21),free=(x:number,z:number,r=.55)=>posts_.every(p=>hypot(p.x-x,p.z-z)>r),yaw=-PI/2
  const sit=(x:number,z:number,turn:number,seed:number)=>s.guests.push({x:x-.02,y:planks(x)-.02,z,yaw:turn,size:.94+.1*hash(seed,2),width:.95,kind:floor(hash(seed,3)*8),shirt:floor(hash(seed,4)*3),phase:hash(seed,5)*6.28,lean:0,shade:.9,row:0,seated:true})
- const stand=(x:number,z:number,turn:number,seed:number)=>s.guests.push({x,y:planks(x),z,yaw:turn,size:.93+.13*hash(seed,2),width:.9+.15*hash(seed,6),kind:floor(hash(seed,3)*8),shirt:floor(hash(seed,4)*3),phase:hash(seed,5)*6.28,lean:0,shade:.95,row:0})
+ const stand=(x:number,z:number,turn:number,seed:number)=>s.guests.push({x,y:planks(x),z,yaw:turn,size:.93+.13*hash(seed,2),width:.9+.15*hash(seed,6),kind:floor(hash(seed,3)*8),shirt:floor(hash(seed,4)*3),phase:hash(seed,5)*6.28,lean:0,shade:.62+.34*hash(seed,11),row:0})
  // Towards both ends: rows of chairs, two by two with a low table, boxes of grass between the rows.
- let k=0;for(const [z0,z1,rows] of [[57,26,4],[-41,-57,3]] as const)for(let r=0;r<rows;r++){const x=25.2+r*2.55;for(let z=z0;z>z1;z-=.86){k++;if(hash(floor(z/3.44),r)>.86||!free(x,z)||low&&k%3)continue;const w=yaw+.16*(hash(k,1)-.5);if((k+r)%5===4){b.slab(wood,x-.1,planks(x)+.2,z,.5,.4,.5,'b');continue}easy(b,x,z,w,k,low);if(hash(k,7)<(r?.40:.62))sit(x+.06,z,w,k)}if(r<rows-1)for(let z=z0-2;z>z1+1;z-=4.3)if(free(x+1.25,z+hash(r,z),.8)&&hash(z,r)>.2)plume(b,x+1.25,z+hash(r,z),r*31+z,low)}
- // The middle: everybody at the edge, two and three deep, and high tables behind them.
- let m=0;for(const [row,x,pitch] of [[0,23.15,.60],[1,23.85,.86],[2,24.7,1.5]] as const)for(let z=24.5;z>-39;z-=pitch*(.75+.6*hash(m,row))){m++;const full=row?.62:.93;if(hash(m,row+5)>full||abs(z+8+6*row)<1.1)continue;stand(x+.18*(hash(m,2)-.5),z,yaw+.7*(hash(m,8)-.5)*(row?1.6:1),m*7+row)}
- for(let i=0;i<13;i++){const x=i%2?30.6+3.6*hash(i,1):26.2+1.7*hash(i,1),deck=planks(x),z=22-4.7*i+1.4*hash(i,3);if(!free(x,z,.9))continue;b.pipe(dark,[[x,deck,z],[x,deck+1.06,z]],.03,low?4:6);b.turn(wood,x,z,[[.36,deck+1.06],[.36,deck+1.1],[0,deck+1.1]],low?8:14);b.turn(dark,x,z,[[.24,deck],[.24,deck+.02],[0,deck+.03]],low?6:12);for(let j=0;j<2+floor(hash(i,5)*2);j++){const a=hash(i,6)*6.28+j*2.1;stand(x+.62*sin(a),z+.62*cos(a),a+PI,i*13+j)}}
+ let k=0;for(const [z0,z1,rows] of [[57,26,4],[-41,-57,3]] as const)for(let r=0;r<rows;r++){const x=25.2+r*2.55;for(let z=z0;z>z1;z-=.86){k++;if(hash(floor(z/3.44),r)>.86||!free(x,z)||low&&k%3)continue;const w=yaw+.16*(hash(k,1)-.5);if((k+r)%5===4){b.slab(wood,x-.1,planks(x)+.2,z,.5,.4,.5,'b');continue}easy(b,x,z,w,k,low);if(hash(k,7)<(r?.40:.62))sit(x+.06,z,w,k)}if(r<rows-1)for(let z=z0-2;z>z1+1;z-=4.3)if(free(x+1.25,z+hash(r,z),.8)&&hash(z,r)>.2)plume(b,l,x+1.25,z+hash(r,z),r*31+z,low)}
+ // The middle: knots of people at the edge, half turned to each other, with gaps between them, and high tables behind.
+ let m=0;for(const [row,x,pitch] of [[0,23.15,.60],[1,23.85,.86],[2,24.7,1.5]] as const)for(let z=24.5;z>-39;z-=pitch*(.75+.6*hash(m,row))){m++;const full=row?.66:.78;if(hash(floor((z+100)/2.7),row)<(row?.26:.42)||hash(m,row+5)>full||abs(z+8+6*row)<1.1)continue;stand(x+.42*(hash(m,2)-.4),z,yaw+(hash(m,8)-.5)*(hash(m,12)<.35?2.6:.8),m*7+row)}
+ for(let i=0;i<13;i++){const x=i%2?30.6+3.6*hash(i,1):26.2+1.7*hash(i,1),deck=planks(x),z=22-4.7*i+1.4*hash(i,3);if(!free(x,z,.9))continue;b.pipe(dark,[[x,deck,z],[x,deck+1.06,z]],.03,low?4:6);b.turn(wood,x,z,[[.36,deck+1.06],[.36,deck+1.1],[0,deck+1.1]],low?8:14);b.turn(dark,x,z,[[.24,deck],[.24,deck+.02],[0,deck+.03]],low?6:12);for(let j=0;j<2+floor(hash(i,5)*3);j++){const a=hash(i,6)*6.28+j*1.75;stand(x+.62*sin(a),z+.62*cos(a),a+PI,i*13+j)}}
  // On the day of a final they stand along the whole rail, before the chairs too, with a gap here and there.
- for(const [z0,z1] of [[57.5,24.8],[-39.4,-57.6]] as const){let i=0;for(let z=z0;z>z1;z-=.5+.38*hash(i,1)){i++;if(hash(floor(z/2.7),4)<.22)continue;stand(23.15+.28*hash(i,2),z,yaw+.6*(hash(i,3)-.5),i*17+5);if(hash(i,9)<.34)stand(23.85+.3*hash(i,6),z+.25,yaw+.9*(hash(i,8)-.5),i*19+3)}}
+ for(const [z0,z1] of [[57.5,24.8],[-39.4,-57.6]] as const){let i=0;for(let z=z0;z>z1;z-=.5+.38*hash(i,1)){i++;if(hash(floor(z/3.9),4)<.58)continue;stand(23.15+.28*hash(i,2),z,yaw+.6*(hash(i,3)-.5),i*17+5);if(hash(i,9)<.34)stand(23.85+.3*hash(i,6),z+.25,yaw+.9*(hash(i,8)-.5),i*19+3)}}
+ // Where nobody stands, boxes of dry grass at the rail with a strip of red cloth round them.
+ for(const [z0,z1] of [[57.5,24.8],[-39.4,-57.6]] as const)for(let z=z0-.9,i=0;z>z1;z-=1.12,i++)if(hash(floor(z/3.9),4)<.58&&hash(floor(z/3.9),9)<.72&&!low){plume(b,l,23.35,z,i*11+z,low);b.slab(paint('canvas',0x9d2a26),23.35,planks(23.35)+.17,z,.54,.30,1.10,'b')}
  // Two bars under the maroon cloths, with whoever serves; a lectern; black loudspeakers on their stands; boards that say whose lounge it is.
  for(const [x,z,l] of [[37.4,8,6],[37.2,-13.5,7.5],[36.2,41,5]] as const){const deck=planks(x);b.slab(wood,x,deck+.56,z,.65,1.12,l,'b');b.slab(paint('stone',0xdcd4c4),x,deck+1.14,z,.78,.05,l+.16,'');for(let i=0;i<3;i++){stand(x+1.1,z-l*.3+i*l*.3,yaw+.3*(hash(i,x)-.5),i*5+x);if(i<2)stand(x-1,z-l*.2+i*l*.5,PI/2+.5*(hash(i,z)-.5),i*7+z)}if(!low)for(let i=0;i<9;i++){const u=z-l*.4+l*.8*hash(i,z),h=.18+.14*hash(i,4);b.pipe(paint('glass',[0x5a7a4a,0x9fb3b0,0x6b3b22][i%3]),[[x+.1,deck+1.16,u],[x+.1,deck+1.16+h,u]],.035,5,.014)}}
  b.slab(paint('timber',0x6d2e22),23.3,deck+.56,33.4,.5,1.12,.62,'b')
@@ -127,6 +140,10 @@ function hall(b:Body,q:Signs,low:boolean){
  for(const [xa,za,xb,zb] of [[35.7,-63.2,52.4,-63.2],[35.7,-84,35.7,-63.2]] as const)b.bar(paint('sheet',0xefeee9),[xa,y+.06,za],[xb,y+.06,zb],.12,.22)
 }
 export function terrace(s:Stage,q:Signs){
- const {low}=s,b=new Body(),panes=group(s.root),root=group(s.root);root.name='Terrace';floorboards(b,low);balustrade(s,b,panes);const p=shade(b,low);furnish(s,b,q,p);hall(b,q,low);b.into(root);settle(root,{cell:64})
+ const {low}=s,b=new Body(),panes=group(s.root),root=group(s.root);root.name='Terrace';floorboards(b,low);balustrade(s,b,panes);const sails=new Body(),gives:((x:number,y:number,z:number)=>number)[]=[],p=shade(b,sails,low,gives);const l=new Leaves(low,27,.5);furnish(s,b,l,q,p);hall(b,q,low);b.into(root);settle(root,{cell:64})
+ const over=group(s.root);over.name='Sails';sails.into(over);settle(over);const cloth=over.children[0] as Mesh,move=airy(cloth,(x,y,z)=>gives.reduce((a,g)=>Math.max(a,g(x,y,z)),0),{reach:.24,wind:[.35,-1]})
+ // Leaves have a skin of their own, so they come after the paint.
+ if(l.tris){const m=l.build();m.name='Dry grass of the terrace';m.castShadow=false;s.sc.add(m)}
  glazing(s.sc,panes as Parameters<typeof glazing>[1],s.night,false,'Wind screens',true);s.root.remove(panes)
+ return move
 }

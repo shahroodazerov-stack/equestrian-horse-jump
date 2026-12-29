@@ -12,7 +12,7 @@ const {sin,cos,PI,hypot,pow,min,max,abs,floor}=Math
 // Distance haze like that of the buildings, for something scaled by k. Thick summer haze is grey, thin clear air is blue.
 export function hazed(m:T.MeshStandardMaterial,murk:number,k:number,rock=false){
  const before=m.onBeforeCompile
- m.onBeforeCompile=(s,r)=>{before.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`float far_=vFogDepth*${(1/k).toFixed(4)};vec3 through=exp(-far_*vec3(${murk>3?'1.9,2.1,2.4':'1.55,2.15,3.6'})*1e-5*${murk.toFixed(2)});if(fogDensity<0.)through=min(through,1.-air_(far_,-fogDensity));gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`)}
+ m.onBeforeCompile=(s,r)=>{before.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <fog_fragment>',`float far_=vFogDepth*${(1/k).toFixed(4)};vec3 through=exp(-far_*vec3(${murk>3?'1.9,2.1,2.4':'1.55,2.15,3.6'})*1e-5*${murk.toFixed(2)});if(fogDensity<0.)through=min(through,1.-airTaken_(far_,-fogDensity));gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`)}
  m.customProgramCacheKey=()=>'mark'+murk+k.toFixed(4)+rock
  return m
 }
@@ -55,8 +55,23 @@ function standard(root:T.Object3D,air:Air,k:number){
  const g=new T.PlaneGeometry(50,28.6,60,24);g.translate(25,-14.3,0)
  const m=hazed(new T.MeshStandardMaterial({map,roughness:.8,side:T.DoubleSide}),air.murk,k),time={value:0},before=m.onBeforeCompile
  m.onBeforeCompile=(s,r)=>{before.call(m,s,r);s.uniforms.time=time
-  s.vertexShader='uniform float time;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`float r_=position.x/50.,ph=position.x*.26-time*1.5+position.y*.07,ph2=position.x*.11-time*.83-position.y*.16;float a_=1.9*smoothstep(0.,.35,r_)*.26,b_=2.6*r_*.11;vec3 objectNormal=normalize(vec3(-(a_*cos(ph)+b_*cos(ph2)),.12*sin(ph2),1.));`)
-   .replace('#include <begin_vertex>','vec3 transformed=position;transformed.z+=1.9*smoothstep(0.,.35,r_)*sin(ph)+2.6*r_*sin(ph2);transformed.y-=r_*r_*7.+.8*sin(ph2*1.3)*r_;transformed.x*=.93;')}
+  s.vertexShader='uniform float time;varying vec2 lies_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`lies_=position.xy;float r_=position.x/50.,ph=position.x*.26-time*1.5+position.y*.07,ph2=position.x*.11-time*.83-position.y*.16;float a_=1.9*smoothstep(0.,.35,r_)*.26,b_=2.6*r_*.11;vec3 objectNormal=normalize(vec3(-(a_*cos(ph)+b_*cos(ph2)),.12*sin(ph2),1.));`)
+   .replace('#include <begin_vertex>','vec3 transformed=position;transformed.z+=1.9*smoothstep(0.,.35,r_)*sin(ph)+2.6*r_*sin(ph2);transformed.y-=r_*r_*9.+1.1*sin(ph2*1.3)*r_;transformed.x*=.91-.05*r_;')
+  // Two hundred kilos of cloth hang from one corner: long folds run out from there, cross ones where it swings back, and it is sewn
+  // together from webs a metre and a half wide. Held against the sun it lets a third of it through.
+  s.fragmentShader='uniform float time;varying vec2 lies_;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   float web_=lies_.y/1.5,wide_=fwidth(web_);diffuseColor.rgb*=(1.-.10*(1.-smoothstep(.02,.02+max(.04,wide_),abs(fract(web_)-.5)))*min(1.,.08/max(wide_,.001)))*(.97+.05*sin(floor(web_)*7.3));`)
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   {vec2 p=vec2(lies_.x+3.,1.5-lies_.y);float r=length(p),a=atan(p.y,p.x),go=time*.55,
+     h=(.30*sin(a*21.+.9*sin(r*.13-go)+1.7)+.16*sin(a*47.-r*.10+1.4*sin(r*.09+go*.7)))*smoothstep(1.,16.,r)*(1.-.45*smoothstep(26.,50.,r))
+      +.20*sin(lies_.x*.62+lies_.y*.34-time*1.5+1.3*sin(lies_.y*.21+go))*smoothstep(8.,34.,r)+.06*sin(lies_.x*1.9-lies_.y*1.1-time*1.9);
+    vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1)*faceDirection;
+    normal=normalize(abs(det)*normal-sign(det)*(dFdx(h)*r1+dFdy(h)*r2));}`)
+   .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+   #if NUM_DIR_LIGHTS > 0
+   reflectedLight.directDiffuse+=directionalLights[0].color*max(0.,-dot(normal,directionalLights[0].direction))*diffuseColor.rgb*.11;
+   #endif`)}
+ m.customProgramCacheKey=()=>'great flag'
  const flag=new T.Mesh(g,m);flag.position.set(.5,99,0);flag.rotation.y=-.5;flag.frustumCulled=false;root.add(flag)
  return (t:number)=>{time.value=t}
 }

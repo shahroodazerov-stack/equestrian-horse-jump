@@ -1,4 +1,5 @@
 // What the guests of a show sit on and at, once each; `stamp` in works.ts puts it up as often as it stands there.
+import {membrane} from '../joinery'
 import {paint} from '../surfaces'
 import type {stamp} from './works'
 
@@ -16,7 +17,6 @@ const laid=(b:Body_,low:boolean)=>{const china=paint('render',0xf4f2ea),glass=pa
  b.turn(glass,-.03,-.04,[[.042,.747],[.05,.86],[0,.86]],low?5:8);const leaf=paint('canvas',0x4d6a34);for(let i=0;i<(low?3:7);i++){const a=i*2.4,r=.07+.05*(i%3),h=.98+.05*(i%4),x=-.03+r*Math.sin(a),z=-.04+r*Math.cos(a),c=.03*Math.cos(a),d=.03*Math.sin(a);b.leaf(leaf,[-.03-c,.84,-.04+d],[-.03+c,.84,-.04-d],[x+c,h,z-d],[x-c,h-.02,z+d])}
  if(!low){b.slab(cloth,.02,.757,.30,.13,.02,.17,'b');b.slab(cloth,-.47,.754,.16,.10,.012,.15,'b');b.slab(paint('render',0x2c3a55),.46,.752,-.12,.11,.006,.20,'b');b.slab(paint('fibre',0x18191c),.12,.753,-.26,.075,.009,.15,'b')}}
 // A round table under a cloth that comes down to the floor and stands there in folds, none as deep as the next.
-export const table=(b:Body_)=>linen()(b)
-export const linen=(colour=0xf0eee8,low=false)=>(b:Body_)=>{const c=paint('canvas',colour),n=low?12:54,R=.77,P=(i:number,t:number):[number,number,number]=>{const a=2*Math.PI*i/n,f=low?0:Math.cos(a*9+1.1*Math.sin(a*2))*(.55+.45*Math.sin(a*3+1)),r=R+t*(.03+.062*f)+(t>.98?.012:0);return [r*Math.sin(a),.745-(t*.735),r*Math.cos(a)]}
- for(let i=0;i<n;i++){b.tri(c,[0,.745,0],P(i,0),P(i+1,0),[1,0,0]);for(const [t,u] of low?[[0,1]]:[[0,.07],[.07,.5],[.5,1]])b.quad(c,P(i,u),P(i+1,u),P(i+1,t),P(i,t),[0,1,0])}
+export const linen=(colour=0xf0eee8,low=false)=>(b:Body_)=>{const c=paint('canvas',colour),n=low?12:40,R=.77,at=(a:number,t:number):[number,number,number]=>{const q=.5+.5*Math.sin(a*8+1.7*Math.sin(a*2)),r=R+t*(.03+(low?0:.075)*q*q*(.6+.4*Math.sin(a*3+1)));return [r*Math.sin(a),.745-t*.735,r*Math.cos(a)]}
+ for(let i=0;i<n;i++)b.tri(c,[0,.745,0],at(2*Math.PI*i/n,0),at(2*Math.PI*(i+1)/n,0),[1,0,0]);membrane(b,c,(u,v)=>at(-2*Math.PI*u,v),n,low?1:3,false,'v')
  laid(b,low)}

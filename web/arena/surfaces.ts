@@ -43,20 +43,27 @@ const looks={
  // Limestone of a palace, cut in blocks that the builder lays himself: three hundred years of rain, soot and lichen. No layer either.
  ashlar:{tile:1,deep:1.3,metal:0,lie:'upright',rain:.95,tread:.6},
  // Plaster drawn as blocks, as on a Roman house: a course a foot high, joints a finger wide, limewash that the sun has eaten in patches. It takes the grain of the render.
- blocks:{tile:2,deep:1,metal:0,lie:'upright',rain:.8,tread:.4}
+ blocks:{tile:2,deep:1,metal:0,lie:'upright',rain:.8,tread:.4},
+ // Slates split from limestone, as on old English roofs: larger, thicker, and pale with three hundred years of lichen. The shader lays them like the others.
+ stoneslate:{tile:1,deep:.8,metal:0,lie:'upright',rain:.3,tread:.2}
 } as const satisfies Record<string,Look>
 export type Finish=keyof typeof looks
-const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-4
+const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-5
 
 // How a place is lived in. lived.ts sets it when a venue is built: age from 0
 // (opened yesterday) to 1, how far old roofs have settled in metres, and how
 // often a window has a flower box, washing, a cooler or a dish beside it.
 // Seen from the far end of the ring a wall lives by its unevenness, its courses and the shade in its
 // windows. body says how much of that a place gets: 1, or 0 in the two halls, which are looked at from near.
-export type Habit={body:number,age:number,sag:number,box:number,wash:number,cool:number,dish:number,awn?:number,cloth?:readonly number[],low:boolean}
+export type Habit={body:number,age:number,sag:number,box:number,wash:number,cool:number,dish:number,awn?:number,cloth?:readonly number[],
+ // How far, in metres, the wind lifts a roof of cloth. 0: it hangs still.
+ airs?:number,low:boolean}
 export const habit:Habit={body:1,age:.7,sag:.05,box:.05,wash:0,cool:0,dish:0,low:false}
 const worn={value:.7},body={value:1}
-export const ageing=(h:Habit)=>{Object.assign(habit,h);worn.value=h.age;body.value=h.body}
+// Seconds of the ride, how far cloth lifts, and where the wind goes to.
+const airs={value:new T.Vector4(0,0,.8,.6)}
+export const blowing=(seconds:number)=>{airs.value.x=seconds}
+export const ageing=(h:Habit)=>{Object.assign(habit,h);worn.value=h.age;body.value=h.body;airs.value.y=h.airs??0}
 
 // ---------------------------------------------------------------- the array
 // Until the pictures are here every layer is flat, as bright as the mean of the pictures.
@@ -79,7 +86,7 @@ function made(low:boolean){
  const m=new T.MeshStandardMaterial({roughness:.6,side:T.FrontSide})
  m.name=low?'Structure, plain':'Structure'
  m.onBeforeCompile=s=>{
-  s.uniforms.body_=body
+  s.uniforms.body_=body;s.uniforms.airs_=airs
   if(!low){s.uniforms.old_=worn;s.uniforms.finishA=tone;s.uniforms.finishN=relief;tone.value??=layers(180);relief.value??=layers();void loadSurfaces().catch(()=>{})}
   // Only seats carry dim. Read without a buffer it would hold whatever another program left there.
   s.vertexShader=`attribute vec4 ink,lay;
@@ -89,6 +96,12 @@ function made(low:boolean){
    #define dim 0.
    #endif
    varying vec3 vInk;varying float vOpen,vUp;
+   ${low?'':`uniform vec4 airs_;
+   // Cloth over people's heads is never quite still: three waves that do not meet the same way twice, and gusts that cross the ring. A roof lifts
+   // off its frame and lies down again; a wall only shows it in the light, for lettering hangs a finger before it.
+   vec3 blown_(vec3 p){vec2 d=airs_.zw,e=vec2(-d.y,d.x);float t=airs_.x,s=dot(p.xz,d),c=dot(p.xz,e),gust=.35+.65*smoothstep(-.6,.9,sin(t*.41-s*.05+1.7*sin(t*.093+c*.03)));
+    float A=s*.62-t*1.7+c*.23+p.y*.5,B=s*1.35-t*2.9-c*.55+1.3+p.y*.9,C=c*.83+t*1.15+s*.31;
+    return vec3(.62*sin(A)+.26*sin(B)+.34*sin(C),(.62*cos(A)*vec2(.62,.23)+.26*cos(B)*vec2(1.35,-.55)+.34*cos(C)*vec2(.31,.83)))*gust;}`}
    ${low?'varying vec3 at_;varying float mass_;':'varying vec3 at_,out_,lay_;flat varying int kind_;'}\n`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    vInk=ink.rgb*ink.rgb;vOpen=lay.w*(1.-dim);vUp=normal.y;
    ${low?`at_=position;{int k=int(ink.w*255.+.5);mass_=abs(normal.y)>.3?0.:k==${names.indexOf('ashlar')}?2.:${masses('k')}?1.:0.;}`:`{
@@ -96,7 +109,15 @@ function made(low:boolean){
     #ifdef USE_INSTANCING
     size_=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
     #endif
-    at_=position*size_;out_=normal/size_;lay_=lay.xyz;kind_=int(ink.w*255.+.5);}`}`)
+    at_=position*size_;out_=normal/size_;lay_=lay.xyz;kind_=int(ink.w*255.+.5);}
+    #ifndef USE_INSTANCING
+    if(airs_.y>0.&&kind_==${names.indexOf('canvas')}&&abs(normal.y)>.35)transformed.y+=airs_.y*smoothstep(1.9,2.7,position.y)*(blown_(position).x+1.2)*.45;
+    #endif`}`).replace('#include <beginnormal_vertex>',low?'#include <beginnormal_vertex>':`#include <beginnormal_vertex>
+    #ifndef USE_INSTANCING
+    if(airs_.y>0.&&int(ink.w*255.+.5)==${names.indexOf('canvas')}){vec3 b_=blown_(position);vec2 g_=b_.y*airs_.zw+b_.z*vec2(-airs_.w,airs_.z);float high=smoothstep(1.5,2.6,position.y)*airs_.y*3.2;
+     // The two faces of one sheet tilt together.
+     if(abs(normal.y)>.35)objectNormal=normalize(objectNormal-sign(normal.y)*high*vec3(g_.x,0.,g_.y));else objectNormal=normalize(objectNormal+sign(dot(normal.xz,airs_.zw)+1e-3)*high*.8*vec3(g_.x*.5,b_.x*.6,g_.y*.5));}
+    #endif`)
   s.fragmentShader=`varying vec3 vInk;varying float vOpen,vUp;uniform float body_;
    float ha_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    float va_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha_(i),ha_(i+vec2(1.,0.)),f.x),mix(ha_(i+vec2(0.,1.)),ha_(i+1.),f.x),f.y);}\n`+(low?'varying vec3 at_;varying float mass_;\n':`varying vec3 at_,out_,lay_;flat varying int kind_;uniform highp sampler2DArray finishA,finishN;uniform float old_;
@@ -174,7 +195,7 @@ function made(low:boolean){
       diffuseColor.rgb*=mix(vec3(1.),vec3(1.16,1.06,.98),step(.79,p)*old_*.8)*mix(vec3(1.),vec3(.78,.77,.80),step(p,.17)*old_*.7);
       diffuseColor.rgb*=1.-(.34*step(.955,one)-.22*step(one,.03))*fine_*old_;
       // Salt comes out of the joints.
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.52,.48),smoothstep(.66,.92,va_(vec2(way*.8+5.,at_.y*1.1)))*.17*old_*(.6+.8*va_(vec2(way*5.,at_.y*9.))));
+      diffuseColor.rgb=mix(diffuseColor.rgb,min(vec3(.55,.52,.48),diffuseColor.rgb*2.4+.02),smoothstep(.66,.92,va_(vec2(way*.8+5.,at_.y*1.1)))*.17*old_*(.6+.8*va_(vec2(way*5.,at_.y*9.))));
      }else if(kind_==${names.indexOf('stone')}){
       float row=floor(at_.y*2.),col=floor(way+.5*mod(row,2.)),one=ha_(vec2(col,row));float seen_=1.-smoothstep(.18,.5,reach_);diffuseColor.rgb*=1.+old_*((.12+.16*body_*seen_)*(one-.5)+.10*step(.93,one)-.13*step(one,.05));
       // Each block was dressed by another hand and sits a little proud or deep. The joint under it is in shade.
@@ -218,21 +239,26 @@ function made(low:boolean){
      float li=va_(p*vec2(1.7,1.2)+3.)*.55+va_(p*vec2(4.6,3.1))*.45;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.225,.16),smoothstep(.56,.78,li)*.36*old_);
      diffuseColor.rgb*=1.-.24*smoothstep(.52,.9,va_(vec2(p.x*.31,p.y*.02)))*old_;
     }
-    if(kind_==${names.indexOf('slate')}&&abs(up)<.97){
+    if((kind_==${names.indexOf('slate')}||kind_==${names.indexOf('stoneslate')})&&abs(up)<.97){bool pale_=kind_==${names.indexOf('stoneslate')};
      // Slates of a hand and a half by a hand, nailed row over row, each in the half of the one below. No two were split from
      // the same stone, those of the last storm are blue, and every one lies at its own angle, so the sky flickers over them.
      vec3 h_=normalize(vec3(n.z+1e-5,0.,-n.x)),s_=cross(h_,n);s_*=s_.y<0.?-1.:1.;
-     vec2 to_=vec2(1./.21,1./.115),p=vec2(dot(at_,h_),dot(at_,s_))*to_,dw_=vec2(max(abs(dot(px,h_)),abs(dot(py,h_))),max(abs(dot(px,s_)),abs(dot(py,s_))))*to_;
+     vec2 to_=pale_?vec2(1./.33,1./.21):vec2(1./.21,1./.115),p=vec2(dot(at_,h_),dot(at_,s_))*to_,dw_=vec2(max(abs(dot(px,h_)),abs(dot(py,h_))),max(abs(dot(px,s_)),abs(dot(py,s_))))*to_;
      float row=floor(p.y);p.x+=.5*mod(row,2.)+.16*ha_(vec2(row,3.));vec2 id=vec2(floor(p.x),row),in_=fract(p);float one=ha_(id),two=ha_(id.yx+7.),near_=1.-smoothstep(.35,1.3,max(dw_.x,dw_.y)),mid_=1.-smoothstep(1.2,5.,dw_.y);
      float bed=va_(p*vec2(.11,.09)),patch_=va_(p*vec2(.045,.06)+31.),few=va_(p*vec2(.43,.55)+5.);
      diffuseColor.rgb*=1.+near_*(.30*(one-.5)+.16*step(.95,two)-.20*step(two,.05))+mid_*.24*(few-.5)+.34*(bed-.5);
      diffuseColor.rgb*=mix(vec3(1.),two<.5?vec3(.97,1.,1.06):vec3(1.05,1.,.95),near_*.7)*mix(vec3(1.),vec3(.86,.94,1.10),smoothstep(.68,.74,patch_)*.8);
      // The tail of each row lies a finger proud: a dark line under it, and a pale one where the edge was cut.
      float tail=1.-smoothstep(.05,.10+dw_.y,in_.y),head=(1.-smoothstep(.02,.05+dw_.y,abs(in_.y-.17)))*step(.12,in_.y),side=1.-smoothstep(.015,.035+dw_.x,min(in_.x,1.-in_.x));
-     diffuseColor.rgb*=(1.-.40*near_*tail)*(1.+.10*near_*head)*(1.-.20*near_*side);
-     slope_+=near_*(vec2(one,ha_(id+19.))-.5)*vec2(.13,.17);rough_=mix(.62,.50+.22*two,near_);
+     diffuseColor.rgb*=(1.-(pale_?.52:.40)*near_*tail)*(1.+.10*near_*head)*(1.-.20*near_*side);
+     slope_+=near_*(vec2(one,ha_(id+19.))-.5)*vec2(.13,.17);rough_=pale_?.93:mix(.62,.50+.22*two,near_);
      // Grey lichen in rounds, and soot that rain has drawn down in lines.
-     float li=va_(p*vec2(.9,.5)+3.)*.6+va_(p*vec2(2.6,1.5))*.4;diffuseColor.rgb=mix(diffuseColor.rgb,min(vec3(.26,.27,.24),diffuseColor.rgb*2.2+.012),smoothstep(.70,.80,li)*.45*old_);
+     float li=va_(p*vec2(.9,.5)+3.)*.6+va_(p*vec2(2.6,1.5))*.4;if(pale_){
+      // Lichen covers nearly all of it: rounds of bone white and mustard, bare dark stone only where a slate is new or the rain runs, moss in the joints.
+      float l2=va_(p*vec2(.23,.31)+17.)*.55+va_(p*vec2(.71,.93)+2.)*.45,l3=va_(p*vec2(3.7,2.9)+11.);
+      diffuseColor.rgb*=mix(1.,.62,smoothstep(.55,.80,l2)*.8)*(1.+.42*(li-.5)+near_*.34*(l3-.5));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.0,.70),smoothstep(.56,.74,va_(p*vec2(.37,.41)+41.))*.6);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.09,.05),near_*tail*.35*smoothstep(.4,.7,l2));
+     }else diffuseColor.rgb=mix(diffuseColor.rgb,min(vec3(.26,.27,.24),diffuseColor.rgb*2.2+.012),smoothstep(.70,.80,li)*.45*old_);
      diffuseColor.rgb*=1.-.24*smoothstep(.52,.9,va_(vec2(p.x*.31,p.y*.02)))*old_;
     }
     // Roofs: each tile its own tone, moss and lichen where the sun does not dry them.

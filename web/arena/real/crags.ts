@@ -63,7 +63,7 @@ function stone(o:Look){
     vec3 flatN=vec3(w.g*2.-1.,0.,-(w.r*2.-1.)),looseN=vec3(r.g*2.-1.,0.,-(r.r*2.-1.));
     rock=mix(rock,head,flat_*.85);lean_=mix(lean_,flatN*.8,flat_*(1.-.5*bare_));rock=mix(rock,loose,foot);lean_=mix(lean_,looseN*1.1,foot);
     // What stands for the range beyond the canyon has the air of its true distance before it.
-    rock=mix(rock,vec3(.185,.190,.215),.62*smoothstep(980.,992.,-at_.x)*step(-196.,at_.z));
+    rock=mix(rock,vec3(.205,.180,.165),.55*smoothstep(980.,992.,-at_.x)*step(-196.,at_.z));
     diffuseColor.rgb=rock;sun_=1.;loose_=foot;late_=0.;float far_=smoothstep(980.,992.,-at_.x)*step(-196.,at_.z);
     #if NUM_DIR_LIGHTS>0
     {vec3 d=directionalLights[0].direction;sun_=mix(1.,smoothstep(.15,.85,lit_.y),smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[0])})));sun_*=mix(1.,smoothstep(.15,.85,lit_.z),late_=(1.-.75*far_)*smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[1])})));}

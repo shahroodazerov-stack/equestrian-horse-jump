@@ -233,10 +233,12 @@ export function show(sc:T.Scene,c:Course,low:boolean){
     // lamp. One window in five or six is lit there, and no two of them alike.
     if(s.fragmentShader.includes('totalEmissiveRadiance+=glow;'))s.fragmentShader=s.fragmentShader.replace('totalEmissiveRadiance+=glow;',`{vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix),c_=floor(w_/vec3(4.,3.8,4.));float r_=fract(sin(dot(c_,vec3(12.9898,78.233,37.719)))*43758.5453);
      totalEmissiveRadiance+=glow*mix(1.,step(.82,r_)*(.3+1.5*fract(r_*57.))+.04,smoothstep(60.,220.,length(w_.xz)));}`)
+    // The crowns of palms stand above the beams: in the photographs a dim olive, hardly a colour.
+    if(palm)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=.62*mix(vec3(1.16,1.,.66)*dot(outgoingLight,vec3(.2126,.7152,.0722)),outgoingLight,.42);\n#include <opaque_fragment>')
     if(!wood&&m.fog&&s.fragmentShader.includes('#include <fog_fragment>'))return
-    s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,` {float dark_=${wood?(own?.wood?.[0]??.17).toFixed(2)+'*':''}mix(1.,.035,smoothstep(${wood&&own?.wood?'4.,'+own.wood[1].toFixed(1):far_},length(max(abs((cameraPosition-vViewPosition*mat3(viewMatrix)).xz)-vec2(43.5,58.5),0.))));gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*dark_+totalEmissiveRadiance;${palm?/* Their crowns stand above the beams: in the photographs a dim olive, hardly a colour. */'gl_FragColor.rgb=.74*mix(vec3(1.16,1.,.66)*dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722)),gl_FragColor.rgb,.42);':''}}\n}`)
+    s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,` {float dark_=${wood?(own?.wood?.[0]??.17).toFixed(2)+'*':''}mix(1.,.035,smoothstep(${wood&&own?.wood?'4.,'+own.wood[1].toFixed(1):far_},length(max(abs((cameraPosition-vViewPosition*mat3(viewMatrix)).xz)-vec2(43.5,58.5),0.))));${wood&&own?.lit?`{vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix);${own.lit.map(([x,z,r,k])=>`dark_+=${k.toFixed(2)}*exp(-dot(w_.xz-vec2(${x.toFixed(1)},${z.toFixed(1)}),w_.xz-vec2(${x.toFixed(1)},${z.toFixed(1)}))/${(r*r).toFixed(1)});`).join('')}}`:''}gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*dark_+totalEmissiveRadiance;${own?.bowl?`{vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix);gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(1.),vec3(${own.bowl.left.join()}),smoothstep(0.,${own.bowl.over.toFixed(1)},length(max(abs(w_.xz-vec2(0.,${own.bowl.ring[2].toFixed(2)}))-vec2(${own.bowl.ring[0].toFixed(2)},${own.bowl.ring[1].toFixed(2)}),0.)))*smoothstep(${(own.bowl.under+1).toFixed(1)},${(own.bowl.under-1).toFixed(1)},w_.y))+totalEmissiveRadiance;}`:''}}\n}`)
    }
-   m.customProgramCacheKey=()=>key+'night'+far_+wood+palm+(own?.wood??'')
+   m.customProgramCacheKey=()=>key+'night'+far_+wood+palm+(own?.wood??'')+(own?.bowl?'bowl':'')+(wood?own?.lit??'':'')
   })
   if(follow.length)ringOnly(sc,masts)
   if(sc.userData.lampDistant)lowOnly(sc)

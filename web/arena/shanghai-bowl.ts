@@ -90,8 +90,11 @@ export function walk(t:Tiers,q:Boards,x0:number,x1:number,bays:readonly Bay[],o:
   if(kind==='pier'){b.slab(wall(),m,(y+head)/2,Z,w,head-y,.8,'tbk');continue}
   if(kind==='cloth'){b.quad(dim(),[p,Y,Z-.1],[e,Y,Z-.1],[e,head,Z-.1],[p,head,Z-.1]);rear(t,q,p,e,Y-.1,head-.15,Z,o.wide);continue}
   // A room under the roof: by day nothing is seen of it but the frames, a strip of lamps and whoever stands near the glass.
-  if(kind==='room'){const B=Z-4.2;const back=paint('render',0x57514b);b.quad(back,[p,y,B],[e,y,B],[e,head,B],[p,head,B]);b.quad(dark(),[p,y,B],[p,y,Z],[p,head,Z],[p,head,B]);b.quad(dark(),[e,y,Z],[e,y,B],[e,head,B],[e,head,Z]);b.quad(dark(),[e,head-.02,Z],[p,head-.02,Z],[p,head-.02,B],[e,head-.02,B],[1,0,0])
-   if(!low)for(let x=p+1.4;x<e-1;x+=2.6+2*hash(x,j0)){const k=hash(x,3);if(k<.45)b.slab(paint('render',0x55524d),x,y+1.1,B+.12,.95,2.2,.1,'');else if(k<.7)b.slab(paint('timber',0x4a3a2c),x,y+.95,B+.5,1.7,1.05,.6,'b');if(k>.3)t.person(x+.8,y,Z-1.2-1.6*k,false)}}
+  if(kind==='room'){const B=Z-4.2;const back=paint('render',0x726b61);b.quad(back,[p,y,B],[e,y,B],[e,head,B],[p,head,B]);b.quad(dark(),[p,y,B],[p,y,Z],[p,head,Z],[p,head,B]);b.quad(dark(),[e,y,Z],[e,y,B],[e,head,B],[e,head,Z]);b.quad(dark(),[e,head-.02,Z],[p,head-.02,Z],[p,head-.02,B],[e,head-.02,B],[1,0,0])
+   if(!low)for(let x=p+1.4;x<e-1;x+=2.6+2*hash(x,j0)){const k=hash(x,3);if(k<.45)b.slab(paint('render',0x55524d),x,y+1.1,B+.12,.95,2.2,.1,'');else if(k<.7)b.slab(paint('timber',0x4a3a2c),x,y+.95,B+.5,1.7,1.05,.6,'b');if(k>.3)t.person(x+.8,y,Z-1.2-1.6*k,false);
+    // Posters on the wall, a pot with a tall plant before every third pane, a strip of daylight tubes under the ceiling.
+    if(k>.55)b.quad(paint('render',[0xc8ccd0,0x8fa3ba,0xb8a68c][floor(k*29)%3]),[x-1.2,y+1.0,B+.03],[x+.1,y+1.0,B+.03],[x+.1,y+2.6,B+.03],[x-1.2,y+2.6,B+.03],[1,0,0])}
+   if(!low&&!q.evening){b.hue=[5,5.1,5.2];for(let x=p+1.1;x<e-1.6;x+=2.9)b.quad(paint('render',0xf4f4f0),[x+1.5,head-.09,Z-1.6],[x,head-.09,Z-1.6],[x,head-.09,Z-1.74],[x+1.5,head-.09,Z-1.74],[1,0,0]);b.hue=undefined}}
   // A terrace: a low pane on the parapet, the glass of the house set back behind it.
   if(kind==='terrace'){b.quad(paint('glass',0x232b31),[p,Y-.6,Z-4.4],[e,Y-.6,Z-4.4],[e,head,Z-4.4],[p,head,Z-4.4]);b.slab(rail(),m,Y+1.05,Z,w,.05,.07,'');clear(panes,m,Y+.52,Z,w,.96);if(q.evening)q.glow.lamps(t.world([p,head-.10,Z-1.3]),t.world([e,head-.10,Z-1.3]),2.6,1.6);continue}
   if(q.evening&&kind!=='open'){const guests=o.y!==undefined,B=kind==='room'?Z-4.1:Z-3.4,k=guests?.42:kind==='room'?1.4:kind==='lounge'?2.3:.7;q.glow.wall(t.world([p,Y-.7,B]),t.world([e,Y-.7,B]),head-Y+.6,k,{dark:guests?.12:.4});q.glow.lamps(t.world([p,head-.10,Z-1.3]),t.world([e,head-.10,Z-1.3]),1.9);if(guests){q.glow.lamps(t.world([p,head-.12,Z-2.6]),t.world([e,head-.12,Z-2.6]),2.3);if(w>20)for(const [u,k] of [[-6.2,.7],[1.1,1.6],[2.3,1.3],[8.4,.6]])mirrored(t,q,m+u,Y+.62,Z+.08,k)}}
@@ -138,7 +141,7 @@ const frame=(i:number,k:number)=>{const a=(i+.5)*step;return {x:bend.x+flat*Math
 // How high they hang: by day under the head of the low glass, in the evening under that of the tall one.
 export const rim_=(evening:boolean)=>evening?.62:.34
 // White boxes with flowers hang on the rail of the glass, by twos and threes and not before every table. In the frame of the bank.
-const hung=(j:number,l:number,e:number,up=.34):P3[]=>{const out:P3[]=[];if(j)for(let x=l+1.2+3*hash(j,l);x<e-(e-l<8?1:2.6);x+=4.0+5*hash(x,j)){const n=1+floor(hash(j,x)*2.2);for(let i=0;i<n;i++)if(x+i*1.02<e-.5)out.push([x+i*1.02,level(j)+up+.012*(hash(x,i)-.5),.10-depth(j)])}return out}
+const hung=(j:number,l:number,e:number,up=.34):P3[]=>{const out:P3[]=[];if(j)for(let x=l+1.2+3*hash(j,l);x<e-(e-l<8?1:2.6);x+=4.0+5*hash(x,j)){const n=1+floor(.35+hash(j,x)*2.4);for(let i=0;i<n;i++)if(x+i*1.02<e-.5)out.push([x+i*1.02,level(j)+up+.012*(hash(x,i)-.5),.10-depth(j)])}return out}
 // All of them in the world, and which way they lie, for the flowers.
 export function boxes(up:number){
  const out:(readonly [number,number,number,number])[]=[],put=(f:{x:number,z:number,yaw:number},[u,y,v]:P3)=>{const c=Math.cos(f.yaw),s=sin(f.yaw);out.push([f.x+c*u+s*v,f.z-s*u+c*v,y,f.yaw+PI])}
@@ -157,9 +160,9 @@ function covered(b:Tiers['b'],m:ReturnType<typeof paint>,x:number,y:number,z:num
 const slab_=()=>paint('concrete',0x92989e),tread_=()=>paint('concrete',0x9ba1a6),navy=()=>paint('render',0x1b2746)
 // The glass, the tables and whoever sits there, on one terrace from l to e.
 function laid(t:Tiers,q:Boards,j:number,l:number,e:number){
- const {b,low,r}=t,T=terrace.tread,y=level(j),z=-depth(j),cover=paint('canvas',q.evening?0x4a5160:0xd3d8df),cloths=[paint('canvas',0x4c5f8e),paint('canvas',0xc9cfd8),paint('canvas',0xb4bfd0)],ware=paint('render',0xe6e7e6),steel=rail()
+ const {b,low,r}=t,T=terrace.tread,y=level(j),z=-depth(j),cover=paint('canvas',q.evening?0x4a5160:0xb9c0ca),cloths=q.evening?[paint('canvas',0x4c5f8e),paint('canvas',0xc9cfd8),paint('canvas',0xb4bfd0)]:[paint('canvas',0x3f5078),paint('canvas',0xa3aec0),paint('canvas',0x7f8fae)],ware=paint('render',0xe6e7e6),steel=rail()
  // The glass stands a hand's breadth behind the edge, only as high as the seat of a chair by day (605) and as high as the table in the evening classes (974), a dark tube along its head.
- if(j){const g=z-.07,h=y+(q.evening?.86:.60);for(let a=l;a<e-.01;){const u=((a-l)%run)/run,c=min(e,a+(1-u)*run);q.print.quad(...four(t,a,c,y+.03,h,g),q.film(),[u,u+(c-a)/run]);a=c}
+ if(j){const g=z-.07,h=y+(q.evening?.86:.60);for(let a=l;a<e-.01;){const u=((a-l+7.9*j+11*hash(l,j))%run)/run,c=min(e,a+(1-u)*run);q.print.quad(...four(t,a,c,y+.03,h,g),q.film(),[u,u+(c-a)/run]);a=c}
   b.pipe(steel,[[l,h+.02,g],[e,h+.02,g]],.019,low?3:5);for(let i=0,n=max(1,round((e-l)/(low?3:1.5)));i<=n;i++)b.bar(steel,[l+(e-l)*i/n,y,g-.03],[l+(e-l)*i/n,h,g-.03],.03,.012,false)
   for(const x of [l,e]){b.pipe(steel,[[x,h+.02,g],[x,h+.02,g-T+.5]],.017,3);b.pipe(steel,[[x,y,g-T*.45],[x,h,g-T*.45]],.017,3)}}
  const n=max(1,floor((e-l)/2.55)),w=(e-l)/n
@@ -171,7 +174,7 @@ function laid(t:Tiers,q:Boards,j:number,l:number,e:number){
    if(own<.5)b.turn(paint('zinc',0xb4bac0),m+.3*w*(own-.3),Z+.08,[[.07,y+H],[.10,y+H+.21],[.092,y+H+.21],[.06,y+H+.05]],7);if(own>.3)b.turn(paint('fibre',own<.6?0x1d2b22:0x2b1a18),m-.3*w*(own-.5),Z+.12,[[.036,y+H],[.036,y+H+.19],[.013,y+H+.26],[.013,y+H+.31]],6)}
   for(let c=0;c<3;c++){const x=m+(c-1)*min(.70,w*.3)+(hash(c,m,j)-.5)*.18
    // Somebody has got up and stands at the glass now and then. Elsewhere the back of a chair is there.
-   const by=hash(m,c,j+9);if(by<.60)covered(b,cover,x+.16*(hash(c,j,m)-.5),y,z-.20,-1,low);else if(by>.93)t.person(x,y,z-.34,false)
+   const by=hash(m,c,j+9);if(by<(q.evening?.60:.22))covered(b,cover,x+.16*(hash(c,j,m)-.5),y,z-.20,-1,low);else if(by>.93)t.person(x,y,z-.34,false)
    covered(b,cover,x,y,z-1.52,1,low);if(r()<.80)t.person(x,y,z-1.27,true)}
  }
  if(hash(l,j,5)<.35)t.person(l+.4,y,z-1.35,false,PI/2,'waiter')

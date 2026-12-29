@@ -2,6 +2,7 @@
 // 6 m, a gangway with stairs in the middle, low walls between the parties at the far half, and the balcony behind the
 // last row. Red cloths over white ones towards the gate, white ones further up, and chairs of clear plastic or white
 // wood. At the end the desks of the jury and of the television look down the whole ring.
+import {strolls} from './real/passing'
 import * as T from 'three'
 import {rand} from '../mesh'
 import type {Body,P3} from './body'
@@ -54,6 +55,7 @@ export function tables(s:Stage,b:Body,o:{rail:number,grey:T.Material,steel:T.Mat
   for(let z=p+.6;z<q-.4;z+=.62)if(r()<.8)guest(e-3.1-.2*r()-(r()<.4?1.5:0),by,z,PI/2+.6*(r()-.5),.5,r()<.8)
  }
  b.leaf(dark,[e-2.6,top,z0],[e-2.6,top,z1],[e-2.6,top+2.4,z1],[e-2.6,top+2.4,z0])
+ strolls(s.sc,[{way:[[e-1.35,z0+1],[e-1.3,(z0+z1)/2],[e-1.35,z1-1]],y:top+.012,n:9,wide:.9}],{low,seed:61})
  // ---- The desks
  desks(s,b,grey,floor,steel,guest,hand)
  // ---- Tables, chairs and who sits there

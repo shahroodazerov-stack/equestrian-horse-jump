@@ -24,7 +24,7 @@ import type {Ground} from '../physics/ground'
 import {readHole,trail} from './holes'
 import {lanes} from './treads'
 import {railBox,type RailBox} from './rail-box'
-import {combOf,lines} from './comb'
+import {combOf,lines,wheels} from './comb'
 import {gap,rowsLight,rowsOf,rowsPlace,rowsRead} from './sand-rows'
 import {lateUnderGlass} from '../light/places'
 import {stops} from '../../content/circuit'
@@ -578,7 +578,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     ${!court&&comb&&rake.bands?`{float s_=comb_.x/${n(rake.width)},p_=floor(s_),z_=.05+min(.3,px);diffuseColor.rgb*=1.+(1.-.6*worn)*${n(rake.bands)}*(mix(groundHash(vec2(p_,3.)),groundHash(vec2(p_+1.,3.)),smoothstep(1.-z_,1.,s_-p_))-.5)*vec3(1.12,1.,.72);}`:''}
     ${court||comb?'':`vec2 way=vec2(${n(rake.x,6)},${n(rake.z,6)});float s_=(dot(q,way)+lay.r)/${n(rake.width)},p_=floor(s_),t_=s_-p_,z_=.08+px;
     diffuseColor.rgb*=1.+(1.-.7*worn)*.045*(mix(groundHash(vec2(p_,3.)),groundHash(vec2(p_+1.,3.)),smoothstep(1.-z_,1.,t_))-.5);`}
-    ${comb?lines(drag?{...rake,spacing:gap}:rake,comb,!!drag):''}
+    ${comb?lines(drag?{...rake,spacing:gap}:rake,comb,!!drag):''}${comb&&rake.wheels?wheels(box,site,rake.wheels):''}
     ${g.lamps?`// Sand that was watered at sunset is dark all through. White sand under white lamps is noon.
     diffuseColor.rgb*=vec3(.80,.77,.73);`:''}
    }
@@ -588,6 +588,16 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    {float g_=log2(max(px*1.05,.0052)),i_=floor(g_),h_=g_-i_,a_=exp2(-i_)*.17;
     float chip=smoothstep(.76,.86,mix(groundNoise(q*a_+23.),groundNoise(q*a_*.5+23.),h_)*.62+mix(groundNoise(q*a_*2.4+5.),groundNoise(q*a_*1.2+5.),h_)*.38)*step(.42,groundNoise(q*a_*.31+3.));
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.44,.43,.44),chip*${n(crumbs)}*(1.-.5*smoothstep(.05,.25,px)));}`:''}
+   ${rake.trails?`// Whoever rode here before him rode in curves, twenty and thirty metres to a turn. A stride's breadth of sand was pressed or thrown up along each, and
+   // that is what one sees from a stand: long bows across each other, some pale, some with all the crumbs in them. Close by they are lost.
+   float bows_=.5;{vec2 b_=q+2.2*vec2(a1_-.5,a2_-.5);float far_=smoothstep(.003,.012,px),sum_=0.,all_=.001;
+    for(int i=0;i<3;i++){float k_=.55+float(i)*1.05,o_=float(i)*17.3;vec2 d_=vec2(cos(k_),sin(k_)),e_=vec2(-d_.y,d_.x);float v_=dot(b_,e_),u_=dot(b_,d_)+(i==1?-.017:.021)*v_*v_,m_=smoothstep(.42,.66,groundNoise(q*.075+o_));
+     sum_+=m_*(.62*groundNoise(vec2(u_*1.15+o_,v_*.055))+.38*groundNoise(vec2(u_*3.1+o_,v_*.13+4.)));all_+=m_;}
+    bows_=mix(.5,smoothstep(.26,.74,(sum_+.5*.45)/(all_+.45)),far_);diffuseColor.rgb*=1.+${n(rake.trails*.20)}*(bows_-.5)*vec3(1.05,1.,.90);}`:''}
+   ${rake.grit?`// From across the ring every crumb is a speck, light on one side and dark on the other, never smaller than what a lens can draw.
+   {float g_=log2(max(px*1.7,.010)),i_=floor(g_),h_=g_-i_,a_=exp2(-i_),w_=smoothstep(.004,.016,px)*${n(rake.grit)};
+    float n_=mix(groundNoise(q*a_+41.),groundNoise(q*a_*.5+41.),h_),m_=mix(groundNoise(q*a_*.43+9.),groundNoise(q*a_*.215+9.),h_),spot_=smoothstep(.66,.84,.60*n_+.40*m_)*${rake.trails?`mix(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn),.07+1.15*smoothstep(.22,.74,.26*a3_+.10*a1_+.62*worn)*(1.75-1.5*bows_),${n(rake.trails)})`:'(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn))'};
+    diffuseColor.rgb*=1.+w_*.40*(n_-.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(${rake.lump.map(v=>n(v*.72)).join()}),spot_*w_*.9);}`:''}
    ${rake.chips&&near?`// Felt, cut small, holds this sand together. The flakes come to the top and lie there like leaves: pale, each at its own slant,
    // with its shadow on one side. From twenty metres they are one colour with the sand.
    {float seen_=1.-smoothstep(.006,.020,px),over_=0.,foot_=0.;vec2 tip_=vec2(0.);
@@ -620,7 +630,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.damp,rake.shade.join(),rake.pits,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,rake.grit,rake.trails,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.damp,rake.shade.join(),rake.pits,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
  mat.needsUpdate=true
  return true
 }

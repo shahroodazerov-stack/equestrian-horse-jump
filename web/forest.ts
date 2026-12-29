@@ -39,6 +39,8 @@ const regions:Record<string,Record<Species,string[]>>={
  nordic:{palm:[],olive:['oak0+','birch1+','maple0+','birch2+','oak2+'],pine:['pine3','pine4','fir1'],cypress:['fir1'],scrub:['bush0','small0']},
  coastal:{palm:[],olive:['oak2+','birch1+','maple2+','birch2+'],pine:['pine3','small0'],cypress:['pine2'],scrub:['bush1','bush2']},
  tropics:{palm:[],olive:['palm0','leaf1','palm1','leaf2','palm0'],pine:['leaf1','palm1'],cypress:['palm1'],scrub:['bush0','bush2']},
+ // The dune of Miami Beach (web/arena/miami.ts), which has palms of its own near the ring.
+ dune:{palm:[],olive:['oak1+','oak2+','leaf2','oak0+'],pine:['oak2+','oak1+'],cypress:['palm1'],scrub:['hazel1','bush0','hazel0','bush2']},
  // Rio between the wood and the lagoon: figs, mangoes and almond trees with closed, dark crowns, bananas and ferns under them. Palms only where one was planted.
  lagoon:{palm:[],olive:['oak1+','oak0+','maple1+','oak2+','oak1+','oak0+','leaf2'],pine:['oak2+','oak1+'],cypress:['palm0'],scrub:['hazel1','banana0','hazel0','hazel1','treefern0','hazel0']},
  gums:{palm:[],olive:['gum2','gum4','gum3','gum4'],pine:['gum3','gum2'],cypress:['gum3'],scrub:['bush1','bush2']},
@@ -50,8 +52,8 @@ const regions:Record<string,Record<Species,string[]>>={
 }
 Object.assign(regions,{
  // The plain east of Athens: old olives, cypresses that wind and drought have left ragged, stone pines along the roads.
- mesogeia:{palm:[],olive:['olive3','olive2','olive3'],pine:['roman4','roman3'],cypress:['cypress5','cypress4','cypress6'],scrub:['bush1','bush2','bush1','hazel0']},
- villa:{palm:[],olive:['roman1','maple1+','roman4','oak1+'],pine:['roman4','roman1'],cypress:['cypress2','cypress3'],scrub:['bush0','bush1']},
+ mesogeia:{palm:[],olive:['olive3','olive0!','olive2','olive1!','olive0!','olive3','olive1!'],pine:['stone2','stone3'],cypress:['cypress5','cypress4','cypress6'],scrub:['bush1','bush2','bush1','hazel0']},
+ villa:{palm:[],olive:['stone2!','maple1+','stone3!','oak1+'],pine:['stone3!','stone2!'],cypress:['cypress2','cypress3'],scrub:['bush0','bush1']},
  foothills:{palm:[],olive:['maple1+','birch1+','oak2+','maple2+','spruce0','maple1+','oak2+'],pine:['spruce0','spruce1','spruce0'],cypress:['spruce1'],scrub:['bush0','small0','bush0']},
  // Villa Borghese: tall umbrella pines over holm oaks, and planes along the roads.
  borghese:{palm:[],olive:['oak1+','oak0+','roman1','oak2+','maple1+','oak0+'],pine:['roman0','roman2','roman1','roman5','roman3','roman4'],cypress:['cypress4','cypress6','cypress5'],scrub:['bush0','bush1']},
@@ -66,7 +68,7 @@ Object.assign(regions,{
  weald:{palm:[],olive:['oak0+','oak1+','maple1+','oak2+','maple2+','oak1+','birch1+'],pine:['maple2+','oak2+','pine1'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
  september:{palm:[],olive:['oak1+','maple1+','oak0+','oak2+','maple2+','oak1+','oak0+','maple0','oak2+'],pine:['maple2+','pine1'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
 })
-for(const r of [south,parkland,alps,...Object.values(regions)])r.palm=['tropics','gums','lagoon'].some(k=>regions[k]===r)?palm:['palm2','palm1']
+for(const r of [south,parkland,alps,...Object.values(regions)])r.palm=['tropics','gums','lagoon','dune'].some(k=>regions[k]===r)?palm:['palm2','palm1']
 export function palette(site:number|string,field:boolean){
  if(field)return south
  if(typeof site==='string')return regions[site]??parkland
@@ -78,7 +80,7 @@ export function palette(site:number|string,field:boolean){
 // a maple or an oak in autumn.
 const plain=(n:string)=>n.replace(/[+!]$/,'')
 // What a setting asks for by name (Plant.name) and no species of its country stands for.
-const besides:Record<string,string[]>={borghese:['cypress7'],mesogeia:['cypress8','cypress9'],lagoon:['hazel1'],ljung:['pine2','pine3','pine4','hazel0','hazel1'],pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
+const besides:Record<string,string[]>={borghese:['cypress7'],mesogeia:['cypress8','cypress9','cypress10'],lagoon:['hazel1'],ljung:['pine2','pine3','pine4','hazel0','hazel1'],pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
 export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|roman|monterey|abele|cypress[2-6]|olive[23]|hazel0|grove|banana|treefern)/.test(n)))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
@@ -167,7 +169,7 @@ export type Look={tint?:(p:Plant)=>T.Color,name:string,strand?:number,crowd?:(p:
 // A specimen with a picture of its own is as it was painted, except these.
 const worn:Record<string,[number,number,number]>={'poplar0+':[.48,.50,.43],'poplar1+':[.52,.54,.47],'poplar2+':[.50,.52,.44],'poplar3+':[.70,.74,.64],'poplar4+':[.76,.79,.66]}
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
-export const season:Record<string,[number,number,number]>={'blossom0!':[.105,.098,.22],'blossom1!':[.118,.106,.24],grove0:[.80,.72,.98],grove1:[.75,.70,.96],grove2:[.82,.73,.94],monterey0:[.62,.60,.40],monterey1:[.58,.58,.40],monterey2:[.62,.60,.40],cypress4:[.84,.76,.90],cypress5:[.84,.76,.90],cypress6:[.84,.76,.90],roman0:[.63,.80,.82],roman1:[.63,.80,.82],roman2:[.63,.80,.82],roman3:[.63,.80,.82],roman4:[.63,.80,.82],roman5:[.63,.80,.82],cypress7:[.86,.84,.90],birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.77,.72,.58],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce0!':[1.75,1.95,.95],'spruce4!':[1.18,1.10,.92],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],giant2:[.80,.98,.66],giant3:[.80,.98,.66],'giant3!':[1.30,1.14,.62],giant4:[.80,.98,.70],'giant4!':[1.22,1.22,.70],'stone2!':[.56,.70,.66],'stone3!':[.60,.73,.68],olive2:[.94,1.0,.80],olive3:[.95,1.0,.82],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],'poplar0+':[.50,.58,.40],'poplar1+':[.54,.63,.43],'poplar2+':[.53,.62,.43]}
+export const season:Record<string,[number,number,number]>={'olive0!':[1.02,1.08,2.2],'olive1!':[.96,1.02,2.05],'blossom0!':[.105,.098,.22],'blossom1!':[.118,.106,.24],grove0:[.80,.72,.98],grove1:[.75,.70,.96],grove2:[.82,.73,.94],monterey0:[.62,.60,.40],monterey1:[.58,.58,.40],monterey2:[.62,.60,.40],cypress4:[.84,.76,.90],cypress5:[.84,.76,.90],cypress6:[.84,.76,.90],roman0:[.63,.80,.82],roman1:[.63,.80,.82],roman2:[.63,.80,.82],roman3:[.63,.80,.82],roman4:[.63,.80,.82],roman5:[.63,.80,.82],cypress7:[.86,.84,.90],birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.77,.72,.58],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce0!':[1.75,1.95,.95],'spruce4!':[1.18,1.10,.92],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],giant2:[.80,.98,.66],giant3:[.80,.98,.66],'giant3!':[1.30,1.14,.62],giant4:[.80,.98,.70],'giant4!':[1.22,1.22,.70],'stone2!':[.56,.70,.66],'stone3!':[.60,.73,.68],olive2:[.94,1.0,.80],olive3:[.95,1.0,.82],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],'poplar0+':[.50,.58,.40],'poplar1+':[.54,.63,.43],'poplar2+':[.53,.62,.43]}
 // Plants that never grow into trees, in metres.
 const tallest:Record<string,number>={hazel0:4.4,hazel1:2.6,briar0:1.7,'briar0+':1.7,banana0:5.6,banana1:6.4,treefern0:5.2,azalea0:2.1,azalea1:3.0}
 type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry,reach?:T.IUniform<number>}
@@ -222,13 +224,14 @@ function onlyWhere(m:T.Mesh,{place,shape}:Stand,g:T.InstancedBufferGeometry){
  m.onBeforeShadow=(_r,_o,_camera,sun)=>ask(sun);m.onAfterShadow=back
 }
 // The same trees stand greener or browner in one country than in another: by the name of the planting and the kind.
-const greens:Record<string,Record<string,readonly [number,number,number]>>={borghese:{olive:[1.02,.80,1.04]},
+const greens:Record<string,Record<string,readonly [number,number,number]>>={// Olives and pines on dry ground in July: grey green and rather dark, the light only on the outermost leaves.
+ mesogeia:{olive:[.60,.60,.50],pine:[.80,.80,.70]},borghese:{olive:[1.02,.80,1.04]},
  // Along the ditch of the Kralingse Bos the maples are nearly black against the sky. The white poplars between them are olive grey, not blue.
  kralingen:{olive:[.54,.58,.62],pine:[.54,.58,.62],abele1:[.62,.63,.74],abele2:[.60,.62,.72]},
  // Zelkova, camphor and oak in the wet heat of a Tokyo summer: a dull, dark green.
  musashino:{olive:[.70,.70,.82],pine:[.7,.72,.85]},
  // The palms along the dunes of Florida are olive and half in the shade of each other.
- tropics:{palm:[.50,.42,.66]}}
+ tropics:{palm:[.50,.42,.66]},dune:{palm:[.50,.42,.66],olive:[.62,.66,.70],scrub:[.80,.86,.80]}}
 // A tree in a wood is bright where it looks over the others and nearly black at its foot, for its neighbours take the sky from it.
 // Without that a wood was a row of cut-outs, each as light below as above. How close it stands is counted once, when it is planted:
 // 0 for a tree by itself, 1 in the middle of a wood. It is written as whole turns into the slot of the wind, for the picture and the
@@ -237,7 +240,7 @@ export function crowding(plan:readonly Plant[]){
  const side=16,cells=new Map<number,Plant[]>(),key=(x:number,z:number)=>Math.floor(x/side)*4096+Math.floor(z/side),tree=(p:Plant)=>p.h>5&&p.kind!=='palm'&&p.kind!=='scrub'
  for(const p of plan)if(tree(p)){const k=key(p.x,p.z);if(!cells.has(k))cells.set(k,[]);cells.get(k)!.push(p)}
  return (p:Plant)=>{
-  if(!tree(p))return 0
+  if(p.open||!tree(p))return 0
   let sum=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const t of cells.get(key(p.x+i*side,p.z+j*side))??[]){if(t===p)continue;const d=Math.hypot(t.x-p.x,t.z-p.z),far=Math.min(side,2.4*(p.w+t.w));if(d<far)sum+=(1-d/far)*Math.min(1.3,t.h/p.h)}
   return Math.min(1,sum/2.2)
  }
@@ -246,7 +249,7 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field
  grownBy(look.strand)
  // The pictures of shrubs take no cast shadow. Darken those that stand under a crown.
  const cover=(p:Plant)=>{let d=1;if(p.h<4.5)for(const t of tall){const u=t.x-p.x,v=t.z-p.z,w=1.15*t.w;if(u*u+v*v<w*w)d=Math.min(d,.36+.64*Math.max(0,Math.sqrt(u*u+v*v)/t.w-.7)/.45)}return d}
- const tall=plan.filter(p=>p.h>7&&p.kind!=='palm'),local=greens[site],base=look.tint??(local&&((p:Plant)=>new T.Color(...local[p.name??'']??local[p.kind]??[1,1,1]))),under=new Map<Plant,number>();for(const p of plan){const d=cover(p);if(d<1)under.set(p,d)}
+ const tall=plan.filter(p=>p.h>7&&p.kind!=='palm'),local=greens[site],given=look.tint,base=local?(p:Plant)=>{const own=local[p.name??'']??local[p.kind];return own?new T.Color(...own):given?.(p)??new T.Color(1,1,1)}:given,under=new Map<Plant,number>();for(const p of plan){const d=cover(p);if(d<1)under.set(p,d)}
  look={...look,crowd:crowding(plan),tint:p=>(base?base(p):new T.Color(1,1,1)).multiplyScalar(under.get(p)??1)}
  const sets=cast(plan,site,field),made=plant(sc,new Map([...sets].map(([name,trees])=>[name,trees.length])),look,true)
  for(const [name,s] of made.stands)stand(s,sets.get(name)!,look)

@@ -6,7 +6,8 @@ that, in 8192 columns: twice as fine, for the sky dome alone. Light and reflecti
 
     python3 fine.py NAME_puresky_8k.hdr public/sky/fine/NAME.webp public/sky/PLATE.webp [QUALITY]
 
-The grey belly of a large cloud has soft tones only and falls into blocks at 88: give those 95.
+The grey belly of a large cloud has soft tones only and falls into blocks at 88: give those 95. A sky that a long lens is
+turned to (Miami Beach, New York, Wellington, Mexico City) has 98: at 88 its clouds were made of squares a hand wide.
 
 Source: Poly Haven "pure sky" panoramas, CC0. The sun is turned to the first column, its disc is taken out and the
 picture has the same scale and code as the plate, so the two run into one another.
@@ -27,6 +28,9 @@ a*=s[...,None];L=a@y3
 a/=float((L*(np.sin(el)*np.cos(el))[:,None]).sum()*(np.pi/h)*(2*np.pi/w))
 a=a[-round(h*top/180):]
 a=cv2.resize(a,(W,H),interpolation=cv2.INTER_AREA)
+if 'belfast_sunset' in src: # lilac, like the plate of it (skies.py, 62)
+    g=(a@y3)[...,None];warm=np.clip((a[:,:,:1]/np.maximum(a[:,:,2:],1e-6)-1.05)/.5,0,1)
+    a=np.maximum(g+(a-g)*(1.85-.55*warm),g*.25)*(np.array([1.03,.94,1.52],np.float32)*(1-warm)+np.array([1.0,.95,1.34],np.float32)*warm)
 # The middle of a sun behind cloud is not the same pixel at every size: lay the picture over its plate.
 p=cv2.imread(plate)[-round(1024*top/90):].astype(np.float32).mean(2);q=cv2.resize((a/(a+1))**(1/2.2)@y3*255,(4096,p.shape[0]),interpolation=cv2.INTER_AREA)
 f=lambda v:np.fft.rfft(v-v.mean(1,keepdims=True),axis=1)

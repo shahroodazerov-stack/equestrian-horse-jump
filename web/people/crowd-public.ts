@@ -10,7 +10,7 @@ import {pairFrom} from './crowd-parties'
 import {crownOf,publicNames,wornBy,type ScanName} from './crowd-scans'
 import {colourFor,coolness,dressOf,indoors,kitOf,placeOf} from './crowd-wardrobe'
 
-const {hypot,min,floor,sin,abs}=Math
+const {hypot,min,max,floor,sin,abs}=Math
 const part=(x:number)=>x-floor(x)
 // From how warm to how cool a day somebody would come like this (coolness in crowd-wardrobe.ts), and how often the
 // clothes are the own ones: a print or a check says who it is, so it comes seldom twice.
@@ -32,6 +32,8 @@ const holds:Record<Guest['sheet'],number[]>={seated:[28,29,30],standing:[16,17],
 // Hair in daylight. Four in ten keep their own.
 const [black,dark,brown,chestnut,fair,blond,grey]=[0x1a1412,0x2c1f18,0x46301f,0x6a4526,0x8d6a42,0xa8875a,0x77736e]
 const manes=[dark,brown,brown,chestnut,fair,blond,dark,black],darks=[black,black,dark,dark,brown],greys=[0x5c5752,grey,0x918c84],northern=[brown,chestnut,fair,brown,dark,blond,fair,chestnut]
+// A fishing vest, a pattern of diamonds and a mop of curls are what one remembers, and in a hall nobody goes fishing.
+const loud=new Set<ScanName>(['m05','m13','m04'])
 // White curls over the face of a boy were a wig: only these have the years for it.
 const elder=new Set<ScanName>(['b04','b07','m03','m05','m07','m13','m14','m20','f08','f09','f14','f15','w02','w04'])
 export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],has:(g:Guest)=>boolean,pairOf:(who:number)=>readonly number[]|undefined,workers:Guest[]=[]){
@@ -40,25 +42,29 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
  // In Shanghai and Tokyo most of them are at home there, whatever the card says. The library has few such faces, so not all.
  const asian=(place.who?.a??0)>.5?.6*(place.who?.a??0):0
  // The further from the weather of the day, the seldomer, and hardly anybody wears a jacket and a tie on a hot stand. Nobody is left out where nobody would be left.
- const fits=(n:ScanName)=>{const o=folk[n]!,off=cool<o.from?o.from-cool:cool>o.to?cool-o.to:0;return (off?off<.35?.35:0:1)*(o.smart?(cool<.5&&sun?.14:.45)+1.2*smart:1.05-.6*smart)*(n==='f06'?gulf?2:0:1)}
+ const fits=(n:ScanName)=>{const o=folk[n]!,off=cool<o.from?o.from-cool:cool>o.to?cool-o.to:0;return (off?off<.35?.35:0:1)*(o.smart?(cool<.5&&sun?.14:.45)+1.2*smart:1.05-.6*smart)*(n==='f06'?gulf?2:0:1)*(loud.has(n)?roof?.22:.6:1)}
  const pools=new Map<string,{n:ScanName,w:number}[]>(),pool=(of:One['of'],face:string)=>{const k=of+face;let p=pools.get(k);if(!p){const all=names.filter(n=>folk[n]!.of===of),own=all.filter(n=>(folk[n]!.face??'')===face);p=(own.length?own:all).map(n=>({n,w:fits(n)})).filter(o=>o.w>0);if(p.length<(face?2:4))p=(own.length>1||!face?own:all).map(n=>({n,w:.2+fits(n)}));if(!p.length)p=all.map(n=>({n,w:1}));pools.set(k,p)}return p}
+ // Whoever stands among people who sit is seen from the whole ring: two in the same jersey were found ten metres apart.
+ // Where many stand close together, at a rail, that can't be had and nobody looks for it.
+ const stood:{x:number,z:number,n:ScanName}[]=[],feet=[...list,...walkers].filter(g=>g.stand),alone=(g:Guest)=>{let n=0;for(const o of feet)if(hypot(o.x-g.x,o.z-g.z)<5&&++n>5)return false;return true}
+ // Whoever walks up the steps or along a row is somewhere else in a minute, so each of them is counted over the whole ground.
+ const came=new Map<ScanName,number>(),goes=new Set(walkers)
  const cell=2.2,given=new Map<string,{x:number,y:number,z:number,n:ScanName,top:number}[]>(),key=(x:number,z:number)=>floor(x/cell)+','+floor(z/cell)
  // Fair hair is dyed where hardly anybody has it, and at any show there is a good share of grey.
  const maneOf=(n:ScanName,hair:number,of:One['of'],face:string,same:number,p:number,q:number,v:number)=>{
-  // Her plait keeps the colour it was photographed in, so the rest of her does as well.
-  if(n==='g01')return undefined
-  if(face==='a')return p<.2?grey:undefined;if(face==='b'||n==='f06')return undefined
+  if(face==='a')return p<(of==='w'?.06:.2)?grey:undefined;if(face==='b'||n==='f06')return undefined
   const native=v<deep,fair=hair>24,north=deep<.2;if(p<(same>6.5?.46:.24)*(north&&!fair?.4:1)&&!(native&&fair))return undefined
-  return elder.has(n)&&p>(deep>.5?.72:.55)?greys[floor(q*3)]:native?darks[floor(q*5)]:(north?northern:manes)[floor(q*8)]
+  // The women of the library are all young in the face: hardly one of them is grey.
+  return elder.has(n)&&p>(of==='w'?.90:deep>.5?.72:.55)?greys[floor(q*3)]:native?darks[floor(q*5)]:(north?northern:manes)[floor(q*8)]
  }
  const cast=(g:Guest,x:number,z:number,of:One['of'],face:string,seed:number,fine=0,busy=false):{scan:ScanName,dressed:NonNullable<Guest['dressed']>,mane?:number}=>{
   const own=part(sin(seed*37.7+x*3.1+z*1.7)*24634.6345),r=(k:number)=>part(own*(17.3+k*9.7)+k*.37),near=new Map<ScanName,number>();let same=0
   for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)for(const o of given.get((floor(x/cell)+i)+','+(floor(z/cell)+j))??[]){const d=hypot(o.x-x,o.z-z,1.6*(o.y-g.y));near.set(o.n,min(near.get(o.n)??99,d))}
-  let best:ScanName|undefined,far=-1;const able=busy?(cool>1.3?toilCool:toil).filter(n=>names.includes(n)&&folk[n]!.of===of).map(n=>({n,w:1})):[];(able.length?able:pool(of,face)).forEach(({n,w},i)=>{const k=w*(folk[n]!.smart?1+2*fine:1-.6*fine),v=min(near.get(n)??8,8)*(.35+.65*k)+3.4*k*part(own*7.31+i*.618);if(v>far){far=v;best=n;same=near.get(n)??99}})
+  let best:ScanName|undefined,far=-99;const moves=goes.has(g),up=!!g.stand&&!busy&&!moves&&alone(g),able=busy?(cool>1.3?toilCool:toil).filter(n=>names.includes(n)&&folk[n]!.of===of).map(n=>({n,w:1})):[];(able.length?able:pool(of,face)).forEach(({n,w},i)=>{const k=w*(folk[n]!.smart?1+2*fine:1-.6*fine),v=min(near.get(n)??8,8)*(.35+.65*k)+3.4*k*part(own*7.31+i*.618)-(up?.4*max(0,24-stood.reduce((d,o)=>o.n===n?min(d,hypot(o.x-x,o.z-z)):d,99)):0)-(moves?4.5*(came.get(n)??0):0);if(v>far){far=v;best=n;same=near.get(n)??99}})
   // The rose blouse of f05 is as pale as skin, so no dye finds it: she keeps it.
   // Those who were photographed in black have left it at home on a hot day.
   const o=folk[best!]!,mine=wornBy(best!)!,keeps=same>6.5&&r(1)<o.own*(cool<.7&&!roof&&dim(mine.top)?.3:1),cloth=keeps?mine.top:g.cloth===0xcfccc3||g.weave?colourFor(dress,cool,r(2),r(3)):g.cloth,jeans=r(4)<(o.legs===0?1:same>6.5?.55:.3)
-  const at=key(x,z),l=given.get(at)??[];l.push({x,y:g.y,z,n:best!,top:cloth});given.set(at,l)
+  const at=key(x,z),l=given.get(at)??[];l.push({x,y:g.y,z,n:best!,top:cloth});given.set(at,l);if(up)stood.push({x,z,n:best!});if(moves)came.set(best!,(came.get(best!)??0)+1)
   return {scan:best!,dressed:{...(keeps||best==='f05'?{}:{top:cloth}),...(jeans?{}:{legs:cool<.8&&r(5)<.24?bright[floor(r(6)*3)]:below[floor(r(6)*below.length)]}),cloth},mane:maneOf(best!,mine.hair,of,face,same,r(7),r(8),r(9))}
  }
  // Those on the stairs have no card. Who comes with a child by the hand is as often a father as a mother.
@@ -72,7 +78,9 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
    const two=pairOf(g.who);if(!two)continue
    g.pair=two.map((who,k)=>{const way=(k?1:-1)*.225*g.size*(g.mirror?-1:1);return cast(g,g.x-Math.cos(g.yaw)*way,g.z+Math.sin(g.yaw)*way,men_.includes(who)?'m':'w',face,seed+k*1.7)});continue
   }
-  const c=cast(g,g.x,g.z,kit.includes('K')?'k':men_.includes(g.who)?'m':'w',face,seed,+(g.role==='loge')),was={scan:g.scan,cloth:g.cloth,weave:g.weave,alt:g.alt}
+  // The library has three young ones. A second of them on his feet in the same stand is somebody grown up instead.
+  const young=kit.includes('K')&&!(g.stand&&stood.some(o=>folk[o.n]!.of==='k'&&hypot(o.x-g.x,o.z-g.z)<22))
+  const c=cast(g,g.x,g.z,young?'k':(kit.includes('K')?part(seed*7.7)<.5:men_.includes(g.who))?'m':'w',face,seed,+(g.role==='loge')),was={scan:g.scan,cloth:g.cloth,weave:g.weave,alt:g.alt}
   Object.assign(g,{scan:c.scan,dressed:c.dressed,mane:c.mane,cloth:c.dressed.cloth,weave:0,alt:undefined})
   if(!has(g)){Object.assign(g,was,{dressed:undefined,mane:undefined});continue}
   const q=part(seed*5.31);if(sun&&q<(cool<.8?.36:.22)&&!kit.includes('K'))g.wears=['glasses']

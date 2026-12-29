@@ -17,7 +17,7 @@ const foot=(o:Wing,u:number,deep=.9)=>{o.k.box(steel,o.side*(o.w+u),.02,o.z,.05,
 
 // A box with a round top as deep as an arm, green, a gold bead along both edges. Two stand side by side, the outer one a hand further back.
 function arches(o:Wing){
- const {k,side,w,site,low}=o,W=.55,R=W/2,n=low?6:20,green=painted(0x0f6b48,{wear:.10,rough:.34}),deep=.40,m=print(site,'arch')
+ const {k,side,w,site,low}=o,W=.55,R=W/2,n=low?6:34,green=painted(0x105f4a,{wear:.10,rough:.34}),deep=.40,m=print(site,'arch')
  for(const i of o.back?[0]:[0,1]){
   const x=side*(w+.055+R+i*(W+.035)),H=1.80-.015*i,z=o.z-.05-.11*i,top:P2[]=arc(x,H-R,R,R,0,PI,n),out:P2[]=[[x-R,.03],[x+R,.03],...top]
   k.cut(green,out,z,deep,{b:.003});const inner:P2[]=[[x-R+.02,.06],[x+R-.02,.06],...arc(x,H-R,R-.02,R-.02,0,PI,n)]
@@ -25,7 +25,7 @@ function arches(o:Wing){
   // A latch and a hand hole in the side that everybody lifts it by.
   if(!low)k.box(painted(0x062e1d,{wear:0}),x,.62,z+deep/2+.004,.055,.02,.004,{b:0})
  }
- cups(o,0x0f6b48,1.74);pins(o,1.74);foot(o,.03,.8)
+ cups(o,0x105f4a,1.74);pins(o,1.74);foot(o,.03,.8)
 }
 // The castle of the lake: a tower of pale blocks to each side, four slopes of red tiles on it.
 function castle(o:Wing){

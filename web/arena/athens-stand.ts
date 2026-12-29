@@ -26,7 +26,7 @@ export const roofEdge={r:273,y:roofLine(273)}
 const inHouse=(a:number,r:number)=>a>house.a0-.75&&a<house.a1+.75&&r>house.r-.5
 
 function concrete(b:Body,low:boolean){
- const slab=paint('concrete',0xb3aea2),riser=paint('concrete',0x9a958a),wall=paint('concrete',0xd6d3ca),step=paint('concrete',0xc4c0b5),n=low?1:2
+ const slab=paint('concrete',0xbdb29b),riser=paint('concrete',0xa39983),wall=paint('concrete',0xdcd3bf),step=paint('concrete',0xccc1a9),n=low?1:2
  const strip=(m:Parameters<Body['quad']>[0],a0:number,a1:number,r0:number,y0:number,r1:number,y1:number,shade=1)=>{const i0=max(1,round((a1-a0)/(e1-e0)*bays*n));for(let i=0;i<i0;i++){const p=a0+(a1-a0)*i/i0,q=a0+(a1-a0)*(i+1)/i0,t=low?shade:shade*(.93+.13*hash(i+a0,r0+y0));b.hue=[t,t*.995,t*.98];b.quad(m,bent(p,y0,r0),bent(q,y0,r0),bent(q,y1,r1),bent(p,y1,r1),[0,0,1])}b.hue=undefined}
  // ---- the wall at the foot, white once; dust and rain have drawn on it
  strip(wall,e0,e1,front,-.15,front,1.92);strip(wall,e0,e1,front,1.92,front+.22,1.92);strip(slab,e0,e1,front+.22,1.5,lower.r,1.5)
@@ -75,7 +75,7 @@ function guard(b:Body,a0:number,a1:number,r:number,y:number,h:number,low:boolean
  for(let j=0;j<rows;j++)b.pipe(m,Array.from({length:n+1},(_,i)=>p(i/n,h*(rows-j)/rows)),j?.016:.026,low?3:4);if(!low||k<9)for(let i=0;i<=k;i++)b.pipe(m,[p(i/k,0),p(i/k,h)],.022,low?3:4)
 }
 function judges(b:Body,low:boolean,rooms:T.Group){
- const red=paint('render',0xf28c6c),frame=paint('steel',0xdadcd8),dark=paint('render',0x27191a),{a0,a1,r,y0,y1}=house,n=low?6:14
+ const red=paint('render',0xd46a28),frame=paint('steel',0xdadcd8),dark=paint('render',0x27191a),{a0,a1,r,y0,y1}=house,n=low?6:14
  const slot=[-1.75,4.75],w=degrees(.95,r),P=(a:number,y:number,o=0)=>bent(a,y,r-o)
  // The front, window band and all, in pieces between the two doors.
  const piece=(p:number,q:number,panes:number,g0:number,g1:number)=>{const k=max(1,round(n*(q-p)/(a1-a0)));for(let i=0;i<k;i++){const u=p+(q-p)*i/k,v=p+(q-p)*(i+1)/k,t=.95+.1*hash(i+p,3);b.hue=[t,t,t];b.quad(red,P(u,y0),P(v,y0),P(v,y1),P(u,y1),[0,0,1])}b.hue=undefined
@@ -90,7 +90,7 @@ function judges(b:Body,low:boolean,rooms:T.Group){
 // ---------------------------------------------------------------- the roof
 function roof(b:Body,low:boolean){
  // Beside photograph 167 the deck seen from below is a third as light as white sheet would be, and warm.
- const steel=paint('steel',0x9d9179),tip=paint('steel',0xf0efe8),sheet=paint('sheet',0xf1f2ef),under=paint('sheet',0x685f5e),grate=paint('zinc',0x7f8687),tail=319.3,node=18.95,n=low?3:5
+ const steel=paint('steel',0xc4b498),tip=paint('steel',0xf0efe8),sheet=paint('sheet',0xf1f2ef),under=paint('sheet',0x8f8470),grate=paint('zinc',0x7f8687),tail=319.3,node=18.95,n=low?3:5
  const top=(a:number,r:number)=>bent(a,roofLine(r),r),foot=(r:number)=>r<column?roofLine(271.8)-.3+(node-roofLine(271.8)+.3)*(r-271.8)/(column-271.8):node+(roofLine(tail)-node)*(r-column)/(tail-column)
  const low_=(a:number,r:number)=>bent(a,foot(r),r),lines=[276,281.6,287.2,292.8,298.4,column,309,314]
  const double=[5,10,14,19],list:number[]=[];for(let i=0;i<=bays;i++){const a=at(i);double.includes(i)?list.push(a-degrees(.42,300),a+degrees(.42,300)):list.push(a)}
@@ -125,18 +125,20 @@ function roof(b:Body,low:boolean){
 }
 // ---------------------------------------------------------------- who has come
 // Twenty summers have taken half the colour out of the lower rows.
-const blues=[0x5f9ccd,0x5592c6,0x6ca7d3,0x4f8abc],deepBlues=[0x547dc2,0x4a73b8,0x5e88ca,0x5078b4],oranges=[0xc8603a,0xbd5632,0xd06c45,0xb15230]
+const blues=[0x5f9ccd,0x5592c6,0x6ca7d3,0x4f8abc],deepBlues=[0x547dc2,0x4a73b8,0x5e88ca,0x5078b4],oranges=[0xd9968c,0xcf877c,0xdfa399,0xc97e70]
+// Where the plates of the press were screwed on in 2004 the rows are bare concrete, and one sits on that.
+const bare=(t:Tier,j:number,i:number)=>t===lower?hash(i*7+3,floor(j/2))<.30:j<8&&hash(i*5+1,floor(j/2)+9)<.22
 function public_(s:Stage){
  const {low}=s,list:Place[]=[];let seed=1;const r=()=>hash(seed++,17)
  for(const t of [lower,upper] as const){const steps=t===lower?doors:stairs,marks=[e0+.12,...steps,e1-.12]
   for(let j=0;j<t.rows;j++){const y=floorOf(t,j),R=edge(t,j)+(t===lower?.5:.42),gap=degrees(.5,R)
    for(let i=1;i<marks.length;i++){const p=marks[i-1]+(i>1?degrees(.75,R):0),q=marks[i]-(i<marks.length-1?degrees(.75,R):0),n=floor((q-p)/gap+.05);let left=0,here=false
     for(let k=0;k<n;k++){const a=(p+q)/2+(k-(n-1)/2)*gap;if(t===upper&&(j<deep&&doors.some(d=>abs(a-d)<degrees(half+.25,R))||R>house.r-1.2&&a>house.a0-.3&&a<house.a1+.3))continue
-     // They sit where the shade and the middle are, in twos and threes, and leave the ends to nobody.
-     const off=abs(a-middle)/13.8,full=t===lower?.90*(1-off*off*.45)-.012*abs(j-4):max(0,.86-.50*off)*(j>deep?1:.8)*(1-.22*j/t.rows);if(--left<0){left=floor(r()*3.6);here=r()<full}
+     // They sit where the shade and the middle are, in families and in clubs, with whole rows free between them, and leave the ends to nobody.
+     const off=abs(a-middle)/13.8,full=t===lower?.90*(1-off*off*.45)-.012*abs(j-4):max(0,.86-.50*off)*(j>deep?1:.8)*(1-.22*j/t.rows);if(--left<0){const lump=.30+1.25*hash(floor((k+j*1.7)/6)+i*31,floor(j/3)+(t===lower?0:40));left=floor(r()*r()*9);here=r()<full*lump}
      const [x,,z]=bent(a,y,R),turn=facing(a),vip=t===upper&&j>6&&a>-3.3&&a<6.35,c=(vip?oranges:t===lower?blues:deepBlues)[floor(r()*4)]
      if(here)s.guests.push({x,y,z,yaw:turn+(r()-.5)*.3-(a-middle)*.012,size:.92+.14*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:(t===upper&&j>5?.9:1.02)-.2*r(),row:0,seated:true})
-     if(!here||!low)list.push([x+cos(a*PI/180)*.12,y,z+sin(a*PI/180)*.12,turn,c,here?.5:t===upper?.8:.95])}}}}
+     if((!here||!low)&&!bare(t,j,i))list.push([x+cos(a*PI/180)*.12,y,z+sin(a*PI/180)*.12,turn,c,here?.5:t===upper?.8:.95])}}}}
  // A few lean on the rail of the walk or come out of a door.
  for(let i=0;i<34;i++){const a=e0+1+(e1-e0-2)*r(),[x,,z]=bent(a,walk,282.9+1.6*r());s.guests.push({x,y:walk,z,yaw:facing(a)+(r()-.5)*(r()<.5?.6:4),size:.93+.13*r(),width:.92,kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.28,lean:0,shade:1,row:0,seated:false})}
  foldedSeats(s.root,list,low)

@@ -39,7 +39,7 @@ export function floors(s:Stage,k:Work){
  laid(s,G,[box(109,127.2,path.z0,path.z1),box(104.8+4.2,109.9,west,-13),box(104.8+4.2,109.9,56.5,east),box(121.6,127.2,-13,path.z0),box(121.6,127.2,path.z1,56.5)],1.52)
  laid(s,G,[box(court.x0,court.x1,court.z0,court.z1)],court.y)
  // Lawns, in one sheet with their banks. After four dry weeks only the shade is still green.
- const dry=turfed('chelsea',{bare:0xa99a62,wild:.16,lawn:0x65753a,field:0x7b8446,shade:1.0}),low=s.low
+ const dry=turfed('chelsea',{bare:0xb8a272,wild:.30,lawn:0x8c8350,field:0xa69862,shade:1.0}),low=s.low
  const lawn=(x0:number,x1:number,z0:number,z1:number,y=0)=>mound(turf(s),dry,{x0,x1,z0,z1,nx:max(2,round((x1-x0)/(low?6:2.2))),nz:max(2,round((z1-z0)/(low?24:9))),h:(x,z)=>y?y:rise(x)+.012+.05*sin(x*.31+z*.043)*sin(z*.09+1)*ease(50.7,53,x)*ease(z0,z0+2,z)*ease(z1,z1-2,z),name:'Lawns of the hospital'})
  for(const [z0,z1] of [[west,-69],[-63,path.z0],[path.z1,104.8],[110.4,east]])for(const [x0,x1] of [[50.7,66.9],[69.6,89.6],[93,109]])lawn(x0,x1,z0,z1)
  lawn(109,121.6,-13,path.z0,1.51);lawn(109,121.6,path.z1,56.5,1.51)
@@ -62,8 +62,8 @@ export function furniture(s:Stage,k:Work){
  // The king in gilded bronze, dressed as a Roman, and the flag of the house before him.
  b.slab(S,167.6,court.y+.9,mid,1.9,1.8,1.9,'b');b.slab(S,167.6,court.y+1.86,mid,2.2,.14,2.2,'');statue(b,paint('zinc',0xd9a83c),167.6,court.y+1.93,mid,2.3,low,-PI/2)
  b.pipe(paint('steel',0x5b4b45),[[135.6,court.y,mid],[135.6,19.4,mid]],.10,low?5:9,.06);b.turn(paint('zinc',0xc99a35),135.6,mid,[[0,19.35],[.16,19.5],[0,19.68]],7);b.slab(S,135.6,court.y+.2,mid,1.3,.5,1.3,'b')
- // No wind: the flag hangs down the pole in four heavy folds.
- {const z0=mid+.1,fold=[[0x23305c,.0,.34,.10],[0xc9c4bc,.20,.52,-.06],[0xa02a34,.34,.66,.12],[0x23305c,.50,.86,-.04]] as const;for(const [i,[c,a,d,o]] of fold.entries()){const y1=18.9-i*.22,y0=15.6-i*.10+.35*lot([i,3,z0]);b.quad(paint('canvas',c),[135.5-o,y0,z0+a+.12],[135.5+o,y0+.2,z0+d+.02],[135.5+o*.6,y1,z0+d*.55],[135.5-o*.6,y1+.1,z0+a*.4],[0,1,0])}}
+ // The flag of the house on it. There is no more wind on these August days than turns a leaf.
+ s.flown.push({at:[135.6,19.1,mid],w:3.4,h:1.7,team:'GBR',dir:-2.2,force:.42})
  // The guns taken at Waterloo, on their carriages, and a heap of shot at each end of the row.
  const gun=(x:number,z:number,yaw:number)=>{const f=new Face(b,x,1.52,z,yaw),W=paint('timber',0x4a4d47),B=paint('zinc',0x3d4a43),R=low?8:14
   for(const u of [-.72,.72]){const q=(r:number,a:number):readonly [number,number,number]=>f.at(u,.68+r*sin(a),r*cos(a));for(let i=0;i<R;i++){const a=2*PI*i/R,c=2*PI*(i+1)/R;b.bar(I,q(.66,a),q(.66,c),.075,.075,false);if(!low&&i%2<1)b.bar(W,q(.1,a),q(.62,a),.05,.05,false)}b.pipe(W,[f.at(u-.1,.68,0),f.at(u+.1,.68,0)],.11,6)}

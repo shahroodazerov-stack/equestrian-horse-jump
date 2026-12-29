@@ -7,7 +7,7 @@ import {hallName} from '../../content/hall-name'
 type C=CanvasRenderingContext2D
 const hallTitle=hallName.toUpperCase(),halves=hallTitle.split(' ')
 const night='#15161b',orange='#f0401f',red='#e23122',ink='#f4f3ef',wide="'Saira Variable','Barlow Condensed',Arial,sans-serif"
-const say=(c:C,s:string,x:number,y:number,size:number,o:{weight?:number,colour?:string,align?:CanvasTextAlign,gap?:number,max?:number,stretch?:CanvasFontStretch}={})=>{
+export const say=(c:C,s:string,x:number,y:number,size:number,o:{weight?:number,colour?:string,align?:CanvasTextAlign,gap?:number,max?:number,stretch?:CanvasFontStretch}={})=>{
  c.font=`${o.weight??700} ${size}px ${wide}`;c.fontStretch=o.stretch??'expanded';c.letterSpacing=(o.gap??0)+'px';c.textAlign=o.align??'left';c.textBaseline='alphabetic';c.fillStyle=o.colour??ink;c.fillText(s,x,y,o.max)
 }
 // The mark of the show: a fence of three rails seen from the side of the wing.
@@ -52,19 +52,36 @@ export const letters=(c:C,w:number,h:number)=>{
  // The slanted letter between the two words.
  c.fillStyle='#e8d24a';c.beginPath();const X=x+wa+k*.12;c.moveTo(X,h*.68);c.lineTo(X+k*.42,h*.22);c.lineTo(X+k*.60,h*.22);c.lineTo(X+k*.68,h*.68);c.lineTo(X+k*.50,h*.68);c.lineTo(X+k*.45,h*.42);c.lineTo(X+k*.18,h*.68);c.fill()
 }
-// The frame of the gate: its head in the first half, its two feet in the second. And the cloth of the stage.
-export const banner=(c:C,w:number,h:number)=>{
- c.save();{
-  const W=slim(c,w,h,20.8,.74),m=W/20.8;c.fillStyle=red;c.fillRect(0,0,W/2,h);c.fillStyle='#f3f1ec';c.fillRect(0,h*.955,W/2,h*.045)
-  mark(c,.32*m,h*.17,h*.66);mark(c,5.72*m,h*.17,h*.66);say(c,'GRAND PRIX',1.10*m,h*.36,h*.24,{weight:600,max:1.7*m});say(c,'PARIS',1.10*m,h*.82,h*.50,{weight:800,max:1.7*m});say(c,'1,60 m',5.45*m,h*.66,h*.34,{weight:800,align:'right',max:1.2*m})
- }c.restore()
- c.fillStyle=night;c.fillRect(w/2,0,w/2,h);c.translate(w/2,0)
- const W=slim(c,w,h,20.8,3.57),m=W/20.8;c.fillStyle=red;c.fillRect(0,0,.74*m,h);c.fillStyle='#101116';c.fillRect(.05*m,h*.02,.64*m,h*.96);mark(c,.17*m,h*.40,.42*m)
-}
-// The cloth for the interviews, over 10.4 m: small marks in rows on dark blue, every second row set off by half a step.
+// The cloth of the stage, 8.4 m wide: the name of the show in rows on dark blue, its mark in red beside each, and once large in
+// the middle, where the first three stand before it.
 export const cloth=(c:C,w:number,h:number)=>{
- w=slim(c,w,h,10.4,3.3);c.fillStyle='#565a72';c.fillRect(0,0,w,h);const n=8,H=h/4.4
- for(let j=0;j<4;j++)for(let i=0;i<n;i++){const x=(i+(j&1?.55:.12))*w/n,y=(j+.35)*H*1.05;if((i+j*2)%4===3){say(c,hallTitle,x,y+H*.40,H*.20,{weight:600,colour:'#d8d9e2',max:w/n*.74});continue}mark(c,x,y,H*.52,'#e9e9ee');say(c,'GP PARIS',x+H*.55,y+H*.40,H*.23,{weight:800,colour:'#e9e9ee',max:w/n*.74-H*.55})}
+ w=slim(c,w,h,8.4,3.3);c.fillStyle='#4d4a56';c.fillRect(0,0,w,h);const n=7,H=h/9.6,a=w/n
+ for(let j=0;j<10;j++)for(let i=-1;i<n;i++){const x=(i+(j&1?.10:.62))*a,y=(j+.12)*H,near=Math.hypot((x+a*.4-w/2)/(w*.24),(y-h*.44)/(h*.33));if(near<1)continue;mark(c,x,y+H*.10,H*.52,'#e2382a');if((i*3+j*2)%7===3)say(c,hallTitle,x+H*.62,y+H*.50,H*.30,{weight:600,colour:'#d9dae3',max:a*.66});else say(c,'GP PARIS',x+H*.62,y+H*.52,H*.42,{weight:800,colour:'#ecebef',max:a*.66})}
+ mark(c,w/2-h*.115,h*.12,h*.26,'#e2382a');say(c,'GP PARIS',w/2,h*.55,h*.135,{weight:800,align:'center',colour:'#f4f3ef',max:w*.40});say(c,hallTitle,w/2,h*.625,h*.045,{weight:600,align:'center',colour:'#f4f3ef',gap:3,max:w*.3})
+}
+// The part of the ribbon that keeps the score, over 20.8 m: who is in the ring and who is to follow, and for the last three every
+// fence of the course as a ring, with a four in it where a pole fell.
+export const scores=(c:C,w:number,h:number)=>{
+ w=slim(c,w,h,20.8,1.26);const m=w/20.8;c.fillStyle='#120f13';c.fillRect(0,0,w,h);c.fillStyle='#8f2219';c.fillRect(0,0,w,h*.03);c.fillRect(0,h*.97,w,h*.03);for(const x of [5.0,7.4,18.4])c.fillRect(x*m,0,.03*m,h)
+ c.fillStyle=orange;c.fillRect(.15*m,h*.16,.95*m,h*.68);say(c,'EN PISTE',.625*m,h*.40,h*.15,{weight:700,align:'center',max:.8*m});mark(c,.45*m,h*.48,h*.28)
+ say(c,'GRAND PRIX DE PARIS',1.3*m,h*.42,h*.24,{weight:800,max:3.5*m});say(c,'1,60 m · avec barrage',1.3*m,h*.74,h*.20,{weight:600,max:3.3*m,colour:'#cfcac6'})
+ c.fillStyle='#f4f3ef';c.fillRect(5.2*m,h*.22,.75*m,h*.56);say(c,'0',5.57*m,h*.66,h*.42,{weight:800,align:'center',colour:'#131318'});say(c,'71 s',6.7*m,h*.63,h*.34,{weight:800,align:'center',max:1.1*m})
+ const list:[string,string,number[],string][]=[['121','4',[8],'69,88'],['122','0',[],'70,41'],['123','8',[3,12],'68,07']]
+ list.forEach(([bib,sum,down,time],j)=>{const y=h*(.30+j*.27);say(c,bib,7.65*m,y,h*.19,{weight:800,colour:j===1?ink:'#d8b9b4'});say(c,sum,9.35*m,y,h*.19,{weight:800,align:'center',colour:sum==='0'?ink:'#ff5a40'});say(c,time,9.75*m,y,h*.17,{weight:600,colour:'#cfcac6',max:1.2*m});for(let i=0;i<14;i++){const x=(11.4+i*.49)*m;c.strokeStyle=down.includes(i)?'#ff5a40':'#d9d5d0';c.lineWidth=h*.022;c.beginPath();c.arc(x,y-h*.065,h*.075,0,6.3);c.stroke();if(down.includes(i))say(c,'4',x,y-h*.015,h*.13,{weight:800,align:'center',colour:'#ff5a40'})}})
+ lockup(c,18.75*m,h*.26,h*.46)
+}
+// Rooms with light in them, side by side in one picture of 20.8 m: a bar, a door to the walk round the hall, the green sign over a way
+// out, and the wall of the studio.
+export const rooms=(c:C,w:number,h:number)=>{
+ const m=w/20.8,box=(x:number,y:number,a:number,b:number,k:string)=>{c.fillStyle=k;c.fillRect(x*m,y*h,a*m,b*h)};c.fillStyle='#000';c.fillRect(0,0,w,h)
+ // The bar: brass-yellow light from under the shelves, bottles in rows, the dark backs of those who serve.
+ {const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#7a4a12');g.addColorStop(.22,'#e0a63a');g.addColorStop(.6,'#c98a28');g.addColorStop(1,'#4a2a0c');c.fillStyle=g;c.fillRect(0,0,8.9*m,h);let q=7;const r=()=>(q=(q*16807)%2147483647)/2147483647
+  for(const y of [.34,.60]){box(.2,y,8.5,.03,'#3a2008');for(let x=.35;x<8.6;x+=.075+.05*r())if(r()<.84){const t=.10+.11*r();box(x,y-t,.05,t,['#2c3a18','#5a2a10','#f0dca0','#1c1410','#8a3a12','#e6c070'][Math.floor(6*r())])}}
+  box(0,.80,8.9,.20,'#1d120a');for(const x of [1.6,3.9,4.7,7.2]){box(x-.17,.30,.34,.7,'#120c0a');c.fillStyle='#4a2c1c';c.beginPath();c.ellipse(x*m,h*.24,.10*m,h*.085,0,0,6.3);c.fill()}for(const x of [2.7,5.8,8.1])box(x,.04,.22,.05,'#fff0c0')}
+ {const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#aeb9bf');g.addColorStop(.7,'#7f8a90');g.addColorStop(1,'#5a5f60');c.fillStyle=g;c.fillRect(10*m,0,1.7*m,h);box(10.82,0,.05,1,'#14171a')}
+ box(12,0,.65,1,'#1d8a4c');box(12.12,.28,.14,.44,'#eaf5ec');box(12.34,.40,.22,.2,'#eaf5ec')
+ // The studio: a thin red line round black, a wall of pictures in rose and white, the name of the show.
+ {const x=13.1,a=3.3;box(x,0,a,1,'#e2382a');box(x+.045,.016,a-.09,.968,'#0b0b0e');box(x+.35,.16,a-.7,.46,'#d9a6a2');const g=c.createLinearGradient(0,h*.16,0,h*.62);g.addColorStop(0,'rgba(120,20,24,.85)');g.addColorStop(.5,'rgba(210,120,116,.35)');g.addColorStop(1,'rgba(245,232,220,.9)');c.fillStyle=g;c.fillRect((x+.35)*m,h*.16,(a-.7)*m,h*.46);c.save();c.translate((x+.55)*m,0);slim(c,w,h,20.8,3.2);const u=h/3.2;mark(c,0,h*.24,.55*u);say(c,'GP PARIS',.68*u,h*.36,.34*u,{weight:800,max:1.6*u});c.restore()}
 }
 // What stands on the cube in the place of a face, before the rider has one.
 export const crest=(c:C,w:number,h:number)=>{

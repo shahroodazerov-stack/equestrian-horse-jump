@@ -42,7 +42,8 @@ export function hire(s:Stage,k:Works,name:string,o:Hire){
  stamp(s,name+', umbrellas',shade(o.umbrella[1],o.umbrella[0]),shades);stamp(s,name+', loungers',lounger(o.seat,o.frame??0xe6e1d4),seats)
 }
 // What people bring themselves: large umbrellas pushed into the sand behind the last row, none like its neighbour.
-const brought:readonly (readonly number[])[]=[[0x3568b4,0x3465af,0x3061a8,0x3768b2],[0xc9553f,0xcf9443,0xd6c366,0x5f9a5e,0x4b78b0,0x76588f,0xb9608a,0xe4dfd2],[0x3f5f9f,0xd9be5a],[0xe9e6dc,0x4b86b8],[0x8eb052,0x86a84c]]
+// They have been out in this sun for some summers, so no blue is as blue as in the shop.
+const brought:readonly (readonly number[])[]=[[0x4d78ad,0x5280b4,0x4a73a6,0x5681b2],[0xb9604f,0xc49a5c,0xcbbd7a,0x6f9a72,0x6483a8,0x7f6c90,0xae7389,0xd9d4c6],[0x52699a,0xcdb873],[0xe2dfd4,0x6b97b9],[0x92a86a,0x8b9d63],[0x6fb7bb,0x78bcbd,0x69afb5]]
 export const brollies=(s:Stage,at:readonly (readonly [x:number,z:number,kind:number])[])=>brought.forEach((hues,i)=>stamp(s,'Umbrellas from home '+i,(s.low?shade:sewn)(...hues),at.filter(a=>a[2]%brought.length===i).map(([x,z],n)=>[x,-.02,z,6*lot(n,i),1.0+.22*lot(n,i+9)] as const)))
 // The tower at 21st Street, rebuilt after the hurricane: a cabin of turquoise boards whose walls lean out as they rise, a band of
 // lime green under a second row of lights, a roof like two wings, and a deck with a lime edge on slanted white posts.

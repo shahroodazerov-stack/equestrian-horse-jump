@@ -38,4 +38,4 @@ a = a * (1 - k) + light * k; print('sun at', round(sun, 1), 'cover', round(float
 def save(v, w, h, out, q):
     v = cv2.resize(v, (w, h), interpolation=cv2.INTER_AREA); x = (v / (v + 1)) ** (1 / 2.2) * 255 + np.random.default_rng(1).random((h, w, 1)) - .5
     os.makedirs(os.path.dirname(out) or '.', exist_ok=True); cv2.imwrite(out, np.clip(np.round(x), 0, 255).astype(np.uint8)[:, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, q]); print(out, os.path.getsize(out) // 1024, 'KB')
-save(a, 4096, 1024, plate, 88); save(a[-round(H * 33.75 / 90):], 8192, 768, fine, 88)
+save(a, 4096, 1024, plate, 88); save(a[-round(H * 33.75 / 90):], 8192, 768, fine, 98)

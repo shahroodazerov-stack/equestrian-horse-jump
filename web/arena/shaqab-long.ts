@@ -1,9 +1,10 @@
-// The far end of Al Shaqab: the long restaurant with its white front, and behind it the pavilion of bare concrete.
+// The far end of Al Shaqab: the long restaurant with its white front. The covered way behind it: shaqab-bridge.ts.
 // Photographs 0845 (the front, the posts, the room behind them, by day), 0748 (its corner at night, with the wall of
 // holes beside it and the pavilion in violet light from below), 0566 and 1133 (how much of it one sees from the ring).
 import type {Body,P3} from './body'
 import type {Stage} from './real/stage'
 import {Glow} from './shaqab-roof'
+import {stars} from './shaqab-bridge'
 import {guests} from './shaqab-house'
 import type {Put} from './shaqab-signs'
 import {paint} from './surfaces'
@@ -77,26 +78,9 @@ export function longhouse(s:Stage,b:Body,g:Glow,put:Put){
  if(!low)for(let i=0;i<17;i++){const x=x0+2+(x1-x0-4)*(i+.6*r())/17,z=z1-1.6-9*r(),h=y+.98,k=.5+.6*r();if(x>-3&&x<13&&z>z1-3)continue;g.quad([[x-.10,h,z],[x+.10,h,z],[x+.075,h+.17,z],[x-.075,h+.17,z]],[times([1.5,.95,.45],k),times([1.5,.95,.45],k),times([.7,.40,.17],k),times([.7,.40,.17],k)])}
  put([[-.4,z1+.12],[10.6,z1+.12]],6.0,1.54,'letters',.62)
  // Beside it a wall of white concrete with holes in it, lamps at its foot, and the way in between the two.
- {const a=-30.4,c=-20.6,Zw=-70.4,h=5.6,n=low?7:18,m=low?4:10;b.slab(paint('concrete',0xb9b6af),(a+c)/2,h/2,Zw-.16,c-a,h,.30);for(let i=0;i<n;i++)for(let j=0;j<m;j++){const X=a+(c-a)*(i+.5+.34*(r()-.5))/n,Y=.3+(h-.5)*(j+.5+.3*(r()-.5))/m,q=.11+.10*r(),e=5+floor(2*r()),t0=r()*6;for(let k=0;k<e-2;k++){const p=(v:number):P3=>[X+q*1.25*cos(t0+v*2*PI/e),Y+q*1.05*sin(t0+v*2*PI/e),Zw+.005];g.quad([p(0),p(k+1),p(k+2),p(0)],[[.016,.012,.020]])}}
-  for(let i=0;i<4;i++){const X=a+1.3+i*2.5;b.slab(dark,X,.10,Zw+.7,.24,.2,.24);g.quad([[X-.08,.205,Zw+.62],[X+.08,.205,Zw+.62],[X+.08,.205,Zw+.78],[X-.08,.205,Zw+.78]],[[1.6,1.5,1.3]])}}
+ {const a=-26.4,c=-20.6,Zw=-70.4;stars(b,g,low,a,c,Zw,5.35)
+  for(let i=0;i<3;i++){const X=a+1.1+i*1.8;b.slab(dark,X,.10,Zw+.7,.24,.2,.24);g.quad([[X-.08,.205,Zw+.62],[X+.08,.205,Zw+.62],[X+.08,.205,Zw+.78],[X-.08,.205,Zw+.78]],[[1.6,1.5,1.3]])}}
  // On the other side the way in for guests: a lower house of dark glass with a white edge, someone at the desk.
  {const X=41.3,w=7.6,Zg=z1-.6;b.slab(front,X,5.05,Zg-4,w,1.15,9);g.quad([[X-w/2,.05,Zg-4],[X+w/2,.05,Zg-4],[X+w/2,4.5,Zg-4],[X-w/2,4.5,Zg-4]],[[.06,.045,.032],[.05,.036,.026],[.20,.14,.085],[.24,.17,.10]]);b.slab(paint('concrete',0x6c675f),X,.03,Zg-2,w,.06,5,'b')
   for(let i=0;i<=5;i++)b.slab(dark,X-w/2+w*i/5,2.25,Zg,.07,4.5,.12);for(const h of [2.45,4.46])b.slab(dark,X,h,Zg,w,.07,.10);b.slab(oak,X+1.2,.55,Zg-2.8,2.2,1.1,.6,'b');guest(X+.9,.06,Zg-3.3,0,.5,false);guest(X+1.9,.06,Zg-3.4,.3,.48,false);guest(X-1.8,.06,Zg-1.5,PI-.4,.55,false);put([[X-1.0,Zg+.52],[X+1.0,Zg+.52]],4.62,.86,'mark',.7)}
-}
-// ---- The pavilion of bare concrete beyond it: two decks that sweep up to the left on leaning posts, violet light from below
-export function pavilion(b:Body,g:Glow,low:boolean){
- const raw=paint('concrete',0x8a867e),edge=paint('concrete',0xa39e95),rail=paint('steel',0x55585c),n=low?14:40,cut=low?1:4
- // Where it runs, how high the walk and the roof lie there, and how wide the roof is.
- const at=(t:number)=>{const a=-.45+1.75*t,far=Math.max(0,1-t/.46),q=far*far*(3-2*far);return {x:-30+99*sin(a),z:-86-34*(1-cos(a*1.15))-8*t,deck:5.6+1.2*sin(t*PI)+1.1*q,roof:9.5+1.2*sin(t*PI)+6.6*q,w:4.2+7.5*q,d:3.6+3.4*q}}
- const mast=low?5:9,feet=[...Array(mast)].map((_,i)=>(i+.35)/mast)
- const violet=(t:number,v:number,k:number):P3=>{let e=.045;for(const f of feet){const d=hypot((t-f)*175/3.6,(v+.12)*1.5);e+=exp(-d*d)}return [.60*e*k+.004,.045*e*k+.004,.82*e*k+.006]}
- for(let i=0;i<n;i++){
-  const A=at(i/n),C=at((i+1)/n)
-  for(const [h,w,thick] of [['deck','d',.75],['roof','w',.42]] as const){
-   b.bar(edge,[A.x,A[h],A.z],[C.x,C[h],C.z],(A[w]+C[w])/2,thick,false)
-   for(let j=0;j<cut;j++)for(const [v0,v1] of low?[[-1,1]] as const:[[-1,-.33],[-.33,.33],[.33,1]] as const){const p=(t:number,v:number):P3=>{const q=at(t),e=at(min(1,t+.01)),f=at(Math.max(0,t-.01)),l=hypot(e.x-f.x,e.z-f.z),nx=-(e.z-f.z)/l,nz=(e.x-f.x)/l;return [q.x+nx*v*q[w]*.49,q[h]-thick/2-.03,q.z+nz*v*q[w]*.49]},a=(i+j/cut)/n,c=(i+(j+1)/cut)/n,k=h==='roof'?.62:.85;g.quad([p(a,v0),p(c,v0),p(c,v1),p(a,v1)],[violet(a,v0,k),violet(c,v0,k),violet(c,v1,k),violet(a,v1,k)])}
-  }
-  b.bar(rail,[A.x,A.deck+1.4,A.z+A.d*.46],[C.x,C.deck+1.4,C.z+C.d*.46],.06,.05,false)
- }
- for(const f of feet){const p=at(f);b.bar(raw,[p.x+.9,0,p.z],[p.x,p.deck,p.z],1.0,.8,false);b.bar(raw,[p.x-.7,p.deck,p.z-p.d*.25],[p.x+.5,p.roof,p.z-p.w*.12],.5,.7,false)}
 }

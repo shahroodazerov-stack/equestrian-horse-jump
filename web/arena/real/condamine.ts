@@ -6,9 +6,9 @@
 import type {Building} from '../../estate'
 import {cloth,front,parapet} from '../../estate-fronts'
 import type {Skin,Style} from '../../estate-styles'
-import {Body} from '../body'
+import {Body,type P3} from '../body'
 import {Face} from '../joinery'
-import {lot,washed} from '../lived'
+import {lot,washed as tinted} from '../lived'
 import type {Work} from '../parts'
 import {paint} from '../surfaces'
 import {facing} from './bits'
@@ -23,7 +23,7 @@ const calm=(c:number,k=.5)=>{const r=c>>16,g=c>>8&255,b=c&255,l=.3*r+.59*g+.11*b
 const plaster=(...c:number[]):Skin[]=>c.map(v=>[render,calm(v)] as const)
 const flat=(kind:number,awning:keyof typeof cloth|undefined,wall:number,trim:number,o:Partial<Style>={}):Partial<Style>=>({kind:kind+100*(awning?cloth[awning]:0),walls:plaster(wall),trim:[calm(trim)],roofs:[[gravel,0xb9b2a4]],deck:[gravel,0xb4ada0],storey:3.1,...o})
 const known:Record<string,Partial<Style>>={
- 'Le Shangri-La':flat(front.long+parapet.solid,'white',0xd3b48c,0xe4dac6),
+ 'Le Shangri-La':flat(front.long+parapet.glass,'white',0xd3b48c,0xe9e0cf),
  'Palais Héraclès':flat(front.loggia+parapet.solid,'blue',0xf0dfae,0xf2e6c4),
  'Les Caravelles':flat(front.frame,'blue',0x9c5c42,0xa8a397),
  'Ermanno Palace':flat(front.long+parapet.glass,'plain',0xb7a68a,0xd9cfb8),
@@ -61,6 +61,9 @@ export function town(b:Building,far:boolean):Building|Building[]|undefined{
  if(b.c)b={...b,c:''}
  const own=known[b.n];if(own)return Object.keys(own).length?{...b,own}:b
  const x=b.p[0],z=b.p[1],q=(s:number)=>lot([round(x),round(z),s])
+ // Behind the terrace a round tower of bronze glass stands up to the skyline of the hill, darker than all the plaster round it, with an open rail
+ // round its roof (0058, 0059). The survey has its plan right and half its height.
+ if(b.k===1&&!b.n&&b.p.length===32&&b.y>78&&b.y<88)return {...b,h:78,r:0,own:{...flat(front.glass,undefined,0x4c4440,0x6a5f58),storey:3.2,parapet:2.4}}
  // The chapel of Sainte-Dévote stands at the bottom of its gorge, under the viaduct: from the ring nobody sees it. The other houses of prayer
  // in the streets have no steeple either.
  if(b.n==='Chapelle Sainte-Dévote')return undefined
@@ -90,7 +93,11 @@ export function town(b:Building,far:boolean):Building|Building[]|undefined{
  return b
 }
 // ---------------------------------------------------------------- the palace
-const stone=()=>paint('stone',0xaea796),pale=()=>paint('render',0xead3a4),tile=()=>paint('brick',0xa8623f)
+// Under the blue sky of dusk the old wall stays grey: the haze over the harbour takes the blue that the open sky lays on it.
+// Measured on 0059: what stands there without a lamp of its own has half as much again of blue as of red, no more.
+let late=false
+const washed=(b:Body,h:P3,draw:()=>void)=>tinted(b,late?[h[0]*1.7,h[1]*1.62,h[2]*1.3]:h,draw)
+const stone=()=>paint('stone',late?0xffe98a:0xb8a37e),pale=()=>paint('render',late?0xfff0a0:0xead3a4),tile=()=>paint('brick',0xa8623f)
 // A square tower with a crown of merlons.
 function keep(k:Work,x:number,z:number,yaw:number,w:number,d:number,y0:number,y1:number,m:ReturnType<typeof paint>,seed:number){
  const {b,low}=k,f=new Face(b,x,y0,z,yaw),h=y1-y0,D=paint('steel',0x1d1c1a)
@@ -107,7 +114,7 @@ const edge=[[-112,-163],[-93,-153],[-88,-138.6],[-35,-138.2],[-26,-139.6],[22,-1
 const between=(l:readonly (readonly [number,number])[],x:number)=>{for(let i=0;i<l.length-1;i++)if(x<=l[i+1][0])return l[i][1]+(l[i+1][1]-l[i][1])*max(0,x-l[i][0])/(l[i+1][0]-l[i][0]);return l[l.length-1][1]}
 const crest=(x:number)=>43.5-7*max(0,(abs(x+28)-62)/40)**2-1.4*sin(x*.11)
 export const bank=(x:number,t:number):[number,number,number]=>{const z=between(edge,x)+.6+27*t,a=crest(x),e=between(foot,x)-1;return [x,z,a-(a-e)*t**.86]}
-const wall=()=>paint('stone',0xc2beb2)
+const wall=()=>paint('stone',late?0xffe98a:0xc2beb2)
 function terrace(k:Work){
  const {b,low}=k,W=54.9
  for(let i=0;i<edge.length-1;i++){const [x0,z0]=edge[i],[x1,z1]=edge[i+1],l=hypot(x1-x0,z1-z0),m=low?1:max(1,round(l/7.5));for(let j=0;j<m;j++){
@@ -189,6 +196,7 @@ function parade(k:Work){
  b.turn(stone(),174.6,-126.6,[[.3,52.2],[1.15,54.2],[1.15,57.6],[1.3,57.7],[1.25,57.9],[.75,58.9],[0,59.4]],low?6:12)
 }
 export function palace(k:Work,s?:Stage){
+ late=!!s?.night
  terrace(k);parade(k);ville(k,s)
  const {b,low}=k,y=54
  // The round bastion that carries the garden, and the rampart to both sides of it: old stone, darker at the foot, with a rounded string under the parapet.
