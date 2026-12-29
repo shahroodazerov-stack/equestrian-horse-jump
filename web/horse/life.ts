@@ -164,9 +164,9 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  way.changed=ago(H.LeadChange);way.earlier=ago(H.LeadChange,1)
  // What the clock of the ground lacks after a landing: jump/landing.ts.
  // In the air: the seconds between the landing before and this take-off.
- way.early=s[19]>=0&&version>=strides?Math.max(0,lastOf(events,H.TakeOff,s[0])?.jump?.off??0):0;way.lately=undefined;way.touched=0;way.runs=0;way.braked=0;way.stood=Infinity;let left:number|undefined
+ way.early=s[19]>=0&&version>=strides?Math.max(0,lastOf(events,H.TakeOff,s[0])?.jump?.off??0):0;way.lately=undefined;way.touched=0;way.crossed=undefined;way.runs=0;way.braked=0;way.stood=Infinity;let left:number|undefined
  if(version>=strides&&s[19]>=0){const off=lastOf(events,H.TakeOff,s[0]),l=off&&lastOf(events,H.Landing,off.tick);if(l){way.stood=(off.tick-l.tick)/120;left=l.index;if(way.stood<.36)way.lately=formAt(events,l.tick,i=>c.g[i]?.h??1,s[St.Tank],freed(s,version))}}
- if(version>=strides&&s[19]<0){const l=lastOf(events,H.Landing,s[0]),off=l&&lastOf(events,H.TakeOff,l.tick);if(off){way.touched=slack(off.tick,l.tick,s[43]);if(c.mode===2){const flew=off.jump?.forward??0;way.runs=runsOut(s[4],flew,ago(H.Landing));way.braked=version<32?0:Math.max(0,flew-s[4])/2}}}
+ if(version>=strides&&s[19]<0){const l=lastOf(events,H.Landing,s[0]),off=l&&lastOf(events,H.TakeOff,l.tick);if(off){way.crossed=l.index;way.touched=slack(off.tick,l.tick,s[43]);if(c.mode===2){const flew=off.jump?.forward??0;way.runs=runsOut(s[4],flew,ago(H.Landing));way.braked=version<32?0:Math.max(0,flew-s[4])/2}}}
  // How long he has stood. The core does not tell, so the last picture of him going does,
  // and one from another moment of the ride says nothing.
  const waited=way.went===undefined?9:(s[0]-way.went)/120
@@ -185,10 +185,11 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  feet.asked=version<23?0:asking(steps,s[0],refused);feet.stop=0;feet.held=undefined
  if(version>=23&&refused<1.7){
   const e=events.filter(e=>e.type===H.Refusal&&e.tick<=s[0]).at(-1)!,[v=0,,far=9]=e.approach??[]
+  // Asked for a canter he may still have been trotting, and then it is the trot that runs out: his foreleg and the face of his rider went over by five centimetres.
   // Metres to the best spot over the length of a stride at a slow canter.
   // He may have found his canter again a second later: then its swing comes back as it went. Who was asked for a canter and
   // came at a walk did not run. Once he stands and is sent on, the walk comes in by itself, not all of it in the tick in which this ends.
-  feet.stop=Math.max(1e-6,smooth(refused/.22)*(1-smooth((refused-1.1)/.6)));const ran=wanted(ride,e.tick)>=3&&(version<26||v>2);feet.ran=ran&&(version<26||refused<1.1);feet.left=refused<.5?Math.max(0,far-1.6)/Math.max(1.5,v/1.6):undefined;fast=ran?v:0
+  feet.stop=Math.max(1e-6,smooth(refused/.22)*(1-smooth((refused-1.1)/.6)));const {fell,struck,sure}=changeOf(raw,version),trots=version>=26&&!!sure&&(s[6]===3?struck<refused:fell>refused+.05),ran=wanted(ride,e.tick)>=3&&(version<26||v>2&&!trots);feet.ran=ran&&(version<26||refused<1.1);feet.left=refused<.5?Math.max(0,far-1.6)/Math.max(1.5,v/1.6):undefined;fast=ran?v:0
   if(version>=strides&&c.mode!==2&&!e.side&&ran)feet.held=halt(refused,v,far)
  }
  // Whose turn it is not has his eyes once it is near, and the right one lets go of them.
