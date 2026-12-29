@@ -161,6 +161,8 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:T.Color,low:
     vec3 a=cross(q1,normal),b=cross(normal,q0),tx=a*s0.x+b*s1.x,ty=a*s0.y+b*s1.y;
     float det=max(dot(tx,tx),dot(ty,ty)),k=det==0.||drawn?0.:inversesqrt(det)*(1.-pool_);
     normal=normalize(normal+(tx*craftBump.x+ty*craftBump.y)*k*(gl_FrontFacing?1.:-1.));
+    // Paint with metal in it is glitter: every flake of three millimetres lies its own way and throws its own lamp back.
+    if(layer==0.&&vSurf.z>.5){vec2 f=vCraft*330.,h=knock_(floor(f)),h2=knock_(floor(f)+19.7);float near_=1.-smoothstep(.5,2.2,length(fwidth(f)));normal=normalize(normal+vec3(h-.5,h2.x-.5)*mix(.5,1.5,near_));diffuseColor.rgb*=mix(1.,.45+1.1*h2.y,near_);}
    }`))
    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor.rgb*vSurf.w*(1.-pool_);')
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
