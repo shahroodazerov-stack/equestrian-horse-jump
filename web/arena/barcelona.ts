@@ -234,6 +234,13 @@ function hedges(s:Stage){
  // Pittosporum: small blunt leaves with a shine, yellow green where they are new. Under the lamps one looks between them into the dark (0339).
  leafHedge(aside(s),L,s.low,{twig:'boxT',s:.27,every:.155,tint:[1.28,1.56,1.36],skin:[1.72,1.98,2.35],seed:31,shoots:.09,name:'Hedge round the ring'})
  hedgerow(aside(s),clipped(),s.low)
+ // In the strip of earth between the hedge and the slats whatever the gardeners had: laurel and viburnum that nobody clips, up to the print of the
+ // terrace, grey germander, thin dark ones that never got enough water, and gaps where one sees the metal (0246, 0270).
+ const {f:g,L:long}=facing(undefined as never,club.a,club.c),wild:Clipped[][]=[[],[],[]],r=(i:number,j:number)=>lot([i,j,51]);let u=1.2,i=0
+ while(u<long-1.6){const t=r(++i,1),kind=t<.46?0:t<.80?1:2,w=[2.3,1.5,1.7][kind]*(.75+.6*r(i,2)),h=[3.05,2.85,2.35][kind]*(.86+.26*r(i,3)),deep=[1.15,.85,.8][kind],o=2.1+.35*r(i,4),mid=u+w/2-long/2
+  if((mid>4.4+w/2||mid<-7.4-w/2)&&r(i,5)>.09)for(const [a,b,k,d] of [[0,.30,.80,.72],[.24,.74,1,1],[.68,1,.84,.70]] as const){const p=g.at(u+w*a,0,-o),q=g.at(u+w*b,0,-o);wild[kind].push({a:[p[0],p[2]],b:[q[0],q[2]],h:h*k*(.94+.12*r(i,6+round(a*9))),w:deep*d,from:1.55,ends:'ab'})}
+  u+=w+(r(i,8)<.5?-.15:1.3*r(i,9))}
+ for(const [n,o] of ([{twig:'bayT',s:.42,every:.165,loose:.34,tint:[1.28,1.62,.92],heart:0x1d2e10,seed:61,shoots:.40,name:'Laurel before the terrace'},{twig:'boxT',s:.40,every:.155,loose:.34,tint:[.80,1.06,.70],heart:0x16220e,seed:62,shoots:.50,name:'Viburnum before the terrace'},{twig:'oliveT',s:.42,every:.155,loose:.36,tint:[1.22,1.42,1.30],heart:0x2f3a26,seed:63,shoots:.6,name:'Germander before the terrace'}] as const).entries())leafHedge(aside(s),wild[n],s.low,o)
 }
 function ground(k:Work,s:Stage){
  const {b}=k,A=outlineOf(s.floor,.1),E=outlineOf(s.floor,2.6),n=A.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(i===n-1){slabs(b,paint('render',0x7d6c51),[A[i],[-27.6,60.1],[-27.6,62.6],E[i]],.02,{w:3,d:2,tone:(p,q)=>grey(.9+.2*lot([p,q,5]))});continue}slabs(b,paint('render',0x7d6c51),[A[i],A[j],E[j],E[i]],.02,{w:3,d:2,tone:(p,q)=>grey(.9+.2*lot([p,q,i]))})}
@@ -321,11 +328,6 @@ function growth():Plant[]{
  for(let i=0;i<30;i++){const x=68+44*r(i,11),z=34+84*r(i,12),h=10+6*r(i,13);out.push(i%4===1?{kind:'cypress',x,y:0,z,w:h*.2,h:h+2,yaw:i,tint:.7}:{kind:i%4===2?'pine':'olive',...(i%4===2?{name:'grove'+i%3}:{}),x,y:0,z,w:h*.86,h,yaw:i*2,tint:.66+.24*r(i,14)})}
  for(const [x,z,h] of [[-40.6,-25.2,10.4],[-29.6,-64.6,6],[-46,66,10],[-52,70,9]] as const)out.push({kind:'olive',x,y:0,z,w:h*.8,h,yaw:x,tint:.8})
  for(let i=0;i<14;i++){const h=8+4*r(i,15);out.push({kind:i%3?'olive':'pine',x:-88+7.4*i,y:0,z:124+4*r(i,16)-.10*i,w:h*.8,h,yaw:i*1.7,tint:.72+.2*r(i,17)})}
- // In the strip of earth between the hedge and the slats whatever the gardeners had: laurel and viburnum higher than a man, grey germander, thin
- // dark ones that never got enough water, and gaps where one sees the metal (0246, 0270).
- {const q=facing(undefined as never,club.a,club.c),f=new Face(undefined as never,...q.f.at(q.L/2,0,0),q.yaw);let u=-53.4,i=0
-  while(u<53.6){const t=r(++i,51),kind=t<.40?0:t<.58?1:t<.80?2:3,h=[2.75,2.35,2.6,2.2][kind]+[.75,.5,.7,.5][kind]*r(i,52),w=h*[1.0,1.05,.66,.8][kind]*(.9+.3*r(i,53));u+=w*.36
-   if(abs(u+.1)>5.6&&r(i,54)>.10){const a=f.at(u,0,-2.18-.42*r(i,55));out.push({kind:'scrub',name:['hazel0','olive2','hazel1','briar0+'][kind],x:a[0],y:-.10,z:a[2],w,h,yaw:i*2.3,tint:[1.30,1.10,.74,.96][kind]+.24*r(i,56)})}u+=w*.36+.7*r(i,57)**3}}
  out.push(...bushes())
  return out
 }

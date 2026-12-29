@@ -13,7 +13,9 @@ export type Clipped={a:readonly [number,number],b:readonly [number,number],h:num
  from?:number,side?:1|-1,ends?:string}
 export type Leafy={twig?:Twig,s?:number,every?:number,tint?:readonly [number,number,number],heart?:number,shoots?:number,seed:number,name?:string,
  // Small leaves close together: between the sprigs one sees more leaves and no darkness. Times the green of box.
- skin?:readonly [number,number,number]}
+ skin?:readonly [number,number,number],
+ // Nobody cuts it: how many metres its shoots stand out of the body, some more and some less, and as much less there is inside.
+ loose?:number}
 export function leafHedge(root:T.Object3D,rows:readonly Clipped[],low:boolean,o:Leafy){
  const l=new Leaves(low,o.seed*5+1),pos:number[]=[],idx:number[]=[],tint=new T.Color(),[tr,tg,tb]=o.tint??[1,1,1],twig=o.twig??'bayT',s0=o.s??.46,every=(o.every??.15)*(low?2.3:1)
  // Lumps and hollows that nobody meant: the same in every piece, so that two pieces meet.
@@ -24,9 +26,9 @@ export function leafHedge(root:T.Object3D,rows:readonly Clipped[],low:boolean,o:
   const tall=(u:number)=>h*(1+.022*sin(u*.7+i)+.014*sin(u*2.3+i*2))
   // The dark inside.
   const n=max(1,round(L/(low?2:.9))),base=pos.length/3,ring:readonly (readonly [number,number])[]=o.skin?[[-.48,0],[-.50,.5],[-.49,.93],[-.40,.985],[.40,.985],[.49,.93],[.50,.5],[.48,0]]:[[-.42,0],[-.42,.93],[-.30,.965],[.30,.965],[.42,.93],[.42,0]],m=ring.length
-  for(let k=0;k<=n;k++){const u=L*k/n;for(const [d,v] of ring)pos.push(...at(u,v*tall(u),d*w));if(k)for(let j=1;j<m;j++){const c=base+k*m+j,e=c-m;side>0?idx.push(e-1,c-1,e,e,c-1,c):idx.push(e-1,e,c-1,e,c,c-1)}}
+  for(let k=0;k<=n;k++){const u=L*k/n;for(const [d,v] of ring)pos.push(...at(o.loose?u*(1-o.loose)+L*o.loose*.5:u,v*tall(u)*(1-.55*(o.loose??0)),d*w*(1-1.5*(o.loose??0))));if(k)for(let j=1;j<m;j++){const c=base+k*m+j,e=c-m;side>0?idx.push(e-1,c-1,e,e,c-1,c):idx.push(e-1,e,c-1,e,c,c-1)}}
   for(const k of [0,n])for(let j=1;j<m-1;j++)idx.push(base+k*m,base+k*m+j,base+k*m+j+1)
-  const lay=(p:P3,N:P3,up:number,k:number,edge:number)=>{const r=(j:number)=>lot([o.seed+i,k,j]),g=lump(...p),out=.035+.055*g+.05*r(1),deep=r(2)*r(2),f=(.64+.52*r(3))*(1+.30*g)*(1-.42*deep)*(.86+.22*edge),young=r(4)<.16+.10*g?1:0
+  const lay=(p:P3,N:P3,up:number,k:number,edge:number)=>{const r=(j:number)=>lot([o.seed+i,k,j]),g=lump(...p),out=.035+.055*g+.05*r(1)+(o.loose??0)*(1.3*r(11)*r(12)+.5*g),deep=r(2)*r(2),f=(.64+.52*r(3))*(1+.30*g)*(1-.42*deep)*(.86+.22*edge),young=r(4)<.16+.10*g?1:0
    tint.setRGB(tr*f*(1+.55*young),tg*f*(1+.34*young),tb*f*(1-.10*young))
    l.twig(twig,p[0]+N[0]*(out-.07*(1+deep)),p[1]+N[1]*(out-.07)-.02,p[2]+N[2]*(out-.07*(1+deep)),[N[0]*.85+(r(5)-.5)*1.1,up+(r(6)-.5)*.7,N[2]*.85+(r(7)-.5)*1.1],s0*(low?2.2:1)*(.72+.62*r(8)),r(9)*PI,{n:[N[0]*.85,.30+N[1]*.7,N[2]*.85],ao:min(1,(.52+.22*g+.34*edge)*(1-.45*deep)),sway:.10+.12*edge,tint})}
   const nu=round(L/every),nv=max(1,round((h-from)/every));let k=0
