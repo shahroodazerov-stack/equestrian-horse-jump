@@ -40,7 +40,10 @@ export function drape(cloth:Cloth,kind:'low'|'band'|'walk',p:P2,q:P2,y0:number,y
 }
 // A walk at the height of a storey: planks on beams, columns, tubes of light under it. near is the edge towards the ring.
 function raised(s:Stage,b:Body,lights:ReturnType<typeof group>,cloth:Cloth,poly:readonly P2[],edges:readonly number[],i0:number){
- const y=5.2,n=poly.length,low=s.low;for(let i=1;i<n-1;i++){const v=(k:number,h=y):P3=>[poly[k][0],h,poly[k][1]];b.tri(paint('timber',0x857768),v(0),v(i),v(i+1),[1,0,0]);b.tri(steel(),v(0,y-.5),v(i+1,y-.5),v(i,y-.5))}
+ const y=5.2,n=poly.length,low=s.low
+ // The planks run out from the corner that points inwards, or they would lie over the notch as well.
+ const turn=(i:number)=>{const [a,c,d]=[poly[(i+n-1)%n],poly[i],poly[(i+1)%n]];return (c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0])},all=poly.reduce((a,c,i)=>{const d=poly[(i+1)%n];return a+c[0]*d[1]-d[0]*c[1]},0),notch=max(0,poly.findIndex((_,i)=>turn(i)*all<0))
+ for(let i=1;i<n-1;i++){const v=(k:number,h=y):P3=>[poly[(k+notch)%n][0],h,poly[(k+notch)%n][1]];b.tri(paint('timber',0x857768),v(0),v(i),v(i+1),[1,0,0]);b.tri(steel(),v(0,y-.5),v(i+1,y-.5),v(i,y-.5))}
  for(let i=0;i<n;i++){const p=poly[i],q=poly[(i+1)%n],l=hypot(q[0]-p[0],q[1]-p[1]);b.bar(steel(),[p[0],y-.26,p[1]],[q[0],y-.26,q[1]],.16,.5)
   if(edges.includes(i)){drape(cloth,'walk',p,q,y+.02,y+1.24,i0+i);b.pipe(galv(),[[p[0],y+1.28,p[1]],[q[0],y+1.28,q[1]]],.025,low?3:5)
    for(let k=0;k<=l/3;k++){const o=along([p[0],0,p[1]],[q[0],0,q[1]],min(1,k*3/l));b.pipe(galv(),[[o[0],y,o[2]],[o[0],y+1.28,o[2]]],.025,low?3:5)}
