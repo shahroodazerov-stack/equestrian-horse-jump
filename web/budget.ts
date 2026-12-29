@@ -12,6 +12,8 @@ export const relief={part:1}
 export const parts=[1,.92,.84,.76,.7,.64,.58] as const
 // The clock of the card. After a step its last answers are about another picture.
 export type Clock={readonly ms:number|undefined,forget():void}
+// What a ride shows of the computer, once a second: how long the card worked, if it says so, and at which share of the points.
+export type Seen={card:number|undefined,part:number}
 const few=9 // pictures that are measured before a step: .36 s at 40 ms, .22 s at 24
 export class FrameBudget{
  private samples:number[]=[]
@@ -32,6 +34,8 @@ export class FrameBudget{
  // Slow with the fewest points and the least detail, in looks of 21 pictures.
  // Only prepareRide clears it, and Auto then builds a simpler picture (web/view/auto.ts).
  worn=0
+ readonly seen:Seen[]=[]
+ private noted=0
  level=0
  scale=1
  get part(){return parts[this.at]}
@@ -61,6 +65,7 @@ export class FrameBudget{
   // One in twenty that comes a beat late is a judder that no mean shows. One in two seconds is not.
   while(this.missed.length&&ms-this.missed[0]>2000)this.missed.shift()
   if(interval>(capped?48:24))this.missed.push(ms)
+  if(ms-this.noted>1000){this.noted=ms;this.seen.push({card,part:this.part});if(this.seen.length>90)this.seen.shift()}
   this.samples.push(interval)
   if(this.samples.length<few)return
   if(this.samples.length>few)this.samples.shift()

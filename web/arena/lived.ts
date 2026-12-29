@@ -7,21 +7,21 @@ import {stops} from '../../content/circuit'
 import {identities} from './identity'
 import {along,type Body,type P3} from './body'
 import type {Face} from './joinery'
-import {ageing,habit,paint,type Habit} from './surfaces'
+import {ageing,habit,paint,type Habit,looksOver} from './surfaces'
 
 const {sin,cos,PI,abs,max,min,round,floor,hypot}=Math
 type M=T.Material
-const usual:Omit<Habit,'low'>={body:1,age:.7,sag:.05,box:.05,wash:0,cool:0,dish:0,awn:0,cloth:[]}
+const usual:Omit<Habit,'low'>={body:1,age:.7,sag:.05,box:.05,wash:0,cool:0,dish:0,awn:0,cloth:[],thin:0}
 // The grand new ones stay clean: dust and rain only.
 const habits:Record<string,Partial<Habit>>={
- dublin:{age:.95,sag:.06,box:.07,dish:.03},vejer:{age:.8,sag:.09,box:.10,wash:.06,cool:.03,dish:.03},cascais:{age:.8,sag:.07,box:.08,wash:.04,cool:.04},ramatuelle:{age:.85,sag:.1,box:.10,wash:.07,dish:.02},
- monaco:{age:.6,sag:.03,box:.09,wash:.03,cool:.06,awn:.08,cloth:[0xc0202c,0xf1e6cf,0x3d6b74]},rome:{age:.85,sag:.08,box:.05,cool:.02},rio:{age:.9,wash:.07,cool:.12},mexico:{age:.8,wash:.04,cool:.03},newyork:{age:1,cool:.13},miami:{age:.6,cool:.10},stockholm:{age:.9,sag:.04},
- hamburg:{age:.8,sag:.09,box:.12},rotterdam:{age:.85,sag:.07,box:.15,wash:.035,dish:.02,awn:.07,cloth:[0xc9682f,0x2f5142,0xe6dcc4]},stgallen:{age:.75,sag:.07,box:.12},london:{age:.9,sag:.05,box:.09},versailles:{age:.6,sag:.02,box:0},chantilly:{age:.6,sag:.02,box:0},
- doha:{age:.25,sag:0,box:0},shanghai:{age:.35,sag:0,box:0},glass:{body:0,age:.35,sag:0,box:0},hall:{body:0,age:.15,sag:0,box:0},alula:{age:.6,sag:0,box:0},tokyo:{age:.6,sag:0,box:0},falsterbo:{age:.95,sag:.07,box:.06},sydney:{age:1,sag:.07},
- wellington:{age:.35,sag:.02},labaule:{age:.8,sag:.05,box:.10,wash:.03,awn:.24,cloth:[0x2f5f94,0x2f5f94,0xf0ebdd]},barcelona:{age:.6,box:.04},athens:{age:.7},hickstead:{age:.9,sag:.08,box:.12},calgary:{age:.75,sag:.05,box:.08},aachen:{age:.4,sag:0,box:0}}
+ dublin:{age:.95,sag:.06,box:.07,dish:.03},vejer:{airs:.05,age:.8,sag:.09,box:.10,wash:.06,cool:.03,dish:.03},cascais:{airs:.04,age:.8,sag:.07,box:.08,wash:.04,cool:.04},ramatuelle:{airs:.045,thin:.7,age:.85,sag:.1,box:.10,wash:.07,dish:.02},
+ monaco:{airs:.035,age:.6,sag:.03,box:.09,wash:.03,cool:.06,awn:.08,cloth:[0xc0202c,0xf1e6cf,0x3d6b74]},rome:{age:.85,sag:.08,box:.05,cool:.02},rio:{age:.9,wash:.07,cool:.12},mexico:{age:.8,wash:.04,cool:.03},newyork:{age:1,cool:.13},miami:{age:.6,cool:.10},stockholm:{airs:.035,age:.9,sag:.04},
+ hamburg:{age:.8,sag:.09,box:.12},rotterdam:{age:.5,sag:.02,box:0},stgallen:{age:.75,sag:.07,box:.12},london:{airs:.04,age:.9,sag:.05,box:.09},versailles:{age:.6,sag:.02,box:0},chantilly:{thin:.6,age:.6,sag:.02,box:0},
+ doha:{airs:.03,age:.25,sag:0,box:0},shanghai:{age:.35,sag:0,box:0},glass:{body:0,age:.35,sag:0,box:0},hall:{body:0,age:.15,sag:0,box:0},alula:{age:.6,sag:0,box:0},tokyo:{age:.6,sag:0,box:0},falsterbo:{airs:.045,age:.95,sag:.07,box:.06},sydney:{age:1,sag:.07},
+ wellington:{age:.35,sag:.02},labaule:{age:.6,sag:.02,box:0},barcelona:{airs:.03,age:.6,box:.04},athens:{age:.7},hickstead:{age:.9,sag:.08,box:.12},calgary:{age:.75,sag:.05,box:.08},aachen:{age:.4,sag:0,box:0}}
 let here=0
 export const site=()=>here
-export function live(site:number,low:boolean){here=site;const s=stops[site];ageing({...usual,...habits[s?.place??s?.scene??'']??{},low})}
+export function live(site:number,low:boolean){if(here!==site)looksOver();here=site;const s=stops[site];ageing({...usual,...habits[s?.place??s?.scene??'']??{},low})}
 
 // One lot out of [0,1) for a spot.
 export const lot=(p:P3,k=0)=>{const s=sin(p[0]*12.9898+p[1]*39.346+p[2]*78.233+k*21.17)*43758.5453;return s-floor(s)}
@@ -178,7 +178,8 @@ function cloth(b:Body,m:ReturnType<typeof paint>,n:number,k:number,at:(u:number,
 // A coat thrown over a rail: gathered where it bends, wider and in deeper folds further down, the hem no straight line,
 // and its sleeves hang lower than the rest. What is narrow is a scarf, with both ends in front of each other.
 export function thrown(b:Body,x:number,y:number,z:number,w:number,c:number,t:number){
- const m=paint('canvas',c),scarf=w<.26,long=scarf?.40+.24*t:.30+.16*t,back=scarf?.30+.3*lot([x,t,1]):long*.86,r=.034,turn=PI*r
+ // Not canvas: the sun comes through that, and wool under the roof of a stand would shine like a lamp.
+ const m=paint('fibre',c),scarf=w<.26,long=scarf?.40+.24*t:.30+.16*t,back=scarf?.30+.3*lot([x,t,1]):long*.86,r=.034,turn=PI*r
  // The way over the rail, from the hem in front to that behind: height, depth, and how far down it hangs there.
  const whole=long+turn+back,over=(v:number):[number,number,number]=>{const s=v*whole;if(s<long)return [y-(long-s),z+r,(long-s)/long];if(s>long+turn)return [y-(s-long-turn),z-r-.004,(s-long-turn)/back];const a=(s-long)/r;return [y+r*sin(a),z+r*Math.cos(a),0]}
  const fold=(u:number,down:number)=>(sin(u*(scarf?9:15)+t*40)+.55*sin(u*(scarf?17:27)+t*23+down*1.4))*(.25+.75*down)

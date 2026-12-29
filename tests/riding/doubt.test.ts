@@ -26,7 +26,7 @@ function ride(n:number,tall:number,skill:'near'|'keyboard',traits={}){
  }
  return q
 }
-const sure=ride(16,130,'near'),timid=ride(16,140,'keyboard',{courage:15,trust:15})
+const sure=ride(16,130,'near'),timid=ride(48,140,'keyboard',{courage:15,trust:15})
 console.log('sure horses',JSON.stringify(sure),'timid ones',JSON.stringify(timid))
 assert.equal(sure.wrong+timid.wrong,0)
 assert.ok(sure.all>4&&!sure.shown,'a horse that is sure of himself doubts nothing')

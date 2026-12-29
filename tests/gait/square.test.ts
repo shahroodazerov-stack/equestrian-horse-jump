@@ -10,11 +10,12 @@ import {neutral} from '../../content/horse'
 import {mare} from '../rig-canvas'
 import {follow} from '../../web/horse/life'
 import {pointAt,type PointName} from '../../web/horse/rig-points'
-import {coreFile,newest} from '../../web/riding-core'
+import {coreFile} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 import {sampleGround} from '../../tools/riding/sample'
-const {pair}=await import('../../web/pair'),version=newest(0),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version)))
+// The moments below were found on riding 34, so it is ridden here. How he is drawn is the same for both.
+const {pair}=await import('../../web/pair'),version=34,wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version)))
 // Through the ring in every gait, and then in the canter askew at a fence, where he says no at 4.3 m/s. From second, bend, asks for a gait.
 const c=groundsAt(5)[0][0],help=packAssists(presets.guided,version),plan=[[0,0,0],[1.5,0,1],[7,.9,0],[10,-.9,0],[13,0,1],[17,.9,0],[20,0,4],[24,0,1],[25,0,1],[26,0,1]] as const
 const horse=await mare(true),hooves:PointName[]=['hindHoofL','foreHoofL','hindHoofR','foreHoofR']

@@ -6,6 +6,7 @@ import {calendar,places} from '../../content/season-plan'
 import {mountNames} from '../../content/horse'
 import {coreAt,ridden} from '../../tools/career/saddle'
 import * as K from '../../web/career'
+import {floorAt} from '../../content/small'
 import {courseOf} from '../../web/contest'
 import {galloped,measured,older,strain} from '../../web/career/riding'
 import {mountFor,today} from '../../web/career/showday'
@@ -13,7 +14,8 @@ import {supported} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {checked,fresh,type Ride} from '../../web/vault'
 
-const hall=(s:{place:string})=>[5,8].includes(places[s.place].site!)
+// A ring that is narrower than the field of those ridings. Every place has its own size today, and none is just as wide as that field.
+const hall=(s:{place:string})=>floorAt(places[s.place].site).half<floorAt().half
 const found=(narrow=true)=>{const c=K.found({name:'Robin Sample',team:'BEL',rider:0,look:1,horse:'Paperboat',hard:1,seed:6}),y=c.state!;const s=calendar(1).find(s=>!s.level&&s.week>(narrow?3:8)&&!places[s.place].land&&hall(s)===narrow)!;while(y.week<s.week)K.endWeek(c);ok.equal(K.arrive(c,s.id,[1]),'');ok.equal(K.enter(c,1),'');return c}
 let told=''
 const disk=(c:K.Career,rides:Ride[]=[])=>JSON.parse(JSON.stringify({...fresh(),career:c,rides})),c=found(),y=c.state!,h=y.horses[0]
@@ -41,10 +43,10 @@ ok.ok(supported(measured)&&measured>older)
  for(const v of [undefined,25,26]){const was=disk(c);was.career!.state!.visit!.live!.v=v;ok.equal(today(checked(was).career!)!.version,measured,'A class in a narrow hall goes on with the riding of today')}
  const c2=found(false);{const c=c2
  const was=JSON.parse(JSON.stringify(c)) as K.Career;delete was.state!.visit!.live!.v
- const old=checked(disk(was)).career!;ok.equal(today(old)!.version,older,'Started on the older riding, finished on it')
+ const old=checked(disk(was)).career!;ok.equal(today(old)!.version,measured,'A wide lawn has more room than the field of the older riding, so it goes on with the riding of today')
  K.ridden(old,{status:1,score:4,time:66,tired:.1});const v=old.state!.visit!;v.next=1;if(K.enter(old,1)==='')ok.equal(today(old)!.version,measured,'The next class is ridden on the new one')
- // Begun on one of the ridings between: that one, and the horse as it is.
- for(const v of [25,26]){const was=disk(c);was.career!.state!.visit!.live!.v=v;const old=checked(was).career!,d=today(old)!;ok.equal(d.version,v);ok.deepEqual(d.mount,mountFor(old,1))}
+ // Begun on one of the ridings between: today's one as well, and the horse as it is. No show has a ring of the old size any more.
+ for(const v of [25,26]){const was=disk(c);was.career!.state!.visit!.live!.v=v;const old=checked(was).career!,d=today(old)!;ok.equal(d.version,measured);ok.deepEqual(d.mount,mountFor(old,1))}
  ok.throws(()=>{const bad=disk(c);bad.career.state.visit.live.v=3;checked(bad)})
  }
 }
@@ -59,4 +61,4 @@ ok.ok(supported(measured)&&measured>older)
  ok.equal(K.arrive(c,s.id,[1]),'');ok.equal(K.enter(c,1),'');ok.equal(today(c)!.version,s.legs.includes('combined')?older:galloped)
 }
 console.log(`Faults of 14 rounds: ${told}`)
-console.log(`A round of the career is ridden on ${measured} by the horse from the yard, and what was started on ${older} is finished on it`)
+console.log(`A round of the career is ridden on ${measured} by the horse from the yard, and so is what was started on ${older} in a ring of another size`)

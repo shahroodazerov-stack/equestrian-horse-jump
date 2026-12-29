@@ -218,7 +218,8 @@ export const ownBody=26
 // Who has a leg on him with every stride keeps him going with it, and that is no news to him: his croup would never come to rest.
 const newsOf=(since:number)=>.22+.78*smooth((since-.9)/.9)
 function pressed(steps:Steps,last:number,tick:number){
- const out:{at:number,next:number}[]=[],from=tick-420;let i=last;while(i>0&&steps[i].tick>from)i--
+ // From one whole tick to the next: a picture lies between two of them. Counted from there the leg was told in steps, a tick late, and what had been said of it was lost in every picture.
+ const out:{at:number,next:number}[]=[],from=Math.floor(tick)-420;let i=last;while(i>0&&steps[i].tick>from)i--
  if(i<0)return out
  const press=[steps[i].input[8]>0?99:0,steps[i].input[9]>0?99:0];let told=press[0]+press[1]>0,given=told
  for(let t=Math.max(from+1,steps[i].tick);t<=tick;t++){
@@ -256,7 +257,9 @@ export function heard(steps:Steps|undefined,s:Float32Array,version:number,legs=t
   if(own.length){
    let known=said.get(steps);if(!known)said.set(steps,known=new Map())
    // How good it was stands in the state from the tick on in which it is told, until the next one begins or it has been held for too long.
-   for(const [k,{at,next}] of own.entries()){if(!known.has(at)&&tick>=at&&tick<Math.min(next,at+60)&&s[Aid.Beat]>0)known.set(at,s[Aid.Beat]);if(tick-at<170)h.leg.push({t:(tick-at)/120,beat:known.get(at)??met(s,(tick-at)/120,false),news:k?newsOf((at-own[k-1].at)/120):1})}
+   // Whoever comes in later, as a replay does that begins at the landing, was not told. A guess from the stride of now turned over with the stride,
+   // and his nose went up by six centimetres in one tick for a leg that had been a good one. So nothing is held against it.
+   for(const [k,{at,next}] of own.entries()){if(!known.has(at)&&tick>=at&&tick<Math.min(next,at+60)&&s[Aid.Beat]>0)known.set(at,s[Aid.Beat]);if(tick-at<170)h.leg.push({t:(tick-at)/120,beat:known.get(at),news:k?newsOf((at-own[k-1].at)/120):1})}
    h.leg.sort((a,b)=>a.t-b.t)
   }
  // A ride without its controls still shows the leg in the state. It fades within a stride,

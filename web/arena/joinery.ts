@@ -72,18 +72,19 @@ export class Face{
 }
 // A pitched roof in courses that overlap. Corners: eave left and right as seen
 // from outside, then ridge right and left.
-export function courses(b:Body,paints:T.Material|readonly T.Material[],a:P3,c:P3,d:P3,e:P3,step=.34,under?:T.Material,thick=.045){
+export function courses(b:Body,paints:T.Material|readonly T.Material[],a:P3,c:P3,d:P3,e:P3,step=.34,under?:T.Material,thick=.045,
+ /* what rain and moss have made of the colour at a place of the roof */stain?:(p:P3)=>P3){
  const n=max(1,round(hypot(e[0]-a[0],e[1]-a[1],e[2]-a[2])/step)),u:P3=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],v:P3=[e[0]-a[0],e[1]-a[1],e[2]-a[2]]
  let N:P3=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const q=hypot(...N)||1;N=[N[0]/q,N[1]/q,N[2]/q]
  const up=(p:P3,k:number):P3=>[p[0]+N[0]*k,p[1]+N[1]*k,p[2]+N[2]*k],w=hypot(...u)||1,lay:P3=[u[0]/w,u[1]/w,u[2]/w]
  // Fired by hand, no two baths of tiles came out alike: a course changes colour as it runs.
  const all=Array.isArray(paints)?paints as readonly T.Material[]:[paints as T.Material],old=habit.low?0:habit.age
- for(let i=0;i<n;i++){const s=i/n,t=(i+1)/n,l=along(a,e,s),r=along(c,d,s),R=along(c,d,t),L=along(a,e,t),k=all.length>1?max(1,round(w/3.2)):habit.sag&&w>9?round(w/6):1
+ for(let i=0;i<n;i++){const s=i/n,t=(i+1)/n,l=along(a,e,s),r=along(c,d,s),R=along(c,d,t),L=along(a,e,t),k=stain?max(1,round(w/1.5)):all.length>1?max(1,round(w/3.2)):habit.sag&&w>9?round(w/6):1
   for(let j=0;j<k;j++){const m=all[Math.floor(Math.abs(sin(i*12.9+j*78.2+w)*437.5)%1*all.length)],A=settled(along(l,r,j/k)),B=settled(along(l,r,(j+1)/k)),C=settled(along(L,R,(j+1)/k)),D=settled(along(L,R,j/k));
-   if(old){const t=1+old*(.24*lot(A,1)-.14);b.hue=[t,t,t]}
+   if(old){const t=1+old*(.24*lot(A,1)-.14);b.hue=[t,t,t]}if(stain)b.hue=stain(A)
    b.quad(m,up(A,.01),up(B,.01),up(B,thick+.01),up(A,thick+.01),lay);b.quad(m,up(A,thick+.01),up(B,thick+.01),up(C,.012),up(D,.012),lay)
    // A few tiles that slipped in some storm and were replaced from another bath.
-   if(old&&w>2.5&&lot(A,2)<.17*old){const e=lot(A,3),x=.06+.6*e,y=min(.97,x+(.4+1.1*lot(A,5))*k/w);b.hue=e<.55?[1.22,1.12,1.03]:[.68,.69,.72];b.quad(m,up(along(A,B,x),thick+.017),up(along(A,B,y),thick+.017),up(along(D,C,y),.02),up(along(D,C,x),.02),lay)}}}
+   if(old&&w>2.5&&lot(A,2)<(stain?.05:.17)*old){const e=lot(A,3),x=.06+.6*e,y=min(.97,x+(.4+1.1*lot(A,5))*k/w);b.hue=e<.55?[1.22,1.12,1.03]:[.68,.69,.72];if(stain){const q=stain(A);b.hue=[b.hue[0]*q[0],b.hue[1]*q[1],b.hue[2]*q[2]]}b.quad(m,up(along(A,B,x),thick+.017),up(along(A,B,y),thick+.017),up(along(D,C,y),.02),up(along(D,C,x),.02),lay)}}}
  b.hue=undefined
  if(under)b.quad(under,up(e,-.03),up(d,-.03),up(c,-.03),up(a,-.03),lay)
 }
@@ -99,14 +100,16 @@ export function gable(f:Face,g:Gable){
  crest(b,g.ridge??one(g.tiles),f.at(mid,top+.06,F+.04),f.at(mid,top+.06,B),.24,.12)
 }
 // Four slopes over a rectangle, the ridge along its longer side.
-export function hip(f:Face,o:{u0:number,u1:number,o0:number,o1:number,v:number,rise:number,tiles:T.Material|readonly T.Material[],trim:T.Material,under?:T.Material,step?:number,flat?:number}){
+export function hip(f:Face,o:{u0:number,u1:number,o0:number,o1:number,v:number,rise:number,tiles:T.Material|readonly T.Material[],trim:T.Material,under?:T.Material,step?:number,flat?:number,/* how proud each course lies: thin for slates */thick?:number,stain?:(p:P3)=>P3}){
  const {b}=f,w=o.u1-o.u0,d=o.o1-o.o0,q=min(w,d)/2*(1-(o.flat??0)),v=o.v,t=v+o.rise,A=(u:number,z:number,h:number)=>f.at(u,h,z),{u0,u1,o0,o1}=o
  const i0=u0+q,i1=u1-q,j0=o0+q,j1=o1-q
- courses(b,o.tiles,A(u0,o1,v),A(u1,o1,v),A(i1,j1,t),A(i0,j1,t),o.step,o.under);courses(b,o.tiles,A(u1,o0,v),A(u0,o0,v),A(i0,j0,t),A(i1,j0,t),o.step,o.under)
- courses(b,o.tiles,A(u1,o1,v),A(u1,o0,v),A(i1,j0,t),A(i1,j1,t),o.step,o.under);courses(b,o.tiles,A(u0,o0,v),A(u0,o1,v),A(i0,j1,t),A(i0,j0,t),o.step,o.under)
+ courses(b,o.tiles,A(u0,o1,v),A(u1,o1,v),A(i1,j1,t),A(i0,j1,t),o.step,o.under,o.thick,o.stain);courses(b,o.tiles,A(u1,o0,v),A(u0,o0,v),A(i0,j0,t),A(i1,j0,t),o.step,o.under,o.thick,o.stain)
+ courses(b,o.tiles,A(u1,o1,v),A(u1,o0,v),A(i1,j0,t),A(i1,j1,t),o.step,o.under,o.thick,o.stain);courses(b,o.tiles,A(u0,o0,v),A(u0,o1,v),A(i0,j1,t),A(i0,j0,t),o.step,o.under,o.thick,o.stain)
  if(j1-j0>.05&&i1-i0>.05)b.quad(one(o.tiles),A(i0,j1,t),A(i1,j1,t),A(i1,j0,t),A(i0,j0,t))
  else crest(b,one(o.tiles),A(i0,(j0+j1)/2,t+.05),A(max(i1,i0+.3),(j0+j1)/2,t+.05),.24,.12)
  for(const [p,r] of [[[u0,o1],[i0,j1]],[[u1,o1],[i1,j1]],[[u0,o0],[i0,j0]],[[u1,o0],[i1,j0]]])crest(b,one(o.tiles),A(p[0],p[1],v+.05),A(r[0],r[1],t+.05),.2,.09)
+ // Boards from the gutter to the wall, or one sees the sky between the wall and the roof.
+ {const s=Math.min(.95,q*.5),m=o.under??o.trim,B=(a:number,z:number)=>A(a,z,v-.03);b.quad(m,B(u1,o1),B(u0,o1),B(u0+s,o1-s),B(u1-s,o1-s));b.quad(m,B(u1,o0),B(u1,o1),B(u1-s,o1-s),B(u1-s,o0+s));b.quad(m,B(u0,o0),B(u1,o0),B(u1-s,o0+s),B(u0+s,o0+s));b.quad(m,B(u0,o1),B(u0,o0),B(u0+s,o0+s),B(u0+s,o1-s))}
  for(const [p,r] of [[[u0,o1],[u1,o1]],[[u1,o1],[u1,o0]],[[u1,o0],[u0,o0]],[[u0,o0],[u0,o1]]])b.bar(o.trim,A(p[0],p[1],v-.09),A(r[0],r[1],v-.09),.1,.2)
 }
 // An iron or timber bracket that fills the corner between a post and a beam.
@@ -117,21 +120,26 @@ export function bracket(b:Body,m:T.Material,post:P3,beam:P3,t:number,n=6){
  b.pipe(m,Array.from({length:k+1},(_,i)=>{const a=2*PI*i/k;return [c[0]+d[0]*r*.85*cos(a),c[1]+r*.85*sin(a),c[2]+d[1]*r*.85*cos(a)] as P3}),t*.7,n>5?5:3)
 }
 // A clock with painted strokes. It stands at a quarter to three.
-export function dial(k:Work,f:Face,u:number,v:number,r:number,low:boolean,rim:T.Material,ink='#17304f',paper='#f5f2e8'){
- const n=low?20:36,ring=(R:number,o:number)=>Array.from({length:n+1},(_,i)=>f.at(u+R*cos(2*PI*i/n),v+R*sin(2*PI*i/n),o)),pic=k.print.face('clock'+ink,256,256,(c,w)=>{c.fillStyle=paper;c.fillRect(0,0,w,w);c.translate(w/2,w/2);c.fillStyle=ink;for(let i=0;i<60;i++){c.save();c.rotate(i*PI/30);c.fillRect(i%5?-1:-4.5,-116,i%5?2:9,i%5?9:27);c.restore()}for(const [a,l,b] of [[-PI/2+.0,86,9],[PI/2*.92,58,13]]){c.save();c.rotate(a);c.beginPath();c.moveTo(-b/2,14);c.lineTo(b/2,14);c.lineTo(1.5,-l);c.lineTo(-1.5,-l);c.fill();c.restore()}c.beginPath();c.arc(0,0,9,0,7);c.fill()})
+export function dial(k:Work,f:Face,u:number,v:number,r:number,low:boolean,rim:T.Material,ink='#17304f',paper='#f5f2e8',at?:readonly [number,number]){
+ const n=low?20:36,ring=(R:number,o:number)=>Array.from({length:n+1},(_,i)=>f.at(u+R*cos(2*PI*i/n),v+R*sin(2*PI*i/n),o)),pic=k.print.face('clock'+ink+(at??''),256,256,(c,w)=>{c.fillStyle=paper;c.fillRect(0,0,w,w);c.translate(w/2,w/2);c.fillStyle=ink;for(let i=0;i<60;i++){c.save();c.rotate(i*PI/30);c.fillRect(i%5?-1:-4.5,-116,i%5?2:9,i%5?9:27);c.restore()}for(const [a,l,b] of [[at?at[0]*2*PI:-PI/2,86,9],[at?at[1]*2*PI:PI/2*.92,58,13]]){c.save();c.rotate(a);c.beginPath();c.moveTo(-b/2,14);c.lineTo(b/2,14);c.lineTo(1.5,-l);c.lineTo(-1.5,-l);c.fill();c.restore()}c.beginPath();c.arc(0,0,9,0,7);c.fill()})
  k.print.quad(f.at(u-r*.7,v-r*.7,.1),f.at(u+r*.7,v-r*.7,.1),f.at(u+r*.7,v+r*.7,.1),f.at(u-r*.7,v+r*.7,.1),[pic[0]+(pic[2]-pic[0])*.15,pic[1]+(pic[3]-pic[1])*.15,pic[2]-(pic[2]-pic[0])*.15,pic[3]-(pic[3]-pic[1])*.15])
  // The dial is round: the rest of the circle in eight slices.
  for(let i=0;i<n;i++){const a=2*PI*i/n,c=2*PI*(i+1)/n,s=(R:number,t:number):[P3,number,number]=>[f.at(u+R*cos(t),v+R*sin(t),.105),pic[0]+(pic[2]-pic[0])*(.5+.5*R/r*cos(t)),pic[1]+(pic[3]-pic[1])*(.5+.5*R/r*sin(t))],[p,pu,pv]=s(r*.62,a),[q,qu,qv]=s(r,a),[t,tu,tv]=s(r,c),[e,eu,ev]=s(r*.62,c);k.print.poly([p,q,t,e],[[pu,pv],[qu,qv],[tu,tv],[eu,ev]])}
- f.b.pipe(rim,ring(r+.06,.1),.085,low?4:7)
+ const w=.085*min(1,r/.85);f.b.pipe(rim,ring(r+.7*w,.1),w,low?4:7) // a small clock has a thin rim
 }
 export const yawTo=(x:number,z:number,u:number,v:number)=>atan2(u-x,v-z)
 // A curved sheet: P gives a point for u and v from 0 to 1. The side where u
 // runs right and v runs up is the one that is seen; both draws the other too.
 export function membrane(b:Body,m:T.Material|((u:number,v:number)=>T.Material),P:(u:number,v:number)=>P3,nu:number,nv:number,both=false,lay:'u'|'v'='u'){
  const e=.002,N=(u:number,v:number):P3=>{const a=P(max(0,u-e),v),c=P(min(1,u+e),v),d=P(u,max(0,v-e)),q=P(u,min(1,v+e)),x=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],y=[q[0]-d[0],q[1]-d[1],q[2]-d[2]],n=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...n)||1;return [n[0]/l,n[1]/l,n[2]/l]}
- const p:P3[]=[],n:P3[]=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){p.push(P(i/nu,j/nv));n.push(N(i/nu,j/nv))}
+ const p:P3[]=[],n:P3[]=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){p.push(P(i/nu,j/nv));n.push(N(i/nu,max(.015,min(.985,j/nv))))}
  const back=(q:P3):P3=>[-q[0],-q[1],-q[2]]
- for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,c=a+1,d=a+nu+2,q=a+nu+1,k=typeof m==='function'?m((i+.5)/nu,(j+.5)/nv):m,[s,t]=lay==='u'?[a,c]:[a,q],w=hypot(p[t][0]-p[s][0],p[t][1]-p[s][1],p[t][2]-p[s][2])||1,l:P3=[(p[t][0]-p[s][0])/w,(p[t][1]-p[s][1])/w,(p[t][2]-p[s][2])/w]
+ // Which way its threads run. Where each patch had its own, the picture of the weave jumped by a hand from one to the next, for it is laid
+ // on from the middle of the ring: cloth that only creases has one way for the whole piece, a vault one for each strip.
+ const way=(from:number,to:number):P3=>{const w=[p[to][0]-p[from][0],p[to][1]-p[from][1],p[to][2]-p[from][2]],l=hypot(...w)||1;return [w[0]/l,w[1]/l,w[2]/l]},at=(i:number,j:number)=>j*(nu+1)+i
+ const strip:P3[]=lay==='u'?Array.from({length:nu},(_,i)=>way(at(i,nv>>1),at(i+1,nv>>1))):Array.from({length:nv},(_,j)=>way(at(nu>>1,j),at(nu>>1,j+1)))
+ const over=lay==='u'?way(at(0,nv>>1),at(nu,nv>>1)):way(at(nu>>1,0),at(nu>>1,nv)),whole=strip.every(q=>q[0]*over[0]+q[1]*over[1]+q[2]*over[2]>.90)?over:undefined
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,c=a+1,d=a+nu+2,q=a+nu+1,k=typeof m==='function'?m((i+.5)/nu,(j+.5)/nv):m,l=whole??strip[lay==='u'?i:j]
   b.tri(k,p[a],p[c],p[d],l,n[a],n[c],n[d]);b.tri(k,p[a],p[d],p[q],l,n[a],n[d],n[q])
   if(both){b.tri(k,p[a],p[d],p[c],l,back(n[a]),back(n[d]),back(n[c]));b.tri(k,p[a],p[q],p[d],l,back(n[a]),back(n[q]),back(n[d]))}}
 }

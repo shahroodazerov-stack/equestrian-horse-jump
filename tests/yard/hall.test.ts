@@ -2,6 +2,7 @@
 // lamps burn, and what a horse brings from it to the ride of tomorrow.
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {stops} from '../../content/circuit'
 import {calendar,places} from '../../content/season-plan'
 import {classes,courseOf} from '../../web/contest'
 import {recordOf} from '../../content/horse'
@@ -27,7 +28,7 @@ test('The hall is open on the evening before the Grand Prix of Paris, and on no 
  }
  const elsewhere=calendar(1).find(s=>s.place==='geneva')!,i=classes(elsewhere).findIndex(k=>k.kind==='grandprix'||k.kind==='final')
  assert.equal(eveOfParis(career(elsewhere,i),evening(elsewhere,i)),undefined)
- assert.equal(places.paris.site,5)
+ assert.equal(stops[places.paris.site!].hall,'bercy')
 })
 const show=paris.find(s=>s.level===5)!,cls=classes(show).find(k=>k.kind==='grandprix'||k.kind==='final')!,course=courseOf(show,1,cls)
 // The narrow ring of Paris has no water. A wide fence is what frightens him here.

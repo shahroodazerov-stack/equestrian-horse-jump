@@ -1,25 +1,35 @@
-// The air of a surveyed venue is true to scale: over the ring it hides nothing, and the space under the
-// roof of a stand is as dark as it is. Dust, pollen and warm turf hang low over a show ground, and
-// what stands behind it, the town and the wood, is a little paler for it: a thin veil that begins behind
-// the stands, three hundred metres away, and then grows no more, so the hills keep their own haze.
-// Until slice 25 it was there from sixty metres on. A fiftieth of a bright sky is as much as all the light
-// under a roof: nothing in the picture was dark any more.
+// The air of a surveyed venue is true to scale: over the ring it hides nothing, and the space under the roof of a stand is as
+// dark as it is. Behind the stands it begins to tell. What the air adds to a dark wood is blue before it is white: the park of
+// Versailles, 650 metres from the ring on a summer morning, has 61, 81 and 105 where its leaves alone would have 30, 45 and 25. So
+// each colour has its own thickness: a haze of .0004 is a clear day with thirty kilometres of sight, .0006 a
+// hazy one, .0008 a summer afternoon by the sea with fifteen. It begins behind the near fences: at 150 metres a wood that kept its black
+// between the crowns stood there like a cut-out in front of the sky. Two kilometres off the blue has had its fill and the rest catches up:
+// the woods below the palace are 136, 154 and 171. Town, ground, marks and hills have distances of their own (estate.ts, land.ts); none of
+// them is ever clearer than this, or the slope would stand before the trees that grow on it.
 import * as T from 'three'
 import {floorAt,sideOf} from '../../content/small'
 
-const veil={share:215,most:.022,from:240,to:480}
+const share=10000,from=30
 // A scene asks for it with a density below zero. The haze itself squares it, so
 // the sign changes nothing else. Landscapes have mist of their own.
-export const veiled=(haze:number)=>-haze
-const line='float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );'
+export const veiled=(haze:number,milky=false)=>-haze-(milky?evening:0)
+// What the air has laid over something at `far` metres.
+// The evening after a hot day is another matter: white air with the low sun in it, thin over the ring and thick behind it. A density of a
+// tenth more than the haze says so. `milk` is what a metre of it takes, measured on a wooded hill at 800, 1500 and 4000 metres.
+export const milk=8e-4,evening=.1
+export const nearHaze=`vec3 airTaken_(float far,float haze){float milk_=step(.05,haze);haze-=milk_*${evening};vec3 h=max(0.,far-${from}.)*haze*${share}.*vec3(4.2,5.,6.8)*1e-5;vec3 a_=1.-exp(-h/(1.+2.4*h));return max(a_,milk_*(1.-exp(-max(0.,far-110.)*vec3(.94,1.,1.1)*${milk})));}`
+const line='float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );',blend='gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );'
 let hung=false
 export function nearAir(){
  if(hung)return
  hung=true
  const chunk=T.ShaderChunk.fog_fragment
  if(!chunk.includes(line))throw Error('Unexpected fog shader')
+ if(!chunk.includes(blend))throw Error('Unexpected fog shader')
+ // The night (houseLights below) may have been hung first and sets fogFactor after this line, so the blend reads it and haze_ does not.
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
-  if(fogDensity<0.)fogFactor=1.-(1.-fogFactor)*(1.-min(-fogDensity*${veil.share}.,${veil.most.toFixed(3)})*smoothstep(${veil.from}.,${veil.to}.,vFogDepth));`)
+  vec3 haze_=fogDensity<0.?airTaken_(vFogDepth,-fogDensity):vec3(0.);`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogDensity<0.?haze_:vec3(fogFactor));')
+ T.ShaderChunk.fog_pars_fragment+=`\n#ifdef USE_FOG\n${nearHaze}\n#endif`
 }
 // The ring under lamps and what lies round it in the dark, for nightfall.ts. A
 // density above one is the number of the place plus its haze.
@@ -33,12 +43,23 @@ const final=(()=>{const e=sideOf(floorAt(8),1);return {z:(-e.mid).toFixed(2),x:(
 export function houseLights(){
  if(dark)return
  dark=true
+ // The sun has only just gone: the sky still lights the land, a third as much as the lamps light the ring. It stands
+ // before the haze, because town, wood and fields have a haze of their own (estate.ts).
+ T.ShaderChunk.tonemapping_fragment+=`
+ #if defined(USE_FOG)&&defined(FOG_EXP2)&&(defined(STANDARD)||defined(LAMBERT)||defined(PHONG))
+  if(fogDensity>9.5){
+   vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);float out_=length(max(abs(at.xz)-vec2(43.5,58.5),0.));
+   gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(1.,.82,smoothstep(6.,24.,at.y)*smoothstep(0.,7.,out_))*mix(1.,.20,smoothstep(-3.,30.,out_));
+  }
+ #endif`
  const chunk=T.ShaderChunk.fog_fragment,start='#ifdef USE_FOG'
  if(!chunk.includes(start)||!chunk.includes(line))throw Error('Unexpected fog shader')
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
-  if(fogDensity>.5){float thin=fract(fogDensity)*vFogDepth;fogFactor=1.-exp(-thin*thin);}`).replace(start,`#ifdef USE_FOG
+  if(fogDensity>.5){float thin=fract(fogDensity);if(thin>.5)thin-=.7;else if(thin>.25)thin-=.3;thin*=vFogDepth;fogFactor=1.-exp(-thin*thin);
+   // The haze of a harbour at dusk has the colour of its lamps, and none of them stands between the houses on the slope.
+   if(fogDensity>8.5&&fogDensity<9.5)fogFactor*=mix(1.,.12,smoothstep(90.,200.,vFogDepth));}`).replace(start,`#ifdef USE_FOG
   #if defined(FOG_EXP2)&&(defined(STANDARD)||defined(LAMBERT)||defined(PHONG))
-  if(fogDensity>.5){
+  if(fogDensity>.5&&fogDensity<9.5){
    vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);
    float out_=length(max(abs(at.xz)-vec2(43.5,58.5),0.)),up=smoothstep(5.,12.,at.y);
    // Geneva, a final in the dark, in a ring of fifty by ninety metres. The lamps of the bridges are aimed at the fences, and the pools
@@ -53,6 +74,41 @@ export function houseLights(){
     vec3 house=mix(vec3(.120,.140,.195)+vec3(1.02,.86,.66)*exp(-out_/4.4),vec3(.085,.10,.14),up);
     gl_FragColor.rgb*=mix(vec3(pool),house,max(smoothstep(0.,5.,out_),up*.9));
    }
+   // Port Hercule at dusk. The lamps hang eleven metres up on truss and look down on the sand: the first rows and the
+   // guests under the canvas have their light, the roofs above them, the boats and the town have what is left of the sky.
+   else if(fogDensity>8.5){
+    out_=length(max(abs(at.xz-vec2(2.,22.))-vec2(24.,41.),0.));float gone=max(smoothstep(7.,30.,out_),smoothstep(6.6,9.2,at.y)*smoothstep(-6.,4.,out_));
+    // The truss of a mast stands in the light of its own heads up to the top, and so do the frames that hold them (0059). Five of them stand in a row before the red tent.
+    float mast_=1.;if(at.y>2.&&at.y<12.6){vec2 r_=at.xz-vec2(21.1,-3.5),m0=abs(at.xz-vec2(1.4,61.6)),m1=abs(at.xz-vec2(30.4,58.2)),m2=abs(r_-vec2(3.6,10.2)*clamp(floor(dot(r_,vec2(.03077,.08718))+.5),0.,4.)),m3=abs(at.xz-vec2(-26.9,4.1)),m4=abs(at.xz-vec2(4.4,-25.2)),m5=at.xz-vec2(-13.33,27.74);
+     m5=abs(vec2(dot(m5,vec2(-.4061,-.9138)),dot(m5,vec2(.9138,-.4061))));m5.x=at.y>9.3?m5.x-5.9:abs(m5.x-5.);// the two towers and the beam over the screen
+     float wide_=at.y>10.2?1.9:.66;mast_=smoothstep(wide_-.06,wide_+.09,min(min(max(m0.x,m0.y),max(m1.x,m1.y)),min(max(m2.x,m2.y),min(max(m3.x,m3.y),min(max(m4.x,m4.y),max(m5.x,m5.y))))));}
+    // A white roof is as blue as the sky over it. The boats at the quay have what spills over the first row, a cool grey that fades from berth to berth (0060).
+    vec3 rest_=mix(vec3(.125,.14,.62),vec3(.44,.40,.42)*mix(1.,.45,smoothstep(16.,95.,out_)),smoothstep(-25.,-28.,at.x)*smoothstep(46.,24.,at.y));
+    // The blue lies on a roof and not under it.
+    rest_=mix(rest_,vec3(.20,.17,.15),smoothstep(-.1,-.4,dot(normal,viewMatrix[1].xyz)));
+    gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(2.4,2.45,2.5)*smoothstep(0.,8.,at.y)+.8,mix(vec3(1.),rest_,gone),mast_);
+    // The gardens between the houses have no lamp and stand before a dark mountain. UMBRELLA is only defined for trees.
+    #ifdef UMBRELLA
+    gl_FragColor.rgb*=mix(vec3(1.),vec3(.26,.40,.44),smoothstep(60.,150.,out_));
+    #endif
+   }
+   // Barcelona at nine in the evening. Masts of twenty-two metres: the trees behind the hedge stand in their light up to the crown.
+   else if(fogDensity>7.5){
+    float gone=max(smoothstep(14.,70.,out_),.7*smoothstep(13.,24.,at.y)*smoothstep(-6.,4.,out_));
+    gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(1.),vec3(.085,.150,.235),gone);
+   }
+   // A ring with its own masts (floods.ts). Their beams end by themselves, and white canvas a few metres behind the rail
+   // stands in full light. What is left here is only the light of the two banks that follow the pair: it stops where theirs would.
+   // Lamps that are shaded and aimed at the sand alone, as at Baji Koen in August 2021: the boards behind the rail have half of its light,
+   // the rows go down with the way out, and the roof of the club house is black against a black sky.
+   else if(fogDensity>7.2){
+    out_=length(max(abs(at.xz-vec2(0.,8.9))-vec2(41.5,51.1),0.));
+    gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(1.,.52,smoothstep(0.,4.,out_))*mix(1.,.44,smoothstep(7.,30.,out_))*mix(1.,.06,smoothstep(30.,64.,out_))*mix(1.,mix(.34,.80,smoothstep(8.,1.,abs(at.z-8.9)-51.1)),smoothstep(8.,18.,at.y));
+   }
+   else if(fogDensity>6.95)gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(1.,.03,smoothstep(10.,44.,out_))*(1.-.5*smoothstep(13.,24.,at.y));
+   // Another that stands as it really is, under the lamps every ring has. Its masts are behind the last rows and light those as well: the top
+   // of a stand has two thirds of what the first row has. What lies behind the masts has only its own windows.
+   else if(fogDensity>6.5){vec2 q=(abs(at.xz)-vec2(21.,30.))/vec2(26.,32.);gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(.74+.34*exp(-dot(q,q))),vec3(.66,.67,.69)*mix(1.,.62,smoothstep(3.,24.,at.y))*mix(1.,.045,smoothstep(30.,72.,out_)),smoothstep(-.5,7.,out_));}
    // Paris, the prize-giving. The beams are in web/sun-shadow.ts and stay as they are. What
    // is left of the house light lies on the seats, and one wide soft lamp on the stairs.
    else if(fogDensity>5.5){

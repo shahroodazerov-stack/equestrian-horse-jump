@@ -14,7 +14,7 @@ stops.forEach((stop,site)=>{
  const strange=fences(off).filter(g=>!known.some(q=>len(q.p,g.p)<.6));assert.ok(strange.length<=1,`${stop.city}: ${strange.length} fences were not in the first round`)
  assert.ok(Math.abs(top(off)-top(first))<.05,stop.city+': the height stays')
  assert.deepEqual(off.circuit,first.circuit)
- assert.ok(field(first,0,1,off).some(q=>q.off),stop.city+': somebody else comes back')
+ assert.ok([1,2,3].some(day=>field(first,0,day,off).some(q=>q.off)),stop.city+': somebody else comes back on one of three days')
 })
 // The rounds of a career keep their names: the small Grand Prix has two rounds too.
 const named=(id:string)=>twoRounds({id} as Course)

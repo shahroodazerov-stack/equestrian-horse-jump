@@ -8,6 +8,7 @@ import {artwork,hasArt,pic} from './fences-paint'
 import {capital,figures} from './numbers-figures'
 import {identity,type Marker} from './identity'
 import {ringLot} from './planters-lot'
+import {lorries} from './real/lots'
 const {PI,sin,cos,min}=Math
 
 // Figures fit a field w by h and stand `z` proud of what carries them.
@@ -79,6 +80,8 @@ const makes:Record<Marker,Make>={
   k.box(p,0,.585,.035,.44,.40,.008);k.in(0,0,0,()=>figure(k,l,painted(0xffffff),0,.585,-.03,.35,.30,.004),{ry:PI})
  },
  // A mast with a yard, stays and one signal flag, on a brass-bound foot.
+ // A folding board as every tour has it: two leaves and a hinge, the figure on both.
+ 'folding-board'(k,l,[,,n]){const m=painted(n,{rough:.4,wear:.3}),w=painted(0xf4f4f0,{wear:.15});for(const s of [0,PI])k.in(0,0,0,()=>k.in(0,.31,.085,()=>{k.box(m,0,0,0,.40,.60,.022,{b:.006});k.box(w,0,-.215,.0115,.30,.018,.002,{b:0});figure(k,l,w,0,.045,.011,.32,.34,.003)},{rx:-.17}),{ry:s});k.rod(iron(0x8b9194),[-.20,.612,0],[.20,.612,0],.010,.010,6)},
  pennant(k,l,[r,w]){
   const m=M('oak',0xa4632c,{rough:.16,wear:.1}),b=gilt()
   k.turn(m,[[.17,0],[.17,.03],[.15,.045],[0,.05]],0,0,0,{n:18});k.turn(b,[[.045,.045],[.04,.09],[.026,.10]],0,0,0,{n:12});k.turn(m,[[.022,.09],[.020,.7],[.013,.96]],0,0,0,{n:10});k.ball(b,0,.972,0,.02,8)
@@ -238,12 +241,12 @@ const makes:Record<Marker,Make>={
   // A panel of paper pasted on the silk carries the figure.
   k.in(0,0,.05,()=>{k.bend=(x,y)=>Math.sqrt(Math.max(0,rad(y)**2-x*x));both(k,()=>{k.skin(lamp(0xffecb8,.75,{rough:.5}),10,10,(u,v)=>[(u-.5)*.30,y0+(v-.5)*.30,.006],{t:.002,back:false});figure(k,l,painted(0x2a0a08,{wear:0}),0,y0,.026,.25,.265,.003)});k.bend=undefined})
  },
- 'paper-lantern'(k,l,[o]){
-  const c=M('oak',0xb98a56,{rough:.5,wear:.15}),a=.19
-  for(const x of [-1,1])for(const z of [-1,1])k.beam(c,[x*.215,0],[x*a,.88],z*(a+.0),.026,.026)
-  for(const y of [.16,.31,.86])for(let i=0;i<4;i++)k.in(0,0,0,()=>k.box(c,0,y,a,2*a,.022,.022),{ry:i*PI/2})
-  for(let i=0;i<4;i++)k.in(0,0,0,()=>{k.face(lamp(0xfff3dc,1.15,{rough:.8}),0,.585,a-.012,2*a-.02,.54);for(const y of [.44,.73])k.box(c,0,y,a-.006,2*a-.02,.008,.008,{b:0});for(const x of [-.10,.10])k.box(c,x,.585,a-.006,.008,.54,.008,{b:0});if(i%2===0)figure(k,l,painted(0x191513,{wear:0}),0,.585,a-.004,.30,.33,.004)},{ry:i*PI/2})
-  k.box(c,0,.89,0,.47,.03,.47,{b:.006});k.box(c,0,.91,0,.30,.02,.30);k.box(M('granite',0x9c9a94),0,.02,0,.52,.04,.52,{b:.012})
+ // A block of white foam board as every big show of today has it: a pyramid cut off half way up, the
+ // number on all sides, black, so that the jury and the cameras read it from anywhere.
+ block(k,l){
+  const m=painted(0xf6f6f3,{rough:.55,wear:.35}),b=.245,t=.150,h=.50,s=(b-t)/h,a=Math.atan(s)
+  for(let i=0;i<4;i++)k.in(0,0,0,()=>{k.raw(m,[-b,.004,b,b,.004,b,t,h,t,-t,h,t],[0,s,1,0,s,1,0,s,1,0,s,1],[0,1,2,0,2,3]);k.in(0,.27,(b+t)/2-.004,()=>figure(k,l,painted(0x15171a,{wear:.10,rough:.6}),0,0,.003,.26,.23,.003),{rx:-a})},{ry:i*PI/2})
+  k.box(m,0,h,0,2*t,.006,2*t,{b:0})
  },
  'road-sign'(k,l,[,y]){
   const z=M('zinc',0x9aa0a2,{rough:.45,metal:.8,wear:.5})
@@ -283,11 +286,29 @@ const makes:Record<Marker,Make>={
   both(k,()=>{k.cut(a('sun'),arc(0,.54,.325,.325,0,2*PI,36).slice(0,-1),.046,.010,{b:.003});k.cut(a('blue'),arc(0,.54,.225,.225,0,2*PI,30).slice(0,-1),.053,.010,{b:.003});k.bar(a('white'),arc(0,.54,.232,.232,0,2*PI,30).slice(0,-1),.055,.020,.012,true);figure(k,l,painted(0xffffff,{rough:.14,wear:0}),0,.54,.058,.31,.30,.007)})
  }
 }
+// What every ring of today has: a white box that leans back a little, the figure on both faces.
+const box_:Make=(k,l)=>{const m=painted(0xf4f3ee,{wear:.45}),f=painted(black,{wear:.2}),side:P2[]=[[-.17,.0],[.17,.0],[.075,.46],[-.075,.46]];k.in(0,0,0,()=>k.cut(m,side,0,.44,{b:.006}),{ry:PI/2});both(k,()=>k.in(0,.235,.121,()=>figure(k,l,f,0,0,.003,.33,.29,.004),{rx:-.203}))}
+// The tour's own: a pillar of four navy panes in a white frame for the number, and for a letter a second one that never stands quite in line with it.
+const pillars:Make=(k,l)=>{
+ const parts=l.match(/\d+|[A-Z]+/g)??[l],white=painted(0xf0efeb,{rough:.45,wear:.45}),navy=painted(0x14308c,{rough:.34,wear:.16}),print=painted(0xf7f7f4,{rough:.4,wear:.04}),h=.64,low=.165,top=.088
+ parts.forEach((t,i)=>{const n=parts.length;k.in((i-(n-1)/2)*.375,0,n>1?.035*(i?-1:1):0,()=>{
+  for(const [x,z] of [[-1,-1],[1,-1],[1,1],[-1,1]] as const)k.rod(white,[x*low,.0,z*low],[x*top,h,z*top],.020,.017,4)
+  k.box(white,0,h+.004,0,2*top+.045,.022,2*top+.045,{b:.004})
+  for(let s=0;s<4;s++)k.in(0,0,0,()=>{const lean=Math.atan2(low-top,h);k.in(0,.035,low-.004-.035*(low-top)/h,()=>{
+    k.cut(navy,[[-low+.028,0],[low-.028,0],[top-.006,h-.06],[-top+.006,h-.06]],0,.010,{b:0});k.box(white,0,-.012,0,2*low-.03,.026,.022,{b:.002})
+    if(k.low&&s%2)return
+    figure(k,t,print,0,.31,.006,.155,.135,.003)
+    // The burgee at the top, the line of the sponsor under the figure.
+    k.cut(print,[[-.020,.505],[.026,.492],[-.020,.479]],.0065,.002,{b:0});k.box(print,0,.455,.0065,.092,.006,.002,{b:0});k.box(print,0,.150,.0065,.150,.018,.002,{b:0});k.box(print,0,.118,.0065,.060,.008,.002,{b:0})
+   },{rx:-lean})},{ry:s*PI/2})
+ },{ry:(i?-.10:.07)*(n>1?1:.6)})})
+}
+const toured=[6,28,29]
 // Stands on the turf at x, z beside the right-hand wing, seen by the horse
 // that comes from +z. In a ring all markers end in one mesh with the planters.
 export function numberMarker(parent:T.Object3D,site:number,label:string,x:number,z:number,low=false){
  const id=identity(site),k=new Craft(low,site*31+label.charCodeAt(0)+label.length*7,low?.5:site===5?.55:.75)
- makes[id.marker](k,label.replace(' • wide','+'),id.paint,site)
+ ;(toured.includes(site)?pillars:lorries[site]?box_:makes[id.marker])(k,label.replace(' • wide','+'),id.paint,site)
  // Nobody sets a sign down quite square.
  const at=new T.Matrix4().makeRotationY(.05*sin(site*3+label.charCodeAt(0)*1.7+label.length)).setPosition(x,0,z)
  parent.updateWorldMatrix(true,false)

@@ -6,6 +6,7 @@ import {derived,numbersIn} from './engine/kept'
 import {V,clip,mix,mesh} from './mesh'
 import {ramp} from './grip'
 import {beside} from './costume/beside'
+import {engineBight,type Rides} from './engine/neck'
 
 // Heights in millimetres over the pommel and the front of the pad, every
 // 50 mm forward from the withers and every 40 mm outward.
@@ -78,7 +79,7 @@ function support(horse:T.SkinnedMesh,braids:boolean){
  const beside=(x:number)=>{let i=1;while(i<grid.length-1&&grid[i][5].point.x<x)i++;const a=grid[i-1][5].point,b=grid[i][5].point;return mix(a.z,b.z,clip((x-a.x)/(b.x-a.x)))}
  // And how much further for each metre up.
  const lean=()=>{const e=neck?.matrix.elements;return e?e[6]/Math.max(.3,Math.hypot(e[4],e[5])):0}
- return {fit,floor,front,beside,lean}
+ return {fit,floor,front,beside,lean,spots:grid.flat()}
 }
 
 // The loose end. Between the fists it lies over the mane, falls down on the off side between the neck and the right
@@ -95,19 +96,25 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
  // The same strap as the reins. The rubber ends a hand's breadth behind the
  // glove, the ends are sewn together in the middle.
  const {geometry,lay,done,material}=strap(n,kind,'rubber'),strip=measured(mesh(parent,geometry,material))
+ const engine=engineBight(neck.engine,crest.spots,n,hair,ends,geometry)
  strip.name='Rein bight';strip.frustumCulled=false
  const tangents=points.map(()=>V()),wides=points.map(()=>V())
  const wide=V(),thin=V(),u=V(),v=V(),knots=Array.from({length:9},()=>V()),held=[0,1,7,8].map(i=>knots[i])
  const fine=2*n,raw=Array.from({length:fine+1},()=>V()),run=new Float64Array(fine+1)
  const over=(a:number,b:number,soft:number)=>.5*(a+b+Math.sqrt((a-b)*(a-b)+soft))
  // How wide the neck is there, half of it. Where nobody has measured it, below the shoulder, it gets wider evenly.
- let top=0,over_=0,lean=0
+ let top=0,over_=0,lean=0,drawn=false
  const middle=(y:number)=>over_+lean*(y-top)
  const side=(x:number,y:number)=>neck.out(x,y,1,middle(y)+.075+.40*clip((top-y)/.30)*.30,true)+AIR+hair
+ // beyond: whether the left end lies beside the neck, on its own side, and not above it.
+ let beyond=0
+ const outside=(p:T.Vector3,much:number)=>{p.z-=(over(-p.z,neck.out(p.x,p.y,-1,.075-middle(p.y),true)+AIR,.00002)+p.z)*much}
  // On top the strap lies on the crest, further down beside the neck.
  function rest(p:T.Vector3,t:number){
-  const down=ramp(top-p.y,.0,.09)*ramp(t,.15,.30),near=ramp(middle(p.y)-p.z,.12,.06)
-  if(down<1)p.y+=(over(p.y,crest.floor(p.x,p.z)+AIR,.00002)-p.y)*(1-down)*near
+  const under=ramp(top-p.y,.0,.09),later=mix(ramp(t,.15,.30),ramp(p.z-middle(p.y),-.02,.02),beyond),down=under*later,near=ramp(middle(p.y)-p.z,.12,.06)
+  // A left hand that lies beside the neck: up to the crest it runs over the outside of it.
+  const up=under*beyond*(1-later);if(up)outside(p,up)
+  if(down<1)p.y+=(over(p.y,crest.floor(p.x,p.z)+AIR,.00002)-p.y)*(1-down)*(1-up)*near
   if(down)p.z+=(over(p.z,side(p.x,p.y),.00002)-p.z)*down
  }
  // Through all knots in one even curve, the first and the last three times: it begins and ends there.
@@ -126,8 +133,11 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   return run[fine]
  }
  // own: under his own eyes it lies on the skin itself (web/people/ride-spare.ts).
+ // flies: with the engine it swings by its own weight on a horse who moves in the world.
  // joined: how far the left end and the right one are held by the other hand, 0 to 1. There both come out of the same fist.
- function pose(left:T.Group,right:T.Group,clock:number,close:number,swing:number,own?:Own,joined:readonly number[]=[0,0]){
+ function pose(left:T.Group,right:T.Group,clock:number,close:number,swing:number,own?:Own,joined:readonly number[]=[0,0],flies?:Rides){
+  // Under his own eyes it lies on what is drawn there, and that is known to script alone.
+  drawn=!own&&!!engine;if(engine&&!own){neck.engine!.fitCrest();engine.lay([left,right],clock,close,swing,crest.lean(),joined,flies);return}
   crest.fit()
   const [k0,k1,k2,k3,k4,k5,k6,k7,k8]=knots
   // The thumb presses it on the index finger, over which it falls to the front. The first
@@ -142,7 +152,7 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   // Where a horse carries its neck steep, what stands above his hands is not what lies between them.
   if(own){own.crest(k1,k7,k3);ahead=k3.x;over_=k3.z;top=k3.y}else{over_=crest.beside(ahead);top=crest.floor(ahead,over_)}
   // Over the crest a little behind the thumbs, then down, and up again further ahead.
-  k2.set(mix(x,ahead,.35)+.004,mix(k1.y,top+.02,.6),mix(k1.z,over_,.55));if(!own)k3.set(ahead-.022,top+.012,over_+.030)
+  k2.set(mix(x,ahead,.35)+.004,mix(k1.y,top+.02,.6),mix(k1.z,over_,.55));beyond=own?0:ramp(over_-k1.z,.0,.04)*ramp(top-k1.y,.0,.06);if(beyond)for(const k of [k1,k2])outside(k,beyond*ramp(top-k.y,.0,.03));if(!own)k3.set(ahead-.022,top+.012,over_+.030)
   let drop=.26,was=0,lacked=0
   for(let r=0;r<4;r++){
    const y=top-drop
@@ -174,5 +184,5 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   }
   done()
  }
- return {pose,points,strip}
+ return {pose,engine,get points(){if(drawn)engine!.points(points);return points},strip}
 }

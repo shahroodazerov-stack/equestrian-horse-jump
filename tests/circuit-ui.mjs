@@ -73,7 +73,7 @@ try{
  await act('stable');await act('mount5');await act('back')
  await act('class0')
  await act('enterGP')
- assert.match(await p.locator('h2').innerText(),/Riviera Masters/i)
+ assert.match(await p.locator('h2').innerText(),/Grand Prix de Monaco/i)
  assert.match(await p.locator('.sheet').innerText(),/jump-off/i)
  await act('back')
  await act('class3');await act('footing1')

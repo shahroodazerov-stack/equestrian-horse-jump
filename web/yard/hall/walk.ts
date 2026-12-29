@@ -171,7 +171,7 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
   const pull=p.subVectors(at(.004,.05,-.006),ring).normalize().multiplyScalar(.35+s.tight).add(V(0,-.8*(1-s.tight),0)).normalize();turn.setFromUnitVectors(V(0,-1,0),pull)
   snap.matrix.compose(ring.clone().addScaledVector(pull,.014),turn,V(1,1,1));snap.matrixWorldNeedsUpdate=true
   const swing=hands.swing(s.t,ring,palm)
-  const start=ring.clone().addScaledVector(pull,.014+.088),d=start.distanceTo(palm);rope.set(start,at(.004,.056,-.006),at(.004,-.030,-.006),d*mix(1.06,1.002,ease(s.tight)),swing.add(V(.05,0,.02)),spare_)
+  const start=ring.clone().addScaledVector(pull,.014+.088),d=start.distanceTo(palm);rope.set(start,at(.004,.056,-.006),at(.004,-.030,-.006),d*mix(1.06,1.002,ease(s.tight)),swing.add(V(.05,0,.02)),spare_,s.t)
  }
  return {
   state:s,lens,met,way,get tight(){return s.tight},noseAt,

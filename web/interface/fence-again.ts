@@ -34,7 +34,9 @@ export class FenceLoop{
  // `n` counts the jumps of the round as the report does. `live` is a round that
  // is only held and goes on afterwards.
  constructor(wasm:WebAssembly.Module,ride:Ride,n:number,private horse:string,readonly live=false,ring?:Things){
-  const all=round(ride),at=all[n]
+  // Who jumps a fence that lies behind him is out. What there is to ride again
+  // is the jump that counted.
+  const all=round(ride),at=all.find((j,i)=>i<n&&j.index===all[n].index&&j.lift&&j.word!=='stop')??all[n]
   this.first=at;this.index=at.index;this.fence=at.fence
   const goal=at.lift?.tick??at.tick
   this.run=takeUp(wasm,ride,Math.max(1,goal-3*second),ring)
@@ -148,7 +150,7 @@ function now(j:Judged,run:Run,horse:string){
  if(j.word==='stop')return join(tr`${horse} stopped.`,j.why==='none'?'':phrase(j.why)+'.',instead(j.why))
  if(j.word==='out')return join(tr`${horse} ran out.`,instead(j.why))
  if(j.word==='rail')return join(tr`Rail.`,much||j.why==='none'?much:phrase(j.why)+'.',much?mend(j,run):instead(j.why))
- if(j.word==='water'||j.word==='hit')return join(j.word==='water'?tr`In the water.`:tr`${horse} hit it.`,instead(j.why))
+ if(j.word==='water'||j.word==='hit'||j.word==='log')return join(j.word==='water'?tr`In the water.`:j.word==='log'?tr`The log gave way.`:tr`${horse} hit it.`,instead(j.why))
  if(by)return join(much,mend(j,run))
  if(j.word==='lucky')return join(tr`Rattled.`,j.why==='none'?'':phrase(j.why)+'.',instead(j.why))
  return room===undefined||room<0?tr`Right.`:tr`Right. ${cm(room)} to spare.`
@@ -156,11 +158,11 @@ function now(j:Judged,run:Run,horse:string){
 const join=(...parts:string[])=>parts.filter(Boolean).join(' ')
 function lastTime(j:Judged,horse:string){
  const by=off(j),room=spare(j)
- return j.word==='stop'||j.word==='out'?tr`Last time: ${horse} stopped.`:j.word==='rail'?by?by<0?tr`Last time: rail, ${cm(by)} too close.`:tr`Last time: rail, ${cm(by)} too far off.`:tr`Last time: rail.`
+ return j.word==='stop'||j.word==='out'?tr`Last time: ${horse} stopped.`:j.word==='log'?tr`Last time: the log gave way.`:j.word==='rail'?by?by<0?tr`Last time: rail, ${cm(by)} too close.`:tr`Last time: rail, ${cm(by)} too far off.`:tr`Last time: rail.`
   :by?by<0?tr`Last time: ${cm(by)} too close.`:tr`Last time: ${cm(by)} too far off.`:room===undefined||room<0?tr`Last time: rattled.`:tr`Last time: ${cm(room)} to spare.`
 }
 function inRound(j:Judged,horse:string){
  const by=off(j),room=spare(j)
- return j.word==='stop'||j.word==='out'?tr`In the round: ${horse} stopped.`:j.word==='rail'?by?by<0?tr`In the round: rail, ${cm(by)} too close.`:tr`In the round: rail, ${cm(by)} too far off.`:tr`In the round: rail.`
+ return j.word==='stop'||j.word==='out'?tr`In the round: ${horse} stopped.`:j.word==='log'?tr`In the round: the log gave way.`:j.word==='rail'?by?by<0?tr`In the round: rail, ${cm(by)} too close.`:tr`In the round: rail, ${cm(by)} too far off.`:tr`In the round: rail.`
   :by?by<0?tr`In the round: ${cm(by)} too close.`:tr`In the round: ${cm(by)} too far off.`:room===undefined||room<0?tr`In the round: rattled.`:tr`In the round: ${cm(room)} to spare.`
 }

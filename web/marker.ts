@@ -18,10 +18,17 @@ export function hideMark(){const m=el('mark');if(m)m.hidden=true;index=-1}
 export const markAt=()=>index<0?undefined:{x,y,stem}
 // A sentence in the middle of the picture has its place to itself: in a small window the plate of a
 // fence straight ahead lay on it.
+// To ask where it lies makes the browser lay out the page once more, a fifth of a millisecond. So that is asked while it comes in, and then four times a second.
+let said='',shown=0,wide=0,low=0
 function below(at:number){
- const n=el('note');if(!n?.textContent||n.hidden||Math.abs(at-innerWidth/2)>n.offsetWidth/2+plate)return 0
- // Along the lower edge it is in nobody's way: there it once pulled the number of the fence down with it.
- const q=n.getBoundingClientRect();return q.height&&q.top<innerHeight/2?q.bottom+8:0
+ const n=el('note');if(!n?.textContent||n.hidden){said='';return 0}
+ const now=`${n.textContent}|${n.className}|${innerWidth}|${innerHeight}`;if(now!==said){said=now;shown=0}
+ if(shown++<40||shown%15===0){
+  wide=n.offsetWidth;const q=n.getBoundingClientRect()
+  // Along the lower edge it is in nobody's way: there it once pulled the number of the fence down with it.
+  low=q.height&&q.top<innerHeight/2?q.bottom+8:0
+ }
+ return Math.abs(at-innerWidth/2)>wide/2+plate?0:low
 }
 const plate=44
 export function mark(c:Course,i:number,s:Float32Array,eye:PerspectiveCamera,a?:Approach){

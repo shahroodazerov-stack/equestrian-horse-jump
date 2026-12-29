@@ -1,13 +1,16 @@
 import {say,tr} from '../../../content/text'
+import {logCosts} from '../../nature/fence-names'
 import {atHome} from '../../../content/home'
 import {schoolmaster,traitsOf} from '../../../content/horses'
 import {neutral} from '../../../content/horse'
-import {Happens,St,unpackAssists} from '../../../content/ride-events'
+import {Ends,Happens,St,unpackAssists} from '../../../content/ride-events'
 import {between} from '../pace'
 import {bestKey,type Ride} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge} from '../../../content/pace'
 import {label,type Course} from '../../../content/courses'
+import {engine} from '../../engine/engine'
+import {standing,watched} from '../../horse/falls'
 import {heaveOf,palmOf,puffOf} from '../../horse/reactions'
 import {won} from '../../ride/brave'
 import {award,type Award} from '../../awards'
@@ -65,6 +68,7 @@ import {fenceEnds,fenceRow,fencing,quick} from '../../interface/fence-again-page
 import {afterwards} from '../../career/watch/page'
 import {guestIn} from '../../career/home/guest'
 import {groundEvent} from './replay'
+import {OwnFeet} from '../../horse/own-feet'
 import {bestOf} from '../../interface/clock'
 import {aim,clockDone} from '../../interface/clock-page'
 import {wildDone} from '../../interface/wild-page'
@@ -183,19 +187,20 @@ function offerAgain(){if(pressed<2&&mayGiveUp())notify(tr`${hint('retry')} Ride 
 function record(e:RideEvent){
  const s=app.run.s
  groundEvent(e)
+ const own=feet.silent(e,app.run.landed?.felt)
  tell.event(e,app.run)
  if(e.type===6||e.type===5||e.type===14)app.view.jolt(e.type===5?.35:e.type===6?.8:1)
  if(!app.run.replaying){
   // At home no bell rings, and where he has saluted it has rung already.
   const bell=e.type===Happens.Start||e.type===Happens.Finish,rings=bell&&!atHome(app.course)&&!(e.type===Happens.Start&&app.audio.rung)
-  if(!bell||rings)play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
+  if((!bell||rings)&&!own)play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
   if(e.type===Happens.Step&&s[6]>=3&&e.limb===(s[8]>0?3:1))beat()
   if(rings)caption(e.type===Happens.Start?tr`Bell`:tr`Bell and applause`)
   if(e.type===3&&app.course.mode!==1)app.streak=wellMet(e)?app.streak+1:0
   if([6,7,8].includes(e.type)||e.type===Happens.WrongWay&&e.value){
    app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)
    if(e.type===6&&s[27]===e.value)offerAgain()
-   if(e.type!==Happens.WrongWay)caption(e.type===6?tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
+   if(e.type!==Happens.WrongWay)caption(e.type===6?e.value===logCosts?tr`Log falls`:tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
    if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${hint(canterKey(app.run,input.device==='pad'))} Come round again`:tr`Hold ${backHint()} to step back`,3.4)
   }
   if(e.type===4&&app.course.mode===2&&app.course.id==='xc'&&segment(app.course.g[e.index].num).b===app.course.g[e.index].num){
@@ -210,10 +215,12 @@ function record(e:RideEvent){
   if(e.type===Happens.WrongWay&&e.value){const g=app.course.g[s[24]];notify(tr`${eventLabel(e)}, ${e.value} faults.`+(g?.k?' '+tr`Ride back to ${label(g)}.`:''),4)}
   else if([14,15,16,Happens.StirrupLost,Happens.StirrupFound,Happens.RiderFall].includes(e.type))notify(eventLabel(e),2)
  }
- if(!app.run.replaying||app.seekSpeed<=1)app.audio.play(e,app.course,s,app.horse)
+ if(!own&&(!app.run.replaying||app.seekSpeed<=1))app.audio.play(e,app.course,s,app.horse)
 }
 // What the horse gives back to hands and seat: web/hands/pulse.ts.
 const pulse=new Pulse()
+// And what his own feet say after a fence.
+const feet=new OwnFeet()
 const play=(f:Felt|undefined)=>{if(f)rumble(input.motor,f.kind,app.cfg.rumble,f.hands,f.much)}
 // A blink beside the strap for every stride, for riders who cannot hear them.
 function beat(){
@@ -272,6 +279,11 @@ export function endRide(retired=false){
   page('bow','results')
   ui.innerHTML=`<div class="bow">${btn('sheet',tr`View marks`)}</div>`
   app.bowStart=performance.now();app.lastView=0
+ }else if(!retired&&r.status===Ends.Unsafe&&engine()&&!app.cfg.reduced){
+  // He has gone over a fixed fence. The ride is at its end, he is not: horse/falls.ts.
+  page('bow','results')
+  ui.innerHTML=`<div class="bow">${btn('sheet',tr`Continue`)}</div>`
+  app.bowStart=performance.now();app.lastView=0
  }else if(!retired&&rideAway())verdict()
  else if(!retired&&televised())finish()
  else results()
@@ -309,6 +321,7 @@ export function advanceRide(live:boolean,until=between(performance.now())){
    if(app.carry<2)motion.previous.set(s)
    const prev=app.run.judge?.index
    app.run.step(rep?empty():aidsNow(now-(app.carry-1)*1000/120),record);if(!rep&&app.run.version>=realAids)play(pulse.step(s))
+   const own=feet.step(s,app.run.landed?.felt);if(own){if(!rep&&app.run.version>=realAids&&!app.run.judge)play(pulse.takes(own.own));if(audible)app.audio.play(own,app.course,s,app.horse)}
    tell.step(app.run)
    if(audible)app.audio.impacts.step(app.course,s,app.run.rails)
    if(live&&app.run.judge&&app.run.judge.index!==prev){const a=app.run.judge.marks.at(-1)!;markOf(a.name,a.mark)}
@@ -368,12 +381,19 @@ on('line',()=>{app.run.follow=!app.run.follow;if(app.screen==='pause')resume();n
 on('omit',()=>{resume();input.queue|=128})
 onScreen('riding',{open:resume})
 onScreen('pause',{open:()=>pause()})
+let upSince=0
 onScreen('bow',{frame(now,dt){
- const elapsed=(now-app.bowStart)*.001
- if(elapsed>=1.65)results()
+ const elapsed=(now-app.bowStart)*.001,fell=app.run.s[29]===Ends.Unsafe
+ // Until he stands, and a breath longer.
+ if(fell&&standing(app.view.actor.way.falling))upSince||=now;else upSince=0
+ if(elapsed>=(fell?watched:1.65)||upSince&&now-upSince>1400)results()
  else if(!app.lastView||now-app.lastView>(app.view.software?110:16)){
   const t=app.run.s[0]
-  app.view.draw(app.run.s,dt,t/120+elapsed,app.cam,true,app.cfg.dist,app.cfg.fov,saluteAt(t+elapsed*120,t),0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails)
+  app.view.draw(app.run.s,dt,t/120+elapsed,app.cam,true,app.cfg.dist,app.cfg.fov,fell?0:saluteAt(t+elapsed*120,t),0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails)
   app.lastView=now
+  // He comes down after the ride is over: what the picture has just shown is heard now.
+  const lies=app.view.actor.way.falling
+  if(lies){app.audio.impacts.listen(app.view.listener());app.audio.impacts.lands(app.run.s,app.course,lies.blows)}
+  if(fell)app.audio.flush(t,app.course)
  }
 }})

@@ -58,7 +58,7 @@ const national=calendar(1).filter(s=>s.week>3&&!s.level&&!places[s.place].land)
 function at(much?:T.Much,seed=6){
  const o=found(seed),y=o.c.state!,s=national[0];y.week=s.week;y.horses[0].grade=130;o.d.arrive(s.id,[1],undefined,much);return {...o,y,s,list:classes(s)}
 }
-const result=(faults:number,time=62)=>({status:1,score:faults,time})
+const result=(faults:number,time=62)=>({status:1,score:faults,time});
 {
  const {c,s,y}=at(),pick=S.scales({...c,state:{...y,visit:undefined}},s,[1],'en');ok.deepEqual(pick.map(q=>q.much),['grand','main','all']);ok.ok(pick[0].fees<pick[2].fees&&pick[0].classes===1);pick.forEach(q=>clean(q.about))
 }

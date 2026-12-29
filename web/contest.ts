@@ -1,10 +1,9 @@
 // The classes of a show: what is jumped, how it is judged and what it pays.
 import {coursesAt,groundsAt} from '../content/circuit'
 import {raised,sixbars} from '../content/classes'
-import {floors} from '../content/small'
+import {northOf} from '../content/small'
 import {cut as shorter,shortened} from '../content/jumpoff'
 import {sunday,sundayOf} from '../content/sunday'
-import {isDrawn} from '../content/drawn'
 import {trailOf} from '../content/country'
 import {places,type Show,type Tour} from '../content/season-plan'
 import {real} from '../content/strength'
@@ -110,7 +109,7 @@ export function courseOf(show:Show,season:number,c:Class,stage=0):Course{
   case 'jumpoff':{const small=c.upto||c.back,own=small?sundayOf(list):undefined,first=own?sunday(own):classic;return build(stage?off(first):first,c.tall,small&&!own?!x:x)}
   case 'grandprix':{const first=show.level<2?classic:grand;return build(stage?off(first):first)}
   case 'derby':return derby
-  case 'bars':return sixbars(Math.min(200,c.tall+stage*10),isDrawn(grand)?floors[at.site!]?.north:undefined)
+  case 'bars':return sixbars(Math.min(200,c.tall+stage*10),northOf(grand))
   case 'final':return stage?build(classic,c.tall,!x):build(grand)
   case 'championship':return stage===0?build(classic,150):build(grand,stage===1?155:160,stage===2?!x:x)
   default:return grand

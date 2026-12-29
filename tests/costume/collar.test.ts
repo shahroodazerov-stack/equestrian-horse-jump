@@ -1,6 +1,6 @@
 // The shirt stays inside the collar of the coat, also when the rider bends over a fence. Before
 // this it came through collar and shoulder in large patches, and the film behind the main menu
-// is taken from just there.
+// is taken from just there. And when he looks far round to the next fence, to either side: that turned a hundred points of it out.
 //   npx tsx tests/costume/collar.test.ts     WHO=1 for one rider
 import assert from 'node:assert/strict'
 import {Matrix4,Vector3,type SkinnedMesh} from 'three'
@@ -24,9 +24,12 @@ for(const who of riders){
   for(let k=0;k<4;k++){const u=w.getComponent(i,k),b=j.getComponent(i,k);if(u)to.addScaledVector(v.clone().applyMatrix4(m.multiplyMatrices(person.skeleton.bones[b].matrix,person.skeleton.boneInverses[b])),u)}
   return to
  }
- let most=0,deep=0,n=0;const a=new Vector3(),b=new Vector3(),c=new Vector3(),d=new Vector3(),q=new Vector3(),t=new Vector3(),axis=new Vector3(),from=new Vector3()
- r.each(()=>{
-  if(n++%40)return
+ let most=0,deep=0,n=0;const {actor,run}=r,a=new Vector3(),b=new Vector3(),c=new Vector3(),d=new Vector3(),q=new Vector3(),t=new Vector3(),axis=new Vector3(),from=new Vector3()
+ r.each((_,s)=>{
+  if(n++%20)return
+  // Every second time he looks round, to the left and to the right.
+  const round=n%40>1?n%80>40?.8:-.8:0
+  if(round)actor.pose(s,s[0]/120,0,run.sinceTouchdown(s),false,run.prepared,run.leanAt(s),{head:round,eye:0},run.rec.version)
   for(const i of new Set([...collar,...near]))place(i)
   // The middle of the neck at this moment: the middle of the shirt about it.
   from.set(0,0,0);for(const i of near)from.addScaledVector(at.get(i)!,1/near.length)

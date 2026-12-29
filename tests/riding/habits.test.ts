@@ -15,6 +15,6 @@ for(const taught of [undefined,[0,0,0,0],[.6,-.5,-1,.3]]){
  const run=new Run(wasm,course,0,packAssists(presets.expert),0,3,undefined,{version:newest(0),mount:neutral,taught}),man=new Rider(course,skills.good,'3')
  while(!run.finished&&run.s[0]!<120*90)run.step(man.ride(run.s))
  const ride=run.finish(run.finished?0:6),again=new Core(wasm,course,{traits:{...neutral},ground:ride.ground,seed:ride.ground?.seed,start:3,built:ride.built,floor:ride.floor,nature:1,taught})
- assert.deepEqual(ride.taught,taught?.some(v=>v)?taught:undefined);assert.ok(again.version===34)
+ assert.deepEqual(ride.taught,taught?.some(v=>v)?taught:undefined);assert.ok(again.version===newest(0))
 }
 console.log('What his riders taught him: ok')

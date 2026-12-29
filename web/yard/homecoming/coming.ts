@@ -113,7 +113,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  const pale:[T.Color,T.Color,readonly [number,number,number]][]=[],copies:T.Material[]=[],fades=(root:T.Object3D,to:readonly [number,number,number],mixes=false)=>root.traverse(q=>{
   const o_=q as T.Mesh,m=o_.material;if(!(m instanceof T.MeshStandardMaterial))return
   if(!mixes){if(!pale.some(x=>x[0]===m.color))pale.push([m.color,m.color.clone(),to]);return}
-  const over={value:new T.Color(1,1,1)},c=m.clone();c.onBeforeCompile=(s_,r_)=>{m.onBeforeCompile(s_,r_);s_.uniforms.paleNow=over;s_.fragmentShader='uniform vec3 paleNow;\n'+s_.fragmentShader.replace('#include <lights_physical_fragment>','diffuseColor.rgb*=paleNow;\n#include <lights_physical_fragment>')}
+  const over={value:new T.Color(1,1,1)},c=m.clone(),made=m.onBeforeCompile;c.onBeforeCompile=(s_,r_)=>{made.call(m,s_,r_);s_.uniforms.paleNow=over;s_.fragmentShader='uniform vec3 paleNow;\n'+s_.fragmentShader.replace('#include <lights_physical_fragment>','diffuseColor.rgb*=paleNow;\n#include <lights_physical_fragment>')}
   c.customProgramCacheKey=()=>m.customProgramCacheKey()+'-pale';o_.material=c;copies.push(c);pale.push([over.value,over.value.clone(),to])})
  fades(bed.root,[.80,.84,1.45]);fades(hay,[.86,.78,1.5]);fades(wisp,[.92,.80,1.35],true);fades(collar,[.42,.80,1.9],true);fades(last.knob,[.50,.72,1.3],true)
  // Chaff and dust out of the straw, golden in the light of the one lamp and gone again before the hand goes up to it.
@@ -330,7 +330,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   }
   snap.matrixWorldNeedsUpdate=true
   // The end of the rope is fast to the snap, whoever has that. Near the fist it goes straight in.
-  const start=V(0,-.088,0).applyMatrix4(snap.matrix),into=at_(.004,mix(.056,-.012,q.grip),-.006),swing=hands.swing(s.t,start,palm),d=start.distanceTo(into);rope.set(start,into,at_(.004,mix(-.030,-.040,q.grip),-.006),d*mix(mix(1.06,1.003,ease(s.tight*1.6)),1.001,q.grip),swing.add(V(.05,0,.02)).multiplyScalar(1-q.grip),spare_)
+  const start=V(0,-.088,0).applyMatrix4(snap.matrix),into=at_(.004,mix(.056,-.012,q.grip),-.006),swing=hands.swing(s.t,start,palm),d=start.distanceTo(into);rope.set(start,into,at_(.004,mix(-.030,-.040,q.grip),-.006),d*mix(mix(1.06,1.003,ease(s.tight*1.6)),1.001,q.grip),swing.add(V(.05,0,.02)).multiplyScalar(1-q.grip),spare_,s.t)
  }
  {const a=over.at(starts);run.state.x=a.x;run.state.z=a.z;run.state.y=ground(a.x,a.z);run.feet.forEach((f,i)=>{const c=cos(heading),n=sin(heading),x=(i%2?.76:-.65),z=(i<2?-1:1)*.146;f.at.set(a.x+x*c+z*n,0,a.z-x*n+z*c);f.at.y=ground(f.at.x,f.at.z)})}
  // The others are led in while he is still outside, so that nobody has to wait for them at the cut.

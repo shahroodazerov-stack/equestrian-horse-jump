@@ -73,7 +73,8 @@ for(const [name,o] of kinds){
  let turn=0,slide=0,socket=0,where='',low=99,high=-99,open=-99
  for(const from of [230,560,840,1180])for(let t=from;t<from+80;t++){const q=f(t);if(q.turn>turn){turn=q.turn;where=q.where+' at '+t}slide=Math.max(slide,q.slide);socket=Math.max(socket,q.socket);low=Math.min(low,q.neck);high=Math.max(high,q.neck);open=Math.max(open,Math.abs(q.head-q.neck))}
  console.log(name.padEnd(18),'neck',low.toFixed(0),'to',high.toFixed(0),' poll',open.toFixed(0),' turn',turn.toFixed(1),where,' slide',slide.toFixed(1),' socket',socket.toFixed(1))
- assert(turn<17,`${name}: ${where} turns ${turn}° in a tick`);assert(slide<.6,`${name}: a hoof slides ${slide} cm`);assert(low>-48&&high<40&&open<48,`${name}: neck ${low} to ${high}, poll ${open}`)
+ // At a walk a hoof runs into its print over the first three ticks, by up to nine millimetres. It stopped dead there before.
+ assert(turn<17,`${name}: ${where} turns ${turn}° in a tick`);assert(slide<1,`${name}: a hoof slides ${slide} cm`);assert(low>-48&&high<40&&open<48,`${name}: neck ${low} to ${high}, poll ${open}`)
  // The blade glides on the ribs, and 14 cm of the horse as he goes are that.
  assert(socket<19,`${name}: a leg is pulled out by ${socket} cm`)
 }

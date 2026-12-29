@@ -21,20 +21,20 @@ export async function loadBlades(){
 // country with a mask of the trail. The snippets run once per blade.
 type Site={uniforms:Record<string,T.IUniform>,declare:string,place:string,key:string,height:number,layers:{span:number,density:number,wide:number,solid?:number}[],dispose:T.Texture[],short?:boolean,wild?:readonly string[]}
 export type Lawn={update:(s:Float32Array,camera:T.Vector3)=>void,clear:()=>void,meshes:T.Mesh[]}
-export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'colour'|'base'|'sward'|'mower'>,
+export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'mid'|'colour'|'base'|'sward'|'mower'>,
  grows:(x:number,z:number)=>number,records:Impression[],low:boolean,sun:T.Vector3){
  // Blade length over the ring, four samples to a metre.
  const mw=g.width*4+1,mh=g.length*4+1,cover=new Uint8Array(mw*mh)
- for(let j=0;j<mh;j++)for(let i=0;i<mw;i++)cover[j*mw+i]=Math.round(255*Math.min(1,Math.max(0,grows(i*.25-g.width/2,j*.25-g.length/2))))
+ for(let j=0;j<mh;j++)for(let i=0;i<mw;i++)cover[j*mw+i]=Math.round(255*Math.min(1,Math.max(0,grows(i*.25-g.width/2,j*.25-g.length/2+g.mid))))
  const map=new T.DataTexture(cover,mw,mh,T.RedFormat)
  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
  // Not more than this: every blade near him has 14 triangles. With 165 a square metre Calgary was built of 2.09 million, and
  // one picture of St. Gallen drew 2.25.
  return blades(sc,{height:.056,key:'ring',dispose:[map],short:true,
-  layers:low?[{span:9,density:22,wide:.17,solid:9}]:[{span:11,density:130,wide:.126,solid:14},{span:21,density:26,wide:.125}],
-  uniforms:{ring:{value:ring},cover:{value:map},extent:{value:new T.Vector2(g.width,g.length)},lawnTint:{value:new T.Vector3(...g.base.map(v=>1/v))},...turfUniforms(g.sward!,g.mower!,sun)},
+  layers:low?[{span:9,density:22,wide:.17,solid:9}]:[{span:11,density:130,wide:.126,solid:14},{span:27,density:50,wide:.125,solid:5}],
+  uniforms:{ring:{value:ring},cover:{value:map},extent:{value:new T.Vector3(g.width,g.length,g.mid)},lawnTint:{value:new T.Vector3(...g.base.map(v=>1/v))},...turfUniforms(g.sward!,g.mower!,sun)},
   declare:`#define STANDS_
-   uniform sampler2D ring,cover;uniform vec2 extent;uniform vec3 lawnTint;
+   uniform sampler2D ring,cover;uniform vec3 extent;uniform vec3 lawnTint;
    float groundNoise(vec2 p){
     vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1.,0.),vec2(127.1,311.7)),dot(i+vec2(0.,1.),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5453);
@@ -46,9 +46,9 @@ export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'c
    vec2 q=vec2(at.x,-at.y);
    vec2 torn=(vec2(groundNoise(q*2.3),groundNoise(q*2.3+17.))-.5)*.62+(vec2(groundNoise(q*8.7+3.),groundNoise(q*8.7+29.))-.5)*.24;
    vec2 look_=vec2(at.x+torn.x,at.y-torn.y);
-   tall=textureLod(cover,look_/extent+.5,0.).r;
-   tall*=step(abs(at.x),extent.x*.5-.05)*step(abs(at.y),extent.y*.5-.05);
-   lawnBase=swardAt(q,textureLod(ring,vec2(look_.x/extent.x+.5,.5-look_.y/extent.y),1.6).rgb*lawnTint);
+   tall=textureLod(cover,(look_-vec2(0.,extent.z))/extent.xy+.5,0.).r;
+   tall*=step(abs(at.x),extent.x*.5-.05)*step(abs(at.y-extent.z),extent.y*.5-.05);
+   lawnBase=swardAt(q,textureLod(ring,vec2(look_.x/extent.x+.5,.5-(look_.y-extent.z)/extent.y),1.6).rgb*lawnTint);
    // The roller laid them over, and an old pasture grows in tufts.
    combed=layAt(at,1.);
    tall*=1.+turfWay.z*.9*(groundNoise(q*1.7)-.42);
@@ -100,7 +100,7 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
  const centre=new T.Vector2(),pix={value:.001},mat=new T.MeshLambertMaterial({side:T.DoubleSide});centres.push(centre)
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,site.uniforms,{centre:{value:centre},steps:{value:steps},toSun:{value:sun.clone().normalize()},pix})
-  shader.vertexShader=`attribute vec4 root;uniform vec2 centre;uniform float pix;uniform vec4 steps[${prints}];varying vec3 lawnBase;varying float bladeUp,bladeSide;
+  shader.vertexShader=`attribute vec4 root;uniform vec2 centre;uniform float pix;uniform vec3 toSun;uniform vec4 steps[${prints}];varying vec3 lawnBase;varying float bladeUp,bladeSide,bladeFar,bladeBack;
    ${site.declare}
   `+shader.vertexShader.replace('#include <beginnormal_vertex>',`
    float span=${span.toFixed(1)};vec2 at=root.xy+span*floor((centre-root.xy)/span+.5);vec2 away=at-centre;
@@ -119,20 +119,27 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
    vec3 look_e=cameraPosition-stem;float far_=length(look_e);look_e/=far_;vec3 W_=normalize(cross(look_e,T_)+vec3(1e-4,0.,0.));
    float w_=max(.0021*(.75+.6*h_.w),.5*pix*far_*${low?'1.25':'.92'});
    vec3 made=stem+W_*position.x*w_;if(tall<.06)made=vec3(0.,-50.,0.);
-   lawnBase*=mix(vec3(.78,.91,.92),vec3(1.18,1.07,.92),h_.y)*(.68+.60*h_.z);
+   // Seven metres off a pale tip is one dot among dark ones, and a lawn full of them glitters like confetti. So with the distance every blade takes the colour of its ground.
+   bladeFar=smoothstep(3.5,10.,far_);
+   lawnBase*=mix(mix(vec3(.78,.91,.92),vec3(1.18,1.07,.92),h_.y)*${blades<8&&!low?'(.42+1.02*h_.z*h_.z+.2*h_.z)':'(.68+.60*h_.z)'},vec3(.88+.14*h_.z),.85*bladeFar);
    lawnBase=mix(lawnBase,dot(lawnBase,vec3(.3,.6,.1))*vec3(2.05,1.62,.78),dead);lawnBase*=1.-.35*load;
-   vec3 N_=normalize(cross(T_,W_));N_*=N_.y<0.?-1.:1.;vec3 objectNormal=normalize(N_*.55+vec3(0.,.75,0.)+W_*position.x*.30);
+   // Against the sun the ground they stand on is lit through its leaves. The last blades before it were black ticks on that.
+   bladeBack=1.+max(0.,-dot(normalize(look_e.xz+1e-4),toSun.xz))*(1.-look_e.y*look_e.y)*mix(.10,.85,smoothstep(4.2,8.,far_));
+   vec3 N_=normalize(cross(T_,W_));N_*=N_.y<0.?-1.:1.;
+   // Leaves that the mower laid towards a low sun lie in light all the same: it comes through them, and from those beside them. By
+   // their angle alone one stripe of the mower was black and the next one yellow.
+   float r_=toSun.y/max(length(toSun.xz),.05),even_=mix(min(1.,.1+r_),1.,turfCalm);N_.xz*=min(1.,.12+.72*r_)*even_;vec3 objectNormal=normalize(N_*.55+vec3(0.,.75,0.)+W_*position.x*.30*even_);
   `).replace('#include <begin_vertex>','vec3 transformed=made;')
-  shader.fragmentShader='varying vec3 lawnBase;varying float bladeUp,bladeSide;uniform vec3 toSun;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+  shader.fragmentShader='varying vec3 lawnBase;varying float bladeUp,bladeSide,bladeFar,bladeBack;uniform vec3 toSun;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
    // The feet stand in the shade of the others, the tips in the sun.
-   diffuseColor=vec4(lawnBase*${low?'mix(.66,1.00,bladeUp)':'mix(.36,2.02,smoothstep(0.,.85,bladeUp))*vec3(.98,.97,1.27)'},1.);
+   diffuseColor=vec4(lawnBase*${low?'mix(.66,1.00,bladeUp)':blades<8?'mix(mix(.80,2.05,smoothstep(0.,.7,bladeUp))*vec3(1.02,.98,1.34),vec3(mix(.92,1.18,bladeUp)),.85*bladeFar)':'mix(.36,2.02,smoothstep(0.,.85,bladeUp))*vec3(.98,.97,1.27)'},1.);
   `).replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
   .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
    float through=pow(max(0.,dot(normalize(vViewPosition),-normalize((viewMatrix*vec4(toSun,0.)).xyz))),2.5);
-   reflectedLight.directDiffuse*=vec3(1.)+through*bladeUp*vec3(.80,.72,.24);reflectedLight.indirectDiffuse*=${low?'.45+.6*bladeUp':'.58+.66*bladeUp'};
+   reflectedLight.directDiffuse*=vec3(bladeBack)+through*bladeUp*(1.-.7*bladeFar)*vec3(.80,.72,.24);reflectedLight.indirectDiffuse*=${low?'.45+.6*bladeUp':'.58+.66*bladeUp'};
   `)
  }
- mat.customProgramCacheKey=()=>'show-blades-'+site.key+blades+low
+ mat.customProgramCacheKey=()=>'show-blades4-'+site.key+blades+low
  const m=new T.Mesh(geo,mat);m.name='Standing blades';m.frustumCulled=false;m.renderOrder=3;m.receiveShadow=true;m.castShadow=false;m.userData.noShadow=true
  dots(m,pix)
  sc.add(m);meshes.push(m)
@@ -157,7 +164,8 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
   const geo=new T.InstancedBufferGeometry()
   // One leaning quad with a hinge halfway up.
   geo.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,.5,0,.5,.5,0,-.5,1,0,.5,1,0],3))
-  geo.setIndex([0,1,2,1,3,2,2,3,4,3,5,4])
+  // What stands farther off in a mown lawn needs no bend.
+  geo.setIndex(site.short&&layer?[0,1,4,1,5,4]:[0,1,2,1,3,2,2,3,4,3,5,4])
   const root=new Float32Array(n*4),look=new Float32Array(n*4)
   // A low discrepancy sequence spaces the roots evenly.
   for(let i=0;i<n;i++){
@@ -240,8 +248,9 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
   let dx=camera.x-s[1],dz=camera.z+s[2]
   const d=Math.hypot(dx,dz)
   centres.forEach((c,i)=>{
-   const reach=Math.min(d*(i?.5:.38),(i?.33:.28)*layers[i].span)/Math.max(d,.01)
-   c.set(s[1]+dx*reach,-s[2]+dz*reach)
+   // Farther from the lens than this a blade is finer than a pixel: with the horse far away they stand before the lens.
+   const reach=Math.min(d*(i?.5:.38),(i?.33:.28)*layers[i].span)/Math.max(d,.01),off=Math.max(0,d*(1-reach)-(i?9:7))/Math.max(d,.01)
+   c.set(s[1]+dx*(reach+off),-s[2]+dz*(reach+off))
   })
   let n=0
   for(let i=records.length-1;i>=0&&n<prints;i--){

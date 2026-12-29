@@ -1,11 +1,17 @@
+import {refine,settle} from './engine/render/pieces'
+import {limitSlant} from './engine/render/slant'
+import './engine/render/still'
+import type {LampRig} from './engine/render/lamps'
 import {carried} from './wild-relief'
 import * as T from 'three'
+import {flops} from './horse/falls'
+import type {Thud} from './thrown'
 import './view/plain'
 import './view/batch-lists'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {stops} from '../content/circuit'
 import {asHome} from '../content/home'
-import {shownIn} from '../content/small'
+import {corners as filled,floorOf,shownIn} from '../content/small'
 import {Course} from '../content/courses'
 import {joinedInstances} from './batches'
 import {relief} from './budget'
@@ -24,6 +30,7 @@ import {soakPair} from './light/soak'
 import {separate,withDetail} from './mesh'
 import {pair} from './pair'
 import type {Things} from './ride/core'
+import {roundThings} from './ride/round-things'
 import type {Rails} from './rail-motion'
 import {renderer} from './render'
 import {receiveLight} from './riding-light'
@@ -38,7 +45,7 @@ import type {Fallen} from './view/fallen'
 import {ghost} from './view/ghost'
 import {sideBySide,type Half} from './view/side-by-side'
 import {presetFor,type Preset} from './view/presets'
-import {meet} from './view/auto'
+import {meet,probe} from './view/auto'
 import {loadModels} from './view/load'
 import {nearSettled} from './near-trees'
 import {allThere} from './view/awaited'
@@ -52,8 +59,9 @@ import {waterMirror} from './water-mirror'
 import {tidy} from './app/tidy'
 export {cameras} from './view/cameras'
 export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
- const {r,gpu,software,backend}=await renderer(canvas);meet(gpu)
- picturesFor(r);squeezeFor(r)
+ const {r,gpu,software,backend}=await renderer(canvas);meet(gpu,software?undefined:()=>probe())
+ picturesFor(r)
+ squeezeFor(r)
  // How long the card works on a picture, where the browser says so.
  const card=new CardClock(r.getContext() as WebGL2RenderingContext)
  const smooth=software;watch(r)
@@ -127,10 +135,13 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
  const prepareInParts=(...of:Parameters<typeof plan>)=>{if(half&&!alike(half,of))works.drop();works.follow(()=>plan(...of))}
  // Whether this course is in its ring already.
  const stands=(c:Course,h:number)=>!works.open&&!!sc&&h===horse&&alike(course,shownIn(asHome(c)))
+ // The engine has room for the lamps of four places. Whoever leaves one gives its room back, or the fifth lit ring of an evening stops the game.
+ const unlight=()=>(sc?.userData.lampRig as LampRig|undefined)?.dispose()
  // What stands of it goes. Nothing of it has been drawn, and nothing outside knows of it.
  function scrap(){
   half=undefined
   sc?.traverse(o=>{if(o instanceof T.Mesh||o instanceof T.Line){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}if(o instanceof T.InstancedMesh)o.dispose();if(o instanceof T.DirectionalLight)o.shadow.dispose()})
+  unlight()
   sc=undefined as unknown as T.Scene;course=undefined as unknown as Course;horse=-1
  }
  const prepare=(...of:Parameters<typeof plan>)=>{prepareInParts(...of);works.finish()}
@@ -147,11 +158,13 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   // The next course in the same ring: only the fences change.
   if(sc&&course&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier&&!canopy&&!banks&&withDetail(light,()=>land.change(c))){course=c;land.clear();return}
   half=asked
+  limitSlant(r,preset.slant)
   if(cinematic!==rich||light!==compactVenue||preset.passes!==tier.passes){picture?.dispose();picture=undefined}
   picture??=broadcast(r,rich,light,!(software&&light),preset.passes)
   if(sc){
    older?.release();older=last;last=hold(r);goodbye=farewell(r,sc)
    sc.userData.airlight?.field.dispose()
+   unlight()
    land.relay?.dispose();land.dispose()
    reflection?.dispose();reflection=undefined;cleared=false
    if(course?.mode===1||course?.mode===2||land.distant)sc.environment?.dispose()
@@ -206,9 +219,9 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    const pickup=marks&&deposit(actor.film,!!land.court,c.circuit?.site??0,c.home)
    trackHorn=pickup&&marks?tick=>pickup(marks,tick):undefined
    if(!land.distant&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
-   if(c.night&&(c.mode===0||c.mode===3)){
+   if(c.night&&(c.mode===0||c.mode===3)&&!sc.userData.lampRig){
     const room=stops[c.circuit?.site??0].scene
-    if(room==='athens'||room==='hall')banks=crosslight(sc,actor,light,undefined,room==='hall')
+    if(room==='athens')banks=crosslight(sc,actor,light)
    }
    if(land.indirect)restoreIndirect=receiveLight(actor.root,land.indirect)
    if(smooth&&light&&!land.distant)restoreSun=daylight(sc)
@@ -216,6 +229,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
    subject(actor.root)
    exposeUnlit(sc)
    sight=onlySeen(sc,land.key,tier.leafShade)
+   refine(sc);(sc.userData.lampRig as LampRig|undefined)?.shade(sc)
    // Asks for the built trees of the place. They came with the first of them that he rode past, and their shaders with them.
    // The same goes for everybody else who is on the way (view/awaited.ts).
    const mine=sc;grown=performance.now()+4000;land.beds.near(camera);void Promise.all([nearSettled(),allThere()]).then(()=>{if(sc===mine)grown=0})
@@ -245,10 +259,14 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   for(const write of streams)write()
  }
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,touchdown=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,travel=0,shoes?:number[],rails?:Rails){
-  works.finish()
+  works.finish();settle()
   if(course.land)s=carried(course,s)
   actor.root.userData.eyes=cam===2&&(comfort?2:1)
-  actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);land.update(s,cam,touchdown,shoes,rails)
+  actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);
+  // The ride has stopped at the fence, the horse has not, and what he throws up flies on.
+  const lies=actor.way.falling,late=lies?Math.max(0,time*120-s[0]):0
+  if(lies){const throws=actor.root.parent?.getObjectByName('Thrown footing')?.userData.thud as ((q:Thud)=>void)|undefined;if(throws)for(const q of flops(lies))throws(q)}
+  land.update(s,cam,touchdown,shoes,rails,late)
   syncInstances(s[0])
   const {pos,target,home,narrow,cut,h,x,z,lens,rest,near:close,armless,fov:angle_}=crew.frame(course,actor,{s,dt,time,cam,comfort,dist,fov,bottomInset,touchdown,hindLens,turn,look,rails})
   fov=angle_
@@ -262,7 +280,9 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   if(masked!==mask)headless(actor.rider,(masked=mask)>0,mask>1)
   // His neck opens towards him, for this picture alone.
   if(saddle)draws(actor.horse.skeleton,actor.head)
-  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?close:.04
+  // The further he films from the horse, the further off may the picture begin. That leaves more steps of depth for the stands
+  // behind, so that a board at the far end of a show ground doesn't sink into its wall in places.
+  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?close:Math.min(.22,Math.max(.04,.05*pos.distanceTo(target)))
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);if(!home&&lens.roll)camera.rotateZ(lens.roll)
   if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
   camera.updateProjectionMatrix()
@@ -348,7 +368,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   // named to the driver, whether it has them all, the way of the place to the card, and whether all is ready for the ride.
   steps:{get open(){return works.open},next:()=>{const from=performance.now();do works.step();while(works.open&&performance.now()-from<12)},shaders,linked:()=>linked(r),share:()=>share(r),lay,get done(){return !works.open&&!fresh&&!ready.open}},
   prepareGhost,nextGhost,showGhost,dropGhost,expectGhost(v:typeof second){second=v},card,draw:(...of:Parameters<typeof draw>)=>card.of(()=>draw(...of)),together,alone,drawTwo:(...of:Parameters<typeof drawTwo>)=>card.of(()=>drawTwo(...of)),get two(){return two},syncInstances,resize,get scale(){return scale},get scene(){works.finish();return sc},
-  // What stands in the ring, as the riding takes it: hedges, tables, tubs of flowers.
-  get things():Things{works.finish();return ((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r].map(n=>Math.round(n*100)/100) as Things[number])},
+  // What stands in the ring, as the riding takes it: hedges, tables, tubs of flowers. In the country all that stands there.
+  get things():Things{works.finish();return sc?.userData.landThings??roundThings([...((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r] as Things[number]),...filled(floorOf(course))]).map(t=>t.map(n=>Math.round(n*100)/100) as Things[number])},
   get actor(){works.finish();return actor},get land(){works.finish();return land},rotate:crew.rotate,reset:crew.reset}
 }

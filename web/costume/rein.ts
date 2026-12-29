@@ -5,6 +5,7 @@ import {reinEnd} from '../keeper'
 import {V,mesh} from '../mesh'
 import {spans,reinWave} from '../rein'
 import {ramp} from '../grip'
+import {engineRein} from '../engine/neck'
 import {strap,measured,type Grip} from '../horse/rein-strap'
 import type {Beside} from './beside'
 const pi=Math.PI,{sin,cos}=Math,mix=(a:number,b:number,t:number)=>a+(b-a)*t
@@ -24,6 +25,7 @@ export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,gr
  band.name='Rein';band.frustumCulled=false
  const first=V(),last=V(),tangent=V(),out=V(),point=V(),hang={sag:0,bow:0,time:Infinity,speed:0},hum={much:0,beat:0}
  const off=new Float64Array(n+1),soft=new Float64Array(n+1),top=new Int32Array(n+1);let high=0
+ const engine=engineRein(neck?.engine,side,geometry)
  // Straight from the fist to `top`, round over the top, and down to the ring.
  const rise=(u:number)=>{const a=(1-u)/(1-SEEN.top),b=u/SEEN.top;return .5*(a+b-Math.sqrt((a-b)*(a-b)+.012))}
  const free=(u:number,out:T.Vector3)=>{
@@ -37,8 +39,11 @@ export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,gr
   const v=(u-.2)/.8,ring=(from:number)=>{const x=((hum.beat-from)/(2*pi)%1+1)%1;return Math.exp(-4.5*x)*sin(8*pi*x)}
   return hum.much*((ring(3.0)+.5*ring(.3))*sin(pi*v)+.35*ring(3.0)*sin(2*pi*v))
  }
+ // Nobody has it (horse/loose-reins.ts), and it lies where the engine has laid it.
+ let loose=false;const cores=geometry.attributes.core as T.BufferAttribute,ring=cores.count/(n+1)
+ const freed=()=>{loose=true;keeper(first.fromBufferAttribute(cores,0),next.fromBufferAttribute(cores,ring))}
  // A point on the rein as it lies now, counted from the bit.
- const along=(u:number,out:T.Vector3)=>{const k=Math.min(n-1,Math.max(0,Math.floor(u*n))),f=u*n-k;free(u,out);const s=string(u);out.y+=s;out.z+=side*(off[k]*(1-f)+off[k+1]*f+.5*Math.max(0,s));return out}
+ const along=(u:number,out:T.Vector3)=>{if(loose){const k=Math.min(n-1,Math.max(0,Math.floor(u*n)));return out.fromBufferAttribute(cores,k*ring).lerp(point.fromBufferAttribute(cores,(k+1)*ring),u*n-k)}const k=Math.min(n-1,Math.max(0,Math.floor(u*n))),f=u*n-k;free(u,out);const s=string(u);out.y+=s;out.z+=side*(off[k]*(1-f)+off[k+1]*f+.5*Math.max(0,s));return out}
  // Where the way would lead through the neck the strap is pushed out, and being tight it
  // leaves the neck in a straight line on both sides: the upper hull of what is needed.
  function round(){
@@ -66,7 +71,12 @@ export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,gr
   for(let r=0;r<2;r++){soft.set(off);for(let i=1;i<n;i++)off[i]=.25*soft[i-1]+.5*soft[i]+.25*soft[i+1]}
  }
  function set(start:T.Vector3,grip:T.Vector3,sag:number,bow:number,time=Infinity,speed=0,much=0,beat=0){
-  hum.much=much;hum.beat=beat;first.copy(start);last.copy(grip);Object.assign(hang,{sag,bow,time,speed});round()
+  loose=false;hum.much=much;hum.beat=beat;first.copy(start);last.copy(grip);Object.assign(hang,{sag,bow,time,speed})
+  // One hand over the crest has both reins: then the rider's coat pushes them out as well, and only script knows that.
+  if(engine&&neck&&!(neck.much&&neck.coat)){
+   neck.engine!.eyes(neck.lens);engine.lay(first,last,hang,much,beat,neck.eyes,neck.poll,off);high=engine.high;keeper(start,along(1/n,next));return
+  }
+  round()
   for(let i=0;i<=n;i++){
    const t=i/n,rate=pi*cos(t*pi),wave=reinWave(t,time,sag,speed)
    const slope=wave?(reinWave(t+.001,time,sag,speed)-reinWave(t-.001,time,sag,speed))*500:0
@@ -80,5 +90,5 @@ export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,gr
   }
   done()
  }
- return {first,last,set,along,leather:band}
+ return {first,last,set,along,leather:band,engine,freed}
 }

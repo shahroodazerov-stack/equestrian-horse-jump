@@ -15,10 +15,10 @@ export const cellSize=4,reachMost=130
 export const near={sharp:12,most:500,
  // From this many pixels on somebody who sits is a figure, and up to that many
  // one of the light level, with a fifth of the triangles.
- smallest:45,light:90,
+ smallest:54,light:90,
  // How many of them get every triangle, and how many the first two levels.
  // Only the first tell the camera how they move.
- fine:60,close:164,
+ fine:46,close:134,
  // Those beside the lens, and how many of them at most, are drawn with their corners rounded (crowd-smooth.ts).
  beside:6,finest:()=>20,
  // How many figures the picture may hold with the present setting. feature.ts knows.
@@ -57,10 +57,11 @@ export function neighbourhood(people:{x:number,y:number,z:number}[]){
    }
   }
   // The distance within which the wanted number stands. It moves as smoothly as the camera,
-  // also when the last of them leaves the picture and all the rest have a place.
-  const within=(wanted:number)=>{let sum=0,last=0;for(let b=0;b<192;b++){if(sum+bins[b]>wanted)return step*(b+(wanted-sum)/bins[b]);sum+=bins[b];if(bins[b])last=step*(b+1)}return last+(limit-last)*Math.min(1,(wanted-sum)/(.2*wanted))}
+  // also over a gap between two rows, and when the last of them leaves the picture and all the rest have a place.
+  const within=(wanted:number)=>{let sum=0,last=0;for(let b=0;b<192;b++){if(sum+bins[b]>wanted)return last+(step*(b+1)-last)*(wanted-sum)/bins[b];sum+=bins[b];if(bins[b])last=step*(b+1)}return last+(limit-last)*Math.min(1,(wanted-sum)/(.2*wanted))}
   // Full rows have many people at nearly the same distance, and the line falls among them: so it aims a few lower.
-  const edge=Math.min(within(Math.max(1,most-6)),metres*zoom);out.edge=edge;out.sharp=Math.min(near.sharp,within(near.fine));out.round=Math.min(near.beside,within(near.finest()));out.light=Math.min(reachOf(near.light,lens.tall),within(near.close));out.band=bandOf(edge)
+  // Where a stair leaves a gap the line would leap across it: the mean of four crosses in four steps.
+  const wants=(k:number)=>within(Math.max(1,most-6-5*k)),edge=Math.min((wants(0)+wants(1)+wants(2)+wants(3))/4,metres*zoom);out.edge=edge;out.sharp=Math.min(near.sharp,within(near.fine));out.round=Math.min(near.beside,within(near.finest()));out.light=Math.min(reachOf(near.light,lens.tall),within(near.close));out.band=bandOf(edge)
   for(let k=0;k<m;k++)if(far[k]<edge){out.who[out.count]=found[k];out.distance[out.count++]=far[k]}
   return out
  }

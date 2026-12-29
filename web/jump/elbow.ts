@@ -14,6 +14,12 @@ export const fold={x:.655,y:.99,reach:.16,wide:.038}
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // 1 in the fold, 0 a span away and along the middle of the breast, where the straps run.
 export const near=(x:number,y:number,z:number)=>smooth(2*(1-Math.hypot(x-fold.x,y-fold.y)/fold.reach))*smooth((Math.abs(z)-.016)/.03)
+// And over the elbow, on the outside. When the foreleg folds after a long stride the arm swings up against the ribs, the point of the elbow by more than a
+// hand. The skin went from blade to arm within a hand's breadth, so it was pushed over itself and hung there in one thick roll, like a lip. The big muscle under it
+// reaches from the elbow to the top of the blade, and the skin goes with it: here it gets that whole way. How much of it is the arm's, by the height, and where that holds.
+export const roll={top:1.43,low:.955}
+const arm=(x:number,y:number)=>{const t=clip((roll.top-y)/(roll.top-roll.low));return (.45*t+.55*smooth(t))*smooth((x-.31)/.13)}
+export const over=(x:number,y:number,z:number)=>smooth((x-.33)/.08)*smooth((.68-x)/.13)*smooth((Math.abs(z)-.15)/.06)*smooth((y-.95)/.06)*smooth((1.45-y)/.05)
 const done=new WeakSet<object>()
 
 export function elbows(mesh:T.SkinnedMesh){
@@ -65,6 +71,20 @@ export function elbows(mesh:T.SkinnedMesh){
   const [upper,elbow,lower,blade]=legs[+(z>0)],half=w[elbow]*smooth(Math.min(w[chest],w[blade])/.02)/2;w[elbow]-=2*half;w[upper]+=half;w[lower]+=half
   const best=w.map((v,c)=>[v,c]).sort((q,r)=>r[0]-q[0]).slice(0,4),all=best.reduce((s,q)=>s+q[0],0)
   best.forEach(([v,c],k)=>{J.setComponent(i,k,bones[c]);W.setComponent(i,k,v/all)})
+ }
+ // One place after the other, by where it lies. What the arm gives back goes to the blade, and nearer the girth to the breast.
+ for(const side of ['L','R']){
+  const [up,blade]=['Upper','Blade'].map(j=>names.indexOf(side+'F'+j)),trunk=names.indexOf(CHEST)
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(side==='L'?z>=0:z<0)continue
+   const much=over(x,y,z);if(much<=0)continue
+   const own=new Map<number,number>();for(let k=0;k<4;k++){const v=W.getComponent(i,k),b=J.getComponent(i,k);if(v>0)own.set(b,(own.get(b)??0)+v)}
+   const was=own.get(up)??0,now=was+much*(arm(x,y)-was),rest=1-was,give=Math.max(0,1-now)
+   own.delete(up);for(const [b,v] of own)own.set(b,rest>1e-4?v/rest*give*Math.min(1,rest/.25):0)
+   const left=give-[...own.values()].reduce((q,v)=>q+v,0),on=smooth((x-.38)/.16);own.set(blade,(own.get(blade)??0)+left*on);own.set(trunk,(own.get(trunk)??0)+left*(1-on));own.set(up,now)
+   const best=[...own].sort((q,r)=>r[1]-q[1]).slice(0,4),all=best.reduce((q,b)=>q+b[1],0)
+   for(let k=0;k<4;k++){J.setComponent(i,k,best[k]?.[0]??0);W.setComponent(i,k,best[k]?best[k][1]/all:0)}
+  }
  }
  J.needsUpdate=W.needsUpdate=true
 }

@@ -17,7 +17,7 @@ export function placeOf(c:Course):Place{
  let p=known.get(c)
  if(!p){
   const top=c.g.reduce((n,g)=>g.k===1?Math.max(n,g.h):n,0),alone=atHome(c),size=people(c)*(c.mode!==2&&c.mode!==1&&top<1.3?.7:1)
-  const hall=!alone&&c.mode!==2&&!stops[c.circuit?.site??0].sides
+  const stop=stops[c.circuit?.site??0],hall=!alone&&c.mode!==2&&!stop.sides&&!stop.place
   known.set(c,p={size,hall,alone,near:hall?0:1-smooth(.3,.72,size),mass:smooth(.4,.9,size)})
  }
  return p
@@ -37,7 +37,9 @@ export function talk(s:Float32Array,c:Course){
  if(!s[30]&&s[28]<1){
   const a=c.g[0].p,b=c.g[1].p,line=s[25]<0?Math.hypot(a[0]-s[1],a[1]-s[2])+Math.hypot(b[0]-a[0],b[1]-a[1]):Math.hypot(b[0]-s[1],b[1]-s[2])
   // They fall quiet over about two seconds, one side of the ring after the other.
-  return .1+.9*smooth(1.7,4.1,line/Math.max(5,s[4]))
+  // In a hall of forty by eighty metres he comes through the gate and has only three seconds left to that fence.
+  const whole=Math.hypot(a[0]-c.spawn[0],a[1]-c.spawn[1])+Math.hypot(b[0]-a[0],b[1]-a[1])
+  return .1+.9*smooth(1.7,Math.max(2.4,Math.min(4.1,whole/5)),line/Math.max(5,s[4]))
  }
  let down=0,fresh=0
  for(let i=0;i<c.g.length;i++){

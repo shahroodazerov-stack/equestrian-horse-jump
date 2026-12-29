@@ -104,30 +104,33 @@ export function says(m:Mood,s:Float32Array,o:{c:Course,version:number,steps:Step
  if(doubt){over(own,-.92,doubt);over(1-own,.95,doubt)}
  // A half halt is no pain: a good rider has less than .8 in his hand for 97 hundredths of a round.
  const pain=smooth((Math.max(steady(s,St.ReinL),steady(s,St.ReinR))-.84)/.11);for(const i of [0,1])over(i,-.80,pain)
- // Himself first.
- const holds=Math.max(clip(1.4*Math.max(...felt.map(Math.abs))),smooth((steady(s,St.Against)-.12)/.45),smooth(cross/.5))
+ // Himself first. An ear goes back in a tenth of a second and never farther than flat: who was very cross had it there in a twentieth.
+ const holds=Math.max(clip(1.4*Math.max(...felt.map(Math.abs))),smooth((steady(s,St.Against)-.12)/.45),smooth(cross/.78))
  // Behind a fence he has first to put them where the landing leaves them (ears-fence.ts).
  const have=w*(1-holds)*smooth((land-.10)/.25)
- for(const i of [0,1])m.ears[i]+=have*(to[i]-m.ears[i])
+ for(const i of [0,1]){const has=have?Math.max(-1,m.ears[i]):m.ears[i];m.ears[i]=has+have*(to[i]-has)}
  return {fence:fence*have,leg:leg*have,pain:pain*have,doubt:doubt*have}
 }
 // A clean jump over one of the big ones of this course, or the last. side is the nearer long side, above nought to the right.
 const size=new WeakMap<Course,number>()
 const tall=(c:Course)=>{let h=size.get(c);if(h===undefined){const all=c.g.filter(g=>g.k).map(g=>g.h).sort((a,b)=>b-a);size.set(c,h=(all[Math.floor(all.length*.4)]??9))}return h}
+// left goes to nought where something comes in between: he shook his head for joy, was startled, and his nose was 26 cm away in one tick.
+// Which fence it was stays: the one who looks round at her rider does it later behind a big one, and changed her mind half way.
 export function hard(events:Rode['events'],tick:number,c:Course){
+ let left=1
  for(let i=events.length-1;i>=0;i--){
   const e=events[i];if(e.tick>tick)continue
-  if(e.type===H.Refusal||e.type===H.Unseated||e.type===H.Stumble)return
+  if(e.type===H.Refusal||e.type===H.Unseated||e.type===H.Stumble){left*=1-smooth((tick-e.tick)/24);continue}
   if(e.type!==H.Landing)continue
   const g=c.g[e.index??-1];if(!g||g.h<tall(c)-1e-6)return
   for(let k=i-1;k>=0&&events[k].type!==H.TakeOff;k--)if(events[k].type===H.Rail||events[k].type===H.Rattle)return
   for(let k=i+1;k<events.length&&events[k].tick<e.tick+90;k++)if(events[k].type===H.Rail)return
-  return {since:(tick-e.tick)/120,index:e.index!,g,tick:e.tick}
+  return {since:(tick-e.tick)/120,index:e.index!,g,tick:e.tick,left}
  }
 }
 function clapping(events:Rode['events'],tick:number,c:Course){
  if(c.mode!==0||c.home)return
- const h=hard(events,tick,c);if(!h||h.since>2.6)return
+ const h=hard(events,tick,c);if(!h?.left||h.since>2.6)return
  const half=floorOf(c).half,x=h.g.p[0]>0?half-h.g.p[0]:-half-h.g.p[0],side=x*h.g.d[1]>0?1:-1
- return {side,how:bell(h.since-1.25,.12,.75,.28)}
+ return {side,how:h.left*bell(h.since-1.25,.12,.75,.28)}
 }

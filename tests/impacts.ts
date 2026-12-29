@@ -43,7 +43,7 @@ for(const [name,c] of [['school',schooling],['contact',schooling],['c',ring[2]],
    assert.ok(Number.isFinite(h.level)&&Math.abs(h.pan)<=1)
   }
  }
- const hits=model.hits.slice(),legs=hits.filter(h=>h.how!=='plunge'&&['grass','sand','earth','water'].includes(h.kind))
+ const hits=model.hits.slice(),legs=hits.filter(h=>h.how!=='plunge'&&h.how!=='slap'&&['grass','sand','earth','water'].includes(h.kind))
  assert.deepEqual(legs.map(h=>[h.tick,h.limb]),contacts)
  const last=new Map()
  for(const h of hits){

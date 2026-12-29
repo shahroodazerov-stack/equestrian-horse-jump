@@ -18,7 +18,6 @@ import {fieldAt,highFrom,softRadius,spotAt} from '../sun-shadow'
 import {duskHaze,palaceHaze,spotHaze} from './air'
 import {shade} from './contact'
 import {moodOfLook} from './moods'
-import {underRoof} from './nooks'
 import {honourHour} from './conditions'
 import {blueFrom,duskFrom,lampTurn,sandAt,spotFor} from './places'
 import {closed,skyKind} from './skies'
@@ -189,9 +188,6 @@ const ribs=.20,ribSoft=1.0
 // sun that the rest of the ring has. Between a photograph of the show (walls of glass, no shadow at all) and
 // one of the course walk in the morning, where sun lies on the sand.
 const clearing={x:4,z:2,outside:.55}
-// The seats look at a half of the vault and the ring at all of it, and in every film of the show the public lies two stops
-// under the sand. The share of the light from around that they have.
-const seats=.58
 // Degrees to the right of straight ahead and degrees of height, as in places.ts.
 // The second row stands across from the first and a little behind, so that there is light on
 // the quarters of a horse that one follows, whichever way he goes. At 104 it only grazed them,
@@ -290,7 +286,7 @@ export function palace(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
   if(at){sc.environment=at;info.hall=at}else{sc.environment=own.world;delete info.hall}
   info.ambient=at?.11*(r.hall?.sand??1):own.ambient;info.exposure=own.exposure;info.white=white(l);info.mood=l===first?own.mood:moodOfLook(l)
   sc.fog=r.air?new T.FogExp2(0x07080a,r.air):own.fog
-  underRoof(r.air?0:undefined,r.air?1:seats);info.throws=r.throws??1;info.gleam=r.gleam??1;shade.overLamps.value=r.over??0;lap=undefined
+  info.throws=r.throws??1;info.gleam=r.gleam??1;shade.overLamps.value=r.over??0;lap=undefined
   if(far){far.shadow.bias=own.bias;far.shadow.normalBias=own.offset}
   if(floor&&own.sand)l===first?floor.color.copy(own.sand):floor.color.setRGB(...sandAt(c))
   const takes=r.lampsShade??1

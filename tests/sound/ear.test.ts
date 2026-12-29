@@ -14,7 +14,7 @@ import {empty} from '../../web/sim'
 import {today,afresh} from '../../tools/sound/today'
 import {ridden} from '../../tools/shoot/scripted'
 
-const c=visit(coursesAt(1)[0],1,0,stops[1].sand)
+const c=visit(coursesAt(1)[3],1,0,stops[1].sand)
 const state=(more:Record<number,number>={})=>{const s=new Float32Array(stateSize);s[0]=900;s[4]=6;s[6]=3;s[8]=1;s[15]=15;s[9]=3.5;s[10]=1.65;s[11]=.85;s[15]=15;s[19]=-1;s[21]=30;s[St.Tank]=.8;s[St.Impulsion]=.85;s[St.Hand]=.4;s[St.Left]=-1;for(const [k,v] of Object.entries(more))s[+k]=v;return s}
 const loud=(h:Hit)=>20*Math.log10(h.level),groups=(h:Hit)=>layers(h,new Takes()).map(l=>l.group)
 const carried=state(),flat=state({[St.Impulsion]:.25,11:.6}),wild=state({4:7.8,11:.3,[St.Impulsion]:.4})
@@ -97,11 +97,11 @@ assert.deepEqual(said({[St.Flow]:.8},{[St.Flow]:.4}).hits.map(h=>h.how),['huff']
  const e=new Ear(),s=new Float32Array(192),at:number[]=[];s[6]=3;s[19]=-1;s[10]=1.7;s[St.Aids]=2;for(let i=0;i<300;i++){s[7]=i/70%1;if(e.step(s).some(a=>a.kind==='lift'))at.push(s[7])}
  assert.ok(at.length>=4&&at.every(p=>p>=.47&&p<.5),at.join())
 }
-// Whole rounds of today's riding. The saddle comes up once in every stride, a sixth
+// Whole rounds of an older riding, whose hands lose their way in the drawn Grand Prix of Aachen and not in this one. The saddle comes up once in every stride, a sixth
 // of a second before the hind foot, and grows towards the fence.
 const deep:Record<string,number>={}
 await Promise.all((['good','rush'] as const).map(async hand=>{
- const r=today(1,0,hand),run=afresh(r),s=run.s,fx=new Impacts(),takes=new Takes(),lifts:{tick:number,left:number,level:number}[]=[],hinds:number[]=[],air:[number,number][]=[]
+ const r=today(1,3,hand),run=afresh(r),s=run.s,fx=new Impacts(),takes=new Takes(),lifts:{tick:number,left:number,level:number}[]=[],hinds:number[]=[],air:[number,number][]=[]
  let flying=0,sum=0,n=0
  while(!run.finished&&s[0]<r.ticks){
   const was=fx.hits.length

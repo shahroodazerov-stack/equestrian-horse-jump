@@ -80,7 +80,7 @@ for(const low of [true,false]){ // A canter along the ring, a landing in it, and
   const wings=[[-2.1,0],[2.1,0],[-2.1,1.2],[2.1,1.2]].map(([x,z],k)=>{const q=new T.Mesh(wood,paint);q.position.set(x,.8,-z);q.rotation.y=.3*k;local.add(q);return q})
   const strip=new T.Mesh(new T.PlaneGeometry(3,1.4,60,70).translate(17,.7,-31),paint);strip.userData.wings=true;border.add(strip)
   local.userData.spans=[{which:0,from:100,count:1500},{which:3,from:2000,count:1700}]
-  return {go:[rocking(local,0,3.6,1.2,1.6),rockWings(local,0,1.2)!],all:[...wings,strip]}
+  return {go:[rocking(local,0,3.6,1.2,1.6),rockWings(local,0,3.6,1.2)!],all:[...wings,strip]}
  })
  const corners=(q:T.Mesh)=>q.geometry.getAttribute('position').array as Float32Array,built=a.all.map(q=>corners(q).slice());let far=0,moved=0
  for(let tick=0;tick<300;tick++){

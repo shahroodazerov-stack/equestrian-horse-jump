@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8"><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module">
+// Takes pictures of scanned plants for the leaf sheet: straight on, without perspective, cut out, as light as the plant itself is
+// (its colour) and as dark as it is between the petals (light from the whole sky, one lamp after the other). See shoot.mjs.
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+const r=new T.WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;document.body.append(r.domElement)
+const held=new Map(),V=(a)=>new T.Vector3(...a)
+// Every face with its colour, so that petals can be told from leaves.
+async function open(name){
+ if(held.has(name))return held.get(name);held.clear()
+ const g=await new GLTFLoader().loadAsync('/m/'+name),parts=[];g.scene.updateMatrixWorld(true)
+ g.scene.traverse(o=>{if(!o.isMesh)return;const q=o.geometry,n=(q.index?.count??q.attributes.position.count)/3;if(n<60)return
+  const geo=new T.BufferGeometry(),P=q.attributes.position.clone().applyMatrix4(o.matrixWorld);geo.setAttribute('position',P);if(q.attributes.uv)geo.setAttribute('uv',q.attributes.uv);if(q.attributes.normal)geo.setAttribute('normal',q.attributes.normal.clone().applyNormalMatrix(new T.Matrix3().getNormalMatrix(o.matrixWorld)));else{geo.setIndex(q.index);geo.computeVertexNormals()}
+  const I=q.index?q.index.array:Uint32Array.from({length:3*n},(_,i)=>i),map=o.material.map,C=new Uint8Array(3*n).fill(255)
+  if(map){const S=1024,c=new OffscreenCanvas(S,S),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(map.image,0,0,S,S);const d=x.getImageData(0,0,S,S).data,U=q.attributes.uv,F=map.flipY,X=map.channel?q.attributes.uv1:U,w=v=>((v%1)+1)%1
+   for(let t=0;t<n;t++){let u=0,v=0;for(let j=0;j<3;j++){u+=X.getX(I[3*t+j])/3;v+=X.getY(I[3*t+j])/3}const k=4*(Math.min(S-1,(F?1-w(v):w(v))*S|0)*S+Math.min(S-1,w(u)*S|0));C[3*t]=d[k];C[3*t+1]=d[k+1];C[3*t+2]=d[k+2]}}
+  parts.push({geo,I,C,n,map,cut:o.material.alphaTest||(o.material.transparent?.5:0),name:o.material.name,P})})
+ held.set(name,parts);return parts
+}
+const hsv=(a,b,c)=>{const hi=Math.max(a,b,c),lo=Math.min(a,b,c),d=hi-lo,h=!d?0:hi===a?((b-c)/d+6)%6:hi===b?(c-a)/d+2:(a-b)/d+4;return [h*60,hi?d/hi:0,hi/255]}
+// `q.keep` is a rule over h, s, v; `q.ball` a list of balls [x,y,z,radius] in which the middle of a face must lie.
+function pick(parts,q){
+ const rule=q.keep?new Function('h','s','v','m','return '+q.keep):()=>true,out=new T.Group(),box=new T.Box3(),p=new T.Vector3()
+ for(const a of parts){
+  const I=[],A=a.P.array;for(let t=0;t<a.n;t++){const i=a.I[3*t],j=a.I[3*t+1],k=a.I[3*t+2];p.set((A[3*i]+A[3*j]+A[3*k])/3,(A[3*i+1]+A[3*j+1]+A[3*k+1])/3,(A[3*i+2]+A[3*j+2]+A[3*k+2])/3)
+   if(q.ball&&!q.ball.some(b=>(p.x-b[0])**2+(p.y-b[1])**2+(p.z-b[2])**2<b[3]*b[3]))continue
+   if(!rule(...hsv(a.C[3*t],a.C[3*t+1],a.C[3*t+2]),a.name))continue;I.push(i,j,k);box.expandByPoint(p)}
+  if(!I.length)continue;const g=a.geo.clone();g.setIndex(new T.BufferAttribute(new Uint32Array(I),1));const m=new T.Mesh(g);m.castShadow=m.receiveShadow=true;m.userData=a;out.add(m)
+ }
+ return {out,box}
+}
+const read=(S)=>{const gl=r.getContext(),b=new Uint8Array(4*S*S);gl.readPixels(0,0,S,S,gl.RGBA,gl.UNSIGNED_BYTE,b);return b}
+// q: {from,keep,ball,look:[x,y,z] towards the lens,up,at:[x,y,z],wide (metres of the model),S,lamps,front (only this deep, from the front)}
+window.shoot=async q=>{
+ const {out,box}=pick(await open(q.from),q),mid=q.at?V(q.at):box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3()),wide=q.wide??Math.max(size.x,size.y,size.z)*1.04,S=q.S*2,look=V(q.look).normalize(),far=size.length()
+ const sc=new T.Scene();sc.add(out);const cam=new T.OrthographicCamera(-wide/2,wide/2,wide/2,-wide/2,0,far*4);cam.up.copy(q.up?V(q.up):Math.abs(look.y)>.9?new T.Vector3(0,0,-1):new T.Vector3(0,1,0));cam.position.copy(mid).addScaledVector(look,far*2);cam.lookAt(mid);cam.updateMatrixWorld()
+ if(q.front){cam.near=0;let top=-1e9;const p=new T.Vector3();for(const m of out.children){const A=m.userData.P.array,I=m.geometry.index.array;for(let i=0;i<I.length;i+=30){p.set(A[3*I[i]],A[3*I[i]+1],A[3*I[i]+2]).sub(mid);top=Math.max(top,p.dot(look))}}cam.near=0;cam.far=far*2-top+q.front;cam.updateProjectionMatrix()}
+ r.setSize(S,S,false);r.setClearColor(0,0);r.toneMapping=T.NoToneMapping
+ const wear=f=>{for(const m of out.children)m.material=f(m.userData)}
+ wear(a=>new T.MeshBasicMaterial({map:a.map,side:T.DoubleSide,alphaTest:a.cut}));r.shadowMap.enabled=false;r.render(sc,cam);const col=read(S)
+ wear(a=>new T.MeshNormalMaterial({side:T.DoubleSide}));r.render(sc,cam);const nor=q.normal?read(S):null
+ let lit=null;const n=q.lamps??0
+ if(n){
+  lit=new Float32Array(S*S);r.shadowMap.enabled=true;wear(a=>new T.MeshLambertMaterial({color:0xffffff,side:T.DoubleSide,alphaTest:a.cut,map:null}))
+  const sun=new T.DirectionalLight(0xffffff,Math.PI);sc.add(sun,sun.target);sun.target.position.copy(mid);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const e=wide*.75;Object.assign(sun.shadow.camera,{left:-e,right:e,top:e,bottom:-e,near:.01*far,far:far*4});sun.shadow.bias=-.0008;sun.shadow.normalBias=wide*.004;r.outputColorSpace=T.LinearSRGBColorSpace
+  const X=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion),Y=new T.Vector3(0,1,0).applyQuaternion(cam.quaternion);let all=0
+  for(let i=0;i<n;i++){const c=1-(i+.5)/n*.96,s=Math.sqrt(1-c*c),a=i*2.39996;sun.position.copy(mid).addScaledVector(look,c*far*2).addScaledVector(X,s*Math.cos(a)*far*2).addScaledVector(Y,s*Math.sin(a)*far*2);r.render(sc,cam);const b=read(S);for(let k=0;k<S*S;k++)lit[k]+=b[4*k]/255;all++}
+  for(let k=0;k<S*S;k++)lit[k]=Math.min(1,lit[k]/all*1.9);r.outputColorSpace=T.SRGBColorSpace;sun.shadow.map?.dispose()
+ }
+ // Four dots become one; what is empty has no colour to give.
+ const N=q.S,o=new Uint8ClampedArray(4*N*N),oN=nor&&new Uint8ClampedArray(4*N*N)
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){let a=0,R=0,G=0,B=0,l=0,nx=0,ny=0,nz=0;for(const [i,j] of [[0,0],[1,0],[0,1],[1,1]]){const k=(S-1-(2*y+j))*S+2*x+i,w=col[4*k+3]/255;a+=w;const L=lit?lit[k]:1;R+=w*col[4*k];G+=w*col[4*k+1];B+=w*col[4*k+2];l+=w*L;if(nor){nx+=w*nor[4*k];ny+=w*nor[4*k+1];nz+=w*nor[4*k+2]}}
+  const k=4*(y*N+x);if(a){const f=lit?(q.shade??.6)*(l/a-1)+1:1;o[k]=R/a*f;o[k+1]=G/a*f;o[k+2]=B/a*f;if(oN){oN[k]=nx/a;oN[k+1]=ny/a;oN[k+2]=nz/a;oN[k+3]=a*63.75}}o[k+3]=a*63.75}
+ for(const m of out.children)m.geometry.dispose()
+ const png=d=>{const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d').putImageData(new ImageData(d,N,N),0,0);return c.toDataURL('image/png').split(',')[1]}
+ return {col:png(o),nor:oN&&png(oN),box:[box.min.toArray(),box.max.toArray()]}
+}
+document.title='ready'
+</script>

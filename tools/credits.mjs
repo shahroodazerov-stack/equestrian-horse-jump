@@ -41,7 +41,12 @@ const skies={0:['pizzo_pernice','Andreas Mischok and Jarod Guest'],1:['kloofenda
  30:['overcast_soil','Sergej Majboroda and Jarod Guest'],31:['mud_road','Sergey Rudavin and Jarod Guest'],32:['industrial_sunset','Sergej Majboroda and Jarod Guest'],
  33:['syferfontein_0d_clear','Greg Zaal and Jarod Guest'],34:['kloofendal_28d_misty','Greg Zaal and Jenelle van Heerden'],
  35:['rocky_ridge','Greg Zaal and Jarod Guest'],36:['snow_field_2','Sergej Majboroda and Jarod Guest'],37:['qwantani_dawn','Greg Zaal and Jarod Guest'],
- 38:['industrial_sunset_02','Sergej Majboroda and Jarod Guest'],39:['table_mountain_2','Greg Zaal and Jarod Guest'],40:['kloofendal_misty_morning','Greg Zaal'],41:['kloppenheim_06','Greg Zaal and Jarod Guest'],42:['wasteland_clouds','Sergej Majboroda and Jarod Guest'],43:['rustig_koppie','Greg Zaal and Jarod Guest']}
+ 38:['industrial_sunset_02','Sergej Majboroda and Jarod Guest'],39:['table_mountain_2','Greg Zaal and Jarod Guest'],40:['kloofendal_misty_morning','Greg Zaal'],41:['kloppenheim_06','Greg Zaal and Jarod Guest'],42:['wasteland_clouds','Sergej Majboroda and Jarod Guest'],43:['rustig_koppie','Greg Zaal and Jarod Guest'],44:['kloppenheim_05','Greg Zaal and Jarod Guest'],45:['rosendal_plains_2','Dimitrios Savva and Jarod Guest'],46:['clarens_midday','Dimitrios Savva and Jarod Guest'],
+ // Those with a third name had land under them, which was taken away, or are two skies in one.
+ 47:['pansy_shell_bank','Jenelle van Heerden and Greg Zaal','pansy_shell_bank'],49:['hay_bales','Grzegorz Wronkowski','hay_bales'],51:['horn-koppe_spring','Grzegorz Wronkowski','horn-koppe_spring'],
+ 52:['autumn_field_high_cloud','Sergej Majboroda, Greg Zaal and Jarod Guest','autumn_field'],61:['quarry_04','Sergej Majboroda and Jarod Guest'],62:['belfast_sunset','Dimitrios Savva, Greg Zaal and Jarod Guest'],
+ 63:['ingwe_beach_sunny','Dario Barresi and Jenelle van Heerden','ingwe_beach_sunny'],66:['fouriesburg_mountain_midday','Dimitrios Savva and Jarod Guest','fouriesburg_mountain_midday'],67:['quarry_02','Sergej Majboroda','quarry_02'],
+ 69:['golden_gate_hills','Dimitrios Savva and Jarod Guest','golden_gate_hills'],70:['derelict_airfield_01','Alexander Scholten','derelict_airfield_01'],71:['fransmanshoek_hill','Jenelle van Heerden','fransmanshoek_hill'],72:['rosendal_plains_1','Dimitrios Savva and Jarod Guest','rosendal_plains_1']}
 const footing={
  sand:['ambientCG',acg('Ground054'),'Colour levelled and tiled'],
  'sand-groomed':[ours,'tools/assets/footing.py','Harrow lines, generated'],
@@ -56,7 +61,7 @@ const country={bark:['Dimitrios Savva',haven('pine_bark')],stone:['Amal Kumar',h
  timber:['Rob Tuytel',haven('rough_wood')],ends:['ambientCG',acg('TreeEnd002','TreeEnd003','TreeEnd004','TreeEnd005')],birch:['Charlotte Baglioni',haven('sakura_bark')]}
 const plants='Rob Tuytel, Rico Cilliers, Kless Gyzen, James Ray Cock and Jenelle van Heerden'
 const grown=['island_tree_01','island_tree_02','jacaranda_tree'],exotic=['pine_sapling_small','island_tree_01','island_tree_02','fern_02','pachira_aquatica_01']
-const trees={blossom:grown,beech:grown,giant:exotic,thicket:exotic,treefern:exotic,bamboo:['island_tree_01'],banana:['pine_sapling_small'],birch:['island_tree_01','island_tree_02'],gum:['jacaranda_tree','island_tree_01','island_tree_02'],palm:['palm_bark'],bush:['searsia_burchellii','searsia_lucida','didelta_spinosa'],cypress:['fir_sapling','pine_sapling_small'],fir:['fir_tree_01'],
+const trees={grove:['pine_sapling_small'],macro:['fir_sapling','pine_sapling_small'],norfolk:['fir_sapling','pine_sapling_small'],blossom:grown,beech:grown,giant:exotic,thicket:exotic,treefern:exotic,bamboo:['island_tree_01'],banana:['pine_sapling_small'],birch:['island_tree_01','island_tree_02'],gum:['jacaranda_tree','island_tree_01','island_tree_02'],palm:['palm_bark'],bush:['searsia_burchellii','searsia_lucida','didelta_spinosa'],cypress:['fir_sapling','pine_sapling_small'],fir:['fir_tree_01'],
  leaf:['jacaranda_tree','island_tree_01','island_tree_02'],olive:['island_tree_01','island_tree_02'],pine:['pine_tree_01'],small:['tree_small_02'],stone:['pine_sapling_small']}
 // Trees grown by tools/assets/plants/grow.py: leaves from ambientCG, bark from Poly Haven.
 const leafsets={oak:['LeafSet016','LeafSet012'],maple:['LeafSet010','LeafSet021','LeafSet027','LeafSet028']},barks={tree_bark_03:'Rob Tuytel',japanese_camphor_bark:'Charlotte Baglioni'}
@@ -64,8 +69,8 @@ export function credit(id){
  for(const own of more){const c=own(id);if(c)return c}
  const [folder,file='']=id.split('/'),name=file.replace(/\.\w+$/,'')
  if(folder==='sky'){
-  const [plate,author]=skies[name]??[]
-  return plate&&{author,source:haven(plate+'_puresky'),rights:cc0,modification:'Upper hemisphere of a pure sky panorama, solar disc removed, encoded by tools/assets/skies.py'}
+  const fine=id.startsWith('sky/fine/')&&id.slice(9).replace(/\.\w+$/,''),[plate,author,whole]=(fine?Object.values(skies).find(v=>v[0]===fine):skies[name])??[]
+  return plate&&{author,source:haven(whole??plate+'_puresky'),rights:cc0,modification:whole?'Land under the sky taken away and the air carried down to the horizon, solar disc removed; tools/assets/places/open_skies.py, open_sky.py or high_cloud.py':'Upper hemisphere of a pure sky panorama, solar disc removed, encoded by tools/assets/skies.py'}
  }
  if(folder==='footing'){
   const [author,source,modification]=footing[name.replace(/-n$/,'')]??[]
@@ -84,6 +89,7 @@ export function credit(id){
  }
  if(folder==='trees'&&file==='near'){
   const own=(id.split('/')[2]??'').replace(/\.\w+$/,'').replace(/-n$/,'')
+  if(own.startsWith('roman'))return {author:ours+' (trees and needles), Dimitrios Savva (bark)',source:'tools/assets/plants/grow.py '+haven('pine_bark'),rights:'Original work, bark '+cc0,modification:'Umbrella pines of the Villa Borghese, grown and drawn by tools/assets/plants/grow.py'}
   if(own==='near')return {author:ours,source:'tools/assets/plants/near.py',rights:'Original work',modification:'Index of the built trees'}
   if(barks[own.slice(5)])return {author:barks[own.slice(5)],source:haven(own.slice(5)),rights:cc0,modification:'Halved in size by tools/assets/plants/grow.py'}
   if(leafsets[own.replace(/\d.*$|-.*$/,'')])return {author:'ambientCG (leaves), Showjumper (trees)',source:acg(...leafsets[own.replace(/\d.*$|-.*$/,'')]),rights:cc0,modification:'Scanned leaves set on grown twigs and drawn as sprays by tools/assets/plants/grow.py'}
@@ -92,6 +98,7 @@ export function credit(id){
  }
  if(folder==='trees'){
   if(name==='trees'||name==='wild')return {author:ours,source:'tools/assets/plants/trees.py',rights:'Original work',modification:'Index of the tree pictures'}
+  if(name.startsWith('roman'))return {author:ours+' (trees and needles), Dimitrios Savva (bark)',source:'tools/assets/plants/grow.py '+haven('pine_bark'),rights:'Original work, bark '+cc0,modification:'Grown and drawn from eight sides with measured light by tools/assets/plants/grow.py'}
   const leaves=leafsets[name.replace(/\d.*$/,'')];if(leaves)return {author:'ambientCG (leaves), Rob Tuytel and Charlotte Baglioni (bark), Showjumper (trees)',source:acg(...leaves)+' '+haven(...Object.keys(barks)),rights:cc0,modification:'Grown and drawn from nine sides with measured light by tools/assets/plants/grow.py'}
   const scans=trees[name.replace(/\d.*$/,'')]
   return scans&&{author:'Rob Tuytel, Rico Cilliers, James Ray Cock and Jenelle van Heerden',source:haven(...scans),rights:cc0,modification:'Assembled and drawn from seven sides with measured light by tools/assets/plants/trees.py'}

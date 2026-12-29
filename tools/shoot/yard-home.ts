@@ -1,4 +1,5 @@
 // The part of yard-home.mjs that runs in the page.
+import {loadEngine} from '../../web/engine/engine'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {renderer} from '../../web/render'
@@ -21,7 +22,7 @@ import {habitArg} from './yard-habit-arg'
 import {coming,type Coming} from '../../web/yard/homecoming/coming'
 export async function open(W:number,H:number,low:boolean){
  Object.assign(window,{onBack});const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject()
- const loader=new GLTFLoader(),[body,lite]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings(),loadOwnHands()])
+ const loader=new GLTFLoader(),[body,lite]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings(),loadOwnHands(),loadEngine()])
  const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),still=new Run(wasm,schooling,0,1).s,models={full:body.scene,light:lite.scene}
  const set:Stage=await stage(r,models,still,{low,rich:!low,software:false});let scene:Coming|undefined,key='';const said:unknown[]=[]
  // show= draws one thing alone on his skin, to find out what darkens a place: dye (its colour, three times), horn, light (what falls on it, with its colour taken out), up (which way it looks), all (as it is).

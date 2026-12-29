@@ -1,0 +1,7 @@
+[
+ {"name":"fame","uid":"556f5c7010844d8ea7b5bc16feb59d08","front":[0,0,-1],"above":1.85,"near":5200,"far":900},
+ {"name":"marly","uid":"864497a206024c8e832b5127e9e23f2f","front":[0,0,1],"above":0.75,"near":4200,"far":700},
+ {"name":"arms","uid":"dd80da40689a45158fa7bf2ad0962850","front":[0,0,1],"near":4200,"far":800},
+ {"name":"boar","uid":"e0440050957b41738dccb58c80dd898e","front":[1,0,0],"above":0.7,"near":4200,"far":700},
+ {"name":"nymph","uid":"0c5f1e26baea47a3bedf7fee4de231da","front":[1,0,0],"above":0.75,"near":4000,"far":700}
+]

@@ -3,6 +3,7 @@
 // again: a few steps back, a tight turn away in front of it, a stretch back and
 // half a circle on to the line.
 import type {P} from '../../content/courses'
+import {inside,type Floor} from '../../content/small'
 type Fence={readonly p:P,readonly d:P,readonly num?:number,readonly k?:number,readonly w?:number}
 export const roomToTurn=3.2 // metres from the rail
 // Across the country, `field` is every fence there is: a galloping horse needs a wider bend and a
@@ -12,8 +13,10 @@ export const roomToTurn=3.2 // metres from the rail
 // `bend`: the radius that he can turn in at his pace, in the ring. `free`: he goes to where he turns
 // in without a turn before it, because he has just made one.
 // `ring`: every fence of the ring, for a horse that stands in front of his own after a stop.
-export function roundAgain(from:P,to:Fence,field?:readonly Fence[],moving=false,yaw?:number,sand?:readonly Fence[],bend=8,free=false,ring?:readonly Fence[]):P[]{
+// `hall`: the boards of a ring that is as small as the real one. There the usual way ends in the seats.
+export function roundAgain(from:P,to:Fence,field?:readonly Fence[],moving=false,yaw?:number,sand?:readonly Fence[],bend=8,free=false,ring?:readonly Fence[],hall?:Floor):P[]{
  let bill=Infinity
+ if(hall)return within(from,to,ring??field??[],moving,yaw,sand,bend,free,hall)
  if(!field){
   // In the ring the usual way led over another fence from more than a third of the places, and he stopped there
   // once more. Then he goes the other way round, wider or closer, or turns in sooner or later.
@@ -41,6 +44,30 @@ export function roundAgain(from:P,to:Fence,field?:readonly Fence[],moving=false,
   if(cost<least-.01){best=path;least=cost}
  }
  return best!
+}
+// The same between boards that are close and among fences that stand everywhere: he tries every way round and
+// takes the one with the fewest things in it.
+function within(from:P,to:Fence,ring:readonly Fence[],moving:boolean,yaw:number|undefined,sand:readonly Fence[]|undefined,bend:number,free:boolean,hall:Floor):P[]{
+ const near=ring.filter(o=>o.p[0]!==to.p[0]||o.p[1]!==to.p[1]);let best:P[]|undefined,least=Infinity
+ for(const r of moving?[bend,6.5,5.2]:[bend])for(const straight of [0,14,11,17,9,20,7.5])for(const broad of moving&&!free?[11]:[11,9.5,8,12.5,14,16,18,6.5,20,22])for(const side of [1,-1] as const){
+  const path=way(from,to,undefined,moving,yaw,sand,r,free,side,broad,1,straight,hall),cost=10*crosses(path,to,near)+squeezed(path)+stands(path,hall)+.3*Math.max(0,8-broad)+.6*Math.max(0,7-r)+(straight?.2*Math.abs(14-straight):0)+(side<0?.5:0)+.01*path.length
+  if(cost<least-.01){best=path;least=cost}
+  if(least<3)return best!
+ }
+ // What is still in it he rides round.
+ if(crosses(best!,to,near)>.7){const past=skirt(best!,to,ring).map(p=>kept(hall,p));if(crosses(past,to,near)<crosses(best!,to,near))best=past}
+ return best!
+}
+// Metres through what stands in the ring all day.
+const stands=(path:readonly P[],hall:Floor)=>{let n=0;for(const [x,z,r] of hall.stands??[])for(let i=1;i<path.length;i++)if(Math.hypot(path[i]![0]-x,path[i]![1]+z)<r+1)n+=2*Math.hypot(path[i]![0]-path[i-1]![0],path[i]![1]-path[i-1]![1]);return n}
+// Two metres inside the boards, straight back from where the point lies.
+const kept=(f:Floor,[x,y]:P):P=>{
+ for(let k=0;k<6;k++){
+  const d=inside(f,x,-y);if(d>=1.95)break
+  const e=.4,gx=inside(f,x+e,-y)-inside(f,x-e,-y),gy=inside(f,x,-y-e)-inside(f,x,-y+e),g=Math.hypot(gx,gy)||1
+  x+=gx/g*(2-d);y+=gy/g*(2-d)
+ }
+ return [x,y]
 }
 // How much stands in his way: metres across a fence that is not the one he goes to, ten times, and
 // metres on which he comes near one from the front.
@@ -96,7 +123,7 @@ const crosses=(path:readonly P[],to:Fence,fences:readonly Fence[])=>{
 }
 // Where the boards take the bend out of a way it has points close together or a corner in it.
 const squeezed=(path:readonly P[])=>{let n=0;for(let i=2;i<path.length;i++){const [a,b]=path[i-2]!,[c,e]=path[i-1]!,[u,v]=path[i]!,p=Math.hypot(c-a,e-b),q=Math.hypot(u-c,v-e);if(p>.05&&q>.05){const turn=Math.acos(Math.max(-1,Math.min(1,((c-a)*(u-c)+(e-b)*(v-e))/p/q)))/((p+q)/2);if(i>12&&turn>.22)n+=.4}}return n}
-function way([x,y]:P,{p,d:[dx,dy],num}:Fence,field:readonly Fence[]|undefined,moving:boolean,yaw:number|undefined,sand:readonly Fence[]|undefined,bend:number,free:boolean,turn:1|-1,broad:number,on=1,straight=0):P[]{
+function way([x,y]:P,{p,d:[dx,dy],num}:Fence,field:readonly Fence[]|undefined,moving:boolean,yaw:number|undefined,sand:readonly Fence[]|undefined,bend:number,free:boolean,turn:1|-1,broad:number,on=1,straight=0,hall?:Floor):P[]{
  const ring=!field,behind=(field??sand??[]).filter(o=>ring?sand&&o.k!==0:o.num!==num).map(o=>[(p[0]-o.p[0])*dx+(p[1]-o.p[1])*dy,Math.abs((o.p[0]-p[0])*dy-(o.p[1]-p[1])*dx)]).filter(([far,side])=>far>0&&side<(ring?4:22)).map(([far])=>ring?far:far-13)
  // In the ring there is seldom room for a turn between two fences of one line. Then he starts
  // behind the other one, goes past it at `gap` metres and takes this one a little from the side.
@@ -105,7 +132,7 @@ function way([x,y]:P,{p,d:[dx,dy],num}:Fence,field:readonly Fence[]|undefined,mo
  const beside=(x-p[0])*dy-(y-p[1])*dx,side=ring?((p[0]*dy-p[1]*dx)>0?-1:1)*turn:(beside<0?-1:1)*turn,nx=dy*side,ny=-dx*side,aside=broad,r=!moving?1.9:ring?bend:broad,path:P[]=[[x,y]]
  const hold=(v:number,most:number)=>Math.min(most,Math.max(-most,v))
  // Inside the boards of the ring. In the country there is room everywhere.
- const fit=([a,b]:P):P=>ring?[hold(a,41),hold(b,56)]:[a,b]
+ const fit=([a,b]:P):P=>hall?kept(hall,[a,b]):ring?[hold(a,41),hold(b,56)]:[a,b]
  const back=(x-p[0])*dx+(y-p[1])*dy,run=Math.max(2,long+back)
  // `f` metres on towards the fence, `n` to the side. A narrow fence needs a longer straight way to it.
  const add=(f:number,n:number)=>path.push(fit([x+on*f*dx+n*nx,y+on*f*dy+n*ny]))
@@ -134,13 +161,13 @@ function way([x,y]:P,{p,d:[dx,dy],num}:Fence,field:readonly Fence[]|undefined,mo
 // turns on to the side that he looks to already, because the other way leads across the front of the
 // fence, and otherwise to where his own fence is. From there it is the way back to a fence like any
 // other, but round every fence of the ring (`sand`) that stands in it.
-export function wheelAway([x,y]:P,yaw:number,at:Fence,g:Fence,field?:readonly Fence[],sand:readonly Fence[]=[]):P[]{
+export function wheelAway([x,y]:P,yaw:number,at:Fence,g:Fence,field?:readonly Fence[],sand:readonly Fence[]=[],hall?:Floor):P[]{
  const hx=Math.sin(yaw),hy=Math.cos(yaw),slant=(hx*at.d[1]-hy*at.d[0])*(hx*at.d[0]+hy*at.d[1]<0?-1:1),there=(g.p[0]-x)*hy-(g.p[1]-y)*hx
  const side=(Math.abs(slant)>.17?slant:there)<0?-1:1,nx=hy*side,ny=-hx*side,r=1.9,path:P[]=[[x,y]]
  for(let i=1;i<=12;i++){const t=Math.PI*i/12,f=r*Math.sin(t),n=r*(1-Math.cos(t));path.push([x+f*hx+n*nx,y+f*hy+n*ny])}
  const [a,b]=path.at(-1)!;for(let i=1;i<=10;i++)path.push([a-hx*i/2,b-hy*i/2])
- const home=roundAgain(path.at(-1)!,g,field,true,yaw+Math.PI,sand,8,true).slice(1)
- return [...path,...field?home:skirt(home,g,sand)]
+ const home=roundAgain(path.at(-1)!,g,field,true,yaw+Math.PI,sand,8,true,hall?sand:undefined,hall).slice(1)
+ return [...path,...field||hall?home:skirt(home,g,sand)]
 }
 // The same way, led past the wings of the fences that it would go through. It leaves the straight
 // nine metres before such a fence and is back on it nine metres after it.

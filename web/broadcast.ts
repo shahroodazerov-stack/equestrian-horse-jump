@@ -72,11 +72,13 @@ const occlusionShader=`
   vec2 uv=(floor(at/pixel*.5)*2.+.5)*pixel;
   float raw=texture2D(depthMap,uv).x;
   vec3 p=positionAt(uv);
-  if(raw>=1.||p.z<-150.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+  if(raw>=1.||p.z<-1500.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
   vec3 n=normalize(cross(tangent(p,uv,vec2(pixel.x,0.)),tangent(p,uv,vec2(0.,pixel.y))));
   vec3 v=normalize(-p);
   float metre=.5*projection[1][1]/(pixel.y*-p.z);
-  float span=clamp(reach*metre,5.,150.),radius=span/metre;
+  // Beside the lens the shade belongs to a pot or a seat. Two hundred metres off the seats are a point wide, and what one sees of
+  // it lies under eaves, in the bays of a front and between two houses: the farther, the larger the things that shade each other.
+  float span=clamp(min(reach*(1.-.036*p.z),16.)*metre,5.,150.),radius=span/metre;
   vec2 cell=mod(floor(gl_FragCoord.xy),4.);
   float turn=fract(dot(cell,vec2(.4375,.1875))),shift=fract(dot(cell,vec2(.3125,.6875)));
   float open=0.;
@@ -115,7 +117,7 @@ const occlusionShader=`
     open+=len*.25*(c+2.*a*sin(tilt)-cos(2.*a-tilt));
    }
   }
-  float fade=1.-smoothstep(90.,150.,-p.z);
+  float fade=1.-smoothstep(700.,1500.,-p.z);
   gl_FragColor=vec4(gather/float(SLICES)*fade,mix(1.,clamp(open/float(SLICES),0.,1.),fade));
  }`
 // Sixteen texels cover the whole repeating pattern of ray angles.
@@ -199,13 +201,50 @@ const beamShader=`
 const spreadShader=`
  varying vec2 at;uniform sampler2D src;uniform vec2 pixel;
  void main(){vec4 c=vec4(0.);for(int i=0;i<4;i++)c+=texture2D(src,at+pixel*vec2(i%2==0?-1.:1.,i<2?-1.:1.));gl_FragColor=c*.25;}`
+// What the pass over the contacts leaves of the light at one point.
+const shadeShader=`
+ uniform sampler2D contacts;
+ uniform float ambient,apart;
+ vec3 shadeAt(vec2 at,float cover){
+  // Choose the half resolution samples that share this surface.
+  float z=distanceAt(at),total=0.;
+  vec4 near=vec4(0.);
+  for(int i=0;i<4;i++){
+   vec2 to=at+pixel*vec2(i%2==0?-1.:1.,i<2?-1.:1.);
+   float w=1./(abs(distanceAt(to)-z)/z+.0015);
+   near+=texture2D(contacts,to)*w;total+=w;
+  }
+  near=dot(near,near)<1e9?near/total:vec4(0.,0.,0.,1.);
+  // Shade falls on skylight. What replaces it is the light that
+  // leaves the surfaces doing the shading, relative to open sky.
+  float open=pow(clamp(near.a,0.,1.),1.3); // so coarse a pass leaves deep corners too light and open ground right
+  vec3 bounce=near.rgb*1.7/ambient;
+  // Where the sun or a lamp lights the leaf it lights the ground beside it too, and that has no colour. Without this the
+  // sand around every fern shone green at night.
+  bounce=mix(bounce,vec3(dot(bounce,vec3(.2126,.7152,.0722))),.8*smoothstep(.6,2.4,max(bounce.r,max(bounce.g,bounce.b))));bounce=min(bounce,vec3(.95));
+  vec3 light=open+(1.-open)*bounce*.48;
+  // The skin of the pair already knows its own hollows. Counted twice he turns black.
+  return mix(vec3(1.),light,apart>.5&&cover<.97?.62:.92);
+ }`
+// The shade alone, for the setting without the other passes of the lens.
+const plainShader=`
+ varying vec2 at;
+ uniform sampler2D src;
+ uniform vec2 pixel;
+ ${unproject}
+ ${shadeShader}
+ void main(){
+  vec4 c=texture2D(src,at);
+  if(texture2D(depthMap,at).x<1.)c.rgb*=shadeAt(at,c.a);
+  gl_FragColor=c;
+ }`
 const combineShader=`
  varying vec2 at;
- uniform sampler2D src,contacts,beams;
+ uniform sampler2D src,beams;
  uniform vec3 beamKey;
  uniform vec2 pixel;
- uniform float ambient,apart;
  ${unproject}
+ ${shadeShader}
  ${soundShader}
  ${airShader}
  ${mistShader}
@@ -215,22 +254,7 @@ const combineShader=`
   c.rgb=clamp(c.rgb,0.,4000.);
   float raw=texture2D(depthMap,at).x;
   if(raw<1.){
-   // Choose the half resolution samples that share this surface.
-   float z=distanceAt(at),total=0.;
-   vec4 near=vec4(0.);
-   for(int i=0;i<4;i++){
-    vec2 to=at+pixel*vec2(i%2==0?-1.:1.,i<2?-1.:1.);
-    float w=1./(abs(distanceAt(to)-z)/z+.0015);
-    near+=texture2D(contacts,to)*w;total+=w;
-   }
-   near=dot(near,near)<1e9?near/total:vec4(0.,0.,0.,1.);
-   // Shade falls on skylight. What replaces it is the light that
-   // leaves the surfaces doing the shading, relative to open sky.
-   float open=near.a;
-   vec3 bounce=min(near.rgb*1.7/ambient,vec3(1.4));
-   vec3 light=open+(1.-open)*bounce*.62;
-   // The skin of the pair already knows its own hollows. Counted twice he turns black.
-   c.rgb*=mix(vec3(1.),light,apart>.5&&c.a<.97?.5:.86);
+   c.rgb*=shadeAt(at,c.a);
    c.rgb=atmosphere(at,c.rgb);
   }
   c.rgb=mistOver(at,c.rgb,raw);
@@ -500,9 +524,34 @@ const settleShader=`
  // fine is a point of the finished picture, pixel one of the scene. On a slow machine the scene
  // has fewer, and the pictures of the last moments fill in what lies between them.
  uniform vec2 pixel,shake,fine;
- uniform mat4 before;
+ uniform mat4 before,after;
  uniform float gain,keep,zoom;
  ${unproject}
+ // Whether something near stood before this place in the last picture. No distances are kept from there, but nearly all that is close to the
+ // lens stands still: where would a thing on that old line of sight, so and so far off, be now, and is there something at that distance now?
+ // The sand behind a fence that he has just jumped kept the colours of its poles as pale and dark lanes, because sand has crumbs of every
+ // tone and none of those colours seemed wrong.
+ float covered(vec2 was,float here){
+  vec4 n=after*vec4(was*2.-1.,-1.,1.),f=after*vec4(was*2.-1.,1.,1.);vec3 from=n.xyz/n.w,way=normalize(f.xyz/f.w-from);way/=max(.1,-way.z);
+  float d=.44;
+  for(int i=0;i<8;i++,d*=1.3){
+   if(d>here*.7)break;
+   float g=d;
+   for(int j=0;j<3;j++){
+    vec3 p=from+way*(g+from.z);if(p.z>-.05)break;
+    vec2 q=(vec2(projection[0][0],projection[1][1])*p.xy/-p.z-projection[2].xy)*.5+.5;
+    if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))break;
+    // From here on nothing has moved by more than a point or two.
+    if(j==0&&length((q-at)/pixel)<2.)return 0.;
+    float z=distanceAt(q),t=abs(z+p.z);
+    // The pair does not stand still and has its own mask.
+    if(t<.02+.03*z)return step(.9,texture2D(src,q).a);
+    if(t>.28*z||z>here*.8)break;
+    g=z;
+   }
+  }
+  return 0.;
+ }
  // Compressed luminance and two colour differences.
  vec3 pack(vec3 c){c=max(c,0.)*gain;vec3 y=vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));return y/(1.+y.x);}
  vec3 unpack(vec3 y){
@@ -569,8 +618,9 @@ const settleShader=`
   vec3 centre=.5*(a+b),half_=.5*(b-a)+.0008,off=old.xyz-centre,r=abs(off/half_);
   float beyond=max(r.x,max(r.y,r.z));
   if(beyond>1.)old.xyz=centre+off/beyond;
-  // What the pair has just left was never seen before.
+  // What the pair has just left was never seen before, nor what a pole uncovers that goes by close to the lens.
   float left=pair?0.:smoothstep(.02,.3,1.-old.a);
+  if(!pair&&left<1.&&length((was-at)/pixel)>1.5){float here_=distanceAt(nearest);if(here_>.9)left=max(left,covered(was,here_));}
   old.a=clamp(old.a,alow,ahigh);
   float moved=length((was-at)/pixel);
   float share=mix(.07,.13,smoothstep(1.,14.,moved));
@@ -692,25 +742,26 @@ const warm=[1.045,1,.945]
 // the horse is. It gives way by part of what the meter asks, so shade still
 // looks like shade. Highlights count for little. A motor turns it: one pixel
 // keeps the opening, and it goes towards what the meter asks in its own time,
-// so a white fence that crosses the middle doesn't make the picture blink.
+// so a white fence that crosses the middle doesn't make the picture blink. Under open sky by day the man at the camera
+// sets it for the ground: what lies over the horizon, `level`, hardly counts, or a bright cloud made dusk of the lawn.
 export const irisTime={open:.5,close:.25} // seconds for two thirds of the way
 // Where the meter puts the middle of a picture under lamps, and how far it shuts there. Middle grey is .18. These are
 // for a hall and a floodlit ring, where half of the picture is black. By day they made every place a stop and
 // a quarter too bright, and the shade grey: the day has its own in web/light/moods.ts.
 export const aim=[.43,.85]
 const irisShader=`
- uniform sampler2D glow,past,near;uniform float exposure,fixed_;uniform vec2 pace,face,aim;uniform vec3 spots[SPOTS];
+ uniform sampler2D glow,past,near;uniform float exposure,fixed_,level;uniform vec2 pace,face;uniform vec3 aim;uniform vec3 spots[SPOTS];
  void main(){
   float ask=1.;
   if(fixed_<.5){
    float sum=0.,all=0.;
    for(int i=0;i<7;i++)for(int j=0;j<5;j++){
     vec2 q=vec2(.14+.12*float(i),.16+.15*float(j)),d=(q-vec2(.5,.42))*vec2(1.7,1.5);
-    float l=dot(textureLod(glow,q,0.).rgb,vec3(.2126,.7152,.0722))*exposure,w=exp(-2.2*dot(d,d));
+    float l=dot(textureLod(glow,q,0.).rgb,vec3(.2126,.7152,.0722))*exposure,w=exp(-2.2*dot(d,d))*mix(1.,.12,smoothstep(level,level+.10,q.y));
     sum+=w*log(clamp(l,.004,.9));all+=w;
    }
-   // aim.x is where the middle of the picture shall lie, aim.y how far the lens shuts at most, see web/light/moods.ts.
-   ask=aim.x/exp(sum/all);ask=clamp(pow(ask,ask>1.?.72:.5),aim.y,2.4);
+   // aim.x is where the middle of the picture shall lie, aim.y how far the lens shuts at most, aim.z how far it opens, see web/light/moods.ts.
+   ask=aim.x/exp(sum/all);ask=clamp(pow(ask,ask>1.?.72:.5),aim.y,aim.z);
    // Somebody's face fills the picture. It gets at least the light of face.y, see web/faces/meter.ts.
    // Not at any price: four times the light made the lawn behind a dark face white.
    if(face.x>0.){
@@ -732,9 +783,13 @@ const openShader=`
 // Stops over the middle where the knee begins, and the share that it holds back. It began at three, with
 // six tenths, and towards the sun a cloud was white paper.
 export const knee=[2.3,.69]
+// No lens and no sensor gives a picture whose darkest places are nothing. In 49 photographs of rings by day (Athens, Aachen) the darkest hundredth lies at 11
+// of 255 and the darkest twentieth at 28, and ours lay at 5 to 8 and at 14 to 24. This much light, after the iris, lies over every picture that does not
+// say its own (web/light/moods.ts).
+const haze=.005
 const gradeShader=`
  varying vec2 at;varying float iris;
- uniform float contrast,colour,fill,leaf,toe;uniform vec3 punch;uniform vec4 shade;uniform vec3 balance;
+ uniform float contrast,colour,fill,leaf,toe,stray;uniform vec3 punch;uniform vec4 shade;uniform vec3 balance;
  uniform sampler2D src,glow;
  uniform float exposure,aspect,overlay;uniform vec4 glass;
  ${filmCurve}
@@ -781,6 +836,8 @@ const gradeShader=`
   if(overlay<.5)c.rgb*=fall*fall;
   if(overlay<.5)c.rgb*=balance;
   c.rgb*=exposure*iris;
+  // What the glass scatters over all of the picture.
+  if(overlay<.5)c.rgb+=stray;
   // The camera opens the shade, most of it two and a half stops under the
   // middle. What is really black, a coat or the space under a roof, stays so.
   if(overlay<.5&&fill>0.){float e=log2(max(dot(c.rgb,vec3(.2126,.7152,.0722)),1e-6)/.18)+2.6;c.rgb*=exp2(fill*exp(-e*e*(e<0.?.34:.17)));}
@@ -888,27 +945,29 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  }
  const own=(t:T.WebGLRenderTarget)=>{targets.push(t);return t}
  const lens={focus:{value:5},strength:{value:0},widest:{value:16}}
- const contact=rich?make(occlusionShader,{reach:{value:.95},apart:{value:0}},{SLICES:passes.arcs,STEPS:passes.steps}):undefined
- const calm=rich?make(smoothShader,{}):undefined
+ const shades=rich||steady&&passes.arcs>0
+ const contact=shades?make(occlusionShader,{reach:{value:.95},apart:{value:0}},{SLICES:passes.arcs,STEPS:passes.steps}):undefined
+ const calm=shades?make(smoothShader,{}):undefined
  const beam=rich?make(beamShader,{spot:{value:new T.Vector2()},aspect:{value:1}},{STEPS:passes.beams}):undefined,spread=rich?make(spreadShader,{}):undefined
  const shafts=[rich?own(surface()):undefined,rich?own(surface()):undefined],ahead=new T.Vector3(),toward=new T.Vector3()
  const air={airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},
   airSource:{value:new T.Vector3()},airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()}}
  const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},apart:{value:0},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value}}):undefined
+ const plain=shades&&!rich?make(plainShader,{contacts:{value:null},ambient:{value:.35},apart:{value:1}}):undefined
  const halve=rich?make(halveShader,{...lens}):undefined
  const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
  const shutter=make(shutterShader,{travel:{value:travel},swung:{value:swung},longest:{value:26}})
- const settle=steady?make(settleShader,{fine:{value:new T.Vector2()},zoom:{value:1},past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
+ const settle=steady?make(settleShader,{fine:{value:new T.Vector2()},zoom:{value:1},past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},after:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector3(0,0,1)},fill:{value:0},leaf:{value:0},toe:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55',KNEE:`vec2(${knee.join()})`})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector3(0,0,1)},fill:{value:0},leaf:{value:0},toe:{value:0},stray:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55',KNEE:`vec2(${knee.join()})`})
  grade.vertexShader=openShader
  // Bytes are too coarse to creep towards a goal. There the iris answers at once.
- const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)},near:{value:null},face:{value:new T.Vector2()},aim:{value:new T.Vector2(...aim)},spots:{value:nobody().spots}},{ROOF:String(roof),WHOLE:float?'1.':'2.55',SPOTS:String(places)}),seen_=nobody()
+ const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},level:{value:2},pace:{value:new T.Vector2(1,1)},near:{value:null},face:{value:new T.Vector2()},aim:{value:new T.Vector3(...aim,2.4)},spots:{value:nobody().spots}},{ROOF:String(roof),WHOLE:float?'1.':'2.55',SPOTS:String(places)}),seen_=nobody()
  const opening=[0,1].map(()=>own(surface(T.NearestFilter,gl.getExtension('EXT_color_buffer_float')?T.FloatType:type))),cut={lens:undefined as T.Camera|undefined,fov:0,eye:new T.Matrix4()}
  let turned=0
  const finish=make(finishShader,{overlay:{value:0},single:{value:1}},{SHARP:rich?'.15':'.09'})
- const half=[rich?own(surface()):undefined,rich?own(surface()):undefined]
+ const half=[shades?own(surface()):undefined,shades?own(surface()):undefined]
  const full=[own(surface()),own(surface())],early=[own(surface()),own(surface())]
  const gathered=settle?[own(surface()),own(surface())]:[]
  const last={frames:0,clip:new T.Matrix4()},still=new T.Matrix4(),seen=new T.Matrix4()
@@ -986,13 +1045,19 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    }
    let image=stage,spare=0
    const next=()=>(part<1&&image!==gathered[0]&&image!==gathered[1]&&!full.includes(image)?early:full)[spare++%2]
-   if(contact&&calm&&combine&&!shot.overlay){
+   if(contact&&calm&&!shot.overlay){
     contact.uniforms.src.value=stage.texture;texel(contact,stage)
     contact.uniforms.reach.value=world.userData.occlusionReach??.95
-    contact.uniforms.apart.value=Number(!!world.userData.contact)
+    contact.uniforms.apart.value=Number(!!world.userData.contact||!!plain)
     run(contact,half[0]!)
     calm.uniforms.src.value=half[0]!.texture;texel(calm,half[0]!)
     run(calm,half[1]!)
+    if(plain){
+     plain.uniforms.src.value=stage.texture;plain.uniforms.contacts.value=half[1]!.texture;plain.uniforms.ambient.value=world.userData.ambient??.35;texel(plain,stage)
+     const to=next();run(plain,to);image=to
+    }
+   }
+   if(contact&&combine&&!shot.overlay){
     const field=world.userData.airlight as Airlight|undefined,u=combine.uniforms
     u.src.value=stage.texture;u.contacts.value=half[1]!.texture;texel(combine,stage)
     u.ambient.value=world.userData.ambient??.35;u.apart.value=contact.uniforms.apart.value
@@ -1034,7 +1099,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    if(settle&&!shot.overlay){
     const u=settle.uniforms,[from,to]=last.frames%2?gathered:[gathered[1],gathered[0]]
     // From this view to the last picture.
-    u.before.value.multiplyMatrices(last.clip,eye.matrixWorld)
+    u.before.value.multiplyMatrices(last.clip,eye.matrixWorld);u.after.value.copy(u.before.value).invert()
     u.moves.value=limbs?.field.texture??null
     u.gain.value=(world.userData.exposure??1)*(shot.exposure??1)
     u.keep.value=Number(last.frames>0)
@@ -1071,7 +1136,8 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     const u=iris.uniforms,dt=shot.dt??0,from=opening[turned%2],to=opening[++turned%2]
     u.glow.value=source.texture;u.past.value=from.texture
     u.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
-    u.aim.value.fromArray((world.userData.mood as Mood|undefined)?.aim??aim)
+    {const mood=world.userData.mood as Mood|undefined;u.aim.value.set(...((mood?.aim??aim) as [number,number]),mood?.most??(world.userData.most as number|undefined)??2.4)}
+    {const m=eye.matrixWorld.elements,up=-m[9];u.level.value=(world.userData.mood as Mood|undefined)?.blue?.5-.5*eye.projectionMatrix.elements[5]*up/Math.sqrt(Math.max(1e-4,1-up*up)):2}
     // In a studio the lens stays put, so that a black coat stays black.
     u.fixed_.value=Number(!!world.userData.studio)
     faceIn(world,eye,seen_);u.near.value=chain[Math.min(2,chain.length-1)].texture;u.face.value.set(seen_.much,seen_.floor);u.spots.value=seen_.spots
@@ -1085,7 +1151,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    grade.uniforms.overlay.value=finish.uniforms.overlay.value=Number(!!shot.overlay)
    const mood=world.userData.mood as Mood|undefined,g=grade.uniforms
    g.contrast.value=look.contrast*(mood?.contrast??1);g.colour.value=look.colour*(mood?.colour??1);g.punch.value.set(...(mood?.punch??(world.userData.punch as [number,number]|undefined)??[0,0]) as [number,number],mood?.white??1)
-   g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.toe.value=mood?2**-(mood.toe??1.7):0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
+   g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.toe.value=mood?2**-(mood.toe??1.7):0;g.stray.value=mood?mood.stray??haze:0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
    if(fall)g.glass.value.copy(fall.glass);else g.glass.value.set(0,0,0,0)
    run(grade,picture)
    // The face of a rider stays on the big screens until the next one comes: 560 by 436 lamps of them.

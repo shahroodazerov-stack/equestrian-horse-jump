@@ -4,7 +4,7 @@
 // from the fences and the track alone, so every course has them.
 import type {Course,Gate} from '../../content/courses'
 import {riverOf} from '../../content/country'
-import {fordsOf} from '../../content/courses'
+import {fordsOf,wayIn} from '../../content/courses'
 import {ropeOffset} from '../banks'
 import {heightOn} from '../wild-relief'
 import {rand} from '../mesh'
@@ -16,6 +16,7 @@ import {stature} from './crowd-bodies'
 import {dry,firm,type Solid} from './crowd-ground'
 import {flagged,others as larger} from './crowd-rest'
 import {colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,wool,warmth} from './crowd-wardrobe'
+import {twoSteps} from './crowd-walk'
 
 const {sin,cos,atan2,hypot,floor,min,max,abs,round,PI,sqrt}=Math
 export type Thing={kind:'chair'|'stick'|'bale'|'rug'|'dog'|'sits'|'terrier'|'pram'|'board',x:number,y:number,z:number,yaw:number,colour:number,size:number,
@@ -41,8 +42,8 @@ export const kept={before:30,behind:24}
 export function onTheLine(c:Course,x:number,v:number){return c.g.some(g=>{const [a,z]=across(g,x,v);return z<kept.before&&z>-kept.behind&&abs(a)<(g.k?ropeOffset(c,g)+.3:6.5)})}
 // Distance to the track. The points lie closer together than people stand.
 export function track(c:Course){
- const cells=new Map<string,number[]>(),S=12,key=(x:number,v:number)=>floor(x/S)+','+floor(v/S);c.route.forEach((p,i)=>{const k=key(p[0],p[1]),l=cells.get(k);if(l)l.push(i);else cells.set(k,[i])})
- return (x:number,v:number)=>{let d=99;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const i of cells.get(key(x+a*S,v+b*S))??[])d=min(d,hypot(c.route[i][0]-x,c.route[i][1]-v));return d}
+ const cells=new Map<string,number[]>(),S=12,key=(x:number,v:number)=>floor(x/S)+','+floor(v/S);const route=[...c.route,...wayIn(c)];route.forEach((p,i)=>{const k=key(p[0],p[1]),l=cells.get(k);if(l)l.push(i);else cells.set(k,[i])})
+ return (x:number,v:number)=>{let d=99;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const i of cells.get(key(x+a*S,v+b*S))??[])d=min(d,hypot(route[i][0]-x,route[i][1]-v));return d}
 }
 // Where somebody may stand as far as the horses are concerned.
 export const offTheTrack=(c:Course)=>{const near=track(c);return (x:number,z:number)=>near(x,-z)>=6&&!onTheLine(c,x,-z)}
@@ -191,7 +192,7 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
    g.walk=(now,home=Infinity)=>{
     // Off slowly, and the last step is a short one.
     const t=max(0,now-home-3.1-.35*j),end_=long/pace+.7,gone=t<.7?pace*t*t/1.4:t<end_-.7?pace*(t-.35):min(long,long-pace*max(0,end_-t)**2/1.4),k=min(1,gone/long),[x,v]=at(k),[ax,av]=at(max(0,k-.04)),[bx,bv]=at(min(1,k+.04))
-    g.x=x;g.z=-v;g.y=ground(x,v);g.going=max(0,min(1,t/.5,(end_-t)/.5));g.step=gone/1.4*2*PI+g.phase
+    g.x=x;g.z=-v;g.y=ground(x,v);g.going=max(0,min(1,t/.5,(end_-t)/.5));g.brisk=true;g.step=gone/(twoSteps(g.phase,true)*g.size)*2*PI+g.phase
     // Standing they look at him: back along the way, and at the end across to his shoulder.
     const waits=atan2(way[from-24][0]-x,-(way[from-24][1]-v)),goes=atan2(bx-ax,-(bv-av)),done=atan2(way[to][0]-x,-(way[to][1]-v)),turn=(a:number,b:number,q:number)=>{const e=max(0,min(1,q));return a+atan2(sin(b-a),cos(b-a))*e*e*(3-2*e)}
     g.yaw=turn(turn(waits,goes,t/.6),done,(t-end_+.4)/.7)
@@ -225,7 +226,7 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
      const q=(now-meets)*speed+L/2-lag,u=q<-soft?0:q<soft?(q+soft)**2/(4*soft):q>L+soft?L:q>L-soft?L-(L+soft-q)**2/(4*soft):q,w=max(0,min(1,q<L/2?(q+soft)/(2*soft):(L+soft-q)/(2*soft)))
      let i=Math.min(line.length-2,max(0,floor(u/L*(line.length-1))));while(i>0&&S[i]>u)i--;while(i<line.length-2&&S[i+1]<u)i++
      const f=(u-S[i])/(S[i+1]-S[i]||1),a=line[max(0,i-2)],b=line[Math.min(line.length-1,i+3)],dx=b[0]-a[0],dv=b[1]-a[1],l=hypot(dx,dv)||1,x=line[i][0]+(line[i+1][0]-line[i][0])*f+off*dv/l,v=line[i][1]+(line[i+1][1]-line[i][1])*f-off*dx/l
-     g.x=x;g.z=-v;g.y=ground(x,v);const on=atan2(dx,-dv),way=line[0][2]<line.at(-1)![2]?-1:1,look=way*side*1.35*(1-w)*(1-w);g.yaw=on-look;g.going=w;g.step=u/(1.40*g.size)*2*PI+g.phase
+     g.x=x;g.z=-v;g.y=ground(x,v);const on=atan2(dx,-dv),way=line[0][2]<line.at(-1)![2]?-1:1,look=way*side*1.35*(1-w)*(1-w);g.yaw=on-look;g.going=w;g.step=u/(twoSteps(g.phase)*g.size)*2*PI+g.phase
     };g.walk(0);walkers.push(g)
    }
   }

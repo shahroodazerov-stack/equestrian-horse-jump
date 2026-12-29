@@ -1,5 +1,5 @@
 import type {Course} from '../content/courses'
-import {floorOf,inside} from '../content/small'
+import {floorOf,inside,sheetOf} from '../content/small'
 import {clip,rand} from './mesh'
 
 // Work in metres in the x,z floor plane. The front of the fence is
@@ -114,7 +114,7 @@ export function rootWear(density:number){
 }
 
 export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,seed:number,sand:boolean,sun:{x:number,y:number,z:number},roots?:ReturnType<typeof rootWear>,dress?:(stamp:Print)=>void){
- const density=w/(dress?40:90),scale=1/density
+ const of=dress?{wide:40,x:20,z:40}:sheetOf(floorOf(course)),density=w/of.wide,scale=1/density
  const gain=(course.night?.26:1)/Math.hypot(sun.x,sun.y,sun.z)
  // The damp layer under disturbed sand can only be uncovered once.
  // Remember the undisturbed brightness just under the marks. Repeated
@@ -122,7 +122,7 @@ export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,se
  const bed=new Uint8Array(w*h)
  let onLine=false
  const stamp:Print=(x,z,fx,fz,landing,depth,drag)=>{
-  const cx=(x+(dress?20:45))*density,cz=(z+(dress?40:60))*density
+  const cx=(x+of.x)*density,cz=(z+of.z)*density
   const sign=landing?1:-1
   const reach=(.134+drag)*density
   const sunX=(fx*sun.x+fz*sun.z)*gain,sunZ=(fx*sun.z-fz*sun.x)*gain

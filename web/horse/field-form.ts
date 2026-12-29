@@ -20,7 +20,7 @@
 // 25 crest and back were nearly one line and the head went up and down by half a metre.
 import {clip} from '../mesh'
 import {fordsOf,groundAt,type Course,type Gate} from '../../content/courses'
-import {standOn} from '../wild-relief'
+import {relief,standOn} from '../wild-relief'
 import {waterAt} from '../../content/country'
 import {St} from '../../content/ride-events'
 import {study} from './pace-change'
@@ -34,20 +34,31 @@ export const galloping=(speed:number)=>ramp(speed,7.0,9.4)
 // The height of the ground under his fore or hind end as the trunk takes it, from the heights around that place. At the edge of a bank it goes
 // up by two thirds of a metre within a hand's breadth, and he tipped by 25 degrees in two ticks. Half a ton goes by the mean of
 // what lies up to 90 cm before and behind: on an even slope that is the slope, and over an edge it is a bow.
-// The heights are asked for every ten centimetres of the track and not of him: along is how far this place is on his way. When the ten
-// centimetres went along with him, an edge fell between two of them in every other tick, and his neck trembled by two centimetres on the steps.
-const near=9,wide=18
-export function underBody(height:(x:number)=>number,along:number,half=near){
- const off=(along%.1+.1)%.1;let sum=0
- for(let i=1-half;i<=half;i++){const d=i*.1-off;sum+=(1+Math.cos(Math.PI*d/(half*.1)))/(2*half)*height(d)}
+// height is asked for every ten centimetres, and must itself be even over that much (evenGround). Between two bare heights an edge can hide: his neck trembled by
+// two centimetres on the steps. Then they were asked for at fixed places of his way, and with each hair by which he turned, a kilometre from the middle of the map,
+// those places slid by twenty centimetres along it.
+const near=9,wide=18,shares=[near,wide].map(half=>Array.from({length:2*half-1},(_,i)=>(1+Math.cos(Math.PI*(i+1-half)/half))/(2*half)))
+export function underBody(height:(x:number)=>number,half=near){
+ const share=shares[half===near?0:1];let sum=0
+ for(let i=0;i<share.length;i++)sum+=share[i]*height((i+1-half)*.1)
  return sum
+}
+// The ground of a course as straight lines between the corners of squares of ten centimetres. A corner is worked out once, and he is over the same ones for many ticks.
+const CELLS=1<<14
+type Even={of:unknown,x:Int32Array,v:Int32Array,h:Float64Array}
+const evens=new WeakMap<Course,Even>()
+export function evenGround(c:Course){
+ let e=evens.get(c);const of=c.land?relief(c):undefined
+ if(!e||e.of!==of)evens.set(c,e={of,x:new Int32Array(CELLS).fill(1<<30),v:new Int32Array(CELLS),h:new Float64Array(CELLS)})
+ const {x,v,h}=e,corner=(i:number,j:number)=>{const n=(Math.imul(i,73856093)^Math.imul(j,19349663))>>>7&CELLS-1;if(x[n]!==i||v[n]!==j){x[n]=i;v[n]=j;h[n]=standOn(c,i*.1,j*.1)}return h[n]}
+ return (u:number,w:number)=>{const a=u*10,b=w*10,i=Math.floor(a),j=Math.floor(b),p=a-i,q=b-j;return (corner(i,j)*(1-p)+corner(i+1,j)*p)*(1-q)+(corner(i,j+1)*(1-p)+corner(i+1,j+1)*p)*q}
 }
 // And how much a hoof tips with the ground under it: with a hillside all of it, with an edge that steps up under the toe nothing.
 export const underHoof=(rise:number)=>Math.atan(rise)*(1-ramp(Math.abs(rise),.2,.45))
 // The ground ahead, as a share of the steepest that the tracks have. He looks at what is
 // coming and still carries what was: from a stride behind to a stride ahead. For his neck an edge is a hill that begins slowly, over twice as far.
 export function slope(c:Course,x:number,v:number,heading:number,version=25){
- const u=Math.sin(heading),w=Math.cos(heading),on=(d:number)=>standOn(c,x+u*d,v+w*d),way=x*u+v*w,at=version<26?on:(d:number)=>underBody(k=>on(d+k),way+d,wide),grade=.6*(at(2.6)-at(-.6))/3.2+.4*(at(.7)-at(-2.1))/2.8
+ const u=Math.sin(heading),w=Math.cos(heading),even=version<26?undefined:evenGround(c),on=(d:number)=>standOn(c,x+u*d,v+w*d),at=!even?on:(d:number)=>underBody(k=>even(x+u*(d+k),v+w*(d+k)),wide),grade=.6*(at(2.6)-at(-.6))/3.2+.4*(at(.7)-at(-2.1))/2.8
  return {up:ramp(grade,.012,.072),down:ramp(-grade,.012,.072)}
 }
 // How far the ground lies lower where he lands than where he takes off, in metres.

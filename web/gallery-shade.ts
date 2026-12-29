@@ -19,6 +19,12 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
  for(const root of roots)for(const part of root.children){
   if(!(part instanceof T.Mesh))continue
   const g=part.geometry as T.BufferGeometry,p=g.attributes.position
+  // Leaves are coloured too, but they are no wall: a hedge that lay in the arena beside the stands lost its picture here and stood
+  // behind the crowd of Cascais as pale yellow sheets.
+  // What has no slope is a lamp or a light in the distance and takes no shade.
+  // Lorries, tractors and whatever else is made in arena/fences-craft.ts bring their surfaces with them. Painted like a wall, the black rubber
+  // on a ramp was sky blue.
+  if(!g.index||!g.attributes.color||!g.attributes.normal||g.attributes.leaf||g.attributes.surf)continue
   const idx=g.index!.array
   parts.push(part)
   if(e)continue
@@ -126,6 +132,9 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
    // Keep the relief and albedo maps on brickwork under the same shadow projection.
    part.material.onBeforeCompile=mat.onBeforeCompile
    part.material.customProgramCacheKey=mat.customProgramCacheKey
+  }else if(part.userData.woven&&part.material instanceof T.MeshStandardMaterial){
+   // A cloth that brought its own dirt and seams keeps them and gets the shade on top.
+   const m=part.material,own=m.onBeforeCompile,key=m.customProgramCacheKey();m.onBeforeCompile=(s,r)=>{own.call(m,s,r);mat.onBeforeCompile(s,r)};m.customProgramCacheKey=()=>key+'-gallery-depth-v1'
   }else part.material=mat
  }
  const stats={size,vertices,triangles,sheltered}

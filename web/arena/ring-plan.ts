@@ -1,8 +1,8 @@
 // Where a ring has room between its lines, for any course. All in ring metres:
 // x across, z towards the gate. Nothing here knows what will stand there.
 import {entryOf} from './entry'
-import type {Course} from '../../content/courses'
-import {floorOf,inside,sheet} from '../../content/small'
+import {wayIn,type Course} from '../../content/courses'
+import {floorOf,inside,open,sheet} from '../../content/small'
 import {tracks} from '../show/plan'
 import {postPlace} from '../venue/line-place'
 const {abs,min,max,atan2,round,sqrt,PI}=Math
@@ -19,7 +19,7 @@ const stations=[[-14,34],[6,-20],[24,6]]
 // Two maps of the ring: how far a thing may reach at a place, and the same for
 // a thing that is taller than a pole and could hide the next fence.
 export function room(c:Course){
- const low=new Float32Array(W*H).fill(99),tall=new Float32Array(W*H),way=c.route.filter((_,i)=>i%2===0||i===c.route.length-1).map(p=>[p[0],-p[1]]),gx=entryOf(c),floor=floorOf(c),cx=floor.half-2,cz=floor.south-2,cn=2-floor.north
+ const low=new Float32Array(W*H).fill(99),tall=new Float32Array(W*H),way=[...c.route.filter((_,i)=>i%2===0||i===c.route.length-1),...wayIn(c)].map(p=>[p[0],-p[1]]),gx=entryOf(c),floor=floorOf(c),cx=floor.half-2,cz=floor.south-2,cn=2-floor.north
  const boxes:{x:number,z:number,dx:number,dz:number,l:number,w:number}[]=[],lines:[number[],number[],number][]=[]
  for(const g of c.g){
   const [x,z]=[g.p[0],-g.p[1]],[dx,dz]=[g.d[0],-g.d[1]],mid=(s:number)=>({x:x+dx*s,z:z+dz*s,dx,dz})
@@ -49,7 +49,7 @@ export function room(c:Course){
  // The widest step along the line: from a point far off, that many steps cannot come near.
  let wide=1e-6;for(let k=1;k<px.length;k++)wide=max(wide,hypot(px[k]-px[k-1],pz[k]-pz[k-1]))
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
-  const x=i-sheet.x,z=j-sheet.z;let d=min(floor.half-.3-abs(x),floor.south-.4-z,z+(floor.north-.4))
+  const x=i-sheet.x,z=j-sheet.z;let d=floor.outline?open(floor,x,z)-1.4:min(floor.half-.3-abs(x),floor.south-.4-z,z+(floor.north-.4))
   // The corners have their own gardens, the gate its swing and its way in.
   d=min(d,hypot(cx-abs(x),(z>0?cz:cn)-z)-2.7,near(x,z,[gx,60],[gx,50])-3.4,hypot(x-gx+1,z-58)-5,near(x,z,from,lead)-5.5,near(x,z,[gx,54.5],from)-2.8)
   // In a hall with the gate near its corner the board of winners (web/career/arrival/board.ts) has room on one side only.
@@ -98,3 +98,6 @@ export function settle(at:Room,items:readonly Disc[],stood:readonly {x:number,z:
  }
  return out&&{...out,R}
 }
+// The plan of a course's ring, made once.
+const plans=new WeakMap<Course,Room>()
+export const planOf=(c:Course)=>{let r=plans.get(c);if(!r)plans.set(c,r=room(c));return r}

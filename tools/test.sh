@@ -9,6 +9,9 @@ npx --no-install tsx tests/venues.ts 5/8
 npx --no-install tsx tests/venues.ts 6/8
 npx --no-install tsx tests/venues.ts 7/8
 npx --no-install tsx tests/venues.ts 8/8
+npx --no-install tsx tests/arenas/way-in.test.ts 2/4
+npx --no-install tsx tests/arenas/way-in.test.ts 3/4
+npx --no-install tsx tests/arenas/way-in.test.ts 4/4
 npx --no-install tsx tests/challenge.ts 1/4
 npx --no-install tsx tests/challenge.ts 2/4
 npx --no-install tsx tests/challenge.ts 3/4
@@ -77,19 +80,10 @@ npx --no-install tsx tests/fence-contact.ts
 npx --no-install tsx tests/floodlights.ts
 npx --no-install tsx tests/crosslight.ts
 npx --no-install tsx tests/wings.ts
-npx --no-install tsx tests/ground-line.ts
-npx --no-install tsx tests/hunt-gate.ts
-npx --no-install tsx tests/laurel.ts
-npx --no-install tsx tests/aegean.ts
 npx --no-install tsx tests/daylight.ts
 npx --no-install tsx tests/gallery-shade.ts
 npx --no-install tsx tests/airlight.ts
-npx --no-install tsx tests/palexpo.ts
-npx --no-install tsx tests/standards.ts
-npx --no-install tsx tests/loges.ts
 npx --no-install tsx tests/salons.ts
-npx --no-install tsx tests/bridge-light.ts
-npx --no-install tsx tests/hall-floor.ts
 npx --no-install tsx tests/passage.ts
 npx --no-install tsx tests/marquee.ts
 npx --no-install tsx tests/palais.ts
@@ -148,7 +142,7 @@ npx --no-install tsx tests/combination-pose.ts
 npx --no-install tsx tests/tail-challenge.ts
 npx --no-install tsx tests/tail-flight.ts
 npx --no-install tsx tests/fore-change.ts
-npx --no-install tsx tests/athens-soil.ts
+npx --no-install tsx tests/bank-grass.ts
 npx --no-install tsx tests/hock-profile.ts
 npx --no-install tsx tests/hock-room.ts
 npx --no-install tsx tests/pelvis.ts

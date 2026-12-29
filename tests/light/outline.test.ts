@@ -11,7 +11,7 @@ const line=shader.fragmentShader.split('\n').find(l=>l.includes('edge_*fuzz_'))?
 assert.match(line,/freeBehind\(/,'nothing of his own stands between him and the light')
 assert.match(line,/sqrt\(diffuseColor\.rgb\)/,'the light has the colour of the cloth')
 assert.match(shader.fragmentShader,/float edge_=1\.-max\(.*normalize\(vNormal\)/,'a crease is no outline')
-assert(shader.uniforms.rimA&&shader.uniforms.rimB,'the shader knows his body')
+assert.match(shader.fragmentShader,/uniform EqPlace\s*\{[^}]*\brimA\b[^}]*\brimB\b/,'the shader knows his body')
 
 const on=[0,0,-1],chest=[[0,1.1,-.25],[0,1.6,-.25],.15] as const,barrel=[[-.7,1.2,-.3],[.6,1.25,-.3],.29] as const
 const look=(x:number,y:number,c:readonly [readonly number[],readonly number[],number])=>past([x,y,0],on,...c)

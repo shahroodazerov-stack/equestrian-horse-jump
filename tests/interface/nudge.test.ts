@@ -31,7 +31,8 @@ console.log('Now and then and beside the beat',seldom,'on the beat',good,'withou
 assert(seldom.wished>=8,'Nobody would have been told anything '+seldom.wished)
 assert.equal(seldom.asked,1);assert.equal(seldom.well,0)
 assert.equal(good.asked,1);assert.equal(good.well,1,'Nobody tells him that he has it')
-assert(never.asked>1&&never.asked<=most,'Who has forgotten his legs is not told')
+// A fence takes the line away for a moment, and then it comes back once more.
+assert(never.asked>1&&never.asked<=most+1,'Who has forgotten his legs is not told')
 for(const r of [seldom,good,never])assert.equal(r.over,0,'A line about the leg in the air')
 {// Between two of them there is time to do something about it.
  const n=new Nudge,s=new Float32Array(192);s[19]=-1;const at:number[]=[];let was=false

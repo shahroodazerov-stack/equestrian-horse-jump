@@ -1,7 +1,8 @@
 // The horse in the country: gallop, hill, water, ditch and a landing below the take-off, on
 // the guided gallop over Burghley park with and without web/horse/field-form.ts.
 import assert from 'node:assert/strict'
-import {country,dropOf,galloping,slope,underBody,wade} from '../../web/horse/field-form'
+import {country,dropOf,evenGround,galloping,slope,underBody,wade} from '../../web/horse/field-form'
+import {standOn} from '../../web/wild-relief'
 import {study} from '../../web/horse/pace-change'
 import {blank,type Mood} from '../../web/horse/reactions'
 import {Happens as H} from '../../content/ride-events'
@@ -57,8 +58,14 @@ assert(by('drop','neck',95,118)>8,'he lands below his take-off without lifting h
  const off=at(-1,0),up=at(1.2,-1,.1),on=at(4,-1,.6);assert(up.tuck>off.tuck+.2&&up.arch>.02&&up.neck<off.neck-.1,`a board on the bank: ${JSON.stringify(up)}`);assert(Math.abs(on.tuck)<.05)}
 // His trunk passes an edge in one bow, wherever the ticks fall, and takes an even slope as it is. It trembled in every other tick.
 for(const step of [.041,.05,.0667,.083])for(let first=0;first<.1;first+=.017){
- const edge=(x:number)=>x<3?0:.66,h=Array.from({length:Math.ceil(5/step)},(_,n)=>underBody(d=>edge(first+n*step+d),first+n*step)),most=Math.max(...h.slice(2).map((y,n)=>Math.abs(y-2*h[n+1]+h[n])))
+ const edge=(x:number)=>x<3?0:.66,lines=(f:(x:number)=>number)=>(x:number)=>{const i=Math.floor(x*10),p=x*10-i;return f(i*.1)*(1-p)+f((i+1)*.1)*p},even=lines(edge),h=Array.from({length:Math.ceil(5/step)},(_,n)=>underBody(d=>even(first+n*step+d))),most=Math.max(...h.slice(2).map((y,n)=>Math.abs(y-2*h[n+1]+h[n])))
  assert(most<.022,`${(1000*most).toFixed(1)} mm in one tick`);assert(h[0]===0&&Math.abs(h.at(-1)!-.66)<1e-9)
- assert(Math.abs(underBody(d=>.1*(first+d),first)-.1*first)<.0011)
+ assert(Math.abs(underBody(d=>.1*(first+d))-.1*first)<.0011)
+}
+// And it is the same slope when he turns by a hair. Far from the middle of the map crossfall and neck went up and down by one and a half degrees in a tick.
+{
+ const c=trails[0],even=evenGround(c);let most=0
+ for(let n=0;n<4000;n++){const [x,v]=c.route[n%c.route.length],a=n*.7,u=Math.sin(a),w=Math.cos(a),at=(a:number)=>{const u=Math.sin(a),w=Math.cos(a);return underBody(d=>even(x+u*d,v+w*d))};most=Math.max(most,Math.abs(at(a+2e-4)-at(a)));assert(Math.abs(even(x+u*.3,v+w*.3)-standOn(c,x+u*.3,v+w*.3))<.35)}
+ assert(most<.001,`${(1000*most).toFixed(1)} mm for a hair`)
 }
 console.log('Long and pumping at the gallop, low uphill, sitting downhill, up in front of water, down from a drop with the neck up')

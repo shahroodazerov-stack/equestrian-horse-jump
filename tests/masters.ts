@@ -62,4 +62,5 @@ for(const [i,c] of finals.entries()){
  assert(status!==1||score>0)
  console.log(stops[i].city,Math.round(c.len),c.g.length-2,c.limit,times.map(t=>t.toFixed(2)).join('/'),status,score)
 }
-assert.equal(routes.size,stops.length)
+// Bercy keeps the courses that Paris had in the Grand Palais.
+assert.equal(routes.size,stops.filter(s=>s.was===undefined).length)

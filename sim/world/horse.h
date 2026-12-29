@@ -32,6 +32,7 @@ struct Aids{
  float leg[2],behind[2];           // newtons of each leg, and 1 where it lies behind the girth
  float ahead,side,up;              // the rider's weight: -.15 to .20, -.08 to .08, and 0 to .25 out of the saddle
  float look;                       // -1 to 1, where he looks and turns his shoulders
+ float drive[2]={0,0};             // how much of each leg is one of a pair that sends him on: with the barrel as it swings, left and then right. It does not bend him
  float lift;                       // -1 to 1, the hip that goes forward: into the canter, or over to the other lead
 };
 struct Ground{float grip,slope,deep,water;};              // grip 1 is all that turf can hold; metres up for each metre ahead; metres of water over it
@@ -215,7 +216,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
   h.before[i]=n;
   h.ask[i]+=one*(.08f+.92f*open)*(a.behind[i]>.5f?.6f:1);
   // At the girth he gives way with his ribs, behind it with the hindquarters.
-  if(a.behind[i]>.5f)h.wide+=i?-one:one;else h.yield[i]+=one*.35f;
+  if(a.behind[i]>.5f)h.wide+=i?-one:one;else h.yield[i]+=(one-least(n,a.drive[i])*dt/45)*.35f;
   // Off the beat it takes more out of him than it gives: he tightens against it.
   const float off=(1-open)*(1-open)*(1-open);h.wild=least(1,h.wild+one*off*.52f);h.work=most(.05f,h.work-one*off*.28f*ease_[h.gait]);
   h.wish=least(1,h.wish+one*open*open*.9f);
@@ -300,10 +301,11 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // horse is bent the other way round the inner leg; else it only bends him outwards.
  const float s=h.bend+1.6f*h.rib<0?-1.f:1.f,outer=h.pull[s>0?0:1],held=within((outer-.45f*h.pull[s>0?1:0])/45,0,1.2f); // it holds only as far as the inner one does not pull against it
  const float bent=most(0,h.bend*s),escape=bent*(1-.85f*least(held,1))*(1.15f-.35f*carried);
- // Weight and eyes are a whisper to a horse whom nobody else asks for the turn. Once rein
- // or leg have bent him that way, he takes them for the same question and answers fully.
+ // Weight and eyes alone turn him a third of the way, and half as much look turns him half as far. Rein and
+ // leg that bend him the same way make the look clearer. When two thirds of it hung on them, a small turn
+ // came to nothing and a middle one to too much.
  const float to=a.side+.05f*a.look,asked_=most(0,(to<0?-1.f:1.f)*(2.2f*h.bend+5.5f*h.rib)),joined=within(asked_/.45f,0,1);
- const float tip=(.27f+.30f*joined)*a.side*seat+(.018f+.016f*joined)*a.look*(.5f+.5f*seat)+.13f*h.rib;
+ const float tip=(.30f+.27f*joined)*a.side*seat+(.023f+.027f*joined)*a.look*(.5f+.5f*seat)+.13f*h.rib;
  // Sideways, for a horse who has learned it. Where the rider sits and looks into the bend, the
  // inner leg turns him. Where they sit still and look along the track, he goes away from it with
  // all four feet: leg yield without a bend, shoulder-in with one. The leg behind the girth sends
@@ -316,7 +318,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // In a half-pass eyes and weight say how much he turns with it.
  const float sent=within(positive(h.wide)*3,0,1),volte=learnt*(1-h.round)*(into*(1-sent)*(1.5f*h.leans+.5f*a.side)+sent*4.5f*(a.side-(h.wide<0?-.034f:.034f)));
  const float room=.42f+.40f*learnt*ease((3.6f-speed)/1.6f)+.35f*h.round;
- const float lead_=within(tip*1.15f+s*(.20f*bent-.30f*escape)+.70f*held*h.rib*(1-learnt*(1-into))+.10f*least(0,h.bend*s)*s+across_+h.round*(6.5f*h.leans+1.6f*a.side)+volte,-room,room)*(1+0.4f*h.run);
+ const float lead_=within(tip*1.15f+s*(.20f*bent-.30f*escape)+.60f*held*h.rib*(1-learnt*(1-into))+.10f*least(0,h.bend*s)*s+across_+h.round*(6.5f*h.leans+1.6f*a.side)+volte,-room,room)*(1+0.4f*h.run);
  // The hindquarters go out round the inner leg, until the outer rein or the outer leg
  // behind the girth keeps them on the line.
  const float guard=within(positive(h.wide)*2.2f+.85f*least(held,1),0,.9f);
@@ -326,8 +328,10 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  const float mean=stand*4*(2.f/3),press=weight>0?whole*g/mean:0;
  const float nf=front*press*(1-h.rear)*2,nb=back*press*h.rear*2;
  // The trunk is not a stick. Shoulder and hip give, and what a foot pushes to the side
- // reaches the whole of him spread over the stride: only a part of it comes with the foot.
- const float ground_=weight>0&&h.gait>0?whole*g:0,mf=.25f*nf+.75f*ground_*(1-h.rear),mb=.25f*nb+.75f*ground_*h.rear;
+ // reaches the whole of him spread over the stride: only a little of it comes with the foot. With
+ // a quarter of it he turned by 10 and by 38 degrees a second within one stride of a gallop.
+ constexpr float each=.04f;
+ const float ground_=weight>0&&h.gait>0?whole*g:0,mf=each*nf+(1-each)*ground_*(1-h.rear),mb=each*nb+(1-each)*ground_*h.rear;
  const float hold=.92f*e.grip;
  // He holds sideways as far as he leans: the push of the feet goes through his middle.
  // In a canter on the wrong lead he has no inner hind foot to lean on.
@@ -363,10 +367,20 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
 
  // 7. The stride: as long as the speed and the rate make it. Gathered he canters a little
  // slower, stretched he lengthens much more than he quickens.
+ // From riding 38 on every horse canters in his own rhythm: who has long legs and a long back takes his time, a short one
+ // is quick. Between the ten horses of the game lie three strides in ten seconds. Before, all of them went to one drum.
+#if defined(RIDE)&&RIDE>37
+ const float want=h.gait<2?.62f+.17f*h.speed:h.gait==2?1.16f+.062f*h.speed-.08f*(h.spring-.45f)-1.3f*(t.stride-1)-.36f*h.lofty:1.72f+.030f*(speed-5.8f)+.10f*ease((speed-7.5f)/4)-.10f*(h.spring-.45f)-1.8f*(t.stride-1);
+#else
  const float want=h.gait<2?.62f+.17f*h.speed:h.gait==2?1.16f+.062f*h.speed-.08f*(h.spring-.45f)-.10f*(t.stride-1)-.36f*h.lofty:1.72f+.030f*(speed-5.8f)+.10f*ease((speed-7.5f)/4)-.10f*(h.spring-.45f)-.14f*(t.stride-1);
+#endif
  // The gallop covers more ground with each stride. On a slope the steps grow shorter and come
  // quicker, down more than up, and in water he lifts his legs high and takes his time.
+#if defined(RIDE)&&RIDE>37
+ const float long_=1.67f+.062f*(speed-9)-1.8f*(t.stride-1);
+#else
  const float long_=1.67f+.062f*(speed-9)-.14f*(t.stride-1);
+#endif
  const float beat_=(want+(long_-want)*h.run)*(1+(e.slope<0?-.75f:.45f)*within(e.slope,-.35f,.35f))*(1-.20f*within(e.water/.6f,0,1));
  h.rate=toward(h.rate,beat_,2.5f);h.length=h.speed/h.rate;
 

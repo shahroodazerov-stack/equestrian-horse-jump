@@ -55,7 +55,7 @@ import {along,beside,enough,eyeAt,fullest,infront,lane,parade,post,stride,wide,t
 import {rosette} from './rosette'
 import {cup} from './cup'
 import {about} from './round'
-import {abreast,apart,company,follows,late,needs,picture,place as endAt,quiet,rode,says,wait,type Spot} from './together'
+import {abreast,apart,company,follows,late,made as madeRoom,needs,picture,place as endAt,quiet,rode,says,wait,type Spot} from './together'
 import {carry} from './carry'
 import {also,cleared,emptied,type Emptied} from './crew'
 import {rug} from './rug'
@@ -145,17 +145,20 @@ const opens=[26,56] as const
 function made(honour:Honour):Show{
  const {course:ring}=app,seats=app.view.scene.getObjectByName('Seated public') as Mesh|undefined
  const best=seats?fullest((seats.geometry.getAttribute('place') as InstancedBufferAttribute).array,floorOf(ring)):1
- let way=lane(ring,best);if(way.room<1.4){const other=lane(ring,best===1?-1:1);if(other.room>way.room)way=other}
+ let way=lane(ring,best);
+ // The lap takes a hundred and fifteen metres. A side that is cut short by a pond or a bank gives way to the other one.
+ if(way.room<1.4||way.way.length*stride<115){const other=lane(ring,best===1?-1:1);if(way.room<1.4?other.room>way.room:other.room>=1.4&&other.way.length>way.way.length)way=other}
  // Once round the whole ring, wherever a horse gets through. Otherwise the long side has to
  // do. Without a free lane nobody canters, and without a free view the tripod stays at home.
  const slow=app.cfg.reduced||app.view.software&&!held,round=slow?undefined:about(ring,best)??about(ring,best===1?-1:1),track=slow||round?undefined:emptied(ring,best),whole=round??track?.lane;if(whole)way=whole
  // From here on the ring is what the crew has left of it.
  const ground=parade(track?.course??ring,best,honour.in.length),room=whole&&cleared(ring,track??{course:ring,lane:whole,gone:[],stuff:[]},ground.slots[0]),place=post(room?.course??ring,way,...opens)
- const crew=room&&also(ring,room,infront(room.course,place,way,...opens)),course=crew?.course??ring
+ let crew=room&&also(ring,room,infront(room.course,place,way,...opens)),course=crew?.course??ring
  const heard=aloud(),said=calls(honour,(c,t)=>heard?announcer.long(c,t):undefined),quick=short(honour),ride=!slow&&!quick&&way.room>=enough
  const laps=[...whole&&place.room>=-.15?[off]:[],...whole&&honour.mine<honour.in.length-1?[facing]:[]],own=honour.grand||ride||quick,all=shots(honour,said),names=own&&!honour.alone?slowly(honour,all,said):all.filter(q=>!lapping(q.shot)),cuts=app.cfg.reduced?still:slow?honour.alone?all:brief:[...names,...honour.grand&&!quick?[giving,...hymn,lifting]:[],...ride?[...laps,{shot:'ride' as const,long:rides(way.way.length*stride-(whole?after+covers*lasts(laps):begun))}]:[]]
- // They end it side by side, wherever the ring has room for that. An upright screen has room for two.
- const last=cuts.at(-1),end=round||track?[...(innerWidth<innerHeight&&honour.mine>1?[]:[company(honour.mine,honour.in.length)]),[honour.mine-1,honour.mine]].flatMap(who=>{const spot=last?.shot==='ride'&&who.length>1&&who[0]>=0?endAt(course,way,who.length):undefined;return spot?[{who,spot}]:[]})[0]:undefined
+ // They end it side by side, wherever the ring has room for that, or where the crew can make it. An upright screen has room for two.
+ const sideBySide=()=>{const who=honour.mine?[honour.mine-1,honour.mine]:[1,0],m=crew&&cuts.at(-1)?.shot==='ride'&&honour.in.length>1?madeRoom(ring,crew,way,2):undefined;if(m){crew=m.crew;course=m.crew.course;return {who,spot:m.spot}}}
+ const last=cuts.at(-1),end=round||track?[...(innerWidth<innerHeight&&honour.mine>1?[]:[company(honour.mine,honour.in.length)]),[honour.mine-1,honour.mine]].flatMap(who=>{const spot=last?.shot==='ride'&&who.length>1&&who[0]>=0?endAt(course,way,who.length):undefined;return spot?[{who,spot}]:[]})[0]??sideBySide():undefined
  if(end){last!.long=min(last!.long,rode);cuts.push(together)}
  return {...(end?{end}:{}),soft:new Soft(app.view.scene),honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:apartAll(honour.in,course.entry?.rider).map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground,lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false,said:cuts===still||cuts===brief?said.filter(q=>q.who===honour.mine).map(q=>({...q,at:.35,until:q.until-q.at+.35})):said,called:0,clapped:0,waiting:[],names:[],round:ride,cam:app.cam,lens:shoulder(),known:sightOf(course),crew,greeted:-9,times:0}
 }
@@ -175,7 +178,7 @@ function close(){
  drop(w);lift();announcer.stop();delete app.view.actor.root.userData.mien
  app.view.lend();app.view.reset();app.view.land.clear();app.audio.endRide()
 }
-function drop(w:Show){w.soft.off();w.hands?.drop();w.people?.drop();moment(app.view.actor);app.view.actor.way.row=undefined;if(app.lap&&w.ones.some(o=>o.run?.run===app.lap)){app.lap=undefined;input.clear()}for(const f of w.loose)f();for(const o of w.ones){o.ribbon?.drop();o.rug?.drop();o.cup?.drop();o.friend?.drop()}}
+function drop(w:Show){w.soft.off();w.hands?.drop();w.people?.drop();moment(app.view.actor);app.view.actor.way.row=undefined;if(app.lap&&w.ones.some(o=>o.run?.run===app.lap)){app.lap=undefined;input.clear()}for(const f of w.loose)f();for(const o of w.ones){const {hangs}=o.friend?.actor??app.view.actor;for(const f of [o.ribbon?.hang,o.rug?.fly])if(f)hangs.splice(hangs.indexOf(f),1);o.ribbon?.drop();o.rug?.drop();o.cup?.drop();o.friend?.drop()}}
 // One piece for each picture of the display, behind the bars: first the pairs, then
 // the lap. The place in the list decides the rank, your own pair is the one of the scene.
 function build(w:Show){
@@ -206,8 +209,8 @@ function join(w:Show,k:number){
   seen(o,w===show)
  }
  const actor=o.friend?.actor??view.actor
- if(!h.alone)o.ribbon=rosette(actor,o.who.place)
- if(o.who.place===1){o.rug=rug(actor.horse,h.class,h.city,c.circuit?.site??0);if(o.rug)actor.root.add(o.rug.root);if(w.cuts.some(q=>cupped(q.shot))){o.cup=cup(actor,worn);o.cup.root.visible=false}}
+ if(!h.alone){o.ribbon=rosette(actor,o.who.place);actor.hangs.push(o.ribbon.hang)}
+ if(o.who.place===1){o.rug=rug(actor.horse,h.class,h.city,c.circuit?.site??0);if(o.rug){actor.root.add(o.rug.root);actor.hangs.push(o.rug.fly)}if(w.cuts.some(q=>cupped(q.shot))){o.cup=cup(actor,worn);o.cup.root.visible=false}}
 }
 // Whoever is made ahead of time is not in the picture yet.
 const seen=(o:One,on:boolean)=>{if(o.friend)o.friend.actor.root.visible=on;for(const m of o.marks??[])m.visible=on}
@@ -477,7 +480,7 @@ function draw(w:Show,now:number,dt:number){
   if(all_)honours(w,o,all,t,named_)
   const a=o.friend?.actor,r=moving?o.run!.run:undefined;if(!a)continue
   a.pose(o.s,clock+o.seed*1.7,salute,Infinity,false,1,r?.leanAt(o.s)??0,r?.lookAt(o.s)??{head:0,eye:0},version,r?.shoesAt(o.s))
-  o.shade?.(o.s,r?.shoesAt(o.s));a.root.updateMatrixWorld(true);o.ribbon?.hang(w.drawn?dt:0)
+  o.shade?.(o.s,r?.shoesAt(o.s));a.root.updateMatrixWorld(true)
  }
  for(const q of w.waiting)if(t>=q.at)q.el.classList.add('called')
  w.waiting=w.waiting.filter(q=>t<q.at)
@@ -494,8 +497,6 @@ function draw(w:Show,now:number,dt:number){
  if(w.people&&moving){w.hands?.drop();w.hands=undefined;w.people.drop();w.people=undefined}
  w.people?.pose(w.at,w.eye.position,!w.hands);holding(w,mine);if(all_)honours(w,mine,app.view.actor,t,named_)
  app.view.draw(s,dt,clock,ride&&app.cam!==w.cam?app.cam:5,!ride||app.cfg.reduced,app.cfg.dist,app.cfg.fov,salute,0,cheer,false,false,1,r?.leanAt(s)??0,r?.lookAt(s)??{head:0,eye:0},version,r?.travelAt(s)??0,r?.shoesAt(s))
- // Yours is posed inside the picture, so its ribbon is one picture late. Nobody can see that.
- mine.ribbon?.hang(w.drawn?dt:0)
  s[0]=kept[0];s[24]=kept[1];w.drawn=true;app.lastView=now
  if(app.view.software)app.pendingDraw=firstView(app.view.r)
  app.audio.loop(false,s,false,w.course)

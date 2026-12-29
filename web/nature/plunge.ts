@@ -78,8 +78,9 @@ export function castsOf(c:Course,steps:readonly Impression[],tick:number,s?:Floa
   if(pool>0){
    const y=waterAt(c,m.x,m.v)!
    let jump=flightOf(c,all,i)
-   // The hind legs land in the water that the forelegs have opened, with all his weight behind them.
-   if(hind)for(let j=i-1;j>=0&&m.tick-all[j].tick<75&&!jump;j--)jump=flightOf(c,all,j)
+   // The hind legs land in the water that the forelegs have opened, with all his weight behind them. Each of them does so once: the
+   // next step of the same leg within that time is a step.
+   if(hind)for(let j=i-1;j>=0&&m.tick-all[j].tick<75&&!jump&&all[j].limb!==m.limb;j--)jump=flightOf(c,all,j)
    if(jump){
     const u=8.7*(1-Math.exp(-1.2*Math.hypot(.5*jump.speed,jump.fall)/5.4))*(hind?.84:1)
     // From the tick in which the hoof broke the surface, and there. The second forefoot is let down slowly once the first one stands.

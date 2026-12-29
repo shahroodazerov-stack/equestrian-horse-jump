@@ -10,7 +10,9 @@ import {plateFor,rigFor} from '../../web/photo-sky'
 import {illumination} from '../../web/venue/illumination'
 
 const ride=(site:number,evening=false)=>visit(tracks[0],site,0,stops[site].sand,false,evening)
-assert.equal(Object.keys(spots).length,stops.length)
+// A hall that was built again has two rows: that of its new self goes by the name of the hall.
+assert.equal(Object.keys(spots).length,stops.length+stops.filter(s=>s.was===undefined&&s.hall).length)
+// A hall under show lights is told apart by its lamps, not by a row of the camera.
 const looks=stops.map((s,site)=>{
  const c=ride(site),spot=spotFor(c)!
  assert.ok(spot&&spot===spotOf(site),s.city+' has a row');assert.equal(plateFor(c),spot.plate)
@@ -18,7 +20,7 @@ const looks=stops.map((s,site)=>{
  // Some evenings have a row, the others the plain one of six o'clock. The dressage court stays as it was.
  if(hours(site).includes('evening')){const e=spotFor(ride(site,true))!;assert.equal(e,evenings[s.place!]??eveningSpot(site));assert.ok(Math.abs(e.sun![0])<151,s.city);if(!evenings[s.place!])assert.ok(e.sun![1]>=26)}
  assert.equal(spotFor({...c,mode:1}),undefined)
- const rig=rigFor(c),mood=moodFor(c)!,sun=illumination(c).sun.clone().normalize(),side=Math.atan2(sun.x,-sun.z)*180/Math.PI,high=Math.asin(sun.y)*180/Math.PI
+ const rig=rigFor(c),mood=moodFor(c)??{balance:[1,1,1],fill:0,contrast:1,colour:1},sun=illumination(c).sun.clone().normalize(),side=Math.atan2(sun.x,-sun.z)*180/Math.PI,high=Math.asin(sun.y)*180/Math.PI
  // Never flat from behind, and never so low that the ring lies in the dark.
  if(!c.night&&rig.sun>2){assert.ok(Math.abs(side)<151,s.city+' has its sun flat from behind: '+side.toFixed());assert.ok(high>9,s.city+' '+high.toFixed())}
  const level=rig.sun*sun.y,light=level+rig.sky,warm=(k:number)=>Math.log2((rig.tint[k]*level+rig.sky*[.86,1,1.25][k])/light*mood.balance[k])
@@ -31,7 +33,7 @@ const pairs=new Map<string,number>()
 const season=calendar(1)
 for(const a of season)for(const b of season)if(a!==b&&b.week-a.week>=0&&b.week-a.week<=1){
  const [x,y]=[places[a.place]?.site,places[b.place]?.site]
- if(x===undefined||y===undefined||x===y)continue
+ if(x===undefined||y===undefined||x===y||stops[x].hall&&stops[y].hall)continue
  const [i,j]=[Math.min(x,y),Math.max(x,y)];pairs.set(i+' '+j,apart(i,j))
 }
 const near=[...pairs].sort((a,b)=>a[1]-b[1])
@@ -45,7 +47,8 @@ assert.ok(pairs.size>60)
  const days=stops.map((_,i)=>i).filter(i=>!ride(i).night&&stops[i].scene!=='glass').map(i=>{const r=rigFor(ride(i)),p=illumination(ride(i)).sun.clone().normalize();return {city:stops[i].city,plate:plateFor(ride(i)),r,high:Math.asin(p.y)*180/Math.PI,side:Math.atan2(p.x,-p.z)*180/Math.PI,red:r.tint[0]/r.tint[2]}})
  const warm=days.filter(d=>d.r.sun>2&&(d.high<25&&d.red>1.25||d.red>1.35)),clear=days.filter(d=>d.r.sun>4.5&&d.red<=1.35&&!warm.includes(d)),cloudy=days.filter(d=>d.r.sun<=4.5&&d.r.sky>=1.4)
  // An evening of its own is for a place whose day already lies in a low sun, or that lives from its last light.
- assert.ok(Object.keys(evenings).length<=11,'evenings '+Object.keys(evenings).length)
+ // A ring that is built after photographs of the real one has the evening of these photographs, whichever it is.
+ const drawn=Object.keys(evenings).filter(p=>!stops.some(s=>s.place===p&&s.real));assert.ok(drawn.length<=11,'evenings '+drawn.length)
  // Where the day is told in the afternoon, the evening class comes after it: the plain row once put the sun up again.
  for(const place of ['calgary','stockholm','falsterbo','barcelona','vejer','sydney']){const [day,after]=[spots[place].sun![1],eveningSpot(stops.findIndex(s=>s.place===place))!.sun![1]];assert.ok(after<=day-5,`${place}: the sun stands at ${day} by day and at ${after} in the evening`)}
  assert.ok(warm.length<=10,'warm: '+warm.map(d=>d.city).join(', '))

@@ -6,7 +6,8 @@
 import {clip,V} from '../mesh'
 import type {Vector3} from 'three'
 // Set by Riders on actor.way. `at` is where the rider lies, in the world.
-export type Fallen={at:{x:number,y:number,z:number},since:number}
+// now: the clock in seconds, where the ride itself has stopped.
+export type Fallen={at:{x:number,y:number,z:number},since:number,now?:number}
 export const halt={
  near:4.4,              // metres it keeps from the rider
  brake:[.25,.45],       // seconds of its own speed that it may still roll
@@ -28,7 +29,7 @@ export function afterFall(){
   return {t,pos,target:V(at.x+ahead.x*2.5,at.y+1.2,at.z+ahead.z*2.5),fov:47,speed:ahead.clone().multiplyScalar(6),saddle:false,ahead,by:V(at.x,at.y,at.z)}
  }
  return (s:Float32Array,cam:number,cut:boolean,comfort:boolean,pose:Omit<Pose,'t'>,fallen:Fallen|undefined,ground?:(x:number,v:number)=>number)=>{
-  const t=s[0]/120
+  const t=fallen?.now??s[0]/120
   if(!fallen){
    if(cut||now&&(t<now.t||t-now.t>.3)){before=now=undefined}
    // Two poses, a fifteenth of a second or more apart, tell how fast it moves.

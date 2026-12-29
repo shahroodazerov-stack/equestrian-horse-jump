@@ -144,7 +144,7 @@ export function openness(sc:T.Object3D,people:Guest[],rain=false,even=false,side
 // side too: that of the sun, or of the lamps that hang along one half of a hall.
 // Without it everybody is as flat as cut paper.
 export const crowdLight=`
- uniform vec3 seatGlow,ringGlow;uniform float beamed,ringed,opened;
+ uniform vec3 seatGlow,ringGlow;uniform float beamed,ringed,opened,lidded,bounced;
  varying vec4 around; // sky above, neighbours, height on the body, distance
  // How far a figure reaches out in front of itself. Cards are flat and have nothing there.
  float ahead_=0.;
@@ -157,10 +157,13 @@ export const crowdLight=`
   // Shoulder to shoulder there is no light between two people.
   float gap_=around.y*smoothstep(.12,.95,abs(dot(slope,beside_)))*(1.-smoothstep(.98,1.16,around.z))*ringed*(1.-.85*ahead_);
   float open_=mix(1.12,1.,around.x)*(1.-.78*deep)*(1.-.24*around.y*smoothstep(1.16,.86,around.z)*smoothstep(.6,.92,around.z));
-  ambient*=mix(.42+.16*ahead_,1.30,side_)*(1.-.66*gap_)*open_*1.27*(vec3(1.)+ringGlow*(.55-.45*up_+1.45*roofed));
+  // Under a roof a back is dark. In the open it has half the sky over it: on photographs taken from the last row the white shirts before one are still white.
+  ambient*=mix(mix(.42,.80,smoothstep(.40,.80,around.x))+.16*ahead_,1.30,side_)*(1.-.66*gap_)*open_*1.27*(vec3(1.)+ringGlow*(.55-.45*up_+1.45*roofed));
   // Behind a rope in a park the whole meadow shines from below and half the sky from behind: whoever has the sun at the
   // back is still as bright as the grass he stands on.
   ambient*=mix(1.45-.25*up_,1.,ringed);ambient+=ambient*seatGlow*deep*.55;
+  // Measured on photographs of real rings: with the sun outside, whoever sits under a roof has a fifth to an eighth of the light of those before it.
+  ambient*=1.-lidded*(1.-smoothstep(.06,.62,around.x));
   // A roof over a stand has one open side, and that is where everybody looks. The sunlit ring and the low sky stand in
   // it, so faces, shirt fronts and hands have light while backs, laps and the gaps between two people have none. In
   // photographs of such stands the first rows have most of it, every tenth thing is as bright as the ground outside, and half of them lie in the dark.
@@ -170,6 +173,9 @@ export const crowdLight=`
   // Out in the country the whole sun falls on them from behind the lens, and their faces would be white paper.
   direct*=mix(1.,1.-.80*deep,beamed)*(1.-.52*gap_)*mix(.60,1.,ringed);shine*=open_*.7*side_;
   direct+=side2_*(noon_*mix(ringGlow,vec3(dot(ringGlow,vec3(.333))),.5)*.52+whole_*mix(2.1,1.35,smoothstep(.4,2.,dot(noon_,vec3(1.))/max(1e-4,dot(whole_,vec3(1.))))));
+  // In an open stand with the sun behind it, faces are not lit by the blue sky alone. The sunlit lawn before them and the lit heads, shoulders and
+  // sleeves of the rows below throw a fifth of the noon back, and warm. Without it such a stand is grey and cold, in photographs it glows with skin.
+  direct+=bounced*ringed*smoothstep(.45,1.,around.x)*smoothstep(-.60,.80,dot(slope,ring_-up3*.12))*(1.-.70*deep)*(1.-.75*gap_)*mix(1.,.30,smoothstep(-.2,.7,dot(normalize(sun_-up3*dot(sun_,up3)+ring_*1e-4),ring_)))*noon_*vec3(.262,.212,.190);
   // A low sun and a bright sky together would bleach faces and pale shirts: beside grass the lens closes a little for them.
   float full_=dot(direct+ambient,vec3(.2126,.7152,.0722));float held_=mix(1./(1.+1.7*max(0.,full_-.20)),1.,ringed);direct*=held_;ambient*=held_;
  }`
@@ -177,7 +183,11 @@ export const crowdLit=`{vec3 sun_=vec3(0.),noon_=vec3(0.);
  #if NUM_DIR_LIGHTS>0
  sun_=directionalLights[0].direction;noon_=directionalLights[0].color*max(0.,dot(sun_,viewMatrix[1].xyz))*diffuseColor.rgb*RECIPROCAL_PI;
  #endif
- crowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular,normal,vViewPosition,sun_,noon_);}`
+ const vec3 eye_=vec3(.2126,.7152,.0722);float lit_=dot(reflectedLight.directDiffuse,eye_);lit_/=max(1e-5,lit_+dot(reflectedLight.indirectDiffuse,eye_));
+ crowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular,normal,vViewPosition,sun_,noon_);
+ // Out of the sun a face is as pale as the shirt below it is grey. The curve of the film pulls the colours apart down there, and skin was as orange as a
+ // brick: green 53 and blue 28 in a hundred of red, where a hundred faces in photographs of the same tents have about 71 and 62.
+ float grey_=.36*(1.-smoothstep(.10,.55,lit_));reflectedLight.directDiffuse=mix(reflectedLight.directDiffuse,vec3(dot(reflectedLight.directDiffuse,eye_)),grey_);reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,vec3(dot(reflectedLight.indirectDiffuse,eye_)),grey_);}`
 // Nobody is as bright as their neighbour, and no two blues are the same.
 const part=(x:number)=>((x%1)+1)%1
 export const toneOf=(phase:number)=>{const v=.72+.28*part(phase*9.73),a=part(phase*4.19)-.5,b=part(phase*6.31)-.5;return [v*(1+.13*a),v*(1+.05*b),v*(1-.13*a+.04*b)]}
@@ -185,7 +195,9 @@ export const shadeOf=(phase:number)=>.86+.17*part(phase*3.77)
 // How strongly the ring lights the people around it, as a share of the sky.
 export function ringLight(sand:boolean,sunny:boolean,night:boolean){
  const k=sunny?1:night?.55:.4
- return sand?new T.Vector3(.92*k,.78*k,.60*k):new T.Vector3(.62*k,.63*k,.46*k)
+ // Beside grass the camera is set by white shirts: measured on photographs of six rings they are white under every roof, never the colour of the lawn, and
+ // faces are half as red again as green.
+ return sand?new T.Vector3(.92*k,.78*k,.60*k):new T.Vector3(.64*k,.60*k,.60*k)
 }
 // The sun sees the same pictures, so everybody throws a shadow on whoever sits
 // behind. The picture stands a little further from the sun than its owner.

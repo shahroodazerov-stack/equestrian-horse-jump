@@ -89,6 +89,17 @@ ${lobes.filter(l=>l[1]<0).map(lobe).join('')}  }
   flexMove.y+=free*(${loose.map(([k,x,y,a,b,side])=>`muscleWork[${shakeAt(k)}]*loose_(R,vec2(${f(x)},${f(y)}),vec2(${f(a)},${f(b)}))${side?side<0?'*(1.-right)':'*right':''}`).join('\n   +')});
  }`
 const step=(a:number,b:number,x:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
+// How far a place of the neck and shoulder rises in metres for each group of muscles that works as hard as it can: for what lies on the coat
+// and is not drawn with it, such as a rein. In front of the saddle only.
+export function rises(x:number,y:number,z:number){
+ const on=groups.map(()=>0),crest=step(1.45,1.62,y),mid=step(.004+.029*crest,.045+.023*crest,Math.abs(z))*step(.415,.475,x)
+ for(const l of lobes){
+  if(l[1]<=0)continue
+  const {x:cx,y:cy,a,b}=axes(l),dx=x-cx,dy=y-cy,e=(dx*a[0]+dy*a[1])**2+(dx*b[0]+dy*b[1])**2
+  if(e<=6)on[groups.indexOf(l[0])]+=l[6]*.001*mid*Math.exp(-1.15*e)
+ }
+ return on
+}
 // The same swelling in numbers, in metres, at a place of the side of the horse that faces out.
 export function swelling(work:ArrayLike<number>,x:number,y:number,right:boolean){
  let up=0

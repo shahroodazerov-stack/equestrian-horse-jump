@@ -1,13 +1,15 @@
 // Parts of a permanent grandstand: precast terraces with aisles and exits,
 // seats, curved roofs on girders, commentary boxes, stairs, wind screens and
 // signs. Local x runs along the rail, negative z away from the ring.
+import type {Flown} from './real/flag-cloth'
 import * as T from 'three'
 import {canvasTexture,group,rand} from '../mesh'
 import type {Making} from '../tribunes'
 import {lamp} from '../bulbs'
 import {glazing,pane} from '../glazing'
 import type {Patron} from '../terrace'
-import type {Role} from '../crowd'
+import type {Role,Watcher} from '../crowd'
+import {waving} from '../people/crowd-wardrobe'
 import {Body,along,type P3} from './body'
 import {bin,extinguisher,live,lot,site,thrown,tied} from './lived'
 import {habit,paint,settle,structure,type Finish,type Open} from './surfaces'
@@ -23,16 +25,28 @@ const deep=()=>paint('concrete',0x4c4a45),nosing=()=>paint('precast',hues.nosing
 // ---------------------------------------------------------------- print
 // Every word and picture of a venue on one sheet, drawn in one call.
 export class Print{
- private c:CanvasRenderingContext2D|null=null;private x=0;private y=0;private tall=0
+ private c:CanvasRenderingContext2D|null=null;private x=0;private y=0;private tall=0;private row:number[][]=[];private rows:{y:number,h:number,at:number[][]}[]=[]
  private faces=new Map<string,number[]>();private p:number[]=[];private n:number[]=[];private uv:number[]=[]
  private jobs:((c:CanvasRenderingContext2D)=>void)[]=[]
+ // Set when a sign on this sheet is letters alone: what it leaves clear one looks through.
+ cut=false
+ // What found no room any more. Such a sign hangs there as a grey card, so tests/arenas/real.test.ts wants this empty.
+ static lost:string[]=[]
  constructor(readonly w=2048,readonly h=2048){}
+ // Each row holds [where, how wide, how deep it is used]. The first run of neighbours that is wide enough and leaves h free takes the picture.
+ private gap(w:number,h:number):[number,number]|undefined{
+  for(const {y,h:H,at} of this.rows)for(let i=0;i<at.length;i++)for(let j=i,W=0,top=0;j<at.length;j++){
+   top=max(top,at[j][2]);if(top+h>H)break;W+=at[j][1];if(W<w)continue
+   const x=at[i][0],rest=W-w,e=at[j];at.splice(i,j-i+1,[x,w,top+h+4],...(rest>0?[[x+w,rest,e[2]]]:[]));return [x,y+top]}
+  return undefined
+ }
  // Room for a picture of w by h dots. Asked for twice it is drawn once.
  face(key:string,w:number,h:number,draw:(c:CanvasRenderingContext2D,w:number,h:number)=>void){
   const old=this.faces.get(key);if(old)return old
-  if(this.x+w+4>this.w){this.x=0;this.y+=this.tall+4;this.tall=0}
-  if(this.y+h>this.h)return [0,0,.001,.001]
-  const x=this.x,y=this.y;this.x+=w+4;this.tall=max(this.tall,h)
+  if(this.x+w+4>this.w){this.rows.push({y:this.y,h:this.tall,at:[...this.row,[this.x,this.w-this.x,0]]});this.row=[];this.x=0;this.y+=this.tall+4;this.tall=0}
+  // A full sheet still has room under its lower pictures and at the ends of its rows.
+  const at=this.y+h>this.h?this.gap(w+4,h):undefined;if(!at&&this.y+h>this.h){Print.lost.push(`${key} (${w} x ${h} on ${this.w} x ${this.h})`);return [0,0,.001,.001]}
+  const [x,y]=at??[this.x,this.y];if(!at){this.row.push([x,w+4,h+4]);this.x+=w+4;this.tall=max(this.tall,h)}
   this.jobs.push(c=>{c.save();c.translate(x,y);c.beginPath();c.rect(0,0,w,h);c.clip();draw(c,w,h);c.restore()})
   const f=[(x+.5)/this.w,1-(y+h-.5)/this.h,(x+w-.5)/this.w,1-(y+.5)/this.h];this.faces.set(key,f);return f
  }
@@ -47,15 +61,22 @@ export class Print{
   const [a,b,c]=q,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=hypot(...n)||1
   for(let i=2;i<q.length;i++)for(const j of [0,i-1,i]){this.p.push(...q[j]);this.n.push(n[0]/l,n[1]/l,n[2]/l);this.uv.push(...at[j])}
  }
+ // A picture on cloth. P gives every point of it, u and v from 0 to 1, u to the right and v up on the side where it is read.
+ cloth(P:(u:number,v:number)=>P3,nu:number,nv:number,f:number[],part:[number,number]=[0,1]){
+  const e=.004,N=(u:number,v:number)=>{const a=P(max(0,u-e),v),b=P(min(1,u+e),v),c=P(u,max(0,v-e)),d=P(u,min(1,v+e)),x=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],y=[d[0]-c[0],d[1]-c[1],d[2]-c[2]],n=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...n)||1;return n.map(q=>q/l)}
+  const at:[P3,number[],number,number][]=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)at.push([P(i/nu,j/nv),N(i/nu,j/nv),f[0]+(f[2]-f[0])*(part[0]+(part[1]-part[0])*i/nu),f[1]+(f[3]-f[1])*j/nv])
+  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i;for(const k of [a,a+1,a+nu+2,a,a+nu+2,a+nu+1]){const [q,n,s,t]=at[k];this.p.push(...q);this.n.push(...n);this.uv.push(s,t)}}
+ }
  // Upright board in the plane of the rail. w by h metres, centre x y, facing the ring.
  board(x:number,y:number,z:number,w:number,h:number,f:number[]){this.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],f)}
  into(root:T.Object3D,name='Printed signs'){
   if(!this.p.length)return
   // The card holds only as much of the sheet as is printed. In steps of 128 dots, so that the smaller copies are the same too.
   const h=min(this.h,ceil((this.y+this.tall+4)/128)*128),uv=this.uv.map((v,i)=>i%2?1-(1-v)*this.h/h:v)
+  // A sign hangs a finger's breadth before its wall. From the far end of the ring that is less than the depth of a picture can tell apart.
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   const map=canvasTexture(this.w,h,c=>{c.fillStyle='#777';c.fillRect(0,0,this.w,h);for(const j of this.jobs)j(c)});map.anisotropy=8
-  const m=new T.Mesh(g,new T.MeshStandardMaterial({map,roughness:.55}));m.name=name;m.receiveShadow=true;root.add(m);return m
+  const m=new T.Mesh(g,new T.MeshStandardMaterial({map,/* Printed vinyl is satin. At .55 the low sun washed every navy board to grey. */roughness:.76,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6,alphaTest:this.cut?.35:0}));m.name=name;m.receiveShadow=true;root.add(m);return m
  }
 }
 export const words=(text:string,paper:string,ink:string,face='600',fit=.62)=>(c:CanvasRenderingContext2D,w:number,h:number)=>{
@@ -96,15 +117,16 @@ export function seats(root:T.Object3D,list:Seat[],low:boolean,span=44){
 export function begin(m:Making,open:Open,seed:number){
  live(m.site,m.low)
  const root=group(m.sc,m.at.position.x,m.at.position.y,m.at.position.z);root.rotation.copy(m.at.rotation);root.name='Grandstand frame'
- const a=m.at.rotation.y,s=sin(a),c=cos(a),r=dice(4409+seed),list:Seat[]=[]
+ const a=m.at.rotation.y,s=sin(a),c=cos(a),r=dice(4409+seed),list:Seat[]=[],flags=waving(m.site)
  const k:Work={b:new Body(),glass:group(root),rooms:group(root),print:new Print(),low:m.low,r,open,seats:list,
-  // One in eighty waves a small flag, most of them that of the country. Those go to the bays, whose hands hold things.
-  person(x,y,z,sit,turn=0,role){const lit=.5+.5*open(x,y+.9,z,0,1,0),p:Patron={x:m.at.position.x+c*x+s*z,y:m.at.position.y+y,z:m.at.position.z-s*x+c*z,yaw:a+turn+(r()-.5)*(sit?.3:.9),size:.92+.14*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:(1.02-.26*r())*lit,row:0,seated:sit,...(role?{role}:{})}
-   if(!role&&m.bays&&sit&&p.phase*97%1<.0125){p.team=[5,5,5,0,1,2][floor(p.phase*31)%6];if(!m.bays.length)m.bays.push({x:0,z:0,people:[]});m.bays[0].people.push(p)}else m.guests?.push(p)}}
+  fly:f=>m.flown?.push({...f,at:[m.at.position.x+c*f.at[0]+s*f.at[2],m.at.position.y+f.at[1],m.at.position.z-s*f.at[0]+c*f.at[2]],dir:f.dir-a}),
+  // One in eighty waves a small flag, most of them that of the country; how many it really is, the place says. Those go to the bays, whose hands hold things.
+  person(x,y,z,sit,turn=0,as){const at=as==='leans'||as==='peers'?as:undefined,role=at?undefined:as as Role|undefined,lit=.5+.5*open(x,y+.9,z,0,1,0),p:Patron={x:m.at.position.x+c*x+s*z,y:m.at.position.y+y,z:m.at.position.z-s*x+c*z,yaw:a+turn+(r()-.5)*(role==='tv'?.06:at?.34:sit?.3:.9),size:.92+.14*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:(1.02-.26*r())*lit,row:0,seated:sit,...(at?{watches:at}:role?{role}:{})}
+   if(!role&&m.bays&&sit&&p.phase*97%1<flags){p.team=[5,5,5,0,1,2][floor(p.phase*31)%6];if(!m.bays.length)m.bays.push({x:0,z:0,people:[]});m.bays[0].people.push(p)}else m.guests?.push(p)}}
  k.b.dry=m.side<4
  return {root,k,end(){
   const frame=group(root);k.b.into(frame);settle(frame,{open})
-  glazing(m.sc as T.Scene,k.rooms as T.Group,m.night,false,'Lounge windows');glazing(m.sc as T.Scene,k.glass as T.Group,m.night,false,'Wind screens',true)
+  glazing(m.air??m.sc as T.Scene,k.rooms as T.Group,m.night,false,'Lounge windows');glazing(m.air??m.sc as T.Scene,k.glass as T.Group,m.night,false,'Wind screens',true)
   root.remove(k.glass,k.rooms);seats(root,list,m.low);k.print.into(root)
   return root
  }}
@@ -114,11 +136,17 @@ export function begin(m:Making,open:Open,seed:number){
 // glass: clear sheets. rooms: windows with a room behind.
 export type Work={b:Body,glass:T.Object3D,rooms:T.Object3D,print:Print,low:boolean,r:()=>number,open:Open,seats:Seat[],
  // `role`: a guest of the boxes or somebody who waits on them (web/people/crowd-loge.ts). Everybody else is the public.
- person:(x:number,y:number,z:number,sit:boolean,turn?:number,role?:Role)=>void}
-export type Exit={x:number,w:number,from:number,to:number,name?:string,way?:string}
+ /* lawn: they sit on the ground, which falls so many metres on one before their feet. */person:(x:number,y:number,z:number,sit:boolean,turn?:number,role?:Role|Watcher,lawn?:number)=>void,
+ // The cloth of a flag, in the metres of the work. Whoever has nowhere to put it leaves the pole bare.
+ fly?:(f:Flown)=>void}
+// `floor` is where one walks in, when the way out is cut down to the ground: then the front wall is open there too. `lined` is a paint on the
+// inside of the cheeks and over the door, `side` a narrow stair on either hand of it.
+export type Exit={x:number,w:number,from:number,to:number,name?:string,way?:string,floor?:number,lined?:T.Material,side?:number}
 // What is a good day for a stand is not yet a Grand Prix: there the last seats go too. How many of them come is up to the
 // class (attendance() in season.ts). A stand that is kept half empty on purpose stays so.
 const sold=(full=.74)=>full<.6?full:1-.2*(1-full)
+// Performance leaves out one guest in four, never two one above the other: every second seat left blue stripes in a full stand.
+export const taken=(low:boolean,seat:number,row:number)=>!low||(seat+2*row)%4!==3
 type Bank={x0:number,x1:number,y:number,z:number,rows:number,up:number,back:number,blocks:number,aisle?:number,pitch?:number,exits?:Exit[],seat:(x:number,row:number)=>number,full?:number,foot?:number,first?:number,rail?:'tube'|'glass',shade?:number,step?:T.Material,wall?:T.Material}
 // Rows of precast steps in units as long as a block, with a stair at every joint.
 const tone=new T.Color(),hsl={h:0,s:0,l:0}
@@ -127,10 +155,12 @@ const faded=(c:number,t:number)=>{if(habit.low)return c;tone.set(c).getHSL(hsl);
 export function bank(k:Work,o:Bank){
  const {b,low}=k,{y,z,rows,up,back,blocks}=o,w=(o.x1-o.x0)/blocks,aisle=o.aisle??1.2,pitch=o.pitch??.56,full=sold(o.full),foot=o.foot??0,step=o.step??P.precast(),dark=deep()
  const zf=(j:number)=>z-j*back+back/2,ty=(j:number)=>y+j*up,cut=(j:number)=>(o.exits??[]).filter(e=>j>=e.from&&j<=e.to)
- // What shows in the joints and under the seats of the exits.
- b.quad(dark,[o.x0,y-.5,zf(0)-.03],[o.x1,y-.5,zf(0)-.03],[o.x1,ty(rows-1)-.5,zf(rows)-.03],[o.x0,ty(rows-1)-.5,zf(rows)-.03])
- // The underside of the terrace, for whoever walks behind it.
- b.quad(P.concrete(),[o.x1,y-.62,zf(0)-.03],[o.x0,y-.62,zf(0)-.03],[o.x0,ty(rows-1)-.62,zf(rows)-.03],[o.x1,ty(rows-1)-.62,zf(rows)-.03],[1,0,0])
+ // What shows in the joints, and the underside of the terrace for whoever walks behind it. Both stop at the ways out, or one would look at a slope
+ // where the passage is.
+ const outs=o.exits??[],rake=(j:number)=>y+(ty(rows-1)-y)*j/rows,bands=[...new Set([0,rows,...outs.flatMap(e=>[max(0,e.from),min(rows,e.to+1)])])].sort((p,q)=>p-q)
+ for(let i=0;i+1<bands.length;i++){const [j,q]=[bands[i],bands[i+1]];let part:[number,number][]=[[o.x0,o.x1]]
+  for(const e of cut(j))part=part.flatMap(([m,n])=>e.x+e.w/2<=m||e.x-e.w/2>=n?[[m,n]]:[[m,e.x-e.w/2],[e.x+e.w/2,n]].filter(([m,n])=>n-m>.05) as [number,number][])
+  for(const [m,n] of part){const z0=zf(j)-.03,z1=zf(q)-.03;b.quad(dark,[m,rake(j)-.5,z0],[n,rake(j)-.5,z0],[n,rake(q)-.5,z1],[m,rake(q)-.5,z1]);b.quad(P.concrete(),[n,rake(j)-.62,z0],[m,rake(j)-.62,z0],[m,rake(q)-.62,z1],[n,rake(q)-.62,z1],[1,0,0])}}
  for(let j=0;j<rows;j++)for(let i=0;i<blocks;i++){
   let part:[number,number][]=[[o.x0+i*w+.008,o.x0+(i+1)*w-.008]]
   for(const e of cut(j))part=part.flatMap(([p,q])=>e.x+e.w/2<=p||e.x-e.w/2>=q?[[p,q]]:[[p,e.x-e.w/2],[e.x+e.w/2,q]].filter(([m,n])=>n-m>.05) as [number,number][])
@@ -151,16 +181,17 @@ export function bank(k:Work,o:Bank){
   // The works ordered new shells for part of a row, and the maker's colour had moved a little. The sun does the rest.
   const q=lot([c,j,z],7),from=floor(n*lot([c,j,z],8)*.7),to=q<.07*habit.age+.012?from+3+floor(n*.6*lot([c,j,z],9)):-1
   for(let s=0;s<n;s++){
-   const x=c+(s-(n-1)/2)*pitch;if(cut(j).some(e=>abs(x-e.x)<e.w/2+.24))continue
+   const x=c+(s-(n-1)/2)*pitch;if(cut(j).some(e=>abs(x-e.x)<e.w/2+.24+(e.side??0)))continue
    const lit=k.open(x,ty(j)+.5,z-j*back,0,1,0)*(o.shade??1);k.seats.push([x,ty(j),z-j*back-.06,0,s>=from&&s<to?fresh(o.seat(x,j),q*97%1):faded(o.seat(x,j),lot([x,j,z],3)),lit])
    if(--left<0){left=floor(k.r()*3.2);here=k.r()<full}
-   if(here&&(!low||s%2===0))k.person(x,ty(j),z-j*back-.02,true)
+   if(here&&taken(low,s,j))k.person(x,ty(j),z-j*back-.02,true)
   }
  }
  // Stairs: half steps with a pale edge, a number on each row, a tube to hold.
  for(let i=0;i<=blocks;i++){
   const inner=i>0&&i<blocks,x=o.x0+i*w+(i===0?aisle/4+.12:i===blocks?-aisle/4-.12:0),W=inner?aisle:aisle/2
   for(let j=0;j<rows;j++){
+   if(cut(j).some(e=>abs(x-e.x)<e.w/2))continue
    const Y=ty(j),Z=zf(j);if(!low){const t=1-habit.age*.42*lot([x,j,Z],4)**2;b.hue=[t,t,t]}
    if(j<rows-1)b.slab(step,x,Y+up/4,Z-back*.75,W,up/2,back/2,'bk',[1,0,0])
    if(!low){b.slab(nosing(),x,Y+.004,Z-.05,W-.06,.012,.055,'bk',[1,0,0]);if(j<rows-1)b.slab(nosing(),x,Y+up/2+.004,Z-back/2-.05,W-.06,.012,.055,'bk',[1,0,0])}
@@ -172,17 +203,21 @@ export function bank(k:Work,o:Bank){
    if(t<.55)for(const e of t<.30?[-1,1]:[way])k.person(x+.25*e,ty(j)-.04,zf(j+1)-.10,true,-.22*e)
    if(u<.45&&abs(late-j)>1)k.person(x-.28*way,ty(late),zf(late)-.20,false,.25*way)
    if(u>.40)k.person(x+.26*way,ty(rows-1),zf(rows-1)-.42,false,-.2*way)}
-  if(inner&&!low)for(let j=0;j+2<rows;j+=4){const e=min(rows-1,j+3),A:P3=[x+.06,ty(j),zf(j)-.2],B:P3=[x+.06,ty(e),zf(e)-.2],u=(p:P3,h:number):P3=>[p[0],p[1]+h,p[2]];b.pipe(P.zinc(),[A,u(A,.9),u(along(A,B,.03),.96),u(along(A,B,.97),.96),u(B,.9),B],.022,6);b.pipe(P.zinc(),[u(along(A,B,.01),.5),u(along(A,B,.99),.5)],.014,5)}
+  if(inner&&!low)for(let j=0;j+2<rows;j+=4){const e=min(rows-1,j+3);if(outs.some(q=>abs(x-q.x)<q.w/2&&q.from<=e&&q.to>=j))continue
+   const A:P3=[x+.06,ty(j),zf(j)-.2],B:P3=[x+.06,ty(e),zf(e)-.2],u=(p:P3,h:number):P3=>[p[0],p[1]+h,p[2]];b.pipe(P.zinc(),[A,u(A,.9),u(along(A,B,.03),.96),u(along(A,B,.97),.96),u(B,.9),B],.022,6);b.pipe(P.zinc(),[u(along(A,B,.01),.5),u(along(A,B,.99),.5)],.014,5)}
  }
+ // The narrow stairs beside a way out.
+ for(const e of outs)if(e.side)for(const h of [-1,1])for(let j=e.from;j<=e.to;j++){const x=e.x+h*(e.w/2+.17+e.side/2),W=e.side-.1,Y=ty(j),Z=zf(j);b.slab(step,x,Y+up/4,Z-back*.75,W,up/2,back/2,'bk',[1,0,0]);if(!low){b.slab(nosing(),x,Y+.004,Z-.05,W-.06,.012,.055,'bk',[1,0,0]);b.slab(nosing(),x,Y+up/2+.004,Z-back/2-.05,W-.06,.012,.055,'bk',[1,0,0])}}
  // Front wall with thickness, a coping, and a rail that keeps the front row back.
- const Z=zf(0)+.13,top=y+.34,bays=blocks*2
- for(let i=0;i<bays;i++){const v=(o.x1-o.x0)/bays;b.slab(o.wall??P.concrete(),o.x0+(i+.5)*v,(top+foot)/2,Z,v-.014,top-foot,.2,'b',[1,0,0]);b.slab(P.precast(),o.x0+(i+.5)*v,top+.03,Z,v-.014,.06,.3,'',[1,0,0])}
- fence(b,[o.x0,top+.06,Z],[o.x1,top+.06,Z],.72,o.rail??'tube',low,k.glass)
+ const Z=zf(0)+.13,top=y+.34,bays=blocks*2,ends=outs.filter(e=>e.floor!==undefined&&!e.from&&e.floor<y-.6).sort((p,q)=>p.x-q.x).flatMap(e=>[e.x-e.w/2-.16,e.x+e.w/2+.16]),line=[o.x0,...ends,o.x1]
+ for(let g=0;g<line.length;g+=2){const [a,c]=[line[g],line[g+1]],n=max(1,round((c-a)/(o.x1-o.x0)*bays)),v=(c-a)/n
+  for(let i=0;i<n;i++){b.slab(o.wall??P.concrete(),a+(i+.5)*v,(top+foot)/2,Z,v-.014,top-foot,.2,'b',[1,0,0]);b.slab(P.precast(),a+(i+.5)*v,top+.03,Z,v-.014,.06,.3,'',[1,0,0])}
+  fence(b,[a,top+.06,Z],[c,top+.06,Z],.72,o.rail??'tube',low,k.glass)}
  if(!low){
   // What a day leaves on the front of a stand: marks of water at the joints, a coat or a rug over the rail.
-  b.wall(o.wall??P.concrete(),0,[o.x0,0,Z+.1],[o.x1,0,Z+.1],foot,top,[1,0,0]);for(let i=1;i<bays*2;i++){const x=o.x0+i*(o.x1-o.x0)/bays/2,t=lot([x,foot,Z]);if(t<.6)b.drip(0,[x+.2*(t-.3),top,Z+.1],.14+.4*t,.4+1.6*t*t,.6+.2*t)}
-  if(o.x1-o.x0>8)tied(b,o.x0,o.x1,top+.32,Z+.13)
-  for(let i=0,n=round((o.x1-o.x0)/11);i<n;i++){const t=lot([i+site()*.37,o.x0,Z],2),x=o.x0+(i+.15+.7*t)*(o.x1-o.x0)/n;if(t<.35)thrown(b,x,top+.78,Z,.2+.14*lot([i,o.x0,Z],3),[0x34506e,0x8d2f2f,0xd8cfb8,0x3d5a43,0x7d6b4d,0x2a2d31][floor(t*31)%6],t)}
+  for(let g=0;g<line.length;g+=2)b.wall(o.wall??P.concrete(),0,[line[g],0,Z+.1],[line[g+1],0,Z+.1],foot,top,[1,0,0]);const stands=(x:number)=>line.filter(q=>q<x).length%2===1;for(let i=1;i<bays*2;i++){const x=o.x0+i*(o.x1-o.x0)/bays/2,t=lot([x,foot,Z]);if(t<.6&&stands(x))b.drip(0,[x+.2*(t-.3),top,Z+.1],.14+.4*t,.4+1.6*t*t,.6+.2*t)}
+  for(let g=0;g<line.length;g+=2)if(line[g+1]-line[g]>8)tied(b,line[g],line[g+1],top+.32,Z+.13)
+  for(let i=0,n=round((o.x1-o.x0)/11);i<n;i++){const t=lot([i+site()*.37,o.x0,Z],2),x=o.x0+(i+.15+.7*t)*(o.x1-o.x0)/n;if(t<.35&&stands(x))thrown(b,x,top+.78,Z,.2+.14*lot([i,o.x0,Z],3),[0x34506e,0x8d2f2f,0xd8cfb8,0x3d5a43,0x7d6b4d,0x2a2d31][floor(t*31)%6],t)}
  }
  for(const e of o.exits??[])exit(k,o,e)
 }
@@ -199,20 +234,20 @@ export function clear(g:T.Object3D,x:number,y:number,z:number,w:number,h:number,
 // A way out through the seats: cheeks, a lintel with a sign, and the passage behind.
 function exit(k:Work,o:Bank,e:Exit){
  const {b,low}=k,{up,back}=o,wall=P.concrete(),zf=(j:number)=>o.z-j*back+back/2,ty=(j:number)=>o.y+j*up,l=e.x-e.w/2,r=e.x+e.w/2
- const f=ty(e.from)-up,z0=zf(e.from),z1=zf(e.to+1),top=ty(e.to+1),t=.16,head=min(f+2.15,top-.18)
+ const f=e.floor??ty(e.from)-up,z0=zf(e.from),z1=zf(e.to+1),top=ty(e.to+1),t=.16,head=min(ty(e.from)-up+2.15,top-.18),lined=e.lined??wall
  b.quad(paint('precast',0x8f8b81),[l,f+.01,z0+.02],[r,f+.01,z0+.02],[r,f+.01,z1-5],[l,f+.01,z1-5],[1,0,0])
  for(const s of [-1,1]){
   const x=s<0?l:r,i=x-s*t/2+s*t,a=min(x,x+s*t),c=max(x,x+s*t);void i
   // The cheek climbs with the rows and stands above the seats.
   const y0=ty(e.from)+.55,y1=top+.62,P0:P3[]=[[0,f-.4,z0+.05],[0,f-.4,z1],[0,y1,z1],[0,y0,z0+.05]],at=(q:P3,x_:number):P3=>[x_,q[1],q[2]]
-  b.quad(wall,at(P0[0],c),at(P0[1],c),at(P0[2],c),at(P0[3],c),[0,0,1]);b.quad(wall,at(P0[1],a),at(P0[0],a),at(P0[3],a),at(P0[2],a),[0,0,1])
+  b.quad(s<0?lined:wall,at(P0[0],c),at(P0[1],c),at(P0[2],c),at(P0[3],c),[0,0,1]);b.quad(s<0?wall:lined,at(P0[1],a),at(P0[0],a),at(P0[3],a),at(P0[2],a),[0,0,1])
   b.quad(P.precast(),at(P0[3],a),at(P0[3],c),at(P0[2],c),at(P0[2],a),[0,0,1]);b.quad(wall,at(P0[0],a),at(P0[0],c),at(P0[3],c),at(P0[3],a),[0,1,0])
   b.pipe(P.zinc(),[[(a+c)/2,y0,z0],[(a+c)/2,y0+.32,z0-.05],[(a+c)/2,y1+.32,z1]],.024,6)
  }
  // A bin on one side, the extinguisher the fire officer asked for on the other.
  if(!low){bin(b,r-.36,f+.01,z1-.45);const y=f+.75;b.slab(paint('steel',0xf0efe8),l+.09,y+.98,z1-.7,.012,.24,.24,'l');b.slab(paint('steel',0xb8231f),l+.1,y+.98,z1-.7,.012,.18,.18,'l');extinguisher(b,l+.18,y,z1-.7)}
  // Lintel, its parapet and the number of the block.
- b.slab(wall,e.x,(head+top+.62)/2,z1-.1,e.w,top+.62-head,.2,'',[1,0,0]);b.pipe(P.zinc(),[[l-.08,top+.94,z1-.1],[r+.08,top+.94,z1-.1]],.024,6)
+ b.slab(lined,e.x,(head+top+.62)/2,z1-.1,e.w,top+.62-head,.2,'',[1,0,0]);b.pipe(P.zinc(),[[l-.08,top+.94,z1-.1],[r+.08,top+.94,z1-.1]],.024,6)
  if(e.name){const s=k.print.face('exit'+e.name,256,72,(c,w,h)=>{c.fillStyle='#1d3f7d';c.fillRect(0,0,w,h);c.fillStyle='#f4f2ea';c.font='700 56px "Barlow Condensed",sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillText(e.name!,14,h*.54);c.font='500 24px "Barlow Condensed",sans-serif';c.fillText('Block',92,h*.34);c.fillText(e.way??'Rows 1–14',92,h*.72);c.textAlign='right';c.font='700 44px sans-serif';c.fillText('⇩',w-12,h*.54)});k.print.board(e.x,(head+top+.5)/2,z1+.006,min(e.w-.3,1.75),.49,s)}
  // Behind it the light falls away.
  const D=6,shade=(v:number)=>paint('render',new T.Color(0xb9b2a2).multiplyScalar(v).getHex()),n=low?1:3
@@ -318,8 +353,8 @@ export function flight(b:Body,a:P3,c:P3,w:number,low:boolean){
  for(let i=0;i<n;i++){const o=along(a,c,(i+.5)/n);b.bar(P.zinc(),off(o,-w/2,rise/n/2-.02),off(o,w/2,rise/n/2-.02),run/n+.03,.045)}
 }
 // A screen of steel and glass that closes the end of a stand against the wind.
-export function screen(k:Work,x:number,foot:(z:number)=>number,head:(z:number)=>number,z0:number,z1:number,step=2.1){
- const {b}=k,n=round((z0-z1)/step),d=(z0-z1)/n,m=paint('steel',0x8f999e)
+export function screen(k:Work,x:number,foot:(z:number)=>number,head:(z:number)=>number,z0:number,z1:number,step=2.1,colour=0x8f999e){
+ const {b}=k,n=round((z0-z1)/step),d=(z0-z1)/n,m=paint('steel',colour)
  for(let i=0;i<=n;i++){const z=z0-i*d,h=head(z);if(h-foot(z)>.3)b.slab(m,x,(foot(z)+h)/2,z,i%3?.08:.16,h-foot(z),i%3?.08:.16,'tb')}
  const y0=foot(z0),y1=max(head(z0),head(z1),head((z0+z1)/2));for(let y=ceil(y0/1.02)*1.02;y<y1;y+=1.02){let a:number|undefined;for(let i=0;i<=n*2+1;i++){const z=z0-i*d/2,ok=i<=n*2&&y>foot(z)&&y<head(z)-.05;if(ok&&a===undefined)a=z;if(!ok&&a!==undefined){const e=z+d/2;if(a-e>.2)b.slab(m,x,y,(a+e)/2,.06,.06,a-e,'kf');a=undefined}}}
  for(let i=0;i<n;i++){const z=z0-(i+.5)*d,lo=max(foot(z),foot(z+d/2)),h=min(head(z-d/2),head(z+d/2))-lo;if(h>.4)clear(k.glass,x,lo+h/2,z,d-.1,h-.06,PI/2)}
@@ -343,7 +378,7 @@ export function bend(k:Work,o:{cx:number,cz:number,r0:number,from:number,to:numb
   }
   const mid=r+back*.5,arc=abs(span)*mid/o.blocks,s=floor((arc-aisle)/.56)
   for(let i=0;i<o.blocks;i++){let here=k.r()<sold(o.full),left=2
-   for(let q=0;q<s;q++){const a=o.from+span*((i+.5)+((q-(s-1)/2)*.56)/arc)/o.blocks,p=at(mid+.06,a,y);k.seats.push([...p,-a,o.seat(j),k.open(p[0],y+.5,p[2],0,1,0)]);if(--left<0){left=floor(k.r()*3.2);here=k.r()<sold(o.full)}if(here&&(!low||q%2===0))k.person(p[0],y,p[2],true,-a)}}
+   for(let q=0;q<s;q++){const a=o.from+span*((i+.5)+((q-(s-1)/2)*.56)/arc)/o.blocks,p=at(mid+.06,a,y);k.seats.push([...p,-a,o.seat(j),k.open(p[0],y+.5,p[2],0,1,0)]);if(--left<0){left=floor(k.r()*3.2);here=k.r()<sold(o.full)}if(here&&taken(low,q,j))k.person(p[0],y,p[2],true,-a)}}
   // Half steps in the aisles.
   for(let i=1;i<o.blocks;i++)if(j<rows-1){const a=o.from+span*i/o.blocks,h=aisle/2/(r+back*.75),q=y+up/2,[A,C]=[a-h,a+h],r1=r+back/2,r2=r+back,l:P3=[cos(a),0,sin(a)];b.quad(step,at(r1,A,y),at(r1,C,y),at(r1,C,q),at(r1,A,q),l);b.quad(step,at(r1,A,q),at(r1,C,q),at(r2,C,q),at(r2,A,q),l);if(!low)for(const [R,Y] of [[r,y],[r1,q]])b.quad(nosing(),at(R+.02,A,Y+.008),at(R+.02,C,Y+.008),at(R+.075,C,Y+.008),at(R+.075,A,Y+.008),l)}
  }

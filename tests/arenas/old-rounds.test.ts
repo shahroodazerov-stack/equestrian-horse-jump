@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs'
 import {neutral} from '../../content/horse'
 import {coursesAt,courseAt,formerly,stops,visit} from '../../content/circuit'
 import type {Course} from '../../content/courses'
-import {floorAt,floorOf,floors,inside,shownIn} from '../../content/small'
+import {floorAt,floorOf,floors,inside,roomy,shownIn} from '../../content/small'
 import {Run} from '../../web/run'
 import {empty,hash} from '../../web/sim'
 import {again,ride} from '../show/rides'
@@ -32,8 +32,10 @@ for(const site of Object.keys(floors).map(Number)){
   const kept=JSON.parse(JSON.stringify(r)) as typeof r,run=old?new Run(last,kept.c,kept.horse,kept.help,kept.fatigue,kept.start,kept):again(kept);run.seek(kept.ticks)
   assert.equal(run.s[27],r.result.score);assert.equal(run.s[26],r.result.time);assert.equal(run.s[29],r.result.status)
   const view=shownIn(kept.c),f=floorOf(view)
-  assert.deepEqual(f,floorAt(),`${r.c.name}: shown in a ring that is too small`)
-  assert.notEqual(view.circuit!.site,site);assert.equal(shownIn(kept.c),view,'a new place for every picture')
+  // A ring that has grown shows it where it was ridden.
+  if(roomy(floorAt(site)))assert.equal(view,kept.c)
+  else{if(!roomy(f))assert.deepEqual(f,floorAt(),`${r.c.name}: shown in a ring that is too small`);assert.notEqual(view.circuit!.site,site)}
+  assert.equal(shownIn(kept.c),view,'a new place for every picture')
   for(const g of view.g)assert(inside(f,g.p[0],-g.p[1])>2)
   rides++
  }

@@ -79,14 +79,38 @@ const followShader=`
 // horse. A distant light whose shadow radius lies above highFrom is read like that;
 // what lies over it is the reach of the blur in points of its map.
 export const highFrom=100
+// How many metres the map of the distant light is deep, along the sun.
+export const farDeep=459
+// A tower that stands a hundred metres off lays a shade over the ring whose edge is a metre wide, and beside it that of a pole is sharp. A
+// distant light with a radius from tallFrom on looks for what stands more than tallOver metres towards the sun and softens that by its
+// distance. What lies over tallFrom is a thousandth of the map for each metre.
+export const tallFrom=40,tallOver=28
+export const tallRadius=(c:{left:number,right:number,top:number,bottom:number})=>tallFrom+2000/(c.right-c.left+c.top-c.bottom)
+// Where towers stand so near that their shade gets into the ring.
+export const towered:ReadonlySet<string>=new Set(['miami'])
 // Half the looks of a sharp still are enough while the frames are gathered, as long as every
 // picture looks at other places: ten of them bring more than a still has. No shader is told
 // the number of the picture, but the lens is never twice in the same place while he rides.
-const looks={high:10,search:9,blur:14}
+const looks={high:10,search:9,blur:14,tall:7}
 const turnOf='6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+dot(viewMatrix[3].xyz,vec3(13.7,91.1,47.3))+dot(viewMatrix[0].xyz,vec3(437.,613.,271.)))'
 const highShader=`
  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
+ float tallShade(sampler2D map,vec2 size,float strength,float bias,float each,vec4 at){
+  vec3 p=at.xyz/at.w;float near_=getShadow(map,size,strength,bias,1.,at);
+  if(any(lessThan(p,vec3(0.)))||any(greaterThan(p,vec3(1.))))return near_;
+  float turn=${turnOf},high_=p.z-${tallOver}./${farDeep}.,far_=0.,hits=0.,lit=0.;
+  for(int i=0;i<${looks.tall};i++){float r=(float(i)+.5)/${looks.tall}.*.85*each,a=float(i)*2.39996+turn,z=shadowDepth(textureLod(map,p.xy+r*vec2(cos(a),sin(a)),0.));if(z<high_){far_+=p.z-z;hits+=1.;}}
+  if(hits<.5)return near_;
+  if(hits>${looks.tall}.-.5)return 1.-strength;
+  float wide=min(.85,far_/hits*${farDeep}.*.0047)*each;
+  for(int i=0;i<${looks.high};i++){float r=sqrt((float(i)+.5)/${looks.high}.)*wide,a=float(i)*2.39996+turn;lit+=step(high_,shadowDepth(textureLod(map,p.xy+r*vec2(cos(a),sin(a)),0.)));}
+  lit/=${looks.high}.;
+  // The map knows only what is nearest to the sun. Past the middle of the soft edge that is the tower, and the fence before it is lost:
+  // so the shade of the fence is gone by then, on both sides of that line.
+  return mix(1.,lit,strength)*mix(1.,near_,smoothstep(.5,1.,lit));
+ }
  float highShade(sampler2D map,vec2 size,float strength,float bias,float radius,vec4 at){
+  if(radius>=${tallFrom}.&&radius<=${highFrom}.)return tallShade(map,size,strength,bias,(radius-${tallFrom}.)*.001,at);
   if(radius<=${highFrom}.)return getShadow(map,size,strength,bias,radius,at);
   vec3 p=at.xyz/at.w;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.)return 1.;
   float reach=radius-${highFrom}.,turn=${turnOf},lit=0.;
@@ -119,7 +143,7 @@ function softly(chunk:string){
   float turn=${turnOf},near_=0.,hits=0.;
   // The ground itself rises towards the lamp by up to .45 of the way.
   for(int i=0;i<${looks.search};i++){
-   float r=(float(i)+.5)/${looks.search}.*lamp*.034,a=float(i)*2.39996+turn,z=unpackRGBAToDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.));
+   float r=(float(i)+.5)/${looks.search}.*lamp*.034,a=float(i)*2.39996+turn,z=shadowDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.));
    if(z<at.z-r*.45){near_+=z;hits+=1.;}
   }
   if(hits<.5)return 1.;
@@ -128,7 +152,7 @@ function softly(chunk:string){
   float wide=clamp((at.z-near_/hits)*lamp,1.4/size.x,lamp*.034),lit=0.;
   for(int i=0;i<${looks.blur};i++){
    float r=sqrt((float(i)+.5)/${looks.blur}.)*wide,a=float(i)*2.39996+turn;
-   lit+=step(at.z-r*.45,unpackRGBAToDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.)));
+   lit+=step(at.z-r*.45,shadowDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.)));
   }
   return lit/${looks.blur}.;
  }
@@ -157,6 +181,21 @@ export function easeTerminator(){
 
 // How far from the centre of a surveyed ring things throw a real shadow.
 export const shadeReach={x:104,z:114}
+// A ring that runs on far beyond the old field takes the shade with it: what stands 32 m behind its far end still throws one.
+export const shadeOver=(north:number)=>{const far=Math.max(shadeReach.z,north+32),near=far>shadeReach.z?100:shadeReach.z;return {x:shadeReach.x,z:(far+near)/2,mid:(near-far)/2}}
+// Where a great house stands behind the ring and everybody looks at it all day, the box goes out to it on that side: half its size along x,
+// and where its middle lies. The hospital in London with its porch and its covered walk was lit like a drawing without this.
+export const shadeFar:Readonly<Record<string,{x:number,mx:number,z?:number,mid?:number}>>={london:{x:152,mx:66},/* The first rows of La Condamine, from the wall up to the station. */monaco:{x:148,mx:44},
+ // The Grandes Écuries stand 124 m to the left of the ring in Chantilly: their cornices, dormers and arches.
+ chantilly:{x:148,mx:-44},
+ // The white slabs behind the main stand of Baji Koen: a balcony along every floor, and deep shade under each.
+ tokyo:{x:104,mx:0,z:150,mid:-49},
+ // The hotel and the offices behind the far corner of Dublin, which fill the middle of the picture from the new stand.
+ dublin:{x:147,mx:43,z:150,mid:-10}}
+// A place to draw a shadow into that holds depth and no colour.
+// Sixteen bits are enough: over the 460 metres of the widest sun one step is 7 mm, and a shadow stands 90 mm off what throws it. In the
+// near one, 98 metres deep, a step is 1.5 mm of 18. It is half the memory, and half of what every look at a shadow fetches.
+export const depthSheet=(side:number)=>Object.assign(new T.WebGLRenderTarget(side,side,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:new T.DepthTexture(side,side,T.UnsignedShortType)}),{depthOnly:true})
 const away=new T.PerspectiveCamera(1,1,.1,1),blind=new T.WebGLRenderTarget(1,1)
 away.position.set(0,6000,0);away.lookAt(0,7000,1);away.updateMatrixWorld()
 // Aiming at the sky leaves out what three.js culls, and not what is never culled: the grass, the crowd and the clouds of a
@@ -164,7 +203,7 @@ away.position.set(0,6000,0);away.lookAt(0,7000,1);away.updateMatrixWorld()
 // on it, because all shaders of the game would be looked up anew if a picture had fewer of them, and the fences that
 // choose their own detail. While the shadow itself is drawn it sees the usual layer again.
 const nothing=31
-export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number,z:number,mid:number,moving:boolean}){
+export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number,z:number,mid:number,mx?:number,moving:boolean}){
  const light=new T.DirectionalLight(0xffffff,0),sun=axis.clone().normalize()
  light.name='Distant shadow';light.castShadow=true
  light.shadow.mapSize.setScalar(size)
@@ -178,7 +217,7 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
   const p=new T.Vector3(x,0,z)
   across=Math.max(across,Math.abs(p.dot(right)));along=Math.max(along,Math.abs(p.dot(up)))
  }
- Object.assign(camera,{left:-across,right:across,top:along,bottom:-along,near:1,far:460})
+ Object.assign(camera,{left:-across,right:across,top:along,bottom:-along,near:1,far:1+farDeep})
  camera.updateProjectionMatrix()
  sc.add(light,light.target)
  let cx=NaN,cz=NaN
@@ -188,7 +227,7 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
   light.updateMatrixWorld();light.target.updateMatrixWorld()
  }
  const centre=(x:number,z:number)=>{cx=x;cz=z;aim(x,z);light.shadow.needsUpdate=true}
- centre(0,reach.mid)
+ centre(reach.mx??0,reach.mid)
  const casts=(o:T.Object3D)=>{
   if(!(o instanceof T.Mesh)||o.userData.noShadow)return false
   const m=o.material as T.Material
@@ -231,10 +270,10 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
  // a second later he has come one metre, and the picture changes in one moment as it did before.
  type Work={x:number,z:number,k:number,parts:number,part:Map<T.Object3D,number>}
  let spare:T.WebGLRenderTarget|undefined,work:Work|undefined
- // Both sheets are there before the ride. They share one depth buffer, which only the drawing needs.
+ // Both sheets are there before the ride. A sheet is only its depth, see tools/three/patch.ts.
  const sheets=(r:T.WebGLRenderer)=>{
-  const depthTexture=new T.DepthTexture(light.shadow.mapSize.x,light.shadow.mapSize.y),sheet=()=>{const t=new T.WebGLRenderTarget(light.shadow.mapSize.x,light.shadow.mapSize.y,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture});r.initRenderTarget(t);return t}
-  light.shadow.map=sheet();spare=sheet();light.shadow.map.texture.name=spare.texture.name='Distant shadow.shadowMap'
+  light.shadow.map=depthSheet(light.shadow.mapSize.x);spare=depthSheet(light.shadow.mapSize.x)
+  for(const t of [light.shadow.map,spare]){t.texture.name='Distant shadow.shadowMap';r.initRenderTarget(t)}
  }
  const end=light.shadow.dispose.bind(light.shadow);light.shadow.dispose=()=>{end();spare?.dispose();light.shadow.map=null;spare=work=undefined}
  const step=reach.x*.3,old=new T.Matrix4()
@@ -311,14 +350,14 @@ export function windowShade(low:boolean,half:readonly [number,number]=[2.3,2.4])
    for(int i=0;i<${search};i++){
     // Closest together in the middle, where a peak shades the eyes below it.
     float t=(float(i)+.5)/${search}.,r=t*t*lamp*.055,a=float(i)*2.39996+turn;
-    float z=unpackRGBAToDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.));
+    float z=shadowDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.));
     if(z<at.z-r*.22){near_+=z;hits+=1.;}
    }
    if(hits<.5)return 1.;
    float wide=clamp((at.z-near_/hits)*lamp,1.3/size.x,lamp*.07),lit=0.;
    for(int i=0;i<${taps};i++){
     float r=sqrt((float(i)+.5)/${taps}.)*wide,a=float(i)*2.39996+turn;
-    lit+=step(at.z-r*.22,unpackRGBAToDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.)));
+    lit+=step(at.z-r*.22,shadowDepth(textureLod(map,at.xy+r*vec2(cos(a),sin(a)),0.)));
    }
    return lit/${taps}.;
   }
