@@ -56,8 +56,8 @@ function leafage(low:boolean){
     #endif
     vLeaf=leaf;float loose=leaf.y*leaf.y*.045*air.y,wave=air.x*2.1+dot(at_.xz,vec2(.9,1.3));
     vec3 push_=vec3(cos(air.z),0.,sin(air.z))*loose*(.6+.4*sin(wave))+vec3(sin(wave*2.7),.35*sin(wave*3.3),cos(wave*2.3))*loose*.18;
-    vec2 r_=at_.xz-passing.xy;float k_=leaf.y*leaf.y*exp(-dot(r_,r_)/6.5);push_+=vec3(passing.z,0.,passing.w)*k_*(.013+.007*sin(wave*7.));
-    vec2 g_=at_.xz-landed.xy;float d_=length(g_);if(landed.z>=0.)push_+=vec3(g_.x,.35*d_,g_.y)/max(d_,.3)*leaf.y*leaf.y*landed.w*.11*exp(-d_*d_/16.-landed.z*2.5)*sin(landed.z*21.-d_*1.7);
+    vec2 r_=at_.xz-passing.xy;float bow_=min(leaf.y*leaf.y,1.),k_=bow_*exp(-dot(r_,r_)/6.5);push_+=vec3(passing.z,0.,passing.w)*k_*(.013+.007*sin(wave*7.));
+    vec2 g_=at_.xz-landed.xy;float d_=length(g_);if(landed.z>=0.)push_+=vec3(g_.x,.35*d_,g_.y)/max(d_,.3)*bow_*landed.w*.11*exp(-d_*d_/16.-landed.z*2.5)*sin(landed.z*21.-d_*1.7);
     #ifdef USE_BATCHING
     push_=push_*mat3(batchingMatrix)/dot(batchingMatrix[0].xyz,batchingMatrix[0].xyz);
     #endif
