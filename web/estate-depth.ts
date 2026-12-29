@@ -51,7 +51,7 @@ export function frontage(put:Put,f:Front){
  for(let k=0;k<=cols;k++){
   const u=k*w,first=!k,end=k===cols;if(u<u0-w*.1||u>u1+w*.1)continue
   if(first&&f.round[0]||end&&f.round[1])continue
-  if(kin===front.long){if(first||end||k%2===(own<.5?0:1))pier(first?.1:end?L-.1:u,.2,first||end?tint:tone(pale,.93),-.02,first?2:end?1:3)}
+  if(kin===front.long){if(first||end||k%2===(own<.5?0:1))pier(first?.1:end?L-.1:u,.2,first||end?tint:/* Between two flats stands a screen in the shade of the floor above, no white pillar (Monaco 0183). */tone(tint,.62),-.30,first?2:end?1:3)}
   else if(kin===front.loggia)pier(first?.2:end?L-.2:u,first||end?.4:.8,tint,0,first?2:end?1:3)
   else pier(first?.15:end?L-.15:u,.3,pale,0,first?2:end?1:3)
  }

@@ -50,7 +50,7 @@ const bank=(x:number,z:number)=>{
  const f=(l:readonly number[],v:number)=>{let i=0;while(i<l.length-2&&v>l[i+1])i++;return [i,min(1,Math.max(0,(v-l[i])/(l[i+1]-l[i])))] as const},[j,b]=f(lies.map(r=>r[0]),z),[i,a]=f(lineX,x),at=(q:number)=>lies[q][i+1]*(1-a)+lies[q][i+2]*a
  return -(at(j)*(1-b)+at(j+1)*b)/100
 }
-export const miami:Setting={fair:null,land:{city,woods:'dune',plants:wild,sown:p=>p.kind==='palm'&&p.x>-190&&abs(p.z)<240?undefined:p,town:()=>undefined,keep:(x,z,h)=>h>0||!(x>-52&&x<60&&z>-90&&z<120),earth:0xd8cbb4,breakers:true,chop:1.25,crests:8},whole:function*(s:Stage){
+export const miami:Setting={fair:null,land:{city,woods:'dune',plants:wild,sown:p=>p.kind==='palm'&&p.x>-190&&abs(p.z)<240?undefined:p,town:()=>undefined,keep:(x,z,h)=>h>0||!(x>-52&&x<60&&z>-90&&z<120),earth:0xd8cbb4,breakers:true,chop:1.25,crests:5},whole:function*(s:Stage){
  const {low,floor:f}=s,{k,end}=works(s,20,[4096,2048]),{b}=k,g=garden(s,20),t=tour(s,k,20,'MIAMI BEACH','COLLINS PARK',g),{names,dine}=t,houses=boardsAt(20)
  // The two towers beside the screen first: their print is the tallest on the sheet.
  t.shroud({x:25,z:51.2,w:3.2,d:2.8,h:8.7});t.shroud({x:25,z:59.1,w:3.2,d:2.8,h:8.7,seed:2})
