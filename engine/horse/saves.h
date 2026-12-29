@@ -32,6 +32,10 @@ enum class Ends : u8 { Open, Saved, Fell };
 inline constexpr f32 kEbbs = .3f;
 struct Save {
   Body body;
+  Blow blow;                   // that he waits for, and who sits on him then
+  Sits sits;
+  u32 comes = kEnters;         // of the ticks of enters() in body.h: he comes into his stride out of sight, a few ticks at a time
+  u32 late = 0;                // ticks that he is behind the riding because of that
   Treads treads;
   f32 slope = 0, t = 0, yaw = 0, calm = 0;
   f32 ebbs = 0;                // s since he has himself again. For kEbbs more the picture goes over into that of the riding
@@ -46,11 +50,15 @@ struct Save {
   bool rides = false;          // somebody sits on him, or did when it began. `rider.on`: he still does
   f32 off = 0;                 // to which side he went off, 1 to the right, -1 to the left
 };
-void trips(Room& room, Save& s, const Anatomy& a, const Blow& blow, const Sits& sits = {});
+void trips(Save& s, const Blow& blow, const Sits& sits = {});
+// He is in his stride and has taken the blow. Before that, for kBehind ticks, there is nothing of him to be seen.
+inline bool ready(const Save& s) { return s.comes >= kEnters; }
+inline constexpr u32 kBehind = 8;
 // How much of him is to be seen: nought before the blow, one soon after it, nought again at the end.
 f32 seen(const Save& s);
 // `goes`: what the riding asks of him in this tick. Nothing happens once it is decided. He keeps his own time: the stride of
-// the riding is no longer his.
+// the riding is no longer his. All that has to be worked out for his start is spread over the first ticks, and then he makes up
+// for the time, two ticks in one, before anybody sees him.
 struct Goes { f32 speed, turn; const Seat* seat = nullptr; };  // and how the rider means to sit now, if that has changed
 Ends saves(Room& room, Save& s, const Anatomy& a, const Goes& goes, f32 dt);
 }  // namespace eq::horse

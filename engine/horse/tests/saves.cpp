@@ -17,7 +17,7 @@ bool falls(u32 k, f32 how, f32 slides = 0, f32 turn = .15f, f32 tired = 0) {
   b.turn = k % 2 ? turn : -turn, b.slope = f32(i32(k % 3) - 1) * .04f;
   b.dives = 2.2f * how, b.back = 70 * how, b.slides = slides, b.tired = tired;
   if (slides > 0) b.leg = k % 4 < 2 ? 0 : 2;
-  trips(room, him, warmblood(), b);
+  trips(him, b);
   while (saves(room, him, warmblood(), {b.speed, b.turn}, kTick) == Ends::Open)
     if (him.t > 5) return true;
   return him.ends == Ends::Fell;
@@ -36,7 +36,7 @@ bool throws(u32 k, f32 how, f32 well, bool& down) {
   b.back = 56 * how, b.dives = 1.8f * how;
   Sits on;
   on.there = true, on.well = well, on.seat.rises = .55f, on.seat.lean = .3f;
-  trips(room, him, warmblood(), b, on);
+  trips(him, b, on);
   while (saves(room, him, warmblood(), {b.speed, b.turn}, kTick) == Ends::Open && him.t < 5) {}
   down = him.ends == Ends::Fell;
   return !him.rider.on;
@@ -82,7 +82,7 @@ EQ_TEST(a_slip_in_a_turn_is_mostly_saved) {
 EQ_TEST(the_picture_goes_over_into_him_and_back) {
   Blow b;
   b.speed = 6.5f, b.dives = .6f, b.back = 20, b.leg = 1;
-  trips(room, him, warmblood(), b);
+  trips(him, b);
   EXPECT(seen(him) == 0);
   f32 most = 0, was = 0, jump = 0;
   while (saves(room, him, warmblood(), {b.speed, 0}, kTick) == Ends::Open)
