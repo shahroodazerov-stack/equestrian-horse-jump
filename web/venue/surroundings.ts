@@ -63,7 +63,7 @@ export function* landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:Ret
  const {sky,light,night,axis}=heaven(sc,c,performanceMode,photo)
  if(xc)fieldAudience(audience(c))
  yield
- const show=surroundings?yield* estate(sc,surroundings,{...regions[stop.region!],...settings[surroundings]?.land,plants:[...settings[surroundings]?.land?.plants??[],...stop.real?[]:isleTrees(c)],fair:settings[surroundings]?.fair===null?null:{trim:stop.trim,...fairs[surroundings],open:openSides(c.circuit?.site??0),clear:clearance(c.circuit?.site??0),...settings[surroundings]?.fair},scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,stop.murk??1,night,performanceMode,!!sc.userData.dusk,photo&&!night?(photo.rig.sun*axis.y+photo.rig.sky)/Math.PI:.8):undefined
+ const show=surroundings?yield* estate(sc,surroundings,{...regions[stop.region!],...settings[surroundings]?.land,plants:[...settings[surroundings]?.land?.plants??[],...settings[surroundings]?.shrubs?.(c)??[],...stop.real?[]:isleTrees(c)],fair:settings[surroundings]?.fair===null?null:{trim:stop.trim,...fairs[surroundings],open:openSides(c.circuit?.site??0),clear:clearance(c.circuit?.site??0),...settings[surroundings]?.fair},scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,stop.murk??1,night,performanceMode,!!sc.userData.dusk,photo&&!night?(photo.rig.sun*axis.y+photo.rig.sky)/Math.PI:.8):undefined
  yield
  const grove=show?show.step:open?undefined:xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
  return {sky,updateGround,grove,court,wild,open,crowns:show?.plan.filter(p=>Math.abs(p.x)<92&&Math.abs(p.z)<108)}
