@@ -24,7 +24,10 @@ export type Coast={
  mid:number,long:number,
  // Freighters that wait or pass outside, small under the edge of the sky: which way (degrees from straight out, towards the gate), how long,
  // and where the bow points. The picture ends before they do: they are drawn at two fifths of their size and distance, some four kilometres off.
- ships?:readonly (readonly [way:number,long:number,bow:1|-1])[]}
+ ships?:readonly (readonly [way:number,long:number,bow:1|-1])[],
+ // Water scooters that go by along the beach, as on every other photograph taken across this ring: metres off the beach, towards the gate (1)
+ // or away from it (-1), metres a second, seconds until the same one comes past again, and at which second of it the clock starts.
+ skis?:readonly (readonly [off:number,to:1|-1,pace:number,again:number,start:number,vest:number])[]}
 // A ship for bulk and boxes, as one sees it from a beach: a long low hull that is red at the water, the house at the stern, four cranes, boxes in the holds.
 function fleet(ships:NonNullable<Coast['ships']>,level:number,u:Record<string,T.IUniform>){
  const p:number[]=[],c:number[]=[],index:number[]=[],tone=new T.Color()
@@ -37,6 +40,32 @@ function fleet(ships:NonNullable<Coast['ships']>,level:number,u:Record<string,T.
  const m=new T.ShaderMaterial({name:'Ships',side:T.DoubleSide,transparent:true,uniforms:{key:u.key,fill:u.fill,air:u.air,sun:u.sun},vertexShader:`attribute vec3 color;varying vec3 c_,at3;void main(){c_=color;at3=(modelMatrix*vec4(position,1.)).xyz;at3.y+=max(0.,cameraPosition.y-.7-(${level.toFixed(2)}));gl_Position=projectionMatrix*viewMatrix*vec4(at3,1.);}`,
   fragmentShader:'varying vec3 c_,at3;uniform vec3 key,air,sun;uniform float fill;void main(){vec3 n=normalize(cross(dFdx(at3),dFdy(at3)));if(dot(n,cameraPosition-at3)<0.)n=-n;vec3 c=c_*(key*max(0.,dot(n,sun))+fill*(.8+.4*n.y))*.3183;c=mix(air,c,exp(-distance(at3,cameraPosition)*vec3(1.15,1.5,2.1)*3.3e-4));gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'})
  m.userData.emitter=true;const mesh=new T.Mesh(g,m);mesh.name='Ships';mesh.frustumCulled=false;/* After the sky, before the sea. */mesh.renderOrder=-6;mesh.userData.noShadow=true;return mesh
+}
+// One who stands on his scooter, the water he throws up behind him and the white road that stays on the sea for some seconds.
+function scooters(o:Coast,u:Record<string,T.IUniform>){
+ const skis=o.skis!,at:number[]=[],tint:number[]=[],index:number[]=[],tone=new T.Color(),put=(a:number,b:number,c:number,k:number,r=1,g=1,l=1)=>{at.push(a,b,c,k);tint.push(r,g,l);return at.length/4-1}
+ const sheet=(k:number,long:number,n:number,m:number)=>{const o=at.length/4;for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){put(long*(i/n)**1.5,k?j/m:j/m*2-1,0,k);if(i&&j){const a=o+i*(m+1)+j;index.push(a-m-2,a-1,a-m-1,a-m-1,a-1,a)}}}
+ sheet(0,96,40,2);sheet(1,19,26,8)
+ const box=(a0:number,a1:number,y0:number,y1:number,w:number,hue:number,lean=0,k=2)=>{tone.setHex(hue);const q=[[a0,y0,-1],[a1,y0,-1],[a1+lean,y1,-1],[a0+lean,y1,-1],[a0,y0,1],[a1,y0,1],[a1+lean,y1,1],[a0+lean,y1,1]].map(([a,y,e])=>put(a,y,e*w,k,tone.r,tone.g,tone.b));for(const [a,b,c,d] of [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7]])index.push(q[a],q[b],q[c],q[a],q[c],q[d])}
+ // Bow at -1.5, stern at 1.5: whatever counts from here lies behind.
+ box(-1.35,1.45,-.05,.32,.46,0xe9ebec,.0);box(-1.75,-1.30,.10,.36,.30,0xe9ebec,.25);box(-1.0,.0,.32,.72,.26,0x1d2126,.22);box(-.1,1.1,.32,.60,.20,0x23272c);box(-.72,-.60,.72,1.02,.34,0x15171a,.05)
+ box(.05,.42,.58,1.02,.24,0x23262d,-.12);box(-.10,.26,1.0,1.58,.21,0xffffff,-.20,3);box(-.62,-.02,1.20,1.32,.25,0xb98363,.0);box(-.30,-.06,1.62,1.88,.10,0x8d6148,-.03);box(-.32,-.04,1.80,1.92,.115,0x2c211b)
+ const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(at.length/4*3),3));g.setAttribute('at_',new T.Float32BufferAttribute(at,4));g.setAttribute('tint_',new T.Float32BufferAttribute(tint,3));g.setIndex(index);g.instanceCount=skis.length;const f=(v:number)=>v.toFixed(3)
+ const m=new T.ShaderMaterial({name:'Water scooters',side:T.DoubleSide,transparent:true,depthWrite:false,uniforms:{time:u.time,sun:u.sun,key:u.key,fill:u.fill,air:u.air,lace:{value:waterSheets().lace}},
+  vertexShader:`attribute vec4 at_;attribute vec3 tint_;uniform float time;varying vec4 on_;varying vec3 at3,c_;const float N[${skis.length*5}]=float[${skis.length*5}](${skis.flatMap(q=>q.slice(0,5)).map(v=>f(v as number)).join(',')});const vec3 V[${skis.length}]=vec3[${skis.length}](${skis.map(q=>{tone.setHex(q[5]);return `vec3(${f(tone.r)},${f(tone.g)},${f(tone.b)})`}).join(',')});
+   void main(){int i=gl_InstanceID*5;float off=N[i],to=N[i+1],pace=N[i+2],turn=N[i+3],go=mod(time+N[i+4],turn)*pace-${f(o.long*1.3)},back=at_.w<1.5?at_.x+1.2:at_.x,z=to*(go-back)+${f(o.mid)},kind=at_.w;
+    float x=${f(o.at)}+${f(o.lean)}*z+off+8.*sin(z*.021+off)+3.*sin(z*.057),y=${f(o.level)}+.05,rise=2.5*exp(-pow((back-5.2)/4.3,2.))+.5*exp(-back*.14)*smoothstep(0.,2.,back);
+    if(kind<.5)x+=at_.y*(.35+back*.05);else if(kind<1.5){y+=at_.y*rise;x+=.6*at_.y*sin(back*1.7+off);}else{float hop=.10*sin(time*6.1+off)+.05*sin(time*9.7);x+=at_.z;y+=at_.y+hop+at_.x*-.06;}
+    c_=kind>2.5?V[gl_InstanceID]:tint_;on_=vec4(back,at_.y,z,kind);at3=vec3(x,y,z);gl_Position=projectionMatrix*viewMatrix*vec4(at3,1.);if(abs(z-${f(o.mid)})>${f(o.long*1.28)})gl_Position=vec4(2.,2.,2.,1.);}`,
+  fragmentShader:`varying vec4 on_;varying vec3 at3,c_;uniform sampler2D lace;uniform float time,fill;uniform vec3 sun,key,air;
+   void main(){float b=on_.x,cover=1.;vec3 c=vec3(.84,.865,.87)*(key*max(.25,sun.y)+fill)*.3183;
+    if(on_.w>1.5){vec3 n=normalize(cross(dFdx(at3),dFdy(at3)));if(dot(n,cameraPosition-at3)<0.)n=-n;c=c_*(key*max(0.,dot(n,sun))+fill*(.8+.4*n.y))*.3183;}
+    else if(on_.w<.5){float net=texture2D(lace,at3.xz*vec2(.23,.11)).r*.6+texture2D(lace,at3.xz*vec2(.61,.37)+.3).r*.4,much=exp(-b*.022)*(1.-.55*abs(on_.y));cover=smoothstep(1.02-much,1.22-much*.9,net)*smoothstep(96.,60.,b)*smoothstep(1.,.75,abs(on_.y))*.95;}
+    else{float a=texture2D(lace,vec2(at3.z*.16+on_.y*.10,on_.y*.42+b*.05-time*.5)).b*.6+texture2D(lace,vec2(at3.z*.43,on_.y*.9-time*.9)).b*.4,edge=1.-smoothstep(.10,1.,on_.y+.9*(a-.45));cover=edge*smoothstep(19.,9.,b)*smoothstep(0.,1.4,b)*(.55+.45*smoothstep(.35,.6,a));c*=.93+.25*on_.y;}
+    if(cover<.02)discard;float far_=distance(at3,cameraPosition);gl_FragColor=vec4(mix(c,air,1.-exp(-far_*.00035)),cover);
+    #include <colorspace_fragment>
+   }`})
+ m.userData.emitter=true;const mesh=new T.Mesh(g,m);mesh.name='Water scooters';mesh.frustumCulled=false;mesh.renderOrder=-3;mesh.userData.noShadow=true;return mesh
 }
 export function surf(sc:T.Object3D,o:Coast,low:boolean){
  let time:T.IUniform<number>|undefined
@@ -112,7 +141,7 @@ export function surf(sc:T.Object3D,o:Coast,low:boolean){
      col=mix(col,air,1.-exp(-dist*.00035))*cover;gl_FragColor=vec4(col,cover);
      #include <colorspace_fragment>
     }`})
-  m.userData.emitter=true;const mesh=new T.Mesh(g,m);mesh.name='Surf';mesh.frustumCulled=false;mesh.renderOrder=-4;mesh.castShadow=mesh.receiveShadow=false;mesh.userData.noShadow=true;plane.parent!.add(mesh);if(o.ships&&!low)plane.parent!.add(fleet(o.ships,o.level,u));return true
+  m.userData.emitter=true;const mesh=new T.Mesh(g,m);mesh.name='Surf';mesh.frustumCulled=false;mesh.renderOrder=-4;mesh.castShadow=mesh.receiveShadow=false;mesh.userData.noShadow=true;plane.parent!.add(mesh);if(o.ships&&!low)plane.parent!.add(fleet(o.ships,o.level,u));if(o.skis&&!low)plane.parent!.add(scooters(o,u));return true
  }
  let there=build();return ()=>{if(!there)there=build()}
 }

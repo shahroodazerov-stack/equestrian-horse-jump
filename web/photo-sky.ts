@@ -40,6 +40,8 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  blue?:number,
  // With `blue`: how much of its colour the open sky has lost to thin haze, 0 to 1. Over a big town in summer it is half.
  milk?:number,
+ // What a filter takes out of clear blue air, where the usual one leaves it greener than the photographs of the place.
+ lens?:readonly [number,number,number],
  // The colour of the air just over the horizon, where a photograph of the place shows it bluer than clean mountain air.
  rim?:[number,number,number],
  // How much of the haze over the horizon is taken out of the plate, 0 to 1. Plates are made on hot days in the plain, and their lowest fifteen degrees,
@@ -332,7 +334,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     // A filter on the lens takes the glare out of clear blue air.
     // Below nought: haze that takes the blue out of the sky, and leaves it mauve over dry land at dusk.
     if(polar<0.)c=mix(c,dot(c,vec3(.2126,.7152,.0722))*${rig.dusk?'vec3(1.10,.95,1.12)':'vec3(1.)'},-polar);else
-    c*=mix(vec3(1.),vec3(.46,.76,1.02),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
+    c*=mix(vec3(1.),vec3(${(rig.lens??[.46,.76,1.02]).map(v=>v.toFixed(3))}),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
     // And nothing of the sky is lighter than white cloth in the sun.
     {float y_=dot(c,vec3(.2126,.7152,.0722))/most;c/=sqrt(1.+y_*y_);}
     #ifdef TURNS

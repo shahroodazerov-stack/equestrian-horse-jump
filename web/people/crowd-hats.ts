@@ -29,11 +29,13 @@ export function at(kind:HatKind,t:number,q:number):P3{
  const c=cos(q),s=sin(q),u=min(1,t/line),v=max(0,(t-line)/(1-line)),round_=(r:number,y:number,x=0,z=0):P3=>[mid+long*r*c+x,band+y,broad*r*s+z]
  if(kind==='cap'||kind==='visor'){
   // Behind the ears it lies lower than on the brow.
-  const k=peaked(c),low=-.026*max(0,-c)**1.4,out=(kind==='cap'?.080:.092)*k*v,drop=low-.004*v-(kind==='cap'?.020:.016)*k*v*v-.030*s*s*k*v
+  const k=peaked(c),low=-.026*max(0,-c)**1.4,cap=kind==='cap',out=(cap?.076:.092)*k*v,drop=low-.004*v-(cap?.016:.016)*k*v*v-(cap?.052:.030)*s*s*k*v
   if(v>0)return round_(1+.02*v,drop,out,0)
   if(kind==='visor')return round_(.97+.03*u,.036*(1-u)+low*u)
-  // The front stands up, the back slopes down to the band.
-  const a=u*PI/2;return round_(sin(a)**(.92-.08*max(0,c)),.088*cos(a)**(.80-.10*max(0,c))+low*u**3)
+  // Six panels sewn together: the two in front have a lining and stand up steeply before they turn over, those behind lie on the head.
+  // Between two seams the cloth swells, and where all six meet sits the button.
+  const e=u*PI/2,f=ease((c+.25)/1.0),swell=1.016-.026*(1-min(1,abs(sin(3*q))*1.7))*sin(PI*min(1,u*1.05)),knob=t<.034?.0045:0
+  return round_(sin(e)**(.86-.30*f)*swell*(1+.02*f*sin(PI*u)),(.090+.005*f)*cos(e)**(.72-.18*f)+low*u**3+knob)
  }
  if(kind==='bucket'){
   if(v>0)return round_(1+.02*v,-.040*v,.050*v*c,.046*v*s)
@@ -61,7 +63,7 @@ export function at(kind:HatKind,t:number,q:number):P3{
  return u<.55?round_(.985*u/.55,.092-.003*(1-u/.55)):round_(.985+.015*(u-.55)/.45,.092*(1-(u-.55)/.45))
 }
 // `rings` are the values of t, from the middle outwards. Zone 0 is the crown, 1 the band, 2 the brim.
-function body(kinds:HatKind[],rings:number[],n:number){
+export function body(kinds:HatKind[],rings:number[],n:number){
  const g=new T.InstancedBufferGeometry(),index:number[]=[],zone:number[]=[]
  for(let i=0;i<rings.length;i++)for(let j=0;j<=n;j++){zone.push(rings[i],j/n*2*PI);if(i&&j<n){const a=(i-1)*(n+1)+j,b=a+1,c=a+n+1,d=c+1;index.push(a,c,b,b,c,d)}}
  for(const [k,kind] of [kinds[0],kinds[1]??kinds[0]].entries()){
@@ -90,12 +92,20 @@ const small:Record<Guest['sheet'],number[]>={seated:[8,40],standing:[],rail:[19]
 // Those with a bare crown burn first, and in the sun hardly one of them stands there without a hat.
 const thin:Record<Guest['sheet'],number[]>={seated:[14],standing:[],rail:[7]},sparse=new Set(['b04','b07','m13','m14'])
 const flat=(k:HatKind)=>k==='cap'||k==='visor'||k==='bucket'
+// An hour before the sun is down most still have it on. Against the sun nobody needs one after dark, and a cap comes off in a hall.
+const worth=(h:Hat,c?:Course)=>{const dark=!!c?.night,night=dark||c?.circuit?.hour==='evening',roof=indoors(c);return h.share*(h.kind==='visor'?night||roof?0:1:h.kind==='boater'||h.kind==='panama'?dark?.35:night?.75:1:flat(h.kind)?(roof?.45:dark?.75:night?.9:1):1)*(h.kind==='visor'&&coolness(c)>1.6?.3:1)}
+// What somebody has on who stands in the first row all afternoon, where more of them wear one than on a roofed stand: the kind among
+// `kindsAt`, and its two colours. `r` and `q` are his lots.
+export const kindsAt=(c?:Course)=>(placeOf(c).hats??[]).slice(0,2).map(h=>h.kind)
+export function hatFor(c:Course|undefined,r:number,q:number){
+ const hats=(placeOf(c).hats??[]).slice(0,2),all=hats.reduce((t,h)=>t+worth(h,c),0),more=c?.night||indoors(c)?1.2:min(2.1,.66/max(.01,all))
+ for(const [k,h] of hats.entries()){const w=worth(h,c)*more;if(r>=w){r-=w;continue}const [a,b]=h.dye[floor(h.dye.length*q)];return {kind:k,flat:flat(h.kind)?h.kind==='cap'?1:.7:0,a,b}}
+ return undefined
+}
 export type Worn={guest:Guest,kind:number,a:number,b:number}
 export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
  const hats=(placeOf(c).hats??[]).slice(0,2),kinds=hats.map(h=>h.kind),worn:Worn[]=[];if(!hats.length||c?.home)return {kinds,worn}
- const dark=!!c?.night,night=dark||c?.circuit?.hour==='evening',roof=indoors(c),own=(g:Guest,n:number)=>part(sin(g.phase*(23.9+n*6.7)+g.x*2.9+g.z*4.7+n*3.1)*31758.5453)
- // An hour before the sun is down most still have it on. Against the sun nobody needs one after dark, and a cap comes off in a hall.
- const share=(h:Hat)=>h.share*(h.kind==='visor'?night||roof?0:1:h.kind==='boater'||h.kind==='panama'?dark?.35:night?.75:1:flat(h.kind)?(roof?.45:dark?.75:night?.9:1):1)*(h.kind==='visor'&&coolness(c)>1.6?.3:1)
+ const dark=!!c?.night,roof=indoors(c),own=(g:Guest,n:number)=>part(sin(g.phase*(23.9+n*6.7)+g.x*2.9+g.z*4.7+n*3.1)*31758.5453),share=(h:Hat)=>worth(h,c)
  const sun=!dark&&!roof,all=hats.reduce((t,h)=>t+share(h),0)/.62
  for(const g of list){
   if(g.bareheaded||(g.scan?g.job||g.gear||g.wears?.includes('cap'):g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom))continue
@@ -110,47 +120,83 @@ export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
 }
 
 // ---------------------------------------------------------------- on their heads
+// Dents and stains of cloth.
+const lumps=`float lump(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(12.99,78.23)),dot(i+vec2(1.,0.),vec2(12.99,78.23)),dot(i+vec2(0.,1.),vec2(12.99,78.23)),dot(i+1.,vec2(12.99,78.23))))*4375.85);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
+`
 type Live=Record<string,{value:unknown}>
+// Straw, felt and cotton. `vertex` says where a hat is, with `transformed` and `turned_`.
+export function cloth(course:Course|undefined,low:boolean,live:Live,more:Live){
+ const bounce=ringLight(!!stops[course?.circuit?.site??0].sand,false,!!course?.night)
+ const common=`
+ attribute vec4 dyeA,dyeB,hold;attribute vec3 shapeB,turnA,turnB;attribute vec2 zone;attribute float slot;varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;`
+ const paint=`slope_=turned_;on_=vec3(zone,hold.x);dyeA_=dyeA;dyeB_=dyeB;`
+ return (vertex:string,main:string,key:string)=>{
+  const m=low?new T.MeshLambertMaterial():new T.MeshStandardMaterial({roughness:.82});m.side=T.DoubleSide
+  m.onBeforeCompile=s=>{
+   Object.assign(s.uniforms,live,{bounce:{value:bounce}},more)
+   s.vertexShader=common+vertex+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <begin_vertex>',main+paint)
+    // The hair under a hat threw shards of shadow into the dents of its crown. What falls on a hat falls from above it.
+    .replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\nworldPosition.xyz+=.02*normalize(turned_)+vec3(0.,'+(key!=='far'?'on_.x<.66?.075:.03':'.03')+',0.);\n#endif\n#include <shadowmap_vertex>')
+   s.fragmentShader='varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;uniform vec3 bounce;\n'+lumps+s.fragmentShader.replace('#include <map_fragment>',`
+   vec3 n_=normalize(slope_);float t_=on_.x;bool away=dot((viewMatrix*vec4(n_,0.)).xyz,vViewPosition)<0.,under=away&&t_>${(line-.05).toFixed(3)};if(under)n_=-n_;
+   // Only a brim is seen from below. The far side of a dent looks away as well, and it was black.
+   float q_=mod(on_.y+3.14159265,6.2831853)-3.14159265,peak=smoothstep(${(line-.005).toFixed(3)},${(line+.012).toFixed(3)},t_),ribbon=smoothstep(.555,.57,t_)*(1.-peak);
+   // A cap has a peak of the second colour, a hat a ribbon.
+   vec3 one_=dyeA_.rgb,two_=dyeB_.rgb;diffuseColor.rgb=mix(one_,two_,dyeA_.w>.5?peak*smoothstep(.30,.46,cos(q_)):ribbon);
+   // Six panels with a seam between them, which only somebody near can see.
+   float seam=abs(fract(q_*.9549297+.5)-.5),wide_=fwidth(q_*.9549297),lift_=0.,close_=1.-smoothstep(.0025,.0075,length(fwidth(vViewPosition)));
+   if(dyeA_.w>.5&&peak<.5)diffuseColor.rgb*=1.-.30*smoothstep(max(.035,wide_),0.,seam)*min(1.,.04/max(wide_,.001))*smoothstep(.05,.2,t_);
+   if(dyeA_.w>.9){
+    float own_=dyeB_.w,v_=(t_-${line})/(1.-${line}),fore=smoothstep(-.1,.7,cos(q_)),high_=.094*pow(max(.0001,cos(min(1.57,t_*${(PI/2/line).toFixed(4)}))),.56);vec2 lie=t_*vec2(cos(q_),sin(q_))*.17;
+    // Behind there is a hole under the edge, and a strap below it.
+    vec2 gap_=vec2((3.14159-abs(q_))/.40,(.595-t_)/.17);if(t_<.595&&dot(gap_,gap_)<1.&&fract(own_*9.7)<.8)discard;
+    if(!under){
+     // What a firm or a club has sewn on it: a round patch, a shield, letters, a line of small print, and on many nothing.
+     vec2 m_=vec2(q_*.105,high_-.044);float say=fract(own_*4.1),a_=max(.0006,fwidth(m_.x)+fwidth(m_.y)),d_=1.;
+     if(cos(q_)>.5&&t_<.63){
+      if(say>.86)d_=max(abs(length(m_)-.0155)-.0050,-(length(m_)-.0080));
+      else if(say>.70){vec2 k_=vec2(abs(m_.x),m_.y);d_=max(k_.x-.015+.9*max(0.,-.004-k_.y),abs(k_.y)-.0175);d_=max(d_,-max(abs(k_.x-.006)-.0022,abs(k_.y-.004)-.007));}
+      else if(say>.52){float i_=floor(m_.x/.0135+1.5),x_=(fract(m_.x/.0135+1.5)-.5)*.0135;d_=i_<0.||i_>2.?1.:min(max(abs(abs(x_)-.0036)-.0014,abs(m_.y)-.0105),max(abs(x_)-.0045,abs(m_.y-(i_-1.)*.007)-.0014));}
+      else if(say>.36){float i_=floor(m_.x/.0052);d_=max(abs(m_.y+.004)-.0032-.0014*step(.5,fract(i_*.37+own_*3.)),max(abs(m_.x)-.025,abs(fract(m_.x/.0052)-.5)*.0052-.0019));}
+     }
+     float on_it=1.-smoothstep(-a_,a_,d_);vec3 thread=dot(abs(one_-two_),vec3(1.))>.08?two_:dot(one_,vec3(.33))>.25?(fract(own_*17.)<.5?vec3(.020,.032,.075):vec3(.16,.016,.020)):vec3(.72,.70,.66);
+     diffuseColor.rgb=mix(diffuseColor.rgb,thread*.9,on_it*(1.-peak));lift_+=.0008*on_it;
+     // Rows of stitches run along the peak, and its edge is bound.
+     float row_=v_*8.5,rw=fwidth(row_),sew=(1.-smoothstep(.10,.10+max(.10,rw),abs(fract(row_)-.5)))*min(1.,.25/max(rw,.01))*step(.5,row_)*(1.-smoothstep(.90,.93,v_))*peak;
+     diffuseColor.rgb*=1.-.20*sew;lift_-=.0006*sew;
+     float rim_=smoothstep(.945,.955,v_);diffuseColor.rgb*=1.-.16*rim_*smoothstep(.3,.5,cos(q_));lift_+=.0008*rim_;
+    }
+    // Months of sun on its top and of salt along its band. Cloth that has been in a bag keeps its dents, least of all in front.
+    float worn_=lump(lie*46.+own_*31.),fine_=lump(lie*140.+own_*7.);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2)))*1.25+.012,(.10+.22*fract(own_*13.))*(.4+.6*worn_)*smoothstep(-.1,.8,n_.y));
+    diffuseColor.rgb*=1.-(.10+.20*fract(own_*5.3))*exp(-pow((t_-.615+.03*worn_)/.030,2.))-.10*(fine_-.5);
+    lift_+=(1.-peak)*((worn_-.5)*.0052*mix(1.,.30,fore)+(fine_-.5)*.0011-.0013*smoothstep(.055,0.,seam)*smoothstep(.04,.12,t_)+.0010*(1.-smoothstep(.034,.038,t_)));
+    lift_*=close_;
+   }
+   // The middle of a crown lies in no shade, the angle between crown and brim does.
+   diffuseColor.rgb*=(under?.42:1.)*mix(1.,.70,exp(-pow((t_-${line})/.05,2.))*(dyeA_.w>.5?.5:1.));`)
+   .replace('#include <normal_fragment_maps>',`normal=normalize((viewMatrix*vec4(n_,0.)).xyz);
+   if(dyeA_.w>.9&&close_>.01){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g_=sign(dt)*(clamp(dFdx(lift_),-.0015,.0015)*r1+clamp(dFdy(lift_),-.0015,.0015)*r2);normal=normalize(abs(dt)*normal-g_);}`)
+   .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vec3(.92)+bounce*(.45-.4*dot(normal,viewMatrix[1].xyz));')
+  }
+  m.customProgramCacheKey=()=>'crowd-hats2-'+key+low;return m
+ }
+}
 export type Hats=NonNullable<ReturnType<typeof hats>>
 // `all` in the order in which `seat` counts them: the guests, then those at work.
 export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boolean,live:Live,acting:string,necks:()=>T.DataTexture,seen:{stage?:{value:T.DataTexture}}){
  const {kinds,worn}=hatsOf(all,course);if(!worn.length)return
- const figures=!low&&!!seen.stage,bounce=ringLight(!!stops[course?.circuit?.site??0].sand,false,!!course?.night),n=worn.length
+ const figures=!low&&!!seen.stage,n=worn.length
  const place=new Float32Array(n*4),trait=new Float32Array(n*4),cell=new Float32Array(n*4),dyeA=new Float32Array(n*4),dyeB=new Float32Array(n*4),hold=new Float32Array(n*4),box=new T.Box3(),at_=new T.Vector3(),tone=new T.Color()
  const of=new Int32Array(all.length).fill(-1),order=new Map(all.map((g,i)=>[g,i]))
  worn.forEach(({guest:p,kind,a,b},i)=>{
   const seated=p.sheet==='seated',v=(.80+.22*part(p.phase*5.3))*p.shade
   place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([p.who??0,p.phase,(p.mirror?-1:1)*p.size,p.follow??1],i*4)
   cell.set([neckAt[p.sheet],seated?128/118:128/131,seated?176/118:256/131,seated?1:0],i*4)
-  tone.setHex(a);dyeA.set([tone.r*v,tone.g*v,tone.b*v,flat(kinds[kind])?1:0],i*4);tone.setHex(b);dyeB.set([tone.r*v,tone.g*v,tone.b*v,p.phase],i*4)
+  tone.setHex(a);dyeA.set([tone.r*v,tone.g*v,tone.b*v,kinds[kind]==='cap'?1:flat(kinds[kind])?.7:0],i*4);tone.setHex(b);dyeB.set([tone.r*v,tone.g*v,tone.b*v,p.phase],i*4)
   hold.set([kind,p.scan?crownOf(p.scan):size[p.sheet][p.who!],p.tilt,(p.near?1:0)+(p.behind?2:0)+restCode(p)],i*4);box.expandByPoint(at_.set(p.x,p.y,p.z));of[order.get(p)!]=i
  })
- const common=`
- attribute vec4 dyeA,dyeB,hold;attribute vec3 shapeB,turnA,turnB;attribute vec2 zone;attribute float slot;varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;`
- const paint=`slope_=turned_;on_=vec3(zone,hold.x);dyeA_=dyeA;dyeB_=dyeB;`
- const make=(vertex:string,main:string,key:string)=>{
-  const m=low?new T.MeshLambertMaterial():new T.MeshStandardMaterial({roughness:.82});m.side=T.DoubleSide
-  m.onBeforeCompile=s=>{
-   Object.assign(s.uniforms,live,{neckTable:{value:necks()},bounce:{value:bounce}},figures?{stage:seen.stage}:{})
-   s.vertexShader=common+vertex+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <begin_vertex>',main+paint)
-    // The hair under a hat threw shards of shadow into the dents of its crown. What falls on a hat falls from above it.
-    .replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\nworldPosition.xyz+=.02*normalize(turned_)+vec3(0.,'+(key==='near'?'on_.x<.66?.075:.03':'.03')+',0.);\n#endif\n#include <shadowmap_vertex>')
-   s.fragmentShader='varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;uniform vec3 bounce;\n'+s.fragmentShader.replace('#include <map_fragment>',`
-   vec3 n_=normalize(slope_);float t_=on_.x;bool away=dot((viewMatrix*vec4(n_,0.)).xyz,vViewPosition)<0.,under=away&&t_>${(line-.05).toFixed(3)};if(under)n_=-n_;
-   // Only a brim is seen from below. The far side of a dent looks away as well, and it was black.
-   float q_=mod(on_.y+3.14159265,6.2831853)-3.14159265,peak=smoothstep(${(line-.005).toFixed(3)},${(line+.012).toFixed(3)},t_),ribbon=smoothstep(.555,.57,t_)*(1.-peak);
-   // A cap has a peak of the second colour and a mark in front, a hat a ribbon.
-   float mark=(1.-smoothstep(.20,.24,abs(q_)))*smoothstep(.30,.33,t_)*(1.-smoothstep(.50,.53,t_))*step(.45,fract(dyeB_.w*4.1));
-   diffuseColor.rgb=mix(dyeA_.rgb,dyeB_.rgb,dyeA_.w>.5?max(peak*smoothstep(.30,.46,cos(q_)),mark):ribbon);
-   // Six panels with a seam between them, which only somebody near can see.
-   float seam=abs(fract(q_*.9549297+.5)-.5),wide_=fwidth(q_*.9549297);if(dyeA_.w>.5&&peak<.5)diffuseColor.rgb*=1.-.30*smoothstep(max(.035,wide_),0.,seam)*min(1.,.04/max(wide_,.001))*smoothstep(.05,.2,t_);
-   // The middle of a crown lies in no shade, the angle between crown and brim does.
-   diffuseColor.rgb*=(under?.42:1.)*mix(1.,.70,exp(-pow((t_-${line})/.05,2.))*(dyeA_.w>.5?.5:1.));`)
-   .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(n_,0.)).xyz);')
-   .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vec3(.92)+bounce*(.45-.4*dot(normal,viewMatrix[1].xyz));')
-  }
-  m.customProgramCacheKey=()=>'crowd-hats-'+key+low;return m
- }
+ const make=cloth(course,low,live,figures?{stage:seen.stage!,neckTable:{value:necks()}}:{neckTable:{value:necks()}})
  const add=(g:T.InstancedBufferGeometry,m:T.Material,name:string)=>{const mesh=new T.Mesh(g,m);mesh.name=name;mesh.matrixAutoUpdate=false;mesh.receiveShadow=true;sc.add(mesh);return mesh}
  // On the cards: where the picture has its head, by the same table and the same turn as the card itself.
  // Who is still a card stands thirty metres off, where a hat is a dozen pixels wide.
@@ -178,7 +224,7 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
   vec3 local=(hold.x>.5?shapeB:position)*hold.y,turn=hold.x>.5?turnB:turnA;
   vec3 transformed=joint+size*(f_*local.x+vec3(0.,local.y,0.)+r_*local.z*flip),turned_=f_*turn.x+vec3(0.,turn.y,0.)+r_*turn.z*flip;if(slot>-.5)transformed=place.xyz;`,'far'),'Hats')
  // On the figures: the joint of the head, as the stage has it in this picture.
- const most=600,near=figures?body(kinds,[0,.12,.22,.30,.38,.46,.53,.60,line,.67,.76,.88,1],26):undefined,own={slot:new Float32Array(most),dyeA:new Float32Array(most*4),dyeB:new Float32Array(most*4),hold:new Float32Array(most*4)}
+ const most=600,near=figures?body(kinds,[0,.033,.036,.12,.22,.30,.38,.46,.53,.60,line,.67,.75,.83,.92,1],36):undefined,own={slot:new Float32Array(most),dyeA:new Float32Array(most*4),dyeB:new Float32Array(most*4),hold:new Float32Array(most*4)}
  let worn_:T.Mesh|undefined
  if(near){
   for(const k of ['slot','dyeA','dyeB','hold'] as const)near.setAttribute(k,new T.InstancedBufferAttribute(own[k],k==='slot'?1:4).setUsage(T.DynamicDrawUsage))

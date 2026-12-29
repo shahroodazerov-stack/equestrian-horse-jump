@@ -172,7 +172,8 @@ export function actor(poses:string[]){
   if(w<=.001)return
   clapping=max(clapping,w)
   const hit=(f:number)=>f<.30?1-ease((f+.32)/.40):ease((f-.30)/.22)*(1-ease((f-.68)/.40)),own=hit(part(now*(2.7+1.3*n.b)+n.guest.phase)),close=tact>0?own+(hit(part(time-.10+.09*(n.b-.5)))-own)*tact:own
-  over(o,standing?N.sclapA:N.clapA,w);over(o,standing?N.sclapB:N.clapB,w*close)
+  // Most clap from the wrist, and their palms are never a hand's breadth apart. Only some swing the arms.
+  const small=(.22+.50*part(n.guest.phase*5.77))*(1-.8*tact),shut=small+(1-small)*close;over(o,standing?N.sclapA:N.clapA,w);over(o,standing?N.sclapB:N.clapB,w*shut)
   if(high>.01){over(o,N.highA,w*high);over(o,N.highB,w*high*close)}
  }
  // Applause begins in one corner and runs round from there.
@@ -239,8 +240,8 @@ export function actor(poses:string[]){
    const arms=max(raises(hail,g.phase),seated?won*stays:won),up=seated?applauds(g.who??0)?max(stays,wave,ease(2*hail)):max(max(stays,ease(2*hail))*free,wave,arms):1
    if(w>0||up>0||a>.77){
     if(seated&&up>0){stands(o,up,a)}
-    // Of those who would not clap some would rather have it on the telephone. That is one in twenty.
-    const films=a>.77&&h[2]<.22&&!n.child&&n.act!=='rail'&&!g.waves?free*notices(m,g)*ease(m.claps*4):0,hands=w*(1-films)
+    // Of those who would not clap some would rather have it on the telephone: one in twenty in a seat, and one in seven of those who stand at the rail.
+    const films=a>.77&&h[2]<(seated?.22:.66)&&!n.child&&n.act!=='rail'&&!g.waves?free*notices(m,g)*ease(m.claps*4):0,hands=w*(1-films)
     claps(o,n,now,hands*(seated?1-up:n.act==='rail'?ease(m.rose/.8):1),!seated);if(seated)claps(o,n,now,hands*up,true)
     if(films>0){if(seated)over(o,N.phone,films*(1-up));over(o,N.sphone,films*(seated?up:1))}
     o.cheer=max(o.cheer,(.30+.30*ease(m.rose)+.12*sin(now*1.3+g.phase*4))*w);o.look*=1-w

@@ -5,9 +5,41 @@ import {round as rail,type Floor} from '../../../content/small'
 import {canvasTexture,group} from '../../mesh'
 import type {P3} from '../body'
 import {paint} from '../surfaces'
+import {lot} from '../lived'
 import type {Works} from './works'
 
 const {max,round,atan2,hypot}=Math
+// How printed net hangs from its cable ties, `wide` metres of it over the whole picture: from every tie the pull runs down in
+// a few creases of its own, between two ties the edge sags, and now and then one long fold goes from a tie to the foot of the
+// next. No two bays are alike. Sand has blown against the foot, and hands and rain have been at the rest.
+export function hung(c:CanvasRenderingContext2D,w:number,h:number,wide:number,seed:number){
+ const m=w/wide,r=(i:number,j=0)=>lot([seed,i,j])
+ // A crease: light on the side that looks up, shade beside it. It is sharp where it is held and runs out into nothing.
+ const crease=(x:number,y:number,dx:number,dy:number,bow:number,thick:number,deep:number)=>{
+  const l=hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,n=24,mid=(t:number):[number,number]=>[x+dx*t+bow*4*t*(1-t),y+dy*t],w=(t:number)=>thick*(.5+3.2*t)
+  for(const [side,ink,part] of [[.5,'8,14,15',1],[-.5,'226,236,230',.7]] as const)for(let q=0;q<3;q++)for(let j=0;j<n;j++){
+   const t=j/n,u=(j+1)/n,[ax,ay]=mid(t),[bx,by]=mid(u),r=(1.5-.45*q),a=deep*part*.17*(1-t)**1.4;c.fillStyle=`rgba(${ink},${a.toFixed(4)})`;c.beginPath()
+   for(const [i,[px,py,k]] of ([[ax,ay,t],[bx,by,u]] as const).entries()){const o=side*w(k),h=w(k)*r*.5;c[i?'lineTo':'moveTo'](px+nx*(o-h),py+ny*(o-h))}
+   for(const [px,py,k] of [[bx,by,u],[ax,ay,t]] as const){const o=side*w(k),h=w(k)*r*.5;c.lineTo(px+nx*(o+h),py+ny*(o+h))}c.fill()}
+ }
+ // Wide soft waves: the net is not flat between its posts.
+ for(let i=0;i<5;i++){const x=w*(i+.2+.7*r(i,20))/5,d=m*(.22+.34*r(i,21)),g=c.createLinearGradient(x-d,0,x+d,h*.4*(r(i,22)-.5)),a=.05+.09*r(i,23),e=r(i,24)<.5?'8,14,15':'228,236,232';g.addColorStop(0,`rgba(${e},0)`);g.addColorStop(.5,`rgba(${e},${a.toFixed(3)})`);g.addColorStop(1,`rgba(${e},0)`);c.fillStyle=g;c.fillRect(x-d,0,2*d,h)}
+ let x=m*(.05+.25*r(0,1)),i=0;const ties:number[]=[]
+ while(x<w-m*.05){ties.push(x);x+=m*(.48+.46*r(++i,2))}
+ ties.forEach((x,i)=>{
+  const n=1+Math.floor(3.2*r(i,3)),tight=.35+.65*r(i,4)
+  for(let j=0;j<n;j++){const a=(j-(n-1)/2)*.62+.5*(r(i,5+j)-.5),l=h*(.16+.42*r(i,9+j))*(1.1-.35*Math.abs(a));crease(x,h*.035,Math.sin(a)*l,Math.cos(a)*l,m*.03*(r(i,13+j)-.5),m*(.008+.012*r(i,17+j)),(.30+.45*r(i,30+j))*tight)}
+  // The slack edge between this tie and the next.
+  const to=ties[i+1];if(to&&r(i,40)<.8){const sag=h*(.05+.10*r(i,41));for(let q=0;q<3;q++){c.strokeStyle=`rgba(8,14,15,${(.035+.035*r(i,42)).toFixed(3)})`;c.lineWidth=m*(.085-.024*q);c.beginPath();c.moveTo(x+m*.03,h*.05);c.quadraticCurveTo((x+to)/2,h*.05+sag*2,to-m*.03,h*.05);c.stroke()}}
+  if(to&&r(i,43)<.34){const down=r(i,44)<.5;crease(down?x:to,h*.06,(down?1:-1)*(to-x)*(.7+.5*r(i,45)),h*(.68+.24*r(i,46)),m*.05*(r(i,47)-.5),m*(.014+.012*r(i,48)),.26+.26*r(i,49))}
+ })
+ // Its hem, an eyelet and the tail of a tie at each place where it is held.
+ c.fillStyle='rgba(6,10,10,.34)';c.fillRect(0,h*.026,w,1.6);c.fillRect(0,h*.965,w,1.6)
+ ties.forEach((x,i)=>{c.fillStyle='rgba(214,214,206,.75)';c.beginPath();c.arc(x,h*.03,m*.010,0,7);c.fill();c.strokeStyle=r(i,50)<.6?'rgba(14,15,16,.9)':'rgba(226,226,220,.9)';c.lineWidth=Math.max(1,m*.006);c.beginPath();c.moveTo(x,0);c.lineTo(x+m*.012*(r(i,51)-.5),h*.03);if(r(i,52)<.5)c.lineTo(x+m*(.03+.05*r(i,53))*(r(i,54)<.5?-1:1),h*(.02+.05*r(i,55)));c.stroke()})
+ // Dust, higher in some places than in others, and splashes.
+ for(let i=0,x=0;x<w;i++){const d=m*(.25+.6*r(i,60)),t=h*(.10+.26*r(i,61)),g=c.createLinearGradient(0,h-t,0,h);g.addColorStop(0,'rgba(204,192,168,0)');g.addColorStop(1,`rgba(204,192,168,${(.16+.24*r(i,62)).toFixed(3)})`);c.fillStyle=g;c.beginPath();c.moveTo(x-d*.3,h);c.quadraticCurveTo(x+d*.5,h-t*2,x+d*1.3,h);c.fill();x+=d*.8}
+ for(let i=0;i<26;i++){c.fillStyle=`rgba(212,202,180,${(.12+.3*r(i,70)).toFixed(3)})`;c.beginPath();c.arc(w*r(i,71),h*(1-.55*r(i,72)**2),m*(.002+.006*r(i,73)),0,7);c.fill()}
+}
 export type Run={from:number,to:number}
 // How far along the rail the point lies that is nearest to x, z.
 export function where(f:Floor,x:number,z:number){const r=rail(f);let best=0,near=1e9;for(let s=0;s<r.length;s+=.25){const p=r.at(s),d=hypot(p.x-x,p.z-z);if(d<near){near=d;best=s}}return best}

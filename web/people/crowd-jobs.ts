@@ -78,18 +78,21 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  // television has some of them in it: one looks along the fence, one has the hands behind the back, two talk.
  const troops=site===undefined?0:round(.4+2.2*stakeOf(c)),stood:number[][]=crew?[at(crew.g,crew.u,0)]:[]
  // Every place beside a fence that has room for them is looked at once. The best of those left takes the next troop.
- type Troop={at:number[][],in:number,score:number}
+ // How three people wait: two with their heads together and one a few steps off, one alone at the wing, or strung out along the poles.
+ // Along the fence outwards, with the horse, and how far each is turned from the fence towards where the horse goes.
+ const waits=[[[0,-.5,.75],[.30,.16,-.95],[1.95,1.45,.12]],[[-.30,-1.05,-.22],[1.0,.95,-1.25],[1.62,.46,.35]],[[.05,-1.35,.30],[.55,-.15,-.15],[.15,1.95,-.72]],[[.1,.05,.95],[.72,.42,-.50],[2.55,-.85,.35]]] as const
+ type Troop={at:number[][],in:number,score:number,how:number,turn:number}
  const open:Troop[]=[]
- if(troops)for(const {g} of jumps)for(const u of [-1,1])for(const far of [2.5,3.2,4]){
-  const w=u*(g.w/2+far),spots=[at(g,w,-.55),at(g,w+u*.35,.38),at(g,w+u*1.15,-.28)],mid=spots[0]
+ if(troops)for(const {g,i} of jumps)for(const u of [-1,1])for(const far of [2.5,3.2,4]){
+  const w=u*(g.w/2+far),how=(i*3+(site??0)+(u>0?1:0))%4,spots=waits[how].map(([a,v])=>at(g,w+u*a,v)),mid=spots[0]
   if(spots.some(([x,z])=>beside(x,z,4.5)))continue
-  const room=min(...spots.map(([x,z])=>free(x,z,.45)));if(room>=3.3)open.push({at:spots,in:atan2(-u*g.d[1],-u*g.d[0]),score:min(room,6)-.3*far-.02*hypot(mid[0],mid[1])})
+  const room=min(...spots.map(([x,z])=>free(x,z,.45)));if(room>=3.3)open.push({at:spots,in:atan2(-u*g.d[1],-u*g.d[0]),score:min(room,6)-.3*far-.02*hypot(mid[0],mid[1]),how,turn:-u})
  }
  for(let n=0;n<troops;n++){
   const troop=open.reduce<Troop|undefined>((best,q)=>q.score>(best?.score??-1)&&!stood.some(o=>hypot(o[0]-q.at[0][0],o[1]-q.at[0][1])<17)?q:best,undefined)
   if(!troop)break
   stood.push(troop.at[0]);const many=(n+(site??0))%3===1?2:3
-  for(const [k,[x,z]] of troop.at.slice(0,many).entries())out.push(worker(x,z,troop.in+[.35,-.5,.15][k],'hand','standing'+cast.crew[k%2],cast.crew[k%2],.9+1.7*k+2.3*n,{...uniform(site,k+2*n+1),size:[1.01,.96,1.04][(k+n)%3]}))
+  for(const [k,[x,z]] of troop.at.slice(0,many).entries())out.push(worker(x,z,troop.in+troop.turn*waits[troop.how][k][2],'hand','standing'+cast.crew[k%2],cast.crew[k%2],.9+1.7*k+2.3*n,{...uniform(site,k+2*n+1),size:[1.01,.96,1.04][(k+n)%3]}))
  }
  return out
 }
