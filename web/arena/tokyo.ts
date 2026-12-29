@@ -26,7 +26,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  }
  seats.push(...end(s,cloth,true),...end(s,cloth,false));lanes(s,cloth);yield
  office(s);hall(s);centre(s);judges(s);yield
- for(const [g,name,clear,coat,o] of [[windows(s),'Windows',false,.20,{line:.30,far:[1.15,1.62,1.80],late:.26}],[screens(s),'Windows with screens',false,.40,{line:.30,far:[.50,.57,.66],late:.16}],[sheets(s),'Balustrades',true,.12,{line:.05,through:.72}]] as [ReturnType<typeof windows>,string,boolean,number,{line:number,far?:[number,number,number],through?:number,late?:number}][]){if(s.evening&&o.far)o.far=o.far.map(v=>v*.36) as [number,number,number];glazing(sc,g,night,false,name,clear,coat,o);g.removeFromParent()}
+ for(const [g,name,clear,coat,o] of [[windows(s),'Windows',false,.20,{line:.30,far:[1.15,1.62,1.80],late:.26}],[screens(s),'Windows with screens',false,.40,{line:.30,far:[.50,.57,.66],late:.16}],[sheets(s),'Balustrades',true,.12,{line:.05,through:.72}]] as [ReturnType<typeof windows>,string,boolean,number,{line:number,far?:[number,number,number],through?:number,late?:number}][]){if(s.evening){o.far=(o.far?o.far.map(v=>v*.16):[.20,.22,.24]) as [number,number,number];if(clear)o.line=.26,o.through=.9}glazing(sc,g,night,false,name,clear,coat,o);g.removeFromParent()}
  masts(root,lampPosts.map(([x,z],i)=>({x,z,h:33.5,plain:true,foot:1.15,neck:.8,colour:0xb4b7ba,lamps:{cols:9,rows:5},aim:[0,8],dead:off(i),rod:3.4})),{lit:night||s.evening,low,level:night?1:.22})
  // Cars of the organisers in the lane under the walk, where the wide photograph has them.
  vehicles(s.sc,[{kind:'SUV',x:58.6,z:65.2,yaw:.42,paint:0xe9eaea,dust:.12},{kind:'minivan',x:61.8,z:71,yaw:.3,paint:0xc9ccce,dust:.15},{kind:'Hatchback',x:64.6,z:59.4,yaw:-2.7,paint:0x2b2f35,dust:.15}],{low})
@@ -40,7 +40,7 @@ const render=2,brick=0,sheet=6,slate=8,gravel=9
 const middleOf=(p:readonly number[])=>{const n=p.length/2;let x=0,z=0;for(let i=0;i<n;i++){x+=p[2*i]/n;z+=p[2*i+1]/n}return [x,z] as const}
 // Behind the stands, where two photographs of 2021 put them: the evergreen oaks before the old people's home, a tall cedar and an
 // oak over the last row in the east.
-const trees:readonly (readonly [name:string,x:number,z:number,h:number,w:number])[]=[['oak1+',49.5,-104,15.8,11],['oak2+',56,-110,17.0,12],['maple1+',63.5,-106,15.2,10.5],['oak0+',70.5,-112,16.4,12],['oak2+',84,-108,14.8,11],['oak1+',92,-101,16.0,12],['pine2',86.5,-61.9,25,9],['monterey2',82.1,-24.2,23,13]]
+const trees:readonly (readonly [name:string,x:number,z:number,h:number,w:number])[]=[['oak2+',-54,89,15.4,11],['oak0+',-64.5,85,13.2,10],['oak1+',49.5,-104,15.8,11],['oak2+',56,-110,17.0,12],['maple1+',63.5,-106,15.2,10.5],['oak0+',70.5,-112,16.4,12],['oak2+',84,-108,14.8,11],['oak1+',92,-101,16.0,12],['pine2',86.5,-61.9,25,9],['monterey2',82.1,-24.2,23,13]]
 export const tokyo:Setting={fair:null,whole,land:{
  plants:trees.map(([name,x,z,h,w],i)=>({kind:'olive' as const,name,x,z,h,w:w*.5,yaw:i*2.4,tint:name==='monterey2'?1:.80+.05*(i%4)})),
  city:plan,

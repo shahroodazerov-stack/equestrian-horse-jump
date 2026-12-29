@@ -47,13 +47,13 @@ function louvre(k:Yard,yaw:number,o:P3,w:number,h:number,gap=.24){
  b.hue=undefined
 }
 // A thin roof given by its line from the front edge backwards: [z, height of its top]. Below it runs the underside to the glass.
-function eave(k:Yard,x0:number,x1:number,line:readonly (readonly [number,number])[],glass:number,foot:number,ribs:readonly number[],half:number){
+function eave(k:Yard,x0:number,x1:number,line:readonly (readonly [number,number])[],glass:number,foot:number,ribs:readonly number[],half:number,under=1){
  const {b,low}=k,[z0,y0]=line[0],t=.34
  for(let i=1;i<line.length;i++){const [a,p]=line[i-1],[c,q]=line[i];b.quad(lid(),[x0,p,a],[x1,p,a],[x1,q,c],[x0,q,c],[0,0,1])}
  // Seams of the sheet, a gutter at the edge, the edge itself in two steps.
  if(!low)for(let x=x0+.45;x<x1;x+=.9)for(let i=1;i<line.length;i++){const [a,p]=line[i-1],[c,q]=line[i];if(a-c>14&&i>3)continue;b.quad(lid(),[x-.012,p,a],[x-.012,p+.05,a],[x-.012,q+.05,c],[x-.012,q,c]);b.quad(lid(),[x+.012,p+.05,a],[x+.012,p,a],[x+.012,q,c],[x+.012,q+.05,c])}
  b.quad(pale(),[x0,y0-t*.55,z0],[x1,y0-t*.55,z0],[x1,y0+.02,z0],[x0,y0+.02,z0],[1,0,0]);b.quad(frame(),[x0+.1,y0-t,z0-.14],[x1-.1,y0-t,z0-.14],[x1-.1,y0-t*.55,z0-.14],[x0+.1,y0-t*.55,z0-.14],[1,0,0]);b.quad(pale(),[x0,y0-t*.55,z0-.14],[x1,y0-t*.55,z0-.14],[x1,y0-t*.55,z0],[x0,y0-t*.55,z0],[1,0,0])
- b.quad(soffit(),[x1,y0-t,z0-.14],[x0,y0-t,z0-.14],[x0,foot,glass],[x1,foot,glass],[1,0,0])
+ b.hue=[under,under*.97,under*.94];b.quad(soffit(),[x1,y0-t,z0-.14],[x0,y0-t,z0-.14],[x0,foot,glass],[x1,foot,glass],[1,0,0]);b.hue=undefined
  for(const x of ribs){const w=.13,A:P3=[x,y0-t+.02,z0-.3],B:P3=[x,foot,glass],d=.62;for(const s of [-1,1])b.tri(rib(),...(s>0?[[x+w/2,A[1],A[2]],[x+w/2,B[1]-d,B[2]],[x+w/2,B[1],B[2]]]:[[x-w/2,A[1],A[2]],[x-w/2,B[1],B[2]],[x-w/2,B[1]-d,B[2]]]) as [P3,P3,P3]);b.quad(rib(),[x-w/2,A[1]-.06,A[2]],[x-w/2,B[1]-d,B[2]],[x+w/2,B[1]-d,B[2]],[x+w/2,A[1]-.06,A[2]]);b.quad(rib(),[x-w/2,A[1]-.06,A[2]],[x+w/2,A[1]-.06,A[2]],[x+w/2,A[1]+.02,A[2]],[x-w/2,A[1]+.02,A[2]])}
  // The gables: the wall follows the line of the roof, its edge stands over.
  for(const s of [-1,1]){const x=s>0?x1:x0;for(let i=1;i<line.length;i++){const [a,p]=line[i-1],[c,q]=line[i],Q:P3[]=[[x,p-t*.6,a],[x,q-t*.6,c],[x,q+.02,c],[x,p+.02,a]];s>0?b.quad(pale(),Q[0],Q[1],Q[2],Q[3],[0,0,1]):b.quad(pale(),Q[1],Q[0],Q[3],Q[2],[0,0,1]);b.quad(soffit(),[s>0?half:x,p-t*.6,a],[s>0?half:x,q-t*.6,c],[s>0?x:-half,q-t*.6,c],[s>0?x:-half,p-t*.6,a],[0,0,1])}}
@@ -84,14 +84,16 @@ export function office(s:Stage){
 }
 export function hall(s:Stage){
  // Its front looks up the ring, so its right hand is our left.
- const k=yard(s,0,77,PI,'Riding hall'),{b}=k,l=-33.4,r=44
- const line:[number,number][]=[[3.4,17.85],[-1.2,16.75],[-6.4,15.6],[-12.6,14.25],[-19.4,13.05],[-26.5,11.85],[-34.5,10.8],[-47,9.35],[-64,8],[-76,7.7]],mid=(l+r)/2,w=(r-l)/2
+ const k=yard(s,0,77,PI,'Riding hall'),{b}=k,l=-38,r=38.8
+ const line:[number,number][]=[[3.4,17.7],[-1.2,16.75],[-6.4,15.6],[-12.6,14.25],[-19.4,13.05],[-26.5,11.85],[-34.5,10.8],[-47,9.35],[-64,8],[-76,7.7]],mid=(l+r)/2,w=(r-l)/2
  b.quad(wall(),[l,0,0],[r,0,0],[r,5.2,0],[l,5.2,0])
- front(k,l,r,5.2,9.85,0,1.75,8.6,i=>i%9===4||i%16===11);for(let x=l+3;x<r;x+=6.4)b.slab(frame(),x,7.5,.25,.42,4.7,.42,'tbk')
- balcony(k,-30.5,46.6,9.85,10.5,0,3.6);glassRail(k,-30.5,46.6,10.5,3.5)
+ front(k,l,r,5.2,8.8,0,1.55,8,i=>i%9===4||i%16===11);for(let x=l+3;x<r;x+=6.4)b.slab(frame(),x,7,.25,.42,3.7,.42,'tbk')
+ balcony(k,l-2,r+2.2,8.85,9.5,0,3.6);glassRail(k,l-2,r+2.2,9.5,3.5)
  // The upper glass leans outwards, as the roof does.
- front(k,l,r,10.5,15.72,-.1,1.55,14.2)
- eave(k,mid-w-.6,mid+w+3.2,line,-.05,15.72,Array.from({length:15},(_,i)=>l+1.6+i*5.35),r)
+ front(k,l,r,9.5,15.72,-.1,1.55,12.2)
+ eave(k,l-2.4,r+2.6,line,-.05,15.72,Array.from({length:25},(_,i)=>l+.6+i*3.12),r,.55)
+ // The rail for the blinds that runs through the ribs and catches the low sun.
+ b.slab(pale(),mid,16.66,2,r-l+4,.14,.1,'tb')
  // Skylights between the seams, from the shoulder down.
  for(let i=0;i<12;i++){const x=l+5.6+i*6.1,p=line[4],q=line[8];b.quad(paint('glass',0x3b4b55),[x-.95,p[1]+.25,p[0]],[x+.95,p[1]+.25,p[0]],[x+.95,q[1]+.25,q[0]],[x-.95,q[1]+.25,q[0]],[0,0,1]);for(const e of [-1,1])b.quad(lid(),[x+e*.95,p[1]-.2,p[0]],[x+e*.95,p[1]+.25,p[0]],[x+e*.95,q[1]+.25,q[0]],[x+e*.95,q[1]-.2,q[0]])}
  for(const q of [-1,1]){const x=q>0?r:l;for(let i=1;i<line.length;i++){const [a,p]=line[i-1],[c,v]=line[i],A=min(a,0);if(c>=A)continue;const h0=p+(v-p)*(a-A)/(a-c),Q:P3[]=[[x,0,A],[x,0,c],[x,v-.2,c],[x,h0-.2,A]];q>0?b.quad(wall(),Q[0],Q[1],Q[2],Q[3]):b.quad(wall(),Q[1],Q[0],Q[3],Q[2])}}
@@ -113,12 +115,12 @@ export function centre(s:Stage){
 const front2=(k:Yard,z:number,y:number)=>{const {b}=k;b.slab(deep(),-.02,y+1.7,z,.06,3.4,3.1,'r');for(let i=-3;i<4;i++)b.slab(frame(),-.08,y+1.7,z+i*.5,.1,3.4,.06,'r');b.slab(frame(),-.08,y+2.3,z,.1,.08,3.1,'r')}
 // The house of the judges and of the timekeepers stands askew at the corner, its glass towards the ring.
 export function judges(s:Stage){
- const k=yard(s,-42.4,61.6,PI-.72,'House of the judges'),{b}=k,w=8.6,d=13.4,h=8.3,plum=()=>paint('render',0x51484f)
- b.quad(plum(),[-w,0,0],[w,0,0],[w,.5,0],[-w,.5,0]);front(k,-w+.5,w-3.4,.5,3.1,-.02,1.35);b.quad(plum(),[-w,3.1,0],[w,3.1,0],[w,4.6,0],[-w,4.6,0]);front(k,-w+.4,w-.6,4.6,6.7,.1,2.6);b.quad(plum(),[-w,6.7,0],[w,6.7,0],[w,h,0],[-w,h,0]);b.quad(plum(),[w-3.4,.5,0],[w,.5,0],[w,3.1,0],[w-3.4,3.1,0])
- for(const x of [-w,w-.55])b.slab(plum(),x+.28,5.65,.02,.58,2.1,.06,'k')
- for(const q of [-1,1]){const x=q*w,Q:P3[]=[[x,0,0],[x,0,-d],[x,h-.6,-d],[x,h,0]];q>0?b.quad(plum(),Q[0],Q[1],Q[2],Q[3]):b.quad(plum(),Q[1],Q[0],Q[3],Q[2]);const g=group(k.rooms);g.position.set(x+q*.03,5.65,-2.4);g.rotation.y=q*PI/2;pane(g,0x5d747c,0,0,0,4.2,2.1,.05);b.slab(frame(),x+q*.05,6.7,-2.4,.1,.1,4.3,'');b.slab(frame(),x+q*.05,4.6,-2.4,.1,.1,4.3,'')}
- b.quad(plum(),[w,0,-d],[-w,0,-d],[-w,h-.6,-d],[w,h-.6,-d])
- const o=1.5,Y=(z:number)=>h+.12+(z+d/2)*.045;b.quad(lid(),[-w-o,Y(o+.6)+.2,o+.6],[w+o,Y(o+.6)+.2,o+.6],[w+o,Y(-d-o)+.2,-d-o],[-w-o,Y(-d-o)+.2,-d-o],[0,0,1]);b.quad(pale(),[w+o,Y(o+.6),o+.6],[-w-o,Y(o+.6),o+.6],[-w-o,Y(-d-o),-d-o],[w+o,Y(-d-o),-d-o],[1,0,0])
+ const k=yard(s,-41.97,60.38,PI-.681,'House of the judges'),{b}=k,w=6.67,d=10.2,h=8.05,plum=()=>paint('render',0x211d21)
+ b.quad(plum(),[-w,0,0],[w,0,0],[w,.5,0],[-w,.5,0]);front(k,-w+.5,w-3.4,.5,3.1,-.02,1.35);b.quad(plum(),[-w,3.1,0],[w,3.1,0],[w,4.6,0],[-w,4.6,0]);front(k,-w+1.1,w-.2,4.6,6.7,.1,2.6);b.quad(plum(),[-w,6.7,0],[w,6.7,0],[w,h,0],[-w,h,0]);b.quad(plum(),[w-3.4,.5,0],[w,.5,0],[w,3.1,0],[w-3.4,3.1,0])
+ b.slab(plum(),-w+.55,5.65,.02,1.1,2.1,.06,'k')
+ for(const q of [-1,1]){const x=q*w,Q:P3[]=[[x,0,0],[x,0,-d],[x,h-.5,-d],[x,h,0]];q>0?b.quad(plum(),Q[0],Q[1],Q[2],Q[3]):b.quad(plum(),Q[1],Q[0],Q[3],Q[2]);if(q>0)continue;const g=group(k.rooms);g.position.set(x+q*.03,5.65,-2.4);g.rotation.y=q*PI/2;pane(g,0x5d747c,0,0,0,4.2,2.1,.05);b.slab(frame(),x+q*.05,6.7,-2.4,.1,.1,4.3,'');b.slab(frame(),x+q*.05,4.6,-2.4,.1,.1,4.3,'')}
+ b.quad(plum(),[w,0,-d],[-w,0,-d],[-w,h-.5,-d],[w,h-.5,-d])
+ const o=1.5,Y=(z:number)=>h+.12+(z+d/2)*.085;b.quad(lid(),[-w-o,Y(o+.6)+.2,o+.6],[w+o,Y(o+.6)+.2,o+.6],[w+o,Y(-d-o)+.2,-d-o],[-w-o,Y(-d-o)+.2,-d-o],[0,0,1]);b.quad(pale(),[w+o,Y(o+.6),o+.6],[-w-o,Y(o+.6),o+.6],[-w-o,Y(-d-o),-d-o],[w+o,Y(-d-o),-d-o],[1,0,0])
  b.quad(pale(),[-w-o,Y(o+.6),o+.6],[w+o,Y(o+.6),o+.6],[w+o,Y(o+.6)+.2,o+.6],[-w-o,Y(o+.6)+.2,o+.6],[1,0,0]);b.quad(pale(),[w+o,Y(-d-o),-d-o],[-w-o,Y(-d-o),-d-o],[-w-o,Y(-d-o)+.2,-d-o],[w+o,Y(-d-o)+.2,-d-o],[1,0,0])
  for(const q of [-1,1]){const x=q*(w+o),Q:P3[]=[[x,Y(o+.6),o+.6],[x,Y(-d-o),-d-o],[x,Y(-d-o)+.2,-d-o],[x,Y(o+.6)+.2,o+.6]];q>0?b.quad(pale(),Q[0],Q[1],Q[2],Q[3],[0,0,1]):b.quad(pale(),Q[1],Q[0],Q[3],Q[2],[0,0,1])}
  // Floods under the eave, one lamp by the door, a down pipe.

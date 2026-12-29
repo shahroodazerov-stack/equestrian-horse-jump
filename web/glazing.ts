@@ -13,7 +13,7 @@ import {standees} from './crowd'
 // lift: the mirror looks so much higher into the sky, where the photographed one has hills that do not stand here.
 // lamps: the colour of the light inside after dark, where it is not that of an ordinary room.
 export type Pane={lamps?:readonly [number,number,number],line?:number,through?:number,far?:readonly [number,number,number],lift?:number,
- // After dark: how light the rooms are, 1 the usual house with people in it. Offices beside a floodlit ring are black to the lens.
+ // From dusk on: how light the rooms are, 1 the usual house with people in it. Offices beside a floodlit ring are black to the lens.
  late?:number}
 function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:boolean,clear:boolean,dusk=false,coat=0,{line,through=1,far,lift=0,lamps,late=1}:Pane={}){
  const open=!!sky?.plate&&!indoor,day=open&&!night,people=standees()
@@ -21,7 +21,7 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
   defines:{...(open?{SKY:''}:{}),...(indoor?{HALL:''}:{}),...(clear?{CLEAR:''}:{}),...(people?{PEOPLE:''}:{})},
   uniforms:{people:{value:people??null},plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:0},
    sun:sky?.sun??{value:V(0,1,0)},disc:sky?.disc??{value:0},tint:sky?.tint??{value:V(1,1,1)},
-   outside:{value:day?1.5:(indoor?.55:.25)*late},inside:{value:day?dusk?2.1:.24:(indoor?.75:.62)*late},lamp:{value:day?dusk?4:1.1:2.6},warm:{value:night&&lamps?V(...lamps):dusk?V(1,.72,.42):V(1,.93,.82)},
+   outside:{value:day?1.5:(indoor?.55:.25)*late},inside:{value:day?dusk?2.1*late:.24:(indoor?.75:.62)*late},lamp:{value:day?dusk?4*late:1.1:2.6},warm:{value:night&&lamps?V(...lamps):dusk?V(1,.72,.42):V(1,.93,.82)},
    coat:{value:night?0:coat},around:{value:day?far?V(...far):coat?V(.17,.205,.215):V(.075,.085,.055):V(.03,.03,.035)}},
   vertexShader:`attribute vec4 at;attribute float kind;varying vec4 pane;varying float seed;varying vec3 along,out_,place;
    void main(){pane=at;seed=kind;out_=normal;along=normalize(cross(vec3(0.,1.,0.),normal));vec4 w=modelMatrix*vec4(position,1.);place=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
