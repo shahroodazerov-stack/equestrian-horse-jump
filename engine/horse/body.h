@@ -159,5 +159,8 @@ struct Up { Rider& rider; const RiderAnatomy& anatomy; Seat seat; };
 void step(Room& room, Body& b, const Anatomy& a, const Order& o, const Ground& g, f32 dt, Told* told = nullptr, Up* up = nullptr);
 // He is there already, in the middle of the gait that is asked for, as if he had always gone so.
 void enter(Room& room, Body& b, const Anatomy& a, const Order& o, f32 x, f32 z, const Ground& g);
+// The same a few ticks at a time, from the first to before the last of kEnters: for whoever can wait and does not want to pay for all of it at once.
+inline constexpr u32 kEnters = 240;
+void enters(Room& room, Body& b, const Anatomy& a, const Order& o, f32 x, f32 z, const Ground& g, u32 from, u32 to);
 inline constexpr u32 kSteps = 4;   // of the solver in one tick
 }  // namespace eq::horse
