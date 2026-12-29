@@ -109,7 +109,8 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
      totalSpecular+=sky_lc*top_lc*(red_lc*(1.-hideRain)*vec3(1.,.56,.32)*(.016+.070*skim_lc)*(1.+.4*strandNow_)+hideRain*(1.-hideHorn)*vec3(.95,1.,1.04)*top_lc*(.004+.060*skim_lc)*(1.-.35*hideRun));}
     #if NUM_DIR_LIGHTS > 0
     // The hair stands off at his outline, and where the sun comes from behind it lets the light through.
-    if(woolNow>0.){vec3 sun_=directionalLights[0].direction;float edge_=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);totalSpecular+=woolNow*edge_*smoothstep(-.30,.50,dot(normal,sun_))*directionalLights[0].color*(hideDye*.95+.012)*.30*(.45+1.1*clamp(.5+strandNow_,0.,1.));
+    // The skin says where the outline is and not the drawn folds: the groove behind his shoulder glowed like a tear in him.
+    if(woolNow>0.){vec3 sun_=directionalLights[0].direction;vec3 skin_lc=normalize(vNormal);float edge_=pow(1.-clamp(dot(normalize(mix(skin_lc,normal,.25)),normalize(vViewPosition)),0.,1.),3.);totalSpecular+=woolNow*edge_*smoothstep(-.30,.50,dot(skin_lc,sun_))*directionalLights[0].color*(hideDye*.95+.012)*.30*(.45+1.1*clamp(.5+strandNow_,0.,1.));
      // And where the sun lies on him it is not one tone: strands of it glint, and between them one looks into the coat.
      float sees_=clamp(dot(reflectedLight.directDiffuse,vec3(1.))/max(1e-4,dot(hideDye*directionalLights[0].color,vec3(1.))*.22),0.,1.);
      vec3 half_=normalize(sun_+normalize(vViewPosition));float ridge_=pow(clamp(dot(normal,half_),0.,1.),9.);
@@ -118,7 +119,7 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
      if(red_lc>0.){float broad_lc=clamp(dot(normalize(mix(normalize(vNormal),normal,.35)),half_),0.,1.);totalSpecular+=red_lc*(1.-hideRain)*sees_*(.017*pow(broad_lc,7.)+.036*pow(broad_lc,30.))*(1.+.55*strandNow_)*directionalLights[0].color*vec3(1.,.52,.27);}}
     #endif`)
  }
- m.customProgramCacheKey=()=>key.call(m)+'-lying14'+(rain?'-rain':'');m.needsUpdate=true
+ m.customProgramCacheKey=()=>key.call(m)+'-lying15'+(rain?'-rain':'');m.needsUpdate=true
  // The lamp hangs a man's height above him, and a coat that was brushed for a show gives it back.
  const gloss=m.specularIntensity
  // The lamp is nearer to his crest than to anything else on him, and a black mane was brown under it.

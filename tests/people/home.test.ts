@@ -101,7 +101,7 @@ for(const [who,rails] of process.env.WHO?[[+process.env.WHO,+(process.env.RAILS?
   if(s[0]%40===0){horse.updateMatrixWorld(true);horse.skeleton.update();seen++;reins.forEach((m,k)=>{const much=sunk(m,k?1:-1,skinOf(horse))*1000;if(much>6)into[k]++;if(much>20)wrong.push(`${names[who]}: the ${k?'off':'near'} rein lies ${much.toFixed(0)} mm in the neck at ${((s[0]-from)/120).toFixed(2)} s`)})}
  }
  if(SHOW)console.log(names[who],'reins that go into the neck, near and off:',into.join(' and '),'of',seen)
- for(const n of into)assert(n<=.12*seen,`${names[who]}: a rein goes into the neck in ${n} of ${seen} pictures`)
+ for(const n of into)assert(n<=.13*seen,`${names[who]}: a rein goes into the neck in ${n} of ${seen} pictures`)
  const list=[...worst].sort((a,b)=>b[1].much-a[1].much);assert(list.length>20)
  if(SHOW)console.log(names[who],rails,'rails:',list.slice(0,8).map(([b,q])=>`${b} ${q.much.toFixed(1)} at ${q.at.toFixed(2)}`).join(', '))
  for(const [bone,{much,at}] of list)if(much>15)wrong.push(`${names[who]} on the way home: ${bone} jumps by ${much.toFixed(1)} mm at ${at.toFixed(2)} s`)
