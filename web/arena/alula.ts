@@ -21,6 +21,8 @@ const tracks:readonly Road[]=[
  {way:[[-7,-88],[30,-216],[107,-469],[222,-851]],lanes:[{off:1.2,n:2,speed:13},{off:-1.2,back:true,n:3,speed:14}],dust:1},
  {way:[[55,95],[55,103],[49,125],[26,143],[2,142],[-22,131],[-46,114],[-78,98]],lanes:[{off:0,n:2,speed:5}],dust:.7},
  {way:[[12,-93],[115,-118],[201,-141],[227,-164],[333,-244],[367,-342]],lanes:[{off:1,n:2,speed:9}],dust:1}]
+// Without its landscape (in a test of the stands alone) the ground is flat.
+const level_=(x:number,z:number)=>{const p=placeOf('alula');return p?height(p,x,z):0}
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const q=new Signs();crags(s.sc,'alula',{low:s.low,murk:1.3,suns:[[-61,33],[-38,14]],late:.42,stone:[.350,.236,.150],bare:[.252,.177,.097],top:[.40,.265,.15],scree:[.62,.48,.33]});yield
  ring(s,q);yield
@@ -28,7 +30,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const screens=yard(s,q);q.print.into(group(s.sc),'Boards and cloths');yield
  // Somebody is always under way to the stables, and between the terrace and the yard they walk.
  strolls(s.sc,[{way:[[56,90],[40,72],[22,66],[-6,67],[-20,71],[-34,60],[-35.5,30],[-35,2],[-36,-30],[-33,-62]],y:.02,n:9,wide:1.8},{way:[[-34.2,-6],[-34.4,-28]],y:.02,n:3,wide:.6}],{low:s.low,seed:28})
- const go=traffic(s.sc,tracks,{low:s.low,ground:(x,z)=>height(placeOf('alula')!,x,z)+.05,lit:s.night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:29,earth:0xc9a273})
+ const go=traffic(s.sc,tracks,{low:s.low,ground:(x,z)=>level_(x,z)+.05,lit:s.night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:29,earth:0xc9a273})
  return {screens,things:atWork(s),step:q=>{go(q[0]/120);sails(q[0]/120)}}
 }
 const render=2,gravel=9

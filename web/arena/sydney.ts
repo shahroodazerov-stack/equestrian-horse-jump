@@ -22,6 +22,8 @@ const streets:readonly Road[]=[
  {way:round_,y:(x,z)=>top([x,z]),lanes:[{off:-1.2,n:2,speed:4.6},{off:1.2,back:true,n:2,speed:5.2}],dust:.35},
  {way:[[118,-53],[118,-66],[115,-86],[101,-97],[95,-107],[86,-106],[62,-117],[46,-123],[29,-127],[3,-130],[-23,-128],[-39,-125],[-53,-121],[-69,-112],[-82,-105],[-92,-127],[-118,-150]],lanes:[{off:-1.4,n:4,speed:8.5},{off:1.4,back:true,n:4,speed:8}],dust:.18},
  {way:[[172,31],[145,32],[140,14],[118,-40],[118,-53]],lanes:[{off:-1.3,n:2,speed:7},{off:1.3,back:true,n:2,speed:7}]}]
+// Without its landscape (in a test of the stands alone) the ground is flat.
+const level_=(x:number,z:number)=>{const p=placeOf('sydney');return p?height(p,x,z):0}
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const q=new Signs();grounds(s,q);yield
  for(const [x0,z0,x1,z1,k] of hung){const l=Math.hypot(x1-x0,z1-z0),n=[-(z1-z0)/l,(x1-x0)/l];q.hang((t,y)=>[x0+(x1-x0)*t+n[0]*.09,wallHead-.05+y,z0+(z1-z0)*t+n[1]*.09],1.02,k,s.low)}
@@ -29,7 +31,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const {screen,things}=yard(s,q);q.print.into(group(s.sc),'Cloths');yield
  // On show days the whole village walks round on that road, along its inner edge.
  const y=(x:number,z:number)=>top([x,z]);strolls(s.sc,[{way:round_.slice(2,9).map(([x,z])=>[x+2.6,z+.9] as const),y,n:8,wide:.7},{way:round_.slice(8,16).map(([x,z])=>[x,z+2.7] as const),y,n:9,wide:.7},{way:[[70.4,-34],[70.4,40]],y,n:4,wide:.8}],{low:s.low,seed:26})
- const go=traffic(s.sc,streets,{low:s.low,ground:(x,z)=>height(placeOf('sydney')!,x,z)+.10,lit:s.night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:27,earth:0xc2a883})
+ const go=traffic(s.sc,streets,{low:s.low,ground:(x,z)=>level_(x,z)+.10,lit:s.night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:27,earth:0xc2a883})
  return {screens:[screen],things:[...things,...atWork(s)],step:q=>go(q[0]/120)}
 }
 // Brick houses under tiles and long sheds of sheet along the road to the south, as Western Sydney builds them.
@@ -41,19 +43,20 @@ const lot=(i:number,k:number)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;ret
 // How wide each of the three grows for its height.
 const wide={gum2:.64,gum3:.61,gum4:.90}
 type Gum=keyof typeof wide
-const gum=(name:Gum,x:number,z:number,h:number,i:number)=>({kind:'olive' as const,name,x,z,h,w:h*wide[name]*(.92+.2*lot(i,5)),yaw:6.3*lot(i,6),tint:.78+.34*lot(i,7)})
+// A round one that has grown up between others is drawn out to three quarters of that.
+const gum=(name:Gum,x:number,z:number,h:number,i:number)=>({kind:'olive' as const,name,x,z,h,w:h*wide[name]*(name==='gum4'&&h>8.5?.80:1)*(.92+.2*lot(i,5)),yaw:6.3*lot(i,6),tint:.78+.34*lot(i,7)})
 // x, z and height of those that stand alone, from the photographs of 2024 and the aerial picture.
 const lone:readonly (readonly [Gum,number,number,number])[]=[
- ['gum2',-96,-126,17.5],['gum3',-88.5,-122,13.5],['gum2',-101,-133,14],['gum4',-91,-119.5,6.5],['gum3',-79,-124,13.2],['gum2',-74.5,-128,12.4],['gum3',-66,-121.5,13.8],['gum4',-62,-124,7.2],
- ['gum2',-56,-127,12.6],['gum3',-50.5,-123,11.8],['gum4',-47,-120.5,6],['gum2',-42,-131,12.8],['gum3',-33.5,-125,12.2],['gum4',-24,-129,8.4],['gum3',-13,-137,10.6],['gum4',12,-142,8],
- ['gum3',44,-133,10.8],['gum2',57,-128,13.6],['gum3',61.5,-123.5,15.6],['gum2',66,-129,16.2],['gum3',70.5,-124,14.8],['gum4',64,-120.5,7.4],['gum2',77,-126,12.4],['gum3',84.5,-122.5,14.4],['gum3',89,-128,12],
- ['gum2',98,-124,13.8],['gum4',103,-120.5,7],['gum3',109,-127,13],['gum2',117,-123,14.6],['gum3',126,-126,12.8]
+ ['gum4',-96,-126,17.5],['gum3',-88.5,-122,13.5],['gum2',-101,-133,14],['gum4',-91,-119.5,6.5],['gum4',-79,-124,13.2],['gum2',-74.5,-128,12.4],['gum4',-66,-121.5,13.8],['gum4',-62,-124,7.2],
+ ['gum4',-56,-127,12.6],['gum3',-50.5,-123,11.8],['gum4',-47,-120.5,6],['gum2',-42,-131,12.8],['gum4',-33.5,-125,12.2],['gum4',-24,-129,8.4],['gum3',-13,-137,10.6],['gum4',12,-142,8],
+ ['gum4',44,-133,10.8],['gum2',57,-128,13.6],['gum4',61.5,-123.5,15.6],['gum2',66,-129,16.2],['gum3',70.5,-124,14.8],['gum4',64,-120.5,7.4],['gum4',77,-126,12.4],['gum3',84.5,-122.5,14.4],['gum4',89,-128,12],
+ ['gum2',98,-124,13.8],['gum4',103,-120.5,7],['gum4',109,-127,13],['gum2',117,-123,14.6],['gum4',126,-126,12.8]
 ]
 const belt=[...lone.map(([name,x,z,h],i)=>gum(name,x,z,h,i+400)),
  // The wood on the rise.
- ...Array.from({length:118},(_,i)=>{const u=lot(i,1),deep=lot(i,2),young=i%5===4;return gum(young?'gum4':i%2?'gum2':'gum3',-205+410*u,-196-46*deep-14*Math.sin(u*5+1),young?6.5+3*lot(i,3):10.5+3.6*lot(i,3)+1.5*deep,i)}),
+ ...Array.from({length:118},(_,i)=>{const u=lot(i,1),deep=lot(i,2),young=i%5===4;return gum(young||i%5<2?'gum4':i%5===2?'gum3':'gum2',-205+410*u,-196-46*deep-14*Math.sin(u*5+1),young?6.5+3*lot(i,3):10.5+3.6*lot(i,3)+1.5*deep,i)}),
  // Up the road on the left they stand closer.
- ...Array.from({length:62},(_,i)=>{const deep=lot(i,22),young=i%4===3;return gum(young?'gum4':i%3?'gum2':'gum3',-99-40*deep,-108+146*lot(i,21),young?4.5+4.5*lot(i,23):(10.5+7*lot(i,23)**1.5)*(.86+.2*deep),i+200)})]
+ ...Array.from({length:62},(_,i)=>{const deep=lot(i,22),young=i%4===3;return gum(young||i%4===1?'gum4':i%4===2?'gum2':'gum3',-99-40*deep,-108+146*lot(i,21),young?4.5+4.5*lot(i,23):(10.5+7*lot(i,23)**1.5)*(.86+.2*deep),i+200)})]
 const brush=Array.from({length:90},(_,i)=>{const u=lot(i,11),h=1.0+1.7*lot(i,12)**2;return {kind:'scrub' as const,x:-130+258*u,z:-121-34*lot(i,13)-9*Math.sin(u*7),h,w:h*1.2,yaw:6.3*lot(i,14),tint:.6+.35*lot(i,15)}})
 export const sydney:Setting={fair:null,whole,land:{pit:[56,74],plants:[...belt,...brush],
  house:{kind:1,walls:[[brick,0xa06a50],[brick,0x8c5a44],[render,0xddd3bf],[brick,0xb18666]],roofs:[[clay,0x8a5140],[sheet,0x7f8b8e],[clay,0x5d4a43]],trim:[0xefece2],storey:2.8,pitch:.42},

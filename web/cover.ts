@@ -153,9 +153,10 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
    shader.uniforms.spanX={value:shade.frame.right}
    shader.uniforms.spanY={value:shade.frame.up}
    shader.fragmentShader='uniform sampler2D farFence; uniform vec4 spanX,spanY;\n'+shader.fragmentShader
+   // web/sun-shadow.ts may have rewritten the question before this file was read, so both ways of asking are met.
    // Crossfade direct light in the outer band of the moving shadow
    // map. Neither diffuse sky nor a second directional light is lost.
-   lights=lights.replace('directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap',`
+   lights=lights.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow(?: && directLight\.color != vec3\( 0\. \))? \) \? getShadow\( directionalShadowMap/,`
     vec3 metres=vec3(canopyPoint.xz,1.);
     float edge=max(abs(dot(spanX.xyz,metres)),abs(dot(spanY.xyz,metres)));
     float fixedShade=texture2D(farFence,.5+canopyPoint.xz/vec2(90.,120.)).r;
