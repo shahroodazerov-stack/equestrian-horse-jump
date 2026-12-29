@@ -29,7 +29,7 @@ import {levelled,liftOf} from './horse/stride-behind'
 import {bounceOf} from './horse/ring-form'
 import {spot} from './horse/schooled'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
-import {underBody,underHoof} from './horse/field-form'
+import {evenGround,underBody,underHoof} from './horse/field-form'
 import {changeOf,notYet,parts,readiness,rearing,regained,resigned,slowed,steady,stillThere,summed} from './horse/gait-change'
 import {arrives,carriesOn} from './horse/touchdown'
 import type {Shoes} from './plant'
@@ -205,7 +205,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   let pitch=rearing(s,revision)+wave.pitch+going.pitch+(air?fly>1?tips((fly-1)*s[43],0,speed):0:lacks?tips(lacks,landing,speed):0)
   const dx=sin(s[3]),dv=cos(s[3])
   const localHeight=(x:number,z:number)=>{const u=s[1]+dx*x+dv*z,v=s[2]+dv*x-dx*z;return field?standOn(field,u,v):terrain(u,v)}
-  const under=(x:number,z:number)=>field&&revision>=26?underBody(d=>localHeight(x+d,z),s[1]*dx+s[2]*dv+x):localHeight(x,z)
+  const even=field&&revision>=26?evenGround(field):undefined,under=(x:number,z:number)=>even?underBody(d=>even(s[1]+dx*(x+d)+dv*z,s[2]+dv*(x+d)-dx*z)):localHeight(x,z)
   const grade=xc?Math.atan2(under(.72,0)-under(-.72,0),1.44):0
   pitch+=grade*(1-k*.75)
   // The pelvis follows the pushing hind pair. At the opposite end of
@@ -579,7 +579,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const fall=revision>=20?arrivalSpeed(s[43],s[42],incoming,xc?localHeight:undefined):0
   for(let i=0;i<4;i++){
    const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l]+(landing_?shoes?.on?.[i]??0:0),s[l+1]+(landing_?shoes?.up?.[i]??0:0),s[l+2]);let flex=s[l+3]*(cut?1:air?1+(curl(stride,fore,true)-1)*strides_:curl(stride,fore,revision>=23)),carry=0
-   const leadingNow=fore&&landing_?leads(air,led,side,(s[60]-s[52])*side):0,ground=(x:number)=>xc?localHeight(x,toe.z)-s[33]:0
+   const leadingNow=fore&&landing_?leads(air,led,side,(s[60]-s[52])*side):0,ground=(x:number)=>xc?localHeight(x,toe.z)-s[33]:0,
+    // The same as the mean of a pace of ground around that place: over the edge of a bank the ground comes up by ninety centimetres in two ticks, and the hoof was let down by nine with it.
+    about=(x:number)=>even?[-.24,-.12,0,.12,.24].reduce((n,d)=>n+even(s[1]+dx*(x+d)+dv*toe.z,s[2]+dv*(x+d)-dx*toe.z),0)/5-s[33]:ground(x)
    if(xc&&revision>=26&&revision<30)toe.y-=twiceHill(s,i,duties[fore?0:1],toe.y+s[33]-localHeight(toe.x,toe.z),x=>localHeight(x,z)-s[33])
    if(fore){
     toe.x+=carryFore
@@ -632,7 +634,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     const gap=railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z)
     const more=hoofForm(fore,gap,toe.y,(fly*s[43]-shove)/Math.max(.2,s[43]-shove),way.form,jumps)
     toe.x+=more.x;toe.y+=more.y;flex*=1+more.curl
-    if(landing_)toe.y+=spares(gap,toe.y-ground(toe.x),fore)
+    if(landing_)toe.y+=spares(gap,toe.y-about(toe.x),fore)
     if(fore&&landing_){const own=uneven(fly,side*s[8],clip(.6-.5*jumps.tight));toe.x+=own.ahead;flex*=1+own.curl}
     // And what he does over the highest point that no other horse does.
     if(landing_&&owns){
@@ -640,7 +642,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
      const own=ownWay(jumps,{fore,first:side*s[8]<0,flight:(fly*s[43]-shove)/Math.max(.2,s[43]-shove),until:(1-fly)*s[43],gap,past,left,room:toe.y-foot-(gate?.h??0),speed});toe.x+=own.ahead;toe.y+=own.up;toe.z+=own.aside;flex*=1+own.curl
     }
    // The forefeet stand and the hind ones are still over the back rail: they fell by two centimetres in the tick of the touch.
-   }else if(landing_&&field&&!fore&&landing<.3)toe.y+=spares(railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),toe.y-ground(toe.x),fore)
+   }else if(landing_&&field&&!fore&&landing<.3)toe.y+=spares(railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),toe.y-about(toe.x),fore)
    // It is drawn back before it touches and slides into its print: touchdown.ts. Behind a fence the forefeet have a way of their own.
    const slid=landing_&&shoes?.stood&&!(fore&&(air||incoming<.18))?Math.min(1,stride.walk+stride.trot+stride.canter+stride.gallop)*(fore?ease(clip((incoming-.18)/.08)):1)*arrives(fore,toe.x,toe.y-ground(toe.x),speed,shoes.stood[i],air?120*fly*s[43]:-1,stride.gallop,shoes.touch?.[i])*(fore||!shoes.touch?.[i]?1:1-ease(clip((toe.y-ground(toe.x)-.05)/.10))):0
    toe.x-=slid
