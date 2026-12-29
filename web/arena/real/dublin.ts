@@ -59,7 +59,7 @@ function anglesea(s:Stage){
  // White seats across the navy ones, one letter to a block, the last of them an A beside the pavilion.
  const said=(x:number,j:number)=>{for(const [c,i] of [['R',0],['D',1],['S',2],['A',4],['R',5],['E',6],['N',7],['A',8]] as const){const u=(x+half-i*wide-2.6)/9.8;if(lettered(c,u,(j-2.5)/12.001))return true}return false}
  const exits:Exit[]=[];for(let i=1;i<9;i++)exits.push({x:-half+i*wide,w:2.5,from:0,to:4})
- bank(k,{x0:-half,x1:half,y:Y,z:Z,rows:ROWS,up:UP,back:BACK,blocks:9,pitch:.5,aisle:1.35,full:.30,seat:(x,j)=>said(x,j)?0xe8e9e6:navy,wall:cast,exits})
+ bank(k,{x0:-half,x1:half,y:Y,z:Z,rows:ROWS,up:UP,back:BACK,blocks:9,pitch:.5,aisle:1.35,full:.30,foot:6.62,seat:(x,j)=>said(x,j)?0xe8e9e6:navy,wall:cast,exits})
  {const pinks=paint('steel',pink);for(const e of exits){const h=Y+5*UP;for(const q of [-1,1]){b.slab(white,e.x+q*(e.w/2+.02),h-.55,Z-1.7,.16,2.6,4.1,'b');b.slab(pinks,e.x+q*(e.w/2+.02),h+.78,Z-1.7,.18,.07,4.12,'b');b.slab(pinks,e.x+q*(e.w/2-.08),h-.50,Z-1.75,.05,2.5,3.9,'b')}b.slab(white,e.x,h+.25,Z-3.75,e.w+.2,1.1,.16,'');b.slab(pinks,e.x,h+.82,Z-3.75,e.w+.2,.07,.18,'')
   const t=print.face('way'+round(e.x),64,64,words(String(200+round((e.x+half)/wide)),'#cf246d','#ffffff','700',.5));print.board(e.x,h+.27,Z-3.65,.8,.8,t)}}
  // The walk behind the last row, a wind screen of glass between the columns, daylight above it.
