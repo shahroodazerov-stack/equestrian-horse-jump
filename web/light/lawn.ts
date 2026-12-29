@@ -83,7 +83,16 @@ export function litLikeLawn(m:T.Material,leaf:boolean,bare=leaf?'':'earth_'){
     // Where on the lawn: the same for the ground and for the blade that stands on it, or a rug lies round the horse.
     vec2 at_=((vec4(-vViewPosition,0.)*viewMatrix).xyz+cameraPosition).xz+vec2(400.,400.);float reach_=length(vViewPosition),near_=1.-smoothstep(60.,170.,reach_);
     float wide_=.55*lawnLump_(at_/5.7)+.45*lawnLump_(at_/2.1+17.),worn_=lawnLump_(at_/11.+80.),/* scuffs with a torn edge, a hoof wide to a horse long */torn_=.46*lawnLump_(at_/vec2(1.35,.80)+5.)+.32*lawnLump_(at_/.43+31.)+.22*lawnLump_(at_/.17+11.)+.30*(worn_-.5),bare_=smoothstep(.675,.745,torn_);
-    reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.80,.86,.80),vec3(1.17,1.10,.98),smoothstep(.25,.75,wide_)),lawnDry)*mix(vec3(1.),vec3(.60,.52,.62),lawnDry*bare_*mix(.50,1.,near_))*mix(vec3(1.),vec3(1.10,1.03,.94),lawnDry*(1.-bare_)*smoothstep(.56,.67,torn_));
+    // Tufts a hand wide, and the marks of studs: dark, torn open, most of them where the leaf is worn already. Both go over into their mean before they
+    // are finer than a dot of the picture (0019: 165, 153, 116 in a scuff and 60 to 125 in a cut, beside turf of 175, 175, 108).
+    float dot_=max(length(dFdx(at_)),length(dFdy(at_))),tuft_=0.,cut_=0.;
+    if(reach_<150.){
+     tuft_=(lawnLump_(at_/.115+3.)-.5)*(1.-smoothstep(.07,.20,dot_))+(lawnLump_(at_/.29+47.)-.5)*(1.-smoothstep(.17,.50,dot_));
+     vec2 cell_=floor(at_/.37),off_=fract(at_/.37)-.5-.34*(vec2(lawnLot_(cell_+7.),lawnLot_(cell_+13.))-.5);float turn_=6.28*lawnLot_(cell_+29.),broad_=.10+.13*lawnLot_(cell_+5.);
+     off_=vec2(off_.x*cos(turn_)+off_.y*sin(turn_),(off_.y*cos(turn_)-off_.x*sin(turn_))*1.8)+.13*vec2(lawnLump_(at_/.045)-.5,lawnLump_(at_/.045+9.)-.5);
+     cut_=step(lawnLot_(cell_+3.),.015+.40*smoothstep(.47,.66,torn_))*mix(1.-smoothstep(broad_*.55,broad_,length(off_)),.10,smoothstep(.09,.26,dot_));
+    }
+    reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.86,.90,.86),vec3(1.12,1.07,.98),smoothstep(.25,.75,wide_)),lawnDry)*(1.+lawnDry*.62*tuft_)*mix(vec3(1.),vec3(.88,.70,1.10)*(1.+.9*tuft_),lawnDry*bare_*mix(.60,1.,near_))*mix(vec3(1.),vec3(1.08,1.01,.96),lawnDry*(1.-bare_)*smoothstep(.56,.67,torn_))*mix(vec3(1.),vec3(.34,.31,.40),lawnDry*cut_);
    }
    #if NUM_DIR_LIGHTS > 0
     vec2 look_=-inverseTransformDirection(geometryViewDir,viewMatrix).xz,sun_=inverseTransformDirection(directionalLights[0].direction,viewMatrix).xz;
