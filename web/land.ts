@@ -296,8 +296,11 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      vec2 at_=(o-vec2(r2-.5,fract(r1*7.)-.5)*.6)*vec2(.11,.09);float px=length(vec2(length(gx),length(gy)))/flat_*57.3;float s=max(.006,px*.55);
      towns=step(1.-p,r1)*exp(-dot(at_,at_)/(s*s))*mix(vec3(1.5,.86,.36),vec3(1.1,1.1,1.),step(.8,r2))*(.4+.9*r2)*min(1.,.011/s)${last?'*.34':''};}`:''}
     vec3 sum_=(lit*through+veil*(1.-through)${dimmed[stops[site].place??'']&&!open?'*'+dimmed[stops[site].place!].toFixed(2):''})${last?stops[site].place==='monaco'?'*vec3(.54,.60,1.55)':'*vec3(.62,.66,1.25)':''}+towns;${rig.dusk?`// Under a mauve sky the far slopes are slate, not blue.\n    sum_=mix(sum_,dot(sum_,vec3(.2126,.7152,.0722))*${shrub?'vec3(1.02,.92,1.30)':'vec3(1.06,.97,1.10)'},${shrub?.86:.62})*${shrub?.78:.80};${rig.ember?`
-    // The last light has gone from the ground, and the air before it is the colour of slate and lavender.
-    sum_=mix(sum_,vec3(.030,.0275,.043)*(.85+.6*smoothstep(-.3,.9,dot(normalize(ray.xz),vec2(${Math.sin(rig.ember.at*Math.PI/180).toFixed(4)},${(-Math.cos(rig.ember.at*Math.PI/180)).toFixed(4)})))),.70);`:''}`:''}
+    // The last light has gone from the ground, and the air before it is the colour of slate and lavender. That holds on the side where the sun went
+    // down. On the other the mountain is near and stands with its back to nothing: dark plum, one sees its scrub, its ribs and the paths on it (0132).
+    {vec2 w_=vec2(${Math.sin(rig.ember.at*Math.PI/180).toFixed(4)},${(-Math.cos(rig.ember.at*Math.PI/180)).toFixed(4)});float side_=smoothstep(-.3,.9,dot(normalize(ray.xz),w_)),own_=clamp(dot(albedo,vec3(.2126,.7152,.0722))/.054,.25,2.6);
+     vec3 slate_=mix(vec3(.0160,.0125,.0200),vec3(.0215,.0200,.0370),side_),plum_=vec3(.0085,.0052,.0093)*pow(own_,.85)*max(.25,.42+.62*N.y+.75*dot(N.xz,w_));
+     sum_=mix(mix(slate_,plum_,exp(-far_/14000.)),mix(sum_*.55,slate_,.78),side_);}`:''}`:''}
     gl_FragColor=vec4(sum_,c.a);
     #include <colorspace_fragment>
    }`})
