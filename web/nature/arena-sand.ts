@@ -477,6 +477,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  if(standard){mat.roughness=1;mat.metalness=0}
  // Many lamps from all sides light a hollow a little, one sun not at all.
  const site=course.circuit?.site??0,court=course.mode===1,lay=layout(course,g),rake=harrow(site),box=railBox(course),many=g.lamps||!g.sun||stops[site].hall||lateUnderGlass(course)?1:0,tile=treadOf(g,height,standard?2048:1024,many),near=standard?closeUp(course,g,lay,sheets,tile,many):undefined
+ if(rake.low&&g.sun&&g.sun.y<.4)rake.grit*=rake.low
  const drag=sheets.rows&&rake.comb&&!court?rowsOf(sheets.rows,standard):undefined,upright=!!rake.upright&&standard,before=rake.rides&&!court?rides(course,g,rounds):undefined
  if(drag){const all=tile.again;tile.again=()=>{all();drag.again()}}
  tiles.set(mat,tile);if(near)beds.set(mat,near);if(drag)furrows.set(mat,drag)
