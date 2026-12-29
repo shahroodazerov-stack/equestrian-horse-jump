@@ -11,7 +11,8 @@ import {paint,settle} from './surfaces'
 
 const {PI,cos,sin,floor,round,min}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
-const wall=()=>paint('render',0x4b4f56),deep=()=>paint('render',0x1b1d21),frame=()=>paint('steel',0x24262a),rib=()=>paint('steel',0x27221f),pale=()=>paint('render',0xc3bcb3),lid=()=>paint('sheet',0x72777b),cedar=()=>paint('timber',0xc48a4c),soffit=()=>paint('timber',0x9d9893),stone=()=>paint('concrete',0x9a978f)
+// The hall is clad in dark ribbed sheet, the houses beside it in split brick, one course prouder than the next (photograph 0008).
+const wall=()=>paint('brick',0x57575b),clad=()=>paint('sheet',0x43464f),deep=()=>paint('render',0x1b1d21),frame=()=>paint('steel',0x24262a),rib=()=>paint('steel',0x27221f),pale=()=>paint('render',0xc3bcb3),lid=()=>paint('sheet',0x72777b),cedar=()=>paint('timber',0xc48a4c),soffit=()=>paint('timber',0x9d9893),stone=()=>paint('concrete',0x9a978f)
 export type Yard={b:Body,open:ReturnType<typeof group>,dim:ReturnType<typeof group>,rooms:ReturnType<typeof group>,panes:ReturnType<typeof group>,low:boolean,end:()=>void}
 // A house in a frame of its own: x along its front, z towards the ring. Glass goes to the two groups of the whole place.
 export function yard(s:Stage,x:number,z:number,yaw:number,name:string):Yard{
@@ -130,7 +131,9 @@ export function hall(s:Stage){
  b.slab(pale(),mid,16.66,2,r-l+4,.14,.1,'tb')
  // Skylights between the seams, from the shoulder down.
  for(let i=0;i<12;i++){const x=l+5.6+i*6.1,p=line[4],q=line[8];b.quad(paint('glass',0x3b4b55),[x-.95,p[1]+.25,p[0]],[x+.95,p[1]+.25,p[0]],[x+.95,q[1]+.25,q[0]],[x-.95,q[1]+.25,q[0]],[0,0,1]);for(const e of [-1,1])b.quad(lid(),[x+e*.95,p[1]-.2,p[0]],[x+e*.95,p[1]+.25,p[0]],[x+e*.95,q[1]+.25,q[0]],[x+e*.95,q[1]-.2,q[0]])}
- for(const q of [-1,1]){const x=q>0?r:l;for(let i=1;i<line.length;i++){const [a,p]=line[i-1],[c,v]=line[i],A=min(a,0);if(c>=A)continue;const h0=p+(v-p)*(a-A)/(a-c),Q:P3[]=[[x,0,A],[x,0,c],[x,v-.2,c],[x,h0-.2,A]];q>0?b.quad(wall(),Q[0],Q[1],Q[2],Q[3]):b.quad(wall(),Q[1],Q[0],Q[3],Q[2])}}
+ for(const q of [-1,1]){const x=q>0?r:l;for(let i=1;i<line.length;i++){const [a,p]=line[i-1],[c,v]=line[i],A=min(a,0);if(c>=A)continue;const h0=p+(v-p)*(a-A)/(a-c),Q:P3[]=[[x,0,A],[x,0,c],[x,v-.2,c],[x,h0-.2,A]];q>0?b.quad(clad(),Q[0],Q[1],Q[2],Q[3]):b.quad(clad(),Q[1],Q[0],Q[3],Q[2])}
+  // A joint runs along it half way up, a second one lower down.
+  for(const y of [8.6,4.1])b.slab(deep(),x+q*.02,y,-38,.05,.09,76,'')}
  k.end()
 }
 export function centre(s:Stage){
