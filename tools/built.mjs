@@ -12,6 +12,7 @@ export const engines={
  ride31:['sim/ride31.cpp','tools/compile-ride31.sh'],
  ride36:['sim/ride36.cpp','tools/compile-ride36.sh'],
  ride37:['sim/ride37.cpp','tools/compile-ride37.sh'],
+ ride38:['sim/ride38.cpp','tools/compile-ride38.sh'],
  world:['sim/world/world.cpp','tools/compile-world.sh'],
  engine:['engine/','tools/compile-engine.sh']
 }
@@ -37,7 +38,7 @@ const sum=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,16)
 const outOf=name=>name==='engine'?['engine.wasm','engine-threads.wasm','engine-threads.js']:[name+'.wasm']
 export function stateOf(name){
  const [source,script]=engines[name],h=createHash('sha256')
- for(const file of [...new Set([...source==='engine/'?inEngine():sourcesOf(source),...name==='ride36'||name==='ride37'?['tools/compile-doors.sh',...doors.flatMap(f=>[...sourcesOf(f)])]:[],...name==='ride37'?['tools/compile-saves.sh',...saves.flatMap(f=>[...sourcesOf(f)])]:[],script])].sort())h.update(file+'\0').update(readFileSync(join(root,file))).update('\0')
+ for(const file of [...new Set([...source==='engine/'?inEngine():sourcesOf(source),.../^ride3[678]$/.test(name)?['tools/compile-doors.sh',...doors.flatMap(f=>[...sourcesOf(f)])]:[],...name==='ride37'||name==='ride38'?['tools/compile-saves.sh',...saves.flatMap(f=>[...sourcesOf(f)])]:[],script])].sort())h.update(file+'\0').update(readFileSync(join(root,file))).update('\0')
  return {from:h.digest('hex').slice(0,16),wasm:sum(Buffer.concat(outOf(name).map(f=>readFileSync(join(root,'public',f)))))}
 }
 export function stale(){

@@ -367,10 +367,20 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
 
  // 7. The stride: as long as the speed and the rate make it. Gathered he canters a little
  // slower, stretched he lengthens much more than he quickens.
+ // From riding 38 on every horse canters in his own rhythm: who has long legs and a long back takes his time, a short one
+ // is quick. Between the ten horses of the game lie three strides in ten seconds. Before, all of them went to one drum.
+#if defined(RIDE)&&RIDE>37
+ const float want=h.gait<2?.62f+.17f*h.speed:h.gait==2?1.16f+.062f*h.speed-.08f*(h.spring-.45f)-1.3f*(t.stride-1)-.36f*h.lofty:1.72f+.030f*(speed-5.8f)+.10f*ease((speed-7.5f)/4)-.10f*(h.spring-.45f)-2.f*(t.stride-1);
+#else
  const float want=h.gait<2?.62f+.17f*h.speed:h.gait==2?1.16f+.062f*h.speed-.08f*(h.spring-.45f)-.10f*(t.stride-1)-.36f*h.lofty:1.72f+.030f*(speed-5.8f)+.10f*ease((speed-7.5f)/4)-.10f*(h.spring-.45f)-.14f*(t.stride-1);
+#endif
  // The gallop covers more ground with each stride. On a slope the steps grow shorter and come
  // quicker, down more than up, and in water he lifts his legs high and takes his time.
+#if defined(RIDE)&&RIDE>37
+ const float long_=1.67f+.062f*(speed-9)-2.f*(t.stride-1);
+#else
  const float long_=1.67f+.062f*(speed-9)-.14f*(t.stride-1);
+#endif
  const float beat_=(want+(long_-want)*h.run)*(1+(e.slope<0?-.75f:.45f)*within(e.slope,-.35f,.35f))*(1-.20f*within(e.water/.6f,0,1));
  h.rate=toward(h.rate,beat_,2.5f);h.length=h.speed/h.rate;
 
