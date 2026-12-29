@@ -14,10 +14,10 @@ export function quiet(){
 // Runs in the page: into the saddle at a place, past the entrance.
 export const ride=async([place,quality])=>{
   const [{app},{begin},{goHome},{stops,coursesAt,visit},{trails,landOf}]=await Promise.all(['/web/app/state.ts','/web/app/ride/ride.ts','/web/app/pages/home.ts','/content/circuit.ts','/content/country.ts'].map(f=>import(f)))
-  // "Paris night" is Paris under its lamps, "Burghley" one of the landscapes.
-  const night=/ night$/i.test(place),want=place.replace(/ night$/i,'').toLowerCase(),site=stops.findIndex(s=>s.city.toLowerCase().includes(want)),trail=site<0?trails.find(t=>landOf(t)?.name.toLowerCase().includes(want)):undefined;if(site<0&&!trail)throw Error('No place is called '+place)
+  // "Paris night" is Paris under its lamps, "Dublin rain" a wet day there, "Burghley" one of the landscapes.
+  const night=/ night$/i.test(place),rain=/ rain$/i.test(place),want=place.replace(/ (night|rain)$/i,'').toLowerCase(),site=stops.findIndex(s=>s.city.toLowerCase().includes(want)),trail=site<0?trails.find(t=>landOf(t)?.name.toLowerCase().includes(want)):undefined;if(site<0&&!trail)throw Error('No place is called '+place)
   Object.assign(app.cfg,{quality,help:0,render:1,fps:0,reduced:false,mute:false,hud:0});app.audio.set(app.cfg)
-  Object.assign(app,{lessonAt:-1,round:undefined,rehearsal:true,withGhost:false,wide:false,planned:undefined,rideStart:0,horse:0,course:trail??visit(coursesAt(site)[0],site,0,stops[site].sand,night,false)})
+  Object.assign(app,{lessonAt:-1,round:undefined,rehearsal:true,withGhost:false,wide:false,planned:undefined,rideStart:0,horse:0,course:trail??visit(coursesAt(site)[0],site,0,stops[site].sand,night,false,rain?{seed:1,hour:14,rain:.7,wet:.9,cloud:1,mist:.2,wind:[5,.6]}:undefined)})
   goHome();const old=app.run,from=performance.now();begin();window.app_=app
   const until=performance.now()+120000,next=()=>new Promise(r=>setTimeout(r,30))
   while(app.run===old||app.screen!=='riding'||app.startWait||app.presentation||app.opening){
