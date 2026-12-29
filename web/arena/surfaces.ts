@@ -55,10 +55,15 @@ const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),L
 // often a window has a flower box, washing, a cooler or a dish beside it.
 // Seen from the far end of the ring a wall lives by its unevenness, its courses and the shade in its
 // windows. body says how much of that a place gets: 1, or 0 in the two halls, which are looked at from near.
-export type Habit={body:number,age:number,sag:number,box:number,wash:number,cool:number,dish:number,awn?:number,cloth?:readonly number[],low:boolean}
+export type Habit={body:number,age:number,sag:number,box:number,wash:number,cool:number,dish:number,awn?:number,cloth?:readonly number[],
+ // How far, in metres, the wind lifts a roof of cloth. 0: it hangs still.
+ airs?:number,low:boolean}
 export const habit:Habit={body:1,age:.7,sag:.05,box:.05,wash:0,cool:0,dish:0,low:false}
 const worn={value:.7},body={value:1}
-export const ageing=(h:Habit)=>{Object.assign(habit,h);worn.value=h.age;body.value=h.body}
+// Seconds of the ride, how far cloth lifts, and where the wind goes to.
+const airs={value:new T.Vector4(0,0,.8,.6)}
+export const blowing=(seconds:number)=>{airs.value.x=seconds}
+export const ageing=(h:Habit)=>{Object.assign(habit,h);worn.value=h.age;body.value=h.body;airs.value.y=h.airs??0}
 
 // ---------------------------------------------------------------- the array
 // Until the pictures are here every layer is flat, as bright as the mean of the pictures.
@@ -81,7 +86,7 @@ function made(low:boolean){
  const m=new T.MeshStandardMaterial({roughness:.6,side:T.FrontSide})
  m.name=low?'Structure, plain':'Structure'
  m.onBeforeCompile=s=>{
-  s.uniforms.body_=body
+  s.uniforms.body_=body;s.uniforms.airs_=airs
   if(!low){s.uniforms.old_=worn;s.uniforms.finishA=tone;s.uniforms.finishN=relief;tone.value??=layers(180);relief.value??=layers();void loadSurfaces().catch(()=>{})}
   // Only seats carry dim. Read without a buffer it would hold whatever another program left there.
   s.vertexShader=`attribute vec4 ink,lay;
@@ -91,6 +96,12 @@ function made(low:boolean){
    #define dim 0.
    #endif
    varying vec3 vInk;varying float vOpen,vUp;
+   ${low?'':`uniform vec4 airs_;
+   // Cloth over people's heads is never quite still: three waves that do not meet the same way twice, and gusts that cross the ring. A roof lifts
+   // off its frame and lies down again; a wall only shows it in the light, for lettering hangs a finger before it.
+   vec3 blown_(vec3 p){vec2 d=airs_.zw,e=vec2(-d.y,d.x);float t=airs_.x,s=dot(p.xz,d),c=dot(p.xz,e),gust=.35+.65*smoothstep(-.6,.9,sin(t*.41-s*.05+1.7*sin(t*.093+c*.03)));
+    float A=s*.62-t*1.7+c*.23+p.y*.5,B=s*1.35-t*2.9-c*.55+1.3+p.y*.9,C=c*.83+t*1.15+s*.31;
+    return vec3(.62*sin(A)+.26*sin(B)+.34*sin(C),(.62*cos(A)*vec2(.62,.23)+.26*cos(B)*vec2(1.35,-.55)+.34*cos(C)*vec2(.31,.83)))*gust;}`}
    ${low?'varying vec3 at_;varying float mass_;':'varying vec3 at_,out_,lay_;flat varying int kind_;'}\n`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    vInk=ink.rgb*ink.rgb;vOpen=lay.w*(1.-dim);vUp=normal.y;
    ${low?`at_=position;{int k=int(ink.w*255.+.5);mass_=abs(normal.y)>.3?0.:k==${names.indexOf('ashlar')}?2.:${masses('k')}?1.:0.;}`:`{
@@ -98,7 +109,15 @@ function made(low:boolean){
     #ifdef USE_INSTANCING
     size_=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
     #endif
-    at_=position*size_;out_=normal/size_;lay_=lay.xyz;kind_=int(ink.w*255.+.5);}`}`)
+    at_=position*size_;out_=normal/size_;lay_=lay.xyz;kind_=int(ink.w*255.+.5);}
+    #ifndef USE_INSTANCING
+    if(airs_.y>0.&&kind_==${names.indexOf('canvas')}&&abs(normal.y)>.35)transformed.y+=airs_.y*smoothstep(1.9,2.7,position.y)*(blown_(position).x+1.2)*.45;
+    #endif`}`).replace('#include <beginnormal_vertex>',low?'#include <beginnormal_vertex>':`#include <beginnormal_vertex>
+    #ifndef USE_INSTANCING
+    if(airs_.y>0.&&int(ink.w*255.+.5)==${names.indexOf('canvas')}){vec3 b_=blown_(position);vec2 g_=b_.y*airs_.zw+b_.z*vec2(-airs_.w,airs_.z);float high=smoothstep(1.5,2.6,position.y)*airs_.y*3.2;
+     // The two faces of one sheet tilt together.
+     if(abs(normal.y)>.35)objectNormal=normalize(objectNormal-sign(normal.y)*high*vec3(g_.x,0.,g_.y));else objectNormal=normalize(objectNormal+sign(dot(normal.xz,airs_.zw)+1e-3)*high*.8*vec3(g_.x*.5,b_.x*.6,g_.y*.5));}
+    #endif`)
   s.fragmentShader=`varying vec3 vInk;varying float vOpen,vUp;uniform float body_;
    float ha_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    float va_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha_(i),ha_(i+vec2(1.,0.)),f.x),mix(ha_(i+vec2(0.,1.)),ha_(i+1.),f.x),f.y);}\n`+(low?'varying vec3 at_;varying float mass_;\n':`varying vec3 at_,out_,lay_;flat varying int kind_;uniform highp sampler2DArray finishA,finishN;uniform float old_;
