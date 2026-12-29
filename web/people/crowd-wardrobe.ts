@@ -42,7 +42,8 @@ const dresses:Record<string,Dress>={
  soiree:{most:[soot,ink,soot,navy,smoke,ink,grey,denim,soot],some:[ivory,chalk,blush,cream,camel,chalk,claret,petal,taupe,sky,ash],rare:[mustard,royal,bottle,red,peony,sun,teal,lilac],share:[.69,.25,.06],white:.36,calm:.6},
  // Versailles in the first week of August: thirty-two degrees, sixteen thousand in white shirts and straw hats, and those who came for a team in its colour.
  // From the upper seats the far rows are white and red with orange in them, and blue only here and there.
- august:{most:[chalk,navy,chalk,sky,chalk,denim,chalk,powder],some:[red,orange,coral,azalea,chalk,powder,royal,chalk,tomato,sky],rare:[orange,sun,royal,aqua,bottle,fuchsia],share:[.52,.38,.10],white:.58},
+ // Their white is cotton under a blue sky and never cream: on five photographs one in nine reads as pale blue, and one in ten in orange, yellow or bare arms.
+ august:{most:[chalk,navy,sky,powder,chalk,denim,royal,powder],some:[red,orange,coral,azalea,powder,royal,sun,tomato,sky,lemon],rare:[orange,sun,royal,aqua,bottle,fuchsia],share:[.50,.38,.12],white:.48,linens:[0xe3e6ec,0xdde5f0,0xeae9e6,0xe0e4ea,0xcfdcee,0xe9e5dc,0xe4e7ec]},
  // Rome in the last week of May, after five photographs of the bank on the day of the Grand Prix: a fifth to a third of all one sees there is white
  // cotton in the sun, then black and navy, and every tenth thing is pink or red.
  roma:{most:[chalk,ink,powder,navy,chalk,denim,sky,midnight,chalk],some:[chalk,powder,petal,cream,sky,blush,powder,red,chalk,sand,peony],rare:[tomato,azalea,red,teal,lemon,royal],share:[.50,.42,.08],white:.58},

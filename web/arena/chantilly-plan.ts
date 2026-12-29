@@ -1,6 +1,7 @@
 // The racecourse of Chantilly on the days of the show, in metres of the ring: x to the right, -z towards the castle.
 // The tracks, the paths and the plan of the stables are OpenStreetMap (ODbL). Where the tents, the stand and the
 // flags stand was worked out from photographs of the shows of 2023 to 2026.
+import {limes} from './chantilly-town'
 import {rand} from '../mesh'
 import {height,placeOf} from '../estate'
 import type {Plant} from '../groves'
@@ -51,7 +52,13 @@ export function trees(){
  ] as [string,number,number,number,number,(readonly [number,number,number])?][])plant(name,x,z,w,h,dye)
  // The edge of the forest along the south side of the racecourse: loose crowns with sky between them, which stand just over the
  // peaks of the tents where the castle is and get lower and further apart towards the start of the racecourse.
- wood([[262,-215],[266,-130],[270,-60]],34,46,20,28,['oak2+','oak1+','maple1+','leaf1']);wood([[268,-60],[272,60]],40,34,14,22,['maple1+','leaf1','oak2+','birch1+']);wood([[272,60],[270,180],[262,280]],44,38,9,16,['oak1+','maple1+','leaf1','maple2+'])
+ wood([[262,-215],[266,-130],[270,-60]],34,46,20,28,['oak2+','oak1+','maple1+','leaf1']);wood([[268,-60],[272,60]],40,34,14,22,['maple1+','leaf1','oak2+','birch1+']);wood([[272,60],[282,140],[300,205]],40,34,9,16,['oak1+','maple1+','leaf1','maple2+'])
+ // The limes the town clips, crown to crown before the houses, and the trees that look over the roofs out of the courtyards.
+ for(const [x,z,h] of limes(r)){plant('maple2+',x,z,7.4,h,[.66,.80,.62]);list.at(-1)!.kind='olive'}
+ for(const [name,x,z,w,h] of [['birch1+',-214,125.5,9,17],['oak1+',-238,162,12,19],['maple1+',-232,215,11,18],['poplar2+',-262,232,7,24],['oak2+',-246,252,13,20],['birch2+',-226,291,8,16],['maple1+',-262,310,13,21],['oak1+',-250,334,13,19],['poplar1+',-272,362,7,23],['maple2+',-248,386,12,18],['oak2+',-262,412,14,21],['maple1+',-236,440,12,17]] as const)plant(name,x,z,w,h,[.86,.92,.80])
+ // Behind the grandstand of the racecourse the forest closes the view, darker than the stone before it, and before the first houses of the
+ // town stand the limes of the paddock.
+ wood([[352,150],[372,260],[384,360],[392,470],[398,560]],46,104,17,25,['oak2+','oak1+','maple1+','leaf1','oak0+'],[.80,.86,.80]);wood([[338,232],[346,276]],16,6,11,17,['maple1+','oak1+'],[.90,.94,.84]);wood([[330,468],[322,520],[306,590],[280,650]],34,30,14,21,['maple1+','oak2+','leaf1','maple2+'],[.88,.94,.84])
  return list
 }
 export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){

@@ -22,6 +22,8 @@ export const island=[32,44.4] as const
 const so:Q=[.9733,-.2291],si:Q=[.2291,.9733]
 export const south=(u:number,o:number):[number,number]=>[C[0]+so[0]*u+si[0]*o,C[1]+so[1]*u+si[1]*o]
 export const southYaw=.2312
+// The young birches in black tubs that the gardeners set out for the week, one or two between the parasols, and a few at the ends of the stand.
+export const birches:readonly (readonly [x:number,z:number,h:number])[]=(()=>{const r=rand(1930),at:[number,number,number][]=[[23.6,59.4,5.2],[-52.7,52.1,4.9],[24.6,60.4,4.1],[42.2,55.6,4.8]];for(let i=0;i<=14;i++)if(i%2===1||r()<.3)at.push([...south(1.9+5*i+.5*(r()-.5),-2.2-.4*r()),3.3+1.4*r()]);return at})()
 // Along the west side: u from D towards E.
 const wo:Q=[.2421,.9702],wi:Q=[-.9702,.2421]
 export const west=(u:number,o:number):[number,number]=>[D[0]+wo[0]*u+wi[0]*o,D[1]+wo[1]*u+wi[1]*o]
@@ -60,6 +62,7 @@ export function trees():Tree[]{
  for(let i=0;i<64;i++){const t=r(),k=r()<.45;const [x,z]:[number,number]=k?[-58+110*t,80.6+3.4*r()]:[84-46*t+4*r(),9.6+57.5*t+2+3*r()];if(paths.some(([p,w])=>off(p,x,z)<w/2+.7)||!k&&wood(x,z)<.9)continue;put(x,z,1.4+2.2*r()*r()+.8,'bush'+[0,2][floor(2*r())],.9,'scrub')}
  // A few on the grass between the lanes and the paddocks, and one by the stables.
  for(const [x,z,h] of [[58.6,42.8,9],[63.4,31.6,11],[66.2,-20.6,15],[-78.6,63.6,8.5],[-84,-18,17],[-73,-22,20],[-88,2,15]] as const)put(x,z,h,r()<.5?'maple2+':'oak2+',.55)
+ birches.forEach(([x,z,h],i)=>list.push({kind:'olive',name:i%3?'birch1+':'birch2+',x,z,h,w:h*(.34+.05*(i%3)),yaw:i*2.4,tint:1.05+.12*(i%4)/3,dye:[1.12,1.14,.82],up:.47}))
  return list
 }
 // Everything lies on one level, two metres below the sea. Only the rim takes up what the survey says.
