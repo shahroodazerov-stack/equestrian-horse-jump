@@ -1,6 +1,7 @@
 // The house behind the stand at Horsley Park: bar and offices, a low building of the same split blocks as the stand under a flat
 // roof of white sheet. Photograph 0009 looks over the seats at it: roller doors on the left, piers, a long hatch with dark shutters,
 // a white cold store on the right, a small raised roof on top, and beside it a red container with its flap up. The map has the outline.
+import {wheelie} from './real/bins'
 import type {Body,P3} from './body'
 import {paint} from './surfaces'
 import {roadAt} from './sydney-bank'
@@ -61,5 +62,5 @@ export function house(b:Body,low:boolean){
  box(X+.1,X+1.35,Z0+LONG-1.05,Z0+LONG+.9,2.25,0xd3d7d8,.4);if(!low){const x=X+.06,z=Z0+LONG-.1;b.quad(paint('steel',0xe2e5e5),[x,Y+.3,z-.55],[x,Y+.3,z+.55],[x,Y+2.2,z+.55],[x,Y+2.2,z-.55]);b.bar(zinc,[x-.04,Y+1.1,z+.42],[x-.04,Y+1.5,z+.42],.04,.05)}
  {const x=X+2.6,z0=Z0-6.7,z1=Z0-.7,red=paint('steel',0x9e3226),y0=Y+.16;box(x,x+2.44,z0,z1,2.59,0x9e3226,.7);const a=z0+1.1,c=z1-1.5;b.quad(dark,[x-.04,y0+1.02,a],[x-.04,y0+1.02,c],[x-.04,y0+2.2,c],[x-.04,y0+2.2,a]);b.quad(red,[x-1.15,y0+2.42,c],[x-.03,y0+2.22,c],[x-.03,y0+2.22,a],[x-1.15,y0+2.42,a],[0,0,1]);b.quad(red,[x-1.15,y0+2.39,a],[x-.03,y0+2.19,a],[x-.03,y0+2.19,c],[x-1.15,y0+2.39,c],[0,0,1]);b.bar(zinc,[x-.17,y0+1.0,a],[x-.17,y0+1.0,c],.04,.36)
   for(const z of [a+.06,c-.06])b.pipe(zinc,[[x-.04,y0+1.5,z],[x-.95,y0+2.36,z]],.018,4);if(!low){for(let i=0;i<4;i++)b.slab(paint('render',[0xd8d2c0,0x39424a,0xb98d3a,0xe5e3da][i]),x-.12,y0+1.14,a+.35+.8*i,.22,.22+.1*hash(i,1),.3,'b');b.slab(paint('render',0xf0eee6),x-.02,y0+1.6,c+.55,.03,.95,.62);for(let i=0;i<8;i++)b.slab(dark,x-.04,y0+1.98-.1*i,c+.5+.04*hash(i,3),.01,.024,.26+.2*hash(i,9))}}
- for(const [z,k] of [[Z0+1.6,0x2c5b3c],[Z0+2.2,0x9c2f2a],[Z0+9.5,0x3a3f41]] as const){b.slab(paint('fibre',k),X-.55,Y+.5,z,.56,.94,.52,'b');b.slab(paint('fibre',0xc9a332),X-.55,Y+1.0,z,.62,.07,.58,'');if(!low)for(const s of [-1,1])b.pipe(black,[[X-.3,Y+.1,z+s*.2],[X-.3,Y+.1,z+s*.27]],.1,8,.1,true)}
+ for(const [i,[z,lid]] of ([[Z0+1.6,0xa32a24],[Z0+2.3,0xd9ab22],[Z0+9.5,0xa32a24]] as const).entries())wheelie(b,low,X-.55,Y+.03,z,-Math.PI/2+.12*i-.1,0x24382c,lid,i===1?.2:.02)
 }
