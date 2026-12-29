@@ -39,5 +39,5 @@ export function litLine(s:Stage,line:readonly P3[],across:P3,hue:Hue,share=1,wid
  const m=s.low?8:line.length*4,n=s.low?6:16,at=(i:number):P3=>{const t=i*(line.length-1),j=Math.min(line.length-2,Math.floor(t)),u=t-j,[a,b]=[line[j],line[j+1]];return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}
  // More of the points lie close to the strip, where the light falls away fast.
  const off=(j:number)=>{const q=2*j-1;return wide*q*abs(q)}
- sheet(s,'Red strip',m,n,(i,j)=>{const p=at(i),o=off(j);return [p[0]+across[0]*o,p[1]+across[1]*o,p[2]+across[2]*o]},(i,j)=>{const o=abs(off(j));return share*(o<.06?1.6:.42*exp(-o/.10)+.20*exp(-o/(wide*.38)))},hue)
+ sheet(s,'Red strip',m,n,(i,j)=>{const p=at(i),o=off(j);return [p[0]+across[0]*o,p[1]+across[1]*o,p[2]+across[2]*o]},(i,j)=>{const o=abs(off(j));return share*(o<.06?1.6:.70*exp(-o/.12)+.34*exp(-o/(wide*.42)))},hue)
 }

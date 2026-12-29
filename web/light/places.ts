@@ -266,7 +266,7 @@ nights.barcelona={plate:61,turn:0,sun:[125,8],sand:[.765,.79,.62],rig:{sun:0,sky
 nights.cascais={plate:33,turn:0,glow:[128,8],sun:[128,8],rig:{sun:0,sky:.17,haze:.0004,disc:false,pale:.2},row:'blue',mood:{most:1.4,open:.60,fill:.22,contrast:1.14,sky:.20,balance:[.965,1,1.05]},floods:floods.cascais}
 // Monaco rides its Grand Prix half an hour after the sun has gone behind the Tete de Chien. In the photographs of those evenings the sky is
 // deep blue with the last light under thin cloud over the hill, the town a dark slope full of windows, and the ring the only bright thing.
-nights.monaco={plate:62,turn:0,sun:[124,10],sand:[.64,.65,.555],dusk:true,rig:{sun:0,sky:.50,haze:.0004,disc:false,pale:.3},row:'blue',mood:{most:1.4,open:.62,fill:.26,contrast:1.12,sky:.28,balance:[.955,1,1.05],canopy:[2.6,2.8,2.6,.02]},floods:floods.monaco}
+nights.monaco={plate:62,turn:0,sun:[124,10],sand:[.80,.80,.635],dusk:true,rig:{sun:0,sky:.50,haze:.0004,disc:false,pale:.3},row:'blue',mood:{most:1.4,open:.62,fill:.26,contrast:1.12,sky:.28,balance:[.955,1,1.05],canopy:[2.6,2.8,2.6,.02]},floods:floods.monaco}
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}
