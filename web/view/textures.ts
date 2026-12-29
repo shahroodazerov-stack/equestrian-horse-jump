@@ -5,6 +5,7 @@
 import * as T from 'three'
 import type {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js'
 import {packed} from './packed'
+import {aheadFor,putAway} from './ahead'
 import {awaited} from './awaited'
 import {fromFile} from './blocks-read'
 import {blocksLost,letGoOfBlocks} from './squeeze'
@@ -27,7 +28,7 @@ export type Want={
 export const compare={off:false}
 let known:T.WebGLRenderer|undefined,going:Promise<KTX2Loader>|undefined,most=0
 // The renderer says which kinds of compression this card can read.
-export const picturesFor=(r:T.WebGLRenderer)=>{known=r;r.domElement.addEventListener?.('webglcontextrestored',again)}
+export const picturesFor=(r:T.WebGLRenderer)=>{known=r;aheadFor(r);r.domElement.addEventListener?.('webglcontextrestored',again)}
 async function reader(){
  const {KTX2Loader}=await import('three/addons/loaders/KTX2Loader.js'),files=new T.LoadingManager()
  // Our own copy of the part that unpacks, not one from the net.
@@ -106,7 +107,7 @@ let soon:ReturnType<typeof setTimeout>|undefined
 // Called when a place stands. Half a minute later nobody asks for any of it any more.
 export function letGoOfNumbers(after=3e4){
  clearTimeout(soon);for(const q of large())q.shown=false
- soon=setTimeout(()=>{if(!known)return;for(const q of large()){if(!q.gone&&!q.away&&there(q.t))rest(q);if(q.gone&&!q.away&&!q.shown&&ofPlace(q))leave(q)}letGoOfBlocks(there)},after)
+ soon=setTimeout(()=>{if(!known)return;for(const q of large()){if(!q.gone&&!q.away&&there(q.t))rest(q);if(q.gone&&!q.away&&!q.shown&&ofPlace(q))leave(q)}letGoOfBlocks(there);putAway()},after)
 }
 // A card that was lost comes back empty. A picture without a version is not sent until its file is there.
 const again=()=>{blocksLost();for(const q of large())if(q.gone&&!q.fresh){versionOf(q,0);void read(q)}}
@@ -185,16 +186,4 @@ export async function picture(name:string,w:Want={}):Promise<T.Texture>{
  t.wrapS=t.wrapT=w.repeat?T.RepeatWrapping:T.ClampToEdgeWrapping;t.anisotropy=w.anisotropy??8;if(!(w.when||w.some)||!small||img)t.needsUpdate=true
  return t
 }
-// A picture that no file has compressed is unpacked again on its way to the card, on the page's own core: a fifth of a second
-// for a sky. So another core unpacks it before that, and for the first journey that copy takes its place. `t` has to be ready
-// for the card otherwise, and `url` the file that its image was read from.
-export function decoded<X extends T.Texture>(t:X,url:string):X{
- const {image,version}=t as {image:HTMLImageElement,version:number};if(!known||typeof createImageBitmap==='undefined'||!(image instanceof HTMLImageElement)||there(t))return t
- void (async()=>{
-  const copy=await createImageBitmap(await (await fetch(url)).blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none',imageOrientation:t.flipY?'flipY':'none'})
-  if(t.image!==image||t.version!==version||there(t)||copy.width!==image.naturalWidth||t.premultiplyAlpha){copy.close();return}
-  const {flipY,onUpdate}=t;t.image=copy;t.flipY=false
-  t.onUpdate=q=>{t.onUpdate=onUpdate;t.image=image;t.flipY=flipY;copy.close();onUpdate?.(q)}
- })().catch(()=>{})
- return t
-}
+export {decoded} from './ahead'
