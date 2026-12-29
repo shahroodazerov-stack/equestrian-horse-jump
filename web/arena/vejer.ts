@@ -184,7 +184,7 @@ function windbreak():Plant[]{
   for(let i=0;i<=n;i++){const r=(j:number)=>lot([q.seed*31+i,j,3017]);let u=L*(i+.36*(r(1)-.5))/n,k=0;while(k<q.line.length-2&&u>hypot(q.line[k+1][0]-q.line[k][0],q.line[k+1][1]-q.line[k][1])){u-=hypot(q.line[k+1][0]-q.line[k][0],q.line[k+1][1]-q.line[k][1]);k++}
    const [a,b]=[q.line[k],q.line[k+1]],l=hypot(b[0]-a[0],b[1]-a[1]),t=max(0,min(1,u/l)),aside_=(i%2?.45:-.35)+.5*(r(2)-.5),h=q.h*(q.young?.includes(i)?.70:1)*(.93+.15*r(3)+.05*sin(i*.7+q.seed)),x=a[0]+(b[0]-a[0])*t+(b[1]-a[1])/l*aside_,z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/l*aside_
    // The lowest boughs lie on the grass, so the stem stands in the ground.
-   out.push({kind:'pine',name:'monterey1',x,y:-.06*h,z,w:h*(far?.74:.60)*(.94+.18*r(4)),h:h*1.06,yaw:r(5)*6.3,open:true,tint:.86+.28*r(6)**1.4,dye:r(7)<.16?[5.6,4.9,4.2]:[4.4,4.5,5.6]})}}
+   out.push({kind:'pine',name:'monterey1',x,y:-.12*h,z,w:h*(far?.76:.62)*(.94+.18*r(4)),h:h*1.12,yaw:r(5)*6.3,open:true,tint:.80+.42*r(6)**1.8,dye:r(7)<.20?[4.3,3.75,2.6]:[2.95,3.05,3.05]})}}
  return out
 }
 function hedges(s:Stage){

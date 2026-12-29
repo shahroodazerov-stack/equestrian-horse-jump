@@ -31,7 +31,7 @@ function look(){
   // From afar the needles of a spray grow together, and none of them may get lost on the way.
   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n vec4 c=texture2D(map,vMapUv,-.8);vec2 e_=fwidth(vMapUv)*vec2(textureSize(map,0));diffuseColor.rgb*=c.rgb;diffuseColor.a*=c.a*(1.+.24*max(0.,log2(max(e_.x,e_.y))));\n#endif')
  };spray.customProgramCacheKey=()=>'thuja-spray'
- if(typeof Image!=='undefined')void Promise.all([picture('arena/thuja',{srgb:true,anisotropy:8}),picture('arena/thuja-n',{anisotropy:4}),picture('arena/thuja-frond',{srgb:true,anisotropy:4})]).then(([a,b,c])=>{for(const t of [a,b])t.wrapS=t.wrapT=T.RepeatWrapping;skin.map=a;skin.normalMap=b;skin.normalScale.setScalar(.85);skin.color.setScalar(.82);spray.map=c;spray.color.setScalar(.86);skin.needsUpdate=spray.needsUpdate=true}).catch(e=>console.warn('thuja: '+e))
+ if(typeof Image!=='undefined')void Promise.all([picture('arena/thuja',{srgb:true,anisotropy:8}),picture('arena/thuja-n',{anisotropy:4}),picture('arena/thuja-frond',{srgb:true,anisotropy:4})]).then(([a,b,c])=>{for(const t of [a,b])t.wrapS=t.wrapT=T.RepeatWrapping;skin.map=a;skin.normalMap=b;skin.normalScale.setScalar(.85);skin.color.setScalar(1.18);spray.map=c;spray.color.setScalar(1.32);skin.needsUpdate=spray.needsUpdate=true}).catch(e=>console.warn('thuja: '+e))
  return looks={skin,spray}
 }
 // Single sprays, thousands of them in one mesh: where its foot is, which way it grows, which way its width lies, how long and how wide it is,
@@ -57,11 +57,11 @@ export function thujas(root:T.Object3D,list:readonly Thuja[],low:boolean){
   const R=q.w/2,h=q.h,r=(i:number,j=0)=>lot([q.seed,i,j+1821]),turn=6.3*r(1),y=(q.y??0)+(q.foot??0),lx=(q.lean??0)*cos(turn),lz=(q.lean??0)*sin(turn),warm=.92+.16*r(2),dry=r(3),[kr,kg,kb]=q.tint??[1,1,1]
   const round_=(b:number)=>R*(b<.36?.80+.20*sin(PI*b/.72):max(0,1-((b-.36)/.64)**2.3)**.55)
   // Lumps a hand deep where a bough was cut back less, folds where two of them meet, and all over it the unrest of single tufts.
-  const fold=(t:number,b:number)=>1+.055*sin(t*2+turn+b*3)+.045*sin(t*5+turn*3-b*11)+.018*sin(b*19+t*3)+.020*sin(t*9-b*23+turn)+.016*sin(t*17+b*41+turn)*sin(b*53-t*8)
+  const fold=(t:number,b:number)=>1+.070*sin(t*2+turn+b*3)+.062*sin(t*5+turn*3-b*11)+.030*sin(b*19+t*3+turn)+.020*sin(t*9-b*23+turn)+.016*sin(t*17+b*41+turn)*sin(b*53-t*8)
   const on=(a:number,b:number):P3=>{const t=a*2*PI,m=round_(b)*fold(t,b);return [q.x+lx*b*b*h+m*cos(t),y+b*(h-(q.foot??0)),q.z+lz*b*b*h+m*sin(t)]}
   const nor=(a:number,b:number):P3=>{if(b>.985)return [0,1,0];const e=on(a+.012,b),f=on(a-.012,b),u=on(a,min(1,b+.025)),d=on(a,max(0,b-.025)),X=[e[0]-f[0],e[1]-f[1],e[2]-f[2]],Y=[u[0]-d[0],u[1]-d[1],u[2]-d[2]],n=[Y[1]*X[2]-Y[2]*X[1],Y[2]*X[0]-Y[0]*X[2],Y[0]*X[1]-Y[1]*X[0]],l=hypot(...n)||1;return [n[0]/l,n[1]/l,n[2]/l]}
   // How much of the sky gets there: little at the foot and in a fold. Some bushes have a brown side, from the salt or from a dog.
-  const sees=(a:number,b:number)=>{const t=a*2*PI,k=max(.55,min(1.35,1+2.6*(fold(t,b)-1)));return min(1.15,(.36+.64*min(1,b*2.6))*k)},brown=(a:number,b:number)=>dry<.55?0:.55*max(0,cos(a*2*PI-turn*2)-.35)*max(0,1-Math.abs(b-.35)*2)
+  const sees=(a:number,b:number)=>{const t=a*2*PI,k=max(.55,min(1.35,1+2.6*(fold(t,b)-1)));return min(1.15,(.36+.64*min(1,b*2.6))*k)},brown=(a:number,b:number)=>dry<.55?0:.30*max(0,cos(a*2*PI-turn*2)-.35)*max(0,1-Math.abs(b-.35)*2)
   const put=(a:number,b:number,l:number)=>{const w=brown(a,b);C.push(l*warm*(1+.35*w)*kr,l*(1-.18*w)*kg,l*(1-.1*w)*kb)}
   // Round its waist the picture goes twice or three times about it; over its head it lies like a cloth, so that nothing is drawn together there.
   const nu=low?12:40,nv=low?7:20,times=max(1,round(2*PI*R/tile)),edge=.80,sides=low?5:15,off=r(4)*tile
@@ -70,12 +70,12 @@ export function thujas(root:T.Object3D,list:readonly Thuja[],low:boolean){
   // The sprays: each a hand of scales that comes up out of the skin and leans away from it.
   const A=2*PI*R*h*.84,n=round(A*(low?14:210))
   for(let i=0;i<n;i++){
-   const a=(i*.754877+.3)%1,b=.03+.955*((i*.569840+.6)%1),p=on(a,b),m=nor(a,b),e=(j:number)=>lot([q.seed*7+i,j,1822]),L=(low?.34:.078)*(.70+1.0*e(1)**1.7),W=L*.25,out=.22+.75*e(2),way=(e(3)-.5)*1.1,tx=-sin(a*2*PI),tz=cos(a*2*PI)
+   const a=(i*.754877+.3)%1,b=.03+.955*((i*.569840+.6)%1),p=on(a,b),m=nor(a,b),e=(j:number)=>lot([q.seed*7+i,j,1822]),clump=max(0,sin(p[0]*27+turn)*sin(p[1]*25+p[0]*6)*sin(p[2]*27-turn)+.42*sin(p[1]*41+p[2]*33)*sin(p[0]*37)),L=(low?.34:.090)*(.70+1.0*e(1)**1.7)*(1+.25*clump),W=L*.29,out=.22+.75*e(2),way=(e(3)-.5)*1.1,tx=-sin(a*2*PI),tz=cos(a*2*PI)
    const dx=m[0]*out+tx*way*.6,dy=1-.35*max(0,m[1])+.2*(e(4)-.5),dz=m[2]*out+tz*way*.6
    // Which way its flat side looks: mostly outwards, some edgewise.
    const s=(e(5)-.5)*2.2,k=cos(s),g=sin(s);const ax=tx*k+m[0]*g,ay=m[1]*g*.5,az=tz*k+m[2]*g;
-   const sink=-.30*L-.012,see=sees(a,b)*(.74+.50*e(8))*(e(9)<.04?.52:1)*warm,w=brown(a,b)+(e(9)<.04?.42:0)
-   loose.add(p[0]+m[0]*sink*.7,p[1]+sink*.6,p[2]+m[2]*sink*.7,[dx,dy,dz],[ax,ay,az],L,W,[m[0]*.8+dx*.15,m[1]*.7+.32,m[2]*.8+dz*.15],e(6),.20*see,(.50+.42*e(10)**2)*see,[1.42*(1+.45*w)*kr,1.40*(1-.20*w)*kg,.20*(1-.1*w)*kb*kb])
+   const sink=-.30*L-.012,see=sees(a,b)*(.66+.40*e(8)+.95*clump)*(e(9)<.04?.52:1)*warm,w=brown(a,b)+(e(9)<.02?.12:0)
+   loose.add(p[0]+m[0]*(sink*.7+.035*clump),p[1]+sink*.6,p[2]+m[2]*(sink*.7+.035*clump),[dx,dy,dz],[ax,ay,az],L,W,[m[0]*.8+dx*.15,m[1]*.7+.32,m[2]*.8+dz*.15],e(6),.20*see,(.50+.42*e(10)**2)*see,[1.22*(1+.45*w)*kr,1.42*(1-.20*w)*kg,.20*(1-.1*w)*kb*kb])
   }
  }
  const at=(g:T.BufferGeometry,name:string,v:number[],n:number)=>g.setAttribute(name,new T.Float32BufferAttribute(v,n)),{skin}=look()
