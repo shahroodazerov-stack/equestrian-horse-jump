@@ -84,6 +84,27 @@ function mast(b:Body,x:number,y:number,z:number,top:number,kind:number,low:boole
  // Iron steps up one side, and the grey cupboard at the foot.
  if(!low)for(let q=y+2.6;q<top-5;q+=.42)f.box(m,-.02,.02,q,q+.03,.2,.46);f.box(paint('steel',0x55695c),-.36,.36,y,y+1.35,.34,.72,'b')
 }
+// The way of the riders to the ring goes under the end of this stand. Between the legs hang two walls of the same cloth, over it lie planks,
+// so that nothing falls on a horse, and lamps burn there all day. Rows 5 to 9 are left out over its mouth: a rider sits higher than they are.
+function passage(t:Hall,low:boolean){
+ const {b,y,z}=t,zf=z[10],zb=z[49]-tread,xl=-35.6,xr=-30.4,H=3.42,n=low?5:15,r=t.r,steel=galv()
+ // The side of the next block, and the wall on both sides of the mouth with the name over it.
+ t.hang([-29,0,zf],[-29,0,z[5]],y[10]-.1,2.75,'plain');for(const [p,q] of [[-36.4,xl],[xr,-29]] as const)t.hang([p,0,zf+.05],[q,0,zf+.05],H,H,'plain')
+ t.hang([-36.4,H-.12,zf+.10],[-29,H-.12,zf+.10],1.18,1.18,'ring',7.05);t.hang([-29,H-.12,zf+.04],[-36.4,H-.12,zf+.04],1.18,1.18,'plain')
+ // Both walls, seen from inside and from between the legs.
+ t.hang([xl,.04,zf],[xl,.04,zb],2.9,2.9,'big',.2);t.hang([xr,.04,zb],[xr,.04,zf],2.9,2.9,'big',.5);t.hang([xl-.03,.04,zb],[xl-.03,.04,zf],2.9,2.9,'plain');t.hang([xr+.03,.04,zf],[xr+.03,.04,zb],2.9,2.9,'plain')
+ t.hang([xr,H-.1,zb-.06],[xl,H-.1,zb-.06],.95,.95,'blue')
+ for(let i=0;i<=n;i++){const q=zf+(zb-zf)*i/n+(i?.05:-.12);for(const x of [xl-.10,xr+.10]){b.pipe(steel,[[x,.05,q],[x,H-.05,q]],.027,low?4:7);b.slab(paint('timber',0x8a7350),x,.03,q,.34,.05,.26,'b')}b.pipe(steel,[[xl-.3,H-.10,q],[xr+.3,H-.10,q]],.027,low?4:7);if(!low){b.pipe(steel,[[xl-.3,H-.42,q],[xr+.3,H-.42,q]],.022,6);for(let k=0;k<5;k++)b.pipe(steel,[[xl+k*1.04,H-.42+(k%2)*.32,q],[xl+(k+1)*1.04,H-.10-(k%2)*.32,q]],.014,4)}
+  // A long lamp under every second frame, and the cable from one to the next.
+  if(i%2&&i<n){const x=-33+.5*(i%4-2);b.slab(paint('fibre',0xd9dcda),x,H-.50,q,1.26,.07,.13);b.hue=[5.2,5.1,4.6];b.slab(paint('fibre',0xffffff),x,H-.54,q,1.20,.02,.10,'t');b.hue=undefined;if(!low)b.pipe(black(),[[x,H-.47,q],[x-.2,H-.36,q-.7],[-33.1,H-.40,q-1.6],[-33+.5*((i+2)%4-2),H-.47,q+(zb-zf)*2/n]],.010,3)}}
+ // Planks from the mill, laid across, no two of one tone.
+ for(let i=0,m=low?8:128;i<m;i++){const a=zf-.02+(zb-zf)*i/m,c=zf-.02+(zb-zf)*(i+1)/m-.004,k=(.50+.40*r())*(i%16===0?.55:1);b.hue=[k,k*.98,k*.93];b.quad(paint('timber',0xa98d63),[xl-.4,H,c],[xr+.4,H,c],[xr+.4,H,a],[xl-.4,H,a],[1,0,0])}b.hue=undefined
+ // What gets left in such a place: a tap with its hose, a broom and a fork, cones, a fire extinguisher.
+ {const m=paint('fibre',0x2f6e44),q=zf-6.2,x=xr-.16;for(let i=0;i<(low?2:5);i++){const pts:P3[]=[];for(let k=0;k<=12;k++){const a=k*PI/6;pts.push([x-.02*i,.95+.23*sin(a),q+.23*cos(a)])}b.pipe(m,pts,.012,low?3:5)}b.pipe(steel,[[x+.05,.03,q+.5],[x+.05,.92,q+.5],[x-.06,.92,q+.5],[x-.07,.84,q+.5]],.016,5)
+  b.pipe(paint('timber',0xb08a55),[[xl+.36,.05,zf-3.1],[xl+.08,1.42,zf-3.2]],.014,5);b.slab(paint('fibre',0x9c3b2c),xl+.38,.05,zf-3.1,.10,.09,.44);b.pipe(paint('timber',0xb08a55),[[xl+.30,.05,zf-3.75],[xl+.07,1.36,zf-3.7]],.014,5)
+  for(const [u,w] of [[xl+.34,zf-.7],[xr-.34,zf-.55],[xr-.36,zb+1.0]] as const)b.turn(paint('fibre',0xd9551e),u,w,[[.17,.0],[.17,.03],[.115,.04],[.03,.46],[0,.47]],low?6:12)
+  b.pipe(paint('steel',0xb4231d),[[xl+.12,.62,zf-9.4],[xl+.12,1.10,zf-9.4]],.075,low?6:12,.075,true);b.pipe(black(),[[xl+.12,1.10,zf-9.4],[xl+.12,1.19,zf-9.4],[xl+.18,1.17,zf-9.34],[xl+.21,.8,zf-9.32]],.014,4)}
+}
 // White rails of plastic, two of them, let into posts with a domed cap every two metres and a half (photographs 108, 191 and 477).
 function rails(b:Body,p:readonly [number,number],q:readonly [number,number],low:boolean,y=0){
  const w=paint('fibre',0xf2f2ee),l=hypot(q[0]-p[0],q[1]-p[1]),n=max(1,round(l/2.45)),f=new Face(b,p[0],y,p[1],Math.atan2(-(q[1]-p[1]),q[0]-p[0]))
@@ -147,15 +168,16 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
  // ---- the stand across the end, before the yard of the riders
  const t=new Hall(stage,{x:0,z:63,yaw:PI},3,cloth,-.7,1.35,50,.93),y=t.y,z=t.z,Z=(j:number)=>z[j]-tread,front=[-27.6,-19,-5,7,21,28],wide=[-36.4,-29,-19,-5,7,21,31,38.4]
  {
-  const desk=(x:number)=>x>-5?[44,46,48]:[46,48],first=[-19,-5,7,21].map(x=>[x,6] as const),sides=[[-29,6],[31,6]] as const,second=[-29,-19,-5,7,21,31].map(x=>[x,31] as const)
-  t.block(0,4,front);t.block(5,42,wide,[...first,...sides,...second]);t.block(43,49,[-36.4,-29,-19,-5,1.6],[],(x,j)=>x<-29||j<44?.97:desk(x).includes(j)?.62:.03)
+  const desk=(x:number)=>x>-5?[44,46,48]:[46,48],first=[-19,-5,7,21].map(x=>[x,6] as const),sides=[[31,6]] as const,second=[-29,-19,-5,7,21,31].map(x=>[x,31] as const)
+  t.block(0,4,front);t.block(5,42,wide.slice(1),[...first,...sides,...second]);t.block(10,42,wide.slice(0,2),second);t.block(43,49,[-36.4,-29,-19,-5,1.6],[],(x,j)=>x<-29||j<44?.97:desk(x).includes(j)?.62:.03)
   // The last rows of three blocks have desks for the reporters, one behind the other, and only their heads look over the cloth (photograph 766).
   for(const [p,q] of [[-28.2,-19.8],[-18.2,-5.8],[-4.2,1.5]] as const)for(const [i,j] of desk(p).entries()){const f=z[j-1]+.02,Y=y[j]+.66;t.hang([p,Y-.95,f],[q,Y-.95,f],.95,.95,i%2?'desk':'desks');t.b.slab(paint('timber',0x9a8f80),(p+q)/2,Y-.02,f-.24,q-p,.035,.46);if(!low)for(let x=p+.5;x<q-.3;x+=.55+.9*r())t.b.slab(r()<.6?black():paint('fibre',0xe4e2dc),x,Y+.10,f-.22,.30+.08*r(),.22,.03)}
   t.block(43,49,[11.2,21,31,38.4]);for(const [x,j] of [...first,...sides,...second])t.exit(x,j)
-  t.hang([-27.6,0,-.1],[28,0,-.1],1.95,1.95,'ring',7.3);t.hang([28,0,-.1],[28,0,z[5]],1.95,2.7,'plain');t.hang([-27.6,0,z[5]],[-27.6,0,-.1],2.7,1.95,'plain');for(const [p,q] of [[28,38.4],[-36.4,-27.6]] as const)t.hang([p,0,z[5]+.05],[q,0,z[5]+.05],2.75,2.75,'wall',p)
-  for(const [p,q] of [[-27.6,28]] as const)t.guard([p,1.35,z[0]+.02],[q,1.35,z[0]+.02],1.05,{bars:low?9:.24});for(const [p,q] of [[28,38.4],[-36.4,-27.6]] as const)t.guard([p,y[5],z[5]+.02],[q,y[5],z[5]+.02],1.05,{bars:low?9:.24})
-  for(const x of [-36.4,38.4]){t.hang(x>0?[x,0,z[5]]:[x,0,Z(20)],x>0?[x,0,Z(20)]:[x,0,z[5]],x>0?2.75:y[20],x>0?y[20]:2.75,'big',x>0?.3:0);t.scaffold([x,Z(20)],[x,Z(49)],q=>y[round(20+29*q)]-.3);for(let j=5;j<49;j+=8){const k=min(49,j+7);t.guard([x,y[j],z[j]],[x,y[k],Z(k)],1.1,{bars:low?9:.3})}}
-  for(const o of low?[.3]:[.3,3.4])t.scaffold([-36.4,Z(49)+o],[38.4,Z(49)+o],()=>y[49]-.4-o*.5)
+  t.hang([-27.6,0,-.1],[28,0,-.1],1.95,1.95,'ring',7.3);t.hang([28,0,-.1],[28,0,z[5]],1.95,2.7,'plain');t.hang([-27.6,0,z[5]],[-27.6,0,-.1],2.7,1.95,'plain');for(const [p,q] of [[28,38.4],[-36.4,-27.6]] as const)t.hang([max(p,-29),0,z[5]+.05],[q,0,z[5]+.05],2.75,2.75,'wall',p)
+  passage(t,low)
+  for(const [p,q] of [[-27.6,28]] as const)t.guard([p,1.35,z[0]+.02],[q,1.35,z[0]+.02],1.05,{bars:low?9:.24});for(const [p,q,j] of [[28,38.4,5],[-29,-27.6,5],[-36.4,-29,10]] as const)t.guard([p,y[j],z[j]+.02],[q,y[j],z[j]+.02],1.05,{bars:low?9:.24})
+  for(const x of [-36.4,38.4]){t.hang(x>0?[x,0,z[5]]:[x,0,Z(20)],x>0?[x,0,Z(20)]:[x,0,z[10]],x>0?2.75:y[20],x>0?y[20]:y[10]-.1,'big',x>0?.3:0);t.scaffold([x,Z(20)],[x,Z(49)],q=>y[round(20+29*q)]-.3);for(let j=x>0?5:10;j<49;j+=8){const k=min(49,j+7);t.guard([x,y[j],z[j]],[x,y[k],Z(k)],1.1,{bars:low?9:.3})}}
+  for(const o of low?[.3]:[.3,3.4]){const top=()=>y[49]-.4-o*.5;t.scaffold([-28.9,Z(49)+o],[38.4,Z(49)+o],top);t.scaffold([-36.4,Z(49)+o],[-28.9,Z(49)+o],top,{foot:3.75})}
   for(const [p,q] of [[-36.4,1.6],[11.2,38.4]] as const)t.guard([p,y[49],Z(49)],[q,y[49],Z(49)],1.1,{bars:low?9:.3})
   // In the gap at the top the places of the reporters, under a roof of the same cloth.
   const Y=y[43]+.1,o=z[43];t.b.quad(paint('timber',0x4a4744),[1.6,Y,o],[11.2,Y,o],[11.2,Y,Z(49)],[1.6,Y,Z(49)]);for(const x of [1.8,6.4,11])for(const q of [o-.2,Z(49)+.2])t.b.pipe(galv(),[[x,Y,q],[x,Y+2.5,q]],.035,4);t.b.slab(paint('canvas',0x1b7f8e),6.4,Y+2.6,(o+Z(49))/2,9.9,.16,6.2)
@@ -163,7 +185,9 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
   flagpoles(b,print,Array.from({length:34},(_,i)=>t.world([i<17?-35.8+i*2.28:12+(i-17)*1.62,y[49],Z(49)-.1])),{r,low,h:6.6,w:1.7,turn:.5,force:.40,flown})
  }
  yield
- for(const s of [left,right,t]){if(!low)s.shells();s.end();yield}
+ // Under the planks of the passage it is as dark as under a roof, and lighter towards both ends.
+ const dim=(x:number,y:number,q:number)=>{const d=min(t.z[10]-q,q-t.z[49]+tread);return x<-30.2&&x>-36&&y<3.5&&d>-.2?max(.30,1-.16*max(0,d)):1}
+ for(const s of [left,right,t]){if(!low)s.shells();if(s===t)s.end(dim);else s.end();yield}
  // ---- the pool: a white deck, turquoise water with the lines of the lanes, a board of cloth on its far edge
  {
   const [wx0,wx1,wz0,wz1]=deck.water,{x0,x1,z0,z1}=deck,m=paint('fibre',0xeee7d8),top=.10,dark=paint('canvas',0x1f2b45),c=paint('sheet',0x7fd0dc)
