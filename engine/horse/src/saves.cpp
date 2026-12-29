@@ -19,28 +19,47 @@ Order orderOf(Gait gait, f32 speed, f32 turn, f32 slope, f32 phase, i32 lead) {
   o.wish.run = gait == Gait::Gallop ? clamp((speed - 7) / 6, 0.f, 1.f) : 0.f;
   return o;
 }
-}  // namespace
-
-void trips(Room& room, Save& s, const Anatomy& a, const Blow& blow, const Sits& sits) {
-  s = {};
-  s.treads.lies(blow.on, blow.wet), s.treads.studs = blow.studs, s.treads.slick[blow.leg] = blow.slides, s.slope = blow.slope, s.back = blow.back, s.leg = blow.leg, s.lead = blow.lead, s.ends = Ends::Open;
-  enter(room, s.body, a, orderOf(blow.gait, blow.speed, blow.turn, blow.slope, blow.phase, blow.lead), 0, 0, s.treads.under({plane, &s, {}}));
+// He comes into his stride, and in the last of these ticks the blow comes.
+void comes(Room& room, Save& s, const Anatomy& a) {
+  const Blow& blow = s.blow;
+  const u32 to = min(s.comes + kEnters / kBehind, kEnters);
+  enters(room, s.body, a, orderOf(blow.gait, blow.speed, blow.turn, blow.slope, blow.phase, blow.lead), 0, 0, s.treads.under({plane, &s, {}}), s.comes, to);
+  s.comes = to, s.late++;
+  if (!ready(s)) return;
+  s.treads.slick[blow.leg] = blow.slides, s.back = blow.back;
   State& is = s.body.state;
+  const State before = is;
   const Vec3 spin = rotate(is.q, Vec3{1, 0, 0} * -blow.dives + Vec3{0, 0, -1} * blow.tips);
   for (int k = 0; k < 3; k++) is.speed[3 + k] += spin[k];
-  s.pace = blow.speed, s.strong = 1 - kTires * clamp(blow.tired, 0.f, 1.f);
   // He sat there before the blow came: with the speed that the horse then had.
-  if (sits.there) {
-    s.rides = true, s.seat = sits.seat;
-    State before = is;
-    for (int k = 0; k < 3; k++) before.speed[3 + k] -= spin[k];
+  if (s.rides) {
     mount(s.rider, usualRider(), a, before, s.seat);
-    s.rider.tone = .35f + .65f * clamp(sits.well, 0.f, 1.f);
-    for (u32 k = 0; k < 2; k++) s.rider.foot[k] = sits.foot[k];
+    s.rider.tone = .35f + .65f * clamp(s.sits.well, 0.f, 1.f);
+    for (u32 k = 0; k < 2; k++) s.rider.foot[k] = s.sits.foot[k];
   }
 }
+Ends goesOn(Room& room, Save& s, const Anatomy& a, const Goes& goes, f32 dt);
+}  // namespace
 
+void trips(Save& s, const Blow& blow, const Sits& sits) {
+  s = {};
+  s.blow = blow, s.sits = sits, s.comes = 0;
+  s.treads.lies(blow.on, blow.wet), s.treads.studs = blow.studs, s.slope = blow.slope, s.leg = blow.leg, s.lead = blow.lead, s.ends = Ends::Open;
+  s.pace = blow.speed, s.strong = 1 - kTires * clamp(blow.tired, 0.f, 1.f);
+  s.rides = sits.there, s.seat = sits.seat;
+}
 Ends saves(Room& room, Save& s, const Anatomy& a, const Goes& goes, f32 dt) {
+  if (s.ends != Ends::Open) return s.ends;
+  if (!ready(s)) {
+    comes(room, s, a);
+    return s.ends;
+  }
+  goesOn(room, s, a, goes, dt);
+  if (s.late > 0) s.late--, goesOn(room, s, a, goes, dt);
+  return s.ends;
+}
+namespace {
+Ends goesOn(Room& room, Save& s, const Anatomy& a, const Goes& goes, f32 dt) {
   if (s.ends != Ends::Open) return s.ends;
   Body& b = s.body;
   s.t += dt;
@@ -66,6 +85,7 @@ Ends saves(Room& room, Save& s, const Anatomy& a, const Goes& goes, f32 dt) {
   if (s.ebbs > kEbbs) s.ends = Ends::Saved;
   return s.ends;
 }
+}  // namespace
 f32 seen(const Save& s) {
   if (s.ends != Ends::Open) return s.ends == Ends::Fell ? 1.f : 0.f;
   // Over a quarter of a second, and with no jerk at either end: what lies between the two is thrown across in that time.

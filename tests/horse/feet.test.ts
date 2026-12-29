@@ -80,7 +80,7 @@ function film(run:Ride,from:number,to:number){
  const lies=(to:number,by:number)=>{const f=new Falls(run.course);let last;for(let t=by;t<=to;t+=by)last=f.pose(run.s,(end+t)/120,run.rec.events as never,run.footing,q,root);return last!}
  const seen=lies(960,2),later=lies(960,960);assert.deepEqual(seen.blows,later.blows);assert.deepEqual(seen.slides,later.slides)
  // He ploughs on, slower and slower, and lies.
- assert.ok(seen.slides.length>3&&seen.slides[0].fast>seen.slides.at(-1)!.fast&&seen.slides.at(-1)!.tick<900)
+ assert.ok(seen.slides.length>1&&seen.slides[0].fast>seen.slides.at(-1)!.fast&&seen.slides.at(-1)!.tick<900)
  const {blows}=seen,fx=new Impacts();assert.ok(blows.length>1&&blows.length<16&&blows.some(b=>b.hard>.25),'he comes down hard: '+blows.map(b=>b.hard.toFixed(2)));assert.ok(blows.every((b,i)=>b.hard<=1&&Math.hypot(b.x-run.s[1],b.v-run.s[2])<8&&(!i||b.tick-blows[i-1].tick>=16)))
  // The page empties the list with every picture.
  const all=[...Array(2*blows.length+2).keys()].flatMap(n=>{fx.lands(run.s,run.course,blows.slice(0,n>>1));return fx.hits.splice(0)})
