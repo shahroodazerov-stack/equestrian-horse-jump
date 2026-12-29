@@ -143,7 +143,7 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
   show:{
    lamps,ground:1.25,ring:[17,36],
    key:{from:[7,40,9],power:3.45,colour:0xfff5e6,shadow:.92,ring:[17.6,14.4,59.4]},
-   fill:{sky:0x3e5068,ground:0x6f6a66,power:.34},mirror:.07,exposure:1.22,fog:{colour:0x141b28,density:.0075},black:.012
+   fill:{sky:0x3e5068,ground:0x6f6a66,power:.34},mirror:.07,exposure:1.22,most:1.75,fog:{colour:0x141b28,density:.0075},black:.012
   }
  }
 }}
@@ -267,14 +267,14 @@ function lights(){
   if(over)lamps.push({at:up(X,21.6,W),aim,power:1.18*Math.exp(-.5*((X-3)/12)**2-.5*((W-6)/22)**2),beam:42,field:64,spill:.006,kelvin:5300,size:.6})
  }
  // Over the ring, and turned away from it: what makes the public red.
- const pink:[number,number,number]=[1,.13,.14]
- const wash=(X:number,W:number,tx:number,tw:number,power:number)=>{burning.push({at:up(X,16.2,W),aim:up(tx,5,tw),size:.17,colour:[1,.02,.03],halo:6.2,power:1.35});lamps.push({at:up(X,16.2,W),aim:up(tx,5,tw),power:power*.33,beam:34,field:64,spill:.006,tint:pink,size:.3})}
+ const pink:[number,number,number]=[1,.085,.09]
+ const wash=(X:number,W:number,tx:number,tw:number,power:number)=>{burning.push({at:up(X,16.2,W),aim:up(tx,5,tw),size:.17,colour:[1,.02,.03],halo:6.2,power:1.35});lamps.push({at:up(X,16.2,W),aim:up(tx,5,tw),power:power*.50,beam:34,field:64,spill:.006,tint:pink,size:.3})}
  // They hang where the photo of the evening has them, five to nine metres apart, and one end of the bridge stays dark.
  for(const W of [-35.4,-26.3,-17.2,-8.8,.4,9.2,18.1,27])wash(-11.3,W,-29,W+3,3.6)
  for(const W of [-33,-23.6,-14.8,-5.9,3.2,12,21,29.6])wash(11.3,W,30.6,W+3,W<-30?1.8:W<-20?5.6:7)
  for(const X of [-1.4,4.6,10.5,16.3,22.2,27.3]){wash(X,-29.8,X*1.05,-50,2.8);wash(5-X,29.8,5-X*1.05,50,3.6)}
  // The rows next to the ring are the only ones the white light reaches. It is a pale rose there, not white: the red of the bridge lies in it as well.
- for(const W of [-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,3,W+1.5),power:W<-20?.35:W<0?1.6:.9,beam:22,field:46,spill:.004,tint:[1,.62,.56],size:.4})
+ for(const W of [-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,3,W+1.5),power:W<-20?.35:W<0?1.4:.8,beam:22,field:46,spill:.004,tint:[1,.52,.47],size:.4})
  // One white lamp for the mouth of the gate, so that the camera sees who comes.
  lamps.push({at:[-12.6,12.5,46],aim:[-13.4,1.1,61.6],power:.62,beam:15,field:26,spill:0,kelvin:5300,size:.4})
  // Two follow spots that wait, and the work light of the tower.

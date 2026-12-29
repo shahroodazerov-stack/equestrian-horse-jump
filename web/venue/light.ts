@@ -73,7 +73,7 @@ function showLight(sc:T.Scene,show:Show,o:{low:boolean,rich:boolean,finish?:()=>
  if(key.ring)rig?.within(...key.ring)
  sc.add(main,main.target,new T.HemisphereLight(fill.sky,fill.ground,fill.power))
  sc.environment=hallLight(false);sc.environmentIntensity=show.mirror??.1
- sc.userData.exposure=show.exposure
+ sc.userData.exposure=show.exposure;sc.userData.most=show.most
  if(show.black)sc.userData.punch=[.3,-show.black]
  o.finish?.()
  sc.fog=new T.FogExp2(show.fog?.colour??0x050507,show.fog?.density??.0012)

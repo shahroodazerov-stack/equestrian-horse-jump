@@ -27,6 +27,8 @@ export type Show={
  fill:{sky:number,ground:number,power:number}
  mirror?:number // strength of what polished things reflect
  exposure:number,fog?:{colour:number,density:number}
+ // How far the lens opens at most when dark stands fill the picture, 2.4 without it: in photographs the sand keeps its tone and the stands stay dark.
+ most?:number
  // How light black is in the picture, 0 to 1: the lens and the haze scatter some of the white sand over everything.
  black?:number
 }
