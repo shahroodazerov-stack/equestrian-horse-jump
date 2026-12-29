@@ -62,7 +62,7 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
   // The near side: nine rows right behind the rail, and the boxes over them.
   {front:[at(-19.3,31.6),at(-18.9,-25.6)],back:[at(-28.8,33.6),at(-28.8,-31.6)],y:.62,rows:11,rise:.37,stairs:[.05,.18,.32,.45,.58,.71,.84,.95],full:.97,shade:.62}
  ]
- tribune(s,b,blocks,{seat:0x17181b,step:0x141416,riser:0x101012,stair:0x1b1818,nose:0x3a3535,cheek:0x08080a})
+ tribune(s,b,blocks,{seat:0x17181b,step:0x141416,riser:0x101012,stair:0x1b1818,nose:0x3a3535,cheek:0x08080a,whole:40})
  yield
  // ---- What stands round the ring: the passage with its rail, behind which the near side sits
  const dark=paint('concrete',0x151517),flat=(m:T.Material,p:readonly P2[],y:number)=>{for(let i=1;i<p.length-1;i++){const [a,c,e]=[p[0],p[i],p[i+1]],cw=(c[0]-a[0])*(e[1]-a[1])-(c[1]-a[1])*(e[0]-a[0])>0;b.tri(m,[a[0],y,a[1]],cw?[e[0],y,e[1]]:[c[0],y,c[1]],cw?[c[0],y,c[1]]:[e[0],y,e[1]],[1,0,0])}}
