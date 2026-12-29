@@ -6,7 +6,7 @@ import type {Corner} from '../../content/small'
 import {M,type P3} from './fences-craft'
 import {Face} from './joinery'
 import {lot} from './lived'
-import {statue} from './masonry'
+import {king} from './london-chapel'
 import type {Work} from './parts'
 import {coat} from './planters'
 import {laid} from './real/edge'
@@ -32,20 +32,22 @@ export function floors(s:Stage,k:Work){
  laid(s,G,[box(32.2,50.7,west,east),box(ring.x-.02,24.5,ring.z0,ring.z1),box(-127,24.5,west,ring.z0),box(-127,24.5,ring.z1,east),box(-127,-ring.x+.02,ring.z0,ring.z1)],0)
  // Chips of bark and wood along the seats of the public, trodden out to the carpet.
  laid(s,{kind:'gravel',tone:0xdcb784,strewn:0xb08a55,cover:.42},[box(-25,24.5,-24.9,-22.6)],.006)
+ // Up at the house it is paler and greyer.
+ const C={...G,tone:0xbfab92,strewn:0x98876f}
  // The broad way up to the court, the three walks across it and the two at the sides.
- laid(s,G,[box(50.7,69.6,path.z0,path.z1),box(66.9,69.6,west,path.z0),box(66.9,69.6,path.z1,east),box(50.7,66.9,-69,-63),box(50.7,66.9,104.8,110.4)],.02)
- laid(s,G,[box(72.4,93,path.z0,path.z1),box(89.6,93,west,path.z0),box(89.6,93,path.z1,east),box(72.4,89.6,-69,-63),box(72.4,89.6,104.8,110.4)],.57)
- laid(s,G,[box(95.6,104.8,path.z0,path.z1)],1.22)
- laid(s,G,[box(109,127.2,path.z0,path.z1),box(104.8+4.2,109.9,west,-13),box(104.8+4.2,109.9,56.5,east),box(121.6,127.2,-13,path.z0),box(121.6,127.2,path.z1,56.5)],1.52)
- laid(s,G,[box(court.x0,court.x1,court.z0,court.z1)],court.y)
+ laid(s,C,[box(50.7,69.6,path.z0,path.z1),box(66.9,69.6,west,path.z0),box(66.9,69.6,path.z1,east),box(50.7,66.9,-69,-63),box(50.7,66.9,104.8,110.4)],.02)
+ laid(s,C,[box(72.4,93,path.z0,path.z1),box(89.6,93,west,path.z0),box(89.6,93,path.z1,east),box(72.4,89.6,-69,-63),box(72.4,89.6,104.8,110.4)],.57)
+ laid(s,C,[box(95.6,104.8,path.z0,path.z1)],1.22)
+ laid(s,C,[box(109,127.2,path.z0,path.z1),box(104.8+4.2,109.9,west,-13),box(104.8+4.2,109.9,56.5,east),box(121.6,127.2,-13,path.z0),box(121.6,127.2,path.z1,56.5)],1.52)
+ laid(s,C,[box(court.x0,court.x1,court.z0,court.z1)],court.y)
  // Lawns, in one sheet with their banks. After four dry weeks only the shade is still green.
- const dry=turfed('chelsea',{bare:0xb8a272,wild:.30,lawn:0x8c8350,field:0xa69862,shade:1.0}),low=s.low
+ const dry=turfed('chelsea',{bare:0xbfa278,wild:.30,lawn:0x9c8554,field:0xb39a66,shade:1.0}),low=s.low
  const lawn=(x0:number,x1:number,z0:number,z1:number,y=0)=>mound(turf(s),dry,{x0,x1,z0,z1,nx:max(2,round((x1-x0)/(low?6:2.2))),nz:max(2,round((z1-z0)/(low?24:9))),h:(x,z)=>y?y:rise(x)+.012+.05*sin(x*.31+z*.043)*sin(z*.09+1)*ease(50.7,53,x)*ease(z0,z0+2,z)*ease(z1,z1-2,z),name:'Lawns of the hospital'})
  for(const [z0,z1] of [[west,-69],[-63,path.z0],[path.z1,104.8],[110.4,east]])for(const [x0,x1] of [[50.7,66.9],[69.6,89.6],[93,109]])lawn(x0,x1,z0,z1)
  lawn(109,121.6,-13,path.z0,1.51);lawn(109,121.6,path.z1,56.5,1.51)
  for(const [x0,x1] of [[137,159],[163,193]])for(const [z0,z1] of [[-5.5,path.z0-1.5],[path.z1+1.5,49]])lawn(x0,x1,z0,z1,court.y+.012)
  // The last bank has no steps: gravel runs up it.
- b.quad(paint('render',0xb8976b),[104.8,1.212,path.z1],[109,1.512,path.z1],[109,1.512,path.z0],[104.8,1.212,path.z0],[0,0,1])
+ b.quad(paint('render',0xb5a28a),[104.8,1.212,path.z1],[109,1.512,path.z1],[109,1.512,path.z0],[104.8,1.212,path.z0],[0,0,1])
 }
 const lawns=new WeakMap<Stage,T.Group>()
 const turf=(s:Stage)=>{let g=lawns.get(s);if(!g){lawns.set(s,g=new T.Group());g.name='Lawns';s.root.add(g)}return g}
@@ -60,7 +62,7 @@ export function furniture(s:Stage,k:Work){
  for(const [z0,z1] of [[court.z0,mid-4.6],[mid+4.6,court.z1]] as const){b.slab(S,court.x0,1.98,(z0+z1)/2,.42,1.0,z1-z0,'b');b.slab(S,court.x0,2.52,(z0+z1)/2,.56,.10,z1-z0,'b');const n=round((z1-z0)/(low?1.2:.32));for(let i=0;i<=n;i++){const z=z0+(z1-z0)*i/n;b.bar(I,[court.x0,2.55,z],[court.x0,3.42,z],i%8?.022:.05,i%8?.022:.05,false)}for(const y of [2.72,3.34])b.bar(I,[court.x0,y,z0],[court.x0,y,z1],.035,.03,false)}
  for(const e of [-4.6,4.6]){b.slab(S,court.x0,2.75,mid+e,.95,2.5,.95,'b');b.slab(S,court.x0,4.06,mid+e,1.2,.16,1.2,'')}
  // The king in gilded bronze, dressed as a Roman, and the flag of the house before him.
- b.slab(S,167.6,court.y+.9,mid,1.9,1.8,1.9,'b');b.slab(S,167.6,court.y+1.86,mid,2.2,.14,2.2,'');statue(b,paint('zinc',0xd9a83c),167.6,court.y+1.93,mid,2.3,low,-PI/2)
+ b.slab(S,167.6,court.y+.9,mid,1.9,1.8,1.9,'b');b.slab(S,167.6,court.y+1.86,mid,2.2,.14,2.2,'');king(b,167.6,court.y+1.93,mid,2.35,PI/2,low)
  b.pipe(paint('steel',0x5b4b45),[[135.6,court.y,mid],[135.6,19.4,mid]],.10,low?5:9,.06);b.turn(paint('zinc',0xc99a35),135.6,mid,[[0,19.35],[.16,19.5],[0,19.68]],7);b.slab(S,135.6,court.y+.2,mid,1.3,.5,1.3,'b')
  // The flag of the house on it. There is no more wind on these August days than turns a leaf.
  s.flown.push({at:[135.6,19.1,mid],w:3.4,h:1.7,team:'GBR',dir:-2.2,force:.42})

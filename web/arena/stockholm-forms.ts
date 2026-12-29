@@ -2,6 +2,7 @@
 // stockholm-gear.ts for where they stand. Metres; x runs outwards from the end of the poles.
 import {arc,gilt,M,painted,type Craft,type Mat,type P2} from './fences-craft'
 import {both,cups,frustum,londonForms,out,rect,round,skid,turned} from './london-forms'
+import {carRoom} from './stockholm-car'
 import {foot,line} from './stockholm-pots'
 import {pins,plate,print,type Forms,type Wing} from './real/forms'
 
@@ -106,7 +107,23 @@ const front=(k:Craft,site:number,w:number,F:number)=>{
 const planks=(k:Craft,site:number,w:number,F:number)=>{const W=w-.03,n=max(3,Math.round((F-.10)/.19)),p=(F-.08)/n;for(let i=0;i<n;i++){const y=.08+p*(i+.5),h=p-.022,q:P2[]=k.low?rect(-W,W,y-h/2,y+h/2):turned([[-W,y-h/2],[W,y-h/2],...arc(W,y,.035,h*.28,-PI/2,-PI*1.5,5),[W,y+h/2],[-W,y+h/2],...arc(-W,y,.035,h*.28,PI/2,-PI/2,5)]);k.cut(pale,q,0,.026,{b:0});both(k,print(site,'planks',[0,i/n,1,(i+.94)/n]),q,0,.026)}}
 // One long board on low feet with the name along it.
 const board=(name:string,c:number,wide=0)=>(k:Craft,site:number,w:number,F:number)=>{const W=w-.03+wide,h=F-.10,m=painted(c,{wear:.28,rough:.46});k.box(m,0,.08+h/2,0,2*W,h,.05,{b:.004});faces(k,print(site,name),0,.08+h/2,0,2*W-.01,h-.01,.05);for(const s of [-.72,.72,...(w>1.5?[0]:[])])k.box(m,s*W,.045,0,.07,.09,.46,{b:.004})}
+// What stands in the ring by itself.
+const set:Forms['set']={
+ // 0070: the watch as high as a door on a navy board, both sides of it, on a pyramid; planters of white flowers and two palms round its foot.
+ clock(k,l,site){
+  const navy=painted(0x1c2c58,{wear:.14,rough:.36}),rim=M('iron',0xb9bdc2,{rough:.25,metal:.7,wear:.05});k.in(0,0,0,()=>k.turn(navy,[[.66,.0],[.64,.05],[.10,.92],[0,.92]],0,0,0,{n:4}),{ry:PI/4});k.rod(black,[0,.88,0],[0,1.18,0],.045,.045,10);k.box(navy,0,1.86,0,.94,1.40,.16,{b:.006})
+  for(const b of [1,-1])k.in(0,2.04,b*.081,()=>{k.turn(rim,[[.49,0],[.49,.05],[.455,.066],[.44,.03]],0,0,0,{n:k.low?16:40})},{rx:b*PI/2});for(const b of [1,-1])k.in(0,2.04,b*.112,()=>k.face(print(site,'watch'),0,0,0,.90,.90),{ry:b<0?PI:0});for(const y of [1.74,2.34])k.box(rim,0,y+(y>2?.20:-.20),0,.36,.10,.20,{b:.02})
+  for(const [x,z,n,side,i] of [[-1.02,.18,2,1,0],[.12,.62,2,1,3],[.62,-.20,1,1,1],[-.70,-.52,1,1,1]] as const)foot(k,l,x,z,n,side,i)
+ },
+ // 0067, 0137: a navy post with the name of the town up it and its top cut like the crown of the seal, flowers in tubs beside it.
+ totem(k,l,site){
+  const navy=painted(0x27408f,{wear:.16,rough:.42});k.box(navy,0,.80,0,.42,1.60,.30,{b:.004});for(let i=0;i<4;i++)k.box(navy,-.165+.11*i,1.65,0,.055,.11,.30,{b:.003});k.box(navy,0,.03,0,.62,.05,.50,{b:.006});faces(k,print(site,'totem'),0,.80,0,.415,1.57,.30)
+  foot(k,l,.26,.02,2,1,2);foot(k,l,-.88,-.22,1,1,0)
+ },
+ // 0067: what was left over from the prize giving: a palm, long grass and a black trough of sage.
+ tubs(k,l,site,low){for(const [x,z,n,i] of [[-.66,-.10,2,0],[.26,.12,2,4],[-.10,-.62,1,2]] as const)foot(k,l,x,z,n,1,i);if(!low)foot(k,l,.42,-.52,1,1,3);void site}
+}
 export const stockholmForms:Forms={wings:{boxes,house,watch:londonForms.wings.ring,lantern,lattice,rearing,slant,league,wheel,ice,birch,splash,hall,
   // 0877: two old timbers side by side with a navy board between them.
   timber:o=>{const {k,side,w,z,site}=o,m=M('oak',0x8b8781,{rough:.85,wear:.4});for(const [u,H] of [[.08,1.78],[.58,1.62]])k.box(m,side*(w+u),H/2,z,.14,H,.14,{b:.012});for(const y of [.30,1.50])k.box(m,side*(w+.33),y,z,.40,.12,.09,{b:.010});k.box(painted(0x1f3567,{wear:.2}),side*(w+.33),.90,z,.36,.98,.05,{b:.004});faces(k,print(site,'totem'),side*(w+.33),.90,z,.35,.97,.05);k.box(m,side*(w+.08),.05,z,.15,.10,.98,{b:.012});k.box(m,side*(w+.58),.05,z,.15,.10,.86,{b:.012});cups(o,0x8b8781,1.62);pins(o,1.78)}
- },fills:{boxes:board('plank',0x67696a),navy:board('navy',0x1f3567),blue:board('blue',0x1f55a8),grey:board('grey',0x46494c),ice:board('icy',0xb4d3dc),hall:front,splash:planks},set:{},room:{},line,foot}
+ },fills:{boxes:board('plank',0x67696a),navy:board('navy',0x1f3567),blue:board('blue',0x1f55a8),grey:board('grey',0x46494c),ice:board('icy',0xb4d3dc),hall:front,splash:planks},set,room:{clock:1.35,totem:.95,tubs:1.15},roam:14,taken:carRoom,line,foot}

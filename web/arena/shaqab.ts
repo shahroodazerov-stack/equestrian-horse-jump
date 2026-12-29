@@ -85,7 +85,7 @@ function floods():LampOf[]{
  // The seats on both sides, from the banks beside the blades and from the frames.
  for(let i=0;i<5;i++){const z=mid+(i-2)*step;l.push({at:[-50,ceiling(-50,z)-1.4,z],aim:[-50,3,z],power:.10,beam:84,field:130,spill:.01,kelvin:cold,size:1});l.push({at:[43,ceiling(43,z)-2,z],aim:[55,4,z],power:.13,beam:80,field:120,spill:.01,kelvin:cold,size:1.4})}
  // What the pale sand throws back up to the ceilings, and the violet behind the pillars.
- for(const [x,ps,to,far] of [[-32,1.25,1.2,36],[32,1.12,1.5,52]] as const)for(let i=0;i<5;i++)l.push({at:[x,.25,mid-42+21*i],aim:[x*to,26,mid-42+21*i],beam:120,field:178,spill:0,power:ps,tint:[1.02,.98,.98],size:14,reach:far,soft:true})
+ for(const [x,ps,to,far] of [[-32,1.7,1.2,36],[32,1.25,1.5,52]] as const)for(let i=0;i<5;i++)l.push({at:[x,.25,mid-42+21*i],aim:[x*to,26,mid-42+21*i],beam:120,field:178,spill:0,power:ps,tint:[1.02,.98,.98],size:14,reach:far,soft:true})
  // It stands at the feet of the pillars and hits the panels beside the girders, in pools.
  for(let k=-3;k<=2;k++)for(const [x,to,ps] of [[-64.5,-70,4.6],[-73,-83,4.0]] as const){const z=mid+(k+.5)*step+(x<-70?5.2:-5.2);l.push({at:[x,6,z],aim:[to,20,z+(x<-70?1.6:-1.6)],power:ps*.3,beam:46,field:112,spill:.01,tint:[.15,.05,1],size:1.2,reach:36})}
  return l
