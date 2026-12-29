@@ -67,8 +67,6 @@ export function lanes(s:Stage,cloth:Cloth){
  up([[-38,far],[-53.8,-49.6],[-53.8,-44.3],[-64,-44.3],[-88,-58],[-60,-73],[-38,-60]],[0,1,3],1)
  up([[54.8,59.2],[59.8,59.2],[60.4,76.5],[43,76.5],[40,71.5],[54.8,71.5]],[0,1,4,5],2)
  b.quad(paint('timber',0x857768),[-42,5.2,77],[42,5.2,77],[42,5.2,75],[-42,5.2,75],[1,0,0])
- // Steps from the walk before the west stand down to the lane, on grey sheets.
- const w=(X:number,Y:number,Z:number):P3=>[-41.5-X,Y,Z];b.quad(paint('sheet',0x7d8288),w(7.6,0,58),w(18,0,58),w(18,5.1,58),w(7.6,5.1,58));b.quad(paint('sheet',0x7d8288),w(18,0,49.1),w(7.6,0,49.1),w(7.6,.1,49.1),w(18,.1,49.1));b.slab(paint('timber',0x625c57),-55.2,5.14,53.6,5,.12,9,'')
  // ---- white parasols before the west stand, tables, whoever waits there for a horse
  if(!s.evening)for(let i=0;i<8;i++){const X=-45.9-.5*hash(i,3),Z=28+i*2.75+.3*hash(i,5),c=paint('canvas',0xf3f1ea);b.pipe(alu(),[[X,0,Z],[X,2.7,Z]],.025,low?3:6);for(let k=0;k<4;k++){const a=PI/4+k*PI/2,e=a+PI/2,r=1.7;b.tri(c,[X+r*cos(a),2.32,Z-r*sin(a)],[X+r*cos(e),2.32,Z-r*sin(e)],[X,2.78,Z]);b.tri(paint('canvas',0xb9b6ae),[X+r*cos(e),2.32,Z-r*sin(e)],[X+r*cos(a),2.32,Z-r*sin(a)],[X,2.74,Z]);if(!low){const A:P3=[X+r*cos(a),2.32,Z-r*sin(a)],E:P3=[X+r*cos(e),2.32,Z-r*sin(e)];b.quad(c,[A[0],2.16,A[2]],[E[0],2.16,E[2]],E,A)}}
   b.slab(paint('fibre',0xe5e5e0),X,.74,Z,.75,.035,.75);b.pipe(alu(),[[X-.05,0,Z+.05],[X-.05,.74,Z+.05]],.03,4)

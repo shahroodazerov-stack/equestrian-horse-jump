@@ -11,7 +11,8 @@ import {vehicles} from './real/vehicles'
 import {foldedSeats,Tiers,type Place} from './real/tiers'
 import type {Setting} from './places'
 import {Cloth} from './tokyo-boards'
-import {centre,hall,halls,judges,office,screens,sheets,windows} from './tokyo-houses'
+import {centre,hall,halls,office,screens,sheets,windows} from './tokyo-houses'
+import {corner,judges} from './tokyo-judges'
 import {poles,screenFrame,side,sides} from './tokyo-stands'
 import {lane} from './tokyo-lane'
 import {end,lanes,ring} from './tokyo-yard'
@@ -38,7 +39,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
   const t=new Tiers(s,{x,z:0,yaw},seed),{r1,top}=side(t,cloth,plan,seed);screenFrame(t,at.x0,at.x1,at.z,at.y0,at.y1);poles(t,[...row(at.left,at.poles,at.step),...row(at.right,at.poles,at.step)],r1-.4,top-1,top+8.6,seed*5,/* On the evening of 1259 the whole far group of the west stand had its flags, the near one none (1247). */i=>s.evening&&at.poles===15?i>14&&i<28:i>4&&i<at.poles+5);t.end();seats.push(...t.seats);yield
  }
  seats.push(...end(s,cloth,true),...end(s,cloth,false));lanes(s,cloth);lane(s,ring.south);yield
- office(s);hall(s);centre(s);judges(s);yield
+ office(s);hall(s);centre(s);judges(s);corner(s);yield
  for(const [g,name,clear,coat,o] of [[windows(s),'Windows',false,s.evening?.20:.08,{line:s.evening?.30:.36,far:s.evening?[1.15,1.62,1.80]:[.32,.51,.74],late:.26}],[screens(s),'Windows with screens',false,s.evening?.40:.15,{line:s.evening?.30:.36,far:s.evening?[.50,.57,.66]:[.30,.45,.64],late:.16}],[sheets(s),'Balustrades',true,s.evening?.12:.03,s.evening?{line:.05,through:.72}:{line:.34,through:.80,far:[.30,.42,.44]}],[halls(s),'Glass of the riding hall',true,0,{line:.108,through:.78,far:[.055,.06,.062],town:true}]] as [ReturnType<typeof windows>,string,boolean,number,{line:number,far?:[number,number,number],through?:number,late?:number,town?:boolean}][]){if(s.evening&&!o.town){o.far=(o.far?o.far.map(v=>v*.16):[.20,.22,.24]) as [number,number,number];if(clear)o.line=.26,o.through=.9}glazing(sc,g,night,false,name,clear,coat,o);g.removeFromParent()}
  masts(root,lampPosts.map(([x,z],i)=>({x,z,h:33.5,plain:true,foot:1.30,neck:.95,colour:0x8d9195,frame:0x3d4347,lamps:{cols:9,rows:5,size:.74,gap:[.785,.82]},aim:[0,8],dead:off(i),rod:3.4})),{lit:night||s.evening,low,level:night?1:.22})
  // Cars of the organisers in the lane under the walk, where the wide photograph has them.

@@ -109,7 +109,7 @@ export const spots:Record<string,Spot>={
  london:{plate:46,turn:0,sun:[-24,27],sand:[.97,.94,.95],rig:day(5.8,[1.09,1,.85],1.5,1.68,.00017,{relief:1,glare:1.9,body:2.3,clear:.7,aureole:.5,milk:.40}),clouds:[.24,.5],mood:{most:.90,film:[.40,.92,.042,.88],contrast:1.16,fill:.52,open:1.15,sky:1.0,balance:[1.012,1,.99],blue:218,nook:.5,canopy:[1.5,1.35,1.9,.005],sap:[.82,.80,.68]}},
  // Twenty past four on the last Sunday of July, when the last of the Derby ride. The ring looks east, so the sun stands behind the left
  // shoulder of whoever starts: the houses, the bank and the open stand have it in the face. Great clouds travel over the Downs.
- hickstead:{plate:63,turn:18,sun:[130,50],crowd:[1.95,1.37],rig:day(5.9,[1.09,1,.85],2.1,1.44,.0001,{relief:1,glare:1.8,body:2.3,even:.05,round:1.15,milk:.22,wooded:1}),clouds:[.20,.55,64],mood:{most:.90,nook:.55,canopy:[1.05,1.55,3.6,.002],bole:.5,gaps:[1.5,1.4],leaf:.24,balance:[1.012,1,1],fill:.54,sap:[.99,1,1.30],film:[.80,.85,.020,.86],blue:192}},
+ hickstead:{plate:46,turn:12,sun:[130,50],crowd:[1.95,1.37],rig:day(5.9,[1.09,1,.85],2.1,1.44,.0004,{relief:1,glare:1.8,body:2.3,even:.05,round:1.15,milk:.22,wooded:1}),clouds:[.20,.55,64],mood:{most:.90,nook:.55,canopy:[1.05,1.55,3.6,.002],bole:.5,gaps:[1.5,1.4],leaf:.24,balance:[1.012,1,1],fill:.54,sap:[.99,1,1.30],film:[.80,.85,.020,.86],blue:192}},
  // Half past twelve on the sixth of August, when the medals of 2024 were ridden for: the sun stands high over the canal on the right, small white clouds
  // over the trees, and the sand is the pale grey of crushed quarry stone: nothing here is gold.
  versailles:{plate:14,crowd:[2.1,1.15,1.5,.7],turn:0,sun:[32,53],sand:[.757,.724,.675],rig:day(5.9,[1.04,1,.95],2.15,1.30,.00013,{relief:.9,glare:2.0,white:.8,clear:.85,rim:.9,body:1.7,even:.40,round:.9,aureole:.25,milk:-.08}),clouds:false,row:'midday',mood:{nook:.55,film:[.65,.85,.030,.86],leaf:.12,blue:168,bed:[2,1.6,1.3],canopy:[2.45,2.8,5.2,.003],gaps:[1.62,1.5],sap:[1.20,1.08,1.95]}},
@@ -162,7 +162,7 @@ export const spots:Record<string,Spot>={
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
- alula:{plate:33,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:0,clear:.02,even:.8,round:1.1,deep:.80,teal:.40,dust:.20,wash:[[-1.1,.80,2.9],[.60,1.07,1.55],.9]}),clouds:false,round:[.36,.28,.19],mood:{film:[.20,.85,.046,.79],contrast:1.05,blue:163,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
+ alula:{plate:33,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:0,clear:.02,even:.8,round:1.1,deep:.80,teal:.35,dust:.12,wash:[[-1.3,.72,3.0],[.60,1.01,1.72],.9]}),clouds:false,round:[.36,.28,.19],mood:{film:[.20,.85,.046,.79],contrast:1.05,blue:163,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
  // The mistral has swept the gulf. The sky is deep, the hills are close, and a sun half way down from the side
  // stands in every sail and draws each hoofprint.
  ramatuelle:{plate:66,turn:0,sun:[146,52],sand:[.695,.705,.72],rig:day(5.8,[1.05,1,.94],1.5,1.50,.00022,{relief:1,glare:1.2,clear:.62,polar:.4,aureole:.3,even:.55,round:1.1,milk:-1.0,/* 149, 202, 244 on 0111 */lens:[.08,.79,1.28]}),clouds:false,mood:{most:.90,nook:.45,blue:204,film:[.50,.85,.036,.89],contrast:1.12,fill:.62,open:1.14,sky:.96,/* (71, 91, 66) behind the tents on 0111, from 29 in the gaps to 130 on the tops */canopy:[1.36,.72,1.45,.003],gaps:[1.15,1.5],sap:[.97,1,1.2]}},
@@ -211,7 +211,7 @@ export const evenings:Record<string,Spot>={
  // Five o'clock in April. The sun goes down behind him, over the trees of the clubhouse, and that end of the ring is in their shade first. The wall of Corcovado
  // has it from the side. Small high cloud in rows, and the air over the lagoon pale.
  rio:later('rio',9,0,[-150,17],{sun:5.4,tint:[1.24,.99,.68],sky:1.35,exposure:1.55,milk:.12,even:.5,clear:.4,brim:undefined},{blue:235}),
- alula:{plate:33,turn:0,sun:[-38,14],pull:2.6,round:[.40,.32,.23],rig:s(6.8,[1.10,1,.86],.95,1.50,.00035,{polar:-.10,aureole:1.1,west:[1.24,.85,.72,50],clear:.35,deep:.42,dew:.4,dust:.7}),clouds:false,row:'late',mood:{blue:188,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.88,canopy:[.8,.8,.5,.002],sap:[.8,.72,.72]}},
+ alula:{plate:33,turn:0,sun:[-38,14],pull:2.6,round:[.40,.32,.23],rig:s(6.8,[1.10,1,.86],.95,1.50,.00035,{polar:-.10,aureole:1.1,west:[1.24,.85,.72,50],clear:.35,deep:.42,dew:.4,dust:.7,east:.62}),clouds:false,row:'late',mood:{blue:188,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.88,canopy:[.8,.8,.5,.002],sap:[.8,.72,.72]}},
  cascais:{plate:25,sun:[116,13],rig:s(5.0,[1.26,1,.62],.90,1.60,.0003,{even:.5}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:190,canopy:[1.3,.50,1.5,.003],sap:[1.08,1,2.0]}},
  // Half past seven at the start of July. The sun stands over the Tete de Chien, behind him on the right: the sand is cream and gold between long
  // shadows, the fronts along the harbour have it full, and the lamps on the masts are already on (photograph 0058, half an hour later).
