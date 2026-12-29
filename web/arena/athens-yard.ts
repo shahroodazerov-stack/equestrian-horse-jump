@@ -5,7 +5,8 @@ import * as T from 'three'
 import {glazing,pane as room} from '../glazing'
 import {group} from '../mesh'
 import {hurdles} from './athens-bank'
-import {hash} from './athens-plan'
+import {hash,left} from './athens-plan'
+import {second} from './athens-second'
 import {pictureOf,type Signs} from './athens-signs'
 import {Body,type P3} from './body'
 import {lorries} from './lorries'
@@ -117,11 +118,6 @@ function table(b:Body,x:number,z:number,k:number,low:boolean){
   b.leaf(m,v(-.22,.44,.2),v(.22,.44,.2),v(.22,.45,-.22),v(-.22,.45,-.22));b.leaf(m,v(-.22,.45,-.22),v(.22,.45,-.22),v(.20,.86,-.32),v(-.20,.86,-.32));for(const u of [-.2,.2]){b.pipe(m,[v(u,0,.24),v(u,.45,.2)],.017,3);b.pipe(m,[v(u,0,-.28),v(u,.45,-.22)],.017,3)}}
 }
 // ---------------------------------------------------------------- what is seen over the walls
-// Seen from behind: the second stand, that looks away from us into a ring of sand.
-function second(b:Body,low:boolean){
- const x0=-130,x1=-99,z0=57.5,z1=135,y=1.8,ribs=paint('steel',0xd9d2be),sheet=paint('sheet',0xf1f2ef),wall=paint('concrete',0xc9c4b6),n=low?5:12;b.quad(sheet,[x1,y+16.6,z1],[x1,y+16.6,z0],[x0,y+20,z0],[x0,y+20,z1],[0,0,1]);b.quad(paint('sheet',0xcfc8b4),[x0,y+19.9,z1],[x0,y+19.9,z0],[x1,y+16.5,z0],[x1,y+16.5,z1],[0,0,1]);b.quad(wall,[-101,y-1,z1],[-101,y-1,z0],[-101,y+10.5,z0],[-101,y+10.5,z1],[0,0,1]);for(const [z,e] of [[z0,-1],[z1,1]] as const){const P:[P3,P3,P3,P3]=[[-128,y-1,z],[-101,y-1,z],[-101,y+10.5,z],[-128,y+1.5,z]];e>0?b.quad(wall,...P):b.quad(wall,P[1],P[0],P[3],P[2])}
- for(let i=0;i<=n;i++){const z=z0+(z1-z0)*i/n;b.pipe(ribs,[[x0-1,y+20.1,z],[x1+3,y+16.3,z]],.16,low?4:6);b.pipe(ribs,[[x0,y+19.4,z],[-103,y+14.2,z],[x1+3,y+15.9,z]],.17,low?4:6);b.pipe(ribs,[[x1+6.5,y,z],[x1+2,y+15.8,z]],.2,low?4:6);b.slab(paint('concrete',0xa7a9a6),-103,y+12.2,z,.9,4.4,.8,'tb');if(!low)for(let j=1;j<5;j++)b.pipe(ribs,[[x0+31*j/5,y+20-2.6*j/5,z],[x0+31*(j-.9)/5,y+19.4-5.2*(j-.9)/5,z]],.08,4)}
-}
 // The hall for the vet checks and winter shows: panels of a brick orange between grey ones, a low vault of sheet with ribs.
 function hall(b:Body,low:boolean){
  const x0=-51,x1=31,z0=153,z1=214,h=12,grey=paint('precast',0xb5a69a),clay=paint('sheet',0xc27a4a),roof=paint('sheet',0xd9d2b4),n=low?8:27,rise=(z:number)=>h+.3+1.5*sin(PI*(z-z0)/(z1-z0))
@@ -142,6 +138,8 @@ export function yard(s:Stage,q:Signs){
  const at=[29.4,26.5,23.7,18,14.1,10.4,6.4,2.8,-.1,-2.9,-5.2,-10.8,-14.2,-18.4,-24.5,-27.2],kinds=['navy','navy','purple','teal','oil','vets','white','navy','navy','taverna','wine','green','clay','purple','navy'],back=paint('timber',0xb9ab92),post=paint('timber',0xe9e6dc)
  for(const [i,k] of kinds.entries()){const a=at[i]-.03,c=at[i+1]+.03,e=.03*(hash(i,3)-.5),y=.04+.03*hash(i,6);q.one([a,y,60.06+e],[c,y,60.06-e],.93,k);b.quad(back,[c,y,60.1-e],[a,y,60.1+e],[a,y+.93,60.1+e],[c,y+.93,60.1-e]);b.bar(post,[a,0,60.16],[a,1.12,60.16],.09,.09);b.bar(post,[(a+c)/2,0,60.16],[(a+c)/2,1.05,60.16],.08,.08)}
  b.bar(post,[29.4,1.0,60.16],[-27.2,1.0,60.16],.05,.1,false)
+ // The rail under the bank carries them too, white ones for the most part, no two lots the same length and a few places empty (1120, 0132 and 1993).
+ {let z=57.4;const lot=['white','oil','navy','wine','white','taverna','navy','vets','','white','teal','wine','navy','oil','white','clay','white','navy','','','wine','white','purple','oil','navy','vets','white','navy','taverna','white','wine','','navy','white','oil'];for(let i=0;z>-58;i++){const l=2.7+1.7*hash(i,17),k=lot[i%lot.length],n=z-l;if(k){const e=.03*(hash(i,3)-.5),y=.04+.03*hash(i,6),A:P3=[left(z-.03)-.03+e,y,z-.03],C:P3=[left(n+.03)-.03-e,y,n+.03];q.one(A,C,.93,k);b.quad(back,[C[0]-.04,y,C[2]],[A[0]-.04,y,A[2]],[A[0]-.04,y+.93,A[2]],[C[0]-.04,y+.93,C[2]]);b.bar(post,[left(z)-.1,0,z],[left(z)-.1,1.1,z],.08,.08)}z=n}}
  // ---- the white board of the partners behind the way in, a wooden rail before the wall, a horse box and a jeep
  q.one([28,.7,66.6],[25.3,.7,66.5],2.2,'list');q.one([27.6,.3,65.4],[24.3,.3,65.4],.62,'navy');for(const x of [28,25.3])b.bar(steel(),[x,0,66.7],[x,2.9,66.7],.08,.08);b.quad(steel(),[25.3,.7,66.68],[28,.7,66.68],[28,2.9,66.68],[25.3,2.9,66.68])
  {const m=paint('timber',0x8f6a48),l=[[30.6,71.2],[27.9,71],[25.2,70.9],[22.6,71.1],[20,70.9],[17.4,71],[14.6,70.8],[11.9,71]] as const;for(const [i,p] of l.entries()){const g=.85+.3*hash(i,4);b.hue=[g,g,g];b.bar(m,[p[0],-.05,p[1]],[p[0],1.12,p[1]],.13,.13);const n=l[i+1];if(n)for(const y of [.55,1.02])b.bar(m,[p[0],y,p[1]-.08],[n[0],y+.03*(hash(i,y)-.5),n[1]-.08],.045,.13)}b.hue=undefined}
