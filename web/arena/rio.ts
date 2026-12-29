@@ -94,7 +94,7 @@ export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
  // ---- the mountains, and nothing of the horizon that every other place has ----
  // The rock is as light as it is, the wood under it a third as light as the sand of the ring, as in the photographs.
  const far=group(s.root),old=sc.getObjectByName('Surveyed horizon');if(old)old.visible=false
- vista(far,'rio',{name:'Range beyond',low,sun,murk:2.2,k:4.6,mist:.8,damp:160,only:[0]});vista(far,'rio',{name:'Corcovado',low,sun,murk:2.2,k:1.0,mist:1.0,damp:90,tint:[1.22,1.20,1.15],wood:[.40,.52,.50],loose:.66,only:[1]});vista(far,'rio',{name:'Cantagalo',low,sun,murk:2.2,k:1.45,mist:1.0,damp:90,tint:[1.42,1.42,1.36],wood:[.52,.60,.66],loose:.72,only:[2]});redeemer(far,low,night);yield
+ vista(far,'rio',{name:'Range beyond',low,sun,murk:1.1,k:4.6,mist:.8,damp:160,only:[0]});vista(far,'rio',{name:'Corcovado',low,sun,murk:1.1,k:1.0,mist:1.0,damp:90,tint:[.86,.86,.88],wood:[.52,.67,.60],loose:.66,only:[1]});vista(far,'rio',{name:'Cantagalo',low,sun,murk:1.1,k:1.45,mist:1.0,damp:90,tint:[1.42,1.42,1.36],wood:[.52,.60,.66],loose:.72,only:[2]});redeemer(far,low,night);yield
  // ---- the ground: lawn before the house and in the garden at the far end, gravel and paving between, the sand of the other ring ----
  const grass=turfed('guanabara',{wild:.14,mown:0}),S=paint('stone',0x8d8273),A=paint('concrete',0x5d5b57)
  // Where one walks lies crushed stone, grey from the shoes of a hundred years. The lawn has a kerb, limed once a season.

@@ -150,16 +150,19 @@ export function loadPlate(id:number){
 // The lowest third of some skies once more, twice as sharp (tools/assets/places/fine.py). A plate has eleven columns to a
 // degree and a lens of 40 degrees asks for forty, so a bank of cumulus over the trees was a smear. For the dome only: light
 // and reflections come from the plate. A minus is a mirrored one, like in skies.json.
-const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05',10:'kloofendal_38d_partly_cloudy',19:'-kloofendal_38d_partly_cloudy',45:'rosendal_plains_2',46:'clarens_midday',47:'pansy_shell_bank',52:'autumn_field_high_cloud',49:'hay_bales',51:'horn-koppe_spring',63:'ingwe_beach_sunny',66:'fouriesburg_mountain_midday',67:'quarry_02',69:'golden_gate_hills'}
+const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05',10:'kloofendal_38d_partly_cloudy',19:'-kloofendal_38d_partly_cloudy',45:'rosendal_plains_2',46:'clarens_midday',47:'pansy_shell_bank',52:'autumn_field_high_cloud',49:'hay_bales',51:'horn-koppe_spring',63:'ingwe_beach_sunny',66:'fouriesburg_mountain_midday',67:'quarry_02',69:'golden_gate_hills',71:'fransmanshoek_hill'}
 const fineTop=33.75/90,fines=new Map<string,Promise<HTMLImageElement|undefined>>()
 export function loadFine(id:number){
  const name=fineOf[id]?.replace(/^-/,'');if(!name||typeof Image==='undefined')return Promise.resolve(undefined)
  if(!fines.has(name))fines.set(name,new Promise(done=>{const img=new Image();img.onload=()=>void img.decode().then(()=>done(img),()=>done(undefined));img.onerror=()=>done(undefined);img.src='./sky/fine/'+name+'.webp'}))
  return fines.get(name)!
 }
+// High thin cloud is as soft as open air. Taken for air it was wiped away in one place and left standing in the next, and the sky over Rio was
+// painted with a wide brush: here only one step of the packed picture counts as nothing.
+const thin=new Set([71])
 // The full dome of a strong machine. It opens with the plate and takes the sharp picture when that is there.
 export function sharpen(mat:T.ShaderMaterial,p:Plate){
- mat.defines={...mat.defines,MILD:''}
+ mat.defines={...mat.defines,MILD:thin.has(p.id)?'.28':'1.'}
  if(!fineOf[p.id])return
  const blank=new T.DataTexture(new Uint8Array(4),1,1);blank.needsUpdate=true
  mat.defines={...mat.defines,FINE:''};const u=Object.assign(mat.uniforms,{fine:{value:blank as T.Texture},fineOn:{value:0},fineTurn:{value:fineOf[p.id][0]==='-'?-1:1}});let gone=false
@@ -346,7 +349,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     // Clear air goes from pale to deep across them, and that is no cloud: there two points opposite each other have the light of the one
     // between them. Held to be alike all four, the squares of the packed picture stood in every cloudless sky, as wide as a hand.
     vec3 bent=max(abs(A+B-C-D)*.5,abs(m-a));
-    return mix(m,a,max(smoothstep(.014,.026,max(bent.r,max(bent.g,bent.b))),smoothstep(.07,.12,max(o.r,max(o.g,o.b)))));
+    return mix(m,a,max(smoothstep(.014*MILD,.026*MILD,max(bent.r,max(bent.g,bent.b))),smoothstep(.07,.12,max(o.r,max(o.g,o.b)))));
    }
    #else
    vec3 taken(sampler2D s,vec2 at){return texture2D(s,at).rgb;}

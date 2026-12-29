@@ -196,7 +196,7 @@ export function feetOf(c:Course):Foot[]{
     if(far+h+r>outmost)return
     if(!(h?[-h,0,h]:[0]).every(e=>{const [x,v]=at(e);return free(g,x,v,r,role==='low')}))return
     const [x,v]=at(0);if(plants.some(p=>hypot(p.x-x,p.v-v)<.62*min(r+reach[p.role]*p.size,.6)))return
-    plants.push({g,side,role,x,v,yaw:atan2(-g.d[0],g.d[1])+turn+(h?0:PI*2*q(5)),size:s,tone:q(6),out:far,z:deep})
+    plants.push({g,side,role,x,v,yaw:atan2(-g.d[0],g.d[1])+turn+(h||site===22&&(role==='bush'||role==='shrub')?0:PI*2*q(5)),size:s,tone:q(6),out:far,z:deep})
    }
    slots.slice(0,5+more).forEach(put);if(floor.tight&&!pool&&plants.filter(p=>p.out+reach[p.role]*p.size<1.15).length<2)small.forEach((s,i)=>{if(plants.length<4)put(s,30+i)})
    // Along a spread stands one more, between the two planes.
