@@ -21,8 +21,8 @@ export const navy=0x1b2c55,red=0xb3202c
 const navy_='#1b2c55',red_='#b3202c'
 export const cloth=(i:number)=>[navy,0xf0f0ec,navy,red,navy,0xf0f0ec,red][i%7]
 // What the tables wear and what is hired to sit on, and how close they stand: on photographs of Miami brown linen down to the floor and chairs of
-// white plastic, a hand's breadth between one party and the next; in Mexico light wood. `full`: how many of the chairs are taken, from the rail to the back.
-const hired:Record<number,{cloth?:number,petals?:readonly number[],shell?:number,wood?:number,pad?:number,gap?:number,full?:readonly number[]}>={20:{cloth:0x8f7f6c,petals:[0xf4f1e8,0xe8e4d2,0xc9d39a],shell:0xeceeee,gap:3.1,full:[.97,.92,.82]},21:{petals:[0xf3eef0,0xd9a9b8,0xb98bb0,0xf4f1e8],gap:3.3,full:[.95,.88,.76]},22:{cloth:0xdcd5c6,petals:[0xc2255c,0xe0702a,0xe8b53a,0xb0243c],wood:0xb39166,pad:0xe9e3d6},23:{petals:[0xd9542b,0xe58a3a,0xf0d9a8,0xc23a3a]}}
+// white plastic, a hand's breadth between one party and the next; in Mexico slats of red-brown wood. `full`: how many of the chairs are taken, from the rail to the back.
+const hired:Record<number,{cloth?:number,petals?:readonly number[],shell?:number,wood?:number,pad?:number,gap?:number,full?:readonly number[]}>={20:{cloth:0x8f7f6c,petals:[0xf4f1e8,0xe8e4d2,0xc9d39a],shell:0xeceeee,gap:3.1,full:[.97,.92,.82]},21:{petals:[0xf3eef0,0xd9a9b8,0xb98bb0,0xf4f1e8],gap:3.3,full:[.95,.88,.76]},22:{cloth:0xdcd5c6,petals:[0xc2255c,0xe0702a,0xe8b53a,0xb0243c],wood:0x7d4e36,pad:0x4a3c33},23:{petals:[0xd9542b,0xe58a3a,0xf0d9a8,0xc23a3a]}}
 export type Tour=ReturnType<typeof tour>
 export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:ReturnType<typeof garden>){
  const {b,low}=k,A=alloy(),tag='tour'+site,houses=boardsAt(site),tables:At[]=[],seats:At[]=[],inside=room(s,k,g)
@@ -49,7 +49,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
  const dine=(x:number,z:number,y:number,n=6,full=.8)=>{const turn=lot(x,z)*6;tables.push([x,y,z,turn,1]);for(let i=0;i<n;i++){const a=turn+i*2*PI/n+.12*(lot(i,x)-.5),r=1.02+.1*lot(i,z);seats.push([x+r*sin(a),y,z+r*cos(a),a+PI,1]);if(lot(x+i,z,2)<full&&(!low||i%2))k.person(x+r*sin(a),y,z+r*cos(a),true,a+PI,'loge')}if(lot(x,z,7)<.55)inside.bucket(x+.42*sin(turn+.9),y+.745,z+.42*cos(turn+.9))}
  return {names,show,plain,dine,
   // Plants along a railing, tables and chairs are set down at the end, all at once.
-  inside,end(){inside.end();const q=hired[site]??{};setTables(s,k,s.floor,tables,q);stamp(s,'Chairs',q.shell?shell(q.shell):(s.low?plainOf:chairsOf)(q.wood,q.pad),seats,{open:k.under})},
+  inside,end(){inside.end();const q=hired[site]??{};setTables(s,k,s.floor,tables,q);stamp(s,'Chairs',q.shell?shell(q.shell):(s.low?plainOf:chairsOf)(q.wood,q.pad),seats,{open:k.under,cell:70})},
   // Benches of planks with printed cloth behind the last row; `net` puts a light net on frames over them. Looks to +x with side -1.
   stand(o:{side:1|-1,at:number,z:number,long:number,rows?:number,first?:number,up?:number,net?:boolean,rail?:boolean,bare?:boolean,yaw?:number,full?:number,seat?:(u:number,row:number)=>number,free?:readonly (readonly [number,number,number])[]}){
    const rows=o.rows??8,first=o.first??.42,up=o.up??.3,back=.78,yaw=o.yaw??-o.side*PI/2,x=o.yaw===undefined?o.side*o.at:o.at;bleacher(k,{x,z:o.z,yaw,long:o.long,rows,first,up,back,blocks:2,aisle:1.2,full:o.full??.93,rail:0xa7adb0,free:o.free??[],frontRail:o.rail??first>.8,...(o.seat?{seat:o.seat}:{})})
@@ -87,8 +87,8 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
      const u=-L/2+(i+.5)*w;if(u<u0+1||u>u1-1)continue;const m=lot(i,91)<.3?6:5;for(let j=0;j<m;j++)heads.push([...F.at(u+(j-(m-1)/2)*.37+.05*(lot(i,j,92)-.5),e-.28,.345),yaw+.35*(lot(i,93)-.5)+.12*(lot(i,j,94)-.5)])
      if(i%2===0)shades.push([...F.at(u+.8*(lot(i,95)-.5),y+E+.22,-3.1-.4*lot(i,96)),6*lot(i,97)]);else if(o.wide>12)shades.push([...F.at(u,y+E+.62,-7.6),6*lot(i,97)])
     }
-    stamp(s,'Moving lamps',q=>{const D=paint('steel',0x141518);q.slab(D,0,-.08,0,.29,.13,.25,'');if(low){q.slab(D,0,-.30,.04,.24,.28,.28,'');return}for(const u of [-.165,.165])q.slab(D,u,-.24,0,.035,.24,.10,'');q.pipe(D,[[0,-.19,-.13],[0,-.36,.17]],.115,9,.135,true);q.pipe(paint('glass',0x74828b),[[0,-.36,.17],[0,-.367,.183]],.115,9,.11,true)},heads,{cast:false})
-    stamp(s,'Shades of fringe',q=>{const c=paint('canvas',0xece4d2),n=low?7:20;q.pipe(paint('steel',0x3a3b3c),[[0,0,0],[0,1.25,0]],.008,3);for(const [r,v0,v1] of [[.62,0,-.36],[.45,-.26,-.62],[.27,-.52,-.88]] as const)for(let i=0;i<n;i++){const a=2*PI*i/n,h=2*PI*(i+1)/n,p=(a:number,v:number,k=1):P3=>[r*k*sin(a),v,r*k*cos(a)];q.leaf(c,p(a,v0),p(h,v0),p(h,v1+(i%2?.05:0),1.03),p(a,v1+(i%2?0:.05),1.03),[sin(a),0,cos(a)])}},shades,{cast:false,open:k.under})
+    stamp(s,'Moving lamps',q=>{const D=paint('steel',0x141518);q.slab(D,0,-.08,0,.29,.13,.25,'');if(low){q.slab(D,0,-.30,.04,.24,.28,.28,'');return}for(const u of [-.165,.165])q.slab(D,u,-.24,0,.035,.24,.10,'');q.pipe(D,[[0,-.19,-.13],[0,-.36,.17]],.115,9,.135,true);q.pipe(paint('glass',0x74828b),[[0,-.36,.17],[0,-.367,.183]],.115,9,.11,true)},heads,{cast:false,cell:900})
+    stamp(s,'Shades of fringe',q=>{const c=paint('canvas',0xece4d2),n=low?7:20;q.pipe(paint('steel',0x3a3b3c),[[0,0,0],[0,1.25,0]],.008,3);for(const [r,v0,v1] of [[.62,0,-.36],[.45,-.26,-.62],[.27,-.52,-.88]] as const)for(let i=0;i<n;i++){const a=2*PI*i/n,h=2*PI*(i+1)/n,p=(a:number,v:number,k=1):P3=>[r*k*sin(a),v,r*k*cos(a)];q.leaf(c,p(a,v0),p(h,v0),p(h,v1+(i%2?.05:0),1.03),p(a,v1+(i%2?0:.05),1.03),[sin(a),0,cos(a)])}},shades,{cast:false,open:k.under,cell:900})
    }
    for(let i=0;i<round((u1-u0)/13);i++)k.person(...F.at(u0+6+i*13+4*lot(i,81),y,-3.9-1.4*lot(i,82)),false,yaw+6*lot(i,83),'waiter')
    const {gap=3.9,full:busy=[.86,.66,.5]}=hired[site]??{};for(let i=0;;i++){const u=u0+6.6+i*(low?2:1)*gap+.5*lot(i,2);if(u>u1-3.4)break;const z=F.at(u,0)[2];dine(X(2.1+.3*lot(i,3)),z,y,6,busy[0]);if(!low||i%2)dine(X(5.3+.4*lot(i,4)),z+gap*.45,y,6,busy[1]);if(o.wide>14&&(!low||i%3===0))dine(X(8.9+.4*lot(i,6)),z+.4,y,6,busy[2])}

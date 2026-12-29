@@ -24,7 +24,7 @@ const folk:Partial<Record<ScanName,One>>={
  g01:{of:'k',from:0,to:3,own:0},k01:{of:'k',from:0,to:3,own:.25},k02:{of:'k',from:0,to:1.2,own:.3,face:'b'}
 }
 // Who can put on the shirt of the crew: a T-shirt, a polo or a plain shirt of their own under the dye, and shoes to walk on sand. Nobody carries a pole in a skirt or on heels.
-const toil:readonly ScanName[]=['m06','m08','m09','m11','m14','m16','f01','f17'],toilCool:readonly ScanName[]=['m02','m08','m10','m14','m20','f14','f17']
+const toil:readonly ScanName[]=['m06','m08','m09','m11','m14','m16','m02','b06','f01','f17','f08'],toilCool:readonly ScanName[]=['m02','m08','m10','m14','m20','m06','b06','f14','f17','f01']
 // Trousers and skirts. Half of all are blue jeans, and those the pictures have already.
 const below=[0x1f2738,0x1c1e23,0x1f2738,0x2b2d33,0x8f8061,0x8b7f68,0x3c4a5e,0x2a3a55,0x565742,0xb3ab98,0x4a3b30],bright=[0xd2cdc0,0xc4b797,0x9fb0c0]
 // Shorts are denim, khaki, black or white. Those who were photographed in a skirt or in shorts have bare legs already.
@@ -49,7 +49,7 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
  const pools=new Map<string,{n:ScanName,w:number}[]>(),pool=(of:One['of'],face:string)=>{const k=of+face;let p=pools.get(k);if(!p){const all=names.filter(n=>folk[n]!.of===of),own=all.filter(n=>(folk[n]!.face??'')===face);p=(own.length?own:all).map(n=>({n,w:fits(n)})).filter(o=>o.w>0);if(p.length<(face?2:4))p=(own.length>1||!face?own:all).map(n=>({n,w:.2+fits(n)}));if(!p.length)p=all.map(n=>({n,w:1}));pools.set(k,p)}return p}
  // Whoever stands among people who sit is seen from the whole ring: two in the same jersey were found ten metres apart.
  // Where many stand close together, at a rail, that can't be had and nobody looks for it.
- const stood:{x:number,z:number,n:ScanName}[]=[],feet=[...list,...walkers].filter(g=>g.stand),alone=(g:Guest)=>{let n=0;for(const o of feet)if(hypot(o.x-g.x,o.z-g.z)<5&&++n>5)return false;return true}
+ const stood:{x:number,z:number,n:ScanName}[]=[],/* The same for the crew: they stand on open sand in one shirt, so a face that comes twice is found across the whole ring. */hired:{x:number,z:number,n:ScanName}[]=[],feet=[...list,...walkers].filter(g=>g.stand),alone=(g:Guest)=>{let n=0;for(const o of feet)if(hypot(o.x-g.x,o.z-g.z)<5&&++n>5)return false;return true}
  // Whoever walks up the steps or along a row is somewhere else in a minute, so each of them is counted over the whole ground.
  const came=new Map<ScanName,number>(),goes=new Set(walkers)
  const cell=2.2,given=new Map<string,{x:number,y:number,z:number,n:ScanName,top:number}[]>(),key=(x:number,z:number)=>floor(x/cell)+','+floor(z/cell)
@@ -64,11 +64,11 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
  const cast=(g:Guest,x:number,z:number,of:One['of'],face:string,seed:number,fine=0,busy=false):{scan:ScanName,dressed:NonNullable<Guest['dressed']>,mane?:number}=>{
   const own=part(sin(seed*37.7+x*3.1+z*1.7)*24634.6345),r=(k:number)=>part(own*(17.3+k*9.7)+k*.37),near=new Map<ScanName,number>();let same=0
   for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)for(const o of given.get((floor(x/cell)+i)+','+(floor(z/cell)+j))??[]){const d=hypot(o.x-x,o.z-z,1.6*(o.y-g.y));near.set(o.n,min(near.get(o.n)??99,d))}
-  let best:ScanName|undefined,far=-99;const moves=goes.has(g),up=!!g.stand&&!busy&&!moves&&alone(g),able=busy?(cool>1.3?toilCool:toil).filter(n=>names.includes(n)&&folk[n]!.of===of).map(n=>({n,w:1})):[];(able.length?able:pool(of,face)).forEach(({n,w},i)=>{const k=w*(folk[n]!.smart?1+2*fine:1-.6*fine),v=min(near.get(n)??8,8)*(.35+.65*k)+3.4*k*part(own*7.31+i*.618)-(up?.4*max(0,24-stood.reduce((d,o)=>o.n===n?min(d,hypot(o.x-x,o.z-z)):d,99)):0)-(moves?4.5*(came.get(n)??0):0);if(v>far){far=v;best=n;same=near.get(n)??99}})
+  let best:ScanName|undefined,far=-99;const moves=goes.has(g),up=!!g.stand&&!busy&&!moves&&alone(g),able=busy?(cool>1.3?toilCool:toil).filter(n=>names.includes(n)&&folk[n]!.of===of).map(n=>({n,w:1})):[];(able.length?able:pool(of,face)).forEach(({n,w},i)=>{const k=w*(folk[n]!.smart?1+2*fine:1-.6*fine),v=min(near.get(n)??8,8)*(.35+.65*k)+3.4*k*part(own*7.31+i*.618)-(up?.4*max(0,24-stood.reduce((d,o)=>o.n===n?min(d,hypot(o.x-x,o.z-z)):d,99)):0)-(moves?4.5*(came.get(n)??0):0)-(busy?.3*max(0,60-hired.reduce((d,o)=>o.n===n?min(d,hypot(o.x-x,o.z-z)):d,99)):0);if(v>far){far=v;best=n;same=near.get(n)??99}})
   // The rose blouse of f05 is as pale as skin, so no dye finds it: she keeps it.
   // Those who were photographed in black have left it at home on a hot day.
   const o=folk[best!]!,mine=wornBy(best!)!,keeps=same>6.5&&r(1)<o.own*(cool<.7&&!roof?dim(mine.top)?.1:.45:1),cloth=keeps?mine.top:g.cloth===0xcfccc3||g.weave?colourFor(dress,cool,r(2),r(3)):g.cloth,short=!busy&&!fine&&!o.smart&&!legged.has(best!)&&bared(seed,hot,1)>0,jeans=!short&&r(4)<(o.legs===0?1:same>6.5?.55:.3)
-  const at=key(x,z),l=given.get(at)??[];l.push({x,y:g.y,z,n:best!,top:cloth});given.set(at,l);if(up)stood.push({x,z,n:best!});if(moves)came.set(best!,(came.get(best!)??0)+1)
+  const at=key(x,z),l=given.get(at)??[];l.push({x,y:g.y,z,n:best!,top:cloth});given.set(at,l);if(up)stood.push({x,z,n:best!});if(busy)hired.push({x,z,n:best!});if(moves)came.set(best!,(came.get(best!)??0)+1)
   return {scan:best!,dressed:{...(keeps||best==='f05'?{}:{top:cloth}),...(short?{bare:(of==='w'?2:1) as 1|2,legs:shorts[floor(r(6)*shorts.length)]}:jeans?{}:{legs:cool<.8&&r(5)<.24?bright[floor(r(6)*3)]:below[floor(r(6)*below.length)]}),cloth},mane:maneOf(best!,mine.hair,of,face,same,r(7),r(8),r(9))}
  }
  // Those on the stairs have no card. Who comes with a child by the hand is as often a father as a mother.

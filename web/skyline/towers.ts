@@ -135,7 +135,14 @@ export function tall(s:Site,o:Look){
  for(let i=0;i<4;i++){const j=(i+1)%4,P=(v:[number,number],h:number)=>s.at(v[0],h,v[1]);k.wall([P(A[i],y),P(A[j],y),P(B[i],H)],g,part.face,0xffffff,0,0,W);
   // Upside down: its foot is a point, so its bays are counted along the top.
   k.wall([P(B[i],H),P(B[j],H),P(A[j],y)],f,part.face,0xffffff,0,0,W*.707,true)}
- s.solid(eight(a*.8,a*.8,a*.4),0,H,f);s.tube(B,B,H,H+9,f,part.pane,0xa9bcc2,.5);s.round(0,0,[[a*.44,H+3],[a*.44,H+12],[a*.40,H+13]],low?10:18,f,o.steel??0xc6cdd0);s.lump(-a*.3,a*.3,-a*.3,a*.3,H+13,H+13.5,f,0xeaf0ff,.7)
+ s.solid(eight(a*.8,a*.8,a*.4),0,H,f);s.tube(B,B,H,o.steel?H+3:H+9,f,part.pane,o.steel?0x7d95a8:0xa9bcc2,.5)
+ if(o.steel){
+  // The ring of aerials: three hoops of dark steel on posts, nearly as wide as the roof, stays from it to the mast, and collars up the mast
+  // where one section is bolted on the next.
+  const R=a*.74,n=low?12:26,c=o.steel;for(const [r,y0,y1] of [[R*.96,H+3.4,H+4.8],[R,H+7.2,H+8.8],[R*1.03,H+11.4,H+13.4]])s.round(0,0,[[r,y0],[r,y1]],n,f,c)
+  s.round(0,0,[[a*.34,H],[a*.34,H+9],[a*.22,H+15],[2.6,H+17]],low?8:14,f,stained(c,.8));for(let i=0;i<n;i++){const t=2*Math.PI*i/n,u=Math.cos(t),w=Math.sin(t);s.strut([u*R*.96,H+2,w*R*.96],[u*R*1.03,H+(i%3?13:16.5+3*luck(i,41)),w*R*1.03],i%3?.34:.5,f,c);if(i%4===0)s.strut([u*R,H+12,w*R],[0,H+44,0],.22,f,c)}
+  for(const [y,r] of [[H+27,3.6],[H+44,3.3],[H+62,2.7],[H+80,2.1],[H+97,1.5]])s.round(0,0,[[r*.7,y-.8],[r,y],[r,y+1.5],[r*.7,y+2.3]],low?6:8,f,stained(c,1.15))
+ }else{s.round(0,0,[[a*.44,H+3],[a*.44,H+12],[a*.40,H+13]],low?10:18,f,0xc6cdd0);s.lump(-a*.3,a*.3,-a*.3,a*.3,H+13,H+13.5,f,0xeaf0ff,.7)}
  mast(s,0,0,H+12,o.D,3,f,o.steel??0xcfd6d8);for(const e of [-1,1])s.lamp(e*a*.8,H+10,a*.2,0xff2a14,3.2,1)
 }
 // ---------------------------------------------------------------- what stands behind

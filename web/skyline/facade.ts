@@ -150,7 +150,7 @@ const fragment=`
    if(v<0.&&k4.z>0.){S=k4.z;v=vAt.y;sill=.7;tall=S*.74;head=sill+tall;float m=max(1.,floor(L/5.2+.5));cols=m;w=L/m;lo=w*.1;hi=w*.9;wide=hi-lo;topmost=S;}
    float bar=form>.1&&form<.4?.17:0.;
    bool shop=v>=0.&&S==k4.z&&k4.z>0.&&vAt.y<k4.z;
-   float mean=mix(clamp(max(pu/w,pv/S)*1.1-1.1,0.,1.),clamp(pu/w*1.4-.7,0.,1.),afar),level=afar*clamp(pv/S*7.-.45,0.,1.),Pu=min(pu,w),Pv=min(pv,S),ua=clamp(u,0.,L)-.5*Pu,va=v-.5*Pv;
+   float mean=mix(clamp(max(pu/w,pv/S)*1.1-1.1,0.,1.),clamp(pu/w*1.4-.7,0.,1.),afar),level=afar*clamp(pv/S*7.-.45,0.,1.),grid=afar*clamp(pv/S*4.-1.5,0.,1.),/* Two or three points to a window beat with the grid of the screen: over the water each point asks a wider neighbourhood. */Pu=min(pu*(1.+.7*afar),w),Pv=min(pv*(1.+.7*afar),S),ua=clamp(u,0.,L)-.5*Pu,va=v-.5*Pv;
    vec3 to=vec3(dot(sun,right),sun.y,max(.05,ndl));float rv=k4.y,sx=clamp(rv*to.x/to.z,-wide,wide),sy=clamp(rv*to.y/to.z,0.,tall);
    float age_=k0.w,x0=floor(ua/w),y0=floor(va/S),glass=0.,strip=0.,band=0.,sunny=0.,ledge=0.,blind=0.,upper=0.,cool_=0.;vec3 inner=vec3(0.),tone=vec3(0.);
    for(int j=0;j<2;j++){
@@ -189,9 +189,10 @@ const fragment=`
    }
    float mg=(wide-2.*bar)*tall/(w*S);
    if(mean>0.){vec3 q=vec3(0.);float z;for(int i=0;i<4;i++)q+=home_(vec2(floor(u/w)+float(i-2)*2.,floor(v/S)+float(i)),cols,k5,seed,z);glass=mix(glass,mg,mean);strip=mix(strip,wide/w,mean);band=mix(band,tall/S,mean);sunny=mix(sunny,mg*.7,mean);inner=mix(inner,q*.25*mg,mean);}
-   // Two miles off a window is smaller than a point, and one with a blind beside one without it was a grain of salt. The storeys run
-   // together, the bays stay: from the lawn such a tower is a bundle of fine upright lines.
-   if(level>0.){glass=mix(glass,form<1.5?mix(strip*tall/S,mg,.25):strip*tall/S,level);band=mix(band,tall/S,level);sunny=mix(sunny,glass*.7,level);blind=mix(blind,glass*k7.x*.45,level);tone=mix(tone,vec3(glass*.87),level);cool_*=1.-level;inner*=mix(1.-level,1.,night);ledge*=1.-.6*level;
+   // Two miles off a window is smaller than a point, and one with a blind beside one without it was a grain of salt. So every window of a
+   // front is alike there. The floors stay as long as a storey is four points high: through a longer lens a tower shows its grid, as on the
+   // photographs, and with the eye it is a bundle of upright lines with a trace of the floors in it.
+   if(level>0.){glass=mix(glass,form<1.5?mix(strip*tall/S,mg,.25):strip*tall/S,grid);band=mix(band,tall/S,grid);sunny=mix(sunny,glass*.7,level);blind=mix(blind,glass*k7.x*.45,level);tone=mix(tone,vec3(glass*.87),level);cool_*=1.-level;inner*=mix(1.-level,1.,night);ledge*=1.-.6*level;
     // What is left of the windows is who has the blinds down: four bays by three storeys of one tenant are darker than the next.
     float firm_=h2(vec2(floor(u/(w*4.)),floor(v/(S*3.)))+seed*13.),line_=h2(vec2(floor(v/S),seed*47.));glass=min(.92,glass*mix(1.,(form<2.5?.60+.80*firm_:.84+.32*firm_)*(.86+.28*line_),level*(1.-night)));}
    // The wall. Rain has run down it from every ledge.

@@ -34,7 +34,7 @@ const ours:Row[]=[row(3,0xa3c0ce,0,153,1809,901,round_),row(0,0xdedcd6,0,156,182
  row(2,0xc4cbcd,0,268,2499,902,slim(-11,10,13)),row(4,0xe6e5e0,0,278,2499,902,slim(-10,11.6,4.2))]
 // Read off the photograph from the gate: the broad house at the water with piers as white as chalk between black strips six metres apart,
 // and the white one that stands before it with its side in the sun.
-const told=new Map<number,Partial<Skin>>([[431,{bay:6.3,wide:3.6,tall:3.3,sill:.2,blinds:.05,wall:0xd9d6ce,trim:0x26282b,glass:0x15181c,shine:.05}],[442,{wall:0xcfcfca,trim:0xa5a5a0,glass:0x545b62,wide:4.4,tall:1.5,aged:.1}],[439,{wall:0xcfcfca,trim:0xa5a5a0}],[450,{wall:0xaaa59c,bay:4.6,wide:2.2,tall:2.3,glass:0x23272b,aged:.2,blinds:.12}]])
+const told=new Map<number,Partial<Skin>>([[431,{bay:6.3,wide:3.6,tall:3.3,sill:.2,blinds:.05,wall:0xd9d6ce,trim:0x26282b,glass:0x15181c,shine:.05}],[442,{wall:0xcfcfca,trim:0xa5a5a0,glass:0x545b62,wide:4.4,tall:1.5,aged:.1}],[439,{wall:0xcfcfca,trim:0xa5a5a0}],[450,{wall:0xb3ada2,bay:2.95,wide:1.95,tall:2.35,sill:.8,reveal:.9,glass:0x23272b,aged:.15,blinds:.12}]])
 const mine=(r:Row)=>[[-866,-1565],[-1339,-2070]].some(([x,z])=>hypot(r[7]/2-x,r[8]/2-z)<32&&r[4]>200)
 export const plan:Plan=low=>{
  const k=new Kit(low);k.plain=true;k.clear=.30;k.tone=.86;k.shade=1.2;k.hue=[.96,1.02,1.24];k.afar=1;k.smog=.12;const rows=[...(plan_ as Row[]).filter(r=>!mine(r)),...ours],stone=k.skin({form:4,wall:0x7f7a70,storey:3,bay:6,wide:3,tall:2,aged:1})
