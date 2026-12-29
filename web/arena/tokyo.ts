@@ -28,6 +28,8 @@ const streets:readonly Road[]=[
  {way:[[91,-104],[87,-105],[-42,-149],[-59,-155],[-71,-159],[-137,-183]],lanes:[{off:-1.5,n:3,speed:8},{off:1.5,back:true,n:3,speed:8}]},
  {way:[[-25,-298],[5,-280],[60,-240],[80,-225],[108,-204],[147,-176],[171,-158],[206,-134],[250,-110],[283,-93]],lanes:[{off:-1.8,n:6,speed:13},{off:-5,n:5,speed:12},{off:1.8,back:true,n:6,speed:13},{off:5,back:true,n:5,speed:12}],stops:[{at:170,red:34,every:80,from:20}]},
  {way:[[274,103],[192,77],[154,59],[105,31]],lanes:[{off:0,n:3,speed:8}]}]
+// Without its landscape (in a test of the stands alone) the ground is flat.
+const level_=(x:number,z:number)=>{const p=placeOf('tokyo');return p?height(p,x,z):0}
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const cloth=new Cloth(),seats:Place[]=[],{root,sc,low,night}=s
  for(const [plan,x,yaw,seed,at] of [[sides.east,41.5,-PI/2,1,{x0:-3.2,x1:19.1,z:-34.5,y0:20.5,y1:27.5,left:-41,right:23,poles:14}],[sides.west,-41.5,PI/2,2,{x0:-12,x1:11,z:-39.5,y0:22,y1:29.6,left:-46,right:14,poles:12}]] as const){
@@ -42,9 +44,9 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  foldedSeats(root,seats,low);cloth.print.into(root,'Cloth of the stands')
  const mid=(plan:'east'|'west')=>plan==='east'?{x:41.5+34.5-.42,y:24,z:7.95,yaw:-PI/2,w:22.1,h:6.8}:{x:-41.5-39.5+.42,y:25.8,z:.5,yaw:PI/2,w:22.8,h:7.4}
  strolls(sc,[{way:[[-41,76],[41,76]],y:5.2,n:6,wide:.8},{way:[[-49,70],[-49,-34]],y:.04,n:5},{way:[[49.4,56],[49.4,-34]],y:.04,n:4}],{low,seed:25})
- const go=traffic(sc,streets,{low,ground:(x,z)=>height(placeOf('tokyo')!,x,z)+.08,lit:night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:25})
+ const go=traffic(sc,streets,{low,ground:(x,z)=>level_(x,z)+.08,lit:night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:25})
  // White lamps on grey posts along the streets, a taller row on the ring road.
- const ground=(x:number,z:number)=>height(placeOf('tokyo')!,x,z)+.08,street=posts(sc,[{way:streets[0].way,every:31,off:4.4},{way:streets[0].way,every:31,off:-4.4,from:2},{way:streets[1].way,every:29,off:4},{way:streets[2].way,every:36,off:8.6,high:10,arm:2.2},{way:streets[2].way,every:36,off:-8.6,high:10,arm:2.2,from:3},{way:streets[3].way,every:28,off:3.4,high:5.5,arm:.8}],{low,ground}),glow=night||s.evening?lamps(sc,street.map(l=>({...l,tint:[1,.93,.82] as const})),night?1:.4):undefined
+ const ground=(x:number,z:number)=>level_(x,z)+.08,street=posts(sc,[{way:streets[0].way,every:31,off:4.4},{way:streets[0].way,every:31,off:-4.4,from:2},{way:streets[1].way,every:29,off:4},{way:streets[2].way,every:36,off:8.6,high:10,arm:2.2},{way:streets[2].way,every:36,off:-8.6,high:10,arm:2.2,from:3},{way:streets[3].way,every:28,off:3.4,high:5.5,arm:.8}],{low,ground}),glow=night||s.evening?lamps(sc,street.map(l=>({...l,tint:[1,.93,.82] as const})),night?1:.4):undefined
  return {screens:[mid('east'),mid('west')],things:atWork(s),step:q=>{go(q[0]/120);glow?.(q[0]/120)}}
 }
 // Setagaya round the park: flats of six to twelve floors with a balcony along every one, tiled in beige, grey and brown, under
