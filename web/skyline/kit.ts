@@ -70,13 +70,14 @@ export class Kit{
    s.sill??.9,s.reveal??.25,s.foot??0,s.seed??this.rows.length*.6180339%1,s.use??0,s.lit??.2,s.warm??3.8,s.power??1,...f,s.blinds??.3,s.plant??0,s.away??0,s.over??0])
   return this.rows.length-1
  }
- private put(q:P3[],n:P3,at:number[][],skin:number,kind:number,tint:number,glow:number){
-  const j=this.p.length/3,c=new T.Color(tint)
-  q.forEach((v,k)=>{this.p.push(...v);this.n.push(n[0]*127,n[1]*127,n[2]*127,0);this.at.push(...at[k]);this.tint.push(Math.sqrt(c.r)*255,Math.sqrt(c.g)*255,Math.sqrt(c.b)*255,min(255,glow*51));this.kind.push(skin,kind+16*this.own)})
+ private put(q:P3[],n:P3,at:number[][],skin:number,kind:number,tint:number|readonly number[],glow:number){
+  const j=this.p.length/3,c=new T.Color(typeof tint==='number'?tint:0)
+  q.forEach((v,k)=>{if(typeof tint!=='number')c.set(tint[k]);this.p.push(...v);this.n.push(n[0]*127,n[1]*127,n[2]*127,0);this.at.push(...at[k]);this.tint.push(Math.sqrt(c.r)*255,Math.sqrt(c.g)*255,Math.sqrt(c.b)*255,min(255,glow*51));this.kind.push(skin,kind+16*this.own)})
   for(let k=2;k<q.length;k++)this.i.push(j,j+k-1,j+k)
  }
  // Corners run round as seen from outside, first along the foot, where u is measured. over: along the top.
- wall(q:P3[],skin:number,kind:number=part.face,tint=0xffffff,glow=0,u0=0,L?:number,over=false){
+ // One tint, or one for each corner: the underside of a balcony is dark at the wall and lighter at its edge.
+ wall(q:P3[],skin:number,kind:number=part.face,tint:number|readonly number[]=0xffffff,glow=0,u0=0,L?:number,over=false){
   const [a,b]=q,d=q[q.length-1],e=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],g=[d[0]-a[0],d[1]-a[1],d[2]-a[2]]
   const n:P3=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]],l=hypot(...n)*(over?-1:1);if(Math.abs(l)<1e-6)return
   n[0]/=l;n[1]/=l;n[2]/=l

@@ -223,12 +223,12 @@ function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:num
  g.setAttribute('position',one(position,4,3,true));g.setAttribute('normal',one(slope,4,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2,true));g.setAttribute('limb',new T.BufferAttribute(limb,4));g.setAttribute('pull',new T.BufferAttribute(pull,4,true));g.setAttribute('tone',new T.BufferAttribute(tone,4,true));g.setIndex(new T.BufferAttribute(new Uint32Array(index),1))
  g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.85,side:T.DoubleSide}),means=team.map(s=>s.light.map(l=>{const y=(l+16)/116;return max(.012,l>8?y**3:l/903.3)}))
- const layers=scans.reduce((n,s)=>n+ +(s.book===book),0),mean=Array.from({length:layers},()=>new T.Vector4(.2,.2,.2,-1)),brims=Array.from({length:layers},()=>new T.Vector4());team.forEach((s,i)=>{let sole=0;for(let k=1;k<s.position.length;k+=4)sole=min(sole,s.position[k]);mean[s.layer].set(means[i][0],means[i][1],means[i][2],sole/unit);brims[s.layer].set(s.joints[15],s.joints[16],s.nod,(s.crown[1]+.0835*s.crown[3])*(throat.has(s.name)?-1:1))})
+ const layers=scans.reduce((n,s)=>n+ +(s.book===book),0),mean=Array.from({length:layers},()=>new T.Vector4(.2,.2,.2,-1)),brims=Array.from({length:layers},()=>new T.Vector4()),looks=Array.from({length:layers},()=>new T.Vector4());team.forEach((s,i)=>{let sole=0;for(let k=1;k<s.position.length;k+=4)sole=min(sole,s.position[k]);mean[s.layer].set(means[i][0],means[i][1],means[i][2],sole/unit);brims[s.layer].set(s.joints[15],s.joints[16],s.nod,(s.crown[1]+.0835*s.crown[3])*(throat.has(s.name)?-1:1));looks[s.layer].set(...s.eyes)})
  m.onBeforeCompile=s=>{
-  vertex(s,stage);Object.assign(s.uniforms,live,{tiles:{value:tiles},worn:{value:worn},mean:{value:mean},brim:{value:brims}})
+  vertex(s,stage);Object.assign(s.uniforms,live,{tiles:{value:tiles},worn:{value:worn},mean:{value:mean},brim:{value:brims},look:{value:looks}})
   s.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
- uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,worn;uniform float grain;uniform vec4 mean[${layers}];uniform vec4 brim[${layers}];
+ uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,worn;uniform float grain;uniform vec4 mean[${layers}];uniform vec4 brim[${layers}];uniform vec4 look[${layers}];
  varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_,lines_,hair_,cap_,within_;
  float hash_(float n){return fract(sin(n*12.9898)*43758.5453);}float lane_(float x){float i=floor(x),f=x-i;return mix(hash_(i),hash_(i+1.),f*f*(3.-2.*f));}
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
@@ -252,7 +252,7 @@ ${crowdLight}
    // Everybody in the library wore the same pale jeans, and under lamps that blue turned to turquoise. They are dark indigo, stone washed, black,
    // bleached or grey, by the one who has them on. The seams and the worn knees stay (posed.ts does the same).
    if(low_<.5&&cloth.g>.01){float o_=fract(SLOT(58).w*31.7+.37),j_;/* Asked of the cloth round about and not of the single point, or the worn knees keep their pale blue in patches with hard edges. */{vec3 d_=textureLod(tiles,vec3(on_,layer_),4.).rgb;j_=cloth.g*max(smoothstep(1.35,1.9,c_.b/max(c_.r,.004)),smoothstep(1.20,1.50,d_.b/max(d_.r,.004)));}
-    vec3 t_=o_<.36?vec3(.034,.047,.088):o_<.62?vec3(.078,.112,.190):o_<.78?vec3(.030,.031,.036):o_<.90?vec3(.150,.195,.270):vec3(.120,.116,.106);c_=mix(c_,t_*clamp(pow(crease,.75),.3,1.8),j_);
+    vec3 t_=o_<.36?vec3(.034,.047,.088):o_<.62?vec3(.078,.112,.190):o_<.78?vec3(.030,.031,.036):o_<.90?vec3(.150,.195,.270):vec3(.120,.116,.106);c_=mix(c_,t_*clamp(pow(crease,o_>.62&&o_<.78||o_>=.90?.42:.62),.35,1.6),j_);
     // What is left of a washed blue lies between red and blue, or shorts of old denim are turquoise in the sun.
     c_.g=mix(c_.g,min(c_.g,mix(c_.r,max(c_.b,.94*c_.g),.36)),cloth.g*smoothstep(1.04,1.18,max(c_.g,c_.b)/max(c_.r,.004))*smoothstep(1.30,1.12,c_.g/max(c_.b,.004)));}
    // A shirt of one colour still hangs in folds: across from the arms and slack over the belt. From three metres one sees them, and closer the knit.
@@ -267,6 +267,8 @@ ${crowdLight}
    // Hair mirrors the sky. In photographs of a stand in the sun a brown head has 1.1 to 1.2 parts of red to one of green; the film pulls that apart,
    // and every third head was ginger. One in thirty is.
    c_=mix(c_,dot(c_,vec3(.2126,.7152,.0722))*vec3(1.02,1.,.95),cloth.b*(fract(SLOT(58).w*91.7)<.035?.08:.55));
+   // Straw blond as the studio has it is the lightest thing in a ring under the sun, lighter than the sand. White hair stays white.
+   {float y_=dot(c_,vec3(.2126,.7152,.0722)),yellow_=smoothstep(.12,.36,1.-c_.b/max(c_.r,1e-3));c_*=mix(1.,min(1.,(.12+.28*max(0.,y_-.12))/max(y_,1e-3)),cloth.b*yellow_);}
    // Single strands, from the whorl down. The library has a smooth bowl under the sheets, and that was a helmet.
    if(cloth.b>.02&&around.w<16.){vec4 o=brim[me];float a_=atan(rest_.z,o.x-.012-rest_.x),y_=rest_.y-o.y,w_=fwidth(rest_.z)+fwidth(rest_.x)+fwidth(rest_.y),s1=a_*21.+2.2*lane_(y_*17.+a_*3.),s2=a_*67.+2.*lane_(y_*31.+a_*5.);
     lines_=.62*(lane_(s1)-.5)*smoothstep(.014,.004,w_)+.55*(lane_(s2)-.5)*smoothstep(.0045,.0012,w_)
@@ -286,7 +288,10 @@ ${crowdLight}
     q_.r=k_.g*mix(rg_,1.60+.55*(rg_-1.60),step(1.60,rg_));q_.b=k_.g/mix(gb_,1.24+mix(.6,.22,fair_)*(gb_-1.24),step(1.24,gb_));q_*=y_/max(dot(q_,L),1e-3);c_=mix(c_,q_*t_,skin_);}
    // Arms of the library are pink as if they had been scalded: three and a half times as much red as green, where skin in the sun has twice as much, and dark skin a little more.
    if(skin_>.1){float y_=max(dot(c_,vec3(.2126,.7152,.0722)),1e-3),most_=mix(2.75,2.05,smoothstep(.05,.22,y_)),red_=c_.r/max(c_.g,1e-3);if(red_>most_){float g_=c_.r/(most_+.22*(red_-most_));vec3 k_=vec3(c_.r,g_,min(c_.b*g_/max(c_.g,1e-3),g_/1.32));k_*=y_/max(dot(k_,vec3(.2126,.7152,.0722)),1e-3);c_=mix(c_,k_,skin_);}}
-  hair_=cloth.b;gloss_=max((1.-covered)*.35,cloth.b*clamp(.42+.9*lines_,.05,.85));
+   // Lashes and the shade of the brow: from three metres on an eye is a dark mark in a face. The pictures of the library have it as light as the cheek.
+   if(cloth.b<.5&&around.w<16.){vec4 o=brim[me],e=look[me];vec2 h=rest_.xy-o.xy;float c=cos(o.z),d=sin(o.z);vec2 at_eye=vec2(abs(rest_.z-e.z)-e.w,o.y+h.x*d+h.y*c-e.y),lid=(at_eye-vec2(0.,.004))/vec2(.0165,.0052),ball=at_eye/vec2(.0175,.0085);
+    c_*=mix(vec3(1.),vec3(.40,.36,.35),step(e.x-.05,o.x+h.x*c-h.y*d)*max(.62*exp(-dot(lid,lid)),.42*exp(-dot(ball,ball)))*smoothstep(1.7,3.2,around.w));}
+  hair_=cloth.b;gloss_=max((1.-covered)*.35,cloth.b*clamp(.42+.9*lines_,.05,.85)*mix(.15,1.,smoothstep(2.,7.,around.w)));
    // Nobody has white shoes who has stood in a ring for a day: the sand sits in them, most of it along the sole.
    c_*=mix(vec3(1.),vec3(.66,.59,.50),(1.-covered)*(1.-smoothstep(.02,.125,rest_.y-mean[me].w)));
    // Pale trainers of one plain white looked like socks. The upper is grey cloth, and its rubber sole stays paler and is worn at the toe.
@@ -299,7 +304,7 @@ ${crowdLight}
    if(tone_.g<.998&&around.w<20.){float t_=tone_.g*255./254.,near_=1.-smoothstep(5.,20.,around.w),up_=1.-smoothstep(.63,.655,t_),d_=.6*lane_(rest_.x*61.+own.x*40.+2.*lane_(rest_.z*47.))+.4*lane_(rest_.z*83.+3.*lane_(rest_.y*71.+own.x*9.));
     cap_=near_*(d_-.5)*up_;c_=mix(c_,vec3(dot(c_,vec3(.3,.5,.2)))*1.2+.010,(.10+.24*hash_(own.x*13.))*(.5+d_)*smoothstep(.62,.15,t_)*up_);c_*=1.+.30*cap_;
     c_*=1.-near_*up_*(.38*(1.-smoothstep(.03,.17,tone_.r))*smoothstep(.06,.16,t_)+.24*exp(-pow((t_-.612)/.022,2.)));
-    float r_=(t_-.65)/.35*7.;c_*=1.-(1.-up_)*(.16*(1.-smoothstep(.06,.20,abs(fract(r_)-.5)))*(1.-smoothstep(4.,8.,around.w))*step(.5,r_)+.20*smoothstep(.955,.975,t_));}}
+    float r_=(t_-.65)/.35*7.;c_*=1.-(1.-up_)*(.07*(1.-smoothstep(.06,.20,abs(fract(r_)-.5)))*(1.-smoothstep(4.,8.,around.w))*step(.5,r_)+.20*smoothstep(.955,.975,t_));}}
   diffuseColor.rgb=mix(c_,vec3(dot(c_,vec3(.2126,.7152,.0722))),.08*smoothstep(18.,75.,around.w))*SLOT(54).y;
   vec3 lean_=normalize(slope_)*(1.-2.*within_);if(cap_!=0.)lean_=normalize(lean_+cap_*vec3(.55,.2,-.5));
   // And it takes its light from the round of the head, not from the way each sheet happens to lie.
@@ -307,8 +312,8 @@ ${crowdLight}
   {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),f=sign(SLOT(53).w);vec3 n=vec3(lean_.x*s+lean_.z*c,lean_.y,f*(-lean_.x*c+lean_.z*s));
    vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);shut_=(1.-.75*hides(at_,n,e0.xyz,w0.xyz,.046))*(1.-.75*hides(at_,n,e1.xyz,w1.xyz,.046))*(1.-.5*hides(at_,n,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));}
   ahead_=smoothstep(.14,.34,at_.x)*smoothstep(-.02,.12,at_.y);`)
-   // A head of hair is thousands of threads and no polished ball: along its rim black hair shone white under every mast.
-   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=mix(.75,.22,hair_);material.specularColor*=1.-.6*hair_;')
+   // A head of hair is thousands of threads and no polished ball: along its rim black hair shone white under every mast. The peak of a cap is cotton as well.
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=mix(.75,.22,max(hair_,step(2.5,tone_.w)));material.specularColor*=1.-.6*max(hair_,step(2.5,tone_.w));')
    .replace('#include <roughnessmap_fragment>',`float roughnessFactor=gloss_>.9?.16:mix(.88,.56,max(skin_,gloss_));${wet?'{float w_=SLOT(56).w*(.36+.64*clamp(lean_.y*1.4+.25,0.,1.));diffuseColor.rgb*=1.-.45*w_*(1.-.6*skin_);roughnessFactor*=1.-.4*w_;}':''}`)
    .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(lean_,0.)).xyz);if(tone_.w>.5&&dot(normal,vViewPosition)<0.)normal=-normal;')
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
@@ -318,7 +323,7 @@ ${crowdLight}
   if(hair_>.1&&around.w<36.){
    vec3 up_=(viewMatrix*vec4(0.,1.,0.,0.)).xyz,to_=normalize(vViewPosition),half_v=normalize(to_+directionalLights[0].direction),t_=normalize(up_-normal*dot(up_,normal)+vec3(.02,0.,.01)),lit_=reflectedLight.directDiffuse/max(diffuseColor.rgb,vec3(.004));
    float o_=.10+.55*lines_+.10*(lane_(rest_.z*31.+own.x*7.)-.5),a_=dot(normalize(t_+normal*(o_-.12)),half_v),b_=dot(normalize(t_+normal*(o_+.14)),half_v),near_=1.-smoothstep(20.,36.,around.w);
-   reflectedLight.directSpecular+=hair_*near_*lit_*(vec3(.105)*pow(max(0.,1.-a_*a_),46.)*clamp(.55+2.2*lines_,.10,1.5)+(diffuseColor.rgb*1.1+.012)*pow(max(0.,1.-b_*b_),11.));}
+   reflectedLight.directSpecular+=hair_*near_*lit_*(/* From an arm's length one sees the sheets this hair is made of, and light on them was grey paint. */vec3(mix(.040,.105,smoothstep(2.,7.,around.w)))*pow(max(0.,1.-a_*a_),46.)*clamp(.55+2.2*lines_,.10,1.5)+(diffuseColor.rgb*1.1+.012)*pow(max(0.,1.-b_*b_),11.));}
   // The brim of a hat and the peak of a cap keep the sun off a face. Where the way to the sun goes through the brim, as it lies round this head, there is shade.
   {float hat_=SLOT(67).w,big_=abs(hat_);vec3 r_=rest_-SLOT(63).xyz;if(big_>.1&&dot(r_,r_)<.16&&r_.y<.078*big_){
    vec4 pl=SLOT(52),q=SLOT(10);q.xyz=-q.xyz;float s=sin(pl.w),c=cos(pl.w);vec3 w_=(vec4(directionalLights[0].direction,0.)*viewMatrix).xyz,l_=vec3(w_.x*s+w_.z*c,w_.y,(-w_.x*c+w_.z*s)*sign(SLOT(53).w));l_+=2.*cross(q.xyz,cross(q.xyz,l_)+q.w*l_);
