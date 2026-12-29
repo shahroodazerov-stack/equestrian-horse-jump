@@ -26,7 +26,9 @@ const books=new Map<Which,Book>(),coming=new Map<Which,Promise<void>>()
 // Whoever has a coat on stays away until it is cold, and on a hot day nobody comes in a jumper.
 const coats=new Set(['0015-009','0015-015','0027-004','0027-006','0027-015','0028-010','0028-016','0040-004','0040-012','0081-004','0081-010','0081-011','0112-007','0161-002','0161-007','0161-009','0161-011']),jumpers=new Set(['0112-018','0112-036','0112-045','0040-023','0040-031','0040-037','0023-029','0042-018'])
 // Whose clothes have more than one colour, or lie so close to the hands that a dye would run onto them, keeps what was worn for the scan.
-const asWorn=new Set(['0015-049','0015-054','0023-071','0102-052','0102-034','0102-040','0102-042','0102-043','0081-054','0112-036','0112-044','0112-045']),folds=new Set(['0023','0040','0042'])
+const asWorn=new Set(['0015-049','0015-054','0023-071','0102-052','0081-054','0112-036','0112-044','0112-045']),folds=new Set(['0023','0040','0042']),
+ // A violet shirt whose edges stay violet: it can become a dark one, and no other.
+ violet=new Set(['0102-034','0102-040','0102-042','0102-043']),dark=[0x232a44,0x1e2025,0x4a1d38,0x2c2440]
 // Whose head has no room for a hat: a cloth round the hair, a hood, or hair that stands out by a hand.
 const crowned=new Set(['0102','0042'])
 // Where a hat sits: the middle of the head a hand below its top, how wide it is against the head for which the hats were made.
@@ -73,13 +75,13 @@ export function castPosed(c:Course|undefined,list:Guest[],jobs:Guest[],lens:read
   let best:One|undefined,far=-1e9;for(const [i,o] of book.people.entries()){
    const k=wearing(o)*(work?handy.has(idOf(o))?1:0:often[o.does]);if(!k||o.who===beside)continue
    let him=60,stance=90;for(const g of given){const d=hypot(g.x-x,g.z-z);if(g.o.who===o.who)him=min(him,d);if(g.o===o)stance=min(stance,d)}
-   const v=work&&him<9?-99:1.3*him+.45*stance+(him<7?-60:0)+(stance<26?-30:0)+13*k*part(own*7.31+i*.618);if(v>far){far=v;best=o}}
+   const v=work&&him<9?-99:1.3*him+.45*stance+(him<(asWorn.has(idOf(o))?9:5.2)?-75:0)+(stance<26?-30:0)+13*k*part(own*7.31+i*.618);if(v>far){far=v;best=o}}
   return far>(work?-1:-12)?best:undefined
  }
  const stand=(g:Guest,x:number,z:number,yaw:number,own:number,work:boolean,beside?:string)=>{
   const o=ask(x,z,own,work,beside);if(!o)return undefined;const r=(k:number)=>part(own*(17.3+k*9.7)+k*.37);let near=99;for(const q of given)if(q.o.who===o.who)near=min(near,hypot(q.x-x,q.z-z))
   // In the shirt of the crew, or in another one than his double farther along. The last look decides where the feet point: whoever was scanned with the head turned stands a little aslant.
-  const dye=asWorn.has(idOf(o))?undefined:work?crew?.top??g.cloth:o.dyed&&(near<45||r(1)<.35)?colourFor(dress,cool,r(2),r(3)):undefined
+  const dye=asWorn.has(idOf(o))?undefined:violet.has(idOf(o))?near<60||r(1)<.5?dark[floor(r(2)*4)]:undefined:work?crew?.top??g.cloth:o.dyed&&(near<45||r(1)<.35)?colourFor(dress,cool,r(2),r(3)):undefined
   given.push({x,z,o,dye});standing.push({x,y:g.y,z,yaw:yaw-.55*o.look*(r(5)<.5?1:-1)+(r(4)-.5)*.5,size:(.975+.05*r(6))*(g.size>1.06?1.03:1),flip:r(5)<.5?1:-1,i:book.people.indexOf(o),phase:own,sky:g.sky,packed:g.packed,shade:g.shade,dye,guest:g,
    hat:crowned.has(o.who)||coats.has(idOf(o))||o.tall<1.4?undefined:hatFor(c,part(own*61.7+.21),part(own*23.9+.4))});return o.who
  }
