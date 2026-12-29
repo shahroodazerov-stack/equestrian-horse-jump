@@ -22,8 +22,9 @@ export function lit(root:T.Object3D,lamps:readonly Lamp[],tone:P3=[1,.93,.80],sh
  root.traverse(o=>{
   if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial))return
   const was=o.material as T.MeshStandardMaterial;let m=own.get(was)
+  // The light goes where a glow would go: what comes from the sky is counted down under a roof later on (web/light/nooks.ts), lamps are not.
   // The paints of the kit are one material for the whole game: this room gets a copy of its own.
   if(!m){const compile=was.onBeforeCompile,key=was.customProgramCacheKey;m=was.clone();m.userData={...was.userData,kept:false};m.onBeforeCompile=(s,r)=>compile.call(was,s,r);m.customProgramCacheKey=()=>key.call(was)
-   lastLight(m,'-room',declare,`{vec3 at_=cameraPosition-vViewPosition*mat3(viewMatrix);float day_=outside_(at_);reflectedLight.directDiffuse*=day_;reflectedLight.directSpecular*=day_;reflectedLight.indirectDiffuse*=day_;reflectedLight.indirectSpecular*=day_;reflectedLight.indirectDiffuse+=diffuseColor.rgb*roomLit_(at_,normalize(normal*mat3(viewMatrix)));}`,uniforms);own.set(was,m)}
+   lastLight(m,'-room',declare,`{vec3 at_=cameraPosition-vViewPosition*mat3(viewMatrix);float day_=outside_(at_);reflectedLight.directDiffuse*=day_;reflectedLight.directSpecular*=day_;reflectedLight.indirectDiffuse*=day_;reflectedLight.indirectSpecular*=day_;totalEmissiveRadiance+=diffuseColor.rgb*roomLit_(at_,normalize(normal*mat3(viewMatrix)));}`,uniforms);own.set(was,m)}
   o.material=m})
 }

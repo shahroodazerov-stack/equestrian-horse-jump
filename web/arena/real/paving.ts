@@ -35,7 +35,7 @@ export function paving(o:Paving){
     vec2 p=at3.xz,n1,n2;float px=max(length(dFdx(p)),length(dFdy(p))),near=1.-smoothstep(.012,.10,px),mid=1.-smoothstep(.06,.5,px);
     ${o.within?`float in_=${o.within};in_+=${n(o.ragged??.2)}*((pn(p*1.1)-.5)*1.2+(pn(p*4.3+7.)-.5)*.7+(pn(p*13.)-.5)*.3);if(in_<0.)discard;`:''}
     float big=pn(p*.047+3.)*.5+pn(p*.15)*.3+pn(p*.47)*.2,fine=pn(p*2.1)*.5+pn(p*6.7)*.3+pn(p*19.)*.2;rough_=.95;
-    ${tar?`vec3 a_=stone_(11.,p*.62,n1),b_=stone_(11.,vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)*.27+.3,n2);
+    ${tar?`${o.sound?'/* The sheet of old asphalt has a crack in it. A new road shows its small stones instead. */vec3 a_=stone_(9.,p*1.9,n1),b_=stone_(9.,vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)*1.1+.3,n2);a_=vec3(.35+.65*dot(a_,vec3(.34,.5,.16)));b_=vec3(.35+.65*dot(b_,vec3(.34,.5,.16)));n1*=.5;n2*=.5;':'vec3 a_=stone_(11.,p*.62,n1),b_=stone_(11.,vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)*.27+.3,n2);'}
     vec3 col=${three(o.tone)}*mix(vec3(1.),mix(a_,b_,.35),.35+.65*mid)*(.80+.34*big)*(.94+.12*fine);
     // Each length has its own batch, and a seam filled with pitch.
     float u=p.${a}/${n(lane)}+${o.sound?'.006':'.035'}*(pn(vec2(p.${c}*.21,2.))-.5),i_=floor(u),s_=abs(fract(u)-.5)*2.;col*=.95+.10*ph(vec2(i_,4.));
