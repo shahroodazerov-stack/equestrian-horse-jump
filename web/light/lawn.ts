@@ -97,7 +97,9 @@ export function litLikeLawn(m:T.Material,leaf:boolean,bare=leaf?'':'earth_'){
      cut_=1.-smoothstep(broad_*.25,broad_,length(off_));
     }
     cut_=mix(cut_,.12*often_,smoothstep(.12,.34,dot_));
-    reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.91,1.02,.76),vec3(1.09,.99,1.14),smoothstep(.28,.72,wide_))*(1.+.8*tuft_)*(1.-.2*trod_)*mix(vec3(1.),vec3(.84,.71,1.06)*(1.+.9*fine_),bare_*mix(.60,1.,near_))*mix(vec3(1.),vec3(1.04,.94,1.04),(1.-bare_)*smoothstep(.52,.66,torn_))*mix(vec3(1.),vec3(.24,.22,.27),cut_),lawnDry);
+    reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.91,1.02,.76),vec3(1.09,.99,1.14),smoothstep(.28,.72,wide_))*(1.+.8*tuft_)*(1.-.2*trod_)*mix(vec3(1.),vec3(.84,.71,1.06)*(1.+.9*fine_),bare_*mix(.60,1.,near_))*mix(vec3(1.),vec3(1.04,.94,1.04),(1.-bare_)*smoothstep(.52,.66,torn_))*mix(vec3(1.),vec3(.24,.22,.27),cut_),lawnDry);${leaf?`
+    // Ten strides off a single blade no longer stands out of the others: its tip has the light of the lawn, or yellow specks lie on it.
+    reflectedLight.directDiffuse*=mix(vec3(1.),vec3(.64,.72,.78),lawnDry*smoothstep(5.,14.,reach_)*smoothstep(.10,.7,bladeUp));`:''}
    }
    #if NUM_DIR_LIGHTS > 0
     vec2 look_=-inverseTransformDirection(geometryViewDir,viewMatrix).xz,sun_=inverseTransformDirection(directionalLights[0].direction,viewMatrix).xz;
