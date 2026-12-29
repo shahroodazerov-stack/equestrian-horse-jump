@@ -22,15 +22,10 @@ import {box,fence,ground,masts as poles,rise,south,trees,west,westYaw} from './r
 import {ring} from './rotterdam-ring'
 import {grandstand} from './rotterdam-stand'
 import {screenAt,tents} from './rotterdam-tents'
+import {manege} from './rotterdam-manege'
 import {paint,settle} from './surfaces'
 
 const {atan2,cos,floor,hypot,max,min,sin}=Math
-// The stables of the riding school north-east of the ring: a long low wing of white brick under grey sheets, doors in two halves.
-function stables(b:Body,low:boolean,r:()=>number){
- const p:readonly (readonly [number,number])[]=[[-67.5,67.7],[-67.2,57.1],[-94.3,54.9],[-88.3,66.8]],h=3.1,brick=paint('brick',0xeae6dd),roof=paint('sheet',0x9aa0a2),door=paint('timber',0x3d4a45)
- for(let i=0;i<4;i++){const a=p[i],e=p[(i+1)%4],L=hypot(e[0]-a[0],e[1]-a[1]);b.quad(brick,[e[0],0,e[1]],[a[0],0,a[1]],[a[0],h,a[1]],[e[0],h,e[1]],[1,0,0]);const n=floor(L/3.4),nx=(e[1]-a[1])/L,nz=-(e[0]-a[0])/L;void nx;void nz;if(i===1)for(let j=0;j<n;j++){const s=(j+.5)/n,x=a[0]+(e[0]-a[0])*s,z=a[1]+(e[1]-a[1])*s-.03;b.quad(door,[x+.6,0,z],[x-.6,0,z],[x-.6,2.2,z],[x+.6,2.2,z]);if(r()<.7)b.quad(paint('render',0x191a19),[x+.55,1.25,z-.02],[x-.55,1.25,z-.02],[x-.55,2.12,z-.02],[x+.55,2.12,z-.02])}}
- const A:P3=[-66.9,h-.05,68.2],B:P3=[-66.6,h-.05,56.5],C:P3=[-94.9,h-.05,54.3],D:P3=[-88.8,h-.05,67.4],R0:P3=[-66.8,4.7,62.4],R1:P3=[-91.4,4.7,60.8];b.quad(roof,C,B,R0,R1,[1,0,0]);b.quad(roof,A,D,R1,R0,[1,0,0]);b.tri(brick,B,A,R0);b.tri(brick,D,C,R1);void low
-}
 function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const {sc,root,site,low,guests}=stage;live(site,low)
  const r=rand(1937),b=new Body(),l=new Leaves(low,67,low?.3:.6),rail=walk(floorAt(stage.site).outline!,true),cloth=new Cloths(low),{k:work,end}=begin(spot(stage,0,0,0),()=>1,11)
@@ -44,7 +39,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const things=yield*ring(kit,work,cloth,site,stage.c,low);yield
  // Five masts, galvanised, with two round lamps each: enough for lessons in winter.
  masts(root,poles.map(([x,z],i)=>({x,z,h:15.6+.25*(i%3),pole:'tube' as const,foot:.30,neck:.15,colour:0xa7adaf,aim:[0,22] as const,lamps:{cols:2,rows:1,gap:[.82,.5] as const},plain:true,ladder:false,rod:0})),{lit:false,low})
- stables(b,low,rand(1938))
+ manege(b,low,rand(1938))
  // The fence of the wood on the west side: round posts, two wires and a rail. Behind the long tent stand the lorries of the caterers.
  for(let i=1;i<fence.length;i++){const [a,e]=[fence[i-1],fence[i]],L=hypot(e[0]-a[0],e[1]-a[1]),n=max(1,floor(L/2.6));for(let j=0;j<n;j++){const P=(t:number,y:number):P3=>[a[0]+(e[0]-a[0])*t,y,a[1]+(e[1]-a[1])*t],q=.8+.4*r();b.hue=[q,q,q];b.pipe(paint('timber',0x7a6d5b),[P(j/n,-.1),P(j/n,1.24+.05*r())],.055,low?4:6);b.pipe(paint('timber',0x7a6d5b),[P(j/n,1.05),P((j+1)/n,1.05)],.045,low?3:5);if(!low)b.pipe(paint('steel',0x8a8f90),[P(j/n,.55),P((j+1)/n,.55)],.008,3)}}b.hue=undefined
  // People on their way along the lanes behind it all.
@@ -59,6 +54,6 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 export const rotterdam:Setting={fair:null,whole,land:{plants:trees().map(p=>({up:0,...p})),
- // The map has the hall and the stables of the riding school as one building. Only the hall is that high; its wing is built above.
- town:b=>{const x=b.p.filter((_,i)=>i%2===0),z=b.p.filter((_,i)=>i%2),cx=(min(...x)+max(...x))/2,cz=(min(...z)+max(...z))/2;return max(...x)>-70&&min(...x)<-140&&cz>20&&cz<70&&cx<-80?{...b,p:[-116.3,22.2,-116.8,65.1,-157,68.5,-159.8,25.3],s:[120,60,90,130]}:b},
+ // The riding school is built above from its photographs. What the map has beside it stands too high: over the tents one sees only trees there.
+ town:b=>{const x=b.p.filter((_,i)=>i%2===0),z=b.p.filter((_,i)=>i%2),cx=(min(...x)+max(...x))/2,cz=(min(...z)+max(...z))/2;return max(...x)>-70&&min(...x)<-140&&cz>20&&cz<70&&cx<-80?undefined:cx>-150&&cx<-94&&cz>-90&&cz<20?{...b,h:min(b.h,5.2)}:b},
  keep:(x,z,h)=>!inner(x,z)&&(h<=0||hypot(x,z)<900)}}

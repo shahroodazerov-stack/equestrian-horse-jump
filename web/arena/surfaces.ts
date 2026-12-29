@@ -159,6 +159,9 @@ function made(low:boolean){
     float k=1./tile_[kind_],l=kind_==${names.indexOf('blocks')}?${names.indexOf('render')}.:kind_>=${LAYERS}?${names.indexOf('precast')}.:float(kind_);vec3 px=dFdx(at_),py=dFdy(at_);
     vec2 uv=vec2(dot(at_,U),dot(at_,V))*k;gx_=vec2(dot(px,U),dot(px,V))*k;gy_=vec2(dot(py,U),dot(py,V))*k;
     vec3 c=textureGrad(finishA,vec3(uv,l),gx_,gy_).rgb,q=textureGrad(finishN,vec3(uv,l),gx_,gy_).rgb;
+    // A square metre of brick is laid again and again over a tower. From afar its light and dark halves stood there as a check: what is
+    // broader than a few bricks is taken out of it again, and the long stains below, which never repeat, do that work.
+    if(kind_==${names.indexOf('brick')}){float gone_=smoothstep(.004,.022,max(length(px),length(py)));if(gone_>0.){float top_=log2(float(textureSize(finishA,0).x));vec3 w_=vec3(.333);c*=mix(1.,dot(textureLod(finishA,vec3(uv,l),top_).rgb,w_)/max(.1,dot(textureLod(finishA,vec3(uv,l),max(0.,top_-2.6)).rgb,w_)),gone_);}}
     // Three coats of light paint fill the grain of a board: what is left of it is a breath of tone and the ridges a low sun finds. Bare, it was marble.
     float coat_=0.;if(kind_==${names.indexOf('timber')}){float most_=max(vInk.r,max(vInk.g,vInk.b));coat_=smoothstep(.22,.50,dot(vInk,vec3(.3,.6,.1)))*(1.-smoothstep(.22,.45,(most_-min(vInk.r,min(vInk.g,vInk.b)))/max(most_,.01)));c=mix(c,vec3(.707),.76*coat_);}
     diffuseColor.rgb*=2.*c*c;slope_=(q.rg*2.-1.)*deep_[kind_]*(1.-.62*coat_);rough_=mix(q.b,.52,.6*coat_);met_=metal_[kind_];

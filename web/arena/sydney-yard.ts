@@ -1,5 +1,6 @@
 // What stands on the grounds of Horsley Park round the ring: the pavilions of the judges on the sand, lamps and flags behind the
 // stand, the kiosk, and up on the left road the lorries of whoever rides today.
+import {wheelie} from './real/bins'
 import {group} from '../mesh'
 import {lorries} from './lorries'
 import {Body,type P3} from './body'
@@ -52,7 +53,7 @@ function pavilion(s:Stage,q:Signs,x:number,z:number,yaw:number,seed:number){
  const world=(o:P3):P3=>{const c=cos(yaw),m=sin(yaw);return [x+o[0]*c+o[2]*m,o[1],z-o[0]*m+o[2]*c]},hang=(k:number,u0:number,u1:number,y1:number,y2:number,out:number,what:string)=>{const f=q.face(what),a=world(on(k,u0,y1,out)),c=world(on(k,u1,y1,out)),up=(o:P3):P3=>[o[0],y2,o[2]];q.print.quad(a,c,up(c),up(a),f);q.print.quad(c,a,up(a),up(c),f)}
  hang(1,-h+.05*wide,-h+.25*wide,y0+.06,eave-.05,h+.03,'tall');hang(1,-h+.48*wide,-h+.68*wide,y0+.05,eave-.05,h+.03,'tall');hang(0,h-.72,h-.08,y0+.02,y0+.98,h+.04,'notice')
  // A bin with its yellow lid stands in the corner of every photograph. A table, the radio, a cool box, cups, garden chairs.
- b.slab(paint('fibre',0x27302b),h-.42,y0+.47,h-.45,.5,.94,.52,'b');b.slab(paint('fibre',0xd9a927),h-.42,y0+.97,h-.45,.55,.07,.58,'b')
+ wheelie(b,low,h-.42,y0,h-.47,PI-.2,0x24302b,0xd9a927)
  b.slab(chalk,-.1,y0+.74,-.35,1.4,.04,.7,'');for(const [u,v] of [[-.72,-.62],[.52,-.62],[-.72,-.08],[.52,-.08]])b.pipe(dark,[[u,y0,v],[u,y0+.72,v]],.016,4);b.slab(dark,-.35,y0+.86,-.4,.32,.18,.22,'b');b.slab(chalk,.27,y0+.79,-.3,.3,.03,.22,'b');b.slab(paint('fibre',seed?0x2f6fb0:0xb33a30),-1.0,y0+.2,.95,.62,.4,.4,'b');b.slab(chalk,-1.0,y0+.43,.95,.64,.07,.42,'b')
  for(const [u,v,a] of [[-.5,.45,2.8],[.5,.5,3.3],[.9,-.75,1.2]] as const){const c=cos(a),m=sin(a),at=(i:number,y:number,o:number):P3=>[u+i*c+o*m,y,v-i*m+o*c];b.quad(chalk,at(-.22,y0+.45,.2),at(.22,y0+.45,.2),at(.22,y0+.45,-.2),at(-.22,y0+.45,-.2));b.leaf(chalk,at(-.22,y0+.5,-.21),at(.22,y0+.5,-.21),at(.2,y0+.88,-.28),at(-.2,y0+.88,-.28));for(const i of [-.2,.2]){for(const o of [-.19,.19])b.pipe(chalk,[at(i,y0,o*1.15),at(i,y0+.45,o)],.02,4);if(!low)b.pipe(chalk,[at(i*1.12,y0+.45,.19),at(i*1.12,y0+.66,.16),at(i*1.12,y0+.67,-.24)],.018,4)}}
  b.into(root);settle(root)

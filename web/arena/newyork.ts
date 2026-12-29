@@ -17,6 +17,7 @@ import {deck,steps,tower} from './real/bleacher'
 import {container,cooler,genset,haulier,loos,office} from './real/plant'
 import {boards,hoarding,panels,pickets,where} from './real/boards'
 import {garden,lot} from './real/garden'
+import {laced,printed} from './real/laced'
 import {alloy,pavilion,peaks} from './real/pavilion'
 import {screen} from './real/screen'
 import {sanded} from './real/soil'
@@ -73,7 +74,7 @@ export const newyork:Setting={fair:null,land:{worn:.9,city,plants:belt(),town:b=
  // A low terrace runs along the whole end: a flat dark roof on thin posts, its edge a band of printed blue with a red piece now and then, and in
  // its shade tables and whoever has a ticket for it. White umbrellas stand in front.
  {const Z=-30.8,deep=5.6,A=alloy();for(let x=-20.4;x<20.6;x+=3.4){for(const z of [Z,Z-deep])b.pipe(A,[[x,0,z],[x,3.05,z]],.035,low?4:7);for(const e of [0,1])if(!low)b.pipe(A,[[x,2.62,Z-.1-e*.4],[x,3.0,Z-.5+e*.4]],.014,4)
-   if(x<20){const i=round((x+20.4)/3.4),q=new Face(b,x+1.7,0,Z+.05,0);q.box(paint('canvas',i%5===2?red:navy),-1.69,1.69,1.98,3.12,-.03,0,'k');k.print.quad(q.at(-1.69,1.98,.012),q.at(1.69,1.98,.012),q.at(1.69,3.12,.012),q.at(-1.69,3.12,.012),names(i%5===2?1:i%3===0?0:4,512,172))}}
+   if(x<20){const i=round((x+20.4)/3.4),q=new Face(b,x+1.7,0,Z+.05,0);laced(q,paint('canvas',navy),-1.66,1.66,1.98,3.10,0,{low,slack:1.4,both:true,hem:true});printed(k.print,q,-1.66,1.66,1.98,3.10,.009,names(i%5===2?1:i%3===0?0:4,512,172),{low,slack:1.4,hem:true})}}
   b.slab(paint('canvas',0x3b3f45),0,3.12,Z-deep/2,41.2,.08,deep+.3,'');b.slab(paint('canvas',0x4c535c),0,1.55,Z-deep,40.8,3,.05,'');b.slab(paint('timber',0x6f675c),0,.13,Z-deep/2,41,.26,deep,'b')
   for(let i=0;i<11;i++){const x=-18.4+3.6*i+.8*lot(i,81);if(abs(x-3.2)>4.4||i%2)dine(x,Z-1.6-2.4*lot(i,82),.26,5,.8)}}
  pavilion(k,{x:9,z:-52.5,yaw:0,long:20,wide:8,eave:3,rise:1.8,sides:['open','white','white','white'],welds:true,roof:0xe4e4e0});pavilion(k,{x:-27,z:-39.5,yaw:PI/2,long:15,wide:6,eave:2.9,rise:1.7,sides:['open','white','white','white'],welds:true,roof:0xe4e4e0})
