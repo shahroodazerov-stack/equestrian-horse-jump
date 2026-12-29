@@ -4,7 +4,7 @@
 //
 //   return {screens:[{x,y,z,yaw,w,h}],board:hallScreen({look:{...}})}
 import {Face} from '../joinery'
-import {laced} from './laced'
+import {laced,printed} from './laced'
 import {paint} from '../surfaces'
 import type {Works} from './works'
 import * as T from 'three'
@@ -103,6 +103,8 @@ export type Wall={x:number,z:number,yaw:number,w:number,h:number,y:number,
  side?:number,over?:number,under?:number,cloth?:number,foot?:number,
  // A name that runs up the cloth on both sides of the picture.
  upright?:number[],
+ // What is printed on the cloth under the picture. It goes over the creases with it.
+ sill?:number[],
  // Something printed on the cloth: [u from, u to, v from, v to, picture].
  signs?:readonly (readonly [number,number,number,number,number[]])[]}
 export function screen(k:Works,p:Wall){
@@ -110,15 +112,17 @@ export function screen(k:Works,p:Wall){
  q.box(K,-w-.05,w+.05,y-h-.05,y+h+.05,-.6,-.02,'')
  if(p.cloth!==undefined){
   const cloth=(f:Face,m:T.Material,u0:number,u1:number,v0:number,v1:number,out:number)=>laced(f,m,u0,u1,v0,v1,out,{low})
-  cloth(q,C,-w-s,-w,y-h-u,y+h+o,.05);cloth(q,C,w,w+s,y-h-u,y+h+o,.05);cloth(q,C,-w,w,y+h,y+h+o,.05);cloth(q,p.foot===undefined?C:paint('canvas',p.foot),-w,w,y-h-u,y-h,.05)
+  cloth(q,C,-w-s,-w,y-h-u,y+h+o,.05);cloth(q,C,w,w+s,y-h-u,y+h+o,.05);cloth(q,C,-w,w,y+h,y+h+o,.05);cloth(q,p.foot===undefined?C:paint('canvas',p.foot),-w,w,y-h-u,y-h,.05);if(p.sill)printed(k.print,q,-w,w,y-h-u,y-h,.059,p.sill,{low})
   // The sides have a black lining: with the sun beyond them the frame inside stood on the cloth as a shadow with steps.
   const shut=paint('fibre',p.cloth)
   // Round the corner it goes on to the back of the frame. A tube shows along every edge, and the reveal round the picture is black.
-  for(const g of [1,-1]){const f=q.turned(g*(w+s),0,.05-D/2,g*PI/2);cloth(f,shut,-D/2,D/2,y-h-u,y+h+o,0);b.pipe(C,[q.at(g*(w+s-.02),y-h-u,.03),q.at(g*(w+s-.02),y+h+o,.03)],.034,low?4:7);q.box(K,g>0?w-.004:-w-.03,g>0?w+.03:-w+.004,y-h,y+h,-.05,.058,'k')}
-  b.pipe(C,[q.at(-w-s,y+h+o-.02,.03),q.at(w+s,y+h+o-.02,.03)],.034,low?4:7);q.box(C,-w-s,w+s,y+h+o-.05,y+h+o,.04-D,.03,'b');q.box(K,-w,w,y+h-.004,y+h+.03,-.05,.058,'k');q.box(K,-w,w,y-h-.03,y-h+.004,-.05,.058,'k')
+  for(const g of [1,-1]){const f=q.turned(g*(w+s),0,.05-D/2,g*PI/2);laced(f,shut,-D/2,D/2,y-h-u,y+h+o,0,{low,slack:1.6});b.pipe(C,[q.at(g*(w+s-.02),y-h-u,.03),q.at(g*(w+s-.02),y+h+o,.03)],.034,low?4:7);q.box(K,g>0?w-.004:-w-.03,g>0?w+.03:-w+.004,y-h,y+h,-.05,.058,'k')}
+  b.pipe(C,[q.at(-w-s,y+h+o-.02,.03),q.at(w+s,y+h+o-.02,.03)],.034,low?4:7);q.box(shut,-w-s,w+s,y+h+o-.05,y+h+o,.04-D,.03,'b');q.box(K,-w,w,y+h-.004,y+h+.03,-.05,.058,'k');q.box(K,-w,w,y-h-.03,y-h+.004,-.05,.058,'k')
   if(!low&&D>1){for(let i=0;i<=6;i++)for(const g of [1,-1]){const v=y-h-u+.12+(2*h+u+o-.24)*i/6;q.box(Z,g*(w+s)-.012,g*(w+s)+.012,v-.02,v+.02,-D+.03,-D+.09,'')}}
-  // The name is dyed in, so it goes with the creases: a strip as wide as the cloth in short lengths.
-  if(p.upright)for(const g of [1,-1]){const c=g*(w+s/2),v0=y-h-u,l=2*h+u+o,n=low?1:28,d=(t:number)=>.068+(low?0:.010*sin(t*l*2*PI/.50+g)+.012*sin(t*9+g*2)*sin(PI*t));for(let i=0;i<n;i++){const a=i/n,e=(i+1)/n;k.print.quad(q.at(c+s/2,v0+l*a,d(a)),q.at(c+s/2,v0+l*e,d(e)),q.at(c-s/2,v0+l*e,d(e+.02)),q.at(c-s/2,v0+l*a,d(a+.02)),p.upright,[a,e])}}}
+  // The name is dyed in, so it goes with the creases.
+  if(p.upright)for(const g of [1,-1]){printed(k.print,q,g>0?w:-w-s,g>0?w+s:-w,y-h-u,y+h+o,.059,p.upright,{low,up:true})
+   // On a deep frame it stands on the sides as well.
+   if(D>1)printed(k.print,q.turned(g*(w+s),0,.05-D/2,g*PI/2),-D/2,D/2,y-h-u,y+h+o,.009,p.upright,{low,slack:1.6,up:true,strip:[.5-.42/D,.5+.42/D]})}}
  for(const [a,c,v,t,pic] of p.signs??[])k.print.quad(q.at(a,v,.085),q.at(c,v,.085),q.at(c,t,.085),q.at(a,t,.085),pic)
  for(const e of [-w+.4,w-.4]){for(const [a,c] of [[-.56,-.7],[0,-.7],[-.56,-1.4],[0,-1.4]] as const)b.pipe(Z,[q.at(e+a*Math.sign(e),0,c),q.at(e+a*Math.sign(e),y+h+.3,c)],.03,low?4:6)
   for(let v=.2,i=0;v<y+h-.4;v+=low?1.6:.8,i++)b.pipe(Z,[q.at(e-(i%2?0:.56)*Math.sign(e),v,-.7),q.at(e-(i%2?.56:0)*Math.sign(e),v+(low?1.6:.8),-.7)],.014,4)}
