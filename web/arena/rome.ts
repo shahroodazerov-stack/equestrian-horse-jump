@@ -76,7 +76,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  yield
  // ---- hedges: one round the lawn, one outside the walk with a gap at every flight of steps. Who stands before
  // the outer one can just look over it: of the public one sees the upper seats and the bank.
- const green:Hedge[]=[],leafy:Clipped[]=[],leaves=(w:typeof rail,a:number,c:number,o:number,h:(s:number)=>number,d:number,from:number)=>{const n=Math.ceil((c-a)/3.2);for(let k=0;k<n;k++){const s=a+(c-a)*k/n,e=a+(c-a)*(k+1)/n,p=w.at(s,o),q=w.at(e,o),y=rise(...p);leafy.push({a:p,b:q,y,h:h((s+e)/2)-y,w:d,from:Math.max(.02,from-y),ends:(k?'':'a')+(k<n-1?'':'b')})}},row=(w:typeof rail,a:number,c:number,o:number,h:number|((s:number)=>number),d:number)=>{const n=Math.ceil((c-a)/3.2);for(let k=0;k<n;k++){const s=a+(c-a)*k/n,e=a+(c-a)*(k+1)/n,[x,z]=w.at(s,o),[X,Z]=w.at(e,o);green.push([x,z,X,Z,rise(x,z),typeof h==='number'?h:h((s+e)/2),d,(k?1:0)+(k<n-1?2:0)])}}
+ const green:Hedge[]=[],leafy:Clipped[]=[],leaves=(w:typeof rail,a:number,c:number,o:number,h:(s:number)=>number,d:number,from:number)=>{const n=Math.ceil((c-a)/3.2);for(let k=0;k<n;k++){const s=a+(c-a)*k/n,e=a+(c-a)*(k+1)/n,p=w.at(s,o),q=w.at(e,o),y=rise(...p);leafy.push({a:p,b:q,y,h:h((s+e)/2)-y,w:d,from:Math.max(.02,from-y),ends:(k?'':'a')+(k<n-1?'':'b')})}},row=(w:typeof rail,a:number,c:number,o:number,h:number|((s:number)=>number),d:number)=>{const n=Math.ceil((c-a)/3.2);for(let k=0;k<n;k++){const s=a+(c-a)*k/n-.05,e=a+(c-a)*(k+1)/n+.05,[x,z]=w.at(s,o),[X,Z]=w.at(e,o);green.push([x,z,X,Z,rise(x,z),typeof h==='number'?h:h((s+e)/2),d,(k?1:0)+(k<n-1?2:0)])}}
  // The low one keeps its height over the lawn wherever the walk behind it is higher.
  const way=[rail.near(-33,-22.5).s,rail.near(-33,-31).s].sort((a,c)=>a-c),open=[[0,way[0]],[way[1],gateFrom],[gateTo,L]] as const
  for(const [a,c] of [[8.6,way[0]],[way[1],L-26]])leaves(rail,a,c,2.3,s=>1.14+.035*sin(s*.31)+.02*sin(s*1.1),1.0,.72)
@@ -85,7 +85,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(const [s,t,S,T_] of [[-95,8,-93.4,22],[-93.4,22,-92,34],[-93.6,-8,-91.4,-22],[-91.4,-22,-86,-34.5],[5,63.8,34,62.8],[34,62.8,92,60.5],[-105,70.5,-56,69.5],[-9,67,-6,79]]){const [x,z]=at(s,t),[X,Z]=at(S,T_);green.push([x,z,X,Z,rise(x,z),1.0,.9])}
  // The two along the side of the clock house and the low one behind the board are the nearest to the riders: those carry real leaves. Small
  // ones, cut flat every other week: in photograph 279 the low hedge is a dark band with one thin bright line along its top.
- const park=group(sc);park.name='Hedges';leafHedge(park,leafy,low,{twig:'boxT',s:.25,every:.15,tint:[1.12,1.12,.80],skin:[1.45,1.42,1.30],seed:57,shoots:.012,name:'Hedges with leaves'});hedgerow(park,green,low);for(const o of park.children)if(o.name==='Clipped hedges')o.castShadow=true
+ const park=group(sc);park.name='Hedges';leafHedge(park,leafy,low,{twig:'boxT',s:.25,every:.15,tint:[1.12,1.12,.80],skin:[1.45,1.42,1.30],seed:57,shoots:0,name:'Hedges with leaves'});hedgerow(park,green,low,.52);for(const o of park.children)if(o.name==='Clipped hedges')o.castShadow=true
  yield
  // ---- the rail
  const board=paint('steel',0x1b2230);// Since 2023 the horses of the real show come in here, on the side of the clock house: a gap in the board and in its hedge, closed with barriers.

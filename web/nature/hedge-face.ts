@@ -45,7 +45,8 @@ export function hedgeSkin(low:boolean,tint:readonly [number,number,number]=[1,1,
  m.customProgramCacheKey=()=>'long-hedge'+(low?'':' deep')+tint
  return m
 }
-export function hedgerow(root:T.Object3D,list:Hedge[],low:boolean){
+// `fresh`: how light the sprigs are that stand out of it. From ten metres one is a blot of a few pixels, and lighter than the hedge it looks like confetti.
+export function hedgerow(root:T.Object3D,list:Hedge[],low:boolean,fresh=1){
  if(!list.length)return
  const p:number[]=[],i:number[]=[],r=rand(811),l=new Leaves(false,811,.5),all=list.reduce((a,[x0,z0,x1,z1])=>a+2*hypot(x1-x0,z1-z0),0),every=max(.09,all/4200),green=new T.Color()
  const at=(x:number,z:number,k:number)=>{const v=Math.sin(x*12.9898+z*78.233+k*37.719)*43758.5453;return v-Math.floor(v)}
@@ -57,11 +58,11 @@ export function hedgerow(root:T.Object3D,list:Hedge[],low:boolean){
   // Three weeks after the shears single sprigs stand out of the face again: with them a hedge has a depth when one rides along it.
   const near=max(0,1-hypot((x0+x1)/2,(z0+z1)/2)/90)
   if(!low&&every<.24&&near>0)for(const e of [-1,1]){const room=long*h,count=Math.min(900,round(room*7*near));for(let c=0;c<count;c++){
-   const t=long*r(),v=.10+.86*r()**.8,a=e*w/2*(.985+.05*r()),nx=-dz*e,nz=dx*e,f=.56+.40*r()*v
+   const t=long*r(),v=.10+.86*r()**.8,a=e*w/2*(.985+.05*r()),nx=-dz*e,nz=dx*e,f=(.56+.40*r()*v)*fresh
    l.twig('boxS',x0+dx*t-dz*a,y+h*v,z0+dz*t+dx*a,[nx*(.9+.5*r())+(r()-.5)*.8,.35+.8*r(),nz*(.9+.5*r())+(r()-.5)*.8],.26+.24*r(),PI*r(),{sway:.05+.06*v,ao:.55+.35*v*r(),tint:green.setRGB(f*1.02,f*1.05,f*.82),n:[nx*.85,.4,nz*.85]})}}
   // Against the sky and the sand the edge is one of leaves, not of a knife.
   if(!low&&every<.24)for(const e of [-1,1])for(let t=every*r();t<long;t+=every*(.7+.6*r())){
-   const a=e*w/2*(.90+.08*r()),f=.66+.24*r(),nx=-dz*e*.4,nz=dx*e*.4
+   const a=e*w/2*(.90+.08*r()),f=(.66+.24*r())*fresh,nx=-dz*e*.4,nz=dx*e*.4
    l.twig('boxS',x0+dx*t-dz*a,y+h*.955,z0+dz*t+dx*a,[nx+(r()-.5)*.7,1,nz+(r()-.5)*.7],.42+.30*r(),PI*r(),{sway:.05,ao:.75+.25*r(),tint:green.setRGB(f*1.02,f*1.05,f*.85),n:[nx*.8,.85,nz*.8]})
   }
  }
