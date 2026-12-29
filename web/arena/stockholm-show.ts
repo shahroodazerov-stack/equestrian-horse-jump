@@ -55,15 +55,23 @@ export function wallBoards(k:Works){
 }
 // ---- The tent of the guests
 export function guests(k:Works,s:Stage,seats:Seating){
- const {b,low}=k,{x,z,long,wide}=tent,L=long/2;pavilion(k,{x,z:z+wide/2,yaw:PI,long,wide,ground:G,eave:5.1,rise:4.35,bay:5.2,sides:['open','window','white','window'],gable:['white','white'],roof:0xd3d4d2,folds:1.1,tones:[0xd6d7d4,0xcccecc,0xd2d2cc,0xc8cac8,0xd5d3cb]})
+ const {b,low}=k,{x,z,long,wide}=tent,L=long/2;pavilion(k,{x,z:z+wide/2,yaw:PI,long,wide,ground:G,eave:5.1,rise:4.35,bay:5.2,sides:['open','window','glass','window'],gable:['white','white'],roof:0xd3d4d2,post:0xcfc6b2,folds:1.1,tones:[0xd6d7d4,0xcccecc,0xd2d2cc,0xc8cac8,0xd5d3cb]})
  const f=new Face(b,x,G,z,PI);for(const [o0,o1,h] of [[-8.4,-.55,.95],[-16.6,-8.4,1.5]] as const)deck(k,f,{u0:-L+.1,u1:L-.1,o0,o1,h,wall:0xe9e8e3,floor:0x77726a,wallAs:'render'});railing(k,f,-L+.4,L-.4,1.5,-8.5,0x9aa0a2)
  for(const u of [-22,-7,8,23])steps(k,f,u,1.6,.55,-8.4,0x77726a,0xa9afb1)
  // A white ledge the whole way, a glass on it here and there, roses and geraniums hanging over its edge.
  for(let i=0;i<13;i++){const a=-L+.15+i*(2*L-.3)/13,c=-L+.15+(i+1)*(2*L-.3)/13;f.box(white(),a+.01,c-.01,.0,1.52,-.58,-.44,'b');f.box(white(),a,c,1.52,1.57,-.84,-.38,'')}
  {const g=garden(s.site,low,31),q=(u:number,d:number):Corner=>{const p=f.at(u,0,d);return [p[0],p[2]]};for(let i=0;i<13;i++){const a=-L+.5+i*(2*L-.6)/13,c=a+3.4+1.2*lot([i,8,2]);g.bed([q(a,-.30),q(c,-.30),q(c,-.62),q(a,-.62)],{leaf:'broad',flower:'roses',tints:i%3===1?[0xf0ece6,0xf2dfe2,0xe8a7b8]:[0xd76a92,0xe08aa9,0xc84f7d,0xeec3d0],h:.24,s:.13,y:1.32,gap:.2});}g.end(s.root)}
  seats.fill(f,-L+.8,L-.8,-7.9,-1.2,.95,141,.84,2.0);seats.fill(f,-L+.8,L-.8,-16,-9.2,1.5,143,.72,2.1)
- // Behind the tables a bar in navy, and the light that falls in from the side where the horses warm up.
- f.box(N(),-26,26,1.5,4.2,-18.4,-18.2,'kb');f.box(white(),-22,22,1.5,2.6,-17.6,-17.1,'b');for(let i=0;i<8;i++)k.person(...f.at(-20+i*5.6+1.7*lot([i,1,41]),1.5,-17.95),false,PI)
+ // Behind the tables the bar: black boards between posts, a cold room, a board of the show with a screen before it, and gaps. Over it the panes of the back wall let the day in.
+ f.box(white(),-22,22,1.5,2.6,-17.6,-17.1,'b')
+ {const w=2*L/13,rows='ddpdobddpododd',ink=()=>paint('fibre',0x1c1b1c),post=()=>paint('zinc',0xa9a69c),pale=()=>paint('render',0xc9c6bb)
+  for(let i=0;i<13;i++){const a=-L+i*w+.12,c=a+w-.24,m=(a+c)/2,q=rows[i],t=lot([i,4,57])
+   if(q==='d'){const h=3.95+.25*t;f.box(ink(),a,c,1.5,h,-18.4,-18.25,'kb');if(!low){for(let j=0;j<4;j++){const u=a+.06+j*(c-a-.12)/3;f.box(post(),u-.035,u+.035,1.5,h+.05,-18.25,-18.17,'kb')}
+     // Shelves with glasses and bottles, no two of a length.
+     const u0=a+.3+t*.8,u1=u0+1.6+1.4*lot([i,5,57]);for(const v of [2.75,3.15]){f.box(post(),u0,u1,v,v+.03,-18.17,-17.95,'k');for(let u=u0+.08;u<u1-.08;u+=.13+.16*lot([u,v,58]))f.box(paint(lot([u,v,59])>.6?'glass':'fibre',[0x3c4a33,0x6e4a2a,0xc8ccc8,0x8a2f2c][Math.floor(4*lot([u,v,60]))]),u,u+.07,v+.03,v+.16+.14*lot([u,v,61]),-18.1,-18.03,'kb')}}}
+   else if(q==='p'){f.box(pale(),a,c,1.5,3.75,-18.4,-18.25,'kb');f.box(paint('steel',0xdadcd8),m-.9+t,m-.1+t,1.5,3.45,-18.25,-17.65,'b');if(!low)f.box(paint('zinc',0x8d9194),m-.18+t,m-.14+t,2.3,2.8,-17.65,-17.60,'kb')}
+   else if(q==='b'){f.box(paint('canvas',0x4f86bd),a,c,1.5,3.9,-18.4,-18.3,'kb');f.box(paint('canvas',0xe3b94a),a+1.5,a+2.15,1.5,3.9,-18.3,-18.28,'kb');f.box(paint('canvas',0xdfe3e2),a,c,1.5,2.35,-18.28,-18.26,'kb');f.box(black(),m+.1,m+1.5,2.75,3.55,-17.9,-17.82,'b');f.box(post(),m+.76,m+.84,1.5,2.75,-17.88,-17.82,'b')}}}
+ for(let i=0;i<8;i++)k.person(...f.at(-20+i*5.6+1.7*lot([i,1,41]),1.5,-17.95),false,PI)
  if(!low)for(let i=0;i<=13;i++){f.box(black(),-L+i*5.2-.16,-L+i*5.2+.16,4.35,4.8,-.75,-.42,'k');if(i<13)f.box(paint('fibre',0x202327),-L+i*5.2+1.3,-L+i*5.2+3.9,5.55,5.62,-4.6,-4.5,'')}
  // Guests who stand at the ledge and whoever brings them something.
  for(let i=0;i<(low?10:34);i++)k.person(...f.at(-L+1+(2*L-2)*lot([i,1,43]),.95,-1.05-.5*lot([i,2,43])),false,PI+.8*(lot([i,3,43])-.5))
