@@ -11,7 +11,7 @@ import {paint} from './surfaces'
 
 const {PI,abs,cos,max,min,round,sin}=Math
 // Portland stone under many coats of limewash, the bare stone of the lantern, and old lead in small panes.
-const wash=()=>paint('precast',0xc6bfae),bare=()=>paint('precast',0xa9a292),leaded=()=>paint('glass',0x2b343b),came=()=>paint('zinc',0x62686b),oak=()=>paint('timber',0x4f3524),dim=()=>paint('render',0x191714)
+const wash=()=>paint('precast',0xc3bdb0),bare=()=>paint('precast',0x9b968a),leaded=()=>paint('glass',0x2b343b),sheen=()=>paint('canvas',0xbdb8ae),came=()=>paint('zinc',0x8c9190),oak=()=>paint('timber',0x4f3524),panel=()=>paint('timber',0x66452b),dim=()=>paint('render',0x191714)
 
 // A wall with openings that go through it: the front between them, and the sides of each.
 function pierced(f:Face,m:()=>ReturnType<typeof paint>,u0:number,u1:number,v0:number,v1:number,o:number,deep:number,holes:readonly (readonly [number,number,number,number])[]){
@@ -35,6 +35,8 @@ export function range(k:Work){
   for(let i=0;i<n;i++){
    const u=a+(i+.5)*d,g=.55+.6*lot(f.at(u,1),6),P=(k_:number,w:number,o:number)=>f.at(u-k_*cos(w),y1+k_*sin(w),o)
    b.hue=[g,g*1.02,g*1.05];f.sheet(leaded(),u-r,y0,u+r,y1,-deep+.03);for(let j=0;j<q;j++)b.tri(leaded(),f.at(u,y1,-deep+.03),P(r,PI*(j+1)/q,-deep+.03),P(r,PI*j/q,-deep+.03));b.hue=undefined
+   // The lattice of the old panes throws the sky back: grey and light over most of the window, dark where the arch and the sill keep it off (0255).
+   if(i%7!==3){const t=.34+.16*lot(f.at(u,3),6),low_=y0+.55+.9*lot(f.at(u,4),7);b.hue=[t,t*1.07,t*1.17];f.sheet(sheen(),u-r+.03,low_,u+r-.03,y1+.12,-deep+.034);b.hue=undefined}
    // Rubbed red brick around it, each side cut in long and short, and the panel that is set back in a frame of the same.
    for(let j=0;j<q;j++){const t=PI*j/q,w=PI*(j+1)/q;b.quad(red(),P(r,t,.09),P(r,w,.09),P(r+.36,w,.09),P(r+.36,t,.09));b.quad(red(),P(r,t,-.12),P(r,w,-.12),P(r,w,.09),P(r,t,.09))}
    for(const s of [-1,1]){const x=u+s*r;f.box(red(),min(x,x+s*.34),max(x,x+s*.34),y0,y1,-.12,.09,'kb')}
@@ -44,7 +46,7 @@ export function range(k:Work){
   // The covered walk: pairs of columns, a beam with words on it, behind them oak panels under a cream wall with the slabs of the regiments.
   const D=3.0,g=f.turned(0,0,D,0),y=5.75,Q=c-a,W=wash(),bays=n;f.sheet(paint('render',0xb7ad97),a,4.42,c,y+.2,.03);f.box(W,a,c,y,6.62,D-.55,D,'k');f.box(W,a-.05,c+.05,6.62,6.76,D-.62,D+.12,'k');f.box(W,a-.10,c+.10,6.76,6.92,D-.7,D+.26,'k')
   b.quad(lead(),f.at(a,6.93,D+.26),f.at(c,6.93,D+.26),f.at(c,7.18,0),f.at(a,7.18,0));f.box(W,a,c,y+.18,y+.30,0,D-.5,'t')
-  f.box(oak(),a,c,court,4.30,0,.10,'k');f.box(oak(),a,c,4.30,4.42,0,.20,'k');f.box(oak(),a,c,court,court+.24,.10,.15,'k')
+  f.box(panel(),a,c,court,4.30,0,.10,'k');f.box(panel(),a,c,4.30,4.42,0,.20,'k');f.box(oak(),a,c,court,court+.24,.10,.15,'k')
   if(!low){const m=round(Q/1.02);for(let i=0;i<=m;i++){const u=a+Q*i/m;f.box(oak(),max(a,u-.07),min(c,u+.07),court+.24,4.30,.10,.15,'ktb')}}
   f.box(oak(),a+.4,c-.4,court+.42,court+.50,.15,.62,'');for(let i=0;i<=(low?4:14);i++){const u=a+.6+(Q-1.2)*i/(low?4:14);f.box(oak(),u-.05,u+.05,court,court+.42,.46,.56,'b')}
   for(let i=0;i<bays;i++)for(let j=0;j<3;j++){const u=a+(i+(j+.5)/3)*d,t=lot(f.at(u,2),8),s=lot(f.at(u,2),9),w=.34+.10*s;b.hue=[.8+.3*s,.8+.3*s,.78+.3*s];f.box(t<.34?dim():t<.8?paint('render',0x8f897c):paint('timber',0x3c3026),u-w,u+w,4.60,5.42+.12*s,.03,.15,'k')}b.hue=undefined
