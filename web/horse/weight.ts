@@ -50,7 +50,7 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  const v=came??s[4],u=air?early/Math.max(2.4,.58*v):no?left:near!.left/Math.max(2.4,.58*v),here=there.left*begun(s,version)*(said&&came===undefined?1-smooth(stopped/(version<26?.45:.32)):smooth((v-2.4)/1.6)*(said?1:smooth((stopped-1)/.6))),w=free*here
  const {need,sits}=effort(s,g.h,version)
  // A horse that has made up his mind to stop forgets the fence, and the core shows it to him once more two ticks before he does: nobody gathers himself in those.
- const knows=version<strides?1:1-smooth((.40-u)/.12)*(1-(air?Math.max(smooth(was(s[36],s[19]*s[43])/.45)*ebbs(s[36],s[19]*s[43],.14),smooth(s[19]*s[43]/.14)):smooth(readiness(s,version)/.45)))
+ const knows=version<strides?1:1-smooth((.40-u)/.12)*(1-(air?Math.max(smooth(was(readiness(s,version),s[19]*s[43])/.45)*ebbs(readiness(s,version),s[19]*s[43],.14),smooth(s[19]*s[43]/.14)):smooth(readiness(s,version)/.45)))
  // The push counts seconds and not shares of the flight: over a low fence, taken fast, it lasts longer than free.
  if(version>=strides){const t=air?s[19]*s[43]:-1,ready=readiness(s,version);m.up+=here*need*(rears(ready,s[7],t,s[10])+keeps(s[18],t)+(air?0:crouches(s[16],s[7],s[10])));m.neck-=here*need*stretches(ready,s[7],t,s[10]);m.pitch-=here*need*leans(s[18],t);const load=here*need*squats(ready,t,s[4]);m.sink+=.105*load;m.tuck+=.05*load}
  if(free<=0)return
