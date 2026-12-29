@@ -7,7 +7,7 @@ import type {Plant} from '../groves'
 import {lie,type Spot} from './real/ground'
 import type {Walk} from './real/terrace'
 
-const {abs,hypot,max,min,round}=Math
+const {abs,hypot,max,min,round,sin}=Math
 // The survey leaves this box to us (`own` in tools/assets/places/sites.py).
 export const box=[-125,-140,125,145] as const
 export const half=38,near=60,far=-50
@@ -35,16 +35,19 @@ const pairs=(a:readonly number[]):Spot[]=>Array.from({length:a.length>>1},(_,i)=
 const taken=[[-89,-37,-41,69],[41,-37,91,70],[-43,60,42,113],[-45,-90,46,-50],[-59,60,-37,100],[38,60,72,100],[-78,72,-54,100]]
 const off=(p:readonly number[],x:number,z:number)=>{let d=1e9;for(let i=2;i<p.length;i+=2){const a=p[i-2],b=p[i-1],e=p[i]-a,f=p[i+1]-b,t=max(0,min(1,((x-a)*e+(z-b)*f)/(e*e+f*f)));d=min(d,hypot(x-a-t*e,z-b-t*f))}return d}
 export function trees(){
- const r=rand(1682),list:(Omit<Plant,'y'>&{up?:number})[]=[],names=['lime0+','lime1+']
+ const r=rand(1682),list:(Omit<Plant,'y'>&{up?:number})[]=[],names=['lime0+','lime1+','maple1+']
  for(const row of rows){
   // Young limes, clipped once and left to grow since, no two of a height: round heads, six to ten metres high, yellow where the sun comes through.
   const p=pairs(row);let left=2*r();for(let i=1;i<p.length;i++){const [a,b]=p[i-1],[c,d]=p[i],l=hypot(c-a,d-b);let s=left;for(;s<l;s+=5.6+.8*r()){
    const x=a+(c-a)*s/l+.5*(r()-.5),z=b+(d-b)*s/l+.5*(r()-.5);if(abs(x)>124||z<-139||z>144)continue
    if(taken.some(([q,w,e,t])=>x>q&&x<e&&z>w&&z<t)||tracks.some(([t,w])=>off(t,x,z)<w/2+1.2)||r()<.07)continue
-   const far=z<-62||abs(x)>112,h=(far?6.9:5.9)+3.0*r(),q=r();list.push({kind:'olive',name:names[r()<.55?0:1],x,z,h,w:h*(.43+.15*r()),yaw:r()*6.283,tint:1.02+.46*r(),dye:[1.02+.22*q,1.0+.07*q,.80-.20*q],up:0})}left=s-l}
+   const far=z<-62||abs(x)>112,h=(far?6.9:6.0)+3.1*r(),q=r(),k=r(),n=k<.22?0:k<.70?1:2;list.push({kind:'olive',name:names[n],x,z,h:n===2?.93*h:h,w:h*(n===2?.36+.07*r():.46+.14*r()),yaw:r()*6.283,tint:1.02+.46*r(),dye:n===2?[1.12+.22*q,1.02+.07*q,.62-.12*q]:[1.02+.22*q,1.0+.07*q,.80-.20*q],up:0})}left=s-l}
  }
  // Three shrubs on the lawn before the water, never clipped.
- for(const [x,z,h] of [[-.6,-190,2.2],[2.4,-188,1.3],[10.6,-191,2.4]])list.push({kind:'olive',name:'maple1+',x,z,h,w:h*.62,yaw:x*2,tint:.9,up:0})
+ for(const [x,z,h] of [[-.6,-190,2.2],[2.4,-188,1.3],[10.6,-191,2.4]])list.push({kind:'olive',name:'maple1+',x,z,h:h*1.3,w:h*.86,yaw:x*2,tint:.9,up:-.34*h})
+ // Behind the boards of the pool, at both ends of the dam and where the walk meets the way: young shrubs out of the pot, loose and none like the next (photograph 477).
+ for(const [x,z,h,k] of [[.6,-119.5,2.6,1],[-22.7,-127,2.0,0],[-21.4,-126,1.4,1],[-18.9,-122,1.0,0],[17.0,-124,1.7,0],[20.6,-129,2.1,1],[18.6,-124.5,1.0,0],[26.8,-126.5,1.6,1],[-3.6,-143.5,1.35,0],[4.8,-143.6,1.4,0],[-5.2,-181,1.9,1],[5.9,-180,2.1,1],[-19.6,-178,.8,0]])
+  list.push(k?{kind:'olive',name:'lime1+',x,z,h:h*1.28,w:h*.66,yaw:x*2+z,tint:.9+.2*r(),dye:[.52,.60,.62],up:-.30*h}:{kind:'scrub',name:'hazel0',x,z,h,w:h*.86,yaw:x*2+z,tint:.95+.2*r(),dye:[1.0,1.0,.82],up:0})
  return list
 }
 // ---- what lies behind the survey, 700 to 2,900 metres ahead: the long canal with the basin where its arms cross it, the basin at
@@ -110,6 +113,11 @@ export function park(){
  strip(-2131,-2460,open([[-740,wood],[-27,wood],[-13.8,gravel],[13.8,grass],[27,gravel],[740,wood]]));strip(-2460,-2700,open([[-740,wood],[-60,grass],[-34,wood],[34,gravel],[60,wood],[740,grass]]))
  return {p,c,i}
 }
+// The woods beside the ring in the first days of August (photographs 99, 477, 766): olive more than green, and the chestnuts have burnt leaves by then, whole groups of
+// them on the right, one here and there on the left. Between them stand limes that are still fresh, and hornbeams almost black.
+export const greens=(x:number,z:number):readonly [number,number,number]=>{
+ const q=sin(x*12.9898+z*78.233)*43758.5453,k=q-Math.floor(q),g=.5+.28*sin(x*.071+1.7)+.22*sin(z*.083-.6+x*.021),burnt=(x>0?.44:.20)*g,f=.86+.30*((k*7.3)%1)
+ const c=k<burnt?[1.46,1.02,.60]:k<burnt+.18?[1.24,1.16,.66]:k>.84?[.78,.82,.72]:[1.12,1.02,.76];return [c[0]*f,c[1]*f,c[2]*f]}
 export const gone=(x:number,z:number)=>z<-553&&abs(x-5)<152
 // Limes and planes, clipped to a wall seventeen metres high where they face the water, and grown woods behind them. A clipped
 // tree has leaves down to the grass, so its stem stands in the ground here.
@@ -152,7 +160,7 @@ export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
  for(const [x,z] of [[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){let best=0,e=1e9;rim.forEach((p,k)=>{const q=hypot(p[0]-x,p[1]-z);if(q<e){e=q;best=k}});rim[best]=[x,z]}
  for(const u of low?[.15,.35,.6,.82]:[.07,.15,.24,.34,.45,.57,.70,.80,.90])lines.push(last.map((p,k):Spot=>[p[0]+(rim[k][0]-p[0])*u,p[1]+(rim[k][1]-p[1])*u]));lines.push(rim)
  const all=trees(),stroke=(c:CanvasRenderingContext2D,p:readonly number[],w:number)=>{c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();pairs(p).forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));c.stroke()}
- return lie(sc,{lines,box:[...box],rise,low,name:'Ground of the Etoile Royale',tones:{grass:0x72874f,dry:0x82824e,gravel:0xc6bba5,paving:0x8d8a84,litter:0x8a6f4c},
+ return lie(sc,{lines,box:[...box],rise,low,name:'Ground of the Etoile Royale',tones:{grass:0x5b763a,dry:0x676c3b,gravel:0xc6bba5,paving:0x8d8a84,litter:0x8a6f4c},
   paint:c=>{
    for(const p of all){const q=p.w*1.5,g=c.createRadialGradient(p.x,p.z,q*.1,p.x,p.z,q);g.addColorStop(0,'rgba(0,190,0,.8)');g.addColorStop(1,'rgba(0,120,0,0)');c.fillStyle=g;c.fillRect(p.x-q,p.z-q,2*q,2*q)}
    // Ground nobody has sown again: under the scaffolding, along the fence of the builders, where the crane stood.

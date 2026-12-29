@@ -18,7 +18,7 @@ import type {Built,Stage} from './real/stage'
 import {walk} from './real/terrace'
 import type {Kit} from './rome-timber'
 import {Cloths} from './rotterdam-cloth'
-import {box,fence,ground,masts as poles,rise,south,trees,west,westYaw} from './rotterdam-plan'
+import {box,fence,greens,ground,masts as poles,rise,south,trees,west,westYaw} from './rotterdam-plan'
 import {ring} from './rotterdam-ring'
 import {grandstand} from './rotterdam-stand'
 import {screenAt,tents} from './rotterdam-tents'
@@ -36,7 +36,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  strolls(sc,[{way:[[-57.4,50],[-58.2,28],[-57,4],[-53,-7]],n:7,wide:2.2},{way:[[-50,-10],[0,-20.4],[40,-29.4]],n:6,wide:2.6},{way:[[41,55],[52.4,41.5],[46,16],[39.5,-10]],n:5,wide:2},{way:[[27,82],[4.5,85.8],[-22.8,94.8],[-40,103]],n:5,wide:2}],{low,seed:1937,ground:(x,z)=>rise(x,z)+.03})
  grandstand(stage,cloth);yield
  yield*tents(kit,cloth,stage,low);yield
- const things=yield*ring(kit,work,cloth,site,stage.c,low);yield
+ const things=yield*ring(kit,work,cloth,site,stage.c,low,root);yield
  // Five masts, galvanised, with two round lamps each: enough for lessons in winter.
  masts(root,poles.map(([x,z],i)=>({x,z,h:15.6+.25*(i%3),pole:'tube' as const,foot:.30,neck:.15,colour:0x968c7f,aim:[0,22] as const,lamps:{cols:2,rows:1,gap:[.82,.5] as const},plain:true,ladder:false,rod:0})),{lit:false,low})
  manege(b,low,rand(1938))
@@ -53,7 +53,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  return {things,screens:[{x:sx+.03*sin(yaw),y,z:sz+.03*cos(yaw),yaw,w,h}]}
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
-export const rotterdam:Setting={fair:null,whole,land:{plants:trees().map(p=>({up:0,...p})),
+export const rotterdam:Setting={fair:null,whole,land:{greens,plants:trees().map(p=>({up:0,...p})),
  // The riding school is built above from its photographs. What the map has beside it stands too high: over the tents one sees only trees there.
  town:b=>{const x=b.p.filter((_,i)=>i%2===0),z=b.p.filter((_,i)=>i%2),cx=(min(...x)+max(...x))/2,cz=(min(...z)+max(...z))/2;return max(...x)>-70&&min(...x)<-140&&cz>20&&cz<70&&cx<-80?undefined:cx>-150&&cx<-94&&cz>-90&&cz<20?{...b,h:min(b.h,5.2)}:b},
  keep:(x,z,h)=>!inner(x,z)&&(h<=0||hypot(x,z)<900)}}
