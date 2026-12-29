@@ -275,7 +275,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     {vec2 w_=vec2(${Math.sin(rig.ember.at*Math.PI/180).toFixed(4)},${(-Math.cos(rig.ember.at*Math.PI/180)).toFixed(4)});float side_=smoothstep(-.3,.9,dot(normalize(ray.xz),w_)),own_=clamp(dot(albedo,vec3(.2126,.7152,.0722))/.054,.25,2.6);
      // The folds as one sees them from two miles off: the lie of the land over a hundred metres counts, single bushes little.
      vec2 lie_=.65*(textureGrad(slope,at,dx*10.,dy*10.).xy*2.-1.)+.35*N.xz;float patch_=clamp(dot(pow(textureGrad(map,at,dx*10.,dy*10.).rgb,vec3(2.2)),vec3(.2126,.7152,.0722))/.128,.3,2.4);
-     vec3 slate_=mix(vec3(.0160,.0125,.0200),vec3(.0215,.0200,.0370),side_),plum_=vec3(.0082,.0068,.0088)*pow(patch_,.32)*pow(own_/patch_,.30)*clamp(.62+2.6*dot(lie_,w_),.30,1.75);
+     vec3 slate_=mix(vec3(.0160,.0125,.0200),vec3(.0215,.0200,.0370),side_),plum_=vec3(.0093,.0070,.0086)*pow(patch_,.32)*pow(own_/patch_,.30)*clamp(.62+2.6*dot(lie_,w_),.30,1.75);
      sum_=mix(mix(slate_,plum_,exp(-far_/14000.)),mix(sum_*.55,slate_,.78),side_);}`:''}`:''}
     gl_FragColor=vec4(sum_,c.a);
     #include <colorspace_fragment>
