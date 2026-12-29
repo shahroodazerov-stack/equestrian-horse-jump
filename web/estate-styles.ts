@@ -51,7 +51,7 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  dusk?:boolean,
  // `sown`: what grows where the map has a tree, if the place knows better.
  sown?:(p:Plant)=>Plant|undefined,
- keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number,on?:number,at?:number})[],town?:(b:Building,far:boolean)=>Building|Building[]|undefined,built?:Building[],mark?:(m:Mark)=>Mark|undefined,quay?:number,
+ keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number,on?:number,at?:number})[],town?:(b:Building,far:boolean)=>Building|Building[]|undefined,built?:Building[],/* Trees round the houses beyond the edge of the survey. */uphill?:(far:readonly Building[])=>(Omit<Plant,'y'>&{at:number})[],mark?:(m:Mark)=>Mark|undefined,quay?:number,
  // Water that leaves the survey ahead goes on in these triangles, and the place brings the land beside it, `free` from x to x beyond z. walls: the trees that
  // the water shows, left and right of it, where they begin and how high they stand over it. Beyond the other edges is land.
  canal?:{v:number[],i:number[],free:[number,number,number],walls:[number,number,number,number]},
