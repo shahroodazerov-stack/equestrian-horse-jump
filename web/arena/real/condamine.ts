@@ -24,9 +24,10 @@ const calm=(c:number,k=.28)=>{const r=c>>16,g=c>>8&255,b=c&255,l=.3*r+.59*g+.11*
 const plaster=(...c:number[]):Skin[]=>c.map(v=>[render,calm(v)] as const)
 const flat=(kind:number,awning:keyof typeof cloth|undefined,wall:number,trim:number,o:Partial<Style>={}):Partial<Style>=>({kind:kind+100*(awning?cloth[awning]:0),walls:plaster(wall),trim:[calm(trim)],roofs:[[gravel,0xb9b2a4]],deck:[gravel,0xb4ada0],storey:3.1,...o})
 const known:Record<string,Partial<Style>>={
- 'Le Shangri-La':flat(front.long+parapet.glass,'white',0xe9e3d6,0xfbf8f1),
+ // Ledges the colour of cream, grey panes, white shutters between piers of brown brick, and only three or four of its awnings let down (0183).
+ 'Le Shangri-La':{...flat(front.long+parapet.glass,'linen',0xd9c9b2,0xfbf8f1),trim:[0xfdf3e2],wrap:true},
  // Cream, the lightest front in the row, with dark rooms behind its loggias; hardly anybody has the awning down (0183).
- 'Palais Héraclès':{...flat(front.loggia+parapet.solid,undefined,0xf0dfae,0xf2e6c4),walls:[[render,0xfbf3dc]],trim:[0xfffaea]},
+ 'Palais Héraclès':{...flat(front.loggia+parapet.solid,undefined,0xf0dfae,0xf2e6c4),walls:[[render,0xf3e8cf]],trim:[0xf8efda]},
  // Bands of terracotta before long balconies, the walls behind them a pale grey rose (0183).
  'Les Caravelles':flat(front.long+parapet.solid,undefined,0xc9b4ad,0x9c5f4e),
  'Ermanno Palace':flat(front.long+parapet.glass,'plain',0xb7a68a,0xd9cfb8),
@@ -51,7 +52,8 @@ const known:Record<string,Partial<Style>>={
  // Cream walls, white round the windows, a balustrade along the edge of the roof.
  'Pensionnat des Dames de Saint-Maur':{kind:2,walls:plaster(0xf0dfb2),trim:[0xfaf4e2],storey:4.4,deck:[gravel,0xc4b9a4]},'Foyer Sainte-Dévote':{kind:2,walls:plaster(0xf3e6c6),trim:[0xfbf7ea],storey:4,deck:[gravel,0xc4b9a4]},"Ministère d'État":{kind:2,walls:plaster(0xefe2c2),trim:[0xf9f3e2],storey:4.6,deck:[gravel,0xbfb5a0]},
 }
-const sheet:Partial<Style>={kind:-3,walls:[[render,0xb0906a]],trim:[0xb0906a],roofs:[[gravel,0xa89c86]],deck:[gravel,0xa89c86],parapet:0,storey:3.1}
+const sheet:Partial<Style>={kind:-3,walls:[[render,0xbca88e]],trim:[0xbca88e],roofs:[[gravel,0xa89c86]],deck:[gravel,0xa89c86],parapet:0,storey:3.1}
+const pane:Partial<Style>={...sheet,walls:[[render,0x4a545c]],trim:[0x4a545c]}
 const old=(o:Partial<Style>={}):Partial<Style>=>({kind:front.row,walls:plaster(0xf1e6d0),trim:[0xf4ecd9],roofs:[[clay,0xb0643f],[clay,0xa65a3a],[clay,0xbb7550]],pitch:.34,storey:3.3,parapet:1,...o})
 const area=(p:number[])=>{let a=0;for(let i=0,n=p.length/2;i<n;i++){const j=(i+1)%n;a+=p[2*i]*p[2*j+1]-p[2*j]*p[2*i+1]}return a/2}
 // A block of the survey along the rampart holds a dozen houses. Here they are taken apart again along every side that sees the harbour.
@@ -88,13 +90,16 @@ function placed(b:Building,far:boolean):Building|Building[]|undefined{
  // Measured on 0183 from the camera's own place. The slab of the Shangri-La is seventeen metres deep and sixty long, with a plain sandy end wall
  // towards the harbour; what the survey has before it on the side of the ring are two low floors under a terrace. The Caravelles and the house
  // behind it have twelve floors and no more.
- if(b.n==='Le Shangri-La')return [{...b,s:undefined,p:[125.4,140.1,108.9,138.1,103.7,198.7,118.1,200.3],own:known[b.n]},
+ if(b.n==='Le Shangri-La')return [{...b,s:undefined,p:[125.26,141.69,117.42,140.74,117.56,139.15,108.9,138.1,103.7,198.7,118.1,200.3],own:known[b.n]},
   // Half of that end wall is one sheet of sandy brick without a window; it goes up past the terrace to the house of the lifts.
-  {...b,n:'',h:b.h+1,r:0,s:undefined,p:[125.65,139.75,117.7,138.79,117.5,140.4,125.46,141.34],own:sheet},{...b,n:'',h:b.h+4,r:0,s:undefined,p:[125.65,139.75,122.08,139.32,121.5,144.3,125.05,144.7],own:sheet},{...b,n:'',h:7.4,r:0,s:undefined,p:[108.6,138.1,89.3,135.8,82,195.9,103.4,198.7],own:flat(front.long+parapet.solid,'white',0xe6d2c4,0xf1ebe0)}]
- // The two before it have tiles, a brown rose and not orange: a long one with rosy balconies and awnings, and in front of its end a red one with
- // white round the windows.
- if(!far&&b.k===1&&!b.n&&spot(b,121,122))return {...b,s:undefined,own:{...flat(front.long+parapet.solid,'rose',0xd9b9aa,0xd8a798),roofs:[[clay,0x9d7a6c]],pitch:.30}}
- if(!far&&b.k===3&&!b.n&&spot(b,166,134))return {...b,s:undefined,own:old({walls:[[render,0x87403a]],trim:[0xe9dfd2],roofs:[[clay,0x94705f]],pitch:.30})}
+  {...b,n:'',h:b.h+1,r:0,s:undefined,p:[125.51,141.34,117.56,140.38,117.36,141.99,125.32,142.93],own:sheet},{...b,n:'',h:b.h+4,r:0,s:undefined,p:[125.55,140.95,121.98,140.52,121.36,145.89,124.91,146.29],own:sheet},
+  // Beside its balconies it has one small window on every floor.
+  ...Array.from({length:9},(_,i)=>({...b,n:'',y:b.y+b.h-2.9-i*3.1,h:1.25,r:0,s:undefined,p:[119.62,140.56,118.62,140.44,118.6,140.6,119.6,140.72],own:pane})),{...b,n:'',h:7.4,r:0,s:undefined,p:[108.6,138.1,89.3,135.8,82,195.9,103.4,198.7],own:flat(front.long+parapet.solid,'white',0xe6d2c4,0xf1ebe0)}]
+ // The three before it, measured the same way: eight floors under brown tiles with rosy balconies, before its end a red one of six with white round
+ // the windows, and to the right of both a low rose house with a white terrace on its roof. The survey guesses all three at a third of that.
+ if(!far&&b.k===1&&!b.n&&spot(b,121,122))return {...b,h:31,s:undefined,own:{...flat(front.long+parapet.solid,'rose',0xe2d0c6,0xe0b9ac),roofs:[[clay,0x9d7a6c]],pitch:.30}}
+ if(!far&&b.k===0&&!b.n&&spot(b,104,92))return {...b,h:24.6,r:2,s:undefined,own:{kind:2,walls:[[render,0x97443c]],trim:[0xefe6da],roofs:[[clay,0x9d7a6c]],pitch:.30,storey:3.6}}
+ if(b.n==='Albatros')return {...b,h:20.6,s:undefined,own:{...flat(front.long+parapet.solid,'rose',0xcf9a92,0xf1e8e0),wrap:true}}
  if(b.n==='Les Caravelles')b={...b,h:38};if(b.n==='Ermanno Palace')b={...b,h:39.5};if(b.n==='Le Schuylkill')b={...b,h:72};if(b.n==='Le Winch')b={...b,h:21.5}
  // On the slope under the Jardin Exotique the floors of the Ligures step up from both sides to a point, every one with a balcony along it (0183).
  if(b.n==='Les Ligures')return terraced(b)

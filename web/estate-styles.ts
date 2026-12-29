@@ -11,7 +11,7 @@ import type {Plan as CityPlan} from './skyline/city'
 // wall, 5 balconies, 6 shed or hall, 7 shops below tall windows, 8 church.
 // A wall or roof is a photograph (see tools/assets/places/walls.py) and a tint.
 export type Skin=readonly [number,number]
-export type Style={kind:number,walls:readonly Skin[],roofs:readonly Skin[],deck:Skin,trim:readonly number[],storey:number,pitch:number,parapet:number,chimneys?:number}
+export type Style={kind:number,walls:readonly Skin[],roofs:readonly Skin[],deck:Skin,trim:readonly number[],storey:number,pitch:number,parapet:number,chimneys?:number,/* Its narrow ends have the long balconies too, and they go on round the corner. */wrap?:true}
 export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,office?:Partial<Style>,hall?:Partial<Style>,barn?:Partial<Style>,church?:Partial<Style>,palace?:Partial<Style>,hut?:Partial<Style>,stand?:Partial<Style>,
  shutter?:number,balconies?:number,fronts?:boolean,/* Lit flats have a lamp, a curtain and a dark rail before them, and are no bright squares. */rooms?:boolean,spires?:number,woods:string,lawn:number,field:number,earth:number,soil?:number,paving:number,stripes?:boolean,tufts?:boolean,/* How much a show has walked its lawn down, 0 to 1. */worn?:number,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,breakers?:boolean,chop?:number,/* Rows of single crests out to the horizon, so many metres long. */crests?:number,open?:number,fall?:number,deep?:number,shallow?:number,
  // The water half a kilometre out, where the bank ends and it turns blue. Without it the deep colour runs to the horizon.
@@ -41,7 +41,8 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  distant?:{air:number,light:number,near:number,dusk?:readonly [number,number,number,number,number],low?:number},
  // What share of the sky's light, in each colour, falls by day on the walls of its town. A front that looks away from the sun has other houses
  // before it and half a sky over it, and the light that the ring counts with is that of an open field.
- umbra?:readonly [number,number,number],
+ // Three more numbers are the same for the houses at the ring itself, which stand over sunlit ground: up to 170 metres, and none of it left at 420.
+ umbra?:readonly [number,number,number]|readonly [number,number,number,number,number,number],
  // The same after sunset, while the sky over the hills still gives a blue light of its own.
  gloaming?:readonly [number,number,number],
  // afterglow: in the evening class, when the sun has gone, what its last light is worth on the houses, red, green and blue. Without it they have the blue of a harbour.

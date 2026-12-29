@@ -115,7 +115,7 @@ function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=fals
  const gone=Math.hypot(q[0],q[1]),kin=style.kind%100,built=rich&&scale===1&&gone<560&&(depth[kin]!==undefined||kin===13),runs:{run:number[],L:number,deep:boolean}[]=[]
  for(let done=0;done<n;){
   const run=[(first+done)%n];while(run.length<n-done&&!bend((first+done+run.length)%n))run.push((first+done+run.length)%n)
-  const L=run.reduce((s,i)=>s+len[i],0),slim=kin!==13&&L<17&&top>L+1&&kin<12
+  const L=run.reduce((s,i)=>s+len[i],0),slim=kin!==13&&L<17&&top>L+1&&kin<12&&!(style.wrap&&L>8)
   runs.push({run,L,deep:built&&L>4.5&&!slim});done+=run.length
  }
  runs.forEach(({run,L,deep},m)=>{
@@ -374,7 +374,7 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
  const far_=scale!==1,own=region.distant,late=night===1.15
  // Light and air were measured on photographs taken by day. Under a low sun the same walls are half as light against the sky, and more air lies before the far ones.
  const dusk=!own?undefined:night===1?own.dusk&&[...own.dusk,far_?.45:.42]:late&&far_?'low':undefined,light=!own?1:late?own.low??1:night?1:far_?own.light:name==='Town'?own.near:1,air=far_&&own?.air||1
- const shades=Number(night)?Number(night)===1?region.gloaming:undefined:region.umbra,umbra=shades?`*(vKind.x>-.5||vKind.x<-2.5?vec3(${shades.map(v=>v.toFixed(3)).join()}):vec3(1.))`:''
+ const shades=Number(night)?Number(night)===1?region.gloaming:undefined:region.umbra,vec=(v:readonly number[])=>`vec3(${v.map(v=>v.toFixed(3)).join()})`,umbra=shades?`*(vKind.x>-.5||vKind.x<-2.5?${shades.length>3?`mix(${vec(shades.slice(3))},${vec(shades.slice(0,3))},smoothstep(170.,420.,length(vViewPosition)*spread))`:vec(shades)}:vec3(1.))`:''
  const mat=new T.MeshStandardMaterial({roughness:.9,metalness:0}),sheet=sheets,shutter=new T.Color(region.shutter??0x506458)
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{walls:{value:sheet[0]},wallsN:{value:sheet[1]},sunAt:{value:sun},night:{value:Number(night)},shutter:{value:shutter}})
