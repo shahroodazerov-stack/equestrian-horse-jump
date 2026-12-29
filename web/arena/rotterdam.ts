@@ -7,6 +7,7 @@ import {floorAt} from '../../content/small'
 import {group,rand} from '../mesh'
 import {Body,type P3} from './body'
 import {live} from './lived'
+import {strolls} from './real/passing'
 import {begin} from './parts'
 import type {Setting} from './places'
 import {Leaves} from './planters-leaves'
@@ -17,7 +18,7 @@ import type {Built,Stage} from './real/stage'
 import {walk} from './real/terrace'
 import type {Kit} from './rome-timber'
 import {Cloths} from './rotterdam-cloth'
-import {box,fence,ground,masts as poles,south,trees,west,westYaw} from './rotterdam-plan'
+import {box,fence,ground,masts as poles,rise,south,trees,west,westYaw} from './rotterdam-plan'
 import {ring} from './rotterdam-ring'
 import {grandstand} from './rotterdam-stand'
 import {screenAt,tents} from './rotterdam-tents'
@@ -36,6 +37,8 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const person=(x:number,y:number,z:number,sit:boolean,yaw:number)=>{guests.push({x,y,z,yaw,size:.93+.13*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.12-.28*r(),row:0,seated:sit})}
  const kit:Kit={b,l,glass:work.glass,low,r,person}
  ground(sc,rail,low);yield
+ // The lane on the west side, the one past the stables, and the paths of the wood.
+ strolls(sc,[{way:[[-57.4,50],[-58.2,28],[-57,4],[-53,-7]],n:7,wide:2.2},{way:[[-50,-10],[0,-20.4],[40,-29.4]],n:6,wide:2.6},{way:[[41,55],[52.4,41.5],[46,16],[39.5,-10]],n:5,wide:2},{way:[[27,82],[4.5,85.8],[-22.8,94.8],[-40,103]],n:5,wide:2}],{low,seed:1937,ground:(x,z)=>rise(x,z)+.03})
  grandstand(stage,cloth);yield
  yield*tents(kit,cloth,stage,low);yield
  const things=yield*ring(kit,work,cloth,site,stage.c,low);yield
