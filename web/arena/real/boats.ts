@@ -122,6 +122,35 @@ export const kinds:readonly ((b:Body,low:boolean,hull_:number)=>void)[]=[
 // Moored, and still never at rest: a small boat rolls a hand's breadth at its rail in the wash of the others, each in its own time, and its mast draws
 // that large against the houses behind. The great ones hardly breathe.
 const hulls=new Map<string,T.MeshStandardMaterial>()
+// After sunset a white hull is not the blue of the sky alone: lamps stand along every pier, and here and there somebody sits below with the
+// light on behind the dark panes (0059, 0062, 0119).
+export const quay={value:0}
+export const dockside=(s:{vertexShader:string,fragmentShader:string,uniforms:Record<string,T.IUniform>},own:string)=>{
+ s.uniforms.quay=quay
+ s.vertexShader='varying vec4 berth_;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  {float o_=${own};berth_=vec4(position,fract(sin(o_)*43758.5453));}`)
+ s.uniforms.air=air;s.fragmentShader='uniform float quay;uniform vec4 air;varying vec4 berth_;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`if(quay>0.){
+   // The picture of the sky at that hour is all blue, and a fifth of it left in still made a blue boat.
+   outgoingLight=mix(outgoingLight,dot(outgoingLight,vec3(.30,.40,.17))*vec3(1.02,.98,1.13),.97*quay);
+   vec3 n_=normalize(cross(dFdx(berth_.xyz),dFdy(berth_.xyz)));float side_=1.-abs(n_.y),low_=smoothstep(9.,1.,berth_.y);
+   outgoingLight+=diffuseColor.rgb*vec3(.058,.050,.047)*quay*mix(.45,1.,side_)*mix(.5,1.,low_);
+   float pane_=1.-smoothstep(.024,.040,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));
+   if(pane_>0.&&berth_.y>.9){
+    float cabin_=floor(berth_.z/3.1+berth_.w*7.)+floor(berth_.y/2.2)*17.,r_=fract(sin(cabin_*12.9898+berth_.w*78.233)*43758.5453);
+    float edge_=smoothstep(.02,.10,abs(fract(berth_.z/1.55+berth_.w)-.5));
+    outgoingLight+=step(r_,.10+.42*step(.62,berth_.w))*mix(vec3(.62,.36,.15),vec3(.50,.42,.32),fract(r_*37.))*quay*pane_*edge_*(.55+.45*fract(r_*91.));}
+  }
+  #if NUM_DIR_LIGHTS>0
+  // Sun off the water: the small waves throw a net of light up the topsides, brightest at the waterline and never still.
+  if(quay<1.){vec3 n_=normalize(cross(dFdx(berth_.xyz),dFdy(berth_.xyz)));float side_=1.-abs(n_.y),low_=exp(-max(0.,berth_.y)*.62),t_=air.x*1.1+berth_.w*40.;vec2 q_=vec2((berth_.z+berth_.x*.6)*2.1,berth_.y*3.6);float under_=max(0.,-n_.y);
+   float px_=fwidth(q_.x)+fwidth(q_.y);q_+=.55*vec2(sin(q_.y*1.3+t_*.7),sin(q_.x*1.1-t_*.6));float a_=abs(sin(q_.x*1.7+sin(q_.y*1.9+t_)+t_*.4)),c_=abs(sin(q_.x*1.1-q_.y*2.3+1.4*sin(q_.x*.8-t_*.8)));
+   float net_=mix(pow(1.-min(a_,c_),4.)*(.55+.45*sin(q_.x*.37+t_*.3)),.20,smoothstep(.25,1.1,px_));
+   outgoingLight+=diffuseColor.rgb*directionalLights[0].color*RECIPROCAL_PI*(vec3(.94,1.,1.)*(.07+.17*net_)*low_*side_+vec3(.17,.22,.25)*under_)*(1.-quay);}
+  #endif
+  #include <opaque_fragment>`)
+  // A yacht at a show is washed every morning: no mud up its foot and no rain down its side.
+  .replace('float dirt=clamp(','float dirt=.12*clamp(')
+}
 function afloat(low:boolean,great:boolean){
  const key=+low+(great?'g':'s');let m=hulls.get(key);if(m)return m
  const dry=structure(low);m=dry.clone();m.userData.kept=true;hulls.set(key,m)
@@ -130,8 +159,13 @@ function afloat(low:boolean,great:boolean){
   {float own=dot(instanceMatrix[3].xz,vec2(1.37,2.11)),t=air.x*${great?'.42':'1.15'};
    float roll=${great?'.0035':'.017'}*(sin(t+own)+.45*sin(t*1.63+own*2.3)),dip=${great?'.0012':'.006'}*sin(t*.81+own*1.7);
    transformed+=vec3(-roll*transformed.y,roll*transformed.x+dip*transformed.z+${great?'.02':'.045'}*sin(t*.67+own*3.1),-dip*transformed.y);}
-  #endif`)}
+  #endif`);dockside(s,'dot(instanceMatrix[3].xz,vec2(1.37,2.11))')}
  m.customProgramCacheKey=()=>dry.customProgramCacheKey()+'afloat'+(great?'g':'s');return m
+}
+// The same for a boat on its way, which is no instance.
+export function gliding(low:boolean){
+ const key=+low+'way';let m=hulls.get(key);if(m)return m
+ const dry=structure(low);m=dry.clone();m.userData.kept=true;hulls.set(key,m);m.onBeforeCompile=(s,r)=>{dry.onBeforeCompile(s,r);dockside(s,'2.7')};m.customProgramCacheKey=()=>dry.customProgramCacheKey()+'way';return m
 }
 // What the water shows of boats: every hull once more, upside down, in one piece. `level` is the height of the water; the hulls stand with
 // their waterline at `foot`.
@@ -164,8 +198,8 @@ export function mirror(s:Stage,level:number,foot=level){
     void main(){
      // Lines across the line of sight: close to the hull the image holds together, higher up only every other ripple still shows a piece of it.
      vec2 eye=normalize(wet-cameraPosition.xz),q=vec2(dot(wet,vec2(-eye.y,eye.x)),dot(wet,eye));float far=length(wet-cameraPosition.xz),px=max(fwidth(q.y),.001);
-     float l=max(.32,px*3.),wave=.62*n_(vec2(q.x*.55,q.y/l+clock*.9))+.38*n_(vec2(q.x*1.7+9.,q.y/l*2.1-clock*1.3));
-     float torn=smoothstep(.0,.9,up_*.24);float a=low_*smoothstep(.12+torn*.62-.13,.12+torn*.62+.13,wave)*(1.-.45*torn);
+     float l=max(.17,px*3.),wave=.62*n_(vec2(q.x*.55,q.y/l+clock*.9))+.38*n_(vec2(q.x*1.7+9.,q.y/l*2.1-clock*1.3));
+     float torn=smoothstep(.0,.9,.10+up_*.30);float a=low_*smoothstep(.20+torn*.54-.12,.20+torn*.54+.12,wave)*(1.-.45*torn);
      gl_FragColor=vec4(paint,clamp(a,0.,.85));
      #include <colorspace_fragment>
     }`})
@@ -182,7 +216,7 @@ export function boats(s:Stage,list:readonly Berth[],level:number,o:{far?:number}
   for(const m of [...g.children])if(m instanceof T.Mesh){
    const e=new T.InstancedMesh(m.geometry,afloat(s.low,kind===5||kind>6),mine.length)
    mine.forEach((v,i)=>{const r=(j:number)=>lot([v.x,v.z,j])-.5,k=v.size??1;q.setFromAxisAngle(up,v.yaw+.05*r(1)).multiply(new T.Quaternion().setFromEuler(new T.Euler(.02*r(2),0,.05*r(3))));e.setMatrixAt(i,at.compose(p.set(v.x,level+.04*r(4),v.z),q,z.set(k*(1+.05*r(5)),k,k*(1+.07*r(6)))));const t=.90+.12*(r(7)+.5);e.setColorAt(i,new T.Color(t,t,t*(.97+.05*(r(8)+.5))))})
-   e.onBeforeRender=()=>breeze();e.name='Boats in the harbour';e.castShadow=!s.low&&!away;e.receiveShadow=true;e.computeBoundingSphere();aside(s).add(e);out.push(e)
+   e.onBeforeRender=()=>{breeze();quay.value=s.night?1:0};e.name='Boats in the harbour';e.castShadow=!s.low&&!away;e.receiveShadow=true;e.computeBoundingSphere();aside(s).add(e);out.push(e)
   }
   s.root.remove(g)
   if(!s.low)glass.add(b=>kinds[kind](b,true,c),mine)

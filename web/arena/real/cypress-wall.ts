@@ -8,6 +8,7 @@ import type {P3} from '../fences-craft'
 import {picture} from '../../view/textures'
 import {depth,high,wide} from './cypress-wall-form'
 import {lot} from '../lived'
+import {air,breeze} from '../planters-leaves'
 import {Sprays} from './thuja'
 
 const {sin,cos,PI,hypot,min,max,round,floor}=Math
@@ -20,6 +21,12 @@ const looks=new Map<number,T.MeshStandardMaterial>()
 function surface(lit:number){
  let m=looks.get(lit);if(m)return m
  looks.set(lit,m=new T.MeshStandardMaterial({name:'Cypress wall',color:new T.Color(.030,.045,.018).multiplyScalar(lit),roughness:.86,metalness:0,side:T.DoubleSide}));m.userData.kept=true;const own=m
+ // Boughs of that length are never still: the wind goes along the row in slow waves, and what hangs far out swings after it.
+ m.onBeforeCompile=s=>{s.uniforms.air=air;s.vertexShader='uniform vec4 air;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  {float t=air.x,s_=dot(position.xz,vec2(.31,.37)),high_=clamp(position.y*.22,0.,1.4),gust=.5+.5*sin(t*.55-s_*.6);
+   transformed.xz+=vec2(cos(air.z),sin(air.z))*high_*(.020+.055*gust)*(.6+.4*sin(t*1.45-s_*2.2));
+   transformed+=normal*high_*.035*sin(t*1.9+s_*5.+position.y*2.3)*gust;transformed.y-=high_*.02*gust*sin(t*1.7+s_*3.);}`)}
+ m.customProgramCacheKey=()=>'cypress wall'
  if(typeof Image!=='undefined')void Promise.all([picture('arena/cypress-wall',{srgb:true,anisotropy:8}),picture('arena/cypress-wall-n',{anisotropy:4})]).then(([a,b])=>{for(const t of [a,b])t.wrapS=t.wrapT=T.RepeatWrapping;own.map=a;own.normalMap=b;own.normalScale.setScalar(.9);own.color.setRGB(.92*lit,.97*lit,.80*lit);own.needsUpdate=true}).catch(e=>console.warn('cypress wall: '+e))
  return m
 }
@@ -68,6 +75,6 @@ export function cypressWall(root:T.Object3D,rows:readonly Row[],low:boolean,name
    l.add(Q[0]-a.ox*back,Q[1]-.10+.05*r(6),Q[2]-a.oz*back,[a.ux*c+a.ox*(.35-back*.3),1,a.uz*c+a.oz*(.35-back*.3)],[a.ux+a.ox*(r(7)-.5)*1.4,0,a.uz+a.oz*(r(7)-.5)*1.4],h_,h_*(low?.4:.26),[a.ox*.55,.75,a.oz*.55],r(8),.42*u*lit,.98*u*lit,[.58+.3*r(9),.70+.2*r(9),.84],1.5)}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals()
- const core=new T.Mesh(g,surface(lit));core.name=name+', inside';core.castShadow=core.receiveShadow=true;root.add(core)
+ const core=new T.Mesh(g,surface(lit));core.name=name+', inside';core.castShadow=core.receiveShadow=true;core.onBeforeRender=()=>breeze();root.add(core)
  if(!bare)l.build(root,name)
 }

@@ -4,6 +4,7 @@ import * as T from 'three'
 import {lot} from '../lived'
 import type {Stage} from './stage'
 import {aside} from './yard'
+import {vehicles,type Body} from './vehicles'
 
 const {sin,cos,PI,floor}=Math
 export type Parked={x:number,z:number,yaw:number,kind?:number,y?:number,tone?:number}
@@ -19,7 +20,13 @@ const coats=[0xd9dad8,0x14161a,0x4b5055,0x8b9092,0xb9bcba,0x1c2b45,0x6e1a1c,0x23
 const share=[.20,.38,.55,.68,.78,.86,.90,.93,.96,1]
 // Where a bonnet runs out into nothing or a hub is a point, a panel has a corner twice: such a triangle is left out.
 const area=(a:readonly number[],b:readonly number[],c:readonly number[])=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];return (u[1]*v[2]-u[2]*v[1])**2+(u[2]*v[0]-u[0]*v[2])**2+(u[0]*v[1]-u[1]*v[0])**2}
-export function cars(s:Stage,list:readonly Parked[],y=0){
+// `real`: how many metres from the middle of the ring they are modelled ones (vehicles.ts). Farther out nobody sees more than a roof and glass.
+const models:readonly (readonly Body[])[]=[['Hatchback','Sedan','Hatchback'],['SUV','Wagon','Offroad','SUV','Wagon'],['minivan']]
+export function cars(s:Stage,all:readonly Parked[],y=0,real=0){
+ const pick=(q:Parked,i:number)=>q.kind??[0,1,1,0,1,2,0,1][floor(lot([i,q.x,3])*8)],own=(q:Parked,i:number,kind:number)=>{const k=lot([i,q.z,5]);return q.tone??(kind===2&&k<.7?0xd9dad8:coats[share.findIndex(v=>k<v)])}
+ const near=(q:Parked)=>!s.low&&Math.hypot(q.x,q.z)<real
+ const made=vehicles(aside(s),all.flatMap((q,i)=>near(q)?[{kind:models[pick(q,i)][floor(lot([i,q.x,q.z])*models[pick(q,i)].length)],x:q.x,y:q.y??y,z:q.z,yaw:q.yaw+.05*(lot([i,1,1])-.5),paint:own(q,i,pick(q,i)),dust:.2+.5*lot([i,4,4]),far:true}]:[]),{low:s.low})
+ const list=made?all.filter(q=>!near(q)):all;if(!list.length)return made
  const P:number[]=[],C:number[]=[],R:number[]=[],I:number[]=[],hue=new T.Color()
  for(const [i,q] of list.entries()){
   const kind=q.kind??[0,1,1,0,1,2,0,1][floor(lot([i,q.x,3])*8)],ribs=shapes[kind],a=q.yaw+.05*(lot([i,1,1])-.5),sa=sin(a),ca=cos(a),long=.94+.12*lot([i,2,2]),pick=lot([i,q.z,5]),ink=q.tone??(kind===2&&pick<.7?0xd9dad8:coats[share.findIndex(v=>pick<v)]),Y=q.y??y

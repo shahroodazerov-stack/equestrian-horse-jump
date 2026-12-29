@@ -17,7 +17,7 @@ import type {Stage} from './stage'
 const {PI,sin,cos,min,max,hypot,round,abs,sqrt,floor}=Math
 type V=[number,number,number]
 export type PalmKind='royal'|'date'|'groomed'|'canary'|'sabal'|'coconut'|'washington'|'fishtail'|'pruned'
-export type Palm={kind:PalmKind|'norfolk',x:number,z:number,h:number,y?:number,size?:number,lean?:readonly [number,number],seed?:number,dark?:number,tint?:readonly [number,number,number]}
+export type Palm={kind:PalmKind|'norfolk',x:number,z:number,h:number,y?:number,size?:number,lean?:readonly [number,number],seed?:number,dark?:number,tint?:readonly [number,number,number],/** the least share of its leaflets, for one that stands far off against the sky */fine?:number}
 type Kind={
  stem:readonly [number,number][],stemHue:readonly [number,number],scales?:number,ringed?:number
  shaft?:readonly [number,number,number],                       // length, radius and colour of the green sheath under a royal crown
@@ -39,7 +39,7 @@ const kinds:Record<PalmKind,Kind>={
  coconut:{stem:[[.27,0],[.19,.05],[.155,.4],[.14,.85],[.16,1]],stemHue:[0x9b9385,0x766d60],ringed:.10,n:[27,33],long:4.9,bare:.17,up:[80,-48],bend:[.70,1.45],pairs:60,leaf:1.02,wide:.052,ahead:46,vee:-30,loose:13,sag:.52,hue:[0x50732b,0x6f8d3b],old:0xa39a4a,dead:.05,rib:0xb7a94f,fruit:[0x8a8b45,9]},
  sabal:{stem:[[.25,0],[.20,.04],[.19,.5],[.20,.94],[.24,1]],stemHue:[0x8f887b,0x6a6357],ringed:.2,n:[26,34],long:1.55,bare:1,up:[82,-62],bend:[.25,.75],pairs:0,leaf:1.15,wide:.062,ahead:0,vee:0,loose:0,sag:.30,hue:[0x547538,0x6f8d4c],old:0x9b8f58,dead:.10,rib:0x8ea35c,fan:[34,2.55,.42]},
  fishtail:{stem:[[.21,0],[.165,.05],[.14,.5],[.125,.9],[.08,1]],stemHue:[0x8a8878,0x66655a],ringed:.24,n:[19,25],long:4.1,bare:.16,up:[74,-30],bend:[.85,1.55],pairs:8,leaf:.34,wide:.19,ahead:58,vee:-18,loose:30,sag:.9,hue:[0x33461f,0x4f632f],old:0x746c36,dead:.10,rib:0x55642f,twice:[9,1.35,.42]},
- washington:{stem:[[.46,0],[.30,.05],[.24,.4],[.19,.92],[.22,1]],stemHue:[0x8c7c68,0x6d5e4d],ringed:.12,n:[30,38],long:1.35,bare:1,up:[84,-40],bend:[.10,.42],pairs:0,leaf:.98,wide:.058,ahead:0,vee:0,loose:0,sag:.22,hue:[0x5a7f3a,0x769a4e],old:0xa08f62,dead:.16,rib:0xa39a5a,fan:[36,3.3,.10]},
+ washington:{stem:[[.46,0],[.30,.05],[.24,.4],[.19,.92],[.22,1]],stemHue:[0x8c7c68,0x6d5e4d],ringed:.12,n:[30,38],long:1.35,bare:1,up:[84,-40],bend:[.10,.42],pairs:0,leaf:.98,wide:.058,ahead:0,vee:0,loose:0,sag:.22,hue:[0x44602f,0x5f7d40],old:0x8d7f55,dead:.13,rib:0xa39a5a,fan:[36,3.3,.10]},
 }
 const rand=(seed:number)=>{let a=seed|0||1;return ()=>{a=Math.imul(a^a>>>15,1|a);a=a+Math.imul(a^a>>>7,61|a)^a;return ((a^a>>>14)>>>0)/4294967296}}
 const add=(a:V,b:V,k=1):V=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],cross=(a:V,b:V):V=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=(a:V):V=>{const l=hypot(...a)||1;return [a[0]/l,a[1]/l,a[2]/l]}
@@ -71,7 +71,9 @@ const lichen=(r:()=>number,sides:number)=>{const grid=Array.from({length:97},()=
 function grow(g:Green,o:Palm,fine:number){
  if(o.kind==='norfolk')return pine(g,o,fine)
  const q=kinds[o.kind],r=rand(round(o.x*31+o.z*57)+(o.seed??0)*7+11),size=(o.size??1)*(.93+.14*r()),y0=o.y??0,H=o.h,lx=o.lean?.[0]??(r()-.5)*.05*H,lz=o.lean?.[1]??(r()-.5)*.05*H
- const spine=(t:number):V=>[o.x+lx*t*t,y0+H*t,o.z+lz*t*t],hue=new T.Color(q.hue[0]).lerp(new T.Color(q.hue[1]),r()).multiplyScalar(1-(o.dark??0)).multiply(new T.Color(...(o.tint??[1,1,1]))),stem=new T.Color(q.stemHue[0]).lerp(new T.Color(q.stemHue[1]),r()*.7).multiplyScalar(1-.7*(o.dark??0)),c=new T.Color(),wideK=fine>=1?1:fine**-.72
+ const spine=(t:number):V=>[o.x+lx*t*t,y0+H*t,o.z+lz*t*t],hue=new T.Color(q.hue[0]).lerp(new T.Color(q.hue[1]),r()).multiplyScalar(1-(o.dark??0)).multiply(new T.Color(...(o.tint??[1,1,1]))),stem=new T.Color(q.stemHue[0]).lerp(new T.Color(q.stemHue[1]),r()*.7).multiplyScalar(1-.7*(o.dark??0)),c=new T.Color(),wideK=(fine>=1?1:fine**-.72)*(o.fine&&!q.fan?1.75:1)
+ // Against the sky a stem is what its own shade makes of it, a dark stroke.
+ if(o.fine)stem.multiplyScalar(.52)
  // ---- the stem
  const radius=(t:number)=>{let i=1;while(i<q.stem.length-1&&q.stem[i][1]<t)i++;const [a,u]=q.stem[i-1],[b,v]=q.stem[i];return (a+(b-a)*max(0,min(1,(t-u)/(v-u))))*size},sides=fine>=.7?14:fine>.3?9:6,many=q.ringed?max(6,round(H/(fine>=.7?q.ringed:.9))):max(6,round(H/(fine>.3?.5:1.2)))
  g.rod(Array.from({length:many+1},(_,i)=>{const t=i/many;return {p:spine(t),r:radius(t)*(q.ringed&&fine>=.7&&i%2?.972:1),k:(q.ringed&&i%2?.86:1)*(.80+.2*r())*(t<.03?.7:1),free:0}}),sides,stem,undefined,q.ringed&&fine>=.7?lichen(r,sides):undefined)
@@ -84,7 +86,7 @@ function grow(g:Green,o:Palm,fine:number){
  const n=round(q.n[0]+(q.n[1]-q.n[0])*r()),turn0=r()*6.28
  for(let i=0;i<n;i++){
   const age=(i+.5)/n,last=age>1-q.dead,yaw=turn0+i*2.39996+(r()-.5)*.25,rise=(q.up[0]+(q.up[1]-q.up[0])*age**.82+(r()-.5)*13)*PI/180,bend=(q.bend[0]+(q.bend[1]-q.bend[0])*age)*(.8+.4*r())+(last?.35:0),long=q.long*size*(age<.06?.62+4*age:1)*(.88+.2*r()),roll=(r()-.5)*(q.fan?.7:.9)*(.3+age)
-  const side0:V=[cos(yaw),0,-sin(yaw)],tint=.86+.28*r(),seat=1-(q.twice?.[2]??0)*age**1.7,foot=q.twice?add(spine(seat),[sin(yaw),0,cos(yaw)],radius(seat)*.8):add(add(top,aim,-.22*size*age),[sin(yaw),0,cos(yaw)],radius(1)*(q.shaft?.3:.62));c.copy(hue);if(age>.72)c.lerp(new T.Color(q.old),(age-.72)*(1.4+r()));if(last)c.set(q.old).lerp(new T.Color(0x8a7350),.75)
+  const side0:V=[cos(yaw),0,-sin(yaw)],tint=.86+.28*r(),seat=1-(q.twice?.[2]??0)*age**1.7,foot=q.twice?add(spine(seat),[sin(yaw),0,cos(yaw)],radius(seat)*.8):add(add(top,aim,-.22*size*age),[sin(yaw),0,cos(yaw)],radius(1)*(q.shaft?.3:.62));c.copy(hue);if(age>.72)c.lerp(new T.Color(q.old),(age-.72)*(1.4+r()));if(last){c.set(q.old).lerp(new T.Color(0x8a7350),.75);if(o.fine)c.multiply(new T.Color(...(o.tint??[1,1,1])))}
   const angle=(t:number)=>rise-bend*t**1.25,steps=fine>=.7?10:fine>.3?6:4,line:V[]=[foot],ways:V[]=[];for(let j=0;j<=steps;j++){const a=angle(j/steps);ways.push([sin(yaw)*cos(a),sin(a),cos(yaw)*cos(a)]);if(j<steps)line.push(add(line[j],ways[j],long/steps))}
   const on=(t:number)=>{const f=min(steps-.001,t*steps),j=floor(f),u=f-j;return {p:add([line[j][0]*(1-u),line[j][1]*(1-u),line[j][2]*(1-u)],line[j+1],u),w:unit(add([ways[j][0]*(1-u),ways[j][1]*(1-u),ways[j][2]*(1-u)],ways[j+1],u))}}
   const rib=new T.Color(q.rib).multiplyScalar(tint*(last?.7:1)),thick=(q.fan?.017:.030)*size*(q.shaft?1.1:1)
@@ -167,7 +169,7 @@ function fronds(){
 export function palms(s:Pick<Stage,'root'|'low'>,list:readonly Palm[],{reach=[44,60],cell=70}:{reach?:readonly [number,number],cell?:number}={}){
  const root=group(s.root),beds=new Map<string,{g:Green,near:boolean}>();root.name='Palms'
  for(const p of list){
-  const d=hypot(max(0,abs(p.x)-reach[0]),max(0,abs(p.z)-reach[1])),fine=(d<14?1:d<34?.62:d<80?.36:d<170?.2:.12)*(s.low?.4:1),near=d<60,key=round(p.x/cell)+','+round(p.z/cell)+near
+  const d=hypot(max(0,abs(p.x)-reach[0]),max(0,abs(p.z)-reach[1])),fine=max(p.fine??0,d<14?1:d<34?.62:d<80?.36:d<170?.2:.12)*(s.low?.4:1),near=d<60,key=round(p.x/cell)+','+round(p.z/cell)+near
   let b=beds.get(key);if(!b)beds.set(key,b={g:new Green(),near});grow(b.g,p,fine)
  }
  for(const {g,near} of beds.values()){const m=g.mesh(fronds());m.name='Palms';m.castShadow=near;m.receiveShadow=near;root.add(m)}
