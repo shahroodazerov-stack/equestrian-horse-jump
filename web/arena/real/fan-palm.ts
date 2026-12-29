@@ -16,7 +16,7 @@ export function fanPalms(s:Stage,list:readonly Fan[]){
   const d=(i:number,j:number)=>lot([i,j,n+61]),y0=q.y??0,R=q.r??1.75,g=q.girth??.27,h=q.h,lean=q.lean??.35,top=(t:number):V3=>[q.x+lean*t*t,y0+h*t,q.z+.14*sin(t*3+n)]
   // The trunk: grey and smooth where the old stalks have fallen, their stumps still on it below the head.
   const sides=low?6:14,rings=low?6:44,at=(i:number,j:number):[V3,V3]=>{const t=j/rings,a=2*PI*i/sides,r=g*(1+.62*max(0,1-t*5)**1.5)*(1-.30*t)*(t>.80?1.16+.10*((i+j)%2):t>.36?1+.12*(d(i,j+70)-.4):1)*(1+.05*(d(i,j)-.5)),n_:V3=[cos(a),.05,sin(a)];return [add(top(t),[n_[0]*r,0,n_[2]*r]),n_]}
-  const bark=(i:number,j:number)=>{const t=j/rings,q=d(i%sides,j+40);return tone(t>.82?0x97714c:t>.36?0xb6a68c:0xc4b08c,(t>.36?.60+.62*q:.90+.12*q)*(j%2?1:.93)*(t<.04?.8:1))}
+  const bark=(i:number,j:number)=>{const t=j/rings,q=d(i%sides,j+40);return tone(t>.82?0x97714c:t>.36?0xa69c88:0xb8a888,(t>.36?.60+.62*q:.90+.12*q)*(j%2?1:.93)*(t<.04?.8:1))}
   for(let j=0;j<rings;j++)for(let i=0;i<sides;i++){const A=at(i,j),B=at((i+1)%sides,j),C=at((i+1)%sides,j+1),D=at(i,j+1),ka=bark(i,j),kb=bark(i+1,j),kc=bark(i+1,j+1),kd=bark(i,j+1);tri([A[0],D[0],B[0]],[A[1],D[1],B[1]],[ka,kd,kb]);tri([B[0],D[0],C[0]],[B[1],D[1],C[1]],[kb,kd,kc])}
   const heart=top(1),leaves=low?18:26,dead=q.skirt??(low?5:13),seg=low?6:h<7?26:14 // A low head is looked at from the saddle: its fans have the many narrow fingers they have in life.
   for(let i=0;i<leaves+dead;i++){

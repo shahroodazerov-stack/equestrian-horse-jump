@@ -82,7 +82,7 @@ function terrace(k:Work){
  handrail(k,[[x0+.1,v0,z0],[x0+.1,v0,-9]],1.05,paint('steel',0x4d5a66),2.2);handrail(k,[[x0+.1,v0,-3.6],[x0+.1,v0,z1]],1.05,paint('steel',0x4d5a66),2.2)
 }
 // The flags of those who ride, on the wall behind the last step. Those at the park end belong to the town and to the show.
-const poles=():Pole[]=>['town','town','town','town','town','town','show','house','club','SUI','MEX','JPN','ITA','QAT','IRL','NED','DEN','BRA','CAN','SWE','GBR','USA','FRA','ESP','GER','BEL','POR'].map((team,i)=>({x:-53.7+.1*lot([i,5,29]),z:-31.6+3.12*i+.2*lot([i,8,29]),y:6.3,h:5.6+.3*lot([i,6,29]),team,w:2.35}))
+const poles=():Pole[]=>['town','town','town','town','show','house','club','SUI','MEX','JPN','ITA','QAT','IRL','NED','DEN','BRA','CAN','SWE','GBR','USA','FRA','ESP','GER','BEL','POR'].map((team,i)=>({x:-53.7+.1*lot([i,5,29]),z:-32.4+3.42*i+.2*lot([i,8,29]),y:6.3,h:6.75+.3*lot([i,6,29]),team,w:2.2}))
 const cloths=(site:number):Record<string,(c:CanvasRenderingContext2D)=>void>=>{const fill=(c:CanvasRenderingContext2D,p:string)=>{c.fillStyle=p;c.fillRect(0,0,60,40)};return {
  town:c=>{fill(c,'#20292e');word(c,'CASCAIS',30,21,12,'#e9e9e4','700',.10)},show:c=>{fill(c,'#b3232d');word(c,'CSI5*',30,21,15,'#f3efe6','700',.04)},house:c=>{fill(c,'#1d3767');letter(c,{...houseOf(site),ink:'#eef0ea'},60,40,.5,.62)},club:c=>{fill(c,'#eceae3');word(c,'MANUEL',30,15,10,ink,'700',.06);word(c,'POSSOLO',30,27,10,ink,'700',.06)}}}
 function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number,night=false){
@@ -244,7 +244,7 @@ function* whole(asked:Stage){
  const lens:Lens[]=[],lids:Lid[]=[{x:45,z:8.6,w:20,d:68.6,y:6.3},{x:14.8,z:62.8,w:11,d:3.4,y:5.8}],open=under(lids),f=s.floor
  const base=yard(s,291,open);ground(base.k,s);planter(base.k,f,s.root,s.site,s.night);base.end();yield
  for(const i of [0,1]){const y=yard(s,292+i,open);stand(y.k,s,i);y.end();yield}
- const old=yard(s,295,open);terrace(old.k);const wind=flags(s,old.k,poles(),{wind:2.72,force:.52,own:cloths(s.site)});old.end();yield
+ const old=yard(s,295,open);terrace(old.k);const wind=flags(s,old.k,poles(),{wind:2.72,force:.34,own:cloths(s.site)});old.end();yield
  const guest=yard(s,296,open);guests(guest.k,s);guest.end();yield
  const end=yard(s,297,open);judges(end.k,s);const at=podium(end.k,s);road(end.k,s);end.end();yield
  const far=yard(s,298,open);park(far.k,s);masts(far.k,lens);behind(far.k);far.end();lenses(s,lens);yield
@@ -274,8 +274,10 @@ function growth():Plant[]{
  for(const [x,z,h,n] of [[-68,-24,19,0],[-74,41,17.5,1],[47,90,18.5,0],[-38,88,16.5,1],[118,24,20,0],[24,-92,18,1]] as const)out.push({kind:'pine',name:'norfolk'+n,x,y:0,z,w:h*.45,h,yaw:x,tint:.62+.16*r(x,31)})
  for(const [x,z,h,n] of [[-61,-35,13.5,1],[-59.4,-44,12,0],[-71,56,14,2],[-64,72,12.8,0],[62,71,14.8,2],[70,75,13,1],[112,40,15,2],[108,18,13.6,0],[97,14,14.4,1],[84,8,13,2]] as const)out.push({kind:'pine',name:'macro'+n,x,y:0,z,w:h*[.50,.66,.42][n],h,yaw:x*1.7,tint:.84+.22*r(x,1)})
  // Over it the trees of the park, close together and three to six metres higher than the last row: holm oaks, Monterey cypresses, one gap where the lift stands.
- for(const [x,z,h,n] of [[-60.6,-27,11.6,3],[-63.5,-19.6,13.2,1],[-59.8,-5.4,10.4,3],[-62.6,.8,12.8,0],[-60.2,7.6,11.2,3],[-64.4,13.4,14.6,2],[-60.8,19.8,10.6,3],[-61.6,26.4,12.4,3],[-63.8,33.2,13.8,0],[-60.4,46.6,11.8,3],[-62.4,52.4,12.6,1]] as const)
+ for(const [x,z,h,n] of [[-60.6,-27,11.6,3],[-63.5,-19.6,13.2,1],[-59.8,-8.4,10.4,3],[-64.4,13.4,14.6,2],[-60.8,19.8,10.6,3],[-61.6,26.4,12.4,3],[-63.8,33.2,13.8,0],[-60.4,46.6,11.8,3],[-62.4,52.4,12.6,1]] as const)
   out.push({kind:n===3?'olive':'pine',...n===3?{name:'oak'+(lot([x,z,3])<.5?1:2)+'+'}:{name:'macro'+n},x,y:0,z,w:h*(n===3?.86:[.50,.66,.42][n]),h,yaw:x*2.3,tint:.78+.24*r(z,3)})
+ // The lamps of the steps reach one large grey poplar behind the last row, and the tips of a few young cypresses (0019).
+ out.push({kind:'olive',name:'poplar1+',x:-61.4,y:0,z:3.4,w:12.6,h:15.6,yaw:1.1,tint:1.3,dye:[1.75,1.68,1.95]});for(const [x,z,h] of [[-57.2,17.6,9.2],[-57.6,12.2,10.4],[-57.0,-3.6,8.9],[-57.4,29,9.6],[-57.8,40.4,10.1]] as const)out.push({kind:'cypress',x,y:0,z,w:h*.36,h,yaw:z,tint:1.2,dye:[1.35,1.35,1.2]})
  for(const [x,z,h] of [[60.6,17.4,9.4],[-31.4,-31.6,6.2]] as const)out.push({kind:'pine',x,y:0,z,w:h*.8,h,yaw:x,tint:.7})
  return out
 }

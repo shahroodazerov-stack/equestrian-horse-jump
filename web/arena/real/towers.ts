@@ -26,7 +26,7 @@ export function towers(root:T.Object3D,list:readonly Tower[],o:{from:readonly [n
    const ux=dx/L,uz=dz/L,N=[uz,0,-ux] as [number,number,number],mx=ax+dx/2,mz=az+dz/2;if(within(p,mx+N[0]*.3,mz+N[2]*.3)){N[0]*=-1;N[2]*=-1}if((o.from[0]-mx)*N[0]+(o.from[1]-mz)*N[2]<0)continue
    // Where the next part of the house stands against it, it begins over that one's roof.
    let foot=q.y0;for(const e of list)if(e!==q&&within(e.p,mx+N[0]*.8,mz+N[2]*.8))foot=max(foot,e.y1);if(foot>=q.y1-.5)continue
-   const at=(u:number,y:number,d=0):P3=>[ax+ux*u+N[0]*d,y,az+uz*u+N[2]*d],flip=ux*N[2]-uz*N[0]>0,put=(m:typeof wall,u0:number,u1:number,v0:number,v1:number,d:number,k:readonly number[],top=k)=>flip?quad(m,at(u1,v0,d),at(u0,v0,d),at(u0,v1,d),at(u1,v1,d),N,k,top):quad(m,at(u0,v0,d),at(u1,v0,d),at(u1,v1,d),at(u0,v1,d),N,k,top)
+   const at=(u:number,y:number,d=0):P3=>[ax+ux*u+N[0]*d,y,az+uz*u+N[2]*d],flip=ux*N[2]-uz*N[0]<0,put=(m:typeof wall,u0:number,u1:number,v0:number,v1:number,d:number,k:readonly number[],top=k)=>flip?quad(m,at(u1,v0,d),at(u0,v0,d),at(u0,v1,d),at(u1,v1,d),N,k,top):quad(m,at(u0,v0,d),at(u1,v0,d),at(u1,v1,d),at(u0,v1,d),N,k,top)
    const cols=o.low?max(1,floor(L/q.bay/2)):max(1,floor((L-.6)/q.bay+.2)),b=L/cols,[w0,h0]=q.win,w=min(w0*(o.low?2:1),b-.3),blank=L<q.bay*.9,D=q.deep,V:P3=[0,1,0],F=tone(q.frame,1)
    const reveal=(a:P3,c:P3,e:P3,f:P3,nn:P3,k:readonly number[])=>{quad(wall,a,c,e,f,nn,k)}
    for(let f=0;f<floors;f++){const y=q.y0+f*s,top=y+s;if(top<foot+.3)continue
