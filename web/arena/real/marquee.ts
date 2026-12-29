@@ -63,19 +63,24 @@ export type Pagoda={u:number,o?:number,s:number,d?:number,h:number,rise:number,v
  // Which sides have a wall: k back, l r sides, f front. Small letters for a closed one, `t` curtains tied to the posts in front.
  walls?:string,wall?:number,post?:Mat}
 export function pagoda(k:Work,f:Face,p:Pagoda){
- const {b,low}=k,{u,o=0,s,d=s,h,rise,v=0,hem=.34}=p,A=paint('canvas',p.cloth??0xe6e6e0),B=paint('canvas',0xe3e1d9),P=p.post??white(),n=low?2:4,m=low?3:6,U=s/2,O=d/2,co=o-O,walls=p.walls??''
+ const {b,low}=k,{u,o=0,s,d=s,h,rise,v=0,hem=.34}=p,A=paint('canvas',p.cloth??0xdcdcd5),B=paint('canvas',0xdbd9d0),P=p.post??white(),n=low?2:s<3?4:8,m=low?3:6,U=s/2,O=d/2,co=o-O,walls=p.walls??''
  // Cloth that is pulled up a mast: steep at the point, nearly flat at the edge, and it hangs in between the four hips.
- const up=(t:number)=>rise*(.22*t+.78*t**2.7),q=(i:number,t:number,e:number):P3=>{const r=1-t,x=e*r,sagged=up(t)-.10*r*t*(1-abs(e))*4*.35;const [a,c]=[[x*U,r*O],[r*U,-x*O],[-x*U,-r*O],[-r*U,x*O]][i];return f.at(u+a,v+h+sagged,co+c)}
+ // It is laced down at the four posts, and from there and from the point creases run over it: each tent was put up by other hands.
+ const own=lot([u,f.x+o,f.z+s])*6.3,crease=low?0:.016+.014*lot([f.z+u,s,o]),rumple=(i:number,t:number,e:number)=>crease*sin(PI*min(1,.16+t*1.15))*(1-e**4)*(sin(e*8.5+own+i*1.9)+.55*sin(e*4.1-t*5+own*2+i))
+ const up=(t:number)=>rise*(.22*t+.78*t**2.7),q=(i:number,t:number,e:number):P3=>{const r=1-t,x=e*r,sagged=up(t)-.10*r*t*(1-abs(e))*4*.35+(crease?rumple(i,t,e):0);const [a,c]=[[x*U,r*O],[r*U,-x*O],[-x*U,-r*O],[-r*U,x*O]][i];return f.at(u+a,v+h+sagged,co+c)}
  const N=(i:number,t:number,e:number):P3=>{const z=.02,a=q(i,t,e-z),c=q(i,t,e+z),g=q(i,max(0,t-z),e),w=q(i,min(1,t+z),e),x=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],y=[w[0]-g[0],w[1]-g[1],w[2]-g[2]],r=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...r)||1;return [r[0]/l,r[1]/l,r[2]/l]}
  for(let i=0;i<4;i++){
   const t_=.88+.12*lot([u,i,f.x])
   for(let j=0;j<m;j++)for(let e=0;e<n;e++){
    const e0=-1+2*e/n,e1=-1+2*(e+1)/n,T0=(j/m)**.85,T1=((j+1)/m)**.85,a=q(i,T0,e0),c=q(i,T0,e1),g=q(i,T1,e1),w=q(i,T1,e0),top=j===m-1,na=N(i,T0,e0),nc=N(i,T0,e1),ng=top?na:N(i,T1,e1),nw=top?nc:N(i,T1,e0),lay=f.way(0,1),back=(x:P3):P3=>[-x[0],-x[1],-x[2]]
-   tinted(k,grey(t_),()=>{b.tri(A,a,c,g,lay,na,nc,ng);if(!top)b.tri(A,a,g,w,lay,na,ng,nw)})
+   // Rain leaves its dust where the slope ends, in runs, and round the mast where nobody reaches with a cloth.
+   const dust=low?0:(.055+.09*lot([i*17+e,f.x+u,s]))*(1-T0)**2+(j>m-3?.045:0),g_=t_*(1-dust),tone_:P3=[g_,g_*(1-dust*.10),g_*(1-dust*.42)]
+   tinted(k,tone_,()=>{b.tri(A,a,c,g,lay,na,nc,ng);if(!top)b.tri(A,a,g,w,lay,na,ng,nw)})
    if(!low)tinted(k,grey(.96),()=>{b.tri(B,a,g,c,lay,back(na),back(ng),back(nc));if(!top)b.tri(B,a,w,g,lay,back(na),back(nw),back(ng))})
   }
   const [a,c]=[q(i,0,-1),q(i,0,1)],lo=(x:P3,y:number):P3=>[x[0],x[1]-y,x[2]]
-  tinted(k,grey(t_*.97),()=>b.leaf(A,lo(a,hem),lo(c,hem),c,a,f.way(0,1)))
+  // The hem hangs between its rings and is the dirtiest part of a tent.
+  if(low)tinted(k,grey(t_*.97),()=>b.leaf(A,lo(a,hem),lo(c,hem),c,a,f.way(0,1)));else{const w=(t:number):P3=>[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t,a[2]+(c[2]-a[2])*t],bays=max(3,round(s*1.6)),low_=(t:number)=>lo(w(t),hem*(1+.05*sin(t*9+own+i)));for(let j=0;j<bays;j++)for(const [t0,t1,z] of [[j/bays,(j+.5)/bays,.97],[(j+.5)/bays,(j+1)/bays,.90]] as const){const g_=t_*z*(.94+.06*lot([i*31+j,u,f.z]));tinted(k,[g_,g_*.985,g_*.94],()=>b.leaf(A,low_(t0),low_(t1),w(t1),w(t0),f.way(0,1)))}}
   b.bar(P,lo(a,.06),lo(c,.06),.05,.07,false)
  }
  for(const x of [-1,1])for(const z of [0,-d]){f.box(P,u+x*U-.045,u+x*U+.045,v,v+h,o+z-.045,o+z+.045,'bt');if(!low)f.box(P,u+x*U-.11,u+x*U+.11,v,v+.02,o+z-.11,o+z+.11,'b')}
@@ -98,7 +103,7 @@ export type Hall={u0:number,u1:number,d:number,v?:number,h:number,rise:number,
  // The four sides: `o` open, `w` cloth, `g` glass, `t` curtains tied back. In the order front, right, back, left.
  sides?:string,wall?:number,gable?:'w'|'g'|'o',sag?:number}
 export function hall(k:Work,f:Face,p:Hall){
- const {b,low}=k,{u0,u1,d,v=0,h,rise,bay,round:ro=1,hem=.4,sag=.10}=p,W=u1-u0,cu=(u0+u1)/2,A=paint('canvas',p.cloth??0xe6e6e0),B=paint('canvas',p.inner??0xe6e4dc),P=p.post??alu(),sides=p.sides??'owww'
+ const {b,low}=k,{u0,u1,d,v=0,h,rise,bay,round:ro=1,hem=.4,sag=.10}=p,W=u1-u0,cu=(u0+u1)/2,A=paint('canvas',p.cloth??0xdcdcd5),B=paint('canvas',p.inner??0xe0ded5),P=p.post??alu(),sides=p.sides??'owww'
  const along_=p.roof==='along',peaks=typeof p.roof==='object'?p.roof:undefined,n=max(1,round(((along_?W:d))/bay)),fine=low?1:3
  const drop=(t:number)=>sag*sin(PI*(t-floor(t)))**2
  const g=(x:number)=>rise*(1-min(1,abs(x))**ro)
@@ -106,7 +111,7 @@ export function hall(k:Work,f:Face,p:Hall){
   :peaks?(u:number,o:number)=>{let t=0;for(const [a,c] of peaks.peaks)t=max(t,1-hypot(u-a,o-c)/peaks.reach);const e=min(1,min(u-u0,u1-u,-o,o+d)/1.6),ridge=min(1,min(u-u0,u1-u,-o,o+d)/(min(W,d)/2));return v+h+rise*(.30*ridge**.9+.70*max(0,t)**2.2*min(1,max(0,e)))}
   :(u:number,o:number)=>v+h+g((u-cu)/(W/2))-drop(-o/d*n)*min(1,1.1-abs((u-cu)/(W/2)))
  const across=ro>1.01?low?6:12:2,us=along_?steps(u0,u1,n*fine):peaks?steps(u0,u1,low?8:20):steps(u0,u1,across),os=along_?steps(-d,0,across):peaks?steps(-d,0,low?8:18):steps(-d,0,n*fine)
- skin(k,f,{us,os,h:top,cloth:A,inner:B,tone:(u,o)=>.87+.13*lot([floor(along_?(u-u0)/W*n:-o/d*n),f.x,2])})
+ skin(k,f,{us,os,h:top,cloth:A,inner:B,tone:(u,o)=>(.87+.13*lot([floor(along_?(u-u0)/W*n:-o/d*n),f.x,2]))*(1-(low?0:.07*lot([round(u*3),round(o*3),f.z])*(1-g(along_?(o+d/2)/(d/2):(u-cu)/(W/2))/max(.01,rise))))})
  // Each bay of the roof is drawn into rails, and they lie on top of the cloth as a grey line.
  if(!low&&!peaks&&!(ro>1.01))for(let i=0;i<=n;i++)for(const j of [0,1]){const t=i/n,q=along_?(e:number)=>{const u=min(u1-.03,max(u0+.03,u0+W*t)),o=-d/2*(j?1+e:1-e);return f.at(u,top(u,o)+.012,o)}:(e:number)=>{const o=min(-.03,max(-d+.03,-d*t)),u=cu+(j?1:-1)*W/2*e;return f.at(u,top(u,o)+.012,o)};b.bar(paint('steel',0x9fa5a5),q(.01),q(.99),.07,.02,false)}
  // Rafters, posts, and the tube along the eave.

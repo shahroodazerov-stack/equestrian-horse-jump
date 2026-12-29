@@ -44,13 +44,15 @@ export const coat=({l}:{l:Leaves},area:number,s:number,on:(a:number,b:number)=>{
 const thin=(l:Leaves)=>l.low
 export const heart=(l:Leaves)=>thin(l)?leafy:deep
 export const ball=(g:G,x:number,y:number,z:number,r:number)=>{
- const {k,l}=g,on=(from:number)=>(a:number,b:number):{p:P3,n:P3}=>{const h=1-(1+from)*b,c=sqrt(1-h*h),t=a*2*PI;return {p:[x+r*c*cos(t),y+r*h,z+r*c*sin(t)],n:[c*cos(t),h,c*sin(t)]}}
+ // Cut by eye: a little flat on one side, a dent where a twig died, never quite the ball it was last summer.
+ const {k,l}=g,s0=g.r()*6.3,off=r<.4?1:.6,bump=(h:number,t:number)=>1+off*(.030*sin(t*2+s0+h*3)+.024*sin(t*3-h*5+s0*2)+.016*sin(t*5+h*8-s0))-(h>.8?.03*off:0)
+ const on=(from:number)=>(a:number,b:number):{p:P3,n:P3}=>{const h=1-(1+from)*b,c=sqrt(1-h*h),t=a*2*PI,q=r*bump(h,t);return {p:[x+q*c*cos(t),y+q*h,z+q*c*sin(t)],n:[c*cos(t),h,c*sin(t)]}}
  // A ball as big as a head and shoulders, on a stem or in a pot, is cut every other week: fine leaves close to it, as
  // round as if turned, dark at the heart. The large domes of a garden have longer shoots and show them.
  const small=r<.4
- k.ball(small&&!thin(l)?close:leafy,x,y,z,r*.965,thin(l)?10:small?18:14)
- if(small)coat(g,12*r*r,.042+.10*r,on(.92),.85,.42,[.66,.80,.98]);else coat(g,12*r*r,min(.13,.055+.17*r),on(.92))
- shoots(g,round((small?.35:1)*(12+210*r*r)),on(.55))
+ k.ball(small&&!thin(l)?close:leafy,x,y,z,r*(thin(l)?.965:.925),thin(l)?10:small?18:14)
+ if(small)coat(g,12*r*r,.042+.10*r,on(.92),.95,.62,[.70,.82,.90]);else coat(g,12*r*r,min(.13,.055+.17*r),on(.92))
+ shoots(g,round((small?.8:1)*(12+210*r*r)),on(.55))
 }
 export const cone=(g:G,x:number,y:number,z:number,r:number,h:number,leaf:Sprig='box',m?:Mat)=>{
  const {k,l}=g,in_=leaf==='box'?.955:1,small=leaf==='box'&&r<.4&&!m;k.turn(m??(small&&!thin(l)?close:leafy),[[r*.90*in_,0],[r*.98*in_,.05],[r*.84*in_,h*.2],[.03*in_,h*.96*in_],[0,h*.985*in_]],x,y,z,{n:thin(l)?10:16});const s=sqrt(h*h+r*r),box=leaf==='box',on=(a:number,b:number):{p:P3,n:P3}=>{const t=1-sqrt(1-b*.98),q=r*(1-t),g=a*2*PI;return {p:[x+q*cos(g),y+.03+t*h,z+q*sin(g)],n:[cos(g)*h/s,r/s,sin(g)*h/s]}}

@@ -19,6 +19,7 @@ import {vehicles} from './real/vehicles'
 import {group} from '../mesh'
 import {clock} from './real/craft'
 import {garden} from './real/hedge'
+import {cypressWall} from './real/cypress-wall'
 import {curtain,deck,dining,hall,handrail,pagoda,parasol,stairs} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
 import {backstage,cable,crewCorner,edge,gear,lift,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
@@ -92,6 +93,8 @@ function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number){
  g.bank(line,{loose:1.6,tint:0xb9c7a4})
  const w=new Face(b,tent.x,0,tent.z,tent.yaw);for(let i=0;i<13;i++)for(const e of [-.2,.18]){const p=w.at(trough(i)+e,.2,.29);g.shrub(p[0],p[1],p[2],.17+.05*lot([i,e*50,13]),.24+.10*lot([i,e*50,14]),'broad',{tint:0x9fb58a})}
  g.end(root)
+ // The green wall behind the steps: Monterey cypress, planted as one row and never cut to one height.
+ cypressWall(root,[{line:[[-54.8,-33.5],[-54.6,10],[-54.9,53]],h:6.4,deep:1.5,side:1,wave:1.0,gap:1.15,seed:29,young:[[31,4.4],[67,4.9]]}],low)
 }
 // ---------------------------------------------------------------- the white tent
 const tent={x:34.75,z:8.6,yaw:-PI/2+.0275,u0:-34.4,u1:34,d:19.4,v:2.35} as const,trough=(i:number)=>tent.u0+2.4+i*5.3+.8*lot([i,1,13])
@@ -248,7 +251,7 @@ function* whole(asked:Stage){
  herd(s.root,riders());cars(s,[...lane([-73,17],[-112,17],1,.9),...lane([-73,27.5],[-112,27.5],2,.96),...lane([-73,32.6],[-112,32.6],3,.9),...lane([-73,43.5],[-112,43.5],4,.94),...lane([-73,52],[-112,52],5,.9),...lane([-73,64],[-112,64],6,.82),...lane([34,-107],[62,-93],7,.9)],.02)
  vehicles(group(s.root),[{kind:'Hatchback',x:-20.6,z:51.2,yaw:.73+PI/2,paint:0x9d1418,dust:.05},{kind:'Hatchback',x:-13.4,z:56.6,yaw:1.21+PI/2,paint:0xe6e8e7,dust:.08}],{low:s.low});yield
  const b=yard(s,299),p=(x:number,z:number)=>along(f,x,z),L=p(34,43),R=p(33,-22)
- ribbon(s,b.k.b,f,{panels:marks(s),glow:s.night?1.1:s.evening?.5:.18,runs:[
+ ribbon(s,b.k.b,f,{panels:marks(s),mud:'#5f5a3c',glow:s.night?.60:s.evening?.4:.18,runs:[
   {from:.2,to:p(-33.6,5),show:[0,1,2,1,3]},{from:p(-33.6,5),to:p(-29,-38.5),show:[1,0,1,2]},{from:p(-29,-38.5),to:R-.6,show:[0,2,4,0,5,3]},
   {from:L+.5,to:p(22,60),show:[2,0]},{from:p(9.2,60),to:p(2.2,60),show:[1,5]}]});b.end()
  return {screens:at,seldom:(t:number)=>wind(t/60),things:(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7}))}
@@ -269,8 +272,6 @@ function growth():Plant[]{
  // Norfolk pines look over everything on three sides, planted when the villas were built.
  for(const [x,z,h,n] of [[-68,-24,19,0],[-74,41,17.5,1],[47,90,18.5,0],[-38,88,16.5,1],[118,24,20,0],[24,-92,18,1]] as const)out.push({kind:'pine',name:'norfolk'+n,x,y:0,z,w:h*.45,h,yaw:x,tint:.62+.16*r(x,31)})
  for(const [x,z,h,n] of [[-61,-35,13.5,1],[-59.4,-44,12,0],[-71,56,14,2],[-64,72,12.8,0],[62,71,14.8,2],[70,75,13,1],[112,40,15,2],[108,18,13.6,0],[97,14,14.4,1],[84,8,13,2]] as const)out.push({kind:'pine',name:'macro'+n,x,y:0,z,w:h*[.50,.66,.42][n],h,yaw:x*1.7,tint:.84+.22*r(x,1)})
- // The green wall behind the steps.
- for(let i=0;i<34;i++){const h=5.2+2.2*r(i,7);out.push({kind:'cypress',x:-54.6-.5*r(i,8),y:0,z:-32+2.5*i,w:h*(.42+.1*r(i,9)),h,yaw:i,tint:.66+.24*r(i,10)})}
  // Over it the trees of the park, close together and three to six metres higher than the last row: holm oaks, Monterey cypresses, one gap where the lift stands.
  for(const [x,z,h,n] of [[-60.6,-27,11.6,3],[-63.5,-19.6,13.2,1],[-59.8,-5.4,10.4,3],[-62.6,.8,12.8,0],[-60.2,7.6,11.2,3],[-64.4,13.4,14.6,2],[-60.8,19.8,10.6,3],[-61.6,26.4,12.4,3],[-63.8,33.2,13.8,0],[-60.4,46.6,11.8,3],[-62.4,52.4,12.6,1]] as const)
   out.push({kind:n===3?'olive':'pine',...n===3?{name:'oak'+(lot([x,z,3])<.5?1:2)+'+'}:{name:'macro'+n},x,y:0,z,w:h*(n===3?.86:[.50,.66,.42][n]),h,yaw:x*2.3,tint:.78+.24*r(z,3)})

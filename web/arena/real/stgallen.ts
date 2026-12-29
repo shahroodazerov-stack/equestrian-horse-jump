@@ -152,10 +152,10 @@ function hill(s:Stage,screens:NonNullable<Built['screens']>){
 }
 // ---- the two long tents, the peaked ones between them and the stand ----
 function tents(s:Stage,screens:NonNullable<Built['screens']>){
- const {k,end}=works(s,313,[1024,512]),{b,low,r,print}=k,A:At[]=[],C:At[]=[],cloths=[0xbcbfbf,0xa3a8aa,0xc1c3c2,0x979c9f,0xb1b4b5]
+ const {k,end}=works(s,313,[1024,512]),{b,low,r,print}=k,A:At[]=[],C:At[]=[],cloths=[0xbdbeba,0xa5a8a6,0xc2c2bc,0x9b9d9a,0xb3b3ad]
  const inside=(x0:number,x1:number,z:number,turn:number,y:number,rows:number,dz:number)=>{for(let j=0;j<rows;j++)for(let i=0,n=round((x1-x0)/(low?6.4:2.5));i<n;i++){const X=x0+(x1-x0)*(i+.5)/n+.3*(j%2),Z=z+dz*j;A.push([X,y,Z,0,1.05]);for(let q=0;q<5;q++){const w=q*2*PI/5+i,px=X+.95*cos(w),pz=Z+.95*sin(w);C.push([px,y,pz,atan2(X-px,Z-pz)]);if(r()<.86)k.person(px,y,pz,true,turn+(atan2(X-px,Z-pz)-turn)*.25+(r()-.5)*.7)}}}
  // Behind the start: open towards the ring for its whole length, set tables under the cloth, a black board for a rail.
- pavilion(k,{x:-2,z:69,yaw:PI,long:86,wide:12,eave:3.2,rise:2.9,bay:5,ground:.22,floor:.22,sides:['open','white','white','white'],over:.1,gable:['white','white'],tones:cloths,tied:true});inside(-43.6,39.6,64.9,PI,.24,2,3.0)
+ pavilion(k,{x:-2,z:69,yaw:PI,long:86,wide:12,eave:3.2,rise:2.9,bay:5,ground:.22,floor:.22,sides:['open','white','white','white'],over:.1,gable:['white','white'],tones:cloths,folds:1.3,tied:true});inside(-43.6,39.6,64.9,PI,.24,2,3.0)
  // Along its back wall what a catering firm brings for five days: partitions of black cloth, bars with their bottles, cloths of the
  // show on frames, a few screens with the ring on them. Lamps hang over the bars. No two bays are alike and some are bare.
  {const f=new Face(b,-2,.22,74.6,PI),ink=paint('canvas',0x1b1c1e),oak=paint('timber',0x6d4c33),shelf=paint('timber',0xb9986c),frame=paint('steel',0x101214),drink=[0x2f4a2a,0x6b3a1c,0xc9b36a,0xd9dcd8,0x7a1f24,0x3c5a66].map(c=>paint('glass',c))
@@ -175,13 +175,13 @@ function tents(s:Stage,screens:NonNullable<Built['screens']>){
  // They stand at its fence with a glass, two and three deep where friends have found each other, with holes between.
  for(let i=0;i<(low?22:178);i++){const x=-43+84*r();if(lot([floor(x/2.6),4,1],6)<.22)continue;const back_=i%3===2;k.person(x,.24,back_?64.0+.5*r():63.3+.35*r(),false,PI+(r()-.5)*(back_?1.6:.8))}
  // The far end: the same for forty metres, then three peaks, then the boxes with a deck and small tents up to the stand.
- pavilion(k,{x:-1,z:-64.2,yaw:0,long:42,wide:12,eave:3.2,rise:2.5,bay:5,ground:.22,floor:.22,sides:['open','white','window','white'],over:.1,gable:['white','white'],tones:cloths,tied:true});inside(-20.6,18.4,-60.2,0,.24,2,-3)
+ pavilion(k,{x:-1,z:-64.2,yaw:0,long:42,wide:12,eave:3.2,rise:2.5,bay:5,ground:.22,floor:.22,sides:['open','white','window','white'],over:.1,gable:['white','white'],tones:cloths,folds:1.2,tied:true});inside(-20.6,18.4,-60.2,0,.24,2,-3)
  {const f=new Face(b,-1,0,-58.05,0);f.box(paint('timber',0xf0f0ea),-21,21,0,1.1,-.05,.03,'b');f.box(paint('timber',navy),-21,21,.12,.98,.03,.05,'k');for(let i=0;i<(low?6:34);i++)k.person(...f.at(-20+40*r(),.24,-.4-.5*r()),false,(r()-.5)*.8)}
  // Four peaks over a green carpet, and before the end of the stand a lower one, open to the front.
  peaks(k,{x:-33.2,z:-63.4,yaw:0,long:22,wide:6.4,eave:2.7,rise:3.0,n:4,ground:.0,guys:!low,steep:1.55,sides:true,colour:0xcccdca});pavement(k,[[-44.6,-60],[-22,-60],[-22,-56.8],[-44.6,-56.8]],'canvas',0x3c7a45,.05)
  for(let i=0;i<(low?8:52);i++)k.person(-44+21.4*r(),.05,-57.2-2.6*r(),false,(r()-.5)*1.1)
  {const U:At[]=[],D:At[]=[],Q:At[]=[];for(let i=0;i<7;i++){const x=-43.2+i*3.2,z=-58.6-.5*(i%2);D.push([x,.05,z]);if(i%3!==1)U.push([x,.05,z-.1,0,1.1,0xf3f3ef]);for(let q=0;q<4;q++){const w=q*PI/2+i*.7,X=x+.85*cos(w),Z=z+.85*sin(w);Q.push([X,.05,Z,atan2(x-X,z-Z)]);if(r()<.8)k.person(X,.05,Z,true,(r()-.5)*1.6)}}table(s,D);chair(s,Q,0xe4e3dd);parasol(s,U,1.35,8)}
- pavilion(k,{x:-53,z:-63,yaw:.02,long:14.4,wide:8,eave:2.7,rise:1.5,bay:4.8,ground:.1,sides:['open','white','white','white'],over:.1,gable:['white','white'],tones:cloths});for(let i=0;i<(low?6:34);i++)k.person(-59.6+13*r(),.12,-59.4-3.6*r(),false,(r()-.5)*1.4)
+ pavilion(k,{x:-53,z:-63,yaw:.02,long:14.4,wide:8,eave:2.7,rise:1.5,bay:4.8,ground:.1,sides:['open','white','white','white'],over:.1,gable:['white','white'],tones:cloths,folds:1});for(let i=0;i<(low?6:34);i++)k.person(-59.6+13*r(),.12,-59.4-3.6*r(),false,(r()-.5)*1.4)
  {const f=new Face(b,-53,0,-58.7,.02);f.box(paint('canvas',0xf0f0ea),-7.2,7.2,.02,1.05,-.05,.0,'b')}
  // White huts of the sellers on the path over them.
  for(const [x,z] of [[-22,-92.6],[-11,-93.8],[-3.4,-93.6],[9,-91]] as const){const f=new Face(b,x,max(0,bankH(x,z))-.05,z,.12);f.box(paint('timber',0xefefe9),-1.7,1.7,0,2.35,-2.2,0,'b');f.box(paint('sheet',0x34383a),-1.1,1.1,1.05,2.0,0,.02,'k');b.quad(paint('canvas',0xf4f4f0),f.at(-1.9,2.35,.25),f.at(1.9,2.35,.25),f.at(1.9,2.95,-1.1),f.at(-1.9,2.95,-1.1));b.quad(paint('canvas',0xf4f4f0),f.at(1.9,2.35,-2.45),f.at(-1.9,2.35,-2.45),f.at(-1.9,2.95,-1.1),f.at(1.9,2.95,-1.1))}

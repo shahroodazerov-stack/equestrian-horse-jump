@@ -29,7 +29,7 @@ export const athens:Setting={fair:null,whole,land:{
  keep:(x,z,h)=>!(h===0&&z>84&&z<91&&x>-56&&x<34),
  plants:[...([[15.6,4.4,5],[7.7,4.5,4.3],[.1,4.3,3.9]] as const).map(([x,h,w],i)=>({kind:'scrub' as const,name:'hazel0',x,z:85,at:3,h,w:w*.5,yaw:2*i,tint:.76,dye:[1.10,.97,.95] as [number,number,number]})),
   // A tree of their own, grown for this row: a green spire, single boughs with sky between them, a bare foot.
-  ...row.map(([,x,z,h,w],i)=>{const a=wild(i*5),b=wild(i*9.7);return {kind:'cypress' as const,name:i%3===1?'cypress9':'cypress8',x,z,at:4.62,h:h*(1.0+.14*a),w:w*(1.05+.35*b),yaw:6.283*b,tint:.86+.26*a,dye:[1.10,1.06,.84] as [number,number,number]}}),
+  ...row.map(([,x,z,h,w],i)=>{const a=wild(i*5),b=wild(i*9.7);return {kind:'cypress' as const,name:i%3===1?'cypress9':'cypress8',x,z,at:4.62,h:h*(1.0+.16*a),w:w*(.88+.34*b),yaw:6.283*b,tint:.86+.26*a,dye:[1.10,1.06,.84] as [number,number,number]}}),
   // Low ones between them hide the trunks, as in the photograph.
   ...row.filter((_,i)=>i%4!==1).map(([,x,z,h,w],i)=>{const a=wild(i*3.3+1),b=wild(i*7.1);return {kind:'cypress' as const,name:i%2?'cypress9':'cypress8',x:x+(i%2?-.8:.8)*(.7+.5*b),z:z-.5+.9*b,at:4.3,h:h*(.42+.30*a),w:w*(.80+.3*b),yaw:6.283*a,tint:.78+.22*b,dye:[1.10,1.06,.84] as [number,number,number]}}),...thicket(-16,-5.4,64.5,4.1),...thicket(-37,-31,63.8,3.9)],
  house:{kind:1,walls:[[render,0xeee7d6],[render,0xe2d3b4],[render,0xf1eee4]],roofs:[[clay,0xb0603c],[gravel,0xcfc8b8],[clay,0xa2563a]],trim:[0xf4f1e6],storey:3,pitch:.34},

@@ -11,7 +11,9 @@ import {clock,fill,sans,serif,sign,word} from './real/craft'
 import {garden} from './real/hedge'
 import {curtain,deck,dining,hall,handrail,lattice,pagoda,parasol,pickets,pvc,stairs} from './real/marquee'
 import {along,ribbon} from './real/ribbon'
-import {litRoof} from './real/uplight'
+import {archTent,cane} from './real/arch-tent'
+import {litRoof,litWall} from './real/uplight'
+import {onBoard,townLamps} from './real/town-lamps'
 import {flags,lampBar,lenses,scaffoldStand,screenFrame,tower,truss,type Lens} from './real/truss'
 import {aside,atHome,flat,outlineOf,under,yard,type Lid,slabs} from './real/yard'
 import {backstage,cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
@@ -166,7 +168,8 @@ function house(k:Work,s:Stage){
  // The edge of the upper floor is wrapped in grey cloth, round at its corner.
  for(const g of [f.turned(L/2,0,.3,0),f.turned(L+.3,0,-d/2,PI/2)]){const l=g.yaw===f.yaw?L/2+.3:d/2+.15;for(let j=0;j<4;j++){const q=(t:number):[number,number]=>[v2+.05-.62*t,.10*sin(PI*t)];const [y0,o0]=q(j/4),[y1,o1]=q((j+1)/4);b.leaf(paint('canvas',0x8f949b),g.at(-l,y1,o1),g.at(l,y1,o1),g.at(l,y0,o0),g.at(-l,y0,o0))}}
  for(let i=0;i<=7;i++)for(const o of [-.2,-d*.36,-d*.72])f.box(B,L*i/7-.07,L*i/7+.07,v1,v2-.2,o-.07,o+.07,'bt')
- const top=hall(k,f,{u0:0,u1:L,d,v:v2,h:2.75,rise:4.6,bay:3.6,roof:{peaks:[[L*.27,-d*.46],[L*.74,-d*.46]],reach:9.4},sides:'ooww',post:B,hem:.34})
+ // The same tent as over the gate, with a second point behind it, white here (0119).
+ const {top}=archTent(k,f,{w:L,d:10.6,v:v2,eave:2.9,point:6.5,at:.53,arch:[2.25,4.7],props:[.53],walls:'rk'});pagoda(k,f,{u:L*.40,o:-10.8,s:13.2,d:11,v:v2,h:2.8,rise:6.9,walls:'lr'})
  lattice(k,f,0,L,v1,.02,1.0);pickets(k,f,-.2,L+.2,v2,.2,1.0)
  curtain(k,f.turned(L/2,0,-d*.80,0),-L/2,L/2,v1,v2-.2,0,paint('canvas',0x4b423c),1.4);curtain(k,f.turned(L/2,0,-d+1.2,0),-L/2+.4,L*.16,v2,v2+2.5,0,paint('canvas',0x3b3d42),1.6)
  dining(k,f,{u0:.5,u1:L-.4,o0:-.7,o1:-8.6,v:v1,rows:3,w:1.9,gap:1.0,full:.85,seed:131,stand:.10,waiters:3});dining(k,f,{u0:.5,u1:L-.4,o0:-.6,o1:-9.6,v:v2,rows:4,w:1.9,gap:1.0,full:.8,seed:137,stand:.12,waiters:4})
@@ -191,19 +194,31 @@ function pavilion(k:Work,s:Stage){
  const {b,low}=k,f=new Face(b,27.2,0,61.9,PI),W=21.4,d=22,v2=3.6,B=dark(),T=paint('fibre',0x8b857a),gate:readonly [number,number]=[1.5,6.7]
  deck(k,f,{u0:gate[1],u1:W,d,h:.35,skirt:0x25282c,sides:'f',legs:false,top:T});deck(k,f,{u0:0,u1:W+7.4,d:d-2,h:v2,legs:false,top:T})
  // Navy over the way in, grey cloth along the rest of the edge.
- f.box(paint('canvas',0x25407f),gate[1],W,v2-.42,v2+.06,0,.10,'k');b.leaf(paint('canvas',0x8f949b),f.at(W,v2-.42,.06),f.at(W+7.4,v2-.42,.06),f.at(W+7.4,v2+.06,.06),f.at(W,v2+.06,.06))
+ // The edge of the upper floor: grey green cloth over the beams, pulled tight by hand and wrinkled, a stain where the rain runs off.
+ {const C=paint('canvas',0xa6aca8),n=low?10:44,x0=gate[1]+.05,x1=W+7.4,q=(u:number,t:number)=>f.at(u,v2+.07-.86*t,.10+.05*sin(PI*t)+.018*sin(u*5.3+t*4));for(let i=0;i<n;i++){const u0=x0+(x1-x0)*i/n,u1=x0+(x1-x0)*(i+1)/n,m=.88+.12*lot([i,62,1]);for(const [a,c,g] of [[0,.18,1.04],[.18,.80,1],[.80,1,.80]] as const)washed(b,[m*g,m*g*.995,m*g*.97],()=>b.leaf(C,q(u0,c),q(u1,c),q(u1,a),q(u0,a)))}}
  for(let i=0;i<=6;i++){const u=gate[1]+.2+(W-gate[1]-.3)*i/6;for(const o of [-.25,-6,-12])f.box(B,u-.07,u+.07,.35,v2-.2,o-.07,o+.07,'bt')}
  for(let i=1;i<=3;i++)for(const o of [-.2,-7,-14])f.box(paint('zinc',0xa4a9aa),W+7.2*i/3-.05,W+7.2*i/3+.05,0,v2-.2,o-.05,o+.05,'bt')
- hall(k,f,{u0:0,u1:W,d,v:v2,h:2.7,rise:3.9,round:1.16,bay:2.6,roof:'deep',sides:'owoo',gable:'o',hem:.42})
+ const tent=archTent(k,f,{w:W,d:13.6,v:v2,eave:3.0,point:6.8,at:.485,arch:[2.3,4.9],props:[.485,.705],walls:'lk',wall:s.night?0x4d4440:0x9a8f88,inner:s.night?0x6a605b:undefined})
+ // The second tent stands right behind it, higher and blue: from the ring one sees its point over the white gable.
+ pagoda(k,f,{u:W*.60,o:-13.8,s:15.6,d:12,v:v2,h:2.9,rise:7.4,cloth:0x6d79bb,wall:0x5564a8,walls:'lr'})
  lattice(k,f,gate[1],W,.35,.02,1.0);pickets(k,f,0,W+7.4,v2,.05,1.0);pickets(k,f.turned(W+7.4,0,-(d-2)/2,PI/2),-(d-2)/2,(d-2)/2-2.4,v2,-.05,1.0)
- curtain(k,f.turned(W/2,0,-13,0),-W/2+gate[1],W/2,.35,v2-.2,0,paint('canvas',0x3a3233),1.4);curtain(k,f.turned(W/2,0,-d+3,0),-W/2,W/2,v2,v2+2.6,0,paint('canvas',0x7e1a22),1.6)
- dining(k,f,{u0:gate[1]+.6,u1:W-.4,o0:-.7,o1:-9.5,v:.35,rows:4,w:1.9,gap:.95,full:.88,seed:211,stand:.1,waiters:3});dining(k,f,{u0:.6,u1:W-.4,o0:-.6,o1:-13,v:v2,rows:5,w:1.9,gap:.95,full:.85,seed:223,stand:.11,waiters:4})
+ curtain(k,f.turned(W/2,0,-10.4,0),-W/2+gate[1],W/2,.35,v2-.2,0,paint('canvas',0x5d5755),1.4)
+ // Red lamps stand on the floor against the cloth, on the left half of the upper floor and all along the lower one (0059, 0062). They light
+ // frames of white timber round the tables of the best guests.
+ {const w=paint('timber',0xe3dcd6);for(const [u,o] of [[3.6,-9.6],[8.2,-10.2],[12.2,-10.8]] as const){for(const e of [-1.35,1.35])f.box(w,u+e-.10,u+e+.10,v2,v2+2.35,o-.10,o+.10,'b');f.box(w,u-1.45,u+1.45,v2+2.15,v2+2.4,o-.12,o+.12,'')}
+  f.box(paint('canvas',0x8b7f72),W*.79,W-.5,v2,v2+2.5,-11.6,-11.4,'b');f.box(paint('timber',0x4b3627),W*.76,W-.6,v2,v2+1.12,-9.4,-8.9,'b')
+  for(const [u,r] of [[W*.81,.36],[W*.87,.44],[W*.93,.36]] as const){const p=f.at(u,v2+2.15+.12*sin(u*9),-8.6);cane(k,p,r,1.0);if(s.night||s.evening)lamp(s.root,p[0],p[1]-.02,p[2],.11,.13,.11)}}
+ if(s.night){litRoof(s,{u0:0,u1:W*.52,d:12.6,every:3.5,top:(u,o)=>tent.top(u,o)-.05,point:(u,v,o)=>f.at(u,v,o),hue:[1,.045,.055],share:.46});litWall(s,{u0:.2,u1:W*.56,v0:v2+.05,v1:v2+2.3,o:-13.45,every:2.6,hue:[1,.05,.06],share:.62,point:(u,v,o)=>f.at(u,v,o)});litWall(s,{u0:gate[1]+.2,u1:W-.2,v0:.4,v1:v2-.3,o:-10.25,every:2.4,hue:[1,.05,.065],share:.62,point:(u,v,o)=>f.at(u,v,o)})}
+ dining(k,f,{u0:gate[1]+.6,u1:W-.4,o0:-.7,o1:-9.5,v:.35,rows:4,w:1.9,gap:.8,full:.95,seed:211,stand:.34,waiters:4});dining(k,f,{u0:.6,u1:W-.4,o0:-.6,o1:-8.2,v:v2,rows:4,w:1.9,gap:.7,full:.95,seed:223,stand:.13,waiters:4});for(let i=0;i<(low?9:34);i++){const r=(j:number)=>lot([i,j,224]);k.person(...f.at(.8+(W-1.6)*r(1),v2,-8.6-2.6*r(2)),false,f.yaw+2.4*(r(3)-.5),'loge')}
  leaning(k,f,gate[1]+.5,W-.4,.35,47,low);leaning(k,f,.4,W+7,v2,49,low)
  for(let i=0;i<4;i++)parasol(k,...f.at(W+1.9+(i%2)*3.6,v2,-2.4-floor(i/2)*4.4),1.55,2.55,0xf3f2ec,i+50);dining(k,f,{u0:W+.6,u1:W+7,o0:-1,o1:-9,v:v2,rows:2,w:1.2,gap:1.1,full:.7,seed:229,stand:.14})
  // The way into the ring: a lit box between two navy leaves, the name of the show over it.
- const N=paint('sheet',navy),P=paint('sheet',0xd8d4c8);for(const u of gate)f.box(N,u-.55,u+.05,0,v2+.35,-.35,.35,'b');f.box(N,gate[0]-.55,gate[1]+.05,v2-.55,v2+.75,-.36,.38,'');for(const u of gate)f.box(P,u-.08,u,0,v2-.55,-9,-.35,'b');f.box(P,gate[0],gate[1],v2-.62,v2-.55,-9,-.3,'');flat(b,paint('render',0x9c9078),[f.at(gate[0],0,0),f.at(gate[1],0,0),f.at(gate[1],0,-22),f.at(gate[0],0,-22)].map(p=>[p[0],p[2]] as const),.012)
- const face=k.print.face('over the gate',820,150,(c,w,h)=>{c.fillStyle='#18243c';c.fillRect(0,0,w,h);c.fillStyle='#f2efe6';c.textAlign='center';c.textBaseline='middle';c.font='700 74px "Barlow Condensed",sans-serif';c.letterSpacing='10px';c.fillText('MONACO',w/2,h*.40);c.font='500 30px "Barlow Condensed",sans-serif';c.letterSpacing='7px';c.fillText('PORT HERCULE',w/2,h*.80)});k.print.quad(f.at(gate[0]-.4,v2-.42,.40),f.at(gate[1]-.1,v2-.42,.40),f.at(gate[1]-.1,v2+.6,.40),f.at(gate[0]-.4,v2+.6,.40),face)
+ const N=paint('canvas',0x1f2d63),P=paint('canvas',s.night?0x9f8d69:0xcdb98c);for(const u of gate)f.box(N,u-.55,u+.05,0,v2+.35,-.35,.35,'b');f.box(N,gate[0]-.55,gate[1]+.05,v2-.55,v2+.75,-.36,.38,'');for(const u of gate)f.box(P,u-.08,u,0,v2-.55,-9,-.35,'b');f.box(P,gate[0],gate[1],v2-.62,v2-.55,-9,-.3,'');flat(b,paint('render',0x9c9078),[f.at(gate[0],0,0),f.at(gate[1],0,0),f.at(gate[1],0,-22),f.at(gate[0],0,-22)].map(p=>[p[0],p[2]] as const),.012)
+ const face=k.print.face('over the gate',820,150,(c,w,h)=>{c.fillStyle='#1f2d63';c.fillRect(0,0,w,h);c.fillStyle='#f6f4ee';c.textAlign='center';c.textBaseline='middle';c.font='700 80px "Barlow Condensed",sans-serif';c.letterSpacing='10px';c.fillText('MONACO',w/2,h*.40);c.font='500 30px "Barlow Condensed",sans-serif';c.letterSpacing='7px';c.fillText('PORT HERCULE',w/2,h*.80)});k.print.quad(f.at(gate[0]-.4,v2-.42,.40),f.at(gate[1]-.1,v2-.42,.40),f.at(gate[1]-.1,v2+.6,.40),f.at(gate[0]-.4,v2+.6,.40),face)
  if(!low)for(let i=0;i<6;i++)lamp(s.root,...f.at(gate[0]+.4+(i%2)*(gate[1]-gate[0]-.9),v2-.66,-1.2-floor(i/2)*2.6),.5,.05,.18)
+ // At the end of it a wall of gold cloth, and over the tables on the right two chandeliers from the hire firm.
+ f.box(paint('canvas',0xc2934a),gate[0],gate[1],0,v2-.62,-9.2,-9.05,'f')
+ if(s.night)for(const [u,o,y] of [[11.9,-4.6,8.05],[13.9,-4.9,7.85]] as const){for(let j=0;j<(low?5:9);j++){const a=j*2*PI/(low?5:9),r=.34;lamp(s.root,...f.at(u+r*cos(a),y+.03*(j%2),o+r*sin(a)),.035,.06,.035);b.pipe(paint('zinc',0xb9b3a4),[f.at(u,y-.10,o),f.at(u+r*.6*cos(a),y-.16,o+r*.6*sin(a)),f.at(u+r*cos(a),y-.03,o+r*sin(a))],.010,3)}b.pipe(paint('zinc',0xb9b3a4),[f.at(u,y-.16,o),f.at(u,y+1.5,o)],.014,4)}
  // Stair to the quay with its red carpet between white cloth.
  const g=f.turned(W+7.4,0,-(d-2)/2,PI/2);stairs(k,g.at(3.0,0,1.2),g.at(9.0,v2,1.2),1.7,paint('canvas',carpet));for(const o of [.25,2.15]){const q=[g.at(2.9,.02,o),g.at(9.1,.02,o),g.at(9.1,v2+1,o),g.at(2.9,1.05,o)] as const;b.leaf(pvc(),q[0],q[1],q[2],q[3])}
 }
@@ -302,8 +317,8 @@ function* whole(asked:Stage){
  const high=yard(s,6,open);deckOver(high.k);patrons(high.k,s,lens,green);cornerStand(high.k);for(const [x,z,c,d] of [[24.4,-20.5,0x5f6b70,0x2c4a44],[27.6,-21.6,0x9aa2a5,0x9aa2a5],[31,-22.6,0xe4e5e2,0x27364f]] as const)lorry(high.k,x,up,z,-.30,c,d);high.end();green.end(s.root);yield
  const side=yard(s,9,open),G:Put[]=[];if(today(asked))atWork(side.k,s,G);side.end();gear(s,G);yield
  const far=yard(s,7);bend(far.k,s);pontoons(far.k);palace(far.k,s);viaduct(far.k);if(s.night)palaceLit(s);const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);yield
- boats(s,fleet(),sea,{far:80});lenses(s,lens);yield
- const b=yard(s,8),f=s.floor,a=along(f,1.5,60),c=along(f,-24.2,-8),e=along(f,-1.5,-17),g=along(f,26.8,60);ribbon(s,b.k.b,f,{panels:marks(s),glow:s.night?1.5:s.evening?.75:.35,runs:[{from:a,to:c,show:[0,1,2,1]},{from:c,to:e,show:[2,0,1],start:0},{from:e,to:g,show:[4,3,5,3]},{from:g+6.0,to:g+26,show:[0,1,2]}]});b.end()
+ const afloat=fleet();boats(s,afloat,sea,{far:80});if(s.night)townLamps(s.root,onBoard(afloat,sea),1,sea);lenses(s,lens,{spill:.30});yield
+ const b=yard(s,8),f=s.floor,a=along(f,1.5,60),c=along(f,-24.2,-8),e=along(f,-1.5,-17),g=along(f,26.8,60);ribbon(s,b.k.b,f,{panels:marks(s),mud:'#8f8a80',glow:s.night?.62:s.evening?.45:.30,runs:[{from:a,to:c,show:[0,1,2,1]},{from:c,to:e,show:[2,0,1],start:0},{from:e,to:g,show:[4,3,5,3]},{from:g+6.0,to:g+26,show:[0,1,2]}]});b.end()
  return {screens:[at],seldom:(t:number)=>wind(t/60),things:today(asked)?[{x:-4.1,z:-15.4,r:1.1,h:2.7},{x:-9.4,z:-12.55,r:1.6,h:2},{x:-12.6,z:-11.2,r:.7,h:1.7}]:[]}
 }
 // Tall lamps of the port with two flat heads.
