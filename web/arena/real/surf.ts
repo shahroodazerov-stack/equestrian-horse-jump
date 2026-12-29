@@ -55,14 +55,15 @@ function scooters(o:Coast,u:Record<string,T.IUniform>){
  const m=new T.ShaderMaterial({name:'Water scooters',side:T.DoubleSide,transparent:true,depthWrite:false,uniforms:{time:u.time,sun:u.sun,key:u.key,fill:u.fill,air:u.air,lace:{value:waterSheets().lace}},
   vertexShader:`attribute vec4 at_;attribute vec3 tint_;uniform float time;varying vec4 on_;varying vec3 at3,c_;const float N[${skis.length*5}]=float[${skis.length*5}](${skis.flatMap(q=>q.slice(0,5)).map(v=>f(v as number)).join(',')});const vec3 V[${skis.length}]=vec3[${skis.length}](${skis.map(q=>{tone.setHex(q[5]);return `vec3(${f(tone.r)},${f(tone.g)},${f(tone.b)})`}).join(',')});
    void main(){int i=gl_InstanceID*5;float off=N[i],to=N[i+1],pace=N[i+2],turn=N[i+3],go=mod(time+N[i+4],turn)*pace-${f(o.long*1.3)},back=at_.w<1.5?at_.x+1.2:at_.x,z=to*(go-back)+${f(o.mid)},kind=at_.w;
-    float x=${f(o.at)}+${f(o.lean)}*z+off+8.*sin(z*.021+off)+3.*sin(z*.057),y=${f(o.level)}+.05,rise=2.5*exp(-pow((back-5.2)/4.3,2.))+.5*exp(-back*.14)*smoothstep(0.,2.,back);
+    float x=${f(o.at)}+${f(o.lean)}*z+off+8.*sin(z*.021+off)+3.*sin(z*.057),y=${f(o.level)}+.05,rise=1.05*exp(-pow((back-3.1)/1.9,2.))+.42*exp(-back*.13)*smoothstep(1.1,2.2,back)+.06;
     if(kind<.5)x+=at_.y*(.35+back*.05);else if(kind<1.5){y+=at_.y*rise;x+=.6*at_.y*sin(back*1.7+off);}else{float hop=.10*sin(time*6.1+off)+.05*sin(time*9.7);x+=at_.z;y+=at_.y+hop+at_.x*-.06;}
     c_=kind>2.5?V[gl_InstanceID]:tint_;on_=vec4(back,at_.y,z,kind);at3=vec3(x,y,z);gl_Position=projectionMatrix*viewMatrix*vec4(at3,1.);if(abs(z-${f(o.mid)})>${f(o.long*1.28)})gl_Position=vec4(2.,2.,2.,1.);}`,
   fragmentShader:`varying vec4 on_;varying vec3 at3,c_;uniform sampler2D lace;uniform float time,fill;uniform vec3 sun,key,air;
    void main(){float b=on_.x,cover=1.;vec3 c=vec3(.84,.865,.87)*(key*max(.25,sun.y)+fill)*.3183;
     if(on_.w>1.5){vec3 n=normalize(cross(dFdx(at3),dFdy(at3)));if(dot(n,cameraPosition-at3)<0.)n=-n;c=c_*(key*max(0.,dot(n,sun))+fill*(.8+.4*n.y))*.3183;}
     else if(on_.w<.5){float net=texture2D(lace,at3.xz*vec2(.23,.11)).r*.6+texture2D(lace,at3.xz*vec2(.61,.37)+.3).r*.4,much=exp(-b*.022)*(1.-.55*abs(on_.y));cover=smoothstep(1.02-much,1.22-much*.9,net)*smoothstep(96.,60.,b)*smoothstep(1.,.75,abs(on_.y))*.95;}
-    else{float a=texture2D(lace,vec2(at3.z*.16+on_.y*.10,on_.y*.42+b*.05-time*.5)).b*.6+texture2D(lace,vec2(at3.z*.43,on_.y*.9-time*.9)).b*.4,edge=1.-smoothstep(.10,1.,on_.y+.9*(a-.45));cover=edge*smoothstep(19.,9.,b)*smoothstep(0.,1.4,b)*(.55+.45*smoothstep(.35,.6,a));c*=.93+.25*on_.y;}
+    // The jet throws a low white heap behind the stern. It is closed at the water and goes to drops at the top; no cloud, and no edge below.
+    else{float a=texture2D(lace,vec2(at3.z*.55+on_.y*.16,on_.y*.55-time*1.1)).b*.45+texture2D(lace,vec2(at3.z*1.7,on_.y*1.5-time*2.1)).b*.55,edge=1.-smoothstep(.02,.34,on_.y*(1.15-.35*exp(-(b-1.2)*.4))-.75*a+.10);cover=edge*smoothstep(19.,7.,b)*smoothstep(1.15,1.9,b)*mix(1.,smoothstep(.30,.62,a),smoothstep(.15,.6,on_.y));c*=.90+.28*on_.y;}
     if(cover<.02)discard;float far_=distance(at3,cameraPosition);gl_FragColor=vec4(mix(c,air,1.-exp(-far_*.00035)),cover);
     #include <colorspace_fragment>
    }`})
@@ -95,6 +96,8 @@ export function surf(sc:T.Object3D,o:Coast,low:boolean){
      float up=mix(.30,1.,smoothstep(b0+46.,b0+2.,D)),first=big*smoothstep(b0,b0-13.,D),again=smoothstep(b1+15.,b1+1.,D),last=smoothstep(b1,b1-9.,D);
      float h=own*(up*(1.-.48*first)*mix(1.,mix(.78,1.,again),1.-big)+.20*first*again)*(1.-.72*last*smoothstep(b1-4.,2.,D))*smoothstep(-1.5,4.,D)*smoothstep(${f((fronts-1)*apart)},${f((fronts-1)*apart-22)},D);
      float curl=max(big*smoothstep(b0+3.5,b0-3.,D)*smoothstep(b1+22.,b1+34.,D),smoothstep(b1+3.,b1-2.5,D)),roll=max(big*smoothstep(b0-1.,b0-7.,D)*smoothstep(b1+14.,b1+30.,D),smoothstep(b1-1.,b1-6.,D));
+     // No crest is drawn with a ruler: every few steps along the beach it stands a hand higher or lower.
+     h*=1.+(1.-.6*roll)*(.62*(n1(z*.31+n*3.1+time*.05)-.5)+.34*(n1(z*.93+n*1.7-time*.11)-.5)+.14*(n1(z*2.7+n*4.3)-.5));
      return vec3(${f(o.high)}*h,curl,roll);
     }
     vec3 place(float z,float v,float n,out vec4 s,out float run){
@@ -127,7 +130,7 @@ export function surf(sc:T.Object3D,o:Coast,low:boolean){
      vec2 z=vec2(x*.62,s*.5-time*.12);vec4 l1=texture2D(lace,z*vec2(.5,.21)),l2=texture2D(lace,z*vec2(1.7,.6)+.3);vec3 n=normalize(out3);n=normalize(n+vec3(l1.b-.5,0.,l2.b-.5)*.34);if(dot(n,eye)>0.)n=-n;
      float c=clamp(-dot(n,eye),.03,1.),f=.02+.98*pow(1.-c,5.)*.6;vec3 r=reflect(eye,n);r.y=abs(r.y)+.05;
      // Thin as glass where it stands up to fall, while a swell that only passes is as dark as the sea round it: there the light of the sky behind it comes through, and it is the brightest green of the whole sea.
-     float thick=mix(1.5,.05,smoothstep(1.2,3.6,v)*(1.-.55*smoothstep(5.2,8.,v))*(.22+.78*smoothstep(.04,.50,curl+roll)))*(.35+H),clear=exp(-1.7*thick),behind=pow(max(0.,dot(eye,sun)*.5+.5),2.);
+     float thick=mix(1.5,.05,smoothstep(1.2,3.6,v)*(1.-.55*smoothstep(5.2,8.,v))*(.10+.90*smoothstep(.10,.62,curl+roll)))*(.35+H),clear=exp(-1.7*thick),behind=pow(max(0.,dot(eye,sun)*.5+.5),2.);
      vec3 light=key*max(0.,sun.y)+fill,body=mix(mix(shallow,deep,.55),shallow*vec3(.86,1.10,.98),clear*(.35+.65*(1.-roll)))*light*.3183*1.30;body+=shallow*vec3(.5,1.,.8)*key*clear*behind*.12*(1.-roll);${late?'body*=vec3(.46,.42,.40);':''}body*=mix(1.,.60,smoothstep(5.2,6.4,v)*smoothstep(8.,6.8,v)*curl);
      // Small water runs over a big wave as it does over the rest of the sea.
      {float k_=flecks(q,time);body*=1.+.19*k_;f*=1.-.28*k_;}

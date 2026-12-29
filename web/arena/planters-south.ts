@@ -50,11 +50,11 @@ export function fingers({k,l,r}:G,x:number,y:number,z:number,s:number,n:number){
 // A blue grass that comes over the rim in arcs as long as a hand and hangs down before the carton to the lawn, dark between the blades where they lie
 // on each other. `a`, `b` are half the carton.
 export function threads(l:Leaves,x:number,y:number,z:number,a:number,b:number,drop:number,n:number){
- const r=l.r,round_=2*(a+b)*2;n=round(n*1.25)
+ const r=l.r,round_=2*(a+b)*2;n=round(n*1.6)
  for(let i=0;i<n;i++){
   let s=(i+.8*r())/n*round_,X=0,Z=0,yaw=0;if(s<2*a){X=s-a;Z=b;yaw=0}else if((s-=2*a)<2*b){X=a;Z=b-s;yaw=PI/2}else if((s-=2*b)<2*a){X=a-s;Z=-b;yaw=PI}else{X=-a;Z=s-2*a-b;yaw=-PI/2}
-  const under=i%3===0,f=under?.40+.25*r():.70+.75*r()*r(),in_=under?.0:.03+.05*r(),R=drop*(under?1.0:1.22+.34*r());yaw+=.9*(r()-.5)
-  l.folded('strap',x+X-in_*sin(yaw),y+(under?0:.012+.03*r()),z+Z-in_*cos(yaw),yaw,under?.2:.75+.5*r(),R,.016+.010*r(),under?1.75:2.35+.3*r(),.35,{joints:l.fine>.55?5:l.fine>.3?4:3,ao:under?.38:.55+.45*r(),sway:.20,tint:C(1.95*f*(1+.35*r()),.90*f,5.6*f)})
+  const under=i%3===0,f=under?.42+.25*r():.62+.85*r()*r(),in_=.02+.05*r(),R=drop*(under?1.0:.98+.30*r());yaw+=.8*(r()-.5)
+  l.strap(x+X-in_*sin(yaw),y+(under?0:.015+.03*r()),z+Z-in_*cos(yaw),R,.013+.009*r(),yaw,under?-.35:.25+.55*r(),under?.95:1.35+.35*r(),{ao:under?.42:.6+.4*r(),sway:.20,tint:l.low?C(1.6*f,1.15*f,3.6*f):C(1.55*f*(1+.3*r()),.82*f,3.5*f)})
  }
 }
 // A column of cactus out of a clay pot: nine ribs, a paler edge on each, wider in the middle than at the foot.
