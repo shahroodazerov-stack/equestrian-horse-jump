@@ -9,6 +9,7 @@ import {paint} from '../surfaces'
 import {bleacher,deck,tower} from './bleacher'
 import {hung as creased,used} from './boards'
 import {chairsOf,plainOf,shell} from './furniture'
+import {boarded} from './boarded'
 import {laced,printed} from './laced'
 import {setTables} from './laid-table'
 import {lot,type garden} from './garden'
@@ -17,7 +18,7 @@ import {room} from './salon'
 import type {Stage} from './stage'
 import {stamp,type At,type Works} from './works'
 
-const {PI,abs,floor,round,sin,cos}=Math
+const {PI,abs,ceil,floor,max,round,sin,cos}=Math
 export const navy=0x1b2c55,red=0xb3202c
 const navy_='#1b2c55',red_='#b3202c'
 export const cloth=(i:number)=>[navy,0xf0f0ec,navy,red,navy,0xf0f0ec,red][i%7]
@@ -69,7 +70,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
    pavilion(k,{x:X(o.wide/2),z:mid,yaw,long:L,wide:o.wide,eave:E,rise:o.rise??1.45,shape:'arch',welds:true,roof:site===20?0xd0d1ce:0xe4e4e0,floor:y,deck:0x7a6a55,skirt:navy,sides:['open','white','white','white']})
    // The ends of the front that are closed: that is where the kitchens are. u runs along z on the right, against it on the left.
    const F=new Face(b,S*T,0,mid,yaw),[c0,c1]=o.closed,u0=-L/2+c0,u1=L/2-c1,v0=y+E-1.04,v1=y+E-.08
-   if(o.text){/* Boards, not cloth: the sun over the roof shone through its upper edge in steps. It stands before the edge of the roof. */F.box(paint('fibre',0xb9c6d2),u0,u1,v0,v1,.135,.165,'k');const w=(v1-v0-.08)*42.7/2;show(F,-w,w,v0+.04,v1-.04,.175,k.print.face(tag+'fascia',2048,48,(c,W,h)=>{c.fillStyle='#b9c6d2';c.fillRect(0,0,W,h);c.fillStyle='#fbfcfc';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${round(h*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='6px';c.fillText(o.text!,W/2,h*.54)}))}
+   if(o.text){/* Boards, not cloth: the sun over the roof shone through its upper edge in steps. It stands before the edge of the roof. */const J=2.44,n=max(1,ceil((u1-u0)/J-.08));boarded(F,'fibre',0xb9c6d2,u0,u1,v0,v1,{low,out:.165,wide:J,high:2,even:.03,cap:0x9aa6b0});const w=(v1-v0-.08)*42.7/2;show(F,-w,w,v0+.04,v1-.04,.175,k.print.face(tag+'fascia',2048,48,(c,W,h)=>{for(let i=0;i<n;i++){const at=(k:number)=>((u0+J*k-(n*J-(u1-u0))/2)+w)/(2*w)*W,l=round(184+5*(lot(i,17,site)-.5));c.fillStyle=`rgb(${l},${l+13},${l+25})`;c.fillRect(at(i),0,at(i+1)-at(i)+1,h);c.fillStyle='rgba(52,64,78,.55)';c.fillRect(at(i)-.6,0,1.2,h)}c.fillStyle='#fbfcfc';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${round(h*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='6px';c.fillText(o.text!,W/2,h*.54)}))}
    for(const [u,i] of o.signs??[])show(F,u,u+4.4,v0+.04,v1-.04,.175,names(i))
    for(const [a,c] of [[-L/2+.1,u0],[u1,L/2-.1]] as const)if(c-a>.3)F.sheet(paint('canvas',0xf1f1ec),a,y,c,y+E-.05,.01,'v')
    // The back of the room is hung with dark cloth, and the bar stands before it.
