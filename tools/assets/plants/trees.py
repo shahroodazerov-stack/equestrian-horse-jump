@@ -122,10 +122,10 @@ def draw(V, N, UV, F, tex, tint, flag, zb, out):
 
 def light(cloud, B, img, zb, scale, w, h, ss, base, extinction):
     """Transmission of the crown along five axes, seen by each pixel."""
-    P, A = cloud; q = P @ B; lo = q.min(0) - .3; hi = q.max(0) + .3; cell = max((hi - lo).max() / 110, .05); n = np.ceil((hi - lo) / cell).astype(int) + 1
+    P, A = cloud; q = P @ B; lo = q.min(0) - .3; hi = q.max(0) + .3; cell = max((hi - lo).max() / 190, .05); n = np.ceil((hi - lo) / cell).astype(int) + 1
     k = ((q - lo) / cell).astype(int); grid = np.bincount(np.ravel_multi_index(k.T, n), A, n.prod()).reshape(n) / cell ** 2 * extinction
     from scipy.ndimage import gaussian_filter, map_coordinates
-    grid = gaussian_filter(grid, .8)
+    grid = gaussian_filter(grid, 1.0)
     past = lambda g, ax: np.cumsum(g, ax) - g * .5
     R = np.flip(past(np.flip(grid, 0), 0), 0); L = past(grid, 0); U = np.flip(past(np.flip(grid, 1), 1), 1); F = np.flip(past(np.flip(grid, 2), 2), 2); K = past(grid, 2)
     y, x = np.nonzero(img[..., 3] > 0); p = np.stack([((x + .5) / ss - w / 2) / scale, (h - (y + .5) / ss) / scale - base, zb[y, x]], 1); at = ((p - lo) / cell - .5).T; nrm = img[y, x, 4:7]; leaf = img[y, x, 7]

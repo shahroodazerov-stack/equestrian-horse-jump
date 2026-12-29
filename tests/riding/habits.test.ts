@@ -29,15 +29,18 @@ const answers:Record<string,()=>Act>={
 const habits:Record<string,number[]>={dead:[0,-1,0,0],sharp:[0,0,0,0,1],rushes:[1,0,0,0],leans:[0,0,-1,0]}
 // At 1.40 m and over 96 courses: since every arena has courses of its own those at 1.30 m are kinder, and there a dead leg cost six in a
 // hundred, which 64 rounds cannot tell from chance.
-function count(taught:number[],answer?:()=>Act){
+function count(taught:number[],answer?:()=>Act,many_=many){
  let good=0
- for(const [k,e] of rounds(140,many).entries())good+=+clear(round(e.course,skills.good,{seed:3000+k,traits:entitled(140),help:presets.expert,taught,act:answer?.()}))
- return 100*good/many
+ for(const [k,e] of rounds(140,many_).entries())good+=+clear(round(e.course,skills.good,{seed:3000+k,traits:entitled(140),help:presets.expert,taught,act:answer?.()}))
+ return 100*good/many_
 }
 const plain=count([0,0,0,0])
+// Taking back a horse that rushes costs a rail here and saves one there. Over 96 rounds that was 2 in a hundred one day and 14 the
+// next, over 288 it is 14. With one that leans on the hand 96 rounds said 2 and 208 say 15.
+const long:Record<string,number>={rushes:208,leans:208}
 for(const [name,taught] of Object.entries(habits)){
  if(process.argv[2]&&process.argv[2]!==name)continue
- const as=count(taught),told=count(taught,answers[name])
+ const n=long[name]??many,as=count(taught,undefined,n),told=count(taught,answers[name],n)
  console.log(`${name}: ${as.toFixed(0)} clear in 100, with the answer ${told.toFixed(0)}, untaught ${plain.toFixed(0)}`)
  assert.ok(as<plain-8,name+' is a habit that one feels');assert.ok(told>as+3,name+' has an answer that helps')
 }

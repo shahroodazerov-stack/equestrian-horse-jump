@@ -477,7 +477,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  mat.addEventListener('dispose',()=>{lay.dispose();near?.dispose();tile.dispose();drag?.dispose()})
  const page=lay.image.data as Uint16Array;let first:Uint16Array|undefined
  crews.set(mat,gone=>{first??=page.slice();page.set(first);smoothed(page,lay.image.width,g,gone);lay.needsUpdate=true})
- const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d),comb=court?0:rake.comb,{loose,crumbs,swept,strewn}=rake,turned=!near||!height?0:rake.turned
+ const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d),felt_=g.sun?[g.sun.x,g.sun.z].map(v=>v/Math.max(.35,g.sun!.y)*(many?.004:.009)):[.004,.004],comb=court?0:rake.comb,{loose,crumbs,swept,strewn}=rake,turned=!near||!height?0:rake.turned
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{groundColour:{value:albedo},sandLay:{value:lay},sandTile:{value:tile.texture},...(drag?{sandRows:{value:drag.texture}}:{}),sandBase:{value:new T.Vector3(...g.base)},groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]*(g.lamps?1.16:1)))},
    ...(near?{sandNear:{value:near.relief},sandGrain:{value:crumb??null},sandHeight:{value:height??null},sandArea:{value:near.area},sandFine:{value:near.close},sandFineArea:{value:near.closeArea}}:{})})
@@ -575,6 +575,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     ${many?`diffuseColor.rgb*=mix(vec3(1.),vec3(${rake.lump.map(v=>n(1-(1-v)*rake.clod)).join()}),thrown_);`:''}
     ${turned?`diffuseColor.rgb*=mix(vec3(1.),vec3(${rake.lump.map(v=>n(v)).join()}),kicked_*${n(turned)});`:''}
     // The passes of the drag, one a little lighter than the next, as from the stands.
+    ${!court&&comb&&rake.bands?`{float s_=comb_.x/${n(rake.width)},p_=floor(s_),z_=.05+min(.3,px);diffuseColor.rgb*=1.+(1.-.6*worn)*${n(rake.bands)}*(mix(groundHash(vec2(p_,3.)),groundHash(vec2(p_+1.,3.)),smoothstep(1.-z_,1.,s_-p_))-.5)*vec3(1.12,1.,.72);}`:''}
     ${court||comb?'':`vec2 way=vec2(${n(rake.x,6)},${n(rake.z,6)});float s_=(dot(q,way)+lay.r)/${n(rake.width)},p_=floor(s_),t_=s_-p_,z_=.08+px;
     diffuseColor.rgb*=1.+(1.-.7*worn)*.045*(mix(groundHash(vec2(p_,3.)),groundHash(vec2(p_+1.,3.)),smoothstep(1.-z_,1.,t_))-.5);`}
     ${comb?lines(drag?{...rake,spacing:gap}:rake,comb,!!drag):''}
@@ -587,6 +588,19 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    {float g_=log2(max(px*1.05,.0052)),i_=floor(g_),h_=g_-i_,a_=exp2(-i_)*.17;
     float chip=smoothstep(.76,.86,mix(groundNoise(q*a_+23.),groundNoise(q*a_*.5+23.),h_)*.62+mix(groundNoise(q*a_*2.4+5.),groundNoise(q*a_*1.2+5.),h_)*.38)*step(.42,groundNoise(q*a_*.31+3.));
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.44,.43,.44),chip*${n(crumbs)}*(1.-.5*smoothstep(.05,.25,px)));}`:''}
+   ${rake.chips&&near?`// Felt, cut small, holds this sand together. The flakes come to the top and lie there like leaves: pale, each at its own slant,
+   // with its shadow on one side. From twenty metres they are one colour with the sand.
+   {float seen_=1.-smoothstep(.006,.020,px),over_=0.,foot_=0.;vec2 tip_=vec2(0.);
+    if(seen_>0.)for(int i=0;i<3;i++){
+     float s_=i==0?17.:i==1?25.:37.,k_=.61+float(i)*1.27;mat2 m_=mat2(cos(k_),sin(k_),-sin(k_),cos(k_))*s_;vec2 c_=m_*at_+float(i)*7.31,id_=floor(c_);float h1=groundHash(id_+3.),h2=groundHash(id_+51.),h3=groundHash(id_+97.);
+     if(h3>${n(rake.chips)}*(.30+.65*a3_))continue;
+     float t_=h1*43.98,co_=cos(t_),si_=sin(t_),thin_=.10+.15*h2,soft_=clamp(px*s_*3.,.08,.7),in_=0.,by_=0.;vec2 o_=c_-id_-.5-.34*(vec2(h2,fract(h1*17.3))-.5);
+     for(int j=0;j<2;j++){vec2 u_=j==0?o_:o_+m_*vec2(${n(felt_[0],5)},${n(felt_[1],5)})*(.5+h1),e_=vec2(co_*u_.x+si_*u_.y,co_*u_.y-si_*u_.x);e_.y+=(h2-.5)*2.2*e_.x*e_.x;e_/=vec2(.33,thin_);
+      float r_=max(abs(e_.x)*.94+abs(e_.y)*(.18+.5*h1),abs(e_.y)+.35*e_.x*(fract(h1*31.)-.5)),x_=1.-smoothstep(1.-soft_,1.+.4*soft_,r_);if(j==0)in_=x_;else by_=x_;}
+     foot_=max(foot_,by_)*(1.-in_);over_=max(over_,in_*(.45+.55*fract(h2*9.7)));tip_=mix(tip_,vec2(co_,si_)*(h1-.5)*.34+vec2(-si_,co_)*(h2-.5)*.42,in_);
+    }
+    diffuseColor.rgb*=(1.-.50*foot_*seen_)*(1.-.09*seen_);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.36+vec3(.030,.030,.028),over_*seen_);groundSlope=mix(groundSlope,groundSlope*.45+tip_,over_*seen_);groundCavity=mix(groundCavity,1.,over_*seen_*.7);
+   }`:''}
   `).replace('#include <normal_fragment_maps>',`
    {vec3 up_=${near?'mix(inverseTransformDirection(normal,viewMatrix),vec3(0.,1.,0.),sandWin)':'inverseTransformDirection(normal,viewMatrix)'};
     normal=normalize(mat3(viewMatrix)*(up_-vec3(groundSlope.x,0.,groundSlope.y)));}
@@ -606,7 +620,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,comb?site:'',comb,loose,crumbs,swept,strewn,turned,rake.damp,rake.shade.join(),rake.pits,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.damp,rake.shade.join(),rake.pits,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
  mat.needsUpdate=true
  return true
 }

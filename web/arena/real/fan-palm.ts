@@ -17,7 +17,7 @@ export function fanPalms(s:Stage,list:readonly Fan[]){
   // The trunk: grey and smooth where the old stalks have fallen, their stumps still on it below the head.
   const sides=low?6:11,rings=low?6:20,at=(i:number,j:number):[V3,V3]=>{const t=j/rings,a=2*PI*i/sides,r=g*(1+.55*max(0,1-t*9))*(1-.36*t)*(t>.80?1.16+.10*((i+j)%2):1)*(1+.05*(d(i,j)-.5)),n_:V3=[cos(a),.05,sin(a)];return [add(top(t),[n_[0]*r,0,n_[2]*r]),n_]}
   for(let j=0;j<rings;j++)for(let i=0;i<sides;i++){const A=at(i,j),B=at((i+1)%sides,j),C=at((i+1)%sides,j+1),D=at(i,j+1),t=j/rings,k=tone(t>.80?0x7d6149:0x8f8374,(.86+.16*d(i,j+40))*(j%2?1:.94)*(t<.05?.8:1));tri([A[0],D[0],B[0]],[A[1],D[1],B[1]],[k,k,k]);tri([B[0],D[0],C[0]],[B[1],D[1],C[1]],[k,k,k])}
-  const heart=top(1),leaves=low?18:32,dead=q.skirt??(low?5:13),seg=low?6:12
+  const heart=top(1),leaves=low?18:32,dead=q.skirt??(low?5:13),seg=low?6:h<7?26:14 // A low head is looked at from the saddle: its fans have the many narrow fingers they have in life.
   for(let i=0;i<leaves+dead;i++){
    const dry=i>=leaves,u=dry?(i-leaves)/dead:i/leaves,az=i*2.39996+.7*d(i,1),up=dry?-1.12-.30*d(i,2):1.30-1.85*u**.80+.22*(d(i,2)-.5),stalk=R*(dry?.34:.44+.20*d(i,3)),span=R*(dry?.44:.56+.14*d(i,4)),way:V3=[cos(az)*cos(up),sin(up),sin(az)*cos(up)],side:V3=[-sin(az),0,cos(az)],face=unit(cross(side,way))
    const foot=add(heart,[0,dry?-.10-.5*d(i,5):-.12*u,0]),hub=add(add(foot,way,stalk),[0,-.12*stalk*(1-Math.abs(sin(up))),0]),w=.018,P=tone(dry?0x8f6d46:0x93a05a,.9);tri([add(foot,side,-w),add(foot,side,w),hub],[face,face,face],[P,P,P])

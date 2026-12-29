@@ -19,14 +19,15 @@ export async function loadCrags(place:string){
 }
 // stone: its colour on the towers, bare: on the domes, both at a lightness of 1; top: on what lies flat, scree: at the foot.
 // suns: where it stood for the first and for the second set of shadows, degrees right of straight ahead and up. murk is the air of the place.
-export type Look={low:boolean,murk:number,suns:[[number,number],[number,number]],stone?:[number,number,number],top?:[number,number,number],scree?:[number,number,number],bare?:[number,number,number]}
+// late: what is left of the light in the shade under the second sun, when it stands low behind the rock.
+export type Look={low:boolean,murk:number,suns:[[number,number],[number,number]],stone?:[number,number,number],top?:[number,number,number],scree?:[number,number,number],bare?:[number,number,number],late?:number}
 function stone(o:Look){
  const m=new T.MeshStandardMaterial({roughness:1}),[worn,rubble,face,tower]=skins!,v3=(v:readonly number[])=>`vec3(${v.map(x=>x.toFixed(4)).join(',')})`
  const dir=([a,e]:[number,number])=>{a*=Math.PI/180;e*=Math.PI/180;return v3([Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)])}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{worn_:{value:worn},rubble_:{value:rubble},face_:{value:face},tower_:{value:tower}})
   s.vertexShader='attribute vec2 rise;attribute vec4 lit;varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat_=(modelMatrix*vec4(transformed,1.)).xyz;n_=normal;rise_=rise;lit_=lit;')
-  s.fragmentShader=`varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;uniform sampler2D worn_,rubble_,face_,tower_;vec3 lean_;float sun_;float loose_;\n`+s.fragmentShader
+  s.fragmentShader=`varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;uniform sampler2D worn_,rubble_,face_,tower_;vec3 lean_;float sun_;float loose_;float late_;\n`+s.fragmentShader
    .replace('#include <map_fragment>',`{
     vec3 n=normalize(n_);float a=n.x*n.x/max(n.x*n.x+n.z*n.z,1e-4),k=smoothstep(.38,.62,a);
     // The face hangs on two upright planes, a hundred and sixty metres of it by eighty. It never lies on a slope: there weathered stone
@@ -62,10 +63,10 @@ function stone(o:Look){
     vec3 flatN=vec3(w.g*2.-1.,0.,-(w.r*2.-1.)),looseN=vec3(r.g*2.-1.,0.,-(r.r*2.-1.));
     rock=mix(rock,head,flat_*.85);lean_=mix(lean_,flatN*.8,flat_*(1.-.5*bare_));rock=mix(rock,loose,foot);lean_=mix(lean_,looseN*1.1,foot);
     // What stands for the range beyond the canyon has the air of its true distance before it.
-    rock=mix(rock,vec3(.34,.36,.40),.55*smoothstep(980.,992.,-at_.x)*step(-196.,at_.z));
-    diffuseColor.rgb=rock;sun_=1.;loose_=foot;
+    rock=mix(rock,vec3(.185,.190,.215),.62*smoothstep(980.,992.,-at_.x)*step(-196.,at_.z));
+    diffuseColor.rgb=rock;sun_=1.;loose_=foot;late_=0.;float far_=smoothstep(980.,992.,-at_.x)*step(-196.,at_.z);
     #if NUM_DIR_LIGHTS>0
-    {vec3 d=directionalLights[0].direction;sun_=mix(1.,smoothstep(.15,.85,lit_.y),smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[0])})));sun_*=mix(1.,smoothstep(.15,.85,lit_.z),smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[1])})));}
+    {vec3 d=directionalLights[0].direction;sun_=mix(1.,smoothstep(.15,.85,lit_.y),smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[0])})));sun_*=mix(1.,smoothstep(.15,.85,lit_.z),late_=(1.-.75*far_)*smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[1])})));}
     #endif
     // The face of a dome is open to sun and sky: what is dark there is no wider than a crack.
     if(bare_>.5)sun_=mix(.6,1.,smoothstep(0.,.5,sun_));
@@ -74,7 +75,7 @@ function stone(o:Look){
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.3;material.specularF90=.08;')
    // In the shade the rubble at the foot is lit by the sand before it, not by the blue above. A wall that looks out over the bright sand
    // gets far more of that light than one in a cleft: in the photograph of the ring it is two and a half times as light.
-   .replace('#include <aomap_fragment>','{float o=mix(mix(lit_.w>.01?.45:.24,1.,lit_.x*lit_.x*(1.5-.5*lit_.x)),mix(.26,1.,lit_.x),loose_)*(1.+1.9*(1.-abs(normalize(n_).y)))*mix(1.,2.5,smoothstep(.22,.62,lit_.x)*(1.-loose_));reflectedLight.indirectDiffuse*=o*mix(vec3(1.06,.985,.99),vec3(1.26,1.,.70),loose_);reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
+   .replace('#include <aomap_fragment>','{float o=mix(mix(lit_.w>.01?.45:.24,1.,lit_.x*lit_.x*(1.5-.5*lit_.x)),mix(.26,1.,lit_.x),loose_)*(1.+1.9*(1.-abs(normalize(n_).y)))*mix(1.,2.5,smoothstep(.22,.62,lit_.x)*(1.-loose_));o*=mix(1.,'+(o.late??1).toFixed(2)+',late_*(1.-loose_));reflectedLight.indirectDiffuse*=o*mix(vec3(1.06,.985,.99),vec3(1.26,1.,.70),loose_);reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
  }
  m.customProgramCacheKey=()=>'crags'+JSON.stringify(o);return distant(m,o.murk,1)
 }

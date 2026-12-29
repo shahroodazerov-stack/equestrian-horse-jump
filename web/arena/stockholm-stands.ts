@@ -3,7 +3,7 @@
 // photographs 0144, 0584, 0632 and 0954, the plan from stockholm-plan.ts. Stockholm, arenas/real/stockholm/venue.md.
 import type {P3} from './body'
 import {lot} from './lived'
-import {words} from './parts'
+import {taken,words} from './parts'
 import {G,at,back,bay,gang,inner,lower,middle,roof,rounds,sideAt,under,upper,way} from './stockholm-plan'
 import {banner,banners} from './stockholm-signs'
 import type {Works} from './real/works'
@@ -59,7 +59,7 @@ export function stand(k:Works,p:Part){
    b.hue=undefined
    if(p.full<=0)continue
    const M=floor(len/.52);let here=r()<p.full,left=floor(r()*4)
-   for(let i=0;i<M;i++){if(--left<0){left=floor(r()*4.6);here=r()<p.full}if(here&&(!low||i%2===0)){const s=a+(c-a)*(i+.5)/M,q=at(s,d+.50,y);k.person(q[0],q[1],q[2],true,yawAt(inner,s))}}
+   for(let i=0;i<M;i++){if(--left<0){left=floor(r()*4.6);here=r()<p.full}if(here&&taken(low,i,j)){const s=a+(c-a)*(i+.5)/M,q=at(s,d+.50,y);k.person(q[0],q[1],q[2],true,yawAt(inner,s))}}
   }
  }
  // Steps between the benches, with the yellow edge, and the number of the row on a white plate.

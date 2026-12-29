@@ -9,7 +9,7 @@ import {Face} from './joinery'
 import {lot,washed} from './lived'
 import type {Work} from './parts'
 import type {Setting} from './places'
-import {barrier,facing,leafy,lorry} from './real/bits'
+import {barrier,facing,lorry} from './real/bits'
 import {cars,lane} from './real/cars'
 import {garden} from './real/hedge'
 import {derbyLawn} from './real/derby-lawn'
@@ -70,7 +70,7 @@ function longStand(k:Work,s:Stage){
  benches(k,f,{w:50,rows:11,first:1.12,up:.38,full:.97,seed:181,aisles:[-16.6,-8.3,0,8.3,16.6],rail:false,shade:.8})
  // The wall at the back is of upright green boards, with a slit of light under the roof.
  const back=-11*.80-.3;for(let u=u0;u<u1-.1;u+=low?10:2.5)washed(b,grey(.82+.3*lot([round(u*2),4,181])),()=>f.box(G,u,u+(low?10:2.48),0,6.15,back-.08,back,'b'));f.box(dark,u0,u1,6.15,6.24,back-.1,back+.02,'')
- slope(k,f,u0-.8,u1+.8,[1.9,7.55],[back-1.1,6.65],paint('sheet',0x7f978a),paint('sheet',0x5a6157),{rib:.62,edge:paint('timber',0x4a5a4c)})
+ slope(k,f,u0-.8,u1+.8,[1.9,7.55],[back-1.1,6.65],paint('sheet',0x7f978a),paint('sheet',0x93a48c),{rib:.62,edge:paint('timber',0x4a5a4c)})
  // Posts of green steel every eight metres, a beam between them, brackets that reach for the eaves.
  for(let i=0;i<=6;i++){const u=u0+.15+(u1-u0-.3)*i/6;f.box(P,u-.11,u+.11,0,7.2,-1.15,-.90,'b');f.box(P,u-.10,u+.10,0,6.7,back+.05,back+.27,'b');b.bar(P,f.at(u,7.26,1.7),f.at(u,6.48,back-.8),.14,.26);b.bar(P,f.at(u,5.5,-1.0),f.at(u,6.98,.9),.10,.12)}
  f.box(P,u0,u1,6.05,6.30,-1.12,-.94,'')
@@ -95,8 +95,12 @@ function derbyStand(k:Work){
 function farEnd(k:Work,s:Stage){
  const {b,low}=k,f=new Face(b,-1.6,0,-69.6,0);benches(k,f,{w:49,rows:10,first:1.12,up:.37,full:.96,seed:188,aisles:[-15,-4.6,6.4,16]})
  // Two boxes one on the other for whoever judges and for the clock: white sheet, a dark pane all along, the bank's name twice.
- const t=new Face(b,-25.4,0,-68.9,.03),W=white(),D=paint('steel',0x24282c),list=boardsAt(s.site);for(const [j,v] of [2.7,5.35].entries()){t.box(W,-3.6,3.6,v,v+2.5,-3.2,0,'');t.box(D,-3.5,3.5,v+1.05,v+2.25,-.06,.02,'');for(let i=0;i<=5;i++)t.box(W,-3.5+7*i/5-.04,-3.5+7*i/5+.04,v+1.05,v+2.25,.0,.05,'bt');sign(k,t,'tower '+j,-3.5,3.5,v+.08,v+.98,.03,(c,w,h)=>{fill(c,w,h,'#f0efe9');for(let i=0;i<2;i++){const x=w*(.25+.5*i);word(c,j?'FALSTERBO':list[2].name,x,h*.54,h*.52,'#20242a',j?serif:sans,j?'500':'700',.01)}},70)
-  for(let i=0;i<(low?2:5);i++)k.person(...t.at(-2.8+1.4*i,v+.1,-.9),true,0,'loge')}
+ const t=new Face(b,-25.4,0,-68.9,.03),W=white(),D=paint('steel',0x24282c),dim=paint('sheet',0x8f918f),list=boardsAt(s.site);for(const [j,v] of [2.7,5.35].entries()){
+  // Open to the ring over a sill; inside a grey back wall, a table along the sill, and on it what they need.
+  t.box(W,-3.6,3.6,v,v+1.05,-.12,0,'');t.box(W,-3.6,3.6,v+2.24,v+2.5,-3.2,0,'');t.box(W,-3.6,3.6,v,v+2.24,-3.2,-3.1,'f');for(const e of [-1,1])t.box(W,e*3.55-.05,e*3.55+.05,v+1.05,v+2.24,-3.2,0,'bt');t.box(dim,-3.5,3.5,v+.02,v+2.24,-3.1,-3.04,'b');t.box(dim,-3.5,3.5,v,v+.06,-3.1,-.12,'b')
+  for(let i=1;i<5;i++)t.box(W,-3.5+7*i/5-.035,-3.5+7*i/5+.035,v+1.05,v+2.24,-.08,.03,'bt');t.box(paint('timber',0x9a7d58),-3.45,3.45,v+.86,v+.90,-.72,-.14,'');if(!low)for(let i=0;i<4;i++){const u=-2.7+1.75*i+.3*lot([i,j,195]);t.box(D,u-.26,u+.26,v+1.0,v+1.31,-.38,-.35,'');t.box(D,u-.02,u+.02,v+.90,v+1.0,-.37,-.35,'')}
+  sign(k,t,'tower '+j,-3.5,3.5,v+.08,v+.98,.03,(c,w,h)=>{fill(c,w,h,'#f0efe9');for(let i=0;i<2;i++){const x=w*(.25+.5*i);word(c,j?'FALSTERBO':list[2].name,x,h*.54,h*.52,'#20242a',j?serif:sans,j?'500':'700',.01)}},70)
+  for(let i=0;i<(low?2:5);i++)if(lot([i,j,196])<.85)k.person(...t.at(-2.75+1.4*i+.25*(lot([i,j,197])-.5),v+.06+(i%3===1?0:.42),-1.0-.5*lot([i,j,198])),i%3!==1,t.yaw+.4*(lot([i,j,199])-.5),'loge')}
  for(const u of [-3.4,0,3.4])for(const o of [-.2,-3.0])t.box(alu(),u-.05,u+.05,0,2.7,o-.05,o+.05,'b');t.box(paint('canvas',violet),-3.6,3.6,.05,2.66,-.02,.03,'b');stairs(k,t.at(-4.3,0,-3.4),t.at(-4.3,2.7,-.4),.8,alu());handrail(k,[t.at(-3.6,7.85,-.1),t.at(3.6,7.85,-.1)],.9,alu(),1.8)
  // The big picture on its frame behind the last row.
  screenFrame(k,{x:-4,z:-82.4,yaw:0,w:10.2,h:5.75,v:6.4,cloth:0x23262b})
@@ -131,9 +135,9 @@ function clockHouse(k:Work,s:Stage){
  for(let i=0,u=-L+.1;u<L-.6;i++){const wide=[2.2,2.2,.42,3.4,2.2,2.2,.42][i%7],c=min(L,u+wide);if(wide<1)h.boards(W,u,c,v+.75,v+2.35,0,low?1.6:.17);else{h.sheet(G,u+.06,v+.80,c-.06,v+2.32,-.05);h.box(W,u-.04,u+.05,v+.75,v+2.35,-.04,.04,'bt');if(!low&&wide>3)h.box(W,(u+c)/2-.03,(u+c)/2+.03,v+.75,v+2.35,-.04,.03,'bt')}if(i%3===1)k.person(...h.at((u+c)/2,v+.05,-1.1),true,PI,'loge');u=c}
  h.box(paint('timber',0xe9e4d6),-L+.2,L-.2,v-.02,v+.02,-7,-.1,'b');if(!low)for(let u=-L+3;u<L;u+=5.9)lamp(s.root,...h.at(u,v+2.3,-2.2),1.2,.05,.14)
  sign(k,h,'name of the show',-13.4,13.4,v+2.58,v+3.46,.03,(c,w,H)=>{fill(c,w,H,'#efeee8');word(c,'WELCOME TO FALSTERBO HORSE SHOW',w/2,H*.55,H*1.02,'#23252b',serif,'500',.10)},62)
- // A low roof of felt, and geraniums in boxes along the middle.
+ // A low roof of felt, and boxes along the middle; `corner` plants the geraniums.
  b.quad(felt,h.at(-L-.3,v+3.55,.35),h.at(L+.3,v+3.55,.35),h.at(L+.3,v+4.45,-4),h.at(-L-.3,v+4.45,-4));b.quad(felt,h.at(L+.3,v+3.6,-7.7),h.at(-L-.3,v+3.6,-7.7),h.at(-L-.3,v+4.45,-4),h.at(L+.3,v+4.45,-4));h.box(paint('zinc',0x9aa0a2),-L-.3,L+.3,v+3.47,v+3.60,.30,.44,'')
- for(let i=0;i<(low?5:15);i++){const u=-6.8+i*(low?2.9:.95);h.box(paint('timber',0x5b4a3a),u-.42,u+.42,v+.44,v+.62,.06,.26,'b');for(let j=0;j<(low?2:6);j++){const a=lot([i,j,191]),p=h.at(u-.36+.72*(j+.5)/(low?2:6),v+.66+.10*a,.18);leafy(b,p,.09,.14,[i,j,191],true);b.slab(paint('canvas',a<.8?0xb3241f:0xd9d5cc),p[0],p[1]+.13,p[2],.11,.07,.11,'b')}}
+ for(let i=0;i<(low?5:15);i++){const u=-6.8+i*(low?2.9:.95);h.box(paint('timber',0x5b4a3a),u-.42,u+.42,v+.44,v+.62,.06,.26,'b');}
  // The tower with the clock rides on the ridge.
  const t=new Face(b,house.x,v+3.6,house.z+1.9,PI),r=1.15;for(let i=0;i<4;i++){const g=t.turned(0,0,-r,i*PI/2),q=new Face(b,...g.at(0,0,r),g.yaw);q.boards(W,-r,r,0,2.75,0,low?.9:.17);for(const e of [-1,1])q.box(W,e*r-.09,e*r+.09,0,2.8,-.02,.06,'b');q.box(W,-r-.12,r+.12,2.72,2.90,-.1,.16,'');if(i!==2)dial(k,q,0,1.55,.88,.05);const prof=[[r+.22,2.90],[r*.74,3.30],[r*.46,3.85],[r*.20,4.55],[.03,5.15]];for(let j=0;j<4;j++){const [x0,y0]=prof[j],[x1,y1]=prof[j+1];b.quad(paint('zinc',0x7c8587),q.at(-x0,y0,x0-r),q.at(x0,y0,x0-r),q.at(x1,y1,x1-r),q.at(-x1,y1,x1-r))}}
  const T=t.at(0,0,-r);b.pipe(paint('steel',0x24272a),[[T[0],T[1]+5.1,T[2]],[T[0],T[1]+6.0,T[2]]],.02,4);b.turn(paint('steel',0x24272a),T[0],T[2],[[0,T[1]+5.35],[.07,T[1]+5.42],[0,T[1]+5.5]],6)
@@ -230,7 +234,7 @@ function guests(k:Work,s:Stage){
 function gateStand(k:Work,s:Stage){
  const {b,low}=k,q=facing(b,[-41.6,45.2],[-42.7,8.4]),f=new Face(b,...q.f.at(q.L/2,0,0),q.yaw),w=q.L/2,P=post(),G=green(),back=-12*.80-.3
  benches(k,f,{w:q.L,rows:12,first:1.12,up:.40,full:.96,seed:204,aisles:[-12.4,-4,4.4,12.6],rail:false,shade:.82});for(let u=-w;u<w-.1;u+=low?9.2:2.3)washed(b,grey(.84+.24*lot([round(u*3),4,204])),()=>f.box(G,u,min(w,u+(low?9.2:2.28)),0,6.5,back-.08,back,'b'))
- slope(k,f,-w-.7,w+.7,[2.2,8.5],[back-2.4,6.95],paint('sheet',0x474d52),paint('sheet',0x6a6f69),{rib:.7,edge:paint('sheet',0xe8e7e1)})
+ slope(k,f,-w-.7,w+.7,[2.2,8.5],[back-2.4,6.95],paint('sheet',0x474d52),paint('sheet',0xa6aaa0),{rib:.7,edge:paint('sheet',0xe8e7e1)})
  for(let i=0;i<=5;i++){const u=-w+.2+(2*w-.4)*i/5;f.box(P,u-.11,u+.11,0,7.6,-2.0,-1.75,'b');f.box(P,u-.10,u+.10,0,7.0,back+.05,back+.25,'b');b.bar(P,f.at(u,8.18,1.9),f.at(u,6.86,back-2),.14,.24);b.bar(P,f.at(u,6.0,-1.9),f.at(u,8.0,.7),.09,.11);if(!low)b.bar(P,f.at(u,6.0,-1.9),f.at(u,7.5,-4.6),.09,.11)}
  for(const v of [7.1,7.5])f.box(P,-w,w,v,v+.09,-1.95,-1.80,'');if(!low)for(let i=0;i<9;i++)lamp(s.root,...f.at(-w+2.2+i*4.05,7.0,-4.4),1.2,.05,.12)
 }
@@ -259,7 +263,9 @@ const bank=(x:number,z:number)=>2.3*ease(0,4.4,5.4-abs(z+77)*1.0+.3*sin(x*.9))*e
 function corner(k:Work,s:Stage){
  const {b,low}=k;mound(aside(s),turfed('skane',{bare:0x8b7a58,wild:.25,mown:.4}),{x0:-46,x1:-27.5,z0:-84,z1:-70,nx:low?14:34,nz:low?10:26,h:bank,name:'Bank of the derby'})
  // Nobody has cut that hedge for a year or two.
- const g=garden(18,low,18);g.bank(Array.from({length:15},(_,i)=>{const x=-43+i,r=(j:number)=>lot([i,j,208]);return [x,-78.7+.35*(r(1)-.5),bank(x,-78.7)-.06,1.0+.35*r(2),1.15+.45*r(3)] as const}),{loose:2.2,gap:1.8,tint:0xa9ba86});g.end(s.root)
+ const g=garden(18,low,18);g.bank(Array.from({length:15},(_,i)=>{const x=-43+i,r=(j:number)=>lot([i,j,208]);return [x,-78.7+.35*(r(1)-.5),bank(x,-78.7)-.06,1.0+.35*r(2),1.15+.45*r(3)] as const}),{loose:2.2,gap:1.8,tint:0xa9ba86})
+ for(let i=0;i<(low?5:15);i++){const u=.0+1.4+6.8-i*(low?2.9:.95),y=4.1+.6,z=house.z-.16;g.bed([[u-.40,z-.09],[u+.40,z-.09],[u+.40,z+.09],[u-.40,z+.09]],{y,leaf:'geranium',flower:'geraniums',tints:[0xc22a22,0xb3201c,0xdad4c8],h:.24,s:.15,gap:.15})}
+ g.end(s.root)
  // The sleepers end where the turf comes over them; each course is laid of several, no two joints above one another.
  for(let i=0;i<5;i++){const y=.16+.34*i,z=-72.0-.55*i,in_=(x:number)=>bank(x,z-.25)>y+.02;let x0=-46,x1=-27.5;while(x0<-40&&!in_(x0))x0+=.1;while(x1>-33&&!in_(x1))x1-=.1
   for(let x=x0-.15,j=0;x<x1;j++){const r=(q:number)=>lot([i,j+20*q,18]),e=min(x1+.15,x+2.1+.7*r(1));washed(b,grey(.72+.5*r(2)),()=>b.bar(paint('timber',0x5a4634),[x,y+.03*(r(3)-.5),z+.05*(r(4)-.5)],[e-.015,y+.03*(r(5)-.5),z+.05*(r(6)-.5)],.22,.26));x=e}}
@@ -307,7 +313,7 @@ function* whole(asked:Stage){
  const lawn=yard(s,192,open);derbyLawn(lawn.k,s);lawn.end();yield
  const work=yard(s,193,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  const b=yard(s,190),p=(x:number,z:number)=>along(f,x,z)
- ribbon(s,b.k.b,f,{panels:marks(s),foot:.26,h:.78,out:.12,glow:0,back:0xd8d6cd,cap:0xe6e4dc,runs:[
+ ribbon(s,b.k.b,f,{panels:marks(s),foot:.26,h:.78,out:.12,mud:'#6e6a48',glow:0,back:0xd8d6cd,cap:0xe6e4dc,runs:[
   {from:p(-39.6,46),to:p(-41.4,8),show:[1,2,1,0,1,2]},{from:p(-41.4,7),to:p(-41.4,-44),show:[4,5,8,7,2,9,6,0]},{from:p(-41.4,-45),to:p(-41.4,-64),show:[8,5,7,2]},
   {from:p(-28,-68.4),to:p(23,-68.4),show:[0,1,3,1,0,2]},{from:p(32.4,-68.4),to:p(43,-42),show:[7,4,0,6]},{from:p(43,-42),to:p(45.3,-25),show:[5,7,3,8]},{from:p(45.3,-25),to:p(44.3,18),show:[1,1,0,1,2,3]},{from:p(44.3,18),to:p(41.6,36.6),show:[4,0,2,6]},{from:p(39,46),to:p(33,58.4),show:[2,0]},
   {from:p(30,60),to:p(-23.2,60),show:[1,0,2,3,1]}]});b.end()

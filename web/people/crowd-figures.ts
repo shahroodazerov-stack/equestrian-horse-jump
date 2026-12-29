@@ -95,6 +95,15 @@ function otherArm(turns:Float32Array,at:number){
  t=new Float32Array(104);for(let b=0;b<26;b++){const r=at+(b<6?b:b^1)*4;t[b*4]=-turns[r];t[b*4+1]=-turns[r+1];t[b*4+2]=turns[r+2];t[b*4+3]=turns[r+3]}
  known.set(at,t);return t
 }
+// A chair is higher than the stool of the jump crew: the hips go up, and the thighs come down for it, so that
+// the knees and the feet stay where they are.
+const stoolHip=.455,chairHip=.535,raised=new WeakMap<Float32Array,Map<number,Float32Array>>()
+function onChair(turns:Float32Array,at:number,J:Float32Array){
+ let known=raised.get(turns);if(!known)raised.set(turns,known=new Map());let t=known.get(at);if(t)return t
+ t=turns.slice(at,at+104);const h=-Math.asin((chairHip-stoolHip)/Math.hypot(J[66]-J[60],J[67]-J[61],J[68]-J[62]))/2,s=Math.sin(h),c=Math.cos(h)
+ for(const i of [80,84]){const [x,y,z,w]=t.subarray(i,i+4);t.set([c*x-s*y,c*y+s*x,c*z+s*w,c*w-s*z],i)}
+ known.set(at,t);return t
+}
 const wide=72,{sin,cos,atan2,sqrt,hypot,min,max,abs,PI}=Math
 const bind=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
@@ -396,8 +405,8 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   for(let j=0;j<o.count;j++){
    const w=o.weight[j],a=q.poses[o.pose[j]];if(w<.002||!(a>=0))continue
    const id=o.pose[j];if(applause.has(id))beats+=w;else if(aloft.has(id))reaches+=w;W[count]=w;// The arm goes round the one who stands there, and not always round whoever is on the right.
-   const own_=id===0?turnsOf[i]:id===hugs&&n.side*flip<0?otherArm(q.turns,a*104):undefined;S[count]=own_??q.turns;R[count++]=own_?0:a*104;sum+=w
-   const stands=!n.seated||upright.has(id);if(stands&&id!==stool&&id!==kneel)tall+=w;if(id===stool||id===kneel){ry+=w*(id===stool?.455:hypot(q.joints[66]-q.joints[60],q.joints[67]-q.joints[61],q.joints[68]-q.joints[62])+.055);continue}rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?(rises?rises[a]:0)-q.floor:id===risen?.72:.53)
+   const own_=id===0?turnsOf[i]:id===hugs&&n.side*flip<0?otherArm(q.turns,a*104):id===stool&&p.has==='seat'?onChair(q.turns,a*104,q.joints):undefined;S[count]=own_??q.turns;R[count++]=own_?0:a*104;sum+=w
+   const stands=!n.seated||upright.has(id);if(stands&&id!==stool&&id!==kneel)tall+=w;if(id===stool||id===kneel){ry+=w*(id===stool?p.has==='seat'?chairHip:stoolHip:hypot(q.joints[66]-q.joints[60],q.joints[67]-q.joints[61],q.joints[68]-q.joints[62])+.055);continue}rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?(rises?rises[a]:0)-q.floor:id===risen?.72:.53)
    if(phones.has(id)||id===0&&n.act==='phone')phone+=w;if(cups.has(id)||id===0&&n.act==='cup')cup+=w;if(papers.has(id)&&n.absent)phone+=w;else if(papers.has(id)||id===0&&n.act==='read'||id===trays)paper+=w
   }
   // A waiter never puts the tray down.
@@ -447,7 +456,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   if(dressed[slot]!==i){
    dressed[slot]=i;const v_=toneOf(p.phase),wear=(t:number,w:number)=>{D[row+t*4+3]=w},m=team[own[i]]?.eye
    const worn_=scan_&&p.dressed,top_=worn_?worn_.top:p.cloth===0xcfccc3&&scan_?undefined:p.cloth,low_=worn_?worn_.legs:p.alt;tone.setHex(top_??0xcfccc3);put(53,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.size*flip);tone.setHex(low_??0);put(64,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],scan_?(low_===undefined?0:1)+(top_===undefined?0:2):p.weave??0)
-   put(57,J[39],J[40],J[41],o.held);const crown=scan_&&folk!.crown(scanAt(i));put(63,crown?crown[0]:J[15],crown?crown[1]:J[16],crown?crown[2]:J[17],0);if(!scan_)put(65,J[25],abs(J[26]),p.phase*3.31%1,(.75+.5*(p.phase*5.77%1))*(p.job==='hand'||p.job==='crew'?.6:p.job==='lane'?.4:1));if(m)put(66,m[0],m[1],m[2],hair_[i])
+   put(57,J[39],J[40],J[41],o.held);const crown=scan_&&folk!.crown(scanAt(i));put(63,crown?crown[0]:J[15],crown?crown[1]:J[16],crown?crown[2]:J[17],crown&&p.brimmed?crown[3]:crown&&(p.hatted||p.wears?.includes('cap'))?-crown[3]:0);if(!scan_)put(65,J[25],abs(J[26]),p.phase*3.31%1,(.75+.5*(p.phase*5.77%1))*(p.job==='hand'||p.job==='crew'?.6:p.job==='lane'?.4:1));if(m)put(66,m[0],m[1],m[2],hair_[i])
    wear(58,girth(p.phase));wear(59,p.job?0:trousers(p.phase));wear(60,p.cloth!==0xcfccc3&&crewWho.includes(p.who??-1)&&p.figure?.startsWith('standing')?1:0);wear(61,buttons(p));wear(62,0)
     // The hair of a scan, and the two colours of the cap.
     if(scan_){tone.setHex(p.mane??0);put(65,tone.r,tone.g,tone.b,p.mane===undefined?0:1);tone.setHex(p.hat?.[0]??0);put(66,tone.r,tone.g,tone.b,p.hatted||p.wears?.includes('cap')?1:0);tone.setHex(p.hat?.[1]??0x1b1d21);put(67,tone.r,tone.g,tone.b,0)}

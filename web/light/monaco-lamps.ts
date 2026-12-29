@@ -1,0 +1,33 @@
+// Port Hercule after sunset, beside photographs of its Grand Prix nights (0085 and 0114 in docs/venues/monaco.md): the sand
+// lies white under the lamps on truss, and all round it people sit in light of another kind. Warm bulbs under the parasols and behind
+// the fronts of the arches, red gels and white table lamps on both floors of the pavilion, amber on the posts of the road.
+import type {LampOf} from '../engine/render/lamps'
+
+type P=[number,number,number]
+const line=([x0,z0]:readonly [number,number],[x1,z1]:readonly [number,number])=>{const L=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/L,dz=(z1-z0)/L;return {L,at:(u:number,y:number,o:number):P=>[x0+dx*u-dz*o,y,z0+dz*u+dx*o]}}
+const wall=[[13,-18],[15.5,-9],[20,0],[25,8],[28.5,17],[31,27],[33.5,38],[35,50],[37,66],[38,92]] as const,up=3.5
+const red:P=[1,.17,.13]
+// No two bulbs of a caterer are equally old.
+const uneven=(i:number)=>{const s=Math.sin(i*127.1+3.7)*43758.5453;return .72+.56*(s-Math.floor(s))}
+export const evening=():LampOf[]=>{
+ const out:LampOf[]=[],put=(at:P,power:number,more:Partial<LampOf>)=>out.push({at,power:power*uneven(out.length),size:.35,reach:12,...more})
+ // Under the parasols of the restaurants at the foot of the wall.
+ for(const [i,n] of [[4,3],[5,3],[7,3],[2,3],[3,2]] as const){const f=line(wall[i-1],wall[i]);for(let j=0;j<n;j++)put(f.at(f.L*(j+.5)/n,2.25,i<4?2.9:2.05),.0042,{kelvin:2550,reach:8})}
+ // The fronts under the four flat arches: what one sees of the public there is their outline.
+ for(const [a,b] of [[2.2,24.2],[33.4,56.2],[65.6,86.8]] as const){let s=0;for(let i=1;i<wall.length;i++){const f=line(wall[i-1],wall[i]);for(let u=0;u<f.L;u+=3.6)if(s+u>a+1.2&&s+u<b-1.2)put(f.at(u,2.0,-2.0),.0040,{kelvin:2850,reach:9});s+=f.L}}
+ // The pavilion. Below, red lamps on the floor against the cloth and only a little warm white over the tables on the right (0062).
+ for(const [u,o,p] of [[8.4,-8.8,1.2],[12.6,-9.2,.9],[17.2,-9.0,.6]] as const)put([27.2-u,1.3,61.9-o],.0100*p,{tint:red,reach:10});put([27.2-18.4,3.0,61.9+3.2],.0042,{kelvin:2900,reach:9})
+ // Above, red stands against the cloth of the left half alone (0059); on the right hang two chandeliers, and the cloth there is warm white.
+ for(const [u,o,p] of [[1.0,-3.0,1.2],[1.4,-8.6,1.5],[5.8,-12.4,1.3],[9.6,-12.4,.8]] as const)put([27.2-u,4.9,61.9-o],.0135*p,{tint:red,reach:12});for(const [u,o,y] of [[12.9,-4.8,7.5],[18.0,-8.2,5.4]] as const)put([27.2-u,y,61.9-o],.0040,{kelvin:2850,reach:9})
+ // The lamps on the truss beside the gate stand open to the back: white rails, the hem of the tent and the first tables have it from them.
+ for(const [x,z,ax] of [[-4,34,20],[30,38,14]] as const)out.push({at:[x,11,z],aim:[ax,5.5,61],power:.045,beam:46,field:88,kelvin:5400,size:.6,reach:52})
+ // The way into the ring is lit from inside like a shop window.
+ for(const o of [-2.6,-6.8])put([27.2-4.1,2.5,61.9-o],.0064,{kelvin:2150,reach:8})
+ // The house at the other end.
+ const h=line([-24.6,-9.2],[-5.6,-18.2]);for(const u of [2.6,7.8,13,18.2]){put(h.at(u,2.7,-2.4),.0026,{kelvin:2800,reach:9});if(u<14)put(h.at(u,6.6,-3.4),.0110*(u<5?1.5:.6),{tint:red,reach:11});put(h.at(u,6.2,-1.0),.0040,{kelvin:2900,reach:8})}
+ // The great stand over the road: a bank of red under the ridge of every second bay, and white over each row of tables.
+ const g=line([20.6,-9.6],[39.4,43.4]);for(let i=0;i<8;i++){const u=g.L*(i+.5)/8;if(i!==2&&i!==5)put(g.at(u,up+4.5,-9.5),.016*[1.3,.7,0,1.4,.8,0,1.5,.9][i],{tint:red,reach:14,size:.6});put(g.at(u+1.4,up+4.2,-2.6),.0085,{kelvin:3000,reach:12})}
+ // Sodium on the posts of the road.
+ for(const [x,z] of [[14.6,-12.2],[21.8,3.2],[29.6,24],[33.4,45.5],[-31.5,-20],[-16.5,26.8]] as const)out.push({at:[x,11,z],aim:[x+2,0,z],power:.055,beam:120,field:170,kelvin:2300,size:.6,reach:40})
+ return out
+}

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {box,mesh,rod,V} from './mesh'
 
-const nickel=0x9daab2,shadow=0x3a4851
+const nickel=0xa3a6a5,shadow=0x3b3f42
 // The shallow shelf is open in the direction the top rail releases.
 // The front lip follows the 51 mm radius up to the retaining edge.
 export function cup(p:T.Group,side:number,w:number,y:number,z:number,low:boolean,row=0){

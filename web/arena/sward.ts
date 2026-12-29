@@ -15,17 +15,18 @@ const even=`float gh3(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);re
  float gm(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh3(i),gh3(i+vec2(1.,0.)),f.x),mix(gh3(i+vec2(0.,1.)),gh3(i+1.),f.x),f.y);}`
 const part=(v:number)=>v-Math.floor(v),spot=(x:number,y:number)=>{let a=part(x*.1031),b=part(y*.1031),c=a;const d=a*(b+33.33)+b*(c+33.33)+c*(a+33.33);a+=d;b+=d;c+=d;return part((a+b)*c)}
 const drift=(x:number,y:number)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);const a=spot(i,j)+(spot(i+1,j)-spot(i,j))*u,b=spot(i,j+1)+(spot(i+1,j+1)-spot(i,j+1))*u;return a+(b-a)*v}
-export const bareAt=(scar:readonly [number,number,number,number],x:number,z:number)=>1-hypot((x-scar[0])/scar[2],Math.abs((z-scar[1])/scar[3])**1.6)+.62*(drift(x*.55+2,z*.8+2)-.5)+.44*(drift(x*2.3,z*2.3)-.5)
+export const bareAt=(scar:readonly [number,number,number,number],x:number,z:number)=>.66-hypot((x-scar[0])/scar[2],Math.abs((z-scar[1])/scar[3])**1.6)+.85*(drift(x*.55+2,z*.8+2)-.5)+1.45*(drift(x*2.1+z*.35,z*.62)-.5)+.70*(drift(x*5.6,z*2.3)-.5)
 export {drift}
 // Bare earth in the slope where hooves come down, clods below it. c is the colour so far, tuft and bare_ as in both programs.
-const scarred=(scar:readonly [number,number,number,number],earth=false)=>`{vec2 o=(at3.xz-vec2(${scar[0].toFixed(2)},${scar[1].toFixed(2)}))/vec2(${scar[2].toFixed(2)},${scar[3].toFixed(2)});float s=1.-length(vec2(o.x,pow(abs(o.y),1.6)))+.62*(gm(at3.xz*vec2(.55,.8)+2.)-.5)+.44*(gm(at3.xz*2.3)-.5)+.24*(tuft-.5),open_=smoothstep(.0,.22,s),clod=gn(at3.xz*vec2(2.2,5.))*.5+gn(at3.xz*vec2(7.,13.))*.3+gn(at3.xz*23.)*.2,slide=gn(vec2(at3.x*3.4,at3.z*.55));c=mix(c,bare_*${earth?'bare_soil':'(.42+.62*clod+.30*slide)'}*mix(.62,1.,smoothstep(.1,.5,s)),open_);grain=mix(grain,clod,open_);${earth?'scar_=open_;':''}}`
+const scarred=(scar:readonly [number,number,number,number],earth=false,fray=false)=>`{vec2 o=(at3.xz-vec2(${scar[0].toFixed(2)},${scar[1].toFixed(2)}))/vec2(${scar[2].toFixed(2)},${scar[3].toFixed(2)});float s=.66-length(vec2(o.x,pow(abs(o.y),1.6)))+.85*(gm(at3.xz*vec2(.55,.8)+2.)-.5)+1.45*(gm(vec2(at3.x*2.1+at3.z*.35,at3.z*.62))-.5)+.70*(gm(at3.xz*vec2(5.6,2.3))-.5)+${fray?'.50*(fray_-.5)+.12*(tuft-.5)':'.24*(tuft-.5)'},open_=smoothstep(.0,.22,s),clod=gn(at3.xz*vec2(2.2,5.))*.5+gn(at3.xz*vec2(7.,13.))*.3+gn(at3.xz*23.)*.2,slide=gn(vec2(at3.x*3.4,at3.z*.55));c=mix(c,bare_*${earth?'bare_soil':'(.42+.62*clod+.30*slide)'}*mix(.62,1.,smoothstep(.1,.5,s)),open_);grain=mix(grain,clod,open_);${earth?'scar_=open_;':''}}`
 // Mown on the level, long and darker where it is steep. bare shows soil or rock through it. shade: how light it is, 1 as the lawn of its country.
 // long: 0 mown, 1 grass that is left to grow, in tufts that fall over each other and hide the light from one another.
+// fresh: a slope that is cut and fed as the lawn is, light and yellowish instead of shaded by its own length.
 // scar: x, z and the half widths of a place where hooves have left nothing but earth.
 // like: the green the slope has in the light of the day, linear, so that it goes with the lawn of the ring (nature/show-turf.ts).
 // as: the place whose lawn goes on up the slope, leaf by leaf (nature/show-turf.ts), and like is not asked for.
-export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0,shade=1,like,scar,long=0,as,lawn,field}:{bare?:number,wild?:number,mown?:number,shade?:number,lawn?:number,field?:number,like?:readonly [number,number,number],scar?:readonly [number,number,number,number],long?:number,as?:string}={}){
- if(as&&scan('sward'))return slope(as,{bare,wild,scar,long})
+export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0,shade=1,like,scar,long=0,fresh=0,as,lawn,field}:{bare?:number,fresh?:number,wild?:number,mown?:number,shade?:number,lawn?:number,field?:number,like?:readonly [number,number,number],scar?:readonly [number,number,number,number],long?:number,as?:string}={}){
+ if(as&&scan('sward'))return slope(as,{bare,wild,scar,long,fresh})
  const r=regions[region],m=new T.MeshStandardMaterial({roughness:.95}),pic=scan('turf'),lean=scan('turf-n'),base=new T.Color(lawn??r.lawn),cast=like?like.map((v,i)=>v/[base.r,base.g,base.b][i]):[.60*shade,.62*shade,.66*shade]
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{pic:{value:pic??null},lean:{value:lean??null},lawn_:{value:new T.Color(lawn??r.lawn)},field_:{value:new T.Color(field??r.field)},bare_:{value:new T.Color(bare)}})
@@ -58,7 +59,7 @@ export function turfed(region:string,{bare=0x9a8a68,wild=.35,mown=0,shade=1,like
 }
 // The lawn of a ring where it climbs: the same leaves, greens and patches as on the level, no mower's stripes, and as much longer
 // and more tufted as it is wild.
-function slope(place:string,{bare,wild,scar,long}:{bare:number,wild:number,scar?:readonly [number,number,number,number],long:number}){
+function slope(place:string,{bare,wild,scar,long,fresh}:{bare:number,fresh:number,wild:number,scar?:readonly [number,number,number,number],long:number}){
  const earth=!!scar&&!!scan('trail')
  const m=new T.MeshStandardMaterial({roughness:.8}),turf=turfUniforms(turfAt(place),new T.Vector4(),new T.Vector3(0,1,0));m.name='Bank of lawn'
  m.onBeforeCompile=s=>{
@@ -87,14 +88,20 @@ function slope(place:string,{bare,wild,scar,long}:{bare:number,wild:number,scar?
    // Tufts that nobody cuts stand over their own shade, more of them where it is steep.
    float tall_=clamp(.75*wild_+.55*steep,0.,1.);c*=mix(1.,.52+.90*tuft,tall_*(1.-.5*smoothstep(.05,.3,px)))*mix(vec3(1.),vec3(.78,.86,.94),steep);
    ${long?`{vec2 w=vec2(at3.x*1.0,at3.y*1.9-at3.z*.8);float a=gn(w*vec2(5.2,2.1))*.5+gn(w*vec2(13.,4.6)+3.)*.32+gn(w*vec2(29.,9.)+7.)*.18,o=gn(w*.9+5.);c*=mix(1.,.34+1.22*a+.26*(o-.5),${long.toFixed(2)});c=mix(c,c*vec3(1.32,1.10,.72),smoothstep(.55,.8,a)*.5*${long.toFixed(2)});}`:''}
+   ${fresh?`c*=mix(vec3(1.),vec3(1.30,1.32,.98),${fresh.toFixed(2)}*steep);
+   // Leaf beside leaf, combed downhill by the rain, in handfuls that part from each other.
+   vec2 w=vec2(at3.x,at3.z*.64-at3.y*.77);float fray_=.5;{w.x+=.11*gn(w*vec2(1.6,1.1))+.035*gn(w*vec2(7.,4.));float a_=gn(w*vec2(8.,2.8)),b_=gn(w*vec2(34.,5.6)+3.),d_=gn(w*vec2(82.,12.)+7.),near1=smoothstep(.030,.008,px),near2=smoothstep(.016,.005,px);
+    fray_=.6*b_+.4*d_;c*=mix(1.,max(.25,1.+.62*(a_-.5)+.72*(b_-.5)*near1+1.15*(d_-.5)*near2),${fresh.toFixed(2)}*steep);c=mix(c,c*vec3(1.24,1.07,.70),(smoothstep(.52,.85,b_)*.6*near1+.35*smoothstep(.5,.8,a_))*steep);}`:''}
    float worn=smoothstep(.66,.9,gn(q*.37+3.)+.25*steep+.12*(tuft-.5));c=mix(c,bare_*(.7+.5*tuft)*mix(1.,grain_,.4),worn*.3);
    ${scar?`float grain=1.;{${earth?`// Photographed earth, dry and crumbling: two sizes of it laid askew over each other, so that nothing repeats, damp where the
     // sun has not been, and shallow runs where the horses have come down.
     vec2 e_=vec2(at3.x,at3.z*.86-at3.y*.9),r_=vec2(e_.x*.8-e_.y*.6,e_.x*.6+e_.y*.8),w_=vec2(gn(r_*1.1)+.5*gn(r_*2.7+4.),gn(r_*1.1+9.)+.5*gn(r_*2.7+13.))-.75;
     vec3 mean_=vec3(.244,.149,.084),a_=texture2D(trail_,r_*.62+w_*.10).rgb/mean_,b_=texture2D(trail_,vec2(-r_.y,r_.x)*.23+.4).rgb/mean_,d_=texture2D(trail_,vec2(r_.y,-r_.x)*1.7+w_*.16).rgb/mean_;
-    float lump_=gn(r_*2.6+w_*1.6)*.6+gn(r_*6.3+w_*3.)*.4,run_=gn(vec2(e_.x*2.3+w_.x*2.4,e_.y*.5+w_.y));
-    bare_soil=pow(a_,vec3(.60))*mix(vec3(1.),b_,.34)*mix(vec3(1.),pow(d_,vec3(.7)),.45)*(.60+.36*lump_+.20*run_)*mix(vec3(.72,.68,.64),vec3(1.10,1.09,1.06),smoothstep(.26,.70,gn(r_*.55+3.)+.3*w_.x));
-    vec2 l_=(texture2D(trailLean_,r_*.62+w_*.10).xy*2.-1.)*1.5;tilt_=vec2(l_.x*.8+l_.y*.6,-l_.x*.6+l_.y*.8)+w_*.5;`:''}}`+scarred(scar,earth):''}
+    float lump_=gn(r_*2.6+w_*1.6)*.6+gn(r_*6.3+w_*3.)*.4,run_=gn(vec2(e_.x*2.3+w_.x*1.5,e_.y*.42+w_.y*.7))*.62+gn(vec2(e_.x*6.1+w_.y*1.4,e_.y*.8+w_.x))*.38;
+    bare_soil=pow(a_,vec3(.92))*mix(vec3(1.),b_,.34)*mix(vec3(1.),pow(d_,vec3(.7)),.45)*(.44+.36*lump_+.54*run_)*mix(vec3(.72,.68,.64),vec3(1.10,1.09,1.06),smoothstep(.26,.70,gn(r_*.55+3.)+.3*w_.x));
+    // Crumbs as large as a thumb and as a fist, with the dark of the holes between them.
+    {float cr_=dot(texture2D(trail_,r_*2.6+w_*.4).rgb/mean_,vec3(.34))*.5+gn(r_*13.+w_*3.)*.30+gn(r_*31.)*.20;bare_soil*=mix(.60,1.18,smoothstep(.40,1.05,cr_));}
+    vec2 l_=(texture2D(trailLean_,r_*.62+w_*.10).xy*2.-1.)*2.2;tilt_=vec2(l_.x*.8+l_.y*.6,-l_.x*.6+l_.y*.8)+w_*.5;`:''}}`+scarred(scar,earth,!!fresh):''}
    diffuseColor.rgb=c;open_=clamp(leafOpen*.70,0.,1.)*mix(1.,.72+.28*tuft,tall_);glow_=max(0.,-along_)*(1.-eye.y*eye.y);tilt_=${earth?'mix(leafLean*.42,tilt_,scar_)':'leafLean*.42'};}`)
    .replace('float open_=1.','vec2 tilt_=vec2(0.);float open_=1.')
    .replace('#include <normal_fragment_maps>','{float fine=1.-.35*smoothstep(12.,60.,length(vViewPosition));normal=normalize(normal+mat3(viewMatrix)*vec3(tilt_.x*fine,0.,-tilt_.y*fine)*.62);}')
@@ -103,12 +110,15 @@ function slope(place:string,{bare,wild,scar,long}:{bare:number,wild:number,scar?
     reflectedLight.indirectDiffuse*=mix(1.,open_,.8);reflectedLight.indirectSpecular*=open_*open_;`)
  }
  {const c=turf.turfGreen.value,d=turf.turfPale.value;m.userData.gives=[(c.x+d.x)/2,(c.y+d.y)/2,(c.z+d.z)/2]}
- m.customProgramCacheKey=()=>'slope'+wild+(scar??'')+long;return m
+ m.customProgramCacheKey=()=>'slope'+wild+(scar??'')+long+fresh;return m
 }
 // A grid lifted by h. Corners may be pinched by warp to follow a curved rail.
-export function mound(root:T.Object3D,m:T.Material,o:{x0:number,x1:number,z0:number,z1:number,nx:number,nz:number,h:(x:number,z:number)=>number,name?:string}){
- const p:number[]=[],i:number[]=[],{nx,nz}=o
- for(let j=0;j<=nz;j++)for(let k=0;k<=nx;k++){const x=o.x0+(o.x1-o.x0)*k/nx,z=o.z0+(o.z1-o.z0)*j/nz;p.push(x,o.h(x,z),z);if(j&&k){const a=j*(nx+1)+k;if(max(p[3*a+1],p[3*a-2],p[3*(a-nx-1)+1],p[3*(a-nx-2)+1])>-.25)i.push(a-nx-2,a-1,a-nx-1,a-nx-1,a-1,a)}}
+// xs, zs: where the lines of the net run, for a slope that needs it finer in one place.
+// Lines from a to b, close together between c and d.
+export const lines=(a:number,b:number,c:number,d:number,wide:number,fine:number)=>{const o:number[]=[];for(const [f,t,w] of [[a,c,wide],[c,d,fine],[d,b,wide]] as const){const n=max(1,Math.round((t-f)/w));for(let i=0;i<n;i++)o.push(f+(t-f)*i/n)}o.push(b);return o}
+export function mound(root:T.Object3D,m:T.Material,o:{x0:number,x1:number,z0:number,z1:number,nx:number,nz:number,h:(x:number,z:number)=>number,name?:string,xs?:number[],zs?:number[]}){
+ const p:number[]=[],i:number[]=[],{xs,zs}=o,nx=xs?xs.length-1:o.nx,nz=zs?zs.length-1:o.nz
+ for(let j=0;j<=nz;j++)for(let k=0;k<=nx;k++){const x=xs?xs[k]!:o.x0+(o.x1-o.x0)*k/nx,z=zs?zs[j]!:o.z0+(o.z1-o.z0)*j/nz;p.push(x,o.h(x,z),z);if(j&&k){const a=j*(nx+1)+k;if(max(p[3*a+1],p[3*a-2],p[3*(a-nx-1)+1],p[3*(a-nx-2)+1])>-.25)i.push(a-nx-2,a-1,a-nx-1,a-nx-1,a-1,a)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(i);g.computeVertexNormals()
  const e=new T.Mesh(g,m);e.name=o.name??'Turf bank';e.castShadow=e.receiveShadow=true;root.add(e);return e
 }

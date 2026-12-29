@@ -9,6 +9,7 @@ import type {Setting} from './places'
 import {plan as city} from '../skyline/polanco'
 import type {P3} from './body'
 import {Face} from './joinery'
+import {figures} from './mexico-figures'
 import {house} from './mexico-house'
 import {gallery,gate,redRoof,navy,sailcloth} from './mexico-stands'
 import {bleacher,deck,steps,tower} from './real/bleacher'
@@ -59,6 +60,8 @@ export const mexico:Setting={fair:null,land:{plants:known.map(([name,x,z,h,w,own
  const north_=gallery(k,{x:5.5,z:-58,yaw:0,cloth:'gnggggggng',eave:5.0,ridge:8.2,crest:4.6,deep:14.5,back:4.6,tiers:4},dine,sail);yield
  const east=gallery(k,{x:45,z:-1.4,yaw:-PI/2,cloth:'gnngggggngggggnng',eave:6.0,ridge:9.5,crest:4.2,deep:15,back:4.6,shade:[3,4.4],tiers:5},dine,sail);yield
  const south_=gallery(k,{x:2,z:60.9,yaw:PI,cloth:'gngggggng',eave:5.0,ridge:8.2,crest:4.6,deep:14.2,back:4.6,tiers:4},dine,sail);yield
+ // Boxes with red geraniums on the ledge, some of them long over and none for a while where people lean.
+ for(const {f:q,L,o0} of [north_,east,south_])for(let u=-L+1.2,i=0;u<L-1.6;i++){const l=.8+.9*lot(i,round(L),41);if(lot(i,round(L),42)<.72){const a=q.at(u,0,o0-.16),c=q.at(min_(L-.3,u+l),0,o0-.16);q.box(paint('timber',0x4a4038),u-.03,min_(L-.27,u+l+.03),2.49,2.60,o0-.27,o0-.06,'b');g.row([a[0],a[2]],[c[0],c[2]],{leaf:'geranium',h:.24,wide:.12,thick:7,y:2.58,cards:3,tint:0xb9c79a,flower:'geraniums',dye:[0xd23a2a,0xc22a34,0xe0523c],every:2,to:-1})}u+=l+.3+2.4*lot(i,round(L),43)**2}
  // The back of each: cloth in folds, a bar on both sides of the middle, televisions for those who sit behind a post, plants in the corners.
  for(const [q,bars] of [[north_,[[-20,-12.5],[7,15.5]]],[east,[[-38,-29],[-9.5,.5],[24,33]]],[south_,[[-17.5,-9.5],[9,17]]]] as const){const {back:B,L}=q,I=t.inside,free=(u:number,w:number)=>!bars.some(([a,c])=>u+w>a-.6&&u-w<c+.6)
   for(let u=-L+.2;u<L-1;u+=8.7)I.drape(B,u,min_(L-.2,u+8.7),2.0,.04,round(u)%3?0x20242d:0x2c3340,free(u+4.3,3)&&lot(u,3)<.7?1:0);for(const [a,c] of bars)I.bar(B,a,c,.22,{staff:2,guests:4});for(let u=-L+3,i=0;u<L-2;u+=6.4,i++){if(i%2&&free(u,1))I.tv(B,u,1.72,.7,1.35);else if(free(u,.8)){const e=B.at(u,0,.7);I.leafy(e[0],e[1],e[2],.8+.3*lot(i,72))}}}yield
@@ -72,7 +75,7 @@ export const mexico:Setting={fair:null,land:{plants:known.map(([name,x,z,h,w,own
  for(const x of [33.2,37.9])hoarding(k,[[x+(x>35?1.2:-.9),76],[x+(x>35?1.2:-.9),96.5]],{h:1.3,wide:3.4,pic:()=>undefined,cloth:()=>navy,out:x>35?-1:1})
  // ---- west: the red roofs, and between them the tower with the second screen ----
  const nations=['GRE','GBR','GER','DEN','NOR','POR','ITA','CAN','BRA','BEL','AUT','FIN','USA','SWE','SUI','ESP','POL','NED','MEX','IRL','FRA','AUS','NZL','UAE','JPN'];redRoof(k,{x:-48.2,z0:-53,z1:-11,flags:nations,seed:3});yield;redRoof(k,{x:-48.2,z0:.8,z1:43,flags:nations,seed:16,full:.94});yield;redRoof(k,{x:-48.2,z0:53,z1:96,flags:nations,seed:9,full:.7});yield
- const N=new Face(b,-49,0,-5.2,PI/2),W=paint('timber',navy);N.box(W,-3.9,3.9,0,4.6,-5,0,'b');N.box(paint('timber',0x6b4a35),-4,4,4.6,4.74,-5.1,.1,'');show(N,-3.2,3.2,3.35,4.35,firm(0));for(const u of [-1.9,1.9])t.parasol(...([N.at(u,0,-2.2)[0],N.at(u,0,-2.2)[2],{y:4.74}] as [number,number,{y:number}]));for(let i=0;i<(low?4:11);i++){const q=N.at(-3.4+6.8*lot(i,1),0,-.5-3.6*lot(i,2)**2);k.person(q[0],4.74,q[2],false,PI/2+(lot(i,3)-.5))}
+ const N=new Face(b,-49,0,-5.2,PI/2),W=paint('fibre',navy);N.box(W,-3.9,3.9,0,4.6,-5,0,'b');N.box(paint('timber',0x6b4a35),-4,4,4.6,4.74,-5.1,.1,'');show(N,-3.2,3.2,3.35,4.35,firm(0));for(const u of [-1.9,1.9])t.parasol(...([N.at(u,0,-2.2)[0],N.at(u,0,-2.2)[2],{y:4.74}] as [number,number,{y:number}]));for(let i=0;i<(low?4:11);i++){const q=N.at(-3.4+6.8*lot(i,1),0,-.5-3.6*lot(i,2)**2);k.person(q[0],4.74,q[2],false,PI/2+(lot(i,3)-.5))}
  // Before the roofs they stand on the grass, six deep: close at the board, thinner towards the wall, and in knots, not in rows.
  for(let i=0,n=low?380:1250;i<n;i++){const z=-52+107*lot(i,21),v=lot(i,22)**1.35,x=-42.35-4.9*v;if(sin(z*.23+2)*.5+sin(z*.071)*.5<-.62&&v>.35)continue;k.person(x,.01,z+.3*lot(i,23),false,PI/2+(lot(i,24)-.5)*1.1)}
  for(let z=-50,i=0;z<54;z+=3.5+lot(i,31),i++){b.slab(paint('timber',i%4===2?0xd8d5cb:0xc9512b),-41.95,.42,z,.10,.84,.62,'b')}
@@ -86,7 +89,7 @@ export const mexico:Setting={fair:null,land:{plants:known.map(([name,x,z,h,w,own
  tower(k,{x:-37.6,z:-66,yaw:.3,w:2.4,d:2.4,decks:[2.7,5.2],skirt:navy,crew:[[.3,.4,0],[-.5,.2,.4]]});for(const [x,z,a] of [[-54,-66,.3],[-60,-61,.9],[-50.6,-72,.1]] as const)peaks(k,{x,z,yaw:a,long:5,wide:5,eave:2.4,rise:1.9,n:1,steep:1.3})
  const flags=standards(k,[...['MEX','USA','GBR','SWE','IRL','NED'].map((team,i)=>({x:62+.3*lot(i,53),z:-40+i*17,h:8.4,team,wide:2,pole:0xd6d9d9}))],.55),/* Those of the country and the dark red ones of the army, whose ground this is, in turn. */mexican=standards(k,Array.from({length:8},(_,i)=>({x:-46.6-1.14*i+.3*lot(i,51),z:-69-1.9*lot(i,52),h:12.9+.7*lot(i,54),team:i%2?'army':'MEX',wide:4.7+.5*lot(i,56),pole:0xe4e6e6})),.30,{army:c=>{c.fillStyle='#4a1626';c.fillRect(0,0,60,40);c.fillStyle='#c98f2e';c.beginPath();for(let j=0;j<16;j++){const a=j*Math.PI/8,r=j%2?3.4:7.4;c.lineTo(30+r*Math.cos(a),20+r*Math.sin(a))}c.fill()}});yield
  // ---- in the ring: the kiosk; its flowers and those that are set down where the course of the day leaves room are in real/pots.ts ----
- kiosk(k,2,-1.5);const spots=heapsOf(s.c)
+ kiosk(k,2,-1.5);const spots=heapsOf(s.c);figures(s,k,spots)
  // ---- behind the south gallery two schooling rings of sand with their fences, and the white halls of the stables ----
  for(const [x0,x1,seed] of [[30,60,1],[-2,28,2]] as const){sheet(s,sanded({colour:0xc9b48f,ridden:.9,damp:.4}),[[x0,97],[x1,97],[x1,150],[x0,150]],.02,'Schooling ring');for(const [a,c] of [[[x0,97],[x0,150]],[[x1,97],[x1,150]],[[x0,150],[x1,150]]] as const)paddock(k,a,c,{h:1.25,rails:2,colour:0xe9e8e2,wide:.12,every:3});t.practice([[x0+9,112,.2,1.2],[x0+20,121,1.5,.9],[x0+11,134,-.3,1.35]]);for(let i=0;i<5;i++)k.person(x0+5+20*lot(i,seed,5),.02,103+40*lot(i,seed,6),false,6.28*lot(i,seed,7))}
  pavilion(k,{x:82,z:139,yaw:PI/2,long:82,wide:34,eave:4.2,rise:6.4,shape:'arch',sides:['white','white','white','white']});for(const z of [-36,-12])pavilion(k,{x:90,z,yaw:0,long:26,wide:22,eave:4.4,rise:5.4,shape:'arch',sides:['white','white','white','white']})
@@ -101,5 +104,5 @@ export const mexico:Setting={fair:null,land:{plants:known.map(([name,x,z,h,w,own
  for(const [x,z] of [[-41,30],[-41,-22],[41,4],[41,38],[10,-57],[-12,60]] as const)mike(k,...by(x,z,-.5));for(const [x,z] of [[41,20],[-41,-40],[-4,60]] as const)remote(k,...by(x,z,.14),1.0,x);for(const [x,z,yaw] of [[27.2,63.2,2.6],[42.6,59.4,-2.2]] as const)speaker(k,G,x,z,yaw)
  backstage(k,G,44,64.6,.5,5);cable(k,[[-39.6,-60.2],[-41.9,-54],[-42.1,-40]],{seed:4});tap(G,-40.2,20,.4);gear(s,G);const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}
  end('Campo Marte');sail.into(s.root);g.end();t.end()
- return {screens:[north,south,middle],step:q=>{flags(q[0]);mexican(q[0])},things:[inside(41,-49,-1.4,1,2),inside(-41,52,-1.6,.9,1.8),inside(-41,10,-1.6,2.8,1.6),inside(41,-53.6,-1.7,2.4,1.6),inside(26.4,60,-1,1.8,1.7),inside(-36,-57,-.9,1.4,1.7),{x:2,z:-1.5,r:3.3,h:3.3},...spots.filter(h=>!h.stays).map(({x,z})=>({x,z,r:1.7,h:2}))]}
+ return {screens:[north,south,middle],step:q=>{flags(q[0]);mexican(q[0])},things:[inside(41,-49,-1.4,1,2),inside(-41,52,-1.6,.9,1.8),inside(-41,10,-1.6,2.8,1.6),inside(41,-53.6,-1.7,2.4,1.6),inside(26.4,60,-1,1.8,1.7),inside(-36,-57,-.9,1.4,1.7),{x:2,z:-1.5,r:3.3,h:3.3},...spots.filter(h=>!h.stays).map(({x,z,what})=>({x,z,r:what?2.1:1.7,h:what==='balloon'?5:what?3.2:2}))]}
 }}

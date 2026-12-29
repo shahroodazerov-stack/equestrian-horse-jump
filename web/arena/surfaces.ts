@@ -41,10 +41,12 @@ const looks={
  // Roofing slate has no layer of its own: the shader lays it over the grain of the precast.
  slate:{tile:1,deep:.7,metal:0,lie:'upright',rain:.4,tread:.2},
  // Limestone of a palace, cut in blocks that the builder lays himself: three hundred years of rain, soot and lichen. No layer either.
- ashlar:{tile:1,deep:1.3,metal:0,lie:'upright',rain:.95,tread:.6}
+ ashlar:{tile:1,deep:1.3,metal:0,lie:'upright',rain:.95,tread:.6},
+ // Plaster drawn as blocks, as on a Roman house: a course a foot high, joints a finger wide, limewash that the sun has eaten in patches. It takes the grain of the render.
+ blocks:{tile:2,deep:1,metal:0,lie:'upright',rain:.8,tread:.4}
 } as const satisfies Record<string,Look>
 export type Finish=keyof typeof looks
-const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-3
+const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-4
 
 // How a place is lived in. lived.ts sets it when a venue is built: age from 0
 // (opened yesterday) to 1, how far old roofs have settled in metres, and how
@@ -72,7 +74,7 @@ export function loadSurfaces(){
 
 // ---------------------------------------------------------------- the material
 const list=(v:number[])=>`float[${v.length}](${v.map(x=>x.toFixed(3)).join(',')})`
-const masses=(k:string)=>(['render','brick','stone','concrete'] as Finish[]).map(n=>k+'=='+names.indexOf(n)).join('||')
+const masses=(k:string)=>(['render','brick','stone','concrete','blocks'] as Finish[]).map(n=>k+'=='+names.indexOf(n)).join('||')
 function made(low:boolean){
  const m=new T.MeshStandardMaterial({roughness:.6,side:T.FrontSide})
  m.name=low?'Structure, plain':'Structure'
@@ -119,7 +121,7 @@ function made(low:boolean){
      U=na>max(n1,n2)?b1:a;V=na>max(n1,n2)?b2:n2>n1?b1:b2;
      if(${rows.map((r,i)=>r.lie==='across'?'kind_=='+i:'').filter(Boolean).join('||')}){vec3 t=U;U=V;V=t;}
     }
-    float k=1./tile_[kind_],l=kind_>=${LAYERS}?${names.indexOf('precast')}.:float(kind_);vec3 px=dFdx(at_),py=dFdy(at_);
+    float k=1./tile_[kind_],l=kind_==${names.indexOf('blocks')}?${names.indexOf('render')}.:kind_>=${LAYERS}?${names.indexOf('precast')}.:float(kind_);vec3 px=dFdx(at_),py=dFdy(at_);
     vec2 uv=vec2(dot(at_,U),dot(at_,V))*k;gx_=vec2(dot(px,U),dot(px,V))*k;gy_=vec2(dot(py,U),dot(py,V))*k;
     vec3 c=textureGrad(finishA,vec3(uv,l),gx_,gy_).rgb,q=textureGrad(finishN,vec3(uv,l),gx_,gy_).rgb;
     diffuseColor.rgb*=2.*c*c;slope_=(q.rg*2.-1.)*deep_[kind_];rough_=q.b;met_=metal_[kind_];
@@ -141,7 +143,7 @@ function made(low:boolean){
     if(body_>0.&&flat_<.5&&(${masses('kind_')})){
      // Built by hand: no wall is flat over four metres, nor over one. Hollows keep the dust, humps the sun.
      vec3 w1=vd_(seat_*vec2(.24,.31)+3.),w2=vd_(seat_*vec2(.83,.71)+w1.x*1.7),w3=vd_(seat_*2.6);float q3=1.-smoothstep(.06,.24,reach_);
-     float rough3=kind_==${names.indexOf('render')}?1.:.62;slope_-=body_*rough3*(.085*w1.yz+.105*w2.yz+.075*q3*w3.yz);
+     float rough3=kind_==${names.indexOf('render')}||kind_==${names.indexOf('blocks')}?1.:.62;slope_-=body_*rough3*(.085*w1.yz+.105*w2.yz+.075*q3*w3.yz);
      diffuseColor.rgb*=1.+body_*rough3*(.22*(w1.x-.5)+.23*(w2.x-.5)+.16*q3*(w3.x-.5));
     }
     if(body_>0.&&kind_==${names.indexOf('glass')}&&flat_<.5){
@@ -150,13 +152,13 @@ function made(low:boolean){
      diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.92,1.,1.07),vec3(1.5,1.12,.74),step(.80,lay_.y)),.8*body_);
     }
     float fine_=1.-smoothstep(.25,.9,max(length(px),length(py))*8.),slope_up=smoothstep(.2,.34,up)*(1.-smoothstep(.93,.985,up));
-    bool wall_=kind_==${names.indexOf('render')}||kind_==${names.indexOf('brick')}||kind_==${names.indexOf('stone')}||kind_==${names.indexOf('concrete')};
+    bool wall_=kind_==${names.indexOf('render')}||kind_==${names.indexOf('brick')}||kind_==${names.indexOf('stone')}||kind_==${names.indexOf('concrete')}||kind_==${names.indexOf('blocks')};
     if(wall_&&flat_<.5&&abs(n.y)<.2){
      // The sun has taken colour out of the upper wall, the ground sends damp and moss up its foot.
      float hi=smoothstep(2.5,11.,at_.y)*(.6+.8*va_(vec2(way*.23,at_.y*.4)));diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,.86)*1.09,min(1.,hi)*old_*.8);
      float tide=.25+.75*va_(vec2(way*.6,3.7))+.35*va_(vec2(way*2.9,8.1)),damp=smoothstep(tide,tide*.35,at_.y)*step(-.6,at_.y);
      diffuseColor.rgb*=mix(vec3(1.),vec3(.66,.68,.60),damp*.75*old_);
-     if(kind_==${names.indexOf('render')}){
+     if(kind_==${names.indexOf('render')}||kind_==${names.indexOf('blocks')}){
       // Where it fell off it was filled and painted again, never in quite the same white. Its rim shows only here and there.
       float p=va_(vec2(way*.42+floor(at_.x*.02)*7.,at_.y*.55))*.62+va_(vec2(way*1.9,at_.y*2.3))*.27+va_(vec2(way*7.,at_.y*7.))*.11,q=smoothstep(.665,.675,p),q2=smoothstep(.31,.30,p);
       diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.895,.875),q*old_)*mix(vec3(1.),vec3(1.05,1.045,1.03),q2*old_);
@@ -174,6 +176,14 @@ function made(low:boolean){
       vec2 in_=fract(vec2(way+.5*mod(row,2.),at_.y*2.)),dw_=max(fwidth(vec2(way,at_.y*2.)),1e-4);slope_+=body_*seen_*(vec2(one,ha_(vec2(row,col+9.)))-.5)*.16;
       diffuseColor.rgb*=1.-body_*seen_*.34*max(1.-smoothstep(.0,.045+dw_.y,in_.y),.8*(1.-smoothstep(.0,.022+dw_.x,in_.x)))*(.45+.55*one);
      }
+    }
+    if(kind_==${names.indexOf('blocks')}&&flat_<.5&&abs(n.y)<.2){
+     float row=floor(at_.y*2.8),x_=way*.82+.5*mod(row,2.)+.22*ha_(vec2(row,5.)),one=ha_(vec2(floor(x_),row));vec2 in_=vec2(fract(x_),fract(at_.y*2.8)),dw_=max(fwidth(vec2(way*.82,at_.y*2.8)),1e-4);float seen_=1.-smoothstep(.45,1.1,dw_.y);
+     // The wash is thin on the high places of the wall, and under what sticks out the old red comes through.
+     float bald=smoothstep(.52,.80,va_(vec2(way*.34+2.,at_.y*.21))*.55+va_(vec2(way*1.7,at_.y*.9)+4.)*.30+va_(vec2(way*6.,at_.y*3.1))*.15),soot=smoothstep(.55,.85,va_(vec2(way*1.9+8.,at_.y*.16))*.7+va_(vec2(way*7.,at_.y*1.3))*.3);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.42,.46,.12)))*vec3(1.42,1.22,.92),bald*.55*old_);diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.70,.58),soot*.6*old_);
+     float bed_=1.-smoothstep(.05,.09+dw_.y,in_.y),head_=1.-smoothstep(.016,.03+dw_.x,in_.x),lip_=(1.-smoothstep(.02,.05+dw_.y,abs(in_.y-.13)));
+     diffuseColor.rgb*=(1.+seen_*.16*(one-.5))*(1.-seen_*.36*max(bed_,.8*head_)/(1.+dw_.y*3.))*(1.+seen_*.10*lip_);slope_.y+=seen_*.35*bed_;
     }
     if(kind_==${names.indexOf('ashlar')}&&flat_<.5){
      // The sun has bleached what it reaches, iron in the stone runs out ochre, and under every ledge soot and lichen come down in tongues.

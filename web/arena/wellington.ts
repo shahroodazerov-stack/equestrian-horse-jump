@@ -18,7 +18,7 @@ import {masts} from './real/masts'
 import {palms} from './real/palms'
 import {pavilion,peaks,railing} from './real/pavilion'
 import {crane,crewCorner,cable,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
-import {cubes} from './real/pots'
+import {cubes,heapsOf,pines} from './real/pots'
 import {roomFor} from './real/room'
 import {room} from './real/salon'
 import {standards} from './real/standards'
@@ -27,7 +27,7 @@ import {level,sheet,stamp,works,type At} from './real/works'
 import {boardsAt,letter,paintBoard} from './sponsors'
 import {paint} from './surfaces'
 import {turfed} from './sward'
-import {beyond,board,gazebo,lane,terraces,way} from './wellington-gate'
+import {beyond,board,gazebo,lane,pineapple,terraces,way} from './wellington-gate'
 
 const {PI,abs,max,min,round,floor}=Math
 type P2=readonly [number,number]
@@ -100,8 +100,9 @@ export const wellington:Setting={fair:null,land:{plants:[
  for(const z of [-44,-36.4,-28,-19.6,-11.8,-3.6,4.4,12.6,20.2])peaks(k,{x:-83.6+.5*lot(z,1),z,yaw:PI/2+.03*lot(z,2),long:5.6,wide:5.6,eave:2.4,rise:2.35,n:1,guys:false});yield
  // Tables under Central Park and on the deck before the glass.
  const tables:At[]=[],seats:At[]=[],dine=(x:number,z:number,y:number,n=6,full=.8)=>{tables.push([x,y,z,lot(x,z)*6]);for(let i=0;i<n;i++){const a=i*2*PI/n+lot(z,x),X=x+1.12*Math.sin(a),Z=z+1.12*Math.cos(a);seats.push([X,y,Z,a+PI+.3*(lot(X,Z)-.5)]);if(r()<full&&(!low||i%2))k.person(X,y,Z,true,a+PI,'loge')}}
- // The back of it is the bar, before dark cloth, with a television on either hand. On Saturday night the lamps under the rafters are on.
- {const B=new Face(b,-80.35,H,-2,PI/2);salon.drape(B,-7.6,7.6,3.5,.03,0x24272c);salon.bar(B,-4.3,2.2,.25,{staff:3,guests:5});salon.tv(B,-6.1,1.98,1.1,1.6);salon.tv(B,4.6,2.0,1.1,1.7);const p=B.at(6.6,0,1.0);salon.leafy(p[0],H,p[2],1.1);for(const x of [-60.6,-66.6,-72.6])for(const z of [-6.8,-2.1,2.7])lamp(s.root,x,H+4.62+.05*lot(x,z),z,.36,.09,.36)}
+ // The back of it is the bar, before dark cloth, with a television on either hand. On Saturday night the lamps under the rafters are on
+ // and from the ring one sees a warm brown wall behind the heads.
+ {const B=new Face(b,-80.35,H,-2,PI/2);salon.drape(B,-7.6,7.6,3.5,.03,night?0x6b6258:0x24272c);salon.bar(B,-4.3,2.2,.25,{staff:3,guests:5});salon.tv(B,-6.1,1.98,1.1,1.6);salon.tv(B,4.6,2.0,1.1,1.7);const p=B.at(6.6,0,1.0);salon.leafy(p[0],H,p[2],1.1);for(const x of [-60.6,-66.6,-72.6])for(const z of [-6.8,-2.1,2.7])lamp(s.root,x,H+4.62+.05*lot(x,z),z,.36,.09,.36)}
  for(let i=0;i<6;i++)for(let j=0;j<5;j++)dine(-59.6-i*3.3+.3*lot(i,j),-8+j*3.05+.4*lot(j,i),H,6,.86-.08*i)
  // The terrace on the sand in the corner, under a white sail.
  deck(k,new Face(b,-49,0,50.8,PI/2),{u0:-14.6,u1:11.4,o0:-9.4,o1:7.4,h:.42,wall:0xd9cfb6,floor:0xb3a78e,rail:'f'});for(let i=0;i<4;i++)for(let j=0;j<6;j++)dine(-56+i*4.1+.5*lot(i,j,3),41.4+j*3.9+.5*lot(j,i,4),.42,6,.9)
@@ -126,13 +127,14 @@ export const wellington:Setting={fair:null,land:{plants:[
  board(k);terraces(k,g,salon,seats,night);beyond(k,night);way(k,0xc8baa4);house(k,{x:34,z:96.5,yaw:PI,w:8,d:20,h:3.6,rise:2.2,roof:0x84898a,wall:0xd6ccb6,front:'open'});pavilion(k,{x:27,z:84,yaw:PI,long:19,wide:7,eave:2.9,rise:2,sides:['open','white','white','white']});pavilion(k,{x:-39.4,z:90,yaw:PI,long:13,wide:14,eave:3.2,rise:2.8,sides:['window','white','white','white']});pavilion(k,{x:-22.4,z:89.4,yaw:PI,long:16,wide:7,eave:2.8,rise:1.9,sides:['open','white','white','white']});yield
  // ---- screens on their towers ----
  const wall=(x:number,z:number,yaw:number,w:number,h:number,y:number,sign:boolean)=>{
-  const q=new Face(b,x,0,z,yaw),K=paint('steel',0x1c1e20),Z=paint('zinc',0x9ca2a4);q.box(K,-w/2-.12,w/2+.12,y-h/2-.12,y+h/2+.12,-.62,-.02,'');if(sign){q.box(paint('fibre',0x0d6348),-w/2-.12,w/2+.12,y-h/2-1.9,y-h/2-.2,-.4,-.1,'');k.print.quad(q.at(-w*.32,y-h/2-1.55,-.09),q.at(w*.32,y-h/2-1.55,-.09),q.at(w*.32,y-h/2-.55,-.09),q.at(-w*.32,y-h/2-.55,-.09),k.print.face('screen',512,100,(c,W,H_)=>{c.fillStyle='#0d6348';c.fillRect(0,0,W,H_);c.fillStyle='#f2f4ef';c.textAlign='center';c.textBaseline='middle';c.font='600 56px "Archivo Variable",Archivo,sans-serif';c.fillText('Winter Circuit',W/2,H_*.54)}))}
+  const q=new Face(b,x,0,z,yaw),K=paint('steel',0x1c1e20),Z=paint('zinc',0x9ca2a4);q.box(K,-w/2-.12,w/2+.12,y-h/2-.12,y+h/2+.12,-.62,-.12,'');if(sign){q.box(paint('fibre',0x0d6348),-w/2-.12,w/2+.12,y-h/2-1.9,y-h/2-.2,-.4,-.1,'');k.print.quad(q.at(-w*.32,y-h/2-1.55,-.09),q.at(w*.32,y-h/2-1.55,-.09),q.at(w*.32,y-h/2-.55,-.09),q.at(-w*.32,y-h/2-.55,-.09),k.print.face('screen',512,100,(c,W,H_)=>{c.fillStyle='#0d6348';c.fillRect(0,0,W,H_);c.fillStyle='#f2f4ef';c.textAlign='center';c.textBaseline='middle';c.font='600 56px "Archivo Variable",Archivo,sans-serif';c.fillText('Winter Circuit',W/2,H_*.54)}))}
   for(const u of [-w/2+.4,w/2-.4]){for(const [a,c] of [[-.7,-.7],[.0,-.7],[-.7,-1.4],[.0,-1.4]] as const)b.pipe(Z,[q.at(u+a*Math.sign(u)*.8,0,c),q.at(u+a*Math.sign(u)*.8,y+h/2+.5,c)],.03,low?4:6);for(let v=.2,i=0;v<y+h/2;v+=low?1.6:.8,i++)b.pipe(Z,[q.at(u-(i%2?0:.56)*Math.sign(u),v,-.7),q.at(u-(i%2?.56:0)*Math.sign(u),v+(low?1.6:.8),-.7)],.014,4)}
   q.box(paint('concrete',0x9b978d),-w/2-.3,w/2+.3,0,.6,-2.2,-1.2,'b');return {x:q.at(0,y,.0)[0],y,z:q.at(0,y,0)[2],yaw,w,h}
  }
  const screens=[wall(-51,-56.6,PI/4,9.9,7.2,6.7,true),wall(36.8,-57.6,-.12,4,2.25,5.4,false)]
  // ---- in the ring, the two gazebos ----
  gazebo(k,.7,-13,.2);gazebo(k,.7,25,.55)
+ for(const [i,h] of heapsOf(s.c).entries())if(h.what==='pineapples')for(const [j,[x,z,tall]] of pines.entries()){const S=Math.sin(h.turn),C=Math.cos(h.turn);pineapple(k,h.x+x*C+z*S,h.z-x*S+z*C,tall,i*7+j*.37)}
  // ---- what grows along the edge ----
  // Clusia before the wall of the terraces, clipped at the height of a man's chest, and in front of it whatever flowers this week.
  for(const [x0,x1] of [[-30.4,lane.x-3],[lane.x+3,35]] as const){
@@ -157,7 +159,7 @@ export const wellington:Setting={fair:null,land:{plants:[
  const kit:Put[]=[],e=edge(f),by=(x:number,z:number,d:number,turn=0)=>e.at(at(x,z),d,turn);crane(k,kit,...by(-37.6,-45,1.3,-.4),6,{long:7.4,lift:.38,y:0});tv(k,kit,...by(39.6,-20,-1.5,.2),3,{kind:'tripod',shade:true});tv(k,kit,...by(-39.3,30,-1.6,-.2),7,{kind:'tripod',alone:true});crewCorner(k,kit,...by(-39.3,2,-1.5,.1),5,{people:4,poles:[0xf4f4f1,0x0f6a4d],barrow:true});crewCorner(k,kit,...by(38.9,-37,-1.6,-.3),9,{people:3,barrow:false});press(k,kit,...by(37.6,57,-1.2,.2),4,3);press(k,kit,...by(-34.6,-49.4,-1.1,-.1),3,8);steward(k,kit,...by(13.2,60,1.1,.3),4,{shade:0x0f6a4d})
  for(const [x,z] of [[-39.3,18],[-39.3,-14],[40,4],[40.4,34],[8,-50.2],[-24,60]] as const)mike(k,...by(x,z,-.5));for(const [x,z] of [[40.2,16],[-39.3,-36],[-6,60]] as const)remote(k,...by(x,z,.14),1.0,x);for(const [x,z,yaw] of [[-37.6,63.4,2.4],[37.9,-46.6,-.8],[.4,62.2,PI]] as const)speaker(k,kit,x,z,yaw);cable(k,[[-41.4,-46],[-41.6,-30],[-41.3,-6]],{seed:6});tap(kit,40.9,45,-1.3);gear(s,kit);salon.end();const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}
  // The clubs dine in violet light: the lining of their roofs is lit from below, and through the front one sees little more than that.
- end('Wellington',true,[.50,.40,.98]);g.end();stamp(s,'Tables',table,tables,{open:k.under});stamp(s,'Chairs',low?plainChairs:chairs,seats,{open:k.under})
+ end('Wellington',true,[1.5,1.2,2.6]);g.end();stamp(s,'Tables',table,tables,{open:k.under});stamp(s,'Chairs',low?plainChairs:chairs,seats,{open:k.under})
  // Two masts stand behind the hall, and its roof keeps their light from the walk and from half of the lawn.
  if(night)s.sc.add(roofShade())
  masts(s.sc,floods.wellington.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.5,foot:.74,neck:.34,colour:0xb0a794,ladder:false,lamps:{cols:6,rows:3,gap:[1.05,1.02],size:.70}})),{lit:night,low})

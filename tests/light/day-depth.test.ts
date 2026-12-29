@@ -30,8 +30,9 @@ for(const [site,s] of stops.entries()){
  assert.ok(m.aim&&m.aim[0]<=.34,`${s.city}: the meter of the day puts the middle at ${m.aim?.[0]}`)
  // Before slice 25 the same sum gave .05 to .10 and .34 to .44. A drawn picture lies a tenth higher in its darks: hair, haze and the softness of a lens are not in it.
  assert.ok(dark<=.07,`${s.city}: the darkest tenth of a day lies at ${dark.toFixed(3)}, and nothing in it is dark`)
- // Under the white sky of Shanghai half of the picture is sky, sails and pale sand, and so it is on its photographs.
- assert.ok(middle<=.52,`${s.city}: the middle of a day lies at ${middle.toFixed(2)}`)
+ // Under the white sky of Shanghai half of the picture is sky, sails and pale sand, and so it is on its photographs. Aachen's lawn lies
+ // at 67 of 100 on 343 of them, and it is half of every picture there.
+ assert.ok(middle<=.54,`${s.city}: the middle of a day lies at ${middle.toFixed(2)}`)
  // And it is a day: the sun is there, white is white, and the shade is no hole.
  assert.ok(t.sun-t.shade>=16,`${s.city}: only ${(t.sun-t.shade).toFixed(0)} between sun and shade`)
  assert.ok(t.white>=78,`${s.city}: white is grey, ${t.white.toFixed(0)}`);assert.ok(t.shade>=6,`${s.city}: the shade is a hole, ${t.shade.toFixed(0)}`)
@@ -40,7 +41,15 @@ for(const [site,s] of stops.entries()){
 // Lamps keep the old middle: there half of the picture is black. Where the masts of a place were counted, its own pictures say where the middle lies.
 for(const site of stops.keys())if(floodlit(site)){const c=visit(tracks[0],site,0,stops[site].sand,true);assert.deepEqual(moodFor(c)?.aim,floods[stops[site].place??'']?.aim,stops[site].city+' at night')}
 assert.equal(aim[0],.43);for(const m of Object.values(moods))assert.equal(m.aim,undefined)
-// The air before a stand hides nothing: its veil begins behind it.
+// The air over the ring hides nothing. A wood behind the stands has lost a little of its black to it, and one a kilometre off a good part, blue before red.
 nearAir()
-const veil=/vFogDepth-(\d+)\./.exec(T.ShaderChunk.fog_fragment);assert.ok(veil&&+veil[1]>=120,'the veil begins behind the stands')
+const [,from,share,...k]=/far-([\d.]+)\)\*haze\*([\d.]+)\*vec3\(([\d.]+),([\d.]+),([\d.]+)\)/.exec(T.ShaderChunk.fog_pars_fragment)!.map(Number)
+const lost=(far:number,haze:number)=>k.map(v=>{const h=Math.max(0,far-from)*haze*share*v*1e-5;return 1-Math.exp(-h/(1+2.4*h))})
+assert.ok(T.ShaderChunk.fog_fragment.includes('air_(vFogDepth,-fogDensity)'))
+// A night may be hung before the first day. What it says of the haze comes after the line of the day, so only the blend may read it, or the ring is black.
+assert.ok(T.ShaderChunk.fog_fragment.includes('fogDensity<0.?haze_:vec3(fogFactor)')&&!/haze_=[^;]*fogFactor/.test(T.ShaderChunk.fog_fragment))
+for(const haze of [.0004,.0008]){
+ assert.ok(Math.max(...lost(60,haze))<.02,'something at the far end of the ring stands in mist')
+ const wood=lost(200,haze),far=lost(1000,haze);assert.ok(wood[2]>.03&&wood[2]<.10&&wood[0]<wood[2],'a wood at 200 metres is a cut-out, or lost');assert.ok(far[0]>.10&&far[2]<.32,'a kilometre off')
+}
 console.log('Depth of the day, darkest tenth/middle, L of ground in sun:shade:white '+say.join(', '))

@@ -32,5 +32,6 @@ const noise=(x:number,y:number)=>{const i=Math.floor(x),j=Math.floor(y);let f=x-
  assert.ok(some/all>.05&&some/all<.40,`daisies on ${(100*some/all).toFixed(0)} % of the land`);assert.ok(widest>50,`the widest place without a daisy is ${widest} m`)
 }
 // Show rings: olive, not emerald. In 123 photographs of six of them the lawn has .35 to .5 as much blue as green to the eye.
-for(const n of ['aachen','calgary','dublin','rome','hickstead','hamburg','stgallen','labaule','falsterbo','barcelona']){const {green,pale}=turfAt(n);for(const c of [green,pale]){assert.ok(c[0]/c[1]>.52&&c[0]/c[1]<1.2,n);assert.ok(c[1]/c[2]<(n==='labaule'?7.6:5.2),n)}}
+// Aachen in the evening light of its best ones has less: 21 beside 119 near the lens, 43 beside 154 far off.
+for(const n of ['aachen','calgary','dublin','rome','hickstead','hamburg','stgallen','labaule','falsterbo','barcelona']){const {green,pale}=turfAt(n);for(const c of [green,pale]){assert.ok(c[0]/c[1]>.52&&c[0]/c[1]<1.2,n);assert.ok(c[1]/c[2]<(n==='labaule'||n==='aachen'?7.6:5.2),n)}}
 console.log('Turf: greens of a pasture, flowers in patches, small things within their budget')

@@ -26,11 +26,11 @@ function board(b:Body,low:boolean):Wall{
 }
 function frames(b:Body,low:boolean):Wall{
  // Four beams a foot thick, nine metres high, and a picture hung in them on chains; lamps along the bar above it.
- const wood=timber(),x=-27.6,z0=-47.2,z1=-53.8,h=9.1,t=.44,k=steel();for(const z of [z0-t/2,z1+t/2]){b.bar(wood,[x,0,z],[x,h,z],t,t,false);b.bar(wood,[x-3.1,.05,z],[x-.1,h*.62,z],.2,.24,false);b.slab(paint('concrete',0xb9b2a2),x-2.9,.3,z,1.1,.6,1.1,'b')}b.bar(wood,[x,h-t/2,z0],[x,h-t/2,z1],t,t);b.bar(wood,[x,.24,z0-t],[x,.24,z1+t],t,t,false);b.bar(wood,[x,6.86,z0-t],[x,6.86,z1+t],.2,.24,false)
+ const wood=paint('timber',0xd9bf9c),x=-27.6,z0=-47.2,z1=-53.8,h=9.1,t=.44,k=steel();for(const z of [z0-t/2,z1+t/2]){b.bar(wood,[x,0,z],[x,h,z],t,t,false);b.bar(wood,[x-3.1,.05,z],[x-.1,h*.62,z],.2,.24,false);b.slab(paint('concrete',0xb9b2a2),x-2.9,.3,z,1.1,.6,1.1,'b')}b.bar(wood,[x,h-t/2,z0],[x,h-t/2,z1],t,t);b.bar(wood,[x,.24,z0-t],[x,.24,z1+t],t,t,false);b.bar(wood,[x,6.86,z0-t],[x,6.86,z1+t],.2,.24,false)
  const a=z0-.62,c=z1+.62,y0=2.05,y1=6.1;b.slab(k,x-.05,(y0+y1)/2,(a+c)/2,.2,y1-y0,a-c,'');for(const z of [a-.5,c+.5])b.pipe(k,[[x,y1,z],[x,6.8,z]],.02,4)
  for(let i=0;i<3;i++){const z=a-.9-i*1.7;b.slab(k,x+.28,7.2,z,.34,.3,.4,'');if(!low)b.quad(paint('fibre',0xe9e6da),[x+.46,7.07,z+.17],[x+.46,7.07,z-.17],[x+.46,7.33,z-.17],[x+.46,7.33,z+.17]);b.bar(k,[x+.28,7.1,z],[x+.1,6.9,z],.04,.04,false)}
  // The narrow one beside it holds loudspeakers.
- for(const z of [-61.3,-63.1])b.bar(wood,[x-.3,0,z],[x-.3,5.3,z],.26,.26);b.bar(wood,[x-.3,5.17,-61.2],[x-.3,5.17,-63.2],.26,.26);b.bar(wood,[x-.3,1.5,-61.2],[x-.3,1.5,-63.2],.2,.2,false);for(let i=0;i<5;i++)b.slab(k,x-.24+.05*i*i*.12,4.62-.44*i,-62.2,.52,.4,1.2,'');b.pipe(k,[[x-.3,5.1,-62.2],[x-.3,4.8,-62.2]],.02,4)
+ for(const z of [-57.3,-59.1])b.bar(wood,[x-.3,0,z],[x-.3,6.3,z],.26,.26);b.bar(wood,[x-.3,6.17,-57.2],[x-.3,6.17,-59.2],.26,.26);for(let i=0;i<5;i++)b.slab(k,x-.24+.05*i*i*.12,5.0-.44*i,-58.2,.52,.4,.86,'');b.pipe(k,[[x-.3,6.1,-58.2],[x-.3,5.2,-58.2]],.02,4);for(const u of [-.3,.3])b.pipe(k,[[x-.1,5.1,-58.2+u],[x+.9,.05,-58.2+u*4]],.012,3)
  return {x:x+.07,y:(y0+y1)/2,z:(a+c)/2,yaw:PI/2,w:a-c-.14,h:y1-y0-.14}
 }
 // A low screen of pale boards beside the score board, and what it is there to hide.
@@ -84,7 +84,8 @@ export function yard(s:Stage,q:Signs):Wall[]{
  const rod=paint('zinc',0xa9aeae);for(const x of [15.4,18.2])for(const z of [-63.4,-65.4])b.pipe(rod,[[x,0,z],[x,3.05,z]],.026,low?4:6);b.slab(paint('timber',0x9c8156),16.8,1.98,-64.4,3,.06,2.2,'');for(const y of [2.5,3])for(const [p,r] of [[[15.4,-63.4],[18.2,-63.4]],[[15.4,-65.4],[18.2,-65.4]],[[15.4,-63.4],[15.4,-65.4]],[[18.2,-63.4],[18.2,-65.4]]] as const)b.pipe(rod,[[p[0],y,p[1]],[r[0],y,r[1]]],.022,low?3:5)
  b.slab(steel(),16.9,3.28,-63.9,.26,.26,.62,'');b.pipe(steel(),[[16.9,2,-63.9],[16.9,3.16,-63.9]],.05,6)
  b.into(root);settle(root,{cell:70});cars(s)
- const lit=s.night||s.evening;masts(s.root,([[-23.7,-1,0,0],[-23.7,-32,0,-32],[22.8,61.9,2,20],[.2,62,-4,24],[12.4,-62,2,-22],[-1.1,-61.9,-6,-24]] as const).map(([x,z,ax,az],i)=>({x,z,h:16.8+.3*hash(i,2),foot:.27,neck:.17,colour:0xb98a4c,frame:0x8d969a,lamps:{cols:3,rows:2,gap:[.78,.82] as const,size:.58,form:'led' as const,top:3,under:2,body:0x9da5a6},aim:[ax,az] as const,white:5000,ladder:false,rod:0})),{lit,low,level:s.night?1:.35})
+ // With the sun still over the canyon nobody has switched them on (photograph 0438).
+ const lit=s.night;masts(s.root,([[-23.7,-1,0,0],[-23.7,-32,0,-32],[22.8,61.9,2,20],[.2,62,-4,24],[12.4,-62,2,-22],[-1.1,-61.9,-6,-24]] as const).map(([x,z,ax,az],i)=>({x,z,h:16.8+.3*hash(i,2),foot:.27,neck:.17,colour:0xb98a4c,frame:0x8d969a,lamps:{cols:3,rows:2,gap:[.78,.82] as const,size:.58,form:'led' as const,top:3,under:2,body:0x9da5a6},aim:[ax,az] as const,white:5000,ladder:false,rod:0})),{lit,low,level:s.night?1:.35})
  // The tractor with its leveller and the water lorry wait in the run-off at the far end; poles and wings of the builder beside them.
  const k=new Craft(low,519,.7);k.in(-9.4,0,-79.5,()=>tractor(k,'modern',0x2f6b35,0xd8b23a,'leveller',.8),{ry:.5});k.in(-28.6,0,-76,()=>water(k,'lorry',0xe3e0d6),{ry:.12});k.in(-5.2,0,-88.6,()=>other(k,'rakes',0x9b7a4c),{ry:1.2});k.in(-24.7,0,31.2,()=>other(k,'heap',0xcdbd9f),{ry:.3});const m=k.build(craftMaterial(s.site,low,true),false);m.name='Machines';group(s.root).add(m)
  lorries(s.root,s.site,low,[{make:'gooseneck',x:-8.5,z:112.5,yaw:1.72,paint:0xe5e2da,band:0x7b2f2c},{make:'trailer',x:-14,z:121,yaw:1.5,paint:0xdad7ce,band:0x6e5a3c},{make:'van',x:-21,z:113,yaw:1.9,paint:0xe9e7e1,band:0xe9e7e1},{make:'gooseneck',x:50,z:98,yaw:.1,paint:0xdedbd2,band:0x2d4a5e}])

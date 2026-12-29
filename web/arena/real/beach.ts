@@ -1,5 +1,6 @@
 // What lies about on a public beach in Florida: umbrellas and loungers in the colours of the hotel that rents them out, the
 // hut of the lifeguards, the electric carts of the crew, the kiosks. Measures from photographs of Miami Beach.
+import {Color} from 'three'
 import type {P3} from '../body'
 import {Face} from '../joinery'
 import {paint} from '../surfaces'
@@ -13,6 +14,19 @@ const {PI,cos,sin}=Math
 const shade=(...hues:number[])=>(b:Body_)=>{const n=8
  b.pipe(paint('timber',0xe9e4d6),[[0,0,0],[.03,1.9,.02]],.022,5);const r=1.12,R=(i:number,q:number,y:number):P3=>[.03+q*r*sin(2*PI*i/n),y,.02+q*r*cos(2*PI*i/n)]
  for(let i=0;i<n;i++){const m=paint('canvas',hues[i%hues.length]);b.quad(m,R(i,.55,1.98),R(i,1,1.72),R(i+1,1,1.72),R(i+1,.55,1.98));b.tri(m,[.03,2.12,.02],R(i,.55,1.98),R(i+1,.55,1.98));b.quad(m,R(i+1,.55,1.96),R(i+1,1,1.70),R(i,1,1.70),R(i,.55,1.96));b.tri(m,[.03,2.10,.02],R(i+1,.55,1.96),R(i,.55,1.96));b.leaf(m,R(i,1,1.60),R(i+1,1,1.60),R(i+1,1,1.72),R(i,1,1.72),[sin(2*PI*(i+.5)/n),0,cos(2*PI*(i+.5)/n)])}
+}
+// The same from near by, as a tailor makes it: the cloth is drawn tight over eight ribs and falls in between them, its hem hangs
+// down in one bow to each panel, a second little roof lets the wind out at the top. The sun comes through, so it is lighter below.
+const sewn=(...hues:number[])=>(b:Body_)=>{const n=8,R=1.14,S=4,V=4,tint=new Color(),pale=(c:number)=>tint.setHex(c).lerp(new Color(1,1,1),.16).getHex(),pole=paint('steel',0xdcdcd6)
+ b.pipe(pole,[[0,0,0],[.02,1.25,.012]],.021,7);b.pipe(pole,[[.02,1.22,.012],[.03,2.12,.02]],.016,7);b.pipe(paint('fibre',0x2a2c2e),[[.0195,1.18,.0115],[.021,1.29,.0125]],.030,7);b.pipe(paint('fibre',0xe9e6da),[[.03,2.10,.02],[.03,2.25,.02]],.017,6,.006)
+ const at=(i:number,s:number,t:number,r=R,top=2.14,drop=.46):P3=>{const w=2*PI*(i+s)/n,mid=sin(PI*s),q=r*t*(cos(PI/n)/cos(PI/n*(2*s-1)))*(1-.022*mid*t);return [.03+q*sin(w),top-drop*(.52*t+.48*t*t)-.052*mid*sin(PI*Math.min(1,.12+.74*t)),.02+q*cos(w)]}
+ const lean=(i:number,s:number,t:number):P3=>{const e=.02,o=Math.max(t,.1),a=at(i,s-e,o),c=at(i,s+e,o),u=at(i,s,Math.max(.02,t-e)),v=at(i,s,Math.max(.02,t-e)+2*e),p=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],q=[v[0]-u[0],v[1]-u[1],v[2]-u[2]],m=[q[1]*p[2]-q[2]*p[1],q[2]*p[0]-q[0]*p[2],q[0]*p[1]-q[1]*p[0]],l=Math.hypot(...m)*Math.sign(m[1]||1);return [m[0]/l,m[1]/l,m[2]/l]}
+ const down=(v:P3):P3=>[-v[0],-v[1],-v[2]],hung=([x,y,z]:P3,d:number):P3=>[x,y-d,z]
+ for(let i=0;i<n;i++){const c=hues[i%hues.length],m=paint('canvas',c),w=paint('canvas',pale(c)),g=2*PI*(i+.5)/n
+  for(let j=0;j<S;j++)for(let k=0;k<V;k++){const s0=j/S,s1=(j+1)/S,t0=k/V,t1=(k+1)/V,A=at(i,s0,t1),B=at(i,s1,t1),C=at(i,s1,t0),D=at(i,s0,t0),a=lean(i,s0,t1),b_=lean(i,s1,t1),c_=lean(i,s1,t0),d=lean(i,s0,t0);b.tri(m,A,B,C,undefined,a,b_,c_);b.tri(w,C,B,A,undefined,down(c_),down(b_),down(a));if(k){b.tri(m,A,C,D,undefined,a,c_,d);b.tri(w,D,C,A,undefined,down(d),down(c_),down(a))}}
+  for(let j=0;j<S;j++){const p=at(i,j/S,1),q=at(i,(j+1)/S,1),e=(s:number)=>.085+.045*sin(PI*s)+.012*sin(5*i+7*s);b.leaf(m,[p[0],p[1]-e(j/S),p[2]],[q[0],q[1]-e((j+1)/S),q[2]],q,p,[sin(g),0,cos(g)])}
+  const u=(s:number,t:number)=>at(i,s,t,.21,2.19,.10);b.tri(m,u(0,1),u(1,1),u(.5,0));b.tri(w,u(.5,0),u(1,1),u(0,1))
+  b.pipe(paint('steel',0xc9cbc8),[hung(at(i,0,.14),.02),hung(at(i,0,.98),.012)],.005,3);b.pipe(paint('steel',0xc9cbc8),[[.03,1.80,.02],hung(at(i,0,.50),.02)],.005,3)}
 }
 // A lounger looks to +z, its back is up.
 const lounger=(c:number,frame:number)=>(b:Body_)=>{const m=paint('canvas',c),f=paint('timber',frame);b.slab(m,0,.30,.35,.60,.07,1.15,'');b.leaf(m,[-.30,.34,-.22],[.30,.34,-.22],[.30,.80,-.78],[-.30,.80,-.78],[0,.8,.6]);for(const x of [-.31,.31]){b.bar(f,[x,.24,.95],[x,.24,-.75],.05,.07);b.bar(f,[x,.26,-.2],[x,.80,-.8],.04,.05);for(const z of [.8,-.6])b.bar(f,[x,0,z],[x,.24,z],.05,.05,false)}}
@@ -29,7 +43,7 @@ export function hire(s:Stage,k:Works,name:string,o:Hire){
 }
 // What people bring themselves: large umbrellas pushed into the sand behind the last row, none like its neighbour.
 const brought:readonly (readonly number[])[]=[[0x3568b4,0x3465af,0x3061a8,0x3768b2],[0xc9553f,0xcf9443,0xd6c366,0x5f9a5e,0x4b78b0,0x76588f,0xb9608a,0xe4dfd2],[0x3f5f9f,0xd9be5a],[0xe9e6dc,0x4b86b8],[0x8eb052,0x86a84c]]
-export const brollies=(s:Stage,at:readonly (readonly [x:number,z:number,kind:number])[])=>brought.forEach((hues,i)=>stamp(s,'Umbrellas from home '+i,shade(...hues),at.filter(a=>a[2]%brought.length===i).map(([x,z],n)=>[x,-.02,z,6*lot(n,i),1.0+.22*lot(n,i+9)] as const)))
+export const brollies=(s:Stage,at:readonly (readonly [x:number,z:number,kind:number])[])=>brought.forEach((hues,i)=>stamp(s,'Umbrellas from home '+i,(s.low?shade:sewn)(...hues),at.filter(a=>a[2]%brought.length===i).map(([x,z],n)=>[x,-.02,z,6*lot(n,i),1.0+.22*lot(n,i+9)] as const)))
 // The tower at 21st Street, rebuilt after the hurricane: a cabin of turquoise boards whose walls lean out as they rise, a band of
 // lime green under a second row of lights, a roof like two wings, and a deck with a lime edge on slanted white posts.
 export function winged(k:Works,x:number,z:number,yaw:number){
