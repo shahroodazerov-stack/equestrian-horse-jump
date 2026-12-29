@@ -22,7 +22,7 @@ const petals={white:[C(1.26,1.22,1.10),C(1.14,1.12,.94)],pink:[C(.80,.30,.44),C(
  // Button chrysanthemums that stay green.
  lime:[C(.40,.60,.05),C(.62,.74,.17)]}
 export type Colour=keyof typeof petals
-type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo'|'plume'|'lime'|'citrus'|'holly'|'banana'|'grasstree'|'privet'|'trained'|'globe'|'topiary'|'cherry'|'podocarp'|'ginger'|'ficus'|'pillar'
+type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo'|'plume'|'lime'|'citrus'|'holly'|'banana'|'grasstree'|'privet'|'trained'|'globe'|'topiary'|'cherry'|'podocarp'|'ginger'|'ficus'|'pillar'|'juniper'
 type Bloom='cyclamen'|'petunia'|'daisy'|'geranium'|'mum'|'hydrangea'|'lavender'|'salvia'|'heather'|'rose'|'azalea'|'dahlia'|'cornflower'|'edelweiss'|'gentian'|'thrift'|'lantana'|'hibiscus'
 type Shrub=Bloom|'laurel'|'oleander'|'bougainvillea'|'agapanthus'|'paws'|'grass'|'ball'|'ti'
 type Filler='fern'|'hosta'|'sedge'|'ivy'|'thistle'|'agave'|'santolina'|'croton'|'strap'|'moss'|'cushion'
@@ -84,7 +84,7 @@ export const loads:Record<number,readonly Florist[]>={
  // and at one fence in three red ginger, long glossy leaves with a scarlet cone on every stalk.
  6:[load(1,'topiary','geranium','geranium','hydrangea','fern','tub',0xf4f4f0,['red','white'],.90,1.26),load(1,'ginger','hydrangea','hydrangea','hydrangea','fern','tub',0xf4f4f0,['white','white'],.90,1.26),load(1,'topiary','rose','rose','hydrangea','ivy','tub',0xf4f4f0,['crimson','white'],.96,1.34)],
  10:[load(1,'spruce','laurel','daisy','daisy','sedge','fir',0xa08b66,['white'],1.0,1.36),load(1,'spruce','laurel','salvia','lavender','fern','fir',0x937d58,['violet','lilac'],1.0,1.36)],
- 13:[load(.62,'cypress','hydrangea','hydrangea','petunia','strap','staves',0xc48a4a,['pink','white'],.84,1.16),load(.50,'bay','hydrangea','hydrangea','mum','strap','staves',0xc48a4a,['violet','white'],.92,1.30),load(.45,'bamboo','laurel','mum','petunia','strap','staves',0xc48a4a,['yellow','white'],.84,1.16)],
+ 13:[load(.62,'juniper','hydrangea','hydrangea','petunia','strap','staves',0xc48a4a,['pink','white'],.84,1.16),load(.50,'bay','hydrangea','hydrangea','mum','strap','staves',0xc48a4a,['violet','white'],.92,1.30),load(.45,'bamboo','laurel','mum','petunia','strap','staves',0xc48a4a,['yellow','white'],.84,1.16)],
  // Chantilly: what stands in the tubs changes from one fence to the next: a loose young laurel or photinia, never a clipped cone.
  12:[load(1,'bay','petunia','geranium','geranium','moss','pail',0xffffff,['pink','red'],.88,1.22),load(1,'holly','petunia','geranium','geranium','moss','pail',0xffffff,['red','pink'],.84,1.18),load(1,'bay','petunia','geranium','geranium','moss','pail',0xffffff,['white','red'],.88,1.22)],
  14:[load(1,'bay','laurel','geranium','petunia','fern','rattan',0xc4b69c,['red','white'],.80,1.14),load(1,'bay','laurel','hydrangea','petunia','fern','rattan',0xc4b69c,['blue','white'],.80,1.14),load(1,'bay','laurel','geranium','petunia','fern','rattan',0xd0c4ac,['pink','white'],.80,1.14)],
@@ -238,9 +238,9 @@ const shaggy=(g:G,y:number,kind:'bay'|'lime',tint?:T.Color)=>{at(g,y,q=>shrub(q,
 // A young photinia or cherry laurel from the nursery, never cut: leafy from the rim of the pot to the tip, wider below its middle, a gap here and there and a few shoots of this year far above the rest.
 const loose=({k,l,r}:G,y:number,h:number,R:number,tint:T.Color,red=0)=>{
  const lobes=[r()*6,r()*6,r()*6],wide=(v:number,a:number)=>R*(.52+1.25*v*(1-v)**.55*1.35)*(1-.62*v*v)*(1+.20*sin(a+lobes[0]+3*v)+.16*sin(2*a+lobes[1]+7*v)+.10*sin(5*a+lobes[2]-11*v))
- k.turn(inside,[[0,.03],[R*.30,.12*h],[R*.42,.34*h],[R*.30,.60*h],[R*.10,.80*h],[0,.82*h]],0,y,0,{n:k.low?6:10});for(let i=0;i<3;i++)k.rod(stalk,[.02*sin(i*2.1),y-.03,.02*cos(i*2.1)],[.09*sin(i*2.1),y+h*.8,.09*cos(i*2.1)],.010,.004,4)
+ const full=k.low?1.7:1;k.turn(inside,[[0,.03],[R*.30*full,.12*h],[R*.42*full,.34*h],[R*.30*full,.60*h],[R*.10*full,.80*h],[0,.82*h]],0,y,0,{n:k.low?6:10});for(let i=0;i<3;i++)k.rod(stalk,[.02*sin(i*2.1),y-.03,.02*cos(i*2.1)],[.09*sin(i*2.1),y+h*.8,.09*cos(i*2.1)],.010,.004,4)
  const n=k.low?120:l.fine<.4?260:460;for(let i=0;i<n;i++){const v=((i+.5)/n)**.92,a=i*2.39996+.7*r(),deep=r(),q=wide(v,a)*(1-.58*deep*deep),f=(.66+.46*r())*(.74+.36*v),new_=(1-deep)*(.35+v)>.95?r()*red:0,up=.55+.7*v
-  l.twig('bayT',q*cos(a),y+h*v*.93+.03,q*sin(a),[cos(a)+(r()-.5)*.8,up+(r()-.5)*.6,sin(a)+(r()-.5)*.8],.22+.10*r(),r()*PI,{ao:min(1,.34+.30*v+.40*(1-deep)),sway:.10+.22*v,n:[cos(a)*.8,.45+.4*v,sin(a)*.8],tint:C(f*(tint.r+1.1*new_),f*(tint.g-.08*new_),f*tint.b)})}
+  l.twig('bayT',q*cos(a),y+h*v*.93+.03,q*sin(a),[cos(a)+(r()-.5)*.8,up+(r()-.5)*.6,sin(a)+(r()-.5)*.8],(.22+.10*r())*(k.low?1.75:1),r()*PI,{ao:min(1,.34+.30*v+.40*(1-deep)),sway:.10+.22*v,n:[cos(a)*.8,.45+.4*v,sin(a)*.8],tint:C(f*(tint.r+1.1*new_),f*(tint.g-.08*new_),f*tint.b)})}
  for(let i=0;i<(k.low?3:9);i++){const a=i*2.4+r(),q=R*.55*r(),b=y+h*(.70+.18*r()),t=b+h*(.18+.16*r()),e:P3=[q*1.5*cos(a),t,q*1.5*sin(a)];k.rod(stalk,[q*cos(a),b,q*sin(a)],e,.004,.002,3);for(let j=0;j<3;j++)l.twig('bayT',e[0]-(e[0]-q*cos(a))*j*.3,t-(t-b)*j*.3,e[2]-(e[2]-q*sin(a))*j*.3,[cos(a+j*2.2),.9,sin(a+j*2.2)],.13,r()*PI,{ao:.95,sway:.4,tint:C(1.1*tint.r+1.2*red*r(),1.12*tint.g,.9*tint.b)})}}
 // Laurel cut to a column as high as the upright beside it. The top is never level.
 const column=(g:G,y:number,h:number,R:number)=>{
@@ -275,6 +275,7 @@ const clipped=({k,l,r}:G,y:number,R:number,n:number,heart=inside)=>{k.ball(heart
 const skirt=(g:G,y:number,r_:number,n=18)=>foliage(g.l,[0,y-.015,0],[r_,.045,r_],g.k.low?n:round(n*2.3),g.k.low?.10:.066,{name:'ivy',from:-.35,wide:1.15,droop:.8})
 const talls:Record<Tall,(g:G,y:number)=>void>={
  cypress:(g,y)=>{at(g,y,q=>cypress(q,0,0,1.42));skirt(g,y,.17)},
+ juniper:(g,y)=>{at(g,y,q=>cypress(q,0,0,1.72,.66))},
  olive:(g,y)=>{const {l,r}=g;at(g,y,q=>grow(q,[0,0,0],.92,.40,{kind:'olive',size:.78,flat:.95}));at(g,y,q=>grow(q,[0,0,0],.90,.33,{kind:'olive',size:.70,flat:.9}));for(let i=0;i<5;i++)l.tuft('lavender',.10*cos(i*2.4),y,.10*sin(i*2.4),.20,.16+.05*r(),2)},
  bay:(g,y)=>{shaggy(g,y,'bay');skirt(g,y,.17)},
  citrus:(g,y)=>{tree(g,0,y,0,.80,.32,'citrus',{fruit:M('glaze',g.site===11||g.site===22?0xd9690f:0xe9c021,{rough:.5,wear:0})});skirt(g,y,.16,12)},

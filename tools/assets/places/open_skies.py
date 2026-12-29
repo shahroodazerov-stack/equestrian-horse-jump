@@ -1,12 +1,14 @@
 """Skies photographed over open country, with the land taken out.
 
-    python3 open_skies.py ID NAME SRC.hdr public/sky [mirror] [low=1.3] [tint=1,1,1] [sat=1] [q=96]
+    python3 open_skies.py ID NAME SRC.hdr public/sky [mirror] [clouds=.93] [low=1.3] [tint=1,1,1] [sat=1] [q=96]
 
 skies.py takes Poly Haven's "pure sky" panoramas. There are few of them, and so one bank of cumulus stood over five
 shows. A panorama with a level horizon does as well: whatever stands above the horizon is found column by column (darker
 than the sky over it, or without blue), and the air right above it is drawn down to the ground. Trees and stands of the
 ring hide that strip. Writes the plate (4096 x 1024, the whole hemisphere) and the sharp lowest third for the dome alone
 (8192 x 768, see fine.py), both with the sun at the first column and its disc taken out.
+
+`clouds` for banks of cumulus down to the horizon: land is then what is less blue than this share of its red or green.
 
 `low` is how many degrees over the horizon are always filled (hills far off), `tint` a white balance, `sat` how much of its
 colour the sky keeps: these were developed far bluer than a camera beside a ring sees it.
@@ -26,21 +28,28 @@ a = np.roll(a, -k[1], 1); L = np.roll(L, -k[1], 1); el = (np.pi / 2 - (np.arange
 ref = cv2.GaussianBlur(np.median(L[h - round(16 / deg):h - round(9 / deg)], 0)[None], (0, 0), 60)[0]
 dark = (L < .52 * ref) | (a[..., 2] < 1.02 * a[..., 1]) & (L < .8 * ref) | (a[..., 2] < .86 * a[..., 1])
 rim = np.zeros(W, int); n = round(1.1 / deg)
-for x in range(W):
-    col = dark[:, x][::-1][:round(14 / deg)]; q = np.flatnonzero(col)
-    if len(q):
-        e = q[0] if q[0] < 2 * n else -1
-        for v in q:
-            if v - e > n: break
-            e = v
-        rim[x] = max(0, e + 1)
+if 'clouds' in opt:
+    # Banks of cumulus stand on the horizon, and their grey undersides are as dark as a far wood. Land is what has a colour of its own
+    # (green, brown, sand) or is nearly black, and hangs together with the ground.
+    hue = (a[..., 2] < float(opt['clouds']) * a[..., 0]) | (a[..., 2] < float(opt['clouds']) * a[..., 1]) | (L < .36 * ref); m = round(24 / deg); low_ = hue[-m:].astype(np.uint8); low_[-round(.8 / deg):] = 1
+    low_ = cv2.morphologyEx(np.concatenate([low_[:, -300:], low_, low_[:, :300]], 1), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); _, tag = cv2.connectedComponents(low_); land = (tag == tag[-1, W // 2])[:, 300:-300]
+    rim = np.where(land.any(0), m - land.argmax(0), 0); rim = cv2.dilate(rim.astype(np.float32)[None], np.ones((1, 25)))[0] + round(.25 / deg)
+else:
+  for x in range(W):
+      col = dark[:, x][::-1][:round(14 / deg)]; q = np.flatnonzero(col)
+      if len(q):
+          e = q[0] if q[0] < 2 * n else -1
+          for v in q:
+              if v - e > n: break
+              e = v
+          rim[x] = max(0, e + 1)
 wide = cv2.dilate(np.concatenate([rim[-200:], rim, rim[:200]]).astype(np.float32)[None], np.ones((1, 71))); rim = np.ceil(cv2.GaussianBlur(wide, (0, 0), 14)[0][200:-200]) + round(.12 / deg)
 rim = np.maximum(rim, float(opt.get('low', 1.3)) / deg)  # hills far off are blue and no darker than the sky
 print("land", 'mean', round(float(rim.mean() * deg), 2), 'most', round(float(rim.max() * deg), 2), 'degrees')
 air = np.empty((W, 3), np.float32); m = round(.7 / deg)
 for x in range(W): t = h - int(rim[x]); air[x] = a[t - m:t, x].mean(0)
 def round_blur(v, s): p = np.concatenate([v[-4 * s:], v, v[:4 * s]])[None]; return cv2.GaussianBlur(p, (0, 0), s)[0][4 * s:-4 * s]
-near, far = round_blur(air, 10), round_blur(air, 220)
+near, far = round_blur(air, 80 if 'clouds' in opt else 10), round_blur(air, 220)
 # Below the edge the sky goes on as in a mirror, and further down it is only air.
 rows = np.arange(h)[:, None]; below = (h - rim)[None]; back = np.clip(np.where(rows > below, 2 * below - rows, rows), 0, h - 1).astype(int); a = np.take_along_axis(a, back[..., None], 0)
 f = np.clip((rows - below) / (4 / deg), 0, 1); f = f * f * (3 - 2 * f); g = np.clip((rows - below + m) / (3.5 / deg), 0, 1); g = (g * g * (3 - 2 * g) * .9)[..., None]; f = f[..., None]

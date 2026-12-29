@@ -47,8 +47,19 @@ function strip(c:Pen,w:number,h:number,order:readonly Cell[],seed:number,edge=''
 }
 const G:Cell=['house',green,gold,7.6],S:Cell=['show',blue,white,5.4],T_:Cell=['town',blue,white,3.6],P:Cell=['firm',white,blue,4.4,2],Q:Cell=['firm',white,night,4.2,1],R:Cell=['firm',white,green,4.6,3],N:Cell=['firm',night,white,4.6,4],B:Cell=['firm',blue,white,4.6,3]
 const art:Record<string,(c:Pen,w:number,h:number)=>void>={
- // White with small names, a black batten along its top: what runs in front of the big stand.
- stand:(c,w,h)=>strip(c,w,h,[P,T_,R,Q,P,R,S,Q,P,Q,R],31,'#17191b'),
+ // One white cloth from end to end before the big stand, small marks on it in blue and sea green, and more white than print.
+ stand:(c,w,h)=>{
+  const r=rand(31),f=boardsAt(13),sea='#2a8f8a',sky='#1f63c4';box(c,0,0,w,h,'#f6f4f6')
+  const marks:((x:number)=>void)[]=[
+   x=>{box(c,x-h*1.25,h*.20,h*.62,h*.62,sky);c.strokeStyle='#f6f4f6';c.lineWidth=h*.06;c.beginPath();c.arc(x-h*.94,h*.51,h*.18,.4,5.6);c.stroke();word(c,f[2].name,x-h*.50,h*.49,h*.24,night,.02,'left','600');if(f[2].line)word(c,f[2].line,x-h*.50,h*.78,h*.22,sky,.02,'left','600')},
+   x=>{word(c,f[1].name.toLowerCase(),x,h*.60,h*.21,'#4a4f5c',.02,'center','500')},
+   x=>{c.strokeStyle=sky;c.lineWidth=h*.09;for(const o of [0,.22]){c.beginPath();c.arc(x-h*(1.02-o),h*.52,h*.34,-.9,.9);c.stroke()}for(const [y,t] of [[.40,f[3].name],[.70,f[3].line??'']] as const)word(c,t,x-h*.30,h*y,h*.20,night,.04,'left','600')},
+   x=>{c.fillStyle=sea;for(const v of [.22,.46,.70])c.fillRect(x-h*.92,h*v,h*.40,h*.15);word(c,f[4].name,x-h*.34,h*.66,h*.36,'#39434d',0,'left','600')},
+   x=>{town(c,x-h*1.3,h*.72,h*.25,blue,.17)}]
+  let x=h*2.2;for(let i=0;x<w-h*2;i++){marks[[0,3,1,2,0,3,1,4][i%8]](x);x+=h*(i%8===7?5.4:4.7)}
+  // Joins of the cloth, slack between the ties, and what the mower throws against its foot.
+  for(let X=h*3.4;X<w;X+=h*3.37)box(c,X,0,1,h,'rgba(60,60,80,.30)');for(let k=0;k<150;k++){const X=w*r(),q=6+30*r(),g=c.createLinearGradient(X-q,0,X+q,h*(r()-.5));g.addColorStop(0,'rgba(40,44,70,0)');g.addColorStop(.5,r()<.6?`rgba(40,44,70,${.03+.07*r()})`:`rgba(255,255,255,${.10+.2*r()})`);g.addColorStop(1,'rgba(40,44,70,0)');c.fillStyle=g;c.fillRect(X-q,0,2*q,h)}
+  const g=c.createLinearGradient(0,h*.72,0,h);g.addColorStop(0,'rgba(116,120,66,0)');g.addColorStop(1,'rgba(106,112,58,.34)');c.fillStyle=g;c.fillRect(0,h*.7,w,h*.3)},
  far:(c,w,h)=>strip(c,w,h,[S,G,G,G,S,Q,B,G],37),north:(c,w,h)=>strip(c,w,h,[G,T_,R,T_,G,G,T_,P],41),west:(c,w,h)=>strip(c,w,h,[G,G,G,N,G,G],43),
  band:(c,w,h)=>strip(c,w,h,[G,G,Q,Q,G,B,G,P],47),
  green:(c,w,h)=>{const r=rand(5);box(c,0,0,w,h,'#0d5238');for(let k=0;k<70;k++)box(c,w*r(),0,3+16*r(),h,r()<.5?`rgba(0,10,4,${.05+.12*r()})`:`rgba(255,255,255,${.02+.04*r()})`)},

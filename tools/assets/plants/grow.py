@@ -293,6 +293,43 @@ def cushion_shoot(r):
     s.leaf(main[-1], [0, 1, 0], [0, 0, 1], .11); return s
 
 
+def plume_shoot(r):
+    """A Monterey cypress: a brush that points up and out. Its side twigs lie close to it and are themselves feathered to the end, so that from
+    across a lawn the crown is made of dark tufts and not of leaves."""
+    s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.84, .98), .008, .10, 11)
+    for i in range(1, 12):
+        for q in (-1, 1, -.4, .4):
+            if r.random() < .10: continue
+            a = np.radians(r.uniform(12, 40)); L = (.44 - .028 * i) * r.uniform(.55, 1.2); k = s.twig(main[i - 1], [q * np.sin(a) + r.normal() * .06, np.cos(a), r.normal() * .32], L, .003, .08, 4)
+            for j in range(5):
+                d = unit(k[min(4, j + 1)] - k[max(0, j - 1)] + r.normal(size=3) * .02)
+                for g in (-1, 1): s.leaf(k[j], d + [g * .42 + r.normal() * .14, .10, r.normal() * .3], [r.normal() * .5, r.normal() * .3, 1], .086 * r.uniform(.7, 1.3))
+            s.leaf(k[-1], [q * .2, 1, 0], [r.normal() * .3, 0, 1], .10)
+    s.leaf(main[-1], [0, 1, 0], [0, 0, 1], .11); return s
+
+
+def feather_shoot(r):
+    """The same tree as one sees it from twenty paces: no egg of leaves but an open fan. Few long side twigs, each a thin feather with a
+    pointed end, and the sky between them, so that also the small copies of the picture keep a torn edge."""
+    s = Shoot(r); main = s.twig([0, 0, 0], [r.normal() * .10, 1, 0], r.uniform(.66, .76), .007, .18, 11)
+    def plume(k, size, side):
+        n = len(k)
+        for j in range(1, n):
+            d = unit(k[j] - k[j - 1])
+            for g in (-1, 1):
+                if r.random() < .16: continue
+                e = unit(d + np.array([-d[1], d[0], 0]) * g * r.uniform(.35, .75) + r.normal(size=3) * .10); s.leaf(k[j - 1] + (k[j] - k[j - 1]) * r.random(), e, [r.normal() * .4, r.normal() * .3, 1], size * (1.05 - .45 * j / n) * r.uniform(.7, 1.3))
+        s.leaf(k[-2], unit(k[-1] - k[-2]), [side * .2, 0, 1], size * 1.25)
+    q = 1 if r.random() < .5 else -1
+    for i in range(1, 11):
+        q = -q
+        for turn in (1,) if r.random() < .45 else (1, -.5):
+            a = np.radians(r.uniform(38, 74)) * (1 - .030 * i); L = (.46 - .022 * i) * r.uniform(.55, 1.2) * (.6 if turn < 0 else 1); d = np.array([q * turn * np.sin(a), np.cos(a), r.normal() * .22])
+            k = s.twig(main[i - 1] + (main[i] - main[i - 1]) * r.random(), d, L, .003, .14, 6); plume(k, .078, q)
+            if L > .26: e = unit(k[3] - k[1] + np.array([-q * turn * .7, .35, r.normal() * .2])); plume(s.twig(k[2], e, L * r.uniform(.45, .65), .002, .10, 5), .070, q)
+    plume(main[5:], .082, 0); return s
+
+
 def giant_shoot(r):
     """A tree of the canopy: stout twigs, long leathery leaves in whorls at their ends, the youngest upright and pale."""
     s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.60, .72), .010, .16, 6)
@@ -822,6 +859,12 @@ def cupressus_leaves(season):
     return [[(np.dstack([np.clip(t[..., :3] * [1.30, 1.10, .74], 0, .8), t[..., 3:]]).astype('f4'), f) for t, f in p] for p in cypress_leaves(season)]
 
 
+def monterey_leaves(season):
+    """One tree, one green: dark cords, brighter only at the outermost tips."""
+    P = cypress_leaves(season); mean = lambda p: np.mean([t[t[..., 3] > .5][:, :3].mean(0) for t, _ in p], 0); m = [mean(p) for p in P]; want = np.array([[.026, .046, .018], [.031, .054, .021], [.037, .063, .024], [.047, .075, .027]])
+    return [[(np.dstack([np.clip(t[..., :3] * (w / a), 0, .8), t[..., 3:]]).astype('f4'), f) for t, f in p] for p, a, w in zip(P, m, want)]
+
+
 def stone_leaves(season):
     """Pinus pinea: the brushes of a black pine in a fresher, yellower green."""
     return [[(np.dstack([np.clip(t[..., :3] * [1.30, 1.36, .86], 0, .8), t[..., 3:]]).astype('f4'), f) for t, f in p] for p in pine_leaves(season)]
@@ -970,7 +1013,8 @@ stone = dict(shoot=pine_shoot, leaves=stone_leaves, bark='pine_bark', wood=(.150
 roman = dict(stone, leaves=roman_leaves, wood=(.053, .042, .0445), sprays=5200, size=.67, flat=.40, square=2.5, skirt=.02, belly=.06, ragged=.10, holes=.04, clumps=16, clump=.42, twigs=11.0, bough=1.45, turn=.46, rise=48, firm=.55, tilt=(1.1, .25), outward=.42, limbs=11000, base=5000)
 pinea = dict(roman, sheet='pinea', cell=384, shoot=tuft_shoot, leaves=pinea_leaves, umbrella=(.80, .80, .0, .22), pads=(9600, .86, .16), boughs=74, bough=1.06, size=.56, clumps=7, clump=.40, twigs=4.2, ragged=.10, holes=.04, light=.62, wood=(.085, .058, .046), limbs=12000)
 # The Monterey cypress of the Atlantic coast. While it is young a broad cone, feathers one above the other that turn up at their ends, down to the grass. The old one has lost its point and holds dark shelves over a furrowed grey stem with sky between them.
-monterey = dict(sheet='cupressus', shoot=cushion_shoot, leaves=cypress_leaves, cell=384, bark='japanese_camphor_bark', wood=(.058, .054, .054), twig=(.060, .050, .036), tile=1.7, size=.54, sprays=11500, tilt=(.62, .62), light=.36, even=(.90, .90), crook=.045, way=.26, rise=20, firm=.45, flare=.45, belly=.30, tiers='whorls', cone=.70, drop=-.20, gap=.56, clump=.34, twigs=3.6, holes=.05, flat=.42, weep=-.55, outward=.78, turn=.50, side=.20, short=.24, miss=.06, ragged=.36, limbs=9000, base=5000)
+monterey = dict(sheet='monterey', shoot=cushion_shoot, leaves=cypress_leaves, cell=384, bark='japanese_camphor_bark', wood=(.058, .054, .054), twig=(.060, .050, .036), tile=1.7, size=.54, sprays=11500, tilt=(.62, .62), light=.36, even=(.90, .90), crook=.045, way=.26, rise=20, firm=.45, flare=.45, belly=.30, tiers='whorls', cone=.70, drop=-.20, gap=.56, clump=.34, twigs=3.6, holes=.05, flat=.42, weep=-.55, outward=.78, turn=.50, side=.20, short=.24, miss=.06, ragged=.36, limbs=9000, base=5000)
+broad = {k: v for k, v in monterey.items() if k not in ('tiers', 'cone', 'drop', 'gap', 'side', 'short', 'miss')} | dict(leaves=monterey_leaves, shoot=feather_shoot, belly=.26, skirt=-.55, square=2.2, taper=.12, bough=2.1, clumps=13, clump=.70, twigs=20, ragged=.40, flat=.50, rise=40, firm=.42, way=.34, holes=.03, crook=.085, size=.64, sprays=30000, limbs=9000, tilt=(.35, .80), outward=.62, weep=-.95, light=.30, even=(1.3, 1.3), thin=.40)
 giant = dict(shoot=giant_shoot, leaves=giant_leaves, bark='beech', wood=(.132, .122, .098), twig=(.10, .085, .060), tile=2.4, size=1.30, sprays=3900, tilt=(.80, .45), light=.44, even=(.90, .90), crook=.10, way=.24, rise=26, firm=.50, flare=.10, foot='buttress', belly=.34, skirt=-.42, square=2.2, taper=.10, ragged=.26, bough=2.3, clumps=9, clump=.95, twigs=7.5, holes=.12, flat=.42, turn=.46, limbs=8200, lianas=9, guests=((bromeliad_shoot, bromeliad_leaves, 34, 'bough', (.7, 1.15)), (climber_shoot, climber_leaves, 60, 'trunk', (1.1, 1.45))))
 # Grey box, the tree of the Cumberland plain west of Sydney: rough and grey as far as a ladder reaches, smooth and pale above, the crown in separate heads.
 gum = dict(shoot=gum_shoot, leaves=gum_leaves, boughs=14, cell=384, bark='olive', wood=(.088, .080, .069), twig=(.110, .080, .058), tile=.9, size=.98, sprays=3300, fray=1, tilt=(.45, .75), light=.42, even=(.92, .92), crook=.12, way=.30, rise=52, firm=.45, flare=.30, belly=.50, skirt=-.42, square=2.2, taper=.08, ragged=.34, bough=1.85, clumps=17, clump=.60, twigs=6.5, holes=.10, flat=.60, weep=.70, outward=.35, turn=.44, limbs=7000)
@@ -1052,9 +1096,9 @@ SPECIES = {
     'cypress8': dict(cypress, height=9.4, width=2.9, bole=1.1, low=.8, lead=.985, trunk=.060, boughs=62, lean=(.22, -.15), seed=811, tiers='whorls', cone=.52, drop=-1.15, gap=.36, side=.30, short=.42, miss=.20, ragged=.66, clump=.22, twigs=5.0, holes=.10, sprays=1900, size=.34, tips=.80, weep=-1.0, outward=.42, limbs=3000),
     'cypress9': dict(cypress, height=8.2, width=3.3, bole=1.0, low=.8, lead=.72, fork=.34, trunk=.058, boughs=54, lean=(-.25, .2), seed=829, tiers='whorls', cone=.40, drop=-1.10, gap=.36, side=.30, short=.42, miss=.22, ragged=.68, clump=.22, twigs=5.0, holes=.12, sprays=1700, size=.34, tips=.80, weep=-.9, outward=.45, limbs=2800),
     # La Baule: the old one that shows over the bank, a tall cone with two leaders and a broad young one, both dense to the ground.
-    'monterey0': dict(monterey, height=19.0, width=15.5, bole=5.0, low=7.6, lead=.32, fork=.235, trunk=.66, boughs=58, lean=(1.2, -.6), seed=521, crook=.075, cone=.34, stop=.95, drop=-.06, gap=.60, clump=.44, twigs=4.2, side=.26, short=.26, miss=.20, ragged=.30, flat=.32, size=.60, sprays=12500, holes=.06),
-    'monterey1': dict(monterey, height=20.0, width=11.0, bole=1.6, low=2.4, lead=.70, fork=.62, trunk=.46, boughs=92, lean=(-.8, .5), seed=523, cone=.62, side=.28, short=.30, holes=.08),
-    'monterey2': dict(monterey, height=15.0, width=12.6, bole=.8, low=.5, lead=.975, trunk=.42, boughs=84, lean=(.4, .5), seed=541, cone=.78),
+    'monterey0': dict(broad, height=18.0, width=16.5, bole=2.6, low=3.4, lead=.52, trunk=.62, boughs=36, heart=9, lean=(1.8, -.9), seed=521),
+    'monterey1': dict(monterey, leaves=monterey_leaves, shoot=feather_shoot, even=(1.3, 1.3), weep=-1.0, tilt=(.35, .80), height=17.0, width=11.5, bole=.9, low=.6, lead=.62, fork=.50, trunk=.50, boughs=135, lean=(-.8, .5), seed=523, cone=.46, belly=.30, drop=-.55, gap=.46, clump=.56, twigs=9.0, holes=.03, side=.34, short=.26, miss=.03, ragged=.34, flat=.55, size=.60, sprays=27000, stop=.925, thin=.25),
+    'monterey2': dict(broad, storeys=((.42, .80, 3, .80), (.56, 1.0, 5, 1.0), (.68, .96, 5, 1.0), (.80, .84, 5, .95), (.91, .52, 3, .80), (.97, .15, 1, .6)), bough=2.1, clumps=13, clump=.66, flat=.24, height=15.5, width=16.5, bole=4.2, low=5.2, lead=.55, trunk=.54, boughs=22, heart=0, lean=(-1.5, .9), seed=541, rise=30, thin=.95),
     # Kralingen: the Lombardy poplar that stands alone behind the ring, and the grey-green ones in a row along the Kralingseweg.
     'abele0': dict(abele, height=22.0, width=4.4, bole=1.4, low=.9, lead=.985, trunk=.30, boughs=170, lean=(.35, -.1), seed=571, tiers='flame', gap=.42, ragged=.30, clump=.34, twigs=3.6, holes=.05, flat=1.5, weep=-1.3, outward=.20, turn=.50, side=.26, rise=70, sprays=4400, limbs=8000),
     'abele1': dict(abele, height=20.0, width=9.0, bole=4.4, low=3.2, lead=.95, trunk=.28, boughs=44, heart=5, lean=(.6, .3), seed=577, turn=.60),
