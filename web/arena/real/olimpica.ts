@@ -123,7 +123,7 @@ export function inTheRing(k:Work,s:Stage){
 // `pots`: laurels in the tubs of the roof terrace, no two of one height.
 export function planting(k:Work,s:Stage,f:Face,fields:readonly (readonly [number,number])[],pots:readonly P3[]=[]){
  const l=new Leaves(k.low,3132,k.low?.5:.58),r=(i:number,j:number)=>lot([i,j,3109]);let i=0
- for(const [a,c] of fields)for(let u=a+.6;u<c-.4;u+=1.35+1.5*r(i,1),i++){const q=r(i,2),h=q<.45?1.15+.65*r(i,3):.7+.4*r(i,3);shrub(k,l,f.at(u,0,-2.55+.35*(r(i,4)-.5)),1.2+.6*r(i,5),h,.95,q<.45?'oleander':q<.72?'boxT':'oliveT',q<.45||q>.86?fresh:mid,q<.45?.23:.21,max(24,round(98*h)));if(q>.62)dome(l,'grass',f.at(u+.75,.40,-2.3),[.42,.42,.36],18,.40,{from:0})}
+ for(const [a,c] of fields)for(let u=a+.6;u<c-.4;u+=1.35+1.5*r(i,1),i++){const q=r(i,2),h=q<.45?2.15+.85*r(i,3):1.75+.65*r(i,3);/* as tall as the slats behind them (0246) */shrub(k,l,f.at(u,0,-2.42+.25*(r(i,4)-.5)),1.45+.75*r(i,5),h,.95,q<.45?'oleander':q<.72?'boxT':'oliveT',q<.45||q>.86?fresh:mid,q<.45?.23:.21,max(24,round(98*h)));if(q>.62)dome(l,'grass',f.at(u+.75,.40,-2.3),[.42,.42,.36],18,.40,{from:0})}
  for(const [i,p] of pots.entries()){const h=.62+.34*r(i,6);shrub(k,l,p,.50+.14*r(i,7),h,.50,r(i,8)<.7?'boxT':'oliveT',mid,.17,34)}
  aside(s).add(new T.Group().add(l.build()))
 }

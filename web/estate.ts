@@ -62,7 +62,7 @@ const linear=(hex:string|number)=>new T.Color(hex)
 const named:Record<string,string>={white:'#e8e6df',grey:'#8d8d8a',gray:'#8d8d8a',beige:'#d9c8a4',yellow:'#dcc07a',brown:'#7a5a44',red:'#96483a',brick:'#96503f',black:'#33333a',green:'#6f8468',blue:'#7f97ac',orange:'#c98b58',cream:'#e6dabb',silver:'#b4b8ba',pink:'#d9aba0'}
 const eyes=[-75,75].flatMap(x=>[0,60].flatMap(y=>[-85,85].map(z=>[x,y,z])))
 let spare=false
-function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=false){
+function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=false,dim=1){
  const seed=r(),q=b.p.map(v=>v*scale),n=q.length/2,h=b.h*scale,low=b.b*scale,y=b.y*scale
  let area=0;for(let i=0;i<n;i++){const j=(i+1)%n;area+=q[2*i]*q[2*j+1]-q[2*j]*q[2*i+1]}
  if(area<0){const p:number[]=[],s:number[]=[];for(let i=n-1;i>=0;i--){p.push(q[2*i],q[2*i+1]);s.push(b.s?.[i]??0)}q.splice(0,q.length,...p);b={...b,s}}
@@ -153,12 +153,12 @@ function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=fals
   if(parapet>.2*scale){const p=ring(.28*scale),o=ring(0);for(let i=0;i<n;i++){const j=(i+1)%n,l=len[i]||1;quad([[o[i][0],y+h,o[i][1]],[o[j][0],y+h,o[j][1]],[p[j][0],y+h,p[j][1]],[p[i][0],y+h,p[i][1]]].reverse(),[0,1,0],[[0,0],[l,0],[l,.3],[0,.3]].reverse(),l,1,-2,4,trim,[])}}
   if(built||rich&&scale===1&&gone<560&&style.kind<9&&h>8)roofline(quad,{ring,lid:(p,H,layer,col)=>lid(p,h+H,layer,col),box:wallbox,within:(x,z)=>within(q,x,z),at,lo,hi,area,y,h:h-parapet*.4,seed,tint,trim,near:gone<330,tower:h>44&&area<1000,layer:wall[0]})
   // Lift housings, plant and stairs on the larger roofs.
-  else if(area>260*scale*scale&&h>8*scale){const k=Math.min(5,1+Math.floor(area/scale/scale/700));for(let i=0;i<k;i++){const a=lo[0]+long*(.2+.6*r()),e=lo[1]+wide*(.25+.5*r()),[x,z]=at(a,e);if(!within(q,x,z))continue;wallbox(x,z,(3+6*r())*scale,(2.6+3.4*r())*scale,y+h-parapet,y+h+(1.6+2.2*r())*scale,linear(i%2?0x9a9c9a:0xc9c6bd),i%2?6:2,-3)}}
+  else if(area>260*scale*scale&&h>8*scale){const k=Math.min(5,1+Math.floor(area/scale/scale/700));for(let i=0;i<k;i++){const a=lo[0]+long*(.2+.6*r()),e=lo[1]+wide*(.25+.5*r()),[x,z]=at(a,e);if(!within(q,x,z))continue;wallbox(x,z,(3+6*r())*scale,(2.6+3.4*r())*scale,y+h-parapet,y+h+(1.6+2.2*r())*scale,linear(i%2?0x9a9c9a:0xc9c6bd).clone().multiplyScalar(dim),i%2?6:2,-3)}}
   // A flat roof is where a house keeps what nobody should see from the street: the head of the stairs, a tank, coolers, an aerial.
   // They stand where the pipes come up, some at the edge, and none is as wide as the next.
   else if(!spare&&area>45*scale*scale&&h>5*scale)for(let i=0,k=1+Math.floor(r()*3);i<k;i++){const [x,z]=at(lo[0]+long*(.12+.76*r()),lo[1]+wide*(.15+.7*r())),t=r(),s=scale;if(!within(q,x,z))continue
    if(t<.34)wallbox(x,z,(2+1.6*r())*s,(1.8+r())*s,y+h-parapet,y+h+(1.5+.8*r())*s,tint,wall[0],-3)
-   else if(t<.72)wallbox(x,z,(.8+.9*r())*s,(.5+.5*r())*s,y+h-parapet,y+h+(.25+.7*r())*s,linear(t<.5?0xb9b9b4:0x8b8d8c),2,-3)
+   else if(t<.72)wallbox(x,z,(.8+.9*r())*s,(.5+.5*r())*s,y+h-parapet,y+h+(.25+.7*r())*s,linear(t<.5?0xb9b9b4:0x8b8d8c).clone().multiplyScalar(dim),2,-3)
    else wallbox(x,z,.09*s,.09*s,y+h-parapet,y+h+(2+2*r())*s,linear(0x6a6c6e),2,-3)}
  }else if(b.r===1){
   const o=.45*scale,g=.3*scale,drop=o*Math.tan(style.pitch),e0=lo[1]-o,e1=hi[1]+o,a0=lo[0]-g,a1=hi[0]+g
@@ -203,6 +203,15 @@ const facade=`
  ${tiles}${common}
  float glassy,sunlit,roughly,crease,blur;vec2 lean;vec3 glow;float mirror;
  float inside(float d,float px){return clamp(.5-d/px,0.,1.);}
+ // Windows and balconies are holes, and a hole shows another side of itself with every step one takes. look_ is how far the line of
+ // sight runs along the wall for each metre into it. A hole reaches from -side to side and from lo to hi and is r deep: niche says
+ // where in it that line ends (metres along, metres up, metres in), and back_ how much of the pixel lies on its back wall.
+ vec2 look_;
+ vec3 niche(vec2 p,float side,float lo,float hi,float r,float px,out float back_,out float over){
+  // Less than half a pixel of it: nobody sees that, and nothing is reckoned.
+  if(dot(look_,look_)*r*r<px*px*.25){back_=1.;over=0.;return vec3(p,r);}
+  vec2 g=look_*r,k=vec2((g.x>0.?side:-side)-p.x,(g.y>0.?hi:lo)-p.y)/(sign(g+1e-6)*max(abs(g),1e-4));float t=clamp(min(k.x,k.y),0.,1.);
+  vec2 e=p+g;back_=inside(max(abs(e.x)-side,max(lo-e.y,e.y-hi)),px);over=step(k.y,k.x)*step(0.,g.y);return vec3(p+g*t,r*t);}
  vec3 paint(float layer,vec2 uv,out vec2 bump,out float dark){
   float s=tile_[int(layer+.5)];vec2 q=uv/s;vec3 t=texture(walls,vec3(q,layer)).rgb;vec3 m=texture(wallsN,vec3(q,layer)).xyz;bump=m.xy*2.-1.;dark=m.z;if(layer==3.||layer==10.)t=mix(vec3(.632),t,.42);return t*t*2.5;}
 `
@@ -214,6 +223,7 @@ const facadeMap=`
   float px=max(length(vec2(dFdx(u),dFdy(u))),length(vec2(dFdx(v),dFdy(v))))+1e-4;
   glassy=0.;blur=0.;sunlit=1.;roughly=.9;crease=1.;lean=vec2(0.);glow=vec3(0.);mirror=.04;float some=fogDensity>8.5?.062:fogDensity>7.5?.30:1.;
   vec3 along=normalize(vec3(-wallN.z,0.,wallN.x)),l=vec3(dot(sunAt,along),sunAt.y,max(.04,dot(sunAt,wallN)));vec2 drop_=vec2(l.x,l.y)/l.z;
+  {vec3 e=normalize(place_-cameraPosition);look_=vec2(dot(e,along),e.y)/max(.14,-dot(e,wallN));}
   vec2 b1;float dark;vec3 tex=paint(vTint.w,vAt.xy,b1,dark);
   float broad=noise(vAt.xy*.13+seed*77.)*.6+noise(vAt.xy*.61+seed*31.)*.4;
   vec3 wall=vTint.rgb*tex*(.84+.32*broad);lean=b1;
@@ -237,7 +247,7 @@ const facadeMap=`
    float pitch=style==1.?3.4:style==2.?3.3:style==3.?1.6:style==4.?1.5:style==5.?(h1(seed*83.)>.5?7.2:5.4):style==6.?6.:style==9.?5.6:PITCH;
    float rows=max(1.,floor(H/S+.3)),s=H/rows,cols=max(1.,floor((L-.9)/pitch+.35)),w=L/cols;
    float cu=floor(u/w),fu=u-(cu+.5)*w,cv=clamp(floor(v/s),0.,rows-1.),fv=v-cv*s,id=h1(cu*7.13+cv*37.7+seed*911.),id2=h1(cu*3.7+cv*11.3+seed*503.);
-   float ww=.52,y0=.95,y1=2.25,frame=.055,bars=0.,recess=.16,shut=0.,blank=.0;
+   float ww=.52,y0=.95,y1=2.25,frame=.055,bars=0.,recess=.20,shut=0.,blank=.0;
    bool low_=cv<.5;
    // No two houses of a street were kept by the same people: one has iron balconies, one lost its shutters, one was painted last year.
    float own_=h1(seed*37.3),own2_=h1(seed*61.7),rail_=0.;bool lived=(style==1.||style==2.)&&own_<.5;
@@ -268,10 +278,11 @@ const facadeMap=`
     // Some bays carry a balcony the full width; others are plain wall with a window.
     float flush=step(${'FLUSH'},h1(cu*1.71+seed*29.))*step(2.5,cols),party=flush>.5?1.05:w*.5-.14,rec=mix(1.35,.16,flush),hole=inside(max(abs(fu)-party,max(mix(.24,.95,flush)-fv,fv-(s-mix(.02,.62,flush)))),px);
     float slab=inside(max(abs(fu)-party,fv-.24),px)*(1.-flush);
-    float lit=smoothstep(-px-.05,px+.05,(s-.02)-fv-rec*drop_.y)*smoothstep(-.1,.1,party-abs(fu+rec*drop_.x));
-    float door=max(flush,inside(max(abs(fu)-party*.6,fv-2.35),px));float calm=smoothstep(.07,.30,px);vec3 back=mix(vTint.rgb*.82,vec3(.045,.06,.07),door);
+    float back_,over;vec3 in_=niche(vec2(fu,fv),party,mix(.10,.95,flush),s-mix(.02,.62,flush),rec,px,back_,over);
+    float lit=smoothstep(-px-.05,px+.05,(s-.02)-in_.y-in_.z*drop_.y)*smoothstep(-.1,.1,party-abs(in_.x+in_.z*drop_.x))*(1.-over*(1.-back_));
+    float door=max(flush,inside(max(abs(in_.x)-party*.6,in_.y-2.35),px))*back_;float calm=smoothstep(.07,.30,px);vec3 back=mix(vTint.rgb*mix(over>.5?.66:.94,.82,back_),vec3(.045,.06,.07),door);
     // From afar curtains and dark rooms blend to one tone in every bay.
-    float cur=door*mix(step(.45,id)*step(abs(fract(fu*.9+id)-.5),.30),.36,calm);back=mix(back,vec3(.42,.40,.36),cur);
+    float cur=door*mix(step(.45,id)*step(abs(fract(in_.x*.9+id)-.5),.30),.36,calm);back=mix(back,vec3(.42,.40,.36),cur);
     float rail=inside(fv-1.18,px)*(1.-slab)*(1.-flush),kindr=step(.42,h1(seed*41.));
     wall=mix(wall,back,hole);glassy=hole*door*(1.-cur)*(1.-rail);crease=mix(1.,.72,hole*(1.-flush));sunlit*=mix(1.,lit,hole*(1.-slab));
     vec3 screen=mix(vec3(.24,.32,.33),vTrim*.95,.35+.6*kindr);float barsr=mix(.62,.9,kindr);wall=mix(wall,screen,rail*hole*barsr);sunlit=mix(sunlit,1.*smoothstep(-.6,.6,v-shadeTop),rail*hole*barsr);
@@ -295,15 +306,15 @@ const facadeMap=`
     // Rain runs off both ends of a sill and leaves its grey there.
     wall*=1.-.20*(1.-smoothstep(.03,.17,abs(abs(fu)-ww-.05)))*smoothstep(y0-1.5,y0-.15,fv)*step(fv,y0-.1)*(.3+.7*id2)*step(style,2.5);
     // In the recess the lintel and one jamb throw their shadow.
-    vec2 q=vec2(fu,fv)+recess*drop_;float litq=inside(max(abs(q.x)-ww,max(y0-q.y,q.y-y1)),px+.03);
-    float hw=ww-frame,fd=max(abs(fu)-hw,max(y0+frame-fv,fv-(y1-frame)));float pane=inside(fd,px);
-    float cross_=min(abs(fu),1e3);if(bars>1.5)cross_=min(cross_,abs(fv-(y1-.62)));if(bars>.5&&bars<1.5)cross_=min(cross_,min(abs(abs(fu)-ww*.5)+.012,abs(fract((fv-y0)/(y1-y0)*3.)-.5)<.5?abs(fract((fv-y0)/(y1-y0)*3.+.5)-.5)*(y1-y0)/3.+.012:1.));
-    if(style==9.)cross_=min(min(abs(abs(fu)-ww*.42),abs(fract((fv-y0)/1.05+.5)-.5)*1.05),abs(fv-y1));if(style==3.)cross_=1.;if(style==7.&&low_)cross_=abs(fv-(y1-.55));
+    float back_,over;vec3 in_=niche(vec2(fu,fv),ww,y0,y1,recess*step(style,7.5),px,back_,over);vec2 q=in_.xy+in_.z*drop_;float litq=inside(max(abs(q.x)-ww,max(y0-q.y,q.y-y1)),px+.03);
+    float hw=ww-frame,fx=in_.x,fy=in_.y,fd=max(abs(fx)-hw,max(y0+frame-fy,fy-(y1-frame)));float pane=inside(fd,px);
+    float cross_=min(abs(fx),1e3);if(bars>1.5)cross_=min(cross_,abs(fy-(y1-.62)));if(bars>.5&&bars<1.5)cross_=min(cross_,min(abs(abs(fx)-ww*.5)+.012,abs(fract((fy-y0)/(y1-y0)*3.)-.5)<.5?abs(fract((fy-y0)/(y1-y0)*3.+.5)-.5)*(y1-y0)/3.+.012:1.));
+    if(style==9.)cross_=min(min(abs(abs(fx)-ww*.42),abs(fract((fy-y0)/1.05+.5)-.5)*1.05),abs(fy-y1));if(style==3.)cross_=1.;if(style==7.&&low_)cross_=abs(fy-(y1-.55));
     float muntin=inside(cross_-.028,px)*pane;pane*=1.-muntin*(1.-.6*far);
     vec3 room=vec3(.018,.02,.022)+.03*id2*vec3(1.,.8,.6);
-    float net=step(.38,id)*step(id,.62),side_=step(.62,id)*step(ww*.45,abs(fu)),blind=step(.55,id2)*step(y1-(y1-y0)*(.2+.6*id),fv);
+    float net=step(.38,id)*step(id,.62),side_=step(.62,id)*step(ww*.45,abs(fx+look_.x*.12)),blind=step(.55,id2)*step(y1-(y1-y0)*(.2+.6*id),fy+look_.y*.06);
     room=mix(room,vec3(.30,.29,.27),net*.75);room=mix(room,vec3(.26,.22,.18)*(.6+.8*id2),side_*.8);room=mix(room,vec3(.40,.38,.34),blind*.8);
-    vec3 hole=mix(vTrim*.86,room*(.5+.5*litq),pane);
+    vec3 hole=mix(mix(vTrim*(over>.5?.60:.80),vTrim*.86,back_),room*(.5+.5*litq),pane);
     wall=mix(wall,hole,open_);sunlit*=mix(1.,litq,open_);glassy=pane*open_;crease=mix(crease,.72,open_*(1.-pane));roughly=mix(roughly,.5,open_*(1.-pane));
     if(folded>0.){float f_=open_*folded*(1.-.7*inside(abs(fu)-.012,px));wall=mix(wall,leaf_*.94,f_);glassy*=1.-f_;}
     if(style<2.5){
@@ -314,8 +325,9 @@ const facadeMap=`
      sunlit*=1.-.75*cloth_*(1.-on_)*inside(max(abs(fu)-ww-.05,max(y1-reach_-.7*drop_.y-fv,fv-y1+reach_)),px+.05);
      if(rail_>.5){
       // Iron bars before the door, a slab underneath, and the shade of the slab on the wall below.
-      float wide=ww+.24,bar_=mix(inside(abs(fract(fu/.11)-.5)*.11-.011,px),.24,smoothstep(.03,.09,px)),iron=inside(max(abs(fu)-wide,max(.10-fv,fv-1.06)),px),topr_=inside(max(abs(fu)-wide,abs(fv-1.04)-.022),px)*min(1.,.05/px+.35),slab_=inside(max(abs(fu)-wide-.05,max(-.06-fv,fv-.10)),px);
-      float on=max(iron*bar_,topr_);wall=mix(wall,vec3(.035,.036,.038),on);glassy*=1.-on;wall=mix(wall,vTrim*.86,slab_);glassy*=1.-slab_;}
+      // They stand half an arm out from the wall, so they move against it, and from below one sees the slab from underneath.
+      float wide=ww+.24,ru=fu-look_.x*.36,rv=fv-look_.y*.36,bar_=mix(inside(abs(fract(ru/.11)-.5)*.11-.011,px),.24,smoothstep(.03,.09,px)),iron=inside(max(abs(ru)-wide,max(.10-rv,rv-1.06)),px),topr_=inside(max(abs(ru)-wide,abs(rv-1.04)-.022),px)*min(1.,.05/px+.35),slab_=inside(max(abs(ru)-wide-.05,max(-.06-rv,rv-.10)),px),under_=inside(max(abs(mix(fu,ru,.5))-wide-.05,max(-.06-fv,rv+.06)),px)*(1.-slab_);
+      float on=max(iron*bar_,topr_);wall=mix(wall,vec3(.035,.036,.038),on);glassy*=1.-on;wall=mix(mix(wall,vTrim*.62,under_),vTrim*.86,slab_);sunlit*=1.-under_;glassy*=1.-max(slab_,under_);}
      // A cooler on brackets under every tenth window.
      float cool_=step(h1(cu*8.7+cv*3.9+seed*43.),.10)*(1.-rail_)*step(.5,cv),atc_=max(abs(fu-.1)-.40,abs(fv-.42)-.27),box_=inside(atc_,px)*cool_;
      wall*=1.-.45*cool_*inside(max(abs(fu-.1+.3*drop_.x)-.40,abs(fv-.42+.3*min(1.5,drop_.y))-.27),px)*(1.-box_);wall=mix(wall,mix(vec3(.52,.51,.48),vec3(.07),inside(length(vec2(fu,fv-.42))-.21,px)*.8),box_);
@@ -343,7 +355,7 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
  const out:Buffers={p:[],n:[],at:[],kind:[],tint:[],trim:[],far:[],i:[]},r=rand(4711)
  for(const b of list){
   const cx=b.p[0],cz=b.p[1],k=scale===1?1:Math.min(1,960/Math.hypot(cx,cz))
-  raise(out,b,styles(region,b),r,k,!!region.fronts&&!spare)
+  raise(out,b,styles(region,b),r,k,!!region.fronts&&!spare,(region.gloom??2)/2)
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(out.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(out.n,3))
@@ -361,7 +373,7 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
    .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=sunlit;reflectedLight.directSpecular*=sunlit*mix(.35,1.,glassy);reflectedLight.indirectDiffuse*=crease;reflectedLight.indirectSpecular*=mix(.3,1.,glassy);totalEmissiveRadiance+=glow'+(region.fronts?'*(night>.5&&night<1.1?2.8:1.)':'')+';')
    .replace('#include <fog_fragment>',veil(murk,!!region.fronts))
  }
- mat.customProgramCacheKey=()=>'estate2'+murk+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')
+ mat.customProgramCacheKey=()=>'estate3'+murk+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')
  const m=new T.Mesh(g,mat);m.name=name;m.castShadow=scale===1;m.receiveShadow=scale===1;m.frustumCulled=false;sc.add(m)
  return m
 }
@@ -464,7 +476,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
 ${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one torn line where the last high water ended, and wisps of it farther up.
       {float line_=reach-3.4-2.1*noise(vec2(q.y*.061,3.))-.8*noise(vec2(q.y*.31,8.)),clot=noise(q*vec2(2.1,1.3))*.42+noise(q*5.3)*.34+noise(q*13.)*.24,lies=smoothstep(1.15,.15,abs(line_))*.36+.10*smoothstep(7.,1.,line_)*step(0.,line_);float weed=smoothstep(.70,.80,clot+lies)*sand*step(.02,h.b);col=mix(col,vec3(.060,.034,.014)*(.6+.9*noise(q*19.)),weed*.92);damp_*=1.-weed;}
 `:''}      float mott=noise(q*1.7)*.4+noise(q*.63)*.35+noise(q*4.3)*.25;col*=1.+dry*(1.-near_*.7)*.34*(mott-.5);col*=mix(vec3(1.),vec3(1.05,1.0,.93),dry*smoothstep(.5,.75,noise(q*.031+5.)));}`:''}
-     open_=mix(${low?'h.r':'1.'},${evening?'.30+.52*h.r':'h.r'},smoothstep(-9.,-1.,max(abs(q.x)-shadeAt.x,abs(q.y-shadeAt.z)-shadeAt.y)));float around=textureLod(shade,uv,4.5).g,near_=textureLod(shade,uv,2.5).g;cavity*=1.-.55*clamp(around*1.7,0.,1.)-.2*clamp(near_*1.5,0.,1.);
+     open_=mix(${low?'h.r':'1.'},${evening?'.30+.52*h.r':'h.r'},smoothstep(-9.,-1.,max(abs(q.x)-shadeAt.x,abs(q.y-shadeAt.z)-shadeAt.y)));float around=textureLod(shade,uv,4.5).g,near_=textureLod(shade,uv,2.5).g;cavity*=1.-.55*clamp(around*1.7,0.,1.)-.2*clamp(near_*1.5,0.,1.);${region.gloom===undefined?'':`{float dim_=mix(1.,${(region.gloom*.12).toFixed(3)},smoothstep(-6.,14.,max(abs(q.x)-shadeAt.x,abs(q.y-shadeAt.z)-shadeAt.y)));open_*=dim_;cavity*=mix(1.,dim_,.6);}`}
      {float tilt=1.-normalize(cross(dFdx(at3),dFdy(at3))).y;tilt=abs(tilt)>1.?2.-abs(tilt):abs(tilt);float wild_=smoothstep(.035,.10,tilt+.03*(big-.5))*${region.cliffs?'(1.-pave*step(tilt,.05))':'green'};
       float crown=noise(q*.16)*.5+noise(q*.37+5.)*.35+noise(q*.9)*.15;vec3 cloth=${region.crag?`vec3(${new T.Color(region.crag).toArray().map(v=>v.toFixed(4)).join(',')})*tone(15.,vec2(q.x+q.y,at3.y),m1)*(.6+.8*noise(vec2(at3.y*.35,q.x*.02)))`:'mix(vec3(.010,.022,.006),vec3(.052,.088,.022),smoothstep(.25,.8,crown))*(.7+.6*noise(q*.012))'};
       ${region.cliffs?region.overgrown?cliffs.replace('fold+.16','.20*smoothstep('+region.overgrown.map(v=>v.toFixed(1)).join(',')+',q.y)+fold+.16'):cliffs:''}col=mix(col,cloth,wild_);}
@@ -475,7 +487,7 @@ ${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one
     .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=open_;reflectedLight.directSpecular*=open_;reflectedLight.indirectDiffuse*=cavity;reflectedLight.indirectSpecular*=cavity*.5;')
     .replace('#include <fog_fragment>',veil(murk,!!region.fronts))
   }
-  mat.customProgramCacheKey=()=>'estate-ground2'+murk+(region.fronts?'f':'')+evening+low+(region.beach?region.surf?'bw':'b':'')+(region.soil===undefined?'':'e')+(region.stripes?'s':'')+(region.tufts?'t':'')
+  mat.customProgramCacheKey=()=>'estate-ground2'+murk+(region.fronts?'f':'')+evening+low+(region.beach?region.surf?'bw':'b':'')+(region.soil===undefined?'':'e')+(region.stripes?'s':'')+(region.tufts?'t':'')+(region.gloom??'')
   const m=new T.Mesh(g,mat);m.name='Surrounding ground';m.receiveShadow=true;m.frustumCulled=false;root.add(m)
  }
  const lamps=night?region.dusk?.85:1:evening?1.15:0
@@ -566,6 +578,8 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     // The lens holds the bright cloud round the sun back (web/photo-sky.ts), and so the water must not show it lighter than it is.
     float y_=dot(x,vec3(.2126,.7152,.0722))/most;x/=sqrt(1.+y_*y_);
     // The dome has the haze taken out of its lowest part: white cloud and pale air. A pond shows the same.
+    // Its clouds are white and grey as well, where the plate has them yellow and rose from so much air: they lay on the water as brown patches.
+    x=mix(x,vec3(.93,1.,1.14)*dot(x,vec3(.2126,.7152,.0722)),(1.-smoothstep(1.15,1.6,x.b/max(x.r,.001)))*min(1.,clear)*.9);
     return mix(x,vec3(.955,1.,1.055)*dot(x,vec3(.2126,.7152,.0722)),.8*clear*exp(-asin(clamp(d.y,0.,1.))*2.6));
     #else
     return air;
@@ -585,7 +599,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     for(int i=0;i<${spare?4:7};i++){float k=6.2831853/l,keep=1.-smoothstep(.22,.62,px/l),steep=chop*${region.surf?'.058':'.040'}*(i<2?.7:1.);vec2 d=vec2(cos(turn),sin(turn));
      // Beyond a few hundred metres no wave is drawn, and none is counted.
      if(keep>0.){float f=dot(d,p)*k+sqrt(9.81*k)*time+2.6*noise(p/l*vec2(.31,.23)+float(i)*5.),train=.35+1.3*noise(p/l*vec2(.17,.09)+float(i)*11.),e=exp(1.7*(sin(f)-1.))*train;
-     s+=d*steep*1.9*e*cos(f)*keep;high+=(e-.34)*keep;}lost+=.5*steep*steep*(1.-keep);turn+=(mod(float(i),2.)<.5?1.:-1.)*(.35+.17*float(i));l*=.62;}
+     s+=d*steep*1.9*e*cos(f)*keep;high+=(e-.34)*keep;}lost+=.5*steep*steep*(1.-keep);turn+=(mod(float(i),2.)<.5?1.:-1.)*${region.surf?'(.13+.055*float(i))':'(.35+.17*float(i))'};l*=.62;}
     return s;
    }`}
    ${region.surf?flecks([Math.cos(.10),Math.sin(.10)]):''}
@@ -630,7 +644,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     vec3 body=mix(mix(shallow,deep,1.-exp(-depth*1.15)),offing,${region.offing===undefined?'0.':'smoothstep(70.,330.,reach+90.*(patch_-.5))'})*(key*max(0.,sun.y)*mix(.5,1.,h.r)+fill)*.3183;
     ${sun.y<.4&&!night&&region.offing!==undefined?`// Late in the day little of the sun goes down into the water, and what comes back is grey green.
     body=mix(body,vec3(dot(body,vec3(.3,.55,.15)))*vec3(.80,1.,.98),.40)*.50;f*=.56;`:''}
-    body*=1.+.35*surf;${region.canal?'':'body*=1.+clamp(high_*.42*chop,-.30,.55);'}${region.surf?'body*=1.+.21*front_;f*=1.-.30*front_;':''}vec3 col=body*(1.-f)+sky_*f;
+    body*=1.+.35*surf;${region.canal?'':region.surf?'// They come in along the beach, and where one sees the sand through them they are hardly darker than it. At half a right angle to it\n    // their backs were straight pale stripes from the beach to the eye.\n    body*=1.+clamp(high_*.30*chop,-.24,.36)*smoothstep(5.,45.,reach);':'body*=1.+clamp(high_*.42*chop,-.30,.55);'}${region.surf?'body*=1.+.21*front_;f*=1.-.30*front_;':''}vec3 col=body*(1.-f)+sky_*f;
     // The sun on the slopes that face it.
     {vec3 hv=normalize(sun-eye);float v2=.0009+lost*1.6+.0016*chop,t2=(1.-hv.y*hv.y)/(hv.y*hv.y);vec2 gl=hv.xz/hv.y+s;float g2=dot(gl,gl);float sparkle=exp(-g2/(2.*v2))/(6.2832*v2*pow(hv.y,4.));float fr=.02+.98*pow(1.-clamp(dot(hv,sun),0.,1.),5.);
      float grain=mix(1.,.15+1.7*step(.62,h2(floor(q*7.)+floor(time*6.))),smoothstep(.5,.05,px));col+=key*sparkle*fr*.25/max(.12,c)*h.r*grain;}

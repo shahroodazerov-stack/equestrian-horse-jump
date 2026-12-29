@@ -156,9 +156,9 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
 }
 // Light goes through a crown of needles many times over. On photographs of stone pines the lit top is four times as light as the green
 // in the shade under it, and only what lies deep inside is dark. `keep` is the share of bark, which lets nothing through.
-export const brushed=(keep:string)=>`
+export const brushed=(keep:string,k='.76',p='-.47')=>`
  #if NUM_DIR_LIGHTS > 0
- {const vec3 y_=vec3(.2126,.7152,.0722);float l_=clamp(dot(outgoingLight,y_)/(.118*max(dot(directionalLights[0].color,y_),1e-3)),.002,1.1);outgoingLight*=mix(.76*pow(l_,-.47)*smoothstep(0.,.06,l_),1.,${keep});}
+ {const vec3 y_=vec3(.2126,.7152,.0722);float l_=clamp(dot(outgoingLight,y_)/(.118*max(dot(directionalLights[0].color,y_),1e-3)),.002,1.1);outgoingLight*=mix(${k}*pow(l_,${p})*smoothstep(0.,.06,l_),1.,${keep});}
  #endif
  #include <opaque_fragment>`
 function leaves(m:Model,u:Record<string,T.IUniform>,through:string,silver=false,shut_=false,brushes=false){

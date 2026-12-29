@@ -12,11 +12,11 @@ import {aside} from './yard'
 const {sin,cos,PI,hypot,max,min,abs,round}=Math
 // x, z, where the bow points (0 is +z), kind, size, colour of the hull.
 export type Berth={x:number,z:number,yaw:number,kind:number,size?:number,hull?:number}
-const gel=0xf3f3ef,navy=0x1c2a3f
+export const gel=0xf3f3ef,navy=0x1c2a3f
 // Stations from the stern to the stem: place along the boat, half beam at the deck, height of the deck,
 // half beam and height of the chine, depth of the keel. z runs to the bow.
 type Station=readonly [number,number,number,number,number,number]
-function hull(b:Body,s:readonly Station[],side:number,band:number|undefined,deck:number,low:boolean){
+export function hull(b:Body,s:readonly Station[],side:number,band:number|undefined,deck:number,low:boolean){
  const H=paint('steel',side),D=paint('fibre',deck),K=paint('steel',0x23303c),B=band===undefined?undefined:paint('steel',band)
  for(let i=1;i<s.length;i++){const p=s[i-1],q=s[i]
   for(const e of [-1,1]){
@@ -32,17 +32,17 @@ function hull(b:Body,s:readonly Station[],side:number,band:number|undefined,deck
  const o=s[0];b.quad(H,[o[1],o[2],o[0]],[o[3],o[4],o[0]],[-o[3],o[4],o[0]],[-o[1],o[2],o[0]])
 }
 // A house on the deck: foot and head as [z of its back, z of its front, half width], and a band of dark glass round it.
-function house(b:Body,y0:number,y1:number,foot:readonly [number,number,number],head:readonly [number,number,number],glass:readonly [number,number]|undefined,c=gel,pane=0x141b22){
+export function house(b:Body,y0:number,y1:number,foot:readonly [number,number,number],head:readonly [number,number,number],glass:readonly [number,number]|undefined,c=gel,pane=0x141b22){
  const M=paint('steel',c),G=paint('glass',pane),at=(t:number)=>[0,1,2].map(i=>foot[i]+(head[i]-foot[i])*t),cuts=glass?[0,glass[0],glass[1],1]:[0,1]
  const nose=(q:readonly number[]):P3[]=>[[-q[2],0,q[0]],[-q[2],0,q[1]-q[2]*.55],[-q[2]*.55,0,q[1]],[q[2]*.55,0,q[1]],[q[2],0,q[1]-q[2]*.55],[q[2],0,q[0]]]
  for(let j=1;j<cuts.length;j++){const A=nose(at(cuts[j-1])),C=nose(at(cuts[j])),a=y0+(y1-y0)*cuts[j-1],c=y0+(y1-y0)*cuts[j];for(let i=0;i<6;i++){const n=(i+1)%6;b.quad(j===2&&glass?G:M,[A[i][0],a,A[i][2]],[A[n][0],a,A[n][2]],[C[n][0],c,C[n][2]],[C[i][0],c,C[i][2]])}}
  const R=nose(head);for(let i=1;i<5;i++)b.tri(M,[R[0][0],y1,R[0][2]],[R[i][0],y1,R[i][2]],[R[i+1][0],y1,R[i+1][2]])
 }
-const rail=(b:Body,s:readonly Station[],from:number,h:number,low:boolean)=>{const m=paint('zinc',0xd5dadb),q=s.filter(o=>o[0]>=from);if(low||q.length<2)return;for(const e of [-1,1]){b.pipe(m,q.map(o=>[e*max(.02,o[1]-.07),o[2]+h,o[0]] as P3),.017,4);for(const o of q)b.pipe(m,[[e*max(.02,o[1]-.07),o[2],o[0]],[e*max(.02,o[1]-.07),o[2]+h,o[0]]],.014,3)}}
+export const rail=(b:Body,s:readonly Station[],from:number,h:number,low:boolean)=>{const m=paint('zinc',0xd5dadb),q=s.filter(o=>o[0]>=from);if(low||q.length<2)return;for(const e of [-1,1]){b.pipe(m,q.map(o=>[e*max(.02,o[1]-.07),o[2]+h,o[0]] as P3),.017,4);for(const o of q)b.pipe(m,[[e*max(.02,o[1]-.07),o[2],o[0]],[e*max(.02,o[1]-.07),o[2]+h,o[0]]],.014,3)}}
 // A cover laced over a cockpit, high in the middle.
 function cover(b:Body,z0:number,z1:number,w:number,y:number,rise:number,c:number){const m=paint('canvas',c),n=4,h=(t:number)=>rise*(.35+.65*sin(PI*min(1,t*1.15)));for(let i=0;i<n;i++){const a=i/n,e=(i+1)/n,A=z0+(z1-z0)*a,C=z0+(z1-z0)*e,u=(t:number)=>w*(1-.35*t*t);for(const s of [-1,1]){const p:P3[]=[[s*u(a),y,A],[0,y+h(a),A],[0,y+h(e),C],[s*u(e),y,C]];s>0?b.quad(m,p[0],p[1],p[2],p[3]):b.quad(m,p[3],p[2],p[1],p[0])}}
  b.tri(m,[-w,y,z0],[0,y+h(0),z0],[w,y,z0])}
-const form=(L:number,B:number,F:number):Station[]=>[[-.5,.86,.82,.74,.06,-.22],[-.28,.98,.84,.84,.05,-.30],[-.02,1,.88,.84,.06,-.34],[.20,.92,.95,.70,.10,-.32],[.36,.68,1.04,.42,.20,-.24],[.46,.32,1.12,.13,.36,-.06],[.505,.03,1.17,.01,.62,.45]].map(([z,w,y,cw,cy,k])=>[z*L,w*B/2,y*F,cw*B/2,cy*F,k*F] as const)
+export const form=(L:number,B:number,F:number):Station[]=>[[-.5,.86,.82,.74,.06,-.22],[-.28,.98,.84,.84,.05,-.30],[-.02,1,.88,.84,.06,-.34],[.20,.92,.95,.70,.10,-.32],[.36,.68,1.04,.42,.20,-.24],[.46,.32,1.12,.13,.36,-.06],[.505,.03,1.17,.01,.62,.45]].map(([z,w,y,cw,cy,k])=>[z*L,w*B/2,y*F,cw*B/2,cy*F,k*F] as const)
 // The plan of a deck: straight sides, and a front that closes in a curve. Points from the port quarter round the bow to the starboard one.
 type Plan=readonly [number,number,number,number] // z of its back, z of its front, half width, length of the curve
 const plan=([z0,z1,w,n]:Plan,sides:number,turn:number):[number,number][]=>{
@@ -133,31 +133,31 @@ function afloat(low:boolean,great:boolean){
   #endif`)}
  m.customProgramCacheKey=()=>dry.customProgramCacheKey()+'afloat'+(great?'g':'s');return m
 }
-export function boats(s:Stage,list:readonly Berth[],level:number,o:{far?:number}={}){
- const out:T.InstancedMesh[]=[],far=o.far??95,at=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),p=new T.Vector3(),z=new T.Vector3()
- // What the water shows of them: every hull once more, upside down, in one piece for the whole harbour.
+// What the water shows of boats: every hull once more, upside down, in one piece. `level` is the height of the water; the hulls stand with
+// their waterline at `foot`.
+export function mirror(s:Stage,level:number,foot=level){
  const glass={at:[] as number[],colour:[] as number[],face:[] as number[],index:[] as number[]}
- function mirrored(kind:number,c:number,mine:readonly Berth[]){
-  const b=new Body(),g=new T.Group();kinds[kind](b,true,c);b.into(g);settle(g)
+ function add(draw:(b:Body)=>void,mine:readonly Berth[]){
+  const b=new Body(),g=new T.Group();draw(b);b.into(g);settle(g)
   const v=new T.Vector3(),n=new T.Vector3(),turn=new T.Matrix4()
   for(const o of mine){turn.makeRotationY(o.yaw);const k=o.size??1
    for(const m of g.children)if(m instanceof T.Mesh){const {position:P,normal:N,color:C}=m.geometry.attributes,first=glass.at.length/3,ix=m.geometry.index
-    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).multiplyScalar(k).applyMatrix4(turn);n.fromBufferAttribute(N,i).applyMatrix4(turn);glass.at.push(v.x+o.x,v.y,v.z+o.z);glass.face.push(n.x,n.y,n.z);if(C)glass.colour.push(C.getX(i),C.getY(i),C.getZ(i));else glass.colour.push(.8,.8,.78)}
+    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).multiplyScalar(k).applyMatrix4(turn);n.fromBufferAttribute(N,i).applyMatrix4(turn);glass.at.push(v.x+o.x,v.y+foot,v.z+o.z);glass.face.push(n.x,n.y,n.z);if(C)glass.colour.push(C.getX(i),C.getY(i),C.getZ(i));else glass.colour.push(.8,.8,.78)}
     for(let i=0;i<(ix?ix.count:P.count);i+=3){const t=[0,1,2].map(j=>ix?ix.getX(i+j):i+j);if(t.some(j=>P.getY(j)>.02))glass.index.push(...t.map(j=>j+first))}}}
   g.traverse(m=>{if(m instanceof T.Mesh)m.geometry.dispose()})
  }
- function reflect(){
+ function mesh(){
   const g=new T.BufferGeometry(),clock={value:0},hills=(s.sc.getObjectByName('Surveyed horizon') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms
   for(const [n,a] of [['position',glass.at],['normal',glass.face],['color',glass.colour]] as const)g.setAttribute(n,new T.Float32BufferAttribute(a,3));g.setIndex(glass.index)
   const m=new T.ShaderMaterial({name:'Hulls in the water',transparent:true,side:T.DoubleSide,vertexColors:true,uniforms:{clock,sun:{value:s.sun.clone().normalize()},key:hills?.key??{value:new T.Vector3(3,3,3)},fill:hills?.fill??{value:1}},
    // A point of the hull is seen where the line from the eye to its image goes through the surface, and there it lies: so piers and other
    // boats stand before it as they do before the water.
    vertexShader:`varying vec3 paint;varying vec2 wet;varying float up_,low_;uniform vec3 sun,key;uniform float fill;
-    void main(){float y=max(0.,position.y),e=max(.05,cameraPosition.y-(${level.toFixed(2)}));vec3 image=vec3(position.x,${level.toFixed(2)}-y,position.z),w=mix(cameraPosition,image,e/(e+y));w.y+=.03;
+    void main(){vec3 at_=(modelMatrix*vec4(position,1.)).xyz,face_=mat3(modelMatrix)*normal;float y=max(0.,at_.y-(${level.toFixed(2)})),e=max(.05,cameraPosition.y-(${level.toFixed(2)}));vec3 image=vec3(at_.x,${level.toFixed(2)}-y,at_.z),w=mix(cameraPosition,image,e/(e+y));w.y+=.03;
      // What hangs nearer in the mirror covers what is behind it: a little of that distance stays in the depth, along the line of sight.
      w=mix(cameraPosition,w,.9965+.003*min(1.,distance(w,image)/16.));
      wet=w.xz;up_=y;vec3 d=normalize(cameraPosition-w);low_=.12+.88*pow(1.-clamp(d.y,0.,1.),3.6);
-     paint=color*vec3(.80,.87,.88)*.3183*(key*(.08+.92*max(0.,dot(normal,sun)))+fill*(.6+.2*normal.y));gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+     paint=color*vec3(.80,.87,.88)*.3183*(key*(.08+.92*max(0.,dot(face_,sun)))+fill*(.6+.2*face_.y));gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
    fragmentShader:`varying vec3 paint;varying vec2 wet;varying float up_,low_;uniform float clock;
     float h_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float n_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h_(i),h_(i+vec2(1,0)),f.x),mix(h_(i+vec2(0,1)),h_(i+1.),f.x),f.y);}
@@ -170,8 +170,12 @@ export function boats(s:Stage,list:readonly Berth[],level:number,o:{far?:number}
      #include <colorspace_fragment>
     }`})
   m.userData.emitter=true
-  const e=new T.Mesh(g,m);e.name='Hulls in the water';e.renderOrder=-4;e.castShadow=e.receiveShadow=false;g.computeBoundingSphere();aside(s).add(e);s.moves?.push(t=>{clock.value=t})
+  const e=new T.Mesh(g,m);e.name='Hulls in the water';e.renderOrder=-4;e.castShadow=e.receiveShadow=false;g.computeBoundingSphere();aside(s).add(e);s.moves?.push(t=>{clock.value=t});return e
  }
+ return {add,mesh,get empty(){return !glass.at.length}}
+}
+export function boats(s:Stage,list:readonly Berth[],level:number,o:{far?:number}={}){
+ const out:T.InstancedMesh[]=[],far=o.far??95,at=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),p=new T.Vector3(),z=new T.Vector3(),glass=mirror(s,level)
  const heaps=new Map<string,Berth[]>();for(const b of list){const key=b.kind+'|'+(b.hull??gel)+'|'+(hypot(b.x,b.z)>far?1:0);heaps.set(key,[...heaps.get(key)??[],b])}
  for(const [key,mine] of heaps){
   const [kind,c,away]=key.split('|').map(Number),b=new Body(),g=group(s.root);kinds[kind](b,s.low||!!away,c);b.into(g);settle(g)
@@ -181,9 +185,9 @@ export function boats(s:Stage,list:readonly Berth[],level:number,o:{far?:number}
    e.onBeforeRender=()=>breeze();e.name='Boats in the harbour';e.castShadow=!s.low&&!away;e.receiveShadow=true;e.computeBoundingSphere();aside(s).add(e);out.push(e)
   }
   s.root.remove(g)
-  if(!s.low)mirrored(kind,c,mine)
+  if(!s.low)glass.add(b=>kinds[kind](b,true,c),mine)
  }
- if(glass.at.length)reflect()
+ if(!glass.empty)glass.mesh()
  return out
 }
 // Boats side by side along a line from a to c, their sterns to it: `side` 1 is to the left of the way.

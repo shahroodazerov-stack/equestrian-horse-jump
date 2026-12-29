@@ -1,5 +1,6 @@
 // A place that builds its whole ring itself (web/arena/real/stage.ts). This does for it what
 // stands.ts does for the others once their stands are up: seats and guests, screens, shade and light.
+import {blowing} from '../arena/surfaces'
 import {islandDiscs} from '../arena/real/islands'
 import * as T from 'three'
 import {stops} from '../../content/circuit'
@@ -70,5 +71,5 @@ export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:
  if(!c.night&&photographed(c))outside(sc,floor)
  const {mat,draw,tune}=built.board??ledWall(c)
  for(const {x,y,z,yaw,w,h} of built.screens??[]){const at=group(sc,x,y,z);at.rotation.y=yaw;const p=plane(at,mat,w,h,0,0,0);tune(p)}
- return {indirect,seating:(s:Float32Array)=>flags?.(s),weather:built.seldom,step:(s:Float32Array)=>{built.step?.(s);wind(s[0]/120);for(const go of stage.moves!)go(s[0]/120)},board:built.screens?.length?draw:()=>{},relay:undefined,show:built.show}
+ return {indirect,seating:(s:Float32Array)=>flags?.(s),weather:built.seldom,step:(s:Float32Array)=>{built.step?.(s);wind(s[0]/120);blowing(s[0]/120);for(const go of stage.moves!)go(s[0]/120)},board:built.screens?.length?draw:()=>{},relay:undefined,show:built.show}
 }

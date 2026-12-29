@@ -882,7 +882,7 @@ function potMaterial(site:number,low:boolean){
  const made=from.onBeforeCompile,key_=from.customProgramCacheKey.call(from)
  m.onBeforeCompile=(s,r)=>{made.call(from,s,r);s.vertexShader=s.vertexShader.replace('vAt=position;vAtN=normal;','vAt=(batchingMatrix*vec4(position,1.)).xyz;vAtN=normalize(mat3(batchingMatrix)*normal);')
   // The florist came last night: a little is splashed on the foot, more has not had the time.
-  s.fragmentShader=s.fragmentShader.replace('mud*=washed;','mud*=washed*.38;')}
+  s.fragmentShader=s.fragmentShader.replace('mud*=washed;','mud*=washed*.45;').replace('mud*=neat;','mud*=neat*.40;');}
  m.customProgramCacheKey=()=>key_+'-set';potCloth.set(key,m);return m
 }
 const potShade=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})

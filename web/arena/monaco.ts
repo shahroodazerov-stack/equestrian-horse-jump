@@ -6,6 +6,7 @@ import {inside,type Corner} from '../../content/small'
 import type {Plant} from '../groves'
 import {barrier,facing,lorry} from './real/bits'
 import {boats,moor,type Berth} from './real/boats'
+import {clear,underway,type Course} from './real/underway'
 import {atFoot,avenue,bankWoods,carve,crown,palace,palaceLit,rim,town,viaduct} from './real/condamine'
 import {clock,fill,sans,serif,sign,watchTower,word} from './real/craft'
 import {hallScreen} from './real/screen'
@@ -29,6 +30,7 @@ import type {Work} from './parts'
 import type {Setting} from './places'
 import {houseOf,letter} from './sponsors'
 import {paint} from './surfaces'
+import {passers} from './real/ways'
 
 const {sin,cos,PI,hypot,atan2,max,min,round,floor,abs}=Math
 type Green=ReturnType<typeof garden>
@@ -329,6 +331,12 @@ function fleet():Berth[]{
   {x:-12.2,z:46,yaw:-2.86,kind:3,size:1.12}
  ]
 }
+// What is on its way in the harbour: a tender that comes in between the piers, the ferry from quay to quay, and a boat that looks for its berth.
+const traffic=(low:boolean):Course[]=>([
+ {kind:1,way:[[-420,44,5],[-330,24,4],[-236,9,3],[-196,16,2.4],[-168,37,1.8],[-138,46,1.7],[-100,54,1.6],[-62,53,1.2],[-38,53,.5],[-31,50,.35],[-37,47,.6],[-66,48,1.4],[-102,48,1.8],[-138,41,1.8],[-166,33,2],[-196,11,2.6],[-240,2,3.4],[-330,10,4.5],[-420,24,5]],at:.36},
+ {kind:'ferry',way:[[-262,-14,.06],[-265,8,1.2],[-263,60,2.6],[-257,240,2.6],[-251,318,.6],[-246,326,.06],[-241,318,.6],[-248,240,2.6],[-254,60,2.6],[-257,8,1.2]],at:.22},
+ {kind:3,way:[[-190,335,1.6],[-155,255,1.5],[-176,186,1.7],[-245,140,2.4],[-330,122,3],[-430,150,4.5],[-440,240,4.5],[-310,335,2.6]],at:.18}
+] as Course[]).slice(0,low?2:3)
 // ---------------------------------------------------------------- everything
 const marks=(s:Stage)=>{
  const h=houseOf(s.site),plain=(c:CanvasRenderingContext2D,w:number,q:number,p=h.paper)=>{c.fillStyle=p;c.fillRect(0,0,w,q)}
@@ -371,9 +379,10 @@ function* whole(asked:Stage){
  const high=yard(s,6,open);deckOver(high.k);patrons(high.k,s,lens,green);cornerStand(high.k);for(const [x,z,c,d] of [[24.4,-20.5,0x5f6b70,0x2c4a44],[27.6,-21.6,0x9aa2a5,0x9aa2a5],[31,-22.6,0xe4e5e2,0x27364f]] as const)lorry(high.k,x,up,z,-.30,c,d);high.end();green.end(s.root);yield
  const side=yard(s,9,open),G:Put[]=[];if(today(asked))atWork(side.k,s,G);side.end();gear(s,G);yield
  const far=yard(s,7);bend(far.k,s);pontoons(far.k);palace(far.k,s);viaduct(far.k);if(s.night)palaceLit(s);const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);yield
- const afloat=fleet();boats(s,afloat,sea,{far:80});if(s.night)townLamps(s.root,onBoard(afloat,sea),1,sea);lenses(s,lens,{spill:.30});yield
+ const ways=traffic(s.low),afloat=clear(fleet(),ways,1.6);boats(s,afloat,sea,{far:80});underway(s,ways,sea);if(s.night)townLamps(s.root,onBoard(afloat,sea),1,sea);lenses(s,lens,{spill:.30});yield
  const b=yard(s,8),f=s.floor,a=along(f,1.5,60),c=along(f,-24.2,-8),e=along(f,-1.5,-17),g=along(f,26.8,60);ribbon(s,b.k.b,f,{panels:marks(s),mud:'#8f8a80',glow:s.night?.52:s.evening?.45:.30,runs:[{from:a,to:c,show:[0,1,2,1]},{from:c,to:e,show:[2,0,1],start:0},{from:e,to:g,show:[4,3,5,3]},{from:g+6.0,to:g+26,show:[0,1,2]}]});b.end()
- return {screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:asked.night?1.35:1.12,dark:'#1a2747',colour:'#b3202c',title:'Grand Prix de Monaco',crest:()=>{}}),seldom:(t:number)=>{wind(t/60);calm(t/60+7.3)},things:today(asked)?[{x:-4.1,z:-15.4,r:1.1,h:2.7},{x:-9.4,z:-12.55,r:1.6,h:2},{x:-12.6,z:-11.2,r:.7,h:1.7}]:[]}
+ const by=passers(s,'monaco')
+ return {step:(q:ArrayLike<number>)=>by(q[0]/120),screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:asked.night?1.35:1.12,dark:'#1a2747',colour:'#b3202c',title:'Grand Prix de Monaco',crest:()=>{}}),seldom:(t:number)=>{wind(t/60);calm(t/60+7.3)},things:today(asked)?[{x:-4.1,z:-15.4,r:1.1,h:2.7},{x:-9.4,z:-12.55,r:1.6,h:2},{x:-12.6,z:-11.2,r:.7,h:1.7}]:[]}
 }
 // Tall lamps of the port with two flat heads.
 function street(k:Work,s:Stage){const {b,low}=k,D=dark();for(const [x,z,a] of [[14.6,-12.2,.5],[21.8,3.2,.9],[29.6,24,1.2],[33.4,45.5,1.4],[-31.5,-20,0],[-16.5,26.8,2]] as const){b.pipe(D,[[x,0,z],[x,11.2,z]],.09,low?5:8,.06);b.turn(D,x,z,[[.2,0],[.2,.5],[.1,.6]],8);for(const e of [-1,1]){const X=x+e*1.15*sin(a),Z=z+e*1.15*cos(a);b.pipe(D,[[x,10.6,z],[X,11.15,Z]],.035,4);b.turn(D,X,Z,[[0,11.06],[.52,11.10],[.5,11.2],[.12,11.3],[0,11.32]],low?8:14);lamp(s.root,X,11.05,Z,.5,.02,.5)}}}

@@ -17,7 +17,7 @@ import {paint} from './surfaces'
 const {PI,sin,cos,max,round,ceil,abs}=Math
 const vineTint=new T.Color()
 const Z=start-deep,arch={half:2.75,spring:2.0,crown:4.6},land=5.3,side=3.6
-const dark=()=>paint('stone',0x7d7369),cap=()=>paint('precast',0xa3958a),flag=()=>paint('stone',0x9d958a)
+const dark=()=>paint('stone',0x968b80),cap=()=>paint('precast',0xc2b7ab),flag=()=>paint('stone',0xb9b0a4)
 // The line of the stairs over the front of the gate, from the middle outwards.
 const line=[[0,land],[2.5,land],[4.7,side],[6.7,side],[11.4,0]] as const
 const top=(u:number)=>{const a=abs(u);for(let i=0;i+1<line.length;i++){const [x0,y0]=line[i],[x1,y1]=line[i+1];if(a<=x1)return y0+(y1-y0)*(a-x0)/(x1-x0)}return 0}

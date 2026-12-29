@@ -22,6 +22,8 @@ OPEN = ('monaco', 'ramatuelle')
 TONE = dict(athens=(.64, .76, .80), monaco=(.86, .93, .92), rome=(.9, .95, .9), alula=(.46, .50, .93))
 # Above Monaco the limestone lies bare in cliffs and gullies between the scrub, and below them the hillside is built up to the last terrace.
 LIME = dict(monaco=1.)
+# Up to here, in metres, the arena sets up the real houses of the survey one by one: none are painted there.
+REAL = dict(monaco=1900.)
 # A white town on its hill: where it stands, in degrees, and how far it reaches along and across, in metres.
 WHITE = dict(vejer=(36.2524, -5.9660, 520., 330.))
 # Seen from orbit in late summer, when the fields are burnt. The tour at Vejer rides from February to April: then they are green, with brown between.
@@ -272,6 +274,8 @@ def render(tiles, out, name):
     lime = LIME.get(name, .01 if name in WHITE else 0.)
     # Whatever is pale or red from above and not too steep has a roof on it.
     st = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)); built = gaussian_filter(np.maximum(st(.10, .20, S0.mean(0)), st(.02, .10, S0[0] - S0[1])) * (1 - m0[0]) * (1 - m0[1]), 2.2).astype('f4') if lime else np.zeros((2, 2), 'f4'); built = np.clip(built * 1.7, 0, 1).astype('f4')
+    if name in REAL:
+        y_, x_ = np.mgrid[0:built.shape[0], 0:built.shape[1]]; f = s[0][1]; built = (built * np.clip((np.hypot(x_ - f[0], y_ - f[1]) * f[3] - REAL[name]) / 160., 0, 1)).astype('f4')
     if name in WHITE:
         y, x = np.mgrid[0:S0.shape[1], 0:S0.shape[2]].astype('f4'); f = s[0][1]; la, lo, R, Q = WHITE[name]; e = (x - f[0]) * f[3] - (lo - lon) * 111320 * math.cos(math.radians(lat)); n = -(y - f[1]) * f[3] - (la - lat) * 111320
         built = (built * 0 + gaussian_filter(st(1.12, .82, np.hypot(e / R, n / Q)) * st(.06, .13, S0.mean(0)), 1.4)).clip(0, .92).astype('f4')

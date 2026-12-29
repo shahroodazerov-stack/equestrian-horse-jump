@@ -11,12 +11,13 @@ import {Body,type P3} from './body'
 import type {Setting} from './places'
 import {ledSheet} from './real/led'
 import {lit,type Burning} from './real/rig'
+import {strolls} from './real/passing'
 import {hallScreen} from './real/screen'
 import type {Built,Stage} from './real/stage'
 import {burning,ceiling,edge,Glow,half,left,mid,right,roof,see,step} from './shaqab-roof'
 import {glazing,guests,handrail,lounges,seats,walk} from './shaqab-house'
 import {longhouse} from './shaqab-long'
-import {bridge} from './shaqab-bridge'
+import {deck,bridge} from './shaqab-bridge'
 import {night,poles} from './shaqab-night'
 import {cloth,crest,flags,nations,pictures,rail,wall,type Put,type Sign} from './shaqab-signs'
 import {paint,settle} from './surfaces'
@@ -40,6 +41,8 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
  walk(s,b,glow,put);longhouse(s,b,glow,put);bridge(s,b,glow);const beat=night(s,b,glow)
  yield
  const small=leftSide(s,b,put,panes);gateSide(s,b,put)
+ // Over the bridge to the stables and back, and along the back row of the left stand, where the doors to the rooms are.
+ strolls(s.sc,[{way:deck.way,y:deck.y,n:9,wide:.9},{way:[[-53.1,-50],[-53.3,-20],[-53.1,10],[-53.2,39]],y:5.512,n:7,wide:.5}],{low,seed:2107})
  grounds(b,low)
  b.into(arena);settle(arena,{cell:low?0:46});arena.traverse(m=>{m.castShadow=false})
  yield

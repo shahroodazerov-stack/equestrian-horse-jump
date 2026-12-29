@@ -1,29 +1,35 @@
 # A thuja that is clipped once a year, from near: public/arena/thuja.webp (its skin, 1.2 m by 1.2 m, side by side with itself both ways),
 # thuja-n.webp (which way each spray lies) and thuja-frond.webp (four single sprays that stand out of it).
-# Nothing is painted. Narrow sprays are cut out of the scanned twig in public/arena/greens.webp and laid over each other from the dark
-# inside outwards, about as many as grow on that much of a bush. Measured against photographs of the bushes at Falsterbo (0161, 0115).
-#   python3 -I tools/assets/thuja.py [out]
+# Nothing is painted. Shoots are cut out of the photograph of a branch and laid over each other from the dark inside outwards, about as many as grow on that much of a bush. Measured against photographs of the bushes at Falsterbo (0161, 0115).
+#   python3 -I tools/assets/thuja.py OUT BRANCH.png
 import sys, os
 import numpy as np, cv2
 from PIL import Image
 here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); out = sys.argv[1] if len(sys.argv) > 1 else here + '/public/arena'
 S, M = 1024, 1.2; k = S / M; r = np.random.default_rng(18)
-twig = np.asarray(Image.open(here + '/public/arena/greens.webp').convert('RGBA').crop((0, 3584, 512, 4096))).astype(np.float32) / 255
-rgb = twig[..., :3] ** 2.2; a = twig[..., 3]; own = rgb.mean(2) / rgb[a > .5].mean(); own = np.where(a > .3, own, 1); own = np.clip(.40 + .60 * own, .3, 2.2)
-# Four shoots of it, each from its fork to its tip: x and y of both, and how wide the hand is.
-shoots = [((256, 330), (314, 96), 92), ((236, 345), (180, 112), 84), ((300, 380), (470, 232), 88), ((214, 385), (44, 252), 88)]
+# The branch: Thuja Occidentalis Tree by Gerhald, https://sketchfab.com/3d-models/33bf4b5dec10498faa13fcdc9ead6d4d, CC BY 4.0. Its base colour (1024 by 1024, four
+# branches on white) is the second argument; the one at the upper right is used.
+twig = np.asarray(Image.open(sys.argv[2]).convert('RGB').crop((512, 0, 1024, 512))).astype(np.float32)
+a = np.clip((236 - twig.min(2)) / 46, 0, 1); rgb = (twig / 255) ** 2.2; own = rgb.mean(2) / rgb[a > .9].mean(); own = np.where(a > .3, own, 1); own = np.clip(.12 + .88 * own, .22, 2.4)
+# Four shoots of it, each from its fork to its tip: x and y of both, and how wide it is there.
+shoots = [((270, 214), (270, 506), 300), ((270, 6), (270, 506), 336), ((272, 196), (84, 320), 128), ((276, 150), (402, 344), 138)]
+# Of the two side shoots only what grows on them.
+only = [None, None, [(276, 188), (236, 194), (196, 222), (160, 205), (150, 230), (125, 232), (80, 322), (100, 322), (134, 316), (152, 311), (185, 300), (200, 290), (225, 292), (240, 278), (255, 262), (262, 225), (276, 214)],
+        [(270, 150), (290, 160), (325, 186), (350, 188), (385, 196), (412, 245), (395, 250), (402, 265), (410, 285), (410, 312), (408, 350), (388, 348), (378, 322), (360, 324), (350, 302), (335, 297), (318, 287), (300, 266), (290, 251), (283, 236), (281, 190), (270, 176)]]
 F = 128; fronds = []
 yy, xx = np.mgrid[0:F * 2, 0:F].astype(np.float32)
-for (x0, y0), (x1, y1), w in shoots:
-    L = np.hypot(x1 - x0, y1 - y0) * 1.10; ux, uy = (x1 - x0) / L * 1.1, (y1 - y0) / L * 1.1; t = 1 - yy / (F * 2 - 1); s = (xx / (F - 1) - .5) * w * 1.15
-    mx = x0 + ux * L * t - uy * s; my = y0 + uy * L * t + ux * s; mx, my = mx.astype(np.float32), my.astype(np.float32); al = cv2.remap(a, mx, my, cv2.INTER_LINEAR); lum = cv2.remap(own, mx, my, cv2.INTER_LINEAR)
-    lens = np.clip((w * .46 * np.maximum(np.sin(np.pi * np.clip(t, 0, 1) ** .62), 0) ** 1.1 * (1 + .30 * np.sin(t * 34 + 2 * np.sign(s))) + w * .05 - np.abs(s)) / 5, 0, 1); al = al * lens
+for ((x0, y0), (x1, y1), w), edge in zip(shoots, only):
+    a_ = a
+    if edge: mask = np.zeros_like(a); cv2.fillPoly(mask, [np.array(edge, np.int32)], 1.); a_ = a * mask
+    L = np.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / L, (y1 - y0) / L; t = 1.02 * (1 - yy / (F * 2 - 1)); s = (xx / (F - 1) - .5) * w * 1.04
+    mx = x0 + ux * L * t - uy * s; my = y0 + uy * L * t + ux * s; blur = max(.1, .42 * L / (F * 2)); mx, my = mx.astype(np.float32), my.astype(np.float32)
+    al = cv2.remap(cv2.GaussianBlur(a_, (0, 0), blur), mx, my, cv2.INTER_LINEAR, borderValue=0); lum = cv2.remap(cv2.GaussianBlur(own, (0, 0), blur), mx, my, cv2.INTER_LINEAR, borderValue=1)
     fronds.append(np.dstack([lum, al]))
 def pale(c): return np.asarray(c, np.float32) / 255
 lin = lambda c: pale(c) ** 2.2
 # The colours of the photograph: a fifth is brown from last winter, most is a yellow green, the ends are nearly yellow.
-old, green, ends, brown = lin((58, 74, 8)), lin((126, 146, 20)), lin((200, 208, 66)), lin((122, 100, 46))
-ready = {}; turns, sizes = 48, [.055, .07, .09, .115, .14]
+old, green, ends, brown = lin((54, 68, 10)), lin((128, 144, 24)), lin((208, 208, 98)), lin((146, 116, 60))
+ready = {}; turns, sizes = 48, [.050, .066, .085, .108, .135]
 def spray(f, i, s, short):                                              # `short`: how much of its length one sees of a spray that points at him
     q = ready.get((f, i, s, short))
     if q is None:
@@ -34,9 +40,9 @@ def spray(f, i, s, short):                                              # `short
         along = np.clip(.5 + (X * s_ - Y * c_) / (L * (.40 + .30 * short)), 0, 1); q = np.dstack([q, dark, along]); ready[(f, i, s, short)] = q
     return q
 work = []
-for gen, (n, base, sun, big) in enumerate(((5200, -.9, .22, 3.4), (3400, -.6, .46, 2.6), (3000, -.3, .86, 1.8), (2500, 0, 1.22, 1.3))):
+for gen, (n, base, sun, big) in enumerate(((5200, -.9, .22, 3.4), (3400, -.6, .46, 2.6), (3000, -.3, .92, 1.7), (2700, 0, 1.46, 1.2))):
     # They come out of the mass in tufts: a few boughs end here, a hole is left there.
-    knots = r.uniform(0, M, (int(n / 7), 2)); lean = r.normal(0, .42, len(knots)); tone = r.uniform(.72, 1.28, len(knots)); hue = r.normal(0, .25, len(knots)) + .9 * (r.random(len(knots)) < (.13 if gen < 3 else .03)) * -1
+    knots = r.uniform(0, M, (int(n / 7), 2)); lean = r.normal(0, .42, len(knots)); tone = r.uniform(.72, 1.28, len(knots)); hue = r.normal(0, .25, len(knots)) + .9 * (r.random(len(knots)) < (.19 if gen < 3 else .03)) * -1
     for i in range(n):
         j = int(r.integers(len(knots))); u, v = knots[j] + r.normal(0, .035, 2)
         work.append((base + r.normal(0, .10), u, v, lean[j] + r.normal(0, .40), int(np.clip(r.normal(big, .8), 0, 4)), int(r.integers(3)), sun * tone[j] * r.uniform(.70, 1.32), hue[j] + r.normal(0, .18)))

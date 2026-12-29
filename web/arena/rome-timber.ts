@@ -86,7 +86,7 @@ export function pavilion(k:Kit,f:Face,long:number,o:{deep?:number,floor?:number,
  else if(o.back!=='open')for(let i=0;i<n;i++)if(i%4!==2){const g=f.turned(-L+(i+.5)*w,0,-D+.08,0);slats(g,-w/2+.1,w/2-.1,V,V+2.25,0,low,.02)}
  // Tables in two rows, and people who stand and talk between them.
  for(let i=0,m=floor(long/(low?3.2:2.15));i<m;i++)for(const z of [-1.35,-3.3,-5.0]){if(z<-D+1||r()<.12)continue;table(k,f,-L+(i+.5)*long/m+(r()-.5)*.4,V,z+(r()-.5)*.3,full*(z>-2?1:.7))}
- for(let i=0,m=round(long*.32*full);i<m;i++){const p=f.at(-L+.6+(long-1.2)*r(),V,-.7-(D-1.5)*r());k.person(p[0],p[1],p[2],false,f.yaw+(r()<.7?0:PI*r())+(r()-.5)*.8)}
+ for(let i=0,m=round(long*.50*full);i<m;i++){const p=f.at(-L+.6+(long-1.2)*r(),V,-.7-(D-1.5)*r()**1.7);k.person(p[0],p[1],p[2],false,f.yaw+(r()<.7?0:PI*r())+(r()-.5)*.8)}
 }
 // Two storeys of timber for the judges and the voice of the show: open below, glass above.
 export function tower(k:Kit,f:Face){
