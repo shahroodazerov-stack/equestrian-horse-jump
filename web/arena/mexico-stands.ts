@@ -123,7 +123,7 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
  // ---- the floor: cloth the colour of dust before the scaffold, the band of cut paper as its rail, and steps of decking with tables ----
  const o0=sd?sd-.45:-.28,W=paint('fibre',navy),T=(p.deep+o0-.5)/p.tiers,h=(i:number)=>1.24+.44*i,band=lace(k),wide=3.2,m=round(long/wide)
  // It is stretched from post to post in lengths, each a little lighter or darker from the last show, and here and there a navy board stands before it.
- for(let i=0;i<n;i++){const a=-L+i*bay,t=.94+.10*lot(i,p.z,31);b.hue=[t,t,t*.985];laced(f,paint('canvas',0xa69e92),a+(i?.02:0),a+bay-(i<n-1?.02:0),.02,1.72,o0-.02+.012*lot(i,p.z,32),{low,slack:1.25});b.hue=undefined;if(!low)f.box(paint('steel',0x2b3348),a-.03,a+.03,0,1.72,o0-.06,o0-.005,'bt');if(lot(i,p.x,33)<.22)f.box(W,a+.14,a+bay-.14,.10,1.70,o0-.03,o0+.015,'b')}
+ for(let i=0;i<n;i++){const a=-L+i*bay,t=.94+.10*lot(i,p.z,31);b.hue=[t,t,t*.985];const boards=lot(i,p.x,33)<.22;if(!boards)laced(f,paint('canvas',0xa69e92),a+(i?.02:0),a+bay-(i<n-1?.02:0),.02,1.72,o0+.018+.012*lot(i,p.z,32),{low,slack:1.25});b.hue=undefined;if(!low)f.box(paint('steel',0x2b3348),a-.03,a+.03,0,1.72,o0-.06,o0-.005,'bt');if(boards)f.box(W,a+.14,a+bay-.14,.10,1.70,o0-.03,o0+.015,'b')}
  f.box(W,-L,L,0,1.72,o0-.12,o0-.09,'b')
  for(let i=0;i<m;i++){const a=-L+i*long/m,c=a+long/m,v0=1.72,v1=2.32;f.box(W,a,c,v0,v1,o0-.06,o0-.02,'b');k.print.quad(f.at(a,v0,o0),f.at(c,v0,o0),f.at(c,v1,o0),f.at(a,v1,o0),band)}
  // The ledge: a navy plank on edge and one laid flat, broad enough for a glass and an elbow.
