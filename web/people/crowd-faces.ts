@@ -17,7 +17,7 @@ const afoot:ScanName[]=['nathan','manuel','sophia'],smart:ScanName[]=['eric','ca
 const summer=new Set<ScanName>(['shorts','sophia','nathan','manuel'])
 const khaki=0x8f8061,ink=0x1c1e23,stone=0x8b867a,navy=0x222c40,chalk=0xcfccc4,olive=0x565742,denim=undefined
 // Hair as people have it in daylight, for whom it goes with the brows and the beard. Half of them keep their own.
-const [black,dark,brown,chestnut,fair,blond,grey]=[0x1d1613,0x2c1f18,0x46301f,0x6a4526,0x8d6a42,0xb08d5f,0x7a7671]
+const [black,dark,brown,chestnut,fair,blond,grey]=[0x1d1613,0x2c1f18,0x46301f,0x6a4526,0x7e5d39,0x94744b,0x7a7671]
 const manes:Record<ScanName,number[]>={eric:[brown,grey],carla:[brown,dark,chestnut],claudia:[brown,chestnut,fair,dark],sophia:[black,dark,fair,brown],nathan:[black,chestnut,brown,grey,fair],manuel:[brown,chestnut,dark],kana:[black,dark,chestnut],shorts:[brown,dark,chestnut,blond,grey]}
 const maneOf=(s:ScanName,q:number)=>q<.42?undefined:manes[s][floor((q-.42)/.58*manes[s].length)]
 export const facesMost=120
@@ -46,7 +46,7 @@ export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest
   // The steward at the gate is dressed for the show, everybody else for the work.
   if(g.does==='radio'){take(g,ask(g,smart,own).scan,{wears:sun?['glasses','badge']:['badge'],mane:maneOf('eric',part(own*23.3))});return}
   if(g.job==='hand'||g.job==='crew'){
-   if(own<(crew?.caps??.62)&&!roof)wears.push('cap');if(sun&&q<.55)wears.push('glasses');if(part(own*5.7)<.45)wears.push('radio');if(part(own*3.1)<(crew?.passes??.2))wears.push('badge');if(part(own*9.7)<.12)wears.push('headset')
+   if(own<(crew?.caps??.62)&&!roof)wears.push('cap');/* Whoever stands in the sun all day without a peak over his eyes wears dark glasses. */if(sun&&q<(own<(crew?.caps??.62)?.55:.92))wears.push('glasses');if(part(own*5.7)<.45)wears.push('radio');if(part(own*3.1)<(crew?.passes??.2))wears.push('badge');if(part(own*9.7)<.12)wears.push('headset')
    // The young woman in the summer top has come to look on: nobody carries poles in that, whatever colour it is dyed.
    const {scan:s,far}=ask(g,afoot.filter(s=>s!=='sophia'),own)
    // Four men wait in one corner and there are only two of these: whoever else stands in the same picture is somebody else in the same shirt

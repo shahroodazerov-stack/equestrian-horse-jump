@@ -33,7 +33,7 @@ const dim=(c:number)=>.3*(c>>16&255)+.59*(c>>8&255)+.11*(c&255)<74
 // Those with a flag in their hands are drawn: nobody else knows how to hold one.
 const holds:Record<Guest['sheet'],number[]>={seated:[28,29,30],standing:[16,17],rail:[]}
 // Hair in daylight. Four in ten keep their own.
-const [black,dark,brown,chestnut,fair,blond,grey]=[0x1a1412,0x2c1f18,0x46301f,0x6a4526,0x8d6a42,0xa8875a,0x77736e]
+const [black,dark,brown,chestnut,fair,blond,grey]=[0x1a1412,0x2c1f18,0x46301f,0x6a4526,0x80603a,0x92734a,0x77736e]
 const manes=[dark,brown,brown,chestnut,fair,blond,dark,black],darks=[black,black,dark,dark,brown],inks=[0x120f0e,0x15110f,0x1a1513,0x1f1815,0x2c211b],greys=[0x5c5752,grey,0x918c84],northern=[brown,chestnut,fair,brown,dark,blond,fair,chestnut]
 // A fishing vest, a pattern of diamonds and a mop of curls are what one remembers, and in a hall nobody goes fishing.
 const loud=new Set<ScanName>(['m05','m13','m04'])
@@ -72,7 +72,7 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
   return {scan:best!,dressed:{...(keeps||best==='f05'?{}:{top:cloth}),...(short?{bare:(of==='w'?2:1) as 1|2,legs:shorts[floor(r(6)*shorts.length)]}:jeans?{}:{legs:cool<.8&&r(5)<.24?bright[floor(r(6)*3)]:below[floor(r(6)*below.length)]}),cloth},mane:maneOf(best!,mine.hair,of,face,same,r(7),r(8),r(9))}
  }
  // Those on the stairs have no card. Who comes with a child by the hand is as often a father as a mother.
- for(const g of workers){if(!g.twin||g.scan||g.gear)continue;const c=cast(g,g.x,g.z,part(g.phase*7.7)<.78?'m':'w','',g.phase,0,true),was={scan:g.scan,alt:g.alt};Object.assign(g,{scan:c.scan,dressed:{top:g.cloth,legs:g.legs??c.dressed.legs,cloth:g.cloth},mane:c.mane,alt:undefined,weave:0,wears:sun&&part(g.phase*5.3)<.4?['glasses']:undefined});if(!has(g))Object.assign(g,was,{dressed:undefined,mane:undefined})}
+ for(const g of workers){if(!g.twin||g.scan||g.gear)continue;const c=cast(g,g.x,g.z,part(g.phase*7.7)<.78?'m':'w','',g.phase,0,true),was={scan:g.scan,alt:g.alt};Object.assign(g,{scan:c.scan,dressed:{top:g.cloth,legs:g.legs??c.dressed.legs,cloth:g.cloth},mane:c.mane,alt:undefined,weave:0,wears:sun&&part(g.phase*5.3)<.66?['glasses']:undefined});if(!has(g))Object.assign(g,was,{dressed:undefined,mane:undefined})}
  for(const g of walkers){if(g.scan||g.gear)continue;const c=cast(g,g.x,g.z,kitOf(g).includes('K')?'k':part(g.phase*7.7)<.5?'m':'w','',g.phase),was={scan:g.scan,cloth:g.cloth};Object.assign(g,{scan:c.scan,dressed:c.dressed,mane:c.mane});if(!has(g))Object.assign(g,was,{dressed:undefined,mane:undefined})}
  for(const g of list){
   if(g.scan||g.job||g.gear||g.under||g.who===undefined||g.role&&g.role!=='loge'||holds[g.sheet].includes(g.who))continue
