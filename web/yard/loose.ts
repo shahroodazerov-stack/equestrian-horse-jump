@@ -7,13 +7,14 @@
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {articulate,landmarks} from '../anatomy'
+import {rooted} from './young-legs'
 import {eyes,lashOf} from '../eyes'
 import {crest} from '../hair'
 import {hide} from '../hide'
 import {placeLeg} from '../limb'
 import {plume} from '../tail'
 import {ownTail} from '../horse/tail-strands'
-import {marksFor} from '../horse/marks'
+import {marksFor,youth} from '../horse/marks'
 import {careOf} from '../horse/care'
 import {fit} from '../fit'
 import {V,clip,group,mix} from '../mesh'
@@ -377,7 +378,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  root.add(rig);root.matrixAutoUpdate=false
  // Its own whorls and scars, the oil on its hooves and the straw in its tail. The dust
  // and the shine lie on top here, where the brush can reach them (barn/coat.ts).
- const own=marksFor(frame),kept={...careOf(frame),bloom:0,dust:0}
+ const own=youth(marksFor(frame),build.trunk[1]),kept={...careOf(frame),bloom:0,dust:0}
  const {material,state,film}=hide(look,low,fit_!==fit,own,kept)
  // The ride gives the skin in front of the saddle to a joint of its own (`horse/rig-bend.ts`)
  // and writes that into the lists that all horses share. So the joint has to stand at the
@@ -442,7 +443,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
   // The tail hangs on the smaller rump and is as long as the trunk is deep.
   const d=V(-.917,1.506,0),to=d.clone().applyMatrix4(trunk),k=trunk.elements[5]
   body.matrix.multiply(m0.makeTranslation(to.x,to.y,to.z).scale(V(k,k,k)).multiply(new T.Matrix4().makeTranslation(-d.x,-d.y,-d.z)))
-  if(!c.given)feet.forEach((g,i)=>{g.matrix.elements[12]+=legs[i].move.x;g.matrix.elements[14]+=legs[i].move.z})
+  if(!c.given)feet.forEach((g,i)=>{g.matrix.elements[12]+=legs[i].move.x;g.matrix.elements[14]+=legs[i].move.z;rooted(i,leg[i],i%2?leg[i][0].matrix:part.get('Pelvis')!.matrix,g.matrix)})
  }
  let hot=0 // how warm he is under his coat, 0 to 1
  function pose(t:number,w:Wish={}){
