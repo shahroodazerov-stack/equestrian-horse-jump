@@ -376,7 +376,7 @@ ${flaming(name)?`
       // The cushions of web/near-trees.ts, on the picture of the tree.
       {vec2 u_=(mixed<.5?seen.xy:seen.zw)/page.xy;vec2 q_=vec2(fract(u_.x)-.5,1.-fract(u_.y))*metres/${/^cypress[235]/.test(name)?'vec2(.42,.95)':'vec2(1.15,.80)'}+fract(stir.y)*31.;float p_=length(fwidth(q_));q_+=.3*sin(q_.yx*1.9);vec2 i_=floor(q_-.5);float near_=9.,up_=0.,own_=0.;
        for(int k=0;k<4;k++){vec2 c_=i_+vec2(k&1,k>>1),h_=fract(sin(vec2(dot(c_,vec2(127.1,311.7)),dot(c_,vec2(269.5,183.3))))*43758.5453),d_=q_-c_-.5-.7*(h_-.5);float r_=dot(d_,d_);if(r_<near_){near_=r_;up_=d_.y;own_=h_.x;}}
-       diffuseColor.rgb*=mix(1.,mix(.92,${/^cypress[235]/.test(name)?'.64+.46':'.36+.92'}*smoothstep(.50,.08,near_)*(.72+.30*own_+.75*clamp(up_,-.4,.4)),1.-smoothstep(.35,1.1,p_)),1.-bark_);}`:''}${name.startsWith('grove')?`
+       diffuseColor.rgb*=mix(1.,mix(${/^cypress[235]/.test(name)?'.92,.64+.46':'.74,.29+.74'}*smoothstep(.50,.08,near_)*(.72+.30*own_+.75*clamp(up_,-.4,.4)),1.-smoothstep(.35,1.1,p_)),1.-bark_);}`:''}${name.startsWith('grove')?`
       // A young stone pine by the sea is made of cushions a step wide and of brushes on them, each with the light on its top and the dark of the crown round
       // its foot. In the needles alone the domes were felt.
       {vec2 u_=(mixed<.5?seen.xy:seen.zw)/page.xy;vec2 q_=vec2(fract(u_.x)-.5,1.-fract(u_.y))*metres*vec2(.85,1.2)+fract(stir.y)*31.;float p_=max(length(fwidth(q_)),1e-4);if(p_>.6)p_=.6;
@@ -395,7 +395,7 @@ ${flaming(name)?`
       diffuseColor.rgb*=${twoTone(name)||name==='giant4b'?'mix(dye,vec3(dot(dye,vec3(.3,.6,.1))),stem_)':dome_?'mix(dye,vec3(1.),stem_)':'dye'}*leaf*mix(.94+.11*stir.x/max(breath.z,.05),1.,stem_);diffuseColor.rgb=diffuseColor.rgb*mix(sap,vec3(1.),stem_)*mix(1.,bole,stem_)+canopy.w*leaf*(1.-stem_);
       ${name.startsWith('maple3')?'// The white boughs of a sycamore lie in the shade of their own leaves; from far off they glimmer and do not shine.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.40,.385,.33),stem_);':''}
       ${/^pine[56]/.test(name)?'// Stems that stand in the shade of their own crowns, grey like slate.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.30,.31,.33),stem_);':''}
-      ${name.startsWith('roman')?'// The plates of an old umbrella pine are grey with a little red in them, not orange.\n      diffuseColor.rgb*=mix(vec3(.63,.525,.46),vec3(.49,.475,.40),stem_);':''}
+      ${name.startsWith('roman')?'// The plates of an old umbrella pine are grey with a trace of brown in them, not orange (Rome 0279, 2394).\n      diffuseColor.rgb*=mix(vec3(.63,.525,.46),vec3(.40,.475,.48),stem_);':''}
       ${name.startsWith('grove')?'// Grey-brown plates that keep their light under the crown.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(2.45,3.15,2.90),stem_);':''}
       ${name==='bush0'?'{float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.30,.26),smoothstep(.66,.34,(hi-lo)/max(hi,.001)));}':''}
       #if UMBRELLA
@@ -408,7 +408,7 @@ ${flaming(name)?`
     if(dome_)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',name.startsWith('roman')?brushed('stem_','.62','-.40','.03'):brushed('stem_','.80','-.20'))
    }
    Object.assign(mat,{defines:{...(dense(name)?{DENSE:1}:{}),...(spread(name)?{NEEDLES:spread(name)}:{}),THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
-   mat.customProgramCacheKey=()=>'crown44'+/^pine[56]/.test(name)+sides+tawny(name)+silvery(name)+roof+flaming(name)+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+name.startsWith('grove')+name.startsWith('birch')+dome_+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
+   mat.customProgramCacheKey=()=>'crown46'+/^pine[56]/.test(name)+sides+tawny(name)+silvery(name)+roof+flaming(name)+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+name.startsWith('grove')+name.startsWith('birch')+dome_+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);dissolve(m,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m);onlyWhere(m,s,g)
    if(!roof&&shade){
     m.castShadow=true
