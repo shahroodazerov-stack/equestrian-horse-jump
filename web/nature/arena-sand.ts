@@ -29,6 +29,7 @@ import {gap,rowsLight,rowsOf,rowsPlace,rowsRead} from './sand-rows'
 import {lateUnderGlass} from '../light/places'
 import {rides,ridesShader} from './rides'
 import {stops} from '../../content/circuit'
+import {islandDiscs} from '../arena/real/islands'
 
 // bed comes from tools/assets/tread.py: firm sand with what the hoofs threw up lying on it. prints and crumb come from
 // tools/assets/ridden.py: sixteen single prints, and the crumbs of a scanned soil.
@@ -78,7 +79,7 @@ export function layout(c:Course,bed:Bed){
  const court=c.mode===1,step=court?.5:cell,w=Math.round(bed.width/step)+1,h=Math.round(bed.length/step)+1
  const site=c.circuit?.site??0,seed=site*113+5077,field=noise(seed),rake=harrow(site),box=railBox(c)
  const used=court?courtTraffic():sandTraffic(c),old=court?undefined:trodden(c,bed),gone=court?undefined:lanes(c,seed)
- const out=new Uint16Array(w*h*4),half=T.DataUtils.toHalfFloat,gates=court?[]:c.g.filter(g=>g.k)
+ const out=new Uint16Array(w*h*4),half=T.DataUtils.toHalfFloat,gates=court?[]:c.g.filter(g=>g.k),heaps=rake.apron&&!court?islandDiscs(c):[]
  for(let j=0,n=0;j<h;j++){
   const z=j*step-bed.length/2+bed.mid
   for(let i=0;i<w;i++){
@@ -96,7 +97,9 @@ export function layout(c:Course,bed:Bed){
    let wear=court?used.wear(x,z-bed.mid):used.wear(x,z),churn=Math.max(0,Math.min(1,(wear-.60)/.34));churn*=churn*(3-2*churn)
    if(old){const k=j*w+i;churn=old.fences[k];wear=Math.max(.35*wear,old.lines[k],churn,.92*gone!(i,j))
     // Below nought: nobody has been here at all, not even the drag.
-    if(rake.apron)for(const g of gates){const dx=x-g.p[0]-g.d[0]*g.l*.5,dz=z+g.p[1]+g.d[1]*g.l*.5,a=Math.abs(dx*g.d[0]-dz*g.d[1])-g.l*.5-.75,b=Math.abs(dx*g.d[1]+dz*g.d[0])-g.w*.5-1.9,d=Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(0,Math.max(a,b)),f=Math.max(0,Math.min(1,.5-d));churn=churn*(1-f)-f}}
+    if(rake.apron){let d=9;for(const g of gates){const dx=x-g.p[0]-g.d[0]*g.l*.5,dz=z+g.p[1]+g.d[1]*g.l*.5,a=Math.abs(dx*g.d[0]-dz*g.d[1])-g.l*.5-2.1,b=Math.abs(dx*g.d[1]+dz*g.d[0])-g.w*.5-3.1;d=Math.min(d,Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(0,Math.max(a,b)))}
+     for(const o of heaps)d=Math.min(d,Math.hypot(x-o.x,z-o.z)-o.r-1.1)
+     const f=Math.max(0,Math.min(1,.5-d));churn=churn*(1-f)-f}}
    out[n++]=half(aside);out[n++]=half(Math.max(0,Math.min(1,damp)));out[n++]=half(wear);out[n++]=half(churn)
   }
  }
@@ -457,7 +460,7 @@ export function smoothed(page:Uint16Array,w:number,bed:Pick<Bed,'width'|'length'
   const far=g.l/2+before+edge,x0=g.p[0]+g.d[0]*g.l/2,z0=-g.p[1]-g.d[1]*g.l/2,reach=Math.hypot(far,g.w/2+aside+edge),at=(v:number,n:number)=>Math.min(n-1,Math.max(0,Math.round(v/step)))
   for(let j=at(z0-reach-bed.mid+bed.length/2,h);j<=at(z0+reach-bed.mid+bed.length/2,h);j++)for(let i=at(x0-reach+bed.width/2,w);i<=at(x0+reach+bed.width/2,w);i++){
    const dx=i*step-bed.width/2-x0,dv=z0-(j*step-bed.length/2+bed.mid),keep=Math.max(past(Math.abs(dx*g.d[0]+dv*g.d[1])-far+edge),past(Math.abs(dx*g.d[1]-dv*g.d[0])-g.w/2-aside)),k=4*(j*w+i)
-   const damp=from(page[k+1]);page[k+1]=to(damp+(Math.min(damp,.3)-damp)*(1-keep));page[k+2]=to(from(page[k+2])*(.4+.6*keep));page[k+3]=to(from(page[k+3])*keep)
+   const damp=from(page[k+1]);page[k+1]=to(damp+(Math.min(damp,.3)-damp)*(1-keep));page[k+2]=to(from(page[k+2])*(.4+.6*keep));const torn=from(page[k+3]);if(torn>0)page[k+3]=to(torn*keep)
   }
  }
 }
@@ -496,7 +499,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    // shrinks to a dash. Far away the specks are therefore drawn out along the line of sight, as long as a pixel is deep there. The
    // directions are fixed in the ground, sixteen of them, and one goes over into the next, so that nothing swims when the lens moves.
    vec4 way2_;vec3 turn2_;
-   float standing(vec2 q,float fine_,float long_,float seed_){float l=log2(max(fine_,.010)),i=floor(l),h=l-i,j=max(floor(log2(max(long_,.010))+turn2_.z),i),a=exp2(-i),k=exp2(-j),b=exp2(-max(j,i+1.));
+   float standing(vec2 q,float fine_,float long_,float seed_){float l=log2(max(fine_,.010)),i=floor(l),h=l-i,a=exp2(-i),k=a*exp2(-max(0.,floor(log2(max(long_/max(fine_,.001),1.))+turn2_.z+.5))),b=k*.5;
     vec2 u=vec2(dot(q,vec2(-way2_.y,way2_.x)),dot(q,way2_.xy)),v=vec2(dot(q,vec2(-way2_.w,way2_.z)),dot(q,way2_.zw));
     float m=mix(groundNoise(vec2(u.x*a,u.y*k)+seed_),groundNoise(vec2(u.x*a*.5,u.y*b)+seed_),h),n=mix(groundNoise(vec2(v.x*a,v.y*k)+seed_+19.),groundNoise(vec2(v.x*a*.5,v.y*b)+seed_+19.),h);
     return .5+((m-.5)*turn2_.x+(n-.5)*turn2_.y)/length(turn2_.xy);}`:''}
@@ -608,8 +611,8 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     bows_=mix(.5,smoothstep(.26,.74,(sum_+.5*.45)/(all_+.45)),far_);diffuseColor.rgb*=1.+${n(rake.trails*.20)}*(bows_-.5)*vec3(1.05,1.,.90);}`:''}
    ${rake.grit?`// From across the ring every crumb is a speck, light on one side and dark on the other, never smaller than what a lens can draw.
    {float g_=log2(max(px*1.7,.010)),i_=floor(g_),h_=g_-i_,a_=exp2(-i_),w_=smoothstep(.004,.016,px)*${n(rake.grit)};
-    ${upright?'float s0_=max(ax_*1.7,.026),s1_=s0_*.8*ay_/ax_,n_=standing(q,s0_,s1_,41.),m_=standing(q,s0_*2.3,s1_*2.3,9.)':'float n_=mix(groundNoise(q*a_+41.),groundNoise(q*a_*.5+41.),h_),m_=mix(groundNoise(q*a_*.43+9.),groundNoise(q*a_*.215+9.),h_)'},spot_=smoothstep(.66,.84,.60*n_+.40*m_)*${rake.trails?`mix(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn),.07+1.15*smoothstep(.22,.74,.26*a3_+.10*a1_+.62*worn)*(1.75-1.5*bows_),${n(rake.trails)})`:'(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn))'};
-    diffuseColor.rgb*=1.+w_*${upright?'1.05':'.40'}*(n_-.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(${rake.lump.map(v=>n(v*.72)).join()}),spot_*w_*.9);}`:''}
+    ${upright?'float s0_=max(ax_*1.4,.026),s1_=s0_*.8*ay_/ax_,still_=1.-.68*smoothstep(.040,.115,ax_),n_=standing(q,s0_,s1_,41.),m_=standing(q,s0_*2.3,s1_*2.3,9.)':'float n_=mix(groundNoise(q*a_+41.),groundNoise(q*a_*.5+41.),h_),m_=mix(groundNoise(q*a_*.43+9.),groundNoise(q*a_*.215+9.),h_)'},spot_=smoothstep(.66,.84,.60*n_+.40*m_)*${rake.trails?`mix(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn),.07+1.15*smoothstep(.22,.74,.26*a3_+.10*a1_+.62*worn)*(1.75-1.5*bows_),${n(rake.trails)})`:'(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn))'};
+    diffuseColor.rgb*=1.+w_*${upright?'(1.07-.45*smoothstep(.012,.030,ax_))*still_':'.40'}*(n_-.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(${rake.lump.map(v=>n(v*.72)).join()}),spot_*w_*${upright?'.9*still_':'.9'});}`:''}
    ${rake.chips&&near?`// Felt, cut small, holds this sand together. The flakes come to the top and lie there like leaves: pale, each at its own slant,
    // with its shadow on one side. From twenty metres they are one colour with the sand.
    {float seen_=1.-smoothstep(.006,.020,px),over_=0.,foot_=0.;vec2 tip_=vec2(0.);

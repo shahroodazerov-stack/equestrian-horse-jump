@@ -108,7 +108,7 @@ const shapes={
 const onFeet={cell:[64/2048,88/2048],columns:32,metres:[64/40.5,88/40.5],of:{standing:(who:string)=>`(${who}<15.5?${who}+32.:-1.)`,rail:(who:string)=>who}}
 // Waving arms and two people in one cell were pictured from further away.
 const scaleOf=(p:Guest)=>p.size*(p.sheet==='standing'&&p.who!>=16&&p.who!<21||p.sheet==='rail'&&p.who!>=pairFrom?131/112:1)
-const calm=()=>({fidgets:{value:fidgets()},ride:{value:new T.Vector4(0,0,0,99)},waves:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},stir:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},ola:{value:-1},ebbing:{value:1},turns:{value:0},browns:{value:0},bared:{value:0},goes:{value:new T.Vector3(0,0,-1)},given:{value:new T.Vector4()},cares:{value:new T.Vector4(.2,.78,gather,0)},board:{value:new T.Vector4()},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},opened:{value:0},lidded:{value:0},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
+const calm=()=>({fidgets:{value:fidgets()},ride:{value:new T.Vector4(0,0,0,99)},waves:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},stir:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},ola:{value:-1},ebbing:{value:1},turns:{value:0},bared:{value:0},raised:{value:0},cooled:{value:0},browns:{value:0},goes:{value:new T.Vector3(0,0,-1)},given:{value:new T.Vector4()},cares:{value:new T.Vector4(.2,.78,gather,0)},board:{value:new T.Vector4()},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},opened:{value:0},lidded:{value:0},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
 export type Live=ReturnType<typeof calm>
 const common=(kind:Kind)=>`
  attribute vec4 place;  // where, and which way they face
@@ -119,7 +119,7 @@ const common=(kind:Kind)=>`
 // What each person does now. One picture for each: watch, clap, clap, take it
 // badly, stand and cheer. Nobody starts on the same beat.
 const acting=`
- uniform vec4 ride,mood,gasp,groan,relief,stir,clap,fall,given,board,waves;uniform vec4 cares;uniform float wide,ola,ebbing,turns,browns,bared;float hands_=0.;uniform vec3 goes; // where all look, time, and since when somebody comes in; hush, breath, roar, polite; where, how long ago, how much; who claps and gets up for a welcome or a prize, since the winner has a name, and the claps since all clap as one; the board; what is at stake, how many clap for a rail, how long it takes until all are up, and how long before the name it begins; which way he rides on the lap of honour, and since when they sit again
+ uniform vec4 ride,mood,gasp,groan,relief,stir,clap,fall,given,board,waves;uniform vec4 cares;uniform float wide,ola,ebbing,turns,browns,bared,raised,cooled;float hands_=0.;uniform vec3 goes; // where all look, time, and since when somebody comes in; hush, breath, roar, polite; where, how long ago, how much; who claps and gets up for a welcome or a prize, since the winner has a name, and the claps since all clap as one; the board; what is at stake, how many clap for a rail, how long it takes until all are up, and how long before the name it begins; which way he rides on the lap of honour, and since when they sit again
  float since(vec4 e,float slow){return e.z-.10-distance(e.xy,place.xz)*.005-slow*fract(trait.y*3.3);}
  float close_(vec4 e,float reach){vec2 d=(e.xy-place.xz)/reach;return e.w*exp(-dot(d,d));}
  // They notice one after the other who comes in, and answer him on the lap of honour: see notices, hails, raises and seatedAgain in crowd-acting.ts.
@@ -214,11 +214,14 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     float aim=clamp(seen,-1.3,1.3),turned=aim*mix(.24,${seated?'.66':'.80'},whole)*reach+own_.z,view=atan(dot(eye,right),dot(eye,facing));
     float rest_=-n0.z*flip,gaze=turned+clamp(mix(rest_,aim-turned,min(1.,reach))+own_.w,-1.02,1.02);
     float a=(mod(view-turned+3.14159265,6.2831853)-3.14159265)*flip,h=(mod(view-gaze+3.14159265,6.2831853)-3.14159265)*flip-n0.z;
-    across=normalize(cross(vec3(0.,1.,0.),eye));ahead=eye;
+    across=normalize(cross(vec3(0.,1.,0.),eye));
+    // The pictures were taken from straight in front. Whoever looks down from the top of a stand sees caps, crowns of hats and shoulders, and
+    // the high sun lies on them: the slopes in the picture lean back by the angle at which it is seen.
+    ahead=normalize(eye+vec3(0.,clamp((cameraPosition.y-place.y-1.)/max(1.,distance(cameraPosition.xz,place.xz)),0.,.85),0.));
     ${seated?`float turn=clamp(a/.50615+2.,0.,4.),i0=min(3.,floor(turn)),i1=i0+1.,w=turn-i0,turnH=clamp(h/.50615+2.,0.,4.),j0=min(3.,floor(turnH)),j1=j0+1.,wH=turnH-j0;`
      :`float turn=mod(a/.785398+8.,8.),i0=floor(turn),i1=mod(i0+1.,8.),w=turn-i0,turnH=mod(h/.785398+8.,8.),j0=floor(turnH),j1=mod(j0+1.,8.),wH=turnH-j0;`}
     w=smoothstep(.22,.78,w);wH=smoothstep(.22,.78,wH);
-    swap=vec4(w,flip,lit.x,wH);body_=vec4(cellOf(first+i0),cellOf(first+i1));head_=vec4(cellOf(first+j0),cellOf(first+j1));
+    swap=vec4(w,flip,lit.x*(1.+raised*smoothstep(.02,.20,ahead.y)),wH);body_=vec4(cellOf(first+i0),cellOf(first+i1));head_=vec4(cellOf(first+j0),cellOf(first+j1));
     claps_=0.;${kind==='seated'?'':`
     // The arms go up for a few seconds, then the hands find each other. Whoever leans on the rail keeps
     // the elbows there for a welcome. There are no pictures of this from behind.
@@ -250,7 +253,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     vec2 on=vec2(flip<0.?1.-uv.x:uv.x,1.-uv.y);on_=on;`)
    .replace('#include <project_vertex>','#include <project_vertex>\nif(gone>=1.)gl_Position=vec4(2.,2.,2.,1.);')
   shader.fragmentShader=`#define CELL vec2(${shape.cell})
-uniform sampler2D people,relief_,clapping,clapping_;uniform float grain;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying float gone,crew_,claps_,mane_;vec3 form;
+uniform sampler2D people,relief_,clapping,clapping_;uniform float grain,cooled;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying float gone,crew_,claps_,mane_;vec3 form;
 ${crowdLight}${paleHeads}${crewShirt}${trousersGL}
 `+shader.fragmentShader
    .replace('#include <map_fragment>',`
@@ -276,8 +279,8 @@ ${crowdLight}${paleHeads}${crewShirt}${trousersGL}
     // on dark wool, so skin grows a little stronger with the distance. Cloth does not: that made confetti of a stand.
     diffuseColor.rgb=max(vec3(.004),mix(vec3(dot(body,vec3(.2126,.7152,.0722))),body,1.+mix(.16,-.04,r_.z)*smoothstep(16.,60.,around.w)));`)
    .replace('#include <normal_fragment_maps>',`
-    normal=normalize((viewMatrix*vec4(normalize(across*form.x+vec3(0.,form.y,0.)+ahead*form.z),0.)).xyz);`)
-   .replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+crowdLit)
+    normal=normalize((viewMatrix*vec4(normalize(across*form.x+cross(ahead,across)*form.y+ahead*form.z),0.)).xyz);`)
+   .replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+crowdLit+'\n    reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.88,.98,1.30),cooled*r_.z);')
   if(!shower)return
   // Hair and shoulders are dark with water and shine a little. Under an umbrella there is less sky.
   shader.uniforms.shower=shower
@@ -285,7 +288,7 @@ ${crowdLight}${paleHeads}${crewShirt}${trousersGL}
   shader.fragmentShader='varying vec2 wet_;\n'+shader.fragmentShader
    .replace('#include <normal_fragment_maps>',`{float w_=wet_.x*(.38+.62*clamp(form.y*1.5+.25,0.,1.))*smoothstep(.10,.95,around.z);diffuseColor.rgb*=1.-.50*w_;diffuseColor.rgb*=1.-.34*wet_.y;${low?'':'roughnessFactor=mix(roughnessFactor,.46,.75*w_);'}}\n#include <normal_fragment_maps>`)
  }
- m.customProgramCacheKey=()=>'crowd-'+kind+low+(shower?'-rain':'')
+ m.customProgramCacheKey=()=>'crowd2-'+kind+low+(shower?'-rain':'')
  const mesh=new T.Mesh(g,m);mesh.name=seated?'Seated public':kind==='rail'?'Public at the rail':'Standing public';mesh.userData.patrons=n;mesh.frustumCulled=true
  // The arena's fixed shadow falls on them, and theirs on whoever is behind.
  mesh.receiveShadow=true
@@ -420,14 +423,14 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // In a hall the lamps hang over the ring, and the broadcast sets its lens for the rider: the public behind him is darker than he is.
  const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88,open=course?.circuit&&!indoors(course)&&course.mode!==2,here=open?spotFor(course):undefined,home=open?spotOf(course.circuit!.site):undefined
  // Whoever looks towards the sun has it on the shirt, whoever sits with it behind has only the sky: a place may give a measure for each.
- const lights=here?.crowd??home?.crowd??1,[shady,sunny]=typeof lights==='object'?lights:[lights,lights],way=((here?.sun??home?.sun)?.[0]??0)*Math.PI/180
+ const lights=here?.crowd??home?.crowd??1,[shady,sunny,raised=0,blue=0]=typeof lights==='object'?lights:[lights,lights],way=((here?.sun??home?.sun)?.[0]??0)*Math.PI/180
  for(const p of [...list,...stood?.standing.map(s=>s.guest)??[]]){const to=Math.sin(p.yaw)*Math.sin(way)-Math.cos(p.yaw)*Math.cos(way);p.shade*=dimmed*(shady+(sunny-shady)*T.MathUtils.smoothstep(to,-.35,.88))}
  // Under open masts whoever stands in their light is no brighter than the sand (web/light/floods.ts).
  const folk=course?.night&&course.circuit?floods[stops[course.circuit.site].place??'']?.folk:undefined;if(folk)for(const p of new Set([...list,...jobs,...stood?.standing.map(s=>s.guest)??[]]))p.shade*=1-(1-folk)*p.sky
  for(const s of stood?.standing??[])s.shade=s.guest.shade*shadeOf(s.phase);
  for(const p of [...list,...jobs]){p.shade*=shadeOf(p.phase);p.near=!low&&hasFigure(p)}
  const seen:{stage?:{value:T.DataTexture}}={},wet=shower&&rain(sc,[...list,...jobs],shower,course,low,live,actsWet('hold.w'),neckTable,seen)
- live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1;live.ringed.value=course?.mode===2?0:1;live.browns.value=course?.mode===2?.30:.30+.38*(placeOf(course).smart??0);live.bared.value=hotLegs(course);live.turns.value=course?.mode===2&&!shower?1:0;live.lidded.value=sun&&!shower&&!course?.night?1-(placeOf(course).lid??1):0;live.opened.value=(1-live.lidded.value)*(indoors(course)?.45:shower?.62:sun&&!course?.night?stops[course?.circuit?.site??0].scene==='cable'&&course?.mode!==2?.16:placeOf(course).front??.55:1)*(low?.65:1)
+ live.bared.value=hotLegs(course);live.raised.value=raised;live.cooled.value=blue;live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1;live.ringed.value=course?.mode===2?0:1;live.browns.value=course?.mode===2?.30:.30+.38*(placeOf(course).smart??0);live.turns.value=course?.mode===2&&!shower?1:0;live.lidded.value=sun&&!shower&&!course?.night?1-(placeOf(course).lid??1):0;live.opened.value=(1-live.lidded.value)*(indoors(course)?.45:shower?.62:sun&&!course?.night?stops[course?.circuit?.site??0].scene==='cable'&&course?.mode!==2?.16:placeOf(course).front??.55:1)*(low?.65:1)
  for(const kind of ['seated','standing','rail'] as const){
   const some=list.filter(p=>p.sheet===kind);if(!some.length)continue
   const mesh=cards(kind,some,live,low,true,wet?.shower);mesh.userData.above=above;sc.add(mesh)

@@ -60,6 +60,9 @@ export function ringOnly(sc:T.Scene,masts=false){
  const box=new T.Box3()
  sc.traverse(o=>{
   if(!(o instanceof T.Mesh)||!o.castShadow)return
+  // The public and the crew are one mesh for each kind, with a box as large as the world, and each time they choose who stands in the map at
+  // all. Taken for a roof by that box, photographers in the ring and everybody at the rail stood in the sun without a shadow, and no arm laid one on a shirt.
+  if(o.userData.ownShade)return
   // One mesh for all of them, and they stand outside the rail.
   if(/^(Prams|What they work with|Gate leaf)$/.test(o.name)||masts&&crown.test(o.name)){o.castShadow=false;return}
   // Trees and horses round the ring are cards that carry their places with them, and their box

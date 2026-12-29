@@ -80,7 +80,7 @@ export function tools(crew:readonly Guest[],of:(g:Guest,to:Tool)=>boolean){
  const mesh=new T.BatchedMesh(count,used.reduce((n,k)=>n+all[k].attributes.position.count,0),used.reduce((n,k)=>n+all[k].index!.count,0),new T.MeshStandardMaterial({vertexColors:true,roughness:.52}))
  const id=Object.fromEntries(used.map(k=>[k,mesh.addGeometry(all[k])])) as Record<Kind,number>;for(const k of kinds)all[k].dispose()
  const rows=hold.map(h=>({...h,row:mesh.addInstance(id[h.kind]),stand:h.kind==='camera'?mesh.addInstance(id.legs):-1}))
- mesh.name='What they hold';mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false
+ mesh.name='What they hold';mesh.castShadow=mesh.receiveShadow=mesh.userData.ownShade=true;mesh.frustumCulled=false
  const to:Tool={at:[0,0,0],along:[1,0,0],up:[0,1,0]},m=new T.Matrix4(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3()
  return {mesh,move(){
   for(const {g,kind,row,stand} of rows){
