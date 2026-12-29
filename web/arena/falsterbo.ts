@@ -30,7 +30,7 @@ import {ease,mound,turfed} from './sward'
 import {paint} from './surfaces'
 import {passers} from './real/ways'
 
-const {sin,cos,PI,max,min,round,floor,abs,hypot}=Math
+const {sin,cos,PI,max,min,round,floor,abs,hypot,sqrt}=Math
 const navy='#1f2c55',violet=0x2a2c55
 const green=()=>paint('timber',0x39543a),worn=()=>paint('timber',0x938e84),board=()=>paint('timber',0xdfddd6),post=()=>paint('steel',0x43604a),lapped=()=>paint('timber',0xc6cacd),alu=()=>paint('zinc',0xaeb4b6),white=()=>paint('sheet',0xf2f1ec)
 const grey=(t:number):P3=>[t,t,t]
@@ -53,12 +53,15 @@ function benches(k:Work,f:Face,p:Bench){
 }
 // ---------------------------------------------------------------- the ground
 function ground(k:Work,s:Stage){
- const {b}=k,tar=paint('render',0x69655f),sand=paint('render',0xc4ae8c)
+ const {b,low}=k,tar=paint('render',0x69655f),sand=paint('render',0xc4ae8c),earth=paint('render',0x5f4e3c)
  // The road behind the clock house bends to the tents, and one goes past the bleachers in the south.
  slabs(b,tar,[[-46,78],[34,77],[48,71],[56,63],[60,64],[50,77],[36,82.5],[-46,84]],.022,{w:6,d:4,yaw:.03,tone:(i,j)=>grey(.90+.18*lot([i,j,2]))})
  slabs(b,tar,[[-44,-84],[-10,-93],[24,-97],[42,-104],[56,-100],[54,-88],[62,-60],[64,30],[58,63],[54,62],[59.5,28],[59.5,-55],[50,-86],[46,-94],[26,-91.5],[-8,-87.5],[-44,-79]],.024,{w:7,d:5,tone:(i,j)=>grey(.88+.2*lot([i,j,3]))})
  // Where the public walks nothing grows any more. Bark was strewn on the wet corners.
- slabs(b,sand,[[-46.2,-64],[-41.9,-64],[-41.9,45],[-39.9,59],[-46.2,20]],.016,{w:3.2,d:3.2,yaw:.4,tone:(i,j)=>grey(.72+.30*lot([i,j,4]))});for(const [x,z,w,d] of [[-36.4,61.0,4.6,3.4],[-36.6,65.9,2.6,4.8],[-35.5,74.2,2.3,6.4],[-36.3,83.6,2.7,5.2],[-35.8,91.0,3.4,4.0]] as const)slabs(b,paint('render',0x5f4e3c),Array.from({length:30},(_,i)=>{const a=i*PI/15,t=.86+.13*sin(2*a+x)+.07*sin(5*a+z)+.05*lot([i,x,5]);return [x+w/2*t*cos(a),z+d/2*t*sin(a)] as [number,number]}),.018,{w:.55,d:.62,yaw:.7,tone:(i,j)=>grey(.74+.30*lot([i>>1,j>>1,5])+.10*lot([i,j,6]))})
+ slabs(b,sand,[[-46.2,-64],[-41.9,-64],[-41.9,45],[-39.9,59],[-46.2,20]],.016,{w:3.2,d:3.2,yaw:.4,tone:(i,j)=>grey(.72+.30*lot([i,j,4]))});for(const [x,z,w,d] of [[-36.4,61.0,4.6,3.4],[-36.6,65.9,2.6,4.8],[-35.5,74.2,2.3,6.4],[-36.3,83.6,2.7,5.2],[-35.8,91.0,3.4,4.0]] as const){
+  // Trodden through in clods: whole in the middle, single ones between the grass toward the edge.
+  for(let i=0,n=low?40:170;i<n;i++){const q=sqrt(lot([i,round(x*10),301])),e=q*q*q,a=2*PI*lot([i,round(z*10),302]),r=(.40-.27*e)*(.7+.6*lot([i,round(z*10),303])),X=x+w*.58*q*cos(a),Z=z+d*.58*q*sin(a),y=.013+.006*lot([i,round(z*10),304]),tone=.62+.34*lot([i,round(z*10),305])+.12*(1-e),P=(k:number):P3=>{const t=k*PI/3+a,l=r*(.68+.5*lot([i,k%6,round(z*10)]));return [X+l*cos(t),y,Z+l*1.25*sin(t)]}
+   washed(b,[tone*(1-.16*e),tone*(1+.02*e),tone*(1-.22*e)],()=>{b.leaf(earth,P(0),P(1),P(2),P(3),[0,1,0]);b.leaf(earth,P(3),P(4),P(5),P(0),[0,1,0])})}}
  slabs(b,sand,[[46.2,-24],[47.2,-24],[47.2,18],[42.8,38],[40,58],[33,66],[31,61],[37.8,52.4],[42,37],[45,18]],.017,{w:2.8,d:2.8,yaw:.2,tone:(i,j)=>grey(.72+.28*lot([i,j,6]))});slabs(b,sand,[[57,66],[62,64],[84,64],[84,76],[52,76]],.02,{w:4,d:3,yaw:.1,tone:(i,j)=>[.92+.2*lot([i,j,7]),.80,.68]})
  // Two rings of sand behind it, one for those who are next.
  for(const [x0,x1,z0,z1,n] of [[4,88,88,136,8],[-82,-47,87,156,9]] as const){slabs(b,paint('render',0xccb491),[[x0,z0],[x1,z0],[x1,z1],[x0,z1]],.02,{w:7,d:6,yaw:.5,tone:(i,j)=>grey(.93+.10*lot([i,j,n]))});timberRail(k,[[x0,z1],[x0,z0],[x1,z0],[x1,z1]],3.2)}
