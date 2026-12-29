@@ -65,5 +65,5 @@ export function under(s:Stage,deck:number){
    for(const u of [-.45,.45]){b.pipe(steel(),[at(0,u,-.3),at(.28,u,-.98)],.025,low?4:6);b.pipe(steel(),[at(0,u,-.3),at(-.28,u,-.98)],.025,low?4:6)}b.pipe(paint('fibre',0x1c1d20),[at(-.25,0,-.95),[x+e*.7,.05,z+1.6],[x+e*.4,.05,z1-.3]],.012,4)}}
  const ground=floor_.into(hold);for(const o of ground.children)o.castShadow=false
  const g=group(hold);b.into(g);settle(g,{cell:90});hold.name='Under the deck of the guests'
- const k=s.night?.30:.58;lit(hold,[...Array.from({length:11},(_,i)=>({at:[x0+1.4+6.9*i-(i===1?1:0),2.3,79.3] as P3,k:i===1?k*1.15:k})),{at:[-26,3.2,70.5] as P3,k:s.night?.15:.35}],[1,.96,.87])
+ const k=s.night?.46:.58;lit(hold,[...Array.from({length:11},(_,i)=>({at:[x0+1.4+6.9*i-(i===1?1:0),2.3,79.3] as P3,k:i===1?k*1.15:k})),{at:[-26,3.2,70.5] as P3,k:s.night?.22:.35}],[1,.96,.87])
 }
