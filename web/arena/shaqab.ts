@@ -13,6 +13,7 @@ import {ledSheet} from './real/led'
 import {lit,type Burning} from './real/rig'
 import {strolls} from './real/passing'
 import {hallScreen} from './real/screen'
+import {laid} from './real/edge'
 import type {Built,Stage} from './real/stage'
 import {burning,ceiling,edge,Glow,half,left,mid,right,roof,see,step} from './shaqab-roof'
 import {glazing,guests,handrail,lounges,seats,walk} from './shaqab-house'
@@ -50,6 +51,7 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
  line([[40-.06,58],[40-.06,-58]],{y:.12,h:.92,row:0,from:3,pace:-.35,gain:1.35});line([[-40+.06,-59.6],[-40+.06,59.6]],{y:.12,h:.92,row:0,from:14,pace:-.35,gain:1.35})
  line([[40,-60+.06],[-40,-60+.06]],{y:.10,h:1.0,row:1,metres:32,from:2.6,gain:.52});line([[-40,60-.06],[gate.x-gate.w/2,60-.06]],{y:.10,h:1.0,row:1,metres:32,from:9,gain:.52});line([[gate.x+gate.w/2,60-.06],[40,60-.06]],{y:.10,h:1.0,row:1,metres:32,from:20.4,gain:.52})
  line([[gate.x+gate.w/2+.4,62.9],[19.6,62.9],[37.6,61.6]],{y:.05,h:2.3,row:2,metres:20,from:.4,gain:.60});line([[-39.4,62.7],[gate.x-gate.w/2-.5,62.7]],{y:.05,h:2.3,row:2,metres:20,from:9.4,gain:.60})
+ for(const e of [-1,1]){const L=laneOf(e);line(e>0?[...L].reverse():L,{y:.06,h:2.28,row:2,metres:20,from:e>0?2.2:11.6,gain:.42})}
  // Flags of the nations under both bridges, before the first girder, each a little turned. The draught over the ring moves them.
  for(const e of [-1,1])for(let i=0;i<14;i++){const x=-27+i*4.35+.25*sin(i*4.7+e),z=mid+e*(half+2.35),t=.05*sin(i*2.3+e),y=ceiling(x,z)-.35,k=(i*(e>0?1:1)+(e>0?0:14))%nations.length;led.strip([[x+.87*-e*cos(t),z+.87*sin(t)],[x-.87*-e*cos(t),z-.87*sin(t)]],{y:y-3.7,h:3.7,row:3,metres:nations.length*1.74,from:k*1.74,gain:.62,hang:.34+.10*sin(i*7.1)})}
  s.sc.add(led.build(),pictures(signs),glow.mesh());if(!low)s.sc.add(glazing(panes))
@@ -64,7 +66,7 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
   board:hallScreen({aspect:screen.w/screen.h,side:.2,bright:1.7,dark:'#351644',colour:'#9d8adb',title:'Grand Prix of Doha',crest}),
   show:{
    // The shell reaches ninety metres to the left and thirty up, and the lamps under it are to be told apart there too.
-   lamps:floods(),room:[[-92,0,-66],[52,27,62]],ground:3.0,ring:[36,56],
+   lamps:[...floods(),...laneLamps],room:[[-92,0,-66],[52,27,62]],ground:3.0,ring:[36,56],
    // The horse has its shade on the side of the pillars, wide and faint, 0546: the long row over the lounges is the strongest.
    key:{from:[15,40,-7],power:10,colour:0xe6eeff,shadow:1,soft:.17,ring:[40.3,60.2,60.2]},
    fill:{sky:0x45407a,ground:0x625f80,power:.15},mirror:.11,exposure:1.85,most:.98,fog:{colour:0x322e58,density:.0044},black:.006
@@ -95,6 +97,8 @@ function floods():LampOf[]{
  for(let k=-3;k<=2;k++)for(const [x,to,ps] of [[-64.5,-70,6.7],[-73,-83,5.9]] as const){const z=mid+(k+.5)*step+(x<-70?5.2:-5.2);l.push({at:[x,6,z],aim:[to,20,z+(x<-70?1.6:-1.6)],power:ps*.3,beam:46,field:112,spill:.01,tint:[.15,.05,1],size:1.2,reach:36})}
  return l
 }
+// Two lamps on the posts of the lane, so that one sees who comes.
+const laneLamps:readonly LampOf[]=[[2.2,70],[-2.6,82]].map(([o,z])=>({at:[gate.x+o*1.1,5.2,z],aim:[gate.x-o*.1,0,z-.6],power:.62,beam:46,field:150,spill:.01,kelvin:5600,size:.5,reach:15}))
 // The lamps on the tall masts behind the ends: over the other rings they burn towards us, over the lanes they look down.
 function masts(low:boolean):Burning[]{
  return poles.flatMap(({x,z,h,n})=>[...Array(low?1:n)].map((_,k):Burning=>({at:[x+(k-(n-1)/2)*.75,h-.05,z],aim:n>2?[x*.2,0,0]:[x*.8,0,z*.72],size:n>2?.30:.26,colour:n>2?[.93,.97,1]:[1,.88,.68],halo:3.4,power:n>2?1.5:1.0,glare:n>2?2.4:1})))
@@ -191,12 +195,23 @@ function leftSide(s:Stage,b:Body,put:Put,panes:P3[][],glow:Glow):P3[]{
  return hang
 }
 // ---------------------------------------------------------------- the side with the gate
+// Where the cloth along the lane stands, from the gate outwards: it opens a little, and no two posts are in line.
+const laneOf=(e:number):[number,number][]=>[...Array(7)].map((_,i)=>[gate.x+e*(gate.w/2+.15+i*.17+.05*sin(i*2.7+e)),gate.z+1.5+i*4.05])
 function gateSide(s:Stage,b:Body,put:Put){
  const {r,guest}=guests(s,3301),violet=paint('steel',0x5a2c70),dark=paint('render',0x101014),steel=paint('steel',0x2c2e33),white=paint('canvas',0xe9e6df),{x,z,w,h}=gate
  // A portal of violet boards, open to a lane between hoardings.
  for(const e of [-1,1]){b.slab(violet,x+e*(w/2-.4),h/2-.4,z+.45,.8,h-.8,.9,'b');put(e<0?[[x-w/2+.8,z-.02],[x-w/2,z-.02]]:[[x+w/2,z-.02],[x+w/2-.8,z-.02]],.1,h-1,'foot',.6)}
  b.slab(violet,x,h-.42,z+.45,w,.86,.9);put([[x+w/2,z-.02],[x-w/2,z-.02]],h-.86,.88,'head',.7)
- for(const e of [-1,1]){b.leaf(dark,[x+e*w/2,0,z+.9],[x+e*(w/2+1.2),0,z+26],[x+e*(w/2+1.2),2.3,z+26],[x+e*w/2,2.3,z+.9]);guest(x+e*(w/2+.75),.01,z-.9,PI,1,false)}
+ // The lane: printed cloth on both sides in lengths of four metres between posts of steel, each held by a stay with a weight on it. The cloth
+ // itself hangs with the boards, see laneOf().
+ for(const e of [-1,1]){guest(x+e*(w/2+.75),.01,z-.9,PI,1,false);const L=laneOf(e);for(let i=1;i<L.length;i++){const [a,c]=[L[i-1],L[i]],o=.035*e;b.leaf(dark,[a[0]+o,.02,a[1]],[c[0]+o,.02,c[1]],[c[0]+o,2.34,c[1]],[a[0]+o,2.34,a[1]]);b.bar(steel,[a[0],2.36,a[1]],[c[0],2.36,c[1]],.07,.05,false);b.bar(steel,[a[0],.04,a[1]],[c[0],.04,c[1]],.06,.05,false)}
+  for(const [i,p] of L.entries()){b.slab(steel,p[0],1.22,p[1],.07,2.44,.07,'b');if(s.low)continue;b.bar(steel,[p[0]+.05*e,1.9,p[1]],[p[0]+1.15*e,.12,p[1]],.04,.04,false);b.slab(paint('concrete',0x8d8a82),p[0]+1.15*e,.14,p[1],.55,.28,.42,'b');if(i%3===1)b.slab(steel,p[0]-.10*e,2.52,p[1],.16,.12,.34)}}
+ // Sand is carried out on every hoof: over the paving lies a track of it.
+ laid(s,{kind:'gravel',tone:0xc4b295,strewn:0x9a896c,cover:.55},[[[x-w/2+.2,z-.5],[x+w/2-.2,z-.5],[x+w/2+.9,z+26.6],[x+2.3,z+28.4],[x+.9,z+27.7],[x-.4,z+29.6],[x-1.9,z+28.1],[x-w/2-.9,z+27.2]]],.012)
+ // Its back is a frame of black truss with the works of the lit head on it: cabinets, cables in loops, two fans.
+ for(const e of [-1,1]){b.slab(steel,x+e*(w/2-.4),h/2,z+1.12,.34,h,.34,'b');b.slab(paint('concrete',0x8d8a82),x+e*(w/2+.1),.2,z+1.5,.9,.4,.7,'b')}b.slab(steel,x,h-.16,z+1.12,w,.30,.34)
+ if(!s.low){for(let i=0;i<6;i++){const X=x-w/2+.95+i*.75;b.slab(dark,X,h-.46,z+.965,.70,.78,.10);b.slab(steel,X+.2,h-.62,z+1.03,.16,.10,.05);b.pipe(steel,[[X-.2,h-.72,z+1.03],[X,h-.84,z+1.06],[X+.3,h-.86,z+1.06],[X+.52,h-.72,z+1.03]],.014,4)}
+  for(const e of [-1,1])for(let i=0;i<7;i++){const y=.35+i*.62;b.bar(steel,[x+e*(w/2-.24),y,z+1.30],[x+e*(w/2-.56),y+.31,z+1.30],.03,.03,false);b.bar(steel,[x+e*(w/2-.56),y+.31,z+1.30],[x+e*(w/2-.24),y+.62,z+1.30],.03,.03,false)}}
  // Behind the hoarding: lamps on stands, the truss that carries the screen, tents with pointed roofs, a line of trees.
  for(const e of [-1,1])for(const d of [0,.8])b.bar(steel,[screen.x+e*(screen.w/2-.6),0,screen.z+.6+d],[screen.x+e*(screen.w/2-.6),screen.y+screen.h/2+.3,screen.z+.6+d],.10,.10,false)
  {const c=cos(screen.yaw-PI),q=sin(screen.yaw-PI),p=(i:number,j:number,o:number):P3=>[screen.x+c*i*(screen.w/2+.14)+q*o,screen.y+j*(screen.h/2+.14),screen.z-q*i*(screen.w/2+.14)+c*o];see(b,dark,p(-1,-1,.05),p(1,-1,.05),p(1,1,.05),p(-1,1,.05),[0,5,0]);b.leaf(dark,p(-1,1,.05),p(1,1,.05),p(1,1,.7),p(-1,1,.7));for(const i of [-1,1])b.leaf(dark,p(i,-1,.05),p(i,1,.05),p(i,1,.7),p(i,-1,.7))}

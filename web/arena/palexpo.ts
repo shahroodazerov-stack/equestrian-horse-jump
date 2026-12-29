@@ -16,7 +16,9 @@ import {strolls} from './real/passing'
 import {tables} from './palexpo-tables'
 import {hang} from './real/drapes'
 import {Face} from './joinery'
+import {atWarmUp,way,wayIn,wayLamps} from './palexpo-way'
 import {ledSheet} from './real/led'
+import {shining,type Shine} from './real/lit-room'
 import {array,head as lampCase,lit,truss,type Burning} from './real/rig'
 import {hallScreen} from './real/screen'
 import {cable,gear,press,remote,speaker,tv,type Put} from './real/ringside'
@@ -88,7 +90,7 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
  yield
  const ripple=pond(s,b,{rows,high:high-.75})
  yield
- const works=yard(s,8),G:Put[]=[],feet=atWork(works.k,G);works.end();gear(s,G)
+ const works=yard(s,8),G:Put[]=[],feet=atWork(works.k,G);gate.behind.stood(atWarmUp(works.k,G,low));works.end();gear(s,G)
  yield
  // ---- Everything printed
  const led=ledSheet([board,fittings,head,flags,cloths,plain],{metres:24,gain:.62})
@@ -114,7 +116,7 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
  led.strip([[27.9,64.2],[23.2,64.2]],{y:7.9,h:6.7,row:4,metres:16,gain:.5,hang:.07})
  led.strip([[-6.6,-56.6],[-1.6,-56.6]],{y:9.6,h:6.7*5/4.7,row:4,metres:16*5/4.7,gain:.5,hang:.07})
  for(const X of [-13.2,3])led.strip([[X,-56.6],[X+2.7,-56.6]],{y:10.6,h:2.7,row:4,metres:16*2.7/4,from:5*2.7/4,gain:.3,hang:.2})
- s.sc.add(led.build(),lit_.mesh());if(!low)s.sc.add(glow.mesh())
+ s.sc.add(led.build(),lit_.mesh(),...gate.behind.meshes());if(!low)s.sc.add(glow.mesh())
  lit(s.sc,lights_.burning)
  const things=[...(s.floor.stands??[]).map(([a,q,k])=>({x:a,z:q,r:k,h:k>5?.2:1.9})),...feet.map(([x,z,r])=>({x,z,r,h:1.8})),...gateFirs.map(([x,z,h])=>({x,z,r:.24*h,h}))]
  return {
@@ -122,7 +124,7 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
   screens:[{x:S.x,y:S.y,z:z-.04,yaw:PI,w:S.w,h:S.h},...cube],
   board:hallScreen({aspect:S.w/S.h,side:.2,bright:1.9,dark:'#0c3322',colour:'#c9a24a',title:'Grand Prix de Genève',crest}),
   show:{
-   lamps:lights_.lamps,ground:1.8,ring:[25,44],
+   lamps:[...lights_.lamps,...wayLamps],ground:1.8,ring:[25,44],
    key:{from:[9,42,6],power:3.1,colour:0xfffef9,shadow:1,soft:.09,ring:[27.6,35.2,60.2]},
    fill:{sky:0x33363c,ground:0x979a90,power:.62},mirror:.10,exposure:1.70,most:2.0,fog:{colour:0x2b2f36,density:.0040},black:.020
   }
@@ -144,13 +146,6 @@ function atWork(k:Work,G:Put[]):[number,number,number][]{
 const clocks:[number,number,number][]=[[19.0,59.55,PI],[-27.0,51.9,PI*.75],[26.9,-24.2,-PI*.75],[-19.4,59.55,PI]]
 // The frame of the screen, and the picture in it.
 const big={x:-3.7,y0:4.6,y1:16.2,z:69.6,w:17.9},screen_={x:-3.7,y:9.05,w:14.2,h:6.6}
-// Quads that shine by themselves, a colour for every corner: rooms behind an opening that no lamp of the hall reaches.
-function shining(){
- const p:number[]=[],c:number[]=[]
- return {quad:(q:readonly P3[],k:readonly P3[])=>{for(const i of [0,1,2,0,2,3]){p.push(...q[i]);c.push(...k[i%k.length])}},
-  mesh:()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));m.name='Lit rooms';return m}}
-}
-type Shine=ReturnType<typeof shining>
 // Where the horses come in: a grey portal as wide as a street with the name of the show in white letters, a curtain drawn to both sides,
 // and behind it the white room with photographs on its walls through which they come from the warm-up (0036, 0055).
 function gateway(b:Body,lit_:Shine,low:boolean){
@@ -162,27 +157,12 @@ function gateway(b:Body,lit_:Shine,low:boolean){
   for(const x of [x0+1.5,x1-1.5]){b.bar(foot,[x,h+.05,z+.2],[x,h+.42,z-.75],.045,.045);b.slab(foot,x,h+.42,z-.80,.52,.12,.20);lit_.quad([[x-.23,h+.35,z-.88],[x+.23,h+.35,z-.88],[x+.23,h+.35,z-.72],[x-.23,h+.35,z-.72]],[[1.6,1.6,1.55]])}}
  // The curtain: gathered at the posts, a pelmet of it over the opening.
  hang(b,cloth,[x0+w+.012,z+.46],[x0+w+.80,z+.46],.03,h-1,{pitch:.13,deep:.15,seed:3});hang(b,cloth,[x1-w-.96,z+.46],[x1-w-.012,z+.46],.03,h-1,{pitch:.15,deep:.13,seed:8})
- // Behind the portal the way is as wide as the portal is outside, so that a groom has room beside a horse. Its walls are white cloth on
- // frames, brighter where a tube hangs before them, and they grow dim towards the warm-up.
- const back=z+1.08,end=z+17,H=4,n=low?3:8,k=(t:number,v:number):P3=>{const e=(.62-.34*t)*(.72+.28*v)*(1+.10*cos(t*n*2*PI));return [e,e*.985,e*.94]}
- for(let i=0;i<n;i++){const a=back+(end-back)*i/n,c=back+(end-back)*(i+1)/n,u=i/n,v=(i+1)/n
-  for(const x of [x0,x1]){lit_.quad([[x,0,a],[x,0,c],[x,H,c],[x,H,a]],[k(u,0),k(v,0),k(v,1),k(u,1)]);if(!low)b.slab(foot,x+(x<22?.03:-.03),H/2,c,.03,H,.05)}
-  lit_.quad([[x0,H,a],[x1,H,a],[x1,H,c],[x0,H,c]],[k(u,.2).map(q=>q*.55) as unknown as P3,k(v,.2).map(q=>q*.55) as unknown as P3]);lit_.quad([[x0,.012,a],[x1,.012,a],[x1,.012,c],[x0,.012,c]],[[.36-.2*u,.335-.19*u,.30-.17*u],[.36-.2*u,.335-.19*u,.30-.17*u],[.36-.2*v,.335-.19*v,.30-.17*v],[.36-.2*v,.335-.19*v,.30-.17*v]])
-  if(i%2===0){const q=(a+c)/2;lit_.quad([[x0+1.6,H-.06,q-.07],[x1-1.6,H-.06,q-.07],[x1-1.6,H-.06,q+.07],[x0+1.6,H-.06,q+.07]],[[2.1,2.1,2.0]])}}
- lit_.quad([[x0,0,end],[x1,0,end],[x1,H,end],[x0,H,end]],[k(.8,0),k(.8,0),k(.7,1),k(.7,1)])
- // Where the hall's black curtain cuts the way off towards the warm-up, white cloth is drawn to one side of it under a pelmet; a groom
- // waits on the other.
- {const Z=z+10.35,fold=(u:number,v:number,y0:number,y1:number,e:number,seed:number)=>{const n=max(2,round(abs(v-u)/(low?.5:.11))),r=rand(seed);let x=u,o=.05,f=e;for(let i=0;i<n;i++){const X=u+(v-u)*(i+1)/n,O=i%2?.05+.03*r():-.05-.03*r(),F=e*(i%2?1:.66+.12*r());lit_.quad([[x,y0,Z+o],[X,y0,Z+O],[X,y1,Z+O],[x,y1,Z+o]],[[f*.7,f*.69,f*.66],[F*.7,F*.69,F*.66],[F,F*.985,F*.94],[f,f*.985,f*.94]]);x=X;o=O;f=F}}
-  fold(x0,x0+.30,.03,3.2,.40,5);fold(x1-1.25,x1,.03,3.2,.42,6);fold(x0,x1,3.12,H,.44,7);lit_.quad([[x0+.25,3.10,Z-.06],[x1-1.1,3.10,Z-.06],[x1-1.1,3.14,Z-.06],[x0+.25,3.14,Z-.06]],[[.22,.215,.2]])}
- // The photographs on them: a lawn with its stands, the ring of another year, a horse's neck close to.
- const pic=(x:number,a:number,c:number,sky:P3,mid:P3,ground:P3)=>{const X=x+(x<22?.05:-.05),q=(y0:number,y1:number,u:P3,v:P3)=>lit_.quad([[X,y0,a],[X,y0,c],[X,y1,c],[X,y1,a]],[u,u,v,v]);b.slab(foot,x+(x<22?.03:-.03),1.95,(a+c)/2,.04,1.46,c-a+.08);q(1.25,1.80,ground,ground.map(v=>v*1.3) as unknown as P3);q(1.80,2.12,mid,mid.map(v=>v*.7) as unknown as P3);q(2.12,2.65,sky.map(v=>v*1.2) as unknown as P3,sky)}
- pic(x1,z+3.2,z+6.0,[.17,.23,.34],[.075,.07,.065],[.055,.095,.035]);pic(x1,z+7.4,z+9.8,[.05,.05,.07],[.22,.06,.045],[.42,.38,.31]);pic(x0,z+3.8,z+6.8,[.30,.33,.36],[.045,.075,.04],[.40,.34,.24]);pic(x0,z+8.2,z+10.6,[.10,.045,.03],[.20,.085,.04],[.055,.03,.02])
- for(const x of [x0,x1])b.leaf(dark,[x+(x<22?-.04:.04),0,back],[x+(x<22?-.04:.04),0,end],[x+(x<22?-.04:.04),H+.05,end],[x+(x<22?-.04:.04),H+.05,back])
- b.leaf(dark,[x0,H+.05,z+1],[x1,H+.05,z+1],[x1,H+.05,end],[x0,H+.05,end]);b.quad(paint('concrete',0x8b8780),[x0+w,.012,back],[x1-w,.012,back],[x1-w,.012,z-.1],[x0+w,.012,z-.1])
+ // Behind the portal the way is as wide as the portal is outside, so that a groom has room beside a horse.
+ const own=shining(),behind=wayIn(b,own,dark,low);b.quad(paint('concrete',0x8b8780),[x0+w,.012,z+1.08],[x1-w,.012,z+1.08],[x1-w,.012,z-.1],[x0+w,.012,z-.1])
  // From the portal to the long stand the grey wall goes on, and over it hangs black cloth from a pipe, so that nobody sees the yard.
  {const A:P2=[x1,z+.3],B:P2=[29.2,z-1.5];b.leaf(grey(),[A[0],0,A[1]],[B[0],0,B[1]],[B[0],1.62,B[1]],[A[0],1.62,A[1]]);b.bar(foot,[A[0],1.64,A[1]],[B[0],1.64,B[1]],.10,.05,false);for(const t of [.33,.67])b.bar(seam,[A[0]+(B[0]-A[0])*t,0,A[1]+(B[1]-A[1])*t],[A[0]+(B[0]-A[0])*t,1.6,A[1]+(B[1]-A[1])*t],.014,.014,false)
   hang(b,paint('canvas',0x101114),[A[0],A[1]+.35],[B[0]+.1,B[1]+.35],.05,3.3,{pitch:.34,deep:.12,seed:12,low});b.pipe(foot,[[A[0],3.32,A[1]+.35],[B[0]+.1,3.32,B[1]+.35]],.03,5)}
- return {x0,x1,h,z}
+ return {x0,x1,h,z,behind:{stood:behind.stood,meshes:()=>{const m=own.mesh();m.name='The way in';return [m,...behind.meshes()]}}}
 }
 // Beside the gate: the stage where the winners stand, and two shallow floors with tables behind it.
 function stage(s:Stage,b:Body,lit_:Shine){
@@ -247,7 +227,10 @@ function shell(b:Body,low:boolean){
  const wall=(a:P2,c:P2,y0:number,y1:number)=>hang(b,m,a,c,y0,y1,{pitch:.85,deep:.15,low,steps:3})
  // The long stand runs through under the pale wall; its own curtain hangs behind the last row.
  wall([x1-2.6,-30],[x1-2.6,58],0,15);wall([x1-2.6,58],[border-6,60.6],0,15);wall([border-6,60.6],[border-8.4,66],0,17);wall([x1-2.6,-30],[border,-34],0,15);wall([border,-34],[border-3,z0],0,17)
- wall([border-3,z0],[x0,z0],0,16.5);wall([border-8.4,66],[23,z1],0,17.4);wall([23,z1],[-45,z1],0,17.4);wall([-45,z1],[x0,60],0,17);wall([x0,60],[x0,z0],0,16.5)
+ wall([border-3,z0],[x0,z0],0,16.5);
+ // Where the way to the warm-up goes through it, it begins over the white room.
+ {const a:P2=[border-8.4,66],t=(a[0]-way.x1-.1)/(a[0]-23),c:P2=[way.x1+.1,66+(z1-66)*t],over=way.high+.1;wall(a,c,0,17.4);wall(c,[23,z1],over,17.4);wall([23,z1],[way.x0-.1,z1],over,17.4);wall([way.x0-.1,z1],[-45,z1],0,17.4)}
+ wall([-45,z1],[x0,60],0,17);wall([x0,60],[x0,z0],0,16.5)
  // The pale wall over the opening, from the flags up to the roof.
  const pale=paint('canvas',0xa09a96),n=low?4:22;for(let i=0;i<n;i++){const a=-40+i*106/n,c=-40+(i+1)*106/n,q=1-.05*(i%3===1?1:0);b.hue=[q,q,q];b.leaf(pale,[border,under,a+.02],[border,under,c-.02],[border,deck,c-.02],[border,deck,a+.02]);b.hue=undefined}
  b.slab(paint('steel',0x55524e),border-.06,under-.12,13,.5,.3,106)

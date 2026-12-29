@@ -354,13 +354,20 @@ function made(low:boolean){
     }
    }
    if(kind_==${names.indexOf('canvas')}){
+    // Over the ridge of a roof the low sun lets go of the cloth little by little. The map of the shadows lets go in steps, a white crust with teeth.
+    {float roof_=smoothstep(.45,.75,abs(inverseTransformDirection(nonPerturbedNormal,viewMatrix).y))*step(.4,directionalLights[0].color.g);float down_=dot(nonPerturbedNormal,directionalLights[0].direction);reflectedLight.directDiffuse*=mix(1.,smoothstep(.03,.30,down_),roof_);reflectedLight.directSpecular*=mix(1.,smoothstep(.10,.55,down_),roof_);}
     float through_=max(0.,-dot(nonPerturbedNormal,directionalLights[0].direction));
     // Not if something stands before what hangs: the cloths of the tables glowed far back under a roof. Looked up a third of a metre nearer to
     // the sun, so that no cloth lies in its own shadow. A roof is left alone. The low sun grazes it, and the steps of the map were teeth on it.
     #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
     vec3 before_=vDirectionalShadowCoord[ 1 ].xyz;before_.z-=.35/${farDeep}.;
     float hangs_=1.-smoothstep(.25,.5,abs(inverseTransformDirection(nonPerturbedNormal,viewMatrix).y));
-    if(through_*hangs_>0.&&directionalLights[ 1 ].color.g<=0.&&all(greaterThan(before_,vec3(0.)))&&all(lessThan(before_,vec3(1.))))through_*=mix(1.,texture2DCompare(directionalShadowMap[ 1 ],before_.xy,before_.z),hangs_);
+    if(through_*hangs_>0.&&directionalLights[ 1 ].color.g<=0.&&all(greaterThan(before_,vec3(0.)))&&all(lessThan(before_,vec3(1.)))){
+     // Four neighbours of the far map, blended: one alone laid the shade of a tree on a white tent in squares (Rotterdam, from the lane).
+     vec2 size_=vec2(textureSize(directionalShadowMap[ 1 ],0)),grid_=before_.xy*size_-.5,own4_=(floor(grid_)+.5)/size_,step_=1./size_,part_=smoothstep(0.,1.,fract(grid_));
+     float near4_=mix(mix(texture2DCompare(directionalShadowMap[ 1 ],own4_,before_.z),texture2DCompare(directionalShadowMap[ 1 ],own4_+vec2(step_.x,0.),before_.z),part_.x),mix(texture2DCompare(directionalShadowMap[ 1 ],own4_+vec2(0.,step_.y),before_.z),texture2DCompare(directionalShadowMap[ 1 ],own4_+step_,before_.z),part_.x),part_.y);
+     through_*=mix(1.,near4_,hangs_);
+    }
     #endif
     reflectedLight.directDiffuse+=directionalLights[0].color*through_*diffuseColor.rgb*vec3(.27,.268,.255);
    }

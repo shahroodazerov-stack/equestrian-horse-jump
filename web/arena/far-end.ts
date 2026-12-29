@@ -17,6 +17,11 @@ const grey=(t:number):P3=>[t,t,t]
 
 // ---------------------------------------------------------------- horses
 // The show village has its own herd, but it is drawn before a place is built.
+// Riders at work: [x, z, half the length and half the width of their track, how it lies, metres a second, where they are on it]. Two who share
+// a track have the same speed, and no two tracks cross, so nobody ever rides through anybody. `onTrack` keeps the people on foot off them.
+export type Round=readonly [x:number,z:number,a:number,b:number,yaw:number,speed:number,phase:number]
+export const riders=(list:readonly Round[],low=false):Pony[]=>list.slice(0,low?1:9).map(([x,z,a,b,yaw,speed,phase],i)=>({x,y:.03,z,yaw:0,coat:lot([i,61,3]),gait:abs(speed)>4?'canter':abs(speed)>2?'trot':'walk',track:{x,z,a,b,yaw,speed,phase}}))
+export const onTrack=(list:readonly Round[],x:number,z:number,free=1.5)=>list.some(([X,Z,a,b,yaw])=>{const c=cos(yaw),s=sin(yaw),q=(v:number)=>Math.sign(v)*abs(v)**.72;for(let i=0;i<90;i++){const u=a*q(cos(i*PI/45)),w=b*q(sin(i*PI/45));if(hypot(X+c*u+s*w-x,Z-s*u+c*w-z)<free)return true}return false})
 export function herd(root:T.Object3D,list:Pony[]){
  if(typeof window==='undefined'||!list.length)return
  loadPonies().then(()=>{if(!root.parent)return
@@ -28,21 +33,21 @@ export function herd(root:T.Object3D,list:Pony[]){
 // ---------------------------------------------------------------- a ring to work in
 export type Edge='white'|'pole'|'pipe'|'rope'
 // Sand, a track worn along the rail, two fences, a way in at the near side. Gives back who goes round in it.
-export function schooling(k:Work,o:{x0:number,x1:number,z0:number,z1:number,y:number,sand:number,edge:Edge,paint?:number,poles:[number,number][],gate?:number,seed:number}):Pony[]{
+export function schooling(k:Work,o:{x0:number,x1:number,z0:number,z1:number,y:number,sand:number,edge:Edge,paint?:number,poles:[number,number][],gate?:number,/* x of the lane to the ring: the rail is open there, and what goes round keeps away from where the next one starts (web/show/ride-in.ts) */lane?:number,seed:number}):Pony[]{
  const {b,low}=k,{x0,x1,z0,z1,y}=o,cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0,d=z1-z0,S=paint('render',o.sand),gate=o.gate??x0+w*.3,r=(i:number,j=0)=>lot([o.seed,i,j])
  b.slab(S,cx,y-.2,cz,w,.5,d,'b')
  if(!low){const n=44,ring=(a:number,q:number):P3=>{const s=(v:number)=>Math.sign(v)*abs(v)**.62;return [cx+(w/2-q)*s(cos(a)),y+.056,cz+(d/2-q)*s(sin(a))]}
   for(const [q0,q1,t] of [[1.1,2.6,.80],[2.6,4.1,.90]])for(let i=0;i<n;i++){const a=i*2*PI/n,c=(i+1)*2*PI/n;washed(b,grey(t+.07*r(i,q0)),()=>b.quad(S,ring(a,q0),ring(a,q1),ring(c,q1),ring(c,q0),[1,0,0]))}}
  const m=o.edge==='pole'?paint('timber',o.paint??0x8f7350):o.edge==='pipe'?paint('zinc',0xaab0b1):paint('timber',o.paint??0xefece2),R=paint('fibre',0xe7e0cc),h=o.edge==='pipe'?1.45:1.2
- const side=(p:[number,number],q:[number,number],open:boolean)=>{const l=hypot(q[0]-p[0],q[1]-p[1]),n=round(l/(low?4:2.5)),at=(t:number,v:number):P3=>[p[0]+(q[0]-p[0])*t,y+v,p[1]+(q[1]-p[1])*t]
-  for(let i=0;i<=n;i++){const [x,,z]=at(i/n,0);if(open&&abs(x-gate)<1.6)continue;const lean=.05*(r(i,p[0]+p[1])-.5);o.edge==='pole'?b.pipe(m,[[x,y-.1,z],[x+lean,y+h+.1,z+lean]],.075,low?5:7,.065,true):b.slab(m,x+lean/2,y+h/2,z,o.edge==='pipe'?.06:.11,h+.12,o.edge==='pipe'?.06:.11,'b')}
-  for(let i=0;i<n;i++){const u=at((i+.5)/n,0)[0];if(open&&abs(u-gate)<2)continue;for(const v of o.edge==='pipe'?[.45,.9,1.35]:[.55,1.08]){const a=at(i/n,v),c=at((i+1)/n,v);if(o.edge==='rope'){const e:P3=[(a[0]+c[0])/2,a[1]-.13,(a[2]+c[2])/2];b.pipe(R,[a,e,c],.022,4)}else washed(b,grey(.9+.14*r(i,v)),()=>o.edge==='white'?b.bar(m,a,c,.045,.12,false):b.pipe(m,[a,c],o.edge==='pole'?.055:.028,5))}}}
- side([x0,z1],[x1,z1],true);side([x0,z0],[x1,z0],false);side([x0,z0],[x0,z1],false);side([x1,z0],[x1,z1],false)
+ const side=(p:[number,number],q:[number,number],open?:number,half=1.6)=>{const l=hypot(q[0]-p[0],q[1]-p[1]),n=round(l/(low?4:2.5)),at=(t:number,v:number):P3=>[p[0]+(q[0]-p[0])*t,y+v,p[1]+(q[1]-p[1])*t]
+  for(let i=0;i<=n;i++){const [x,,z]=at(i/n,0);if(open!==undefined&&abs(x-open)<half)continue;const lean=.05*(r(i,p[0]+p[1])-.5);o.edge==='pole'?b.pipe(m,[[x,y-.1,z],[x+lean,y+h+.1,z+lean]],.075,low?5:7,.065,true):b.slab(m,x+lean/2,y+h/2,z,o.edge==='pipe'?.06:.11,h+.12,o.edge==='pipe'?.06:.11,'b')}
+  for(let i=0;i<n;i++){const u=at((i+.5)/n,0)[0];if(open!==undefined&&abs(u-open)<half+(half<2?.4:l/n/2))continue;for(const v of o.edge==='pipe'?[.45,.9,1.35]:[.55,1.08]){const a=at(i/n,v),c=at((i+1)/n,v);if(o.edge==='rope'){const e:P3=[(a[0]+c[0])/2,a[1]-.13,(a[2]+c[2])/2];b.pipe(R,[a,e,c],.022,4)}else washed(b,grey(.9+.14*r(i,v)),()=>o.edge==='white'?b.bar(m,a,c,.045,.12,false):b.pipe(m,[a,c],o.edge==='pole'?.055:.028,5))}}}
+ side([x0,z1],[x1,z1],gate);side([x0,z0],[x1,z0],o.lane,2.3);side([x0,z0],[x0,z1]);side([x1,z0],[x1,z1])
  // One upright, one crossed pair: whatever was left over from the ring.
- const W=paint('timber',0xe9e6dc);o.poles.forEach(([c1,c2],i)=>{const x=cx+w*(i?.17:-.2)+1.5*(r(i,7)-.5),z=cz+d*(i?.06:-.08),a=.25*(r(i,8)-.5),L=3.4,q=(u:number,v:number):P3=>[x+u*cos(a),y+v,z-u*sin(a)],A=paint('timber',c1),B=paint('timber',c2)
+ const W=paint('timber',0xe9e6dc);o.poles.forEach(([c1,c2],i)=>{const x_=cx+w*(i?.17:-.2)+1.5*(r(i,7)-.5),x=o.lane!==undefined&&abs(x_-o.lane)<4.6?o.lane+(x_<o.lane?-5.2:5.2):x_,z=cz+d*(i?.06:-.08),a=.25*(r(i,8)-.5),L=3.4,q=(u:number,v:number):P3=>[x+u*cos(a),y+v,z-u*sin(a)],A=paint('timber',c1),B=paint('timber',c2)
   for(const s of [-1,1]){const p=q(s*(L/2+.12),0);b.slab(W,p[0],y+.72,p[2],.09,1.44,.09,'b');b.slab(W,p[0]+s*.45*cos(a),y+.55,p[2],.07,1.0,.07,'b');for(const v of [.3,.62,.94])b.bar(i?A:W,q(s*(L/2+.12),v),q(s*(L/2+.58),v),.03,.08,false);b.slab(W,p[0]+s*.22,y+.07,p[2],.7,.08,.6,'b')}
   const pole=(v0:number,v1:number)=>{for(let j=0;j<5;j++)b.pipe(j%2?B:A,[q(-L/2+L*j/5,v0+(v1-v0)*j/5),q(-L/2+L*(j+1)/5,v0+(v1-v0)*(j+1)/5)],.05,low?5:8)};if(i){pole(.25,.95);pole(.95,.25)}else{pole(1.06,1.06);pole(.62,.62);pole(.12,.06)}})
- const run=(k:number,gait:Pony['gait'],speed:number,i:number):Pony=>({x:cx,y,z:cz,yaw:0,coat:r(i,3),gait,track:{x:cx,z:cz,a:(w/2-2.6)*k,b:(d/2-2.4)*k,yaw:0,speed,phase:i*1.13+r(i)}})
+ const near=o.lane===undefined?z0+2.4:Math.max(z0+2.4,93.8),run=(k:number,gait:Pony['gait'],speed:number,i:number):Pony=>({x:cx,y,z:cz,yaw:0,coat:r(i,3),gait,track:{x:cx,z:(z1-2.4+near)/2,a:(w/2-2.6)*k,b:(z1-2.4-near)/2*k,yaw:0,speed,phase:i*1.13+r(i)}})
  k.person(cx+w*.02,y+.05,cz+d*.1,false,PI*.8);k.person(gate+1.9,y,z1+.8,false,PI);k.person(gate+2.8,y,z1+.7,false,PI-.5);k.person(gate-2.4,y,z1+1,false,PI+.3)
  return [run(1,'canter',5.4,1),run(.94,'trot',3.4,2.4),run(.72,'walk',-1.6,3.7),run(.9,'trot',3.1,4.9)]
 }

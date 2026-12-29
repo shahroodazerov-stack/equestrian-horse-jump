@@ -14,7 +14,9 @@ export type Paving={kind:'asphalt'|'gravel',tone:number,
  // What lies loose on it: its colour, and how much of the ground it covers.
  strewn?:number,cover?:number,
  // Width of the lengths the asphalt was laid in, and along which axis they run.
- lane?:number,along?:'x'|'z',low?:boolean}
+ lane?:number,along?:'x'|'z',
+ // Laid a year or two ago: no cracks in it yet, straight thin seams.
+ sound?:boolean,low?:boolean}
 const kept=new Map<string,T.MeshStandardMaterial>()
 const three=(v:number)=>'vec3('+new T.Color(v).toArray().map(x=>x.toFixed(4)).join(',')+')',n=(v:number)=>v.toFixed(3)
 export function paving(o:Paving){
@@ -33,15 +35,15 @@ export function paving(o:Paving){
     vec2 p=at3.xz,n1,n2;float px=max(length(dFdx(p)),length(dFdy(p))),near=1.-smoothstep(.012,.10,px),mid=1.-smoothstep(.06,.5,px);
     ${o.within?`float in_=${o.within};in_+=${n(o.ragged??.2)}*((pn(p*1.1)-.5)*1.2+(pn(p*4.3+7.)-.5)*.7+(pn(p*13.)-.5)*.3);if(in_<0.)discard;`:''}
     float big=pn(p*.047+3.)*.5+pn(p*.15)*.3+pn(p*.47)*.2,fine=pn(p*2.1)*.5+pn(p*6.7)*.3+pn(p*19.)*.2;rough_=.95;
-    ${tar?`vec3 a_=stone_(11.,p*.62,n1),b_=stone_(11.,vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)*.27+.3,n2);
+    ${tar?`${o.sound?'/* The sheet of old asphalt has a crack in it. A new road shows its small stones instead. */vec3 a_=stone_(9.,p*1.9,n1),b_=stone_(9.,vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)*1.1+.3,n2);a_=vec3(.35+.65*dot(a_,vec3(.34,.5,.16)));b_=vec3(.35+.65*dot(b_,vec3(.34,.5,.16)));n1*=.5;n2*=.5;':'vec3 a_=stone_(11.,p*.62,n1),b_=stone_(11.,vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)*.27+.3,n2);'}
     vec3 col=${three(o.tone)}*mix(vec3(1.),mix(a_,b_,.35),.35+.65*mid)*(.80+.34*big)*(.94+.12*fine);
     // Each length has its own batch, and a seam filled with pitch.
-    float u=p.${a}/${n(lane)}+.035*(pn(vec2(p.${c}*.21,2.))-.5),i_=floor(u),s_=abs(fract(u)-.5)*2.;col*=.95+.10*ph(vec2(i_,4.));
-    ${low?'':`col*=1.-.40*smoothstep(1.-${n(.05/lane)}-px*.8,1.,s_)*mix(.35,1.,near);
+    float u=p.${a}/${n(lane)}+${o.sound?'.006':'.035'}*(pn(vec2(p.${c}*.21,2.))-.5),i_=floor(u),s_=abs(fract(u)-.5)*2.;col*=.95+.10*ph(vec2(i_,4.));
+    ${low?'':`col*=1.-${o.sound?'.18':'.40'}*smoothstep(1.-${n(.05/lane)}-px*.8,1.,s_)*mix(.35,1.,near);
     // Dug up and closed again: darker, smoother, a line of pitch round it.
     {vec2 k=floor(p/9.),h_=vec2(.5+1.4*ph(k+1.),.35+.9*ph(k+5.)),o_=abs(p-(k+.5)*9.-3.*(vec2(ph(k+2.),ph(k+3.))-.5))-h_;float e_=max(o_.x,o_.y);if(ph(k+8.)>.62){col=mix(col,col*.74,smoothstep(.01,-.01,e_));col*=1.-.38*smoothstep(.035+px,.0,abs(e_));}}
     // Hair cracks wander where the ground below has given way.
-    {float w=abs(pn(p*.55+3.*vec2(pn(p*1.3),pn(p*1.3+5.)))-.5),v=abs(pn(p*.9+9.+2.*vec2(pn(p*2.1),pn(p*2.1+3.)))-.5),z_=smoothstep(.50,.66,pn(p*.09+11.));col*=1.-.5*mid*z_*max(smoothstep(.007+px*.5,.001,w),.7*smoothstep(.006+px*.5,.001,v));}
+    ${o.sound?'':`{float w=abs(pn(p*.55+3.*vec2(pn(p*1.3),pn(p*1.3+5.)))-.5),v=abs(pn(p*.9+9.+2.*vec2(pn(p*2.1),pn(p*2.1+3.)))-.5),z_=smoothstep(.50,.66,pn(p*.09+11.));col*=1.-.5*mid*z_*max(smoothstep(.007+px*.5,.001,w),.7*smoothstep(.006+px*.5,.001,v));}`}
     // Oil under every cart that ever stood here.
     {vec2 k=floor(p/2.3),o_=(k+.2+.6*vec2(ph(k+.3),ph(k+.7)))*2.3;float r_=.04+.26*pow(ph(k+4.1),4.);if(ph(k+6.2)>.55){float d_=length((p-o_)*vec2(1.,.8+.5*ph(k)))+.10*(pn(p*7.)-.5);col*=1.-.42*smoothstep(r_,r_*.35,d_);rough_-=.25*smoothstep(r_,0.,d_);}}`}
     tilt_=(n1*.8+n2*.4)*near;`

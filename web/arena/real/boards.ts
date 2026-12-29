@@ -73,13 +73,13 @@ export function used(c:CanvasRenderingContext2D,w:number,h:number,seed:number,sa
 }
 export type Boards=Run&{wide?:number,h:number,y?:number,out?:number,thick?:number,lean?:number,back?:number,face:(i:number)=>number[]|undefined,paper?:number,cap?:number}
 export function boards(k:Works,f:Floor,p:Boards){
- const {b,low}=k,back=paint('fibre',p.back??0xd8d6cd),edge=paint('zinc',0xaeb3b5),y=p.y??.06,out=p.out??.12,th=p.thick??.04;let i=0
+ const {b,low}=k,back=paint('fibre',p.back??0xd8d6cd),edge=paint('zinc',0xaeb3b5),dull=paint('fibre',0x8e9291),y=p.y??.06,out=p.out??.12,th=p.thick??.04;let i=0
  for(const {a,b:c,long} of pieces(f,p)){
   const n=max(1,round(long/(p.wide??3))),nx=a.out[0],nz=a.out[1],at=(t:number,v:number,o:number):P3=>[a.x+(c.x-a.x)*t+nx*(o+(p.lean??0)*v),y+v,a.z+(c.z-a.z)*t+nz*(o+(p.lean??0)*v)]
   for(let j=0;j<n;j++,i++){
    const g=.012/long,t0=j/n+g,t1=(j+1)/n-g,q=(v:number,o:number)=>[at(t0,v,o),at(t1,v,o)] as const,[A,B]=q(0,out),[D,C]=q(p.h,out),[E,F]=q(0,out+th),[H,G]=q(p.h,out+th),pic=p.face(i)
    if(pic)k.print.quad(A,B,C,D,pic);else b.quad(paint('fibre',p.paper??0xf2f1ec),A,B,C,D)
-   b.quad(back,F,E,H,G);b.quad(edge,D,C,G,H);b.quad(edge,E,A,D,H);b.quad(edge,B,F,G,C)
+   b.quad(back,F,E,H,G);/* Bare metal gave the low sun back along its upper edge, a row of sparks sixty metres long. */b.quad(dull,D,C,G,H);b.quad(edge,E,A,D,H);b.quad(edge,B,F,G,C)
    // A rail along the top, broad enough for elbows.
    if(p.cap!==undefined)b.bar(paint('fibre',p.cap),at(t0-g*.8,p.h+.012,out+th*.5),at(t1+g*.8,p.h+.012,out+th*.5),.115,.045)
    if(!low)for(const t of [t0+(t1-t0)*.12,t1-(t1-t0)*.12]){b.bar(edge,at(t,p.h*.8,out+th),[at(t,0,out+th+.42)[0],y-.02,at(t,0,out+th+.42)[2]],.03,.03);b.bar(edge,[at(t,0,out-.1)[0],y-.03,at(t,0,out-.1)[2]],[at(t,0,out+th+.45)[0],y-.03,at(t,0,out+th+.45)[2]],.05,.025)}

@@ -21,18 +21,18 @@ const mix=(c:number,f:number)=>[16,8,0].reduce((a,q)=>a|min(255,round((c>>q&255)
 // The four walls of a box of 2L by 2W, seen from outside: front, right, back, left. Every wall has its own middle.
 const walls=(f:Face,L:number,W:number)=>[f.turned(0,0,W,0),f.turned(L,0,0,PI/2),f.turned(0,0,-W,PI),f.turned(-L,0,0,-PI/2)] as const
 // Steel folded into flutes that stand upright. in_: how deep they go.
-function fluted(f:Face,m:ReturnType<typeof paint>,u0:number,u1:number,v0:number,v1:number,low:boolean,in_=.036,pitch=.278){
+export function fluted(f:Face,m:ReturnType<typeof paint>,u0:number,u1:number,v0:number,v1:number,low:boolean,in_=.036,pitch=.278){
  if(low){f.sheet(m,u0,v0,u1,v1,-in_/2);return}
  const n=max(1,round((u1-u0)/pitch)),w=(u1-u0)/n,line:[number,number][]=[[u0,0]];for(let i=0;i<n;i++){const u=u0+w*i;line.push([u+w*.25,0],[u+w*.5,-in_],[u+w*.75,-in_],[u+w,0])}
  for(let i=1;i<line.length;i++){const [a,o]=line[i-1],[c,q]=line[i];f.b.quad(m,f.at(a,v0,o),f.at(c,v0,q),f.at(c,v1,q),f.at(a,v1,o),[0,1,0])}
 }
 // Flaps over an opening, each tilted so that the rain runs off, in a frame.
-function louvres(f:Face,m:ReturnType<typeof paint>,u0:number,u1:number,v0:number,v1:number,low:boolean,step=.075){
+export function louvres(f:Face,m:ReturnType<typeof paint>,u0:number,u1:number,v0:number,v1:number,low:boolean,step=.075){
  f.sheet(black(),u0,v0,u1,v1,.004);const n=low?3:max(2,round((v1-v0)/step)),h=(v1-v0)/n;for(let i=0;i<n;i++){const v=v0+h*i;f.b.quad(m,f.at(u0,v+h*.12,.034),f.at(u1,v+h*.12,.034),f.at(u1,v+h*.92,.006),f.at(u0,v+h*.92,.006),[1,0,0])}
  if(!low)for(const [a,c,d,e] of [[u0-.03,u0,v0-.03,v1+.03],[u1,u1+.03,v0-.03,v1+.03],[u0,u1,v1,v1+.03],[u0,u1,v0-.03,v0]] as const)f.box(m,a,c,d,e,0,.038,'k')
 }
 // A door or a flap in a panel: a dark seam round it, hinges on one side and a lock on the other.
-function flap(f:Face,m:ReturnType<typeof paint>,u0:number,u1:number,v0:number,v1:number,low:boolean,hinge:1|-1=1,out=.012){
+export function flap(f:Face,m:ReturnType<typeof paint>,u0:number,u1:number,v0:number,v1:number,low:boolean,hinge:1|-1=1,out=.012){
  if(low)return;f.sheet(black(),u0-.012,v0-.012,u1+.012,v1+.012,.002);f.box(m,u0,u1,v0,v1,.002,out,'k')
  const h=hinge>0?u0:u1,l=hinge>0?u1-.09:u0+.09;for(const v of [v0+.14*(v1-v0),v1-.14*(v1-v0)])f.box(black(),h-.022,h+.022,v-.05,v+.05,0,out+.016,'k');f.box(black(),l-.035,l+.035,(v0+v1)/2-.07,(v0+v1)/2+.07,0,out+.018,'k')
 }
