@@ -18,6 +18,7 @@ import {hairOf,headGL,sight,type Sight,scarves} from './crowd-heads'
 import {crowdLight,crowdLit,toneOf} from './crowd-light'
 import {hemmed} from './crowd-wardrobe'
 import {picture} from '../view/textures'
+import {shaded} from './roofs'
 import {eachPicture,near,neighbourhood,share,type Lens} from './crowd-near'
 import {handed,rests} from './crowd-rest'
 import {Company,order} from './crowd-company'
@@ -605,20 +606,22 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   folk?.end(0);shown[0]=draws;many=n;if(n){if(!filled&&team.length)fill(r);stage.value.needsUpdate=picked.needsUpdate=true;mesh.visible=draws>0}
   Object.assign(cost,{choose:t1-t0,ms:performance.now()-t0,figures:n,posed,triangles:tri,edge:found.edge,light:found.light})
  })
- const P=new T.Vector4(),inSun=(p:{x:number,y:number,z:number})=>{P.set(p.x,p.y+.9,p.z,1).applyMatrix4(clipM);return abs(P.x)<=1.08&&abs(P.y)<=1.08&&abs(P.z)<=1}
+ const P=new T.Vector4(),inSun=(p:Guest)=>{P.set(p.x,p.y+.9,p.z,1).applyMatrix4(clipM);return abs(P.x)<=1.08&&abs(P.y)<=1.08&&abs(P.z)<=1&&!roofed.has(p)}
+ // Whoever walks may step out of the shade, so these are not asked.
+ const roofed=shaded(crew.filter(g=>!g.walk)),shelter=(sun:T.Camera)=>roofed.look(sc,sun)
  // What somebody has on, and what the hand holds only while the arm is up with it.
  const holds=(p:Guest,w:number)=>{const at=w*wide*4+56*4,a:Wear[]=(p.wears??[]).filter(k=>k!=='phone'&&k!=='film'&&k!=='cup');if(data[at]>.3)a.push(filmed[w]?'film':'phone');if(data[at+1]>.3)a.push('cup');return a}
  const use=(pass:0|1)=>{mesh._multiDrawStarts=starts[pass];mesh._multiDrawCounts=counts[pass];mesh._multiDrawCount=shown[pass];mesh._indirectTexture=pass?cast:picked}
  mesh.onBeforeRender=()=>use(0)
  // Only those in the small picture of the sun that follows the pair throw a shadow of their own.
  mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{
-  let n=0,tri=0;const ids=cast.image.data as unknown as Uint32Array;clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse)
+  let n=0,tri=0;const ids=cast.image.data as unknown as Uint32Array;clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse);shelter(sun)
   if(still_)posts.forEach((i,k)=>{if(scanAt(i)>=0||left&&crew[i].walk||!inSun(crew[i]))return;const run=runs[own[i]];ids[n]=slots+k;starts[1][n]=run[4]*4;counts[1][n]=run[5];tri+=run[5]/3;n++})
   else for(let j=0;j<many;j++){if(who[j]>=storied)continue;const p=crew[who[j]];if(!inSun(p)||scanAt(who[j])>=0)continue;const run=runs[own[who[j]]],w=lineOf[who[j]],l=data[w*wide*4+63*4+3]>.5?4:2;ids[n]=w;starts[1][n]=run[l]*4;counts[1][n]=run[l+1];tri+=run[l+1]/3;n++}
   shown[1]=n;cast.needsUpdate=true;cost.shadow=tri;use(1)
  }
  if(folk){
-  for(const b of folk.books)b.mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse);folk.shade(b,add=>{if(still_)posts.forEach((i,k)=>{const f=scanAt(i);if(f>=0&&!(left&&crew[i].walk)&&inSun(crew[i]))add(slots+k,f)});else for(let j=0;j<many;j++){const f=who[j]<storied?scanAt(who[j]):-1;if(f>=0&&inSun(crew[who[j]]))add(lineOf[who[j]],f)}})}
+  for(const b of folk.books)b.mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse);shelter(sun);folk.shade(b,add=>{if(still_)posts.forEach((i,k)=>{const f=scanAt(i);if(f>=0&&!(left&&crew[i].walk)&&inSun(crew[i]))add(slots+k,f)});else for(let j=0;j<many;j++){const f=who[j]<storied?scanAt(who[j]):-1;if(f>=0&&inSun(crew[who[j]]))add(lineOf[who[j]],f)}})}
  }
  // Where the people of the story are, for a camera that wants to cut to them.
  const q_=bearing(),gone=stars.map((g,k)=>{
