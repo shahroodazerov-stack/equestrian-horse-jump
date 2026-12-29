@@ -76,6 +76,8 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
  officials(s,b)
  // ---- The gate in the corner: a frame of light over a black passage that runs in under the seats
  const gate=gateway(b)
+ // Grooms and riders stand in its mouth, along both drapes, and watch the round. The middle stays free for the horse.
+ {const r=rand(4417);for(const [x,z,turn] of [[-15.55,60.95,.25],[-15.35,61.7,.5],[-15.6,62.6,.35],[-15.45,64.0,.8],[-11.25,61.2,-.3],[-11.4,62.1,-.55],[-11.2,63.3,-.2]] as const)s.guests.push({x:x+.12*(r()-.5),y:.02,z:z+.2*(r()-.5),yaw:PI-turn+.3*(r()-.5),size:1,width:1,kind:0,shirt:0,phase:r()*6.28,lean:0,shade:.95,row:0,seated:false} as Stage['guests'][number])}
  stage(b)
  // ---- Behind the last row: the passage, the edge of the balcony, its steps in the dark, the wall
  const n=last.length
@@ -118,6 +120,8 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
  const far=[...line(16,19),[gate.x1,60.02] as P2]
  led.strip(line(1,4),{y:.06,h:.96,row:0,turn:[1,31,5]})
  led.strip(far,{y:.06,h:.96,row:0,from:4.1,turn:[1,31,5]})
+ // The last three metres up to the gate show red arrows the whole evening.
+ led.strip([[gate.x0,60.02],...line(0,1)],{y:.06,h:.96,row:1,from:.35,gain:.7})
  const face=(X0:number,W0:number,X1:number,W1:number,q:Parameters<typeof led.strip>[1])=>led.strip([at(X0,W0),at(X1,W1)],q)
  // Along the edge of the balcony: both long sides and both ends, not in the corners.
  face(39.5,29.1,39.5,-34.5,{y:edge+.02,h:1.26,row:2,metres:20.8,gain:.9});face(-32.1,-34,-32.1,30,{y:edge+.02,h:1.26,row:2,metres:20.8,gain:.9,from:7})
@@ -271,8 +275,10 @@ function lights(){
  for(const X of [-1.4,4.6,10.5,16.3,22.2,27.3]){wash(X,-29.8,X*1.05,-50,2.8);wash(5-X,29.8,5-X*1.05,50,3.6)}
  // The rows next to the ring are the only ones the white light reaches. It is a pale rose there, not white: the red of the bridge lies in it as well.
  for(const W of [-24,-14.5,-5,5,14,23.5])lamps.push({at:up(12.4,21,W),aim:up(25.6,3,W+1.5),power:W<-20?.35:W<0?1.6:.9,beam:22,field:46,spill:.004,tint:[1,.62,.56],size:.4})
+ // One white lamp for the mouth of the gate, so that the camera sees who comes.
+ lamps.push({at:[-12.6,12.5,46],aim:[-13.4,1.1,61.6],power:.62,beam:15,field:26,spill:0,kelvin:5300,size:.4})
  // Two follow spots that wait, and the work light of the tower.
- burning.push({at:up(axis-2,20.2,57),aim:up(0,0,0),size:.24,colour:[1,1,1],halo:2.4,power:1.9,glare:8},{at:up(47,18.4,-32),aim:up(0,1,0),size:.18,colour:[.85,.92,1],halo:2.4,power:1.4,glare:7})
+ burning.push({at:up(axis-2,20.2,57),aim:up(0,0,0),size:.13,colour:[1,1,1],halo:1.5,power:1.5,glare:3},{at:up(47,18.4,-32),aim:up(0,1,0),size:.11,colour:[.85,.92,1],halo:1.5,power:1.3,glare:2.8})
  // What the boards throw on the sand before them.
  for(const [X,W,l] of [[18.2,12,16],[18.2,-14,12],[0,37.1,9]] as const)lamps.push({at:up(X,.6,W),tube:X>1?[0,0,l]:[l,0,0],power:.012,tint:[1,.35,.25],reach:9,soft:true})
  return {burning,lamps}

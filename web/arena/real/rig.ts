@@ -16,6 +16,8 @@ const {sin,cos,hypot,max,round,ceil}=Math
 // The light of a hall in a show. The sand is white and everything else lives from what is left.
 export type Show={
  lamps:LampOf[]
+ // The part of the place where the lamps are told apart. Without it the ring and the first rows.
+ room?:readonly [P3,P3]
  // The light on the sand as a mean, and half the width and length of the part that counts for it.
  ground:number,ring?:readonly [number,number]
  // One lamp for all of them throws the shadow of the pair and the fences. It reaches the ring and no further:
