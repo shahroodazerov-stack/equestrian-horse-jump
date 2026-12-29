@@ -2,7 +2,7 @@
 // six sides (eight for the grown species), or from above for the high cameras. Baked light from every
 // direction lets the sun rake, back-light and shade the crown as it would
 // the living one. The pictures are made in tools/assets/plants/trees.py and grow.py.
-import {bole,brushed,canopy,sap,gaps,shut,dense,domed,filtered,nearTrees,rocked,footing,flame,flaming} from './near-trees'
+import {bole,brushed,canopy,sap,gaps,shut,dense,domed,needled,filtered,nearTrees,rocked,footing,flame,flaming} from './near-trees'
 import {breath,grown,grownBy} from './nature/wind'
 import {crisp,dissolve,edges,first} from './nature/edges'
 import * as T from 'three'
@@ -17,33 +17,35 @@ let book:Record<string,Entry>|undefined
 const ready=new Map<string,[T.Texture,T.Texture]>()
 const pictures=(name:string):Promise<[T.Texture,T.Texture]>=>Promise.all([picture('trees/'+name,{srgb:true,anisotropy:4}),picture('trees/'+name+'-light',{anisotropy:4})])
 // Which specimens stand in for a species depends on the country.
-const south:Record<Species,string[]>={palm:[],olive:['olive0','olive1'],pine:['roman0','roman1'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']}
-const parkland:Record<Species,string[]>={palm:[],olive:['oak1+','oak0+','maple1+','oak2+'],pine:['oak2+','oak1+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
+const south:Record<Species,string[]>={palm:[],olive:['olive0','olive1'],pine:['roman0','roman1'],cypress:['cypress2','cypress3'],scrub:['bush1','bush2','bush0']}
+const parkland:Record<Species,string[]>={palm:[],olive:['oak1+','oak0+','maple1+','oak2+'],pine:['oak2+','oak1+','pine1'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
 const alps:Record<Species,string[]>={palm:[],olive:['spruce0','leaf1','spruce1','spruce0'],pine:['spruce0','spruce1','spruce0'],cypress:['spruce1'],scrub:['bush0','bush2']}
 const palm=['palm0','palm1']
 const regions:Record<string,Record<Species,string[]>>={
  parkland,alps,south,
  // Umbrella pines that stand close together behind a beach: deep crowns that touch, and little trunk below them.
- pinede:{palm:[],olive:['olive0','grove1','olive1'],pine:['grove0','grove1','grove2'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']},
+ pinede:{palm:[],olive:['olive0','grove1','olive1'],pine:['grove0','grove1','grove2'],cypress:['cypress2','cypress3'],scrub:['bush1','bush2','bush0']},
  // The coast west of Lisbon: Monterey cypresses in every park, umbrella pines between the villas.
- estuary:{palm:[],olive:['oak2+','macro0','oak1+','olive1','macro1'],pine:['grove0','grove2','macro2','grove1'],cypress:['cypress0','macro2','cypress1'],scrub:['bush1','bush0','bush2']},
+ estuary:{palm:[],olive:['oak2+','macro0','oak1+','olive1','macro1'],pine:['grove0','grove2','macro2','grove1'],cypress:['cypress2','macro2','cypress3'],scrub:['bush1','bush0','bush2']},
  // An estate between Vejer and the marsh: stone pines over cork oaks and wild olives.
- dehesa:{palm:[],olive:['oak2+','olive1','oak1+','olive0'],pine:['grove0','grove2','grove1'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']},
+ dehesa:{palm:[],olive:['oak2+','olive1','oak1+','olive0'],pine:['grove0','grove2','grove1'],cypress:['cypress2','cypress3'],scrub:['bush1','bush2','bush0']},
  // The heath of Skanör: birch, oak and Scots pine, hazel under them.
  ljung:{palm:[],olive:['birch1+','oak2+','birch2+','oak1+','birch2+'],pine:['pine3','pine2','pine4'],cypress:['pine2'],scrub:['hazel0','hazel1','bush0']},
  // The gardens above Barcelona: holm oaks and planes, stone pines, cypresses.
- collserola:{palm:[],olive:['oak1+','oak2+','maple1+','olive1'],pine:['grove1','grove0','grove2'],cypress:['cypress0','cypress1'],scrub:['bush1','bush0','bush2']},
+ collserola:{palm:[],olive:['oak1+','oak2+','maple1+','olive1'],pine:['grove1','grove0','grove2'],cypress:['cypress2','cypress3'],scrub:['bush1','bush0','bush2']},
  // The terraces of Monaco.
- corniche:{palm:[],olive:['oak2+','maple1+','olive0','oak1+','maple2+'],pine:['roman1','roman4','roman5'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']},
- pines:{palm:[],olive:['roman1','oak2+','pine0','roman4','maple2+'],pine:['roman4','roman1','pine0'],cypress:['cypress0'],scrub:['bush0','bush1']},
- nordic:{palm:[],olive:['oak0+','birch1+','maple0+','birch2+','oak2+'],pine:['pine0','fir0','fir1'],cypress:['fir1'],scrub:['bush0','small0']},
- coastal:{palm:[],olive:['oak2+','birch1+','maple2+','birch2+'],pine:['pine0','small0'],cypress:['pine0'],scrub:['bush1','bush2']},
+ corniche:{palm:[],olive:['oak2+','maple1+','olive0','oak1+','maple2+'],pine:['roman1','roman4','roman5'],cypress:['cypress2','cypress3'],scrub:['bush1','bush2','bush0']},
+ pines:{palm:[],olive:['roman1','oak2+','pine1','roman4','maple2+'],pine:['roman4','roman1','pine1'],cypress:['cypress2'],scrub:['bush0','bush1']},
+ nordic:{palm:[],olive:['oak0+','birch1+','maple0+','birch2+','oak2+'],pine:['pine3','pine4','fir1'],cypress:['fir1'],scrub:['bush0','small0']},
+ coastal:{palm:[],olive:['oak2+','birch1+','maple2+','birch2+'],pine:['pine3','small0'],cypress:['pine2'],scrub:['bush1','bush2']},
  tropics:{palm:[],olive:['palm0','leaf1','palm1','leaf2','palm0'],pine:['leaf1','palm1'],cypress:['palm1'],scrub:['bush0','bush2']},
+ // The dune of Miami Beach (web/arena/miami.ts), which has palms of its own near the ring.
+ dune:{palm:[],olive:['oak1+','oak2+','leaf2','oak0+'],pine:['oak2+','oak1+'],cypress:['palm1'],scrub:['hazel1','bush0','hazel0','bush2']},
  // Rio between the wood and the lagoon: figs, mangoes and almond trees with closed, dark crowns, bananas and ferns under them. Palms only where one was planted.
  lagoon:{palm:[],olive:['oak1+','oak0+','maple1+','oak2+','oak1+','oak0+','leaf2'],pine:['oak2+','oak1+'],cypress:['palm0'],scrub:['hazel1','banana0','hazel0','hazel1','treefern0','hazel0']},
  gums:{palm:[],olive:['gum2','gum4','gum3','gum4'],pine:['gum3','gum2'],cypress:['gum3'],scrub:['bush1','bush2']},
  // Mexico City, 2,250 m up: tall eucalyptus with thin crowns, ash trees and oaks between them, dark and dusty at the end of the dry months.
- altiplano:{palm:[],olive:['gum2','oak2+','gum3','oak1+','oak0+','gum4','maple1+','gum3'],pine:['gum3','gum2'],cypress:['cypress0'],scrub:['bush0','bush1','bush2']},
+ altiplano:{palm:[],olive:['gum2','oak2+','gum3','oak1+','oak0+','gum4','maple1+','gum3'],pine:['gum3','gum2'],cypress:['cypress2'],scrub:['bush0','bush1','bush2']},
  // The coast by La Baule: Monterey cypresses and sea pines over holm oaks, and what the gardens add.
  atlantic:{palm:[],olive:['oak1+','oak0+','monterey2','oak2+','maple1+','monterey0'],pine:['monterey0','roman1','monterey1','pine1','monterey2'],cypress:['monterey1','cypress2'],scrub:['bush0','bush2']},
  desert:{palm:[],olive:['palm2','small0','palm2'],pine:['palm2'],cypress:['palm2'],scrub:['bush1','bush2']}
@@ -51,22 +53,22 @@ const regions:Record<string,Record<Species,string[]>>={
 Object.assign(regions,{
  // The plain east of Athens: old olives, cypresses that wind and drought have left ragged, stone pines along the roads.
  mesogeia:{palm:[],olive:['olive3','olive0!','olive2','olive1!','olive0!','olive3','olive1!'],pine:['stone2','stone3'],cypress:['cypress5','cypress4','cypress6'],scrub:['bush1','bush2','bush1','hazel0']},
- villa:{palm:[],olive:['stone2!','maple1+','stone3!','oak1+'],pine:['stone3!','stone2!'],cypress:['cypress0','cypress1'],scrub:['bush0','bush1']},
+ villa:{palm:[],olive:['stone2!','maple1+','stone3!','oak1+'],pine:['stone3!','stone2!'],cypress:['cypress2','cypress3'],scrub:['bush0','bush1']},
  foothills:{palm:[],olive:['maple1+','birch1+','oak2+','maple2+','spruce0','maple1+','oak2+'],pine:['spruce0','spruce1','spruce0'],cypress:['spruce1'],scrub:['bush0','small0','bush0']},
  // Villa Borghese: tall umbrella pines over holm oaks, and planes along the roads.
  borghese:{palm:[],olive:['oak1+','oak0+','roman1','oak2+','maple1+','oak0+'],pine:['roman0','roman2','roman1','roman5','roman3','roman4'],cypress:['cypress4','cypress6','cypress5'],scrub:['bush0','bush1']},
  // Old parks: oaks of three ages with a maple here and there, in summer leaf. The three nameless broad trees (leaf0 to leaf2) with their round
  // tufts only stand in where none of these is at hand: close by they look like cotton wool.
- avenue:{palm:[],olive:['oak0+','oak1+','maple1+','oak2+','oak1+','oak0+','maple2+','oak2+'],pine:['maple2+','oak2+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
+ avenue:{palm:[],olive:['oak0+','oak1+','maple1+','oak2+','oak1+','oak0+','maple2+','oak2+'],pine:['maple2+','oak2+','pine1'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
  // The wood of Kralingen, planted on the mud of the harbour between the wars: maples and oaks grown up fast and thin, poplars where it is wettest.
  kralingen:{palm:[],olive:['maple1+','oak1+','abele2','maple2+','oak2+','maple1+','abele1','oak1+'],pine:['maple2+','oak2+'],cypress:['abele0'],scrub:['bush0','bush2','small0','bush0']},
  // The Swiss plateau: oak and maple with spruce among them, and slim trees along the roads.
  mittelland:{palm:[],olive:['oak1+','maple1+','oak2+','spruce0','maple2+','oak0+','maple1+'],pine:['spruce0','spruce1','spruce0'],cypress:['cypress2','cypress3'],scrub:['bush0','bush2','small0','bush0']},
  // Sussex: hedgerow oaks and field maples, and the birches that hang over the ditches at Hickstead.
- weald:{palm:[],olive:['oak0+','oak1+','maple1+','oak2+','maple2+','oak1+','birch1+'],pine:['maple2+','oak2+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
- september:{palm:[],olive:['oak1+','maple1+','oak0+','oak2+','maple2+','oak1+','oak0+','maple0','oak2+'],pine:['maple2+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
+ weald:{palm:[],olive:['oak0+','oak1+','maple1+','oak2+','maple2+','oak1+','birch1+'],pine:['maple2+','oak2+','pine1'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
+ september:{palm:[],olive:['oak1+','maple1+','oak0+','oak2+','maple2+','oak1+','oak0+','maple0','oak2+'],pine:['maple2+','pine1'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
 })
-for(const r of [south,parkland,alps,...Object.values(regions)])r.palm=['tropics','gums','lagoon'].some(k=>regions[k]===r)?palm:['palm2','palm1']
+for(const r of [south,parkland,alps,...Object.values(regions)])r.palm=['tropics','gums','lagoon','dune'].some(k=>regions[k]===r)?palm:['palm2','palm1']
 export function palette(site:number|string,field:boolean){
  if(field)return south
  if(typeof site==='string')return regions[site]??parkland
@@ -231,11 +233,11 @@ function onlyWhere(m:T.Mesh,{place,shape}:Stand,g:T.InstancedBufferGeometry){
 const greens:Record<string,Record<string,readonly [number,number,number]>>={// Olives and pines on dry ground in July: grey green and rather dark, the light only on the outermost leaves.
  mesogeia:{olive:[.60,.60,.50],pine:[.80,.80,.70]},borghese:{olive:[1.02,.80,1.04]},
  // Along the ditch of the Kralingse Bos the maples are nearly black against the sky. The white poplars between them are olive grey, not blue.
- kralingen:{olive:[.47,.51,.60],pine:[.47,.51,.60],abele1:[.62,.63,.74],abele2:[.60,.62,.72]},
+ kralingen:{olive:[.54,.58,.62],pine:[.54,.58,.62],abele1:[.62,.63,.74],abele2:[.60,.62,.72]},
  // Zelkova, camphor and oak in the wet heat of a Tokyo summer: a dull, dark green.
  musashino:{olive:[.70,.70,.82],pine:[.7,.72,.85]},
  // The palms along the dunes of Florida are olive and half in the shade of each other.
- tropics:{palm:[.50,.42,.66]}}
+ tropics:{palm:[.50,.42,.66]},dune:{palm:[.50,.42,.66],olive:[.62,.66,.70],scrub:[.80,.86,.80]}}
 // A tree in a wood is bright where it looks over the others and nearly black at its foot, for its neighbours take the sky from it.
 // Without that a wood was a row of cut-outs, each as light below as above. How close it stands is counted once, when it is planted:
 // 0 for a tree by itself, 1 in the middle of a wood. It is written as whole turns into the slot of the wind, for the picture and the
@@ -279,7 +281,10 @@ const petals=(name:string)=>name.startsWith('cherry')
 const lit=(name:string)=>name.startsWith('spruce4')?'.80':name.startsWith('spruce')?'.44':petals(name)?'vec3(.98,.86,.90)':/^(stone|roman|fir|pine|spruce|cypress|monterey)/.test(name)?'.32':/^olive[23]/.test(name)?'.38':/^(giant[2-7]|palm3)/.test(name)?'1.15':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85'
 // Bark is brown and dark, or pale and almost without colour as on a palm or a birch. A bright leaf in autumn has colour, and
 // where petals are white there is no telling.
-const barked=(name:string)=>`float barkOf(vec3 b){float hi=max(b.r,max(b.g,b.b)),lo=min(b.r,min(b.g,b.b));return max(smoothstep(.96,1.06,b.r/max(b.g,.002))*(1.-smoothstep(.17,.23,b.r)),${petals(name)||name.startsWith('blossom')?'0.':'smoothstep(.44,.32,(hi-lo)/max(hi,.001))'});}\n`
+// The needles of an umbrella pine are themselves a little redder than green, its bark half as red again: what divides leaf and wood elsewhere
+// would take the shaded half of such a crown for wood and paint it in brown squares.
+const tawny=(name:string)=>/^pine0/.test(name),redness=(name:string)=>tawny(name)?'1.22,1.38':'.96,1.06'
+const barked=(name:string)=>`float barkOf(vec3 b){float hi=max(b.r,max(b.g,b.b)),lo=min(b.r,min(b.g,b.b));return max(smoothstep(${redness(name)},b.r/max(b.g,.002))*(1.-smoothstep(.17,.23,b.r)),${petals(name)||name.startsWith('blossom')?'0.':'smoothstep(.44,.32,(hi-lo)/max(hi,.001))'});}\n`
 const known=new WeakMap<T.Object3D,((camera:T.Camera,limit:number,most:number)=>void)[]>()
 export function closeTrees(root:T.Object3D,camera:T.Camera,limit:number,most:number){
  if(!known.has(root)){const l:((camera:T.Camera,limit:number,most:number)=>void)[]=[];root.traverse(o=>{if(typeof o.userData.close==='function')l.push(o.userData.close)});known.set(root,l)}
@@ -313,16 +318,16 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
    const head=rocked+footing+'attribute vec4 place,shape;attribute vec3 tone;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;varying vec2 stir;uniform float reach;float away_=1.;\n'
    // The dome of a stone pine is lit as a whole. Every tuft for itself in light and shade made a cauliflower of it.
    // So its light is read from a small copy, four times over, or the squares of that copy would show.
-   const dome_=name.startsWith('roman'),beam=(u:string)=>dome_?`lamp_(${u})`:`texture2D(sunlit,${u}).rgb`
+   const dome_=needled(name),beam=(u:string)=>dome_?`lamp_(${u})`:`texture2D(sunlit,${u}).rgb`,wide=(u:string)=>dome_?`bough_(${u})`:`texture2D(wood,${u},2.6).rgb`
    const mat=new T.MeshLambertMaterial({side:T.DoubleSide})
    mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms)
     shader.vertexShader=head+shader.vertexShader.replace('#include <beginnormal_vertex>',placing(roof,false,sides)+`
-     stir=vec2(gustAt(transformed.xz,breeze),shape.z);seen=vec4(uv0,uv1);swap=even;steep=${roof?'high':'1.-high'};dye=tone*footing_(${roof?'.8':'position.y'},shape.z);{float full_=floor(place.w/6.2831853+.0005);away_=max(1.,(full_-24.)/8.);veil=full_>31.?0.:full_/16.;}veil=max(veil,reach>0.?1.-smoothstep(reach*.70,reach*.86,distance(cameraPosition.xz,place.xz)):0.);
+     stir=vec2(gustAt(transformed.xz,breeze),shape.z);seen=vec4(uv0,uv1);swap=even;steep=${roof?'high':'1.-high'};dye=tone*footing_(${roof?'.8':'position.y'},shape.z);{float full_=floor(place.w/6.2831853+.0005);away_=max(1.,(full_-24.)/8.);veil=full_>31.?0.:full_/16.;}veil=max(veil,reach>0.?1.-smoothstep(reach*.76,reach*.86,distance(cameraPosition.xz,place.xz)):0.);
      across=(viewMatrix*vec4(x_,0.)).xyz;above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(up_,0.)).xyz;
      vec3 objectNormal=normalize(up_*.45+vec3(0.,.8,0.)+x_*position.x*.8);`).replace('#include <begin_vertex>','').replace('#include <fog_vertex>','#include <fog_vertex>\n#ifdef USE_FOG\n vFogDepth*=away_;\n#endif'+(roof?'':rounded))
     if(roof)shader.vertexShader=shader.vertexShader.replace('above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(up_,0.)).xyz','above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(0.,1.,0.,0.)).xyz')
-    shader.fragmentShader=shader.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+lobes+barked(name)+(flaming(name)?flame:'')+(dome_?'\nvec3 lamp_(vec2 u){vec2 o=min(fwidth(u)*22.,vec2(.012));return .25*(texture2D(sunlit,u+o*vec2(.5,.2),4.6).rgb+texture2D(sunlit,u+o*vec2(-.2,.5),4.6).rgb+texture2D(sunlit,u+o*vec2(-.5,-.2),4.6).rgb+texture2D(sunlit,u+o*vec2(.2,-.5),4.6).rgb);}':''))
+    shader.fragmentShader=shader.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+lobes+barked(name)+(flaming(name)?flame:'')+(dome_?'\nvec3 lamp_(vec2 u){vec2 o=min(fwidth(u)*12.,vec2(.007));return .25*(texture2D(sunlit,u+o*vec2(.5,.2),3.2).rgb+texture2D(sunlit,u+o*vec2(-.2,.5),3.2).rgb+texture2D(sunlit,u+o*vec2(-.5,-.2),3.2).rgb+texture2D(sunlit,u+o*vec2(.2,-.5),3.2).rgb);}\n// One copy alone shows its squares in a crown as smooth as this.\nvec3 bough_(vec2 u){vec2 o=fwidth(u)*6.;return .25*(texture2D(wood,u+o*vec2(.5,.2),2.6).rgb+texture2D(wood,u+o*vec2(-.2,.5),2.6).rgb+texture2D(wood,u+o*vec2(-.5,-.2),2.6).rgb+texture2D(wood,u+o*vec2(.2,-.5),2.6).rgb);}':''))
      .replace('#include <map_fragment>',`
       // The boughs of the picture swing against each other as those of the built tree do (boughs in web/near-trees.ts), so that no tree is a card that tilts.
       vec4 seen_=seen;{vec2 c_=fract(seen.xy/page.xy),p_=vec2(c_.x-.5,1.-c_.y)*metres,a_=vec2(dot(p_,vec2(.50,.73)),dot(p_,vec2(-.41,.66)))*1.25+fract(stir.y)*40.;
@@ -335,9 +340,11 @@ ${flaming(name)?`
       // Smaller mip levels thin a crown. Restore its cover before the cut.
       vec2 span=fwidth(seen.xy)*vec2(textureSize(wood,0));float level=max(0.,log2(max(span.x,span.y)));
       float stays=1.,mixed=swap;
-      if(steep<.999||veil>0.||swap>0.&&swap<1.){float n=turn_(fract(seen.xy/page.xy),metres,smoothstep(2.2,1.,max(span.x,span.y)*.5));mixed=clamp((swap*1.16-.08-n)/.16+.5,0.,1.);stays=stands(n,min(1.,steep*2.))*stands(1.-n,1.-veil);if(stays<=0.)discard;}
+      if(steep<.999||veil>0.||swap>0.&&swap<1.){float n=turn_(fract(seen.xy/page.xy),metres,smoothstep(2.2,1.,max(span.x,span.y)*.5));
+       // A trunk goes over in one piece, never in patches with the sky between them.
+       n=mix(n,.5,step(.5,max(c0.a*barkOf(c0.rgb),c1.a*barkOf(c1.rgb))));mixed=clamp((swap*1.16-.08-n)/.16+.5,0.,1.);stays=stands(n,min(1.,steep*2.))*stands(1.-n,1.-veil);if(stays<=0.)discard;}
       // Up close a pixel of the picture covers several leaves. Give each its own edge and light.
-      float close_=${e.metres[0]>7?name.startsWith('roman')?'smoothstep(1.7,.6,max(span.x,span.y))':'smoothstep(1.05,.30,max(span.x,span.y))':'0.'},leaf=1.;
+      float close_=${e.metres[0]>7?dome_?'smoothstep(1.7,.6,max(span.x,span.y))':'smoothstep(1.05,.30,max(span.x,span.y))':'0.'},leaf=1.;
       // Bark is one surface, never split into leaves.
       close_*=1.-barkOf(mix(c0.rgb,c1.rgb,mixed));
      vec2 cut_=vec2(0.);
@@ -353,25 +360,32 @@ ${flaming(name)?`
       vec2 half_=vec2(.5,1.);
       lit0=mix(${beam('vec2(seen.x*.5,1.-seen.y)')},${beam('vec2(seen.z*.5,1.-seen.w)')},share);
       lit1=mix(${beam('vec2(seen.x*.5+.5,1.-seen.y)')},${beam('vec2(seen.z*.5+.5,1.-seen.w)')},share);
-      lit0=lit0*lit0*page2.w+page2.z;lit1=lit1*lit1*page2.w+page2.z;${name.startsWith('roman')?'lit0=mix(pow(lit0,vec3(.42))*.58,vec3(.38,.38,.44),.35);lit1.xy=mix(pow(lit1.xy,vec2(.42))*.58,vec2(.40),.35);':''}
+      lit0=lit0*lit0*page2.w+page2.z;lit1=lit1*lit1*page2.w+page2.z;${name.startsWith('roman')?'lit0=mix(pow(lit0,vec3(.46))*.78,vec3(.38,.38,.44),.10);lit1.xy=mix(pow(lit1.xy,vec2(.46))*.78,vec2(.40),.10);':dome_?'lit0=pow(lit0,vec3(.70))*.86;lit1.xy=pow(lit1.xy,vec2(.70))*.86;':''}
       out_=normalize(vec3(lit0.x-lit0.y,.75*lit0.z+.02-.25*(lit0.x+lit0.y),lit1.x-lit1.y+.25));
       diffuseColor.rgb=mix(c0.rgb,c1.rgb,share);
       // A leaf in the sun beside a leaf in the shade is what the eye takes for a crown. The smaller copies and the packing
       // wash that out, so each is set off again against the bough it belongs to, down to the size of a pixel.
       float bark_=barkOf(diffuseColor.rgb);
-      {const vec3 y_=vec3(.3,.6,.1);float round_=dot(mix(texture2D(wood,vec2(seen.x,1.-seen.y),2.6).rgb,texture2D(wood,vec2(seen.z,1.-seen.w),2.6).rgb,share),y_);
+      {const vec3 y_=vec3(.3,.6,.1);float round_=dot(mix(${wide('vec2(seen.x,1.-seen.y)')},${wide('vec2(seen.z,1.-seen.w)')},share),y_);
       vec2 texel=seen.xy*vec2(textureSize(wood,0))*.5;float grain=mix(rimOwn(texel,level),rimOwn(texel,level+1.),fract(level));
-      diffuseColor.rgb*=mix(clamp(pow(dot(diffuseColor.rgb,y_)/max(round_,.004),${dense(name)?'.40),.5,1.9)*(.80+.46*grain)':name.startsWith('roman')?'1.0),.45,1.8)*(.80+.46*grain)':'1.5),.40,2.1)*(.74+.68*grain)'},1.,bark_);}
+      diffuseColor.rgb*=mix(clamp(pow(dot(diffuseColor.rgb,y_)/max(round_,.004),${dense(name)?'.40),.5,1.9)*(.80+.46*grain)':dome_?'.46),.70,1.45)*(.82+.36*grain)':'1.5),.40,2.1)*(.74+.68*grain)'},1.,bark_);}${name.startsWith('grove')?`
+      // A young stone pine by the sea is made of brushes as large as a head of cabbage, each with the light on its top and the dark of the crown round
+      // its foot. In the needles alone the domes were felt.
+      {vec2 u_=(mixed<.5?seen.xy:seen.zw)/page.xy;vec2 q_=vec2(fract(u_.x)-.5,1.-fract(u_.y))*metres+fract(stir.y)*31.;float p_=max(length(fwidth(q_)),1e-4);if(p_>.6)p_=.6;
+       float sum_=0.;for(int k=0;k<2;k++){float size_=k==0?.74:.36;vec2 g_=q_/size_+.35*sin(q_.yx*2.1+float(k)*3.),i_=floor(g_);float near_=9.;vec2 at_=vec2(0.);
+        for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c_=i_+vec2(i,j),h_=fract(sin(vec2(dot(c_,vec2(127.1,311.7)),dot(c_,vec2(269.5,183.3)))+float(k)*9.)*43758.5453),d_=g_-c_-.5-.7*(h_-.5);float r_=dot(d_,d_);if(r_<near_){near_=r_;at_=d_;}}
+        sum_+=(k==0?.62:.38)*(smoothstep(.62,.02,near_)*(.80+.55*clamp(at_.y+.25,-.3,.6))-.52)*(1.-smoothstep(size_*.30,size_*.9,p_));}
+       diffuseColor.rgb*=mix(clamp(1.+1.05*sum_,.45,1.60),1.,bark_);}`:''}
       #ifdef DENSE
       // As in web/near-trees.ts: the plumes of an old cypress are of one dusty olive.
       diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(1.00,1.09,.62),.20);
       #endif
       // Grey bark has almost as much blue as green, a leaf never has. Bark takes no dye, and it looks out sideways,
       // over the ground and into the wood, so that it counts less of the sky than a leaf in its place.
-      float stem_=${dense(name)?'0.':twoTone(name)?'1.-smoothstep(1.9,2.8,diffuseColor.g/max(diffuseColor.b,.002))':'max(bark_,smoothstep(1.02,1.16,diffuseColor.r/max(diffuseColor.g,.002)))'};
-      diffuseColor.rgb*=${twoTone(name)||name==='giant4b'?'mix(dye,vec3(dot(dye,vec3(.3,.6,.1))),stem_)':'dye'}*leaf*mix(.94+.11*stir.x/max(breath.z,.05),1.,stem_);diffuseColor.rgb=diffuseColor.rgb*mix(sap,vec3(1.),stem_)*mix(1.,bole,stem_)+canopy.w*leaf*(1.-stem_);
+      float stem_=${dense(name)?'0.':twoTone(name)?'1.-smoothstep(1.9,2.8,diffuseColor.g/max(diffuseColor.b,.002))':`max(bark_,smoothstep(${tawny(name)?'1.22,1.38':'1.02,1.16'},diffuseColor.r/max(diffuseColor.g,.002)))`};
+      diffuseColor.rgb*=${twoTone(name)||name==='giant4b'?'mix(dye,vec3(dot(dye,vec3(.3,.6,.1))),stem_)':dome_?'mix(dye,vec3(1.),stem_)':'dye'}*leaf*mix(.94+.11*stir.x/max(breath.z,.05),1.,stem_);diffuseColor.rgb=diffuseColor.rgb*mix(sap,vec3(1.),stem_)*mix(1.,bole,stem_)+canopy.w*leaf*(1.-stem_);
       ${name.startsWith('maple3')?'// The white boughs of a sycamore lie in the shade of their own leaves; from far off they glimmer and do not shine.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.40,.385,.33),stem_);':''}
-      ${name.startsWith('roman')?'// The plates of an old umbrella pine are grey with a little red in them, not orange.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.44,.42,.45),stem_);':''}
+      ${name.startsWith('roman')?'// The plates of an old umbrella pine are grey with a little red in them, not orange.\n      diffuseColor.rgb*=mix(vec3(.63,.525,.46),vec3(.49,.475,.40),stem_);':''}
       ${name==='bush0'?'{float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.30,.26),smoothstep(.66,.34,(hi-lo)/max(hi,.001)));}':''}
       #if UMBRELLA
       // Mature needles are a deep, dusty green over grey-brown plates.
@@ -380,10 +394,10 @@ ${flaming(name)?`
       #endif`)
      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
      .replace('#include <aomap_fragment>',petals(name)?'reflectedLight.indirectDiffuse*=(min(1.,lit1.z*1.05)+.18)*vec3(1.17,.95,.87);':`reflectedLight.indirectDiffuse*=canopy.y*min(1.,lit1.z*1.15+.03)*pow(lit1.z*2.9+.03,gaps.y-1.)*${filtered('lit1.z*(1.-.65*stem_)')};`)
-    if(name.startsWith('roman'))shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',brushed('stem_','.71','-.34'))
+    if(dome_)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',name.startsWith('roman')?brushed('stem_','.68','-.34'):brushed('stem_','.80','-.20'))
    }
    Object.assign(mat,{defines:{...(dense(name)?{DENSE:1}:{}),...(spread(name)?{NEEDLES:spread(name)}:{}),THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
-   mat.customProgramCacheKey=()=>'crown11'+sides+roof+flaming(name)+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
+   mat.customProgramCacheKey=()=>'crown26'+sides+tawny(name)+roof+flaming(name)+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+name.startsWith('grove')+dome_+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);dissolve(m,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m);onlyWhere(m,s,g)
    if(!roof&&shade){
     m.castShadow=true

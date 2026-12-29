@@ -87,6 +87,8 @@ if(mode==='shot'){
      for(const o of sc.children)if(!before.has(o)&&o!==root)root.attach(o)
     }
     view.land.distant?.stale()
+    // The big screens show a round that is under way, as on a photograph of one.
+    view.land.board?.(...(job.board??['48.36','0','IRL  14  Aoife Brannock  Corran','NEXT  15']))
     let tris=0,calls=0
     root.updateMatrixWorld(true)
     root.traverseVisible(o=>{if(!o.isMesh)return;calls++;const g=o.geometry,n=(g.index?g.index.count:g.attributes.position.count)/3;tris+=n*(o.isInstancedMesh?o.count:1)})

@@ -84,7 +84,7 @@ export function courses(b:Body,paints:T.Material|readonly T.Material[],a:P3,c:P3
    if(old){const t=1+old*(.24*lot(A,1)-.14);b.hue=[t,t,t]}if(stain)b.hue=stain(A)
    b.quad(m,up(A,.01),up(B,.01),up(B,thick+.01),up(A,thick+.01),lay);b.quad(m,up(A,thick+.01),up(B,thick+.01),up(C,.012),up(D,.012),lay)
    // A few tiles that slipped in some storm and were replaced from another bath.
-   if(old&&w>2.5&&lot(A,2)<.17*old){const e=lot(A,3),x=.06+.6*e,y=min(.97,x+(.4+1.1*lot(A,5))*k/w);b.hue=e<.55?[1.22,1.12,1.03]:[.68,.69,.72];b.quad(m,up(along(A,B,x),thick+.017),up(along(A,B,y),thick+.017),up(along(D,C,y),.02),up(along(D,C,x),.02),lay)}}}
+   if(old&&w>2.5&&lot(A,2)<(stain?.05:.17)*old){const e=lot(A,3),x=.06+.6*e,y=min(.97,x+(.4+1.1*lot(A,5))*k/w);b.hue=e<.55?[1.22,1.12,1.03]:[.68,.69,.72];if(stain){const q=stain(A);b.hue=[b.hue[0]*q[0],b.hue[1]*q[1],b.hue[2]*q[2]]}b.quad(m,up(along(A,B,x),thick+.017),up(along(A,B,y),thick+.017),up(along(D,C,y),.02),up(along(D,C,x),.02),lay)}}}
  b.hue=undefined
  if(under)b.quad(under,up(e,-.03),up(d,-.03),up(c,-.03),up(a,-.03),lay)
 }
@@ -100,11 +100,11 @@ export function gable(f:Face,g:Gable){
  crest(b,g.ridge??one(g.tiles),f.at(mid,top+.06,F+.04),f.at(mid,top+.06,B),.24,.12)
 }
 // Four slopes over a rectangle, the ridge along its longer side.
-export function hip(f:Face,o:{u0:number,u1:number,o0:number,o1:number,v:number,rise:number,tiles:T.Material|readonly T.Material[],trim:T.Material,under?:T.Material,step?:number,flat?:number}){
+export function hip(f:Face,o:{u0:number,u1:number,o0:number,o1:number,v:number,rise:number,tiles:T.Material|readonly T.Material[],trim:T.Material,under?:T.Material,step?:number,flat?:number,/* how proud each course lies: thin for slates */thick?:number,stain?:(p:P3)=>P3}){
  const {b}=f,w=o.u1-o.u0,d=o.o1-o.o0,q=min(w,d)/2*(1-(o.flat??0)),v=o.v,t=v+o.rise,A=(u:number,z:number,h:number)=>f.at(u,h,z),{u0,u1,o0,o1}=o
  const i0=u0+q,i1=u1-q,j0=o0+q,j1=o1-q
- courses(b,o.tiles,A(u0,o1,v),A(u1,o1,v),A(i1,j1,t),A(i0,j1,t),o.step,o.under);courses(b,o.tiles,A(u1,o0,v),A(u0,o0,v),A(i0,j0,t),A(i1,j0,t),o.step,o.under)
- courses(b,o.tiles,A(u1,o1,v),A(u1,o0,v),A(i1,j0,t),A(i1,j1,t),o.step,o.under);courses(b,o.tiles,A(u0,o0,v),A(u0,o1,v),A(i0,j1,t),A(i0,j0,t),o.step,o.under)
+ courses(b,o.tiles,A(u0,o1,v),A(u1,o1,v),A(i1,j1,t),A(i0,j1,t),o.step,o.under,o.thick,o.stain);courses(b,o.tiles,A(u1,o0,v),A(u0,o0,v),A(i0,j0,t),A(i1,j0,t),o.step,o.under,o.thick,o.stain)
+ courses(b,o.tiles,A(u1,o1,v),A(u1,o0,v),A(i1,j0,t),A(i1,j1,t),o.step,o.under,o.thick,o.stain);courses(b,o.tiles,A(u0,o0,v),A(u0,o1,v),A(i0,j1,t),A(i0,j0,t),o.step,o.under,o.thick,o.stain)
  if(j1-j0>.05&&i1-i0>.05)b.quad(one(o.tiles),A(i0,j1,t),A(i1,j1,t),A(i1,j0,t),A(i0,j0,t))
  else crest(b,one(o.tiles),A(i0,(j0+j1)/2,t+.05),A(max(i1,i0+.3),(j0+j1)/2,t+.05),.24,.12)
  for(const [p,r] of [[[u0,o1],[i0,j1]],[[u1,o1],[i1,j1]],[[u0,o0],[i0,j0]],[[u1,o0],[i1,j0]]])crest(b,one(o.tiles),A(p[0],p[1],v+.05),A(r[0],r[1],t+.05),.2,.09)

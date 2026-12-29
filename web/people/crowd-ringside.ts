@@ -1,10 +1,13 @@
 // Who works round the ring and not in it: the crew on their chairs behind the rail, whoever works a camera, photographers,
 // stewards. An arena puts them down with a role (web/arena/real/ringside.ts); here they get their clothes and what they do.
 import {cast,type Person,type Role} from '../crowd'
+import {stops} from '../../content/circuit'
 import type {Guest} from './crowd-parties'
 import {uniform} from './crowd-lane'
 
 const {floor}=Math,old=['b07','m02','m05','b05'] as const
+// Officials of a show under a roof. Those of the library have a straw hat on, and nobody keeps that on in a hall.
+const bare=['b01','w04','b05','w02','b02','w01','b04','w03'] as const,roofed=(site:number|undefined)=>site!==undefined&&['hall','glass'].includes(stops[site].scene)
 const works=new Set<Role>(['crew','lens','staff','tv','veteran'])
 export const isAtWork=(p:Person)=>!!p.role&&works.has(p.role)
 export function ringsideOf(p:Person,site:number|undefined,i:number):Guest{
@@ -18,5 +21,6 @@ export function ringsideOf(p:Person,site:number|undefined,i:number):Guest{
  if(p.role==='lens'){const who=cast.lens[k%3];return {...base,who,figure:'standing'+who,cloth:0xcfccc3,job:sit?'kneels':'press',follow:1.2}}
  // Only the crew has learned to sit: a steward on a chair is one of them in a white shirt.
  if(sit)return {...base,who:cast.crew[k%2],figure:'standing'+cast.crew[k%2],cloth:[0xe6e2d6,0x1f2a44,0xd9d5c8][k%3],job:'crew',has:'seat'}
- const who=cast.official[k%3];return {...base,who,figure:'standing'+who,cloth:0xcfccc3,job:'waits',follow:.9}
+ const who=cast.official[k%3];if(roofed(site)){const scan=bare[k%bare.length],coat=[0x17181b,0x1d2436,0x22242a,0x2b2d33][k%4];return {...base,who,scan,cloth:coat,dressed:scan==='b04'?{cloth:coat}:{top:coat,cloth:coat},job:'waits',follow:.9}}
+ return {...base,who,figure:'standing'+who,cloth:0xcfccc3,job:'waits',follow:.9}
 }

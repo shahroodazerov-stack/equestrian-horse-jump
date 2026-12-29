@@ -14,6 +14,8 @@ const {PI,sin,cos,min,max,hypot,floor,abs}=Math
 // Its middle line, how high the deck and the edge of the roof lie, metres along it from the end over the avenue.
 const long=74,at=(s:number)=>{const t=s/long,a=2.62-.50*t,R=118;return {x:-67+R*(cos(a)-cos(2.62))*.80+4*t,z:-66-R*(sin(a)-sin(2.62))*1.12-6*t,deck:5.25-3.3*max(0,(t-.36)/.64)**1.75-1.0*max(0,(.36-t)/.36)**2,a}}
 const way=(s:number)=>{const p=at(s-.5),q=at(s+.5),l=hypot(q.x-p.x,q.z-p.z);return [(q.x-p.x)/l,(q.z-p.z)/l] as const}
+// Its middle line for those who walk over it, and how high they go.
+export const deck={way:Array.from({length:22},(_,i)=>{const p=at(4+i*2.7);return [p.x,p.z] as const}),y:(x:number,z:number)=>{let y=0,k=1e9;for(let s=2;s<66;s+=.5){const p=at(s),d=hypot(p.x-x,p.z-z);if(d<k)k=d,y=p.deck}return y+.02}}
 export function bridge(st:Stage,b:Body,g:Glow){
  const {low}=st,{r,guest}=guests(st,5519),bay=5.3,bays=floor((long-3)/bay)
  // A point of the bridge: s along it, o across it (towards the ring is more), h over its deck.

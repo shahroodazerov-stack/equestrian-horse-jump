@@ -7,6 +7,7 @@ import {Kit} from './kit'
 import {glow,lamps} from './lamps'
 import {reflection,sunMap} from './shade'
 import {steam} from './steam'
+import {streaks} from './streaks'
 
 export type City={mirror:T.Texture,dry?:boolean,step:(t:number)=>void}
 export type Plan=(low:boolean)=>Kit
@@ -31,7 +32,7 @@ export function raise(root:T.Object3D,plan:Plan,at:Light):City{
   const q=sun===l&&m[0]?m[0]:facade(k,sun,l.night?undefined:sunMap(k.back?k.solids.filter(o=>side(o.c[0][2])):k.solids,sun.sun,l.low?512:1024));m.push(q)
   const o=new T.Mesh(g,q);o.name=name;o.userData.noShadow=true;root.add(o)
  }
- const small=k.lamps.length?lamps(k,l):undefined,air=k.plain&&!l.night?undefined:glow(l,k),white=k.steam.length?steam(k,l):undefined,more=[small,air,white].filter(o=>o!==undefined);if(more.length)root.add(...more)
+ const small=k.lamps.length?lamps(k,l):undefined,air=!k.plain||l.night?glow(l,k):k.ice&&!l.low?streaks(l,k):undefined,white=k.steam.length?steam(k,l):undefined,more=[small,air,white].filter(o=>o!==undefined);if(more.length)root.add(...more)
  // The painted hills would stand in the middle of the bay. This town has its own far shore.
  const hills=l.sc.getObjectByName('Surveyed horizon');if(hills&&(!k.plain||k.dry))hills.visible=false
  const times=[...m,...more.map(o=>o.material as T.ShaderMaterial)].map(q=>q.uniforms.time)

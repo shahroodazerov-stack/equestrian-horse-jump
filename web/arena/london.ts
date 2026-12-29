@@ -9,12 +9,13 @@ import type {Setting} from './places'
 import type {Building} from '../estate'
 import {along,ribbon} from './real/ribbon'
 import {gear,type Put} from './real/ringside'
+import {strolls} from './real/passing'
 import {hallScreen} from './real/screen'
 import type {Built,Stage} from './real/stage'
 import {works} from './real/works'
 import {atHome,yard} from './real/yard'
 import {atWork} from './london-crew'
-import {floors,furniture,planting} from './london-grounds'
+import {floors,furniture,path,planting,rise} from './london-grounds'
 import {hospital} from './london-hospital'
 import {lowCrowns,mine,town} from './london-town'
 import {crest,panels} from './london-signs'
@@ -30,6 +31,9 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
  const near=works(s,95);podium(near.k);corner(near.k);const screens=towers(near.k);near.end('Gate and towers');yield
  const work=yard(s,98),G:Put[]=[],feet=atWork(work.k,s,G);work.end();gear(s,G);yield
  const back=works(s,96,[512,512]);yards(back.k);back.end('Yards');yield
+ // Who is on the move: along the road between the boards and the open seats, on the gravel behind them, up the way to the court and
+ // along the front of the hospital, where the residents take the air.
+ const mid=(path.z0+path.z1)/2;strolls(s.sc,[{way:[[30.9,-58],[31.2,-14],[31.0,12],[29.0,16],[28.8,25],[31.0,29],[31.1,56]],y:.012,n:9,wide:.5},{way:[[39.2,-56],[39.6,-10],[40.4,24],[39.4,52],[39.8,88]],y:.02,n:13,wide:2.6},{way:[[41,mid+1],[69,mid-1.6],[94,mid+1.2],[124,mid]],y:x=>x<70?.02:rise(x)+.03,n:7,wide:3},{way:[[111.4,-58],[111,-8],[111.6,52],[111.2,92]],y:1.53,n:8,wide:1.4},{way:[[91.2,-60],[91.4,10],[91,60],[91.3,96]],y:.58,n:6,wide:1.8}],{low:s.low,seed:909})
  // The boards. Printed cloth, but along the road and beside the gate it is light.
  const f=s.floor,at=(x:number,z:number)=>along(f,x,z),b=yard(s,97),X=f.half+1,N=-f.north-1
  ribbon(s,b.k.b,f,{panels,h:.98,foot:.03,glow:.16,runs:[

@@ -1,7 +1,10 @@
 // What lies between the ring of Baji Koen and its houses: the white rail on its kerb, lanes of asphalt, the brown track for the
 // vets, two low stands, the raised walks with their cloth, tents of shade for the grooms.
+import {pieces} from './real/pieces'
 import {group} from '../mesh'
 import {flag} from '../flags'
+import {craftMaterial,Craft} from './fences-craft'
+import {tractor,water} from './machines'
 import {lamp} from '../bulbs'
 import {Body,along,type P3} from './body'
 import {span,type Cloth} from './tokyo-boards'
@@ -73,7 +76,9 @@ export function lanes(s:Stage,cloth:Cloth){
  // The purple pen beside the gate, where the grooms stand.
  for(const [p,q] of [[[-41.3,63.4],[-34.6,63.4]],[[-34.6,63.4],[-34.6,67.2]]] as [P2,P2][])drape(cloth,'low',p,q,.02,1.15,3)
  lights.name='Lamps of the walks'
- const hold=group(s.root);hold.name='Rail and lanes';b.into(hold);settle(hold,{cell:70})
+ // Photograph 1068: the blue tractor of the course and the white tank wait in the gap beside the main stand, ready for the next break.
+ {const k=new Craft(low,2021,.7);k.in(48.6,0,-57.6,()=>tractor(k,'modern',0x1f4f9e,0xe4e6e6,'leveller',.6),{ry:PI-.06});k.in(55.4,0,-57.2,()=>water(k,'lorry',0xe9e9e4),{ry:PI+.03});const m=k.build(craftMaterial(s.site,low,true),false);m.name='Tractor and tank';group(s.root).add(m)}
+ const hold=group(s.root);hold.name='Rail and lanes';b.into(hold);pieces(settle(hold,{cell:70}))
 }
 // Before the main office stood the seats of two makers: whole blocks in slate grey, others in a blue that the sun has bleached,
 // one of them with the blue only in its upper rows.

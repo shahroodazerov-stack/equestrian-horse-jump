@@ -8,7 +8,7 @@ import {group} from '../mesh'
 import type {Stage} from './real/stage'
 
 const {PI,round,sin,cos,max}=Math
-const brick=()=>paint('brick',0x6f4438),stone=()=>paint('stone',0xc9bda4),slate=()=>paint('sheet',0x5c6268),white=()=>paint('timber',0xf1efe8),pane_=()=>paint('glass',0x3c474d)
+const brick=()=>paint('brick',0x6f4438),stone=()=>paint('stone',0xc9bda4),slate=()=>paint('sheet',0x625d5b),white=()=>paint('timber',0xf1efe8),pane_=()=>paint('glass',0x3c474d)
 const eave=11.6,rise=6.4
 // One range of the house: rows of windows on both long sides, bands of stone, a hipped roof with dormers.
 function range(b:Body,x:number,z:number,yaw:number,w:number,d:number,low:boolean,near=true){
@@ -30,13 +30,13 @@ export function liggett(s:Stage){
  for(const u of [-4.1,4.1])f.box(S,u-.5,u+.5,0,5.2,2.2,2.5,'k');for(const u of [-9.4,-6.2,6.2,9.4])b.turn(S,f.at(u,0,3)[0],f.at(u,0,3)[2],[[.62,1.2],[.5,11],[.72,11.4]],low?6:10);f.box(S,-w/2,w/2,0,1.2,2.2,3.8,'k')
  f.box(S,-w/2-.3,w/2+.3,11.4,12.9,2.2,3.9,'k');b.tri(S,f.at(-w/2-.3,12.9,3.9),f.at(w/2+.3,12.9,3.9),f.at(0,17.6,3.9));for(const e of [-1,1])b.quad(slate(),f.at(e<0?0:w/2+.5,e<0?17.8:12.9,4.1),f.at(e<0?0:w/2+.5,e<0?17.8:12.9,-10),f.at(e<0?-w/2-.5:0,e<0?12.9:17.8,-10),f.at(e<0?-w/2-.5:0,e<0?12.9:17.8,4.1))
  // The cupola: a square foot with urns, eight arches, a dome and a vane.
- const [cx,,cz]=[35,0,-340],W=white(),y=22.8,m=low?8:16;b.slab(W,cx,y+2.2,cz,7.4,4.4,7.4,'b');b.slab(W,cx,y+4.6,cz,8,.5,8,'b');b.turn(W,cx,cz,[[3.1,y+4.8],[3.1,y+6]],m);
- for(let i=0;i<8;i++){const a=PI*(i+.5)/4;b.bar(W,[cx+2.75*sin(a),y+6,cz+2.75*cos(a)],[cx+2.75*sin(a),y+11,cz+2.75*cos(a)],.75,.75)}b.turn(paint('glass',0x8b9598),cx,cz,[[2.4,y+6],[2.4,y+10.6]],m)
- b.turn(W,cx,cz,[[3.3,y+10.6],[3.4,y+11.6],[2.9,y+11.8],[2.75,y+13.1],[2.1,y+14.6],[1.1,y+15.6],[.3,y+16],[.12,y+17.4],[0,y+20]],m);for(const i of [-1,1])for(const j of [-1,1])b.turn(W,cx+i*3.3,cz+j*3.3,[[.2,y+4.8],[.45,y+5.5],[.1,y+6.3],[0,y+6.6]],6)
+ const [cx,,cz]=[35,0,-340],W=white(),y=22.8,m=low?8:16,v=(t:number)=>y+.6*t,r=.74;b.slab(W,cx,v(2.2),cz,6,2.7,6,'b');b.slab(W,cx,v(4.6),cz,6.4,.36,6.4,'b');b.turn(W,cx,cz,[[3.1*r,v(4.8)],[3.1*r,v(6)]],m)
+ for(let i=0;i<8;i++){const a=PI*(i+.5)/4;b.bar(W,[cx+2.75*r*sin(a),v(6),cz+2.75*r*cos(a)],[cx+2.75*r*sin(a),v(11),cz+2.75*r*cos(a)],.56,.56)}b.turn(paint('glass',0x59646a),cx,cz,[[2.4*r,v(6)],[2.4*r,v(10.6)]],m)
+ b.turn(W,cx,cz,[[3.3*r,v(10.6)],[3.4*r,v(11.6)],[2.9*r,v(11.8)],[2.75*r,v(13.1)],[2.1*r,v(14.6)],[1.1*r,v(15.6)],[.24,v(16)],[.10,v(17.4)],[0,v(20)]],m);for(const i of [-1,1])for(const j of [-1,1])b.turn(W,cx+i*2.5,cz+j*2.5,[[.16,v(4.8)],[.34,v(5.5)],[.08,v(6.3)],[0,v(6.6)]],6)
  // Between two broad dark stacks the middle of the long house stands a storey higher. From the ring this is all of it that looks over the trees: a line of
  // slate with a stack at either end, and the white cupola over it.
- const M=new Face(b,35,0,-340,0);M.box(brick(),-37,37,eave,17.2,-8.4,8.4,'bt');for(const o of [-1,1])b.quad(slate(),M.at(-37.4*o,17,9.2*o),M.at(37.4*o,17,9.2*o),M.at(37.4*o,24.2,0),M.at(-37.4*o,24.2,0));M.box(white(),-37.4,37.4,16.7,17.1,9,9.3,'k')
- for(const e of [-1,1]){const u=e*37.6;M.box(paint('brick',0x4d3a35),u-1.7,u+1.7,eave,27.6,-3.4,3.4,'b');M.box(stone(),u-1.9,u+1.9,27.6,28.1,-3.6,3.6,'b');for(const o of [-2.2,-.7,.8,2.3])b.pipe(paint('render',0x8a6a55),[M.at(u,28.1,o),M.at(u,28.9,o)],.28,5)}
+ const M=new Face(b,35,0,-340,0);M.box(brick(),-26,26,eave,17.2,-8.4,8.4,'bt');for(const o of [-1,1])b.quad(slate(),M.at(-26.4*o,17,9.2*o),M.at(26.4*o,17,9.2*o),M.at(26.4*o,24.2,0),M.at(-26.4*o,24.2,0));M.box(white(),-26.4,26.4,16.7,17.1,9,9.3,'k')
+ for(const e of [-1,1]){const u=e*26.6;M.box(paint('brick',0x4d3a35),u-1.7,u+1.7,eave,27.6,-3.4,3.4,'b');M.box(stone(),u-1.9,u+1.9,27.6,28.1,-3.6,3.6,'b');for(const o of [-2.2,-.7,.8,2.3])b.pipe(paint('render',0x8a6a55),[M.at(u,28.1,o),M.at(u,28.9,o)],.28,5)}
  stacks(b,-84,-341,20.6);stacks(b,184,-347,20.6)
- const g=group(s.root);g.name='Liggett Hall';b.into(g);settle(g,{cast:false});return max(eave,y)
+ /* Measured over the trees on the picture from the gate: the ridge stands fifteen metres over the sand of the ring, the point of the cupola twenty-six. The lawn falls away on the way there. */const g=group(s.root);g.name='Liggett Hall';b.into(g);g.position.y=-9.1;settle(g,{cast:false});return max(eave,y)
 }

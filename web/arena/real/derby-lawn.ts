@@ -47,5 +47,7 @@ export function derbyLawn(k:Work,s:Stage){
  const [sx,sz]=lawn.slant;covered(k,new Face(b,sx,0,sz,-PI/4),4.4,2.2,2);for(const e of [-1,1])pair(sx+e*2.05,sz+e*2.05,PI/4,.72,1.95)
  const [fx,fz]=lawn.far;covered(k,new Face(b,fx,0,fz,PI/2),4.0,2.2,4);for(const e of [-1,1])pair(fx,fz+e*2.6,0,.66,1.75)
  const [hx,hz]=lawn.hollow;hollow(k,hx,hz,10.6,3.3);for(const x of [-10.3,0,10.3])for(const e of [-1,1])pair(hx+x,hz+e*3.45,e*.2,x?.68:.75,x?2.0:1.8)
+ // Under them, where the mower turns away, ferns and long grass have grown together into a skirt (0195, 0115).
+ for(const [i,q] of bushes.entries()){const c=(j:number)=>lot([i,j,1818]),full=c(1)<.62,m=low?5:full?17:9;for(let j=0;j<m;j++){const a=6.283*(j+.7*c(j+20))/m,R=q.w/2*(.93+.30*c(j+40)),x=q.x+R*cos(a),z=q.z+R*sin(a);if(full&&c(j+60)<.74)l.tuft('fern',x,-.02,z,.46+.26*c(j+80),.30+.22*c(j+100),low?2:3,{ao:.72,tint:new T.Color(.46+.2*c(j+120),.60+.16*c(j+130),.26),yaw:a});else l.tuft('grass',x,-.02,z,.16+.10*c(j+80),.16+.20*c(j+100),low?2:3,{ao:.80,tint:new T.Color(.74+.26*c(j+120),.76+.16*c(j+130),.26)})}}
  g.end(aside(s));thujas(aside(s),bushes,low)
 }

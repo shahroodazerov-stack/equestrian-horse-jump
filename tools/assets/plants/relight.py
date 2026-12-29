@@ -2,7 +2,7 @@
 
 SRC is a folder that grow.py has filled, DST gets the light sheet of the pictures and the built tree again. What reaches a leaf
 (T, 0 to 1) becomes T^GAMMA, as if the leaves took GAMMA times as much away, and the pictures are GAIN bright where it is 1.
-EVEN is the value `even` the species was grown with. The umbrella pines of Rome: .52 .80 .92, its cypresses: 1.55 2.7 1.75."""
+EVEN is the value `even` the species was grown with. The cypresses of Rome: 1.55 2.7 1.75. Its umbrella pines stand as they were grown."""
 import sys,json,os
 import numpy as np
 from PIL import Image

@@ -26,6 +26,7 @@ for p,t in A:
         h=S.number(t.get('height')) or (S.number(t.get('building:levels')) or 0)*3.4;u=(c.x*7.31+c.y*3.17)%1
         if not h:h=(5.5+3.5*u) if q.area<300 else 8+8*u if q.area<700 else 11+12*u
         y=float(up(np.array([c.x]),np.array([c.y]))[0])-foot
+        if y>SITES[name].get('crest',1e4):continue      # up there it would stand above the ridge in the painted horizon, as in survey.py
         r=list(q.simplify(2.2).exterior.coords)[:-1]
         if len(r)<3:continue
         if Polygon(r).exterior.is_ccw:r=r[::-1]
