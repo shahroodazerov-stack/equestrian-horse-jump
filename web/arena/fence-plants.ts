@@ -333,15 +333,27 @@ const talls:Record<Tall,(g:G,y:number)=>void>={
  pillar:(g,y)=>column(g,y,1.30,.235),
  // A weeping fig as every garden centre in Andalusia sells it: three thin stems, a crown a little wider than an arm is long, its small dark leaves
  // hanging down in tiers with gaps between them, and lighter ones at the ends.
- ficus:({k,l,r},y)=>{const m=M('bark',0x9a907d,{wear:.05}),n=k.low?210:l.fine<.4?520:1150,lobe=[r()*6,r()*6,r()*6],bare=r()<.5?.36:0,H=1.30+.14*r()-bare*.8;for(let i=0;i<4;i++){const a=i*1.6+r(),q=.10+.05*r();k.rod(m,[.035*cos(a),y-.03,.035*sin(a)],[.05*cos(a+.7),y+.42,.05*sin(a+.7)],.014,.010,k.low?3:5);k.rod(m,[.05*cos(a+.7),y+.42,.05*sin(a+.7)],[q*cos(a+.4),y+.92,q*sin(a+.4)],.010,.005,k.low?3:5)}
+ ficus:({k,l,r},y)=>{const m=M('bark',0x9a907d,{wear:.05}),n=k.low?150:l.fine<.4?360:700,lobe=[r()*6,r()*6,r()*6],bare=r()<.5?.36:0,H=1.30+.14*r()-bare*.8;for(let i=0;i<4;i++){const a=i*1.6+r(),q=.10+.05*r();k.rod(m,[.035*cos(a),y-.03,.035*sin(a)],[.05*cos(a+.7),y+.42,.05*sin(a+.7)],.014,.010,k.low?3:5);k.rod(m,[.05*cos(a+.7),y+.42,.05*sin(a+.7)],[q*cos(a+.4),y+.92,q*sin(a+.4)],.010,.005,k.low?3:5)}
   // Some were sold as a bush and grow from the rim, others as a small tree on a bare foot (0182).
-  const wide=k.low?1.75:n<600?1.32:1,round_=(v:number,a:number)=>.335*sqrt(max(.03,1-(max(0,v-.42)/.60)**2))*(.74+.26*min(1,v/.24))*(1+.14*sin(a*2+lobe[0]+4*v)+.15*sin(a*3+lobe[1]-9*v)+.10*sin(a*5+lobe[2]+15*v))
+  const wide=k.low?1.75:n<500?1.32:1,round_=(v:number,a:number)=>.335*sqrt(max(.03,1-(max(0,v-.42)/.60)**2))*(.74+.26*min(1,v/.24))*(1+.14*sin(a*2+lobe[0]+4*v)+.15*sin(a*3+lobe[1]-9*v)+.10*sin(a*5+lobe[2]+15*v))
   // What is behind the outer leaves is more leaves, in the shade of them: no body, but one does not see the lawn through it either.
-  for(let i=0,c=k.low?16:44;i<c;i++){const v=.06+.80*(i+.5)/c,a=i*2.39996+r(),q=round_(v,a)*(.16+.34*r()),f=.40+.22*r();l.twig('boxT',q*cos(a),y+.04+bare+H*v,q*sin(a),[cos(a)+(r()-.5),.7*(r()-.3),sin(a)+(r()-.5)],(k.low?.52:.36)*(.8+.4*r()),r()*PI,{ao:.42,sway:.16,n:[cos(a)*.7,.4,sin(a)*.7],tint:C(f*.86,f*.96,f*.72)})}
+  for(let i=0,c=k.low?16:44;i<c;i++){const v=.06+.80*(i+.5)/c,a=i*2.39996+r(),q=round_(v,a)*(.16+.34*r()),f=.40+.22*r();l.twig('bayT',q*cos(a),y+.10+bare+H*v,q*sin(a),[cos(a)+(r()-.5),-.4+.5*r(),sin(a)+(r()-.5)],(k.low?.50:.40)*(.8+.4*r()),r()*PI,{ao:.42,sway:.16,n:[cos(a)*.7,.4,sin(a)*.7],tint:C(f*.86,f*.92,f*.66)})}
   // Its crown is a cloud of small narrow leaves from the rim of the pot up to a man's chin. They hang, in tiers, lower on one side than on the other, dull olive
   // with a grey gloss where the sky lies on them; the longest twigs hang down past the rest (0174).
-  for(let i=0;i<n;i++){const v=((i+.5)/n)**.92,a=i*2.39996+.8*r(),deep=r(),low_=.09*sin(a+lobe[0]),q=round_(v,a)*(1-.46*deep*deep)*(1+.10*(r()<.2?r():0)),tip=(1-deep)*(1-deep),f=(.66+.62*r())*(.80+.30*v)*(.86+.50*tip),hang=r()<.14?.05+.10*r():0;
-   l.twig(i%5<3?'oliveT':'boxT',q*cos(a),y+.05+bare+low_*(1-v)+H*v-hang,q*sin(a),[cos(a)*.8+(r()-.5)*.7,-.75+1.15*v*v+(r()-.5)*.6,sin(a)*.8+(r()-.5)*.7],(i%5<3?.215:.165)*wide*(.66+.56*r()),r()*PI,{ao:min(1,.44+.28*v+.36*(1-deep)),sway:.20+.25*v,n:[cos(a)*.8,.35+.5*v,sin(a)*.8],tint:C(f*(.86+.26*tip),f*(.90+.20*tip),f*(.80+.10*tip))})}
+  // From far away a twig is one card. Near by each leaf is one of its own, pointed, as long as a finger, two rows along a thin twig that starts up and hangs over.
+  for(let i=0,m_=l.low?n:round(n*.26);i<m_;i++){const v=((i+.5)/m_)**.92,a=i*2.39996+.8*r(),deep=r(),low_=.09*sin(a+lobe[0]),q=round_(v,a)*(l.low?(1-.46*deep*deep)*(1+.10*(r()<.2?r():0)):.42+.34*r()),tip=(1-deep)*(1-deep),f=(l.low?1:.62)*(.66+.62*r())*(.80+.30*v)*(.86+.50*tip),hang=r()<.14?.05+.10*r():0;
+   l.twig('bayT',q*cos(a),y+.05+bare+low_*(1-v)+H*v-hang,q*sin(a),[cos(a)*.8+(r()-.5)*.7,-.75+1.15*v*v+(r()-.5)*.6,sin(a)*.8+(r()-.5)*.7],.27*wide*(.70+.62*r()),r()*PI,{ao:min(1,.44+.28*v+.36*(1-deep)),sway:.20+.25*v,n:[cos(a)*.8,.35+.5*v,sin(a)*.8],tint:C(f*(.90+.34*tip),f*(.88+.24*tip),f*(.70+.10*tip))})}
+  if(!l.low)for(let i=0,m_=l.fine<.4?120:230;i<m_;i++){
+   const v=((i+.5)/m_)**.92,a=i*2.39996+.8*r(),deep=r(),q=round_(v,a)*(.98-.40*deep*deep),low_=.09*sin(a+lobe[0]),side=(r()-.5)*1.3,X=cos(a+side),Z=sin(a+side),len=(.14+.17*r())*(r()<.15?1.5:1),up=.55*v+.35*(r()-.3),bend=.75+.75*r(),own=(.70+.45*r())*(.72+.36*v)*(1-.30*deep),young=r()<.16?1:0
+   for(let j=0;j<8;j++){
+    const t=(j+.6)/8,e=j%2?1:-1,px=q*cos(a)+X*len*t*.8,py=y+.06+bare+low_*(1-v)+H*v+len*(up*t-bend*t*t),pz=q*sin(a)+Z*len*t*.8,sy_=up-2*bend*t,h=hypot(.8,sy_)
+    // Off the twig to its side, and by its weight down.
+    const d:P3=[X*.8/h*.6-Z*e*.55+(r()-.5)*.4,sy_/h*.6-.62-.25*r(),Z*.8/h*.6+X*e*.55+(r()-.5)*.4],g=hypot(...d),D:P3=[d[0]/g,d[1]/g,d[2]/g],tw=(r()-.5)*1.5,o=[-D[2],0,D[0]],og=hypot(o[0],o[2])||1,A:P3=[o[0]/og,0,o[2]/og],B:P3=[D[1]*A[2],D[2]*A[0]-D[0]*A[2],-D[1]*A[0]],W:P3=[A[0]*cos(tw)+B[0]*sin(tw),B[1]*sin(tw),A[2]*cos(tw)+B[2]*sin(tw)]
+    // The upper side is dark and shines: where the sky lies on it, it is grey, and one in five does that.
+    const sky=r()<.20?1:0,f=own*(.70+.55*r())*(1+.9*sky),big=(.072+.030*r())*(1-.25*t*t)
+    l.blade([px,py,pz],D,W,big,big*(.40+.08*r()),big*.12,{ao:min(1,.50+.30*v+.30*(1-deep)*(.6+.4*t)),sway:.24+.25*v,tint:C(f*(.92+.30*young+.10*sky),f*(.80+.16*young+.06*sky),f*(.62-.10*young+.50*sky))})
+   }
+  }
   // At its foot whatever was over from the beds, white and a little pink (0174).
   mound({k,l,r} as G,y-.02,.150,.060,.150,false,{...carpet(habits.petunia,.26,.72)},[petals.white[1],petals.white[1],petals.white[0],petals.pink[1]])},
  // Red ginger, bought in flower: a dozen canes from one root, leaves like oars in two rows, and on some a cone of scarlet scales.
@@ -787,7 +799,7 @@ function model(g:G,role:Role,f:Florist){
  if(g.site===29){possolo(g,role,f);return}
  if(g.site===18){heath(g,role,f,f.colours.length?petals[f.colours[0]]:petals.red,petals[f.colours[1]??f.colours[0]]);return}
  // Under a roof there is no sun to make white white.
- const {k}=g,less=f.bloom===undefined?1:f.bloom<.2?f.bloom*2.8:min(1,.35+f.bloom*1.1),rare=(q:Habit):Habit=>less<1?{...q,n:round(q.n*less),ln:round((q.ln??190)*(1.25-.25*less))}:q,hall=[5,8].includes(g.site),dye=(c:Colour):T.Color[]=>hall&&c==='white'?petals[c].map(q=>q.clone().multiplyScalar(1.42)):petals[c],main=dye(f.colours[0]),second=dye(f.colours[1]??f.colours[0]),hy=(y:number,a:number,h:number,b:number,d:readonly T.Color[],size:number)=>{k.ball(inside,0,y,0,[a*.9,h*.75,b*.8],8);hortensia(g,[0,y-.03,0],[a,h,b],d,{heads:round(9+26*a*size),size:.80*size,age:.45})}
+ const {k}=g,less=f.bloom===undefined?1:f.bloom<.2?f.bloom*2.8:min(1,.35+f.bloom*1.1),rare=(q:Habit):Habit=>less<1?{...q,n:round(q.n*less),ln:round((q.ln??190)*(1.25-.25*less))}:q,hall=[5,8].includes(g.site),dye=(c:Colour):T.Color[]=>hall&&c==='white'?petals[c].map(q=>q.clone().multiplyScalar(1.42)):g.site===30&&c==='white'?petals[c].map(q=>q.clone().multiplyScalar(.70)):petals[c],main=dye(f.colours[0]),second=dye(f.colours[1]??f.colours[0]),hy=(y:number,a:number,h:number,b:number,d:readonly T.Color[],size:number)=>{k.ball(inside,0,y,0,[a*.9,h*.75,b*.8],8);hortensia(g,[0,y-.03,0],[a,h,b],d,{heads:round(9+26*a*size),size:.80*size,age:.45})}
  if(f.pot==='pail'&&role==='tall'){const y=vessel(k,'pail',f.paint,'deep'),red=f.tall==='holly'?.8:.15;loose(g,y,1.02+.22*g.r(),.36,red>.5?C(.62,.56,.46):C(.52,.66,.48),red);return}
  if(f.pot==='pail'&&(role==='ball'||role==='stems')){const y=vessel(k,'pail',f.paint,'round');if(role==='ball'){ball(g,0,y+.21,0,.29);if(!k.low)ball({...g,k:new Craft(true,1,.1)},0,y+.21,0,.28)}else mound(g,y,.33,.30,.33,false,habits.geranium,second);return}
  if(f.pot==='wicker'&&(role==='shrub'||role==='stems'||role==='ball')){

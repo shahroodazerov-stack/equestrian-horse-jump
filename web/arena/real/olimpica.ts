@@ -124,12 +124,14 @@ function beds(k:Work,l:Leaves,f:Face,seed:number,second:T.Color[]){
   for(const e of [-.22,.04,.24]){const p=g.at(e,.14,0);dome(l,'geranium',p,[.20,.15,.18],low?3:6,.17);dome(l,y?'marigolds':'geraniums',[p[0],p[1]+.10,p[2]],[.21,.15,.18],low?4:y?6:9,.16,{bloom:true,from:.05,tints:y?second:red})}
   i++}
  // Green trails over the benches and out of the body.
+ // Most of what one sees up there is green: geraniums that were planted in May and have hung over the edge since (0259).
+ for(const [u,v,o,w] of [[-.22,1.30,.44,.34],[-.05,1.22,-.46,.30],[.06,1.34,.05,.32],[-.95,1.34,.36,.30],[-1.02,1.30,-.18,.34],[.16,1.12,.52,.26],[-.30,1.06,.55,.24],[-.86,1.08,-.55,.26],[1.0,1.06,.12,.30],[.92,1.02,-.24,.26]] as const){const p=f.at(u,v,o);dome(l,'geranium',p,[w,w*.72,w*.86],low?6:22,.17,{from:-.7,tints:[...mid,fresh[1]],lift:.02});if(u*37%1>-.6&&v>1.2)dome(l,'geraniums',[p[0],p[1]+w*.45,p[2]],[w*.7,w*.4,w*.6],low?2:6,.15,{bloom:true,from:.0,tints:red})}
  for(const [u,v,o] of [[-.12,1.20,.30],[-.1,1.26,-.25],[-1.0,1.24,.1],[-.95,1.22,-.34],[.12,1.18,.46]] as const){const p=f.at(u,v,o);dome(l,'ivy',p,[.26,.24,.24],low?5:15,.20,{from:-.5,tints:fresh});dome(l,'geraniums',[p[0],p[1]+.10,p[2]],[.18,.16,.18],low?2:5,.15,{bloom:true,from:.2,tints:red})}
 }
 export function inTheRing(k:Work,s:Stage){
  const {b,low}=k,l=new Leaves(low,3131,low?.5:.62),r=(i:number,j:number)=>lot([i,j,3103])
  const one=new Face(b,8.5,0,16.5,.42),two=new Face(b,-6,0,39,2.15)
- wagonette(k,one,0xa8662c,0x9c5a24,1);beds(k,l,one,31,gold);wagonette(k,two,0x8a4a22,0x7e1718,2);beds(k,l,two,32,lilac)
+ wagonette(k,one,0x8e5a30,0x82502a,1);beds(k,l,one,31,gold);wagonette(k,two,0x8a4a22,0x7e1718,2);beds(k,l,two,32,lilac)
  // The crew sits where there is shade in the late afternoon, and one of them always stands.
  const sit=(f:Face,u:number,o:number,turn:number)=>{const g=f.turned(u,0,o,turn);chair(b,g);const p=g.at(0,0,.02);k.person(p[0],p[1]+.02,p[2],true,g.yaw)}
  sit(one,-.2,-2.0,PI+.3);sit(two,-.5,-1.95,PI-.2);sit(two,.35,-2.1,PI+.15);const e=new Face(b,2.6,0,-30.6,.2).turned(0,0,0,.5);sit(e,0,0,.1);chair(b,e.turned(.8,0,-.2,-.5))

@@ -49,7 +49,8 @@ const dresses:Record<string,Dress>={
  roma:{most:[chalk,ink,powder,navy,chalk,denim,sky,midnight,chalk],some:[chalk,powder,petal,cream,sky,blush,powder,red,chalk,sand,peony],rare:[tomato,azalea,red,teal,lemon,royal],share:[.50,.42,.08],white:.58},
  south:{most:[denim,stone,navy,chalk,sky,ink,linen,navy],some:[chalk,linen,powder,cream,blush,olive,straw,aqua],rare:[coral,tomato,teal,lemon,royal],share:[.495,.455,.05],white:.33},
  // Skanör in July: white tops and bare arms, black and pale blue between them, pink in every row.
- skane:{most:[chalk,navy,sky,chalk,powder,linen,ink,chalk],some:[blush,chalk,powder,coral,lavender,sand,cream,aqua,royal],rare:[red,fuchsia,sun,teal,mustard,pistachio],share:[.46,.45,.09],white:.54},
+ // Counted on photographs 0115, 0116 and 0161: two in five in black or navy, one in four in white, denim and pale blue, and in every row a red, a pink and a green one.
+ skane:{most:[navy,ink,denim,chalk,midnight,navy,ink,sky],some:[petal,powder,red,coral,linen,peony,blush,claret,lavender,royal,chalk],rare:[tomato,bottle,sun,teal,fuchsia,pistachio],share:[.55,.36,.09],white:.25},
  // Pampelonne and Port Hercule in June and July: white linen in every second seat, salmon, sky blue and straw between, navy seldom.
  riviera:{most:[chalk,chalk,powder,linen,sky,chalk,blush,navy],some:[chalk,coral,aqua,peach,chalk,royal,lavender,straw,blush],rare:[tomato,lemon,fuchsia,red,teal,pistachio],share:[.50,.42,.08],white:.48},
  // Barcelona and Vejer under an autumn sun: navy, black and jeans in every other seat, white shirts between them, and red, coral and mustard in every row.

@@ -378,7 +378,7 @@ const marks=(s:Stage)=>{
 }
 function* whole(asked:Stage){
  const s=atHome(asked,6),green=garden(6,s.low,61)
- const lids:Lid[]=[{x:16.5,z:72.5,w:10.8,d:11,y:6.2},{x:-18.5,z:-20,w:9.6,d:7.2,yaw:.44,y:6.2},{x:38,z:12,w:27,d:8.3,yaw:1.91,y:up+4.2},{x:-21,z:8,w:15,d:2.6,yaw:1.96,y:3.9}],open=under(lids),lens:Lens[]=[]
+ const lids:Lid[]=[{x:16.5,z:72.5,w:21.6,d:22,y:6.2},{x:-18.5,z:-20,w:19.2,d:14.4,yaw:.44,y:6.2},{x:38,z:12,w:54,d:16.6,yaw:1.91,y:up+4.2},{x:-21,z:8,w:30,d:5.2,yaw:1.96,y:3.9}],open=under(lids),lens:Lens[]=[]
  const base=yard(s,1,open);ground(base.k,s);arcade(base.k,s);base.end();yield
  const road=yard(s,2,open);if(s.night||s.evening)wallStand(road.k,s);else{terraces(road.k,green);crowd(road.k,s)}names(road.k);const o=outlineOf(s.floor,1.5);barrier(road.k,o.slice(7));street(road.k,s);road.end();yield
  const quay=yard(s,3,open);stand(quay.k,s);pagodas(quay.k,s,lens);const at=screen(quay.k,s,lens);const wind=flags(s,quay.k,poles(),{wind:.5,force:.86}),calm=flags(s,quay.k,banners(),{wind:.5,force:.34,pole:0xcfd0d6,own:{house:burgeeCloth(s)}});quay.end();yield
