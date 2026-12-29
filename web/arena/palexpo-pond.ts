@@ -37,9 +37,9 @@ const under:[number,number,number,1?][]=[
  [5.1,-7.9,.6],[5.6,-9.3,.45],[3.7,-2.9,.55],[4.9,-3.4,.5],[2.9,-3.9,.6],[2.9,-2.35,.42,1],
  [-2.6,-.9,.5],[-1.4,.2,.55],[-.9,.7,.45,1],[-3.3,.4,.5],
  [-7.8,-11.8,.6],[-8.9,-11.9,.5],[-8.0,-10.4,.6],[-9.1,-10.1,.5,1],[-8.6,-9.2,.5],[-9.9,-8.9,.5],[-9.1,-7.6,.6],[-8.5,-6.7,.5,1],[-9.0,-5.5,.55],[-9.8,-5.3,.45],[-8.7,-4.8,.5],[-8.4,-2.6,.55],[-9.6,-3.8,.45,1]]
-export function pond(s:Stage,b_:Body){
+export function pond(s:Stage,b_:Body,lamps:{rows:readonly number[],high:number}){
  void b_
- const {low}=s,b=new Body(),root=group(s.root),r=rand(1926),turf=paint('render',0x26361a),soil=paint('render',0x23231a),dark=paint('render',0x1b1d1e),log=paint('timber',0x8a6442),pale=paint('timber',0xd2ab74)
+ const {low}=s,b=new Body(),root=group(s.root),r=rand(1926),turf=paint('render',0x3a4820),soil=paint('render',0x33301f),dark=paint('render',0x1b1d1e),log=paint('timber',0x8a6442),pale=paint('timber',0xd2ab74)
  root.name='Pond'
  // The shore wanders: out to the bridge and the ditch, in where the thickets stand, and in again under the log.
  const near=(t:number,a:number,w:number)=>{const d=Math.atan2(sin(t-a),cos(t-a))/w;return Math.exp(-d*d)},rim=(t:number)=>4.95+.24*sin(3*t+1)+.17*sin(5*t)+.72*near(t,1.25,.42)+.45*near(t,4.1,.5)-.30*near(t,3.35,.35),n=low?32:88
@@ -49,11 +49,11 @@ export function pond(s:Stage,b_:Body){
  // The turf: mats a few centimetres thick with a cut edge, never quite round.
  for(const [x,z,a,c,turn] of mats){
   const q=turn*PI/180,m=low?12:26,p=(i:number,k:number,y:number):P3=>{const t=i*2*PI/m,e=k*(1+.07*sin(3*t+x)+.05*sin(5*t+z)),u=a*e*cos(t),v=c*e*sin(t);return [x+u*cos(q)-v*sin(q),y,z+u*sin(q)+v*cos(q)]}
-  for(let i=0;i<m;i++){b.tri(turf,[x,.092,z],p(i+1,1,.085),p(i,1,.085),[1,0,0]);b.quad(soil,p(i,1,.085),p(i+1,1,.085),p(i+1,1.035,.005),p(i,1.035,.005))}
+  for(let i=0;i<m;i++){b.tri(turf,[x,.092,z],p(i+1,.93,.085),p(i,.93,.085),[1,0,0]);b.quad(turf,p(i,.93,.085),p(i+1,.93,.085),p(i+1,1,.042),p(i,1,.042),[1,0,0]);b.quad(soil,p(i,1,.042),p(i+1,1,.042),p(i+1,1.02,.004),p(i,1.02,.004))}
  }
  // Between them a strip of it runs round the water, but not where the bridge stands and not under the sheet.
  const strip=(t:number)=>1-near(t,1.25,.22)*1.3,edge=(t:number)=>rim(t)+.10+max(0,(6.12+.10*sin(7*t)-rim(t)-.10)*min(1,strip(t)*1.2))
- for(let i=0;i<n;i++){const t=i*2*PI/n,u=(i+1)*2*PI/n;if(strip(t)<.12||strip(u)<.12)continue;const o=(q:number,k:number,y:number)=>at(q,edge(q)-rim(q)+k,y);b.quad(turf,at(t,.06,.085),o(t,0,.08),o(u,0,.08),at(u,.06,.085),[1,0,0]);b.quad(soil,o(t,0,.08),o(t,.05,.004),o(u,.05,.004),o(u,0,.08))}
+ for(let i=0;i<n;i++){const t=i*2*PI/n,u=(i+1)*2*PI/n;if(strip(t)<.12||strip(u)<.12)continue;const o=(q:number,k:number,y:number)=>at(q,edge(q)-rim(q)+k,y);b.quad(turf,at(t,.06,.085),o(t,0,.045),o(u,0,.045),at(u,.06,.085),[1,0,0]);b.quad(soil,o(t,0,.045),o(t,.03,.004),o(u,.03,.004),o(u,0,.045))}
  // The sheet the water lies on is turquoise, and at the back somebody has pulled it up over the edge and left it in folds.
  {const fold=Array.from({length:140},()=>r()),sheet=paint('canvas',0x2c8388),a=3.75,c=5.35,m=low?14:64,p=(i:number,j:number):P3=>{const t=a+(c-a)*i/m,e=sin(PI*i/m)**.4,f=fold[i*2],g_=fold[i*2+1];return at(t,[-.30,-.06,.05+.10*f,.20+.16*g_][j]*e,[.03,.07+.05*f,.15+.09*f+.05*g_,.10-.02*f][j]*e+.012)};for(let i=0;i<m;i++)for(let j=0;j<3;j++){const q=.86+.28*(((i*7+j*3)%5)/4);b.hue=[q,q,q];b.leaf(sheet,p(i,j),p(i,j+1),p(i+1,j+1),p(i+1,j),[1,0,0])}b.hue=undefined}
  // ---- The bridge: four planks high, with rails of round timber on both sides
@@ -84,21 +84,56 @@ export function pond(s:Stage,b_:Body){
  // ---- The water: black sheet under it, so that it gives back the lamps and little else
  const w=new T.CircleGeometry(1,n);{const p=w.getAttribute('position');for(let i=1;i<p.count;i++){const t=Math.atan2(p.getX(i),p.getY(i)),k=rim(t);p.setXY(i,sin(t)*k,cos(t)*k)}w.rotateX(-PI/2);const uv=w.getAttribute('uv');for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/3,p.getZ(i)/3);w.computeVertexNormals()}
  // (The circle was turned over with it: what was up the page is now away from the gate.)
- const water=new T.Mesh(w,new T.MeshStandardMaterial({color:0x25252a,roughness:.09,metalness:0,envMapIntensity:1.9}));water.scale.z=-1;water.material.side=T.DoubleSide;water.position.set(heart[0],.045,heart[1]);water.name='Water of the pond';water.receiveShadow=true;root.add(water)
+ const water=new T.Mesh(w,new T.MeshStandardMaterial({color:0x25252a,roughness:.09,metalness:0,envMapIntensity:low?1.9:.7}));water.scale.z=-1;water.material.side=T.DoubleSide;water.position.set(heart[0],.045,heart[1]);water.name='Water of the pond';water.receiveShadow=true;root.add(water);if(!low)mirrored(water.material,lamps)
  // ---- What grows there
  const k=new Craft(low,8*13+1926),l=new Leaves(low,8*17+1926),g={k,l,r:l.r}
- const red=new T.Color(6.4,.42,.36),blade=new T.Color(.40,.52,.27),olive=new T.Color(.62,.66,.44)
+ const red=new T.Color(6.4,.42,.36),blade=new T.Color(.50,.60,.30),olive=new T.Color(.62,.66,.44)
  for(const [i,[x,z,h,what]] of firs.entries()){if(low&&i%3===1)continue;const c=.9+.25*r();spruce(g,x,.085,z,h*(.92+.16*r()),what==='w'?'flocked':what==='r'?red:new T.Color(olive.r*c,olive.g,olive.b*(1.5-.5*c)),what==='w'?1.12:h<1?.95:1.05)}
  // Between the firs hardly any turf shows: dwarf pines, low junipers and bushes of box from the same nursery fill the thickets up to the knee.
  if(!low)for(const [x,z,h,box] of under){const c=.85+.3*r();if(box)shrub(g,[x,.085,z],h*(.9+.2*r()),h*(.60+.22*r()),{kind:'privet',tint:new T.Color(.62*c,.70*c,.52),size:.42,slim:.7,full:.62,stems:2});else spruce(g,x,.085,z,h*(.9+.35*r()),new T.Color(.52*c,.60*c,.50),1.55+.5*r())}
  // The turf is grass and not a carpet: short blades all over it, longer ones along the cut edge where nobody mows.
  if(!low){
   const inside=(x:number,z:number)=>{const X=x-heart[0],Z=z-heart[1],t=Math.atan2(X,Z),d=hypot(X,Z);if(d<rim(t)+.12)return 0;if(d<edge(t))return min(1,(edge(t)-d)*6);for(const [mx,mz,a,c,turn] of mats){const q=turn*PI/180,U=(x-mx)*cos(q)+(z-mz)*sin(q),V=-(x-mx)*sin(q)+(z-mz)*cos(q),e=Math.atan2(V/c,U/a),k=hypot(U/a,V/c)/(1+.07*sin(3*e+mx)+.05*sin(5*e+mz));if(k<1)return min(1,(1-k)*8+.02)}return -1}
-  for(let x=-11.4;x<7;x+=.125)for(let z=-21.6;z<1.6;z+=.125){const X=x+.12*(r()-.5),Z=z+.12*(r()-.5),in_=inside(X,Z);if(in_<=0)continue;const c=.75+.5*r();l.tuft('grass',X,.068+.02*in_,Z,in_<.5?.15:.12,in_<.5?.095+.06*r():.05+.035*r(),2,{tint:new T.Color(blade.r*c*(1+.3*r()),blade.g*c,blade.b*c),ao:.62+.3*in_})}
+  for(let x=-11.4;x<7;x+=.125)for(let z=-21.6;z<1.6;z+=.125){const X=x+.12*(r()-.5),Z=z+.12*(r()-.5),in_=inside(X,Z);if(in_<=0)continue;const c=.75+.5*r();l.tuft('grass',X,.030+.055*in_,Z,in_<.5?.12:.10,in_<.5?.075+.05*r():.042+.030*r(),2,{tint:new T.Color(blade.r*c*(1+.3*r()),blade.g*c,blade.b*c),ao:.62+.3*in_})}
  }
  // White poinsettias in twos and threes at the foot of the firs, dry grass, a bush that has lost its leaves.
  for(const [i,[x,z,a,c,turn]] of mats.entries()){const q=turn*PI/180;for(let j=0;j<(low?1:3);j++){if((i*3+j)%4===1)continue;const t=j*2.1+i*1.7,u=a*.74*cos(t),v=c*.72*sin(t),X=x+u*cos(q)-v*sin(q),Z=z+u*sin(q)+v*cos(q);for(let e=0;e<(low?2:7);e++)l.card('cyclamen',X+.34*(r()-.5),.09,Z+.34*(r()-.5),.24,.24+.07*r(),{yaw:r()*6.3,tint:new T.Color(1.12,1.08,.86),ao:.9})}
   if(!low&&i%3===0)for(let e=0;e<5;e++)l.tuft('feathergrass',x+.8*a*(r()-.5),.08,z+.8*c*(r()-.5),.42,.55+.3*r(),3,{tint:new T.Color(.72,.68,.56),ao:.8})}
  if(!low)for(const [x,z,h] of [[.9,-12.9,1.15],[-7.9,-11.9,1.3],[3.0,-2.4,1.0]] as const)for(let e=0;e<16;e++){const a=e*2.4,q=.25+.55*r(),P:[number,number,number]=[x+.05*sin(a),.08,z+.05*cos(a)],Q:[number,number,number]=[x+q*.55*h*sin(a),.08+h*(.55+.4*r()),z+q*.55*h*cos(a)];limb(k,twig,[P,[(P[0]+Q[0])/2+.04*(r()-.5),P[1]+(Q[1]-P[1])*.55,(P[2]+Q[2])/2+.04*(r()-.5)],Q],.007,.002,3)}
  finish(root,8,k,l,low,false)
+}
+// What stands round it is seen in it once more, upside down (0024, 0059): the white firs plainest, the green ones as dark
+// gaps between them, the trunk as a pale bar. A cone for each tree is all the ripples leave of it, so there is no second
+// picture of the hall to be drawn.
+function mirrored(m:T.MeshStandardMaterial,lamps:{rows:readonly number[],high:number}){
+ const list=firs.filter(f=>f[2]>.88),n=list.length,v=(x:number)=>x.toFixed(3)
+ m.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 pondAt;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n pondAt=(modelMatrix*vec4(transformed,1.)).xyz;')
+  s.fragmentShader=`varying vec3 pondAt;
+   const vec4 pondFirs[${n}]=vec4[${n}](${list.map(([x,z,h,k])=>`vec4(${v(x)},${v(z)},${v(h)},${k==='w'?1:k==='r'?2:0}.)`).join()});
+   float pondHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+   float pondNoise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(pondHash(i),pondHash(i+vec2(1.,0.)),f.x),mix(pondHash(i+vec2(0.,1.)),pondHash(i+1.),f.x),f.y);}
+  `+s.fragmentShader.replace('#include <opaque_fragment>',`
+   {vec3 look_=normalize(pondAt-cameraPosition);vec2 ripple_=vec2(pondNoise(pondAt.xz*vec2(5.,9.)),pondNoise(pondAt.zx*vec2(6.,8.)+7.))-.5;
+    vec3 up_=normalize(vec3(ripple_.x*.030,1.,ripple_.y*.030)),d_=reflect(look_,up_);float flat_=length(d_.xz),first_=1e3,there_=0.;vec3 seen_=vec3(0.);
+    vec2 way_=d_.xz/max(flat_,1e-4);float rise_=d_.y/max(flat_,1e-4);
+    // First which tree it is, by its cone alone, then what it looks like there.
+    vec4 fir_=vec4(0.);float side_=0.,rag_=.80+.40*pondNoise(pondAt.xz*vec2(7.,5.)+3.);
+    for(int i=0;i<${n};i++){vec4 f_=pondFirs[i];vec2 to_=f_.xy-pondAt.xz;float t_=dot(to_,way_),k_=(t_*rise_-.04)/f_.z,s_=abs(to_.x*way_.y-to_.y*way_.x);
+     if(t_>.1&&t_<first_&&s_<f_.z*.33*(1.02-k_)*rag_){first_=t_;fir_=f_;side_=s_;}}
+    if(first_<1e3){float y_=first_*rise_-.04,k_=y_/fir_.z,r_=fir_.z*.33*(1.02-k_)*rag_;
+     there_=smoothstep(r_,r_*.74,side_);seen_=(fir_.w>1.5?vec3(.20,.045,.02):fir_.w>.5?vec3(.46,.50,.52):vec3(.030,.052,.022))*(.55+.9*pondNoise(vec2(side_*26.,y_*30.)+fir_.xy*5.))*(.45+.6*k_);}
+    // The trunk lies over the far edge.
+    {vec2 a_=vec2(-4.75,-12.55),b_=vec2(-1.95,-13.15),e_=b_-a_,q_=pondAt.xz-a_;float w_=way_.x*e_.y-way_.y*e_.x,t_=(-q_.x*e_.y+q_.y*e_.x)/w_,u_=(-q_.x*way_.y+q_.y*way_.x)/w_;
+     if(t_>0.&&t_<first_&&u_>.0&&u_<1.){float y_=t_*rise_;if(y_<1.16){seen_=y_>.62?vec3(.26,.17,.095)*(.6+.5*smoothstep(.62,1.1,y_)):vec3(.012,.009,.007);there_=1.;first_=t_;}}}
+    // Over it hang the bells in their rows: small hard points that the ripples pull apart.
+    float bell_=0.;{float climb_=max(d_.y,.02),r_=(${v(lamps.high)}-pondAt.y)/climb_;vec2 hit_=pondAt.xz+d_.xz*r_;
+     ${lamps.rows.map(x=>`{float z_=(hit_.y+37.6)/4.35+${v(Math.sin(x*3.1)*.5)},i_=floor(z_+.5),h_=pondHash(vec2(i_,${v(x)}));vec2 o_=vec2(hit_.x-(${v(x)})-.3*(h_-.5),(z_-i_)*4.35-.7*(fract(h_*7.)-.5));bell_+=(.35+h_*h_)*exp(-dot(o_,o_)*14.);}`).join('\n     ')}}
+    bell_*=1.-there_;
+    float glance_=.04+.96*pow(1.-clamp(dot(-look_,up_),0.,1.),5.);
+    vec3 fall_=reflectedLight.directDiffuse/max(diffuseColor.rgb,vec3(1e-3))+.35*reflectedLight.indirectDiffuse/max(diffuseColor.rgb,vec3(1e-3));
+    outgoingLight=mix(outgoingLight,reflectedLight.directDiffuse*.6+seen_*fall_*glance_*1.25,there_)+vec3(.93,.96,1.)*bell_*glance_*22.;}
+   #include <opaque_fragment>`)
+ }
+ m.customProgramCacheKey=()=>'pond of Geneva'
 }

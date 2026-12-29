@@ -7,8 +7,9 @@ import {clock} from './real/craft'
 import {barrier,lorry} from './real/bits'
 import {garden} from './real/hedge'
 import {boats,type Berth} from './real/boats'
+import {clear,underway,type Course} from './real/underway'
 import {cars,lane} from './real/cars'
-import {fanPalms,type Fan} from './real/fan-palm'
+import {palms,type Palm} from './real/palms'
 import {curtain,deck,dining,front,hall,handrail,lattice,pagoda,parasol,pvc,stairs} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crane,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
@@ -27,6 +28,7 @@ import type {Setting} from './places'
 import type {Plant} from '../groves'
 import {houseOf,letter} from './sponsors'
 import {paint} from './surfaces'
+import {passers} from './real/ways'
 
 const {sin,cos,PI,max,min,round,floor,abs,hypot}=Math
 type Green=ReturnType<typeof garden>
@@ -213,12 +215,24 @@ function bay():Berth[]{
  const out:Berth[]=[],r=(i:number,j:number)=>lot([i,j,28])
  for(let i=0;i<34;i++){const far=430+980*r(i,1)**1.4,x=(-720+1440*(i+.5+.9*(r(i,2)-.5))/34)*(.7+.3*far/900);if(abs(x/far)<.13&&far>520)continue;out.push({x,z:-far-(x>0?.25*x:.10*x),yaw:-1.9+.5*(r(i,3)-.5),kind:far>820?[5,7,8,5,6,8,7,3][i%8]:[7,3,4,1,3,4,7,2][i%8],size:[.8,1.1,.7,1.25,.9,1.0,.65,.85][floor(r(i,4)*8)]})}
  // The big one of the final of 2024 lies alone in front of the others (0111).
- out.push({x:-7,z:-735,yaw:-1.45,kind:5,size:1.0})
+ out.push({x:-17,z:-575,yaw:-1.30,kind:5,size:.80})
  for(let i=0;i<10;i++)out.push({x:-260+560*r(i,5),z:-352-60*r(i,6)-.2*(-260+560*r(i,5)),yaw:6.3*r(i,7),kind:[0,1,0,2,1][i%5],size:1})
  return out
 }
-// The palms of the beach stand behind the car park and the clubs, a few taller than the rest, none nearer than the blue gate.
-const fans:readonly Fan[]=[[-23.4,-145,14.4],[-20.3,-146,10.2],[.8,-145,11.4],[4.2,-143,9.6],[17.5,-145,11.7],[-37,-149,11],[-44.5,-143,10],[-48,-152,11.6],[43.6,-152,12.2],[56,-171,10.8],[-61,-146,12.6],[33.5,-178,11.9]].map(([x,z,h],i)=>({x,z,h,r:1.18+.34*lot([i,1,28]),girth:.17+.05*lot([i,2,28]),lean:1.5*(lot([i,3,28])-.45),skirt:i%3?undefined:22}))
+// Who is on the way there: the tender between the big one and the jetty of a beach club, a day boat along the shore at speed, two sloops on
+// their way home, and a yacht that leaves for the cape.
+const bound=(low:boolean):Course[]=>([
+ {kind:4,way:[[-520,-370,9],[-260,-412,10],[0,-452,10.5],[240,-512,10],[430,-610,9],[330,-700,8],[20,-640,9.5],[-300,-560,9.5],[-520,-470,9]],at:.12,hull:navy},
+ {kind:'sail',way:[[-300,-610,2.9],[60,-655],[360,-690,2.7],[430,-745,2],[340,-790,2.7],[-20,-770],[-280,-715,2.9],[-350,-660,2]],at:.06},
+ {kind:1,way:[[-42,-566,.25],[-62,-540,2.5],[-84,-470,5],[-86,-390,4.5],[-76,-352,.7],[-69,-345,.12],[-63,-352,.7],[-60,-400,4],[-56,-480,5],[-46,-548,2]],at:.30},
+ {kind:'sail',way:[[-640,-900,3.2],[-100,-960],[520,-1050],[640,-1120,2.4],[500,-1190],[-150,-1130],[-620,-1040],[-720,-960,2.4]],at:.42,size:1.15},
+ {kind:5,way:[[-900,-1330,5.5],[0,-1420],[950,-1560],[1050,-1660,4],[900,-1750],[-50,-1600],[-950,-1480]],at:.2,size:.95,hull:0x6b757c}
+] as Course[]).slice(0,low?3:5)
+// The palms of the beach clubs, read off the photograph of the final (0111): a few fan palms on bare stems, hardly two of one height, and
+// between them low date palms whose oldest leaves have dried in the salt wind. x, z, height of the stem, size.
+const fans:readonly (readonly [number,number,number,number])[]=[[-31.8,-145,11.4,.74],[-28.4,-147,5.9,.72],[-6.9,-146,7.2,.80],[-3.1,-143,4.4,1.0],[10.7,-145,7.4,.88],[-44.5,-143,8.6,.8],[-49,-152,6.4,.9],[36.6,-152,9.4,.78],[47,-158,6.1,.95],[-61,-146,10.2,.76],[58,-171,8.4,.85]]
+const feathers:readonly (readonly [number,number,number,number])[]=[[-34.2,-143,3.6,.95],[-30.4,-141,1.1,.62],[-19.2,-142,1.5,.70],[-17.0,-142.5,.9,.60],[-7.8,-142,.8,.58],[1.7,-146,2.9,.78],[4.1,-144,3.0,.98],[23.8,-147,3.4,.90],[29.4,-151,4.6,.95],[-54,-141,4.2,1.0],[49.5,-146,3.8,.9]]
+const beach=():Palm[]=>[...fans.map(([x,z,h,size],i):Palm=>({kind:'washington',x,z,h,size,seed:i*7+3,lean:[.10*(lot([i,3,28])-.45),.06*(lot([i,4,28])-.5)],tint:[.52,.51,.50]})),...feathers.map(([x,z,h,size],i):Palm=>({kind:'date',x,z,h,size,seed:i*5+11,lean:[.2*(lot([i,5,28])-.5),.1],tint:i%3?[.74,.68,.54]:[1.05,.84,.60]}))]
 // Who works here: a tripod and a large camera among the public on the white walk, the crane at the corner by the sea, photographers in
 // the two corners no track comes near, and the crew on their white chairs behind the last boards.
 function atWork(k:Work,s:Stage,G:Put[]){
@@ -237,31 +251,30 @@ function atWork(k:Work,s:Stage,G:Put[]){
 function* whole(asked:Stage){
  const s=atHome(asked,28),green=garden(28,s.low,73)
  const lids:Lid[]=[{x:23,z:14.6,w:11.4,d:91,y:3.4},{x:4,z:68.6,w:49,d:15,y:3.5},{x:-7.9,z:-21,w:8.6,d:10.2,y:3.3},{x:11,z:-21,w:8.7,d:10.2,y:3.3},...blocks.map(q=>({x:-23.4,z:(q.z0+q.z1)/2,w:6.8,d:q.z0-q.z1-.6,y:4.9,through:.12}))],open=under(lids)
- const base=yard(s,1,open);ground(base.k);walk(base.k,green);base.end();fanPalms(s,fans);yield
+ const base=yard(s,1,open);ground(base.k);walk(base.k,green);base.end();const wind=palms(s,beach());yield
  for(const i of [0,1,2]){const y=yard(s,2+i,open);stand(y.k,s,i);y.end();yield}
  const tent=yard(s,6,open);long(tent.k,s,green);tent.end();yield
  const gate=yard(s,7,open);riders(gate.k,s);gate.end();yield
  const end=yard(s,8,open);const at=screen(end.k,s);terraces(end.k,s,green);end.end();green.end(s.root);yield
  const far=yard(s,9);behind(far.k);warm(far.k);const work=yard(s,12,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);const ride=schooling(far.k,{x0:-25.6,x1:16.6,z0:79.2,z1:108,y:.02,sand:0xcbbd9f,edge:'pole',paint:0x6b4a31,poles:[[0x20407a,0xf0efe8],[0x1b1d20,0xf0efe8]],gate:-13,seed:7});far.end();herd(s.root,ride);yield
  cars(s,[...lane([-3.6,-68],[-3.6,-133],1,.8),...lane([4.6,-68],[4.6,-133],2),...lane([9.8,-68],[9.8,-133],3,.92),...lane([21.2,-68],[21.2,-133],4),...lane([26.4,-72],[26.4,-133],5,.74),...lane([31.6,-60],[31.6,-133],6,.6)],.02)
- boats(s,bay(),sea,{far:80});yield
+ {const ways=bound(s.low);boats(s,clear(bay(),ways,5),sea,{far:80});underway(s,ways,sea)}yield
  const b=yard(s,10),f=s.floor,p=(x:number,z:number)=>along(f,x,z),x=f.half+1,n=-f.north-1
  ribbon(s,b.k.b,f,{panels:marks(s),mud:'#a8906e',glow:s.night?.70:s.evening?.45:.30,runs:[
   {from:p(-x,60)+.6,to:p(-x,n),show:[2,3,2,2]},{from:p(-x,n),to:p(-3.4,n),show:[4,5,6]},{from:p(6.4,n),to:p(x,n),show:[4,6]},{from:p(x,n),to:p(x,60),show:[0,1,0,1,6]},{from:p(x,60),to:p(way[1]+.4,60),show:[0,1]}]});b.end()
- return {screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:1.12,dark:'#1a2747',colour:'#c3294f',title:'Grand Prix de Saint-Tropez',crest:()=>{}}),things:today(asked)?[{x:14.0,z:-13.2,r:1.2,h:1.7},{x:13.2,z:55.6,r:.9,h:1.7},{x:-12.5,z:-14.3,r:1.5,h:2.6}]:[]}
+ const by=passers(s,'ramatuelle')
+ return {step:(q:ArrayLike<number>)=>{wind(q[0]);by(q[0]/120)},screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:1.12,dark:'#1a2747',colour:'#c3294f',title:'Grand Prix de Saint-Tropez',crest:()=>{}}),things:today(asked)?[{x:14.0,z:-13.2,r:1.2,h:1.7},{x:13.2,z:55.6,r:.9,h:1.7},{x:-12.5,z:-14.3,r:1.5,h:2.6}]:[]}
 }
 // ---------------------------------------------------------------- what grows
 // Fan palms on slim stems at the clubs on both sides of the road, reeds on the wet field, oleander along the car park. The ring was
 // put into a wood of umbrella pines: their crowns touch over the way behind the stand and close round the ring where they warm up.
 function growth():Plant[]{
- const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,77]),palm=(x:number,z:number,h:number,i:number)=>out.push({kind:'palm',name:i%3?'palm1':'palm0',x,y:0,z,w:h*.23,h,yaw:i*2.1,tint:.50+.32*r(i,9)}),broad=(x:number,z:number,h:number,i:number)=>out.push({kind:'palm',name:'palm2',x,y:0,z,w:h*.80,h,yaw:i*2.7,tint:.40+.22*r(i,8),dye:[.84,.90,.88]})
- for(let i=0;i<17;i++)palm(-46-48*r(i,1),-150-60*r(i,2),7.5+4*r(i,3),i);for(let i=0;i<3;i++)palm(-20+66*r(i,4),-190-50*r(i,5),7+4*r(i,6),i+60)
- // Date palms of Pampelonne: short, with heads as wide as they are high.
- for(const [x,z,h] of [[-28.9,-144,9.2],[-25.4,-148,8.4],[-10.9,-146,6.9],[-3.8,-149,6.6],[8.4,-147,8.7],[11.2,-145,9.6],[29.4,-151,8.4],[-52,-139,7.8],[48.5,-146,7.6]] as const)broad(x,z,h,floor(x+z+300))
+ const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,77]),palm=(x:number,z:number,h:number,i:number)=>out.push({kind:'palm',name:i%3?'palm1':'palm0',x,y:0,z,w:h*.23,h,yaw:i*2.1,tint:.50+.32*r(i,9)})
+ for(let i=0;i<17;i++)palm(-64-52*r(i,1),-150-60*r(i,2),6.5+4*r(i,3),i)
  // Between the car park and the beach the dune is grown over: mastic, tamarisk, wild olive and cane, higher than a man and closed from the
  // ground up, so that one sees nothing of the clubs but their roofs.
  const kinds=['olive2','bush0','bamboo0','macro1','olive3','olive0','bush0','bamboo0'],belt=(x:number,z:number,i:number,k=1)=>{const n=kinds[floor(r(i,57)*8)],cane=n==='bamboo0',dark=n==='macro1',h=(dark?3.0+1.4*r(i,54):cane?4.4+1.8*r(i,54):3.6+2.4*r(i,54))*k;out.push({kind:'scrub',name:n,x,y:dark?-.3:n[0]==='o'?-.9:-.2,z,w:h*(dark?1.5:cane?.95:1.35+.5*r(i,55)),h,yaw:i*1.3,tint:(cane?.74:n==='bush0'?.50:.62)+.26*r(i,56)})}
- for(let i=0;i<120;i++)belt(-25+30*r(i,51),-141.5-32*r(i,52)**1.3,i);for(let i=0;i<110;i++)belt(3+66*r(i,61),-178-26*r(i,62),i+130,1.18);for(let i=0;i<70;i++)belt(-100+70*r(i,71),-153-30*r(i,72),i+250,1.05)
+ for(let i=0;i<120;i++){const x=-34+76*r(i,51);belt(x,-141.5-20*r(i,52)**1.3,i,.56+.42*Math.exp(-(((x-13)/6)**2))+.10*sin(x*.7))}for(let i=0;i<90;i++)belt(3+66*r(i,61),-160-22*r(i,62),i+130,.62);for(let i=0;i<70;i++)belt(-100+66*r(i,71),-150-26*r(i,72),i+250,.78)
  // Cane and rushes fill the wet field behind the long tent. They stand in thick clumps with worn gaps between them.
  for(let i=0;i<46;i++){const cx=42+62*r(i,41)**1.2,cz=-86+112*r(i,42),wide=4+9*r(i,43),n=floor(9+wide*2.1);for(let j=0;j<n;j++){const a=6.3*lot([i,j,51]),d=wide*lot([i,j,52])**.5,x=cx+d*cos(a)*1.3,z=cz+d*.8*sin(a),h=(2.6+1.5*lot([i,j,53]))*(1-.25*d/wide);if(x<39.4||z>29)continue;out.push({kind:'scrub',name:'bamboo0',x,y:0,z,w:h*(.8+.4*lot([i,j,54])),h,yaw:a*3,tint:.62+.4*lot([i,j,55])})}}
  for(let i=0;i<46;i++){const z=-138+100*i/46;out.push({kind:'scrub',name:i%3?'bush0':'olive2',x:35.6+.8*r(i,21),y:-.3,z,w:2.1,h:2.2+1.2*r(i,22),yaw:i,tint:.8+.3*r(i,23)})}

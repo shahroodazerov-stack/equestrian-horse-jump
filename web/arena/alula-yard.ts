@@ -2,7 +2,7 @@
 // side, cars left wherever there was room, a tent of black goat hair, pony lines under palm leaf, and the stables behind the hall.
 import {group} from '../mesh'
 import {hash} from './alula-plan'
-import type {Signs} from './alula-signs'
+import {pictureOf,type Signs} from './alula-signs'
 import {Body,type P3} from './body'
 import {craftMaterial,Craft} from './fences-craft'
 import {lorries} from './lorries'
@@ -74,12 +74,12 @@ function cars(s:Stage){
  vehicles(group(s.root),list,{low:s.low})
 }
 // Tall narrow cloths on poles behind both ends. The wind comes down the valley from the west.
-function cloths(s:Stage,b:Body,q:Signs){
- const pole=paint('zinc',0xc9cccc);for(const [i,[x,z,k]] of ([[12.6,61.9,'navy'],[9.3,62.2,'violet'],[2.7,61.8,'violet'],[-.6,62.3,'navy'],[20.6,-61.9,'navy'],[17.2,-62.2,'violet'],[1.2,-62,'navy'],[-22.6,-66,'violet']] as const).entries()){const h=3.35+.12*hash(i,1),n=s.low?1:4,e=z>0?-1:1,w=.62;b.pipe(pole,[[x,0,z],[x,h,z]],.022,s.low?3:5);b.pipe(pole,[[x,h-.03,z],[x+w,h-.03,z]],.014,3)
-  for(let j=0;j<n;j++){const y=(t:number)=>h-.05-2.35*t,o=(t:number)=>.16*sin(t*2.1+i)*t*(.6+.6*hash(i,2)),a=j/n,c=(j+1)/n,A:P3=[x+.03,y(c),z+o(c)],B:P3=[x+w,y(c),z+o(c)*1.4],C:P3=[x+w,y(a),z+o(a)*1.4],D:P3=[x+.03,y(a),z+o(a)],f=q.face(k),v0=f[1]+(f[3]-f[1])*(1-c),v1=f[1]+(f[3]-f[1])*(1-a),face=[f[0],v0,f[2],v1];if(e<0){q.print.quad(B,A,D,C,face);q.print.quad(A,B,C,D,face)}else{q.print.quad(A,B,C,D,face);q.print.quad(B,A,D,C,face)}}}
+function cloths(s:Stage,b:Body){
+ const pole=paint('zinc',0xc9cccc);for(const [i,[x,z,k]] of ([[12.6,61.9,'navy'],[9.3,62.2,'violet'],[2.7,61.8,'violet'],[-.6,62.3,'navy'],[20.6,-61.9,'navy'],[17.2,-62.2,'violet'],[1.2,-62,'navy'],[-22.6,-66,'violet']] as const).entries()){const h=3.35+.12*hash(i,1);b.pipe(pole,[[x,0,z],[x,h,z]],.022,s.low?3:5);b.pipe(pole,[[x,h-.03,z],[x+.42,h-.02,z]],.012,3)
+  s.flown.push({at:[x+.03,h-.05,z],w:.62,h:2.35,team:'village '+k,dir:.12+.5*(hash(i,2)-.5),force:1.25+.3*hash(i,4),art:pictureOf(k)})}
 }
 export function yard(s:Stage,q:Signs):Wall[]{
- const {low}=s,b=new Body(),root=group(s.root);root.name='Village';const score=board(b,low),big=frames(b,low);screens(b,low);tent(b,low);lines(b,low);village(b);cloths(s,b,q)
+ const {low}=s,b=new Body(),root=group(s.root);root.name='Village';const score=board(b,low),big=frames(b,low);screens(b,low);tent(b,low);lines(b,low);village(b);cloths(s,b)
  // The camera stands on a scaffold at the far end, behind the black boards.
  const rod=paint('zinc',0xa9aeae);for(const x of [15.4,18.2])for(const z of [-63.4,-65.4])b.pipe(rod,[[x,0,z],[x,3.05,z]],.026,low?4:6);b.slab(paint('timber',0x9c8156),16.8,1.98,-64.4,3,.06,2.2,'');for(const y of [2.5,3])for(const [p,r] of [[[15.4,-63.4],[18.2,-63.4]],[[15.4,-65.4],[18.2,-65.4]],[[15.4,-63.4],[15.4,-65.4]],[[18.2,-63.4],[18.2,-65.4]]] as const)b.pipe(rod,[[p[0],y,p[1]],[r[0],y,r[1]]],.022,low?3:5)
  b.slab(steel(),16.9,3.28,-63.9,.26,.26,.62,'');b.pipe(steel(),[[16.9,2,-63.9],[16.9,3.16,-63.9]],.05,6)

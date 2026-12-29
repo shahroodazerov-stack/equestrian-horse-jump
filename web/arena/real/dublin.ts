@@ -28,7 +28,7 @@ import {masts} from './masts'
 import {peaks,pavilion,railing} from './pavilion'
 import {shells} from './seats'
 import {deep as rise,spot,track} from './spot'
-import {ways} from './ways'
+import {ways} from './grass-roads'
 import type {Built,Stage} from './stage'
 import {stamp,works,type At,type Works} from './works'
 const {sin,cos,PI,min,max,round,abs,hypot,atan2,floor,sqrt}=Math

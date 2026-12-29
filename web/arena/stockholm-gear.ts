@@ -42,7 +42,9 @@ export const stockholmGear:Gear={
  },
  // The Grand Prix of 2022. 5 can be read on its block (0061), the house has the water before it (0001); the others are where a picture
  // from the roof shows their colour, or free.
- grand:{1:'lantern',2:'slant',3:'colours',4:'birch',5:['boxes','boxes'],6:'laths',7:'watch',8:'wheel',9:['iced','iced','iced'],10:'rearing',11:'hall',12:'watched',13:'house'},
+ grand:{1:'lantern',2:'slant',3:'colours',4:'birch',5:['boxes','boxes'],6:'laths',7:'watch',8:'wheel',9:['league','league','league'],10:'rearing',11:'hall',12:'watched',13:'house'},
  rest:['watch','house','birch','boxed','wheels','slant','laths','lantern','rearing','iced','splash','lattice','league','timber','wheel','boxes','colours','ice','watched','hall'],
- number:{block:navy,ink:white,tall:1.35},firs:true
+ number:{block:navy,ink:white,tall:1.35},firs:true,
+ // Along the boards, a stride inside them, whatever the florist had over: he carries it there two pots at a time.
+ beds:[[-38.4,51.5,3],[-38.5,44.2,2],[-38.3,30.6,3],[-38.4,18.5,2],[-37.6,9.2,3],[-29.5,3.2,2],[-21.8,-1.6,3],[-12.2,-3.9,2],[10.6,-3.8,3],[19.8,-1.2,2],[29.4,3.4,3],[37.2,10.2,2],[38.5,22.5,3],[38.4,35.8,2],[38.3,47.6,3],[30.5,58.8,2],[14.6,58.9,3],[-3.2,58.9,2],[-20.4,58.8,3]]
 }

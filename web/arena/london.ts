@@ -6,6 +6,7 @@
 import type {Plant} from '../groves'
 import {lot} from './lived'
 import type {Setting} from './places'
+import type {Building} from '../estate'
 import {along,ribbon} from './real/ribbon'
 import {gear,type Put} from './real/ringside'
 import {hallScreen} from './real/screen'
@@ -15,13 +16,14 @@ import {atHome,yard} from './real/yard'
 import {atWork} from './london-crew'
 import {floors,furniture,planting} from './london-grounds'
 import {hospital} from './london-hospital'
+import {lowCrowns,mine,town} from './london-town'
 import {crest,panels} from './london-signs'
 import {Seating,corner,farEnd,gateEnd,podium,roadside,terrace,towers,yards} from './london-tents'
 
 function* whole(asked:Stage):Generator<undefined,Built,undefined>{
  const s=atHome(asked,9)
  const ground=yard(s,91);floors(s,ground.k);furniture(s,ground.k);ground.end();yield
- const house=yard(s,92);hospital(house.k);house.end();yield
+ const house=yard(s,92);hospital(house.k);town(house.k);house.end();yield
  planting(s);yield
  const left=works(s,93,[1024,1024]),seats=new Seating(left.k,s);terrace(left.k,s,seats);gateEnd(left.k,s,seats);left.end('The guests');seats.end();yield
  const far=works(s,94,[1024,512]);farEnd(far.k,s);roadside(far.k);far.end('The public');yield
@@ -46,4 +48,13 @@ function planes(){
  row(0,8.6,4,tree('olive',21,5,.78,['maple1+','oak1+','maple2+','maple1+','oak2+']));row(100,9.5,14,tree('olive',24,4,.80,['oak2+','maple2+','oak1+']));row(200,5.2,.5,tree('scrub',3.2,2.6,1.15))
  return out
 }
-export const london:Setting={fair:null,whole,land:{plants:planes().map(p=>({...p,up:0})),keep:(x,z)=>!(x>-127&&x<238&&z>-112&&z<151)}}
+// Houses that london-town.ts builds are not built twice. The museum of the army is a storey higher than the survey knows and of grey concrete,
+// the infirmary behind the right range of pale yellow brick.
+const own=(b:Building):Building|undefined=>{
+ const x=b.p.filter((_,i)=>i%2===0),z=b.p.filter((_,i)=>i%2),u=(Math.min(...x)+Math.max(...x))/2,v=(Math.min(...z)+Math.max(...z))/2
+ if(mine(u,v))return undefined
+ if(b.n==='National Army Museum')return {...b,h:13.5,own:{walls:[[4,0x99938a]],roofs:[[8,0x74797c]],trim:[0x8b8780]}}
+ if(Math.hypot(u-180,v-175)<6)return {...b,own:{walls:[[1,0xb9a680]],roofs:[[8,0x6d7072]],trim:[0xd8d1c0]}}
+ return b
+}
+export const london:Setting={fair:null,whole,land:{crown:lowCrowns,town:b=>own(b),plants:planes().map(p=>({...p,up:0})),keep:(x,z)=>!(x>-127&&x<238&&z>-112&&z<151)}}

@@ -291,7 +291,9 @@ ${crowdLight}${paleHeads}${crewShirt}${trousersGL}
    float flip=sign(trait.z),size=abs(trait.z),a=atan(dot(sun,right),dot(sun,facing))*flip;
    ${seated?'float k=(trait.x<27.5?trait.x*25.:trait.x<30.5?700.+(trait.x-28.)*5.:1156.+(trait.x-31.)*30.)+floor(clamp(a/.50615+2.5,0.,4.99));':'float k=trait.x*8.+mod(floor(a/.785398+8.5),8.);'}
    cut=cellOf(k)+vec2(flip<0.?1.-uv.x:uv.x,1.-uv.y)*CELL;
-   return place.xyz-sun*.26+cross(vec3(0.,1.,0.),sun)*(position.x*${shape.metres[0].toFixed(4)}*size)+vec3(0.,(position.y*${shape.metres[1].toFixed(4)}-${shape.foot.toFixed(3)})*size,0.);
+   // With the light behind them the card itself stands a hand nearer to the lens than its owner. The picture that throws stands behind it even then:
+   // it stood just before it, and every face below the brow was in its own shadow.
+   return place.xyz-sun*${Math.max(.26,shape.push+.09).toFixed(2)}+cross(vec3(0.,1.,0.),sun)*(position.x*${shape.metres[0].toFixed(4)}*size)+vec3(0.,(position.y*${shape.metres[1].toFixed(4)}-${shape.foot.toFixed(3)})*size,0.);
   }\n`,sheet.colour,kind)
  // The cards already hold world coordinates.
  mesh.matrixAutoUpdate=false

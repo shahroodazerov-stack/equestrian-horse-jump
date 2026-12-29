@@ -15,7 +15,7 @@ export type Car={kind:Body,x:number,y?:number,z:number,yaw:number,
  // True in the far rows: a tenth of the triangles.
  far?:boolean}
 export type Part={name:Body,far:number,n:number,t:number,at:[number,number,number],s:number,a:number,b:number}
-const wanted=new Set(['alula','sydney','shanghai','vejer','cascais','tokyo','athens','hickstead','hamburg','stgallen','calgary','dublin','aachen']);let file:ArrayBuffer|undefined,skin:T.Texture|undefined
+const wanted=new Set(['alula','sydney','shanghai','vejer','cascais','tokyo','athens','monaco','barcelona','falsterbo','ramatuelle','hickstead','hamburg','stgallen','calgary','dublin','aachen']);let file:ArrayBuffer|undefined,skin:T.Texture|undefined
 export async function loadVehicles(place:string){
  if(!wanted.has(place)||file&&skin||typeof Image==='undefined')return
  [skin,file]=await Promise.all([picture('cars/cars',{srgb:true,up:false}),fetch('./cars/cars.bin').then(r=>r.arrayBuffer())])

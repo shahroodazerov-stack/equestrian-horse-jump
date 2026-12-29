@@ -50,7 +50,9 @@ const wall:((c:Pen,w:number,h:number)=>void)[]=[
 export const walls=wall.length
 export const wallBoard=(k:Works,i:number)=>k.print.face('wall'+i%walls,k.low?216:432,k.low?56:112,wall[i%walls])
 // The words on the gutter over the marathon gate, dark on the grey steel, in nine pieces that follow the curve.
-export const welcome=(c:Pen,w:number,h:number)=>{c.clearRect(0,0,w,h);fill(c,w,h,'#c6c5be');say(c,'VÄLKOMMEN TILL STOCKHOLMS STADION',w/2,h*.55,h*.92,{ink:'#1f2937',weight:800,gap:.09,max:w*.985})}
+export const welcome=(c:Pen,w:number,h:number)=>{c.clearRect(0,0,w,h);fill(c,w,h,'#f0efe8');c.save();c.translate(w/2,h*.53);c.font=`800 ${h*.80}px ${wide}`;c.letterSpacing=h*.10+'px';const t='VÄLKOMMEN  TILL  STOCKHOLMS  STADION',m=c.measureText(t).width;c.letterSpacing='0px';c.scale(w*.94/Math.max(m,1),1);say(c,t,0,0,h*.80,{ink:'#1d2836',weight:800,gap:.125});c.restore()}
+// The flag of the week on 60 by 40, blue with the post of the stadium.
+export const week=(c:CanvasRenderingContext2D)=>{c.fillStyle='#1f3a86';c.fillRect(0,0,60,40);post(c,15,33,26);say(c,'STOCKHOLM',39,17,5.6,{weight:760,max:34});say(c,'HORSE WEEK',39,24,3.6,{weight:560,gap:.12,max:34})}
 // The frames of the two pictures beside the gate, over and under the picture.
 export const frame=(c:Pen,w:number,h:number)=>{deepen(c,w,h,'#24479c','#1a3480');post(c,w*.09,h*.88,h*.76);post(c,w*.91,h*.88,h*.76);say(c,'STOCKHOLM HORSE WEEK',w/2,h*.54,h*.5,{weight:640,gap:.05})}
 // The wall where a rider is asked how it was, and the big cloth beside the tent with the picture of the marathon gate on it.

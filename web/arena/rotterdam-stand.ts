@@ -9,9 +9,10 @@ import {Tiers,alu,black,galv} from './real/tiers'
 import {glazing,pane as room} from '../glazing'
 import {group} from '../mesh'
 import {paint} from './surfaces'
+import {strolls} from './real/passing'
 
 const {PI,abs,asin,floor,hypot,max,min,round}=Math
-const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0xa98668,BEAM=0x966c50,NIGHT=0x333d44
+const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0x8c6d55,BEAM=0x966c50,NIGHT=0x333d44
 export const levels={walk:1.28,first:1.72,rise:.335,tread:.82,rows:8,terrace:4.45,balcony:8.86,eave:13.55} as const
 const {walk:W,first:Y0,rise,tread,rows,terrace:F,balcony:U,eave:R}=levels
 const bay=7.04,half=38.7,back=-20.7
@@ -19,6 +20,8 @@ export function grandstand(stage:Stage,cloth:Cloths){
  const L=hypot(stand.x0-stand.x1,stand.z0-stand.z1),t=new Tiers(stage,{x:(stand.x0+stand.x1)/2,z:(stand.z0+stand.z1)/2,yaw:PI-asin((stand.z0-stand.z1)/L)},17),{b,low,r}=t
  const white=paint('render',BRICK),joint=paint('render',0xcfcbc1),dark=paint('steel',NIGHT),boards=paint('timber',0x2a3033),concrete=paint('concrete',0xbdb9af),soffit=paint('sheet',0x4b5054),tint=(k:number)=>{b.hue=[k,k*.995,k*.98]},hang=(p:P3,q:P3,h:number,what:string,u0=0)=>{const a=t.world(p),e=t.world(q);cloth.quad(a,e,[e[0],e[1]+h,e[2]],[a[0],a[1]+h,a[2]],what,u0)}
  const X0=-33.4,X1=31.8,aisles=[-20.5,-4.25,4.25,20.5] as const,Z=(j:number)=>-1.55-j*tread,Zb=Z(rows)
+ // People come and go along the walk in front of the first row.
+ {const way=([X0+1.2,-14,0,14,X1-1.2]).map(x=>{const [a,,c]=t.world([x,W,-.92]);return [a,c] as const});strolls(stage.sc,[{way,y:W+.01,n:9,wide:.36}],{low,seed:1948})}
  // ---- the wall at the foot, laid in courses and painted every other spring, and the walk on top of it
  for(let x=X0;x<X1-.1;){const w=min(X1-x,low?22:5.4),k=.95+.07*r();tint(k);b.quad(white,[x,0,0],[x+w,0,0],[x+w,W,0],[x,W,0],[1,0,0]);x+=w}
  // Splashes of wet sand dry on its foot.

@@ -48,7 +48,7 @@ function bulk(root:T.Group){
 export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:Plant[]=[]){
  const site=c.circuit!.site,stop=stops[site],floor=floorOf(c),lit=illumination(c),guests:Patron[]=[],bays:Bay[]=[],chairs:number[][]=[],root=group(sc)
  root.name='Arena'
- const stage:Stage={sc,root,c,site,floor,low,rich,night:!!c.night,evening:c.circuit?.hour==='evening',sun:lit.sun,guests,chairs,bays,flown:[]}
+ const stage:Stage={sc,root,c,site,floor,low,rich,night:!!c.night,evening:c.circuit?.hour==='evening',sun:lit.sun,guests,chairs,bays,flown:[],moves:[]}
  const work=settings[stop.place??stop.hall??stop.scene]?.whole?.(stage)
  const built:Built=(work&&'next' in work?yield* work:work)||{}
  yield
@@ -72,5 +72,5 @@ export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:
  if(!c.night&&photographed(c))outside(sc,floor)
  const {mat,draw,tune}=built.board??ledWall(c)
  for(const {x,y,z,yaw,w,h} of built.screens??[]){const at=group(sc,x,y,z);at.rotation.y=yaw;const p=plane(at,mat,w,h,0,0,0);tune(p)}
- return {indirect,seating:(s:Float32Array)=>flags?.(s),weather:built.seldom,step:(s:Float32Array)=>{built.step?.(s);wind(s[0]/120)},board:built.screens?.length?draw:()=>{},relay:undefined,show:built.show}
+ return {indirect,seating:(s:Float32Array)=>flags?.(s),weather:built.seldom,step:(s:Float32Array)=>{built.step?.(s);wind(s[0]/120);for(const go of stage.moves!)go(s[0]/120)},board:built.screens?.length?draw:()=>{},relay:undefined,show:built.show}
 }

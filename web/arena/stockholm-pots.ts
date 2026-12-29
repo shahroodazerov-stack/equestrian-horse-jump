@@ -28,11 +28,11 @@ function box(k:Craft,l:Leaves,x:number,z:number,R:number){
 const ivy=(l:Leaves,x:number,z:number,w:number,s=1)=>{const r=l.r;for(let i=0,n=l.low?7:30;i<n;i++){const u=(i/n-.5)*w*1.15;l.card(i%5?'ivy':'vine',x+u+.05*(r()-.5),.02+.10*r(),z+(.16+.10*r())*s,.15,.17,{yaw:.8*(r()-.5),pitch:-.5-.5*r(),roll:1.4*(r()-.5),tint:dark,ao:.72+.25*r(),sway:.12})}}
 type Put=(k:Craft,l:Leaves,x:number,z:number,n:number,side:number)=>void
 const sets:Record<string,Put>={
- grass(k,l,x,z,n,side){const r=l.r;grass(k,l,x+side*.22,z+.06,n>1?1.1:.95);if(n>1){pot(k,x+side*.72,z+.20,.17,.22);heads(l,x+side*.72,.22,z+.20,.36,.30,0,lime);for(let i=0;i<(l.low?3:9);i++)l.card('bigleaf',x+side*(.60+.26*r()),.16+.06*r(),z+.20+.22*(r()-.3),.15,.15,{yaw:r()*6.3,pitch:.7,tint:dark,ao:.7,sway:.1})}if(n>2)grass(k,l,x+side*.62,z-.42,.8)},
- sage(k,l,x,z,n,side){for(let i=0;i<n+1;i++)spikes(k,l,x+side*(.08+[0,.36,.66,.24][i]),z+[.20,.32,.10,-.30][i],.95+.25*l.r())},
- box(k,l,x,z,n,side){box(k,l,x+side*.20,z+.08,.27+.03*l.r());if(n>1)spikes(k,l,x+side*.66,z+.26,1.05);if(n>2)box(k,l,x+side*.78,z-.26,.23)},
+ grass(k,l,x,z,n,side){const r=l.r;grass(k,l,x+side*.26,z+.06,n>1?1.42:1.18);if(n>1){pot(k,x+side*.72,z+.20,.17,.22);heads(l,x+side*.72,.22,z+.20,.36,.30,0,lime);for(let i=0;i<(l.low?3:9);i++)l.card('bigleaf',x+side*(.60+.26*r()),.16+.06*r(),z+.20+.22*(r()-.3),.15,.15,{yaw:r()*6.3,pitch:.7,tint:dark,ao:.7,sway:.1})}if(n>2)grass(k,l,x+side*.70,z-.46,1.05)},
+ sage(k,l,x,z,n,side){for(let i=0;i<n+1;i++)spikes(k,l,x+side*(.10+[0,.40,.74,.26][i]),z+[.20,.34,.10,-.34][i],1.15+.30*l.r());if(n>2)grass(k,l,x+side*.60,z-.40,1.0)},
+ box(k,l,x,z,n,side){box(k,l,x+side*.24,z+.08,.32+.03*l.r());if(n>1){spikes(k,l,x+side*.76,z+.28,1.2);heads(l,x+side*.46,.02,z+.52,.34,.26,.2,lime)}if(n>2)box(k,l,x+side*.90,z-.28,.26)},
  ferns(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.06+.42*i),v=z+[.18,.26,.02][i];pot(k,u,v,.135,.20);fern(l,r,.17,.46+.07*r(),l.low?22:84,u,v,[2.3,2.8,1.6],1.05)}},
- white(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.14+.52*i),v=z+[.16,.24,.10][i],a=.24*(r()-.5);trough(k,u,v,a,.50,.20,.26);heads(l,u,.18,v,.48,.26,a,i===1?lime:milk);ivy(l,u,v,.5)}},
+ white(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.14+.52*i),v=z+[.16,.24,.10][i],a=.24*(r()-.5);trough(k,u,v,a,.50,.20,.26);heads(l,u,.18,v,.48,.30,a,i===1?lime:milk);ivy(l,u,v,.5)}if(n>1)grass(k,l,x+side*.40,z-.34,1.05)},
  pink(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.12+.50*i),v=z+[.18,.10,-.16][i],a=.24*(r()-.5);trough(k,u,v,a,.48,.20,.26);heads(l,u,.19,v,.46,.26,a,i===1?milk:pinks);ivy(l,u,v,.5)}if(n>1)green_(l,x+side*.36,z+.40,.06,.7)},
  // 0070: palms with thin stems in white tubs, hydrangeas at their feet.
  palms(k,l,x,z,n,side){const r=l.r;for(let i=0;i<Math.min(2,n);i++){const u=x+side*(.20+.62*i),v=z-.05+.20*i;pot(k,u,v,.20,.36,white);palm({k,l,r},u,.33,v,.50+.22*r(),1.0+.15*r(),l.low?9:16,.05*(r()-.5))}if(n>1){trough(k,x+side*.42,z+.36,.1,.46,.18,.24);heads(l,x+side*.42,.17,z+.36,.44,.24,.1,milk)}},

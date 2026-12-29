@@ -11,7 +11,7 @@ import {paint,settle} from './surfaces'
 
 const {sin,hypot,max,min,round,floor,atan2}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
-const bronze=()=>paint('steel',0x55483b),tube=()=>paint('steel',0x8f8982),thin=()=>paint('steel',0x978f87),lid=()=>paint('steel',0x2f2d2b),panel=()=>paint('steel',0x6b655e),joint=()=>paint('steel',0x3b3733),silver=()=>paint('sheet',0xaab1b6),box=()=>paint('steel',0x20242b),black=()=>paint('steel',0x15171a)
+const bronze=()=>paint('steel',0x64503a),tube=()=>paint('steel',0x8f8982),thin=()=>paint('steel',0x978f87),lid=()=>paint('steel',0x2f2d2b),panel=()=>paint('steel',0x6b655e),joint=()=>paint('steel',0x3b3733),silver=()=>paint('sheet',0xaab1b6),box=()=>paint('steel',0x20242b),black=()=>paint('steel',0x15171a)
 // Where the edge stands over the sand, where the walls behind the seats meet the roof, where it ends outside: [x, z, height] in
 // metres from the middle of the ring, the gate end on the side of plus.
 type Rib={edge:P3,back:P3,out:P3}

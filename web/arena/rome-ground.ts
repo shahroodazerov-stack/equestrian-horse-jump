@@ -115,6 +115,7 @@ export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
    // Bare earth where the crowns are thick, and where people sit and walk.
    for(const p of all){const q=p.w*(p.kind==='cypress'?.8:1.15),g=c.createRadialGradient(p.x,p.z,q*.2,p.x,p.z,q*1.3),k=p.kind==='pine'?.62:p.kind==='cypress'?.75:.9;g.addColorStop(0,`rgba(0,${round(255*k)},0,${k})`);g.addColorStop(1,'rgba(0,120,0,0)');c.fillStyle=g;c.fillRect(p.x-q*1.3,p.z-q*1.3,q*2.6,q*2.6)}
    // The strips of grass before the terrace are thin and trodden, and dry on the edge of the stone.
+   c.lineCap='butt';for(const [d,w,k] of [[(.9+stoneAt)/2,stoneAt-.7,.42],[behind+1.0,2.6,.50],[behind+3.6,3.4,.34]] as const){c.strokeStyle=`rgba(0,190,0,${k})`;const p=Array.from({length:60},(_,i)=>outer.at(10+(marks.clock+4)*i/59,d));c.lineWidth=w;poly(c,p,false);c.stroke()}
    for(let i=0;i<(low?90:220);i++){const s=12+(marks.clock)*r(),d=r()<.5?1.0+1.6*r():3.3+7*r(),e=s+(r()-.3)*5;c.strokeStyle=`rgba(0,${round(120+100*r())},0,${.30+.4*r()})`;stroke(c,[outer.at(s,d),outer.at(e,d+.5*(r()-.5))],.35+.9*r())}
    c.strokeStyle='rgba(0,170,0,.55)';for(let i=0;i<60;i++){const s=marks.bend+(marks.raffaello-marks.bend)*r(),a=outer.at(s,behind+r()*3),b=outer.at(s+(r()-.5)*26,behind+8+30*r());stroke(c,[a,b],.7+1.3*r())}
    // The walk between both hedges, the way along the seats under the pines, the ways to both houses.

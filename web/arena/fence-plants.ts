@@ -26,7 +26,7 @@ type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo
 type Bloom='cyclamen'|'petunia'|'daisy'|'geranium'|'mum'|'hydrangea'|'lavender'|'salvia'|'heather'|'rose'|'azalea'|'dahlia'|'cornflower'|'edelweiss'|'gentian'|'thrift'|'lantana'|'hibiscus'
 type Shrub=Bloom|'laurel'|'oleander'|'bougainvillea'|'agapanthus'|'paws'|'grass'|'ball'|'ti'
 type Filler='fern'|'hosta'|'sedge'|'ivy'|'thistle'|'agave'|'santolina'|'croton'|'strap'|'moss'|'cushion'
-type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'|'bed'|'bank'|'pail'|'staves'|'wicker'|'terracotta'|'tub'|'grower'|'cube'|'tray'|'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'nursery'|'canes'|'none'|'slats'
+type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'|'bed'|'bank'|'pail'|'staves'|'wicker'|'terracotta'|'tub'|'grower'|'cube'|'tray'|'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'nursery'|'attic'|'canes'|'none'|'slats'
 export type Florist={tall:Tall,shrub:Shrub,mass:Bloom,low:Bloom,filler:Filler,pot:Pot,paint:number,colours:[Colour]|[Colour,Colour],greens:[number,number],
  // How much of it is in flower, 1 where nothing is said.
  bloom?:number
@@ -73,6 +73,8 @@ export const florists:Florist[]=[
 // flower pushed together, at Calgary domes of chrysanthemums, at St. Gallen bowls of concrete, at Hickstead young firs. The number of the fence says which load it gets.
 const load=(bloom:number,...a:Parameters<typeof row>):Florist=>({...row(...a),bloom})
 export const loads:Record<number,readonly Florist[]>={
+ // Markopoulo, 2019 to 2023: young laurels as they came from the nursery, taller and lower ones pushed together, no flower at most fences. At the brown fences they stand in baskets.
+ 0:[load(1,'bay','laurel','mum','mum','sedge','attic',0x86684a,['pink','white'],.62,.98),load(1,'bay','laurel','mum','mum','sedge','attic',0x775c43,['white','pink'],.62,.98)],
  // Rome: marguerites, white in one pan and yellow in the next, clipped laurel and a small olive. Nothing else stands at a fence there.
  4:[load(1,'olive','daisy','daisy','daisy','sedge','wicker',0xa9774a,['white','yellow'],.80,1.16),load(1,'globe','daisy','daisy','daisy','sedge','wicker',0x9f6f45,['yellow','white'],.80,1.16),load(1,'olive','mum','mum','daisy','sedge','wicker',0xb07f52,['yellow','yellow'],.80,1.16)],
  // Versailles, 2024: banks without a pot. Bright sword fern all round, lime-white heads of panicle hydrangea over it, a ball of box or two, and in each bank one thing in colour.
@@ -467,7 +469,7 @@ const panicle=(l:Leaves,r:()=>number,x:number,y:number,z:number,lean:number,yaw:
  l.casts=was}
 const snow=[C(1.20,1.18,1.08),C(1.08,1.08,.94)],plum=[C(.30,.035,.13),C(.42,.06,.20)]
 // What each show does with a role. Nothing here is wider than `reach` and `half` say.
-const grass:Record<'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'bank'|'nursery'|'canes',(g:G,role:Role,f:Florist,first:readonly T.Color[],second:readonly T.Color[])=>void>={
+const grass:Record<'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'bank'|'nursery'|'attic'|'canes',(g:G,role:Role,f:Florist,first:readonly T.Color[],second:readonly T.Color[])=>void>={
  // Versailles: everything stands in the sand itself and grows into its neighbour, so a bank is one hill of fern with the white on top.
  bank(g,role,f,first,second){
   const {k,l,r}=g,few=k.low?.5:l.fine<.3?.6:1,blue=f.colours[1]==='blue',rose=f.colours[1]==='pink'
@@ -556,6 +558,20 @@ const grass:Record<'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'bank'|'nurser
   }
   else if(role==='tall'||role==='stems'){const y=tub_(g,plastic(0x1b1d1e),.17,.28);at(g,y-.06,u=>role==='tall'?(aucuba(u,0,0,1.42,.27,.2),aucuba(u,.07,.03,.90,.25,.1)):aucuba(u,0,0,.92,.27,.15))}
   else if(role==='ball')ball(g,0,.27,0,.28);else fillers[f.filler](g)
+ },
+ // Markopoulo, as at the championship of 2012 and the festivals after it: oleanders and young laurels in baskets as high as a table, balls of box three in a
+ // row, all the rest in the thin black pots they were sold in.
+ attic(g,role,f,first){
+  const willow=M('wicker',f.paint,{rough:.90,wear:.45}),black=painted(0x191a1b,{rough:.62,wear:.22})
+  const pot=(u:G,R:number,h:number)=>{u.k.turn(black,[[0,-sunk],[R*.74,-sunk],[R*.76,.01],[R*.96,h-.045],[R*1.04,h-.04],[R*1.05,h],[R*.97,h],[R*.94,h-.03]],0,0,0,{n:u.k.low?9:16});u.k.turn(mulch,[[R*.94,0],[0,.015]],0,h-.035,0,{n:10});return h-.04}
+  const box=(x:number,z:number,s:number)=>lay(g,x,z,g.r()*6,s,u=>{const y=pot(u,.135,.23);ball(u,0,y+.15,0,.185)})
+  const loose_=(x:number,z:number,s:number,h:number,R:number,tint:T.Color)=>lay(g,x,z,g.r()*6,s,u=>{const y=pot(u,.15,.26);at(u,y-.03,v=>shrub(v,[0,0,0],h,R,{size:.72,slim:.35,full:1.05,stems:3,tint}))})
+  // An oleander is thin at the foot and carries its flowers on the last hand's breadth of its shoots.
+  const rose=(u:G,y:number,h:number,R:number,n:number)=>{at(u,y-.04,v=>{shrub(v,[0,0,0],h,R,{size:.86,slim:-.25,full:.80,stems:4,tint:C(.92,1.0,.86)});for(let i=0;i<n;i++){const a=i*2.39996+v.r(),q=R*(.45+.55*v.r()),Y=h*(.66+.32*v.r());for(let j=0;j<2;j++)v.l.face('oleanders',q*cos(a)+.03*sin(j*2),Y+.02*j,q*sin(a)+.03*cos(j*2),[cos(a)*.6+(v.r()-.5)*.6,.7,sin(a)*.6+(v.r()-.5)*.6],.042+.022*v.r(),v.r()*6.3,{bloom:true,tint:first[(i+j)%first.length].clone(),ao:.95,sway:.4,n:[cos(a)*.6,.8,sin(a)*.6]})}})}
+  const basket=(R:number,h:number)=>{g.k.turn(willow,[[R*.90,-sunk],[R*.92,.02],[R*.99,h*.5],[R*1.02,h-.05],[R*1.09,h-.04],[R*1.10,h],[R*.99,h+.004],[R*.94,h-.06]],0,0,0,{n:g.k.low?12:24});for(const y of [.05,h*.52])g.k.turn(willow,[[R*.97,y-.022],[R*1.05,y],[R*.99,y+.022]],0,0,0,{n:g.k.low?12:24});g.k.turn(mulch,[[R*.95,0],[0,.02]],0,h-.06,0,{n:12});return h-.06}
+  if(role==='tall')rose(g,basket(.24,.56),1.04,.27,g.k.low?4:9);else if(role==='mass'||role==='spill')for(const [x,z,s] of [[-.31,.01,1],[0,-.02,1.05],[.31,.02,.97]] as const)box(x,z,s)
+  else if(role==='bush'){loose_(-.15,.03,1,.86,.27,C(.90,.96,.72));loose_(.20,-.12,.92,.56,.24,C(1.0,1.02,.70))}else if(role==='shrub')loose_(0,0,1,.92,.28,C(.86,.94,.74))
+  else if(role==='stems')rose(g,pot(g,.16,.28),1.02,.25,g.k.low?3:7);else if(role==='ball')box(0,0,1.28);else if(role==='low')box(0,0,.74);else loose_(0,0,.80,.44,.25,C(.94,1,.72))
  },
  // The tour on sand, Miami Beach, New York and Mexico City: sword fern as wide as one can reach, in the black pots of the nursery,
  // and a head of hydrangeas or chrysanthemums set down in the middle of it. Now and then a square planter as high as the knee.
@@ -735,7 +751,7 @@ function model(g:G,role:Role,f:Florist){
   return
  }
  if(f.pot==='tray'){trays(g,role,f);return}
- if(f.pot==='flat'||f.pot==='cushion'||f.pot==='fir'||f.pot==='pan'||f.pot==='saucer'||f.pot==='rattan'||f.pot==='bank'||f.pot==='nursery'||f.pot==='canes'){grass[f.pot](g,role,f,main,second);return}
+ if(f.pot==='flat'||f.pot==='cushion'||f.pot==='fir'||f.pot==='pan'||f.pot==='saucer'||f.pot==='rattan'||f.pot==='bank'||f.pot==='nursery'||f.pot==='attic'||f.pot==='canes'){grass[f.pot](g,role,f,main,second);return}
  if(f.pot==='tub'||f.pot==='terracotta'||f.pot==='cube'){tubs(g,role,f,main,second);return}
  // A fig is lifted off the lorry in its own red pot, whatever stands beside it.
  if(role==='tall'&&f.tall==='ficus'){at_(g,0,0,1.14,q=>talls.ficus(q,vessel(k,'terracotta',f.pot==='terracotta'?f.paint:0xa8593c,'deep')));return}
@@ -831,7 +847,7 @@ function potMaterial(site:number,low:boolean){
  const made=from.onBeforeCompile,key_=from.customProgramCacheKey.call(from)
  m.onBeforeCompile=(s,r)=>{made.call(from,s,r);s.vertexShader=s.vertexShader.replace('vAt=position;vAtN=normal;','vAt=(batchingMatrix*vec4(position,1.)).xyz;vAtN=normalize(mat3(batchingMatrix)*normal);')
   // The florist came last night: a little is splashed on the foot, more has not had the time.
-  s.fragmentShader=s.fragmentShader.replace('mud*=washed;','mud*=washed*.38;')}
+  s.fragmentShader=s.fragmentShader.replace('mud*=washed;','mud*=washed*.45;').replace('mud*=neat;','mud*=neat*.40;');}
  m.customProgramCacheKey=()=>key_+'-set';potCloth.set(key,m);return m
 }
 const potShade=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})

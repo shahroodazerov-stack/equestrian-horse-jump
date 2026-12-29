@@ -4,7 +4,7 @@
 // drawn in shaqab-forms.ts, the photos are listed in arenas/real/doha/venue.md.
 import type {Gear,Tone} from './real/show-fences'
 const row=(...c:number[]):Tone=>a=>c[a],twice=(a:number,b:number)=>row(a,b,a,b,a,b,a,b,a)
-const navy=0x14284f,white=0xf4f2ec,black=0x17181b,orange=0xf0621a,cream=0xefe3bf,red=0xc22a22,wine=0x5c142e,oak=0xc79a66,walnut=0x5a3521,gold=0xe2b93c,violet=0x2b1656,sky=0x3c8fd0,teal=0x2aa08c,forest=0x12463c,royal=0x1a4fc4,brown=0x3b2a2b,mustard=0xd9a62a,grass=0x3f9c35
+const navy=0x14284f,white=0xf4f2ec,black=0x17181b,orange=0xf0621a,cream=0xefe3bf,red=0xc22a22,wine=0x5c142e,oak=0xc79a66,walnut=0x5a3521,gold=0xc9982c,violet=0x36164a,sky=0x3c8fd0,teal=0x2aa08c,forest=0x12463c,royal=0x1a4fc4,brown=0x3b2a2b,mustard=0xd9a62a,grass=0x3f9c35
 // White at both ends and short bands in the middle, as most of them are painted there.
 const banded=(c:number,w=white)=>row(w,w,c,w,c,w,c,w,w)
 export const shaqabGear:Gear={

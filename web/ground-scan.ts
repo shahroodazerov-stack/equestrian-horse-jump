@@ -136,6 +136,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    float grain_=mix(1.,leafTone,.95)*mix(1.,leafOpen,gaps);float evening_=smoothstep(.45,1.9,length(turfSun.xy)/sqrt(max(.01,1.-dot(turfSun.xy,turfSun.xy))));
    grain_=max(.12,1.+(grain_-1.)*(1.30+(1.32-1.25*evening_)*smoothstep(.003,.028,px)-(1.75-.75*evening_)*smoothstep(.030,.110,px)));
    ${g.low?'':'grain_*=strokes(q,vec3(eye.x,-eye.y,eye.z),1.-.75*tread.x-.5*tread.w);'}
+   grain_=mix(1.,grain_,mix(1.,turfCalm,smoothstep(.0015,.010,px)));
    vec3 sward=swardAt(q,paint)*grain_*leafTint(grain_);
    sward*=vec3(1.)+leafHue*vec3(.62,.16,-.62);
    sward=mix(sward,dot(sward,vec3(.3,.6,.1))*vec3(1.75,1.42,.70),leafDead*.75);

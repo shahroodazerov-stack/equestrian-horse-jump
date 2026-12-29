@@ -17,7 +17,7 @@ export const veiled=(haze:number,milky=false)=>-haze-(milky?evening:0)
 // The evening after a hot day is another matter: white air with the low sun in it, thin over the ring and thick behind it. A density of a
 // tenth more than the haze says so. `milk` is what a metre of it takes, measured on a wooded hill at 800, 1500 and 4000 metres.
 export const milk=8e-4,evening=.1
-export const nearHaze=`vec3 air_(float far,float haze){float milk_=step(.05,haze);haze-=milk_*${evening};vec3 h=max(0.,far-${from}.)*haze*${share}.*vec3(4.2,5.,6.8)*1e-5;vec3 a_=1.-exp(-h/(1.+2.4*h));return max(a_,milk_*(1.-exp(-max(0.,far-110.)*vec3(.94,1.,1.1)*${milk})));}`
+export const nearHaze=`vec3 airTaken_(float far,float haze){float milk_=step(.05,haze);haze-=milk_*${evening};vec3 h=max(0.,far-${from}.)*haze*${share}.*vec3(4.2,5.,6.8)*1e-5;vec3 a_=1.-exp(-h/(1.+2.4*h));return max(a_,milk_*(1.-exp(-max(0.,far-110.)*vec3(.94,1.,1.1)*${milk})));}`
 const line='float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );',blend='gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );'
 let hung=false
 export function nearAir(){
@@ -28,7 +28,7 @@ export function nearAir(){
  if(!chunk.includes(blend))throw Error('Unexpected fog shader')
  // The night (houseLights below) may have been hung first and sets fogFactor after this line, so the blend reads it and haze_ does not.
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
-  vec3 haze_=fogDensity<0.?air_(vFogDepth,-fogDensity):vec3(0.);`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogDensity<0.?haze_:vec3(fogFactor));')
+  vec3 haze_=fogDensity<0.?airTaken_(vFogDepth,-fogDensity):vec3(0.);`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogDensity<0.?haze_:vec3(fogFactor));')
  T.ShaderChunk.fog_pars_fragment+=`\n#ifdef USE_FOG\n${nearHaze}\n#endif`
 }
 // The ring under lamps and what lies round it in the dark, for nightfall.ts. A

@@ -1,57 +1,51 @@
-// The roads round the six rings of grass, with what drives on them, and who walks past behind the public. The lines are those of the map
-// (OpenStreetMap contributors), in metres of the world, each cut off where a wood or a stand hides it.
-//
-//   const go=ways(s,'hickstead');return {...,step:q=>go(q)}
+// Who comes by behind the rings of the Riviera, the Atlantic coast, Barcelona and Skanör while somebody rides: the cars of the real streets, those
+// who walk about the show ground, and the lamps that burn along the harbour after dark. Lines out of OpenStreetMap (ODbL), in metres of the
+// ring; what drives there after the photographs of the place: small vans and scooter-sized town cars in Monaco, estate cars in Sweden,
+// lorries on the coast road past Vejer.
 import {height,placeOf} from '../../estate'
-import {strolls,traffic,type Fleet,type Path,type Road} from './passing'
+import {lamps,posts,strolls,traffic,type Fleet,type Lamp,type Line,type Path,type Road} from './passing'
 import type {Stage} from './stage'
 
-type Lanes=Road['lanes']
-// On the right as most of Europe drives, or on the left. `n` cars each way.
-const right=(n:number,speed:number,off=1.7):Lanes=>[{off,n,speed},{off:-off,back:true,n,speed}],left=(n:number,speed:number,off=1.7):Lanes=>[{off:-off,n,speed},{off,back:true,n,speed}]
-const white=0xeceded,grey=0x8d9396,silver=0xb9bdbf,black=0x17191c,navy=0x1f2f4d,red=0x8c1f1c
-const germans:Fleet=[['Wagon',30,[black,silver,grey,navy]],['Hatchback',26,[white,grey,black,red]],['SUV',20,[black,white,grey]],['Sedan',12,[black,silver]],['minivan',9,[white,grey]],['Bus',3,[0xd8342c]]]
-const alberta:Fleet=[['Pickup',36,[white,black,0x5b1a18,silver,navy]],['SUV',34,[black,white,grey,0x3d4a3a]],['minivan',10,[silver,white]],['Sedan',12,[white,silver,black]],['Lorry',8,[white,0xd9dcdc]]]
-const sussex:Fleet=[['Hatchback',30,[silver,white,navy,red,grey]],['SUV',26,[black,grey,white]],['Wagon',14,[navy,silver,black]],['minivan',16,[white,white,0x31475f]],['Lorry',14,[white,0x2c4a36,0xb7352b]]]
-// Along the trade stands: a farm pickup, an old estate with a dog in it, the van of the caterer.
-const showground:Fleet=[['Offroad',40,[0x3e4a3a,black,0xd9d6cc]],['Pickup',25,[white,0x3a4043]],['minivan',35,[white]]]
-const swiss:Fleet=[['Hatchback',26,[white,grey,black,red]],['SUV',24,[black,grey,white]],['Wagon',22,[black,silver,navy]],['Sedan',8,[silver,black]],['Lorry',20,[white,0xd9dcdc,0xc9302c,0xe0b322]]]
-const irish:Fleet=[['Hatchback',34,[silver,white,black,red,navy]],['SUV',24,[black,grey,white]],['Sedan',20,[black,silver,grey]],['minivan',12,[white]],['Bus',10,[0xe2b213,0x1f4b9c]]]
+const white=[0xe9e9e5,0xe4e4e0],greys=[0x23262a,0x4c5257,0x7d8286,0xb9bdbf],south:Fleet=[['Hatchback',34,[...white,...greys,0x8c1f1c,0x2f4a75]],['SUV',26,[...white,...greys]],['minivan',16,[...white,0xd9dad6]],['Sedan',12,greys],['Wagon',6,greys],['Lorry',3,white],['Bus',3,[0xe6e4dc,0xb5272d]]]
+const rich:Fleet=[['SUV',34,[0x1c1f23,0x23262a,0xe9e9e5,0x3a4046]],['Sedan',26,[0x1c1f23,0x15171a,0xb9bdbf,0x2b3344]],['Hatchback',20,[...white,0x9ea3a6,0xa31d22]],['minivan',12,[0xe9e9e5,0x1c1f23]],['Bus',4,[0xe8e6df,0xc0282d]],['Lorry',4,white]]
+const north:Fleet=[['Wagon',38,[0x23262a,0x5b6166,0xc6c9ca,0xe9e9e6,0x2f4a75]],['SUV',28,[...greys,...white]],['Hatchback',18,[...white,0x8c1f1c]],['minivan',10,white],['Pickup',4,[0xe6e6e2]],['Lorry',2,white]]
+const coast:Fleet=[['Hatchback',30,[...white,...greys]],['SUV',24,[...white,...greys]],['Lorry',20,[0xe9e8e2,0xc9d3dc]],['minivan',14,white],['Wagon',8,greys],['Bus',4,[0xe8e6df]]]
+const both=(way:Line,n:number,speed:number,o:Partial<Road>&{off?:number}={}):Road=>({way,lanes:[{off:o.off??1.7,n,speed},{off:-(o.off??1.7),back:true,n:Math.max(1,n-1),speed:speed*.96}],...o}),oneway=(way:Line,n:number,speed:number,o:Partial<Road>={}):Road=>({way,lanes:[{off:1.7,n:Math.ceil(n/2),speed},{off:-1.7,n:Math.floor(n/2),speed:speed*1.05}],...o})
 
-const places:Record<string,{roads:readonly Road[],walk:readonly Path[]}>={
- // Soerser Weg behind the far stand, the drive of the sports park beside the long one, and the brick path behind the seats.
- aachen:{roads:[
-  {way:[[-339,-174],[-232,-160],[-112,-145],[-81,-140],[16,-128],[76,-120],[158,-111],[250,-102],[309,-93],[378,-79]],lanes:right(6,12),fleet:germans},
-  {way:[[-94,202],[-94,98],[-95,-18],[-97,-130]],lanes:right(1,4,1.5),fleet:germans}],
-  walk:[{way:[[-64,66],[-64,-40]],y:.02,n:9,wide:1.1},{way:[[67.5,92],[67.5,-38]],y:.02,n:10,wide:1.3}]},
- // Spruce Meadows Way under the hill, four lanes; the plaza of red paving before the clock.
- calgary:{roads:[{way:[[-210,269],[-212,225],[-212,153],[-215,-2],[-221,-258],[-222,-307]],lanes:[...right(6,17,1.8),...right(5,18,5.2)],fleet:alberta}],
-  walk:[{way:[[62,-127.6],[20,-129.6],[-18,-127.6],[-38,-107.6],[-64,-73.6]],y:.03,n:16,wide:1.6}]},
- // Anglesea Road past the houses, Simmonscourt Road behind the far end.
- dublin:{roads:[
-  {way:[[-90,150],[-65,141],[-44,135],[36,112],[58,99],[70,90],[93,73],[106,63],[123,42],[136,20],[146,4],[160,-12],[173,-19],[205,-28],[242,-44],[279,-67],[311,-86]],lanes:left(7,11),stops:[{at:285,red:24,every:66}],fleet:irish},
-  {way:[[-226,-269],[-184,-239],[-127,-204],[-46,-153],[-4,-129],[22,-112],[67,-83],[102,-60],[130,-39],[157,-19]],lanes:left(5,10),stops:[{at:440,red:30,every:66,from:33}],fleet:irish}],walk:[]},
- // The gravel road between the parked cars and the trade stands, one way, at the pace of a walk; the A23 behind the arch.
- hickstead:{roads:[
-  {way:[[-22,66],[-38,44.5],[-51.5,27],[-58.7,8.5],[-61.7,-11.5],[-65.7,-33.5],[-69.7,-55.5],[-71.8,-78],[-70.7,-100.5],[-64.5,-117],[-53.5,-127.5],[-35,-136.5],[-12.5,-140.7],[20,-141.7],[49,-140.2],[63.5,-134.5],[90,-109.5]],lanes:[{off:0,n:5,speed:3.4}],fleet:showground,dust:.4},
-  {way:[[-571,173],[-244,170],[-74,169],[78,169],[143,177],[206,185],[344,197],[517,198]],lanes:[{off:-1.8,n:7,speed:28},{off:1.8,n:6,speed:25}],fleet:sussex},
-  {way:[[517,210],[345,210],[226,207],[47,204],[-200,197],[-605,185]],lanes:[{off:-1.8,n:7,speed:28},{off:1.8,n:6,speed:25}],fleet:sussex}],
-  walk:[{way:[[-54.2,28],[-61.6,8.5],[-64.4,-11.5],[-68.4,-33.5],[-72.2,-55.5]],y:.02,n:14,wide:.7}]},
- // Baron-Voght-Strasse on the right behind the wood, Jürgensallee behind the tent; the lane before the stand.
- hamburg:{roads:[
-  {way:[[188,74],[186,65],[181,45],[177,32],[167,-4],[158,-38],[149,-68],[141,-98],[135,-120]],lanes:right(4,12),fleet:germans},
-  {way:[[-164,-122],[-112,-120],[-24,-121],[23,-122],[62,-121],[103,-120],[135,-120]],lanes:right(3,8,1.5),fleet:germans}],
-  walk:[{way:[[-63.4,-74],[-61.6,-50],[-60.2,-26],[-58.6,-2],[-57.6,14]],y:.03,n:14,wide:.7}]},
- // The motorway between the bank and the stadium, two carriageways, never empty; the street under the wood; who strolls along the top of the bank.
- stgallen:{roads:[
-  {way:[[-406,-233],[-343,-224],[-266,-210],[-196,-194],[-125,-175],[-75,-160],[-7,-138],[59,-114],[124,-87],[185,-59],[239,-32],[300,2],[343,28]],lanes:[{off:1.8,n:7,speed:23},{off:-1.8,n:5,speed:28}],fleet:swiss},
-  {way:[[390,45],[353,20],[316,-3],[275,-27],[234,-49],[188,-72],[155,-87],[106,-108],[62,-126],[23,-141],[-19,-155],[-63,-170],[-125,-188],[-180,-203],[-233,-215],[-301,-229],[-378,-242]],lanes:[{off:1.8,n:7,speed:23},{off:-1.8,n:5,speed:28}],fleet:swiss},
-  {way:[[-290,178],[-238,158],[-182,132],[-119,105],[-41,99],[14,95],[68,92]],lanes:right(2,8,1.5),fleet:swiss}],
-  walk:[{way:[[48.8,-65.9],[60.8,-49.9],[72.8,-33.9],[81,-20],[86.6,-8]],y:5.06,n:20,wide:1.0}]}
+type Place={fleet:Fleet,roads:readonly Road[],walks?:readonly Path[],
+ // Rows of lamps: the line, metres from one to the next, how far beside it, how high. `bare`: lamps without a post, so far off that nobody sees one.
+ lit?:readonly {way:Line,every:number,off:number,high?:number,bare?:boolean,tint?:readonly [number,number,number]}[]}
+const warm=[1,.72,.42] as const,white_=[1,.90,.76] as const
+const albert:Line=[[58,-25],[57,-12],[60,0],[68,24],[74,48],[77,72],[76,100],[75,138],[73,180],[68,211],[63,244],[52,290],[36,344],[20,382],[0,413],[-34,443]],kennedy:Line=[[-37,443],[-63,440],[-98,433],[-152,424],[-226,411],[-295,397],[-340,389],[-396,381],[-451,375],[-528,381],[-592,392],[-640,408]],
+ ostende:Line=[[-48,451],[-76,453],[-111,446],[-159,442],[-233,439],[-278,432],[-318,427],[-377,434],[-435,433]],belgique:Line=[[690,129],[675,167],[644,192],[599,218],[566,240],[524,264],[486,292],[461,332],[440,382],[414,421],[384,451],[336,495],[295,526],[258,524],[216,513],[188,522],[158,542]],
+ garden:Line=[[687,286],[622,312],[573,337],[552,357],[504,403],[464,434],[421,459],[402,495],[375,559],[346,587],[298,598]],rock:Line=[[50,-71],[-8,-81],[-57,-98],[-101,-102],[-178,-103],[-218,-105]]
+const diagonal:Line=[[142,262],[63,221],[-20,173],[-93,131],[-142,103],[-219,59],[-300,16]],maranon:Line=[[-163,62],[-152,43],[-106,-36],[-89,-74],[-69,-140],[-61,-201],[-63,-290],[-76,-355]]
+const republica:Line=[[269,70],[230,71],[174,74],[129,75],[40,78.5],[-51,83],[-104,85],[-156,88],[-238,91]]
+const places:Record<string,Place>={
+ monaco:{fleet:rich,roads:[oneway(albert,9,9.5,{stops:[{at:300,red:24,every:66}]}),both(kennedy,7,10,{stops:[{at:120,red:22,every:58,from:9}]}),both(ostende,5,9),both(belgique,5,9),both(garden,4,9.5),both(rock,2,7)],
+  walks:[{way:[[-140,411],[-206,400],[-273,387]],n:9,wide:3}],
+  lit:[{way:kennedy,every:26,off:5,bare:true,tint:white_},{way:ostende,every:29,off:-4,bare:true,tint:warm},{way:albert.slice(8),every:28,off:5,bare:true,tint:white_},{way:belgique,every:34,off:4,bare:true,tint:warm},{way:garden,every:36,off:4,bare:true,tint:warm},{way:rock,every:27,off:4,high:7,tint:warm}]},
+ barcelona:{fleet:south,roads:[{way:diagonal,lanes:[{off:2,n:7,speed:13},{off:5.4,n:5,speed:12},{off:-2,back:true,n:7,speed:13},{off:-5.4,back:true,n:5,speed:12}],stops:[{at:175,red:28,every:80}]},oneway(maranon,6,11,{stops:[{at:14,red:30,every:80,from:34}]}),both([[81,200],[90,188],[147,115],[176,94],[232,104],[268,110]],2,8)],
+  lit:[{way:diagonal,every:30,off:11,high:10,tint:white_},{way:diagonal,every:30,off:-11,high:10,tint:white_},{way:maranon,every:31,off:6.5,high:9,tint:white_}]},
+ cascais:{fleet:south,roads:[both(republica,6,11),oneway([[-51,83],[-34,142],[-22,184],[2,271]],2,8),both([[260,-98],[105,-100],[-1,-140],[-55,-226]],2,8)],
+  walks:[{way:[[48,72.2],[4,73.6],[-44,76.6]],n:8,wide:1.2}],lit:[{way:republica,every:32,off:5.6,high:8.5,tint:warm}]},
+ falsterbo:{fleet:north,roads:[both([[434,-201],[309,-186],[192,-168],[98,-157],[51,-153],[-74,-169],[-179,-183],[-233,-198]],5,13),both([[-139,-447],[-170,-365],[-229,-206],[-301,-18],[-383,199],[-422,301]],5,15),both([[56,-103],[90,-85],[138,-73],[151,-43],[157,21],[156,68],[154,160]],2,4,{dust:.35})],
+  walks:[{way:[[59,-61],[65,-26],[65,10],[61,35]],n:12,wide:3.4}]},
+ vejer:{fleet:coast,roads:[both([[-192,223],[-70,193],[3,177],[51,170],[228,151]],6,22),both([[-296,-470],[-261,-335],[-203,-152],[-166,-39],[-146,41],[-147,79],[-188,196]],2,9,{dust:.45}),both([[-129,-136],[-64,-115],[-46,-125],[3,-119],[58,-89],[94,-81],[205,-80]],2,6,{dust:.8})]},
+ ramatuelle:{fleet:south,roads:[both([[-30,-126],[-33,-103],[-31.5,60],[-31,240],[-38,294],[-66,366],[-89,397]],4,8),both([[-35,285],[-96,179],[-99,146],[-165,-9],[-214,-52],[-289,-116]],2,8),{way:[[-30,-126],[-15,-129.6],[14,-134.5],[15.4,-127],[15.4,-72]],lanes:[{off:0,n:2,speed:3.2}],dust:.5}],
+  walks:[{way:[[-15.9,-60],[-15.8,-40],[-14.6,-29]],n:9,wide:2.6}]}
 }
-export function ways(s:Stage,name:keyof typeof places){
- const {roads,walk}=places[name]!,ground=(x:number,z:number)=>{const d=placeOf(name as string);return (d?height(d,x,z):0)+.08}
- strolls(s.sc,walk,{low:s.low,seed:s.site*7+3})
- const go=traffic(s.sc,roads,{low:s.low,ground,lit:s.night?'night':s.evening?'dusk':undefined,sun:s.sun,seed:s.site*11+5})
- return (q:Float32Array)=>go(q[0]/120)
+// Gives a function of the clock of the ride, in seconds.
+export function passers(s:Stage,name:keyof typeof places&string){
+ const p=places[name],map=placeOf(name);if(!p||!map)return (_:number)=>{}
+ const ground=(x:number,z:number)=>height(map,x,z)+.1,go=traffic(s.sc,p.roads,{low:s.low,ground,lit:s.night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet:p.fleet,seed:name.length*41+p.roads.length})
+ if(p.walks)strolls(s.sc,p.walks,{low:s.low,ground,seed:name.length*17})
+ let glow=(_:number)=>{};const rows=(p.lit??[]).filter(r=>!s.low||r.bare)
+ if(rows.length&&(s.night||rows.some(r=>!r.bare))){
+  const posts_=rows.filter(r=>!r.bare),burn:Lamp[]=posts_.length?posts(s.sc,posts_,{low:s.low,ground}):[]
+  // Across the harbour a lamp is a point over the road and a pale spot under it.
+  if(s.night){for(const r of rows)if(r.bare){const n=r.way.length;let left=r.every/2;for(let i=0;i<n-1;i++){const [a,b]=[r.way[i],r.way[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l;for(;left<l;left+=r.every*(.9+.2*Math.abs(Math.sin(left*7.3+i)))){const x=a[0]+ux*left-uz*r.off,z=a[1]+uz*left+ux*r.off,y=ground(x,z);burn.push({at:[x,y+(r.high??8),z],tint:r.tint??warm,pool:9,floor:y})}left-=l}}
+   glow=lamps(s.sc,burn,.9)}
+ }
+ return (seconds:number)=>{go(seconds);glow(seconds)}
 }

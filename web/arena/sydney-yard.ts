@@ -50,9 +50,9 @@ function spots(s:Stage){
 }
 // ---------------------------------------------------------------- poles
 const lamps:readonly (readonly [number,number,number])[]=[[72.2,-41,-1],[72.3,-14,-1],[72.4,10.5,-1],[72,36,-1],[-79.4,-46,1],[-79.6,-8,1],[-79.4,30,1],[-34,-101,1],[31,-100,1]]
-function flags(b:Body,low:boolean){
+function flags(s:Stage,b:Body,low:boolean){
  // Navy cloth that the west wind holds half open. Two are the same as the state gave out, the third is newer.
- for(const [i,[x,z]] of ([[71.8,-37],[72.1,-3.4],[72,15.5],[72.2,27.6]] as const).entries()){const y=roadAt(x),h=8.6,pole=paint('zinc',0xd9dcdc);b.pipe(pole,[[x,y,z],[x,y+h,z]],.055,low?4:7,.035);b.turn(pole,x,z,[[.07,y+h],[.07,y+h+.1],[0,y+h+.14]],6);const m=paint('canvas',i===2?0xc23b2e:[0x22306b,0x2a3c80,0,0x1f2b5c][i]),n=low?2:7,at=(u:number,v:number):P3=>{const a=.9+.25*sin(i*3+u*2.4),l=1.75*u;return [x+l*sin(a)*.72,y+h-.12-1.02*v-.55*u*u-.12*sin(u*5+i),z+l*cos(a)*.9+.12*sin(u*8+i)]};for(let k=0;k<n;k++)b.leaf(m,at(k/n,1),at((k+1)/n,1),at((k+1)/n,0),at(k/n,0))}
+ for(const [i,[x,z]] of ([[71.8,-37],[72.1,-3.4],[72,15.5],[72.2,27.6]] as const).entries()){const y=roadAt(x),h=8.6,pole=paint('zinc',0xd9dcdc);b.pipe(pole,[[x,y,z],[x,y+h,z]],.055,low?4:7,.035);b.turn(pole,x,z,[[.07,y+h],[.07,y+h+.1],[0,y+h+.14]],6);const c='#'+(i===2?0xb03428:[0x22306b,0x2a3c80,0,0x1f2b5c][i]).toString(16).padStart(6,'0');s.flown.push({at:[x+.04,y+h-.12,z],w:1.75,h:1.02,team:'cloth '+c,dir:.85+.2*(hash(i,3)-.5),force:.46+.14*hash(i,5),art:g=>{g.fillStyle=c;g.fillRect(0,0,60,40)}})}
 }
 // ---------------------------------------------------------------- the road on the left
 const lot=[{make:'coach',z:12.2,yaw:PI/2,paint:0xe9e9e4,band:0x7c8a92},{make:'trailer',z:2.4,yaw:PI/2+.06,paint:0xdfe0dc,band:0x9a4a38},{make:'van',z:-9.2,yaw:PI/2-.05,paint:0xe7e8e6,band:0xe7e8e6},{make:'gooseneck',z:-34.6,yaw:-PI/2+.03,paint:0xe5e6e2,band:0x4c6f8c},{make:'continental',z:-48.6,yaw:PI/2-.03,paint:0xe2e4e3,band:0x30424f},{make:'trailer',z:-58.4,yaw:PI/2,paint:0x3a4248,band:0x9aa3a6}] as const
@@ -83,7 +83,7 @@ function tents(b:Body,low:boolean){
 }
 export function yard(s:Stage,q:Signs){
  const {low}=s,b=new Body(),root=group(s.root);root.name='Grounds';const at=spots(s);for(const [i,p] of at.entries())pavilion(s,q,p.x,p.z,p.yaw,i)
- flags(b,low);road(s,b,low);tents(b,low);const screen=board(b)
+ flags(s,b,low);road(s,b,low);tents(b,low);const screen=board(b)
  // Street lamps, each with one arm; for a class under lights every second one carries two floods as well.
  const lit=s.night||s.evening;for(const [x,z,e] of lamps){const y=roadAt(x),g=paint('zinc',0x8f979a),h=14.6;b.pipe(g,[[x,y,z],[x,y+h*.5,z],[x,y+h,z]],.13,low?5:8,.07);b.pipe(g,[[x,y+h,z],[x+e*.5,y+h+.35,z],[x+e*1.7,y+h+.45,z]],.045,low?3:5);b.slab(paint('fibre',0xc5cbcc),x+e*2,y+h+.44,z,.8,.12,.3,'')}
  b.into(root);settle(root,{cell:70})

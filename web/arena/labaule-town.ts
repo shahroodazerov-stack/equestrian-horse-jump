@@ -10,7 +10,14 @@ import {paint} from './surfaces'
 const row:readonly (readonly [number,number,number,number,1|2])[]=[[-109.7,14,1.46,9.4,1],[-113.1,25.2,1.43,8.4,2],[-114.4,34.6,1.43,8.2,2],[-116.2,44.9,1.46,9.0,1],[-117.1,55.4,1.48,8.6,2],[-107.1,-1.2,1.46,7.8,2],
  [-112.6,-35.4,1.48,8.8,2],[-110.6,-22.2,2.12,7.6,1],[-100.8,-16.2,3.0,8.8,2],[-110.9,-53.2,1.32,8.0,2],[-104.0,-64.6,.66,7.2,1],[-94.6,-66.1,.06,8.2,2],[-113.4,-87.4,1.05,9.2,1]]
 export function houses(b:Body,low:boolean,r:()=>number){
- const wine=paint('timber',0x86292c),frame=paint('fibre',0xf4f2ea),dark=paint('glass',0x2b363c),ridge=paint('brick',0xa4573f)
+ // Over the boxes at the gate end one sees a white block of flats of the sixties, nine hundred metres off near the beach: a floor of balconies in shade
+ // over a white parapet, twelve times, and the house of the lift on top. Beside it the flat roof of a lower one.
+ for(const [x,z,W,n,D] of [[152,822,23,12,13],[262,840,46,7,12]] as const){
+  const f=new Face(b,x,2,z,Math.PI+.17),w=paint('render',0xe4e2dc),d=paint('render',0x6f757c)
+  f.box(d,-W/2+.3,W/2-.3,0,n*2.9,-D,-1.3,'b');f.box(w,-W/2-.1,-W/2+.5,0,n*2.9+.8,-D,0,'b');f.box(w,W/2-.5,W/2+.1,0,n*2.9+.8,-D,0,'b');f.box(w,-W*.06,W*.06,0,n*2.9+.8,-D,-.1,'b')
+  for(let i=0;i<=n;i++)f.box(w,-W/2,W/2,i*2.9-.2,i*2.9+.85,-1.4,0,'');f.box(w,-W/2,W/2,n*2.9,n*2.9+.8,-D,-.1,'b');f.box(w,-W*.16,W*.14,n*2.9+.8,n*2.9+3.6,-D*.7,-D*.25,'b')
+ }
+ const wine=paint('timber',0x86292c),frame=paint('fibre',0xf4f2ea),dark=paint('glass',0x2b363c),ridge=paint('brick',0x5d4238)
  const roof=(f:Face,W:number,e:number,rise:number,D:number,tiles:ReturnType<typeof paint>,wall:ReturnType<typeof paint>)=>{
   const top=e+rise,q=.32,drop=q*rise/(D/2)
   courses(b,tiles,f.at(-W/2-.06,e-drop,q),f.at(W/2+.06,e-drop,q),f.at(W/2+.06,top,-D/2),f.at(-W/2-.06,top,-D/2),low?1.9:.46);courses(b,tiles,f.at(W/2+.06,e-drop,-D-q),f.at(-W/2-.06,e-drop,-D-q),f.at(-W/2-.06,top,-D/2),f.at(W/2+.06,top,-D/2),low?6:1.9)
@@ -18,7 +25,7 @@ export function houses(b:Body,low:boolean,r:()=>number){
   for(const s of [-1,1]){const A=f.at(s*W/2,e,0),C=f.at(s*W/2,e,-D),T=f.at(s*W/2,top-.06,-D/2);s>0?b.tri(wall,A,C,T,f.way(0,1)):b.tri(wall,C,A,T,f.way(0,1))}
  }
  row.forEach(([x,z,yaw,W,floors],i)=>{
-  const f=new Face(b,x,1.35,z,yaw),wall=paint('render',[0xf3f0e7,0xeee8da,0xf5f3ec][i%3]),tiles=paint('slate',[0x5f6873,0x69717b,0x58616c][(i*2)%3]),D=8.8,e=floors===2?5.4:3.3,rise=(floors===2?3.6:3.3)+.35*(i%3)
+  const f=new Face(b,x,1.35,z,yaw),wall=paint('render',[0xf3f0e7,0xeee8da,0xf5f3ec][i%3]),tiles=paint('slate',[0x3b4047,0x43484f,0x353a41][(i*2)%3]),D=8.8,e=floors===2?5.4:3.3,rise=(floors===2?3.6:3.3)+.35*(i%3)
   f.box(wall,-W/2,W/2,-1.6,e,-D,0,'');roof(f,W,e,rise,D,tiles,wall)
   // A chimney on one end wall, two pots on it, and who has it an aerial beside.
   const c=i%2?W/2-.55:-W/2+.55;f.box(wall,c-.55,c+.55,e+rise-1.2,e+rise+.95,-D/2-.42,-D/2+.42,'b');if(!low){for(const d of [-.24,.24])f.box(ridge,c+d-.12,c+d+.12,e+rise+.95,e+rise+1.25,-D/2-.12,-D/2+.12,'b');if(i%3!==1){b.bar(paint('steel',0x9ea3a4),f.at(-c*.6,e+rise-.2,-D/2),f.at(-c*.6,e+rise+2.3,-D/2),.035,.035);for(const v of [1.6,1.9,2.2])b.bar(paint('steel',0x9ea3a4),f.at(-c*.6-.4,e+rise+v,-D/2),f.at(-c*.6+.4,e+rise+v,-D/2),.02,.02)}}
