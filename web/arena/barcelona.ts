@@ -19,6 +19,7 @@ import {barrier,facing,lorry} from './real/bits'
 import {cars,lane} from './real/cars'
 import {bushes,clipped,inTheRing,planting} from './real/olimpica'
 import {clock,fill,sans,serif,sign,slope,word,type Pen} from './real/craft'
+import {hallScreen} from './real/screen'
 import {curtain,deck,dining,front,hall,handrail,lattice,parasol,skin,stairs,tied} from './real/marquee'
 import {along,ribbon,type Panel} from './real/ribbon'
 import {cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tap,tv,type Put} from './real/ringside'
@@ -261,7 +262,7 @@ function* whole(asked:Stage){
  const b=yard(s,320),p=(x:number,z:number)=>along(f,x,z)
  ribbon(s,b.k.b,f,{panels:marks(s),h:.98,mud:'#a99a7c',glow:s.night?.62:s.evening?.5:.4,runs:[
   {from:p(-35.95,46.6),to:p(-33.2,8.6),show:[4,3,0,2,4,1,5]},{from:p(-33.2,8.6),to:p(-30,-52),show:[0,2,1,0,3,5]},{from:p(-30,-52),to:p(37,-56.5),show:[0,1,4,0,2]},{from:p(37,-56.5)+.2,to:p(33.6,24),show:[0,1,0,5,2,0,4]},{from:p(33.6,24),to:p(30.8,60),show:[1,3,0]},{from:p(30.4,60),to:p(-23.4,60),show:[2,0,1,5,0,3]}]});b.end()
- return {screens:[{x:way.x,y:6.7,z:way.z-.07,yaw:PI,w:wide-.2,h:5.0}],things:(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7}))}
+ return {screens:[{x:way.x,y:6.7,z:way.z-.07,yaw:PI,w:wide-.2,h:5.0}],board:hallScreen({aspect:(wide-.2)/5,side:0,bright:asked.night?1.35:1.12,dark:'#1b2550',colour:'#a3202e',title:'Gran Premio de Barcelona',crest:()=>{}}),things:(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7}))}
 }
 function riders():Pony[]{
  const r=(i:number,j=0)=>lot([31,i,j]),gaits=['walk','trot','canter','walk','trot'] as Pony['gait'][]

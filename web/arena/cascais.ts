@@ -18,6 +18,7 @@ import {cars,lane} from './real/cars'
 import {vehicles} from './real/vehicles'
 import {group} from '../mesh'
 import {clock} from './real/craft'
+import {hallScreen} from './real/screen'
 import {garden} from './real/hedge'
 import {cypressWall} from './real/cypress-wall'
 import {curtain,deck,dining,hall,handrail,pagoda,parasol,stairs} from './real/marquee'
@@ -84,7 +85,7 @@ function terrace(k:Work){
 const poles=():Pole[]=>['town','town','town','town','town','town','show','house','club','SUI','MEX','JPN','ITA','QAT','IRL','NED','DEN','BRA','CAN','SWE','GBR','USA','FRA','ESP','GER','BEL','POR'].map((team,i)=>({x:-53.7+.1*lot([i,5,29]),z:-31.6+3.12*i+.2*lot([i,8,29]),y:6.3,h:5.6+.3*lot([i,6,29]),team,w:2.35}))
 const cloths=(site:number):Record<string,(c:CanvasRenderingContext2D)=>void>=>{const fill=(c:CanvasRenderingContext2D,p:string)=>{c.fillStyle=p;c.fillRect(0,0,60,40)};return {
  town:c=>{fill(c,'#20292e');word(c,'CASCAIS',30,21,12,'#e9e9e4','700',.10)},show:c=>{fill(c,'#b3232d');word(c,'CSI5*',30,21,15,'#f3efe6','700',.04)},house:c=>{fill(c,'#1d3767');letter(c,{...houseOf(site),ink:'#eef0ea'},60,40,.5,.62)},club:c=>{fill(c,'#eceae3');word(c,'MANUEL',30,15,10,ink,'700',.06);word(c,'POSSOLO',30,27,10,ink,'700',.06)}}}
-function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number){
+function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number,night=false){
  // One hedge in long troughs follows the boards all along the stand, dark, uneven, with shoots that nobody has cut since the
  // week before (0021: seen from the steps it is a black-green line between the lawn and the first row).
  const {b,low}=k,o=outlineOf(f,.62),pts=[2,3,4,5,6,7].map(i=>o[i]),g=garden(site,low,31),line:[number,number,number,number,number][]=[]
@@ -94,7 +95,7 @@ function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number){
  const w=new Face(b,tent.x,0,tent.z,tent.yaw);for(let i=0;i<13;i++)for(const e of [-.2,.18]){const p=w.at(trough(i)+e,.2,.29);g.shrub(p[0],p[1],p[2],.17+.05*lot([i,e*50,13]),.24+.10*lot([i,e*50,14]),'broad',{tint:0x9fb58a})}
  g.end(root)
  // The green wall behind the steps: Monterey cypress, planted as one row and never cut to one height.
- cypressWall(root,[{line:[[-54.8,-33.5],[-54.6,10],[-54.9,53]],h:6.4,deep:1.5,side:1,wave:1.0,gap:1.15,seed:29,young:[[31,4.4],[67,4.9]]}],low)
+ cypressWall(root,[{line:[[-54.8,-33.5],[-54.6,10],[-54.9,53]],h:6.4,deep:1.5,side:1,wave:1.0,gap:1.15,seed:29,young:[[31,4.4],[67,4.9]]}],low,undefined,night?.20:1)
 }
 // ---------------------------------------------------------------- the white tent
 const tent={x:34.75,z:8.6,yaw:-PI/2+.0275,u0:-34.4,u1:34,d:19.4,v:2.35} as const,trough=(i:number)=>tent.u0+2.4+i*5.3+.8*lot([i,1,13])
@@ -241,7 +242,7 @@ function atWork(k:Work,s:Stage,G:Put[]){
 function* whole(asked:Stage){
  const s=atHome(asked,29)
  const lens:Lens[]=[],lids:Lid[]=[{x:45,z:8.6,w:20,d:68.6,y:6.3},{x:14.8,z:62.8,w:11,d:3.4,y:5.8}],open=under(lids),f=s.floor
- const base=yard(s,291,open);ground(base.k,s);planter(base.k,f,s.root,s.site);base.end();yield
+ const base=yard(s,291,open);ground(base.k,s);planter(base.k,f,s.root,s.site,s.night);base.end();yield
  for(const i of [0,1]){const y=yard(s,292+i,open);stand(y.k,s,i);y.end();yield}
  const old=yard(s,295,open);terrace(old.k);const wind=flags(s,old.k,poles(),{wind:2.72,force:1.06,own:cloths(s.site)});old.end();yield
  const guest=yard(s,296,open);guests(guest.k,s);guest.end();yield
@@ -254,7 +255,7 @@ function* whole(asked:Stage){
  ribbon(s,b.k.b,f,{panels:marks(s),mud:'#5f5a3c',glow:s.night?.60:s.evening?.4:.18,runs:[
   {from:.2,to:p(-33.6,5),show:[0,1,2,1,3]},{from:p(-33.6,5),to:p(-29,-38.5),show:[1,0,1,2]},{from:p(-29,-38.5),to:R-.6,show:[0,2,4,0,5,3]},
   {from:L+.5,to:p(22,60),show:[2,0]},{from:p(9.2,60),to:p(2.2,60),show:[1,5]}]});b.end()
- return {screens:at,seldom:(t:number)=>wind(t/60),things:(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7}))}
+ return {screens:at,board:hallScreen({aspect:at[0].w/at[0].h,side:0,bright:asked.night?1.35:1.12,dark:'#24427f',colour:'#24427f',title:'Grande Prémio de Cascais',crest:()=>{}}),seldom:(t:number)=>wind(t/60),things:(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7}))}
 }
 // Horses that wait for their turn walk and trot round the warm-up.
 function riders():Pony[]{

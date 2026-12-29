@@ -43,7 +43,7 @@ export function watchTower(k:Work,x:number,z:number,yaw:number,name:string,foot=
 }
 // The clock of the show on its cart: round, with a dial on both sides, as high as a man can reach, on a pyramid of navy boards.
 export function clock(k:Work,x:number,z:number,yaw:number){
- const {b,low}=k,f=new Face(b,x,0,z,yaw),N=paint('fibre',0x1a2a52),steel=paint('steel',0xb4babf),dark=paint('fibre',0x17181a),a=.72,t=.20,h=1.25,W=paint('fibre',0xd9dcdd)
+ const {b,low}=k,f=new Face(b,x,0,z,yaw),N=paint('steel',0x1549a0),steel=paint('steel',0xb4babf),dark=paint('fibre',0x17181a),a=.72,t=.20,h=1.25,W=paint('fibre',0xd9dcdd)
  // The foot: four boards that lean together, their edges taped white, on a frame with feet.
  for(let i=0;i<4;i++){const q=f.turned(0,0,0,i*PI/2);b.quad(N,q.at(-a,.24,a),q.at(a,.24,a),q.at(t,h,t),q.at(-t,h,t));if(!low)for(const e of [-1,1])b.bar(W,q.at(e*(a-.012),.25,a-.006),q.at(e*(t-.006),h-.01,t+.002),.016,.012,false)}
  f.box(steel,-a,a,.16,.24,-a,a,'');for(const u of [-a+.08,a-.08])for(const o of [-a+.08,a-.08])b.slab(dark,...f.at(u,.08,o),.07,.16,.16,'')
