@@ -42,7 +42,7 @@ export function short(i:number,trunk:Matrix4,toe:Vector3){
  return smooth((Math.hypot(toe.x+C.x-home-top.x,toe.y+C.y-top.y,toe.z-top.z)-far+.05)/.12)
 }
 export type Step={fore:boolean,leading:boolean,x:number,high:number,tip:number,speed:number,stride:number,duty:number,walk:number,canter:number,turn:number,
- short:number,since:number,fall:number,after:number,push:number,soft:number,home:number,core:number,apart?:boolean}
+ short:number,since:number,fall:number,after:number,push:number,soft:number,home:number,core:number,apart?:boolean,left?:number}
 // Radians by which this pastern lies lower than in the standing horse. x is where the foot
 // is, since the time from the first touch of a landing, fall how fast he came down, apart whether the
 // second forefoot comes down later than in the core (jump/landing.ts).
@@ -58,8 +58,9 @@ function lain(o:Step){
  if(held<=0)return 0
  const rest=fore?.285:.215
  // Low over the ground on its way forward a hoof carries nothing. It lets go where it left the ground, over the next fifteen centimetres, and
- // takes hold again in the last three before it stands.
- const bears=o.apart&&fore?held*(1-smooth(o.high/.028)*smooth((o.x-o.home+.5*Math.max(.30,Math.min(1.40,o.stride*o.duty)))/.15)):held
+ // takes hold again in the last three before it stands. left: ticks since it left it. In a short stride it is picked up with all his weight still on it, and the pastern
+ // sprang up within two of them.
+ const bears=o.apart&&fore?held*(1-smooth((o.left??99)/7)*smooth(o.high/.028)*smooth((o.x-o.home+.5*Math.max(.30,Math.min(1.40,o.stride*o.duty)))/.15)):held
  let u,most;const blow=fore&&o.fall>0&&o.since<.27
  if(blow){
   // The first forefoot takes most of the fall and leaves the ground soon, the second takes over.
