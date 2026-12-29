@@ -47,7 +47,7 @@ export const between=(a:number)=>{const t=Math.min(1,Math.max(0,(a+.9)/1.6));ret
 // Under white lamps, where pictures of a night at the place say so. At Markopoulo a watered lawn is green and rather pale: 113, 145, 66 behind the winners.
 const lamps:Record<string,Lawn>={athens:{toward:[.70,.80,1.50],away:[.70,.80,1.50],shade:1,tips:1},
  // Cascais at nine in the evening: pale and yellow from wherever one looks, the masts leave no grey gloss on it, (198, 207, 121) in the middle of 0019 and (159, 167, 90) at the edge on 0023, where ours was (163, 168, 65).
- cascais:{toward:[1.46,1.43,2.62],away:[1.46,1.43,2.62],shade:2.9,warm:[1.22,1.04,.52],tips:.92,sheen:.14}}
+ cascais:{toward:[1.46,1.43,2.62],away:[1.46,1.43,2.62],shade:2.9,warm:[1.31,1.12,.41],tips:.92,sheen:.14}}
 // Else only under the sun of a day. Lamps and the last sun have been set with the paint as it is.
 export const lawnFor=(c:Course):Lawn|undefined=>c.circuit?.floodlights&&!c.circuit.sand&&c.mode!==1&&c.mode!==2&&!c.land&&!c.home?lamps[stops[c.circuit.site].place??'']:c.mode===1||c.mode===2||c.land||c.home||c.night||!c.circuit||c.circuit.sand||c.circuit.floodlights||c.circuit.hour==='evening'?undefined:lawns[stops[c.circuit.site].place??'']
 export const lawnLight={lawnToward:{value:new T.Vector3(1,1,1)},lawnAway:{value:new T.Vector3(1,1,1)},lawnRest:{value:new T.Vector3(1,1,1)},lawnWarm:{value:new T.Vector3(1,1,1)}}
