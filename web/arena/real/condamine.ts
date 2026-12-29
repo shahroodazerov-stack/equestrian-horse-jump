@@ -298,6 +298,8 @@ export const avenue=()=>{
  walk(quayside,12.5,(x,z,_n,_m,i)=>{const q=(s:number)=>lot([i,s,655]),h=5.2+1.9*q(1);out.push({kind:'olive',name:['oak1+','olive0','oak2+'][floor(3*q(2))],x,z:z+1.5*(q(3)-.5),h,w:h*(.8+.25*q(4)),yaw:6.283*q(5),tint:.8+.3*q(6)})})
  // Between the villas on the rock and at its foot.
  for(let i=0;i<27;i++){const q=(s:number)=>lot([i,s,656]),top=i<11;out.push({kind:q(1)<.3?'pine':'olive',name:q(1)<.3?'stone2!':['oak1+','olive0','oak2+'][floor(3*q(2))],x:-50+56*q(3),z:top?522+22*q(4):488+13*q(4),h:(top?4.4:6.2)+3.4*q(5),w:(top?4.4:6.2)*(.8+.4*q(6)),yaw:6.283*q(7),tint:.44+.34*q(8)})}
+ // Under the yellow flats the bank down to the low houses of the quay is a dark wood on 0183, not a meadow.
+ for(let i=0;i<46;i++){const q=(s:number)=>lot([i,s,660]),pine=q(1)<.35,h=5.4+3.6*q(2);out.push({kind:pine?'pine':'olive',name:pine?'stone2!':['oak1+','oak2+','olive0'][floor(3*q(3))],x:-148-88*(i+.8*q(4))/46,z:447+24*q(5),h,w:h*(.95+.35*q(6)),yaw:6.283*q(7),tint:.42+.30*q(8)})}
  // The gardens in the bend of the race track, between the head of the port and the viaduct.
  for(let i=0;i<16;i++){const q=(s:number)=>lot([i,s,659]),h=6.4+3.8*q(1);out.push({kind:q(5)<.4?'pine':'olive',name:q(5)<.4?'stone3!':['oak1+','oak2+'][floor(2*q(2))],x:-49+47*(i+q(3))/16,z:444+30*q(4),h,w:h*(.85+.3*q(6)),yaw:6.283*q(7),tint:.42+.28*q(8)})}
  // Holm oak, mastic and ivy hang in the cracks of the face, most of them low down and under the rim.
