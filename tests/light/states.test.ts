@@ -19,7 +19,7 @@ import {cameraman,type Take} from '../../web/view/cameras'
 import {feels,moods,type Moods} from '../../web/view/states'
 await backlot()
 // The moments below were found on riding 34, so it is ridden here. What is tested is the same for both.
-const course=visit(coursesAt(0)[0],0,0,stops[0].sand),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(34)))
+const course=visit(courseAt(0,'masters100')!,0,0,stops[0].sand),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(34)))
 type Row={t:number,s:Float32Array,eye:T.PerspectiveCamera,mood:Moods,high:number,back:number,wide:number,lean:number,round:number,sky:number}
 function filmed(of:typeof course,run:Run,go:()=>void,from=0,to=Infinity,dist=6.1,comfort=false){
  const lens=new T.PerspectiveCamera(47,16/9,.05,900),crew=cameraman(lens,()=>({blur:1,shake:.6,speed:1,depth:1,side:0})),mood=feels(),rows:Row[]=[],p=new T.Vector3()

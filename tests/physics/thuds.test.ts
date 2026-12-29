@@ -27,10 +27,10 @@ for(const [site,seed] of [[7,1],[13,1],[6,3],[15,2]]){
   for(const e of [-1,1]){const a=m.x+e*m.dx*m.long/2-x,b=m.v+e*m.dv*m.long/2-v;assert(Math.abs(a*m.dv-b*m.dx)<.01&&Math.hypot(a,b)<half+.01,`A mark beside its pole at fence ${i}`)}
   assert(p.y<half+.1,'A mark of a pole high in the air')
  }
- // A pole that fell and rests on the ground has struck it.
+ // A pole that fell and rests on the ground has struck it. A plank may lie on top of another one.
  c.g.forEach((_g,i)=>run.rails.poles(i).forEach((_p,k)=>{
   if(!run.rails.fallen(i,k,s[0]))return
-  down++;const p=run.rails.at(i,k,s[0])!;if(p.y<.07&&!p.moving)assert(live.some(m=>m.limb===i*16+k),`Pole ${k} of fence ${i} lies there and has left no mark`)
+  down++;const p=run.rails.at(i,k,s[0])!;if(p.y<(_p.flat?_p.thick!/2+.012:.07)&&!p.moving)assert(live.some(m=>m.limb===i*16+k),`Pole ${k} of fence ${i} lies there and has left no mark`)
  }))
  // Read afterwards, in one go.
  const again:Fell[]=[];for(let t=1;t<=s[0];t++)again.push(...thudsAt(run.rails,c,t,again))

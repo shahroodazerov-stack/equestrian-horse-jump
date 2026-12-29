@@ -252,7 +252,7 @@ function cloudLevel(p:Plate,relief:number){
  const v=own.length<.03*s.width*s.height*31/90?0:own.sort((a,b)=>a-b)[own.length>>1]
  bellies.set(key,v);return v
 }
-const bodyOf=(p:Plate,sun:T.Vector3,rig:Rig)=>{const v=rig.body?skyLevel(p,sun,rig)*cloudLevel(p,rig.relief??1):0;return v?clip(rig.body!*.60*openTo(sun,rig)/v,.25,1):1}
+const bodyOf=(p:Plate,sun:T.Vector3,rig:Rig)=>{const v=rig.body&&rig.blue?skyLevel(p,sun,rig)*cloudLevel(p,rig.relief??1):0;return v?clip(rig.body!*.60*openTo(sun,rig)/v,.25,1):1}
 
 // How light open blue is towards each of 64 points of the compass, against its middle: round the sun ten times as light as opposite
 // it. The fourth part of the veil below says what takes `even` of that away. Clouds go with it: with the sun in one's back they are white.

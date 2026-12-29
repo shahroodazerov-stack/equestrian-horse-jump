@@ -15,7 +15,7 @@ await backlot()
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')))
 const version=36,wasm=new WebAssembly.Module(readFileSync(process.env.RIDE??`public/ride${version}.wasm`))
 let down=0,up=0,rocked=0,sounds=0,jumps=0,longest=0;const tilts:number[]=[],snaps:number[]=[]
-for(const [k,site] of [0,3,4,5,9,12,17,21].entries()){
+for(const [k,site] of [0,3,4,5,9,12,17,21,1,24].entries()){
  const c=visit(raised(coursesAt(site)[k%3],k%2?145:160),site,0,stops[site].sand),who=k%2?skills.keyboard:skills.beginner
  const run=new Run(wasm,c,0,packAssists(who.help),0,3,undefined,{version}),rider=new Rider(c,who,k+1),seen=new Set<number>()
  while(!run.finished&&run.s[0]<120*c.limit*1.8){run.step(rider.ride(run.s));const s=run.s;if(s[19]>=0)c.g.forEach((g,i)=>{if(g.k===1&&Math.hypot(s[1]-g.p[0],s[2]-g.p[1])<1.5)seen.add(i)})}
