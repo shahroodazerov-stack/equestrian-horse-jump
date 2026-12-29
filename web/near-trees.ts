@@ -143,7 +143,7 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
   Object.assign(s.uniforms,u,{canopy,gaps,bole,bark:{value:m.bark},tints:{value:m.tints},moss:{value:moss}})
   s.vertexShader=stage+'varying vec3 bark_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 k_;vec3 spot_=stood(k_);common_();bark_=vec3(uv,kind);nrm=(viewMatrix*vec4(normalize(turned(normal/k_)),0.)).xyz;vec3 objectNormal=normal;').replace('#include <begin_vertex>','vec3 transformed=spot_;')
   s.fragmentShader='uniform float moss;uniform highp sampler2DArray bark;uniform vec3 tints['+m.tints.length+'];varying vec3 bark_;\n'+(shed?pieces:'')+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(false,'0.'))
-   .replace('#include <map_fragment>','if(shown<.3){vec3 q_=own_*9.;if(.5+.25*(sin(q_.x+2.*sin(q_.y*.7))+sin(q_.z*1.3+q_.y*.9+1.7*sin(q_.x*.6)))>=shown/.3)discard;}int layer_=int(bark_.z+.5);vec3 b_=texture(bark,vec3(bark_.xy,float(layer_))).rgb;'+(shed?'b_=texture(bark,vec3(bark_.xy,0.)).rgb;vec3 raw_=b_;'+shed+'diffuseColor.rgb=b_*dot(dye,vec3(.3,.6,.1));b_=raw_;':'diffuseColor.rgb=b_*tints[layer_]*dot(dye,vec3(.3,.6,.1));')+foot)
+   .replace('#include <map_fragment>','if(shown<1.){vec3 q_=own_*9.;if(.5+.25*(sin(q_.x+2.*sin(q_.y*.7))+sin(q_.z*1.3+q_.y*.9+1.7*sin(q_.x*.6)))>=(shown-.7)/.3)discard;}int layer_=int(bark_.z+.5);vec3 b_=texture(bark,vec3(bark_.xy,float(layer_))).rgb;'+(shed?'b_=texture(bark,vec3(bark_.xy,0.)).rgb;vec3 raw_=b_;'+shed+'diffuseColor.rgb=b_*dot(dye,vec3(.3,.6,.1));b_=raw_;':'diffuseColor.rgb=b_*tints[layer_]*dot(dye,vec3(.3,.6,.1));')+foot)
    // A dye is for the leaves. Bark only takes its brightness.
    // The dark of a crack is also its depth.
    .replace('#include <normal_fragment_begin>',`vec3 normal=normalize(nrm);if(length(vViewPosition)<40.){
@@ -154,7 +154,7 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
     float det=dot(px,r1);vec3 g=sign(det)*(dot(slope,u1)*r1+dot(slope,u2)*r2);normal=normalize(abs(det)*normal-g*.045*(1.-smoothstep(16.,40.,length(vViewPosition))));}vec3 nonPerturbedNormal=normal;`)
    .replace('#include <aomap_fragment>',shade.replace(filtered('g1.y'),filtered('g1.y*.35')).replace('*=canopy.y','*=bole*canopy.y'))
  }
- mat.customProgramCacheKey=()=>'near wood2 '+m.tints.length+(shed?name[0]+over:'');return mat
+ mat.customProgramCacheKey=()=>'near wood3 '+m.tints.length+(shed?name[0]+over:'');return mat
 }
 // Light goes through a crown of needles many times over. On photographs of stone pines the lit top is four times as light as the green
 // in the shade under it, and only what lies deep inside is dark. `keep` is the share of bark, which lets nothing through.

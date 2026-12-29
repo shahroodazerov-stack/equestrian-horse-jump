@@ -8,7 +8,9 @@ import {paint} from './surfaces'
 
 // Middle of the front, which way it looks, its length, and which of the two kinds: 2 has an upper floor.
 const row:readonly (readonly [number,number,number,number,1|2])[]=[[-109.7,14,1.46,9.4,1],[-113.1,25.2,1.43,8.4,2],[-114.4,34.6,1.43,8.2,2],[-116.2,44.9,1.46,9.0,1],[-117.1,55.4,1.48,8.6,2],[-107.1,-1.2,1.46,7.8,2],
- [-112.6,-35.4,1.48,8.8,2],[-110.6,-22.2,2.12,7.6,1],[-100.8,-16.2,3.0,8.8,2],[-110.9,-53.2,1.32,8.0,2],[-104.0,-64.6,.66,7.2,1],[-94.6,-66.1,.06,8.2,2],[-113.4,-87.4,1.05,9.2,1]]
+ [-112.6,-35.4,1.48,8.8,2],[-110.6,-22.2,2.12,7.6,1],[-100.8,-16.2,3.0,8.8,2],[-110.9,-53.2,1.32,8.0,2],[-104.0,-64.6,.66,7.2,1],[-94.6,-66.1,.06,8.2,2],[-113.4,-87.4,1.05,9.2,1],
+ // Those that look through the trees behind the second screen.
+ [-94.2,-120.6,.86,8.6,2],[-86.6,-129.4,.74,8.2,2],[-76.2,-134.6,.60,8.8,2],[-63.4,-140.8,.52,8.4,2],[-52.0,-143.6,.40,9.0,1]]
 export function houses(b:Body,low:boolean,r:()=>number){
  // Over the boxes at the gate end one sees a white block of flats of the sixties, nine hundred metres off near the beach: a floor of balconies in shade
  // over a white parapet, twelve times, and the house of the lift on top. Beside it the flat roof of a lower one.
