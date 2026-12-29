@@ -5,8 +5,11 @@
 namespace eq::horse {
 namespace {
 constexpr f32 kStays = .5f, kLongest = 1.4f;   // s on the ground before the riding has him again, at the least and at the most
+constexpr f32 kFlies = .13f;                   // s before he touches from when on he moves by his own strength
 constexpr f32 kInStep = .06f;                  // of a stride: so near to the stride of the riding he may go over into it
 constexpr f32 kGoesOver = .3f, kLets = .16f;   // s that this takes, and that it takes when he goes down
+constexpr f32 kFar = .5f, kFarLost = .3f;       // s longer for each metre that he is away from where the riding has him
+constexpr f32 kHastens = 20;                   // 1/s
 constexpr f32 kHurries = .3f;                  // of his stride that he is faster or slower to come into step
 constexpr f32 kCatches = 1.2f;                 // 1/s: how he makes up for the way that he has lost
 constexpr f32 kBrings = .3f;                    // m/s that he is faster than the riding just before he touches
@@ -48,10 +51,34 @@ void poses(State& s) {
 void tips(State& s, const Anatomy& a, const Rides& r) {
   const f32 more = clamp(r.heavy, 0.f, 1.f) - kEven, on = rotate(s.q, {0, 0, -1}).y, nose = clamp(on - kDips * more, -kSteep, -.8f * kFlat) - on;
   s.q = normalize(Quat::around(rotate(s.q, {1, 0, 0}), nose) * s.q), s.p.y -= kReaches * nose;
-  s.speed[3] = max(s.speed[3] - kTips * more - kUnder * r.knock / a.inertia[0], -kTipsMost), s.speed[2] += r.knock / a.model.mass;
+  s.speed[3] = max(s.speed[3] - kTips * more, -kTipsMost);
 }
-void ebbs(Landing& l, f32 fades) {
-  if (l.part != Lands::Ebbs || fades < l.fades) l.part = Lands::Ebbs, l.from = l.seen, l.t = 0, l.fades = fades;
+void holds(State& s, const Anatomy& a, f32 knock) {
+  s.speed[3] = max(s.speed[3] - kUnder * knock / a.inertia[0], -kTipsMost), s.speed[2] += knock / a.model.mass;
+}
+// How he was `t` seconds before `then`: nothing holds him in the air, and his legs begin to move from rest.
+void before(const Model& m, const State& then, f32 t, f32 leads, State& s) {
+  s = then;
+  if (t <= 0) return;
+  const Vec3 goes{then.speed[0], then.speed[1], then.speed[2]}, spins{then.speed[3], then.speed[4], then.speed[5]};
+  s.p = then.p - goes * t - Vec3{0, .5f * kGravity * t * t, 0}, s.speed[1] += kGravity * t;
+  s.q = integrate(then.q, spins, -t);
+  const f32 far = t - .5f * t * t / leads, still = 1 - t / leads;
+  for (u32 i = 1; i < m.links; i++) {
+    const Link& l = m.link[i];
+    const f32* v = then.speed + l.dof;
+    if (l.joint == Joint::Ball) s.turn[i] = integrate(then.turn[i], {v[0], v[1], v[2]}, -far);
+    else if (l.joint == Joint::Hinge) s.angle[l.dof] = then.angle[l.dof] - v[0] * far;
+  }
+  for (u32 i = 6; i < kMaxDofs; i++) s.speed[i] *= still;
+}
+// The farther he is behind the riding the longer it takes, or the picture would throw him there. If it has begun and shall be over sooner, it goes on
+// from where it is, and faster.
+void ebbs(Landing& l, bool lost) {
+  const f32 fades = (lost ? kLets : kGoesOver) + (lost ? kFarLost : kFar) * min(sqrt(square(l.off.x) + square(l.off.z)), 1.f);
+  if (l.part != Lands::Ebbs) l.part = Lands::Ebbs, l.from = l.seen, l.t = 0, l.fades = fades, l.haste = l.hastens = 1;
+  else l.hastens = max(l.hastens, l.fades / fades);
+  l.lost |= lost;
 }
 }  // namespace
 
@@ -67,7 +94,7 @@ State stands(const Landing& l, f32 along, f32 across) {
 }
 
 void leaves(Landing& l) {
-  if (l.part > Lands::Waits) ebbs(l, kLets);
+  if (l.part > Lands::Waits) ebbs(l, true);
   else l.part = Lands::No, l.seen = 0;
 }
 
@@ -106,7 +133,7 @@ bool nears(Room& room, Landing& l, const Anatomy& a, f32 dt) {
   }
   f32 left = 9;
   for (u32 k : {u32(kLeftFore), u32(kRightFore)}) left = min(left, b.leap.from[k] - b.leap.t);
-  if (left > kMeets) return true;
+  if (left > kFlies) return true;
   poses(b.state);
   l.part = Lands::Waits, l.t = 0, l.ride = b.state.p;
   return false;
@@ -121,10 +148,23 @@ void lands(Room& room, Landing& l, const Anatomy& a, const Rides& ride, f32 dt) 
     const f32 comes = ride.speed + kBrings;
     b.state.speed[2] -= comes - l.flight.speed, l.flight.speed = comes;
     tips(b.state, a, ride);
-    l.part = Lands::Falls, l.t = 0;
+    l.part = Lands::Falls, l.t = 0, l.then = b.state;
+    l.leads = eq::floor(clamp(ride.left - kFlies, 0.f, kMeets - kFlies) / dt) * dt, l.whole = l.leads + kFlies, l.ride -= facing(l.yaw).on * (ride.speed * l.leads);
+  }
+  l.clock += dt;
+  if (l.part == Lands::Falls && l.leads > 0) {
+    l.t += dt;
+    const f32 t = l.leads - l.t;
+    before(a.model, l.then, t, l.leads, b.state);
+    l.ride += facing(l.yaw).on * (ride.speed * dt), l.seen = smoothstep(0.f, l.whole, l.clock);
+    const Vec3 off = b.state.p - l.ride;
+    l.off = {dot(off, facing(l.yaw).right), 0, -dot(off, facing(l.yaw).on)};
+    if (t < .5f * dt) holds(b.state, a, ride.knock), l.leads = l.t = 0;
+    return;
   }
   const bool falls = l.part == Lands::Falls;
-  l.t += dt;
+  if (l.part == Lands::Ebbs) l.haste += (l.hastens - l.haste) * kHastens * dt;
+  l.t += l.part == Lands::Ebbs ? dt * l.haste : dt;
   if (ride.lead && !falls) l.flight.lead = ride.lead;
   const f32 speed = ride.speed, turn = falls ? 0 : ride.turn;
   Order o = orderOf(l, falls ? speed : speed + clamp(kCatches * l.off.z, -.8f, 1.2f));
@@ -143,7 +183,8 @@ void lands(Room& room, Landing& l, const Anatomy& a, const Rides& ride, f32 dt) 
   const Frame f = facing(l.yaw);
   const Vec3 off = b.state.p - l.ride;
   if (falls && (b.leap.part != Air::Fly)) l.part = Lands::Stands, l.t = 0;
-  if (l.part >= Lands::Stands) l.off = {dot(off, f.right), 0, -dot(off, f.on)};
+  // Also while he falls: he comes a little faster than the riding, and is 3 cm ahead of it when he touches.
+  l.off = {dot(off, f.right), 0, -dot(off, f.on)};
   // What he can't make up for with his legs in so short a time. It pulls at all of him alike, as if the ground fell away a little ahead:
   // his feet stay where they stand.
   if (l.part >= Lands::Stands && b.leap.part == Air::None) {
@@ -151,10 +192,9 @@ void lands(Room& room, Landing& l, const Anatomy& a, const Rides& ride, f32 dt) 
     const Vec3 by = f.on * clamp(kPulls * (speed - dot(is, f.on) + l.off.z), -kBack, kOn) - f.right * clamp(kPulls * (dot(is, f.right) + l.off.x), -kAside, kAside);
     b.state.speed[0] += by.x * dt, b.state.speed[2] += by.z * dt;
   }
-  if (lost(b, a, -sin(atan2(b.pace * turn, kGravity)))) ebbs(l, kLets);
-  else if (l.part == Lands::Stands && b.leap.part == Air::None && (ride.soon || l.t > kLongest || (l.t > kStays && abs(away) < kInStep))) ebbs(l, kGoesOver);
-  if (l.part == Lands::Falls) l.seen = smoothstep(0.f, kMeets, l.t);
-  else if (l.part == Lands::Stands) l.seen = min(1.f, l.seen + dt * 12);
+  if (lost(b, a, -sin(atan2(b.pace * turn, kGravity)))) ebbs(l, true);
+  else if (l.part == Lands::Stands && b.leap.part == Air::None && (ride.soon || l.t > kLongest || (l.t > kStays && abs(away) < kInStep))) ebbs(l, false);
+  if (l.part < Lands::Ebbs) l.seen = smoothstep(0.f, l.whole, l.clock);
   else l.seen = l.from * (1 - smoothstep(0.f, l.fades, l.t));
   if (l.part == Lands::Ebbs && l.t >= l.fades) l.part = Lands::No, l.seen = 0;
 }

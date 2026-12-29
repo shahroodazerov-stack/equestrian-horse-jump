@@ -18,5 +18,5 @@ export function balance(speed:number,turn:number,crossfall:number,air:number,col
  const pivot=.52
  const matrix=new Matrix4().makeRotationX(roll)
  matrix.setPosition(0,pivot*(1-Math.cos(roll)),-pivot*Math.sin(roll))
- return {roll,matrix,bend,neckYaw:-.142*bend,shoulder:load*.44+ground*.16}
+ return {roll,load,matrix,bend,neckYaw:-.142*bend,shoulder:load*.44+ground*.16}
 }
