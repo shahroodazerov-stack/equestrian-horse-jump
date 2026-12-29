@@ -32,7 +32,7 @@ export const fronts=/* glsl */`else if(style>9.5){
      // A balcony of iron before the middle window of the better houses, and a cornice on each.
      float bal=step(.62,pick)*step(.5,kv)*step(abs(kb-floor(nw*.5)),.1);wall=mix(wall,vec3(.05,.055,.06),bal*inside(max(abs(xb)-.95,max(.42-yv,yv-1.45)),px)*mix(.55,.45,calm));wall=mix(wall,vec3(.66,.62,.54),bal*inside(max(abs(xb)-1.05,max(.30-yv,yv-.44)),px));
      wall*=1.-.5*inside(min(xu,hw_-xu)-.05,px)*(1.-calm);float eav=H-v;wall=mix(wall,vec3(.70,.65,.55),inside(eav-.35,px));sunlit*=1.-.75*inside(max(.35-eav,eav-.35-.35*drop_.y),px);
-     glow+=night*op*(1.-shutc)*(1.-cr)*step(.52,me2)*step(1.-(fogDensity>8.5?.20:max(some,.55)),fract(me*57.3))*mix(vec3(1.,.60,.27),vec3(1.,.82,.58),fract(me*13.7))*(.10+.32*fract(me*31.3));mirror=.08;blur=smoothstep(.05,.4,px);
+     glow+=night*op*(1.-shutc)*(1.-cr)*step(.52,me2)*step(1.-(fogDensity>8.5?.12:max(some,.55)),fract(me*57.3))*mix(vec3(1.,.60,.27),vec3(1.,.82,.58),fract(me*13.7))*(.10+.32*fract(me*31.3));mirror=.08;blur=smoothstep(.05,.4,px);
     }else if(kin>13.5){
      // Scaffold dressed in a lattice of pale metal: one sees neither windows nor floors, only a weave.
      float a=abs(fract(u/1.5+.5*mod(floor(v/3.1),2.))-.5)*1.5,c=min(fv,s-fv),g=inside(.30-a,px)*(1.-inside(c-.16,px));g=mix(g,.52,calm);wall=mix(vTrim*(.92+.12*broad),vTint.rgb*.34,g);sunlit*=mix(1.,.55,g);roughly=.55;glassy=g*.35;mirror=.06;
@@ -68,6 +68,6 @@ export const fronts=/* glsl */`else if(style>9.5){
      float green_=step(h1(cu*5.3+cv*3.1+seed*7.),cv>rows-1.5?.60:.13)*hole*inside(max(abs(fu)-side*.8,abs(fv-top_-.18-.22*noise(vec2(u*2.7,cv)))-.34*noise(vec2(u*3.9+4.,cv*3.))),px)*(kin>12.5?0.:1.)*(1.-haze_*.6);
      wall=mix(wall,vec3(.045,.085,.022)*(.7+.7*noise(vec2(u,v)*6.)),green_);sunlit=mix(sunlit,lie,green_*.8);glassy*=1.-green_;
      roughly=mix(.86,.5,rail*(1.-full));// A lit room shines through its curtain as well, weaker, and no two of them have the same bulb.
-     float lit_=fogDensity>8.5?.17:max(some,.55);glow+=night*hole*door*mix(1.,.40,cur)*(1.-rail*full*.9)*mix(step(.58,id2)*step(1.-lit_,fract(id*57.3+id2*31.7))*(.35+1.1*fract(id*23.1+id2*5.7)),.33*lit_,haze_)*mix(vec3(1.,.58,.25),vec3(1.,.84,.60),fract(id2*17.3))*.21;mirror=kin>12.5?.10:.09;lean=mix(lean,vec2(0.),hole);blur=smoothstep(.05,.4,px);
+     float lit_=fogDensity>8.5?.11:max(some,.55);glow+=night*hole*door*mix(1.,.40,cur)*(1.-rail*full*.9)*mix(step(.58,id2)*step(1.-lit_,fract(id*57.3+id2*31.7))*(.35+1.1*fract(id*23.1+id2*5.7)),.33*lit_,haze_)*mix(vec3(1.,.58,.25),vec3(1.,.84,.60),fract(id2*17.3))*(fogDensity>8.5?.095:.21);mirror=kin>12.5?.10:.09;lean=mix(lean,vec2(0.),hole);blur=smoothstep(.05,.4,px);
     }
    }`

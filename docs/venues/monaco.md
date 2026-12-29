@@ -19,6 +19,8 @@ Pictures: 373 of the show and of the harbour (`/mnt/project-files/arenas/real/mo
 ## Light
 
 - The first picture of the place is at dusk: the Grand Prix starts at eight in the evening in July and ends under the lamps. Photo 0058 of the show's own gallery is the measure: bank 46, 50, 43, rock 78, 92, 116, sand 217, 209, 188 of 255, and the sky still light behind the palace.
+- After sunset photo 0059 is the measure: sky 170, 152, 195, hill 5, 6, 25, town 15 to 26 with single lit rooms, sand 206, 207, 198 under the masts, red light on the left half of the cloth of the pavilion and none on the right. The lens is set for the ring and does not open for the dark town (`most` in `web/light/places.ts`).
+- The boards are screens and change together: white with red while the sun is up (0058), violet with a stripe of coral after it has set (0059), blue late in the evening (0062). We show the first two, with our own marks.
 - By day the sky has the blue of the photos, 108, 148, 198 in the middle of 89 pictures with open sky.
 - Each mast throws from two or three places, so that no edge of a beam lies across the sand.
 
