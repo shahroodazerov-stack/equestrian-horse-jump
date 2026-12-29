@@ -43,10 +43,12 @@ const looks={
  // Limestone of a palace, cut in blocks that the builder lays himself: three hundred years of rain, soot and lichen. No layer either.
  ashlar:{tile:1,deep:1.3,metal:0,lie:'upright',rain:.95,tread:.6},
  // Plaster drawn as blocks, as on a Roman house: a course a foot high, joints a finger wide, limewash that the sun has eaten in patches. It takes the grain of the render.
- blocks:{tile:2,deep:1,metal:0,lie:'upright',rain:.8,tread:.4}
+ blocks:{tile:2,deep:1,metal:0,lie:'upright',rain:.8,tread:.4},
+ // Slates split from limestone, as on old English roofs: larger, thicker, and pale with three hundred years of lichen. The shader lays them like the others.
+ stoneslate:{tile:1,deep:.8,metal:0,lie:'upright',rain:.3,tread:.2}
 } as const satisfies Record<string,Look>
 export type Finish=keyof typeof looks
-const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-4
+const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-5
 
 // How a place is lived in. lived.ts sets it when a venue is built: age from 0
 // (opened yesterday) to 1, how far old roofs have settled in metres, and how
@@ -169,7 +171,7 @@ function made(low:boolean){
       diffuseColor.rgb*=mix(vec3(1.),vec3(1.16,1.06,.98),step(.79,p)*old_*.8)*mix(vec3(1.),vec3(.78,.77,.80),step(p,.17)*old_*.7);
       diffuseColor.rgb*=1.-(.34*step(.955,one)-.22*step(one,.03))*fine_*old_;
       // Salt comes out of the joints.
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.52,.48),smoothstep(.66,.92,va_(vec2(way*.8+5.,at_.y*1.1)))*.17*old_*(.6+.8*va_(vec2(way*5.,at_.y*9.))));
+      diffuseColor.rgb=mix(diffuseColor.rgb,min(vec3(.55,.52,.48),diffuseColor.rgb*2.4+.02),smoothstep(.66,.92,va_(vec2(way*.8+5.,at_.y*1.1)))*.17*old_*(.6+.8*va_(vec2(way*5.,at_.y*9.))));
      }else if(kind_==${names.indexOf('stone')}){
       float row=floor(at_.y*2.),col=floor(way+.5*mod(row,2.)),one=ha_(vec2(col,row));float seen_=1.-smoothstep(.18,.5,reach_);diffuseColor.rgb*=1.+old_*((.12+.16*body_*seen_)*(one-.5)+.10*step(.93,one)-.13*step(one,.05));
       // Each block was dressed by another hand and sits a little proud or deep. The joint under it is in shade.
@@ -213,21 +215,26 @@ function made(low:boolean){
      float li=va_(p*vec2(1.7,1.2)+3.)*.55+va_(p*vec2(4.6,3.1))*.45;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.225,.16),smoothstep(.56,.78,li)*.36*old_);
      diffuseColor.rgb*=1.-.24*smoothstep(.52,.9,va_(vec2(p.x*.31,p.y*.02)))*old_;
     }
-    if(kind_==${names.indexOf('slate')}&&abs(up)<.97){
+    if((kind_==${names.indexOf('slate')}||kind_==${names.indexOf('stoneslate')})&&abs(up)<.97){bool pale_=kind_==${names.indexOf('stoneslate')};
      // Slates of a hand and a half by a hand, nailed row over row, each in the half of the one below. No two were split from
      // the same stone, those of the last storm are blue, and every one lies at its own angle, so the sky flickers over them.
      vec3 h_=normalize(vec3(n.z+1e-5,0.,-n.x)),s_=cross(h_,n);s_*=s_.y<0.?-1.:1.;
-     vec2 to_=vec2(1./.21,1./.115),p=vec2(dot(at_,h_),dot(at_,s_))*to_,dw_=vec2(max(abs(dot(px,h_)),abs(dot(py,h_))),max(abs(dot(px,s_)),abs(dot(py,s_))))*to_;
+     vec2 to_=pale_?vec2(1./.33,1./.21):vec2(1./.21,1./.115),p=vec2(dot(at_,h_),dot(at_,s_))*to_,dw_=vec2(max(abs(dot(px,h_)),abs(dot(py,h_))),max(abs(dot(px,s_)),abs(dot(py,s_))))*to_;
      float row=floor(p.y);p.x+=.5*mod(row,2.)+.16*ha_(vec2(row,3.));vec2 id=vec2(floor(p.x),row),in_=fract(p);float one=ha_(id),two=ha_(id.yx+7.),near_=1.-smoothstep(.35,1.3,max(dw_.x,dw_.y)),mid_=1.-smoothstep(1.2,5.,dw_.y);
      float bed=va_(p*vec2(.11,.09)),patch_=va_(p*vec2(.045,.06)+31.),few=va_(p*vec2(.43,.55)+5.);
      diffuseColor.rgb*=1.+near_*(.30*(one-.5)+.16*step(.95,two)-.20*step(two,.05))+mid_*.24*(few-.5)+.34*(bed-.5);
      diffuseColor.rgb*=mix(vec3(1.),two<.5?vec3(.97,1.,1.06):vec3(1.05,1.,.95),near_*.7)*mix(vec3(1.),vec3(.86,.94,1.10),smoothstep(.68,.74,patch_)*.8);
      // The tail of each row lies a finger proud: a dark line under it, and a pale one where the edge was cut.
      float tail=1.-smoothstep(.05,.10+dw_.y,in_.y),head=(1.-smoothstep(.02,.05+dw_.y,abs(in_.y-.17)))*step(.12,in_.y),side=1.-smoothstep(.015,.035+dw_.x,min(in_.x,1.-in_.x));
-     diffuseColor.rgb*=(1.-.40*near_*tail)*(1.+.10*near_*head)*(1.-.20*near_*side);
-     slope_+=near_*(vec2(one,ha_(id+19.))-.5)*vec2(.13,.17);rough_=mix(.62,.50+.22*two,near_);
+     diffuseColor.rgb*=(1.-(pale_?.52:.40)*near_*tail)*(1.+.10*near_*head)*(1.-.20*near_*side);
+     slope_+=near_*(vec2(one,ha_(id+19.))-.5)*vec2(.13,.17);rough_=pale_?.93:mix(.62,.50+.22*two,near_);
      // Grey lichen in rounds, and soot that rain has drawn down in lines.
-     float li=va_(p*vec2(.9,.5)+3.)*.6+va_(p*vec2(2.6,1.5))*.4;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.27,.24),smoothstep(.70,.80,li)*.45*old_);
+     float li=va_(p*vec2(.9,.5)+3.)*.6+va_(p*vec2(2.6,1.5))*.4;if(pale_){
+      // Lichen covers nearly all of it: rounds of bone white and mustard, bare dark stone only where a slate is new or the rain runs, moss in the joints.
+      float l2=va_(p*vec2(.23,.31)+17.)*.55+va_(p*vec2(.71,.93)+2.)*.45,l3=va_(p*vec2(3.7,2.9)+11.);
+      diffuseColor.rgb*=mix(1.,.62,smoothstep(.55,.80,l2)*.8)*(1.+.42*(li-.5)+near_*.34*(l3-.5));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.0,.70),smoothstep(.56,.74,va_(p*vec2(.37,.41)+41.))*.6);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.09,.05),near_*tail*.35*smoothstep(.4,.7,l2));
+     }else diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.27,.24),smoothstep(.70,.80,li)*.45*old_);
      diffuseColor.rgb*=1.-.24*smoothstep(.52,.9,va_(vec2(p.x*.31,p.y*.02)))*old_;
     }
     // Roofs: each tile its own tone, moss and lichen where the sun does not dry them.

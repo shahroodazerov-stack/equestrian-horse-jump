@@ -11,8 +11,8 @@ import {ease,ripple} from './sward'
 import {paint} from './surfaces'
 
 const {PI,abs,max,min,round,sin,cos}=Math
-const brick=()=>paint('brick',0x86695a),red=()=>paint('brick',0x8d5847),stone=()=>paint('stone',0xc9c3b7),ashlar=()=>paint('render',0xc0b9ab),shade=()=>paint('render',0xa39c90),white=()=>paint('timber',0xc8c3b7),lead=()=>paint('zinc',0x7f878c),pipe=()=>paint('steel',0x2a2b2d),blind=()=>paint('canvas',0xbdb6a8)
-const slates=()=>[paint('slate',0x584f46),paint('slate',0x514a42),paint('slate',0x5f574c)],pane=()=>paint('glass',0x3a444a)
+const brick=()=>paint('brick',0x6e6157),red=()=>paint('brick',0x965843),stone=()=>paint('stone',0xbab5ab),ashlar=()=>paint('render',0xb5afa3),shade=()=>paint('render',0xa39c90),white=()=>paint('timber',0xc8c3b7),lead=()=>paint('zinc',0x7f878c),pipe=()=>paint('steel',0x2a2b2d),blind=()=>paint('canvas',0xbdb6a8)
+const slates=()=>[paint('stoneslate',0x857d6f),paint('stoneslate',0x7e7669),paint('stoneslate',0x8b8375)],pane=()=>paint('glass',0x3a444a)
 // The ground of the forecourt, of the court, and the lines of the wings over it.
 export const front={x:109.75,west:[-30.6,-13.1],east:[56.6,74.1],wing:204.25,ground:1.5,court:2.4,plinth:2.6,eave:14.7,top:20.7}
 const base=front.plinth
@@ -35,7 +35,7 @@ function light(f:Face,u:number,v:number,w:number,h:number,low:boolean,o:{fine?:b
  b.quad(R,f.at(u-w/2-e*.9,v+h+.06,.064),f.at(u+w/2+e*.9,v+h+.06,.064),f.at(u+w/2+e*1.15,v+h+.52,.064),f.at(u-w/2-e*1.15,v+h+.52,.064),f.way(0,1))
  // The sides along the court are only ever seen at a slant. There a window lies behind the edge of its brick: a pale blade, half of it dark
  // where no blind hangs, and no frame that stands out.
- if(o.slant){const y=s<.30?v+h-.06:s<.62?v+h*(.30+.4*t):v,q=.86+.12*t,k=.7+.6*t;b.hue=[q,q*.985,q*.95];f.sheet(W,u-w/2+.10,y,u+w/2-.10,v+h-.04,.115);b.hue=undefined;if(y>v){b.hue=[k,k*1.03,k*1.07];f.sheet(G,u-w/2+.10,v+.04,u+w/2-.10,y,.115);b.hue=undefined}return}
+ if(o.slant){const y=s<.30?v+h-.06:s<.62?v+h*(.30+.4*t):v,q=.86+.12*t,k=.7+.6*t;b.hue=[q,q*.985,q*.95];f.sheet(W,u-w/2+.10,y,u+w/2-.10,v+h-.04,.115);b.hue=undefined;if(y>v){b.hue=[k*.62,k*.60,k*.58];f.sheet(G,u-w/2+.10,v+.04,u+w/2-.10,y,.115);b.hue=undefined}return}
  f.box(stone(),u-w/2-.12,u+w/2+.12,v-.13,v,0,.16,'k')
  f.box(W,u-w/2,u-w/2+.11,v,v+h,0,.13,'ktb');f.box(W,u+w/2-.11,u+w/2,v,v+h,0,.13,'ktb');f.box(W,u-w/2,u+w/2,v+h-.10,v+h,0,.13,'klr');f.box(W,u-w/2,u+w/2,v,v+.09,0,.13,'klr')
  const a=u-w/2+.11,c=u+w/2-.11,y0=v+.09,y1=v+h-.10,down=s<.30?0:s<.62?.35+.5*t:1,y=y1-(y1-y0)*down,k=.45+.75*t
@@ -55,7 +55,7 @@ function cornice(f:Face,u0:number,u1:number,v:number,low:boolean){
 const drain=(f:Face,u:number,v0:number,v1:number)=>{f.box(pipe(),u-.065,u+.065,v0,v1-.55,.03,.16,'kb');f.box(pipe(),u-.15,u+.15,v1-.75,v1-.45,.02,.24,'k')}
 // A stack of the chimneys: tall, oblong, with a waist of thin bands and pots nobody sees from below.
 function stack(b:Body,x:number,z:number,y0:number,y1:number,w:number,d:number,low:boolean){
- const f=new Face(b,x,0,z,-PI/2),m=paint('brick',0x7c706a);for(const [a,c,k,g] of [[y0-1.2,y0+.5,1.06,.10],[y0+.5,y1-1.0,1,0],[y1-1.0,y1-.72,.86,.09],[y1-.72,y1-.42,.70,.12],[y1-.42,y1-.12,.60,.16],[y1-.12,y1,.5,.12]] as const){const t=k*(.80+.30*lot([x,a,z]));b.hue=[t,t*.97,t*.94];f.box(m,-w/2-g,w/2+g,a,c,-d/2-g,d/2+g,'b')}b.hue=undefined
+ const f=new Face(b,x,0,z,-PI/2),m=paint('brick',0x5d534b);for(const [a,c,k,g] of [[y0-1.2,y0+.5,1.06,.10],[y0+.5,y1-1.0,1,0],[y1-1.02,y1-.72,.86,.09],[y1-.74,y1-.42,.70,.12],[y1-.44,y1-.12,.60,.16],[y1-.14,y1,.5,.12]] as const){const t=k*(.80+.30*lot([x,a,z]));b.hue=[t,t*.97,t*.94];f.box(m,-w/2-g,w/2+g,a,c,-d/2-g,d/2+g,'b')}b.hue=undefined
 }
 function dormer(f:Face,u:number,v:number,o:number,low:boolean,gabled:boolean){
  const {b}=f,W=white(),w=.62,h=1.95;f.box(W,u-w-.16,u+w+.16,v,v+h+.1,o-2.6,o,'kb')
@@ -65,7 +65,7 @@ function dormer(f:Face,u:number,v:number,o:number,low:boolean,gabled:boolean){
  else f.box(lead(),u-w-.30,u+w+.30,v+h+.06,v+h+.2,o-3.0,o+.24,'k')
 }
 // What rain, lichen and soot have made of three hundred years of stone slates.
-const mossy=(p:P3):P3=>{const n=ripple(p[2]*.21+p[0]*.17,p[1]*.8+3),m=ripple(p[2]*.9+p[0]*.8+9,p[1]*2.1),g=ripple(p[2]*3.1+p[0]*2.7+4,p[1]*5.3),k=.66+.34*n+.22*m+.22*g;return [k*(1.03+.06*n),k,k*(.92-.08*n)]}
+const mossy=(p:P3):P3=>{const n=ripple(p[2]*.21+p[0]*.17,p[1]*.8+3),m=ripple(p[2]*.9+p[0]*.8+9,p[1]*2.1),g=ripple(p[2]*3.1+p[0]*2.7+4,p[1]*5.3),k=.80+.30*n+.10*m+.04*g;return [k*(1.03+.06*n),k,k*(.92-.08*n)]}
 
 // ---------------------------------------------------------------- the two wings
 // e -1 is the wing on the left as one looks from the ring, 1 the one on the right.
@@ -97,8 +97,8 @@ function wing(k:Work,e:-1|1){
   cornice(w,u-q-.4,u+q+.4,eave,low);pediment(w,A,u-q-.3,u+q+.3,eave+.15,4.1,.8,6,tiles[0])
  }
  // Roofs. Steep stone slates up to a wide flat of lead.
- {const o:Parameters<typeof hip>[1]={u0:-h-.5,u1:h+.5,o0:-deep-.3,o1:.5,v:eave+.1,rise:top-eave,tiles,trim:white(),step:low?1.6:.40,flat:.46};hip(f,o)}
- const lie=(a:number,c:number)=>{const z=(d:number)=>inner+e*(set-.5+d),P=(X:number,y:number,d:number):P3=>[X,y,z(d)],s=5.2;courses(b,tiles,...(e<0?[P(a,eave+.1,0),P(c,eave+.1,0),P(c,top-.2,-0+s),P(a,top-.2,s)]:[P(c,eave+.1,0),P(a,eave+.1,0),P(a,top-.2,s),P(c,top-.2,s)]) as [P3,P3,P3,P3],low?1.6:.40,undefined,.05,low?undefined:mossy)
+ {const o:Parameters<typeof hip>[1]={u0:-h-.5,u1:h+.5,o0:-deep-.3,o1:.5,v:eave+.1,rise:top-eave,tiles,trim:white(),step:low?1.6:.42,flat:.46};hip(f,o)}
+ const lie=(a:number,c:number)=>{const z=(d:number)=>inner+e*(set-.5+d),P=(X:number,y:number,d:number):P3=>[X,y,z(d)],s=5.2;courses(b,tiles,...(e<0?[P(a,eave+.1,0),P(c,eave+.1,0),P(c,top-.2,-0+s),P(a,top-.2,s)]:[P(c,eave+.1,0),P(a,eave+.1,0),P(a,top-.2,s),P(c,top-.2,s)]) as [P3,P3,P3,P3],low?1.6:.42,undefined,.05,low?undefined:mossy)
   const far=13.4;b.quad(lead(),...(e<0?[P(a,top-.2,s),P(c,top-.2,s),P(c,top,far-s),P(a,top,far-s)]:[P(c,top-.2,s),P(a,top-.2,s),P(a,top,far-s),P(c,top,far-s)]) as [P3,P3,P3,P3]);b.quad(tiles[1],...(e<0?[P(c,eave,far),P(a,eave,far),P(a,top,far-s),P(c,top,far-s)]:[P(a,eave,far),P(c,eave,far),P(c,top,far-s),P(a,top,far-s)]) as [P3,P3,P3,P3])
  }
  lie(x+deep-4,X+8)
@@ -143,7 +143,7 @@ function range(k:Work){
   cornice(g,-p-.2,p+.2,v+.15,low);pediment(g,A,-p-.2,p+.2,v+.3,4.05,.62,9,tiles[0]);b.tri(shade(),g.at(-p+.9,v+.42,.40),g.at(p-.9,v+.42,.40),g.at(0,v+3.75,.40));dial(k,g,0,v+1.95,1.0,low,paint('zinc',0xb58f3e),'#2a2520','#d9cfae')
  }
  // Its roof, the lantern over the middle of it.
- {const q=X-.5,r=X+9.2,t=X+19,P=(x:number,y:number,z:number):P3=>[x,y,z];courses(b,tiles,P(q,v+.1,z0-1),P(q,v+.1,z1+1),P(r,20.1,z1+4),P(r,20.1,z0-4),low?1.6:.40,undefined,.05,low?undefined:mossy);b.quad(tiles[1],P(t,v,z1),P(t,v,z0),P(r,20.1,z0-4),P(r,20.1,z1+4));b.bar(lead(),P(r,20.18,z0-4),P(r,20.18,z1+4),.5,.22);new Face(b,X+18.5,0,mid,PI/2).sheet(B,-R-12,0,-L+12,v)
+ {const q=X-.5,r=X+9.2,t=X+19,P=(x:number,y:number,z:number):P3=>[x,y,z];courses(b,tiles,P(q,v+.1,z0-1),P(q,v+.1,z1+1),P(r,20.1,z1+4),P(r,20.1,z0-4),low?1.6:.42,undefined,.05,low?undefined:mossy);b.quad(tiles[1],P(t,v,z1),P(t,v,z0),P(r,20.1,z0-4),P(r,20.1,z1+4));b.bar(lead(),P(r,20.18,z0-4),P(r,20.18,z1+4),.5,.22);new Face(b,X+18.5,0,mid,PI/2).sheet(B,-R-12,0,-L+12,v)
   // A gable of slates runs from the porch into the ridge.
   gable(f,{u0:-7,u1:7,v:v+.35,rise:4.2,deep:9.4,over:.25,tiles,trim:lead(),step:low?1.6:.6})}
  lantern(b,X+9.4,20.0,mid,low)
@@ -170,14 +170,25 @@ function aside(k:Work,e:-1|1){
  const {b,low}=k,x=110.6,f=new Face(b,x,0,0,-PI/2),S=stone(),g0=1.5,tiles=slates(),link=e<0?[-43.5,-30.6]:[74.1,87.5],house=e<0?[-94,-43.5]:[87.5,138],eave=8.5,W=white()
  // One storey and a flat roof between the wing and the house, with a yellow door.
  {const [u0,u1]=link,F=f.turned(0,0,-.8,0);walling(F,u0,u1,2.3,5.5,low);F.box(S,u0,u1,g0-.6,2.3,-.1,.08,'k');F.box(W,u0,u1,5.35,5.7,-.1,.3,'k');b.quad(lead(),F.at(u0,5.7,.3),F.at(u1,5.7,.3),F.at(u1,5.9,-9),F.at(u0,5.9,-9));F.turned(0,0,-9,PI).sheet(brick(),-u1,0,-u0,5.8)
-  for(let i=0;i<4;i++){const u=u0+1.6+i*(u1-u0-3.2)/3;if(i===(e<0?2:1)){F.box(S,u-.95,u+.95,g0,4.7,0,.12,'k');F.box(paint('timber',0xb8782e),u-.62,u+.62,g0,4.35,.12,.16,'k')}else light(F,u,2.75,1.15,2.0,low)}
-  stack(b,x+5,(u0+u1)/2+2.2,5.6,9.6,1.0,1.4,low)}
+  // White posts between tall windows, six openings, one of them the yellow door.
+  const n=6,d=(u1-u0-.8)/n;for(let i=0;i<=n;i++)F.box(S,u0+.4+i*d-.17,u0+.4+i*d+.17,g0,5.35,0,.20,'k')
+  for(let i=0;i<n;i++){const u=u0+.4+(i+.5)*d;if(i===(e<0?4:1)){F.box(S,u-.80,u+.80,g0,4.75,0,.10,'k');F.box(paint('timber',0xb8782e),u-.56,u+.56,g0,4.35,.10,.14,'k')}else light(F,u,2.75,1.05,2.15,low)}
+ }
  // The house: two floors, a gable in the middle that stands a little forward, hipped slates with dormers, chimneys.
  const [u0,u1]=house,m=(u0+u1)/2,half=(u1-u0)/2,q=5.6,D=15
  walling(f,u0,u1,2.3,eave-.5,low);f.box(S,u0,u1,g0-.6,2.3,-.1,.10,'k');quoins(f,u0,1,2.3,eave-.6,low);quoins(f,u1,-1,2.3,eave-.6,low);cornice(f,u0,u1,eave,low)
- for(const s of [-1,1])for(let i=0;i<5;i++){const u=m+s*(q+2.2+i*3.6);for(const v of [2.85,5.75])light(f,u,v,1.12,v<4?1.95:1.8,low);if(i%2<1)dormer(f,u,eave+.45,.05,low,true)}
- {const F=f.turned(0,0,.7,0);walling(F,m-q,m+q,2.3,eave-.5,low);for(const s of [-1,1]){F.turned(m+s*q,0,0,s*PI/2).sheet(brick(),s<0?-.7+0:0,g0,s<0?0:.7,eave);quoins(F,m+s*q,-s as 1|-1,2.3,eave-.6,low)}F.box(S,m-q,m+q,g0-.6,2.3,-.7,.1,'k');cornice(F,m-q,m+q,eave,low);pediment(F,W,m-q-.2,m+q+.2,eave+.1,2.9,.35,7,tiles[0]);for(const i of [-1,0,1])for(const v of [2.85,5.75])if(i||v>4)light(F,m+i*3.3,v,1.12,v<4?1.95:1.8,low);F.box(S,m-1.1,m+1.1,g0,5.2,0,.3,'k');F.box(paint('timber',0xa8752f),m-.65,m+.65,g0+.2,4.7,.3,.34,'k')}
- hip(f,{u0:u0-.5,u1:u1+.5,o0:-D,o1:.5,v:eave+.1,rise:4.9,tiles,trim:W,step:low?1.6:.40,flat:.12});for(const s of [-1,1]){f.turned(s<0?u0:u1,0,0,s*PI/2).sheet(brick(),s<0?-D:0,0,s<0?0:D,eave);for(const t of [.30,.74])stack(b,x+7.2,m+s*half*t,eave+4.4,eave+8.3,1.1,1.9,low)}
+ // One tall storey, four windows and four dormers on each side.
+ const pitch=(half-q)/4.25;for(const s of [-1,1])for(let i=0;i<4;i++){const u=m+s*(q+(i+.62)*pitch);light(f,u,3.35,1.36,3.0,low,{fine:true});dormer(f,u,eave+.40,.05,low,true);if(i===1)drain(f,u+s*pitch/2,g0,eave)}
+ {
+  // The middle is a storey higher: tall windows under three with round heads, and a gable of brick in a white frame.
+  const F=f.turned(0,0,.7,0),up=eave+3.6,R=red(),r=.68;walling(F,m-q,m+q,2.3,up-.5,low);for(const s of [-1,1]){F.turned(m+s*q,0,0,s*PI/2).sheet(brick(),s<0?-6:0,g0,s<0?0:6,up);quoins(F,m+s*q,-s as 1|-1,2.3,up-.6,low)}F.box(S,m-q,m+q,g0-.6,2.3,-.7,.1,'k');cornice(F,m-q,m+q,up,low)
+  pediment(F,W,m-q-.2,m+q+.2,up+.1,3.1,.35,8,tiles[0]);b.tri(brick(),F.at(m-q+.5,up+.32,.20),F.at(m+q-.5,up+.32,.20),F.at(m,up+2.95,.20));if(!low)F.box(S,m-.5,m+.5,up+1.0,up+2.0,.18,.26,'k')
+  for(const i of [-1,0,1]){const u=m+i*3.35,y=eave+1.55,n=low?6:10;if(i||e<0)light(F,u,3.35,1.36,3.0,low,{fine:true});F.box(S,u-r-.14,u+r+.14,7.55,7.7,0,.15,'k');for(const s of [-1,1])F.sheet(R,min(u+s*r,u+s*(r+.3)),7.7,max(u+s*r,u+s*(r+.3)),y,.06,'v')
+   const t=.6+.5*lot(F.at(u,1),6);b.hue=[t,t*1.02,t*1.05];F.sheet(pane(),u-r,7.7,u+r,y,.05);for(let j=0;j<n;j++){const a=PI*j/n,c=PI*(j+1)/n,P=(k_:number,w:number,o:number)=>F.at(u-k_*cos(w),y+k_*sin(w),o);b.hue=[t,t*1.02,t*1.05];b.tri(pane(),F.at(u,y,.05),P(r,c,.05),P(r,a,.05));b.hue=undefined;b.quad(R,P(r,a,.06),P(r,c,.06),P(r+.3,c,.06),P(r+.3,a,.06));b.quad(W,P(r-.10,a,.09),P(r-.10,c,.09),P(r,c,.09),P(r,a,.09))}
+   if(!low){for(const p of [-.23,.23])F.box(W,u+p-.022,u+p+.022,7.7,y+.6,.05,.11,'ktb');for(const v of [8.25,8.85,9.45,10.05])F.box(W,u-r,u+r,v-.02,v+.02,.05,.11,'klr')}}
+  if(e>0){F.box(S,m-1.1,m+1.1,g0,5.6,0,.3,'k');F.box(paint('timber',0xa8752f),m-.65,m+.65,g0+.2,4.9,.3,.34,'k')}
+ }
+ hip(f,{u0:u0-.5,u1:u1+.5,o0:-D,o1:.5,v:eave+.1,rise:4.9,tiles,trim:W,step:low?1.6:.42,flat:.12});for(const s of [-1,1]){f.turned(s<0?u0:u1,0,0,s*PI/2).sheet(brick(),s<0?-D:0,0,s<0?0:D,eave);for(const t of [.30,.74])stack(b,x+7.2,m+s*half*t,eave+4.4,eave+9.6,1.3,2.5,low)}
  f.turned(0,0,-D,PI).sheet(brick(),-u1,0,-u0,eave)
 }
 export function hospital(k:Work){for(const e of [-1,1] as const){wing(k,e);aside(k,e)}range(k)}

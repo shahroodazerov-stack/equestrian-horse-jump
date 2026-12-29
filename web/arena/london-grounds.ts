@@ -39,7 +39,7 @@ export function floors(s:Stage,k:Work){
  laid(s,G,[box(109,127.2,path.z0,path.z1),box(104.8+4.2,109.9,west,-13),box(104.8+4.2,109.9,56.5,east),box(121.6,127.2,-13,path.z0),box(121.6,127.2,path.z1,56.5)],1.52)
  laid(s,G,[box(court.x0,court.x1,court.z0,court.z1)],court.y)
  // Lawns, in one sheet with their banks. After four dry weeks only the shade is still green.
- const dry=turfed('chelsea',{bare:0xa99a62,wild:.16,lawn:0x65753a,field:0x7b8446,shade:1.0}),low=s.low
+ const dry=turfed('chelsea',{bare:0xb8a272,wild:.30,lawn:0x8c8350,field:0xa69862,shade:1.0}),low=s.low
  const lawn=(x0:number,x1:number,z0:number,z1:number,y=0)=>mound(turf(s),dry,{x0,x1,z0,z1,nx:max(2,round((x1-x0)/(low?6:2.2))),nz:max(2,round((z1-z0)/(low?24:9))),h:(x,z)=>y?y:rise(x)+.012+.05*sin(x*.31+z*.043)*sin(z*.09+1)*ease(50.7,53,x)*ease(z0,z0+2,z)*ease(z1,z1-2,z),name:'Lawns of the hospital'})
  for(const [z0,z1] of [[west,-69],[-63,path.z0],[path.z1,104.8],[110.4,east]])for(const [x0,x1] of [[50.7,66.9],[69.6,89.6],[93,109]])lawn(x0,x1,z0,z1)
  lawn(109,121.6,-13,path.z0,1.51);lawn(109,121.6,path.z1,56.5,1.51)

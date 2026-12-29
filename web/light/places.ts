@@ -100,7 +100,7 @@ export const spots:Record<string,Spot>={
  // Half past four on a Saturday in August, in the fourth dry week, when the Grand Prix is ridden. There is no cloud, but no blue
  // either: the sky over Chelsea is white with haze down to the roofs. The sun stands ahead on the right over the river, so the
  // fronts of the hospital lie in open shade and one long side of its court is lit.
- london:{plate:46,turn:-72,sun:[-24,27],sand:[.94,.90,.845],rig:day(5.6,[1.10,1,.84],2.15,1.46,.0008,{relief:1,glare:1.1,even:.36,round:1.15}),clouds:false,damp:.25,mood:{most:.90,film:[.16,.92,.050,.87],contrast:1.08,fill:.5,balance:[1.02,1,.99],blue:170,nook:.55,canopy:[1.5,1.35,1.9,.005],sap:[.82,.80,.68]}},
+ london:{plate:66,turn:150,sun:[-24,27],sand:[1.04,.97,.86],rig:day(5.8,[1.09,1,.85],1.5,1.68,.0004,{relief:1,glare:1.9,body:2.3,clear:.7,aureole:.5,milk:.46}),clouds:false,mood:{most:.95,film:[.50,.85,.036,.88],contrast:1.08,fill:.66,open:1.15,sky:1.0,balance:[1.012,1,.99],blue:226,nook:.5,canopy:[1.5,1.35,1.9,.005],sap:[.82,.80,.68]}},
  // Twenty past four on the last Sunday of July, when the last of the Derby ride. The ring looks east, so the sun stands behind the left
  // shoulder of whoever starts: the houses, the bank and the open stand have it in the face. Great clouds travel over the Downs.
  hickstead:{plate:46,turn:0,sun:[148,40],crowd:1.2,rig:day(5.9,[1.09,1,.85],2.1,1.44,.0008,{relief:1,glare:1.9,body:2.2,even:.35,round:1.15,milk:.18,wooded:1}),clouds:[.24,.70,64],mood:{most:.90,nook:.55,canopy:[.82,2.9,4.2,.002],bole:.5,gaps:[1.5,1.4],leaf:.24,balance:[1.012,1,1],fill:.54,sap:[1.02,1,1.30],film:[.80,.85,.020,.86],blue:175}},
