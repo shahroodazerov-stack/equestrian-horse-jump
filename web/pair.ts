@@ -166,8 +166,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:Shoes){
   way.follow?.(s,revision,clock)
   s=slowed(s,revision)
-  const t=clock,phase=(s[7]+(s[19]>=0&&!xc&&revision>=strides?coasts(s[10],s[19]*s[43]):0))*2*pi,mood=way.mood,breath=breathing(t,s[7],s[4],mood.heave,revision<26?.98:.80,way.gasp),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=Math.max(clip(speed*.57),spot(s,revision)),col=steady(s,13)
+  const t=clock,phase=(s[7]+(s[19]>=0&&!xc&&revision>=strides?coasts(s[10],s[19]*s[43]):0))*2*pi,mood=way.mood,breathes=breathing(t,s[7],s[4],mood.heave,revision<26?.98:.80,way.gasp),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=Math.max(clip(speed*.57),spot(s,revision)),col=steady(s,13)
   const landing=air?Infinity:touchdown
+  // He holds his breath over a fence and lets it go as he lands. The core begins a new stride in the tick of the touch, and his ribs, that breathe with it, sprang out by 13 mm.
+  const breath=revision<strides||landing>=.3?breathes:mix(breathing(t,0,s[4],mood.heave,.80,way.gasp),breathes,ease(landing/.3))
   coatState.set(breath,clip(s[12]*2+.12*active),speed);dirt(s,way);sweated(s,field,film.sweat);gaze.see(s,t,way)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
   // Who comes down in the middle of a fence has cleared none, and the core names none. He lands over a rail all the same: the croup went
@@ -578,7 +580,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const landing_=revision>=strides,since_=(t?:number)=>!air&&(t??9)<landing-.004?-1:1,led=s[8]*since_(way.changed)*since_(way.earlier)
   const fall=revision>=20?arrivalSpeed(s[43],s[42],incoming,xc?localHeight:undefined):0
   for(let i=0;i<4;i++){
-   const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l]+(landing_?shoes?.on?.[i]??0:0),s[l+1],s[l+2]);let flex=s[l+3]*(cut?1:air?1+(curl(stride,fore,true)-1)*strides_:curl(stride,fore,revision>=23)),carry=0
+   const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l]+(landing_?shoes?.on?.[i]??0:0),s[l+1]+(landing_?shoes?.up?.[i]??0:0),s[l+2]);let flex=s[l+3]*(cut?1:air?1+(curl(stride,fore,true)-1)*strides_:curl(stride,fore,revision>=23)),carry=0
    const leadingNow=fore&&landing_?leads(air,led,side,(s[60]-s[52])*side):0,ground=(x:number)=>xc?localHeight(x,toe.z)-s[33]:0
    if(xc&&revision>=26&&revision<30)toe.y-=twiceHill(s,i,duties[fore?0:1],toe.y+s[33]-localHeight(toe.x,toe.z),x=>localHeight(x,z)-s[33])
    if(fore){
@@ -642,7 +644,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // The forefeet stand and the hind ones are still over the back rail: they fell by two centimetres in the tick of the touch.
    }else if(landing_&&field&&!fore&&landing<.3)toe.y+=spares(railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),toe.y-ground(toe.x),fore)
    // It is drawn back before it touches and slides into its print: touchdown.ts. Behind a fence the forefeet have a way of their own.
-   const slid=landing_&&shoes?.stood&&!(fore&&(air||incoming<.18))?(stride.canter+stride.gallop)*(fore?ease(clip((incoming-.18)/.08)):1)*arrives(fore,toe.x,toe.y-ground(toe.x),speed,shoes.stood[i],air?120*fly*s[43]:-1,stride.gallop):0
+   const slid=landing_&&shoes?.stood&&!(fore&&(air||incoming<.18))?Math.min(1,stride.walk+stride.trot+stride.canter+stride.gallop)*(fore?ease(clip((incoming-.18)/.08)):1)*arrives(fore,toe.x,toe.y-ground(toe.x),speed,shoes.stood[i],air?120*fly*s[43]:-1,stride.gallop,shoes.touch?.[i]):0
    toe.x-=slid
    if(landing_&&!fore&&!air&&landing>.25)toe.x+=stride.canter*carriesOn(side*s[8]>0,speed,120*(way.changed??1))
    // Estimate a support plane from the four extremities of the shoe. Use
@@ -674,7 +676,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    const impact=fore&&fall>0?receivingAngle(incoming,leading,fall,s[42])*(1+.40*mood.fetlock):undefined
    // From 22 on the pastern lies down over a hoof that stays where it is (fetlock.ts).
    if(!hung)yieldPastern(foot,fore,toe.x-footBase.x-.19*first,clearance,s[9]*duties[fore?0:1]*(1-.36*first),speed,flex+over,impact)
-   const down=fall*(1-shove/Math.max(.2,s[43])),lies=hung?lyingIn(shared,Math.min(3,g),duty,{fore,leading,x:toe.x+slid,high:clearance,tip:flex+over,speed,stride:s[9],duty:duties[fore?0:1],walk:stride.walk,canter:Math.max(stride.canter,stride.gallop),turn,short:lacks,since:incoming,
+   const late_=landing_&&fore&&incoming>=.22&&incoming<.3?arrivalSpeed(s[43],s[42],.22,xc?localHeight:undefined):fall,down=late_*(1-shove/Math.max(.2,s[43])),lies=hung?lyingIn(shared,Math.min(3,g),duty,{fore,leading,x:toe.x+slid,high:clearance,tip:flex+over,speed,stride:s[9],duty:duties[fore?0:1],walk:stride.walk,canter:Math.max(stride.canter,stride.gallop),turn,short:lacks,since:incoming,
     fall:down,after:!air&&landing<.6?4.905*Math.max(0,s[43]-shove):0,push:heave,soft:mood.fetlock,home:fore?.699:revision<22?-.71:-.805,core:revision,apart:landing_}):0
    const ankle_=lies?pastern(foot,fore,lies,z):foot
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(landing_?.55+.45*leadingNow:leading?1:.55):0
