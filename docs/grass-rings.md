@@ -34,6 +34,13 @@ The gate side lies at z = 60 and the far end towards minus z, in metres.
 
 The bluest third of an open sky has a saturation of .17 to .31 on photographs of these places, .43 in Hamburg (490 photographs). `milk` takes blue out of a day sky towards the colour of haze, `blue` says how light it is, `body` how light the middle of a cloud is against the blue beside it (1.4). Whoever changes one of them measures again: `tools/skytone.py` in the project files does it for a folder of pictures.
 
+## What lies round them
+
+- **Roads.** `web/arena/real/ways.ts` has the roads and paths of the real place within a few hundred metres, turned into the frame of the ring, with cars that drive on them and people who walk there (`passing.ts`). The lines are from OpenStreetMap, © OpenStreetMap contributors, ODbL; the credit stands in `web/interface/credits.ts`.
+- **Far land.** The hills come from the survey (`web/land.ts`). They stand round the lens, at its height (`roundLens`), or they sink behind the stands as soon as one looks from a high seat. Aachen's valley is drawn in the shader: fields, rows of trees that pass before one another when the lens moves, three wooded backs behind them. Hickstead has the Weald as real trees, belt after belt.
+- **Windows** of a house on the lawn are the finish `mirror`. `looksOver()` tells them where the lawn lies, and then they give back the ring that is really there.
+- **Nothing stands still.** `:rider=near` in a view of `tools/shoot` lets time run. Two pictures 240 ticks apart, one laid over the other, show at once what is frozen.
+
 ## Tests
 
 - `tests/arenas/real.test.ts 1,2,3,10,14,16`: the ring is closed, courses go round what stands in it, no name is lost.

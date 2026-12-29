@@ -272,6 +272,8 @@ export async function open(canvas:HTMLCanvasElement){
     // The trees beside the horse arrive after the first look at them.
     go();lap('first draw');await nearSettled();await new Promise(requestAnimationFrame)
    }
+   // Water that mirrors its surroundings took its picture of them before the last trees and boards had come in.
+   view.scene.traverse((o:any)=>o.userData.mirrored?.())
    for(let f=frames-1;f>=0;f--){
     if(!still){
      run.seek(end-stride*f)

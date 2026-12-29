@@ -42,6 +42,7 @@ import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
 import {hats} from './people/crowd-hats'
 import {loosen,manes} from './people/crowd-manes'
 import type {ScanName,Wear} from './people/crowd-scans'
+import {closed,skyKind} from './light/skies'
 import {linen} from './people/crowd-linen'
 import {recast} from './people/crowd-faces'
 import {seatPublic} from './people/crowd-public'
@@ -409,21 +410,25 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // On a rug on a bank there is grass between two people and not a neighbour's sleeve, and bare knees and shirts have the whole sky:
  // in six photographs of St. Gallen the middle of them is as bright as 96 to 125, among packed neighbours it was 50.
  const loose=placeOf(course).loose;if(loose!==undefined)for(const p of list)if(p.sky>.75){p.packed*=loose;p.shade*=1+1.8*(1-loose)}
+ // Whoever works in the ring is somebody real in the rain too (crowd-faces.ts). The hood of a drawn figure lay on them like a grey stocking.
+ const crewed=!low&&!!course?.circuit&&!course.home&&(course.mode===0||course.mode===3)&&(!jobs.length||jobs.some(j=>!isStar(j.job)&&hasFigure(j)))
  if(shower){list=rainOn(list,shower,above.over);crush(list)
-  for(const p of jobs){p.dry=above.over(p);if(isStar(p.job)||p.sits!==undefined)continue;p.wait=p.phase*.13%1;if(!p.dry){p.gear=4;p.cloth=p.figure==='job0'?0x2b3d5c:p.figure==='job2'?p.cloth:0x23282f;p.dye=p.cloth}}}
+  for(const p of jobs){p.dry=above.over(p);if(isStar(p.job)||p.sits!==undefined)continue;p.wait=p.phase*.13%1;if(!p.dry&&!crewed){p.gear=4;p.cloth=p.figure==='job0'?0x2b3d5c:p.figure==='job2'?p.cloth:0x23282f;p.dye=p.cloth}}}
  if(!low)weave([...list,...jobs],dressOf(course))
  // On their feet and close to the ring stand those who were scanned as they stood (web/people/posed.ts).
  const stood=low||shower?undefined:castPosed(course,list,jobs,cast.lens,cast.steward);if(stood){list=stood.list;jobs.splice(0,jobs.length,...stood.jobs)}
  // Where the horses come past close by real people take over from the drawn ones.
  if(!low&&!shower)list=recast(course,list,jobs,hasFigure)
+ if(!low)seatPublic(course,list,goers,hasFigure,pairOf)
  if(!low)seatPublic(course,list,goers,hasFigure,pairOf,jobs)
  if(!low)loosen(list,course)
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  // In a hall the lamps hang over the ring, and the broadcast sets its lens for the rider: the public behind him is darker than he is.
  const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88,open=course?.circuit&&!indoors(course)&&course.mode!==2,here=open?spotFor(course):undefined,home=open?spotOf(course.circuit!.site):undefined
+ // That is a gain for the shade under a roof beside the sun. Under a closed sky the lens is open already, and the public was the lightest thing on the ground.
  // Whoever looks towards the sun has it on the shirt, whoever sits with it behind has only the sky: a place may give a measure for each.
- const lights=here?.crowd??home?.crowd??1,[shady,sunny,raised=0,blue=0,roofed]=typeof lights==='object'?lights:[lights,lights],way=((here?.sun??home?.sun)?.[0]??0)*Math.PI/180
+ const lights=here?.crowd??home?.crowd??1,shut=course&&!indoors(course)&&!course.night&&closed(skyKind(course)),grey=(v:number)=>.84*(1+.25*Math.max(0,v-1))*Math.min(1,v),own=typeof lights==='object'?lights:[lights,lights] as const,[,,raised=0,blue=0,roofed]=own,[shady,sunny]=shut?[grey(own[0]),grey(own[0])]:own,way=((here?.sun??home?.sun)?.[0]??0)*Math.PI/180
  for(const p of [...list,...stood?.standing.map(s=>s.guest)??[]]){const to=Math.sin(p.yaw)*Math.sin(way)-Math.cos(p.yaw)*Math.cos(way);const open_=shady+(sunny-shady)*T.MathUtils.smoothstep(to,-.35,.88);p.shade*=dimmed*(roofed===undefined?open_:roofed+(open_-roofed)*T.MathUtils.smoothstep(p.sky,.25,.6))}
  // Under open masts whoever stands in their light is no brighter than the sand (web/light/floods.ts).
  const folk=course?.night&&course.circuit?floods[stops[course.circuit.site].place??'']?.folk:undefined;if(folk)for(const p of new Set([...list,...jobs,...stood?.standing.map(s=>s.guest)??[]]))p.shade*=1-(1-folk)*p.sky

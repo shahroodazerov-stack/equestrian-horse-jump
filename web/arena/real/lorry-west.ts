@@ -3,7 +3,7 @@
 // Festival. lorry.ts puts them among its forms; the lots that use them are in lots.ts.
 import {M,painted,type Craft,type P2} from '../fences-craft'
 import {arc,cos,feet,max,PI,round,sin,type Job} from '../fences-parts'
-import type {Lot,WestForm} from './lots'
+import {nameOf,type Lot,type WestForm} from './lots'
 
 type Pic=(name:string,part?:readonly [number,number,number,number])=>readonly [number,number,number,number]
 type Wing=(j:Job,l:Lot,seed:number,pic:Pic)=>void
@@ -15,7 +15,7 @@ const ring=(x:number,y:number,r:number,n:number):P2[]=>arc(x,y,r,r,0,2*PI,n).sli
 // The left wing is the right one in a mirror: what is written on it has to be turned back.
 const turned=(k:Craft)=>k.m.determinant()<0
 const both=(k:Craft,art:Four,x:number,y:number,z:number,w:number,h:number,up=false)=>{const m=M('paint',0xffffff,{art,rough:.4,wear:.05});for(const s of [1,-1])k.in(x,y,s*z,()=>k.face(m,0,0,0,w,h,up?{rz:PI/2}:{}),{ry:s<0?PI:0,flip:turned(k)})}
-const mark=(k:Craft,pic:Pic,l:Lot,x:number,y:number,z:number,s:number)=>both(k,pic('mark '+l.name) as Four,x,y,z,s,s),name=(k:Craft,pic:Pic,l:Lot,x:number,y:number,z:number,w:number,up=false)=>both(k,pic('line '+l.name) as Four,x,y,z,w,w/4,up)
+const mark=(k:Craft,pic:Pic,l:Lot,x:number,y:number,z:number,s:number)=>both(k,pic('mark '+nameOf(l)) as Four,x,y,z,s,s),name=(k:Craft,pic:Pic,l:Lot,x:number,y:number,z:number,w:number,up=false)=>both(k,pic('line '+nameOf(l)) as Four,x,y,z,w,w/4,up)
 export const west:Record<WestForm,Wing>={
  // A narrow white board with a slanted field of the firm's colour, its cap, and outside it a disc as high as the wing is wide.
  disc({k,H},l,seed,pic){
@@ -53,7 +53,7 @@ export const west:Record<WestForm,Wing>={
  plank({k,H},l,seed,pic){
   const h=H-.01,b=coat(l.body,.18),x=.50,w=.44
   k.box(b,x,h/2+.03,0,w,h-.06,.30,{b:.006});k.box(coat(l.edge),x,.03,0,w+.06,.06,.36,{b:.004});name(k,pic,l,x-.01,h*.55,.1512,h*.86,true)
-  if(!k.low){const m=M('paint',0xffffff,{art:pic('line '+l.name) as Four,rough:.4,wear:.05});k.in(x+w/2+.0012,h*.55,0,()=>k.face(m,0,0,0,h*.80,.22,{rz:PI/2}),{ry:PI/2,flip:turned(k)})}
+  if(!k.low){const m=M('paint',0xffffff,{art:pic('line '+nameOf(l)) as Four,rough:.4,wear:.05});k.in(x+w/2+.0012,h*.55,0,()=>k.face(m,0,0,0,h*.80,.22,{rz:PI/2}),{ry:PI/2,flip:turned(k)})}
   if(seed%3===0){k.box(b,x+.36,.52,-.05,.24,1.04,.24,{b:.006});k.box(coat(l.edge),x+.36,.03,-.05,.28,.06,.30,{b:.004})}
  },
  // Scales in white, one over the other, falling away from the poles like a fan.
@@ -66,7 +66,7 @@ export const west:Record<WestForm,Wing>={
  medal({k,H},l,seed,pic){
   const h=H-.01,x0=.29,x1=.97,c=(x0+x1)/2,b=coat(l.body),e=coat(l.edge),r=.345,y=h-r,n=k.low?16:32
   k.cut(e,ring(c,y,r,n),0,.075,{b:.005});k.cut(b,ring(c,y,r-.032,n),0,.082,{b:0});for(let i=0,m=k.low?0:14;i<m;i++){const a=-.45+(PI+.9)*i/(m-1),p=(q:number,o:number):P2=>[c+q*cos(a+o),y-.10+q*sin(a+o)*.92];k.cut(e,[p(.09,-.06),p(.33,-.022),p(.33,.022),p(.09,.06)],0,.086,{b:0})}
-  k.box(e,c,y-r-.045,0,x1-x0+.06,.27,.09,{b:.005});k.in(0,0,0,()=>{const m=M('paint',0xffffff,{art:pic('line '+l.name) as Four,rough:.4,wear:.05});for(const s of [1,-1])k.in(c,y-r-.045,s*.0462,()=>k.face(m,0,0,0,.66,.165),{ry:s<0?PI:0,flip:turned(k)})})
+  k.box(e,c,y-r-.045,0,x1-x0+.06,.27,.09,{b:.005});k.in(0,0,0,()=>{const m=M('paint',0xffffff,{art:pic('line '+nameOf(l)) as Four,rough:.4,wear:.05});for(const s of [1,-1])k.in(c,y-r-.045,s*.0462,()=>k.face(m,0,0,0,.66,.165),{ry:s<0?PI:0,flip:turned(k)})})
   const t=y-r-.19;for(const x of [x0+.03,x1-.03])k.box(e,x,t/2+.03,0,.07,t-.02,.07,{b:.004});for(const [p,q] of [[[x0+.05,.12],[x1-.05,t-.02]],[[x1-.05,.12],[x0+.05,t-.02]]] as [P2,P2][])k.bar(e,[p,q],0,.055,.045);k.box(e,c,.12,0,x1-x0,.05,.05,{b:.003});k.box(e,c,t*.55,0,.05,t*.9,.04,{b:.003})
   feet(k,e,[x0+.03,x1-.03],.68,.09,.08);void seed
  },

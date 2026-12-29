@@ -26,11 +26,15 @@ export function rooms(k:Work,f:Face,u0:number,u1:number,v:number,h:number,o:numb
  for(let i=0;i<=n;i++)f.box(m,u0+i*d-mullion/2,u0+i*d+mullion/2,v,v+h,o-.02,o+.08,'ktb');for(const y of [v,v+h-.07])f.box(m,u0,u1,y,y+.07,o-.02,o+.08,'k')
 }
 // A round table with a white cloth, a folding chair, a parasol.
-export const table=(s:Stage,at:readonly At[],top=0xeceae2)=>stamp(s,'Tables',b=>{b.turn(paint('canvas',top),0,0,[[.60,.18],[.62,.72],[.62,.75],[0,.75]],s.low?8:14);b.turn(paint('steel',0x5a5f60),0,0,[[.26,0],[.26,.03],[.04,.05],[.04,.7]],s.low?6:10)},at,{cast:false})
-export const chair=(s:Stage,at:readonly At[],c=0xe9e8e2)=>stamp(s,'Chairs',b=>{const m=paint('fibre',c);b.slab(m,0,.45,0,.42,.04,.42,'');b.slab(m,0,.70,-.20,.42,.40,.03,'');for(const u of [-.18,.18])for(const o of [-.18,.18])b.slab(m,u,.22,o,.03,.45,.03,'tb')},at,{cast:false})
+// open: how much sky one sees where it stands. Under the roof of a stand a white cloth without it was the lightest thing in the ring.
+export const table=(s:Stage,at:readonly At[],top=0xeceae2,open?:(x:number,y:number,z:number)=>number)=>stamp(s,'Tables',b=>{b.turn(paint('canvas',top),0,0,[[.60,.18],[.62,.72],[.62,.75],[0,.75]],s.low?8:14);b.turn(paint('steel',0x5a5f60),0,0,[[.26,0],[.26,.03],[.04,.05],[.04,.7]],s.low?6:10)},at,{cast:false,open})
+export const chair=(s:Stage,at:readonly At[],c=0xe9e8e2,open?:(x:number,y:number,z:number)=>number)=>stamp(s,'Chairs',b=>{const m=paint('fibre',c);b.slab(m,0,.45,0,.42,.04,.42,'');b.slab(m,0,.70,-.20,.42,.40,.03,'');for(const u of [-.18,.18])for(const o of [-.18,.18])b.slab(m,u,.22,o,.03,.45,.03,'tb')},at,{cast:false,open})
 export const parasol=(s:Stage,at:readonly At[],r=1.35,n=8)=>stamp(s,'Parasols',b=>{const c=paint('canvas',0xffffff);b.pipe(paint('timber',0xcbb58a),[[0,0,0],[0,2.62,0]],.022,6);for(let i=0;i<n;i++){const a=i*2*PI/n,e=(i+1)*2*PI/n,p=(w:number,y:number,q=r):P3=>[q*sin(w),y,q*cos(w)];b.leaf(c,p(a,2.08),p(e,2.08),[0,2.6,0],[0,2.6,0]);b.leaf(c,p(a,1.94),p(e,1.94),p(e,2.08),p(a,2.08))}},at)
 // Letters in the seats: twelve rows of eight places, laid over a block of stand. u runs along it, v up, both from 0 to 1.
 const glyphs:Record<string,string>={
+ A:'00011000 00111100 00111100 01100110 01100110 01100110 11000011 11111111 11111111 11000011 11000011 11000011',
+ E:'11111111 11111111 11000000 11000000 11000000 11111100 11111100 11000000 11000000 11000000 11111111 11111111',
+ N:'11000011 11100011 11110011 11110011 11011011 11011011 11001111 11001111 11000111 11000111 11000011 11000011',
  R:'11111100 11111110 11000111 11000011 11000111 11111110 11111100 11011100 11001110 11000111 11000011 11000011',
  D:'11111100 11111110 11000111 11000011 11000011 11000011 11000011 11000011 11000011 11000111 11111110 11111100',
  S:'00111110 01111111 11100011 11100000 11110000 01111100 00111110 00001111 00000111 11000111 11111110 01111100'

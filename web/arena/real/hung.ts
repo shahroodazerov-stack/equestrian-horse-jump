@@ -5,12 +5,14 @@ import type {P3} from '../body'
 import {lot} from '../lived'
 import {P,type Work} from '../parts'
 import {paint} from '../surfaces'
-const {sin,cos,PI,round}=Math
+const {sin,cos,PI,round,atan2}=Math
 // The cloth of a nation, hung by its short side or by its long one. `top` is the middle of the upper edge,
 // `way` the direction from its left end to its right, `out` where it is blown to. False for a nation without art.
 export function nation(k:Work,team:string,top:P3,way:readonly [number,number],o:{w?:number,h?:number,upright?:boolean,wind?:number,pole?:boolean}={}){
  if(!drawn(team))return false
  const {b,print,low}=k,up=o.upright??true,w=o.w??(up?.95:1.8),h=o.h??(up?1.6:1.2),wind=o.wind??.07,[tx,tz]=way,n:readonly [number,number]=[-tz,tx],e=lot(top,3)*6
+ // Where the stage has cloth in the wind it is a piece of that, and moves.
+ if(up&&k.fly){k.fly({at:[top[0]+tx*w/2,top[1],top[2]+tz*w/2],w:h,h:w,team,dir:atan2(-tz,-tx),force:.3,hung:wind});if(o.pole!==false)b.pipe(P.zinc(),[[top[0]-tx*(w/2+.05),top[1],top[2]-tz*(w/2+.05)],[top[0]+tx*(w/2+.05),top[1],top[2]+tz*(w/2+.05)]],.016,4);return true}
  const f=print.face((up?'nation':'cloth')+team,up?60:120,up?120:80,c=>{if(up){c.translate(60,0);c.rotate(PI/2)}c.scale(up?2:2,up?1.5:2);flag(c,team)})
  const at=(x:number,v:number):P3=>{const g=wind*(v/h)*(sin(v*4.1+e)+.7*sin(x*3.3+e*1.7)),s=wind*.35*sin(v*2.6+e)*v/h;return [top[0]+tx*(x+s)+n[0]*g,top[1]-v,top[2]+tz*(x+s)+n[1]*g]},R=low?1:4
  for(let r=0;r<R;r++){const v0=h*r/R,v1=h*(r+1)/R,g=[f[0],f[1]+(f[3]-f[1])*(1-(r+1)/R),f[2],f[1]+(f[3]-f[1])*(1-r/R)];print.quad(at(-w/2,v1),at(w/2,v1),at(w/2,v0),at(-w/2,v0),g);print.quad(at(w/2,v1),at(-w/2,v1),at(-w/2,v0),at(w/2,v0),g)}
