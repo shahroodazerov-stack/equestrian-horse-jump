@@ -5,7 +5,7 @@
 import * as T from 'three'
 import {aloft} from './real/aloft'
 import type {Corner} from '../../content/small'
-import type {Plant} from '../groves'
+import type {Plant as Grown} from '../groves'
 import {hedgerow,type Hedge} from '../nature/hedge-face'
 import type {Body,P3} from './body'
 import {Face} from './joinery'
@@ -183,13 +183,17 @@ function ditch(k:Work,wet:ReturnType<typeof waters>,x:number,z:number,yaw:number
 const rows:readonly {line:readonly (readonly [number,number])[],h:number,side:1|-1,back:readonly [number,number],seed:number,young?:readonly number[]}[]=[
  {line:[[-42.4,-103],[-42.3,-95]],h:7.0,side:1,back:[1.1,0],seed:3},{line:[[-42.3,-75],[-42.2,-20],[-42.15,13.4],[-45.1,15.2],[-45.1,25.8],[-42.1,27.2],[-42.1,29.2]],h:7.3,side:1,back:[1.1,0],seed:5,young:[12,34]},{line:[[-42.1,34.6],[-42.2,97]],h:7.1,side:1,back:[1.1,0],seed:8,young:[21]},
  {line:[[111,-48],[110,58]],h:5.4,side:-1,back:[-1,0],seed:11},{line:[[52,60],[108,59]],h:4.9,side:1,back:[0,1],seed:12,young:[9]},{line:[[-40,146],[40,146]],h:5.6,side:1,back:[0,1],seed:13}]
+// The land lays every plant on the ground by itself; `up` is how far above that it stands, or below. No plant has a height of its own.
+type Plant=Omit<Grown,'y'>&{up?:number}
 function windbreak():Plant[]{
  const out:Plant[]=[]
  for(const q of rows){const L=q.line.slice(1).reduce((l,p,i)=>l+hypot(p[0]-q.line[i][0],p[1]-q.line[i][1]),0),far=q.seed>10,step=far?2.5:1.62,n=round(L/step)
   for(let i=0;i<=n;i++){const r=(j:number)=>lot([q.seed*31+i,j,3017]);let u=L*(i+.36*(r(1)-.5))/n,k=0;while(k<q.line.length-2&&u>hypot(q.line[k+1][0]-q.line[k][0],q.line[k+1][1]-q.line[k][1])){u-=hypot(q.line[k+1][0]-q.line[k][0],q.line[k+1][1]-q.line[k][1]);k++}
    const [a,b]=[q.line[k],q.line[k+1]],l=hypot(b[0]-a[0],b[1]-a[1]),t=max(0,min(1,u/l)),aside_=(i%2?.45:-.35)+.5*(r(2)-.5),h=q.h*(q.young?.includes(i)?.70:1)*(.93+.15*r(3)+.05*sin(i*.7+q.seed)),x=a[0]+(b[0]-a[0])*t+(b[1]-a[1])/l*aside_,z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/l*aside_
    // The lowest boughs lie on the grass, so the stem stands in the ground.
-   out.push({kind:'pine',name:'monterey1',x,y:-.12*h,z,w:h*(far?.76:.62)*(.94+.18*r(4)),h:h*1.12,yaw:r(5)*6.3,open:true,/* (76, 83, 42) with the sun on it in 0182, and black between the boughs; it was (37, 43, 21) */tint:1.55+1.05*r(6)**1.8,dye:r(7)<.20?[1.60,1.30,.76]:[1.16,1.09,.84]})}}
+   out.push({kind:'pine',name:'monterey1',x,up:-.12*h,z,w:h*(far?.76:.62)*(.94+.18*r(4)),h:h*1.12,yaw:r(5)*6.3,open:true,/* (76, 83, 42) with the sun on it in 0182, and black between the boughs; it was (37, 43, 21) */tint:1.55+1.05*r(6)**1.8,dye:r(7)<.20?[1.60,1.30,.76]:[1.16,1.09,.84]})
+   // The leaders the saw has not met for some winters stand out of it like the teeth of an old comb (0229, 0069).
+   if(!far&&r(41)<.62){const e=h*(1.13+.17*r(42)**1.5),d=(r(43)-.5)*1.5;out.push({kind:'pine',name:'monterey1',x:x+(b[0]-a[0])/l*d+.3,up:-.05*h,z:z+(b[1]-a[1])/l*d,w:e*(.19+.08*r(44)),h:e,yaw:6.3*r(46),open:true,tint:1.55+1.0*r(47),dye:[1.16,1.09,.84]})}}}
  return out
 }
 function hedges(s:Stage){
@@ -271,7 +275,7 @@ function* whole(asked:Stage){
 }
 // ---------------------------------------------------------------- what grows
 function growth():Plant[]{
- const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,30]),put=(kind:Plant['kind'],x:number,z:number,h:number,i:number,wide=.72,name?:string)=>out.push({kind,name,x,y:0,z,w:h*(wide+.10*(r(i,1)-.5)),h,yaw:r(i,2)*6.3,tint:.84+.24*r(i,3)})
+ const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,30]),put=(kind:Plant['kind'],x:number,z:number,h:number,i:number,wide=.72,name?:string)=>out.push({kind,name,x,z,w:h*(wide+.10*(r(i,1)-.5)),h,yaw:r(i,2)*6.3,tint:.84+.24*r(i,3)})
  // Two cypresses beside the tall palms, which fan-palm.ts makes.
  put('cypress',13.4,53.4,10.4,20,.36);put('cypress',15.4,55.4,8.6,21,.40)
  out.push(...windbreak())
@@ -282,7 +286,7 @@ function growth():Plant[]{
  // Under the pines behind the open stand nobody mows: lentisk, wild olive and young pines whose boughs still reach the ground. From the ring
  // it is one dark mass, and the high crowns only stand out of it.
  for(let i=0;i<46;i++){const u=r(i,30),x=52+46*u+3*r(i,31),z=-112+(44-14*u)*r(i,32)-(x<58?8:0),h=3.4+3.6*r(i,33);if(x<62&&z>-92||z>-72&&x<86)continue;put(i%3===1?'olive':'scrub',x,z,h,i+500,1.25,i%3===1?'olive0':i%2?'bush2':'bush0')}
- ;[[61,-93,10.4],[72,-88,11.6],[80,-80,10.2],[88,-92,12.4],[76,-101,11.2],[101,-86,11.8],[93,-74,9.6]].forEach(([x,z,h],i)=>out.push({kind:'pine',name:'grove'+(i*2)%3,x,y:-h*.26,z,w:h*1.26,h:h*1.16,yaw:r(i,34)*6.3,tint:.74+.22*r(i,35)}))
+ ;[[61,-93,10.4],[72,-88,11.6],[80,-80,10.2],[88,-92,12.4],[76,-101,11.2],[101,-86,11.8],[93,-74,9.6]].forEach(([x,z,h],i)=>out.push({kind:'pine',name:'grove'+(i*2)%3,x,up:-h*.26,z,w:h*1.26,h:h*1.16,yaw:r(i,34)*6.3,tint:.74+.22*r(i,35)}))
  // The land falls to the marsh of the Barbate and rises again behind it, with single pines and thickets of oak in the fields.
  for(let i=0;i<54;i++){const a=-1.25+2.5*r(i,44),d=215+240*r(i,45)**1.3;put(i%3?'olive':'pine',cos(a)*d,sin(a)*d,6.5+4.5*r(i,46),i+560,i%3?1.05:1.15,i%3?['oak2+','olive0','oak1+'][i%3]:'grove'+i%2)}
  // The woods of the estate behind the stables and beyond the other rings: pine over cork oak.
