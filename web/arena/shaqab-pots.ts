@@ -22,13 +22,13 @@ function fig(k:Craft,l:Leaves,x:number,y:number,z:number,h:number){const r=l.r,n
 export function low_(k:Craft,l:Leaves,x:number,z:number,s:number){fern(l,l.r,.24,.44*s,l.low?24:96,x,z,[.42,.55,.62],1.1)}
 const sets:Record<string,(k:Craft,l:Leaves,x:number,z:number,n:number,side:number)=>void>={
  // Three young date palms, the middle one taller, white flowers at the feet of all of them.
- dates(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.14+[0,.50,.30][i]+.08*r()),v=z+[.02,-.10,.52][i]+.08*(r()-.5),h=[.78,1.05,.62][i]*(.9+.2*r()),q=.34;crate(k,i%2?chalk:grey,u,v,q,.30,(r()-.5)*.5);palm({k,l,r},u,.29,v,h,.5,0,.05*(r()-.5));crown(l,u,.29+h,v,.60+.10*r(),l.low?9:17);white(l,u+.04,.31,v+.10,.92);if(!l.low)white(l,u-.10,.30,v-.06,.7)}},
+ dates(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.14+[0,.50,.30][i]+.08*r()),v=z+[.02,-.10,.52][i]+.08*(r()-.5),h=[1.02,1.42,.70][i]*(.9+.2*r()),q=.36;crate(k,i%2?chalk:grey,u,v,q,.30,(r()-.5)*.5);palm({k,l,r},u,.29,v,h,.5,0,.05*(r()-.5));crown(l,u,.29+h,v,.60+.10*r(),l.low?9:17);white(l,u+.04,.31,v+.10,.92);if(!l.low)white(l,u-.10,.30,v-.06,.7)}},
  // A palm without a stem in a box of clay.
  cycas(k,l,x,z,n,side){const r=l.r;for(let i=0;i<min(2,n);i++){const u=x+side*(.22+.62*i),v=z+.10*(i?-1:1);crate(k,terra,u,v,.42,.34,.2*(r()-.5));k.ball(M('bark',0x5d4a34,{size:.3}),u,.42,v,[.11,.13,.11],l.low?5:9);crown(l,u,.44,v,.86,l.low?10:22);if(n>1&&!i)white(l,u+side*.24,.30,v+.24,.8)}},
  // Bamboo that has been trimmed at shoulder height, ferns in white boxes before it.
  bamboo(k,l,x,z,n,side){const r=l.r,u=x+side*.30;bowl(k,terra,u,z-.10,.24,.42);canes({k,l,r},1.45+.2*r(),.46,l.low?5:14,[u,.38,z-.10],.46);for(let i=1;i<n;i++){const a=u+side*(i*.46-.2),v=z+.30;crate(k,chalk,a,v,.36,.24,.3*(r()-.5));low_(k,l,a,v,.95);if(i>1)white(l,a+.16,.26,v+.10,.8)}},
  // A tall fiddle leaf in a box of rust red, white flowers under it.
- figs(k,l,x,z,n,side){const r=l.r;for(let i=0;i<min(2,n);i++){const u=x+side*(.20+.50*i),v=z-.06+.22*i;crate(k,i?chalk:rust,u,v,.40,.34,.25*(r()-.5));fig(k,l,u,.33,v,i?.86:1.34+.2*r());white(l,u+.08,.36,v+.10,.86);if(!l.low)white(l,u-.12,.35,v+.02,.74)}},
+ figs(k,l,x,z,n,side){const r=l.r;for(let i=0;i<min(2,n);i++){const u=x+side*(.20+.50*i),v=z-.06+.22*i;crate(k,i?chalk:rust,u,v,.40,.34,.25*(r()-.5));fig(k,l,u,.33,v,i?.98:1.56+.24*r());white(l,u+.08,.36,v+.10,.86);if(!l.low)white(l,u-.12,.35,v+.02,.74)}},
  // Ferns and white hydrangeas in long white boxes on a mat of grass.
  ferns(k,l,x,z,n,side){const r=l.r;for(let i=0;i<n;i++){const u=x+side*(.20+.44*i),v=z+[.10,-.06,.18][i];crate(k,chalk,u,v,.38,.22,.2*(r()-.5));i===1||n===1?low_(k,l,u,v,1.15):(white(l,u-.07,.24,v,1.05),white(l,u+.13,.23,v+.08,.9))}},
  // A bowl of dark stone with a round bush in it.
@@ -38,5 +38,7 @@ const planted:Partial<Record<string,readonly (keyof typeof sets)[]>>={navy:['dat
 // Which wings reach how far out from the poles, so that the pots stand clear of them.
 const reach:Partial<Record<string,number>>={navy:1.02,tall:.98,bridge:1.12,wheels:1.48,petals:1.22,screen:.96,ogee:1.18,orange:.80,star:1.02,neck:.88,sickle:.98,doors:1.36,dhow:1.44,tower:.84,carved:1.08,riders:1.06,horses:1.14}
 export function pots(k:Craft,l:Leaves,x:number,z:number,n:number,side:number,seed:number,form?:string){
- const list=(form&&planted[form])||(['dates','figs','ferns','bush','cycas','bamboo'] as const);sets[list[seed%list.length]](k,l,x+(form?side*((reach[form]??1.22)-1.22):0),z,n,side)
+ const list=(form&&planted[form])||(['dates','figs','ferns','bush','cycas','bamboo'] as const);const own=list[seed%list.length],at=x+(form?side*((reach[form]??1.22)-1.22):0);sets[own](k,l,at,z,n,side)
+ // 0588: at every second fence a taller one behind, that had been in the hall of the stables the day before.
+ if(form&&n>1&&!k.low&&seed%3!==1)sets[(['figs','dates','bamboo'] as const).filter(q=>q!==own)[seed%2]](k,l,at+side*1.02,z-.42,1,side)
 }

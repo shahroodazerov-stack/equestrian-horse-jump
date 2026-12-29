@@ -164,13 +164,14 @@ export function gearBeds(sc:T.Object3D,c:Course,set:Gear,low:boolean){
  const lot=ringLot(sc),own=drawn[c.circuit?.site??0];if(!lot||!set.beds)return
  const plan=planOf(c),k=new Craft(low,41,low?.5:.75),l=new Leaves(low,43)
  // Things by themselves come first, for they need the most room; one that has none here steps aside a little or stays away.
+ const held=[...own?.taken?.(c)??[]]
  for(const [what,x,z] of set.stand??[]){
-  const R=own?.room[what]??1;let at:[number,number]|undefined;for(let i=0;i<40&&!at;i++){const a=i*2.39996,q=.55*Math.sqrt(i),X=x+q*cos(a),Z=z+q*sin(a);if(plan.free({x:X,z:Z,r:R,h:1.2})>=0)at=[X,Z]}
-  if(at){const p=new Craft(low,x*3+z,low?.5:.75),q=new Leaves(low,z+7);own?.set[what]?.(p,q,c.circuit?.site??0,low);const m=new T.Matrix4().makeRotationY(Math.atan2(-at[0],-at[1]-6)).setPosition(at[0],0,at[1]);k.take(p,m);l.take(q,m)}
+  const R=own?.room[what]??1;let at:[number,number]|undefined;for(let i=0,m=own?.roam?(own.roam/.55)**2:40;i<m&&!at;i++){const a=i*2.39996,q=.55*Math.sqrt(i),X=x+q*cos(a),Z=z+q*sin(a);if(plan.free({x:X,z:Z,r:R,h:1.2})>=0&&held.every(d=>Math.hypot(d.x-X,d.z-Z)>d.r+R))at=[X,Z]}
+  if(at){held.push({x:at[0],z:at[1],r:R,h:1.2});const p=new Craft(low,x*3+z,low?.5:.75),q=new Leaves(low,z+7);own?.set[what]?.(p,q,c.circuit?.site??0,low);const m=new T.Matrix4().makeRotationY(Math.atan2(-at[0],-at[1]-6)).setPosition(at[0],0,at[1]);k.take(p,m);l.take(q,m)}
  }
  // Pots may stand close against the boards, where nothing else would have room, as long as no horse comes by.
  const way=[...c.route,...wayIn(c)],close=(x:number,z:number)=>!!own?.foot&&plan.free({x,z,r:-.45,h:.5})>=0&&!way.some(p=>Math.hypot(p[0]-x,-p[1]-z)<2.9)
- for(const [i,[x,z,n]] of set.beds.entries()){if(plan.free({x,z,r:.8,h:1})<0&&!close(x,z))continue;if(own?.foot){own.foot(k,l,x,z,n,x>0?1:-1,i*5+3);continue}for(let i=0;i<n;i++){const a=i*2.3+x,q=i?.34+.13*Math.floor(i/3):0;clump(k,l,x+q*cos(a),z+q*sin(a),.9+.2*l.r(),i%3===0?5:0)}}
+ for(const [i,[x,z,n]] of set.beds.entries()){if(held.some(d=>Math.hypot(d.x-x,d.z-z)<d.r+.8)||plan.free({x,z,r:.8,h:1})<0&&!close(x,z))continue;if(own?.foot){own.foot(k,l,x,z,n,x>0?1:-1,i*5+3);continue}for(let i=0;i<n;i++){const a=i*2.3+x,q=i?.34+.13*Math.floor(i/3):0;clump(k,l,x+q*cos(a),z+q*sin(a),.9+.2*l.r(),i%3===0?5:0)}}
  for(const [n,x,z,ry] of set.aside??[]){
   const p=set.pieces[n],w=1.5,at=waits(c,x,z,ry,w);if(!p||!at)continue
   k.in(at[0],0,at[1],()=>{for(const s of [-1,1])wing(k,(c.circuit?.site??0),p,s,w,0,1.76,low);filling(k,(c.circuit?.site??0),p,w,p.high??1)
