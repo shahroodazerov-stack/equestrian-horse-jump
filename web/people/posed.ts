@@ -75,7 +75,7 @@ export function castPosed(c:Course|undefined,list:Guest[],jobs:Guest[],lens:read
   let best:One|undefined,far=-1e9;for(const [i,o] of book.people.entries()){
    const k=wearing(o)*(work?handy.has(idOf(o))?1:0:often[o.does]);if(!k||o.who===beside)continue
    let him=60,stance=90;for(const g of given){const d=hypot(g.x-x,g.z-z);if(g.o.who===o.who)him=min(him,d);if(g.o===o)stance=min(stance,d)}
-   const v=work&&him<9?-99:1.3*him+.45*stance+(him<(asWorn.has(idOf(o))?9:5.2)?-75:0)+(stance<26?-30:0)+13*k*part(own*7.31+i*.618);if(v>far){far=v;best=o}}
+   const v=work&&him<45?-99:1.3*him+.45*stance+(him<(asWorn.has(idOf(o))?9:5.2)?-75:0)+(stance<26?-30:0)+13*k*part(own*7.31+i*.618);if(v>far){far=v;best=o}}
   return far>(work?-1:-12)?best:undefined
  }
  const stand=(g:Guest,x:number,z:number,yaw:number,own:number,work:boolean,beside?:string)=>{
@@ -108,7 +108,7 @@ export function castPosed(c:Course|undefined,list:Guest[],jobs:Guest[],lens:read
 const body=`
  uniform highp sampler2D posts;uniform vec4 ride;
  #define POST(i) texelFetch(posts,ivec2(i,post_),0)
- varying vec3 slope_;varying vec2 on_;varying vec4 around;varying float front_;flat varying vec4 dye_;flat varying vec2 is_;flat varying vec3 brim_;
+ varying vec3 slope_;varying vec2 on_;varying vec4 around;varying float front_;flat varying vec4 dye_;flat varying vec3 is_;flat varying vec3 brim_;
  varying vec3 hat_;flat varying vec4 facing_;
  // The head goes after the horse, as far as a neck does that without the shoulders, a little late and each in his own measure.
  float turnOf(vec4 place,vec4 how,vec4 neck,vec4 more){
@@ -117,7 +117,7 @@ const body=`
  }
  vec2 swayOf(float ph,float t){return vec2(.013*sin(t*.31+ph)+.006*sin(t*.71+ph*3.),.008*sin(t*.43+ph*2.));}
  vec3 posed(){
-  int post_=int(getIndirectIndex(gl_DrawID));vec4 place=POST(0),how=POST(1),neck=POST(3),more=POST(4),head=POST(5),wears=POST(6);on_=uv;dye_=POST(2);is_=how.yw;brim_=wears.xyz;
+  int post_=int(getIndirectIndex(gl_DrawID));vec4 place=POST(0),how=POST(1),neck=POST(3),more=POST(4),head=POST(5),wears=POST(6);on_=uv;dye_=POST(2);is_=vec3(how.yw,more.y);brim_=wears.xyz;
   vec3 p=position*UNIT,n=normal;float t=ride.y,ph=how.z*6.2832;
   // Under a hat the hair lies flat.
   hat_=vec3(9.);if(wears.x>0.){vec2 f_=vec2(sin(neck.w),cos(neck.w));vec3 q=p-head.xyz;q=vec3(dot(q.xz,f_),q.y,dot(q.xz,vec2(f_.y,-f_.x)));
@@ -155,22 +155,23 @@ export function posedPeople(c:Course,standing:Standing[],live:Record<string,{val
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.85,side:T.DoubleSide})
  m.onBeforeCompile=s=>{
   vertex(s);Object.assign(s.uniforms,live,{tiles:{value:book.tiles}})
-  s.fragmentShader=`uniform mediump sampler2DArray tiles;varying vec3 slope_;varying vec2 on_;varying float front_;flat varying vec4 dye_;flat varying vec2 is_;varying vec3 hat_;flat varying vec4 facing_;flat varying vec3 brim_;float skin_;
+  s.fragmentShader=`uniform mediump sampler2DArray tiles;varying vec3 slope_;varying vec2 on_;varying float front_;flat varying vec4 dye_;flat varying vec3 is_;varying vec3 hat_;flat varying vec4 facing_;flat varying vec3 brim_;float skin_;
 ${crowdLight}
 `+s.fragmentShader.replace('#include <map_fragment>',`
   vec4 seen_=texture(tiles,vec3(on_,is_.x));vec3 c_=seen_.rgb;float cloth_=clamp((1.-seen_.a)*1.244,0.,1.),l_=dot(c_,vec3(.2126,.7152,.0722));
   // Another colour of the same cloth. The folds and the pattern of the picture stay in it.
   // The deepest folds were too dark to be told from hair when the mask was made. A dark cloth that becomes a light one must not become a loud pattern.
-  if(dye_.w>0.){float of_=mod(dye_.w,2.),mean_=pow(of_,2.2),up_=around.z/around.y;if(dye_.w>1.99)cloth_=max(cloth_,step(.55,up_)*step(up_,.84)*smoothstep(.030,.012,l_));c_=mix(c_,dye_.rgb*clamp(pow(max(.03,l_/mean_),mix(.42,.85,smoothstep(.16,.5,of_))),.18,2.1),cloth_);}
+  if(dye_.w>0.){float of_=mod(dye_.w,2.),mean_=pow(of_,2.2),up_=around.z/is_.z;if(dye_.w>1.99)cloth_=max(cloth_,step(.55,up_)*step(up_,.84)*smoothstep(.030,.012,l_));c_=mix(c_,dye_.rgb*clamp(pow(max(.03,l_/mean_),mix(.42,.85,smoothstep(.16,.5,of_))),.18,2.1),cloth_);}
   skin_=(1.-cloth_)*smoothstep(1.35,1.9,c_.r/max(c_.b,.01))*smoothstep(.02,.06,l_);
   // The same measure of cheeks as with the scanned (crowd-scans.ts).
   if(skin_>0.){vec3 k_=max(c_,vec3(1e-3)),q_=k_;float gb_=k_.g/k_.b,rg_=k_.r/k_.g;q_.r=k_.g*mix(rg_,1.60+.55*(rg_-1.60),step(1.60,rg_));q_.b=k_.g/mix(gb_,1.24+mix(.6,.30,smoothstep(.03,.18,l_))*(gb_-1.24),step(1.24,gb_));c_=mix(c_,q_*l_/max(dot(q_,vec3(.2126,.7152,.0722)),1e-3),skin_);}
+  // is_.z is how tall he is. Up to now the height was divided by how close the others stand, so whoever stood alone kept the pale denim.
   // Whoever was scanned in jeans wore one pair on every photograph, and under lamps their pale blue turned to turquoise. Jeans are dark indigo,
   // stone washed, black or grey, by the one who has them on. The seams and the worn knees stay.
-  {float up_=around.z/around.y,jean_=(1.-cloth_)*(1.-skin_)*smoothstep(1.35,1.9,c_.b/max(c_.r,.004))*smoothstep(.60,.55,up_)*step(.045,up_),o_=brim_.z;
+  {float up_=around.z/is_.z,jean_=(1.-cloth_)*(1.-skin_)*smoothstep(1.35,1.9,c_.b/max(c_.r,.004))*smoothstep(.60,.55,up_)*step(.045,up_),o_=brim_.z;
    vec3 t_=o_<.34?vec3(.034,.047,.088):o_<.60?vec3(.078,.112,.190):o_<.78?vec3(.030,.031,.036):o_<.90?vec3(.150,.195,.270):vec3(.120,.116,.106);c_=mix(c_,t_*clamp(pow(max(l_,.01)/.13,.80),.25,1.9),jean_);}
   // What is left of a washed blue gets the blue of jeans at the same lightness, or shorts of old denim are turquoise in a warm sun.
-  {float up_=around.z/around.y,w_=(dye_.w>0.?1.-cloth_:1.)*(1.-skin_)*step(up_,.60)*step(.045,up_)*smoothstep(1.04,1.18,max(c_.g,c_.b)/max(c_.r,.004))*smoothstep(1.30,1.12,c_.g/max(c_.b,.004));c_=mix(c_,dot(c_,vec3(.2126,.7152,.0722))*vec3(.79,1.0,1.55),.85*w_);}
+  {float up_=around.z/is_.z,w_=(dye_.w>0.?1.-cloth_:1.)*(1.-skin_)*step(up_,.60)*step(.045,up_)*smoothstep(1.04,1.18,max(c_.g,c_.b)/max(c_.r,.004))*smoothstep(1.30,1.12,c_.g/max(c_.b,.004));c_=mix(c_,dot(c_,vec3(.2126,.7152,.0722))*vec3(.79,1.0,1.55),.85*w_);}
   c_*=mix(.80,.92,skin_);
   // The studio lit them from everywhere. What lay in the shade there is a little deeper, and nobody's shoes are clean who stands on sand.
   c_*=mix(vec3(1.),vec3(.74,.68,.60),1.-smoothstep(.015,.10,around.z));
