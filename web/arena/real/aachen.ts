@@ -233,8 +233,8 @@ function ground(s:Stage,line:Line){
   for(let i=0;i<(low?14:44);i++){const row=i%3,u=.25+(q.length-.5)*((i*.618+.13*row)%1),p=q.at(u,.55+row*.62+.16*sin(i*7.1));if(row===2&&i%4===1)continue;k.person(p[0],0,p[2],false,PI+atan2(p[0],p[2]-10)+.35*sin(i*3.7))}}
  // Between the fence and the main stand everybody stops who is on the way somewhere: in the evening of the big class they stand along the grey oak
  // up to four deep, thick before the triple and by the way in, with holes where the crew goes through. Behind them others walk past.
- {const r=k.r;for(let row=0;row<4;row++)for(let x=-55.5;x<44;x+=(low?1.5:.53)+.22*r()){
-   const full=.64+.24*sin(x*.31+.8)+.22*sin(x*.117+2.1)+.10*sin(x*.93);if(x>-30.4&&x<-24.8||r()>[1.25,1.0,.74,.42][row]*full)continue
+ {const r=k.r;for(let row=0;row<4;row++)for(let x=-55.5;x<44;x+=(low?1.5:.46)+.18*r()){
+   const full=.64+.24*sin(x*.31+.8)+.22*sin(x*.117+2.1)+.10*sin(x*.93);if(x>-30.4&&x<-24.8||r()>[1.4,1.2,.95,.6][row]*full)continue
    k.person(x+.1*r(),0,60.86+row*.58+.20*r(),false,PI+.30*sin(x*.23+1)+(row>1&&r()<.22?(r()-.5)*4:(r()-.5)*.5))}
   for(let i=0;i<(low?9:34);i++){const x=-54+97*((i*.618+.11*r())%1);k.person(x,0,64.2+2.6*r(),false,(i%2?1:-1)*PI/2+.5*(r()-.5));if(i%3===0)k.person(x+.2,0,64.75+2.1*r(),false,(i%2?1:-1)*PI/2+.4*(r()-.5))}}
  void bend;void line;end()
