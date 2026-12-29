@@ -19,6 +19,7 @@ import {readFolds,sleeves,type Folds} from './costume/sleeve'
 import {around,stopwatch} from './costume/watch'
 import {dyed} from './costume/dye'
 import {ramp} from './grip'
+import {soonShown} from './view/ahead'
 import {skinMaterial,type SkinMaps} from './people/skin-shader'
 import {eyeMaterial,eyeState,irises,type Lids} from './people/eye-shader'
 import {keptOn} from './engine/kept'
@@ -183,6 +184,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  // Nobody waits in the ring for a rival who is still on the way: until then somebody else rides in his clothes.
  const own_=kitOf(asked),show=own_?{...given,...own_}:{...given,...lent.get(asked)},which=[asked,standIn(asked),0,1,2].find(i=>assets[i])!;if(which!==asked)loadRider(asked).catch(()=>{waiting[asked]=undefined})
  const {fit,bones:own,parts,room,skin,suit,moves,hands,sheet,folds,groom,cut:tailed}=assets[which]!,names=own,root=new T.Group();root.name='Rider'
+ for(const t of Object.values(skin))if(t instanceof T.Texture)soonShown(t)
  const bones=names.map(n=>{const b=new T.Bone();b.name=n;b.matrixAutoUpdate=false;root.add(b);return b})
  const at=Object.fromEntries(names.map((n,i)=>[n,bones[i]])) as Record<string,T.Bone>
  const skeleton=new T.Skeleton(bones,names.map(()=>new T.Matrix4()))
