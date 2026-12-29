@@ -112,8 +112,8 @@ export function crewCorner(k:Work,G:Put[],x:number,z:number,yaw:number,seed=1,o:
  put(G,'broom',at(e*1.9,-1.45),yaw+1.2,{y,lean:[-.20,0]});put(G,'cooler',at(-e*1.75,-.75),yaw+.4*(r(16)-.5),{y,...icy(r(20))});put(G,'bag',at(-e*2.35,-1.2),r(17)*6,{y});if(o.barrow??r(18)<.7)put(G,'barrow',at(e*3.6,-.6),yaw+2.2+r(19),{y})
 }
 // Photographers: one kneels where the next stands, each with a case or a crate within reach.
-export function press(k:Work,G:Put[],x:number,z:number,yaw:number,n:number,seed=1,o:{y?:number}={}){
- const at=spot(x,z,yaw),y=o.y??0;for(let i=0;i<n;i++){const r=(j:number)=>lot([seed,i,j]),u=(i-(n-1)/2)*(.85+.25*r(1)),d=-.25*r(2),sit=r(3)<.55,p=at(u,d);k.person(p[0],y,p[1],sit,yaw+.5*(r(6)-.5),'lens');if(r(7)<.75)put(G,r(8)<.5?'crate':'toolbox',at(u+.42,d-.55),r(9)*6,{y,tint:0x55585c})}
+export function press(k:Work,G:Put[],x:number,z:number,yaw:number,n:number,seed=1,o:{y?:number,back?:number}={}){
+ const at=spot(x,z,yaw),y=o.y??0;for(let i=0;i<n;i++){const r=(j:number)=>lot([seed,i,j]),u=(i-(n-1)/2)*(.85+.25*r(1)),d=-.25*r(2),sit=r(3)<.55,p=at(u,d);k.person(p[0],y,p[1],sit,yaw+.5*(r(6)-.5),'lens');if(r(7)<.75)put(G,r(8)<.5?'crate':'toolbox',at(u+.42,d-.55),r(9)*6,{y:y+(o.back??0),tint:0x55585c})}
 }
 // The steward who counts them in: a white chair, a bottle within reach, a small shade.
 export function steward(k:Work,G:Put[],x:number,z:number,yaw:number,seed=1,o:{shade?:number,y?:number}={}){
