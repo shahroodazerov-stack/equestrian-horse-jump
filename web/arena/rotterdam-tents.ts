@@ -31,6 +31,16 @@ function barrier(f:Face,u0:number,u1:number,v:number,o:number,r:()=>number,low:b
  const {b}=f,m=paint('steel',0xdfe2e2),n=max(1,round((u1-u0)/2.45));for(let i=0;i<n;i++){const a=u0+(u1-u0)*i/n+.03,c=u0+(u1-u0)*(i+1)/n-.03,q=o+.03*(r()-.5);for(const y of [.10,h])b.bar(m,f.at(a,v+y,q),f.at(c,v+y,q),.042,.036);for(const u of [a,c])b.bar(m,f.at(u,v,q),f.at(u,v+h,q),.042,.042,false)
   const k=low?5:19;for(let j=1;j<k;j++){const u=a+(c-a)*j/k,w=low?.034:.011;b.leaf(m,f.at(u-w,v+.10,q),f.at(u+w,v+.10,q),f.at(u+w,v+h,q),f.at(u-w,v+h,q))}}
 }
+// Hard walls between the posts: white sheets pressed in fields, a lane a good metre wide between two ribs of aluminium. No two of them are
+// quite as clean, and the light catches the upper edge of every field.
+function pressed(f:Face,u0:number,u1:number,v0:number,v1:number,o:number,r:()=>number,low:boolean){
+ const {b}=f,m=cloth_(),t=alloy(),n=max(1,round((u1-u0)/1.16)),w=(u1-u0)/n,h=v1-v0,D=.055,rows=h>2.2?[[.035,.17],[.205,.56],[.595,.70],[.735,.965]]:[[.05,.46],[.54,.95]]
+ for(let i=0;i<n;i++){const a=u0+w*i,c=a+w,q=.90+.10*r(),z=o+.012*(r()-.5);b.hue=[q*.93,q*.95,q*.99];f.sheet(m,a,v0,c,v1,z)
+  if(!low)for(const [p,e] of rows){const A=a+.10,C=c-.10,P=v0+h*p,E=v0+h*e,k=.05,y=z+D;b.hue=[q*.98,q,q*1.04];b.quad(m,f.at(A+k,P+k,y),f.at(C-k,P+k,y),f.at(C-k,E-k,y),f.at(A+k,E-k,y),f.way(1,0))
+   b.hue=[q*1.32,q*1.33,q*1.36];b.quad(m,f.at(A+k,E-k,y),f.at(C-k,E-k,y),f.at(C,E,z),f.at(A,E,z),f.way(1,0));b.hue=[q*.56,q*.58,q*.61];b.quad(m,f.at(A,P,z),f.at(C,P,z),f.at(C-k,P+k,y),f.at(A+k,P+k,y),f.way(1,0));b.hue=[q*.78,q*.80,q*.83];b.quad(m,f.at(A,P,z),f.at(A+k,P+k,y),f.at(A+k,E-k,y),f.at(A,E,z),f.way(0,1));b.quad(m,f.at(C-k,P+k,y),f.at(C,P,z),f.at(C,E,z),f.at(C-k,E-k,y),f.way(0,1))}
+  b.hue=[.55,.56,.58];f.box(t,a-.026,a+.026,v0,v1,o-.01,o+.05,'kb');b.hue=undefined}
+ f.box(t,u1-.028,u1+.028,v0,v1,o-.01,o+.05,'kb');for(const v of [v0,v1-.06])f.box(t,u0,u1,v,v+.06,o-.01,o+.045,'k')
+}
 // The tent on two floors. f looks at the ring, its front is o = 0; `n` bays of `bay` metres from u0 on.
 function*lodge(k:Kit,cloth:Cloths,room:Room,f:Face,u0:number,n:number,bay:number,deep:number,o:{upper:number,eave:number,rise:number,ink:string,shift:number,full:number,blank?:readonly number[]}){
  const {b,r,low}=k,L=n*bay,u1=u0+L,{upper:U,eave:E}=o,m=cloth_(),t=alloy(),person=(u:number,v:number,q:number,sit:boolean,turn=0)=>{const p=f.at(u,v,q);k.person(p[0],p[1],p[2],sit,f.yaw+turn+(r()-.5)*.8)}
@@ -44,16 +54,24 @@ function*lodge(k:Kit,cloth:Cloths,room:Room,f:Face,u0:number,n:number,bay:number
  for(let i=0;i<n;i++){const a=u0+bay*i,q=.93+.08*r();b.hue=[q,q,q];b.quad(m,f.at(a+.02,U-1.02,.05),f.at(a+bay-.02,U-1.02,.05),f.at(a+bay-.02,U+.06,.05),f.at(a+.02,U+.06,.05),f.way(1,0));b.hue=undefined;const s=.02*(r()-.5),h=1.02;cloth.quad(f.at(a+.09,U-.92+s,.085),f.at(a+bay-.09,U-.92-s,.085),f.at(a+bay-.09,U-.92+h-s,.085),f.at(a+.09,U-.92+h+s,.085),o.ink,o.shift+i*bay)}
  yield
  // Posts in front take the weight of the upper floor, with a foot of steel. Curtains on both sides of every one of them, on both floors.
- for(let i=0;i<=n;i++){const u=i===0?u0+.09:i===n?u1-.09:u0+bay*i;f.box(t,u-.11,u+.11,0,E,-.02,.12,'b');f.box(galv(),u-.24,u+.24,0,.03,-.2,.34,'b');for(const s of [-1,1])if(i+(s-1)/2>=0&&i+(s-1)/2<n&&!o.blank?.includes(i+(s-1)/2)){drape(f,u+s*.10,s,U+.04,E-.08,-.06,.78+.2*r(),r,low);if(!low||i%2)drape(f,u+s*.10,s,.14,U-.98,-.06,.66+.2*r(),r,low)}}
- for(let i=0;i<n;i++)if(!o.blank?.includes(i))barrier(f,u0+bay*i+.13,u0+bay*(i+1)-.13,U,-.10,r,low);else{const a=u0+bay*i+.1;for(let j=0;j<4;j++){const q=.93+.09*r();b.hue=[q,q,q];f.sheet(m,a+(bay-.2)*j/4,.1,a+(bay-.2)*(j+1)/4-.02,E,-.02)}b.hue=undefined}
+ for(let i=0;i<=n;i++){const u=i===0?u0+.09:i===n?u1-.09:u0+bay*i;f.box(t,u-.11,u+.11,0,E,-.02,.12,'b');f.box(galv(),u-.24,u+.24,0,.03,-.2,.34,'b');for(const s of [-1,1])if(i+(s-1)/2>=0&&i+(s-1)/2<n&&!o.blank?.includes(i+(s-1)/2)){drape(f,u+s*.10,s,U+.04,E-.08,-.06,.50+.16*r(),r,low);if(!low||i%2)drape(f,u+s*.10,s,.14,U-.98,-.06,.46+.16*r(),r,low)}}
+ for(let i=0;i<n;i++)if(!o.blank?.includes(i))barrier(f,u0+bay*i+.13,u0+bay*(i+1)-.13,U,-.10,r,low);else{const a=u0+bay*i+.12;pressed(f,a,a+bay-.24,.1,U-1.04,-.02,r,low);pressed(f,a,a+bay-.24,U+.08,E-.1,-.02,r,low)}
  // Rooms: a wall of cloth nine metres in, dim above and dark below, with a bar and lamps before it.
- {const q=-min(deep-.5,9.2);b.quad(paint('render',0x8d8c88),f.at(u0,U,q),f.at(u1,U,q),f.at(u1,E+.4,q),f.at(u0,E+.4,q),f.way(1,0));b.quad(paint('render',0x3f3d3c),f.at(u0,0,q),f.at(u1,0,q),f.at(u1,U-.4,q),f.at(u0,U-.4,q),f.way(1,0))
+ {const q=-min(deep-.5,9.2);b.quad(paint('render',0x62635f),f.at(u0,U,q),f.at(u1,U,q),f.at(u1,E+.4,q),f.at(u0,E+.4,q),f.way(1,0));b.quad(paint('render',0x3f3d3c),f.at(u0,0,q),f.at(u1,0,q),f.at(u1,U-.4,q),f.at(u0,U-.4,q),f.way(1,0))
   for(let i=0;i<n;i++){const u=u0+bay*(i+.5);if(r()<.5)f.box(paint('fibre',[0x2d2b45,0xd9d2c4,0x23282c][floor(3*r())]),u-1.4*r()-.5,u+1.2,U+1.0,U+2.4,q+.02,q+.08,'k');if(r()<.45)f.box(paint('timber',0x6b5a48),u-1.9,u+1.9,.12,1.24,q+1.3,q+1.9,'b')}
   // The back towards the wood is closed.
   for(let i=0;i<n;i++){const a=u0+bay*i,w=.88+.1*r();b.hue=[w,w,w];b.quad(m,f.at(a+bay,0,-deep-.02),f.at(a,0,-deep-.02),f.at(a,E,-deep-.02),f.at(a+bay,E,-deep-.02),f.way(1,0))}b.hue=undefined}
- // Both ends: cloth in lanes of two metres and a half, windows drawn on it, and the gable.
- for(const s of [-1,1]){const g=f.turned(s<0?u0:u1,0,-deep/2,s*PI/2),w=deep/2,N=round(deep/2.5);for(let j=0;j<N;j++){const a=-w+deep*j/N,q=.92+.09*r();b.hue=[q,q,q];g.sheet(m,a+.01,0,a+deep/N-.01,E,.03);if(!low)g.box(t,a-.04,a+.04,0,E,.0,.06,'kb')}b.hue=undefined;b.leaf(t,g.at(-w-.3,E,.05),g.at(w+.3,E,.05),g.at(w+.3,E+.12,.05),g.at(-w-.3,E+.12,.05));b.tri(m,g.at(-w-.3,E+.02,.05),g.at(w+.3,E+.02,.05),g.at(0,E+o.rise,.05));b.tri(m,g.at(w+.3,E+.02,.04),g.at(-w-.3,E+.02,.04),g.at(0,E+o.rise,.04))
-  for(const v of low?[]:[1.0,U+.9])for(let j=0;j<N;j+=2){const a=-w+deep*(j+.5)/N;g.box(paint('glass',0x59666c),a-.8,a+.8,v,v+1.3,.03,.045,'k')}}
+ // Both ends: pressed walls on both floors, a band of cloth before the edge of the floor between them, a door below, and the gable of slack cloth over it.
+ for(const s of [-1,1]){const g=f.turned(s<0?u0:u1,0,-deep/2,s*PI/2),w=deep/2,G=low?4:12,door=s*(-w+2.2)
+  pressed(g,-w+.12,door-.62,.05,U-.95,.03,r,low);pressed(g,door+.62,w-.12,.05,U-.95,.03,r,low);pressed(g,-w+.12,w-.12,U+.14,E-.02,.03,r,low)
+  g.box(t,door-.62,door-.52,.05,U-.95,0,.09,'kb');g.box(t,door+.52,door+.62,.05,U-.95,0,.09,'kb');g.box(t,door-.52,door+.52,2.28,2.38,0,.09,'k');b.quad(paint('glass',0x4a555b),g.at(door-.52,.05,.04),g.at(door+.52,.05,.04),g.at(door+.52,2.28,.04),g.at(door-.52,2.28,.04),g.way(0,1));g.sheet(m,door-.52,2.38,door+.52,U-.95,.03);if(!low){g.box(t,door-.025,door+.025,.05,2.28,.04,.07,'kb');g.box(black(),door+.08,door+.12,.95,1.25,.07,.10)}
+  // The band hangs in shallow folds from tie to tie.
+  for(let i=0;i<G*2;i++){const a=-w+deep*i/G/2,c=-w+deep*(i+1)/G/2,x=(k:number)=>.09+.03*Math.abs(sin(k*1.9+s)),q=.94+.06*r();b.hue=[q,q,q];b.quad(m,g.at(a,U-1.0-.02*abs(sin(a)),x(a)+.03),g.at(c,U-1.0-.02*abs(sin(c)),x(c)+.03),g.at(c,U+.16,x(c)-.02),g.at(a,U+.16,x(a)-.02),g.way(1,0))}
+  // The gable: cloth between two rafters, tied to a rail, with the creases it was folded in.
+  const top=(u:number)=>E+o.rise*(1-abs(u)/(w+.3)),W=w+.3;for(let i=0;i<G;i++){const a=-W+2*W*i/G,c=-W+2*W*(i+1)/G,z=(u:number)=>.05+.03*sin(u*2.3+s)+.02*sin(u*5.1),q=.93+.07*r();b.hue=[q,q,q*1.004];const P=[g.at(a,E+.04,z(a)),g.at(c,E+.04,z(c)),g.at(c,top(c),.05),g.at(a,top(a),.05)] as const;if(i===0)b.tri(m,P[0],P[1],P[2]);else if(i===G-1)b.tri(m,P[0],P[1],P[3]);else b.quad(m,P[0],P[1],P[2],P[3],g.way(1,0))}
+  b.hue=undefined;b.tri(m,g.at(W,E+.02,.02),g.at(-W,E+.02,.02),g.at(0,E+o.rise,.02));g.box(t,-W,W,E-.06,E+.06,.03,.10,'k');for(const e of [-1,1])b.bar(t,g.at(e*W,E+.03,.07),g.at(0,E+o.rise+.02,.07),.10,.14,false)
+  // Ratchets and loose ends of strap where the roof is pulled down on the corner posts.
+  if(!low)for(const e of [-1,1]){g.box(black(),e*(w-.02)-.09,e*(w-.02)+.09,E-.42,E-.16,.05,.17,'k');g.box(black(),e*(w-.02)-.03,e*(w-.02)+.03,E-.95-.2*r(),E-.42,.09,.11,'k');g.box(black(),e*(w-.02)-.09,e*(w-.02)+.09,U-.5,U-.24,.09,.2,'k')}}
  yield
  // Tables with white cloths upstairs in two rows, dark ones below, and whoever has been asked: they stand at the rail when somebody rides for the house.
  for(let i=0;i<n;i++){if(o.blank?.includes(i))continue;const a=u0+bay*i;for(const [v,rows] of [[U,[-2.0,-4.7]],[.12,[-1.7,-4.4]]] as const)for(const q of rows)for(const s of [.27,.73]){if(low&&q<-3)continue;const u=a+bay*s+.3*(r()-.5),w=q+.3*(r()-.5),p=f.at(u,v,w);room.tables.push([p[0],v,p[2],0,1]);for(let e=0;e<4;e++){const x=e*PI/2+.5+.5*r(),du=.86*sin(x),dq=.86*cos(x);if(!low||e%2)room.chairs.push([...f.at(u+du,v,w+dq),f.yaw+x+PI+.2*(r()-.5)]);if(r()<o.full*(q<-3?.26:.44))person(u+du,v,w+dq,true,x+PI)}}
@@ -86,7 +104,7 @@ export function*tents(k:Kit,cloth:Cloths,stage:Stage,low:boolean){
  yield
  // ---- the east side: the tent of the town's athletes stands back behind a hedge and a terrace of black boards
  {
-  const g=new Face(b,-60.5,0,49,PI/2);yield*lodge(k,cloth,room,g,0,8,5,15,{upper:3.7,eave:6.5,rise:2.35,ink:'band',shift:26,full:.74,blank:[0]})
+  const g=new Face(b,-60.5,0,49,PI/2);yield*lodge(k,cloth,room,g,0,8,5,15,{upper:3.7,eave:6.5,rise:2.35,ink:'band',shift:26,full:.74})
   g.box(slate(),.4,39.6,0,.10,.05,8.0,'b');for(let i=0;i<8;i++)for(const q of [2.6,5.9]){const u=5*(i+.5)+.6*(r()-.5),w=q+.5*(r()-.5),p=g.at(u,.10,w);if(r()<.82)parasol(b,p[0],.10,p[2],{...dark,size:1.9,h:2.7,shut:r()<.08});room.tables.push([p[0],.10,p[2]]);for(let e=0;e<4;e++){const a=e*PI/2+.8*r(),s=g.at(u+.88*sin(a),.10,w+.88*cos(a));room.chairs.push([...s,g.yaw+a+PI]);if(r()<.62)person(s[0],s[1],s[2],true,g.yaw+a+PI)}}
   for(let i=0;i<(low?10:44);i++){const p=g.at(1+38*r(),.10,7.0+.8*r());person(p[0],p[1],p[2],false,g.yaw+.6*(r()-.5))}
   // White cloth closes the gap to the stand, with the way of the waiters in it.
