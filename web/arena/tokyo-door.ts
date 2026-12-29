@@ -25,14 +25,14 @@ export function door({b,low,root}:Yard,l:number,r:number,wall:()=>ReturnType<typ
   if(!low)for(let z=-1.4;z>Z;z-=1.9)b.slab(paint('timber',0x755839),x+f*.115,.76,z,.03,1.46,.10,'b')}
  for(const [a,c] of [[P0,x0],[x1,P1]] as const)b.quad(plaster(),[c,0,-.29],[a,0,-.29],[a,5.1,-.29],[c,5.1,-.29])
  b.quad(plaster(),[x1,H,-.29],[x0,H,-.29],[x0,5.1,-.29],[x1,5.1,-.29]);b.quad(lid(),[P0,5.1,Z],[P1,5.1,Z],[P1,5.1,-.28],[P0,5.1,-.28],[1,0,0])
- b.quad(paint('concrete',0x827d74),[P0,.02,.3],[P1,.02,.3],[P1,.02,Z],[P0,.02,Z],[1,0,0]);for(let i=0;i<(low?1:7);i++){const n=low?1:7,a=.2+(Z-.2)*i/n,c=.2+(Z-.2)*(i+1)/n,k=.9+.25*hash(i,3);b.hue=[k,k,k];b.quad(mat,[X-1.9,.035,a],[X+1.9,.035,a],[X+1.9,.035,c+.02],[X-1.9,.035,c+.02],[1,0,0])}b.hue=undefined
+ b.quad(paint('concrete',0x827d74),[P0,.055,.3],[P1,.055,.3],[P1,.055,Z],[P0,.055,Z],[1,0,0]);for(let i=0;i<(low?1:7);i++){const n=low?1:7,a=.2+(Z-.2)*i/n,c=.2+(Z-.2)*(i+1)/n,k=.9+.25*hash(i,3);b.hue=[k,k,k];b.quad(mat,[X-1.9,.075,a],[X+1.9,.075,a],[X+1.9,.075,c+.02],[X-1.9,.075,c+.02],[1,0,0])}b.hue=undefined
  for(let i=0;i<3;i++){b.slab(steel(),X,4.98,-1.8-2.8*i,1.7,.09,.22,'');lamp(lights,X,4.92,-1.8-2.8*i,1.5,.03,.12)}
  b.pipe(galv(),[[P0+.3,4.8,-.4],[P0+.3,4.8,Z]],.06,low?4:7);b.pipe(paint('steel',0x9b3a30),[[P1-.35,4.72,-.4],[P1-.35,4.72,Z]],.045,low?4:7)
  // ---- the hall itself. Its roof comes down from thirteen metres to eight.
  const L=l+.35,R=r-.35,B=-68.5,top=(z:number)=>12.9+(z+9)*.094
- b.quad(sand,[L,.03,Z],[R,.03,Z],[R,.03,B],[L,.03,B],[1,0,0])
+ b.quad(sand,[L,.07,Z],[R,.07,Z],[R,.07,B],[L,.07,B],[1,0,0])
  // Where the horses go the sand is dark and damp, a wide oval and a line across.
- if(!low)for(let i=0;i<34;i++){const a=i/34*2*PI,c=(i+1)/34*2*PI,m=(L+R)/2,q=(B+Z)/2,P=(t:number,k:number):P3=>[m+(R-L-7)/2*k*cos(t),.045,q+(Z-B-7)/2*k*sin(t)];b.hue=[.80,.78,.76];b.quad(sand,P(a,1.06),P(c,1.06),P(c,.93),P(a,.93))}b.hue=undefined
+ if(!low)for(let i=0;i<34;i++){const a=i/34*2*PI,c=(i+1)/34*2*PI,m=(L+R)/2,q=(B+Z)/2,P=(t:number,k:number):P3=>[m+(R-L-7)/2*k*cos(t),.085,q+(Z-B-7)/2*k*sin(t)];b.hue=[.80,.78,.76];b.quad(sand,P(a,1.06),P(c,1.06),P(c,.93),P(a,.93))}b.hue=undefined
  const rim=(a:P3,c:P3,h=1.6)=>{const n=low?1:round(Math.hypot(c[0]-a[0],c[2]-a[2])/3);for(let i=0;i<n;i++){const u=(t:number,y:number):P3=>[a[0]+(c[0]-a[0])*t,y,a[2]+(c[2]-a[2])*t],k=.86+.26*hash(i,a[0]+c[2]);b.hue=[k,k,k];b.quad(board(),u(i/n,0),u((i+1)/n,0),u((i+1)/n,h),u(i/n,h))}b.hue=undefined;b.bar(paint('timber',0x6d5236),[a[0],h,a[2]],[c[0],h,c[2]],.16,.08)}
  // Back, left, right, and to both sides of the way in: what is seen of them faces the sand.
  rim([L,0,B+.25],[R,0,B+.25]);rim([L+.25,0,Z],[L+.25,0,B]);rim([R-.25,0,B],[R-.25,0,Z])
