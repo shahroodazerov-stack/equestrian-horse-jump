@@ -68,7 +68,7 @@ function terrace(k:Work){
  const {b,low}=k,C=concrete(),x0=-43.9,rows=9,up=.42,back=.80,v0=1.35,z0=-33,z1=50.5,cut=5.2
  for(let z=z0;z<z1-.5;z+=cut){const e=min(z1,z+cut);if(z>-9&&z<-3.5)continue
   for(let j=0;j<rows;j++){const t=.86+.16*lot([round(z),j,31])-(lot([round(z),j,32])<.12?.10:0),y=v0+j*up;washed(b,[t,t*.99,t*(.96-.03*lot([round(z),j,33]))],()=>b.slab(C,x0-back*(j+.5),y/2,(z+e)/2,back,y,e-z-.03,j?'b':'b'))
-   for(let i=0;i<(low?4:9);i++){const q=(n:number)=>lot([round(z)+i*37,j,n]),full=j<3?.06:.42+.45*sin(z*.13+j)**2;if(q(1)<full)k.person(x0-back*(j+.42),y+.02,z+.3+(e-z-.6)*(i+.5+.4*(q(2)-.5))/(low?4:9),q(3)<.86,PI/2+.3*(q(4)-.5))}}}
+   for(let i=0;i<(low?4:9);i++){const q=(n:number)=>lot([round(z)+i*37,j,n]),full=j<3?.34:.70+.24*sin(z*.13+j)**2;if(q(1)<full)k.person(x0-back*(j+.42),y+.02,z+.3+(e-z-.6)*(i+.5+.4*(q(2)-.5))/(low?4:9),q(3)<.86,PI/2+.3*(q(4)-.5))}}}
  // Two flights cut through the steps, and a dark way under them.
  for(const z of [-6.4])for(const e of [-1,1])b.slab(C,x0-3.6,2.4,z+e*2.4,7.2,4.8,.25,'b');b.slab(paint('concrete',0x5b5852),x0-6.8,1.5,-6.4,.3,3,4.6,'b')
  const X=x0-rows*back-1.6,top=v0+(rows-1)*up,ashlar=paint('stone',0xc3a67c);b.slab(C,X+.8,top-.1,(z0+z1)/2,1.7,.2,z1-z0,'b');const wall=new Face(b,X-.1,0,(z0+z1)/2,PI/2),W=(z1-z0)/2
