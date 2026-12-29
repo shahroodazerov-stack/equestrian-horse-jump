@@ -6,6 +6,7 @@
 //   t.guard([-43,2.5,-7.2],[59,2.5,-7.2]) ; t.stair(...) ; t.scaffold(...)
 //   t.end()
 import * as T from 'three'
+import {pieces} from './pieces'
 import {group,rand} from '../../mesh'
 import type {Patron} from '../../terrace'
 import {Body,along,type P3} from '../body'
@@ -176,6 +177,6 @@ export class Tiers{
  }
  // How much of the sky a point sees: little under the decks, all of it above.
  end(open:(x:number,y:number,z:number,nx:number,ny:number,nz:number)=>number=()=>1){
-  const frame=group(this.root);this.b.into(frame);settle(frame,{cell:56,open})
+  const frame=group(this.root);this.b.into(frame);pieces(settle(frame,{cell:56,open}))
  }
 }

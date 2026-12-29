@@ -24,7 +24,7 @@ const firms:readonly (readonly [string,Draw])[]=[
 // What the season has left on a panel of w by h dots.
 function season(c:C,w:number,h:number,seed:number,dark:boolean){
  const r=(i:number)=>hash(i,seed)
- for(let i=1;i<w/h*1.41;i++){const x=i*h/1.41;c.fillStyle=dark?'rgba(255,255,255,.055)':'rgba(0,0,0,.10)';c.fillRect(x,0,1.4,h);c.fillStyle=dark?'rgba(0,0,0,.5)':'rgba(255,255,255,.6)';c.fillRect(x+1.4,0,1,h);for(const v of [.12,.5,.88]){c.fillStyle=dark?'rgba(190,190,185,.35)':'rgba(70,65,60,.4)';c.fillRect(x-4,h*v,1.6,1.6);c.fillRect(x+6,h*v,1.6,1.6)}}
+ const sheets=h<200?6:5;for(let i=0;i<sheets;i++)for(let j=0;j<5;j++)for(const v of j%4?[.06,.94]:[.06,.36,.65,.94]){const x=w*(i+.018+.241*j)/sheets;c.fillStyle=dark?'rgba(190,190,185,.35)':'rgba(70,65,60,.42)';c.fillRect(x+r(i*9+j),h*v,1.7,1.7);c.fillStyle=dark?'rgba(120,96,64,.16)':'rgba(120,84,50,.13)';if(r(i*5+j+50)>.5)c.fillRect(x+r(i*9+j),h*v+1.7,1.5,h*.05*r(i+j*3))}
  // Scuffs: chalky on black, grey on white, most of them where hooves and boots reach.
  for(let i=0;i<150;i++){const x=w*r(i),y=h*(1-.62*r(i+300)**1.7),l=h*(.05+.38*r(i+600)**3),a=(r(i+900)-.5)*1.5;c.strokeStyle=dark?`rgba(206,198,182,${.05+.17*r(i+77)})`:`rgba(92,82,70,${.05+.16*r(i+77)})`;c.lineWidth=.6+1.6*r(i+41)**2;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+l*.5*cos(a),y+l*.5*sin(a)-2,x+l*cos(a),y+l*sin(a));c.stroke()}
  // Sand thrown up from below, and rain that ran through the dust from the head.

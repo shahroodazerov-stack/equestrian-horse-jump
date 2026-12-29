@@ -9,7 +9,7 @@ import {petals} from './labaule-boxes'
 import {clearance,type Things} from './labaule-ring'
 import type {Cloths} from './rotterdam-cloth'
 import {A,B,C,D,E,island,stand} from './rotterdam-plan'
-import {birch,hangs,tub} from './rotterdam-tents'
+import {hangs,tub} from './rotterdam-tents'
 import type {Work} from './parts'
 import {garden} from './real/hedge'
 import {pagoda} from './real/tent'
@@ -164,9 +164,8 @@ export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,c:Course,low:boole
   for(const [x,z,t] of [[27.0,62.6,PI-.2],[26.1,63.0,PI+.3],[35.9,62.7,PI+.4],[36.8,63.2,PI],[37.4,62.2,PI+.7],[28.2,64.8,.6],[34.9,65.4,PI-.4],[25.0,61.6,PI+.2],[38.6,60.4,PI+.6]] as const)person(x+.2*(r()-.5),0,z+.2*(r()-.5),false,t);for(const [x,z] of [[26.4,62.0],[36.2,63.9]] as const)b.turn(paint('fibre',x<30?0x2b4f8a:0x3a3b3c),x,z,[[.12,0],[.16,.28],[.15,.28],[.11,.03]],low?6:10)
  }
  yield
- // ---- along the edge: loudspeakers on poles, chairs of the stewards, a table with a computer, young birches against the end of the stand
+ // ---- along the edge: loudspeakers on poles, chairs of the stewards, a table with a computer
  for(const [x,z] of [[-49.4,14.6],[-20.6,2.6],[10.4,-4.6],[35.6,-8.2],[48.2,36.8],[-48.9,47.6]] as const)if(free(x,z,1.3)){b.turn(black(),x,z,[[.24,0],[.24,.03],[.03,.05],[.025,1.55]],low?5:9);b.slab(black(),x,1.75,z,.27,.42,.26,'')}
- for(const [x,z,h] of [[23.6,59.4,4.6],[-52.7,52.1,4.4],[24.6,60.4,3.6],[42.2,55.6,4.2]] as const)birch(k,x,z,h)
  for(const [x,z,t] of [[24.2,58.9,PI+.3],[-46.9,51.9,2.6],[47.9,43.4,-2.0]] as const)if(free(x,z,1.0)){const f=new Face(b,x,0,z,t),w=paint('timber',0xc08a4e);f.box(w,-.22,.22,.42,.46,-.2,.2,'');f.box(w,-.22,.22,.68,.86,-.22,-.19,'');if(!low)for(const s of [-1,1]){b.bar(w,f.at(s*.2,0,-.2),f.at(s*.2,.45,.18),.03,.03);b.bar(w,f.at(s*.2,0,.2),f.at(s*.2,.86,-.21),.03,.03)}person(x,0,z,true,t)}
  for(const [x,z,w] of [[-53.0,52.8,'flagG'],[45.4,48.6,'flagN'],[42.6,52.2,'flagD'],[24.8,59.2,'flagN']] as const)hangs(b,f=>work.fly?.(f),x,z,6.8+.3*r(),w,low)
  {const [x,z]=[44.8,54.6];pagoda(b,x,0,z,-1.9,4,{low,r,h:2.4,walls:'kl'})}

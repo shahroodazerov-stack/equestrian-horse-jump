@@ -19,7 +19,7 @@ export type Ribbon={
  runs:readonly {from:number,to:number,show:readonly number[],start?:number,hung?:boolean}[],panels:readonly Panel[],
  h?:number,foot?:number,out?:number,
  // How much of its own light a panel gives: 0 is print.
- glow?:number,back?:number,cap?:number,name?:string,
+ glow?:number,/* Made of lamps on black: what falls on it from outside hardly shows. */led?:boolean,back?:number,cap?:number,name?:string,
  // The colour of the footing that horses have thrown at it since Wednesday.
  mud?:string}
 export function ribbon(s:Stage,b:Body,f:Floor,o:Ribbon){
@@ -54,7 +54,7 @@ export function ribbon(s:Stage,b:Body,f:Floor,o:Ribbon){
   let a=from,i=start;while(a<to-.05){const panel=show[((i%show.length)+show.length)%show.length],w=o.panels[panel].w,cut=max(1,round(w/.96));for(let j=0;j<cut&&a<to-.05;j++){const c=min(to,a+w/cut);put(a,c,panel,j/cut,(j+(c-a)/(w/cut))/cut,hung);a=c}i++}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();g.computeBoundingSphere()
- const m=new T.MeshStandardMaterial({map,vertexColors:true,roughness:glow?.42:.55,metalness:0,...(glow?{emissive:0xffffff,emissiveMap:map,emissiveIntensity:glow}:{})})
+ const m=new T.MeshStandardMaterial({map,vertexColors:true,roughness:glow?.42:.55,metalness:0,...(o.led?{color:0x4c4c4c}:{}),...(glow?{emissive:0xffffff,emissiveMap:map,emissiveIntensity:glow}:{})})
  const e=new T.Mesh(g,m);e.name=o.name??'Boards of the show';e.castShadow=!s.low;e.receiveShadow=true;aside(s).add(e);return e
 }
 // How far along the rail the point nearest to x, z lies.

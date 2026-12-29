@@ -22,13 +22,14 @@ export const fronts=/* glsl */`else if(style>9.5){
      float me=h1(no*31.7+kv*7.1+kb*3.3+seed*203.),me2=h1(no*11.3+kv*3.7+kb*9.1+seed*77.);
      wall=dye*tex*(.80+.34*broad)*(.86+.2*smoothstep(.25,.75,streak))*mix(vec3(.70,.68,.66),vec3(1.),smoothstep(0.,1.6,v));
      float up=min(yv-.30,sh_-.45-yv),wx=.50,wy0=kv<.5?.3:.62,wy1=min(sh_-.5,kv<.5?2.7:2.5),dw=max(abs(xb)-wx,max(wy0-yv,yv-wy1)),op=inside(dw,px),fr=inside(dw-.13,px)-op;
-     float shad=inside(max(abs(xb+.18*drop_.x)-wx,max(wy0-yv-.18*drop_.y,yv+.18*drop_.y-wy1)),px+.03);
+     float back_,over;vec3 in_=niche(vec2(xb,yv),wx,wy0,wy1,.20,px,back_,over);vec2 q_=in_.xy+in_.z*drop_;
+     float shad=inside(max(abs(q_.x)-wx,max(wy0-q_.y,q_.y-wy1)),px+.03);
      wall=mix(wall,vec3(.74,.70,.62),fr*.8);
      vec3 leaf=pick2<.3?vec3(.10,.21,.17):pick2<.55?vec3(.20,.30,.33):pick2<.75?vec3(.36,.35,.32):vec3(.07,.13,.22);
      float shutg=step(.5,kv)*inside(max(abs(abs(xb)-wx-.27)-.25,max(wy0-yv,yv-wy1)),px);wall=mix(wall,leaf*(.85+.3*step(.5,fract(yv*12.))*(1.-calm)),shutg);
      float shutc=step(.80,me)*step(.5,kv);vec3 room=mix(vec3(.022,.024,.026),vec3(.30,.28,.24),step(.55,me2)*.7);
-     vec3 pan=mix(room*(.5+.5*shad),leaf*.95,shutc);float cr=inside(min(abs(xb)-.028,abs(yv-wy1+.62)-.028),px)*(1.-shutc)*(1.-calm);wall=mix(wall,mix(pan,vec3(.62),cr),op);
-     sunlit*=mix(1.,mix(shad,1.,shutc),op);glassy=op*(1.-shutc)*(1.-cr)*(1.-step(.55,me2)*.6);crease=mix(1.,.75,op);
+     vec3 pan=mix(room*(.5+.5*shad),leaf*.95,shutc);float cr=inside(min(abs(in_.x)-.028,abs(in_.y-wy1+.62)-.028),px)*(1.-shutc)*(1.-calm)*back_;pan=mix(vec3(.74,.70,.62)*(over>.5?.6:.8),pan,max(back_,shutc));wall=mix(wall,mix(pan,vec3(.62),cr),op);
+     sunlit*=mix(1.,mix(shad,1.,shutc),op);glassy=op*back_*(1.-shutc)*(1.-cr)*(1.-step(.55,me2)*.6);crease=mix(1.,.75,op);
      // A balcony of iron before the middle window of the better houses, and a cornice on each.
      float bal=step(.62,pick)*step(.5,kv)*step(abs(kb-floor(nw*.5)),.1);wall=mix(wall,vec3(.05,.055,.06),bal*inside(max(abs(xb)-.95,max(.42-yv,yv-1.45)),px)*mix(.55,.45,calm));wall=mix(wall,vec3(.66,.62,.54),bal*inside(max(abs(xb)-1.05,max(.30-yv,yv-.44)),px));
      wall*=1.-.5*inside(min(xu,hw_-xu)-.05,px)*(1.-calm);float eav=H-v;wall=mix(wall,vec3(.70,.65,.55),inside(eav-.35,px));sunlit*=1.-.75*inside(max(.35-eav,eav-.35-.35*drop_.y),px);
@@ -45,10 +46,12 @@ export const fronts=/* glsl */`else if(style>9.5){
      float gable=step(L,17.)*step(L+1.,H)*(kin<11.5?step(h1(seed*19.),.75):0.),mid_=step(abs(cu-floor(cols*.5)),.1);side=mix(side,min(side,1.35),gable);gable*=1.-behind_;if(behind_>.5){edge=0.;side=w*.5+.01;}
      float hole=behind_>.5?1.:inside(max(abs(fu)-side,max(edge-fv,fv-(s-.03))),px);if(behind_<.5)hole=mix(hole,(2.*side/w)*(1.-edge/s),smoothstep(.5,1.4,px/s*2.))*mix(1.,mid_,gable);
      float litf=clamp(1.-deep_*drop_.y/(s-edge),.0,1.)*clamp(1.-deep_*abs(drop_.x)/(2.*side),0.,1.);
-     float lit=smoothstep(-px-.05,px+.05,(s-.03)-fv-deep_*drop_.y)*smoothstep(-.1,.1,side-abs(fu+deep_*drop_.x));lit=mix(lit,litf,haze_);
-     float doorw=kin<10.5?abs(abs(fu)-side*.52)-side*.36:kin<12.5?abs(fu)-side*.72:abs(fract(fu/1.5+.5)-.5)*1.5-.70,door=mix(inside(max(doorw,fv-min(s-.3,2.45)),px),.52,haze_);
-     float cur=door*mix(step(.36,id2)*step(abs(fract(fu*.62+id)-.5),.36),.46,haze_)*(kin>12.5?.4:1.);
-     vec3 back=mix(vTint.rgb*tex*.84,kin>12.5?vec3(.022,.028,.034):vec3(.062,.074,.082),door);back=mix(back,vec3(.50,.47,.41),cur);
+     // Where real balconies stand before it (behind_), the wall is already as far back as it should be.
+     float back_=1.,over=0.;vec3 in_=vec3(fu,fv,deep_);if(behind_<.5)in_=niche(vec2(fu,fv),side,min(.05,edge),s-.03,deep_,px,back_,over);
+     float lit=smoothstep(-px-.05,px+.05,(s-.03)-in_.y-in_.z*drop_.y)*smoothstep(-.1,.1,side-abs(in_.x+in_.z*drop_.x))*(1.-over*(1.-back_));lit=mix(lit,litf,haze_);
+     float doorw=kin<10.5?abs(abs(in_.x)-side*.52)-side*.36:kin<12.5?abs(in_.x)-side*.72:abs(fract(in_.x/1.5+.5)-.5)*1.5-.70,door=mix(inside(max(doorw,in_.y-min(s-.3,2.45)),px),.52,haze_)*back_;
+     float cur=door*mix(step(.36,id2)*step(abs(fract(in_.x*.62+id)-.5),.36),.46,haze_)*(kin>12.5?.4:1.);
+     vec3 back=mix(vTint.rgb*tex*mix(over>.5?.66:.95,.84,back_),kin>12.5?vec3(.022,.028,.034):vec3(.062,.074,.082),door);back=mix(back,vec3(.50,.47,.41),cur);
      // What the edge of the floor and what the parapet is made of.
      vec3 face=kin<10.5||kin>12.5?vTrim*(.92+.14*broad):kin<11.5?wall:vTrim*(.90+.16*broad);wall=gable>.5?wall:kin<11.5&&kin>10.5?wall:face;
      wall=mix(wall,back,hole);glassy=hole*door*(1.-cur);sunlit*=mix(1.,lit,hole);crease=mix(1.,mix(.66,.92,clamp((s-fv)/(s-edge),0.,1.)),hole*(kin>11.5&&kin<12.5?.3:1.));

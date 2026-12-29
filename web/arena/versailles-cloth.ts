@@ -5,7 +5,7 @@
 import {rand} from '../mesh'
 import {Cloths as Sheet,word,type Pen} from './real/cloth'
 
-const teal='#138a97',petrol='#0d5876',navy='#123a5e',royal='#1b4f8f',aqua='#7ccfd4',pale='#cfe9ea',pink='#e7a9dc',lilac='#b9a5e2',white='#f4f7f7'
+const teal='#1ba3a9',petrol='#157690',navy='#1a4872',royal='#285fa6',aqua='#8adbdc',pale='#cfe9ea',pink='#e7a9dc',lilac='#b9a5e2',white='#f4f7f7'
 const W=4096,H=1024
 // Where each picture lies: x, y, width, height in dots, and how many metres a strip is long before it begins again.
 const at:Record<string,readonly [number,number,number,number,number]>={
@@ -41,7 +41,7 @@ const art:Record<string,(c:Pen,w:number,h:number)=>void>={
   c.fillStyle='rgba(18,58,94,.55)';for(let i=0;i<7;i++)c.fillRect(w*.44,h*(.50+i*.075),w*.2,h*.034);word(c,'VERSAILLES',w*.955,h*.46,h*.125,white,.12,'right');word(c,'ÉTOILE ROYALE',w*.955,h*.60,h*.062,pale,.12,'right')
   for(let x=0;x<w;x+=w/7){c.fillStyle='rgba(225,240,250,.22)';c.fillRect(x,0,4,h);c.fillStyle='rgba(0,20,40,.22)';c.fillRect(x+4,0,3,h)}},
  gable:(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#1597a0');g.addColorStop(1,'#1c7fa6');c.fillStyle=g;c.fillRect(0,0,w,h);word(c,'VERSAILLES',w/2,h*.62,h*.17,white,.14,'center');word(c,'ÉTOILE ROYALE',w/2,h*.82,h*.09,pale,.14,'center')},
- name:(c,w,h)=>{c.fillStyle='#10656f';c.fillRect(0,0,w,h);c.fillStyle='#0d5460';for(let i=0;i<14;i++)c.fillRect(0,h*i/14,w,h/28);c.fillStyle='rgba(124,207,212,.8)';c.fillRect(0,0,w,h*.035);word(c,'VERSAILLES',w/2,h*.60,h*.21,white,.16,'center')},
+ name:(c,w,h)=>{c.fillStyle='#147c86';c.fillRect(0,0,w,h);c.fillStyle='#116a76';for(let i=0;i<14;i++)c.fillRect(0,h*i/14,w,h/28);c.fillStyle='rgba(124,207,212,.8)';c.fillRect(0,0,w,h*.035);word(c,'VERSAILLES',w/2,h*.60,h*.21,white,.16,'center')},
  pink:(c,w,h)=>{c.fillStyle=pink;c.fillRect(0,0,w,h);c.fillStyle='#fff';c.beginPath();c.arc(w*.5,h*.5,h*.30,0,7);c.fill();c.fillStyle=navy;c.beginPath();c.moveTo(w*.40,h*.36);c.lineTo(w*.64,h*.5);c.lineTo(w*.40,h*.64);c.fill()},
  aqua:(c,w,h)=>{c.fillStyle=aqua;c.fillRect(0,0,w,h);c.save();motif(c,1,h,aqua,teal,rand(2));c.translate(h,0);motif(c,6,w-h,aqua,petrol,rand(4));c.restore()}
 }

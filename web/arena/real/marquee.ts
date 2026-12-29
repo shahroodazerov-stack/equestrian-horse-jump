@@ -141,9 +141,10 @@ export function hall(k:Work,f:Face,p:Hall){
  return top
 }
 // A front of glass in aluminium: panes of a metre and a quarter, every fifth a door.
-export function front(k:Work,f:Face,a:number,c:number,v0:number,v1:number,o:number,frame=alu()){
+export function front(k:Work,f:Face,a:number,c:number,v0:number,v1:number,o:number,frame=alu(),closed=true){
+ // Without `closed` the bars alone: clear glass for them is in panes.ts.
  const {b,low}=k,n=max(1,round((c-a)/1.25)),glass=paint('glass',0x3f525b)
- for(let i=0;i<n;i++){const x=a+(c-a)*i/n,y=a+(c-a)*(i+1)/n,t=.75+.5*lot([x+f.x,f.z,v0]);tinted(k,grey(t),()=>f.sheet(glass,x,v0+.05,y,v1,o));f.box(frame,x-.035,x+.035,v0,v1,o-.03,o+.045,'kbt');if(!low){f.box(frame,x,y,v0+(v1-v0)*.72,v0+(v1-v0)*.72+.05,o-.01,o+.035,'klr');if(i%5===2)b.pipe(paint('zinc',0xaab0b2),[f.at(y-.12,v0+.8,o+.08),f.at(y-.12,v0+1.3,o+.08)],.014,4)}}
+ for(let i=0;i<n;i++){const x=a+(c-a)*i/n,y=a+(c-a)*(i+1)/n,t=.75+.5*lot([x+f.x,f.z,v0]);if(closed)tinted(k,grey(t),()=>f.sheet(glass,x,v0+.05,y,v1,o));f.box(frame,x-.035,x+.035,v0,v1,o-.03,o+.045,'kbt');if(!low){f.box(frame,x,y,v0+(v1-v0)*.72,v0+(v1-v0)*.72+.05,o-.01,o+.035,'klr');if(i%5===2)b.pipe(paint('zinc',0xaab0b2),[f.at(y-.12,v0+.8,o+.08),f.at(y-.12,v0+1.3,o+.08)],.014,4)}}
  f.box(frame,c-.035,c+.035,v0,v1,o-.03,o+.045,'kbt');f.box(frame,a,c,v0,v0+.10,o-.03,o+.05,'kb');f.box(frame,a,c,v1-.09,v1,o-.03,o+.05,'k')
 }
 

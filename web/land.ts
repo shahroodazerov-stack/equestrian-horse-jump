@@ -52,7 +52,10 @@ const boughs=`float lot_(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973
    float bough(vec2 p){vec2 i=floor(p),o=p-i;o=o*o*(3.-2.*o);return mix(mix(lot_(i),lot_(i+vec2(1.,0.)),o.x),mix(lot_(i+vec2(0.,1.)),lot_(i+1.),o.x),o.y);}`
 // Where a place has built its own far view, the hills leave it free: degrees right of ahead and half its width.
 const views:Record<string,readonly [number,number]>={versailles:[.4,7.2],alula:[-83,11]}
-const behind=new Set(['chantilly'])
+// So do they where water lies between: the woods of Staten Island were drawn before the ferry and over the harbour.
+// From the top of the stands at Versailles one looks over the park and sees wood behind wood and no hill: the survey's hills stood over them like snow.
+const sunk=new Set(['versailles'])
+const behind=new Set(['chantilly','monaco','ramatuelle','cascais','barcelona','falsterbo','vejer','newyork','miami'])
 // Where the photographs of the show have a mountain higher than the survey sees it from the middle of the ring, because the houses under it stand
 // closer than the grid of the survey can tell: degrees right of ahead, half the width, how many times higher.
 const raised:Record<string,readonly [number,number,number]>={monaco:[177,52,1.25]}
@@ -82,31 +85,34 @@ const crowned=(rag:number)=>`float crown_(vec2 way,float cell,out vec3 n_,out ve
     for(int j=-2;j<=1;j++)for(int i=-1;i<=1;i++){vec2 k=c+vec2(i,j),h=vec2(lot_(k+17.),lot_(k*1.31+71.));float s_=lot_(k+131.),R=.46+.44*s_*s_+.10*h.x;
      vec2 m=k+.5+(h-.5)*vec2(.95,.9),d=(p-m)/vec2(R,R*1.15);float r=dot(d,d);if(r<1.&&m.y-R*.3<low_){low_=m.y-R*.3;n_=vec3(d,sqrt(1.-r));own_=h;}}
     return low_<1e8?1.:0.;}`
-// Dust in dry air is the colour of the ground: far ridges fade to a brownish grey, not to blue.
-const arid=new Set(['alula'])
 // The mountain behind Monaco, as one sees it from the port: pale ribs of limestone where it is too steep for trees, and villas in groups along
 // its roads, thick at the foot and few above, each a pale wall under a brown roof with a lamp or two beside it. All in metres on the slope; the
 // distance goes in steps, as for the boughs.
-const terraces=(night:boolean,last:boolean)=>`{float el=atan(ray.y/flat_),D_=exp2(floor(log2(far_)*2.)/2.+.25),pix=length(gx+gy)/flat_*D_;vec2 m_=vec2(turn*6.2831853,el)*D_;
+const terraces=(night:boolean,last:boolean,crowns:boolean)=>`{float el=atan(ray.y/flat_),D_=exp2(floor(log2(far_)*2.)/2.+.25),pix=length(gx+gy)/flat_*D_;vec2 m_=vec2(turn*6.2831853,el)*D_;
      float soft_=1.-smoothstep(2.5,9.,pix),bare=.62*bough(m_/vec2(150.,46.)+3.)+.38*bough(m_/vec2(48.,17.)+17.);
      float cliff=smoothstep(.05,.20,(bare-.60)+.55*(.76-N.y))*smoothstep(500.,900.,far_);
-     vec3 stone=mix(vec3(.17,.155,.135),vec3(.46,.43,.37),clamp(.55*bough(m_*vec2(.21,.035)+5.)+.45*bough(m_*vec2(.07,.16)+9.)+.25*(bough(m_*.5)-.5),0.,1.))*(1.-.35*smoothstep(.62,.8,bough(m_*vec2(.4,.09)+2.)));
-     cliff*=smoothstep(.66,.50,.65*bough(m_/19.+4.)+.35*bough(m_/7.+8.));albedo=mix(albedo,stone,cliff*.92);
-     float quarter=smoothstep(.46,.66,.6*bough(m_/260.+7.)+.4*bough(m_/90.+31.))*exp(-max(0.,el*57.3-4.5)*.17)*smoothstep(420.,640.,far_)*(1.-.8*cliff);
+     vec3 stone=mix(vec3(.095,.092,.088),vec3(.235,.225,.205),clamp(.55*bough(m_*vec2(.21,.035)+5.)+.45*bough(m_*vec2(.07,.16)+9.)+.25*(bough(m_*.5)-.5),0.,1.))*(1.-.35*smoothstep(.62,.8,bough(m_*vec2(.4,.09)+2.)));
+     cliff*=smoothstep(.80,.44,.75*bough(m_/vec2(26.,15.)+4.)+.25*bough(m_/7.+8.));albedo=mix(albedo,stone,cliff*.80);grown*=1.-.9*cliff;${crowns?'lobe*=1.-.9*cliff;':''}
+     // Where the distance takes its next step a house was cut in two along the slope: there it goes behind the trees.
+     float step_=fract(log2(far_)*2.),seam=smoothstep(.0,.09,step_)*smoothstep(1.,.91,step_);
+     float quarter=smoothstep(.46,.66,.6*bough(m_/260.+7.)+.4*bough(m_/90.+31.))*exp(-max(0.,el*57.3-3.2)*.42)*smoothstep(420.,640.,far_)*(1.-.9*cliff);
      for(int k=0;k<3;k++){vec2 z_=vec2(47.-9.*float(k),27.-5.*float(k)),g_=m_/z_+float(k)*vec2(.37,.61),i=floor(g_),h=vec2(lot_(i+7.+float(k)*13.),lot_(i*1.3+51.)),e=vec2(lot_(i+91.),lot_(i*1.7+23.));
-      vec2 a_=(fract(g_)-.5-.4*(e-.5))*z_,w_=vec2(4.6+8.*h.y*h.y,3.0+4.2*e.x);float on=step(1.-.52*quarter,h.x);if(on<.5)continue;
+      vec2 a_=(fract(g_)-.5-.4*(e-.5))*z_,w_=vec2(4.6+8.*h.y*h.y,3.0+4.2*e.x);float on=step(1.-.40*quarter,h.x)*seam;if(on<.02)continue;
       float wall_=clamp(.5-max(abs(a_.x)-w_.x,abs(a_.y)-w_.y)/pix,0.,1.),roof_=clamp(.5-max(abs(a_.x)-w_.x-.5+(a_.y-w_.y)*1.4,abs(a_.y-w_.y-.9)-.9)/pix,0.,1.)*step(e.y,.75),floor_=step(.32,fract((a_.y+w_.y)/2.9));
-      vec3 paint_=mix(vec3(.66,.62,.54),e.x<.25?vec3(.62,.44,.30):vec3(.74,.70,.62),h.y)*(.7+.5*e.y);float pane=step(.45,fract(a_.x/2.3+e.y))*step(.35,floor_)*(1.-smoothstep(.5,1.6,pix));
-      albedo=mix(albedo,vec3(.26,.13,.075)*(.8+.5*h.y),roof_);albedo=mix(albedo,paint_*(1.-.7*pane),wall_);N=normalize(mix(N,vec3(-ray.x/flat_,.55,-ray.z/flat_),max(wall_,roof_)));grown*=1.-max(wall_,roof_);
+      vec3 paint_=mix(vec3(.40,.375,.33),e.x<.25?vec3(.38,.27,.19):vec3(.46,.44,.40),h.y)*(.7+.5*e.y);float pane=step(.45,fract(a_.x/2.3+e.y))*step(.35,floor_)*(1.-smoothstep(.5,1.6,pix));
+      wall_*=on;roof_*=on;albedo=mix(albedo,vec3(.26,.13,.075)*(.8+.5*h.y),roof_);albedo=mix(albedo,paint_*(1.-.7*pane),wall_);N=normalize(mix(N,vec3(-ray.x/flat_,.55,-ray.z/flat_),max(wall_,roof_)));grown*=1.-max(wall_,roof_);${crowns?'lobe*=1.-max(wall_,roof_);':''}
       // The garden's own trees stand before the lower half of it.
       ${night?`for(int j=0;j<2;j++){vec2 t_=vec2(lot_(i+float(j)*5.+3.),lot_(i+float(j)*9.+61.));if(t_.x>${last?'.62':'.8'})continue;vec2 b_=a_-vec2((t_.x*3.2-1.)*w_.x*1.3,-w_.y+(t_.y*1.6)*w_.y);float s_=max(.55,pix*.62);
        lights_+=exp(-dot(b_,b_)/(s_*s_))*mix(vec3(1.,.74,.44),vec3(.95,.93,.86),step(.45,t_.y))*(.35+1.1*lot_(i+float(j)*3.+33.))*min(1.,1.5/(s_*s_))*${last?'.85':'1.3'};}`:''}
      }}`
 // Hills are surveyed as angles from the ring. Round the horse, 690 metres off, they sank by a degree for a lens high up in a stand,
 // behind the roofs they stand over in a photograph from that seat. Where a place is listed they stand round the lens, at its height.
+// Dust in dry air is the colour of the ground: far ridges fade to a brownish grey, not to blue.
+const arid=new Set(['alula'])
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
  const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,free=open?undefined:views[stops[site].place??''],found=land.get(open?open.horizon??'':stops[site].place??''),shrub=open?undefined:scrubby[stops[site].place??'']
  if(!found)return false
+ if(!open&&sunk.has(stops[site].place??''))return true
  const [colour,form,{low:e0,high:e1}]=found,rad=Math.PI/180
  const texture=(img:HTMLImageElement,shrink:number)=>{
   let source:TexImageSource=img
@@ -115,7 +121,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  }
  const map=texture(colour,low?2:1),slope=texture(form,low?2:1),plate=plateMap(p),rim=open||c.night||rig.dusk?null:skyRim(p,sun,rig)
  const g=new T.BufferGeometry(),at:number[]=[],index:number[]=[],n=128,r=690
- for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;for(const e of open?[e0,e1]:[e0-.6,e1+1.6])at.push(r*Math.sin(a),r*Math.tan(e*rad),-r*Math.cos(a));if(i){const k=2*i;index.push(k-2,k-1,k,k,k-1,k+1)}}
+ for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;for(const e of open?[e0,e1]:[e0-3.6,e1+1.6])at.push(r*Math.sin(a),r*Math.tan(e*rad),-r*Math.cos(a));if(i){const k=2*i;index.push(k-2,k-1,k,k,k-1,k+1)}}
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)
  // After sunset with a bright sky the ground has no sun left to outshine the air before it. A mountain two kilometres off would go as blue
  // as one at forty, but the air of a clear evening is thin, and in the photographs the rock is grey and the wood green.
@@ -123,7 +129,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  const taller=day_?wood[stops[site].place??'']:undefined
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
   uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},rim:{value:rim},clouds:{value:new T.Vector3()},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},span:{value:new T.Vector2(e0*rad,e1*rad)},
-   sun:{value:sun.clone().normalize()},key:{value:last?new T.Vector3(.05,.05,.07):c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:1):rig.dusk?/* the masts do not reach the hills */new T.Vector3(.20,.19,.22):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:last?rig.sky*.42:c.night&&spotFor(c)?.glow?rig.sky*.3:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(last?.2:c.night&&spotFor(c)?.glow?/* the plate is bright where the sun went down, and the woods against it are not */.06:c.circuit?.hour==='evening'?1.4:c.night?1:summer[stops[site].place??'']??1)}},
+   sun:{value:sun.clone().normalize()},key:{value:last?new T.Vector3(.05,.05,.07):c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:spotFor(c)?.glow?.16:1):rig.dusk?/* the masts do not reach the hills */new T.Vector3(.20,.19,.22):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:last?rig.sky*.42:c.night&&spotFor(c)?.glow?rig.sky*.15:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(last?.2:c.night&&spotFor(c)?.glow?/* the plate is bright where the sun went down, and the woods against it are not */.06:c.circuit?.hour==='evening'?1.4:c.night?1:summer[stops[site].place??'']??1)}},
   // Where a park is drawn farther out than this ring of hills, the hills stay behind it.
   vertexShader:`varying vec3 look;void main(){vec3 ray=mat3(modelMatrix)*position;look=ray;vec3 at_=position;${risen?`at_.y*=1.+${(risen[2]-1).toFixed(2)}*smoothstep(${(risen[1]+22).toFixed(1)},${risen[1].toFixed(1)},abs(mod(degrees(atan(ray.x,-ray.z))-${risen[0].toFixed(1)}+540.,360.)-180.));`:''}gl_Position=${open?'projectionMatrix*modelViewMatrix*vec4(at_,1.)':'projectionMatrix*viewMatrix*vec4(cameraPosition+mat3(modelMatrix)*at_,1.)'};${free||behind.has(stops[site].place??'')?'gl_Position.z=gl_Position.w*.99998;':''}}`,
   fragmentShader:`varying vec3 look;vec3 ray;uniform vec3 clouds;uniform sampler2D map,slope,plate;${rim?'uniform highp sampler2D rim;':''}uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
@@ -131,12 +137,25 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
    ${cloudShader}
    ${open?'':boughs+nearHaze}${!open&&rig.wooded?crowned(rig.milky?.5:1):''}
    ${open?'':`// How far away the ground is that the survey has in this direction.
-   float away(vec3 d){float t=atan(d.x,-d.z)/6.2831853+.5,b=step(.5,t),e=(atan(d.y/length(d.xz))-span.x)/(span.y-span.x);return 200.*pow(500.,textureLod(slope,vec2((fract(t*2.)*${HALF}.+${PAD}.)/${HALF+2*PAD}.,1.-(b+1.-clamp(e,.002,.998))*.5),2.).b);}`}
+   float away(vec3 d){float t=atan(d.x,-d.z)/6.2831853+.5,b=step(.5,t),e=(atan(d.y/length(d.xz))-span.x)/(span.y-span.x);return 200.*pow(500.,textureLod(slope,vec2((fract(t*2.)*${HALF}.+${PAD}.)/${HALF+2*PAD}.,1.-(b+1.-clamp(e,.002,.998))*.5),2.).b);}
+   // Whether it has ground there at all, or sky.
+   float land_(vec3 d){float t=atan(d.x,-d.z)/6.2831853+.5,b=step(.5,t),e=(atan(d.y/length(d.xz))-span.x)/(span.y-span.x);return textureLod(map,vec2((fract(t*2.)*${HALF}.+${PAD}.)/${HALF+2*PAD}.,1.-(b+1.-clamp(e,.002,.998))*.5),1.).a;}`}
    void main(){
     ray=look;
     ${open?'':`// The survey was made from the middle of the ring. Whoever rides fifty metres to the side of it sees the near slope moved against the far
     // one, by five degrees and by none: find the direction in which the middle has what lies on this line of sight.
-    {vec3 o=vec3(cameraPosition.x,cameraPosition.y-2.,cameraPosition.z);o*=min(1.,110./max(1.,length(o)));vec3 l=look/length(look.xz);for(int i=0;i<3;i++)ray=o+l*max(300.,away(ray)-dot(o.xz,l.xz));ray*=length(look.xz)/length(ray.xz);}`}
+    float there_=1.;
+    {vec3 o=vec3(cameraPosition.x,cameraPosition.y-2.,cameraPosition.z);o*=min(1.,110./max(1.,length(o)));float w_=length(look.xz),D_=0.;vec3 l=look/w_;
+     // A higher eye sees everything lower, so where the middle has clear sky there is nothing to look for.
+     if(land_(l*vec3(1.,l.y>0.?.85:1.,1.))<.5)there_=0.;
+     else{for(int i=0;i<3;i++){D_=max(300.,away(ray)-dot(o.xz,l.xz));ray=o+l*D_;}
+      // From high up these three steps jump to and fro between a near wood and the sky behind it, and the hills hung over the horizon in rags.
+      // But whatever stands higher in the survey is farther off, so halving the way finds the ground in any case. What lies hidden behind a
+      // ridge gets the foot of the next one, and over the last ridge there is sky.
+      if(abs(max(300.,away(ray)-dot(o.xz,l.xz))/D_-1.)>.2||land_(ray)<.5){float n_=8.2,f_=16.6,sky_=1.,hit_=0.;
+       for(int i=0;i<9;i++){float h_=.5*(n_+f_),d_=exp2(h_);vec3 q_=o+l*d_;float open_=step(land_(q_),.5);if(open_<.5&&away(q_)-dot(o.xz,l.xz)<=d_){f_=h_;hit_=1.;}else{n_=h_;sky_=open_;}}
+       D_=exp2(f_);ray=o+l*D_;if(hit_<.5||sky_>.5&&(away(ray)-dot(o.xz,l.xz))*1.2<D_)there_=0.;}}
+     ray*=w_/length(ray.xz);}`}
     float flat_=length(ray.xz),turn=atan(ray.x,-ray.z)/6.2831853+.5,rise=(atan(ray.y/flat_)${taller?`/(1.+${taller[2].toFixed(2)}*smoothstep(${taller[0].toFixed(1)},${(taller[0]-7).toFixed(1)},turn*360.-180.)*smoothstep(${taller[1].toFixed(1)},${(taller[1]+22).toFixed(1)},turn*360.-180.))`:''}-span.x)/(span.y-span.x);
     // The turn is cut in two and stacked. Keep the scale through the cut.
     vec3 gx=dFdx(look),gy=dFdy(look);vec2 across=vec2(-ray.z,ray.x)/(flat_*flat_)/6.2831853;
@@ -156,15 +175,10 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      dx*=mix(1.,3.2,grown);dy*=mix(1.,3.2,grown);}`:`float grown=0.,clump=.5;
     {vec3 a_=textureGrad(map,at,dx*2.,dy*2.).rgb;float d_=exp2(floor(log2(200.*pow(500.,textureGrad(slope,at,dx*2.,dy*2.).z))*1.5)/1.5+.33),px=length(gx+gy)/flat_*d_;
      grown=smoothstep(-.02,.05,a_.g-a_.r)*smoothstep(.52,.38,a_.g)*(1.-smoothstep(1.2,4.5,px))*smoothstep(.985,.94,rise)*smoothstep(.0,.04,rise);
-     if(grown>.01){vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_))*d_;float A=bough(q*.17+3.7),B=bough(q*.17+vec2(41.3,9.1)),C=bough(q*.52+7.9),D=bough(q*.52+vec2(12.7,53.9)),E=bough(q*1.35+2.3);
+     if(grown>.01${stops[site].place==='newyork'?'&&false':''}){vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_))*d_;float A=bough(q*.17+3.7),B=bough(q*.17+vec2(41.3,9.1)),C=bough(q*.52+7.9),D=bough(q*.52+vec2(12.7,53.9)),E=bough(q*1.35+2.3);
       // Never through the cut or over the edge of the strip.
       at.x+=(3.6*(A-.5)+2.6*(C-.5))/6.2831853*k.x*grown/d_;at.y=1.-(back+1.-clamp(rise+(4.4*(B-.5)+2.8*(D-.5)+1.2*(E-.5))*grown/d_/(span.y-span.x),.004,.996))*.5;clump=.42*C+.33*D+.25*E;}}`}
-    vec4 c=textureGrad(map,at,dx,dy);
-    ${open||farmed?'':`// The survey leaves out what lies close to the ring, for that is built. From high up in a stand one looks over the end of what is built,
-    // and there the hills stood on a strip of sky. Land never floats: under a hill is more of the same hill.
-    if(c.a<.5&&rise<.94)for(int i=1;i<7;i++){float r_=rise+float(i*i)*.0016/(span.y-span.x);if(r_>.95)break;vec2 p_=vec2(u,1.-(back+1.-r_)*.5);vec4 q_=textureLod(map,p_,1.);if(q_.a>.8){c=vec4(q_.rgb/q_.a,1.);at=p_;break;}}`}
-    // Two surveys lie over one another in the picture: at the upper edge of one the foot of the other came through, a wire across the sky.
-    ${open?'':'c.a*=smoothstep(1.,.97,rise);'}${free?`c.a*=smoothstep(${free[1].toFixed(1)},${(free[1]+1.6).toFixed(1)},abs(turn*360.-180.-(${free[0].toFixed(1)})));`:''}${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}${farmed?'':'if(c.a<.01)discard;'}
+    vec4 c=textureGrad(map,at,dx,dy);${open?'':/* It hangs down three degrees farther than the survey, for eyes high up; from below there is nothing in that part. */`c.a*=step(rise,.999)*step(${(-.6/(e1-e0)).toFixed(4)},rise)*there_;`}${free?`c.a*=smoothstep(${free[1].toFixed(1)},${(free[1]+1.6).toFixed(1)},abs(turn*360.-180.-(${free[0].toFixed(1)})));`:''}${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}if(c.a<.01)discard;
     vec3 f=textureGrad(slope,at,dx${open?'*1.7':''},dy${open?'*1.7':''}).rgb;
     vec3 albedo=pow(c.rgb,vec3(2.2))*${((open?1:tone[stops[site].place??'']??1)/1.6).toFixed(4)}${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:shrub?`*vec3(${shrub.slice(1).map(v=>v.toFixed(2)).join()})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':shrub?'*'+shrub[0].toFixed(2):''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
     float far_=200.*pow(500.,f.z);${farmed?`
@@ -200,15 +214,21 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
         head_=normalize(vec3(n0_*.9+.9*(g_-.5),v_*1.3-.35+.8*(l_-.5),.45));crop=mix(vec3(.040,.066,.022),vec3(.082,.112,.034),own2_)*(.45+.75*v_)*(.62+.76*g_);stem_=1.;tilled=1.;far_=max(D1_,300.);}}
       D_*=.805;}}
     if(c.a<.01)discard;`:''}
-    ${riviera?'vec3 lights_=vec3(0.);'+terraces(!!c.night,last):''}
+    ${stops[site].place==='newyork'?`// The survey took the swell of the harbour and the trees of the island itself for land. What lies over the water is built: web/arena/newyork-shore.ts.
+    {float a_=turn*360.-180.;if(far_<1500.||a_<-100.||a_>138.)discard;}`:''}
+    ${riviera?'vec3 lights_=vec3(0.);'+terraces(!!c.night,last,!!rig.wooded):''}
     ${shrub?`// Kermes oak and lentisk as high as a man, grown together to a coat with holes in it: grey green, the pale stone only in the holes and along the
     // edges. A single bush is no wider than a dot from here, so what one sees is their clumps, some as large as a house.
-    {vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_)*1.35)*mat2(.87,.5,-.5,.87);float px=length(gx+gy)/flat_,tone_=dot(albedo,vec3(.3,.6,.1));
+    {vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_)*1.35)*mat2(.87,.5,-.5,.87);float px=length(gx+gy)/flat_,tone_=dot(albedo,vec3(.3,.6,.1)),rock_=tone_;
      // The survey has the shade of its own morning in it.
      albedo*=mix(1.,.20/max(tone_,.02),.46);
      float A=bough(q*62.),B=bough(q*190.+7.3),C=bough(q*520.+vec2(31.,3.)),fine_=clamp(1.7-px*560.,0.,1.),mid_=clamp(1.7-px*200.,0.,1.);
-     float bare_=smoothstep(.10,.26,tone_)*.30+.34*(A-.5)+.42*mid_*(B-.5)+.62*fine_*(C-.5),coat=1.-smoothstep(-.02,.30,bare_);
-     albedo=mix(albedo*vec3(1.06,1.02,.96),vec3(.074,.083,.054)*(.80+.55*mix(.5,B,mid_))*(.72+.56*mix(.5,C,fine_)),coat*.86);}`:''}
+     float bare_=smoothstep(.10,.30,tone_)*.24+.26*(A-.5)+.24*mid_*(B-.5)+.50*fine_*(C-.5),coat=1.-smoothstep(-.04,.46,bare_);
+     albedo=mix(albedo*vec3(1.06,1.02,.96),vec3(.056,.064,.047)*(.84+.32*mix(.5,B,mid_))*(.72+.56*mix(.5,C,fine_)),coat*.92);
+     // Where the hill has been quarried nothing grows: benches of pale rock, a shadow under the edge of each, runs of loose stone.
+     float cut_=smoothstep(.165,.235,rock_);
+     if(cut_>.01){vec2 m_=vec2(turn*6.2831853,atan(ray.y/flat_))*exp2(floor(log2(far_)*2.)/2.+.25);float b_=fract(m_.y/13.+.9*bough(m_*vec2(.018,.01)+3.)),s_=bough(m_*vec2(.16,.03)+9.),r_=bough(m_*vec2(.035,.05)+21.);
+      albedo=mix(albedo,mix(vec3(.200,.166,.142),vec3(.275,.242,.214),.55*r_+.45*s_)*(1.-.42*smoothstep(.76,.92,b_)*(1.-smoothstep(.93,1.,b_)))*(.86+.2*smoothstep(0.,.25,b_)),cut_);}}`:''}
     // The mean of a lit and a shaded half never falls quite to nothing.
     float face=dot(N,sun);face=face>0.?face:0.;
     // The clouds that pass over the ring throw their shade on the hills as well, larger and farther apart: it is what tells one ridge from the next.

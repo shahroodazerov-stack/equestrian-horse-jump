@@ -1,5 +1,6 @@
 // The sand at AlFursan village and what stands on its edge: boards on all sides, two run-offs of sand behind the ends, gates of upright
 // slats before them. It is a polo ring for most of the winter, so there is no rail and no white fence anywhere.
+import {pieces} from './real/pieces'
 import * as T from 'three'
 import {group} from '../mesh'
 import {edge,end,hash,head} from './alula-plan'
@@ -26,11 +27,12 @@ function sand(s:Stage){
  }
 }
 const edgeOf=(p:T.BufferAttribute|T.InterleavedBufferAttribute|T.GLBufferAttribute,e:number)=>{let z=0;const q=p as T.BufferAttribute;for(let i=0;i<q.count;i++)z=e>0?max(z,q.getZ(i)):min(z,q.getZ(i));return z-e*.05}
-// A run of boards from a to b, seen from its left hand. Sheets on a frame of timber, no two quite in line.
+// A run of boards from a to b, seen from its left hand. Sheets on a frame of timber, no two quite in line. They meet between the names,
+// never in the middle of one.
 export function boards(b:Body,q:Signs,a:P2,c:P2,k:number,o:{low:boolean,part?:[number,number],cap?:number,back?:boolean,long?:boolean}){
- const l=hypot(c[0]-a[0],c[1]-a[1]),d:P2=[(c[0]-a[0])/l,(c[1]-a[1])/l],n:P2=[-d[1],d[0]],at=(s:number,y:number,out=0):P3=>[a[0]+d[0]*s+n[0]*out,y,a[1]+d[1]*s+n[1]*out],m=o.low?1:max(1,round(l/2.44)),[p0,p1]=o.part??[0,1],name=which(k,o.long)
+ const l=hypot(c[0]-a[0],c[1]-a[1]),d:P2=[(c[0]-a[0])/l,(c[1]-a[1])/l],n:P2=[-d[1],d[0]],at=(s:number,y:number,out=0):P3=>[a[0]+d[0]*s+n[0]*out,y,a[1]+d[1]*s+n[1]*out],[p0,p1]=o.part??[0,1],sheets=o.long?6:5,cut=o.low?[p0,p1]:[p0,...Array.from({length:sheets-1},(_,i)=>(i+1)/sheets).filter(t=>t>p0+.02&&t<p1-.02),p1],m=cut.length-1,name=which(k,o.long)
  const out=(i:number)=>o.low?0:.022*(hash(i,k)-.5),top=(i:number)=>head+(o.low?0:.016*(hash(k,i)-.5)),cap=paint('timber',o.cap??0xe9e7e1),back=paint('timber',0xa88a5e),seam=paint('timber',0x3a3936)
- for(let i=0;i<m;i++){const s0=l*i/m,s1=l*(i+1)/m,e=out(i),h=top(i);q.quad(at(s0,-.04,e),at(s1,-.04,e),at(s1,h,e),at(s0,h,e),name,[p0+(p1-p0)*i/m,p0+(p1-p0)*(i+1)/m])
+ for(let i=0;i<m;i++){const s0=l*(cut[i]-p0)/(p1-p0),s1=l*(cut[i+1]-p0)/(p1-p0),e=out(i),h=top(i);q.quad(at(s0,-.04,e),at(s1,-.04,e),at(s1,h,e),at(s0,h,e),name,[cut[i],cut[i+1]])
   b.quad(cap,at(s0,h,e+.02),at(s1,h,e+.02),at(s1,h,e-.1),at(s0,h,e-.1),[d[0],0,d[1]]);if(!o.low)b.quad(cap,at(s0,h-.045,e+.02),at(s1,h-.045,e+.02),at(s1,h,e+.02),at(s0,h,e+.02),[d[0],0,d[1]])
   // Where two boards meet one looks at a dark edge, not through to the light behind.
   if(!o.low&&i<m-1){const f=out(i+1),g=min(h,top(i+1));b.quad(seam,at(s1,-.04,min(e,f)-.03),at(s1,-.04,max(e,f)+.001),at(s1,g,max(e,f)+.001),at(s1,g,min(e,f)-.03),[-d[0],0,-d[1]]);b.quad(seam,at(s1,-.04,max(e,f)+.001),at(s1,-.04,min(e,f)-.03),at(s1,g,min(e,f)-.03),at(s1,g,max(e,f)+.001),[d[0],0,d[1]])}
@@ -58,5 +60,5 @@ export function ring(s:Stage,q:Signs){
  gate(b,[-2.1,Z],[-8.9,Z],{low,seed:8});gate(b,[-15.1,Z],[-X,Z],{low,seed:9});gate(b,[-15.3,Z+.3],[-16.6,Z+6.3],{low,seed:11})
  const [e,w]=wings;for(const [a,c,k,p] of [[[e.x1,e.z0+.2],[e.x1,e.z0+15.7],30,[0,1]],[[e.x1,e.z0+15.7],[e.x1,e.z1-7.4],33,[0,1]],[[e.x1,e.z1-7.4],[e.x1,e.z1],34,[0,.48]],[[e.x1,e.z1],[e.x0,e.z1],35,[0,1]],[[e.x0,e.z1],[e.x0,e.z1-15.5],36,[0,1]],[[e.x0,e.z1-15.5],[e.x0,e.z0+7.6],37,[0,1]],
   [[w.x1,w.z0],[w.x1,w.z0+15.5],40,[0,1]],[[w.x1,w.z0+15.5],[w.x1,w.z0+31],41,[0,1]],[[w.x1,w.z0+31],[w.x1,w.z1-.2],42,[0,.5]],[[w.x0,w.z0],[w.x1,w.z0],43,[0,1]],[[w.x0,w.z1-.2],[w.x0,w.z1-15.7],44,[0,1]],[[w.x0,w.z1-15.7],[w.x0,w.z0+7.8],45,[0,1]],[[w.x0,w.z0+7.8],[w.x0,w.z0],46,[0,.5]]] as readonly (readonly [P2,P2,number,[number,number]])[])boards(b,q,a,c,k,{low,part:p,back:true})
- const g=group(s.root);g.name='Boards';b.into(g);settle(g,{cell:62})
+ const g=group(s.root);g.name='Boards';b.into(g);pieces(settle(g,{cell:62}))
 }

@@ -16,7 +16,7 @@ import type {Works} from './works'
 const {abs,sin,cos,PI,max,min,round,exp}=Math
 export const cloth=(c=0xf3f3ef)=>paint('canvas',c),alloy=()=>paint('zinc',0xc3c8cb),white=()=>paint('steel',0xeff0ec)
 // The same cloth from below, and the walls from within: little of the sun comes through, so that from the ring a tent is a dark room with people in it.
-const lining=(c=0x9a9b96)=>paint('canvas',c),within=(c=0xc4c5c0)=>paint('fibre',c)
+export const lining=(c=0x9a9b96)=>paint('canvas',c),within=(c=0xc4c5c0)=>paint('fibre',c)
 // open: nothing. rail: a railing. white: closed cloth. window: cloth with a clear window. glass: panes from the floor.
 // room: panes with a lit room behind. knee: white to the hip, open above it.
 export type Side='open'|'rail'|'white'|'window'|'glass'|'room'|'knee'

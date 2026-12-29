@@ -38,3 +38,20 @@ export const lines=(rake:Rake,much:number,relief=false)=>`
      float ragged=.55+.9*groundNoise(q*(1./max(.022,px*1.4)));
      diffuseColor.rgb*=1.-keep*ragged*(.21*sum*(1.-.45*smoothstep(1.,4.,lv))+.42*seam);}}
 `
+// What has gone over the lines since. The tractor leaves in one long bend and presses two bands of lugs across them, which dry
+// paler than the ground beside; and where one horse after another has taken the same turn, the sand is brushed smooth in a narrow
+// line that comes and goes. Read from a picture of Miami Beach in the last sun. Bends of a real size: 14 to 40 metres of radius.
+export function wheels(box:RailBox,seed:number,much:number){
+ const {half,long,mid}=box,h=(i:number,j:number)=>hash(seed*1.7+i*3.1,j*5.3+2),bend=(i:number,R:number,x:number,z:number,a:number)=>[x-R*Math.cos(a),mid+z-R*Math.sin(a),R]
+ const carts=[0,1,2].map(i=>bend(i,16+22*h(i,1),(h(i,2)-.5)*half*1.1,(i-1)*long*.52+(h(i,3)-.5)*12,h(i,4)*6.28)),turns=Array.from({length:7},(_,i)=>bend(i+9,9+15*h(i,6),(h(i,7)-.5)*half*1.5,((i+.5)/7*2-1)*long*.9+(h(i,8)-.5)*6,h(i,9)*6.28))
+ return `
+   {float pale_=0.,dark_=0.,at0=0.;vec2 o;float d,t,e_=max(px*.7,.012);
+   ${carts.map(([x,z,R],i)=>`o=q-vec2(${f(x,2)},${f(z,2)});d=length(o)-${f(R,2)}+.10*(groundNoise(q*.23+${f(i*7,1)})-.5);t=abs(abs(d)-.84);if(t<.4){at0=atan(o.y,o.x)*${f(R,2)};
+    float in_=(1.-smoothstep(.19-e_,.21+e_,t))*smoothstep(.30,.52,groundNoise(q*.19+${f(i*13+3,1)})*.6+groundNoise(q*1.3)*.4),lug=abs(fract(at0/.19+t*2.9*(d>0.?1.:-1.))-.5)*2.;
+    pale_=max(pale_,in_*.9);dark_=max(dark_,in_*smoothstep(.45,.85,lug)*(1.-smoothstep(.03,.09,px)));dark_=max(dark_,(1.-smoothstep(.02,.05+e_,abs(t-.225)))*.55*in_);}`).join('\n   ')}
+   // No two horses set their feet in the same line: a turn is six or seven of them side by side, each an arm's length from the next, that come and go.
+   ${turns.map(([x,z,R],i)=>`o=q-vec2(${f(x,2)},${f(z,2)});d=length(o)-${f(R,2)}+.34*(groundNoise(q*.37+${f(i*5+2,1)})-.5);if(abs(d)<2.6){float i_=floor(d/.62+.5),f_=d-i_*.62-.26*(groundNoise(vec2(i_*7.1+${f(i*3.7,1)},3.))-.5),m_=smoothstep(.40,.60,groundNoise(vec2(i_*5.3+${f(i*9+1,1)},atan(o.y,o.x)*${f(R*.13,2)}))*.66+groundNoise(q*2.3+4.)*.34)*(1.-smoothstep(1.3,2.6,abs(d)));
+    pale_=max(pale_,m_*(1.-smoothstep(.04,.15+e_,abs(f_)+.08*groundNoise(q*3.1)))*.9);dark_=max(dark_,m_*(1.-smoothstep(.02,.07+e_,abs(f_-.17)))*.38);}`).join('\n   ')}
+   diffuseColor.rgb*=1.+${f(much)}*(.115*pale_-.17*dark_)*(1.-.5*worn);}
+`
+}

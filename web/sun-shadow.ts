@@ -161,7 +161,11 @@ export const shadeReach={x:104,z:114}
 export const shadeOver=(north:number)=>{const far=Math.max(shadeReach.z,north+32),near=far>shadeReach.z?100:shadeReach.z;return {x:shadeReach.x,z:(far+near)/2,mid:(near-far)/2}}
 // Where a great house stands behind the ring and everybody looks at it all day, the box goes out to it on that side: half its size along x,
 // and where its middle lies. The hospital in London with its porch and its covered walk was lit like a drawing without this.
-export const shadeFar:Readonly<Record<string,{x:number,mx:number,z?:number,mid?:number}>>={london:{x:152,mx:66},
+export const shadeFar:Readonly<Record<string,{x:number,mx:number,z?:number,mid?:number}>>={london:{x:152,mx:66},/* The first rows of La Condamine, from the wall up to the station. */monaco:{x:148,mx:44},
+ // The Grandes Écuries stand 124 m to the left of the ring in Chantilly: their cornices, dormers and arches.
+ chantilly:{x:148,mx:-44},
+ // The white slabs behind the main stand of Baji Koen: a balcony along every floor, and deep shade under each.
+ tokyo:{x:104,mx:0,z:150,mid:-49},
  // The hotel and the offices behind the far corner of Dublin, which fill the middle of the picture from the new stand.
  dublin:{x:147,mx:43,z:150,mid:-10}}
 // A place to draw a shadow into that holds depth and no colour.

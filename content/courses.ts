@@ -23,6 +23,12 @@ export type Step={p:P,d:P,w:number,h:number,l:number,flat:number,back:number}
 // `home` marks a course that is drawn at the player's own yard, see content/home.ts.
 export type Course={home?:true,steps?:Step[],conditions?:Conditions,land?:string,entry?:Entry,fords?:number[],lent?:Lent,circuit?:{site:number,mount:number,sand:boolean,floodlights?:true,hour?:'morning'|'day'|'evening'},id:string,name:string,mode:number,night:boolean,route:P[],g:Gate[],spawn:P,yaw:number,limit:number,len:number,question:string}
 export const len=(a:P,b:P)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+// From where the pair halts to the start line. The route begins at the line, and in a hall the pair halts well inside
+// the ring: nobody and nothing may stand on those metres either.
+export function wayIn(c:Pick<Course,'spawn'|'route'>):P[]{
+ const [x,v]=c.spawn,to=c.route[0];if(!to||v<-50)return []
+ const n=Math.ceil(len([x,v],to)/.6);return Array.from({length:n},(_,i):P=>[x+(to[0]-x)*i/n,v+(to[1]-v)*i/n])
+}
 export const terrain=(u:number,v:number)=>2.7*Math.sin(u*.016)*Math.cos(v*.011)+1.9*Math.sin(v*.022)+.43*Math.sin((u+v)*.045)
 // How much the steps of a course add to that at one place. With `lead` the edge is
 // drawn out by so many metres to both sides: that is how the body goes over it,

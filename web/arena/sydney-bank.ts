@@ -1,5 +1,6 @@
 // The ground at Horsley Park: the ring lies five metres deep in a hollow of grass. A wall of split blocks runs round it, a bank
 // climbs from there to a sand road, and on the gate side two terraces stand on the corners, with rooms below them.
+import {pieces} from './real/pieces'
 import * as T from 'three'
 import {group} from '../mesh'
 import {Body,type P3} from './body'
@@ -32,7 +33,7 @@ function level(b:Body,m:T.Material,a:readonly P2[],c:readonly P2[],y:(x:number)=
 // Split blocks in courses, no two of one colour, some a finger further out than others; a dark coping that has lost its line.
 const block=[[1,1,1],[.93,.92,.9],[1.07,1.05,1],[.86,.85,.84],[1.02,.97,.88],[.97,.95,.96]] as const
 function wall(b:Body,line:readonly P2[],low:boolean,head=wallHead){
- const face=paint('stone',0xcdb48c),joint=paint('render',0x6f6350),cap=paint('concrete',0x6a665f)
+ const face=paint('ashlar',0xcdb48c),joint=paint('render',0x6f6350),cap=paint('concrete',0x6a665f)
  let run=0;for(let i=1;i<line.length;i++){
   const p=line[i-1],q=line[i],l=hypot(q[0]-p[0],q[1]-p[1]),d:P2=[(q[0]-p[0])/l,(q[1]-p[1])/l],n:P2=[-d[1],d[0]],v=(s:number,y:number,o=0):P3=>[p[0]+d[0]*s+n[0]*o,y,p[1]+d[1]*s+n[1]*o]
   if(low){b.quad(face,v(0,0),v(l,0),v(l,head-.08),v(0,head-.08))}
@@ -117,5 +118,5 @@ export function grounds(s:Stage,q:Signs){
  paling(b,[[-39.6,64.9],[-39.6,60.6],[-32.4,60.6],[-32.9,66.9]],low);paling(b,[[-27.2,66.2],[-27.4,60.6],[24.9,60.6],[25.3,65.8]],low);paling(b,[[30.3,66.6],[30.2,60.6],[39.6,60.6],[39.8,65]],low)
  deck(b,q,-23.6,62.3,low)
  for(const [x0,x1,k] of [[-32.4,-27.4,-1],[25,30.2,1]] as const)way.quad(sand,[x0+k*22,.05,96],[x1+k*22,.05,96],[x1,.03,60.2],[x0,.03,60.2],[0,0,1])
- way.into(green);b.into(root);settle(root,{cell:64})
+ way.into(green);b.into(root);pieces(settle(root,{cell:64}))
 }

@@ -10,7 +10,7 @@ import {paint} from './surfaces'
 const {abs,sin,cos,min,round,floor}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
 // Dark navy, now and then a shell from another batch, and a paler blue in the last row of a tier.
-export const navy=(seed:number)=>(x:number,row:number)=>{const a=hash(round(x*2)+seed,row);return a<.012?0x46423a:a<.05?0x36578c:[0x2b3856,0x2f3d5e,0x344466][floor(a*61)%3]}
+export const navy=(seed:number)=>(x:number,row:number)=>{const a=hash(round(x*2)+seed,row);return a<.012?0x46423a:a<.05?0x36578c:[0x38476f,0x3d4e78,0x435680][floor(a*61)%3]}
 const grey=()=>paint('sheet',0x8a8f95)
 // A strip of cloth from x0 to x1, one length after the other.
 export function strip(t:Tiers,cloth:Cloth,kind:'low'|'band'|'rose'|'walk',x0:number,x1:number,y0:number,y1:number,z:number,from=0,start=x0,scale=1){
@@ -162,10 +162,12 @@ export function screenFrame(t:Tiers,x0:number,x1:number,z:number,y0:number,y1:nu
 }
 // Poles behind the last row and the flags of the teams, most of them asleep.
 const teams=['JPN','SWE','USA','BEL','NED','GER','GBR','FRA','SUI','IRL','BRA','ESP','ITA','CAN','MEX','AUS','NZL','DEN','NOR','POR','AUT','POL','UAE','FIN','CHN','QAT','GRE']
-export function poles(t:Tiers,list:readonly number[],z:number,y0:number,y1:number,from:number){
+export function poles(t:Tiers,list:readonly number[],z:number,y0:number,y1:number,from:number,flies:(i:number)=>boolean=()=>true){
  const {b,low}=t,white=paint('steel',0xe4e6e6)
  list.forEach((x,i)=>{
   b.pipe(white,[[x,y0,z],[x,y1,z]],.05,low?3:6,.028);b.slab(paint('zinc',0xc9b27a),x,y1+.05,z,.09,.1,.09)
+  // Only those beside the screen carry one, the outer poles stay bare (0032 and 1063).
+  if(!flies(i))return
   // The wind of the bay comes in the evening, and only the upper half of a flag lifts in it.
   const team=teams[(i+from)%teams.length],p=t.world([x+.05,y1-.12,z]);t.stage.flown.push({at:p,w:1.5,h:1,team,dir:-2.2+.3*(hash(i,from)-.5),force:.34+.22*hash(i,from)})
  })

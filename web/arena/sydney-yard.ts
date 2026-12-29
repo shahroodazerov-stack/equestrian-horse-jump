@@ -17,7 +17,7 @@ const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-
 // Hexagonal, white timber, a grey hipped roof with a cap, rails crossed below and a board cut in curves under the eave.
 function pavilion(s:Stage,q:Signs,x:number,z:number,yaw:number,seed:number){
  const {low}=s,b=new Body(),root=group(s.root,x,0,z);root.rotation.y=yaw;root.name='Pavilion'
- const white=paint('steel',0xe9e7df),tile=paint('sheet',seed?0x70756f:0x6a706e),dark=paint('render',0x2a2c2b),R=2.12,E=2.85,y0=.3,eave=2.62,top=4.02,p=(i:number,r:number,y:number):P3=>[r*sin(i*PI/3+PI/6),y,r*cos(i*PI/3+PI/6)]
+ const white=paint('steel',0xe9e7df),tile=paint('slate',seed?0x8b8271:0x857c6b),dark=paint('render',0x2a2c2b),R=2.12,E=2.85,y0=.3,eave=2.62,top=4.02,p=(i:number,r:number,y:number):P3=>[r*sin(i*PI/3+PI/6),y,r*cos(i*PI/3+PI/6)]
  const mix=(a:P3,c:P3,t:number):P3=>[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t,a[2]+(c[2]-a[2])*t]
  for(let i=0;i<6;i++){
   const A=p(i,R,0),C=p(i+1,R,0),up=(o:P3,y:number):P3=>[o[0],y,o[2]]
@@ -27,9 +27,8 @@ function pavilion(s:Stage,q:Signs,x:number,z:number,yaw:number,seed:number){
   else for(let k=0;k<2;k++)b.bar(white,mix(up(A,.1+k*.0),up(C,.1),.12),mix(up(A,.1),up(C,.1),.88),.5-k*.2,.12+k*.1)
   // Slats under the eave and a curved bracket at each post.
   b.bar(white,up(A,eave-.38),up(C,eave-.38),.05,.06,false);b.bar(white,up(A,eave-.03),up(C,eave-.03),.09,.12,false);if(!low){for(let k=1;k<13;k++)b.bar(white,mix(up(A,eave-.36),up(C,eave-.36),k/13),mix(up(A,eave-.06),up(C,eave-.06),k/13),.03,.022,false);for(const [m,n] of [[A,C],[C,A]] as const){let o=up(m,eave-.9);for(let k=1;k<=4;k++){const t=k/4,e=mix(up(m,eave-.9),up(n,eave-.9),.2*t*t);const w:P3=[e[0],eave-.9+.5*sin(t*PI/2),e[2]];b.bar(white,o,w,.05,.05,false);o=w}}}
-  // Sheet from the eave to the cap, its ribs running down, and the lining under it.
-  const a=p(i,E,eave+.02),c=p(i+1,E,eave+.02),d=p(i,.34,top),e=p(i+1,.34,top),k=.9+.16*hash(i,seed);b.hue=[k,k,k];b.quad(tile,a,c,e,d,[0,1,0]);b.hue=undefined;b.quad(white,c,a,up(A,eave+.12),up(C,eave+.12));b.quad(white,mix(a,[a[0],a[1]-.14,a[2]],1),mix(c,[c[0],c[1]-.14,c[2]],1),c,a);b.bar(paint('sheet',0x7f8582),a,d,.09,.06,false)
-  if(!low)for(let j=1;j<13;j++)b.bar(tile,mix(a,c,j/13),mix(d,e,j/13),.028,.05,false)
+  // Weathered shingles from the eave to the cap, a grey brown in every photograph, and the lining under them.
+  const a=p(i,E,eave+.02),c=p(i+1,E,eave+.02),d=p(i,.34,top),e=p(i+1,.34,top),k=.9+.16*hash(i,seed);b.hue=[k,k,k];b.quad(tile,a,c,e,d,[0,1,0]);b.hue=undefined;b.quad(white,c,a,up(A,eave+.12),up(C,eave+.12));b.quad(white,mix(a,[a[0],a[1]-.14,a[2]],1),mix(c,[c[0],c[1]-.14,c[2]],1),c,a);b.bar(paint('timber',0x7d7464),a,d,.09,.06,false)
  }
  b.turn(tile,0,0,[[.44,top-.03],[.42,top+.16],[.1,top+.42],[0,top+.5]],low?6:10)
  // Two navy cloths between posts, a table, the radio, a cool box, cups. One chair stands empty.

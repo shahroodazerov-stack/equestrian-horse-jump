@@ -18,7 +18,7 @@ const {max,min,hypot,abs,sin,cos,PI}=Math
 export const scanNames=['eric','carla','claudia','sophia','nathan','manuel','kana','shorts'] as const
 export type ScanName=(typeof scanNames)[number]|`${'f'|'m'|'p'|'w'|'b'|'g'|'k'|'s'}${0|1|2}${number}`
 // What they can have on or in the hand. Each is made to the measure of whoever wears it.
-export const wearable=['cap','glasses','headset','badge','radio','phone','cup'] as const
+export const wearable=['cap','glasses','headset','badge','radio','phone','film','cup'] as const
 export type Wear=(typeof wearable)[number]
 type V3=[number,number,number]
 type Row={name:ScanName,light:[number,number,number],top?:number,legs?:number,joints:number[],crown:[number,number,number,number],eyes:[number,number,number,number],nod:number,tall:number,corners:number,shape:[number,number][],levels:[number,number][]}
@@ -103,20 +103,39 @@ function piecesOf(s:Scan):Record<Wear,Piece>{
  for(let i=0;i<l.length;i+=3)if([0,1,2].every(k=>trunk.has(s.limb[l[i+k]*4])))faces.push([at(l[i]),at(l[i+1]),at(l[i+2])])
  const reach=(y:number,c:number,way:0|2,side=1)=>{const o=way?0:2;let far=0;for(const [a,b,d] of faces){const x1=b[1]-a[1],y1=b[o]-a[o],x2=d[1]-a[1],y2=d[o]-a[o],n=x1*y2-x2*y1;if(abs(n)<1e-9)continue;const u=((y-a[1])*y2-(c-a[o])*x2)/n,v=((c-a[o])*x1-(y-a[1])*y1)/n;if(u>=-.01&&v>=-.01&&u+v<=1.01)far=max(far,side*(a[way]+u*(b[way]-a[way])+v*(d[way]-a[way])))}return far}
  // The cap: the same shape as on the heads of the public.
- {const rings=[0,.14,.27,.34,.42,.55,.60,line,.67,.78,.90,1],n=22,g=new T.BufferGeometry(),p:number[]=[],uv:number[]=[],index:number[]=[]
-  rings.forEach((t,i)=>{for(let j=0;j<=n;j++){const q=j/n*2*PI,[x,y,z]=hatAt('cap',t,q);p.push(fx+x*size,fy+y*size,fz+z*size);uv.push(t,cos(q));if(i&&j<n){const a=(i-1)*(n+1)+j,b=a+1,c=a+n+1;index.push(a,b,c,b,c+1,c)}}})
-  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);/* The crown is one point, and a corner without a face has no side of its own. */g.computeVertexNormals();for(let j=0;j<=n;j++)g.attributes.normal.setXYZ(j,0,1,0);add(out.cap,g,B.head,(_,u)=>[0xffffff,u.x>line&&u.y>.38?second:first])
+ {const rings=[0,.07,.14,.21,.28,.35,.43,.52,.60,line,.67,.78,.90,1],n=36,g=new T.BufferGeometry(),p:number[]=[],uv:number[]=[],index:number[]=[]
+  rings.forEach((t,i)=>{for(let j=0;j<=n;j++){const q=j/n*2*PI,[x,y,z]=hatAt('cap',t,q);p.push(fx+x*size,fy+y*size,fz+z*size);uv.push(t,j/n);if(i&&j<n){const a=(i-1)*(n+1)+j,b=a+1,c=a+n+1;index.push(a,b,c,b,c+1,c)}}})
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);/* The crown is one point, and a corner without a face has no side of its own. */g.computeVertexNormals();for(let j=0;j<=n;j++)g.attributes.normal.setXYZ(j,0,1,0);/* How far from a seam, how far from the middle, how far to the front. */add(out.cap,g,B.head,(_,u)=>{const q=u.y*2*PI,f=cos(q);return [Math.round(255*abs(sin(3*q)))<<16|Math.round(254*u.x)<<8|Math.round(127*f+127),u.x>line&&f>.38?second:first]})
   const knob=new T.SphereGeometry(.007,8,5,0,2*PI,0,PI/2);knob.scale(1,.6,1);knob.translate(fx+hatAt('cap',0,0)[0]*size,fy+hatAt('cap',0,0)[1]*size-.001,fz);add(out.cap,knob,B.head,0xffffff,second)}
- // Dark glasses. They follow the brow, a finger before the eyes.
- {const [ex,y,ez,apart]=s.eyes,rim=0x16171a,bow=(c:number)=>ex+.013-.055*(c/.060)**2*.45
+ // Dark glasses. Six shapes as they are sold on a beach and at a petrol station, each for some of them. They rest on the nose and stay clear of
+ // brow and cheek: laid by a rule and not by the face, half of each glass was under the skin and what was left had ragged edges.
+ {const [ex,y,ez,apart]=s.eyes,c0=cos(s.nod),d0=-sin(s.nod),[hx,hy]=joint(J,B.head),up=(p:V3):V3=>{const u=p[0]-hx,v=p[1]-hy;return [hx+u*c0+v*d0,hy-u*d0+v*c0,p[2]]},near=s.index[0],face:[V3,V3,V3][]=[]
+  for(let i=0;i<near.length;i+=3){if(s.limb[near[i]*4]!==B.head)continue;const t=[up(at(near[i])),up(at(near[i+1])),up(at(near[i+2]))] as [V3,V3,V3];if(t.some(p=>abs(p[1]-y)<.045&&p[0]>fx-.03))face.push(t)}
+  // How far the head comes out at a place: forward at a height and a side, or to a side at a depth and a height.
+  const out_=(p:number,q:number,way:0|2,side:number)=>{const o=way?0:2;let far=-1;for(const [a,b,d] of face){if(a[1]<p&&b[1]<p&&d[1]<p||a[1]>p&&b[1]>p&&d[1]>p||a[o]<q&&b[o]<q&&d[o]<q||a[o]>q&&b[o]>q&&d[o]>q)continue;const x1=b[1]-a[1],y1=b[o]-a[o],x2=d[1]-a[1],y2=d[o]-a[o],n=x1*y2-x2*y1;if(abs(n)<1e-10)continue;const u=((p-a[1])*y2-(q-a[o])*x2)/n,v=((q-a[o])*x1-(p-a[1])*y1)/n;if(u>=0&&v>=0&&u+v<=1)far=max(far,side*(a[way]+u*(b[way]-a[way])+v*(d[way]-a[way])))}return far}
+  let own=0;for(const c of s.name)own=(own*31+c.charCodeAt(0))%997;const woman=/^[fpsw]|carla|claudia|sophia|kana/.test(s.name)
+  //                    half as wide, half as high, how square, wrapped round (the radius), edge, colour of the edge, of the glass above and below
+  const kinds:[number,number,number,number,number,number,number,number][]=[[.0252,.0190,3.2,.125,.0034,0x15161a,0x0d0e10,0x2b2a29],[.0275,.0232,2.5,.115,.0013,0x8d7a4c,0x11130f,0x3f4330],[.0325,.0178,2.9,.078,.0009,0x1b1d22,0x0a0c12,0x1b2230],
+   [.0282,.0240,2.7,.120,.0034,0x3f271a,0x1a120d,0x4e3827],[.0242,.0222,2.1,.130,.0022,0x2a2320,0x14110f,0x3a2f28],[.0262,.0186,3.8,.120,.0030,0x24304a,0x0e1014,0x2d3036]]
+  const [wide,high,square,bend,rim,edge,above,below]=kinds[(woman?[3,0,4,1,3,5]:[0,2,1,5,1,2])[own%6]],pilot=wide===.0275,drop=y-.0015,n=24,mean=max(apart,wide+.0075)
+  // The outline: flat along the brow, fuller below on the outside, and with the plastic ones the upper corner lifted a little.
+  const line_=(j:number,k:number):[number,number]=>{const q=j/n*2*PI,u=cos(q),v=sin(q),f=1/(abs(u)**square+abs(v)**(v>0?square+.8:square))**(1/square),a=u*f,b=v*f;return [a*wide*(1-(pilot?.05:.10)*max(0,-b))*(1+k*rim/wide)+(pilot?.0022*max(0,-b):.0010*max(0,b)),b*high*(1+k*rim/high)+(rim>.003?.0022*max(0,a)*max(0,b):0)-(pilot?.0016*max(0,-a)*max(0,b):0)]}
+  const curve=(z:number,b:number)=>-z*z/(2*bend)+.085*b
+  let lie=ex+.0145;for(let j=0;j<n;j+=2)for(const k of [.55,1]){const [a,b]=line_(j,1),z=mean+a*k;if(z<.0135)continue;for(const e of [-1,1])lie=max(lie,out_(drop+b*k,ez+e*z,0,1)+.0028-curve(z,b*k))}
+  lie=min(lie,ex+.030);const spot=(e:number,a:number,b:number,k=0):V3=>[lie+curve(mean+a,b)+k,drop+b,ez+e*(mean+a)],shell=(e:number,rings:[number,number][],closed:boolean)=>{
+   const g=new T.BufferGeometry(),p:number[]=[],uv:number[]=[],index:number[]=[];if(closed){p.push(...spot(e,0,0,rings[0][1]+.0008));uv.push(0,.5)}const o=closed?1:0
+   rings.forEach(([k,deep],i)=>{for(let j=0;j<n;j++){const [a,b]=line_(j,max(0,k-1)*1),m=min(1,k);p.push(...spot(e,a*m,b*m,deep));uv.push(0,.5+.5*b*m/high);const c=(j+1)%n;if(i)index.push(o+(i-1)*n+j,o+(i-1)*n+c,o+i*n+j,o+i*n+j,o+(i-1)*n+c,o+i*n+c);else if(closed)index.push(0,o+c,o+j)}})
+   if(!closed===e>0)for(let i=0;i<index.length;i+=3)[index[i],index[i+1]]=[index[i+1],index[i]]
+   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();return g}
+  const tint=(a:number,b:number,k:number)=>{let c=0;for(const h of [16,8,0])c|=Math.round((a>>h&255)*(1-k)+(b>>h&255)*k)<<h;return c}
   for(const e of [-1,1]){
-   const g=new T.BufferGeometry(),p:number[]=[],index:number[]=[],n=18;p.push(bow(apart),y,ez+e*apart)
-   for(const r of [.55,1])for(let j=0;j<n;j++){const q=j/n*2*PI,u=cos(q),v=sin(q),k=r/(abs(u)**3.2+abs(v)**3.2)**(1/3.2),a=u*k*.0245,b=v*k*(.0195+.0025*u*e*-1);p.push(bow(apart+a*1)-.006*(v*k)**2,y-.001+b,ez+e*(apart+a))}
-   for(let j=0;j<n;j++){const a=1+j,b=1+(j+1)%n;index.push(0,a,b,a,a+n,b,b,a+n,b+n)}if(e<0)for(let i=0;i<index.length;i+=3)[index[i],index[i+1]]=[index[i+1],index[i]]
-   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals();add(out.glasses,g,B.head,0x0b0c0e,glossy)
-   const edge=apart+.0245,outer:V3=[bow(edge),y+.007,ez+e*edge],ear:V3=[fx-.010,y+.004,fz+e*.079*size];add(out.glasses,pipe([outer,[(outer[0]*2+ear[0])/3,y+.007,(outer[2]+2*ear[2])/3],ear,[ear[0]-.022,y-.014,ear[2]*.98]],.0021,5,8),B.head,rim)
+   add(out.glasses,shell(e,[[.55,.0004],[1,0]],true),B.head,(_,uv)=>[tint(above,below,min(1,max(0,1.15-uv.y*1.3))),glossy])
+   add(out.glasses,shell(e,[[1,.0002],[1.0001,.0016],[2,.0012],[2,-.0022]],false),B.head,edge,glossy)
+   const [a,b]=line_(1.6,1),hinge=spot(e,a,b*.72,-.001),ear:V3=[fx-.016,y-.001,0],way:V3[]=[hinge];for(const t of [.16,.4,.7,1]){const x=hinge[0]+(ear[0]-hinge[0])*t,h=hinge[1]+(ear[1]-hinge[1])*t;way.push([x,h,ez+e*max((mean+a)*(1-t)+.074*size*t,min((mean+a)*(1-t)+.084*size*t,out_(h,x,2,e)+.0018))])}
+   const last=way[4];way.push([last[0]-.020,last[1]-.013,last[2]-e*.002]);const arm=pipe(way,1,4,12),q=arm.attributes.position,mid=new T.CatmullRomCurve3(way.map(p=>new T.Vector3(...p)));for(let i=0;i<q.count;i++){const m=mid.getPointAt(Math.floor(i/5)/12);q.setXYZ(i,m.x+(q.getX(i)-m.x)*.0014,m.y+(q.getY(i)-m.y)*(rim>.0025?.0034:.0016),m.z+(q.getZ(i)-m.z)*.0014)}
+   arm.computeVertexNormals();add(out.glasses,arm,B.head,edge,glossy)
   }
-  add(out.glasses,pipe([[bow(apart-.0245),y+.006,ez-apart+.0245],[bow(0)+.001,y+.009,ez],[bow(apart-.0245),y+.006,ez+apart-.0245]],.0022,5,5),B.head,rim)}
+  const [ia,ib]=line_(n/2-2,1),bridge=(h:number,r:number)=>add(out.glasses,pipe([spot(-1,ia,h),[lie+curve(0,h)+.0012,drop+h+.0016,ez],spot(1,ia,h)],r,5,6),B.head,edge,glossy);bridge(ib*(pilot?.10:.45),rim>.0025?.0024:.0013);if(pilot)bridge(high*.80,.0012)}
  // A headset for whoever talks to the control van: one ear covered, one ear free, the microphone at the corner of the mouth.
  {const y=s.eyes[1]-.012,half=.088*size,top=fy+.176*size,g=pipe([[fx-.012,y+.02,fz+half],[fx-.012,y+.085*size,fz+half*.93],[fx-.010,top,fz],[fx-.012,y+.085*size,fz-half*.93],[fx-.012,y+.02,fz-half]],.0055,6,18);add(out.headset,g,B.head,0x17181b)
   for(const e of [-1,1]){const c=new T.CylinderGeometry(e>0?.034:.018,e>0?.036:.020,.020,14);c.rotateX(PI/2);c.translate(fx-.014,y,fz+e*(half+.002));add(out.headset,c,B.head,e>0?0x1d1f22:0x2a2c30)}
@@ -129,6 +148,11 @@ function piecesOf(s:Scan):Record<Wear,Piece>{
  // A radio on the belt behind the right hip, where the arm does not meet it.
  {const y=joint(J,B.pelvis)[1]+.09,z=.095,x=min(-.06,-reach(y,z,0,-1),-reach(y-.05,z,0,-1)),g=new T.BoxGeometry(.034,.115,.056);g.translate(x-.017,y-.015,z);add(out.radio,g,B.pelvis,0x191b1e);const a=new T.CylinderGeometry(.004,.0055,.11,6);a.translate(x-.017,y+.095,z+.018);add(out.radio,a,B.pelvis,0x101113)}
  {const h=handOf(J,1),g=new T.BoxGeometry(.150,.0085,.073),m=basis(h.x,h.y,h.z,plus(plus(h.at,h.x,.088),h.y,.022));g.applyMatrix4(m);add(out.phone,g,B.hand_r,0x121316,glossy)
+  // Whoever takes a picture holds it by its edges, upright between the thumb and the fingers and flat to the face, not in the palm.
+  {const f=basis(h.x,h.y,h.z,plus(plus(h.at,h.x,.082),h.y,.054)),b=new T.BoxGeometry(.152,.073,.0085),eye=new T.BoxGeometry(.034,.032,.0022),lens=[-1,1].map(e=>new T.CylinderGeometry(.0062,.0062,.0016,10).rotateX(PI/2).translate(.0525+.0075*e,.0165-.0065*e,0));b.applyMatrix4(f);add(out.film,b,B.hand_r,0x2b2d31,glossy);{const q=eye.clone().translate(.0525,.0165,-.0053);q.applyMatrix4(f);add(out.film,q,B.hand_r,0x1b1c1f,glossy);for(const o of lens){const r=o.clone().translate(0,0,-.0068);r.applyMatrix4(f);add(out.film,r,B.hand_r,0x07080a,glossy)}}
+   // On the side of the thumb lies the glass, and on it the ring, small: sky, the stand across, the ground, and under it the black bar with the button.
+   {const q=new T.PlaneGeometry(.146,.067,9,1).translate(0,0,.0046),picture=(x:number)=>x<-.050?0x0a0b0c:x<-.024?0x8d8873:x<.008?0xa39d86:x<.024?0x4a4d49:x<.040?0xa9bdcf:0x7d9fc4;q.applyMatrix4(f);const u=q.toNonIndexed(),n=u.getAttribute('position').count,X=(i:number)=>(i-4.5)*.146/9,tones:number[]=[];for(let i=0;i<9;i++)for(let j=0;j<6;j++)tones.push(picture(X(i+.5)));u.computeVertexNormals();let j=0;add(out.film,u,B.hand_r,()=>[tones[min(n-1,j++)],plain])
+    const dot=new T.CircleGeometry(.0068,10).translate(-.0615,0,.0049);dot.applyMatrix4(f);add(out.film,dot,B.hand_r,0xe8e8e6)}}
   const c=new T.CylinderGeometry(.041,.030,.112,14,1,true),lid=new T.CylinderGeometry(.043,.043,.010,14);lid.translate(0,.058,0);const grip=basis(h.x,h.z,cross(h.x,h.z),plus(plus(h.at,h.x,.085),h.y,.046));for(const [q,k] of [[c,0xf2f0ea],[lid,0x2a2522]] as const){q.applyMatrix4(grip);add(out.cup,q,B.hand_r,k)}}
  return out
 }
@@ -139,13 +163,19 @@ const posed=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  attribute vec4 limb,pull,tone;
  varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 around,tone_;flat varying int slot_;flat varying float layer_;
+ float arms_;
  vec3 posed(){
   slot_=int(getIndirectIndex(gl_DrawID));vec4 set_=SLOT(54);on_=uv;tone_=vec4(tone.rgb,floor(tone.a*255./50.+.5));
-  rest_=position*UNIT;vec4 q=vec4(0.),d=vec4(0.),lead=SLOT(int(limb.x+.5)*2);vec3 mean_=vec3(0.);
-  for(int i=0;i<4;i++){float w=pull[i];if(w<=0.)continue;int b=int(limb[i]+.5);b=b>25?68+2*(b-26):2*b;vec4 a=SLOT(b),e=SLOT(b+1);float s=dot(a,lead)<0.?-w:w;q+=a*s;d+=e*s;mean_+=w*(rest_+2.*cross(a.xyz,cross(a.xyz,rest_)+a.w*rest_)+2.*(a.w*e.xyz-e.w*a.xyz+cross(a.xyz,e.xyz)));}
-  float l=1./length(q);q*=l;d*=l;vec3 p=rest_+2.*cross(q.xyz,cross(q.xyz,rest_)+q.w*rest_)+2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
+  rest_=position*UNIT;vec3 r_=rest_;
+  // A leg without trousers is slimmer than they were, most above the ankle.
+  {float bare_=floor(SLOT(64).w/4.),y=rest_.y;if(bare_>.5&&y<-.22&&abs(rest_.z)<.25){float w=bare_-1.,hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=smoothstep(hem_+.005,hem_-.02,y)*(mix(.18+.06*smoothstep(-.45,-.6,y),.14,w)+.20*smoothstep(-.60,-.76,y))*(1.-.45*smoothstep(-.80,-.86,y));r_.xz=mix(r_.xz,vec2(mix(mix(.004,-.015,smoothstep(-.35,-.7,y)),mix(-.022,-.063,smoothstep(-.35,-.6,y)),w),sign(rest_.z)*(.099-.045*(y+.42))),k_);}}
+  vec4 q=vec4(0.),d=vec4(0.),lead=SLOT(int(limb.x+.5)*2);vec3 mean_=vec3(0.);float arm_=0.,trunk_=0.;
+  for(int i=0;i<4;i++){float w=pull[i];if(w<=0.)continue;int b=int(limb[i]+.5);if(b==UPPER||b==UPPER+1)arm_+=w;else if(b==COLLAR||b==COLLAR+1||b==SPINE)trunk_+=w;b=b>25?68+2*(b-26):2*b;vec4 a=SLOT(b),e=SLOT(b+1);float s=dot(a,lead)<0.?-w:w;q+=a*s;d+=e*s;mean_+=w*(r_+2.*cross(a.xyz,cross(a.xyz,r_)+a.w*r_)+2.*(a.w*e.xyz-e.w*a.xyz+cross(a.xyz,e.xyz)));}
+  float l=1./length(q);q*=l;d*=l;vec3 p=r_+2.*cross(q.xyz,cross(q.xyz,r_)+q.w*r_)+2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
   // A common screw keeps a limb thick and blows up the joint, the mean of the bones does the opposite. Cloth lies between.
-  p=mix(p,mean_,.55);vec3 n=normal+2.*cross(q.xyz,cross(q.xyz,normal)+q.w*normal);
+  // At the shoulder it is all of the mean, and a finger lower: these were photographed with the arms held out, and with the arms
+  // down a common screw gave them the shoulder pads of a footballer.
+  float yoke_=min(1.,5.*arm_*trunk_);arms_=min(1.,arm_*1.6);p=mix(p,mean_,mix(.55,1.,yoke_));p.y-=.014*yoke_;vec3 n=normal+2.*cross(q.xyz,cross(q.xyz,normal)+q.w*normal);
   at_=p;vec4 place=SLOT(52);float s=sin(place.w),c=cos(place.w),size=SLOT(53).w;p.xz*=SLOT(58).w;
   slope_=vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*sign(size);layer_=set_.x;
   around=vec4(set_.z,set_.w,p.y,distance(cameraPosition,place.xyz));
@@ -153,13 +183,14 @@ const posed=`
  }`
 const vertex=(s:T.WebGLProgramParametersWithUniforms,stage:{value:T.DataTexture})=>{
  s.uniforms.stage=stage
- s.vertexShader=s.vertexShader.replace('#include <batching_pars_vertex>','#include <batching_pars_vertex>\n'+posed.replace('UNIT',(32767/unit).toFixed(7)))
+ s.vertexShader=s.vertexShader.replace('#include <batching_pars_vertex>','#include <batching_pars_vertex>\n'+posed.replace('UNIT',(32767/unit).toFixed(7)).replaceAll('UPPER',String(B.upperarm_l)).replaceAll('COLLAR',String(B.clavicle_l)).replace('SPINE',String(B.spine_03)))
   .replace('#include <batching_vertex>','mat4 batchingMatrix=mat4(1.);').replace('#include <begin_vertex>','vec3 transformed=posed();').replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);')
   .replace('#include <shadowmap_vertex>',`
   #ifdef USE_SHADOWMAP
   // Hair is thin sheets over a bowl, a finger or two apart, and each laid a black band on the next. What is behind the brow takes its shadow outside of all of them.
   {vec3 k_=at_-SLOT(62).xyz;float l_=length(k_),w_=smoothstep(.06,.02,k_.x)*smoothstep(-.07,-.02,k_.y)*step(l_,.24);vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);k_/=max(l_,.01);
-   worldPosition.xyz+=mix(.018*normalize(slope_),.055*(vec3(s,0.,c)*k_.x+vec3(0.,k_.y,0.)+vec3(-c,0.,s)*k_.z*sign(SLOT(53).w)),w_);}
+   // The picture of the sun is taken of a body with fewer corners. At a bent shoulder that one lies two fingers farther out, and the sleeves were black.
+   worldPosition.xyz+=mix((.018+.034*arms_)*normalize(slope_),.055*(vec3(s,0.,c)*k_.x+vec3(0.,k_.y,0.)+vec3(-c,0.,s)*k_.z*sign(SLOT(53).w)),w_);}
   #endif
   #include <shadowmap_vertex>`)
 }
@@ -198,46 +229,74 @@ function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:num
   s.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,worn;uniform float grain;uniform vec4 mean[${layers}];uniform vec4 brim[${layers}];
- varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_,lines_,hair_;
+ varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_,lines_,hair_,cap_,within_;
  float hash_(float n){return fract(sin(n*12.9898)*43758.5453);}float lane_(float x){float i=floor(x),f=x-i;return mix(hash_(i),hash_(i+1.),f*f*(3.-2.*f));}
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
 ${crowdLight}
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+s.fragmentShader.replace('#include <map_fragment>',`
   vec4 how=SLOT(55),own=SLOT(64);if(how.x<1.&&grit(gl_FragCoord.xy)>=how.x)discard;
-  int me=int(layer_+.5);vec4 seen_=texture(tiles,vec3(on_,layer_));vec3 c_=seen_.rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;lines_=0.;hair_=0.;
+  int me=int(layer_+.5);vec4 seen_=texture(tiles,vec3(on_,layer_),-.5);vec3 c_=seen_.rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;lines_=0.;hair_=0.;cap_=0.;within_=0.;
   if(code<.5){
    ${book?'// The tips of their hair are painted on thin sheets.\n   if(seen_.a<.42)discard;':''}
    // Under a cap there is no hair, or it would come through.
    if(SLOT(66).w>.5){vec4 o=brim[me];vec2 h=rest_.xy-o.xy;float c=cos(o.z),d=sin(o.z);if(o.y+h.x*d+h.y*c+(cloth.b>.25&&h.x<-.01?.026:0.)>abs(o.w))discard;}
    {vec4 o=brim[me];if(o.w<0.)cloth.b*=1.-smoothstep(-.045,-.03,rest_.x-o.x)*smoothstep(.0,-.02,rest_.y-o.y);}
+   // Half a point of a pale hem that is not dyed shines on a navy shirt like chalk: the dye goes up to the very edge.
+   cloth.rg=smoothstep(.10,.46,cloth.rg);
    float l=dot(c_,vec3(.2126,.7152,.0722)),top_=mod(floor(own.w/2.),2.),low_=mod(own.w,2.);
    // Another colour of the same cloth. The folds and the wear of the picture stay, a dark cloth shows them less.
    // The light of the studio is in the picture, and ours comes on top of it: taken as it was, cotton shone like satin.
    float fold=max(.02,l/mean[me].x),crease=max(.02,l/mean[me].y);
    c_=mix(c_*mix(1.,pow(fold,-.18),cloth.r),SLOT(53).rgb*clamp(pow(fold,.80),.2,1.9),cloth.r*top_);c_=mix(c_*mix(1.,pow(crease,-.36),cloth.g*(1.-low_)),own.rgb*clamp(pow(crease,.60),.3,1.6),cloth.g*low_);
+   // On a hot day half of them are in shorts. Nobody in the library is, so below the hem the leg gets the skin of the face, with what is left of the folds as its shape.
+   if(own.w>3.5&&cloth.g>.01){float hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=cloth.g*smoothstep(.007,-.007,rest_.y-hem_);if(k_>0.){vec3 f_=textureLod(tiles,vec3(.82,.176,layer_),5.).rgb;c_=mix(c_,f_*1.05*clamp(pow(crease,.28),.84,1.12)*mix(vec3(1.),vec3(1.03,.94,.91),exp(-pow((rest_.y+.46)/.05,2.)))*(1.-.45*exp(-max(0.,hem_-rest_.y)/.022)),k_);cloth.g*=1.-k_;}}
    // And another colour of hair, for whoever has a double farther along the row.
+   // Black curls that are dyed fair keep the shape of their locks and not the depth of the black between them.
    // The sheets have a white seam where a strand ends, and no hair is three times as light as the rest of the head.
-   vec4 mane=SLOT(65);float lock_=l/mean[me].z;c_=mix(c_*mix(1.,min(1.,1.7/max(lock_,.01)),cloth.b),mane.rgb*clamp(pow(max(lock_,.02),.62),.55,1.4),cloth.b*mane.a);
+   vec4 mane=SLOT(65);float lock_=l/mean[me].z;c_=mix(c_*mix(1.,min(1.,1.7/max(lock_,.01)),cloth.b),mane.rgb*clamp(pow(max(lock_,.02),mix(.62,.34,smoothstep(.06,.26,dot(mane.rgb,vec3(.2126,.7152,.0722))))),.55,1.4),cloth.b*mane.a);
    // Single strands, from the whorl down. The library has a smooth bowl under the sheets, and that was a helmet.
    if(cloth.b>.02&&around.w<16.){vec4 o=brim[me];float a_=atan(rest_.z,o.x-.012-rest_.x),y_=rest_.y-o.y,w_=fwidth(rest_.z)+fwidth(rest_.x)+fwidth(rest_.y),s1=a_*21.+2.2*lane_(y_*17.+a_*3.),s2=a_*67.+2.*lane_(y_*31.+a_*5.);
-    lines_=.62*(lane_(s1)-.5)*smoothstep(.014,.004,w_)+.55*(lane_(s2)-.5)*smoothstep(.0045,.0012,w_);c_*=1.+cloth.b*1.15*lines_;}
+    lines_=.62*(lane_(s1)-.5)*smoothstep(.014,.004,w_)+.55*(lane_(s2)-.5)*smoothstep(.0045,.0012,w_)
+     // The broad locks lie at no even distance, or a head is a pumpkin. On fair hair every shade shows twice as much.
+     +.80*(lane_(a_*7.+2.3*lane_(a_*2.3+own.x*9.)+1.4*lane_(y_*11.+a_*2.)+own.x*5.)-.5)*lane_(a_*1.7+y_*4.+own.x*13.)*smoothstep(.060,.018,w_);
+    c_*=1.+cloth.b*mix(1.15,.72,smoothstep(.10,.34,dot(c_,vec3(.2126,.7152,.0722))))*lines_;}
    float covered=max(cloth.r,max(cloth.g,cloth.b));
-   skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));hair_=cloth.b;gloss_=max((1.-covered)*.35,cloth.b*clamp(.42+.9*lines_,.05,.85));
+   skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));
+   // Through the gap over the strap of a cap one looks into a hollow head, at the inner side of a brow with the sun on it. There is hair in there. Only there: some of them were scanned with the arms held out as high as the neck, and those are no heads.
+   if(SLOT(66).w>.5&&rest_.y>brim[me].y-.06&&abs(rest_.z)<.13&&dot((viewMatrix*vec4(slope_,0.)).xyz,normalize(vViewPosition))<-.10*length(slope_)){within_=1.;covered=1.;skin_=0.;cloth=vec3(0.,0.,.04);c_=mix(vec3(1.25,.95,.70)*max(mean[me].z,.012),mane.rgb,mane.a)*(.45+.35*lane_(rest_.z*140.+3.*lane_(rest_.y*60.)));}
+   // Skin gives back a third of the light and no more. In a studio it was lit until it was as light as paper, and under our sun arms were chalk.
+   // How light it is there says the skin round about and not the point itself, or brows, lids and lips fade with the forehead and a face has no features at five metres.
+   {const vec3 L=vec3(.2126,.7152,.0722);float y_=max(dot(c_,L),1e-3),b_=y_;if(skin_>.2&&around.w<18.)b_=mix(clamp(dot(texture(tiles,vec3(on_,layer_),3.).rgb,L),y_*.5,y_*2.),y_,smoothstep(10.,18.,around.w));
+    // Seventy cheeks in the sun on photographs of these rings have 201, 148 and 126, ours had 242, 173 and 135, in the shade 134, 86 and 54. What a studio
+    // lamp and the curve of the film add to the red and take from the blue comes off here.
+    float t_=b_<.20?1.:.30+.14/b_;vec3 k_=max(c_,vec3(1e-3)),q_=k_;float gb_=k_.g/k_.b,rg_=k_.r/k_.g,fair_=smoothstep(.03,.18,b_);
+    q_.r=k_.g*mix(rg_,1.60+.55*(rg_-1.60),step(1.60,rg_));q_.b=k_.g/mix(gb_,1.24+mix(.6,.22,fair_)*(gb_-1.24),step(1.24,gb_));q_*=y_/max(dot(q_,L),1e-3);c_=mix(c_,q_*t_,skin_);}
+   // Arms of the library are pink as if they had been scalded: three and a half times as much red as green, where skin in the sun has twice as much, and dark skin a little more.
+   if(skin_>.1){float y_=max(dot(c_,vec3(.2126,.7152,.0722)),1e-3),most_=mix(2.75,2.05,smoothstep(.05,.22,y_)),red_=c_.r/max(c_.g,1e-3);if(red_>most_){float g_=c_.r/(most_+.22*(red_-most_));vec3 k_=vec3(c_.r,g_,min(c_.b*g_/max(c_.g,1e-3),g_/1.32));k_*=y_/max(dot(k_,vec3(.2126,.7152,.0722)),1e-3);c_=mix(c_,k_,skin_);}}
+  hair_=cloth.b;gloss_=max((1.-covered)*.35,cloth.b*clamp(.42+.9*lines_,.05,.85));
    // Nobody has white shoes who has stood in a ring for a day: the sand sits in them, most of it along the sole.
    c_*=mix(vec3(1.),vec3(.66,.59,.50),(1.-covered)*(1.-smoothstep(.02,.125,rest_.y-mean[me].w)));
+   // Pale trainers of one plain white looked like socks. The upper is grey cloth, and its rubber sole stays paler and is worn at the toe.
+   {float up_=rest_.y-mean[me].w,pale_=(1.-covered)*smoothstep(.34,.52,l)*(1.-smoothstep(.100,.112,up_));c_*=mix(vec3(1.),mix(vec3(.80,.77,.71),vec3(.36,.37,.40)*(.82+.36*fract(own.x*37.+.3)),smoothstep(.021,.025,up_)),pale_);c_*=1.-.45*pale_*exp(-pow((up_-.023)/.0035,2.));}
   }else if(code<1.5)c_=tone_.rgb*tone_.rgb;
   else if(code<2.5){c_=tone_.rgb*tone_.rgb;gloss_=1.;}
-  else c_=code<3.5?SLOT(66).rgb:SLOT(67).rgb;
+  else{c_=code<3.5?SLOT(66).rgb:SLOT(67).rgb;
+   // A cap is six pieces of cotton with a seam between them, a dark line where the band lies on the brow, rows of stitches on the peak and an edge that is
+   // bound. It has been washed and has lain in a car: the top is bleached and nothing on it is as smooth as a helmet.
+   if(tone_.g<.998&&around.w<20.){float t_=tone_.g*255./254.,near_=1.-smoothstep(5.,20.,around.w),up_=1.-smoothstep(.63,.655,t_),d_=.6*lane_(rest_.x*61.+own.x*40.+2.*lane_(rest_.z*47.))+.4*lane_(rest_.z*83.+3.*lane_(rest_.y*71.+own.x*9.));
+    cap_=near_*(d_-.5)*up_;c_=mix(c_,vec3(dot(c_,vec3(.3,.5,.2)))*1.2+.010,(.10+.24*hash_(own.x*13.))*(.5+d_)*smoothstep(.62,.15,t_)*up_);c_*=1.+.30*cap_;
+    c_*=1.-near_*up_*(.38*(1.-smoothstep(.03,.17,tone_.r))*smoothstep(.06,.16,t_)+.24*exp(-pow((t_-.612)/.022,2.)));
+    float r_=(t_-.65)/.35*7.;c_*=1.-(1.-up_)*(.16*(1.-smoothstep(.06,.20,abs(fract(r_)-.5)))*(1.-smoothstep(4.,8.,around.w))*step(.5,r_)+.20*smoothstep(.955,.975,t_));}}
   diffuseColor.rgb=mix(c_,vec3(dot(c_,vec3(.2126,.7152,.0722))),.08*smoothstep(18.,75.,around.w))*SLOT(54).y;
-  vec3 lean_=normalize(slope_);
+  vec3 lean_=normalize(slope_)*(1.-2.*within_);if(cap_!=0.)lean_=normalize(lean_+cap_*vec3(.55,.2,-.5));
   // And it takes its light from the round of the head, not from the way each sheet happens to lie.
   if(tone_.w<.5&&cloth.b>.05){vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);vec3 k_=at_-SLOT(62).xyz;float l_=max(length(k_),.01);k_/=l_;lean_=normalize(mix(lean_,vec3(s,0.,c)*k_.x+vec3(0.,k_.y,0.)+vec3(-c,0.,s)*k_.z*sign(SLOT(53).w),.75*min(1.,cloth.b*1.4)*smoothstep(.24,.15,l_)));}
   {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),f=sign(SLOT(53).w);vec3 n=vec3(lean_.x*s+lean_.z*c,lean_.y,f*(-lean_.x*c+lean_.z*s));
    vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);shut_=(1.-.75*hides(at_,n,e0.xyz,w0.xyz,.046))*(1.-.75*hides(at_,n,e1.xyz,w1.xyz,.046))*(1.-.5*hides(at_,n,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));}
   ahead_=smoothstep(.14,.34,at_.x)*smoothstep(-.02,.12,at_.y);`)
    // A head of hair is thousands of threads and no polished ball: along its rim black hair shone white under every mast.
-   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=mix(.75,.22,hair_);')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=mix(.75,.22,hair_);material.specularColor*=1.-.6*hair_;')
    .replace('#include <roughnessmap_fragment>',`float roughnessFactor=gloss_>.9?.16:mix(.88,.56,max(skin_,gloss_));${wet?'{float w_=SLOT(56).w*(.36+.64*clamp(lean_.y*1.4+.25,0.,1.));diffuseColor.rgb*=1.-.45*w_*(1.-.6*skin_);roughnessFactor*=1.-.4*w_;}':''}`)
    .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(lean_,0.)).xyz);if(tone_.w>.5&&dot(normal,vViewPosition)<0.)normal=-normal;')
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
@@ -250,11 +309,11 @@ ${crowdLight}
   #endif
   ${crowdLit}
   #if NUM_DIR_LIGHTS>0
-  reflectedLight.directDiffuse*=vec3(1.)+vec3(.34,.07,-.02)*skin_*exp(-5.*max(0.,dot(normal,directionalLights[0].direction)));
+  reflectedLight.directDiffuse*=vec3(1.)+vec3(.20,.05,-.01)*skin_*exp(-5.*max(0.,dot(normal,directionalLights[0].direction)));
   #endif
   reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;`)
  }
- m.customProgramCacheKey=()=>'crowd-scan'+wet+book+layers
+ m.customProgramCacheKey=()=>'crowd-scan2'+wet+book+layers
  const most=slots*(1+wearable.length),mesh=new Company(g,m,most);mesh.name=book?'The public, near':'Scanned people';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true;mesh.visible=false
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=s=>{vertex(s,stage);if(!book)return;s.uniforms.tiles={value:tiles};s.fragmentShader='uniform mediump sampler2DArray tiles;varying vec2 on_;varying vec4 tone_;flat varying float layer_;\n'+s.fragmentShader.replace('#include <map_fragment>','if(tone_.w<.5&&texture(tiles,vec3(on_,layer_)).a<.42)discard;')};depth.customProgramCacheKey=()=>'crowd-scan-shadow'+book;mesh.customDepthMaterial=depth
  const ids=[mesh._indirectTexture,order(most)],starts=[mesh._multiDrawStarts,new Int32Array(most)],counts=[mesh._multiDrawCounts,new Int32Array(most)],shown=[0,0]

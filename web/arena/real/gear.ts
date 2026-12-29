@@ -11,6 +11,7 @@ import {picture} from '../../view/textures'
 import {forRing} from '../../view/ring-files'
 import type {Stage} from './stage'
 import {aside} from './yard'
+import {crate} from './crate'
 
 export type Gear='camera'|'tripod'|'case'|'trunk'|'chair'|'director'|'stool'|'bag'|'crate'|'carton'|'cart'|'truck'|'generator'|'hose'|'hose-flat'|'extinguisher'|'barrow'|'broom'|'quad'|'golf'|'ambulance'|'head'|'array'|'speaker'|'cooler'|'cone'|'cable'|'can'|'toolbox'|'pot'|'terrace'
 export type Put={kind:Gear,x:number,y?:number,z:number,yaw?:number,
@@ -33,6 +34,7 @@ function shape(name:Gear,far:number){
   for(let k=0;k<p.n;k++){for(let j=0;j<3;j++){P[3*k+j]=p.at[j]+d.getUint16(16*k+2*j,true)/65535*p.s;N[4*k+j]=d.getInt8(16*k+8+j)}N[4*k+3]=v[16*k+6]*127;U[2*k]=d.getUint16(16*k+12,true);U[2*k+1]=d.getUint16(16*k+14,true)}
   const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(P,3));q.setAttribute('normal',new T.BufferAttribute(N,4,true));q.setAttribute('uv',new T.BufferAttribute(U,2,true));q.setIndex(new T.BufferAttribute(new Uint32Array(i.buffer),1));q.computeBoundingSphere();q.computeBoundingBox();shapes.set(p.name+p.far,q)
  }
+ for(const f of [0,1])shapes.get('crate'+f)?.dispose(),shapes.set('crate'+f,crate(f))
  return shapes.get(key)!
 }
 // How wide, high and deep a thing is, or nothing where the file is not there (in a test, for example).
@@ -44,6 +46,11 @@ function coat(){
  const m=cloth=new T.MeshStandardMaterial({map:skin![0],normalMap:skin![1],roughness:1,metalness:1,side:T.DoubleSide});m.name='Gear'
  m.onBeforeCompile=q=>{
   q.fragmentShader='vec2 worn_;\n'+q.fragmentShader
+   // One metre away a texel is as large as a thumb, and the blocks the picture was packed in showed on every plain panel. There the hue
+   // comes from the next smaller picture, which is smooth, and a little grain of old paint lies on it.
+   .replace('#include <map_fragment>',`#include <map_fragment>
+   {vec2 t_=vMapUv*vec2(textureSize(map,0)),d_=fwidth(t_);float big_=smoothstep(.9,.35,max(d_.x,d_.y));if(big_>0.){vec3 s_=textureLod(map,vMapUv,2.).rgb,m_=mix(diffuseColor.rgb,textureLod(map,vMapUv,1.).rgb,.6);const vec3 y_=vec3(.2126,.7152,.0722);
+    float g_=fract(sin(dot(floor(t_*7.),vec2(12.9898,78.233)))*43758.5453)-.5;diffuseColor.rgb=mix(diffuseColor.rgb,s_*clamp(dot(m_,y_)/max(dot(s_,y_),.003),.35,2.2)*(1.+.07*g_),big_);}}`)
    // The second picture: slope across and up, roughness, metal.
    .replace('#include <roughnessmap_fragment>','worn_=texture2D(normalMap,vNormalMapUv).ba;float roughnessFactor=clamp(worn_.x,.09,1.);')
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=worn_.y;')

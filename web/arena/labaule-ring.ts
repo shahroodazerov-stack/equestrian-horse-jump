@@ -45,6 +45,23 @@ function stones(f:Face,line:readonly Q[],o:number,low:boolean,r:()=>number,size=
    if(!low&&q-p>size*.8&&r()<.30){const h=.36+.28*r();one(p,q,j,0,h);one(p,q,j,h,1)}else one(p,q,j,0,1)}}
  b.hue=undefined
 }
+// Boulders of grey granite set in a wall end: every stone keeps the ground nearest to its own middle, is worn round and bulges out of the joint.
+function boulders(f:Face,line:readonly Q[],o:number,low:boolean,r:()=>number,size=.2){
+ const b=f.b,m=paint('stone',0xb2afa7),u0=min(...line.map(p=>p[0])),u1=max(...line.map(p=>p[0])),v0=min(...line.map(p=>p[1])),v1=max(...line.map(p=>p[1])),at:Q[]=[]
+ b.hue=[.40,.385,.355];for(let i=1;i<line.length-1;i++)b.tri(m,f.at(...line[0],o),f.at(...line[i],o),f.at(...line[i+1],o))
+ for(let i=0;i<(low?90:700);i++){const p:Q=[u0+(u1-u0)*r(),v0+(v1-v0)*r()],w=size*(low?1.7:1)*(.62+.75*r()*r()+.25*max(0,1-(p[1]-v0)/.4));if(at.every(q=>hypot(q[0]-p[0],(q[1]-p[1])*1.25)>w))at.push(p)}
+ for(const p of at){
+  let poly:Q[]=[...line]
+  for(const q of at){if(q===p||hypot(q[0]-p[0],q[1]-p[1])>size*5)continue;const n:Q=[q[0]-p[0],q[1]-p[1]],l=hypot(...n),d=(a:Q)=>((a[0]-p[0])*n[0]+(a[1]-p[1])*n[1])/l-l/2+.007,out:Q[]=[]
+   for(let i=0;i<poly.length;i++){const a=poly[i],c=poly[(i+1)%poly.length],x=d(a),y=d(c);if(x<=0)out.push(a);if(x*y<0){const t=x/(x-y);out.push([a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t])}}poly=out}
+  if(poly.length<3)continue
+  const soft:Q[]=[];poly.forEach((a,i)=>{const n=poly[(i+1)%poly.length],k=.24+.08*r();soft.push([a[0]+(n[0]-a[0])*k,a[1]+(n[1]-a[1])*k],[a[0]+(n[0]-a[0])*(1-k),a[1]+(n[1]-a[1])*(1-k)])})
+  const mid=soft.reduce<[number,number]>((a,q)=>[a[0]+q[0]/soft.length,a[1]+q[1]/soft.length],[0,0]),k=.66+.62*r(),c_=[[1,.985,.94],[.97,.98,.98],[1.04,.98,.88],[.92,.93,.90],[1.06,.96,.84]][floor(5*r()*r()**.5)],h=o+.020+.022*r(),lean=[(r()-.5)*.12,(r()-.5)*.12],ring=(s:number,d:number)=>soft.map(q=>f.at(mid[0]+(q[0]-mid[0])*s,mid[1]+(q[1]-mid[1])*s,d+(q[0]-mid[0])*lean[0]+(q[1]-mid[1])*lean[1]))
+  b.hue=[k*c_[0],k*c_[1],k*c_[2]];const A=ring(1,o-.02),B=ring(.93,h),C=ring(.62,h+.014),top=f.at(mid[0],mid[1],h+.018)
+  for(let i=0;i<A.length;i++){const j=(i+1)%A.length;b.quad(m,A[i],A[j],B[j],B[i]);if(low)b.tri(m,B[i],B[j],top);else{b.quad(m,B[i],B[j],C[j],C[i]);b.tri(m,C[i],C[j],top)}}
+ }
+ b.hue=undefined
+}
 export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,root:T.Object3D,c:Course,low:boolean,milk:ReturnType<typeof milkWater>,flown:Flown[]):Generator<undefined,Things,undefined>{
  const {b,r,l,person}=k,things:Things=[],g=garden(site,low),near=clearance(c)
  // ---- the boards: cloth on frames of three metres and a half, a black batten behind, and the hedge
@@ -126,8 +143,8 @@ export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,root:T.Object3D,c:
  // ---- the two banks of the old Derby: ends of dry stone cut in a bow, stacks of tarred logs between them, box on top
  for(const [x,z,yaw,L] of [[-40.6,-53.4,PI/2+.2,3.4],[-29.3,-57.2,PI/2+.12,4.3]] as const){
   const f=new Face(b,x,0,z,yaw),W=1.42,H=1.34,bow:Q[]=[[-W,0],[W,0],...Array.from({length:low?5:9},(_,i,n=low?5:9):Q=>{const a=PI*(i+.6)/(n+.2);return [W*cos(a)*.985,.25+(H-.25)*sin(a)**.62]})]
-  for(const s of [-1,1]){const e=f.turned(s*L/2,0,0,s*PI/2);stones(e,bow,.0,low,r,.30);stones(f.turned(s*(L/2-.42),0,0,-s*PI/2),bow,.0,true,r,.5);for(let i=1;i<bow.length;i++){const p=bow[i],q=bow[(i+1)%bow.length];if(q[1]===0&&p[1]===0)continue;b.quad(drystone(),e.at(...p,.03),e.at(...p,-.42),e.at(...q,-.42),e.at(...q,.03));b.quad(drystone(),e.at(...q,.03),e.at(...q,-.42),e.at(...p,-.42),e.at(...p,.03))}}
-  for(const s of [-1,1])for(let j=0;j<3;j++){const o=s*(W-.16-.13*j),y=.17+.29*j,q=.8+.4*r();b.hue=[q,q,q];b.pipe(paint('timber',0x33271e),[f.at(-L/2+.3,y,o),f.at(L/2-.3,y,o)],.165,low?6:10)}b.hue=undefined
+  for(const s of [-1,1]){const e=f.turned(s*L/2,0,0,s*PI/2);boulders(e,bow,.0,low,r,.19);boulders(f.turned(s*(L/2-.42),0,0,-s*PI/2),bow,.0,true,r,.24);for(let i=1;i<bow.length;i++){const p=bow[i],q=bow[(i+1)%bow.length];if(q[1]===0&&p[1]===0)continue;for(const [a,c] of [[.015,-.13],[-.14,-.29],[-.30,-.42]] as const){const k=.62+.5*r(),g=paint('stone',0xb2afa7);b.hue=[k,k*.98,k*.93];b.quad(g,e.at(...p,a),e.at(...p,c),e.at(...q,c),e.at(...q,a));b.quad(g,e.at(...q,a),e.at(...q,c),e.at(...p,c),e.at(...p,a))}b.hue=undefined}}
+  for(const s of [-1,1])for(let j=0;j<3;j++){const o=s*(W-.16-.13*j),y=.17+.29*j,q=.78+.44*r();b.hue=[q,q*(.93+.1*r()),q*(.88+.2*r())];b.pipe(paint('timber',0x7d5236),[f.at(-L/2+.3,y,o),f.at(L/2-.3,y,o)],.165,low?6:10)}b.hue=undefined
   const p=f.at(-L/2+.42,0,0),q=f.at(L/2-.42,0,0);g.hedge([p[0],p[2]],[q[0],q[2]],1.9,.72,{y:.66,piece:9,tint:0xc9d39a})
   // White frames of two poles beside it keep the horses straight.
   for(const s of [-1,1])for(let j=0;j<2;j++){const e=f.turned(s*(L/2+.35+j*3.7),0,0,0),w=paint('timber',0xecebe5);for(const u of [0,s*3.5]){for(const o of [-1,1])b.bar(w,e.at(u,0,o*.34),e.at(u,.62,o*.06),.06,.08)}for(const v of [.30,.60])b.bar(w,e.at(0,v,v<.5?.2:.07),e.at(s*3.5,v,v<.5?.2:.07),.05,.09);if(j===0&&x<-35)break}
@@ -137,13 +154,24 @@ export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,root:T.Object3D,c:
  // ---- what the florists carry in before the first horse: it never stands where this course goes
  const free=(x:number,z:number,m:number)=>near(x,z)>m&&!things.some(t=>hypot(t.x-x,t.z-z)<t.r+.8)
  {
-  // The cart: green boards, yellow wheels, more hydrangeas than it could ever pull.
-  const [x,z]=[-5.4,-4.2];if(free(x,z,2.7)){const f=new Face(b,x,0,z,PI/2-.3),G_=paint('timber',0x1d6a45),Y=paint('timber',0xdcae2b);f.box(G_,-.85,.85,.62,.98,-.48,.48,'');for(const s of [-1,1]){f.box(G_,-.9,.9,.96,1.02,s*.5-.03,s*.5+.03,'b');const h=f.at(.30,.52,s*.60);for(let i=0;i<(low?8:14);i++){const n=low?8:14,a=i*2*PI/n,e=(i+1)*2*PI/n,R=.52,q=(t:number,m:number):P3=>f.at(.30+m*cos(t),.52+m*sin(t),s*.60);b.bar(Y,q(a,R),q(e,R),.05,.05,false);if(i%2===0)b.bar(Y,h,q(a,R),.035,.035,false)}b.bar(G_,f.at(.8,.8,s*.34),f.at(2.1,.45,s*.30),.05,.06)}
-    for(let i=0;i<(low?14:60);i++){const u=-.8+1.6*r(),o=-.45+.9*r(),p=f.at(u,1.05+.34*(1-(u/.95)**2)*(1-(o/.6)**2)+.1*r(),o),{blue,pink,white,violet}=petals;l.knob('hydrangeas',p[0],p[1],p[2],(low?.24:.16)*(.85+.3*r()),[(p[0]-x)*.6,1,(p[2]-z)*.6],{tint:[blue,pink,white,violet,pink][floor(5*r())],ao:.9})}
-    l.dome('geranium',[...f.at(0,1.02,0)],[.62,.2,.78],low?4:14,.26,{from:-.3,shade:.4});things.push({x,z,r:1.1,h:1.4})}
+  // The cart: a tub of green boards wider at the top, on two small wheels with a yellow tyre, more hydrangeas in it than it could ever pull,
+  // and asparagus fern hanging down over the boards at every corner.
+  const spot=([[-32.6,-49.9],[-31.4,-48.6],[-5.4,-4.2]] as const).find(p=>free(p[0],p[1],2.7))
+  if(spot){const [x,z]=spot,f=new Face(b,x,0,z,1.15),green=(k:number)=>{b.hue=[k,k,k];return paint('timber',0x146238)},Y=paint('timber',0xd2a52a),rim=(v:number):[number,number]=>[.66+.24*v,.36+.22*v],y=(v:number)=>.66+.44*v
+   const rows=low?1:4;for(let i=0;i<rows;i++){const v0=i/rows,v1=(i+1)/rows-.012,[a0,o0]=rim(v0),[a1,o1]=rim(v1),k=.82+.36*r(),A=[[-a0,o0],[a0,o0],[a0,-o0],[-a0,-o0]],B=[[-a1,o1],[a1,o1],[a1,-o1],[-a1,-o1]];for(let q=0;q<4;q++){const n=(q+1)%4;b.quad(green(k*(q%2?.92:1)),f.at(A[q][0],y(v0),A[q][1]),f.at(A[n][0],y(v0),A[n][1]),f.at(B[n][0],y(v1),B[n][1]),f.at(B[q][0],y(v1),B[q][1]))}}
+   const [T_,S_]=rim(1);for(const s of [-1,1]){b.bar(green(1.05),f.at(-T_-.03,1.10,s*S_),f.at(T_+.03,1.10,s*S_),.05,.05);b.bar(green(1.05),f.at(s*T_,1.10,-S_),f.at(s*T_,1.10,S_),.05,.05);b.bar(green(.9),f.at(-.95,.62,s*.33),f.at(1.75,.60,s*.27),.06,.07)
+    for(const u of [-.52,.10,.62])b.bar(green(.95),f.at(u,.64,s*(.37+.0)),f.at(u*1.2,1.10,s*(S_+.03)),.05,.04);b.bar(green(.9),f.at(.78,.62,s*.30),f.at(.80,.02,s*.31),.06,.06)}
+   b.bar(green(.8),f.at(-.18,.42,-.52),f.at(-.18,.42,.52),.06,.06)
+   for(const s of [-1,1]){const n=low?10:20,R=.41,q=(t:number,m:number,o=.50):P3=>f.at(-.18+m*cos(t),R+.01+m*sin(t),s*o);for(let i=0;i<n;i++){const a=i*2*PI/n,e=(i+1)*2*PI/n;b.bar(green(.75),q(a,R-.03),q(e,R-.03),.055,.06,false);b.bar(Y,q(a,R-.005,.535),q(e,R-.005,.535),.03,.02,false)}for(let i=0;i<(low?6:10);i++){const a=i*2*PI/(low?6:10);b.bar(green(.95),q(a,.06),q(a,R-.05),.034,.034,false)}b.pipe(Y,[q(0,0,.42),q(0,0,.56)],.065,low?6:9,.05,true)}
+   b.hue=undefined
+   const heap=(u:number,o:number)=>1.10+.30*max(0,1-(u/1.0)**2)*max(.1,1-(o/.72)**2),{blue,pink,white,violet}=petals,colour=(u:number,o:number)=>[violet,pink,white,pink,blue,violet][floor(3+1.7*sin(u*4.1+1)+1.6*sin(o*5.3+u*2)+.9*(r()-.5))%6]
+   for(let i=0,n=low?16:64;i<n;i++){const a=i*2.39996,q=Math.sqrt((i+.5)/n),u=q*cos(a)*.98+.06*(r()-.5),o=q*sin(a)*.64+.06*(r()-.5),p=f.at(u,heap(u,o)+.05*r(),o);l.knob('hydrangeas',p[0],p[1],p[2],(low?.22:.125)*(.85+.4*r()),[(p[0]-x)*.9,1-.5*q,(p[2]-z)*.9],{tint:colour(u,o),ao:.78+.2*r()})}
+   l.dome('geranium',[...f.at(0,1.04,0)],[.98,.26,.66],low?6:34,.24,{from:-.25,shade:.42})
+   for(let i=0,n=low?8:46;i<n;i++){const s=r()<.5?-1:1,side=r()<.6,u=side?-T_+2*T_*r():s*(T_+.04),o=side?s*(S_+.05):-S_+2*S_*r(),h=.26+.34*r()*r()+.10*r(),p=f.at(u,1.12,o);l.card('sedge',p[0],p[1],p[2],h*.55,h,{yaw:6.3*r(),pitch:PI*(.86+.2*(r()-.5)),bend:-.10,ao:.62+.3*r(),sway:.5})}
+   things.push({x,z,r:1.25,h:1.5})}
   // Yellow chrysanthemums shorn to balls on thin black stems, one high and one low, always in pairs.
-  const balls:Ball[]=[];let pairs=0;for(const [x,z] of [[-15.6,12.4],[21.5,-22.6],[-21.4,-45.4],[11.5,38.6],[24.6,15.4],[-9.6,-33.2],[27.4,-52.2],[-20.6,3.2],[7.2,-37.6],[1.5,24.6],[30.6,41.2],[-31.2,31]] as const){if(pairs>6)break;const a=6.3*((pairs*.618+.2)%1),q:Q[]=[[x,z],[x+1.25*cos(a),z+1.25*sin(a)]];if(!q.every(p=>free(p[0],p[1],2.1)))continue;pairs++
-   q.forEach(([X,Z],i)=>{const y=i?1.12:1.74,R=.38+.04*r();for(const s of [0,1,2])b.pipe(black(),[[X+.26*cos(s*2.1),.01,Z+.26*sin(s*2.1)],[X,.10,Z]],.014,3);b.pipe(black(),[[X,0,Z],[X,y,Z]],.017,low?3:5);balls.push([X,y,Z,R]);if(!low)for(let j=0;j<70;j++){const c_=1-2*(j+.5)/70,t=j*2.39996+.5*r(),s=Math.sqrt(1-c_*c_),q=R*(.99+.05*r()),d:[number,number,number]=[s*cos(t),c_,s*sin(t)],w=.050*(.8+.5*r());l.card('marigolds',X+d[0]*q,y+d[1]*q*.95,Z+d[2]*q,w,w,{yaw:atan2(d[0],d[2])+(r()-.5)*1.6,pitch:-Math.asin(c_)+(r()-.5)*1.6,roll:6.3*r(),n:d,sway:.1,tint:petals.lemon.clone().multiplyScalar(.80+.24*r()),ao:.80+.20*c_})}things.push({x:X,z:Z,r:.45,h:y+.4})})}
+  const balls:Ball[]=[];let pairs=0;for(const [x,z] of [[-30.0,-47.4],[-15.6,12.4],[21.5,-22.6],[-21.4,-45.4],[11.5,38.6],[24.6,15.4],[-9.6,-33.2],[27.4,-52.2],[-20.6,3.2],[7.2,-37.6],[1.5,24.6],[30.6,41.2],[-31.2,31]] as const){if(pairs>6)break;const a=6.3*((pairs*.618+.2)%1),q:Q[]=[[x,z],[x+1.25*cos(a),z+1.25*sin(a)]];if(!q.every(p=>free(p[0],p[1],2.1)))continue;pairs++
+   q.forEach(([X,Z],i)=>{const y=i?.98:1.50,R=.38+.04*r();for(const s of [0,1,2])b.pipe(black(),[[X+.26*cos(s*2.1),.01,Z+.26*sin(s*2.1)],[X,.10,Z]],.014,3);b.pipe(black(),[[X,0,Z],[X,y,Z]],.017,low?3:5);balls.push([X,y,Z,R]);things.push({x:X,z:Z,r:.45,h:y+.4})})}
   if(balls.length)root.add(mums(balls,low,rand(1931)));
   // Tubs of upright pine boards, longer than a man's stride and as high as his knee, no two boards of one brown. In them stands what the town
   // gardeners bring in June: striped flax, a slim cypress, a golden one, hydrangeas, and grey and wine red leaves that hang over the edge.
