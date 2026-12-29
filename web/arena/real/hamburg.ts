@@ -291,7 +291,7 @@ const trees:Plant[]=[
  ...([[-90.4,33,17],[-92,-60,18],[-88,-69,15],[-84,-84,16]] as const).map(([x,z,h],i)=>({...tree(x,z,h,i+50,.36,'fir1'),kind:'cypress' as const})),
  // The corner on the left behind the start. They stand well back from the steps of turf, with a row of small tents before them: on the
  // photographs of the afternoon the public there sits in the sun to the last row.
- ...([[-78,52,22],[-83,63,25],[-75,77,24],[-66,89,25],[-56,98,24],[-85,82,26],[-76,97,26],[-93,51,23],[-96,72,24],[-43,105,22],[-31,106,23],[-59,111,25],[-15,103,22],[-22,113,24],[-3,106,20],[4,114,22],[-37,117,24],[-71,113,26]] as const).map(([x,z,h],i)=>tree(x,z,h*1.18,i+60)),
+ ...([[-78,52,22],[-83,63,25],[-75,77,24],[-66,89,25],[-56,98,24],[-85,82,26],[-76,97,26],[-93,51,23],[-96,72,24],[-43,105,22],[-31,106,23],[-59,111,25],[-15,103,22],[-22,113,24],[-3,106,20],[4,114,22],[-37,117,24],[-71,113,26]] as const).map(([x,z,h],i)=>({...tree(x,z,h*1.36,i+60,.78,['maple1+','maple2+','oak1+','maple2+','maple1+'][i%5]),y:-.09*h})),
  // Behind the tent the limes along the road, then the gardens on its other side.
  ...row(13,i=>[-74+i*9.2+2*sin(i*2.2),-110-3.4*abs(sin(i*1.9)),18+6*abs(sin(i*2.7))]).map(([x,z,h],i)=>tree(x,z,h,i+80,.66)),...row(12,i=>[-80+i*12.6+3*sin(i*1.4),-135-6*abs(sin(i*2.3)),19+6*abs(sin(i*1.5))]).map(([x,z,h],i)=>tree(x,z,h,i+100,.7)),
  // Beyond the wall and along the top of the slope on the right, far enough back that no crown grows through a tent.
