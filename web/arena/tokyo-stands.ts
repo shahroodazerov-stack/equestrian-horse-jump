@@ -170,7 +170,7 @@ export function poles(t:Tiers,list:readonly number[],z:number,y0:number,y1:numbe
   if(!flies(i))return
   // The wind of the bay comes in the evening, and only the upper half of a flag lifts in it.
   // On the evening of 1259 it is stronger: all stand out towards the short side, each as far as the next pole.
-  const team=teams[(i+from)%teams.length],p=t.world([x+.05,y1-.12,z]),k=hash(i,from);t.stage.flown.push(t.stage.evening?{at:p,w:2,h:1.36,team,dir:-1.72+.22*(k-.5),force:.78+.2*k}:{at:p,w:1.5,h:1,team,dir:-2.2+.3*(k-.5),force:.34+.22*k})
+  const team=teams[(i+from)%teams.length],p=t.world([x+.05,y1-.12,z]),k=hash(i,from);t.stage.flown.push(t.stage.evening?{at:p,w:2.08,h:1.4,team,dir:-1.70+.16*(k-.5),force:.94+.1*k}:{at:p,w:1.5,h:1,team,dir:-2.2+.3*(k-.5),force:.34+.22*k})
  })
 }
 export const sides={
