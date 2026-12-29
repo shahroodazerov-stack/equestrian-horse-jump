@@ -249,6 +249,15 @@ ${crowdLight}
    // The light of the studio is in the picture, and ours comes on top of it: taken as it was, cotton shone like satin.
    float fold=max(.02,l/mean[me].x),crease=max(.02,l/mean[me].y);
    c_=mix(c_*mix(1.,pow(fold,-.18),cloth.r),SLOT(53).rgb*clamp(pow(fold,.80),.2,1.9),cloth.r*top_);c_=mix(c_*mix(1.,pow(crease,-.36),cloth.g*(1.-low_)),own.rgb*clamp(pow(crease,.60),.3,1.6),cloth.g*low_);
+   // Everybody in the library wore the same pale jeans, and under lamps that blue turned to turquoise. They are dark indigo, stone washed, black,
+   // bleached or grey, by the one who has them on. The seams and the worn knees stay (posed.ts does the same).
+   if(low_<.5&&cloth.g>.01){float o_=fract(SLOT(58).w*31.7+.37),j_;/* Asked of the cloth round about and not of the single point, or the worn knees keep their pale blue in patches with hard edges. */{vec3 d_=textureLod(tiles,vec3(on_,layer_),4.).rgb;j_=cloth.g*max(smoothstep(1.35,1.9,c_.b/max(c_.r,.004)),smoothstep(1.20,1.50,d_.b/max(d_.r,.004)));}
+    vec3 t_=o_<.36?vec3(.034,.047,.088):o_<.62?vec3(.078,.112,.190):o_<.78?vec3(.030,.031,.036):o_<.90?vec3(.150,.195,.270):vec3(.120,.116,.106);c_=mix(c_,t_*clamp(pow(crease,.75),.3,1.8),j_);
+    // What is left of a washed blue lies between red and blue, or shorts of old denim are turquoise in the sun.
+    c_.g=mix(c_.g,min(c_.g,mix(c_.r,max(c_.b,.94*c_.g),.36)),cloth.g*smoothstep(1.04,1.18,max(c_.g,c_.b)/max(c_.r,.004))*smoothstep(1.30,1.12,c_.g/max(c_.b,.004)));}
+   // A shirt of one colour still hangs in folds: across from the arms and slack over the belt. From three metres one sees them, and closer the knit.
+   if(cloth.r>.05&&around.w<14.){float w1_=lane_(dot(rest_,vec3(6.,17.,9.))+2.6*lane_(rest_.z*7.+own.x*11.)+own.x*5.),w2_=lane_(dot(rest_,vec3(-8.,26.,-14.))+2.1*lane_(rest_.y*6.+own.x*3.));
+    c_*=1.+cloth.r*smoothstep(14.,5.,around.w)*(.42*(w1_*.6+w2_*.4-.5)+.10*(hash_(dot(floor(on_*1500.),vec2(1.,57.)))-.5)*smoothstep(3.2,1.6,around.w));}
    // On a hot day half of them are in shorts. Nobody in the library is, so below the hem the leg gets the skin of the face, with what is left of the folds as its shape.
    if(own.w>3.5&&cloth.g>.01){float hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=cloth.g*smoothstep(.007,-.007,rest_.y-hem_);if(k_>0.){vec3 f_=textureLod(tiles,vec3(.82,.176,layer_),5.).rgb;c_=mix(c_,f_*1.05*clamp(pow(crease,.28),.84,1.12)*mix(vec3(1.),vec3(1.03,.94,.91),exp(-pow((rest_.y+.46)/.05,2.)))*(1.-.45*exp(-max(0.,hem_-rest_.y)/.022)),k_);cloth.g*=1.-k_;}}
    // And another colour of hair, for whoever has a double farther along the row.
@@ -304,6 +313,12 @@ ${crowdLight}
    .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(lean_,0.)).xyz);if(tone_.w>.5&&dot(normal,vViewPosition)<0.)normal=-normal;')
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
   #if NUM_DIR_LIGHTS>0
+  // Combed hair shines in a band across the strands, white where the light glances off them and in the colour of the hair a little lower, where it
+  // has been through them. Every lock breaks the band at another height. Without it dark hair was a helmet from behind.
+  if(hair_>.1&&around.w<36.){
+   vec3 up_=(viewMatrix*vec4(0.,1.,0.,0.)).xyz,to_=normalize(vViewPosition),half_v=normalize(to_+directionalLights[0].direction),t_=normalize(up_-normal*dot(up_,normal)+vec3(.02,0.,.01)),lit_=reflectedLight.directDiffuse/max(diffuseColor.rgb,vec3(.004));
+   float o_=.10+.55*lines_+.10*(lane_(rest_.z*31.+own.x*7.)-.5),a_=dot(normalize(t_+normal*(o_-.12)),half_v),b_=dot(normalize(t_+normal*(o_+.14)),half_v),near_=1.-smoothstep(20.,36.,around.w);
+   reflectedLight.directSpecular+=hair_*near_*lit_*(vec3(.105)*pow(max(0.,1.-a_*a_),46.)*clamp(.55+2.2*lines_,.10,1.5)+(diffuseColor.rgb*1.1+.012)*pow(max(0.,1.-b_*b_),11.));}
   // The brim of a hat and the peak of a cap keep the sun off a face. Where the way to the sun goes through the brim, as it lies round this head, there is shade.
   {float hat_=SLOT(67).w,big_=abs(hat_);vec3 r_=rest_-SLOT(63).xyz;if(big_>.1&&dot(r_,r_)<.16&&r_.y<.078*big_){
    vec4 pl=SLOT(52),q=SLOT(10);q.xyz=-q.xyz;float s=sin(pl.w),c=cos(pl.w);vec3 w_=(vec4(directionalLights[0].direction,0.)*viewMatrix).xyz,l_=vec3(w_.x*s+w_.z*c,w_.y,(-w_.x*c+w_.z*s)*sign(SLOT(53).w));l_+=2.*cross(q.xyz,cross(q.xyz,l_)+q.w*l_);
@@ -316,7 +331,7 @@ ${crowdLight}
   #endif
   reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;`)
  }
- m.customProgramCacheKey=()=>'crowd-scan2'+wet+book+layers
+ m.customProgramCacheKey=()=>'crowd-scan3'+wet+book+layers
  const most=slots*(1+wearable.length),mesh=new Company(g,m,most);mesh.name=book?'The public, near':'Scanned people';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=mesh.userData.ownShade=true;mesh.visible=false
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=s=>{vertex(s,stage);if(!book)return;s.uniforms.tiles={value:tiles};s.fragmentShader='uniform mediump sampler2DArray tiles;varying vec2 on_;varying vec4 tone_;flat varying float layer_;\n'+s.fragmentShader.replace('#include <map_fragment>','if(tone_.w<.5&&texture(tiles,vec3(on_,layer_)).a<.42)discard;')};depth.customProgramCacheKey=()=>'crowd-scan-shadow'+book;mesh.customDepthMaterial=depth
  const ids=[mesh._indirectTexture,order(most)],starts=[mesh._multiDrawStarts,new Int32Array(most)],counts=[mesh._multiDrawCounts,new Int32Array(most)],shown=[0,0]

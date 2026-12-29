@@ -36,11 +36,11 @@ class Hall extends Tiers{
   super(stage,at,seed);let y=y0;for(let j=0;j<rows;j++){this.z.push(z0-j*tread);this.y.push(y);y+=climb(k)[min(6,j>>3)]}
  }
  // Rows j0 to j1 between the edges, in groups of the same rise.
- block(j0:number,j1:number,edges:readonly number[],exits:readonly (readonly [number,number])[]=[],full=.97){
+ block(j0:number,j1:number,edges:readonly number[],exits:readonly (readonly [number,number])[]=[],full:number|((x:number,j:number)=>number)=.97){
   for(let a=j0;a<=j1;){
-   let b=a;const up=a+1<this.y.length?this.y[a+1]-this.y[a]:.5;while(b<j1&&(b+1>>3)===(a>>3))b++
+   let b=a;const a_=a,up=a+1<this.y.length?this.y[a+1]-this.y[a]:.5;while(b<j1&&(b+1>>3)===(a>>3))b++
    const cuts=exits.filter(([,j])=>j<=b&&j+4>=a).map(([x,j])=>({x0:x-1.35,x1:x+1.35,from:j-a,to:j+4-a}))
-   this.rows({edges,aisle:1.45,gap:this.low?1.06:.53,tier:{z:this.z[a],y:this.y[a],rows:b-a+1,tread,rise:up},cuts,colour:()=>NAVY,shell:true,whole:j0+5-a,full,hoops:0,deck:0x838990,steps:0xb2bfd0,back:0x6f7680});a=b+1
+   this.rows({edges,aisle:1.45,gap:this.low?1.06:.53,tier:{z:this.z[a],y:this.y[a],rows:b-a+1,tread,rise:up},cuts,colour:()=>NAVY,shell:true,whole:j0+5-a,full:typeof full==='number'?full:(x,j)=>full(x,a_+j),hoops:0,deck:0x838990,steps:0xb2bfd0,back:0x6f7680});a=b+1
   }
   // On a slow machine a bank of seats is one long board for each row.
   if(this.low)for(let j=j0;j<=j1;j++)for(let i=1;i<edges.length;i++){const p=edges[i-1]+.6,q=edges[i]-.6,y=this.y[j],z=this.z[j]-.56;this.b.quad(paint('sheet',NAVY),[p,y+.42,z+.06],[q,y+.42,z+.06],[q,y+.82,z-.12],[p,y+.82,z-.12],[1,0,0])}
@@ -118,8 +118,11 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
  // ---- the stand across the end, before the yard of the riders
  const t=new Hall(stage,{x:0,z:63,yaw:PI},3,cloth,-.7,1.35,50,.93),y=t.y,z=t.z,Z=(j:number)=>z[j]-tread,front=[-27.6,-19,-5,7,21,28],wide=[-36.4,-29,-19,-5,7,21,31,38.4]
  {
-  const first=[-19,-5,7,21].map(x=>[x,6] as const),sides=[[-29,6],[31,6]] as const,second=[-29,-19,-5,7,21,31].map(x=>[x,31] as const)
-  t.block(0,4,front);t.block(5,42,wide,[...first,...sides,...second]);t.block(43,49,[-36.4,-29,-19,-5,1.6]);t.block(43,49,[11.2,21,31,38.4]);for(const [x,j] of [...first,...sides,...second])t.exit(x,j)
+  const desk=(x:number)=>x>-5?[44,46,48]:[46,48],first=[-19,-5,7,21].map(x=>[x,6] as const),sides=[[-29,6],[31,6]] as const,second=[-29,-19,-5,7,21,31].map(x=>[x,31] as const)
+  t.block(0,4,front);t.block(5,42,wide,[...first,...sides,...second]);t.block(43,49,[-36.4,-29,-19,-5,1.6],[],(x,j)=>x<-29||j<44?.97:desk(x).includes(j)?.62:.03)
+  // The last rows of three blocks have desks for the reporters, one behind the other, and only their heads look over the cloth (photograph 766).
+  for(const [p,q] of [[-28.2,-19.8],[-18.2,-5.8],[-4.2,1.5]] as const)for(const [i,j] of desk(p).entries()){const f=z[j-1]+.02,Y=y[j]+.66;t.hang([p,Y-.95,f],[q,Y-.95,f],.95,.95,i%2?'desk':'desks');t.b.slab(paint('timber',0x9a8f80),(p+q)/2,Y-.02,f-.24,q-p,.035,.46);if(!low)for(let x=p+.5;x<q-.3;x+=.55+.9*r())t.b.slab(r()<.6?black():paint('fibre',0xe4e2dc),x,Y+.10,f-.22,.30+.08*r(),.22,.03)}
+  t.block(43,49,[11.2,21,31,38.4]);for(const [x,j] of [...first,...sides,...second])t.exit(x,j)
   t.hang([-27.6,0,-.1],[28,0,-.1],1.95,1.95,'ring',7.3);t.hang([28,0,-.1],[28,0,z[5]],1.95,2.7,'plain');t.hang([-27.6,0,z[5]],[-27.6,0,-.1],2.7,1.95,'plain');for(const [p,q] of [[28,38.4],[-36.4,-27.6]] as const)t.hang([p,0,z[5]+.05],[q,0,z[5]+.05],2.75,2.75,'wall',p)
   for(const [p,q] of [[-27.6,28]] as const)t.guard([p,1.35,z[0]+.02],[q,1.35,z[0]+.02],1.05,{bars:low?9:.24});for(const [p,q] of [[28,38.4],[-36.4,-27.6]] as const)t.guard([p,y[5],z[5]+.02],[q,y[5],z[5]+.02],1.05,{bars:low?9:.24})
   for(const x of [-36.4,38.4]){t.hang(x>0?[x,0,z[5]]:[x,0,Z(20)],x>0?[x,0,Z(20)]:[x,0,z[5]],x>0?2.75:y[20],x>0?y[20]:2.75,'big',x>0?.3:0);t.scaffold([x,Z(20)],[x,Z(49)],q=>y[round(20+29*q)]-.3);for(let j=5;j<49;j+=8){const k=min(49,j+7);t.guard([x,y[j],z[j]],[x,y[k],Z(k)],1.1,{bars:low?9:.3})}}

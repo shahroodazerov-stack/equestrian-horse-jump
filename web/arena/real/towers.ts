@@ -60,13 +60,19 @@ export function towers(root:T.Object3D,list:readonly Tower[],o:{from:readonly [n
  const placed=(mat:T.MeshStandardMaterial,key:string,head:string,map:string,glow='')=>{mat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vAt,vOut;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAt=(modelMatrix*vec4(position,1.)).xyz;vOut=normalize(mat3(modelMatrix)*normal);');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vAt,vOut;'+head).replace('#include <color_fragment>','#include <color_fragment>\n'+map);if(glow)s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',glow)};mat.customProgramCacheKey=()=>key;return mat}
  // Cast in lifts of two and a half metres between boards: every pour has dried in its own tone, the grain lies along the boards, there is a
  // stain where a joint has leaked, and below the edge the rain has drawn its lines.
- make(bare,placed(new T.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0,envMapIntensity:.8}),'bare-tower',noise,`{
+ make(bare,placed(new T.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0,envMapIntensity:.8}),'bare-tower2',noise,`{
    vec2 q=vec2(dot(vAt.xz,vec2(-vOut.z,vOut.x)),vAt.y);float px=max(length(vec2(dFdx(q.y),dFdy(q.y))),.02),lift=floor(q.y/2.46),fine=1.-smoothstep(.10,.45,px);
    float pour=h2(vec2(lift,floor(q.x/7.4+.5*mod(lift,2.)))),grain=n2(vec2(q.x*.11+lift*3.7,q.y*.95))*.55+n2(vec2(q.x*.42+lift,q.y*2.3+5.))*.45*mix(.35,1.,fine);
-   float t=.90+.05*pour+.15*(grain-.5)+.05*(n2(q*vec2(.05,.035)+3.)-.5);
-   float stain=smoothstep(.70,.92,n2(vec2(q.x*.16+11.,q.y*.75)))*smoothstep(.35,.75,n2(q*vec2(.06,.05)+7.));t-=.16*stain;
-   float rain=smoothstep(.58,.95,n2(vec2(q.x*1.15,q.y*.045+2.)));t-=.09*rain*(.35+.65*n2(q*vec2(.1,.08)));
-   float e=abs(fract(q.y/2.46)-.5)*2.46;t-=.07*(1.-smoothstep(.0,max(.05,px),1.23-e));
+   float t=.91+.06*pour+.17*(grain-.5)+.05*(n2(q*vec2(.05,.035)+3.)-.5);
+   // Along the boards the wall is streaked: long thin patches where the oil of the moulds has stayed, darker and lighter ones side by side.
+   float streak=n2(vec2(q.x*.55+3.*lift,q.y*2.7))*.6+n2(vec2(q.x*1.7,q.y*6.1+lift))*.4*fine;t+=.20*(streak-.5*(.6+.4*fine));
+   float stain=smoothstep(.62,.90,n2(vec2(q.x*.38+11.,q.y*1.7)))*smoothstep(.30,.70,n2(q*vec2(.06,.09)+7.));t-=.15*stain;
+   float rain=smoothstep(.58,.95,n2(vec2(q.x*1.15,q.y*.045+2.)));t-=.08*rain*(.35+.65*n2(q*vec2(.1,.08)));
+   // The joints of the courses. Dirt lies in them for some metres, and then there is hardly a line (the front of the hotel, close by).
+   float course=floor(q.y/1.23+.5),e=abs(q.y-course*1.23),dirt=smoothstep(.34,.82,n2(vec2(q.x*.21+course*17.3,course*3.7)))*(.5+.5*n2(vec2(q.x*1.9,course)));
+   t-=(.05+.34*dirt)*(1.-smoothstep(.03,max(.09,1.3*px),e+.05*n2(vec2(q.x*1.4,course*2.)))) *min(1.,.09/px+.25);
+   // Two courses above each other were never poured on the same day all along.
+   t+=.05*(h2(vec2(course,floor(q.x/5.2+h2(vec2(course,1.))*9.)))-.5);
    diffuseColor.rgb*=t*mix(vec3(1.),vec3(1.03,.99,.93),stain+.4*(1.-pour));}`),'Bare concrete of the tall house')
  // The hall: galleries on every floor round a shaft for the lifts, seen through the panes, brighter towards the light from above.
  {const lit=new T.Color(...(o.night?[1.0,.66,.36]:o.dusk?[.62,.44,.27]:[.17,.185,.19]) as [number,number,number])

@@ -34,7 +34,7 @@ export type Turf={green:[number,number,number],pale:[number,number,number],dry:n
 const row=(green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number):Turf=>({green,pale,dry,nap,gang,lumps,cross,worn})
 const plots:Record<string,Turf>={
  //              green              pale              dry  nap  gang lump cross worn
- athens:    row([.122,.182,.032],[.182,.206,.050],.20,.06,.12,.32,.03,.42),
+ athens:    row([.107,.157,.028],[.159,.179,.044],.20,.06,.12,.32,.03,.42),
  // The banks beside that lawn, where nobody waters: straw with some green low down.
  markopoulo:row([.150,.150,.052],[.300,.246,.126],.62,.05,.10,.42,.03,.60),
  // Cut every morning and rolled: under its low sun the tufts are a fine grain in the photographs (0417, 0285), no waves.
@@ -59,9 +59,9 @@ const plots:Record<string,Turf>={
  cascais:   {...row([.114,.171,.058],[.146,.189,.079],.14,.15,.20,.14,.12,.14),calm:.27},
  vejer:     {...row([.091,.143,.024],[.152,.170,.042],.13,.20,.18,.22,.08,.36),calm:.6},
  // Watered every night and cut every morning: a light, yellow green, and the only ring where one counts the stripes from the saddle.
- mexico:    row([.098,.168,.036],[.138,.188,.050],.07,.20,.22,.12,.05,.36),
+ mexico:    row([.098,.168,.036],[.146,.188,.050],.17,.33,.22,.24,.05,.48),
  // Kikuyu of western Sydney in September, mown by a tractor: olive, dry at the tips. It lies round the sand, not under it.
- sydney:    row([.104,.150,.052],[.170,.182,.082],.34,.05,.10,.40,.04,.20),
+ sydney:    row([.102,.140,.030],[.166,.172,.048],.34,.05,.10,.40,.04,.20),
  barcelona: row([.099,.154,.061],[.161,.178,.088],.28,.18,.34,.18,.12,.55),
 }
 // Seen in daylight the greens were a shade too emerald: photographs of show rings are more olive.

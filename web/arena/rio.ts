@@ -26,13 +26,13 @@ import type {Stage} from './real/stage'
 import {standards} from './real/standards'
 import {tour} from './real/tour'
 import {level,sheet,works,type Works} from './real/works'
-import {bent,clippedHedge,clubhouse,hall,juryHouse,navy,rail,sheets,slatted,terrace,toldo,wicket} from './rio-club'
+import {bent,clippedHedge,clubhouse,drum,hall,juryHouse,navy,rail,sheets,slatted,slender,terrace,toldo,wicket} from './rio-club'
 import {distant,turfed} from './sward'
-import {hedge} from './ring-props'
 import {paint,settle} from './surfaces'
 import {vista} from './vista'
 import {aloft} from './real/aloft'
 import {strolls} from './real/passing'
+import {aside} from './real/yard'
 import {standing} from './real/lawn-blades'
 
 const {PI,sin,cos,round,max,min}=Math
@@ -83,9 +83,7 @@ function portal(k:Works,x:number,z:number,yaw:number,w:number,h:number){
 function truck(k:Works,x:number,z:number,yaw:number,long:number,c:number){const f=new Face(k.b,x,0,z,yaw),W=paint('fibre',0x1a1b1c),q=long/2;f.box(paint('sheet',0xdedcd2),-1.2,1.2,.95,3.5,-q,q-1.9,'');f.box(paint('steel',c),-1.12,1.12,.6,2.75,q-1.75,q,'');f.box(paint('glass',0x1d2529),-1.0,1.0,1.65,2.5,q,q+.02,'k');f.box(paint('steel',0x2c2f31),-1.0,1.0,.5,.95,-q,q-1.9,'t');for(const s of [-1,1])for(const o of [-q+1.4,-q+2.5,q-1.3])k.b.pipe(W,[f.at(s*.85,.48,o),f.at(s*1.15,.48,o)],.48,k.low?6:12,.48,true)}
 
 export const rio:Setting={fair:null,land:{worn:.45,earth:0xb08a68,plants:[
- ...trees.map(([x,z,w,h],i)=>({kind:'olive' as const,x,z,w:w*.52,h,yaw:lot(i,1)*6.28,tint:.62+.3*lot(i,2)})),
- // A young tree with light leaves, planted too near to the corner of the house.
- {kind:'olive' as const,x:-45.5,z:47.4,h:6.2,w:3.4,yaw:2.1,tint:1.55},{kind:'olive' as const,x:-45.9,z:46.2,h:5.1,w:2.8,yaw:4.4,tint:1.4},
+ ...trees.map(([x,z,w,h],i)=>{/* Those behind the house grow in the shade of the mountain until noon: dark, dull leaves, half as light as the trees at the avenue. */const back=x<-55&&z>-16&&z<48;return {kind:'olive' as const,x,z,w:w*.52,h,yaw:lot(i,1)*6.28,tint:.62+.3*lot(i,2),...(back?{dye:[.56,.54,.78] as [number,number,number]}:{})}}),
  ...belt.flatMap(([a,c,n,h],k)=>Array.from({length:n},(_,i)=>{const t=(i+.2+.6*lot(i,k,3))/n,e=lot(i,k,4);return {kind:'olive' as const,x:a[0]+(c[0]-a[0])*t+7*(lot(i,k,5)-.5),z:a[1]+(c[1]-a[1])*t+5*(e-.5),h:h*(.8+.45*e),w:h*(.34+.2*lot(i,k,6)),yaw:e*6.28,tint:.6+.3*lot(i,k,7)}})),
  // What was planted under them against the noise of the avenue: a dense strip, never clipped to one height.
  ...Array.from({length:64},(_,i)=>{const t=i/64,z=-24+92*t,x=z<14?33.4+.06*(z+10):36.2+.02*(z-14),e=lot(i,8);return {kind:'scrub' as const,x:x+1.6*(e-.3)+(z<-12?(-12-z)*-.42:0),z,h:1.7+1.9*lot(i,9),w:1.5+.9*e,yaw:e*6.28,tint:.6+.4*lot(i,10)}}),
@@ -115,14 +113,14 @@ export const rio:Setting={fair:null,land:{worn:.45,earth:0xb08a68,plants:[
  const firm=(i:number,worn=0)=>{const [n,paper,ink]=([[0,blue,'#eef0f2'],[1,'#0f5a45','#f1f3ee'],[3,blue,'#eef0f2'],[2,'#eceae3',blue],[0,'#0f5a45','#f1f3ee'],[1,blue,'#eef0f2']] as [number,string,string][])[((i%6)+6)%6];return plain(n,paper,ink,768,128,worn)},cloth=(from:number,to:number,o:number,skip:(i:number)=>boolean)=>{const n=max(1,round((to-from)/4.7)),w=(to-from)/n;for(let i=0;i<n;i++)if(!skip(i))boards(k,f,{from:from+i*w+.03,to:from+(i+1)*w-.03,h:.80,y:.16,wide:w,out:-.045,thick:.02,back:0x22304f,face:()=>firm(i+o,1+(i*5+o)%3)})}
  cloth(NW+.5,MID-1.3,0,()=>false);cloth(MID+1.3,HS+4,3,i=>i===4);cloth(HS+6,NE,2,i=>i===2||i===3);cloth(NE,E0,1,i=>i%5===4);cloth(E0,SE,4,i=>i===3);cloth(SE,SW,0,i=>i%7===5);cloth(at(17.5,60),all-6,3,i=>i===1);yield
  // ---- the house, its sheets, the poles with the colours of the club ----
- clubhouse(k,g,dine,night);yield;sheets(k,dine,night);yield
+ clubhouse(k,g,dine,night);slender(k,aside(s),-45.2,47.3);yield;sheets(k,dine,night);yield
  const poles=Array.from({length:18},(_,i)=>({x:-33.95+.05*(lot(i,31)-.5),z:52.1-3.18*i,h:7.6+.1*lot(i,32),team:i===5||i===12?'BRA':[1,4,8,9,13,16].includes(i)?'':'club',wide:1.2,lean:.22*(lot(i,33)-.5),pole:0xe8e8e3})),flags=standards(k,poles,.26,{club})
- for(const [x,z,a] of [[-43.9,48.4,.06],[-41.7,48.2,-.04],[-39.5,48.3,.05],[-37.4,48.1,-.03],[-42.9,47.0,.02],[-40.8,46.9,.08],[-38.5,46.8,-.05],[-36.4,46.9,.03]] as const)slatted(k,x,z,a,1.95,Y);for(const [o,w] of [[-.95,1.3],[-.5,2.1],[0,2.5],[.5,2.2],[.98,1.25]] as const)g.put(hedge(w,.98+.05*lot(w,2)),-42.5+o*.12,52.1+o,.12,1.1,Y);for(let i=0;i<14;i++){const p=(q:number):P2=>[-42.5+1.95*cos(q*6.2832/14),52.1+1.8*sin(q*6.2832/14)];g.row(p(i),p(i+1),{leaf:'fern',h:.24,wide:.5,thick:4,cards:7})}for(let i=0;i<16;i++){const x=-46.4+8.6*lot(i,33),z=49.6+8.6*lot(i,34);if(Math.hypot((x+42.3)/4.1,(z-53.9)/4.4)<1)g.row([x,z],[x+.4,z+.3],{leaf:i%2?'croton':'strap',h:.45,wide:.6,thick:6,y:Y})}
+ for(const [x,z,a] of [[-43.9,48.4,.06],[-41.7,48.2,-.04],[-39.5,48.3,.05],[-37.4,48.1,-.03],[-42.9,47.0,.02],[-40.8,46.9,.08],[-38.5,46.8,-.05],[-36.4,46.9,.03]] as const)slatted(k,x,z,a,1.95,Y);drum(aside(s),-42.5,52.1,Y,1.62,1.02,low);for(let i=0;i<14;i++){const p=(q:number):P2=>[-42.5+1.95*cos(q*6.2832/14),52.1+1.8*sin(q*6.2832/14)];g.row(p(i),p(i+1),{leaf:'fern',h:.24,wide:.5,thick:4,cards:7})}for(let i=0;i<16;i++){const x=-46.4+8.6*lot(i,33),z=49.6+8.6*lot(i,34);if(Math.hypot((x+42.3)/4.1,(z-53.9)/4.4)<1)g.row([x,z],[x+.4,z+.3],{leaf:i%2?'croton':'strap',h:.45,wide:.6,thick:6,y:Y})}
  for(let i=0;i<(low?24:34);i++){const z=-2+58*lot(i,35),x=z>47?-45+10*lot(i,36):-34.0-.3*lot(i,36);k.person(x,Y+.02,z,false,PI/2+(lot(i,37)-.5)*(z>47?4:.9))}yield
  // ---- between the rings: the awnings of the stables, the wall of diodes, the portal of the gate ----
  for(const [x,z,w,c,a] of [[-15.6,64.2,4.4,0x27357e,.06],[-6.6,64.5,4.5,0x2b3a86,-.05],[1.8,64.3,4.8,0x2f62a4,.03],[10.6,64.8,4.7,0x2a86ae,-.04],[15.9,68.0,4.2,0x2c4f9c,.1],[-52,66.6,4.6,0x26418f,.5]] as const)toldo(k,x,z,a,w,c,dine)
  const wall=screen(k,{x:-21.4,z:63.6,yaw:PI-.12,w:5.6,h:3.2,y:3.5,side:.25,over:.3,under:.4,cloth:0x1a1c1f});portal(k,23.2,60.9,0,5.6,4.4)
- for(let i=0;i<(low?30:44);i++){const x=-24+40*lot(i,41),z=60.9+2.3*lot(i,42);k.person(x,.03,z,false,PI+(lot(i,43)-.5)*1.4)}for(const [x,z,a] of [[19.4,61.6,2.9],[18.6,62.5,2.6],[27.4,62.2,-2.8],[28.6,63.4,-2.4],[21.4,69,.6],[25.4,71,2.2],[24.6,72,5.1]] as const)k.person(x,.02,z,false,a)
+ for(let i=0;i<(low?30:44);i++){const x=-24+40*lot(i,41),z=60.9+2.3*lot(i,42);k.person(x,-.07,z,false,PI+(lot(i,43)-.5)*1.4)}for(const [x,z,a] of [[19.4,61.6,2.9],[18.6,62.5,2.6],[27.4,62.2,-2.8],[28.6,63.4,-2.4],[21.4,69,.6],[25.4,71,2.2],[24.6,72,5.1]] as const)k.person(x,z>71.5?-.07:.02,z,false,a)
  // ---- right: the low house of the jury at the rail with its tiles, a camera on its scaffold, crates and a cool box behind the hedge ----
  juryHouse(k,28.4,-12.6,-PI/2+.28,plain(2,'#f1efe8',blue))
  tower(k,{x:36.9,z:20.6,yaw:-PI/2,w:2.4,d:2.2,decks:[2.4],skirt:0x23262a,crew:[[.3,.3,0],[-.5,.1,.3]]});tower(k,{x:-16.4,z:-45.4,yaw:.3,w:2.2,d:2.2,decks:[2.8],skirt:navy,crew:[[.1,.3,0]]})

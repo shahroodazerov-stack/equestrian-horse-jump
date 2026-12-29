@@ -60,14 +60,15 @@ const views:Record<string,readonly [number,number]>={versailles:[.4,7.2],alula:[
 // From the top of the stands at Versailles one looks over the park and sees wood behind wood and no hill: the survey's hills stood over them like snow.
 const sunk=new Set(['versailles'])
 const behind=new Set(['chantilly','monaco','ramatuelle','cascais','barcelona','falsterbo','vejer','newyork','miami'])
-// Where the photographs of the show have a mountain higher than the survey sees it from the middle of the ring, because the houses under it stand
-// closer than the grid of the survey can tell: degrees right of ahead, half the width, how many times higher.
-const raised:Record<string,readonly [number,number,number]>={monaco:[177,52,1.25]}
+// Where the photographs of a show have a mountain higher than the survey sees it from the middle of the ring: degrees right of ahead, half the
+// width, how many times higher. Monaco had 1.25 here, measured by a tower that stood too high itself; from the place of the camera of 0183
+// every ridge lies where the survey has it.
+const raised:Record<string,readonly [number,number,number]>={}
 // How light the ground of a place is against what the satellite says: over the Riviera at noon in July it says bare chalk.
-const tone:Record<string,number>={monaco:.60,athens:.80}
+const tone:Record<string,number>={monaco:.46,athens:.80}
 // How many times thicker the air stands before the hills by day than `murk` says. Over the harbour of Monaco on a summer day the mountain
 // behind the town is 100, 121, 153 in the light and 65, 86, 116 in the shade (0179 of the show's gallery).
-const summer:Record<string,number>={monaco:2.5,aachen:1.05,athens:1.9}
+const summer:Record<string,number>={monaco:2.8,aachen:1.05,athens:1.9}
 // The survey has the ground of a hill, not the beeches on its back: between two bearings the outline stands this much higher over the horizon.
 const wood:Record<string,readonly [from:number,to:number,by:number]>={aachen:[-38,-104,.34]}
 // Open land between the ring and the hills, in degrees clockwise from straight ahead: parcels of barley, cut hay and grass with a hedge on
@@ -105,8 +106,8 @@ const headed=`uniform sampler2D heads;
 // distance goes in steps, as for the boughs.
 const terraces=(night:boolean,last:boolean,crowns:boolean)=>`{float el=atan(ray.y/flat_),D_=exp2(floor(log2(far_)*2.)/2.+.25),pix=length(gx+gy)/flat_*D_;vec2 m_=vec2(turn*6.2831853,el)*D_;
      float soft_=1.-smoothstep(2.5,9.,pix),bare=.62*bough(m_/vec2(150.,46.)+3.)+.38*bough(m_/vec2(48.,17.)+17.);
-     float cliff=smoothstep(.05,.20,(bare-.60)+.55*(.76-N.y))*smoothstep(500.,900.,far_);
-     vec3 stone=mix(vec3(.095,.092,.088),vec3(.235,.225,.205),clamp(.55*bough(m_*vec2(.21,.035)+5.)+.45*bough(m_*vec2(.07,.16)+9.)+.25*(bough(m_*.5)-.5),0.,1.))*(1.-.35*smoothstep(.62,.8,bough(m_*vec2(.4,.09)+2.)));
+     float cliff=smoothstep(.05,.20,(bare-${night&&!last?'.60':'.55'})+.55*(.76-N.y))*smoothstep(500.,900.,far_);
+     vec3 stone=mix(vec3(.095,.092,.088),${night?'vec3(.235,.225,.205)':'vec3(.330,.315,.285)'},clamp(.55*bough(m_*vec2(.21,.035)+5.)+.45*bough(m_*vec2(.07,.16)+9.)+.25*(bough(m_*.5)-.5),0.,1.))*(1.-.35*smoothstep(.62,.8,bough(m_*vec2(.4,.09)+2.)));
      cliff*=smoothstep(.80,.44,.75*bough(m_/vec2(26.,15.)+4.)+.25*bough(m_/7.+8.));albedo=mix(albedo,stone,cliff*.80);grown*=1.-.9*cliff;${crowns?'lobe*=1.-.9*cliff;':''}
      // Where the distance takes its next step a house was cut in two along the slope: there it goes behind the trees.
      float step_=fract(log2(far_)*2.),seam=smoothstep(.0,.09,step_)*smoothstep(1.,.91,step_);
@@ -191,7 +192,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     ${open?'dx*=1.5;dy*=1.5;':rig.wooded?`float grown=0.,lobe=0.,cell=.01,px=1.;vec3 n_=vec3(0.,.2,1.),k_=vec3(0.,0.,1.)${wood_?',one_=vec3(.2),two_=vec3(.2)':''};vec2 own_=vec2(.5),mid_=vec2(0.),way=${wood_?'vec2(atan(calm_.x,-calm_.z)+3.14159265,atan(calm_.y/length(calm_.xz)))':'vec2(turn*6.2831853,atan(ray.y/flat_))'};
     ${wood_?`// Along the skyline half of every dot is sky, and the last trees stood there black and smooth: they take what the survey has a little below them.
     vec2 tap_=at-vec2(0.,${(.0042/2/((e1-e0)*rad)).toFixed(5)});`:''}
-    {vec3 a_=${wood_?'textureLod(map,tap_,2.)':'textureGrad(map,at,dx*2.,dy*2.)'}.rgb;cell=${stops[site].place==='aachen'?'16':'14'}./exp2(floor(log2(${wood_?'afar2_*(1.+.5*(bough(way*170.)-.5))':'200.*pow(500.,textureGrad(slope,at,dx*6.,dy*6.).z)'})*2.)/2.+.25);px=length(gx+gy)/flat_/cell;
+    {vec3 a_=${wood_?'textureLod(map,tap_,2.)':'textureGrad(map,at,dx*2.,dy*2.)'}.rgb;cell=${riviera?'8':stops[site].place==='aachen'?'16':'14'}./exp2(floor(log2(${wood_?'afar2_*(1.+.5*(bough(way*170.)-.5))':'200.*pow(500.,textureGrad(slope,at,dx*6.,dy*6.).z)'})*2.)/2.+.25);px=length(gx+gy)/flat_/cell;
      grown=smoothstep(-.02,.05,a_.g-a_.r)*smoothstep(.52,.38,a_.g);lobe=grown*(1.-smoothstep(${wood_?'.35,.85':'.22,.55'},px));
      // Clumps of leaves on every crown, a third as wide as it is.
      if(lobe>.01){lobe*=${wood_?'crown_(way,cell,px,one_,two_,own_,mid_);':`crown_(way,cell,n_,own_);${low?'':'vec2 j_;if(px<.16)crown_(way+n_.xy*.0006+7.,cell*.36,k_,j_);'}`}}

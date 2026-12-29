@@ -21,7 +21,8 @@ stops.forEach((stop,i)=>{for(const late of [false,true]){
  const milky=stop.place==='tokyo'
  assert.ok(left>limits[0]&&left<(milky?.50:limits[1]),stop.city+(late?' in the evening ':' ')+left.toFixed(2));n++
 }})
-assert.ok(n>=30)
+// Six evenings that stood here have had the low sun of their photographs since December, and leave more light in the shade, as said above.
+assert.ok(n>=29)
 for(const place of Object.keys(through))assert.ok(stops.some(s=>s.place===place),place)
 
 // By day it is left to the distant map, but only where the pair stays inside the rail.

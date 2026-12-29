@@ -33,7 +33,7 @@ export const floods:Record<string,Floods>={
   mast(31,75.5,27,12,30,.9,5700),mast(-24,77,27,-14,32,.9,6100),mast(-69,37.2,27,-16,18,1.05,6000),mast(-72.5,-20,25.6,-15,-10,1.05,6300)]},
  // The club at the lagoon: four lattice masts with 24 lamps each at the corners of the eastern ring and two more at the western
  // one. Those behind the clubhouse shine over its roof, so the front of the sheets stays in the dark.
- rio:{plants:[.52,.56,.66],leaf:[.68,.70,.30],key:1,rim:2,strength:[5.0,3.2],ground:.74,beam:46,field:80,sand:[.56,.68,.56],aim:[.41,.64],open:.52,wood:[.62,64],
+ rio:{plants:[.52,.56,.66],leaf:[.68,.70,.30],key:1,rim:2,strength:[5.0,3.2],ground:.74,beam:46,field:80,sand:[.60,.625,.43],aim:[.41,.64],open:.52,wood:[.62,64],lit:[/* palms and crowns behind the house, by what they are against the black in the pictures of 2019 to 2025 */[-73,14,12,17],[-72,36,10,11],[-62,-8,9,14],[-58,69,8,10]],
   // Straw shades with a yellow bulb under the sheets, in twos. They reach the tables and no farther.
   // Under the canvas of the terrace hang the straw lamps, and on evenings of a show strips of blue light on the beam behind them, turned up into the last sheet.
   near:[...Array.from({length:7},(_,i)=>({at:[-37.4-.5*(i%2),2.85,7+6.1*i] as [number,number,number],power:.0021,kelvin:2350,size:.35,reach:9})),
@@ -87,7 +87,7 @@ export const floods:Record<string,Floods>={
   mast(18.4,-26.3,22.8,22,-26,1.30,7100)]},
  // Port Hercule: no masts, only what hangs on truss for the week, eleven metres up. Five short towers on the wall in front of
  // the guests, the beam over the big screen, two towers at the harbour end, one behind the pagodas and a bar over the judges.
- monaco:{star:.28,box:[.60,.54,1.6],houses:[[27.2,61.9,5.8,61.9,22,.34,.70,2.6],[-24.6,-9.2,-5.6,-18.2,14.4,.27,.80,2.8],[20.6,-9.6,39.4,43.4,16.5,.70,.62],[-12.7,20.6,-24.2,-6.6,6.4,.34,.80,2],[7.33,-19.75,17.47,-23.45,6.5,.32,.80,1.8]],rest:.052,key:2,rim:6,strength:[5.6,1.6],ground:.75,shade:.8,beam:66,field:118,near:evening(),street:path,list:[
+ monaco:{star:.28,box:[.60,.54,1.6],houses:[/* the white gable of the restaurant stands in the light of four masts: 187 on 0059 */[27.2,61.9,5.8,61.9,22,1,.25,2.6],[-24.6,-9.2,-5.6,-18.2,14.4,.27,.80,2.8],[20.6,-9.6,39.4,43.4,16.5,.70,.62],[-12.7,20.6,-24.2,-6.6,6.4,.34,.80,2],[7.33,-19.75,17.47,-23.45,6.5,.32,.80,1.8]],rest:.052,key:2,rim:6,strength:[5.6,1.6],ground:.75,shade:.8,beam:66,field:118,near:evening(),street:path,list:[
   mast(21.1,-3.5,10.9,1,-6,.9,6300,[-12,-4,.28],[-12,4,.64]),mast(24.7,6.7,10.9,-3,5,.7,6100,[-12,4,.19],[-4,12,.51]),mast(28.3,16.9,10.9,-4,14,.75,6300,[-4,20,.75]),
   mast(31.9,27.1,10.9,-2,24,.7,6600,[-4,28,.55],[-4,36,.16]),mast(35.5,37.3,10.9,3,34,.8,6300),mast(-12.2,27,10.8,6,20,1.3,6200,[4,-4,.70],[4,36,.65]),
   mast(-26.9,4.1,11.2,-6,4,1.3,6300,[-12,-12,.55],[4,4,.76]),mast(4.4,-25.2,8.7,-3,-6,1.1,6300,[-12,-4,1.12]),mast(1.4,61.6,11.5,8,40,1.1,6100,[12,36,.51],[20,28,.59]),mast(30.4,58.2,11.5,14,40,1.1,6300,[4,44,.81],[4,52,.28])]},

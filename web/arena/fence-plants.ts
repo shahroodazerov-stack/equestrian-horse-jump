@@ -10,7 +10,7 @@ import {agave,ball,coat,cone,shoots,fronds,tree,type G} from './planters'
 import {breeze,greens,Leaves,type Sprig} from './planters-leaves'
 import {floods} from '../light/floods'
 import {foliage,hortensia} from './planters-near'
-import {canes,cypress,grow,inside,limb,pad,shrub,spruce} from './planters-trees'
+import {cypress,grow,inside,limb,pad,shrub,spruce} from './planters-trees'
 import {carton,column as cactus,croton,crown,fingers,half as part_,heads,sunflower,threads} from './planters-south'
 const {PI,sin,cos,min,max,round,sqrt,hypot,abs,floor}=Math
 const C=(r:number,g:number,b:number)=>new T.Color(r,g,b)
@@ -296,7 +296,13 @@ const talls:Record<Tall,(g:G,y:number)=>void>={
  olive:(g,y)=>{const {l,r}=g;at(g,y,q=>grow(q,[0,0,0],.92,.40,{kind:'olive',size:.78,flat:.95}));at(g,y,q=>grow(q,[0,0,0],.90,.33,{kind:'olive',size:.70,flat:.9}));for(let i=0;i<5;i++)l.tuft('lavender',.10*cos(i*2.4),y,.10*sin(i*2.4),.20,.16+.05*r(),2)},
  bay:(g,y)=>{shaggy(g,y,'bay');skirt(g,y,.17)},
  citrus:(g,y)=>{tree(g,0,y,0,.80,.32,'citrus',{fruit:M('glaze',g.site===11||g.site===22?0xd9690f:0xe9c021,{rough:.5,wear:0})});skirt(g,y,.16,12)},
- trained:(g,y)=>{cone(g,0,y,0,.205,1.22,'ivy');skirt(g,y,.12)},
+ // Star jasmine on three canes tied at the top: glossy leaves in many depths, dark between them, thin on one side, with shoots that have found no hold yet.
+ trained:(g,y)=>{const {k,l,r}=g,cane=M('bark',0x8a7350,{wear:.05}),H=1.16,a0=6.28*r(),many=k.low?120:540;for(let i=0;i<3;i++)k.rod(cane,[.15*cos(a0+i*2.09),y-.02,.15*sin(a0+i*2.09)],[-.012*cos(a0+i*2.09),y+H*1.07,-.012*sin(a0+i*2.09)],.007,.005,5)
+  for(let i=0,n=k.low?4:7;i<n;i++){const t=i/n;k.ball(inside,.02*cos(i*2+a0),y+.10+t*(H-.16),.02*sin(i*2+a0),[.132*(1-.86*t),.125,.132*(1-.86*t)],k.low?6:9)}
+  for(let i=0;i<many;i++){const t=1-sqrt(1-(i+.5)/many*.985),a=i*2.39996+.7*r(),thin_=.86+.14*cos(a-a0-1),q=.52+.54*r(),R=(.222*(1-t)**.86+.022)*thin_*(1+.13*sin(t*17+a*2))*q,f=(.64+.46*r())*(.76+.38*q),new_=r()<.10+.16*t?1:0
+   l.twig('bayT',R*cos(a),y+.05+t*H,R*sin(a),[cos(a)+(r()-.5)*.9,.55+(r()-.5)*.9,sin(a)+(r()-.5)*.9],(k.low?.26:.155)+.075*r(),r()*PI,{ao:min(1,.26+.80*(q-.46)*1.5+.10*t),sway:.16,n:[cos(a)*.85,.38,sin(a)*.85],tint:C(f*(.90+.42*new_),f*(1.02+.26*new_),f*(.72-.12*new_))})}
+  if(!k.low)for(let i=0;i<9;i++){const a=i*2.4+a0,t=.25+.72*r(),R=.185*(1-t)+.005,o=.05+.06*r();for(let j=0;j<4;j++)l.twig('bayT',(R+o*j/3)*cos(a+.12*j),y+.05+t*H+.05*j-.012*j*j,(R+o*j/3)*sin(a+.12*j),[cos(a),.7,sin(a)],.085+.03*r(),j*1.9,{ao:.95,sway:.45,tint:C(.98,1.10,.56)})}
+  skirt(g,y,.12)},
  cone:(g,y)=>{cone(g,0,y,0,.25,1.12);skirt(g,y,.16,10)},
  // Italian cypress on a wire frame, cut to a screw: three turns and a half, the gap between them dark, the tip a brush that wants cutting.
  screw:({k,l,r},y)=>{const m=M('bark',0x5c4636,{wear:.05}),H=1.34,turns=3.6;k.rod(m,[0,y-.02,0],[.012,y+H*.94,-.01],.020,.007,7)
@@ -318,7 +324,19 @@ const talls:Record<Tall,(g:G,y:number)=>void>={
  birch:(g,y)=>{at(g,y,q=>grow(q,[0,0,0],.98,.36,{kind:'birch',stems:2,flat:1.2,size:.85}));at(g,y,q=>grow(q,[.03,0,.02],.80,.27,{kind:'birch',flat:1.1,size:.75}));for(let i=0;i<5;i++)g.l.tuft('sedge',.10*cos(i*2.4),y,.10*sin(i*2.4),.32,.26,2)},
  spruce:(g,y)=>spruce(g,0,y-.03,0,1.36),
  globe:(g,y)=>{const {k,r}=g,h=.80+.14*r(),x=.03*(r()-.5);k.rod(M('bark',0x6e5b46,{wear:.05}),[0,y-.03,0],[x,y+h,0],.019,.014,k.low?4:7);clipped(g,y+h+.17,.215,k.low?60:230);skirt(g,y,.16,14)},
- bamboo:(g,y)=>{at(g,y,q=>canes(q,1.36,.30,8,[0,0,0],.26));skirt(g,y,.15,10)},
+ // Bamboo as it stands in a tub: canes no thicker than a finger, the tips bent over, and from each joint a short spray that hangs. One sees
+ // the canes through the leaves up to the top, and the fence behind.
+ bamboo:(g,y)=>{const {k,l,r}=g,low=k.low,skins=[0x71813f,0x7f8a48,0x5f7236,0x97905a].map(c=>M('glaze',c,{rough:.45,wear:0}))
+  for(let i=0;i<9;i++){
+   const a=i*2.39996+.7*r(),o=.035+.105*sqrt((i+.5)/9),H=1.40*(.62+.42*((i*.618)%1)),bow=H*(.07+.17*r()),b=a+(r()-.5)*1.1,p=(t:number):P3=>[o*cos(a)+bow*t*t*cos(b),y+H*(t-.045*t**4),o*sin(a)+bow*t*t*sin(b)]
+   limb(k,skins[i%4],[p(-.02),p(.35),p(.70),p(1)],.0085+.0015*(i%3),.0025,low?3:6)
+   const n=low?6:12;if(!low)for(let j=1;j<7;j++){const [X,Y,Z]=p(j/9);k.turn(skins[(i+1)%4],[[.0088,-.004],[.0112,0],[.0088,.004]],X,Y,Z,{n:6})}
+   for(let j=0;j<n;j++){
+    const t=.30+.70*(j+.35+.4*r())/n,[X,Y,Z]=p(min(1,t)),e=b+(j%2?1.5:-1.5)+(r()-.5)*1.3,up=j===n-1?1.1:.42-.25*r(),f=.70+.42*r(),dry=r()<.05,far=.55+.45*min(1,hypot(X,Z)/.22)
+    l.twig('bambooT',X,Y,Z,[cos(e),up,sin(e)],(low?.80:.52)*(.72+.52*r())*(1.12-.30*t),(r()-.5)*1.9,{sag:.40+.35*r(),ao:far*(.50+.50*t)*(.80+.2*r()),sway:.15+.55*t,n:[cos(e)*.75,.55,sin(e)*.75],tint:dry?C(1.5*f,1.12*f,.66*f):C(f*(.84+.16*r()),f*.90,f*.80)})
+   }
+  }
+  skirt(g,y,.15,10)},
  palm:(g,y)=>{const {k,l,r}=g,h=.34;k.turn(M('bark',0x7d6a50,{wear:.05}),[[.085,0],[.10,.06],[.075,.14],[.088,.20],[.07,.27],[.078,.33],[.03,.38]],0,y,0,{n:9});fronds({l,r},0,y+h,0,.86,13);fronds({l,r},0,y+h-.02,0,.60,6)},
  plume:({l,r},y)=>{for(let i=0;i<18;i++)l.tuft(i%3===1?'sedge':'feathergrass',.10*cos(i*2.4)*(i/18+.2),y-.01,.10*sin(i*2.4)*(i/18+.2),.60+.2*r(),(i%3===1?.62:1.12)*(.78+.34*r()),3,{pitch:.06+.012*i,tint:[C(1,.96,.86),C(.86,.88,.74),C(1.06,1,.88)][i%3]})},
  grasstree:({k,l,r},y)=>{k.turn(M('bark',0x2c2420,{wear:0}),[[.085,0],[.10,.10],[.09,.30],[.05,.34]],0,y,0,{n:9});for(let i=0;i<34;i++)l.frond('grass',0,y+.32,0,.52+.12*r(),.16,i*2.4,1.45-1.75*i/34,1.0,{tint:C(.86,.95,.72),ao:1-.5*i/34});k.rod(M('bark',0x5a4430),[0,y+.35,0],[.03,y+1.22,.02],.013,.019,6)},
@@ -745,27 +763,36 @@ function trays(g:G,role:Role,f:Florist){
  if(role==='mass')heap(.50,.24,.23,habits.geranium,petals.crimson.map(c=>c.clone().multiplyScalar(.62)));else if(role==='spill')heap(.50,.25,.27,habits.mum,petals.yellow);else if(role==='shrub')heads(.44,.27,.27,petals.white,20);else if(role==='stems')heads(.40,.26,.25,petals.lilac,18)
  else if(role==='low')heap(.22,.13,.13,{...habits.geranium,s:.13,ls:.12},petals.red);else if(role==='tall')tuft(.62,46);else if(role==='bush'){heap(.46,.25,.25,habits.geranium,petals.crimson.map(c=>c.clone().multiplyScalar(.62)));at(g,.02,q=>fern(q.l,q.r,.18,.46,k.low?10:26,0,0,[1.02,1.16,.78],1.0))}else if(role==='ball')heads(.30,.26,.27,petals.white,14);else tuft(.42,34)
 }
-// Falsterbo, summer after summer (0161, 0115, 0195): roses trained up as high as a man's chest in tall black boxes, all red at one fence and white
-// at the next, dark leaves down to the rim, three or four heads together and then none for a foot. Sword fern at their feet.
+// Falsterbo, summer after summer (0004, 0010, 0161): peonies trained as small trees, three or four bare stems out of a tall box of dark grey, a crown
+// of boughs of which no two reach equally far, and on the end of nearly every one two or three heads as large as a hand, all red at one fence and
+// white at the next. Leaves in whorls, the young ones nearly yellow. Before them black urns, blue hydrangeas in bowls, yellow mums.
 function heath(g:G,role:Role,f:Florist,first:readonly T.Color[],second:readonly T.Color[]){
- const {k,r}=g,black=painted(0x1c1e20,{rough:.62,wear:.10})
+ const {k,r}=g,black=painted(0x33383d,{rough:.62,wear:.16}),iron_=painted(0x1b1d1f,{rough:.5,wear:.22})
  const box=(q:G,w:number,h:number)=>{q.k.box(black,0,(h-sunk)/2,0,w*.92,h+sunk,w*.92,{b:.010});q.k.box(black,0,h-.014,0,w,.030,w,{b:.004});q.k.box(mulch,0,h+.003,0,w-.05,.008,w-.05,{b:0});return h}
- const climber=(q:G,y:number,H:number,R:number,dye:readonly T.Color[])=>{
-  const {l}=q,bend=r()*6.3,at_y=(t:number)=>R*(.42+.58*sin(PI*min(1,.10+.86*t))**.7)*(1+.16*sin(t*9+bend)),off=(t:number)=>[.10*t*t*cos(bend)+.03*sin(t*7),.10*t*t*sin(bend)+.03*cos(t*6)] as const
-  for(let i=0;i<4;i++){const a=i*1.7+bend;limb(q.k,M('bark',0x4d4a30,{wear:.05}),[[.03*cos(a),y-.02,.03*sin(a)],[.09*cos(a),y+H*.4,.09*sin(a)],[.05*cos(a+.6)+off(.8)[0],y+H*.88,.05*sin(a+.6)+off(.8)[1]]],.011,.005,5)}
-  for(let i=0,n=l.low?90:470;i<n;i++){const t=(i+.5)/n,a=i*2.39996+.8*r(),[ox,oz]=off(t),d=.45+.62*r()**.6,R_=at_y(t)*d,f_=.62+.55*r(),n_:P3=[cos(a)+(r()-.5)*.8,.35+.6*(r()-.3),sin(a)+(r()-.5)*.8];l.face('rose',ox+R_*cos(a),y+.03+t*H,oz+R_*sin(a),n_,(l.low?.20:.105)+.055*r(),r()*6.3,{tint:C(f_*1.42,f_*1.70,f_*1.05),ao:min(1,.42+.56*(d-.45)/.62),sway:.25,n:[cos(a)*.8,.45,sin(a)*.8]})}
-  for(let i=0,n=l.low?0:26;i<n;i++){const t=.1+.9*r(),a=r()*6.3,[ox,oz]=off(t),R_=at_y(t)*.8;l.twig('roseT',ox+R_*cos(a),y+t*H,oz+R_*sin(a),[cos(a),.6*(r()-.1),sin(a)],.17+.10*r(),r()*PI,{ao:.95,sway:.4,n:[cos(a)*.7,.6,sin(a)*.7],tint:C(.95,1.05,.70)})}
-  for(let c=0,m=l.low?5:13;c<m;c++){const t=.10+.88*((c*.618+.31)%1),a=c*2.39996*1.31+bend,[ox,oz]=off(t);for(let j=0,p=2+floor(3.2*r());j<p;j++){const b=a+(r()-.5)*.62,u=min(1.02,t+(r()-.5)*.17),R_=at_y(u)*(1.12+.14*r()),s=(l.low?.060:.047)*(.78+.55*r());tone.copy(dye[r()<.75?0:min(1,dye.length-1)]).multiplyScalar(.86+.26*r());l.rose(ox+R_*cos(b),y+.03+u*H,oz+R_*sin(b),s,[cos(b)*.9+(r()-.5)*.5,.35+(r()-.5)*.6,sin(b)*.9+(r()-.5)*.5],r()<.25?.35:.65+.35*r(),{tint:tone.clone(),ao:.95,sway:.3},l.fine>.75?2:1)}}}
- const tall=(x:number,z:number,s:number,h:number,H:number,dye:readonly T.Color[],w=.40)=>at_(g,x,z,s,q=>climber(q,box(q,w,h),H,.27+.05*r(),dye)),pot=(x:number,z:number,s:number,H:number,dye:readonly T.Color[])=>at_(g,x,z,s,q=>climber(q,vessel(q.k,'grower',0x202326,'round'),H,.24+.04*r(),dye)),ferns=(x:number,z:number,s:number,n=30)=>at_(g,x,z,1,q=>{q.k.ball(inside,0,.05,0,[.12,.10,.12],7);fern(q.l,q.r,.05,s,q.l.low?n>>1:n,0,0,[.95,1.05,.72],1.05)})
- if(role==='tall')tall(0,0,1.05,.52,1.02+.16*r(),first)
- else if(role==='bush'){tall(-.14,.04,1,.46,.86,first);pot(.36,-.05,1,.60,second)}
+ const urn=(q:G,R:number,h:number)=>{q.k.turn(iron_,([[.62,-sunk],[.64,.03],[.40,.05],[.24,h*.28],[.26,h*.34],[.62,h*.46],[.86,h*.72],[.92,h*.88],[1.06,h*.93],[1.07,h],[.94,h],[.90,h*.92]] as P2[]).map(([a,b]):P2=>[a*R,b]),0,0,0,{n:q.l.low?9:22});q.k.turn(mulch,[[R*.92,0],[0,.02]],0,h-.035,0,{n:12});return h-.03}
+ // `bare`: how much of its height is stem alone.
+ const peony=(q:G,y:number,H:number,R:number,dye:readonly T.Color[],bare:number,n=8,full=1)=>{
+  const {l}=q,low=l.low,bend=r()*6.3,wood=M('bark',0x5b4a38,{wear:.05}),lean=(t:number)=>[.07*t*t*cos(bend),.07*t*t*sin(bend)] as const
+  for(let i=0;i<(bare>.1?4:3);i++){const a=i*1.7+bend,[ox,oz]=lean(.7);limb(q.k,wood,[[.030*cos(a),y-.03,.030*sin(a)],[.045*cos(a+.3),y+H*bare*.6,.045*sin(a+.3)],[.10*cos(a+.5)+ox,y+H*(.42+.40*bare+.10*r()),.10*sin(a+.5)+oz]],.0135,.007,low?4:6)}
+  for(let i=0;i<n;i++){
+   const e=(i+.5)/n,t=bare+(1-bare)*(.10+.90*e),a=i*2.39996+bend+.5*r(),[ox,oz]=lean(t),out=i===n-1?.04:R*(.56+.62*r())*(1.08-.52*e*e),m=R*(.46+.22*r())*(i===n-1?.9:1),c:P3=[ox+out*cos(a),y+H*t-.04*r(),oz+out*sin(a)]
+   limb(q.k,wood,[[ox*.6+.05*cos(a),y+H*max(.02,t-.24),oz*.6+.05*sin(a)],[ox+out*.55*cos(a),c[1]-.10,oz+out*.55*sin(a)],[c[0],c[1]-m*.2,c[2]]],.0085,.0035,low?3:5)
+   // Whorls of long leaves round the end of the bough, denser above; one sees between them into the shade.
+   for(let j=0,w=low?9:46;j<w;j++){const v=1-1.72*(j+.5)/w,b=j*2.39996+i,h=sqrt(max(0,1-v*v)),N:P3=[h*cos(b),v,h*sin(b)],d=.50+.55*r()**.6,young=r()<.10+.16*max(0,v),f_=(1.10+.80*r())*(.80+.25*v);l.face(r()<.62?'rhodo':'citrus',c[0]+N[0]*m*d,c[1]+N[1]*m*.86*d,c[2]+N[2]*m*d,[N[0]+(r()-.5)*.9,N[1]*.8+.45,N[2]+(r()-.5)*.9],(low?.24:.118)+.055*r(),r()*6.3,{tint:young?C(1.45*f_,1.40*f_,.52*f_):C(f_*1.02,f_*1.36,f_*.66),ao:min(1,.40+.62*d*d),sway:.28,n:[N[0]*.75,.35+.6*v,N[2]*.75]})}
+   // The heads sit outside the leaves and look at whoever comes: out, and a little up.
+   const heads_=full*(low?1.1:1.55+1.5*r())+(i===n-1?.8:0);for(let j=0;j<heads_;j++){const b=a+(j?(r()-.5)*2.0:(r()-.5)*.5),v=j?.05+.75*r():.45+.4*r(),h=sqrt(max(.05,1-v*v)),s=(.054+.018*r())*(j>1?.82:1),N:P3=[h*cos(b),v,h*sin(b)];tone.copy(dye[r()<.72?0:min(1,dye.length-1)]).multiplyScalar((dye===petals.white?.9:1.45)*(.86+.30*r()));l.rose(c[0]+N[0]*m*1.16,c[1]+N[1]*m*1.05,c[2]+N[2]*m*1.16,s,[N[0]+(r()-.5)*.4,N[1]*.7+.22,N[2]+(r()-.5)*.4],r()<.16?.4:.70+.30*r(),{tint:tone.clone(),ao:.98,sway:.3},l.fine>.75?2:1)}
+  }}
+ const tall=(x:number,z:number,s:number,h:number,H:number,dye:readonly T.Color[],w=.40)=>at_(g,x,z,s,q=>peony(q,box(q,w,h),H,.25+.04*r(),dye,.30,8)),pot=(x:number,z:number,s:number,H:number,dye:readonly T.Color[])=>at_(g,x,z,s,q=>peony(q,vessel(q.k,'grower',0x202326,'round'),H,.20+.03*r(),dye,.10,6)),small=(x:number,z:number,s:number,dye:readonly T.Color[])=>at_(g,x,z,s,q=>peony(q,urn(q,.19,.34),.22,.17,dye,0,5,.8))
+ const bowl=(x:number,z:number,s:number,dye:readonly T.Color[])=>at_(g,x,z,s,q=>{const y=urn(q,.24,.26);hortensia(q,[0,y-.02,0],[.27,.24,.27],dye,{heads:q.l.low?8:15,size:.88,age:.12,leaves:1.9})})
+ if(role==='tall')tall(0,0,1.05,.50,1.02+.16*r(),first)
+ else if(role==='bush'){tall(-.16,.06,1,.50,.90,first);pot(.34,-.08,1,.62,first);small(.02,-.34,.95,second)}
  else if(role==='shrub')pot(0,0,1.12,.74,first)
- else if(role==='stems')tall(0,0,.94,.34,.74,second,.34)
- else if(role==='mass'){pot(-.28,.02,.95,.52,first);pot(.20,-.06,1.02,.62,first);ferns(0,.20,.30,22)}
- else if(role==='spill'){pot(-.26,-.02,1,.56,second);ferns(.22,.06,.40)}
- else if(role==='low')pot(0,0,.62,.46,second)
+ else if(role==='stems')tall(0,0,.94,.36,.80,first,.34)
+ else if(role==='mass'){pot(-.30,.04,.95,.52,first);bowl(.16,-.12,1,[...petals.blue,...petals.violet])}
+ else if(role==='spill'){small(-.26,-.02,1,first);small(.18,.05,1.06,first)}
+ else if(role==='low')small(0,0,.92,second)
  else if(role==='ball'){at_(g,0,0,1,q=>{const y=box(q,.36,.34);ball(q,0,y+.20,0,.215)})}
- else ferns(0,0,.44)
+ else if(r()<.5)bowl(0,0,.95,petals.blue);else small(0,0,1,first)
 }
 // Cascais, nine in the evening (0019, 0023, 0378): a hedge that grew in a crate, taller than the wing it stands beside, in a white cube; wide white
 // bowls on white boxes with small green buttons, blades of grass and one red plume; drums with heather the colour of rust; baskets of white stars.
@@ -887,6 +914,8 @@ export const steps={rich:{tris:[Infinity,900,140],pots:[1400,190,64],to:[14,30],
 const roles:Role[]=['tall','shrub','mass','low','ball','filler','bush','stems','spill']
 // A bush has more to show than a pot.
 const fuller:Partial<Record<Role,number>>={bush:1.9,mass:1.6,stems:1.3,spill:1.15},inTubs:Partial<Record<Role,number>>={bush:1.7,mass:2,spill:2},brushes:Partial<Record<Role,number>>={...fuller,tall:2.3,ball:1.5}
+// What is cut to a screw or to balls has gaps by design: with as few sprigs as a full crown gets, only the bare stick was left of it.
+const coiled=new Set<Tall>(['screw','pompons'])
 type Forms={leaf:T.BufferGeometry[],pot:T.BufferGeometry[]}
 export function grown(site:number,low:boolean,f:Florist=loadsOf(site)[0]):Record<Role,Forms>{
  const s=low?steps.low:steps.rich,out={} as Record<Role,Forms>
@@ -898,7 +927,7 @@ export function grown(site:number,low:boolean,f:Florist=loadsOf(site)[0]):Record
   // So is a fig, whose crown of a thousand small leaves went down to sixty that hung in the air.
   // And the hedges in their cubes at Cascais: of three thousand shoots seventy were left, and what one saw was the box behind them, like felt.
   const firs=f.tall==='ficus'&&role==='tall'||f.tall==='spruce'&&(role==='tall'||f.pot==='fir')||site===29&&(role==='tall'||role==='bush'),broad=firs?make(true,.12,true).l:undefined
-  out[role]={leaf:s.tris.map(t=>leafy(t===Infinity?l:broad?thin(t<200?broad:l,t*(t<200?2:1.8)*(f.tall==='ficus'?1.5:1)):thin(l,t*((f.tall==='podocarp'?brushes:['tub','terracotta','cube'].includes(f.pot)?inTubs:fuller)[role]??1)))),pot:(rich?[rich,half_,far]:[half_,far]).map((o,i)=>potted(plain(o.k,s.pots[i])))}
+  out[role]={leaf:s.tris.map(t=>leafy(t===Infinity?l:broad?thin(t<200?broad:l,t*(t<200?2:1.8)*(f.tall==='ficus'?1.5:1)):thin(l,t*(role==='tall'&&coiled.has(f.tall)?2.2:1)*((f.tall==='podocarp'?brushes:['tub','terracotta','cube'].includes(f.pot)?inTubs:fuller)[role]??1)))),pot:(rich?[rich,half_,far]:[half_,far]).map((o,i)=>potted(plain(o.k,s.pots[i])))}
  })
  return out
 }
@@ -945,11 +974,11 @@ export function setOut(to:T.Object3D,c:Course,low:boolean,feet:Foot[]=feetOf(c))
  const look=(camera:T.Camera)=>{
   if(!(camera instanceof T.PerspectiveCamera))return
   eye.setFromMatrixPosition(camera.matrixWorld);const wide=.5206*camera.projectionMatrix.elements[5]
-  camera.getWorldDirection(facing);if(eye.distanceToSquared(seen)<.8&&abs(wide/lens-1)<.06&&facing.dot(faced)>.985)return
+  camera.getWorldDirection(facing);if(eye.distanceToSquared(seen)<.8&&abs(wide/lens-1)<.06&&facing.dot(faced)>1-.015/max(1,wide*wide))return
   // Only so many are drawn leaf by leaf, and none of them behind the camera: through a long lens the bare core of a fern stood in the picture, while the
   // full ones stood beside it.
   const h=hypot(facing.x,facing.z)||1,fx=facing.x/h,fz=facing.z/h,across=1.3/camera.projectionMatrix.elements[0]
-  seen.copy(eye);faced.copy(facing);lens=wide;plants.forEach((a,i)=>{const X=a.x-eye.x,Z=-a.v-eye.z,on=X*fx+Z*fz;far[i]=hypot(X,.4+(a.up??0)-eye.y,Z)/wide*(on>-2&&abs(X*fz-Z*fx)<max(0,on)*across+3?1:4)});order.sort((a,b)=>far[a]-far[b])
+  seen.copy(eye);faced.copy(facing);lens=wide;plants.forEach((a,i)=>{const X=a.x-eye.x,Z=-a.v-eye.z,on=X*fx+Z*fz;far[i]=hypot(X,.4+(a.up??0)-eye.y,Z)/wide*(on>-2&&abs(X*fz-Z*fx)<max(0,on)*across+3?/* what stands just beside the picture comes after what stands in it */abs(X*fz-Z*fx)<max(0,on)*across+.7?1:max(1,min(4,.6*wide)):4)});order.sort((a,b)=>far[a]-far[b])
   // A step is left a little later than it was taken, so that nobody sees one change to and fro.
   order.forEach((i,n)=>{let l=0;while(l<last&&(far[i]>edge[l]*(level[i]<=l?1.10:1)||n>=most[l]))l++;level[i]=l});shown=-1
  }

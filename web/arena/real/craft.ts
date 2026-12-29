@@ -42,13 +42,13 @@ export function watchTower(k:Work,x:number,z:number,yaw:number,name:string,foot=
   g.box(steel,-.05,.05,y+R-.01,y+R+.10,a+.02,a+.10,'');if(!low)for(const e of [-1,1])for(const v of [-1,1])g.box(steel,e*.26-.05,e*.26+.05,y+v*(R-.02)-.05,y+v*(R-.02)+.05,a+.01,a+.09,'')}
 }
 // The clock of the show on its cart: round, with a dial on both sides, as high as a man can reach, on a pyramid of navy boards.
-export function clock(k:Work,x:number,z:number,yaw:number){
- const {b,low}=k,f=new Face(b,x,0,z,yaw),N=paint('steel',0x1549a0),steel=paint('steel',0xb4babf),dark=paint('fibre',0x17181a),a=.72,t=.20,h=1.25,W=paint('fibre',0xd9dcdd)
+export function clock(k:Work,x:number,z:number,yaw:number,s=1,/* A narrower one with a smaller dial. */slim=1){
+ const {b,low}=k,f=new Face(b,x,0,z,yaw),N=paint('steel',0x1549a0),steel=paint('steel',0xb4babf),dark=paint('fibre',0x17181a),a=.72*s*slim,t=.20*s*slim,h=1.25*s,W=paint('fibre',0xd9dcdd)
  // The foot: four boards that lean together, their edges taped white, on a frame with feet.
- for(let i=0;i<4;i++){const q=f.turned(0,0,0,i*PI/2);b.quad(N,q.at(-a,.24,a),q.at(a,.24,a),q.at(t,h,t),q.at(-t,h,t));if(!low)for(const e of [-1,1])b.bar(W,q.at(e*(a-.012),.25,a-.006),q.at(e*(t-.006),h-.01,t+.002),.016,.012,false)}
- f.box(steel,-a,a,.16,.24,-a,a,'');for(const u of [-a+.08,a-.08])for(const o of [-a+.08,a-.08])b.slab(dark,...f.at(u,.08,o),.07,.16,.16,'')
- f.box(N,-.42,.42,h-.02,h+.60,-.13,.13,'');f.box(W,-.43,.43,h+.585,h+.61,-.14,.14,'');f.box(W,-.43,.43,h-.03,h-.005,-.14,.14,'')
+ for(let i=0;i<4;i++){const q=f.turned(0,0,0,i*PI/2);b.quad(N,q.at(-a,.24*s,a),q.at(a,.24*s,a),q.at(t,h,t),q.at(-t,h,t));if(!low)for(const e of [-1,1])b.bar(W,q.at(e*(a-.012),.25*s,a-.006),q.at(e*(t-.006),h-.01,t+.002),.016*s,.012,false)}
+ f.box(steel,-a,a,.16*s,.24*s,-a,a,'');for(const u of [-a+.08*s,a-.08*s])for(const o of [-a+.08*s,a-.08*s])b.slab(dark,...f.at(u,.08*s,o),.07*s,.16*s,.16*s,'')
+ const e_=.30+.12*slim;f.box(N,-e_*s,e_*s,h-.02,h+.60*s,-.13*s,.13*s,'');f.box(W,-(e_+.01)*s,(e_+.01)*s,h+.585*s,h+.61*s,-.14*s,.14*s,'');f.box(W,-(e_+.01)*s,(e_+.01)*s,h-.03*s,h-.005*s,-.14*s,.14*s,'')
  // The case: a drum with a rounded rim on both sides, on a short neck.
- const y=h+.62+.70,R=.66;drum(k,f,y,R,[1,-1])
- f.box(steel,-.15,.15,h+.60,y-R+.05,-.06,.06,'');f.box(dark,-.19,.19,h+.60,h+.635,-.09,.09,'')
+ const R=.66*s*(.6+.4*slim),y=h+.66*s+R;drum(k,f,y,R,[1,-1])
+ f.box(steel,-.15*s,.15*s,h+.60*s,y-R+.05*s,-.06*s,.06*s,'');f.box(dark,-.19*s,.19*s,h+.60*s,h+.635*s,-.09*s,.09*s,'')
 }

@@ -74,7 +74,7 @@ export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,root:T.Object3D,c:
  board([-28.45,G],[-28.45,50.35],'west',26.4);board([-28.5,50.3],[-38.3,49.55],'west',26.4);board([-38.35,49.4],[-38.6,4.1],'north',7.33);board([-38.6,4],[-32.9,-5],'north',0);board([-32.9,-5],[-32.9,-32],'north',10.8)
  board([-32.6,F],[32.6,F],'far',0);board([32.7,F],[E,-62.2],'stand',12.15);board([E,-62.1],[E,G],'stand',12.15);board([E,G],[-22.1,G],'west',0)
  // The hedge: a metre high, laurel and privet mixed, shorn flat on top. On the north-east corner it stands alone.
- const row=(p:Q,q:Q,off:number,h=1.12,w=.75)=>{const L=hypot(q[0]-p[0],q[1]-p[1]),o:Q=[(q[1]-p[1])/L*off,-(q[0]-p[0])/L*off];g.hedge([p[0]+o[0],p[1]+o[1]],[q[0]+o[0],q[1]+o[1]],w,h,{piece:low?14:7,tint:0xd8e0b8})}
+ const row=(p:Q,q:Q,off:number,h=1.12,w=.75)=>{const L=hypot(q[0]-p[0],q[1]-p[1]),o:Q=[(q[1]-p[1])/L*off,-(q[0]-p[0])/L*off];g.hedge([p[0]+o[0],p[1]+o[1]],[q[0]+o[0],q[1]+o[1]],w,h,{piece:low?14:7,tint:0x9dac7e})}
  row([-32.7,F],[32.6,F],.62);row([32.7,F],[E,-62.2],.62);row([E,-62.1],[E,53.6],.62);row([-33.1,-32.4],[-40.6,-48],.3,1.16,.85);row([-40.6,-48],[-44.4,-67.4],.3,1.16,.85);row([-44.4,-68.1],[-33,-68.1],.35,1.14,.8)
  yield
  // ---- the bank on the canal side, one of the jumps of the old Derby: a ramp of grass climbs along the boards to a block of
