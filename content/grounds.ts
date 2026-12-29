@@ -31,7 +31,7 @@ export const grounds:Entry[]=[
   seat:0x2d6d9d,trim:0x134b7c,gold:0xf4cf5a,light:'Baltic morning',sand:false},
  {city:'Wellington',name:'Wellington International',scene:'survey',place:'wellington',real:true,footing:[220,206,188],like:6,region:'florida',flag:'us',sky:9,murk:1.6,sides:[open,{roof:'timber'},{},open],
   seat:0xf0ece2,trim:0x1e5a45,gold:0xe9c46b,light:'Winter morning',sand:true},
- {city:'Miami Beach',name:'Collins Park Beach',scene:'survey',place:'miami',real:true,footing:[208,196,180],like:6,region:'miami',flag:'us',sky:1,murk:1.2,sides:[open,{roof:'canvas'},{},open],
+ {city:'Miami Beach',name:'Collins Park Beach',crew:{top:0x2a3f66,legs:0xb9a888,cap:[0xf0efea,0x22365a],caps:.7,passes:.6},scene:'survey',place:'miami',real:true,footing:[208,196,180],like:6,region:'miami',flag:'us',sky:1,murk:1.2,sides:[open,{roof:'canvas'},{},open],
   seat:0xf2f0ea,trim:0x1f8f9c,gold:0xf3c36a,light:'Late afternoon',sand:true},
  {city:'New York',name:'Governors Island',scene:'survey',place:'newyork',real:true,footing:[216,204,184],like:3,region:'harbour',flag:'us',sky:15,murk:1.5,sides:[open,{roof:'canvas'},{},open],
   seat:0x2b3f5c,trim:0x1c2f4a,gold:0xd9b25f,light:'Harbour autumn',sand:true},

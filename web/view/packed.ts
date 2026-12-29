@@ -56,6 +56,8 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'crowd/heads-slope':[256,256,111,0,0,'eb135da3b430580f'],
  'crowd/horses':[4080,2240,0,1,1,'f5a8d6c68534c7c9'],
  'crowd/horses-n':[4080,2240,0,1,0,'8c2ead022fe73d0e'],
+ 'crowd/posed-cool':[1024,1024,46,0,1,'97527f2237ac0271'],
+ 'crowd/posed-warm':[1024,1024,40,0,1,'1a29b2b971809258'],
  'crowd/public':[1024,1024,48,0,1,'ece21d9d9c110529'],
  'crowd/public-worn':[512,512,48,0,0,'e252dbdc43b39744'],
  'crowd/rail':[2048,4096,0,1,1,'91e4d303c0aa059d'],

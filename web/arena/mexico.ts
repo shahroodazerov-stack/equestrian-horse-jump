@@ -9,6 +9,7 @@ import type {Setting} from './places'
 import {plan as city} from '../skyline/polanco'
 import type {P3} from './body'
 import {Face} from './joinery'
+import {washed} from './lived'
 import {figures} from './mexico-figures'
 import {house} from './mexico-house'
 import {gallery,gate,redRoof,navy,sailcloth} from './mexico-stands'
@@ -26,15 +27,26 @@ import {tour} from './real/tour'
 import {level,sheet,works,type Works} from './real/works'
 import {paint} from './surfaces'
 
-const {PI,sin,cos,round,min:min_}=Math
-// The kiosk in the ring: eight posts, a counter of boards, a low roof of planks and a cap on it, all of the same oiled pine.
+const {PI,sin,cos,round,floor,min:min_}=Math
+// The kiosk in the ring: eight posts, a panel under the eave and one below the counter, a low roof of narrow boards with a batten on each
+// of its hips and a small roof over the first. All of it is the same cedar, oiled red, and bleached where the sun lies on it.
 function kiosk(k:Works,x:number,z:number){
- const {b,low}=k,T=paint('timber',0x7d5836),R=[0xa87b48,0x95693b,0xb0854f].map(c=>paint('timber',c)),at=(i:number,r:number,y:number):P3=>[x+r*sin((i+.5)*PI/4),y,z+r*cos((i+.5)*PI/4)]
- for(let i=0;i<8;i++){b.bar(T,at(i,1.75,0),at(i,1.75,2.3),.12,.12,false);b.bar(T,at(i,1.75,2.24),at(i+1,1.75,2.24),.10,.20,false);b.bar(T,at(i,1.8,1.0),at(i+1,1.8,1.0),.30,.05,false);b.leaf(paint('timber',0x94683f),at(i,1.72,.05),at(i+1,1.72,.05),at(i+1,1.72,.98),at(i,1.72,.98))
-  // Boards up the slope, each lapped over the one below it.
-  const n=low?1:10,f=(t:number,r:number,y:number):P3=>{const a=at(i,r,y),c=at(i+1,r,y);return [a[0]+(c[0]-a[0])*t,y,a[2]+(c[2]-a[2])*t]};for(let j=0;j<n;j++){const lap=low?0:1,r0=2.2-1.75*j/n+.028*lap,y0=2.26+.62*j/n+.020*lap,r1=2.2-1.75*(j+1)/n,y1=2.26+.62*(j+1)/n;b.leaf(R[(i*2+j*j)%3],f(0,r0,y0),f(1,r0,y0),f(1,r1,y1),f(0,r1,y1));if(!low)b.leaf(T,f(0,r0,y0-.022),f(1,r0,y0-.022),f(1,r0,y0),f(0,r0,y0))}
-  b.leaf(T,at(i,.40,2.84),at(i+1,.40,2.84),at(i+1,.40,2.99),at(i,.40,2.99));b.tri(R[i%3],at(i,.62,2.97),at(i+1,.62,2.97),[x,3.22,z]);b.tri(T,at(i+1,.62,2.96),at(i,.62,2.96),[x,3.18,z])}
- b.turn(paint('timber',0x86592f),x,z,[[1.72,.12],[0,.12]],8);k.person(x+.4,.12,z-.5,false,.6);k.person(x-.6,.12,z+.3,false,3.4)
+ const {b,low}=k,T=paint('timber',0x85573f),L=paint('timber',0xa87456),R=[0xb18a78,0xa67d6c,0xbb9584].map(c=>paint('timber',c)),at=(i:number,r:number,y:number):P3=>[x+r*sin((i+.5)*PI/4),y,z+r*cos((i+.5)*PI/4)]
+ const between=(i:number,t:number,r:number,y:number):P3=>{const a=at(i,r,y),c=at(i+1,r,y);return [a[0]+(c[0]-a[0])*t,y,a[2]+(c[2]-a[2])*t]}
+ // Boards up a slope from (r0,y0) to (r1,y1), each lapped a finger's breadth over the one below, no two of one colour, and one in three with a joint.
+ const slope=(i:number,n:number,r0:number,y0:number,r1:number,y1:number,q:number)=>{for(let j=0;j<n;j++){const a=j/n,c=(j+1)/n,lap=low?0:.009,ra=r0+(r1-r0)*a+lap*.6,ya=y0+(y1-y0)*a+lap,rc=r0+(r1-r0)*c,yc=y0+(y1-y0)*c,cut=!low&&lot(i,j,q)<.34?.25+.5*lot(i,j,q+1):1
+  for(const [t0,t1] of cut<1?[[0,cut-.002],[cut+.002,1]]:[[0,1]]){const w=.86+.26*lot(i*31+j,q+2,t0*9);washed(b,[w*1.02,w,w*(.95+.08*lot(i,j,q+3))],()=>{b.leaf(R[floor(3*lot(i*31+j,q+4,t0*7))],between(i,t0,ra,ya),between(i,t1,ra,ya),between(i,t1,rc,yc),between(i,t0,rc,yc));if(!low)b.leaf(T,between(i,t0,ra,ya-.012),between(i,t1,ra,ya-.012),between(i,t1,ra,ya),between(i,t0,ra,ya))})}}}
+ for(let i=0;i<8;i++){
+  b.bar(L,at(i,1.75,0),at(i,1.75,2.3),.13,.13,false)
+  // Under the eave a panel as high as a forearm, with a frame of its own.
+  b.leaf(L,at(i,1.72,1.90),at(i+1,1.72,1.90),at(i+1,1.72,2.28),at(i,1.72,2.28));for(const y of [1.90,2.25])b.bar(T,at(i,1.75,y),at(i+1,1.75,y),.07,.06,false)
+  b.bar(L,at(i,1.80,1.0),at(i+1,1.80,1.0),.28,.045,false);b.bar(T,at(i,1.76,.955),at(i+1,1.76,.955),.05,.06,false);b.bar(T,at(i,1.76,.09),at(i+1,1.76,.09),.05,.12,false)
+  for(let j=0,n=low?1:5;j<n;j++){const a=j/n+.003,c=(j+1)/n-.003,w=.86+.22*lot(i,j,71);washed(b,[w,w,w],()=>b.leaf(L,between(i,a,1.73,.10),between(i,c,1.73,.10),between(i,c,1.73,.96),between(i,a,1.73,.96)))}
+  slope(i,low?1:13,2.22,2.26,.50,2.86,21);b.leaf(T,at(i,2.21,2.20),at(i+1,2.21,2.20),at(i+1,2.23,2.262),at(i,2.23,2.262));b.leaf(T,at(i+1,2.20,2.21),at(i,2.20,2.21),at(i,.5,2.84),at(i+1,.5,2.84))
+  slope(i,low?1:4,.66,2.97,.03,3.20,41);b.leaf(T,at(i,.46,2.80),at(i+1,.46,2.80),at(i+1,.46,2.97),at(i,.46,2.97));b.tri(T,at(i+1,.66,2.955),at(i,.66,2.955),[x,3.17,z])
+  if(!low){b.bar(L,at(i,2.24,2.275),at(i,.50,2.882),.075,.028,false);b.bar(L,at(i,.67,2.985),at(i,.04,3.215),.055,.022,false)}
+ }
+ b.turn(L,x,z,[[.07,3.19],[.055,3.27],[0,3.29]],8);b.turn(paint('timber',0x7a5540),x,z,[[1.72,.12],[0,.12]],8);k.person(x+.4,.12,z-.5,false,.6);k.person(x-.6,.12,z+.3,false,3.4)
 }
 // Hotels that polanco.ts builds itself, and houses that no picture shows.
 const built=[[232,-281],[186,-270],[369,-305],[277,-276],[279,-18]] as const

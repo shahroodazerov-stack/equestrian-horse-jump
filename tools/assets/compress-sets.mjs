@@ -24,6 +24,8 @@ export const sets={
  'crowd/scans':{srgb:1,layers:8,how:'small'},
  'crowd/scans-worn':{layers:8,how:'small'},
  'crowd/public':{srgb:1,layers:48,how:'small'},
+ 'crowd/posed-warm':{srgb:1,layers:40,how:'small'},
+ 'crowd/posed-cool':{srgb:1,layers:46,how:'small'},
  'crowd/public-worn':{layers:48,how:'small'},
  'crowd/standing|rail|upright':{srgb:1,up:1,loss:2},
  'stable/hand-own.*':{up:1,how:'small'},

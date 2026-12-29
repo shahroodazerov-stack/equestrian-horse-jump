@@ -16,6 +16,7 @@ import {garden,lot} from './real/garden'
 import {alloy,pavilion,peaks} from './real/pavilion'
 import {heapsOf} from './real/pots'
 import {sanded} from './real/soil'
+import {surf} from './real/surf'
 import type {Stage} from './real/stage'
 import {backstage,cable,crewCorner,edge,gear,mike,press,ramp,remote,speaker,steward,tv,type Put} from './real/ringside'
 import {standards} from './real/standards'
@@ -34,7 +35,11 @@ export const miami:Setting={fair:null,land:{city,town:()=>undefined,keep:(x,z,h)
  // The board under the tent is navy with leaves of palms on it, lighter blue, and one name to every six metres.
  const leaves=(i:number)=>{const q=i%4;return k.print.face('leaves'+q,768,128,(c,w,h)=>{const m=c.createLinearGradient(0,0,w,0);m.addColorStop(0,'#14264d');m.addColorStop(1,'#1d4a86');c.fillStyle=m;c.fillRect(0,0,w,h);c.strokeStyle='#3f86bd';frond(c,w*(.70+.05*q),h*1.25,h*2.1,-1.15+.12*q,.75);c.strokeStyle='#2c68a4';frond(c,w*(.98-.04*q),h*1.2,h*1.9,-1.9-.1*q,-.7)
   if(q===0){c.fillStyle='#f3f6f8';c.textBaseline='middle';c.textAlign='center';c.font=`700 ${h*.42}px "Archivo Variable",Archivo,sans-serif`;c.fillText('MIAMI BEACH',w*.32,h*.53,w*.5)}else letter(Object.assign(c,{fillStyle:'#17305f'}),{...houses[q],paper:'#17305f',ink:'#f3f6f8'},w*.64,h,.5)})}
- const sea=(i:number)=>t.plain([0,3,1,4][i%4],'#5b6562','#e6ebe8')
+ // Towards the sea it is a net of black threads with the colour printed on it: one sees the weave from near by and the light of the beach
+ // through it, it hangs in shallow folds from its cable ties, and the sand has blown against its foot.
+ const sea=(i:number)=>{const lime=i%9>4&&i%9<8,n=[0,3,1,4][i%4],q=lot(i%9,17);return k.print.face('net'+(i%9)+n,1024,192,(c,w,h)=>{const paper=lime?'#3f9d95':['#575c58','#525753','#5d625d'][i%3];c.fillStyle=paper;c.fillRect(0,0,w,h);letter(c,{...houses[n],paper,ink:lime?'#1d3f45':'#c3cfcf'},w,h,.52)
+  for(let j=0;j<11;j++){const x=w*((j+.5*lot(j,i+3))/10.5-.03),d=(8+26*lot(j,i+5))*(1+q),g=c.createLinearGradient(x,0,x+d*2.4,0);g.addColorStop(0,'rgba(10,16,16,0)');g.addColorStop(.36,`rgba(10,16,16,${(.10+.12*lot(j,i+8)).toFixed(3)})`);g.addColorStop(.62,`rgba(226,238,234,${(.06+.09*lot(j,i+9)).toFixed(3)})`);g.addColorStop(1,'rgba(226,238,234,0)');c.fillStyle=g;c.beginPath();c.moveTo(x,0);c.lineTo(x+d*2.4,0);c.lineTo(x+d*2.4+(lot(j,i+11)-.5)*90,h);c.lineTo(x+(lot(j,i+11)-.5)*90,h);c.fill()}
+  c.fillStyle='rgba(12,16,16,.10)';for(let y=0;y<h;y+=2)c.fillRect(0,y,w,1);for(let x=0;x<w;x+=2)c.fillRect(x,0,1,h);const m=c.createLinearGradient(0,h*.62,0,h);m.addColorStop(0,'rgba(206,194,170,0)');m.addColorStop(1,'rgba(206,194,170,.26)');c.fillStyle=m;c.fillRect(0,h*.62,w,h*.38)})}
  // ---- the ground. The ring lies in the sand of the beach; round it run mats, and where the trucks go it is ploughed up ----
  sheet(s,sanded({colour:0xd2c6b2,ridden:1,damp:.2,big:1.8}),[[-47,-78],[-38,-78],[-38,112],[-50,112]],.012,'Service road')
  sheet(s,sanded({colour:0xc4b8a4,ridden:.85,damp:.25}),[[-3,71],[20,71],[20,103],[-24,103],[-24,82],[-3,82]],.014,'Schooling ring');sheet(s,sanded({colour:0xc9bca8,ridden:.8,damp:.3}),[[10,60.4],[18,60.4],[18,71],[10,71]],.014,'Way to the ring')
@@ -43,7 +48,7 @@ export const miami:Setting={fair:null,land:{city,town:()=>undefined,keep:(x,z,h)
  const at=(x:number,z:number)=>where(f,x,z),P0=at(-20,58.9),P1=at(-20,-23),P2=at(20,-23),P3=at(20,59)
  boards(k,f,{from:P0+.3,to:P1-.3,h:1.02,wide:6.1,out:.06,face:leaves,back:navy,paper:navy})
  panels(k,f,{from:P1+.3,to:P2-.3,h:1.0,colour:0x1d4a37,cap:0xa9865c,out:.1});hoarding(k,[[-17.3,-24.25],[20.6,-24.25]],{h:1.05,wide:3.35,pic:i=>names(i<3?[2,0,4][i]:[6,3][i%2]),cloth:i=>i<3?navy:red,out:-1})
- boards(k,f,{from:P2+.3,to:P3-.3,h:1.02,wide:5.4,out:.06,face:sea,back:0xdcdedb,paper:0x5b6562});pickets(k,[20.62,-22.8],[20.62,58.5],{h:1.09})
+ boards(k,f,{from:P2+.3,to:P3-.3,h:1.02,wide:5.4,out:.06,face:sea,back:0xdcdedb,paper:0x5b6562});/* nothing behind it: in the photographs one sees people and sea over its edge */
  boards(k,f,{from:at(9.2,59),to:at(-18.5,59),h:.92,wide:4.8,out:.06,face:i=>t.plain([2,0,1][i%3],'#eef0f0','#9fb0bf'),back:0xeef0f0,paper:0xeef0f0});pickets(k,[9.4,60.2],[10.2,60.2]);pickets(k,[17.6,60.2],[20.6,60.2]);yield
  // ---- the town side: a hundred and ten metres of white tent on posts, ferns along its front ----
  const T0=21.9,L=110,mid=10;t.tent({side:-1,front:T0,wide:15.4,long:L,mid,eave:3.12,rise:2.15,closed:[8,6],signs:[],dressed:true,bars:[[-34,-22],[2,12],[30,38]]})
@@ -64,8 +69,10 @@ export const miami:Setting={fair:null,land:{city,town:()=>undefined,keep:(x,z,h)
  const A=alloy();t.shroud({x:25,z:51.2,w:3.2,d:2.8,h:8.7});t.shroud({x:25,z:59.1,w:3.2,d:2.8,h:8.7,seed:2})
  const S=new Face(b,23.9,0,55.15,-PI/2),wide=4.9,high=2.9,y0=5.2;S.box(paint('steel',0x1b1d20),-wide/2-.08,wide/2+.08,y0-high/2-.08,y0+high/2+.08,-.35,-.02,'');for(const u of [-2.4,0,2.4])b.pipe(A,[S.at(u,0,-.6),S.at(u,8.9,-.6)],.03,5);for(const v of [1.2,2.6,3.6,7.2,8.8])b.pipe(A,[S.at(-2.5,v,-.6),S.at(2.5,v,-.6)],.024,4);const m=S.at(0,y0,0),screens=[{x:m[0],y:y0,z:m[2],yaw:-PI/2,w:wide,h:high}]
  // The first row has no gap that somebody could still squeeze into, and each row behind it stands looser and looks between the heads.
- for(const [row,gap] of [[0,.5],[1,.56],[2,.74],[3,1.15]] as const)for(let i=0,z=-22.4+.2*row;z<48.6;i++){const q=row*977+i;z+=gap*(low?2.6:1)*(.72+.56*lot(q,2));if(lot(Math.floor(z/3.1),5)<.09*row||lot(q,6)<.04)continue;k.person(20.98+row*.6+.2*lot(q,3),0,z,false,-PI/2+.8*(lot(q,4)-.5))}
- brollies(s,[[25.0,-14.5,0],[25.6,-9.8,3],[24.7,-2.2,0],[26.4,1.5,2],[25.1,6.9,0],[24.9,13.4,3],[26.2,17.2,0],[25.2,24.6,0],[24.8,31.0,3],[26.0,35.8,0],[25.0,41.4,2],[29.4,22.5,1],[31.2,8.8,0],[30.2,-6.2,4],[32.5,33.4,0],[33.6,-15.6,3]])
+ // Round the man with the camera they leave him room.
+ const lens=[8.7]
+ for(const [row,gap] of [[0,.50],[1,.68],[2,1.15],[3,2.4]] as const)for(let i=0,z=-22.4+.2*row;z<48.6;i++){const q=row*977+i;z+=gap*(low?2.6:1)*(.66+.68*lot(q,2));if(lot(Math.floor(z/2.3),5)<.03+.11*row||lot(q,6)<.04||lens.some(o=>abs(o-z)<(row<2?1.05:.6)))continue;k.person(20.98+row*.6+.2*lot(q,3),0,z,false,-PI/2+.8*(lot(q,4)-.5))}
+ brollies(s,[[25.0,-14.5,0],[26.4,1.5,5],[26.2,17.4,0],[26.1,35.8,5],[29.4,24.5,1],[31.2,9.8,3],[32.5,33.4,4],[33.6,-15.6,5],[36.4,14.2,2],[35.1,45.0,0],[37.2,-1.8,1]])
  for(let i=0;i<(low?8:30);i++)k.person(26+13*lot(i,31),0,-34+130*lot(i,32),false,6.28*lot(i,33));yield
  // ---- behind the house: the schooling ring at the water, boards in navy and red round it ----
  hoarding(k,[[20.2,65.4],[20.2,103.4],[-24.4,103.4],[-24.4,88]],{h:1.05,wide:3.35,pic:i=>[undefined,names(3),names(0),undefined,names(6)][i%5],cloth:i=>[navy,red,navy,navy,red][i%5]});t.practice([[12,80,.15,1.2],[4,90,1.45,.95],[-12,95,-.2,1.3],[13,96,.3,1.05]])
@@ -84,5 +91,5 @@ export const miami:Setting={fair:null,land:{city,town:()=>undefined,keep:(x,z,h)
  for(const [x,z] of [[-20,10],[-20,34],[20,30],[20,-6],[0,59]] as const)mike(k,...by(x,z,-.5));for(const [x,z] of [[20,44],[-20,-12]] as const)remote(k,...by(x,z,.12),1.02,x);for(const [x,z,yaw] of [[-18.9,60.9,2.5],[21.6,-24.6,-.8]] as const)speaker(k,G,x,z,yaw)
  backstage(k,G,-25.2,64.8,.2,5);cable(k,[[20.9,61],[21.8,56.6],[22.4,48.6],[21.9,40]],{seed:3});cable(k,[[20.7,61],[21.5,56],[22.1,48.2]],{seed:8});ramp(k,14.1,66.4,0,4)
  for(let x=-17.4;x<8.6;x+=3.4)g.row([x,60.7],[x+1.1,60.7],{leaf:'fern',h:.7,wide:.5,thick:5,flower:'hydrangeas',dye:[0x6b86dc,0x8fa6ea],every:2})
- const clocks=heapsOf(s.c);for(const [i,h] of clocks.entries())clock(k,h.x,h.z,Math.atan2(-h.x,17-h.z)+(i?.3:-.25));gear(s,G);end('Collins Park');g.end();t.end();const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}};return {screens,step:q=>flags(q[0]),things:[inside(18.6,-23,-1.2,2.4,1.6),inside(-20,51.5,-.9,.8,1.8),inside(6.4,59,-1,1.6,1.7),inside(18.6,59,-1,.7,1.6),inside(-19.2,-22,-1,.7,1.6),{x:9.75,z:58.75,r:.6,h:2.3},...clocks.map(({x,z})=>({x,z,r:1.7,h:3.2}))]}}
+ const breaks=surf(s.sc,{at:49.9,lean:.085,level:-1.1,bars:[62,25],high:1.9,every:6.4,mid:0,long:230,ships:[[-13.5,196,-1],[21,228,1],[-39,150,1]]},low);const clocks=heapsOf(s.c);for(const [i,h] of clocks.entries())clock(k,h.x,h.z,Math.atan2(-h.x,17-h.z)+(i?.3:-.25));gear(s,G);end('Collins Park');g.end();t.end();const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}};return {screens,step:q=>{flags(q[0]);breaks()},things:[inside(18.6,-23,-1.2,2.4,1.6),inside(-20,51.5,-.9,.8,1.8),inside(6.4,59,-1,1.6,1.7),inside(18.6,59,-1,.7,1.6),inside(-19.2,-22,-1,.7,1.6),{x:9.75,z:58.75,r:.6,h:2.3},...clocks.map(({x,z})=>({x,z,r:1.7,h:3.2}))]}}
 }

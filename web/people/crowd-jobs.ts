@@ -191,10 +191,10 @@ export function kit(jobs:Guest[],c:Course|undefined,left:Left[]=[]){
    }
   }
   if(p.job==='builder'){
-   // The wheel that measures every distance, on its little stand.
-   const g=new T.TorusGeometry(.150,.013,6,20);g.rotateY(PI/2);g.translate(-.42,.163,.22);add(g,0x1b1c1e);const hub=new T.CylinderGeometry(.028,.028,.05,8);hub.rotateZ(PI/2);hub.translate(-.42,.163,.22);add(hub,0xd9a520)
-   for(let i=0;i<5;i++){const a=i/5*2*PI;rod(0xd9a520,[.22,.163,-.42],[.22+.145*cos(a),.163+.145*sin(a),-.42],.006,.006,4)}
-   rod(0xd9a520,[.22,.163,-.385],[-.18,1.02,-.385],.011,.011,6);rod(0x1b1c1e,[-.16,.98,-.385],[-.245,1.10,-.385],.017,.017,6);box(0x26282b,.10,.42,-.385,.07,.06,.05);rod(0x8f9498,[.02,.58,-.385],[-.26,0,-.43],.006,.006,4)
+   // The wheel that measures every distance, with the handle in the hand that hangs beside it.
+   const g=new T.TorusGeometry(.150,.013,6,20);g.rotateY(PI/2);g.translate(-.31,.163,.33);add(g,0x1b1c1e);const hub=new T.CylinderGeometry(.028,.028,.05,8);hub.rotateZ(PI/2);hub.translate(-.31,.163,.33);add(hub,0xd9a520)
+   for(let i=0;i<5;i++){const a=i/5*2*PI;rod(0xd9a520,[.33,.163,-.31],[.33+.145*cos(a),.163+.145*sin(a),-.31],.006,.006,4)}
+   rod(0xd9a520,[.33,.163,-.275],[-.07,1.02,-.275],.011,.011,6);rod(0x1b1c1e,[-.05,.98,-.275],[-.135,1.10,-.275],.017,.017,6);box(0x26282b,.21,.42,-.275,.07,.06,.05);rod(0x8f9498,[.13,.58,-.275],[-.15,0,-.32],.006,.006,4)
   }
   if(p.has==='case'){box(0x1f4a3a,-.02,.19,0,.30,.38,.50);box(0x15332a,-.02,.388,0,.31,.022,.51);box(0xe8e6df,.136,.21,-.12,.012,.13,.13);for(const z of [-.14,.14])box(0x9aa0a4,.134,.335,z,.014,.05,.035)}
   else if(p.job==='vet'){box(0x1f4a3a,.10,.17,-.42,.26,.28,.44,.15);box(0x15332a,.10,.32,-.42,.20,.03,.40,.15);box(0xe8e6df,.236,.19,-.44,.012,.12,.12,.15);rod(0x14171a,[.10,.33,-.54],[.10,.40,-.50],.010,.010,5);rod(0x14171a,[.10,.40,-.50],[.10,.40,-.34],.010,.010,5);rod(0x14171a,[.10,.40,-.34],[.10,.33,-.30],.010,.010,5)}

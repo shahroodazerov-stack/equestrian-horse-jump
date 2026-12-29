@@ -40,6 +40,8 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  blue?:number,
  // With `blue`: how much of its colour the open sky has lost to thin haze, 0 to 1. Over a big town in summer it is half.
  milk?:number,
+ // The colour of the air just over the horizon, where a photograph of the place shows it bluer than clean mountain air.
+ rim?:[number,number,number],
  // How much of the haze over the horizon is taken out of the plate, 0 to 1. Plates are made on hot days in the plain, and their lowest fifteen degrees,
  // all that a rider sees over the trees, were one mauve veil. In photographs of shows clouds are white down to the woods and the air between them is pale blue.
  clear?:number,
@@ -318,7 +320,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
      // Light that came through so much air is yellow and rose in the plate. A cloud over the woods is white and grey.
      float g_=dot(q,vec3(.2126,.7152,.0722)),blue_=smoothstep(1.15,1.6,q.b/max(q.r,.001));q=mix(q,vec3(.93,1.,1.14)*g_,(1.-blue_)*clear*.85*exp(-up_/30.));
      // The cloud banks far off keep their light and their shade: only what lies between them changes.
-     vec3 pale_=(even>0.?vec3(.885,1.,1.15):vec3(.88,1.,1.19))*dot(V,vec3(.2126,.7152,.0722))*1.22;c=mix(q,max(pale_+(q-V)*.62*smoothstep(0.,2.5,up_),pale_*.45),clear*.9*(1.-smoothstep(0.,10.,up_)));
+     vec3 pale_=(even>0.?vec3(.885,1.,1.15):${rig.rim?`vec3(${rig.rim.map(v=>v.toFixed(3))})`:'vec3(.88,1.,1.19)'})*dot(V,vec3(.2126,.7152,.0722))*1.22;c=mix(q,max(pale_+(q-V)*.62*smoothstep(0.,2.5,up_),pale_*.45),clear*.9*(1.-smoothstep(0.,10.,up_)));
      // The plates were taken in dry mountain air. Over 282 rings the open sky has six to seven tenths as much red as blue, seldom less than half.
      float y0=dot(c,vec3(.2126,.7152,.0722));c.g=max(c.g,mix(c.g,.5*(c.r+c.b),smoothstep(.62,.84,c.r/max(1e-5,c.b))));c.rg=max(c.rg,mix(c.rg,vec2(.30,.55)*c.b,.75));c*=y0/max(1e-5,dot(c,vec3(.2126,.7152,.0722)));
     }

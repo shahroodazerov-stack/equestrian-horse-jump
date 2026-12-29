@@ -651,10 +651,10 @@ const leafy=(l:Flat)=>geo(l as unknown as Record<string,number[]>,{position:['po
 const potted=(k:Wood)=>geo(k as unknown as Record<string,number[]>,{position:['pos',3],normal:['nor',3],color:['col',3],craft:['uv',2],surf:['surf',4]})
 // Triangles of the leaves at each step, and metres at which the next one takes over, for a lens
 // of 55 degrees. A longer lens comes nearer. Performance has the last two alone.
-export const steps={rich:{tris:[Infinity,900,140],pots:[1400,190,64],to:[8.5,24],most:[30,90]},low:{tris:[440,70],pots:[140,36],to:[8],most:[14]}} as const
+export const steps={rich:{tris:[Infinity,900,140],pots:[1400,190,64],to:[14,30],most:[42,110]},low:{tris:[440,70],pots:[140,36],to:[8],most:[14]}} as const
 const roles:Role[]=['tall','shrub','mass','low','ball','filler','bush','stems','spill']
 // A bush has more to show than a pot.
-const fuller:Partial<Record<Role,number>>={bush:1.9,stems:1.3,spill:1.15},inTubs:Partial<Record<Role,number>>={bush:1.7,mass:2,spill:2},brushes:Partial<Record<Role,number>>={...fuller,tall:2.3,ball:1.5}
+const fuller:Partial<Record<Role,number>>={bush:1.9,mass:1.6,stems:1.3,spill:1.15},inTubs:Partial<Record<Role,number>>={bush:1.7,mass:2,spill:2},brushes:Partial<Record<Role,number>>={...fuller,tall:2.3,ball:1.5}
 type Forms={leaf:T.BufferGeometry[],pot:T.BufferGeometry[]}
 export function grown(site:number,low:boolean,f:Florist=loadsOf(site)[0]):Record<Role,Forms>{
  const s=low?steps.low:steps.rich,out={} as Record<Role,Forms>
