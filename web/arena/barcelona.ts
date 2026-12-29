@@ -48,7 +48,7 @@ const steps=(a:number,b:number,n:number)=>Array.from({length:n+1},(_,i)=>a+(b-a)
 const hill=(c:Pen,x:number,y:number,w:number,h:number,turn:boolean)=>{for(let i=0;i<34;i++){const t=i/33,g=turn?1-t:t;c.strokeStyle=`hsl(${g<.55?43-g*16:236-30*g} ${g<.55?76:46}% ${g<.55?62-g*20:34+g*22}% / .9)`;c.lineWidth=max(1,h*.011);c.beginPath();c.moveTo(x+w*.34*t,y+h);c.bezierCurveTo(x+w*(.10+.30*t),y+h*(.10+.52*t),x+w*(.66-.10*t),y+h*(.02+.30*t),x+w*(1-.10*t),y+h);c.stroke()}}
 const twist=(c:Pen,x:number,y:number,w:number,h:number)=>{for(let i=0;i<30;i++){const t=i/29,a=x+w*.06+w*.30*t,e=x+w*.94-w*.30*t;c.strokeStyle=`hsl(${t<.5?44-t*20:262-20*t} ${t<.5?78:52}% ${t<.5?58-t*18:46+t*14}% / .85)`;c.lineWidth=max(1,h*.012);c.beginPath();c.moveTo(a,y+h);c.bezierCurveTo(a+w*.10,y+h*.45,e-w*.10,y+h*(.75-.2*t),e,y);c.stroke()}}
 function band(k:Work,f:Face,u0:number,u1:number,v0:number,v1:number,o:number){
- if(v1-v0>.95){const n=max(1,round((u1-u0)/5.4)),w=(u1-u0)/n;for(let i=0;i<n;i++){const j=i&1;sign(k,f,'cloth of the terrace '+j,u0+i*w,u0+(i+1)*w-.02,v0,v1,o,(c,W,H)=>{fill(c,W,H,'#24336a');hill(c,W*(j?.30:.08),H*.36,W*(j?.52:.60),H*.64,!!j);c.fillStyle='#24336a';c.globalAlpha=.55;c.fillRect(0,0,W,H*.36);c.globalAlpha=1;word(c,'COPA DE LES NACIONS',W*.28,H*.20,H*.155,'#eef0f2',sans,'600',.06);word(c,'BARCELONA FINAL',W*.76,H*.20,H*.155,'#dfe2ea',sans,'500',.06)},76)}
+ if(v1-v0>.95||v0>2.5&&v1<4){const n=max(1,round((u1-u0)/5.4)),w=(u1-u0)/n;for(let i=0;i<n;i++){const j=i&1;sign(k,f,'cloth of the terrace '+j,u0+i*w,u0+(i+1)*w-.02,v0,v1,o,(c,W,H)=>{fill(c,W,H,'#24336a');hill(c,W*(j?.30:.08),H*.36,W*(j?.52:.60),H*.64,!!j);c.fillStyle='#24336a';c.globalAlpha=.55;c.fillRect(0,0,W,H*.36);c.globalAlpha=1;word(c,'COPA DE LES NACIONS',W*.28,H*.20,H*.155,'#eef0f2',sans,'600',.06);word(c,'BARCELONA FINAL',W*.76,H*.20,H*.155,'#dfe2ea',sans,'500',.06)},76)}
   k.b.quad(alu(),f.at(u0,v1,o-.03),f.at(u1,v1,o-.03),f.at(u1,v1,o+.01),f.at(u0,v1,o+.01));return}
  const n=max(1,round((u1-u0)/7.4)),w=(u1-u0)/n;for(let i=0;i<n;i++){const j=(i+round(f.x))&1;sign(k,f,'cloth of the final '+j,u0+i*w,u0+(i+1)*w-.02,v0,v1,o,(c,W,H)=>{fill(c,W,H,graphite);twist(c,W*(j?.02:.78),0,W*.20,H);word(c,j?'BARCELONA':'COPA DE LES NACIONS',W*(j?.42:.30),H*.53,H*(j?.50:.42),'#eef0f2',sans,'600',.08);word(c,j?'FINAL':'BARCELONA',W*(j?.78:.66),H*.53,H*.36,'#c9cbd4',sans,'500',.10)},70)}
  k.b.quad(alu(),f.at(u0,v1,o-.03),f.at(u1,v1,o-.03),f.at(u1,v1,o+.01),f.at(u0,v1,o+.01))
@@ -256,7 +256,7 @@ function hedges(s:Stage){
  // Beside the gate no boards are lit. There a second, lower hedge stands in front, behind the letters.
  put([n[0][0]-.15,57.2],[-36.35,47.2],.92,.55,.05,'ab')
  // Pittosporum: small blunt leaves with a shine, yellow green where they are new. Under the lamps one looks between them into the dark (0339).
- leafHedge(aside(s),L,s.low,{twig:'boxT',s:.37,every:.185,grain:1.8,tint:s.night?[1.28,1.56,1.36]:[2.45,2.95,2.95],skin:s.night?[1.72,1.98,2.35]:[2.30,2.75,3.35],tufts:s.night?.62:.90,seed:31,shoots:.09,name:'Hedge round the ring'})
+ leafHedge(aside(s),L,s.low,{twig:'boxT',s:.23,every:.165,grain:1.35,tint:s.night?[1.28,1.56,1.36]:[2.45,2.95,2.95],skin:s.night?[1.72,1.98,2.35]:[2.30,2.75,3.35],tufts:s.night?.62:.90,seed:31,shoots:.09,name:'Hedge round the ring'})
  hedgerow(aside(s),clipped(),s.low)
  // In the strip of earth between the hedge and the slats whatever the gardeners had: laurel and viburnum that nobody clips, up to the print of the
  // terrace, grey germander, thin dark ones that never got enough water, and gaps where one sees the metal (0246, 0270).
@@ -264,7 +264,7 @@ function hedges(s:Stage){
  while(u<long-1.6){const t=r(++i,1),kind=t<.40?0:t<.72?1:2,R=[1.55,.95,1.25][kind]*(.72+.55*r(i,2)),h=[3.35,3.15,2.85][kind]*(.88+.20*r(i,3)),mid=u+R-long/2
   if((mid>2.5+R||mid<-5.7-R)&&r(i,5)>.08){const p=g.at(u+R,0,-(1.95+.40*r(i,4)));wild.push({x:p[0],z:p[2],from:1.3,h,r:R,deep:[.72,.55,.58][kind],yaw,kind,seed:i*17+5})}
   u+=2*R*(.80+.12*r(i,8))+(r(i,9)<.55?0:1.1*r(i,10))}
- for(const [q,o,h_,r_] of [[-2.0,-.62,1.25,.62],[-4.9,-.55,.95,.5]] as const){const p=g.at(long/2+q,0,o);wild.push({x:p[0],z:p[2],from:.15,h:h_,r:r_,deep:.5,yaw,kind:0,seed:900+round(q*10)})}
+ for(const [q,o,h_,r_] of [[-2.0,-.62,1.25,.62],[-4.9,-.55,.95,.5]] as const){const p=g.at(long/2+q,0,o);wild.push({x:p[0],z:p[2],from:.15,h:h_,r:r_,deep:.8,yaw,kind:0,seed:900+round(q*10)})}
  thicket(aside(s),wild,[
   {twig:'bayT',s:.27,dense:275,tint:[1.38,1.74,.86],young:[2.05,2.25,.92],heart:s.night?0x3a5824:0x567f34,masses:4.4,shoots:5,name:'Laurel before the terrace'},
   {twig:'boxT',s:.26,dense:270,tint:[1.16,1.42,.88],young:[1.60,1.84,.95],heart:s.night?0x34491f:0x4c6a30,masses:3.6,shoots:7,name:'Viburnum before the terrace'},
