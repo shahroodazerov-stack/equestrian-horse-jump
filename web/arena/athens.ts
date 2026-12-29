@@ -54,7 +54,7 @@ export const athens:Setting={fair:null,whole,land:{
  // Olives that were cut back to the ground and came up as bushes, on the bed between the two walls.
  plants:[...low_,...([[18.9,4.9,4.7],[11.4,5,4.6],[2.5,5.1,4.4],[-22,4.8,5.2],[-9.5,3.6,3.6]] as const).flatMap(([x,h,w],i)=>[0,1,2,3].map(k=>{const r=wild(i*4+k),low=k>1;return {kind:'olive' as const,name:k%2?'olive2':'olive3',x:x+(low?(k===2?-.27:.27)*w:(k?.17:-.15)*w),z:84.5+.35*(k%2)-(low?.35:0),at:low?1.9:1.45,h:low?h*.62+1:h+1.75-.5*k,w:w*(low?.52:.60),yaw:2*i+2.6*k,tint:.3+.4*r,dye:[.64,.585,.41] as [number,number,number]}})),
   // A tree of their own, grown for this row: narrow spikes one above the other with sky between them, a bare foot.
-  ...row.map(([x,h,w],i)=>{const a=wild(i*5),b=wild(i*9.7);return {kind:'cypress' as const,name:h/w>4.6?'cypress10':i%2?'cypress9':'cypress8',x,z:87.1+1.1*a,at:4.62,h:h+.1,w:w*(1.62+.36*b),yaw:6.283*b,tint:.60+.18*a,dye:[.98,1.12,.60] as [number,number,number]}}),
+  ...row.map(([x,h,w],i)=>{const a=wild(i*5),b=wild(i*9.7);return {kind:'cypress' as const,name:h/w>4.6?'cypress10':i%2?'cypress9':'cypress8',x,z:87.1+1.1*a,at:4.62,h:h+.1,w:w*((w>3.3?2.05:1.70)+.36*b),yaw:6.283*b,tint:.60+.18*a,dye:(w>3.3?[1.16,1.16,.60]:[1.04,1.13,.60]) as [number,number,number]}}),
   // Low ones between them hide the trunks, as in the photograph.
   ...row.filter((_,i)=>i%3!==1).map(([x,h,w],i)=>{const a=wild(i*3.3+1),b=wild(i*7.1);return {kind:'cypress' as const,name:i%2?'cypress9':'cypress8',x:x+(i%2?-.8:.8)*(.7+.5*b),z:86.6+.9*b,at:4.3,h:h*(.36+.28*a),w:w*(1.25+.40*b),yaw:6.283*a,tint:.52+.16*b,dye:[.98,1.12,.60] as [number,number,number]}}),
   // Behind the row a second one, lower and in its shade: from the stand it is one dark hedge with spikes.

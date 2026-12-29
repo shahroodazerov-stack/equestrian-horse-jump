@@ -34,16 +34,52 @@ export type Road={way:Line,lanes:readonly {off:number,back?:boolean,n:number,
 const usual:Fleet=[['SUV',24,[0xe8e8e5,0x23262a,0x7d8286,0x4c5257]],['Hatchback',22,[0xe9e9e6,0x9ea3a6,0x8c1f1c,0x2f4a75]],['Sedan',18,[0x1c1f23,0xb9bdbf,0xe4e4e0]],['Wagon',12,[0x5b6166,0xc6c9ca,0x22252a]],['minivan',12,[0xe9e9e5,0x3a4046]],['Pickup',4,[0xe6e6e2,0x40444a]],['Lorry',5,[0xe9e8e2]],['Bus',3,[0xd9dad6]]]
 
 // ---------------------------------------------------------------- the big ones, that are not in the file of cars
-const steelOf=3,glassOf=1,rubber=4,dark=7
-function large(kind:'Bus'|'Lorry'):Shape{
+// Front towards +z. A bus of the city, 10.8 m, and a lorry with curtains of canvas on its sides, 7 m. `left`: they drive on the left, so
+// the doors of the bus are on the other side.
+const steelOf=3,glassOf=1,rubber=4,bright=5,red=6,dark=7
+export function large(kind:'Bus'|'Lorry',left=false):Shape{
  const P:number[]=[],N:number[]=[],K:number[]=[],I:number[]=[]
  const face=(a:number[],b:number[],c:number[],d:number[],n:number[],k:number)=>{const v=K.length;for(const p of [a,b,c,d]){P.push(...p);N.push(...n.map(q=>round(q*127)));K.push(k)}I.push(v,v+1,v+2,v,v+2,v+3)}
- // `lean` draws the upper front edge back.
- const box=(w:number,y0:number,y1:number,z0:number,z1:number,k:number,lean=0)=>{const q=z1-lean
-  face([-w,y0,z1],[w,y0,z1],[w,y1,q],[-w,y1,q],[0,0,1],k);face([w,y0,z0],[-w,y0,z0],[-w,y1,z0],[w,y1,z0],[0,0,-1],k);face([w,y0,z1],[w,y0,z0],[w,y1,z0],[w,y1,q],[1,0,0],k);face([-w,y0,z0],[-w,y0,z1],[-w,y1,q],[-w,y1,z0],[-1,0,0],k);face([-w,y1,q],[w,y1,q],[w,y1,z0],[-w,y1,z0],[0,1,0],k)}
- const wheel=(z:number,r:number)=>{for(const e of [1,-1]){const x=e*1.21,v=K.length;for(let i=0;i<10;i++){const a=i/10*2*PI;P.push(x,r+r*sin(a),z+r*cos(a));N.push(127*e,0,0);K.push(rubber)}for(let i=1;i<9;i++)e>0?I.push(v,v+i+1,v+i):I.push(v,v+i,v+i+1)}}
- if(kind==='Bus'){box(1.24,.34,3.02,-5.4,5.4,steelOf,.12);box(1.255,1.22,2.28,-5.0,4.9,glassOf);box(1.1,1.15,2.62,4.9,5.42,glassOf,.10);box(1.0,3.02,3.24,-3.4,1.2,dark);for(const z of [3.1,-2.9])wheel(z,.48)}
- else {box(1.12,.95,3.25,-3.5,1.55,steelOf);box(1.02,.55,.95,-3.4,3.0,dark);box(1.05,.5,2.45,1.75,3.45,steelOf,.42);box(1.06,1.42,2.05,1.95,2.95,glassOf);box(.92,1.40,2.2,2.6,3.40,glassOf,.24);for(const z of [2.5,-2.2])wheel(z,.43)}
+ // `lean` draws the upper front edge back, `x` moves the box to the side.
+ const box=(w:number,y0:number,y1:number,z0:number,z1:number,k:number,lean=0,x=0)=>{const q=z1-lean,l=x-w,r=x+w
+  face([l,y0,z1],[r,y0,z1],[r,y1,q],[l,y1,q],[0,0,1],k);face([r,y0,z0],[l,y0,z0],[l,y1,z0],[r,y1,z0],[0,0,-1],k);face([r,y0,z1],[r,y0,z0],[r,y1,z0],[r,y1,q],[1,0,0],k);face([l,y0,z0],[l,y0,z1],[l,y1,q],[l,y1,z0],[-1,0,0],k);face([l,y1,q],[r,y1,q],[r,y1,z0],[l,y1,z0],[0,1,0],k)}
+ // A sheet on the side of the body, on the front and on the back.
+ const side=(e:number,x:number,y0:number,y1:number,z0:number,z1:number,k:number)=>e>0?face([x,y0,z1],[x,y0,z0],[x,y1,z0],[x,y1,z1],[1,0,0],k):face([-x,y0,z0],[-x,y0,z1],[-x,y1,z1],[-x,y1,z0],[-1,0,0],k)
+ const nose=(x0:number,x1:number,y0:number,y1:number,z:number,k:number,up=z)=>face([x0,y0,z],[x1,y0,z],[x1,y1,up],[x0,y1,up],[0,0,1],k),tail=(x0:number,x1:number,y0:number,y1:number,z:number,k:number)=>face([x1,y0,z],[x0,y0,z],[x0,y1,z],[x1,y1,z],[0,0,-1],k)
+ // Tyre and rim, and the dark of the arch behind them.
+ const disc=(x:number,e:number,y:number,z:number,r:number,k:number,n:number,half=false)=>{const v=K.length;for(let i=0;i<n;i++){const a=half?i/(n-1)*PI:i/n*2*PI;P.push(e*x,y+r*sin(a),z+r*cos(a));N.push(127*e,0,0);K.push(k)}for(let i=1;i<n-1;i++)e>0?I.push(v,v+i+1,v+i):I.push(v,v+i,v+i+1)}
+ const wheel=(z:number,r:number,x:number)=>{for(const e of [1,-1]){disc(x,e,r+.02,z,r+.11,dark,9,true);side(e,x,.30,r+.02,z-r-.11,z+r+.11,dark);disc(x+.012,e,r,z,r,rubber,14);disc(x+.02,e,r,z,r*.58,bright,10);disc(x+.026,e,r,z,r*.24,dark,7)}}
+ // Along the body: a section from the sill over the round edge of the roof to the ridge.
+ const hull=(line:readonly (readonly [x:number,y:number])[],z0:number,z1:number,k:number)=>{for(let i=1;i<line.length;i++){const [a,b]=[line[i-1],line[i]],d=hypot(b[0]-a[0],b[1]-a[1]),nx=(b[1]-a[1])/d,ny=(a[0]-b[0])/d;face([a[0],a[1],z1],[a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],[nx,ny,0],k);face([-a[0],a[1],z0],[-a[0],a[1],z1],[-b[0],b[1],z1],[-b[0],b[1],z0],[-nx,ny,0],k)}
+  for(let i=1;i<line.length;i++){const [a,b]=[line[i-1],line[i]];nose(-a[0],a[0],a[1],b[1],z1,k);tail(-a[0],a[0],a[1],b[1],z0,k)}}
+ const mirrors=(x:number,y:number,z:number)=>{for(const e of [1,-1]){box(.10,y,y+.42,z,z+.10,dark,0,e*(x+.16));box(.10,y+.36,y+.40,z+.02,z+.05,dark,0,e*(x+.02))}}
+ if(kind==='Bus'){
+  hull([[1.24,.34],[1.25,1.1],[1.23,2.62],[1.16,2.86],[1.0,2.98],[.5,3.03],[0,3.04]],-5.4,5.32,steelOf)
+  const door=left?1:-1,x=1.256
+  for(const e of [1,-1]){
+   // A dark band with the panes in it, each with a bright bar where the upper part tips in.
+   const from=[-4.95,-3.55,-2.15,-.75,.65,2.05,3.45],doors=e===door?[3,6]:[]
+   from.forEach((z,i)=>{if(doors.includes(i)){if(i===6)z=3.72;side(e,x,.36,2.44,z,z+1.3,dark);for(const d of [0,1]){const a=z+.06+.61*d;side(e,x+.006,.50,1.28,a,a+.55,glassOf);side(e,x+.006,1.36,2.36,a,a+.55,glassOf);side(e,x+.012,.95,1.35,a+(d?.02:.49),a+(d?.06:.53),bright)}return}
+    side(e,x,1.16,2.44,z-.05,z+1.35,dark);side(e,x+.006,1.22,2.02,z,z+1.30,glassOf);side(e,x+.006,2.06,2.38,z,z+1.30,glassOf)})
+   side(e,x,1.26,2.42,e===door?5.08:4.83,5.26,glassOf);side(e,x+.004,.92,.98,-5.3,5.2,dark);side(e,x+.004,.33,.38,-5.38,5.3,dark);for(const z of [-4.4,-1.9,-.6,1.6])side(e,x+.003,.40,.90,z,z+.02,dark);side(e,x+.004,.50,.84,-5.2,-4.5,dark)
+   box(.05,.98,1.08,5.24,5.34,bright,0,e*1.22)}
+  nose(-1.13,1.13,1.02,2.40,5.335,dark);nose(-1.07,-.01,1.08,2.36,5.342,glassOf);nose(.01,1.07,1.08,2.36,5.342,glassOf);nose(-1.0,1.0,2.46,2.78,5.335,dark);nose(-1.2,1.2,.30,.62,5.36,dark);for(const e of [1,-1]){nose(e*.94-.17,e*.94+.17,.66,.84,5.335,bright);nose(e*.60-.07,e*.60+.07,.68,.82,5.335,bright);tail(e*1.06-.09,e*1.06+.09,.80,1.24,-5.41,red)}
+  nose(-.26,.26,.44,.56,5.366,bright);tail(-.95,.95,1.52,2.36,-5.41,glassOf);tail(-.86,.86,.72,1.36,-5.41,dark);tail(-1.18,1.18,.30,.60,-5.43,dark);tail(-.26,.26,.62,.72,-5.436,bright)
+  box(.82,3.0,3.24,-3.6,-1.0,steelOf,.25);box(.70,3.0,3.16,1.2,2.4,steelOf,.15);mirrors(1.24,1.95,5.36);wheel(3.05,.48,1.262);wheel(-2.75,.48,1.262)
+ }else{
+  // Frame, tank, bar against cars that run under it.
+  box(.45,.62,.92,-3.4,3.0,dark);box(.42,.50,.86,-.6,.5,bright,0,.62);box(.36,.48,.88,-.7,.3,dark,0,-.66);for(const e of [1,-1]){box(.03,.44,.52,-1.5,1.2,bright,0,e*1.04);box(.03,.66,.74,-1.5,1.2,bright,0,e*1.04)}box(1.08,.42,.54,-3.52,-3.42,dark)
+  // The box: floor, posts at the corners, canvas between them with its straps, two doors with their bars.
+  box(1.14,.95,3.22,-3.5,1.55,steelOf);const x=1.146
+  for(const e of [1,-1]){side(e,x,.93,1.08,-3.5,1.55,bright);side(e,x,3.12,3.23,-3.5,1.55,bright);side(e,x,1.0,3.2,-3.5,-3.40,bright);side(e,x,1.0,3.2,1.45,1.55,bright);for(let i=0;i<7;i++){const z=-2.98+.68*i;side(e,x+.004,1.0,1.42,z,z+.05,dark);side(e,x+.002,1.42,3.12,z+.018,z+.032,dark)}
+   for(const u of [.30,.86])tail(e*u-.018,e*u+.018,.98,3.16,-3.53,bright);tail(e*1.06-.05,e*1.06+.05,.97,3.2,-3.515,bright);tail(e*.92-.16,e*.92+.16,.66,.80,-3.53,red)}
+  tail(-.012,.012,.98,3.18,-3.512,dark);tail(-1.1,1.1,3.12,3.22,-3.512,bright);tail(-.26,.26,.60,.71,-3.53,bright)
+  // The cab leans back over its wheels, a shield on the roof leads the wind over the box.
+  box(1.06,.62,1.44,1.80,3.46,steelOf,.04);box(1.05,1.44,2.42,1.80,3.42,steelOf,.40);box(.96,2.40,2.98,1.80,2.86,steelOf,.62)
+  nose(-.96,.96,1.46,2.30,3.43,glassOf,3.43-.345);nose(-.80,.80,1.02,1.32,3.45,dark,3.436);nose(-1.06,1.06,.42,.72,3.50,dark);nose(-.26,.26,.50,.61,3.506,bright);for(const e of [1,-1]){nose(e*.84-.16,e*.84+.16,.76,.94,3.466,bright)
+   face(...(e>0?[[1.062,1.46,3.30],[1.062,1.46,2.18],[1.062,2.22,2.18],[1.062,2.22,3.02]]:[[-1.062,1.46,2.18],[-1.062,1.46,3.30],[-1.062,2.22,3.02],[-1.062,2.22,2.18]]) as [number[],number[],number[],number[]],[e,0,0],glassOf);side(e,1.066,.80,2.34,2.12,2.135,dark);side(e,1.066,1.30,1.34,2.20,2.36,dark);side(e,1.07,.46,.60,2.95,3.40,dark)}
+  mirrors(1.06,1.62,3.36);wheel(2.62,.43,1.075);wheel(-2.2,.43,1.15)
+ }
  return {n:K.length,P:new Float32Array(P),N:new Int8Array(N),U:new Uint16Array(2*K.length),K:new Uint8Array(K),I:new Uint32Array(I)}
 }
 
@@ -90,7 +126,8 @@ export function traffic(root:T.Object3D,roads:readonly Road[],o:{low:boolean,gro
  earth?:number}){
  const {low}=o,r=rand(o.seed??417),still=(_:number)=>{},cars:{kind:Kind,paint:number,lane:Lane,i:number,dust:number,w:number,l:number}[]=[],lanes:Lane[]=[]
  const names=[...new Set([...roads.flatMap(q=>q.fleet??[]),...o.fleet??[],...usual].map(q=>q[0]))],known=shapes(names.filter((k):k is Body=>k!=='Bus'&&k!=='Lorry'));if(!known)return still
- const shape=new Map<Kind,Shape>(known);for(const k of ['Bus','Lorry'] as const)shape.set(k,large(k))
+ // Which side they drive on is in the lanes.
+ const left=roads.reduce((a,q)=>a+q.lanes.reduce((b,l)=>b+(l.back?-l.off:l.off),0),0)<0,shape=new Map<Kind,Shape>(known);for(const k of ['Bus','Lorry'] as const)shape.set(k,large(k,left))
  for(const road of roads){
   const fleet=road.fleet??o.fleet??usual,sum=fleet.reduce((a,q)=>a+q[1],0),y=typeof road.y==='number'?()=>road.y as number:road.y??o.ground
   for(const l of road.lanes){
