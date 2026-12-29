@@ -69,7 +69,7 @@ const open_land:Record<string,readonly [from:number,to:number,far:number]>={aach
 // Air that carries dust and salt from the strait is grey and a little yellow, not blue: how much of the blue is left in it.
 const dusty:Record<string,number>={vejer:.28}
 // Where the plate is lighter at the horizon than the sky over the hills, the haze before them came out white. How much of its light is left.
-const dimmed:Record<string,number>={athens:.70,hickstead:.52,aachen:1.24}
+const dimmed:Record<string,number>={athens:.70,hickstead:.52,aachen:.92}
 // Hills under low scrub have no bare ribs: how much of the measured slope counts for the light on them, and what they are dyed with.
 const scrubby:Record<string,readonly [slope:number,r:number,g:number,b:number]>={athens:[.92,1.02,1.13,.90]}
 // A wooded hill a mile away is crowns: each one a dome with the light on one side, its foot hidden behind the next one down the slope. The survey
