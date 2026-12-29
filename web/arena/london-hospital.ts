@@ -11,8 +11,8 @@ import {ease,ripple} from './sward'
 import {paint} from './surfaces'
 
 const {PI,abs,max,min,round,sin,cos}=Math
-const brick=()=>paint('brick',0x8c6f5e),red=()=>paint('brick',0xab6349),stone=()=>paint('stone',0xdcd8d0),ashlar=()=>paint('render',0xeae7e0),shade=()=>paint('render',0xb5aea3),white=()=>paint('timber',0xf0eee8),lead=()=>paint('zinc',0x7f878c),pipe=()=>paint('steel',0x2a2b2d),blind=()=>paint('canvas',0xe4e2dc)
-const slates=()=>[paint('slate',0x7f796d),paint('slate',0x7b7569),paint('slate',0x857e71)],pane=()=>paint('glass',0x3a444a)
+const brick=()=>paint('brick',0x86695a),red=()=>paint('brick',0x8d5847),stone=()=>paint('stone',0xc9c3b7),ashlar=()=>paint('render',0xc0b9ab),shade=()=>paint('render',0xa39c90),white=()=>paint('timber',0xc8c3b7),lead=()=>paint('zinc',0x7f878c),pipe=()=>paint('steel',0x2a2b2d),blind=()=>paint('canvas',0xbdb6a8)
+const slates=()=>[paint('slate',0x584f46),paint('slate',0x514a42),paint('slate',0x5f574c)],pane=()=>paint('glass',0x3a444a)
 // The ground of the forecourt, of the court, and the lines of the wings over it.
 export const front={x:109.75,west:[-30.6,-13.1],east:[56.6,74.1],wing:204.25,ground:1.5,court:2.4,plinth:2.6,eave:14.7,top:20.7}
 const base=front.plinth
@@ -28,22 +28,25 @@ function walling(f:Face,u0:number,u1:number,v0:number,v1:number,low:boolean){
 // A sash in its frame (its layers lie further apart than the joiner made them: from two hundred metres the depth of the picture
 // can't tell two centimetres), in a surround of soft red brick with a flat arch. Behind most
 // of them hangs a white blind, let down as somebody liked it.
-function light(f:Face,u:number,v:number,w:number,h:number,low:boolean,o:{fine?:boolean,arch?:boolean,lift?:number}={}){
- const {b}=f,W=white(),R=red(),G=pane(),s=lot(f.at(u,v),3),t=lot(f.at(u,v),4),e=.27
+function light(f:Face,u:number,v:number,w:number,h:number,low:boolean,o:{fine?:boolean,arch?:boolean,lift?:number,slant?:boolean}={}){
+ const {b}=f,W=white(),R=red(),G=pane(),s=lot(f.at(u,v),3),t=lot(f.at(u,v),4),e=o.slant?.36:.27
  // The red of the surround: sides in long and short bricks, the arch over it.
  for(const k of [-1,1]){const a=u+k*w/2,c=a+k*e;f.sheet(R,min(a,c),v-.04,max(a,c),v+h+.06,.06,'v')}
  b.quad(R,f.at(u-w/2-e*.9,v+h+.06,.064),f.at(u+w/2+e*.9,v+h+.06,.064),f.at(u+w/2+e*1.15,v+h+.52,.064),f.at(u-w/2-e*1.15,v+h+.52,.064),f.way(0,1))
+ // The sides along the court are only ever seen at a slant. There a window lies behind the edge of its brick: a pale blade, half of it dark
+ // where no blind hangs, and no frame that stands out.
+ if(o.slant){const y=s<.30?v+h-.06:s<.62?v+h*(.30+.4*t):v,q=.86+.12*t,k=.7+.6*t;b.hue=[q,q*.985,q*.95];f.sheet(W,u-w/2+.10,y,u+w/2-.10,v+h-.04,.115);b.hue=undefined;if(y>v){b.hue=[k,k*1.03,k*1.07];f.sheet(G,u-w/2+.10,v+.04,u+w/2-.10,y,.115);b.hue=undefined}return}
  f.box(stone(),u-w/2-.12,u+w/2+.12,v-.13,v,0,.16,'k')
  f.box(W,u-w/2,u-w/2+.11,v,v+h,0,.13,'ktb');f.box(W,u+w/2-.11,u+w/2,v,v+h,0,.13,'ktb');f.box(W,u-w/2,u+w/2,v+h-.10,v+h,0,.13,'klr');f.box(W,u-w/2,u+w/2,v,v+.09,0,.13,'klr')
- const a=u-w/2+.11,c=u+w/2-.11,y0=v+.09,y1=v+h-.10,down=s<.04?0:s<.46?.62+.34*t:1,y=y1-(y1-y0)*down,k=.45+.75*t
- if(down>0){const q=.90+.14*t;b.hue=[q,q*(.99-.02*s),q*(.96-.05*s)];f.sheet(blind(),a,y,c,y1,.064);b.hue=undefined}
+ const a=u-w/2+.11,c=u+w/2-.11,y0=v+.09,y1=v+h-.10,down=s<.30?0:s<.62?.35+.5*t:1,y=y1-(y1-y0)*down,k=.45+.75*t
+ if(down>0){const q=.80+.18*t;b.hue=[q,q*(.99-.02*s),q*(.95-.06*s)];f.sheet(blind(),a,y,c,y1,.064);b.hue=undefined}
  if(down<1){b.hue=[k,k*1.03,k*1.07];f.sheet(G,a,y0,c,y,.06);b.hue=undefined}
  f.box(W,a,c,(y0+y1)/2-.035,(y0+y1)/2+.035,.06,.125,'klr');if(low)return
- const bars=o.fine?[2,1,1]:[2,0,0];for(let i=1;i<=bars[0];i++){const p=a+(c-a)*i/3;f.box(W,p-.022,p+.022,y0,y1,.06,.115,'ktb')}
- if(o.fine)for(const t of [.25,.75]){const p=y0+(y1-y0)*t;f.box(W,a,c,p-.02,p+.02,.06,.115,'klr')}
+ b.hue=[.80,.80,.79];for(let i=1;i<3;i++){const p=a+(c-a)*i/3;f.box(W,p-.022,p+.022,y0,y1,.06,.115,'ktb')}
+ for(const t of o.fine?[.25,.75]:[.17,.33,.67,.83]){const p=y0+(y1-y0)*t;f.box(W,a,c,p-.02,p+.02,.06,.115,'klr')}b.hue=undefined
 }
 // Long and short stones at a corner, by turns.
-const quoins=(f:Face,u:number,s:1|-1,v0:number,v1:number,low:boolean)=>{const n=low?1:round((v1-v0)/.44),S=stone();for(let i=0;i<n;i++){const w=low?.6:i%2?.78:.46,t=.90+.16*lot(f.at(u,v0+i),5);f.b.hue=[t,t*.985,t*.95];f.box(S,min(u,u+s*w),max(u,u+s*w),v0+(v1-v0)*i/n+.015,v0+(v1-v0)*(i+1)/n-.015,-.02,.05,'k')}f.b.hue=undefined}
+const quoins=(f:Face,u:number,s:1|-1,v0:number,v1:number,low:boolean)=>{const n=low?1:round((v1-v0)/.44),S=ashlar();for(let i=0;i<n;i++){const w=low?.6:i%2?.78:.46,t=.92+.14*lot(f.at(u,v0+i),5);f.b.hue=[t,t*.985,t*.95];f.box(S,min(u,u+s*w),max(u,u+s*w),v0+(v1-v0)*i/n+.015,v0+(v1-v0)*(i+1)/n-.015,-.02,.05,'k')}f.b.hue=undefined}
 // The white cornice of wood with its blocks, and the gutter on it.
 function cornice(f:Face,u0:number,u1:number,v:number,low:boolean){
  const W=white(),{b}=f;f.sheet(W,u0,v-.7,u1,v+.1,.03);f.box(W,u0,u1,v-.72,v-.42,0,.14,'k');f.box(W,u0-.5,u1+.5,v-.24,v-.06,0,.62,'k');f.box(W,u0-.6,u1+.6,v-.06,v+.12,0,.74,'k')
@@ -62,7 +65,7 @@ function dormer(f:Face,u:number,v:number,o:number,low:boolean,gabled:boolean){
  else f.box(lead(),u-w-.30,u+w+.30,v+h+.06,v+h+.2,o-3.0,o+.24,'k')
 }
 // What rain, lichen and soot have made of three hundred years of stone slates.
-const mossy=(p:P3):P3=>{const n=ripple(p[2]*.21+p[0]*.17,p[1]*.8+3),m=ripple(p[2]*.9+p[0]*.8+9,p[1]*2.1),k=.74+.36*n+.20*m;return [k*(1.02+.05*n),k,k*(.93-.07*n)]}
+const mossy=(p:P3):P3=>{const n=ripple(p[2]*.21+p[0]*.17,p[1]*.8+3),m=ripple(p[2]*.9+p[0]*.8+9,p[1]*2.1),g=ripple(p[2]*3.1+p[0]*2.7+4,p[1]*5.3),k=.66+.34*n+.22*m+.22*g;return [k*(1.03+.06*n),k,k*(.92-.08*n)]}
 
 // ---------------------------------------------------------------- the two wings
 // e -1 is the wing on the left as one looks from the ring, 1 the one on the right.
@@ -77,11 +80,11 @@ function wing(k:Work,e:-1|1){
  f.box(red(),-h+.6,h-.6,6.50,6.68,0,.07,'k');quoins(f,-h,1,base,eave-.7,low);quoins(f,h,-1,base,eave-.7,low);cornice(f,-h,h,eave,low);for(const s of [-1,1])drain(f,s*(h-1.05),front.ground,eave)
  // The long side towards the court, and the end of the pavilion that stands half a metre before it.
  const out=e<0?0:PI,g=new Face(b,0,0,inner,out),U=(X:number)=>e<0?X:-X,span=(a:number,c:number):[number,number]=>e<0?[a,c]:[-c,-a]
- {const [u0,u1]=span(x,x+deep);walling(g,u0,u1,base,eave-.6,low);foot(g,u0,u1,front.ground-.5);for(let i=0;i<4;i++){const u=U(x+3.4+i*4.0);for(const v of rows)light(g,u,v,1.22,v>10?2.35:2.55,low)}g.box(red(),u0+.6,u1-.6,6.50,6.68,0,.07,'k');quoins(g,u0,1,base,eave-.7,low);quoins(g,u1,-1,base,eave-.7,low);cornice(g,u0,u1,eave,low);drain(g,U(x+5.4),front.ground,eave);drain(g,U(x+15.3),front.ground,eave)}
+ {const [u0,u1]=span(x,x+deep);walling(g,u0,u1,base,eave-.6,low);foot(g,u0,u1,front.ground-.5);for(let i=0;i<4;i++){const u=U(x+3.4+i*4.0);for(const v of rows)light(g,u,v,1.22,v>10?2.35:2.55,low,{slant:true})}g.box(red(),u0+.6,u1-.6,6.50,6.68,0,.07,'k');quoins(g,u0,1,base,eave-.7,low);quoins(g,u1,-1,base,eave-.7,low);cornice(g,u0,u1,eave,low);drain(g,U(x+5.4),front.ground,eave);drain(g,U(x+15.3),front.ground,eave)}
  const set=.45,w=new Face(b,0,0,inner+e*set,out),bay=[158.6,172.6] as const
  for(const [a,c,n,p] of [[x+deep,bay[0],9,1],[bay[1],X,9,0]] as const){
   const [u0,u1]=span(a,c);walling(w,u0,u1,front.court+.3,eave-.6,low);w.box(S,u0,u1,front.court-.6,front.court+.3,-.1,.09,'k');const d=(c-a)/n
-  for(let i=0;i<n;i++){const u=U(a+(i+.5)*d);for(const v of rows)if(!(p&&i===1&&v<5))light(w,u,v,1.16,v>10?2.35:2.55,low);if(i%4===3)drain(w,U(a+(i+1)*d),front.court,eave)}
+  for(let i=0;i<n;i++){const u=U(a+(i+.5)*d);for(const v of rows)if(!(p&&i===1&&v<5))light(w,u,v,1.16,v>10?2.35:2.55,low,{slant:true});if(i%4===3)drain(w,U(a+(i+1)*d),front.court,eave)}
   w.box(red(),u0,u1,6.50,6.68,0,.06,'k');cornice(w,u0,u1,eave,low);quoins(w,p?(e<0?u0:u1):(e<0?u1:u0),(p?1:-1)*(e<0?1:-1) as 1|-1,base,eave-.7,low)
  }
  // The door of the pavilion with its hood on brackets.
@@ -90,7 +93,7 @@ function wing(k:Work,e:-1|1){
  {
   const A=ashlar(),u=U((bay[0]+bay[1])/2),q=(bay[1]-bay[0])/2;w.box(A,u-q,u+q,front.court-.5,eave-1.7,-.2,.12,'k')
   for(const s of [-5.9,-3.7,3.7,5.9]){w.box(A,u+s-.62,u+s+.62,front.court-.4,front.court+1.0,.1,.62,'k');w.box(A,u+s-.52,u+s+.52,front.court+1.0,eave-2.7,.1,.52,'k');for(const [r,y0,y1] of [[.6,eave-2.7,eave-2.45],[.7,eave-2.3,eave-1.95]] as const)w.box(A,u+s-r,u+s+r,y0,y1,.1,r+.02,'k')}
-  w.box(A,u-q-.1,u+q+.1,eave-1.95,eave-.7,-.1,.72,'k');for(const v of [3.4,8.6]){const hgt=v<5?3.6:3.1;w.box(paint('timber',0x33403a),u-.85,u+.85,v-.6*(v<5?1:0),v+hgt,.1,.16,'k');w.box(A,u-1.2,u+1.2,v+hgt,v+hgt+.4,.1,.4,'k')}
+  w.box(A,u-q-.1,u+q+.1,eave-1.95,eave-.7,-.1,.72,'k');for(const v of [3.4,8.6]){const hgt=v<5?3.6:3.1;w.box(paint('render',0xb9b4aa),u-.85,u+.85,v-.6*(v<5?1:0),v+hgt,.1,.16,'k');w.box(A,u-1.2,u+1.2,v+hgt,v+hgt+.4,.1,.4,'k')}
   cornice(w,u-q-.4,u+q+.4,eave,low);pediment(w,A,u-q-.3,u+q+.3,eave+.15,4.1,.8,6,tiles[0])
  }
  // Roofs. Steep stone slates up to a wide flat of lead.
@@ -112,19 +115,19 @@ function range(k:Work){
  const {b,low}=k,{wing:X,eave,court}=front,z0=front.west[1]-.45,z1=front.east[0]+.45,mid=22.7,f=new Face(b,X,0,mid,-PI/2),S=stone(),W=white(),v=eave-.4,tiles=slates(),B=brick()
  const L=z0-mid,R=z1-mid,p=6.8
  for(const [a,c,e] of [[L,-p,-1],[p,R,1]] as const){
-  walling(f,a,c,court,v-.6,low);cornice(f,a,c,v,low)
+  walling(f.turned(0,0,-.34,0),a,c,court,v-.6,low);cornice(f,a,c,v,low)
   // Seven tall windows with round heads, a red panel over each of them.
   const n=7,d=(c-a)/n;for(let i=0;i<n;i++){
    const u=a+(i+.5)*d,r=.92,y0=6.95,y1=10.0,q=low?6:12
    for(const s of [-1,1])f.sheet(red(),min(u+s*r,u+s*(r+.42)),y0,max(u+s*r,u+s*(r+.42)),y1,.06,'v')
-   const g=.55+.5*lot(f.at(u,1),6);b.hue=[g*1.1,g*1.14,g*1.2];f.sheet(pane(),u-r,y0,u+r,y1,.06)
-   for(let j=0;j<q;j++){const t=PI*j/q,w=PI*(j+1)/q,P=(k_:number,a_:number,o:number)=>f.at(u-k_*cos(a_),y1+k_*sin(a_),o);b.hue=[g*1.1,g*1.14,g*1.2];b.tri(pane(),f.at(u,y1,.06),P(r,w,.06),P(r,t,.06));b.hue=undefined;b.quad(red(),P(r,t,.06),P(r,w,.06),P(r+.42,w,.06),P(r+.42,t,.06))}
+   const g=.55+.5*lot(f.at(u,1),6);b.hue=[g*1.1,g*1.14,g*1.2];f.sheet(pane(),u-r,y0,u+r,y1,-.2)
+   for(let j=0;j<q;j++){const t=PI*j/q,w=PI*(j+1)/q,P=(k_:number,a_:number,o:number)=>f.at(u-k_*cos(a_),y1+k_*sin(a_),o);b.hue=[g*1.1,g*1.14,g*1.2];b.tri(pane(),f.at(u,y1,-.2),P(r,w,-.2),P(r,t,-.2));b.hue=undefined;b.quad(red(),P(r,t,.06),P(r,w,.06),P(r+.42,w,.06),P(r+.42,t,.06))}
    b.hue=undefined;if(!low){for(const s of [-.31,.31])f.box(W,u+s*2*r*.5-.03,u+s*2*r*.5+.03,y0,y1+.8,.06,.12,'ktb');for(let j=1;j<5;j++)f.box(W,u-r,u+r,y0+j*(y1-y0)/4-.02,y0+j*(y1-y0)/4+.02,.06,.115,'klr')}
    f.box(S,u-r-.2,u+r+.2,y0-.14,y0,0,.12,'k');f.box(red(),u-1.1,u+1.1,11.75,13.05,0,.09,'k')
    if(i&&i%3===0)drain(f,a+i*d,court,v)
   }
   // The covered walk before them on pairs of columns, words cut into its beam, oak panels and benches at the back.
-  const D=3.0,g=f.turned(0,0,D,0),y=5.75,Q=(c-a);g.box(S,a,c,y,6.72,-.55,.0,'k');g.box(S,a-.05,c+.05,6.72,6.9,-.6,.18,'k');b.quad(lead(),f.at(a,6.9,D),f.at(c,6.9,D),f.at(c,7.15,0),f.at(a,7.15,0));f.box(paint('timber',0x7d5636),a,c,court,4.5,0,.12,'k');f.sheet(paint('render',0xcfc7b4),a,4.5,c,y,.08);f.box(paint('timber',0x5d422c),a+.4,c-.4,court+.4,court+.52,.12,.62,'k')
+  const D=3.0,g=f.turned(0,0,D,0),y=5.75,Q=(c-a);g.box(S,a,c,y,6.72,-.55,.0,'k');g.box(S,a-.05,c+.05,6.72,6.9,-.6,.18,'k');b.quad(lead(),f.at(a,6.9,D),f.at(c,6.9,D),f.at(c,7.15,0),f.at(a,7.15,0));f.box(paint('timber',0x7d5636),a,c,court,4.5,0,.16,'k');f.sheet(paint('render',0xb9ae98),a,4.5,c,y,.0);f.box(paint('timber',0x5d422c),a+.4,c-.4,court+.4,court+.52,.12,.62,'k')
   for(let i=0;i<=n;i++){const u=a+.35+(Q-.7)*i/n;for(const s of i===0||i===n?[0]:[-.27,.27])column(b,S,...g.at(u+s,court,-.28),y-court,.17,true)}
   const text=e<0?'IN SUBSIDIUM ET LEVAMEN EMERITORUM SENIO BELLOQUE FRACTORUM':'CONDIDIT CAROLUS SECUNDUS  AUXIT JACOBUS SECUNDUS  PERFECERE',face=k.print.face('beam'+e,1400,48,(c_,w,h)=>{c_.fillStyle='#cfc8b8';c_.fillRect(0,0,w,h);c_.fillStyle='#4d463b';c_.textAlign='center';c_.textBaseline='middle';c_.font='600 34px "EB Garamond",serif';c_.letterSpacing='3px';c_.fillText(text,w/2,h*.55,w*.96)})
   k.print.quad(g.at(a+.3,y+.2,.06),g.at(c-.3,y+.2,.06),g.at(c-.3,y+.78,.06),g.at(a+.3,y+.78,.06),face)

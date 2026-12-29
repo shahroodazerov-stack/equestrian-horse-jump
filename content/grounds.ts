@@ -41,7 +41,7 @@ export const grounds:Entry[]=[
   seat:0xf1eee4,trim:0x1c2a50,gold:0xf3cf2f,light:'November morning',sand:true},
  {city:'Shanghai',name:'Expo Culture Park',scene:'survey',place:'shanghai',real:true,crew:{top:0x1a1b1e,legs:0x1c1d21,cap:[0x17181b,0x17181b],caps:.35,passes:.8},footing:[214,186,148],like:7,region:'huangpu',flag:'cn',sky:14,murk:2.6,sides:[{},{},{},{}],
   seat:0xc9c4ba,trim:0xa3262a,gold:0xe2b65a,light:'Golden haze',sand:true},
- {city:'Tokyo',name:'Baji Koen',scene:'survey',place:'tokyo',real:true,crew:{top:0x2f7fbe,legs:0x55585e,cap:[0xdcd6c8,0xdcd6c8],caps:.75,passes:.95},footing:[214,206,193],like:8,region:'setagaya',flag:'jp',sky:2,murk:2.2,sides:[open,open,{},open],
+ {city:'Tokyo',name:'Baji Koen',scene:'survey',place:'tokyo',real:true,crew:{top:0x2f7fbe,legs:0x55585e,cap:[0xdcd6c8,0xdcd6c8],caps:.75,passes:.95},footing:[213,207,191],like:8,region:'setagaya',flag:'jp',sky:2,murk:2.2,sides:[open,open,{},open],
   seat:0x4d5f7c,trim:0x2a3650,gold:0xd2574a,light:'Winter blue',sand:true},
  {city:'Sydney',name:'Horsley Park',scene:'survey',place:'sydney',real:true,crew:{top:0x22355c,legs:0xb9a27c,cap:[0xcdbb94,0xcdbb94],caps:.7,passes:.4},footing:[214,190,158],like:2,region:'cumberland',flag:'au',sky:26,murk:.8,sides:[open,open,open,{}],
   seat:0x3f6f8c,trim:0x1f4f6b,gold:0xe8b653,light:'Southern light',sand:true},

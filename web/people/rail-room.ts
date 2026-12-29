@@ -20,12 +20,16 @@ const room:Record<number,readonly [left:readonly Stretch[],right:readonly Stretc
  7:[[[-58,-48,.42,2.8],[-42,-12,.42,2.8],[-8,6,.42,2.8],[20,59,.42,2.8]],[[-58,-48,.42,2.8],[-45,41,.42,.76],[45,59,.42,2.8]]],
  // Geneva: boxes right at the boards on the left, a walk on the right.
  8:[[],[[-21,56,.42,1.08]]],
+ // London: a hedge along the rail before the seats, and on the right the tower with its sign and the gate.
+ 9:[[[-58,-19,.42,2.8],[-17.6,11.4,.86,1.86],[14.4,45,.86,1.86]],[[-58,-19,.42,2.8],[-15.6,2.8,1.04,2.5],[30.4,33.6,1.04,2.8],[38.4,45,1.04,2.8]]],
  // Hickstead: the boxes stand nearer on the right.
  10:[[[-98,17,1.24,1.96]],[[-83,-73,.72,1.6],[-66,-44,1.24,1.5],[-36,-27,.72,1.5],[25,33,.72,1.6]]],
  // La Baule: planting along both sides, the walk behind it.
  13:[[[-44,-31.4,1.62,2.3],[-5,3,.5,2.8],[5,49,.92,2]],[[-60,53,1.86,2.8]]],
  // Hamburg: benches along the whole left side, with the walk behind them.
  14:[[[-79,54,1.98,2.8]],[[-70,49,.72,2.8]]],
+ // Stockholm: green cloth between the rail and the seats, with the cameras' stands on it and the cars at the bow. The side is straight from 12 on.
+ 15:[[[12,13.5,.76,2.8],[14,18,.6,1.8],[20,26,.76,2.8],[29,31,.42,1.5],[32,58,.76,2.8]],[[12,15,.42,2.8],[16,20,.76,1.5],[22,58,.76,2.8]]],
  // Falsterbo: the frame of the stands behind a walk that is wider here and narrower there.
  18:[[[-58.5,-53.2,.92,2.6],[-49.5,-43.2,.92,2.6],[-38,8,.92,2.6],[16,21,.84,1.1],[23.2,45,.84,1.3]],[[-59,22,.92,1.4],[25.4,38,.84,1.38],[40,58,.84,2]]],
  // Wellington: the ledge of the clubs is as deep as an arm behind the boards.
@@ -44,6 +48,8 @@ const room:Record<number,readonly [left:readonly Stretch[],right:readonly Stretc
  29:[[[-36,-1,1.58,1.9],[9.2,40,1.64,2.4]],[[-22,33,1.14,2.4],[44,52,.88,2.4]]],
  // Vejer: umbrella pines and hedges behind the rail, a walk of its own on the left.
  30:[[[-60,-12,1.14,2.4],[-5,11,.42,.84],[20.6,40,.86,2.2]],[[-59,-22.4,2.26,2.8],[-12,38,1.14,2.6]]],
+ // Barcelona: a clipped hedge right behind the boards on both sides. The press kneels in front of it, on the sand.
+ 31:[[],[]],
  // Bercy: bar tables along the walk on the left, the panelled front of the stand on the right.
  32:[[[-12,3,.42,2.2],[5,13,.42,2.2],[15,25,.42,2.2],[27.4,33,.42,2.2],[35.4,57,.42,1.7]],[[-4,7,.42,1.5],[9,56,.42,1.26]]]
 }

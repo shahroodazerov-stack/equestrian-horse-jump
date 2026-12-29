@@ -17,7 +17,7 @@ const club=[15.6,49.2],party=[-24.8,11.4],start=(row:number)=>Math.max(-35.6,-27
 // Two gangways lead down through them; the one in the club has a white wall on one side.
 const down=[[12.2,14.8],[34.6,36.9]] as const
 export function tables(s:Stage,b:Body,o:{rail:number,grey:T.Material,steel:T.Material}){
- const {low}=s,r=rand(908),{grey,steel}=o,floor=paint('fibre',0x18191b),wood=paint('timber',0x9a6a3c),dark=paint('fibre',0x141517),z0=party[0],z1=club[1]
+ const {low}=s,r=rand(908),{grey,steel}=o,floor=paint('fibre',0x101113),wood=paint('timber',0x70492b),dark=paint('fibre',0x141517),z0=party[0],z1=club[1]
  const guest=(x:number,y:number,z:number,yaw:number,shade:number,seated=true)=>s.guests.push({x,y,z,yaw,size:1,width:1,kind:0,shirt:0,phase:r()*6.28,lean:0,shade,row:0,seated} as Stage['guests'][number])
  // A hand rail: posts of flat steel, two thin bars, and an oak rail on top.
  const hand=(p:P3,q:P3,h=1.02)=>{const l=Math.hypot(q[0]-p[0],q[2]-p[2]),n=Math.max(1,round(l/(low?5:2.4))),at=(t:number,v:number):P3=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t+v,p[2]+(q[2]-p[2])*t]
@@ -36,6 +36,10 @@ export function tables(s:Stage,b:Body,o:{rail:number,grey:T.Material,steel:T.Mat
  b.quad(dark,[front,.5,z0],[front,.5,z1],[-27.6,.5,z1],[-27.6,.5,z0])
  // ---- The gangway with its stairs, and one at each end
  for(const [p,q] of [...down,[z1-.9,z1+.9]] as const)for(let i=1;i<rows;i++)for(let k=0;k<3;k++){const y=Y(i-1)+rise*(k+1)/3,x=X(i)+.9-.3*k;b.quad(grey,[x,y-rise/3,q],[x,y-rise/3,p],[x,y,p],[x,y,q]);b.quad(floor,[x-.3,y,p],[x-.3,y,q],[x,y,q],[x,y,p])}
+ // The outer side of the stairs at the end: a cheek of the same grey boards from the floor of the hall up to the hand, straight along the slope, an oak rail on it.
+ {const z=z1+.92,p=(row:number,h:number,q:number):P3=>[X(row)+(row?0:.12),Y(0)+(Y(rows-1)-Y(0))*row/(rows-.6)+h,z+q],n=low?1:6
+  for(let i=0;i<n;i++){const u=i*rows/n,v=(i+1)*rows/n,w=.95+.06*((i*5)%3)/2;b.hue=[w,w,w];for(const q of [0,.12]){const c=p(u,1.0,q),d=p(v,1.0,q);b.leaf(grey,[c[0],0,c[2]],[d[0]+.015,0,d[2]],[d[0]+.015,d[1],d[2]],c)}}b.hue=undefined
+  b.leaf(grey,p(0,1,0),p(rows,1,0),p(rows,1,.12),p(0,1,.12));{const c=p(0,1,0);b.leaf(grey,[c[0],0,z],[c[0],0,z+.12],[c[0],c[1],z+.12],c)};b.bar(wood,p(0,1.07,.06),p(rows,1.07,.06),.055,.045,false)}
  for(const z of [...down[0],down[1][0]])hand([X(0)-.2,Y(0),z],[X(rows)+.4,Y(rows-1),z])
  {const w=paint('steel',0xb4b6b8),z=down[1][1],p=(row:number,h:number,q:number):P3=>[X(row)+(row?0:.1),Y(0)+(Y(rows-1)-Y(0))*row/(rows-.6)+h,z+q];for(const q of [0,.16])b.leaf(w,p(0,-.8,q),p(rows,-.8,q),p(rows,1.16,q),p(0,1.16,q));b.leaf(w,p(0,1.16,0),p(rows,1.16,0),p(rows,1.16,.16),p(0,1.16,.16));b.leaf(w,p(0,-.8,0),p(0,-.8,.16),p(0,1.16,.16),p(0,1.16,0))}
  // ---- Low walls between the parties, each with a cap, and not in one line
@@ -68,10 +72,11 @@ export function tables(s:Stage,b:Body,o:{rail:number,grey:T.Material,steel:T.Mat
  for(let i=0;i<(low?12:44);i++){const k=Math.floor(r()*rows);guest(X(k)-.35,Y(k),i%3?i%2?12.6+1.9*r():34.9+1.7*r():z1-.5+.6*r(),i%2?PI/2:-PI/2+.5*r(),.6,false)}
  // At the rail behind the boards, right down at the sand.
  for(let z=z0+.8;z<z1-.6;z+=.66)if(r()<.74)guest(-28.15+.18*(r()-.5),.5,z+.2*(r()-.5),PI/2+.7*(r()-.5),.88,false)
+ // The light of the ring reaches the first floors only. Further up the cloths are grey, on every photograph from the seats of the press.
  const put=(list:number[][],g:T.BufferGeometry,name:string)=>{
   if(!list.length)return
   const m=new T.InstancedMesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),list.length),to=new T.Matrix4(),c=new T.Color()
-  list.forEach(([x,y,z,a],i)=>{m.setMatrixAt(i,to.makeRotationY(a).setPosition(x,y,z));m.setColorAt(i,c.setScalar(.88+.2*((i*.618)%1)))})
+  list.forEach(([x,y,z,a],i)=>{m.setMatrixAt(i,to.makeRotationY(a).setPosition(x,y,z));m.setColorAt(i,c.setScalar((.88+.2*((i*.618)%1))*max(.30,.86-.095*(y-lowest)/rise)))})
   m.name=name;m.computeBoundingSphere();m.castShadow=m.receiveShadow=false;s.sc.add(m)
  }
  put(red,table(low,true),'Tables of the club');put(white,table(low,false),'Tables of the parties');if(!low)put(chairs,chair(),'Chairs at the tables')

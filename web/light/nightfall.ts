@@ -113,7 +113,7 @@ export function asHarmonics(around:T.DataTexture,much:number,sky:T.HemisphereLig
 // The shadow of the key over the whole ring, drawn once. It has to be the second light of the place, so the rim goes to the end of the list.
 function ringShade(sc:T.Scene,c:Course,own:Floods,rim:T.DirectionalLight,rich:boolean){
  const far=distantSun(sc,keyAxis(c),rich?4096:2048,{x:46,z:64,mid:0,moving:false}),f=floorOf(c),edge=f.outline??[[-f.half,-f.north],[f.half,f.south]],span=(i:0|1)=>{const v=edge.map(p=>p[i]);return [Math.min(...v),Math.max(...v)] as const}
- far.light.shadow.intensity=.6;mastFall(far.light,span(0),span(1),12);sc.userData.lampDistant=far;sc.remove(rim);sc.add(rim,glare(own,6))
+ far.light.shadow.intensity=own.shade??.6;mastFall(far.light,span(0),span(1),12);sc.userData.lampDistant=far;sc.remove(rim);sc.add(rim,glare(own,6))
 }
 // Called when the old lamps of a night are up. Returns the air of the place.
 export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.DirectionalLight,rich=false):T.FogExp2|undefined{
@@ -140,7 +140,10 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   rim.position.copy(axis_);sc.userData.twoMasts=rich?[bank(sc,rim,axis_)]:[]
   sc.userData.exposure=1.55
   sc.userData.ambient=rig.sky/Math.PI
-  return new T.FogExp2(horizonColour(plate,rig.sky).multiplyScalar(spotFor(c)?.dusk?.85:.55),(own?spotFor(c)?.dusk?9:8:2)+rig.haze)
+  // Where only one side of the sky still glows, its mean would whiten the woods on the dark side.
+  // At dusk over a harbour the air has the violet of the sky overhead, not the last yellow at the edge of the hills.
+  const air=horizonColour(plate,rig.sky).multiplyScalar(spotFor(c)?.dusk?.85:spotFor(c)?.glow?.13:.55);if(spotFor(c)?.dusk){const g=.2126*air.r+.7152*air.g+.0722*air.b;air.setRGB(g*.80,g*.66,g*1.18)}
+  return new T.FogExp2(air,(own?spotFor(c)?.dusk?9:8:2)+rig.haze)
  }
  if(row==='lamps'){
   // Four masts. The one behind the television cameras gives two thirds of the light, as at a
@@ -159,7 +162,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   // The masts that stand there: the light falls off with the way it has come, and two banks throw the shadow.
   if(own){
    const back=floodAxis(own.list[own.rim]),axis=new T.Vector3(back.x,back.y,back.z).setLength(50)
-   lamp(key,[1.06,1,.89],own.strength[0]);lamp(rim,[1.09,1,.84],own.strength[1]);rim.position.copy(axis)
+   lamp(key,own.tint??[1.06,1,.89],own.strength[0]);lamp(rim,own.tint??[1.09,1,.84],own.strength[1]);rim.position.copy(axis)
    if(!rim.target.parent)sc.add(rim.target)
    if(rich)moving.push(bank(sc,rim,axis))
    lampRig(sc,lampsOf(own),{ground:own.ground,box:lampBox(own)})
@@ -182,7 +185,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   if(air)air.extinction*=.25+.75*Math.min(1,conditionsOf(c).rain*1.6+conditionsOf(c).mist)
   sc.userData.exposure=1.5
   sc.userData.ambient=.10
-  return new T.FogExp2(0x05070b,(own?7:stops[c.circuit?.site??0].real?6.7:3)+photo.rig.haze)
+  return new T.FogExp2(0x05070b,(own?own.shut==='bowl'?6.3:own.shut?7.3:7:stops[c.circuit?.site??0].real?6.7:3)+photo.rig.haze)
  }
  if(row==='final'){
   // White from the bridges, a little warm against a cool dark house. The house lights are down

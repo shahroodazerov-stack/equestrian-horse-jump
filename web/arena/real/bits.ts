@@ -14,10 +14,10 @@ const {PI,atan2,cos,floor,hypot,max,round,sin}=Math
 // A lamp under a roof: it burns in the evening and is a grey box by day.
 export const glow=(s:Stage,k:Work,x:number,y:number,z:number,w:number,h:number,d:number)=>{s.night||s.evening?lamp(k.glass,x,y,z,w,h,d):k.b.slab(paint('fibre',0xdfe2df),x,y,z,w,h,d,'t')}
 // A cloth on a pole, blown out to one side.
-export function flying(k:Work,team:string,x:number,y0:number,z:number,h:number,wind:readonly [number,number],size=1.55,lean:readonly [number,number]=[0,0]){
+export function flying(k:Work,team:string,x:number,y0:number,z:number,h:number,wind:readonly [number,number],size=1.55,lean:readonly [number,number]=[0,0],force=.66+.12*lot([x,y0,z],2)){
  const top:P3=[x+lean[0]*h,y0+h,z+lean[1]*h],thick=h>7?.05:.03;k.b.pipe(P.zinc(),[[x,y0,z],top],thick,k.low?4:6,thick*.64)
  if(!k.low)k.b.turn(P.zinc(),top[0],top[2],[[0,top[1]-.02],[thick*1.4,top[1]],[thick*1.4,top[1]+.04],[0,top[1]+.06]],7)
- k.fly?.({at:[top[0]+wind[0]*thick,top[1]-.06,top[2]+wind[1]*thick],w:size,h:size*.62,team,dir:atan2(wind[1],wind[0]),force:.66+.12*lot([x,y0,z],2)})
+ k.fly?.({at:[top[0]+wind[0]*thick,top[1]-.06,top[2]+wind[1]*thick],w:size,h:size*.62,team,dir:atan2(wind[1],wind[0]),force})
 }
 // Rooms behind glass on any face: lounge() of the kit stands along x only.
 export function rooms(k:Work,f:Face,u0:number,u1:number,v:number,h:number,o:number,bay:number,frame:number,mullion=.09,pane=0x2c3a42){
@@ -42,12 +42,25 @@ export type {Body}
 const steel=()=>paint('zinc',0xaeb4b6),dark=()=>paint('steel',0x1b1d20)
 // A front from a to c, with the ring on its side `o`: left end first, as seen from the ring's side.
 export const facing=(b:Body,a:Corner,c:Corner,y=0,back=0)=>{const yaw=atan2(-(c[1]-a[1]),c[0]-a[0]);return {f:new Face(b,a[0]-back*sin(yaw),y,a[1]-back*cos(yaw),yaw),L:hypot(c[0]-a[0],c[1]-a[1]),yaw}}
-// A shrub: small leaves that stand off a dome on all sides, pale at the tips and nearly black inside. `lay` 'long' for lavender and rosemary, whose shoots all point up.
+// A shrub: a lumpy ball of twigs in shade, and leaves that lie on it and lift their tips, lit as the ball is and not each as a tile of
+// its own. `lay` 'long' for lavender and rosemary, whose shoots all point up.
 export function leafy(b:Body,p:P3,w:number,h:number,seed:P3,low:boolean,lay:'round'|'long'='round'){
+ if(lay==='long')return spiky(b,p,w,h,seed,low)
+ const G=[0x4a6434,0x5d763f,0x3d552d,0x6d8449].map(c=>paint('canvas',c)),dark=paint('canvas',0x2c3d21),q=lot(seed,3),n=low?26:round(110+300*w*h),big=low?.19:.115
+ const at=(a:number,v:number,o:number):{p:P3,n:P3}=>{const r=Math.sqrt(max(0,1-v*v)),e=o*(1+.13*sin(3*a+9*q)+.09*sin(5*a+4*v+5*q)+.05*sin(9*a-7*v+q)),c=[cos(a)*r,v,sin(a)*r] as const,m=hypot(c[0]/w,c[1]/(h*.55),c[2]/w)
+  return {p:[p[0]+c[0]*w*e,p[1]+max(.02,h*(.44+.56*v*e)),p[2]+c[2]*w*e],n:[c[0]/w/m,c[1]/(h*.55)/m,c[2]/w/m]}}
+ const nu=low?6:11,nv=low?3:6,V=(j:number)=>-.75+1.75*sin(j/nv*PI/2)
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=2*PI*i/nu,c=2*PI*(i+1)/nu,A=at(a,V(j),.80),B=at(c,V(j),.80),C=at(c,V(j+1),.80),D=at(a,V(j+1),.80),g=(k:number,l:number):P3=>{const t=(.26+.09*l)*(.78+.44*lot(seed,(k%nu)*17+l*5+60));return [t,t,t*.95]}
+  b.tri(dark,A.p,D.p,C.p,undefined,A.n,D.n,C.n,[g(i,j),g(i,j+1),g(i+1,j+1)]);b.tri(dark,A.p,C.p,B.p,undefined,A.n,C.n,B.n,[g(i,j),g(i+1,j+1),g(i+1,j)])}
+ for(let i=0;i<n;i++){const u=(i+.5)/n,a=i*2.39996+6*q,v=1-1.62*u,{p:o,n:N}=at(a,v,.80+.26*lot(seed,i+9)),t=6.28*lot(seed,i+31),l=big*(.65+.7*lot(seed,i+47)),k=l*.27,T:P3=[-sin(a),0,cos(a)],U:P3=[N[1]*T[2]-N[2]*T[1],N[2]*T[0]-N[0]*T[2],N[0]*T[1]-N[1]*T[0]]
+  const D=(c:number,e:number,f:number):P3=>[0,1,2].map(m=>T[m]*c+U[m]*e+N[m]*f) as unknown as P3,L=D(cos(t),sin(t),-.15+1.0*lot(seed,i+63)),W=D(-sin(t),cos(t),0),to=(c:number,e:number):P3=>[o[0]+L[0]*l*c+W[0]*k*e,o[1]+L[1]*l*c+W[1]*k*e,o[2]+L[2]*l*c+W[2]*k*e],m=.55*(lot(seed,i+79)-.5),f=hypot(N[0]+W[0]*m,N[1]+W[1]*m,N[2]+W[2]*m),R:P3=[(N[0]+W[0]*m)/f,(N[1]+W[1]*m)/f,(N[2]+W[2]*m)/f],g=G[(i*7+floor(q*4)+(v>.3?1:0))%4],x=to(0,0),y=to(.45,1),z=to(1,0),w_=to(.45,-1)
+  b.tri(g,x,w_,z,undefined,R,R,R);b.tri(g,x,z,y,undefined,R,R,R)}
+}
+function spiky(b:Body,p:P3,w:number,h:number,seed:P3,low:boolean){
  const G=[0x4a6434,0x5d763f,0x384f2a,0x6d8449].map(c=>paint('canvas',c)),dark=paint('canvas',0x1f2b18),n=low?16:round(46+120*w*h),big=low?.20:.105,q=lot(seed,3)
  if(!low||h>.7)b.turn(dark,p[0],p[2],[[w*.35,p[1]],[w*.62,p[1]+h*.35],[w*.52,p[1]+h*.66],[0,p[1]+h*.80]],low?5:7)
- for(let i=0;i<n;i++){const u=(i+.5)/n,v=1-1.35*u,r=Math.sqrt(max(0,1-v*v)),a=i*2.39996+6*q,o=.80+.32*lot(seed,i+9),lump=1+.16*sin(3*a+9*q)+.10*sin(5*a+4*v+5*q),x=cos(a)*r*w*o*lump,z=sin(a)*r*w*o*lump,y=h*(.50+.50*v*o*lump),t=lay==='long'?0:6.28*lot(seed,i+31),l=big*(.7+.6*lot(seed,i+47)),k=l*(lay==='long'?.16:.42)
-  const out:P3=[cos(a)*r,.35+.65*v,sin(a)*r],side:P3=[-sin(a)*cos(t)-cos(a)*sin(t)*.4,.55*sin(t),cos(a)*cos(t)-sin(a)*sin(t)*.4],at:P3=[p[0]+x,p[1]+max(.02,y),p[2]+z],tip:P3=lay==='long'?[at[0]+out[0]*l*.5,at[1]+l*2.1,at[2]+out[2]*l*.5]:[at[0]+(out[0]*.55+side[0]*.75)*l,at[1]+(out[1]*.45+side[1]*.75-.12)*l,at[2]+(out[2]*.55+side[2]*.75)*l],mid=(e:number):P3=>[(at[0]+tip[0])/2-side[2]*k*e,(at[1]+tip[1])/2+.3*k*e,(at[2]+tip[2])/2+side[0]*k*e]
+ for(let i=0;i<n;i++){const u=(i+.5)/n,v=1-1.35*u,r=Math.sqrt(max(0,1-v*v)),a=i*2.39996+6*q,o=.80+.32*lot(seed,i+9),lump=1+.16*sin(3*a+9*q)+.10*sin(5*a+4*v+5*q),x=cos(a)*r*w*o*lump,z=sin(a)*r*w*o*lump,y=h*(.50+.50*v*o*lump),t=0,l=big*(.7+.6*lot(seed,i+47)),k=l*.16
+  const out:P3=[cos(a)*r,.35+.65*v,sin(a)*r],side:P3=[-sin(a)*cos(t)-cos(a)*sin(t)*.4,.55*sin(t),cos(a)*cos(t)-sin(a)*sin(t)*.4],at:P3=[p[0]+x,p[1]+max(.02,y),p[2]+z],tip:P3=[at[0]+out[0]*l*.5,at[1]+l*2.1,at[2]+out[2]*l*.5],mid=(e:number):P3=>[(at[0]+tip[0])/2-side[2]*k*e,(at[1]+tip[1])/2+.3*k*e,(at[2]+tip[2])/2+side[0]*k*e]
   b.leaf(G[(i*7+floor(q*4)+(v>.3?1:0))%4],at,mid(1),tip,mid(-1))}
 }
 // Steel barrier with uprights, in lengths that are never quite in line.

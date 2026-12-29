@@ -3,6 +3,8 @@
 // The ring is 78 by 47 m of sand, boards on all sides. It lies along the river, so the hospital stands across it on the right, the
 // long tent of the guests on the left, the public under white cloth at the far end and beside the gate. Plan and heights were taken
 // from a picture from the air of that week and from photograph 0477 (arenas/real/london/venue.md). Metres of the game.
+import type {Plant} from '../groves'
+import {lot} from './lived'
 import type {Setting} from './places'
 import {along,ribbon} from './real/ribbon'
 import {gear,type Put} from './real/ringside'
@@ -30,9 +32,18 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
  const f=s.floor,at=(x:number,z:number)=>along(f,x,z),b=yard(s,97),X=f.half+1,N=-f.north-1
  ribbon(s,b.k.b,f,{panels,h:.98,foot:.03,glow:.16,runs:[
   {from:.2,to:at(-X,N)-.1,show:[2,0,5,2,1,2,9]},
-  {from:at(-X,N)+.1,to:at(X,N)-.1,show:[4,8,4,7,4]},
+  {from:at(-X,N)+.1,to:at(X,N)-.1,show:[4,8,4,7,4],hung:true},
   {from:at(X,N)+.1,to:at(X,14.8),show:[3,3,2,0]},{from:at(X,26),to:at(X,60)-.1,show:[0,2,3,3,9]},
   {from:at(X,60)+.1,to:at(18.2,60),show:[1]},{from:at(13.6,60),to:at(-X,60)-.1,show:[6,6,0,6]}]});b.end();yield
  return {screens,board:hallScreen({aspect:1,side:0,bright:1.25,dark:'#141c3e',colour:'#c9d2e6',title:'Grand Prix of London',crest}),things:feet.map(([x,z,r])=>({x,z,r,h:1.8}))}
 }
-export const london:Setting={fair:null,whole,land:{keep:(x,z)=>!(x>-127&&x<238&&z>-112&&z<151)}}
+// The planes of the gardens stand as a closed wall twenty metres behind the far tent, where the lorries turn, and swing out along the
+// ends of the lawns. Holly and young growth hide their feet.
+function planes(){
+ const out:Omit<Plant,'y'>[]=[],r=(i:number,j:number)=>lot([i,j,63]),edge:readonly (readonly [number,number])[]=[[-126,-80],[-60,-72],[12,-69],[48,-74],[78,-88],[104,-101],[150,-108]]
+ const row=(from:number,step:number,back:number,put:(x:number,z:number,i:number)=>void)=>{let i=from;for(let j=0;j<edge.length-1;j++){const [a,b]=[edge[j],edge[j+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let q=step*r(j,from)*.4;q<l;q+=step*(.7+.6*r(i,9)),i++)put(a[0]+(b[0]-a[0])*q/l,a[1]+(b[1]-a[1])*q/l-back-back*.35*(r(i,2)-.3),i)}}
+ const tree=(kind:Plant['kind'],h0:number,h1:number,wide:number,name?:readonly string[])=>(x:number,z:number,i:number)=>{const h=h0+h1*r(i,3);out.push({kind,name:name?.[i%name.length],x,z,h,w:h*(wide+.14*(r(i,4)-.5)),yaw:6.28*r(i,5),tint:.80+.26*r(i,6)})}
+ row(0,8.6,4,tree('olive',21,5,.78,['maple1+','oak1+','maple2+','maple1+','oak2+']));row(100,9.5,14,tree('olive',24,4,.80,['oak2+','maple2+','oak1+']));row(200,5.2,.5,tree('scrub',3.2,2.6,1.15))
+ return out
+}
+export const london:Setting={fair:null,whole,land:{plants:planes().map(p=>({...p,up:0})),keep:(x,z)=>!(x>-127&&x<238&&z>-112&&z<151)}}

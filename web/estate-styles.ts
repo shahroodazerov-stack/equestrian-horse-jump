@@ -13,7 +13,7 @@ import type {Plan as CityPlan} from './skyline/city'
 export type Skin=readonly [number,number]
 export type Style={kind:number,walls:readonly Skin[],roofs:readonly Skin[],deck:Skin,trim:readonly number[],storey:number,pitch:number,parapet:number,chimneys?:number}
 export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,office?:Partial<Style>,hall?:Partial<Style>,barn?:Partial<Style>,church?:Partial<Style>,palace?:Partial<Style>,hut?:Partial<Style>,stand?:Partial<Style>,
- shutter?:number,balconies?:number,fronts?:boolean,spires?:number,woods:string,lawn:number,field:number,earth:number,soil?:number,paving:number,stripes?:boolean,tufts?:boolean,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,chop?:number,open?:number,fall?:number,deep?:number,shallow?:number,
+ shutter?:number,balconies?:number,fronts?:boolean,spires?:number,woods:string,lawn:number,field:number,earth:number,soil?:number,paving:number,stripes?:boolean,tufts?:boolean,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,breakers?:boolean,chop?:number,open?:number,fall?:number,deep?:number,shallow?:number,
  // The water half a kilometre out, where the bank ends and it turns blue. Without it the deep colour runs to the horizon.
  offing?:number,scans:{turf?:T.Texture,relief?:T.Texture},
  // `earth` is the sand of a beach. `soil`: the bare ground away from the water, where that is another colour.

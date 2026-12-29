@@ -196,7 +196,7 @@ ${crowdLight}
   const w=new T.Mesh(h,hatCloth(c,false,{...live,posts:{value:posts}},{})(`uniform highp sampler2D posts;
 #define POST(i) texelFetch(posts,ivec2(i,int(slot+.5)),0)
 `+body.slice(body.indexOf(' // The head goes after'),body.indexOf(' vec3 posed(){')).replace('float turnOf','uniform vec4 ride;float turnOf'),`
-  vec4 place=POST(0),how=POST(1),neck=POST(3),more=POST(4),head=POST(5);float turn=turnOf(place,how,neck,more),a_=neck.w+turn;vec3 local=((hold.x>.5?shapeB:position)-vec3(0.,.080,0.))*hold.y,turned_=hold.x>.5?turnB:turnA;
+  vec4 place=POST(0),how=POST(1),neck=POST(3),more=POST(4),head=POST(5);float turn=turnOf(place,how,neck,more),a_=neck.w+turn;vec3 local=(bent(hold.x>.5?shapeB:position)-vec3(0.,.080,0.))*hold.y,turned_=hold.x>.5?turnB:turnA;
   // Forward and back on the head, as each wears it.
   float sp=sin(hold.z-.06),cp=cos(hold.z-.06);local=vec3(cp*local.x+sp*local.y,cp*local.y-sp*local.x,local.z);turned_=vec3(cp*turned_.x+sp*turned_.y,cp*turned_.y-sp*turned_.x,turned_.z);
   vec2 o_=head.xz-neck.xz;float s=sin(turn),c=cos(turn);vec3 p=vec3(neck.x+c*o_.x+s*o_.y,head.y,neck.z-s*o_.x+c*o_.y);

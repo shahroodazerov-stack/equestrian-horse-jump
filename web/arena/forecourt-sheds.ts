@@ -56,7 +56,7 @@ export function shed(site:number,b:Body,h:Hands,x0:number,x1:number,z:number){
   for(let j=0;j<(low?3:6);j++)for(let i=0;i<(low?8:20);i++)b.pipe(t([0xb58d5c,0xa57e50,0xc39c6a][(i*3+j)%3]),[[X-half+.25+i*.165+(j%2)*.08,.16+j*.15,z-.58],[X-half+.25+i*.165+(j%2)*.08,.16+j*.15,z-.14]],.076,6,.076,true)
   for(let i=0;i<n;i++){const x=X-half+(i+.5)*d;b.slab(t(0x6a4a2e),x,H+.14,z-.26,1.3,.18,.24);for(let j=0;j<(low?3:8);j++){ball(b,paint('fibre',j%3?0xb8261f:0x3f6a2c),x-.55+j*.157,H+.28+.03*(j%2),z-.28,.10,6)}}
   b.slab(t(0x2a1e14),X-half-.01,q.eave+.9,mid,.03,1.0,1.2);b.bar(t(0x6a4a2e),[X-half-1.2,R-.35,mid],[X-half+.6,R-.35,mid],.14,.16)}
- if(site===30){for(let i=0;i<n-1;i++){const x=X-half+(i+1)*d;b.turn(paint('brick',0xb9683e),x,z-.62,[[.10,.08],[.13,.10],[.26,.42],[.27,.56],[.19,.72],[.21,.78],[.17,.78]],low?9:18)}for(const s of [-.3,.3]){const x=X+s*w;b.pipe(paint('steel',0x1d1f21),[[x,2.72,z],[x,2.72,z-.42],[x,2.60,z-.46]],.014,5)}}
+ if(site===30){for(let i=0;i<n-1;i++){const x=X-half+(i+1)*d;b.turn(paint('render',0xb9683e),x,z-.62,[[.10,.08],[.13,.10],[.26,.42],[.27,.56],[.19,.72],[.21,.78],[.17,.78]],low?9:18)}for(const s of [-.3,.3]){const x=X+s*w;b.pipe(paint('steel',0x1d1f21),[[x,2.72,z],[x,2.72,z-.42],[x,2.60,z-.46]],.014,5)}}
  for(let i=0;i<2;i++){const x=x0+1.1+h.r()*(w-2.2);h.person(x,.08,z-1.3-.5*h.r(),PI*h.r()*2,i)}
 }
 void cos

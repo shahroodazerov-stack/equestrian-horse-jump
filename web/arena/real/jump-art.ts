@@ -24,7 +24,6 @@ export function tour(o:Firm):Record<string,Cell>{
    for(const [t,l,w] of [[10*PI/6+PI/14,.17,.022],[2*PI*.14,.26,.014]] as const){c.strokeStyle='#22314f';c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(.5-.04*sin(t),.5-.04*cos(t));c.lineTo(.5+l*sin(t),.5+l*cos(t));c.stroke()}disc(c,'#22314f',.5,.5,.018)}],
   ring:[2,6,2,2,c=>{c.fillStyle=paint;c.fillRect(0,0,1,1);ring(c,'#f4f4f0',.022,.5,.5,.478);pennant(c,'#f4f4f0',.5,.52,.34)}],
   mark:[4,6,2,2,c=>{c.fillStyle='#f7f6f2';c.fillRect(0,0,1,1);horse(c,accent,.5,.56,.46);say(c,town,.5,.20,.085,accent,sans,.8)}],
-  ball:[6,6,2,2,(c,r)=>{c.fillStyle='#2a1712';c.fillRect(0,0,1,1);disc(c,'#8c1d14',.5,.5,.47);for(let i=0;i<9;i++){const a=i*PI*2/9,x=.5+.27*cos(a),y=.5+.27*sin(a);c.strokeStyle=i%2?'#e8622c':'#d2321c';c.lineWidth=.030;c.beginPath();c.arc(x,y,.10+.02*r(),a,a+4.2);c.stroke();c.lineWidth=.016;c.beginPath();c.arc(x,y,.05,a+2,a+6);c.stroke()}ring(c,'#1d0f0b',.030,.5,.5,.47);disc(c,'#e8622c',.5,.5,.06);ring(c,'#d2321c',.018,.5,.5,.12)}],
   cross:[0,2,2,4,(c,_r)=>{c.fillStyle='#1f4fa3';c.fillRect(0,0,1,2);poly(c,'#f5f5f1',[[0,.42],[.13,.42],[1,1.50],[1,1.66],[.87,1.66],[0,.58]]);poly(c,'#f5f5f1',[[1,.42],[.87,.42],[0,1.50],[0,1.66],[.13,1.66],[1,.58]]);poly(c,'#1a3f86',[[.36,1.04],[.5,1.215],[.64,1.04],[.5,.865]]);horse(c,'#f5f5f1',.5,1.78,.22);say(c,town,.5,.27,.14,'#f5f5f1',sans,.86);say(c,firm,.5,.12,.075,'#f5f5f1',sans,.86)}],
   letters:[2,0,1,6,c=>{c.fillStyle='#f7f6f1';c.fillRect(0,0,1,6);const t=[...town.slice(0,8)],s=5.7/t.length;t.forEach((l,i)=>say(c,l,.5,5.85-s*(i+.5),Math.min(1.02,s*1.06),accent,sans,.86))}],
   crest:[3,3,2,3,c=>{
@@ -36,7 +35,33 @@ export function tour(o:Firm):Record<string,Cell>{
   band:[5,0,3,1,c=>{c.fillStyle='#f6f5f0';c.fillRect(0,0,1,1);say(c,firm,.5,.5,.66,paint,serif,.9,1/3)}],
   bandTown:[5,1,3,1,c=>{c.fillStyle='#f6f5f0';c.fillRect(0,0,1,1);say(c,town,.5,.5,.72,accent,sans,.9,1/3)}],
   name:[7,2,1,1,c=>{c.fillStyle=paint;c.fillRect(0,0,1,1);say(c,firm,.5,.5,.24,'#f4f4f0',serif,.86)}],
-  plank:[7,3,1,3,c=>{c.fillStyle='#f0b51d';c.fillRect(0,0,1,3)}]
+  // A lotus on ribbed orange, the lines left pale by a stencil, a plaited border on the side of the poles.
+  lotus:[7,3,1,3,(c,r)=>{
+   const pale='#f9e7db',g=c.createLinearGradient(0,0,1,0);g.addColorStop(0,'#e56a26');g.addColorStop(.5,'#ee8038');g.addColorStop(1,'#df6220');c.fillStyle=g;c.fillRect(0,0,1,3)
+   for(let i=0;i<26;i++){c.globalAlpha=.10+.10*r();c.fillStyle=i%2?'#a63f10':'#ffc08a';c.fillRect(.20+i*.031,0,.012,3)}c.globalAlpha=1
+   const line=(w:number,p:readonly number[])=>{c.strokeStyle=pale;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=6)c.bezierCurveTo(p[i],p[i+1],p[i+2],p[i+3],p[i+4],p[i+5]);c.stroke()}
+   // The border: two threads that cross, a drop in every eye.
+   c.fillStyle=pale;c.fillRect(.0,0,.035,3);c.fillRect(.185,0,.030,3);for(const s of [-1,1])line(.017,[.11,0,...Array.from({length:20},(_,i)=>{const y=i*.15,q=(i%2?-1:1)*s*.062;return [.11+q,y+.03,.11+q,y+.12,.11,y+.15]}).flat()]);for(let i=0;i<20;i++)disc(c,pale,.11,i*.15+.075,.014,.026)
+   // The flower: seven petals out of one eye, the middle one up to the edge of the board.
+   for(const [a,l,w] of [[0,.52,.11],[.42,.46,.10],[-.42,.46,.10],[.86,.42,.09],[-.86,.40,.09],[1.36,.34,.075],[-1.36,.32,.075]] as const){const X=.61,Y=2.40,s=sin(a),q=cos(a),P=(u:number,v:number)=>[X+s*u*l+q*v*w,Y+q*u*l-s*v*w];line(.026,[X,Y,...P(.35,1.3),...P(.70,1.0),...P(1,0),...P(.70,-1.0),...P(.35,-1.3),X,Y]);line(.014,[...P(.18,0),...P(.4,.12),...P(.6,-.10),...P(.80,0)])}
+   disc(c,pale,.61,2.40,.060);disc(c,'#e56a26',.61,2.40,.034)
+   // Long leaves that fall from it to both sides, and the stem with its coil at the foot.
+   for(const [d,e] of [[.00,.34],[.10,.29],[.20,.22],[.30,.15]] as const){line(.026-.03*d,[.60,2.30-d*.3,.56-d*.2,2.02-d,.40+e*.1,1.90-d,.255,1.62-d*1.5]);line(.026-.03*d,[.62,2.30-d*.3,.66+d*.2,2.02-d,.84-e*.1,1.90-d,.975,1.62-d*1.5])}
+   line(.040,[.61,2.28,.60,1.90,.70,1.55,.62,1.22,.52,.92,.27,.90,.27,.55,.27,.22,.55,.12,.76,.24,.95,.36,.93,.72,.72,.76,.54,.79,.46,.60,.58,.52]);disc(c,pale,.60,.545,.052);line(.022,[.62,1.22,.72,1.02,.93,1.08,.95,1.30]);line(.022,[.64,1.40,.80,1.36,.92,1.50,.965,1.40]);disc(c,pale,.95,1.32,.022)
+   for(const y of [.03,2.97]){c.fillStyle=pale;c.fillRect(0,y-.03,1,.06)}
+  }]
+ }
+}
+// Pampelonne: the tour's boards, the oval of the show itself, and a slice of blue agate, printed as high as a post.
+export function bay(o:Firm):Record<string,Cell>{
+ const {lotus:_,...rest}=tour(o)
+ return {...rest,
+  oval:[6,6,2,2,c=>{c.fillStyle='#f6f5f1';c.fillRect(0,0,1,1);for(const [a,w] of [[0,.030],[.13,.026],[.26,.022],[.39,.016]] as const){c.strokeStyle=['#a58f63','#8f8d8a','#b7a77f','#8f8d8a'][Math.round(a/.13)];c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(.36+a*.62,.70);c.quadraticCurveTo(.33+a*.8,.84-a*.18,.50+a*.55,.95-a*.36);c.stroke()}say(c,'PAMPELONNE',.5,.56,.125,'#6e6c69',serif.replace('640','420'),.86);say(c,'GRAND PRIX',.5,.43,.070,'#8a8784',sans.replace('760','420'),.86);say(c,o.firm,.5,.27,.135,o.paint,serif,.84)}],
+  agate:[7,3,1,3,(c,r)=>{
+   c.fillStyle='#dfe8f0';c.fillRect(0,0,1,3)
+   // Bands that follow one another round a hollow somewhere beside the picture, each bent a little otherwise than the last.
+   for(const [X,Y,n] of [[-.25,.55,26],[1.30,1.75,28],[-.15,2.75,20]] as const)for(let i=n;i>0;i--){const R=i*.058+.02*r();c.strokeStyle=['#1d4f95','#2f74b8','#e8eef4','#6fa3d4','#c4d9ec','#17396f','#c79a4a','#9fc3e2'][Math.floor(r()*8)];c.lineWidth=.012+.040*r();c.globalAlpha=.55+.4*r();c.beginPath();for(let j=0;j<=40;j++){const a=j*PI/20,q=R*(1+.10*sin(a*3+X*9)+.05*sin(a*7+i*.35)+.02*sin(a*13+i));c.lineTo(X+q*cos(a),Y+q*1.25*sin(a))}c.stroke()}
+   c.globalAlpha=1;for(let i=0;i<16;i++){c.strokeStyle='#d9b36a';c.lineWidth=.004+.004*r();c.globalAlpha=.7;c.beginPath();let x=r(),y=3*r();c.moveTo(x,y);for(let j=0;j<6;j++){x+=.12*(r()-.5);y+=.13*(r()-.3);c.lineTo(x,y)}c.stroke()}c.globalAlpha=1}]
  }
 }
 // Cascais: what the tour brings, and what the town, the riding school and the sadler of the place have put up.

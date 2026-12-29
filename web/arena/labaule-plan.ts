@@ -57,7 +57,7 @@ export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
  for(const [x,z] of [[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){let best=0,e=1e9;rim.forEach((p,k)=>{const q=hypot(p[0]-x,p[1]-z);if(q<e){e=q;best=k}});rim[best]=[x,z]}
  for(const u of low?[.3,.65]:[.14,.3,.48,.66,.84])lines.push(last.map((p,k):Spot=>[p[0]+(rim[k][0]-p[0])*u,p[1]+(rim[k][1]-p[1])*u]));lines.push(rim)
  const area=(c:CanvasRenderingContext2D,p:Line)=>{c.beginPath();p.forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));c.closePath();c.fill()}
- return lie(sc,{lines,box:[...box],rise,low,name:'Stade François André',tones:{grass:0x6d8238,dry:0x93894f,gravel:0xcbb592,paving:0x8d7369,litter:0x7a5a3c},
+ return lie(sc,{lines,box:[...box],rise,low,name:'Stade François André',tones:{grass:0x5d693e,dry:0x7d7650,gravel:0xcbb592,paving:0x8d7369,litter:0x64553f},
   paint:c=>{
    // Under the trees along the canal lie needles, and nothing much grows.
    for(let i=0;i<150;i++){const X=-39-20*r(),Z=8-92*r(),q=2+3.5*r(),g=c.createRadialGradient(X,Z,0,X,Z,q);g.addColorStop(0,`rgba(0,220,0,${.35+.5*r()})`);g.addColorStop(1,'rgba(0,160,0,0)');c.fillStyle=g;c.fillRect(X-q,Z-q,2*q,2*q)}

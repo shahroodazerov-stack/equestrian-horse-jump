@@ -29,11 +29,11 @@ const row=(green:[number,number,number],pale:[number,number,number],dry:number,n
 const plots:Record<string,Turf>={
  //              green              pale              dry  nap  gang lump cross worn
  athens:    row([.135,.199,.053],[.179,.221,.070],.06,.05,.09,.045,.025,.16),
- aachen:    row([.088,.156,.045],[.136,.182,.062],.16,.20,.34,.14,.12,.60),
+ aachen:    row([.088,.156,.030],[.136,.182,.044],.16,.27,.34,.14,.12,.60),
  calgary:   row([.078,.150,.050],[.116,.176,.064],.07,.29,.34,.18,.16,.55),
- dublin:    row([.080,.150,.055],[.116,.174,.067],.05,.12,.30,.19,.16,.55),
+ dublin:    row([.080,.150,.055],[.116,.174,.067],.05,.26,.30,.19,.16,.55),
  rome:      {...row([.103,.169,.057],[.132,.194,.068],.08,.20,.16,.20,.10,.36),round:[33,-71,27.98]},
- hickstead: row([.094,.178,.049],[.128,.204,.056],.02,.17,.20,.13,.10,.18),
+ hickstead: row([.094,.178,.049],[.128,.204,.056],.02,.26,.20,.13,.10,.18),
  // Old turf of a racecourse on chalk. What is worn goes to straw and white dust, not to mud (light/lawn.ts dyes it dry).
  // It is ridden on in the middle of July: in the median of 117 photographs red stands level with green (0.98),
  // straw with green in the hollows.
@@ -42,9 +42,9 @@ const plots:Record<string,Turf>={
  hamburg:   row([.102,.175,.048],[.143,.190,.052],.16,.16,.22,.27,.12,.70),
  stgallen:  row([.100,.198,.057],[.136,.216,.063],.12,.14,.16,.28,.10,.65),
  rotterdam: row([.081,.148,.065],[.123,.170,.077],.10,.17,.30,.24,.10,.55),
- falsterbo: row([.172,.238,.062],[.248,.262,.099],.33,.10,.12,.22,.06,.95),
+ falsterbo: row([.172,.238,.062],[.248,.262,.099],.33,.20,.12,.22,.06,.95),
  cascais:   row([.112,.168,.050],[.168,.198,.080],.20,.15,.22,.14,.12,.14),
- vejer:     row([.091,.143,.024],[.152,.170,.042],.13,.11,.18,.22,.08,.36),
+ vejer:     row([.091,.143,.024],[.152,.170,.042],.13,.20,.18,.22,.08,.36),
  // Watered every night and cut every morning: a light, yellow green, and the only ring where one counts the stripes from the saddle.
  mexico:    row([.098,.168,.036],[.138,.188,.050],.07,.20,.22,.12,.05,.36),
  // Kikuyu of western Sydney in September, mown by a tractor: olive, dry at the tips. It lies round the sand, not under it.
@@ -196,6 +196,8 @@ export const turfShader=`
  vec3 swardAt(vec2 q,vec3 ring){
   vec3 w1=wideAt(q*.02453).rgb,w2=wideAt(vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6)*.0713+.37).rgb;
   float broad=(w1.r-.5)*.66+(w2.r-.5)*.34,thirst=clamp(w1.g*.80+w2.g*.28,0.,1.),tired=smoothstep(1.08,1.75,ring.r/max(ring.g,.01));
+  // It does not wear like paint: tufts hold out in the middle of it, and single ones have gone where the rest still stands.
+  tired*=smoothstep(.30,.62,.5*tired+.42*(wideAt(q*.83+.41).r-.5)*2.2+.40*(wideAt(q*.31+.17).r-.5)*2.2+.22);
   vec3 c=mix(turfGreen,turfPale,clamp(turfWay.w*(.55*thirst+1.1*broad)+.8*broad*(.4+turfWay.z)+.16,0.,1.));
   // Patches in a lawn are pale more often than dark: dry leaf and seed heads, seldom a hollow.
   c*=1.+(.30+.44*turfWay.z)*(broad>0.?broad:broad*.5);
@@ -204,7 +206,7 @@ export const turfShader=`
   // Clover and coarser grasses stand in it as darker, bluer patches.
   c=mix(c,c*vec3(.80,.93,.97),clamp(w1.b*(.30+1.0*turfWay.z)+w2.b*.55*turfWay.z,0.,.7));
   // Trodden grass goes flat and yellow before it goes.
-  c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.46,1.10,.44),tired*.50);
+  c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.24,1.10,.74),tired*.55);
   {vec4 tread=treadAt(vec2(q.x,-q.y));c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.18,1.05,.66),clamp(tread.x*.12+tread.w*.30,0.,.5));}
   return c*dot(ring,vec3(.12,.80,.08));
  }

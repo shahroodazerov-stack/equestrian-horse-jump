@@ -6,16 +6,18 @@ import {picture} from './view/textures'
 import {leafShader,swardFrom,swardTiles,turfShader,turfUniforms,type Turf} from './nature/show-turf'
 import {arenaSand} from './nature/arena-sand'
 
-const files=['turf','turf-n','sand','sand-groomed','sand-ridden','meadow','meadow-n','dry','dry-n','trail','trail-n','sand-bed','sand-prints','sand-crumb',...swardTiles] as const
+const files=['turf','turf-n','sand','sand-groomed','sand-ridden','meadow','meadow-n','dry','dry-n','trail','trail-n','sand-bed','sand-prints','sand-crumb','sand-rows',...swardTiles] as const
 export type Scan=typeof files[number]
 const images=new Map<Scan,HTMLImageElement>(),textures=new Map<Scan,T.Texture>()
 let pending:Promise<void>|undefined
 export function loadGround(){
  return pending??=Promise.all(files.map(async name=>{
   try{
-   textures.set(name,await picture('footing/'+name,{srgb:!/-(n|groomed|ridden|bed|prints|crumb)$|^sward/.test(name),up:!/-(bed|prints|crumb)$/.test(name),repeat:true,anisotropy:12}))
+   textures.set(name,await picture('footing/'+name,{srgb:!/-(n|groomed|ridden|bed|prints|crumb|rows)$|^sward/.test(name),up:!/-(bed|prints|crumb|rows)$/.test(name),repeat:true,anisotropy:12}))
    // Heights only: one number to a point is a quarter of the memory.
    if(name==='sand-bed'){const t=textures.get(name)!;t.format=T.RGFormat;t.needsUpdate=true}
+   // Read at its full size only, to work out the furrows from it.
+   if(name==='sand-rows'){const t=textures.get(name)!;t.format=T.RedFormat;t.generateMipmaps=false;t.minFilter=t.magFilter=T.LinearFilter;t.anisotropy=1;t.needsUpdate=true}
    // The floor of the big screen is painted from these two.
    if(name==='turf'||name==='sand'){const img=new Image();img.src='./footing/'+name+'.webp';await img.decode();images.set(name,img)}
   }catch{/* Flat colour remains usable. */}
@@ -46,7 +48,7 @@ export type Ground={
 export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Ground){
  const albedo=scan(g.sand?'sand':'turf'),relief=scan(g.sand?'sand-groomed':'turf-n'),ridden=scan('sand-ridden')
  if(!albedo||!relief||!ridden)return false
- if(g.sand&&arenaSand(mat,g,{albedo,ridden,bed:scan('sand-bed'),prints:scan('sand-prints'),crumb:scan('sand-crumb')}))return true
+ if(g.sand&&arenaSand(mat,g,{albedo,ridden,bed:scan('sand-bed'),prints:scan('sand-prints'),crumb:scan('sand-crumb'),rows:scan('sand-rows')}))return true
  mat.normalMap=null;mat.bumpMap=null
  const standard=mat instanceof T.MeshStandardMaterial
  if(standard){mat.roughness=1;mat.metalness=0}
@@ -64,7 +66,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    varying vec2 groundAt;varying float groundLift;
    uniform sampler2D groundColour,groundRelief,ridden${g.history?',history':''};
    uniform vec3 groundTint;uniform sampler2D soil,soilRelief;uniform vec3 turfPaint;uniform vec2 harrowAxis;
-   vec2 groundSlope;float groundCavity,sheen_=0.;
+   vec2 groundSlope;float groundCavity,sheen_=0.,relief_=0.;
    vec2 turn(vec2 p,vec2 r){return vec2(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y);}
    vec2 back(vec2 p,vec2 r){return vec2(p.x*r.x-p.y*r.y,p.y*r.x+p.x*r.y);}
    float groundNoise(vec2 p){
@@ -138,6 +140,13 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    // A leaf that leans away shows its pale back, one that leans towards the eye the shade behind it.
    {float side=-dot(leafLean,vec2(eye.x,-eye.y));sward*=1.+side*vec3(.24,.23,.30)*(.5+.5*low_);}
    sward*=napTint(groundAt,eye,fine_);
+   // A low sun finds every tuft: one side of it is light, and its shade lies over the next. In a photograph from the stand that is the grain of a
+   // lawn in the evening, from a hand's width to a metre, and at noon it is hardly there.
+   {float e_=length(turfSun.xy),low1=min(2.6,e_/sqrt(max(.03,1.-e_*e_))),k_=smoothstep(.45,1.9,low1);
+    if(k_>.01){vec2 to_=vec2(turfSun.x,-turfSun.y)/max(e_,1e-3);vec3 ways=vec3(.83,.31,.117);
+     for(int i=0;i<3;i++){float w_=ways[i];vec2 a_=i==0?turn(q,vec2(.914,.406))*w_+.41:i==1?turn(q,vec2(.342,.9397))*w_+.23:q*w_+.61,t_=i==0?turn(to_,vec2(.914,.406)):i==1?turn(to_,vec2(.342,.9397)):to_;float lod1=clamp(log2(max(px*.7*512.*w_,1.)),1.,6.);
+      relief_+=(textureLod(swardWide,a_,lod1).r-textureLod(swardWide,a_+t_*(.016+.6*px*w_),lod1).r)*(i==0?1.5:i==1?1.3:.6)*(1.-smoothstep(.10,.34,px*w_));}
+     relief_*=k_*(1.-.6*tread.x);}}
    groundSlope=leafLean*.42;groundCavity=clamp(leafOpen*.70,0.,1.);
    // Where hooves have cut through, the map turns from green to brown. Turf
    // breaks up in clods: between the cuts the grass goes on standing.
@@ -145,7 +154,10 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    if(bare>0.)bare=smoothstep(.60,.76,bare*.36+.30*groundNoise(q*5.3)+.27*groundNoise(q*17.)+.16*(1.-groundCavity));
    // The prints of everybody who has been round before, one by one as long as a pixel can hold them.
    float one_=1.-smoothstep(.030,.060,px);vec4 hoof=vec4(0.);
-   if(one_>0.)hoof=hoofAt(groundAt,tread,px)*one_;
+   if(one_>0.){hoof=hoofAt(groundAt,tread,px)*one_;
+    // A hoof cuts no hole with an edge: leaves hang over it from all sides, as far as each is long, and in the middle some of the felt has held.
+    float felt_=smoothstep(.50,.68,groundNoise(q*21.+2.)*.7+.3*groundNoise(q*66.));
+    hoof.x=mix(hoof.x,smoothstep(.34,.60,hoof.x*(1.-.62*felt_)+(.52-leafHigh)*1.1*(1.-abs(2.*hoof.x-1.))),1.-smoothstep(.006,.022,px));}
    // Where all of them come down on the same few steps, no sod holds: earth, and tufts that are still standing in it.
    hoof.x=max(max(hoof.x,(1.-one_)*(tread.x*.02+tread.w*.20)),smoothstep(.62,.80,tread.w*.62+.34*groundNoise(q*3.7+3.)+.22*groundNoise(q*13.)+.12*groundNoise(q*47.)-.10));bare=max(bare,hoof.x);
    sward*=1.-.42*hoof.y;sward=mix(sward,vec3(.27,.245,.11)*(.6+.8*groundNoise(q*70.)),hoof.z*.75);
@@ -159,11 +171,11 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
     float clod=groundNoise(q*11.)*.6+groundNoise(q*27.)*.4;
     dirt*=(.50+.62*ez)*(.72+.56*clod)*mix(.62,1.,smoothstep(.35,1.,bare));
     // Fresh earth from under the sod is damp, dark and full of roots.
-    vec3 loam=mix(vec3(.062,.047,.031),vec3(.150,.100,.058),clamp(turfWay.w*2.1,0.,1.));float crumb=groundNoise(q*62.);
+    vec3 loam=mix(vec3(.100,.075,.049),vec3(.175,.120,.072),clamp(turfWay.w*2.1,0.,1.));float crumb=groundNoise(q*62.);
     dirt=mix(dirt,loam*(.42+1.0*clod)*(.62+.85*crumb*crumb+.35*groundNoise(q*150.)),hoof.x*.88)*turfEarth;
     groundSlope=mix(groundSlope,es+vec2(hoofLean.x,-hoofLean.y)*1.4,bare);groundCavity=mix(groundCavity,ez*(.7+.3*clod),bare);
    }
-   sward*=1.-.45*hoof.w;dirt*=1.-.62*hoof.w;
+   sward*=1.-.40*hoof.w;dirt*=1.-.42*hoof.w;
    // Roots, torn leaves and the grass around hang into every hole.
    dirt=mix(dirt,sward*.55,.30+.25*groundNoise(q*90.));diffuseColor.rgb*=mix(sward,dirt,max(bare*.72,hoof.x*.86));
    `}
@@ -180,6 +192,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
   `).replace('#include <aomap_fragment>',`
    ${g.sand||!g.sward?'':`{// Against the sun light comes through every leaf, and here and there one flashes. With the sun behind one the lawn is dull.
     float graze_=1.-eye.z*eye.z,against=max(0.,-along_)*graze_,tip_=smoothstep(.95,1.5,leafTone*leafOpen);
+    reflectedLight.directDiffuse*=mix(vec3(1.),vec3(1.05,1.,.86),clamp(relief_*2.,0.,1.))*clamp(1.+relief_*(relief_>0.?1.:1.3),.45,1.6);
     reflectedLight.directDiffuse*=1.+(1.-bare)*(against*(vec3(.20,.20,.02)+vec3(1.15,1.10,.62)*tip_)-.09*max(0.,along_)*graze_);}`}
    ${g.lamps&&standard?`{// Each mast draws a long, faint streak of light on the damp lanes towards the lens.
     vec3 v_=normalize(vec3(cameraPosition.x-groundAt.x,cameraPosition.y,cameraPosition.z-groundAt.y)),n_=normalize(vec3(groundSlope.x*.10,1.,-groundSlope.y*.10));float wet=${g.sand?'.06+.50*sheen_':'.10'};vec3 streak=vec3(0.);

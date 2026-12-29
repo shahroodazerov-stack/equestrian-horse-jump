@@ -102,7 +102,9 @@ function leafage(low:boolean){
     c.rgb=mix(c.rgb*(twig?1.45:1.3)*mix(vColor.rgb,vec3(1.),vLeaf.z),vColor.rgb*pow(hi,mix(.74,2.3,dyed))*mix(1.,1.30,dyed),petal);
     // No leaf beside a fence is as green as the sheet is. In photographs of Hamburg and Hickstead a laurel, a thuja and a fir have
     // 80 to 94 parts of red to a hundred of green, ours had 60 to 70, and shone out of the lawn. What is olive already stays so.
-    c.g*=1.-.9*(1.-petal)*clamp(1.-c.r/max(c.g*.72,1e-4),0.,1.);
+    // The scanned sword fern (cell 19) comes from a glasshouse: in photographs of Paris and Geneva it has 68 parts of red, and it stays that fresh.
+    float glass_=step(.375,vMapUv.x)*step(vMapUv.x,.5)*step(.85,vMapUv.y)*step(vMapUv.y,.9);
+    c.g*=1.-.9*(1.-glass_)*(1.-petal)*clamp(1.-c.r/max(c.g*.72,1e-4),0.,1.);
     diffuseColor.rgb=c.rgb*mix(lamplit,vec3(1.),petal);`)
    .replace('#include <color_fragment>','')
    .replace('#include <normal_fragment_begin>',`vec3 normal=normalize(vNormal),nonPerturbedNormal=normal;
