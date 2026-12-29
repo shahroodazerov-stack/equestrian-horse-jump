@@ -3,7 +3,7 @@
 // pair. There are three levels of detail, and whoever is beside the lens gets round shoulders on top of the first. Whoever is small in the picture is
 // posed only every second or third frame, each time for the tick of that frame. A figure is the person on the card: the same face, the same clothes in
 // the same colour, the same bearing at the distance where one becomes the other.
-import {byRows} from '../view/rows'
+import {byRows} from '../view/first-lines'
 import * as T from 'three'
 import {actor,bearing,natures,restless,swings as comesRound,tie,toBoard,type Nature,notices} from './crowd-acting'
 import {girth,trousers,trousersGL} from './crowd-bodies'

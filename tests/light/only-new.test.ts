@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {courtSurface} from '../../web/footing'
 import {canvasTexture} from '../../web/mesh'
-import {byRows} from '../../web/view/rows'
+import {byRows} from '../../web/view/first-lines'
 await backlot()
 {
  const court=courtSurface(new T.Scene(),canvasTexture(8,8,()=>{}),false),a=court.far.instanceMatrix,all=a.array as Float32Array,card=new Float32Array(all.length)
