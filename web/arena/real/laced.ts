@@ -20,8 +20,10 @@ export function laced(f:Face,m:T.Material,u0:number,u1:number,v0:number,v1:numbe
  if(o.low){if(o.both)f.b.leaf(m,f.at(u0,v0,out),f.at(u1,v0,out),f.at(u1,v1,out),f.at(u0,v1,out),f.way(0,1));else f.sheet(m,u0,v0,u1,v1,out);return}
  const k=o.slack??1;membrane(f.b,m,lies(f,u0,u1,v0,v1,out,o),net(u1-u0,k),net(v1-v0,k),o.both)
 }
-// The same with a picture on it. A name on cloth goes over the creases with the cloth.
-export function printed(p:Print,f:Face,u0:number,u1:number,v0:number,v1:number,out:number,pic:number[],o:Lie={}){
- if(o.low){p.quad(f.at(u0,v0,out),f.at(u1,v0,out),f.at(u1,v1,out),f.at(u0,v1,out),pic);return}
- const k=o.slack??1;p.cloth(lies(f,u0,u1,v0,v1,out,o),net(u1-u0,k),net(v1-v0,k),pic)
+// The same with a picture on it. A name on cloth goes over the creases with the cloth. up: it runs up the cloth, its first letter below,
+// on that part of the width that `strip` names.
+export function printed(p:Print,f:Face,u0:number,u1:number,v0:number,v1:number,out:number,pic:number[],o:Lie&{up?:boolean,strip?:readonly [number,number]}={}){
+ const P=lies(f,u0,u1,v0,v1,out,o),k=o.slack??1,[s0,s1]=o.strip??[0,1]
+ if(o.low){const a=u0+(u1-u0)*s0,c=u0+(u1-u0)*s1,q=[f.at(a,v0,out),f.at(c,v0,out),f.at(c,v1,out),f.at(a,v1,out)];if(o.up)p.quad(q[1],q[2],q[3],q[0],pic);else p.quad(q[0],q[1],q[2],q[3],pic);return}
+ if(o.up)p.cloth((a,c)=>P(s1-(s1-s0)*c,a),net(v1-v0,k),net((u1-u0)*(s1-s0),k),pic);else p.cloth(P,net(u1-u0,k),net(v1-v0,k),pic)
 }
