@@ -341,6 +341,7 @@ function made(low:boolean){
    // On a wet day the whole sky comes through a roof of cloth. Without the sun the white one in Dublin was slate from below.
    if(kind_==${names.indexOf('canvas')})reflectedLight.directDiffuse+=RECIPROCAL_PI*.46*(1.-smoothstep(.8,2.4,directionalLights[0].color.g))*max(vec3(0.),getLightProbeIrradiance(lightProbe,-nonPerturbedNormal))*max(0.,-inverseTransformDirection(nonPerturbedNormal,viewMatrix).y)*diffuseColor.rgb;
    #endif
+   #endif
    // Between two lit sails one hangs that no sun reaches from either side. It was black: cloth has the sky behind it as well.
    #ifdef USE_LIGHT_PROBES
    if(thin_>0.&&kind_==${names.indexOf('canvas')})reflectedLight.directDiffuse+=max(vec3(0.),getLightProbeIrradiance(lightProbe,-nonPerturbedNormal))*RECIPROCAL_PI*diffuseColor.rgb*thin_;
