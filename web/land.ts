@@ -4,7 +4,7 @@
 import * as T from 'three'
 import {nearHaze} from './light/air'
 import type {Course} from '../content/courses'
-import {skyLevel,plateMap,type Plate,type Rig} from './photo-sky'
+import {skyLevel,skyRim,plateMap,type Plate,type Rig} from './photo-sky'
 import {spotFor} from './light/places'
 import {stops} from '../content/circuit'
 import {biomes} from './wild-lands'
@@ -108,7 +108,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
   if(shrink>1){const k=document.createElement('canvas');k.width=img.naturalWidth/shrink;k.height=img.naturalHeight/shrink;const x=k.getContext('2d')!;x.imageSmoothingQuality='high';x.drawImage(img,0,0,k.width,k.height);source=k}
   const t=new T.Texture(source);t.colorSpace=T.NoColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.needsUpdate=true;return t
  }
- const map=texture(colour,low?2:1),slope=texture(form,low?2:1),plate=plateMap(p)
+ const map=texture(colour,low?2:1),slope=texture(form,low?2:1),plate=plateMap(p),rim=open||c.night||rig.dusk?null:skyRim(p,sun,rig)
  const g=new T.BufferGeometry(),at:number[]=[],index:number[]=[],n=128,r=690
  for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;for(const e of [e0,e1])at.push(r*Math.sin(a),r*Math.tan(e*rad),-r*Math.cos(a));if(i){const k=2*i;index.push(k-2,k-1,k,k,k-1,k+1)}}
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)
@@ -116,11 +116,11 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  // as one at forty, but the air of a clear evening is thin, and in the photographs the rock is grey and the wood green.
  const risen=open?undefined:raised[stops[site].place??''],last=!!c.night&&!!spotFor(c)?.dusk,riviera=!open&&stops[site].place==='monaco'&&!low
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
-  uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},span:{value:new T.Vector2(e0*rad,e1*rad)},
+  uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},rim:{value:rim},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},span:{value:new T.Vector2(e0*rad,e1*rad)},
    sun:{value:sun.clone().normalize()},key:{value:last?new T.Vector3(.05,.05,.07):c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:1):rig.dusk?/* the masts do not reach the hills */new T.Vector3(.20,.19,.22):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:last?rig.sky*.42:c.night&&spotFor(c)?.glow?rig.sky*.3:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(last?.2:c.night&&spotFor(c)?.glow?/* the plate is bright where the sun went down, and the woods against it are not */.06:c.circuit?.hour==='evening'?1.4:c.night?1:summer[stops[site].place??'']??1)}},
   // Where a park is drawn farther out than this ring of hills, the hills stay behind it.
   vertexShader:`varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;vec3 at_=position;${risen?`at_.y*=1.+${(risen[2]-1).toFixed(2)}*smoothstep(${(risen[1]+22).toFixed(1)},${risen[1].toFixed(1)},abs(mod(degrees(atan(ray.x,-ray.z))-${risen[0].toFixed(1)}+540.,360.)-180.));`:''}gl_Position=projectionMatrix*modelViewMatrix*vec4(at_,1.);${free||behind.has(stops[site].place??'')?'gl_Position.z=gl_Position.w*.99998;':''}}`,
-  fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
+  fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;${rim?'uniform highp sampler2D rim;':''}uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
    ${airShader}
    ${open?'':boughs+nearHaze}${!open&&rig.wooded?crowned:''}
    void main(){
@@ -177,9 +177,11 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     ${rig.wooded?`veil=mix(veil,vec3(.93,1.,1.06)*dot(veil,vec3(.2126,.7152,.0722)),${(.6*rig.wooded).toFixed(2)});`:open?'':'veil=mix(veil,vec3(.95,1.,1.05)*dot(veil,vec3(.2126,.7152,.0722)),.7*grown);'}
     // Looking towards the sun, the near air is brighter than the sky behind. When the sun is low, no hill is brighter than
     // the sky over it: those before the sun stand in their own shade.
+    // At noon neither: far enough away a hill ends in the colour of the sky behind it. The cape beyond the harbour of Monaco was whiter and passed for snow.
     float low_=1.-smoothstep(.12,.42,sun.y),towards=max(0.,dot(normalize(ray),sun));
     veil*=1.+.35*(1.-low_)*pow(towards,6.);
     {vec3 behind=air(d,atan(ray.y/flat_)+.05);float over=dot(veil,vec3(.3,.6,.1))/max(1e-4,dot(behind,vec3(.3,.6,.1)));veil*=mix(1.,min(1.,(.66-.14*towards)/max(.01,over)),low_);}
+    ${rim?`{float x_=fract((atan(d.y,d.x)-azimuth)/6.2831853)*64.-.5;vec3 end_=mix(texture2D(rim,vec2((floor(x_)+.5)/64.,.5)).rgb,texture2D(rim,vec2((floor(x_)+1.5)/64.,.5)).rgb,fract(x_));float y_=dot(veil,vec3(.2126,.7152,.0722)),e_=dot(end_,vec3(.2126,.7152,.0722)),k_=smoothstep(.80,1.15,y_/max(1e-4,e_));veil=mix(veil,end_*.95,k_*(1.-low_));}`:''}
     vec3 towns=vec3(0.);
     ${riviera?'towns=lights_;':c.night&&!open?`// Farms and villages have their lamps on, thickest at the foot of the hills.
     {float el=atan(ray.y/flat_)*57.29578,a=turn*360.;vec2 q=vec2(a/.11,el/.09),i=floor(q),o=fract(q)-.5;float r1=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453),r2=fract(sin(dot(i,vec2(269.5,183.3)))*43758.5453);
@@ -193,7 +195,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     #include <colorspace_fragment>
    }`})
  m.userData.emitter=true
- m.addEventListener('dispose',()=>{map.dispose();slope.dispose();plate.dispose()})
+ m.addEventListener('dispose',()=>{map.dispose();slope.dispose();plate.dispose();rim?.dispose()})
  const mesh=new T.Mesh(g,m);mesh.name='Surveyed horizon';mesh.renderOrder=-20;mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=false
  if(!open&&roundLens.has(stops[site].place??''))mesh.userData.roundLens=true;sky.add(mesh);return true
 }

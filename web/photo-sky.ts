@@ -299,6 +299,20 @@ function veilOf(p:Plate,rig:Rig){
  const t=new T.DataTexture(out,n,1,T.RGBAFormat,T.FloatType);t.wrapS=T.RepeatWrapping;t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t
 }
 
+// The rim of the finished sky, a degree or two over the horizon, once round: what the dome below makes of its haze. The air before far hills ends in
+// this and not in the light of the plate, or a cape against the light is whiter than the sky and passes for snow.
+export function skyRim(p:Plate,sun:T.Vector3,rig:Rig){
+ if(!rig.blue||!rig.clear)return null
+ const t=veilOf(p,rig),d=t.image.data as Float32Array,n=64,gain=skyLevel(p,sun,rig),relief=rig.relief??1,most=brightest(sun,rig)*(rig.glare??1),milk=rig.milk??0,s=sun.clone().normalize(),of=(c:number[])=>.2126*c[0]+.7152*c[1]+.0722*c[2]
+ for(let i=0;i<n;i++){
+  const y0=1.22*of([d[4*i],d[4*i+1],d[4*i+2]]),k=gain*clip(y0*PI,.05,60)**(relief-1)*(rig.even?d[4*i+3]:1),a=(i+.5)/n*2*PI+p.azimuth
+  let c=[rig.even?.885:.88,1,rig.even?1.15:1.19].map(v=>v*y0*k),l=of(c);c=c.map((v,q)=>v*(1-milk)+l*[.90,1.01,1.16][q]*milk)
+  const far=Math.acos(clip(cos(a)*s.x+sin(a)*s.z,-1,1))*180/PI
+  l=of(c)/most;c=c.map((v,q)=>v/sqrt(1+l*l)+(rig.aureole??0)*[.84,.96,1.06][q]*most*(.16*Math.exp(-far/20)+.22*Math.exp(-far/6)))
+  for(let q=0;q<3;q++)d[4*i+q]=c[q]
+ }
+ t.needsUpdate=true;return t
+}
 export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  const map=plateMap(p),veil=rig.clear?veilOf(p,rig):null
  const mat=new T.ShaderMaterial({
