@@ -15,7 +15,8 @@ const coats=[0xa08058,0x94785a,0xcdc6b7,0x15161a,0x181f31,0xa08058],suits=[0xc9c
 type Look={who:number,often:number,figure?:string,dyes?:number[]}
 const seated:Look[]=[{who:14,figure:'loge0',often:2.2},{who:15,figure:'loge1',often:2.2},{who:23,figure:'loge2',often:2.2,dyes:coats},{who:6,figure:'loge3',often:1.5,dyes:[0x2a2e35]},{who:16,figure:'loge4',often:1.5,dyes:suits},
  {who:14,often:1.2},{who:15,often:1.5},{who:7,often:.9},{who:10,often:.4},{who:12,often:.9},{who:13,often:.8},{who:17,often:.5},{who:20,often:.4},{who:27,often:.8},{who:39,often:.9}]
-const standing:Look[]=[{who:2,often:3},{who:3,often:1.3},{who:6,often:1.2}]
+// With three to choose from, five men in one black suit stood along a terrace of Monaco.
+const standing:Look[]=[{who:2,often:1.1},{who:3,often:1.3},{who:6,often:1},{who:12,often:1.3},{who:13,often:1.2},{who:1,often:.8}]
 export const looks={seated,standing}
 // At lunch on the coast nobody has a dark jacket on: white and pale blue shirts, linen, a rose dress, sand, now and then a navy polo
 // (Monaco 0183, Pampelonne 0110).
