@@ -148,10 +148,10 @@ const thatch=`vec2 at_=bark_.xy,dx_=dFdx(bark_.xy),dy_=dFdy(bark_.xy);if(layer_=
   vec3 gx_=dFdx(own_)/2.4,gy_=dFdy(own_)/2.4;bool side_=abs(own_.x)*(.80+.40*v3_(own_*3.1))>abs(own_.z);
   at_=side_?own_.zy/2.4+vec2(.37,.21):own_.xy/2.4;dx_=side_?gx_.zy:gx_.xy;dy_=side_?gy_.zy:gy_.xy;}
  vec3 b_=textureGrad(bark,vec3(at_,float(layer_)),dx_,dy_).rgb;`
-// An old cypress is made of cushions as wide as an arm is long that lie in the sun one above the other, with almost black hollows between
+// An old cypress is made of cushions as long as an arm that lie in the sun one above the other, with almost black hollows between
 // them (Rome 0868). A slender one has upright plumes instead. Twig by twig alone it was evenly rough and had no form.
 const cushions=(slim:boolean)=>`
- float cushion_(vec3 p){p=p/${slim?'vec3(.42,.95,.42)':'vec3(1.15,.80,1.15)'}+5.;p+=.3*sin(p.yzx*1.9);vec3 i_=floor(p-.5);float n_=9.,up_=0.,o_=0.;
+ float cushion_(vec3 p){p=p/${slim?'vec3(.42,.95,.42)':'vec3(.80,.62,.80)'}+5.;p+=.3*sin(p.yzx*1.9);vec3 i_=floor(p-.5);float n_=9.,up_=0.,o_=0.;
   for(int k=0;k<8;k++){vec3 c_=i_+vec3(k&1,(k>>1)&1,k>>2),h_=fract(sin(vec3(dot(c_,vec3(127.1,311.7,74.7)),dot(c_,vec3(269.5,183.3,246.1)),dot(c_,vec3(113.5,271.9,124.6))))*43758.5453),d_=p-c_-.5-.7*(h_-.5);float r_=dot(d_,d_);if(r_<n_){n_=r_;up_=d_.y;o_=h_.x;}}
   return ${slim?'.58+.62':'.30+1.12'}*smoothstep(.62,.10,n_)*(.72+.30*o_+.75*clamp(up_,-.4,.4));}
 `
@@ -178,7 +178,7 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
     float det=dot(px,r1);vec3 g=sign(det)*(dot(slope,u1)*r1+dot(slope,u2)*r2);normal=normalize(abs(det)*normal-g*${thick?'(layer_==1?.42:.045)':'.045'}*(1.-smoothstep(16.,40.,length(vViewPosition))));}vec3 nonPerturbedNormal=normal;`)
    .replace('#include <aomap_fragment>',shade.replace(filtered('g1.y'),name.startsWith('birch')?'vec3(1.08,1.03,.90)':filtered('g1.y*.35')).replace('*=canopy.y','*=bole*canopy.y')+(thick?'if(layer_==1){reflectedLight.indirectDiffuse*=vec3(1.26,1.50,2.10);'+shadeOfOld+'}':''))
  }
- mat.customProgramCacheKey=()=>'near wood15 '+name.startsWith('roman')+slender(name)+name.startsWith('birch')+m.tints.length+thick+(shed?name[0]+over:'');return mat
+ mat.customProgramCacheKey=()=>'near wood16 '+name.startsWith('roman')+slender(name)+name.startsWith('birch')+m.tints.length+thick+(shed?name[0]+over:'');return mat
 }
 // Light goes through a crown of needles many times over. On photographs of stone pines the lit top is four times as light as the green
 // in the shade under it, and only what lies deep inside is dark. `keep` is the share of bark, which lets nothing through.
@@ -236,7 +236,7 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    .replace('#include <aomap_fragment>',(through.startsWith('vec3')?glow:shade)+(shut_?shadeOfOld:'')+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
   if(brushes)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',brushed('0.','1.06','-.56','.022'))
  }
- mat.customProgramCacheKey=()=>'near leaves32 '+slim+through+(stem??'')+(m.info.rows??2)+silver+brushes+hue+(/^birch/.test(m.info.sheet??'')?'fine':'');return mat
+ mat.customProgramCacheKey=()=>'near leaves33 '+slim+through+(stem??'')+(m.info.rows??2)+silver+brushes+hue+(/^birch/.test(m.info.sheet??'')?'fine':'');return mat
 }
 
 export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,metres:number,top:number,reach:T.IUniform<number>,through:string}
