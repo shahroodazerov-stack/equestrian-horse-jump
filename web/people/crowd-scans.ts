@@ -279,7 +279,7 @@ ${crowdLight}
    if(cloth.r>.05&&around.w<14.){float w1_=lane_(dot(rest_,vec3(6.,17.,9.))+2.6*lane_(rest_.z*7.+own.x*11.)+own.x*5.),w2_=lane_(dot(rest_,vec3(-8.,26.,-14.))+2.1*lane_(rest_.y*6.+own.x*3.));
     c_*=1.+cloth.r*smoothstep(14.,5.,around.w)*(.42*(w1_*.6+w2_*.4-.5)+.10*(hash_(dot(floor(on_*1500.),vec2(1.,57.)))-.5)*smoothstep(3.2,1.6,around.w));}
    // On a hot day half of them are in shorts. Nobody in the library is, so below the hem the leg gets the skin of the face, with what is left of the folds as its shape.
-   if(own.w>3.5&&cloth.g>.01){float hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=cloth.g*smoothstep(.007,-.007,rest_.y-hem_);if(k_>0.){vec3 f_=textureLod(tiles,vec3(.82,.176,layer_),5.).rgb;c_=mix(c_,f_*1.05*clamp(pow(crease,.10),.94,1.05)*mix(vec3(1.),vec3(1.03,.94,.91),exp(-pow((rest_.y+.46)/.05,2.)))*(1.-.45*exp(-max(0.,hem_-rest_.y)/.022)),k_);cloth.g*=1.-k_;}}
+   if(own.w>3.5&&cloth.g>.01){float hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=cloth.g*smoothstep(.007,-.007,rest_.y-hem_);if(k_>0.){vec3 f_=textureLod(tiles,vec3(.82,.176,layer_),5.).rgb;c_=mix(c_,f_*vec3(.90,.89,.88)*clamp(pow(crease,.10),.93,1.06)*mix(vec3(1.),vec3(1.03,.94,.91),exp(-pow((rest_.y+.46)/.05,2.)))*(1.-.45*exp(-max(0.,hem_-rest_.y)/.022)),k_);cloth.g*=1.-k_;}}
    // And another colour of hair, for whoever has a double farther along the row.
    // Black curls that are dyed fair keep the shape of their locks and not the depth of the black between them.
    // The sheets have a white seam where a strand ends, and no hair is three times as light as the rest of the head.

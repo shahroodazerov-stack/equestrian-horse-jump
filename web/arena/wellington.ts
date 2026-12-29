@@ -95,8 +95,8 @@ export const wellington:Setting={fair:null,land:{worn:.3,plants:[
  const grass=turf(),lawns=[['Lawn before the club',[[-48.2,-48],[-39.7,-43.5],[-39.7,-32],[-48.2,-32]]],['Lawn on the left',[[-48.2,-32],[-39.6,-32],[-39.6,36],[-48.2,36]]],['Lawn on the right',[[39.2,-40],[45,-40],[45,60.6],[36.2,60.6],[41,53.4],[40.4,0]]],['Strip at the far end',[[-34,-53],[33,-53.2],[32,-50.6],[-33.6,-50.4]]]] as [string,P2[]][];for(const [name,edge] of lawns)sheet(s,grass,edge,.035,name)
  standing(s,s.floor,'wellington',lawns.map(l=>[l[1],.035] as const),{reach:7,tall:.85,leaves:.12,worn:(x,z)=>x<-39.7&&z<-14.3?1:0})
  level(k,slab(),[[-48.2,-32],[-39.9,-32],[-39.9,-14.5],[-48.2,-14.5]],.05);level(k,asphalt(),[[-50.6,-52],[-48.2,-52],[-48.2,38],[-50.6,38]],.045);level(k,asphalt(),[[-50,-57.2],[40,-57.2],[40,-53.1],[-50,-52.9]],.045);level(k,asphalt(),[[45,-42],[49,-42],[49,60],[45,60]],.05)
- // A square of synthetic turf with a kerb, where the prizes are given.
- level(k,paint('canvas',0x3f7a44),[[-48.2,-14.5],[-40,-14.5],[-40,10.5],[-48.2,10.5]],.06);yield
+ // A square of synthetic turf with a kerb, where the prizes are given: rolls four metres wide, glued edge to edge, with sand in the pile.
+ {const pile=turfed('florida',{lawn:0x2f5b33,field:0x38623a,wild:.05,mown:0}),seam=paint('fibre',0x1d2a1e);level(k,pile,[[-48.2,-14.5],[-40,-14.5],[-40,10.5],[-48.2,10.5]],.06);for(let z=-10.4;z<10;z+=4.1){const e=.05*(lot(z,3)-.5);level(k,seam,[[-48.2,z],[-40,z+e],[-40,z+e+.014],[-48.2,z+.014]],.0625)}}yield
  // ---- the rail ----
  const at=(x:number,z:number)=>where(f,x,z),A=at(-39.3,36),B=at(-39.3,-43),D=at(31.5,-50.3),E=at(40.6,53),G=at(35.5,60),names=boardsAt(19)
  const pic=(i:number,paper:string,ink:string,worn=0)=>k.print.face('rail'+i+paper+(worn||''),512,128,(c,w,h)=>{const q={...names[i%names.length],paper,ink};if(i===0)letter(Object.assign(c,{fillStyle:paper}),q,w,h,.5);paintBoard(c,q,w,h);if(worn)used(c,w,h,worn*7+i,'214,200,176')}),plain:[string,string][]=[['#f3f2ec','#1d3b34'],['#1b2a4a','#eef0f2'],['#f3f2ec','#22345c'],['#0f5a45','#f1f3ee']]
@@ -150,8 +150,8 @@ export const wellington:Setting={fair:null,land:{worn:.3,plants:[
  // Under it the seats of the patrons rise in four steps, and behind them stand the tables.
  bleacher(k,{x:48.7,z:9,yaw:-PI/2,long:100,rows:4,first:.36,up:.27,back:.95,blocks:8,aisle:1.5,pitch:.6,seat:()=>0x24272a,stair:0x5c5a56,rail:0x1b1d1f,full:.93});deck(k,new Face(b,52.5,0,9,-PI/2),{u0:-50,u1:50,o0:-4.4,o1:0,h:1.2,wall:0x4c4a46,floor:0x7b756b,rail:''});for(let i=0;i<(low?14:27);i++)dine(54.9,-39+i*(low?7:3.66),1.2,5,.7)
  railing(k,new Face(b,45.3,0,9,-PI/2),-50,50,.05,0);for(let i=0;i<(low?26:64);i++){const z=-40+i*(low?3.8:1.55)+lot(i,7);if(lot(i,9)<.72)k.person(45.9+.5*lot(i,8),.05,z,false,-PI/2)}
- // On Saturday night (photograph on the page of the clubs) small warm lamps hang on a wire along the back edge of that roof, and a glass with a candle stands on every table.
- if(night&&!low){for(let i=0;i<n;i++)for(let j=0;j<8;j++){const t=(j+.5)/8,p=front.at(-51+(i+t)*5.1,4.60-.30*4*t*(1-t)*(.7+.5*lot(i,41)),.22);lamp(s.root,p[0],p[1],p[2],.05,.07,.05)}
+ // On Saturday night (photograph on the page of the clubs) small warm lamps hang on a wire before the glass under that roof, and a glass with a candle stands on every table.
+ if(night&&!low){for(let i=0;i<n;i++)for(let j=0;j<8;j++){const t=(j+.5)/8,p=front.at(-51+(i+t)*5.1,3.40-.22*4*t*(1-t)*(.7+.5*lot(i,41)),.24);lamp(s.root,p[0],p[1],p[2],.055,.075,.055)}
   for(const [x,y,z] of tables)if(x>50)for(let j=0;j<2;j++)lamp(s.root,x+.34*(lot(x,z,j)-.5),y+.82,z+.34*(lot(z,x,j)-.5),.045,.05,.045)}
  // ---- the far end: the public ----
  bleacher(k,{x:-3,z:-57.2,yaw:0,long:68,rows:4,first:.5,up:.32,back:.78,blocks:5,aisle:1.4,seat:navy,stair:0xe6e4dc,rail:0x202325,front:0xdad5c6})
