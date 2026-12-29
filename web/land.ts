@@ -161,8 +161,8 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      // The survey has the shade of its own morning in it.
      albedo*=mix(1.,.20/max(tone_,.02),.46);
      float A=bough(q*62.),B=bough(q*190.+7.3),C=bough(q*520.+vec2(31.,3.)),fine_=clamp(1.7-px*560.,0.,1.),mid_=clamp(1.7-px*200.,0.,1.);
-     float bare_=smoothstep(.10,.26,tone_)*.30+.34*(A-.5)+.42*mid_*(B-.5)+.62*fine_*(C-.5),coat=1.-smoothstep(-.02,.30,bare_);
-     albedo=mix(albedo*vec3(1.06,1.02,.96),vec3(.074,.083,.054)*(.80+.55*mix(.5,B,mid_))*(.72+.56*mix(.5,C,fine_)),coat*.86);}`:''}
+     float bare_=smoothstep(.10,.30,tone_)*.24+.26*(A-.5)+.24*mid_*(B-.5)+.50*fine_*(C-.5),coat=1.-smoothstep(-.04,.46,bare_);
+     albedo=mix(albedo*vec3(1.06,1.02,.96),vec3(.056,.064,.047)*(.84+.32*mix(.5,B,mid_))*(.72+.56*mix(.5,C,fine_)),coat*.92);}`:''}
     // The mean of a lit and a shaded half never falls quite to nothing.
     float face=dot(N,sun);face=face>0.?face:0.;
     // The clouds that pass over the ring throw their shade on the hills as well, larger and farther apart: it is what tells one ridge from the next.

@@ -1,9 +1,11 @@
 // The ground at Markopoulo. The lawn lies in a hollow: dry banks on the left and at the far end, two walls of concrete with a bed
 // between them at the gate, a paved square nearly five metres up behind all of it. On the right the path before the stand is level.
 import type * as T from 'three'
+import {Color} from 'three'
 import {group} from '../mesh'
 import {bent,centre,ends,far,hash,left,rail,square} from './athens-plan'
 import {Body,type P3} from './body'
+import {Leaves} from './planters-leaves'
 import type {Stage} from './real/stage'
 import {paint,settle} from './surfaces'
 import {ripple,skins,turfed} from './sward'
@@ -27,9 +29,19 @@ function face(l:Edge,low:boolean,bend:number,rough:number){
 export function level(b:Body,m:T.Material,a:readonly P2[],c:readonly P2[],y:number|((x:number,z:number)=>number)){const h=typeof y==='number'?()=>y:y;for(let i=1;i<a.length;i++){const [p,q,r,s]=[a[i-1],a[i],c[i],c[i-1]],v=(o:P2):P3=>[o[0],h(o[0],o[1]),o[1]],up=(r[0]-p[0])*(s[1]-q[1])-(r[1]-p[1])*(s[0]-q[0])<0;up?b.quad(m,v(p),v(q),v(r),v(s)):b.quad(m,v(s),v(r),v(q),v(p))}}
 // ---------------------------------------------------------------- the white rail
 // Square posts with a ball on each, three rails. White paint, the lower one always the dirtier.
+// What the mower and the hose throw against the foot of a post: earth below, gone a hand and a half further up.
+function splash(b:Body,m:T.Material,x:number,z:number,t:number,r:number){
+ const e=.062,h=.15+.16*r,k:P3=[t*(.40+.16*r),t*(.40+.17*r),t*(.27+.14*r)],w:P3=[t,t,t*.985],c:readonly P2[]=[[-e,e],[e,e],[e,-e],[-e,-e]]
+ for(let i=0;i<4;i++){const p=c[i],q=c[(i+1)%4],up=h*(.7+.6*hash(i,r*9)),v=(o:P2,y:number):P3=>[x+o[0],y,z+o[1]],n:P3=[(p[0]+q[0])/2/e,0,(p[1]+q[1])/2/e],l:P3=[0,1,0];b.tri(m,v(p,-.06),v(q,-.06),v(q,up),l,n,n,n,[k,k,w]);b.tri(m,v(p,-.06),v(q,up),v(p,h),l,n,n,n,[k,w,w])}
+}
+// The mower does not reach under the lowest rail: there the grass stands long, thin in some places, gone where people lean on the rail.
+function verge(l:Leaves,line:readonly P2[]){
+ let s=0;for(let i=1;i<line.length;i++){const p=line[i-1],q=line[i],d=hypot(q[0]-p[0],q[1]-p[1]),nx=-(q[1]-p[1])/d,nz=(q[0]-p[0])/d,n=round(d/.085)
+  for(let k=0;k<n;k++,s++){const a=hash(s,1),c=hash(s,2),f=hash(s,3),thin=ripple(s*.021,2.5);if(a>1.3-thin*.9)continue;const t=(k+a)/n,o=.03-.30*c,h=(.09+.15*f*f)*(.7+.6*thin)*(1-.4*c),g=hash(s,4)>.82;l.tuft('grass',p[0]+(q[0]-p[0])*t+nx*o,-.05,p[1]+(q[1]-p[1])*t+nz*o,.13+.08*f,h+.03,1,{sway:.5,tint:g?new Color(1.05,.86,.44):new Color(.66+.2*f,.80+.12*f,.36)})}}
+}
 export function whiteRail(b:Body,line:readonly P2[],low:boolean,h=1.22){
  const m=paint('timber',0xf0efe9);for(let i=1;i<line.length;i++){const p=line[i-1],q=line[i],l=hypot(q[0]-p[0],q[1]-p[1]),n=max(1,round(l/2.5)),v=(t:number,y:number,o=0):P3=>[p[0]+(q[0]-p[0])*t-(q[1]-p[1])/l*o,y,p[1]+(q[1]-p[1])*t+(q[0]-p[0])/l*o]
-  for(let k=0;k<=n;k++){if(k===n&&i<line.length-1)continue;const t=.88+.16*hash(k,p[0]+i),e=.022*(hash(k*3,i)-.5),[x,,z]=v(k/n,0);b.hue=[t,t,t*.985];b.bar(m,[x,-.05,z],[x+e,h,z+e],.115,.115,false);if(low)b.slab(m,x+e,h+.03,z+e,.14,.07,.14,'b');else{b.slab(m,x+e,h+.012,z+e,.15,.03,.15);b.turn(m,x+e,z+e,[[.035,h+.02],[.062,h+.05],[.07,h+.09],[.05,h+.135],[0,h+.155]],6)}
+  for(let k=0;k<=n;k++){if(k===n&&i<line.length-1)continue;const t=.88+.16*hash(k,p[0]+i),e=.022*(hash(k*3,i)-.5),[x,,z]=v(k/n,0);b.hue=[t,t,t*.985];b.bar(m,[x,-.05,z],[x+e,h,z+e],.115,.115,false);if(!low)splash(b,m,x+e*.1,z+e*.1,t,hash(k*7,i+3));if(low)b.slab(m,x+e,h+.03,z+e,.14,.07,.14,'b');else{b.slab(m,x+e,h+.012,z+e,.15,.03,.15);b.turn(m,x+e,z+e,[[.035,h+.02],[.062,h+.05],[.07,h+.09],[.05,h+.135],[0,h+.155]],6)}
    if(k<n)for(const y of [.36,.72,1.08]){const r=(y<.5?.82:.92)+.13*hash(k+y,i);b.hue=[r,r,r*.98];b.bar(m,v(k/n,y+.012*(hash(k,y)-.5)),v((k+1)/n,y+.012*(hash(k+1,y)-.5)),.045,.12,false)}}
   b.hue=undefined}
 }
@@ -94,6 +106,7 @@ export function grounds(s:Stage){
  const step=paint('concrete',0xd3c9b8);for(const [x0,x1] of [[-28.6,-26],[-13,-10.4],[4.8,8],[20.2,23.4]] as const)for(let i=0;i<4;i++)b.slab(step,(x0+x1)/2,4.05+.17*i,-91.9-.42*i,x1-x0,.18,.44,'b');for(const [x0,x1] of [[-26,-13],[-10.4,4.8],[8,20.2],[23.4,33]] as const){cast(b,[x0,-92],[x1,-92],3.9,4.75,low,{seed:round(x0)});b.quad(paint('render',0x6d5a3f),[x0,4.72,-92.3],[x1,4.72,-92.3],[x1,4.72,-94.3],[x0,4.72,-94.3])}
  // ---- the rail: all the way round but for the way in
  const arc=(z0:number,z1:number,k:number):P2[]=>Array.from({length:k+1},(_,i)=>{const z=z0+(z1-z0)*i/k,a=Math.asin((z-centre[1])/rail);return [centre[0]+rail*Math.cos(a)+.12,z] as P2})
- whiteRail(b,[[34.7,60.15],...arc(60.15,far-.1,low?10:24),[43.7,far-.12],[-37.3,far-.12],...Array.from({length:low?9:20},(_,i)=>{const z=far+(60.15-far)*(i+1)/(low?9:20);return [left(z)-.12,z] as P2}),[-27.4,60.2]],low)
+ const fence:P2[]=[[34.7,60.15],...arc(60.15,far-.1,low?10:24),[43.7,far-.12],[-37.3,far-.12],...Array.from({length:low?9:20},(_,i)=>{const z=far+(60.15-far)*(i+1)/(low?9:20);return [left(z)-.12,z] as P2}),[-27.4,60.2]];whiteRail(b,fence,low)
+ if(!low){const l=new Leaves(low,61);verge(l,fence);const m=l.build();m.name='Long grass under the rail';m.castShadow=false;s.sc.add(m)}
  b.into(root);settle(root,{cell:64})
 }

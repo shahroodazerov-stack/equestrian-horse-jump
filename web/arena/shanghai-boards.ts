@@ -44,6 +44,9 @@ const led=(k:number,paper:Paper):Draw=>(c,w,h)=>{
  else{type(c,'INTERNATIONAL',w*.5,h*.36,h*.27,ink,.06);type(c,'EQUESTRIAN CENTRE',w*.5,h*.68,h*.27,ink,.06)}
  // Cabinets of half a metre: a hair between them, and one that is a little too bright.
  c.fillStyle='rgba(0,0,0,.3)';for(let x=w/16;x<w;x+=w/16)c.fillRect(x,0,1,h);c.fillStyle='rgba(160,190,255,.05)';c.fillRect(w*floor(hash(k,3)*16)/16,0,w/16,h)
+ // Sand that horses have thrown against it lies on the lowest hand of the glass, more of it in one place than in the next.
+ for(let i=0;i<w/2;i++){const x=w*hash(i,k+3),thick=.35+.65*(.5+.5*sin(x*.021+k*2)*sin(x*.007+1)),y=h*(1-(.02+.34*hash(i,k+7)**3)*thick),d=.5+1.3*hash(i,k+9)**2;c.fillStyle=`rgba(196,178,148,${.20+.45*hash(i,k+11)})`;c.fillRect(x,y,d*1.7,d*1.4)}
+ for(let i=0;i<w/6;i++){const x=6*i,t=h*(.05+.11*hash(i,k+13)),g=c.createLinearGradient(0,h-t,0,h);g.addColorStop(0,'rgba(196,178,148,0)');g.addColorStop(1,`rgba(196,178,148,${.22+.3*hash(i,k+15)})`);c.fillStyle=g;c.fillRect(x,h-t,6,t)}
 }
 // Ink that runs over grey: hills, one behind the other, each dark at its crest.
 const hills=(k:number,paper:string,inks:readonly string[]):Draw=>(c,w,h)=>{
@@ -100,12 +103,12 @@ export const podium:Draw=(c,w,h)=>{
  type(c,'SHANGHAI',w/2,h*.22,h*.13,'#22366c',.1);ribbon(c,w/2-w*.02,h*.5,h*.17);type(c,'GRAND PRIX',w/2,h*.76,h*.08,'#5a6c98',.3)
 }
 export class Boards{
- readonly print=new Print(2048,2048);readonly lit=new Print(2048,320)
+ readonly print=new Print(2048,2048);readonly lit=new Print(2048,1024)
  readonly shots:[ReturnType<typeof four>,number][]=[]
  // What burns behind the glass once it is dark.
  readonly glow=inside()
  constructor(readonly evening=false){}
- led(k:number,paper:Paper){return this.lit.face('led'+k+paper,508,70,led(k,paper))}
+ led(k:number,paper:Paper){return this.lit.face('led'+k+paper,1018,140,led(k,paper))}
  band(){return this.print.face('band',2040,62,band)}
  film(){return this.print.face('film',2040,64,film)}
  cloth(k:number,wide:boolean){return this.print.face('cloth'+k+wide,wide?600:300,wide?250:300,tall(k))}
