@@ -37,7 +37,7 @@ function muddy(){
  m.customProgramCacheKey=()=>'muddy';return m
 }
 export function garden(root:T.Object3D,b:Body,l:Leaves,low:boolean,r:()=>number){
- const up=(x:number,z:number)=>rise(x,z),bark=paint('timber',0x9a7a56),stake=paint('timber',0x9a7d55),dark=paint('timber',0x5d4a37),sand=paint('render',0xb9a98d)
+ const up=(x:number,z:number)=>rise(x,z),bark=paint('timber',0xcbad82),stake=paint('timber',0xc6aa78),dark=paint('timber',0x5d4a37),sand=paint('render',0xb9a98d)
  // The water lies level with the grass and is as brown as the clay below it.
  {const w=new T.Mesh(new T.BufferGeometry(),muddy()),s=new T.Shape();shore.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));const g=new T.ShapeGeometry(s,low?1:6);g.rotateX(-PI/2);g.translate(0,up(0,-116)+.09,0);w.geometry=g;w.name='Pond behind the pool';w.receiveShadow=true;w.userData.noShadow=true;root.add(w)}
  for(let i=0;i<shore.length;i++){const [x,z]=shore[i],[e,f]=shore[(i+1)%shore.length],L=hypot(e-x,f-z),n=max(1,floor(L/(low?1.6:.34)));for(let k=0;k<n;k++){const t=k/n,q=(k+.94)/n,h=.24+.07*r(),X=x+(e-x)*t,Z=z+(f-z)*t,U=x+(e-x)*q,V=z+(f-z)*q,y=up(X,Z),c=.7+.5*r();b.hue=[c,c,c];b.bar(dark,[X,y+h-.16,Z],[U,up(U,V)+h-.16,V],.09,.36,false)}}
@@ -54,7 +54,7 @@ export function garden(root:T.Object3D,b:Body,l:Leaves,low:boolean,r:()=>number)
  for(const bed of beds)for(let i=1;i<bed.length;i++){
   const [x0,z0,w0]=bed[i-1],[x1,z1,w1]=bed[i],L=hypot(x1-x0,z1-z0),nx=-(z1-z0)/L,nz=(x1-x0)/L,n=floor(L*(w0+w1)*(low?1.6:15))
   for(let k=0;k<n;k++){const t=r(),w=w0+(w1-w0)*t,q=(r()*2-1),e=abs(q),x=x0+(x1-x0)*t+nx*w*q,z=z0+(z1-z0)*t+nz*w*q,y=up(x,z),h=(.38+.18*r())*(1-.35*e**4),s=low?1.7:1
-   if(k%7<3)l.card('daisies',x,y+h*.88,z,(.17+.09*r())*s,(.17+.09*r())*s,{yaw:6.3*r(),pitch:-.9+.8*r(),bloom:true,tint:gold[floor(4*r())],ao:.76+.24*r(),sway:.3,n:[.5*(r()-.5),1,.5*(r()-.5)]})
+   if(k%7<3)l.card('daisies',x,y+h*.88,z,(.14+.08*r())*s,(.14+.08*r())*s,{yaw:6.3*r(),pitch:-.9+.8*r(),bloom:true,tint:gold[floor(4*r())],ao:.76+.24*r(),sway:.3,n:[.5*(r()-.5),1,.5*(r()-.5)]})
    else l.tuft('sedge',x,y-.04,z,.66*s,h*(.92+.30*r()),low?2:3,{tint:green[floor(3*r())],ao:.66+.34*r()})}}
  // Red fountain grass behind the boards. The young shrubs beside it are grown ones like all others of the park: versailles-plan.ts.
  const wine=new T.Color(.62,.26,.24);for(const [x,z,h] of [[-8.7,-117.2,.95],[-6.0,-116.6,1.0],[7.0,-117.4,.9],[8.4,-117,1.05],[13.1,-118.4,1.15],[14.4,-118,1.0],[15.7,-118.7,1.05],[24.2,-119,1.0],[25.6,-118.3,.95],[27.1,-119.2,1.1]] as const)for(let i=0;i<(low?1:4);i++)l.tuft('feathergrass',x+.3*(r()-.5),up(x,z)-.03,z+.3*(r()-.5),h*.75,h*(.85+.3*r()),low?3:5,{tint:wine,ao:.7})

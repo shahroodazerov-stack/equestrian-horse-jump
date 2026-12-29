@@ -242,7 +242,7 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
   // The green masts of the telephone and of the lamps look over the stands to the tops of the wood. Where they stand and how high they are was measured on photograph 99.
   for(const [x,z,top,kind] of [[-63,-66,20.8,0],[61.5,-64,24.4,0],[-71.3,-3,20.1,1],[72,2,20.6,1]] as const)mast(b,x,rise(x,z),z,top,kind,low,r)
   // A fence of split chestnut keeps the people off the lawn.
-  const pale=paint('timber',0x9a7d55),line:[number,number][]=[[-58,-94],[-44,-97],[44,-99],[58,-94]];for(let i=1;i<line.length;i++){const [a,c]=line[i-1],[e,g]=line[i],l=hypot(e-a,g-c),n=round(l/(low?.7:.17));for(let k=0;k<n;k++){const x=a+(e-a)*k/n,z=c+(g-c)*k/n,y=rise(x,z),h=1.05+.12*r();b.bar(pale,[x,y,z],[x+.03*(r()-.5),y+h,z],low?.09:.05,.02,false)}}
+  const pale=paint('timber',0xc6aa78),line:[number,number][]=[[-58,-94],[-44,-97],[44,-99],[58,-94]];for(let i=1;i<line.length;i++){const [a,c]=line[i-1],[e,g]=line[i],l=hypot(e-a,g-c),n=round(l/(low?.7:.17));for(let k=0;k<n;k++){const x=a+(e-a)*k/n,z=c+(g-c)*k/n,y=rise(x,z),h=1.05+.12*r();b.bar(pale,[x,y,z],[x+.03*(r()-.5),y+h,z],low?.09:.05,.02,false)}}
  }
  yield
  {const l=new Leaves(low,2024,low?.3:.5);garden(sc,b,l,low,rand(1668));if(l.tris){const m=l.build();m.name='Beds at the canal';m.castShadow=false;sc.add(m)}}
@@ -282,4 +282,4 @@ function rowing(sc:T.Object3D,low:boolean){
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The garden front, 2,870 metres from the ring, on its terrace over the park.
 const palace=(m:Mark):Mark=>{const x=16,y=23,z=-2812,[X,Y,Z,k]=seen(x,y,z);return {...m,x:X,y:Y,z:Z,s:1,k_:k,murk:1.4}}
-export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal:canal(),greens,lawn:0x7c9444,field:0x8c9449,carve:(x,z,y)=>{const e=Math.min(x-box[0],box[2]-x,z-box[1],box[3]-z);return e<5?y:Math.min(y,rise(x,z)-.5*Math.min(1,(e-5)/9))},mark:m=>m.k==='chateau'?palace(m):m,plants:[...trees().map(p=>({...p,up:rise(p.x,p.z)})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<440:!inner(x,z)&&!gone(x,z)}}
+export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal:canal(),greens,lawn:0x7c9444,field:0x8c9449,carve:(x,z,y)=>{const e=Math.min(x-box[0],box[2]-x,z-box[1],box[3]-z);return e<5?y:Math.min(y,rise(x,z)-.5*Math.min(1,(e-5)/9))},mark:m=>m.k==='chateau'?palace(m):m,plants:[...trees().map(p=>({...p,on:rise(p.x,p.z)-.08})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<440:!inner(x,z)&&!gone(x,z)}}
