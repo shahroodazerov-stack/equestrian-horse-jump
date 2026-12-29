@@ -29,7 +29,7 @@ const field=others(50);assert.equal(field.length,19);assert.equal(field.filter(q
 // In the jump-off they are as quick as his own first round lets one expect of him, within bounds,
 // and one after the other as before. The first round of the others stays what it was.
 const offs=(mine?:number)=>others(50,mine).flatMap(q=>q.off?[q.off.time]:[]).sort((a,b)=>a-b),plain=offs()
-for(const mine of [59,65,68,70,82,110]){const now=offs(mine),by=now[0]-plain[0];assert.ok(by>=-2.61&&by<=4.51&&now.every((t,i)=>Math.abs(t-plain[i]-by)<.011),mine+': '+now);assert.ok(mine<62?by<-2:mine<71?Math.abs(now[0]-mine*.641)<.011:by>4,mine+' s, then '+now[0]);assert.deepEqual(others(50,mine).map(q=>q.time),field.map(q=>q.time))}
+for(const mine of [44,47,49,53,60,82]){const now=offs(mine),by=now[0]-plain[0];assert.ok(by>=-2.61&&by<=4.51&&now.every((t,i)=>Math.abs(t-plain[i]-by)<.011),mine+': '+now);assert.ok(mine<46?by<-2:mine<55?Math.abs(now[0]-mine*.722)<.011:by>4,mine+' s, then '+now[0]);assert.deepEqual(others(50,mine).map(q=>q.time),field.map(q=>q.time))}
 // Every second one leaves the steering to the horse, as he is told. The others steer after
 // the line, which lies on the sand as soon as somebody does.
 function ride(c:Course,k:number,idle=false){
