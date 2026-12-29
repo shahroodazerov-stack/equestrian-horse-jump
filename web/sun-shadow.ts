@@ -165,7 +165,9 @@ export const shadeFar:Readonly<Record<string,{x:number,mx:number,z?:number,mid?:
  // The Grandes Écuries stand 124 m to the left of the ring in Chantilly: their cornices, dormers and arches.
  chantilly:{x:148,mx:-44},
  // The white slabs behind the main stand of Baji Koen: a balcony along every floor, and deep shade under each.
- tokyo:{x:104,mx:0,z:150,mid:-49}}
+ tokyo:{x:104,mx:0,z:150,mid:-49},
+ // The hotel and the offices behind the far corner of Dublin, which fill the middle of the picture from the new stand.
+ dublin:{x:147,mx:43,z:150,mid:-10}}
 // A place to draw a shadow into that holds depth and no colour.
 export const depthSheet=(side:number)=>Object.assign(new T.WebGLRenderTarget(side,side,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:new T.DepthTexture(side,side,T.UnsignedIntType)}),{depthOnly:true})
 const away=new T.PerspectiveCamera(1,1,.1,1),blind=new T.WebGLRenderTarget(1,1)

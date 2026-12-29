@@ -3,6 +3,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {scan} from '../ground-scan'
+import {combed} from './combed'
 import {regions} from '../estate-styles'
 import {leafShader,swardUniforms,turfAt,turfUniforms} from '../nature/show-turf'
 
@@ -15,10 +16,18 @@ const even=`float gh3(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);re
  float gm(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh3(i),gh3(i+vec2(1.,0.)),f.x),mix(gh3(i+vec2(0.,1.)),gh3(i+1.),f.x),f.y);}`
 const part=(v:number)=>v-Math.floor(v),spot=(x:number,y:number)=>{let a=part(x*.1031),b=part(y*.1031),c=a;const d=a*(b+33.33)+b*(c+33.33)+c*(a+33.33);a+=d;b+=d;c+=d;return part((a+b)*c)}
 const drift=(x:number,y:number)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);const a=spot(i,j)+(spot(i+1,j)-spot(i,j))*u,b=spot(i,j+1)+(spot(i+1,j+1)-spot(i,j+1))*u;return a+(b-a)*v}
-export const bareAt=(scar:readonly [number,number,number,number],x:number,z:number)=>.66-hypot((x-scar[0])/scar[2],Math.abs((z-scar[1])/scar[3])**1.6)+.85*(drift(x*.55+2,z*.8+2)-.5)+1.45*(drift(x*2.1+z*.35,z*.62)-.5)+.70*(drift(x*5.6,z*2.3)-.5)
+export const bareAt=(scar:readonly [number,number,number,number],x:number,z:number)=>.92-hypot((x-scar[0])/scar[2],Math.abs((z-scar[1])/scar[3])**1.6)+.85*(drift(x*.55+2,z*.8+2)-.5)+1.25*(drift(x*2.1+z*.35,z*.62)-.5)+1.20*(drift(x*5.6,z*2.3)-.5)
 export {drift}
+// How high torn earth stands, 0 to 1, where horses slide down it: ridges as wide as a hoof and as wide as a hand that run with the fall and lean a
+// little to one side, broken across where a hoof held, then crumbs. px is the width of a pixel in metres: what is finer than that is left out.
+const slides=`
+ float slides(vec2 e,float px){
+  vec2 q=vec2(e.x+.30*e.y,e.y);float w=gn(q*vec2(1.7,.9))-.5,v=gn(q*vec2(3.3,2.1)+7.)-.5;q.x+=.09*w+.05*v;
+  float a=1.-abs(2.*gn(vec2(q.x*3.3,q.y*1.05+w*.8))-1.),b=1.-abs(2.*gn(vec2(q.x*8.6+v,q.y*2.9+5.))-1.),k=gn(vec2(q.x*2.4+3.,q.y*4.3+w*3.)),c=gn(vec2(q.x*21.+v*2.,q.y*7.5)),d=gn(q*vec2(52.,38.));
+  float f=1.-abs(2.*gn(vec2(q.x*17.+v*2.,q.y*6.8+9.))-1.),g=gn(vec2(q.x*31.+c*1.5,q.y*21.));
+  return a*.20+b*.20+smoothstep(.34,.66,k)*.14+mix(f,.5,smoothstep(.03,.08,px))*.17+mix(c,.5,smoothstep(.03,.07,px))*.10+mix(g,.5,smoothstep(.018,.05,px))*.11+mix(d,.5,smoothstep(.012,.032,px))*.08;}`
 // Bare earth in the slope where hooves come down, clods below it. c is the colour so far, tuft and bare_ as in both programs.
-const scarred=(scar:readonly [number,number,number,number],earth=false,fray=false)=>`{vec2 o=(at3.xz-vec2(${scar[0].toFixed(2)},${scar[1].toFixed(2)}))/vec2(${scar[2].toFixed(2)},${scar[3].toFixed(2)});float s=.66-length(vec2(o.x,pow(abs(o.y),1.6)))+.85*(gm(at3.xz*vec2(.55,.8)+2.)-.5)+1.45*(gm(vec2(at3.x*2.1+at3.z*.35,at3.z*.62))-.5)+.70*(gm(at3.xz*vec2(5.6,2.3))-.5)+${fray?'.50*(fray_-.5)+.12*(tuft-.5)':'.24*(tuft-.5)'},open_=smoothstep(.0,.22,s),clod=gn(at3.xz*vec2(2.2,5.))*.5+gn(at3.xz*vec2(7.,13.))*.3+gn(at3.xz*23.)*.2,slide=gn(vec2(at3.x*3.4,at3.z*.55));c=mix(c,bare_*${earth?'bare_soil':'(.42+.62*clod+.30*slide)'}*mix(.62,1.,smoothstep(.1,.5,s)),open_);grain=mix(grain,clod,open_);${earth?'scar_=open_;':''}}`
+const scarred=(scar:readonly [number,number,number,number],earth=false,fray=false)=>`{vec2 o=(at3.xz-vec2(${scar[0].toFixed(2)},${scar[1].toFixed(2)}))/vec2(${scar[2].toFixed(2)},${scar[3].toFixed(2)});float s=.92-length(vec2(o.x,pow(abs(o.y),1.6)))+.85*(gm(at3.xz*vec2(.55,.8)+2.)-.5)+1.25*(gm(vec2(at3.x*2.1+at3.z*.35,at3.z*.62))-.5)+1.20*(gm(at3.xz*vec2(5.6,2.3))-.5)+${fray?'.95*(fray_-.5)+.12*(tuft-.5)+.34*(gn(at3.xz*vec2(19.,7.))-.5)':'.24*(tuft-.5)'},open_=smoothstep(.0,${fray?'.10':'.22'},s),clod=gn(at3.xz*vec2(2.2,5.))*.5+gn(at3.xz*vec2(7.,13.))*.3+gn(at3.xz*23.)*.2,slide=gn(vec2(at3.x*3.4,at3.z*.55));c=mix(c,bare_*${earth?'bare_soil':'(.42+.62*clod+.30*slide)'}*mix(${fray?'.30,1.,smoothstep(.03,.30,s)':'.62,1.,smoothstep(.1,.5,s)'}),open_);grain=mix(grain,clod,open_);${earth?'scar_=open_;':''}}`
 // Mown on the level, long and darker where it is steep. bare shows soil or rock through it. shade: how light it is, 1 as the lawn of its country.
 // long: 0 mown, 1 grass that is left to grow, in tufts that fall over each other and hide the light from one another.
 // fresh: a slope that is cut and fed as the lawn is, light and yellowish instead of shaded by its own length.
@@ -63,9 +72,9 @@ function slope(place:string,{bare,wild,scar,long,fresh}:{bare:number,fresh:numbe
  const earth=!!scar&&!!scan('trail')
  const m=new T.MeshStandardMaterial({roughness:.8}),turf=turfUniforms(turfAt(place),new T.Vector4(),new T.Vector3(0,1,0));m.name='Bank of lawn'
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{...swardUniforms,turfGreen:turf.turfGreen,turfPale:turf.turfPale,turfWay:turf.turfWay,bare_:{value:new T.Color(bare)},trail_:{value:scan('trail')??null},trailLean_:{value:scan('trail-n')??null}})
+  Object.assign(s.uniforms,{...swardUniforms,turfGreen:turf.turfGreen,turfPale:turf.turfPale,turfWay:turf.turfWay,bare_:{value:new T.Color(bare)},trail_:{value:scan('trail')??null},trailLean_:{value:scan('trail-n')??null},...(fresh?{comb_:{value:combed()}}:{})})
   s.vertexShader='varying vec3 at3,n3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normalize(mat3(modelMatrix)*normal);')
-  s.fragmentShader=s.fragmentShader.replace('void main() {',`varying vec3 at3,n3;uniform sampler2D swardMap,swardLean,swardWide;uniform vec4 turfWay;uniform vec3 turfGreen,turfPale,bare_;${earth?'uniform sampler2D trail_,trailLean_;vec3 bare_soil;float scar_=0.;':''}${noise}${scar?even:''}
+  s.fragmentShader=s.fragmentShader.replace('void main() {',`varying vec3 at3,n3;uniform sampler2D swardMap,swardLean,swardWide;uniform vec4 turfWay;uniform vec3 turfGreen,turfPale,bare_;${earth?'uniform sampler2D trail_,trailLean_;vec3 bare_soil;float scar_=0.;':''}${fresh?'uniform sampler2D comb_;':''}${noise}${fresh&&scar?slides:''}${scar?even:''}
    vec2 turn(vec2 p,vec2 r){return vec2(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y);}vec2 back(vec2 p,vec2 r){return vec2(p.x*r.x-p.y*r.y,p.y*r.x+p.x*r.y);}
    ${leafShader(true)}
    float open_=1.,glow_=0.;void main() {`).replace('#include <map_fragment>',`{
@@ -86,12 +95,21 @@ function slope(place:string,{bare,wild,scar,long,fresh}:{bare:number,fresh:numbe
    {float side=-dot(leafLean,vec2(eye.x,-eye.z));c*=1.+side*vec3(.24,.23,.30)*(.5+.5*low_);}
    float against=clamp(-1.25*along_,-1.,1.);c*=mix(vec3(1.),against>0.?vec3(1.34,1.22,.78):vec3(.95,.96,1.05),abs(against));
    // Tufts that nobody cuts stand over their own shade, more of them where it is steep.
-   float tall_=clamp(.75*wild_+.55*steep,0.,1.);c*=mix(1.,.52+.90*tuft,tall_*(1.-.5*smoothstep(.05,.3,px)))*mix(vec3(1.),vec3(.78,.86,.94),steep);
+   float tall_=clamp(.75*wild_+.55*steep,0.,1.);c*=mix(1.,.66+.64*tuft,tall_*(1.-.5*smoothstep(.05,.3,px)))*mix(vec3(1.),vec3(.78,.86,.94),steep);
    ${long?`{vec2 w=vec2(at3.x*1.0,at3.y*1.9-at3.z*.8);float a=gn(w*vec2(5.2,2.1))*.5+gn(w*vec2(13.,4.6)+3.)*.32+gn(w*vec2(29.,9.)+7.)*.18,o=gn(w*.9+5.);c*=mix(1.,.34+1.22*a+.26*(o-.5),${long.toFixed(2)});c=mix(c,c*vec3(1.32,1.10,.72),smoothstep(.55,.8,a)*.5*${long.toFixed(2)});}`:''}
-   ${fresh?`c*=mix(vec3(1.),vec3(1.30,1.32,.98),${fresh.toFixed(2)}*steep);
-   // Leaf beside leaf, combed downhill by the rain, in handfuls that part from each other.
-   vec2 w=vec2(at3.x,at3.z*.64-at3.y*.77);float fray_=.5;{w.x+=.11*gn(w*vec2(1.6,1.1))+.035*gn(w*vec2(7.,4.));float a_=gn(w*vec2(8.,2.8)),b_=gn(w*vec2(34.,5.6)+3.),d_=gn(w*vec2(82.,12.)+7.),near1=smoothstep(.030,.008,px),near2=smoothstep(.016,.005,px);
-    fray_=.6*b_+.4*d_;c*=mix(1.,max(.25,1.+.62*(a_-.5)+.72*(b_-.5)*near1+1.15*(d_-.5)*near2),${fresh.toFixed(2)}*steep);c=mix(c,c*vec3(1.24,1.07,.70),(smoothstep(.52,.85,b_)*.6*near1+.35*smoothstep(.5,.8,a_))*steep);}`:''}
+   ${fresh?`c*=mix(vec3(1.),vec3(1.30,1.32,.98),${fresh.toFixed(2)}*steep);float fray_=.5,combed_=smoothstep(.985,.90,n3.y);vec3 slid_=vec3(.5);vec2 lie_=vec2(0.),rut_=vec2(0.);
+   // Leaf beside leaf, combed downhill by the rain (combed.ts): seen from the front along x, from the side along z, two sizes of the sheet over
+   // each other so that nothing comes back.
+   {// The lip where turf breaks off looks sideways although the slope as a whole looks down: there the face itself says which way the leaves run.
+    vec3 face_=normalize(cross(dFdx(at3),dFdy(at3))+1e-9);face_=normalize(n3+1.6*(dot(face_,n3)<0.?-face_:face_));float side_=smoothstep(.40,.60,abs(face_.x)/(abs(face_.x)+abs(face_.z)+1e-4)),which=smoothstep(.36,.64,gn(at3.xz*1.3+at3.y+5.));vec2 a_=vec2(mix(at3.x,at3.z+.4,step(.5,side_)),-at3.y*1.32),b_=vec2(a_.x*.92+a_.y*.13,a_.y*.92-a_.x*.13)*.61+.31;a_*=.94;
+    vec2 ax=dFdx(vec2(mix(at3.x,at3.z,side_),-at3.y*1.32)),ay=dFdy(vec2(mix(at3.x,at3.z,side_),-at3.y*1.32));
+    #define comb(o) mix(textureGrad(comb_,a_+(o),ax*.52,ay*.52).rgb,textureGrad(comb_,b_+(o),ax*.36,ay*.36).rgb,which)
+    slid_=comb(vec2(0.));fray_=slid_.r;float t_=2.*slid_.r,lay_=comb(vec2(.0022,0.)).r-comb(vec2(-.0022,0.)).r;lie_=mix(vec2(lay_,0.),vec2(0.,lay_),side_)*-1.5*combed_;
+    {float g_=comb(vec2(.0032,0.)).b-comb(vec2(-.0032,0.)).b;rut_=mix(vec2(g_,0.),vec2(0.,g_),side_)*-3.4;}
+    // Lush in cushions, straw where it was trodden or has dried, a deeper green low down.
+    float lush_=gn(at3.xz*vec2(1.1,1.3)+at3.y*.8+3.)*.6+gn(at3.xz*3.1+at3.y*2.+8.)*.4,straw_=smoothstep(.72,.96,gn(at3.xz*vec2(1.5,.6)+21.)*.62+gn(at3.xz*vec2(5.1,1.9)+7.)*.38+.10*broad);
+    vec3 h_=mix(turfGreen,turfPale,clamp(.10+.55*lush_+.5*broad,0.,1.))*vec3(.72,1.02,.90)*(.60+.74*lush_)*pow(max(t_,.02),1.6);float dry_=clamp(.42*straw_+.45*smoothstep(.45,.95,slid_.g)*(.30+straw_),0.,.62);
+    h_=mix(h_,dot(h_,vec3(.3,.6,.1))*vec3(1.72,1.28,.62),dry_);c=mix(c,h_,combed_);leafOpen=mix(leafOpen,clamp(.35+.75*t_,.2,1.35),combed_);leafLean*=1.-combed_;}`:''}
    float worn=smoothstep(.66,.9,gn(q*.37+3.)+.25*steep+.12*(tuft-.5));c=mix(c,bare_*(.7+.5*tuft)*mix(1.,grain_,.4),worn*.3);
    ${scar?`float grain=1.;{${earth?`// Photographed earth, dry and crumbling: two sizes of it laid askew over each other, so that nothing repeats, damp where the
     // sun has not been, and shallow runs where the horses have come down.
@@ -101,8 +119,11 @@ function slope(place:string,{bare,wild,scar,long,fresh}:{bare:number,fresh:numbe
     bare_soil=pow(a_,vec3(.92))*mix(vec3(1.),b_,.34)*mix(vec3(1.),pow(d_,vec3(.7)),.45)*(.44+.36*lump_+.54*run_)*mix(vec3(.72,.68,.64),vec3(1.10,1.09,1.06),smoothstep(.26,.70,gn(r_*.55+3.)+.3*w_.x));
     // Crumbs as large as a thumb and as a fist, with the dark of the holes between them.
     {float cr_=dot(texture2D(trail_,r_*2.6+w_*.4).rgb/mean_,vec3(.34))*.5+gn(r_*13.+w_*3.)*.30+gn(r_*31.)*.20;bare_soil*=mix(.60,1.18,smoothstep(.40,1.05,cr_));}
-    vec2 l_=(texture2D(trailLean_,r_*.62+w_*.10).xy*2.-1.)*2.2;tilt_=vec2(l_.x*.8+l_.y*.6,-l_.x*.6+l_.y*.8)+w_*.5;`:''}}`+scarred(scar,earth,!!fresh):''}
-   diffuseColor.rgb=c;open_=clamp(leafOpen*.70,0.,1.)*mix(1.,.72+.28*tuft,tall_);glow_=max(0.,-along_)*(1.-eye.y*eye.y);tilt_=${earth?'mix(leafLean*.42,tilt_,scar_)':'leafLean*.42'};}`)
+    ${fresh?`// Where they slid. Dry crust on the ridges is light brown, what lies between them is damp and dark, and none of it is red.
+    {float px_=length(fwidth(e_)),h_=slides(e_,px_),dx_=slides(e_+vec2(.014,0.),px_)-h_,dy_=slides(e_+vec2(0.,.014),px_)-h_,damp_=smoothstep(.30,.74,gn(r_*.55+3.)*.65+gn(e_*vec2(1.3,.8)+17.)*.35);
+     bare_soil=mix(vec3(.15,.18,.25),vec3(1.52,1.80,2.25),smoothstep(.30,.72,h_))*mix(vec3(1.),a_,.62)*mix(vec3(1.),vec3(dot(texture2D(trail_,r_*2.3+w_*.2).rgb/mean_,vec3(.34))),.62)*mix(vec3(.66,.64,.66),vec3(1.12),damp_)*(.80+.40*gn(e_*vec2(5.,2.2)+31.));rut_=vec2(-dx_,dy_)*9.;}`:''}
+    vec2 l_=(texture2D(trailLean_,r_*.62+w_*.10).xy*2.-1.)*2.2;tilt_=vec2(l_.x*.8+l_.y*.6,-l_.x*.6+l_.y*.8)+w_*.5;${fresh?'tilt_=tilt_*.55+rut_*.8;':''}`:''}}`+scarred(scar,earth,!!fresh):''}
+   diffuseColor.rgb=c;open_=clamp(leafOpen*.70,0.,1.)*mix(1.,.72+.28*tuft,tall_);glow_=max(0.,-along_)*(1.-eye.y*eye.y);tilt_=${earth?'mix(leafLean*.42'+(fresh?'+lie_':'')+',tilt_,scar_)':'leafLean*.42'+(fresh?'+lie_':'')};}`)
    .replace('float open_=1.','vec2 tilt_=vec2(0.);float open_=1.')
    .replace('#include <normal_fragment_maps>','{float fine=1.-.35*smoothstep(12.,60.,length(vViewPosition));normal=normalize(normal+mat3(viewMatrix)*vec3(tilt_.x*fine,0.,-tilt_.y*fine)*.62);}')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.42;material.specularF90=.12;')
@@ -110,7 +131,7 @@ function slope(place:string,{bare,wild,scar,long,fresh}:{bare:number,fresh:numbe
     reflectedLight.indirectDiffuse*=mix(1.,open_,.8);reflectedLight.indirectSpecular*=open_*open_;`)
  }
  {const c=turf.turfGreen.value,d=turf.turfPale.value;m.userData.gives=[(c.x+d.x)/2,(c.y+d.y)/2,(c.z+d.z)/2]}
- m.customProgramCacheKey=()=>'slope'+wild+(scar??'')+long+fresh;return m
+ m.customProgramCacheKey=()=>'slope2'+wild+(scar??'')+long+fresh;return m
 }
 // A grid lifted by h. Corners may be pinched by warp to follow a curved rail.
 // xs, zs: where the lines of the net run, for a slope that needs it finer in one place.

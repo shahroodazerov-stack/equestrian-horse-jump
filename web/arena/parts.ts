@@ -122,10 +122,12 @@ export function begin(m:Making,open:Open,seed:number){
 // glass: clear sheets. rooms: windows with a room behind.
 export type Work={b:Body,glass:T.Object3D,rooms:T.Object3D,print:Print,low:boolean,r:()=>number,open:Open,seats:Seat[],
  // `role`: a guest of the boxes or somebody who waits on them (web/people/crowd-loge.ts). Everybody else is the public.
- person:(x:number,y:number,z:number,sit:boolean,turn?:number,role?:Role|Watcher)=>void,
+ /* lawn: they sit on the ground, which falls so many metres on one before their feet. */person:(x:number,y:number,z:number,sit:boolean,turn?:number,role?:Role|Watcher,lawn?:number)=>void,
  // The cloth of a flag, in the metres of the work. Whoever has nowhere to put it leaves the pole bare.
  fly?:(f:Flown)=>void}
-export type Exit={x:number,w:number,from:number,to:number,name?:string,way?:string}
+// `floor` is where one walks in, when the way out is cut down to the ground: then the front wall is open there too. `lined` is a paint on the
+// inside of the cheeks and over the door, `side` a narrow stair on either hand of it.
+export type Exit={x:number,w:number,from:number,to:number,name?:string,way?:string,floor?:number,lined?:T.Material,side?:number}
 // What is a good day for a stand is not yet a Grand Prix: there the last seats go too. How many of them come is up to the
 // class (attendance() in season.ts). A stand that is kept half empty on purpose stays so.
 const sold=(full=.74)=>full<.6?full:1-.2*(1-full)
@@ -139,10 +141,12 @@ const faded=(c:number,t:number)=>{if(habit.low)return c;tone.set(c).getHSL(hsl);
 export function bank(k:Work,o:Bank){
  const {b,low}=k,{y,z,rows,up,back,blocks}=o,w=(o.x1-o.x0)/blocks,aisle=o.aisle??1.2,pitch=o.pitch??.56,full=sold(o.full),foot=o.foot??0,step=o.step??P.precast(),dark=deep()
  const zf=(j:number)=>z-j*back+back/2,ty=(j:number)=>y+j*up,cut=(j:number)=>(o.exits??[]).filter(e=>j>=e.from&&j<=e.to)
- // What shows in the joints and under the seats of the exits.
- b.quad(dark,[o.x0,y-.5,zf(0)-.03],[o.x1,y-.5,zf(0)-.03],[o.x1,ty(rows-1)-.5,zf(rows)-.03],[o.x0,ty(rows-1)-.5,zf(rows)-.03])
- // The underside of the terrace, for whoever walks behind it.
- b.quad(P.concrete(),[o.x1,y-.62,zf(0)-.03],[o.x0,y-.62,zf(0)-.03],[o.x0,ty(rows-1)-.62,zf(rows)-.03],[o.x1,ty(rows-1)-.62,zf(rows)-.03],[1,0,0])
+ // What shows in the joints, and the underside of the terrace for whoever walks behind it. Both stop at the ways out, or one would look at a slope
+ // where the passage is.
+ const outs=o.exits??[],rake=(j:number)=>y+(ty(rows-1)-y)*j/rows,bands=[...new Set([0,rows,...outs.flatMap(e=>[max(0,e.from),min(rows,e.to+1)])])].sort((p,q)=>p-q)
+ for(let i=0;i+1<bands.length;i++){const [j,q]=[bands[i],bands[i+1]];let part:[number,number][]=[[o.x0,o.x1]]
+  for(const e of cut(j))part=part.flatMap(([m,n])=>e.x+e.w/2<=m||e.x-e.w/2>=n?[[m,n]]:[[m,e.x-e.w/2],[e.x+e.w/2,n]].filter(([m,n])=>n-m>.05) as [number,number][])
+  for(const [m,n] of part){const z0=zf(j)-.03,z1=zf(q)-.03;b.quad(dark,[m,rake(j)-.5,z0],[n,rake(j)-.5,z0],[n,rake(q)-.5,z1],[m,rake(q)-.5,z1]);b.quad(P.concrete(),[n,rake(j)-.62,z0],[m,rake(j)-.62,z0],[m,rake(q)-.62,z1],[n,rake(q)-.62,z1],[1,0,0])}}
  for(let j=0;j<rows;j++)for(let i=0;i<blocks;i++){
   let part:[number,number][]=[[o.x0+i*w+.008,o.x0+(i+1)*w-.008]]
   for(const e of cut(j))part=part.flatMap(([p,q])=>e.x+e.w/2<=p||e.x-e.w/2>=q?[[p,q]]:[[p,e.x-e.w/2],[e.x+e.w/2,q]].filter(([m,n])=>n-m>.05) as [number,number][])
@@ -163,7 +167,7 @@ export function bank(k:Work,o:Bank){
   // The works ordered new shells for part of a row, and the maker's colour had moved a little. The sun does the rest.
   const q=lot([c,j,z],7),from=floor(n*lot([c,j,z],8)*.7),to=q<.07*habit.age+.012?from+3+floor(n*.6*lot([c,j,z],9)):-1
   for(let s=0;s<n;s++){
-   const x=c+(s-(n-1)/2)*pitch;if(cut(j).some(e=>abs(x-e.x)<e.w/2+.24))continue
+   const x=c+(s-(n-1)/2)*pitch;if(cut(j).some(e=>abs(x-e.x)<e.w/2+.24+(e.side??0)))continue
    const lit=k.open(x,ty(j)+.5,z-j*back,0,1,0)*(o.shade??1);k.seats.push([x,ty(j),z-j*back-.06,0,s>=from&&s<to?fresh(o.seat(x,j),q*97%1):faded(o.seat(x,j),lot([x,j,z],3)),lit])
    if(--left<0){left=floor(k.r()*3.2);here=k.r()<full}
    if(here&&taken(low,s,j))k.person(x,ty(j),z-j*back-.02,true)
@@ -173,6 +177,7 @@ export function bank(k:Work,o:Bank){
  for(let i=0;i<=blocks;i++){
   const inner=i>0&&i<blocks,x=o.x0+i*w+(i===0?aisle/4+.12:i===blocks?-aisle/4-.12:0),W=inner?aisle:aisle/2
   for(let j=0;j<rows;j++){
+   if(cut(j).some(e=>abs(x-e.x)<e.w/2))continue
    const Y=ty(j),Z=zf(j);if(!low){const t=1-habit.age*.42*lot([x,j,Z],4)**2;b.hue=[t,t,t]}
    if(j<rows-1)b.slab(step,x,Y+up/4,Z-back*.75,W,up/2,back/2,'bk',[1,0,0])
    if(!low){b.slab(nosing(),x,Y+.004,Z-.05,W-.06,.012,.055,'bk',[1,0,0]);if(j<rows-1)b.slab(nosing(),x,Y+up/2+.004,Z-back/2-.05,W-.06,.012,.055,'bk',[1,0,0])}
@@ -184,17 +189,21 @@ export function bank(k:Work,o:Bank){
    if(t<.55)for(const e of t<.30?[-1,1]:[way])k.person(x+.25*e,ty(j)-.04,zf(j+1)-.10,true,-.22*e)
    if(u<.45&&abs(late-j)>1)k.person(x-.28*way,ty(late),zf(late)-.20,false,.25*way)
    if(u>.40)k.person(x+.26*way,ty(rows-1),zf(rows-1)-.42,false,-.2*way)}
-  if(inner&&!low)for(let j=0;j+2<rows;j+=4){const e=min(rows-1,j+3),A:P3=[x+.06,ty(j),zf(j)-.2],B:P3=[x+.06,ty(e),zf(e)-.2],u=(p:P3,h:number):P3=>[p[0],p[1]+h,p[2]];b.pipe(P.zinc(),[A,u(A,.9),u(along(A,B,.03),.96),u(along(A,B,.97),.96),u(B,.9),B],.022,6);b.pipe(P.zinc(),[u(along(A,B,.01),.5),u(along(A,B,.99),.5)],.014,5)}
+  if(inner&&!low)for(let j=0;j+2<rows;j+=4){const e=min(rows-1,j+3);if(outs.some(q=>abs(x-q.x)<q.w/2&&q.from<=e&&q.to>=j))continue
+   const A:P3=[x+.06,ty(j),zf(j)-.2],B:P3=[x+.06,ty(e),zf(e)-.2],u=(p:P3,h:number):P3=>[p[0],p[1]+h,p[2]];b.pipe(P.zinc(),[A,u(A,.9),u(along(A,B,.03),.96),u(along(A,B,.97),.96),u(B,.9),B],.022,6);b.pipe(P.zinc(),[u(along(A,B,.01),.5),u(along(A,B,.99),.5)],.014,5)}
  }
+ // The narrow stairs beside a way out.
+ for(const e of outs)if(e.side)for(const h of [-1,1])for(let j=e.from;j<=e.to;j++){const x=e.x+h*(e.w/2+.17+e.side/2),W=e.side-.1,Y=ty(j),Z=zf(j);b.slab(step,x,Y+up/4,Z-back*.75,W,up/2,back/2,'bk',[1,0,0]);if(!low){b.slab(nosing(),x,Y+.004,Z-.05,W-.06,.012,.055,'bk',[1,0,0]);b.slab(nosing(),x,Y+up/2+.004,Z-back/2-.05,W-.06,.012,.055,'bk',[1,0,0])}}
  // Front wall with thickness, a coping, and a rail that keeps the front row back.
- const Z=zf(0)+.13,top=y+.34,bays=blocks*2
- for(let i=0;i<bays;i++){const v=(o.x1-o.x0)/bays;b.slab(o.wall??P.concrete(),o.x0+(i+.5)*v,(top+foot)/2,Z,v-.014,top-foot,.2,'b',[1,0,0]);b.slab(P.precast(),o.x0+(i+.5)*v,top+.03,Z,v-.014,.06,.3,'',[1,0,0])}
- fence(b,[o.x0,top+.06,Z],[o.x1,top+.06,Z],.72,o.rail??'tube',low,k.glass)
+ const Z=zf(0)+.13,top=y+.34,bays=blocks*2,ends=outs.filter(e=>e.floor!==undefined&&!e.from&&e.floor<y-.6).sort((p,q)=>p.x-q.x).flatMap(e=>[e.x-e.w/2-.16,e.x+e.w/2+.16]),line=[o.x0,...ends,o.x1]
+ for(let g=0;g<line.length;g+=2){const [a,c]=[line[g],line[g+1]],n=max(1,round((c-a)/(o.x1-o.x0)*bays)),v=(c-a)/n
+  for(let i=0;i<n;i++){b.slab(o.wall??P.concrete(),a+(i+.5)*v,(top+foot)/2,Z,v-.014,top-foot,.2,'b',[1,0,0]);b.slab(P.precast(),a+(i+.5)*v,top+.03,Z,v-.014,.06,.3,'',[1,0,0])}
+  fence(b,[a,top+.06,Z],[c,top+.06,Z],.72,o.rail??'tube',low,k.glass)}
  if(!low){
   // What a day leaves on the front of a stand: marks of water at the joints, a coat or a rug over the rail.
-  b.wall(o.wall??P.concrete(),0,[o.x0,0,Z+.1],[o.x1,0,Z+.1],foot,top,[1,0,0]);for(let i=1;i<bays*2;i++){const x=o.x0+i*(o.x1-o.x0)/bays/2,t=lot([x,foot,Z]);if(t<.6)b.drip(0,[x+.2*(t-.3),top,Z+.1],.14+.4*t,.4+1.6*t*t,.6+.2*t)}
-  if(o.x1-o.x0>8)tied(b,o.x0,o.x1,top+.32,Z+.13)
-  for(let i=0,n=round((o.x1-o.x0)/11);i<n;i++){const t=lot([i+site()*.37,o.x0,Z],2),x=o.x0+(i+.15+.7*t)*(o.x1-o.x0)/n;if(t<.35)thrown(b,x,top+.78,Z,.2+.14*lot([i,o.x0,Z],3),[0x34506e,0x8d2f2f,0xd8cfb8,0x3d5a43,0x7d6b4d,0x2a2d31][floor(t*31)%6],t)}
+  for(let g=0;g<line.length;g+=2)b.wall(o.wall??P.concrete(),0,[line[g],0,Z+.1],[line[g+1],0,Z+.1],foot,top,[1,0,0]);const stands=(x:number)=>line.filter(q=>q<x).length%2===1;for(let i=1;i<bays*2;i++){const x=o.x0+i*(o.x1-o.x0)/bays/2,t=lot([x,foot,Z]);if(t<.6&&stands(x))b.drip(0,[x+.2*(t-.3),top,Z+.1],.14+.4*t,.4+1.6*t*t,.6+.2*t)}
+  for(let g=0;g<line.length;g+=2)if(line[g+1]-line[g]>8)tied(b,line[g],line[g+1],top+.32,Z+.13)
+  for(let i=0,n=round((o.x1-o.x0)/11);i<n;i++){const t=lot([i+site()*.37,o.x0,Z],2),x=o.x0+(i+.15+.7*t)*(o.x1-o.x0)/n;if(t<.35&&stands(x))thrown(b,x,top+.78,Z,.2+.14*lot([i,o.x0,Z],3),[0x34506e,0x8d2f2f,0xd8cfb8,0x3d5a43,0x7d6b4d,0x2a2d31][floor(t*31)%6],t)}
  }
  for(const e of o.exits??[])exit(k,o,e)
 }
@@ -211,20 +220,20 @@ export function clear(g:T.Object3D,x:number,y:number,z:number,w:number,h:number,
 // A way out through the seats: cheeks, a lintel with a sign, and the passage behind.
 function exit(k:Work,o:Bank,e:Exit){
  const {b,low}=k,{up,back}=o,wall=P.concrete(),zf=(j:number)=>o.z-j*back+back/2,ty=(j:number)=>o.y+j*up,l=e.x-e.w/2,r=e.x+e.w/2
- const f=ty(e.from)-up,z0=zf(e.from),z1=zf(e.to+1),top=ty(e.to+1),t=.16,head=min(f+2.15,top-.18)
+ const f=e.floor??ty(e.from)-up,z0=zf(e.from),z1=zf(e.to+1),top=ty(e.to+1),t=.16,head=min(ty(e.from)-up+2.15,top-.18),lined=e.lined??wall
  b.quad(paint('precast',0x8f8b81),[l,f+.01,z0+.02],[r,f+.01,z0+.02],[r,f+.01,z1-5],[l,f+.01,z1-5],[1,0,0])
  for(const s of [-1,1]){
   const x=s<0?l:r,i=x-s*t/2+s*t,a=min(x,x+s*t),c=max(x,x+s*t);void i
   // The cheek climbs with the rows and stands above the seats.
   const y0=ty(e.from)+.55,y1=top+.62,P0:P3[]=[[0,f-.4,z0+.05],[0,f-.4,z1],[0,y1,z1],[0,y0,z0+.05]],at=(q:P3,x_:number):P3=>[x_,q[1],q[2]]
-  b.quad(wall,at(P0[0],c),at(P0[1],c),at(P0[2],c),at(P0[3],c),[0,0,1]);b.quad(wall,at(P0[1],a),at(P0[0],a),at(P0[3],a),at(P0[2],a),[0,0,1])
+  b.quad(s<0?lined:wall,at(P0[0],c),at(P0[1],c),at(P0[2],c),at(P0[3],c),[0,0,1]);b.quad(s<0?wall:lined,at(P0[1],a),at(P0[0],a),at(P0[3],a),at(P0[2],a),[0,0,1])
   b.quad(P.precast(),at(P0[3],a),at(P0[3],c),at(P0[2],c),at(P0[2],a),[0,0,1]);b.quad(wall,at(P0[0],a),at(P0[0],c),at(P0[3],c),at(P0[3],a),[0,1,0])
   b.pipe(P.zinc(),[[(a+c)/2,y0,z0],[(a+c)/2,y0+.32,z0-.05],[(a+c)/2,y1+.32,z1]],.024,6)
  }
  // A bin on one side, the extinguisher the fire officer asked for on the other.
  if(!low){bin(b,r-.36,f+.01,z1-.45);const y=f+.75;b.slab(paint('steel',0xf0efe8),l+.09,y+.98,z1-.7,.012,.24,.24,'l');b.slab(paint('steel',0xb8231f),l+.1,y+.98,z1-.7,.012,.18,.18,'l');extinguisher(b,l+.18,y,z1-.7)}
  // Lintel, its parapet and the number of the block.
- b.slab(wall,e.x,(head+top+.62)/2,z1-.1,e.w,top+.62-head,.2,'',[1,0,0]);b.pipe(P.zinc(),[[l-.08,top+.94,z1-.1],[r+.08,top+.94,z1-.1]],.024,6)
+ b.slab(lined,e.x,(head+top+.62)/2,z1-.1,e.w,top+.62-head,.2,'',[1,0,0]);b.pipe(P.zinc(),[[l-.08,top+.94,z1-.1],[r+.08,top+.94,z1-.1]],.024,6)
  if(e.name){const s=k.print.face('exit'+e.name,256,72,(c,w,h)=>{c.fillStyle='#1d3f7d';c.fillRect(0,0,w,h);c.fillStyle='#f4f2ea';c.font='700 56px "Barlow Condensed",sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillText(e.name!,14,h*.54);c.font='500 24px "Barlow Condensed",sans-serif';c.fillText('Block',92,h*.34);c.fillText(e.way??'Rows 1–14',92,h*.72);c.textAlign='right';c.font='700 44px sans-serif';c.fillText('⇩',w-12,h*.54)});k.print.board(e.x,(head+top+.5)/2,z1+.006,min(e.w-.3,1.75),.49,s)}
  // Behind it the light falls away.
  const D=6,shade=(v:number)=>paint('render',new T.Color(0xb9b2a2).multiplyScalar(v).getHex()),n=low?1:3

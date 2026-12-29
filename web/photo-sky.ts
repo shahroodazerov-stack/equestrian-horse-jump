@@ -77,8 +77,13 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  // How light the middle of its clouds lies against the open blue beside it: 1.3 to 1.6 times in photographs of a fair day.
  // as pale as in a photograph lifted every cloud above white, and with nothing left of its grey belly it looked cut out of paper.
  body?:number,
+ // Small clouds beside the sun have grey middles and never black ones: how much of what they are darker than the blue beside them is taken
+ // away, 0 to 1. Their own form stays, for the darkest is lifted most.
+ lift?:number,
  // Woods stand on the hills all round, 0 to 1: their outline is one of trees, and by day they are a greyed green and never navy.
  wooded?:number,
+ // White air with a low sun in it behind the stands, on a summer evening. See light/air.ts.
+ milky?:boolean,
   // The air over a lit stadium at night: what it adds in front of the photographed sky, and with it the stars are gone.
   air?:readonly [number,number,number]}
 const noon=[1.05,1,.9] as [number,number,number]
@@ -153,7 +158,7 @@ export function loadPlate(id:number){
 // The lowest third of some skies once more, twice as sharp (tools/assets/places/fine.py). A plate has eleven columns to a
 // degree and a lens of 40 degrees asks for forty, so a bank of cumulus over the trees was a smear. For the dome only: light
 // and reflections come from the plate. A minus is a mirrored one, like in skies.json.
-const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05',10:'kloofendal_38d_partly_cloudy',19:'-kloofendal_38d_partly_cloudy',45:'rosendal_plains_2',46:'clarens_midday',47:'pansy_shell_bank',52:'autumn_field_high_cloud',49:'hay_bales',51:'horn-koppe_spring',63:'ingwe_beach_sunny',66:'fouriesburg_mountain_midday',67:'quarry_02',69:'golden_gate_hills',71:'fransmanshoek_hill',72:'rosendal_plains_1',62:'belfast_sunset',32:'industrial_sunset',38:'industrial_sunset_02',15:'autumn_field'}
+const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05',10:'kloofendal_38d_partly_cloudy',19:'-kloofendal_38d_partly_cloudy',45:'rosendal_plains_2',46:'clarens_midday',47:'pansy_shell_bank',52:'autumn_field_high_cloud',49:'hay_bales',51:'horn-koppe_spring',63:'ingwe_beach_sunny',66:'fouriesburg_mountain_midday',67:'quarry_02',69:'golden_gate_hills',62:'belfast_sunset',32:'industrial_sunset',38:'industrial_sunset_02',15:'autumn_field',4:'table_mountain_1',39:'table_mountain_2',9:'evening_road_01',41:'kloppenheim_06',42:'wasteland_clouds',71:'fransmanshoek_hill',72:'rosendal_plains_1'}
 const fineTop=33.75/90,fines=new Map<string,Promise<HTMLImageElement|undefined>>()
 export function loadFine(id:number){
  const name=fineOf[id]?.replace(/^-/,'');if(!name||typeof Image==='undefined')return Promise.resolve(undefined)
@@ -423,6 +428,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     // Clouds come down to where a photograph has them, and with their light their form comes back. The rim of a cloud, half of it blue, stays
     // as light as the blue beside it: set apart by colour it got a white line round it.
     if(belly<1.){float y=max(dot(c,vec3(.2126,.7152,.0722))/most,1e-4),y0=.60*wanted/most,a_=min(y,y0+(y-y0)*.04),b_=belly*y;c*=pow(pow(a_,6.)+pow(b_,6.),1./6.)/y;}
+    ${rig.lift&&rig.blue?`{float y=max(dot(c,vec3(.2126,.7152,.0722)),1e-5),y0=.69*wanted;if(y<y0)c*=pow(y0/y,${rig.lift.toFixed(3)}*(1.-smoothstep(.30,.55,(c.b-c.r)/max(c.b,1e-4))));}`:''}
     // A filter on the lens takes the glare out of clear blue air.
     // Below nought: haze that takes the blue out of the sky, and leaves it mauve over dry land at dusk. By day what is left is the
     // pale blue of 490 photographs, 66 and 85 of a hundred beside the blue: haze without a colour of its own turned the sky violet.
@@ -449,6 +455,11 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     #ifdef MISTY
     c=mix(c,murky,mist*exp(-max(0.,d.y)*(5.-4.2*mist)));
     #endif
+    ${rig.milky?`// The white air of the evening is brightest low over the land on the side of the sun: 234, 241 and 244 in the picture of the Hauptstadion, over fields of gold.
+    {float up_=asin(clamp(d.y,0.,1.))*57.29578,to_=dot(normalize(d.xz+1e-5),normalize(sun.xz));float side_=mix(.18,1.,smoothstep(.1,.95,to_));
+    // Above it the blue begins at once, and between the small clouds it has more green in it than the plate.
+    c*=mix(vec3(1.),vec3(.78,.93,.96),side_*smoothstep(1.5,4.3,up_)*(1.-smoothstep(9.,24.,up_))*(1.-.7*smoothstep(.80,1.05,dot(c,vec3(.2126,.7152,.0722))/most)));
+    c=mix(c,vec3(1.0,1.03,.93)*most*1.16,.82*(1.-smoothstep(.8,3.9,up_))*side_);}`:''}
     if(air.b>0.){float l=dot(c,vec3(.2126,.7152,.0722));c=c/(1.+l*400.)+air*(.42+.58*exp(-max(0.,d.y)*2.6));}
     if(disc>0.){
      // The sun covers half a degree. Limit it well above white so the
