@@ -238,7 +238,7 @@ export function crowding(plan:readonly Plant[]){
  const side=16,cells=new Map<number,Plant[]>(),key=(x:number,z:number)=>Math.floor(x/side)*4096+Math.floor(z/side),tree=(p:Plant)=>p.h>5&&p.kind!=='palm'&&p.kind!=='scrub'
  for(const p of plan)if(tree(p)){const k=key(p.x,p.z);if(!cells.has(k))cells.set(k,[]);cells.get(k)!.push(p)}
  return (p:Plant)=>{
-  if(!tree(p))return 0
+  if(p.open||!tree(p))return 0
   let sum=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const t of cells.get(key(p.x+i*side,p.z+j*side))??[]){if(t===p)continue;const d=Math.hypot(t.x-p.x,t.z-p.z),far=Math.min(side,2.4*(p.w+t.w));if(d<far)sum+=(1-d/far)*Math.min(1.3,t.h/p.h)}
   return Math.min(1,sum/2.2)
  }

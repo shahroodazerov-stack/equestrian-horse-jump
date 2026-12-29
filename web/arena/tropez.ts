@@ -7,6 +7,7 @@ import {clock} from './real/craft'
 import {barrier,lorry} from './real/bits'
 import {garden} from './real/hedge'
 import {boats,type Berth} from './real/boats'
+import {clear,underway,type Course} from './real/underway'
 import {cars,lane} from './real/cars'
 import {palms,type Palm} from './real/palms'
 import {curtain,deck,dining,front,hall,handrail,lattice,pagoda,parasol,pvc,stairs} from './real/marquee'
@@ -218,6 +219,15 @@ function bay():Berth[]{
  for(let i=0;i<10;i++)out.push({x:-260+560*r(i,5),z:-352-60*r(i,6)-.2*(-260+560*r(i,5)),yaw:6.3*r(i,7),kind:[0,1,0,2,1][i%5],size:1})
  return out
 }
+// Who is on the way there: the tender between the big one and the jetty of a beach club, a day boat along the shore at speed, two sloops on
+// their way home, and a yacht that leaves for the cape.
+const bound=(low:boolean):Course[]=>([
+ {kind:4,way:[[-520,-370,9],[-260,-412,10],[0,-452,10.5],[240,-512,10],[430,-610,9],[330,-700,8],[20,-640,9.5],[-300,-560,9.5],[-520,-470,9]],at:.12,hull:navy},
+ {kind:'sail',way:[[-300,-610,2.9],[60,-655],[360,-690,2.7],[430,-745,2],[340,-790,2.7],[-20,-770],[-280,-715,2.9],[-350,-660,2]],at:.06},
+ {kind:1,way:[[-42,-566,.25],[-62,-540,2.5],[-84,-470,5],[-86,-390,4.5],[-76,-352,.7],[-69,-345,.12],[-63,-352,.7],[-60,-400,4],[-56,-480,5],[-46,-548,2]],at:.30},
+ {kind:'sail',way:[[-640,-900,3.2],[-100,-960],[520,-1050],[640,-1120,2.4],[500,-1190],[-150,-1130],[-620,-1040],[-720,-960,2.4]],at:.42,size:1.15},
+ {kind:5,way:[[-900,-1330,5.5],[0,-1420],[950,-1560],[1050,-1660,4],[900,-1750],[-50,-1600],[-950,-1480]],at:.2,size:.95,hull:0x6b757c}
+] as Course[]).slice(0,low?3:5)
 // The palms of the beach clubs, read off the photograph of the final (0111): a few fan palms on bare stems, hardly two of one height, and
 // between them low date palms whose oldest leaves have dried in the salt wind. x, z, height of the stem, size.
 const fans:readonly (readonly [number,number,number,number])[]=[[-31.8,-145,11.4,.74],[-28.4,-147,5.9,.72],[-6.9,-146,7.2,.80],[-3.1,-143,4.4,1.0],[10.7,-145,7.4,.88],[-44.5,-143,8.6,.8],[-49,-152,6.4,.9],[36.6,-152,9.4,.78],[47,-158,6.1,.95],[-61,-146,10.2,.76],[58,-171,8.4,.85]]
@@ -248,7 +258,7 @@ function* whole(asked:Stage){
  const end=yard(s,8,open);const at=screen(end.k,s);terraces(end.k,s,green);end.end();green.end(s.root);yield
  const far=yard(s,9);behind(far.k);warm(far.k);const work=yard(s,12,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);const ride=schooling(far.k,{x0:-25.6,x1:16.6,z0:79.2,z1:108,y:.02,sand:0xcbbd9f,edge:'pole',paint:0x6b4a31,poles:[[0x20407a,0xf0efe8],[0x1b1d20,0xf0efe8]],gate:-13,seed:7});far.end();herd(s.root,ride);yield
  cars(s,[...lane([-3.6,-68],[-3.6,-133],1,.8),...lane([4.6,-68],[4.6,-133],2),...lane([9.8,-68],[9.8,-133],3,.92),...lane([21.2,-68],[21.2,-133],4),...lane([26.4,-72],[26.4,-133],5,.74),...lane([31.6,-60],[31.6,-133],6,.6)],.02)
- boats(s,bay(),sea,{far:80});yield
+ {const ways=bound(s.low);boats(s,clear(bay(),ways,5),sea,{far:80});underway(s,ways,sea)}yield
  const b=yard(s,10),f=s.floor,p=(x:number,z:number)=>along(f,x,z),x=f.half+1,n=-f.north-1
  ribbon(s,b.k.b,f,{panels:marks(s),mud:'#a8906e',glow:s.night?.70:s.evening?.45:.30,runs:[
   {from:p(-x,60)+.6,to:p(-x,n),show:[2,3,2,2]},{from:p(-x,n),to:p(-3.4,n),show:[4,5,6]},{from:p(6.4,n),to:p(x,n),show:[4,6]},{from:p(x,n),to:p(x,60),show:[0,1,0,1,6]},{from:p(x,60),to:p(way[1]+.4,60),show:[0,1]}]});b.end()
