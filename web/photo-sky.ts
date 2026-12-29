@@ -38,6 +38,8 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  glare?:number,
  // How much paler the open sky gets towards the sun: 1 is a warm evening with some dust in the air. Off where nothing is said.
  aureole?:number,
+ // The sky round a sun that is about to set, in times of the plate's red, green and blue, and how many degrees from the sun that ends.
+ west?:readonly [number,number,number,number],
  // How light open blue comes out in the picture, 0 to 255 of its blue. See skyLevel.
  blue?:number,
  // With `blue`: how much of its colour the open sky has lost to thin haze, 0 to 1. Over a big town in summer it is half.
@@ -54,6 +56,9 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  dew?:number,
  // With `deep`: how light the last degrees over the land are. Dry air there is nearly white, never mauve.
  dust?:number,
+ // With `deep`: a clean evening sky away from the sun as two photographs of the course walk at Baji Koen have it, pale blue green over the roofs and
+ // blue above, and never mauve. How light, 1 as there.
+ east?:number,
  // The colour of a hazy sky as photographs of the place have it, at a lightness of one: overhead, near the ground.
  // With a third number clouds that are white in the picture stay so.
  wash?:readonly [readonly [number,number,number],readonly [number,number,number],number?],
@@ -77,6 +82,8 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  // How light the middle of its clouds lies against the open blue beside it: 1.3 to 1.6 times in photographs of a fair day.
  // as pale as in a photograph lifted every cloud above white, and with nothing left of its grey belly it looked cut out of paper.
  body?:number,
+ // With `body`: how light the feet of its clouds are at least, against that middle. .5 to .75 in five photographs of one summer day in Tokyo.
+ foot?:number,
  // Small clouds beside the sun have grey middles and never black ones: how much of what they are darker than the blue beside them is taken
  // away, 0 to 1. Their own form stays, for the darkest is lifted most.
  lift?:number,
@@ -428,19 +435,22 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     // Clouds come down to where a photograph has them, and with their light their form comes back. The rim of a cloud, half of it blue, stays
     // as light as the blue beside it: set apart by colour it got a white line round it.
     if(belly<1.){float y=max(dot(c,vec3(.2126,.7152,.0722))/most,1e-4),y0=.60*wanted/most,a_=min(y,y0+(y-y0)*.04),b_=belly*y;c*=pow(pow(a_,6.)+pow(b_,6.),1./6.)/y;}
+    ${rig.foot?`// The feet of its clouds are no darker than photographs have them.
+    {float y=max(dot(c,vec3(.2126,.7152,.0722))/most,1e-4),f_=${rig.foot.toFixed(2)}*.60*wanted/most;c*=mix(1.,pow(pow(y,4.)+pow(f_,4.),.25)/y,1.-smoothstep(.18,.42,(c.b-c.r)/max(c.b,1e-4)));}`:''}
     ${rig.lift&&rig.blue?`{float y=max(dot(c,vec3(.2126,.7152,.0722)),1e-5),y0=.69*wanted;if(y<y0)c*=pow(y0/y,${rig.lift.toFixed(3)}*(1.-smoothstep(.30,.55,(c.b-c.r)/max(c.b,1e-4))));}`:''}
     // A filter on the lens takes the glare out of clear blue air.
     // Below nought: haze that takes the blue out of the sky, and leaves it mauve over dry land at dusk. By day what is left is the
     // pale blue of 490 photographs, 66 and 85 of a hundred beside the blue: haze without a colour of its own turned the sky violet.
     if(polar<0.)c=mix(c,dot(c,vec3(.2126,.7152,.0722))*${rig.dusk?'vec3(1.10,.95,1.12)':'vec3(.90,1.01,1.16)'},-polar);else
     c*=mix(vec3(1.),vec3(${(rig.lens??[.46,.76,1.02]).map(v=>v.toFixed(3))}),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
-    ${rig.wash?`{float l_=dot(c,vec3(.2126,.7152,.0722)),k_=smoothstep(0.,.75,d.y);vec3 w_=l_*mix(vec3(${rig.wash[1].map(v=>v.toFixed(3)).join()}),vec3(${rig.wash[0].map(v=>v.toFixed(3)).join()}),k_);c=mix(c,w_,${rig.wash[2]?'.95*smoothstep(.06,.34,(c.b-c.r)/max(c.b,1e-4))':'.9'});}`:''}${rig.deep?`{float e_=asin(clamp(d.y,0.,1.))*57.29578,g_=dot(d,sun);c.g=max(c.g,c.b*.585);float up_=max(0.,(e_-7.)/13.7);up_=min(up_,1.+.62*(1.-exp(-max(0.,up_-1.)/.62)));c*=pow(vec3(.30,.34,.57),vec3(up_*max(.2,1.15-1.4*g_*g_)*${rig.deep.toFixed(3)}));${rig.dust?`{float l_=dot(c,vec3(.2126,.7152,.0722)),w_=exp(-e_/5.);c=mix(c,l_*(1.+.35*w_)*vec3(1.02,1.,1.04),min(1.,1.25*w_)*${rig.dust.toFixed(3)});c.g=max(c.g,mix(c.g,.5*(c.r+c.b),${rig.dust.toFixed(3)}));}`:''}${rig.dew?`c*=mix(vec3(1.),mix(vec3(1.45,1.08,1.),vec3(2.2,1.4,1.15),min(1.,g_*min(g_,0.)*2.2)),${rig.dew.toFixed(3)});`:''}}`:''}
+    ${rig.wash?`{float l_=dot(c,vec3(.2126,.7152,.0722)),k_=smoothstep(0.,.75,d.y);vec3 w_=l_*mix(vec3(${rig.wash[1].map(v=>v.toFixed(3)).join()}),vec3(${rig.wash[0].map(v=>v.toFixed(3)).join()}),k_);c=mix(c,w_,${rig.wash[2]?'.95*smoothstep(.06,.34,(c.b-c.r)/max(c.b,1e-4))':'.9'});}`:''}${rig.deep?`{float e_=asin(clamp(d.y,0.,1.))*57.29578,g_=dot(d,sun);c.g=max(c.g,c.b*.585);float up_=max(0.,(e_-7.)/13.7);up_=min(up_,1.+.62*(1.-exp(-max(0.,up_-1.)/.62)));c*=pow(vec3(.30,.34,.57),vec3(up_*max(.2,1.15-1.4*g_*g_)*${rig.deep.toFixed(3)}));${rig.dust?`{float l_=dot(c,vec3(.2126,.7152,.0722)),w_=exp(-e_/5.);c=mix(c,l_*(1.+.35*w_)*vec3(1.02,1.,1.04),min(1.,1.25*w_)*${rig.dust.toFixed(3)});c.g=max(c.g,mix(c.g,.5*(c.r+c.b),${rig.dust.toFixed(3)}));}`:''}${rig.dew?`c*=mix(vec3(1.),mix(vec3(1.45,1.08,1.),vec3(2.2,1.4,1.15),min(1.,g_*min(g_,0.)*2.2)),${rig.dew.toFixed(3)});`:''}${rig.east?`
+     {vec3 e0=mix(vec3(.76,1.36,1.77),vec3(.46,.86,1.32),smoothstep(3.,18.,e_));e0=mix(e0,vec3(.19,.42,.86),smoothstep(16.,30.,e_));e0=mix(e0,vec3(.10,.26,.60),smoothstep(28.,65.,e_));c=mix(c,e0*most*${rig.east.toFixed(3)},.9*(1.-smoothstep(0.,.75,g_)));}`:''}}`:''}
     ${rig.ember?`{float e_=asin(clamp(d.y,0.,1.))*57.29578,t_=dot(normalize(d.xz+1e-5),vec2(${Math.sin(rig.ember.at*PI/180).toFixed(4)},${(-Math.cos(rig.ember.at*PI/180)).toFixed(4)})),n_=pow(max(t_,0.),14.);
      vec3 over=mix(vec3(.40,.43,.50),vec3(.115,.17,.33),smoothstep(16.,55.,e_));
      vec3 here_=mix(mix(vec3(.55,.235,.17),vec3(.61,.37,.30),smoothstep(0.,5.5,e_)),mix(vec3(.53,.42,.40),over,smoothstep(9.,20.,e_)),smoothstep(5.,10.,e_));
      here_=mix(here_,vec3(1.02,.74,.46),n_*.75*exp(-e_/7.));
      vec3 there=mix(mix(vec3(.235,.225,.30),vec3(.40,.31,.36),smoothstep(0.,9.,e_)),over,smoothstep(9.,26.,e_));
-     vec3 dusk_=mix(there,here_,smoothstep(-.75,.55,t_))*${rig.ember.light.toFixed(3)};${rig.ember.pale?`dusk_=mix(dusk_,dot(dusk_,vec3(.2126,.7152,.0722))*vec3(.70,1.0,1.50),${rig.ember.pale.toFixed(2)}*(1.-.65*smoothstep(-.1,.9,t_)));`:''}float own_=dot(c,vec3(.2126,.7152,.0722)),its=dot(dusk_,vec3(.2126,.7152,.0722));
+     vec3 dusk_=mix(there,here_,smoothstep(-.75,.55,t_))*${rig.ember.light.toFixed(3)};${rig.ember.pale?`dusk_=mix(dusk_,dot(dusk_,vec3(.2126,.7152,.0722))*mix(vec3(.72,.93,1.20),vec3(.70,1.0,1.50),smoothstep(0.,11.,e_)),${rig.ember.pale.toFixed(2)}*(1.-.65*smoothstep(-.1,.9,t_)));`:''}float own_=dot(c,vec3(.2126,.7152,.0722)),its=dot(dusk_,vec3(.2126,.7152,.0722));
      // Only as much of the plate's thin cloud as keeps the air from being a wash of paint.
      c=dusk_*mix(1.,clamp(own_/max(its,1e-4),.7,1.3),${(rig.ember.cloud??.12).toFixed(3)});}`:''}
     // And nothing of the sky is lighter than white cloth in the sun.
@@ -466,6 +476,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
      // camera optics can spread it without a single pixel dominating.
      float a=acos(clamp(dot(d,sun),-1.,1.))*57.29578;
      // Dust and moisture throw the light forwards: the plates were shot in dry air with the sun masked out, and stay dark there.
+     ${rig.west?`{float w_=exp(-pow(a/${rig.west[3].toFixed(1)},3.)),n_=exp(-a*a/60.);c*=mix(vec3(1.),vec3(${rig.west.slice(0,3).map(v=>v.toFixed(3)).join()}),w_)*(1.+n_*vec3(1.2,1.25,.95))*(1.+.45*w_*exp(-max(0.,d.y)*9.5));c.g=max(c.g,mix(c.g,.97*c.r,w_));}`:''}
      if(aureole>0.)c+=(1.-.55*smoothstep(.35,1.1,dot(c,vec3(.2126,.7152,.0722))/most))*mix(vec3(.84,.96,1.06),tint*1.05,exp(-a/9.))*most*aureole*(.16*exp(-a/20.)+.22*exp(-a/6.));
      c+=tint*disc*(9.*smoothstep(.42,.2,a)+.16*exp(-a*a/3.4)+.05*exp(-a/3.2));
     }

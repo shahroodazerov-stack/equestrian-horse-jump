@@ -155,23 +155,31 @@ const lit=`
  #undef RE_Direct
  #define RE_Direct RE_Frond
 `
+const bark=`float dot_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+ float bark_(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);return mix(mix(mix(dot_(i),dot_(i+e.yxx),f.x),mix(dot_(i+e.xyx),dot_(i+e.yyx),f.x),f.y),mix(mix(dot_(i+e.xxy),dot_(i+e.yxy),f.x),mix(dot_(i+e.xyy),dot_(i+e.yyy),f.x),f.y),f.z);}
+`
 function fronds(){
  if(cloth)return cloth
  const m=cloth=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.62});m.name='Palms'
  const through={value:.55}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{air_:air,breath,through})
-  s.vertexShader='uniform float air_;varying float vFree;\n'+windShader+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  s.vertexShader='uniform float air_;varying float vFree;varying vec3 vBark;\n'+windShader+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   vBark=position;
    {float f_=color.a*4.,g_=gustAt(position.xz,air_),w_=air_*2.3+dot(position.xz,vec2(1.3,1.7))+position.y*.8;transformed.xz+=breath.xy*g_*f_*.34;transformed+=vec3(sin(w_*1.7),.7*sin(w_*2.3),cos(w_*1.3))*f_*.06*(.3+g_);vFree=color.a;}`)
-  s.fragmentShader='uniform float through;varying float vFree;\n'+s.fragmentShader.replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+lit)
-   .replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb;open_=vFree;')
+  s.fragmentShader='uniform float through;varying float vFree;varying vec3 vBark;\n'+bark+s.fragmentShader.replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+lit)
+   .replace('#include <color_fragment>',`diffuseColor.rgb*=vColor.rgb;open_=vFree;
+   // The stem of an old palm is grey felt with lichen on it, spots from a pea to a hand, and fine cracks along it. Only colour from corner to corner was a pipe.
+   if(vFree<.0004&&vColor.g<vColor.r*1.12){float w_=max(length(fwidth(vBark)),.0005),a_=1.-smoothstep(.012,.05,w_),b_=1.-smoothstep(.05,.2,w_);if(b_>0.){
+    float n_=mix(.5,bark_(vBark*vec3(47.,31.,47.)),a_),m_=mix(.5,bark_(vBark*vec3(15.,9.,15.)+7.),b_),c_=mix(.5,bark_(vBark*vec3(70.,5.,70.)+3.),a_),q_=.55*n_+.45*m_;
+    diffuseColor.rgb*=(.55+.90*q_)*(1.-.45*smoothstep(.62,.86,c_));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.315,.245),.60*smoothstep(.54,.68,q_));diffuseColor.rgb*=1.-.40*smoothstep(.60,.78,1.-m_);}}`)
    // Both faces keep the same way up.
    .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
    // Against a lamp the wax of the leaves shines, but they do not turn white.
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularF90=.35;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectSpecular*=.35;reflectedLight.directSpecular*=.38;')
  }
- m.customProgramCacheKey=()=>'real-palms-2'
+ m.customProgramCacheKey=()=>'real-palms-3'
  m.addEventListener('dispose',()=>{if(cloth===m)cloth=undefined})
  return m
 }

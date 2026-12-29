@@ -94,7 +94,7 @@ function stone(o:Look){
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.3;material.specularF90=.08;')
    // In the shade the rubble at the foot is lit by the sand before it, not by the blue above. A wall that looks out over the bright sand
    // gets far more of that light than one in a cleft: in the photograph of the ring it is two and a half times as light.
-   .replace('#include <aomap_fragment>','{float o=mix(mix(lit_.w>.01?.45:.24,1.,lit_.x*lit_.x*(1.5-.5*lit_.x)),mix(.26,1.,lit_.x),loose_)*(1.+1.9*(1.-abs(normalize(n_).y)))*mix(1.,2.5,smoothstep(.22,.62,lit_.x)*(1.-loose_));o*=mix(1.,'+(o.late??1).toFixed(2)+',late_*(1.-loose_));reflectedLight.indirectDiffuse*=o*mix(vec3(1.06,.985,.99),vec3(1.26,1.,.70),loose_);reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
+   .replace('#include <aomap_fragment>','{float o=mix(mix(lit_.w>.01?.45:.24,1.,lit_.x*lit_.x*(1.5-.5*lit_.x)),mix(.26,1.,lit_.x),loose_)*(1.+1.9*(1.-abs(normalize(n_).y)))*mix(1.,2.5,smoothstep(.22,.62,lit_.x)*(1.-loose_));o*=mix(1.,'+(o.late??1).toFixed(2)+',late_*(1.-loose_));reflectedLight.indirectDiffuse*=o*mix(vec3(1.),vec3(.92,1.05,1.24),late_*(1.-loose_))*mix(vec3(1.06,.985,.99),vec3(1.26,1.,.70),loose_);reflectedLight.indirectSpecular*=o;reflectedLight.directDiffuse*=sun_;reflectedLight.directSpecular*=sun_;}')
  }
  m.customProgramCacheKey=()=>'crags'+JSON.stringify(o);return distant(m,o.murk,1)
 }

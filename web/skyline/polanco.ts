@@ -13,7 +13,7 @@ type XZ=[number,number]
 // Slabs of balconies along a front, a rail before them, and here and there somebody's awning or plants.
 const decks=(s:Site,u0:number,u1:number,w:number,out:number,y0:number,y1:number,step:number,skin:number,slab:number,rail:number,low:boolean,thick=.28)=>{for(let y=y0,i=0;y<y1;y+=step,i++){s.lump(u0,u1,w-.1,w+out,y-thick,y,skin,slab);if(!low){s.box(u0+.06,u1-.06,w,w+out-.06,y,y+.95,skin,part.plain,rail);if(luck(i,u0)<.22){const u=u0+(u1-u0)*luck(i,2);s.lump(u,min(u+2.4,u1-.2),w+.1,w+out-.2,y+.95,y+1.5+.5*luck(i,3),skin,stained(0x5d6b45,.8+.3*luck(i,4)))}}}}
 export const plan:Plan=low=>{
- const k=new Kit(low);k.plain=true;k.ahead=-112;k.back=[-112,-112];k.clear=.6;k.tone=1.02;k.shade=1.16;k.smog=.27;k.cloudy=.78
+ const k=new Kit(low);k.plain=true;k.ahead=-112;k.back=[-112,-112];k.clear=.6;k.tone=1.02;k.shade=1.16;k.smog=.15;k.cloudy=.78
  // Two houses on the east have been replaced by higher ones since the map was drawn, see below.
  raised(k,(plan_ as Row[]).filter(q=>q[6]!==5&&q[6]!==8),low)
  const bare=k.skin({form:4,wall:0xb8b2a6,storey:3.2,bay:5,wide:3,tall:2,aged:.5}),even=k.skin({form:4,wall:0xb8b2a6,storey:3.2,bay:5,wide:3,tall:2,aged:.06})
