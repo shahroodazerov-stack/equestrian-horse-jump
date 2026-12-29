@@ -22,9 +22,9 @@ export {drift}
 // little to one side, broken across where a hoof held, then crumbs. px is the width of a pixel in metres: what is finer than that is left out.
 const slides=`
  float slides(vec2 e,float px){
-  vec2 q=vec2(e.x+.30*e.y,e.y);float w=gn(q*vec2(1.7,.9))-.5,v=gn(q*vec2(3.3,2.1)+7.)-.5;q.x+=.22*w+.07*v;
-  float a=1.-abs(2.*gn(vec2(q.x*3.3,q.y*.70+w*.8))-1.),b=1.-abs(2.*gn(vec2(q.x*8.6+v,q.y*1.7+5.))-1.),k=gn(vec2(q.x*2.4+3.,q.y*4.3+w*3.)),c=gn(vec2(q.x*21.+v*2.,q.y*7.5)),d=gn(q*vec2(52.,38.));
-  float f=1.-abs(2.*gn(vec2(q.x*17.+v*2.,q.y*3.4+9.))-1.),g=gn(vec2(q.x*31.+c*1.5,q.y*12.));
+  vec2 q=vec2(e.x+.30*e.y,e.y);float w=gn(q*vec2(1.7,.9))-.5,v=gn(q*vec2(3.3,2.1)+7.)-.5;q.x+=.09*w+.05*v;
+  float a=1.-abs(2.*gn(vec2(q.x*3.3,q.y*1.05+w*.8))-1.),b=1.-abs(2.*gn(vec2(q.x*8.6+v,q.y*2.9+5.))-1.),k=gn(vec2(q.x*2.4+3.,q.y*4.3+w*3.)),c=gn(vec2(q.x*21.+v*2.,q.y*7.5)),d=gn(q*vec2(52.,38.));
+  float f=1.-abs(2.*gn(vec2(q.x*17.+v*2.,q.y*6.8+9.))-1.),g=gn(vec2(q.x*31.+c*1.5,q.y*21.));
   return a*.20+b*.20+smoothstep(.34,.66,k)*.14+mix(f,.5,smoothstep(.03,.08,px))*.17+mix(c,.5,smoothstep(.03,.07,px))*.10+mix(g,.5,smoothstep(.018,.05,px))*.11+mix(d,.5,smoothstep(.012,.032,px))*.08;}`
 // Bare earth in the slope where hooves come down, clods below it. c is the colour so far, tuft and bare_ as in both programs.
 const scarred=(scar:readonly [number,number,number,number],earth=false,fray=false)=>`{vec2 o=(at3.xz-vec2(${scar[0].toFixed(2)},${scar[1].toFixed(2)}))/vec2(${scar[2].toFixed(2)},${scar[3].toFixed(2)});float s=.92-length(vec2(o.x,pow(abs(o.y),1.6)))+.85*(gm(at3.xz*vec2(.55,.8)+2.)-.5)+1.25*(gm(vec2(at3.x*2.1+at3.z*.35,at3.z*.62))-.5)+1.20*(gm(at3.xz*vec2(5.6,2.3))-.5)+${fray?'.95*(fray_-.5)+.12*(tuft-.5)+.34*(gn(at3.xz*vec2(19.,7.))-.5)':'.24*(tuft-.5)'},open_=smoothstep(.0,${fray?'.10':'.22'},s),clod=gn(at3.xz*vec2(2.2,5.))*.5+gn(at3.xz*vec2(7.,13.))*.3+gn(at3.xz*23.)*.2,slide=gn(vec2(at3.x*3.4,at3.z*.55));c=mix(c,bare_*${earth?'bare_soil':'(.42+.62*clod+.30*slide)'}*mix(${fray?'.30,1.,smoothstep(.03,.30,s)':'.62,1.,smoothstep(.1,.5,s)'}),open_);grain=mix(grain,clod,open_);${earth?'scar_=open_;':''}}`
@@ -100,14 +100,15 @@ function slope(place:string,{bare,wild,scar,long,fresh}:{bare:number,fresh:numbe
    ${fresh?`c*=mix(vec3(1.),vec3(1.30,1.32,.98),${fresh.toFixed(2)}*steep);float fray_=.5,combed_=smoothstep(.985,.90,n3.y);vec3 slid_=vec3(.5);vec2 lie_=vec2(0.),rut_=vec2(0.);
    // Leaf beside leaf, combed downhill by the rain (combed.ts): seen from the front along x, from the side along z, two sizes of the sheet over
    // each other so that nothing comes back.
-   {float side_=smoothstep(.40,.60,abs(n3.x)/(abs(n3.x)+abs(n3.z)+1e-4)),which=smoothstep(.36,.64,gn(at3.xz*1.3+at3.y+5.));vec2 a_=vec2(mix(at3.x,at3.z+.4,step(.5,side_)),-at3.y*1.32),b_=vec2(a_.x*.92+a_.y*.13,a_.y*.92-a_.x*.13)*.61+.31;a_*=.94;
+   {// The lip where turf breaks off looks sideways although the slope as a whole looks down: there the face itself says which way the leaves run.
+    vec3 face_=normalize(cross(dFdx(at3),dFdy(at3))+1e-9);face_=normalize(n3+1.6*(dot(face_,n3)<0.?-face_:face_));float side_=smoothstep(.40,.60,abs(face_.x)/(abs(face_.x)+abs(face_.z)+1e-4)),which=smoothstep(.36,.64,gn(at3.xz*1.3+at3.y+5.));vec2 a_=vec2(mix(at3.x,at3.z+.4,step(.5,side_)),-at3.y*1.32),b_=vec2(a_.x*.92+a_.y*.13,a_.y*.92-a_.x*.13)*.61+.31;a_*=.94;
     vec2 ax=dFdx(vec2(mix(at3.x,at3.z,side_),-at3.y*1.32)),ay=dFdy(vec2(mix(at3.x,at3.z,side_),-at3.y*1.32));
-    #define comb(o) mix(textureGrad(comb_,a_+(o),ax*.94,ay*.94).rgb,textureGrad(comb_,b_+(o),ax*.6,ay*.6).rgb,which)
+    #define comb(o) mix(textureGrad(comb_,a_+(o),ax*.52,ay*.52).rgb,textureGrad(comb_,b_+(o),ax*.36,ay*.36).rgb,which)
     slid_=comb(vec2(0.));fray_=slid_.r;float t_=2.*slid_.r,lay_=comb(vec2(.0022,0.)).r-comb(vec2(-.0022,0.)).r;lie_=mix(vec2(lay_,0.),vec2(0.,lay_),side_)*-1.5*combed_;
     {float g_=comb(vec2(.0032,0.)).b-comb(vec2(-.0032,0.)).b;rut_=mix(vec2(g_,0.),vec2(0.,g_),side_)*-3.4;}
     // Lush in cushions, straw where it was trodden or has dried, a deeper green low down.
     float lush_=gn(at3.xz*vec2(1.1,1.3)+at3.y*.8+3.)*.6+gn(at3.xz*3.1+at3.y*2.+8.)*.4,straw_=smoothstep(.72,.96,gn(at3.xz*vec2(1.5,.6)+21.)*.62+gn(at3.xz*vec2(5.1,1.9)+7.)*.38+.10*broad);
-    vec3 h_=mix(turfGreen,turfPale,clamp(.10+.55*lush_+.5*broad,0.,1.))*vec3(.70,1.02,1.02)*(.58+.72*lush_)*pow(max(t_,.02),1.35);float dry_=clamp(.42*straw_+.45*smoothstep(.45,.95,slid_.g)*(.30+straw_),0.,.62);
+    vec3 h_=mix(turfGreen,turfPale,clamp(.10+.55*lush_+.5*broad,0.,1.))*vec3(.72,1.02,.90)*(.60+.74*lush_)*pow(max(t_,.02),1.6);float dry_=clamp(.42*straw_+.45*smoothstep(.45,.95,slid_.g)*(.30+straw_),0.,.62);
     h_=mix(h_,dot(h_,vec3(.3,.6,.1))*vec3(1.72,1.28,.62),dry_);c=mix(c,h_,combed_);leafOpen=mix(leafOpen,clamp(.35+.75*t_,.2,1.35),combed_);leafLean*=1.-combed_;}`:''}
    float worn=smoothstep(.66,.9,gn(q*.37+3.)+.25*steep+.12*(tuft-.5));c=mix(c,bare_*(.7+.5*tuft)*mix(1.,grain_,.4),worn*.3);
    ${scar?`float grain=1.;{${earth?`// Photographed earth, dry and crumbling: two sizes of it laid askew over each other, so that nothing repeats, damp where the
@@ -120,8 +121,8 @@ function slope(place:string,{bare,wild,scar,long,fresh}:{bare:number,fresh:numbe
     {float cr_=dot(texture2D(trail_,r_*2.6+w_*.4).rgb/mean_,vec3(.34))*.5+gn(r_*13.+w_*3.)*.30+gn(r_*31.)*.20;bare_soil*=mix(.60,1.18,smoothstep(.40,1.05,cr_));}
     ${fresh?`// Where they slid. Dry crust on the ridges is light brown, what lies between them is damp and dark, and none of it is red.
     {float px_=length(fwidth(e_)),h_=slides(e_,px_),dx_=slides(e_+vec2(.014,0.),px_)-h_,dy_=slides(e_+vec2(0.,.014),px_)-h_,damp_=smoothstep(.30,.74,gn(r_*.55+3.)*.65+gn(e_*vec2(1.3,.8)+17.)*.35);
-     bare_soil=mix(vec3(.15,.18,.25),vec3(1.52,1.80,2.25),smoothstep(.30,.72,h_))*mix(vec3(1.),pow(a_,vec3(.5)),.35)*mix(vec3(.66,.64,.66),vec3(1.12),damp_)*(.80+.40*gn(e_*vec2(5.,2.2)+31.));rut_=vec2(-dx_,dy_)*9.;}`:''}
-    vec2 l_=(texture2D(trailLean_,r_*.62+w_*.10).xy*2.-1.)*2.2;tilt_=vec2(l_.x*.8+l_.y*.6,-l_.x*.6+l_.y*.8)+w_*.5;${fresh?'tilt_=tilt_*.16+rut_;':''}`:''}}`+scarred(scar,earth,!!fresh):''}
+     bare_soil=mix(vec3(.15,.18,.25),vec3(1.52,1.80,2.25),smoothstep(.30,.72,h_))*mix(vec3(1.),a_,.62)*mix(vec3(1.),vec3(dot(texture2D(trail_,r_*2.3+w_*.2).rgb/mean_,vec3(.34))),.62)*mix(vec3(.66,.64,.66),vec3(1.12),damp_)*(.80+.40*gn(e_*vec2(5.,2.2)+31.));rut_=vec2(-dx_,dy_)*9.;}`:''}
+    vec2 l_=(texture2D(trailLean_,r_*.62+w_*.10).xy*2.-1.)*2.2;tilt_=vec2(l_.x*.8+l_.y*.6,-l_.x*.6+l_.y*.8)+w_*.5;${fresh?'tilt_=tilt_*.55+rut_*.8;':''}`:''}}`+scarred(scar,earth,!!fresh):''}
    diffuseColor.rgb=c;open_=clamp(leafOpen*.70,0.,1.)*mix(1.,.72+.28*tuft,tall_);glow_=max(0.,-along_)*(1.-eye.y*eye.y);tilt_=${earth?'mix(leafLean*.42'+(fresh?'+lie_':'')+',tilt_,scar_)':'leafLean*.42'+(fresh?'+lie_':'')};}`)
    .replace('float open_=1.','vec2 tilt_=vec2(0.);float open_=1.')
    .replace('#include <normal_fragment_maps>','{float fine=1.-.35*smoothstep(12.,60.,length(vViewPosition));normal=normalize(normal+mat3(viewMatrix)*vec3(tilt_.x*fine,0.,-tilt_.y*fine)*.62);}')

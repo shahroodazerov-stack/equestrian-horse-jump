@@ -18,7 +18,7 @@ export function hang(root:T.Object3D,h:(x:number,z:number)=>number,r:()=>number,
   const x=box[0]+(box[1]-box[0])*r(),z=box[2]+(box[3]-box[2])*r(),down=o.fall?o.fall(x,z):0;if(down===undefined)continue;const t=bareAt(torn,x,z),out=t>.03;if(r()>(out?.62*(1-ease(.08,.55,t)):t>-.24?1:.80))continue
   // It grows in cushions: pale and lush where nobody has trodden for a week, thin and dark between them.
   const worn=max(ease(-.40,.15,t),o.straw?o.straw(x,z):0),lush=drift(x*1.5+9,z*1.2+4),dry=r()<.07+.62*worn,k=(.66+.52*r())*(dry?1:.92)*(.62+.80*lush),e=1-min(1,abs(t)/.3)
-  spots[i%3]!.push({x,z,down,s:(out?.70:.80+.75*lush)+.50*r()+.38*e*(out?1:.4),c:dry?new T.Color().setRGB(.98*k,.74*k,.80*k):new T.Color().setRGB((.63+.20*r())*k,.77*k,.60*k)})}
+  spots[i%3]!.push({x,z,down,s:(out?.70:.80+.75*lush)+.50*r()+.38*e*(out?1:.4),c:dry?new T.Color().setRGB(.98*k,.74*k,.80*k):new T.Color().setRGB((.56+.20*r())*k,.79*k,.62*k)})}
  const all=new T.Group();all.name='Long grass on the wall';root.add(all)
  for(const list of spots){
   const p:number[]=[],n:number[]=[],c:number[]=[],index:number[]=[],segments=3
