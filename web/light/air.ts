@@ -79,7 +79,9 @@ export function houseLights(){
     float mast_=1.;if(at.y>2.&&at.y<12.6){vec2 r_=at.xz-vec2(21.1,-3.5),m0=abs(at.xz-vec2(1.4,61.6)),m1=abs(at.xz-vec2(30.4,58.2)),m2=abs(r_-vec2(3.6,10.2)*clamp(floor(dot(r_,vec2(.03077,.08718))+.5),0.,4.)),m3=abs(at.xz-vec2(-26.9,4.1)),m4=abs(at.xz-vec2(4.4,-25.2));
      float wide_=at.y>10.2?1.9:.66;mast_=smoothstep(wide_-.06,wide_+.09,min(min(max(m0.x,m0.y),max(m1.x,m1.y)),min(max(m2.x,m2.y),min(max(m3.x,m3.y),max(m4.x,m4.y)))));}
     // A white roof is as blue as the sky over it. The boats at the quay have what spills over the first row, a cool grey that fades from berth to berth (0060).
-    vec3 rest_=mix(vec3(.125,.14,.62),vec3(.31,.28,.29)*mix(1.,.42,smoothstep(16.,95.,out_)),smoothstep(-25.,-28.,at.x)*smoothstep(46.,24.,at.y));
+    vec3 rest_=mix(vec3(.125,.14,.62),vec3(.44,.40,.42)*mix(1.,.45,smoothstep(16.,95.,out_)),smoothstep(-25.,-28.,at.x)*smoothstep(46.,24.,at.y));
+    // The blue lies on a roof and not under it.
+    rest_=mix(rest_,vec3(.20,.17,.15),smoothstep(-.1,-.4,dot(normal,viewMatrix[1].xyz)));
     gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(2.4,2.45,2.5)*smoothstep(0.,8.,at.y)+.8,mix(vec3(1.),rest_,gone),mast_);
     // The gardens between the houses have no lamp and stand before a dark mountain. UMBRELLA is only defined for trees.
     #ifdef UMBRELLA
