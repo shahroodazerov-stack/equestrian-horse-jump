@@ -236,18 +236,18 @@ function hedges(s:Stage){
  // Beside the gate no boards are lit. There a second, lower hedge stands in front, behind the letters.
  put([n[0][0]-.15,57.2],[-36.35,47.2],.92,.55,.05,'ab')
  // Pittosporum: small blunt leaves with a shine, yellow green where they are new. Under the lamps one looks between them into the dark (0339).
- leafHedge(aside(s),L,s.low,{twig:'boxT',s:.27,every:.155,tint:s.night?[1.28,1.56,1.36]:[1.62,1.86,1.80],skin:s.night?[1.72,1.98,2.35]:[1.55,1.72,2.05],tufts:.62,seed:31,shoots:.09,name:'Hedge round the ring'})
+ leafHedge(aside(s),L,s.low,{twig:'boxT',s:.27,every:.155,tint:s.night?[1.28,1.56,1.36]:[2.45,2.95,2.95],skin:s.night?[1.72,1.98,2.35]:[2.30,2.75,3.35],tufts:s.night?.62:.90,seed:31,shoots:.09,name:'Hedge round the ring'})
  hedgerow(aside(s),clipped(),s.low)
  // In the strip of earth between the hedge and the slats whatever the gardeners had: laurel and viburnum that nobody clips, up to the print of the
  // terrace, grey germander, thin dark ones that never got enough water, and gaps where one sees the metal (0246, 0270).
  const {f:g,L:long,yaw}=facing(undefined as never,club.a,club.c),wild:Shrub[]=[],r=(i:number,j:number)=>lot([i,j,51]);let u=1.0,i=0
- while(u<long-1.6){const t=r(++i,1),kind=t<.40?0:t<.72?1:2,R=[1.35,.80,1.0][kind]*(.72+.55*r(i,2)),h=[3.12,3.0,2.62][kind]*(.90+.16*r(i,3)),mid=u+R-long/2
-  if((mid>4.4+R||mid<-7.4-R)&&r(i,5)>.08){const p=g.at(u+R,0,-(1.95+.40*r(i,4)));wild.push({x:p[0],z:p[2],from:1.5,h,r:R,deep:[.72,.55,.58][kind],yaw,kind,seed:i*17+5})}
+ while(u<long-1.6){const t=r(++i,1),kind=t<.40?0:t<.72?1:2,R=[1.55,.95,1.25][kind]*(.72+.55*r(i,2)),h=[3.35,3.15,2.85][kind]*(.88+.20*r(i,3)),mid=u+R-long/2
+  if((mid>4.4+R||mid<-7.4-R)&&r(i,5)>.08){const p=g.at(u+R,0,-(1.95+.40*r(i,4)));wild.push({x:p[0],z:p[2],from:1.3,h,r:R,deep:[.72,.55,.58][kind],yaw,kind,seed:i*17+5})}
   u+=2*R*(.80+.12*r(i,8))+(r(i,9)<.55?0:1.1*r(i,10))}
  thicket(aside(s),wild,[
-  {twig:'bayT',s:.27,dense:275,tint:[1.18,1.52,.88],young:[1.80,2.05,.92],heart:0x3a5824,masses:3.4,shoots:5,name:'Laurel before the terrace'},
-  {twig:'boxT',s:.26,dense:270,tint:[1.00,1.26,.88],young:[1.45,1.70,.95],heart:0x34491f,masses:2.6,shoots:7,name:'Viburnum before the terrace'},
-  {twig:'oliveT',s:.30,dense:290,tint:[1.32,1.50,1.36],young:[1.65,1.85,1.60],heart:0x4c5a45,masses:3.0,shoots:9,name:'Germander before the terrace'}],s.low)
+  {twig:'bayT',s:.27,dense:275,tint:[1.38,1.74,.86],young:[2.05,2.25,.92],heart:s.night?0x3a5824:0x567f34,masses:4.4,shoots:5,name:'Laurel before the terrace'},
+  {twig:'boxT',s:.26,dense:270,tint:[1.16,1.42,.88],young:[1.60,1.84,.95],heart:s.night?0x34491f:0x4c6a30,masses:3.6,shoots:7,name:'Viburnum before the terrace'},
+  {twig:'oliveT',s:.30,dense:290,tint:[1.42,1.62,1.40],young:[1.75,1.95,1.65],heart:s.night?0x4c5a45:0x70836a,masses:4.0,shoots:9,name:'Germander before the terrace'}],s.low)
 }
 function ground(k:Work,s:Stage){
  const {b}=k,A=outlineOf(s.floor,.1),E=outlineOf(s.floor,2.6),n=A.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(i===n-1){slabs(b,paint('render',0x7d6c51),[A[i],[-27.6,60.1],[-27.6,62.6],E[i]],.02,{w:3,d:2,tone:(p,q)=>grey(.9+.2*lot([p,q,5]))});continue}slabs(b,paint('render',0x7d6c51),[A[i],A[j],E[j],E[i]],.02,{w:3,d:2,tone:(p,q)=>grey(.9+.2*lot([p,q,i]))})}

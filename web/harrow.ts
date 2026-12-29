@@ -144,5 +144,7 @@ export function harrow(site:number,loose=false){
   }
  }
  const own_=stops[site].place??stops[site].hall??stops[site].scene
- return {x,z,width,spacing,frequency,phase,...usual,...lies[own_],red,green,blue,tracks,drift}
+ // The paint may show the water more plainly than there is (`soaked`). What flies and what it weighs is watered sand and never mud.
+ const lie={...usual,...lies[own_]}
+ return {x,z,width,spacing,frequency,phase,...lie,damp:Math.min(.85,lie.damp),soaked:lie.damp,red,green,blue,tracks,drift}
 }

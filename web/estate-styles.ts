@@ -42,6 +42,8 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  // What share of the sky's light, in each colour, falls by day on the walls of its town. A front that looks away from the sun has other houses
  // before it and half a sky over it, and the light that the ring counts with is that of an open field.
  umbra?:readonly [number,number,number],
+ // The same after sunset, while the sky over the hills still gives a blue light of its own.
+ gloaming?:readonly [number,number,number],
  // Its class under lamps is ridden before it is dark: few windows are lit, no street lamp yet, and one still sees every house.
  dusk?:boolean,
  // `sown`: what grows where the map has a tree, if the place knows better.
