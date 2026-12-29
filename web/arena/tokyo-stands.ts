@@ -1,9 +1,9 @@
 // The stands of Baji Koen as they stood in the summer of 2021: two of hired steel along the sides, three tiers each
 // with a walk between them, a low one before the main office and the rows under the roof of the riding hall. Measured
 // from photos and an aerial picture of June 2021, see arenas/real/tokyo/venue.md of the project.
-import {flag} from '../flags'
 import {type P3,along} from './body'
 import {span as length,type Cloth} from './tokyo-boards'
+import {strolls} from './real/passing'
 import {Tiers,alu,black,every,galv,night,type Cut,type Tier} from './real/tiers'
 import {paint} from './surfaces'
 
@@ -60,7 +60,10 @@ export function side(t:Tiers,cloth:Cloth,o:Side,seed:number){
  // ---- the walk behind it, with places for wheelchairs along its edge
  const w0=back(A),w1=g1+.06;b.quad(night(),[o.x0,last(A),w0],[o.x1,last(A),w0],[o.x1,walk,w0],[o.x0,walk,w0]);b.quad(paint('timber',0x625c57),[o.x0,walk,w0],[o.x1,walk,w0],[o.x1,walk,w1-3],[o.x0,walk,w1-3],[1,0,0])
  const l=o.edges[0];for(let i=1;i<l.length;i++){t.guard([l[i-1]+.5,walk,w0-.04],[l[i]-.5,walk,w0-.04],.95,{skin:black(),every:1.25,bars:.1});b.slab(black(),(l[i-1]+l[i])/2,walk+.12,w0-.02,l[i]-l[i-1]-1,.24,.04,'b')}
- for(let i=1;i<l.length;i++)for(let k=0;k<2;k++){const x=l[i-1]+1.2+3.4*hash(i,k+seed);if(hash(k,i+seed)<.62)t.person(x,walk,w0-.75-.5*hash(i,k),hash(i,k+3)<.12?false:false,(hash(i+k)-.5)*.6)}
+ for(let i=1;i<l.length;i++)for(let k=0;k<2;k++){const x=l[i-1]+1.2+3.4*hash(i,k+seed);if(hash(k,i+seed)<.62)t.person(x,walk,w0-.42-.12*hash(i,k),false,(hash(i+k)-.5)*.6)}
+ // Behind those at the rail and along the walk on top people come and go with their paper cups.
+ const pass=(y:number,z:number)=>({way:[o.x0+1.5,o.x1-1.5].map(x=>{const p=t.world([x,y,z]);return [p[0],p[2]] as const}),y})
+ strolls(t.stage.sc,[{...pass(walk,w0-1.3),n:7,wide:.3},{...pass(top,rear-1.5),n:5,wide:1.2}],{low,seed:seed*37})
  // ---- first wall with its ways out
  const isOut=(x:number)=>o.outs.some(q=>x>q+.4&&x<q+5.6),door=2.4
  let x=o.x0;for(const q of [...o.outs,Infinity]){const e=min(o.x1,q+.5);strip(t,cloth,'band',x,e,walk,B.y+.2,g1,round(x)+seed);b.slab(alu(),(x+e)/2,B.y+.22,g1-.03,e-x,.05,.07,'b');x=q+.5+door}
@@ -159,14 +162,12 @@ export function screenFrame(t:Tiers,x0:number,x1:number,z:number,y0:number,y1:nu
 }
 // Poles behind the last row and the flags of the teams, most of them asleep.
 const teams=['JPN','SWE','USA','BEL','NED','GER','GBR','FRA','SUI','IRL','BRA','ESP','ITA','CAN','MEX','AUS','NZL','DEN','NOR','POR','AUT','POL','UAE','FIN','CHN','QAT','GRE']
-export function poles(t:Tiers,cloth:Cloth,list:readonly number[],z:number,y0:number,y1:number,from:number){
+export function poles(t:Tiers,list:readonly number[],z:number,y0:number,y1:number,from:number){
  const {b,low}=t,white=paint('steel',0xe4e6e6)
  list.forEach((x,i)=>{
   b.pipe(white,[[x,y0,z],[x,y1,z]],.05,low?3:6,.028);b.slab(paint('zinc',0xc9b27a),x,y1+.05,z,.09,.1,.09)
-  const team=teams[(i+from)%teams.length],f=cloth.print.face('flag '+team,96,64,(c,w,h)=>{c.save();c.scale(w/60,h/40);flag(c,team);c.restore()})
-  // Two folds: the free corner hangs down and the cloth swings to one side.
-  const k=hash(i,from),lift=.25+.55*k*k,W=1.5,H=1,n=low?2:4,at=(u:number,v:number):P3=>{const a=.9+.5*k,l=u*W*(.42+.5*lift);return t.world([x+.05+l*cos(a)+.07*sin(u*9+k*6)*u,y1-.12-v*H-u*W*(1-lift)*.78,z+l*sin(a)*.7+.13*sin(u*7+k*9)*u])}
-  for(let j=0;j<n;j++){const u=j/n,e=(j+1)/n,A=at(u,1),B=at(e,1),C=at(e,0),D=at(u,0);cloth.print.quad(A,B,C,D,f,[u,e]);cloth.print.quad(B,A,D,C,f,[e,u])}
+  // The wind of the bay comes in the evening, and only the upper half of a flag lifts in it.
+  const team=teams[(i+from)%teams.length],p=t.world([x+.05,y1-.12,z]);t.stage.flown.push({at:p,w:1.5,h:1,team,dir:-2.2+.3*(hash(i,from)-.5),force:.34+.22*hash(i,from)})
  })
 }
 export const sides={

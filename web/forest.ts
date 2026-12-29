@@ -78,7 +78,7 @@ export function palette(site:number|string,field:boolean){
 // a maple or an oak in autumn.
 const plain=(n:string)=>n.replace(/[+!]$/,'')
 // What a setting asks for by name (Plant.name) and no species of its country stands for.
-const besides:Record<string,string[]>={borghese:['cypress7'],mesogeia:['cypress8','cypress9'],lagoon:['hazel1'],ljung:['pine2','pine3','pine4','hazel0','hazel1'],pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
+const besides:Record<string,string[]>={borghese:['cypress7'],mesogeia:['cypress8','cypress9','cypress10'],lagoon:['hazel1'],ljung:['pine2','pine3','pine4','hazel0','hazel1'],pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
 export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|roman|monterey|abele|cypress[2-6]|olive[23]|hazel0|grove|banana|treefern)/.test(n)))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
@@ -222,7 +222,8 @@ function onlyWhere(m:T.Mesh,{place,shape}:Stand,g:T.InstancedBufferGeometry){
  m.onBeforeShadow=(_r,_o,_camera,sun)=>ask(sun);m.onAfterShadow=back
 }
 // The same trees stand greener or browner in one country than in another: by the name of the planting and the kind.
-const greens:Record<string,Record<string,readonly [number,number,number]>>={borghese:{olive:[1.02,.80,1.04]},
+const greens:Record<string,Record<string,readonly [number,number,number]>>={// Olives and pines on dry ground in July: grey green and rather dark, the light only on the outermost leaves.
+ mesogeia:{olive:[.60,.60,.50],pine:[.80,.80,.70]},borghese:{olive:[1.02,.80,1.04]},
  // Along the ditch of the Kralingse Bos the maples are nearly black against the sky. The white poplars between them are olive grey, not blue.
  kralingen:{olive:[.47,.51,.60],pine:[.47,.51,.60],abele1:[.62,.63,.74],abele2:[.60,.62,.72]},
  // Zelkova, camphor and oak in the wet heat of a Tokyo summer: a dull, dark green.
@@ -246,7 +247,7 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field
  grownBy(look.strand)
  // The pictures of shrubs take no cast shadow. Darken those that stand under a crown.
  const cover=(p:Plant)=>{let d=1;if(p.h<4.5)for(const t of tall){const u=t.x-p.x,v=t.z-p.z,w=1.15*t.w;if(u*u+v*v<w*w)d=Math.min(d,.36+.64*Math.max(0,Math.sqrt(u*u+v*v)/t.w-.7)/.45)}return d}
- const tall=plan.filter(p=>p.h>7&&p.kind!=='palm'),local=greens[site],base=look.tint??(local&&((p:Plant)=>new T.Color(...local[p.name??'']??local[p.kind]??[1,1,1]))),under=new Map<Plant,number>();for(const p of plan){const d=cover(p);if(d<1)under.set(p,d)}
+ const tall=plan.filter(p=>p.h>7&&p.kind!=='palm'),local=greens[site],given=look.tint,base=local?(p:Plant)=>{const own=local[p.name??'']??local[p.kind];return own?new T.Color(...own):given?.(p)??new T.Color(1,1,1)}:given,under=new Map<Plant,number>();for(const p of plan){const d=cover(p);if(d<1)under.set(p,d)}
  look={...look,crowd:crowding(plan),tint:p=>(base?base(p):new T.Color(1,1,1)).multiplyScalar(under.get(p)??1)}
  const sets=cast(plan,site,field),made=plant(sc,new Map([...sets].map(([name,trees])=>[name,trees.length])),look,true)
  for(const [name,s] of made.stands)stand(s,sets.get(name)!,look)

@@ -26,7 +26,7 @@ const row=(sun:number,shade=1.1,red=1):Lawn=>({toward:[.50*sun*red,.50*sun,.60*s
 // Under a high sun every level thing gets half as much light again as under one of thirty degrees: Aachen and Calgary give way to that.
 export const lawns:Record<string,Lawn>={
  // Watered every night in July: (107, 119, 64) on the picture of 2021, and no more yellow than that against the sun.
- athens:{toward:[.44,.51,.60],away:[.93,.97,.98],shade:1.1,tips:.75},
+ athens:{toward:[.44,.48,.44],away:[.93,.92,.72],shade:1.1,tips:.75},
  // A low sun in July, seen from the stand on two photographs of the evening: (111, 119, 21) towards it and (178, 185, 65) with it in one's back. Its light has little blue
  // and goes through the leaves.
  aachen:{toward:[1.52,1.34,.56],away:[3.20,2.66,1.24],shade:1.85,tips:.85},
