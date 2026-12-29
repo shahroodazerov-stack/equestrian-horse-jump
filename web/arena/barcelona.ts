@@ -114,8 +114,9 @@ function clubhouse(k:Work,s:Stage){
  f.box(C,-46,52,0,8.4,-32,-15.1,'b');f.box(C,12,30,0,7.2,-52,-32,'b');slope(k,f,-47,52.5,[-13.6,9.0],[-22,10.9],zinc(),timber(),{rib:.7,edge:W});slope(k,f.turned(0,0,-22,PI),-52.5,47,[11,8.4],[0,10.9],zinc(),timber(),{rib:.7,edge:W});f.box(zinc(),11.6,30.4,7.2,7.45,-52.4,-32,'b')
 }
 function bigRoof(k:Work,s:Stage){
- const {b,low}=k,f=clubFace(k),T_=timber(),W=white(),at=(o:number)=>11.5+(o+2.1)*(11.5-8.95)/11.4
- slope(k,f,-61,59.5,[-2.1,11.5],[-13.5,8.95],zinc(),paint('timber',0xcba673),{rib:.55,edge:W})
+ // By day the sun never comes under it: the boards are a dim brown, lightest where the sand throws light up at them (0270).
+ const day=!s.night&&!s.evening,{b,low}=k,f=clubFace(k),T_=day?paint('timber',0x7a6750):timber(),W=white(),at=(o:number)=>11.5+(o+2.1)*(11.5-8.95)/11.4
+ slope(k,f,-61,59.5,[-2.1,11.5],[-13.5,8.95],zinc(),paint('timber',day?0xb39b7c:0xcba673),{rib:.55,edge:W,deep:day?[.74,.34]:undefined})
  // An awning of corrugated metal hangs from the edge over the half that has the evening sun.
  const awn=paint('sheet',0xb3bfc7);f.box(awn,-61,-6,10.42,11.44,-2.30,-2.24,'');if(!low)for(let u=-60.9;u<-6;u+=.19)f.box(awn,u,u+.09,10.42,11.44,-2.24,-2.205,'kbt')
  // Beams of glued spruce, posts of white steel, and struts from one to the other.
