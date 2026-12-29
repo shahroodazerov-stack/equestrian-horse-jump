@@ -33,7 +33,7 @@ import type {Built,Stage} from './stage'
 import {stadiumRoof} from './stadium-roof'
 import {stamp,works,type At,type Works} from './works'
 const {sin,cos,PI,min,max,round,abs,hypot,atan2,floor}=Math
-const green=0x0d4a36,dark=0x23292b,tile=[0xc08873,0xc8927e,0xb88070],metal=0x8c4032,beige=0xc9b795,brick=0x84553f,plaster=0xe6e2d6,beam=0x35261f
+const green=0x0d4a36,dark=0x23292b,tile=[0xd39a7e,0xdaa58a,0xc9917b],metal=0x8c4032,beige=0xc9b795,brick=0x84553f,plaster=0xe6e2d6,beam=0x35261f
 const S=(name:string,paper:string,ink:string,face:0|1|2|3=0):Sponsor=>({name,paper,ink,face})
 // Who has booked the boards. All invented; colours and places are those of the show in September.
 const house=S('ARNSBECK','#0f4a33','#dcc77e',1),rail=S('STRATHLINE','#f2f2ef','#c0202b',2),gas=S('HOLLET','#1b4f9c','#ffffff',2),air=S('Foothill Air','#1a8f86','#ffffff',0),trust=S('MIDNAPORE TRUST','#14294a','#f3f4f4',1),feed=S('Sheep River Feeds','#e7b92f','#2b2a26',2),drill=S('DE WINTON DRILLING','#f2f2ef','#1f5a40',2),tools=S('TURNER VALLEY TOOL','#d9621f','#ffffff',2),elk=S('Elkana Homes','#f2f2ef','#2d3b45',1)
@@ -418,10 +418,10 @@ const tree=(x:number,z:number,h:number,i:number,w=.62,name?:string):Plant=>({kin
 // Cottonwood leaves are paler than those of the poplars behind the stands, with grey backs that the wind turns up.
 const belt:[number,number,number]=[.66,.68,.72],side:[number,number,number]=[1.02,1.05,1.0]
 // Two kinds of picture stand for them, and one of them is painted half as light.
-const leafy=(p:Plant):Plant=>({...p,dye:p.name!.startsWith('poplar')?[2.15,2.20,1.80]:p.name!.startsWith('oak')?[1.30,1.42,1.34]:[1.12,1.22,1.16]})
-const trees:Plant[]=([...trunks.map(([x,z],i)=>{const h=[22.6,24.4,21.0,23.4,21.8,20.4][i];/* A bare trunk to twice the height of a rider, then a crown one can see the sky through. */return {...tree(x,z,h,i,[.80,.72,.84,.76,.80,.74][i],['poplar0+','poplar2+','poplar1+'][i%3]),y:-.215*h}}).map(leafy),
- // They have two or three stems from one root, and the lower one carries its leaves almost down to the horses: five metres of trunk are free, not eight.
- ...trunks.map(([x,z],i)=>{const h=[17.8,18.6,17.0,18.4,16.8,17.2][i],a=i*2.3;return {...tree(x+1.1*cos(a),z+1.1*sin(a),h,i+3,.98,['poplar2+','poplar1+','poplar0+'][(i*2)%3]),y:-.33*h,tint:1.04}}).filter((_,i)=>i%3!==1).map(leafy),
+const leafy=(p:Plant):Plant=>({...p,dye:p.name!.startsWith('poplar')?[2.15,2.20,1.80]:p.name!.startsWith('abele')?[1.0,1.0,1.0]:p.name!.startsWith('oak')?[1.30,1.42,1.34]:[1.12,1.22,1.16]})
+const trees:Plant[]=([...trunks.map(([x,z],i)=>{const h=[16.6,17.4,15.2,17.0,16.2,15.0][i];/* A grey trunk to the height of a rider, then leaves, and at the top every branch points up for itself. */return {...tree(x,z,h,i,[.86,.80,.92,.84,.88,.80][i],['abele1','abele2','abele0'][i%3]),y:-.10*h}}).map(leafy),
+ // They have two or three stems from one root, and the lower ones lean out over the lawn.
+ ...trunks.map(([x,z],i)=>{const h=[13.2,14.4,12.4,14.0,12.6,13.4][i],a=i*2.3;return {...tree(x+1.5*cos(a),z+1.5*sin(a),h,i+3,.98,['abele2','abele0','abele1'][(i*2)%3]),y:-.12*h,tint:1.04}}).map(leafy),
  // Behind the grandstand and the clubhouses grows a belt of them, with spruces between.
  ...Array.from({length:22},(_,i)=>tree(97+6*sin(i*3.1)+(i%3)*5,-112+i*5.4,17+5*abs(sin(i*2.3)),i+10)),...Array.from({length:14},(_,i)=>tree(44+i*3.6+3*sin(i*2.2),-138+4*sin(i*1.7),14+5*abs(sin(i*1.9)),i+40)),...Array.from({length:32},(_,i)=>tree(20+i*2.2+2*sin(i*1.3),80+6*sin(i*2.9)-i*1.75+(i%2)*7,18+6*abs(sin(i*2.1)),i+60)),...Array.from({length:17},(_,i)=>tree(-46+i*4.1,86+6*sin(i*2.3),17+6*abs(sin(i*1.9)),i+100)),
  ...Array.from({length:9},(_,i)=>tree(-15+i*2.4+2*sin(i*2),-146-5*abs(sin(i*2.4)),9+5*abs(sin(i*1.7)),i+80)),...[[-14,-128],[-9.5,-137],[2,-130],[1.6,-141]].map(([x,z],i):Plant=>({kind:'pine',x,y:0,z,w:4.2,h:8.5+2.4*sin(i*2),yaw:i,tint:.9}))] as Plant[]).map(p=>({...p,dye:p.dye??(hypot(50-p.x,across-p.z+78)<26?side:belt),x:-p.x,z:across-p.z,yaw:(p.yaw??0)+PI}))
