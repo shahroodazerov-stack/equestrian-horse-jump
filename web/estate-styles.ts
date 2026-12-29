@@ -28,6 +28,9 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  crown?:(x:number,z:number)=>number|undefined,
  // The survey has a point every fifteen metres and turns a wall of rock into a slope: what the ground really is there.
  carve?:(x:number,z:number,y:number)=>number,
+ // The towns round it where a photograph shows them clearer and lighter than the rule has it, as streets and roofs throw a high sun up
+ // at the walls: how much of the usual air lies before those on the horizon, their light by day, and that of the houses this side of it.
+ distant?:{air:number,light:number,near:number},
  // Its class under lamps is ridden before it is dark: few windows are lit, no street lamp yet, and one still sees every house.
  dusk?:boolean,
  keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number,on?:number,at?:number})[],town?:(b:Building,far:boolean)=>Building|Building[]|undefined,built?:Building[],mark?:(m:Mark)=>Mark|undefined,quay?:number,
