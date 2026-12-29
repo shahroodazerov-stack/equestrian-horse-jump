@@ -677,9 +677,12 @@ type Forms={leaf:T.BufferGeometry[],pot:T.BufferGeometry[]}
 export function grown(site:number,low:boolean,f:Florist=loadsOf(site)[0]):Record<Role,Forms>{
  const s=low?steps.low:steps.rich,out={} as Record<Role,Forms>
  roles.forEach((role,n)=>{
-  const make=(coarse:boolean,fine:number)=>{const k=new Craft(coarse,site*7+n,fine),l=new Leaves(false,site*13+n*5+2,1);model({k,l,r:l.r,size:'bed',site,paint:[0,0,0],d:[]},role,f);return {k,l}}
+  const make=(coarse:boolean,fine:number,broad=false)=>{const k=new Craft(coarse,site*7+n,fine),l=new Leaves(broad,site*13+n*5+2,1);model({k,l,r:l.r,size:'bed',site,paint:[0,0,0],d:[]},role,f);return {k,l}}
   const rich=low?undefined:make(false,.9),half_=make(true,.45),far=make(true,.12),l=(rich??half_).l
-  out[role]={leaf:s.tris.map(t=>leafy(t===Infinity?l:thin(l,t*((f.tall==='podocarp'?brushes:['tub','terracotta','cube'].includes(f.pot)?inTubs:fuller)[role]??1)))),pot:(rich?[rich,half_,far]:[half_,far]).map((o,i)=>potted(plain(o.k,s.pots[i])))}
+  // The shoots of a spruce are narrow brushes. One in twenty of them is a bare pole with three rungs: from across the ring it is
+  // grown again from boughs of one broad piece each.
+  const firs=f.tall==='spruce'&&(role==='tall'||f.pot==='fir'),broad=firs?make(true,.12,true).l:undefined
+  out[role]={leaf:s.tris.map(t=>leafy(t===Infinity?l:broad?thin(t<200?broad:l,t*(t<200?2:1.8)):thin(l,t*((f.tall==='podocarp'?brushes:['tub','terracotta','cube'].includes(f.pot)?inTubs:fuller)[role]??1)))),pot:(rich?[rich,half_,far]:[half_,far]).map((o,i)=>potted(plain(o.k,s.pots[i])))}
  })
  return out
 }

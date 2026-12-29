@@ -232,8 +232,8 @@ function box_(k:Works,x:number,z:number,yaw:number,c:number,long:number){
  for(const e of [-1,1]){const g=f.turned(e*1.25,0,-long/2,e*PI/2);for(const u of [-long*.3,0,long*.28])g.sheet(paint('glass',0x2a363c),u-.45,2.5,u+.45,3.05,.03)}
 }
 function village(s:Stage){
- const {k,end}=works(s,167,[1024,512]),{b,low,r}=k,T=(x:number,z:number,yaw:number,long:number,wide:number,o:Record<string,unknown>={})=>pavilion(k,{x,z,yaw,long,wide,eave:2.6,rise:1.7,bay:low?8:4,floor:.12,sides:['open','white','white','white'],roof:0xf0f0ea,...o} as never)
- for(const [i,z] of [16,2,-12,-27,-44,-60,-77].entries()){const x=-73-abs(z+30)*-.02-(i%2)*1.2-(z<-20?6:0);T(x,z,PI/2-.06,10+(i%3)*2.4,5.4+(i%2)*1.6,i%3===1?{roof:0xe6e8e4,eave:2.9}:{});for(let j=0;j<(low?3:9);j++)k.person(x+3.6+3.4*r(),0,z-5+10*r(),false,r()*6);if(i%2)peaks(k,{x:x-.6,z:z+9.4,yaw:PI/2,long:5,wide:5,eave:2.6,rise:2.6,n:1,ground:0,guys:!low,steep:1.5})}
+ const {k,end}=works(s,167,[1024,512]),{b,low,r}=k,T=(x:number,z:number,yaw:number,long:number,wide:number,o:Record<string,unknown>={})=>pavilion(k,{x,z,yaw,long,wide,eave:2.6,rise:1.7,bay:low?8:4,floor:.12,sides:['open','white','white','white'],tones:[0xc9c8bf,0xb7b8b1,0xd0cec4],folds:1,...o} as never)
+ for(const [i,z] of [16,2,-12,-27,-44,-60,-77].entries()){const x=-73-abs(z+30)*-.02-(i%2)*1.2-(z<-20?6:0);T(x,z,PI/2-.06,10+(i%3)*2.4,5.4+(i%2)*1.6,i%3===1?{tones:[0xb9bcb9,0xc6c6c0],eave:2.9}:{});for(let j=0;j<(low?3:9);j++)k.person(x+3.6+3.4*r(),0,z-5+10*r(),false,r()*6);if(i%2)peaks(k,{x:x-.6,z:z+9.4,yaw:PI/2,long:5,wide:5,eave:2.6,rise:2.6,n:1,ground:0,guys:!low,steep:1.5})}
  for(const [x,z,t,l,w] of [[-31,78,.4,16,8],[-46,66,.75,12,6],[-14,86,.05,14,7],[27,92,PI,20,10],[52,96,PI-.1,14,8]] as const)T(x,z,t,l,w,{sides:['white','white','white','white']});for(let i=0;i<4;i++)peaks(k,{x:-22+i*7.6,z:76-i*.8,yaw:.1,long:5.4,wide:5.4,eave:2.7,rise:2.7,n:1,ground:0,guys:!low,steep:1.5,colour:i===2?0x34588f:0xf1f1ec})
  // Horse boxes behind the bent stand, the barn beyond the far corner.
  for(let i=0;i<9;i++)box_(k,34+i*4.6,104+1.4*sin(i*2),(i%2)*.06-.02,[0xe9eae8,0x24344f,0xdfe1df,0x6b1f28,0xe9eae8][i%5],i%3===1?6.2:8.6)

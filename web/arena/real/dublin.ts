@@ -140,7 +140,7 @@ function grandstand(s:Stage){
 function gateside(s:Stage,screens:NonNullable<Built['screens']>){
  const {k,end}=works(s,103,[1024,1024]),{b,low,print,r}=k,W=paint('timber',0xeeede6),G=paint('timber',bottle),lead=paint('sheet',verdigris)
  // The pavilion goes on where the stand ends. Its floor is a hand above the grass, its front is open.
- {const x=51.3,z=40.6,yaw=-PI/2,long=40,wide=14.6,f=new Face(b,x,.5,z,yaw),T:At[]=[],C:At[]=[];pavilion(k,{x,z,yaw,long,wide,eave:3.7,rise:3.6,bay:low?10:5,floor:.5,skirt:0xe6e6e0,sides:['open','glass','white','glass'],gable:['glass','glass'],roof:0xf1f1ec} as never)
+ {const x=51.3,z=40.6,yaw=-PI/2,long=40,wide=14.6,f=new Face(b,x,.5,z,yaw),T:At[]=[],C:At[]=[];pavilion(k,{x,z,yaw,long,wide,eave:3.7,rise:3.6,bay:low?10:5,floor:.5,skirt:0xe6e6e0,sides:['open','glass','white','glass'],gable:['glass','glass'],tones:[0xc8c7bf,0xb8b9b3,0xcfcdc4,0xaeb0ac],folds:1} as never)
   b.slab(paint('timber',0x8f8a7d),x,.42,z,wide,.16,long,'b');f.box(paint('canvas',0xe9e9e3),-long/2,long/2,-.5,.06,wide/2-.05,wide/2+.02,'k');fence(b,f.at(-long/2+.1,0,wide/2-.12),f.at(long/2-.1,0,wide/2-.12),1.02,'tube',low);f.box(paint('canvas',0x2a3a63),-long/2,long/2,.15,.85,wide/2-.10,wide/2-.06,'k')
   for(let i=0;i<(low?14:36);i++){const u=-long/2+1.8+(long-3.6)*((i*.618)%1),o=-wide/2+2.4+(wide-4.4)*((i*.381)%1),p=f.at(u,0,o);T.push(p);for(let j=0;j<4;j++){const a=j*PI/2+i,q=f.at(u+.92*cos(a),0,o+.92*sin(a));C.push([q[0],q[1],q[2],atan2(p[0]-q[0],p[2]-q[2])]);if(r()<.8)k.person(q[0],q[1],q[2],true,r()<.6?yaw+(r()-.5):atan2(p[0]-q[0],p[2]-q[2]))}}
   for(let i=0;i<(low?10:34);i++)k.person(...f.at(-long/2+1+(long-2)*r(),0,wide/2-.6-.8*r()),false,yaw+(r()-.5)*.8);table(s,T);chair(s,C)}
