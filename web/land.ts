@@ -63,7 +63,7 @@ const raised:Record<string,readonly [number,number,number]>={monaco:[177,52,1.25
 const tone:Record<string,number>={monaco:.60,athens:.80}
 // How many times thicker the air stands before the hills by day than `murk` says. Over the harbour of Monaco on a summer day the mountain
 // behind the town is 100, 121, 153 in the light and 65, 86, 116 in the shade (0179 of the show's gallery).
-const summer:Record<string,number>={monaco:4,aachen:1.05,athens:1.9}
+const summer:Record<string,number>={monaco:2.5,aachen:1.05,athens:1.9}
 // The survey has the ground of a hill, not the beeches on its back: between two bearings the outline stands this much higher over the horizon.
 const wood:Record<string,readonly [from:number,to:number,by:number]>={aachen:[-38,-104,.34]}
 // Open land between the ring and the hills, in degrees clockwise from straight ahead: parcels of barley, cut hay and grass with a hedge on

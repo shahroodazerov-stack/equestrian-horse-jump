@@ -86,7 +86,7 @@ export const spots:Record<string,Spot>={
  // left of whoever looks at the town: its fronts are in blue shade with a bright edge, (104, 105, 118), the mountain darker still, (78, 98, 130),
  // the sand sparkles against the light, and a shadow is longer than the horse is high. From ten in the morning, as it was, all of it lay flat in the sun.
  // Thin cloud drawn out by the wind (0194), pale over the mountain: fat cumulus stood there that looked like thick paint.
- monaco:{plate:67,turn:0,sun:[106,38],sand:[.50,.505,.535],rig:day(5.2,[1.05,1,.93],1.5,1.45,.00036,{relief:1,glare:1.2,clear:.5,polar:.4,aureole:.3,even:.8,round:1.1,milk:-.25,wooded:.8}),clouds:false,mood:{most:.90,nook:.50,blue:194,film:[.50,.85,.036,.87],sky:1.04,contrast:1.06,fill:.70,open:1.14}},
+ monaco:{plate:67,turn:0,crowd:1.35,sun:[106,38],sand:[.75,.755,.85],rig:day(5.2,[1.05,1,.93],1.5,1.45,.00036,{relief:1,glare:1.2,clear:.5,polar:.4,aureole:.3,even:.8,round:1.1,milk:-.25,wooded:.8}),clouds:false,mood:{most:.90,nook:.50,blue:222,film:[.50,.85,.036,.87],sky:1.04,contrast:1.06,fill:.70,open:1.14}},
  // A February night. The lamps and what they do to the sand are in web/arena/shaqab.ts: here is only the sky over the hole
  // in the roof, navy with a little of the light of the town in it. The lens stands as fixed as in a hall.
  // Beside white poles its sand is two steps darker: 205, 195 and 183 of 255 on 0546, 199, 183 and 168 on 0330, 191, 176 and 155 on 0150.
@@ -285,13 +285,13 @@ nights.barcelona={plate:33,turn:0,crowd:1.36,glow:[128,8],sun:[128,8],sand:[.86,
 // Cascais rides on the Saturday from nine, and in June the last light stands over the Atlantic until ten: a clear sky, deep blue down to a pale
 // rim behind the stand, and the pines black before it. The lens is shut for the lamps: white troughs lie at 215 and the lawn at 129, 147, 80
 // in four photographs, and with the lens wide open the lawn was as yellow as a lemon.
-nights.cascais={plate:33,turn:0,crowd:1.38,glow:[128,8],sun:[128,8],rig:{sun:0,sky:.13,haze:.0004,disc:false,pale:.2},row:'blue',mood:{most:1.4,open:.62,fill:.22,contrast:1.14,sky:.05,balance:[.995,1,.985]},floods:floods.cascais}
+nights.cascais={plate:33,turn:0,crowd:1.7,glow:[128,8],sun:[128,8],rig:{sun:0,sky:.13,haze:.0004,disc:false,pale:.2},row:'blue',mood:{most:1.4,open:.62,fill:.22,contrast:1.14,sky:.05,balance:[.995,1,.985]},floods:floods.cascais}
 // Calgary under its lamps in September, an hour after the sun has gone behind the mountains: the west still has a rim of light.
 nights.calgary={...nights.cascais,crowd:1.5,glow:[72,6],sun:[72,8],rig:{...nights.cascais.rig,sky:.24},mood:{...nights.cascais.mood,balance:[1,1,1]},floods:floods.calgary}
 // Monaco rides its Grand Prix half an hour after the sun has gone behind the Tete de Chien. In the photographs of those evenings the sky is
 // deep blue with the last light under thin cloud over the hill, the town a dark slope full of windows, and the ring the only bright thing.
 // The public at the wall and in the stands wears white and has the masts full in the face: 225 in a shirt, 190 on a forehead (0059).
-nights.monaco={plate:62,turn:0,crowd:1.75,sun:[124,10],sand:[.80,.80,.635],dusk:true,rig:{sun:0,sky:.50,haze:.0004,disc:false,pale:.84},row:'blue',mood:{most:1.4,open:.62,fill:.26,contrast:1.12,sky:.28,balance:[.955,1,1.05],canopy:[2.6,2.8,2.6,.02]},floods:floods.monaco}
+nights.monaco={plate:62,turn:0,crowd:1.75,sun:[124,10],sand:[.715,.722,.60],dusk:true,rig:{sun:0,sky:.50,haze:.0004,disc:false,pale:.84},row:'blue',mood:{most:1.4,open:.62,fill:.26,contrast:1.12,sky:.28,balance:[.955,1,1.05],canopy:[2.6,2.8,2.6,.02]},floods:floods.monaco}
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}

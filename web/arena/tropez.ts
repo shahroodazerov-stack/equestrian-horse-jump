@@ -25,6 +25,7 @@ import type {P3} from './body'
 import {herd,schooling} from './far-end'
 import {Face} from './joinery'
 import {lot,washed} from './lived'
+import {cane,type Stand} from './real/cane'
 import type {Work} from './parts'
 import type {Setting} from './places'
 import type {Plant} from '../groves'
@@ -256,7 +257,7 @@ function atWork(k:Work,s:Stage,G:Put[]){
 function* whole(asked:Stage){
  const s=atHome(asked,28),green=garden(28,s.low,73)
  const lids:Lid[]=[{x:23,z:14.6,w:11.4,d:91,y:3.4},{x:4,z:68.6,w:49,d:15,y:3.5},{x:-7.9,z:-21,w:8.6,d:10.2,y:3.3},{x:11,z:-21,w:8.7,d:10.2,y:3.3},...blocks.map(q=>({x:-23.4,z:(q.z0+q.z1)/2,w:6.8,d:q.z0-q.z1-.6,y:4.9,through:.12}))],open=under(lids)
- const base=yard(s,1,open);ground(base.k);walk(base.k,green);base.end();const wind=palms(s,beach());yield
+ const base=yard(s,1,open);ground(base.k);walk(base.k,green);base.end();const wind=palms(s,beach());cane(s,reeds());yield
  for(const i of [0,1,2]){const y=yard(s,2+i,open);stand(y.k,s,i);y.end();yield}
  const tent=yard(s,6,open);long(tent.k,s,green);tent.end();yield
  const gate=yard(s,7,open);riders(gate.k,s);gate.end();yield
@@ -271,6 +272,12 @@ function* whole(asked:Stage){
  return {step:(q:ArrayLike<number>)=>{wind(q[0]);by(q[0]/120);air(q[0])},screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:1.12,dark:'#1a2747',colour:'#c3294f',title:'Grand Prix de Saint-Tropez',crest:()=>{}}),things:today(asked)?[{x:14.0,z:-13.2,r:1.2,h:1.7},{x:13.2,z:55.6,r:.9,h:1.7},{x:-12.9,z:-14.2,r:1.0,h:2.6},{x:-11.4,z:-14.1,r:1.0,h:2.6}]:[]}
 }
 // ---------------------------------------------------------------- what grows
+// The cane behind the car park, read off 0111: closed to the left of the arch and behind it, in clumps between the fan palms, and again
+// beyond the screen. Its plumes reach into the lower half of the sea.
+function reeds(){
+ const out:Stand[]=[],put=(x0:number,x1:number,z0:number,z1:number,n:number,h0:number,h1:number,k:number)=>{for(let i=0;i<n;i++){const r=(j:number)=>lot([i,j,k+610]),x=x0+(x1-x0)*r(1),z=z0+(z1-z0)*r(2);out.push({x,z,y:-1.05-.005*x-.012*(-140-z),h:h0+(h1-h0)*r(3)**1.4,seed:k*100+i})}}
+ put(-31,-13,-142,-153,44,5.0,7.0,1);put(-13,-2,-142,-150,18,4.2,6.0,2);put(6,17,-143,-152,16,4.6,6.4,3);put(19,41,-142,-154,30,4.4,6.6,4);put(-58,-33,-147,-160,28,4.2,6.4,5);return out
+}
 // Fan palms on slim stems at the clubs on both sides of the road, reeds on the wet field, oleander along the car park. The ring was
 // put into a wood of umbrella pines: their crowns touch over the way behind the stand and close round the ring where they warm up.
 function growth():Plant[]{
@@ -278,7 +285,7 @@ function growth():Plant[]{
  for(let i=0;i<17;i++)palm(-64-52*r(i,1),-150-60*r(i,2),6.5+4*r(i,3),i)
  // Between the car park and the beach the dune is grown over: mastic, tamarisk, wild olive and cane, higher than a man and closed from the
  // ground up, so that one sees nothing of the clubs but their roofs.
- const /* its feathery tops stand against the sea along half of the beach (0111) */kinds=['olive2','bamboo0','bamboo0','macro1','olive3','bush0','bamboo0','bamboo0'],belt=(x:number,z:number,i:number,k=1)=>{const n=kinds[floor(r(i,57)*8)],cane=n==='bamboo0',dark=n==='macro1',h=(dark?3.0+1.4*r(i,54):cane?4.4+1.8*r(i,54):3.6+2.4*r(i,54))*k;out.push({kind:'scrub',name:n,x,y:dark?-.3:n[0]==='o'?-.9:-.2,z,w:h*(dark?1.5:cane?.95:1.35+.5*r(i,55)),h,yaw:i*1.3,tint:(cane?.70:n==='bush0'?.42:.52)+.26*r(i,56)})}
+ const /* its feathery tops stand against the sea along half of the beach (0111) */kinds=['olive2','bamboo0','macro1','macro1','olive3','bush0','olive2','bamboo0'],belt=(x:number,z:number,i:number,k=1)=>{const n=kinds[floor(r(i,57)*8)],cane=n==='bamboo0',dark=n==='macro1',h=(dark?3.0+1.4*r(i,54):cane?4.4+1.8*r(i,54):3.6+2.4*r(i,54))*k;out.push({kind:'scrub',name:n,x,y:dark?-.3:n[0]==='o'?-.9:-.2,z,w:h*(dark?1.5:cane?.95:1.35+.5*r(i,55)),h,yaw:i*1.3,tint:(cane?.70:n==='bush0'?.42:.52)+.26*r(i,56)})}
  for(let i=0;i<120;i++){const x=-34+76*r(i,51);belt(x,-141.5-20*r(i,52)**1.3,i,.82+.34*Math.exp(-(((x-13)/6)**2))+.12*sin(x*.7))}for(let i=0;i<90;i++)belt(3+66*r(i,61),-160-22*r(i,62),i+130,.62);for(let i=0;i<70;i++)belt(-100+66*r(i,71),-150-26*r(i,72),i+250,.92)
  // Cane and rushes fill the wet field behind the long tent. They stand in thick clumps with worn gaps between them.
  for(let i=0;i<46;i++){const cx=42+62*r(i,41)**1.2,cz=-86+112*r(i,42),wide=4+9*r(i,43),n=floor(9+wide*2.1);for(let j=0;j<n;j++){const a=6.3*lot([i,j,51]),d=wide*lot([i,j,52])**.5,x=cx+d*cos(a)*1.3,z=cz+d*.8*sin(a),h=(2.6+1.5*lot([i,j,53]))*(1-.25*d/wide);if(x<39.4||z>29)continue;out.push({kind:'scrub',name:'bamboo0',x,y:0,z,w:h*(.8+.4*lot([i,j,54])),h,yaw:a*3,tint:.62+.4*lot([i,j,55])})}}
@@ -293,5 +300,5 @@ function growth():Plant[]{
  return out
 }
 export const ramatuelle:Setting={fair:null,whole,
- land:{keep:(x,z,h)=>!(x>-28.6&&x<36&&z>-140&&z<112),plants:growth(),parasols:undefined,chop:1.3,crests:8,open:1,deep:0x0b4463,shallow:0x3a93a0,offing:0x062c56,lawn:0x4f6433,field:0x676f42,soil:0x7a6a54}}
+ land:{keep:(x,z,h)=>!(x>-28.6&&x<36&&z>-140&&z<112),plants:growth(),parasols:undefined,chop:1.3,crests:3.2,open:1,deep:0x0b4463,shallow:0x3a93a0,offing:0x062c56,lawn:0x4f6433,field:0x676f42,soil:0x7a6a54}}
 void cos;void handrail;void parasol

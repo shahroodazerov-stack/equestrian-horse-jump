@@ -4,6 +4,7 @@
 // Everything follows from where the seats are, so a replay fills the same ones.
 import type {Does} from './crowd-tasks'
 import type {Pace} from './crowd-walk'
+import {stops} from '../../content/circuit'
 import type {Course} from '../../content/courses'
 import {floorOf,inside,sideOf,type Floor} from '../../content/small'
 import type {Person} from '../crowd'
@@ -12,7 +13,7 @@ import {attendance} from '../season'
 import {stature} from './crowd-bodies'
 import type {ScanName,Wear} from './crowd-scans'
 import {flagged,mirrored,others} from './crowd-rest'
-import {dressedUp,logeCloth,looks,settledAt} from './crowd-loge'
+import {dressedUp,logeCloth,looks,lunching,settledAt} from './crowd-loge'
 import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,pale,placeOf,railKit,seatedKit,standingKit,warmth,wool} from './crowd-wardrobe'
 
 const {floor,min,max,abs,sin,cos,hypot,round,PI,atan2}=Math
@@ -162,11 +163,12 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
   })
  })
  // The boxes are sold out, and nobody there has wandered in from the stand.
+ const lunch=!course?.night&&course?.circuit?.hour!=='evening'&&lunching.has(stops[course?.circuit?.site??0]?.place??'')
  for(const p of people)if(p.role&&free(p)){
   // Nobody sits near their double here either, and with so few to choose from the one comes who is furthest from it.
   const r=rand(place(p)^4211),sheet=p.stand?'standing':'seated',from=looks[sheet],alike=(l:typeof from[number])=>{let d=6;for(const q of out)if(q.role&&q.sheet===sheet&&q.who===l.who&&q.figure===l.figure)d=min(d,hypot(q.x-p.x,q.z-p.z));return d}
   let look=from[0],top=-1;for(const l of from){const s=alike(l)*(.55+.45*r())*min(1.25,.62+.25*l.often);if(s>top){top=s;look=l}}
-  const who=look.who,q:Guest={...p,who,sheet,...(look.figure?{figure:look.figure,weave:0}:{}),cloth:logeCloth(look,r(),r()),mirror:r()<.5,tilt:(r()-.5)*.07,size:stature(r()),packed:0,sky:1,follow:r()<.2?.25:.85+.2*r()}
+  const who=look.who,q:Guest={...p,who,sheet,...(look.figure?{figure:look.figure,weave:0}:{}),cloth:logeCloth(look,r(),r(),lunch),mirror:r()<.5,tilt:(r()-.5)*.07,size:stature(r()),packed:0,sky:1,follow:r()<.2?.25:.85+.2*r()}
   if(!p.stand){q.rest=settledAt(r());q.mirror=mirrored(who,q.rest[0],r()<.5?1:-1)??q.mirror}
   out.push(q)
  }
