@@ -10,11 +10,12 @@ import {actor,bearing,natures,restless,swings as comesRound,tie,toBoard,type Nat
 import {ASKS,ask,compiled,HOLD,STEP,LAID,MOST,scripted,WHERE,type Bodies} from './crowd-body'
 import {sitting} from './crowd-reach'
 import {buildOf,does,doing,type Tool} from './crowd-tasks'
-import {girth,trousers,trousersGL} from './crowd-bodies'
+import {bared,girth,hemGL,trousers,trousersGL} from './crowd-bodies'
 import {closed} from './crowd-hands'
 import {buttons,clothGL,creases} from './crowd-cloth'
 import {hairOf,headGL,sight,type Sight,scarves} from './crowd-heads'
 import {crowdLight,crowdLit,toneOf} from './crowd-light'
+import {hemmed} from './crowd-wardrobe'
 import {picture} from '../view/textures'
 import {eachPicture,near,neighbourhood,share,type Lens} from './crowd-near'
 import {handed} from './crowd-rest'
@@ -102,18 +103,22 @@ const stoolHip=.455,chairHip=.535,seats=new WeakMap<Float32Array,Map<number,Floa
 function seated_(turns:Float32Array,at:number,J:Float32Array,chair:boolean,way:number){
  let known=seats.get(turns);if(!known)seats.set(turns,known=new Map());const key=at*16+way*2+ +chair;let t=known.get(key);if(!t)known.set(key,t=sitting(turns,at,J,way,chair?chairHip-stoolHip:0));return t
 }
+const legs_={seated:hemmed('seated'),standing:hemmed('standing'),rail:hemmed('rail')}
 const wide=72,{sin,cos,atan2,sqrt,hypot,min,max,abs,PI}=Math
 const bind=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;
  attribute vec4 limb,pull,faceA,faceB;attribute float tilt;
  vec3 unfold(float n){vec2 o=vec2(floor((n+32768.)/256.),mod(n+32768.,256.))/127.5-1.;float y=1.-abs(o.x)-abs(o.y),t=max(0.,-y);return normalize(vec3(o.x-(o.x>=0.?t:-t),y,o.y-(o.y>=0.?t:-t)));}
+${hemGL}
  // Centroid: at an outline the middle of a pixel lies beyond the triangle, and its place on the picture on somebody else's sleeve.
  varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;varying vec4 around;flat varying int slot_;flat varying float layer_,what_,wear_;varying vec3 bent_;
  vec3 posed(){
   slot_=int(getIndirectIndex(gl_DrawID));vec4 mood_=SLOT(55),set_=SLOT(54);layer_=set_.x;what_=limb.w;bool light=what_>7.5;on_=light?uv/8192.:uv/1024.;
   rest_=position/6000.;vec3 p=light?rest_:rest_+(faceA.xyz*mood_.y+faceB.xyz*mood_.z+vec3(faceA.w,faceB.w,0.)*mod(mood_.w,2.))/2000.;
   float thing=floor(pull.w*255.+.5);wear_=floor(thing/16.);thing-=16.*wear_;if(thing>.5){vec3 hand=SLOT(57).xyz;p=hand+(p-hand)*(thing<1.5?SLOT(56).x:thing<2.5?SLOT(56).y:SLOT(56).z);}
+  // A bare leg is slimmer than what somebody else wore for the picture: from the hem down it is drawn in toward its own middle, most at the ankle.
+  {float own_=SLOT(59).w;if(own_>1.5&&own_<4.&&(what_<.5||what_>7.5&&what_<8.5)&&rest_.y<-.20){float y=rest_.y,k=smoothstep(hem_(own_)+.01,hem_(own_)-.03,y)*(.13+.20*smoothstep(-.52,-.74,y))*(1.-smoothstep(-.775,-.815,y));vec2 mid=vec2(.022-.045*smoothstep(-.35,-.62,y),(.125-.13*(y+.30))*sign(rest_.z));p.xz=mix(p.xz,mid,k);}}
   // A nose and brows look through glasses that lie close.
   if(limb.w>4.5&&limb.w<5.5&&uv.y>944.&&uv.x>87.&&uv.x<229.)p.x+=.005;
   // A sleeve. How far its arm is bent, how much this place looks into the bend, and how far above the elbow it lies. Cloth
@@ -157,7 +162,7 @@ const dressing=(m:T.Material,stage:{value:T.DataTexture})=>(s:T.WebGLProgramPara
   #include <shadowmap_vertex>`).replace('#include <uv_vertex>','').replace('#include <uv_pars_vertex>','')
 }
 
-export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number},ringed:{value:number},turns:{value:number},browns:{value:number}},most:number,rain?:Rain,jobs:Guest[]=[],hall=false,worn:{seat(lines:number,who:(row:number)=>number):void}[]=[]){
+export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number},ringed:{value:number},turns:{value:number},browns:{value:number},bared:{value:number}},most:number,rain?:Rain,jobs:Guest[]=[],hall=false,worn:{seat(lines:number,who:(row:number)=>number):void}[]=[]){
  // A card with two people on it becomes two figures, each at half an arm from the middle.
  const crew:Guest[]=[],turnsOf:(Float32Array|undefined)[]=[],acts:(string|undefined)[]=[],firstOf=new Int32Array(list.length+1)
  list.forEach((g,i)=>{
@@ -219,7 +224,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   vec3 sunned=mix(vec3(.87,.825,.78),vec3(1.05,1.045,1.04),SLOT(65).z);
   if(light){
    vec4 s_=texture(smalls,vec3(on_,layer_)),dye=SLOT(53);if(head_>0.)s_.rgb=mix(s_.rgb,textureGrad(heads,vec3(hu_,layer_),hx_,hy_).rgb,head_);if(kind_>4.5&&hall_>.5)discard;if(SLOT(60).w>.5)s_.rgb=crewShirt(s_.rgb,dye.rgb);float own_=smoothstep(.34,.70,s_.a),dark_=1.;if(rest_.y<-.80&&(kind_<.5||kind_>2.5))s_.rgb=shoes_(s_.rgb,SLOT(59).w);else if(kind_>.5&&kind_<1.5)s_.rgb=skin_(s_.rgb)*sunned;
-   if(kind_<.5){if(own_<.5)s_.rgb=rest_.y<-.04||s_.a>.10&&rest_.y<.20?trousers_(s_.rgb,SLOT(59).w):from_.y>.03||from_.x>.08&&from_.y>-.03?cap_(s_.rgb,SLOT(59).w):s_.rgb;vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.35*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
+   if(kind_<.5){if(own_<.5)s_.rgb=rest_.y<-.04||s_.a>.10&&rest_.y<.20?trousers_(s_.rgb,SLOT(59).w,rest_.y):from_.y>.03||from_.x>.08&&from_.y>-.03?cap_(s_.rgb,SLOT(59).w):s_.rgb;vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.35*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
    diffuseColor.rgb=s_.rgb*mix(vec3(.88),dye.rgb,own_)*SLOT(54).y*dark_;
    // Here too hair begins on the skin and the body of it further in. A wreath around a bald head was a grey box at the temple.
    if(kind_>.5&&kind_<2.5&&from_.x>-.05){
@@ -273,7 +278,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    c_.rgb=mix(skin_(c_.rgb)*sunned,max(c_.rgb,ink_(SLOT(66).w)*.62*(.75+14.*dot(c_.rgb,vec3(.3333)))),dark);}
   if(kind_<.5){
    // Trousers go on under a shirt, and where it rides up they are not of another colour.
-   if(own_<.5)c_.rgb=rest_.y<-.04||wear_>1.5&&rest_.y<.20?trousers_(c_.rgb,SLOT(59).w):from_.y>.03||from_.x>.08&&from_.y>-.03?cap_(c_.rgb,SLOT(59).w):c_.rgb;
+   if(own_<.5)c_.rgb=rest_.y<-.04||wear_>1.5&&rest_.y<.20?trousers_(c_.rgb,SLOT(59).w,rest_.y):from_.y>.03||from_.x>.08&&from_.y>-.03?cap_(c_.rgb,SLOT(59).w):c_.rgb;
    vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_)),bunch=0.;vec3 q=seam_(rest_,slant_,cut);
    if(alt.w>.5&&own_>.1){float t=weave_(q,alt.w,cut.z,px);dye.rgb=mix(dye.rgb,alt.rgb,t);if(alt.w>8.5)lean_=normalize(lean_-vec3(0.,.55*sin(6.2831853*(q.y/.058+.5))*(1.-smoothstep(.01,.03,px)),0.)*step(q.z,.5));}
    bunch=cut.w*bunch_(q,rest_,px);vec3 g=crease_(q,rest_,cut.z);bool torso=q.z<.5||rest_.y<-.04;
@@ -465,7 +470,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    dressed[slot]=i;const v_=toneOf(p.phase),wear=(t:number,w:number)=>{D[row+t*4+3]=w},m=team[own[i]]?.eye
    const worn_=scan_&&p.dressed,top_=worn_?worn_.top:p.cloth===0xcfccc3&&scan_?undefined:p.cloth,low_=worn_?worn_.legs:p.alt;tone.setHex(top_??0xcfccc3);put(53,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.size*flip);tone.setHex(low_??0);put(64,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],scan_?(low_===undefined?0:1)+(top_===undefined?0:2):p.weave??0)
    put(57,J[39],J[40],J[41],o.held);const crown=scan_&&folk!.crown(scanAt(i));put(63,crown?crown[0]:J[15],crown?crown[1]:J[16],crown?crown[2]:J[17],0);if(!scan_)put(65,J[25],abs(J[26]),p.phase*3.31%1,(.75+.5*(p.phase*5.77%1))*(p.job==='hand'||p.job==='crew'?.6:p.job==='lane'?.4:1));if(m)put(66,m[0],m[1],m[2],hair_[i])
-   wear(58,girth(p.phase));wear(59,p.job?0:trousers(p.phase));wear(60,p.cloth!==0xcfccc3&&crewWho.includes(p.who??-1)&&p.figure?.startsWith('standing')?1:0);wear(61,buttons(p));wear(62,0)
+   wear(58,girth(p.phase));wear(59,p.job?0:bared(p.phase,live.bared.value,p.scan?0:legs_[p.sheet]?.[p.who??0]??0)||trousers(p.phase));wear(60,p.cloth!==0xcfccc3&&crewWho.includes(p.who??-1)&&p.figure?.startsWith('standing')?1:0);wear(61,buttons(p));wear(62,0)
     // The hair of a scan, and the two colours of the cap.
     if(scan_){tone.setHex(p.mane??0);put(65,tone.r,tone.g,tone.b,p.mane===undefined?0:1);tone.setHex(p.hat?.[0]??0);put(66,tone.r,tone.g,tone.b,p.hatted||p.wears?.includes('cap')?1:0);tone.setHex(p.hat?.[1]??0x1b1d21);put(67,tone.r,tone.g,tone.b,/* How wide the hat is, a cap with a minus. Not beside the crown: there stands how far somebody has turned into a card, and from forty metres every face wore a black band. */crown&&p.brimmed?crown[3]:crown&&(p.hatted||p.wears?.includes('cap'))?-crown[3]:0)}
   }

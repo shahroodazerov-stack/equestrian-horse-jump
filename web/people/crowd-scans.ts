@@ -256,8 +256,8 @@ ${crowdLight}
     c_*=1.+cloth.b*mix(1.15,.72,smoothstep(.10,.34,dot(c_,vec3(.2126,.7152,.0722))))*lines_;}
    float covered=max(cloth.r,max(cloth.g,cloth.b));
    skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));
-   // Through the gap over the strap of a cap one looks into a hollow head, at the inner side of a brow with the sun on it. There is hair in there.
-   if(SLOT(66).w>.5&&rest_.y>brim[me].y-.12&&dot((viewMatrix*vec4(slope_,0.)).xyz,normalize(vViewPosition))<-.10*length(slope_)){within_=1.;covered=1.;skin_=0.;cloth=vec3(0.,0.,.04);c_=mix(vec3(1.25,.95,.70)*max(mean[me].z,.012),mane.rgb,mane.a)*(.45+.35*lane_(rest_.z*140.+3.*lane_(rest_.y*60.)));}
+   // Through the gap over the strap of a cap one looks into a hollow head, at the inner side of a brow with the sun on it. There is hair in there. Only there: some of them were scanned with the arms held out as high as the neck, and those are no heads.
+   if(SLOT(66).w>.5&&rest_.y>brim[me].y-.06&&abs(rest_.z)<.13&&dot((viewMatrix*vec4(slope_,0.)).xyz,normalize(vViewPosition))<-.10*length(slope_)){within_=1.;covered=1.;skin_=0.;cloth=vec3(0.,0.,.04);c_=mix(vec3(1.25,.95,.70)*max(mean[me].z,.012),mane.rgb,mane.a)*(.45+.35*lane_(rest_.z*140.+3.*lane_(rest_.y*60.)));}
    // Skin gives back a third of the light and no more. In a studio it was lit until it was as light as paper, and under our sun arms were chalk.
    // How light it is there says the skin round about and not the point itself, or brows, lids and lips fade with the forehead and a face has no features at five metres.
    {const vec3 L=vec3(.2126,.7152,.0722);float y_=max(dot(c_,L),1e-3),b_=y_;if(skin_>.2&&around.w<18.)b_=mix(clamp(dot(texture(tiles,vec3(on_,layer_),3.).rgb,L),y_*.5,y_*2.),y_,smoothstep(10.,18.,around.w));

@@ -342,10 +342,15 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
    ${driftShader}
    // Through a long lens one point of the plate covers four of the picture and more, and the squares it was packed in stand at the
    // edge of every cloud. There the sky is as soft as a lens leaves what lies kilometres behind the horse.
+   // What the plate no longer holds is drawn: the edge of a cloud is torn into rags of rags, down to a quarter of a point. A smooth
+   // patch of white in a replay looked like a picture out of focus.
    float lens_=1.;
+   float speck_(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+   float rag_(vec2 p){vec2 i=floor(p),f=p-i;f*=f*(3.-2.*f);return mix(mix(speck_(i),speck_(i+vec2(1.,0.)),f.x),mix(speck_(i+vec2(0.,1.)),speck_(i+vec2(1.,1.)),f.x),f.y)-.5;}
+   vec2 torn_(vec2 p){vec2 w=vec2(0.);float a=9.;p/=13.;for(int i=0;i<6;i++){w+=a*vec2(rag_(p),rag_(p+vec2(37.7,91.3)));p=mat2(.8,.6,-.6,.8)*(p+w*.02)*2.07;a*=.56;}return w;}
    vec3 drawn(sampler2D s,vec2 at){
     float long_=smoothstep(.55,.28,lens_*float(textureSize(s,0).x)*.15915);if(long_<=0.)return texture2D(s,at).rgb;
-    vec2 px=2.6/vec2(textureSize(s,0));vec4 sum=vec4(0.);for(int i=-2;i<3;i++)for(int j=-2;j<3;j++)sum+=vec4(texture2D(s,at+vec2(i,j)*px).rgb,1.)*exp(-.30*float(i*i+j*j));
+    vec2 px=1./vec2(textureSize(s,0));at+=long_*px*torn_(at/px);px*=1.7;vec4 sum=vec4(0.);for(int i=-2;i<3;i++)for(int j=-2;j<3;j++)sum+=vec4(texture2D(s,at+vec2(i,j)*px).rgb,1.)*exp(-.30*float(i*i+j*j));
     return mix(texture2D(s,at).rgb,sum.rgb/sum.a,long_);
    }
    // Open blue changes so slowly that one step of eight bits is a stripe as wide as a hand in the picture. Where the sky round a
