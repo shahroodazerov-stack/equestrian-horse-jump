@@ -485,9 +485,9 @@ function fabric(k:ReturnType<typeof works>['k'],[X,Z,turn,H,W,Y]:(typeof cloths)
 // So many metres along the front of the great clubhouse and so many behind it.
 const behindHall=(u:number,d:number):Corner=>[55.2+u*cos(-2.228)-d*sin(-2.228),8.9-u*sin(-2.228)-d*cos(-2.228)]
 const trees:Plant[]=([...trunks.map(([x,z],i)=>{const h=[19.6,19.4,18.6,19.0,18.4,18.0][i];/* From the stand one sees grey trunks to twice the height of a rider, then upright heads, ragged at the top, all of one grey green, with sky between them. */return {...tree(x,z,h*1.07,i,[.50,.47,.46,.49,.44,.47][i],i%3===1?'poplar0+':'poplar2+'),y:-.07*h}}).map(leafy),
- // They have two or three stems from one root. The outer ones lean away from each other over the lawn, each with a head of its own, so that a tree of
- // nineteen metres is fourteen wide and its lowest leaves hang four metres over the grass (0223).
- ...trunks.flatMap(([x,z],i)=>(i%3?[0]:[0,1]).map(j=>{const h=[16.4,17.0,15.2,16.2,15.6,14.8][i]*(j?.80:1),a=i*2.3+j*(2.5+.4*sin(i*3)),d=j?3.3:2.9;return {...tree(x+d*cos(a),z+d*sin(a),h*1.12,i+3+j*2,.80,(i+j)%2?'poplar5+':'poplar6+'),y:-.12*h,tint:.94+.05*j}})).map(leafy),
+ // Two of them have a second stem from the same root. It leans away over the lawn with a head of its own, and its lowest leaves hang four metres
+ // over the grass (0223).
+ ...trunks.flatMap(([x,z],i)=>(i%3?[]:[0]).map(j=>{const h=[16.4,17.0,15.2,16.2,15.6,14.8][i],a=i*2.3,d=2.9;return {...tree(x+d*cos(a),z+d*sin(a),h*1.12,i+3+j*2,.80,(i+j)%2?'poplar5+':'poplar6+'),y:-.12*h,tint:.94+.05*j}})).map(leafy),
  // Behind the great clubhouse they are older than the house and stand half as high again as its ridge, a spruce among them (0224).
  ...([[-19,20,24.5,'poplar0+'],[-13.5,25,19.5,'poplar2+'],[-7,31,21,'poplar1+'],[1.6,21,27.0,'poplar1+'],[7.6,24,25.0,'poplar0+'],[12.5,33,22,'poplar2+'],[18.2,22,23.5,'poplar0+'],[24,29,21,'poplar1+']] as const).map(([u,d,h,name],i)=>{const [x,z]=behindHall(u,d);return {...tree(x,z,h,i+7,.60,name),y:-.10*h,tint:.62+.10*(i%3),dye:[1.75,1.72,1.45] as [number,number,number]}}),
  ...([[-1.6,20,21.5],[-15.5,24,16.5],[14.6,27,18]] as const).map(([u,d,h],i):Plant=>{const [x,z]=behindHall(u,d);return {kind:'pine',x,y:0,z,w:h*.34,h,yaw:i*2.1,tint:.9}}),
