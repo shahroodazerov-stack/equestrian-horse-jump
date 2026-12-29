@@ -48,7 +48,7 @@ u32 spray(Span<const Plume> plumes, f32 damp, const f32 grain[3], Span<f32> matr
       const F4 speed = F4(.14f) + (F4(.28f) + F4(1.54f) * lots.next()) * energy, t = F4(p.age) - lots.next() * F4(.028f), size = lots.next();
       const F4 diameter = (F4(.076f) + F4(.204f + .109f * damp) * exp(F4(2.27f) * log(max(size, F4(1e-9f))))) * F4(.67f + .54f * p.energy);
       const F4 shade = (F4(.77f) + F4(.72f) * lots.next() - F4(.13f * damp) * size) * F4(1 - .5f * p.wet), spin = (lots.next() - F4(.5f)) * F4(22.f);
-      B4 here = t >= F4::zero() & I4(0, 1, 2, 3) < I4(i32(p.count - j));
+      B4 here = (t >= F4::zero()) & (I4(0, 1, 2, 3) < I4(i32(p.count - j)));
       if (!any(here)) continue;
       // Exact flight under gravity and a drag that grows with speed. Small dry grains lose theirs before the damp clumps do.
       const F4 light = one - size, drag = F4(.42f) + F4(dry * 2.13f) * light * light, pull = g + drag * vy, elapsed = slowed(drag, t);
@@ -62,7 +62,7 @@ u32 spray(Span<const Plume> plumes, f32 damp, const f32 grain[3], Span<f32> matr
           hit -= (vy * e - g * (hit - e) / drag) / (vy - pull * e);
         }
         const F4 age = t - hit, at = slowed(drag, hit), up = (pull * at - vy) * F4(.085f + .23f * dry) * (F4(.66f) + F4(.34f) * size), rise = age * (up - F4(4.905f) * age);
-        here = here & (~down | (t <= F4(2.f) * vy / g + F4(.095f) & vy >= F4(.68f) & rise > F4::zero()));
+        here = here & (~down | ((t <= F4(2.f) * vy / g + F4(.095f)) & (vy >= F4(.68f)) & (rise > F4::zero())));
         h = select(down, rise, h), vertical = select(down, up - g * age, vertical), travel = select(down, at + F4(.34f) * age * (one - drag * at), travel);
       }
       const u32 fly = mask(here);
