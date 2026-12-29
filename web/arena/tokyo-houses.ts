@@ -123,7 +123,7 @@ export function hall(s:Stage){
  // Photographs 1063 and 1289 taken together have its glass at z 83, its eave nine metres before it and the deck of the guests between.
  const k=yard(s,0,83,PI,'Riding hall'),{b}=k,l=-37.2,r=38.2
  const line:[number,number][]=[[9.1,17.95],[4.8,16.95],[-.4,15.95],[-6.6,14.5],[-13.4,13.2],[-20.5,11.95],[-28.5,10.85],[-41,9.35],[-58,8],[-70,7.7]],mid=(l+r)/2,w=(r-l)/2
- door(k,l,r,wall,!!s.night)
+ door(k,l,r,!!s.night)
  front(k,l,r,5.7,9.15,-.5,1.55,8.3,()=>false,k.open);indoors(k,l,r,s.evening?2.3:s.night?.5:1)
   // Of an evening three rooms of the foyer are in use (1063).
   if(s.night)behind(0,83,PI,s.root,[[l+1,r,8.62,-.42,3.08,.34]],[[-31.5,-19.6,5.9,8.5,-.42,.42],[-6.8,-1.2,5.9,8.5,-.42,.2],[15.3,24.4,5.9,8.5,-.42,.34]])

@@ -12,11 +12,10 @@ const {sin,cos,floor,round,PI}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
 // In the frame of the hall: x runs along its front to the left of the rider, z out to the ring. The lane of the riders lies on x 30.
 const X=30,W=2.75,H=4.15
-export function door({b:front,low,root}:Yard,l:number,r:number,wall:()=>ReturnType<typeof paint>,dark:boolean){
+export function door({low,root}:Yard,l:number,r:number,dark:boolean){
  const b=new Body(),room=group(root)
  const x0=X-W,x1=X+W,steel=()=>paint('steel',0x2b2d31),plaster=()=>paint('render',0xb7b1a5),board=()=>paint('timber',0x8b6b49),mat=paint('fibre',0x2d2c2c),sand=paint('render',0x92795a),lid=()=>paint('render',0x37342f),galv=()=>paint('zinc',0xa3a7a8),lights=group(root)
- // The front in three pieces round it, a frame of steel, and the leaf of ribbed sheet on its rail, slid to one side.
- for(const [a,c,y0,y1] of [[l,x0,0,5.2],[x1,r,0,5.2],[x0,x1,H,5.2]] as const)front.slab(wall(),(a+c)/2,(y0+y1)/2,-.14,c-a,y1-y0,.28,'t')
+ // The brick round it stands in tokyo-under.ts. A frame of steel, and the leaf of ribbed sheet on its rail, slid to one side.
  for(const x of [x0,x1])b.slab(steel(),x,H/2,-.1,.16,H,.44,'b');b.slab(steel(),X,H+.06,-.1,x1-x0+.16,.18,.44,'')
  b.bar(galv(),[x0-5.7,H+.34,.24],[x1+.3,H+.34,.24],.10,.14)
  {const a=x0-5.45,c=x0-.05,n=low?1:18;b.slab(paint('sheet',0x50545c),(a+c)/2,H/2+.06,.2,c-a,H+.1,.07,'');if(!low)for(let i=0;i<=n;i++)b.slab(paint('sheet',0x5b6068),a+(c-a)*i/n,H/2+.06,.25,.05,H+.1,.04,'tbk');for(const y of [.12,H*.52,H])b.slab(steel(),(a+c)/2,y,.26,c-a,.12,.05,'k');for(const x of [a+.6,c-.6])b.slab(steel(),x,H+.24,.24,.18,.3,.09,'');b.slab(galv(),c-.35,1.3,.31,.05,.5,.05,'')}
