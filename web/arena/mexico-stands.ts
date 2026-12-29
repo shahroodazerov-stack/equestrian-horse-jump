@@ -78,16 +78,16 @@ export function sailcloth(low:boolean){
   }}
 }
 export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailcloth>){
- const {b,low}=k,n=p.cloth.length,long=n*bay,L=long/2,f=new Face(b,p.x,0,p.z,p.yaw),grey=[0x757d84,0x6d767e,0x7d858a],blue=0x25354f,rear=grey.map(c=>paint('render',c)),lining=paint('canvas',0x23262e),inner=paint('canvas',0x565c66),M=paint('steel',post),A=paint('steel',0x7c828a)
+ const {b,low}=k,n=p.cloth.length,long=n*bay,L=long/2,f=new Face(b,p.x,0,p.z,p.yaw),grey=[0x757d84,0x6d767e,0x7d858a],blue=0x25354f,rear=grey.map(c=>paint('render',c)),lining=paint('canvas',0x23262e),inner=paint('canvas',0x565c66),M=paint('steel',post),/* A pale strip of cloth lies over every frame. */E=paint('render',0xb4b9bd)
  const [sd,sh]=p.shade??[0,0],own=(i:number)=>p.cloth[i]==='n'?blue:grey[floor(3*lot(i,p.x,2))]
  // The height of the cloth over the depth: a quarter of an egg up to the ridge and a long fall behind it.
  const R=(d:number)=>d<p.crest?p.eave+(p.ridge-p.eave)*(1-(1-d/p.crest)**2.15):p.ridge-(p.ridge-p.back)*((d-p.crest)/(p.deep-p.crest))**1.22
  const D=(v:number)=>v<.55?p.crest*(v/.55)**1.5:p.crest+(p.deep-p.crest)*(v-.55)/.45
  // Between two frames the hem is cut in a bow, and the cloth is drawn in a little.
- const P=(drop:number)=>(u:number,v:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6)),d=D(v),bow=4*e*(1-e);return f.at(-L+u*long,R(d)-drop+(low?0:.30*bow*max(0,1-d/1.5)-.07*sin(PI*e)*min(1,d/2)),-d)}
+ const P=(drop:number)=>(u:number,v:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6)),d=D(v),bow=4*e*(1-e);return f.at(-L+u*long,R(d)-drop+(low?0:(sd?.07:.30)*bow*max(0,1-d/1.5)-.07*sin(PI*e)*min(1,d/2)),-d)}
  const nu=low?n:n*6,nv=low?6:14;for(let i=0;i<n;i++)sail.bay(P(0),i/n,(i+1)/n,low?1:16,low?nv:40,own(i),i+p.x*3+p.z,1);membrane(b,lining,(u,v)=>P(.10)(u,1-v),nu,low?4:9,false)
  for(let i=0;i<=n;i++){
-  const u=-L+i*bay+(i===0?.06:i===n?-.06:0),m=low?5:12;for(let j=0;j<m;j++){const a=D(j/m),c=D((j+1)/m);b.bar(A,f.at(u,R(a)+.02,-a),f.at(u,R(c)+.02,-c),.11,.10,false);if(!low)b.bar(M,f.at(u,R(a)-.2,-a),f.at(u,R(c)-.2,-c),.12,.22,false)}
+  const u=-L+i*bay+(i===0?.06:i===n?-.06:0),m=low?5:12;for(let j=0;j<m;j++){const a=D(j/m),c=D((j+1)/m);b.bar(E,f.at(u,R(a)+.03,-a),f.at(u,R(c)+.03,-c),.15,.12,false);if(!low)b.bar(M,f.at(u,R(a)-.2,-a),f.at(u,R(c)-.2,-c),.12,.22,false)}
   f.box(M,u-.11,u+.11,0,p.eave+.05,-.22,0,'b');f.box(M,u-.09,u+.09,0,p.back,-p.deep,-p.deep+.18,'b')
   if(!low){f.box(paint('zinc',0x9aa0a3),u-.2,u+.2,0,.03,-.32,.1,'b');
    // On every second post a lamp, on the others a loudspeaker hung with its face to the guests.
@@ -95,7 +95,7 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
  }
  for(const [d,y] of [[0,p.eave],[p.crest,p.ridge-.2],[p.deep-.1,p.back]] as const)b.bar(M,f.at(-L,y-.06,-d-.1),f.at(L,y-.06,-d-.1),.1,.14,false)
  // The net before it: dark, on posts of its own, a hand lower at every seam.
- if(sd){const N=paint('render',0x4a4957),V=(u:number,t:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6));return f.at(-L+u*long,p.eave-.12+(sh-p.eave+.12)*t-(low?0:.16*sin(PI*e)*sin(PI*min(1,t*1.1))),sd*t)};for(let i=0;i<n;i++)sail.bay((u,v)=>V(u,1-v),i/n,(i+1)/n,low?1:12,low?1:10,0x3b3a47,i+p.z+60,.5);membrane(b,N,(u,v)=>{const a=V(u,v);return [a[0],a[1]-.03,a[2]]},low?n:n*4,low?1:4,false)
+ if(sd){const N=paint('render',0x4a4957),V=(u:number,t:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6));return f.at(-L+u*long,p.eave+.03+(sh-p.eave-.03)*t-(low?0:.16*sin(PI*e)*sin(PI*min(1,t*1.1))),sd*t)};for(let i=0;i<n;i++)sail.bay((u,v)=>V(u,1-v),i/n,(i+1)/n,low?1:12,low?1:10,0x3b3a47,i+p.z+60,.5);membrane(b,N,(u,v)=>{const a=V(u,v);return [a[0],a[1]-.03,a[2]]},low?n:n*4,low?1:4,false)
   for(let i=0;i<=n;i++){const u=-L+i*bay;f.box(M,u-.09,u+.09,0,sh,sd-.18,sd,'b');b.bar(M,f.at(u,p.eave-.2,0),f.at(u,sh-.06,sd-.1),.07,.12,false);if(!low){for(const t of [.34,.67])if(i)b.pipe(M,[f.at(u-bay,p.eave-.36+(sh-p.eave)*t,sd*t),f.at(u,p.eave-.36+(sh-p.eave)*t,sd*t)],.025,4);if(i%2===0)f.box(paint('fibre',0x1b1d20),u-.14,u+.14,sh-.95,sh-.7,.02+sd,.26+sd,'')}}
   b.bar(M,f.at(-L,sh-.04,sd-.09),f.at(L,sh-.04,sd-.09),.1,.12,false)}
  // ---- the floor: a wall of navy boards, the band of cut paper as its rail, and steps of decking with tables ----

@@ -46,7 +46,7 @@ const skies={0:['pizzo_pernice','Andreas Mischok and Jarod Guest'],1:['kloofenda
  47:['pansy_shell_bank','Jenelle van Heerden and Greg Zaal','pansy_shell_bank'],49:['hay_bales','Grzegorz Wronkowski','hay_bales'],51:['horn-koppe_spring','Grzegorz Wronkowski','horn-koppe_spring'],
  52:['autumn_field_high_cloud','Sergej Majboroda, Greg Zaal and Jarod Guest','autumn_field'],61:['quarry_04','Sergej Majboroda and Jarod Guest'],62:['belfast_sunset','Dimitrios Savva, Greg Zaal and Jarod Guest'],
  63:['ingwe_beach_sunny','Dario Barresi and Jenelle van Heerden','ingwe_beach_sunny'],66:['fouriesburg_mountain_midday','Dimitrios Savva and Jarod Guest','fouriesburg_mountain_midday'],67:['quarry_02','Sergej Majboroda','quarry_02'],
- 69:['golden_gate_hills','Dimitrios Savva and Jarod Guest','golden_gate_hills'],70:['derelict_airfield_01','Alexander Scholten','derelict_airfield_01'],71:['fransmanshoek_hill','Jenelle van Heerden','fransmanshoek_hill']}
+ 69:['golden_gate_hills','Dimitrios Savva and Jarod Guest','golden_gate_hills'],70:['derelict_airfield_01','Alexander Scholten','derelict_airfield_01'],71:['fransmanshoek_hill','Jenelle van Heerden','fransmanshoek_hill'],72:['rosendal_plains_1','Dimitrios Savva and Jarod Guest','rosendal_plains_1']}
 const footing={
  sand:['ambientCG',acg('Ground054'),'Colour levelled and tiled'],
  'sand-groomed':[ours,'tools/assets/footing.py','Harrow lines, generated'],
