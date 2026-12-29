@@ -35,7 +35,8 @@ import {deep as rise,spot,track} from './spot'
 import {trays,waters} from './water'
 import type {Built,Stage} from './stage'
 import {ways} from './grass-roads'
-import {works,type At,type Works} from './works'
+import {sheet,works,type At,type Works} from './works'
+import {sanded} from './soil'
 import {lorries,type Parked} from '../lorries'
 import {clods,hang} from './torn-face'
 import {vehicles,type Body,type Car} from './vehicles'
@@ -152,7 +153,7 @@ function gate(s:Stage){
  {const R0=2.05,R1=2.95,cy=1.35,n=low?18:54,a0=-.47,a1=PI+.47,blue=paint('canvas',0x1a252c),band=(s:number)=>s<.42?blue:s<.61?paint('canvas',0xc9ab6a):s<.80?paint('canvas',0xf0efe8):s<.99?paint('canvas',0xd9632c):blue,P_=(R:number,a:number,o:number):P3=>[g-R*cos(a),cy+R*sin(a),z-.62+o];for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/n,c=a0+(a1-a0)*(i+1)/n,t=min(i,n-1-i),m=band((t+.5)*(a1-a0)/n*(R0+R1)/2);b.quad(m,P_(R1,c,0),P_(R1,a,0),P_(R0,a,0),P_(R0,c,0));b.quad(m,P_(R1,a,.5),P_(R1,c,.5),P_(R0,c,.5),P_(R0,a,.5));b.quad(m,P_(R1,a,0),P_(R1,c,0),P_(R1,c,.5),P_(R1,a,.5));b.quad(m,P_(R0,c,0),P_(R0,a,0),P_(R0,a,.5),P_(R0,c,.5))}
   for(const side of [-1,1]){const text='HICKSTEAD',o=side<0?-.02:.52;for(const [h,from] of [[0,PI*.30],[1,PI*.70]])for(let i=0;i<9;i++){const a=from+(i-4)*.115*1,A=side<0?PI-a:a;void h;const F=print.face('g'+text[i],48,64,words(text[i],'#1a252c','#ece6d6','600',.9)),Rm=(R0+R1)/2,u=.15,v=.2,x=-Rm*cos(A),y=Rm*sin(A),tx=sin(A),ty=cos(A),c=(p:number,q:number):P3=>[g+x+(side<0?-1:1)*0+p*tx*1-q*cos(A),cy+y+p*ty+q*sin(A),z-.62+o];if(side<0)print.quad(c(u,-v),c(-u,-v),c(-u,v),c(u,v),F);else print.quad(c(-u,-v),c(u,-v),c(u,v),c(-u,v),F)}}}
  // The chute behind it: sand between two walls, post and rail on the walls, boards, a gate that stands open.
- pavement(k,[[g-2.9,57.4],[g+2.9,57.4],[g+3.0,96],[g-2.6,96]],'render',0x9c7c56,.014);for(const e of [-1,1]){const x=g+e*3.25;b.slab(B,x,.7,z+9.2,.34,1.4,16.6,'b');b.slab(cap,x,1.44,z+9.2,.44,.1,16.7,'');paling(k,lineOf([[x,z+17.6],[x+e*.4,96]],true),{h:1.3,rails:3,every:low?6:2.6,colour:0x7f6b52,finish:'timber'})}
+ sheet(s,sanded({colour:0x978165,ridden:.85,damp:.45}),[[g-3.05,57.4],[g+3.05,57.4],[g+3.2,84],[g+3.0,96],[g+3.4,101.5],[g+.6,103],[g-2.9,101],[g-2.8,96],[g-3.1,84]],.02,'Path of the riders');for(const e of [-1,1]){const x=g+e*3.25;b.slab(B,x,.7,z+9.2,.34,1.4,16.6,'b');b.slab(cap,x,1.44,z+9.2,.44,.1,16.7,'');paling(k,lineOf([[x,z+17.6],[x+e*.4,96]],true),{h:1.3,rails:3,every:low?6:2.6,colour:0x7f6b52,finish:'timber'})}
  {const l=lineOf([[g+2.98,z+13],[g+2.98,z+1]],true);hoarding(k,l,{from:.2,to:l.length-.2,d:0,y:.2,h:.95,each:3.9,list:[dark],scale:.8,key:'c'});const m=lineOf([[g-2.98,z+1],[g-2.98,z+13]],true);hoarding(k,m,{from:.2,to:m.length-.2,d:0,y:.2,h:.95,each:3.9,list:[own],scale:.8,key:'c'})}
  {const f=new Face(b,g-2.7,0,58.9,PI*.62),m=paint('timber',0x7f6b52);for(let i=0;i<5;i++)f.box(m,.1,2.7,.25+i*.24,.35+i*.24,-.03,.03,'');for(const u of [.1,1.4,2.7])f.box(m,u-.05,u+.05,.2,1.36,-.045,.045,'')}
  // The clock of the timekeeper beside the arch.

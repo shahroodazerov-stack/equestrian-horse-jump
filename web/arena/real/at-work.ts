@@ -79,7 +79,7 @@ const rings:Record<number,(q:Site,s:Stage)=>void>={
   lawn([[31,-101,-.4],[8,-103,.1],[42,-90,-.9]],1.5,1.8,(x,z,a)=>{G.push({kind:'chair',x,z,yaw:a,tint:0x1b1c1e},{kind:'cooler',x:x+.9,z:z-.2,yaw:a+.4});k.person(x-.9,0,z+.1,false,a+.3,'crew');k.person(x-1.7,0,z-.2,false,a-.2,'crew')})
   press(k,G,...rail(54.4,-40,-.85),3,5);press(k,G,...rail(-14,-106.4,-.85),2,4);steward(k,G,...rail(12.5,59,-.9,.3),3)
   run([[-53.3,8,.8],[-53.3,-12,.7],[-53.3,-30,.9]],2);tap(G,...rail(43.4,46,1.6))
-  G.push({kind:'golf',x:14.8,z:67.5,yaw:2.6},{kind:'golf',x:17.6,z:68.6,yaw:2.9},{kind:'quad',x:-4.4,z:68,yaw:-2.5},{kind:'barrow',x:-6.8,z:66.2,yaw:.6})
+  G.push({kind:'golf',x:14.8,z:67.5,yaw:2.6},{kind:'golf',x:17.6,z:68.6,yaw:2.9},{kind:'golf',x:2.0,z:68.7,yaw:3.08},{kind:'quad',x:-4.4,z:68,yaw:-2.5},{kind:'barrow',x:-6.8,z:66.2,yaw:.6})
  },
  // Dublin: white shirts and green caps on blue benches before the flags, a crane with its arm over the bed, the old bank with two who watch from it.
  3({k,G,rail,lawn,run}){
@@ -89,7 +89,7 @@ const rings:Record<number,(q:Site,s:Stage)=>void>={
   for(const [x,z] of [[-36,8],[-36,-22],[-36,-62],[-36,-104],[-14,-143.6],[14,-147],[40.5,-112],[40.5,-78],[40.5,-46],[40.5,-14],[40.5,20]] as const)mike(k,...rail(x,z,-.60))
   press(k,G,...rail(-36,-50,-.85),3,7);press(k,G,...rail(40.5,-68,-.85),3,3);steward(k,G,...rail(24,60,-1.0,.2),5);steward(k,G,...rail(-36,-118,-1.0,.2),8)
   lawn([[31,-126,-.7],[-26,-124,.8]],1.6,1.8,(x,z,a)=>{for(const u of [-.8,0,.8])k.person(x+u*cos(a),0,z-u*sin(a),false,a+.5*u,'crew')})
-  run([[-36,-6,.8],[-36,-40,.9],[-36,-80,.8]],5);G.push({kind:'quad',x:31.6,z:68.4,yaw:-2.4},{kind:'barrow',x:24.4,z:66.8,yaw:.5})
+  run([[-36,-6,.8],[-36,-40,.9],[-36,-80,.8]],5);G.push({kind:'quad',x:35.4,z:66.6,yaw:-2.4},{kind:'barrow',x:24.4,z:66.8,yaw:.5})
  },
  // Hickstead: cones and a barrow where a pole was mended, television on the grass between the parked cars, a bench for the crew under the maple.
  10({k,G,rail,lawn,run}){

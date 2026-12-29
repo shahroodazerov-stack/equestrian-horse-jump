@@ -28,7 +28,8 @@ import {deep as rise,spot,track} from './spot'
 import {trays,waters} from './water'
 import type {Built,Stage} from './stage'
 import {ways} from './grass-roads'
-import {works,type At,type Works} from './works'
+import {sheet,works,type At,type Works} from './works'
+import {sanded} from './soil'
 import {clods,hang} from './torn-face'
 import {vehicles,type Car} from './vehicles'
 import {loggias} from './loggias'
@@ -105,8 +106,10 @@ function gatehouse(s:Stage){
   for(let i=0;i<n;i++){const u=-open+2*open*i/n,w=-open+2*open*(i+1)/n;b.quad(paint('render',0xd6d5cd),f.at(w,arc(w),.02),f.at(u,arc(u),.02),f.at(u,arc(u),-D-.02),f.at(w,arc(w),-D-.02))}for(const e of [-1,1]){const q=f.turned(e*open,0,-D/2,-e*PI/2);q.sheet(paint('render',0xdcdbd3),-D/2,0,D/2,3.2);q.box(paint('timber',0x20355c),-D/2+.4,D/2-.4,.1,1.5,.02,.10,'k');f.turned(e*hw,0,-D/2,e*PI/2).boards(W,-D/2,D/2,0,v2,0,low?.5:.17)}
   gable(f,{u0:-hw,u1:hw,v:v2,rise:rise_,deep:D+.4,over:.4,tiles:sheet_,trim,wall:W,step:low?2:.9})}
  // The yard between the wings: dark sand, a white gate folded back, rails, box in tubs.
- pavement(k,[[-9.1,58.6],[-2.5,58.6],[-2.5,79],[3,80.5],[8,92],[-22,92],[-15,80.5],[-9.1,79]],'render',0x9d8467,.014);for(const e of [-1,1]){const x=g+e*3.15;paling(k,lineOf([[x,61.6],[x,71.6]],true),{h:1.15,rails:3,every:low?5:2.4,colour:0xe9e8e1,finish:'timber',wear:.8});const f=new Face(b,x,0,60.6,e*1.35+PI/2),m=paint('timber',white);for(let i=0;i<4;i++)f.box(m,0,2.9,.22+i*.29,.33+i*.29,-.03,.03,'');for(const u of [.05,1.45,2.85])f.box(m,u-.05,u+.05,.15,1.3,-.045,.045,'');bed.cone(g+e*4.0,59.9,.42,1.7)}
- for(let i=0;i<(low?5:15);i++){const e=r()<.5?-1:1;k.person(g+e*(1.2+1.4*r()),0,79.5+7*r(),false,PI+(r()-.5)*1.4)}for(let i=0;i<(low?2:6);i++)k.person(g+(i%2?1:-1)*(2.4+.4*r()),0,63+7*r(),false,(i%2?-1:1)*PI/2+(r()-.5))
+ sheet(s,sanded({colour:0x8f7b62,ridden:.8,damp:.5}),[[-9.1,58.6],[-2.5,58.6],[-2.5,79],[3,80.5],[8,92],[-22,92],[-15,80.5],[-9.1,79]],.02,'Yard of the riders');for(const e of [-1,1]){const x=g+e*3.15;paling(k,lineOf([[x,61.6],[x,71.6]],true),{h:1.15,rails:3,every:low?5:2.4,colour:0xe9e8e1,finish:'timber',wear:.8});const f=new Face(b,x,0,60.6,PI/2-e*.34),m=paint('timber',white);for(let i=0;i<4;i++)f.box(m,0,2.9,.22+i*.29,.33+i*.29,-.03,.03,'');for(const u of [.05,1.45,2.85])f.box(m,u-.05,u+.05,.15,1.3,-.045,.045,'');bed.cone(g+e*4.0,59.9,.42,1.7)}
+ // They have come to see who rides in, so they leave the middle free, and nobody stands in anybody else.
+ {const taken:Corner[]=[];for(let i=0;taken.length<(low?5:14)&&i<80;i++){const e=r()<.5?-1:1,q:Corner=[g+e*(2.5+2.6*r()),79.8+8*r()];if(taken.some(t=>hypot(t[0]-q[0],t[1]-q[1])<.85))continue;taken.push(q);k.person(q[0],0,q[1],false,e*-PI/2+PI*.18*(r()-.5)+(r()<.3?e*.9:0))}}
+ for(let i=0;i<(low?2:6);i++)k.person(g+(i%2?1:-1)*(2.4+.4*r()),0,63+7*r(),false,(i%2?-1:1)*PI/2+(r()-.5))
  // On the right the veranda of the club.
  {const f=new Face(b,15.8,0,63.2,PI),hw=8.6;f.box(paint('timber',0x9a8d79),-hw,hw,.3,.42,-4.6,.3,'b');f.box(W,-hw,hw,0,.3,.24,.3,'k');for(let i=0,n=low?4:7;i<=n;i++){const u=-hw+.1+(2*hw-.2)*i/n;f.box(trim,u-.07,u+.07,.4,3.1,.08,.22,'tb')}f.box(trim,-hw-.2,hw+.2,2.95,3.25,.05,.3,'k');b.quad(sheet_[0],f.at(-hw-.4,3.2,.6),f.at(hw+.4,3.2,.6),f.at(hw+.4,3.9,-4.8),f.at(-hw-.4,3.9,-4.8));b.quad(paint('timber',0xd8d6cc),f.at(hw+.4,3.14,.6),f.at(-hw-.4,3.14,.6),f.at(-hw-.4,3.84,-4.8),f.at(hw+.4,3.84,-4.8));f.sheet(paint('timber',0xdedcd3),-hw,.42,hw,3.7,-4.6);railing(k,f,-hw+.1,hw-.1,.42,.16,0xf0efe9,1.0,.14);const n=print.face('verandah',900,70,words('NORDDEUTSCHER REITERTAG  1920','#24472f','#efeee6','600',.6));void n
   const t:At[]=[],c:At[]=[];for(let i=0;i<(low?5:9);i++){const u=-7.4+i*(low?3.6:1.85),o=-1.5-(i%2)*1.5,p=f.at(u,.42,o);t.push([p[0],p[1],p[2]]);for(let q=0;q<4;q++){const w=q*PI/2+i,X=p[0]+.85*cos(w),Z=p[2]+.85*sin(w);c.push([X,.42,Z,atan2(p[0]-X,p[2]-Z)]);if(r()<.85)k.person(X,.42,Z,true,PI+(r()-.5)*2)}}table(s,t);chair(s,c,0xd8d2c2);for(let i=0;i<(low?6:20);i++)k.person(...f.at(-hw+.6+(2*hw-1.2)*r(),.42,-.5*r()),false,PI+(r()-.5)*.7)}
