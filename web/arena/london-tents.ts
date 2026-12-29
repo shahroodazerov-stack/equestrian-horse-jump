@@ -172,8 +172,6 @@ export function towers(k:Works,board:Wall['board']):Wall[]{
    b.pipe(rim,[q(R-.08,.16),q(R+.165,.21)],.085,8);b.pipe(dull,[q(R+.06,.19),q(R+.11,.20)],.125,8)
    const N=8,M=4,ball=(j:number,g:number):P3=>{const l=g/N*2*PI,e=j/M*PI*.62,r=.118*sin(e+.0001),h=.118*cos(e),x=r*cos(l),z=r*sin(l),o=.215+z+.15*h,rad=R+.185+h;return f.at(rad*s+x*c,y+rad*c-x*s,o)}
    for(let g=0;g<N;g++){b.tri(rim,ball(1,g+1),ball(1,g),ball(0,0));for(let j=1;j<M;j++)b.quad(rim,ball(j+1,g+1),ball(j+1,g),ball(j,g),ball(j,g+1))}}
-  // Stays from the head of the ring to the scaffold behind it.
-  for(const e of [-1,1])b.pipe(paint('steel',0x3a3d42),[f.at(e*1.1,y+3.0,-.4),f.at(e*1.6,y-.31,-d*.68)],.012,4)
   const at=f.at(0,y,.14);out.push({x:at[0],y,z:at[2],yaw:f.yaw,w:R*hole*2+.06,h:R*hole*2+.06,round:true})
  }
  // At the near corner an ordinary one, nine metres of diodes in the same blue cloth.
