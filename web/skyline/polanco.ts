@@ -62,7 +62,7 @@ export const plan:Plan=low=>{
   const n=k.low?16:40,Z=(t:number)=>-52.3+90.3*t-c[1],X=(t:number)=>212+11*((t-.35)/.65)**2-c[0],top=(t:number)=>t<.31?28.9+3.7*sin(t/.31*PI/2):32.6-10*((t-.31)/.69)**1.18,P=(t:number,h:number,o=0)=>s.at(X(t)-o,h,Z(t)),pane=stained(0xe6ede5,1),joint=stained(0xc3ccc5,1)
   for(let i=0;i<n;i++){const a=i/n,e=(i+1)/n;if(k.low)k.wall([P(a,0),P(e,0),P(e,top(e)),P(a,top(a))],even,part.plain,pane);
    // Sheets of brushed metal, no two washed alike by the rain, and lighter towards the top, where they see more of the sky.
-   else for(let y=8,j=0;;y+=1.6,j++){const u=y+1.6>=max(top(a),top(e))-.01,t=[min(y+1.6,top(a)),min(y+1.6,top(e))];k.wall([P(a,min(y,top(a))),P(e,min(y,top(e))),P(e,u?top(e):t[1]),P(a,u?top(a):t[0])],even,part.plain,stained(0xe6ede5,.925+.045*luck(i,j,3)+.0045*j+.02*sin(i*.9)));if(u)break}
+   else for(let y=8,j=0;;y+=1.6,j++){const u=y+1.6>=max(top(a),top(e))-.01,t=[min(y+1.6,top(a)),min(y+1.6,top(e))];k.wall([P(a,min(y,top(a))),P(e,min(y,top(e))),P(e,u?top(e):t[1]),P(a,u?top(a):t[0])],even,part.plain,stained(0xeaf1e8,1.02+.045*luck(i,j,3)+.0045*j+.02*sin(i*.9)));if(u)break}
    k.wall([P(a,top(a)),P(e,top(e)),s.at(X(e)+70,20,Z(e)),s.at(X(a)+70,20,Z(a))],even,part.plain,stained(0xc4c9c4,1))
    // The joints of the panels, ruled both ways.
    if(!k.low){k.wall([P(a,9,.2),P(a+.0011,9,.2),P(a+.0011,top(a),.2),P(a,top(a),.2)],even,part.plain,joint);for(let y=9.6;y<min(top(a),top(e))-.4;y+=1.6)k.wall([P(a,y,.18),P(e,y,.18),P(e,y+.09,.18),P(a,y+.09,.18)],even,part.plain,joint)}}
