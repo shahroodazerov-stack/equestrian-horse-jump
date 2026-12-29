@@ -4,7 +4,7 @@ import * as T from 'three'
 import {Body,type P3} from '../body'
 import {paint,settle} from '../surfaces'
 import type {Stage} from './stage'
-import {form,gel,house,hull,kinds,mirror,navy,rail,type Berth} from './boats'
+import {form,gel,gliding,house,hull,kinds,mirror,navy,quay,rail,type Berth} from './boats'
 import {aside} from './yard'
 
 const {sin,cos,PI,hypot,max,min,abs,atan2,round}=Math
@@ -85,7 +85,7 @@ export function underway(s:Stage,list:readonly Course[],level:number){
   // A boat under sail carries its sheets on the side away from the wind: drawn for both, and one of them shows.
   const forms=(c.kind==='sail'?[1,-1] as const:[1] as const).map(e=>{
    const b=new Body(),g=new T.Group(),draw=(b:Body,low:boolean)=>{if(c.kind==='sail')sloop(b,low,c.hull??gel,e);else if(c.kind==='ferry')ferry(b,low);else{kinds[c.kind](b,low,c.hull??gel);if(c.crew!==0&&c.kind<4){soul(b,.35,[.6,.86,1.1,3.3][c.kind],[-1.1,-1.35,-1.75,-1.0][c.kind],navy);if((c.crew??2)>1)soul(b,-.55,[.6,.9,1.1,3.3][c.kind],[-2.1,-2.3,-2.6,-1.6][c.kind],0xe6e1d4,{sit:true,hair:0x8a6a42})}}}
-   draw(b,s.low);b.into(g);settle(g);for(const m of g.children)if(m instanceof T.Mesh){m.castShadow=false;m.receiveShadow=false;m.frustumCulled=true}
+   draw(b,s.low);b.into(g);settle(g);for(const m of g.children)if(m instanceof T.Mesh){m.material=gliding(s.low);m.onBeforeRender=()=>{quay.value=s.night?1:0};m.castShadow=false;m.receiveShadow=false;m.frustumCulled=true}
    g.scale.setScalar(size);hold.add(g);return g
   })
   let image:T.Mesh|undefined;if(!s.low&&c.kind!=='sail'){const m=mirror(s,level,0);m.add(b=>c.kind==='ferry'?ferry(b,true):kinds[c.kind as number](b,true,c.hull??gel),[{x:0,z:0,yaw:0,kind:0,size}]);image=m.mesh();image.frustumCulled=false}
@@ -117,4 +117,5 @@ export function underway(s:Stage,list:readonly Course[],level:number){
  draw(0);s.moves?.push(draw)
 }
 // What lies at anchor in the way of a course goes: berths nearer than `room` metres to one.
+export const track=(c:Course)=>{const l=lap(c.way);return {x:l.x,z:l.z,n:l.n,seconds:l.all}}
 export const clear=(list:readonly Berth[],ways:readonly Course[],room:number)=>{const laps=ways.map(c=>lap(c.way));return list.filter(b=>laps.every(l=>{for(let i=0;i<l.n;i++)if(hypot(l.x[i]-b.x,l.z[i]-b.z)<room+(length[b.kind]??8)*(b.size??1)*.5)return false;return true}))}

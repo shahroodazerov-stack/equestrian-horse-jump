@@ -35,7 +35,7 @@ export const floods:Record<string,Floods>={
  // The four masts of the town's own ground, 24.5 m, three rows of five on each. The Grand Prix is ridden under them at nine
  // in the evening: grass bright green, and behind the stand nothing but the flags.
  // The pines behind the short sides and round the club take what spills: (15, 18, 11) to (27, 32, 22) on 0378 and 0335, and a branch in the beam much more.
- cascais:{wood:[.62,72],lit:[[-61.4,3.4,6.4,7],[-57.2,15,4.5,2.6],[-57,-3.6,3,2.4],[-57.6,29,3,2.2],[-57.8,40.4,3,2.6]],key:0,rim:2,strength:[2.9,2.0],ground:1.85,beam:50,field:94,list:[
+ cascais:{wood:[.62,72],lit:[[-61.4,3.4,6.4,38],[-57.2,15,4.5,15],[-57,-3.6,3,13],[-57.6,29,3,12],[-57.8,40.4,3,14]],key:0,rim:2,strength:[2.9,2.0],ground:1.85,beam:50,field:94,list:[
   
   mast(-40.4,-28.6,24,-4,-16,1.5,5300,[-12,-28,.47],[4,36,.87],[28,-36,.46]),mast(-39.6,51.4,24,-6,34,1.5,5500,[-12,36,.32],[4,-12,.80],[28,36,.59]),
   mast(44.6,-31.6,24,6,-16,1.5,5200,[-28,-36,.66],[-4,28,.73],[12,-20,.41]),mast(47.4,57.2,24,10,38,1.45,5600,[-20,12,.90],[12,-12,.26],[20,36,.46])]},

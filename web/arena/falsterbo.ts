@@ -311,7 +311,7 @@ function* whole(asked:Stage){
  const guest=yard(s,186,open);guests(guest.k,s);guest.end();yield
  const by=yard(s,187,open);gateStand(by.k,s);by.end();yield
  for(const i of [0,1]){const v=yard(s,188+i,open);village(v.k,i);if(!i)for(const [x,z,yaw,c,q] of [[-68,18,.2,0xe7e6e0,0x1c2b45],[-98,42,.0,0x2b2f36,0x2b2f36]] as const)lorry(v.k,x,0,z,yaw,c,q);v.end();yield}
- cars(s,[...lane([-9,-92],[22,-95],1,.9),...lane([96,-84],[128,-96],2,.9),...lane([90,-58],[122,-60],3,.85),...lane([-112,60],[-112,130],4,.8)],.02)
+ cars(s,[...lane([-9,-92],[22,-95],1,.9),...lane([96,-84],[128,-96],2,.9),...lane([90,-58],[122,-60],3,.85),...lane([-112,60],[-112,130],4,.8)],.02,100)
  const lawn=yard(s,192,open);derbyLawn(lawn.k,s);lawn.end();yield
  const work=yard(s,193,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  const b=yard(s,190),p=(x:number,z:number)=>along(f,x,z)

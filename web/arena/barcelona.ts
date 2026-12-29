@@ -172,7 +172,7 @@ function guests(k:Work,s:Stage){
 const blues=(u:number,j:number)=>lot([floor(u*2.1),j,281])<.03?0x3b4552:lot([floor(u*2.1),j,282])<.5?0x223a78:0x294586
 function blueStands(k:Work){
  const q=facing(k.b,[-33,5.4],[-30,-54]),{f}=q
- ;[[2.6,27.4,13],[31.2,q.L-.4,13]].forEach(([a,c,rows],i)=>{const p=f.at((a+c)/2,0,-2.5);scaffoldStand(k,{x:p[0],z:p[2],yaw:q.yaw,w:c-a,rows,first:2.55,up:.41,back:.84,seat:blues,full:1.28,seed:283+i,aisles:[-(c-a)/4,(c-a)/4],plank:0x7d8184});band(k,f,a,c,1.60,2.48,-2.36)
+ ;[[2.6,27.4,13],[31.2,q.L-.4,13]].forEach(([a,c,rows],i)=>{const p=f.at((a+c)/2,0,-2.5);scaffoldStand(k,{x:p[0],z:p[2],yaw:q.yaw,w:c-a,rows,first:2.55,up:.41,back:.84,seat:blues,full:1.28,packed:true,seed:283+i,aisles:[-(c-a)/4,(c-a)/4],plank:0x7d8184});band(k,f,a,c,1.60,2.48,-2.36)
   // Dark cloth hides the tubes from those who walk behind.
   const g=f.turned((a+c)/2,0,-2.5-rows*.84-.2,PI);curtain(k,g,-(c-a)/2,(c-a)/2,.05,4.4,0,paint('canvas',0x272c36),2.5)})
  // Farther down a small one of five rows, for the grooms and for everybody's parents.
@@ -232,7 +232,7 @@ function hedges(s:Stage){
  // Beside the gate no boards are lit. There a second, lower hedge stands in front, behind the letters.
  put([n[0][0]-.15,57.2],[-36.35,47.2],.92,.55,.05,'ab')
  // Pittosporum: small blunt leaves with a shine, yellow green where they are new. Under the lamps one looks between them into the dark (0339).
- leafHedge(aside(s),L,s.low,{twig:'bayT',s:.34,every:.12,tint:[1.36,1.42,.86],seed:31,shoots:.13,name:'Hedge round the ring'})
+ leafHedge(aside(s),L,s.low,{twig:'boxT',s:.27,every:.155,tint:[1.30,1.36,1.05],skin:[1.55,1.50,1.75],seed:31,shoots:.13,name:'Hedge round the ring'})
  hedgerow(aside(s),clipped(),s.low)
 }
 function ground(k:Work,s:Stage){
@@ -282,7 +282,7 @@ function* whole(asked:Stage){
  const blue=yard(s,317,open);blueStands(blue.k);blue.end();yield
  const side=yard(s,318,open);poplarSide(side.k,s);gate(side.k,s);behind(side.k);masts(side.k,lens);clock(side.k,33.0,-54.4,-.75);clock(side.k,29.0,58.6,PI+.6);side.end();lenses(s,lens);yield
  const van=yard(s,319,open);lorry(van.k,-18,0,86,PI/2+.05,0xe8ebef,0x1f4a8c);lorry(van.k,6,0,88,PI/2-.04,0xf1f1ee,0x8c9399);van.end()
- lodging(s);cars(s,[...lane([-48.6,-60],[-48.6,-6],1,.9),...lane([-30,-82],[30,-84],2,.5),...lane([-58,-96],[-10,-101],3,.8)],.02);herd(s.root,riders());yield
+ lodging(s);cars(s,[...lane([-48.6,-60],[-48.6,-6],1,.9),...lane([-30,-82],[30,-84],2,.5),...lane([-58,-96],[-10,-101],3,.8)],.02,100);herd(s.root,riders());yield
  const b=yard(s,320),p=(x:number,z:number)=>along(f,x,z)
  ribbon(s,b.k.b,f,{panels:marks(s),h:.98,mud:'#a99a7c',glow:s.night?.62:s.evening?.5:.4,runs:[
   {from:p(-35.95,46.6),to:p(-33.2,8.6),show:[0,1,1,1,1,1,1,2]},{from:p(-33.2,8.6),to:p(-30,-52),show:[0,1,1,1,1,1,1,1,3,0,4,4]},{from:p(-30,-52),to:p(37,-56.5),show:[0,3,3,2,0,4,4,4]},{from:p(37,-56.5)+.2,to:p(33.6,24),show:[0,3,0,0,1,1,1,1,1,1,2,3]},{from:p(33.6,24),to:p(30.8,60),show:[4,4,3,0]},{from:p(30.4,60),to:p(-23.4,60),show:[0,2,1,1,1,1,1,3]}]});b.end()
@@ -321,6 +321,11 @@ function growth():Plant[]{
  for(let i=0;i<30;i++){const x=68+44*r(i,11),z=34+84*r(i,12),h=10+6*r(i,13);out.push(i%4===1?{kind:'cypress',x,y:0,z,w:h*.2,h:h+2,yaw:i,tint:.7}:{kind:i%4===2?'pine':'olive',...(i%4===2?{name:'grove'+i%3}:{}),x,y:0,z,w:h*.86,h,yaw:i*2,tint:.66+.24*r(i,14)})}
  for(const [x,z,h] of [[-40.6,-25.2,10.4],[-29.6,-64.6,6],[-46,66,10],[-52,70,9]] as const)out.push({kind:'olive',x,y:0,z,w:h*.8,h,yaw:x,tint:.8})
  for(let i=0;i<14;i++){const h=8+4*r(i,15);out.push({kind:i%3?'olive':'pine',x:-88+7.4*i,y:0,z:124+4*r(i,16)-.10*i,w:h*.8,h,yaw:i*1.7,tint:.72+.2*r(i,17)})}
+ // In the strip of earth between the hedge and the slats whatever the gardeners had: laurel and viburnum higher than a man, grey germander, thin
+ // dark ones that never got enough water, and gaps where one sees the metal (0246, 0270).
+ {const q=facing(undefined as never,club.a,club.c),f=new Face(undefined as never,...q.f.at(q.L/2,0,0),q.yaw);let u=-53.4,i=0
+  while(u<53.6){const t=r(++i,51),kind=t<.40?0:t<.58?1:t<.80?2:3,h=[1.95,1.55,1.75,1.45][kind]+[.95,.5,.7,.5][kind]*r(i,52),w=h*[1.10,1.35,.80,.9][kind]*(.9+.3*r(i,53));u+=w*.36
+   if(abs(u+.1)>5.6&&r(i,54)>.10){const a=f.at(u,0,-2.18-.42*r(i,55));out.push({kind:'scrub',name:['hazel0','olive2','hazel1','briar0+'][kind],x:a[0],y:-.10,z:a[2],w,h,yaw:i*2.3,tint:[.98,.92,.62,.80][kind]+.22*r(i,56)})}u+=w*.36+.7*r(i,57)**3}}
  out.push(...bushes())
  return out
 }

@@ -122,6 +122,24 @@ export const kinds:readonly ((b:Body,low:boolean,hull_:number)=>void)[]=[
 // Moored, and still never at rest: a small boat rolls a hand's breadth at its rail in the wash of the others, each in its own time, and its mast draws
 // that large against the houses behind. The great ones hardly breathe.
 const hulls=new Map<string,T.MeshStandardMaterial>()
+// After sunset a white hull is not the blue of the sky alone: lamps stand along every pier, and here and there somebody sits below with the
+// light on behind the dark panes (0059, 0062, 0119).
+export const quay={value:0}
+export const dockside=(s:{vertexShader:string,fragmentShader:string,uniforms:Record<string,T.IUniform>},own:string)=>{
+ s.uniforms.quay=quay
+ s.vertexShader='varying vec4 berth_;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  {float o_=${own};berth_=vec4(position,fract(sin(o_)*43758.5453));}`)
+ s.fragmentShader='uniform float quay;varying vec4 berth_;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`if(quay>0.){
+   outgoingLight=mix(outgoingLight,dot(outgoingLight,vec3(.2126,.7152,.0722))*vec3(1.03,.96,1.22),.80*quay);
+   vec3 n_=normalize(cross(dFdx(berth_.xyz),dFdy(berth_.xyz)));float side_=1.-abs(n_.y),low_=smoothstep(9.,1.,berth_.y);
+   outgoingLight+=diffuseColor.rgb*vec3(.058,.050,.047)*quay*mix(.45,1.,side_)*mix(.5,1.,low_);
+   if(max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))<.022&&berth_.y>.9){
+    float cabin_=floor(berth_.z/3.1+berth_.w*7.)+floor(berth_.y/2.2)*17.,r_=fract(sin(cabin_*12.9898+berth_.w*78.233)*43758.5453);
+    float edge_=smoothstep(.02,.10,abs(fract(berth_.z/1.55+berth_.w)-.5));
+    outgoingLight+=step(r_,.10+.42*step(.62,berth_.w))*mix(vec3(.62,.36,.15),vec3(.50,.42,.32),fract(r_*37.))*quay*edge_*(.55+.45*fract(r_*91.));}
+  }
+  #include <opaque_fragment>`)
+}
 function afloat(low:boolean,great:boolean){
  const key=+low+(great?'g':'s');let m=hulls.get(key);if(m)return m
  const dry=structure(low);m=dry.clone();m.userData.kept=true;hulls.set(key,m)
@@ -130,8 +148,13 @@ function afloat(low:boolean,great:boolean){
   {float own=dot(instanceMatrix[3].xz,vec2(1.37,2.11)),t=air.x*${great?'.42':'1.15'};
    float roll=${great?'.0035':'.017'}*(sin(t+own)+.45*sin(t*1.63+own*2.3)),dip=${great?'.0012':'.006'}*sin(t*.81+own*1.7);
    transformed+=vec3(-roll*transformed.y,roll*transformed.x+dip*transformed.z+${great?'.02':'.045'}*sin(t*.67+own*3.1),-dip*transformed.y);}
-  #endif`)}
+  #endif`);dockside(s,'dot(instanceMatrix[3].xz,vec2(1.37,2.11))')}
  m.customProgramCacheKey=()=>dry.customProgramCacheKey()+'afloat'+(great?'g':'s');return m
+}
+// The same for a boat on its way, which is no instance.
+export function gliding(low:boolean){
+ const key=+low+'way';let m=hulls.get(key);if(m)return m
+ const dry=structure(low);m=dry.clone();m.userData.kept=true;hulls.set(key,m);m.onBeforeCompile=(s,r)=>{dry.onBeforeCompile(s,r);dockside(s,'2.7')};m.customProgramCacheKey=()=>dry.customProgramCacheKey()+'way';return m
 }
 // What the water shows of boats: every hull once more, upside down, in one piece. `level` is the height of the water; the hulls stand with
 // their waterline at `foot`.
@@ -182,7 +205,7 @@ export function boats(s:Stage,list:readonly Berth[],level:number,o:{far?:number}
   for(const m of [...g.children])if(m instanceof T.Mesh){
    const e=new T.InstancedMesh(m.geometry,afloat(s.low,kind===5||kind>6),mine.length)
    mine.forEach((v,i)=>{const r=(j:number)=>lot([v.x,v.z,j])-.5,k=v.size??1;q.setFromAxisAngle(up,v.yaw+.05*r(1)).multiply(new T.Quaternion().setFromEuler(new T.Euler(.02*r(2),0,.05*r(3))));e.setMatrixAt(i,at.compose(p.set(v.x,level+.04*r(4),v.z),q,z.set(k*(1+.05*r(5)),k,k*(1+.07*r(6)))));const t=.90+.12*(r(7)+.5);e.setColorAt(i,new T.Color(t,t,t*(.97+.05*(r(8)+.5))))})
-   e.onBeforeRender=()=>breeze();e.name='Boats in the harbour';e.castShadow=!s.low&&!away;e.receiveShadow=true;e.computeBoundingSphere();aside(s).add(e);out.push(e)
+   e.onBeforeRender=()=>{breeze();quay.value=s.night?1:0};e.name='Boats in the harbour';e.castShadow=!s.low&&!away;e.receiveShadow=true;e.computeBoundingSphere();aside(s).add(e);out.push(e)
   }
   s.root.remove(g)
   if(!s.low)glass.add(b=>kinds[kind](b,true,c),mine)

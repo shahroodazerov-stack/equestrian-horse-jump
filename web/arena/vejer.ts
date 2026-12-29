@@ -118,15 +118,15 @@ function leftSide(k:Work,s:Stage){
 }
 // Left of the screen a fence of heather stems, bound on wire between posts, and before it the row of small cypresses that were to hide it one
 // day and are each a different size (0182). Behind it lies the roof under which they feed.
-const heath=(c:Pen,W:number,H:number)=>{const r=(i:number,j:number)=>lot([i,j,361]);fill(c,W,H,'#8a6a51');for(let i=0;i<W*2.2;i++){const x=r(i,1)*W,t=r(i,2),y=H*(.02+.06*r(i,5)),lean=(r(i,3)-.5)*7;c.strokeStyle=t<.22?`rgba(62,44,34,${.5+.4*r(i,4)})`:t<.62?`rgba(158,118,90,${.4+.5*r(i,4)})`:t<.88?`rgba(190,150,118,${.35+.5*r(i,4)})`:`rgba(120,102,88,.7)`;c.lineWidth=.8+1.7*r(i,6);c.beginPath();c.moveTo(x,H+2);c.quadraticCurveTo(x+lean*.3,H*.5,x+lean,y);c.stroke()}
+const heath=(c:Pen,W:number,H:number)=>{const r=(i:number,j:number)=>lot([i,j,361]);fill(c,W,H,'#8c7569');for(let i=0;i<W*3.8;i++){const x=r(i,1)*W,t=r(i,2),y=H*(.02+.06*r(i,5)),lean=(r(i,3)-.5)*7;c.strokeStyle=t<.22?`rgba(54,40,36,${.4+.4*r(i,4)})`:t<.62?`rgba(150,120,106,${.4+.5*r(i,4)})`:t<.88?`rgba(196,166,150,${.35+.5*r(i,4)})`:`rgba(126,112,104,.7)`;c.lineWidth=.5+1.1*r(i,6);c.beginPath();c.moveTo(x,H+2);c.quadraticCurveTo(x+lean*.3,H*.5,x+lean,y);c.stroke()}
  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(40,28,20,.0)');g.addColorStop(.8,'rgba(40,28,20,.10)');g.addColorStop(1,'rgba(30,22,16,.62)');c.fillStyle=g;c.fillRect(0,0,W,H);for(const y of [.13,.48,.84]){c.strokeStyle='rgba(48,38,32,.75)';c.lineWidth=2.4;c.beginPath();c.moveTo(0,H*y);for(let x=0;x<=W;x+=W/6)c.lineTo(x,H*(y+.008*sin(x*.05+y*20)));c.stroke()}}
 const screenFence=[[-37.75,10.8],[-37.55,38.2]] as const
 function heather(k:Work,s:Stage){
- const {b,low}=k,[[ax,az],[cx,cz]]=screenFence,L=hypot(cx-ax,cz-az),f=new Face(b,(ax+cx)/2,0,(az+cz)/2,PI/2-Math.atan2(cx-ax,cz-az)),n=round(L/2.6),stem=paint('timber',0x8d6b50),post=paint('timber',0xc9bfa6)
+ const {b,low}=k,[[ax,az],[cx,cz]]=screenFence,L=hypot(cx-ax,cz-az),f=new Face(b,(ax+cx)/2,0,(az+cz)/2,PI/2-Math.atan2(cx-ax,cz-az)),n=round(L/2.6),stem=paint('timber',0x8b7568),post=paint('timber',0xc9bfa6)
  for(let i=0;i<n;i++){const u=-L/2+L*i/n,w=L/n,h=1.86+.10*(lot([i,1,362])-.5),t=.88+.24*lot([i,2,362]);f.box(stem,u,u+w,.02,h-.03,-.05,0,'b');washed(b,[t,t*(.97+.05*lot([i,3,362])),t*.97],()=>sign(k,f,'heather '+i%3,u,u+w,0,h,.012,heath,110));f.box(post,u-.045,u+.045,0,1.98,-.14,-.05,'b')
   // The ends of the stems stand out over the wire, no two as high.
   if(!low)for(let j=0;j<26;j++){const q=u+w*(j+lot([i,j,363]))/26;b.bar(stem,f.at(q,h-.10,-.02),f.at(q+.06*(lot([i,j,364])-.5),h+.02+.13*lot([i,j,365]),-.02),.014,.014,false)}}
- const trees:Thuja[]=[];for(let i=0;i<(low?12:21);i++){const r=(j:number)=>lot([i,j,366]);if(r(1)<.12)continue;const p=f.at(-L/2+.7+(L-1.4)*(i+.35*r(2))/(low?12:21),0,.42+.10*r(3));trees.push({x:p[0],z:p[2],w:.44+.16*r(4),h:1.55+.62*r(5),seed:i+40,lean:.02,tint:r(6)<.2?[.62,.70,1.9]:[.44,.56,1.9]})}thujas(aside(s),trees,low)
+ const trees:Thuja[]=[];for(let i=0;i<(low?12:30);i++){const r=(j:number)=>lot([i,j,366]);if(r(1)<.16)continue;const p=f.at(-L/2+.7+(L-1.4)*(i+.5*r(2))/(low?12:30),0,.40+.10*r(3));trees.push({x:p[0],z:p[2],w:.40+.13*r(4),h:1.62+.40*r(5),seed:i+40,lean:.02,tint:r(6)<.3?[.94,1.02,1.5]:[.68,.86,1.6]})}thujas(aside(s),trees,low)
  const g=new Face(b,-40.75,0,20.5,PI/2),J=paint('sheet',0xdfe5dc);slope(k,g,-3.6,3.6,[1.1,2.35],[-1.5,3.75],J,paint('sheet',0xc4ccc4),{rib:.33,edge:white()});for(const u of [-3.3,0,3.3])g.box(paint('timber',0x3b342e),u-.06,u+.06,0,2.5,.7,.82,'b');g.box(paint('timber',0x2b2723),-3.5,3.5,0,3.5,-1.6,-1.5,'')
 }
 // The stables: ten long roofs of pale green cloth side by side, white walls, an alley between the two halves.
@@ -250,7 +250,7 @@ function* whole(asked:Stage){
  const in_=yard(s,357,open),wet=waters(s);gate(in_.k);ditches.forEach(([x,z,yaw],i)=>ditch(in_.k,wet,x,z,yaw,i===1));in_.end();yield
  const work=yard(s,359,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  // The two on show stand where the horse goes by at ten metres.
- cars(s,[...lane([-10,-150],[-42,-150],1,.8),...lane([-6,-160],[-42,-160],2,.7),...lane([50,-90],[80,-80],3,.6)],.04);yield
+ cars(s,[...lane([-10,-150],[-42,-150],1,.8),...lane([-6,-160],[-42,-160],2,.7),...lane([50,-90],[80,-80],3,.6)],.04,100);yield
  const b=yard(s,358),p=(x:number,z:number)=>along(f,x,z)
  ribbon(s,b.k.b,f,{panels:marks(s),foot:.05,h:1.0,out:.14,mud:'#6a5f3e',glow:0,back:0xdcdad2,cap:0xeeede7,runs:[
   {from:p(-38.5,-11),to:p(-38.5,-75),show:[0,1,3,0,2,1,6]},{from:p(-38.5,-94),to:p(-38.5,-108),show:[5,0]},{from:p(-38,-108.8),to:p(-16,-104.6),show:[1,1,0,4]},{from:p(-15,-104.3),to:p(12,-96.2),show:[6,2,0,1,5]},{from:p(13,-95.8),to:p(35.4,-89.6),show:[3,0,4]},
