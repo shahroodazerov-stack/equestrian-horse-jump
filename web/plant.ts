@@ -5,13 +5,13 @@
 // x, v: where each foot is ahead of him and how far it came in the last tick. turns: by how much too hard it was turned round in each of the last ticks.
 // on, last: metres by which it is carried on, now and a tick ago (carried).
 export type Plant={angle:number[],before:number[],release:number[],stood:number[],x:number[],v:number[],turns:number[][],on:number[],last:number[],down:number,high:number[],way:number[],past:Path[],touch:(Touch|undefined)[],
- up:number[],upped:number[],pace:number[],off:number[],
+ up:number[],upped:number[],pace:number[],off:number[],left:number[],
  gait:number,since:number,stands:boolean[],aloft:boolean[],held:number[],was:number[]}
 // How a hoof came to the ground, for touchdown.ts: how far it went over the ground in the tick of the touch and in the one before, and where it was a tick and two ticks
 // before the touch, ahead of him and above its print.
 export type Touch={gone:number,before:number,near:Path,far:Path}
 export type Path={x:number,high:number}
-export type Shoes=number[]&{stood?:number[],on?:number[],touch?:(Touch|undefined)[],up?:number[]}
+export type Shoes=number[]&{stood?:number[],on?:number[],touch?:(Touch|undefined)[],up?:number[],left?:number[]}
 // The riding core moves a foot through the air as it likes: at a gallop it drags it on behind him with the ground for some ticks after it has left it, and stops it dead in
 // the next, by ten metres a second. No leg does that. Whatever is harder than SOFT in one tick is spread over the next ones: the foot goes on the way that
 // it was going, comes round and is back on the path of the core after LONG ticks. A foot that touches or stands is left alone, and so are all
@@ -21,7 +21,7 @@ const SOFT=.015,LONG=10,FAR=.16,BOTH=9
 export const carried=(turns:readonly number[])=>{let on=0;turns.forEach((a,k)=>on-=a*(k+1)*(1-(k+1)/LONG)**2);return Math.max(-FAR,Math.min(FAR,on))}
 export const tooHard=(a:number)=>Math.abs(a)>SOFT?a-Math.sign(a)*SOFT:0
 export function newPlant():Plant{
- return {angle:[0,0,0,0],before:[0,0,0,0],release:[0,0,0,0],stood:[9,9,9,9],x:[],v:[0,0,0,0],turns:[[],[],[],[]],on:[0,0,0,0],last:[0,0,0,0],down:99,high:[0,0,0,0],way:[0,0,0,0],past:[],touch:[],up:[0,0,0,0],upped:[0,0,0,0],pace:[0,0,0,0],off:[0,0,0,0],gait:0,since:99,stands:[false,false,false,false],aloft:[false,false,false,false],held:[0,0,0,0],was:[0,0,0,0]}
+ return {angle:[0,0,0,0],before:[0,0,0,0],release:[0,0,0,0],stood:[9,9,9,9],x:[],v:[0,0,0,0],turns:[[],[],[],[]],on:[0,0,0,0],last:[0,0,0,0],down:99,high:[0,0,0,0],way:[0,0,0,0],past:[],touch:[],up:[0,0,0,0],upped:[0,0,0,0],pace:[0,0,0,0],off:[0,0,0,0],left:[99,99,99,99],gait:0,since:99,stands:[false,false,false,false],aloft:[false,false,false,false],held:[0,0,0,0],was:[0,0,0,0]}
 }
 // up, upped: metres that a hoof is higher than the core has it, now and a tick ago, pace: how fast the picture lifts it, off: ticks since it left the ground.
 // The core lifts a foot for six ticks and then takes up the path of its swing, which begins lower: in 126 of 127 steps of a walk the hoof came up by six centimetres, sank by one or two
@@ -32,7 +32,7 @@ const BEGINS=8,SINKS=16,CLIMBS=.0012,NEAR=.002
 // WELLUP: from that height on it has had its dip. In such a stride it is on its way down again after sixteen ticks, and was kept up by fourteen centimetres and then let fall.
 const LIFTS=.0078,PULLS=.012,WELLUP=.11
 export function lifted(p:Plant,i:number,on:boolean,flies:boolean,high:number,was:number,walks=false,early=false){
- p.upped[i]=p.up[i];p.off[i]=on?0:!walks&&high>WELLUP?Math.max(SINKS,p.off[i]+1):p.off[i]+1
+ p.upped[i]=p.up[i];p.left[i]=on?0:Math.min(99,p.left[i]+1);p.off[i]=on?0:!walks&&high>WELLUP?Math.max(SINKS,p.off[i]+1):p.off[i]+1
  if(on)p.up[i]=p.pace[i]=0
  else{
   const rest=was+p.up[i],over=rest+Math.max(early?0:CLIMBS,.5*p.pace[i])-high,most=walks?LIFTS:Math.max(0,p.pace[i])+PULLS,snatched=high-rest-most
@@ -76,7 +76,7 @@ export function plantStep(p:Plant,oldMask:number,mask:number,turn:number,s?:Arra
    const high=s[49+4*i],gone=p.x.length>i?v+s[4]/120:0
    if(mask&bit&&!(oldMask&bit)&&p.past[i])p.touch[i]={gone,before:p.way[i],near:{x:p.x[i],high:p.high[i]-high},far:{x:p.past[i].x,high:p.past[i].high-high}}
    else if(!(mask&bit))p.touch[i]=undefined
-   if(p.stands[i]){p.upped[i]=p.up[i];p.up[i]=-high;p.pace[i]=p.off[i]=0}
+   if(p.stands[i]){p.upped[i]=p.up[i];p.up[i]=-high;p.pace[i]=p.off[i]=p.left[i]=0}
    else lifted(p,i,!!(mask&bit),s[19]>=0,high,p.x.length>i?p.high[i]:high,s[6]===1,p.aloft[i])
    p.past[i]={x:p.x[i]??x,high:p.high[i]};p.high[i]=high;p.way[i]=gone
    p.x[i]=x;p.v[i]=v;p.last[i]=p.on[i];p.on[i]=carried(p.turns[i])
@@ -96,5 +96,5 @@ export function plantStep(p:Plant,oldMask:number,mask:number,turn:number,s?:Arra
 // One that has just left the ground is not one that is about to touch it, though it is as low and as far back: it was drawn back by 15 mm in the last moment in which it stood.
 const LEFT=6
 export function plantAt(p:Plant,lag:number):Shoes{
- return Object.assign(p.angle.map((a,i)=>a+(p.before[i]-a)*lag),{stood:p.stood.map((n,i)=>n>=0?n-lag:p.off[i]>0&&p.off[i]<LEFT?99:n),on:p.on.map((a,i)=>a+p.held[i]+(p.last[i]+p.was[i]-a-p.held[i])*lag),touch:[...p.touch],up:p.up.map((a,i)=>a+(p.upped[i]-a)*lag)})
+ return Object.assign(p.angle.map((a,i)=>a+(p.before[i]-a)*lag),{stood:p.stood.map((n,i)=>n>=0?n-lag:p.off[i]>0&&p.off[i]<LEFT?99:n),on:p.on.map((a,i)=>a+p.held[i]+(p.last[i]+p.was[i]-a-p.held[i])*lag),touch:[...p.touch],up:p.up.map((a,i)=>a+(p.upped[i]-a)*lag),left:p.left.map(n=>Math.max(0,n-lag))})
 }
