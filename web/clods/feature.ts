@@ -25,7 +25,8 @@ onVenue('thuds',({scene,course})=>{
  const mesh=scene.getObjectByName('Thrown footing'),material=(scene.getObjectByName('Competition surface') as Mesh|undefined)?.material as Material|undefined
  let all:Fell[]=[],of:Rails|undefined,seen=0
  return {update(s,_cam,rails){
-  if(!rails)return
+  // Two who ride side by side each have fences of their own. The view shows both and keeps no blows (web/view/side-by-side.ts).
+  if(!rails?.knocks)return
   if(rails!==of){all=[];of=rails;seen=0;if(material)sandOf(material)?.trough(all)}
   const tick=Math.floor(s[0]);if(tick===seen)return
   if(tick<seen)all=all.filter(q=>q.tick<=tick)

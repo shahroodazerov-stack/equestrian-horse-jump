@@ -39,3 +39,10 @@ for(const [site,seed] of [[7,1],[13,1],[6,3],[15,2],[14,2],[22,1]]){
 assert(marks>30&&down>10&&wet,`Only ${down} poles came down and ${wet} into water`)
 assert(cost/ticks<.02,`${(cost/ticks*1000).toFixed(1)} µs a tick`)
 console.log(`${down} poles down, ${marks} marks in the ground, ${wet} of them in a tray of water, ${(cost/ticks*1000).toFixed(1)} µs a tick`)
+// Two who ride side by side share one view of both their fences, and it keeps no blows. The place asks it all the same.
+{
+ const T=await import('three'),{parts}=await import('../../web/venue/parts');await import('../../web/clods/feature')
+ const c=visit(coursesAt(5)[0],5,0,stops[5].sand),s=new Float32Array(300),both={at(){},wing(){},stand(){},history:0} as never;s[0]=40
+ const work=parts({scene:new T.Scene(),course:c,low:true,rich:false,sun:new T.DirectionalLight()});let made=work.next();while(!made.done)made=work.next()
+ assert(made.value.length);for(const p of made.value)p.update?.(s,0,both)
+}

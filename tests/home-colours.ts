@@ -15,10 +15,10 @@ for(const [site,{scene:room,flag}] of stops.entries()){
  const line=Array.from({length:16},(_,i)=>parade(scene,site,3,i))
  if(!site){
   assert.deepEqual(line,line.map((_,i)=>(i+17)%16))
-  continue
+ }else{
+  assert(line.every((v,i)=>v!==line[i-1]&&v>=0&&v<16))
+  assert(line.filter(v=>v===12).length>=3)
  }
- assert(line.every((v,i)=>v!==line[i-1]&&v>=0&&v<16))
- assert(line.filter(v=>v===12).length>=3)
  const image=new Uint8Array(160*96*4)
  printFlag(scene,image,160,96)
  samples.add(Buffer.from(image).toString('base64'))
@@ -58,7 +58,7 @@ for(const [site,{scene:room,flag}] of stops.entries()){
  }
 }
 // Several countries host more than one venue.
-assert.equal(samples.size,new Set(stops.slice(1).map(s=>Buffer.from([0,.1,.2,.3,.4,.5,.6,.7,.8,.9].flatMap(u=>[.1,.3,.5,.7,.84].map(v=>printInk(s.flag??s.scene,u,v)%251))).toString('hex'))).size)
+assert.equal(samples.size,new Set(stops.map(s=>Buffer.from([0,.1,.2,.3,.4,.5,.6,.7,.8,.9].flatMap(u=>[.1,.3,.5,.7,.84].map(v=>printInk(s.flag??s.scene,u,v)%251))).toString('hex'))).size)
 assert.equal(printInk('royal',.12,.15),printInk('royal',.5,.5))
 assert.equal(printInk('royal',.12,.09),printInk('royal',.2,.5-.14))
 console.log('Every home design, both resolutions, seam widths, bounds and seek passed')
