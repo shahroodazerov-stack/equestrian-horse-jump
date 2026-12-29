@@ -2,6 +2,8 @@
 // stands up steeply over the front and runs away flat behind, the box with the tunnel in the corner, and on the
 // other side the stands of the polo field with their roofs of red sheet, which are there all year.
 // The measures come from photographs of 2023 to 2026 and from the air.
+import {boarded} from './real/boarded'
+import {laced} from './real/laced'
 import * as T from 'three'
 import {roofOver} from '../people/roofs'
 import {flag} from '../flags'
@@ -121,7 +123,7 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
  // ---- the floor: cloth the colour of dust before the scaffold, the band of cut paper as its rail, and steps of decking with tables ----
  const o0=sd?sd-.45:-.28,W=paint('fibre',navy),T=(p.deep+o0-.5)/p.tiers,h=(i:number)=>1.24+.44*i,band=lace(k),wide=3.2,m=round(long/wide)
  // It is stretched from post to post in lengths, each a little lighter or darker from the last show, and here and there a navy board stands before it.
- for(let i=0;i<n;i++){const a=-L+i*bay,t=.94+.10*lot(i,p.z,31);b.hue=[t,t,t*.985];f.box(paint('canvas',0xa69e92),a+(i?.02:0),a+bay-(i<n-1?.02:0),0,1.72,o0-.08,o0-.02+.012*lot(i,p.z,32),'b');b.hue=undefined;if(lot(i,p.x,33)<.22)f.box(W,a+.14,a+bay-.14,.10,1.70,o0-.03,o0+.015,'b')}
+ for(let i=0;i<n;i++){const a=-L+i*bay,t=.94+.10*lot(i,p.z,31);b.hue=[t,t,t*.985];laced(f,paint('canvas',0xa69e92),a+(i?.02:0),a+bay-(i<n-1?.02:0),.02,1.72,o0-.02+.012*lot(i,p.z,32),{low,slack:1.25});b.hue=undefined;if(!low)f.box(paint('steel',0x2b3348),a-.03,a+.03,0,1.72,o0-.06,o0-.005,'bt');if(lot(i,p.x,33)<.22)f.box(W,a+.14,a+bay-.14,.10,1.70,o0-.03,o0+.015,'b')}
  f.box(W,-L,L,0,1.72,o0-.12,o0-.09,'b')
  for(let i=0;i<m;i++){const a=-L+i*long/m,c=a+long/m,v0=1.72,v1=2.32;f.box(W,a,c,v0,v1,o0-.06,o0-.02,'b');k.print.quad(f.at(a,v0,o0),f.at(c,v0,o0),f.at(c,v1,o0),f.at(a,v1,o0),band)}
  // The ledge: a navy plank on edge and one laid flat, broad enough for a glass and an elbow.
@@ -179,11 +181,11 @@ export function gate(k:Works,p:{x:number,z:number,turn:number,u0:number,u1:numbe
  // A point of the tunnel: across it and up in the plane of the front, and how far along the way in.
  const at=(u:number,v:number,d:number):P3=>{const q=f.at(u,v,0);return [q[0],q[1],q[2]+d/ct]},arch=Array.from({length:n+1},(_,i)=>{const a=PI*i/n;return [-half*cos(a),spring+rise*sin(a)] as const})
  // The front, pieced together round the opening.
- f.box(W,p.u0,-half,0,H,-.12,0,'bl');f.box(W,half,p.u1,0,H,-.12,0,'br');for(let i=0;i<n;i++){const [a,v]=arch[i],[c,w]=arch[i+1];b.quad(W,f.at(a,v,0),f.at(c,w,0),f.at(c,H,0),f.at(a,H,0),[1,0,0])}
+ f.box(W,p.u0,-half,0,H,-.12,-.024,'bl');f.box(W,half,p.u1,0,H,-.12,-.024,'br');for(const [a,c] of [[p.u0,-half],[half,p.u1]] as const)boarded(f,'fibre',navy,a,c,0,H,{low,even:.16,foot:0x0c1120});for(let i=0;i<n;i++){const [a,v]=arch[i],[c,w]=arch[i+1];b.quad(W,f.at(a,v,0),f.at(c,w,0),f.at(c,H,0),f.at(a,H,0),[1,0,0])}
  const line=[[-half,0],...arch,[half,0]] as const;for(let i=0;i<line.length-1;i++){const [a,v]=line[i],[c,w]=line[i+1];b.leaf(dark,at(a,v,0),at(a,v,p.deep),at(c,w,p.deep),at(c,w,0),[0,0,1])
   // A frame of brown board round it.
   const s=(q:readonly [number,number],g:number):P3=>{const r=q[1]<=spring?[Math.sign(q[0])*(half+g),q[1]]:[q[0]*(half+g)/half,spring+(q[1]-spring)*(rise+g)/rise];return f.at(r[0],r[1],.05)};b.quad(B,s(line[i],0),s(line[i+1],0),s(line[i+1],.26),s(line[i],.26));b.quad(B,s(line[i],.26),s(line[i+1],.26),[...f.at(0,0,0)].map((_,j)=>s(line[i+1],.26)[j]-.05*[sin(PI+p.turn),0,cos(PI+p.turn)][j]) as unknown as P3,[...f.at(0,0,0)].map((_,j)=>s(line[i],.26)[j]-.05*[sin(PI+p.turn),0,cos(PI+p.turn)][j]) as unknown as P3)}
- for(const [u,e] of [[p.u0,-1],[p.u1,1]] as const){const a=f.at(u,0,0),c=f.at(u,0,-p.deep),A=(q:P3,v:number):P3=>[q[0],v,q[2]];b.leaf(W,A(a,0),A(c,0),A(c,H),A(a,H));void e}
+ for(const [u,e] of [[p.u0,-1],[p.u1,1]] as const){const a=f.at(u,0,0),c=f.at(u,0,-p.deep),A=(q:P3,v:number):P3=>[q[0],v,q[2]];b.leaf(W,A(a,0),A(c,0),A(c,H),A(a,H));const S=f.turned(u,0,-p.deep/2,e*PI/2);boarded(S,'fibre',navy,-p.deep/2,p.deep/2,0,H-.25,{low,out:.03,even:.16,foot:0x0c1120});for(const o of [-p.deep/2+.05,p.deep/2-.05])S.box(paint('steel',0x2b3348),o-.05,o+.05,0,H-.25,.0,.05,'b')}
  const R=new Face(b,...(f.at(0,0,-p.deep) as [number,number,number]),PI+p.turn),shift=p.deep*Math.tan(p.turn);R.box(W,p.u0,shift-half-.1,0,H,-.06,.06,'b');R.box(W,shift+half+.1,p.u1,0,H,-.06,.06,'b');R.box(W,shift-half-.1,shift+half+.1,3.8,H,-.06,.06,'')
  deck(k,f,{u0:p.u0,u1:p.u1,o0:-p.deep,o1:-.02,h:H+.08,foot:H-.25,wall:navy,floor:0x8a6c50});f.box(B,p.u0-.05,p.u1+.05,H-.02,H+.16,-.02,.08,'')
  // A pane as high as the hip, and the pergola: three bays, a flat grid of steel, and panels of milk glass on it that fall to the back.

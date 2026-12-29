@@ -15,6 +15,7 @@ import {boards,hoarding,panels,pickets,ribbed,where} from './real/boards'
 import {clock} from './real/craft'
 import {garden,lot} from './real/garden'
 import {alloy,pavilion,peaks} from './real/pavilion'
+import {container,cooler,genset,loos,office} from './real/plant'
 import {palms,type Palm} from './real/palms'
 import {heapsOf} from './real/pots'
 import {sanded} from './real/soil'
@@ -75,7 +76,7 @@ export const miami:Setting={fair:null,land:{city,woods:'dune',plants:wild,sown:p
  const T0=21.9,L=110,mid=10;t.tent({side:-1,front:T0,wide:15.4,long:L,mid,eave:3.12,rise:2.15,closed:[8,6],signs:[],dressed:true,bars:[[-34,-22],[2,12],[30,38]]})
  for(let z=mid-L/2+6.6;z<mid+L/2-8.4;z+=low?4.6:2.3)g.row([-T0+.25,z+(low?4.4:2.2)],[-T0+.25,z],{leaf:lot(z,1)<.75?'fern':'strap',h:.62+.12*lot(z,2),wide:.42,thick:low?3:4.4,y:.5,tint:0xd2e4c0,gain:1.75})
  // What the public sees of it from the road: a wall of cloth, printed, and the coolers that keep the kitchen cold.
- hoarding(k,[[-38.4,-44],[-38.4,64]],{h:1.9,wide:3.6,pic:i=>[undefined,names(1),undefined,names(0),undefined,names(5)][i%6],cloth:i=>[navy,0xf0f0ec,red,navy,navy,0xf0f0ec][i%6],out:1});for(const [z,w,d,h,c] of [[-30,2.4,6.1,2.6,0xe7e8e4],[-12,2.3,3.2,2.1,0xd9dad6],[-7.6,2.3,3.2,2.1,0xd9dad6],[21,2.4,6.1,2.6,0x2f5f8c],[44,2.4,6.1,2.6,0xe9e9e5]] as const){b.slab(paint('sheet',c),-40.2,h/2+.14,z,w,h,d,'b');b.slab(paint('steel',0x2c2f31),-40.2,.07,z,w*.9,.14,d*.94,'b')}yield
+ hoarding(k,[[-38.4,-44],[-38.4,64]],{h:1.9,wide:3.6,pic:i=>[undefined,names(1),undefined,names(0),undefined,names(5)][i%6],cloth:i=>[navy,0xf0f0ec,red,navy,navy,0xf0f0ec][i%6],out:1});container(k,{x:-40.2,z:-30,yaw:PI/2,colour:0xe7e8e4});cooler(k,{x:-40.3,z:-14.6,yaw:PI/2+.02,long:4.4});cooler(k,{x:-40.2,z:-6.8,yaw:PI/2-.02,long:4.4});container(k,{x:-40.2,z:21,yaw:PI/2,colour:0x2f5f8c});office(k,{x:-40.3,z:44,yaw:PI/2});genset(k,{x:-40.4,z:34.6,yaw:PI/2,colour:0xd9dad6});loos(k,{x:-40.4,z:50.4,yaw:PI/2,n:4,colour:0x3f6f58});yield
  // ---- the gate: the house, the arch at the water, the platform of the speaker beside it ----
  t.house({x0:10.2,x1:-18.9,z:61.9,wide:9,glazed:9.8,sheltered:14.6,rise:.95});t.arch(14.1,60.4,{bold:true});t.gauze({x:20.4,z:62.4,yaw:PI,w:2.9,d:2.7,h:3.9});t.parasol(20.0,62.7,{y:3.95,guests:0,r:1.5});t.watch(9.75,58.75,PI,{r:.52,foot:1.06})
  pavilion(k,{x:-14.5,z:77,yaw:0,long:22,wide:19,eave:4.2,rise:3.4,sides:['white','white','window','white']});pavilion(k,{x:-34.4,z:76,yaw:PI/2,long:13,wide:8,eave:3,rise:2,sides:['white','white','white','open']});yield
