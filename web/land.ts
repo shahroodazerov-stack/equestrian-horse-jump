@@ -107,7 +107,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  }
  const map=texture(colour,low?2:1),slope=texture(form,low?2:1),plate=plateMap(p),rim=open||c.night||rig.dusk?null:skyRim(p,sun,rig)
  const g=new T.BufferGeometry(),at:number[]=[],index:number[]=[],n=128,r=690
- for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;for(const e of open?[e0,e1]:[e0-.6,e1+1.6])at.push(r*Math.sin(a),r*Math.tan(e*rad),-r*Math.cos(a));if(i){const k=2*i;index.push(k-2,k-1,k,k,k-1,k+1)}}
+ for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;for(const e of open?[e0,e1]:[e0-3.6,e1+1.6])at.push(r*Math.sin(a),r*Math.tan(e*rad),-r*Math.cos(a));if(i){const k=2*i;index.push(k-2,k-1,k,k,k-1,k+1)}}
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)
  // After sunset with a bright sky the ground has no sun left to outshine the air before it. A mountain two kilometres off would go as blue
  // as one at forty, but the air of a clear evening is thin, and in the photographs the rock is grey and the wood green.
@@ -122,12 +122,25 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
    ${cloudShader}
    ${open?'':boughs+nearHaze}${!open&&rig.wooded?crowned:''}
    ${open?'':`// How far away the ground is that the survey has in this direction.
-   float away(vec3 d){float t=atan(d.x,-d.z)/6.2831853+.5,b=step(.5,t),e=(atan(d.y/length(d.xz))-span.x)/(span.y-span.x);return 200.*pow(500.,textureLod(slope,vec2((fract(t*2.)*${HALF}.+${PAD}.)/${HALF+2*PAD}.,1.-(b+1.-clamp(e,.002,.998))*.5),2.).b);}`}
+   float away(vec3 d){float t=atan(d.x,-d.z)/6.2831853+.5,b=step(.5,t),e=(atan(d.y/length(d.xz))-span.x)/(span.y-span.x);return 200.*pow(500.,textureLod(slope,vec2((fract(t*2.)*${HALF}.+${PAD}.)/${HALF+2*PAD}.,1.-(b+1.-clamp(e,.002,.998))*.5),2.).b);}
+   // Whether it has ground there at all, or sky.
+   float land_(vec3 d){float t=atan(d.x,-d.z)/6.2831853+.5,b=step(.5,t),e=(atan(d.y/length(d.xz))-span.x)/(span.y-span.x);return textureLod(map,vec2((fract(t*2.)*${HALF}.+${PAD}.)/${HALF+2*PAD}.,1.-(b+1.-clamp(e,.002,.998))*.5),1.).a;}`}
    void main(){
     ray=look;
     ${open?'':`// The survey was made from the middle of the ring. Whoever rides fifty metres to the side of it sees the near slope moved against the far
     // one, by five degrees and by none: find the direction in which the middle has what lies on this line of sight.
-    {vec3 o=vec3(cameraPosition.x,cameraPosition.y-2.,cameraPosition.z);o*=min(1.,110./max(1.,length(o)));vec3 l=look/length(look.xz);for(int i=0;i<3;i++)ray=o+l*max(300.,away(ray)-dot(o.xz,l.xz));ray*=length(look.xz)/length(ray.xz);}`}
+    float there_=1.;
+    {vec3 o=vec3(cameraPosition.x,cameraPosition.y-2.,cameraPosition.z);o*=min(1.,110./max(1.,length(o)));float w_=length(look.xz),D_=0.;vec3 l=look/w_;
+     // A higher eye sees everything lower, so where the middle has clear sky there is nothing to look for.
+     if(land_(l*vec3(1.,l.y>0.?.85:1.,1.))<.5)there_=0.;
+     else{for(int i=0;i<3;i++){D_=max(300.,away(ray)-dot(o.xz,l.xz));ray=o+l*D_;}
+      // From high up these three steps jump to and fro between a near wood and the sky behind it, and the hills hung over the horizon in rags.
+      // But whatever stands higher in the survey is farther off, so halving the way finds the ground in any case. What lies hidden behind a
+      // ridge gets the foot of the next one, and over the last ridge there is sky.
+      if(abs(max(300.,away(ray)-dot(o.xz,l.xz))/D_-1.)>.2||land_(ray)<.5){float n_=8.2,f_=16.6,sky_=1.,hit_=0.;
+       for(int i=0;i<9;i++){float h_=.5*(n_+f_),d_=exp2(h_);vec3 q_=o+l*d_;float open_=step(land_(q_),.5);if(open_<.5&&away(q_)-dot(o.xz,l.xz)<=d_){f_=h_;hit_=1.;}else{n_=h_;sky_=open_;}}
+       D_=exp2(f_);ray=o+l*D_;if(hit_<.5||sky_>.5&&(away(ray)-dot(o.xz,l.xz))*1.2<D_)there_=0.;}}
+     ray*=w_/length(ray.xz);}`}
     float flat_=length(ray.xz),turn=atan(ray.x,-ray.z)/6.2831853+.5,rise=(atan(ray.y/flat_)-span.x)/(span.y-span.x);
     // The turn is cut in two and stacked. Keep the scale through the cut.
     vec3 gx=dFdx(look),gy=dFdy(look);vec2 across=vec2(-ray.z,ray.x)/(flat_*flat_)/6.2831853;
@@ -150,7 +163,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      if(grown>.01){vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_))*d_;float A=bough(q*.17+3.7),B=bough(q*.17+vec2(41.3,9.1)),C=bough(q*.52+7.9),D=bough(q*.52+vec2(12.7,53.9)),E=bough(q*1.35+2.3);
       // Never through the cut or over the edge of the strip.
       at.x+=(3.6*(A-.5)+2.6*(C-.5))/6.2831853*k.x*grown/d_;at.y=1.-(back+1.-clamp(rise+(4.4*(B-.5)+2.8*(D-.5)+1.2*(E-.5))*grown/d_/(span.y-span.x),.004,.996))*.5;clump=.42*C+.33*D+.25*E;}}`}
-    vec4 c=textureGrad(map,at,dx,dy);${open?'':'c.a*=step(rise,.999);'}${free?`c.a*=smoothstep(${free[1].toFixed(1)},${(free[1]+1.6).toFixed(1)},abs(turn*360.-180.-(${free[0].toFixed(1)})));`:''}${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}if(c.a<.01)discard;
+    vec4 c=textureGrad(map,at,dx,dy);${open?'':/* It hangs down three degrees farther than the survey, for eyes high up; from below there is nothing in that part. */`c.a*=step(rise,.999)*step(${(-.6/(e1-e0)).toFixed(4)},rise)*there_;`}${free?`c.a*=smoothstep(${free[1].toFixed(1)},${(free[1]+1.6).toFixed(1)},abs(turn*360.-180.-(${free[0].toFixed(1)})));`:''}${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}if(c.a<.01)discard;
     vec3 f=textureGrad(slope,at,dx${open?'*1.7':''},dy${open?'*1.7':''}).rgb;
     vec3 albedo=pow(c.rgb,vec3(2.2))*${((open?1:tone[stops[site].place??'']??1)/1.6).toFixed(4)}${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:shrub?`*vec3(${shrub.slice(1).map(v=>v.toFixed(2)).join()})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':shrub?'*'+shrub[0].toFixed(2):''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
     float far_=200.*pow(500.,f.z);
