@@ -29,11 +29,11 @@ const known:Record<string,Partial<Style>>={
  // Cream, the lightest front in the row, with dark rooms behind its loggias; hardly anybody has the awning down, and those are blue (0183).
  'Palais Héraclès':{...flat(front.loggia+parapet.solid,'azure',0xf0dfae,0xf2e6c4),walls:[[render,0xf3e8cf]],trim:[0xf8efda]},
  // Bands of terracotta before long balconies, the walls behind them a pale grey rose (0183).
- 'Les Caravelles':flat(front.long+parapet.solid,undefined,0xc9b4ad,0x9c5f4e),
- 'Ermanno Palace':flat(front.long+parapet.glass,'plain',0xb7a68a,0xd9cfb8),
- 'Le Panorama':flat(front.long+parapet.solid,'plain',0xcdbfa4,0xe6e1d4),
+ 'Les Caravelles':{...flat(front.long+parapet.solid,'linen',0xb9a9aa,0x8d5d50),wrap:true},
+ 'Ermanno Palace':flat(front.long+parapet.glass,'linen',0xb7a68a,0xd9cfb8),
+ 'Le Panorama':flat(front.long+parapet.solid,'linen',0xcdbfa4,0xe6e1d4),
  'Le Schuylkill':flat(front.glass+parapet.bars,undefined,0x57554f,0xc6c4bb),
- 'Le Beau Rivage':flat(front.long+parapet.solid,'plain',0xe9dcb4,0xf0e6c6),
+ 'Le Beau Rivage':flat(front.frame,'linen',0xd6bd8a,0xe6d2a4),
  // An ochre house of the first years of the harbour, a cornice and a low top floor (0183).
  'Le Winch':{kind:2,walls:[[render,0xcda577]],trim:[0xe6d2ab],storey:4.1,deck:[gravel,0xb7a88e]},
  // Over the head of the port, right of the rock (0183): a pale rose house with white round its windows, then a palazzo in dark red with a cornice
@@ -92,6 +92,22 @@ const slope:Record<string,readonly [number,Partial<Style>]>={
  'Les Rotondes':[15,flat(front.glass+parapet.bars,'linen',0x8aa0b4,0xe6e8ea)],'Les Magnolias':[15,flat(front.long+parapet.solid,'linen',0x94605a,0xeeeae4)],
  'La Felouque':[31.5,flat(front.long+parapet.solid,'linen',0xd9cfc2,0xefeae0)],'Le Stella':[27.7,flat(front.long+parapet.solid,'linen',0xd8cdbd,0xece6da)],'Palais Bel Azur':[15,{kind:2,walls:[[render,0xe4d8c0]],trim:[0xf1eada],storey:3.7,roofs:[[clay,0x9c6a58]],pitch:.3}],
  'Beverly Palace bloc A':[48,flat(front.long+parapet.solid,'linen',0xb9b2ac,0xe4e1dc)],
+ // In the gap between the long block and the cream tower: a high one with small windows in rows, before it white balconies with blue panes.
+ 'Les Tropiques':[51,flat(front.frame,'linen',0xd6c2b4,0xd9c9bd)],'Les Jacarandas - Bât. 5':[39.6,flat(front.long+parapet.glass,'azure',0xc9d2da,0xeff1f2)],'Villa Stella':[34,flat(front.long+parapet.solid,'linen',0xe6d3b6,0xf4efe2)],
+ // Right of the cream tower: a round one, its four upper floors all glass and the ones below brown, over the pale blue house; behind it a flat grey block.
+ 'Résidence Herakleia':[41,flat(front.glass+parapet.bars,'linen',0x8f8278,0xcfc5ba)],"Soleil d'Or":[12.3,flat(front.long,'linen',0xdcd5c8,0xefe9de)],'Les Oliviers':[41,flat(front.long+parapet.solid,'linen',0xa8a199,0xcac4ba)],
+ // The old hotel with its tall pilasters. It stands on a wall of cut stone as high as itself.
+ 'Palais du Soleil':[35.8,{kind:2,walls:[[render,0xe6dac2]],trim:[0xf3ecdc],storey:5.2,deck:[gravel,0xb7ab98]}],'Harbour Lights':[39,flat(front.long+parapet.solid,'linen',0xe2ddd4,0xf6f4ee)],
+ 'Villa Bellevue Bât. A':[30.3,flat(front.frame,'linen',0xa9b1ba,0xd3d6da)],'Villa Bellevue Bât. B':[19.9,{kind:2,walls:[[render,0xe2d6c0]],trim:[0xf0e9da],storey:4,deck:[gravel,0xb7ab98]}],
+ 'Palais Armida':[57.5,flat(front.long+parapet.solid,'linen',0x8d6d62,0xe9dcd6)],
+ // Over the rock on the right of the boulevard: two mansard houses, rose and white with panes the colour of the sky, long cream ones with bands of
+ // windows, one of dark glass in a white frame, and beside the round tower a high cream one.
+ 'Villa Hermosa':[32.9,{...flat(front.loggia+parapet.glass,'linen',0xc4bac2,0xe6e0e2),roofs:[[gravel,0x6f747c]],pitch:.5}],'Villa de Rome':[33.7,flat(front.loggia+parapet.solid,'linen',0xdac9c6,0xf0e9e6)],'Le Windsor':[38.4,flat(front.long+parapet.solid,'linen',0xe9e6e2,0xf7f5f2)],
+ 'Le Royal':[34,flat(front.long+parapet.solid,'linen',0xc9bda6,0xddd3be)],'Le Shakespeare':[36.4,flat(front.long+parapet.solid,'linen',0xd9d0bf,0xeae3d4)],'Villa Sevigne':[36.9,flat(front.glass,'linen',0x5f7684,0xe9ebec)],'Girasole':[30.9,flat(front.frame,'azure',0x8fa0ae,0xe6e8ea)],
+ 'Saint André':[29.1,{kind:2,walls:[[render,0xe3d6b8]],trim:[0xf1ead8],storey:3.3,deck:[gravel,0xb7ab98]}],'Le Victoria':[30,flat(front.long+parapet.solid,'linen',0xc99c92,0xe6c6bc)],
+ 'FANB':[24.6,flat(front.long,'linen',0xd9cfc2,0xece6da)],'Le Splendido':[25,flat(front.long,'linen',0xe2dace,0xf0ebe0)],'Buckingham':[34.5,flat(front.long,'linen',0xe9e6dc,0xf6f4ee)],
+ // Piers of white from the ground to the roof, a dark strip of glass between them, white balconies in the other bays.
+ 'Le Millefiori':[117,flat(front.loggia+parapet.solid,'linen',0xd6d2cb,0xf0eee9)],'Château de Plaisance':[29.1,flat(front.frame,'linen',0x9aa0a9,0xb9bec5)],
 }
 const spot=(b:Building,x:number,z:number)=>{const n=b.p.length/2;return hypot(b.p.reduce((t,v,i)=>i%2?t:t+v,0)/n-x,b.p.reduce((t,v,i)=>i%2?t+v:t,0)/n-z)<4}
 // The height model was measured from above, over the roofs: between houses that stand wall to wall it takes a dozen metres of house for ground.
@@ -118,10 +134,16 @@ function placed(b:Building,far:boolean):Building|Building[]|undefined{
  if(!far&&b.k===1&&!b.n&&spot(b,121,122))return {...b,h:31,s:undefined,own:{...flat(front.long+parapet.solid,'rose',0xe2d0c6,0xe0b9ac),roofs:[[clay,0x9d7a6c]],pitch:.42}}
  if(!far&&b.k===0&&!b.n&&spot(b,104,92))return {...b,h:24.6,r:2,s:undefined,own:{...flat(front.loggia+parapet.solid,'linen',0x7d443e,0xe6dcd2),walls:[[render,0x7d443e]],roofs:[[clay,0x9d7a6c]],pitch:.42,wrap:true}}
  if(b.n==='Albatros')return {...b,h:20.6,s:undefined,own:{...flat(front.long+parapet.solid,'rose',0xcf9a92,0xf1e8e0),wrap:true}}
- if(b.n==='Les Caravelles')b={...b,h:38};if(b.n==='Ermanno Palace')b={...b,h:39.5};if(b.n==='Le Schuylkill')b={...b,h:72};if(b.n==='Le Winch')b={...b,h:21.5}
+ if(b.n==='Les Caravelles')b={...b,h:38};if(b.n==='Ermanno Palace')b={...b,h:30};if(b.n==='Le Panorama')b={...b,h:40};if(b.n==='Le Schuylkill')b={...b,h:72};if(b.n==='Le Winch')b={...b,h:21.5}
  // On the slope under the Jardin Exotique the floors of the Ligures step up from both sides to a point, every one with a balcony along it (0183).
  if(b.n==='Les Ligures')return terraced(b)
- const seen=slope[b.n];if(seen){const q={...b,h:seen[0],r:seen[1].pitch?2:0,own:seen[1]};/* Its front goes down past the edge of the rock to the street below. */return b.n==='Observatoire'?{...q,y:b.y-14,p:b.p.map(v=>v*.93)}:q}
+ // At the foot of the cream tower its own low wings, a yellow one with square windows and the terrace over the garages. No tiles there (0183).
+ if(!far&&b.n==='Social Funds of Monaco')return {...b,h:19.9,r:0,own:{kind:2,walls:[[render,0xdfcb98]],trim:[0xeadcb8],storey:4,deck:[gravel,0xb7ab98]}}
+ if(!far&&b.k===1&&spot(b,85.4,223.6))return {...b,h:18.7,r:0,own:flat(front.loggia+parapet.solid,'linen',0xdccfb8,0xece3d2)}
+ if(b.n==='Sûreté Publique de Monaco')return {...b,r:0,own:{kind:2,walls:[[render,0xd8cbb4]],trim:[0xeae1d0],storey:3.8,deck:[gravel,0xb7ab98]}}
+ // The survey has a shed at the end of the sand that is not there during the show.
+ if(b.k===8&&spot(b,19.1,174.6))return undefined
+ const seen=slope[b.n];if(seen){const q={...b,h:seen[0],r:seen[1].pitch?2:0,own:seen[1]};/* Its front goes down past the edge of the rock to the street below. */return b.n==='Observatoire'?{...q,y:b.y-14,p:b.p.map(v=>v*.93)}:b.n==='Palais du Soleil'?[{...q,y:b.y+17,h:19},{...b,n:'',h:17,r:0,own:{...sheet,walls:[[render,0xa39e96]],trim:[0xa39e96]}}]:q}
  if(!b.n&&spot(b,378.2,321.9))return {...b,h:19.7,r:2,own:old()}
  const own=known[b.n];if(own)return Object.keys(own).length?{...b,own}:b
  const x=b.p[0],z=b.p[1],q=(s:number)=>lot([round(x),round(z),s])
@@ -147,7 +169,10 @@ function placed(b:Building,far:boolean):Building|Building[]|undefined{
  // Below the station the old houses of the Condamine keep their tiles. OpenStreetMap gives nearly all of them the same height.
  if(b.k<2&&h<21&&b.y<34&&x>60&&z<230&&!far)return {...b,h:h*(.84+.46*q(1)),r:size<1400?2:0,own:old()}
  // Above the station the front of one house is all pale blue glass between white floors (0183).
- if(!far&&b.k===1&&spot(b,119.5,418.4))return {...b,h:19,own:flat(front.glass,undefined,0x8fb2c2,0xeff0ec)}
+ if(!far&&b.k===1&&spot(b,119.5,418.4))return {...b,h:25.4,own:flat(front.glass,undefined,0x8fb2c2,0xeff0ec)}
+ // The cream one behind the tower's left edge, and the ochre pair behind the row of flags.
+ if(!far&&b.k===1&&spot(b,162.8,369.8))return {...b,h:40,r:0,own:{kind:2,walls:[[render,0xe6d7ae]],trim:[0xf2ead2],storey:3.6,deck:[gravel,0xb7ab98]}}
+ if(!far&&b.k===1&&spot(b,80.7,384.5))return {...b,h:16.8,r:0,own:{kind:2,walls:[[render,0xb99468]],trim:[0xdcc8a4],storey:4.2,deck:[gravel,0xa8967c]}}
  // What is scattered over the slope of Beausoleil are villas of two floors under trees. The map gives every one of them the height of a block of flats.
  if(far&&b.y>40&&(b.k===0||b.k===1&&h<14&&q(5)<.5))return {...b,h:b.k?h*(.62+.2*q(4)):6.2+3.4*q(4),r:q(2)<.62?2:0,own:{kind:1,walls:[[render,[0xcfc5b4,0xc9b699,0xdad5ca,0xc4a896,0xb9b3a8,0xd0bb90][floor(6*q(6))]]],trim:[0xe2ddd2],roofs:[[clay,0x8c5f4c],[clay,0x7f5647]],pitch:.32,storey:3}}
  // On the Costa and above it no wall is as white as on the quay: thirty years of sun and soot (0183 has the rows there at 106, 109, 122 on the whole).
@@ -158,9 +183,11 @@ function placed(b:Building,far:boolean):Building|Building[]|undefined{
   /* Up on the hill nearly every block has its floors of balconies, light edge over dark room: from the port they are its whole drawing (0183). */if(h<24&&t<(far?.05:.34))return {...b,r:q(8)<.6&&size<900?2:0,own:old()}
   // Where the survey has a hipped roof there lie tiles on it.
   const tiles:Partial<Style>=b.r?{roofs:[[clay,0x8f5f4c]],pitch:.27}:{}
-  if(t<.80)return {...b,own:flat(front.long,undefined,wall,trim,tiles)}
-  if(t<.93)return {...b,own:flat(front.loggia,undefined,wall,trim,tiles)}
-  return {...b,own:flat(front.frame,undefined,q(9)<.4?0xa06048:wall,trim,tiles)}
+  // By half past five in the afternoon hardly anybody has the awning down any more: a white or a blue one here and there, no yellow, no orange.
+  const few=q(10)<.6?'linen' as const:'azure' as const
+  if(t<.80)return {...b,own:flat(front.long,few,wall,trim,tiles)}
+  if(t<.93)return {...b,own:flat(front.loggia,few,wall,trim,tiles)}
+  return {...b,own:flat(front.frame,few,q(9)<.4?0xa06048:wall,trim,tiles)}
  }
  return b
 }
