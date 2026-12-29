@@ -100,6 +100,8 @@ export const foot={from:.06,to:.72,dark:.52} as const
 // A hall like that of Geneva has hundreds of lamps in its roof, over the whole ring. In photographs nobody there has a
 // shadow to one side: under a horse lies a soft pool a sixth darker than the sand, and a fence stands in a soft dark seam.
 // Three straight lights stand for those lamps here and two of them threw no shadow, so he floated.
+// So it is under masts as well: each shines in under him from its own side only, and where their four shadows meet it is dark. Without it
+// he stood in Tokyo and Shanghai as if he weighed nothing.
 export const manyLamps=.8
 
 const worked=new WeakSet<T.Material>()
@@ -277,7 +279,8 @@ onVenue('contact',({scene,course,low,sun})=>{
  for(const a of shade.bodyA.value)a.set(0,-9,0,0)
  noFeet()
  const roof=course.mode!==1&&course.mode!==2&&!course.land&&stops[course.circuit?.site??0].scene==='hall'
- if(roof)shade.overLamps.value=manyLamps
+ const open_=!roof&&!!course.night&&!!course.circuit&&!course.home&&!course.land&&course.mode!==1&&course.mode!==2&&stops[course.circuit.site]?.scene!=='glass',lamps=roof||open_?manyLamps:0
+ if(lamps)shade.overLamps.value=lamps
  const row=spotFor(course)?.row,offHim=(o:T.Object3D)=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())offTheHair(m)}
  hair.lamps.value=row==='final'?.12:row==='blue'||course.night&&row==='lamps'?1:row==='lamps'||row==='barn'?0:hair.sun
  hair.below.value=['hall','glass'].includes(stops[course.circuit?.site??0].scene)&&(row==='final'||row==='lamps')?hair.lit:.32
@@ -324,5 +327,5 @@ onVenue('contact',({scene,course,low,sun})=>{
    const p=sun.position,t=sun.target.position,x=t.x-p.x,z=t.z-p.z,l=Math.hypot(x,z),much=roof||course.night||l<.2*Math.abs(p.y-t.y)?0:1/l;soles.soleSun.value.set(x*much,z*much)
   }
  }
- return {update:s=>{if(!low)treadAt(course,s)},change(){stale=!!box},dispose(){scene.onBeforeRender=before;if(roof)shade.overLamps.value=0;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
+ return {update:s=>{if(!low)treadAt(course,s)},change(){stale=!!box},dispose(){scene.onBeforeRender=before;if(lamps)shade.overLamps.value=0;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
 })
