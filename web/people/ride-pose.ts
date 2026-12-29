@@ -229,8 +229,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const close=(.43*k+.57*push)*(1-.29*(air?ease(clip((arc-.57)/.384)):0))+.18*impact+.178*recovery
   const ready=air?ease(clip(1-arc/.236)):s[36]
   // Seconds since the last landing. A prepared take-off in a short combination ends the recovery, but not in its first tick: up two banks in a row he was still folded from
-  // the first, and his head flew up by seven centimetres.
-  const since=air?touchdown<.58?mix(touchdown,.58,ramp(prepared,.30,.99)*ramp(arc,0,.3)):touchdown:resume
+  // the first, and his head flew up by seven centimetres. In the ring it has ended on the ground already (resume).
+  const since=air?touchdown<.58?mix(touchdown,.58,ramp(prepared,.30,.99)*(xc?ramp(arc,0,.3):1)):touchdown:resume
   // What the horse has just done to him: ride-jolt.ts. Undefined when nothing is the matter.
   const way=root.userData.way as Way|undefined,told=way?.told,fall=told&&told.version>=22&&s[St.Down]>0?fallOf(told.events,s[0],s,s[St.Down],s[St.DownSide]):undefined,stands=root.userData.afoot as Stands|undefined,letGo=fall?ramp(fall.t,0,.20):stands?1:0,goneFor=fall?.t??99
   const j_=told&&!dress?joltAt(told.events,s[0],s,told.version):undefined,free=told?ironsAt(told.events,s[0],s,told.version):undefined
@@ -250,7 +250,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // The same gait as the horse shows, or he posts to the trot of a horse that has struck off.
   const pace=way as Going|undefined,gait=revision<25?gaits(speed):gaitsOf(s,revision,pace?.asked,pace?.stop,pace?.ran)
   // How far he stands in the irons between the fences: ride-light.ts.
-  const half=revision>=standsFrom&&!dress&&!xc&&!salute&&!fall&&!stands?standing(s,aid,bearsOf(s,1,told?.events),who,bend,touchdown):undefined
+  const half=revision>=standsFrom&&!dress&&!xc&&!salute&&!fall&&!stands?standing(s,aid,bearsOf(s,1,told?.events),who,bend,touchdown,revision):undefined
   if(half&&act)half.up=Math.max(half.up*(1-.8*act.long),act.up)
   // Across the country he stands up and sits down when the player does it, from version 27 on.
   const far_=!aid||root.userData.eyes||dress||xc?0:1-ramp(aid.behind,0,.6),light=xc&&revision>=27&&aid?clip(aid.perch):1,crouch=xc&&revision>=25?gait.gallop*light:0,sit=seatOf({half,mode,phase,gaits:gait,active,carriage:revision<25?carriage:carriage*gait.canter,race:crouch,light,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
