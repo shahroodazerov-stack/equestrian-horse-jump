@@ -222,7 +222,7 @@ function bay():Berth[]{
 // between them low date palms whose oldest leaves have dried in the salt wind. x, z, height of the stem, size.
 const fans:readonly (readonly [number,number,number,number])[]=[[-31.8,-145,11.4,.74],[-28.4,-147,5.9,.72],[-6.9,-146,7.2,.80],[-3.1,-143,4.4,1.0],[10.7,-145,7.4,.88],[-44.5,-143,8.6,.8],[-49,-152,6.4,.9],[36.6,-152,9.4,.78],[47,-158,6.1,.95],[-61,-146,10.2,.76],[58,-171,8.4,.85]]
 const feathers:readonly (readonly [number,number,number,number])[]=[[-34.2,-143,3.6,.95],[-30.4,-141,1.1,.62],[-19.2,-142,1.5,.70],[-17.0,-142.5,.9,.60],[-7.8,-142,.8,.58],[1.7,-146,2.9,.78],[4.1,-144,3.0,.98],[23.8,-147,3.4,.90],[29.4,-151,4.6,.95],[-54,-141,4.2,1.0],[49.5,-146,3.8,.9]]
-const beach=():Palm[]=>[...fans.map(([x,z,h,size],i):Palm=>({kind:'washington',x,z,h,size,seed:i*7+3,lean:[.10*(lot([i,3,28])-.45),.06*(lot([i,4,28])-.5)],tint:[.74,.68,.62]})),...feathers.map(([x,z,h,size],i):Palm=>({kind:'date',x,z,h,size,seed:i*5+11,lean:[.2*(lot([i,5,28])-.5),.1],tint:i%3?[.92,.80,.62]:[1.18,.90,.62]}))]
+const beach=():Palm[]=>[...fans.map(([x,z,h,size],i):Palm=>({kind:'washington',x,z,h,size,seed:i*7+3,lean:[.10*(lot([i,3,28])-.45),.06*(lot([i,4,28])-.5)],tint:[.52,.51,.50]})),...feathers.map(([x,z,h,size],i):Palm=>({kind:'date',x,z,h,size,seed:i*5+11,lean:[.2*(lot([i,5,28])-.5),.1],tint:i%3?[.74,.68,.54]:[1.05,.84,.60]}))]
 // Who works here: a tripod and a large camera among the public on the white walk, the crane at the corner by the sea, photographers in
 // the two corners no track comes near, and the crew on their white chairs behind the last boards.
 function atWork(k:Work,s:Stage,G:Put[]){

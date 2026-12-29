@@ -93,7 +93,9 @@ export function town(b:Building,far:boolean):Building|Building[]|undefined{
  return b
 }
 // ---------------------------------------------------------------- the palace
-const stone=()=>paint('stone',0xb8a37e),pale=()=>paint('render',0xead3a4),tile=()=>paint('brick',0xa8623f)
+// Under the blue sky of dusk the old wall stays grey: the haze over the harbour takes the blue that the open sky lays on it.
+let late=false
+const stone=()=>paint('stone',late?0xbfa14a:0xb8a37e),pale=()=>paint('render',late?0xeccf66:0xead3a4),tile=()=>paint('brick',0xa8623f)
 // A square tower with a crown of merlons.
 function keep(k:Work,x:number,z:number,yaw:number,w:number,d:number,y0:number,y1:number,m:ReturnType<typeof paint>,seed:number){
  const {b,low}=k,f=new Face(b,x,y0,z,yaw),h=y1-y0,D=paint('steel',0x1d1c1a)
@@ -192,6 +194,7 @@ function parade(k:Work){
  b.turn(stone(),174.6,-126.6,[[.3,52.2],[1.15,54.2],[1.15,57.6],[1.3,57.7],[1.25,57.9],[.75,58.9],[0,59.4]],low?6:12)
 }
 export function palace(k:Work,s?:Stage){
+ late=!!s?.night
  terrace(k);parade(k);ville(k,s)
  const {b,low}=k,y=54
  // The round bastion that carries the garden, and the rampart to both sides of it: old stone, darker at the foot, with a rounded string under the parapet.
