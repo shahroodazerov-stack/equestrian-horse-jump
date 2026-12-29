@@ -36,6 +36,17 @@ void roll(const Anatomy& a, const f32* p, f32 side, f32* want) {
     else w[2] = q[2], w[3] = q[3], w[4] = .5f * q[2];
   }
 }
+// Away from whatever he lies against.
+Vec3 clear(const State& s, const Ground& g) {
+  Vec3 away{};
+  for (const Block& x : g.blocks) {
+    const Vec3 off{s.p.x - x.at.x, 0, s.p.z - x.at.z}, along = facing(x.yaw).right, across = facing(x.yaw).on;
+    const f32 r = dot(off, along), z = dot(off, across);
+    if (abs(r) > x.half.x + 1.2f || abs(z) > x.half.z + 1.2f) continue;
+    away += x.half.x - abs(r) < x.half.z - abs(z) ? along * (r < 0 ? -1.f : 1.f) : across * (z < 0 ? -1.f : 1.f);
+  }
+  return away;
+}
 // Up from his breast. True: he stands.
 bool rises(Mind& mind, Body& b, const Anatomy& a, const Turf& under, const Turf* turf, const Vec3* sole, f32* torque, f32 dt) {
   Fall& f = b.fall;
@@ -59,7 +70,7 @@ bool rises(Mind& mind, Body& b, const Anatomy& a, const Turf& under, const Turf*
   const Quat aims = Quat::around({0, 1, 0}, -f.yaw) * Quat::around({1, 0, 0}, nose + atan2(climbs_, 1)) * Quat::around({0, 0, 1}, f.lean * (1 - smoothstep(0.f, way.level, f.t)) + (i < 3 ? f.side * way.leans[i] : 0.f));
   const f32 upY = rotate(s.q, {0, 1, 0}).y;
   if (s.p.y - floor > .86f * a.height && upY > .92f && abs(rotate(s.q, {0, 0, -1}).y) < .3f) return true;
-  if (f.t > all + 2.5f || upY < .25f) { f.part = Feet::Falls, f.t = 0, f.quiet = 0; return false; }
+  if (f.t > all + 2.5f || upY < .25f) { f.part = Feet::Falls, f.t = 0, f.quiet = 0, f.tries += 1; return false; }
   const Vec3 root{f.from.x, floor + high, f.from.z}, aim = root + face.on * (way.goes * gone);
 
   f32 want[kMaxDofs] = {};
@@ -209,12 +220,17 @@ bool down(Mind& mind, Body& b, const Anatomy& a, const Order& o, const Ground& g
     while (i < 2 && t >= way.when[i]) t -= way.when[i++];
     roll(a, way.pose[i], f.side, want);
     goTo(b, a, want, 9, dt);
+    // He has not come round before, most often for something that he lies against: he pushes himself off it, harder every time.
+    if (f.tries > 0) {
+      const f32 hard = .3f * min(f.tries, 3.f) * m.mass * kGravity;
+      mind.hand.v += clear(s, g) * hard, mind.hand.w += cross(up, Vec3{0, 1, 0}) * (.5f * hard);
+    }
     if (f.t > .3f && up.y > (f.rests < 0 ? 9.f : .8f)) {
       f.part = Feet::Rises, f.t = 0, f.from = {s.p.x, high, s.p.z}, f.yaw = atan2(on.x, -on.z), f.lean = asin(clamp(right.y, -1.f, 1.f));
       for (u32 k = 0; k < kLegs; k++) f.planted[k] = sole[k];
     }
     // It did not come to that. Once more, from how he lies now.
-    else if (f.t > 4) f.part = Feet::Lies, f.t = f.rests, f.quiet = 0;
+    else if (f.t > 2.5f) f.part = Feet::Lies, f.t = f.rests, f.quiet = 0, f.tries += 1;
   } else if (rises(mind, b, a, under, turf, sole, torque, dt)) {
     // On his feet. From here on he stands like anybody.
     f = {}, f.helps = kHelps, b.tone = 1, b.gait = Gait::Halt, b.stride = paceOf(Wish{}), b.square = false, b.steps = -1, b.lifts = false, b.x = s.p.x, b.z = s.p.z, b.pace = 0, b.lags = b.dips = b.rolls = 0;

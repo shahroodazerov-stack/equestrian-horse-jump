@@ -203,6 +203,34 @@ EQ_TEST(he_falls_over_a_log_and_gets_up) {
   EXPECT(up);
 }
 
+// He lies beside a log, against it or half over it, on either side and any way round. He gets himself off it and up.
+EQ_TEST(he_gets_up_from_against_a_log) {
+  static Body b;
+  u32 up = 0, seed = 7;
+  const auto any = [&] { return f32((seed = seed * 1664525u + 1013904223u) >> 8) / 16777216.f; };
+  for (u32 i = 0; i < 40; i++) {
+    b = {};
+    Order o;
+    o.wish.gait = Gait::Canter, o.wish.speed = 4.5f + 2.5f * any(), o.wish.lead = i % 2 ? 1 : -1;
+    enter(room, b, warmblood(), o, 0, 0, {});
+    for (u32 k = 0, n = 60 + u32(60 * any()); k < n; k++) step(room, b, warmblood(), o, {}, kTick);
+    State s = b.state;
+    s.p.y += .2f + .6f * any(), s.speed[1] = .6f * any(), s.speed[3] += 3 * any() - 1.5f, s.speed[4] += 2 * any() - 1, s.speed[5] += 4 * any() - 2;
+    const Block log[1] = {{{s.p.x, .5f, s.p.z - .7f - 1.2f * any()}, .6f * any() - .3f, {1.8f, .5f, .2f}}};
+    Ground g;
+    g.blocks = log;
+    take(b, warmblood(), s, 1.1f);
+    for (u32 k = 0; k < 1900; k++) {
+      Order still;
+      still.yaw = b.fall.yaw;
+      step(room, b, warmblood(), still, g, kTick);
+      if (k > 120 && b.fall.part == Feet::On) { up++; break; }
+    }
+  }
+  std::printf("%u of 40 up again within 16 s\n", up);
+  EXPECT(up >= 36);
+}
+
 // Everything at once, down to the last bit: gaits, a fence, a rider, a fall and getting up. `littered`: before every tick
 // somebody else has worked in the room and left it as he liked.
 static void everything(bool littered, u64& rides, u64& falls) {

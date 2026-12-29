@@ -282,7 +282,7 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
   } else b.pace = o.wish.speed;
   // Down through the gaits: at five metres a second nobody walks.
   if (!drawn && b.pace > 2.7f && (o.wish.gait == Gait::Walk || o.wish.gait == Gait::Halt)) o.wish.gait = Gait::Trot, o.wish.speed = b.pace - habit.lead;
-  if (!drawn && b.pace > 5.4f && o.wish.gait == Gait::Trot && b.gait >= Gait::Canter && b.gait != Gait::Back) o.wish.gait = Gait::Canter;
+  if (!drawn && b.pace > 4.2f && o.wish.gait == Gait::Trot && b.gait >= Gait::Canter && b.gait != Gait::Back) o.wish.gait = Gait::Canter;
   // Nobody stops out of a stride: he walks until all four stand where they carry him. And who is pushed away at the halt takes a step.
   if (!drawn && o.wish.gait == Gait::Halt && !b.square)
     o.wish.gait = b.pace < -.3f ? Gait::Back : Gait::Walk, o.wish.speed = b.pace * .5f, b.square = false;
