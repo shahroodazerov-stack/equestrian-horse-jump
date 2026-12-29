@@ -3,6 +3,7 @@
 import {pieces} from './real/pieces'
 import type * as T from 'three'
 import {Color} from 'three'
+import {height,placeOf} from '../estate'
 import {group} from '../mesh'
 import {bent,centre,ends,far,hash,left,rail,square} from './athens-plan'
 import {Body,type P3} from './body'
