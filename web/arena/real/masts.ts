@@ -7,6 +7,8 @@ import {group} from '../../mesh'
 import {Body,type P3} from '../body'
 import {paint,settle} from '../surfaces'
 
+type Paint=ReturnType<typeof paint>
+
 const {sin,cos,PI,hypot,atan2,max,min,round,floor}=Math
 export type MastPlan={
  x:number,z:number
@@ -22,6 +24,8 @@ export type MastPlan={
  bands?:readonly (readonly [from:number,to:number,colour:number])[]
  // Colour of the frame that carries the lamps, if it is not that of the pole.
  frame?:number
+ // A rim of deep channel steel round the whole head, and a closed gallery under it.
+ rim?:boolean
  // Lamps across and up. gap is the distance between them, size the width of one.
  lamps:{cols:number,rows:number,gap?:readonly [number,number],size?:number,form?:'round'|'led'|'bars',staggered?:boolean,
   // Lamps laid flat on the top rail, and lamps that hang under the frame at its two ends, on a fork.
@@ -91,8 +95,12 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
  else{
   const R=(y:number)=>(foot+(neck-foot)*y/neckY)/2
   if(k.pole==='square')b.bar(skin,at(0,.2,0),at(0,neckY,0),foot*.8,foot*.8)
-  else b.turn(skin,k.x,k.z,[[R(0),G+.26],[R(neckY*.5),G+neckY*.5],[R(neckY),G+neckY],[0,G+neckY+.03]],n)
-  for(const [u,v,c] of k.bands??[])b.turn(paint('steel',c),k.x,k.z,[[R(neckY*u)+.006,G+neckY*u],[R(neckY*v)+.006,G+neckY*v]],n)
+  else{
+   // Painted parts are pieces of the pole and no sleeves over it: from across the ring the steel under a sleeve came through in dashes.
+   const piece=(m:Paint,u:number,v:number)=>b.turn(m,k.x,k.z,[[R(neckY*u),G+max(.26,neckY*u)],...(v-u>.3?[[R(neckY*(u+v)/2),G+neckY*(u+v)/2] as [number,number]]:[]),[R(neckY*v),G+neckY*v],...(v>.999?[[0,G+neckY+.03] as [number,number]]:[])],n)
+   let u=0;for(const [a,c,colour] of [...k.bands??[]].sort((p,q)=>p[0]-q[0])){if(a>u+1e-4)piece(skin,u,a);piece(paint('steel',colour),max(a,u),c);u=c}
+   if(u<1)piece(skin,u,1)
+  }
   if(!low){
    b.turn(skin,k.x,k.z,[[R(0),G+.27],[foot*.92,G+.28],[foot*.92,G+.32],[R(0),G+.33]],n)
    for(let i=0;i<10;i++){const a=2*PI*i/10+.2;b.slab(zinc(),k.x+foot*.8*sin(a),G+.36,k.z+foot*.8*cos(a),.05,.1,.05,'b')}
@@ -111,6 +119,7 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
  const steel=k.frame!==undefined?paint('steel',k.frame):skin,shell=k.lamps.body!==undefined?paint('steel',k.lamps.body):drum()
  for(let j=0;j<rows;j++){const v=(j-(rows-1)/2)*gy-size*.55;b.bar(steel,face(-W,v,-.12),face(W,v,-.12),.07,.07);if(!low)b.bar(steel,face(-W,v,-.42),face(W,v,-.42),.05,.05)}
  const posts=max(2,round(W/1.1)+1);for(let i=0;i<posts;i++){const u=-W+2*W*i/(posts-1);b.bar(steel,face(u,-V-size*.45,-.27),face(u,V,-.27),.08,.08)}
+ if(k.rim){const w=W+.16,o=V+.10,u=-V-size*.62;for(const q of [-1,1])b.bar(steel,face(q*w,u,-.10),face(q*w,o,-.10),.14,.42);b.bar(steel,face(-w-.07,o,-.10),face(w+.07,o,-.10),.16,.42);b.bar(steel,face(-w-.07,u-.22,-.10),face(w+.07,u-.22,-.10),.52,.62)}
  if(k.pole!=='none'&&!k.lamps.under)for(const y of [-.45,.35])for(const q of [-1,1])b.bar(steel,at(q*neck*.3,H+V*y,neck*.2),face(q*W*.42,V*y,-.3),.09,.09)
  if(k.deck){const y=-V-1.05,w=W*1.02;b.slab(zinc(),...at(0,H+y,off-.4),.01,.01,.01);const D=(x:number,z:number,h=0)=>at(x,H+y+h,off-.4+z);b.leaf(zinc(),D(-w,-.5),D(w,-.5),D(w,.5),D(-w,.5));for(const [x0,z0,x1,z1] of [[-w,-.5,w,-.5],[-w,.5,w,.5],[-w,-.5,-w,.5],[w,-.5,w,.5]]){b.bar(zinc(),D(x0,z0),D(x1,z1),.05,.12);if(!low){for(const h of [.55,1.08])b.pipe(zinc(),[D(x0,z0,h),D(x1,z1,h)],.02,4);const m=max(1,round(hypot(x1-x0,z1-z0)/1.3));for(let i=0;i<=m;i++){const x=x0+(x1-x0)*i/m,z=z0+(z1-z0)*i/m;b.pipe(zinc(),[D(x,z),D(x,z,1.08)],.02,4)}}}}
  if(k.rod!==0&&k.pole!=='none')b.pipe(zinc(),[at(0,neckY,0),at(0,neckY+(k.rod??2.6),0)],.03,low?3:5,.012)

@@ -375,7 +375,7 @@ export function* build(s:Stage):Generator<undefined,Built,undefined>{
  tower(s);gantry(s,-60,72,PI*.78,screens);gantry(s,73,-65,-PI*.22,screens,2.4);board(s,line,screens);yield
  village(s,line);yield
  tivoli(s,[-190,290],.09);yield
- masts(s.root,[[-76,-66],[78,-49],[-66,83],[91,80]].map(([x,z],i)=>({x,z,h:39,pole:'tube' as const,foot:1.25,neck:.72,colour:0xe3e8ea,bands:[[.012,.50,0x8fb4d6],[.525,.545,0x8fb4d6],[.565,.58,0x9dbedb],[.60,.61,0xabc7df]] as const,aim:[x>0?14:-14,z>0?16:-18] as [number,number],lamps:{cols:6,rows:7,gap:[.72,.78] as [number,number],size:.52},dead:i===2?[17]:[],uneven:.4})),{lit:true,low:s.low,...(s.night?{}:{level:.45,spread:.22})});yield
+ masts(s.root,[[-76,-66],[78,-49],[-66,83],[91,80]].map(([x,z],i)=>({x,z,h:39,pole:'tube' as const,foot:1.25,neck:.72,colour:0xb9c0c4,frame:0x2a3036,rim:true,bands:[[0,.178,0x8db4da],[.178,.200,0xc3d6e6],[.200,.216,0x6f9fcf],[.216,.236,0xb4cde4],[.236,.254,0x5a90c6],[.254,.272,0xa3c2df],[.272,.606,0x3f7fbf],[.625,.642,0x3f7fbf],[.656,.674,0x3f7fbf],[.688,.708,0x3f7fbf]] as const,aim:[x>0?14:-14,z>0?16:-18] as [number,number],lamps:{cols:6,rows:7,gap:[.72,.78] as [number,number],size:.52},dead:i===2?[17]:[],uneven:.4})),{lit:true,low:s.low,...(s.night?{}:{level:.6,spread:.42})});yield
  const wet=waters(s),things=gardens(s,wet);yield
  things.push(...atWork(s,things));yield
  const go=ways(s,'aachen');return {screens,things,step:q=>{wet.step?.(q);go(q)}}

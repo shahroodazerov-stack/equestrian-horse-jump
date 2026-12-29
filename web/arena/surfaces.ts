@@ -176,6 +176,8 @@ function made(low:boolean){
     float dirt=clamp(rain*(.55+.45*(1.-vOpen))+worn*.75+hem,0.,1.);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.44,.40,.34)+vec3(.008,.007,.005),dirt*.62);
     rough_=mix(rough_,.92,dirt*.6);met_*=1.-.6*dirt;
+    // Navy cloth and navy boards with the low sun behind the eye: every crease and every wiped patch threw a gleam, and they looked like marble. Dark vinyl on a scaffold is dull.
+    if(kind_==${names.indexOf('canvas')}||kind_==${names.indexOf('fibre')}){float dark_=1.-smoothstep(.03,.22,dot(vInk,vec3(.2126,.7152,.0722)));rough_=mix(rough_,.92,.8*dark_);slope_*=1.-.5*dark_;}
     vec2 seat_=uv*tile_[kind_];float reach_=max(length(px),length(py));
     if(body_>0.&&flat_<.5&&(${masses('kind_')})){
      // Built by hand: no wall is flat over four metres, nor over one. Hollows keep the dust, humps the sun.

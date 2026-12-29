@@ -31,7 +31,7 @@ function flats(k:Kit,r:Row,o:Flats){
  const q=trimmed(all),n=q.length,H=roof*.5,S=3.05,bay=o.bay??4.1,brow=o.rail==='brow',deep=o.deep??(brow?.62:1.55),y0=foot*.5+6.4,N=Math.max(3,Math.floor((H-y0-1)/S)),top=y0+N*S,s=new Site(k,0,0,0,'flats '+own),p=part.plain,W=o.wall
  const doors=k.skin({form:2,wall:stained(W,.86),trim:stained(W,.62),glass:o.glass??0x3c5863,shine:.07,storey:S,bay:bay*.5,wide:bay*.5-.16,tall:2.44,sill:.06,reveal:.55,foot:y0,seed:luck(own,3),use:1,lit:.3,warm:3.2,blinds:.30,aged:.2}),holes=k.skin({form:o.twos?.25:0,wall:W,trim:stained(W,.9),glass:o.twos?0x2b3740:0x43565f,storey:S,bay:brow?2.7:o.twos?3.4:3.6,wide:brow?1.75:o.twos?1.72:1.5,tall:1.5,sill:.92,reveal:.24,foot:y0,seed:luck(own,4),use:1,lit:.25,warm:3.1,blinds:.42,aged:.34})
  s.tube(q,q,0,y0,holes);s.tube(q,q,y0,top,brow?holes:doors);s.solid(q,0,H,holes);s.foot(q)
- const out=grown(q,()=>deep),long=Math.max(...q.map((a,i)=>hypot(q[(i+1)%n][0]-a[0],q[(i+1)%n][1]-a[1]))),pale=stained(W,1.04),under=stained(W,.52),pane=o.tint??0x6f8f9d
+ const out=grown(q,()=>deep),long=Math.max(...q.map((a,i)=>hypot(q[(i+1)%n][0]-a[0],q[(i+1)%n][1]-a[1]))),pale=stained(W,1.04),under=stained(W,.36),brim=stained(W,.68),pane=o.tint??0x6f8f9d
  if(brow)s.tube(q,q,top,H,holes,p,pale);else s.tube(out,out,top-.26,Math.min(H,top+1.15),holes,p,pale)
  q.forEach((A,i)=>{
   const j=(i+1)%n,B=q[j],a=out[i],b=out[j],l=hypot(B[0]-A[0],B[1]-A[1]),e:XZ=[(B[0]-A[0])/l,(B[1]-A[1])/l],m:XZ=[-e[1],e[0]],face=(y0:number,y1:number,skin:number,kind:number,tint=0xffffff,P=a,Q=b)=>k.wall([s.at(P[0],y0,P[1]),s.at(Q[0],y0,Q[1]),s.at(Q[0],y1,Q[1]),s.at(P[0],y1,P[1])],skin,kind,tint)
@@ -47,7 +47,7 @@ function flats(k:Kit,r:Row,o:Flats){
    if(o.ends==='ribs')for(let t=1.2;t<l;t+=3.6)post(t,.24,deep+.45,.99);return
   }
   for(let f=brow?1:0;f<N;f++){const y=y0+f*S-(brow?.42:0)
-   face(y-.24,y,holes,p,pale);k.wall([s.at(A[0],y-.24,A[1]),s.at(B[0],y-.24,B[1]),s.at(b[0],y-.24,b[1]),s.at(a[0],y-.24,a[1])],holes,p,under)
+   face(y-.24,y,holes,p,pale);k.wall([s.at(A[0],y-.24,A[1]),s.at(B[0],y-.24,B[1]),s.at(b[0],y-.24,b[1]),s.at(a[0],y-.24,a[1])],holes,p,[under,under,brim,brim])
    if(!brow)face(y,y+1.02,holes,o.rail==='glass'?part.rail:p,o.rail==='glass'?pane:stained(W,.97+.05*luck(own,f)))}
   if(brow)return
   const c=Math.max(2,Math.round(l/bay));for(let g=0;g<=c;g++){post(Math.min(l-.15,Math.max(.15,l*g/c)),.14,deep-.02,.98);if(g===c)break
@@ -55,7 +55,7 @@ function flats(k:Kit,r:Row,o:Flats){
  })
  // What stands on the roof: the flat of the owner behind its glass, the house of the lifts, a frame of beams that carries nothing.
  const [cx,cz]=q.reduce((v,w)=>[v[0]+w[0]/n,v[1]+w[1]/n],[0,0]),in_=(f:number):XZ[]=>q.map(([x,z])=>[cx+(x-cx)*f,cz+(z-cz)*f]),a=in_(.80),b=in_(.40),c=in_(.24);if(H-top<5&&!brow&&n<7&&luck(own,33)<.6){s.tube(a,a,top,top+3.5,doors);const r_=in_(.87);s.tube(r_,r_,top+3.5,top+3.9,holes,p,pale)}
- s.tube(b,b,top,top+(brow?3.6:6.8),holes,p,stained(W,.95));s.tube(c,c,top,top+(brow?5.4:9.2),holes,p,stained(W,.90));clutter(new Site(k,cx,cz,Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]),'roof '+own),hypot(q[1][0]-q[0][0],q[1][1]-q[0][1])*.6,14,top+(brow?0:3.9),holes,own,5)
+ s.tube(b,b,top,top+(brow||H<24?3.6:6.8),holes,p,stained(W,.95));s.tube(c,c,top,top+(brow||H<24?5.4:9.2),holes,p,stained(W,.90));clutter(new Site(k,cx,cz,Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]),'roof '+own),hypot(q[1][0]-q[0][0],q[1][1]-q[0][1])*.6,14,top+(brow?0:3.9),holes,own,5)
  // The pool on the roof: a wall of glass against the wind, coconut palms in tubs, white shades, and somebody's folded one.
  if(o.garden)q.forEach((A,i)=>{const B=q[(i+1)%n],l=hypot(B[0]-A[0],B[1]-A[1]),e:XZ=[(B[0]-A[0])/l,(B[1]-A[1])/l],m:XZ=[e[1],-e[0]],at=(t:number,v:number):XZ=>[A[0]+e[0]*t+m[0]*v,A[1]+e[1]*t+m[1]*v];if(l<9)return
   const a=at(.4,.5),b=at(l-.4,.5);k.wall([s.at(a[0],H,a[1]),s.at(b[0],H,b[1]),s.at(b[0],H+1.7,b[1]),s.at(a[0],H+1.7,a[1])],holes,part.pane,0xd2dcd8);if(!k.low)for(let t=1;t<l;t+=2.4){const c=at(t,.62);s.box(c[0]-.05,c[0]+.05,c[1]-.05,c[1]+.05,H,H+1.75,holes,p,0xd8dcda)}
@@ -66,7 +66,7 @@ function flats(k:Kit,r:Row,o:Flats){
 // Those that one knows from the ring by their colour. The rest takes after its age.
 const known=new Map<number,Flats>([
  [64,{wall:0xf4f7fa,rail:'glass',ends:'pairs',along:true,twos:true,tint:0x507b93,glass:0x2c4552}],[60,{wall:0xf3e8d4,rail:'wall',ends:'pairs',deep:1.2}],
- [59,{wall:0xf3f6f9,rail:'glass',ends:'grid',twos:true,garden:true,tint:0x4c7990,glass:0x2f4c5e}],[48,{wall:0xeff2f4,rail:'glass',ends:'holes'}],[47,{wall:0xd8cabb,rail:'wall',ends:'holes',glass:0x363d42,bay:3.7,shut:.14}],
+ [59,{wall:0xf3f6f9,rail:'glass',ends:'grid',twos:true,garden:true,tint:0x4c7990,glass:0x2f4c5e}],[47,{wall:0xd8cabb,rail:'wall',ends:'holes',glass:0x363d42,bay:3.7,shut:.14}],
  [36,{wall:0xdccdbd,rail:'wall',ends:'holes',glass:0x3b4348}],[43,{wall:0xf0f3f3,rail:'wall',ends:'blank',shut:.3}],[35,{wall:0xe6e2d8,rail:'glass',ends:'holes'}],[28,{wall:0xe6d3c2,rail:'wall',ends:'holes',glass:0x363d42,shut:.34}],[12,{wall:0xeae7de,rail:'glass',ends:'blank'}]])
 const flatsOf=(r:Row):Flats|undefined=>{const [kind,wall,,,roof,d,own]=r;if(known.has(own))return d<760?known.get(own):undefined;if(kind%10===3||roof<52||d>1010)return undefined
  const w=[wall,0xf6f4ef].map(c=>[c>>16&255,c>>8&255,c&255]),mix=w[0].map((v,i)=>Math.round(v*.45+w[1][i]*.55)).reduce((a,v)=>a<<8|v,0);return roof<64?{wall:mix,rail:'brow',ends:'holes'}:{wall:mix,rail:luck(own,21)<.5?'glass':'wall',ends:(['blank','holes','ribs'] as const)[Math.floor(3*luck(own,22))]}}
@@ -74,19 +74,19 @@ const flatsOf=(r:Row):Flats|undefined=>{const [kind,wall,,,roof,d,own]=r;if(know
 // parted by a white shaft, and its last bays stop three floors earlier. Read off a picture from the stand.
 function setai(k:Kit){
  const s=new Site(k,0,0,0,'Setai tower'),low=k.low,S=2.86,A:XZ[]=[[-207,149.6],[-181.4,153.4],[-180.7,131.4],[-196,129.4],[-196.2,127.6],[-207,126]],B:XZ[]=[[-225,146.6],[-207,149.4],[-207,127.6],[-219,125.7],[-219.4,124],[-225,123.2]],C:XZ[]=[[-245.6,143.4],[-225,146.6],[-225,123.2],[-242.4,120.6]]
- const glass=k.skin({form:3,wall:0x5d8290,trim:0x86a3ab,glass:0x2f6478,shine:.13,storey:S,bay:1.45,wide:1.36,tall:2.5,sill:.2,reveal:.05,foot:14,seed:.4,use:1,lit:.3,warm:3.2,blinds:.05,aged:0}),pale=k.skin({form:2,wall:0xe6e8e5,trim:0xb9bdb8,glass:0x456471,shine:.09,storey:S,bay:3.4,wide:3.12,tall:2.1,sill:.42,reveal:.16,foot:14,seed:.7,use:1,lit:.3,warm:3.2,blinds:.16,aged:.12}),base=k.skin({form:2,wall:0xe6e5df,storey:3.4,bay:5,wide:4,tall:2.2,reveal:.5,aged:.4,use:1})
+ const glass=k.skin({form:3,wall:0x5d8290,trim:0x86a3ab,glass:0x2b6974,shine:.13,storey:S,bay:1.45,wide:1.36,tall:2.5,sill:.2,reveal:.05,foot:14,seed:.4,use:1,lit:.3,warm:3.2,blinds:.05,aged:0}),pale=k.skin({form:2,wall:0xe6e8e5,trim:0xb9bdb8,glass:0x5f7c86,shine:.09,storey:S,bay:3.4,wide:3.2,tall:1.72,sill:.66,reveal:.16,foot:14,seed:.7,use:1,lit:.3,warm:3.2,blinds:.16,aged:.12}),base=k.skin({form:2,wall:0xe6e5df,storey:3.4,bay:5,wide:4,tall:2.2,reveal:.5,aged:.4,use:1})
  for(const [q,skin,H] of [[A,glass,115.4],[B,pale,109.6],[C,pale,101]] as const){
   s.tube(grown(q,()=>.8),grown(q,()=>.8),0,12.5,base);s.tube(q,q,12.5,H,skin);s.solid(q,0,H,skin)
   // The line of each floor in the glass.
   const o=grown(q,()=>.07);if(!low)for(let y=14;y<H-1;y+=S)s.tube(o,o,y-.42,y-.04,skin,part.plain,stained(skin===glass?0x9fb9c2:0xeceeea,.97))
  }
  // The balconies: slabs with a rail of clear glass, which from here is a paler strip. u runs along the front to the sea, w into the house.
- const f=new Site(k,-180.7,131.4,-.13,'Setai balconies'),e=stained(0xb4c2c4,.98),r=0x9bbac4,n=Math.floor((115.4-14)/S),deck=(u0:number,u1:number,w0:number,w1:number,y:number)=>{f.lump(u0,u1,w0,w1,y-.26,y,glass,e);if(!low){f.box(u0+.05,u1-.05,w0+.05,w1-.02,y,y+.94,glass,part.rail,r);f.lump(u0+.03,u1-.03,w1-.07,w1,y+.94,y+1.0,glass,0x93a5a8)}}
- for(let i=0;i<n;i++){const y=14+i*S,z=.12*luck(i,5);if(y<38)continue;deck(-12.2-z,2.1,-1.9,0,y);if(!low||i%2)deck(-24.6,-17.4+z,-3.7,-1.9,y);if(y<107)deck(-35.8,-28.2,-2.5,-.7,y);if(y<99)deck(-65.4,-50.6+z,-4.6,-2.6,y);if(!low){deck(1.2,3.9,14.6,22.3,y);deck(.3,1.5,6.4,11.2,y)}}
+ const f=new Site(k,-180.7,131.4,-.13,'Setai balconies'),r=0x86a5ad,n=Math.floor((115.4-14)/S),deck=(u0:number,u1:number,w0:number,w1:number,y:number,lit=0)=>{const under=lit?0x7f898b:0x5a6466,brim=lit?0xb4bdbe:0x8f9999;const q:XZ[]=[[u0,w1],[u1,w1],[u1,w0],[u0,w0]];f.tube(q,q,y-.26,y,glass,part.plain,0xcbd8e0);k.wall([f.at(u0,y-.26,w0),f.at(u1,y-.26,w0),f.at(u1,y-.26,w1),f.at(u0,y-.26,w1)],glass,part.plain,w1-w0>u1-u0?[under,brim,brim,under]:[brim,brim,under,under]);if(!low){f.box(u0+.05,u1-.05,w0+.05,w1-.02,y,y+.94,glass,part.rail,r);f.lump(u0+.03,u1-.03,w1-.07,w1,y+.94,y+1.0,glass,0x93a5a8)}}
+ for(let i=0;i<n;i++){const y=14+i*S,z=.12*luck(i,5);if(y<38)continue;deck(-12.2-z,2.1,-1.9,0,y);if(!low||i%2)deck(-24.6,-17.4+z,-3.7,-1.9,y);if(y<107)deck(-35.8,-28.2,-2.5,-.7,y,1);if(y<99)deck(-65.4,-50.6+z,-4.6,-2.6,y,1);if(!low){deck(1.2,3.9,14.6,22.3,y);deck(.3,1.5,6.4,11.2,y)}}
  // The white shaft between the halves, the walls beside the last flats, and what stands on the roofs behind its screens of green glass.
  f.lump(-28.2,-26.6,-2.2,2,12.5,112.6,pale,0xe7e8e4);f.lump(-38.2,-36.2,-1.2,2,12.5,111.4,pale,0xe7e8e4);f.lump(-50.4,-48.6,-3.4,1,12.5,103.6,pale,0xe7e8e4);f.lump(-46,-30,3,15,109.6,114,pale,0xdfe0db);f.lump(-20,-6,5,17,115.4,117.6,glass,0x9fb0b2)
  // Round the roofs stands a fence of green panes between posts, and the sky shows through the gaps.
- const crown=(q:XZ[],y:number,h:number)=>{const n=q.length;q.forEach((a,i)=>{const b=q[(i+1)%n],l=hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.round(l/2.1)),at=(t:number):XZ=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],strip=(t0:number,t1:number,y0:number,y1:number,c:number,kind:number)=>{const A=at(t0),B=at(t1);s.tube([A,B,B,A],[A,B,B,A],y0,y1,glass,kind,c)};for(let j=0;j<m;j++)strip((j+.10)/m,(j+.90)/m,y+.35,y+h-.15,0x58b0ae,low?part.plain:part.pane);if(!low){strip(0,1,y+h-.14,y+h,stained(0xc6d6d3,1),part.plain);strip(0,1,y,y+.3,stained(0x9fb9c2,1),part.plain)}})};crown(A,115.4,2.9);crown(C,101,2.2)
+ const crown=(q:XZ[],y:number,h:number)=>{const n=q.length;q.forEach((a,i)=>{const b=q[(i+1)%n],l=hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.round(l/2.1)),at=(t:number):XZ=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],strip=(t0:number,t1:number,y0:number,y1:number,c:number,kind:number)=>{const A=at(t0),B=at(t1);s.tube([A,B,B,A],[A,B,B,A],y0,y1,glass,kind,c)};for(let j=0;j<m;j++){strip((j+.03)/m,(j+.97)/m,y+.35,y+h-.15,0x1f8374,low?part.plain:part.pane);if(!low)strip((j-.03)/m,(j+.03)/m,y,y+h,0x7f9a98,part.plain)};if(!low){strip(0,1,y+h-.14,y+h,stained(0xc6d6d3,1),part.plain);strip(0,1,y,y+.3,stained(0x9fb9c2,1),part.plain);strip(0,1,y+h*.52,y+h*.52+.09,0x7f9a98,part.plain)}})};crown(A,115.4,2.9);crown(C,101,2.2)
  s.strut([-191,118,140],[-191,126,140],.12,glass,0xd8d8d4);s.lamp(-191,126.4,140,0xff2a14,2.4,1,.8);s.lamp(-212,115,132,0xff2a14,2,1,.7)
 }
 // The two houses between that tower and the ring, which one has over the tent in every picture from the public's end: the podium the tower
@@ -95,7 +95,7 @@ function setai(k:Kit){
 function neighbours(k:Kit){
  const low=k.low,s=new Site(k,0,0,0,'Setai podium'),W=0xefeeea,p=part.plain,white=k.skin({form:4,wall:W,storey:3,bay:6,wide:1,tall:1,aged:.34}),g=new Site(k,-160,112,-.13,'Setai podium front'),top=27.6
  const pane=k.skin({form:2,wall:0x4b5a60,trim:0x7d8a8d,glass:0x2a4048,shine:.10,storey:2.9,bay:1.7,wide:1.55,tall:2.62,sill:.14,reveal:.08,foot:10,seed:.31,use:3,lit:.12,warm:3.1,blinds:.10,aged:.1}),night=k.skin({form:4,wall:0x3a3b3b,storey:2.9,bay:6,wide:1,tall:1,aged:.5})
- const core:XZ[]=[[-160,112],[-161.9,126.2],[-243,115.6],[-241.2,101.4]].map(q=>q as XZ),deep_=grown(core,()=>-1.5)
+ const core:XZ[]=[[-160,112],[-161.9,126.2],[-243,115.6],[-241.2,101.4]].map(q=>q as XZ),/* It runs with the clock, so one sees its far walls from inside, and `grown` makes it smaller. */deep_=grown(core,()=>1.5)
  s.tube(deep_,deep_,6,top-.6,night,p,0x3b3a38);s.solid(core,0,top,white);s.foot(core)
  // The end at the sea: a wall with small square holes, four rows of three.
  const holes=k.skin({form:0,wall:W,trim:stained(W,.86),glass:0x1e2628,shine:.03,storey:3.45,bay:4.4,wide:1.3,tall:1.3,sill:1.1,reveal:.45,foot:9.4,seed:.2,use:0,lit:0,aged:.02});k.wall([s.at(-159.84,6,111.9),s.at(-161.74,6,126.2),s.at(-161.74,top,126.2),s.at(-159.84,top,111.9)].reverse(),holes,part.face)
@@ -121,6 +121,48 @@ function neighbours(k:Kit){
  // The deck with the pool at the foot of it is lower than the palms.
  const deck:XZ[]=[[-191,104],[-168,108],[-166.5,97.5],[-143.5,101],[-139.5,93.5],[-133.5,92.5],[-132.5,86.5],[-188,79.4]];h.tube(deck,deck,0,6.2,white,p,stained(W,.96));h.foot(deck)
 }
+// The two white hotels to the left of that tower, read off the picture from the stand. The tower of the Shore Club, which the map has only as the low
+// house at its foot: to the sea open balconies on the corner, two wide windows to a floor on a wall that bends, then nothing but plaster; round the
+// corner windows with green rails, and over it all a frame of white beams. Terraces climb up to it from the pool.
+function shore(k:Kit){
+ const low=k.low,s=new Site(k,-252,250,-.13,'Shore Club'),W=0xf0eee9,p=part.plain,F=5.25,S=3.66,N=16,H=73.5,cut=F+N*S+.2,plain=k.skin({form:4,wall:W,storey:S,bay:6,wide:1,tall:1,aged:.34})
+ const win=(wide:number,o:Partial<Parameters<Kit['skin']>[0]>={})=>k.skin({form:0,wall:W,trim:stained(W,.92),glass:0x33444b,shine:.07,storey:S,bay:wide+1,wide,tall:2.15,sill:.9,reveal:.30,foot:F,seed:.2+wide*.13%1,use:1,lit:.25,warm:3.1,blinds:.34,aged:.30,...o}),A=win(3.9),B=win(6.3),C=win(1.5,{glass:0x4c6a66}),D=win(3.3),tall=(wide:number)=>win(wide,{storey:9.4,tall:5.4,sill:1.5,foot:cut,blinds:.1})
+ // The wall to the sea, from left to right, and round the corner to the town: the way of a piece, its windows, and those of the flat on the roof.
+ const way:[XZ,XZ,number,number][]=[[[11.2,.9],[12.7,-3.9],A,tall(3.6)],[[12.7,-3.9],[13.2,-11.9],B,tall(6)],[[13.2,-11.9],[13,-22],plain,plain],[[13,-22],[11.2,-22],plain,plain],[[11.2,-22],[8.8,-22],C,plain],[[8.8,-22],[8,-23.2],plain,plain],[[8,-23.2],[3.2,-23.2],D,D],[[3.2,-23.2],[2.4,-22],plain,plain],[[2.4,-22],[-1.2,-22],plain,plain],[[-1.2,-22],[-2,-23.2],plain,plain],[[-2,-23.2],[-6.8,-23.2],D,D],[[-6.8,-23.2],[-7.6,-22],plain,plain],[[-7.6,-22],[-10,-22],C,plain],[[-10,-22],[-14,-22],plain,plain],[[-14,-22],[-14,.9],B,plain],[[-14,.9],[11.2,.9],B,plain]]
+ for(const [a,b,lower,upper] of way){const q=(y0:number,y1:number):P3[]=>[s.at(a[0],y0,a[1]),s.at(b[0],y0,b[1]),s.at(b[0],y1,b[1]),s.at(a[0],y1,a[1])];k.wall(q(0,cut),lower,lower===plain?p:part.face,lower===plain?W:0xffffff);k.wall(q(cut,H),upper,upper===plain?p:part.face,upper===plain?W:0xffffff)}
+ const plan=way.map(q=>q[0]);s.solid(plan,0,H,plain);s.foot([[-14,5.2],[12.4,5.2],[13.2,-22],[-14,-23]])
+ // The corner of open balconies: slabs, a low wall and one column, and the sky through it.
+ s.lump(11.3,12.1,4.4,5.2,0,H-2.4,plain,W);s.lump(-14,12.2,.9,5.2,H-2.4,H-1.6,plain,W)
+ for(let i=6;i<=N;i++){const y=F+i*S,q:XZ[]=[[-14,5.2],[12.1,5.2],[12.3,1],[-14,1]];s.tube(q,q,y-.3,y,plain,p,W);k.wall([s.at(12.3,y-.3,1),s.at(12.1,y-.3,5.2),s.at(-14,y-.3,5.2),s.at(-14,y-.3,1)],plain,p,[0x77756f,0xa9a69f,0xa9a69f,0x77756f]);if(!low)for(const [a,b] of [[[-14,5.2],[12.1,5.2]],[[12.1,5.2],[12.3,1]]] as XZ[][])k.wall([s.at(a[0],y,a[1]),s.at(b[0],y,b[1]),s.at(b[0],y+.92,b[1]),s.at(a[0],y+.92,a[1])],plain,p,stained(W,.98))}
+ // Round the corner every flat has a small balcony with a green rail at the side of its window.
+ if(!low)for(let i=5;i<N+1;i++){const y=F+i*S+.12;for(const u of [2.6,-7.4]){s.lump(u-.2,u+1.5,-24.5,-23,y-.24,y,plain,stained(W,1.02));s.box(u-.15,u+1.45,-24.45,-23,y,y+1.0,plain,part.rail,0x8fb3a6)}s.lump(8.7,11.3,-22.8,-22,y-.22,y,plain,stained(W,1.0));s.box(8.75,11.25,-22.76,-22,y,y+1,plain,part.rail,0x8fb3a6)}
+ // The roof: a thin lid, the house of the lifts, and the beams.
+ s.lump(-13.4,13.7,-14,1.4,H,H+.5,plain,stained(W,1.03));s.lump(-10,6,-12,-3,H+.5,H+3.6,plain,stained(W,.95));for(const [u,w] of [[12.6,-21.6],[2.4,-21.6],[-7.4,-21.6],[12.6,-14.4],[2.4,-14.4],[-7.4,-14.4]] as const)s.lump(u-.4,u+.4,w-.4,w+.4,H,H+7.2,plain,stained(W,1.01));for(const w of [-21.6,-14.4])s.lump(-7.8,13,w-.45,w+.45,H+6.4,H+7.4,plain,stained(W,1.03));for(const u of [12.6,2.4,-7.4])s.lump(u-.4,u+.4,-21.6,-14.4,H+6.5,H+7.3,plain,stained(W,1))
+ // The steps up from the pool, some of them lit by the sun and some not.
+ const small=k.skin({form:0,wall:0xeee9de,trim:0xdcd6c8,glass:0x37464b,shine:.05,storey:3.3,bay:5.6,wide:2.3,tall:1.45,sill:1,reveal:.28,foot:6,seed:.71,use:1,lit:.2,warm:3.1,blinds:.36,aged:.36})
+ for(const [u0,u1,w0,w1,h] of [[13,19,-13,3.6,39.5],[13,18,-27,-13,34.6],[19,29.5,-14,7.5,32],[18,27,-30,-14,29.4],[29.5,36,-22,4,28.2]] as const){s.box(u0,u1,w0,w1,20,h,small);s.lump(u0-.05,u1+.15,w0-.15,w1+.15,h-.1,h+.85,plain,stained(0xf0ece2,1))}
+ if(!low){s.lump(20,24,-9,-4,32.8,35.2,plain,0xd9d6cd);s.lump(14,16.5,-22,-19,35.4,37,plain,0xb8b8b2);s.lamp(-2,H+8,-12,0xff2a14,2.2,1,.8)}
+}
+// The hotel of 1941 with bands of glass across its end to the sea. On its long side three flats to a floor have balconies with walls of plaster, cut off at the
+// corners; then comes a stair with small windows and a white fin that curls over the roof. The wing towards the town is lower.
+function shelborne(k:Kit){
+ const low=k.low,s=new Site(k,0,0,0,'Shelborne'),W=0xf1efe9,p=part.plain,F=2.9,S=3.27,N=13,H=46.3,E:XZ=[-205.5,301.5],C:XZ=[-211.6,284.6],T_:XZ=[-229.6,279.6]
+ const plain=k.skin({form:4,wall:W,storey:S,bay:6,wide:1,tall:1,aged:.36}),bands=k.skin({form:2,wall:W,trim:stained(W,.72),glass:0x3a4c55,shine:.08,storey:S,bay:3.4,wide:3.28,tall:1.86,sill:.78,reveal:.22,foot:F,seed:.43,use:1,lit:.24,warm:3.1,blinds:.40,aged:.34}),doors=k.skin({form:0,wall:W,trim:stained(W,.8),glass:0x35444b,shine:.06,storey:S,bay:6.4,wide:5.0,tall:2.3,sill:.12,reveal:.35,foot:F,seed:.67,use:1,lit:.24,warm:3.1,blinds:.38,aged:.34}),small=k.skin({form:.25,wall:W,trim:stained(W,.9),glass:0x35444b,shine:.05,storey:S,bay:3.6,wide:2.1,tall:1.25,sill:1.05,reveal:.24,foot:F,seed:.15,use:1,lit:.2,warm:3.1,blinds:.4,aged:.36})
+ const l=hypot(T_[0]-C[0],T_[1]-C[1]),e:XZ=[(T_[0]-C[0])/l,(T_[1]-C[1])/l],m:XZ=[-e[1],e[0]],at=(t:number,o:number):XZ=>[C[0]+e[0]*t+m[0]*o,C[1]+e[1]*t+m[1]*o],face=(a:XZ,b:XZ,y0:number,y1:number,skin:number,kind:number=part.face,tint=0xffffff)=>k.wall([s.at(a[0],y0,a[1]),s.at(b[0],y0,b[1]),s.at(b[0],y1,b[1]),s.at(a[0],y1,a[1])],skin,kind,tint)
+ const stair=l-3.6,body:XZ[]=[E,C,T_,[-221,309],[-206.5,305.5]]
+ face(E,C,0,H-.5,bands);face(C,at(stair,0),0,H-.5,doors);face(at(stair,0),T_,0,H-.5,small);face(T_,body[3],0,H-.5,small);face(body[4],E,0,H-.5,plain,p,W);const lid=grown(body,()=>.12);s.tube(lid,lid,H-.55,H+.55,plain,p,stained(W,1.03));s.solid(body,0,H,plain);s.foot(body)
+ // Balconies of plaster, one floor over the other, and the walls that part them.
+ const c=3,w=stair/c;for(let i=2;i<N;i++){const y=F+i*S;for(let j=0;j<c;j++){const a=w*j+.45,b=w*(j+1)-.45,o=[at(a,-.02),at(a+.6,1.35),at(b-.6,1.35),at(b,-.02)];for(let g=0;g<3;g++)face(o[g],o[g+1],y-.24,y+.80,plain,p,stained(W,.99+.05*luck(i,j)));k.wall([s.at(o[0][0],y-.24,o[0][1]),s.at(o[3][0],y-.24,o[3][1]),s.at(o[2][0],y-.24,o[2][1]),s.at(o[1][0],y-.24,o[1][1])],plain,p,[0x5c5b56,0x5c5b56,0x9d9b94,0x9d9b94])}
+  // On the far corner a strip of a balcony looks up the coast.
+  if(!low&&i%2){const a:XZ=[E[0]+.3,E[1]-.2],b:XZ=[E[0]+1.6,E[1]+2.6];s.lump(a[0],b[0],a[1],b[1],y-.2,y+.85,plain,stained(W,.96))}}
+ for(let j=0;j<=c;j++){const t=Math.min(stair-.2,Math.max(.2,w*j)),q=[at(t-.24,-.1),at(t-.24,.5),at(t+.24,.5),at(t+.24,-.1)];for(let g=0;g<3;g++)face(q[g],q[g+1],6,H-.5,plain,p,W)}
+ // The fin and its curl.
+ const fin=(y0:number,y1:number,a:number,b:number)=>{for(const [i,j] of [[[0,-1],[0,1.6]],[[0,1.6],[2,1.6]],[[2,1.6],[2,-1]],[[2,-1],[0,-1]]] as XZ[][]){const P=(q:XZ,o:number,y:number)=>{const g=at(l-.2+q[0]+o,q[1]);return s.at(g[0],y,g[1])};k.wall([P(i,a,y0),P(j,a,y0),P(j,b,y1),P(i,b,y1)],plain,p,stained(W,1.02))}}
+ const curl=low?[[0,0],[10,.9]]:[[0,0],[2.8,.06],[4.7,.2],[6.6,.38],[8.4,.68],[10,1.12]];fin(0,H,0,0);curl.slice(1).forEach(([h,d],i)=>fin(H+curl[i][0],H+h,curl[i][1],d))
+ // On the roof: the house of the lifts, a lower one with louvres, and the wing behind.
+ const box=(t0:number,t1:number,d0:number,d1:number,y0:number,y1:number,tint:number)=>{const q=[at(t0,d0),at(t0,d1),at(t1,d1),at(t1,d0)];s.tube([q[1],q[2],q[3],q[0]],[q[1],q[2],q[3],q[0]],y0,y1,plain,p,tint)};box(1,9.4,-10,-4,H,H+8.3,stained(W,.97));box(5,9.8,-4,-1.4,H,H+4.4,stained(W,.84));box(13.4,l-.3,-9,-2,H,H+6.0,stained(W,.95));if(!low){box(10.4,12.6,-6,-4,H,H+2.4,0xb9bbb7);for(const [t,d,h] of [[3,-5,12.6],[7.6,-8,11.2],[15,-4,9]] as const){const q=at(t,d);s.strut([q[0],H+5,q[1]],[q[0],H+h,q[1]],.05,plain,0x8c8f8e)}const g=at(12,-9);s.lamp(g[0],H+9.4,g[1],0xff2a14,2.2,1,.8)}
+ const wing:XZ[]=[[-229.6,279.6],[-284,291.5],[-278.5,318.5],[-221,309]];s.tube(wing,wing,0,29.6,small);const cap=grown(wing,()=>.1);s.tube(cap,cap,29.4,30.6,plain,p,stained(W,1.02));s.solid(wing,0,30,plain)
+}
 // All afternoon small planes pull words along the beach. A high wing, a fat engine, forty metres of rope, and letters as tall as a door and a half that
 // hang one behind the other on two lines. They are red, and the wind never lets them stand quite upright.
 const letters:Record<string,number[]>={M:[17,27,21,21,17,17,17],I:[14,4,4,4,4,4,14],A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],E:[31,16,16,30,16,16,31],C:[15,16,16,16,16,16,15],H:[17,17,17,31,17,17,17]}
@@ -136,14 +178,13 @@ function towed(s:Site,y:number,text:string){
 export const plan:Plan=low=>{
  const k=new Kit(low);k.plain=true;k.back=[-104,262];k.clear=.2;k.tone=1.05;k.shade=1.5;k.cloudy=.34;k.dry=true
  // From near enough to see them the hotels have their balconies; what is farther off or lower is a wall with windows.
- // The old hotel (62) is built by hand, with the podium of the tower.
- const rows=(plan_ as Row[]).filter(r=>r[6]!==62),near=low?[]:rows.filter(r=>flatsOf(r));for(const r of near)flats(k,r,flatsOf(r)!)
+ // The old hotel (62) and the one with the bands of glass (48) are built by hand.
+ const rows=(plan_ as Row[]).map(r=>r[6]===60?[...r.slice(0,4),41,...r.slice(5)] as Row:r).filter(r=>r[6]!==62&&r[6]!==48),near=low?[]:rows.filter(r=>flatsOf(r));for(const r of near)flats(k,r,flatsOf(r)!)
  raised(k,low?rows:rows.filter(r=>!near.includes(r)),low,true);setai(k);neighbours(k)
  // What the hotels of the forties put on their roofs so that one would find them from the beach.
  const w=k.skin({form:4,wall:0xf2f0ea,storey:3,bay:5,wide:3,tall:2,aged:.3}),D=new Site(k,-244,532,0,'Delano');D.lump(-4,4,-4,4,47,53,w,0xf4f2ec);for(const [a,b,c,d] of [[-6.4,-4,-.4,.4],[4,6.4,-.4,.4],[-.4,.4,-6.4,-4],[-.4,.4,4,6.4]])D.lump(a,b,c,d,44,59,w,0xf7f5ef)
  const N=new Site(k,-214,551,0,'National');N.lump(-4,4,-4,4,42,48,w,0xefe9d9);N.lump(-3,3,-3,3,48,52,w,0xf4efe2);N.round(0,0,[[2.6,52],[2.7,54],[2,56],[.8,57.4],[.1,60]],low?6:10,w,0xb9bdb9)
- // The tower of the Shore Club, which the map has only as the low house at its foot.
- const Q=new Site(k,-252,250,-.13,'Shore Club');Q.box(-13,13,-11,11,0,73.5,k.skin({form:2,wall:0xf0eee8,trim:0xdcdad2,glass:0x7b8f95,storey:3.35,bay:3.2,wide:1.9,tall:1.7,sill:.7,reveal:.30,foot:20,use:1,lit:.2,aged:.3}));Q.lump(-9,13,-8,8,73.5,77,w,0xf0eee8);if(!low)for(let y=23;y<72;y+=3.35)for(const [u,w0,w1] of [[-13,-7.5,-1.5],[-13,2,8]] as const){Q.lump(u-1.5,u+.4,w0,w1,y-.22,y,w,0xf6f4ee);Q.box(u-1.45,u+.3,w0+.05,w1-.05,y,y+1,w,part.pane,0x9ab4bd)};if(!low)for(let y=23;y<72;y+=3.35)for(const [u0,u1] of [[-9,-3.2],[1.4,7.2]] as const){Q.lump(u0,u1,-12.6,-10.8,y-.22,y,w,0xf6f4ee);Q.box(u0+.05,u1-.05,-12.55,-10.9,y,y+1,w,part.pane,0x9ab4bd)}for(const u of [-12.6,-6,0])Q.lump(u-.4,u+.4,-10.6,-9.8,73.5,80,w,0xf2f0ea);Q.lump(-13,.6,-10.8,-9.6,79.2,80.2,w,0xf2f0ea)
+ shore(k);shelborne(k)
  const L=new Site(k,-155,806,0,'Loews');L.lump(-6,6,-5,5,57,63,w,0xe9dfca);L.lump(-3.4,3.4,-3.4,3.4,63,69,w,0xeee5d2);L.round(0,0,[[2.6,69],[2.6,72],[1.2,74],[.25,75],[.1,84]],low?6:8,w,0xc9c4b4)
  // The towers at South Pointe are three kilometres off. They stand here at half that way and half that size.
  const far=(px:number,H:number,W:number,c:number)=>{const a=.179+Math.atan((800-px)/692)*-1,d=1330,x=-7.3-d*Math.sin(a),z=-32.5+d*Math.cos(a),q=new Site(k,x,z,a,'South Pointe '+px);q.box(-W/2,W/2,-9,9,0,H,k.skin({form:1,wall:c,shine:.03,storey:1.8,bay:2.4,wide:1.5,tall:.9,sill:.3,reveal:.1,away:700,aged:.2}))};far(640,56,22,0xb9c3c6);far(652,41,18,0xc6c8c4)
