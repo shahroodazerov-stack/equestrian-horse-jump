@@ -153,17 +153,30 @@ function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=fals
   const j=out.p.length/3;for(const [x,z] of c){out.p.push(x,y1,z);out.n.push(0,1,0);out.at.push(x*spread,z*spread,w,d);out.kind.push(-2,seed,storey*spread,0);out.tint.push(col.r*.8,col.g*.8,col.b*.8,9);out.trim.push(trim.r,trim.g,trim.b);out.far.push(spread)}
   out.i.push(j,j+2,j+1,j,j+3,j+2)
  }
+ // What stands on a flat roof with a room in it, the head of a stair or of a lift or the machines: under a slab that stands over all
+ // round, with a door on one side and slats before the opening, and a cowl on it. Farther off than the eye makes that out it is a block.
+ const cabin=(cx:number,cz:number,w:number,d:number,y0:number,y1:number,col:T.Color,layer:number)=>{
+  wallbox(cx,cz,w,d,y0,y1,col,layer,-3);if(spare||gone>620||scale!==1)return
+  const off=(a:number,e:number)=>[cx+a*ax-e*az,cz+a*az+e*ax] as const,part=(a:number,e:number,pw:number,pd:number,v0:number,v1:number,c:T.Color)=>{const [x,z]=off(a,e);wallbox(x,z,pw,pd,v0,v1,c,2,-3)}
+  const edge=trim.clone().multiplyScalar(.80),deep=new T.Color(.030,.031,.033),slat=col.clone().lerp(new T.Color(.42,.43,.43),.6),leaf=new T.Color(.13,.15,.16),foot=Math.max(y0,y1-3.2),high=y1-foot
+  part(0,0,w+.36,d+.36,y1,y1+.17,edge);part(w*.2,-d*.12,.55,.55,y1+.17,y1+.60,slat);part(w*.2,-d*.12,.80,.80,y1+.60,y1+.68,edge)
+  for(const s of [-1,1]){
+   const W=w*.44,a=w*.20*s,e=s*d/2,v1=y1-.28,v0=Math.max(foot+.25,v1-Math.min(1.5,high*.55));part(a,e+s*.012,W,.05,v0,v1,deep)
+   if(gone<330){const m=Math.max(4,Math.round((v1-v0)/.17));for(let i=0;i<m;i++)part(a,e+s*.055,W,.045,v0+(v1-v0)*i/m,v0+(v1-v0)*(i+.42)/m,slat);for(const g of [-1,1])part(a+g*W/2,e+s*.06,.07,.09,v0-.05,v1+.05,slat)}
+   if(high>1.9)part(-w*.27*s,e+s*.014,Math.min(.95,w*.3),.06,foot,Math.min(y1-.2,foot+2.35),leaf)
+   part(s*(w/2+.05),-d*.3*s,.09,.09,foot,y1,slat)}
+ }
  const mid=(lo[1]+hi[1])/2
  if(flat){
   lid(ring(0),h-parapet,style.deck[0],linear(style.deck[1]))
   if(parapet>.2*scale){const p=ring(.28*scale),o=ring(0);for(let i=0;i<n;i++){const j=(i+1)%n,l=len[i]||1;quad([[o[i][0],y+h,o[i][1]],[o[j][0],y+h,o[j][1]],[p[j][0],y+h,p[j][1]],[p[i][0],y+h,p[i][1]]].reverse(),[0,1,0],[[0,0],[l,0],[l,.3],[0,.3]].reverse(),l,1,-2,4,trim,[])}}
-  if(built||rich&&scale===1&&gone<1500&&style.kind<9&&h>8)roofline(quad,{ring,lid:(p,H,layer,col)=>lid(p,h+H,layer,col),box:wallbox,within:(x,z)=>within(q,x,z),at,lo,hi,area,y,h:h-parapet*.4,seed,tint,trim,near:gone<330,tower:h>44&&area<1000,layer:wall[0]})
+  if(built||rich&&scale===1&&gone<1500&&style.kind<9&&h>8)roofline(quad,{ring,lid:(p,H,layer,col)=>lid(p,h+H,layer,col),box:wallbox,cabin,within:(x,z)=>within(q,x,z),at,lo,hi,area,y,h:h-parapet*.4,seed,tint,trim,near:gone<330,tower:h>44&&area<1000,layer:wall[0]})
   // Lift housings, plant and stairs on the larger roofs.
-  else if(area>260*scale*scale&&h>8*scale){const k=Math.min(5,1+Math.floor(area/scale/scale/700));for(let i=0;i<k;i++){const a=lo[0]+long*(.2+.6*r()),e=lo[1]+wide*(.25+.5*r()),[x,z]=at(a,e);if(!within(q,x,z))continue;wallbox(x,z,(3+6*r())*scale,(2.6+3.4*r())*scale,y+h-parapet,y+h+(1.6+2.2*r())*scale,linear(i%2?0x9a9c9a:0xc9c6bd).clone().multiplyScalar(dim),i%2?6:2,-3)}}
+  else if(area>260*scale*scale&&h>8*scale){const k=Math.min(5,1+Math.floor(area/scale/scale/700));for(let i=0;i<k;i++){const a=lo[0]+long*(.2+.6*r()),e=lo[1]+wide*(.25+.5*r()),[x,z]=at(a,e);if(!within(q,x,z))continue;cabin(x,z,(3+6*r())*scale,(2.6+3.4*r())*scale,y+h-parapet,y+h+(1.6+2.2*r())*scale,linear(i%2?0x9a9c9a:0xc9c6bd).clone().multiplyScalar(dim),i%2?6:2)}}
   // A flat roof is where a house keeps what nobody should see from the street: the head of the stairs, a tank, coolers, an aerial.
   // They stand where the pipes come up, some at the edge, and none is as wide as the next.
   else if(!spare&&area>45*scale*scale&&h>5*scale)for(let i=0,k=1+Math.floor(r()*3);i<k;i++){const [x,z]=at(lo[0]+long*(.12+.76*r()),lo[1]+wide*(.15+.7*r())),t=r(),s=scale;if(!within(q,x,z))continue
-   if(t<.34)wallbox(x,z,(2+1.6*r())*s,(1.8+r())*s,y+h-parapet,y+h+(1.5+.8*r())*s,tint,wall[0],-3)
+   if(t<.34)cabin(x,z,(2+1.6*r())*s,(1.8+r())*s,y+h-parapet,y+h+(1.5+.8*r())*s,tint,wall[0])
    else if(t<.72)wallbox(x,z,(.8+.9*r())*s,(.5+.5*r())*s,y+h-parapet,y+h+(.25+.7*r())*s,linear(t<.5?0xb9b9b4:0x8b8d8c).clone().multiplyScalar(dim),2,-3)
    else wallbox(x,z,.09*s,.09*s,y+h-parapet,y+h+(2+2*r())*s,linear(0x6a6c6e),2,-3)}
  }else if(b.r===1){

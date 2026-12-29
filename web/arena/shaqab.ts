@@ -108,7 +108,7 @@ function middle(s:Stage,b:Body,g:Glow,panes:P3[][]){
  const z0=-9.2,z1=-1.9,mz=(z0+z1)/2,X=-45.5,deck=4.15
  // The wall, in slabs with open joints, and in its middle the way through: a steel frame, two leaves with panes, a lamp over them.
  const d0=mz-1.35,d1=mz+1.35,head=2.55;for(const [p,q] of [[z0,d0],[d1,z1]] as const){b.quad(white,[X,0,q],[X,0,p],[X,deck+.9,p],[X,deck+.9,q])}b.quad(white,[X,head,d1],[X,head,d0],[X,deck+.9,d0],[X,deck+.9,d1])
- for(const y of [1.28,2.55,3.82])for(const [p,q] of y<2.5?[[z0,d0],[d1,z1]] as const:[[z0,z1]] as const)b.quad(seam,[X+.004,y-.009,q],[X+.004,y-.009,p],[X+.004,y+.009,p],[X+.004,y+.009,q]);for(let z=z0+1.22;z<z1;z+=1.22)if(z<d0||z>d1)b.quad(seam,[X+.004,0,z+.009],[X+.004,0,z-.009],[X+.004,deck+.9,z-.009],[X+.004,deck+.9,z+.009])
+ for(const y of [1.28,2.55,3.82])for(const [p,q] of y<2.5?[[z0,d0],[d1,z1]] as const:[[z0,z1]] as const)b.quad(seam,[X+.004,y-.014,q],[X+.004,y-.014,p],[X+.004,y+.014,p],[X+.004,y+.014,q]);for(let z=z0+1.22;z<z1;z+=1.22)if(z<d0||z>d1)b.quad(seam,[X+.004,0,z+.014],[X+.004,0,z-.014],[X+.004,deck+.9,z-.014],[X+.004,deck+.9,z+.014])
  b.slab(steel,X-.16,head/2,d0+.05,.36,head,.10);b.slab(steel,X-.16,head/2,d1-.05,.36,head,.10);b.slab(steel,X-.16,head-.05,mz,.36,.10,d1-d0)
  g.quad([[X-.30,.02,d1-.1],[X-.30,.02,d0+.1],[X-.30,head-.1,d0+.1],[X-.30,head-.1,d1-.1]],[[.030,.026,.024],[.022,.020,.020],[.105,.090,.070],[.135,.112,.086]])
  for(const e of [-1,1]){const h=mz+e*.63;b.slab(dark,X-.26,1.2,h-.58,.05,2.4,.07);b.slab(dark,X-.26,1.2,h+.58,.05,2.4,.07);b.slab(dark,X-.26,.20,h,.05,.40,1.16);b.slab(dark,X-.26,2.36,h,.05,.09,1.16);b.slab(steel,X-.20,1.15,mz+e*.12,.04,.62,.03)}
@@ -150,7 +150,7 @@ function leftSide(s:Stage,b:Body,put:Put,panes:P3[][],glow:Glow):P3[]{
  const {low}=s,{r,guest}=guests(s,9203),white=paint('render',0xe2dfd8),pale=paint('stone',0xc6bda9),grey=paint('concrete',0x85827c),steel=paint('zinc',0xb2b4b6),dark=paint('render',0x15151a),frame=paint('steel',0xe4e2dd)
  // The lane between the boards and the wall under the seats, and the hall floor behind the last row.
  b.quad(grey,[-44.4,.012,59],[-40.1,.012,59],[-40.1,.012,-59],[-44.4,.012,-59],[0,0,1]);b.quad(grey,[-72,5.5,40.4],[-51,5.5,40.4],[-51,5.5,-51.6],[-72,5.5,-51.6],[0,0,1])
- {const n=low?6:30;for(let i=0;i<n;i++){const a=-50.6+91.8*i/n,c=-50.6+91.8*(i+1)/n,q=1-.05*((i*7)%4)/2;b.hue=[q,q,q];b.quad(pale,[-44.3,0,c-.012],[-44.3,0,a+.012],[-44.3,2.52,a+.012],[-44.3,2.52,c-.012]);b.hue=undefined}}
+ {const n=low?6:30;for(let i=0;i<n;i++){const a=-50.6+91.8*i/n,c=-50.6+91.8*(i+1)/n,q=1-.05*((i*7)%4)/2;b.hue=[q,q,q];for(const [p,o] of [[a,min(c,-9.54)],[Math.max(a,-1.56),c]] as const)if(o-p>.1)b.quad(pale,[-44.3,0,o-.012],[-44.3,0,p+.012],[-44.3,2.52,p+.012],[-44.3,2.52,o-.012]);b.hue=undefined}}
  for(const [z,e] of [[-51.6,-1],[40.9,1]] as const)see(b,pale,[-44.3,0,z],[-74,0,z],[-74,5.5,z],[-44.3,2.5,z],[-50,2,z+e*20])
  for(const [p,q] of [[-50.4,-10.2],[-1.2,12.4]] as const)handrail(b,[-44.35,2.55,p],[-44.35,2.55,q],low,.9)
  // Stairs of steel down to the lane.
