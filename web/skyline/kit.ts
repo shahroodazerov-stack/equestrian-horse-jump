@@ -44,6 +44,9 @@ export class Kit{
  town=1
  // 1: it lies two miles off over water. Its windows are smaller than a point, and its glass has only sky and harbour before it.
  afar=0
+ // Above 0: a big town in the dry season. Its air is grey-blue and begins at the first house, so the darkest window over there is a slate blue and
+ // red plaster stays the colour it is. The number says how thick that air is.
+ smog=0
  rows:number[][]=[];solids:Solid[]=[];lamps:number[][]=[];feet:{name:string,c:[number,number][]}[]=[]
  constructor(readonly low:boolean){}
  skin(s:Skin){

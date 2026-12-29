@@ -109,7 +109,10 @@ export function hatsOf(list:Guest[],c?:Course):{kinds:HatKind[],worn:Worn[]}{
  const hats=(placeOf(c).hats??[]).slice(0,2),kinds=hats.map(h=>h.kind),worn:Worn[]=[];if(!hats.length||c?.home)return {kinds,worn}
  const dark=!!c?.night,roof=indoors(c),own=(g:Guest,n:number)=>part(sin(g.phase*(23.9+n*6.7)+g.x*2.9+g.z*4.7+n*3.1)*31758.5453),share=(h:Hat)=>worth(h,c)
  const sun=!dark&&!roof,pick=(g:Guest)=>{let r=own(g,5)*hats.reduce((n,h)=>n+(h.kind==='visor'?0:h.share),0);return hats.findIndex(h=>h.kind!=='visor'&&(r-=h.share)<=0)}
+ // Of the crew those who are played by one of the public (crowd-faces.ts) wear the cap that goes with the shirt.
+ const crew=stops[c?.circuit?.site??0].crew,peak=roof?-1:kinds.includes('cap')?kinds.indexOf('cap'):kinds.length<2?kinds.push('cap')-1:-1
  for(const g of list){
+  if(g.twin&&g.scan){if(peak>=0&&crownOf(g.scan)<1.2&&own(g,7)<(crew?.caps??.62)*1.3){const [a,b]=crew?.cap??[g.cloth,g.cloth];worn.push({guest:g,kind:peak,a,b});g.hatted=true};continue}
   if(g.bareheaded||(g.scan?g.job||g.gear||g.wears?.includes('cap'):g.job||g.gear||g.under||g.who===undefined||!bare[g.sheet].includes(g.who)||g.sheet==='rail'&&g.who>=pairFrom))continue
   // A visor is open at the top, so it is no help to them.
   const covers=sun&&(g.scan?sparse.has(g.scan):thin[g.sheet].includes(g.who!))?pick(g):-1
@@ -146,7 +149,10 @@ export function cloth(course:Course|undefined,low:boolean,live:Live,more:Live){
     // The hair under a hat threw shards of shadow into the dents of its crown. What falls on a hat falls from above it.
     .replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\nworldPosition.xyz+=.02*normalize(turned_)+vec3(0.,'+(key!=='far'?'on_.x<.66?.075:.03':'.03')+',0.);\n#endif\n#include <shadowmap_vertex>')
    s.fragmentShader='varying vec3 slope_,on_;varying vec4 dyeA_,dyeB_;uniform vec3 bounce;\n'+lumps+s.fragmentShader.replace('#include <map_fragment>',`
-   vec3 n_=normalize(slope_);float t_=on_.x;bool away=dot((viewMatrix*vec4(n_,0.)).xyz,vViewPosition)<0.,under=away&&t_>${(line-.05).toFixed(3)};if(under)n_=-n_;
+   vec3 n_=normalize(slope_);float t_=on_.x;
+   // At the back of a cap the edge stands upright. Turned up like a brim, as the rings have it there, it caught a low sun in a row of sparks.
+   if(dyeA_.w>.9&&cos(on_.y)<.37){n_.y=mix(n_.y,min(n_.y,.05),smoothstep(.50,.60,t_));n_=normalize(n_);}
+   bool away=dot((viewMatrix*vec4(n_,0.)).xyz,vViewPosition)<0.,under=away&&t_>${(line-.05).toFixed(3)};if(under)n_=-n_;
    // Only a brim is seen from below. The far side of a dent looks away as well, and it was black.
    float q_=mod(on_.y+3.14159265,6.2831853)-3.14159265,peak=smoothstep(${(line-.005).toFixed(3)},${(line+.012).toFixed(3)},t_),ribbon=smoothstep(.555,.57,t_)*(1.-peak);
    // A cap has a peak of the second colour, a hat a ribbon.
@@ -156,6 +162,8 @@ export function cloth(course:Course|undefined,low:boolean,live:Live,more:Live){
    if(dyeA_.w>.5&&peak<.5)diffuseColor.rgb*=1.-.30*smoothstep(max(.035,wide_),0.,seam)*min(1.,.04/max(wide_,.001))*smoothstep(.05,.2,t_);
    // Straw is plaited in a strip and the strip is sewn round and round. Where the forehead was it has darkened, and the brim is bleached.
    if(abs(dyeA_.w)<.1){float s_=t_*mix(40.,26.,step(${line},t_)),e_=fwidth(s_),b_=abs(fract(s_)-.5)*2.,n_1=sin(q_*9.+dyeB_.w*40.)*sin(q_*23.+t_*31.);diffuseColor.rgb*=(1.-.30*(1.-ribbon)*smoothstep(.62,1.,b_)*smoothstep(.55,.15,e_))*(1.+.022*n_1)*mix(vec3(1.),vec3(.80,.74,.66),smoothstep(.42,.555,t_)*(1.-peak)*(1.-ribbon)*(.35+.65*fract(dyeB_.w*5.9)));}
+   // Behind the ears a cap has no peak: what the rings still make there is a sliver on the band.
+   if(dyeA_.w>.9&&t_>${(line-.012).toFixed(3)}&&cos(q_)<.37)discard;
    if(dyeA_.w>.9){
     float own_=dyeB_.w,v_=(t_-${line})/(1.-${line}),fore=smoothstep(-.1,.7,cos(q_)),high_=.094*pow(max(.0001,cos(min(1.57,t_*${(PI/2/line).toFixed(4)}))),.56);vec2 lie=t_*vec2(cos(q_),sin(q_))*.17;
     // Behind there is a hole under the edge, and a strap below it.

@@ -24,7 +24,7 @@ import type {Ground} from '../physics/ground'
 import {readHole,trail} from './holes'
 import {lanes} from './treads'
 import {railBox,type RailBox} from './rail-box'
-import {combOf,lines} from './comb'
+import {combOf,lines,wheels} from './comb'
 import {gap,rowsLight,rowsOf,rowsPlace,rowsRead} from './sand-rows'
 import {lateUnderGlass} from '../light/places'
 import {stops} from '../../content/circuit'
@@ -578,7 +578,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     ${!court&&comb&&rake.bands?`{float s_=comb_.x/${n(rake.width)},p_=floor(s_),z_=.05+min(.3,px);diffuseColor.rgb*=1.+(1.-.6*worn)*${n(rake.bands)}*(mix(groundHash(vec2(p_,3.)),groundHash(vec2(p_+1.,3.)),smoothstep(1.-z_,1.,s_-p_))-.5)*vec3(1.12,1.,.72);}`:''}
     ${court||comb?'':`vec2 way=vec2(${n(rake.x,6)},${n(rake.z,6)});float s_=(dot(q,way)+lay.r)/${n(rake.width)},p_=floor(s_),t_=s_-p_,z_=.08+px;
     diffuseColor.rgb*=1.+(1.-.7*worn)*.045*(mix(groundHash(vec2(p_,3.)),groundHash(vec2(p_+1.,3.)),smoothstep(1.-z_,1.,t_))-.5);`}
-    ${comb?lines(drag?{...rake,spacing:gap}:rake,comb,!!drag):''}
+    ${comb?lines(drag?{...rake,spacing:gap}:rake,comb,!!drag):''}${comb&&rake.wheels?wheels(box,site,rake.wheels):''}
     ${g.lamps?`// Sand that was watered at sunset is dark all through. White sand under white lamps is noon.
     diffuseColor.rgb*=vec3(.80,.77,.73);`:''}
    }

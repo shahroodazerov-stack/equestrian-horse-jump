@@ -1,6 +1,7 @@
 // The ground around a surveyed arena: the real buildings, roads, water and
 // trees, each where the map has them. The files come from tools/assets/places.
 // Sun and sky light them with the same photograph as the ring.
+import {flecks} from './nature/flecks'
 import * as T from 'three'
 import {V,rand,clip} from './mesh'
 import {styles,type Style,type Region} from './estate-styles'
@@ -417,7 +418,9 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
       if(dry*near_>.02){vec2 g1,g2;float s1=prints_(q*1.55,g1),s2=prints_(q*1.05+vec2(31.7,12.9)+.3*noise(q*.4),g2);float w_=dry*near_*much;slope_+=w_*.105*vec2(1.,-1.)*(g1*1.55+g2*1.05*.9);col*=1.-w_*.30*clamp(s1+s2,-.35,1.);}
       // The wheels: two ruts, pressed flat, with the bars of the tyre across them.
       for(int i=0;i<3;i++){float at=i==0?31.5:i==1?36.2:43.4,o=shore-at-1.6*sin(q.y*.021+float(i)*2.)-.5*sin(q.y*.073+float(i)),e=abs(abs(o)-.82);float rut=smoothstep(.20,.12,e)*dry*smoothstep(95.,30.,d)*smoothstep(.25,.45,noise(vec2(q.y*.03+float(i)*9.,2.)));float bar=.5+.5*sin(q.y*34.+6.*abs(abs(o)-.82));col*=1.-rut*(.10+.16*bar*near_);slope_.y+=rut*near_*.22*cos(q.y*34.);slope_*=1.-.4*rut;}
-      float mott=noise(q*1.7)*.4+noise(q*.63)*.35+noise(q*4.3)*.25;col*=1.+dry*(1.-near_*.7)*.34*(mott-.5);col*=mix(vec3(1.),vec3(1.05,1.0,.93),dry*smoothstep(.5,.75,noise(q*.031+5.)));}`:''}
+${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one torn line where the last high water ended, and wisps of it farther up.
+      {float line_=reach-3.4-2.1*noise(vec2(q.y*.061,3.))-.8*noise(vec2(q.y*.31,8.)),clot=noise(q*vec2(2.1,1.3))*.42+noise(q*5.3)*.34+noise(q*13.)*.24,lies=smoothstep(1.15,.15,abs(line_))*.36+.10*smoothstep(7.,1.,line_)*step(0.,line_);float weed=smoothstep(.70,.80,clot+lies)*sand*step(.02,h.b);col=mix(col,vec3(.060,.034,.014)*(.6+.9*noise(q*19.)),weed*.92);damp_*=1.-weed;}
+`:''}      float mott=noise(q*1.7)*.4+noise(q*.63)*.35+noise(q*4.3)*.25;col*=1.+dry*(1.-near_*.7)*.34*(mott-.5);col*=mix(vec3(1.),vec3(1.05,1.0,.93),dry*smoothstep(.5,.75,noise(q*.031+5.)));}`:''}
      open_=mix(${low?'h.r':'1.'},${evening?'.30+.52*h.r':'h.r'},smoothstep(-9.,-1.,max(abs(q.x)-shadeAt.x,abs(q.y-shadeAt.z)-shadeAt.y)));float around=textureLod(shade,uv,4.5).g,near_=textureLod(shade,uv,2.5).g;cavity*=1.-.55*clamp(around*1.7,0.,1.)-.2*clamp(near_*1.5,0.,1.);
      {float tilt=1.-normalize(cross(dFdx(at3),dFdy(at3))).y;tilt=abs(tilt)>1.?2.-abs(tilt):abs(tilt);float wild_=smoothstep(.035,.10,tilt+.03*(big-.5))*${region.cliffs?'(1.-pave*step(tilt,.05))':'green'};
       float crown=noise(q*.16)*.5+noise(q*.37+5.)*.35+noise(q*.9)*.15;vec3 cloth=${region.crag?`vec3(${new T.Color(region.crag).toArray().map(v=>v.toFixed(4)).join(',')})*tone(15.,vec2(q.x+q.y,at3.y),m1)*(.6+.8*noise(vec2(at3.y*.35,q.x*.02)))`:'mix(vec3(.010,.022,.006),vec3(.052,.088,.022),smoothstep(.25,.8,crown))*(.7+.6*noise(q*.012))'};
@@ -460,6 +463,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
    const a=r()*6.283,d=1+r()*2.6,X=x+d*Math.cos(a),Z=z+d*Math.sin(a),H=.6+1.7*r()*r()+.2*r();if(pave(X,Z)<.3&&shore(X,Z)<-3&&free(X,Z))plan.push({kind:'scrub',x:X,y:lie(X,Z)-.15,z:Z,w:H*(.55+.3*r()),h:H,yaw:r()*6.283,tint:.62+r()*.5})
   }
  }
+ if(region.sown)plan.splice(0,plan.length,...plan.flatMap(p=>region.sown!(p)??[]))
  for(const row of region.fair?.rows??[])for(const side of row.sides){
   const l=(side%2?60:45)+row.off*.8,e=(side%2?45:60)+row.off
   for(let u=-l+row.gap*r()*.5;u<=l;u+=row.gap*(.82+.36*r())){
@@ -540,20 +544,12 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
      s+=d*steep*1.9*e*cos(f)*keep;high+=(e-.34)*keep;}lost+=.5*steep*steep*(1.-keep);turn+=(mod(float(i),2.)<.5?1.:-1.)*(.35+.17*float(i));l*=.62;}
     return s;
    }`}
-   ${region.surf?`
-   // From the saddle one looks along the water and not down on it. A wave a man high at three hundred metres hides what lies behind it, so
-   // what one sees are the short fronts of single waves, one to four metres wide, each some pixels high however far out it runs: drawn by the
-   // metre on the flat they closed up to hairlines from one end of the picture to the other. Distance is therefore counted in heights of a wave.
-   float fronts(vec2 p){
-    const vec2 d=vec2(${Math.cos(.10).toFixed(4)},${Math.sin(.10).toFixed(4)});float a=max(abs(dot(p,d)),20.),b=dot(p,vec2(-d.y,d.x)),n=0.;a=a<58.?a:58.*(1.+log(a/58.));b+=5.*noise(vec2(b*.013,a*.09));
-    n+=.46*noise(vec2(b/11.+a*.05,a/4.6+time*.17));n+=.32*noise(vec2(b/4.7-a*.11+9.,a/2.3+time*.29+4.));float w=smoothstep(1.1,.35,fwidth(b));n+=.22*mix(.5,noise(vec2(b/1.9+a*.17+23.,a/1.15+time*.46)),w);
-    return clamp((n-.5)*3.1,-1.,1.);
-   }`:''}
+   ${region.surf?flecks([Math.cos(.10),Math.sin(.10)]):''}
    void main(){
     vec2 q=at3.xz,uv=clamp(q/(2.*half_)+.5,.0008,.9992);vec4 h=texture2D(shade,uv);float out_=max(abs(q.x),abs(q.y))-half_;
     float reach=(h.b-.5)*2.;reach=sign(reach)*reach*reach*100.;${region.canal?'if(out_<=0.&&h.b<.485)discard;':region.quay===undefined?'if(h.b<.5&&(out_>0.||h.b<.485))discard;':`float cut_=${region.quay.toFixed(2)}-q.y;if(h.b<.5&&cut_<0.&&(out_>0.||h.b<.485))discard;reach=max(reach,cut_);h.r=mix(h.r,1.,step(0.,cut_));`}reach=max(0.,reach)+max(0.,out_);
     vec3 eye=at3-cameraPosition;float dist=length(eye);eye/=dist;float px=length(fwidth(q));
-    float lost;vec2 s=waves(q,px,lost);${region.canal?'':'float high_;s+=seas(q,px,high_,lost)*smoothstep(1.,14.,reach);'}${region.surf?'float outer_=smoothstep(35.,95.,dist),front_=fronts(q)*outer_;s*=1.-.8*outer_;high_*=1.-.85*outer_;':''}float swell=surf*(.02+.05*smoothstep(30.,4.,reach));
+    float lost;vec2 s=waves(q,px,lost);${region.canal?'':'float high_;s+=seas(q,px,high_,lost)*smoothstep(1.,14.,reach);'}${region.surf?'float outer_=smoothstep(8.,26.,dist),front_=flecks(q,time)*outer_;s*=1.-.8*outer_;high_*=1.-.85*outer_;':''}float swell=surf*(.02+.05*smoothstep(30.,4.,reach));
     float roll=reach*.42+time*.9+2.2*noise(q*.03)+.7*noise(q*.11);if(surf>0.)s+=normalize(vec2(dFdx(reach),dFdy(reach))+1e-5)*0.;
     vec3 n=normalize(vec3(-s.x,1.,-s.y));float c=clamp(-dot(eye,n),.02,1.);
     // Waves too small to resolve still tip the surface towards the eye.
@@ -588,7 +584,9 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     // patches that follow the shore, and from the height of a rider they close up to stripes.
     float patch_=noise(q*vec2(.021,.0068)+3.+.8*noise(q*.018))*.6+noise(q*vec2(.055,.021)+17.)*.4;depth*=mix(1.,.35+1.5*smoothstep(.30,.68,patch_),smoothstep(6.,26.,reach));`:''}
     vec3 body=mix(mix(shallow,deep,1.-exp(-depth*1.15)),offing,${region.offing===undefined?'0.':'smoothstep(70.,330.,reach+90.*(patch_-.5))'})*(key*max(0.,sun.y)*mix(.5,1.,h.r)+fill)*.3183;
-    body*=1.+.35*surf;${region.canal?'':'body*=1.+clamp(high_*.42*chop,-.30,.55);'}${region.surf?'body*=1.+.27*front_-.05*front_*front_;f*=1.-.30*front_;':''}vec3 col=body*(1.-f)+sky_*f;
+    ${sun.y<.4&&!night&&region.offing!==undefined?`// Late in the day little of the sun goes down into the water, and what comes back is grey green.
+    body=mix(body,vec3(dot(body,vec3(.3,.55,.15)))*vec3(.80,1.,.98),.40)*.50;f*=.56;`:''}
+    body*=1.+.35*surf;${region.canal?'':'body*=1.+clamp(high_*.42*chop,-.30,.55);'}${region.surf?'body*=1.+.21*front_;f*=1.-.30*front_;':''}vec3 col=body*(1.-f)+sky_*f;
     // The sun on the slopes that face it.
     {vec3 hv=normalize(sun-eye);float v2=.0009+lost*1.6+.0016*chop,t2=(1.-hv.y*hv.y)/(hv.y*hv.y);vec2 gl=hv.xz/hv.y+s;float g2=dot(gl,gl);float sparkle=exp(-g2/(2.*v2))/(6.2832*v2*pow(hv.y,4.));float fr=.02+.98*pow(1.-clamp(dot(hv,sun),0.,1.),5.);
      float grain=mix(1.,.15+1.7*step(.62,h2(floor(q*7.)+floor(time*6.))),smoothstep(.5,.05,px));col+=key*sparkle*fr*.25/max(.12,c)*h.r*grain;}
@@ -597,11 +595,11 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
      float shape=noise(q*.55)*.5+noise(q*1.9+time*.13)*.3+noise(q*5.3-time*.2)*.2,ph=fract(roll/6.2832*1.35),band=smoothstep(.0,.10,ph)*smoothstep(.52,.12,ph)*smoothstep(26.,9.,reach+6.*noise(q*.02+time*.02));
      float lace=smoothstep(.40,.66,shape+.35*band),edge=smoothstep(2.6+1.3*sin(time*.55+q.y*.05+3.*noise(q*.04)),.0,reach);
      float foam=clamp(${region.breakers?'0.':'band'}*smoothstep(.30,.62,shape+.10)+edge*smoothstep(.28,.6,shape+.15)+${region.breakers?'0.':'.28'}*lace*smoothstep(15.,3.,reach),0.,1.);
-     float caps=smoothstep(.80,.92,noise(q*vec2(.09,.21)+vec2(time*.12,0.))*.6+noise(q*.7+time*.2)*.4)*smoothstep(20.,90.,reach)*.35*chop;
+     float caps=smoothstep(.80,.92,noise(q*vec2(.09,.21)+vec2(time*.12,0.))*.6+noise(q*.7+time*.2)*.4)*smoothstep(20.,90.,reach)*smoothstep(1.6,.3,px)*.22*chop;
      ${region.surf&&(region.chop??0)>1?`// Under a trade wind the rollers break a first time on the bar off the beach, in long torn lines, and farther out only here and there a top does.
      {float run=reach+time*2.1+6.*noise(q*vec2(.012,.031)),id=floor(run/14.),ph_=fract(run/14.),rag=noise(vec2(id*7.3,q.y*.034+time*.02)),line_=smoothstep(.0,.05,ph_)*smoothstep(.30+.25*rag,.06,ph_);
       ${region.breakers?'':'foam=max(foam,line_*smoothstep(.52,.66,rag)*smoothstep(.25,.52,shape+.16*line_)*smoothstep(22.,36.,reach)*smoothstep(150.,70.,reach));'}
-      caps+=.75*smoothstep(.74,.84,noise(vec2(run*.17,q.y*.050))*.72+.28*noise(vec2(run*.6,q.y*.24)))*smoothstep(60.,130.,reach)*smoothstep(6.,1.5,px);}`:''}
+      caps+=.75*smoothstep(${region.breakers?'.69,.80':'.74,.84'},noise(vec2(run*.17,q.y*.050))*.72+.28*noise(vec2(run*.6,q.y*.24)))*smoothstep(60.,130.,reach)*smoothstep(6.,1.5,px);}`:''}
      col=mix(col,vec3(.90,.92,.93)*(.86+.28*shape)*(key*max(.2,sun.y)*1.05*h.r+fill)*.3183,clamp(foam+caps,0.,1.)*.92);
     }
     float far_=max(dist,min(9000.,(cameraPosition.y-(${d.level.toFixed(2)}))/max(-eye.y,2e-4))*smoothstep(half_*.9,half_*1.3,max(abs(q.x),abs(q.y))));vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*${(murk*(1-.62*open)).toFixed(2)});col=col*through+air*.92*(1.-through);

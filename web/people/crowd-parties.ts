@@ -25,6 +25,8 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  behind?:boolean,
  // In the rain (crowd-rain.ts): what they wear or hold, how long they wait with it, its
  // colour, towards whom the umbrella leans, whether they stay dry, and under whose umbrella.
+ // `films`: has the telephone before the eyes for as long as there is a horse to see.
+ films?:boolean,
  waves?:'linen'|'scarf'|'phone',gear?:number,wait?:number,dye?:number,shares?:number,dry?:boolean,under?:Guest,
  // People with a job (crowd-jobs.ts): which, the figure that plays them, and where a spare rail lies.
  // `has`: sits on her case, keeps a cooler ready, or talks to the one beside.
@@ -90,7 +92,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
  // Everyone with a flag, a job or a fixed part keeps it, and their place.
  const free=(p:Person)=>p.who===undefined
  for(const p of people)if(!free(p)){const r=rand(place(p));out.push({...p,sheet:p.stand?'standing':'seated',cloth:p.dyed?colourFor(dress,cool,r(),r()):0xcfccc3,mirror:false,tilt:0,packed:0,sky:1})}
- const seated=people.filter(p=>free(p)&&!p.role&&!p.stand),upright=people.filter(p=>free(p)&&!p.role&&p.stand)
+ const seated=people.filter(p=>free(p)&&!p.role&&!p.stand),upright=people.filter(p=>free(p)&&!p.role&&p.stand&&!p.watches)
  // The stand as a whole: which way it faces, how long and how high it is.
  const stands=new Map<number,{u0:number,u1:number,y0:number,y1:number}>(),side=(p:Person)=>((round(p.yaw/(PI/2))%4)+4)%4,along=(p:Person)=>side(p)%2?p.z:p.x
  for(const p of seated){const k=side(p),s=stands.get(k)??{u0:1e9,u1:-1e9,y0:1e9,y1:-1e9};s.u0=min(s.u0,along(p));s.u1=max(s.u1,along(p));s.y0=min(s.y0,p.y);s.y1=max(s.y1,p.y);stands.set(k,s)}
@@ -169,6 +171,12 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
  emptySeats.set(out,groups.filter((_,i)=>!stay.has(i)).flatMap(g=>g.people))
  const strolling=(p:Person,r:()=>number,near:'standing'|'rail'='standing')=>guest(p,near,r)
  out.push(...atTheRail(upright,strolling,lists.rail,sold,floorOf(course)))
+ // At a board without seats behind it they come for the horse and nobody turns the back to it. Those in front have both arms on it.
+ for(const p of people)if(p.watches&&free(p)){
+  const r=rand(place(p)^9173),films=r()<.40,q=guest(p,!films&&(p.watches==='leans'?r()<.8:r()<.5)?'rail':'standing',r);if(films)q.films=true;if(q.sheet==='rail'){const arms=leaning.includes(q.who!),free_=leaning.filter(i=>(lists.rail[i]??0)>0&&!double(i,p,'rail'))
+   if(p.watches==='leans'&&!arms&&r()<.30&&free_.length)q.who=free_[floor(r()*free_.length)];else if(p.watches!=='leans'&&arms)q.who=[10,17,18][floor(3*r())]}
+  if(films||q.who===10||p.watches==='leans')q.follow=.9+.3*r();out.push(q)
+ }
  // Stairs are never empty: somebody is late, or fetches coffee.
  out.push(...stairs(seated,r0).map(p=>strolling(p,rand(place(p)))))
  return out

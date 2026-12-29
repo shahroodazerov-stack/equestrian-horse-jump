@@ -220,10 +220,10 @@ export function actor(poses:string[]){
   }
   // The approach: forward on the seat, hands together, phones up. Over the fence nobody moves.
   // For some of them the lips part: they hope along.
-  const asks=ease((ahead-.45-.35*h[4])/.22),tense=(asks+(1-asks)*holds)*(m.stir.power>0?1-.85*m.stir.power*swell(since(m.stir,.35,n)-.1,2.1+.9*b,.6,.8):1),film=h[3]<(n.glass?.22:.04)&&n.act!=='rail'&&!n.child
+  const asks=ease((ahead-.45-.35*h[4])/.22),tense=(asks+(1-asks)*holds)*(m.stir.power>0?1-.85*m.stir.power*swell(since(m.stir,.35,n)-.1,2.1+.9*b,.6,.8):1),film=(g.films||h[3]<(n.glass?.22:.04))&&n.act!=='rail'&&!n.child
   o.lean-=(seated?.085:.035)*hush*(.5+h[5])+.03*m.breath*free+.05*m.nerve*h[1]*(m.over<0?1:holds);o.lift+=.5*m.breath*free;o.cheer*=calm_
   if(h[6]<.45)o.parted=(.14+.20*h[1])*tense
-  if(film)over(o,seated?N.phone:N.sphone,free*tense)
+  if(film)over(o,seated?N.phone:N.sphone,g.films?.96*free:free*tense)
   else if(seated)over(o,h[5]<.04?N.clasp:h[5]<.12?N.knees:h[5]<.22?N.elbows:h[5]<.28?N.fold:h[5]<.32?N.mouth:h[5]<.355?N.chin:n.act==='read'||n.act==='phone'?N.thighs:undefined,free*tense)
   else if(n.act!=='rail'&&h[5]<.25)over(o,h[5]<.10?N.smouth:N.sfold,free*tense)
   // Late in a clear round it can be seen in the hands: they are folded, or lie on the mouth.

@@ -39,6 +39,8 @@ const regions:Record<string,Record<Species,string[]>>={
  nordic:{palm:[],olive:['oak0+','birch1+','maple0+','birch2+','oak2+'],pine:['pine0','fir0','fir1'],cypress:['fir1'],scrub:['bush0','small0']},
  coastal:{palm:[],olive:['oak2+','birch1+','maple2+','birch2+'],pine:['pine0','small0'],cypress:['pine0'],scrub:['bush1','bush2']},
  tropics:{palm:[],olive:['palm0','leaf1','palm1','leaf2','palm0'],pine:['leaf1','palm1'],cypress:['palm1'],scrub:['bush0','bush2']},
+ // The dune of Miami Beach (web/arena/miami.ts), which has palms of its own near the ring.
+ dune:{palm:[],olive:['oak1+','oak2+','leaf2','oak0+'],pine:['oak2+','oak1+'],cypress:['palm1'],scrub:['hazel1','bush0','hazel0','bush2']},
  // Rio between the wood and the lagoon: figs, mangoes and almond trees with closed, dark crowns, bananas and ferns under them. Palms only where one was planted.
  lagoon:{palm:[],olive:['oak1+','oak0+','maple1+','oak2+','oak1+','oak0+','leaf2'],pine:['oak2+','oak1+'],cypress:['palm0'],scrub:['hazel1','banana0','hazel0','hazel1','treefern0','hazel0']},
  gums:{palm:[],olive:['gum2','gum4','gum3','gum4'],pine:['gum3','gum2'],cypress:['gum3'],scrub:['bush1','bush2']},
@@ -66,7 +68,7 @@ Object.assign(regions,{
  weald:{palm:[],olive:['oak0+','oak1+','maple1+','oak2+','maple2+','oak1+','birch1+'],pine:['maple2+','oak2+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
  september:{palm:[],olive:['oak1+','maple1+','oak0+','oak2+','maple2+','oak1+','oak0+','maple0','oak2+'],pine:['maple2+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
 })
-for(const r of [south,parkland,alps,...Object.values(regions)])r.palm=['tropics','gums','lagoon'].some(k=>regions[k]===r)?palm:['palm2','palm1']
+for(const r of [south,parkland,alps,...Object.values(regions)])r.palm=['tropics','gums','lagoon','dune'].some(k=>regions[k]===r)?palm:['palm2','palm1']
 export function palette(site:number|string,field:boolean){
  if(field)return south
  if(typeof site==='string')return regions[site]??parkland
@@ -220,7 +222,7 @@ const greens:Record<string,Record<string,readonly [number,number,number]>>={borg
  // Zelkova, camphor and oak in the wet heat of a Tokyo summer: a dull, dark green.
  musashino:{olive:[.70,.70,.82],pine:[.7,.72,.85]},
  // The palms along the dunes of Florida are olive and half in the shade of each other.
- tropics:{palm:[.50,.42,.66]}}
+ tropics:{palm:[.50,.42,.66]},dune:{palm:[.50,.42,.66],olive:[.62,.66,.70],scrub:[.80,.86,.80]}}
 export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field:boolean,look:Look){
  grownBy(look.strand)
  // The pictures of shrubs take no cast shadow. Darken those that stand under a crown.

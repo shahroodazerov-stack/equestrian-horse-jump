@@ -18,7 +18,7 @@ const {max,min,hypot,abs,sin,cos,PI}=Math
 export const scanNames=['eric','carla','claudia','sophia','nathan','manuel','kana','shorts'] as const
 export type ScanName=(typeof scanNames)[number]|`${'f'|'m'|'p'|'w'|'b'|'g'|'k'|'s'}${0|1|2}${number}`
 // What they can have on or in the hand. Each is made to the measure of whoever wears it.
-export const wearable=['cap','glasses','headset','badge','radio','phone','cup'] as const
+export const wearable=['cap','glasses','headset','badge','radio','phone','film','cup'] as const
 export type Wear=(typeof wearable)[number]
 type V3=[number,number,number]
 type Row={name:ScanName,light:[number,number,number],top?:number,legs?:number,joints:number[],crown:[number,number,number,number],eyes:[number,number,number,number],nod:number,tall:number,corners:number,shape:[number,number][],levels:[number,number][]}
@@ -129,6 +129,8 @@ function piecesOf(s:Scan):Record<Wear,Piece>{
  // A radio on the belt behind the right hip, where the arm does not meet it.
  {const y=joint(J,B.pelvis)[1]+.09,z=.095,x=min(-.06,-reach(y,z,0,-1),-reach(y-.05,z,0,-1)),g=new T.BoxGeometry(.034,.115,.056);g.translate(x-.017,y-.015,z);add(out.radio,g,B.pelvis,0x191b1e);const a=new T.CylinderGeometry(.004,.0055,.11,6);a.translate(x-.017,y+.095,z+.018);add(out.radio,a,B.pelvis,0x101113)}
  {const h=handOf(J,1),g=new T.BoxGeometry(.150,.0085,.073),m=basis(h.x,h.y,h.z,plus(plus(h.at,h.x,.088),h.y,.022));g.applyMatrix4(m);add(out.phone,g,B.hand_r,0x121316,glossy)
+  // Whoever takes a picture holds it by its edges, upright between the thumb and the fingers and flat to the face, not in the palm.
+  {const f=basis(h.x,h.y,h.z,plus(plus(h.at,h.x,.082),h.y,.054)),b=new T.BoxGeometry(.152,.073,.0085),eye=new T.BoxGeometry(.034,.032,.0022),lens=[-1,1].map(e=>new T.CylinderGeometry(.0062,.0062,.0016,10).rotateX(PI/2).translate(.0525+.0075*e,.0165-.0065*e,0));b.applyMatrix4(f);add(out.film,b,B.hand_r,0x2b2d31,glossy);for(const side of [-1,1]){const q=eye.clone().translate(.0525,.0165,side*.0053);q.applyMatrix4(f);add(out.film,q,B.hand_r,0x1b1c1f,glossy);for(const o of lens){const r=o.clone().translate(0,0,side*.0068);r.applyMatrix4(f);add(out.film,r,B.hand_r,0x07080a,glossy)}}}
   const c=new T.CylinderGeometry(.041,.030,.112,14,1,true),lid=new T.CylinderGeometry(.043,.043,.010,14);lid.translate(0,.058,0);const grip=basis(h.x,h.z,cross(h.x,h.z),plus(plus(h.at,h.x,.085),h.y,.046));for(const [q,k] of [[c,0xf2f0ea],[lid,0x2a2522]] as const){q.applyMatrix4(grip);add(out.cup,q,B.hand_r,k)}}
  return out
 }
@@ -225,9 +227,12 @@ ${crowdLight}
    vec4 mane=SLOT(65);float lock_=l/mean[me].z;c_=mix(c_*mix(1.,min(1.,1.7/max(lock_,.01)),cloth.b),mane.rgb*clamp(pow(max(lock_,.02),.62),.55,1.4),cloth.b*mane.a);
    // Single strands, from the whorl down. The library has a smooth bowl under the sheets, and that was a helmet.
    if(cloth.b>.02&&around.w<16.){vec4 o=brim[me];float a_=atan(rest_.z,o.x-.012-rest_.x),y_=rest_.y-o.y,w_=fwidth(rest_.z)+fwidth(rest_.x)+fwidth(rest_.y),s1=a_*21.+2.2*lane_(y_*17.+a_*3.),s2=a_*67.+2.*lane_(y_*31.+a_*5.);
-    lines_=.62*(lane_(s1)-.5)*smoothstep(.014,.004,w_)+.55*(lane_(s2)-.5)*smoothstep(.0045,.0012,w_);c_*=1.+cloth.b*1.15*lines_;}
+    lines_=.62*(lane_(s1)-.5)*smoothstep(.014,.004,w_)+.55*(lane_(s2)-.5)*smoothstep(.0045,.0012,w_)+.72*(lane_(a_*8.+1.4*lane_(y_*11.+a_*2.)+own.x*5.)-.5)*smoothstep(.060,.018,w_);c_*=1.+cloth.b*1.15*lines_;}
    float covered=max(cloth.r,max(cloth.g,cloth.b));
-   skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));hair_=cloth.b;gloss_=max((1.-covered)*.35,cloth.b*clamp(.42+.9*lines_,.05,.85));
+   skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));
+   // Skin gives back a third of the light and no more. In a studio it was lit until it was as light as paper, and under our sun arms were chalk.
+   {float y_=dot(c_,vec3(.2126,.7152,.0722)),t_=y_<.24?y_:.24+(y_-.24)*.42;c_=mix(c_,pow(max(c_/max(y_,1e-3),0.),vec3(1.14))*t_,skin_);}
+  hair_=cloth.b;gloss_=max((1.-covered)*.35,cloth.b*clamp(.42+.9*lines_,.05,.85));
    // Nobody has white shoes who has stood in a ring for a day: the sand sits in them, most of it along the sole.
    c_*=mix(vec3(1.),vec3(.66,.59,.50),(1.-covered)*(1.-smoothstep(.02,.125,rest_.y-mean[me].w)));
    // Pale trainers of one plain white looked like socks. The upper is grey cloth, and its rubber sole stays paler and is worn at the toe.

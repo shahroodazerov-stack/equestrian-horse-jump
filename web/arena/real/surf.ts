@@ -7,6 +7,7 @@
 // off the beach, where only the higher ones do, in pieces of twenty to sixty metres; then nearly all of them twenty-five metres
 // off; and what is left runs up the sand.
 import * as T from 'three'
+import {flecks} from '../../nature/flecks'
 import {waterSheets} from '../../nature/waves'
 
 // The cut through a wave of one metre: towards the land and up, from the back over the crest (3), the lip (5), the hollow (6, 7) to the toe.
@@ -76,6 +77,8 @@ export function surf(sc:T.Object3D,o:Coast,low:boolean){
   for(let j=0;j<=rows;j++)for(let i=0;i<n;i++){const q=i/columns*2-1,v=j/rows;p.push(.35*q+.65*q*q*q,v<.27?-6+6*v/.27:8*(v-.27)/.73,0);if(i&&j){const a=j*n+i;index.push(a-n-1,a-1,a-n,a-n,a-1,a)}}
   const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index);g.instanceCount=fronts
   const points=(k:number)=>cuts[k].map(([x,y])=>`vec2(${x.toFixed(2)},${y.toFixed(2)})`).join(','),f=(v:number)=>v.toFixed(4);time=u.time as T.IUniform<number>
+  // An hour before it is down the sun lies flat on the water and hardly any light comes back out of it.
+  const late=(u.sun.value as T.Vector3).y<.4
   const m=new T.ShaderMaterial({name:'Surf',side:T.DoubleSide,transparent:true,depthWrite:true,premultipliedAlpha:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,defines:{...(plane.material.defines.SKY!==undefined?{SKY:''}:{})},
    uniforms:{time:u.time,sun:u.sun,key:u.key,fill:u.fill,air:u.air,plate:u.plate,azimuth:u.azimuth,bias:u.bias,gain:u.gain,most:u.most,deep:u.deep,shallow:u.shallow,lace:{value:waterSheets().lace}},
    vertexShader:`uniform float time;varying vec3 at3,out3;varying vec4 state;varying vec3 skin;varying float age_;
@@ -109,6 +112,9 @@ export function surf(sc:T.Object3D,o:Coast,low:boolean){
      if(a.x<.03)gl_Position=vec4(2.,2.,2.,1.);
     }`,
    fragmentShader:`varying vec3 at3,out3;varying vec4 state;varying vec3 skin;varying float age_;uniform sampler2D lace,plate;uniform float azimuth,bias,gain,most,time,fill;uniform vec3 sun,key,air,deep,shallow;
+    float hash_(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+    float noise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(hash_(i),hash_(i+vec2(1.,0.)),f.x),mix(hash_(i+vec2(0.,1.)),hash_(i+1.),f.x),f.y);}
+    ${flecks([Math.cos(o.lean),-Math.sin(o.lean)])}
     vec3 heavens(vec3 d){
      #ifdef SKY
      float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.),e=t/(bias*(1.-t)+1.),u=fract((atan(d.z,d.x)-azimuth)/6.2831853);vec3 x=min(pow(textureLod(plate,vec2(u,max(.004,e)),1.).rgb,vec3(2.2)),.9975);x=x/(1.-x)*gain;float y_=dot(x,vec3(.2126,.7152,.0722))/most;return x/sqrt(1.+y_*y_);
@@ -120,9 +126,11 @@ export function surf(sc:T.Object3D,o:Coast,low:boolean){
      float H=state.x,curl=state.y,roll=state.z,v=state.w,x=skin.x,s=skin.y;vec3 eye=at3-cameraPosition;float dist=length(eye);eye/=dist;vec2 q=at3.xz;
      vec2 z=vec2(x*.62,s*.5-time*.12);vec4 l1=texture2D(lace,z*vec2(.5,.21)),l2=texture2D(lace,z*vec2(1.7,.6)+.3);vec3 n=normalize(out3);n=normalize(n+vec3(l1.b-.5,0.,l2.b-.5)*.34);if(dot(n,eye)>0.)n=-n;
      float c=clamp(-dot(n,eye),.03,1.),f=.02+.98*pow(1.-c,5.)*.6;vec3 r=reflect(eye,n);r.y=abs(r.y)+.05;
-     // Thin as glass where it stands up to fall: there the light of the sky behind it comes through, and it is the brightest green of the whole sea.
-     float thick=mix(1.5,.05,smoothstep(1.2,3.6,v)*(1.-.55*smoothstep(5.2,8.,v)))*(.35+H),clear=exp(-1.7*thick),behind=pow(max(0.,dot(eye,sun)*.5+.5),2.);
-     vec3 light=key*max(0.,sun.y)+fill,body=mix(mix(shallow,deep,.55),shallow*vec3(.86,1.10,.98),clear*(.35+.65*(1.-roll)))*light*.3183*1.30;body+=shallow*vec3(.5,1.,.8)*key*clear*behind*.12*(1.-roll);body*=mix(1.,.60,smoothstep(5.2,6.4,v)*smoothstep(8.,6.8,v)*curl);
+     // Thin as glass where it stands up to fall, while a swell that only passes is as dark as the sea round it: there the light of the sky behind it comes through, and it is the brightest green of the whole sea.
+     float thick=mix(1.5,.05,smoothstep(1.2,3.6,v)*(1.-.55*smoothstep(5.2,8.,v))*(.22+.78*smoothstep(.04,.50,curl+roll)))*(.35+H),clear=exp(-1.7*thick),behind=pow(max(0.,dot(eye,sun)*.5+.5),2.);
+     vec3 light=key*max(0.,sun.y)+fill,body=mix(mix(shallow,deep,.55),shallow*vec3(.86,1.10,.98),clear*(.35+.65*(1.-roll)))*light*.3183*1.30;body+=shallow*vec3(.5,1.,.8)*key*clear*behind*.12*(1.-roll);${late?'body*=vec3(.46,.42,.40);':''}body*=mix(1.,.60,smoothstep(5.2,6.4,v)*smoothstep(8.,6.8,v)*curl);
+     // Small water runs over a big wave as it does over the rest of the sea.
+     {float k_=flecks(q,time);body*=1.+.19*k_;f*=1.-.28*k_;}
      vec3 col=mix(body,heavens(normalize(r)),f);
      // White water starts at the lip, falls, and tumbles down the front in ropes with holes between them.
      vec2 w=vec2(x*.34+.06*sin(s*2.1+x*.7),s*.38-time*.34);w+=.12*(vec2(texture2D(lace,w*.31).b,texture2D(lace,w*.31+.5).b)-.5);
@@ -132,10 +140,10 @@ export function surf(sc:T.Object3D,o:Coast,low:boolean){
      // And what it has left on the water lies where it fell, and tears open the longer it lies.
      float left=max(roll,.55*curl)*(1.-smoothstep(-1.,2.,v)*(1.-roll*.6))*smoothstep(-6.,-1.5,v);vec2 k=q*vec2(.115,.085)+.10*vec2(texture2D(lace,q*.021+time*.006).b,texture2D(lace,q*.023-time*.005+.4).b);
      float web=texture2D(lace,k).r*.55+texture2D(lace,k*vec2(2.7,2.2)+.2).r*.36+texture2D(lace,q*.019).b*.30;float trail=smoothstep(1.06-.70*left,1.20-.62*left,web)*step(.001,left)*.92;foam=max(foam,trail);
-     float lump=texture2D(lace,w*.7+vec2(0.,.02)).b-texture2D(lace,w*.7+vec2(.03,.09)).b,hollow=smoothstep(5.,6.4,v)*smoothstep(8.2,6.8,v),day=clamp(.40+.60*max(0.,dot(n,sun))+1.7*lump,.16,1.15)*(1.-.40*hollow*(1.-.5*roll));
+     float lump=texture2D(lace,w*.7+vec2(0.,.02)).b-texture2D(lace,w*.7+vec2(.03,.09)).b,hollow=smoothstep(5.,6.4,v)*smoothstep(8.2,6.8,v),day=clamp(.62+.40*max(0.,dot(n,sun))+1.2*lump,.42,1.12)*(1.-.40*hollow*(1.-.5*roll));
      vec3 white=vec3(.84,.865,.87)*(key*max(.25,sun.y)*1.05*day+fill*(1.-.38*hollow)*(.82+.6*lump))*.3183*(.94+.30*net);col=mix(col,white,foam);
      // The foot dissolves into lace, and the back sinks into the sea.
-     float bubble=texture2D(lace,vec2(x*.55,s*.55-time*.10)).r*.6+texture2D(lace,vec2(x*1.7,s*1.7-time*.16)).r*.4,own=smoothstep(.2,2.4,v)*smoothstep(.05,.22,H)*mix(.92,.72,clear),cover=mix(own,1.,foam);
+     float bubble=texture2D(lace,vec2(x*.55,s*.55-time*.10)).r*.6+texture2D(lace,vec2(x*1.7,s*1.7-time*.16)).r*.4,own=smoothstep(.2,2.4,v)*smoothstep(.16,.46,H)*mix(.92,.72,clear),cover=mix(own,1.,foam);
      cover*=mix(smoothstep(8.,6.9,v),1.,foam*.6)*smoothstep(-.02,.20,(7.96-v)*mix(.9,.42,roll)-roll*.85*(1.-bubble))*smoothstep(.03,.10,H);if(roll>.3&&v>0.)cover*=mix(1.,smoothstep(.10,.40,net+.62*(1.-smoothstep(5.5,8.,v))),roll*.9);
      if(cover<.03)discard;
      col=mix(col,air,1.-exp(-dist*.00035))*cover;gl_FragColor=vec4(col,cover);

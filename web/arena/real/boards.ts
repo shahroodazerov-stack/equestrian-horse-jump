@@ -49,7 +49,15 @@ function pieces(f:Floor,{from,to}:Run){
  const r=rail(f),o=f.outline??[],cuts=[from];let s=0;for(let i=0;i<o.length;i++){if(s>from+.05&&s<to-.05)cuts.push(s);const a=o[i],b=o[(i+1)%o.length];s+=hypot(b[0]-a[0],b[1]-a[1])}
  cuts.push(to);return cuts.slice(1).map((c,i)=>({a:r.at(cuts[i]+.001),b:r.at(c-.001),long:c-cuts[i]}))
 }
-export type Boards=Run&{wide?:number,h:number,y?:number,out?:number,thick?:number,lean?:number,back?:number,face:(i:number)=>number[]|undefined,paper?:number}
+// A board of ribbed sheet under a printed film, as they stand on a beach: lines a finger apart from end to end, a film that has gone
+// pale in places and lies in shallow bubbles, sand thrown against its foot, scuffs where boots and buckets have been.
+export function ribbed(c:CanvasRenderingContext2D,w:number,h:number,seed:number){
+ const r=(i:number,j=0)=>lot([seed,i,j]);for(let y=2;y<h;y+=5){c.fillStyle='rgba(12,40,44,.085)';c.fillRect(0,y,w,1.4);c.fillStyle='rgba(240,255,252,.075)';c.fillRect(0,y+2.2,w,1.2)}
+ for(let i=0;i<9;i++){const x=w*r(i,1),y=h*r(i,2),a=h*(.3+.9*r(i,3)),g=c.createRadialGradient(0,0,0,0,0,1),e=r(i,4)<.6?'238,250,246':'14,52,56';g.addColorStop(0,`rgba(${e},${(.05+.07*r(i,5)).toFixed(3)})`);g.addColorStop(1,`rgba(${e},0)`);c.save();c.translate(x,y);c.scale(a*2.6,a*.7);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()}
+ for(let i=0;i<150;i++){const x=w*r(i,6),up=r(i,7)**2.6,y=h*(1-.34*up);c.fillStyle=`rgba(214,200,176,${(.10+.24*r(i,8)*(1-up)).toFixed(3)})`;c.beginPath();c.ellipse(x,y,1+5*r(i,9),.6+1.6*r(i,10),0,0,7);c.fill()}
+ for(let i=0;i<7;i++){const x=w*r(i,11),y=h*(.45+.5*r(i,12)),l=w*(.01+.035*r(i,13));c.strokeStyle=`rgba(${r(i,14)<.5?'30,54,56':'228,240,236'},${(.12+.18*r(i,15)).toFixed(3)})`;c.lineWidth=.8+1.2*r(i,16);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+l*.5,y+h*.05*(r(i,17)-.5),x+l,y+h*.07*(r(i,18)-.5));c.stroke()}
+}
+export type Boards=Run&{wide?:number,h:number,y?:number,out?:number,thick?:number,lean?:number,back?:number,face:(i:number)=>number[]|undefined,paper?:number,cap?:number}
 export function boards(k:Works,f:Floor,p:Boards){
  const {b,low}=k,back=paint('fibre',p.back??0xd8d6cd),edge=paint('zinc',0xaeb3b5),y=p.y??.06,out=p.out??.12,th=p.thick??.04;let i=0
  for(const {a,b:c,long} of pieces(f,p)){
@@ -58,6 +66,8 @@ export function boards(k:Works,f:Floor,p:Boards){
    const g=.012/long,t0=j/n+g,t1=(j+1)/n-g,q=(v:number,o:number)=>[at(t0,v,o),at(t1,v,o)] as const,[A,B]=q(0,out),[D,C]=q(p.h,out),[E,F]=q(0,out+th),[H,G]=q(p.h,out+th),pic=p.face(i)
    if(pic)k.print.quad(A,B,C,D,pic);else b.quad(paint('fibre',p.paper??0xf2f1ec),A,B,C,D)
    b.quad(back,F,E,H,G);b.quad(edge,D,C,G,H);b.quad(edge,E,A,D,H);b.quad(edge,B,F,G,C)
+   // A rail along the top, broad enough for elbows.
+   if(p.cap!==undefined)b.bar(paint('fibre',p.cap),at(t0-g*.8,p.h+.012,out+th*.5),at(t1+g*.8,p.h+.012,out+th*.5),.115,.045)
    if(!low)for(const t of [t0+(t1-t0)*.12,t1-(t1-t0)*.12]){b.bar(edge,at(t,p.h*.8,out+th),[at(t,0,out+th+.42)[0],y-.02,at(t,0,out+th+.42)[2]],.03,.03);b.bar(edge,[at(t,0,out-.1)[0],y-.03,at(t,0,out-.1)[2]],[at(t,0,out+th+.45)[0],y-.03,at(t,0,out+th+.45)[2]],.05,.025)}
   }
  }
@@ -96,9 +106,11 @@ export function hoarding(k:Works,line:readonly (readonly [number,number])[],o:{h
   const a=line[s-1],c=line[s],long=hypot(c[0]-a[0],c[1]-a[1]),n=max(1,round(long/(o.wide??3.5))),nx=-(c[1]-a[1])/long*side,nz=(c[0]-a[0])/long*side
   for(let j=0;j<n;j++,i++){
    const P=(t:number,v:number,d:number):P3=>[a[0]+(c[0]-a[0])*(j+t)/n+nx*d,v,a[1]+(c[1]-a[1])*(j+t)/n+nz*d],pic=o.pic(i),C=paint('canvas',o.cloth(i)),m=low?1:3,belly=(t:number,v:number)=>.05*Math.sin(Math.PI*t)*Math.sin(Math.PI*v)*(1+.6*Math.sin(i*2.3))
+   // On a low one the print is the whole cloth, and it bellies with it. On a high one it is a panel sewn on.
+   const all=pic&&(m===1||h<1.3);
    for(let q=0;q<m;q++){const t0=.012+q/m*.976,t1=.012+(q+1)/m*.976,A=P(t0,.12,.03+belly(q/m,0)),B=P(t1,.12,.03+belly((q+1)/m,0)),D=P(t1,h,.03),E=P(t0,h,.03)
-    if(side<0){if(pic&&m===1)k.print.quad(B,A,E,D,pic);else b.quad(C,B,A,E,D);b.quad(C,A,B,D,E)}else{if(pic&&m===1)k.print.quad(A,B,D,E,pic);else b.quad(C,A,B,D,E);b.quad(C,B,A,E,D)}}
-   if(pic&&m>1){const A=P(.012,.5,.095),B=P(.988,.5,.095),D=P(.988,h-.12,.05),E=P(.012,h-.12,.05);if(side<0)k.print.quad(B,A,E,D,pic);else k.print.quad(A,B,D,E,pic)}
+    if(side<0){if(all)k.print.quad(B,A,E,D,pic!,[1-(q+1)/m,1-q/m]);else b.quad(C,B,A,E,D);b.quad(C,A,B,D,E)}else{if(all)k.print.quad(A,B,D,E,pic!,[q/m,(q+1)/m]);else b.quad(C,A,B,D,E);b.quad(C,B,A,E,D)}}
+   if(pic&&!all){const A=P(.012,.5,.095),B=P(.988,.5,.095),D=P(.988,h-.12,.05),E=P(.012,h-.12,.05);if(side<0)k.print.quad(B,A,E,D,pic);else k.print.quad(A,B,D,E,pic)}
    b.pipe(post,[P(0,-.02,0),P(0,h+.06,0)],.024,low?3:5);if(!low){b.pipe(post,[P(0,h-.02,0),P(1,h-.02,0)],.016,4);const F=P(0,0,-.1);b.slab(paint('concrete',0x9d9a92),F[0],.06,F[2],.62,.12,.24,'b')}
   }
  }

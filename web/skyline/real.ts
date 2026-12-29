@@ -11,7 +11,7 @@ const {max,min,hypot,floor}=Math,forms=[0,1,2,3,4] as const
 const mixed=(a:number,b:number,t:number)=>[16,8,0].reduce((v,q)=>v|Math.round((a>>q&255)*(1-t)+t*(b>>q&255))<<q,0)
 // Two miles of air take the warmth out of brick and limestone, but a black tower stays black beside a white one: the grey
 // blue of the harbour as light as the wall itself.
-const aired=(c:number)=>{const l=.3*(c>>16&255)+.59*(c>>8&255)+.11*(c&255),q=(f:number)=>min(255,Math.round(l*f));return mixed(c,q(.93)<<16|q(1.01)<<8|q(1.15),(c>>16&255)>(c&255)?.46:.3)}
+const aired=(c:number)=>{const l=.3*(c>>16&255)+.59*(c>>8&255)+.11*(c&255),q=(f:number)=>min(255,Math.round(l*f));return mixed(c,q(.93)<<16|q(1.01)<<8|q(1.15),(c>>16&255)>(c&255)?.24:.3)}
 // `pale`: a town that is painted white every other year, and its roofs with it. Its balconies are too deep to let one see the sky in
 // the glass, so from far away it is wall with holes in it.
 export function raised(k:Kit,rows:readonly Row[],low:boolean,pale=false){
@@ -45,7 +45,7 @@ export function raised(k:Kit,rows:readonly Row[],low:boolean,pale=false){
 }
 // One World Trade Center, whose walls no footprint tells: a square of 62 m that turns into a square on its corner,
 // 417 m to the roof, and on it a ring of aerials and a mast to 541.
-export function freedom(k:Kit,x:number,z:number,yaw:number,low:boolean){tall(new Site(k,x,z,yaw,'One World Trade Center'),{W:62.5,D:112,H:417,seed:3,low,glass:0x3d6c9a,shine:.12})}
+export function freedom(k:Kit,x:number,z:number,yaw:number,low:boolean){tall(new Site(k,x,z,yaw,'One World Trade Center'),{W:62.5,D:112,H:417,seed:3,low,glass:0x3f70a6,shine:.14,bright:0x8fabc9,steel:0x4b545c})}
 // The whole town as seen from `eye`, a man in the ring, whose feet stand `ground` over the water.
 export function shrunk(k:Kit,s:number,eye:number,ground:number){
  const Y=(y:number)=>eye+(y-ground-eye)*s
