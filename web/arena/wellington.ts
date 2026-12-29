@@ -25,6 +25,7 @@ import {cubes,heapsOf,pines} from './real/pots'
 import {roomFor} from './real/room'
 import {room} from './real/salon'
 import {standards} from './real/standards'
+import {tone} from './real/boarded'
 import type {Stage} from './real/stage'
 import {level,sheet,stamp,works,type At} from './real/works'
 import {boardsAt,letter,paintBoard} from './sponsors'
@@ -43,14 +44,28 @@ const clubName=(c:CanvasRenderingContext2D,w:number,h:number)=>{
  pen([.045,.36,-.03,.10,.09,.03,.155,.10],.006,.011);pen([.155,.10,.20,.30,.17,.62,.205,.90],.007,.026);pen([.205,.90,.27,.74,.32,.46,.315,.16],.006,.008);pen([.315,.16,.345,.36,.315,.66,.35,.90],.007,.027);pen([.35,.90,.44,.72,.50,.40,.475,.13],.006,.009);pen([.475,.13,.46,.03,.40,.05,.415,.13],.005,.008)
  c.textAlign='left';c.textBaseline='alphabetic';c.font=`500 ${round(h*.17)}px Besley,Georgia,serif`;c.fillText('THE',w*.56,h*.36);c.font=`500 ${round(h*.335)}px Besley,Georgia,serif`;c.fillText('ellington',w*.425,h*.70,w*.56);c.textAlign='right';c.font=`500 ${round(h*.15)}px Besley,Georgia,serif`;c.fillText('CLUB',w*.985,h*.92)
 }
+// The buildings that stay: one storey of plaster under a hipped roof, as everywhere in that county. A darker foot where the mowers go by,
+// windows with white frames and shutters on all sides, gutters with their pipes, and the machines that cool them on a slab outside.
 const house=(k:ReturnType<typeof works>['k'],o:{x:number,z:number,yaw:number,w:number,d:number,h:number,rise:number,roof:number,wall:number,tile?:boolean,doors?:readonly number[],front?:'open'})=>{
- const {b,low}=k,f=new Face(b,o.x,0,o.z,o.yaw),W=paint('render',o.wall),R=paint(o.tile?'brick':'sheet',o.roof),u=o.w/2,q=o.d/2,e=.9,trim=paint('timber',0xe9e4d6),top=o.h+o.rise
+ const {b,low}=k,f=new Face(b,o.x,0,o.z,o.yaw),W=paint('render',o.wall),R=paint(o.tile?'tile':'sheet',o.roof),u=o.w/2,q=o.d/2,e=.9,trim=paint('timber',0xe9e4d6),top=o.h+o.rise,wood=paint('timber',0x4d5a55),foot=paint('render',tone(o.wall,.62)),white=paint('steel',0xe6e5de)
  f.box(W,-u,u,0,o.h,-q,o.front==='open'?q-3.4:q,'bt');if(o.front==='open')for(let i=0,n=round(o.w/3.6);i<=n;i++)f.box(trim,-u+o.w*i/n-.11,-u+o.w*i/n+.11,0,o.h,q-.3,q-.08,'b')
  // Four slopes with their overhang, a fascia and a gutter all round.
  const i=min(u,q)+0,A=(x:number,z:number,v:number)=>f.at(x,v,z),L=max(0,u-i),D=max(0,q-i);const quad=(a:P2,c:P2,g:P2,h:P2)=>b.quad(R,A(a[0],a[1],o.h),A(c[0],c[1],o.h),A(g[0],g[1],top),A(h[0],h[1],top))
  quad([-u-e,q+e],[u+e,q+e],[L,D],[-L,D]);quad([u+e,-q-e],[-u-e,-q-e],[-L,-D],[L,-D]);quad([u+e,q+e],[u+e,-q-e],[L,-D],[L,D]);quad([-u-e,-q-e],[-u-e,q+e],[-L,D],[-L,-D])
  b.quad(trim,A(-u-e,-q-e,o.h-.02),A(u+e,-q-e,o.h-.02),A(u+e,q+e,o.h-.02),A(-u-e,q+e,o.h-.02));for(const s of [-1,1]){f.box(trim,-u-e,u+e,o.h-.2,o.h+.04,s>0?q+e-.04:-q-e,s>0?q+e:-q-e+.04);f.box(trim,s>0?u+e-.04:-u-e,s>0?u+e:-u-e+.04,o.h-.2,o.h+.04,-q-e,q+e)}
- if(!low)for(const d of o.doors??[]){const z=o.front==='open'?q-3.4:q;f.box(paint('timber',0x4d5a55),d-.5,d+.5,0,2.15,z,z+.05,'kb');f.box(trim,d-.62,d+.62,0,2.27,z,z+.03,'kb');f.box(paint('glass',0x40505a),d+1.3,d+2.8,.95,2.15,z,z+.03,'k');f.box(trim,d+1.2,d+2.9,.85,.95,z,z+.09,'k')}
+ // The hips and the ridge: a row of round tiles in mortar, or a folded strip.
+ {const cap=paint(o.tile?'tile':'steel',tone(o.roof,1.16)),r=o.tile?.12:.045,n=low?4:7;for(const [s,t] of [[-1,-1],[1,-1],[1,1],[-1,1]])b.pipe(cap,[A(s*(u+e),t*(q+e),o.h+.03),A(s*L,t*D,top+.02)],r,n);if(L||D)b.pipe(cap,[A(-L,-D,top+.03),A(L,D,top+.03)],r*1.15,n)}
+ const gutter=[A(-u-e-.05,-q-e-.05,o.h),A(u+e+.05,-q-e-.05,o.h),A(u+e+.05,q+e+.05,o.h),A(-u-e-.05,q+e+.05,o.h),A(-u-e-.05,-q-e-.05,o.h)];b.pipe(white,gutter,.055,low?4:6)
+ const sides=[['f',f.turned(0,0,q,0),u],['r',f.turned(u,0,0,PI/2),q],['k',f.turned(0,0,-q,PI),u],['l',f.turned(-u,0,0,-PI/2),q]] as const
+ for(const [w,F,l] of sides){if(w==='f'&&o.front==='open')continue
+  F.box(foot,-l-.02,l+.02,0,.42,0,.03,'bk');if(low)continue
+  F.box(trim,-l,l,o.h-.42,o.h-.30,0,.035,'k');for(const s of [-1,1]){const c=s*(l-.2);F.box(W,c-.2,c+.2,.42,o.h-.42,0,.03,'ktb');b.pipe(white,[F.at(s*(l-.12),o.h-.05,e+.04),F.at(s*(l-.12),o.h-.42,.09),F.at(s*(l-.12),.12,.09),F.at(s*(l-.12),.05,.28)],.04,5)}
+  const doors=w==='f'?o.doors??[]:[],n=max(1,Math.floor((2*l-1.4)/3.1));for(let i=0;i<n;i++){const c=-l+2*l*(i+.5)/n;if(doors.some(d=>abs(d-c)<1.9)||lot(i,l,o.x)<.12)continue
+   F.window(k,c,1.02,1.25,1.2,{frame:trim,bars:[2,2]});for(const s of [-1,1])F.box(wood,c+s*.98-.24,c+s*.98+.24,.98,2.26,.01,.05,'k')}
+  for(const d of doors){F.box(wood,d-.5,d+.5,.05,2.15,0,.05,'kb');F.box(trim,d-.62,d+.62,0,2.27,0,.03,'kb');F.box(paint('glass',0x40505a),d-.32,d+.32,1.15,1.95,.05,.054,'k');F.box(paint('steel',0x24282a),d+.8,d+.95,2.0,2.28,.0,.16,'');F.box(paint('concrete',0xb9b4a6),d-.9,d+.9,0,.09,0,1.1,'b')}
+  // What cools the house stands on its slab where one does not look, and one side of it always hums.
+  if(w==='r'||w==='k')for(const c of w==='r'?[l*.42]:[-l*.5,l*.18]){F.box(paint('concrete',0xb3aea2),c-.55,c+.55,0,.1,.3,1.35,'b');F.box(paint('steel',0xc9c8bd),c-.4,c+.4,.1,.95,.42,1.2,'b');F.box(paint('steel',0x3a3d3c),c-.33,c+.33,.2,.84,1.2,1.204,'k');for(let j=0;j<6;j++)F.box(paint('steel',0xb9b8ae),c-.33,c+.33,.25+j*.1,.275+j*.1,1.204,1.216,'k');b.turn(paint('steel',0x2c2f2f),...(F.at(c,0,.81).filter((_,i)=>i!==1) as [number,number]),[[.30,.952],[.30,.965],[0,.966]],10);b.pipe(paint('fibre',0x2a2b2a),[F.at(c+.4,.3,.6),F.at(c+.62,.3,.5),F.at(c+.62,1.4,.03)],.025,4)}
+ }
  return f
 }
 // The roof of the hall, for the shadow map alone.
@@ -104,7 +119,7 @@ export const wellington:Setting={fair:null,land:{worn:.3,plants:[
  bleacher(k,{x:-50.6,z:-4.5,yaw:PI/2,long:83,rows:5,first:.5,up:.3,back:.72,blocks:5,aisle:1.45,seat:navy,stair:0xe6e4dc,rail:0x202325,front:0xdad5c6})
  const H=1.75;level(k,asphalt(),[[-54.4,-46],[-54.2,-46],[-54.2,37],[-54.4,37]],.05)
  deck(k,new Face(b,-54.35,0,-4.5,PI/2),{u0:-41.5,u1:41.5,o0:-3.2,o1:-.1,h:H,wall:0xe3dfd3,floor:0x8b8479,wallAs:'timber',rail:'f'})
- const club={rise:4.1,eave:3.55,ground:0,floor:H,deck:0x8b8479,roof:0xcdd0d0}
+ const club={rise:4.1,eave:3.55,ground:0,floor:H,deck:0x8b8479,roof:0xcdd0d0,welds:true}
  pavilion(k,{...club,x:-66,z:-26.6,yaw:0,long:17,wide:31.4,shape:'arch',rise:4.35,sides:['white','room','window','white'],doors:3,sign:[{end:1,text:'The Wellington Club',h:3.1,wide:6.8,up:.47,face:'',ink:'',draw:clubName}]})
  pavilion(k,{...club,x:-69,z:-2,yaw:0,long:23,wide:15.6,shape:'arch',eave:4.9,rise:3.6,sides:['white','open','white','white'],sign:[{end:1,text:'CENTRAL PARK',h:1.45,wide:8.2,face:'600',ink:'#1f2224'}]})
  pavilion(k,{...club,x:-65.6,z:21.4,yaw:0,long:16,wide:31.6,shape:'arch',rise:4.6,sides:['white','room','white','window'],doors:4,sign:[{end:1,text:'THE GALLERY',h:1.5,wide:8,face:'600',ink:'#2a2d30'}]})
@@ -120,7 +135,7 @@ export const wellington:Setting={fair:null,land:{worn:.3,plants:[
  peaks(k,{x:-52.2,z:62.6,yaw:PI*.78,long:11.4,wide:6.6,eave:2.5,rise:1.5,n:1,ground:.42,guys:false,steep:1.2})
  house(k,{x:-61.4,z:44.2,yaw:PI/2,w:11.6,d:10.4,h:3.5,rise:2,roof:0x8d9496,wall:0xd9cfb8,doors:[-2.2]});yield
  // ---- right: the long hall, its lower roof to the ring, the walk and the lawn ----
- pavilion(k,{x:66.2,z:9,yaw:-PI/2,long:102,wide:18.6,eave:4.6,rise:3.1,shape:'arch',bay:5.1,floor:.5,deck:0x837d73,sides:['glass','white','white','white'],doors:5})
+ pavilion(k,{x:66.2,z:9,yaw:-PI/2,long:102,wide:18.6,eave:4.6,rise:3.1,shape:'arch',welds:true,roof:0xdfe0dc,bay:5.1,floor:.5,deck:0x837d73,sides:['glass','white','white','white'],doors:5})
  const front=new Face(b,56.9,0,9,-PI/2),T=paint('zinc',0xb9bec1),cloth=paint('canvas',0xf2f2ee),n=20;for(let i=0;i<n;i++){const u0=-51+i*5.1,u1=u0+5.1,y0=4.9,y1=3.75,o1=7.9;b.quad(cloth,front.at(u0,y1,o1),front.at(u1,y1,o1),front.at(u1,y0,-.1),front.at(u0,y0,-.1),front.way(0,0,1));b.quad(cloth,front.at(u1,y1-.05,o1),front.at(u0,y1-.05,o1),front.at(u0,y0-.05,-.1),front.at(u1,y0-.05,-.1),front.way(0,0,1));front.box(cloth,u0,u1,y1-.42,y1+.02,o1-.03,o1,'');if(!low||i%2===0){b.bar(T,front.at(u0,y1-.12,o1-.05),front.at(u0,y0-.12,0),.09,.16,false);front.box(T,u0-.06,u0+.06,0,y1-.05,o1-.28,o1-.14,'b')}}
  k.shades.push((X,Y,Z,ny)=>{const o=56.9-X;if(o<0||o>7.86||abs(Z-9)>51||Y>4.95-.146*o-(ny>.02?.1:0))return;return min(.85,.16+.6*Math.exp(-(7.9-o)/3.4))})
  // Under it the seats of the patrons rise in four steps, and behind them stand the tables.
@@ -133,7 +148,7 @@ export const wellington:Setting={fair:null,land:{worn:.3,plants:[
  pavilion(k,{x:-18.4,z:-66.2,yaw:0,long:12.6,wide:10.6,bay:4.2,eave:3.2,rise:2.7,floor:1.2,sides:['room','window','white','window']});peaks(k,{x:-31.8,z:-63.6,yaw:0,long:10,wide:5.4,eave:2.6,rise:.7,n:2,guys:false,steep:1.1});peaks(k,{x:-37.6,z:-48.6,yaw:PI/4,long:5.2,wide:3.2,eave:2.4,rise:.6,n:1,guys:false,steep:1.1});yield
  // The corner to the right: a hall across it, and the house with the brown tiles behind.
  pavilion(k,{x:51.6,z:-51,yaw:-PI/4,long:25,wide:11.4,eave:3.5,rise:3.1,floor:.6,sides:['room','white','white','white']});house(k,{x:66.5,z:-56.5,yaw:-PI/4,w:22,d:14,h:4.6,rise:3.4,roof:0x7a4a36,wall:0xe2d3b4,tile:true,doors:[-5,3]})
- pavilion(k,{x:52,z:66.4,yaw:-PI*.75,long:18,wide:10,eave:3.4,rise:2.7,floor:.5,sides:['rail','white','white','white']});house(k,{x:60.4,z:75,yaw:PI,w:17,d:14,h:4.3,rise:3.2,roof:0x6d4836,wall:0xddcdac,tile:true,doors:[-4,2]})
+ pavilion(k,{x:52,z:66.4,yaw:-PI*.75,long:18,wide:10,eave:3.4,rise:2.7,floor:.5,sides:['rail','white','white','white']});house(k,{x:66,z:80.6,yaw:PI,w:17,d:14,h:4.3,rise:3.2,roof:0x6d4836,wall:0xddcdac,tile:true,doors:[-4,2]})
  // ---- the gate end ----
  board(k);terraces(k,g,salon,seats,night);beyond(k,night);way(k,0xc8baa4);house(k,{x:34,z:96.5,yaw:PI,w:8,d:20,h:3.6,rise:2.2,roof:0x84898a,wall:0xd6ccb6,front:'open'});pavilion(k,{x:27,z:84,yaw:PI,long:19,wide:7,eave:2.9,rise:2,sides:['open','white','white','white']});pavilion(k,{x:-39.4,z:90,yaw:PI,long:13,wide:14,eave:3.2,rise:2.8,sides:['window','white','white','white']});pavilion(k,{x:-22.4,z:89.4,yaw:PI,long:16,wide:7,eave:2.8,rise:1.9,sides:['open','white','white','white']});yield
  // ---- screens on their towers ----

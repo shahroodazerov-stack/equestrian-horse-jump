@@ -53,7 +53,7 @@ export function pavilion(k:Works,p:Tent){
   const lie=(u:number,t:number,lift:number):P3=>{const q=u*n,i=Math.floor(min(q,n-1e-6)),s=q-i,d=sag*sin(PI*s)**.8*(1-t**4)+(F?crease(i,s,t,F):0);return f.at(-L-over+(2*L+2*over)*u,E+h(min(1,abs(t)))-(abs(t)>1?(abs(t)-1)*p.rise*(arch?1.6:1):0)-d+lift,W*t)},P=(u:number,v:number)=>lie(u,from+(to-from)*v,0)
   const old=p.tones?.map(c=>cloth(c));membrane(b,old?(u:number)=>old[Math.floor(lot([Math.floor(u*n*.9999),from>to?1:0,p.x+(from>0?3:0)],6)*old.length)]:C,P,nu,F?rows*3:rows);if(p.under??true)membrane(b,lining(p.inner),(u,v)=>P(1-u,v),low?n:n*4,rows)
   if(p.welds&&!low){
-   const q=from+to>0?1:-1,tone=(i:number,k:number)=>{const c=new T.Color(p.tones?p.tones[Math.floor(lot([i,from>to?1:0,p.x+(from>0?3:0)],6)*p.tones.length)]:p.roof??0xf3f3ef);return cloth(c.multiplyScalar(k).getHex())}
+   for(const q of arch?[1,-1]:[from+to>0?1:-1]){const tone=(i:number,k:number)=>{const c=new T.Color(p.tones?p.tones[Math.floor(lot([i,from>to?1:0,p.x+(from>0?3:0)],6)*p.tones.length)]:p.roof??0xf3f3ef);return cloth(c.multiplyScalar(k).getHex())}
    for(let i=0;i<n;i++){
     // Two lengths of cloth to a bay, or three. The lap is double and a shade darker, and no bay has it where the next one has.
     const strip=(s:number,w0:number,k:number)=>membrane(b,tone(i,k),(a,v)=>{const s0=max(.03,min(.97,s+(a-.5)*w0/w));return lie((i+s0)/n,q>0?1-v:-v,.006)},1,rows*8),band=(t:number,h0:number,k:number)=>membrane(b,tone(i,k),(a,v)=>lie((i+.03+.94*a)/n,t*q+(.5-v)*h0/W,.004),16,1)
@@ -63,7 +63,7 @@ export function pavilion(k:Works,p:Tent){
     for(const t of [.25,.5,.77])for(const [h0,k] of [[.52,.965],[.30,.94],[.16,.92]] as const)band(t,h0,k)
    }
    // The valance: a strip of the same cloth hung in the rail, grey because it faces the ground more than the sky.
-   const o=W+over,v0=E-over*p.rise/W;membrane(b,(u)=>tone(Math.floor((q>0?1-u:u)*n*.9999),.80),(u,v)=>{const x=-L-over+(2*L+2*over)*(q>0?1-u:u);return f.at(x,v0-.01-(.21+.035*abs(sin(x*PI/.42)))*v,q*(o+.012+.02*sin(x*5+v*2)*v))},n*24,2,true)
+   if(arch&&q>0)continue;const o=W+over,v0=E-over*p.rise/W;membrane(b,(u)=>tone(Math.floor((q>0?1-u:u)*n*.9999),.80),(u,v)=>{const x=-L-over+(2*L+2*over)*(q>0?1-u:u);return f.at(x,v0-.01-(.21+.035*abs(sin(x*PI/.42)))*v,q*(o+.012+.02*sin(x*5+v*2)*v))},n*24,2,true)}
   }
  }
  const edge=1+over/W
@@ -93,7 +93,15 @@ export function pavilion(k:Works,p:Tent){
   for(let i=0;i<bays;i++){
    const kind=typeof row==='string'?row:row[i%row.length],a=-half+i*d+.07,c=a+d-.14,mid=(a+c)/2
    if(kind==='white'||kind==='window'){
-    g.sheet(C,a-.07,.02,c+.07,H,-.02,'v');b.quad(within(p.inner),g.at(c+.07,.02,-.04),g.at(a-.07,.02,-.04),g.at(a-.07,H,-.04),g.at(c+.07,H,-.04),g.way(0,1))
+    if(low){g.sheet(C,a-.07,.02,c+.07,H,-.02,'v');b.quad(within(p.inner),g.at(c+.07,.02,-.04),g.at(a-.07,.02,-.04),g.at(a-.07,H,-.04),g.at(c+.07,H,-.04),g.way(0,1))}
+    else{
+     // The cloth of a wall runs in a groove of every post and is pegged at the foot. Between them the air pushes it out in one bay and in in the
+     // next, it lies in slack folds over the floor, and in the middle two lengths are welded over each other.
+     const out=(lot([i,round(half*10),round(p.z)],5)-.42)*(kind==='window'?.05:.17),lie=(u:number,v:number,back=0):P3=>g.at(a-.07+(c-a+.14)*u,.02+(H-.02)*v,-.02-back+min(kind==='window'?.0:1,out*sin(PI*u)**.7*(4*v*(1-v)+.35*(1-v))**.6+.016*sin(u*15+i*2.1)*(1-v)**3+.006*sin(u*31+v*5+i)*v**2))
+     membrane(b,C,(u,v)=>lie(u,v),6,4,false,'v');membrane(b,within(p.inner),(u,v)=>lie(1-u,v,.02),6,4,false,'v')
+     const S=paint('canvas',0xd5d4cd);for(const u of kind==='window'?[]:[.5])for(let j=0;j<4;j++){const e=.022/(c-a);b.quad(S,...[[u-e,j/4],[u+e,j/4],[u+e,(j+1)/4],[u-e,(j+1)/4]].map(([x,y])=>{const q=lie(x,y),n=g.at(0,0,.006),z=g.at(0,0,0);return [q[0]+n[0]-z[0],q[1],q[2]+n[2]-z[2]]}) as unknown as [P3,P3,P3,P3],g.way(0,1))}
+     g.box(white(),a-.12,a-.02,.0,H,-.07,.012,'kbt')
+    }
     if(kind==='window'){
      // A clear window with a round head and welded bars, as every hired wall has it.
      const wv=min(1.35,(c-a)*.36),v0=.95,v1=min(H-.75,v0+1.5),G=paint('glass',0x5b6a70),N=low?4:8,pt=(q:number,o:number):P3=>g.at(mid-wv*cos(PI*q),v1+wv*.42*sin(PI*q),o)

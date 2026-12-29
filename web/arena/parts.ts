@@ -53,6 +53,12 @@ export class Print{
   const [a,b,c]=q,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=hypot(...n)||1
   for(let i=2;i<q.length;i++)for(const j of [0,i-1,i]){this.p.push(...q[j]);this.n.push(n[0]/l,n[1]/l,n[2]/l);this.uv.push(...at[j])}
  }
+ // A picture on cloth. P gives every point of it, u and v from 0 to 1, u to the right and v up on the side where it is read.
+ cloth(P:(u:number,v:number)=>P3,nu:number,nv:number,f:number[],part:[number,number]=[0,1]){
+  const e=.004,N=(u:number,v:number)=>{const a=P(max(0,u-e),v),b=P(min(1,u+e),v),c=P(u,max(0,v-e)),d=P(u,min(1,v+e)),x=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],y=[d[0]-c[0],d[1]-c[1],d[2]-c[2]],n=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...n)||1;return n.map(q=>q/l)}
+  const at:[P3,number[],number,number][]=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)at.push([P(i/nu,j/nv),N(i/nu,j/nv),f[0]+(f[2]-f[0])*(part[0]+(part[1]-part[0])*i/nu),f[1]+(f[3]-f[1])*j/nv])
+  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i;for(const k of [a,a+1,a+nu+2,a,a+nu+2,a+nu+1]){const [q,n,s,t]=at[k];this.p.push(...q);this.n.push(...n);this.uv.push(s,t)}}
+ }
  // Upright board in the plane of the rail. w by h metres, centre x y, facing the ring.
  board(x:number,y:number,z:number,w:number,h:number,f:number[]){this.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],f)}
  into(root:T.Object3D,name='Printed signs'){
