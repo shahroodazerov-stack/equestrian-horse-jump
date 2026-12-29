@@ -20,17 +20,17 @@ const shore:readonly Q[]=[[-10.6,-116.4],[-10.0,-120.5],[-7.4,-125.8],[-4.6,-131
 // grass of the bank, and only the last metres have the sky. Between the ripples one looks down on yellow clay.
 export const lapping={value:0}
 function muddy(){
- const m=new T.MeshStandardMaterial({name:'Muddy water',color:0x6b4c1a,roughness:.30,envMapIntensity:.05})
+ const m=new T.MeshStandardMaterial({name:'Muddy water',color:0x94713a,roughness:.30,envMapIntensity:.05})
  m.onBeforeCompile=s=>{
   s.uniforms.lapping=lapping
   s.vertexShader='varying vec3 at3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;')
   s.fragmentShader=`varying vec3 at3;uniform float lapping;float wh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1.,0.)),f.x),mix(wh(i+vec2(0.,1.)),wh(i+1.),f.x),f.y);}\n`+s.fragmentShader.replace('#include <opaque_fragment>',`{
    vec2 q=at3.xz,d_=vec2(.31,-.42)*lapping;vec2 e=vec2(wn(q*1.6+d_)-.5+.6*(wn(q*4.3-d_*1.7)-.5),wn(q*1.6+31.-d_*.8)-.5+.6*(wn(q*4.3+57.+d_*1.4)-.5));
    vec3 v=normalize(at3-cameraPosition),n=normalize(vec3(e.x*.020,1.,e.y*.030)),r=reflect(v,n);float up_=max(r.y,.004),f=.02+.98*pow(1.-clamp(-dot(v,n),0.,1.),5.);
-   vec3 lit=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(1e-3)),sky=vec3(.34,.37,.36);
+   vec3 lit=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(1e-3)),sky=vec3(.50,.52,.47);
    float far_=r.z<-.02?(at3.z+139.6)/-r.z:60.,high=far_*up_,x=at3.x+r.x*far_;
-   float log_=abs(fract(high/.29)-.5)*2.;vec3 bark=mix(vec3(.25,.19,.11),vec3(.15,.108,.062),smoothstep(.45,1.,log_))*(.88+.24*wn(vec2(x*.9,3.)));
-   vec3 grass=vec3(.10,.13,.035)*(.75+.5*wn(vec2(x*1.4,high*3.)));bool dam=abs(x-.75)<5.3;
+   float log_=abs(fract(high/.29)-.5)*2.;vec3 bark=mix(vec3(.44,.35,.21),vec3(.25,.19,.11),smoothstep(.45,1.,log_))*(.88+.24*wn(vec2(x*.9,3.)));
+   vec3 grass=vec3(.17,.21,.06)*(.75+.5*wn(vec2(x*1.4,high*3.)));bool dam=abs(x-.75)<5.3;
    vec3 seen_=mix(dam?mix(bark,grass,smoothstep(1.02,1.16,high)):grass,sky,smoothstep(2.0,3.6,high+1.2*(wn(vec2(x*.7,3.))-.5)));
    outgoingLight=lit*mix(diffuseColor.rgb*(.8+.4*wn(q*.6)),seen_,clamp(f*1.05,0.,.94));}
    #include <opaque_fragment>`)}
@@ -50,17 +50,14 @@ export function garden(root:T.Object3D,b:Body,l:Leaves,low:boolean,r:()=>number)
  // The sand of the walk spreads like the foot of a glass where it meets the way along the canal.
  {const m=(t:number):[number,number,number]=>{const z=-140.2-37*t,w=2.7+.5*sin(t*5)+4.6*max(0,t-.72)**1.4*7;return [.5-w,.5+w,z]},n=low?5:14;for(let i=0;i<n;i++){const [a,c,z]=m(i/n),[e,f,v]=m((i+1)/n),k=.94+.1*r();b.hue=[k,k,k];b.quad(sand,[a,up(a,z)+.05,z],[c,up(c,z)+.05,z],[f,up(f,v)+.05,v],[e,up(e,v)+.05,v],[1,0,0])}b.hue=undefined}
  // Rudbeckia stands to the knee, thick in the middle of a bed and thin along its edge, and between the heads there is green.
- const gold=[new T.Color(.54,.42,.04),new T.Color(.60,.49,.07),new T.Color(.46,.31,.03),new T.Color(.62,.54,.12)],green=[new T.Color(.44,.62,.24),new T.Color(.54,.68,.26),new T.Color(.36,.52,.22)]
+ const gold=[new T.Color(.84,.74,.13),new T.Color(.90,.83,.22),new T.Color(.74,.58,.09),new T.Color(.92,.87,.34)],green=[new T.Color(.76,.98,.40),new T.Color(.88,1.04,.44),new T.Color(.62,.84,.36)]
  for(const bed of beds)for(let i=1;i<bed.length;i++){
   const [x0,z0,w0]=bed[i-1],[x1,z1,w1]=bed[i],L=hypot(x1-x0,z1-z0),nx=-(z1-z0)/L,nz=(x1-x0)/L,n=floor(L*(w0+w1)*(low?1.6:15))
   for(let k=0;k<n;k++){const t=r(),w=w0+(w1-w0)*t,q=(r()*2-1),e=abs(q),x=x0+(x1-x0)*t+nx*w*q,z=z0+(z1-z0)*t+nz*w*q,y=up(x,z),h=(.38+.18*r())*(1-.35*e**4),s=low?1.7:1
-   if(k%7<3)l.card('daisies',x,y+h*.88,z,(.17+.09*r())*s,(.17+.09*r())*s,{yaw:6.3*r(),pitch:-.9+.8*r(),bloom:true,tint:gold[floor(4*r())],ao:.62+.38*r(),sway:.3,n:[.5*(r()-.5),1,.5*(r()-.5)]})
-   else l.tuft('sedge',x,y-.04,z,.66*s,h*(.92+.30*r()),low?2:3,{tint:green[floor(3*r())],ao:.5+.4*r()})}}
- // Red fountain grass behind the boards, juniper and young box beside it, two standard roses at the walk.
+   if(k%7<3)l.card('daisies',x,y+h*.88,z,(.17+.09*r())*s,(.17+.09*r())*s,{yaw:6.3*r(),pitch:-.9+.8*r(),bloom:true,tint:gold[floor(4*r())],ao:.76+.24*r(),sway:.3,n:[.5*(r()-.5),1,.5*(r()-.5)]})
+   else l.tuft('sedge',x,y-.04,z,.66*s,h*(.92+.30*r()),low?2:3,{tint:green[floor(3*r())],ao:.66+.34*r()})}}
+ // Red fountain grass behind the boards. The young shrubs beside it are grown ones like all others of the park: versailles-plan.ts.
  const wine=new T.Color(.62,.26,.24);for(const [x,z,h] of [[-8.7,-117.2,.95],[-6.0,-116.6,1.0],[7.0,-117.4,.9],[8.4,-117,1.05],[13.1,-118.4,1.15],[14.4,-118,1.0],[15.7,-118.7,1.05],[24.2,-119,1.0],[25.6,-118.3,.95],[27.1,-119.2,1.1]] as const)for(let i=0;i<(low?1:4);i++)l.tuft('feathergrass',x+.3*(r()-.5),up(x,z)-.03,z+.3*(r()-.5),h*.75,h*(.85+.3*r()),low?3:5,{tint:wine,ao:.7})
- const bush=(what:'pine'|'box'|'oleander'|'olive',x:number,z:number,w:number,h:number,tint:P3)=>{const y=up(x,z),t=new T.Color(...tint);l.dome(what,[x,y+h*.46,z],[w/2,h*.55,w/2],low?8:round_(26*w*h),low?.55:.36,{from:-.75,tint:t,shade:.38});b.pipe(dark,[[x,y-.1,z],[x,y+h*.4,z]],.035,4)}
- bush('oleander',.6,-119.5,1.7,2.4,[.72,.62,.44]);bush('pine',-22.7,-127,1.9,1.7,[.8,.85,.7]);bush('pine',-21.4,-126,1.3,1.2,[.8,.9,.7]);bush('box',-18.9,-122,1.0,.95,[.8,.85,.7]);bush('pine',17.0,-124,1.5,1.5,[.75,.85,.7]);bush('pine',20.6,-129,1.2,1.8,[.8,.9,.7]);bush('box',18.6,-124.5,1.3,.9,[.8,.9,.7])
- bush('box',-3.6,-143.5,.95,1.2,[.7,.85,.6]);bush('box',4.8,-143.6,.95,1.25,[.7,.85,.6]);bush('oleander',-5.2,-181,1.2,1.7,[.8,.7,.6]);bush('oleander',5.9,-180,1.3,1.9,[.8,.7,.6]);bush('box',-19.6,-178,.8,.7,[.8,.8,.6])
  // Three trunks lie where the horses of the week before jumped them.
  for(const [x,z,w] of [[19.4,-126.4,3.4],[-23.4,-128.6,2.6]] as const){const y=up(x,z);b.pipe(bark,[[x-w/2,y+.26,z+.2],[x+w/2,y+.28,z-.3]],.24,low?6:10,.21);b.pipe(bark,[[x-w/2+.4,y+.20,z+.75],[x+w/2-.6,y+.22,z+.3]],.17,low?5:9)}
  // White steps of wood stand at the bank, thin stakes with a rope along it.
@@ -70,4 +67,3 @@ export function garden(root:T.Object3D,b:Body,l:Leaves,low:boolean,r:()=>number)
  for(const line of [[[-39.5,-142],[-34,-160],[-28.6,-181]],[[27.8,-181],[29.6,-168],[32.4,-150],[35.4,-138]],[[-24.6,-55],[-25.2,-70],[-26,-84],[-31,-96],[-39.5,-104]],[[25.2,-84],[33,-97],[44,-104]]] as const)for(let i=1;i<line.length;i++){const [a,c]=line[i-1],[e,g]=line[i],L=hypot(e-a,g-c),n=max(1,floor(L/(low?.7:.15)));for(let k=0;k<n;k++){const x=a+(e-a)*k/n,z=c+(g-c)*k/n,y=up(x,z),h=1.05+.14*r(),q=.75+.5*r();b.hue=[q,q*.98,q*.95];b.bar(stake,[x,y,z],[x+.03*(r()-.5),y+h,z],low?.09:.055,.022,false)}}
  b.hue=undefined;void cos;void min
 }
-const round_=Math.round

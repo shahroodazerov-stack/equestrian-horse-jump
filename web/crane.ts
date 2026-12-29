@@ -18,6 +18,8 @@ const moves:Record<string,Move>={
  hickstead:[[13,1.7,55],[10,6.4,49],[-24,5,-84],50],
  chantilly:[[-46,1.7,-79],[-40,6.4,-70],[10,2,10],50],
  labaule:[[-27,1.8,46],[-24,6.2,40],[16,2.4,-20],50],
+ // From the corner by the screen across the sand to the stand under its roof of pine, with the wood behind it and the long tent on the right.
+ rotterdam:[[33,1.7,1],[29.5,6.4,7],[-22,6.5,60],54],
  hamburg:[[-2,1.7,56],[-5,6.4,50],[35,5,-66],50],
  stockholm:[[7,1.7,52],[4,6.4,46],[0,14,-84],52],
  stgallen:[[45,1.7,56],[43,6.4,50],[-20,8,-60],50],
