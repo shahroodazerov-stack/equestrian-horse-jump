@@ -655,22 +655,6 @@
    "disc": true
   }
  },
- "64": {
-  "name": "rosendal_plains_1",
-  "elevation": 54.2,
-  "rig": {
-   "sun": 5.4,
-   "tint": [
-    1.05,
-    1,
-    0.92
-   ],
-   "sky": 1.2,
-   "exposure": 1.42,
-   "haze": 0.002,
-   "disc": true
-  }
- },
  "66": {
   "name": "fouriesburg_mountain_midday",
   "elevation": 48.2,
@@ -703,41 +687,9 @@
    "disc": true
   }
  },
- "68": {
-  "name": "rural_asphalt_road",
-  "elevation": 45.4,
-  "rig": {
-   "sun": 5.4,
-   "tint": [
-    1.05,
-    1,
-    0.92
-   ],
-   "sky": 1.2,
-   "exposure": 1.42,
-   "haze": 0.002,
-   "disc": true
-  }
- },
  "69": {
   "name": "golden_gate_hills",
   "elevation": 42.8,
-  "rig": {
-   "sun": 5.4,
-   "tint": [
-    1.05,
-    1,
-    0.92
-   ],
-   "sky": 1.2,
-   "exposure": 1.42,
-   "haze": 0.002,
-   "disc": true
-  }
- },
- "70": {
-  "name": "derelict_airfield_01",
-  "elevation": 18.2,
   "rig": {
    "sun": 5.4,
    "tint": [

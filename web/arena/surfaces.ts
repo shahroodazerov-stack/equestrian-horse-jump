@@ -55,10 +55,15 @@ const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),L
 // often a window has a flower box, washing, a cooler or a dish beside it.
 // Seen from the far end of the ring a wall lives by its unevenness, its courses and the shade in its
 // windows. body says how much of that a place gets: 1, or 0 in the two halls, which are looked at from near.
-export type Habit={body:number,age:number,sag:number,box:number,wash:number,cool:number,dish:number,awn?:number,cloth?:readonly number[],low:boolean}
+export type Habit={body:number,age:number,sag:number,box:number,wash:number,cool:number,dish:number,awn?:number,cloth?:readonly number[],
+ // How far, in metres, the wind lifts a roof of cloth. 0: it hangs still.
+ airs?:number,low:boolean}
 export const habit:Habit={body:1,age:.7,sag:.05,box:.05,wash:0,cool:0,dish:0,low:false}
 const worn={value:.7},body={value:1}
-export const ageing=(h:Habit)=>{Object.assign(habit,h);worn.value=h.age;body.value=h.body}
+// Seconds of the ride, how far cloth lifts, and where the wind goes to.
+const airs={value:new T.Vector4(0,0,.8,.6)}
+export const blowing=(seconds:number)=>{airs.value.x=seconds}
+export const ageing=(h:Habit)=>{Object.assign(habit,h);worn.value=h.age;body.value=h.body;airs.value.y=h.airs??0}
 
 // ---------------------------------------------------------------- the array
 // Until the pictures are here every layer is flat, as bright as the mean of the pictures.
@@ -81,7 +86,7 @@ function made(low:boolean){
  const m=new T.MeshStandardMaterial({roughness:.6,side:T.FrontSide})
  m.name=low?'Structure, plain':'Structure'
  m.onBeforeCompile=s=>{
-  s.uniforms.body_=body
+  s.uniforms.body_=body;s.uniforms.airs_=airs
   if(!low){s.uniforms.old_=worn;s.uniforms.finishA=tone;s.uniforms.finishN=relief;tone.value??=layers(180);relief.value??=layers();void loadSurfaces().catch(()=>{})}
   // Only seats carry dim. Read without a buffer it would hold whatever another program left there.
   s.vertexShader=`attribute vec4 ink,lay;
@@ -91,14 +96,28 @@ function made(low:boolean){
    #define dim 0.
    #endif
    varying vec3 vInk;varying float vOpen,vUp;
+   ${low?'':`uniform vec4 airs_;
+   // Cloth over people's heads is never quite still: three waves that do not meet the same way twice, and gusts that cross the ring. A roof lifts
+   // off its frame and lies down again; a wall only shows it in the light, for lettering hangs a finger before it.
+   vec3 blown_(vec3 p){vec2 d=airs_.zw,e=vec2(-d.y,d.x);float t=airs_.x,s=dot(p.xz,d),c=dot(p.xz,e),gust=.35+.65*smoothstep(-.6,.9,sin(t*.41-s*.05+1.7*sin(t*.093+c*.03)));
+    float A=s*.62-t*1.7+c*.23+p.y*.5,B=s*1.35-t*2.9-c*.55+1.3+p.y*.9,C=c*.83+t*1.15+s*.31;
+    return vec3(.62*sin(A)+.26*sin(B)+.34*sin(C),(.62*cos(A)*vec2(.62,.23)+.26*cos(B)*vec2(1.35,-.55)+.34*cos(C)*vec2(.31,.83)))*gust;}`}
    ${low?'varying vec3 at_;varying float mass_;':'varying vec3 at_,out_,lay_;flat varying int kind_;'}\n`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    vInk=ink.rgb*ink.rgb;vOpen=lay.w*(1.-dim);vUp=normal.y;
-   ${low?`at_=position;{int k=int(ink.w*255.+.5);mass_=(${masses('k')})&&abs(normal.y)<.3?1.:0.;}`:`{
+   ${low?`at_=position;{int k=int(ink.w*255.+.5);mass_=abs(normal.y)>.3?0.:k==${names.indexOf('ashlar')}?2.:${masses('k')}?1.:0.;}`:`{
     vec3 size_=vec3(1.);
     #ifdef USE_INSTANCING
     size_=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
     #endif
-    at_=position*size_;out_=normal/size_;lay_=lay.xyz;kind_=int(ink.w*255.+.5);}`}`)
+    at_=position*size_;out_=normal/size_;lay_=lay.xyz;kind_=int(ink.w*255.+.5);}
+    #ifndef USE_INSTANCING
+    if(airs_.y>0.&&kind_==${names.indexOf('canvas')}&&abs(normal.y)>.35)transformed.y+=airs_.y*smoothstep(1.9,2.7,position.y)*(blown_(position).x+1.2)*.45;
+    #endif`}`).replace('#include <beginnormal_vertex>',low?'#include <beginnormal_vertex>':`#include <beginnormal_vertex>
+    #ifndef USE_INSTANCING
+    if(airs_.y>0.&&int(ink.w*255.+.5)==${names.indexOf('canvas')}){vec3 b_=blown_(position);vec2 g_=b_.y*airs_.zw+b_.z*vec2(-airs_.w,airs_.z);float high=smoothstep(1.5,2.6,position.y)*airs_.y*3.2;
+     // The two faces of one sheet tilt together.
+     if(abs(normal.y)>.35)objectNormal=normalize(objectNormal-sign(normal.y)*high*vec3(g_.x,0.,g_.y));else objectNormal=normalize(objectNormal+sign(dot(normal.xz,airs_.zw)+1e-3)*high*.8*vec3(g_.x*.5,b_.x*.6,g_.y*.5));}
+    #endif`)
   s.fragmentShader=`varying vec3 vInk;varying float vOpen,vUp;uniform float body_;
    float ha_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    float va_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha_(i),ha_(i+vec2(1.,0.)),f.x),mix(ha_(i+vec2(0.,1.)),ha_(i+1.),f.x),f.y);}\n`+(low?'varying vec3 at_;varying float mass_;\n':`varying vec3 at_,out_,lay_;flat varying int kind_;uniform highp sampler2DArray finishA,finishN;uniform float old_;
@@ -112,7 +131,12 @@ function made(low:boolean){
    mat3 frame_(vec3 P,vec3 N,vec2 a,vec2 b){vec3 q0=dFdx(P),q1=dFdy(P),u=cross(q1,N),v=cross(N,q0),t=u*a.x+v*b.x,w=u*a.y+v*b.y;float d=max(dot(t,t),dot(w,w)),k=d==0.?0.:inversesqrt(d);return mat3(t*k,w*k,N);}\n`)
    +s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    diffuseColor.rgb*=vInk;
-   ${low?`if(mass_>.5&&body_>0.){vec2 q=vec2(at_.x+at_.z*.83,at_.y);diffuseColor.rgb*=1.+body_*(.27*(va_(q*vec2(.62,.4))-.5)+.20*(va_(q*vec2(1.9,.8)+7.)-.5));}`:`{
+   ${low?`if(mass_>.5&&body_>0.){vec2 q=vec2(at_.x+at_.z*.83,at_.y);diffuseColor.rgb*=1.+body_*(.27*(va_(q*vec2(.62,.4))-.5)+.20*(va_(q*vec2(1.9,.8)+7.)-.5));}
+   // Cut stone keeps its courses in the plain look too, with the bleached, the ochre and the sooty patches of the full one.
+   if(mass_>1.5){vec2 q=vec2(at_.x+at_.z*.83,at_.y*2.8);float w=max(fwidth(q.y),1e-4),row=floor(q.y),x=q.x*.82+.5*mod(row,2.)+.22*ha_(vec2(row,5.)),near_=1.-smoothstep(.45,1.1,w),big=va_(q*vec2(.4,.2)),mid=va_(q*vec2(1.3,.4)+9.);
+    diffuseColor.rgb*=(1.+near_*.16*(ha_(vec2(floor(x),row))-.5))*(1.-near_*.5*(1.-smoothstep(.05,.09+w,fract(q.y)))/(1.+w*2.));
+    diffuseColor.rgb*=mix(vec3(1.),vec3(1.14,1.13,1.12),smoothstep(.42,.78,big*.6+mid*.4))*mix(vec3(1.),vec3(1.03,.93,.79),smoothstep(.55,.9,mid)*.6);
+    diffuseColor.rgb*=1.-.28*smoothstep(.56,.86,va_(vec2(q.x*2.7,q.y*.07)+3.)*.62+mid*.38);}`:`{
     vec3 n=normalize(out_),a=dot(lay_,lay_)>.1?normalize(lay_):vec3(1.,0.,0.),b1=normalize(cross(a,abs(a.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.))),b2=cross(a,b1),U,V;
     float up=n.y,flat_=smoothstep(.55,.8,abs(up));
     if(${rows.map((r,i)=>r.lie==='upright'?'kind_=='+i:'').filter(Boolean).join('||')}){
@@ -234,7 +258,7 @@ function made(low:boolean){
       float l2=va_(p*vec2(.23,.31)+17.)*.55+va_(p*vec2(.71,.93)+2.)*.45,l3=va_(p*vec2(3.7,2.9)+11.);
       diffuseColor.rgb*=mix(1.,.62,smoothstep(.55,.80,l2)*.8)*(1.+.42*(li-.5)+near_*.34*(l3-.5));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.0,.70),smoothstep(.56,.74,va_(p*vec2(.37,.41)+41.))*.6);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.09,.05),near_*tail*.35*smoothstep(.4,.7,l2));
-     }else diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.27,.24),smoothstep(.70,.80,li)*.45*old_);
+     }else diffuseColor.rgb=mix(diffuseColor.rgb,min(vec3(.26,.27,.24),diffuseColor.rgb*2.2+.012),smoothstep(.70,.80,li)*.45*old_);
      diffuseColor.rgb*=1.-.24*smoothstep(.52,.9,va_(vec2(p.x*.31,p.y*.02)))*old_;
     }
     // Roofs: each tile its own tone, moss and lichen where the sun does not dry them.

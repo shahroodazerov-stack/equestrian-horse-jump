@@ -288,11 +288,27 @@ const makes:Record<Marker,Make>={
 }
 // What every ring of today has: a white box that leans back a little, the figure on both faces.
 const box_:Make=(k,l)=>{const m=painted(0xf4f3ee,{wear:.45}),f=painted(black,{wear:.2}),side:P2[]=[[-.17,.0],[.17,.0],[.075,.46],[-.075,.46]];k.in(0,0,0,()=>k.cut(m,side,0,.44,{b:.006}),{ry:PI/2});both(k,()=>k.in(0,.235,.121,()=>figure(k,l,f,0,0,.003,.33,.29,.004),{rx:-.203}))}
+// The tour's own: a pillar of four navy panes in a white frame for the number, and for a letter a second one that never stands quite in line with it.
+const pillars:Make=(k,l)=>{
+ const parts=l.match(/\d+|[A-Z]+/g)??[l],white=painted(0xf0efeb,{rough:.45,wear:.45}),navy=painted(0x14308c,{rough:.34,wear:.16}),print=painted(0xf7f7f4,{rough:.4,wear:.04}),h=.64,low=.165,top=.088
+ parts.forEach((t,i)=>{const n=parts.length;k.in((i-(n-1)/2)*.375,0,n>1?.035*(i?-1:1):0,()=>{
+  for(const [x,z] of [[-1,-1],[1,-1],[1,1],[-1,1]] as const)k.rod(white,[x*low,.0,z*low],[x*top,h,z*top],.020,.017,4)
+  k.box(white,0,h+.004,0,2*top+.045,.022,2*top+.045,{b:.004})
+  for(let s=0;s<4;s++)k.in(0,0,0,()=>{const lean=Math.atan2(low-top,h);k.in(0,.035,low-.004-.035*(low-top)/h,()=>{
+    k.cut(navy,[[-low+.028,0],[low-.028,0],[top-.006,h-.06],[-top+.006,h-.06]],0,.010,{b:0});k.box(white,0,-.012,0,2*low-.03,.026,.022,{b:.002})
+    if(k.low&&s%2)return
+    figure(k,t,print,0,.31,.006,.155,.135,.003)
+    // The burgee at the top, the line of the sponsor under the figure.
+    k.cut(print,[[-.020,.505],[.026,.492],[-.020,.479]],.0065,.002,{b:0});k.box(print,0,.455,.0065,.092,.006,.002,{b:0});k.box(print,0,.150,.0065,.150,.018,.002,{b:0});k.box(print,0,.118,.0065,.060,.008,.002,{b:0})
+   },{rx:-lean})},{ry:s*PI/2})
+ },{ry:(i?-.10:.07)*(n>1?1:.6)})})
+}
+const toured=[6,28,29]
 // Stands on the turf at x, z beside the right-hand wing, seen by the horse
 // that comes from +z. In a ring all markers end in one mesh with the planters.
 export function numberMarker(parent:T.Object3D,site:number,label:string,x:number,z:number,low=false){
  const id=identity(site),k=new Craft(low,site*31+label.charCodeAt(0)+label.length*7,low?.5:site===5?.55:.75)
- ;(lorries[site]?box_:makes[id.marker])(k,label.replace(' • wide','+'),id.paint,site)
+ ;(toured.includes(site)?pillars:lorries[site]?box_:makes[id.marker])(k,label.replace(' • wide','+'),id.paint,site)
  // Nobody sets a sign down quite square.
  const at=new T.Matrix4().makeRotationY(.05*sin(site*3+label.charCodeAt(0)*1.7+label.length)).setPosition(x,0,z)
  parent.updateWorldMatrix(true,false)

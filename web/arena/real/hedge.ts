@@ -59,25 +59,6 @@ export function garden(site:number,low:boolean,seed=1){
    dyed(o.tint,()=>{const y=o.y??0;if(h>r*1.25)clippedRound(g,x,y,z,r,h-r*.9);ball(g,x,y+max(r*.25,h-r),z,r)})
   },
   cone(x:number,z:number,r:number,h:number,o:{tint?:number,y?:number}={}){dyed(o.tint,()=>cone(g,x,o.y??0,z,r,h))},
-  // One thuja by itself, clipped once a year: a barrel on the grass with a round head, nowhere quite the same from two sides (Falsterbo,
-  // photographs 0115, 0116, 0161, 0195). `w` is its width, `lean` how far the wind has pushed the top. Closed all over: a mass with
-  // leaves painted on it, and upright sprays that lie against it, yellow where they stand out, brown green in the folds.
-  bush(x:number,z:number,w:number,h:number,seed:number,o:{tint?:number,heart?:number,y?:number,lean?:number}={}){
-   const R=w/2,c=(i:number)=>{const v=sin((seed+1)*12.9898+i*78.233)*43758.5453;return v-Math.floor(v)},turn=6.3*c(1),y=o.y??0,lx=(o.lean??0)*cos(turn),lz=(o.lean??0)*sin(turn)
-   const q=(b:number)=>R*(b<.36?.80+.20*sin(PI*b/.72):Math.max(0,1-((b-.36)/.64)**2.3)**.55),fold=(a:number,b:number)=>1+.070*sin(a*2+turn+b*3)+.040*sin(a*5+turn*3-b*11)+.022*sin(b*19+a*3)+.022*sin(a*9-b*23+turn)
-   const on=(a:number,b:number):P3=>{const t=a*2*PI,m=q(b)*fold(t,b);return [x+lx*b*b*h+m*cos(t),y+b*h,z+lz*b*b*h+m*sin(t)]}
-   const nor=(a:number,b:number):P3=>{const e=on(a+.015,Math.min(.985,b)),f=on(a-.015,Math.min(.985,b)),u=on(a,Math.min(1,b+.03)),d=on(a,max(0,b-.03)),X=[e[0]-f[0],e[1]-f[1],e[2]-f[2]],Y=[u[0]-d[0],u[1]-d[1],u[2]-d[2]],n=[Y[1]*X[2]-Y[2]*X[1],Y[2]*X[0]-Y[0]*X[2],Y[0]*X[1]-Y[1]*X[0]],l=hypot(...n)||1;return b>.985?[0,1,0]:[n[0]/l,n[1]/l,n[2]/l]}
-   const nu=low?9:20,nv=low?6:13,pos:number[]=[],N:number[]=[],uv:number[]=[],sh:number[]=[],idx:number[]=[]
-   for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const a=i/nu,b=1-(1-j/nv)**1.35;pos.push(...on(a,b));N.push(...nor(a,b));uv.push(a*2*PI*R/.8,b*h/.8);sh.push((.46+.54*Math.min(1,b*3.2))*(.88+.12*fold(a*2*PI,b)));if(i&&j){const m=(i-1)*(nv+1)+j-1,e=m+nv+1;idx.push(m,m+1,e,e,m+1,e+1)}}
-   dyed(o.tint,()=>{
-    k.raw(heart(o.heart),pos,N,idx,uv,sh)
-    const P=(a:number,b:number)=>{const v=.02+.96*b;return {p:on(a,v),n:nor(a,v)}},A=2*PI*R*h*.84
-    coat(g,A,low?.24:.10,P,low?.6:.12)
-    // The sprays of a thuja are a finger long, thousands of them, and between them one looks into the dark.
-    for(let i=0,n=round(A*(low?9:330));i<n;i++){const u=(i*.754877+.3)%1,v=(i*.569840+.6)%1,{p,n:m}=P(u,v),f=fold(u*2*PI,(p[1]-y)/h),out=.16+.62*l.r()**2,k_=max(.55,Math.min(1.45,1+3.2*(f-1)))*(.86+.3*l.r())
-     const deep=low?0:l.r()**2,near=.025+.05*deep;l.twig('cypressT',p[0]-m[0]*near,p[1]-(low?.16:.07),p[2]-m[2]*near,[m[0]*out+(l.r()-.5)*.3,1-.45*max(0,m[1]),m[2]*out+(l.r()-.5)*.3],(low?1.3:.31)*(.62+.76*l.r()),(l.r()-.5)*1.5,{out:m,ao:Math.min(1,.74+.36*k_-.14*(v<.2?1:0)-.36*deep),sway:.05,n:[m[0]*.9,m[1]*.8+.25,m[2]*.9],tint:new T.Color(k_*2.85,k_*2.50,k_*.74)})}
-   })
-  },
   // A bed of flowers in the shape of a polygon: soil a hand high, leaves over it, heads of flowers in clumps of one colour.
   bed(p:readonly Corner[],o:Bloom&{y?:number,gap?:number,edge?:number}){
    const v=p.map(q=>new T.Vector2(q[0],q[1])),y=o.y??0;if(T.ShapeUtils.isClockWise(v))v.reverse()

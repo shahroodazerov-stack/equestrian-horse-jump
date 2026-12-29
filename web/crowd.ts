@@ -9,7 +9,7 @@ import {floorOf,inside} from '../content/small'
 import {prams} from './people/crowd-pram'
 import {girthGL,trousersGL,trousersOf} from './people/crowd-bodies'
 import {crowdLight,crowdLit,openness,shadeOf,shadowOf,ringLight,toneOf} from './people/crowd-light'
-import {spotOf} from './light/places'
+import {spotFor,spotOf} from './light/places'
 import {floods} from './light/floods'
 import {figures,hasFigure,loadFigures,pairOf} from './people/crowd-figures'
 import {feel,gather,sitsUp} from './people/crowd-mood'
@@ -381,8 +381,9 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // Nobody stands in the lake, in a hedge or inside a stone, whoever put them there.
  const land=course?.mode===2&&course.land?sc.getObjectByName('Countryside'):undefined,solid=land&&solids(course!,land);if(course?.mode===2)people=onTheirFeet(course,people,solid,offTheTrack(course))
  const placed=new Set(people.filter(p=>p.stand&&p.who!==undefined).map(p=>p.x+','+p.z)),shower=showerOf(course),asked=invite(people,course,shower?shower.during?.45:.95:0);let list=[...asked,...passing(course,shower?.during?.3:1).filter((_,i,l)=>!course||!floorOf(course).outline||l.slice(i-i%2,i-i%2+2).every(q=>asked.every(o=>Math.hypot(o.x-q.x,o.z-q.z)>.66))),...galleryPeople(course,asked,low)];const field=course?.mode===2?fieldPeople(course,list,low,solid):undefined;if(field){list.push(...field.people);if(!low)jobs.push(...field.walkers.filter(hasFigure));if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
- // Whoever comes late, fetches something to drink or takes a child by the hand, and what lies on the empty seats.
- const come=comers(people.filter(p=>!p.stand),list,course);list=come.list;const goers=low?[]:come.walkers.filter(hasFigure)
+ // Whoever comes late, fetches something to drink or takes a child by the hand, and what lies on the empty seats. With them go those who
+ // walk past behind the ring (web/arena/real/passing.ts).
+ const come=comers(people.filter(p=>!p.stand),list,course);list=come.list;const goers=low?[]:[...come.walkers,...sc.userData.strolls as Guest[]|undefined??[]].filter(hasFigure)
  const about_=kit(jobs,course,shower?[]:leftOnSeats(emptySeats.get(asked)??[],list,course));if(about_)sc.add(about_)
  const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
  // For the photographer of the career, who does not want them before his lens.
@@ -411,7 +412,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  // In a hall the lamps hang over the ring, and the broadcast sets its lens for the rider: the public behind him is darker than he is.
- const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88,bright=course?.circuit&&!indoors(course)&&course.mode!==2?spotOf(course.circuit.site)?.crowd??1:1;for(const p of list)p.shade*=dimmed*bright
+ const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88,bright=course?.circuit&&!indoors(course)&&course.mode!==2?spotFor(course)?.crowd??spotOf(course.circuit.site)?.crowd??1:1;for(const p of list)p.shade*=dimmed*bright
  // Under open masts whoever stands in their light is no brighter than the sand (web/light/floods.ts).
  const folk=course?.night&&course.circuit?floods[stops[course.circuit.site].place??'']?.folk:undefined;if(folk)for(const p of new Set([...list,...jobs]))p.shade*=1-(1-folk)*p.sky
  for(const p of [...list,...jobs]){p.shade*=shadeOf(p.phase);p.near=!low&&hasFigure(p)}

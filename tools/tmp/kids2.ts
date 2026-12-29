@@ -1,0 +1,1 @@
+export function kids(_root,{scene},from=0){const o_=[];scene.children.slice(from).forEach((c,k)=>{c.traverse(o=>{const m=o.material;if(m&&o.visible&&(m.transparent||m.depthWrite===false))o_.push((k+from)+':'+(o.name||c.name)+'/'+(m.name||m.type))})});throw new Error('KIDS '+o_.join(' '))}

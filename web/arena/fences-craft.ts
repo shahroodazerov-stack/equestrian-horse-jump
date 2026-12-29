@@ -10,7 +10,7 @@ import {rand} from '../mesh'
 import {picture} from '../view/textures'
 import {air} from './planters-leaves'
 import {shadeOf} from './glance'
-import {soil} from '../harrow'
+import {soil,stuck} from '../harrow'
 
 // Order in public/arena/craft.webp: metres covered by one tile, which way the
 // photograph runs (g: grain along V, u: grain along U, c: courses that stay
@@ -205,6 +205,7 @@ export function craftMaterial(site:number,low:boolean,sand:boolean,art?:()=>T.Te
   const real=stops[site]?.real?soil[stops[site].place??'']:undefined,dirt=new T.Color()
   if(hall&&footing)dirt.setRGB(footing[0]/255,footing[1]/255,footing[2]/255,T.SRGBColorSpace).multiplyScalar(.62)
   else dirt.set(!sand?0x5c4a33:pale[site]??(real?real.reduce((a,v)=>a<<8|Math.round(v*.80),0):0x9b7f5c))
+  if(sand&&real&&pale[site]===undefined){const [r,g,b]=stuck(stops[site].place!)??[1,1,1];dirt.r*=r;dirt.g*=g;dirt.b*=b}
   m=shader(new T.MeshStandardMaterial({vertexColors:true}),map,dirt,low,hall?.30:1,sand?1:0)
   m.name='Craft';m.userData.art=map;m.userData.dirt=dirt;kept.set(key,m)
  }

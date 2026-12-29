@@ -45,7 +45,7 @@ assert.equal(aim[0],.43);for(const m of Object.values(moods))assert.equal(m.aim,
 nearAir()
 const [,from,share,...k]=/far-([\d.]+)\)\*haze\*([\d.]+)\*vec3\(([\d.]+),([\d.]+),([\d.]+)\)/.exec(T.ShaderChunk.fog_pars_fragment)!.map(Number)
 const lost=(far:number,haze:number)=>k.map(v=>{const h=Math.max(0,far-from)*haze*share*v*1e-5;return 1-Math.exp(-h/(1+2.4*h))})
-assert.ok(T.ShaderChunk.fog_fragment.includes('air_(vFogDepth,-fogDensity)'))
+assert.ok(T.ShaderChunk.fog_fragment.includes('airTaken_(vFogDepth,-fogDensity)'))
 // A night may be hung before the first day. What it says of the haze comes after the line of the day, so only the blend may read it, or the ring is black.
 assert.ok(T.ShaderChunk.fog_fragment.includes('fogDensity<0.?haze_:vec3(fogFactor)')&&!/haze_=[^;]*fogFactor/.test(T.ShaderChunk.fog_fragment))
 for(const haze of [.0004,.0008]){

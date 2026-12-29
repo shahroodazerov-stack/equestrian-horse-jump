@@ -34,3 +34,10 @@ export function litWall(s:Stage,r:{u0:number,u1:number,v0:number,v1:number,o:num
  const {u0,u1,v0,v1,o,every,hue,point,share=1}=r,w=u1-u0,h=v1-v0,m=s.low?12:Math.min(110,Math.round(w/.6)),n=s.low?3:6
  sheet(s,'Light on the curtain',m,n,(i,j)=>point(u0+w*i,v0+h*j,o),(i,j)=>{const u=w*i,q=near(u,every),y=h*(1-j),wide=.35+.55*y,own=.6+.5*lot([Math.round(u/every),7,31]);return share*(.05+own*.8*exp(-(q*q)/(wide*wide))/(1+.30*y*y))},hue)
 }
+// A strip of red diodes along a line, and what it throws on the cloth beside it. `wide` is how far that reaches to both sides.
+export function litLine(s:Stage,line:readonly P3[],across:P3,hue:Hue,share=1,wide=.9){
+ const m=s.low?8:line.length*4,n=s.low?6:16,at=(i:number):P3=>{const t=i*(line.length-1),j=Math.min(line.length-2,Math.floor(t)),u=t-j,[a,b]=[line[j],line[j+1]];return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}
+ // More of the points lie close to the strip, where the light falls away fast.
+ const off=(j:number)=>{const q=2*j-1;return wide*q*abs(q)}
+ sheet(s,'Red strip',m,n,(i,j)=>{const p=at(i),o=off(j);return [p[0]+across[0]*o,p[1]+across[1]*o,p[2]+across[2]*o]},(i,j)=>{const o=abs(off(j));return share*(o<.06?1.6:.70*exp(-o/.12)+.34*exp(-o/(wide*.42)))},hue)
+}

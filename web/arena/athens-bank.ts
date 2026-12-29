@@ -24,7 +24,7 @@ function face(l:Edge,low:boolean,bend:number,rough:number){
  return {P,nu:(l.length-1)*(low?2:6),nv:low?4:12}
 }
 // Level ground as strips between two lines.
-export function level(b:Body,m:T.Material,a:readonly P2[],c:readonly P2[],y:number|((x:number,z:number)=>number)){const h=typeof y==='number'?()=>y:y;for(let i=1;i<a.length;i++){const [p,q,r,s]=[a[i-1],a[i],c[i],c[i-1]],v=(o:P2):P3=>[o[0],h(o[0],o[1]),o[1]],up=(q[0]-p[0])*(s[1]-p[1])-(q[1]-p[1])*(s[0]-p[0])<0;up?b.quad(m,v(p),v(q),v(r),v(s)):b.quad(m,v(s),v(r),v(q),v(p))}}
+export function level(b:Body,m:T.Material,a:readonly P2[],c:readonly P2[],y:number|((x:number,z:number)=>number)){const h=typeof y==='number'?()=>y:y;for(let i=1;i<a.length;i++){const [p,q,r,s]=[a[i-1],a[i],c[i],c[i-1]],v=(o:P2):P3=>[o[0],h(o[0],o[1]),o[1]],up=(r[0]-p[0])*(s[1]-q[1])-(r[1]-p[1])*(s[0]-q[0])<0;up?b.quad(m,v(p),v(q),v(r),v(s)):b.quad(m,v(s),v(r),v(q),v(p))}}
 // ---------------------------------------------------------------- the white rail
 // Square posts with a ball on each, three rails. White paint, the lower one always the dirtier.
 export function whiteRail(b:Body,line:readonly P2[],low:boolean,h=1.22){
@@ -43,7 +43,7 @@ export function hurdles(b:Body,line:readonly P2[],low:boolean,y=0){
 // Cast against sheets of ply three metres long: joints, holes of the ties, brown runs under the coping. What shows in the joints lies
 // a hand behind the face: any nearer, and from across the ring the two flicker into each other.
 function cast(b:Body,p:P2,q:P2,y0:number|readonly [number,number],y1:number|readonly [number,number],low:boolean,o:{cap?:number,thick?:number,seed?:number}={}){
- const {cap=.12,thick=.3,seed=1}=o,wall=paint('render',0xb09f86),top=paint('concrete',0xc6baa5),l=hypot(q[0]-p[0],q[1]-p[1]),d:P2=[(q[0]-p[0])/l,(q[1]-p[1])/l],n:P2=[-d[1],d[0]],v=(s:number,y:number,out=0):P3=>[p[0]+d[0]*s+n[0]*out,y,p[1]+d[1]*s+n[1]*out]
+ const {cap=.12,thick=.3,seed=1}=o,wall=paint('precast',0xb9a88f),top=paint('concrete',0xc4b8a2),l=hypot(q[0]-p[0],q[1]-p[1]),d:P2=[(q[0]-p[0])/l,(q[1]-p[1])/l],n:P2=[-d[1],d[0]],v=(s:number,y:number,out=0):P3=>[p[0]+d[0]*s+n[0]*out,y,p[1]+d[1]*s+n[1]*out]
  const [a0,a1]=typeof y0==='number'?[y0,y0]:y0,[b0,b1]=typeof y1==='number'?[y1,y1]:y1,lo=(t:number)=>a0+(a1-a0)*t,hi=(t:number)=>b0+(b1-b0)*t,k=max(1,round(l/3)),rows=low?1:max(1,round((max(b0,b1)-min(a0,a1))/1.25))
  for(let i=0;i<k;i++)for(let j=0;j<rows;j++){const t0=i/k,t1=(i+1)/k,h=(t:number,f:number)=>lo(t)+(hi(t)-lo(t))*f,g=low?1:.9+.17*hash(i+seed*7,j),e=low?0:.006;b.hue=[g,g*(.985+.02*hash(j,i)),g*(.95+.05*hash(i,j+4))];b.quad(wall,v(t0*l+e,h(t0,j/rows)+e),v(t1*l-e,h(t1,j/rows)+e),v(t1*l-e,h(t1,(j+1)/rows)-e),v(t0*l+e,h(t0,(j+1)/rows)-e),[d[0],0,d[1]])}
  b.hue=undefined;if(!low){b.quad(paint('render',0x675b4b),v(0,lo(0),-.2),v(l,lo(1),-.2),v(l,hi(1)-.02,-.2),v(0,hi(0)-.02,-.2),[d[0],0,d[1]]);const hole=paint('render',0x54483a);for(let i=0;i<k*2;i++)for(let j=0;j<rows;j++){const t=(i+.5)/(k*2),y=lo(t)+(hi(t)-lo(t))*(j+.5)/rows,s=t*l;b.quad(hole,v(s-.022,y-.022,.004),v(s+.022,y-.022,.004),v(s+.022,y+.022,.004),v(s-.022,y+.022,.004))}}
@@ -65,8 +65,8 @@ function gateEnd(b:Body,low:boolean){
 export function grounds(s:Stage){
  const {low}=s,b=new Body(),root=group(s.root),green=group(s.sc);root.name='Hollow of Markopoulo'
  // Grass that is watered as far as the rail and left to July from there on.
- skins(green,turfed('attica',{bare:0xa08560,wild:.78,long:.45,as:'athens'}),[face(slope,low,.55,.5),face(crown,low,0,.22)],'Dry banks')
- const lane=paint('concrete',0xc9bfae),grit=paint('concrete',0xd7c4a2),earth=paint('render',0xa98a66),pale=paint('concrete',0xd9cfbd),grey=paint('concrete',0xb9b4a8)
+ skins(green,turfed('attica',{bare:0xa08560,wild:1.25,long:.55,as:'markopoulo'}),[face(slope,low,.55,.5),face(crown,low,0,.22)],'Dry banks')
+ const lane=paint('concrete',0xc9bfae),grit=paint('concrete',0xd7c4a2),earth=paint('render',0xa98a66),pale=paint('concrete',0xd9cfbd),grey=paint('concrete',0x8f8d86)
  // ---- the path before the stand: concrete in fields of five metres
  const n=low?18:48,[e0,e1]=ends;for(let i=0;i<n;i++){const p=e0-3+(e1-e0+8)*i/n,c=e0-3+(e1-e0+8)*(i+1)/n,g=low?1:.93+.12*hash(i,5);b.hue=[g,g,g*.98];b.quad(grey,bent(c,.03,rail+.1),bent(c,.03,274.6),bent(p,.03,274.6),bent(p,.03,rail+.1))}b.hue=undefined
  // Beyond its ends the ground is swept earth, and behind the stand gravel.

@@ -12,6 +12,7 @@ import {box,far,garden,ground,half,near,rise,sandIn,sandOut,trees,turfOut} from 
 import {ecuries} from './ecuries'
 import {Face} from './joinery'
 import {live,motor} from './lived'
+import {strolls} from './real/passing'
 import {Print} from './parts'
 import type {Setting} from './places'
 import {Leaves} from './planters-leaves'
@@ -41,6 +42,8 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const person=(x:number,y:number,z:number,sit:boolean,yaw:number)=>{guests.push({x,y,z,yaw,size:.93+.13*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.14-.28*r(),row:0,seated:sit})}
  const kit:Kit={b,l,glass,low,r,person}
  ground(sc,rail,low)
+ // The path at the foot of the stables, and the lane of the grooms.
+ strolls(sc,[{way:[[-131.4,43],[-126.4,0.8],[-121.3,-42],[-116.2,-85],[-111,-128]],n:14,wide:2.2},{way:[[-118,57.6],[-69,65],[-44,86],[0,89],[55,86],[92,72]],n:9,wide:2.6}],{low,seed:2309,ground:(x,z)=>rise(x,z)+.03})
  yield
  // ---- the boards: cloth over frames of three metres and a half, none of them quite in line with the next
  const board=(p:Q,q:Q,what:string,u0:number,back=true)=>{
@@ -59,7 +62,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(const [p,q] of [[[36.6,63],[36.6,84]],[[43.4,63],[43.4,88]],[[43.4,88],[70,92]],[[36.6,84],[30,96]],[[30,96],[64,118]],[[-57.5,57],[-57.5,-66]],[[-57.5,-66],[-55,-88]]] as [Q,Q][])planks(p,q)
  yield
  // ---- north: the flags of the nations along the boards, then both tracks and the stables
- {const at:P3[]=[];for(let z=54,i=0;z>-88;z-=4.05+.25*(r()-.5),i++)at.push([-53.6+.25*(r()-.5),rise(-53.6,z),z]);flagpoles(b,print,at,{...look,h:6.7,w:1.65,turn:WIND,force:.82,flown,first:3})}
+ {const at:P3[]=[];for(let z=54,i=0;z>-88;z-=4.05+.25*(r()-.5),i++)at.push([-53.6+.25*(r()-.5),rise(-53.6,z),z]);flagpoles(b,print,at,{...look,h:6.7,w:2.35,turn:WIND,force:1.62,flown,first:3})}
  course(b,sandIn,{low,out:1,posts:0xe9eae4});course(b,sandOut,{low,out:-1,posts:0x2f6a45,double:true});course(b,turfOut,{low,out:-1,posts:0xe9eae4})
  yield
  ecuries(b,print,low,.75);yield
