@@ -579,6 +579,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const landing_=revision>=strides,since_=(t?:number)=>!air&&(t??9)<landing-.004?-1:1,led=s[8]*since_(way.changed)*since_(way.earlier)
   const fall=revision>=20?arrivalSpeed(s[43],s[42],incoming,xc?localHeight:undefined):0
   // Behind a fence the core counts the next one in the tick of the landing, and the rail that his hind feet are still over was forgotten: they shot out by 15 cm.
+  const barely=(y:number)=>{const h=Math.max(0,y);return 3*h+15*h*h}
   const rails=field?[field.g[s[46]],field.g[s[24]],...revision>=26&&!air&&way.crossed!==undefined?[field.g[way.crossed]]:[]]:[]
   for(let i=0;i<4;i++){
    const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l]+(landing_?shoes?.on?.[i]??0:0),s[l+1]+(landing_?shoes?.up?.[i]??0:0),s[l+2]);let flex=s[l+3]*(cut?1:air?1+(curl(stride,fore,true)-1)*strides_:curl(stride,fore,revision>=23)),carry=0
@@ -608,6 +609,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     // How far he reaches under himself is let go on the way down. Over the last twelve centimetres alone the hoof was snatched back by fifteen before it stood.
     toe.x+=carriedOn*ease(clip((toe.x+.80)/.40))*ease(clip(high/(landing_?.24:.12)))-mood.trail*(air?strides_:stay)*ease(clip((-.70-toe.x)/.60))*ease(clip(high/.10))
    }
+   // In the tick of a no the core lifts a hind hoof that was all but down by a finger's breadth once more, and curls it as if it went a whole stride: the cannon flicked back and forth.
+   if(!fore&&revision>=26&&refusing&&refusing<1&&left!==undefined)flex=mix(flex,Math.min(flex,barely(toe.y-ground(toe.x))),1-refusing)
    // He says no at speed: both hocks under him, and not where they stood by chance (jump/stop.ts).
    // A hoof that was all but down goes up again there for three ticks, and it may not curl for that.
    if(!fore&&held){const h=tucks(held,toe.x,side*s[8]>0);flex=Math.min(flex,9*Math.max(0,toe.y));toe.x+=h.ahead;toe.y+=h.up-toe.y*h.share;flex=flex*(1-h.share)+2.6*h.up}
@@ -637,7 +640,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     const gap=railGap(rails,s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z)
     const more=hoofForm(fore,gap,toe.y,(fly*s[43]-shove)/Math.max(.2,s[43]-shove),way.form,jumps)
     toe.x+=more.x;toe.y+=more.y;flex*=1+more.curl
-    if(landing_)toe.y+=spares(gap,toe.y-about(toe.x),fore)
+    // Who takes off right under a fence has his forefeet at the rail before he is off the ground: they came up by seven centimetres in the tick in which he was.
+    if(landing_)toe.y+=spares(gap,toe.y-about(toe.x),fore)*(fore&&revision>=26?ease(clip(fly*s[43]/.08)):1)
     if(fore&&landing_){const own=uneven(fly,side*s[8],clip(.6-.5*jumps.tight));toe.x+=own.ahead;flex*=1+own.curl}
     // And what he does over the highest point that no other horse does.
     if(landing_&&owns){
