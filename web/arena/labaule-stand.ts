@@ -13,7 +13,7 @@ import {Tiers,alu,black,every,galv} from './real/tiers'
 import {paint} from './surfaces'
 
 const {PI,abs,floor,max,min,round,sin}=Math
-const WHITE=0xf6f5f0,GREY=0x8b9196,BEAM=0x8d5e38,LATH=0xa57a4c
+const WHITE=0xf6f5f0,GREY=0x8b9196,BEAM=0x74492a,LATH=0x7c5836
 const white=()=>paint('fibre',WHITE),tube=()=>paint('fibre',0xf0f0ec)
 // Where things stand along the big stand, in metres from its left end as the lawn sees it. The rows are walked up on broad
 // flights of steps. High mouths open half way up between two white walls, each with a landing in front of it, and low ones
@@ -95,9 +95,10 @@ export function big(stage:Stage,cloth:Cloths){
  }
  // Eleven laths on edge over the beams, and one light bar down the middle of every bay.
  const purlins=11;for(let j=0;j<=purlins;j++){const z=z0+.75+(front-.45-z0-.75)*j/purlins,n=low?3:N;for(let i=0;i<n;i++){const k=.84+.26*r();b.hue=[k,k*.985,k*.96];b.slab(lath,-half+2*half*(i+.5)/n,lean(z)-.03-(j?0:.10),z,2*half/n,j?.27:.46,.12,'tlr',[1,0,0])}b.hue=undefined}
- if(!low)for(let i=0;i<N;i++){const x=-half+step*(i+.5)+.1*(r()-.5);b.bar(lath,[x,lean(z0+1)-.02,z0+1],[x,lean(front-.5)-.02,front-.5],.07,.10)}
+ if(!low)for(let i=0;i<N;i++){for(const t of [.26,.5,.74]){const x=-half+step*(i+t)+.05*(r()-.5);b.hue=[.86,.85,.84];b.bar(lath,[x,lean(z0+1)-.02,z0+1],[x,lean(front-.5)-.02,front-.5],.045,.10,false)}
+  if(i%4===1||i===N-2){const p=-half+step*i+.2,q=p+step-.4,m=z0+(front-z0)*.52;b.hue=[.72,.70,.68];for(const [a,c,u,v] of [[p,q,z0+2.2,m],[q,p,z0+2.2,m],[p,q,m,front-1.2],[q,p,m,front-1.2]] as const)b.bar(lath,[a,lean(u)-.30,u],[c,lean(v)-.30,v],.05,.05,false)}}b.hue=undefined
  // The skin in sheets, some of them greener than others after ten winters under the cypresses.
- const skin=paint('canvas',0xa9b0b8);for(let i=0;i<(low?9:54);i++){const n=low?9:54,a=-half-.35+(2*half+.7)*i/n,c=a+(2*half+.7)/n,k=.92+.12*r();b.hue=[k*.99,k,k*.96];b.leaf(skin,[a+.015,lean(front+.35)+.15,front+.35],[c-.015,lean(front+.35)+.15,front+.35],[c-.015,lean(z0-.5)+.15,z0-.5],[a+.015,lean(z0-.5)+.15,z0-.5],[0,0,1])}b.hue=undefined
+ const skin=paint('canvas',0xbcc2c8);for(let i=0;i<(low?9:54);i++){const n=low?9:54,a=-half-.35+(2*half+.7)*i/n,c=a+(2*half+.7)/n,k=.92+.12*r();b.hue=[k*.99,k,k*.96];b.leaf(skin,[a+.015,lean(front+.35)+.15,front+.35],[c-.015,lean(front+.35)+.15,front+.35],[c-.015,lean(z0-.5)+.15,z0-.5],[a+.015,lean(z0-.5)+.15,z0-.5],[0,0,1])}b.hue=undefined
  // A gutter of grey sheet along the front edge, and the same at both ends.
  const gutter=paint('zinc',0x9fabb1);b.slab(gutter,0,lean(front)+.05,front+.42,2*half+.8,.36,.16,'',[1,0,0]);for(const s of [-1,1])b.bar(gutter,[s*(half+.38),lean(front+.4)+.05,front+.4],[s*(half+.38),lean(z0-.5)+.05,z0-.5],.07,.34)
  // Both ends: a white wall that falls with the rows, with its coping, and a sheet of pale cloth between the last post and its strut.
@@ -117,8 +118,8 @@ export function big(stage:Stage,cloth:Cloths){
   tint(.95);b.slab(w,a+4.9,WALK+(y-WALK)/2,W1+1.0,3.4,y-WALK,.2,'tb');b.hue=undefined;for(let i=0;i<(low?4:12);i++)t.person(a+1+(e-a-2)*r(),WALK,W0-.5-.8*r(),r()<.3)
   b.slab(paint('fibre',0xe4e6e5),c+1.8,WALK+.95,W0-.5,5.4,.06,.7,'');for(let i=0;i<5;i++)b.slab(black(),c-.4+1.1*i,WALK+1.18,W0-.55,.5,.34,.05,'')
  }
- // Loudspeakers and lamps hang under every second beam.
- for(let i=1;i<N;i+=2){const x=-half+.12+(2*half-.24)*i/N;b.slab(black(),x+.9,lean(-3.2)-.95,-3.2,.36,.7,.4,'');b.pipe(black(),[[x+.9,lean(-3.2)-.6,-3.2],[x+.9,lean(-3.2)-.1,-3.2]],.014,3);b.slab(paint('fibre',0xdfe2e0),x-.9,lean(-1.2)-.36,-1.2,.42,.10,.34,'')}
+ // Lamps hang under every second beam.
+ for(let i=1;i<N;i+=2){const x=-half+.12+(2*half-.24)*i/N;b.slab(paint('fibre',0xdfe2e0),x-.9,lean(-1.2)-.36,-1.2,.42,.10,.34,'')}
  // Under the stand its back is a wall with doors, which nobody of the ring ever sees whole.
  b.quad(w,[half,0,W1-.04],[-half,0,W1-.04],[-half,WALK+.5,W1-.04],[half,WALK+.5,W1-.04],[0,1,0])
  t.end((x,y,z,_nx,ny)=>{void ny;void x;const inside=z<-.2&&z>W1-.1&&y>Y-.5;return y>WALK+3.9?.9:inside?min(1,.80+.26*max(0,1+z/12)):y<Y&&z<.3?.94:1})

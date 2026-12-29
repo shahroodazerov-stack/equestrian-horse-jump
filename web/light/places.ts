@@ -108,9 +108,9 @@ export const spots:Record<string,Spot>={
  // Three in the afternoon in the middle of July: the sun stands high behind him on the right, over the stand, and full on the
  // front of the stables. Small fair-weather clouds, and grass that has not seen rain for two weeks.
  chantilly:{plate:47,crowd:1.5,turn:65,sun:[129,59],rig:day(5.4,[1.04,1,.95],2.0,1.28,.00024,{relief:1.35,glare:1.4}),clouds:[.14,.70],row:'midday',mood:{most:.90,nook:.55,film:[.65,.85,.030,.86],contrast:1.15,leaf:.12,blue:166,canopy:[.80,2.6,3.4,.003],gaps:[1.6,1.6],sap:[.95,1,1.1],bed:[2,1.6,1.3]}},
- // A fresh morning by the sea. The sun comes from behind on the left and stands on the hotel: each balcony has
- // its shade, the white is white, and the long clouds of the Atlantic are a tone darker than the walls.
- labaule:{plate:51,crowd:1.0,turn:60,sun:[136,62],rig:day(5.9,[1.05,1,.94],2.35,1.42,.0006,{pale:.55,relief:1.35,glare:1.35}),clouds:[.12,.74],row:'midday',mood:{most:.90,film:[.65,.85,.030,.86],contrast:1.12,leaf:.12,blue:172,fill:.92}},
+ // Three in the afternoon in June, measured beside a photograph from the bank on the canal side. The sun stands behind the great stand on the right: the
+ // lawn has it from the front and lets it through its blades, and the white walls under the roof are blue in their shade. Not a cloud, and paler towards the sun.
+ labaule:{plate:6,turn:0,sun:[166,45],crowd:.9,rig:day(6.6,[1.09,1,.86],2.4,1.55,.0002,{relief:1,glare:1.6,clear:.9,polar:.45,aureole:1}),clouds:false,row:'midday',mood:{most:.90,nook:.45,cool:.28,colour:1.05,film:[.70,.95,.050,.86],contrast:1.14,leaf:0,blue:168,bole:.50}},
  // A quarter to six in the middle of May. The rider sets out to the north, so the sun stands low on the left, over the stand. A thin haze in it:
  // the shade is light, and the crowns round the ring glow.
  hamburg:{plate:14,turn:-138,sun:[-95,30],crowd:1.25,rig:day(5.7,[1.10,1,.84],2.1,2.10,.0009,{relief:1,glare:1.9,body:2.2,even:.35,round:1.15,milk:.15,wooded:1}),clouds:[.26,.72,64],mood:{most:.90,nook:.55,canopy:[0.75,2.85,3.82,0.0024],bole:.34,gaps:[1.5,1.4],fill:.54,leaf:.30,film:[.66,.85,.021,.86],blue:166}},
