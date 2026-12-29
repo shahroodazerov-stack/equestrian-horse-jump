@@ -12,6 +12,7 @@ import {clear,underway,type Course} from './real/underway'
 import {atFoot,avenue,bankLamps,bankLit,bankWoods,carve,crag,crown,ostende,palace,palaceLit,rim,town,viaduct} from './real/condamine'
 import {clock,fill,sans,serif,sign,watchTower,word} from './real/craft'
 import {hallScreen} from './real/screen'
+import {towerCranes,type TowerCrane} from './real/tower-cranes'
 import {garden} from './real/hedge'
 import {curtain,deck,dining,hall,handrail,lattice,pagoda,parasol,pickets,pvc,stairs} from './real/marquee'
 import {along,ribbon} from './real/ribbon'
@@ -91,6 +92,12 @@ function arcade(k:Work,s:Stage){
   if(arch)for(const [u,e] of [[s0,1],[s1,-1]] as const){const {f,L}=e>0?strip(u,u+.6):strip(u-.6,u),x=e>0?0:L,h=y(u+e*.02),p=f.at(x,0,0),q=f.at(x,0,-deep),t=f.at(x,h,-deep),v=f.at(x,h,0);washed(b,grey(.58),()=>e>0?b.quad(W,p,q,t,v):b.quad(W,q,p,v,t))}
   // Joints of the plates on the solid pieces.
   if(high&&!low)for(let u=s0+1.6;u<s1-1;u+=1.9){const {f}=strip(u,u+.4);f.box(paint('precast',0x8b8474),0,.018,.1,H+high-.04,.0,.006,'')}
+  // Over the arches the plates are cut as wedges, a long course runs under the slab, and from every joint of the slab the rain has drawn a line (0183).
+  if(!low){const J=paint('precast',0x7d7d80),X=paint('steel',0x3a3d42);for(let u=s0+(arch?.95:1.0),i=0;u<s1-.5;u+=arch?1.52:1.9,i++){const {f}=strip(u,min(all,u+.5)),v0=arch?y(u):.1,T=H+high;if(arch){const x=(u-mid)/r*.30;b.bar(J,f.at(-x*.5,v0+.02,.004),f.at(x*.5,H-.62,.004),.016,.006,false);f.box(J,-.008,.008,H-.62,H,.0,.006,'kbt')}
+     const l=.25+1.5*lot([i,c,43])**2,q=.70+.20*lot([i,c,44]),d=.15+1.1*lot([i,c,45]);for(let n=0;n<4;n++){const g=q+(1-q)*n/4;if(T-l*(n+1)/4>v0+.05)washed(b,[g,g*.99,g*.95],()=>f.sheet(W,d*.3-.05+.012*n,T-l*(n+1)/4,d*.3+.05-.012*n,T-l*n/4,.008))}}
+   for(let u=s0+.3;u<s1-.3;u+=1.4){const {f,L}=strip(u,min(s1,u+1.4));f.box(J,0,L,H-.63,H-.615,0,.005,'kbt');if(!arch)f.box(J,0,L,1.55,1.565,0,.005,'kbt')}
+   // A black camera under a dome, a round lamp behind a grille, a spout of the deck, a box with the switches.
+   for(let u=s0+2.4,i=0;u<s1-1;u+=arch?6.7:4.1,i++){const {f}=strip(u,min(all,u+.5)),v=arch?H-.42:H-.30;if(i%3===0){f.box(X,-.05,.05,v,v+.10,0,.14,'k');b.turn(paint('fibre',0x17191c),...([f.at(0,0,.16)[0],f.at(0,0,.16)[2]] as [number,number]),[[.02,v-.11],[.07,v-.06],[.085,v],[.085,v+.05]],9)}else if(i%3===1){const p=f.at(0,v,0),q=f.at(0,v,.42);b.pipe(paint('zinc',0x9aa0a2),[p,q],.045,7)}else if(!arch){f.box(paint('steel',0x9b9ea0),-.22,.22,1.0,1.62,0,.10,'k');f.box(X,.12,.15,1.25,1.38,.10,.112,'k')}else{f.box(X,-.13,.13,v-.07,v+.07,0,.05,'k');f.box(paint('glass',0xe6e2d4),-.105,.105,v-.045,v+.045,.05,.056,'k')}}}
   // What stands on it: three thin bars, brown.
   const line:P3[]=[];for(let j=0;j<=max(1,round((s1-s0)/3.2));j++){const u=s0+(s1-s0)*j/max(1,round((s1-s0)/3.2)),q=onWall(u);line.push([q[0]+.32,H+.15+high,q[1]])}
   handrail(k,line,high?.42:1.0,paint('steel',0x5b4f45),1.7,high?[1]:[1,.66,.33])
@@ -402,6 +409,11 @@ const marks=(s:Stage)=>{
   {w:5.76,draw:(c,w,q)=>{plain(c,w,q,'#f4f3f0');word(c,h.name.split(' ')[0],w/2,q*.53,q*.46,'#1c2c49')}}
  ] satisfies import('./real/ribbon').Panel[]
 }
+// The three building sites of the upper town on 0183.
+const sites:TowerCrane[]=[
+ {x:95.3,z:617,foot:50,top:131,mast:0xa8392f,jib:[0xa8392f],long:44,yaw:.55,swing:.75,round:410,at:1.9},
+ {x:39.7,z:590,foot:40,top:125,mast:0xc49a34,jib:[0xc49a34],long:48,yaw:-1.42,swing:.42,round:560,at:4.4},
+ {x:-98.9,z:584,foot:42,top:115.5,mast:0x3d6b9c,jib:[0xb03a33,0xe4e1da],long:46,yaw:2.05,swing:.62,round:330,at:.4}]
 function* whole(asked:Stage){
  const s=atHome(asked,6),green=garden(6,s.low,61)
  const lids:Lid[]=[{x:16.5,z:72.5,w:21.6,d:22,y:6.2},{x:-18.5,z:-20,w:19.2,d:14.4,yaw:.44,y:6.2},{x:38,z:12,w:54,d:16.6,yaw:1.91,y:up+4.2},{x:-21,z:8,w:30,d:5.2,yaw:1.96,y:3.9}],open=under(lids),lens:Lens[]=[]
@@ -412,8 +424,8 @@ function* whole(asked:Stage){
  const gate=yard(s,5,open);pavilion(gate.k,s);corner(gate.k,lens);gate.end();yield
  const high=yard(s,6,open);deckOver(high.k);patrons(high.k,s,lens,green);cornerStand(high.k);for(const [x,z,c,d] of [[24.4,-20.5,0x5f6b70,0x2c4a44],[27.6,-21.6,0x9aa2a5,0x9aa2a5],[31,-22.6,0xe4e5e2,0x27364f]] as const)truck(high.k,x,up,z,-.30,{c,cab:d});high.end();green.end(s.root);yield
  const side=yard(s,9,open),G:Put[]=[];if(today(asked))atWork(side.k,s,G);side.end();gear(s,G);yield
- const far=yard(s,7);bend(far.k,s);pontoons(far.k);village(far.k);palace(far.k,s);viaduct(far.k);crag(far.k);ostende(far.k);if(s.night){palaceLit(s);bankLit(s)}const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);yield
- const ways=traffic(s.low),afloat=clear(fleet(),ways,1.6);boats(s,afloat,sea,{far:80});underway(s,ways,sea);if(s.night)townLamps(s.root,[...onBoard(afloat,sea),...bankLamps()],1,sea);lenses(s,lens,{spill:.30});yield
+ const far=yard(s,7);bend(far.k,s);pontoons(far.k);village(far.k);palace(far.k,s);viaduct(far.k);crag(far.k);ostende(far.k);if(s.night){palaceLit(s);bankLit(s)}const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);towerCranes(s.root,sites,s.low);yield
+ const ways=traffic(s.low),afloat=clear(fleet(),ways,1.6);boats(s,afloat,sea,{far:80});underway(s,ways,sea);if(s.night)townLamps(s.root,[...onBoard(afloat,sea),...bankLamps(),...sites.map((q,i)=>({at:[q.x,q.top+8,q.z] as [number,number,number],dye:[1,.14,.07] as const,size:.9,beat:1.9+.35*i}))],1,sea);lenses(s,lens,{spill:.30});yield
  const b=yard(s,8),f=s.floor,a=along(f,1.5,60),c=along(f,-24.2,-8),e=along(f,-1.5,-17),g=along(f,26.8,60);ribbon(s,b.k.b,f,{panels:marks(s),mud:'#8f8a80',led:s.night,glow:s.night?.80:s.evening?.45:.30,runs:[{from:a,to:c,show:[0,1,2,1]},{from:c,to:e,show:[2,0,1],start:0},{from:e,to:g,show:[4,3,5,3]},{from:g+6.0,to:g+26,show:[0,1,2]}]});b.end()
  const by=passers(s,'monaco'),air=aloft(s,'monaco')
  return {step:(q:ArrayLike<number>)=>{by(q[0]/120);air(q[0])},screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:asked.night?1.35:1.12,dark:'#1a2747',colour:'#b3202c',title:'Grand Prix de Monaco',crest:()=>{}}),seldom:(t:number)=>{wind(t/60);calm(t/60+7.3)},things:today(asked)?[{x:-4.1,z:-15.4,r:1.1,h:2.7},{x:-9.4,z:-12.55,r:1.6,h:2},{x:-12.6,z:-11.2,r:.7,h:1.7}]:[]}
