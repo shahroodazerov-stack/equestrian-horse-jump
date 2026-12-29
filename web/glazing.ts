@@ -6,18 +6,31 @@ import {standees} from './crowd'
 // sight to its walls, with people, lamps and blinds inside. By day the room
 // is a hundredth as bright as the lawn, so mostly the sky shows, bent a
 // little differently by every sheet of glass.
-function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:boolean,clear:boolean,dusk=false){
- const open=!!sky?.plate&&!indoor,day=open&&!night,people=standees()
+// `line`: how high the far side of the ring stands in the mirror, as the sine of its height. `through`: the share of the light
+// that a clear pane lets through. Sun glass keeps half of it, and only then does one see from across the ring that it is there.
+// `far`: what stands below that line, as light as the mirror shows it, where it is not trees and a stand in the shade.
+// line: how high the skyline in the mirror is. through: how much one sees through it. far: what is mirrored under that line.
+// lift: the mirror looks so much higher into the sky, where the photographed one has hills that do not stand here.
+// lamps: the colour of the light inside after dark, where it is not that of an ordinary room.
+// tent: behind all these panes lies one hall under cloth, with tables in rows: its floor, how deep it is, how high the lining hangs.
+export type Pane={lamps?:readonly [number,number,number],tent?:readonly [number,number,number],line?:number,through?:number,far?:readonly [number,number,number],lift?:number,
+ // From dusk on: how light the rooms are, 1 the usual house with people in it. Offices beside a floodlit ring are black to the lens.
+ late?:number,
+ // Over the skyline of trees stand houses, some of them high, as in the panes round a ring in a city.
+ town?:boolean}
+function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:boolean,clear:boolean,dusk=false,coat=0,{line,through=1,far,lift=0,lamps,tent,late=1,town}:Pane={}){
+ // The panes of a tent are toughened glass in frames: each hangs a little askew, none is bent like old glass, or the clouds in it are drawn with a comb.
+ const wave=tent?'.0012':'.006',open=!!sky?.plate&&!indoor,day=open&&!night,people=standees()
  const m=new T.ShaderMaterial({name:'Glass',transparent:clear,depthWrite:!clear,
-  defines:{...(open?{SKY:''}:{}),...(indoor?{HALL:''}:{}),...(clear?{CLEAR:''}:{}),...(people?{PEOPLE:''}:{})},
-  uniforms:{people:{value:people??null},plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:0},
+  defines:{...(open?{SKY:''}:{}),...(indoor?{HALL:''}:{}),...(clear?{CLEAR:''}:{}),...(people?{PEOPLE:''}:{}),...(tent&&!clear?{TENT:''}:{})},
+  uniforms:{tent:{value:V(...(tent??[0,1,1]))},people:{value:people??null},plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:0},
    sun:sky?.sun??{value:V(0,1,0)},disc:sky?.disc??{value:0},tint:sky?.tint??{value:V(1,1,1)},
-   outside:{value:day?1.5:indoor?.55:.25},inside:{value:day?dusk?2.1:.24:indoor?.75:.62},lamp:{value:day?dusk?4:1.1:2.6},warm:{value:dusk?V(1,.72,.42):V(1,.93,.82)},
-   around:{value:day?V(.075,.085,.055):V(.03,.03,.035)}},
+   outside:{value:day?1.5:(indoor?.55:.25)*late},inside:{value:day?dusk?2.1*late:.24:(indoor?.75:.62)*late},lamp:{value:day?dusk?4*late:1.1:2.6},warm:{value:night&&lamps?V(...lamps):dusk?V(1,.72,.42):V(1,.93,.82)},
+   coat:{value:night?0:coat},around:{value:day?far?V(...far):coat?V(.17,.205,.215):V(.075,.085,.055):V(.03,.03,.035)}},
   vertexShader:`attribute vec4 at;attribute float kind;varying vec4 pane;varying float seed;varying vec3 along,out_,place;
    void main(){pane=at;seed=kind;out_=normal;along=normalize(cross(vec3(0.,1.,0.),normal));vec4 w=modelMatrix*vec4(position,1.);place=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`varying vec4 pane;varying float seed;varying vec3 along,out_,place;
-   uniform sampler2D people,plate;uniform float azimuth,bias,gain,disc,outside,inside,lamp;uniform vec3 sun,tint,around,warm;
+   uniform sampler2D people,plate;uniform float azimuth,bias,gain,disc,outside,inside,lamp,coat;uniform vec3 sun,tint,around,warm,tent;
    float h1(float n){return fract(sin(n*91.7+3.1)*43758.5453);}
    float soft(float e,float w){return smoothstep(-w,w,e);}
    vec3 heavens(vec3 d){
@@ -33,7 +46,34 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
    void main(){
     vec3 eye=normalize(place-cameraPosition),n=normalize(out_);
     float k=floor(seed*1024.)+.5,front=max(.02,-dot(eye,n));
-    #ifndef CLEAR
+    #if defined(TENT)
+    // A tent of a show is one hall from end to end. Lamps on the floor wash the folds of the lining along the back, bulbs hang in
+    // rows over the tables, and between those and the glass sit the guests, dark against the wall behind them.
+    vec3 d=vec3(dot(eye,along),eye.y,front),p=vec3(dot(place,along),place.y-min(tent.x,place.y-pane.y-.05),0.);/* a hall that lies lower than the others has its floor where its own panes begin */
+    float up=(tent.z-p.y)/max(d.y,1e-4),down=p.y/max(-d.y,1e-4),back=tent.y/d.z,t=min(back,min(up,down));vec3 q=p+d*t,cloth=vec3(.60,.585,.56),room;
+    float bay=floor(q.x/2.7),u_=(fract(q.x/2.7)-.5)*2.7+.5*(h1(bay)-.5),wide_=.30+.30*max(q.y,0.),wash=exp(-u_*u_/(wide_*wide_))*exp(-max(q.y,0.)*.40)*(.55+.6*h1(bay+3.)),pleat=.80+.20*sin(q.x*31.+2.*sin(q.x*5.3));
+    if(t==back){room=cloth*pleat*(warm*wash*.42+warm*.034);
+     // A door to the kitchen stands open somewhere, and a counter runs along a third of the wall.
+     float bar=soft(2.3-abs(fract(q.x/13.7+.3)-.5)*13.7,.02);room=mix(room,vec3(1.,.80,.56)*(.030+.075*soft(q.y-1.12,.01)*soft(2.25-q.y,.01)*(.35+.65*h1(floor(q.x*8.)+floor(q.y*2.4)*17.))),bar*soft(2.3-q.y,.02));}
+    else if(t==up){float sag=.5+.5*cos(q.x*6.2831853/5.2);room=cloth*warm*(.022+.085*exp(-(tent.y-q.z)*.42))*(.55+.45*sag);}
+    else room=vec3(.05,.045,.04)*(.02+.10*exp(-(tent.y-q.z)*.5))*warm;
+    float dayIn=outside*.17;room+=cloth*(t==down?.35:t==up?.75:pleat*.6)*dayIn*exp(-q.z*.21)*.3183;
+    for(int i=3;i>=0;i--){
+     float row=float(i),zt=1.5+row*2.6+.5*h1(row*3.1+2.),to=zt/d.z;vec3 o=p+d*to;if(to>t)continue;
+     // Bulbs on a wire, one table apart.
+     {float cell=floor(o.x/1.9+row*.37),a=(fract(o.x/1.9+row*.37)-.5)*1.9,h=o.y-(tent.z-.62-.10*h1(cell+row));float r=length(vec2(a,h)),px=max(length(fwidth(o))*.7,.004),w=.04+px;room+=vec3(1.,.76,.48)*inside*(1.9*.0016/(w*w)*exp(-r*r/(w*w)*1.4)*(1.+px*9.)+.06*exp(-r*r/.035));}
+     float cell=floor(o.x/2.3+row*.61),a=(fract(o.x/2.3+row*.61)-.5)*2.3;float hush=exp(-zt*.21)*dayIn+inside*.085;
+     #ifdef PEOPLE
+     for(int j=0;j<2;j++){
+      float f=cell*3.7+row*19.3+float(j)*7.1;if(h1(f+10.)>.80)continue;float s_=(float(j)*2.-1.)*(.46+.16*h1(f+11.));vec2 v=vec2((a-s_)/.977+.5,(o.y+(h1(f+15.)<.75?.46:0.))/1.954+.02);if(v.x<.02||v.x>.98||v.y<.02||v.y>.98)continue;
+      float who=floor(h1(f+12.)*16.)*8.+step(.5,h1(f+13.))*(h1(f+14.)>.5?1.:7.);vec2 at_=(vec2(mod(who,16.),floor(who/16.))+vec2(v.x,1.-v.y))*vec2(.0625);vec4 s=texture2D(people,vec2(at_.x,1.-at_.y));
+      room=mix(room,s.rgb*(hush*vec3(1.,.90,.78)+warm*.006),smoothstep(.35,.65,s.a));
+     }
+     #endif
+     {float top=soft(.76-o.y,.006)*soft(.82-abs(a),.01);room=mix(room,vec3(.62,.60,.56)*hush*(.45+.55*smoothstep(.1,.74,o.y))*(.85+.15*sin(a*37.)),top);
+      vec2 c=vec2(a-.2*(h1(cell+row*5.)-.5),o.y-.86);room+=vec3(1.,.62,.28)*inside*(.9*smoothstep(.022,.012,length(c*vec2(1.,.6)))+.05*exp(-dot(c,c)/.02))*step(.3,h1(cell*1.7+row));}
+    }
+    #elif !defined(CLEAR)
     // Room space: x along the wall, y up from its floor, z into the house.
     vec3 d=vec3(dot(eye,along),eye.y,front),p=vec3(pane.xy,0.);
     float deep=3.6+2.8*h1(k),floor_=min(.5,.25*pane.w),roof=pane.w+.35;
@@ -88,16 +128,24 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
     room=mix(room,cloth,blind*.94);room=mix(room,vec3(.42,.38,.33)*folds*(outside*.35+inside*.3)*.3183,cur*(1.-blind));
     #endif
     // Float glass is flat only on average.
-    vec3 bow=along*(h1(k+21.)-.5)*.030+vec3(0.,(h1(k+22.)-.5)*.026,0.)+along*.006*sin(pane.y*2.7+k)+vec3(0.,.006*sin(pane.x*2.1+k*1.7),0.);
-    vec3 r=reflect(eye,normalize(n+bow));
-    float f=.115+.885*pow(1.-front,5.);
-    // Below the skyline stand the far side of the ring and the ground.
-    float line=.085+.03*sin(atan(r.z,r.x)*7.)+.012*sin(atan(r.z,r.x)*31.);
-    vec3 mirror=mix(around*(r.y>0.?.62+.25*sin(atan(r.z,r.x)*83.)*sin(r.y*160.):1.55),heavens(normalize(r+vec3(0.,1e-4,0.))),smoothstep(line-.012,line+.012,r.y));
+    vec3 bow=
     #ifdef CLEAR
-    gl_FragColor=vec4(mirror,clamp(f+.05,0.,1.));
+    // A pane that one looks through is a new one and hangs straight.
+    ${town?'.05*':'.3*'}
+    #endif
+    (along*(h1(k+21.)-.5)*.030+vec3(0.,(h1(k+22.)-.5)*.026,0.)+along*${wave}*sin(pane.y*2.7+k)+vec3(0.,${wave}*sin(pane.x*2.1+k*1.7),0.));
+    vec3 r=reflect(eye,normalize(n+bow));
+    float f=.115+coat+(.885-coat)*pow(1.-front,5.);
+    // Below the skyline stand the far side of the ring and the ground.
+    float line=${line===undefined?'(coat>.0?.042:.085)':line.toFixed(4)}+(coat>.0?.006:.03)*sin(atan(r.z,r.x)*7.)+.012*sin(atan(r.z,r.x)*31.)${town?'*.5':''};${town?`
+    line-=.022*sin(atan(r.z,r.x)*7.);{float a_=atan(r.z,r.x)*57.3,i_=floor(a_/1.7),j_=floor(a_/.62);line+=.020*h1(i_+3.)*step(.45,h1(i_))+.010*h1(j_+8.);line+=.034*step(.90,h1(floor(a_/2.1)+17.));}`:''}
+    ${town?'// A front that leans towards the ring, behind a deep roof, throws back less of the sky than a pane that stands free.\n    f=.075+.925*pow(1.-front,5.);':''}
+    vec3 mirror=mix(around*(r.y>0.?${far?'.95+.10':'.62+.25'}*sin(atan(r.z,r.x)*83.)*sin(r.y*160.):${far?'1.':'1.55'}),${town?'min(vec3(.62,.80,.98),heavens(normalize(vec3(r.x*.5-.2,r.y*1.2+.06,r.z))))':`heavens(normalize(r+vec3(0.,${(1e-4+lift).toFixed(4)},0.)))`},smoothstep(line-.012,line+.012,r.y));
+    #ifdef CLEAR
+    ${through<1?`// What the pane keeps, and a trace of green from its edge. The rest is what stands behind it.
+    {float keep=1.-${through.toFixed(3)}*(1.-f);gl_FragColor=vec4((mirror*f+around*.10*vec3(.80,1.,.98))/keep,keep);}`:'gl_FragColor=vec4(mirror,clamp(f+.05,0.,1.));'}
     #else
-    gl_FragColor=vec4(room*.80+mirror*f,1.);
+    gl_FragColor=vec4(room*(.80-coat*1.6)*mix(vec3(1.),vec3(.72,.95,1.),min(1.,coat*4.))+mirror*f,1.);
     #endif
     #include <colorspace_fragment>
    }`})
@@ -106,7 +154,8 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
 export function pane(...args:Parameters<typeof box>){
  box(...args).userData.glazed=true
 }
-export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,name='Gallery glazing',clear=false){
+// `coat`: how much more than plain glass the panes throw back, for the grey sun glass of a new house.
+export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,name='Gallery glazing',clear=false,coat=0,o:Pane={}){
  const points:number[]=[],axis:number[]=[],at:number[]=[],index:number[]=[],kind:number[]=[]
  const r=rand(1753)
  root.updateWorldMatrix(true,true)
@@ -133,7 +182,7 @@ export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,nam
  g.setIndex(index)
  const sky=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms
  // Towards evening somebody has put the lights on.
- const mat=glass(sky,night,indoor,clear,!!sc.userData.dusk)
+ const mat=glass(sky,night,indoor,clear,!!sc.userData.dusk,coat,o)
  const mesh=new T.Mesh(g,mat)
  mesh.name=name
  mesh.userData.glazing=true;mesh.userData.indoor=indoor

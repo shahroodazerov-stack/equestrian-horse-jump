@@ -31,7 +31,7 @@ try{
   window.pad={id:'Xbox Wireless Controller',index:0,connected:false,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>window.pad.connected?[window.pad]:[]
  },[Number(process.env.Q||3),process.env.REDUCED==='1',process.env.HC==='1'])
  void save
- const t0=Date.now();await p.goto(base);await p.waitForSelector('.home');console.log('game open',Date.now()-t0)
+ const t0=Date.now();await p.goto(base);await p.waitForSelector('body:not(.coming) .home');console.log('game open',Date.now()-t0)
  await p.evaluate(()=>window.hold());await p.waitForTimeout(150)
  // After a change vite gives a file a new address, and the page has to be the same one.
  await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.y=await import(own('/web/yard/pages/yard.ts'));window.hc=(await import(own('/web/yard/pages/homecoming.ts'))).peekHomecoming;window.s=(await import(own('/web/app/state.ts'))).app;window.keepIt=(await import(own('/web/yard/pages/stalls.ts'))).store;window.n=await import(own('/web/yard/pages/night.ts'));window.shelf=await import(own('/web/yard/shelf.ts'))})
@@ -55,7 +55,7 @@ try{
    const i=await p.evaluate(()=>y.peek().at);for(const n of [i?0:1,i]){await p.evaluate(n=>document.querySelector(`[data-act=yard-box${n}]`).click(),n);await p.waitForTimeout(300);await up()}
   }
   // A career with horses of its own, so that something is saved.
-  else if(k==='career'){await act('career');if(await p.locator('[data-act=c-found]').count()){if(await p.locator('#horsename').count()){await p.locator('#horsename').fill('Bright Harbour');await act('c-look3')}await act('c-found')}await act('back');await p.waitForSelector('.home')}
+  else if(k==='career'){await act('career');if(await p.locator('[data-act=c-found]').count()){if(await p.locator('#horsename').count()){await p.locator('#horsename').fill('Bright Harbour');await act('c-look3')}await act('c-found')}await act('back');await p.waitForSelector('body:not(.coming) .home')}
   // A mare of the career foals this week: covered eleven months ago by the rules of the stud. foal=SEED for another one.
   else if(k==='foal')console.log('foal',JSON.stringify(await p.evaluate(v=>{
    const c=s.disk.career,y=c.state,m=y.horses[0];m.sex=0;if(m.record?.life)m.record.life.sex=0;y.week=12;c.cash=60000;const why=shelf.coverMare(c,m.id,shelf.suitors(c)[+(v||0)%5].key);if(why)throw Error('She is not covered: '+why)
@@ -84,7 +84,7 @@ try{
   // Out to the first page and in again, so many times: nothing may pile up.
   else if(k==='round')for(let i=0;i<=+v;i++){
    const n=await p.evaluate(()=>({...s.view.r.info.memory,programs:s.view.r.info.programs?.length,listeners:listeners(),nodes:document.getElementsByTagName('*').length}));console.log('round',i,JSON.stringify(n));if(i===+v)break
-   await p.evaluate(()=>document.querySelector('[data-act=back]').click());await p.waitForSelector('.home');await run(.3);await p.waitForTimeout(200);if(!i)console.log('at home',JSON.stringify(await p.evaluate(()=>({...s.view.r.info.memory}))));await act('stable');await up()
+   await p.evaluate(()=>document.querySelector('[data-act=back]').click());await p.waitForSelector('body:not(.coming) .home');await run(.3);await p.waitForTimeout(200);if(!i)console.log('at home',JSON.stringify(await p.evaluate(()=>({...s.view.r.info.memory}))));await act('stable');await up()
   }
   // What one picture costs.
   else if(k==='cost')console.log('cost',v,JSON.stringify(await p.evaluate(async()=>{const i=s.view.r.info,auto=i.autoReset;i.autoReset=false;i.reset();y.peek().made.draw();const c={calls:i.render.calls,triangles:i.render.triangles};i.autoReset=auto;return c})))

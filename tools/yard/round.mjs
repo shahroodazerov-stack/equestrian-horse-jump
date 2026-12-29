@@ -8,7 +8,7 @@ try{
  p.on('pageerror',e=>{console.log('PAGE',e.stack?.slice(0,900));process.exitCode=1});p.on('console',m=>{if(m.type()==='error')console.log('ERR',m.text().slice(0,900))})
  await p.routeWebSocket(/./,()=>{})
  await p.addInitScript(q=>{performance.setResourceTimingBufferSize(4000);localStorage.setItem('athens-04',JSON.stringify({quality:q}))},Number(process.env.Q||2))
- await p.goto(base);await p.waitForSelector('.home')
+ await p.goto(base);await p.waitForSelector('body:not(.coming) .home')
  const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;document.querySelector('#ui').firstElementChild.append(b)}b.click()},a)
  await act('career');await p.locator('#horsename').fill('Bright Harbour');await act('c-look'+(process.env.LOOK||0));await act('c-found')
  await p.evaluate(async trust=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.peek=(await import(own('/web/yard/pages/last-round.ts'))).peekRound;const {lifeOf,keep}=await import(own('/web/yard/record.ts')),{moment}=await import(own('/web/yard/life.ts')),c=s.disk.career,y=c.state;delete y.visit;y.week=20;const h=y.horses[0],at=moment(c.season,20),l=lifeOf(y,h,at);l.trust=trust;l.sour=5;l.body.legs=90;keep(y,h,l,at)},Number(process.env.TRUST||84))

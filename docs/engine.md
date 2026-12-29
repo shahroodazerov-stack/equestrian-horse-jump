@@ -66,6 +66,30 @@ A fault stops the code of the engine for good. `web/app/mend.ts` then gives it u
 ## When two branches meet
 `public/engine*.wasm`, `public/engine-threads.js` and `sim/built.json` are made from the sources. If they clash in a merge, take either side and run `bash tools/compile-engine.sh`.
 
+## Loading and files (`stream`)
+
+`lz.h` packs bytes: small, and unpacked at some hundred megabytes a second in script's WebAssembly, faster outside it. `vault.h` is one file with many things in it, each found by the 128 bits of its key (`key.h`) in a sorted table, so a file of any size opens at once. Its first use is `windows/`: a library in the place of Windows' shader compiler that answers from `shaders.vault` ([how to make it](steam.md#finished-shaders-for-windows)). 
+
+**What comes out the same at every start goes through `kept`** (`web/engine/kept.ts`), if it takes more than some 30 ms: `kept('tussocks',()=>numbers)`, `keptShape(name,()=>geometry)`, or `keptOn(name,geometries,()=>{...})` for work that bends shapes that are there. `npm run keep` after `npm run build` plays the build once and packs what was worked out into `kept/*.vault`, and the game unpacks it on another core while it loads. The name has to say everything that the answer depends on, such as place and hour, but not the code: the files are made from the build that they lie in. Nothing that decides a ride may come from there. Without the files all of it is worked out, as before.
+
+`derived(kind,of,make)` is the same where the answer depends on numbers and not on a name: its key is made from everything in `of`. What this player's own yard, horse or ring asked for and no file had goes to the disk of that player and is read the next time.
+
+**Open country is planned ahead.** The eight courses never change, so woods, herds, rooms under trees, their shade and what stands beside the way are `ofLand(kind,relief,of,make)` in `web/nature/of-land.ts`. `npm run keep` rides each of them, and what it finds lies in `kept/country.vault` (what two lands ask for) and `kept/land-*.vault`. The answer may depend on the course, on `of` and on nothing else. Long lists of trees go in as `tableOf(list)`. The wings of the fences and the banks would be ninety megabytes a land, so other cores shape them during the way in (`web/nature/drafts.ts`). `node tools/keep.mjs --rings= --lands=autumn --quality=3` tries one land.
+
+**Which core does what.** Before a page is there the engine and the first packed file are on their way (`web/app/early.ts`). Heavy work on numbers is C++ and runs on every core (`making.h`: shade, folds, skins). What only exists in script, or paints on a canvas, goes to one of up to three other cores (`web/view/second.ts`, the jobs are in `second-core.ts`): `later('fence',numbers)` begins it, and whoever needs the answer takes it with `.or(work)`, which does it here if no other core is there.
+
+**No canvas on another core.** In Chromium a canvas in a worker waits for a pause of the page, and a page that builds without one lets every helper stand still for seconds. Pixels go over as numbers (`getImageData` here, or `new VideoFrame(bitmap).copyTo()` there), never as something to be drawn.
+
+**Never ask for the scene from the side.** `view.scene`, `view.actor` and `view.land` build the rest of a half built place at once, and the page stands still for seconds. Whoever runs along in the menu, such as the sound, looks at `view.steps.open` first and comes back later.
+
+**The echo of a hall** is `hall.h` (`web/engine/hall.ts`, asked for by `web/reflections.ts`).
+
+**Picture files.** `public/` has KTX2 files that fit every card. The packaged game has the same pictures as ready BC7 blocks, folded by our own packer (`web/view/blocks.ts`, made by `tools/pictures.mjs`, which `desktop/build.mjs` runs). They are the same to the bit and unfold nine times as fast, for 124 MB more on the disk. `picture()` sees by itself which kind a file is, so nobody who adds a picture has to do anything. An `<img>` from a file is waited for with `drawable(img)` (`web/view/drawable.ts`), not with `img.decode()`.
+
+**Pictures on the card.** File pictures that come as WebP or JPEG and everything painted on a canvas are compressed to BC7 while the place is built (`pictures.h`, `web/view/squeeze.ts`): `squeeze(texture)`, or `coming(image,url)` as soon as the file is asked for. A picture that would lose anything to the eye (under 42 dB) stays as it is. For that a canvas has to be at least 256 by 256, and **its width and height have to be multiples of 4**. `needsUpdate` brings the plain picture back for good, so what is painted again and again should not come here. `npx tsx tools/keep.mjs --rings=athens-day --quality=3 --card` lists what a ring has on the card, and `--plain` goes without the compression.
+
+**Pictures in the page's memory.** Half a minute after a place stands, what the card has is let go in the page (`letGoOfNumbers` in `web/view/textures.ts`). If it is needed again, the file is read again. Clone such a texture before that or not at all. A picture of the place before, a megabyte or more, leaves the card half a minute after the next place stands without it (`farewell` in `web/view/warm.ts`).
+
 ## Rules
 
 1. No exceptions, no RTTI. In code that runs in a step or a picture nothing of the standard library that takes memory.

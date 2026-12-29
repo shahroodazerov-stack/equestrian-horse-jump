@@ -31,7 +31,7 @@ async function open(size={width:1280,height:720},more={},fresh=false){
  if(!fresh)await p.addInitScript(()=>localStorage.setItem('last-stride-first','1'))
  // Longer words need more room: SPEAK=de runs the sizes in that language.
  if(process.env.SPEAK)await p.addInitScript(l=>localStorage.setItem('last-stride-language',l),process.env.SPEAK)
- await p.goto(base);await p.waitForSelector(fresh?'#first':'.home')
+ await p.goto(base);await p.waitForSelector(fresh?'#first':'body:not(.coming) .home')
  return p
 }
 // W makes him walk on, and into the canter he goes from both legs, for as long as somebody
@@ -231,7 +231,7 @@ async function foaled(p,which='foaled'){
  const born=read_[which]??=saved(...saves[which])
  if(which==='watched'||!await p.evaluate(which=>window.founded===which,which)){
   await put(p,born)
-  await p.reload();await p.waitForSelector('.home');await p.evaluate(which=>{window.founded=which},which)
+  await p.reload();await p.waitForSelector('body:not(.coming) .home');await p.evaluate(which=>{window.founded=which},which)
  }
  await hub(p)
 }
@@ -271,7 +271,7 @@ try{
  if(only==='text'){
   // Which texts did not come through content/text? Names belong here, sentences do not.
   // With SPEAK=de and SHOTS=folder it photographs every page in that language instead, for whoever translates.
-  const p=await open(),shots=process.env.SHOTS;await p.goto(base+(base.includes('?')?'&':'?')+'language='+(process.env.SPEAK||'xx'));await p.waitForSelector('.home')
+  const p=await open(),shots=process.env.SHOTS;await p.goto(base+(base.includes('?')?'&':'?')+'language='+(process.env.SPEAK||'xx'));await p.waitForSelector('body:not(.coming) .home')
   const found=new Map()
   for(const [name,path] of Object.entries({...routes,Career:['else','career']})){
    await visit(p,path)
@@ -336,15 +336,15 @@ try{
   await p.keyboard.press('Escape');assert.equal(await p.locator('.home').count(),1)
   // Up and down lead out of the field for a name, which has one line.
   await hub(p);await act(p,'duel');await p.locator('#two0').focus();await p.keyboard.press('ArrowDown');assert.notEqual(await p.evaluate(()=>document.activeElement.id),'two0','A name holds the arrows fast')
-  await p.keyboard.press('Escape');await p.waitForSelector('.home')
+  await p.keyboard.press('Escape');await p.waitForSelector('body:not(.coming) .home')
   // The mouse takes the same plate along, but only when it moves.
   await hub(p);await still(p)
   const box=await p.locator('[data-act=train]').boundingBox()
   await p.mouse.move(box.x+20,box.y+12);await p.mouse.move(box.x+24,box.y+14);assert.equal(await at(p),'train');await plate(p,'Under the mouse')
   await p.mouse.move(1200,300);assert.equal(await at(p),'train','The plate stays when the mouse leaves it')
   await p.keyboard.press('ArrowUp');assert.notEqual(await at(p),'train','Keys go on from where the mouse was')
-  await p.keyboard.press('Escape');await p.waitForSelector('.home')
-  await p.reload();await p.waitForSelector('.home');await act(p,'settings');await act(p,'controls');await act(p,'group-legs')
+  await p.keyboard.press('Escape');await p.waitForSelector('body:not(.coming) .home')
+  await p.reload();await p.waitForSelector('body:not(.coming) .home');await act(p,'settings');await act(p,'controls');await act(p,'group-legs')
   assert.equal(await key('jump'),'J','Keys are kept')
   // Everything back, on the second press.
   await p.keyboard.press('KeyR');assert.equal(await key('jump'),'J');await p.keyboard.press('KeyR');assert.equal(await key('jump'),'Space');assert.equal(await key('latL'),'Z')
@@ -369,7 +369,7 @@ try{
   await visit(p,['foaled','stable','yard-night','night-on']);const name=await p.locator('#foalname').inputValue();assert.ok(name.length>2,'A name is suggested');await plate(p,'The name of a foal')
   await p.locator('#foalname').focus();await p.keyboard.press('Enter');await p.waitForSelector('#foalname',{state:'detached'});assert.match(await p.locator('.night header').textContent(),new RegExp('^'+name),'Enter in the field is enough')
   await p.keyboard.press('Escape');await p.waitForSelector('.yard.box');assert.equal(await p.locator('[data-act=yard-night]').count(),0,'No light when everybody has a name')
-  await stored(p);await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foaled'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
+  await stored(p);await p.reload();await p.waitForSelector('body:not(.coming) .home');await p.evaluate(()=>{window.founded='foaled'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   // RIDE is the first word at the box, and one press is enough. No card, no bell, no result.
   await visit(p,['raised','stable']);await p.waitForSelector('.yard.box');const first=await at(p)
@@ -406,7 +406,7 @@ try{
   assert.equal(await four.locator('.swap tbody tr').count(),4);assert.equal((await table()).filter(t=>t==='Next').length,1);await act(four,'four-ride')
   await four.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'));await four.keyboard.press('Escape');await act(four,'retire');await act(four,'retired');await four.waitForSelector('.after')
   assert.match(await four.locator('.after .sum').innerText(),/20 faults/);assert.match(await four.locator('.after .primary').innerText(),/^ride (?!thalia)/i,'The next horse is not his own');await act(four,'four')
-  assert.equal((await table()).filter(t=>t==='RT').length,1);assert.equal((await table())[4],'20');await four.reload();await four.waitForSelector('.home');await visit(four,['else','comp','disc0','four']);assert.equal((await table())[4],'20','It is still there after a restart')
+  assert.equal((await table()).filter(t=>t==='RT').length,1);assert.equal((await table())[4],'20');await four.reload();await four.waitForSelector('body:not(.coming) .home');await visit(four,['else','comp','disc0','four']);assert.equal((await table())[4],'20','It is still there after a restart')
   // A rival's number opens his ride once it has been found, any key ends it, and one is back at that number. More of them are found meanwhile, so the first is soon another.
   await four.waitForSelector('.swap .see',{timeout:60000});const see=await four.locator('.swap .see').first().getAttribute('data-act');await four.locator(`.swap [data-act="${see}"]`).click();await four.waitForSelector('#hud');await four.waitForTimeout(700)
   assert.ok(await four.locator('.onward').count());await four.keyboard.press('Enter');await four.waitForSelector('.fourpage');assert.equal(await four.evaluate(()=>document.activeElement?.dataset.act),see)
@@ -433,7 +433,7 @@ try{
   await act(p,'group-sticks');await p.locator('[data-act=stick-layout]').focus();await tap(p,15);assert.match(await p.locator('#under').innerText(),/^Reins on the triggers/);await tap(p,15);assert.match(await p.locator('#under').innerText(),/^Legs on the triggers/);await act(p,'group-legs');assert.equal(await but('latL'),'LT');await act(p,'group-sticks');await p.locator('[data-act=stick-layout]').focus();await tap(p,14);await act(p,'group-legs');assert.equal(await but('latL'),'LB')
   // The first round is ridden with the leg on X.
   await p.locator('[data-act=bind-jump]').focus();await tap(p,0);await tap(p,2);assert.equal(await but('jump'),'X')
-  await tap(p,1);await tap(p,1);await p.waitForSelector('.home')
+  await tap(p,1);await tap(p,1);await p.waitForSelector('body:not(.coming) .home')
   for(let i=0;await at(p)!=='lesson'&&i<12;i++)await tap(p,12)
   await tap(p,0);await p.waitForSelector('#hud')
   await p.waitForFunction(()=>document.querySelector('#note')?.innerText)
@@ -470,17 +470,17 @@ try{
   await p.keyboard.press('Enter');assert.ok(await p.locator('#hud').count(),'A second Enter leaves the lesson')
   await p.keyboard.press('KeyW');await told('look around','The next one is already riding')
   assert.ok(await p.locator('#first').isVisible());await p.locator('#goal').waitFor({state:'visible',timeout:5000}) // with the next picture
-  await p.keyboard.press('4');await p.waitForSelector('.home');assert.equal(await at(p),'lesson')
+  await p.keyboard.press('4');await p.waitForSelector('body:not(.coming) .home');assert.equal(await at(p),'lesson')
   await p.evaluate(()=>localStorage.getItem('last-stride-first')).then(v=>assert.equal(v,'1'))
-  await p.reload();await p.waitForSelector('.home')
+  await p.reload();await p.waitForSelector('body:not(.coming) .home')
   // It comes back when it is asked for, and a controller can leave it too.
   await hub(p);await act(p,'train');await act(p,'first');await told('Start riding','The first minute again')
   const letters=await size()
-  await hold(p,0);await told('walks on','A press of the controller takes the reins, and is no squeeze as well');assert.equal(await size(),letters,'The press that takes the reins presses the row as well');await hold(p,8);await p.waitForSelector('.home')
+  await hold(p,0);await told('walks on','A press of the controller takes the reins, and is no squeeze as well');assert.equal(await size(),letters,'The press that takes the reins presses the row as well');await hold(p,8);await p.waitForSelector('body:not(.coming) .home')
   // Clear in Paris, and then the game was left before the jump-off: the menu leads into it,
   // and after it the second lesson comes.
   const evening=JSON.parse(spawnSync('node_modules/.bin/tsx',['tests/evening-save.ts'],{encoding:'utf8',maxBuffer:1e8}).stdout),main=()=>p.locator('.home .modes button').first()
-  const rode=async which=>{await put(p,evening[which]);await p.reload();await p.waitForSelector('.home')}
+  const rode=async which=>{await put(p,evening[which]);await p.reload();await p.waitForSelector('body:not(.coming) .home')}
   await rode('rail');assert.equal(await main().getAttribute('data-act'),'lesson','A rail in the first round, and the class is over')
   await rode('after');assert.equal(await main().getAttribute('data-act'),'lesson','The jump-off is ridden once')
   await rode('clear');assert.equal(await main().getAttribute('data-act'),'night-off');assert.match(await main().getAttribute('data-fact'),/jump-off/)
@@ -495,7 +495,7 @@ try{
   for(let n=0;n<9;n++){
    if(n===1){
     await p.evaluate(()=>{const c=JSON.parse(localStorage.getItem('athens-04')||'{}');delete c.aids;localStorage.setItem('athens-04',JSON.stringify({...c,help:0}))})
-    await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>window.ride());await second()
+    await p.reload();await p.waitForSelector('body:not(.coming) .home');await p.evaluate(()=>window.ride());await second()
    }
    await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
    if(await p.locator('#card').count())assert.match(await p.locator('#card').textContent(),new RegExp('Lesson '+(n+1)))
@@ -592,7 +592,7 @@ try{
   // Off, minimal and full graphics.
   const cfg=v=>p.evaluate(v=>{const c=JSON.parse(localStorage.getItem('athens-04')||'{}');localStorage.setItem('athens-04',JSON.stringify({...c,hud:v}))},v)
   for(const [v,strap,name] of [[1,true,false],[2,false,false],[0,true,true]]){
-   await cfg(v);await p.reload();await p.waitForSelector('.home');await hub(p);await act(p,'comp');await act(p,'quick0');await act(p,'before-ride')
+   await cfg(v);await p.reload();await p.waitForSelector('body:not(.coming) .home');await hub(p);await act(p,'comp');await act(p,'quick0');await act(p,'before-ride')
    await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud:not(.coming)'))
    assert.equal(await p.locator('#clock').isVisible(),strap);assert.equal(await p.locator('.who').isVisible(),name)
   }

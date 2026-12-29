@@ -95,7 +95,7 @@ function rough(i:number,version:number){
 }
 const count:Record<string,number>={}
 let swings=0,strides=0,falls=0
-for(const [i,version] of [[1,22],[8,22],[13,22],[17,22],[33,22],[26,23],[41,23],[56,23]]){
+for(const [i,version] of [[2,22],[1,22],[73,22],[8,22],[13,22],[37,22],[33,22],[26,23],[41,23],[56,23],[61,23]]){
  const ride=rough(i,version),run=new Run(cores[version-22],ride.c,ride.horse,ride.help,ride.fatigue,ride.start,ride),s=run.s,c=ride.c,fx=new Impacts(),takes=new Takes(),said:typeof fx.answers.list=[]
  const events:{tick:number,type:number,value:number}[]=[],lost=new Set<number>(),mood:number[]=[];let down=0
  const step=(to:number,sink:typeof said)=>{while(!run.finished&&s[0]<to){run.step(empty(),e=>{fx.event(e,c,s);if(sink===said)events.push({tick:e.tick,type:e.type,value:e.value});if(sink===said&&e.type===H.RiderFall)down=e.tick;if(e.type===1&&e.limb===3&&(s[St.Irons]||s[St.Down]))lost.add(e.tick)});fx.step(c,s,run.rails);sink.push(...fx.answers.list.splice(0));mood[s[0]]=talk(s,c)}}

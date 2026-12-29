@@ -5,6 +5,7 @@ import {riverOf} from '../content/country'
 import {noiseShader} from './wild-ground'
 import {plainShade,ranked,shadowReach,shadeFirst} from './cells'
 import type {Relief} from './wild-relief'
+import {planted} from './nature/of-land'
 import {wayOf} from './nature/progress'
 import {wallAway,wallBeside} from './nature/walls'
 
@@ -60,6 +61,10 @@ export type Meadow={kind:Herd,x:number,v:number,alarm?:number,run?:{a:number,far
 // Meadows where a herd can stand in sight of the track, on a side to which the ride is looking when it comes there,
 // and with nothing planted between.
 export function pastures(r:Relief,keep:Spot[]):Meadow[]{
+ const own=herds[r.c.land!]??[]
+ return planted('pastures',r,keep,keep,()=>chosen(r,keep).map(m=>({...m,kind:own.indexOf(m.kind)}))).map(m=>({...m,kind:own[m.kind]}))
+}
+function chosen(r:Relief,keep:Spot[]):Meadow[]{
  const {c}=r,own=herds[c.land!]??[],{f,r:river}=riverOf(c)!,q=rand(77123),R=c.route,out:Meadow[]=[],way=wayOf(r),p:[number,number,number]=[0,0,0],jumps=c.g.map(g=>way.nearest(g.p[0],g.p[1]))
  for(const kind of own)for(let h=0;h<kind.herds;h++){
   if(shy[kind.kind]){const m=crossing(r,kind,(h+.12)/kind.herds,(h+.88)/kind.herds,keep,jumps,out,q);if(m)out.push(m);continue}

@@ -5,6 +5,7 @@ import {noise,type Relief} from '../wild-relief'
 import {rand} from '../mesh'
 import {rooms} from './rooms'
 import {skirts} from './skirts'
+import {drawable} from '../view/drawable'
 
 const plain=(name:string)=>name.replace(/[!+]/g,''),dir='./trees/near/'
 // Half the thickness of a trunk at the ground, in the metres of its own model (tools/assets, read from public/trees/near).
@@ -17,7 +18,7 @@ export function loadBark(land:string){
  const names=[...new Set((rooms[land]??[]).filter(o=>o.roots).flatMap(o=>[...o.roof??[],...o.front??[]].map(s=>s[0].replace('!',''))))];if(!names.length)return
  if(!going.has(land))going.set(land,(async()=>{
   const told=await (await fetch(dir+'near.json')).json() as Record<string,{barks:[string,number,number,number][]}>,kinds=[...new Set(names.map(n=>told[n]?.barks[0][0]).filter(Boolean))],n=512,data=new Uint8Array(n*n*4*kinds.length),c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true})!
-  for(const [i,k] of kinds.entries()){const e=new Image();e.src=dir+k+'.webp';await e.decode();x.drawImage(e,0,0,n,n);data.set(x.getImageData(0,0,n,n).data,i*n*n*4)}
+  for(const [i,k] of kinds.entries()){const e=new Image();e.src=dir+k+'.webp';await drawable(e);x.drawImage(e,0,0,n,n);data.set(x.getImageData(0,0,n,n).data,i*n*n*4)}
   const t=new T.DataArrayTexture(data,n,n,kinds.length);t.format=T.RGBAFormat;t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true
   skins.set(land,{sheet:t,of:new Map(names.filter(k=>told[k]).map(k=>{const [b,r,g,u]=told[k].barks[0];return [k,[kinds.indexOf(b),r,g,u]] as const}))})
  })().catch(()=>{going.delete(land)}));return going.get(land)

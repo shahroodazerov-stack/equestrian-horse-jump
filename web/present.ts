@@ -1,4 +1,5 @@
 import type {Renderer} from './render'
+import {arriving} from './view/textures'
 
 // Keep the ride at its initial state until the first submitted view is
 // ready. Poll on animation frames. Never spin or synchronously read pixels.
@@ -16,7 +17,8 @@ export function firstView(renderer:Renderer){
    finished=status===gl.CONDITION_SATISFIED||status===gl.ALREADY_SIGNALED
    failed=status===gl.WAIT_FAILED||gl.isContextLost()
   }
-  if(finished)return 'ready'
+  // It is drawn, but a file that this place shows is still being read.
+  if(finished)return arriving()&&performance.now()-start<8000?'pending':'ready'
   // The first ride after a new version makes every shader. On Windows that can take minutes.
   if(failed||performance.now()-start>300000)return 'failed'
   return 'pending'

@@ -15,9 +15,14 @@ const coats=[0xa08058,0x94785a,0xcdc6b7,0x15161a,0x181f31,0xa08058],suits=[0xc9c
 type Look={who:number,often:number,figure?:string,dyes?:number[]}
 const seated:Look[]=[{who:14,figure:'loge0',often:2.2},{who:15,figure:'loge1',often:2.2},{who:23,figure:'loge2',often:2.2,dyes:coats},{who:6,figure:'loge3',often:1.5,dyes:[0x2a2e35]},{who:16,figure:'loge4',often:1.5,dyes:suits},
  {who:14,often:1.2},{who:15,often:1.5},{who:7,often:.9},{who:10,often:.4},{who:12,often:.9},{who:13,often:.8},{who:17,often:.5},{who:20,often:.4},{who:27,often:.8},{who:39,often:.9}]
-const standing:Look[]=[{who:2,often:3},{who:3,often:1.3},{who:6,often:1.2}]
+// With three to choose from, five men in one black suit stood along a terrace of Monaco.
+const standing:Look[]=[{who:2,often:1.1},{who:3,often:1.3},{who:6,often:1},{who:12,often:1.3},{who:13,often:1.2},{who:1,often:.8}]
 export const looks={seated,standing}
-export const logeCloth=(l:Look,r:number,q:number)=>{const of=l.dyes??(r<.60?dark:r<.85?light:deep);return of[floor(q*of.length)]}
+// At lunch on the coast nobody has a dark jacket on: white and pale blue shirts, linen, a rose dress, sand, now and then a navy polo
+// (Monaco 0183, Pampelonne 0110).
+const noon=[0xe4e2dc,0xd9dde0,0xb9cbdb,0xdcd3c0,0xe4e2dc,0xcfb9ae,0xc9c1b0,0xe0dfda,0x9fb4c8,0xc58f8c,0x2a3754,0xb8a888]
+export const lunching=new Set(['monaco','ramatuelle','cascais','barcelona','vejer'])
+export const logeCloth=(l:Look,r:number,q:number,lunch=false)=>{const of=lunch&&r<.90?noon:l.dyes??(r<.60?dark:r<.85?light:deep);return of[floor(q*of.length)]}
 // In the stand of a place where people dress up the same five sit among the others, instead of every second one whose
 // card they have.
 const finer:Record<number,[string,number]>={6:['loge3',1],14:['loge0',.55],15:['loge1',.55],16:['loge4',1],23:['loge2',.6]}

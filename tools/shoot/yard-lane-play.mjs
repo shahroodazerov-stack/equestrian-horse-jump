@@ -16,10 +16,10 @@ try{
   performance.now=()=>held?mine:clock();window.requestAnimationFrame=f=>{if(!held)return real(f);queue.push(f);return queue.length}
   window.hold=()=>{mine=clock();held=true};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}
  },Number(process.env.Q||1))
- await p.goto(process.env.BASE||'http://127.0.0.1:5184/');await p.waitForSelector('.home');await p.evaluate(()=>window.hold())
+ await p.goto(process.env.BASE||'http://127.0.0.1:5184/');await p.waitForSelector('body:not(.coming) .home');await p.evaluate(()=>window.hold())
  await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.lane=await import(own('/web/yard/pages/lane.ts'));window.present=await import(own('/web/present.ts'))})
  const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;document.querySelector('.home nav, .yard, #ui').append(b)}b.click()},a)
- if(process.env.CAREER){await act('career');if(await p.locator('[data-act=c-found]').count()){if(await p.locator('#horsename').count()){await p.locator('#horsename').fill('Bright Harbour');await act('c-look3')}await act('c-found')}await act('back');await p.waitForSelector('.home')}
+ if(process.env.CAREER){await act('career');if(await p.locator('[data-act=c-found]').count()){if(await p.locator('#horsename').count()){await p.locator('#horsename').fill('Bright Harbour');await act('c-look3')}await act('c-found')}await act('back');await p.waitForSelector('body:not(.coming) .home')}
  await act('stable');await p.waitForSelector('.yard');if(process.env.BOX)await act('yard-box'+process.env.BOX);await p.evaluate(()=>tick(16));console.log('way in the yard',await p.locator('[data-act=yard-lane]').count());await act('yard-lane');await p.waitForSelector('.lane')
  const t0=Date.now();for(;;){if(await p.evaluate(()=>{tick(1);return lane.peekLane().showing}))break;await p.waitForTimeout(60);if(Date.now()-t0>60000)throw Error('the lane stays dark')}console.log('light after',Date.now()-t0)
  const drawn=async name=>{await p.evaluate(async()=>{for(let i=0;i<3;i++){s.lastView=0;tick(4);const w=present.firstView(s.view.r);while(w.poll()==='pending')await new Promise(r=>setTimeout(r,8));w.dispose()}});await p.waitForTimeout(120);await p.screenshot({path:out+name+'.png'})}

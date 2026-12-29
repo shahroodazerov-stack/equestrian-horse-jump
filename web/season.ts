@@ -37,5 +37,6 @@ export function attendance(c?:Course){
  const decides=/j$/.test(c.id),final=c.id.startsWith('bars')||groundsAt(site).some(l=>l[0].id===c.id.replace(/j$/,'').replace(/h\d+x?$/,''))&&(decides||tall>1.35)
  // The Grand Prix of dressage is a final as well, though nothing in it is high.
  const kind=final||c.mode===1?1:Math.min(1,.74+Math.max(0,tall-1)*.55),hour=c.circuit?.hour==='evening'||c.night?.07:0
- return Math.max(.22,Math.min(1,(kind+hour)*place.draw))
+ // In Shanghai they come after work: at noon two seats in three are empty (photograph 605 of May 2025). For the Grand Prix nobody stays away (930 and 897).
+ return Math.max(.22,Math.min(1,(kind+hour)*place.draw*(hour||kind===1?1:place.noon??1)))
 }

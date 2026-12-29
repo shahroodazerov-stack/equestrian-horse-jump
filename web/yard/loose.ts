@@ -22,6 +22,7 @@ import {bearingToe} from '../hoof'
 import {rasped} from './hoofs'
 import {fitOf,moved,shaped,standard,wear,type Build as Frame} from '../horse/build'
 import {carried,earsOf} from '../horse/ears'
+import {derived,numbersIn} from '../engine/kept'
 import {CHEST,limber as bendable} from '../horse/rig-bend'
 import {bandOf,hangs,lands,shareOf} from './homecoming/withers'
 import type {Horse} from '../../content/wardrobe'
@@ -80,6 +81,7 @@ const supple=new WeakMap<T.BufferGeometry,T.BufferGeometry>()
 function limber(g:T.BufferGeometry,from:number[],first:number,scale:T.Vector3){
  const known=supple.get(g);if(known)return known
  const out=new T.BufferGeometry(),at=g.attributes.rest??g.attributes.position,index=g.attributes.skinIndex,weight=g.attributes.skinWeight,n=at.count
+ const {I,W}=derived('limber',[numbersIn(g,g.attributes.rest?'rest':'position','skinIndex','skinWeight'),from,first,scale.toArray(),joints.chest],()=>{
  const I=new Uint8Array(4*n),W=new Float32Array(4*n)
  for(let v=0;v<n;v++){
   let neck=0;const rest:[number,number][]=[]
@@ -103,6 +105,7 @@ function limber(g:T.BufferGeometry,from:number[],first:number,scale:T.Vector3){
   const sum=rest.reduce((a,b)=>a+b[1],0)||1
   rest.forEach(([j,w],k)=>{I[4*v+k]=j;W[4*v+k]=w/sum})
  }
+ return {I,W}},'mine')
  for(const [name,a] of Object.entries(g.attributes))if(name!=='skinIndex'&&name!=='skinWeight')out.setAttribute(name,a)
  out.setAttribute('skinIndex',new T.BufferAttribute(I,4));out.setAttribute('skinWeight',new T.BufferAttribute(W,4))
  out.setIndex(g.index);out.boundingSphere=g.boundingSphere;out.boundingBox=g.boundingBox;out.userData={...g.userData}

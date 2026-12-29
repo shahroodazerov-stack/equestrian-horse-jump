@@ -53,7 +53,7 @@ const old=JSON.parse(JSON.stringify({...fresh(),rides:[good],best:{[course.id+'-
 // A ride of the career over the same ground does not.
 assert.equal(bestOf({rides:[{...good,c:{...course,entry:{mount:0,rider:0,name:'A',team:'GER',horse:'B'}}} as Ride]},course),undefined)
 // What is broken is dropped, and the rest stays.
-const fine:Kept=[0,330.5],bad={'brave-autumn':fine,'brave-shore':[0,null],'brave-alps':[-1,300],'brave-heather':[0,300,1],'nowhere':[0,300],[trailsBefore.find(c=>c.land==='autumn')!.id]:[0,300],'brave-jungle':'x'}
+const fine:Kept=[0,330.5],bad={'brave-autumn':fine,'brave-shore':[0,null],'brave-alps':[-1,300],'brave-heather':[0,300,1],'nowhere':[0,300],[trailsBefore().find(c=>c.land==='autumn')!.id]:[0,300],'brave-jungle':'x'}
 assert.deepEqual(checked({...fresh(),trails:bad as never}).trails,{'brave-autumn':fine})
 for(const x of [null,7,'x',[],{}])assert.equal(checked({...fresh(),trails:x as never}).trails,undefined)
 assert.deepEqual(rescued({...fresh(),trails:bad as never}).disk.trails,{'brave-autumn':fine})

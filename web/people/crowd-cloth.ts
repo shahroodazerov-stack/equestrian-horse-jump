@@ -23,7 +23,7 @@ const tops:Record<string,Top[]>={
 }
 const {plain,breton,stripe,gingham,tartan,band,print,melange,yoke,quilt}=Weave
 // The figures of men. Dots and flowers are for the others.
-const men:Record<string,number[]>={seated:[0,2,4,6,9,11,13,14,17,18,20,22,27,28,30,31,34,35,37,38,40],standing:[0,2,4,5,8,12,14],rail:[1,3,5,7,10,12,13,17,20,22,23]}
+export const men:Record<string,number[]>={seated:[0,2,4,6,9,11,13,14,17,18,20,22,27,28,30,31,34,35,37,38,40],standing:[0,2,4,5,8,12,14],rail:[1,3,5,7,10,12,13,17,20,22,23]}
 // Of a hundred who wear it. What is left over is plain.
 const cuts:Record<Exclude<Top,''>,[number,number][]>={
  shirt:[[stripe,.30],[gingham,.20],[tartan,.18]],tee:[[breton,.24],[band,.10],[print,.10]],polo:[[band,.18],[breton,.16]],knit:[[melange,.26],[breton,.18],[band,.14]],

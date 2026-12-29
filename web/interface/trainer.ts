@@ -194,7 +194,9 @@ const dear=(j:Jump)=>!!j.faults||j.word==='stop'||j.word==='out'||j.word==='hit'
 function others(a:Account,named:Jump[]){
  const left=a.jumps.filter((j,i)=>dear(j)&&!named.some(q=>q.index===j.index)&&a.jumps.findIndex(q=>dear(q)&&q.index===j.index)===i),short=(t:string)=>t.charAt(0).toLowerCase()+t.slice(1)
  const cause=(j:Jump)=>{const t=phrase(j.why),by=j.off!==undefined&&Math.abs(j.off)>=.05&&(j.why==='deep'||j.why==='long')?cm(j.off)+' ':'';return t&&left.length<4?` (${by}${short(t)})`:''}
- const rails=left.filter(j=>j.word==='rail'),rest=left.filter(j=>j.word!=='rail'),list=(l:string[])=>listed(l.length>5?[...l.slice(0,4),tr`${l.length-4} more`]:l),down=list(rails.map(j=>j.fence+cause(j)))
+ const rails=left.filter(j=>j.word==='rail'),rest=left.filter(j=>j.word!=='rail'),list=(l:string[])=>listed(l.length>5?[...l.slice(0,4),tr`${l.length-4} more`]:l),why=new Set(rails.map(cause)),
+  // One reason for all of them is said once.
+  down=why.size===1?list(rails.map(j=>j.fence))+[...why][0]:list(rails.map(j=>j.fence+cause(j)))
  return [down&&(named.some(j=>j.word==='rail')?tr`Also down: ${down}.`:tr`Down: ${down}.`),rest.length?tr`Also: ${list(rest.map(j=>tr`${short(called[j.word]??called.rail!)} at ${j.fence}`+cause(j)))}.`:''].filter(Boolean).join(' ')
 }
 // The same mistake where nothing fell: it makes a habit out of one rail.

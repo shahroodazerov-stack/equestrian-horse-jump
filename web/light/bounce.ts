@@ -23,6 +23,7 @@ import {turfAt} from '../nature/show-turf'
 import {equirect} from '../photo-sky'
 import {pieces} from '../people/suit'
 import {onVenue} from '../venue/parts'
+import {Block} from '../engine/render/block'
 import {hair,offTheHair} from './coat'
 import {most,pairIn,shade} from './contact'
 import {openAt} from './nooks'
@@ -63,7 +64,7 @@ const fuzz={cloth:'.90',hair:'.36',none:'0.',suit:'.90*sheens_[kind_].w',coat:'.
  const plain=/^tack-(leather|steel|rein|rope|shell|guard)|^hair-\d(true|false),true,false|^single-hair|^living-|^own-ha|^onBeforeCompile|^cast-body/
 const fibres=(id:string)=>fuzz[plain.test(id)?'none':/^hide-|^hair-/.test(id)?'hair':/^tack-suit/.test(id)?'suit':/^tack-sleeve/.test(id)?'coat':'cloth']
 const pars=`
- uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,skyAround[9];uniform vec2 shadowTurn;uniform float evenSky,faceGleam;uniform vec4 rimA[${most}],rimB[${most}];
+ uniform sampler2D groundLight;
  // How much of the light from behind a point of his outline reaches it: his own body, his horse and
  // his arms may stand there. The ray goes on from the eye through the point, past the capsules.
  float freeBehind(vec3 p,vec3 d){
@@ -110,6 +111,8 @@ const pars=`
  }
 `
 const underAt={value:new T.Vector3()}
+const shared=new Block('EqPlace',{groundBox:'vec4',shadowAt:'vec4',bodyAt_:'vec3',evenSky:'float',groundSky:'vec3',faceGleam:'float',groundSun:'vec3',roomEye:'vec3',roomHalf:'vec3',shadowTurn:'vec2',skyAround:['vec3',9],rimA:['vec4',most],rimB:['vec4',most]},
+ ()=>({...place,bodyAt_:underAt,skyAround:place.around,rimA:shade.bodyA,rimB:shade.bodyB}))
 // A shirt and its collar hang over the horse. What they see below is his neck and the rider's own lap, dark and
 // without a colour, and only past both of them the lawn: half of the light from below, and a third of its colour.
 // With all of it white linen was as green as a leaf in the shade, beside a cheek that was not (89 98 76 of 255).
@@ -139,9 +142,9 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
  const more=/^hide-|^hair-/.test(id)?'1.5':'1.2'
  m.customProgramCacheKey=()=>id+'-place'+(cloudy?'-clouds':'')
  m.onBeforeCompile=(shader,r)=>{
-  compile.call(m,shader,r);Object.assign(shader.uniforms,place,{skyAround:place.around,bodyAt_:underAt,rimA:shade.bodyA,rimB:shade.bodyB})
+  compile.call(m,shader,r);shader.uniforms.groundLight=place.groundLight;if(r)shared.ready(r)
   const mirror=T.ShaderChunk.envmap_physical_pars_fragment.replaceAll('envMapRotation * reflectVec','envMapRotation * roomRay(cameraPosition-vViewPosition*mat3(viewMatrix),reflectVec)')
-  shader.fragmentShader=(guest?'#define PLACED_\n':'')+`#define PLACE_ ${more}\n`+pars+shader.fragmentShader
+  shader.fragmentShader=(guest?'#define PLACED_\n':'')+`#define PLACE_ ${more}\n`+shared.glsl+pars+shader.fragmentShader
    // The older light of a hall by the place, web/riding-light.ts, says the same less exactly.
    .replace(/reflectedLight\.indirectDiffuse\*=[^;]*fetchX[^;]*;/,'')
    .replace('#include <envmap_physical_pars_fragment>',mirror)
@@ -197,13 +200,19 @@ const side=96
 const flat=(x:number)=>T.DataUtils.fromHalfFloat(x)
 // Six pictures from the middle of the ring: colour before the open sky.
 function cubeOf(r:T.WebGLRenderer,sc:T.Scene,at:T.Vector3):Face[]{
- const eye=new T.PerspectiveCamera(90,1,.3,1200),target=new T.WebGLRenderTarget(side,side,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
- const out:Face[]=[]
- for(const [x,y,z,ux,uy,uz] of [[1,0,0,0,1,0],[-1,0,0,0,1,0],[0,1,0,0,0,1],[0,-1,0,0,0,1],[0,0,1,0,1,0],[0,0,-1,0,1,0]]){
+ // All six lie in one picture, side by side: reading back waits until the card has done everything it was given.
+ const eye=new T.PerspectiveCamera(90,1,.3,1200),target=new T.WebGLRenderTarget(6*side,side,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
+ const out:Face[]=[],turns:T.Matrix4[]=[],all=new Uint16Array(4*side*6*side);target.scissorTest=true
+ for(const [i,[x,y,z,ux,uy,uz]] of [[1,0,0,0,1,0],[-1,0,0,0,1,0],[0,1,0,0,0,1],[0,-1,0,0,0,1],[0,0,1,0,1,0],[0,0,-1,0,1,0]].entries()){
+  target.viewport.set(i*side,0,side,side);target.scissor.copy(target.viewport)
   eye.position.copy(at);eye.up.set(ux,uy,uz);eye.lookAt(at.x+x,at.y+y,at.z+z);eye.updateMatrixWorld()
   r.setRenderTarget(target);r.clear();r.render(sc,eye);r.shadowMap.autoUpdate=false
-  const data=new Uint16Array(4*side*side);r.readRenderTargetPixels(target,0,0,side,side,data)
-  out.push({data,to:new T.Matrix4().extractRotation(eye.matrixWorld).transpose()})
+  turns.push(new T.Matrix4().extractRotation(eye.matrixWorld).transpose())
+ }
+ r.readRenderTargetPixels(target,0,0,6*side,side,all)
+ for(const [i,to] of turns.entries()){
+  const data=new Uint16Array(4*side*side);for(let j=0;j<side;j++)data.set(all.subarray(4*side*(6*j+i),4*side*(6*j+i+1)),4*side*j)
+  out.push({data,to})
  }
  target.dispose()
  return out
@@ -274,7 +283,8 @@ const lum=(v:{x:number,y:number,z:number})=>.2126*v.x+.7152*v.y+.0722*v.z
 
 onVenue('bounce',({scene,course,low,sun})=>{
  const old=scene.getObjectByName('Diffuse surround') as T.LightProbe|undefined
- if(low||!old||course.mode===2||!(scene.environment instanceof T.DataTexture))return
+ // Performance too: it is drawn once for a place. With the light of the open sky alone a bay in the hall of Paris was twice as bright as on Cinematic, and orange.
+ if(!old||course.mode===2||!(scene.environment instanceof T.DataTexture))return
  const dress=course.mode===1,box:Box=dress?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128},eye=new T.Vector3(0,1.6,dress?-30:0)
  const sward=!course.home&&!course.circuit?.sand&&!dress?upFromTurf(stops[course.circuit?.site??0].place):[1,1,1]
  const first=scene.environment as T.DataTexture,wide=first.image.width,tall=first.image.height,far=first.image.data as unknown as Uint16Array
@@ -384,6 +394,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
   place.evenSky.value=smooth(.27,.50,above/(above+ahead+1e-4))*smooth(.6,1.4,above)
   if(lamp.much){const {x,y,z}=lamp.to,c=place.around.value,lean=lamp.much/4.093;[lamp.much/3.545,lean*y,lean*z,lean*x].forEach((k,i)=>c[i].addScaledVector(warm,k))}
   for(const m of coat)if(m instanceof T.MeshStandardMaterial){m.userData.mirror??=m.envMapIntensity;m.envMapIntensity=m.userData.mirror*now*kept}
+  shared.send(r)
  }
  return {change(){stale=true},dispose(){scene.onBeforeRender=before;ground?.dispose();mirror?.dispose();inside?.free();if(place.groundLight.value===ground?.texture)place.groundLight.value=null;hair.open.value=1}}
 })

@@ -1,5 +1,6 @@
 import type {Course} from '../content/courses'
-import {like} from '../content/circuit'
+import {hallInto} from './engine/hall'
+import {like,stops} from '../content/circuit'
 import {atHome} from '../content/home'
 
 // Approximate excess path lengths in metres from the boards, nearest
@@ -20,11 +21,17 @@ const rings=[
 // The ring at home has a rail and no boards. What little comes back is from the long side
 // of the barn and from the edge of the wood.
 const yard=[29,64,118,205] as const
+// Halls as they really are. Bercy is a bowl of concrete under a grid of steel, with cloth on the
+// seats and twelve thousand people on them, built for concerts: it is dry for its size.
+const bowls:Record<string,{ring:readonly [number,number,number,number,number,number],decay:number}>={
+ palexpo:{ring:[9,27,46,58,.80,2000],decay:1.6},
+ bercy:{ring:[7,19,37,64,.84,2200],decay:1.7}
+}
 export function acoustic(c:Course){
  if(atHome(c))return {taps:yard.map((metres,i)=>({time:metres/343,level:[.030,.034,.020,.010][i],pan:[-.55,-.3,.4,.1][i],cut:2100/(1+metres*.008)})),decay:0}
  const site=c.circuit?.site??0
- const enclosed=site===5||site===8
- const [a,b,d,e,wet,cut]=rings[like(site)]
+ const hall=stops[site].hall?bowls[stops[site].hall!]:undefined,enclosed=!!hall||site===5||site===8
+ const [a,b,d,e,wet,cut]=hall?.ring??rings[like(site)]
  const gain=c.mode===2?.042:c.mode===1?.48:wet
  const paths=[a,b,d,e]
  const early=enclosed?[.142,.127,.098,.069]:[.101,.079,.049,.029]
@@ -34,32 +41,36 @@ export function acoustic(c:Course){
  }))
  // Glass, iron and stone let a sound go round for seconds. Paris is a nave of glass, 45 m
  // to the top of its dome. The hall of Geneva is as wide, but low and full of cloth.
- const decay=enclosed?(site===5?4.2:2.3):0
+ const decay=hall?.decay??(enclosed?(site===5?4.2:2.3):0)
  return {taps,decay}
 }
 
 // The room itself, once for each: noise that thins out, every pitch in a time of its own.
 // High notes die first in the air. A tenth of a second passes before the far wall answers.
 const rooms=new Map<string,AudioBuffer>()
-export function roomOf(a:BaseAudioContext,decay:number){
- const id=decay+' '+a.sampleRate,known=rooms.get(id);if(known)return known
- const n=Math.round(a.sampleRate*Math.min(5,decay*1.1)),b=a.createBuffer(2,n,a.sampleRate),step=1/a.sampleRate
- let seed=1900
- for(let ear=0;ear<2;ear++){
-  const d=b.getChannelData(ear),low=1-Math.exp(-2*Math.PI*320*step),high=1-Math.exp(-2*Math.PI*2200*step),thin=1-Math.exp(-2*Math.PI*90*step)
-  const fall=[1.15,.86,.3].map(k=>Math.exp(-6.91*step/(decay*k))),e=[.8,1,.7]
-  let p=0,q=0,r=0
-  for(let i=Math.round((.041+.011*ear)*a.sampleRate);i<n;i++){
+// In script what engine/stream/src/hall.cpp does ten times as fast.
+export function hallHere(left:Float32Array,right:Float32Array,{step,low,high,thin,fall,start,fade}:Parameters<typeof hallInto>[2]){
+ let seed=1900,sum=0
+ for(const [ear,d] of [left,right].entries()){
+  const n=d.length,e=[.8,1,.7];let p=0,q=0,r=0
+  for(let i=start[ear];i<n;i++){
    seed=Math.imul(seed,1664525)+1013904223|0;const x=seed/2147483648
    p+=low*(x-p);q+=high*(x-q);r+=thin*(p-r)
    const rise=Math.min(1,(i*step-.04)/.09)
    d[i]=rise*((p-r)*2.2*e[0]+(q-p)*e[1]+(x-q)*e[2]*.5);for(let k=0;k<3;k++)e[k]*=fall[k]
   }
   // The end meets silence.
-  for(let i=0,m=Math.round(.2*a.sampleRate);i<m;i++)d[n-1-i]*=i/m
+  for(let i=0;i<fade;i++)d[n-1-i]*=i/fade
+  for(const x of d)sum+=x*x
  }
- let sum=0;for(let ear=0;ear<2;ear++)for(const x of b.getChannelData(ear))sum+=x*x
- const even=1/Math.sqrt(sum/2);for(let ear=0;ear<2;ear++){const d=b.getChannelData(ear);for(let i=0;i<n;i++)d[i]*=even}
+ const even=1/Math.sqrt(sum/2);for(const d of [left,right])for(let i=0;i<d.length;i++)d[i]*=even
+}
+export function roomOf(a:BaseAudioContext,decay:number){
+ const id=decay+' '+a.sampleRate,known=rooms.get(id);if(known)return known
+ const n=Math.round(a.sampleRate*Math.min(5,decay*1.1)),b=a.createBuffer(2,n,a.sampleRate),step=1/a.sampleRate
+ const [l,r]=[b.getChannelData(0),b.getChannelData(1)],slow=(hertz:number)=>1-Math.exp(-2*Math.PI*hertz*step)
+ const how={step,low:slow(320),high:slow(2200),thin:slow(90),fall:[1.15,.86,.3].map(k=>Math.exp(-6.91*step/(decay*k))),start:[0,1].map(ear=>Math.round((.041+.011*ear)*a.sampleRate)),fade:Math.round(.2*a.sampleRate)}
+ if(!hallInto(l,r,how))hallHere(l,r,how)
  rooms.set(id,b);return b
 }
 

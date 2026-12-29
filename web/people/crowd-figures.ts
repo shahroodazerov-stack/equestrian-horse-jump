@@ -9,16 +9,22 @@ import {recorded,signals} from './crowd-restless'
 import {climb,joints,legs as legsOf,twoSteps,walk} from './crowd-walk'
 import {actor,bearing,natures,restless,swings as comesRound,tie,toBoard,type Nature,notices} from './crowd-acting'
 import {ASKS,ask,compiled,HOLD,STEP,LAID,MOST,scripted,WHERE,type Bodies} from './crowd-body'
+import {sitting} from './crowd-reach'
+import {grounded,seatHigh,wayAt} from './on-grass'
 import {buildOf,does,doing,type Tool} from './crowd-tasks'
-import {girth,trousers,trousersGL} from './crowd-bodies'
+import {bared,girth,hemGL,trousers,trousersGL} from './crowd-bodies'
 import {closed} from './crowd-hands'
 import {buttons,clothGL,creases} from './crowd-cloth'
 import {hairOf,headGL,sight,type Sight,scarves} from './crowd-heads'
 import {crowdLight,crowdLit,toneOf} from './crowd-light'
-import {picture} from '../view/textures'
+import {hemmed} from './crowd-wardrobe'
+import {only,picture} from '../view/textures'
+import {shaded} from './roofs'
 import {eachPicture,near,neighbourhood,share,type Lens} from './crowd-near'
-import {handed} from './crowd-rest'
-import {heads,unit,unpack,type Couple,type Shape} from './crowd-pack'
+import {handed,rests} from './crowd-rest'
+import {Company,order} from './crowd-company'
+import {frameOf,loadScans,scanned,scanOf,type ScanFrame,type ScanName,type Wear} from './crowd-scans'
+import {carrier,heads,unit,unpack,type Couple,type Shape} from './crowd-pack'
 import type {Mood} from './crowd-mood'
 import {movers} from './crowd-motion'
 import {folded,leaning,smooth} from './crowd-smooth'
@@ -34,6 +40,9 @@ import type {Frame} from './cast-pack'
 // The switch. Off, everybody stays a card.
 export const nearFigures={on:true}
 type Member={shape:Shape,layer:number,eye:number[]}
+// Who lends the scans a bearing: men and women of the public, the first who knows a pose.
+const lent:Record<'standing'|'seated'|'rail',{men:string[],women:string[]}>={standing:{men:['standing28','standing23','job3'],women:['standing27','standing21','job3']},seated:{men:[],women:[]},rail:{men:[],women:[]}},scanFrames=new Map<string,ScanFrame>()
+const women=new Set<ScanName>(['carla','claudia','sophia','kana']),isWoman=(n:string)=>women.has(n as ScanName)||/^[fpwgs]\d/.test(n)
 let poses:string[]=[],loading:Promise<void>|undefined
 const members=new Map<string,Member>();let couples=new Map<number,Couple>()
 // How rough each kind of surface is. Rain puts its own film around the same line, so there is only one of it.
@@ -42,10 +51,17 @@ const rough='kind_<.5?.9:kind_<1.5?shine_>.93?.12:.62-.26*shine_:kind_<2.5?.58:k
 let pictures:T.Texture[]=[]
 export function loadFigures(){
  return loading??=(async()=>{
-  const [file,...sheets]=await Promise.all([fetch('./crowd/near.bin'),...['figures','figures-slope','figures-far','heads','heads-slope'].map(n=>picture('crowd/'+n,{srgb:!n.endsWith('-slope'),layers:heads,anisotropy:4,share:true})),loadCast().catch(e=>console.warn('Nobody of the story: '+(e as Error).message))]);if(!file.ok)return
+  const [file,...sheets]=await Promise.all([fetch('./crowd/near.bin'),...['figures','figures-slope','figures-far','heads','heads-slope'].map(n=>picture('crowd/'+n,{srgb:!n.endsWith('-slope'),layers:heads,anisotropy:4,share:true,some:true})),loadCast().catch(e=>console.warn('Nobody of the story: '+(e as Error).message)),loadScans().catch(e=>console.warn('Nobody was scanned: '+(e as Error).message))]);if(!file.ok)return
   const pack=await unpack(await file.arrayBuffer());poses=joined(pack.poses);couples=pack.couples;tie(poses)
-  pictures=sheets.slice(0,5) as T.Texture[];let k=0;for(const f of pack.people.values()){closed(f.shape);members.set(f.key,{shape:f.shape,layer:f.layer,eye:f.eye});if(!(++k%8))await new Promise(r=>setTimeout(r))}
+  pictures=sheets.slice(0,5) as T.Texture[];let k=0;for(const f of pack.people.values()){closed(f.shape,undefined,f.key);members.set(f.key,{shape:f.shape,layer:f.layer,eye:f.eye});if(!(++k%8))await new Promise(r=>setTimeout(r))}
  })().catch(e=>console.warn('No near figures: '+(e as Error).message))
+}
+// How the body of a scan takes the bearing of ours. Made when somebody first needs it.
+function frameFor(key:string){
+ const known=scanFrames.get(key);if(known)return known
+ const i=scanOf(key),[,name,kind]=key.split('-') as [string,string,'standing'|'seated'|'rail'];if(i<0)return
+ const all=[...lent[kind][isWoman(name)?'women':'men'],...[...members.keys()].filter(k=>k.startsWith(kind))].map(k=>members.get(k)?.shape).filter(q=>!!q);if(!all.length)return
+ const made=frameOf(i,all,poses.length);scanFrames.set(key,made);return made
 }
 // The people of the story bring poses of their own, behind those that all others share.
 function joined(all:string[]){
@@ -65,10 +81,18 @@ export function slim(l:{n:number,position:Int16Array,skin:Uint8Array},joints:Arr
   for(let e=0;e<3;e++)to[at+i*4+e]=c[e]+.94*t*a[e]+.60*(d[e]-t*a[e])
  }
 }
+const whole_=new Float32Array(26*4)
+// A turn, and where it carries a joint, as the shader wants them.
+function put_(D:Float32Array,r:number,x:number,y:number,z:number,w:number,J:Float32Array,j:number,A:Float32Array,a:number){
+ const jx=J[j],jy=J[j+1],jz=J[j+2],cx=2*(y*jz-z*jy),cy=2*(z*jx-x*jz),cz=2*(x*jy-y*jx),tx=A[a]-(jx+w*cx+y*cz-z*cy),ty=A[a+1]-(jy+w*cy+z*cx-x*cz),tz=A[a+2]-(jz+w*cz+x*cy-y*cx)
+ D[r]=x;D[r+1]=y;D[r+2]=z;D[r+3]=w;D[r+4]=.5*(tx*w+ty*z-tz*y);D[r+5]=.5*(ty*w+tz*x-tx*z);D[r+6]=.5*(tz*w+tx*y-ty*x);D[r+7]=-.5*(tx*x+ty*y+tz*z)
+}
 const joints_=[10,12,11,13,5] // both elbows and wrists, and the head
-const keyOf=(g:Guest)=>g.figure??g.sheet+g.who
-const twoOf=(g:Guest)=>g.job?undefined:g.sheet==='rail'?couples.get(g.who??0):undefined
-export const hasFigure=(g:Guest)=>{if(isStar(g.job))return nearFigures.on&&!!packOf(g.job);const two=twoOf(g);return nearFigures.on&&(two?two.of.every(k=>members.has('rail'+k)):members.has(keyOf(g)))}
+const keyOf=(g:Guest)=>g.scan?scanKey(g):g.figure??g.sheet+g.who
+const twoOf=(g:Guest)=>g.job||g.scan?undefined:g.sheet==='rail'?couples.get(g.who??0):undefined
+export const pairOf=(who:number)=>couples.get(who)?.of
+export const hasFigure=(g:Guest)=>{if(isStar(g.job))return nearFigures.on&&!!packOf(g.job);const two=twoOf(g);return nearFigures.on&&(g.scan?scanOf(scanKey(g))>=0:two?two.of.every(k=>members.has('rail'+k)):members.has(keyOf(g)))}
+const scanKey=(g:Guest)=>'scan-'+g.scan+'-'+g.sheet
 // The same bearing with left and right exchanged.
 const swapped=new WeakMap<Float32Array,Map<number,Float32Array>>()
 function otherArm(turns:Float32Array,at:number){
@@ -76,18 +100,33 @@ function otherArm(turns:Float32Array,at:number){
  t=new Float32Array(104);for(let b=0;b<26;b++){const r=at+(b<6?b:b^1)*4;t[b*4]=-turns[r];t[b*4+1]=-turns[r+1];t[b*4+2]=turns[r+2];t[b*4+3]=turns[r+3]}
  known.set(at,t);return t
 }
-const wide=68,{sin,cos,atan2,sqrt,hypot,min,max,abs,PI}=Math
+// A chair is higher than the stool of the jump crew: the hips go up, and the thighs come down for it, so that
+// the knees and the feet stay where they are. How the hands and the back go with it says crowd-reach.ts.
+const stoolHip=.455,chairHip=.535,seats=new WeakMap<Float32Array,Map<number,Float32Array>>()
+function seated_(turns:Float32Array,at:number,J:Float32Array,chair:boolean,way:number){
+ let known=seats.get(turns);if(!known)seats.set(turns,known=new Map());const key=at*16+way*2+ +chair;let t=known.get(key);if(!t)known.set(key,t=sitting(turns,at,J,way,chair?chairHip-stoolHip:0));return t
+}
+// On the grass: the legs of the one who sits there, and the arms too where they have nothing else to do.
+const lawns=new WeakMap<Float32Array,Map<number,Float32Array>>()
+function lawn_(turns:Float32Array,at:number,J:Float32Array,way:number,fall:number,hands:boolean){
+ let known=lawns.get(turns);if(!known)lawns.set(turns,known=new Map());const f=Math.round(max(0,min(.5,fall))*10),key=((at*8+way)*8+f)*2+ +hands;let t=known.get(key);if(!t)known.set(key,t=grounded(turns,at,J,way,f/10,hands));return t
+}
+const legs_={seated:hemmed('seated'),standing:hemmed('standing'),rail:hemmed('rail')}
+const wide=72,{sin,cos,atan2,sqrt,hypot,min,max,abs,PI}=Math
 const bind=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;
  attribute vec4 limb,pull,faceA,faceB;attribute float tilt;
  vec3 unfold(float n){vec2 o=vec2(floor((n+32768.)/256.),mod(n+32768.,256.))/127.5-1.;float y=1.-abs(o.x)-abs(o.y),t=max(0.,-y);return normalize(vec3(o.x-(o.x>=0.?t:-t),y,o.y-(o.y>=0.?t:-t)));}
+${hemGL}
  // Centroid: at an outline the middle of a pixel lies beyond the triangle, and its place on the picture on somebody else's sleeve.
  varying vec3 at_,rest_,slant_;varying vec4 turn_;centroid varying vec2 on_;varying vec4 around;flat varying int slot_;flat varying float layer_,what_,wear_;varying vec3 bent_;
  vec3 posed(){
   slot_=int(getIndirectIndex(gl_DrawID));vec4 mood_=SLOT(55),set_=SLOT(54);layer_=set_.x;what_=limb.w;bool light=what_>7.5;on_=light?uv/8192.:uv/1024.;
   rest_=position/6000.;vec3 p=light?rest_:rest_+(faceA.xyz*mood_.y+faceB.xyz*mood_.z+vec3(faceA.w,faceB.w,0.)*mod(mood_.w,2.))/2000.;
   float thing=floor(pull.w*255.+.5);wear_=floor(thing/16.);thing-=16.*wear_;if(thing>.5){vec3 hand=SLOT(57).xyz;p=hand+(p-hand)*(thing<1.5?SLOT(56).x:thing<2.5?SLOT(56).y:SLOT(56).z);}
+  // A bare leg is slimmer than what somebody else wore for the picture: from the hem down it is drawn in toward its own middle, most at the ankle.
+  {float own_=SLOT(59).w;if(own_>1.5&&own_<4.&&(what_<.5||what_>7.5&&what_<8.5)&&rest_.y<-.20){float y=rest_.y,k=smoothstep(hem_(own_)+.01,hem_(own_)-.03,y)*(.13+.20*smoothstep(-.52,-.74,y))*(1.-smoothstep(-.775,-.815,y));vec2 mid=vec2(.022-.045*smoothstep(-.35,-.62,y),(.125-.13*(y+.30))*sign(rest_.z));p.xz=mix(p.xz,mid,k);}}
   // A nose and brows look through glasses that lie close.
   if(limb.w>4.5&&limb.w<5.5&&uv.y>944.&&uv.x>87.&&uv.x<229.)p.x+=.005;
   // A sleeve. How far its arm is bent, how much this place looks into the bend, and how far above the elbow it lies. Cloth
@@ -130,30 +169,26 @@ const dressing=(m:T.Material,stage:{value:T.DataTexture})=>(s:T.WebGLProgramPara
   #endif
   #include <shadowmap_vertex>`).replace('#include <uv_vertex>','').replace('#include <uv_pars_vertex>','')
 }
-// A mesh that hands its own lists to one draw with many pieces.
-class Company extends T.Mesh{
- isBatchedMesh=true;_multiDrawInstances=null;_colorsTexture=null;colorTexture=null
- _multiDrawStarts:Int32Array;_multiDrawCounts:Int32Array;_multiDrawCount=0;_matricesTexture=new T.DataTexture(new Float32Array(64),4,4,T.RGBAFormat,T.FloatType);_indirectTexture:T.DataTexture
- constructor(g:T.BufferGeometry,m:T.Material,public slots:number){
-  super(g,m);this._multiDrawStarts=new Int32Array(slots);this._multiDrawCounts=new Int32Array(slots);this._indirectTexture=order(slots);this._matricesTexture.needsUpdate=true
- }
-}
-const order=(n:number)=>{const w=Math.ceil(sqrt(n)),t=new T.DataTexture(new Uint32Array(w*w),w,w,T.RedIntegerFormat,T.UnsignedIntType);t.needsUpdate=true;return t}
 
-export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number},ringed:{value:number},turns:{value:number},browns:{value:number}},most:number,rain?:Rain,jobs:Guest[]=[],hall=false,worn:{seat(lines:number,who:(row:number)=>number):void}[]=[]){
+export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number},ringed:{value:number},turns:{value:number},browns:{value:number},bared:{value:number}},most:number,rain?:Rain,jobs:Guest[]=[],hall=false,worn:{seat(lines:number,who:(row:number)=>number):void}[]=[]){
  // A card with two people on it becomes two figures, each at half an arm from the middle.
  const crew:Guest[]=[],turnsOf:(Float32Array|undefined)[]=[],acts:(string|undefined)[]=[],firstOf=new Int32Array(list.length+1)
  list.forEach((g,i)=>{
   firstOf[i]=crew.length;if(!g.near)return
   const two=twoOf(g);if(!two){crew.push(g);return}
-  for(const k of [0,1]){const way=(k?1:-1)*.225*g.size*(g.mirror?-1:1);turnsOf[crew.length]=two.turns[k];acts[crew.length]=two.acts[k];crew.push({...g,x:g.x-Math.cos(g.yaw)*way,z:g.z+Math.sin(g.yaw)*way,who:two.of[k],phase:g.phase+k*1.7,cloth:k?two.quiet:g.cloth})}
+  for(const k of [0,1]){const way=(k?1:-1)*.225*g.size*(g.mirror?-1:1);turnsOf[crew.length]=two.turns[k];acts[crew.length]=two.acts[k];crew.push({...g,x:g.x-Math.cos(g.yaw)*way,z:g.z+Math.sin(g.yaw)*way,who:two.of[k],phase:g.phase+k*1.7,cloth:k?two.quiet:g.cloth,...g.pair?.[k]})}
  });firstOf[list.length]=crew.length;const hired=crew.length;crew.push(...jobs.filter(g=>!isStar(g.job)&&hasFigure(g)))
- const present=[...new Set(crew.map(keyOf))],known=new Map(present.map((k,i)=>[k,i])),stars=jobs.filter(g=>isStar(g.job)&&hasFigure(g)),own=[...crew.map(q=>known.get(keyOf(q))!),...stars.map((_,i)=>present.length+i)]
+ // Those who were scanned come behind the others: they have a skin of their own.
+ const present=[...new Set(crew.map(keyOf))].sort((a,b)=>+a.startsWith('scan-')-+b.startsWith('scan-')),drawn=present.filter(k=>!k.startsWith('scan-')),taken=present.slice(drawn.length).map(k=>frameFor(k)!),known=new Map(present.map((k,i)=>[k,i])),stars=jobs.filter(g=>isStar(g.job)&&hasFigure(g)),own=[...crew.map(q=>known.get(keyOf(q))!),...stars.map((_,i)=>present.length+i)]
  if(!stars.length&&(!present.length||most<=0))return undefined
  crew.push(...stars)
- const slots=most+90+crew.length-hired,team=present.map(k=>members.get(k)!),frames:(Shape|Frame)[]=[...team.map(m=>m.shape),...stars.map(g=>packOf(g.job!)!.frame)]
+ // Those who stand still at their work, a line of the stage for each below all the others: see `stand`.
+ // A big ground has more of them than there are lines. First come those on the sand, then those behind the rail, and last who stands up in a house.
+ const off=(i:number)=>{const p=crew[i];return hypot(max(0,abs(p.x)-41),max(0,abs(p.z)-60))+(abs(p.y)>.5?30:0)}
+ const posts=crew.map((_,i)=>i).filter(i=>i>=hired&&(!crew[i].walk||crew[i].job==='hand')&&!isStar(crew[i].job)).sort((a,b)=>off(a)-off(b)).slice(0,120)
+ const slots=most+90+crew.length-hired,lines_all=slots+posts.length,team=drawn.map(k=>members.get(k)!),frames:(Shape|Frame|ScanFrame)[]=[...team.map(m=>m.shape),...taken,...stars.map(g=>packOf(g.job!)!.frame)]
  // Everybody who may come, one after the other in the same buffers.
- const rounds=most>0&&near.finest()>0?team.map(m=>smooth(m.shape)):[],verts=team.reduce((n,m,i)=>n+m.shape.n+m.shape.far.n+(rounds[i]?.n??0),0),index=new Uint32Array(team.reduce((n,m,i)=>n+m.shape.full.length+m.shape.lite.length+m.shape.far.index.length+(rounds[i]?.index.length??0),0)),position=new Int16Array(verts*4),uv=new Int16Array(verts*2),skin=new Uint8Array(verts*8),face=new Int8Array(verts*8),runs:number[][]=[]
+ const rounds=most>0&&near.finest()>0?team.map((m,i)=>smooth(m.shape,present[i])):[],verts=team.reduce((n,m,i)=>n+m.shape.n+m.shape.far.n+(rounds[i]?.n??0),0),index=new Uint32Array(team.reduce((n,m,i)=>n+m.shape.full.length+m.shape.lite.length+m.shape.far.index.length+(rounds[i]?.index.length??0),0)),position=new Int16Array(verts*4),uv=new Int16Array(verts*2),skin=new Uint8Array(verts*8),face=new Int8Array(verts*8),runs:number[][]=[]
  let v=0,k=0
  for(const [i,{shape:q}] of team.entries()){
   position.set(q.position,v*4);uv.set(q.uv,v*2);skin.set(q.skin,v*8);face.set(q.face,v*8)
@@ -172,8 +207,10 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  g.setAttribute('position',new T.InterleavedBufferAttribute(p4,3,0));g.setAttribute('tilt',new T.InterleavedBufferAttribute(p4,1,3));g.setAttribute('uv',new T.BufferAttribute(uv,2))
  g.setAttribute('limb',new T.InterleavedBufferAttribute(s,4,0));g.setAttribute('pull',new T.InterleavedBufferAttribute(s,4,4,true));g.setAttribute('faceA',new T.InterleavedBufferAttribute(f,4,0));g.setAttribute('faceB',new T.InterleavedBufferAttribute(f,4,4))
  g.setIndex(new T.BufferAttribute(index,1));g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
- const data=new Float32Array(wide*slots*4),stage={value:new T.DataTexture(data,wide,slots,T.RGBAFormat,T.FloatType)};stage.value.needsUpdate=true
+ const data=new Float32Array(wide*lines_all*4),stage={value:new T.DataTexture(data,wide,lines_all,T.RGBAFormat,T.FloatType)};stage.value.needsUpdate=true
  const [tiles,slopes,smalls,faces,faceSlopes]=pictures;let filled=false;const crease=creases()
+ // Of a hundred and eleven people a ring shows ten or thirty. Only their pictures go to the card.
+ const [place]=pictures.map(t=>only(t,team.map(m=>m.layer))),lies=team.map(m=>place(m.layer))
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9});m.side=T.DoubleSide
  const dress=dressing(m,stage)
  m.onBeforeCompile=q=>{
@@ -199,7 +236,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   vec3 sunned=mix(vec3(.87,.825,.78),vec3(1.05,1.045,1.04),SLOT(65).z);
   if(light){
    vec4 s_=texture(smalls,vec3(on_,layer_)),dye=SLOT(53);if(head_>0.)s_.rgb=mix(s_.rgb,textureGrad(heads,vec3(hu_,layer_),hx_,hy_).rgb,head_);if(kind_>4.5&&hall_>.5)discard;if(SLOT(60).w>.5)s_.rgb=crewShirt(s_.rgb,dye.rgb);float own_=smoothstep(.34,.70,s_.a),dark_=1.;if(rest_.y<-.80&&(kind_<.5||kind_>2.5))s_.rgb=shoes_(s_.rgb,SLOT(59).w);else if(kind_>.5&&kind_<1.5)s_.rgb=skin_(s_.rgb)*sunned;
-   if(kind_<.5){if(own_<.5)s_.rgb=rest_.y<-.04||s_.a>.10&&rest_.y<.20?trousers_(s_.rgb,SLOT(59).w):from_.y>.03||from_.x>.08&&from_.y>-.03?cap_(s_.rgb,SLOT(59).w):s_.rgb;vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.35*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
+   if(kind_<.5){if(own_<.5)s_.rgb=rest_.y<-.04||s_.a>.10&&rest_.y<.20?trousers_(s_.rgb,SLOT(59).w,rest_.y):from_.y>.03||from_.x>.08&&from_.y>-.03?cap_(s_.rgb,SLOT(59).w):s_.rgb;vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.35*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
    diffuseColor.rgb=s_.rgb*mix(vec3(.88),dye.rgb,own_)*SLOT(54).y*dark_;
    // Here too hair begins on the skin and the body of it further in. A wreath around a bald head was a grey box at the temple.
    if(kind_>.5&&kind_<2.5&&from_.x>-.05){
@@ -247,10 +284,13 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   // What takes a colour is grey on the picture, and so are some scarves. Compressing left a breath of green and pink on them.
   if(kind_<.5&&wear_<1.5){float l=dot(c_.rgb,vec3(.2126,.7152,.0722)),most=max(c_.r,max(c_.g,c_.b));c_.rgb=mix(l*vec3(.97,1.,1.06),c_.rgb,wear_*smoothstep(.16,.42,1.-min(c_.r,min(c_.g,c_.b))/max(most,.001)));if(own_>.5)c_.rgb=vec3(l);}
   // White shoes and caps are the first thing one sees in the sun, and nobody should see them first.
-  if(rest_.y<-.80&&(kind_<.5||kind_>2.5))c_.rgb=shoes_(c_.rgb,SLOT(59).w);else if(kind_>2.5&&kind_<3.5)c_.rgb=min(c_.rgb,vec3(.58));else if(kind_>.5&&kind_<1.5)c_.rgb=skin_(c_.rgb)*sunned;
+  if(rest_.y<-.80&&(kind_<.5||kind_>2.5))c_.rgb=shoes_(c_.rgb,SLOT(59).w);else if(kind_>2.5&&kind_<3.5)c_.rgb=min(c_.rgb,vec3(.58));else if(kind_>.5&&kind_<1.5){
+   // Under the hair that is laid on, in the nape and behind the ears, the picture has its own, and that was black below a fair head.
+   float dark=smoothstep(.060,.018,dot(c_.rgb,vec3(.2126,.7152,.0722)))*smoothstep(.012,-.022,from_.x)*smoothstep(-.125,-.095,from_.y);
+   c_.rgb=mix(skin_(c_.rgb)*sunned,max(c_.rgb,ink_(SLOT(66).w)*.62*(.75+14.*dot(c_.rgb,vec3(.3333)))),dark);}
   if(kind_<.5){
    // Trousers go on under a shirt, and where it rides up they are not of another colour.
-   if(own_<.5)c_.rgb=rest_.y<-.04||wear_>1.5&&rest_.y<.20?trousers_(c_.rgb,SLOT(59).w):from_.y>.03||from_.x>.08&&from_.y>-.03?cap_(c_.rgb,SLOT(59).w):c_.rgb;
+   if(own_<.5)c_.rgb=rest_.y<-.04||wear_>1.5&&rest_.y<.20?trousers_(c_.rgb,SLOT(59).w,rest_.y):from_.y>.03||from_.x>.08&&from_.y>-.03?cap_(c_.rgb,SLOT(59).w):c_.rgb;
    vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_)),bunch=0.;vec3 q=seam_(rest_,slant_,cut);
    if(alt.w>.5&&own_>.1){float t=weave_(q,alt.w,cut.z,px);dye.rgb=mix(dye.rgb,alt.rgb,t);if(alt.w>8.5)lean_=normalize(lean_-vec3(0.,.55*sin(6.2831853*(q.y/.058+.5))*(1.-smoothstep(.01,.03,px)),0.)*step(q.z,.5));}
    bunch=cut.w*bunch_(q,rest_,px);vec3 g=crease_(q,rest_,cut.z);bool torso=q.z<.5||rest_.y<-.04;
@@ -326,10 +366,10 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   const dry=m.onBeforeCompile;m.onBeforeCompile=(q,r)=>{dry(q,r);q.fragmentShader=q.fragmentShader.replace(`float roughnessFactor=${rough};`,'float wet_=SLOT(56).w*(.36+.64*clamp(lean_.y*1.4+.25,0.,1.))*smoothstep(.10,.95,at_.y+SLOT(54).z*0.);if(kind_>.5&&kind_<1.5)wet_*=.35;diffuseColor.rgb*=1.-(kind_>1.5&&kind_<2.5?.62:.50)*wet_;float roughnessFactor=mix(1.,.55,wet_)*('+rough+');')}
  }
  m.customProgramCacheKey=()=>rain?'crowd-figure-rain':'crowd-figure'
- const mesh=new Company(g,m,slots*2);mesh.name='Near public';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true
+ const mesh=new Company(g,m,slots*2);mesh.name='Near public';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=mesh.userData.ownShade=true
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=dressing(depth,stage);depth.customProgramCacheKey=()=>'crowd-figure-shadow';mesh.customDepthMaterial=depth
  // The same people once more for the field of movement, with this pose and the last.
- const then_=new Float32Array(data.length),thenStage={value:new T.DataTexture(then_,wide,slots,T.RGBAFormat,T.FloatType)},clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()};let still=0,since_=-1
+ const then_=new Float32Array(data.length),thenStage={value:new T.DataTexture(then_,wide,lines_all,T.RGBAFormat,T.FloatType)},clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()};let still=0,since_=-1
  // Of both only the lines that somebody in the picture has.
  const sendStage=byRows(stage.value),sendThen=byRows(thenStage.value)
  const stir=new Company(g,new T.ShaderMaterial({side:T.DoubleSide,uniforms:{stage,stageThen:thenStage,clipNow,clipThen},
@@ -339,15 +379,16 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  stir.name='Near public in motion';stir.frustumCulled=stir.matrixAutoUpdate=stir.visible=false
  for(const m of movers.splice(0))m.mesh.removeFromParent()
  movers.push({mesh:stir,clipNow,clipThen})
+ const faces_=[...new Set(taken.map(f=>f.scan))],folk=taken.length?scanned(faces_,stage,min(slots,crew.length),live,!!rain):undefined,scanAt=(i:number)=>{const k=own[i]-team.length;return k>=0&&k<taken.length?faces_.indexOf(taken[k].scan):-1}
  const picked=mesh._indirectTexture,cast=order(slots*2),starts=[mesh._multiDrawStarts,new Int32Array(slots)],counts=[mesh._multiDrawCounts,new Int32Array(slots)],shown=[0,0]
  mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [crease,stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose();stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()})
  // Who they are.
  const bodies=stars.map(g=>body(g.job as Star,stage,live,most<=0,g));for(const b of bodies)sc.add(b.mesh)
- const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),wrapped=crew.map(g=>scarves.has(keyOf(g))),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),eyes_:Sight={yaw:0,pitch:0,lid:0},hair_=crew.map((g,i)=>hairOf(team[own[i]]?.eye[4]??0,g.phase,g.job?0:live.browns.value)),goes_=goer(poses),part=play(poses)
+ const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),wrapped=crew.map(g=>scarves.has(keyOf(g))),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),eyes_:Sight={yaw:0,pitch:0,lid:0},hair_=crew.map((g,i)=>hairOf(team[own[i]]?.eye?.[4]??0,g.phase,g.job?0:live.browns.value)),goes_=goer(poses),part=play(poses)
  list.forEach((g,i)=>guestOf.fill(i,firstOf[i],firstOf[i+1]))
  if(rain)crew.forEach((g,i)=>{const n=nature[i],second=i>firstOf[guestOf[i]];if(g.gear||g.under)n.b=.9;if(g.gear===Gear.umbrella&&!second){n.a=n.c=.99;n.holds=rain.open(g)}if(g.gear===Gear.paper)n.covers=rain.open(g)})
- const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone'),has('text')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),trays=has('tray'),applause=new Set(['clapA','clapB','sclapA','sclapB'].map(has)),aloft=new Set(['raise_','pump','one','wave','shead'].map(has)),upright=new Set(['up','stand','sclapA','sclapB','highA','highB','raise_','pump','one','shout','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink','lead','led','tray'].map(has)),risen=has('rise'),standing=has('stand'),hugs=has('hug'),stool=has('stool'),kneel=has('kneel')
- const W=new Float32Array(MOST),R=new Int32Array(MOST),S:Float32Array[]=[],bodies_:Bodies=compiled(slots)??scripted(slots),slotOf=new Int32Array(slots),after=new Float32Array(slots*5),copies=new Uint8Array(slots),dressed=new Int32Array(slots).fill(-1);let asked=0
+ const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone'),has('text')]),filming=new Set([has('phone'),has('sphone')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),trays=has('tray'),applause=new Set(['clapA','clapB','sclapA','sclapB'].map(has)),aloft=new Set(['raise_','pump','one','wave','shead'].map(has)),upright=new Set(['up','stand','sclapA','sclapB','highA','highB','raise_','pump','one','shout','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink','lead','led','tray'].map(has)),risen=has('rise'),standing=has('stand'),hugs=has('hug'),stool=has('stool'),kneel=has('kneel'),ready_=has('ready'),resting=new Set([...rests.flat(),'clasp','knees','thighs'].filter(n=>n!=='text').map(has)),idle_=new Set(['lap','fold','knees','thighs'])
+ const W=new Float32Array(MOST),R=new Int32Array(MOST),S:Float32Array[]=[],bodies_:Bodies=compiled(slots)??scripted(slots),slotOf=new Int32Array(slots),after=new Float32Array(slots*5),copies=new Uint8Array(slots),dressed=new Int32Array(lines_all).fill(-1),filmed=new Uint8Array(lines_all);let asked=0
  const lens:Lens={x:0,y:1e9,z:0,zoom:1,planes:new Float32Array(16)},clipM=new T.Matrix4(),state={now:0,x:0,z:0,mood:undefined as Mood|undefined},cost={ms:0,figures:0,triangles:0,shadow:0,moving:0}
  // What this one does now. The bones follow for all of a picture at once, see crowd-body.ts, and what hangs on them in settle.
  // Nobody stops dead at the end of what his neck does.
@@ -358,7 +399,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  const follows=(p:Guest)=>{const a=atan2(sin(p.yaw)*(state.z-p.z)-cos(p.yaw)*(state.x-p.x),(state.x-p.x)*sin(p.yaw)+(state.z-p.z)*cos(p.yaw)),k=min(1,max(0,(PI-abs(a))/.9));return a*k*k*(3-2*k)}
  const busy_=(i:number,now:number,mirror:boolean)=>does(crew[i].does!,now,crew[i].phase,builds[own[i]],task,follows(crew[i]),mirror,crew[i].doing,crew[i].high,crew[i].lies)
  const pose=(slot:number,i:number,far:number,k:number,edge:number,band:number)=>{
-  const n=nature[i],p=crew[i],q=frames[own[i]],rises=(q as Frame).rises,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
+  const n=nature[i],p=crew[i],q=frames[own[i]],scan_=(q as ScanFrame).fit?q as ScanFrame:undefined,rises=(q as Frame).rises,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
   o.forth=o.parted=o.shout=o.dip=o.air=o.heel=o.shift=o.rock=0;const goes=p.walk?p.going??0:0;const L_=q.joints,long=goes>0?(hypot(L_[66]-L_[60],L_[67]-L_[61],L_[68]-L_[62])+hypot(L_[72]-L_[66],L_[73]-L_[67],L_[74]-L_[68]))/legsOf:1;if(goes>0){if(p.climb)climb(gait,p.step!,p.phase,p.climb.rise,p.climb.row/long/p.size);else if(p.two){
    // Told how far his steps have to be, he takes them as long as that from the hips.
    walk(gait,p.step!,p.phase,p.brisk);const r=held((p.two/(twoSteps(p.phase,p.brisk)*long*p.size)-1),.25)+1,down=.5*legsOf*(r*r-1);gait[joints-1]-=down*min(gait[0]**2,gait[5]**2);gait[0]*=r;gait[5]*=r
@@ -369,22 +410,37 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    work(n,now,m_,o);if(goes>0){for(let j=0;j<o.count;j++)o.weight[j]*=1-goes;o.pose[o.count]=standing;o.weight[o.count++]=goes;o.look*=1-goes;o.lean=o.lean*(1-goes)-.05*goes;o.bounce=sinks}}
   else if(p.walk){o.count=1;o.pose[0]=swings?standing:0;o.weight[0]=1;o.lean=-.045*goes;o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.dismay=o.tied=o.held=0;o.cheer=.12;o.sway=-.5*gait[12]*goes;o.bounce=sinks}
   else if(isStar(p.job))part(n,now,m_,o);else if(p.job)work(n,now,m_,o);else act(n,now,m_,free*free*(3-2*free),o)
-  const hands=p.does&&p.sits===undefined?busy_(i,now,p.mirror):undefined,calm_=hands?hands.ease:1,own__=hands?hands.own:0
-  if(hands){o.count=0;o.pose[o.count]=standing;o.weight[o.count++]=1;o.lean+=hands.lean;o.sway+=hands.sway;o.bounce-=hands.sinks;o.forth+=hands.forth;o.lift=o.dip=o.air=o.heel=0;o.twist=o.twist*(1-own__)+hands.twist*flip;o.look=o.look*(1-own__)+own__;o.yaw=o.yaw*(1-own__)+hands.yaw*flip;o.pitch=o.pitch*(1-own__)+hands.pitch;o.tied*=1-own__}
+  // Who only stands about takes the hands out of the pockets when something falls, and to walk.
+  let alert=0;const about_=p.does==='behind'||p.does==='pockets'||p.does==='pocket'||p.does==='hips';if(about_&&!p.walk)for(let j=0;j<o.count;j++)if(o.pose[j]===ready_)alert+=o.weight[j]
+  const hands=p.does&&p.sits===undefined&&goes<1&&alert<.7?busy_(i,now,p.mirror):undefined,calm_=hands?hands.ease:1,own__=hands?hands.own:0;if(hands&&about_)for(const h of hands.hands)h.with*=(1-goes)*(1-alert/.7)
+  if(hands&&(alert>.05||goes>0&&about_)){o.lean+=hands.lean}
+  else if(hands){o.count=0;o.pose[o.count]=standing;o.weight[o.count++]=1;o.lean+=hands.lean;o.sway+=hands.sway;o.bounce-=hands.sinks;o.forth+=hands.forth;o.lift=o.dip=o.air=o.heel=0;o.twist=o.twist*(1-own__)+hands.twist*flip;o.look=o.look*(1-own__)+own__;o.yaw=o.yaw*(1-own__)+hands.yaw*flip;o.pitch=o.pitch*(1-own__)+hands.pitch;o.tied*=1-own__}
   // Whoever works beside the ring does not stand like a soldier either.
   if(p.job&&!p.walk&&!isStar(p.job))o.shift=.8*restless(now,p.phase)
   // What real people do with their weight, their backs and their heads while nothing happens. Less of it when it gets
   // exciting, and nobody who walks or lies on a rail.
   const at_ease=p.walk||p.sits!==undefined?0:(n.act==='rail'?.45:.85)*calm_*(1-.6*m_.hush)*(1-.7*min(1,o.tied));recorded(real,now,p.phase,n.seated)
   if(at_ease){o.shift=held(.6*o.shift+real[0]*22*at_ease,1.7);o.lean-=held(.7*real[1],.10)*at_ease;o.sway+=held(real[2],.09)*at_ease*flip}
-  let count=0,sum=0,rx=0,ry=0,phone=0,cup=0,paper=0,beats=0,reaches=0,tall=0
+  let count=0,sum=0,rx=0,ry=0,phone=0,lifts=0,cup=0,paper=0,beats=0,reaches=0,tall=0
   for(let j=0;j<o.count;j++){
    const w=o.weight[j],a=q.poses[o.pose[j]];if(w<.002||!(a>=0))continue
    const id=o.pose[j];if(applause.has(id))beats+=w;else if(aloft.has(id))reaches+=w;W[count]=w;// The arm goes round the one who stands there, and not always round whoever is on the right.
+   if(id===stool){
+    // Nobody waits an hour in one bearing, and the one beside him never has the same. Only a chair has a back to lean on.
+    const chair=p.has==='seat',mine=i%2?[1,2]:chair?[0,3]:[0],u=now/(24+19*(p.phase*3.3%1))+p.phase*5,turns=Math.floor(u),t=min(1,(u-turns)*14),e=t*t*(3-2*t),two=e<.998&&mine.length>1&&o.count<MOST,is=(k:number)=>seated_(q.turns,a*104,q.joints,chair,mine[(turns+k)%mine.length])
+    if(two){W[count]=w*(1-e);S[count]=is(1);R[count++]=0}W[count]=two?w*e:w;S[count]=is(0);R[count++]=0;sum+=w;ry+=w*(chair?chairHip:stoolHip);continue
+   }
+   if(p.lawn!==undefined&&n.seated&&!upright.has(id)&&id!==risen&&id!==kneel){
+    // Whoever has nothing in the hands changes the way they sit now and then.
+    const laid=id===0?idle_.has(n.act)&&!p.has:resting.has(id),{is,was,e}=wayAt(p.phase,now),two=e<.998&&o.count<MOST,f=(way:number)=>lawn_(q.turns,a*104,q.joints,way,p.lawn!,laid)
+    if(two){W[count]=w*(1-e);S[count]=f(was);R[count++]=0}W[count]=two?w*e:w;S[count]=f(is);R[count++]=0;sum+=w;ry+=w*.53;continue}
+   if(p.lawn!==undefined&&n.seated)ry+=w*seatHigh
    const own_=id===0?turnsOf[i]:id===hugs&&n.side*flip<0?otherArm(q.turns,a*104):undefined;S[count]=own_??q.turns;R[count++]=own_?0:a*104;sum+=w
-   const stands=!n.seated||upright.has(id);if(stands&&id!==stool&&id!==kneel)tall+=w;if(id===stool||id===kneel){ry+=w*(id===stool?.455:hypot(q.joints[66]-q.joints[60],q.joints[67]-q.joints[61],q.joints[68]-q.joints[62])+.055);continue}rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?(rises?rises[a]:0)-q.floor:id===risen?.72:.53)
-   if(phones.has(id)||id===0&&n.act==='phone')phone+=w;if(cups.has(id)||id===0&&n.act==='cup')cup+=w;if(papers.has(id)&&n.absent)phone+=w;else if(papers.has(id)||id===0&&n.act==='read'||id===trays)paper+=w
+   const stands=!n.seated||upright.has(id);if(stands&&id!==kneel)tall+=w;if(id===kneel){ry+=w*(hypot(q.joints[66]-q.joints[60],q.joints[67]-q.joints[61],q.joints[68]-q.joints[62])+.055);continue}rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?(rises?rises[a]:0)-q.floor:id===risen?.72:.53)
+   if(filming.has(id))lifts+=w;if(phones.has(id)||id===0&&n.act==='phone')phone+=w;if(cups.has(id)||id===0&&n.act==='cup')cup+=w;if(papers.has(id)&&n.absent)phone+=w;else if(papers.has(id)||id===0&&n.act==='read'||id===trays)paper+=w
   }
+  // Held up before the eyes a telephone lies between the fingertips, lower down in the palm. The pose says which: the bones are laid only after everybody has been drawn.
+  filmed[slot]=+(lifts>.72*sum)
   // A waiter never puts the tray down.
   if(p.job==='waits')paper=sum
   if(!count){W[0]=sum=1;S[0]=turnsOf[i]??q.turns;R[count++]=0;ry=n.seated?.53:0}
@@ -425,15 +481,17 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
     f[b]=t.at[0];f[b+1]=t.at[1];f[b+2]=t.at[2];f[b+3]=t.with*(1-goes);f[b+4]=t.yaw;f[b+5]=t.pitch;f[b+6]=t.knee
    }
   }else f.fill(0,e+ask.hold,e+ASKS)
-  const moves=!!stir.parent&&(o.count>1||o.bounce>0)
+  const moves=!!stir.parent&&!scan_&&(o.count>1||o.bounce>0)
   const put=(t:number,a:number,b:number,c_:number,d:number)=>{const r=row+t*4;D[r]=a;D[r+1]=b;D[r+2]=c_;D[r+3]=d},soft=(w:number)=>{const x=min(1,max(0,(w-.3)/.35));return x*x*(3-2*x)}
-  put(52,p.x,p.y,p.z,p.yaw);put(54,team[own[i]]?.layer??0,p.shade*(rain?1-.34*rain.shaded(p,now):1),p.sky,p.packed);put(55,k,max(o.cheer,(.05+.42*(p.phase*3.9%1)**2)*(1-.5*m_.hush)*(1-min(1,1.6*o.dismay))),o.dismay,(moves?2:0)+min(1.4,max(o.shout,.7*o.parted)));put(56,soft(phone),n.holds?0:soft(cup),soft(paper),rain?rain.wet(p,now):0);D[row+57*4+3]=o.held
+  put(52,p.x,p.y,p.z,p.yaw);put(54,team[own[i]]&&lies[own[i]]!==undefined?lies[own[i]]:(scan_?folk!.layer(scanAt(i)):0),p.shade*(rain?1-.34*rain.shaded(p,now):1),p.sky,p.packed);put(55,k,max(o.cheer,(.05+.42*(p.phase*3.9%1)**2)*(1-.5*m_.hush)*(1-min(1,1.6*o.dismay))),o.dismay,(moves?2:0)+min(1.4,max(o.shout,.7*o.parted)));put(56,soft(phone),n.holds?0:soft(cup),soft(paper),rain?rain.wet(p,now):0);D[row+57*4+3]=o.held
   // What somebody wears and how they are built is written once, when they get the line.
   if(dressed[slot]!==i){
    dressed[slot]=i;const v_=toneOf(p.phase),wear=(t:number,w:number)=>{D[row+t*4+3]=w},m=team[own[i]]?.eye
-   tone.setHex(p.cloth);put(53,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.size*flip);tone.setHex(p.alt??0);put(64,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.weave??0)
-   put(57,J[39],J[40],J[41],o.held);put(63,J[15],J[16],J[17],0);put(65,J[25],abs(J[26]),p.phase*3.31%1,(.75+.5*(p.phase*5.77%1))*(p.job==='hand'||p.job==='crew'?.6:p.job==='lane'?.4:1));if(m)put(66,m[0],m[1],m[2],hair_[i])
-   wear(58,girth(p.phase));wear(59,p.job?0:trousers(p.phase));wear(60,p.cloth!==0xcfccc3&&crewWho.includes(p.who??-1)&&p.figure?.startsWith('standing')?1:0);wear(61,buttons(p));wear(62,0)
+   const worn_=scan_&&p.dressed,top_=worn_?worn_.top:p.cloth===0xcfccc3&&scan_?undefined:p.cloth,low_=worn_?worn_.legs:p.alt;tone.setHex(top_??0xcfccc3);put(53,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.size*flip);tone.setHex(low_??0);put(64,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],scan_?(low_===undefined?0:1)+(top_===undefined?0:2)+4*(worn_?worn_.bare??0:0):p.weave??0)
+   put(57,J[39],J[40],J[41],o.held);const crown=scan_&&folk!.crown(scanAt(i));put(63,crown?crown[0]:J[15],crown?crown[1]:J[16],crown?crown[2]:J[17],0);if(!scan_)put(65,J[25],abs(J[26]),p.phase*3.31%1,(.75+.5*(p.phase*5.77%1))*(p.job==='hand'||p.job==='crew'?.6:p.job==='lane'?.4:1));if(m)put(66,m[0],m[1],m[2],hair_[i])
+   wear(58,girth(p.phase));wear(59,p.job?0:bared(p.phase,live.bared.value,p.scan?0:legs_[p.sheet]?.[p.who??0]??0)||trousers(p.phase));wear(60,p.cloth!==0xcfccc3&&crewWho.includes(p.who??-1)&&p.figure?.startsWith('standing')?1:0);wear(61,buttons(p));wear(62,0)
+    // The hair of a scan, and the two colours of the cap.
+    if(scan_){tone.setHex(p.mane??0);put(65,tone.r,tone.g,tone.b,p.mane===undefined?0:1);tone.setHex(p.hat?.[0]??0);put(66,tone.r,tone.g,tone.b,p.hatted||p.wears?.includes('cap')?1:0);tone.setHex(p.hat?.[1]??0x1b1d21);put(67,tone.r,tone.g,tone.b,/* How wide the hat is, a cap with a minus. Not beside the crown: there stands how far somebody has turned into a card, and from forty metres every face wore a black band. */crown&&p.brimmed?crown[3]:crown&&(p.hatted||p.wears?.includes('cap'))?-crown[3]:0)}
   }
   // The eyes wait for the head.
   const busy=min(1,max(paper,phone*(n.act==='phone'?0:.8))),h=5*n_;after[h]=dx*s+dz*c;after[h+1]=(dz*s-dx*c)*flip;after[h+2]=(1-o.look)*(1-busy)*min(1,.25+2*reach);after[h+3]=.36*busy;after[h+4]=i
@@ -443,8 +501,8 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  const settle=()=>{
   bodies_.lay(asked);const D=data,{laid,where}=bodies_
   for(let k=0;k<asked;k++){
-   const row=slotOf[k]*wide*4,l=k*LAID,a=k*WHERE,i=after[5*k+4],p=crew[i],m=team[own[i]]?.eye
-   for(let j=0;j<LAID;j++)D[row+j]=laid[l+j]
+   const row=slotOf[k]*wide*4,l=k*LAID,a=k*WHERE,i=after[5*k+4],p=crew[i],m=team[own[i]]?.eye,scan=frames[own[i]] as ScanFrame
+   if(scan.fit)own_(scan,row,l,a);else for(let j=0;j<LAID;j++)D[row+j]=laid[l+j]
    for(let t=0;t<5;t++){const r=row+(58+t)*4,j=a+3*joints_[t];D[r]=where[j];D[r+1]=where[j+1]+(t===4?.09:0);D[r+2]=where[j+2]}
    if(m){
     const x=after[5*k],z=after[5*k+1],up=1.45-p.y-where[a+16]*p.size,qx=-laid[l+40],qy=-laid[l+41],qz=-laid[l+42],qw=laid[l+43],cx=2*(qy*z-qz*up),cy=2*(qz*x-qx*z),cz=2*(qx*up-qy*x),r=row+67*4
@@ -454,8 +512,23 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   }
   asked=0
  }
+ // A scan was taken in a stance of its own, with joints of its own. Each part is turned to the stance of ours before it moves with us.
+ const own_=(q:ScanFrame,row:number,l:number,a:number)=>{
+  const D=data,{laid,where}=bodies_,{fit,bind}=q
+  for(let b=0;b<26;b++){
+   const i=l+b*8,f=b*4,x=laid[i],y=laid[i+1],z=laid[i+2],w=laid[i+3],p=fit[f],q_=fit[f+1],r=fit[f+2],s_=fit[f+3],k=whole_,X=w*p+x*s_+y*r-z*q_,Y=w*q_-x*r+y*s_+z*p,Z=w*r+x*q_-y*p+z*s_,W=w*s_-x*p-y*q_-z*r
+   k[f]=X;k[f+1]=Y;k[f+2]=Z;k[f+3]=W;put_(D,row+b*8,X,Y,Z,W,bind,b*3,where,a+b*3)
+  }
+  for(const e of [0,1]){
+   // Halfway between elbow and wrist the arm has turned half as far as the hand: what the hand does against the arm, about the line of the arm alone.
+   const m=(10+e)*4,h=(12+e)*4,k=whole_,J=bind,i3=(10+e)*3,lx=J[i3+6]-J[i3],ly=J[i3+7]-J[i3+1],lz=J[i3+8]-J[i3+2],n=hypot(lx,ly,lz)||1
+   const rx=k[m+3]*k[h]-k[m]*k[h+3]-k[m+1]*k[h+2]+k[m+2]*k[h+1],ry=k[m+3]*k[h+1]+k[m]*k[h+2]-k[m+1]*k[h+3]-k[m+2]*k[h],rz=k[m+3]*k[h+2]-k[m]*k[h+1]+k[m+1]*k[h]-k[m+2]*k[h+3],rw=k[m+3]*k[h+3]+k[m]*k[h]+k[m+1]*k[h+1]+k[m+2]*k[h+2]
+   const half=atan2((rx*lx+ry*ly+rz*lz)/n,rw),g=(half>PI/2?half-PI:half<-PI/2?half+PI:half)/2,s=sin(g)/n,tx=lx*s,ty=ly*s,tz=lz*s,tw=cos(g),x=k[m],y=k[m+1],z=k[m+2],w=k[m+3]
+   put_(D,row+(68+2*e)*4,w*tx+x*tw+y*tz-z*ty,w*ty-x*tz+y*tw+z*tx,w*tz+x*ty-y*tx+z*tw,w*tw-x*tx-y*ty-z*tz,J,i3,where,a+i3)
+  }
+ }
  const fill=(r:T.WebGLRenderer)=>{
-  filled=true;for(const t of pictures)r.initTexture(t)
+  filled=true;for(const t of pictures)r.initTexture(t);folk?.fill(r)
  }
  const storied=crew.length-stars.length,none=[0,0,0,0,0,0,0,0],who=new Int32Array(slots),far_=new Float32Array(slots),there=new Float32Array(slots),lineOf=new Int32Array(crew.length).fill(-1),holder=new Int32Array(slots).fill(-1),seen=new Int32Array(slots),posedAt=new Float64Array(slots).fill(-1e9),freeAt=new Float32Array(slots),size_=new T.Vector2();let pass_=0,many=0
  // The shader of a shadow is made when the first one falls, and somebody of the story often comes near only in the
@@ -463,11 +536,25 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  // empty: a body without a size, of which nothing can be seen.
  const first=bodies[0]?.mesh,shade_=first?.onBeforeShadow;let primes=first?8:0
  if(first)first.onBeforeShadow=(...a)=>{primes=0;first.onBeforeShadow=shade_!;shade_!.apply(first,a)}
+ // The distant map of the sun is drawn once, with a lens that looks at the empty sky (web/sun-shadow.ts). The figures are
+ // chosen for a lens, so nobody was on it, and whoever stood in the ring more than a few metres from the pair threw no
+ // shadow, beside a fence that did. Those who stay where they are go onto it as they stand at that moment. The crew stands until
+ // the round is over. When the first of them sets out for a fence the map is drawn once more, without the crew.
+ let still_=false,left=false,leftAt=0
+ const leaves=(on:boolean)=>{left=on;leftAt=state.now;const sun=sc.getObjectByName('Distant shadow') as T.DirectionalLight|undefined;if(sun)sun.shadow.needsUpdate=true}
+ const stand=()=>{
+  if(!posts.length)return
+  posts.forEach((i,k)=>{
+   if(left&&crew[i].walk)return
+   const w=slots+k,at=w*wide*4;copies[asked]=0;pose(w,i,30,1,1e6,1);data[at+55*4]=1;data[at+55*4+3]%=2;if(scanAt(i)<0)data[at+63*4+3]=1
+  });settle();sendStage();still_=mesh.visible=true;if(folk)for(const b of folk.books)b.mesh.visible=true
+ }
  eachPicture(sc,(r,eye)=>{
   if(first)first.frustumCulled=true
-  shown[0]=shown[1]=cost.moving=0;stir.visible=false;live.nearEdge.value.set(0,1);mesh.visible=false;for(const b of bodies)b.mesh.visible=false
+  shown[0]=shown[1]=cost.moving=0;folk?.begin(0);folk?.hide();stir.visible=false;live.nearEdge.value.set(0,1);mesh.visible=false;for(const b of bodies)b.mesh.visible=false
+  still_=false
   if(!nearFigures.on||!state.mood||!(eye instanceof T.PerspectiveCamera))return
-  const e=eye.matrixWorld.elements;if(e[13]>400)return
+  const e=eye.matrixWorld.elements;if(e[13]>400){stand();return}
   const t0=performance.now()
   lens.x=e[12];lens.y=e[13];lens.z=e[14];lens.zoom=2.7475/eye.projectionMatrix.elements[5]
   const m_=clipM.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse).elements,L=lens.planes
@@ -484,10 +571,12 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   const guests_=n
   // Before the last fence whoever is on the stairs stops there.
   const halt=state.mood.halt,on=Math.min(state.now,halt)
-  for(let i=hired;i<crew.length;i++){const p=crew[i];if(!p.walk)continue;if(p.sits===undefined)p.walk(state.now,state.mood.home);else{p.walk(on);if(state.now>halt){p.going!*=1-min(1,(state.now-halt)/.5);p.follow=1}}}
+  for(let i=hired;i<crew.length;i++){const p=crew[i];if(!p.walk)continue;if(p.sits===undefined){p.walk(state.now,state.mood.home);if(!left&&p.job==='hand'&&p.going!>.05)leaves(true)}else{p.walk(on);if(state.now>halt){p.going!*=1-min(1,(state.now-halt)/.5);p.follow=1}}}
+  // Ridden again from the start, they are back where they were.
+  if(left&&state.now<leftAt)leaves(false)
   // People at work, as far as one can see what they do.
   for(let i=hired;i<crew.length&&n<slots;i++){
-   const p=crew[i],px=p.x,py=p.y+.9,pz=p.z,d=hypot(px-lens.x,py-lens.y,pz-lens.z)*lens.zoom;let hid=d>125;for(let k=0;k<16;k+=4)if(L[k]*px+L[k+1]*py+L[k+2]*pz+L[k+3]<-1.4){hid=true;break}
+   const p=crew[i],px=p.x,py=p.y+.9,pz=p.z,d=hypot(px-lens.x,py-lens.y,pz-lens.z)*lens.zoom;let hid=d>(p.walk?185:125);for(let k=0;k<16;k+=4)if(L[k]*px+L[k+1]*py+L[k+2]*pz+L[k+3]<-1.4){hid=true;break}
    if(!hid){who[n]=i;far_[n]=d;there[n++]=1}
   }
   // Everybody keeps a line of the stage for as long as they are in the picture, and with it the last pose.
@@ -506,7 +595,10 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
     posedAt[w]=state.now;freeAt[w]=free;posed++;if(star){star.face.set(o.face);star.watch(state.x,crew[i].y+1.75,state.z,1-o.look)}
    }
    if(star){star.at(w,d,crew[i].x,crew[i].y,crew[i].z);data[at+55*4]=1;data[at+63*4+3]=0;if(w>=lines)lines=w+1;continue}
-   data[at+55*4]=there[j];data[at+63*4+3]=third;if(level)data[at+55*4+3]%=2
+   data[at+55*4]=there[j];if(level)data[at+55*4+3]%=2
+   // Skin and cloth of a scan are finer than ours, so it keeps them a little longer. In the same number it has the size of its hat: with the level
+   // written there everybody further off sat in the shade of a brim a metre wide, a bright brow over a dark face.
+   const face=folk?scanAt(i):-1;if(face<0)data[at+63*4+3]=third;if(face>=0){tri+=folk!.draw(w,face,d,holds(crew[i],w));if(w>=lines)lines=w+1;continue}
    if(third<1){const l=level?2:d<found.round&&run[7]?6:0;draw(w,run[l],run[l+1])};if(third>0)draw(w,run[4],run[5])
    if(w>=lines)lines=w+1
    // Whoever is busy goes on the list of those that move, with the pose of a moment ago.
@@ -516,17 +608,25 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   stir._multiDrawCount=stirred;stir.visible=stirred>0;if(stirred){sendThen(lines);stirIds.needsUpdate=true}
   for(const o of worn)o.seat(lines,w=>{const i=seen[w]===pass_?holder[w]:-1;return i<0?-1:i>=hired?list.length+jobs.indexOf(crew[i]):i===firstOf[guestOf[i]]?guestOf[i]:-1})
   const shades=r.shadowMap;if(primes>0&&shades.enabled&&(shades.autoUpdate||shades.needsUpdate)&&(first!.visible||n<slots)){primes--;if(!first!.visible)bodies[0].at(slots-1,1e3,0,0,0);first!.frustumCulled=false}
-  shown[0]=draws;many=n;if(n){if(!filled&&team.length)fill(r);sendStage(lines);picked.needsUpdate=true;mesh.visible=draws>0}
+  folk?.end(0);shown[0]=draws;many=n;if(n){if(!filled&&team.length)fill(r);sendStage(lines);picked.needsUpdate=true;mesh.visible=draws>0}
   Object.assign(cost,{choose:t1-t0,ms:performance.now()-t0,figures:n,posed,triangles:tri,edge:found.edge,light:found.light})
  })
- const P=new T.Vector4()
+ const P=new T.Vector4(),inSun=(p:Guest)=>{P.set(p.x,p.y+.9,p.z,1).applyMatrix4(clipM);return abs(P.x)<=1.08&&abs(P.y)<=1.08&&abs(P.z)<=1&&!roofed.has(p)}
+ // Whoever walks may step out of the shade, so these are not asked.
+ const roofed=shaded(crew.filter(g=>!g.walk)),shelter=(sun:T.Camera)=>roofed.look(sc,sun)
+ // What somebody has on, and what the hand holds only while the arm is up with it.
+ const holds=(p:Guest,w:number)=>{const at=w*wide*4+56*4,a:Wear[]=(p.wears??[]).filter(k=>k!=='phone'&&k!=='film'&&k!=='cup');if(data[at]>.3)a.push(filmed[w]?'film':'phone');if(data[at+1]>.3)a.push('cup');return a}
  const use=(pass:0|1)=>{mesh._multiDrawStarts=starts[pass];mesh._multiDrawCounts=counts[pass];mesh._multiDrawCount=shown[pass];mesh._indirectTexture=pass?cast:picked}
  mesh.onBeforeRender=()=>use(0)
  // Only those in the small picture of the sun that follows the pair throw a shadow of their own.
  mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{
-  let n=0,tri=0;const ids=cast.image.data as unknown as Uint32Array;clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse)
-  for(let j=0;j<many;j++){if(who[j]>=storied)continue;const p=crew[who[j]];P.set(p.x,p.y+.9,p.z,1).applyMatrix4(clipM);if(abs(P.x)>1.08||abs(P.y)>1.08||abs(P.z)>1)continue;const run=runs[own[who[j]]],w=lineOf[who[j]],l=data[w*wide*4+63*4+3]>.5?4:2;ids[n]=w;starts[1][n]=run[l]*4;counts[1][n]=run[l+1];tri+=run[l+1]/3;n++}
+  let n=0,tri=0;const ids=cast.image.data as unknown as Uint32Array;clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse);shelter(sun)
+  if(still_)posts.forEach((i,k)=>{if(scanAt(i)>=0||left&&crew[i].walk||!inSun(crew[i]))return;const run=runs[own[i]];ids[n]=slots+k;starts[1][n]=run[4]*4;counts[1][n]=run[5];tri+=run[5]/3;n++})
+  else for(let j=0;j<many;j++){if(who[j]>=storied)continue;const p=crew[who[j]];if(!inSun(p)||scanAt(who[j])>=0)continue;const run=runs[own[who[j]]],w=lineOf[who[j]],l=data[w*wide*4+63*4+3]>.5?4:2;ids[n]=w;starts[1][n]=run[l]*4;counts[1][n]=run[l+1];tri+=run[l+1]/3;n++}
   shown[1]=n;cast.needsUpdate=true;cost.shadow=tri;use(1)
+ }
+ if(folk){
+  for(const b of folk.books)b.mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse);shelter(sun);folk.shade(b,add=>{if(still_)posts.forEach((i,k)=>{const f=scanAt(i);if(f>=0&&!(left&&crew[i].walk)&&inSun(crew[i]))add(slots+k,f)});else for(let j=0;j<many;j++){const f=who[j]<storied?scanAt(who[j]):-1;if(f>=0&&inSun(crew[who[j]]))add(lineOf[who[j]],f)}})}
  }
  // Where the people of the story are, for a camera that wants to cut to them.
  const q_=bearing(),gone=stars.map((g,k)=>{
@@ -538,7 +638,8 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    return {x:p.x+p.size*s*ahead,y:p.y+p.size*(J[16]+.04+rise/(sum||1)+q_.bounce),z:p.z+p.size*c*ahead,yaw:p.yaw+min(1.2,max(-1.2,off))*(1-q_.look),mood,strong,seated:nature[i].seated}
   })
  });g.addEventListener('dispose',()=>{for(const f of gone)f()})
- sc.add(mesh);mesh.userData.cost=cost;mesh.userData.stars=bodies;mesh.visible=false
+ if(folk)for(const b of folk.books)sc.add(b.mesh)
+ sc.add(mesh);mesh.userData.posts=()=>posts.map(i=>[crew[i].job,scanAt(i),crew[i].x,crew[i].z,!!crew[i].walk,crew[i].y]);mesh.userData.cost=cost;mesh.userData.stars=bodies;mesh.visible=false
  // The thing in somebody's hands, at the moment of the last picture, in the world: where it is held, which way it lies and what is its upper side.
  const lines_=new Map(crew.map((g,i)=>[g,i]))
  const toolOf=(g:Guest,to:Tool):boolean=>{

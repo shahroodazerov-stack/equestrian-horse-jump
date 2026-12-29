@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {floorOf} from './engine/render/floor'
 
 // Narrow the submitted index range without changing the ground used by
 // the riding model, survey cameras or ray tests. Ground meshes are direct
@@ -70,11 +71,16 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
  const boxes=new Boxes(),visible=new Uint8Array(envelopes?.length??Math.ceil(order.count/step))
  // `read` is the list of triangles that the boxes were measured from, `lastIndex`
  // the one that was handed on. What stands behind the camera is only measured.
- let lastPosition=-1,read=-1,lastIndex=-1,lastCount=-1
+ let lastPosition=-1,read=-1,lastIndex=-1,lastCount=-1,seen=-1,moves=0
  return (matrix:T.Matrix4,frustum:T.Frustum,sun?:T.Frustum)=>{
   const count=Math.min(order.count,source.drawRange.count)
   const edited=lastIndex!==order.version
   const rebuild=(!court&&read!==order.version)||(!envelopes&&lastPosition!==positions.version)||lastCount!==count
+  // Sand that is pressed in every picture lies under the horse, and the horse is what the lens looks at. To measure all
+  // of it again and send a new list took longer than the few triangles beside the picture ever could.
+  // Once it lies still for a picture it is measured as before.
+  moves=seen>=0&&seen!==positions.version?moves+1:0;seen=positions.version
+  if(!envelopes&&moves>3)return source
   if(rebuild){
    const reference=original??order.array
    const all=new T.Box3()
@@ -126,17 +132,26 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
  }
 }
 
+// While a picture is drawn, the big surfaces have only the triangles that its own lens sees. Whoever looks another way in the middle of it, such as a pond
+// that takes a picture of what stands round it, gets them whole: with the sky cut to the view of the rider, water mirrored a black one.
+const cut=new Set<{mesh:T.Mesh,source:T.BufferGeometry}[]>()
+export function whole(draw:()=>void){
+ const kept=[...cut].flat().map(({mesh,source})=>{const was={mesh,geometry:mesh.geometry,visible:mesh.visible};mesh.geometry=source;mesh.visible=true;return was})
+ try{draw()}finally{for(const {mesh,geometry,visible} of kept){mesh.geometry=geometry;mesh.visible=visible}}
+}
 export function surfaceView(){
  const cache=new WeakMap<T.BufferGeometry,ReturnType<typeof strips>>()
- const undo:{mesh:T.Mesh,source:T.BufferGeometry}[]=[]
+ const undo:{mesh:T.Mesh,source:T.BufferGeometry}[]=[];cut.add(undo)
  const clip=new T.Matrix4(),frustum=new T.Frustum()
  function selectMesh(mesh:T.Mesh,matrix:T.Matrix4,step?:number,sun?:T.Frustum){
+  // The engine chooses among its pieces by itself.
+  if(mesh.pieces)return
   const m=matrix.elements
   if(m[0]!==1||m[5]!==1||m[10]!==1||m[1]||m[2]||m[4]||m[6]||m[8]||m[9])return
   const source=mesh.geometry as T.BufferGeometry
   if(!source.index||source.drawRange.start)return
   let select=cache.get(source)
-  if(!select){select=strips(source,mesh.userData.groundGrid==='court',step);cache.set(source,select)}
+  if(!select){const court=mesh.userData.groundGrid==='court';select=court&&floorOf(source)||strips(source,court,step);cache.set(source,select)}
   const active=select(matrix,frustum,sun)
   undo.push({mesh,source})
   if(active)mesh.geometry=active
@@ -188,7 +203,8 @@ export function surfaceView(){
    }else if(obj instanceof T.Mesh&&!obj.castShadow&&motionRuns(obj.geometry)){
     obj.updateMatrix()
     selectMesh(obj,obj.matrix)
-   }else if(ground&&obj instanceof T.Mesh&&!obj.castShadow&&obj.userData.groundGrid){
+   }else if(obj instanceof T.Mesh&&!obj.castShadow&&(ground&&obj.userData.groundGrid||obj.userData.groundGrid==='court')){
+    // The floor of a sand ring is worth it in every quality: few triangles take half the time to paint (engine/render/floor.h).
     obj.updateMatrix()
     selectMesh(obj,obj.matrix)
    }

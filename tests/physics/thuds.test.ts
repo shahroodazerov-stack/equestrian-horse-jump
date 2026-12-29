@@ -10,7 +10,7 @@ import {engineFences} from '../../web/ride/core'
 import {Run} from '../../web/run'
 const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(engineFences)))
 let marks=0,wet=0,down=0,cost=0,ticks=0
-for(const [site,seed] of [[7,1],[13,1],[6,3],[15,2]]){
+for(const [site,seed] of [[7,1],[13,1],[6,3],[15,2],[14,2],[22,1]]){
  const c=visit((coursesAt(site)[seed%2?0:2]??coursesAt(site)[0]),site,1,stops[site].sand),run=new Run(wasm,c,0,47,.3,0,undefined,{version:engineFences,ground:{grip:1,deep:0,seed:seed+site}}),s=run.s,man=new Rider(c,skills.beginner,seed),live:Fell[]=[]
  let q=seed*7919+1,wild=false,side=0;const dice=()=>(q=q*48271%2147483647)/2147483647
  while(!run.finished&&s[0]<120*110){
@@ -27,10 +27,10 @@ for(const [site,seed] of [[7,1],[13,1],[6,3],[15,2]]){
   for(const e of [-1,1]){const a=m.x+e*m.dx*m.long/2-x,b=m.v+e*m.dv*m.long/2-v;assert(Math.abs(a*m.dv-b*m.dx)<.01&&Math.hypot(a,b)<half+.01,`A mark beside its pole at fence ${i}`)}
   assert(p.y<half+.1,'A mark of a pole high in the air')
  }
- // A pole that fell and rests on the ground has struck it.
+ // A pole that fell and rests on the ground has struck it. A plank may lie on top of another one.
  c.g.forEach((_g,i)=>run.rails.poles(i).forEach((_p,k)=>{
   if(!run.rails.fallen(i,k,s[0]))return
-  down++;const p=run.rails.at(i,k,s[0])!;if(p.y<.07&&!p.moving)assert(live.some(m=>m.limb===i*16+k),`Pole ${k} of fence ${i} lies there and has left no mark`)
+  down++;const p=run.rails.at(i,k,s[0])!;if(p.y<(_p.flat?_p.thick!/2+.012:.07)&&!p.moving)assert(live.some(m=>m.limb===i*16+k),`Pole ${k} of fence ${i} lies there and has left no mark`)
  }))
  // Read afterwards, in one go.
  const again:Fell[]=[];for(let t=1;t<=s[0];t++)again.push(...thudsAt(run.rails,c,t,again))
@@ -39,3 +39,10 @@ for(const [site,seed] of [[7,1],[13,1],[6,3],[15,2]]){
 assert(marks>30&&down>10&&wet,`Only ${down} poles came down and ${wet} into water`)
 assert(cost/ticks<.02,`${(cost/ticks*1000).toFixed(1)} µs a tick`)
 console.log(`${down} poles down, ${marks} marks in the ground, ${wet} of them in a tray of water, ${(cost/ticks*1000).toFixed(1)} µs a tick`)
+// Two who ride side by side share one view of both their fences, and it keeps no blows. The place asks it all the same.
+{
+ const T=await import('three'),{parts}=await import('../../web/venue/parts');await import('../../web/clods/feature')
+ const c=visit(coursesAt(5)[0],5,0,stops[5].sand),s=new Float32Array(300),both={at(){},wing(){},stand(){},history:0} as never;s[0]=40
+ const work=parts({scene:new T.Scene(),course:c,low:true,rich:false,sun:new T.DirectionalLight()});let made=work.next();while(!made.done)made=work.next()
+ assert(made.value.length);for(const p of made.value)p.update?.(s,0,both)
+}

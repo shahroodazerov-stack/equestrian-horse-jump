@@ -101,9 +101,9 @@ export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,ke
    s.uniforms.clock=clock;if(wash)s.uniforms.breath=breath
    s.vertexShader=`attribute vec3 fold,folded;attribute float kind,wing;attribute vec4 spot,go;uniform float clock;flat varying float kind_;varying float wing_;varying vec3 own_;${wash?windShader+surfShader:''}
     // Time in the air. Each bird needs a moment to notice.
-    float air_(){return max(0.,clock-go.w-.55*go.y);}
+    float aloft_(){return max(0.,clock-go.w-.55*go.y);}
     void pose_(out vec3 p,out vec3 n){
-     float t=air_(),open=smoothstep(0.,.22,t),beat=t*${b.beat.toFixed(1)}*(.93+.14*go.y)+go.y*6.,flap=sin(beat)*(1.-.35*smoothstep(3.,7.,t)*step(.0,sin(t*.9+go.y*6.)));
+     float t=aloft_(),open=smoothstep(0.,.22,t),beat=t*${b.beat.toFixed(1)}*(.93+.14*go.y)+go.y*6.,flap=sin(beat)*(1.-.35*smoothstep(3.,7.,t)*step(.0,sin(t*.9+go.y*6.)));
      p=mix(fold,position,open);n=normalize(mix(folded,normal,open));
      if(wing>0.){float w=wing,a=open*(flap*.95+.14),e=open*sin(beat-.85)*.75*smoothstep(.42,1.,w);float z=abs(p.z),s=sign(p.z);p.y+=open*(sin(a)*z*1.0+sin(e)*max(0.,w-.42)*.30);p.z=s*mix(z,z*cos(a*.8),open);p.x-=open*w*w*.06*(1.-flap);n=normalize(vec3(n.x,n.y,n.z-s*open*sin(a)*.8));}
      // At rest they look about, step and feed.

@@ -90,7 +90,7 @@ function dissolve(){
  const off=()=>last.remove();void last.animate([{opacity:1},{opacity:1,offset:.12},{opacity:0}],{duration:620,easing:'ease-in-out'}).finished.then(off,off)
 }
 let walks=0
-const lives=()=>!app.cfg.reduced&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&app.cfg.quality!==1&&!low()&&!app.view.software&&!!app.view.models()
+const lives=()=>!app.cfg.reduced&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&app.cfg.quality!==1&&!!app.view&&!low()&&!app.view.software&&!!app.view.models()
 const rich=()=>app.cfg.quality!==1
 function drop(){
  turn++;waking++;if(scene){discardDraw();scene.dispose()}

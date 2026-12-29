@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {priorStrides,divots,canterTracks} from '../web/divots'
 import {coursesAt,visit} from '../content/circuit'
+import {fieldCourses} from './field-courses'
 import {schooling} from '../content/courses'
 
 let count=0,gap=Infinity,furthest=0
@@ -75,7 +76,7 @@ for(const dir of [-1,1])for(const n of [55,213]){
 
 let tracks=0
 for(let site=0;site<10;site++){
- const c=visit(coursesAt(site)[3],site,0,true)
+ const c=visit(fieldCourses(site)[3],site,0,true)
  let count=0
  canterTracks(c,21337+211*site,(x,z,a,b,fore,depth,drag)=>{
   assert.ok(Math.abs(x)<=44.7&&Math.abs(z)<=59.7)

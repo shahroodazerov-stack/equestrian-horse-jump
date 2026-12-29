@@ -27,14 +27,18 @@ export const nowAtHome=()=>held
 // brown and dark. And after sunset a camera is balanced for the shade: nobody films an
 // evening with the white of noon. `pale` takes that colour out of the light, not out of the sky.
 const seen:Partial<Record<Outside['kind'],{rig:Partial<Rig>,mood?:Spot['mood'],sand?:[number,number,number]}>>={
- grey:{rig:{haze:.0034},mood:{open:.86,sky:.8},sand:[.55,.53,.45]},
- dusk:{rig:{pale:.86},mood:{cool:0}},
+ grey:{rig:{haze:.0022},mood:{open:.86,sky:.8},sand:[.55,.53,.45]},
+ dusk:{rig:{pale:.86,haze:.0020},mood:{cool:0}},
  // The paint that cools dry sand under a low sun made asphalt of it. In the last hour sand is the colour of a crust of bread.
- evening:{rig:{pale:.5},mood:{cool:0},sand:[1.0,.93,.79]},
+ evening:{rig:{pale:.5,haze:.0010},mood:{cool:0,fill:.70},sand:[1.0,.93,.79]},
+ // On a dry day one sees twenty miles. With the haze of the field the edge of the wood, three
+ // hundred metres off, was a white cut-out at noon, brighter than the sky over it.
+ day:{rig:{haze:.0004},mood:{fill:.75}},fair:{rig:{haze:.0004},mood:{fill:.75}},
+ // `fill`: he rides against the sun half of the round, and with the .34 of open country coat, helmet and barn were one black.
  // At eight the sun has stood over the wood for two hours and most of the mist is gone. With the haze
  // of the field the hills were flat grey cards behind the ring, and nothing in the picture was dark.
- dawn:{rig:{pale:.4,haze:.0027}},
- winter:{rig:{pale:.5},mood:{cool:0}}
+ dawn:{rig:{pale:.4,haze:.0012},mood:{fill:.70}},
+ winter:{rig:{pale:.5,haze:.0008},mood:{cool:0,fill:.70}}
 }
 let last:{key:string,o:Outside}|undefined
 export function daylightAtHome():Outside{
@@ -53,10 +57,13 @@ hook.spot=(_:Course):Spot=>{
   // Light's own grading of the place, and a wet winter day over it, when the sand is dark.
   damp:grey?.42+.22*o.wet*Number(o.cold>.4):dawn?.34:o.kind==='evening'?.10:.16,sand:winter?[.57,.56,.545]:seen[o.kind]?.sand??[.83,.915,1.06],...(winter?{mood:{open:1.12,contrast:1.16}}:seen[o.kind]?.mood?{mood:seen[o.kind]!.mood}:{}),...(o.mist>.25?{low:[(dawn?.0024:.0042)*o.mist,1.6,0] as [number,number,number]}:{})}
 }
+const thin:Record<Outside['kind'],[number,number,number]>={dawn:[.58,.56,.55],day:[.48,.52,.56],fair:[.48,.52,.56],evening:[.40,.27,.15],dusk:[.8,.8,.8],grey:[.86,.86,.86],winter:[.26,.29,.33]}
 // The colour of the air between here and the hills.
 export function airAt(plate:Plate,rig:Rig,o:Outside){
  const air=plate.image?horizonColour(plate,rig.sky):new T.Color(.62,.60,.54);if(o.low&&rig.disc)air.lerp(new T.Color(...rig.tint).multiplyScalar(air.g*1.1),.30)
- if(o.kind==='winter')air.multiplyScalar(.70)
+ // The lens draws the sky darker than the light it gives (web/light/moods.ts), so air as bright as that light
+ // stood white in front of it. In the evening it has the gold of the sky behind the hill and not the rose of the whole round.
+ const [r,g,b]=thin[o.kind];air.r*=r;air.g*=g;air.b*=b
  return air.multiplyScalar(murk(o))
 }
 // A wet day in January has a sky like the inside of a tin, and the wood stands in its own

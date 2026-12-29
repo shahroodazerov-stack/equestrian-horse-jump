@@ -13,7 +13,7 @@ const capture=name=>p.screenshot({path:'../review/'+(fox?'firefox-':'')+name+'.j
 const content=()=>p.locator('main').innerText()
 try{
  await p.goto(process.env.BASE||'http://localhost:4173/')
- await p.locator('.home').waitFor()
+ await p.locator('body:not(.coming) .home').waitFor()
  console.log(fox?'Firefox':'Chromium',b.version())
  console.log('Renderer',await p.locator('#arena').evaluate(el=>{const gl=el.getContext('webgl2');if(!gl)return 'WebGPU';const ext=gl.getExtension('WEBGL_debug_renderer_info');return gl.getParameter(ext?.UNMASKED_RENDERER_WEBGL||gl.RENDERER)}))
  await click('train');await click('field')

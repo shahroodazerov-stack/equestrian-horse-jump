@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Kept,lasts,play} from '../../web/sound/pack'
+import {packThere} from '../../web/sound/packing'
 import {Engine,setEngine} from '../../web/engine/engine'
 const core=new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm')))
 const back=(p:Float32Array)=>{const k=new Kept(p,32000,-20),o=new Float32Array(p.length);k.read(o);return o}
@@ -57,4 +58,13 @@ test('A source waits for a long take, begins where it would be by then, and may 
   // A footfall that was due half a second before the sound card began: a time below nought would be an error.
   const early=new Source({currentTime:0,startRendering(){}} as {currentTime:number});put(new Kept(wave(9000),24000,-20),early,-.495);assert.deepEqual(early.said,['start 0,0'])
  }finally{own.AudioBuffer=before;setEngine(undefined)}
+})
+test('What another core has packed is the same to the bit',()=>{
+ setEngine(core)
+ const pcm=Float32Array.from({length:120_000},(_,i)=>.7*Math.sin(i*.021)*Math.sin(i*.0003)),takes=[[0,40_000],[40_000,900],[50_000,70_000]] as const
+ for(const quiet of [0,54])for(const [i,packed] of packThere({pcm,takes,quiet}).entries()){
+  const [from,n]=takes[i],a=new Float32Array(n),b=new Float32Array(n);new Kept(pcm.subarray(from,from+n),32000,-20,quiet).read(a);new Kept(packed,32000,-20,quiet).read(b)
+  assert.deepEqual(b,a)
+ }
+ setEngine(undefined)
 })

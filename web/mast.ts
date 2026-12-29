@@ -31,7 +31,7 @@ let cast=false
 export function castLight(on:boolean){cast=on}
 export function castsLight(){return cast}
 export function mastShade(site:number,night:boolean){
- if(cast)return ()=>0
+ if(cast||stops[site]?.real)return ()=>0
  const sun=daylightAxis(site)
  if(night||site===5||site===8||site===7||sun.y<=0)return ()=>0
  const dx=-sun.x/sun.y,dz=-sun.z/sun.y

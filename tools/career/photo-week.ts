@@ -17,7 +17,7 @@ try{
  p.on('pageerror',e=>{console.log('PAGE',e.stack?.slice(0,600));process.exitCode=1})
  await p.routeWebSocket(/./,()=>{})
  await p.addInitScript(()=>{localStorage.setItem('last-stride-first','1');localStorage.setItem('athens-04',JSON.stringify({quality:1}))})
- await p.goto((process.env.BASE||'http://127.0.0.1:5411/')+'?graphics=gl');await p.waitForSelector('.home',{state:'attached'})
+ await p.goto((process.env.BASE||'http://127.0.0.1:5411/')+'?graphics=gl');await p.waitForSelector('body:not(.coming) .home',{state:'attached'})
  const press=(a:string)=>p.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;document.getElementById('ui')!.append(b);b.click();b.remove()},a)
  await p.evaluate(`(async()=>{
   const {app}=await import('/web/app/state.ts'),S=await import('/web/career/photos/store.ts'),R=${past};window.S=S;window.app=app;await S.ready;app.disk.career=${saved};const c=app.disk.career
@@ -33,5 +33,5 @@ try{
  const h=await p.evaluate('older()');await press('c-horse'+h);await pic('horse');await press('c-album'+h);await p.waitForSelector('.album img');await pic('album')
  await p.click('.album .strip button');await p.waitForTimeout(200);console.log('first',await p.evaluate(()=>document.querySelector('.album .aside')!.textContent!.slice(0,120)))
  // The drawer is opened again as it is when the game starts.
- await p.reload();await p.waitForSelector('.home',{state:'attached'});console.log('after a new start',await p.evaluate(`(async()=>{const S=await import('/web/career/photos/store.ts');await S.ready;const {app}=await import('/web/app/state.ts');return S.goes([]).length+' go, '+(await new Promise(d=>{const q=indexedDB.open('last-stride-pictures',1);q.onsuccess=()=>{const a=q.result.transaction('prints').objectStore('prints').getAll();a.onsuccess=()=>d(a.result.map(k=>k.print.id+' '+k.blob.size).join(', '))}}))})()`))
+ await p.reload();await p.waitForSelector('body:not(.coming) .home',{state:'attached'});console.log('after a new start',await p.evaluate(`(async()=>{const S=await import('/web/career/photos/store.ts');await S.ready;const {app}=await import('/web/app/state.ts');return S.goes([]).length+' go, '+(await new Promise(d=>{const q=indexedDB.open('last-stride-pictures',1);q.onsuccess=()=>{const a=q.result.transaction('prints').objectStore('prints').getAll();a.onsuccess=()=>d(a.result.map(k=>k.print.id+' '+k.blob.size).join(', '))}}))})()`))
 }finally{await b.close()}

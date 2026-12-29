@@ -1,7 +1,7 @@
 import {like} from '../content/circuit'
 import {foothills} from './foothills'
 export {loadSkies} from './sky-atlas'
-import {skyDome,type Plate,type Rig} from './photo-sky'
+import {sharpen,skyDome,type Plate,type Rig} from './photo-sky'
 import * as T from 'three'
 import {clip,rand,V,mesh} from './mesh'
 
@@ -262,6 +262,7 @@ export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low
  if(night&&site===0)sky.add(moonlight())
  if(photo){
   const dome=mesh(sky,new T.SphereGeometry(1400,64,32),skyDome(photo.plate,light.sun,photo.rig))
+  if(!low)sharpen(dome.material as T.ShaderMaterial,photo.plate)
   dome.name='Cloud layer';dome.castShadow=dome.receiveShadow=false;dome.renderOrder=100
   dome.userData.cloudDome=true
   if(!hills)return

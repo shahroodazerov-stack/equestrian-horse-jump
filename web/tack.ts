@@ -206,8 +206,10 @@ function stones(){
 export type Kit={turnout:Horse,leather:string,team:string,number:number,mode:number,low:boolean}
 
 function padArt(k:Kit,cloth:T.Color){
- return canvasTexture(k.low?512:1024,k.low?717:1434,c=>{
-  const s=(k.low?512:1024)/1000;c.scale(s,s)
+ // As high as wide times 1.4, and a multiple of four, so that the card can keep it in blocks.
+ const tall=k.low?716:1432
+ return canvasTexture(k.low?512:1024,tall,c=>{
+  c.scale((k.low?512:1024)/1000,tall/1400)
   c.fillStyle='#'+cloth.getHexString();c.fillRect(0,0,1000,1400)
   // Number and flag behind the flap, upright on both sides. At home nobody wears a number.
   for(const [x,y] of [[178,440],[822,1140]]){

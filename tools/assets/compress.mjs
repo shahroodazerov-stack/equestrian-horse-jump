@@ -12,9 +12,7 @@
 // master and stays in Git. The packed game carries only the KTX2 of the pair,
 // see tools/pack.mjs. Change a picture, then run the command. A test
 // compares the two, so a forgotten one does not reach the players.
-// The encoder is ktx of the Khronos Group. It is fetched once for Linux. On
-// another system install it and say where it is: KTX=/path/to/ktx
-import {execFile,execFileSync} from 'node:child_process'
+import {execFile} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,statSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -22,23 +20,11 @@ import {dirname,join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {promisify} from 'node:util'
 import {bodies,master,mastersIn,sets} from './compress-sets.mjs'
+import {encoder} from './ktx.mjs'
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..'),run=promisify(execFile)
 const args=process.argv.slice(2),flag=n=>args.includes('--'+n),wanted=args.filter(a=>!a.startsWith('--'))
 const sum=name=>createHash('sha256').update(master(root+'/public/',name)).digest('hex').slice(0,16)
 
-const release='https://github.com/KhronosGroup/KTX-Software/releases/download/v4.4.2/KTX-Software-4.4.2-Linux-x86_64.tar.bz2',seal='a8781bad05f9624edbf910b7f258cd0a4ba7d3e63b49ecc0a0ab440bf6a0a245'
-function encoder(){
- if(process.env.KTX)return process.env.KTX
- const home=root+'/node_modules/.cache/ktx',bin=home+'/bin/ktx'
- if(!existsSync(bin)){
-  if(process.platform!=='linux'||process.arch!=='x64')throw Error('Install KTX-Software 4.4 and say KTX=/path/to/ktx')
-  mkdirSync(home,{recursive:true});const file=home+'/ktx.tar.bz2'
-  execFileSync('curl',['-fsSL','-o',file,release])
-  if(createHash('sha256').update(readFileSync(file)).digest('hex')!==seal){rmSync(file);throw Error('The encoder that came is not the one we know')}
-  execFileSync('tar',['xjf',file,'-C',home,'--strip-components=1']);rmSync(file)
- }
- return bin
-}
 // Cut and turn the master. Pictures that three draws from the bottom up are
 // turned here, because a card cannot turn compressed ones. A sheet of squares
 // becomes one file for each layer.
@@ -88,14 +74,14 @@ ${rows.map(q=>` '${q.name}':[${done[q.name].map(v=>typeof v==='string'?`'${v}'`:
 }
 const path=n=>root+'/public/'+n
 if(flag('list')){
- const only=all.filter(q=>existsSync(path(q.name)+'.ktx2')),ktx=encoder()
+ const only=all.filter(q=>existsSync(path(q.name)+'.ktx2'))
  for(const q of only){
   const h=readFileSync(path(q.name)+'.ktx2').subarray(0,48)
   done[q.name]=[h.readUInt32LE(20),h.readUInt32LE(24),h.readUInt32LE(32),q.up?1:0,q.srgb?1:0,done[q.name]?.[5]??sum(q.name)]
  }
  write();console.log(only.length+' pictures')
 }else{
- const ktx=encoder(),env={...process.env,LD_LIBRARY_PATH:join(dirname(ktx),'../lib')+':'+(process.env.LD_LIBRARY_PATH??'')}
+ const {ktx,env}=encoder()
  let before=0,after=0,made=0
  for(const q of mine){
   const to=path(q.name)+'.ktx2',seal=sum(q.name)

@@ -32,7 +32,7 @@ try{
  assert.match(await r.text(),/horse1.mp4/)
  assert.match(await r.text(),/horse2.mp4/)
  await p.goto('http://localhost:3000/')
- await p.waitForSelector('.home')
+ await p.waitForSelector('body:not(.coming) .home')
  assert.equal(await p.locator('a.kit').count(),1)
  await p.setViewportSize({width:1280,height:720})
  const click=a=>p.locator('[data-act="'+a+'"]').first().click()

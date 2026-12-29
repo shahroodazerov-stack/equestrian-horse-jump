@@ -3,9 +3,10 @@
 // (web/costume/raised.ts). Its folds lie on it afterwards, and those a real cloth has found (web/costume/falls.ts).
 // How the sleeve looks depends on one number only, the bend. So it is worked out once for five bends, and a frame goes between
 // two of them, in the engine if it is there, and only when the arm has moved. Whoever is far away keeps the coat as it was made.
+import {derived} from '../engine/kept'
 import * as T from 'three'
 import type {Suit,Piece} from '../people/suit'
-import {around,lay,type Own,type Side} from './raised'
+import {around,clothOf,lay,type Own,type Side} from './raised'
 const REACH=[.075,.125] as const,DEG=Math.PI/180,BENDS=[30,60,85,110,135] as const // metres from the joint; how far an arm is bent, 0 is straight
 const ramp=(x:number,a:number,b:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
 export type Joint={shoulder:readonly number[],elbow:readonly number[],wrist:readonly number[]}
@@ -13,6 +14,9 @@ type Shapes={side:Side,places:Float32Array[],normals:Int8Array[]}
 const known=new WeakMap<Suit,Map<string,Shapes>>()
 export function crook(suit:Suit,names:readonly Piece[],{shoulder,elbow,wrist}:Joint,bones:readonly string[]):Shapes{
  let had=known.get(suit);if(!had)known.set(suit,had=new Map());const key=names.join()+elbow.join();const old=had.get(key);if(old)return old
+ const s=derived('crook',[clothOf(suit,names),shoulder,elbow,wrist,bones],()=>bent(suit,names,{shoulder,elbow,wrist},bones));had.set(key,s);return s
+}
+function bent(suit:Suit,names:readonly Piece[],{shoulder,elbow,wrist}:Joint,bones:readonly string[]):Shapes{
  const v=(a:readonly number[])=>new T.Vector3(a[0],a[1],a[2]),at=v(elbow),down=v(elbow).sub(v(shoulder)).normalize(),out=v(wrist).sub(at).normalize()
  const rest=down.angleTo(out),axis=new T.Vector3().crossVectors(down,out).normalize(),S=elbow[2]<0?'L':'R',p=suit.buffers.position,q=new T.Vector3()
  // Where round the arm a place lies: 1 in the crook and -1 on the point of the elbow.
@@ -28,7 +32,7 @@ export function crook(suit:Suit,names:readonly Piece[],{shoulder,elbow,wrist}:Jo
   lay(suit,side,pose,1,whole[0],whole[1])
   const a=new Float32Array(3*side.corners.length),b=new Int8Array(3*side.corners.length);side.corners.forEach((i,e)=>{for(let c=0;c<3;c++){a[3*e+c]=whole[0][3*i+c];b[3*e+c]=whole[1][4*i+c]}});places.push(a);normals.push(b)
  }
- const made={side,places,normals};had.set(key,made);return made
+ return {side,places,normals}
 }
 // near: whether anybody sees it from close by. never: for riders who are only ever drawn small.
 export function bending(suit:Suit,names:readonly Piece[],joints:readonly Joint[],bones:readonly T.Bone[],own:Own,near:()=>boolean,never=false){

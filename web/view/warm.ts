@@ -7,6 +7,7 @@
 import * as T from 'three'
 import {sendShapes} from './send'
 import type {Parts} from './parts'
+import {settled as inBlocks} from './squeeze'
 const small=()=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace})
 // Drawing asks for one shader, waits until the driver has it, and then asks for
 // the next. A driver works on several at once if it knows them. So all shaders of
@@ -36,7 +37,11 @@ export function picturesOf(root:T.Object3D){
 // only the pictures go.
 export function* unpack(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Object3D,most=45):Parts<void>{
  const lights=sc.children.filter(o=>(o as T.Light).isLight||o.userData.light),things=sc.children.filter(o=>o!==pair&&!lights.includes(o)&&o.visible)
+ yield* inBlocks()
  let since=performance.now()
+ // Every shader is asked for its list of values now, all in a row. Each answer waits for whatever the card was told before,
+ // so between the pictures below it would wait for each of them.
+ for(const p of r.info.programs??[]){(p as unknown as {getUniforms():unknown}).getUniforms();if(performance.now()-since>most){yield;since=performance.now()}}
  const coats=picturesOf(pair)
  for(const t of coats){r.initTexture(t);if(performance.now()-since>most){yield;since=performance.now()}}
  for(const o of things){
@@ -102,7 +107,7 @@ function close(r:T.WebGLRenderer,sc:T.Scene){
 // came later goes to the card alone, one in a frame, and not all of them when the lens finds them.
 // In parts: the shaders, the pictures, and the shapes.
 // They are not there until something is touched.
-const later=/^(Brushed off|Dust of a knock)$/
+const later=/^(Brushed off|Dust of a knock|Tomek|Hanneke)$/
 export function* warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera):Parts<()=>void>{
  // Clods and blades get their colours with the first hoof, and with them another
  // shader. White from the start is the same picture.
@@ -192,4 +197,21 @@ export function hold(r:T.WebGLRenderer){
 export function letGo(r:T.WebGLRenderer,m:T.Material){
  const own=(r.properties.get(m) as {uniforms?:Record<string,T.IUniform>}).uniforms
  if(own)for(const u of Object.values(own)){const t=u?.value as T.Texture|undefined;if(t?.isTexture&&!t.name&&!t.isRenderTargetTexture&&t.image instanceof HTMLImageElement)t.dispose()}
+}
+// What the last place showed and this one does not leaves the card some time after this one stands: maps of the wind over a
+// meadow, sheets of water, whatever some module keeps for the next time. Its numbers stay where they are, so if somebody
+// shows it after all it goes back by itself. Small ones are not worth the way.
+const worth=1<<20
+function* shownIn(r:T.WebGLRenderer,root:T.Object3D):Generator<T.Texture>{
+ const seen=new Set<T.Material>(),all:T.Material[]=[];root.traverse(o=>{const q=o as T.Mesh;for(const m of [q.material,q.customDepthMaterial,q.customDistanceMaterial].flat())if(m&&!seen.has(m)){seen.add(m);all.push(m)}})
+ for(const m of all){
+  const own=(r.properties.get(m) as {uniforms?:Record<string,T.IUniform>}).uniforms??(m as T.ShaderMaterial).uniforms
+  for(const v of [...Object.values(m),...Object.values(own??{}).map(u=>u?.value)])if((v as T.Texture|null)?.isTexture&&!(v as T.Texture).isRenderTargetTexture)yield v as T.Texture
+ }
+}
+const sizeOf=(t:T.Texture)=>{const i=t.image as {width?:number,height?:number,depth?:number}|null;return 4*(i?.width??0)*(i?.height??0)*(i?.depth??1)}
+export function farewell(r:T.WebGLRenderer,old:T.Object3D){
+ const was=new Set<WeakRef<T.Texture>>(),had=new Set<T.Texture>()
+ for(const t of shownIn(r,old))if(!had.has(t)&&sizeOf(t)>=worth){had.add(t);was.add(new WeakRef(t))}
+ return (now:T.Object3D)=>{const stays=new Set(shownIn(r,now));let n=0;for(const w of was){const t=w.deref();if(t&&!stays.has(t)){n+=sizeOf(t);t.dispose()}}was.clear();return n}
 }

@@ -18,6 +18,7 @@ import type {RideEvent} from '../sim'
 import {breathing} from '../coat'
 import type {Feel} from '../haptics'
 import {doubtOf} from '../ride/doubt'
+import {swings} from '../feel'
 export type Felt={kind:Feel,much:number,hands?:[number,number]}
 // From version 30 on: how near the canter is to dying under a rider who does not carry it, and
 // how well a jump came together, set as he leaves the ground.
@@ -76,6 +77,8 @@ export class Pulse{
    case Happens.RiderFall:case Happens.Solid:return {kind:'stop',much:1}
   }
  }
+ // After a fence his hind feet take him, a third of a second behind the forefeet: by so much of his weight. Softer than the landing, for it comes from behind the seat.
+ takes(weights:number):Felt{return {kind:'hind',much:clip(.8+.55*weights,0,1.9)}}
  private after(ticks:number,f:Felt){this.late=ticks;this.then=f}
  private foot(e:RideEvent,s:Float32Array,aids:boolean):Felt|undefined{
   const canter=s[6]>=3,leads=canter&&e.limb===(s[8]!>0?3:1),hind=(e.limb??1)%2===0
@@ -88,15 +91,16 @@ export class Pulse{
   // As the canter dies the beats grow weak, and every other time one of them is missing. The third
   // stays the clearest, for that is where the leg can still save it.
   const dies=this.speaks&&canter?clip(s[FADES]!):0
-  const doubt=sucks(s),front=this.speaks?frontOf(s):0
+  // A long horse comes down from farther up than a short one, and that is felt in every foot.
+  const swing=canter?swings(s):1,doubt=sucks(s),front=this.speaks?frontOf(s):0
   if(!leads){
    if(!hind){this.odd=!this.odd;if(dies>.4&&this.odd)return}
    if(hind&&doubt>.25&&!this.late)this.after(falter,{kind:'hoof',much:.7+.6*doubt})
-   return {kind:hind?'hind':'hoof',much:(1-.45*doubt)*(1-.65*dies)*(1+.4*clip((s[4]!-6)/4))*(hind?1-.5*front:1+.5*front)}
+   return {kind:hind?'hind':'hoof',much:swing*(1-.45*doubt)*(1-.65*dies)*(1+.4*clip((s[4]!-6)/4))*(hind?1-.5*front:1+.5*front)}
   }
   const left=s[St.Left],near=left>=0&&left<counts.from?1-left/counts.from:0,weigh=(at:number)=>Math.max(0,s[at]-.34)*1.3
   if(this.pulls)return {kind:'tug',much:.7+.6*clip(s[St.Against]!),hands:[weigh(St.ReinL),weigh(St.ReinR)]}
-  return {kind:'lead',much:(1+.35*front)*(1+counts.more*near*(1-doubt))*(1-.3*dies)*(1-.45*doubt),hands:[weigh(St.ReinL),weigh(St.ReinR)]}
+  return {kind:'lead',much:swing*(1+.35*front)*(1+counts.more*near*(1-doubt))*(1-.3*dies)*(1-.45*doubt),hands:[weigh(St.ReinL),weigh(St.ReinR)]}
  }
  // The rider's palm on his neck, in metres above the skin, once in a picture: each clap that one sees and hears.
  private high=0

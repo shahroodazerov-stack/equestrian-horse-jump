@@ -37,7 +37,7 @@ for(const c of trails)for(const low of [false,true]){
   // Bamboo keeps its picture and so it stays away from the lens.
   assert.ok(tall.every(t=>t.name!=='bamboo0'||r.near(t.x,-t.z)>40),'bamboo stands back')
   const tight=cherry.filter(a=>cherry.some(o=>o!==a&&Math.hypot(o.x-a.x,o.z-a.z)<4.4)).length/cherry.length;assert.ok(tight<.03,'crowns that grow into each other '+tight)
-  const boughs=cherry.filter(t=>t.h>=12&&r.near(t.x,-t.z)<9.4),alone=cherry.filter(t=>t.h===11.4&&!tall.some(o=>o!==t&&Math.hypot(o.x-t.x,o.z-t.z)<12));assert.ok(boughs.length>=3,'boughs over the ride '+boughs.length);assert.ok(alone.length>=3,'trees alone on a rise '+alone.length)
+  const boughs=cherry.filter(t=>t.h>=12&&r.near(t.x,-t.z)<9.4),alone=cherry.filter(t=>Math.abs(t.h-11.4)<1e-5&&!tall.some(o=>o!==t&&Math.hypot(o.x-t.x,o.z-t.z)<12));assert.ok(boughs.length>=3,'boughs over the ride '+boughs.length);assert.ok(alone.length>=3,'trees alone on a rise '+alone.length)
   if(!low)console.log(`Cherry valley: ${tall.length} trees, cherries ${Math.round(100*share)} and dark ones ${Math.round(100*dark.length/tall.length)} of 100, beside the ride ${Math.round(100*white)}; ${boughs.length} boughs over the ride, ${alone.length} trees alone`)
  }
  // The Alban hills: olives, cypresses and umbrella pines and nothing from further north beside the ride, an old
@@ -45,7 +45,7 @@ for(const c of trails)for(const low of [false,true]){
  if(c.land==='lavender'){
   const front=tall.filter(t=>r.near(t.x,-t.z)<60),of=(k:string)=>front.filter(t=>t.name?.startsWith(k)).length/front.length;assert.ok(tall.every(t=>t.name),'every tree of the Alban hills has a name')
   assert.ok(of('olive')>.25,'olives '+of('olive'));assert.ok(of('cypress')>.15,'cypresses '+of('cypress'));assert.ok(of('stone')>.10,'umbrella pines '+of('stone'));assert.ok(of('leaf')<.05,'trees of the north beside the ride '+of('leaf'))
-  const over=tall.filter(t=>t.name==='olive2'&&t.h===8.4&&r.near(t.x,-t.z)<7.4).length,alone=tall.filter(t=>t.name==='stone2'&&t.h===16.5).length;assert.ok(over>=5,'old olives over the ride '+over);assert.ok(alone>=4,'umbrella pines alone on a rise '+alone)
+  const over=tall.filter(t=>t.name==='olive2'&&Math.abs(t.h-8.4)<1e-5&&r.near(t.x,-t.z)<7.4).length,alone=tall.filter(t=>t.name==='stone2'&&t.h===16.5).length;assert.ok(over>=5,'old olives over the ride '+over);assert.ok(alone>=4,'umbrella pines alone on a rise '+alone)
   // One field, laid beside a straight piece of the ride.
   const i=Math.round(c.route.length*.3),[x0,v0]=c.route[i],[x1,v1]=c.route[i+8],n=Math.hypot(x1-x0,v1-v0),cs=(x1-x0)/n,sn=(v1-v0)/n,f={x:x0-sn*30,v:v0+cs*30,c:cs,s:sn,w:17,l:30},keep=[{x:f.x,v:f.v,r:f.w+2}] as Spot[],[g]=widened(r,[f],keep)
   assert.ok(Math.abs(g.w-19.2)<.01&&Math.hypot(g.x-x0,g.v-v0)<Math.hypot(f.x-x0,f.v-v0),'the field comes nearer to the ride');assert.ok(keep.every(k=>k.field),'an avenue may cross a field')

@@ -9,7 +9,7 @@ try{
  p.on('pageerror',e=>{console.log('PAGE',e.stack?.slice(0,600));process.exitCode=1});p.on('console',m=>{if(m.type()==='error')console.log('ERR',m.text().slice(0,400))})
  await p.routeWebSocket(/./,()=>{})
  await p.addInitScript(q=>localStorage.setItem('athens-04',JSON.stringify({quality:q})),Number(process.env.Q||2))
- await p.goto(base);await p.waitForSelector('.home')
+ await p.goto(base);await p.waitForSelector('body:not(.coming) .home')
  const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;document.querySelector('#ui').firstElementChild.append(b)}b.click()},a)
  await act('career');await p.locator('#horsename').fill('Bright Harbour');await act('c-look1');await act('c-found')
  await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;const c=s.disk.career;delete c.state.visit;c.state.week=20})

@@ -10,7 +10,7 @@ const capture=name=>p.screenshot({path:(process.env.OUT||'../review')+'/'+name+'
 const content=()=>p.locator('main').innerText()
 try{
  await p.goto(process.env.BASE||'http://localhost:4173/')
- await p.locator('.home').waitFor()
+ await p.locator('body:not(.coming) .home').waitFor()
  await click('train');await click('field')
  await click('region1')
  await capture('sectors')
@@ -39,7 +39,7 @@ try{
  await p.waitForFunction(()=>document.querySelector('#clock')?.textContent>='0:03.30')
  await capture('field-ghost')
  await p.keyboard.press('Escape');await click('leave');if(!await p.locator('.home').count())await click('home')
- await p.reload();await p.locator('.home').waitFor()
+ await p.reload();await p.locator('body:not(.coming) .home').waitFor()
  await click('train');await click('field');await click('region1');await click('single4')
  await p.locator('[data-act="ghost1"]').waitFor()
  console.log('Ghost raced at canter against a saved gallop, survived restart')

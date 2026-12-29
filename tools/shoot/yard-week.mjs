@@ -13,7 +13,7 @@ try{
  for(const part of ['scene','stable-set'])await p.route(`**/web/${part}.ts*`,r=>r.fulfill({contentType:'text/javascript',body:"export * from '/tests/still-view.ts'"}))
  await p.routeWebSocket(/./,()=>{})
  await p.addInitScript(([hc,text])=>{const had=JSON.parse(localStorage.getItem('athens-04')||'{}');localStorage.setItem('athens-04',JSON.stringify({...had,contrast:hc,...(text?{text}:{})}))},[process.env.HC==='1',Number(process.env.TEXT||0)])
- await p.goto(base);await p.waitForSelector('.home')
+ await p.goto(base);await p.waitForSelector('body:not(.coming) .home')
  await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.K=await import(own('/web/career.ts'));window.B=await import(own('/web/yard/board.ts'));window.R=await import(own('/web/yard/record.ts'));window.S=await import(own('/web/yard/shelf.ts'));window.L=await import(own('/web/yard/life.ts'))})
  const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;document.querySelector('#ui').firstElementChild.append(b)}b.click()},a)
  await act('career');if(await p.locator('#horsename').count()){await p.locator('#horsename').fill('Bright Harbour');await act('c-look3')}await act('c-found');await p.waitForTimeout(200);await p.evaluate(()=>{window.c=s.disk.career})

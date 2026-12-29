@@ -84,7 +84,6 @@ The [goal](goal.md) is a game that passes for a television broadcast and can be 
 | Saudi Arabia shows as KSA without a flag | `web/flags.ts` or the sheet of flags | The flag carries writing that was not drawn |
 | Several venues share a photograph of the sky | `sky` in `content/grounds.ts` | Turned differently for each |
 | Evening classes: only Shanghai, New York, AlUla and Stockholm were looked at after the last change to sun and sky | `web/photo-sky.ts` | All four are good |
-| Rio: the statue moves with the horizon | `web/landmarks.ts` | Seen in one still only |
 | Forest far up the mountains repeats a fine pattern in the Flathead Valley | `web/wild-peaks.ts` | Seen in stills from the track |
 | Leaves dissolve in a dot pattern at middle distance | `web/near-trees.ts`, `web/forest.ts` | Frame gathering should hide it on real hardware |
 | Grass on Performance forms clumps | `web/lawn.ts`, the low layers | Better than before. More, smaller cards cost more |
@@ -194,7 +193,7 @@ GAME=dist node tests/shell.mjs                     # the packed game behind the 
 | Footing | `web/ground-scan.ts` blends scanned turf, sand and earth. `web/lawn.ts` and `web/sward.ts` place blades around the camera. `web/field-print.ts` presses the hoofprints. |
 | Fences | `web/venue/fence.ts` (`obstacle`) builds the jumps of the ring, `web/wings.ts` their wings, `web/country-fence.ts` the fixed fences, `web/fence-dress.ts` what stands beside them in a landscape. |
 | Arenas | `content/circuit.ts` lists the stops and their courses. `content/grounds.ts` describes the sides, footing and sky of each. `web/estate.ts` builds the town from the survey in `public/places/`. `web/tribunes.ts` and `web/perimeter.ts` build the stands, `web/monuments.ts` and `web/landmarks.ts` what is known about the place, `web/village.ts` and `web/fairs.ts` the show around the ring. |
-| What a venue answers | `web/answer.ts`, `web/crowd.ts`, `web/celebrate.ts`, `web/fountains.ts`, `web/jump-flags.ts`, `web/led-wall.ts` |
+| What a venue answers | `web/answer.ts`, `web/crowd.ts`, `web/celebrate.ts`, `web/jump-flags.ts`, `web/led-wall.ts` |
 | Landscapes | `content/country.ts` lays the tracks and rivers. `web/wild.ts` puts everything together and `web/wild-lands.ts` holds the colours, sun and plants of each land (`biomes`). `web/wild-relief.ts` is the ground, `web/wild-ground.ts` its surface, `web/wild-water.ts` and `web/wild-falls.ts` the water, `web/forest.ts` and `web/near-trees.ts` the trees, `web/wild-life.ts` the animals, `web/wild-homes.ts` and `web/wild-houses.ts` the buildings, `web/wild-sound.ts` the sound. |
 | Only what is seen | `web/cells.ts` draws walls, fences and houses in squares and hides those behind the lens or too far off. `web/flora.ts` does the same for each flower bed. This took Burghley park at fence 4 from 4.8 to 2.7 million triangles on Cinematic. |
 | Sky and light | `web/photo-sky.ts` draws a photographed sky for each venue and measures its light. `web/daylit.ts` sets the sun, sky and exposure from it. `web/land.ts` raises the surveyed mountains. |

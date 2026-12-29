@@ -104,7 +104,7 @@ export const passages:Record<string,readonly Room[]>={
   near('Between black boards',1020,1172,{lone:[[1062,-8.4,'oak1+',21,1.25],[1118,-7.0,'maple1+',17,1]],way:2.9}),
   near('Burley field',1292,1378,{things:[['bales',1356,7.0,.1]],lone:[[1312,-7.0,'maple3+',21,1.05]],way:3.6}),
   near('Paddock on the left',1382,1570,{lone:[[1404,8.4,'oak1+',22,1.25],[1466,-8.6,'maple3+',22,1.15],[1546,6.9,'maple3+',22,1.05]],things:[['bales',1552,-7.0]],way:3.1}),
-  near('Boards again',1576,1696,{lone:[[1622,-8.6,'oak1+',22,1.25],[1684,6.9,'maple1+',17,1.05]],way:3.4}),
+  near('Boards again',1576,1696,{lone:[[1622,-8.6,'oak1+',22,1.25],[1684,7.6,'maple1+',19,1.05]],way:3.4}),
   near('Behind the oaks',2582,2772,{lone:[[2606,7.0,'maple3+',21,1.05],[2690,-8.7,'oak1+',22,1.25],[2740,7.0,'maple3+',22,1.05]],way:3.3}),
   near('Home stretch',2776,3128,{lone:[[2800,-7.0,'oak1+',21,1.1],[2852,6.9,'maple3+',22,1.05],[2940,-8.6,'oak1+',22,1.25],[2990,9.0,'maple3+',22,1.2],[3080,-7.1,'maple3+',22,1.05]],things:[['bales',3058,7.0,.15]],way:3.3}),
   // The way bends down into a dale and out of it again: a wall leads round the bend, white sycamores mark where it turns.

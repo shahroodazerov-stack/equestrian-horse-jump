@@ -47,7 +47,7 @@ try{
   }
  })
  await page.goto(process.env.BASE||'http://localhost:4173/')
- await page.waitForSelector('.home')
+ await page.waitForSelector('body:not(.coming) .home')
  await page.evaluate(()=>document.fonts.ready)
  if(field){
   await click('train');await click('field');await click(field==='timber'?'region5':field==='ditch'?'region1':'region3')

@@ -1,6 +1,7 @@
 import {fenceLight} from './fence-light'
 import {mastShade} from './mast'
 import * as T from 'three'
+import {stops} from '../content/circuit'
 import {arenaLight,projectedRoof} from './arena-light'
 import {clip} from './mesh'
 
@@ -23,7 +24,7 @@ export const tipLight=[.49,.285,.069] as const
 // presses the blades back below this band while bearing weight.
 export const exposedLeaf=[.0015,.018] as const
 export function backlitGrass(site:number,night:boolean){
- return !night&&site!==5&&site!==7&&site!==8
+ return !night&&!['glass','hall','crescent'].includes(stops[site]?.scene)
 }
 
 // Measure the light on the floor once. Every point above it looks up the
@@ -152,9 +153,10 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
    shader.uniforms.spanX={value:shade.frame.right}
    shader.uniforms.spanY={value:shade.frame.up}
    shader.fragmentShader='uniform sampler2D farFence; uniform vec4 spanX,spanY;\n'+shader.fragmentShader
+   // web/sun-shadow.ts may have rewritten the question before this file was read, so both ways of asking are met.
    // Crossfade direct light in the outer band of the moving shadow
    // map. Neither diffuse sky nor a second directional light is lost.
-   lights=lights.replace('directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap',`
+   lights=lights.replace(/directLight\.color \*= \( directLight\.visible && receiveShadow(?: && directLight\.color != vec3\( 0\. \))? \) \? getShadow\( directionalShadowMap/,`
     vec3 metres=vec3(canopyPoint.xz,1.);
     float edge=max(abs(dot(spanX.xyz,metres)),abs(dot(spanY.xyz,metres)));
     float fixedShade=texture2D(farFence,.5+canopyPoint.xz/vec2(90.,120.)).r;

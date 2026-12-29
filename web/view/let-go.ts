@@ -6,6 +6,7 @@
 // Only shapes that stand still are let go: nothing that was sent a second time, no rows of instances.
 import {lighter} from '../app/tidy'
 import * as T from 'three'
+import type {} from '../engine/render/pieces'
 
 type Holder=(T.BufferAttribute|T.InterleavedBuffer)&{array:T.TypedArray}
 type Sent={buffer:WebGLBuffer,moves:boolean}
@@ -68,7 +69,7 @@ export function letGo(h:Holder,name=''){
 // `list`: its index too.
 export function letGoShape(g:T.BufferGeometry,name='',list=true){
  if(g.userData.held)return
- for(const [k,a] of [...Object.entries(g.attributes),['index',list?g.index:null] as const]){
+ for(const [k,a] of [...Object.entries(g.attributes),['index',list?g.index:null] as const,['pieces',g.ofPieces] as const]){
   if(!a||(a as {isInstancedBufferAttribute?:boolean}).isInstancedBufferAttribute)continue
   const h=(a as T.InterleavedBufferAttribute).data??a;if(!(h as {isInstancedInterleavedBuffer?:boolean}).isInstancedInterleavedBuffer)letGo(h as Holder,name+' '+k)
  }

@@ -1,4 +1,7 @@
 import * as T from 'three'
+import {engine} from './engine/engine'
+import {standShade,type Sunward} from './engine/making'
+import type {Visibility} from './gallery-bounce'
 
 // The moving light covers the horse and a short length of rail. Project
 // the static shells separately so distant galleries can shadow themselves
@@ -8,17 +11,23 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
  const n=sun.clone().normalize(),u=new T.Vector3(n.z,0,-n.x).normalize()
  const v=new T.Vector3().crossVectors(n,u)
  const scale=size/256
- const depth=new Uint16Array(size*size)
+ const e=engine();let depth=e?new Uint16Array(0):new Uint16Array(size*size),triangles=0,sheltered=0,vertices=0
  const planes=new Map<T.BufferAttribute|T.InterleavedBufferAttribute,Float32Array>()
  const parts:T.Mesh[]=[]
- let triangles=0
  // Shared positions are projected once. Each section has a different
  // index range into the same vertex pool.
  for(const root of roots)for(const part of root.children){
   if(!(part instanceof T.Mesh))continue
   const g=part.geometry as T.BufferGeometry,p=g.attributes.position
+  // Leaves are coloured too, but they are no wall: a hedge that lay in the arena beside the stands lost its picture here and stood
+  // behind the crowd of Cascais as pale yellow sheets.
+  // What has no slope is a lamp or a light in the distance and takes no shade.
+  // Lorries, tractors and whatever else is made in arena/fences-craft.ts bring their surfaces with them. Painted like a wall, the black rubber
+  // on a ramp was sky blue.
+  if(!g.index||!g.attributes.color||!g.attributes.normal||g.attributes.leaf||g.attributes.surf)continue
   const idx=g.index!.array
   parts.push(part)
+  if(e)continue
   let pts=planes.get(p)
   if(!pts){
    pts=new Float32Array(3*p.count)
@@ -58,8 +67,8 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
  // Bake a conservative vertex approximation for renderers that don't
  // run WebGL hooks. Never multiply the same shared colours twice.
  const done=new Set<T.BufferAttribute|T.InterleavedBufferAttribute>()
- let sheltered=0,vertices=0
- for(const part of parts){
+ if(e)({depth,triangles,sheltered,vertices}=standShade(e,parts.map(p=>p.geometry),{u,v,n,size,night}))
+ else for(const part of parts){
   const {position:p,color,normal}=part.geometry.attributes
   if(done.has(color))continue
   done.add(color)
@@ -123,6 +132,9 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
    // Keep the relief and albedo maps on brickwork under the same shadow projection.
    part.material.onBeforeCompile=mat.onBeforeCompile
    part.material.customProgramCacheKey=mat.customProgramCacheKey
+  }else if(part.userData.woven&&part.material instanceof T.MeshStandardMaterial){
+   // A cloth that brought its own dirt and seams keeps them and gets the shade on top.
+   const m=part.material,own=m.onBeforeCompile,key=m.customProgramCacheKey();m.onBeforeCompile=(s,r)=>{own.call(m,s,r);mat.onBeforeCompile(s,r)};m.customProgramCacheKey=()=>key+'-gallery-depth-v1'
   }else part.material=mat
  }
  const stats={size,vertices,triangles,sheltered}
@@ -130,7 +142,7 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
  // Read the same projection while assembling the seats. Interpolate
  // visibility rather than depth at the canopy edge. The caller stores
  // only the resulting colours, never the depth buffer or sampler.
- function cover(x:number,y:number,z:number){
+ const cover:Visibility=(x,y,z)=>{
   const col=size/2+scale*(x*u.x+y*u.y+z*u.z)-.5
   const row=size/2+scale*(x*v.x+y*v.y+z*v.z)-.5
   const i=Math.floor(col),j=Math.floor(row)
@@ -141,5 +153,6 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
   const b=(1-f)*Number(depth[k+size]>limit)+f*Number(depth[k+size+1]>limit)
   return a*(1-t)+b*t
  }
+ cover.from={u,v,n,size,night,depth} satisfies Sunward
  return {map,stats,cover}
 }

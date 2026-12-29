@@ -5,6 +5,7 @@ import type {Impression} from './footing'
 import type {Furrow} from './jump/stop'
 import type {Splash} from './physics/water'
 import {puddleAt,wetness} from './light/soak'
+import {drawable} from './view/drawable'
 
 // What the feet throw up. Each hoof strike and each push-off sends out a few
 // dozen small pictures that fly on their own arcs: sheets that tear into
@@ -19,7 +20,7 @@ export type Thud={tick:number,limb:number,x:number,v:number,dx:number,dv:number,
 export function loadThrown(){
  return pending??=(async()=>{
   try{
-   const img=new Image();img.src='./footing/thrown.webp';await img.decode()
+   const img=new Image();img.src='./footing/thrown.webp';await drawable(img)
    sheet=new T.Texture(img);sheet.anisotropy=2;sheet.needsUpdate=true
   }catch{/* The feet leave prints without spray. */}
  })()
@@ -90,7 +91,12 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     if(kind==12.){vec2 q=fract((cut-vec2(0.,.0))*4.)*.92+.04;float torn=texture2D(thrownMap,(vec2(floor(fract(age_.z*5.)*4.),1.)+q)*.25).r*.62+texture2D(thrownMap,(vec2(floor(fract(age_.z*11.)*4.),1.)+fract(q*.71+age_.z))*.25).r*.38;
      body=pic.r*smoothstep(.02,.62+.3*a,pic.r*1.15-.18+.95*torn-.55*a)*smoothstep(0.,.10,a)*(1.-a)*(1.-a);}
     if(kind>12.5)body*=1.-smoothstep(.86,1.,a);
-    diffuseColor=vec4(dye_.rgb,dye_.a*body);
+    // A lump near the lens is crumb on crumb, with roots and pits in it and a torn rim.
+    float crumb_=1.;
+    if(kind==13.){float near_=smoothstep(.10,.02,fwidth(cut.x)*4.);if(near_>0.){vec2 q=cut*4.*7.+age_.z*31.,i=floor(q),f=q-i;f=f*f*(3.-2.*f);
+     vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1.,0.),vec2(127.1,311.7)),dot(i+vec2(0.,1.),vec2(127.1,311.7)),dot(i+vec2(1.),vec2(127.1,311.7))))*43758.55);
+     float n=mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);crumb_=mix(1.,.42+1.15*n,near_);body*=mix(1.,smoothstep(.02,.20,pic.r-.55*n*(1.-pic.r)),near_);}}
+    diffuseColor=vec4(dye_.rgb*crumb_,dye_.a*body);
     // Thin films let the water behind show through. Beads are bright.
     // A sheet is glass with bright ribs: between them it is as dark as what it mirrors.
     film_=kind<4.?smoothstep(level+.06,level+.46,pic.r):kind<8.?smoothstep(level-.02,level+.36,pic.r):1.;
@@ -106,9 +112,13 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     // splash against the sun shines. Sand and soil are lit as small solids.
     void RE_Thrown(const in IncidentLight light,const in vec3 P,const in vec3 N,const in vec3 V,const in vec3 K,const in PhysicalMaterial m,inout ReflectedLight sum){
      float d=dot(N,light.direction),on=max(0.,dot(-V,light.direction));
-     float solid=.16+.56*clamp(d*.7+.3,0.,1.),drop=.07+.76*smoothstep(-.45,.85,d)+1.9*on*on*on*on;
+     // A lump has a dark side. Grains in a cloud hand the light on from one to the next: it is nearly as bright as the ground it came from,
+     // from every side. Lit as lumps they had half of that, and under lamps they were smoke.
+     float fine_=step(7.5,age_.y)*step(age_.y,12.5),solid=mix(.16,.52,fine_)+mix(.56,.40,fine_)*clamp(d*.7+.3,0.,1.),drop=.07+.76*smoothstep(-.45,.85,d)+1.9*on*on*on*on;
      // The side of the cloud that looks away from the sun lies in its own shade.
      drop*=mix(1.,mix(.26,1.08,smoothstep(-.75,.55,dot(side_.xyz,light.direction))),.35+.65*side_.w);
+     // A low lamp gives the ground only its slanting share, and the cloud over it no more: with the whole of four masts it was whiter than the sand.
+     if(fine_>.5)solid*=min(1.,.10+1.12*max(0.,dot(light.direction,vec3(viewMatrix[1][0],viewMatrix[1][1],viewMatrix[1][2]))));
      sum.directDiffuse+=light.color*m.diffuseColor*.31831*mix(solid,drop,wet_);
      float glint=pow(max(0.,dot(N,normalize(light.direction+V))),70.);
      sum.directSpecular+=light.color*wet_*glint*mix(.55,.30,film_)*bead_;
@@ -121,7 +131,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     #define RE_Direct RE_Direct_Physical`)
    .replace('#include <aomap_fragment>','reflectedLight.indirectSpecular*=wet_*(1.-film_)*.6;reflectedLight.indirectDiffuse*=mix(1.,mix(.80,.42,side_.w)*mix(.30,1.18,smoothstep(-.50,.62,normal.y)),wet_);')
  }
- mat.customProgramCacheKey=()=>'thrown'
+ mat.customProgramCacheKey=()=>'thrown3'
  const mesh=new T.Mesh(g,mat)
  mesh.name='Thrown footing';mesh.frustumCulled=false;mesh.receiveShadow=true;mesh.renderOrder=4;mesh.visible=false
  // The pictures already hold world coordinates.
@@ -141,7 +151,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   tone.setXYZW(i,col.r*shade,col.g*shade,col.b*shade,alpha)
   since=Math.min(since,tick);until=Math.max(until,tick+life*120)
  }
- const foam=linear(200,210,213),pond=linear(158,160,146),murk=linear(170,162,148),loam=linear(74,61,49),leaf=linear(92,116,48)
+ const foam=linear(200,210,213),pond=linear(158,160,146),murk=linear(170,162,148),loam=linear(70,54,37),leaf=linear(92,116,48)
  const {red,green,blue,damp}=harrow(site,loose),// Sand in the air is as dyed as the floor and shades itself.
   grain=linear(red,green,blue).multiply(new T.Color(...light as [number,number,number])).multiplyScalar(.98),clump=grain.clone().multiplyScalar(.74-.16*damp)
  const share=low?.45:1
@@ -247,20 +257,21 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    if(kick){
     // A few crumbs that held together fly higher and farther than the grains, up to a man's hip. They fall like stones.
     times((hind?3.2+9*h:.8)*e*clip((m.speed-4.2)/3),()=>fly('clod',-(.5+2.2*r()),(r()-.5)*1.7,2.7+2.1*r()**1.5,.2,.006+.010*r()**2,.005,1.2,clump,.8+.4*r(),1.,.05,.02))
-    // The toe leaves last and flings a tongue of sand after itself. It opens as it flies.
+    // The toe leaves last and flings a tongue of sand after itself. It opens as it flies, and what stands behind it shows through:
+    // laid on thick it was a cloud of cotton wool over a metre high, and a ring is watered so that there is none.
     const tongue=(r()-.5)*.5
-    times(110*e*n,()=>{const g=r()**1.3;fly('grains',-(.35+3.4*g)*e,(tongue+(r()-.5)*(.6+.7*r()))*(.35+g)*e,(.35+2.2*g+1.5*r()**2)*e,1.1,.016+.014*r(),.08+.19*r()**2+.07*h,.6+.4*g,grain,.60+.62*r(),.55+.42*r(),.03+.08*r(),.01,9)})
+    times(44*e*n,()=>{const g=r()**1.3;fly('grains',-(.35+3.4*g)*e,(tongue+(r()-.5)*(.6+.7*r()))*(.35+g)*e,(.30+1.6*g+.9*r()**2)*e,1.1,.014+.012*r(),.045+.10*r()**2+.02*h,.6+.4*g,grain,.50+.50*r(),.34+.34*r(),.03+.08*r(),.01,9)})
     // Around it the single crumbs, flung wide. In a photograph they are what one sees first: a hundred dots, each on
     // its own arc, as high as his hocks at the canter and over the lowest rail when he takes off.
-    times(90*e*n,()=>{const g=r()**.8;fly('grains',-(.6+4.2*g)*e,(tongue*.6+(r()-.5)*1.5)*(.5+.8*g)*e,(.7+2.9*r()**1.4)*e,.55,.008+.014*r()**2,.016+.026*r()**2,1.2,r()<.3?clump:grain,.62+.55*r(),.85+.15*r(),.04+.08*r(),.02,10)})
+    times(135*e*n,()=>{const g=r()**.8;fly('grains',-(.6+4.2*g)*e,(tongue*.6+(r()-.5)*1.5)*(.5+.8*g)*e,(.6+2.4*r()**1.5)*e,.55,.006+.011*r()**2,.011+.018*r()**2,1.2,r()<.4?clump:grain,.55+.50*r(),.85+.15*r(),.04+.08*r(),.02,10)})
     times(44*e*n,()=>fly('clod',-(.3+2.9*r())*e,(r()-.5)*1.3*e,(.7+2.2*r())*e,.6,.003+.013*r()**2.4,.004,.9,clump,.8+.5*r(),1.,.05,.02))
-    times((11+16*h)*(1-damp)*e,()=>fly('mist',-(.2+1.5*r())*e,(r()-.5)*.9*e,(.20+.55*r())*e,2.6,.06,.20+.22*r()**2+.22*h*r(),.6+.8*h*r()+.3*r(),grain,.98,.085+.05*r(),.05,.05))
+    times((6+9*h)*(1-damp)*e,()=>fly('mist',-(.2+1.5*r())*e,(r()-.5)*.9*e,(.20+.55*r())*e,2.6,.06,.20+.22*r()**2+.22*h*r(),.6+.8*h*r()+.3*r(),grain,.86,.045+.03*r(),.05,.05))
     return
    }
-   times(84*e*n,a=>{const q=(.5+1.7*r())*e;fly('grains',Math.cos(a)*q+.45*e,Math.sin(a)*q,(.28+1.5*r()**1.6)*e,1.7,.014+.010*r(),.06+.13*r()**2+.06*h,.6,grain,.62+.62*r(),.44+.42*r(),.06+.05*r(),.01,4)})
-   times(56*e*n,a=>{const q=(.6+2.6*r())*e;fly('grains',Math.cos(a)*q+.5*e,Math.sin(a)*q,(.6+2.2*r()**1.4)*e,.6,.008+.012*r()**2,.015+.024*r()**2,1.,r()<.3?clump:grain,.62+.55*r(),.85+.15*r(),.07+.05*r(),.02,5)})
+   times(46*e*n,a=>{const q=(.5+1.7*r())*e;fly('grains',Math.cos(a)*q+.45*e,Math.sin(a)*q,(.28+1.5*r()**1.6)*e,1.7,.013+.009*r(),.042+.08*r()**2+.02*h,.6,grain,.52+.50*r(),.32+.32*r(),.06+.05*r(),.01,4)})
+   times(84*e*n,a=>{const q=(.6+2.6*r())*e;fly('grains',Math.cos(a)*q+.5*e,Math.sin(a)*q,(.6+2.2*r()**1.4)*e,.6,.006+.010*r()**2,.011+.017*r()**2,1.,r()<.4?clump:grain,.55+.50*r(),.85+.15*r(),.07+.05*r(),.02,5)})
    times(26*e*n,a=>{const q=(.3+2.*r())*e;fly('clod',Math.cos(a)*q+.3*e,Math.sin(a)*q,(.5+1.7*r())*e,.6,.0025+.009*r()**2,.0035,.8,clump,.8+.5*r(),1.,.07)})
-   times((9+18*h)*(1-damp)*e,a=>{const q=(.25+.9*r()+.4*h)*e;fly('mist',Math.cos(a)*q,Math.sin(a)*q,(.12+.42*r())*e,2.6,.06,.18+.20*r()**2+.24*h*r(),.5+.8*h*r()+.3*r(),grain,.98,.075+.04*r(),.07,.05)})
+   times((6+11*h)*(1-damp)*e,a=>{const q=(.25+.9*r()+.4*h)*e;fly('mist',Math.cos(a)*q,Math.sin(a)*q,(.12+.42*r())*e,2.6,.06,.18+.20*r()**2+.24*h*r(),.5+.8*h*r()+.3*r(),grain,.86,.042+.025*r(),.07,.05)})
   }else{
    const e=kick?1.25*clip((m.speed-2.8)/4.2)*(hind?1+.7*(m.push??0):.42):(m.landing?1.15+.6*(m.hard??0):.06+.36*pace+.4*(m.hard??0))
    if(e<.05)return

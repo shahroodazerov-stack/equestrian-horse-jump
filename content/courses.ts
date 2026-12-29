@@ -23,6 +23,12 @@ export type Step={p:P,d:P,w:number,h:number,l:number,flat:number,back:number}
 // `home` marks a course that is drawn at the player's own yard, see content/home.ts.
 export type Course={home?:true,steps?:Step[],conditions?:Conditions,land?:string,entry?:Entry,fords?:number[],lent?:Lent,circuit?:{site:number,mount:number,sand:boolean,floodlights?:true,hour?:'morning'|'day'|'evening'},id:string,name:string,mode:number,night:boolean,route:P[],g:Gate[],spawn:P,yaw:number,limit:number,len:number,question:string}
 export const len=(a:P,b:P)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+// From where the pair halts to the start line. The route begins at the line, and in a hall the pair halts well inside
+// the ring: nobody and nothing may stand on those metres either.
+export function wayIn(c:Pick<Course,'spawn'|'route'>):P[]{
+ const [x,v]=c.spawn,to=c.route[0];if(!to||v<-50)return []
+ const n=Math.ceil(len([x,v],to)/.6);return Array.from({length:n},(_,i):P=>[x+(to[0]-x)*i/n,v+(to[1]-v)*i/n])
+}
 export const terrain=(u:number,v:number)=>2.7*Math.sin(u*.016)*Math.cos(v*.011)+1.9*Math.sin(v*.022)+.43*Math.sin((u+v)*.045)
 // How much the steps of a course add to that at one place. With `lead` the edge is
 // drawn out by so many metres to both sides: that is how the body goes over it,
@@ -117,8 +123,9 @@ function country(){
  }) as P}
  let p:P[]=Array.from({length:10000},(_,i)=>spline(i*.00198))
  for(let j=0;j<5;j++){const r=5570/length(p,true);p=p.map(([a,b])=>[a*r,b*r])}
+ const long=p.slice(1).map((q,i)=>len(p[i],q))
  function station(d:number){
-  let i=0;while(i<p.length-2&&d>len(p[i],p[i+1])){d-=len(p[i],p[i+1]);i++}
+  let i=0;while(i<p.length-2&&d>long[i])d-=long[i++]
   const a=p[i],b=p[i+1],l=len(a,b),f:P=[(b[0]-a[0])/l,(b[1]-a[1])/l]
   return [[a[0]+d*f[0],a[1]+d*f[1]] as P,f] as const
  }
@@ -149,8 +156,11 @@ export function sector(a:number,b:number,name:string):Course{
 const branches=new WeakMap<Course,P[]>()
 // A course whose designer has drawn the longer way himself keeps it here, by id.
 export const ways=new Map<string,P[]>()
+// Lays out what is only made when somebody asks for it.
+export const late:{way?:(id:string)=>void}={}
 export function suggested(c:Course,wide=false):P[]{
  if(!wide||c.mode!==2)return c.route
+ if(!ways.has(c.id))late.way?.(c.id)
  const drawn=ways.get(c.id),cached=drawn?.length===c.route.length?drawn:branches.get(c)
  if(cached)return cached
  const path=c.route.slice()

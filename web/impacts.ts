@@ -12,6 +12,8 @@ import type {RideEvent} from './sim'
 import {Answers,biggest} from './sound/answers'
 import {smooth} from './sound/place'
 import {doubtOf} from './ride/doubt'
+import {swings} from './feel'
+import type {Own} from './horse/own-feet'
 import {St,Happens as H} from '../content/ride-events'
 import {mix as shuffle} from './sound/takes'
 import {Beats,Ear,against,between,fading,going,leap,strain,tense,together,told} from './sound/ear'
@@ -207,7 +209,8 @@ export class Impacts{
   const side=e.side??0,on=sandy(c)?'sand' as const:'grass' as const
   if(e.type===12)this.touch=e.tick
   if(e.type===1){
-   if(!(s[15]&(1<<e.limb)))return
+   const own=(e as Partial<Own>).own
+   if(own===undefined&&!(s[15]&(1<<e.limb)))return
    this.feet[e.limb]=e
    const mix=pasture(c,e.u,e.v)
    const kind=wet(c,e.u,e.v)?'water':sandy(c)?'sand':c.mode===2&&mix<1?'earth':'grass'
@@ -224,9 +227,11 @@ export class Impacts{
    const outside=(e.limb>=2?-1:1)*turn
    const push=e.limb%2?0:(lead?.082:-.111)
    const supportShift=landing?1:1+gallop*(push+.114*outside-.067*clamp(s[13]))
-   const load=(.074+.143*speed)*(landing?1.59:1)*support*supportShift
+   // A long horse comes down from farther up: a heavier and deeper beat than that of a short one.
+   const swing=landing?1:swings(s)
+   const load=swing**.7*(.074+.143*speed)*(landing?1.59:1)*support*supportShift*(own===undefined?1:.75+.35*own)
    const fore=!!(e.limb%2)
-   const pace=kind==='water'?.95+speed*.11:.85+speed*.11+(fore?.029:-.046)+(lead?.013:-.013)
+   const pace=kind==='water'?.95+speed*.11:.85+speed*.11+(fore?.029:-.046)+(lead?.013:-.013)-.16*(swing-1)
    // Neighbouring contacts sample similar firmness. Two scales in
    // course coordinates avoid a fixed timbre at steady stride length.
    const firm=.57*Math.sin(1.73*e.u+.91*e.v)+.43*Math.sin(4.27*e.u-3.81*e.v)
@@ -330,7 +335,8 @@ export class Impacts{
    const g=c.g[e.index],p=g&&!e.side&&c.mode!==1?plough(s[4],(g.p[0]-s[1])*g.d[0]+(g.p[1]-s[2])*g.d[1]):undefined
    if(p){this.say('scuff','plough',s,strength.plough.ground,p.hard,0,{on,late:p.long,force:p.hard});this.say('leather','brace',s,strength.plough.seat,p.hard,0,{late:p.long})}
   }
-  else if(e.type===H.Look)this.say('breath','huff',s,strength.look,e.value)
+  // He has one breath: the one of this stride goes into it.
+  else if(e.type===H.Look){this.say('breath','huff',s,strength.look,e.value);this.lastBreath=s[0]}
   // Something beside the track, and he jumps away from it.
   else if(e.type===H.Spook){
    const f=strength.spook

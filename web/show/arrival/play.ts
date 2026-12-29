@@ -17,7 +17,7 @@ import {townOf} from '../../app/format'
 import {settle} from '../../interface/plate'
 import {sound} from '../../interface/sound'
 import {app} from '../../app/state'
-import {arenas} from './arenas'
+import {knownAt} from './arenas'
 import {country} from './country'
 import {takes,type Picture,type Place,type Take} from './takes'
 import './arrival.css'
@@ -48,7 +48,7 @@ export function expect(c:Course){
 }
 export function begin(p:Omit<Place,'known'>){
  if(!on)return
- been.add(visit(on));list=takes(on,{...p,known:(on.land?country[on.land]:arenas[stops[on.circuit!.site].city])??[]});at=0
+ been.add(visit(on));list=takes(on,{...p,known:(on.land?country[on.land]:knownAt(on.circuit!.site))??[]});at=0
  let sum=0;quiet=score.play?.([0,...list.map(q=>sum+=q.long)])
 }
 export function picture(step:number):Picture|undefined{

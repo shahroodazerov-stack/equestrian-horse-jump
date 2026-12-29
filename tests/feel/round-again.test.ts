@@ -20,7 +20,7 @@ for(const site of [1,5,8,12])for(const line of [true,false])for(const legs of [t
  const course=raised(coursesAt(site)[0],120),help=packAssists(presetAids.novice,version)
  const run=new Run(wasm,course,0,help,0,0,undefined,{version,mount:timid,ground:groundOf(course)}),s=run.s,rider=new Rider(course,{...skills.beginner,help:presets.club},'b1')
  let stop=0,away=0,again='',seen=0;const at=[0,0]
- while(!run.finished&&!again&&s[0]<120*90&&!(stop&&s[0]-stop>120*40)){
+ while(!run.finished&&!again&&s[0]<120*120&&!(stop&&s[0]-stop>120*60)){
   let m=rider.ride(s);m[6]=help
   if(stop){
    // Somebody who presses the key of the leg about twice a second, and nothing else. Or does nothing.

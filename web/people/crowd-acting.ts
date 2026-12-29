@@ -172,7 +172,8 @@ export function actor(poses:string[]){
   if(w<=.001)return
   clapping=max(clapping,w)
   const hit=(f:number)=>f<.30?1-ease((f+.32)/.40):ease((f-.30)/.22)*(1-ease((f-.68)/.40)),own=hit(part(now*(2.7+1.3*n.b)+n.guest.phase)),close=tact>0?own+(hit(part(time-.10+.09*(n.b-.5)))-own)*tact:own
-  over(o,standing?N.sclapA:N.clapA,w);over(o,standing?N.sclapB:N.clapB,w*close)
+  // Most clap from the wrist, and their palms are never a hand's breadth apart. Only some swing the arms.
+  const small=(.22+.50*part(n.guest.phase*5.77))*(1-.8*tact),shut=small+(1-small)*close;over(o,standing?N.sclapA:N.clapA,w);over(o,standing?N.sclapB:N.clapB,w*shut)
   if(high>.01){over(o,N.highA,w*high);over(o,N.highB,w*high*close)}
  }
  // Applause begins in one corner and runs round from there.
@@ -219,10 +220,10 @@ export function actor(poses:string[]){
   }
   // The approach: forward on the seat, hands together, phones up. Over the fence nobody moves.
   // For some of them the lips part: they hope along.
-  const asks=ease((ahead-.45-.35*h[4])/.22),tense=(asks+(1-asks)*holds)*(m.stir.power>0?1-.85*m.stir.power*swell(since(m.stir,.35,n)-.1,2.1+.9*b,.6,.8):1),film=h[3]<(n.glass?.22:.04)&&n.act!=='rail'&&!n.child
+  const asks=ease((ahead-.45-.35*h[4])/.22),tense=(asks+(1-asks)*holds)*(m.stir.power>0?1-.85*m.stir.power*swell(since(m.stir,.35,n)-.1,2.1+.9*b,.6,.8):1),film=(g.films||h[3]<(n.glass?.22:.04))&&n.act!=='rail'&&!n.child
   o.lean-=(seated?.085:.035)*hush*(.5+h[5])+.03*m.breath*free+.05*m.nerve*h[1]*(m.over<0?1:holds);o.lift+=.5*m.breath*free;o.cheer*=calm_
   if(h[6]<.45)o.parted=(.14+.20*h[1])*tense
-  if(film)over(o,seated?N.phone:N.sphone,free*tense)
+  if(film)over(o,seated?N.phone:N.sphone,g.films?.96*free:free*tense)
   else if(seated)over(o,h[5]<.04?N.clasp:h[5]<.12?N.knees:h[5]<.22?N.elbows:h[5]<.28?N.fold:h[5]<.32?N.mouth:h[5]<.355?N.chin:n.act==='read'||n.act==='phone'?N.thighs:undefined,free*tense)
   else if(n.act!=='rail'&&h[5]<.25)over(o,h[5]<.10?N.smouth:N.sfold,free*tense)
   // Late in a clear round it can be seen in the hands: they are folded, or lie on the mouth.
@@ -239,8 +240,8 @@ export function actor(poses:string[]){
    const arms=max(raises(hail,g.phase),seated?won*stays:won),up=seated?applauds(g.who??0)?max(stays,wave,ease(2*hail)):max(max(stays,ease(2*hail))*free,wave,arms):1
    if(w>0||up>0||a>.77){
     if(seated&&up>0){stands(o,up,a)}
-    // Of those who would not clap some would rather have it on the telephone. That is one in twenty.
-    const films=a>.77&&h[2]<.22&&!n.child&&n.act!=='rail'&&!g.waves?free*notices(m,g)*ease(m.claps*4):0,hands=w*(1-films)
+    // Of those who would not clap some would rather have it on the telephone: one in twenty in a seat, and one in seven of those who stand at the rail.
+    const films=a>.77&&h[2]<(seated?.22:.66)&&!n.child&&n.act!=='rail'&&!g.waves?free*notices(m,g)*ease(m.claps*4):0,hands=w*(1-films)
     claps(o,n,now,hands*(seated?1-up:n.act==='rail'?ease(m.rose/.8):1),!seated);if(seated)claps(o,n,now,hands*up,true)
     if(films>0){if(seated)over(o,N.phone,films*(1-up));over(o,N.sphone,films*(seated?up:1))}
     o.cheer=max(o.cheer,(.30+.30*ease(m.rose)+.12*sin(now*1.3+g.phase*4))*w);o.look*=1-w
@@ -418,6 +419,8 @@ export function actor(poses:string[]){
    const p=o.pose[i],q=p===N.knees||p===N.watch&&n.act==='knees'?upright:p===N.elbows?N.prop:p===N.point?N.talk:p;if(q===p)continue
    if(free<1&&o.count<o.pose.length){o.pose[o.count]=q;o.weight[o.count++]=o.weight[i]*free;o.weight[i]*=1-free}else if(free>.5)o.pose[i]=q
   }
+  // On a full bench there is no room for an ankle on the other knee, or for knees wide apart. And of those who were scanned nobody has a start list: they looked into two empty hands.
+  if(seated&&g.scan){const tight=min(n.room[0],n.room[1])<.85;for(let i=0;i<o.count;i++){const p=o.pose[i];if(p===N.read&&!n.absent)o.pose[i]=h[6]<.4?N.thighs:h[6]<.7?N.lap:N.fold;else if(tight&&p===N.four)o.pose[i]=N.cross;else if(tight&&p===N.wide)o.pose[i]=N.prop}}
   // With hands at the face the head goes where the shoulders go.
   for(let i=0;i<o.count;i++)if(tying.has(o.pose[i]))o.tied+=o.weight[i]
   return o

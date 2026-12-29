@@ -1,3 +1,4 @@
+import {settled} from '../../web/engine/render/pieces'
 // The part of shoot.mjs and quick.mjs that runs in the page. It asks the game
 // for one state and one camera and hands back the finished picture.
 import {crowded,most} from './units'
@@ -132,14 +133,14 @@ export async function open(canvas:HTMLCanvasElement){
   const next=[ask.course,hour,site,night,evening,mount,ring,low,rich,ask.weather,ask.turn,ask.rider,ask.saved?.id,round,way.preset,ask.who,ask.rival].join()
   if(next!==key){
    key='';visited.clear()
-   // A small hall has courses of its own, the practice tracks do not fit into it.
-   const hall=floors[site]?coursesAt(site)[ring??0]:undefined
+   // A small hall and a ring with a shape of its own have courses of their own, the practice tracks do not fit into them.
+   const venue=site>99&&site<200?site-90:site===10||site===11?-1:site,hall=floors[venue]?coursesAt(venue)[ring??0]:undefined
    run=hall?(rides_[hall.id]??=new Run(wasm,hall,0,1)):site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(countryOf(site),mount%3)):ring===undefined?round?whole():arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
    if(ask.course)run=played[[ask.course,mount,ask.rider].join()]??=await play(homely(ask.course,site),mount,ask.rider??['good'])
-   else if(ask.rider)run=played[[site>=200?site:ring,mount,ask.rider].join()]??=await play(hall??(site>=200?countryOf(site):ring===undefined?schooling:tracks[ring]),mount,ask.rider)
+   else if(ask.rider)run=played[[site>=200?site:hall?'at '+venue:'',ring,mount,ask.rider].join()]??=await play(hall??(site>=200?countryOf(site):ring===undefined?schooling:tracks[ring]),mount,ask.rider)
    if(ask.saved){const d=ask.saved;run=played[d.id]??=new Run(await core(d.version),d.c,d.horse,d.help,d.fatigue,d.start,d)}
    // Bypass the software compaction so this matches a real GPU.
-   let place:Course=site>=200?countryOf(site):site===11?xc:site===10?test.c:visit((ask.saved&&courseAt(site,ask.saved.c.id))??hall??(ring===undefined?schooling:tracks[ring]),site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
+   let place:Course=site>=200?countryOf(site):site===11?xc:site===10?test.c:visit((ask.saved&&courseAt(site,ask.saved.c.id))??hall??(ring===undefined?schooling:tracks[ring]),site>99?site-90:site,mount,site>99?stops[site-90].sand:night?stops[site].sand:site>=5,night,evening)
    if(ask.course)place=homely(ask.course,site)
    // The weather hangs on the course. A ride without water is built as ever.
    if(ask.weather||ask.turn){
@@ -156,6 +157,8 @@ export async function open(canvas:HTMLCanvasElement){
    await travel(place)
    lap('load the venue')
    view.prepare(place,mount%3,low,rich&&!low,false,preset)
+   // What is drawn of a mesh from here is chosen by itself, once its pieces are made.
+   await settled()
    lap('build the venue')
    key=next
   }
@@ -255,6 +258,9 @@ export async function open(canvas:HTMLCanvasElement){
    const at=(d:number,u:number,l:number):[number,number,number]=>eye!.world?[d,u,l]:[o[1]+fx*d-fz*l,o[33]+u,-o[2]+fz*d+fx*l]
    lens.position.set(...at(e[0],e[1],e[2]));lens.lookAt(...at(e[3],e[4],e[5]))
    const to=at(e[3],e[4],e[5])
+   // The picture begins as far from the lens as it does in the game (web/scene.ts). Three centimetres left so few steps of depth for the
+   // far end of a ring that windows and letters there sank into their walls.
+   lens.near=Math.min(.22,Math.max(.03,.05*Math.hypot(...to.map((v,i)=>v-lens.position.toArray()[i]))));lens.updateProjectionMatrix()
    view.lend(lens,{focus:Math.hypot(...to.map((v,i)=>v-lens.position.toArray()[i])),aperture:e[7]??.02,...(e[8]?{travel:undefined}:{})})
   }
   Object.assign(window,{again:go,view})
@@ -280,6 +286,8 @@ export async function open(canvas:HTMLCanvasElement){
     // The trees beside the horse arrive after the first look at them.
     go();lap('first draw');await nearSettled();await new Promise(requestAnimationFrame)
    }
+   // Water that mirrors its surroundings took its picture of them before the last trees and boards had come in.
+   view.scene.traverse((o:any)=>o.userData.mirrored?.())
    for(let f=frames-1;f>=0;f--){
     if(!still){
      run.seek(end-stride*f)

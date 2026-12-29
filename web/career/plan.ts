@@ -255,7 +255,7 @@ export function propose(c:K.Career,m?:Memory,o:Keep={}):Plan{
   if(stops.some(p=>Math.abs(p.week-w)<2)||w-last<2&&last>0)continue
   const goal=goalOf(start(c)),p=inWeek(c.season,w).flatMap(s=>{const p=weigh({c,m,q:start(c),taken:[],goal},s,chapterAt(w));return p?[p]:[]}).sort((a,b)=>b.z-a.z)[0];if(!p)continue
   const more=[...stops,{show:p.s.id,week:w,h:best(start(c)).slice(0,1).map(h=>h.id),why:p.why,...(p.or?{or:p.or}:{})}].sort((a,b)=>a.week-b.week),look=outlook(c,more)
-  if(look.least>-4000&&look.legs.every(l=>Object.values(l.fresh).every(f=>f>=rested)))stops.push(more.find(q=>q.week===w)!)
+  if(look.least>(stops.length+been<9?till.limit:-4000)&&look.legs.every(l=>Object.values(l.fresh).every(f=>f>=rested)))stops.push(more.find(q=>q.week===w)!)
  }
  stops.sort((a,b)=>a.week-b.week);foresee(c,stops);spread(stops)
  return {v:1,season:c.season,made:y.week,stops,aims:aims.flatMap(a=>named(c,a,stops))}

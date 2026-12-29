@@ -54,7 +54,7 @@ export function hungBoard(d:Design,h:Hung,n:number,width:number,tones:Tones,low:
  if(d.kind==='gate'&&firm)balcony(k,w,H,t,[A,B,C],d.part===1,low)
  else if(d.kind==='gate'){gate(k,w,H,t,seed,[A,B,C],low);if(!low)for(const s of [1,-1])used(k,w,t,()=>s*(H/2-.035)-.035,()=>s*(H/2-.035)+.035,seed+s*3,ageOf(d.site)*.6,()=>A)}
  else{
-  const cut=(d.site+(d.num??1))%5,fields=[5,7,3,9,6][(seed>>1)%5],style=(d.site*2+seed)%6,N=low?fields:max(fields,cut===1||cut===2?24:fields*2),cols=line(-w,w,N),period=[.62,.86,.48][seed%3]
+  const own=!!d.gear?.board,cut=own?0:(d.site+(d.num??1))%5,fields=[5,7,3,9,6][(seed>>1)%5],style=own?3:(d.site*2+seed)%6,N=low?fields:max(fields,cut===1||cut===2?24:fields*2),cols=line(-w,w,N),period=[.62,.86,.48][seed%3]
   // Straight, a slow wave, scallops, a bow in the middle, or two notches at the ends.
   const lo=(x:number)=>cut===1?-H/2+.020*H/.2*(1+cos(2*PI*x/period)):cut===2?-H/2+.045*H/.2*(1-abs(sin(PI*x/period))**.7):cut===3?-H/2+.055*H/.2*min(1,(x/w)**2*1.15):-H/2,hi=()=>H/2
   const field=(x:number)=>min(fields-1,Math.floor((x+w)/(2*w)*fields)),e=(x:number)=>abs(x)

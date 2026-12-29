@@ -20,6 +20,7 @@ import {field} from '../yard/barn/meadow-plan'
 import {furniture} from '../yard/barn/meadow-fence'
 import {herbs} from '../yard/barn/meadow-herbs'
 import {mist} from '../yard/barn/meadow-mist'
+import type {Parts} from '../view/parts'
 import {hazeAt,murk} from './light'
 import {loadWood,wood} from './wood'
 import {beyond,levelled,worn} from './plan'
@@ -65,12 +66,13 @@ export function relief(sun:T.Vector3,b:Biome):Relief{
  return {c:{land:'home',g:[],route:[],spawn:[0,0]} as unknown as Course,b,x0,z0,nx,nz,h,level,route,inside:new Uint8Array(0),height:(x,v)=>sample(h,x,v),near:(x,v)=>sample(route,x,v),kept:()=>0,chart,cx:c,cz:c,box:new T.Vector4(x0,z0,(nx-1)*step,(nz-1)*step),ground,map}
 }
 const blend=(a:number,b:number,k:number)=>new T.Color(a).lerp(new T.Color(b),k).getHex()
-export type Land=ReturnType<typeof country>
-export function country(sc:T.Scene,o:Outside,plate:Plate,air:T.Color,low:boolean){
+export type Land=ReturnType<typeof country> extends Parts<infer Q>?Q:never
+export function* country(sc:T.Scene,o:Outside,plate:Plate,air:T.Color,low:boolean){
  const {rig}=o.sky,pale=o.cold,dull=smooth(.35,.9,pale),wind=()=>breath.value.set(cos(1.35),sin(1.35),o.wet>.3?.55:o.mist>.4?.12:.30,.85)
  const b={rich:blend(0x5f8733,0x6b6840,pale*.95),pale:blend(0x96a04e,0x8f8259,pale*.95),litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:o.wet>.3||o.mist>.4?[.50,.60,.70]:[.70,.82,.92],bare:.62,hills:{rise:0,near:0,far:1,knoll:0,crag:0},
   water:{deep:0x1b3630,shallow:0x5d7455,clear:.6,rush:0},herbs:pale>.6?[]:[['meadow',.2,1,0]],blade:{tall:1,cover:1,base:[mix(.088,.098,dull),mix(.146,.104,dull),mix(.038,.046,dull)],ripe:[mix(.15,.150,dull),mix(.17,.128,dull),mix(.062,.070,dull)]},haze:rig.haze,plate:o.sky.plate} as unknown as Biome
  const land=relief(o.sun,b),ground=(x:number,z:number)=>land.height(x,-z),clock={value:0},focus={value:V()},root=new T.Group();root.name='Home';sc.add(root)
+ yield
  // --- sky and hills
  const sky=new T.Group(),dome=new T.Mesh(new T.SphereGeometry(1,64,32),plate.image?skyDome(plate,o.sun,{...rig,sky:rig.sky*murk(o)}):new T.MeshBasicMaterial({color:air,side:T.BackSide,depthWrite:false,fog:false}));dome.name='Sky of the yard';dome.scale.setScalar(420);dome.frustumCulled=false;dome.renderOrder=-30;dome.userData.horizon=true;sky.add(dome);sc.add(sky)
  const far=backdrop(wood(),o,air,low);sc.add(far)
@@ -96,6 +98,7 @@ export function country(sc:T.Scene,o:Outside,plate:Plate,air:T.Color,low:boolean
  wind()
  const tiles=groundTiles(root,land,turf,low);tiles(0,0)
  growths.home={...growths.bluegrass,line:mix(.060,.046,pale),side:mix(.15,.075,pale),rough:mix(.36,.20,pale),share:.40,clump:.55,dead:mix(.16,.55,pale),stalks:mix(.66,.35,pale),herbs:mix(.95,.3,pale),fall:0,wide:.0060,straw:[.47,.38,.20],head:[.36,.29,.17]}
+ yield
  const blades=standing(root,land,[],low,o.sun)
  // A small machine keeps the blades at the feet and the tufts of the field, not those between.
  for(const m of blades?.meshes??[])if(low&&m.name==='Distant blades')m.layers.disableAll()
@@ -105,6 +108,7 @@ export function country(sc:T.Scene,o:Outside,plate:Plate,air:T.Color,low:boolean
  if(leafless){bareTrees(root,ground,trees(),low,0);edgeOfWood(root,ground,low)}
  const plan=(leafless?spruces():trees()).map(t=>({kind:'olive' as const,x:t.x,y:ground(t.x,t.z)-.05,z:t.z,w:t.w,h:t.h,yaw:t.yaw,tint:.9,name:t.name})),wave=forest(root as unknown as T.Scene,plan,'parkland',false,{name:'Trees at home',tint:()=>leafless?new T.Color(.34,.37,.35):new T.Color(1,1,1).lerp(new T.Color(1.62,.80,.42),pale)})
  // --- the field, with everything where the yard has it
+ yield
  const pasture=new T.Group();pasture.position.z=beyond;root.add(pasture)
  const there=(x:number,z:number)=>ground(x,z+beyond),skin=skins()
  furniture(pasture,there,skin,low)

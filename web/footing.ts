@@ -2,7 +2,8 @@ import * as T from 'three'
 import {clip,canvasTexture,mesh} from './mesh'
 import {sandOf} from './nature/arena-sand'
 import type {Furrow} from './jump/stop'
-import {floorAt,inside,sheet} from '../content/small'
+import {trim} from './ground-edge'
+import {floorAt,inside,sheetOf} from '../content/small'
 import {engine} from './engine/engine'
 import {sandTiles} from './engine/stage'
 
@@ -15,8 +16,10 @@ import {sandTiles} from './engine/stage'
 export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,hard?:number,push?:number,off?:number,releaseDir?:number,late?:number,furrows?:Furrow[]} // late: seconds that the picture sets this foot down after its tick
 const size=.4,extent=.19
 function dimensions(jumping:boolean,ring=floorAt()){
- const [w,l,offset]=jumping?[2*ring.half+2,ring.north+ring.south+2,(ring.north-ring.south)/2]:[40,80,30]
- const nx=w/size,nv=l/size,x0=w/2,v0=l/2-offset
+ // Whole tiles only, whatever a ring measures: the rest lies under the boards, or behind the far end.
+ const whole=(v:number)=>Math.ceil(v/size-1e-6)*size
+ const w=jumping?whole(2*ring.half+2):40,l=jumping?whole(ring.north+ring.south+2):80,offset=jumping?l/2-ring.south-1:30
+ const nx=Math.round(w/size),nv=Math.round(l/size),x0=w/2,v0=l/2-offset
  const ix=(x:number)=>Math.floor((x+x0)/size),iv=(v:number)=>Math.floor((v+v0)/size)
  const id=(i:number,j:number)=>j*nx+i
  return {nx,nv,ix,iv,id,x0,v0,w,l,offset}
@@ -134,12 +137,13 @@ function tone(x:number,v:number,jumping:boolean,ring=floorAt()){
 export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,light?:(x:number,z:number)=>number,ring=floorAt()){
  const {w,l,offset,nx,nv,id,x0,v0}=dimensions(jumping,ring),grid=sandGrid(jumping,ring)
  // Its pictures are painted for a whole field, whatever part of it lies here.
- const [span,long,u0,w0]=jumping?[2*sheet.x,2*sheet.z,sheet.x,sheet.z]:[w,l,x0,v0]
+ const of=sheetOf(ring),[span,long,u0,w0]=jumping?[of.wide,of.long,of.x,of.z]:[w,l,x0,v0]
  const segments=low?14:24,capacity=low?52:112
  const width=segments+1,step=size/segments,samples=width*width
  const geo=new T.PlaneGeometry(w,l,nx,nv)
  geo.rotateX(-Math.PI/2);geo.translate(0,0,-offset)
  if(jumping&&(w!==span||l!==long)){const {position:p,uv}=geo.attributes;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+u0)/span,(w0-p.getZ(i))/long)}
+ if(ring.outline&&jumping)trim(geo,ring,span,long)
  const index=geo.index!,original=index.array.slice(),positions=geo.attributes.position
  const colour=new T.BufferAttribute(new Float32Array(positions.count*3),3)
  geo.userData.held=true // its index and its colours are read again under every hoof (view/let-go.ts)
