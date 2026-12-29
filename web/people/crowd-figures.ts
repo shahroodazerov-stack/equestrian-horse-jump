@@ -9,6 +9,7 @@ import {climb,joints,legs as legsOf,twoSteps,walk} from './crowd-walk'
 import {actor,bearing,natures,restless,swings as comesRound,tie,toBoard,type Nature,notices} from './crowd-acting'
 import {ASKS,ask,compiled,HOLD,STEP,LAID,MOST,scripted,WHERE,type Bodies} from './crowd-body'
 import {sitting} from './crowd-reach'
+import {grounded,seatHigh,wayAt} from './on-grass'
 import {buildOf,does,doing,type Tool} from './crowd-tasks'
 import {bared,girth,hemGL,trousers,trousersGL} from './crowd-bodies'
 import {closed} from './crowd-hands'
@@ -18,7 +19,7 @@ import {crowdLight,crowdLit,toneOf} from './crowd-light'
 import {hemmed} from './crowd-wardrobe'
 import {picture} from '../view/textures'
 import {eachPicture,near,neighbourhood,share,type Lens} from './crowd-near'
-import {handed} from './crowd-rest'
+import {handed,rests} from './crowd-rest'
 import {Company,order} from './crowd-company'
 import {frameOf,loadScans,scanned,scanOf,type ScanFrame,type ScanName,type Wear} from './crowd-scans'
 import {carrier,heads,unit,unpack,type Couple,type Shape} from './crowd-pack'
@@ -103,6 +104,11 @@ const stoolHip=.455,chairHip=.535,seats=new WeakMap<Float32Array,Map<number,Floa
 function seated_(turns:Float32Array,at:number,J:Float32Array,chair:boolean,way:number){
  let known=seats.get(turns);if(!known)seats.set(turns,known=new Map());const key=at*16+way*2+ +chair;let t=known.get(key);if(!t)known.set(key,t=sitting(turns,at,J,way,chair?chairHip-stoolHip:0));return t
 }
+// On the grass: the legs of the one who sits there, and the arms too where they have nothing else to do.
+const lawns=new WeakMap<Float32Array,Map<number,Float32Array>>()
+function lawn_(turns:Float32Array,at:number,J:Float32Array,way:number,fall:number,hands:boolean){
+ let known=lawns.get(turns);if(!known)lawns.set(turns,known=new Map());const f=Math.round(max(0,min(.5,fall))*10),key=((at*8+way)*8+f)*2+ +hands;let t=known.get(key);if(!t)known.set(key,t=grounded(turns,at,J,way,f/10,hands));return t
+}
 const legs_={seated:hemmed('seated'),standing:hemmed('standing'),rail:hemmed('rail')}
 const wide=72,{sin,cos,atan2,sqrt,hypot,min,max,abs,PI}=Math
 const bind=`
@@ -175,7 +181,9 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  if(!stars.length&&(!present.length||most<=0))return undefined
  crew.push(...stars)
  // Those who stand still at their work, a line of the stage for each below all the others: see `stand`.
- const posts=crew.map((_,i)=>i).filter(i=>i>=hired&&(!crew[i].walk||crew[i].job==='hand')&&!isStar(crew[i].job)).slice(0,120)
+ // A big ground has more of them than there are lines. First come those on the sand, then those behind the rail, and last who stands up in a house.
+ const off=(i:number)=>{const p=crew[i];return hypot(max(0,abs(p.x)-41),max(0,abs(p.z)-60))+(abs(p.y)>.5?30:0)}
+ const posts=crew.map((_,i)=>i).filter(i=>i>=hired&&(!crew[i].walk||crew[i].job==='hand')&&!isStar(crew[i].job)).sort((a,b)=>off(a)-off(b)).slice(0,120)
  const slots=most+90+crew.length-hired,lines_all=slots+posts.length,team=drawn.map(k=>members.get(k)!),frames:(Shape|Frame|ScanFrame)[]=[...team.map(m=>m.shape),...taken,...stars.map(g=>packOf(g.job!)!.frame)]
  // Everybody who may come, one after the other in the same buffers.
  const rounds=most>0&&near.finest()>0?team.map(m=>smooth(m.shape)):[],verts=team.reduce((n,m,i)=>n+m.shape.n+m.shape.far.n+(rounds[i]?.n??0),0),index=new Uint32Array(team.reduce((n,m,i)=>n+m.shape.full.length+m.shape.lite.length+m.shape.far.index.length+(rounds[i]?.index.length??0),0)),position=new Int16Array(verts*4),uv=new Int16Array(verts*2),skin=new Uint8Array(verts*8),face=new Int8Array(verts*8),runs:number[][]=[]
@@ -373,7 +381,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),wrapped=crew.map(g=>scarves.has(keyOf(g))),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),eyes_:Sight={yaw:0,pitch:0,lid:0},hair_=crew.map((g,i)=>hairOf(team[own[i]]?.eye?.[4]??0,g.phase,g.job?0:live.browns.value)),goes_=goer(poses),part=play(poses)
  list.forEach((g,i)=>guestOf.fill(i,firstOf[i],firstOf[i+1]))
  if(rain)crew.forEach((g,i)=>{const n=nature[i],second=i>firstOf[guestOf[i]];if(g.gear||g.under)n.b=.9;if(g.gear===Gear.umbrella&&!second){n.a=n.c=.99;n.holds=rain.open(g)}if(g.gear===Gear.paper)n.covers=rain.open(g)})
- const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone'),has('text')]),filming=new Set([has('phone'),has('sphone')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),trays=has('tray'),applause=new Set(['clapA','clapB','sclapA','sclapB'].map(has)),aloft=new Set(['raise_','pump','one','wave','shead'].map(has)),upright=new Set(['up','stand','sclapA','sclapB','highA','highB','raise_','pump','one','shout','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink','lead','led','tray'].map(has)),risen=has('rise'),standing=has('stand'),hugs=has('hug'),stool=has('stool'),kneel=has('kneel'),ready_=has('ready')
+ const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone'),has('text')]),filming=new Set([has('phone'),has('sphone')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),trays=has('tray'),applause=new Set(['clapA','clapB','sclapA','sclapB'].map(has)),aloft=new Set(['raise_','pump','one','wave','shead'].map(has)),upright=new Set(['up','stand','sclapA','sclapB','highA','highB','raise_','pump','one','shout','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink','lead','led','tray'].map(has)),risen=has('rise'),standing=has('stand'),hugs=has('hug'),stool=has('stool'),kneel=has('kneel'),ready_=has('ready'),resting=new Set([...rests.flat(),'clasp','knees','thighs'].filter(n=>n!=='text').map(has)),idle_=new Set(['lap','fold','knees','thighs'])
  const W=new Float32Array(MOST),R=new Int32Array(MOST),S:Float32Array[]=[],bodies_:Bodies=compiled(slots)??scripted(slots),slotOf=new Int32Array(slots),after=new Float32Array(slots*5),copies=new Uint8Array(slots),dressed=new Int32Array(lines_all).fill(-1),filmed=new Uint8Array(lines_all);let asked=0
  const lens:Lens={x:0,y:1e9,z:0,zoom:1,planes:new Float32Array(16)},clipM=new T.Matrix4(),state={now:0,x:0,z:0,mood:undefined as Mood|undefined},cost={ms:0,figures:0,triangles:0,shadow:0,moving:0}
  // What this one does now. The bones follow for all of a picture at once, see crowd-body.ts, and what hangs on them in settle.
@@ -416,6 +424,11 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
     const chair=p.has==='seat',mine=i%2?[1,2]:chair?[0,3]:[0],u=now/(24+19*(p.phase*3.3%1))+p.phase*5,turns=Math.floor(u),t=min(1,(u-turns)*14),e=t*t*(3-2*t),two=e<.998&&mine.length>1&&o.count<MOST,is=(k:number)=>seated_(q.turns,a*104,q.joints,chair,mine[(turns+k)%mine.length])
     if(two){W[count]=w*(1-e);S[count]=is(1);R[count++]=0}W[count]=two?w*e:w;S[count]=is(0);R[count++]=0;sum+=w;ry+=w*(chair?chairHip:stoolHip);continue
    }
+   if(p.lawn!==undefined&&n.seated&&!upright.has(id)&&id!==risen&&id!==kneel){
+    // Whoever has nothing in the hands changes the way they sit now and then.
+    const laid=id===0?idle_.has(n.act)&&!p.has:resting.has(id),{is,was,e}=wayAt(p.phase,now),two=e<.998&&o.count<MOST,f=(way:number)=>lawn_(q.turns,a*104,q.joints,way,p.lawn!,laid)
+    if(two){W[count]=w*(1-e);S[count]=f(was);R[count++]=0}W[count]=two?w*e:w;S[count]=f(is);R[count++]=0;sum+=w;ry+=w*.53;continue}
+   if(p.lawn!==undefined&&n.seated)ry+=w*seatHigh
    const own_=id===0?turnsOf[i]:id===hugs&&n.side*flip<0?otherArm(q.turns,a*104):undefined;S[count]=own_??q.turns;R[count++]=own_?0:a*104;sum+=w
    const stands=!n.seated||upright.has(id);if(stands&&id!==kneel)tall+=w;if(id===kneel){ry+=w*(hypot(q.joints[66]-q.joints[60],q.joints[67]-q.joints[61],q.joints[68]-q.joints[62])+.055);continue}rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?(rises?rises[a]:0)-q.floor:id===risen?.72:.53)
    if(filming.has(id))lifts+=w;if(phones.has(id)||id===0&&n.act==='phone')phone+=w;if(cups.has(id)||id===0&&n.act==='cup')cup+=w;if(papers.has(id)&&n.absent)phone+=w;else if(papers.has(id)||id===0&&n.act==='read'||id===trays)paper+=w
@@ -618,7 +631,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   })
  });g.addEventListener('dispose',()=>{for(const f of gone)f()})
  if(folk)for(const b of folk.books)sc.add(b.mesh)
- sc.add(mesh);mesh.userData.posts=()=>posts.map(i=>[crew[i].job,scanAt(i),crew[i].x,crew[i].z,!!crew[i].walk]);mesh.userData.cost=cost;mesh.userData.stars=bodies;mesh.visible=false
+ sc.add(mesh);mesh.userData.posts=()=>posts.map(i=>[crew[i].job,scanAt(i),crew[i].x,crew[i].z,!!crew[i].walk,crew[i].y]);mesh.userData.cost=cost;mesh.userData.stars=bodies;mesh.visible=false
  // The thing in somebody's hands, at the moment of the last picture, in the world: where it is held, which way it lies and what is its upper side.
  const lines_=new Map(crew.map((g,i)=>[g,i]))
  const toolOf=(g:Guest,to:Tool):boolean=>{

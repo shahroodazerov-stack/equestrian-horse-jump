@@ -77,8 +77,13 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  // How light the middle of its clouds lies against the open blue beside it: 1.3 to 1.6 times in photographs of a fair day.
  // as pale as in a photograph lifted every cloud above white, and with nothing left of its grey belly it looked cut out of paper.
  body?:number,
+ // Small clouds beside the sun have grey middles and never black ones: how much of what they are darker than the blue beside them is taken
+ // away, 0 to 1. Their own form stays, for the darkest is lifted most.
+ lift?:number,
  // Woods stand on the hills all round, 0 to 1: their outline is one of trees, and by day they are a greyed green and never navy.
  wooded?:number,
+ // White air with a low sun in it behind the stands, on a summer evening. See light/air.ts.
+ milky?:boolean,
   // The air over a lit stadium at night: what it adds in front of the photographed sky, and with it the stars are gone.
   air?:readonly [number,number,number]}
 const noon=[1.05,1,.9] as [number,number,number]
@@ -153,7 +158,7 @@ export function loadPlate(id:number){
 // The lowest third of some skies once more, twice as sharp (tools/assets/places/fine.py). A plate has eleven columns to a
 // degree and a lens of 40 degrees asks for forty, so a bank of cumulus over the trees was a smear. For the dome only: light
 // and reflections come from the plate. A minus is a mirrored one, like in skies.json.
-const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05',10:'kloofendal_38d_partly_cloudy',19:'-kloofendal_38d_partly_cloudy',45:'rosendal_plains_2',46:'clarens_midday',47:'pansy_shell_bank',52:'autumn_field_high_cloud',49:'hay_bales',51:'horn-koppe_spring',63:'ingwe_beach_sunny',66:'fouriesburg_mountain_midday',67:'quarry_02',69:'golden_gate_hills',71:'fransmanshoek_hill',72:'rosendal_plains_1',62:'belfast_sunset',32:'industrial_sunset',38:'industrial_sunset_02',15:'autumn_field'}
+const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05',10:'kloofendal_38d_partly_cloudy',19:'-kloofendal_38d_partly_cloudy',45:'rosendal_plains_2',46:'clarens_midday',47:'pansy_shell_bank',52:'autumn_field_high_cloud',49:'hay_bales',51:'horn-koppe_spring',63:'ingwe_beach_sunny',66:'fouriesburg_mountain_midday',67:'quarry_02',69:'golden_gate_hills',62:'belfast_sunset',32:'industrial_sunset',38:'industrial_sunset_02',15:'autumn_field',4:'table_mountain_1',39:'table_mountain_2',9:'evening_road_01',41:'kloppenheim_06',42:'wasteland_clouds',71:'fransmanshoek_hill',72:'rosendal_plains_1'}
 const fineTop=33.75/90,fines=new Map<string,Promise<HTMLImageElement|undefined>>()
 export function loadFine(id:number){
  const name=fineOf[id]?.replace(/^-/,'');if(!name||typeof Image==='undefined')return Promise.resolve(undefined)
@@ -172,7 +177,8 @@ export function sharpen(mat:T.ShaderMaterial,p:Plate){
  mat.addEventListener('dispose',()=>{gone=true;u.fine.value.dispose()})
  void loadFine(p.id).then(img=>{
   if(!img||gone)return
-  const map=new T.Texture(img);map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping;map.minFilter=map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
+  // A mirrored picture runs the other way round.
+  const map=new T.Texture(p.alone===undefined?img:withoutSun(img,'fine '+fineOf[p.id],fineOf[p.id][0]==='-'?1-p.alone:p.alone));map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping;map.minFilter=map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
   blank.dispose();u.fine.value=map;u.fineOn.value=1
  })
 }
@@ -194,26 +200,40 @@ const flat=new Set([30,33,36,40])
 // photograph stands much lower than that of the land they would be drawn out to three times their
 // height, to one blur: there its glow stays on the hills under the sun.
 const drawn=.25
-export type Plate={id:number,image:HTMLImageElement,azimuth:number,bias:number}
+export type Plate={id:number,image:HTMLImageElement|HTMLCanvasElement,azimuth:number,bias:number,alone?:number}
+// Where the clouds are turned away from the sun, the bright part of the photograph stands somewhere else in the sky, and a
+// rider in Stockholm saw two suns. Over it goes the sky from `from` further round, a share of the whole circle, with soft sides.
+const sunless=new Map<string,HTMLCanvasElement>()
+function withoutSun(image:HTMLImageElement,id:string,from:number){
+ const key=id+' '+from,was=sunless.get(key);if(was)return was
+ const W=image.naturalWidth,H=image.naturalHeight,wide=Math.round(W*.36),all=document.createElement('canvas'),part=document.createElement('canvas')
+ all.width=W;all.height=part.height=H;part.width=wide
+ const a=all.getContext('2d')!,b=part.getContext('2d')!,x=Math.round(W*from-wide/2),fade=b.createLinearGradient(0,0,wide,0)
+ b.drawImage(image,-x,0);for(const [t,v] of [[0,0],[.10,.10],[.20,.5],[.30,.9],[.38,1],[.62,1],[.70,.9],[.80,.5],[.90,.10],[1,0]])fade.addColorStop(t,`rgba(0,0,0,${v})`)
+ b.globalCompositeOperation='destination-in';b.fillStyle=fade;b.fillRect(0,0,wide,H)
+ a.drawImage(image,0,0);a.drawImage(part,-wide/2,0);a.drawImage(part,W-wide/2,0)
+ sunless.set(key,all);return all
+}
 export function plate(c:Course,sun:T.Vector3):Plate|undefined{
- const id=plateFor(c),image=plates.get(id)
- if(!image)return
+ const id=plateFor(c),taken=plates.get(id),other=spotFor(c)?.alone
+ if(!taken)return
+ const image=other===undefined?taken:withoutSun(taken,id+'',other)
  // Under lamps the light comes from the masts. A row that says where the sun went down has the bright part of its sky there.
  const down=spotFor(c)?.glow?.map(v=>v*PI/180);if(down)sun=new T.Vector3(sin(down[0])*cos(down[1]),sin(down[1]),-cos(down[0])*cos(down[1]))
  // A closed sky has no bright part to turn to the sun. The one of a grey day is lighter on
  // one side all the same, and there it was white paper: that side lies behind the start.
  const ahead=skyKind(c)==='grey'&&stops[c.circuit?.site??0].scene!=='glass'?-PI/2-2*PI*(.50+.035*((c.circuit?.site??0)%5)):undefined
- return {id,image,azimuth:ahead??atan2(sun.z,sun.x)+(spotFor(c)?.turn??weatherTurn(c))*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:c.land?min(drawn,elevationBias(id,sun)):elevationBias(id,sun,spotFor(c)?.pull)}
+ return {id,image,alone:other,azimuth:ahead??atan2(sun.z,sun.x)+(spotFor(c)?.turn??weatherTurn(c))*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:c.land?min(drawn,elevationBias(id,sun)):elevationBias(id,sun,spotFor(c)?.pull)}
 }
 
-let sampler:{id:number,data:Uint8ClampedArray,width:number,height:number}|undefined
+let sampler:{image:Plate['image'],data:Uint8ClampedArray,width:number,height:number}|undefined
 const linear=Float32Array.from({length:256},(_,i)=>{const x=Math.min(.9975,(i/255)**2.2);return x/(1-x)})
 function pixels(p:Plate){
- if(sampler?.id===p.id)return sampler
+ if(sampler?.image===p.image)return sampler
  const canvas=document.createElement('canvas'),width=canvas.width=512,height=canvas.height=128
  const ctx=canvas.getContext('2d',{willReadFrequently:true})!
  ctx.imageSmoothingQuality='high';ctx.drawImage(p.image,0,0,width,height)
- return sampler={id:p.id,data:ctx.getImageData(0,0,width,height).data,width,height}
+ return sampler={image:p.image,data:ctx.getImageData(0,0,width,height).data,width,height}
 }
 // Radiance of the plate along a world direction, before the sky gain.
 export function radiance(p:Plate,x:number,y:number,z:number,out:number[]){
@@ -408,6 +428,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     // Clouds come down to where a photograph has them, and with their light their form comes back. The rim of a cloud, half of it blue, stays
     // as light as the blue beside it: set apart by colour it got a white line round it.
     if(belly<1.){float y=max(dot(c,vec3(.2126,.7152,.0722))/most,1e-4),y0=.60*wanted/most,a_=min(y,y0+(y-y0)*.04),b_=belly*y;c*=pow(pow(a_,6.)+pow(b_,6.),1./6.)/y;}
+    ${rig.lift&&rig.blue?`{float y=max(dot(c,vec3(.2126,.7152,.0722)),1e-5),y0=.69*wanted;if(y<y0)c*=pow(y0/y,${rig.lift.toFixed(3)}*(1.-smoothstep(.30,.55,(c.b-c.r)/max(c.b,1e-4))));}`:''}
     // A filter on the lens takes the glare out of clear blue air.
     // Below nought: haze that takes the blue out of the sky, and leaves it mauve over dry land at dusk. By day what is left is the
     // pale blue of 490 photographs, 66 and 85 of a hundred beside the blue: haze without a colour of its own turned the sky violet.
@@ -434,6 +455,11 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     #ifdef MISTY
     c=mix(c,murky,mist*exp(-max(0.,d.y)*(5.-4.2*mist)));
     #endif
+    ${rig.milky?`// The white air of the evening is brightest low over the land on the side of the sun: 234, 241 and 244 in the picture of the Hauptstadion, over fields of gold.
+    {float up_=asin(clamp(d.y,0.,1.))*57.29578,to_=dot(normalize(d.xz+1e-5),normalize(sun.xz));float side_=mix(.18,1.,smoothstep(.1,.95,to_));
+    // Above it the blue begins at once, and between the small clouds it has more green in it than the plate.
+    c*=mix(vec3(1.),vec3(.78,.93,.96),side_*smoothstep(1.5,4.3,up_)*(1.-smoothstep(9.,24.,up_))*(1.-.7*smoothstep(.80,1.05,dot(c,vec3(.2126,.7152,.0722))/most)));
+    c=mix(c,vec3(1.0,1.03,.93)*most*1.16,.82*(1.-smoothstep(.8,3.9,up_))*side_);}`:''}
     if(air.b>0.){float l=dot(c,vec3(.2126,.7152,.0722));c=c/(1.+l*400.)+air*(.42+.58*exp(-max(0.,d.y)*2.6));}
     if(disc>0.){
      // The sun covers half a degree. Limit it well above white so the
@@ -457,7 +483,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
 // The dome and the air before the hills show the same sky, so they share one
 // picture on the card. Both leave with the venue, and the next one that needs
 // the picture sends it to the card again.
-const shown=new WeakMap<HTMLImageElement,T.Texture>()
+const shown=new WeakMap<Plate['image'],T.Texture>()
 export const plateMap=(p:Plate)=>{
  const was=shown.get(p.image);if(was)return was
  const map=new T.Texture(p.image);shown.set(p.image,map)

@@ -61,10 +61,11 @@ const warm:readonly Corner[]=[[60,17],[66,13.5],[74,16],[91,26],[107,36.5],[109,
 // ---------------------------------------------------------------- the stand of the town
 // Two hired stands in front of the old steps of concrete, a gap with sand between them. Their shells came from five
 // stadiums and were put in as they lay in the lorry: mostly white and red, some yellow and orange, a few grey.
+// On the night of the Grand Prix nobody sees them: people sit shoulder to shoulder from the rail to the last row (0019).
 const hired=[{z0:-25.4,z1:6.6},{z0:11.2,z1:46}] as const
 function stand(k:Work,s:Stage,part:number){
  const {b}=k,{z0,z1}=hired[part],w=z1-z0,x=-36.3;const shell=(u:number,j:number)=>{const q=lot([floor(u*2.2),j,part+15]);return q<.42?0xe6e5df:q<.72?0xb3262a:q<.84?0xd9a526:q<.92?0xc9581f:0x8d9194}
- scaffoldStand(k,{x,z:(z0+z1)/2,yaw:PI/2,w,rows:8,seat:shell,full:[1.22,1.28][part],seed:291+part,skirt:blue,first:1.15,up:.36,back:.82,aisles:part?[-9.2,2.4,11.8]:[-7.4,5.2]})
+ scaffoldStand(k,{x,z:(z0+z1)/2,yaw:PI/2,w,rows:8,seat:shell,full:1.28,packed:true,seed:291+part,skirt:blue,first:1.15,up:.36,back:.82,aisles:part?[-9.2,2.4,11.8]:[-7.4,5.2]})
  const f=new Face(b,x,0,(z0+z1)/2,PI/2);if(!k.low)for(let i=0;i<floor(w/7.6);i++){const u=-w/2+3.8+i*7.6,face=k.print.face('cloth of the stand '+i%3,480,84,(c,W,H)=>{c.fillStyle='#2b3a5e';c.fillRect(0,0,W,H);if(i%3===1)letter(c,houseOf(s.site),W,H,.5,.9);else word(c,i%3?'CASCAIS':'MANUEL POSSOLO',W/2,H*.54,H*(i%3?.62:.46),'#eef0ea',i%3?'700':'500',.10)});k.print.quad(f.at(u-2,1.24,.125),f.at(u+2,1.24,.125),f.at(u+2,1.94,.125),f.at(u-2,1.94,.125),face)}
  // The cloth with the name hangs on the rail of the first row, so that one reads it over the boards and the hedge (0019).
  curtain(k,f,-w/2+.05,w/2-.05,1.17,2.02,.07,paint('canvas',0x2b3a5e),3.8)

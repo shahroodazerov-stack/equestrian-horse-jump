@@ -32,7 +32,7 @@ function stone(o:Look){
     transformed+=normal*(textureLod(face_,vec2(atan(w_.x,w_.z)*345./160.,clamp((over_+30.)/80.,.01,.99)),4.).b-.46)*mix(2.5,11.,smoothstep(-1.,3.,over_))/length(modelMatrix[0].xyz);}
    #include <project_vertex>\nat_=(modelMatrix*vec4(transformed,1.)).xyz;n_=normal;rise_=rise;lit_=lit;`)
    // Half a mile of evening air lies before the mountain beyond the far end.
-   .replace('#include <fog_vertex>','#include <fog_vertex>\n#ifdef USE_FOG\nif(at_.z<-465.)vFogDepth*=3.6;\n#endif')
+   .replace('#include <fog_vertex>','#include <fog_vertex>\n#ifdef USE_FOG\nif(at_.z<-465.)vFogDepth*=2.6;\n#endif')
   s.fragmentShader=`varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;uniform sampler2D worn_,rubble_,face_,tower_;vec3 lean_;float sun_;float loose_;float late_;\n`+s.fragmentShader
    .replace('#include <map_fragment>',`{
     vec3 n=normalize(n_);float a=n.x*n.x/max(n.x*n.x+n.z*n.z,1e-4),k=smoothstep(.38,.62,a);
@@ -77,7 +77,7 @@ function stone(o:Look){
     // its rim (tools/assets/places/crags/mesa.py).
     if(at_.z<-465.){
      float age_=smoothstep(.42,.80,wide_.b*.5+texture2D(worn_,at_.xz/210.).b*.5);
-     rock=mix(vec3(.132,.105,.080)*mix(.70,1.35,old_*2.-.5),vec3(.118,.093,.070)*mix(.45,1.62,age_)*mix(1.,r.b*r.b*2.2,.55)*mix(1.,lit_.x*lit_.x*2.1,.8),smoothstep(.2,.7,rise_.y));lean_=mix(lean_,looseN*.9,.7);foot=0.;
+     rock=mix(vec3(.136,.104,.074)*mix(.70,1.35,old_*2.-.5),vec3(.122,.092,.064)*mix(.45,1.62,age_)*mix(1.,r.b*r.b*2.2,.55)*mix(1.,lit_.x*lit_.x*2.1,.8),smoothstep(.2,.7,rise_.y));lean_=mix(lean_,looseN*.9,.7);foot=0.;
     }
     // What stands for the range beyond the canyon has the air of its true distance before it.
     rock=mix(rock,vec3(.205,.180,.165),.55*smoothstep(980.,992.,-at_.x)*step(-196.,at_.z));
@@ -87,6 +87,8 @@ function stone(o:Look){
     #endif
     // The face of a dome is open to sun and sky: what is dark there is no wider than a crack.
     if(bare_>.5)sun_=mix(.8,1.,smoothstep(0.,.5,sun_));
+    // In the evening the whole sky before it lights that mountain, and it is paler than its stone.
+    if(at_.z<-465.)diffuseColor.rgb*=mix(vec3(1.),vec3(1.55,1.70,1.62),late_);
    }`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*lean_);')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.3;material.specularF90=.08;')

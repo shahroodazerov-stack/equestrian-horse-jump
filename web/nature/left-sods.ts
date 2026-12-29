@@ -46,18 +46,18 @@ export function lying(m:Worn,most:number,seed=71):Lying[]{
  for(let i=0;i<w*h;i++){
   const k=1-Math.exp(-hard[i]/2.6);if(k<.14||r()>3.4*k*k)continue
   const n=hypot(m.dx[i],m.dz[i])||1,a=m.dx[i]/n,b=m.dz[i]/n,back=.12+.75*r()*r(),side=(r()+r()-1)*.55,x=(i%w+.5)/4-m.x-a*back-b*side,z=(Math.floor(i/w)+.5)/4-m.z-b*back+a*side,crumb=r()<.5
-  out.push({x,z,turn:atan2(b,a)+(r()-.5)*2.4,size:crumb?.032+.040*r():.030+.052*r()**1.6,kind:crumb?3:Math.floor(r()*3)})}
+  out.push({x,z,turn:atan2(b,a)+(r()-.5)*2.4,size:crumb?.032+.040*r():.028+.042*r()**1.6,kind:crumb?3:Math.floor(r()*3)})}
  // Not more than the ring needs, and no gap in it: every n-th stays away.
  const step=out.length/most;return step<=1?out:out.filter((_,i)=>Math.floor(i/step)!==Math.floor((i-1)/step)||i===0)
 }
 onVenue('left sods',({scene,course,low})=>{
  const was=takeWorn();if(!was||course.mode===1||course.land||course.circuit?.sand||course.home)return
  const all=lying(was,low?140:560);if(!all.length)return
- const site=stops[course.circuit?.site??0]?.place,turf=turfAt(site),r=rand(977),dry=turf.dry,wet=turf.earth??[1,1,1],earth:C=[(.082+.080*dry)*wet[0],(.062+.058*dry)*wet[1],(.042+.038*dry)*wet[2]],group=new T.Group();group.name='Left sods'
+ const site=stops[course.circuit?.site??0]?.place,turf=turfAt(site),r=rand(977),dry=turf.dry,wet=turf.earth??[1,1,1],earth:C=[(.092+.120*dry)*wet[0],(.066+.088*dry)*wet[1],(.043+.060*dry)*wet[2]],group=new T.Group();group.name='Left sods'
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,name:'Left sods'})
  // Both faces of a leaf have the light of its upper one.
  m.onBeforeCompile=s=>{s.vertexShader='attribute float leaf;varying float bladeUp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bladeUp=leaf;');s.fragmentShader='varying float bladeUp;\n'+s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n if(bladeUp>.01){normal=normalize(vNormal);nonPerturbedNormal=normal;}')}
- m.customProgramCacheKey=()=>'left-sods';litLikeLawn(m,true)
+ m.customProgramCacheKey=()=>'left-sods';litLikeLawn(m,true,'1.-step(.01,bladeUp)')
  const shapes=[...[0,1,2].map(()=>sod(r,turf.green,turf.pale,earth,low?12:60)),crumbs(r,earth)],up=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler()
  for(const [k,g] of shapes.entries()){
   const list=all.filter(l=>l.kind===k);if(!list.length)continue
@@ -65,7 +65,7 @@ onVenue('left sods',({scene,course,low})=>{
   list.forEach((l,i)=>{
    // A sod comes to rest on one of its two sides, and never quite level.
    const over=k<3&&r()<.30;q.setFromEuler(e.set((over?PI:0)+(r()-.5)*(k<3?.62:.1),-l.turn,(r()-.5)*(k<3?.5:.1),'YXZ'))
-   mesh.setMatrixAt(i,up.compose(new T.Vector3(l.x,k<3?l.size*(over?.16:.34)+.004:.001,l.z),q,new T.Vector3(l.size,l.size,l.size)))
+   mesh.setMatrixAt(i,up.compose(new T.Vector3(l.x,k<3?l.size*(over?.12:.20)+.003:.001,l.z),q,new T.Vector3(l.size,l.size,l.size)))
    const t=.8+.4*r();mesh.setColorAt(i,new T.Color(t,t*(.97+.06*r()),t))})
   mesh.receiveShadow=true;mesh.castShadow=!low&&k<3;group.add(mesh)}
  scene.add(group)

@@ -51,7 +51,9 @@ function pavilion(k:Works,G:Put[],x:number,z:number,yaw:number){
  b.quad(dark,P(-w-e,y0-.02,-d-e),P(w+e,y0-.02,-d-e),P(w+e,y0-.02,d+e),P(-w-e,y0-.02,d+e),[0,-1,0])
  for(const [q,l] of [[f.turned(0,0,d+e,0),w+e],[f.turned(0,0,-d-e,PI),w+e],[f.turned(w+e,0,0,PI/2),d+e],[f.turned(-w-e,0,0,-PI/2),d+e]] as const)q.box(dark,-l,l,y0-.12,y0+.02,-.03,.02,'')
  for(const [u,o,t] of [[-1.3,.9,.2],[.2,.8,-.1],[1.4,.6,.4]] as const)k.person(...f.at(u,.14,o),false,yaw+t,'staff')
- for(let i=0;i<5;i++){const p=f.at(-1.9+i*.86+.12*(lot([i,x,1])-.5),0,d+1.15+.18*lot([i,x,2])),t=yaw+.3*(lot([i,x,3])-.5);G.push({kind:'chair',x:p[0],z:p[2],yaw:t});if(i!==1)k.person(p[0],0,p[2],true,t,'crew')}
+ // Two sit and talk, one has moved his chair away into the shade, one is on his feet with his back half to the ring.
+ for(const [i,[u,o,t,who]] of ([[-2.05,.14,.10,'crew'],[-1.12,.02,-.16,''],[-.30,.20,.62,'crew'],[.52,.10,-.48,'staff'],[1.86,.36,.16,'']] as const).entries()){const p=f.at(u,0,d+1.1+o),q=yaw+t;G.push({kind:'chair',x:p[0],z:p[2],yaw:q+.12*(lot([i,x,3])-.5)});if(who)k.person(p[0],0,p[2],true,q,who)}
+ k.person(...f.at(1.28,0,d+1.75),false,yaw+2.3,'crew')
  const c=f.at(2.6,0,d+1.0);G.push({kind:'cooler',x:c[0],z:c[2],yaw:yaw+.3});const p=f.at(-2.9,0,d+.5);G.push({kind:'crate',x:p[0],z:p[2],yaw:yaw+.7})
 }
 

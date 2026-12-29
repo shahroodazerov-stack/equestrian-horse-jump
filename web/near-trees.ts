@@ -65,12 +65,15 @@ export const rocked=windShader+`
 // How much of the light is left at a height of a tree, 0 its foot and 1 its top, by how close it stands to others (crowding in web/forest.ts).
 export const footing=`float footing_(float up,float slot){return 1.-.66*min(1.,floor(slot)/8.)*(1.-up);}
 `
-const stage=rocked+footing+`
+// A Lombardy poplar is a spindle: slim at its foot, widest at half its height, and its head a ragged tip and not the point of a fir.
+// The columns that were scanned are cut off broad above: how wide one stays at a share of its height, and how much of that a kind has.
+export const flame='float flame_(float t,float a){return (1.-a*pow(clamp((t-.52)/.48,0.,1.),1.9))*(1.-.42*pow(clamp((.42-t)/.42,0.,1.),1.4));}\n',flaming=(name:string)=>name.startsWith('poplar3')?.74:name.startsWith('poplar4')?.58:0
+const stage=rocked+footing+flame+`
  attribute vec4 place,shape,glow0,glow1;attribute vec3 dye0;attribute float kind;uniform vec4 box,crown;uniform float breeze,reach;
  flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm;varying vec3 own_;
  float gust_=0.;
  vec3 turned(vec3 p){float w_=yawOf(place.w),c=cos(w_),s=sin(w_);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}
- vec3 stood(out vec3 k){k=vec3(shape.y/crown.x,shape.x/crown.y,shape.y/crown.x);vec3 own=(position*box.y+box.x)*k;float q=max(0.,own.y)/shape.x;
+ vec3 stood(out vec3 k){k=vec3(shape.y/crown.x,shape.x/crown.y,shape.y/crown.x);vec3 own=(position*box.y+box.x)*k;float q=max(0.,own.y)/shape.x;if(crown.z>0.)own.xz*=flame_(q,crown.z);
   gust_=gustAt(place.xz,breeze);float bend=rocking(q,shape,breeze,gust_);own+=boughs(own,shape,breeze,gust_);return place.xyz+leant(turned(own),place.w,shape.x)+vec3(cos(shape.z*6.28),0.,sin(shape.z*6.28))*bend+leaning(q,shape,breeze,gust_)+blown(q,shape,place.xz);}
  void common_(){g0=glow0*glow0;g1=glow1.xy*glow1.xy;dye=dye0*footing_(clamp(((position.y*box.y+box.x))/crown.y,0.,1.),shape.z);shown=clamp((reach*.995-distance(cameraPosition.xz,place.xz))/(reach*.135),0.,1.);own_=position*box.y+vec3(0.,box.x,0.);
   across=(viewMatrix*vec4(turned(vec3(1.,0.,0.)),0.)).xyz;above=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;ahead=(viewMatrix*vec4(turned(vec3(0.,0.,1.)),0.)).xyz;}
@@ -116,7 +119,7 @@ const shadeOfOld='reflectedLight.indirectDiffuse*=vec3(1.30,1.40,1.66);'
 // White petals throw the light on, so that the inside of a cherry is never dark.
 const glow='reflectedLight.indirectDiffuse*=(min(1.,g1.y*1.05)+.24)*vec3(1.14,.95,.89)*mix(.78,1.,deep_);'
 // How much moss has climbed a stem from the ground, by how wet its wood is.
-const mossy=(name:string)=>/^(giant|palm3)/.test(name)?.85:/^(cherry|spruce[56]|oak|beech|maple)/.test(name)?.60:/^(birch|spruce|fir|pine[34])/.test(name)?.38:.12
+const mossy=(name:string)=>/^(giant(?!4b)|palm3)/.test(name)?.85:/^(cherry|spruce[56]|oak|beech|maple)/.test(name)?.60:/^(birch|spruce|fir|pine[34])/.test(name)?.38:.12
 // Soil that the rain has thrown up against the foot of a stem, and above it moss, in patches, most of it in the cracks.
 const foot=`
  if(own_.y<5.){
@@ -215,7 +218,7 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    .replace('#include <aomap_fragment>',(through.startsWith('vec3')?glow:shade)+(shut_?shadeOfOld:'')+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
   if(brushes)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',brushed('0.','1.06','-.56','.022'))
  }
- mat.customProgramCacheKey=()=>'near leaves16 '+through+(stem??'')+(m.info.rows??2)+silver+brushes+hue;return mat
+ mat.customProgramCacheKey=()=>'near leaves17 '+through+(stem??'')+(m.info.rows??2)+silver+brushes+hue;return mat
 }
 
 export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,metres:number,top:number,reach:T.IUniform<number>,through:string}
@@ -232,7 +235,7 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
  // Shrubs have places of their own: a thicket beside the ride must not send the oak behind it back to its picture.
  const small=(k:Kind)=>/^(hazel|briar|azalea)/.test(k.s.name)?1:0,reach=[0,0]
  const build=(s:Near,m:Model)=>{
-  const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={grown,box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,breath,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
+  const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={grown,box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,flaming(s.name),0)},breeze,breath,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
   for(const leafy of [false,true]){
    const g=new T.InstancedBufferGeometry(),set=leafy?m.crown:m.wood;for(const k of Object.keys(set))g.setAttribute(k,set[k]);g.setIndex(leafy?m.quads:m.index);g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('dye0',dye);g.instanceCount=0
    const o=new T.Mesh(g,leafy?leaves(m,domed(s.name)?{...u,gaps:shut}:u,s.through,/^olive[23]/.test(s.name),dense(s.name),needled(s.name),s.name.startsWith('roman')?'vec3(1.20,1.0,1.42)':'vec3(1.)'):timber(m,u,mossy(s.name),s.name));if(leafy)dissolve(o,o.material as T.Material);o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)

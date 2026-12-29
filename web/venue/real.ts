@@ -23,6 +23,7 @@ import {group} from '../mesh'
 import {terraces,type Bay,type Patron} from '../terrace'
 import {outside} from '../arena/glance'
 import {illumination} from './illumination'
+import {spotFor} from '../light/places'
 import {cells,instances,plane} from './kit'
 // The air between the stands and the light that comes back from them only need to know the large
 // faces. They are gathered here once, in metres of the world, and thrown away afterwards.
@@ -56,7 +57,8 @@ export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:
  const wind=fly(sc,stage.flown,{low})
  switchOn(sc,c.night)
  const large=bulk(root),{cover}=galleryShade([root,large],lit.sun,lit.soft,c.night,low)
- if(rich&&!c.night&&lit.sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(lit,cover,crowns,c.circuit?.hour==='evening')
+ // White air stays white with a low sun in it: what lies before the far stand in the photographs of Aachen is grey, not copper.
+ if(rich&&!c.night&&lit.sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(spotFor(c)?.rig?.milky?{...lit,key:0xfff4dc,sky:0xf1f4ea}:lit,cover,crowns,c.circuit?.hour==='evening')
  yield
  const {indirect}=galleryBounce([root,large],{...lit,site,sand:!!c.circuit?.sand,night:c.night,low,cover},rich?arenaLight(site,c.night):undefined)
  yield

@@ -43,6 +43,8 @@ for(const site of stops.keys()){
    // The leaves of the gate stand open into the ring.
    if(low<2.4&&high>.5&&!(mz>55&&Math.abs(mx-f.gate)<5)&&inside(f,mx,mz)>2.2&&![...f.isles??[],...standing[site]??[]].some(([a,b,r])=>Math.hypot(a-mx,b-mz)<r+2.6)&&!things.some(t=>Math.hypot(t.x-mx,t.z-mz)<t.r+2.6))wrong.set(name,[mx,mz])}
  })
+ // A hundred and eighty folding chairs once hung in the sky over a stand in Aachen: their height and their place had been swapped.
+ const seat=new T.Matrix4();sc.traverse(o=>{if(!(o instanceof T.InstancedMesh)||!/chair|table|bench|stool/i.test(o.name+(o.parent?.name??'')))return;for(let i=0;i<o.count;i++){o.getMatrixAt(i,seat);const y=seat.premultiply(o.matrixWorld).elements[13];assert(y>-3&&y<18,`${at}: ${o.name||o.parent?.name} hangs ${y.toFixed(0)} m high`)}})
  assert.deepEqual(Print.lost.splice(0),[],`${at}: these signs found no room on their sheet and hang there grey`)
  assert(triangles>2000,`${at}: there are no stands`);assert(!wrong.size,`${at}: ${[...wrong].map(([k,p])=>`${k} at ${p.map(v=>v.toFixed(1))}`).join(', ')} stands on the lawn`)
  for(const o of things)assert(inside(f,o.x,o.z)-o.r>-.5,`${at}: something grows in the rail at ${o.x.toFixed(1)}, ${o.z.toFixed(1)}`)

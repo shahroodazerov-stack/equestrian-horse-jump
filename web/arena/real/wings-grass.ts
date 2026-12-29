@@ -2,7 +2,7 @@
 import * as T from 'three'
 import {M,painted,type Craft,type Mat,type P2,type P3} from '../fences-craft'
 import {arc,cos,feet,max,min,PI,prism,round,sin,type Job} from '../fences-parts'
-import type {Lot} from './lots'
+import {nameOf,unwritten,type Lot} from './lots'
 import type {Grass} from './lots-grass'
 type Cell=readonly [number,number,number,number]
 type Pic=(name:string,part?:Cell)=>Cell
@@ -14,8 +14,8 @@ const turned=(k:Craft)=>k.m.determinant()<0
 // The same on the front and on the back, about the axis at x.
 const two=(k:Craft,x:number,z:number,fn:()=>void)=>{k.in(x,0,z,fn);if(!k.low)k.in(x,0,-z,fn,{ry:PI})}
 // The name: on a square with its figure over it, or as one line. What the mirror has turned is turned back.
-const mark=(k:Craft,pic:Pic,l:Lot,x:number,y:number,w:number,h=w,part?:Cell,rz=0)=>k.in(x,y,0,()=>k.face(M('paint',0xffffff,{art:pic('mark '+l.name,part) as [number,number,number,number],rough:.4,wear:.05}),0,0,0,w,h),{flip:turned(k),rz:turned(k)?-rz:rz})
-const line=(k:Craft,pic:Pic,l:Lot,x:number,y:number,w:number,h=w/4,part:Cell=[0,.06,1,.94],rz=0)=>k.in(x,y,0,()=>k.face(M('paint',0xffffff,{art:pic('line '+l.name,part) as [number,number,number,number],rough:.4,wear:.05}),0,0,0,w,h),{flip:turned(k),rz:turned(k)?-rz:rz})
+const mark=(k:Craft,pic:Pic,l:Lot,x:number,y:number,w:number,h=w,part?:Cell,rz=0)=>void (unwritten(l)||k.in(x,y,0,()=>k.face(M('paint',0xffffff,{art:pic('mark '+nameOf(l),part) as [number,number,number,number],rough:.4,wear:.05}),0,0,0,w,h),{flip:turned(k),rz:turned(k)?-rz:rz}))
+const line=(k:Craft,pic:Pic,l:Lot,x:number,y:number,w:number,h=w/4,part:Cell=[0,.06,1,.94],rz=0)=>void (unwritten(l)||k.in(x,y,0,()=>k.face(M('paint',0xffffff,{art:pic('line '+nameOf(l),part) as [number,number,number,number],rough:.4,wear:.05}),0,0,0,w,h),{flip:turned(k),rz:turned(k)?-rz:rz}))
 // The figure of a house, cut from sheet: a ring, a wedge, a rhombus, three bars, a bird of two strokes.
 const figure=(k:Craft,m:Mat,n:number,y:number,r:number)=>{
  if(n===0){k.bar(m,arc(0,y,r*.72,r*.72,0,2*PI,k.low?10:22).slice(0,-1),.002,r*.26,.006,true);return}
@@ -136,7 +136,7 @@ export const grassForms:Record<Grass,Wing>={
  },
  drum({k,H},l,seed,pic){
   const h=H-.02,c=.60,r=.30,n=k.low?14:34;k.turn(coat(l.body),[[0,.02],[r,.02],[r,h-.05]],c,0,0,{n});k.turn(coat(l.edge),[[r,h-.05],[r+.012,h-.045],[r+.012,h],[0,h]],c,0,0,{n});k.turn(coat(l.edge),[[r+.014,0],[r+.014,.05],[r,.06]],c,0,0,{n});const t=turned(k),y=h*.60,s=.42
-  for(const q of k.low?[0]:[0,PI])k.in(c,0,0,()=>k.skin(M('paint',0xffffff,{art:pic('mark '+l.name) as [number,number,number,number],rough:.4,wear:.05}),k.low?4:10,1,(u,v)=>{const a=(t?.5-u:u-.5)*s/r;return [(r+.0025)*sin(a),y+(v-.5)*s,(r+.0025)*cos(a)]},{back:false,t:0}),{ry:q})
+  for(const q of k.low?[0]:[0,PI])k.in(c,0,0,()=>k.skin(M('paint',0xffffff,{art:pic('mark '+nameOf(l)) as [number,number,number,number],rough:.4,wear:.05}),k.low?4:10,1,(u,v)=>{const a=(t?.5-u:u-.5)*s/r;return [(r+.0025)*sin(a),y+(v-.5)*s,(r+.0025)*cos(a)]},{back:false,t:0}),{ry:q})
   k.turn(coat(l.edge),[[0,0],[.135,0],[.135,.60],[0,.62]],1.02,0,-.06,{n:k.low?10:20});void seed
  },
  hung({k,H},l,seed,pic){

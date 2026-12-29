@@ -57,7 +57,10 @@ const middleOf=(p:readonly number[])=>{const n=p.length/2;let x=0,z=0;for(let i=
 // Behind the stands, where two photographs of 2021 put them: the evergreen oaks before the old people's home, a tall cedar and an
 // oak over the last row in the east.
 const trees:readonly (readonly [name:string,x:number,z:number,h:number,w:number])[]=[['oak2+',-54,89,15.4,11],['oak0+',-64.5,85,13.2,10],['oak1+',49.5,-104,15.8,11],['oak2+',56,-110,17.0,12],['maple1+',63.5,-106,15.2,10.5],['oak0+',70.5,-112,16.4,12],['oak2+',84,-108,14.8,11],['oak1+',92,-101,16.0,12],['pine2',86.5,-61.9,25,9],['monterey2',82.1,-24.2,23,13]]
+// Towers on the horizon that the map has and that summer had not.
+const later=/麻布台ヒルズ|Sakura Stage|TAKANAWA GATEWAY|LINKPILLAR|BLUE FRONT|三田ガーデンタワー|Grid Tower|歌舞伎町タワー|田町タワー|Akasaka Green Cross|白金ザ・スカイ/
 export const tokyo:Setting={fair:null,whole,land:{
+ distant:{air:.45,light:1.55,near:1.3},
  plants:trees.map(([name,x,z,h,w],i)=>({kind:'olive' as const,name,x,z,h,w:w*.5,yaw:i*2.4,tint:name==='monterey2'?1:.80+.05*(i%4)})),
  city:plan,
  // Beyond the left end of the east stand the trees stay under the roof of the low house behind them.
@@ -67,5 +70,5 @@ export const tokyo:Setting={fair:null,whole,land:{
  office:{kind:5,walls:[[render,0xe4e1d9],[render,0xcbc5b8],[render,0xb7b1a6]],roofs:[[gravel,0x9d9c97]],deck:[gravel,0x9d9c97],trim:[0xf0eee8],storey:3},
  hut:{kind:0,walls:[[sheet,0xb0b2b0],[render,0xd6d2c7]],roofs:[[sheet,0x7b8285],[slate,0x4b4f54]],trim:[0xe4e1d7],storey:3,pitch:.36},
  // The survey calls every larger roof a pitched one, and a chapel a church with a spire.
- town:b=>{const [x,z]=middleOf(b.p);return built.some(([a,c,r])=>Math.hypot(x-a,z-c)<r)?undefined:{...b,k:b.k===5?0:b.k===0&&b.h>9?1:b.k,r:b.k===1||b.h>9?0:b.r}}
+ town:(b,far)=>{if(far&&later.test(b.n))return;const [x,z]=middleOf(b.p);return built.some(([a,c,r])=>Math.hypot(x-a,z-c)<r)?undefined:{...b,k:b.k===5?0:b.k===0&&b.h>9?1:b.k,r:b.k===1||b.h>9?0:b.r}}
 }}
