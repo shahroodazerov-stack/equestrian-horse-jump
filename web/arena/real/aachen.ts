@@ -258,7 +258,7 @@ function ground(s:Stage,line:Line){
    const full=.56+.20*sin(z*.29+.8)+.16*sin(z*.113+1.4)+.10*sin(z*.93)+.14*max(-1,min(1,(z-12)/26));if(r()>[1.5,1.3,1,.62][row]*full)continue
    k.person(62.96+row*.56+.20*r(),0,z+.1*r(),false,-PI/2+.30*sin(z*.23+1)+(row>1&&r()<.22?(r()-.5)*4:(r()-.5)*.5))}
   // At the foot of the stand, between its stairs, stand two rows of folding chairs, a few of them pulled out of line.
-  const chairs:At[]=[];for(let i=0;i<9;i++)for(let row=0;row<2;row++)for(let q=0;q<(low?5:12);q++){if(r()>.84)continue;const z=21-54+10.8*(i+1)+(q-(low?2:5.5))*(low?1.2:.56)+.05*r(),x=70.25+row*.86+.12*r(),y=-PI/2+.24*(r()-.5);chairs.push([x,z,y]);if(r()<.9)k.person(x-.02,0,z,true,y)}chair(s,chairs,0x3b4146)
+  const chairs:At[]=[];for(let i=0;i<9;i++)for(let row=0;row<2;row++)for(let q=0;q<(low?5:12);q++){if(r()>.84)continue;const z=21-54+10.8*(i+1)+(q-(low?2:5.5))*(low?1.2:.56)+.05*r(),x=70.25+row*.86+.12*r(),y=-PI/2+.24*(r()-.5);chairs.push([x,0,z,y]);if(r()<.9)k.person(x-.02,0,z,true,y)}chair(s,chairs,0x3b4146)
   for(let i=0;i<(low?10:40);i++){const z=-30+88*((i*.618+.11*r())%1),x=65.9+2.5*r();k.person(x,0,z,false,(i%2?0:PI)+.5*(r()-.5));if(i%3===0)k.person(x+.5*r(),0,z+.62,false,(i%2?0:PI)+.4*(r()-.5))}
   for(let x=-55.5;x<44;x+=(low?1.6:.62)+.5*r()){const full=.30+.26*sin(x*.31+.8)+.20*sin(x*.117+2.1);if(x>-30.4&&x<-24.8||r()>full)continue;k.person(x+.1*r(),0,60.86+.22*r()+(r()<.3?.55:0),false,PI+.30*sin(x*.23+1)+(r()-.5)*.5)}
   for(let i=0;i<(low?6:18);i++){const x=-54+97*((i*.618+.11*r())%1);k.person(x,0,64.6+3.8*r(),false,(i%2?1:-1)*PI/2+.5*(r()-.5));if(i%4===0)k.person(x+.2,0,65.15+3.3*r(),false,(i%2?1:-1)*PI/2+.4*(r()-.5))}}

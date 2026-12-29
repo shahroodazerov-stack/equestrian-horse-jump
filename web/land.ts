@@ -171,7 +171,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      far_=mix(far_,far_*2.1+1200.,in_*(1.-tilled)*smoothstep(1.7,.9,e_));
      c.a*=1.-in_*(1.-tilled)*smoothstep(.50,.62,e_);
      if(tilled<.5&&in_>.5)for(int j=0;j<3;j++){float f_=float(j),c_=h_*(4.2+1.6*f_),b_=0.;for(float m=-1.;m<=1.;m++){float i2_=floor(c_)+m,a_=lot_(vec2(i2_,f_+31.)),o_=(c_-i2_-.5-(lot_(vec2(i2_,f_+37.))-.5)*.7)/(.6+.5*a_);b_=max(b_,sqrt(max(0.,1.-o_*o_))*(.4+.6*a_));}
-      float back_=(.86-.26*f_)+(.62-.12*f_)*(bough(vec2(h_*.085+f_*5.3,f_*3.))-.5)+.20*(bough(vec2(h_*.31+f_*9.1,7.))-.5)+(.075+.030*f_)*(b_-.6);
+      float back_=(.99-.27*f_)+(.62-.12*f_)*(bough(vec2(h_*.085+f_*5.3,f_*3.))-.5)+.20*(bough(vec2(h_*.31+f_*9.1,7.))-.5)+(.075+.030*f_)*(b_-.6);
       if(e_<back_&&e_>-.1){float n0_=bough(vec2(h_*7.,e_*13.+f_*4.)),n1_=bough(vec2(h_*23.,e_*31.+f_));crop=mix(vec3(.050,.078,.028),vec3(.092,.124,.042),n0_)*(.62+.6*n1_)*(.72+.5*smoothstep(.35,0.,back_-e_));stem_=.4;tilled=1.;c.a=1.;far_=3000.-950.*f_-260.*n0_;}}
      // Rows of trees along the borders, one behind the other. Each stands on its own piece of ground and as high as a tree is, so they pass before
      // one another and before the fields when the lens moves or rises.
