@@ -5,6 +5,7 @@ import {height,placeOf} from '../estate'
 import {group} from '../mesh'
 import {grounds} from './athens-bank'
 import {Signs} from './athens-signs'
+import {stabled,stables} from './athens-stables'
 import {stand} from './athens-stand'
 import {yard} from './athens-yard'
 import type {Setting} from './places'
@@ -24,7 +25,7 @@ const streets:readonly Road[]=[
 const level_=(x:number,z:number)=>{const p=placeOf('athens');return p?height(p,x,z):0}
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const q=new Signs();grounds(s);yield
- stand(s,q);yield
+ stand(s,q);stables(s);yield
  const screen=yard(s,q);q.print.into(group(s.sc),'Boards and cloths');yield
  // The square on the bank is where one walks from the lorries to the stand, and who has ridden walks on behind the gate.
  strolls(s.sc,[{way:[[-65.4,56],[-65.2,20],[-65.6,-14],[-65,-46]],y:4.74,n:8,wide:1.6},{way:[[-58,89],[-20,89.4],[14,89],[31,88.6]],y:4.76,n:6,wide:2.2},{way:[[30,65],[31,79],[12,79],[-3,78]],y:.02,n:5,wide:1.2},{way:[[36,-92],[10,-93],[-24,-92],[-44,-84]],y:4.76,n:4,wide:1.4}],{low:s.low,seed:30})
@@ -45,6 +46,7 @@ const row:readonly (readonly [x:number,h:number,w:number])[]=[[30.4,8.9,5.2],[32
 const plots:readonly (readonly [x0:number,x1:number,z0:number,z1:number,n:number,h:number])[]=[[8,34,-240,-158,26,4.6],[34,72,-235,-172,24,4.8],[-98,-58,-258,-205,26,5],[62,108,-128,-96,16,2.8],[205,262,-250,-140,34,6.2],[-104,-86,-104,-8,24,3.9],[-168,-104,-22,2,18,4.2],[88,150,-250,-196,14,3.9]]
 const low_=plots.flatMap(([x0,x1,z0,z1,n,h],p)=>Array.from({length:n},(_,i)=>{const a=wild(i*3.7+p*41),b=wild(i*8.3+p*17),d=wild(i*1.9+p*29),H=h*(.66+.62*d);return i%4===3?{kind:'scrub' as const,name:'hazel0',x:x0+(x1-x0)*a,z:z0+(z1-z0)*b,h:H*.62,w:H*(.85+.3*a),yaw:6.283*b,tint:.40+.14*a}:{kind:'olive' as const,name:'olive'+i%4,x:x0+(x1-x0)*a,z:z0+(z1-z0)*b,up:-.18*H,h:H*1.16,w:H*(1.02+.34*b),yaw:6.283*a,tint:.3+.4*d,dye:[.54+.16*a,.53+.14*a,.38+.12*a] as [number,number,number]}}))
 export const athens:Setting={fair:null,whole,land:{
+ town:(b,far)=>!far&&stabled(b)?[]:[b],
  // The houses on the square after sunset: walls still warm, roofs dark, as behind the winner on 0132.
  afterglow:[.72,.50,.46],
  // Behind the row the square is empty as far as the hall: the olives of the survey stood in the middle of it.
