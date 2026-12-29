@@ -566,9 +566,10 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
     posedAt[w]=state.now;freeAt[w]=free;posed++;if(star){star.face.set(o.face);star.watch(state.x,crew[i].y+1.75,state.z,1-o.look)}
    }
    if(star){star.at(w,d,crew[i].x,crew[i].y,crew[i].z);data[at+55*4]=1;data[at+63*4+3]=0;if(w>=lines)lines=w+1;continue}
-   data[at+55*4]=there[j];data[at+63*4+3]=third;if(level)data[at+55*4+3]%=2
-   // Skin and cloth of a scan are finer than ours, so it keeps them a little longer.
-   const face=folk?scanAt(i):-1;if(face>=0){tri+=folk!.draw(w,face,d,holds(crew[i],w));if(w>=lines)lines=w+1;continue}
+   data[at+55*4]=there[j];if(level)data[at+55*4+3]%=2
+   // Skin and cloth of a scan are finer than ours, so it keeps them a little longer. In the same number it has the size of its hat: with the level
+   // written there everybody further off sat in the shade of a brim a metre wide, a bright brow over a dark face.
+   const face=folk?scanAt(i):-1;if(face<0)data[at+63*4+3]=third;if(face>=0){tri+=folk!.draw(w,face,d,holds(crew[i],w));if(w>=lines)lines=w+1;continue}
    if(third<1){const l=level?2:d<found.round&&run[7]?6:0;draw(w,run[l],run[l+1])};if(third>0)draw(w,run[4],run[5])
    if(w>=lines)lines=w+1
    // Whoever is busy goes on the list of those that move, with the pose of a moment ago.

@@ -144,7 +144,8 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:T.Color,low:
     }
     mud*=neat;diffuseColor.rgb=mix(diffuseColor.rgb,soil*(.72+.5*w.b),mud*.70);
     // In a ring of sand the feet stand in it a little: it lies against them in a ragged line, and what the hooves threw stays on top of them, dry and lighter.
-    float near_=max(vAt.y,0.),grit=.60*w.b+.40*wide.b,lies=loose*(1.-clean)*(layer==${HEDGE}.||layer==${CLOTH}.?0.:1.)*max(smoothstep(.010,.0,near_-.095*grit),up*smoothstep(.30,.08,near_)*smoothstep(.40,.50,grit+.05*(fine.z-.5)));
+    // What was wiped down before the class has a thin line of it at its foot and crumbs on top, and the paint shows between them.
+    float old2_=smoothstep(.06,.30,used),near_=max(vAt.y,0.),grit=.60*w.b+.40*wide.b,lies=loose*(1.-clean)*(layer==${HEDGE}.||layer==${CLOTH}.?0.:1.)*max(smoothstep(.010,.0,near_-mix(.030,.095,old2_)*grit),up*smoothstep(.30,.08,near_)*smoothstep(.40,.50,grit-.11*(1.-old2_)+.05*(fine.z-.5)));
     diffuseColor.rgb=mix(diffuseColor.rgb,soil*vec3(1.95,1.82,1.60)*(1.+.7*(w.b-.4)),lies*.94);mud=max(mud,lies);
     craftRough=clamp(craftRough+(.28*max(dust,mud)*step(vSurf.z,.5)+.2*chip)*(1.-clean),.04,1.);
    }`}`)

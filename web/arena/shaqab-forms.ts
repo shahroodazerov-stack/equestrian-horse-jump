@@ -202,13 +202,13 @@ function bend(k:Craft,m:ReturnType<typeof M>,b:readonly Bone[],at:(x:number,y:nu
  k.skin(m,nu,nv,(u,v)=>{const c=get(v),d=get(min(1,v+.01)),e=get(max(0,v-.01)),x=d[0]-e[0],y=d[1]-e[1],l=Math.hypot(x,y)||1,a=(flip?-1:1)*u*2*PI,w=max(.0015,c[2])*cos(a),h=max(.0015,c[3])*sin(a)*(.72+.28*Math.abs(sin(a)));return [c[0]-y/l*w,c[1]+x/l*w,z+h]})
 }
 function horses(o:Wing){
- const {k,side,w,z,low}=o,m=painted(0x2b1656,{wear:.16,rough:.36}),fine=M('brass',0xecc256,{rough:.30,metal:.58,wear:.02}),s=.00181,at=(x:number,y:number):P2=>[side*(w+.05+(x-880)*s),(1240-y)*s],X=at(1122,0)[0]
+ const {k,side,w,z,low}=o,m=painted(0x36164a,{wear:.16,rough:.36}),fine=M('brass',0xe0a63c,{rough:.25,metal:.86,wear:.05}),s=.00181,at=(x:number,y:number):P2=>[side*(w+.05+(x-880)*s),(1240-y)*s],X=at(1122,0)[0]
  k.box(m,side*(w+.05),.88,z,.10,1.76,.10,{b:.006});for(const v of [.15,1.0])k.box(m,side*(w+v),.045,z,.10,.09,.60,{b:.006});k.box(m,side*(w+.52),.145,z,1.04,.11,.16,{b:.008})
  k.turn(painted(0xeeece6,{wear:.2}),[[.215,.20],[.165,.268],[0,.268]],X,0,z,{n:low?10:28});k.turn(fine,[[.170,.266],[.176,.280],[.168,.294],[0,.294]],X,0,z,{n:low?10:28});k.turn(m,[[.160,.292],[.158,.318],[.120,.352],[.05,.366],[0,.368]],X,0,z,{n:low?10:28})
  for(const [name,b] of Object.entries(forehand)){
   const strand=name[0]==='m';if(low&&(name==='m4'||name==='m5'||name==='m6'||name==='m7'))continue
   bend(k,fine,b,at,z,s,low?5:strand?8:18,low?b.length+1:(b.length-1)*(strand?6:5))
  }
- cups(o,0x2b1656,1.70);pins(o,1.76)
+ cups(o,0x36164a,1.70);pins(o,1.76)
 }
 export const shaqabForms:Forms={wings:{navy,tall,bridge,wheels,petals,screen,ogee,orange,star,neck,sickle,doors,dhow,tower,carved,riders,horses},fills:{roof,half,lattice,beam,sail},set,line,foot:pots,room:{clock:1.2,pond:2.0,brook:2.6,tubs:1.1}}
