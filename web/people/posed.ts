@@ -13,7 +13,7 @@ import {Company,order} from './crowd-company'
 import {crowdLight,crowdLit,toneOf} from './crowd-light'
 import {body as hatShape,cloth as hatCloth,hatFor,kindsAt} from './crowd-hats'
 import {pairFrom,type Guest} from './crowd-parties'
-import {colourFor,coolness,dressOf} from './crowd-wardrobe'
+import {alike,colourFor,coolness,dressOf} from './crowd-wardrobe'
 import {shaded} from './roofs'
 
 const {max,min,hypot,sin,cos,floor}=Math
@@ -42,6 +42,8 @@ function headOf(o:One,unit:number){
  heads.set(o,h=[tx+f*s+w*c,top-.090,tz+f*c-w*s,max(.90,min(1.04,.5*((f1-f0)/.222+(s1-s0)/.186)))]);return h
 }
 const idOf=(o:Row)=>o.who+'-'+o.pose
+// What nobody can dye looks the same on every place it is given.
+const plain=(o:Row)=>!o.dyed||asWorn.has(idOf(o))
 // Those who can be taken for somebody at work: on their feet, both hands free or folded, in shoes one can walk on sand in.
 const handy=new Set(['0023-042','0023-054','0040-074','0040-086','0042-018','0023-017','0023-029','0040-023','0040-027','0040-037','0112-018'])
 export const bookFor=(c:Course):Which=>coolness(c)<.95?'warm':'cool'
@@ -67,7 +69,7 @@ const reach=11,high=2.2
 export function castPosed(c:Course|undefined,list:Guest[],jobs:Guest[],lens:readonly number[],keep:readonly number[]):{list:Guest[],jobs:Guest[],standing:Standing[]}{
  const nobody={list,jobs,standing:[] as Standing[]};if(!c||!comes(c))return nobody
  const book=books.get(bookFor(c));if(!book)return nobody
- const cool=coolness(c),site=c.circuit!.site,f=floorOf(c),dress=dressOf(c),crew=stops[site].crew,standing:Standing[]=[],gone=new Set<Guest>(),given:{x:number,z:number,o:One,dye?:number}[]=[]
+ const cool=coolness(c),site=c.circuit!.site,f=floorOf(c),dress=dressOf(c),crew=stops[site].crew,standing:Standing[]=[],gone=new Set<Guest>(),given:{x:number,z:number,o:One,dye?:number,top?:number}[]=[]
  const wearing=(o:One)=>coats.has(idOf(o))?(cool>1.7?1:0):jumpers.has(idOf(o))?(cool<.25?0:cool<.95?.35:1):1
  // How often one sees somebody do that at a rail.
  const often:Record<Does,number>={stands:1,walks:.35,folded:1.1,phone:.55,films:.4,cup:.9,calls:.4,waves:.12,points:.4,holds:0}
@@ -75,15 +77,18 @@ export function castPosed(c:Course|undefined,list:Guest[],jobs:Guest[],lens:read
  const ask=(x:number,z:number,own:number,work:boolean,beside?:string)=>{
   let best:One|undefined,far=-1e9;for(const [i,o] of book.people.entries()){
    const k=wearing(o)*(work?handy.has(idOf(o))?1:0:often[o.does]);if(!k||o.who===beside)continue
-   let him=60,stance=90;for(const g of given){const d=hypot(g.x-x,g.z-z);if(g.o.who===o.who)him=min(him,d);if(g.o===o)stance=min(stance,d)}
-   const v=work&&him<45?-99:1.3*him+.45*stance+(him<(asWorn.has(idOf(o))?9:5.2)?-75:0)+(stance<26?-30:0)+13*k*part(own*7.31+i*.618);if(v>far){far=v;best=o}}
+   let him=60,stance=90,same=90;for(const g of given){const d=hypot(g.x-x,g.z-z);if(g.o.who===o.who){him=min(him,d);if(!work&&plain(o)&&plain(g.o))same=min(same,d)}if(g.o===o)stance=min(stance,d)}
+   // A blouse with stripes that no dye may touch is known again across half the ring.
+   const v=work&&him<45?-99:1.3*him+.45*stance+(him<5.2||same<(asWorn.has(idOf(o))?26:14)?-75:0)+(stance<26?-30:0)+13*k*part(own*7.31+i*.618);if(v>far){far=v;best=o}}
   return far>(work?-1:-12)?best:undefined
  }
+ // Nobody has a shirt of the same colour as the one beside him.
+ const other=(x:number,z:number,r:(k:number)=>number)=>{let c=0;for(let i=0;i<5;i++){c=colourFor(dress,cool,part(r(2)+i*.382),r(3));if(!given.some(g=>g.top!==undefined&&hypot(g.x-x,g.z-z)<4&&alike(g.top,c)))break}return c}
  const stand=(g:Guest,x:number,z:number,yaw:number,own:number,work:boolean,beside?:string)=>{
   const o=ask(x,z,own,work,beside);if(!o)return undefined;const r=(k:number)=>part(own*(17.3+k*9.7)+k*.37);let near=99;for(const q of given)if(q.o.who===o.who)near=min(near,hypot(q.x-x,q.z-z))
   // In the shirt of the crew, or in another one than his double farther along. The last look decides where the feet point: whoever was scanned with the head turned stands a little aslant.
-  const dye=asWorn.has(idOf(o))?undefined:violet.has(idOf(o))?near<60||r(1)<.5?dark[floor(r(2)*4)]:undefined:work?crew?.top??g.cloth:o.dyed&&(near<45||r(1)<.35)?colourFor(dress,cool,r(2),r(3)):undefined
-  given.push({x,z,o,dye});standing.push({x,y:g.y,z,yaw:yaw-.55*o.look*(r(5)<.5?1:-1)+(r(4)-.5)*.5,size:(.975+.05*r(6))*(g.size>1.06?1.03:1),flip:r(5)<.5?1:-1,i:book.people.indexOf(o),phase:own,sky:g.sky,packed:g.packed,shade:g.shade,dye,guest:g,
+  const dye=asWorn.has(idOf(o))?undefined:violet.has(idOf(o))?near<60||r(1)<.5?dark[floor(r(2)*4)]:undefined:work?crew?.top??g.cloth:o.dyed&&(near<45||r(1)<.35)?other(x,z,r):undefined
+  given.push({x,z,o,dye,top:work?undefined:dye??o.shirt});standing.push({x,y:g.y,z,yaw:yaw-.55*o.look*(r(5)<.5?1:-1)+(r(4)-.5)*.5,size:(.975+.05*r(6))*(g.size>1.06?1.03:1),flip:r(5)<.5?1:-1,i:book.people.indexOf(o),phase:own,sky:g.sky,packed:g.packed,shade:g.shade,dye,guest:g,
    hat:crowned.has(o.who)||coats.has(idOf(o))||o.tall<1.4?undefined:hatFor(c,part(own*61.7+.21),part(own*23.9+.4))});return o.who
  }
  // Those who stay at their post in the ring. Whoever has something to do with his hands keeps the figure that can do it.
