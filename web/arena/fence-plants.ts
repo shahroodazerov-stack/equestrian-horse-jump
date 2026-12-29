@@ -296,7 +296,13 @@ const talls:Record<Tall,(g:G,y:number)=>void>={
  olive:(g,y)=>{const {l,r}=g;at(g,y,q=>grow(q,[0,0,0],.92,.40,{kind:'olive',size:.78,flat:.95}));at(g,y,q=>grow(q,[0,0,0],.90,.33,{kind:'olive',size:.70,flat:.9}));for(let i=0;i<5;i++)l.tuft('lavender',.10*cos(i*2.4),y,.10*sin(i*2.4),.20,.16+.05*r(),2)},
  bay:(g,y)=>{shaggy(g,y,'bay');skirt(g,y,.17)},
  citrus:(g,y)=>{tree(g,0,y,0,.80,.32,'citrus',{fruit:M('glaze',g.site===11||g.site===22?0xd9690f:0xe9c021,{rough:.5,wear:0})});skirt(g,y,.16,12)},
- trained:(g,y)=>{cone(g,0,y,0,.205,1.22,'ivy');skirt(g,y,.12)},
+ // Star jasmine on three canes tied at the top: glossy leaves in many depths, dark between them, thin on one side, with shoots that have found no hold yet.
+ trained:(g,y)=>{const {k,l,r}=g,cane=M('bark',0x8a7350,{wear:.05}),H=1.16,a0=6.28*r(),many=k.low?120:430;for(let i=0;i<3;i++)k.rod(cane,[.15*cos(a0+i*2.09),y-.02,.15*sin(a0+i*2.09)],[-.012*cos(a0+i*2.09),y+H*1.07,-.012*sin(a0+i*2.09)],.007,.005,5)
+  for(let i=0,n=k.low?4:7;i<n;i++){const t=i/n;k.ball(inside,.02*cos(i*2+a0),y+.10+t*(H-.16),.02*sin(i*2+a0),[.155*(1-.86*t),.125,.155*(1-.86*t)],k.low?6:9)}
+  for(let i=0;i<many;i++){const t=1-sqrt(1-(i+.5)/many*.985),a=i*2.39996+.7*r(),thin_=.86+.14*cos(a-a0-1),q=.52+.54*r(),R=(.222*(1-t)**.86+.022)*thin_*(1+.13*sin(t*17+a*2))*q,f=(.50+.42*r())*(.72+.36*q),new_=r()<.10+.16*t?1:0
+   l.twig('bayT',R*cos(a),y+.05+t*H,R*sin(a),[cos(a)+(r()-.5)*.9,.55+(r()-.5)*.9,sin(a)+(r()-.5)*.9],(k.low?.26:.155)+.075*r(),r()*PI,{ao:min(1,.26+.80*(q-.46)*1.5+.10*t),sway:.16,n:[cos(a)*.85,.38,sin(a)*.85],tint:C(f*(.90+.42*new_),f*(1.02+.26*new_),f*(.72-.12*new_))})}
+  if(!k.low)for(let i=0;i<9;i++){const a=i*2.4+a0,t=.25+.72*r(),R=.20*(1-t)+.03,o=.07+.10*r();for(let j=0;j<4;j++)l.twig('bayT',(R+o*j/3)*cos(a+.12*j),y+.05+t*H+.05*j-.012*j*j,(R+o*j/3)*sin(a+.12*j),[cos(a),.7,sin(a)],.085+.03*r(),j*1.9,{ao:.95,sway:.45,tint:C(.98,1.10,.56)})}
+  skirt(g,y,.12)},
  cone:(g,y)=>{cone(g,0,y,0,.25,1.12);skirt(g,y,.16,10)},
  // Italian cypress on a wire frame, cut to a screw: three turns and a half, the gap between them dark, the tip a brush that wants cutting.
  screw:({k,l,r},y)=>{const m=M('bark',0x5c4636,{wear:.05}),H=1.34,turns=3.6;k.rod(m,[0,y-.02,0],[.012,y+H*.94,-.01],.020,.007,7)
