@@ -45,6 +45,8 @@ const row:readonly (readonly [x:number,h:number,w:number])[]=[[30.4,8.9,5.2],[32
 const plots:readonly (readonly [x0:number,x1:number,z0:number,z1:number,n:number,h:number])[]=[[8,34,-240,-158,26,4.6],[34,72,-235,-172,24,4.8],[-98,-58,-258,-205,26,5],[62,108,-128,-96,16,2.8],[205,262,-250,-140,34,6.2],[-104,-86,-104,-8,24,3.9],[-168,-104,-22,2,18,4.2],[88,150,-250,-196,14,3.9]]
 const low_=plots.flatMap(([x0,x1,z0,z1,n,h],p)=>Array.from({length:n},(_,i)=>{const a=wild(i*3.7+p*41),b=wild(i*8.3+p*17),d=wild(i*1.9+p*29),H=h*(.66+.62*d);return i%4===3?{kind:'scrub' as const,name:'hazel0',x:x0+(x1-x0)*a,z:z0+(z1-z0)*b,h:H*.62,w:H*(.85+.3*a),yaw:6.283*b,tint:.40+.14*a}:{kind:'olive' as const,name:'olive'+i%4,x:x0+(x1-x0)*a,z:z0+(z1-z0)*b,up:-.18*H,h:H*1.16,w:H*(1.02+.34*b),yaw:6.283*a,tint:.3+.4*d,dye:[.54+.16*a,.53+.14*a,.38+.12*a] as [number,number,number]}}))
 export const athens:Setting={fair:null,whole,land:{
+ // The houses on the square after sunset: walls still warm, roofs dark, as behind the winner on 0132.
+ afterglow:[.72,.50,.46],
  // Behind the row the square is empty as far as the hall: the olives of the survey stood in the middle of it.
  keep:(x,z,h)=>!(h===0&&z>84&&z<152&&x>-62&&x<40),
  // Olives that were cut back to the ground and came up as bushes, on the bed between the two walls.

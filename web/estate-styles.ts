@@ -44,6 +44,8 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  umbra?:readonly [number,number,number],
  // The same after sunset, while the sky over the hills still gives a blue light of its own.
  gloaming?:readonly [number,number,number],
+ // afterglow: in the evening class, when the sun has gone, what its last light is worth on the houses, red, green and blue. Without it they have the blue of a harbour.
+ afterglow?:readonly [number,number,number],
  // Its class under lamps is ridden before it is dark: few windows are lit, no street lamp yet, and one still sees every house.
  dusk?:boolean,
  // `sown`: what grows where the map has a tree, if the place knows better.
