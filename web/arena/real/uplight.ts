@@ -48,3 +48,16 @@ export function pools(s:Stage,r:{u0:number,u1:number,v0:number,v1:number,hue:Hue
  const {u0,u1,v0,v1,hue,lamps,point}=r,w=u1-u0,h=v1-v0
  sheet(s,'Street light on the wall',s.low?10:Math.min(70,Math.round(w/1.3)),s.low?4:9,(i,j)=>point(u0+w*i,v0+h*j),(i,j)=>{let a=0;for(const [u,v,reach,share] of lamps){const q=((u0+w*i-u)**2+((v0+h*j-v)*.85)**2)/(reach*reach);a+=share/(1+q*3)**2*Math.max(0,1-q*.45)}return a},hue)
 }
+
+// Lamps let into the ground at the foot of pillars: full below, fading up the shaft, and once more bright where the head of the pillar comes out.
+export function uplit(s:Stage,pillars:readonly {at:(e:number,v:number)=>P3,h:number,share:number}[],hue:Hue){
+ const n=pillars.length,m=s.low?6:14
+ for(let i=0;i<n;i++){const {at,h,share}=pillars[i];sheet(s,'Light on a pillar',4,m,(a,b)=>at(a,h*b),(a,b)=>{const v=h*b,e=2*a-1;return share*(1-.35*e*e)*(.30+.85*exp(-v/.9)+.55*exp(-(h-v)/.32))},hue)}
+}
+// A sign that is lit from behind: its own colours, whatever the hour.
+export function litSign(s:Stage,q:readonly [P3,P3,P3,P3],w:number,h:number,draw:(c:CanvasRenderingContext2D,w:number,h:number)=>void,power:number){
+ if(typeof document==='undefined')return
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;draw(canvas.getContext('2d')!,w,h);const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals()
+ const mesh=new T.Mesh(g,new T.MeshBasicMaterial({map,color:new T.Color().setScalar(power)}));mesh.name='Lit sign';s.root.add(new T.Group().add(mesh))
+}

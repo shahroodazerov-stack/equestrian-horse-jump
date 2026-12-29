@@ -14,7 +14,7 @@ import {garden} from './real/hedge'
 import {curtain,deck,dining,hall,handrail,lattice,pagoda,parasol,pickets,pvc,stairs} from './real/marquee'
 import {along,ribbon} from './real/ribbon'
 import {archTent,cane} from './real/arch-tent'
-import {litLine,litRoof,litWall} from './real/uplight'
+import {litLine,litRoof,litSign,litWall,uplit} from './real/uplight'
 import {onBoard,townLamps} from './real/town-lamps'
 import {ledHead} from './real/led-head'
 import {flags,lenses,scaffoldStand,screenFrame,tower,truss,type Lens} from './real/truss'
@@ -300,7 +300,10 @@ function bend(k:Work,s:Stage){
  courses(b,T,f.at(-W-.7,h-.05,.9),f.at(W+.7,h-.05,.9),f.at(W-1,h+2.3,-6),f.at(-W+1,h+2.3,-6),low?.8:.27);courses(b,T,f.at(W+.7,h-.05,-12.7),f.at(-W-.7,h-.05,-12.7),f.at(-W+1,h+2.3,-6),f.at(W-1,h+2.3,-6),low?.8:.27);for(const e of [-1,1])b.tri(T[0],...(e>0?[f.at(W+.7,h-.05,.9),f.at(W+.7,h-.05,-12.7),f.at(W-1,h+2.3,-6)]:[f.at(-W-.7,h-.05,-12.7),f.at(-W-.7,h-.05,.9),f.at(-W+1,h+2.3,-6)]) as [P3,P3,P3])
  // Half of the roof is a flat one with a skylight and two plant rooms on it.
  f.box(S,-W+.6,-1.6,h+.2,h+1.75,-11.4,-1.2,'k');f.sheet(paint('zinc',0xd6d8d6),-W+.9,h+1.0,-1.9,h+1.5,-1.18);for(let i=0;i<4;i++)for(let j=0;j<3;j++)f.box(paint('glass',0x8fa6ad),-11.2+i*1.9,-9.5+i*1.9,h+1.75,h+1.86,-9.4+j*2.3,-7.4+j*2.3,'kb');f.box(paint('zinc',0xe6e6e2),-15.9,-13.4,h+1.75,h+3.1,-9.6,-3.2,'b')
- const face=k.print.face('restaurant',760,110,(c,w,h_)=>{c.fillStyle='#1d4e9e';c.fillRect(0,0,w,h_);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='600 66px "Barlow Condensed",sans-serif';c.letterSpacing='9px';c.fillText('RESTAURANT',w/2,h_*.54)});k.print.quad(f.at(-3.6,h+.15,1.0),f.at(3.6,h+.15,1.0),f.at(3.6,h+1.2,1.0),f.at(-3.6,h+1.2,1.0),face);f.box(dark(),-3.7,3.7,h+.05,h+1.3,.86,.98,'f')
+ const board=(c:CanvasRenderingContext2D,w:number,h_:number)=>{c.fillStyle='#1d4e9e';c.fillRect(0,0,w,h_);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='600 66px "Barlow Condensed",sans-serif';c.letterSpacing='9px';c.fillText('RESTAURANT',w/2,h_*.54)},plate=[f.at(-3.6,h+.15,1.0),f.at(3.6,h+.15,1.0),f.at(3.6,h+1.2,1.0),f.at(-3.6,h+1.2,1.0)] as const
+ if(s.night||s.evening)litSign(s,plate,760,110,board,s.night?1.15:.8);else k.print.quad(...plate,k.print.face('restaurant',760,110,board));f.box(dark(),-3.7,3.7,h+.05,h+1.3,.86,.98,'f')
+ // At night the pillars between the arches stand in amber light from the ground (0061), some of the lamps are out.
+ if(s.night)uplit(s,[1,2,4,5,7].map(i=>{const u=-W+2.2+(i-.5)*(2*W-4.4)/8;return {at:(e:number,v:number)=>f.at(u-.46+.92*e,.12+v,.05),h:3.5,share:.34+.22*lot([i,61,3])}}),[1,.36,.10])
  for(let i=0;i<6;i++)parasol(k,...f.at(-13+i*5.1,0,4.2),1.7,2.75,0xeceae4,i+80);dining(k,f,{u0:-15,u1:15,o0:5.6,o1:1.6,rows:2,w:1.2,gap:1.5,full:.6,seed:421,stand:.05,cloth:0xdedad0})
 }
 // The jury and the cameras, on a scaffold wrapped in navy.
