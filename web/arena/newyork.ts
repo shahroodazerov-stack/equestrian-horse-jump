@@ -64,7 +64,7 @@ export const newyork:Setting={fair:null,land:{worn:.9,city,plants:belt(),town:b=
  const T0=21.9,L=122,mid=14;t.tent({side:1,front:T0,wide:13.6,long:L,mid,rise:.6,closed:[5,10],text:'GOVERNORS ISLAND   NEW YORK',signs:[[-50,1],[-45.4,3],[-40.8,5],[34,1],[38.6,6],[43.2,5]],bars:[[-30,-22],[8,18]]})
  for(let z=mid-L/2+10.4;z<mid+L/2-6;z+=4.6)g.row([T0-.2,z],[T0-.2,z+4.3],{leaf:lot(z,1)<.5?'citrus':'croton',h:.55,wide:.3,thick:3.6,y:.55,tint:0xeef4d8});yield
  // The kitchen tent behind it, generators, a cold store, and the bins that nobody was to see.
- pavilion(k,{x:44,z:-6,yaw:-PI/2,long:14,wide:10,eave:3.4,rise:2.4,sides:['white','white','window','white']});cooler(k,{x:38.6,z:16,yaw:-PI/2});container(k,{x:38.7,z:25,yaw:PI/2-.02,colour:0x4b7a63});genset(k,{x:39,z:34.6,yaw:-PI/2+.03,colour:0xd9b53a});genset(k,{x:39.1,z:40.4,yaw:-PI/2,colour:0xd8d9d6});office(k,{x:38.6,z:50,yaw:-PI/2+.02,colour:0xe9e9e5});loos(k,{x:40.2,z:57.4,yaw:-PI/2,n:3,colour:0x2f6e8f})
+ pavilion(k,{x:44,z:-6,yaw:-PI/2,long:14,wide:10,eave:3.4,rise:2.4,sides:['white','white','window','white'],welds:true,roof:0xe4e4e0});cooler(k,{x:38.6,z:16,yaw:-PI/2});container(k,{x:38.7,z:25,yaw:PI/2-.02,colour:0x4b7a63});genset(k,{x:39,z:34.6,yaw:-PI/2+.03,colour:0xd9b53a});genset(k,{x:39.1,z:40.4,yaw:-PI/2,colour:0xd8d9d6});office(k,{x:38.6,z:50,yaw:-PI/2+.02,colour:0xe9e9e5});loos(k,{x:40.2,z:57.4,yaw:-PI/2,n:3,colour:0x2f6e8f})
  // ---- the gate end: two decks, glass below, white rails above ----
  t.house({x0:-13.8,x1:19.2,z:61.9,wide:9});t.arch(-16.75,60.1,{high:5.5,wide:6.04,leg:1.2,plain:true});t.watch(-12.7,59.55,PI+.1)
  pickets(k,[-13.3,60.2],[-12.6,60.2]);yield
@@ -76,7 +76,7 @@ export const newyork:Setting={fair:null,land:{worn:.9,city,plants:belt(),town:b=
    if(x<20){const i=round((x+20.4)/3.4),q=new Face(b,x+1.7,0,Z+.05,0);q.box(paint('canvas',i%5===2?red:navy),-1.69,1.69,1.98,3.12,-.03,0,'k');k.print.quad(q.at(-1.69,1.98,.012),q.at(1.69,1.98,.012),q.at(1.69,3.12,.012),q.at(-1.69,3.12,.012),names(i%5===2?1:i%3===0?0:4,512,172))}}
   b.slab(paint('canvas',0x3b3f45),0,3.12,Z-deep/2,41.2,.08,deep+.3,'');b.slab(paint('canvas',0x4c535c),0,1.55,Z-deep,40.8,3,.05,'');b.slab(paint('timber',0x6f675c),0,.13,Z-deep/2,41,.26,deep,'b')
   for(let i=0;i<11;i++){const x=-18.4+3.6*i+.8*lot(i,81);if(abs(x-3.2)>4.4||i%2)dine(x,Z-1.6-2.4*lot(i,82),.26,5,.8)}}
- pavilion(k,{x:9,z:-52.5,yaw:0,long:20,wide:8,eave:3,rise:1.8,sides:['open','white','white','white']});pavilion(k,{x:-27,z:-39.5,yaw:PI/2,long:15,wide:6,eave:2.9,rise:1.7,sides:['open','white','white','white']})
+ pavilion(k,{x:9,z:-52.5,yaw:0,long:20,wide:8,eave:3,rise:1.8,sides:['open','white','white','white'],welds:true,roof:0xe4e4e0});pavilion(k,{x:-27,z:-39.5,yaw:PI/2,long:15,wide:6,eave:2.9,rise:1.7,sides:['open','white','white','white'],welds:true,roof:0xe4e4e0})
  for(const [x,z] of [[-18.2,-28.9],[-14.6,-28.2],[-11.3,-29.2],[-7.4,-28.4],[-4.1,-29.1],[9.6,-28.6],[12.9,-29.3],[15.6,-28.3],[-19.2,-44.6],[19,-44.8]] as const)t.parasol(x,z)
  for(let i=0;i<(low?20:62);i++){const x=-19+38*lot(i,1),z=-25-3.6*lot(i,2)**2;if(abs(x-3.2)<5.4&&z<-26)continue;k.person(x,.01,z,false,(lot(i,4)-.5)*.9)}
  // One old mast of the ball fields looks over the tent, green with a cradle and two rows of lamps.
