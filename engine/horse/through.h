@@ -11,6 +11,8 @@
 #include "physics/fence/water.h"
 
 namespace eq::horse {
+// One water against all of him, w as he is. How much it pushes, N.
+f32 soaks(const phys::Pool& pool, const Anatomy& a, Work& w, f32 dt);
 struct Through {
   static constexpr u32 kPools = 4, kBrushes = 2;
   phys::Pool pool[kPools];

@@ -4,7 +4,7 @@
 import {wholeOf} from '../content/stretch'
 import * as T from 'three'
 import {groundAt,stepsAt,suggested,terrain,len,type Course,type P} from '../content/courses'
-import {riverOf,tide,inWater} from '../content/country'
+import {riverOf,tide,inWater,waterAt} from '../content/country'
 import {biomes,type Biome} from './wild-lands'
 import {cascadeOf} from './nature/cascade'
 import {kept} from './nature/apron'
@@ -136,6 +136,8 @@ export const heightOn=(c:Course,x:number,v:number)=>c.land?relief(c)!.height(x,v
 // track. Whoever leaves the track is carried over them in the picture: through water he wades up to the belly.
 export const liftOn=(c:Course|undefined,x:number,v:number)=>c?.land?relief(c)?.lift?.(x,v)??0:0
 export const standOn=(c:Course,x:number,v:number)=>groundAt(c,x,v)+liftOn(c,x,v)
+// Metres of water where he stands.
+export const deepOn=(c:Course,x:number,v:number)=>inWater(c,x,v)?Math.max(0,waterAt(c,x,v)!-standOn(c,x,v)):0
 export function carried(c:Course,s:Float32Array){
  const up=liftOn(c,s[1],s[2]);if(!up)return s
  const out=s.slice();out[33]+=up;return out

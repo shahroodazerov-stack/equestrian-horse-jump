@@ -5,6 +5,8 @@ namespace eq::horse {
 namespace {
 constexpr f32 kLeans = .25f;    // of his weight to a side at the most: nobody can keep his feet in a tighter turn, so he goes wide
 constexpr f32 kLeast = .7f, kLongest = 3, kCalm = .35f;   // s: before that nobody can tell, after that he has it, and so long he has to go well
+// A muscle at the end of its strength gives about three quarters of what it gave fresh.
+constexpr f32 kTires = .25f;
 void plane(const void* self, f32, f32 z, Turf& t) {
   const Save& s = *static_cast<const Save*>(self);
   t.height = -s.slope * z, t.normal = normalize(Vec3{0, 1, s.slope});
@@ -26,7 +28,7 @@ void trips(Room& room, Save& s, const Anatomy& a, const Blow& blow, const Sits& 
   State& is = s.body.state;
   const Vec3 spin = rotate(is.q, Vec3{1, 0, 0} * -blow.dives + Vec3{0, 0, -1} * blow.tips);
   for (int k = 0; k < 3; k++) is.speed[3 + k] += spin[k];
-  s.pace = blow.speed;
+  s.pace = blow.speed, s.strong = 1 - kTires * clamp(blow.tired, 0.f, 1.f);
   // He sat there before the blow came: with the speed that the horse then had.
   if (sits.there) {
     s.rides = true, s.seat = sits.seat;
@@ -49,13 +51,15 @@ Ends saves(Room& room, Save& s, const Anatomy& a, const Goes& goes, f32 dt) {
   if (goes.seat) s.seat = *goes.seat;
   Up who{s.rider, usualRider(), s.seat};
   const bool sat = s.rides && s.rider.on;
+  if (b.fall.part == Feet::On) b.tone = s.strong;
   step(room, b, a, o, s.treads.under({plane, &s, {}}), dt, nullptr, sat ? &who : nullptr);
   if (sat && !s.rider.on) s.off = dot(s.rider.state.p - b.state.p, rotate(b.state.q, {1, 0, 0})) < 0 ? -1.f : 1.f;
   if (h.down) s.treads.slick[s.leg] = max(s.treads.slick[s.leg] - dt, 0.f);
   const State& is = b.state;
   const Vec3 up = rotate(is.q, {0, 1, 0}), on = rotate(is.q, {0, 0, -1});
   s.pace = lerp(s.pace, length(Vec3{is.speed[0], 0, is.speed[2]}), min(1.f, 6 * dt));
-  if (b.fall.part != Feet::On) return s.ends = Ends::Fell;
+  // Once the picture is on its way back to the riding he has his feet: to throw him down from there would throw him about as well.
+  if (b.fall.part != Feet::On && s.ebbs <= 0) return s.ends = Ends::Fell;
   const bool well = up.y > .95f && abs(on.y - s.slope) < .24f && is.p.y + s.slope * is.p.z > .84f * a.height && s.back <= 0;
   s.calm = well ? s.calm + dt : 0;
   if (s.ebbs > 0 || (s.t > kLeast && s.calm > kCalm) || s.t > kLongest) s.ebbs += dt;

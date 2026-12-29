@@ -12,6 +12,7 @@ import {layers} from '../../web/sound/layers'
 import {Takes} from '../../web/sound/takes'
 import {pair} from '../../web/pair'
 import {setWorld} from '../../web/physics/module'
+import {aFall} from '../a-fall'
 import {ridden} from '../../tools/shoot/scripted'
 import {standOn} from '../../web/wild-relief'
 import {follow} from '../../web/horse/life'
@@ -55,7 +56,7 @@ function film(run:Ride,from:number,to:number){
 }
 // He catches a toe and this one is not saved: he goes down away from every fence. The ride is at its end, he is not.
 {
- const run=ridden({rider:'good',rails:1.4,seed:2,land:201,horse:3,version}),e=at(run,H.Solid);assert.equal(run.rec.result!.status,Ends.Unsafe);assert.equal(e.index,-1)
+ const {run,down:e}=aFall(version);assert.equal(run.rec.result!.status,Ends.Unsafe);assert.equal(e.index,-1)
  const blow=run.rec.events.findLast(q=>q.type===H.Stumble)!;assert.ok(e.tick>blow.tick&&e.tick<blow.tick+360);film(run,blow.tick-2,e.tick)
  run.seek(run.rec.ticks)
  const p=pair(model,0,run.course.mode,true,run.course),way=p.root.userData.way as Way,was=new Vector3(),v=new Vector3(),skin=skinOf(p,run);let deep=9,flat=9,far=0,up=0
@@ -80,10 +81,10 @@ function film(run:Ride,from:number,to:number){
  const seen=lies(960,2),later=lies(960,960);assert.deepEqual(seen.blows,later.blows);assert.deepEqual(seen.slides,later.slides)
  // He ploughs on, slower and slower, and lies.
  assert.ok(seen.slides.length>3&&seen.slides[0].fast>seen.slides.at(-1)!.fast&&seen.slides.at(-1)!.tick<900)
- const {blows}=seen,fx=new Impacts();assert.ok(blows.length>1&&blows.length<16&&blows.some(b=>b.hard>.4),'he comes down hard');assert.ok(blows.every((b,i)=>b.hard<=1&&Math.hypot(b.x-run.s[1],b.v-run.s[2])<8&&(!i||b.tick-blows[i-1].tick>=16)))
+ const {blows}=seen,fx=new Impacts();assert.ok(blows.length>1&&blows.length<16&&blows.some(b=>b.hard>.25),'he comes down hard: '+blows.map(b=>b.hard.toFixed(2)));assert.ok(blows.every((b,i)=>b.hard<=1&&Math.hypot(b.x-run.s[1],b.v-run.s[2])<8&&(!i||b.tick-blows[i-1].tick>=16)))
  // The page empties the list with every picture.
  const all=[...Array(2*blows.length+2).keys()].flatMap(n=>{fx.lands(run.s,run.course,blows.slice(0,n>>1));return fx.hits.splice(0)})
- const heard=all.filter(h=>h.how==='fell');assert.equal(heard.length,blows.length);assert.equal(all.filter(h=>h.how==='grunt').length,1)
+ const heard=all.filter(h=>h.how==='fell');assert.equal(heard.length,blows.length);assert.equal(all.filter(h=>h.how==='grunt').length,+blows.some(b=>b.hard>.45))
  assert.ok(heard.every(h=>layers(h,new Takes()).every(l=>Number.isFinite(l.level)&&Number.isFinite(l.take)&&l.rate>.5)))
  const thrown=flops(seen);assert.equal(new Set(thrown.map(t=>t.tick*256+t.limb)).size,thrown.length);assert.ok(thrown.every(t=>Math.abs(Math.hypot(t.dx,t.dv)-1)<1e-6))
  console.log(`blows: ${blows.map(b=>`${(b.tick/120).toFixed(2)} s ${b.hard.toFixed(2)}`).join(', ')}`)

@@ -19,6 +19,7 @@ struct Blow {
   f32 back = 0;                // N s against his way, as soon as that hoof is in the air
   f32 dives = 0, tips = 0;     // rad/s: his nose down, his right side down
   f32 slides = 0;              // s that the hoof finds no hold, from now or from when it comes down
+  f32 tired = 0;               // 0 fresh to 1 with nothing left
 };
 // How somebody sits on him, and how well: 1 with all he has, 0 as good as a sack.
 struct Sits {
@@ -39,6 +40,7 @@ struct Save {
   i32 lead = 1;
   Ends ends = Ends::Saved;     // nothing is the matter
   f32 pace = 0;                // m/s that he goes now
+  f32 strong = 1;              // what is left of his muscles
   Rider rider;
   Seat seat;
   bool rides = false;          // somebody sits on him, or did when it began. `rider.on`: he still does
