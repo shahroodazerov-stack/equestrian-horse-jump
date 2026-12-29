@@ -95,8 +95,8 @@ export const wellington:Setting={fair:null,land:{worn:.3,plants:[
  // On the right the one for the television, all the way down the lawn.
  band(k,f,{from:D,to:E,h:.92,behind:i=>pic(i%3===1?1:i%names.length,...plain[(i*3)%4]),span:24,gain:night?1.6:1.1,draw:(c,w,h)=>{c.fillStyle=night?'#0b6b49':'#0d8f78';c.fillRect(0,0,w,h);c.fillStyle='#f4fbf8';c.textBaseline='middle';c.textAlign='center';c.font=`600 ${round(h*.52)}px "Archivo Variable",Archivo,sans-serif`;for(const [t,x] of [['Wellington International',.2],['LOXLEY & WEIR',.52],['Winter Circuit',.80]] as const)c.fillText(t,w*x,h*.54)}})
  // At the gate the diodes stand on both sides of the hedge, before the feet of whoever sits on the terraces.
- // How wide each is stands beside it: the second runs over the place where the line round the ring begins.
- for(const [a,c,span,list] of [[at(34.6,60),at(18.4,60),16.2,[['Wellington International',.30,book],['PIERSON & LYLE',.76,thin]]],[at(-7.4,60),at(-33.2,60),25.8,[['LOXLEY & WEIR',.18,wide],['Winter Circuit',.50,book],['Dr. Ruth Feldman, Equine Dentist',.82,book]]]] as const)band(k,f,{from:a,to:c,h:.86,span,gain:night?1.5:1,draw:words(night?'#0d4a36':'#1c2624',list)})
+ // The line round the ring begins at the corner behind the second, at x -31, so that one ends a hand's breadth before it.
+ for(const [a,c,list] of [[at(34.6,60),at(18.4,60),[['Wellington International',.30,book],['PIERSON & LYLE',.76,thin]]],[at(-7.4,60),at(-30.7,60),[['LOXLEY & WEIR',.18,wide],['Winter Circuit',.50,book],['Dr. Ruth Feldman, Equine Dentist',.82,book]]]] as const)band(k,f,{from:a,to:c,h:.86,span:c-a,gain:night?1.5:1,draw:words(night?'#0d4a36':'#1c2624',list)})
  along(f,{from:.4,to:G},.62,(p,q)=>paddock(k,p,q,{h:1.22}));paddock(k,[lane.x+lane.half+4.4,60.6],[lane.x+lane.half,60.6],{h:1.22});paddock(k,[lane.x-lane.half,60.6],[lane.x-lane.half-4.4,60.6],{h:1.22});yield
  // ---- left: five rows of tip-up seats and the clubs over them ----
  bleacher(k,{x:-50.6,z:-4.5,yaw:PI/2,long:83,rows:5,first:.5,up:.3,back:.72,blocks:5,aisle:1.45,seat:navy,stair:0xe6e4dc,rail:0x202325,front:0xdad5c6})
