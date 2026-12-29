@@ -29,7 +29,7 @@ export function rise(x:number,z:number){
 }
 // The old cypresses of Monterey along the canal, one row that nobody planted straight, and lower ones and pines round them.
 export function trees(){
- const r=rand(1926),list:(Omit<Plant,'y'>&{up?:number})[]=[],put=(x:number,z:number,h:number,name:string,wide=.62,kind:Plant['kind']='pine')=>list.push({kind,name,x,z,h,w:h*wide*(.92+.16*r()),yaw:6.283*r(),tint:.74+.26*r(),...(name.startsWith('monterey')?{dye:[1.02,1.02,.92] as const}:{})})
+ const r=rand(1926),list:(Omit<Plant,'y'>&{up?:number})[]=[],put=(x:number,z:number,h:number,name:string,wide=.62,kind:Plant['kind']='pine')=>list.push({kind,name,x,z,h,w:h*wide*(.92+.16*r()),yaw:6.283*r(),tint:.74+.26*r(),...(name.startsWith('monterey')?{dye:[1.50,1.14,1.08] as const}:{})})
  for(const [x,z,h] of [[-46.5,2.4,14.5],[-46.8,-6.5,15],[-47.6,-10.7,16.5],[-46.2,-19.2,17.5],[-49.5,-26.5,15],[-46.8,-31.8,17],[-48.4,-40.5,16],[-50.4,-49.6,17.5],[-49.2,-58.8,15.5],[-51.8,-68.5,16.5],[-50.6,-77.2,15]] as const){const k=z>-8||z<-70?2:x>-48.5?0:1;put(x,z,h*1.16,'monterey'+k,[.54,.36,.50][k])}
  for(const [x,z,h] of [[-56.6,-36,12],[-56,-54,11.5],[-57.5,-72,12],[-54,-88,13],[-46,-92,14]] as const)put(x,z,h,r()<.6?'monterey1':'pine1',.27)
  // Behind the bank it is open: hedge, slate roofs and sky between the big stems, and one broad dark round of a tree between the houses.
@@ -48,7 +48,11 @@ export function trees(){
  for(const [x,z,h,k] of [[71,70,13.5,0],[78,78,12,2],[84,88,14,0],[74,90,11,2],[90,76,12.5,1],[80,102,13,0]] as const)put(x,z,h,'monterey'+k,[.82,.5,.74][k])
  // Behind the far stand the roofs of the town show between trees: one pine with a bare stem near the middle, and over the screen
  // two huge old cypresses, dark as ink, with the oaks and maples of a garden to their right.
- for(const [x,z,h,name,wide] of [[-38,-96,13,'monterey1',.3],[-29,-99,14.5,'monterey2',.44],[-19,-97,11.5,'monterey1',.34],[-10.5,-98,17,'monterey0',.52],[-3,-103,10,'oak0+',.6],[13,-102,10.5,'monterey1',.34],[23,-97,12,'pine1',.36],[31,-90,20.5,'monterey0',.95],[37,-94,19,'monterey0',.92],[34,-97,16.5,'monterey2',.80],[41.5,-90,17,'oak1+',.62],[48,-93,20,'maple1+',.56],[54,-87,18,'oak0+',.64],[59.5,-78,15.5,'oak1+',.62],[64,-68,13,'monterey2',.5]] as const)put(x,z,h,name,wide,/oak|maple/.test(name)?'olive':'pine')
+ for(const [x,z,h,name,wide] of [[-38,-96,13,'monterey1',.3],[-29,-99,14.5,'monterey2',.44],[-19,-97,11.5,'monterey1',.34],[-10.5,-98,17,'monterey0',.52],[-3,-103,10,'oak0+',.6],[13,-102,10.5,'monterey1',.34],[23,-97,12,'pine1',.36],[31,-90,20.5,'monterey0',.95],[37,-94,19,'monterey0',.92],[34,-97,16.5,'monterey2',.80],[70,-88,17,'pine1',.5]] as const)put(x,z,h,name,wide,/oak|maple/.test(name)?'olive':'pine')
+ // To the left of its end, as one sees it from the ring, a row of old cypresses stands with the sun in it, ochre at the tips.
+ for(const [x,z,h,name,wide] of [[41.5,-90,17,'monterey0',.86],[47,-94,18.5,'monterey2',.90],[52.5,-87,17,'monterey0',.92],[57.5,-80,15,'monterey2',.96],[60.5,-65,9.2,'monterey2',1.1],[66,-61.5,8.4,'monterey0',1.2],[72,-68,9.6,'monterey2',1.1],[77,-63,8.8,'monterey0',1.15],[83,-73,10,'monterey2',1.1]] as const){put(x,z,h,name,wide);list.at(-1)!.dye=[2.35,1.62,.72]}
+ for(const [x,z,h] of [[50.5,-77,7.5],[55.5,-72,8.2],[45.8,-82,7],[57.6,-60.5,5.6]] as const){put(x,z,h,'maple2+',.86,'olive');list.at(-1)!.dye=[1.35,1.28,.8]}
+ put(69,-71,11.5,'pine1',.62)
  return list
 }
 export const paddock=[-25,80,42,149] as const
