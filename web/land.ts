@@ -60,7 +60,7 @@ const raised:Record<string,readonly [number,number,number]>={monaco:[177,52,1.25
 const tone:Record<string,number>={monaco:.60,athens:.80}
 // How many times thicker the air stands before the hills by day than `murk` says. Over the harbour of Monaco on a summer day the mountain
 // behind the town is 100, 121, 153 in the light and 65, 86, 116 in the shade (0179 of the show's gallery).
-const summer:Record<string,number>={monaco:4,aachen:1.25,athens:1.9}
+const summer:Record<string,number>={monaco:4,aachen:1.05,athens:1.9}
 // The survey has the ground of a hill, not the beeches on its back: between two bearings the outline stands this much higher over the horizon.
 const wood:Record<string,readonly [from:number,to:number,by:number]>={aachen:[-38,-104,.34]}
 // Open land between the ring and the hills, in degrees clockwise from straight ahead: parcels of barley, cut hay and grass with a hedge on
@@ -148,7 +148,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     ${riviera?`{float a=turn*1500.,i=floor(a),b_=0.;for(float k=-1.;k<=1.;k++){float h=lot_(vec2(i+k,3.)),d=(a-i-k-.5-(lot_(vec2(i+k,9.))-.5)*.8)/(.45+.50*h);b_=max(b_,sqrt(max(0.,1.-d*d))*(.35+.65*h*h));}
      rise+=(1.-b_-.3*(bough(vec2(a*3.1,1.))-.5))*${(.0052).toFixed(4)}*smoothstep(.35,.62,bough(vec2(a*.045,4.)))/(span.y-span.x);}`:''}
     ${open?'dx*=1.5;dy*=1.5;':rig.wooded?`float grown=0.,lobe=0.,cell=.01,px=1.;vec3 n_=vec3(0.,.2,1.),k_=vec3(0.,0.,1.);vec2 own_=vec2(.5),way=vec2(turn*6.2831853,atan(ray.y/flat_));
-    {vec3 a_=textureGrad(map,at,dx*2.,dy*2.).rgb;cell=${stops[site].place==='aachen'?'15':'14'}./exp2(floor(log2(200.*pow(500.,textureGrad(slope,at,dx*6.,dy*6.).z))*2.)/2.+.25);px=length(gx+gy)/flat_/cell;
+    {vec3 a_=textureGrad(map,at,dx*2.,dy*2.).rgb;cell=${stops[site].place==='aachen'?'19':'14'}./exp2(floor(log2(200.*pow(500.,textureGrad(slope,at,dx*6.,dy*6.).z))*2.)/2.+.25);px=length(gx+gy)/flat_/cell;
      grown=smoothstep(-.02,.05,a_.g-a_.r)*smoothstep(.52,.38,a_.g);lobe=grown*(1.-smoothstep(.22,.55,px));
      // Clumps of leaves on every crown, a third as wide as it is.
      if(lobe>.01){lobe*=crown_(way,cell,n_,own_);${low?'':'vec2 j_;if(px<.16)crown_(way+n_.xy*.0006+7.,cell*.36,k_,j_);'}}
@@ -211,8 +211,8 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     float shade_=cloudShade(vec3(floor(clouds.r)+min(.9,fract(clouds.r)+.10),clouds.g*.47,clouds.b),vec3(ray.x,0.,ray.z)/flat_*far_);
     ${open?'':rig.wooded?`// The side of a crown that has the sun, its top under the sky, and the dark between it and the next. The survey says where there is wood; the leaves have the green of July.
     {vec2 h_=ray.xz/flat_,z_=way/length(gx+gy)*flat_,f_=vec2(bough(z_*.36),bough(z_*.36+41.))-.5;vec3 m_=normalize(vec3(n_.xy,.8*n_.z)+vec3(.9*k_.xy+.9*f_,0.));
-     face=mix(face,clamp(.06+1.25*dot(normalize(vec3(-h_.y,0.,h_.x)*m_.x+vec3(0.,m_.y*.85+.22,0.)-vec3(h_.x,0.,h_.y)*m_.z*.8),sun),0.,1.3),lobe${rig.milky?'*.5':''});
-     float deep_=${rig.milky?`mix(.50,1.08,smoothstep(-.9,.35,n_.y+.5*f_.y))*mix(.74,1.09,smoothstep(-.8,.5,k_.y));
+     face=mix(face,clamp(.06+1.25*dot(normalize(vec3(-h_.y,0.,h_.x)*m_.x+vec3(0.,m_.y*.85+.22,0.)-vec3(h_.x,0.,h_.y)*m_.z*.8),sun),0.,1.3),lobe${rig.milky?'*.92':''});
+     float deep_=${rig.milky?`mix(.26,1.14,smoothstep(-.9,.35,n_.y+.4*f_.y))*mix(.66,1.12,smoothstep(-.8,.5,k_.y));
      // Folds in the hill, and stands of another age: through white air one sees those before one sees a tree.
      {vec2 w_=way/cell;float fold_=.62*bough(w_*vec2(.085,.21)+vec2(3.,.09*w_.x))+.38*bough(w_*vec2(.31,.52)+19.);deep_*=mix(.52,1.42,smoothstep(.24,.78,fold_))*(.72+.5*own_.x);}`:'mix(.20,1.10,smoothstep(-.9,.35,n_.y+.5*f_.y))*mix(.505,1.135,smoothstep(-.8,.5,k_.y));'}
      albedo=mix(albedo,mix(${rig.milky?'vec3(.056,.086,.038),vec3(.076,.108,.045)':'vec3(.052,.083,.033),vec3(.108,.130,.050)'},own_.x*own_.x)*(.80+.36*own_.y)*deep_*(lobe<.5*grown?.6:1.),grown*mix(.55,1.,lobe));}`:'face=mix(face,clamp(.25+.75*face+2.1*(clump-.5),0.,1.)*(.35+.65*smoothstep(-.1,.5,face+.3)),grown);albedo*=mix(1.,.52+.96*clump,grown);'}
