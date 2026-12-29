@@ -53,7 +53,7 @@ export function lying(m:Worn,most:number,seed=71):Lying[]{
 onVenue('left sods',({scene,course,low})=>{
  const was=takeWorn();if(!was||course.mode===1||course.land||course.circuit?.sand||course.home)return
  const all=lying(was,low?140:560);if(!all.length)return
- const site=stops[course.circuit?.site??0]?.place,turf=turfAt(site),r=rand(977),dry=turf.dry,wet=turf.earth??[1,1,1],earth:C=[(.082+.080*dry)*wet[0],(.062+.058*dry)*wet[1],(.042+.038*dry)*wet[2]],group=new T.Group();group.name='Left sods'
+ const site=stops[course.circuit?.site??0]?.place,turf=turfAt(site),r=rand(977),dry=turf.dry,wet=turf.earth??[1,1,1],earth:C=[(.050+.080*dry)*wet[0],(.035+.058*dry)*wet[1],(.021+.038*dry)*wet[2]],group=new T.Group();group.name='Left sods'
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,name:'Left sods'})
  // Both faces of a leaf have the light of its upper one.
  m.onBeforeCompile=s=>{s.vertexShader='attribute float leaf;varying float bladeUp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bladeUp=leaf;');s.fragmentShader='varying float bladeUp;\n'+s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n if(bladeUp>.01){normal=normalize(vNormal);nonPerturbedNormal=normal;}')}

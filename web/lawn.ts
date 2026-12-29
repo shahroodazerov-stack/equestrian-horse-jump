@@ -125,7 +125,7 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
    vec3 N_=normalize(cross(T_,W_));N_*=N_.y<0.?-1.:1.;
    // Leaves that the mower laid towards a low sun lie in light all the same: it comes through them, and from those beside them. By
    // their angle alone one stripe of the mower was black and the next one yellow.
-   N_.xz*=min(1.,.12+.72*toSun.y/max(length(toSun.xz),.05));vec3 objectNormal=normalize(N_*.55+vec3(0.,.75,0.)+W_*position.x*.30);
+   float r_=toSun.y/max(length(toSun.xz),.05),even_=mix(min(1.,.1+r_),1.,turfCalm);N_.xz*=min(1.,.12+.72*r_)*even_;vec3 objectNormal=normalize(N_*.55+vec3(0.,.75,0.)+W_*position.x*.30*even_);
   `).replace('#include <begin_vertex>','vec3 transformed=made;')
   shader.fragmentShader='varying vec3 lawnBase;varying float bladeUp,bladeSide,bladeFar;uniform vec3 toSun;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
    // The feet stand in the shade of the others, the tips in the sun.
@@ -136,7 +136,7 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
    reflectedLight.directDiffuse*=vec3(1.)+through*bladeUp*(1.-.7*bladeFar)*vec3(.80,.72,.24);reflectedLight.indirectDiffuse*=${low?'.45+.6*bladeUp':'.58+.66*bladeUp'};
   `)
  }
- mat.customProgramCacheKey=()=>'show-blades-'+site.key+blades+low
+ mat.customProgramCacheKey=()=>'show-blades2-'+site.key+blades+low
  const m=new T.Mesh(geo,mat);m.name='Standing blades';m.frustumCulled=false;m.renderOrder=3;m.receiveShadow=true;m.castShadow=false;m.userData.noShadow=true
  dots(m,pix)
  sc.add(m);meshes.push(m)

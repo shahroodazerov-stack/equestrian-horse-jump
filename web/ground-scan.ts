@@ -155,7 +155,10 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
      // No meadow is a table: swells of two and of nine metres that one only sees at this hour.
      relief_=.26*(groundNoise(q*.47+5.)-groundNoise((q+to_*.55)*.47+5.))*(1.-smoothstep(.12,.5,px))+.34*(groundNoise(q*.11+29.)-groundNoise((q+to_*2.2)*.11+29.));
      relief_*=k_*(1.-.6*tread.x);}}
-   groundSlope=leafLean*.42;groundCavity=clamp(leafOpen*.70,0.,1.)*clamp(.42+.90*tuft_.y,.4,1.12);
+   // A sun that stands low makes a hill of every bunch of leaves. A lawn that is cut every day has none: leaf beside leaf, all of one height.
+   // From high up in the stand one does see a fine grain of light and shade on it (photograph 0417 of Aachen).
+   {float e_=length(turfSun.xy);groundSlope=leafLean*.42*mix(min(1.,.04+.55*sqrt(max(0.,1.-e_*e_))/max(e_,1e-3)),1.,max(max(turfCalm,1.-smoothstep(.0012,.006,px)),.62*smoothstep(.014,.030,px)*smoothstep(.10,.22,eye.z)));}
+   groundCavity=clamp(leafOpen*.70,0.,1.)*clamp(.42+.90*tuft_.y,.4,1.12);
    // Where hooves have cut through, the map turns from green to brown. Turf
    // breaks up in clods: between the cuts the grass goes on standing.
    float bare=smoothstep(1.45,3.1,paint.r/max(paint.g,.001));
