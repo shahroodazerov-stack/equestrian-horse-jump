@@ -28,6 +28,7 @@ import {level,sheet,works} from './real/works'
 import {boardsAt,letter} from './sponsors'
 import {paint} from './surfaces'
 import {aloft} from './real/aloft'
+import {strolls} from './real/passing'
 
 const {PI,abs,floor,round}=Math
 // The lawn is open towards the water behind the gate. The map has a row of young planes there which stands beside this view, not in it.
@@ -101,6 +102,8 @@ export const newyork:Setting={fair:null,land:{city,plants:belt(),town:b=>b.n==='
  backstage(k,G,-26.8,66.6,.4,7);backstage(k,G,17.4,-30.6,2.9,3);cable(k,[[-22.9,61.8],[-22.2,52],[-22.6,38],[-22.1,24.5]],{seed:5});cable(k,[[1.2,-26.4],[-6.4,-25.5],[-13,-26.2],[-21,-25.4]],{seed:2});ramp(k,-16.7,62.4,0,3)
  gear(s,G);end('Governors Island');g.end();t.end();liggett(s);liberty(s)
  const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}
+ // Behind the stands the way from the ferry runs under the trees, and no car drives on this island.
+ strolls(s.sc,[{way:[[-55.4,-58],[-56.6,-20],[-55.2,18],[-57,62]],y:.02,n:9,wide:1.5}],{low,seed:21})
  const air=aloft(s,'newyork')
  return {screens,step:q=>air(q[0]),things:[...(spot_?[{x:spot_[0],z:spot_[1],r:1.9,h:1.8}]:[]),inside(20,54.4,-1.0,.8,1.8),inside(corner[0],corner[1],-1.3,2.4,1.6),inside(8.6,60,-.85,1.8,1.7),inside(-12.9,60,-.8,.8,1.6)]}}
 }

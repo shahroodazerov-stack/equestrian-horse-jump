@@ -547,7 +547,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   if(left&&state.now<leftAt)leaves(false)
   // People at work, as far as one can see what they do.
   for(let i=hired;i<crew.length&&n<slots;i++){
-   const p=crew[i],px=p.x,py=p.y+.9,pz=p.z,d=hypot(px-lens.x,py-lens.y,pz-lens.z)*lens.zoom;let hid=d>125;for(let k=0;k<16;k+=4)if(L[k]*px+L[k+1]*py+L[k+2]*pz+L[k+3]<-1.4){hid=true;break}
+   const p=crew[i],px=p.x,py=p.y+.9,pz=p.z,d=hypot(px-lens.x,py-lens.y,pz-lens.z)*lens.zoom;let hid=d>(p.walk?185:125);for(let k=0;k<16;k+=4)if(L[k]*px+L[k+1]*py+L[k+2]*pz+L[k+3]<-1.4){hid=true;break}
    if(!hid){who[n]=i;far_[n]=d;there[n++]=1}
   }
   // Everybody keeps a line of the stage for as long as they are in the picture, and with it the last pose.
