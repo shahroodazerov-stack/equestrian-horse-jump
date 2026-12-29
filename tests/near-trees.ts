@@ -22,7 +22,7 @@ for(const [name,m] of Object.entries(near)){
  // have up to 5200 since their outline ends in short shoots. Thinner wood pays for them, the sum below has not moved.
  // The old cypresses of Rome are closed columns of 20 and 30 m with their cushions on the outside, full down to the grass, and the Monterey cypresses
  // broad plates of the finest twigs. Both stand alone or in a row: what a whole picture may cost is asked in venues.ts.
- const closed=/^cypress([4-7]|11)$/.test(name),plates=/^monterey/.test(name);assert.ok(m.sprays>250&&m.sprays<=(closed?14000:plates?7000:m.stem===undefined?2900:5200),name+' '+m.sprays);const n=(m.base??m.faces)+2*m.sprays;assert.ok(n<(closed?30000:plates?19000:17000),name+' '+n);if(closed)continue;const sum=most[plates?2:name.startsWith('giant')?1:0];sum.all=Math.max(sum.all,n);if(rio.has(name))most[1].all=Math.max(most[1].all,n)
+ const closed=/^cypress([4-7]|1[12])$/.test(name),plates=/^monterey/.test(name);assert.ok(m.sprays>250&&m.sprays<=(closed?14000:plates?7000:m.stem===undefined?2900:5200),name+' '+m.sprays);const n=(m.base??m.faces)+2*m.sprays;assert.ok(n<(closed?30000:plates?19000:17000),name+' '+n);if(closed)continue;const sum=most[plates?2:name.startsWith('giant')?1:0];sum.all=Math.max(sum.all,n);if(rio.has(name))most[1].all=Math.max(most[1].all,n)
  // The thinner boughs are only drawn on the few trees one stands under. The thick ones come first in the file.
  if(m.base){assert.ok(m.base<=m.faces&&m.base>3000,name+' keeps '+m.base);for(const sum of plates?[most[2]]:rio.has(name)?most.slice(0,2):[most[0]])sum.boughs=Math.max(sum.boughs,m.faces-m.base)}
  // Each of their sprays grows in some direction, and none points nowhere.

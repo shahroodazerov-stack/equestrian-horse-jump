@@ -56,7 +56,7 @@ Object.assign(regions,{
  villa:{palm:[],olive:['stone2!','maple1+','stone3!','oak1+'],pine:['stone3!','stone2!'],cypress:['cypress2','cypress3'],scrub:['bush0','bush1']},
  foothills:{palm:[],olive:['maple1+','birch1+','oak2+','maple2+','spruce0','maple1+','oak2+'],pine:['spruce0','spruce1','spruce0'],cypress:['spruce1'],scrub:['bush0','small0','bush0']},
  // Villa Borghese: tall umbrella pines over holm oaks, and planes along the roads.
- borghese:{palm:[],olive:['oak1+','oak0+','roman1','oak2+','maple1+','oak0+'],pine:['roman0','roman2','roman1','roman5','roman3','roman4'],cypress:['cypress4','cypress6','cypress5'],scrub:['bush0','bush1']},
+ borghese:{palm:[],olive:['oak1+','oak0+','roman1','oak2+','maple1+','oak0+'],pine:['roman0','roman2','roman1','roman5','roman3','roman4'],cypress:['cypress4','cypress6','cypress12'],scrub:['bush0','bush1']},
  // What grows at the feet of these five is hazel, dark green in June. Bushes of the dry south stood there before, brown and gold.
  // Old parks: oaks of three ages with a maple here and there, in summer leaf. The three nameless broad trees (leaf0 to leaf2) with their round
  // tufts only stand in where none of these is at hand: close by they look like cotton wool.
@@ -82,7 +82,7 @@ export function palette(site:number|string,field:boolean){
 const plain=(n:string)=>n.replace(/[+!]$/,'')
 // What a setting asks for by name (Plant.name) and no species of its country stands for.
 const besides:Record<string,string[]>={borghese:['cypress11','pine5','pine6'],mesogeia:['cypress8','cypress9','cypress10'],lagoon:['hazel1'],ljung:['pine2','pine3','pine4','hazel0','hazel1'],pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
-export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|roman|monterey|abele|cypress[2-6]|olive[23]|hazel[01]|grove|banana|treefern|giant)/.test(n)))]
+export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|roman|monterey|abele|cypress(?:[2-6]|12)|olive[23]|hazel[01]|grove|banana|treefern|giant)/.test(n)))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
  if(p.name&&(ready.has(p.name)||ready.has(plain(p.name))))return p.name
@@ -178,7 +178,7 @@ export type Look={/* See point in near-trees.ts. */point?:number,tint?:(p:Plant)
 // A specimen with a picture of its own is as it was painted, except these.
 const worn:Record<string,[number,number,number]>={'poplar0+':[.48,.50,.43],'poplar5+':[.58,.61,.56],'poplar6+':[.55,.58,.53],'poplar1+':[.52,.54,.47],'poplar2+':[.50,.52,.44],'lime0+':[1.42,1.46,.94],'lime1+':[1.56,1.52,.94],'poplar3+':[.70,.74,.64],'poplar4+':[.76,.79,.66],'birch1+':[.92,1,1.03],'birch2+':[.92,1,1.03]}
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
-export const season:Record<string,[number,number,number]>={'olive0!':[1.02,1.08,2.2],'olive1!':[.96,1.02,2.05],'blossom0!':[.105,.098,.22],'blossom1!':[.118,.106,.24],grove0:[.80,.72,.98],grove1:[.75,.70,.96],grove2:[.82,.73,.94],monterey0:[.62,.60,.40],monterey1:[.58,.58,.40],monterey2:[.62,.60,.40],cypress4:[1.06,1.08,1.04],cypress5:[1.06,1.08,1.04],cypress6:[1.06,1.08,1.04],roman0:[.63,.80,.82],roman1:[.63,.80,.82],roman2:[.63,.80,.82],roman3:[.63,.80,.82],roman4:[.63,.80,.82],roman5:[.63,.80,.82],gum2:[.88,1.03,.90],gum3:[.88,1.03,.90],gum4:[.88,1.03,.90],cypress2:[.98,1.11,1.02],cypress3:[.98,1.11,1.02],cypress7:[1.08,1.19,1.04],birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.77,.72,.58],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce0!':[1.75,1.95,.95],'spruce4!':[1.18,1.10,.92],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],giant2:[.80,.98,.66],giant3:[.80,.98,.66],'giant3!':[1.30,1.14,.62],giant4:[.80,.98,.70],'giant4!':[1.22,1.22,.70],'stone2!':[.56,.70,.66],'stone3!':[.60,.73,.68],olive2:[.94,1.0,.80],olive3:[.95,1.0,.82],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],'poplar0+':[.50,.58,.40],'poplar1+':[.54,.63,.43],'poplar2+':[.53,.62,.43]}
+export const season:Record<string,[number,number,number]>={'olive0!':[1.02,1.08,2.2],'olive1!':[.96,1.02,2.05],'blossom0!':[.105,.098,.22],'blossom1!':[.118,.106,.24],grove0:[.80,.72,.98],grove1:[.75,.70,.96],grove2:[.82,.73,.94],monterey0:[.62,.60,.40],monterey1:[.58,.58,.40],monterey2:[.62,.60,.40],cypress4:[1.06,1.08,1.04],cypress5:[1.06,1.08,1.04],cypress12:[1.06,1.08,1.04],cypress6:[1.06,1.08,1.04],roman0:[.63,.80,.82],roman1:[.63,.80,.82],roman2:[.63,.80,.82],roman3:[.63,.80,.82],roman4:[.63,.80,.82],roman5:[.63,.80,.82],gum2:[.88,1.03,.90],gum3:[.88,1.03,.90],gum4:[.88,1.03,.90],cypress2:[.98,1.11,1.02],cypress3:[.98,1.11,1.02],cypress7:[1.08,1.19,1.04],birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.77,.72,.58],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce0!':[1.75,1.95,.95],'spruce4!':[1.18,1.10,.92],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],giant2:[.80,.98,.66],giant3:[.80,.98,.66],'giant3!':[1.30,1.14,.62],giant4:[.80,.98,.70],'giant4!':[1.22,1.22,.70],'stone2!':[.56,.70,.66],'stone3!':[.60,.73,.68],olive2:[.94,1.0,.80],olive3:[.95,1.0,.82],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],'poplar0+':[.50,.58,.40],'poplar1+':[.54,.63,.43],'poplar2+':[.53,.62,.43]}
 // Plants that never grow into trees, in metres.
 const tallest:Record<string,number>={hazel0:4.4,hazel1:2.6,briar0:1.7,'briar0+':1.7,banana0:5.6,banana1:6.4,treefern0:5.2,azalea0:2.1,azalea1:3.0}
 type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry,reach?:T.IUniform<number>}
@@ -277,7 +277,7 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field
  return made.wave
 }
 // Species that have a built form for the lens. Shrubs and palms keep their pictures.
-const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|poplar|olive|small|gum|giant|thicket|hazel|briar|azalea|cypress(?:[2-7]|11)|roman|monterey|abele|palm3)/
+export const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|poplar|olive|small|gum|giant|thicket|hazel|briar|azalea|cypress(?:[2-9]|1[0-2])|roman|monterey|abele|palm3)/
 // Broad trees in every dress: a leaf has two or three times as much green as blue, bark has not, so it keeps its own
 // colour. A dye that makes orange leaves green made their stems violet.
 const twoTone=(name:string)=>/^(maple|oak|beech|birch|poplar)/.test(name)
@@ -360,7 +360,7 @@ ${flaming(name)?`
       // The copies of the picture hold how much of each pixel is leaf. That is the cover, no more and no less. Where there
       // is one sample for a pixel, thin crowns are helped a little before the cut.
       float solid=mix(c0.a,c1.a,mixed);solid=(solid+cut_.x*step(.02,solid))*mix(1.+${petals(name)?'.13':'.22'}*level,1.,crisp)*mix(.3*(1.-crisp),1.,stays)*step(.001,stays);
-            diffuseColor.a=rim(crisp>.5?smoothstep(.04,.96,solid):solid,${/^(cypress[01](?!1)|bush|stone[01])/.test(name)?'.24':'.38'},rimOwn(seen.xy*vec2(textureSize(wood,0)),level));if(diffuseColor.a<.03)discard;
+            diffuseColor.a=rim(crisp>.5?smoothstep(.04,.96,solid):solid,${/^(cypress[01](?![12])|bush|stone[01])/.test(name)?'.24':'.38'},rimOwn(seen.xy*vec2(textureSize(wood,0)),level));if(diffuseColor.a<.03)discard;
       float t0=(1.-mixed)*(c0.a+1e-3),t1=mixed*(c1.a+1e-3),share=t1/(t0+t1);
       vec2 half_=vec2(.5,1.);
       lit0=mix(${beam('vec2(seen.x*.5,1.-seen.y)')},${beam('vec2(seen.z*.5,1.-seen.w)')},share);
@@ -375,9 +375,9 @@ ${flaming(name)?`
       vec2 texel=seen.xy*vec2(textureSize(wood,0))*.5;float grain=mix(rimOwn(texel,level),rimOwn(texel,level+1.),fract(level));
       diffuseColor.rgb*=mix(clamp(pow(dot(diffuseColor.rgb,y_)/max(round_,.004),${dense(name)?'.06),.74,1.22)*(.86+.28*grain)':name.startsWith('roman')?'-.55),.60,1.90)*(.74+.52*grain)':dome_?'.46),.70,1.45)*(.82+.36*grain)':'1.5),.40,2.1)*(.74+.68*grain)'},1.,bark_);}${dense(name)?`
       // The cushions of web/near-trees.ts, on the picture of the tree.
-      {vec2 u_=(mixed<.5?seen.xy:seen.zw)/page.xy;vec2 q_=vec2(fract(u_.x)-.5,1.-fract(u_.y))*metres/${/^cypress[235]/.test(name)?'vec2(.42,.95)':'vec2(.80,.62)'}+fract(stir.y)*31.;float p_=length(fwidth(q_));q_+=.3*sin(q_.yx*1.9);vec2 i_=floor(q_-.5);float near_=9.,up_=0.,own_=0.;
+      {vec2 u_=(mixed<.5?seen.xy:seen.zw)/page.xy;vec2 q_=vec2(fract(u_.x)-.5,1.-fract(u_.y))*metres/${/^cypress([235]|12)/.test(name)?'vec2(.42,.95)':/^cypress[46]/.test(name)?'vec2(.55,.80)':'vec2(.80,.62)'}+fract(stir.y)*31.;float p_=length(fwidth(q_));q_+=.3*sin(q_.yx*1.9);vec2 i_=floor(q_-.5);float near_=9.,up_=0.,own_=0.;
        for(int k=0;k<4;k++){vec2 c_=i_+vec2(k&1,k>>1),h_=fract(sin(vec2(dot(c_,vec2(127.1,311.7)),dot(c_,vec2(269.5,183.3))))*43758.5453),d_=q_-c_-.5-.7*(h_-.5);float r_=dot(d_,d_);if(r_<near_){near_=r_;up_=d_.y;own_=h_.x;}}
-       diffuseColor.rgb*=mix(1.,mix(${/^cypress[235]/.test(name)?'.92,.66+.42':'.78,.46+.58'}*smoothstep(.50,.08,near_)*(.72+.30*own_+.75*clamp(up_,-.4,.4)),1.-smoothstep(.35,1.1,p_)),1.-bark_);}`:''}${name.startsWith('grove')?`
+       diffuseColor.rgb*=mix(1.,mix(${/^cypress([2-6]|12)/.test(name)?'.92,.66+.42':'.78,.46+.58'}*smoothstep(.50,.08,near_)*(.72+.30*own_+.75*clamp(up_,-.4,.4)),1.-smoothstep(.35,1.1,p_)),1.-bark_);}`:''}${name.startsWith('grove')?`
       // A young stone pine by the sea is made of cushions a step wide and of brushes on them, each with the light on its top and the dark of the crown round
       // its foot. In the needles alone the domes were felt.
       {vec2 u_=(mixed<.5?seen.xy:seen.zw)/page.xy;vec2 q_=vec2(fract(u_.x)-.5,1.-fract(u_.y))*metres*vec2(.85,1.2)+fract(stir.y)*31.;float p_=max(length(fwidth(q_)),1e-4);if(p_>.6)p_=.6;
@@ -387,7 +387,7 @@ ${flaming(name)?`
        diffuseColor.rgb*=mix(clamp(1.+1.6*sum_,.18,1.65),1.,bark_);}`:''}
       #ifdef DENSE
       // As in web/near-trees.ts: the plumes of an old cypress are of one dusty olive.
-      diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(1.07,1.08,.62),.55);
+      diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(.96,1.12,.62),.62);
       #endif
       // Grey bark has almost as much blue as green, a leaf never has. Bark takes no dye, and it looks out sideways,
       // over the ground and into the wood, so that it counts less of the sky than a leaf in its place.

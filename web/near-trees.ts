@@ -92,7 +92,7 @@ export const canopy={value:new T.Vector4(1,1,1,0)},sap={value:new T.Vector3(1,1,
  // it takes less of the depth of an oak: with all of it it stood black in full sun.
  // A hedge of them that a tractor cuts is full of holes: `cut` puts the dark back where a photograph has it.
  cut={value:new T.Vector2(0,0)},
- shut={get value(){return skin.set(1+.12*(gaps.value.x-1)+cut.value.x,1+.12*(gaps.value.y-1)+cut.value.y)}},dense=(name:string)=>/^cypress([2-7]|11)/.test(name),
+ shut={get value(){return skin.set(1+.12*(gaps.value.x-1)+cut.value.x,1+.12*(gaps.value.y-1)+cut.value.y)}},dense=(name:string)=>/^cypress([2-7]|1[12])/.test(name),
  // The old stone pines of Rome are domes of brushes, closed on top like a cypress, with their dark between one dome and the next already in the picture.
  domed=(name:string)=>dense(name)||name.startsWith('roman'),
  // Pines grown of round brushes, needle by needle (pom_shoot in tools/assets/plants/grow.py).
@@ -171,7 +171,7 @@ const cushions=(slim:boolean)=>`
   for(int k=0;k<8;k++){vec3 c_=i_+vec3(k&1,(k>>1)&1,k>>2),h_=fract(sin(vec3(dot(c_,vec3(127.1,311.7,74.7)),dot(c_,vec3(269.5,183.3,246.1)),dot(c_,vec3(113.5,271.9,124.6))))*43758.5453),d_=p-c_-.5-.7*(h_-.5);float r_=dot(d_,d_);if(r_<n_){n_=r_;up_=d_.y;o_=h_.x;}}
   return ${slim?'.60+.58':'.42+.92'}*smoothstep(.62,.10,n_)*(.72+.30*o_+.75*clamp(up_,-.4,.4));}
 `
-const slender=(name:string)=>/^cypress[235]/.test(name)
+const slender=(name:string)=>/^cypress([235]|12)/.test(name)
 function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
  const over=m.info.over,shed=over?sheds(over,name.startsWith('maple')):'',thick=dense(name)&&m.tints.length>1
  const mat=new T.MeshLambertMaterial({name:'Bark'})
@@ -259,7 +259,7 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    // One brush behind the other: what shows between two of them is the next one in half shade and never a hole.
    deep_=mix(deep_,.66,.38);
    #endif
-   diffuseColor.rgb=s_.rgb*dye${brushes?'*'+hue:''};${silver?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.262,.290,.222)*mix(.55,1.10,deep_)*dot(dye,vec3(.3,.6,.1)),min(.86,pale_)*.80);':''}diffuseColor.rgb=diffuseColor.rgb*sap+canopy.w*deep_;`)
+   diffuseColor.rgb=s_.rgb*dye${brushes||hue!=='vec3(1.)'?'*'+hue:''};${silver?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.262,.290,.222)*mix(.55,1.10,deep_)*dot(dye,vec3(.3,.6,.1)),min(.86,pale_)*.80);':''}diffuseColor.rgb=diffuseColor.rgb*sap+canopy.w*deep_;`)
    .replace('#include <normal_fragment_begin>',`vec2 n_=r_.xy*2.-1.;vec3 normal=normalize(sx*n_.x+sy*n_.y+sz*sqrt(max(.05,1.-dot(n_,n_)))+nrm*${brushes?'2.1':stem?'.80':'.75'});vec3 nonPerturbedNormal=normal;`)
    .replace('#include <aomap_fragment>',(through.startsWith('vec3')?glow:shade)+(shut_?shadeOfOld:'')+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
   if(brushes)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',brushed('0.','.74','-.60','.008'))

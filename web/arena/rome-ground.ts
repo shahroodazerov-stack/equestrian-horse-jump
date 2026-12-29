@@ -62,9 +62,10 @@ export function rise(x:number,z:number){
 }
 // ---------------------------------------------------------------- trees
 // [s, t, height, width] of each cypress on the edge of the lawn. Their height comes from the shadows.
+// From above the slim ones look twice as wide as they are, with their shade beside them. The horses that go by them on photographs 279 and 120 say how wide.
 export const cypresses:[number,number,number,number,string][]=[
- [-68.7,28.7,12.5,2.9,'cypress5'],[-48,34.8,14,2.9,'cypress5'],[-25.6,36,20,5.8,'cypress6'],[-.6,35.2,22.5,6.5,'cypress4'],[24.4,35.6,19.5,6,'cypress4'],[50.6,35.4,12,2.7,'cypress5'],[73,26.6,18,5,'cypress6'],[83.6,9.6,19,4.9,'cypress6'],[84.6,-10.2,21.5,12.6,'cypress11'],
- [71.6,-28.1,27,6.2,'cypress6'],[51,-37,30,7.4,'cypress6'],[30,-35.8,19.5,5.8,'cypress4'],[3.7,-35.6,12.5,2.6,'cypress5'],[-19.4,-35.6,18,5.2,'cypress6'],[-46.9,-35.6,14.5,4.3,'cypress6'],[-70.6,-29.2,28,10.8,'cypress11'],[-83,-9.4,20.5,5.3,'cypress6'],[-84.6,10.6,14,2.9,'cypress5']]
+ [-68.7,28.7,12.5,1.9,'cypress12'],[-48,34.8,14,2.0,'cypress12'],[-25.6,36,20,5.8,'cypress6'],[-.6,35.2,22.5,6.5,'cypress4'],[24.4,35.6,19.5,6,'cypress4'],[50.6,35.4,12,1.75,'cypress12'],[73,26.6,18,5,'cypress6'],[83.6,9.6,19,4.9,'cypress6'],[84.6,-10.2,21.5,12.6,'cypress11'],
+ [71.6,-28.1,27,6.2,'cypress6'],[51,-37,30,7.4,'cypress6'],[30,-35.8,19.5,5.8,'cypress4'],[3.7,-35.6,12.5,1.7,'cypress12'],[-19.4,-35.6,18,5.2,'cypress6'],[-46.9,-35.6,14.5,4.3,'cypress6'],[-70.6,-29.2,28,10.8,'cypress11'],[-83,-9.4,20.5,5.3,'cypress6'],[-84.6,10.6,14,2.05,'cypress12']]
 // Umbrella pines and holm oaks, [s, t, radius of the crown, height]. The crowns were read from above.
 const pines=[-97,66,6,19,-90,63,6,17,-83,64,6,20,-78,72,6,22,-70,81.5,5.5,28,-60,62,3.6,13,-67,63.5,3,12,-52,61,4.4,17,-44.5,62,5,19,-38,59.5,5.6,18,-30,60.5,6,20,-22,61.5,6.2,18,-34,66.6,5,25.5,-3,57.6,4.6,17,5,57,5.2,18,13,55.5,5,17,19.5,56,4,15,26,54.6,3.6,13,24,91,6.4,24,83.6,-45.0,3.4,22,14,78.5,5,19,46.5,88,3.6,16,47,77,4.2,18,62,76,3.6,17,71,75.5,3.2,15,53,65.5,2.8,12,66,64,3.2,14,72,87,3.4,17,91,88,4.4,18,107,81,6,22,104,73,6,21,101,64,6,20,111,54,6,22,93,50,4.2,17,101,48,4.4,18,108,46,3.4,16,115,64,4.4,18,
  -88,-51.5,3.6,14,-80,-54,3.6,15,-73.5,-55,4,16,-65,-54,3.2,14,-59,-56,3.4,15,-43,-55.5,4,16,-38,-57,3.6,16,-32.5,-55,3.2,15,-30,-54.5,3.2,14.5,-13.5,-54.5,2.4,10,-3.2,-55,3.4,14.5,7,-56,4,17,-35,-63.5,5.2,20,-30,-66.5,5,27.5,-29,-74.5,4.2,18,-1,-63,4.2,18,10,-63,7,22,17.5,-55,4.4,18,27,-54.5,6,20,43,-55.5,5.4,19,53,-55,5.6,19,31,-63,4.4,21,40,-63.5,6,22,40,-73.5,6.4,23,60,-67.5,3.2,15,69,-60,3.4,16,85.5,-64.5,4.4,18,85,-47.6,4.6,18.5,-73,-77,6,21,-58,-91,7,22,-46,104,5.6,30,-37,102,6,31,-4,98.5,5.4,21,35,104,5.4,20,43,105,5.2,20,81,103,5.4,19]
@@ -91,7 +92,7 @@ export function trees(){
  // The two broad ones on the side of the public stand before the wood and are browner and a third darker than the others (photograph 868).
  // Their boughs begin at the height of a man's hip, so they stand a little deeper than they were grown.
  const sunk:Record<string,number>={cypress4:.045,cypress6:.09}
- cypresses.forEach(([s,t,h,w,n],i)=>{const q=sunk[n]??0;put('cypress',n,s,t,h*(1+q),w,1.02+.32*r());list.at(-1)!.up=-h*q;if(h>26&&s>0)list.at(-1)!.dye=h>29?[.84,.88,.70]:[.95,1.02,.82];if(n==='cypress5')list.at(-1)!.dye=[.44,.56,.56];if(BROWN.includes(i))list.at(-1)!.dye=[.74,.78,.60]})/* The slender ones are the darkest trees of the ring, close and even (0279, 0120, 1740). */
+ cypresses.forEach(([s,t,h,w,n],i)=>{const q=sunk[n]??0;put('cypress',n,s,t,h*(1+q),w,1.02+.32*r());list.at(-1)!.up=-h*q;if(h>26&&s>0)list.at(-1)!.dye=h>29?[.84,.88,.70]:[.95,1.02,.82];if(n==='cypress12')list.at(-1)!.dye=[.31,.46,.54];if(BROWN.includes(i))list.at(-1)!.dye=[.74,.78,.60]})/* The slender ones are the darkest trees of the ring, close and even (0279, 0120, 1740). */
  // On the side of Raffaello the crowns run into each other, half as wide again as they are where the lawns behind the clock house begin.
  const P=['roman5','roman1','roman4','roman0'],O=['oak1+','oak0+','oak2+']
  // Between the public on the grass and the terrace of the clock house a few are no umbrellas: drawn up by their neighbours, grey-green
