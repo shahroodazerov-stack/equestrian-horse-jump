@@ -20,12 +20,14 @@ function sheet(s:Stage,name:string,m:number,n:number,at:(i:number,j:number)=>P3,
  s.root.add(new T.Group().add(mesh))
 }
 const near=(u:number,every:number)=>abs(((u/every+.5)%1+1)%1-.5)*every
-type Roof={u0:number,u1:number,d:number,every:number,hue:Hue,share?:number,top:(u:number,o:number)=>number,point:(u:number,v:number,o:number)=>P3}
+type Roof={u0:number,u1:number,d:number,every:number,hue:Hue,share?:number,
+ // Over how many metres the light dies away towards u1, where no lamp stands any more.
+ fade?:number,top:(u:number,o:number)=>number,point:(u:number,v:number,o:number)=>P3}
 // Lamps that stand on the floor and shine up into the roof.
 export function litRoof(s:Stage,r:Roof){
- const {u0,u1,d,every,hue,top,point,share=1}=r,w=u1-u0,m=s.low?10:Math.min(90,Math.round(w/1.1)),n=s.low?5:10
+ const {u0,u1,d,every,hue,top,point,share=1,fade=0}=r,w=u1-u0,m=s.low?10:Math.min(90,Math.round(w/1.1)),n=s.low?5:10
  const U=(i:number)=>u0+.15+(w-.3)*i,O=(j:number)=>-.15-(d-.3)*j
- sheet(s,'Light in the cloth',m,n,(i,j)=>point(U(i),top(U(i),O(j))-.12,O(j)),(i,j)=>{const q=near(U(i)-u0,every),o=O(j);return share*(.05+.62*exp(-(q*q)/2.2-((o+d*.55)**2)/16)+.26*exp(-(q*q)/9)*j)},hue)
+ sheet(s,'Light in the cloth',m,n,(i,j)=>point(U(i),top(U(i),O(j))-.12,O(j)),(i,j)=>{const q=near(U(i)-u0,every),o=O(j),left=fade?Math.max(0,Math.min(1,(u1-U(i))/fade)):1;return share*left*left*(3-2*left)*(.05+.62*exp(-(q*q)/2.2-((o+d*.55)**2)/16)+.26*exp(-(q*q)/9)*j)},hue)
 }
 // Lamps that hang under the roof and shine down a curtain.
 export function litWall(s:Stage,r:{u0:number,u1:number,v0:number,v1:number,o:number,every:number,hue:Hue,share?:number,point:Roof['point']}){

@@ -73,7 +73,7 @@ export function houseLights(){
    // guests under the canvas have their light, the roofs above them, the boats and the town have what is left of the sky.
    else if(fogDensity>8.5){
     out_=length(max(abs(at.xz-vec2(2.,22.))-vec2(24.,41.),0.));float gone=max(smoothstep(7.,30.,out_),smoothstep(6.6,9.2,at.y)*smoothstep(-6.,4.,out_));
-    gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(1.),vec3(.115,.135,.28),gone);
+    gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(1.),vec3(.125,.14,.62),gone);
     // The gardens between the houses have no lamp and stand before a dark mountain. UMBRELLA is only defined for trees.
     #ifdef UMBRELLA
     gl_FragColor.rgb*=mix(vec3(1.),vec3(.50,.52,.46),smoothstep(95.,190.,out_));
