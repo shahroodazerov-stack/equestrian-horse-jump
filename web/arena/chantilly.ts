@@ -175,7 +175,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  {
   for(const [x,z] of [[-52.8,41.5],[-52.6,-8],[-52.8,-54],[51.6,18],[51.4,-46],[-30,far-2.3],[34,far-2.4],[-40,61.7]]){const y=rise(x,z);for(let k=0;k<3;k++)b.pipe(black(),[[x+.42*cos(k*2.09),y,z+.42*sin(k*2.09)],[x,y+1.0,z]],.018,3);b.pipe(black(),[[x,y+.7,z],[x,y+1.75,z]],.02,4);b.slab(black(),x,y+2.05,z,.36,.62,.34)}
   for(let i=0;i<(low?18:70);i++){const z=56-138*r(),x=-51.6-2.6*r();person(x,rise(x,z),z,r()<.12,PI/2+(r()-.5)*.9)}
-  for(let i=0;i<(low?8:30);i++){const s=rail.length*r(),[x,z]=rail.at(s,2.4+.9*r());if(abs(x-GATE)<7&&z>50||z>58)continue;b.slab(paint('fibre',[0x2b2d30,0xd9d8d2,0x7a1f3b,0x3c4f63][floor(r()*4)]),x,rise(x,z)+.2,z,.7,.42,.5,'b')}
+  for(let i=0;i<(low?8:30);i++){const s=rail.length*r(),[x,z]=rail.at(s,3.1+.7*r());if(abs(x-GATE)<7&&z>50||z>58)continue;b.slab(paint('fibre',[0x2b2d30,0xd9d8d2,0x7a1f3b,0x3c4f63][floor(r()*4)]),x,rise(x,z)+.2,z,.7,.42,.5,'b')}
   for(let i=0;i<(low?10:38);i++){const x=38+30*r(),z=66+24*r();person(x,rise(x,z),z,false,6.3*r())}
   motor(b,-11.5,0,-84.6,.30,0x4a4f4e,1);const f=new Face(b,-7.4,0,-86.8,.1);cloth.quad(f.at(-.7,.05,.02),f.at(.7,.05,.02),f.at(.7,2.1,.02),f.at(-.7,2.1,.02),'name')
   // The deer of rusty plate that watches over the terrace is cut from one sheet.
