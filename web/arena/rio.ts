@@ -122,7 +122,7 @@ export const rio:Setting={fair:null,land:{worn:.45,earth:0xb08a68,plants:[
  for(let i=0;i<(low?30:44);i++){const x=-24+40*lot(i,41),z=60.9+2.3*lot(i,42);k.person(x,-.07,z,false,PI+(lot(i,43)-.5)*1.4)}for(const [x,z,a] of [[19.4,61.6,2.9],[18.6,62.5,2.6],[27.4,62.2,-2.8],[28.6,63.4,-2.4],[21.4,69,.6],[25.4,71,2.2],[24.6,72,5.1]] as const)k.person(x,z>71.5?-.07:.02,z,false,a)
  // ---- right: the low house of the jury at the rail with its tiles, a camera on its scaffold, crates and a cool box behind the hedge ----
  juryHouse(k,28.4,-12.6,-PI/2+.28,plain(2,'#f1efe8',blue))
- tower(k,{x:36.9,z:20.6,yaw:-PI/2,w:2.4,d:2.2,decks:[2.4],skirt:0x23262a,crew:[[.3,.3,0],[-.5,.1,.3]]});tower(k,{x:-16.4,z:-45.4,yaw:.3,w:2.2,d:2.2,decks:[2.8],skirt:navy,crew:[[.1,.3,0]]})
+ const hung=plain(0,blue,'#eef0f2',384,256),green=plain(1,'#0f5a45','#f1f3ee',384,256);tower(k,{x:36.9,z:20.6,yaw:-PI/2,w:2.4,d:2.2,decks:[2.4],skirt:0x0f5a45,signs:[green,undefined,undefined,green],crew:[[.3,.3,0],[-.5,.1,.3]]});tower(k,{x:-16.4,z:-45.4,yaw:.3,w:2.2,d:2.2,decks:[2.8],skirt:0x1c2a50,signs:[hung,undefined,undefined,hung],crew:[[.1,.3,0]]})
  genset(k,{x:38.6,z:29,yaw:-PI/2,colour:0x4d6f58,long:3.4,high:2.05});genset(k,{x:37.8,z:44.6,yaw:-PI/2+.05,colour:0xb9b4a8,long:2.6,high:1.5});loos(k,{x:38.2,z:36.6,yaw:-PI/2,n:3,colour:0x2f5f8c})
  // ---- the other ring: the hall, whoever warms up, the fences to school over ----
  hall(k,-55.4,133.4,1.813);t.practice([[-6,92,.4,1.3],[6,86,-.3,1.1],[14,104,.1,1.25],[-24,99,1.3,1.0],[-16,128,.5,1.2],[6,136,-.2,1.05]]);for(let i=0;i<(low?9:16);i++)k.person(-40+66*lot(i,51),.02,82+66*lot(i,52),false,6.28*lot(i,53));yield
