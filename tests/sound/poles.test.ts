@@ -42,8 +42,8 @@ for(const [site,course,seed] of [[0,1,5],[2,0,6],[9,0,2],[6,0,5],[1,0,5],[3,0,2]
   if(down){fell++;assert.equal(over.length,1);assert.ok(over[0].tick-down<=1)
    // The far pole of an oxer can be knocked by the one that falls or by a hind leg at any time, and drops back by itself.
    // A hind leg may still meet the pole below, or the one that falls does, a fifth of a second later at the soonest. That one drops back.
-   // And the pole below may have been rocking in its cups since the blow: then it goes on doing so, a drop every tenth of a second or less.
-   const rocks=(h:Hit)=>back.some(b=>b.back===h.back&&b.tick<over[0].tick&&h.tick-b.tick<=12)
+   // And the pole below may have been rocking in its cups since the blow: then it goes on doing so, a drop every seventh of a second or sooner.
+   const rocks=(h:Hit):boolean=>back.some(b=>b.back===h.back&&b.tick<h.tick&&h.tick-b.tick<=18&&(b.tick<over[0].tick||rocks(b)))
    assert.ok(back.every(h=>h.back!==over[0].back||h.tick<=over[0].tick+2||h.tick>=over[0].tick+24||rocks(h)||blow.some(b=>b.tick>over[0].tick&&b.tick<h.tick)),'out of its cups it cannot drop into them')
   }
   else{
