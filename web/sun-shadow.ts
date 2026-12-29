@@ -101,6 +101,7 @@ const highShader=`
   float turn=${turnOf},high_=p.z-${tallOver}./${farDeep}.,far_=0.,hits=0.,lit=0.;
   for(int i=0;i<${looks.tall};i++){float r=(float(i)+.5)/${looks.tall}.*.85*each,a=float(i)*2.39996+turn,z=shadowDepth(textureLod(map,p.xy+r*vec2(cos(a),sin(a)),0.));if(z<high_){far_+=p.z-z;hits+=1.;}}
   if(hits<.5)return near_;
+  if(hits>${looks.tall}.-.5)return 1.-strength;
   float wide=min(.85,far_/hits*${farDeep}.*.0047)*each;
   for(int i=0;i<${looks.high};i++){float r=sqrt((float(i)+.5)/${looks.high}.)*wide,a=float(i)*2.39996+turn;lit+=step(high_,shadowDepth(textureLod(map,p.xy+r*vec2(cos(a),sin(a)),0.)));}
   lit/=${looks.high}.;
