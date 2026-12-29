@@ -94,7 +94,7 @@ export function atYard(k:Work,G:Put[]):[number,number,number][]{
 }
 // Whoever walks here has light on him too.
 export const wayLamps:readonly LampOf[]=[
- {at:[mid,3.2,76.5],aim:[mid,0,75.6],power:.55,beam:34,field:158,spill:0,tint:[1,.46,.32],size:.4,reach:10},
+ {at:[mid,3.2,76.5],aim:[mid,0,75.6],power:1.05,beam:30,field:170,spill:0,tint:[1,.46,.32],size:.4,reach:10},
  {at:[mid-.4,5.0,84.5],aim:[mid,0,84.8],power:.52,beam:82,field:125,spill:.05,kelvin:4100,size:1.2,reach:12},
- {at:[mid,3.2,70.5],aim:[mid,0,70.2],power:.42,beam:34,field:158,spill:0,tint:[1,.24,.14],size:.4,reach:10},
+ {at:[mid,3.2,70.5],aim:[mid,0,70.2],power:.95,beam:30,field:170,spill:0,tint:[1,.24,.14],size:.4,reach:10},
  {at:[mid-.4,5.0,92.5],aim:[mid,0,92.0],power:.52,beam:82,field:125,spill:.05,kelvin:4100,size:1.2,reach:12}]
