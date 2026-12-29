@@ -22,7 +22,7 @@ export type Show={
  ground:number,ring?:readonly [number,number]
  // One lamp for all of them throws the shadow of the pair and the fences. It reaches the ring and no further:
  // half its width, its far end and its near end.
- key:{from:P3,power:number,colour?:number,shadow?:number,ring?:readonly [half:number,north:number,south:number]}
+ key:{from:P3,power:number,colour?:number,shadow?:number,soft?:number,ring?:readonly [half:number,north:number,south:number]}
  // What comes back from everywhere: from the dark roof, and from the sand.
  fill:{sky:number,ground:number,power:number}
  mirror?:number // strength of what polished things reflect
