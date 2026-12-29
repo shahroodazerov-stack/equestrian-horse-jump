@@ -152,7 +152,10 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    if(bare>0.)bare=smoothstep(.60,.76,bare*.36+.30*groundNoise(q*5.3)+.27*groundNoise(q*17.)+.16*(1.-groundCavity));
    // The prints of everybody who has been round before, one by one as long as a pixel can hold them.
    float one_=1.-smoothstep(.030,.060,px);vec4 hoof=vec4(0.);
-   if(one_>0.)hoof=hoofAt(groundAt,tread,px)*one_;
+   if(one_>0.){hoof=hoofAt(groundAt,tread,px)*one_;
+    // A hoof cuts no hole with an edge: leaves hang over it from all sides, as far as each is long, and in the middle some of the felt has held.
+    float felt_=smoothstep(.50,.68,groundNoise(q*21.+2.)*.7+.3*groundNoise(q*66.));
+    hoof.x=mix(hoof.x,smoothstep(.34,.60,hoof.x*(1.-.62*felt_)+(.52-leafHigh)*1.1*(1.-abs(2.*hoof.x-1.))),1.-smoothstep(.006,.022,px));}
    // Where all of them come down on the same few steps, no sod holds: earth, and tufts that are still standing in it.
    hoof.x=max(max(hoof.x,(1.-one_)*(tread.x*.02+tread.w*.20)),smoothstep(.62,.80,tread.w*.62+.34*groundNoise(q*3.7+3.)+.22*groundNoise(q*13.)+.12*groundNoise(q*47.)-.10));bare=max(bare,hoof.x);
    sward*=1.-.42*hoof.y;sward=mix(sward,vec3(.27,.245,.11)*(.6+.8*groundNoise(q*70.)),hoof.z*.75);

@@ -134,9 +134,9 @@ function right(s:Stage){
 function bow(s:Stage,line:Line){
  const rows=20,up=.325,back=.8,y=1.25,top=y+(rows-1)*up,deep=.55+rows*back,a=24,z=117,n=12,span=(z-a)/n,H=10.3,h=9.55,front=.3,far=deep+1.6
  const under=(x:number,yy:number,Z:number)=>{if(yy>H+3)return 1;const t=nearest(line,x,Z),p=line.at(t),o=line.out(t),d=(x-p[0])*o[0]+(Z-p[2])*o[1];return t<a||t>z||d<front?1:max(.5,min(1,.92-.02*(d-front)))}
- const {k,end,root}=rise(s,spot(s,0,0,0),(x,yy,Z,_,ny)=>{const u=under(x,yy,Z);return u<1&&ny<-.4?u*.95:u},71),{b,low,print}=k,steel=paint('steel',0x858e95),light=paint('steel',0xa7afb4)
+ const {k,end,root}=rise(s,spot(s,0,0,0),(x,yy,Z,_,ny)=>{const u=under(x,yy,Z);return u<1&&ny<-.4?u*.95:u},71),{b,low,print}=k,steel=paint('steel',0x454b4e),light=paint('steel',0x868e92)
  const L=line.length-1.2,every=10.4,first=1.2,stairs=Array.from({length:round((L-first)/every)-1},(_,i)=>first+(i+1)*(L-first)/round((L-first)/every))
- bowl(k,{line,from:first,to:L,d:.55,y,rows,up,back,stairs,aisle:1.2,pitch:.52,seat:()=>seat,full:.93,curb:.02,wall:paint('concrete',0xc3c0b6)})
+ bowl(k,{line,from:first,to:L,d:.55,y,rows,up,back,stairs,aisle:.95,pitch:.52,seat:()=>seat,full:.985,curb:.02,step:paint('concrete',0x8b8983),wall:paint('concrete',0x86847f)})
  // Behind the last row a gangway, a rail with the boards of the firms who booked the bow, and the wall to the park.
  const q=(t:number,d:number,v:number):P3=>{const p=line.at(t,d);return [p[0],v,p[2]]},N=round((L-first)/(low?6:3)),render=paint('render',0xd4d7d8)
  for(let i=0;i<N;i++){const t=first+(L-first)*i/N,u=first+(L-first)*(i+1)/N;b.quad(paint('precast',0xa9a599),q(t,deep,top),q(u,deep,top),q(u,deep+2.3,top),q(t,deep+2.3,top));b.quad(render,q(u,deep+2.3,0),q(t,deep+2.3,0),q(t,deep+2.3,top+.1),q(u,deep+2.3,top+.1));b.quad(render,q(t,deep+2.3,top),q(u,deep+2.3,top),q(u,deep+2.3,top+.1),q(t,deep+2.3,top+.1))}
@@ -163,7 +163,7 @@ function bow(s:Stage,line:Line){
   post(5.0,.11,y+5*up);post(11.6,.11,y+13*up);b.bar(steel,q(t,deep+1.45,top),q(t,deep+1.45,dy(deep+1.45)-.4),.3,.42);b.leaf(steel,q(t,deep+1.3,dy(deep)-1.7),q(t,deep-.6,dy(deep)-.44),q(t,deep+1.3,dy(deep)-.44),q(t,deep+1.3,dy(deep)-.44))
   if(i<n){
    const u=t+span;for(const d of [front+.1,5.0,11.6,deep+1.45])b.bar(steel,q(t,d,dy(d)-.3),q(u,d,dy(d)-.3),.14,.26,false)
-   const F=vault(k,q(t+.12,front,H),q(u-.12,front,H),q(u-.12,far,h),q(t+.12,far,h),3.05,2.1,{top:0xa9afb1,under:0x7f868a,rim:0x868f95})
+   const F=vault(k,q(t+.12,front,H),q(u-.12,front,H),q(u-.12,far,h),q(t+.12,far,h),3.05,2.1,{top:0xb4babc,under:0x2c3032,rim:0x5b6266})
    // Two nations hang in every vault, one behind the other's shoulder, and a lamp behind them.
    for(const [j,U] of [[0,-.34],[1,.36]] as const){const m=F(U,.05),A=q(t,front,0),C=q(u,front,0);nation(k,teams[(i*2+j)%teams.length],[m[0],m[1]-.25,m[2]],[(C[0]-A[0])/span,(C[2]-A[2])/span],{w:.95,h:1.9})}
    // Behind, the lower half of the arch is closed with a white board that the road can read.

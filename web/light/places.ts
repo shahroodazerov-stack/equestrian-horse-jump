@@ -57,13 +57,13 @@ export const spots:Record<string,Spot>={
  athens:{plate:20,turn:0,sun:[79,62],rig:day(5.4,[1.05,1,.93],2.2,1.10,.0007,{polar:-.20,pale:.4,milk:.24,clear:.85,even:.5,round:1.1}),clouds:false,mood:{contrast:1.0,blue:158,open:1.0,nook:.46,film:[.52,.85,.036,.86],bed:[2.2,1.7,1.4],canopy:[.95,2.0,1.2,.003],gaps:[1.5,1.5],sap:[.80,.82,.88]}},
  // Half past six on an evening in July, as on the two best photographs of the place: the sun stands low over the vaults of the bow, every tuft and
  // every fence has its shade towards the gate, and white cumulus lies over the wooded hill.
- aachen:{plate:45,turn:0,sun:[-20,27],crowd:1.7,rig:day(5.8,[1.12,1,.80],2.1,1.86,.0010,{relief:1,glare:1.9,body:2.3,even:.3,round:1.15,milk:.16,aureole:.8,wooded:1}),clouds:[.30,.62,64],mood:{most:.90,nook:.55,canopy:[1.15,5.2,4.5,.005],bole:.55,gaps:[1.4,1.3],fill:.46,balance:[1.015,.985,1.085],film:[.60,.85,.032,.86],blue:164}},
+ aachen:{plate:45,turn:0,sun:[-20,27],crowd:2.1,rig:day(5.8,[1.12,1,.80],2.1,1.86,.0010,{relief:1,glare:1.9,body:2.3,even:.3,round:1.15,milk:.16,aureole:.8,wooded:1}),clouds:[.30,.62,64],mood:{most:.90,nook:.55,canopy:[1.15,5.2,4.5,.005],bole:.55,gaps:[1.4,1.3],fill:.46,balance:[1.015,.985,1.085],film:[.60,.85,.032,.86],blue:164}},
  // Five on a Sunday in September, when the winner rides his last lap. The far end looks south, so the sun stands low over the roof of the
  // grandstand and lights the lawn, the white stand and the cottonwoods from the side.
- calgary:{plate:45,turn:110,sun:[-113,28],crowd:1.25,rig:day(6.0,[1.10,1,.83],2.1,1.78,.0008,{relief:1,glare:1.9,body:2.3,even:.3,round:1.15,milk:.12}),clouds:false,mood:{most:.90,nook:.55,fill:.46,film:[.65,.85,.030,.86],blue:166,sap:[1.50,1.24,1.82],canopy:[1.5,6.5,5,.006],bole:.55,gaps:[1.3,1.2]}},
+ calgary:{plate:45,turn:110,sun:[-113,28],crowd:1.25,rig:day(6.0,[1.10,1,.83],2.1,1.73,.0008,{relief:1,glare:1.9,body:2.3,even:.3,round:1.15,milk:.12}),clouds:false,mood:{most:.90,nook:.55,fill:.46,film:[.65,.85,.030,.86],blue:166,sap:[1.50,1.24,1.82],canopy:[1.5,6.5,5,.006],bole:.55,gaps:[1.3,1.2]}},
  // Half past five on the Sunday of the Horse Show in August, after the jump-off. The sun stands over the white cloth of
  // the Grandstand, which lays its shade on the edge of the lawn, and the whole new stand across from it is in the light.
- dublin:{plate:13,turn:-40,sun:[-47,31],crowd:1.25,rig:day(5.7,[1.09,1,.85],2.1,2.12,.0009,{relief:.9,glare:1.9,body:2.2,even:.3,round:1.15,milk:.14,wooded:.7}),clouds:[.30,.66,64],mood:{most:.90,nook:.55,canopy:[1.0,4.6,3.6,.004],bole:.55,gaps:[1.45,1.4],sap:[.90,1,1.2],fill:.54,film:[.75,.85,.018,.86],blue:155}},
+ dublin:{plate:18,turn:0,sun:[-47,31],crowd:1.25,rig:day(5.7,[1.09,1,.85],2.1,2.02,.0009,{relief:1,glare:1.9,body:2.2,even:.3,round:1.15,milk:.14,wooded:.7}),clouds:[.30,.66,64],mood:{most:.90,nook:.55,canopy:[0.95,4.14,3.42,0.0024],bole:.55,gaps:[1.45,1.4],sap:[.90,1,1.2],fill:.54,film:[.75,.85,.018,.86],blue:155}},
  // Five in the afternoon at the end of May, when the Grand Prix is ridden. The sun stands behind him on the right, over the road, high enough
  // to light the whole lawn, and only the cypresses on that side lay their shade across it. A clear, deep sky with a rim of haze over the pines.
  rome:{plate:45,turn:185,sun:[134,37],rig:day(5.9,[1.06,1,.92],2.0,1.60,.0006,{relief:1.3,glare:1.35,even:.72,round:1.15,body:1.4}),clouds:[.14,.74],mood:{most:.90,nook:.55,film:[.65,.85,.030,.86],cool:.05,contrast:1.10,blue:190,canopy:[1.5,3.3,4.1,.006],gaps:[1.4,1.4],sap:[1.0,1,1.15]}},
@@ -98,9 +98,9 @@ export const spots:Record<string,Spot>={
  // either: the sky over Chelsea is white with haze down to the roofs. The sun stands ahead on the right over the river, so the
  // fronts of the hospital lie in open shade and one long side of its court is lit.
  london:{plate:16,turn:0,sun:[21,34],sand:[.825,.77,.73],rig:day(5.6,[1.03,1,.955],2.1,1.85,.0009,{relief:1,pale:.9,polar:0,milk:.62,clear:.15,even:.35,glare:1.1}),clouds:false,damp:.25,mood:{film:[.15,.85,.055,.88],contrast:1.04,sky:1.24,fill:1.0,open:1.01,balance:[.99,1,1.02],blue:244,nook:.5,canopy:[1.5,1.35,1.9,.005],sap:[.82,.80,.68]}},
- // A quarter past five on the last Sunday of July. The ring looks east, so the sun stands low over the bent stand behind
- // whoever starts: the houses, the bank and the open stand have it in the face. Great clouds travel over the Downs.
- hickstead:{plate:46,turn:0,sun:[163,32],crowd:1.2,rig:day(5.9,[1.09,1,.85],2.1,1.78,.0008,{relief:1,glare:1.9,body:2.2,even:.35,round:1.15,milk:.18,wooded:1}),clouds:[.24,.70,64],mood:{most:.90,nook:.55,canopy:[1.1,4.4,4.5,.004],bole:.5,gaps:[1.5,1.4],leaf:.24,balance:[1.012,1,1],fill:.54,sap:[1.05,1,1.70],film:[.80,.85,.020,.86],blue:175}},
+ // Twenty past four on the last Sunday of July, when the last of the Derby ride. The ring looks east, so the sun stands behind the left
+ // shoulder of whoever starts: the houses, the bank and the open stand have it in the face. Great clouds travel over the Downs.
+ hickstead:{plate:46,turn:0,sun:[148,40],crowd:1.2,rig:day(5.9,[1.09,1,.85],2.1,1.44,.0008,{relief:1,glare:1.9,body:2.2,even:.35,round:1.15,milk:.18,wooded:1}),clouds:[.24,.70,64],mood:{most:.90,nook:.55,canopy:[.82,2.9,4.2,.002],bole:.5,gaps:[1.5,1.4],leaf:.24,balance:[1.012,1,1],fill:.54,sap:[1.02,1,1.30],film:[.80,.85,.020,.86],blue:175}},
  // Half past twelve on the sixth of August, when the medals of 2024 were ridden for: the sun stands high over the canal on the right, small white clouds
  // over the trees, and the sand is the pale grey of crushed quarry stone: nothing here is gold.
  versailles:{plate:16,crowd:1.7,turn:0,sun:[32,53],rig:day(5.9,[1.04,1,.95],1.9,1.30,.0006),clouds:false,row:'midday',mood:{nook:.55,film:[.65,.85,.030,.86],leaf:.12,blue:152,bed:[2,1.6,1.3],canopy:[1.0,2.7,3.3,.005],sap:[1.30,1.26,1.95]}},
@@ -112,13 +112,13 @@ export const spots:Record<string,Spot>={
  labaule:{plate:51,crowd:1.0,turn:60,sun:[136,62],rig:day(5.9,[1.05,1,.94],2.35,1.42,.0006,{pale:.55,relief:1.35,glare:1.35}),clouds:[.12,.74],row:'midday',mood:{most:.90,film:[.65,.85,.030,.86],contrast:1.12,leaf:.12,blue:172,fill:.92}},
  // A quarter to six in the middle of May. The rider sets out to the north, so the sun stands low on the left, over the stand. A thin haze in it:
  // the shade is light, and the crowns round the ring glow.
- hamburg:{plate:14,turn:-138,sun:[-95,30],crowd:1.25,rig:day(5.7,[1.10,1,.84],2.1,2.30,.0009,{relief:1,glare:1.9,body:2.2,even:.35,round:1.15,milk:.15,wooded:1}),clouds:[.26,.72,64],mood:{most:.90,nook:.55,canopy:[1.1,4.6,4.5,.004],bole:.34,gaps:[1.5,1.4],fill:.54,leaf:.30,film:[.66,.85,.021,.86],blue:166}},
+ hamburg:{plate:14,turn:-138,sun:[-95,30],crowd:1.25,rig:day(5.7,[1.10,1,.84],2.1,2.10,.0009,{relief:1,glare:1.9,body:2.2,even:.35,round:1.15,milk:.15,wooded:1}),clouds:[.26,.72,64],mood:{most:.90,nook:.55,canopy:[0.75,2.85,3.82,0.0024],bole:.34,gaps:[1.5,1.4],fill:.54,leaf:.30,film:[.66,.85,.021,.86],blue:166}},
  // A quarter to six in the afternoon in the middle of June, by the shadow of the roof on the sand in photograph 0056. The sun stands
  // over the bow on the right: the far side and the right one are in the shade, the whole left one is lit. Clean air, small clouds.
  stockholm:{plate:45,turn:0,sun:[50.75,27.5],sand:[1.49,1.23,1.0],rig:day(5.6,[1.05,1,.94],1.9,1.95,.0005,{relief:1,polar:0,even:.25,glare:2.3}),clouds:[.14,.74],damp:.1,mood:{film:[.15,.85,.055,.88],contrast:1.10,sky:1.06,fill:.80,open:.90,balance:[1,1,1.01],blue:250,bed:[1.25,1.1,1.15]}},
  // Six on a Sunday in June, Alpine air after a night of rain: nothing between the ring and the rock, cumulus with dark feet over the
  // ridge, and the sun from the right across the face of the mountains, so that every gully has its shade.
- stgallen:{plate:1,turn:60,sun:[-20,29],crowd:1.25,rig:day(5.9,[1.10,1,.83],2.1,1.72,.0008,{relief:1,glare:1.9,body:2.2,even:.35,round:1.15,milk:.15,wooded:1}),clouds:[.24,.62,64],mood:{most:.90,nook:.55,canopy:[1.3,6,4.5,.005],bole:.5,gaps:[1.3,1.2],sap:[.96,1,1.2],leaf:.26,balance:[1.02,1,1],fill:.54,film:[.78,.85,.021,.86],blue:160}},
+ stgallen:{plate:1,turn:60,sun:[-20,29],crowd:1.25,rig:day(5.9,[1.10,1,.83],2.1,1.62,.0008,{relief:1,glare:1.9,body:2.2,even:.35,round:1.15,milk:.15,wooded:1}),clouds:[.24,.62,64],mood:{most:.90,nook:.55,canopy:[1.01,4.5,4.05,0.003],bole:.5,gaps:[1.3,1.2],sap:[.96,1,1.2],leaf:.26,balance:[1.02,1,1],fill:.54,film:[.78,.85,.021,.86],blue:160}},
  // Sunday at three in June, the hour of the Grand Prix: a high sun on the seats of the grandstand, fair clouds, the wood in
  // full leaf and sand so pale that it lights the horses from below.
  rotterdam:{plate:13,crowd:1.5,turn:0,sun:[15,56],rig:day(3.6,[1.03,1,.97],2.60,1.14,.0008,{glare:1.3}),veil:.30,clouds:false,row:'midday',mood:{film:[.65,.85,.030,.86],contrast:1.12,leaf:.12,blue:186,canopy:[1.0,5.0,4.5,.006],gaps:[1.4,1.5],sap:[1.08,1.10,2.0],nook:.42,bed:[1.8,1.5,1.12]}},

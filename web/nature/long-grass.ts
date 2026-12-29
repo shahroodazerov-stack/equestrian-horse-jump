@@ -14,7 +14,7 @@ const {sin,cos,hypot,PI,max,round}=Math
 // How far the longer grass reaches into the ring, how high it stands at the board, and how much of the edge has it.
 type Edge={deep:number,high:number,share:number}
 const edges:Record<string,Edge>={
- aachen:{deep:.24,high:.105,share:.86},calgary:{deep:.22,high:.09,share:.80},dublin:{deep:.30,high:.12,share:.90},
+ aachen:{deep:.30,high:.135,share:.95},calgary:{deep:.28,high:.12,share:.90},dublin:{deep:.34,high:.14,share:.95},
  hickstead:{deep:.42,high:.16,share:.94},hamburg:{deep:.34,high:.14,share:.92},stgallen:{deep:.30,high:.12,share:.88}
 }
 // A tuft one unit high: leaves that arch out of one root, the old ones outside and lower.
@@ -40,8 +40,8 @@ export function along(line:readonly (readonly [number,number])[],inwards:1|-1,e:
    const s=(q+r())/n*l,x0=a[0]+u*s,z0=a[1]+v*s
    // The man with the trimmer was here, and there he was in a hurry.
    const lush=.5+.28*sin(x0*.61+z0*.83)+.22*sin(x0*1.9-z0*1.37+2);if(r()>e.share*(.45+.75*lush))continue
-   const d=.02+e.deep*r()**1.7,h=e.high*(.45+.75*lush)*(1-.55*d/e.deep)*(.62+.7*r()),x=x0-v*d*inwards,z=z0+u*d*inwards
-   if(open(x,z))out.push({x,z,h,w:h*(.75+.5*r())+.02,turn:r()*2*PI})}
+   const d=-.14+(e.deep+.14)*r()**1.25,h=e.high*(.45+.75*lush)*(1-.55*max(0,d)/e.deep)*(.62+.7*r()),x=x0-v*d*inwards,z=z0+u*d*inwards
+   if(open(x,z))out.push({x,z,h,w:h*(.8+.5*r())+.03,turn:r()*2*PI})}
  }
  return out
 }
@@ -49,7 +49,7 @@ onVenue('long grass',({scene,course,low})=>{
  const site=stops[course.circuit?.site??-1]?.place,e=site?edges[site]:undefined,o=floorOf(course).outline
  if(!e||!o||course.mode===1||course.land||course.circuit?.sand||course.home)return
  const turf=turfAt(site),r=rand(4711),gate=floorOf(course).gate,south=max(...o.map(p=>p[1])),area=o.reduce((n,p,i)=>{const q=o[(i+1)%o.length];return n+p[0]*q[1]-q[0]*p[1]},0),group=new T.Group();group.name='Long grass'
- const all=along([...o,o[0]],area>0?1:-1,e,low?5:15,r,(x,z)=>!(z>south-1.2&&Math.abs(x-gate)<4.2));if(!all.length)return
+ const all=along([...o,o[0]],area>0?1:-1,e,low?8:30,r,(x,z)=>!(z>south-1.2&&Math.abs(x-gate)<4.2));if(!all.length)return
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,name:'Long grass'})
  m.onBeforeCompile=s=>{s.vertexShader='attribute float leaf;varying float bladeUp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bladeUp=leaf;');s.fragmentShader='varying float bladeUp;\n'+s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n normal=normalize(vNormal);nonPerturbedNormal=normal;')}
  m.customProgramCacheKey=()=>'long-grass';litLikeLawn(m,true)
@@ -63,7 +63,7 @@ onVenue('long grass',({scene,course,low})=>{
    const mesh=new T.InstancedMesh(g,m,mine.length);mesh.name='Long grass'
    mine.forEach((t,i)=>{q.setFromEuler(eu.set((r()-.5)*.3,t.turn,(r()-.5)*.3));mesh.setMatrixAt(i,up.compose(at.set(t.x-cx,-.006,t.z-cz),q,size.set(t.w,t.h,t.w)));const f=.82+.34*r();mesh.setColorAt(i,tone.setRGB(f*(.96+.12*r()),f,f*.96))})
    mesh.receiveShadow=true;mesh.castShadow=false;mesh.userData.noShadow=true;mesh.computeBoundingSphere();near.add(mesh)})
-  lod.addLevel(near,0);lod.addLevel(new T.Object3D(),low?34:58);group.add(lod)}
+  lod.addLevel(near,0);lod.addLevel(new T.Object3D(),low?28:46);group.add(lod)}
  scene.add(group)
  return {dispose(){scene.remove(group);for(const g of shapes)g.dispose();m.dispose()}}
 })
