@@ -212,7 +212,7 @@ export const evenings:Record<string,Spot>={
  // burns, and the lawn is green gold between long bars of shade. From ahead on the left the whole start lay in the shade of the stand.
  calgary:later('calgary',41,36,[72,17],{sun:5.6,tint:[1.27,.98,.66],sky:1.35,exposure:1.76,milk:.10,even:.05,aureole:.9},{open:1.10,sky:1.0,blue:208}),
  // Aachen: the Nations Cup of the Thursday goes on until the sun lies on the hill behind the far stand, ahead on the right.
- aachen:later('aachen',42,0,[24,10],{sun:6.0,tint:[1.30,.98,.58],sky:1.10,exposure:1.80,even:.05,milk:.05},{},{lamps:true}),
+ aachen:later('aachen',42,0,[24,10],{sun:6.0,tint:[1.30,.98,.58],sky:1.10,exposure:1.80,even:.05,milk:.30},{},{lamps:true}),
  // Dublin: half past seven in August. The sun comes over the houses behind the start and has the Anglesea Stand and the trees full in the face.
  dublin:later('dublin',41,150,[142,15],{sun:5.2,tint:[1.26,.99,.64],sky:1.25,exposure:1.85,relief:1,even:.05,milk:.20,wooded:.7},{sap:[1.10,1.03,1.0],canopy:[.78,3.0,2.0,.0024]}),
  // Hickstead: the sun is over the far bank, and the oaks throw their shade towards the horse.
