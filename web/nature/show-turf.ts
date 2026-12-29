@@ -47,7 +47,7 @@ const plots:Record<string,Turf>={
  // straw with green in the hollows.
  chantilly: {...row([.152,.203,.087],[.292,.280,.165],.44,.10,.20,.36,.06,.46),earth:[1.05,1.85,1.35]},
  // Fresh after the rain of May, never without water in the week of the show: with the sun behind it the blades let its light through.
- labaule:   {...row([.110,.206,.076],[.163,.250,.110],.05,.08,.12,.24,.03,.28),earth:[1,1.35,1]},
+ labaule:   {...row([.097,.186,.063],[.145,.228,.091],.05,.08,.12,.24,.03,.28),earth:[1,1.35,1]},
  hamburg:   {...row([.102,.175,.048],[.143,.190,.052],.16,.16,.22,.27,.12,1.15),earth:[1.45,1.42,1.55]},
  stgallen:  row([.098,.192,.055],[.184,.207,.074],.22,.14,.18,.20,.10,.48),
  rotterdam: row([.081,.148,.065],[.123,.170,.077],.10,.17,.30,.24,.10,.55),

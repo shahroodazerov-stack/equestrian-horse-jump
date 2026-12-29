@@ -145,7 +145,7 @@ export const spruce=(g:Tools,x:number,y:number,z:number,h:number,tint?:T.Color|P
 // `wide` under one is a young one from the nursery: thin, uneven, and one looks through it.
 export const cypress=({k,l,r}:Tools,x:number,z:number,h:number,wide=1)=>{
  const R=.088*h*wide,q=(b:number)=>R*sin(PI*min(1,.17+.83*b))**.6*(1-.28*b),low=l.low,n=round((low?26:78)*h*wide),turn=r()*6.3,t=.9+.2*r(),loose=wide<1?1.9:1,sunny=h<2.4?2.0:1
- limb(k,M('bark',0x7d6c5c,{wear:.1}),[[x,0,z],[x,.45,z]],.035+.012*h,.05,7,{roots:.5});k.turn(inside,[[R*.35,.16],[R*(h<2.4&&wide>=1?.84:.72),h*.25],[R*(h<2.4&&wide>=1?.74:.62),h*.6],[0,h*.93]],x,0,z,{n:8})
+ limb(k,M('bark',0x7d6c5c,{wear:.1}),[[x,0,z],[x,.45,z]],h<2.4?.013+.007*h:.035+.012*h,h<2.4?.016:.05,7,{roots:h<2.4?.25:.5});k.turn(inside,[[R*.35,.16],[R*(h<2.4&&wide>=1?.84:.72),h*.25],[R*(h<2.4&&wide>=1?.74:.62),h*.6],[0,h*.93]],x,0,z,{n:8})
  // One in a pot stands a metre from the horse. There the sprays are as long as a finger, lie on one another like scales and close over the
  // dark inside. The large ones of a tall tree looked like paper leaves with a hole between them.
  if(!low&&l.fine>.55&&h<2.4&&wide>=1)for(let i=0,m_=round(330*h);i<m_;i++){
