@@ -10,7 +10,7 @@ import {Face} from './joinery'
 import type {Setting} from './places'
 import {lamp} from '../bulbs'
 import {floods} from '../light/floods'
-import {hedge,palms as potted} from './ring-props'
+import {hedge} from './ring-props'
 import {bleacher,deck,tower} from './real/bleacher'
 import {along,band,boards,paddock,used,where} from './real/boards'
 import {chairs,plainChairs} from './real/furniture'
@@ -62,6 +62,8 @@ function roofShade(){
 // lower between them, and date palms at the gate, where they were planted in pairs and did not all grow alike.
 const royals=[[-94,-48,10.4],[-92.4,-41,12.6],[-95,-28,8.2],[-93.4,-21,11],[-94,-17.5,12.9],[-95.4,-1,9.4],[-93,9,11.4],[-94.5,12.5,8.8],[-93,27,12.3],[-61,-70,9.6],[-52,-77,13.1],[-47.6,-79,10.4],[-29,-84,13.4],[-24.4,-85,11.2],[-8,-88,8.8],[12.6,-88,13.2],[17,-86.6,11.4],[21.4,-88.4,9.2],[41,-82,12.4],[57,-78,10.2],[61.4,-76,13],[74,-68,12.4],[84.6,-41,11],[85,-36,12.8],[86,-9,10],[86,5,12.4],[85.4,9.4,9.2],[84.6,41,12.4]] as const
 const sabals=[[-90,-44,5.2],[-89.6,-25,6.8],[-90.4,-7,4.6],[-90,12,6.2],[-89,30,5.4],[-55,-73,6],[-36,-79,7.2],[-24,-81,4.8],[-13,-83,6.4],[11,-84,5.6],[23,-83,7],[34,-80,5.2],[46,-77,6.6],[57,-73,5],[80,-60,6.4],[84,-24,7.4],[84.4,34,5.8],[70,70,6.2],[-72,62,5.6],[-78,54,6.8]] as const
+// Sabals in the corners of the ring, between the boards and the clubs, where one rides past them.
+const corners=[[-46.5,-49,5.4],[-41.2,-46.2,4.2],[24.4,-54.6,5.2],[41.5,-44.5,4.6],[-42.6,38.4,4.4]] as const
 // Two that are lifted into the ring in boxes for the season.
 const dates=[[-8.7,76.4,12.2],[16.7,76.8,13.3],[-57,68,5.2],[53,81,7.9],[-62,57.6,6.1]] as const
 // Coconuts stand in twos between the pair at the board, thinner, with their heads together. The others are far behind, at the rings of the
@@ -153,7 +155,6 @@ export const wellington:Setting={fair:null,land:{worn:.3,plants:[
   for(let x=x0,i=0;x<x1-.4;i++){const w=min(x1-x,1.7+1.3*lot(i,x0,5));g.put(hedge(w+.14,1.36+.34*lot(i,x0,6),'plain','citrus',clusia[i%3]),x+w/2,61.75+.12*lot(i,8),PI);x+=w}
   for(let x=x0+.6,i=0;x<x1-2;i++){const w=2.6+3.4*lot(i,x0),near=abs(x-lane.x)<6.5;g.row([x,60.95],[min(x+w,x1-.4),60.95],i%3!==1&&!near?{leaf:'fern',h:.86,wide:.4,thick:3.4,cards:8,tint:0xd3e8b4}:{leaf:'citrus',h:.92,wide:.35,thick:4,tint:0xb4d192,flower:'hydrangeas',dye:i%4===2||near?[0xf1f2ee,0xe6ecdf]:[0xa9b9ea,0x94aeea,0xbfc6ee],every:near?1:2});x+=w+(near?.2:.5+1.6*lot(i,3))}
  }
- for(const [x,z,q] of [[-46.5,-49,5.4],[-41.2,-46.2,4.2],[24.4,-54.6,5.2],[41.5,-44.5,4.6],[-42.6,38.4,4.4],[37.5,63.8,0]] as const)if(q)g.put(potted([0,0,q],[1.1,.7,q*.72]),x,z,lot(x,z)*6)
  for(let z=-46;z<36;z+=6.6)if(abs((z+4.5)%16.6)>1.5)g.row([-49.9,z],[-49.9,z+4.6],{leaf:'croton',h:.6,wide:.35,thick:2.4})
  const boxed=roomFor(s.c,cubes,2);for(const [x,z] of boxed)box_(k,x,z)
  // At night strings of small warm lamps go round three stems beyond the club, and out along the leaves of the nearest.
@@ -161,7 +162,7 @@ export const wellington:Setting={fair:null,land:{worn:.3,plants:[
   for(let i=0,y=.4;y<h*.62;i++,y+=.052+.02*lot(i,n)){const a=i*.86+n;lamp(s.root,x+.30*Math.cos(a),y,z+.30*Math.sin(a),.06,.06,.06)}
   if(!n)for(let j=0;j<13;j++)for(let i=2;i<15;i++){const t=i/14,a=j*.4833+.3*lot(j,3),R=(2.1+.9*lot(j,4))*t;lamp(s.root,x+R*Math.cos(a),h+.4+1.5*Math.sin(1.95*t)-.5*t*t*lot(j,5),z+R*Math.sin(a),.07,.07,.07)}
  }
- const wind=palms(s,[...royals.map(([x,z,h])=>({kind:'royal' as const,x,z,h,dark:.42})),...sabals.map(([x,z,h])=>({kind:'sabal' as const,x,z,h,dark:.2})),...dates.map(([x,z,h],i)=>({kind:i<2?'pruned' as const:'date' as const,x,z,h,dark:i<2?.2:0,size:i<2?1.12-.10*i:1.08+.2*lot(i,5)})),...cocos.map(([x,z,h],i)=>({kind:'coconut' as const,x,z,h,dark:.38,size:i<4?.62+.08*lot(i,8):.80+.12*lot(i,8),lean:[.9*(lot(i,x)-.5),.9*(lot(z,i)-.5)] as const})),...boxed.map(([x,z,h],i)=>({kind:'groomed' as const,x,z,h:h+1.1,y:.6,size:.92+.14*lot(i,6),/* No leaf shades another under lamps from eight sides. */dark:night?.52:0,tint:night?[.62,.86,.42] as const:undefined}))]);yield
+ const wind=palms(s,[...royals.map(([x,z,h])=>({kind:'royal' as const,x,z,h,dark:.42})),...sabals.map(([x,z,h])=>({kind:'sabal' as const,x,z,h,dark:.2})),...corners.map(([x,z,h])=>({kind:'sabal' as const,x,z,h,dark:.12,lean:[.5*(lot(x,3)-.5),.5*(lot(z,3)-.5)] as const})),...dates.map(([x,z,h],i)=>({kind:i<2?'pruned' as const:'date' as const,x,z,h,dark:i<2?.2:0,size:i<2?1.12-.10*i:1.08+.2*lot(i,5)})),...cocos.map(([x,z,h],i)=>({kind:'coconut' as const,x,z,h,dark:.38,size:i<4?.62+.08*lot(i,8):.80+.12*lot(i,8),lean:[.9*(lot(i,x)-.5),.9*(lot(z,i)-.5)] as const})),...boxed.map(([x,z,h],i)=>({kind:'groomed' as const,x,z,h:h+1.1,y:.6,size:.92+.14*lot(i,6),/* No leaf shades another under lamps from eight sides. */dark:night?.52:0,tint:night?[.62,.86,.42] as const:undefined}))]);yield
  // Nations fly along the hall and on both sides of the gate.
  const teams=['USA','CAN','MEX','IRL','GBR','BRA','GER','FRA','SUI','BEL','NED','SWE','ITA','ESP','COL','AUS'].filter((_,i)=>i!==2&&i!==14),flags=standards(k,[...Array.from({length:15},(_,i)=>({x:49.6,z:-38.4+i*6.72,h:7.4,team:teams[i%teams.length],wide:1.75})),...[-33,-24.4,-15.2,-7.6,18.6,26.8,35.2].map((x,i)=>({x,z:x<-7||x>18?61.36:60.8,h:8.2+.3*lot(i,31),team:teams[(i*3+1)%teams.length],wide:1.6}))])
  tower(k,{x:-45,z:-40.6,yaw:PI/2,w:2.2,d:2.2,decks:[2.6],roof:0xefefe9,skirt:0x1d2b4d,crew:[[.3,.2,0],[-.6,-.4,.5]]})

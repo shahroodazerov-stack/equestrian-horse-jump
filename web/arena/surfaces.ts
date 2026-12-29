@@ -292,7 +292,9 @@ function made(low:boolean){
   if(!low)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(rough_,.06,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=met_;')
    .replace('#include <normal_fragment_maps>',`{vec2 t=slope_;float z=sqrt(max(.05,1.-dot(t,t)));mat3 f=frame_(-vViewPosition,normal,gx_,gy_);normal=normalize(f*vec3(t*faceDirection,z));}`)
    // A window is two sheets of glass: it gives back three times what paint does.
-   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\n   if(kind_==${names.indexOf('glass')})material.specularColor=mix(material.specularColor,vec3(.075),body_);if(kind_==${names.indexOf('mirror')})material.specularColor=vec3(.34,.36,.37);`)
+   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\n   if(kind_==${names.indexOf('glass')})material.specularColor=mix(material.specularColor,vec3(.075),body_);if(kind_==${names.indexOf('mirror')})material.specularColor=vec3(.34,.36,.37);
+   // Painted sheet that has gone dull, seen along its slope with the sun beyond: the red roofs of a stand were as white as a cloud.
+   if(kind_==${names.indexOf('fibre')}){float dull_=smoothstep(.72,.90,rough_);material.specularF90=mix(1.,.24,dull_);material.specularColor*=mix(1.,.4,dull_);}`)
    // Sun on the far side of a cloth comes through it, warmed by the weave.
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
    #if NUM_DIR_LIGHTS > 0
