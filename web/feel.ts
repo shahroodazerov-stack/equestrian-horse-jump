@@ -49,6 +49,12 @@ export function pushes(){
  const step=clock();let near=0,far=0
  return (t:number,v:number,cut:boolean)=>{const dt=step(t,cut);if(dt<0)near=far=v;else{near=ease(near,v,3.5,dt);far=ease(far,near,1.4,dt)}return clip((near-far-.12)/.75)}
 }
+// He leaves the ground: for a sixth of a second his hind legs push with three to nearly five times his weight, and whoever sits on him goes
+// down into the saddle by it before the jump throws him up. push is that of run.felt. It comes and goes as softly as a body gives.
+export function presses(){
+ const step=clock();let near=0,now=0
+ return (t:number,push:number,cut:boolean)=>{const dt=step(t,cut);if(dt<0)near=now=push;else{near=ease(near,push,45,dt);now=ease(now,near,45,dt)}return now}
+}
 export type Stride={hang:number,sit:number,pair:number,fore:number,pull:number,sway:number}
 export function strides(){
  const step=clock(),now:Stride={hang:0,sit:0,pair:0,fore:0,pull:0,sway:0};let top=.5,high=.5,lead=1,wide=1
@@ -169,7 +175,7 @@ export function halted(t:number){
 
 // ---- Behind the horse ---------------------------------------------------------------
 // Metres, radians and degrees at the setting as it comes.
-export type Life={up:number,push:number,sway:number,dip:number,roll:number, // each stride at a canter
+export type Life={press:number,up:number,push:number,sway:number,dip:number,roll:number, // each stride at a canter
  land:number,shock:number,jars:number,nod:number,run:number,heavy:number,harder:number,             // the landing: down, look down, he runs on, how much later than he does, and so much deeper after a knock or a late rise
  hop:number,hang:number,                                                   // metres it stays below him as he goes up, and above him as he comes down; metres he slides out over his shoulder
  rough:number,                                                             // the bumps of open country at a gallop
@@ -181,7 +187,7 @@ export type Life={up:number,push:number,sway:number,dip:number,roll:number, // e
  breath:number,shifts:number,leans:number}                                  // at a halt: metres, metres and radians
 // His back goes up and down by 22 centimetres in a canter. With 3 of them the lens stood still and watched
 // somebody else being carried. It takes a quarter, which is what the eyes of the rider himself keep of it.
-export const life:Life={up:.055,push:.06,sway:.013,dip:.008,roll:.0027,land:.14,shock:.010,jars:.005,nod:.013,run:.12,heavy:1.7,harder:.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,stop:.7,dive:.09,knock:.012,trip:.19,nose:.03,aside:.10,tips:.035,tug:.08,low:.06,heave:.9,waver:.10,shy:.5,rocks:.012,breath:.004,shifts:.03,leans:.006}
+export const life:Life={press:.011,up:.055,push:.06,sway:.013,dip:.008,roll:.0027,land:.14,shock:.010,jars:.005,nod:.013,run:.12,heavy:1.7,harder:.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,stop:.7,dive:.09,knock:.012,trip:.19,nose:.03,aside:.10,tips:.035,tug:.08,low:.06,heave:.9,waver:.10,shy:.5,rocks:.012,breath:.004,shifts:.03,leans:.006}
 // 600 kilos stop, and the lens behind them doesn't: it runs on, comes back and settles once.
 // Only braking counts that is harder than what a canter does within its strides.
 const braking={from:2.2,felt:14,spring:4.6,damp:.5}
@@ -199,9 +205,9 @@ export function runsOn(){
 // The ground under a galloping horse is never flat. The bumps belong to the place.
 const bumps=(x:number,v:number)=>.5*sin(1.31*x+.62*v)+.36*sin(-.83*x+1.47*v+1.9)+.3*sin(2.1*x-1.63*v+4.1)
 export function ridingLens(of:Life=life){
- const step=clock(),down=comesDown(),beat=strides(),on=runsOn(),soft=smoothly(['ground','pace','now','height','drift','hang','pull','doubt','halts'] as const);let speed=0
+ const step=clock(),sinks=presses(),down=comesDown(),beat=strides(),on=runsOn(),soft=smoothly(['ground','pace','now','height','drift','hang','pull','doubt','halts'] as const);let speed=0
  return {
-  sample(s:Float32Array,touchdown:number,shake:number,cut=false,open=false,knocks?:readonly Blow[],time=s[0]/120,weight?:Weight):Lens{
+  sample(s:Float32Array,touchdown:number,shake:number,cut=false,open=false,knocks?:readonly Blow[],time=s[0]/120,weight?:Weight,push=0):Lens{
    const t=s[0]/120,dt=step(t,cut),v=s[4],k=strength(shake),much=Math.min(1,k)
    speed=dt<0?v:ease(speed,v,1.5,dt)
    const b=beat(s,cut,s[told.flow]??0,s[told.forehand]??0),pace=fast(v)
@@ -226,7 +232,7 @@ export function ridingLens(of:Life=life){
     roll:hard*of.roll*b.sway-of.rocks*wavers-of.tips*gives-of.leans*halts*rests.weight,
     wide:much*(of.wide*g.pace+1.6*g.height),
     // What his own body does to it is not weighed against its way over the fence. Each pair of feet as it takes him first, then the knees.
-    hit:-of.shock*blow-of.land*land*comes.own
+    hit:-of.press*k*sinks(t,push,cut)-of.shock*blow-of.land*land*comes.own
    }
   }
  }
