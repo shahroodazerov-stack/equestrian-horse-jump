@@ -22,8 +22,8 @@ function tuft(r:()=>number,green:C,pale:C,leaves:number){
  const p:number[]=[],n:number[]=[],c:number[]=[],u:number[]=[]
  const put=(a:C,b:C,d:C,f:C,q:readonly C[],w:readonly number[])=>{for(const [k,v] of [a,b,d].entries()){p.push(...v);n.push(...f);c.push(...q[k]);u.push(w[k])}}
  for(let i=0;i<leaves;i++){
-  const t=(i+.5)/leaves,b=i*2.39996+r(),out=.12+.95*t*(.6+.6*r()),h=(1.06-.55*t)*(.7+.5*r()),w=.030+.022*r(),x=cos(b)*.10*t,z=sin(b)*.10*t,dx=-sin(b)*w,dz=cos(b)*w,old=r()<.10,k=r()
-  const hue:C=old?[pale[0]*1.7,pale[1]*1.25,pale[2]*1.5]:[1.35*(green[0]+(pale[0]-green[0])*k),1.35*(green[1]+(pale[1]-green[1])*k),1.35*(green[2]+(pale[2]-green[2])*k)],foot:C=[hue[0]*.34,hue[1]*.36,hue[2]*.34],tip:C=[hue[0]*1.12,hue[1]*1.08,hue[2]]
+  const t=(i+.5)/leaves,b=i*2.39996+r(),out=.12+.95*t*(.6+.6*r()),h=(1.06-.55*t)*(.7+.5*r()),w=.017+.013*r(),x=cos(b)*.10*t,z=sin(b)*.10*t,dx=-sin(b)*w,dz=cos(b)*w,old=r()<.08,k=r()
+  const hue:C=old?[pale[0]*1.25,pale[1]*.98,pale[2]*1.05]:[.98*(green[0]+(pale[0]-green[0])*k),1.04*(green[1]+(pale[1]-green[1])*k),1.0*(green[2]+(pale[2]-green[2])*k)],foot:C=[hue[0]*.34,hue[1]*.36,hue[2]*.34],tip:C=[hue[0]*1.08,hue[1]*1.06,hue[2]]
   const m:C=[x+cos(b)*out*.42,h*.66,z+sin(b)*out*.42],e:C=[x+cos(b)*out,h*(1-.32*out),z+sin(b)*out],l=hypot(cos(b)*.5,1,sin(b)*.5),f:C=[-cos(b)*.35/l,1/l,-sin(b)*.35/l]
   put([x-dx,0,z-dz],[x+dx,0,z+dz],[m[0]+dx*.85,m[1],m[2]+dz*.85],f,[foot,foot,hue],[0.02,0.02,.6]);put([x-dx,0,z-dz],[m[0]+dx*.85,m[1],m[2]+dz*.85],[m[0]-dx*.85,m[1],m[2]-dz*.85],f,[foot,hue,hue],[.02,.6,.6]);put([m[0]-dx*.85,m[1],m[2]-dz*.85],[m[0]+dx*.85,m[1],m[2]+dz*.85],e,f,[hue,hue,tip],[.6,.6,1])
  }
@@ -49,11 +49,11 @@ onVenue('long grass',({scene,course,low})=>{
  const site=stops[course.circuit?.site??-1]?.place,e=site?edges[site]:undefined,o=floorOf(course).outline
  if(!e||!o||course.mode===1||course.land||course.circuit?.sand||course.home)return
  const turf=turfAt(site),r=rand(4711),gate=floorOf(course).gate,south=max(...o.map(p=>p[1])),area=o.reduce((n,p,i)=>{const q=o[(i+1)%o.length];return n+p[0]*q[1]-q[0]*p[1]},0),group=new T.Group();group.name='Long grass'
- const all=along([...o,o[0]],area>0?1:-1,e,low?8:30,r,(x,z)=>!(z>south-1.2&&Math.abs(x-gate)<4.2));if(!all.length)return
+ const all=along([...o,o[0]],area>0?1:-1,e,low?8:26,r,(x,z)=>!(z>south-1.2&&Math.abs(x-gate)<4.2));if(!all.length)return
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,name:'Long grass'})
  m.onBeforeCompile=s=>{s.vertexShader='attribute float leaf;varying float bladeUp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bladeUp=leaf;');s.fragmentShader='varying float bladeUp;\n'+s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n normal=normalize(vNormal);nonPerturbedNormal=normal;')}
  m.customProgramCacheKey=()=>'long-grass';litLikeLawn(m,true)
- const shapes=[0,1].map(()=>tuft(r,turf.green,turf.pale,low?5:9)),up=new T.Matrix4(),q=new T.Quaternion(),eu=new T.Euler(),at=new T.Vector3(),size=new T.Vector3(),tone=new T.Color()
+ const shapes=[0,1].map(()=>tuft(r,turf.green,turf.pale,low?5:14)),up=new T.Matrix4(),q=new T.Quaternion(),eu=new T.Euler(),at=new T.Vector3(),size=new T.Vector3(),tone=new T.Color()
  // Pieces of the edge, each gone from the picture where a tuft is finer than a pixel.
  const piece=26,cells=new Map<string,Tuft[]>();for(const t of all){const k=round(t.x/piece)+'|'+round(t.z/piece),l=cells.get(k);if(l)l.push(t);else cells.set(k,[t])}
  for(const list of cells.values()){
