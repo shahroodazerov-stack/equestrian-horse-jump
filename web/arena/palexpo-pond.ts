@@ -41,31 +41,31 @@ const under:[number,number,number,1?][]=[
  [-7.8,-11.8,.6],[-8.9,-11.9,.5],[-8.0,-10.4,.6],[-9.1,-10.1,.5,1],[-8.6,-9.2,.5],[-9.9,-8.9,.5],[-9.1,-7.6,.6],[-8.5,-6.7,.5,1],[-9.0,-5.5,.55],[-9.8,-5.3,.45],[-8.7,-4.8,.5],[-8.4,-2.6,.55],[-9.6,-3.8,.45,1]]
 // Whatever the nursery had left over is pushed in between them, root ball against root ball: from ten paces a thicket is one dark
 // mass with white tips in it. The mat it stands on, how many, and how far from its middle they begin.
-const thickets:[mat:number,n:number,from:number][]=[[0,9,.25],[1,8,.15],[2,6,.30],[3,8,.25],[4,9,.25],[5,9,.15],[6,10,.10],[7,9,.15],[8,3,.3],[9,4,.3]]
+const thickets:[mat:number,n:number,from:number][]=[[0,12,.25],[1,11,.15],[2,9,.25],[3,12,.20],[4,13,.20],[5,13,.10],[6,14,.10],[7,13,.12],[8,4,.3],[9,6,.3]]
 export function pond(s:Stage,b_:Body,lamps:{rows:readonly number[],high:number}){
  void b_
- const {low}=s,b=new Body(),root=group(s.root),r=rand(1926),turf=turfPaint(0x33492a),soil=paint('render',0x57513f),dark=paint('render',0x1b1d1e),log=paint('timber',0x8a6442),pale=paint('timber',0xd2ab74)
+ const {low}=s,b=new Body(),root=group(s.root),r=rand(1926),turf=turfPaint(0x263a1f),dark=paint('render',0x1b1d1e),log=paint('timber',0x8a6442),pale=paint('timber',0xd2ab74)
  root.name='Pond'
  // The shore wanders: out to the bridge and the ditch, in where the thickets stand, and in again under the log.
  const near=(t:number,a:number,w:number)=>{const d=Math.atan2(sin(t-a),cos(t-a))/w;return Math.exp(-d*d)},rim=(t:number)=>4.95+.24*sin(3*t+1)+.17*sin(5*t)+.72*near(t,1.25,.42)+.45*near(t,4.1,.5)-.30*near(t,3.35,.35),n=low?32:88
  // ---- The basin: a lip of black sheet that the sand leans against, and water a hand below it
  const at=(t:number,k:number,y:number):P3=>[heart[0]+(rim(t)+k)*sin(t),y,heart[1]+(rim(t)+k)*cos(t)]
  for(let i=0;i<n;i++){const t=i*2*PI/n,u=(i+1)*2*PI/n;b.quad(dark,at(t,.16,.012),at(u,.16,.012),at(u,0,.07),at(t,0,.07));b.quad(dark,at(t,0,.07),at(u,0,.07),at(u,-.05,.02),at(t,-.05,.02))}
- // The turf: mats a few centimetres thick with a cut edge, never quite round.
+ // The turf: mats a few centimetres thick, trodden down at the edge until they run out on the sand, never quite round.
  for(const [x,z,a,c,turn] of mats){
   const q=turn*PI/180,m=low?12:26,p=(i:number,k:number,y:number):P3=>{const t=i*2*PI/m,e=k*(1+.07*sin(3*t+x)+.05*sin(5*t+z)),u=a*e*cos(t),v=c*e*sin(t);return [x+u*cos(q)-v*sin(q),y,z+u*sin(q)+v*cos(q)]}
-  for(let i=0;i<m;i++){b.tri(turf,[x,.092,z],p(i+1,.93,.085),p(i,.93,.085),[1,0,0]);b.quad(turf,p(i,.93,.085),p(i+1,.93,.085),p(i+1,1,.042),p(i,1,.042),[1,0,0]);b.quad(soil,p(i,1,.042),p(i+1,1,.042),p(i+1,1.006,.004),p(i,1.006,.004))}
+  for(let i=0;i<m;i++){b.tri(turf,[x,.092,z],p(i+1,.90,.085),p(i,.90,.085),[1,0,0]);for(const [k,y,k1,y1] of [[.90,.085,.97,.060],[.97,.060,1.012,.018],[1.012,.018,1.026,.002]] as const)b.quad(turf,p(i,k,y),p(i+1,k,y),p(i+1,k1,y1),p(i,k1,y1),[1,0,0])}
  }
  // Between them a strip of it runs round the water, but not where the bridge stands and not under the sheet.
  const strip=(t:number)=>1-near(t,1.25,.22)*1.3,edge=(t:number)=>rim(t)+.10+max(0,(6.12+.10*sin(7*t)-rim(t)-.10)*min(1,strip(t)*1.2))
- for(let i=0;i<n;i++){const t=i*2*PI/n,u=(i+1)*2*PI/n;if(strip(t)<.12||strip(u)<.12)continue;const o=(q:number,k:number,y:number)=>at(q,edge(q)-rim(q)+k,y);b.quad(turf,at(t,.06,.085),o(t,0,.045),o(u,0,.045),at(u,.06,.085),[1,0,0]);b.quad(soil,o(t,0,.045),o(t,.03,.004),o(u,.03,.004),o(u,0,.045))}
+ for(let i=0;i<n;i++){const t=i*2*PI/n,u=(i+1)*2*PI/n;if(strip(t)<.12||strip(u)<.12)continue;const o=(q:number,k:number,y:number)=>at(q,edge(q)-rim(q)+k,y);b.quad(turf,at(t,.06,.085),o(t,0,.045),o(u,0,.045),at(u,.06,.085),[1,0,0]);b.quad(turf,o(t,0,.045),o(t,.05,.002),o(u,.05,.002),o(u,0,.045),[1,0,0])}
  // The sheet the water lies on is turquoise, and at the back somebody has pulled it up over the edge and left it in folds.
- {const fold=Array.from({length:224},()=>r()),sheet=paint('canvas',0x2c8388),a=3.75,c=5.35,m=low?14:110,p=(i:number,j:number):P3=>{const t=a+(c-a)*i/m,e=sin(PI*i/m)**.4,f=fold[i*2],g_=fold[i*2+1];return at(t,[-.30,-.06,.05+.10*f,.20+.16*g_][j]*e,[.03,.07+.05*f,.15+.09*f+.05*g_,.10-.02*f][j]*e+.012)};for(let i=0;i<m;i++)for(let j=0;j<3;j++){const q=.93+.14*(((i*7+j*3)%5)/4);b.hue=[q,q,q];b.leaf(sheet,p(i,j),p(i,j+1),p(i+1,j+1),p(i+1,j),[1,0,0])}b.hue=undefined}
- // ---- The bridge: four planks high, with rails of round timber on both sides
- {const x0=4.7,x1=7.0,z=-5.05,w=.62,m=9,y=(t:number)=>.16+.62*sin(PI*min(1,.12+t*.76)),X=(t:number)=>x0+(x1-x0)*t
-  for(let i=0;i<m;i++){const t=(i+.5)/m;b.slab(pale,X(t),y(t),z,(x1-x0)/m-.02,.05,2*w)}
-  for(const e of [-1,1]){for(let i=0;i<m-1;i+=low?2:1){const t=(i+.5)/m,u=min(m-.5,i+(low?2.5:1.5))/m;for(const h of [.42,.72,.98])b.bar(pale,[X(t),y(t)+h,z+e*w],[X(u),y(u)+h,z+e*w],.05,.07,false);b.bar(pale,[X(t),y(t)-.16,z+e*w*.9],[X(u),y(u)-.16,z+e*w*.9],.09,.18,false)}
-   for(const i of [0,2,4,6,8]){const t=(i+.5)/m;b.bar(pale,[X(t),0,z+e*w],[X(t),y(t)+1.06,z+e*w],.08,.08)}}
+ {const fold=Array.from({length:224},(_,i)=>{const j=i>>1,q=i&1;return Math.max(0,Math.min(1,.46+.30*sin(j*(q?.31:.23)+1.7*sin(j*.071+q)+q*2)+.16*sin(j*(q?.83:.67)+2.1)+.10*(r()-.5)))}),sheet=paint('canvas',0x2c8388),a=3.75,c=5.35,m=low?14:110,p=(i:number,j:number):P3=>{const t=a+(c-a)*i/m,e=sin(PI*i/m)**.4,f=fold[i*2],g_=fold[i*2+1];return at(t,[-.30,-.06,.05+.12*f,.24+.18*g_][j]*e,[.03,.08+.06*f,.20+.16*f+.06*g_,.10-.02*f][j]*e+.012)};for(let i=0;i<m;i++)for(let j=0;j<3;j++){const q=.93+.14*(((i*7+j*3)%5)/4);b.hue=[q,q,q];b.leaf(sheet,p(i,j),p(i,j+1),p(i+1,j+1),p(i+1,j),[1,0,0])}b.hue=undefined}
+ // ---- The bridge: a low arch of planks laid close, a curved board along each side, and rails of planed timber that follow the arch
+ {const x0=4.55,x1=7.1,z=-5.05,w=.62,m=low?9:17,y=(t:number)=>.13+.40*sin(PI*(.05+.90*t)),X=(t:number)=>x0+(x1-x0)*t,S=low?5:12
+  for(let i=0;i<m;i++){const q=.86+.22*r();b.hue=[q,q*(.97+.03*r()),q*.96];b.bar(pale,[X(i/m)+.004,y(i/m),z],[X((i+1)/m)-.004,y((i+1)/m),z],2*w+.05*(r()-.5),.045)}b.hue=undefined
+  for(const e of [-1,1]){for(let i=0;i<S;i++){const t=i/S,u=(i+1)/S;b.bar(pale,[X(t),y(t)-.13,z+e*w*.96],[X(u),y(u)-.13,z+e*w*.96],.045,.24,false);for(const [h,k] of [[.30,.07],[.54,.07],[.78,.07],[1.0,.09]] as const)b.bar(pale,[X(t),y(t)+h,z+e*(w+.05)],[X(u),y(u)+h,z+e*(w+.05)],.035,k,false)}
+   for(let i=0;i<6;i++){const t=i/5,q=.90+.16*r();b.hue=[q,q,q*.97];b.bar(pale,[X(t),max(0,y(t)-.30),z+e*w],[X(t),y(t)+1.10,z+e*w],.075,.075)}b.hue=undefined}
   b.turn(log,7.15,-6.35,[[.13,0],[.135,.6],[.12,1.18],[0,1.2]],low?7:11)}
  // ---- The cabin, on its mat between the log and the bridge
  cabin(b,2.55,-13.75,.62,low,r)
@@ -79,23 +79,23 @@ export function pond(s:Stage,b_:Body,lamps:{rows:readonly number[],high:number})
   for(const e of [-1,1])for(let i=0;i<k;i++){const t=.06+.88*(i+.5)/k,h=.60+.05*sin(i*2.3),X=A[0]+dx*t-dz/l*e*.30,Z=A[2]+dz*t+dx/l*e*.30;b.hue=[.8+.4*r(),.8+.4*r(),.8+.4*r()];b.bar(board,[X,0,Z],[X,h,Z],.88*l/k-.012,.035);b.hue=undefined}
   for(const t of [.05,.95])b.bar(board,[A[0]+dx*t,.0,A[2]+dz*t],[A[0]+dx*t,.66,A[2]+dz*t],.16,.56);b.slab(board,-6.4,.13,-10.6,.95,.20,.7);for(let i=0;i<4;i++)b.slab(board,-6.4,.245,-10.86+.18*i,1.0,.03,.15)}
  // Stones between the turf and the lip, few of them, split and not turned.
- const stone=paint('stone',0x77746e);for(let i=0;i<(low?6:19);i++){const t=1.75+(i<11?1.5*r():3.2+2.6*r()),h=.07+.13*r()**2,[x,,z]=at(t,.02+.22*r(),0),e=low?5:7,w=r()*6.3,ring=(k:number,y:number,o:number)=>Array.from({length:e},(_,j):P3=>{const a=w+j*2*PI/e,q=k*h*(1.15+.5*sin(a*2+w)+.22*sin(j*5.1+i));return [x+q*cos(a),y*h+o*h*sin(j*3.7+i),z+q*sin(a)]}),A=ring(1.25,.0,0),B=ring(1.1,.62,.14),C=ring(.55,1.02,.10),top:P3=[x+.1*h,h*1.12,z];{const g_=.7+.5*r();b.hue=[g_,g_*(.97+.03*r()),g_*(.90+.08*r())]}for(let j=0;j<e;j++){const q=(j+1)%e;b.quad(stone,A[q],A[j],B[j],B[q]);b.quad(stone,B[q],B[j],C[j],C[q]);b.tri(stone,C[q],C[j],top)}b.hue=undefined}
+ const stone=paint('stone',0x77746e);for(let i=0;i<(low?3:7);i++){const t=1.75+(i<4?1.5*r():3.2+2.6*r()),h=.07+.13*r()**2,[x,,z]=at(t,.02+.22*r(),0),e=low?5:7,w=r()*6.3,ring=(k:number,y:number,o:number)=>Array.from({length:e},(_,j):P3=>{const a=w+j*2*PI/e,q=k*h*(1.15+.5*sin(a*2+w)+.22*sin(j*5.1+i));return [x+q*cos(a),y*h+o*h*sin(j*3.7+i),z+q*sin(a)]}),A=ring(1.25,.0,0),B=ring(1.1,.62,.14),C=ring(.55,1.02,.10),top:P3=[x+.1*h,h*1.12,z];{const g_=.7+.5*r();b.hue=[g_,g_*(.97+.03*r()),g_*(.90+.08*r())]}for(let j=0;j<e;j++){const q=(j+1)%e;b.quad(stone,A[q],A[j],B[j],B[q]);b.quad(stone,B[q],B[j],C[j],C[q]);b.tri(stone,C[q],C[j],top)}b.hue=undefined}
  b.into(root);settle(root,{cell:low?0:46})
  // ---- The water: black sheet under it, so that it gives back the lamps and little else
  const w=new T.CircleGeometry(1,n);{const p=w.getAttribute('position');for(let i=1;i<p.count;i++){const t=Math.atan2(p.getX(i),p.getY(i)),k=rim(t);p.setXY(i,sin(t)*k,cos(t)*k)}w.rotateX(-PI/2);const uv=w.getAttribute('uv');for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/3,p.getZ(i)/3);w.computeVertexNormals()}
  // (The circle was turned over with it: what was up the page is now away from the gate.)
- const water=new T.Mesh(w,new T.MeshStandardMaterial({color:0x47454f,roughness:.09,metalness:0,envMapIntensity:low?1.9:.7}));water.scale.z=-1;water.material.side=T.DoubleSide;water.position.set(heart[0],.045,heart[1]);water.name='Water of the pond';water.receiveShadow=true;root.add(water);const now={value:0};if(!low)mirrored(water.material,lamps,now)
+ const water=new T.Mesh(w,new T.MeshStandardMaterial({color:0x2c2f42,roughness:.09,metalness:0,envMapIntensity:low?1.9:.7}));water.scale.z=-1;water.material.side=T.DoubleSide;water.position.set(heart[0],.045,heart[1]);water.name='Water of the pond';water.receiveShadow=true;root.add(water);const now={value:0};if(!low)mirrored(water.material,lamps,now)
  // ---- What grows there
  // Nothing stands with its root ball on the sand.
  const laid=(x:number,z:number)=>{const t=Math.atan2(x-heart[0],z-heart[1]),d=hypot(x-heart[0],z-heart[1]);if(d>rim(t)+.15&&d<edge(t)-.12)return true;return mats.some(([mx,mz,a,c,turn])=>{const q=turn*PI/180,u=(x-mx)*cos(q)+(z-mz)*sin(q),v=(z-mz)*cos(q)-(x-mx)*sin(q),e=Math.atan2(v/c,u/a);return hypot(u/a,v/c)<.90*(1+.07*sin(3*e+mx)+.05*sin(5*e+mz))})}
  const k=new Craft(low,8*13+1926),l=new Leaves(low,8*17+1926),g={k,l,r:l.r}
- const red=new T.Color(15,1.7,.8),olive=new T.Color(.47,.545,.55)
- for(const [i,[x,z,h,what]] of firs.entries()){if(low&&i%3===1||!laid(x,z))continue;const c=.9+.25*r();spruce(g,x,.085,z,h*(.92+.16*r()),what==='w'?'flocked':what==='r'?red:new T.Color(olive.r*c,olive.g,olive.b*(1.5-.5*c)),what==='w'?1.12:h<1?.95:1.05)}
+ const red=new T.Color(15,1.7,.8),fir=(k:number):[number,number,number]=>[.48*k,.70*k,(.98-.08*k)*(.85+.3*r())]
+ for(const [i,[x,z,h,what]] of firs.entries()){if(low&&i%3===1||!laid(x,z))continue;const c=.9+.25*r();spruce(g,x,.085,z,h*(.92+.16*r()),what==='w'?'flocked':what==='r'?red:fir(c),what==='w'?.86:.66,what==='w'?1.48:1.54)}
  // Between the firs hardly any turf shows: dwarf pines, low junipers and bushes of box from the same nursery fill the thickets up to the knee.
- if(!low)for(const [x,z,h,box] of under){if(!laid(x,z))continue;const c=.85+.3*r();if(box)shrub(g,[x,.085,z],h*(.9+.2*r()),h*(.60+.22*r()),{kind:'privet',tint:new T.Color(.62*c,.70*c,.52),size:.42,slim:.7,full:.62,stems:2});else spruce(g,x,.085,z,h*(.9+.35*r()),new T.Color(.45*c,.58*c,.60*c),1.05+.40*r())}
+ if(!low)for(const [x,z,h,box] of under){if(!laid(x,z))continue;const c=.85+.3*r();if(box)shrub(g,[x,.085,z],h*(.9+.2*r()),h*(.60+.22*r()),{kind:'privet',tint:new T.Color(.62*c,.70*c,.52),size:.42,slim:.7,full:.62,stems:2});else spruce(g,x,.085,z,h*(.9+.35*r()),fir(c*.95),.48+.08*r(),1.85+.4*r())}
  if(!low)for(const [m,n,from] of thickets){const [x,z,a,c,turn]=mats[m],q=turn*PI/180;for(let i=0;i<n;i++){
-  const t=i*2.39996+m,e=from+(.86-from)*Math.sqrt((i+.5)/n),u=a*e*cos(t),v=c*e*sin(t),X=x+u*cos(q)-v*sin(q)+.2*(r()-.5),Z=z+u*sin(q)+v*cos(q)+.2*(r()-.5);if(hypot(X-heart[0],Z-heart[1])<rim(Math.atan2(X-heart[0],Z-heart[1]))+.3||hypot(X-2.55,Z+13.75)<1.3||hypot(X-3.15,Z+12.9)<.95||firs.some(f=>hypot(f[0]-X,f[1]-Z)<.34)||!laid(X,Z))continue
-  const h=(.55+.75*r()**1.4)*(1.12-.35*e),k_=.82+.3*r(),white=r()<.17;spruce(g,X,.085,Z,h,white?'flocked':new T.Color(.50*k_,.53*k_,.43),.84+.26*r())}}
+  const t=i*2.39996+m,e=from+(.86-from)*Math.sqrt((i+.5)/n),u=a*e*cos(t),v=c*e*sin(t),X=x+u*cos(q)-v*sin(q)+.2*(r()-.5),Z=z+u*sin(q)+v*cos(q)+.2*(r()-.5);if(hypot(X-heart[0],Z-heart[1])<rim(Math.atan2(X-heart[0],Z-heart[1]))+.10||hypot(X-2.55,Z+13.75)<1.3||hypot(X-3.15,Z+12.9)<.95||firs.some(f=>hypot(f[0]-X,f[1]-Z)<.27)||!laid(X,Z))continue
+  const h=(.55+.75*r()**1.4)*(1.12-.35*e),k_=.82+.3*r(),white=r()<.17;spruce(g,X,.085,Z,h,white?'flocked':fir(k_*.95),.46+.08*r(),1.80+.45*r())}}
  // What stands up out of the turf: blades all over it, more of them and longer ones along the cut edge.
  if(!low){
   const spots:[number,number,number,number][]=[]
@@ -103,7 +103,7 @@ export function pond(s:Stage,b_:Body,lamps:{rows:readonly number[],high:number})
    const t=r()*2*PI,rim_=i%4===0,e=rim_?.93+.075*r():Math.sqrt(r())*.96,k=e*(1+.07*sin(3*t+x)+.05*sin(5*t+z)),u=a*k*cos(t),v=c*k*sin(t),X=x+u*C-v*S,Z=z+u*S+v*C,d=hypot(X-heart[0],Z-heart[1]);if(d<rim(Math.atan2(X-heart[0],Z-heart[1]))+.08)continue
    spots.push([X,Z,e<.93?.088:.085-.043*min(1,(e-.93)/.07),rim_?1:0])}}
   for(let i=0;i<13500;i++){const t=r()*2*PI,w=strip(t)<.12?0:edge(t)-rim(t)-.06;if(w<=0||r()>w/1.15)continue;const rim_=i%4===0,e=rim_?(r()<.7?1-.05*r():.03*r()):r(),[X,,Z]=at(t,.06+w*e,0);spots.push([X,Z,.085-.04*e,rim_?1:0])}
-  root.add(turfBlades(0x33492a,spots,1926))
+  root.add(turfBlades(0x263a1f,spots,1926))
  }
  // White poinsettias in twos and threes at the foot of the firs, dry grass, a bush that has lost its leaves.
  for(const [i,[x,z,a,c,turn]] of mats.entries()){const q=turn*PI/180;for(let j=0;j<(low?1:3);j++){if((i*3+j)%4===1)continue;const t=j*2.1+i*1.7,u=a*.74*cos(t),v=c*.72*sin(t),X=x+u*cos(q)-v*sin(q),Z=z+u*sin(q)+v*cos(q);for(let e=0;e<(low?2:7);e++)l.card('cyclamen',X+.34*(r()-.5),.09,Z+.34*(r()-.5),.24,.24+.07*r(),{yaw:r()*6.3,tint:new T.Color(1.12,1.08,.86),ao:.9})}
