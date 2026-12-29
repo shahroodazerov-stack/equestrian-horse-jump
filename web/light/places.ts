@@ -145,17 +145,18 @@ export const spots:Record<string,Spot>={
  rio:{plate:51,turn:70,sun:[30,38],rig:day(5.8,[1.05,1,.93],1.2,1.40,.0008,{polar:.6,relief:1.05,milk:.10}),clouds:false,damp:.12,sand:[.79,.87,1.12],low:[.0005,30],mood:{most:.90,nook:.75,film:[.55,.88,.034,.87],contrast:1.10,blue:200,open:1.07,bed:[1.25,1.1,1.15],canopy:[2.0,1.5,2.1,.010],sap:[.74,.84,.80]}},
  // Five in the afternoon in October. The sun comes over the stand on the left onto the whole ring, the lanterns are
  // lit, and the red of pavilion, roofs and lanterns stands before pale sand and a light sky.
- shanghai:{plate:52,turn:20,sun:[-128,55],rig:day(3.05,[1.07,1,.91],3.30,1.20,.00045,{pale:.10,milk:.02,white:.44,relief:.6,clear:.55,wash:[[.60,1.06,1.60],[.66,1.06,1.48],.12]}),clouds:false,veil:.4,mood:{blue:188,film:[.56,.85,.030,.86],contrast:1.10,under:.60,nook:.9,cool:-.10,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
+ shanghai:{plate:48,turn:20,sun:[-128,55],rig:day(3.05,[1.07,1,.91],3.30,1.20,.00045,{milk:-.15,white:.62,relief:1,clear:.8,wash:[[.50,1.0,2.0],[.66,1.03,1.60],.8]}),clouds:false,veil:.05,mood:{blue:164,film:[.56,.85,.030,.86],contrast:1.10,under:.60,nook:.9,cool:-.10,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
  // Noon at the end of July: the sun is almost overhead, a little behind the left shoulder, so the great stand on the right lies
  // in the light and everything stands on its own short shadow. Heaped summer cloud all round the horizon.
- tokyo:{plate:14,turn:24,sun:[-128,70],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95,milk:.30,clear:.4,wash:[[.63,1.06,1.46],[.72,1.05,1.32],1]}),clouds:[.16,.60],mood:{blue:198,film:[.30,.85,.055,.86],canopy:[1.2,4.3,4.4,.005],sap:[1.04,1,.86]}},
+ // Summer cumulus with grey feet in a deep blue, as on 1068 and 0936. The bank that was here before had the colour of a wash of paint.
+ tokyo:{plate:46,turn:-70,pull:1.1,sun:[-128,70],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0006,{relief:1,glare:1.9,body:2.2,even:.35,round:1.15,milk:-.35,clear:.4}),clouds:[.16,.60],crowd:1.5,mood:{blue:138,film:[.30,.85,.055,.86],canopy:[.92,3.3,3.2,.004],sap:[.60,.64,.50]}},
  // Two in the afternoon in October, dry and clear, a white sun half way up on the right. What lies far off beyond the paddocks is a
  // little paler with dust.
- sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.14,.0004,{polar:-.10,pale:.30,clear:.5,milk:.10,wash:[[.56,1.04,1.82],[.66,1.03,1.62],1]}),clouds:false,mood:{film:[.34,.85,.044,.85],contrast:1.06,blue:146,canopy:[.9,2.3,2.1,.004],sap:[.50,.54,.55]}},
+ sydney:{plate:51,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.14,.0004,{polar:-.10,pale:.30,clear:.5,milk:0,relief:1,wash:[[.54,1.0,1.94],[.68,1.03,1.56],1]}),clouds:false,mood:{film:[.34,.85,.044,.85],contrast:1.06,blue:160,canopy:[.9,2.6,2.1,.004],sap:[.54,.58,.54]}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
- alula:{plate:33,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:0,clear:.02,even:.8,round:1.1,deep:.60,dust:.32}),clouds:false,round:[.36,.28,.19],mood:{film:[.20,.85,.046,.79],contrast:1.05,blue:164,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
+ alula:{plate:33,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:0,clear:.02,even:.8,round:1.1,deep:.60,dust:.32,wash:[[.50,.92,1.90],[.70,1.0,1.50],.5]}),clouds:false,round:[.36,.28,.19],mood:{film:[.20,.85,.046,.79],contrast:1.05,blue:174,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
  // The mistral has swept the gulf. The sky is deep, the hills are close, and a sun half way down from the side
  // stands in every sail and draws each hoofprint.
  ramatuelle:{plate:16,turn:0,sun:[146,52],sand:[.635,.625,.61],rig:day(5.8,[1.05,1,.94],1.5,1.50,.00035,{relief:1,glare:1.1,even:.5,round:1.1}),clouds:false,mood:{most:.90,nook:.45,blue:172,film:[.50,.85,.036,.89],contrast:1.12,fill:.62,open:1.14,sky:.96,canopy:[1.5,1.0,1.5,.003],sap:[.97,1,1.2]}},

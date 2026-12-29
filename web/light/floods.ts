@@ -57,7 +57,7 @@ export const floods:Record<string,Floods>={
  tokyo:{star:.22,shut:true,bowl:{ring:[40.9,59.5,9],over:3.4,under:30,left:[.36,.31,.33]},key:1,rim:5,strength:[4.8,3.0],ground:1.4,aim:[.62,.90],open:.53,white:.88,beam:39,field:68,sand:[.70,.725,.70],list:[
   mast(54.4,-65,33.5,0,8,1,5700,[-28,-44,.54],[-28,44,.30],[28,-44,.18]),mast(74,-42.6,33.5,0,8,1.3,5600,[-28,44,.99],[28,-44,.33]),
   mast(71.5,57.4,33.5,0,8,1.2,5800,[20,-28,.91],[28,44,.34]),mast(37,70,33.5,0,8,1,5600,[-20,-44,.47],[-20,44,.33],[28,44,.19]),
-  mast(-35.5,71.4,33.5,0,8,1,5500,[-28,44,.22],[4,-44,.44],[20,44,.38]),mast(-76,49,33.5,0,8,1.4,5700,[-28,44,.37],[4,-44,.78],[12,-44,.23]),
+  mast(-35.5,71.4,33.5,0,8,1,5500,[-28,44,.22],[4,-44,.44],[20,44,.38]),mast(-78.5,45.4,33.5,0,8,1.4,5700,[-28,44,.37],[4,-44,.78],[12,-44,.23]),
   mast(-80,-48.5,33.5,0,8,1.3,5600,[-28,-44,.33],[20,44,.72],[28,44,.30]),mast(-47.1,-71.2,33.5,0,8,1.1,5800,[-28,-44,.24],[28,-44,.54],[28,44,.30])]},
  // The bowl at Houtan: twenty-one black frames with seven lamps each, in the gaps of the roof's edge, all aimed down at the sand. The seats lie
  // under that edge and behind it, and have a fifth of its light (photographs 287, 505 and 974). Here they hang over the edge itself, five metres before

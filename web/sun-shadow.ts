@@ -159,6 +159,11 @@ export function easeTerminator(){
 export const shadeReach={x:104,z:114}
 // A ring that runs on far beyond the old field takes the shade with it: what stands 32 m behind its far end still throws one.
 export const shadeOver=(north:number)=>{const far=Math.max(shadeReach.z,north+32),near=far>shadeReach.z?100:shadeReach.z;return {x:shadeReach.x,z:(far+near)/2,mid:(near-far)/2}}
+// Where a great house stands behind the ring and everybody looks at it all day, the box goes out to it on that side: half its size along x,
+// and where its middle lies. The hospital in London with its porch and its covered walk was lit like a drawing without this.
+export const shadeFar:Readonly<Record<string,{x:number,mx:number,z?:number,mid?:number}>>={london:{x:152,mx:66},
+ // The white slabs behind the main stand of Baji Koen: a balcony along every floor, and deep shade under each.
+ tokyo:{x:104,mx:0,z:150,mid:-49}}
 // A place to draw a shadow into that holds depth and no colour.
 export const depthSheet=(side:number)=>Object.assign(new T.WebGLRenderTarget(side,side,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:new T.DepthTexture(side,side,T.UnsignedIntType)}),{depthOnly:true})
 const away=new T.PerspectiveCamera(1,1,.1,1),blind=new T.WebGLRenderTarget(1,1)
@@ -168,7 +173,7 @@ away.position.set(0,6000,0);away.lookAt(0,7000,1);away.updateMatrixWorld()
 // on it, because all shaders of the game would be looked up anew if a picture had fewer of them, and the fences that
 // choose their own detail. While the shadow itself is drawn it sees the usual layer again.
 const nothing=31
-export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number,z:number,mid:number,moving:boolean}){
+export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number,z:number,mid:number,mx?:number,moving:boolean}){
  const light=new T.DirectionalLight(0xffffff,0),sun=axis.clone().normalize()
  light.name='Distant shadow';light.castShadow=true
  light.shadow.mapSize.setScalar(size)
@@ -192,7 +197,7 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
   light.updateMatrixWorld();light.target.updateMatrixWorld()
  }
  const centre=(x:number,z:number)=>{cx=x;cz=z;aim(x,z);light.shadow.needsUpdate=true}
- centre(0,reach.mid)
+ centre(reach.mx??0,reach.mid)
  const casts=(o:T.Object3D)=>{
   if(!(o instanceof T.Mesh)||o.userData.noShadow)return false
   const m=o.material as T.Material
