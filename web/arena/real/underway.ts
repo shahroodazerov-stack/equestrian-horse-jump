@@ -80,7 +80,11 @@ export function underway(s:Stage,list:readonly Course[],level:number){
   void main(){vec4 w=modelMatrix*vec4(position,1.);lies=w.xz;wake=vec2(trail.x,0.);drift=trail.yzw;w.xyz=mix(cameraPosition,w.xyz,.9982);gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:wakes})
  wet.userData.emitter=true
  const rows=s.low?14:30,across=[-1,-.42,0,.42,1],w=across.length,wind=.9 // where the wind blows to, from +z round to +x
- const crews=list.map(c=>{
+ // All wakes of the place are one mesh: `first` is where the band of a boat begins in it.
+ const g=new T.BufferGeometry(),P=new T.BufferAttribute(new Float32Array(list.length*rows*w*3),3),A=new T.BufferAttribute(new Float32Array(list.length*rows*w*4),4),I:number[]=[];P.setUsage(T.DynamicDrawUsage);A.setUsage(T.DynamicDrawUsage)
+ for(let q=0;q<list.length;q++)for(let i=0;i<rows-1;i++)for(let j=0;j<w-1;j++){const a=(q*rows+i)*w+j;I.push(a,a+1,a+w,a+1,a+w+1,a+w)}g.setAttribute('position',P);g.setAttribute('trail',A);g.setIndex(I)
+ {const e=new T.Mesh(g,wet);e.name='Wake';e.renderOrder=-3;e.frustumCulled=false;e.castShadow=e.receiveShadow=false;aside(s).add(e)}
+ const crews=list.map((c,nth)=>{
   const l=lap(c.way),hold=new T.Group(),size=c.size??1,B=(beam[c.kind]??3)*size,L=(length[c.kind]??8)*size;hold.name='Boat on its way'
   // A boat under sail carries its sheets on the side away from the wind: drawn for both, and one of them shows.
   const forms=(c.kind==='sail'?[1,-1] as const:[1] as const).map(e=>{
@@ -90,10 +94,7 @@ export function underway(s:Stage,list:readonly Course[],level:number){
   })
   let image:T.Mesh|undefined;if(!s.low&&c.kind!=='sail'){const m=mirror(s,level,0);m.add(b=>c.kind==='ferry'?ferry(b,true):kinds[c.kind as number](b,true,c.hull??gel),[{x:0,z:0,yaw:0,kind:0,size}]);image=m.mesh();image.frustumCulled=false}
   aside(s).add(hold)
-  const g=new T.BufferGeometry(),P=new T.BufferAttribute(new Float32Array(rows*w*3),3),A=new T.BufferAttribute(new Float32Array(rows*w*4),4),I:number[]=[];P.setUsage(T.DynamicDrawUsage);A.setUsage(T.DynamicDrawUsage)
-  for(let i=0;i<rows-1;i++)for(let j=0;j<w-1;j++){const a=i*w+j;I.push(a,a+1,a+w,a+1,a+w+1,a+w)}g.setAttribute('position',P);g.setAttribute('trail',A);g.setIndex(I)
-  const e=new T.Mesh(g,wet);e.name='Wake';e.renderOrder=-3;e.frustumCulled=false;e.castShadow=e.receiveShadow=false;aside(s).add(e)
-  return {c,l,hold,forms,image,P,A,B,L,start:(c.at??0)*l.all,size}
+  return {c,l,hold,forms,image,first:nth*rows*w,B,L,start:(c.at??0)*l.all,size}
  })
  const draw=(t:number)=>{
   clock.value=t;const key=hills?.key?.value as T.Vector3|undefined,fill=(hills?.fill?.value as number|undefined)??1,k=.74*.3183*(.15+.85*max(0,sun.y));white.value.set((key?.x??3)*k+fill*.18,(key?.y??3)*k+fill*.18,(key?.z??3)*k+fill*.19)
@@ -109,10 +110,10 @@ export function underway(s:Stage,list:readonly Course[],level:number){
    const far=min(l.long*.7,14+v*(s.low?16:20)),spread=.30-.14*fast
    for(let i=0;i<rows;i++){
     const u=(i/(rows-1))**1.7,d=u*far+(i?0:-.02*L),back=at-(d-L*.30)/step,cx=pick(l.x,l.n,back),cz=pick(l.z,l.n,back),ex=pick(l.x,l.n,back+1)-pick(l.x,l.n,back-1),ez=pick(l.z,l.n,back+1)-pick(l.z,l.n,back-1),n=hypot(ex,ez)||1,then=pick(l.v,l.n,back),half=B*.42+min(d*spread,5+v*2.4),strong=min(1,max(0,(then-.6)/8.5))
-    for(let j=0;j<w;j++){const o=across[j]*half,r=i*w+j;q.P.setXYZ(r,cx+ez/n*o,level+.03,cz-ex/n*o);q.A.setXYZW(r,u,across[j],strong*(v<.5?v*2:1),across[j]*half/(B*.46*(1+.6*u)))}
+    for(let j=0;j<w;j++){const o=across[j]*half,r=q.first+i*w+j;P.setXYZ(r,cx+ez/n*o,level+.03,cz-ex/n*o);A.setXYZW(r,u,across[j],strong*(v<.5?v*2:1),across[j]*half/(B*.46*(1+.6*u)))}
    }
-   q.P.needsUpdate=q.A.needsUpdate=true
   }
+  P.needsUpdate=A.needsUpdate=true
  }
  draw(0);s.moves?.push(draw)
 }

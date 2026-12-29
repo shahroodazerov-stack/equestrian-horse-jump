@@ -202,10 +202,10 @@ function gateSide(s:Stage,b:Body,put:Put){
  // A portal of violet boards, open to a lane between hoardings.
  for(const e of [-1,1]){b.slab(violet,x+e*(w/2-.4),h/2-.4,z+.45,.8,h-.8,.9,'b');put(e<0?[[x-w/2+.8,z-.02],[x-w/2,z-.02]]:[[x+w/2,z-.02],[x+w/2-.8,z-.02]],.1,h-1,'foot',.6)}
  b.slab(violet,x,h-.42,z+.45,w,.86,.9);put([[x+w/2,z-.02],[x-w/2,z-.02]],h-.86,.88,'head',.7)
- // The lane: printed cloth on both sides in lengths of four metres between posts of steel, each held by a stay with a weight on it. The cloth
+ // The lane: printed cloth on both sides in one length before posts of steel, each held by a stay with a weight on it. The cloth
  // itself hangs with the boards, see laneOf().
  for(const e of [-1,1]){guest(x+e*(w/2+.75),.01,z-.9,PI,1,false);const L=laneOf(e);for(let i=1;i<L.length;i++){const [a,c]=[L[i-1],L[i]],o=.035*e;b.leaf(dark,[a[0]+o,.02,a[1]],[c[0]+o,.02,c[1]],[c[0]+o,2.34,c[1]],[a[0]+o,2.34,a[1]]);b.bar(steel,[a[0],2.36,a[1]],[c[0],2.36,c[1]],.07,.05,false);b.bar(steel,[a[0],.04,a[1]],[c[0],.04,c[1]],.06,.05,false)}
-  for(const [i,p] of L.entries()){b.slab(steel,p[0],1.22,p[1],.07,2.44,.07,'b');if(s.low)continue;b.bar(steel,[p[0]+.05*e,1.9,p[1]],[p[0]+1.15*e,.12,p[1]],.04,.04,false);b.slab(paint('concrete',0x8d8a82),p[0]+1.15*e,.14,p[1],.55,.28,.42,'b');if(i%3===1)b.slab(steel,p[0]-.10*e,2.52,p[1],.16,.12,.34)}}
+  for(const [i,p] of L.entries()){b.slab(steel,p[0]+.085*e,1.22,p[1],.07,2.44,.07,'b');if(s.low)continue;b.bar(steel,[p[0]+.05*e,1.9,p[1]],[p[0]+1.15*e,.12,p[1]],.04,.04,false);b.slab(paint('concrete',0x8d8a82),p[0]+1.15*e,.14,p[1],.55,.28,.42,'b');if(i%3===1)b.slab(steel,p[0]-.10*e,2.52,p[1],.16,.12,.34)}}
  // Sand is carried out on every hoof: over the paving lies a track of it.
  laid(s,{kind:'gravel',tone:0xc4b295,strewn:0x9a896c,cover:.55},[[[x-w/2+.2,z-.5],[x+w/2-.2,z-.5],[x+w/2+.9,z+26.6],[x+2.3,z+28.4],[x+.9,z+27.7],[x-.4,z+29.6],[x-1.9,z+28.1],[x-w/2-.9,z+27.2]]],.012)
  // Its back is a frame of black truss with the works of the lit head on it: cabinets, cables in loops, two fans.

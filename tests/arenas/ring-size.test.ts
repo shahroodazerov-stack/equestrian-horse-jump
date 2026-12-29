@@ -96,9 +96,9 @@ for(const site of [5,1].filter(s=>!stops[s].real)){
  }
 }
 // The places that are built from photographs have the boards of the real ring, in its real outline and at its height. From the sand
-// one looks at them everywhere but through the ways in (in Bercy it is a rail of black tubes over a low cloth), and nothing of the house stands on the sand.
+// one looks at them everywhere but through the ways in (in Bercy it is a rail of black tubes over a low cloth, and a curtain with boards before it closes the way in while they ride), and nothing of the house stands on the sand.
 for(const site of [7,8,32]){
- const f=floorAt(site),{out}=build(site),at=stops[site].name,line=f.outline!,n=line.length,house=['Al Shaqab','Hall in Palexpo','Hall in Bercy','LED boards','Grandstand frame','Greens','Planters'].flatMap(k=>out[k]??[]).filter(t=>max(...t.map(v=>v.y))>.12&&min(...t.map(v=>v.y))<.8&&t.some(v=>inside(f,v.x,v.z)>-6))
+ const f=floorAt(site),{out}=build(site),at=stops[site].name,line=f.outline!,n=line.length,house=['Al Shaqab','Hall in Palexpo','Hall in Bercy','Curtain of the gate','Boards of the gate','LED boards','Grandstand frame','Greens','Planters'].flatMap(k=>out[k]??[]).filter(t=>max(...t.map(v=>v.y))>.12&&min(...t.map(v=>v.y))<.8&&t.some(v=>inside(f,v.x,v.z)>-6))
  let open=0,looks=0,worst=0,run=0
  for(let i=0;i<n;i++){
   const [x0,z0]=line[i],[x1,z1]=line[(i+1)%n],l=Math.hypot(x1-x0,z1-z0);let nx=(z1-z0)/l,nz=-(x1-x0)/l;if(inside(f,(x0+x1)/2+nx*.5,(z0+z1)/2+nz*.5)>0){nx=-nx;nz=-nz}

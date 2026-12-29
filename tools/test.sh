@@ -9,6 +9,9 @@ npx --no-install tsx tests/venues.ts 5/8
 npx --no-install tsx tests/venues.ts 6/8
 npx --no-install tsx tests/venues.ts 7/8
 npx --no-install tsx tests/venues.ts 8/8
+npx --no-install tsx tests/arenas/way-in.test.ts 2/4
+npx --no-install tsx tests/arenas/way-in.test.ts 3/4
+npx --no-install tsx tests/arenas/way-in.test.ts 4/4
 npx --no-install tsx tests/challenge.ts 1/4
 npx --no-install tsx tests/challenge.ts 2/4
 npx --no-install tsx tests/challenge.ts 3/4

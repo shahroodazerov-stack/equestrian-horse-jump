@@ -156,8 +156,6 @@ function clock(s:Stage,screens:NonNullable<Built['screens']>){
  b.slab(paint('render',0xc9c8c0),0,y1+.02,0,2*w+2.3,.1,2*d+2.3);hip(f,{u0:-w-1.25,u1:w+1.25,o0:-d-1.25,o1:d+1.25,v:y1+.35,rise:3.9,flat:.45,tiles:maroon,trim:B,under:W,step:low?.8:.38})
  const y2=y1+3.7,q=2.0;for(const [i,t] of [0,PI/2,PI,-PI/2].entries()){const g=new Face(b,q*sin(t),0,q*cos(t),t);g.sheet(W,-q,y2,q,y2+4.1);for(const u of [-q,q-.2])g.box(B,u,u+.2,y2,y2+4.1,0,.07,'k');g.box(B,-q,q,y2+.6,y2+.8,0,.07,'k');g.box(B,-q,q,y2+3.85,y2+4.1,0,.07,'k');for(const e of [-1,1])for(const u of [-1,1]){b.bar(B,g.at(u*q*.95,y2+2.3+e*1.5,.03),g.at(u*q*.38,y2+2.3+e*.72,.03),.05,.16,false)}if(i!==2)dial(k,g,0,y2+2.3,1.25,low,paint('steel',0xc7a75a),'#1d2a30','#ffffff')}
  hip(f,{u0:-q-.6,u1:q+.6,o0:-q-.6,o1:q+.6,v:y2+4.2,rise:2.5,tiles:maroon,trim:B,under:W,step:low?.8:.38});b.pipe(P.zinc(),[[0,y2+6.6,0],[0,y2+8.0,0]],.05,6)
- // What sixty horses a day have made of the lawn under the tower and behind it: sand and trodden earth, wider where they wait.
- {const at=(z:number,e:number):Corner=>{const d=-z-107.4,w=(d<14?2.0:2.0+.09*(d-14))+.24*sin(z*1.3+e)+.13*sin(z*3.1+e*2);return [-4.8+e*w,z]},n=22,z=(i:number)=>-107.4-34*i/n;sheet(s,sanded({colour:0x8f7f69,ridden:.75,damp:.5}),[...Array.from({length:n+1},(_,i)=>at(z(i),-1)),...Array.from({length:n+1},(_,i)=>at(z(n-i),1))],.024,'Path of the riders')}
  // Leaves of iron bars at the way in, both open. The cart of the men who rake stands beside one of them (web/arena/real/at-work.ts).
  for(const e of [-1,1])railing({b,low} as Works,new Face(b,e*(w-1.7),0,d-.8,e*PI/2),e>0?.2:-3.4,e>0?3.4:-.2,0,0,0x1c2422,1.9,.14)
  end()
@@ -379,6 +377,9 @@ function patio(s:Stage){
 }
 // ---- the wall round the lawn, the brick and the gravel ----
 function ground(s:Stage){
+ // The path of the horses, under the tower and on to the road between the barns: sand between old sleepers, sunk and set by hand.
+ {const x=-4.8,z0=-111.6,z1=-140.4;sheet(s,sanded({colour:0x8f7f69,ridden:.75,damp:.5}),[[x-2.15,z0],[x+2.15,z0],[x+2.15,z1],[x-2.15,z1]],.024,'Path of the riders')
+  const {k,end}=works(s,71,[256,256]),{b,low}=k;for(const e of [-1,1])for(let i=0,z=z0;z>z1+.1;i++,z-=2.42){const q=(j:number)=>lot([i,e+2,j],5)-.5,t=.88+.24*lot([i,e+2,9],3);b.hue=[t,t*.985,t*.96];b.bar(paint('timber',0x6d5a45),[x+e*(2.24+.03*q(1)),.055+.03*q(2),z],[x+e*(2.24+.03*q(3)),.055+.03*q(4),max(z1,z-2.37)],.20,.17,false);if(!low)for(const o of [.22,2.12])b.slab(paint('steel',0x5b4a3e),x+e*2.24,.145,z-o,.035,.015,.035,'b')}b.hue=undefined;end('Path edge')}
  const {k,end}=begin(spot(s,0,0,0),()=>1,15),{b,low}=k,o=survey.outline!,line=lineOf(o,true),skin=paint('render',0xd9cfb9),cap=paint('precast',beige)
  const at=(p:Corner)=>{let q=0,m=1e9;for(let t=0;t<=line.length;t+=.1){const v=line.at(t),d=hypot(v[0]-p[0],v[2]-p[1]);if(d<m){m=d;q=t}}return q}
  // A low wall with a beige coping, broken where a stand of brick takes over.

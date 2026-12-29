@@ -18,6 +18,8 @@ export type Cabin={w:number,d:number,h:number,wall:number,
  skin:'panels'|'boards'|'ribs'|'plaster',trim?:number,foot?:number,plinth?:number,lift?:number,seed?:number,
  front?:readonly Opening[],back?:readonly Opening[],left?:readonly Opening[],right?:readonly Opening[],
  roof?:Roof|false,
+ // Without its front wall: that one is built by the caller.
+ open?:boolean,
  // Flat ones: how many machines stand on it, and whether there is a rail round it.
  machines?:number,rail?:boolean}
 export type Roof={kind:'hip'|'gable'|'flat',rise?:number,eave?:number,cover:number,skin?:'sheet'|'felt'|'tile',trim?:number,pipes?:readonly number[],lantern?:{s:number,h:number,rise:number,wall:number}}
@@ -81,10 +83,11 @@ export function cabin(k:Work,f:Face,o:Cabin){
  const g=up?new Face(b,...f.at(0,up,0),f.yaw):f
  if(up){for(const x of [-o.w/2+.25,0,o.w/2-.25])for(const q of [-.25,-o.d+.25])f.box(paint('concrete',0x9b978e),x-.2,x+.2,0,up,q-.2,q+.2,'b');f.box(paint('fibre',0x2c2e2e),-o.w/2+.1,o.w/2-.1,up*.35,up,-o.d+.1,-.1,'b')}
  const walls:[Face,number,readonly Opening[]][]=[[g,o.w,o.front??[]],[g.turned(0,0,-o.d,PI),o.w,o.back??[]],[g.turned(o.w/2,0,-o.d/2,PI/2),o.d,o.right??[]],[g.turned(-o.w/2,0,-o.d/2,-PI/2),o.d,o.left??[]]]
- for(const [i,[q,L,holes]] of walls.entries()){
+ for(const [i,[q,L,holes]] of walls.entries()){if(o.open&&!i)continue
   const wide=o.skin==='panels'?1.18:2.4,n=low?1:max(1,round(L/wide))
   // Every sheet has seen its own share of sun.
-  for(let j=0;j<n;j++){const u=-L/2+L*j/n;washed(b,grey(.94+.09*r(i*31+j,1)),()=>q.sheet(M,u,foot*.8,u+L/n,H,0))}
+  // Boards close the wall themselves: a sheet right behind them would show through on a long one.
+  if(low||o.skin!=='boards')for(let j=0;j<n;j++){const u=-L/2+L*j/n;washed(b,grey(.94+.09*r(i*31+j,1)),()=>q.sheet(M,u,foot*.8,u+L/n,H,0))}
   if(!low){
    if(o.skin==='panels')for(let j=1;j<n;j++){const u=-L/2+L*j/n;washed(b,grey(.55),()=>q.box(M,u-.009,u+.009,foot,H-.02,0,.003,'kbt'));washed(b,grey(1.06),()=>q.box(M,u+.009,u+.026,foot,H-.02,0,.008,'kbt'))}
    if(o.skin==='ribs')for(let u=-L/2+.14;u<L/2-.05;u+=.28)q.box(M,u-.045,u+.045,foot,H-.02,0,.028,'kbt')

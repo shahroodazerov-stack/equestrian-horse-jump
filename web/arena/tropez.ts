@@ -144,7 +144,7 @@ const tower={x:4.8,w:7.7,front:-18.2} as const
 function screen(k:Work,s:Stage){
  const {b,low}=k,f=new Face(b,tower.x,0,tower.front,0),W=tower.w/2,H=9.0,N=paint('canvas',navy),D=paint('steel',0x17191c)
  f.box(D,-W+.1,W-.1,0,H-.1,-2.9,-.06,'b');for(const [F,a] of [[f,W],[f.turned(W,0,-1.5,PI/2),1.5],[f.turned(-W,0,-1.5,-PI/2),1.5],[f.turned(0,0,-3,PI),W]] as const)curtain(k,F,-a,a,.02,H,.02,N,1.2)
- f.box(blue(),-W-.05,W+.05,H-.05,H+.08,-3.05,.05,'')
+ f.box(blue(),-W-.13,W+.13,H-.05,H+.08,-3.13,.13,'');for(const e of [-1,1])f.box(blue(),e*W-.06,e*W+.06,.02,H-.05,.0,.13,'b')
  // Steps for the three who win, with a white line on each.
  for(let i=0;i<4;i++){const o=.02+(3-i)*.62,y=.36*(i+1);f.box(D,-W+.35,W+.55,.02,y,o,o+.62,'bk');f.box(paint('sheet',0x3b3f45),-W+.35,W+.55,y-.03,y+.006,o+.56,o+.625,'')}
  // Where the first three stand: a box for each, signal red, with its number in white.
@@ -157,8 +157,13 @@ function screen(k:Work,s:Stage){
   c.textAlign='center';c.textBaseline='middle';c.fillStyle='#f3eeea';c.font='600 54px "Barlow Condensed",sans-serif';c.letterSpacing='7px';c.fillText('RAMATUELLE',w*.5,q*.095);c.letterSpacing='0px'
   const list=['PELISSERO','Figuières','MINOUCHE','Audiffret','CSI5*'];for(let j=0;j<5;j++)for(let i=0;i<7;i++){const t=list[(i*2+j*3)%5];c.globalAlpha=.86;c.font=(t===t.toUpperCase()?'600 24px "Barlow Condensed",sans-serif':'italic 400 26px "EB Garamond",serif');c.fillText(t,w*(i+.5+(j%2?.0:.0))/7,q*(.30+.14*j))}c.globalAlpha=1;void h})
  k.print.quad(f.at(-W+.58,1.45,.06),f.at(W-.58,1.45,.06),f.at(W-.58,4.70,.06),f.at(-W+.58,4.70,.06),face)
- // Loudspeakers and a mast for the wind on its top.
- for(const e of [-1,1])f.box(paint('canvas',0x141518),e*2.9-.25,e*2.9+.25,H+.1,H+.75,-1.2,-.6,'b');b.pipe(steel(),[f.at(.6,H,-2),f.at(.6,H+1.5,-2)],.025,5);b.turn(D,...([f.at(.6,0,-2)[0],f.at(.6,0,-2)[2]] as [number,number]),[[0,H+1.4],[.12,H+1.45],[.12,H+1.62],[0,H+1.68]],low?6:9)
+ // On its top the camera under its dome on a short mast, the one that looks down the ring, and a lamp in its fork (0111).
+ {const S=paint('steel',0xc4c9cb),K=paint('fibre',0x1f2224),n=low?6:12,round_=(u:number,o:number,p:readonly (readonly [number,number])[],m=S)=>b.turn(m,f.at(u,0,o)[0],f.at(u,0,o)[2],p.map(([r,y])=>[r,H+y] as [number,number]),n)
+  round_(-2.64,-.55,[[.13,.08],[.13,.10],[.028,.11],[.024,.80],[.05,.81],[.085,.84],[.085,.93],[.10,.94],[.10,1.02],[.06,1.07],[0,1.08]]);round_(-2.64,-.55,[[0,.70],[.045,.715],[.072,.76],[.078,.81]],K);if(!low)b.pipe(K,[f.at(-2.61,H+.76,-.55),f.at(-2.55,H+.45,-.58),f.at(-2.60,H+.10,-.62),f.at(-2.3,H+.09,-1.4)],.009,4)
+  for(const [x,z] of [[-.20,.12],[.20,.12],[0,-.22]] as const)b.bar(K,f.at(.15+x,H+.08,-.6+z),f.at(.15,H+.40,-.6),.022,.022);round_(.15,-.6,[[.05,.38],[.055,.43],[.02,.44]],K);f.box(K,.06,.24,H+.44,H+.60,-.78,-.42,'');f.box(S,.045,.255,H+.60,H+.615,-.80,-.30,'');b.pipe(K,[f.at(.15,H+.52,-.42),f.at(.15,H+.515,-.27)],.052,low?6:10,.06,true)
+  for(const e of [-1,1])b.bar(S,f.at(2.62+e*.24,H+.12,-.55),f.at(2.62+e*.24,H+.52,-.55),.035,.012);b.bar(S,f.at(2.62-.24,H+.12,-.55),f.at(2.62+.24,H+.12,-.55),.035,.012);{const q=f.turned(2.62,H+.46,-.55,0),y=(v:number,o:number)=>[v*.92-o*.39,v*.39+o*.92] as const,P=(u:number,v:number,o:number)=>{const [V,O]=y(v,o);return q.at(u,V,O)}
+   b.quad(K,P(-.21,-.17,.10),P(.21,-.17,.10),P(.21,.17,.10),P(-.21,.17,.10));b.quad(paint('glass',0xbfc9cb),P(-.18,-.14,.104),P(.18,-.14,.104),P(.18,.14,.104),P(-.18,.14,.104));for(const [A,B] of [[[-.21,-.17],[.21,-.17]],[[.21,-.17],[.21,.17]],[[.21,.17],[-.21,.17]],[[-.21,.17],[-.21,-.17]]] as const)b.quad(K,P(A[0]*.7,A[1]*.7,-.10),P(B[0]*.7,B[1]*.7,-.10),P(B[0],B[1],.10),P(A[0],A[1],.10));b.quad(K,P(.147,-.119,-.10),P(-.147,-.119,-.10),P(-.147,.119,-.10),P(.147,.119,-.10))
+   if(!low)for(let i=0;i<7;i++){const u=-.13+.043*i;b.quad(K,P(u,-.12,-.17),P(u,-.12,-.10),P(u,.12,-.10),P(u,.12,-.17));b.quad(K,P(u,-.12,-.10),P(u,-.12,-.17),P(u,.12,-.17),P(u,.12,-.10))}}}
  return {x:tower.x,y:6.80,z:tower.front+.10,yaw:0,w:7.3,h:4.10}
 }
 function pergola(k:Work,f:Face,u0:number,u1:number,d:number,v:number,seed:number,green:Green){
