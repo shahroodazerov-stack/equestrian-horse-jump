@@ -158,7 +158,7 @@ export const spots:Record<string,Spot>={
  tokyo:{plate:46,turn:-70,pull:1.1,sun:[-128,70],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0006,{relief:.9,glare:1.9,body:2.2,foot:.62,even:.35,round:1.15,milk:-.35,clear:.4}),clouds:[.16,.60],crowd:1.5,mood:{blue:158,film:[.30,.85,.055,.86],canopy:[.92,3.3,3.2,.004],sap:[.60,.64,.50]}},
  // Two in the afternoon in October, dry and clear, a white sun half way up on the right. What lies far off beyond the paddocks is a
  // little paler with dust.
- sydney:{plate:51,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.14,.0004,{polar:-.10,pale:.30,clear:.5,milk:0,relief:1,wash:[[.54,1.0,1.94],[.68,1.03,1.56],1]}),clouds:false,mood:{film:[.34,.85,.044,.85],contrast:1.06,blue:149,canopy:[.9,2.6,2.1,.003],sap:[.54,.55,.32]}},
+ sydney:{plate:51,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.14,.0004,{polar:-.10,pale:.30,clear:.5,milk:0,relief:1,wash:[[.54,1.0,1.94],[.68,1.03,1.56],1]}),clouds:false,mood:{film:[.34,.85,.044,.85],contrast:1.06,blue:149,canopy:[.9,2.6,2.1,.003],sap:[.86,.66,.30]}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
@@ -244,7 +244,7 @@ export const evenings:Record<string,Spot>={
  stgallen:later('stgallen',32,0,[141,15],{sun:5.4,tint:[1.27,.98,.64],sky:1.42,exposure:1.70,milk:.15},{blue:182},{crowd:.56}),
  // The heat is over and the day visitors have gone home. The sun stands just over the gums and lies flat across the sand.
  /* Set beside photograph 0853, a jump-off at Horsley Park with the sun in the west 19 degrees up: pale rough sand, and the shade on it grey and not brown. */
- sydney:{plate:41,turn:0,pull:1.8,sun:[58,19],sand:[.94,1.02,1.26],rig:s(5.3,[1.13,1,.80],.70,1.60,.0004,{polar:.05,clear:.3,even:.3}),clouds:false,row:'late',lamps:true,mood:{blue:190,fill:.09,toe:3.0,calm:.5,bed:[1.5,1.15,1.2],open:1.08,cool:.09,sky:.92,canopy:[1.15,1.6,.6,.003],sap:[.58,.80,.68]}},
+ sydney:{plate:41,turn:0,pull:1.8,sun:[58,19],sand:[.94,1.02,1.26],rig:s(5.3,[1.13,1,.80],.70,1.60,.0004,{polar:.05,clear:.3,even:.3}),clouds:false,row:'late',lamps:true,mood:{blue:190,fill:.09,toe:3.0,calm:.5,bed:[1.5,1.15,1.2],open:1.08,cool:.09,sky:.92,canopy:[1.15,1.6,.6,.003],sap:[.82,.84,.78]}},
  // Seven in June. The sun stands over the roof on his right and has gone from half of the sand; the towers and the stand on the
  // left glow under a blue sky, and the lamps are on because the last class ends at nine.
  stockholm:{plate:41,sun:[69,15],rig:s(5.2,[1.17,1,.79],1.10,1.46,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,sand:[1.02,.90,.79],mood:{open:1.08,cool:.05,sky:.84,contrast:1.16}},
