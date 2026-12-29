@@ -103,9 +103,9 @@ function piecesOf(s:Scan):Record<Wear,Piece>{
  for(let i=0;i<l.length;i+=3)if([0,1,2].every(k=>trunk.has(s.limb[l[i+k]*4])))faces.push([at(l[i]),at(l[i+1]),at(l[i+2])])
  const reach=(y:number,c:number,way:0|2,side=1)=>{const o=way?0:2;let far=0;for(const [a,b,d] of faces){const x1=b[1]-a[1],y1=b[o]-a[o],x2=d[1]-a[1],y2=d[o]-a[o],n=x1*y2-x2*y1;if(abs(n)<1e-9)continue;const u=((y-a[1])*y2-(c-a[o])*x2)/n,v=((c-a[o])*x1-(y-a[1])*y1)/n;if(u>=-.01&&v>=-.01&&u+v<=1.01)far=max(far,side*(a[way]+u*(b[way]-a[way])+v*(d[way]-a[way])))}return far}
  // The cap: the same shape as on the heads of the public.
- {const rings=[0,.14,.27,.34,.42,.55,.60,line,.67,.78,.90,1],n=22,g=new T.BufferGeometry(),p:number[]=[],uv:number[]=[],index:number[]=[]
-  rings.forEach((t,i)=>{for(let j=0;j<=n;j++){const q=j/n*2*PI,[x,y,z]=hatAt('cap',t,q);p.push(fx+x*size,fy+y*size,fz+z*size);uv.push(t,cos(q));if(i&&j<n){const a=(i-1)*(n+1)+j,b=a+1,c=a+n+1;index.push(a,b,c,b,c+1,c)}}})
-  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);/* The crown is one point, and a corner without a face has no side of its own. */g.computeVertexNormals();for(let j=0;j<=n;j++)g.attributes.normal.setXYZ(j,0,1,0);add(out.cap,g,B.head,(_,u)=>[0xffffff,u.x>line&&u.y>.38?second:first])
+ {const rings=[0,.07,.14,.21,.28,.35,.43,.52,.60,line,.67,.78,.90,1],n=36,g=new T.BufferGeometry(),p:number[]=[],uv:number[]=[],index:number[]=[]
+  rings.forEach((t,i)=>{for(let j=0;j<=n;j++){const q=j/n*2*PI,[x,y,z]=hatAt('cap',t,q);p.push(fx+x*size,fy+y*size,fz+z*size);uv.push(t,j/n);if(i&&j<n){const a=(i-1)*(n+1)+j,b=a+1,c=a+n+1;index.push(a,b,c,b,c+1,c)}}})
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);/* The crown is one point, and a corner without a face has no side of its own. */g.computeVertexNormals();for(let j=0;j<=n;j++)g.attributes.normal.setXYZ(j,0,1,0);/* How far from a seam, how far from the middle, how far to the front. */add(out.cap,g,B.head,(_,u)=>{const q=u.y*2*PI,f=cos(q);return [Math.round(255*abs(sin(3*q)))<<16|Math.round(254*u.x)<<8|Math.round(127*f+127),u.x>line&&f>.38?second:first]})
   const knob=new T.SphereGeometry(.007,8,5,0,2*PI,0,PI/2);knob.scale(1,.6,1);knob.translate(fx+hatAt('cap',0,0)[0]*size,fy+hatAt('cap',0,0)[1]*size-.001,fz);add(out.cap,knob,B.head,0xffffff,second)}
  // Dark glasses. Six shapes as they are sold on a beach and at a petrol station, each for some of them. They rest on the nose and stay clear of
  // brow and cheek: laid by a rule and not by the face, half of each glass was under the skin and what was left had ragged edges.
@@ -223,14 +223,14 @@ function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:num
   s.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,worn;uniform float grain;uniform vec4 mean[${layers}];uniform vec4 brim[${layers}];
- varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_,lines_,hair_;
+ varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_,lines_,hair_,cap_;
  float hash_(float n){return fract(sin(n*12.9898)*43758.5453);}float lane_(float x){float i=floor(x),f=x-i;return mix(hash_(i),hash_(i+1.),f*f*(3.-2.*f));}
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
 ${crowdLight}
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+s.fragmentShader.replace('#include <map_fragment>',`
   vec4 how=SLOT(55),own=SLOT(64);if(how.x<1.&&grit(gl_FragCoord.xy)>=how.x)discard;
-  int me=int(layer_+.5);vec4 seen_=texture(tiles,vec3(on_,layer_),-.5);vec3 c_=seen_.rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;lines_=0.;hair_=0.;
+  int me=int(layer_+.5);vec4 seen_=texture(tiles,vec3(on_,layer_),-.5);vec3 c_=seen_.rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;lines_=0.;hair_=0.;cap_=0.;
   if(code<.5){
    ${book?'// The tips of their hair are painted on thin sheets.\n   if(seen_.a<.42)discard;':''}
    // Under a cap there is no hair, or it would come through.
@@ -256,7 +256,10 @@ ${crowdLight}
    // Skin gives back a third of the light and no more. In a studio it was lit until it was as light as paper, and under our sun arms were chalk.
    // How light it is there says the skin round about and not the point itself, or brows, lids and lips fade with the forehead and a face has no features at five metres.
    {const vec3 L=vec3(.2126,.7152,.0722);float y_=max(dot(c_,L),1e-3),b_=y_;if(skin_>.2&&around.w<18.)b_=mix(clamp(dot(texture(tiles,vec3(on_,layer_),3.).rgb,L),y_*.5,y_*2.),y_,smoothstep(10.,18.,around.w));
-    float t_=b_<.24?1.:.42+.1392/b_;c_=mix(c_,pow(max(c_/y_,0.),vec3(1.14))*y_*t_,skin_);}
+    // Seventy cheeks in the sun on photographs of these rings have 201, 148 and 126, ours had 242, 173 and 135, in the shade 134, 86 and 54. What a studio
+    // lamp and the curve of the film add to the red and take from the blue comes off here.
+    float t_=b_<.20?1.:.30+.14/b_;vec3 k_=max(c_,vec3(1e-3)),q_=k_;float gb_=k_.g/k_.b,rg_=k_.r/k_.g,fair_=smoothstep(.03,.18,b_);
+    q_.r=k_.g*mix(rg_,1.60+.55*(rg_-1.60),step(1.60,rg_));q_.b=k_.g/mix(gb_,1.24+mix(.6,.22,fair_)*(gb_-1.24),step(1.24,gb_));q_*=y_/max(dot(q_,L),1e-3);c_=mix(c_,q_*t_,skin_);}
    // Arms of the library are pink as if they had been scalded: three and a half times as much red as green, where skin in the sun has twice as much, and dark skin a little more.
    if(skin_>.1){float y_=max(dot(c_,vec3(.2126,.7152,.0722)),1e-3),most_=mix(2.75,2.05,smoothstep(.05,.22,y_)),red_=c_.r/max(c_.g,1e-3);if(red_>most_){float g_=c_.r/(most_+.22*(red_-most_));vec3 k_=vec3(c_.r,g_,min(c_.b*g_/max(c_.g,1e-3),g_/1.32));k_*=y_/max(dot(k_,vec3(.2126,.7152,.0722)),1e-3);c_=mix(c_,k_,skin_);}}
   hair_=cloth.b;gloss_=max((1.-covered)*.35,cloth.b*clamp(.42+.9*lines_,.05,.85));
@@ -266,9 +269,15 @@ ${crowdLight}
    {float up_=rest_.y-mean[me].w,pale_=(1.-covered)*smoothstep(.34,.52,l)*(1.-smoothstep(.100,.112,up_));c_*=mix(vec3(1.),mix(vec3(.80,.77,.71),vec3(.36,.37,.40)*(.82+.36*fract(own.x*37.+.3)),smoothstep(.021,.025,up_)),pale_);c_*=1.-.45*pale_*exp(-pow((up_-.023)/.0035,2.));}
   }else if(code<1.5)c_=tone_.rgb*tone_.rgb;
   else if(code<2.5){c_=tone_.rgb*tone_.rgb;gloss_=1.;}
-  else c_=code<3.5?SLOT(66).rgb:SLOT(67).rgb;
+  else{c_=code<3.5?SLOT(66).rgb:SLOT(67).rgb;
+   // A cap is six pieces of cotton with a seam between them, a dark line where the band lies on the brow, rows of stitches on the peak and an edge that is
+   // bound. It has been washed and has lain in a car: the top is bleached and nothing on it is as smooth as a helmet.
+   if(tone_.g<.998&&around.w<20.){float t_=tone_.g*255./254.,near_=1.-smoothstep(5.,20.,around.w),up_=1.-smoothstep(.63,.655,t_),d_=.6*lane_(rest_.x*61.+own.x*40.+2.*lane_(rest_.z*47.))+.4*lane_(rest_.z*83.+3.*lane_(rest_.y*71.+own.x*9.));
+    cap_=near_*(d_-.5)*up_;c_=mix(c_,vec3(dot(c_,vec3(.3,.5,.2)))*1.2+.010,(.10+.24*hash_(own.x*13.))*(.5+d_)*smoothstep(.62,.15,t_)*up_);c_*=1.+.30*cap_;
+    c_*=1.-near_*up_*(.38*(1.-smoothstep(.03,.17,tone_.r))*smoothstep(.06,.16,t_)+.24*exp(-pow((t_-.612)/.022,2.)));
+    float r_=(t_-.65)/.35*7.;c_*=1.-(1.-up_)*(.16*(1.-smoothstep(.06,.20,abs(fract(r_)-.5)))*(1.-smoothstep(4.,8.,around.w))*step(.5,r_)+.20*smoothstep(.955,.975,t_));}}
   diffuseColor.rgb=mix(c_,vec3(dot(c_,vec3(.2126,.7152,.0722))),.08*smoothstep(18.,75.,around.w))*SLOT(54).y;
-  vec3 lean_=normalize(slope_);
+  vec3 lean_=normalize(slope_);if(cap_!=0.)lean_=normalize(lean_+cap_*vec3(.55,.2,-.5));
   // And it takes its light from the round of the head, not from the way each sheet happens to lie.
   if(tone_.w<.5&&cloth.b>.05){vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);vec3 k_=at_-SLOT(62).xyz;float l_=max(length(k_),.01);k_/=l_;lean_=normalize(mix(lean_,vec3(s,0.,c)*k_.x+vec3(0.,k_.y,0.)+vec3(-c,0.,s)*k_.z*sign(SLOT(53).w),.75*min(1.,cloth.b*1.4)*smoothstep(.24,.15,l_)));}
   {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),f=sign(SLOT(53).w);vec3 n=vec3(lean_.x*s+lean_.z*c,lean_.y,f*(-lean_.x*c+lean_.z*s));
