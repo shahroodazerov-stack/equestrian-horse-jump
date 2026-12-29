@@ -218,10 +218,10 @@ export function scanned(present:number[],stage:{value:T.DataTexture},slots:numbe
   hide(){for(const b of there)b.mesh.visible=false},
   begin(pass:0|1){for(const b of there)b.begin(pass)},end(pass:0|1){for(const b of there)b.end(pass)},
   // `far` is how many metres it is to the eye behind the lens. A photographed body has fewer triangles to begin with. From thirty metres on one
-  // of the public is seventy dots high and goes with the body that was made for the shadows.
-  draw(row:number,i:number,far:number,has:readonly Wear[]){const {b,k}=of[i];return books[b]!.draw(0,row,k,b?far<5?0:far<14?1:far<29?2:3:far<6.5?0:far<24?1:2,has)},
-  // The small picture of the sun, for one book: `each` says who is in it. The public has a coarse body of its own for it, a fifth of the
-  // triangles, made so that its outline stays: on the ground nobody can tell one from the other.
+  // of them is seventy dots high and goes with the coarse body that also makes the shadows (tools/assets/people/shade.mjs).
+  draw(row:number,i:number,far:number,has:readonly Wear[]){const {b,k}=of[i];return books[b]!.draw(0,row,k,b?far<5?0:far<14?1:far<29?2:3:far<6.5?0:far<20?1:far<33?2:3,has)},
+  // The small picture of the sun, for one book: `each` says who is in it. The public has its coarse body for it, made so that its
+  // outline stays: on the ground nobody can tell one from the other. Who was scanned finely stands nearer and keeps the folds that shade him.
   shade(book:Company_,each:(add:(row:number,i:number)=>void)=>void){book.begin(1);each((row,i)=>{const {b,k}=of[i];if(books[b]===book)book.draw(1,row,k,b?3:1,[])});book.end(1);book.use(1)},
   fill(r:T.WebGLRenderer){for(const b of there)b.fill(r)}}
 }
