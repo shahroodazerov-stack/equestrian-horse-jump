@@ -477,7 +477,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  if(standard){mat.roughness=1;mat.metalness=0}
  // Many lamps from all sides light a hollow a little, one sun not at all.
  const site=course.circuit?.site??0,court=course.mode===1,lay=layout(course,g),rake=harrow(site),box=railBox(course),many=g.lamps||!g.sun||stops[site].hall||lateUnderGlass(course)?1:0,tile=treadOf(g,height,standard?2048:1024,many),near=standard?closeUp(course,g,lay,sheets,tile,many):undefined
- if(rake.low&&g.sun&&g.sun.y<.4&&rake.comb&&!court)rake.grit*=rake.low;else rake.low=0
+ if(rake.low&&g.sun&&g.sun.y<.4*g.sun.length()&&rake.comb&&!court)rake.grit*=rake.low;else rake.low=0
  const drag=sheets.rows&&rake.comb&&!court?rowsOf(sheets.rows,standard):undefined,upright=!!rake.upright&&standard,before=rake.rides&&!court?rides(course,g,rounds):undefined
  if(drag){const all=tile.again;tile.again=()=>{all();drag.again()}}
  tiles.set(mat,tile);if(near)beds.set(mat,near);if(drag)furrows.set(mat,drag)
@@ -623,7 +623,11 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     if(w_>.004){${upright?'float s0_=max(ax_*1.4,.026),s1_=s0_*.8*ay_/ax_,still_=1.-.68*smoothstep(.040,.115,ax_),n_=standing(q,s0_,s1_,41.),m_=standing(q,s0_*2.3,s1_*2.3,9.)':'float n_=mix(groundNoise(q*a_+41.),groundNoise(q*a_*.5+41.),h_),m_=mix(groundNoise(q*a_*.43+9.),groundNoise(q*a_*.215+9.),h_)'},spot_=smoothstep(.66,.84,.60*n_+.40*m_)*${rake.trails?`mix(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn),.07+1.15*smoothstep(.22,.74,.26*a3_+.10*a1_+.62*worn)*(1.75-1.5*bows_),${n(rake.trails)})`:'(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn))'};
     diffuseColor.rgb*=1.+w_*${upright?'(1.07-.45*smoothstep(.012,.030,ax_))*still_':'.40'}*(n_-.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(${rake.lump.map(v=>n(v*.72)).join()}),spot_*min(1.,w_)*${upright?'.9*still_':'.9'});}}`:''}
    ${rake.low?`// In low sun the lumps and the ridges of the drag, a hand to an arm long, throw shadows. From a stand they lie on the sand as light and dark patches.
-   {float far_=smoothstep(.006,.022,px);if(far_>.01)diffuseColor.rgb*=max(.4,1.+far_*(1.05*(groundNoise(vec2(comb_.x*3.3,comb_.y*.7)+17.)-.5)+.75*(groundNoise(q*4.7+61.)-.5)+.60*(groundNoise(q*11.3+3.)-.5)*(1.-smoothstep(.05,.12,px)))*vec3(1.02,1.,.94));}`:''}
+   {float far_=smoothstep(.006,.022,px);
+    if(far_>.01){float rough_=.55+.9*smoothstep(.30,.70,.6*groundNoise(q*.23+71.)+.4*a2_),fine_=1.-smoothstep(.05,.14,px),
+     lump_=1.15*(groundNoise(vec2(comb_.x*3.1,comb_.y*.8)+17.)-.5)+.95*(groundNoise(q*5.3+61.)-.5)+.95*(groundNoise(q*12.7+3.)-.5)*fine_;
+     // The dark is deep and narrow, the light wide and pale: dry sand on top, the shade of a clod behind it.
+     lump_=lump_>0.?.62*lump_:1.25*lump_;diffuseColor.rgb*=max(.34,1.+far_*rough_*lump_)*mix(vec3(1.),vec3(1.04,1.,.90),far_*clamp(-lump_,0.,1.));}}`:''}
    ${rake.chips&&near?`// Felt, cut small, holds this sand together. The flakes come to the top and lie there like leaves: pale, each at its own slant,
    // with its shadow on one side. From twenty metres they are one colour with the sand.
    {float seen_=1.-smoothstep(.006,.020,px),over_=0.,foot_=0.;vec2 tip_=vec2(0.);
