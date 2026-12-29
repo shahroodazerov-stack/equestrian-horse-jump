@@ -21,8 +21,8 @@ export const navy=0x1b2c55,red=0xb3202c
 const navy_='#1b2c55',red_='#b3202c'
 export const cloth=(i:number)=>[navy,0xf0f0ec,navy,red,navy,0xf0f0ec,red][i%7]
 // What the tables wear and what is hired to sit on, and how close they stand: on photographs of Miami brown linen down to the floor and chairs of
-// white plastic, a hand's breadth between one party and the next; in Mexico light wood. `full`: how many of the chairs are taken, from the rail to the back.
-const hired:Record<number,{cloth?:number,petals?:readonly number[],shell?:number,wood?:number,pad?:number,gap?:number,full?:readonly number[]}>={20:{cloth:0x8f7f6c,petals:[0xf4f1e8,0xe8e4d2,0xc9d39a],shell:0xeceeee,gap:3.1,full:[.97,.92,.82]},21:{petals:[0xf3eef0,0xd9a9b8,0xb98bb0,0xf4f1e8],gap:3.3,full:[.95,.88,.76]},22:{cloth:0xdcd5c6,petals:[0xc2255c,0xe0702a,0xe8b53a,0xb0243c],wood:0xb39166,pad:0xe9e3d6},23:{petals:[0xd9542b,0xe58a3a,0xf0d9a8,0xc23a3a]}}
+// white plastic, a hand's breadth between one party and the next; in Mexico slats of red-brown wood. `full`: how many of the chairs are taken, from the rail to the back.
+const hired:Record<number,{cloth?:number,petals?:readonly number[],shell?:number,wood?:number,pad?:number,gap?:number,full?:readonly number[]}>={20:{cloth:0x8f7f6c,petals:[0xf4f1e8,0xe8e4d2,0xc9d39a],shell:0xeceeee,gap:3.1,full:[.97,.92,.82]},21:{petals:[0xf3eef0,0xd9a9b8,0xb98bb0,0xf4f1e8],gap:3.3,full:[.95,.88,.76]},22:{cloth:0xdcd5c6,petals:[0xc2255c,0xe0702a,0xe8b53a,0xb0243c],wood:0x7d4e36,pad:0x4a3c33},23:{petals:[0xd9542b,0xe58a3a,0xf0d9a8,0xc23a3a]}}
 export type Tour=ReturnType<typeof tour>
 export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:ReturnType<typeof garden>){
  const {b,low}=k,A=alloy(),tag='tour'+site,houses=boardsAt(site),tables:At[]=[],seats:At[]=[],inside=room(s,k,g)
@@ -133,7 +133,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
   // The print of such a scaffold from edge to edge: deep blue that pales towards the top where the light comes through, darker where two
   // lengths overlap, two names beside one another in each of three rows, and the creases of net that is tied to tubes.
   net(wide:number,high:number,seed=site){
-   return k.print.face(tag+'gauze'+seed+round(wide*10),340,round(340*high/wide),(c,w,H)=>{c.fillStyle='#16264f';c.fillRect(0,0,w,H);const g=c.createLinearGradient(0,0,w*.35,H);g.addColorStop(0,'rgba(20,24,52,.55)');g.addColorStop(.45,'rgba(38,72,150,.35)');g.addColorStop(1,'rgba(44,96,190,.62)');c.fillStyle=g;c.fillRect(0,0,w,H)
+   return k.print.face(tag+'gauze'+seed+round(wide*10),340,round(340*high/wide),(c,w,H)=>{const sea=site===20;c.fillStyle=sea?'#1a3164':'#16264f';c.fillRect(0,0,w,H);const g=c.createLinearGradient(0,0,w*.35,H);g.addColorStop(0,sea?'rgba(22,34,74,.45)':'rgba(20,24,52,.55)');g.addColorStop(.45,sea?'rgba(36,84,176,.50)':'rgba(38,72,150,.35)');g.addColorStop(1,sea?'rgba(48,116,222,.80)':'rgba(44,96,190,.62)');c.fillStyle=g;c.fillRect(0,0,w,H)
     c.save();c.globalAlpha=.30;c.strokeStyle='#6f95d8';c.lineWidth=1.6;for(let i=0;i<26;i++){c.beginPath();c.moveTo(w*(.05+.05*i),H*1.02);c.quadraticCurveTo(w*(.3+.034*i),H*(.80-.006*i),w*(.62+.02*i),H*(.70+.013*i));c.stroke()}c.restore()
     c.fillStyle='rgba(8,12,30,.45)';c.fillRect(w*.497,0,4,H);for(let i=0;i<2;i++)for(let j=0;j<3;j++)stack(c,houses[(i*2+j*3+1+seed)%houses.length],w*(.25+.5*i),H*(.17+.30*j),w*.34,H*.050,'#dfe4ee')
     creased(c,w,H,wide,seed+3)})

@@ -12,6 +12,7 @@ import {forRing} from '../../view/ring-files'
 import type {Stage} from './stage'
 import {aside} from './yard'
 import {crate} from './crate'
+import {coolbox} from './coolbox'
 
 export type Gear='camera'|'tripod'|'case'|'trunk'|'chair'|'director'|'stool'|'bag'|'crate'|'carton'|'cart'|'truck'|'generator'|'hose'|'hose-flat'|'extinguisher'|'barrow'|'broom'|'quad'|'golf'|'ambulance'|'head'|'array'|'speaker'|'cooler'|'cone'|'cable'|'can'|'toolbox'|'pot'|'terrace'
 export type Put={kind:Gear,x:number,y?:number,z:number,yaw?:number,
@@ -34,7 +35,7 @@ function shape(name:Gear,far:number){
   for(let k=0;k<p.n;k++){for(let j=0;j<3;j++){P[3*k+j]=p.at[j]+d.getUint16(16*k+2*j,true)/65535*p.s;N[4*k+j]=d.getInt8(16*k+8+j)}N[4*k+3]=v[16*k+6]*127;U[2*k]=d.getUint16(16*k+12,true);U[2*k+1]=d.getUint16(16*k+14,true)}
   const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(P,3));q.setAttribute('normal',new T.BufferAttribute(N,4,true));q.setAttribute('uv',new T.BufferAttribute(U,2,true));q.setIndex(new T.BufferAttribute(new Uint32Array(i.buffer),1));q.computeBoundingSphere();q.computeBoundingBox();shapes.set(p.name+p.far,q)
  }
- for(const f of [0,1])shapes.get('crate'+f)?.dispose(),shapes.set('crate'+f,crate(f))
+ for(const f of [0,1]){for(const k of ['crate','cooler'])shapes.get(k+f)?.dispose();shapes.set('crate'+f,crate(f)).set('cooler'+f,coolbox(f))}
  return shapes.get(key)!
 }
 // How wide, high and deep a thing is, or nothing where the file is not there (in a test, for example).
@@ -45,16 +46,23 @@ function coat(){
  if(cloth)return cloth
  const m=cloth=new T.MeshStandardMaterial({map:skin![0],normalMap:skin![1],roughness:1,metalness:1,side:T.DoubleSide});m.name='Gear'
  m.onBeforeCompile=q=>{
-  q.fragmentShader='vec2 worn_;\n'+q.fragmentShader
+  q.fragmentShader='vec2 worn_;vec4 own_;\n'+q.fragmentShader
    // One metre away a texel is as large as a thumb, and the blocks the picture was packed in showed on every plain panel. There the hue
    // comes from the next smaller picture, which is smooth, and a little grain of old paint lies on it.
    .replace('#include <map_fragment>',`#include <map_fragment>
    {vec2 t_=vMapUv*vec2(textureSize(map,0)),d_=fwidth(t_);float big_=smoothstep(.9,.35,max(d_.x,d_.y));if(big_>0.){vec3 s_=textureLod(map,vMapUv,2.).rgb,m_=mix(diffuseColor.rgb,textureLod(map,vMapUv,1.).rgb,.6);const vec3 y_=vec3(.2126,.7152,.0722);
-    float g_=fract(sin(dot(floor(t_*7.),vec2(12.9898,78.233)))*43758.5453)-.5;diffuseColor.rgb=mix(diffuseColor.rgb,s_*clamp(dot(m_,y_)/max(dot(s_,y_),.003),.35,2.2)*(1.+.07*g_),big_);}}`)
+    float g_=fract(sin(dot(floor(t_*7.),vec2(12.9898,78.233)))*43758.5453)-.5;diffuseColor.rgb=mix(diffuseColor.rgb,s_*clamp(dot(m_,y_)/max(dot(s_,y_),.003),.35,2.2)*(1.+.07*g_),big_);}}
+   // The empty foot of the picture stands for plain plastic, in four colours: the first takes the tint, the others keep their own. Rubbed
+   // here and there, and the dust of the ring sits low down.
+   own_=vec4(0.);if(vMapUv.y>.80){float i_=floor(vMapUv.x*8.);vec2 f_=vec2(fract(vMapUv.x*8.),(vMapUv.y-.81)/.18),q_=f_*vec2(9.,5.),k_=floor(q_),e_=fract(q_);e_=e_*e_*(3.-2.*e_);
+    #define H_(a) fract(sin(dot(a,vec2(12.9898,78.233)))*43758.5453)
+    float n_=mix(mix(H_(k_),H_(k_+vec2(1.,0.)),e_.x),mix(H_(k_+vec2(0.,1.)),H_(k_+1.),e_.x),e_.y);
+    vec3 c_=i_<.5?vec3(.86):i_<1.5?vec3(.74,.74,.715):i_<2.5?vec3(.22,.23,.24):vec3(.02);c_*=.90+.16*n_;c_=mix(c_,vec3(.36,.31,.24),.42*smoothstep(.42,.0,f_.y+.30*n_-.08));own_=vec4(c_,i_<.5?.5:1.);worn_.x=n_;diffuseColor.rgb=c_;}`)
+   .replace('#include <color_fragment>','#include <color_fragment>\n if(own_.a>.9)diffuseColor.rgb=own_.rgb;')
    // The second picture: slope across and up, roughness, metal.
-   .replace('#include <roughnessmap_fragment>','worn_=texture2D(normalMap,vNormalMapUv).ba;float roughnessFactor=clamp(worn_.x,.09,1.);')
+   .replace('#include <roughnessmap_fragment>','if(own_.a>0.)worn_=vec2(.36+.22*worn_.x,0.);else worn_=texture2D(normalMap,vNormalMapUv).ba;float roughnessFactor=clamp(worn_.x,worn_.y<.3?.42:.09,1.);/* a garden chair is dull plastic: polished it showed the clouds like chrome */')
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=worn_.y;')
-   .replace('#include <normal_fragment_maps>','{vec3 e_;e_.xy=texture2D(normalMap,vNormalMapUv).xy*2.-1.;e_.z=sqrt(max(.05,1.-dot(e_.xy,e_.xy)));normal=normalize(tbn*e_);}')
+   .replace('#include <normal_fragment_maps>','if(own_.a<=0.){vec3 e_;e_.xy=texture2D(normalMap,vNormalMapUv).xy*2.-1.;e_.z=sqrt(max(.05,1.-dot(e_.xy,e_.xy)));normal=normalize(tbn*e_);}')
  }
  m.customProgramCacheKey=()=>'gear';return m
 }
@@ -68,7 +76,7 @@ export function gear(s:Pick<Stage,'sc'|'root'|'low'>,list:readonly Put[]){
  list.forEach((p,i)=>{
   mesh.addInstance(ids.get(p.kind)!.at(-1)!);e.set(p.lean?.[0]??0,p.yaw??0,p.lean?.[1]??0,'YXZ');mesh.setMatrixAt(i,m.compose(new T.Vector3(p.x,p.y??0,p.z),q.setFromEuler(e),new T.Vector3().setScalar(p.size??1)))
   // No two things of a kind have stood in the sun for as long.
-  hue.set(p.tint??0xffffff).multiplyScalar(.90+.10*Math.abs(Math.sin(p.x*3.1+p.z*7.7)));mesh.setColorAt(i,hue)
+  hue.set(p.tint??(p.kind==='cooler'?0xb0201e:0xffffff)).multiplyScalar(.90+.10*Math.abs(Math.sin(p.x*3.1+p.z*7.7)));mesh.setColorAt(i,hue)
   const g=shape(p.kind,1),at=g.getAttribute('position'),from=stand.length/3;for(let j=0;j<at.count;j++){v.fromBufferAttribute(at,j).applyMatrix4(m);stand.push(v.x,v.y,v.z)}for(const j of g.index!.array)index.push(from+j)
  })
  // Near forms within 18 metres of the lens; a longer lens comes nearer.
