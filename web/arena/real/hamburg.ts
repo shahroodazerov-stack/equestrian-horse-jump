@@ -250,7 +250,7 @@ const tree=(x:number,z:number,h:number,i:number,w=.72,name?:string):Plant=>({kin
 const row=(n:number,f:(i:number)=>[number,number,number])=>Array.from({length:n},(_,i)=>f(i))
 const trees:Plant[]=[
  // The old oak at the corner by the gate, whose branches hang over the rail; a maple beside the club.
- tree(46.4,55.6,19,1,1.02,'oak1+'),{...tree(22.4,71.6,12,2,.86,'maple1+'),tint:.92},tree(30.4,74,15,3,.8),
+ tree(46.4,55.6,19,1,1.02,'oak1+'),{...tree(22.4,71.6,12,2,.86,'maple1+'),tint:.84,dye:[.74,.86,1.15]},tree(30.4,74,15,3,.8),
  // Behind the stand, close to its back wall: a wood in new leaf with a few dark firs in it.
  ...row(17,i=>[-94-5*abs(sin(i*1.7))-(i%2)*6,44-i*8.6+2*sin(i*2.6),19+6*abs(sin(i*2.3))]).map(([x,z,h],i)=>tree(x,z,h,i+10)),...row(15,i=>[-112-8*abs(sin(i*2.1)),50-i*10.4+3*sin(i*1.6),21+6*abs(sin(i*1.3))]).map(([x,z,h],i)=>tree(x,z,h,i+30)),
  ...([[-90.4,33,17],[-92,-60,18],[-88,-69,15],[-84,-84,16]] as const).map(([x,z,h],i)=>({...tree(x,z,h,i+50,.36,'fir1'),kind:'cypress' as const})),
