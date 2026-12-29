@@ -25,15 +25,15 @@ export function martingale(parent:T.Object3D,leather:string,brass:boolean,low:bo
  const from=new T.Vector3(),to=new T.Vector3(),next=new T.Vector3(),d=new T.Vector3(),out=new T.Vector3(),p=new T.Vector3(),z=new T.Vector3(0,0,1)
  // Where the pair is in the world, and was in the picture before: the straps are counted from there, along the axes of the world.
  const turn=new T.Matrix4(),back=new T.Matrix4(),last=new T.Vector3(),up=new T.Vector3();let clock=NaN,tried=low,swings=false
- // t: the second it is. wind: over the ground, along x and z, metres a second.
- function set(spine:T.Matrix4,reins:Along[],t=NaN,wind:readonly [number,number]=[0,0]){
+ // ringed: how the skin under their ring goes. t: the second it is. wind: over the ground, along x and z, metres a second.
+ function set(spine:T.Matrix4,reins:Along[],t=NaN,wind:readonly [number,number]=[0,0],ringed=spine){
   const dt=t-clock,runs=dt>=0&&dt<.12&&byWeight.loose;clock=t;parent.updateWorldMatrix(true,false);turn.extractRotation(parent.matrixWorld);back.copy(turn).invert()
   const x=parent.matrixWorld.elements,move=[x[12]-last.x,x[13]-last.y,x[14]-last.z] as const;last.set(x[12],x[13],x[14])
   if(!tried&&runs){tried=true;for(const a of arms)a.cord=engineCord(n+1)}
   const steps=runs&&swings;swings=runs&&!!arms[0].cord
   arms.forEach(({lay,done,ring,cord},side)=>{
    const along=reins[side],s=side?1:-1
-   from.set(root[0]+.004,root[1]+.004,.009*s).applyMatrix4(spine)
+   from.set(root[0]+.004,root[1]+.004,.009*s).applyMatrix4(ringed)
    // The ring rests a third of the way to the hand. If the strap is too short
    // for that, it slides to where the strap reaches, or to the nearest point.
    const far=(v:number)=>from.distanceTo(along(v,next))
