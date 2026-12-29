@@ -27,6 +27,6 @@ export const lower={d:.95,y:1.02,rows:7,up:.36,back:.80},upper={d:8.25,y:3.86,ro
 export const sky=(x:number,y:number,z:number,ny:number)=>{
  const d=outOf(x,z);if(d<-1||d>roof.d1||y>under(d)+.62)return undefined
  const e=d-roof.d0,a=Math.atan2(roof.y0-y,max(.15,e+1.2))/(PI/2)
- return max(.13,min(1,(e<0?1-.30*max(0,1+e/6):.21+.60*a)*(ny<-.5?.62:1)))
+ return max(.18,min(1,(e<0?1-.30*max(0,1+e/6):.29+.62*a)*(ny<-.5?.62:1)))
 }
 export const rounds=(from:number,to:number,step:number)=>{const n=max(1,round((to-from)/step));return Array.from({length:n+1},(_,i)=>from+(to-from)*i/n)}

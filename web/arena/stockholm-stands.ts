@@ -11,7 +11,7 @@ import {yawAt} from './real/bowl'
 import {paint} from './surfaces'
 
 const {round,max,min,floor,abs,PI,sin,cos}=Math
-export const brick=()=>paint('brick',0x82766f),wood=0x2e2622,tar=()=>paint('timber',wood),white=()=>paint('steel',0xe6e7e4)
+export const brick=()=>paint('brick',0x9a857a),wood=0x2e2622,tar=()=>paint('timber',wood),white=()=>paint('steel',0xe6e7e4)
 // Between full rows the concrete lies in the shade of legs and coats.
 const slab_=()=>paint('concrete',0x8f887c),edge=()=>paint('precast',0xd8b13c)
 // Where a house of brick leads down through the upper bank, where steps run between the benches, and how far from the middle the
