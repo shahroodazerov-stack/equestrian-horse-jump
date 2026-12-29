@@ -26,7 +26,7 @@ void saves_trips(const saves::Blow*b,const saves::Sits*r){
  x.leg=u32(b->leg)%kLegs,x.back=b->back,x.dives=b->dives,x.tips=b->tips,x.tired=b->tired;
  Sits y;
  y.there=true,y.well=r->well,y.seat=seatOf(*r),y.foot[0]=!(r->lost&1),y.foot[1]=!(r->lost&2);
- eq::horse::trips(room,kept,warmblood(),x,y);
+ eq::horse::trips(kept,x,y);
 }
 void saves_step(float speed,float turn,const saves::Sits*r,saves::Goes*g){
  const Seat seat=seatOf(*r);const bool sat=kept.rider.on;
@@ -43,7 +43,7 @@ void saves_back(const void*from){
 }
 const saves::Shown*saves_shown(){
  static saves::Shown o;static_assert(sizeof(State)==sizeof o.state);
- if(kept.ends==Ends::Saved)return nullptr;
+ if(kept.ends==Ends::Saved||!ready(kept))return nullptr;
  const State&is=kept.body.state;
  o.seen=seen(kept),o.fell=kept.ends==Ends::Fell,o.yaw=kept.yaw,o.floor=-kept.slope*is.p.z;memcpy(o.state,(const void*)&is,sizeof(State));return &o;
 }
