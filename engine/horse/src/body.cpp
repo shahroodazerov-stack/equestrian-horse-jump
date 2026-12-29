@@ -668,22 +668,24 @@ static void tick(Mind& mind, Body& b, const Anatomy& a, const Order& given, cons
 }
 void step(Room& room, Body& b, const Anatomy& a, const Order& o, const Ground& g, f32 dt, Told* told, Up* up) { tick(mindIn(room), b, a, o, g, dt, told, false, up); }
 
-void enter(Room& room, Body& b, const Anatomy& a, const Order& o, f32 x, f32 z, const Ground& g) {
-  constexpr u32 ticks = 240;
-  const f32 dt = 1.f / 120, back = f32(ticks) * dt;
+void enters(Room& room, Body& b, const Anatomy& a, const Order& o, f32 x, f32 z, const Ground& g, u32 from, u32 to) {
+  const f32 dt = 1.f / 120, back = f32(kEnters) * dt;
+  if (from == 0) {
+    // Backwards along the way he has come, and then along it.
+    const auto goes = [&](f32 yaw) { const Frame f = facing(yaw); return f.on * o.wish.speed + f.right * o.drift; };
+    Vec3 at{x, 0, z};
+    for (u32 i = kEnters; i-- > 0;) at -= goes(o.yaw - o.turn * f32(kEnters - i) * dt) * dt;
+    place(b, a, at.x, at.z, o.yaw - o.turn * back, g);
+    if (o.phase >= 0) b.phase = fract(o.phase - paceOf(o.wish).rate * back + 1000);
+  }
   Order was = o;
   was.led = false, was.phase = -1;
-  // Backwards along the way he has come, and then along it.
-  const auto goes = [&](f32 yaw) { const Frame f = facing(yaw); return f.on * o.wish.speed + f.right * o.drift; };
-  Vec3 from{x, 0, z};
-  for (u32 i = ticks; i-- > 0;) from -= goes(o.yaw - o.turn * f32(ticks - i) * dt) * dt;
-  place(b, a, from.x, from.z, o.yaw - o.turn * back, g);
-  if (o.phase >= 0) b.phase = fract(o.phase - paceOf(o.wish).rate * back + 1000);
-  for (u32 i = 0; i < ticks; i++) {
-    was.yaw = o.yaw - o.turn * f32(ticks - 1 - i) * dt;
+  for (u32 i = from; i < min(to, kEnters); i++) {
+    was.yaw = o.yaw - o.turn * f32(kEnters - 1 - i) * dt;
     tick(mindIn(room), b, a, was, g, dt, nullptr, true);
   }
 }
+void enter(Room& room, Body& b, const Anatomy& a, const Order& o, f32 x, f32 z, const Ground& g) { enters(room, b, a, o, x, z, g, 0, kEnters); }
 
 void take(Body& b, const Anatomy& a, const State& now, f32 tips) {
   b = {};

@@ -17,6 +17,7 @@ constexpr f32 kHangs = .42f;                                // rad that his nose
 constexpr f32 kReaches = .75f;                              // m from his middle to where his forefeet will touch
 constexpr f32 kDips = .12f, kTips = .7f;                    // sine and rad/s: how much steeper, and faster nose down, the heaviest comes than the lightest
 constexpr f32 kUnder = .8f, kTipsMost = 2.4f;               // m from his middle down to where a pole has him, and rad/s
+constexpr u32 kAtOnce = 12;                                 // ticks of his canter in one of `nears`: together they cost about as much as one of the jump
 void plane(const void*, f32, f32, Turf& t) { t.height = 0, t.normal = {0, 1, 0}; }
 void wades(void* self, const Anatomy& a, Work& w, f32 dt) {
   Landing& l = *static_cast<Landing*>(self);
@@ -70,21 +71,23 @@ void leaves(Landing& l) {
   else l.part = Lands::No, l.seen = 0;
 }
 
-void jumps(Room& room, Landing& l, const Anatomy& a, const Flight& flight) {
+void jumps(Room&, Landing& l, const Anatomy&, const Flight& flight) {
   l = {};
   l.flight = flight, l.part = Lands::Jumps;
   l.treads.lies(flight.on, flight.wet), l.treads.studs = flight.studs;
-  Order o = orderOf(l, flight.speed);
-  // Just before the first forefoot of the last stride comes down.
-  const Pace pace = paceOf(o.wish);
-  o.phase = fract(min(pace.lands[kLeftFore], pace.lands[kRightFore]) + .97f);
-  enter(room, l.body, a, o, 0, 0, l.treads.under({plane, &l, {}}));
 }
 
 bool nears(Room& room, Landing& l, const Anatomy& a, f32 dt) {
   if (l.part != Lands::Jumps) return false;
   Body& b = l.body;
   Order o = orderOf(l, l.flight.speed);
+  if (l.comes < kEnters) {
+    // Until just before the first forefoot of the last stride comes down.
+    const Pace pace = paceOf(o.wish);
+    o.phase = fract(min(pace.lands[kLeftFore], pace.lands[kRightFore]) + .97f);
+    enters(room, b, a, o, 0, 0, l.treads.under({plane, &l, {}}), l.comes, l.comes + kAtOnce), l.comes += kAtOnce;
+    return true;
+  }
   l.t += dt;
   // How high he would have to go to come down like that, as if the fence were made for it.
   if (b.leap.part == Air::None) o.fence = {.high = clamp(.5f * square(l.flight.sinks) / kGravity + .25f, .5f, 1.5f), .ahead = .01f};

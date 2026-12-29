@@ -36,7 +36,7 @@ EQ_TEST(he_comes_down_with_the_riding) {
   }
   std::printf("%d of %d used, %d of them given up, touches at most %.3f s off, %.2f m behind and %.2f m aside at the most, %.0f N, %d ticks in the air, %.2f s in the picture\n", used, all, lost, double(late), double(-far), double(back), double(most),
               longest, double(stays / f32(used)));
-  EXPECT(used >= all - 3), EXPECT(lost <= 5), EXPECT(late < .08f), EXPECT(far > -1), EXPECT(back < .5f), EXPECT(longest < 170);
+  EXPECT(used >= all - 3), EXPECT(lost <= 5), EXPECT(late < .08f), EXPECT(far > -1), EXPECT(back < .5f), EXPECT(longest < 190);
   SAME_BITS("landing beside the riding", hash);
 }
 
