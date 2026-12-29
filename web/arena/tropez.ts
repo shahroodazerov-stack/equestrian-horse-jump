@@ -30,7 +30,7 @@ import {paint} from './surfaces'
 const {sin,cos,PI,max,min,round,floor,abs,hypot}=Math
 type Green=ReturnType<typeof garden>
 const navy=0x1a2747,wine=0x6f1a2c,sea=-3.4
-const planks=()=>paint('timber',0xe4e0d5),blue=()=>paint('sheet',navy),brown=()=>paint('timber',0x7a5233),white=()=>paint('steel',0xf3f3ef),steel=()=>paint('zinc',0xaeb4b6)
+const planks=()=>paint('timber',0xe4e0d5),blue=()=>paint('sheet',navy),brown=()=>paint('timber',0x7a5233),honey=()=>paint('timber',0xb98a52),white=()=>paint('steel',0xf3f3ef),steel=()=>paint('zinc',0xaeb4b6)
 const grey=(t:number):P3=>[t,t,t]
 
 // ---------------------------------------------------------------- the ground
@@ -68,8 +68,9 @@ function stand(k:Work,s:Stage,part:number){
  sails(k,f,{u0:-w/2-.3,u1:w/2+.3,n,front:[1.15,6.25],back:[-6.6,4.7],foot:.55,seed:9+part})
 }
 function walk(k:Work,green:Green){
- const {b,low}=k,W=brown(),x=-17.45
- // Post and rail in tarred pine, the top rail flat, and behind the boards whatever the gardener brought.
+ const {b,low}=k,W=honey(),x=-17.45
+ // Post and rail in new pine, still the colour of honey (0111, the final of 2024), every post cut round at the top, and behind the boards whatever
+ // the gardener brought.
  for(let z=60.4;z>-14.4;z-=2.42){const l=.04*(lot([z,1,1])-.5);b.slab(W,x+l,.66,z,.13,1.34,.13,'b');for(const y of [.62,1.0])washed(b,grey(.86+.24*lot([z,y,2])),()=>b.bar(W,[x+.02,y+.02*lot([z,y,3]),z],[x+.02,y+.02*lot([z,y,4]),z-2.42],.045,.13,false))
   washed(b,grey(.9+.2*lot([z,1,5])),()=>b.bar(W,[x,1.36,z+.03],[x,1.36,z-2.39],.19,.05,false))}
  for(let z=59.6,i=0;z>-14;i++){const r=(j:number)=>lot([i,z,j]),q=r(1),p:P3=[-16.95+.12*(r(2)-.5),0,z],tall=q<.2?1.35:q<.62?.95:.62;if(r(3)>.10){b.turn(paint('fibre',[0x5b4a3b,0x1d2024,0x8a5236][floor(r(4)*3)]),p[0],p[2],[[.12,0],[.17,.02],[.21,.34],[.19,.35],[.17,.3],[0,.29]],low?6:10);const w=.30+.16*r(5);if(q<.2)green.shrub(p[0],.26,p[2],w,1.35,r(6)<.5?'oleander':'olive',r(6)<.22?{flower:['roses',0xf1ece6]}:{});else if(q<.62)green.shrub(p[0],.26,p[2],w+.06,.80+.3*r(7),r(6)<.45?'rhodo':r(6)<.75?'holly':'olive');else if(r(6)<.45)green.shrub(p[0],.28,p[2],.26,.62,'lavender',{flower:['lavenders',0x8a7fb4]});else green.shrub(p[0],.24,p[2],w,.62,r(6)<.75?'rose':'rhodo')}z-=.72+.55*r(6)}
@@ -136,11 +137,12 @@ function pergola(k:Work,f:Face,u0:number,u1:number,d:number,v:number,seed:number
  for(let j=0;j<=m;j++){const o=-.12-(d-.24)*j/m;f.box(W,u0,u1,v+h-.02,v+h+.16,o-.05,o+.05,'b')}for(let i=0;i<=n;i++){const u=u0+.1+(u1-u0-.2)*i/n;f.box(W,u-.05,u+.05,v+h,v+h+.14,-d+.1,-.1,'b')}
  // Lengths of cloth on it, each hanging a little between its laths.
  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=u0+(u1-u0)*i/n+.04,c=u0+(u1-u0)*(i+1)/n-.04,o0=-(d)*j/m-.02,o1=-(d)*(j+1)/m+.02,y=v+h+.17,q=low?1:4,t=.94+.07*lot([i,j,seed]);for(let e=0;e<q;e++){const p=(k_:number)=>o0+(o1-o0)*k_/q,z=(k_:number)=>y-.13*sin(PI*k_/q)*(.6+.8*lot([i,j,seed+1]));for(const under_ of [0,1])washed(b,grey(under_?t*.93:t),()=>b.leaf(C,...((under_?[f.at(a,z(e)-.01,p(e)),f.at(c,z(e)-.01,p(e)),f.at(c,z(e+1)-.01,p(e+1)),f.at(a,z(e+1)-.01,p(e+1))]:[f.at(a,z(e),p(e)),f.at(c,z(e),p(e)),f.at(c,z(e+1),p(e+1)),f.at(a,z(e+1),p(e+1))]) as [P3,P3,P3,P3]),f.way(0,1)))}}
- rail(k,f,u0+.05,u1-.05,v)
+ // In front the same post and rail as along the walk, and right behind it the best seats of the terrace (0111).
+ for(let u=u0+.1,i=0;u<u1-.05;u+=1.94,i++){const h=v+1.0+.03*lot([i,seed,51]),p=f.at(u,0,.05);b.turn(honey(),p[0],p[2],[[.055,0],[.055,h-.05],[.035,h],[0,h+.012]],low?5:8);if(u+1.94<u1)for(const y of [v+.42,v+.88])washed(b,grey(.88+.2*lot([i,seed,y])),()=>b.bar(honey(),f.at(u,y+.02*lot([i,3,y]),.05),f.at(u+1.94,y+.02*lot([i+1,3,y]),.05),.09,.045,false))}
  // Boxes in navy behind the rail, with lavender, mastic and whatever was in flower at the market that week.
- for(let u=u0+.55,i=0;u<u1-.5;i++){const r=(j:number)=>lot([i,seed,j]);if(r(1)>.13){f.box(blue(),u-.42,u+.42,v,v+.46,-.52,-.14,'b');const p=f.at(u,v+.42,-.33);for(const e of low?[0]:[-.2,.2]){const h=.40+.34*r(3+e*10)**2,q=r(5+e*10),x=p[0]+e*cos(f.yaw),z=p[2]-e*sin(f.yaw);if(q<.42)green.shrub(x,p[1]-.02,z,.19,h,'lavender',{flower:['lavenders',0x8a7fb4]});else green.shrub(x,p[1]-.04,z,low?.34:.21,h,q<.75?'holly':'olive')}}u+=.92+.12*r(7)}
+ for(let u=u0+.55,i=0;u<u1-.5;i++){const r=(j:number)=>lot([i,seed,j]);if(r(1)>.13){f.box(blue(),u-.46,u+.46,v,v+.78,-2.02,-1.64,'b');const p=f.at(u,v+.74,-1.83);for(const e of low?[0]:[-.2,.2]){const h=.40+.34*r(3+e*10)**2,q=r(5+e*10),x=p[0]+e*cos(f.yaw),z=p[2]-e*sin(f.yaw);if(q<.42)green.shrub(x,p[1]-.02,z,.19,h,'lavender',q<.16?{flower:['lavenders',0x8a7fb4]}:{flower:['roses',q<.32?0xe2c04a:0xd9cf7c]});else green.shrub(x,p[1]-.04,z,low?.34:.21,h,q<.75?'holly':'olive',q>.6&&q<.72?{flower:['roses',0xe6c84e]}:{})}}u+=.92+.12*r(7)}
  // Low sofas and tables in front, high ones behind, and everybody stands.
- dining(k,f,{u0:u0+.3,u1:u1-.3,o0:-.7,o1:-d+.8,v,rows:3,w:1.3,gap:1.0,full:.9,seed,stand:.34,waiters:2,cloth:0xf3f1ec})
+ dining(k,f,{u0:u0+.2,u1:u1-.2,o0:-.35,o1:-1.5,v,rows:1,w:1.25,gap:.55,full:1,seed:seed+4,sides:'k',cloth:0xf3f1ec});dining(k,f,{u0:u0+.3,u1:u1-.3,o0:-2.3,o1:-d+.8,v,rows:3,w:1.3,gap:1.0,full:.9,seed,stand:.34,waiters:2,cloth:0xf3f1ec})
 }
 function terraces(k:Work,s:Stage,green:Green){
  const {b}=k,f=new Face(b,0,0,-15.75,0)
@@ -148,7 +150,7 @@ function terraces(k:Work,s:Stage,green:Green){
  // A block in navy closes each end: the bar behind it.
  for(const [u0,u1] of [[-15.7,-12.4],[15.5,18.6]] as const){f.box(blue(),u0,u1,0,3.35,-5.2,.02,'b');const face=k.print.face('end block '+u0,420,420,(c,w,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,w,h);letter(c,houseOf(s.site),w,h*.5,.5,.9);c.fillStyle='#eae7de';c.textAlign='center';c.font='400 30px "Barlow Condensed",sans-serif';c.letterSpacing='4px';c.fillText('PAMPELONNE',w/2,h*.66)});k.print.quad(f.at(u0+.1,.2,.03),f.at(u1-.1,.2,.03),f.at(u1-.1,3.25,.03),f.at(u0+.1,3.25,.03),face)}
  // Peaks behind the terraces: shops, the bar, the office of the show.
- const g=new Face(b,0,0,-28.6,0);for(let i=0;i<7;i++){const u=-13.2+i*4.95;if(i===3)continue;pagoda(k,g,{u,s:4.7,h:2.7,rise:3.35+.12*lot([i,1,96]),v:.1,hem:.10,walls:'klr'});g.box(blue(),u-2.35,u+2.35,2.5,2.98,.03,.09,'');g.box(paint('timber',0xc6b79c),u-1.8,u+1.8,.1,1.12,-1.3,-.7,'b')}
+ const g=new Face(b,0,0,-28.6,0);for(let i=0;i<7;i++){const u=-13.2+i*4.95;if(i===3)continue;pagoda(k,g,{u,s:4.7,h:2.7,rise:3.35+.12*lot([i,1,96]),v:.1,hem:.10,walls:'klr'});if(i!==1)pagoda(k,g.turned(0,0,-5.1,0),{u:u+.5*(lot([i,5,96])-.5),s:4.7,h:2.7,rise:3.25+.2*lot([i,6,96]),v:.1,hem:.10,walls:'klr'});g.box(blue(),u-2.35,u+2.35,2.5,2.98,.03,.09,'');g.box(paint('timber',0xc6b79c),u-1.8,u+1.8,.1,1.12,-1.3,-.7,'b')}
  // Seven in a row along the road, from the stand to the way out.
  const r=new Face(b,-18.9,0,-17.2,PI/2);for(let i=0;i<6;i++){const u=2.6+i*5.0;pagoda(k,r,{u,s:4.8,h:2.7,rise:3.4+.12*lot([i,2,96]),v:.1,hem:.10,walls:'klr'});r.box(blue(),u-2.4,u+2.4,2.5,2.98,.03,.09,'');r.box(paint('timber',i%2?0xd9d2c2:0x3a4a63),u-1.7,u+1.7,.1,1.05,-1.2,-.6,'b')}
  pagoda(k,new Face(b,-20.6,0,-13.6,PI/2),{u:0,s:3.6,h:2.5,rise:2.3,hem:.24,walls:'k'})
@@ -192,6 +194,8 @@ const marks=(s:Stage):Panel[]=>{
 function bay():Berth[]{
  const out:Berth[]=[],r=(i:number,j:number)=>lot([i,j,28])
  for(let i=0;i<34;i++){const far=430+980*r(i,1)**1.4,x=(-720+1440*(i+.5+.9*(r(i,2)-.5))/34)*(.7+.3*far/900);out.push({x,z:-far-(x>0?.25*x:.10*x),yaw:-1.9+.5*(r(i,3)-.5),kind:[5,7,8,5,6,8,7,3][i%8],size:[.9,1.1,1,1.35,.9,1.2,.85,1][floor(r(i,4)*8)]})}
+ // The big one of the final of 2024 lies alone in front of the others (0111).
+ out.push({x:-86,z:-735,yaw:-1.72,kind:8,size:1.5})
  for(let i=0;i<10;i++)out.push({x:-260+560*r(i,5),z:-352-60*r(i,6)-.2*(-260+560*r(i,5)),yaw:6.3*r(i,7),kind:[0,1,0,2,1][i%5],size:1})
  return out
 }
@@ -253,5 +257,5 @@ function growth():Plant[]{
  return out
 }
 export const ramatuelle:Setting={fair:null,whole,
- land:{keep:(x,z,h)=>!(x>-28.6&&x<36&&z>-140&&z<112),plants:growth(),parasols:undefined,chop:1.3,open:1,deep:0x155f7c,shallow:0x4fa3ac,offing:0x10507a,lawn:0x4f6433,field:0x676f42,soil:0x7a6a54}}
+ land:{keep:(x,z,h)=>!(x>-28.6&&x<36&&z>-140&&z<112),plants:growth(),parasols:undefined,chop:1.3,open:1,deep:0x0b4463,shallow:0x3a93a0,offing:0x062c56,lawn:0x4f6433,field:0x676f42,soil:0x7a6a54}}
 void cos;void handrail;void parasol
