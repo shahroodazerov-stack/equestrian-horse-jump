@@ -115,16 +115,17 @@ const flock:P3=[21,11.6,42],frosted=M('plaster',0xaeb8b8,{wear:0})
 // Hickstead in which one stands beside a fence: 57,70,21 in the middle and 96,106,51 where the sun is on it.
 const outdoors:P3=[1.35,1.32,.65]
 // `flocked` is the same tree from two steps nearer: the green shows in it, and only what looks outwards has caught the white.
-export const spruce=(g:Tools,x:number,y:number,z:number,h:number,tint?:T.Color|'snow'|'flocked',full=1)=>{
- const {k,l,r}=g,low=l.low,bark=M('bark',0x4c3d33,{wear:.05}),t0=(tint==='snow'?flock:tint==='flocked'?[.60,.66,.72]:tint?hue(tint):outdoors).map(v=>v*(.90+.2*r())) as P3,lean=(r()-.5)*.05*h
+// A row of three numbers is taken as it is, so a fir can also be dark. `wide` spreads the boughs and leaves their number.
+export const spruce=(g:Tools,x:number,y:number,z:number,h:number,tint?:T.Color|P3|'snow'|'flocked',full=1,wide_=1)=>{
+ const {k,l,r}=g,low=l.low,bark=M('bark',0x4c3d33,{wear:.05}),t0=(tint==='snow'?flock:tint==='flocked'?[.46,.60,.76]:Array.isArray(tint)?tint:tint?hue(tint as T.Color):outdoors).map(v=>v*(.90+.2*r())) as P3,lean=(r()-.5)*.05*h
  limb(k,bark,[[x,y,z],[x+lean*.4,y+h*.45,z],[x+lean,y+h*.97,z]],.018+.013*h,.005,low?5:7,{roots:.5,dark:.3});k.turn(tint==='snow'?frosted:inside,[[h*.03,h*.09],[h*.060,h*.20],[h*.030,h*.50],[h*.010,h*.74],[0,h*.86]],x+lean*.5,y,z,{n:7})
  // A tall one is looked at from further off and has fewer shoots on every bough.
  const near=h<1.9||full>1,n=round((low?25:h<1.9?150:near?125:48)*h**.62*full),lop=r()*6.3
  for(let j=0;j<n;j++){
   // One bough after the other, turning round the stem: they gather in storeys, but loosely.
   const u=(j+.6)/n,t=.78*u+.22*sqrt(u),q=round(4+h*4.4),T_=min(.95,max(.035,.45*t+.55*(Math.floor(t*q)+.5)/q+(r()-.5)*.9/q)),a=j*2.39996+(r()-.5)*.7,Y=h*(.03+.93*T_)
-  const L=(h*(h<1.7?.30:.255)*(1-T_)**.74+.05+.024*h)*(.55+.45*full)*(.72+.40*r())*(1+.10*cos(a-lop)),rise=-.42+1.15*T_**1.3+(r()-.5)*.30,D:P3=[cos(a)*cos(rise),sin(rise),sin(a)*cos(rise)],X=x+lean*T_,y0=y+Y,P=(q:number):P3=>[X+D[0]*L*q,y0+D[1]*L*q-.12*L*q*q,z+D[2]*L*q],dim=.62+.38*T_
-  const one=(p:P3,d:P3,s:number,roll:number,ao:number,sag:number,name:Twig='firT',wide=.84)=>{const k_=.74+.44*r(),young=ao>.8?r()*.5:0,white=tint==='flocked'?max(0,min(1,(ao-.52)*2.1))*(.25+.75*r()**.7)*.66:0;l.twig(name,...p,d,s,roll,{sag,ao:ao*dim,sway:.12,wide,n:[cos(a)*.70,.50,sin(a)*.70],tint:new T.Color(t0[0]*k_*(1+.4*young)+flock[0]*white,t0[1]*k_*(1+.3*young)+flock[1]*white*.93,t0[2]*k_*(1-.1*young)+flock[2]*white)})},side=(e:number,y=-.12):P3=>unit(D[0]*cos(e)-D[2]*sin(e),D[1]+y,D[2]*cos(e)+D[0]*sin(e))
+  const L=(h*(h<1.7?.30:.255)*(1-T_)**.74+.05+.024*h)*(.55+.45*full)*wide_*(.72+.40*r())*(1+.10*cos(a-lop)),rise=-.42+1.15*T_**1.3+(r()-.5)*.30,D:P3=[cos(a)*cos(rise),sin(rise),sin(a)*cos(rise)],X=x+lean*T_,y0=y+Y,P=(q:number):P3=>[X+D[0]*L*q,y0+D[1]*L*q-.12*L*q*q,z+D[2]*L*q],dim=.62+.38*T_
+  const one=(p:P3,d:P3,s:number,roll:number,ao:number,sag:number,name:Twig='firT',wide=.84)=>{const k_=.74+.44*r(),young=ao>.8?r()*.5:0,white=tint==='flocked'?max(0,min(1,(ao-.52)*2.1))*(.25+.75*r()**.7)*.66:0;l.twig(name,...p,d,s,roll,{sag,ao:ao*dim,sway:.12,wide,n:[cos(a)*.70,.50,sin(a)*.70],tint:new T.Color(t0[0]*k_*(1+.4*young)+flock[0]*(tint==='flocked'?.70:1)*white,t0[1]*k_*(1+.3*young)+flock[1]*white*(tint==='flocked'?.72:.93),t0[2]*k_*(1-.1*young)+flock[2]*white)})},side=(e:number,y=-.12):P3=>unit(D[0]*cos(e)-D[2]*sin(e),D[1]+y,D[2]*cos(e)+D[0]*sin(e))
   if(low){one(P(.05),D,L*1.05/.62,(r()-.5)*.8,.95,.12,'firT',.70);one(P(.15),D,L*.95/.62,PI/2+(r()-.5)*.8,.70,0,'firT',.70);continue}
   // Short shoots stand along each bough on both sides, longest at a third of it, and every one is a narrow brush of
   // needles. Broad cards would close to leaves of a maple a few metres away.

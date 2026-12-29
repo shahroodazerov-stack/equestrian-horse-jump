@@ -7,7 +7,7 @@ import {floorOf} from '../content/small'
 import {plate,rigFor,skyProbe,diffuseProbe,horizonColour,skyLevel,standLine,shareDiffuse,type Plate,type Rig} from './photo-sky'
 import {illumination} from './venue'
 import {treeLine} from './home/light'
-import {distantSun,highFrom,shareSun,shadeOver} from './sun-shadow'
+import {distantSun,highFrom,shadeFar,shareSun,shadeOver} from './sun-shadow'
 import {nearAir,veiled} from './light/air'
 import {spotFor} from './light/places'
 import {stops} from '../content/circuit'
@@ -53,7 +53,7 @@ export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,r
  sc.add(sun,sun.target)
  const xc=c.mode===2,dress=c.mode===1
  const wide=!low&&!xc&&!dress&&!!stops[c.circuit?.site??0].place
- const reach=shadeOver(floorOf(c).north);sc.userData.shadeReach=reach
+ const reach={...shadeOver(floorOf(c).north),mx:0,...wide?shadeFar[stops[c.circuit?.site??0].place!]:undefined};sc.userData.shadeReach=reach
  const distant=distantSun(sc,axis,low?1536:rich?4096:wide?3072:2048,xc?{x:85,z:85,mid:0,moving:true}:dress?{x:42,z:62,mid:-30,moving:false}:wide?{...reach,moving:false}:{x:74,z:88,mid:0,moving:false})
  if(rig.sun<1.2)distant.light.shadow.radius=3
  // Ribs and glass bars, 35 metres up.
