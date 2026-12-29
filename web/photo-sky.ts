@@ -41,6 +41,7 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  // How light open blue comes out in the picture, 0 to 255 of its blue. See skyLevel.
  blue?:number,
  // With `blue`: how much of its colour the open sky has lost to thin haze, 0 to 1. Over a big town in summer it is half.
+ // Below 0 the blue is deeper than the plate has it, as behind a filter or in dry northern air.
  milk?:number,
  // How much of the haze over the horizon is taken out of the plate, 0 to 1. Plates are made on hot days in the plain, and their lowest fifteen degrees,
  // all that a rider sees over the trees, were one mauve veil. In photographs of shows clouds are white down to the woods and the air between them is pale blue.
