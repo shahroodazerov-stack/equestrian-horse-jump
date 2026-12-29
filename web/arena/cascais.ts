@@ -277,7 +277,7 @@ function growth():Plant[]{
  for(const [x,z,h,n] of [[-60.6,-27,11.6,3],[-63.5,-19.6,13.2,1],[-59.8,-8.4,10.4,3],[-64.4,13.4,14.6,2],[-60.8,19.8,10.6,3],[-61.6,26.4,12.4,3],[-63.8,33.2,13.8,0],[-60.4,46.6,11.8,3],[-62.4,52.4,12.6,1]] as const)
   out.push({kind:n===3?'olive':'pine',...n===3?{name:'oak'+(lot([x,z,3])<.5?1:2)+'+'}:{name:'macro'+n},x,y:0,z,w:h*(n===3?.86:[.50,.66,.42][n]),h,yaw:x*2.3,tint:.78+.24*r(z,3)})
  // The lamps of the steps reach one large grey poplar behind the last row, and the tips of a few young cypresses (0019).
- out.push({kind:'olive',name:'poplar1+',x:-61.4,y:0,z:3.4,w:12.6,h:15.6,yaw:1.1,tint:1.3,dye:[1.75,1.68,1.95]});for(const [x,z,h] of [[-57.2,17.6,9.2],[-57.6,12.2,10.4],[-57.0,-3.6,8.9],[-57.4,29,9.6],[-57.8,40.4,10.1]] as const)out.push({kind:'cypress',x,y:0,z,w:h*.36,h,yaw:z,tint:1.2,dye:[1.35,1.35,1.2]})
+ out.push({kind:'olive',name:'poplar1+',x:-61.4,y:0,z:3.4,w:12.6,h:15.6,yaw:1.1,tint:1.0,dye:[1.08,1.02,1.22]});for(const [x,z,h] of [[-57.2,17.6,9.2],[-57.6,12.2,10.4],[-57.0,-3.6,8.9],[-57.4,29,9.6],[-57.8,40.4,10.1]] as const)out.push({kind:'cypress',x,y:0,z,w:h*.36,h,yaw:z,tint:1.0})
  for(const [x,z,h] of [[60.6,17.4,9.4],[-31.4,-31.6,6.2]] as const)out.push({kind:'pine',x,y:0,z,w:h*.8,h,yaw:x,tint:.7})
  return out
 }
