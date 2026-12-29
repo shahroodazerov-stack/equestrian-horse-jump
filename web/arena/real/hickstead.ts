@@ -332,7 +332,7 @@ const trees:Plant[]=[
  // Two copper beeches between the gate and the bent stand.
  ...([[17.4,72.4,8.8,.8],[21.8,77.6,9.6,.76],[85,45,10.4,.9],[88,33,12.6,.86],[93,26,13.4,.9]] as const).map(([x,z,h,w],i)=>({...tree(x,z,h,i+40,w,'maple2+'),tint:.44-.03*(i%2),dye:[1.12,.50,1.30] as [number,number,number]})),
  // Tall thin poplars in threes and fours behind the bent stand and past the gate.
- ...[[30,116,24],[34.5,117,25],[39,115.6,23],[43,118,24],[58,112,22],[62,113,24],[2,128,26],[7,129,24],[-6,126,25],[74,110,21]].map(([x,z,h],i)=>({...tree(x,z,h*.90,i+50,.40,i%3?'abele1':'abele0'),y:-.07*h,tint:1.12+.12*(i%3),dye:[1.12,1.04,.98] as [number,number,number]})),
+ ...[[30,116,24],[34.5,117,25],[39,115.6,23],[43,118,24],[58,112,22],[62,113,24],[2,128,26],[7,129,24],[-6,126,25],[74,110,21],[86,103,20.5],[93.5,101,19.2],[99.6,102,21],[107,98,20.2],[113.6,99,18.8],[124,94,20.4],[-58,121,20],[-52,123,21.4],[-46.4,120,20.6]].map(([x,z,h],i)=>({...tree(x,z,h*.90,i+50,.40,i%3?'abele1':'abele0'),y:-.07*h,tint:1.12+.12*(i%3),dye:[1.12,1.04,.98] as [number,number,number]})),
  // The wood past the road, and the oaks behind the gate.
  ...Array.from({length:62},(_,i)=>tree(-98-3.4*abs(sin(i*1.9))-(i%2)*5.6,182-i*5.2+1.6*sin(i*2.6),26+4.6*abs(sin(i*2.3)),i+70,.50,['maple1+','abele1','oak2+','maple2+','abele2'][i%5]!)).map((t,i)=>({...t,tint:t.tint!*(.62+.12*(i%3))})),
  // Its edge: young ash and thorn that close it down to the grass.

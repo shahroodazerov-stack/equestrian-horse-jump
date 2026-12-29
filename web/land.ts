@@ -176,7 +176,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      tilled=in_*smoothstep(.22,.06,e_+.16*(bough(vec2(turn*130.,2.))-.5));far_=mix(far_,430.+.36*d_,step(.5,tilled));
      // The woods on the far edge of the valley stand in kilometres of white evening air, one low back behind the other.
      far_=mix(far_,far_*2.1+1200.,in_*(1.-tilled)*smoothstep(1.7,.9,e_));
-     c.a*=1.-step(.5,in_)*(1.-tilled)*smoothstep(.50,.62,e_);
+     c.a*=1.-max(step(.5,in_),step(${(farmed[0]-5).toFixed(1)},h_)*step(h_,${farmed[0].toFixed(1)}))*(1.-tilled)*smoothstep(.50,.62,e_);
      // Where the survey ends or has a hole, the ridges behind it go on.
      float past_=step(c.a,.5)*step(${(farmed[0]-14).toFixed(1)},h_)*step(h_,${(farmed[1]+14).toFixed(1)});
      if(tilled<.5&&max(in_,past_)>.5)for(int j=0;j<3;j++){float f_=float(j),R_=3000.-950.*f_,s1_=dot(o1_,l_),t1_=sqrt(max(1.,R_*R_-dot(o1_,o1_)+s1_*s1_))-s1_;vec2 p1_=o1_+l_*t1_;float u_=atan(p1_.x,-p1_.y)*57.29578,c_=u_*(4.2+1.6*f_),b_=0.;for(float m=-1.;m<=1.;m++){float i2_=floor(c_)+m,a_=lot_(vec2(i2_,f_+31.)),o_=(c_-i2_-.5-(lot_(vec2(i2_,f_+37.))-.5)*.7)/(.6+.5*a_);b_=max(b_,sqrt(max(0.,1.-o_*o_))*(.4+.6*a_));}

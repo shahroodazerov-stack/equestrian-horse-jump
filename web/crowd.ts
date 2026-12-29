@@ -414,7 +414,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // In a hall the lamps hang over the ring, and the broadcast sets its lens for the rider: the public behind him is darker than he is.
  const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88,bright=course?.circuit&&!indoors(course)&&course.mode!==2?spotFor(course)?.crowd??spotOf(course.circuit.site)?.crowd??1:1;for(const p of list)p.shade*=dimmed*bright
  // The sun stands full in the faces on one side of the ring, the lower the fuller. Over there the lens has all the light it needs, and with the gain of the shaded side white shirts burn out.
- const low_=bright>1.75&&course?.circuit?spotOf(course.circuit.site)?.sun:undefined;if(low_){const much=low_[1]<24?1:Math.max(.6,1-(low_[1]-24)/75);
+ const low_=bright>1.75&&course?.circuit?(spotFor(course)??spotOf(course.circuit.site))?.sun:undefined;if(low_){const much=low_[1]<24?1:Math.max(.6,1-(low_[1]-24)/75);
   const sx=Math.sin(low_[0]*Math.PI/180),sz=-Math.cos(low_[0]*Math.PI/180);for(const p of list){const r=Math.hypot(p.x,p.z)||1,face=Math.max(0,Math.min(1,(-(p.x*sx+p.z*sz)/r-.15)/.5));p.shade*=1-(1-1.05/bright)*much*face*face*(3-2*face)}
  }
  // Under open masts whoever stands in their light is no brighter than the sand (web/light/floods.ts).
