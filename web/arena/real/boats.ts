@@ -154,8 +154,8 @@ export const dockside=(s:{vertexShader:string,fragmentShader:string,uniforms:Rec
 }
 function afloat(low:boolean,great:boolean){
  const key=+low+(great?'g':'s');let m=hulls.get(key);if(m)return m
- const dry=structure(low);m=dry.clone();m.userData.kept=true;hulls.set(key,m)
- m.onBeforeCompile=(s,r)=>{dry.onBeforeCompile(s,r);s.uniforms.air=air;s.vertexShader='uniform vec4 air;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ const dry=structure(low),own=dry.onBeforeCompile;m=dry.clone();m.userData.kept=true;hulls.set(key,m)
+ m.onBeforeCompile=(s,r)=>{own.call(dry,s,r);s.uniforms.air=air;s.vertexShader='uniform vec4 air;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   #ifdef USE_INSTANCING
   {float own=dot(instanceMatrix[3].xz,vec2(1.37,2.11)),t=air.x*${great?'.42':'1.15'};
    float roll=${great?'.0035':'.017'}*(sin(t+own)+.45*sin(t*1.63+own*2.3)),dip=${great?'.0012':'.006'}*sin(t*.81+own*1.7);
@@ -166,7 +166,7 @@ function afloat(low:boolean,great:boolean){
 // The same for a boat on its way, which is no instance.
 export function gliding(low:boolean){
  const key=+low+'way';let m=hulls.get(key);if(m)return m
- const dry=structure(low);m=dry.clone();m.userData.kept=true;hulls.set(key,m);m.onBeforeCompile=(s,r)=>{dry.onBeforeCompile(s,r);dockside(s,'2.7')};m.customProgramCacheKey=()=>dry.customProgramCacheKey()+'way';return m
+ const dry=structure(low),own=dry.onBeforeCompile;m=dry.clone();m.userData.kept=true;hulls.set(key,m);m.onBeforeCompile=(s,r)=>{own.call(dry,s,r);dockside(s,'2.7')};m.customProgramCacheKey=()=>dry.customProgramCacheKey()+'way';return m
 }
 // What the water shows of boats: every hull once more, upside down, in one piece. `level` is the height of the water; the hulls stand with
 // their waterline at `foot`.

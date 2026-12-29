@@ -28,6 +28,8 @@ const dark=()=>paint('steel',0x1b1d20),rubber=()=>paint('fibre',0x17181a),zinc=(
 // Puts a thing beside the middle of a group: `u` to its right as it looks, `o` before it.
 const spot=(x:number,z:number,yaw:number)=>(u:number,o:number):[number,number]=>[x+u*cos(yaw)+o*sin(yaw),z-u*sin(yaw)+o*cos(yaw)]
 const three=([x,z]:readonly [number,number],y:number):P3=>[x,y,z]
+// The cool box of each crew: red, blue, white or green under a white lid.
+const icy=(r:number)=>r<.4?{}:{tint:[0x1d4f96,0xf4f3ee,0x23589f,0x2c6350][Math.floor(r*99)%4]}
 const put=(G:Put[],kind:Gear,at:readonly [number,number],yaw:number,more:Partial<Put>={})=>{G.push({kind,x:at[0],z:at[1],yaw,...more})}
 
 // A place at the rail: `d` metres along it, `by` metres outside (negative: inside). The yaw looks into the ring.
@@ -107,15 +109,15 @@ export function crewCorner(k:Work,G:Put[],x:number,z:number,yaw:number,seed=1,o:
  for(let i=0;i<n;i++){const sit=i<2&&r(i+1)<.75,p=at(e*(-.9+i*.92+.2*r(i+3)),-.2-.25*r(i+6));if(sit)put(G,'chair',p,yaw+.5*(r(i+9)-.5),{y});k.person(p[0],y,p[1],sit,yaw+.4*(r(i+9)-.5),'crew')}
  if(o.poles)poles(k,...at(e*.3,-1.75),yaw+PI/2+.08*(r(12)-.5),7,o.poles,seed,y)
  put(G,'cart',at(e*2.5,-1.0),yaw+PI/2+.3*(r(13)-.5),{y});put(G,'crate',at(e*2.45,-1.05),yaw+.9,{y:y+.86,size:.9,tint:[0xffffff,0x7d9a5c,0xc8503a][round(2*r(14))]});put(G,'toolbox',at(e*2.75,-.15),yaw+r(15),{y})
- put(G,'broom',at(e*1.9,-1.45),yaw+1.2,{y,lean:[-.20,0]});put(G,'cooler',at(-e*1.75,-.75),yaw+.4*(r(16)-.5),{y});put(G,'bag',at(-e*2.35,-1.2),r(17)*6,{y});if(o.barrow??r(18)<.7)put(G,'barrow',at(e*3.6,-.6),yaw+2.2+r(19),{y})
+ put(G,'broom',at(e*1.9,-1.45),yaw+1.2,{y,lean:[-.20,0]});put(G,'cooler',at(-e*1.75,-.75),yaw+.4*(r(16)-.5),{y,...icy(r(20))});put(G,'bag',at(-e*2.35,-1.2),r(17)*6,{y});if(o.barrow??r(18)<.7)put(G,'barrow',at(e*3.6,-.6),yaw+2.2+r(19),{y})
 }
 // Photographers: one kneels where the next stands, each with a case or a crate within reach.
-export function press(k:Work,G:Put[],x:number,z:number,yaw:number,n:number,seed=1,o:{y?:number}={}){
- const at=spot(x,z,yaw),y=o.y??0;for(let i=0;i<n;i++){const r=(j:number)=>lot([seed,i,j]),u=(i-(n-1)/2)*(.85+.25*r(1)),d=-.25*r(2),sit=r(3)<.55,p=at(u,d);k.person(p[0],y,p[1],sit,yaw+.5*(r(6)-.5),'lens');if(r(7)<.75)put(G,r(8)<.5?'crate':'toolbox',at(u+.42,d-.55),r(9)*6,{y,tint:0x55585c})}
+export function press(k:Work,G:Put[],x:number,z:number,yaw:number,n:number,seed=1,o:{y?:number,back?:number}={}){
+ const at=spot(x,z,yaw),y=o.y??0;for(let i=0;i<n;i++){const r=(j:number)=>lot([seed,i,j]),u=(i-(n-1)/2)*(.85+.25*r(1)),d=-.25*r(2),sit=r(3)<.55,p=at(u,d);k.person(p[0],y,p[1],sit,yaw+.5*(r(6)-.5),'lens');if(r(7)<.75)put(G,r(8)<.5?'crate':'toolbox',at(u+.42,d-.55),r(9)*6,{y:y+(o.back??0),tint:0x55585c})}
 }
 // The steward who counts them in: a white chair, a bottle within reach, a small shade.
 export function steward(k:Work,G:Put[],x:number,z:number,yaw:number,seed=1,o:{shade?:number,y?:number}={}){
- const at=spot(x,z,yaw),y=o.y??0;put(G,'chair',[x,z],yaw,{y});if(lot([seed,2,2])<.7)k.person(x,y,z,true,yaw,'staff');else k.person(...three(at(.7,.1),y),false,yaw+.3,'staff');put(G,'cooler',at(-.75,-.1),yaw+.3,{y,size:.8});if(o.shade)parasol(k,...three(at(.55,-.5),y),1.15,2.3,o.shade,seed)
+ const at=spot(x,z,yaw),y=o.y??0;put(G,'chair',[x,z],yaw,{y});if(lot([seed,2,2])<.7)k.person(x,y,z,true,yaw,'staff');else k.person(...three(at(.7,.1),y),false,yaw+.3,'staff');put(G,'cooler',at(-.75,-.1),yaw+.3,{y,size:.8,...icy(lot([seed,20,7]))});if(o.shade)parasol(k,...three(at(.55,-.5),y),1.15,2.3,o.shade,seed)
 }
 // What stands behind a tent: a generator, cases nobody unpacked, a hand truck, crates.
 export function backstage(k:Work,G:Put[],x:number,z:number,yaw:number,seed=1,o:{y?:number,power?:boolean}={}){

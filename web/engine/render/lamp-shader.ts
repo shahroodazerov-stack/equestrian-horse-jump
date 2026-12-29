@@ -105,5 +105,10 @@ export function shareLamps(l:Layout){
  const C=T.ShaderChunk
  const [a,b]=without(C.lights_pars_begin);C.lights_pars_begin=a+lampPars(l)+b
  const [c,d]=without(C.lights_physical_pars_fragment);C.lights_physical_pars_fragment=c+d
- const [e,f]=without(C.lights_fragment_begin);C.lights_fragment_begin=e+f+lampLoop(l)
+ // Behind the boards the light of the ring is over, and with it the search for its shadow.
+ const [e,f]=without(C.lights_fragment_begin),sun='getDirectionalLightInfo( directionalLight, directLight );',body=e+f;if(!body.includes(sun))throw Error('three.js has moved its directional lights')
+ C.lights_fragment_begin=body.replace(sun,sun+`
+  #if NUM_RECT_AREA_LIGHTS > 0
+   directLight.color*=keyRing_(cameraPosition-vViewPosition*mat3(viewMatrix));
+  #endif`)+lampLoop(l)
 }
