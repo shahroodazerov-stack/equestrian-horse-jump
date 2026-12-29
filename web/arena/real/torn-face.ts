@@ -21,12 +21,13 @@ export function hang(root:T.Object3D,h:(x:number,z:number)=>number,r:()=>number,
   spots[i%3]!.push({x,z,down,s:(out?.70:.80+.75*lush)+.50*r()+.38*e*(out?1:.4),c:dry?new T.Color().setRGB(.98*k,.74*k,.80*k):new T.Color().setRGB((.56+.20*r())*k,.79*k,.62*k)})}
  const all=new T.Group();all.name='Long grass on the wall';root.add(all)
  for(const [kind,list] of spots.entries()){
+  // The leaves of a tuft do not stand in one point like a brush: their feet cover a hand's breadth, most lie down the slope, and one in six has dried.
   // One tuft in three has every bend of its leaves, the others stand behind and between with one less. All of them end in a point.
   const p:number[]=[],n:number[]=[],c:number[]=[],index:number[]=[],segments=kind?2:3
   for(let q=0;q<11;q++){
-   const a=(r()+r()+r()-1.5)*1.25,d=.055*Math.sqrt(r()),b=r()*6.283,l=.11+.15*r(),w=.0019+.0018*r(),k=.75+.5*r(),start=1.0+.55*r(),stop=-.92*cos(a)-.05+.35*r()*r();let x=d*cos(b),y=-.012,z=d*sin(b)
+   const a=(r()+r()+r()-1.5)*.95,d=.115*Math.sqrt(r()),old=r()<.17,b=r()*6.283,l=.11+.15*r(),w=.0019+.0018*r(),k=.75+.5*r(),start=1.0+.55*r(),stop=-.92*cos(a)-.05+.35*r()*r();let x=d*cos(b),y=-.012,z=d*sin(b)
    for(let i=0;i<=segments;i++){const u=i/segments,o=p.length/3,tip=i===segments,wide=w*(1-.55*u*u),f=(.42+.58*min(1,u*2.2))*k
-    if(tip)p.push(x,y,z);else p.push(x-wide*cos(a),y,z+wide*sin(a),x+wide*cos(a),y,z-wide*sin(a));for(let e=tip?1:0;e<2;e++){n.push(.18*sin(a),.80,.56);c.push(.215*f,.300*f,.066*f)}
+    if(tip)p.push(x,y,z);else p.push(x-wide*cos(a),y,z+wide*sin(a),x+wide*cos(a),y,z-wide*sin(a));for(let e=tip?1:0;e<2;e++){n.push(.18*sin(a),.80,.56);if(old)c.push(.330*f,.262*f,.118*f);else c.push(.232*f,.288*f,.066*f)}
     if(!tip){index.push(o,o+1,o+2);if(i<segments-1)index.push(o+2,o+1,o+3)}
     const turn=start+(stop-start)*min(1,(u+.5/segments)*1.25),step=l/segments;x+=step*cos(turn)*sin(a);z+=step*cos(turn)*cos(a);y+=step*sin(turn)}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(index)

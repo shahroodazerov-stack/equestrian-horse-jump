@@ -35,8 +35,10 @@ export const fronts=/* glsl */`else if(style>9.5){
      wall*=1.-.5*inside(min(xu,hw_-xu)-.05,px)*(1.-calm);float eav=H-v;wall=mix(wall,vec3(.70,.65,.55),inside(eav-.35,px));sunlit*=1.-.75*inside(max(.35-eav,eav-.35-.35*drop_.y),px);
      glow+=night*op*(1.-shutc)*(1.-cr)*step(.52,me2)*step(1.-(fogDensity>8.5?.12:max(some,.55)),fract(me*57.3))*(fogDensity>8.5?mix(vec3(1.,.70,.42),vec3(.94,.92,.86),fract(me*13.7))*(.04+.22*fract(me*31.3)):mix(vec3(1.,.60,.27),vec3(1.,.82,.58),fract(me*13.7))*(.10+.32*fract(me*31.3)));mirror=.08;blur=smoothstep(.05,.4,px);
     }else if(kin>13.5){
-     // Scaffold dressed in a lattice of pale metal: one sees neither windows nor floors, only a weave.
-     float a=abs(fract(u/1.5+.5*mod(floor(v/3.1),2.))-.5)*1.5,c=min(fv,s-fv),g=inside(.30-a,px)*(1.-inside(c-.16,px));g=mix(g,.52,calm);wall=mix(vTrim*(.92+.12*broad),vTint.rgb*.34,g);sunlit*=mix(1.,.55,g);roughly=.55;glassy=g*.35;mirror=.06;
+     // Scaffold dressed in a lattice of pale metal: close by one sees neither windows nor floors, only a weave.
+     float a=abs(fract(u/1.5+.5*mod(floor(v/3.1),2.))-.5)*1.5,c=min(fv,s-fv),g=inside(.30-a,px)*(1.-inside(c-.16,px));g=mix(g,.52,calm);wall=mix(vTrim*(.92+.12*broad),vTint.rgb*.34,g);
+     // From across the harbour the weave is one tone, and what stays are the decks behind it and the standards (0183).
+     wall*=1.-.34*inside(c-.30,px)-.20*inside(min(u,L-u)-.16,px);sunlit*=mix(1.,.55,g);roughly=.55;glassy=g*.35;mirror=.06;
     }else{
      // Floors, rooms and awnings are metres wide and stay apart until a pixel is as large; only rails and
      // frames run together sooner.

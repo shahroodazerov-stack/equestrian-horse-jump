@@ -86,13 +86,15 @@ function flowers(s:Stage){
 }
 // ---- what stands on the grass for the Grand Prix, where the plan of the builders has it: two groups of shrubs that one turns
 // round, and a hut of planks between bushes in the middle ----
+const beds:readonly Corner[]=[[37.7,-8.8],[20,-34.7]]
+// Hazel, dogwood and a dog rose in flower: real shrubs, each with its own green and its own height.
+const shrubs=(c:Stage['c']):Plant[]=>{const near=track(c);return beds.flatMap(([x,z],i)=>near(x,z)<4.2?[]:Array.from({length:8},(_,j):Plant=>{
+ const t=lot([i,j,5],3),u=lot([j,i,8],4),v=lot([j,i,3],6),a=j*2.4+i*1.9+t,q=j?.62+.42*u+.05*j:.08,rose=j===3+i*3,h=j?.92+.55*v:2.05
+ return {kind:'scrub',name:rose?'briar0+':(j+i)%3?'hazel1':'hazel0',x:x+q*cos(a),y:-.09*h,z:z+q*sin(a),w:h*(rose?1.6:j?1.34+.2*t:1.05),h,yaw:a*1.7+t*3,tint:.84+.24*u,dye:([[.66,.80,.84],[1.0,1.0,.86],[.80,.92,.66],[.58,.74,.90]] as const)[(j+i*2)%4]}}))}
 function dress(s:Stage):NonNullable<Built['things']>{
  const things:NonNullable<Built['things']>=[],near=track(s.c),{k,end}=works(s,331,[64,64]),{b,low}=k,g=garden(s.site,low,47)
- for(const [i,[x,z]] of ([[37.7,-8.8],[20,-34.7]] as Corner[]).entries()){if(near(x,z)<4.2)continue
-  // Grown and not clipped: laurel in the middle, rhododendron and dogwood lower round it, each bush leaning its own way.
-  const {l}=g,bush=(['citrus','rhodo','vine','rhodo','citrus','rose','rhodo'] as const);for(let j=0;j<(low?4:7);j++){const t=lot([i,j,5],3),u=lot([j,i,8],4),a=j*2.4+i*1.9+t,q=j?.45+.55*u+.09*j:.1,R=j?.42+.30*t:.68,H=j?.62+.62*u:1.75,X=x+q*cos(a),Z=z+q*sin(a),kind=bush[(j+i*2)%7]
-   g.k.turn(M('hedge',0x1a2412,{rough:1,wear:0}),[[R*.45,0],[R*.58,H*.40],[R*.36,H*.64],[0,H*.72]],X,0,Z,{n:low?5:8})
-   for(const [f,up,size,n] of [[1,.40,.46,low?14:38],[.80,.72,.42,low?9:27],[.50,.96,.36,low?5:13]] as const)l.dome(kind,[X+.05*(u-.5),H*up*.62,Z],[R*f,H*up*.42,R*f],n,size*(.8+.35*t),{from:-.45,shade:.42,sway:.28,tint:new T.Color([0xffffff,0xdfe8c8,0xe8e0b8,0xc9d2b4][(i+j)%4])})}
+ for(const [i,[x,z]] of beds.entries()){if(near(x,z)<4.2)continue
+  // Grown and not clipped: a tall one in the middle, lower ones round it, each leaning its own way. The shrubs themselves stand among the trees (shrubs below).
   g.bed(Array.from({length:9},(_,j):Corner=>{const a=j*2*PI/9,q=1.75+.22*sin(j*2.7+i);return [x+q*cos(a),z+q*sin(a)]}),{leaf:'geranium',flower:i?['petunias','geraniums']:['geraniums','marigolds'],tints:i?[0xf0edf0,0xd9541e]:[0xd9541e,0xe9c03a],h:.42,s:.36})
   things.push({x,z,r:1.9,h:2})}
  const [x,z]=[5.1,19.6];if(near(x,z)>4.4){const f=new Face(b,x,0,z,-.18),wood=[0x6e5640,0x7a604a,0x655039].map(c=>paint('timber',c)),hw=1.3,D=1.9,v=1.72,W=wood[0]
@@ -308,4 +310,4 @@ const land:Partial<Land>={plants:trees,mark:()=>undefined,keep:(x:number,z:numbe
  if(abs(x+84)<16&&abs(z+5)<16||x>60&&x<210&&z<-110&&z>-290)return undefined
  if(x>-160&&x<20&&z<-160&&z>-310)return undefined
  const t=abs(round(b.p[0]*7+b.p[1]*3))%10;return b.k===0||b.k===1?{...b,c:t<6?'#e4dfd2':t<8?'#cfc6b2':'#b8a58c',rc:t<6?'#7a4a38':'#5f5b56'}:b}}
-export const stgallen={fair:null,whole:build,land}
+export const stgallen={fair:null,whole:build,land,shrubs}
