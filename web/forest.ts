@@ -398,11 +398,11 @@ ${flaming(name)?`
       diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.62)*mix(vec3(.80,.82,.80),vec3(2.1,1.85,1.7),bark);
       #endif`)
      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
-     .replace('#include <aomap_fragment>',petals(name)?'reflectedLight.indirectDiffuse*=(min(1.,lit1.z*1.05)+.18)*vec3(1.17,.95,.87);':`reflectedLight.indirectDiffuse*=canopy.y*min(1.,lit1.z*1.15+.03)*pow(lit1.z*2.9+.03,gaps.y-1.)*${name.startsWith('birch')?`mix(${filtered('lit1.z')},vec3(1.08,1.03,.90),stem_)`:filtered('lit1.z*(1.-.65*stem_)')};`)
+     .replace('#include <aomap_fragment>',petals(name)?'reflectedLight.indirectDiffuse*=(min(1.,lit1.z*1.05)+.18)*vec3(1.17,.95,.87);':`reflectedLight.indirectDiffuse*=canopy.y*min(1.,lit1.z*1.15+.03)*pow(lit1.z*2.9+.03,gaps.y-1.)*${name.startsWith('birch')?`mix(${filtered('lit1.z')},vec3(1.08,1.03,.90),stem_)`:filtered('lit1.z*(1.-.65*stem_)')};${dense(name)?'// The shaded side of a cypress is no hole: across the ring it is half as light as the side in the sun (Rome 0868, 1740, 2171).\n      reflectedLight.indirectDiffuse*=vec3(1.86,1.78,1.70);':''}`)
     if(dome_)shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',name.startsWith('roman')?brushed('stem_','.62','-.40','.03'):brushed('stem_','.80','-.20'))
    }
    Object.assign(mat,{defines:{...(dense(name)?{DENSE:1}:{}),...(spread(name)?{NEEDLES:spread(name)}:{}),THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
-   mat.customProgramCacheKey=()=>'crown31'+/^pine[56]/.test(name)+sides+tawny(name)+roof+flaming(name)+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+name.startsWith('grove')+name.startsWith('birch')+dome_+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
+   mat.customProgramCacheKey=()=>'crown32'+/^pine[56]/.test(name)+sides+tawny(name)+roof+flaming(name)+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+name.startsWith('grove')+name.startsWith('birch')+dome_+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);dissolve(m,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m);onlyWhere(m,s,g)
    if(!roof&&shade){
     m.castShadow=true

@@ -200,14 +200,14 @@ export const evenings:Record<string,Spot>={
  athens:{plate:7,turn:0,glow:[145,9],sun:[-146,38],rig:{dusk:true,sun:1.2,tint:[1,.99,.95],sky:.74,exposure:1.7,haze:.0004,disc:false,polar:0,pale:.3,ember:{at:143,light:.265}},clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.28,cool:.18,sky:.57,nook:.42,canopy:[.52,1.5,.7,.002]}},
  // Rome, an hour before the prizes, as on photograph 1736: grey and white cloud over the pines, the light in under it from the side of Raffaello, green and
  // gold on every crown, and what turns away from it is nearly black.
- rome:later('rome',22,45,[149,16],{sun:7.0,tint:[1.30,1,.42],sky:1.45,exposure:1.72,even:.05,milk:.02},{contrast:1.12,balance:[1.03,1,.84],canopy:[1.55,3.7,.8,.001],sap:[1.02,1,1.20]},{lamps:true,crowd:[1.75,1.75,0,.25]}),
+ rome:later('rome',22,45,[149,16],{sun:6.5,tint:[1.30,1,.42],sky:1.40,exposure:1.72,even:.05,milk:.02},{contrast:1.12,balance:[1.03,1,.84],canopy:[1.5,3.7,.8,.001],sap:[.94,1,1.16]},{lamps:true,crowd:[1.75,1.75,0,.25]}),
  // Versailles, Chantilly, La Baule, Rotterdam, Wellington and Rio in the last class of the day: the lens, the leaves and the footing of their noon.
- versailles:later('versailles',41,-105,[140,15],{sun:5.6,tint:[1.26,.99,.62],sky:1.30,exposure:1.60,milk:.10},{canopy:[1.25,2.2,2.6,.003],sap:[1.12,1.06,1.30],blue:186},{crowd:[1.75,1.05,1.5,.25]}),
+ versailles:later('versailles',41,18,[140,15],{sun:5.6,tint:[1.26,.99,.62],sky:1.30,exposure:1.60,milk:.10},{canopy:[1.25,2.2,2.6,.003],sap:[1.12,1.06,1.30],blue:186},{crowd:[1.75,1.05,1.5,.25]}),
  chantilly:later('chantilly',41,0,[140,17],{sun:5.6,tint:[1.26,.99,.64],sky:1.30,exposure:1.62,milk:.10}),
  labaule:later('labaule',23,0,[-124,15],{sun:5.8,tint:[1.27,.99,.62],sky:1.45,exposure:1.72,milk:.08,polar:0},{blue:196}),
  rotterdam:later('rotterdam',9,0,[70,14],{sun:5.2,tint:[1.25,.99,.66],sky:1.45,exposure:1.50,milk:.16}),
  wellington:later('wellington',28,0,[140,16],{sun:5.6,tint:[1.26,.99,.64],sky:1.30,exposure:1.60,milk:.10}),
- rio:later('rio',52,0,[140,16],{sun:5.6,tint:[1.26,.99,.64],sky:1.45,exposure:1.60,milk:.16,polar:-.25,pale:.35}),
+ rio:later('rio',52,0,[140,16],{sun:5.6,tint:[1.26,.99,.64],sky:1.45,exposure:1.60,milk:.16,polar:-.25,pale:.35},{sky:1.55}),
  alula:{plate:33,turn:0,sun:[-38,14],pull:2.6,round:[.40,.32,.23],rig:s(6.8,[1.10,1,.86],.95,1.50,.00035,{polar:-.10,aureole:1.1,west:[1.24,.85,.72,50],clear:.35,deep:.42,dew:.4,dust:.7}),clouds:false,row:'late',mood:{blue:188,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.88,canopy:[.8,.8,.5,.002],sap:[.8,.72,.72]}},
  cascais:{plate:25,sun:[116,13],rig:s(5.0,[1.26,1,.62],.90,1.60,.0003,{even:.5}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:190,canopy:[1.3,.50,1.5,.003],sap:[1.08,1,2.0]}},
  // Half past seven at the start of July. The sun stands over the Tete de Chien, behind him on the right: the sand is cream and gold between long
@@ -228,17 +228,17 @@ export const evenings:Record<string,Spot>={
  barcelona:{plate:32,sun:[114,18],rig:s(4.4,[1.25,.98,.66],1.12,1.60,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.10,cool:.05,leaf:.10,sky:.80,contrast:1.16,balance:[.985,1.015,1],canopy:[1.3,.70,1.8,.003],sap:[1.08,1,1.9]}},
  // Ten minutes before the sun is behind the hills in his back: the Rockies stand violet under a yellow sky, the stand on the right
  // burns, and the lawn is green gold between long bars of shade. From ahead on the left the whole start lay in the shade of the stand.
- calgary:later('calgary',41,36,[72,17],{sun:5.6,tint:[1.27,.98,.66],sky:1.35,exposure:1.76,milk:.10,even:.05,aureole:.9},{open:1.10,sky:1.0,blue:208}),
+ calgary:later('calgary',70,0,[72,17],{sun:5.6,tint:[1.27,.98,.66],sky:1.35,exposure:1.76,milk:.10,even:.05,aureole:.9},{open:1.10,sky:1.0,blue:208}),
  // Aachen: the Nations Cup of the Thursday goes on until the sun lies on the hill behind the far stand, ahead on the right.
  aachen:later('aachen',9,0,[24,10],{sun:6.0,tint:[1.30,.98,.58],sky:1.10,exposure:1.80,even:.05,milk:.30},{},{lamps:true}),
  // Dublin: half past seven in August. The sun comes over the houses behind the start and has the Anglesea Stand and the trees full in the face.
- dublin:later('dublin',41,150,[142,15],{sun:5.2,tint:[1.26,.99,.64],sky:1.25,exposure:1.85,relief:1,even:.05,milk:.20,wooded:.7},{sap:[1.10,1.03,1.0],canopy:[.78,3.0,2.0,.0024]}),
+ dublin:later('dublin',24,0,[142,15],{sun:5.2,tint:[1.26,.99,.64],sky:1.25,exposure:1.85,relief:1,even:.05,milk:.20,wooded:.7},{sap:[1.10,1.03,1.0],canopy:[.78,3.0,2.0,.0024]}),
  // Hickstead: the sun is over the far bank, and the oaks throw their shade towards the horse.
  hickstead:later('hickstead',9,0,[20,15],{sun:5.4,tint:[1.26,.98,.64],sky:1.35,exposure:1.66,milk:.10}),
  // Hamburg: behind the big stand on the left, so that half of the ring lies in its shade and the wood across it burns.
- hamburg:later('hamburg',28,130,[-88,17],{sun:5.4,tint:[1.25,.98,.66],sky:1.35,exposure:1.70,milk:.16},{blue:230}),
+ hamburg:later('hamburg',28,14,[-88,17],{sun:5.4,tint:[1.25,.98,.66],sky:1.35,exposure:1.70,milk:.16},{blue:230}),
  // St. Gallen: from behind, on the bank, the arena and the hills over it.
- stgallen:later('stgallen',41,0,[141,15],{sun:5.4,tint:[1.27,.98,.64],sky:1.42,exposure:1.70,milk:.15},{blue:182},{crowd:.56}),
+ stgallen:later('stgallen',32,0,[141,15],{sun:5.4,tint:[1.27,.98,.64],sky:1.42,exposure:1.70,milk:.15},{blue:182},{crowd:.56}),
  // The heat is over and the day visitors have gone home. The sun stands just over the gums and lies flat across the sand.
  sydney:{plate:41,turn:0,pull:1.8,sun:[55,13],rig:s(4.8,[1.22,.98,.70],1.12,1.52,.0004,{polar:.05,clear:.3,even:.3}),clouds:false,row:'late',lamps:true,mood:{blue:190,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.92,canopy:[1.15,1.6,.6,.003],sap:[.90,.85,.96]}},
  // Seven in June. The sun stands over the roof on his right and has gone from half of the sand; the towers and the stand on the
