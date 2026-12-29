@@ -18,6 +18,7 @@ import {skyKind} from './skies'
 export type Spot={
  plate:number                      // which photographed sky, see content/skies.json
  turn?:number                      // degrees that its clouds are turned away from the sun, clockwise from above. Under broken cloud the bright side lies behind the start, or one looks into white
+ pull?:number                      // how many times higher than in the photograph its bright part may stand, where thin cloud bears more than the usual 1.6
  sun?:[number,number]              // where the sun stands: degrees to the right of straight ahead, degrees of height. Without it the survey says
  rig?:Partial<Rig>                 // light that differs from the row of the plate
  clouds?:[number,number,number?]|false // share of the ground in their shade, how much sun they take, and their size where the usual 34 leaves a patch no wider than a fence
@@ -150,7 +151,7 @@ export const spots:Record<string,Spot>={
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
- alula:{plate:52,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:-.15,clear:.3,even:.3}),clouds:false,round:[.36,.28,.19],mood:{film:[.20,.85,.046,.79],contrast:1.05,blue:176,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
+ alula:{plate:52,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:-.1,clear:.15,even:.12}),clouds:false,round:[.36,.28,.19],mood:{film:[.20,.85,.046,.79],contrast:1.05,blue:150,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
  // The mistral has swept the gulf. The sky is deep, the hills are close, and a sun half way down from the side
  // stands in every sail and draws each hoofprint.
  ramatuelle:{plate:16,turn:0,sun:[146,52],sand:[.635,.625,.61],rig:day(5.8,[1.05,1,.94],1.5,1.50,.00035,{relief:1,glare:1.1,even:.5,round:1.1,milk:.10}),clouds:false,mood:{most:.90,nook:.45,blue:180,film:[.50,.85,.036,.89],contrast:1.12,fill:.62,open:1.14,sky:.96,canopy:[1.5,.50,1.5,.003],sap:[1.08,1,2.0]}},
@@ -184,7 +185,7 @@ export const evenings:Record<string,Spot>={
  // gate throws the shadows. The glow lies where the sun went down, over the horse box park.
  athens:{plate:33,turn:-69,sun:[-146,38],rig:{dusk:true,sun:2.05,tint:[1,.99,.95],sky:.44,exposure:1.7,haze:.0004,disc:false,polar:-.55,pale:.5},clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1,cool:.05,sky:.78,nook:.42,canopy:[.30,.9,.3,.001]}},
  rome:{plate:24,sun:[149,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
- alula:{plate:35,turn:0,sun:[-38,12],round:[.40,.30,.19],rig:s(5.2,[1.34,1,.58],.95,1.56,.0006,{polar:.05,clear:.2,even:.2}),clouds:false,row:'late',lamps:true,mood:{blue:188,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.88,canopy:[.8,.8,.5,.002],sap:[.8,.72,.72]}},
+ alula:{plate:35,turn:0,sun:[-38,14],pull:2.8,round:[.40,.32,.23],rig:s(5.4,[1.27,1,.70],.95,1.58,.0009,{polar:.05,clear:.35,even:.45}),clouds:false,row:'late',mood:{blue:188,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.88,canopy:[.8,.8,.5,.002],sap:[.8,.72,.72]}},
  cascais:{plate:25,sun:[116,13],rig:s(5.0,[1.26,1,.62],.90,1.60,.0003,{even:.5}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:164,canopy:[1.3,.50,1.5,.003],sap:[1.08,1,2.0]}},
  // Half past seven at the end of May. The sun goes down behind the road, in the back of whoever rides in, and the shells and the
  // white peaks towards the sea have it full.
