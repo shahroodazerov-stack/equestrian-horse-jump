@@ -108,7 +108,7 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
  led.strip([[x+w/2,z],[x-w/2,z]],{y:y0,h:S.y-S.h/2-.12-y0,row:5,gain:.5});led.strip([[x+w/2,z],[x-w/2,z]],{y:S.y+S.h/2+.12,h:.28,row:5,gain:.5})
  for(const k of [-1,1])led.strip(k<0?[[x+w/2,z],[x+S.w/2+.12,z]]:[[x-S.w/2-.12,z],[x-w/2,z]],{y:S.y-S.h/2-.12,h:S.h+.24,row:5,gain:.5})
  // Flags from the truss before the pale wall, one for each nation; those of the canton beside the screen; the white cloth and two of Switzerland at the far end.
- nations.forEach((_,i)=>{const a=-22.6+i*3.18+.18*sin(i*5.1),h=2.9;led.strip([[border-1.1,a],[border-1.1+.10*sin(i*3),a+2]],{y:10.45,h,row:3,metres:nations.length*2,from:i*2,gain:.10,hang:.16+.05*sin(i*7.1)})})
+ nations.forEach((_,i)=>{const a=-22.6+i*3.18+.18*sin(i*5.1),h=2.9;led.strip([[border-1.1,a],[border-1.1+.10*sin(i*3),a+2]],{y:10.45,h,row:3,metres:nations.length*2,from:i*2,gain:.045,hang:.16+.05*sin(i*7.1)})})
  for(const X of [9.9,-13.6])led.strip([[X,72.6],[X-3,72.6]],{y:10.4,h:3,row:4,metres:16*3/5,from:10*3/5,gain:.17,hang:.2})
  led.strip([[27.9,64.2],[23.2,64.2]],{y:7.9,h:6.7,row:4,metres:16,gain:.5,hang:.07})
  led.strip([[-6.6,-56.6],[-1.6,-56.6]],{y:9.6,h:6.7*5/4.7,row:4,metres:16*5/4.7,gain:.5,hang:.07})
@@ -261,10 +261,10 @@ function lights(b:Body,low:boolean,tube:(a:P3,c:P3)=>void){
  // off over the heads there: the curtain behind the flags and the pale wall stay without red.
  for(let i=0;i<8;i++)wash([27.4,high-.9,-20.8+i*10.1],[38.2,2.6,-20.8+i*10.1+(i%3-1)*.9],4.4,red,true,46,66)
  for(let i=0;i<10;i++)wash([27.6,high-.9,-22.4+i*8.3],[50.4,5.8,-22+i*8.2],6.2,red,i%2>0,20,30)
- for(const x of [-21,-10.5,0,10.5]){wash([x,high-.9,-37.2],[x*1.05,1.6,-41.5],3.4,[1,.90,.88],true,62,100);wash([x,high-.9,-50],[x,1.4,-39.5],4.2,[1,.95,.90],false,54,90)}
+ for(const x of [-21,-10.5,0,10.5]){wash([x,high-.9,-37.2],[x*1.05,1.6,-41.5],2.2,[1,.90,.88],true,62,100);wash([x,high-.9,-50],[x,1.4,-39.5],2.6,[1,.95,.90],false,54,90)}
  for(const x of [-15,-4.5,6])wash([x,high-.9,59],[x,2.4,66],3.3)
  // Over the tables it is dim and warm, a third of the light of the ring, and the white cloths are as white as on photograph 0010.
- for(let i=0;i<8;i++)wash([-33.5,high-.6,-26+i*10.6],[-37.6,2.4,-26+i*10.6],3.4,[1,.95,.92],false,62,100)
+ for(let i=0;i<8;i++)wash([-33.5,high-.6,-26+i*10.6],[-37.6,2.4,-26+i*10.6],1.75+i*.24,[1,.95,.92],false,62,100)
  // Loudspeakers in long curved rows.
  for(const [x,z,k] of [[4.8,29.3,1],[-.2,-1.3,-1],[-7.9,-21.4,-1],[17.4,10,1],[17.8,38,1],[-19,24,-1],[-19.4,47,-1],[17.2,-18,1]] as const)array(b,x,high+.3,z,k>0?PI/2:-PI/2,10,{low,end:.78,wide:1.3,high:.42,deep:.75})
  return {burning,lamps}
