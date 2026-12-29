@@ -40,33 +40,37 @@ export function see(b:Body,m:T.Material,p:P3,q:P3,r:P3,s:P3,eye:P3,lay?:P3){
  n[0]*(eye[0]-p[0])+n[1]*(eye[1]-p[1])+n[2]*(eye[2]-p[2])>=0?b.quad(m,p,q,r,s,lay):b.quad(m,s,r,q,p,lay)
 }
 export function roof(b:Body,g:Glow,low:boolean){
- const white=paint('steel',0xd9d8d2),panel=paint('sheet',0xe3e0e1),joint=paint('render',0x1c1d20),skin=paint('zinc',0x8d9494),band=paint('sheet',0x9da0a3),dark=paint('render',0x0c0d10),lamps:Light[]=[]
+ const white=paint('steel',0xdedbd1),panel=paint('steel',0xe8e3d6),joint=paint('render',0x1c1d20),skin=paint('zinc',0x8d9494),band=paint('steel',0xa3a6a6),dark=paint('render',0x0c0d10),lamps:Light[]=[]
  const tube=(p:P3,q:P3,r:number,n=low?4:6)=>b.pipe(white,[p,q],r,n)
- // ---- The ceiling: pale panels with open joints between them, dark behind. Where it is glass the sky of the night
- // comes in, and in the week of the show it is washed with violet from below.
+ // ---- The ceiling: smooth cream panels with open joints on all four sides (0588), dark behind. Between two girders runs a slot with
+ // glass over it, black at night, small lamps along both its edges. Violet is only what the lamps behind the pillars throw on the panels.
  {
   const wide=step/6,long=low?10:5,below:P3=[0,-60,0]
-  const xs:number[]=[];for(let x=left;x>-126;x-=long)xs.push(x);xs.reverse();{const n=round((right-left)/long);for(let i=1;i<=n;i++)xs.push(left+(right-left)*i/n)}for(let x=right+long;x<76;x+=long)xs.push(x)
+  const xs:number[]=[];for(let x=left;x>-126;x-=low?10:3.5)xs.push(x);xs.reverse();{const n=round((right-left)/long);for(let i=1;i<=n;i++)xs.push(left+(right-left)*i/n)}for(let x=right+long;x<76;x+=long)xs.push(x)
   const at=(x:number,z:number,o=0):P3=>[x,ceiling(x,z)+o,z]
   for(let i=1;i<xs.length;i++){
    const a=xs[i-1],c=xs[i],m=(a+c)/2,w=reach(m),open=m>left&&m<right
    if(w<2)continue
-   const lo=centre-w,hi=centre+w,cut:number[]=[lo];for(let k=Math.ceil((lo-mid)/wide);mid+k*wide<hi;k++)if(mid+k*wide-cut[cut.length-1]>.4)cut.push(mid+k*wide);cut.push(hi)
+   const lo=centre-w,hi=centre+w,tip=(x:number,s:number)=>max(-1,min(1,(reach(x)-w)))*s,cut:number[]=[lo];for(let k=Math.ceil((lo-mid)/wide);mid+k*wide<hi;k++)if(mid+k*wide-cut[cut.length-1]>.4)cut.push(mid+k*wide);cut.push(hi)
    if(open)for(const v of [mid-half,mid+half]){cut.push(v)}cut.sort((p,q)=>p-q)
    for(let j=1;j<cut.length;j++){
     const p=cut[j-1],q=cut[j],z=(p+q)/2;if(q-p<.05||open&&abs(z-mid)<half)continue
     // Six strips of glass over the seats, each 2.4 m wide between two girders.
     const k=(z-mid)/step,glass=a<left-15&&a>left-66&&abs(k)<3&&abs(abs(k%1)-.5)<.1
-    if(low){see(b,panel,at(a,p),at(c,p),at(c,q),at(a,q),below,[1,0,0]);continue}
-    // Sheets as long as the roof is deep: one sees where two lie beside each other, hardly where one ends.
-    const e=.055,o=.007,t=.94+.06*sin(i*7.3+j*3.1)+(((i*5+j*11)%13)<1?-.05:0),deep=max(.16,min(1,1-.84*(left-9-c)/13));b.hue=[t*deep*(.93+.07*deep),t*deep*(.88+.12*deep),t*deep*(1.12-.12*deep)]
-    see(b,joint,at(a,p,.10),at(c,p,.10),at(c,q,.10),at(a,q,.10),below)
-    if(!glass)see(b,panel,at(a+o,p+e),at(c-o,p+e),at(c-o,q-e),at(a+o,q-e),below,[1,0,0]);b.hue=undefined
+    // The shell ends on a curve, not in steps.
+    const p0=j===1?p-tip(a,1):p,p1=j===1?p-tip(c,1):p,q0=j===cut.length-1?q+tip(a,1):q,q1=j===cut.length-1?q+tip(c,1):q
+    if(low){see(b,panel,at(a,p0),at(c,p1),at(c,q1),at(a,q0),below,[1,0,0]);continue}
+    // The banks beside the blades hang close under it, and the panels over them are the brightest.
+    let near=0;if(m<left)for(let k=-2;k<=2;k++)for(const o of [-3.9,3.9]){const Z=(z-mid-k*step-o)/2.9,X=(m+51.6)/3.4;near+=Math.exp(-Z*Z-X*X)}
+    const e=.035,o=.022,t=(.95+.05*sin(i*7.3+j*3.1)+(((i*5+j*11)%13)<1?-.05:0))*(1+.42*near),deep=max(.24,min(1,1-.76*(left-9-m)/24));b.hue=[t*deep,t*deep*(.97+.03*deep),t*deep*(1.02-.02*deep)]
+    see(b,joint,at(a,p0,.10),at(c,p1,.10),at(c,q1,.10),at(a,q0,.10),below)
+    if(!glass)see(b,panel,at(a+o,p0+e),at(c-o,p1+e),at(c-o,q1-e),at(a+o,q0-e),below,[1,0,0]);b.hue=undefined
    }
   }
-  // The glass. Violet along its sides, almost the colour of the sky in the middle.
-  for(let k=-2.5;k<3;k++){const z=mid+k*step,n=low?3:8;for(let i=0;i<n;i++){const a=left-16-46*i/n,c=left-16-46*(i+1)/n,f=(t:number)=>.35+.65*sin(PI*min(1,.18+t)),A=f(i/n),B=f((i+1)/n)
-   for(const s of [-1,1])g.quad([at(a,z,-.05),at(c,z,-.05),at(c,z+s*1.9,-.08),at(a,z+s*1.9,-.08)],[[.008*A,.007*A,.026*A],[.008*B,.007*B,.026*B],[.050*B,.027*B,.175*B],[.050*A,.027*A,.175*A]])}}
+  // The glass: the sky of a town at night. Along both edges hang small white lamps for whoever cleans up.
+  for(let k=-2.5;k<3;k++){const z=mid+k*step,n=low?3:8;for(let i=0;i<n;i++){const a=left-16-46*i/n,c=left-16-46*(i+1)/n,A=1,B=1
+   for(const s of [-1,1])g.quad([at(a,z,-.05),at(c,z,-.05),at(c,z+s*1.9,-.08),at(a,z+s*1.9,-.08)],[[.007*A,.007*A,.017*A],[.007*B,.007*B,.017*B],[.012*B,.011*B,.030*B],[.012*A,.011*A,.030*A]])}
+   for(let i=0;i<8;i++){const x=left-17.5-5.6*i-.8*sin(i*3.7+k),s=(i+round(k+3))%2?1:-1;if(low&&i%2)continue;lamps.push({at:[x,ceiling(x,z)-.22,z+s*1.75],aim:[x+6,0,z],size:.06,power:.42})}}
   // The skin above it all, for whoever looks from outside.
   for(const [x0,x1,z0,z1] of [[left,right,-68.5,mid-half],[left,right,mid+half,59.8]] as const)for(let i=0;i<8;i++){const a=x0+(x1-x0)*i/8,c=x0+(x1-x0)*(i+1)/8;see(b,skin,at(a,z0,lip+.1),at(c,z0,lip+.1),at(c,z1,lip+.1),at(a,z1,lip+.1),[0,90,0])}
   for(let i=1;i<xs.length;i++){const a=xs[i-1],c=xs[i];if(a>=left&&c<=right+.1)continue;const n=8,A=reach(a),B=reach(c);for(let j=0;j<n;j++){const p=(x:number,w:number,t:number):P3=>at(x,centre-w+2*w*t,x>left-30?lip+.1:.6);see(b,skin,p(a,A,j/n),p(c,B,j/n),p(c,B,(j+1)/n),p(a,A,(j+1)/n),[0,120,0])}}
@@ -77,9 +81,9 @@ export function roof(b:Body,g:Glow,low:boolean){
  // ---- The edge round the hole: grey plates, rounded towards the ring, with long slots in which the lamps sit
  {
   const plate=(p:P3,q:P3,n:P3,slot:number)=>{
-   const h=lip,l=(a:P3,y:number,o:number):P3=>[a[0]+n[0]*o,a[1]+y,a[2]+n[2]*o],eye:P3=[0,0,mid]
+   const h=lip,tone=.97+.05*sin(p[0]*3.1+p[2]*1.7);b.hue=[tone,tone,tone];const l=(a:P3,y:number,o:number):P3=>[a[0]+n[0]*o,a[1]+y,a[2]+n[2]*o],eye:P3=[0,0,mid]
    see(b,band,l(p,-h,0),l(q,-h,0),l(q,-.62,.16),l(p,-.62,.16),eye);see(b,band,l(p,-.62,.16),l(q,-.62,.16),l(q,-.1,0),l(p,-.1,0),eye);see(b,band,l(p,-.1,0),l(q,-.1,0),l(q,.1,-.6),l(p,.1,-.6),[eye[0],99,eye[2]])
-   if(slot){const a=along(p,q,.09),c=along(p,q,.91),d=hypot(c[0]-a[0],c[2]-a[2]);see(b,dark,l(a,-.92,.175),l(c,-.92,.175),l(c,-.40,.135),l(a,-.40,.135),eye);const k=round(d/.62);for(let i=0;i<slot&&i<k;i++){const v=l(along(a,c,(i+.5)/k),-.66,.24);lamps.push({at:v,aim:patch(v,n),size:.17,power:1})}}
+   if(slot){const a=along(p,q,.09),c=along(p,q,.91),d=hypot(c[0]-a[0],c[2]-a[2]);see(b,dark,l(a,-.92,.175),l(c,-.92,.175),l(c,-.40,.135),l(a,-.40,.135),eye);const k=round(d/.62);for(let i=0;i<slot&&i<k;i++){const v=l(along(a,c,(i+.5)/k),-.66,.24);lamps.push({at:v,aim:patch(v,n),size:.17,power:1})}}b.hue=undefined
   }
   const side=(from:P3,to:P3,parts:number,n:P3,lampsOf:(i:number)=>number)=>{for(let i=0;i<parts;i++){const t=(k:number):P3=>{const q=along(from,to,k/parts);return [q[0],edge(q[0],q[2]),q[2]]},g_=.004;const a=t(i),c=t(i+1);plate(along(a,c,g_),along(a,c,1-g_),n,lampsOf(i))}}
   const N=low?14:28,M=low?12:24

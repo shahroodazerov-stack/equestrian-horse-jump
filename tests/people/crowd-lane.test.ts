@@ -14,10 +14,12 @@ assert.deepEqual([...crewWho],cast.crew)
 const near=(a:{x:number,z:number},b:{x:number,z:number})=>Math.hypot(a.x-b.x,a.z-b.z)
 present({tomek:'rest',hanneke:'rest',philippa:'rest'})
 let bare=0,spots=new Map<string,number>()
+const hedged=new Set([31])
 for(let site=0;site<stops.length;site++){
  const c=visit(coursesAt(site).includes(schooling)?schooling:coursesAt(site)[0],site,0,stops[site].sand),stars=starsAt(c),crew=crewPosts(site,stars).flatMap(p=>[{x:p.x,z:p.z},{x:p.x,z:p.z+p.step}]),before=roster.length;photographers(undefined,site)
  const press=roster.splice(before),guests=passing(c),name=stops[site].name
- assert(crew.length>=4&&crew.length<=8&&press.length,name);if([-1,1].some(s=>!press.some(p=>p.x*s>0)))bare++
+ // Barcelona's rail stands against its hedge on both sides: the photographers kneel on the sand there, web/arena/barcelona.ts puts them.
+ assert(crew.length>=4&&crew.length<=8&&(press.length>0)!==hedged.has(site),name);if([-1,1].some(s=>!press.some(p=>p.x*s>0)))bare++
  // How far outside the rail, whatever shape the ring has.
  const f=floorAt(site),{north}=f,out=(p:{x:number,z:number})=>f.outline?-inside(f,p.x,p.z):Math.abs(p.x)-f.half-1;for(const p of [...press,...guests]){
   // In a real ring the walk may lie behind a row of benches or a hedge, farther out than the lane of the others.

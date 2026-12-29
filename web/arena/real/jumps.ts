@@ -11,6 +11,7 @@ import type {Tones} from '../fence-posts'
 import {B,curve,faces,G,look,N,net,O,plate,print,R,rounded,rubber,sole,V,W,white,whole,Y,Z,K,type Fill,type Look,type Wing} from './jump-kit'
 import {watch} from './jumps-polo'
 import {pinar} from './jumps-vejer'
+import {harbour,seahorse} from './jumps-monaco'
 
 // A slab as thick as a hand with a dial on it: hands and hours on one wing, the mark of the firm on the other.
 const dial=(paint:number):Wing=>({k,H},mir,site)=>{
@@ -62,13 +63,6 @@ const arcade=(c:number):Wing=>({k,H})=>{
  for(let j=0;j<3;j++)for(let i=0;i<n;i++){const a=x0+.05+w*i+.035,b=a+w-.07,y=.16+j*(h-.20)/3,s=(h-.20)/3-.16;holes.push([[a,y],[b,y],...arc((a+b)/2,y+s,(b-a)/2,(b-a)/2*.9,0,PI,8)])}
  k.cut(m,[[x0,.055],[x1,.055],[x1,h-.10],...arc(x1-.16,h-.10,.16,.10,0,PI/2,4).slice(1),[x0,h]],0,.055,{b:.005,holes})
 }
-// Four slats of ash, bent over one another, and a painted disc in their fork.
-const forks=(c:number):Wing=>({k,H},mir,site)=>{
- const m=M('oak',c,{rough:.55,wear:.35}),bow=(x0:number,x1:number,s:number):P2[]=>Array.from({length:9},(_,i)=>{const t=i/8;return [x0+(x1-x0)*t+s*sin(PI*t),.06+(H-.30)*t] as P2})
- k.box(m,.74,.03,0,.96,.05,.12,{b:.01});for(const e of [-1,1])k.box(m,.74+e*.30,.03,0,.10,.05,.66,{b:.01})
- for(const [a,b,s,z] of [[.62,.32,-.10,.03],[.84,1.18,.10,-.03],[.46,.72,.08,-.06],[1.02,.78,-.08,.06]] as const)k.bar(m,bow(a,b,s),z,.085,.028)
- k.in(.75,H-.20,.05,()=>{k.turn(painted(0x1d0f0b,{rough:.5}),[[0,-.03],[.215,-.03],[.225,-.012],[.225,.012],[.215,.03],[0,.03]],0,0,0,{n:28,rx:PI/2})});faces(k,print(site,'ball',mir),.75,H-.20,.40,.40,.165)
-}
 // A white frame with quarter hoops in every paint of the shed.
 const hoops=(list:readonly number[]):Wing=>({k,H})=>{
  const x0=.28,x1=1.16,h=H-.10;sole(k,x0,x1);for(const x of [x0+.03,x1-.03])k.box(white,x,(h+.05)/2,0,.06,h-.05,.06,{b:.006});for(const y of [.10,h-.03])k.box(white,(x0+x1)/2,y,0,x1-x0-.12,.06,.05,{b:.006})
@@ -96,14 +90,6 @@ const horses:Wing=({k,H})=>{
  const f=(H-.06)/1.52,m=painted(0xf4f3ee,{rough:.36,wear:.4}),line=painted(0x1a2747,{rough:.4});sole(k,.27,1.24)
  for(const [x,z,s] of [[.24,-.07,1],[.50,.05,.80]] as const){const at=([a,b]:P2):P2=>[x+a*f*s*.82,.05+b*f*s];k.cut(m,curve(head.map(at)),z,.045,{b:.004});for(let i=0;i<6;i++){const p=at([.15+.045*i,.62+.12*i]),q=at([.30+.03*i,.56+.125*i]);for(const o of [.026,-.026])k.beam(line,p,q,z+o,.012,.006)}const e=at([.66,1.02]);for(const o of [.026,-.026])k.ball(line,e[0],e[1],z+o,.016,8)}
 }
-// The seahorse of the beach, a head higher than a rider's knee, in gold paint that has gone dull at its back.
-const back_:readonly P2[]=[[.30,.10],[.48,.06],[.60,.16],[.58,.30],[.47,.35],[.40,.27],[.46,.21],[.49,.25],[.50,.18],[.42,.15],[.34,.22],[.36,.38],[.52,.56],[.62,.78],[.60,1.00],[.52,1.14],[.60,1.20],[.80,1.16],[.84,1.22],[.70,1.30],[.62,1.42],[.50,1.50],[.42,1.46],[.34,1.52],[.32,1.40],[.24,1.34],[.27,1.24],[.20,1.12],[.24,1.02],[.17,.90],[.22,.78],[.16,.64],[.22,.52],[.20,.34],[.24,.18]]
-const seahorse:Wing=({k,H})=>{
- const f=(H-.02)/1.52,g=gilt({wear:.35}),d=M('brass',0x8f6b22,{rough:.5,wear:.4});k.turn(g,[[0,0],[.30,.0],[.32,.05],[.20,.09],[.12,.14],[0,.14]],.76,0,0,{n:20});const at=([a,b]:P2):P2=>[.40+a*f*.86,.06+b*f]
- k.cut(g,curve(back_.map(at),4),0,.15,{b:.020});for(let i=0;i<8;i++){const p=at([.25+.03*sin(i),.44+.085*i]),q=at([.50+.10*sin(i*.38),.50+.08*i]);for(const z of [.079,-.079])k.beam(d,p,q,z,.022,.012)}const e=at([.55,1.36]);for(const z of [.08,-.08])k.ball(d,e[0],e[1],z,.022,8)
- k.box(white,.31,(H+.05)/2,0,.075,H-.05,.075,{b:.008});k.box(white,.45,.03,0,.45,.05,.5,{b:.01})
-}
-
 // Four legs in white with a printed board hung between them, the name of the firm on a plate over it.
 const hung=(c:number,one='dial',two='ring'):Wing=>({k,H},mir,site)=>{
  const q=painted(c,{rough:.34,wear:.3}),x0=.27,x1=1.05,cx=(x0+x1)/2,h=H-.02,w=x1-x0-.15;for(const x of [x0+.035,x1-.035]){for(const e of [-1,1])k.box(white,x,(h+.03)/2,e*.10,.07,h-.03,.05,{b:.006,rx:e*-.055});k.box(white,x,.035,0,.075,.055,.72,{b:.008});for(const e of [-1,1])k.box(rubber,x,.006,e*.31,.085,.012,.09,{b:0})}
@@ -223,9 +209,9 @@ const trough=(name='town'):Fill=>({k,w,F,site})=>{const h=Math.min(F,.56);k.in(0
 
 // ---- which show wears what ----
 const tourLooks:readonly Look[]=[
- look(letters,'wowowowow',[O,W,W]),look(dial(N),'wwnwwwnww',[N,W,W]),look(slant(R),'wrwwrwwrw',[R,W,W]),look(board('cross',.27,1.21),'bwwwwwwwb',[B,W,W]),look(palms(0x86bb4c,0x44812f),'wgwotywgw',[G,W,Y]),
- look(shield,'rwwrwrwwr',[R,W,W]),look(board('firm',.27,1.19),'ywbywybwy',[Y,W,B]),look(arcade(V),'wvwwvwwvw',[V,W,W]),look(forks(0xc8b184),'zrzzrzzrz',[Z,R,W]),look(hoops([R,Y,0x2f9fd0,G,V]),'rwywtwgwv',[0x2f9fd0,W,Y]),
- look(board('poster',.27,1.10),'kkwkkkwkk',[K,W,W]),look(laths(0x57b43c),'gwwgwgwwg',[G,W,W])
+ harbour.seahorse,harbour.lotus,look(board('cross',.27,1.21),'bwwwwwwwb',[B,W,W]),harbour.floats,harbour.fretwork,harbour.bronze,look(board('firm',.27,1.19),'ywbywybwy',[Y,W,B]),harbour.pierced,
+ look(palms(0x86bb4c,0x44812f),'wgwotywgw',[G,W,Y]),look(slant(R),'wrwwrwwrw',[R,W,W]),look(hoops([R,Y,0x2f9fd0,G,V]),'rwywtwgwv',[0x2f9fd0,W,Y]),look(board('poster',.27,1.10),'kkwkkkwkk',[K,W,W]),look(arcade(V),'wvwwvwwvw',[V,W,W]),
+ look(dial(N),'wwnwwwnww',[N,W,W]),look(letters,'wowowowow',[O,W,W]),harbour.crook,look(shield,'rwwrwrwwr',[R,W,W])
 ]
 // Pampelonne: sea colours, much white, one black and one in brass.
 const epiLooks:readonly Look[]=[
@@ -252,6 +238,9 @@ export const lookOf=(d:Pick<Design,'site'|'make'>):Look|undefined=>{const s=show
 // this many metres higher, so that it has the sky behind it and not the roof of a lighthouse through it.
 const staff:Partial<Record<number,Record<number,number>>>={18:{2:.27,7:.18},29:{0:.09,2:.08},30:{1:.09,2:.45,5:.09,8:.31,9:.26,10:.10,11:.18},31:{3:.85,7:.08}}
 export const flagUp=(d:Pick<Design,'site'|'make'>)=>{const n=shows[d.site]?.looks.length;return n?staff[d.site]?.[((d.make%n)+n)%n]??0:0}
+// In Monaco every upright wears the paint of its own fence, and only the floats lie between posts of bare oak. `upright` counts
+// pairs in threes: bare wood, the second paint, the first.
+export const postOf=(d:Design)=>d.site===6&&lookOf(d)?lookOf(d)===harbour.floats?3:2:undefined
 export const showTones=(d:Design):Tones|undefined=>lookOf(d)?.tones as Tones|undefined
 // Low printed boards that lean on a back foot: what stands under the poles where nothing grows.
 export function leaning(j:Job,d:Design){

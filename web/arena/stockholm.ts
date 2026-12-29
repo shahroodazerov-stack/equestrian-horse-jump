@@ -20,6 +20,7 @@ import {atWork,behind,bow,corners,floors,guests,interview,wallBoards} from './st
 import {crest,panels} from './stockholm-signs'
 import {cables,cover,inside,stand} from './stockholm-stands'
 import {towers} from './stockholm-towers'
+import {town as fronts} from './stockholm-town'
 
 function* whole(asked:Stage):Generator<undefined,Built,undefined>{
  const s=atHome(asked,15),L=inner.length,left=sideAt(60,-1),right=sideAt(60,1)
@@ -29,6 +30,7 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
  // the side in the shade, and the two long ends behind the tent where nobody sits in this week.
  for(const [i,[from,to,full,far]] of ([[left-.01,middle-62,.94,false],[middle-62,middle-inside,.95,false],[middle+inside,middle+62,.93,false],[middle+62,right+.01,.94,false],[.2,left-.01,.05,true],[right+.01,L-.2,.05,true]] as const).entries()){
   const k=works(s,152+i,[1024,512]);k.k.shades.push(sky);stand(k.k,{from,to,seed:31+i*7,full,far});cover(k.k,i===1?from:i===2?middle:from,i===1?middle:to,far);k.end('Stand '+(i+1));yield}
+ const over=yard(s,166);fronts(over.k.b,s.low);over.end();yield
  const door=works(s,160,[2048,256]);door.k.shades.push(sky);marathon(door.k);battlements(door.k);words(door.k);cables(door.k,middle-64,middle+64);const wide=pictures(door.k);door.end('Marathon gate');yield
  const far=works(s,161,[512,256]),board=towers(far.k,s);far.end('Towers and arches');yield
  const tent=works(s,162,[1024,512]),seats=new Seating(tent.k,s);guests(tent.k,s,seats);const own=corners(tent.k);interview(tent.k);tent.end('The guests');seats.end([0x23262b,0xdedcd4]);yield
@@ -42,13 +44,14 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
 }
 const {min,max}=Math
 // The houses one sees over the roofs: the concert hall in white concrete, the glass of the Royal College of Music, the grey bow of the
-// student houses and the tower with its chequered front, all on the left, and the red riding school between them.
+// student houses and the tower with its chequered front, all on the left, and the red riding school between them. The survey makes the
+// two of the college 34 metres high. Beside the tower, whose height is known, they are not quite twenty on 0056.
 const brick=0,render=2,concrete=4,clay=7,gravel=9
 const walls=(...c:number[])=>c.map(v=>[render,v] as const),flat=[[gravel,0xb3b1aa]] as const
 const town=(b:Building):Building=>{
- if(b.n==='Flygeln')return {...b,r:0,own:{kind:2,walls:[[concrete,0xe9e8e3]],trim:[0xdfdfda],roofs:flat,deck:flat[0],storey:4.4}}
- if(b.n.startsWith('Kungliga Musik'))return {...b,h:26,r:0,own:{kind:2,walls:walls(0xa9b9b0),trim:[0xc9d2cc],roofs:flat,deck:flat[0],storey:4.2}}
- if(b.n==='Svea torn')return {...b,r:0,own:{kind:2,walls:walls(0xc4bba9),trim:[0x6f6a62],roofs:flat,deck:flat[0],storey:3}}
+ if(b.n==='Flygeln')return {...b,h:19.9,r:0,own:{kind:-1,walls:[[render,0xe4e1d8]],trim:[0xdfdcd3],roofs:flat,deck:flat[0],storey:4.4}}
+ if(b.n.startsWith('Kungliga Musik'))return {...b,h:20.2,r:0,own:{kind:4,walls:walls(0x6f8c7e),trim:[0xc9d2cc],roofs:flat,deck:flat[0],storey:4.2}}
+ if(b.n==='Svea torn')return {...b,r:0,own:{kind:-1,walls:walls(0xb9b3a6),trim:[0x6f6a62],roofs:flat,deck:flat[0],storey:3}}
  const x=b.p[0],z=b.p[1];if(x<-140&&z>70&&z<230&&b.k===1)return {...b,r:0,own:{kind:2,walls:walls(0xa9a59c,0x8f8b84),trim:[0xc9c6be],roofs:flat,deck:flat[0],storey:3}}
  if(b.n==='Ridhuset'||b.n==='Röda villan')return {...b,h:b.n==='Ridhuset'?13:9,r:1,own:{kind:2,walls:[[brick,0x8b5c47]],trim:[0xb9a792],roofs:[[clay,0x9a5440]],storey:4.2}}
  return b}
