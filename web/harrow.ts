@@ -65,7 +65,7 @@ export const soil:Record<string,number[]>={
  tokyo:[209,200,182],
  london:[226,206,168],
  versailles:[215,209,203],
- rotterdam:[241,235,230],
+ rotterdam:[243,233,224],
  chantilly:[218,183,136],
  shanghai:[222,197,167],
  rio:[239,207,166],
