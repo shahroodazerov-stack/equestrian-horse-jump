@@ -30,7 +30,11 @@ export function cabin(f:Face,w:number,d:number,h:number,low:boolean){
  if(low)return
  f.box(iron(),u1-.16,u1-.12,1.0,1.22,.10,.14,'k');f.box(paint('zinc',0xb9bcbc),u0+.06,u1-.06,0,.10,.066,.09,'k')
  // On the roof.
- const b=f.b,x=-w/2+.55+q(2)*(w-1.6);f.box(paint('sheet',0xd9dbd8),x,x+.86,h+.04,h+.68,-d*.62,-d*.62+.34);f.box(iron(),x+.12,x+.62,h+.12,h+.60,-d*.62+.34,-d*.62+.352,'k');b.pipe(paint('fibre',0xe4e4df),[f.at(x+.8,h+.3,-d*.62+.1),f.at(x+1.0,h+.06,-d*.5),f.at(x+.9,h+.05,-.1)],.03,5)
+ const b=f.b,x=-w/2+.55+q(2)*(w-1.6);
+ if(w>3.4){f.box(paint('sheet',0xd9dbd8),x,x+.86,h+.04,h+.68,-d*.62,-d*.62+.34);f.box(iron(),x+.12,x+.62,h+.12,h+.60,-d*.62+.34,-d*.62+.352,'k');b.pipe(paint('fibre',0xe4e4df),[f.at(x+.8,h+.3,-d*.62+.1),f.at(x+1.0,h+.06,-d*.5),f.at(x+.9,h+.05,-.1)],.03,5)}
+ // The narrow ones carry a pole with a lamp, or two crates somebody put out of the way.
+ else if(q(6)<.5){b.pipe(iron(),[f.at(x,h,-.5),f.at(x,h+1.5,-.5)],.022,5);f.box(iron(),x-.16,x+.16,h+1.42,h+1.64,-.46,-.34)}
+ else for(const [u,v,c] of [[0,0,0x3f6f4a],[.08,.27,0x2b4f86]] as const)f.box(paint('fibre',c),x+u,x+u+.58,h+.04+v,h+.30+v,-d*.7,-d*.7+.40)
  if(q(3)<.6){const c=paint('canvas',q(4)<.5?0x2f62b0:0xe9e7dc),a=x>0?-w/2+.2:x+1.1,e=min(w/2-.15,a+1.5);membrane(b,c,(u,v)=>{const m=sin(PI*u)**.5*sin(PI*v)**.5,g=.05*sin(u*17+v*9)+.04*sin(v*21-u*6);return f.at(a+(e-a)*u,h+.03+m*(.46+g),-.18-(d*.45)*v)},9,7);f.box(paint('brick',0x9a5a44),a+.3,a+.52,h+.44,h+.51,-d*.3,-d*.3+.11)}
 }
 // Flowers of the show: yellow daisies and marigolds over green, now and then something white or violet.
