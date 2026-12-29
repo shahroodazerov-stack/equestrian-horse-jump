@@ -14,34 +14,52 @@ import type {Signs} from './sydney-signs'
 const {PI,sin,cos,hypot,max,round,floor}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
 // ---------------------------------------------------------------- the pavilions
-// Hexagonal, white timber, a grey hipped roof with a cap, rails crossed below and a board cut in curves under the eave.
+// Square, white timber, a hipped roof of grey corrugated sheet. The side with the way in has four posts, and opposite of it the last
+// third stands free under the corner of the roof (photographs 0853, 0866 and 1042).
 function pavilion(s:Stage,q:Signs,x:number,z:number,yaw:number,seed:number){
  const {low}=s,b=new Body(),root=group(s.root,x,0,z);root.rotation.y=yaw;root.name='Pavilion'
- const white=paint('steel',0xe9e7df),tile=paint('slate',seed?0x8b8271:0x857c6b),dark=paint('render',0x2a2c2b),R=2.12,E=2.85,y0=.3,eave=2.62,top=4.02,p=(i:number,r:number,y:number):P3=>[r*sin(i*PI/3+PI/6),y,r*cos(i*PI/3+PI/6)]
- const mix=(a:P3,c:P3,t:number):P3=>[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t,a[2]+(c[2]-a[2])*t]
- for(let i=0;i<6;i++){
-  const A=p(i,R,0),C=p(i+1,R,0),up=(o:P3,y:number):P3=>[o[0],y,o[2]]
-  // It stands on a skid, so that a tractor can draw it away.
-  b.quad(white,up(A,.06),up(C,.06),up(C,y0),up(A,y0));b.tri(paint('timber',0x8f8877),[0,y0,0],up(A,y0),up(C,y0));b.bar(white,up(A,y0),up(A,eave),.11,.11,false)
-  const front=i===(seed?4:1);if(!front){for(const h of [y0+.12,y0+.92])b.bar(white,up(A,h),up(C,h),.07,.07,false);b.bar(white,up(A,y0+.15),up(C,y0+.89),.045,.06,false);b.bar(white,up(C,y0+.15),up(A,y0+.89),.045,.06,false);if(!low)for(const t of [.33,.66])b.bar(white,mix(up(A,y0+.12),up(C,y0+.12),t),mix(up(A,y0+.92),up(C,y0+.92),t),.05,.05,false)}
-  else for(let k=0;k<2;k++)b.bar(white,mix(up(A,.1+k*.0),up(C,.1),.12),mix(up(A,.1),up(C,.1),.88),.5-k*.2,.12+k*.1)
-  // Slats under the eave and a curved bracket at each post.
-  b.bar(white,up(A,eave-.38),up(C,eave-.38),.05,.06,false);b.bar(white,up(A,eave-.03),up(C,eave-.03),.09,.12,false);if(!low){for(let k=1;k<13;k++)b.bar(white,mix(up(A,eave-.36),up(C,eave-.36),k/13),mix(up(A,eave-.06),up(C,eave-.06),k/13),.03,.022,false);for(const [m,n] of [[A,C],[C,A]] as const){let o=up(m,eave-.9);for(let k=1;k<=4;k++){const t=k/4,e=mix(up(m,eave-.9),up(n,eave-.9),.2*t*t);const w:P3=[e[0],eave-.9+.5*sin(t*PI/2),e[2]];b.bar(white,o,w,.05,.05,false);o=w}}}
-  // Weathered shingles from the eave to the cap, a grey brown in every photograph, and the lining under them.
-  const a=p(i,E,eave+.02),c=p(i+1,E,eave+.02),d=p(i,.34,top),e=p(i+1,.34,top),k=.9+.16*hash(i,seed);b.hue=[k,k,k];b.quad(tile,a,c,e,d,[0,1,0]);b.hue=undefined;b.quad(white,c,a,up(A,eave+.12),up(C,eave+.12));b.quad(white,mix(a,[a[0],a[1]-.14,a[2]],1),mix(c,[c[0],c[1]-.14,c[2]],1),c,a);b.bar(paint('timber',0x7d7464),a,d,.09,.06,false)
+ const white=paint('steel',0xe9e7df),tin=paint(low?'sheet':'steel',seed?0x98938a:0x8f8c84),trim=paint('steel',0xa5a299),dark=paint('render',0x2a2c2b),chalk=paint('fibre',0xe8e6df)
+ const h=1.425,wide=2*h,y0=.38,e=1.785,eave=y0+2.45,rise=1.1,top=eave+rise,low_=eave-.30
+ // A place on one of the four sides: k turns from the way in to the right, u runs along it, out is how far from the middle.
+ const on=(k:number,u:number,y:number,out=h):P3=>{const c=[1,0,-1,0][k],n=[0,1,0,-1][k];return [u*c+out*n,y,out*c-u*n]}
+ // It stands on a skid, so that a tractor can draw it away.
+ b.quad(paint('timber',0x8f8877),[-h,y0,h],[h,y0,h],[h,y0,-h],[-h,y0,-h],[1,0,0])
+ for(let k=0;k<4;k++){b.bar(white,on(k,-h,y0-.11,h-.02),on(k,h,y0-.11,h-.02),.04,.2,false);b.slab(white,...on(k,-h+.05,.14,h-.05),.1,.28,.1,'tb');if(!low)b.slab(paint('timber',0x6f6a5e),...on(k,0,.12,h-.4),.12,.24,.12,'tb')}
+ b.slab(paint('timber',0x5c574d),0,.1,h+.24,.95,.05,.34);for(const u of [-.4,.4])b.slab(dark,u,.05,h+.24,.05,.1,.3,'tb')
+ const back=-h+.05,deep=-h+.30*wide,posts:readonly (readonly [number,number,readonly P3[]])[]=[[back,-back,[[1,0,0],[0,0,-1]]],[-back,-back,[[-1,0,0],[0,0,-1]]],[-h+.27*wide,-back,[[1,0,0],[-1,0,0]]],[-h+.73*wide,-back,[[1,0,0],[-1,0,0]]],[back,deep,[[0,0,1],[0,0,-1]]],[-back,deep,[[0,0,1],[0,0,-1]]]]
+ for(const [u,v,ways] of posts){
+  b.bar(white,[u,y0,v],[u,eave-.02,v],.095,.095,false);if(low)continue
+  b.slab(white,u,low_-.33,v,.145,.05,.145);b.slab(white,u,y0+.07,v,.125,.14,.125,'b')
+  for(const w of ways){let o:P3=[u,low_-.31,v];for(let i=1;i<=4;i++){const a=i/4,r=.30*(1-cos(a*PI/2)),n:P3=[u+w[0]*r,low_-.31+.31*sin(a*PI/2),v+w[2]*r];b.bar(white,o,n,.045,.05,false);o=n}}
  }
- b.turn(tile,0,0,[[.44,top-.03],[.42,top+.16],[.1,top+.42],[0,top+.5]],low?6:10)
- // Two navy cloths between posts, a table, the radio, a cool box, cups. One chair stands empty.
- const cloth=(i:number)=>{const A=p(i,R+.05,0),C=p(i+1,R+.05,0),l=hypot(C[0]-A[0],C[2]-A[2]),w=.95/l,f=q.face('side'),at=(t:number,y:number):P3=>{const o=mix(A,C,t),r=group(root);r.removeFromParent();const c=cos(yaw),n=sin(yaw);return [x+o[0]*c+o[2]*n,y,z-o[0]*n+o[2]*c]};q.print.quad(at(.5-w/2,y0+.95),at(.5+w/2,y0+.95),at(.5+w/2,y0+2.02),at(.5-w/2,y0+2.02),f);q.print.quad(at(.5+w/2,y0+.95),at(.5-w/2,y0+.95),at(.5-w/2,y0+2.02),at(.5+w/2,y0+2.02),f)}
- cloth(seed?1:4);cloth(seed?2:5)
- b.slab(paint('timber',0xb7a58a),.1,y0+.74,-.35,1.5,.05,.7,'');for(const [u,v] of [[-.6,-.6],[.8,-.6],[-.6,-.1],[.8,-.1]])b.pipe(dark,[[u,y0,v],[u,y0+.72,v]],.016,4);b.slab(dark,-.2,y0+.86,-.4,.32,.18,.22,'b');b.slab(paint('fibre',0xe8e6df),.42,y0+.79,-.3,.3,.03,.22,'b');b.slab(paint('fibre',seed?0x2f6fb0:0xb33a30),1.05,y0+.2,.75,.62,.4,.4,'b');b.slab(paint('fibre',0xf1f0ea),1.05,y0+.43,.75,.64,.07,.42,'b')
- for(const [u,v,a] of [[-.5,.45,2.8],[.55,.5,3.3],[-1.2,-.5,1.2]] as const){const c=cos(a),n=sin(a),at=(m:number,h:number,o:number):P3=>[u+m*c+o*n,h,v-m*n+o*c];b.quad(dark,at(-.22,y0+.45,.2),at(.22,y0+.45,.2),at(.22,y0+.45,-.2),at(-.22,y0+.45,-.2));b.leaf(dark,at(-.22,y0+.5,-.21),at(.22,y0+.5,-.21),at(.22,y0+.92,-.27),at(-.22,y0+.92,-.27));for(const m of [-.2,.2])for(const o of [-.19,.19])b.pipe(paint('zinc',0xa9adad),[at(m,y0,o),at(m,y0+.45,o)],.012,3)}
+ // Slats under the eave all round. Where a corner has no post the frame ends in a turned drop.
+ for(let k=0;k<4;k++){b.bar(white,on(k,-h,eave-.05,h-.05),on(k,h,eave-.05,h-.05),.05,.07,false);b.bar(white,on(k,-h,low_,h-.05),on(k,h,low_,h-.05),.05,.06,false);if(!low)for(let i=0;i<17;i++){const u=-h+wide*(i+.5)/17;b.bar(white,on(k,u,low_+.02,h-.05),on(k,u,eave-.08,h-.05),.055,.02,false)}}
+ for(const u of [back,-back]){b.slab(white,u,low_+.06,back,.075,.32,.075);b.turn(white,u,back,[[0,low_-.2],[.035,low_-.165],[.02,low_-.12],[.03,low_-.1]],low?4:7);b.slab(white,u,y0+.49,back,.085,.98,.085,'b')}
+ // Rails with crosses between the posts.
+ const rail=(k:number,u0:number,u1:number,n:number)=>{const at=(u:number,y:number)=>on(k,u,y0+y,h-.05);b.bar(white,at(u0,.92),at(u1,.92),.075,.05,false);b.bar(white,at(u0,.15),at(u1,.15),.05,.06,false);for(let i=0;i<n;i++){const a=u0+(u1-u0)*i/n,c=u0+(u1-u0)*(i+1)/n;b.bar(white,at(a,.17),at(c,.89),.035,.055,false);b.bar(white,at(c,.17),at(a,.89),.035,.055,false);if(i)b.bar(white,at(a,.15),at(a,.92),.05,.06,false)}}
+ rail(0,-h,-h+.27*wide,1);rail(0,-h+.73*wide,h,1);rail(1,-h,h-.3*wide,2);rail(1,h-.3*wide,h,1);rail(3,-h,-h+.3*wide,1);rail(3,-h+.3*wide,h,2);rail(2,-h,h,3)
+ // The roof: sheet with its waves running down, a flashing on each hip, white boards and a gutter at the edge.
+ const slope=hypot(e,rise),n=low?2:76
+ for(let k=0;k<4;k++){
+  const at=(i:number):[P3,P3]=>{const u=-e+2*e*i/n,t=1-Math.abs(u)/e,d=low?0:i%2?.0045:-.0045,o=(m:number):P3=>on(k,u,eave+rise*m+d*e/slope,e*(1-m)+d*rise/slope);return [o(0),o(t)]}
+  for(let i=0;i<n;i++){const [a,d]=at(i),[c,f]=at(i+1),v=.95+.09*hash(floor(i/15)+k*7,seed);b.hue=[v,v,v];b.quad(tin,a,c,f,d,[0,1,0]);b.hue=undefined}
+  b.bar(trim,on(k,-e,eave+.012,e),[0,top+.012,0],.15,.03,false);b.bar(white,on(k,-e,eave-.075,e-.02),on(k,e,eave-.075,e-.02),.03,.13,false);b.bar(tin,on(k,-e-.05,eave-.03,e+.02),on(k,e+.05,eave-.03,e+.02),.08,.07)
+  b.quad(white,on(k,e,eave-.13,e),on(k,-e,eave-.13,e),on(k,-h,eave-.02,h-.05),on(k,h,eave-.02,h-.05))
+ }
+ b.quad(white,[-h,eave-.03,-h],[h,eave-.03,-h],[h,eave-.03,h],[-h,eave-.03,h],[1,0,0]);b.slab(trim,0,top+.02,0,.17,.05,.17,'b')
+ // Two long navy cloths on the right side, a board at the way in.
+ const world=(o:P3):P3=>{const c=cos(yaw),m=sin(yaw);return [x+o[0]*c+o[2]*m,o[1],z-o[0]*m+o[2]*c]},hang=(k:number,u0:number,u1:number,y1:number,y2:number,out:number,what:string)=>{const f=q.face(what),a=world(on(k,u0,y1,out)),c=world(on(k,u1,y1,out)),up=(o:P3):P3=>[o[0],y2,o[2]];q.print.quad(a,c,up(c),up(a),f);q.print.quad(c,a,up(a),up(c),f)}
+ hang(1,-h+.05*wide,-h+.25*wide,y0+.06,eave-.05,h+.03,'tall');hang(1,-h+.48*wide,-h+.68*wide,y0+.05,eave-.05,h+.03,'tall');hang(0,h-.72,h-.08,y0+.02,y0+.98,h+.04,'notice')
+ // A bin with its yellow lid stands in the corner of every photograph. A table, the radio, a cool box, cups, garden chairs.
+ b.slab(paint('fibre',0x27302b),h-.42,y0+.47,h-.45,.5,.94,.52,'b');b.slab(paint('fibre',0xd9a927),h-.42,y0+.97,h-.45,.55,.07,.58,'b')
+ b.slab(chalk,-.1,y0+.74,-.35,1.4,.04,.7,'');for(const [u,v] of [[-.72,-.62],[.52,-.62],[-.72,-.08],[.52,-.08]])b.pipe(dark,[[u,y0,v],[u,y0+.72,v]],.016,4);b.slab(dark,-.35,y0+.86,-.4,.32,.18,.22,'b');b.slab(chalk,.27,y0+.79,-.3,.3,.03,.22,'b');b.slab(paint('fibre',seed?0x2f6fb0:0xb33a30),-1.0,y0+.2,.95,.62,.4,.4,'b');b.slab(chalk,-1.0,y0+.43,.95,.64,.07,.42,'b')
+ for(const [u,v,a] of [[-.5,.45,2.8],[.5,.5,3.3],[.9,-.75,1.2]] as const){const c=cos(a),m=sin(a),at=(i:number,y:number,o:number):P3=>[u+i*c+o*m,y,v-i*m+o*c];b.quad(chalk,at(-.22,y0+.45,.2),at(.22,y0+.45,.2),at(.22,y0+.45,-.2),at(-.22,y0+.45,-.2));b.leaf(chalk,at(-.22,y0+.5,-.21),at(.22,y0+.5,-.21),at(.2,y0+.88,-.28),at(-.2,y0+.88,-.28));for(const i of [-.2,.2]){for(const o of [-.19,.19])b.pipe(chalk,[at(i,y0,o*1.15),at(i,y0+.45,o)],.02,4);if(!low)b.pipe(chalk,[at(i*1.12,y0+.45,.19),at(i*1.12,y0+.66,.16),at(i*1.12,y0+.67,-.24)],.018,4)}}
  b.into(root);settle(root)
- // Two judges sit, somebody of the crew leans at the rail and looks at the next fence.
- const who=(u:number,v:number,sit:boolean,turn:number)=>{const c=cos(yaw),n=sin(yaw);s.guests.push({x:x+u*c+v*n,y:y0,z:z-u*n+v*c,yaw:yaw+turn,size:.96+.08*hash(u,seed),width:.95,kind:floor(hash(u,v)*8),shirt:floor(hash(v,u)*3),phase:hash(u,3)*6.28,lean:0,shade:.95,row:0,seated:sit})};who(-.5,.4,true,2.9);if(seed)who(.55,.45,true,3.2);else who(-1.35,.2,false,-1.2)
+ // Two judges sit, somebody of the crew stands before the step or leans at the rail.
+ const who=(u:number,v:number,sit:boolean,turn:number,y=y0)=>{const c=cos(yaw),m=sin(yaw);s.guests.push({x:x+u*c+v*m,y,z:z-u*m+v*c,yaw:yaw+turn,size:.96+.08*hash(u,seed),width:.95,kind:floor(hash(u,v)*8),shirt:floor(hash(v,u)*3),phase:hash(u,3)*6.28,lean:0,shade:.95,row:0,seated:sit})};who(-.5,.4,true,2.9);if(seed){who(.5,.45,true,3.2);who(-.75,-1.05,false,2.7)}else who(-.85,h+.5,false,2.75,0)
 }
 // Where the pavilions stand on a day with this course: as near as it lets them to where the photos show them.
-const places=[[-9,22,.35],[14.6,-29,-2.5]] as const
+const places=[[-9,22,-.13],[14.6,-29,-.77]] as const
 function spots(s:Stage){
  const free=room(s.c),out:{x:number,z:number,yaw:number}[]=[]
  for(const [x0,z0,yaw] of places){let best=1e9,at:readonly [number,number]|undefined;for(let i=0;i<900;i++){const r=.62*Math.sqrt(i),a=i*2.39996,x=x0+r*cos(a),z=z0+r*sin(a);if(Math.abs(x)>33||Math.abs(z)>50||r>=best||out.some(o=>hypot(o.x-x,o.z-z)<16)||free.free({x,z,r:2.9,h:4})<.4)continue;best=r;at=[x,z]}if(at)out.push({x:at[0],z:at[1],yaw})}
@@ -52,6 +70,8 @@ const lamps:readonly (readonly [number,number,number])[]=[[72.2,-41,-1],[72.3,-1
 function flags(s:Stage,b:Body,low:boolean){
  // Navy cloth that the west wind holds half open. Two are the same as the state gave out, the third is newer.
  for(const [i,[x,z]] of ([[71.8,-37],[72.1,-3.4],[72,15.5],[72.2,27.6]] as const).entries()){const y=roadAt(x),h=8.6,pole=paint('zinc',0xd9dcdc);b.pipe(pole,[[x,y,z],[x,y+h,z]],.055,low?4:7,.035);b.turn(pole,x,z,[[.07,y+h],[.07,y+h+.1],[0,y+h+.14]],6);const c='#'+(i===2?0xb03428:[0x22306b,0x2a3c80,0,0x1f2b5c][i]).toString(16).padStart(6,'0');s.flown.push({at:[x+.04,y+h-.12,z],w:1.75,h:1.02,team:'cloth '+c,dir:.85+.2*(hash(i,3)-.5),force:.46+.14*hash(i,5),art:g=>{g.fillStyle=c;g.fillRect(0,0,60,40)}})}
+ // Two more at the foot of the wall by the way out, only one of them with a flag.
+ for(const [i,z] of [51.5,45.6].entries()){const x=42.5,h=9.2,pole=paint('zinc',0xe4e6e6);b.pipe(pole,[[x,0,z],[x,h,z]],.06,low?4:7,.036);b.turn(pole,x,z,[[.07,h],[.07,h+.1],[0,h+.14]],6);b.slab(paint('concrete',0xa9a598),x,.04,z,.5,.08,.5,'b');if(i)s.flown.push({at:[x+.04,h-.12,z],w:1.8,h:.95,team:'AUS',dir:.95,force:.36})}
 }
 // ---------------------------------------------------------------- the road on the left
 const lot=[{make:'coach',z:12.2,yaw:PI/2,paint:0xe9e9e4,band:0x7c8a92},{make:'trailer',z:2.4,yaw:PI/2+.06,paint:0xdfe0dc,band:0x9a4a38},{make:'van',z:-9.2,yaw:PI/2-.05,paint:0xe7e8e6,band:0xe7e8e6},{make:'gooseneck',z:-34.6,yaw:-PI/2+.03,paint:0xe5e6e2,band:0x4c6f8c},{make:'continental',z:-48.6,yaw:PI/2-.03,paint:0xe2e4e3,band:0x30424f},{make:'trailer',z:-58.4,yaw:PI/2,paint:0x3a4248,band:0x9aa3a6}] as const

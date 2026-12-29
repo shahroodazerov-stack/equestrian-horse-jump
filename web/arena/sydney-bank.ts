@@ -75,6 +75,17 @@ function terrace(s:Stage,b:Body,g:ReturnType<typeof group>,q:Signs,o:Terrace,see
  }
  // The box for the judges on top: white boards, a window along the front, a flat roof that stands over.
  const [hx,hz,yaw]=o.hut,k=group(g,hx,y,hz);k.rotation.y=yaw;const h=new Body(),white=paint('timber',0xe6e2d6),lid=paint('sheet',0xe9ebea)
+ // On the right one the box has made way for a white marquee with its gable to the ring (photograph 0053). Hall frames of alloy, cloth between them that
+ // has gone slack, open at the front, tables inside.
+ if(o.door){
+  const w=5,d=4,ev=2.5,ridge=4.25,skin=paint('canvas',0xf0f0ea),leg=paint('zinc',0xd3d6d6),bay=low?2:4;k.position.set(44.26,y,67.56);k.rotation.y=-2.289
+  for(let i=0;i<bay;i++)for(const e of [-1,1]){const z0=-d+2*d*i/bay,z1=-d+2*d*(i+1)/bay,m=(z0+z1)/2,sag=.05+.03*hash(i,e),in_:P3=[e*w*.5,(ev+ridge)/2-sag,m],q=[[e*w,ev,z0],[e*w,ev,z1],[0,ridge,z1],[0,ridge,z0]] as P3[];for(let j=0;j<4;j++){const a=q[j],c=q[(j+1)%4];h.tri(skin,...(e>0?[a,c,in_]:[c,a,in_]) as [P3,P3,P3]);h.tri(skin,...(e>0?[c,a,in_]:[a,c,in_]) as [P3,P3,P3])}h.leaf(skin,[e*w,ev-.26,z0],[e*w,ev-.24,z1],[e*w,ev,z1],[e*w,ev,z0]);h.leaf(skin,[e*w,.03,z0+.05],[e*w,.03,z1-.05],[e*w,ev-.02,z1-.05],[e*w,ev-.02,z0+.05])}
+  for(let i=0;i<=bay;i++){const z=-d+2*d*i/bay;for(const e of [-1,1]){h.bar(leg,[e*(w-.06),0,z],[e*(w-.06),ev,z],.11,.07,false);h.bar(leg,[e*(w-.06),ev-.05,z],[0,ridge-.07,z],.07,.11,false)}}
+  for(const z of [-d,d])h.leaf(skin,[-w,ev-.26,z],[w,ev-.26,z],[0,ridge,z],[0,ridge,z]);for(const z of [-d,d])for(const e of [-1,1])h.tri(skin,...(z*e>0?[[0,ev-.26,z],[e*w,ev-.26,z],[e*w,ev,z]]:[[e*w,ev-.26,z],[0,ev-.26,z],[e*w,ev,z]]) as [P3,P3,P3])
+  h.leaf(skin,[-w+.05,.03,-d+.02],[w-.05,.03,-d+.02],[w-.05,ev-.2,-d+.02],[-w+.05,ev-.2,-d+.02]);for(const x of [-3.4,-1.6,1.6,3.7])h.bar(leg,[x,0,d-.03],[x,ev-.2,d-.03],.07,.07,false);h.bar(leg,[-w,ev-.24,d-.03],[w,ev-.24,d-.03],.05,.07,false)
+  if(!low)for(const [x,z] of [[-3,1.2],[-.4,2],[2.6,.9],[.9,-1.4],[-2.4,-1.8]] as const){h.turn(paint('fibre',0xe6e4de),x,z,[[.02,.72],[.42,.72],[.42,.75],[0,.755]],12);h.bar(leg,[x,0,z],[x,.72,z],.05,.05,false);for(let i=0;i<4;i++){const a=i*1.57+hash(i,x);h.slab(paint('render',0x33373a),x+.72*cos(a),.24,z+.72*sin(a),.4,.48,.4,'b')}}
+  h.into(k);settle(k);return
+ }
  h.slab(white,0,.62,0,3.7,1.24,2.9,'b');for(const [x,z] of [[-1.78,1.38],[1.78,1.38],[-1.78,-1.38],[1.78,-1.38],[0,1.38]])h.slab(white,x,1.75,z,.12,1.1,.12,'tb');h.slab(white,0,2.38,0,3.7,.2,2.9,'');h.slab(lid,0,2.56,.15,4.5,.14,3.8,'');h.quad(paint('render',0x35383a),[-1.7,1.24,1.2],[1.7,1.24,1.2],[1.7,2.3,1.2],[-1.7,2.3,1.2]);h.quad(white,[1.8,1.24,-1.4],[-1.8,1.24,-1.4],[-1.8,2.3,-1.4],[1.8,2.3,-1.4])
  h.slab(paint('steel',0x2a2d30),1.2,2.86,.4,.5,.44,.42,'b');h.pipe(rail,[[-1.5,2.62,-.9],[-1.5,4.9,-.9]],.022,low?3:5);h.into(k);settle(k)
 }

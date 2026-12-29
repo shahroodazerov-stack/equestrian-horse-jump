@@ -90,10 +90,10 @@ export function planting(s:Stage){
  // the middle, a different belly on each, and six weeks of shoots over the top.
  for(const [i,z] of Z.entries()){const near=Math.abs(z-21.8)<24,q=(n:number)=>lot([i,n,z]),w=1.12+.16*q(3),d=1.12+.16*q(5),h=1.22+.20*q(4),y=1.62+h,on=(a:number,c:number)=>{const t=2*PI*a,v=1-2*c,o=Math.sqrt(max(0,1-v*v)),D=[o*cos(t),v,o*sin(t)],e=(D[0]**4+D[1]**4+D[2]**4)**-.25,bump=1+.055*sin(D[0]*4+q(6)*9)*cos(D[2]*5+q(7)*9)+.035*sin(D[1]*7+t*2+q(8)*6),f=e*bump,W=(.93+.09*D[1]*e);const l=max(.01,Math.hypot(D[0]**3/w,D[1]**3/h,D[2]**3/d));return {p:[47.7+D[0]*f*w*W,y+D[1]*f*h,z+D[2]*f*d*W] as P3,n:[D[0]**3/w/l,D[1]**3/h/l,D[2]**3/d/l] as P3}}
   g.k.skin(M('hedge',0x5b7a30,{rough:.9,wear:0}),near&&!s.low?18:9,near&&!s.low?12:6,(u,v)=>{const {p,n}=on(u,.002+.996*v);return [p[0]-.05*n[0],p[1]-.05*n[1],p[2]-.05*n[2]]})
-  g.dyed(0xf2f29a,()=>{coat(g.g,8.2*w*d+8*w*h,s.low?.30:near?.125:.22,on,s.low?.7:near?.95:.8);const r=g.l.r;for(let j=0,m=s.low?20:near?260:70;j<m;j++){const a=r(),{p,n}=on(a,r()<.55?.02+.22*r():.25+.7*r());g.l.twig('bayT',p[0],p[1],p[2],[n[0]+(r()-.5)*.8,n[1]*.6+.35+r()*.5,n[2]+(r()-.5)*.8],.16+.26*r(),r()*9,{ao:.72+.40*r(),sway:.2})}},1.9);g.k.turn(boughs(),[[.10,0],[.075,.5],[.065,1.75]],47.7,0,z,{n:7})}
+  g.dyed(0xd3dc92,()=>{coat(g.g,8.2*w*d+8*w*h,s.low?.30:near?.125:.22,on,s.low?.7:near?.95:.8);const r=g.l.r;for(let j=0,m=s.low?20:near?260:70;j<m;j++){const a=r(),{p,n}=on(a,r()<.55?.02+.22*r():.25+.7*r());g.l.twig('bayT',p[0],p[1],p[2],[n[0]+(r()-.5)*.8,n[1]*.6+.35+r()*.5,n[2]+(r()-.5)*.8],.16+.26*r(),r()*9,{ao:.72+.40*r(),sway:.2})}},1.35);g.k.turn(boughs(),[[.10,0],[.075,.5],[.065,1.75]],47.7,0,z,{n:7})}
  // Cones of yew at both ends of every lawn, either side of the way.
- for(const [x,y] of [[52.6,.0],[65.4,0],[74.4,.56],[87.8,.56],[97.2,1.22],[107.2,1.42],[119.6,1.5]] as const)for(const z of [path.z0-1.9,path.z1+1.9]){const h=1.2+.55*lot([x,z,1]);(x<60?g:far).cone(x+.5*lot([z,x,3]),z,.50+.13*lot([x,z,2]),h,{y,tint:0x9fae93})}
- for(const [x,z,y] of [[74.4,-60.4,.56],[87.8,-60.4,.56],[74.4,102,.56],[87.8,102,.56],[52.6,-60.4,0],[65.4,-60.4,0],[52.6,102,0]] as const)far.cone(x,z,.64,1.9,{y,tint:0x9fae93})
+ for(const [x,y] of [[52.6,.0],[65.4,0],[74.4,.56],[87.8,.56],[97.2,1.22],[107.2,1.42],[119.6,1.5]] as const)for(const z of [path.z0-1.9,path.z1+1.9]){const h=2.05+.55*lot([x,z,1]);(x<60?g:far).cone(x+.5*lot([z,x,3]),z,.70+.14*lot([x,z,2]),h,{y,tint:0x5d6a55})}
+ for(const [x,z,y] of [[74.4,-60.4,.56],[87.8,-60.4,.56],[74.4,102,.56],[87.8,102,.56],[52.6,-60.4,0],[65.4,-60.4,0],[52.6,102,0]] as const)far.cone(x,z,.82,2.5,{y,tint:0x5d6a55})
  g.end(s.root);far.end(s.root)
 }
 const boughs=()=>M('bark',0x5d5142,{rough:1})
