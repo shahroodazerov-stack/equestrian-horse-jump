@@ -20,7 +20,7 @@ const shore:readonly Q[]=[[-10.6,-116.4],[-10.0,-120.5],[-7.4,-125.8],[-4.6,-131
 export function garden(root:T.Object3D,b:Body,l:Leaves,low:boolean,r:()=>number){
  const up=(x:number,z:number)=>rise(x,z),bark=paint('timber',0x9a7a56),stake=paint('timber',0x9a7d55),dark=paint('timber',0x5d4a37),sand=paint('render',0xb9a98d)
  // The water lies level with the grass and is as brown as the clay below it.
- {const w:T.Mesh=pool(root,{x0:-11,x1:11,z0:-138,z1:-114,y:0,colour:0x54442a,dull:.55,name:'Pond behind the pool'}),s=new T.Shape();shore.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));const g=new T.ShapeGeometry(s,low?1:6);g.rotateX(-PI/2);g.translate(0,up(0,-116)+.09,0);w.geometry.dispose();w.geometry=g}
+ {const w:T.Mesh=pool(root,{x0:-11,x1:11,z0:-138,z1:-114,y:0,colour:0x6b4c1a,dull:[.45,.04],name:'Pond behind the pool'}),s=new T.Shape();shore.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));const g=new T.ShapeGeometry(s,low?1:6);g.rotateX(-PI/2);g.translate(0,up(0,-116)+.09,0);w.geometry.dispose();w.geometry=g}
  for(let i=0;i<shore.length;i++){const [x,z]=shore[i],[e,f]=shore[(i+1)%shore.length],L=hypot(e-x,f-z),n=max(1,floor(L/(low?1.6:.34)));for(let k=0;k<n;k++){const t=k/n,q=(k+.94)/n,h=.24+.07*r(),X=x+(e-x)*t,Z=z+(f-z)*t,U=x+(e-x)*q,V=z+(f-z)*q,y=up(X,Z),c=.7+.5*r();b.hue=[c,c,c];b.bar(dark,[X,y+h-.16,Z],[U,up(U,V)+h-.16,V],.09,.36,false)}}
  b.hue=undefined
  // The dam: logs one on the other between two posts, a shelf with pots of flowers in front of it, and boulders.

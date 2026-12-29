@@ -61,4 +61,6 @@ const art:Record<string,(c:Pen,w:number,h:number)=>void>={
  plain:(c,w,h)=>box(c,0,0,w,h,navy),teak:(c,w,h)=>{for(let i=0;i<9;i++)box(c,0,h*i/9,w,h/9-1,['#a5673a','#93592f','#b3744a'][i%3])}
 }
 void max;void min;void cos;void sin
+// One of the tall flags as a painting for the moving cloth, on the sixty by forty of every flag.
+export const tall=(what:string)=>(c:Pen)=>{c.save();c.scale(60/95,40/310);art[what](c,95,310);c.restore()}
 export class Cloths extends Sheet{constructor(low:boolean){super({wide:W,high:H,at,art,cut:['gable']},low)}}

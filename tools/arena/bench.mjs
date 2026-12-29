@@ -103,7 +103,7 @@ if(mode==='shot'){
       plants?.select(lens,innerHeight)
       view.lend(lens,{focus:Math.hypot(e[3]-e[0],e[4]-e[1],e[5]-e[2]),aperture:e[7]??.004})
      }else view.lend()
-     for(let f=0;f<(job.frames??1);f++)view.draw(s,1/120,s[0]/120,0,false,6.1,47,0,0,at.landingAt(s),false,false,at.prepared,at.leanAt(s),at.lookAt(),at.rec.version,at.travelAt(),at.shoesAt())
+     for(let f=0;f<(job.frames??1);f++)view.draw(s,1/120,s[0]/120+(e?.[8]??0),0,false,6.1,47,0,0,at.landingAt(s),false,false,at.prepared,at.leanAt(s),at.lookAt(),at.rec.version,at.travelAt(),at.shoesAt())
      pictures[name]=canvas.toDataURL('image/jpeg',.9).split(',')[1]
      if(job.pick?.[name]){const {pick}=await import('/tools/arena/pick.ts');info['at '+name]=job.pick[name].map(([x,y])=>pick(sc,lens,x,y))}
      const q=view.r.info.render;info[name]={calls:q.calls,tris:q.triangles}

@@ -1,5 +1,5 @@
 // Skies that came with the real rings, by plate number and by the name of their sharp lowest third in public/sky/fine.
-const haven=name=>'https://polyhaven.com/a/'+name,rights='CC0 1.0',greg='Greg Zaal and Jarod Guest',grzegorz='Grzegorz Wronkowski',savva='Dimitrios Savva and Jarod Guest',scholten='Alexander Scholten'
+const haven=name=>'https://polyhaven.com/a/'+name,rights='CC0 1.0',greg='Greg Zaal and Jarod Guest',grzegorz='Grzegorz Wronkowski',savva='Dimitrios Savva and Jarod Guest'
 const open='Upper hemisphere, the land under the sky filled up, solar disc removed, encoded by tools/assets/places/open_skies.py',pure='Upper hemisphere of a pure sky panorama, solar disc removed, encoded by tools/assets/skies.py'
 const plates={44:['kloppenheim_05_puresky',greg,pure],47:['pansy_shell_bank','Jenelle van Heerden and Greg Zaal',open],49:['hay_bales',grzegorz,open],50:['rosendal_plains_2','Dimitrios Savva and Jarod Guest',open],51:['horn-koppe_spring',grzegorz,open],
  61:['quarry_04_puresky','Sergej Majboroda and Jarod Guest',pure],62:['belfast_sunset_puresky','Dimitrios Savva, Greg Zaal and Jarod Guest',pure+', its blue drawn toward lilac'],

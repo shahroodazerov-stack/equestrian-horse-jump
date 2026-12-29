@@ -143,7 +143,7 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
   for(const [p,q] of [[[wx0,wz0],[wx1,wz0]],[[wx1,wz0],[wx1,wz1]],[[wx1,wz1],[wx0,wz1]],[[wx0,wz1],[wx0,wz0]]] as const)b.quad(c,[p[0],-.12,p[1]],[q[0],-.12,q[1]],[q[0],top,q[1]],[p[0],top,p[1]])
   // In the week of the jumping it lay under its blue cover, with a corner of the bare tiles showing pale on the left. The lanes are seen
   // through it as thin darker lines, steps go down on the left, and on the right stand the five starting blocks under white hoods.
-  const w=pool(sc,{x0:wx0,x1:wx1,z0:wz0,z1:wz1,y:-.06,colour:0x0a5596,dull:.30,name:'Water of the pool'}) as unknown as T.Object3D|undefined;void w
+  const w=pool(sc,{x0:wx0,x1:wx1,z0:wz0,z1:wz1,y:-.06,colour:0x085d92,dull:[.92,.30],name:'Water of the pool'}) as unknown as T.Object3D|undefined;void w
   {const pale=paint('sheet',0x74c3dd),y=-.035;let was:[number,number]=[wx0,wz1-6.4];for(const [x,z] of [[wx0+4,wz1-6.9],[wx0+7.4,wz1-5.0],[wx0+9.2,wz1-2.3],[wx0+13.4,wz1-1.2],[wx0+14.6,wz1]] as const){b.tri(pale,[wx0,y,wz1],[x,y,z],[was[0],y,was[1]]);was=[x,z]}
    for(let i=1;i<6;i++){const z=wz0+(wz1-wz0)*i/6;b.quad(paint('sheet',0x0d5a98),[wx0,-.045,z+.09],[wx1,-.045,z+.09],[wx1,-.045,z-.09],[wx0,-.045,z-.09],[1,0,0])}
    for(let i=0;i<(low?3:9);i++)b.slab(paint('fibre',0xf4f4f1),wx0-.35,.16+.012*i,wz0+1+(wz1-wz0-2)*i/8,.7,.10,1.5)
@@ -197,5 +197,5 @@ function behind(sc:T.Object3D){
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The garden front, 2,870 metres from the ring, on its terrace over the park.
-const palace=(m:Mark):Mark=>{const x=16,y=23,z=-2812,[X,Y,Z,k]=seen(x,y,z);return {...m,x:X,y:Y,z:Z,s:1,k_:k,murk:1.7}}
+const palace=(m:Mark):Mark=>{const x=16,y=23,z=-2812,[X,Y,Z,k]=seen(x,y,z);return {...m,x:X,y:Y,z:Z,s:1,k_:k,murk:.72}}
 export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal:canal(),mark:m=>m.k==='chateau'?palace(m):m,plants:[...trees().map(p=>({...p,up:rise(p.x,p.z)})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<440:!inner(x,z)&&!gone(x,z)}}
