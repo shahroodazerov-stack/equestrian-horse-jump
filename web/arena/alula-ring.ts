@@ -29,16 +29,18 @@ const edgeOf=(p:T.BufferAttribute|T.InterleavedBufferAttribute|T.GLBufferAttribu
 // A run of boards from a to b, seen from its left hand. Sheets on a frame of timber, no two quite in line.
 export function boards(b:Body,q:Signs,a:P2,c:P2,k:number,o:{low:boolean,part?:[number,number],cap?:number,back?:boolean,long?:boolean}){
  const l=hypot(c[0]-a[0],c[1]-a[1]),d:P2=[(c[0]-a[0])/l,(c[1]-a[1])/l],n:P2=[-d[1],d[0]],at=(s:number,y:number,out=0):P3=>[a[0]+d[0]*s+n[0]*out,y,a[1]+d[1]*s+n[1]*out],m=o.low?1:max(1,round(l/2.44)),[p0,p1]=o.part??[0,1],name=which(k,o.long)
- const out=(i:number)=>o.low?0:.022*(hash(i,k)-.5),top=(i:number)=>head+(o.low?0:.016*(hash(k,i)-.5)),cap=paint('timber',o.cap??0xe9e7e1),back=paint('timber',0xa88a5e)
+ const out=(i:number)=>o.low?0:.022*(hash(i,k)-.5),top=(i:number)=>head+(o.low?0:.016*(hash(k,i)-.5)),cap=paint('timber',o.cap??0xe9e7e1),back=paint('timber',0xa88a5e),seam=paint('timber',0x3a3936)
  for(let i=0;i<m;i++){const s0=l*i/m,s1=l*(i+1)/m,e=out(i),h=top(i);q.quad(at(s0,-.04,e),at(s1,-.04,e),at(s1,h,e),at(s0,h,e),name,[p0+(p1-p0)*i/m,p0+(p1-p0)*(i+1)/m])
   b.quad(cap,at(s0,h,e+.02),at(s1,h,e+.02),at(s1,h,e-.1),at(s0,h,e-.1),[d[0],0,d[1]]);if(!o.low)b.quad(cap,at(s0,h-.045,e+.02),at(s1,h-.045,e+.02),at(s1,h,e+.02),at(s0,h,e+.02),[d[0],0,d[1]])
+  // Where two boards meet one looks at a dark edge, not through to the light behind.
+  if(!o.low&&i<m-1){const f=out(i+1),g=min(h,top(i+1));b.quad(seam,at(s1,-.04,min(e,f)-.03),at(s1,-.04,max(e,f)+.001),at(s1,g,max(e,f)+.001),at(s1,g,min(e,f)-.03),[-d[0],0,-d[1]]);b.quad(seam,at(s1,-.04,max(e,f)+.001),at(s1,-.04,min(e,f)-.03),at(s1,g,min(e,f)-.03),at(s1,g,max(e,f)+.001),[d[0],0,d[1]])}
   if(o.back){b.quad(back,at(s1,-.04,e-.03),at(s0,-.04,e-.03),at(s0,h,e-.03),at(s1,h,e-.03),[d[0],0,d[1]]);if(!o.low){b.bar(back,at(s0+.05,0,e-.07),at(s0+.05,h-.02,e-.07),.05,.09,false);b.bar(back,at(s0+.05,1.35,e-.1),at(s0+.05,.02,e-.95),.05,.09,false);for(const y of [.3,1.45])b.bar(back,at(s0,y,e-.06),at(s1,y,e-.06),.045,.07,false)}}}
 }
 // Mats of reed in a frame of black steel, three to a leaf. Some stalks have turned grey, one or two are gone.
 export function gate(b:Body,a:P2,c:P2,o:{low:boolean,h?:number,seed:number}){
- const l=hypot(c[0]-a[0],c[1]-a[1]),d:P2=[(c[0]-a[0])/l,(c[1]-a[1])/l],h=o.h??1.66,at=(s:number,y:number,out=0):P3=>[a[0]+d[0]*s-d[1]*out,y,a[1]+d[1]*s+d[0]*out],m=paint('timber',0xb89a63),post=paint('steel',0x1e2023),leaves=max(1,round(l/1.35))
+ const l=hypot(c[0]-a[0],c[1]-a[1]),d:P2=[(c[0]-a[0])/l,(c[1]-a[1])/l],h=o.h??1.66,at=(s:number,y:number,out=0):P3=>[a[0]+d[0]*s-d[1]*out,y,a[1]+d[1]*s+d[0]*out],m=paint('timber',0xb89a63),post=paint('steel',0x1e2023),rail=paint('render',0x1d1d1e),leaves=max(1,round(l/1.35))
  for(let i=0;i<=leaves;i++)b.bar(post,at(l*i/leaves,-.05),at(l*i/leaves,h+.04),i%3?.045:.08,i%3?.045:.08)
- for(const y of [.12,h*.52,h+.01])b.bar(post,at(0,y,.03),at(l,y,.03),.05,.05,false)
+ for(const y of [.12,h*.52,h+.01])b.bar(rail,at(0,y,.012),at(l,y,.012),.05,.05,false)
  const step=o.low?.30:.062,n=floor((l-.2)/step);for(let i=0;i<n;i++){const s=.1+step*(i+.5),r=hash(i,o.seed);if(!o.low&&r>.985)continue;const k=.72+.5*hash(i*3,o.seed),g=hash(i,o.seed+4)>.8?.12:0;b.hue=[k,k*(1+g*.4),k*(1+g*1.6)];const w=o.low?.29:.058,y=h-.03+.03*(r-.5),lean=.012*(hash(i,9)-.5);b.quad(m,at(s-w/2,.07),at(s+w/2,.07),at(s+w/2+lean,y),at(s-w/2+lean,y),[0,1,0]);b.quad(m,at(s+w/2,.07),at(s-w/2,.07),at(s-w/2+lean,y),at(s+w/2+lean,y),[0,1,0])}
  b.hue=undefined
 }

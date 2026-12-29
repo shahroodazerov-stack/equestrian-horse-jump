@@ -25,8 +25,9 @@ export function combOf(rake:Rake,box:RailBox,seed:number){
 }
 // Darker feet and paler backs of the lines. `keep` says how much of them no horse has trodden down yet. Farther off
 // several teeth become one line, as in a lens, so the ground never turns into a flat colour.
-export const lines=(rake:Rake,much:number)=>`
-   {vec4 c_=comb_;float wide_=max(fwidth(c_.x),.002),keep=clamp(1.15-1.25*worn,.12,1.)*${f(much)};
+// `relief`: near the lens the furrows stand up by themselves (web/nature/sand-rows.ts), and paint would only double them.
+export const lines=(rake:Rake,much:number,relief=false)=>`
+   {vec4 c_=comb_;float wide_=max(fwidth(c_.x),.002),keep=clamp(1.15-1.25*worn,.12,1.)*${f(much)}${relief?'*(.12+.88*smoothstep(.010,.034,px))':''};
     if(wide_<1.2){
      float lv=log2(max(wide_*2.7/${f(rake.spacing)},1.)),lo=floor(lv),sum=0.;
      for(int i=0;i<2;i++){float gap=${f(rake.spacing)}*exp2(lo+float(i)),u=c_.x/gap+.35*(groundNoise(vec2(c_.x*.7,c_.y*.45)+3.)-.5),ti=floor(u),v=abs(fract(u)-.5)*2.;

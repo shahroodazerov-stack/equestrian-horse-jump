@@ -9,7 +9,7 @@ import {Body,type P3} from './body'
 import {Craft,M} from './fences-craft'
 import {Leaves} from './planters-leaves'
 import {finish} from './planters'
-import {limb,spruce} from './planters-trees'
+import {limb,shrub,spruce} from './planters-trees'
 import type {Stage} from './real/stage'
 import {paint,settle} from './surfaces'
 
@@ -31,6 +31,12 @@ const firs:[number,number,number,('w'|'r')?][]=[
  [-7.5,-12.2,1.55,'w'],[-8.2,-11.2,1.3],[-7.2,-11.0,1.0],[-8.5,-10.3,1.7,'w'],[-8.0,-9.6,1.05],[-9.2,-9.1,1.15,'r'],[-8.7,-8.4,.85],[-9.5,-7.9,1.6,'w'],[-9.0,-7.0,1.15],[-9.4,-6.2,1.2],[-8.6,-5.4,.95],[-9.2,-4.6,1.65,'w'],[-8.3,-4.2,1.25],[-8.9,-3.4,1.0],[-7.9,-3.1,1.4,'w'],[-7.6,-2.3,.8],
  // Two that are dyed the red of the show, and those at the ends of the log walls.
  [5.3,-6.7,1.0,'r'],[-1.6,-20.7,1.3,'w'],[-2.4,-20.2,.95],[-9.9,-18.5,1.45],[-9.1,-17.8,1.1,'w']]
+// What fills the gaps under them: x, z, how high, and which are bushes of box.
+const under:[number,number,number,1?][]=[
+ [3.0,-13.6,.62],[2.5,-14.5,.5],[.9,-14.3,.55],[-.9,-14.1,.5,1],[-1.7,-13.9,.62],[4.9,-12.8,.42],[3.9,-15.0,.5],
+ [5.1,-7.9,.6],[5.6,-9.3,.45],[3.7,-2.9,.55],[4.9,-3.4,.5],[2.9,-3.9,.6],[2.9,-2.35,.42,1],
+ [-2.6,-.9,.5],[-1.4,.2,.55],[-.9,.7,.45,1],[-3.3,.4,.5],
+ [-7.8,-11.8,.6],[-8.9,-11.9,.5],[-8.0,-10.4,.6],[-9.1,-10.1,.5,1],[-8.6,-9.2,.5],[-9.9,-8.9,.5],[-9.1,-7.6,.6],[-8.5,-6.7,.5,1],[-9.0,-5.5,.55],[-9.8,-5.3,.45],[-8.7,-4.8,.5],[-8.4,-2.6,.55],[-9.6,-3.8,.45,1]]
 export function pond(s:Stage,b_:Body){
  void b_
  const {low}=s,b=new Body(),root=group(s.root),r=rand(1926),turf=paint('render',0x26361a),soil=paint('render',0x23231a),dark=paint('render',0x1b1d1e),log=paint('timber',0x8a6442),pale=paint('timber',0xd2ab74)
@@ -83,6 +89,8 @@ export function pond(s:Stage,b_:Body){
  const k=new Craft(low,8*13+1926),l=new Leaves(low,8*17+1926),g={k,l,r:l.r}
  const red=new T.Color(6.4,.42,.36),blade=new T.Color(.40,.52,.27),olive=new T.Color(.62,.66,.44)
  for(const [i,[x,z,h,what]] of firs.entries()){if(low&&i%3===1)continue;const c=.9+.25*r();spruce(g,x,.085,z,h*(.92+.16*r()),what==='w'?'flocked':what==='r'?red:new T.Color(olive.r*c,olive.g,olive.b*(1.5-.5*c)),what==='w'?1.12:h<1?.95:1.05)}
+ // Between the firs hardly any turf shows: dwarf pines, low junipers and bushes of box from the same nursery fill the thickets up to the knee.
+ if(!low)for(const [x,z,h,box] of under){const c=.85+.3*r();if(box)shrub(g,[x,.085,z],h*(.9+.2*r()),h*(.60+.22*r()),{kind:'privet',tint:new T.Color(.62*c,.70*c,.52),size:.42,slim:.7,full:.62,stems:2});else spruce(g,x,.085,z,h*(.9+.35*r()),new T.Color(.52*c,.60*c,.50),1.55+.5*r())}
  // The turf is grass and not a carpet: short blades all over it, longer ones along the cut edge where nobody mows.
  if(!low){
   const inside=(x:number,z:number)=>{const X=x-heart[0],Z=z-heart[1],t=Math.atan2(X,Z),d=hypot(X,Z);if(d<rim(t)+.12)return 0;if(d<edge(t))return min(1,(edge(t)-d)*6);for(const [mx,mz,a,c,turn] of mats){const q=turn*PI/180,U=(x-mx)*cos(q)+(z-mz)*sin(q),V=-(x-mx)*sin(q)+(z-mz)*cos(q),e=Math.atan2(V/c,U/a),k=hypot(U/a,V/c)/(1+.07*sin(3*e+mx)+.05*sin(5*e+mz));if(k<1)return min(1,(1-k)*8+.02)}return -1}

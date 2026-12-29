@@ -37,7 +37,7 @@ export const grass:Record<number,readonly Lot[]>={
   {wing:'mono',body:0x121417,edge:0xb9bdc0,ink:0xe9eaea,name:'AUTOHAUS KRAPOLL',mark:4,face:2,poles:[0x121417,white],lay:111},
   {wing:'cutout',body:0x57b946,edge:0x2f7d33,ink:0xffffff,paper:0x2f7d33,name:'Soers',face:1,poles:[0x57b946,white],lay:109},
   {wing:'tomb',body:green,edge:gold,ink:gold,name:'ARNSBECK',mark:1,face:3,poles:[gold,green],lay:109},
-  {wing:'rungs',body:white,edge:0xd9651c,ink:0xd9651c,name:'RURKRAFT',face:2,poles:[white,0xd9651c],lay:211},
+  {wing:'panel',body:0xc3141f,edge:white,ink:white,name:'PRINTEN KLINKENS',mark:1,face:2,poles:[0xc3141f,white],lay:211},
   {wing:'disc',body:0x14306e,edge:white,ink:white,name:'WESTSTADT NETZ',mark:2,face:2,poles:[white,0x14306e],lay:113}],
  2:[
   {wing:'tomb',body:green,edge:gold,ink:gold,name:'ARNSBECK',mark:1,face:3,poles:[green,gold,white],lay:113},
@@ -52,11 +52,11 @@ export const grass:Record<number,readonly Lot[]>={
  3:[
   {wing:'tomb',body:green,edge:gold,ink:gold,name:'ARNSBECK',mark:1,face:3,poles:[gold,green],lay:113},
   {wing:'whorl',body:0xa9aaa4,edge:0xc79a3c,name:'RDS',poles:[white,0xc79a3c,0x8f9293],lay:209},
-  {wing:'booth',body:0x0f4a33,edge:0xece8da,paper:0xf0eee4,ink:0x15241d,name:'TELEFÓN',face:1,poles:[white,0x0f4a33],lay:109},
+  {wing:'booth',body:0x0f4a33,edge:0xece8da,paper:0xf0eee4,ink:0x15241d,name:'TELEFÓN',face:1,poles:[gold,0x0f4a33],lay:109},
   {wing:'disc',body:0x17233f,edge:white,ink:white,name:'RATHMORE',mark:4,face:3,poles:[white,0x17233f],lay:213},
   {wing:'bricks',body:0xc4261d,edge:white,ink:white,paper:0x1c4a33,name:'Tullow Feeds',face:1,poles:[white,0xc4261d],lay:109},
   {wing:'splay',body:0x8fbfe0,edge:0x1d3f86,ink:0x1d3f86,name:'KILCOOLE HOUSE',mark:2,face:1,poles:[white,0x4f8fc4],lay:111},
-  {wing:'rungs',body:white,edge:0x0f4a33,name:'RDS',poles:[0x1d3f86,white,0xc79a3c],lay:113},
+  {wing:'rungs',body:white,edge:0x0f4a33,name:'RDS',poles:[0xd9a64a,white],lay:113},
   {wing:'blocks',body:0x1d2f55,edge:white,ink:0x1d2f55,paper:white,name:'BRANNIGAN’S 1871',face:3,poles:[white,0x1d2f55],lay:211}],
  10:[
   {wing:'turret',body:0x5b6166,edge:0xc9a24a,ink:0xa8342b,name:'HICKSTEAD',paper:0xb0202c,face:2,poles:[white,0x5b6166],lay:109},

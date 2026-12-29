@@ -7,16 +7,18 @@ import {leafShader,swardFrom,swardTiles,turfShader,turfUniforms,type Turf} from 
 import {arenaSand} from './nature/arena-sand'
 import {drawable} from './view/drawable'
 
-const files=['turf','turf-n','sand','sand-groomed','sand-ridden','meadow','meadow-n','dry','dry-n','trail','trail-n','sand-bed','sand-prints','sand-crumb',...swardTiles] as const
+const files=['turf','turf-n','sand','sand-groomed','sand-ridden','meadow','meadow-n','dry','dry-n','trail','trail-n','sand-bed','sand-prints','sand-crumb','sand-rows',...swardTiles] as const
 export type Scan=typeof files[number]
 const images=new Map<Scan,HTMLImageElement>(),textures=new Map<Scan,T.Texture>()
 let pending:Promise<void>|undefined
 export function loadGround(){
  return pending??=Promise.all(files.map(async name=>{
   try{
-   textures.set(name,await picture('footing/'+name,{srgb:!/-(n|groomed|ridden|bed|prints|crumb)$|^sward/.test(name),up:!/-(bed|prints|crumb)$/.test(name),repeat:true,anisotropy:12}))
+   textures.set(name,await picture('footing/'+name,{srgb:!/-(n|groomed|ridden|bed|prints|crumb|rows)$|^sward/.test(name),up:!/-(bed|prints|crumb|rows)$/.test(name),repeat:true,anisotropy:12}))
    // Heights only: one number to a point is a quarter of the memory.
    if(name==='sand-bed'){const t=textures.get(name)!;t.format=T.RGFormat;t.needsUpdate=true;decoded(t,'./footing/'+name+'.webp')}
+   // Read at its full size only, to work out the furrows from it.
+   if(name==='sand-rows'){const t=textures.get(name)!;t.format=T.RedFormat;t.generateMipmaps=false;t.minFilter=t.magFilter=T.LinearFilter;t.anisotropy=1;t.needsUpdate=true;decoded(t,'./footing/'+name+'.webp')}
    // The floor of the big screen is painted from these two.
    if(name==='turf'||name==='sand'){const img=new Image();img.src='./footing/'+name+'.webp';await drawable(img);images.set(name,img)}
   }catch{/* Flat colour remains usable. */}
@@ -47,7 +49,7 @@ export type Ground={
 export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Ground){
  const albedo=scan(g.sand?'sand':'turf'),relief=scan(g.sand?'sand-groomed':'turf-n'),ridden=scan('sand-ridden')
  if(!albedo||!relief||!ridden)return false
- if(g.sand&&arenaSand(mat,g,{albedo,ridden,bed:scan('sand-bed'),prints:scan('sand-prints'),crumb:scan('sand-crumb')}))return true
+ if(g.sand&&arenaSand(mat,g,{albedo,ridden,bed:scan('sand-bed'),prints:scan('sand-prints'),crumb:scan('sand-crumb'),rows:scan('sand-rows')}))return true
  mat.normalMap=null;mat.bumpMap=null
  const standard=mat instanceof T.MeshStandardMaterial
  if(standard){mat.roughness=1;mat.metalness=0}

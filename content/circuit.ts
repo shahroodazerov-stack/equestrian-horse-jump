@@ -88,7 +88,7 @@ export const floodlit=(site:number)=>lit.includes(stops[site]?.place??'')&&!over
 export const hours=(site:number):Hour[]=>stops[site].scene==='crescent'?['night']:!stops[site].place?['day']:floodlit(site)?['day','evening','night']:['day','evening']
 // This one is best known in its last light, so it is offered in it first. A place that
 // has the low sun in its day already does not stand here.
-const byEvening=['ramatuelle']
+const byEvening=['ramatuelle','alula']
 // The Grand Prix of Cascais begins at nine in the evening, that of Monaco a little before, when the lamps are lit and the sky is still blue.
 // In Tokyo the finals of 2021 began at seven, and in August that is after dark.
 // The Grand Prix of Wellington has its name from Saturday night.

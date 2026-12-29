@@ -43,6 +43,7 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  // How light open blue comes out in the picture, 0 to 255 of its blue. See skyLevel.
  blue?:number,
  // With `blue`: how much of its colour the open sky has lost to thin haze, 0 to 1. Over a big town in summer it is half.
+ // Below 0 the blue is deeper than the plate has it, as behind a filter or in dry northern air.
  milk?:number,
  // How much of the haze over the horizon is taken out of the plate, 0 to 1. Plates are made on hot days in the plain, and their lowest fifteen degrees,
  // all that a rider sees over the trees, were one mauve veil. In photographs of shows clouds are white down to the woods and the air between them is pale blue.
@@ -159,9 +160,9 @@ export function sharpen(mat:T.ShaderMaterial,p:Plate){
 // takes. Clouds can not: under a sun at 74 degrees those of Mexico stood four times as high
 // over the horizon as in the photograph, and the sky was a curtain of smears.
 const cloudless=new Set([0,2,6,7,11,15,16,20,25,26,33,34,37,52]),pulled=1.6
-export function elevationBias(id:number,sun:T.Vector3){
+export function elevationBias(id:number,sun:T.Vector3,most=pulled){
  const a=Math.asin(clip(sun.clone().normalize().y,.02,.999))/(PI/2),b=(photographed[id]??45)/90,bias=(a/b-1)/(1-a)
- return cloudless.has(id)?bias:clip(bias,1/pulled-1,pulled-1)
+ return cloudless.has(id)?bias:clip(bias,1/most-1,most-1)
 }
 
 // Skies without a bright part that would have to follow the sun.
@@ -174,10 +175,12 @@ export type Plate={id:number,image:HTMLImageElement,azimuth:number,bias:number}
 export function plate(c:Course,sun:T.Vector3):Plate|undefined{
  const id=plateFor(c),image=plates.get(id)
  if(!image)return
+ // Under lamps the light comes from the masts. A row that says where the sun went down has the bright part of its sky there.
+ const down=spotFor(c)?.glow?.map(v=>v*PI/180);if(down)sun=new T.Vector3(sin(down[0])*cos(down[1]),sin(down[1]),-cos(down[0])*cos(down[1]))
  // A closed sky has no bright part to turn to the sun. The one of a grey day is lighter on
  // one side all the same, and there it was white paper: that side lies behind the start.
  const ahead=skyKind(c)==='grey'&&stops[c.circuit?.site??0].scene!=='glass'?-PI/2-2*PI*(.50+.035*((c.circuit?.site??0)%5)):undefined
- return {id,image,azimuth:ahead??atan2(sun.z,sun.x)+(spotFor(c)?.turn??weatherTurn(c))*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:c.land?min(drawn,elevationBias(id,sun)):elevationBias(id,sun)}
+ return {id,image,azimuth:ahead??atan2(sun.z,sun.x)+(spotFor(c)?.turn??weatherTurn(c))*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:c.land?min(drawn,elevationBias(id,sun)):elevationBias(id,sun,spotFor(c)?.pull)}
 }
 
 let sampler:{id:number,data:Uint8ClampedArray,width:number,height:number}|undefined

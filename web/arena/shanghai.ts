@@ -1,14 +1,15 @@
 // Shanghai: the equestrian centre in the Expo Culture Park, opened in 2024, where the Grand Prix is ridden every May. A bowl for five
 // thousand sunk under a ribbon of silver roof that is open over the sand, terraces with tables for the guests on the right, and over
 // the low far end the towers of Houtan. Every measure comes from photographs and an aerial picture (arenas/real/shanghai/venue.md).
+import type * as T from 'three'
 import {glazing} from '../glazing'
 import {atWork} from './real/crew'
 import {group} from '../mesh'
 import type {Setting} from './places'
 import type {Built,Stage} from './real/stage'
 import {foldedSeats,type Place} from './real/tiers'
-import {Boards} from './shanghai-boards'
-import {bank,face,middle,rows,seats,tables,terrace,tread,walk,wing} from './shanghai-bowl'
+import {Boards,pictures} from './shanghai-boards'
+import {bank,face,lounge,middle,rows,seats,tables,terrace,tread,walk,wing} from './shanghai-bowl'
 import {corners} from './shanghai-corners'
 import {roof} from './shanghai-roof'
 import {onSand} from './shanghai-sand'
@@ -19,11 +20,11 @@ const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-
 // Fuller in the middle and low down; one block is always late back from the bar.
 const full=(seed:number,late:number)=>(x:number,j:number)=>.95-.008*j+(hash(floor(x/7.7),seed)-.5)*.22-(Math.abs(x-late)<4.5?.34:0)
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
- const q=new Boards(),list:Place[]=[],{root,sc,low,night}=s,panes=group(root),rooms=group(root)
+ const q=new Boards(s.night||s.evening),list:Place[]=[],{root,sc,low,night}=s,panes=group(root),rooms=group(root)
  // The long side on the left: four ways out with a stair before each, and a last block that turns into the ring (photo 531).
  {const t=bank(s,-31.1,middle,PI/2,11,'Long side');face(t,q,-33,26.1,{side:0})
   seats(t,q,{x0:-32.6,x1:26.1,side:0,steps:[-31.9,-20.4,-5.1,10.2,25.4],ways:[{x:-20.4,w:3.3,from:7,to:13,n:5},{x:-5.1,w:3.3,from:7,to:13,n:6},{x:10.2,w:3.3,from:7,to:13,n:7}],full:full(1,8),bare:1})
-  walk(t,q,-32.6,27.6,[{x0:-32,x1:-20,kind:'pier'},{x0:-20,x1:-9.8,kind:'cloth'},{x0:-9.8,x1:11.5,kind:'glass'},{x0:11.5,x1:20.3,kind:'pier'},{x0:20.3,x1:27.6,kind:'glass'}]);t.end();list.push(...t.seats)
+  walk(t,q,-32.6,27.6,[{x0:-32.6,x1:-22.5,kind:'terrace'},{x0:-22.5,x1:-20,kind:'pier'},{x0:-20,x1:-9.8,kind:'cloth'},{x0:-9.8,x1:11.5,kind:'glass'},{x0:11.5,x1:20.3,kind:'pier'},{x0:20.3,x1:27.6,kind:'glass'}]);t.end();list.push(...t.seats)
   const a=.19,l=10.7,u=bank(s,-31.1+sin(a)*l/2,middle-26.1-Math.cos(a)*l/2,PI/2-a,16,'End of the long side'),fan=tread*Math.tan(a);face(u,q,-l/2,l/2,{side:1})
   seats(u,q,{x0:-l/2-.06,x1:l/2-.4,side:4,steps:[-l/2+1.6,l/2-1.1],ways:[{x:-l/2+1.6,w:2.6,from:7,to:13,n:8}],full:full(4,0),lean:[-fan,-.1],bare:-1})
   walk(u,q,-l/2-rows*fan,l/2-1.5,[{x0:-l/2-rows*fan,x1:-l/2+3,kind:'glass'},{x0:-l/2+3,x1:l/2-1.5,kind:'open'}]);u.end();list.push(...u.seats);yield}
@@ -33,8 +34,9 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
   walk(t,q,-20.2,20.8,[{x0:-20.2,x1:-17.6,kind:'open'},{x0:-17.6,x1:7,kind:'room'},{x0:7,x1:20.4,kind:'cloth'}]);t.end();list.push(...t.seats);yield}
  // The gate end. Over the way in the upper rows go on.
  {const t=bank(s,0,middle+45,PI,13,'Gate end');face(t,q,-21.4,11.3,{side:2})
-  seats(t,q,{x0:-21,x1:27,side:2,steps:[-20.3,-5.8,10.4,18.6,26.3],ways:[{x:-5.8,w:3.3,from:7,to:13,n:2}],short:[11,7],full:full(3,-18)})
-  walk(t,q,-20,27,[{x0:-20,x1:-12.5,kind:'pier'},{x0:-12.5,x1:-5.2,kind:'cloth'},{x0:-5.2,x1:27,kind:'glass'}]);t.end();list.push(...t.seats);yield}
+  seats(t,q,{x0:-21,x1:27,side:2,steps:[-20.3,-5.8,10.4,18.6,26.3],ways:[{x:-5.8,w:3.3,from:7,to:13,n:2}],short:[11,7],cut:{x:7,w:21.8,from:12,to:99},full:full(3,-18)})
+  // A picture as wide as a block, a pier, then the lounge: it juts out over the seats, a long cloth hangs under its glass (505).
+  walk(t,q,-20,-3.9,[{x0:-20,x1:-18.1,kind:'pier'},{x0:-18.1,x1:-6.2,kind:'cloth'},{x0:-6.2,x1:-3.9,kind:'pier'}],{wide:true});walk(t,q,17.9,27,[{x0:17.9,x1:27,kind:'glass'}]);lounge(t,q,-3.9,17.9);t.end();list.push(...t.seats);yield}
  // The guests on the right, under the lens.
  {const t=bank(s,30,middle,-PI/2,14,'Guest terraces'),y=terrace.foot+terrace.rows*terrace.rise,z=-.34-terrace.rows*terrace.tread;face(t,q,-34.3,34.3,{side:3,rail:false,wave:true});tables(t,q)
   // Glass in the middle and towards the ends, the pictures of the show on the bare walls between, a dark pier behind every high way in.
@@ -42,8 +44,10 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
   t.end();yield;wing(s,q,-1);yield;wing(s,q,1);yield}
  roof(s);yield
  const screens=corners(s,q,panes,rooms);yield
- glazing(sc,root,night,false,'Glass of the walks',true,.10,{line:.12,lift:.30,through:.78,far:[.26,.29,.31]});for(const g of [panes,rooms])g.removeFromParent()
- foldedSeats(root,list,low);const sand=onSand(s,q);q.print.into(root,'Boards and cloths')
+ glazing(sc,root,night,false,'Glass of the walks',true,.10,{line:.12,lift:.30,through:.78,far:[.26,.29,.31]});{const gone:T.Object3D[]=[panes,rooms];root.traverse(o=>{if(o.userData.glazed)gone.push(o)});for(const o of gone)o.removeFromParent()}
+ foldedSeats(root,list,low);const sand=onSand(s,q);q.print.into(root,'Boards and cloths');pictures(q,root);if(night||s.evening)q.glow.into(root)
+ // The boards glow: by day one hardly sees it, at night they are as bright as the sand.
+ {const m=q.lit.into(root,'Lit boards')?.material;if(m){m.emissive.setHex(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=night?.62:s.evening?.34:.05}}
  return {screens,things:[...sand,...atWork(s)]}
 }
 export const shanghai:Setting={fair:null,whole,land:{city:plan,town:b=>{const n=b.p.length/2;let x=0,z=0;for(let i=0;i<n;i++){x+=b.p[2*i]/n;z+=b.p[2*i+1]/n}// Right of the grey block the sky is empty but for one far office (605): whatever is tall there stands lower or not at all.

@@ -58,7 +58,7 @@ onVenue('left sods',({scene,course,low})=>{
  // Both faces of a leaf have the light of its upper one.
  m.onBeforeCompile=s=>{s.vertexShader='attribute float leaf;varying float bladeUp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bladeUp=leaf;');s.fragmentShader='varying float bladeUp;\n'+s.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n if(bladeUp>.01){normal=normalize(vNormal);nonPerturbedNormal=normal;}')}
  m.customProgramCacheKey=()=>'left-sods';litLikeLawn(m,true)
- const shapes=[...[0,1,2].map(()=>sod(r,turf.green,turf.pale,earth,low?12:78)),crumbs(r,earth)],up=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler()
+ const shapes=[...[0,1,2].map(()=>sod(r,turf.green,turf.pale,earth,low?12:60)),crumbs(r,earth)],up=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler()
  for(const [k,g] of shapes.entries()){
   const list=all.filter(l=>l.kind===k);if(!list.length)continue
   const mesh=new T.InstancedMesh(g,m,list.length);mesh.name='Left sods'
@@ -67,7 +67,7 @@ onVenue('left sods',({scene,course,low})=>{
    const over=k<3&&r()<.30;q.setFromEuler(e.set((over?PI:0)+(r()-.5)*(k<3?.62:.1),-l.turn,(r()-.5)*(k<3?.5:.1),'YXZ'))
    mesh.setMatrixAt(i,up.compose(new T.Vector3(l.x,k<3?l.size*(over?.16:.34)+.004:.001,l.z),q,new T.Vector3(l.size,l.size,l.size)))
    const t=.8+.4*r();mesh.setColorAt(i,new T.Color(t,t*(.97+.06*r()),t))})
-  mesh.receiveShadow=true;mesh.castShadow=!low;group.add(mesh)}
+  mesh.receiveShadow=true;mesh.castShadow=!low&&k<3;group.add(mesh)}
  scene.add(group)
  return {dispose(){scene.remove(group);for(const o of group.children)(o as T.InstancedMesh).geometry.dispose();m.dispose()}}
 })

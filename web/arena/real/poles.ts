@@ -11,8 +11,9 @@ const nations=['FRA','GBR','GER','USA','NED','SWE','IRL','BEL','SUI','ITA','ESP'
 // h is how high the pole stands, w how wide the cloth is. turn is where the wind blows to, 0 is +x.
 export function flagpoles(b:Body,print:Print|undefined,at:readonly P3[],o:{low:boolean,r:()=>number,h?:number,w?:number,turn?:number,first?:number,teams?:readonly string[],foot?:number,
  /* 0 in the wind, 1 on a still day: the cloth hangs down along the pole */limp?:number,
- /* How strong the wind is that day, 0 to 1. The cloth goes into the list and moves (flag-cloth.ts); without a list it stands still. */force?:number,flown?:Flown[]}){
- const {low,r}=o,pole=paint('steel',0xe6e7e4),teams=(o.teams??nations).filter(drawn),h=o.h??4.2,w=o.w??1.5,tall=w*2/3
+ /* How strong the wind is that day, 0 to 1. The cloth goes into the list and moves (flag-cloth.ts); without a list it stands still. */force?:number,flown?:Flown[],
+ /* Colour of the pole. */pole?:number}){
+ const {low,r}=o,pole=paint('steel',o.pole??0xe6e7e4),teams=(o.teams??nations).filter(drawn),h=o.h??4.2,w=o.w??1.5,tall=w*2/3
  at.forEach(([x,y,z],i)=>{
   if(o.flown){
    const lean=.03*(r()-.5)*h,thick=h>9?.062:h>6?.05:.04,top:P3=[x+lean,y+h,z],dir=(o.turn??0)+.12*(r()-.5),up=y+h-.1-tall
