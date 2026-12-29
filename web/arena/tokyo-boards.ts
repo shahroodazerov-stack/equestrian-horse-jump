@@ -15,7 +15,7 @@ export function name(c:CanvasRenderingContext2D,x:number,y:number,h:number,ink='
  c.save();c.fillStyle=ink;c.translate(x-h*2.08,y-h/2);c.scale(h/1000,h/1000);for(const d of koen){c.fill(new Path2D(d));c.translate(1050,0)}c.restore()
 }
 // Beside photograph 935: plum, wine and pink, with less blue in them than one remembers.
-const cloth=['#86589a','#b84f90','#65304c','#c289b0','#834f8c','#a0407a','#5a2742','#b0609a'],pale=['#c9a3c2','#cf8fb6','#a97fb4']
+const cloth=['#957bb4','#bf6f9f','#86506c','#cda4c0','#8f6ea8','#b0648f','#784862','#bb82ab'],pale=['#d3b6cd','#d6a3c1','#b796c2']
 const hash=(a:number,b=0)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
 // One sheet of cloth, twelve and a half metres of it: flat shapes three to five metres wide whose edges stand upright, lean
 // or bend. They come from a small set, as printers do it.
@@ -32,6 +32,8 @@ export const sheet=(i:number,text:''|'latin'|'name'='',size=.4,light=false,parts
   // A smaller piece in the corner of the next, half as strong.
   if(hash(i,k+60)<.5){c.globalAlpha=.55;c.fillStyle=pick(k+70);c.beginPath();c.moveTo(x+w*.03,h);c.lineTo(x+w*.03+h*.8,h*.3);c.lineTo(x+w*.03+h*1.5,h);c.closePath();c.fill();c.globalAlpha=1}
  }
+ // The print runs softly from pink to violet over a few metres.
+ {const g=c.createLinearGradient(0,0,w,h*.6);for(let k=0;k<5;k++)g.addColorStop(k/4,hash(i,k+140)<.5?'rgba(104,78,168,.26)':'rgba(214,120,170,.16)');c.fillStyle=g;c.fillRect(0,0,w,h)}
  // Seams where lengths are sewn, and the pull of the lacing.
  c.fillStyle='rgba(10,4,16,.3)';for(let x=w/12.5*3.1;x<w;x+=w/12.5*3.1)c.fillRect(x,0,1,h)
  for(let k=0;k<16;k++){const x=w*hash(i,80+k),l=h*(.2+.6*hash(i,k+100));c.fillStyle=k%2?'rgba(255,240,255,.055)':'rgba(10,0,20,.07)';c.beginPath();c.moveTo(x,k%3?0:h);c.lineTo(x+h*.05,k%3?l:h-l);c.lineTo(x+h*.1,k%3?0:h);c.fill()}

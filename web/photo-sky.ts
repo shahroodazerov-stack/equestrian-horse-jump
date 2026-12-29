@@ -59,7 +59,7 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  wash?:readonly [readonly [number,number,number],readonly [number,number,number],number?],
  // A cloudless sky a quarter of an hour after sunset, as the pictures of the championship of 2012 at Markopoulo have it: brick and peach over the hills,
  // grey rose above, then blue; across from it the shadow of the earth. `at`: where the sun went down, right of straight ahead.
- ember?:{readonly at:number,readonly light:number,readonly cloud?:number},
+ ember?:{readonly at:number,readonly light:number,readonly cloud?:number,/* How far the rose of the dusk is taken back to a grey blue, away from the sunset most. */readonly pale?:number},
  // How much of the haze over the horizon is taken out of the plate, 0 to 1. Plates are made on hot days in the plain, and their lowest fifteen degrees,
  // all that a rider sees over the trees, were one mauve veil. In photographs of shows clouds are white down to the woods and the air between them is pale blue.
  clear?:number,
@@ -399,7 +399,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
      vec3 here_=mix(mix(vec3(.55,.235,.17),vec3(.61,.37,.30),smoothstep(0.,5.5,e_)),mix(vec3(.53,.42,.40),over,smoothstep(9.,20.,e_)),smoothstep(5.,10.,e_));
      here_=mix(here_,vec3(1.02,.74,.46),n_*.75*exp(-e_/7.));
      vec3 there=mix(mix(vec3(.235,.225,.30),vec3(.40,.31,.36),smoothstep(0.,9.,e_)),over,smoothstep(9.,26.,e_));
-     vec3 dusk_=mix(there,here_,smoothstep(-.75,.55,t_))*${rig.ember.light.toFixed(3)};float own_=dot(c,vec3(.2126,.7152,.0722)),its=dot(dusk_,vec3(.2126,.7152,.0722));
+     vec3 dusk_=mix(there,here_,smoothstep(-.75,.55,t_))*${rig.ember.light.toFixed(3)};${rig.ember.pale?`dusk_=mix(dusk_,dot(dusk_,vec3(.2126,.7152,.0722))*vec3(.70,1.0,1.50),${rig.ember.pale.toFixed(2)}*(1.-.65*smoothstep(-.1,.9,t_)));`:''}float own_=dot(c,vec3(.2126,.7152,.0722)),its=dot(dusk_,vec3(.2126,.7152,.0722));
      // Only as much of the plate's thin cloud as keeps the air from being a wash of paint.
      c=dusk_*mix(1.,clamp(own_/max(its,1e-4),.7,1.3),${(rig.ember.cloud??.12).toFixed(3)});}`:''}
     // And nothing of the sky is lighter than white cloth in the sun.

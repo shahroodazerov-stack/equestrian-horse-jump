@@ -35,7 +35,12 @@ type Room=readonly (readonly [x0:number,x1:number,y0:number,y1:number,z:number,k
 function behind(x:number,z:number,yaw:number,to:T.Object3D,rows:Lamps,lit:Room){
  const p:number[]=[],c:number[]=[],quad=(x0:number,x1:number,y0:number,y1:number,z:number,low:P3,high:P3)=>{for(const [a,b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){p.push(a?x1:x0,b?y1:y0,z);c.push(...(b?high:low))}}
  for(const [x0,x1,y,z,step,share] of rows)for(let i=0;x0+i*step<x1;i++){const r=hash(i,y+z);if(r>share)continue;const w=.10+.07*hash(i,3),k=1.1+1.6*hash(i,7),X=x0+i*step+.2*hash(i,5);quad(X-w,X+w,y-.05,y+.03,z,[k,k*.80,k*.52],[k,k*.80,k*.52])}
- for(const [x0,x1,y0,y1,z,k] of lit)for(let X=x0;X<x1-.1;X+=1.019){const q=k*(.55+.9*hash(X,y0));quad(X,min(x1,X+1.019),y0,y1,z,[.05*q,.028*q,.010*q],[.62*q,.37*q,.125*q])}
+ // A lounge seen from below: orange light on the wall behind the tables, a dark ceiling, and between two bright bays one that somebody's
+ // back or a curtain keeps dark. No two bays alike.
+ for(const [x0,x1,y0,y1,z,k] of lit)for(let X=x0,i=0;X<x1-.1;X+=1.019,i++){
+  const knot=hash(floor(i/5),y0),q=k*(hash(i,y0)<.30+.30*knot?.10:.45+.95*hash(i,z)),h=y1-y0,m=y0+h*(.42+.34*hash(i,9)),l=X+.10+.22*hash(i,2),r=min(x1,X+.98-.26*hash(i,4)),o=.8+.4*hash(i,6)
+  quad(l,r,y0+.08,m,z,[.46*q,.17*q*o,.035*q*o],[.92*q,.40*q*o,.105*q*o]);quad(l,r,m,y1-.05,z,[.30*q,.105*q*o,.022*q],[.05*q,.018*q,.006*q])
+  if(hash(i,11)<.16)quad(X+.3,X+.52,y1-.42,y1-.30,z,[1.5*k,1.1*k,.62*k],[1.5*k,1.1*k,.62*k])}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3))
  const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));m.name='Light behind the glass';m.position.set(x,0,z);m.rotation.y=yaw;m.renderOrder=4;m.castShadow=false;m.userData.noShadow=true;m.userData.emitter=true;to.add(m)
 }
@@ -77,7 +82,7 @@ export function office(s:Stage){
  front(k,l,w,12.27,15.12,0,1.025,undefined,()=>false,k.dim)
  eave(k,-39.4,42.2,[[3.4,16.35],[-3,17],[-12,17.35],[-22,17.1],[-27.5,16.2]],.05,15.12,Array.from({length:24},(_,i)=>l+.7+i*3.09),w)
  for(const q of [-1,1]){const Y=q*PI/2,x=q>0?w:l;const Q:P3[]=[[x,0,0],[x,0,back],[x,16.4,back],[x,15.4,0]];q>0?b.quad(wall(),Q[0],Q[1],Q[2],Q[3]):b.quad(wall(),Q[1],Q[0],Q[3],Q[2]);for(const [z,n] of [[-10.9,5.2],[-16.3,5.2],[-21.6,4.6]])louvre(k,Y,[x,5.4,z],n,9.6);b.slab(frame(),x+q*.05,10.2,-2.2,.1,9.6,1.6,'')}
- if(s.night||s.evening)behind(0,-59.4,0,s.root,[[l+.9,w,8.28,.10,3.06,.85],[l+1.4,w,11.84,-1.40,2.04,.72],[l+2,w,14.75,.10,4.08,.30]],[[-24.4,-9,5.4,8.4,.08,.9],[8.2,20.6,5.4,8.4,.08,1.1],[-6,3.2,9.6,11.9,-1.42,.55],[25.6,33,9.6,11.9,-1.42,.8]])
+ if(s.night||s.evening)behind(0,-59.4,0,s.root,[[l+.9,w,8.28,.10,3.06,.85],[l+1.4,w,11.84,-1.40,2.04,.72],[l+2,w,14.75,.10,4.08,.30]],[[l+1.2,w-2.6,9.5,11.9,-1.42,1.15],[21,30.6,5.4,8.4,.08,.55],[-13,-7,5.4,8.4,.08,.16]])
  // On the roof one short brown vent. The head of the lift stays under the ridge, no photograph from the ring shows it.
  b.slab(paint('render',0x8d7f74),22.4,17.9,-12,1.1,1.6,1.1,'b')
  k.end()
@@ -85,14 +90,14 @@ export function office(s:Stage){
 // What stands behind the two fronts of the riding hall, for its glass is clear. Above one long room under the slope of the roof: round white columns close to
 // the panes, the rods that hold the roof going down behind them, and at the far left, as the rider sees it, the gallery stair behind boards of cedar, which the
 // low sun reaches when the rest is dark. Below the foyer: plaster the colour of straw on that side, dark panels on the other.
-function indoors(k:Yard,l:number,r:number){
+function indoors(k:Yard,l:number,r:number,sun=1){
  const {b,low}=k,dark=()=>paint('render',0x2e2b28),white=()=>paint('render',0xd6d2ca),straw=()=>paint('render',0xc9b48c),floor_=()=>paint('timber',0x54463a),Z=-8.6,n=low?8:14
  b.quad(floor_(),[l,9.5,-.1],[r,9.5,-.1],[r,9.5,Z],[l,9.5,Z],[1,0,0]);b.quad(dark(),[l,15.9,Z],[r,15.9,Z],[r,15.95,-.1],[l,15.95,-.1],[1,0,0]);b.quad(dark(),[l,9.5,Z],[r,9.5,Z],[r,15.9,Z],[l,15.9,Z],[1,0,0])
  // Doors, a lighter panel, a lit way through: nothing in a row.
  for(const [x,w,h,c] of [[-9.6,2.1,2.5,0x14130f],[-4.2,3.4,2.9,0x4b4138],[1.4,1.1,2.2,0x14130f],[7.3,4.6,2.7,0x453d36],[14.6,2.2,2.5,0x14130f],[21.7,5.2,3.1,0x4d443b]] as const)b.quad(paint('render',c),[x-w/2,9.5,Z+.03],[x+w/2,9.5,Z+.03],[x+w/2,9.5+h,Z+.03],[x-w/2,9.5+h,Z+.03])
  for(let x=l+3.4,i=0;x<r;x+=6.2,i++){
-  b.turn(white(),x,-1.25,[[.19,9.5],[.19,15.9]],n);b.turn(white(),x,-.95,[[.17,5.2],[.17,8.8]],n)
-  for(const [a,d] of i>7?[]:i===3||i===6?[[1.4,3.7]]:[[.5,3.6],[2.1,3.9]])if(!low||a<1)b.pipe(white(),[[x+a,15.7,-1.5],[x+a+d,11.7-.3*(i%2),-5.2]],.045,low?3:5)
+  const post=paint('render',i<5?0x9d9990:0x57554f);b.turn(post,x,-1.9,[[.16,9.5],[.16,15.9]],n);b.turn(post,x,-1.3,[[.15,5.2],[.15,8.8]],n)
+  for(const [a,d] of i>5?[]:i===3?[[1.4,3.7]]:[[.5,3.6],[2.1,3.9]])if(!low||a<1)b.pipe(paint('render',0xaaa69d),[[x+a,15.7,-1.5],[x+a+d,11.7-.3*(i%2),-5.2]],.045,low?3:5)
  }
  // The stair: slats of cedar, cut off along its flight.
  const from=l+.3,top=-17.6,foot=-13.4,g=low?.9:.27;b.hue=[.9,1.2,1.2];b.quad(paint('timber',0x7d4f2c),[from,9.5,-3.2],[foot,9.5,-3.2],[top,15.6,-3.2],[from,15.6,-3.2],[0,1,0])
@@ -101,10 +106,10 @@ function indoors(k:Yard,l:number,r:number){
  b.bar(white(),[foot+.1,9.6,-2.9],[top+.1,15.7,-2.9],.16,.10)
  // The rail of the gallery, and cloth hung against the sun at the other end.
  if(!low){b.pipe(paint('steel',0x3a3c3f),[[l,10.6,-.7],[r,10.6,-.7]],.025,4);for(let x=l+1;x<r;x+=1.55)b.pipe(paint('steel',0x3a3c3f),[[x,9.5,-.7],[x,10.6,-.7]],.014,3)}
- for(const [x,w,y] of [[29.6,1.3,10.2],[32,1.25,10.1],[34.2,1.35,10.3]] as const)b.quad(paint('canvas',0xb9a78e),[x-w/2,y,-.6],[x+w/2,y,-.6],[x+w/2,14.7,-.6],[x-w/2,14.7,-.6],[0,1,0])
+ for(const [x,w,y] of [[29.6,1.3,10.2],[32,1.25,10.1],[34.2,1.35,10.3]] as const)b.quad(paint('canvas',0x837563),[x-w/2,y,-.6],[x+w/2,y,-.6],[x+w/2,14.7,-.6],[x-w/2,14.7,-.6],[0,1,0])
  // Foyer.
  const z=-6.2;b.quad(paint('concrete',0x8a8378),[l,5.2,-.1],[r,5.2,-.1],[r,5.2,z],[l,5.2,z],[1,0,0]);b.quad(paint('render',0x8f8779),[l,8.78,z],[r,8.78,z],[r,8.78,-.1],[l,8.78,-.1],[1,0,0])
- for(let x=l,i=0;x<r-.1;i++){const w=min(r-x,2.6+3.4*hash(i,11)),sunny=x<-1.5,q=(sunny?1.0:.42)*(.72+.5*hash(i,5)),back=z+(hash(i,8)<.34?-1.6:0),m=sunny?straw():hash(i,2)<.4?paint('timber',0x6b4a30):dark();b.hue=[q,q*.96,q*.88];b.quad(m,[x,5.2,back],[x+w,5.2,back],[x+w,8.78,back],[x,8.78,back],[1,0,0])
+ for(let x=l,i=0;x<r-.1;i++){const w=min(r-x,2.6+3.4*hash(i,11)),sunny=x<-1.5,q=(sunny?sun:.42)*(.72+.5*hash(i,5)),back=z+(hash(i,8)<.34?-1.6:0),m=sunny?straw():hash(i,2)<.4?paint('timber',0x6b4a30):dark();b.hue=[q,q*.96,q*.88];b.quad(m,[x,5.2,back],[x+w,5.2,back],[x+w,8.78,back],[x,8.78,back],[1,0,0])
   b.hue=undefined;if(hash(i,4)<.5)b.quad(paint('render',0x191714),[x+w*.3,5.2,back+.03],[x+w*.3+1.05,5.2,back+.03],[x+w*.3+1.05,7.4,back+.03],[x+w*.3,7.4,back+.03]);else if(hash(i,6)<.5)b.slab(paint('render',0xddd8cb),x+w*.55,6.9,back+.05,.9,1.2,.03,'k')
   x+=w}
  b.quad(dark(),[l,5.2,z-1.62],[r,5.2,z-1.62],[r,8.78,z-1.62],[l,8.78,z-1.62],[1,0,0])
@@ -114,13 +119,13 @@ function indoors(k:Yard,l:number,r:number){
 export function hall(s:Stage){
  // Its front looks up the ring, so its right hand is our left.
  const k=yard(s,0,77,PI,'Riding hall'),{b}=k,l=-38,r=38.8
- const line:[number,number][]=[[3.4,17.7],[-1.2,16.75],[-6.4,15.6],[-12.6,14.25],[-19.4,13.05],[-26.5,11.85],[-34.5,10.8],[-47,9.35],[-64,8],[-76,7.7]],mid=(l+r)/2,w=(r-l)/2
+ const line:[number,number][]=[[3.4,18.05],[-1.2,16.75],[-6.4,15.6],[-12.6,14.25],[-19.4,13.05],[-26.5,11.85],[-34.5,10.8],[-47,9.35],[-64,8],[-76,7.7]],mid=(l+r)/2,w=(r-l)/2
  b.quad(wall(),[l,0,0],[r,0,0],[r,5.2,0],[l,5.2,0])
- front(k,l,r,5.2,8.8,0,1.55,8,()=>false,k.open);indoors(k,l,r)
+ front(k,l,r,5.2,8.8,0,1.55,8,()=>false,k.open);indoors(k,l,r,s.evening?2.3:1)
  balcony(k,l-2,r+2.2,8.85,9.5,0,3.6);glassRail(k,l-2,r+2.2,9.5,3.5)
  // The upper glass leans outwards, as the roof does.
- front(k,l,r,9.5,15.72,-.1,1.55,12.2,()=>false,k.open)
- eave(k,l-2.4,r+2.6,line,-.05,15.72,Array.from({length:25},(_,i)=>l+.6+i*3.12),r,.36,1.15)
+ front(k,l,r,9.5,15.12,-.1,1.55,12.2,()=>false,k.open)
+ eave(k,l-2.4,r+2.6,line,-.05,15.12,Array.from({length:25},(_,i)=>l+.6+i*3.12),r,.36,1.45)
  // The rail for the blinds that runs through the ribs and catches the low sun.
  b.slab(pale(),mid,16.66,2,r-l+4,.14,.1,'tb')
  // Skylights between the seams, from the shoulder down.
