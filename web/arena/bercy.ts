@@ -14,7 +14,7 @@ import {strolls} from './real/passing'
 import {array,lit,truss,type Burning} from './real/rig'
 import {hallScreen} from './real/screen'
 import {gateBoard} from './bercy-gate'
-import {atYard,mouth,wayIn,wayLamps} from './bercy-way'
+import {atYard,mouth,way,wayIn,wayLamps} from './bercy-way'
 import {hang} from './real/drapes'
 import {chair} from './real/bits'
 import {cable,gear,press,ramp,remote,speaker,steward,tv,type Put} from './real/ringside'
@@ -55,8 +55,8 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
   corner(at(21.4,35.1),at(16,40.5),L[1],L[2],15,{holes:[{from:.40,to:.60,row:8,last:12}]}),
   corner(at(16.4,-42.2),at(21.4,-35.1),L[7],L[0],14,{holes:[{from:.45,to:.55,row:9,last:12}],stairs:[.02,.35,.65,.98],y:3.9,rise:.44,wall:drape,full:(t,row)=>row<3?.30:row<8?.12:.34,shade:.5,cheeks:[true,true]}),
   // The end with the stage for the prizes.
-  {front:[at(16,40.5),at(-13,40.5)],back:[L[2],L[3]],y:landing-15*.37,rows:15,rise:.37,stairs:[.03,.31,.69,.97],full:(t,row)=>(row>12?.74:.95)*(sin(t*41+row*.7)>-.85?1:.62),wall:drape,rail:'bars',shade:.66},
-  corner(at(-13,40.5),at(-21.3,32.2),L[3],L[4],14,{holes:[{from:.42,to:.58,row:7,last:11}]}),
+  {front:[at(16,40.5),at(-13,40.5)],back:[L[2],L[3]],y:landing-15*.37,rows:15,rise:.37,stairs:[.03,.31,.69,.97],full:(t,row)=>(row>12?.74:.95)*(sin(t*41+row*.7)>-.85?1:.62),wall:drape,rail:'bars',shade:.66,door:[way.x0,way.x1,way.high]},
+  corner(at(-13,40.5),at(-21.3,32.2),L[3],L[4],14,{holes:[{from:.42,to:.58,row:7,last:11}],door:[way.x0,way.x1,way.high]}),
   // The end of the camera: its rows come down to the desks of the officials, and the lower ones are kept free behind them.
   {front:[at(-6.2,-43.5),at(15.2,-43.5)],back:[L[6],L[7]],y:1.96,rows:19,cheeks:[true,true],rise:.425,stairs:[.03,.31,.69,.97],full:(t,row)=>row<9?.16+.3*max(0,sin(t*9+row)):.62,shade:(t,row)=>.30+.012*row,wall:drape},
   corner(at(-18.6,-25.7),at(-5.6,-40.6),L[5],L[6],23,{y:.42,rise:.375,wall:undefined,rail:false,full:.86}),
@@ -162,7 +162,7 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
   step:q=>{led.tick(q[0]/120);door.step(q)},
   show:{
    lamps:[...lamps,...wayLamps],ground:2.0,ring:[17,36],
-   key:{from:[7,40,9],power:2.6,colour:0xfff5e6,shadow:1,soft:.06,ring:[17.6,14.4,59.4]},
+   key:{from:[7,40,9],power:2.95,colour:0xfff5e6,shadow:1,soft:.06,ring:[17.6,14.4,59.4]},
    fill:{sky:0x3e5068,ground:0x6f6a66,power:.34},mirror:.07,exposure:2.0,most:1.4,fog:{colour:0x0d1420,density:.0080},black:.014
   }
  }
@@ -346,10 +346,10 @@ function lights(){
   const over=abs(X)<24&&abs(W)<40,aim=up(3+X*.58,0,W*.66-4)
   if(over||r()<.45)burning.push({at:up(X,21.6,W),aim:up(X*.8+9*(r()-.5),0,W*.85+9*(r()-.5)),size:over?.12+.26*r()**2.2:.07+.07*r(),colour:r()<.55?[.84,.95,1]:[1,.94,.80],halo:over?1.5:.9,power:(over?1.1:.5)*(.35+.9*r()),sliver:true})
   // The middle of the ring is brightest. It falls off to the long side of the camera and to the near end.
-  if(over)lamps.push({at:up(X,21.6,W),aim,power:2.80*Math.exp(-.5*((X-5.5)/11)**2-.5*((W+11)/27)**2),beam:42,field:64,spill:.0012,kelvin:5150,size:.6})
+  if(over)lamps.push({at:up(X,21.6,W),aim,power:3.15*Math.exp(-.5*((X-5.5)/11)**2-.5*((W+11)/27)**2),beam:42,field:64,spill:.0012,kelvin:5150,size:.6})
  }
  // Over the ring, and turned away from it: what makes the public red.
- const pink:[number,number,number]=[1,.115,.17]
+ const pink:[number,number,number]=[1,.18,.25]
  const wash=(X:number,W:number,tx:number,tw:number,power:number)=>{burning.push({at:up(X,16.2,W),aim:up(tx,5,tw),size:.17,colour:[1,.02,.03],halo:8.4,power:1.2});lamps.push({at:up(X,16.2,W),aim:up(tx,5,tw),power:power*.90,beam:34,field:64,spill:.006,tint:pink,size:.3})}
  // They hang where the photo of the evening has them, five to nine metres apart, and one end of the bridge stays dark.
  for(const W of [-35.4,-26.3,-17.2,-8.8,.4,9.2,18.1,27])wash(-11.3,W,-29,W+3,3.6)

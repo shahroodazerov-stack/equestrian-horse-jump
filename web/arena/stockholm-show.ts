@@ -87,7 +87,7 @@ export function corners(k:Works):Wall[]{
   // A low wall of red and white boxes at its foot, as on the picture.
   const f=new Face(b,42.15,G,71.4,PI+.05);for(let i=0;i<2;i++)f.box(paint('fibre',i%2?0xe7e5df:0xb6262e),-1.95+i*1.98,-.02+i*1.98,0,.92,.35,.75,'b')}
  // The gate itself: two white leaves, open, and barriers of pipe on the way to it.
- for(const [x,z,yaw] of [[33.4,61.3,-.9],[39.6,61.3,PI+.75]] as const){const f=new Face(b,x,-.02,z,yaw);for(const v of [.12,.52,.98,1.12])f.box(paint('steel',0xf0f0ec),0,2.6,v,v+.06,-.02,.02,'');for(let i=0;i<=9;i++)f.box(paint('steel',0xf0f0ec),i*.284-.012,i*.284+.012,.12,1.14,-.012,.012,'')}
+ for(const [x,z,yaw] of [[33.4,61.3,-.9],[39.6,61.3,PI+1.2]] as const){const f=new Face(b,x,-.02,z,yaw);for(const v of [.12,.52,.98,1.12])f.box(paint('steel',0xf0f0ec),0,2.6,v,v+.06,-.02,.02,'');for(let i=0;i<=9;i++)f.box(paint('steel',0xf0f0ec),i*.284-.012,i*.284+.012,.12,1.14,-.012,.012,'')}
  railing(k,new Face(b,39.45,G,76,-PI/2),-15,12,0,0,0xc3c8ca,1.08);railing(k,new Face(b,34.4,G,82,PI/2),-9,9,0,0,0xc3c8ca,1.08)
  // Seven metres of diodes on scaffold, blue cloth under it, ballast on its feet.
  {const f=new Face(b,-40.6,G,63.6,PI-.12),w=3.7,v0=3.0,v1=7.2;f.box(paint('steel',0x16181d),-w-.06,w+.06,v0-.06,v1+.06,-.5,.02,'');f.box(N(),-w-.06,w+.06,.0,v0-.08,-.4,.06,'b');k.print.quad(f.at(-w,.7,.075),f.at(w,.7,.075),f.at(w,2.2,.075),f.at(-w,2.2,.075),k.print.face('block',low?380:760,low?77:154,block))
