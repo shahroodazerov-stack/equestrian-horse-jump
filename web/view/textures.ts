@@ -140,6 +140,9 @@ export function need(t:T.Texture){
  const q=rows.get(t);if(!q?.fresh||q.away)return
  owed++;awaited(read(q).finally(()=>{owed--}))
 }
+// Whether it can be shown at once. One that has left the card is empty until its file is read again: whoever has something
+// else to show meanwhile asks here first.
+export const atHand=(t:T.Texture)=>!rows.get(t)?.fresh
 // Of a sheet with many layers this place shows only these. The others stay away from the card. What comes back says where
 // each of them lies now.
 export function only(t:T.Texture,layers:readonly number[]):(layer:number)=>number{

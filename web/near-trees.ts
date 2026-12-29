@@ -6,7 +6,7 @@
 import * as T from 'three'
 import {breath,grown,windShader} from './nature/wind'
 import {crisp,dissolve,edges} from './nature/edges'
-import {picture} from './view/textures'
+import {atHand,need,picture} from './view/textures'
 import {drawable} from './view/drawable'
 
 type Info={wood:number,faces:number,wide:boolean,sprays:number,at:number[],low:number,span:number,size:number,barks:[string,number,number,number][],
@@ -288,6 +288,8 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
  type Kind={s:Near,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,shapes:T.InstancedBufferGeometry[],meshes:T.Mesh[],reach:T.IUniform<number>,limbs?:{g:T.InstancedBufferGeometry,o:T.Mesh,reach:T.IUniform<number>},
   // Which of them stand near enough to come into question until the lens has gone `stride` metres, in their order.
   few:Uint32Array,of:number,x:number,z:number,version:number,within:number,
+  // Its twigs and their relief. They leave the card when a place stands for half a minute and shows none of them.
+  sheets:T.Texture[],
   // The rows as the card has them, by the tree in each.
   sent:Int32Array}
  const kinds:Kind[]=[];let asked=false,room=0,below_=18
@@ -305,7 +307,7 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
    const near={value:0},g=new T.InstancedBufferGeometry();for(const [k,a] of Object.entries(shapes[0].attributes))g.setAttribute(k,a);g.setIndex(m.index);shapes[0].setDrawRange(0,3*m.info.base);g.setDrawRange(3*m.info.base,3*(m.info.faces-m.info.base));g.instanceCount=0
    const o=new T.Mesh(g,timber(m,{...u,reach:near},mossy(s.name),s.name));o.name='Boughs · '+s.name;o.frustumCulled=false;o.visible=false;group.add(o);limbs={g,o,reach:near}
   }
-  kinds.push({s,place,shape,dye,shapes,meshes,reach:own,limbs,few:new Uint32Array(s.place.count),of:0,x:Infinity,z:0,version:-1,within:0,sent:new Int32Array(room).fill(-1)})
+  kinds.push({s,place,shape,dye,shapes,meshes,reach:own,limbs,few:new Uint32Array(s.place.count),of:0,x:Infinity,z:0,version:-1,within:0,sheets:[m.spray,m.relief],sent:new Int32Array(room).fill(-1)})
  }
  const near:number[]=[],stride=6,was=[Infinity,0,0]
  const gather=(k:Kind,x:number,z:number,far:number)=>{
@@ -330,7 +332,9 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
    reach[low]=Math.min(goal,reach[low]<1||cut?goal:reach[low]+.12)
   }
   for(const k of kinds){
-   const P=k.s.place.array,Q=k.s.shape.array,D=k.s.dye.array,R=reach[small(k)],R1=k.limbs?Math.min(R,below_):0;let n=0,below=0,fresh=false
+   // Without its twigs a tree would stand bare until their file is read. It stays the picture it is from afar.
+   const here=k.sheets.every(atHand);if(!here&&k.of)k.sheets.forEach(need)
+   const P=k.s.place.array,Q=k.s.shape.array,D=k.s.dye.array,R=here?reach[small(k)]:0,R1=k.limbs?Math.min(R,below_):0;let n=0,below=0,fresh=false
    // Those with all their boughs come first in the list.
    for(const inner of k.limbs?[true,false]:[false])for(let l=0;l<k.of&&n<room;l++){const i=k.few[l],a=P[4*i]-x,b=P[4*i+2]-z,d=a*a+b*b;if(d>=R*R||P[4*i+3]>=6.2832||aside(a,b,d)||k.limbs&&d<R1*R1!==inner)continue;if(inner)below++
     if(k.sent[n]===i){n++;continue}
