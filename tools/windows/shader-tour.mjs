@@ -72,8 +72,10 @@ async function walk(card,quality){
    const ask=WebGL2RenderingContext.prototype.getParameter;WebGL2RenderingContext.prototype.getParameter=function(n){return n===37446?name:ask.call(this,n)}
    const s=JSON.parse(localStorage.getItem('athens-04')??'{}');localStorage.setItem('athens-04',JSON.stringify({...s,quality,mute:true}))
   },[`ANGLE (${(cards[card]??cards.nvidia)[2]} Direct3D11)`,quality])
+  // Asked like the first page, for the same reason: after a reload one machine of eighteen waited here for nothing.
+  const home_=async()=>{for(const end=Date.now()+180000;Date.now()<end;await pause(500))if(await Promise.race([page.evaluate(()=>!!document.querySelector('body:not(.coming) .home')).catch(()=>false),pause(60000)]))return;console.log('  the first page did not come back');throw again_}
   // The first minute, as a new player gets it, asks for its own.
-  const again=async first=>{await page.evaluate(first=>{localStorage.setItem('last-stride-first',first?'0':'1')},first);await page.reload();if(first)await until('Start riding');else await page.waitForSelector('body:not(.coming) .home');await settle()}
+  const again=async first=>{await page.evaluate(first=>{localStorage.setItem('last-stride-first',first?'0':'1')},first);await page.reload();if(first)await until('Start riding');else await home_();await settle()}
   await stop('first minute',async()=>{await again(true);await page.keyboard.press('KeyW')})
   await again(false)
   // Behind the first page more is made ready while nobody presses anything.

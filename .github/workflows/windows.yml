@@ -37,11 +37,13 @@ jobs:
       - name: The pictures as the package has them
         run: npx tsx tools/pictures.mjs dist cards && cp -r cards/. dist/
       - name: How long a player waits, before and after
+        timeout-minutes: 20
         run: |
           npx tsx tools/windows/first-minute.mjs electron --store=store | tee store/waits.txt
           echo 'In the sandbox, as a player has it' | tee -a store/waits.txt
           npx tsx tools/windows/first-minute.mjs electron --store=store --sandbox --only=after | tee -a store/waits.txt
       - name: Where the time goes
+        timeout-minutes: 25
         # With readable names. Open the files on the page Performance of Chrome.
         run: |
           npx vite build --base=./ --minify false --outDir plain --emptyOutDir && GAME=plain node tools/pack.mjs && GAME=plain npx tsx tools/keep.mjs --rings=athens-day,paris-day --quality=3 || true
