@@ -7,17 +7,18 @@ import {pane} from '../glazing'
 import {Body,type P3} from './body'
 import {clear} from './parts'
 import type {Stage} from './real/stage'
+import {door} from './tokyo-door'
 import {paint,settle} from './surfaces'
 
 const {PI,cos,sin,floor,round,min}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
 // The hall is clad in dark ribbed sheet, the houses beside it in split brick, one course prouder than the next (photograph 0008).
 const wall=()=>paint('brick',0x57575b),clad=()=>paint('sheet',0x43464f),deep=()=>paint('render',0x1b1d21),frame=()=>paint('steel',0x24262a),rib=()=>paint('steel',0x27221f),pale=()=>paint('render',0xc3bcb3),lid=()=>paint('sheet',0x72777b),cedar=()=>paint('timber',0xc0905a),soffit=()=>paint('timber',0x9d9893),stone=()=>paint('concrete',0x9a978f)
-export type Yard={b:Body,open:ReturnType<typeof group>,clear:ReturnType<typeof group>,dim:ReturnType<typeof group>,rooms:ReturnType<typeof group>,panes:ReturnType<typeof group>,low:boolean,end:()=>void}
+export type Yard={root:ReturnType<typeof group>,b:Body,open:ReturnType<typeof group>,clear:ReturnType<typeof group>,dim:ReturnType<typeof group>,rooms:ReturnType<typeof group>,panes:ReturnType<typeof group>,low:boolean,end:()=>void}
 // A house in a frame of its own: x along its front, z towards the ring. Glass goes to the two groups of the whole place.
 export function yard(s:Stage,x:number,z:number,yaw:number,name:string):Yard{
  const root=group(s.root,x,0,z);root.rotation.y=yaw;root.name=name;const b=new Body(),hold=(g:ReturnType<typeof group>)=>{const k=group(g,x,0,z);k.rotation.y=yaw;return k}
- return {b,open:hold(halls(s)),clear:hold(clears(s)),dim:hold(screens(s)),rooms:hold(windows(s)),panes:hold(sheets(s)),low:s.low,end(){b.into(root);settle(root,{cell:90})}}
+ return {root,b,open:hold(halls(s)),clear:hold(clears(s)),dim:hold(screens(s)),rooms:hold(windows(s)),panes:hold(sheets(s)),low:s.low,end(){b.into(root);settle(root,{cell:90})}}
 }
 const kept=new WeakMap<Stage,{w:ReturnType<typeof group>,s:ReturnType<typeof group>,d:ReturnType<typeof group>,h:ReturnType<typeof group>,c:ReturnType<typeof group>}>()
 const both=(s:Stage)=>{let k=kept.get(s);if(!k)kept.set(s,k={w:group(s.root),s:group(s.root),d:group(s.root),h:group(s.root),c:group(s.root)});return k}
@@ -122,7 +123,7 @@ export function hall(s:Stage){
  // Photographs 1063 and 1289 taken together have its glass at z 83, its eave nine metres before it and the deck of the guests between.
  const k=yard(s,0,83,PI,'Riding hall'),{b}=k,l=-37.2,r=38.2
  const line:[number,number][]=[[9.1,17.95],[4.8,16.95],[-.4,15.95],[-6.6,14.5],[-13.4,13.2],[-20.5,11.95],[-28.5,10.85],[-41,9.35],[-58,8],[-70,7.7]],mid=(l+r)/2,w=(r-l)/2
- b.quad(wall(),[l,0,0],[r,0,0],[r,5.2,0],[l,5.2,0])
+ door(k,l,r,wall)
  front(k,l,r,5.7,9.15,-.5,1.55,8.3,()=>false,k.open);indoors(k,l,r,s.evening?2.3:s.night?.5:1)
   // Of an evening three rooms of the foyer are in use (1063).
   if(s.night)behind(0,83,PI,s.root,[[l+1,r,8.62,-.42,3.08,.34]],[[-31.5,-19.6,5.9,8.5,-.42,.42],[-6.8,-1.2,5.9,8.5,-.42,.2],[15.3,24.4,5.9,8.5,-.42,.34]])
