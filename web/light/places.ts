@@ -92,7 +92,7 @@ export const spots:Record<string,Spot>={
  // A February night. The lamps and what they do to the sand are in web/arena/shaqab.ts: here is only the sky over the hole
  // in the roof, navy with a little of the light of the town in it. The lens stands as fixed as in a hall.
  // Beside white poles its sand is two steps darker: 205, 195 and 183 of 255 on 0546, 199, 183 and 168 on 0330, 191, 176 and 155 on 0150.
- doha:{plate:11,sand:[.87,.85,.765],rig:{sun:0,sky:.008,haze:.0004,disc:false,polar:0,air:[.0100,.0094,.0205]},mood:{aim:[.29,.80],canopy:[.6,.5,.5,0],sap:[.72,.82,1.02],bole:.35,bed:[1,1,1]}},
+ doha:{plate:11,sand:[.87,.85,.765],rig:{sun:0,sky:.0105,haze:.0004,disc:false,polar:0,air:[.0122,.0114,.0245]},mood:{aim:[.29,.80],canopy:[.6,.5,.5,0],sap:[.72,.82,1.02],bole:.35,bed:[1,1,1]}},
  // web/light/nightfall.ts lights the hall. The paint of its sand is a deep yellow, made
  // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
  // the public sits in the dark, and at .70 the sand was as light as at noon.
@@ -158,7 +158,7 @@ export const spots:Record<string,Spot>={
  tokyo:{plate:46,turn:-70,pull:1.1,sun:[-128,70],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0006,{relief:.9,glare:1.9,body:2.2,foot:.62,even:.35,round:1.15,milk:-.35,clear:.4}),clouds:[.16,.60],crowd:1.5,mood:{blue:158,film:[.30,.85,.055,.86],canopy:[.92,3.3,3.2,.004],sap:[.60,.64,.50]}},
  // Two in the afternoon in October, dry and clear, a white sun half way up on the right. What lies far off beyond the paddocks is a
  // little paler with dust.
- sydney:{plate:51,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.14,.0004,{polar:-.10,pale:.30,clear:.5,milk:0,relief:1,wash:[[.54,1.0,1.94],[.68,1.03,1.56],1]}),clouds:false,mood:{film:[.34,.85,.044,.85],contrast:1.06,blue:149,canopy:[.9,2.6,2.1,.003],sap:[.54,.55,.32]}},
+ sydney:{plate:51,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.14,.0004,{polar:-.10,pale:.30,clear:.5,milk:0,relief:1,wash:[[.54,1.0,1.94],[.68,1.03,1.56],1]}),clouds:false,mood:{film:[.34,.85,.044,.85],contrast:1.06,blue:149,canopy:[.9,2.6,2.1,.003],sap:[.86,.66,.30]}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
@@ -244,7 +244,7 @@ export const evenings:Record<string,Spot>={
  stgallen:later('stgallen',32,0,[141,15],{sun:5.4,tint:[1.27,.98,.64],sky:1.42,exposure:1.70,milk:.15},{blue:182},{crowd:.56}),
  // The heat is over and the day visitors have gone home. The sun stands just over the gums and lies flat across the sand.
  /* Set beside photograph 0853, a jump-off at Horsley Park with the sun in the west 19 degrees up: pale rough sand, and the shade on it grey and not brown. */
- sydney:{plate:41,turn:0,pull:1.8,sun:[58,19],sand:[.94,1.02,1.26],rig:s(5.0,[1.13,1,.80],1.02,1.52,.0004,{polar:.05,clear:.3,even:.3}),clouds:false,row:'late',lamps:true,mood:{blue:190,fill:.09,toe:3.0,calm:.5,bed:[1.5,1.15,1.2],open:1.08,cool:.09,sky:.92,canopy:[1.15,1.6,.6,.003],sap:[.90,.85,.96]}},
+ sydney:{plate:41,turn:0,pull:1.8,sun:[58,19],sand:[.94,1.02,1.26],rig:s(5.3,[1.13,1,.80],.70,1.60,.0004,{polar:.05,clear:.3,even:.3}),clouds:false,row:'late',lamps:true,mood:{blue:190,fill:.09,toe:3.0,calm:.5,bed:[1.5,1.15,1.2],open:1.08,cool:.09,sky:.92,canopy:[1.15,1.6,.6,.003],sap:[.82,.84,.78]}},
  // Seven in June. The sun stands over the roof on his right and has gone from half of the sand; the towers and the stand on the
  // left glow under a blue sky, and the lamps are on because the last class ends at nine.
  stockholm:{plate:41,sun:[69,15],rig:s(5.2,[1.17,1,.79],1.10,1.46,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,sand:[1.02,.90,.79],mood:{open:1.08,cool:.05,sky:.84,contrast:1.16}},
@@ -253,7 +253,7 @@ export const evenings:Record<string,Spot>={
  /* The land behind the dunes lies in a warm haze in the last hour, a thin veil high up takes the light (0261, 0266). */
  vejer:{plate:29,sun:[58,12],rig:s(5.0,[1.25,1,.64],1.25,1.58,.00010),clouds:false,row:'late',mood:{sky:1.25,fill:.95,toe:1.2,cool:.05,blue:170,canopy:[1.3,.48,1.5,.003],sap:[1.10,1,1.9]}},
  /* Clean air after a day of wind: towards the sun the stands and the flats stand black before the sky (photograph 1259). */
- tokyo:{plate:33,turn:0,pull:2.6,dust:.14,sun:[-41,7.4],round:[.34,.28,.19],rig:s(2.8,[1.24,1.05,.42],1.32,1.5,.0004,{polar:-.10,glare:1.9,aureole:1.2,west:[1.24,.92,.59,36],clear:.35,deep:1.1,dew:1,dust:.25,east:.82}),clouds:false,crowd:[.70,1],row:'late',lamps:true,mood:{fill:.36,toe:2.7,contrast:1.10,bed:[1.5,1.15,1.2],open:1.28,cool:.05,sky:1.27,canopy:[1,1,.9,.003],sap:[.84,.88,.8]}},
+ tokyo:{plate:33,turn:0,pull:2.6,dust:.14,sun:[-35.8,7.1],sand:[.68,.695,.72],round:[.34,.28,.19],rig:s(2.8,[1.24,1.05,.42],1.32,1.5,.00013,{polar:-.10,glare:1.9,aureole:2,west:[1.24,.92,.59,36],clear:.35,deep:1.1,dew:1,dust:.25,east:.82}),clouds:false,crowd:[.70,1],row:'late',lamps:true,mood:{fill:.50,toe:2.7,contrast:1.10,bed:[1.5,1.15,1.2],open:1.04,cool:.05,sky:.72,canopy:[1,1,.9,.003],sap:[.84,.88,.8]}},
  // Half past six on the same day in May. The haze has eaten the sun but for a warm light from the right, the flaps in the edge of
  // the roof are open, and the boxes with the floods stand in the gaps before the towers.
  shanghai:{sand:[.76,.67,.62],plate:38,sun:[72,12],rig:s(3.0,[1.13,1,.86],2.6,1.46,.0012,{pale:.35}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.08,cool:.04,sky:.92}},

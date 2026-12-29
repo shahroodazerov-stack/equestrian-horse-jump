@@ -91,7 +91,7 @@ export function trees(){
  // The two broad ones on the side of the public stand before the wood and are browner and a third darker than the others (photograph 868).
  // Their boughs begin at the height of a man's hip, so they stand a little deeper than they were grown.
  const sunk:Record<string,number>={cypress4:.045,cypress6:.09}
- cypresses.forEach(([s,t,h,w,n],i)=>{const q=sunk[n]??0;put('cypress',n,s,t,h*(1+q),w,1.02+.32*r());list.at(-1)!.up=-h*q;if(h>26&&s>0)list.at(-1)!.dye=h>29?[.92,.87,.72]:[1.03,1.03,.85];if(BROWN.includes(i))list.at(-1)!.dye=[1.22,.90,.81]})
+ cypresses.forEach(([s,t,h,w,n],i)=>{const q=sunk[n]??0;put('cypress',n,s,t,h*(1+q),w,1.02+.32*r());list.at(-1)!.up=-h*q;if(h>26&&s>0)list.at(-1)!.dye=h>29?[.92,.87,.72]:[1.03,1.03,.85];if(n==='cypress5')list.at(-1)!.dye=[.44,.56,.56];if(BROWN.includes(i))list.at(-1)!.dye=[1.22,.90,.81]})/* The slender ones are the darkest trees of the ring, close and even (0279, 0120, 1740). */
  // On the side of Raffaello the crowns run into each other, half as wide again as they are where the lawns behind the clock house begin.
  const P=['roman5','roman1','roman4','roman0'],O=['oak1+','oak0+','oak2+']
  // Between the public on the grass and the terrace of the clock house a few are no umbrellas: drawn up by their neighbours, grey-green

@@ -25,7 +25,7 @@ export function rise(x:number,z:number){
  const d=max(abs(x)-half-6,far-5-z,z-near-26,0),y=(.95*ease(-56,-122,x)-.012*max(0,x-64)-.011*max(0,-z-100)+.004*max(0,z-90))*ease(0,14,d),land=placeOf('chantilly')
  const w=max(1-ease(0,x<-100?9:34,min(x-box[0],99)),1-ease(0,34,min(box[2]-x,z-box[1],box[3]-z)));return land&&w>0?y+(height(land,x,z)-y)*w+.04*w:y
 }
-const YEW=[.36,.30,.27] as const,THUJA=[1.33,1.10,.785] as const,FAR=[1.06,.94,.72] as const,GOLD=[.80,.45,.14] as const
+const YEW=[.36,.30,.27] as const,THUJA=[1.62,1.55,.98] as const,FAR=[1.06,.94,.72] as const,GOLD=[.80,.45,.14] as const
 // The survey fills this corner of the park with a wood. The photographs show a garden, and every tree of it stands below.
 export const garden=(x:number,z:number)=>x>-136&&x<-56&&z>-352&&z<-244||hypot(x+103,z+420)<9
 // The old trees between the tracks and the park of the castle, and those along the road behind the stand.
@@ -46,7 +46,7 @@ export function trees(){
  // The garden between the ring and the left half of the castle, tree by tree from two photographs: broad crowns and a
  // clump of tall thujas on the left, then yews that step down to the right, a round one by itself, gold and green shrubs at the lake.
  for(const [name,x,z,w,h,dye] of [
-  ['oak1+',-128,-296,12,21],['maple1+',-119,-303,11,20],['leaf1',-111.5,-290,11,20.5],['cypress2',-105.3,-286.5,5.0,20.6,THUJA],['cypress3',-102.9,-284.6,5.8,25.6,THUJA],['cypress2',-100.4,-287.5,5.6,24.2,THUJA],['cypress3',-98.2,-285.2,5.4,22.0,THUJA],['cypress2',-96.6,-289.4,5.2,24.9,THUJA],['oak2+',-93.6,-292,12.5,24],['maple1+',-87.5,-287,9.5,18.4],
+  ['oak1+',-128,-296,12,21],['maple1+',-119,-303,11,20],['leaf1',-111.5,-290,11,20.5],['cypress7',-105.6,-286.5,8.6,21.4,THUJA],['cypress6',-102.6,-284.6,8.2,25.4,THUJA],['cypress7',-98.4,-286.2,9.4,24.4,THUJA],['cypress6',-94.9,-288.6,7.6,20.8,THUJA],['oak2+',-93.6,-292,12.5,24],['maple1+',-87.5,-287,9.5,18.4],
   ['oak0+',-122,-318,12,22],['oak2+',-108,-322,12,23],['maple2+',-97,-314,11,21],['hazel0',-84.5,-279,10.5,18.2,YEW],['hazel1',-78.3,-280,10.5,17.4,YEW],['hazel0',-73.4,-283,10.5,15.9,YEW],['hazel1',-69.6,-278,8.6,12.6,YEW],['hazel0',-81.5,-271,9,11,YEW],['hazel1',-75,-273,8.4,9.4,YEW],
   ['hazel0',-95.8,-420,8.2,19.5,YEW],['hazel1',-90.2,-419,6.4,16.4,YEW],['hazel1',-86.6,-436,8,14.8,GOLD],['hazel0',-81.6,-437,7,13.9,GOLD],['hazel0',-101.5,-424,7,11.6,[.62,.55,.40]],['hazel1',-97.4,-428,6,10.8,[.50,.20,.32]]
  ] as [string,number,number,number,number,(readonly [number,number,number])?][])plant(name,x,z,w,h,dye??(x*7%3>1?[1.26,1.0,.68]:[1.14,.96,.72]))

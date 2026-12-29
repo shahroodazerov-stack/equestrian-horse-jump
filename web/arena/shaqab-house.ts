@@ -23,7 +23,7 @@ export function handrail(b:Body,p:P3,q:P3,low:boolean,h=1.05){
 // ---- The three frames: where each begins and ends along the ring
 const frames=[[-55.4,-18.5],[-17.4,6.8],[8.3,45]] as const,front=53.2,foot=9.6,head=22.45
 export function lounges(s:Stage,b:Body,g:Glow){
- const {low}=s,{r,guest}=guests(s,7117),shell=paint('render',0xdedcd6),pale=paint('precast',0x9d978f),dark=paint('render',0x15151a),floor=paint('stone',0x6d655c),jade=paint('sheet',0xa9c0b7),mullion=paint('steel',0x8f9694),hide=paint('canvas',0x6a5f49)
+ const {low}=s,{r,guest}=guests(s,7117),shell=paint('render',0xd0cec9),pale=paint('precast',0x9d978f),dark=paint('render',0x15151a),floor=paint('stone',0x6d655c),jade=paint('sheet',0x91a69e),mullion=paint('steel',0x8f9694),hide=paint('canvas',0x6a5f49)
  const lamps:{at:P3,aim:P3}[]=[],panes:P3[][]=[]
  for(const [f,[z0,z1]] of frames.entries()){
   // The frame: a rounded band of white, a metre wide, that stands out from the wall behind it.
@@ -73,14 +73,16 @@ export function lounges(s:Stage,b:Body,g:Glow){
  }
  // ---- The house they are fixed to: pale stone, and over them a set-back storey that carries the roof
  const W=front+4.7
- for(const [y0,y1,z0,z1,x] of [[foot-1.6,foot+.4,-52,42,W+4],[head-.4,27.2,-49.2,38.6,W]] as const){const n=low?6:20;for(let i=0;i<n;i++){const a=z0+(z1-z0)*i/n,c=z0+(z1-z0)*(i+1)/n,q=1-.05*((i*3)%4)/3;b.hue=[q,q,q];see(b,pale,[x,y0,a+.01],[x,y0,c-.01],[x,y1,c-.01],[x,y1,a+.01],[0,y0,0]);b.hue=undefined}}
+ for(const [y0,y1,z0,z1,x] of [[foot-1.6,foot+.4,-52,42,W+4],[head-.4,27.2,-49.2,38.6,W]] as const){const n=low?6:20;for(let i=0;i<n;i++){const a=z0+(z1-z0)*i/n,c=z0+(z1-z0)*(i+1)/n,q=(1-.05*((i*3)%4)/3)*(y0>foot?1.5:1);b.hue=[q,q,q];see(b,pale,[x,y0,a+.01],[x,y0,c-.01],[x,y1,c-.01],[x,y1,a+.01],[0,y0,0]);b.hue=undefined}}
  see(b,pale,[W,27.2,-49.2],[W+6,27.2,-49.2],[W+6,27.2,38.6],[W,27.2,38.6],[0,90,0]);see(b,dark,[W-.02,24.4,-30],[W-.02,24.4,19],[W-.02,25.6,19],[W-.02,25.6,-30],[0,20,0])
+ // The slabs of that stone, two metres by one, with open joints between them.
+ if(!low){const gap=paint('render',0x5f5b5c);for(let z=-47;z<38;z+=2.2)b.bar(gap,[W-.02,head-.4,z],[W-.02,27.2,z],.045,.02,false);for(let y=head+.7;y<27;y+=1.1)b.bar(gap,[W-.02,y,-49.2],[W-.02,y,38.6],.02,.04,false)}
  // Behind the arch of steel the house goes on: a wall of dull sheets up to the roof, posts before it, two walks for whoever
  // looks after the lamps. No sky shows there on any photograph.
  {const X=W+5.4,wall=paint('sheet',0x918f8b),line=paint('steel',0xb7b9bc),n=low?8:22,h=(z:number)=>ceiling(X,z)-.05
   for(let i=0;i<n;i++){const a=-56+102*i/n,c=-56+102*(i+1)/n,q=.80+.16*(((i*7)%5)/4);b.hue=[q,q,q];see(b,wall,[X,26,a],[X,26,c],[X,h(c),c],[X,h(a),a],[0,30,0]);b.hue=undefined;if(!low)b.bar(line,[X-.2,27,a],[X-.2,h(a),a],.14,.14,false)}
   if(!low)for(const y of [28.7,30.1])for(let i=0;i<n;i++){const a=-56+102*i/n,c=-56+102*(i+1)/n;if(min(h(a),h(c))>y+.3){b.bar(line,[X-.5,y,a],[X-.5,y,c],.07,.12,false);b.bar(line,[X-.5,y+.9,a],[X-.5,y+.9,c],.05,.05,false)}}}
- for(const z of [-18,7.5])b.slab(pale,front+2.4,(foot+head)/2,z,3.6,head-foot-.4,z<-10?1.3:1.7,'kf')
+ b.hue=[.70,.70,.70];for(const z of [-18,7.5])b.slab(pale,front+2.4,(foot+head)/2,z,3.6,head-foot-.4,z<-10?1.3:1.7,'kf');b.hue=undefined
  // Below the frames: the ceiling with its small lamps, a strip of amber light, round columns.
  see(b,shell,[front+.6,foot-.05,-54],[W+4,foot-.05,-54],[W+4,foot-.05,43.4],[front+.6,foot-.05,43.4],[0,-40,0])
  for(const [z0,z1] of [[-49,-21],[10,38.6]] as const)g.quad([[W+3.9,foot-.95,z0],[W+3.9,foot-.95,z1],[W+3.9,foot-.12,z1],[W+3.9,foot-.12,z0]],[[1.05,.42,.09],[1.05,.42,.09],[.42,.15,.03],[.42,.15,.03]])
@@ -124,7 +126,7 @@ export function seats(s:Stage,b:Body){
  ]
  // Every fourth row has a rail of oak on glass before it.
  for(const k of [0,1]){const q=blocks[k],z0=q.front[0][1],z1=q.front[1][1],cut=q.stairs as readonly number[];for(const i of [4,8])for(let j=1;j<cut.length;j++){const x=row+.8*i+.03,y=2.1+.5*i,a=z0+(z1-z0)*(cut[j-1]+.018),c=z0+(z1-z0)*(cut[j]-.018);if(i===8&&holed(k,(cut[j-1]+cut[j])/2))continue;handrail(b,[x,y,a],[x,y,c],s.low,.62)}}
- tribune(s,b,blocks,{seat:0x5b655c,step:0x5f605e,riser:0x545553,stair:0x84847f,nose:0xb0afa9,cheek:0xc9c4ba,rail:0x9da0a2})
+ tribune(s,b,blocks,{seat:0x5b655c,step:0x5f605e,riser:0x545553,stair:0x656562,nose:0x96958f,cheek:0xc9c4ba,rail:0x9da0a2})
 }
 // ---- The walk behind the boards, with the terrace of tables on it
 export function walk(s:Stage,b:Body,g:Glow,put:Put){
