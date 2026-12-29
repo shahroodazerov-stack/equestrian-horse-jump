@@ -36,6 +36,15 @@ function standard(k:Craft,l:Leaves,x:number,z:number,h:number,R:number){
  const r=l.r;k.turn(terra,[[.13,0],[.17,.02],[.20,.24],[.215,.24],[.215,.29],[.19,.29]],x,0,z,{n:l.low?8:16});k.turn(earth,[[.19,.27],[0,.28]],x,0,z,{n:l.low?6:10});for(const q of [0,PI]){let a:P3=[x+.018*cos(q),.26,z+.018*sin(q)];for(let i=1,n=l.low?3:9;i<=n;i++){const t=i/n,b:P3=[x+.022*cos(q+t*9)+.02*sin(t*4),.26+(h-.26)*t,z+.022*sin(q+t*9)];k.rod(bark,a,b,.014,.013,l.low?4:5);a=b}}
  head({k,l,r},[x+.01,h+R*.7,z],R,.96,'bay',{size:.8})
 }
+// 0048, 0061: hydrangeas that were dug out of a border with all they have, waist high, more flower than leaf.
+const petals=[pinks,milk,blues] as const
+function shrub(l:Leaves,x:number,z:number,s:number,dyes:readonly T.Color[]){
+ const r=l.r,n=34;l.dome('broad',[x,.24*s,z],[.40*s,.36*s,.34*s],60,.13,{shade:.45,tint:green,from:-.6});for(let i=0;i<n;i++){const t=(i+.5)/n,a=i*2.39996+.4*r(),e=-.28+1.24*t,c=Math.sqrt(Math.max(0,1-e*e)),N:P3=[c*cos(a),e+.25,c*sin(a)],q=[dyes[(r()*dyes.length)|0],dyes[(r()*dyes.length)|0]];l.mophead(x+.43*s*N[0],.30*s+.38*s*e+.03*(r()-.5),z+.37*s*N[2],(.066+.034*r())*s,N,q,.25+.35*r(),{sway:.08})}
+ for(let i=0;i<16;i++){const a=i*2.4+r();l.card('bigleaf',x+.42*s*cos(a),.05+.20*r(),z+.38*s*sin(a),.17,.17,{yaw:PI/2-a,pitch:.4+.6*r(),tint:green,ao:.6,sway:.12})}
+}
+const tub_=painted(0xe9e7df,{rough:.6,wear:.12})
+// A standard in a white box with a ball on every corner, as in an orangery.
+function boxed(k:Craft,l:Leaves,x:number,z:number,h:number,R:number){standard(k,l,x,z,h,R);k.in(x,0,z,()=>{k.box(tub_,0,.23,0,.46,.38,.46,{b:.004});k.box(earth,0,.422,0,.40,.01,.40,{b:0});for(const u of [-1,1])for(const v of [-1,1]){k.box(tub_,u*.225,.235,v*.225,.06,.47,.06,{b:.004});k.ball(tub_,u*.225,.50,v*.225,[.036,.036,.036],8)}},{ry:.2*(l.r()-.5)})}
 type Put=(k:Craft,l:Leaves,x:number,z:number,n:number,side:number)=>void
 const sets:Record<string,Put>={
  // 0477: a trough of blue and white at each corner of a spiral, a fern spilling between them.
@@ -53,7 +62,10 @@ const sets:Record<string,Put>={
 }
 const planted:Partial<Record<string,readonly (keyof typeof sets)[]>>={disc:['blue'],ring:['blue','pink'],hex:['blue'],league:['red','bay'],hedge:['pink','red'],ribs:['pink','blue'],slab:['pink'],farrier:['pink','red'],cabs:['red'],kiosk:['pink','yellow'],sentry:['red','bay'],guard:['pink'],tower:['clay'],rose:['bay'],fret:['bay'],lattice:['bay'],heads:['pink'],horns:['bay','yellow'],scrolls:['bay','clay'],twist:['red'],roofs:['yellow'],shields:['clay']}
 const reach:Partial<Record<string,number>>={disc:1.18,ring:1.05,hex:.98,league:.98,hedge:1.18,ribs:.88,slab:1.32,farrier:.66,cabs:1.02,kiosk:.86,sentry:.96,guard:.90,tower:1.06,rose:1.0,fret:.58,lattice:.58,heads:1.02,horns:1.02,scrolls:1.08,twist:.78,roofs:1.24,shields:.80}
-export const foot:NonNullable<Forms['foot']>=(k,l,x,z,n,side,seed,form)=>{const list=form&&planted[form]||(['blue','pink','red','yellow','bay'] as const);sets[list[seed%list.length]](k,l,x+(form?side*((reach[form]??1.22)-1.06):0),z,n,side)}
+export const foot:NonNullable<Forms['foot']>=(k,l,x,z,n,side,seed,form)=>{const list=form&&planted[form]||(['blue','pink','red','yellow','bay'] as const);const at=x+(form?side*((reach[form]??1.22)-1.06):0);sets[list[seed%list.length]](k,l,at,z,n,side)
+ if(!form||n<2||k.low||seed%3===2)return
+ // Behind it what was over from the gate: a ball of bay in white, a bush of hydrangeas, or both.
+ if(seed%2)boxed(k,l,at+side*.98,z-.34,1.34+.16*l.r(),.31);if(seed%3===0)shrub(l,at+side*(seed%2?1.62:1.06),z-.16,1.0+.16*l.r(),petals[seed%5%3])}
 // One end of the line: a navy cloth on a frame at the height of a hip, the watch company's cell on its tripod, a trough of blue.
 const black=painted(0x17181b,{rough:.5,wear:.1}),navy=painted(0x1f3158,{wear:.2,rough:.4})
 export const line:NonNullable<Forms['line']>=(k,l,x,side,end,site)=>{

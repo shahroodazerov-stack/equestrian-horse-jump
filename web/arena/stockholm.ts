@@ -10,12 +10,14 @@ import {height,placeOf,type Building} from '../estate'
 import {round as walk} from '../../content/small'
 import {along,ribbon} from './real/ribbon'
 import {gear,type Put} from './real/ringside'
+import {vehicles} from './real/vehicles'
 import {strolls,traffic,type Fleet,type Road} from './real/passing'
 import {hallScreen} from './real/screen'
 import type {Built,Stage} from './real/stage'
 import {works} from './real/works'
 import {aside,atHome,yard} from './real/yard'
 import {Seating} from './london-tents'
+import {carIn} from './stockholm-car'
 import {battlements,forecourt,marathon,pictures,words} from './stockholm-gate'
 import {at as seat,gang,inner,middle,outOf,sideAt,sky} from './stockholm-plan'
 import {atWork,behind,bow,corners,floors,guests,interview,wallBoards} from './stockholm-show'
@@ -38,6 +40,8 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
  const tent=works(s,162,[1024,512]),seats=new Seating(tent.k,s);guests(tent.k,s,seats);const own=corners(tent.k);interview(tent.k);tent.end('The guests');seats.end([0x23262b,0xdedcd4]);yield
  const show=works(s,163,[1024,512]);wallBoards(show.k);bow(show.k);behind(show.k);show.end('The week');yield
  const work=yard(s,164),G:Put[]=[],feet=atWork(work.k,s,G);work.end();gear(s,G);yield
+ // 0060, 0061, 0067: the car of whoever gives the prize stands in the ring itself, where this class leaves room for it (stockholm-car.ts).
+ const car=carIn(s.c);if(car){vehicles(aside(s),[{kind:'Hatchback',x:car.x,z:car.z,yaw:car.yaw+Math.PI/2,paint:0xe9eae8,dust:.10}],{low:s.low});feet.push([car.x,car.z,2.6])}yield
  // The way between the two banks of seats is never empty: people come up from the yard with a cup and look for their row.
  const gangway=(from:number,to:number)=>({way:Array.from({length:24},(_,i)=>{const [x,,z]=seat(from+(to-from)*i/23,7.42,0);return [x,z] as const}),y:gang+.012,n:11,wide:.45})
  strolls(s.sc,[gangway(left+4,middle-15),gangway(middle+15,right-4)],{low:s.low,seed:1912})

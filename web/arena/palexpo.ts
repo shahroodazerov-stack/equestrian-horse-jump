@@ -104,10 +104,10 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
  for(const k of [-1,1])led.strip(k<0?[[x+w/2,z],[x+S.w/2+.12,z]]:[[x-S.w/2-.12,z],[x-w/2,z]],{y:S.y-S.h/2-.12,h:S.h+.24,row:5,gain:.5})
  // Flags from the truss before the pale wall, one for each nation; those of the canton beside the screen; the white cloth and two of Switzerland at the far end.
  nations.forEach((_,i)=>{const a=-22.6+i*3.18+.18*sin(i*5.1),h=2.9;led.strip([[border-1.1,a],[border-1.1+.10*sin(i*3),a+2]],{y:10.45,h,row:3,metres:nations.length*2,from:i*2,gain:.10,hang:.16+.05*sin(i*7.1)})})
- for(const X of [9.9,-13.6])led.strip([[X,72.6],[X-3,72.6]],{y:10.4,h:3,row:4,metres:16*3/5,from:10*3/5,gain:.55})
- led.strip([[27.9,64.2],[23.2,64.2]],{y:7.9,h:6.7,row:4,metres:16,gain:.62})
- led.strip([[-6.6,-56.6],[-1.6,-56.6]],{y:9.6,h:6.7*5/4.7,row:4,metres:16*5/4.7,gain:.62})
- for(const X of [-13.2,3])led.strip([[X,-56.6],[X+2.7,-56.6]],{y:10.6,h:2.7,row:4,metres:16*2.7/4,from:5*2.7/4,gain:.62})
+ for(const X of [9.9,-13.6])led.strip([[X,72.6],[X-3,72.6]],{y:10.4,h:3,row:4,metres:16*3/5,from:10*3/5,gain:.17,hang:.2})
+ led.strip([[27.9,64.2],[23.2,64.2]],{y:7.9,h:6.7,row:4,metres:16,gain:.5,hang:.07})
+ led.strip([[-6.6,-56.6],[-1.6,-56.6]],{y:9.6,h:6.7*5/4.7,row:4,metres:16*5/4.7,gain:.5,hang:.07})
+ for(const X of [-13.2,3])led.strip([[X,-56.6],[X+2.7,-56.6]],{y:10.6,h:2.7,row:4,metres:16*2.7/4,from:5*2.7/4,gain:.3,hang:.2})
  s.sc.add(led.build());if(!low)s.sc.add(glow.mesh())
  lit(s.sc,lights_.burning)
  const things=[...(s.floor.stands??[]).map(([a,q,k])=>({x:a,z:q,r:k,h:k>5?.2:1.9})),...feet.map(([x,z,r])=>({x,z,r,h:1.8}))]
@@ -215,7 +215,7 @@ function shell(b:Body,low:boolean){
 // The roof of the hall: a deck of ribbed steel on long lattice girders, every one 9.6 m from the next, with purlins
 // on them, two great air ducts, and rows of white tubes that stay on during the show at half their light.
 function roof(b:Body,low:boolean){
- const rib=paint('sheet',0xbdb7aa),s=paint('steel',0x4a4d4e),dim=paint('steel',0x42464a),{x0,x1,z0,z1}=room,Z=z0-6
+ const rib=paint('sheet',0x8b8c8a),s=paint('steel',0x4a4d4e),dim=paint('steel',0x42464a),{x0,x1,z0,z1}=room,Z=z0-6
  b.leaf(rib,[x0-4,deck,Z],[x1,deck,Z],[x1,deck,z1+4],[x0-4,deck,z1+4],[0,0,1])
  if(!low){const n=150,w=(x1-x0+4)/n;for(let i=0;i<n;i++){const x=x0-4+i*w;b.quad(rib,[x,deck-.02,Z],[x,deck-.02,z1+4],[x+w*.32,deck-.15,z1+4],[x+w*.32,deck-.15,Z],[0,0,1]);b.quad(rib,[x+w*.32,deck-.15,Z],[x+w*.32,deck-.15,z1+4],[x+w*.68,deck-.15,z1+4],[x+w*.68,deck-.15,Z],[0,0,1])}}
  for(let z=-53;z<z1+2;z+=9.6){
@@ -250,14 +250,14 @@ function lights(b:Body,low:boolean,tube:(a:P3,c:P3)=>void){
  // The tubes of the hall, in long broken rows from wall to wall.
  if(!low)for(let z=-48;z<72;z+=9.6)for(let x=room.x0+3;x<border-2;x+=1.9)if(r()<.62)tube([x,chord-.2,z],[x+1.5,chord-.2,z])
  if(!low)for(const x of [-34.6,-20.8,-7.2,7.4,21.6])for(let z=-52;z<72;z+=1.9)if(r()<.86)tube([x,chord-.42,z],[x,chord-.42,z+1.5])
- const red:[number,number,number]=[1,.10,.055]
+ const red:[number,number,number]=[1,.115,.082]
  const wash=(at:P3,aim:P3,power:number,tint=red,show=true,beam=40,field=70)=>{if(show)burning.push({at,aim,size:.16,colour:[1,.22,.08],halo:2.6,power:.8});lampCase(b,t,at,aim,.26);lamps.push({at,aim,power,beam,field,spill:field<60?0:.004,tint,size:.4})}
  // One row of lamps for the seats below and above the gangway, one with narrow beams for the last rows. Both are cut
  // off over the heads there: the curtain behind the flags and the pale wall stay without red.
- for(let i=0;i<8;i++)wash([27.4,high-.9,-20.8+i*10.1],[38.2,2.6,-20.8+i*10.1+(i%3-1)*.9],3.4,red,true,46,66)
- for(let i=0;i<10;i++)wash([27.6,high-.9,-22.4+i*8.3],[50.4,5.8,-22+i*8.2],5.2,red,i%2>0,20,30)
- for(const x of [-15,-5,5,15])wash([x,high-.9,-37.2],[x*1.05,2.8,-45],5.2)
- for(const x of [-15,-4.5,6])wash([x,high-.9,59],[x,2.4,66],3)
+ for(let i=0;i<8;i++)wash([27.4,high-.9,-20.8+i*10.1],[38.2,2.6,-20.8+i*10.1+(i%3-1)*.9],4.2,red,true,46,66)
+ for(let i=0;i<10;i++)wash([27.6,high-.9,-22.4+i*8.3],[50.4,5.8,-22+i*8.2],6.3,red,i%2>0,20,30)
+ for(const x of [-15,-5,5,15])wash([x,high-.9,-37.2],[x*1.05,2.8,-45],5.6)
+ for(const x of [-15,-4.5,6])wash([x,high-.9,59],[x,2.4,66],3.4)
  // Over the tables it is dim and warm, a pink wash that leaves the white cloths white enough to eat by.
  for(let i=0;i<8;i++)wash([-33.5,high-.6,-26+i*10.6],[-42,3.6,-26+i*10.6],1.25,[1,.52,.44],false)
  // Loudspeakers in long curved rows.

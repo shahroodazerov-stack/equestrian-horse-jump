@@ -165,4 +165,4 @@ export function roof(b:Body,g:Glow,low:boolean){
  }
  return lamps
 }
-export const burning=(l:readonly Light[]):Burning[]=>l.map(q=>({at:q.at,aim:q.aim,size:q.size*1.2,colour:[.90,.95,1],halo:2.5,power:q.power*2.2,glare:5.8}))
+export const burning=(l:readonly Light[]):Burning[]=>l.map(q=>({at:q.at,aim:q.aim,size:q.size*1.2,colour:[.90,.95,1],halo:2.0,power:q.power*2.0,glare:3.9}))

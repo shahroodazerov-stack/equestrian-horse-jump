@@ -45,6 +45,8 @@ export const stockholmGear:Gear={
  grand:{1:'lantern',2:'slant',3:'colours',4:'birch',5:['boxes','boxes'],6:'laths',7:'watch',8:'wheel',9:['league','league','league'],10:'rearing',11:'hall',12:'watched',13:'house'},
  rest:['watch','house','birch','boxed','wheels','slant','laths','lantern','rearing','iced','splash','lattice','league','timber','wheel','boxes','colours','ice','watched','hall'],
  number:{block:navy,ink:white,tall:1.35},firs:true,
+ // The clock, the posts of the town and tubs by themselves, as on 0061, 0067, 0070, 0106 and 0137.
+ stand:[['clock',-24.5,6.5],['clock',29.5,49],['totem',-34.5,38.5],['totem',22.5,4.5],['totem',-8.5,55],['tubs',-35.5,24],['tubs',34,29],['tubs',8.5,2.4],['tubs',21,55.5]],
  // Along the boards, a stride inside them, whatever the florist had over: he carries it there two pots at a time.
  beds:[[-38.4,51.5,3],[-38.5,44.2,2],[-38.3,30.6,3],[-38.4,18.5,2],[-37.6,9.2,3],[-29.5,3.2,2],[-21.8,-1.6,3],[-12.2,-3.9,2],[10.6,-3.8,3],[19.8,-1.2,2],[29.4,3.4,3],[37.2,10.2,2],[38.5,22.5,3],[38.4,35.8,2],[38.3,47.6,3],[30.5,58.8,2],[14.6,58.9,3],[-3.2,58.9,2],[-20.4,58.8,3]]
 }
