@@ -43,8 +43,10 @@ function flats(k:Kit,o:Slab,i:number){
 }
 // A quarter of an hour after sunset, from photograph 1063: grey light on every wall, more on those towards the north-west.
 export const lastLight=[3.0,3.05,3.45,-.50,-.60] as const
+// The town is drawn with the light that ends outside the masts (web/light/air.ts), a sixtieth of it that far out. The flats have a shader of their own.
+const flatLight=[lastLight[0]*.017,lastLight[1]*.017,lastLight[2]*.017,lastLight[3],lastLight[4]] as const
 export const plan:Plan=low=>{
- const k=new Kit(low);k.plain=true;k.mist=.8;k.shade=1.4;k.late=.12;k.last=lastLight;k.town=.10;k.hides=.42
+ const k=new Kit(low);k.plain=true;k.mist=.8;k.shade=1.4;k.late=.12;k.last=flatLight;k.town=.10;k.hides=.42
  // The science building: brown panels between bands of glass, a glass storey set back on top.
  {const s=new Site(k,88,-334,.66,'science building'),f=k.skin({form:2,wall:0xa39184,trim:0xc6bbb0,glass:0x33434a,shine:.07,storey:4.1,bay:3.4,wide:2.7,tall:2.2,sill:1,reveal:.35,use:0,lit:.3,warm:4.2,aged:.3}),g=k.skin({form:3,wall:0x6a7c80,trim:0x9aa7a9,glass:0x7ba1a1,shine:.14,storey:4.6,bay:1.9,wide:1.75,tall:4.1,use:0,lit:.3,warm:4.4}),q=k.skin({form:4,wall:0xc4bfb5,storey:4,bay:4,wide:1,tall:1,use:3,lit:0})
   s.foot([[-56,20],[50,20],[50,-20],[-56,-20]]);s.box(-56,50,-20,20,0,38,f);s.lump(-57,51,-21,21.4,37.6,38.3,q,0xc9c5bb);s.box(-38,46,-17,17,38.3,44.4,g);s.lump(-39.5,47.5,-18,18.5,44.2,44.9,q,0xb8bbb8);if(!low)for(const u of [-24,-8,14,34])s.lump(u,u+5,-9,2,44.9,46.6,q,0x9b9d9a)}

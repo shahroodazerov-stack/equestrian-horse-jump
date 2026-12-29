@@ -13,6 +13,7 @@ export default id=>{
  if(/^footing\/sward/.test(id))return {author:ours,source:'tools/assets/sward',rights:'Original work',modification:'A piece of mown lawn grown leaf by leaf, and its light, dry and clover patches from waves with chance phases'}
  if(/^footing\/sand-rows\./.test(id))return {author:ours,source:'tools/assets/rows.py',rights:'Original work',modification:'Furrows of a harrow worked out crumb by crumb with random numbers'}
  if(/^footing\/sand-crumb\./.test(id))return {author:ours,source:'tools/assets/ridden.py',rights:'Original work',modification:'Crumbs, grains and felt strewn by random numbers'}
+ if(id==='land/heads.webp')return {author:ours+', Rob Tuytel and Charlotte Baglioni (bark), ambientCG (leaves)',source:acg('LeafSet010','LeafSet012','LeafSet016','LeafSet021')+' '+haven('tree_bark_03'),rights:cc0,modification:'Heads of the oaks, maples and the beech grown by tools/assets/plants/grow.py, cut out by tools/assets/places/heads.py'}
  if(/^land\/vista-/.test(id))return {author:ours,source:'tools/assets/vistas',rights:'Original work',modification:'Land lifted, worn by water and planted by tools/assets/vistas/make.py'}
  if(/^land\/glacier/.test(id))return {author:'U.S. Geological Survey (elevation), U.S. Department of Agriculture, National Agriculture Imagery Program (aerial pictures), Mapzen/Tilezen (tiles), '+ours,
   source:'https://registry.opendata.aws/terrain-tiles https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer',rights:'Public domain; Terrain Tiles attribution',

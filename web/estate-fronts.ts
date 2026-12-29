@@ -11,7 +11,7 @@ export const parapet={any:0,solid:1000,glass:2000,bars:3000} as const
 export const bays='mod(style,100.)==10.?6.2:mod(style,100.)==11.?3.7:mod(style,100.)==12.?3.1:mod(style,100.)==13.?3.0:mod(style,100.)==15.?3.3:3.2'
 // After dark the lamps of the streets paint the foot of every house orange. In the half hour after sunset (0059) they are only just on: a
 // little of it by the doors, and the fronts above stand violet in what is left of the sky.
-export const streets='if(night>.5&&night<1.1&&wallN.y<.5&&style>-.5&&vKind.w>-500.)glow+=wall*vec3(1.,.50,.17)*(.055*(.62+.38*cos(u*.23+seed*40.))*exp(-v/3.2)+.0012);'
+export const streets='if(night>.5&&night<1.1&&wallN.y<.5&&style>-.5&&vKind.w>-500.)glow+=wall*vec3(1.,.50,.17)*(.055*(.62+.38*cos(u*.23+seed*40.))*exp(-v/3.2)+.0012)*/* Up on the hill the lamps stand behind garden walls: from the port one sees no light on the foot of a house there (0059). */mix(1.,.05,smoothstep(170.,420.,length(vViewPosition)*spread));'
 export const fronts=/* glsl */`else if(style>9.5){
     float shut_=floor(style/1000.),awn=floor((style-1000.*shut_)/100.),kin=mod(style,100.),calm=smoothstep(.07,.34,px),lie=smoothstep(-.6,.6,v-shadeTop);
     if(kin>14.5){
