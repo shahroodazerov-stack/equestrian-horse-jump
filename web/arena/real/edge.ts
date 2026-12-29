@@ -64,7 +64,9 @@ export function hoarding(k:Work,l:Line,o:Hoarding){
 // One line of letters over many boards, as long as a side of the ring: `text` stands once between from and to.
 export function legend(k:Work,l:Line,o:{from:number,to:number,d:number,y:number,h:number,text:string,paper:string,ink:string,font?:string,each?:number,fill?:number,back?:number}){
  const {b,low,print}=k,L=o.to-o.from,W=low?1024:2048,H=max(24,round(W*o.h/L)),n=max(1,round(L/(o.each??3))),back=paint('steel',o.back??0x5a5f61)
- const f=print.face('legend'+o.text,W,H,g=>{g.fillStyle=o.paper;g.fillRect(0,0,W,H);g.fillStyle=o.ink;let s=H*(o.fill??.74);g.font=(o.font??'500 #px "Barlow",sans-serif').replace('#',String(s));const m=g.measureText(o.text).width;if(m>W*.96){s*=W*.96/m;g.font=(o.font??'500 #px "Barlow",sans-serif').replace('#',String(s))}g.textAlign='center';g.textBaseline='middle';g.fillText(o.text,W/2,H*.54)})
+ const f=print.face('legend'+o.text,W,H,g=>{g.fillStyle=o.paper;g.fillRect(0,0,W,H);g.fillStyle=o.ink;const words=o.text.split('|'),C=W/words.length;g.textAlign='center';g.textBaseline='middle'
+  // One text over all boards, or with a bar between them one word to a board, printed before it was hung up.
+  words.forEach((w,i)=>{let s=H*(o.fill??.74);const font=()=>{g.font=(o.font??'500 #px "Barlow",sans-serif').replace('#',String(s))};font();const m=g.measureText(w).width,most=words.length>1?.84:.96;if(m>C*most){s*=C*most/m;font()}g.fillText(w,C*(i+.5),H*.54)})})
  for(let i=0;i<n;i++){const a=o.from+L*i/n+.012,c=o.from+L*(i+1)/n-.012,q=(t:number,y:number,e:number):P3=>{const p=l.at(t,o.d+e);return [p[0],y,p[2]]},y0=o.y,y1=o.y+o.h
   print.quad(q(a,y0,-.025),q(c,y0,-.025),q(c,y1,-.025),q(a,y1,-.025),f,[i/n,(i+1)/n]);b.quad(back,q(c,y0,.02),q(a,y0,.02),q(a,y1,.02),q(c,y1,.02));b.quad(back,q(a,y1,-.025),q(c,y1,-.025),q(c,y1,.025),q(a,y1,.025))}
 }
