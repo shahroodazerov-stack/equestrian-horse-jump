@@ -83,7 +83,7 @@ export function office(s:Stage){
  front(k,l,w,12.27,15.12,0,1.025,undefined,()=>false,k.dim)
  eave(k,-39.4,42.2,[[3.4,16.35],[-3,17],[-12,17.35],[-22,17.1],[-27.5,16.2]],.05,15.12,Array.from({length:24},(_,i)=>l+.7+i*3.09),w)
  for(const q of [-1,1]){const Y=q*PI/2,x=q>0?w:l;const Q:P3[]=[[x,0,0],[x,0,back],[x,16.4,back],[x,15.4,0]];q>0?b.quad(wall(),Q[0],Q[1],Q[2],Q[3]):b.quad(wall(),Q[1],Q[0],Q[3],Q[2]);for(const [z,n] of [[-10.9,5.2],[-16.3,5.2],[-21.6,4.6]])louvre(k,Y,[x,5.4,z],n,9.6);b.slab(frame(),x+q*.05,10.2,-2.2,.1,9.6,1.6,'')}
- if(s.night||s.evening)behind(0,-59.4,0,s.root,[[l+.9,w,8.28,.10,3.06,.85],[l+1.4,w,11.84,-1.40,2.04,.72],[l+2,w,14.75,.10,4.08,.30]],[[l+1.2,w-2.6,9.5,11.9,-1.42,1.15],[21,30.6,5.4,8.4,.08,.55],[-13,-7,5.4,8.4,.08,.16]])
+ if(s.night||s.evening)behind(0,-59.4,0,s.root,[[l+.9,w,8.28,.10,3.06,.85],[l+1.4,w,11.84,-1.40,2.04,.72],[l+2,w,14.75,.10,4.08,.30]],[[l+1.2,w-2.6,9.5,11.9,-1.42,s.night?.62:1.15],[21,30.6,5.4,8.4,.08,s.night?.34:.55],[-13,-7,5.4,8.4,.08,.16]])
  // On the roof one short brown vent. The head of the lift stays under the ridge, no photograph from the ring shows it.
  b.slab(paint('render',0x8d7f74),22.4,17.9,-12,1.1,1.6,1.1,'b')
  k.end()
@@ -123,7 +123,9 @@ export function hall(s:Stage){
  const k=yard(s,0,83,PI,'Riding hall'),{b}=k,l=-37.2,r=38.2
  const line:[number,number][]=[[9.1,17.95],[4.8,16.95],[-.4,15.95],[-6.6,14.5],[-13.4,13.2],[-20.5,11.95],[-28.5,10.85],[-41,9.35],[-58,8],[-70,7.7]],mid=(l+r)/2,w=(r-l)/2
  b.quad(wall(),[l,0,0],[r,0,0],[r,5.2,0],[l,5.2,0])
- front(k,l,r,5.7,9.15,-.5,1.55,8.3,()=>false,k.open);indoors(k,l,r,s.evening?2.3:1)
+ front(k,l,r,5.7,9.15,-.5,1.55,8.3,()=>false,k.open);indoors(k,l,r,s.evening?2.3:s.night?.5:1)
+  // Of an evening three rooms of the foyer are in use (1063).
+  if(s.night)behind(0,83,PI,s.root,[[l+1,r,8.62,-.42,3.08,.34]],[[-31.5,-19.6,5.9,8.5,-.42,.42],[-6.8,-1.2,5.9,8.5,-.42,.2],[15.3,24.4,5.9,8.5,-.42,.34]])
  balcony(k,l-2,r+2.2,9.2,9.95,0,1.75);glassRail(k,l-2,r+2.2,9.95,1.68)
  // The upper glass leans outwards, as the roof does.
  front(k,l,r,9.95,15.28,-.1,1.55,12.35,()=>false,k.open)
