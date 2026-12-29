@@ -72,14 +72,14 @@ export function canal(){
 // What is drawn nearer than it is gets the air of the way that it has lost.
 const through=(q:readonly number[],z:number)=>{const h=1-Math.exp(-max(0,-z-900)*1.05e-4);return q.map((v,k)=>v*(1-h)+[.50,.60,.66][k]*h)}
 export function park(){
- const p:number[]=[],c:number[]=[],i:number[]=[],stone=[.19,.18,.145],wet=[.055,.055,.040],grass=[.076,.112,.022],sand=[.31,.265,.195],wood=[.011,.013,.007]
+ const p:number[]=[],c:number[]=[],i:number[]=[],stone=[.20,.19,.15],wet=[.030,.032,.022],grass=[.058,.096,.013],sand=[.135,.120,.060],wood=[.007,.009,.0045]
  const strip=(z0:number,z1:number,edges:(z:number)=>readonly (readonly [number,readonly number[]])[],step=45)=>{
   const n=max(1,round((z0-z1)/step))
   for(let j=0;j<n;j++){const a=z0+(z1-z0)*j/n,b=z0+(z1-z0)*(j+1)/n,A=edges(a),B=edges(b)
    for(let k=1;k<A.length;k++){const o=p.length/3,q=A[k][1];for(const [x,z] of [[A[k-1][0],a],[A[k][0],a],[B[k][0],b],[B[k-1][0],b]]){const [X,Y,Z]=seen(x,climb(z),z);p.push(X,Y,Z);c.push(...through(q,z))}i.push(o,o+1,o+2,o,o+2,o+3)}}
  }
  for(const [z0,z1,l,r,l1=l,r1=r] of reaches){
-  const narrow=r-l<64,own=(s:1|-1)=>(z:number)=>{const t=(z-z0)/(z1-z0),e=s<0?l+(l1-l)*t:r+(r1-r)*t,w=z0>-600?[.7,19,22,60,200]:narrow?[.7,20,24.5,46,200]:[.7,5,9,40,200]
+  const narrow=r-l<64,own=(s:1|-1)=>(z:number)=>{const t=(z-z0)/(z1-z0),e=s<0?l+(l1-l)*t:r+(r1-r)*t,w=z0>-600?[.45,24,24.6,60,200]:narrow?[.45,20.6,22.8,46,200]:[.45,5,8,40,200]
    const row:(readonly [number,readonly number[]])[]=[[e,stone],[e+s*w[0],stone],[e+s*w[1],grass],[e+s*w[2],sand],[e+s*w[3],wood],[e+s*w[4],wood],[s*760,wood]]
    return s<0?row.map((q,k)=>[row[row.length-1-k][0],k?row[row.length-k][1]:wood] as const):row}
   strip(z0,z1,own(-1));strip(z0,z1,own(1))
@@ -87,7 +87,7 @@ export function park(){
  // The quay: a wall of old stone from the grass down into the water, dark where it is damp. Along both banks, across where the
  // canal grows wide or narrow, and at its end.
  const wall=(x0:number,z0:number,x1:number,z1:number)=>{const n=max(1,round(hypot(x1-x0,z1-z0)/45))
-  for(let k=0;k<n;k++)for(const [q,h0,h1] of [[wet,0,.45],[stone,.45,1]] as const){const o=p.length/3;for(const [t,h] of [[k/n,h0],[(k+1)/n,h0],[(k+1)/n,h1],[k/n,h1]]){const x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,y=climb(z),[X,Y,Z]=seen(x,level-.05+(y-level+.05)*h,z);p.push(X,Y,Z);c.push(...q)}i.push(o,o+1,o+2,o,o+2,o+3)}}
+  for(let k=0;k<n;k++)for(const [q,h0,h1] of [[wet,0,.62],[stone,.62,1]] as const){const o=p.length/3;for(const [t,h] of [[k/n,h0],[(k+1)/n,h0],[(k+1)/n,h1],[k/n,h1]]){const x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,y=climb(z),[X,Y,Z]=seen(x,level-.05+(y-level+.05)*h,z);p.push(X,Y,Z);c.push(...q)}i.push(o,o+1,o+2,o,o+2,o+3)}}
  wall(-73.5,-552.4,-250,-552.4);wall(82.5,-552.4,262,-552.4)
  reaches.forEach(([z0,z1,l,r,l1=l,r1=r],k)=>{
   const e=k?reaches[k-1]:undefined,n=reaches[k+1];wall(l,z0,l1,z1);wall(r,z0,r1,z1)
@@ -104,7 +104,7 @@ export function park(){
  block(-35,-870,6,4,1.4,[.030,.034,.032]);block(-33.4,-868,1.6,1.6,2.2,[.05,.06,.05])
  {const x=58,z=-1230,y=climb(z),m=[.40,.42,.43];for(const e of [-.9,.9])stand(x+e-.10,z,x+e+.10,z,31,m,y);for(let k=0;k<16;k++){const a=k%2?-.9:.9,Y=y+k*1.94;face([[x-a,Y,z],[x+a,Y+1.8,z],[x+a,Y+2.02,z],[x-a,Y+.22,z]],m)}block(x-3,z+3,13,7,2.6,[.12,.13,.13],y)}
  for(const [a,b,e,f] of [[38.5,-634,38.8,-700],[-27.5,-655,-60,-690]])for(let k=0;k<150;k++)stand(a+(e-a)*k/150,b+(f-b)*k/150,a+(e-a)*(k+.42)/150,b+(f-b)*(k+.42)/150,.86+.12*((k*7)%5)/5,[.36,.29,.19])
- for(let k=-4;k<=4;k++)if(k)block(axis(-2012)+k*13.5+(k>0?6:-6),-2012+abs(k)*1.5,1.3,1.3,4.1,[1.35,1.32,1.24])
+ for(let k=-7;k<=7;k++)if(k){const x=axis(-2012)+k*16.8+(k>0?4.2:-4.2),z=-2014-abs(k);block(x,z,1.7,1.5,1.7,[1.15,1.12,1.02]);block(x,z,1.0,.8,2.6,[1.38,1.35,1.27],climb(z)+1.7);block(x+.2,z,.5,.5,.7,[1.35,1.32,1.24],climb(z)+4.3)}
  const open=(l:[number,readonly number[]][])=>(z:number)=>l.map(([x,q])=>[x+axis(z),q] as const)
  strip(-1938,-2020,open([[-740,wood],[-90,wood],[-70,sand],[70,grass],[90,sand],[740,wood]]));strip(-2020,-2131,open([[-740,wood],[-70,wood],[-34,grass],[34,sand],[70,grass],[740,wood]]))
  strip(-2131,-2460,open([[-740,wood],[-27,wood],[-13.8,sand],[13.8,grass],[27,sand],[740,wood]]));strip(-2460,-2700,open([[-740,wood],[-60,grass],[-34,wood],[34,sand],[60,wood],[740,grass]]))
@@ -115,8 +115,10 @@ export const gone=(x:number,z:number)=>z<-553&&abs(x-5)<152
 // tree has leaves down to the grass, so its stem stands in the ground here.
 export function avenue(){
  const r=rand(1668),list:(Omit<Plant,'y'>&{up?:number,on?:number})[]=[],names=['oak1+','oak2+','maple1+','oak1+']
- const tree=(x:number,z:number,h:number,sunk:number,w:number,tint=.58+.50*r())=>{
-  const g=climb(z),[X,Y,Z,k]=seen(x,g-sunk,z),p={kind:'olive' as const,name:names[Math.floor(4*r())],x:X,z:Z,h:h*k,w:h*w*k,yaw:6.283*r(),tint,away:1/k,dye:[.86,.76,.50] as const}
+ // No two are of one green: a chestnut that browns early, a lime still fresh, oaks almost black. The further woods lie in the haze of August.
+ const tree=(x:number,z:number,h:number,sunk:number,w:number,tint=.58+.50*r(),haze=1+1.8*ease(900,1900,-z))=>{
+  const q=r(),f=.58+.80*r(),own=(q<.16?[1.02,.78,.42]:q<.44?[.80,.92,.44]:q<.74?[.66,.80,.50]:[.70,.76,.56]).map(v=>v*f) as [number,number,number]
+  const g=climb(z),[X,Y,Z,k]=seen(x,g-sunk,z),p={kind:'olive' as const,name:names[Math.floor(4*r())],x:X,z:Z,h:h*k,w:h*w*k,yaw:6.283*r(),tint,away:min(5,haze/k),dye:own}
   list.push({...p,on:Y})}
  const row=(l:readonly number[],step:number,h:number,sunk:number,w=.46)=>{for(let q=2;q<l.length;q+=2){const a=l[q-2],b=l[q-1],e=l[q]-a,f=l[q+1]-b,n=hypot(e,f);for(let s=step*r();s<n;s+=step*(.9+.2*r()))if(r()>.025)tree(a+e*s/n+.8*(r()-.5),b+f*s/n+.8*(r()-.5),h*(.90+.14*r()+(r()<.12?.10+.08*r():0)),sunk,w*(.86+.28*r()))}}
  const fill=(x0:number,z0:number,x1:number,z1:number,n:number,h:number)=>{for(let q=0;q<n;q++)tree(x0+(x1-x0)*r(),z0+(z1-z0)*(q+r())/n,h*(.80+.32*r()+(r()<.10?.12:0)),1.5,.40+.20*r(),.62+.26*r())}
@@ -124,10 +126,14 @@ export function avenue(){
   // Before the arms cross.
   row(m(-51.3,-651,-50.2,-1099),6.4,21,3.2,.44);row(m(-62.7,-664,-61.2,-1088),7.4,25,3,.46);row(m(-132.4,-588.2,-99.6,-588.7,-63,-651),6.4,21,3.2,.44);row(m(-143.3,-598.6,-106.4,-600,-71,-663),6.8,26,3)
   const f=(a:number,b:number,c:number,d:number,n:number,h:number)=>fill(s<0?a:10.6-a,b,s<0?c:10.6-c,d,n,h)
-  f(-76,-672,-145,-752,26,29);f(-68,-770,-102,-1085,44,26.5);row(m(-76,-1099,-76.4,-1131,-103,-1158),7,20,3)
+  f(-76,-672,-145,-752,26,24);f(-68,-770,-102,-1085,44,26.5);row(m(-76,-1099,-76.4,-1131,-103,-1158),7,20,3)
   // Behind them, as far as the last basin.
   row(m(-102,-1283,-75.7,-1309,-76.3,-1341,-49.2,-1342,-45.8,-1777),6.6,21,3.2,.44);row(m(-58.5,-1356,-57.1,-1760),7,26,3);f(-66,-1360,-104,-1770,40,26.5)
-  f(-72,-1800,-128,-2040,34,24);f(-40,-2045,-105,-2125,16,24)
+  f(-72,-1800,-128,-2030,34,24);f(-40,-2062,-105,-2125,16,24)
+  // Two and two between the marbles stand limes shorn to balls.
+  for(let k=0;k<16;k++){const x=axis(-2030)+s*(25+8.4*k+(k%2?-.9:.9)+.8*(r()-.5));tree(x,-2034-.8*abs(k-2)-2*r(),8.4+1.0*r(),.4,.92+.10*r(),.95+.15*r())}
+  // The tops of the great park behind them, wood after wood, each further into the haze.
+  for(const [z,x0,x1,h] of [[-840,-118,-560,27],[-935,-112,-600,28],[-1045,-116,-640,29],[-1150,-130,-700,29],[-1310,-112,-740,30],[-1450,-112,-740,31],[-1620,-112,-740,31],[-1810,-136,-740,32]] as const)for(let x=x0;x>x1;x-=11.5+6*r()+.012*-x)tree(s<0?x:10.6-x,z+30*(r()-.5),h*(.80+.26*r()+(r()<.08?.14:0)),1.5,.44+.20*r(),.8+.3*r(),2.6)
   // The green carpet between its groves, and the woods below the terrace.
   row(m(-20.5,-2131,-19.5,-2465),9,19,1);f(-28,-2135,-120,-2460,50,20);f(-120,-2300,-300,-2560,40,19);f(-38,-2470,-190,-2650,26,17)
  }

@@ -10,6 +10,7 @@ import {group,rand} from '../mesh'
 import {Body,type P3} from './body'
 import {Face} from './joinery'
 import {live} from './lived'
+import {strolls} from './real/passing'
 import {pool} from './masonry'
 import {Leaves} from './planters-leaves'
 import {Print} from './parts'
@@ -143,7 +144,11 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
   for(const [p,q] of [[[wx0,wz0],[wx1,wz0]],[[wx1,wz0],[wx1,wz1]],[[wx1,wz1],[wx0,wz1]],[[wx0,wz1],[wx0,wz0]]] as const)b.quad(c,[p[0],-.12,p[1]],[q[0],-.12,q[1]],[q[0],top,q[1]],[p[0],top,p[1]])
   // In the week of the jumping it lay under its blue cover, with a corner of the bare tiles showing pale on the left. The lanes are seen
   // through it as thin darker lines, steps go down on the left, and on the right stand the five starting blocks under white hoods.
-  const w=pool(sc,{x0:wx0,x1:wx1,z0:wz0,z1:wz1,y:-.06,colour:0x085d92,dull:[.92,.30],name:'Water of the pool'}) as unknown as T.Object3D|undefined;void w
+  const w=pool(sc,{x0:wx0,x1:wx1,z0:wz0,z1:wz1,y:-.06,colour:0x085d92,dull:[.92,.30],name:'Water of the pool'}) as unknown as T.Mesh|undefined
+  // The cover floats. Small waves of the wind lift it, so it lies in dark folds with the sky on their backs, and the folds wander.
+  if(w&&!low){const m=w.material as T.MeshStandardMaterial,was=m.onBeforeCompile;m.onBeforeCompile=(s,r_)=>{was.call(m,s,r_);s.uniforms.lapping=lapping;s.fragmentShader='uniform float lapping;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   {vec2 q=at3.xz,d=vec2(.13,-.21)*lapping;float a=wn(q*vec2(.9,1.9)+d+1.4*wn(q*.55-d*.6)),c=wn(q*vec2(2.7,5.1)-d*1.9+2.*a),f=1.-smoothstep(.25,1.1,fwidth(q.y)*2.6);
+    float fold=mix(.5,a*.62+c*.38,.35+.65*f);diffuseColor.rgb*=.42+1.12*fold;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.52,.70),smoothstep(.66,.86,fold)*.55);}`)};m.customProgramCacheKey=()=>'pool under a cover'}
   {const pale=paint('sheet',0x74c3dd),y=-.035;let was:[number,number]=[wx0,wz1-6.4];for(const [x,z] of [[wx0+4,wz1-6.9],[wx0+7.4,wz1-5.0],[wx0+9.2,wz1-2.3],[wx0+13.4,wz1-1.2],[wx0+14.6,wz1]] as const){b.tri(pale,[wx0,y,wz1],[x,y,z],[was[0],y,was[1]]);was=[x,z]}
    for(let i=1;i<6;i++){const z=wz0+(wz1-wz0)*i/6;b.quad(paint('sheet',0x0d5a98),[wx0,-.045,z+.09],[wx1,-.045,z+.09],[wx1,-.045,z-.09],[wx0,-.045,z-.09],[1,0,0])}
    for(let i=0;i<(low?3:9);i++)b.slab(paint('fibre',0xf4f4f1),wx0-.35,.16+.012*i,wz0+1+(wz1-wz0-2)*i/8,.7,.10,1.5)
@@ -183,17 +188,37 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
  yield
  {const l=new Leaves(low,2024,low?.3:.5);garden(sc,b,l,low,rand(1668));if(l.tris){const m=l.build();m.name='Beds at the canal';m.castShadow=false;sc.add(m)}}
  yield
- behind(sc)
+ behind(sc);const row=rowing(sc,low)
+ // People on the way along the water and down to it, and on the banks.
+ strolls(sc,[{way:[[-62,-188.5],[-30,-187],[0,-186],[30,-187],[62,-189]],n:9,wide:2},{way:[[1.6,-143],[-.8,-160],[0,-184]],n:4,wide:2},{way:[[-104,-28],[-95,-14],[-101,8],[-106,34]],n:4,wide:3}],{low,seed:1682,ground:(x,z)=>rise(x,z)+.03})
  built.things=[...(built.things??[]),...atWork(stage,b,r)]
  const frame=group(root);b.into(frame);settle(frame,{cell:70})
  cloth.into(group(sc));print.into(group(sc))
- built.step=s=>{lapping.value=s[0]/120};return built
+ built.step=s=>{lapping.value=s[0]/120;row(s[0]/120)};return built
 }
 const lawn_=-1.45
 // The land along the canal as far as the palace, in one piece.
 function behind(sc:T.Object3D){
  const {p,c,i}=park(),g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(i);g.computeVertexNormals()
- const m=hazed(new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide}),2.6,.75),o=new T.Mesh(g,m);o.name='Park along the canal';o.frustumCulled=false;sc.add(o)
+ // Mown grass from so far is not one green: dry patches, clover, the lanes of the mower.
+ const lawns=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});lawns.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 at3;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nat3=(modelMatrix*vec4(position,1.)).xyz;')
+  s.fragmentShader='varying vec3 at3;float bh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float bn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh(i),bh(i+vec2(1.,0.)),f.x),mix(bh(i+vec2(0.,1.)),bh(i+1.),f.x),f.y);}\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   {float green_=smoothstep(.02,.05,diffuseColor.g-diffuseColor.r),big=bn(at3.xz*vec2(.055,.03)),mid=bn(at3.xz*vec2(.24,.10)+7.),small=bn(at3.xz*vec2(1.5,.55));
+   diffuseColor.rgb*=mix(.80+.40*mid,.62+.34*big+.26*mid+.20*small,green_);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.g*vec3(1.05,.95,.32),green_*.55*smoothstep(.55,.85,mid*.6+big*.5));}`)}
+ const m=hazed(lawns as unknown as T.MeshStandardMaterial,1.1,1),o=new T.Mesh(g,m);m.customProgramCacheKey=()=>'banks of the canal';;o.name='Park along the canal';o.frustumCulled=false;sc.add(o)
+}
+// The boats one hires at the head of the canal: two sit in each, one of them pulls a while and then lets it run.
+function rowing(sc:T.Object3D,low:boolean){
+ const r=rand(1674),P:number[]=[],C:number[]=[],I:number[]=[],box_=(x:number,y:number,z:number,w:number,h:number,d:number,c:readonly number[],nose=1)=>{const o=P.length/3;for(const [a,b,e] of [[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1],[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]]){const k=e<0?nose:1;P.push(x+a*w/2*k*(b<0?.8:1),y+b*h/2,z+e*d/2);C.push(...c.map(v=>v*(b<0?.6:1)))}for(const q of [[4,7,6,5],[0,1,2,3],[3,2,6,7],[1,0,4,5],[2,1,5,6],[0,3,7,4]])I.push(o+q[0],o+q[1],o+q[2],o+q[0],o+q[2],o+q[3])}
+ box_(0,.16,-1.3,1.25,.42,1.5,[.30,.27,.20],.15);box_(0,.16,.5,1.35,.42,2.1,[.32,.29,.22]);box_(0,.36,.4,1.1,.04,1.7,[.10,.075,.05])
+ for(const [z,c] of [[-.45,[.55,.54,.50]],[.95,[.12,.16,.26]]] as const){box_(0,.72,z,.46,.62,.30,c);box_(0,1.17,z,.21,.27,.23,[.30,.19,.13]);box_(0,.44,z-.35,.40,.18,.6,[.09,.09,.10])}
+ for(const s of [-1,1]){const o=P.length/3;for(const [x,y,z] of [[.5,.52,.3],[.5,.57,.3],[2.3,.06,.55],[2.3,.10,.55]]){P.push(s*x,y,z);C.push(.45,.36,.24)}I.push(o,o+2,o+1,o+1,o+2,o+3,o,o+1,o+2,o+1,o+3,o+2)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);const flat=g.toNonIndexed();flat.computeVertexNormals()
+ const all=Array.from({length:low?4:11},(_,k)=>({x:-19+50*((k*.618+.1*r())%1),z:-690-Math.pow((k+.6*r())/11,1.25)*980,yaw:r()*6.283,long:22+30*r(),at:r()*200,pace:.55+.4*r(),bend:(r()-.5)*1.6}))
+ const m=new T.InstancedMesh(flat,new T.MeshLambertMaterial({vertexColors:true}),all.length),o=new T.Object3D();m.name='Rowing boats on the canal';m.frustumCulled=false;m.castShadow=false;sc.add(m)
+ const go=(t:number)=>{all.forEach((b,k)=>{const a=(t*b.pace+b.at)/b.long,x=b.x+sin(a)*b.long*.32,z=b.z+cos(a)*b.long,pull=.12*sin(t*2.4+k*2),[X,Y,Z,s]=seen(x,-6.62,z+pull);o.position.set(X,Y,Z);o.rotation.set(.012*sin(t*2.4+k*2),Math.atan2(-cos(a)*.32,sin(a)),.02*sin(t*1.1+k));o.scale.setScalar(s);o.updateMatrix();m.setMatrixAt(k,o.matrix)});m.instanceMatrix.needsUpdate=true}
+ go(0);return go
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The garden front, 2,870 metres from the ring, on its terrace over the park.

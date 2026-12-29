@@ -8,13 +8,14 @@ import {group,rand} from '../mesh'
 import {Body} from './body'
 import {boxes} from './labaule-boxes'
 import {Cloths,onFlags} from './labaule-cloth'
-import {box,ground,trees} from './labaule-plan'
+import {box,ground,rise,trees} from './labaule-plan'
 import {ring as lawn} from './labaule-ring'
 import {houses} from './labaule-town'
 import {fly,type Flown} from './real/flag-cloth'
 import {milkWater} from '../pond'
 import {big,far} from './labaule-stand'
 import {live} from './lived'
+import {strolls} from './real/passing'
 import {begin} from './parts'
 import type {Setting} from './places'
 import {Leaves} from './planters-leaves'
@@ -35,6 +36,8 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const person=(x:number,y:number,z:number,sit:boolean,yaw:number)=>{guests.push({x,y,z,yaw,size:.93+.13*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:1.12-.28*r(),row:0,seated:sit})}
  const kit:Kit={b,l,glass:work.glass,low,r,person}
  ground(sc,rail,low);yield
+ // The red asphalt between the rail and the stand, the end behind the boards, and the path along the canal.
+ strolls(sc,[{way:[[40.7,56],[40.8,20],[40.7,-20],[40.6,-58]],n:9,wide:1.3},{way:[[35,-66],[0,-66],[-38,-66.2]],n:7,wide:1.2},{way:[[-19,64],[8,63.2],[35,63.6]],n:5,wide:1.4},{way:[[-59.4,-92],[-58,-40],[-58.6,20],[-60,46]],n:6,wide:1.8}],{low,seed:1956,ground:(x,z)=>rise(x,z)+.03})
  big(stage,cloth);yield
  far(stage,cloth,work.print,b);yield
  yield*boxes(kit,cloth,low)
