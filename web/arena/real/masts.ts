@@ -24,8 +24,11 @@ export type MastPlan={
  bands?:readonly (readonly [from:number,to:number,colour:number])[]
  // Colour of the frame that carries the lamps, if it is not that of the pole.
  frame?:number
- // A rim of deep channel steel round the whole head, and a closed gallery under it.
+ // The head as an open cage that stands on the end of the pole: two frames an arm's length apart, laced together at both sides, on a deep
+ // box of dark steel, and the sky between the lamps (Aachen, 0291 and 1435).
  rim?:boolean
+ // A round gallery with a rail on the pole, so many metres under the head.
+ round?:number
  // Lamps across and up. gap is the distance between them, size the width of one.
  lamps:{cols:number,rows:number,gap?:readonly [number,number],size?:number,form?:'round'|'led'|'bars',staggered?:boolean,
   // Lamps laid flat on the top rail, and lamps that hang under the frame at its two ends, on a fork.
@@ -87,7 +90,7 @@ function lattice(b:Body,at:(x:number,y:number,z:number)=>P3,y0:number,y1:number,
 export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
  const [ax,az]=k.aim??[0,0],yaw=atan2(ax-k.x,az-k.z),s=sin(yaw),c=cos(yaw),G=k.ground??0,at=(x:number,y:number,z:number):P3=>[k.x+x*c+z*s,G+y,k.z-x*s+z*c]
  const {cols,rows,form='round',size=form!=='round'?.62:.56,staggered=false}=k.lamps,gx=k.lamps.gap?.[0]??size*1.22,gy=k.lamps.gap?.[1]??size*1.3
- const H=k.h-G,W=(cols-1)*gx/2+size*.62,V=(rows-1)*gy/2+size*.3,neckY=H+(k.pole==='lattice'?-V-.3:k.lamps.under?-V-size*1.5:V*.72),foot=k.foot??.42+H*.013,neck=k.neck??foot*.5,skin=paint('steel',k.colour??0xa9b0b3),n=low?8:18
+ const H=k.h-G,W=(cols-1)*gx/2+size*.62,V=(rows-1)*gy/2+size*.3,neckY=H+(k.pole==='lattice'?-V-.3:k.rim?-V-size*.62-.55:k.lamps.under?-V-size*1.5:V*.72),foot=k.foot??.42+H*.013,neck=k.neck??foot*.5,skin=paint('steel',k.colour??0xa9b0b3),n=low?8:18
  if(k.pole!=='none'){
  // Footing: a round concrete collar that stands out of the paving, holding-down bolts, a base plate.
  b.turn(paint('concrete',0xb4b0a6),k.x,k.z,[[foot*1.25,G],[foot*1.25,G+.22],[foot*1.1,G+.26],[0,G+.26]],low?8:16)
@@ -115,14 +118,30 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
  }
  b=up
  // The head leans towards the sand, but never so far that a lamp could blind the far stand.
- const run=hypot(ax-k.x,az-k.z),lean=min(.62,.5*atan2(H,run)),ca=cos(lean),sa=sin(lean),off=.36+neck/2,face=(u:number,v:number,d=0):P3=>at(u,H+v*ca-d*sa,off+v*sa+d*ca),N:P3=[s*ca,-sa,c*ca]
+ const run=hypot(ax-k.x,az-k.z),lean=min(.62,.5*atan2(H,run)),ca=cos(lean),sa=sin(lean),off=k.rim?.45:.36+neck/2,face=(u:number,v:number,d=0):P3=>at(u,H+v*ca-d*sa,off+v*sa+d*ca),N:P3=[s*ca,-sa,c*ca]
  const steel=k.frame!==undefined?paint('steel',k.frame):skin,shell=k.lamps.body!==undefined?paint('steel',k.lamps.body):drum()
  for(let j=0;j<rows;j++){const v=(j-(rows-1)/2)*gy-size*.55;b.bar(steel,face(-W,v,-.12),face(W,v,-.12),.07,.07);if(!low)b.bar(steel,face(-W,v,-.42),face(W,v,-.42),.05,.05)}
  const posts=max(2,round(W/1.1)+1);for(let i=0;i<posts;i++){const u=-W+2*W*i/(posts-1);b.bar(steel,face(u,-V-size*.45,-.27),face(u,V,-.27),.08,.08)}
- if(k.rim){const w=W+.16,o=V+.10,u=-V-size*.62;for(const q of [-1,1])b.bar(steel,face(q*w,u,-.10),face(q*w,o,-.10),.14,.42);b.bar(steel,face(-w-.07,o,-.10),face(w+.07,o,-.10),.16,.42);b.bar(steel,face(-w-.07,u-.22,-.10),face(w+.07,u-.22,-.10),.52,.62)}
- if(k.pole!=='none'&&!k.lamps.under)for(const y of [-.45,.35])for(const q of [-1,1])b.bar(steel,at(q*neck*.3,H+V*y,neck*.2),face(q*W*.42,V*y,-.3),.09,.09)
+ if(k.rim){
+  const w=W+.16,o=V+.12,u=-V-size*.62,deep=low?0:1.05
+  for(const q of [-1,1])for(const d of deep?[-.10,-.10-deep]:[-.10])b.bar(steel,face(q*w,u,d),face(q*w,o,d),.13,.13)
+  for(const d of deep?[-.10,-.10-deep]:[-.10])b.bar(steel,face(-w-.06,o,d),face(w+.06,o,d),.13,.13)
+  b.bar(steel,face(-w-.10,u-.24,-.10-deep/2),face(w+.10,u-.24,-.10-deep/2),.46,deep+.45)
+  if(deep){
+   const n=6,y=(i:number)=>u+(o-u)*i/n;for(const q of [-1,1])for(let i=0;i<n;i++){b.bar(steel,face(q*w,y(i+1),-.10),face(q*w,y(i+1),-.10-deep),.06,.06);b.bar(steel,face(q*w,y(i+i%2),-.10),face(q*w,y(i+1-i%2),-.10-deep),.06,.06)}
+   // Behind the lamps two long diagonals and the middle post.
+   b.bar(steel,face(-w,u,-.10-deep),face(0,o,-.10-deep),.07,.07);b.bar(steel,face(w,u,-.10-deep),face(0,o,-.10-deep),.07,.07);b.bar(steel,face(0,u,-.10-deep),face(0,o,-.10-deep),.09,.09)
+  }
+  // The collar where the pole ends.
+  b.turn(skin,k.x,k.z,[[neck/2,G+neckY-.75],[neck/2+.16,G+neckY-.6],[neck/2+.24,G+neckY-.2],[neck/2+.24,G+neckY+.12],[0,G+neckY+.12]],low?8:16)
+ }
+ if(k.round){
+  const y=neckY-k.round,R=1.85,n=low?8:16,q=(i:number,r:number,h:number):P3=>at(r*cos(2*PI*i/n),y+h,r*sin(2*PI*i/n))
+  for(let i=0;i<n;i++){b.leaf(steel,q(i,neck/2,0),q(i+1,neck/2,0),q(i+1,R,0),q(i,R,0));b.bar(steel,q(i,R,.02),q(i+1,R,.02),.08,.26);b.bar(steel,q(i,R,1.12),q(i+1,R,1.12),.06,.06);if(!low){b.bar(steel,q(i,R,.58),q(i+1,R,.58),.04,.04);b.bar(steel,q(i,R,0),q(i,R,1.12),.05,.05);if(i%4===0)b.bar(steel,q(i,neck/2,-.95),q(i,R-.1,-.08),.08,.08)}}
+ }
+ if(k.pole!=='none'&&!k.lamps.under&&!k.rim)for(const y of [-.45,.35])for(const q of [-1,1])b.bar(steel,at(q*neck*.3,H+V*y,neck*.2),face(q*W*.42,V*y,-.3),.09,.09)
  if(k.deck){const y=-V-1.05,w=W*1.02;b.slab(zinc(),...at(0,H+y,off-.4),.01,.01,.01);const D=(x:number,z:number,h=0)=>at(x,H+y+h,off-.4+z);b.leaf(zinc(),D(-w,-.5),D(w,-.5),D(w,.5),D(-w,.5));for(const [x0,z0,x1,z1] of [[-w,-.5,w,-.5],[-w,.5,w,.5],[-w,-.5,-w,.5],[w,-.5,w,.5]]){b.bar(zinc(),D(x0,z0),D(x1,z1),.05,.12);if(!low){for(const h of [.55,1.08])b.pipe(zinc(),[D(x0,z0,h),D(x1,z1,h)],.02,4);const m=max(1,round(hypot(x1-x0,z1-z0)/1.3));for(let i=0;i<=m;i++){const x=x0+(x1-x0)*i/m,z=z0+(z1-z0)*i/m;b.pipe(zinc(),[D(x,z),D(x,z,1.08)],.02,4)}}}}
- if(k.rod!==0&&k.pole!=='none')b.pipe(zinc(),[at(0,neckY,0),at(0,neckY+(k.rod??2.6),0)],.03,low?3:5,.012)
+ if(k.rod!==0&&k.pole!=='none'&&!k.rim)b.pipe(zinc(),[at(0,neckY,0),at(0,neckY+(k.rod??2.6),0)],.03,low?3:5,.012)
  const r=size/2,white=k.white??5600,few=low||!!k.plain
  for(let j=0;j<rows;j++)for(let i=0;i<cols-(staggered&&j%2?1:0);i++){
   const u=(i-(cols-1)/2)*gx+(staggered&&j%2?gx/2:0),v=(j-(rows-1)/2)*gy,id=j*cols+i,own=hash(id+k.x*3.1,k.z)
