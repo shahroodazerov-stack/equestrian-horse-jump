@@ -8,6 +8,7 @@ import {Face} from '../joinery'
 import type {P3} from '../body'
 import {paint} from '../surfaces'
 import {alloy,railing} from './pavilion'
+import {taken} from '../parts'
 import type {Works} from './works'
 
 const {floor,max,min,round,PI}=Math
@@ -39,7 +40,7 @@ export function bleacher(k:Works,p:Bleacher){
    for(let q=0;q<n;q++){
     const u=u0+B/2+(q-(n-1)/2)*pitch,[x,Y,z]=f.at(u,v,o-back*.56);if(p.seat)k.seats.push([x,Y,z,p.yaw,p.seat(u,j),k.open(x,Y+.5,z,0,1,0)])
     if(--left<0){left=floor(k.r()*4);here=k.r()<full}
-    if(here&&(!low||q%2===0))k.person(...f.at(u,v-(p.seat?0:.02),o-back*(p.seat?.52:.44)),true,p.yaw)
+    if(here&&taken(low,q,j))k.person(...f.at(u,v-(p.seat?0:.02),o-back*(p.seat?.52:.44)),true,p.yaw)
    }
   }
  }

@@ -129,6 +129,8 @@ export type Exit={x:number,w:number,from:number,to:number,name?:string,way?:stri
 // What is a good day for a stand is not yet a Grand Prix: there the last seats go too. How many of them come is up to the
 // class (attendance() in season.ts). A stand that is kept half empty on purpose stays so.
 const sold=(full=.74)=>full<.6?full:1-.2*(1-full)
+// Performance leaves out one guest in four, never two one above the other: every second seat left blue stripes in a full stand.
+export const taken=(low:boolean,seat:number,row:number)=>!low||(seat+2*row)%4!==3
 type Bank={x0:number,x1:number,y:number,z:number,rows:number,up:number,back:number,blocks:number,aisle?:number,pitch?:number,exits?:Exit[],seat:(x:number,row:number)=>number,full?:number,foot?:number,first?:number,rail?:'tube'|'glass',shade?:number,step?:T.Material,wall?:T.Material}
 // Rows of precast steps in units as long as a block, with a stair at every joint.
 const tone=new T.Color(),hsl={h:0,s:0,l:0}
@@ -164,7 +166,7 @@ export function bank(k:Work,o:Bank){
    const x=c+(s-(n-1)/2)*pitch;if(cut(j).some(e=>abs(x-e.x)<e.w/2+.24))continue
    const lit=k.open(x,ty(j)+.5,z-j*back,0,1,0)*(o.shade??1);k.seats.push([x,ty(j),z-j*back-.06,0,s>=from&&s<to?fresh(o.seat(x,j),q*97%1):faded(o.seat(x,j),lot([x,j,z],3)),lit])
    if(--left<0){left=floor(k.r()*3.2);here=k.r()<full}
-   if(here&&(!low||s%2===0))k.person(x,ty(j),z-j*back-.02,true)
+   if(here&&taken(low,s,j))k.person(x,ty(j),z-j*back-.02,true)
   }
  }
  // Stairs: half steps with a pale edge, a number on each row, a tube to hold.
@@ -328,8 +330,8 @@ export function flight(b:Body,a:P3,c:P3,w:number,low:boolean){
  for(let i=0;i<n;i++){const o=along(a,c,(i+.5)/n);b.bar(P.zinc(),off(o,-w/2,rise/n/2-.02),off(o,w/2,rise/n/2-.02),run/n+.03,.045)}
 }
 // A screen of steel and glass that closes the end of a stand against the wind.
-export function screen(k:Work,x:number,foot:(z:number)=>number,head:(z:number)=>number,z0:number,z1:number,step=2.1){
- const {b}=k,n=round((z0-z1)/step),d=(z0-z1)/n,m=paint('steel',0x8f999e)
+export function screen(k:Work,x:number,foot:(z:number)=>number,head:(z:number)=>number,z0:number,z1:number,step=2.1,colour=0x8f999e){
+ const {b}=k,n=round((z0-z1)/step),d=(z0-z1)/n,m=paint('steel',colour)
  for(let i=0;i<=n;i++){const z=z0-i*d,h=head(z);if(h-foot(z)>.3)b.slab(m,x,(foot(z)+h)/2,z,i%3?.08:.16,h-foot(z),i%3?.08:.16,'tb')}
  const y0=foot(z0),y1=max(head(z0),head(z1),head((z0+z1)/2));for(let y=ceil(y0/1.02)*1.02;y<y1;y+=1.02){let a:number|undefined;for(let i=0;i<=n*2+1;i++){const z=z0-i*d/2,ok=i<=n*2&&y>foot(z)&&y<head(z)-.05;if(ok&&a===undefined)a=z;if(!ok&&a!==undefined){const e=z+d/2;if(a-e>.2)b.slab(m,x,y,(a+e)/2,.06,.06,a-e,'kf');a=undefined}}}
  for(let i=0;i<n;i++){const z=z0-(i+.5)*d,lo=max(foot(z),foot(z+d/2)),h=min(head(z-d/2),head(z+d/2))-lo;if(h>.4)clear(k.glass,x,lo+h/2,z,d-.1,h-.06,PI/2)}
@@ -353,7 +355,7 @@ export function bend(k:Work,o:{cx:number,cz:number,r0:number,from:number,to:numb
   }
   const mid=r+back*.5,arc=abs(span)*mid/o.blocks,s=floor((arc-aisle)/.56)
   for(let i=0;i<o.blocks;i++){let here=k.r()<sold(o.full),left=2
-   for(let q=0;q<s;q++){const a=o.from+span*((i+.5)+((q-(s-1)/2)*.56)/arc)/o.blocks,p=at(mid+.06,a,y);k.seats.push([...p,-a,o.seat(j),k.open(p[0],y+.5,p[2],0,1,0)]);if(--left<0){left=floor(k.r()*3.2);here=k.r()<sold(o.full)}if(here&&(!low||q%2===0))k.person(p[0],y,p[2],true,-a)}}
+   for(let q=0;q<s;q++){const a=o.from+span*((i+.5)+((q-(s-1)/2)*.56)/arc)/o.blocks,p=at(mid+.06,a,y);k.seats.push([...p,-a,o.seat(j),k.open(p[0],y+.5,p[2],0,1,0)]);if(--left<0){left=floor(k.r()*3.2);here=k.r()<sold(o.full)}if(here&&taken(low,q,j))k.person(p[0],y,p[2],true,-a)}}
   // Half steps in the aisles.
   for(let i=1;i<o.blocks;i++)if(j<rows-1){const a=o.from+span*i/o.blocks,h=aisle/2/(r+back*.75),q=y+up/2,[A,C]=[a-h,a+h],r1=r+back/2,r2=r+back,l:P3=[cos(a),0,sin(a)];b.quad(step,at(r1,A,y),at(r1,C,y),at(r1,C,q),at(r1,A,q),l);b.quad(step,at(r1,A,q),at(r1,C,q),at(r2,C,q),at(r2,A,q),l);if(!low)for(const [R,Y] of [[r,y],[r1,q]])b.quad(nosing(),at(R+.02,A,Y+.008),at(R+.02,C,Y+.008),at(R+.075,C,Y+.008),at(R+.075,A,Y+.008),l)}
  }
