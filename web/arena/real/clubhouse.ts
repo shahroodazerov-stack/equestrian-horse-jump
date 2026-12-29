@@ -12,12 +12,13 @@ import {paint} from '../surfaces'
 import {chair,parasol,rooms,table} from './bits'
 import {nearest,type Line} from './bowl'
 import {pavement} from './edge'
+import {panes,type Pane} from './panes'
 import {peaks} from './pavilion'
 import type {Stage} from './stage'
 import {stamp,works,type At,type Works} from './works'
 import type * as T from 'three'
 const {sin,cos,PI,min,max,round,abs,atan2,floor,ceil,hypot}=Math
-const taupe=0xd2c7bb,slate=0x59616a,orange=0xb39a80,old=0x8c8475
+const taupe=0xd2c7bb,slate=0x59616a,orange=0xa8937c,old=0x686a60
 // Concrete tiles with one roll each, laid sixty years ago: every tile is there, a flat pan and a roll that throws its shade on the next,
 // none of the colour of its neighbour, pale where lichen sits and dark where water runs. Corners as in courses(): eave left and right as
 // one sees them, then ridge right and left.
@@ -40,8 +41,8 @@ function rolled(b:Body,m:T.Material,a:P3,c:P3,d:P3,e:P3,{step=.36,wide=.30,roll=
 // `ground`: how high the floor lies above the lawn. `first`: the lowest balcony above that floor, `storey`: from one to the next.
 type House={x:number,z:number,yaw:number,w:number,d:number,ground:number,first:number,storey:number,floors:number,top:number,rise:number,front:number,roof?:'half',stack?:number,wrap?:number}
 type Lay=(a:P3,c:P3,d:P3,e:P3,seen?:boolean)=>void
-function house(k:Works,s:Stage,h:House,chairs:At[]){
- const {b,low,r}=k,f=new Face(b,h.x,h.ground,h.z,h.yaw),W=paint('fibre',taupe),I=paint('steel',slate),K=paint('steel',0x23272b),hw=h.w/2,side=1.5,far=h.wrap?hw+side:hw+.2,{top,front:o}=h,white=paint('timber',0xecebe5),tone=h.wrap?0x9a7d63:0x80624c,tile=paint('precast',tone),plain=paint('tile',0x7a6858),deck=(j:number)=>h.first+(j-1)*h.storey
+function house(k:Works,s:Stage,h:House,chairs:At[],sheets:Pane[]){
+ const {b,low,r}=k,f=new Face(b,h.x,h.ground,h.z,h.yaw),W=paint('fibre',taupe),I=paint('steel',slate),K=paint('steel',0x23272b),hw=h.w/2,side=1.5,far=h.wrap?hw+side:hw+.2,{top,front:o}=h,white=paint('timber',0xecebe5),tone=h.wrap?0x867b75:0x755f51,tile=paint('precast',tone),plain=paint('tile',0x706860),deck=(j:number)=>h.first+(j-1)*h.storey
  const people=(u0:number,u1:number,v:number,o0:number,o1:number,n:number)=>{for(let i=0;i<n;i++)k.person(...f.at(u0+(u1-u0)*r(),v,o0+(o1-o0)*r()),false,h.yaw+(r()-.5)*.9)},sits=(u:number,v:number,q:number,turn=h.yaw+(r()-.5)*.6)=>{const p=f.at(u,v,q);k.person(...p,true,turn);if(!low)chairs.push([p[0],p[1],p[2],turn])}
  // Under a balcony little of the sky is left, most of it at the outer edge.
  k.shades.push((x,y,z)=>{const q=h.x-x,u=z-h.z,v=y-h.ground;if(q<-.3||q>o||u<-hw-.3||u>far)return undefined;for(let j=1;j<h.floors;j++)if(v<deck(j)-.05)return .24+.44*(q/o)**1.5;return h.floors===2&&v<top?.34+.44*(q/o)**1.5:undefined})
@@ -61,7 +62,9 @@ function house(k:Works,s:Stage,h:House,chairs:At[]){
   // A balcony on steel: glass to the hip, a white edge over a deep beam, the joists one sees from below.
   f.box(I,-hw-.2,far,v-.36,v-.07,0,o,'k');f.box(paint('precast',0xeceae4),-hw-.22,far+.02,v-.07,v+.02,0,o+.03,'k');if(!low)for(let u=-hw+.4;u<far-.2;u+=1.2)f.box(K,u-.04,u+.04,v-.50,v-.36,.1,o-.06,'t')
   const m=j===1?[-hw-.08,-1.9,hw+.02]:[-hw-.08,far-.2];for(const u of m)f.box(I,u-.10,u+.10,j===1?-.75:deck(j-1),v-.36,o-.24,o-.04,'tb')
-  fence(b,f.at(-hw-.15,v+.02,o-.05),f.at(far-.05,v+.02,o-.05),1.05,'glass',low,k.glass);fence(b,f.at(-hw-.15,v+.02,.1),f.at(-hw-.15,v+.02,o-.05),1.05,'glass',low,k.glass);fence(b,f.at(far-.05,v+.02,h.wrap?-h.wrap:.1),f.at(far-.05,v+.02,o-.05),1.05,'glass',low,k.glass)
+  // The sheets before the balcony take the sky: over the laps of those who sit behind them lies a pale veil, and no two sheets have the same (0026).
+  fence(b,f.at(-hw-.15,v+.02,o-.05),f.at(far-.05,v+.02,o-.05),1.05,'glass',low);fence(b,f.at(-hw-.15,v+.02,.1),f.at(-hw-.15,v+.02,o-.05),1.05,'glass',low);fence(b,f.at(far-.05,v+.02,h.wrap?-h.wrap:.1),f.at(far-.05,v+.02,o-.05),1.05,'glass',low)
+  sheets.push({f,a:-hw-.15,c:far-.05,v0:v+.10,v1:v+1.02,o:o-.05},{f:f.turned(-hw-.15,0,o/2,-PI/2),a:-o/2+.05,c:o/2-.05,v0:v+.10,v1:v+1.02,o:0});{const q=h.wrap?-h.wrap:.1;sheets.push({f:f.turned(far-.05,0,(q+o)/2,PI/2),a:-(o-q)/2+.05,c:(o-q)/2-.05,v0:v+.10,v1:v+1.02,o:0})}
   if(h.wrap){f.box(I,hw,far,v-.36,v-.07,-h.wrap,0,'');f.box(paint('precast',0xeceae4),hw,far+.02,v-.07,v+.02,-h.wrap,0,'');f.box(W,hw,far-.1,v-.62,v-.36,-h.wrap+.3,-h.wrap+.5,'')
    // The end of the canopy is closed with glass in the colour of the steel.
    f.turned(hw,0,o/2-.1,PI/2).window(k,0,v+.04,o-.5,2.42,{frame:I,bars:[2,1],sill:false,clear:true});people(hw+.25,far-.35,v+.02,-h.wrap+.4,o-.3,low?4:9)}
@@ -88,8 +91,9 @@ function house(k:Works,s:Stage,h:House,chairs:At[]){
  if(h.stack){stack(f,hw-.75,top+.1,-4.75,.95,h.stack,1.0,paint('brick',0xa1978a),3);b.pipe(paint('steel',0xe7e7e2),[f.at(hw-.15,top-.2,-5.6),f.at(hw-.15,top+6.8,-5.6)],.045,6);for(const y of [1.5,2.9])f.box(K,hw-1.3,hw-.1,top+y,top+y+.05,-5.62,-5.56,'')}
 }
 export function houses(s:Stage,line:Line){
- const {k,end}=works(s,157,[1024,512]),{b,low,print,r}=k,N=(x:number,z:number)=>nearest(line,x,z),seats:At[]=[]
- house(k,s,{x:69.2,z:16,yaw:-PI/2,w:14.6,d:9.6,ground:.85,first:3.7,storey:2.7,floors:2,top:6.4,rise:3.25,front:3.7,stack:4.4,wrap:2.1},seats);house(k,s,{x:70.6,z:1.4,yaw:-PI/2-.02,w:11,d:10.5,ground:1.6,first:2.95,storey:2.95,floors:3,top:9.0,rise:3.6,front:3.4},seats);house(k,s,{x:71.6,z:-14,yaw:-PI/2+.02,w:15.6,d:11.5,ground:1.6,first:2.95,storey:2.95,floors:3,top:9.0,rise:4.4,front:3.4,roof:'half'},seats)
+ const {k,end}=works(s,157,[1024,512]),{b,low,print,r}=k,N=(x:number,z:number)=>nearest(line,x,z),seats:At[]=[],sheets:Pane[]=[]
+ house(k,s,{x:69.2,z:16,yaw:-PI/2,w:14.6,d:9.6,ground:.85,first:3.7,storey:2.7,floors:2,top:6.4,rise:3.25,front:3.7,stack:4.4,wrap:2.1},seats,sheets);house(k,s,{x:70.6,z:1.4,yaw:-PI/2-.02,w:11,d:10.5,ground:1.6,first:2.95,storey:2.95,floors:3,top:9.0,rise:3.6,front:3.4},seats,sheets);house(k,s,{x:71.6,z:-14,yaw:-PI/2+.02,w:15.6,d:11.5,ground:1.6,first:2.95,storey:2.95,floors:3,top:9.0,rise:4.4,front:3.4,roof:'half'},seats,sheets)
+ panes(s.root,sheets,{dim:.30,wide:1.5,tint:0x59676a})
  chair(s,seats,0xb9a57f)
  // Names on the edges of the balconies: long boards of cream with the blue letters of the place, two in black.
  {const f=print.face('balcony',900,96,(c,w,h)=>{c.fillStyle='#eef0ea';c.fillRect(0,0,w,h);c.fillStyle='#27405f';c.font=`600 ${h*.62}px Besley,Georgia,serif`;c.textAlign='center';c.textBaseline='middle';c.letterSpacing='7px';c.fillText('HICKSTEAD',w/2,h*.54);c.fillStyle='#c9a23c';for(const x of [.13,.87]){c.beginPath();c.arc(w*x,h*.5,h*.26,0,7);c.fill()}}),d=print.face('balcony2',900,96,words('MARLOWE & FINCH','#15181d','#ece6d6','600',.62))

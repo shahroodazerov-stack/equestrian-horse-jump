@@ -26,7 +26,7 @@ export type Bleacher={
  free?:readonly (readonly [number,number,number])[]
 }
 export function bleacher(k:Works,p:Bleacher){
- const {b,low}=k,y=p.ground??0,f=new Face(b,p.x,y,p.z,p.yaw),first=p.first??.42,up=p.up??.31,back=p.back??.76,blocks=p.blocks??1,aisle=p.aisle??1.2,L=p.long/2,full=p.full??.95,pitch=p.pitch??(p.seat?.53:.47)
+ const {b,low}=k,y=p.ground??0,f=new Face(b,p.x,y,p.z,p.yaw),first=p.first??.42,up=p.up??.31,back=p.back??.76,blocks=p.blocks??1,aisle=p.aisle??1.2,L=p.long/2,full=p.full??.95,pitch=p.pitch??.53
  const ty=(j:number)=>first+j*up,zo=(j:number)=>-j*back,B=(p.long-aisle*(blocks-1))/blocks,start=(i:number)=>-L+i*(B+aisle),A=plank(),step=paint('steel',p.stair??0x9a9fa1),bar=paint('steel',p.rail??0x9ba1a3)
  for(let i=0;i<blocks;i++){
   const u0=start(i),u1=u0+B
