@@ -98,6 +98,8 @@ export function judges(s:Stage){
   for(const q of [-1,1])b.quad(m,[x+q*W_,0,z+L],[x+q*W_,0,z-L],[x+q*W_,2.35,z-L],[x+q*W_,2.35,z+L],[0,0,1]);b.quad(m,[x-W_,0,z+L-.02],[x-1.1,0,z+L-.02],[x-1.1,2.35,z+L-.02],[x-W_,2.35,z+L-.02]);b.quad(m,[x+1.1,0,z+L-.02],[x+W_,0,z+L-.02],[x+W_,2.35,z+L-.02],[x+1.1,2.35,z+L-.02]);b.quad(paint('render',0x2a2c2d),[x-1.1,0,z+L-1.4],[x+1.1,0,z+L-1.4],[x+1.1,2.35,z+L-1.4],[x-1.1,2.35,z+L-1.4])
   if(!low)for(let j=0;j<=4;j++)for(let i=0;i<seg;i++){const [a,p]=arch(i),[c,q]=arch(i+1),Z=z+L-j*2*L/4;b.bar(tube(),[x+a*1.004,p+.012,Z],[x+c*1.004,q+.012,Z],.04,.03,false)}}
  k.end()
+ // Set beside photograph 1290 with its camera worked out, the whole house is six parts in a hundred taller than first measured.
+ for(const g of [k.open,k.dim,k.rooms,k.panes,s.root.getObjectByName('House of the judges')])if(g)g.scale.y=1.06
 }
 
 // A rail of galvanised flat steel, as on every walk of the park.
