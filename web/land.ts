@@ -2,6 +2,7 @@
 // tools/assets/terrain. The pictures hold reflectance, slope and distance,
 // so the sun of the day lights them and the air in between takes its share.
 import * as T from 'three'
+import {nearHaze} from './light/air'
 import type {Course} from '../content/courses'
 import {skyLevel,plateMap,type Plate,type Rig} from './photo-sky'
 import {spotFor} from './light/places'
@@ -83,7 +84,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
   vertexShader:`varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);${free||behind.has(stops[site].place??'')?'gl_Position.z=gl_Position.w*.99998;':''}}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
    ${airShader}
-   ${open?'':boughs}
+   ${open?'':boughs+nearHaze}
    void main(){
     float flat_=length(ray.xz),turn=atan(ray.x,-ray.z)/6.2831853+.5,rise=(atan(ray.y/flat_)-span.x)/(span.y-span.x);
     // The turn is cut in two and stacked. Keep the scale through the cut.
@@ -116,6 +117,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     ${rig.wooded?`{float g_=dot(lit,vec3(.2126,.7152,.0722)),k_=${rig.wooded.toFixed(2)}*smoothstep(.10,.02,g_);lit=mix(lit,g_*vec3(.86,1.,.80)*(1.+1.6*k_),.75*k_);}`:''}
     ${open||rig.wooded?'':'// Under a blue sky the survey\'s dark woods came out as teal. In the photographs they are a grey green.\n    {float g_=dot(lit,vec3(.2126,.7152,.0722));lit=mix(lit,g_*vec3(.94,1.03,.70)*(1.+1.3*smoothstep(.12,.02,g_)),.85*grown);}'}
     vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*murk);
+    ${open||c.night?'':`through=min(through,1.-air_(far_,${rig.haze.toFixed(5)}));`}
     ${open||rig.wooded?'':'through=mix(through,vec3(dot(through,vec3(.3,.5,.2))),.65*grown);'}
     ${open?'// Mist lies at the foot of the hills.\n    through*=mix(.22,1.,smoothstep(-.004,.030,atan(ray.y/flat_)+.006*sin(turn*61.)+.004*sin(turn*173.+2.)));':''}
     vec2 d=ray.xz/flat_;vec2 s_=vec2(-d.y,d.x);vec3 veil=(air(normalize(d+.16*s_),.07)+air(normalize(d-.16*s_),.07)+air(normalize(d+.06*s_),.10)+air(normalize(d-.06*s_),.10)+air(normalize(d+.30*s_),.085)+air(normalize(d-.30*s_),.085))*.15;${rig.blue&&(rig.relief??1)!==1?`veil*=pow(clamp(dot(veil,vec3(.2126,.7152,.0722))/gain*3.14159,.05,60.),${(rig.relief!-1).toFixed(3)});`:''}${open?'veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,.66)*vec3(1.05,1.,.95);':dusty[stops[site].place??'']&&c.circuit?.hour!=='evening'?`veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,${dusty[stops[site].place!].toFixed(2)})*vec3(.97,.92,.83);`:''}
