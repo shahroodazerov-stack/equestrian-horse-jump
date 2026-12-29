@@ -16,7 +16,7 @@ const {PI,sin,cos,min,max,round,sqrt,hypot,abs,floor}=Math
 const C=(r:number,g:number,b:number)=>new T.Color(r,g,b)
 // ---- the choice of each show ----
 const petals={white:[C(1.26,1.22,1.10),C(1.14,1.12,.94)],pink:[C(.80,.30,.44),C(.88,.54,.62)],rose:[C(.62,.06,.20),C(.72,.18,.32)],red:[C(.58,.024,.02),C(.68,.06,.03)],crimson:[C(.80,.013,.026),C(.90,.026,.034)],yellow:[C(.96,.62,.03),C(.95,.73,.11)],orange:[C(.82,.22,.012),C(.86,.38,.03)],
- violet:[C(.25,.09,.44),C(.36,.17,.54)],magenta:[C(.27,.045,.20),C(.40,.11,.33)],lilac:[C(.54,.38,.68),C(.68,.57,.77)],haze:[C(.40,.32,.60),C(.57,.49,.71)],blue:[C(.17,.25,.64),C(.36,.45,.78)],apricot:[C(.86,.50,.28),C(.90,.68,.46)],
+ violet:[C(.25,.09,.44),C(.36,.17,.54)],magenta:[C(.27,.045,.20),C(.40,.11,.33)],lilac:[C(.54,.38,.68),C(.68,.57,.77)],haze:[C(.50,.35,.52),C(.70,.57,.66)],blue:[C(.17,.25,.64),C(.36,.45,.78)],apricot:[C(.86,.50,.28),C(.90,.68,.46)],
  wine:[C(.34,.020,.045),C(.46,.050,.075)],
  // Hydrangeas as the florist forces them for a show in spring: the blue of a washed shirt, green in the youngest.
  powder:[C(.31,.44,.80),C(.52,.63,.90)],
