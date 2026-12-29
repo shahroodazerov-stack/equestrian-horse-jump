@@ -275,7 +275,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   let stands_=0
   if(does&&half&&aid){
    // The hand that steers does the same at once and by half as much, before the rein is tight.
-   const lies=1-flying,mine=(does.turn>0?1:-1)*Math.abs(clip(Math.abs(Math.max(0,aid.right-.5)-Math.max(0,aid.left-.5))/.42-.12)),whole=clip(mine+.62*aid.turns*(1-Math.abs(mine)),-1,1)*lies*(1-.6*clip(1.4*Math.abs(bend))),one=whole>0?1:-1,alone=Math.abs(whole)
+   // Which hand it is the reins say. The turn of his shoulders has more in it than that: where it went through nought with one rein still
+   // tighter, he sat over to the other side in one picture, and his head moved by 24 mm.
+   const lies=1-flying,tighter=Math.max(0,aid.right-.5)-Math.max(0,aid.left-.5),mine=Math.sign(tighter)*clip(Math.abs(tighter)/.42-.12),whole=clip(mine+.62*aid.turns*(1-Math.abs(mine)),-1,1)*lies*(1-.6*clip(1.4*Math.abs(bend))),one=whole>0?1:-1,alone=Math.abs(whole)
    // Its elbow comes back along the ribs, and the elbow of the other hand leaves them and gives: that is what a hand on a rein looks like.
    const pulls=one>0?1:0,follows=1-pulls
    does.elbow[pulls]-=.030*alone;does.hand[pulls][0]-=.130*alone;does.elbow[follows]+=.055*alone;does.hand[follows][0]+=.045*alone

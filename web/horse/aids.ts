@@ -218,7 +218,8 @@ export const ownBody=26
 // Who has a leg on him with every stride keeps him going with it, and that is no news to him: his croup would never come to rest.
 const newsOf=(since:number)=>.22+.78*smooth((since-.9)/.9)
 function pressed(steps:Steps,last:number,tick:number){
- const out:{at:number,next:number}[]=[],from=tick-420;let i=last;while(i>0&&steps[i].tick>from)i--
+ // From one whole tick to the next: a picture lies between two of them. Counted from there the leg was told in steps, a tick late, and what had been said of it was lost in every picture.
+ const out:{at:number,next:number}[]=[],from=Math.floor(tick)-420;let i=last;while(i>0&&steps[i].tick>from)i--
  if(i<0)return out
  const press=[steps[i].input[8]>0?99:0,steps[i].input[9]>0?99:0];let told=press[0]+press[1]>0,given=told
  for(let t=Math.max(from+1,steps[i].tick);t<=tick;t++){
