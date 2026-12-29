@@ -30,9 +30,11 @@ const BEGINS=8,SINKS=16,CLIMBS=.0012,NEAR=.002
 // At a walk that lift is a snatch: twice as fast as the swing goes on. There he peels the foot off the ground, and it comes up by LIFTS a tick at the most.
 // In the other gaits it is thrown up, but it still has to be set going: PULLS is what it can win in a tick. In a short stride of four a second it left the ground at three metres a second.
 // WELLUP: from that height on it has had its dip. In such a stride it is on its way down again after sixteen ticks, and was kept up by fourteen centimetres and then let fall.
-const LIFTS=.0078,PULLS=.012,WELLUP=.11
-export function lifted(p:Plant,i:number,on:boolean,flies:boolean,high:number,was:number,walks=false,early=false){
- p.upped[i]=p.up[i];p.left[i]=on?0:Math.min(99,p.left[i]+1);p.off[i]=on?0:!walks&&high>WELLUP?Math.max(SINKS,p.off[i]+1):p.off[i]+1
+// FALLS: a dip goes down by six millimetres in a tick at the most. One that sinks faster is being set down: a horse who turns on the spot or goes backwards has his hoof on the ground
+// again after thirteen ticks, and it was still held up by seven centimetres then.
+const LIFTS=.0078,PULLS=.012,WELLUP=.11,FALLS=.008
+export function lifted(p:Plant,i:number,on:boolean,flies:boolean,high:number,was:number,walks=false,early=false,slow=walks){
+ p.upped[i]=p.up[i];p.left[i]=on?0:Math.min(99,p.left[i]+1);p.off[i]=on?0:!walks&&high>WELLUP||slow&&!on&&was-high>FALLS?Math.max(SINKS,p.off[i]+1):p.off[i]+1
  if(on)p.up[i]=p.pace[i]=0
  else{
   const rest=was+p.up[i],over=rest+Math.max(early?0:CLIMBS,.5*p.pace[i])-high,most=walks?LIFTS:Math.max(0,p.pace[i])+PULLS,snatched=high-rest-most
@@ -77,7 +79,7 @@ export function plantStep(p:Plant,oldMask:number,mask:number,turn:number,s?:Arra
    if(mask&bit&&!(oldMask&bit)&&p.past[i])p.touch[i]={gone,before:p.way[i],near:{x:p.x[i],high:p.high[i]-high},far:{x:p.past[i].x,high:p.past[i].high-high}}
    else if(!(mask&bit))p.touch[i]=undefined
    if(p.stands[i]){p.upped[i]=p.up[i];p.up[i]=-high;p.pace[i]=p.off[i]=p.left[i]=0}
-   else lifted(p,i,!!(mask&bit),s[19]>=0,high,p.x.length>i?p.high[i]:high,s[6]===1,p.aloft[i])
+   else lifted(p,i,!!(mask&bit),s[19]>=0,high,p.x.length>i?p.high[i]:high,s[6]===1,p.aloft[i],s[6]<2)
    p.past[i]={x:p.x[i]??x,high:p.high[i]};p.high[i]=high;p.way[i]=gone
    p.x[i]=x;p.v[i]=v;p.last[i]=p.on[i];p.on[i]=carried(p.turns[i])
   }
