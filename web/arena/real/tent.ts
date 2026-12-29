@@ -20,7 +20,7 @@ export function curtain(b:Body,x:number,y0:number,y1:number,z:number,o:Look,s=1)
 // `curve` above 1 lets the cloth hang in between eave and ridge. The band below the eave hangs `band` deep.
 // welds: a big roof one rides past. It is made of lengths a man can carry, lapped where they are welded, and creases run up it from every post.
 export function canopy(f:Face,o:Look&{l:number,w:number,h:number,rise:number,ridge?:number,curve?:number,band?:number,sag?:number,both?:boolean,welds?:boolean}){
- const {b}=f,{l,w,h,rise,low}=o,R=(o.ridge??0)/2,c=o.curve??1.7,m=cloth(o.c),nv=low?2:c>1.5?6:3,sag=o.sag??0,both=o.both!==false,welds=!!o.welds&&!low,seed=round(f.x*7+f.z*3)
+ const {b}=f,{l,w,h,rise,low}=o,R=(o.ridge??0)/2,c=o.curve??1.7,m=cloth(o.c),nv=low?2:c>1.5?6:3,sag=o.sag??0,both=o.both!==false,welds=!!o.welds&&!low,seed=round(f.x*7+f.z*3),peak=!R&&c>1.5
  const E:[number,number][]=[[-l/2,w/2],[l/2,w/2],[l/2,-w/2],[-l/2,-w/2]],T_:[number,number][]=[[-R,0],[R,0],[R,0],[-R,0]]
  for(let i=0;i<4;i++){
   const a=E[i],d=E[(i+1)%4],p=T_[i],q=T_[(i+1)%4],long=hypot(d[0]-a[0],d[1]-a[1]),bays=low?1:max(1,round(long/5))
@@ -28,8 +28,10 @@ export function canopy(f:Face,o:Look&{l:number,w:number,h:number,rise:number,rid
    const e=[a[0]+(d[0]-a[0])*t,a[1]+(d[1]-a[1])*t],s=[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],k=min(1,max(0,v))
    let y=h+rise*k**c-sag*sin(PI*((t*bays)%1))*(1-k)+lift
    if(welds){const n=min(bays-1,floor(t*bays)),x=t*bays-n,g=lot([n,i,seed],9),o_=4*x*(1-x),w_=k*(1-k)*4;y+=o_*(.030*sin(x*(19+8*g)+k*(5-9*g)+g*6)*w_**.4*(1.1-k)+.022*sin((x-.5)*(9+5*g)*(1.7-k)+g*9)*(1-k)-.05*w_)}
-   return f.at(e[0]+(s[0]-e[0])*k,y,e[1]+(s[1]-e[1])*k)}
-  for(let j=0;j<bays;j++)dirt(b,.90+.10*o.r(),()=>membrane(b,m,(u,v)=>lie((j+u)/bays,v),low?1:welds?14:bays>1?2:3,welds?9:nv,both))
+   // Cloth that a mast draws up is square only along the eave. It tapers into a round neck, and its four edges are gone halfway up.
+   let g_=1;if(peak){const n=min(1,k/.6);g_=1+(1.05/hypot(2*e[0]/l,2*e[1]/w)-1)*n*n*(3-2*n)}
+   return f.at((e[0]+(s[0]-e[0])*k)*g_,y,(e[1]+(s[1]-e[1])*k)*g_)}
+  for(let j=0;j<bays;j++)dirt(b,.90+.10*o.r(),()=>membrane(b,m,(u,v)=>lie((j+u)/bays,v),low?1:welds?14:bays>1?2:peak?5:3,welds?9:nv,both))
   if(welds)for(let j=1;j<bays*2;j++){
    // The lap of two lengths, double and therefore greyer: from the post a broad one with the rope under it, between two posts a narrow one.
    const t=j/(bays*2),post=j%2===0,wide=(post?.17:.08)/long;dirt(b,post?.74:.84,()=>membrane(b,m,(u,v)=>lie(t+(u-.5)*wide*(1+2.2*v),.005+.97*v,.011),1,9))}
