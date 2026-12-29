@@ -35,3 +35,5 @@ export const evening=():LampOf[]=>{
  for(const [x,z] of [[14.6,-12.2],[21.8,3.2],[29.6,24],[33.4,45.5],[-31.5,-20],[-16.5,26.8]] as const)out.push({at:[x,11,z],aim:[x+2,0,z],power:.055,beam:120,field:170,kelvin:2300,size:.6,reach:40})
  return out
 }
+// The path that climbs through the wood under the ramparts: the lamps of `posts` in web/arena/real/condamine.ts.
+export const path=[[-101,36.3,-148.5,7.4,1.2],[-79,32.7,-126.1,7,1.1],[-60,37.9,-131.3,6.7,1.2],[-41,31.3,-126.8,7.8,.9],[-19,39.5,-133.6,7.3,1.1],[2,32.8,-129.4,7.5,1],[21,39.3,-134.6,7.9,1.1],[43,37.9,-135.8,6.7,.9]] as const
