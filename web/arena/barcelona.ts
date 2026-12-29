@@ -302,9 +302,11 @@ function riders():Pony[]{
 }
 // ---------------------------------------------------------------- the hotel
 // In the garden of Torre Melina, a street further on, stands the tall hotel of the games of 1992. Over the roof of the grandstand one sees its two
-// arms, pale panels with a square window to each room, and between them the hall, glass from the ground to the roof. The plans are the survey's.
+// arms, blades of bare cast concrete without a window (the rooms look the other way), and between them the hall, folded glass from the ground to
+// the roof between bright steel bars. On the last roof stands the storey of the machines. The plans are the survey's.
 const hotel=[[51.2,10.7,0,[235,73,244,65,253,57,261,49,255,45,248,54,241,64,234,73]],[51.2,9.4,0,[248,23,241,14,234,5,227,-4,226,-4,232,6,237,16,243,26]],[48,10,1,[238,10,248,23,243,26,248,35,246,40,255,46,255,45,261,49,253,57,244,65,266,63,265,55,264,55,264,39,263,39,262,23,264,23,262,11,248,6,235,2,240,8]],[51.2,10,0,[274,62,273,54,272,54,272,40,271,40,269,26,271,26,270,14,262,11,264,23,262,23,263,39,264,39,264,55,265,55,266,63]],[54.3,10,0,[283,61,282,54,281,54,280,41,279,41,277,29,279,29,277,17,270,14,271,26,269,26,271,40,272,40,272,54,273,54,274,62]],[57.5,9.3,0,[299,60,300,49,302,38,304,27,290,22,277,17,279,29,277,29,279,41,280,41,281,54,282,54,283,61]],[63.8,8.5,0,[299,60,311,59,323,58,321,45,319,32,304,27,302,38,300,49]]] as const
-const lodging=(s:Stage)=>{const g=new T.Group();g.name='The hotel';s.root.add(g);towers(g,hotel.map(([h,y,hall,p],i):Tower=>hall?{p,y0:y-2,y1:y+h,storey:3.2,bay:2.1,win:[1.92,2.78],sill:.14,deep:.20,wall:0x8d9294,frame:0x4a4f52,seed:70+i,lit:.62,hall:true}:{p,y0:y-2,y1:y+h,storey:3.2,bay:3.55,win:[1.75,1.62],sill:.86,deep:.36,wall:i<2?0xd5cfc2:0xcdc8bd,frame:0x3d3a36,seed:70+i,lit:.30}),{from:[0,0],night:s.night,dusk:s.evening,low:s.low})}
+const lodging=(s:Stage)=>{const g=new T.Group();g.name='The hotel';s.root.add(g);const c=0xdad5ca,tower=(i:number,more:Partial<Tower>):Tower=>{const [h,y,,p]=hotel[i];return {p,y0:y-2,y1:y+h,storey:3.2,bay:2.55,win:[2.42,3.06],sill:.07,deep:.16,wall:c,frame:0x9da3a5,seed:70+i,bare:true,...more}}
+ towers(g,[tower(0,{y1:63.4}),tower(1,{y1:63.1}),tower(2,{bare:false,hall:true,wall:0xaab0b1}),...[3,4,5,6].map(i=>tower(i,{})),{...tower(6,{}),p:[303,54,318,53,315,35,306,33],y0:72,y1:75.6,wall:0x8b8f8e},{...tower(5,{}),p:[285,54,295,55,297,46,287,44],y0:66,y1:69.2,wall:0x9a9c98}],{from:[0,0],night:s.night,dusk:s.evening,low:s.low})}
 // The survey's own block of it goes away; the low wings round its garden stay.
 const others=(b:Building)=>b.h>47&&b.p[0]>220&&b.p[0]<340&&b.p[1]>-10&&b.p[1]<75?undefined:b
 // ---------------------------------------------------------------- what grows

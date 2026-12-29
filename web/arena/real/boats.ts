@@ -142,10 +142,10 @@ export const dockside=(s:{vertexShader:string,fragmentShader:string,uniforms:Rec
   }
   #if NUM_DIR_LIGHTS>0
   // Sun off the water: the small waves throw a net of light up the topsides, brightest at the waterline and never still.
-  if(quay<1.){vec3 n_=normalize(cross(dFdx(berth_.xyz),dFdy(berth_.xyz)));float side_=1.-abs(n_.y),low_=exp(-max(0.,berth_.y)*.62),t_=air.x*1.1+berth_.w*40.;vec2 q_=vec2((berth_.z+berth_.x*.6)*.9,berth_.y*1.7);
+  if(quay<1.){vec3 n_=normalize(cross(dFdx(berth_.xyz),dFdy(berth_.xyz)));float side_=1.-abs(n_.y),low_=exp(-max(0.,berth_.y)*.62),t_=air.x*1.1+berth_.w*40.;vec2 q_=vec2((berth_.z+berth_.x*.6)*2.1,berth_.y*3.6);float under_=max(0.,-n_.y);
    float px_=fwidth(q_.x)+fwidth(q_.y);q_+=.55*vec2(sin(q_.y*1.3+t_*.7),sin(q_.x*1.1-t_*.6));float a_=abs(sin(q_.x*1.7+sin(q_.y*1.9+t_)+t_*.4)),c_=abs(sin(q_.x*1.1-q_.y*2.3+1.4*sin(q_.x*.8-t_*.8)));
-   float net_=mix(pow(1.-min(a_,c_),5.),.24,smoothstep(.25,1.1,px_));
-   outgoingLight+=diffuseColor.rgb*directionalLights[0].color*vec3(.94,1.,1.)*RECIPROCAL_PI*(.05+.34*net_)*low_*side_*(1.-quay);}
+   float net_=mix(pow(1.-min(a_,c_),4.)*(.55+.45*sin(q_.x*.37+t_*.3)),.20,smoothstep(.25,1.1,px_));
+   outgoingLight+=diffuseColor.rgb*directionalLights[0].color*RECIPROCAL_PI*(vec3(.94,1.,1.)*(.07+.17*net_)*low_*side_+vec3(.17,.22,.25)*under_)*(1.-quay);}
   #endif
   #include <opaque_fragment>`)
   // A yacht at a show is washed every morning: no mud up its foot and no rain down its side.
