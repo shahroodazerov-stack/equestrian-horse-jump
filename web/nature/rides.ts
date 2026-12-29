@@ -52,7 +52,7 @@ export function marks(c:Course,bed:Bed,from:(c:Course,press:Press)=>void,[x0,x1,
  let left=0,strong=1
  const press:Press=(x,z,fx,fz,depth,_,landing)=>{
   // Each horse for some lengths: here on ground that holds the print, there on some where it runs full at once.
-  if(--left<0){left=10+34*r();const k=r();strong=.08+1.12*k*k}
+  if(--left<0){left=10+34*r();const k=r();strong=.10+1.25*k*k}
   const own=strong*(.35+.9*r()),e=Math.min(1.25,own*(.45+.9*depth))
   if(e>.05){
    const t=6.283*r(),far=.03+.05*r()
@@ -66,7 +66,7 @@ export function marks(c:Course,bed:Bed,from:(c:Course,press:Press)=>void,[x0,x1,
  }
  from(c,press)
  // The classes of the morning went other ways: single strides cross the whole ring, some bows of twenty metres, some straight to a fence that is gone.
- for(let k=0,all=Math.round((x1-x0)*(z1-z0)/46);k<all;k++){
+ for(let k=0,all=Math.round((x1-x0)*(z1-z0)/21);k<all;k++){
   let x=x0+2+(x1-x0-4)*r(),z=z0+2+(z1-z0-4)*r(),a=6.283*r(),bend=(r()-.5)*.16
   const stride=2.1+1.5*r(),lead=r()<.5?-1:1,many=4+Math.floor(9*r()*r()+3*r());left=0
   for(let i=0;i<many;i++){
@@ -83,5 +83,5 @@ export function marks(c:Course,bed:Bed,from:(c:Course,press:Press)=>void,[x0,x1,
  return map
 }
 export const marksShader=(bed:Bed,much:number)=>`
-   {vec2 t_=texture2D(sandMarks,vec2(q.x/${bed.width.toFixed(1)},(q.y-(${bed.mid.toFixed(1)}))/${bed.length.toFixed(1)})+.5).rg*(1.-.8*sandWin*(1.-smoothstep(.0025,.009,px)))*(.60+.80*groundNoise(q*23.));
+   {vec2 t_=texture2D(sandMarks,vec2(q.x/${bed.width.toFixed(1)},(q.y-(${bed.mid.toFixed(1)}))/${bed.length.toFixed(1)})+.5).rg*(1.-.8*sandWin*(1.-smoothstep(.0025,.009,px)))*(.66+.80*groundNoise(q*23.));
     diffuseColor.rgb*=mix(vec3(1.),vec3(.47,.43,.38),min(1.,${much.toFixed(3)}*t_.x))*(1.+${(much*.16).toFixed(3)}*t_.y*(1.-t_.x));}`
