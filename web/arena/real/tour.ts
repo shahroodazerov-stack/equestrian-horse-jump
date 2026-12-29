@@ -13,6 +13,7 @@ import {boarded} from './boarded'
 import {laced,printed} from './laced'
 import {setTables} from './laid-table'
 import {lot,type garden} from './garden'
+import {parasol as shade} from './marquee'
 import {alloy,pavilion} from './pavilion'
 import {room} from './salon'
 import type {Stage} from './stage'
@@ -181,7 +182,9 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
   },
   // A large umbrella with a table under it.
   parasol(x:number,z:number,o:{r?:number,colour?:number,y?:number,guests?:number}={}){
-   const r=o.r??1.62,y=o.y??0,c=o.colour??0xf3f3ee;b.pipe(paint('zinc',0xc8cccd),[[x,y,z],[x,y+2.75,z]],.03,6);b.turn(paint('canvas',c),x,z,[[r,y+2.18],[r*.555,y+2.52],[0,y+2.8]],8);b.turn(paint('canvas',c),x,z,[[0,y+2.76],[r*.555,y+2.48],[r,y+2.16]],8);if(o.guests!==0)dine(x,z,y+.01,o.guests??4,.75)
+   // The good one has ribs, panels that sag between them, a border and a foot (marquee.ts).
+   const r=o.r??1.62,y=o.y??0,c=o.colour??(low?0xf3f3ee:0xe4e3dc);if(!low){shade(k,x,y,z,r*1.06,2.80,c,round(x*7+z*3));if(o.guests!==0)dine(x,z,y+.01,o.guests??4,.75);return}
+   b.pipe(paint('zinc',0xc8cccd),[[x,y,z],[x,y+2.75,z]],.03,6);b.turn(paint('canvas',c),x,z,[[r,y+2.18],[r*.555,y+2.52],[0,y+2.8]],8);b.turn(paint('canvas',c),x,z,[[0,y+2.76],[r*.555,y+2.48],[r,y+2.16]],8);if(o.guests!==0)dine(x,z,y+.01,o.guests??4,.75)
   },
   // Four fences for schooling, two posts and three poles each.
   practice(list:readonly (readonly [x:number,z:number,turn:number,high:number])[]){for(const [x,z,t,v] of list){const q=new Face(b,x,0,z,t);for(const u of [-1.75,1.75]){q.box(paint('timber',0xf2f1ea),u-.06,u+.06,0,1.7,-.06,.06,'b');q.box(paint('timber',0xf2f1ea),u-.4,u+.4,0,.09,-.3,.3,'b')}for(let j=0;j<3;j++)for(let i=0;i<5;i++)b.pipe(paint('steel',i%2?0xf4f3ee:j%2?0x2a4fa0:red),[q.at(-1.75+i*.7,v-j*.32,.09),q.at(-1.05+i*.7,v-j*.32,.09)] as P3[],.05,low?5:8)}}
