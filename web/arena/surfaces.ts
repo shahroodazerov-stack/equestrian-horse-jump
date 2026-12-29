@@ -232,7 +232,7 @@ function made(low:boolean){
      diffuseColor.rgb*=(1.-.40*near_*tail)*(1.+.10*near_*head)*(1.-.20*near_*side);
      slope_+=near_*(vec2(one,ha_(id+19.))-.5)*vec2(.13,.17);rough_=mix(.62,.50+.22*two,near_);
      // Grey lichen in rounds, and soot that rain has drawn down in lines.
-     float li=va_(p*vec2(.9,.5)+3.)*.6+va_(p*vec2(2.6,1.5))*.4;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.27,.24),smoothstep(.70,.80,li)*.45*old_);
+     float li=va_(p*vec2(.9,.5)+3.)*.6+va_(p*vec2(2.6,1.5))*.4;diffuseColor.rgb=mix(diffuseColor.rgb,min(vec3(.26,.27,.24),diffuseColor.rgb*2.2+.012),smoothstep(.70,.80,li)*.45*old_);
      diffuseColor.rgb*=1.-.24*smoothstep(.52,.9,va_(vec2(p.x*.31,p.y*.02)))*old_;
     }
     // Roofs: each tile its own tone, moss and lichen where the sun does not dry them.
