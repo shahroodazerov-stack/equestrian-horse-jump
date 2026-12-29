@@ -22,7 +22,8 @@ export function lamps(k:Kit,l:Light){
     if(life.z<.5&&life.y<=0.)on=step(life.x,lamps*1.4);
     // Half a metre of lamp and its halo. It never gets smaller than two points, only weaker.
     v.xyz*=1.-1.6/d;gl_Position=projectionMatrix*v;float s=life.w*(life.z>.5?2.3:2.9)*tall*.5*projectionMatrix[1][1]/d,q=clamp(s,2.2,14.);gl_PointSize=q;
-    glow=dye*on*max(lamps*step(.3,lamps),life.z>.5?.25*smoothstep(0.,.3,night):0.)*min(1.,s*s/(q*q)*1.6+.35)*exp(-d*.00035*damp);
+    // While the sun is still up a red lamp on a mast is a speck. At the strength of the night every tower of Manhattan wore a string of pink beads.
+    glow=dye*on*max(lamps*step(.3,lamps)*(lamps<.9?.14:1.),life.z>.5?.25*smoothstep(0.,.3,night):0.)*min(1.,s*s/(q*q)*1.6+.35)*exp(-d*.00035*damp);
    }`,
   fragmentShader:`varying vec3 glow;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float k=1.-r;gl_FragColor=vec4(glow*(k*k*k*1.5+.10*k),1.);
    #include <colorspace_fragment>

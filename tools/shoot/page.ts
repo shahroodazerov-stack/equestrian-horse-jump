@@ -258,6 +258,9 @@ export async function open(canvas:HTMLCanvasElement){
    const at=(d:number,u:number,l:number):[number,number,number]=>eye!.world?[d,u,l]:[o[1]+fx*d-fz*l,o[33]+u,-o[2]+fz*d+fx*l]
    lens.position.set(...at(e[0],e[1],e[2]));lens.lookAt(...at(e[3],e[4],e[5]))
    const to=at(e[3],e[4],e[5])
+   // The picture begins as far from the lens as it does in the game (web/scene.ts). Three centimetres left so few steps of depth for the
+   // far end of a ring that windows and letters there sank into their walls.
+   lens.near=Math.min(.22,Math.max(.03,.05*Math.hypot(...to.map((v,i)=>v-lens.position.toArray()[i]))));lens.updateProjectionMatrix()
    view.lend(lens,{focus:Math.hypot(...to.map((v,i)=>v-lens.position.toArray()[i])),aperture:e[7]??.02,...(e[8]?{travel:undefined}:{})})
   }
   Object.assign(window,{again:go,view})

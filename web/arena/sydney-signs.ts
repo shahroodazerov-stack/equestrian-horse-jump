@@ -18,7 +18,9 @@ const faces:Record<string,[number,number,Draw]>={
  navy:[620,130,paper('#16264d',(c,w,h)=>{type(c,'HORSLEY PARK',w*.5,h*.5,h*.46,'#e9edf5',.16,500);c.strokeStyle='#c9a24b';c.lineWidth=3;c.strokeRect(9,9,w-18,h-18)})],
  cloth:[240,168,paper('#eceae4',(c,w,h)=>{c.fillStyle='#b32a2f';c.beginPath();c.moveTo(0,h);c.quadraticCurveTo(w*.35,h*.72,w,h*.86);c.lineTo(w,h);c.fill();type(c,'HORSLEY PARK',w*.42,h*.22,h*.15,'#4d5257',.04);type(c,'Main Arena',w*.42,h*.46,h*.25,'#33383c',0,500);mark(c,w*.82,h*.44,h*.2,'#b32a2f','#33383c')})],
  safety:[88,64,(c,w,h)=>{c.fillStyle='#f3f2ec';c.fillRect(0,0,w,h);c.fillStyle='#c0272d';c.fillRect(0,0,w,h*.3);type(c,'STAFF ONLY',w/2,h*.17,h*.2,'#fff',.03);for(let i=0;i<4;i++){c.fillStyle='#565a5d';c.fillRect(8,h*(.42+.13*i),w-16-(i*17)%23,3)}}],
- side:[260,240,(c,w,h)=>{c.fillStyle='#14204a';c.fillRect(0,0,w,h);mark(c,w*.5,h*.4,h*.24,'#7fb5cf','#f0f1ee');type(c,'HORSLEY PARK',w/2,h*.78,h*.13,'#f0f1ee',.1)}]}
+ // The long cloths and the board at the pavilions of the judges.
+ tall:[78,316,(c,w,h)=>{c.fillStyle='#221f4e';c.fillRect(0,0,w,h);mark(c,w*.5,h*.16,w*.30,'#e2952f','#e2952f');c.fillStyle='#d9d8dc';c.fillRect(w*.08,h*.275,w*.84,h*.052);type(c,'HORSLEY',w/2,h*.302,w*.2,'#221f4e',.03,700);type(c,'PARK',w/2,h*.36,w*.2,'#cfcdd6',.1,600);for(let i=0;i<7;i++){c.fillStyle=i%2?'rgba(255,255,255,.05)':'rgba(0,0,0,.12)';c.fillRect(w*((i*.618)%1),0,w*.06,h)}const g=c.createLinearGradient(0,h*.8,0,h);g.addColorStop(0,'rgba(180,150,110,0)');g.addColorStop(1,'rgba(180,150,110,.30)');c.fillStyle=g;c.fillRect(0,h*.8,w,h*.2)}],
+ notice:[72,106,(c,w,h)=>{c.fillStyle='#eceae5';c.fillRect(0,0,w,h);c.fillStyle='#c5342f';c.fillRect(0,0,w,h*.2);type(c,'JUDGES',w/2,h*.105,h*.12,'#fff',.05,700);for(let i=0;i<4;i++){c.fillStyle='#7b7f82';c.fillRect(8,h*(.30+.075*i),(w-16)*[.8,.55,.7,.4][i],2.5)}mark(c,w*.6,h*.8,w*.24,'#35383a','#c5342f')}]}
 export class Signs{
  readonly print=new Print(2048,512)
  face(k:keyof typeof faces|string){const [w,h,draw]=faces[k];return this.print.face(k,w,h,draw)}

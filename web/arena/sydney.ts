@@ -45,10 +45,12 @@ const wide={gum2:.72,gum3:.56,gum4:.84}
 type Gum=keyof typeof wide
 // No two crowns there have one green. Out of ten, three have gone brown at the tips, three are olive, two grey and two so dark that they
 // stand black before the others. Measured on 0865.
-const greens=[[1.12,.84,.44],[.96,.86,.46],[.94,.90,.62],[.50,.62,.36]] as const
+const greens=[[1.20,.90,.76],[1.12,.91,.78],[1.11,.94,.88],[.84,.80,.72]] as const
 const leafOf=(i:number):[number,number,number]=>{const g=greens[[0,0,0,1,1,1,2,2,3,3][Math.floor(10*lot(i,8))]],q=.80+.40*lot(i,9);return [g[0]*q,g[1]*q,g[2]*q]}
 // A round one that has grown up between others is drawn out to three quarters of that.
 const gum=(name:Gum,x:number,z:number,h:number,i:number)=>({kind:'olive' as const,name,x,z,h,w:h*wide[name]*(name==='gum4'&&h>8.5?.80:1)*(.92+.2*lot(i,5)),yaw:6.3*lot(i,6),tint:.78+.34*lot(i,7),dye:leafOf(i)})
+// Behind the fence at the gate stand none of the gums but dense dark crowns, planted there when the place was built (photograph 0053).
+const shady=([[20,84,12.5],[12.5,79,10.8],[5,86,14],[-3.5,80.5,11.6],[-11.5,88,14.4],[-19,82,12.2],[28,93,13],[16,98,15],[-1,99,15.4],[-17,99,14]] as const).map(([x,z,h],i)=>({kind:'olive' as const,name:'oak'+(1+i%2)+'+',x,z,h,w:h*(.86+.22*lot(i,41)),yaw:6.3*lot(i,42),tint:.95+.3*lot(i,43),dye:[1.40+.3*lot(i,44),1.62+.3*lot(i,45),1.40] as [number,number,number]}))
 // x, z and height of those that stand alone, from the photographs of 2024 and the aerial picture.
 const lone:readonly (readonly [Gum,number,number,number])[]=[
  ['gum4',-96,-126,17.5],['gum3',-88.5,-122,13.5],['gum2',-101,-133,14],['gum4',-91,-119.5,6.5],['gum4',-79,-124,13.2],['gum2',-74.5,-128,12.4],['gum4',-66,-121.5,13.8],['gum4',-62,-124,7.2],
@@ -62,7 +64,7 @@ const belt=[...lone.map(([name,x,z,h],i)=>gum(name,x,z,h,i+400)),
  // Up the road on the left they stand closer.
  ...Array.from({length:62},(_,i)=>{const deep=lot(i,22),young=i%4===3;return gum(young||i%4===1?'gum4':i%4===2?'gum2':'gum3',-99-40*deep,-108+146*lot(i,21),young?4.5+4.5*lot(i,23):(10.5+7*lot(i,23)**1.5)*(.86+.2*deep),i+200)})]
 const brush=Array.from({length:90},(_,i)=>{const u=lot(i,11),h=1.0+1.7*lot(i,12)**2;return {kind:'scrub' as const,x:-130+258*u,z:-121-34*lot(i,13)-9*Math.sin(u*7),h,w:h*1.2,yaw:6.3*lot(i,14),tint:.6+.35*lot(i,15)}})
-export const sydney:Setting={fair:null,whole,land:{pit:[56,74],plants:[...belt,...brush],
+export const sydney:Setting={fair:null,whole,land:{pit:[56,74],plants:[...belt,...shady,...brush],
  house:{kind:1,walls:[[brick,0xa06a50],[brick,0x8c5a44],[render,0xddd3bf],[brick,0xb18666]],roofs:[[clay,0x8a5140],[sheet,0x7f8b8e],[clay,0x5d4a43]],trim:[0xefece2],storey:2.8,pitch:.42},
  office:{kind:0,walls:[[render,0xe2d8c2],[sheet,0xc9cbc4]],roofs:[[sheet,0xb8bfbf]],trim:[0xe9e8e1],storey:3.6,pitch:.12}
 }}

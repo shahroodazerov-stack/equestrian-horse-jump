@@ -12,7 +12,7 @@ export const stands=(x:number,z:number)=>x>300&&x<420&&z>205&&z<560
 // Nothing grows on the lawn before it.
 export const apron=(x:number,z:number)=>x>262&&x<326&&z>288&&z<440
 export function tribune(b:Body,low:boolean){
- const f=new Face(b,317.05,6,367.8,-1.431),stone=paint('render',0xf0daae),band=paint('render',0xf0e2c0),pale=paint('render',0xdedad0),white=paint('fibre',0xffffff),step=paint('concrete',0xb4b3ae),plank=paint('fibre',0xd3dae0),dark=paint('concrete',0x4c4e54),slate=paint('sheet',0x39434d),zinc=paint('sheet',0x555f68),glass=paint('glass',0x35434a),frame=paint('fibre',0xe9e9e4),under=paint('render',0xa8946c),foot=paint('render',0xcdb98f),wood=paint('timber',0x6b5b4c),panes=[0x35434a,0x4a5a62,0x5f7078,0x2a3338].map(c=>paint('glass',c)),iron=paint('steel',0xdfe2e2)
+ const f=new Face(b,317.05,6,367.8,-1.431),stone=paint('render',0xfdf0d2),band=paint('render',0xfff6e2),pale=paint('render',0xdedad0),white=paint('fibre',0xffffff),step=paint('concrete',0xb4b3ae),plank=paint('fibre',0xd3dae0),dark=paint('concrete',0x4c4e54),slate=paint('sheet',0x39434d),zinc=paint('sheet',0x555f68),glass=paint('glass',0x5d727b),frame=paint('fibre',0xe9e9e4),under=paint('render',0xbfae8a),foot=paint('render',0xe2d3b0),wood=paint('timber',0x6b5b4c),panes=[0x5d727b,0x7e939b,0x98a9ad,0x46565e].map(c=>paint('glass',c)),iron=paint('steel',0xdfe2e2)
  const W=54.5
  // A hat of zinc with wide dark eaves and a mast on it.
  const hat=(u:number,o:number,w:number,d:number,y:number,rise:number,over:number,mast:number)=>{const P=(s:number,t:number,v:number):P3=>f.at(u+s*(w/2+over),v,o+t*(d/2+over)),T=f.at(u,y+rise,o)

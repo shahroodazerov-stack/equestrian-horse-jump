@@ -503,9 +503,34 @@ const settleShader=`
  // fine is a point of the finished picture, pixel one of the scene. On a slow machine the scene
  // has fewer, and the pictures of the last moments fill in what lies between them.
  uniform vec2 pixel,shake,fine;
- uniform mat4 before;
+ uniform mat4 before,after;
  uniform float gain,keep,zoom;
  ${unproject}
+ // Whether something near stood before this place in the last picture. No distances are kept from there, but nearly all that is close to the
+ // lens stands still: where would a thing on that old line of sight, so and so far off, be now, and is there something at that distance now?
+ // The sand behind a fence that he has just jumped kept the colours of its poles as pale and dark lanes, because sand has crumbs of every
+ // tone and none of those colours seemed wrong.
+ float covered(vec2 was,float here){
+  vec4 n=after*vec4(was*2.-1.,-1.,1.),f=after*vec4(was*2.-1.,1.,1.);vec3 from=n.xyz/n.w,way=normalize(f.xyz/f.w-from);way/=max(.1,-way.z);
+  float d=.44;
+  for(int i=0;i<8;i++,d*=1.3){
+   if(d>here*.7)break;
+   float g=d;
+   for(int j=0;j<3;j++){
+    vec3 p=from+way*(g+from.z);if(p.z>-.05)break;
+    vec2 q=(vec2(projection[0][0],projection[1][1])*p.xy/-p.z-projection[2].xy)*.5+.5;
+    if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))break;
+    // From here on nothing has moved by more than a point or two.
+    if(j==0&&length((q-at)/pixel)<2.)return 0.;
+    float z=distanceAt(q),t=abs(z+p.z);
+    // The pair does not stand still and has its own mask.
+    if(t<.02+.03*z)return step(.9,texture2D(src,q).a);
+    if(t>.28*z||z>here*.8)break;
+    g=z;
+   }
+  }
+  return 0.;
+ }
  // Compressed luminance and two colour differences.
  vec3 pack(vec3 c){c=max(c,0.)*gain;vec3 y=vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));return y/(1.+y.x);}
  vec3 unpack(vec3 y){
@@ -572,8 +597,9 @@ const settleShader=`
   vec3 centre=.5*(a+b),half_=.5*(b-a)+.0008,off=old.xyz-centre,r=abs(off/half_);
   float beyond=max(r.x,max(r.y,r.z));
   if(beyond>1.)old.xyz=centre+off/beyond;
-  // What the pair has just left was never seen before.
+  // What the pair has just left was never seen before, nor what a pole uncovers that goes by close to the lens.
   float left=pair?0.:smoothstep(.02,.3,1.-old.a);
+  if(!pair&&left<1.&&length((was-at)/pixel)>1.5){float here_=distanceAt(nearest);if(here_>.9)left=max(left,covered(was,here_));}
   old.a=clamp(old.a,alow,ahigh);
   float moved=length((was-at)/pixel);
   float share=mix(.07,.13,smoothstep(1.,14.,moved));
@@ -909,7 +935,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
  const shutter=make(shutterShader,{travel:{value:travel},swung:{value:swung},longest:{value:26}})
- const settle=steady?make(settleShader,{fine:{value:new T.Vector2()},zoom:{value:1},past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
+ const settle=steady?make(settleShader,{fine:{value:new T.Vector2()},zoom:{value:1},past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},after:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
  const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector3(0,0,1)},fill:{value:0},leaf:{value:0},toe:{value:0},stray:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55',KNEE:`vec2(${knee.join()})`})
  grade.vertexShader=openShader
@@ -1044,7 +1070,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    if(settle&&!shot.overlay){
     const u=settle.uniforms,[from,to]=last.frames%2?gathered:[gathered[1],gathered[0]]
     // From this view to the last picture.
-    u.before.value.multiplyMatrices(last.clip,eye.matrixWorld)
+    u.before.value.multiplyMatrices(last.clip,eye.matrixWorld);u.after.value.copy(u.before.value).invert()
     u.moves.value=limbs?.field.texture??null
     u.gain.value=(world.userData.exposure??1)*(shot.exposure??1)
     u.keep.value=Number(last.frames>0)
