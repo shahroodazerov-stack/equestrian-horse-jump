@@ -626,9 +626,9 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    // patches. Only the sun makes them, so there are none in the shade of a roof.
    {float far_=smoothstep(.006,.022,px);
     if(far_>.01){float rough_=.55+.9*smoothstep(.30,.70,.6*groundNoise(q*.23+71.)+.4*a2_),fine_=1.-smoothstep(.05,.14,px),
-     lump_=1.15*(groundNoise(vec2(comb_.x*3.1,comb_.y*.8)+17.)-.5)+.95*(groundNoise(q*5.3+61.)-.5)+.95*(groundNoise(q*12.7+3.)-.5)*fine_;
+     lump_=.62*(groundNoise(vec2(comb_.x*3.1,comb_.y*.8)+17.)-.5)+.70*(groundNoise(q*5.3+61.)-.5)+1.15*(groundNoise(q*12.7+3.)-.5)*fine_;
      // The dark is deep and narrow, the light wide and pale: dry sand on top, the shade of a clod behind it.
-     lump_=lump_>0.?.62*lump_:1.32*lump_;sandLow=max(.20,1.+far_*rough_*lump_)*mix(vec3(1.),vec3(1.05,1.,.88),far_*clamp(-lump_,0.,1.));}}`:''}
+     lump_=lump_>0.?.55*lump_:1.05*lump_;sandLow=vec3(max(.35,1.+far_*rough_*lump_));}}`:''}
    ${rake.chips&&near?`// Felt, cut small, holds this sand together. The flakes come to the top and lie there like leaves: pale, each at its own slant,
    // with its shadow on one side. From twenty metres they are one colour with the sand.
    {float seen_=1.-smoothstep(.006,.020,px),over_=0.,foot_=0.;vec2 tip_=vec2(0.);
