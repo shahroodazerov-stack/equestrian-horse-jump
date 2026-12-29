@@ -47,6 +47,16 @@ constexpr f32 kStripHeight = 1.46f;
 // down. (columns + 1) * (rows + 1) corners for each, row by row.
 void hang(Span<const Cloth> cloths, u32 columns, u32 rows, f64 seconds, Span<f32> positions, Span<f32> normals);
 
+// Open water in a pool under a crosswind, with rings where a hoof has gone in. `rest` holds four runs of `count` numbers, count a
+// multiple of four: x, z, the height at rest, and how freely the water moves there, 0 at the boards and 1 away from them.
+struct Splash {
+  f32 x, z;
+  f32 age; // seconds since the hoof
+};
+constexpr u32 kMostSplashes = 16;
+// Heights go into y of the positions, foam into the fourth part of the colours. True when there is foam anywhere.
+bool ripple(Span<const f32> rest, Span<const Splash> hits, f64 seconds, u32 corners, Span<f32> positions, Span<f32> normals, Span<f32> colours);
+
 // The print of one shoe, with how far it has pressed itself in by now.
 struct Print {
   f32 x, v, sin, cos;

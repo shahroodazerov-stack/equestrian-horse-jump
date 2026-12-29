@@ -332,6 +332,8 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   if(fresh){fresh=false;if(!software)ready.begin(readying())}
   if(ready.open)ready.finish()
  }
+ // The next course is built anew, also when it is the one that stands.
+ function forget(){horse=-1}
  // Another camera may take over the picture, or photograph a single pose
  // from anywhere through the same optics.
  let guest:{eye:T.PerspectiveCamera,shot:Partial<Shot>}|undefined
@@ -341,7 +343,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false,rider=0){
   works.finish();reflection?.update(r,eye)
   picture!(sc,eye,shot)
  }
- return {optics,stands,iris:()=>picture?.iris()??[1,1],jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){works.finish();return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareInParts,
+ return {forget,optics,stands,iris:()=>picture?.iris()??[1,1],jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){works.finish();return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareInParts,
   // The building in parts, see view/parts.ts: whether some is left, the next part, the shaders
   // named to the driver, whether it has them all, the way of the place to the card, and whether all is ready for the ride.
   steps:{get open(){return works.open},next:()=>{const from=performance.now();do works.step();while(works.open&&performance.now()-from<12)},shaders,linked:()=>linked(r),share:()=>share(r),lay,get done(){return !works.open&&!fresh&&!ready.open}},

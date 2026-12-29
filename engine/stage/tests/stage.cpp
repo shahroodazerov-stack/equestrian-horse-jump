@@ -229,6 +229,35 @@ EQ_TEST(cloths_hang_by_their_seams) {
   }
   SAME_BITS("stage.cloths", all);
 }
+EQ_TEST(water_stands_still_at_the_boards_and_rings_run_out) {
+  ScratchScope s;
+  constexpr u32 wide = 21, deep = 13, count = wide * deep, room = (count + 3) & ~3u;
+  Span<f32> rest = s.make<f32>(4 * room), at = s.make<f32>(3 * count), normal = s.make<f32>(3 * count), colour = s.make<f32>(4 * count);
+  for (u32 i = 0; i < count; i++) {
+    const f32 x = f32(i % wide) * .1f - 1, z = f32(i / wide) * .1f - .6f;
+    rest[i] = x, rest[room + i] = z, rest[2 * room + i] = .052f, rest[3 * room + i] = i % wide == 0 || i % wide == wide - 1 ? 0.f : 1.f;
+    colour[4 * i] = 5;
+  }
+  const Splash hits[2] = {{.2f, .1f, .3f}, {-.5f, 0, 1.7f}};
+  EXPECT(!ripple(rest, {hits, 0}, 812.5, count, at, normal, colour));
+  f32 plain = 0;
+  for (u32 i = 0; i < count; i++) plain = max(plain, abs(at[3 * i + 1] - .052f));
+  EXPECT(plain > .003f && plain < .0101f);
+  EXPECT(ripple(rest, hits, 812.5, count, at, normal, colour));
+  f32 high = 0;
+  for (u32 i = 0; i < count; i++) {
+    const f32* n = &normal[3 * i];
+    EXPECT_NEAR(n[0] * n[0] + n[1] * n[1] + n[2] * n[2], 1, 1e-5);
+    EXPECT(colour[4 * i] == 5 && colour[4 * i + 3] >= 0 && colour[4 * i + 3] <= 1);
+    if (i % wide == 0) EXPECT(at[3 * i + 1] == .052f && n[1] == 1 && colour[4 * i + 3] == 0);
+    high = max(high, at[3 * i + 1] - .052f);
+  }
+  EXPECT(high > plain + .003f);
+  // The second hoof was too long ago to be seen, so it leaves nothing.
+  Span<f32> again = s.make<f32>(3 * count);
+  ripple(rest, {hits, 1}, 812.5, count, again, normal, colour);
+  for (u32 i = 0; i < count; i++) EXPECT(again[3 * i + 1] == at[3 * i + 1]);
+}
 EQ_TEST(grass_squares_from_near_to_far_and_asked_for_once) {
   ScratchScope s;
   constexpr u32 all = kGrassAcross * kGrassAcross;

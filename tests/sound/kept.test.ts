@@ -55,6 +55,8 @@ test('A source waits for a long take, begins where it would be by then, and may 
   assert.deepEqual([soon,late,part,loop,gone,over,c].map(s=>s.said),[['start 9,1','stop 12'],['start 5.25,1.5'],['start 5.25,1.5,2.5'],['start 5.25,20'],[],[],['start 6,0']]);assert.equal(ended,2)
   put(new Kept(wave(60_000),24000,-20),file,1);assert.deepEqual(file.said,['start 1,0'])
   put(new Kept(wave(9000),24000,-20),short,6);assert.deepEqual(short.said,['start 6,0'])
+  // A footfall that was due half a second before the sound card began: a time below nought would be an error.
+  const early=new Source({currentTime:0,startRendering(){}} as {currentTime:number});put(new Kept(wave(9000),24000,-20),early,-.495);assert.deepEqual(early.said,['start 0,0'])
  }finally{own.AudioBuffer=before;setEngine(undefined)}
 })
 test('What another core has packed is the same to the bit',()=>{

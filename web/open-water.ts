@@ -3,6 +3,8 @@ import type {Course,Gate} from '../content/courses'
 import {box,V,rod} from './mesh'
 import {sow,type Kind} from './flora'
 import {stops} from '../content/circuit'
+import {engine} from './engine/engine'
+import {rippling} from './engine/stage'
 
 type Contact={tick:number,x:number,z:number}
 const lath=0xf6f3ea
@@ -45,7 +47,9 @@ export function surface(geometry:T.PlaneGeometry,g:Gate){
  }
  for(const a of [p,n,c])(a as T.BufferAttribute).setUsage(T.DynamicDrawUsage)
  const P=p.array as Float32Array,N=n.array as Float32Array,C=c.array as Float32Array
- let hits:Contact[]=[],last=NaN
+ const e=engine(),core=e&&rippling(e,[0,1].map(k=>Float32Array.from({length:p.count},(_,i)=>P[3*i+2*k])).concat(base,taper),p as T.BufferAttribute,n as T.BufferAttribute,c as T.BufferAttribute)
+ if(core)geometry.addEventListener('dispose',()=>core.free())
+ let hits:Contact[]=[],last=NaN,foamy=true
  function clear(){hits=[];last=NaN}
  function add(x:number,v:number,tick:number){
   const u=x-g.p[0],w=v-g.p[1],a=u*g.d[1]-w*g.d[0],b=u*g.d[0]+w*g.d[1]
@@ -61,6 +65,7 @@ export function surface(geometry:T.PlaneGeometry,g:Gate){
   if(tick===last)return
   last=tick
   const time=tick/120
+  if(core){const was=foamy;foamy=core.draw(time,hits,tick);p.needsUpdate=n.needsUpdate=true;if(was||foamy)c.needsUpdate=true;return}
   for(let i=0;i<p.count;i++){
    const x=P[3*i],z=P[3*i+2],s=taper[i]
    // Crosswind over longer capillary bands. Use the analytic slope
