@@ -23,7 +23,11 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  // The green of its conifers beside the scans, which were made in autumn.
  needles?:readonly [number,number,number],
  // Ground steeper than `steep` inside the box [x0,z0,x1,z1] is overgrown, a plant every `gap` metres.
- thickets?:{box:readonly [number,number,number,number],gap:number,steep:number,over?:number,spires?:number,low?:readonly string[]}[],
+ thickets?:{box:readonly [number,number,number,number],gap:number,steep:number,over?:number,spires?:number,low?:readonly string[],
+  // Only on the higher presets.
+  rich?:boolean}[],
+ // Behind this line, from z to z, bare rock is the exception: gardens, walls and macchia fill what the houses leave.
+ overgrown?:readonly [number,number],
  // How high a crown may reach above zero at a place, for walls that in fact stand free over the wood at their foot.
  crown?:(x:number,z:number)=>number|undefined,
  // The survey has a point every fifteen metres and turns a wall of rock into a slope: what the ground really is there.

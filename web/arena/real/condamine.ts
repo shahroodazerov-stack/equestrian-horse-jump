@@ -23,7 +23,7 @@ const calm=(c:number,k=.5)=>{const r=c>>16,g=c>>8&255,b=c&255,l=.3*r+.59*g+.11*b
 const plaster=(...c:number[]):Skin[]=>c.map(v=>[render,calm(v)] as const)
 const flat=(kind:number,awning:keyof typeof cloth|undefined,wall:number,trim:number,o:Partial<Style>={}):Partial<Style>=>({kind:kind+100*(awning?cloth[awning]:0),walls:plaster(wall),trim:[calm(trim)],roofs:[[gravel,0xb9b2a4]],deck:[gravel,0xb4ada0],storey:3.1,...o})
 const known:Record<string,Partial<Style>>={
- 'Le Shangri-La':flat(front.long+parapet.solid,'white',0xd3b48c,0xe4dac6),
+ 'Le Shangri-La':flat(front.long+parapet.glass,'white',0xd3b48c,0xe9e0cf),
  'Palais Héraclès':flat(front.loggia+parapet.solid,'blue',0xf0dfae,0xf2e6c4),
  'Les Caravelles':flat(front.frame,'blue',0x9c5c42,0xa8a397),
  'Ermanno Palace':flat(front.long+parapet.glass,'plain',0xb7a68a,0xd9cfb8),

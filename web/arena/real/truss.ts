@@ -15,19 +15,19 @@ import {fly} from './flag-cloth'
 const {sin,cos,PI,hypot,max,min,round,floor,abs,ceil}=Math
 const alu=()=>paint('zinc',0xc6cacb),black=()=>paint('steel',0x15171a)
 // Four chords and the zigzag between them, `s` metres square, from a to c.
-export function truss(k:Work,a:P3,c:P3,s=.4,m=alu()){
+export function truss(k:Work,a:P3,c:P3,s=.4,m=alu(),stout=1){
  const {b,low}=k,d=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],l=hypot(...d),t=d.map(v=>v/l) as unknown as P3
  const flat=abs(t[1])>.9?[1,0,0]:[0,1,0],cross=(p:readonly number[],q:readonly number[])=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],e=cross(t,flat),n=hypot(...e),u=e.map(v=>v/n),v=cross(u,t)
  const at=(w:number,i:number,j:number):P3=>[0,1,2].map(q=>a[q]+t[q]*w+(u[q]*i+v[q]*j)*s/2) as unknown as P3
  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]] as const
- for(const [i,j] of corners)b.pipe(m,[at(0,i,j),at(l,i,j)],.026,low?3:5)
+ for(const [i,j] of corners)b.pipe(m,[at(0,i,j),at(l,i,j)],.026*stout,low?3:5)
  const step=s*(low?2:1.15),count=max(1,round(l/step))
- for(let q=0;q<4;q++){const [i,j]=corners[q],[g,h]=corners[(q+1)%4];for(let w=0;w<count;w++){const p=at(l*w/count,w%2?i:g,w%2?j:h),r=at(l*(w+1)/count,w%2?g:i,w%2?h:j);b.bar(m,p,r,.018,.018,false)}}
+ for(let q=0;q<4;q++){const [i,j]=corners[q],[g,h]=corners[(q+1)%4];for(let w=0;w<count;w++){const p=at(l*w/count,w%2?i:g,w%2?j:h),r=at(l*(w+1)/count,w%2?g:i,w%2?h:j);b.bar(m,p,r,.018*stout,.018*stout,false)}}
 }
 // A tower of truss on outriggers with water ballast. Returns its head.
-export function tower(k:Work,x:number,y:number,z:number,h:number,o:{s?:number,ballast?:boolean,yaw?:number}={}):P3{
+export function tower(k:Work,x:number,y:number,z:number,h:number,o:{s?:number,ballast?:boolean,yaw?:number,stout?:number}={}):P3{
  const {b,low}=k,{s=.42,yaw=.1}=o,m=alu(),f=new Face(b,x,y,z,yaw)
- truss(k,[x,y+.3,z],[x,y+h,z],s,m)
+ truss(k,[x,y+.3,z],[x,y+h,z],s,m,o.stout)
  for(const a of [0,PI/2]){const g=new Face(b,x,y,z,yaw+a);g.box(m,-1.25,1.25,.18,.30,-.06,.06,'');for(const u of [-1.2,1.2]){g.box(paint('timber',0xa98a5f),u-.22,u+.22,0,.05,-.22,.22,'b');b.pipe(m,[g.at(u,.05,0),g.at(u,.34,0)],.03,low?3:5);if(!low)b.pipe(m,[g.at(u*.9,.3,0),[x,y+2.2,z]],.02,4)}}
  if(o.ballast!==false)for(const [u,v] of [[-.75,.75],[.75,-.75]])f.box(paint('sheet',0xe5e6e3),u-.5,u+.5,.02,.98,v-.5,v+.5,'b')
  f.box(m,-s/2-.06,s/2+.06,h,h+.12,-s/2-.06,s/2+.06,'')
@@ -94,7 +94,7 @@ function halo(list:readonly Lens[],level:number,spill=1){
 // ---------------------------------------------------------------- scaffold with seats
 export type Rows={x:number,z:number,y?:number,yaw:number,w:number,rows:number,up?:number,back?:number,first?:number,
  // Colour of a seat by its row and number. Without it one sits on planks.
- seat?:(u:number,row:number)=>number,full:number,seed:number,skirt?:number,aisles?:readonly number[],plank?:number,shade?:number}
+ seat?:(u:number,row:number)=>number,full:number,/* Sold out: a gap here and there is somebody who fetches a drink. */packed?:boolean,seed:number,skirt?:number,aisles?:readonly number[],plank?:number,shade?:number}
 // A hired stand: treads on scaffold tube, single shells in rows, stairs between the blocks.
 export function scaffoldStand(k:Work,p:Rows){
  const {b,low}=k,{y=0,yaw,w,rows,up=.36,back=.84,first=1.05,seed,full,aisles=[]}=p,f=new Face(b,p.x,y,p.z,yaw),tread=paint('timber',p.plank??0x8d8579),tube=alu(),r=(i:number,j=0)=>lot([seed,i,j]),free=(u:number)=>aisles.every(a=>abs(u-a)>.62)
@@ -102,7 +102,7 @@ export function scaffoldStand(k:Work,p:Rows){
   f.box(tread,-w/2,w/2,v-.05,v,o-back+.02,o,'k');f.box(paint('sheet',0x9da2a3),-w/2,w/2,v-up+.01,v-.05,o-.02,o,'ktb')
   const pitch=low?1.02:.51;for(let u=-w/2+.34;u<w/2-.2;u+=pitch){if(!free(u))continue
    if(p.seat)k.seats.push([...f.at(u,v,o-.44),yaw,p.seat(u,j),p.shade??1]);const e=1-min(1,abs(u)/(w/2))**6*.5
-   if(r(round(u*20),j+3)<full*e*(.72+.5*sin(u*.55+j*1.3)**2))k.person(...f.at(u,v,o-.40),true,yaw)}
+   if(p.packed?r(round(u*20),j+3)<.975:r(round(u*20),j+3)<full*e*(.72+.5*sin(u*.55+j*1.3)**2))k.person(...f.at(u,v,o-.40),true,yaw)}
   if(!p.seat)f.box(paint('timber',0xb59b73),-w/2+.1,w/2-.1,v+.40,v+.45,o-.6,o-.3,'')}
  for(const a of aisles)for(let j=0;j<rows;j++)f.box(paint('sheet',0xb9bdbd),a-.5,a+.5,first+(j-1)*up+up/2-.04,first+(j-1)*up+up/2,-j*back-.02,-j*back+.26,'b')
  const H=first+(rows-1)*up,D=-rows*back,n=max(2,round(w/2.57))

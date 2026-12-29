@@ -11,7 +11,7 @@ export const parapet={any:0,solid:1000,glass:2000,bars:3000} as const
 export const bays='mod(style,100.)==10.?6.2:mod(style,100.)==11.?3.7:mod(style,100.)==12.?3.1:mod(style,100.)==13.?3.0:mod(style,100.)==15.?3.3:3.2'
 // After dark the lamps of the streets paint the foot of every house orange. In the half hour after sunset (0059) they are only just on: a
 // little of it by the doors, and the fronts above stand violet in what is left of the sky.
-export const streets='if(night>.5&&night<1.1&&wallN.y<.5)glow+=wall*vec3(1.,.50,.17)*(.055*(.62+.38*cos(u*.23+seed*40.))*exp(-v/3.2)+.0012);'
+export const streets='if(night>.5&&night<1.1&&wallN.y<.5&&style>-.5&&vKind.w>-500.)glow+=wall*vec3(1.,.50,.17)*(.055*(.62+.38*cos(u*.23+seed*40.))*exp(-v/3.2)+.0012);'
 export const fronts=/* glsl */`else if(style>9.5){
     float shut_=floor(style/1000.),awn=floor((style-1000.*shut_)/100.),kin=mod(style,100.),calm=smoothstep(.07,.34,px),lie=smoothstep(-.6,.6,v-shadeTop);
     if(kin>14.5){
@@ -42,8 +42,8 @@ export const fronts=/* glsl */`else if(style>9.5){
      float haze_=smoothstep(.34,1.05,px);
      float deep_=kin<10.5?1.5:kin<11.5?1.15:kin<12.5?.20:.75,edge=kin<10.5?.34:kin<11.5?.26:kin<12.5?.40:.42,side=kin<10.5?w*.5-.08:kin<11.5?w*.5-.40:kin<12.5?w*.5-.15:w*.5-.03;
      // The narrow end of such a house is a plain wall with one row of small balconies in it.
-     float gable=step(L,17.)*step(L+1.,H)*(kin<11.5?step(h1(seed*19.),.75):0.),mid_=step(abs(cu-floor(cols*.5)),.1);side=mix(side,min(side,1.35),gable);
-     float hole=inside(max(abs(fu)-side,max(edge-fv,fv-(s-.03))),px);hole=mix(hole,(2.*side/w)*(1.-edge/s),smoothstep(.5,1.4,px/s*2.))*mix(1.,mid_,gable);
+     float gable=step(L,17.)*step(L+1.,H)*(kin<11.5?step(h1(seed*19.),.75):0.),mid_=step(abs(cu-floor(cols*.5)),.1);side=mix(side,min(side,1.35),gable);gable*=1.-behind_;if(behind_>.5){edge=0.;side=w*.5+.01;}
+     float hole=behind_>.5?1.:inside(max(abs(fu)-side,max(edge-fv,fv-(s-.03))),px);if(behind_<.5)hole=mix(hole,(2.*side/w)*(1.-edge/s),smoothstep(.5,1.4,px/s*2.))*mix(1.,mid_,gable);
      float litf=clamp(1.-deep_*drop_.y/(s-edge),.0,1.)*clamp(1.-deep_*abs(drop_.x)/(2.*side),0.,1.);
      float lit=smoothstep(-px-.05,px+.05,(s-.03)-fv-deep_*drop_.y)*smoothstep(-.1,.1,side-abs(fu+deep_*drop_.x));lit=mix(lit,litf,haze_);
      float doorw=kin<10.5?abs(abs(fu)-side*.52)-side*.36:kin<12.5?abs(fu)-side*.72:abs(fract(fu/1.5+.5)-.5)*1.5-.70,door=mix(inside(max(doorw,fv-min(s-.3,2.45)),px),.52,haze_);
@@ -52,20 +52,20 @@ export const fronts=/* glsl */`else if(style>9.5){
      // What the edge of the floor and what the parapet is made of.
      vec3 face=kin<10.5||kin>12.5?vTrim*(.92+.14*broad):kin<11.5?wall:vTrim*(.90+.16*broad);wall=gable>.5?wall:kin<11.5&&kin>10.5?wall:face;
      wall=mix(wall,back,hole);glassy=hole*door*(1.-cur);sunlit*=mix(1.,lit,hole);crease=mix(1.,mix(.66,.92,clamp((s-fv)/(s-edge),0.,1.)),hole*(kin>11.5&&kin<12.5?.3:1.));
-     float kr=shut_>2.5?.9:shut_>1.5?.6:shut_>.5?.1:h1(seed*41.)*.8,top_=edge+(kin>11.5&&kin<12.5?.92:1.02),rail=hole*mix(inside(fv-top_,px),(1.02)/(s-edge),haze_);
+     float kr=shut_>2.5?.9:shut_>1.5?.6:shut_>.5?.1:h1(seed*41.)*.8,top_=edge+(kin>11.5&&kin<12.5?.92:1.02),rail=(1.-behind_)*hole*mix(inside(fv-top_,px),(1.02)/(s-edge),haze_);
      float full=kin<10.5?(kr<.36?1.:kr<.70?.40:.42):kin<11.5?(h1(cu*2.7+seed*3.)<.55?1.:.40):kin<12.5?1.:.55;
      vec3 stuff=kin<10.5?(kr<.36?vTrim*.95:kr<.70?vec3(.30,.38,.38):vec3(.42,.42,.40)):kin<11.5?(full>.9?vTint.rgb*tex*.97:vec3(.16,.17,.17)):kin<12.5?vTint.rgb*tex:vec3(.17,.20,.22);
      if(kin<10.5&&kr>.70)full*=mix(step(.55,fract(fu*7.)),.45,smoothstep(.03,.10,px))*1.6;
      wall=mix(wall,stuff,rail*full);sunlit=mix(sunlit,lie,rail*full);glassy*=1.-rail*full*.9;crease=mix(crease,1.,rail*full);
      // A rail on top of the parapet catches the light.
-     wall=mix(wall,vec3(.55),hole*inside(abs(fv-top_)-.03,px)*(1.-calm)*.8);
+     wall=mix(wall,vec3(.55),(1.-behind_)*hole*inside(abs(fv-top_)-.03,px)*(1.-calm)*.8);
      // Awnings, let down where somebody is at home: one here, three in a row there.
      float choice=awn>.5?awn:floor(h1(seed*73.)*9.),some_=awn>.5?.34:.20,here=step(h1(floor(cu*.5+cv*.37)*3.3+cv*19.1+seed*61.),some_)*step(.12,id);
-     if(choice<6.5&&choice>.5&&kin<12.5){vec3 dye=choice<1.5?vec3(.030,.17,.50):choice<2.5?vec3(.80,.53,.05):choice<3.5?vec3(.70,.67,.60):choice<4.5?vec3(.62,.20,.05):choice<5.5?vec3(.04,.19,.11):vec3(.46,.38,.26);
+     if(choice<6.5&&choice>.5&&kin<12.5&&behind_<.5){vec3 dye=choice<1.5?vec3(.030,.17,.50):choice<2.5?vec3(.80,.53,.05):choice<3.5?vec3(.70,.67,.60):choice<4.5?vec3(.62,.20,.05):choice<5.5?vec3(.04,.19,.11):vec3(.46,.38,.26);
       float fall_=kin>11.5?.7:.75+.75*id2,aw=inside(max(abs(fu)-side*.94,abs(fv-(s-.06-fall_*.5))-fall_*.5),px);aw=mix(aw*here,some_*.17,haze_)*mix(1.,mid_*.6,gable);
       wall=mix(wall,dye*(.86+.22*smoothstep(s-.06-fall_,s-.06,fv)),aw);sunlit=mix(sunlit,lie,aw);glassy*=1.-aw;crease=mix(crease,1.,aw);}
      // Pots and hedges that hang over the edge, most of them on the top floor.
-     float green_=step(h1(cu*5.3+cv*3.1+seed*7.),cv>rows-1.5?.60:.13)*hole*inside(max(abs(fu)-side*.8,abs(fv-top_-.18-.22*noise(vec2(u*2.7,cv)))-.34*noise(vec2(u*3.9+4.,cv*3.))),px)*(kin>12.5?0.:1.)*(1.-haze_*.6);
+     float green_=(1.-behind_)*step(h1(cu*5.3+cv*3.1+seed*7.),cv>rows-1.5?.60:.13)*hole*inside(max(abs(fu)-side*.8,abs(fv-top_-.18-.22*noise(vec2(u*2.7,cv)))-.34*noise(vec2(u*3.9+4.,cv*3.))),px)*(kin>12.5?0.:1.)*(1.-haze_*.6);
      wall=mix(wall,vec3(.045,.085,.022)*(.7+.7*noise(vec2(u,v)*6.)),green_);sunlit=mix(sunlit,lie,green_*.8);glassy*=1.-green_;
      roughly=mix(.86,.5,rail*(1.-full));// A lit room shines through its curtain as well, weaker, and no two of them have the same bulb.
      float lit_=fogDensity>8.5?.11:max(some,.55);glow+=night*hole*door*mix(1.,.40,cur)*(1.-rail*full*.9)*mix(step(.58,id2)*step(1.-lit_,fract(id*57.3+id2*31.7))*(.35+1.1*fract(id*23.1+id2*5.7)),.33*lit_,haze_)*(fogDensity>8.5?mix(vec3(1.,.70,.42),vec3(.94,.92,.86),fract(id2*17.3+id*7.9))*(.03+.14*fract(id*91.7+id2*13.1)):mix(vec3(1.,.58,.25),vec3(1.,.84,.60),fract(id2*17.3))*.21);mirror=kin>12.5?.10:.09;lean=mix(lean,vec2(0.),hole);blur=smoothstep(.05,.4,px);

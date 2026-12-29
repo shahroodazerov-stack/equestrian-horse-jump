@@ -61,13 +61,15 @@ export function tied(k:Work,f:Face,u:number,v0:number,v1:number,o:number,side:-1
 // ---------------------------------------------------------------- pagoda
 export type Pagoda={u:number,o?:number,s:number,d?:number,h:number,rise:number,v?:number,cloth?:number,hem?:number,
  // Which sides have a wall: k back, l r sides, f front. Small letters for a closed one, `t` curtains tied to the posts in front.
- walls?:string,wall?:number,post?:Mat}
+ walls?:string,wall?:number,post?:Mat,
+ // How much of its slope is straight, 0 to 1. A small tent hangs in a curve from its mast, a large one is stretched.
+ taut?:number}
 export function pagoda(k:Work,f:Face,p:Pagoda){
  const {b,low}=k,{u,o=0,s,d=s,h,rise,v=0,hem=.34}=p,A=paint('canvas',p.cloth??0xdcdcd5),B=paint('canvas',0xdbd9d0),P=p.post??white(),n=low?2:s<3?4:8,m=low?3:6,U=s/2,O=d/2,co=o-O,walls=p.walls??''
  // Cloth that is pulled up a mast: steep at the point, nearly flat at the edge, and it hangs in between the four hips.
  // It is laced down at the four posts, and from there and from the point creases run over it: each tent was put up by other hands.
  const own=lot([u,f.x+o,f.z+s])*6.3,crease=low?0:.016+.014*lot([f.z+u,s,o]),rumple=(i:number,t:number,e:number)=>crease*sin(PI*min(1,.16+t*1.15))*(1-e**4)*(sin(e*8.5+own+i*1.9)+.55*sin(e*4.1-t*5+own*2+i))
- const up=(t:number)=>rise*(.22*t+.78*t**2.7),q=(i:number,t:number,e:number):P3=>{const r=1-t,x=e*r,sagged=up(t)-.10*r*t*(1-abs(e))*4*.35+(crease?rumple(i,t,e):0);const [a,c]=[[x*U,r*O],[r*U,-x*O],[-x*U,-r*O],[-r*U,x*O]][i];return f.at(u+a,v+h+sagged,co+c)}
+ const taut=p.taut??.22,up=(t:number)=>rise*(taut*t+(1-taut)*t**2.7),q=(i:number,t:number,e:number):P3=>{const r=1-t,x=e*r,sagged=up(t)-.10*r*t*(1-abs(e))*4*.35+(crease?rumple(i,t,e):0);const [a,c]=[[x*U,r*O],[r*U,-x*O],[-x*U,-r*O],[-r*U,x*O]][i];return f.at(u+a,v+h+sagged,co+c)}
  const N=(i:number,t:number,e:number):P3=>{const z=.02,a=q(i,t,e-z),c=q(i,t,e+z),g=q(i,max(0,t-z),e),w=q(i,min(1,t+z),e),x=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],y=[w[0]-g[0],w[1]-g[1],w[2]-g[2]],r=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...r)||1;return [r[0]/l,r[1]/l,r[2]/l]}
  for(let i=0;i<4;i++){
   const t_=.88+.12*lot([u,i,f.x])
