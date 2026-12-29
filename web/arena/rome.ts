@@ -30,7 +30,7 @@ import {strolls} from './real/passing'
 import {at,banked,behind,box,deck,decked,ground,marks,outer,path,rise,seat,stoneAt,stoneTop,terrace,tier,top,trees,upper} from './rome-ground'
 import {clockHouse,raffaello} from './rome-houses'
 import {leafHedge,type Clipped} from './real/leaf-hedge'
-import {cabin,dull,flowers,fresh,gazebo,lantern,lemon,marquee,pavilion,propylaeum,sail,screen,shrub,slats,sofa,tower,wild,type Kit} from './rome-timber'
+import {cabin,dull,flowers,fresh,gazebo,lantern,lemon,marquee,pavilion,propylaeum,sail,screen,shrub,slats,sofa,wild,type Kit} from './rome-timber'
 import {houseOf,letter} from './sponsors'
 import {paint,settle} from './surfaces'
 
@@ -190,10 +190,9 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(const [s,t] of [[24,57.4],[37,57.8],[52,57.2],[62.5,56.4]]){const [x,z]=at(s,t+4.6);gazebo(kit,x,rise(x,z),z,4,.05+.1*r())}
  // The end by the road.
  const built:Built={screens:[]},Q=(s:number,t:number)=>{const [x,z]=at(s,t);return {x,z,y:rise(x,z)}}
- {const p=Q(-81.6,-4.4),f=new Face(b,p.x,p.y,p.z,PI-.02),w=screen(kit,f,5.76,3.24);built.screens!.push(w)}
- {const p=Q(-79.4,13.6);tower(kit,new Face(b,p.x,p.y,p.z,PI-.30))}
+ /* Five metres behind the boards, so that the horses come round its corner to the gate. */{const p=Q(-86.2,-5.6),f=new Face(b,p.x,p.y,p.z,PI-.02),w=screen(kit,f,5.76,3.24);built.screens!.push(w)}
  // Nothing stands within nine metres of where the riders wait for the bell: the camera would be in it.
- for(const [s,t,w,d,h,turn] of [[-79.6,22,3.6,3,3.6,.2],[-84.5,-15.4,4.2,3.2,3.1,-.35],[-87,22.4,3.2,3,2.7,.5],[-81.5,-23,2.8,2.6,2.7,-.7]]){const p=Q(s,t);cabin(new Face(b,p.x,p.y,p.z,PI-turn),w,d,h,low)}
+ for(const [s,t,w,d,h,turn] of [[-80.2,18.6,6.2,3.4,3.3,.2],[-79.6,24.6,2.6,2.8,2.7,.34],[-84.5,-15.4,4.2,3.2,3.1,-.35],[-87,22.4,3.2,3,2.7,.5],[-81.5,-23,2.8,2.6,2.7,-.7]]){const p=Q(s,t);cabin(new Face(b,p.x,p.y,p.z,PI-turn),w,d,h,low)}
  for(const [s,t,long,turn] of [[-84.4,29.4,12.3,.92],[-92.4,16.2,12.3,.16],[-91,-19.5,12.3,-.34]]){const p=Q(s,t);pavilion(kit,new Face(b,p.x,p.y,p.z,PI-turn),long,{deep:6,full:.75,skirt:.6})}
  const mast=(s:number,t:number,h:number):P3=>{const p=Q(s,t);return [p.x,p.y+h,p.z]}
  sail(kit,[mast(-72.4,33.6,2.7),mast(-63.4,38.4,5.2),mast(-68.6,44.8,2.9),mast(-76.6,40.2,5.4)],rise);sail(kit,[mast(-74.6,-33.8,5.2),mast(-65.6,-39.2,2.8),mast(-71,-45.4,5.0),mast(-79.6,-40.4,2.7)],rise)

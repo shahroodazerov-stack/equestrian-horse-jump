@@ -292,7 +292,8 @@ const clipped=(g:G,y:number,R:number,n:number,heart=inside)=>{const {k,l,r}=g;if
 const skirt=(g:G,y:number,r_:number,n=18)=>foliage(g.l,[0,y-.015,0],[r_,.045,r_],g.k.low?n:round(n*2.3),g.k.low?.10:.066,{name:'ivy',from:-.35,wide:1.15,droop:.8})
 const talls:Record<Tall,(g:G,y:number)=>void>={
  cypress:(g,y)=>{at(g,y,q=>cypress(q,0,0,1.42));skirt(g,y,.17)},
- juniper:(g,y)=>{at(g,y,q=>cypress(q,0,0,1.72,.66))},
+ // La Baule 0212: a wisp of a juniper, and round its foot a cushion of small grey leaves that hangs over the rim.
+ juniper:(g,y)=>{at(g,y,q=>cypress(q,-.05,-.03,1.46,1,true));at(g,y,q=>shrub(q,[.05,0,.05],.40,.26,{kind:'olive',size:.40,slim:.02,full:1.5,tint:C(1.02,1.00,1.06)}))},
  olive:(g,y)=>{const {l,r}=g;at(g,y,q=>grow(q,[0,0,0],.92,.40,{kind:'olive',size:.78,flat:.95}));at(g,y,q=>grow(q,[0,0,0],.90,.33,{kind:'olive',size:.70,flat:.9}));for(let i=0;i<5;i++)l.tuft('lavender',.10*cos(i*2.4),y,.10*sin(i*2.4),.20,.16+.05*r(),2)},
  bay:(g,y)=>{shaggy(g,y,'bay');skirt(g,y,.17)},
  citrus:(g,y)=>{tree(g,0,y,0,.80,.32,'citrus',{fruit:M('glaze',g.site===11||g.site===22?0xd9690f:0xe9c021,{rough:.5,wear:0})});skirt(g,y,.16,12)},
