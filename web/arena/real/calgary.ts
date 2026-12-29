@@ -407,7 +407,7 @@ function* raise(s:Stage):Generator<undefined,{screens:NonNullable<Built['screens
 const trunks:Corner[]=[[-27.6,-38.2],[-21.8,-37.4],[-24.4,-32.2],[-28.2,-17.2],[-23.0,-18.6],[-25.4,-11.8]]
 const tree=(x:number,z:number,h:number,i:number,w=.62,name?:string):Plant=>({kind:'olive',x,y:0,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:.86+.16*abs(sin(i*4.1)),...(name??i%6?{name:name??['poplar0+','poplar2+','birch1+','poplar1+','maple2+'][i%5]}:{})})
 // Cottonwood leaves are paler than those of the poplars behind the stands, with grey backs that the wind turns up.
-const cotton:[number,number,number]=[1.62,1.72,1.50],belt:[number,number,number]=[.66,.68,.72],side:[number,number,number]=[1.22,1.26,1.12]
+const cotton:[number,number,number]=[1.80,1.92,1.70],belt:[number,number,number]=[.66,.68,.72],side:[number,number,number]=[1.02,1.05,1.0]
 const trees:Plant[]=([...trunks.map(([x,z],i)=>{const h=[17.2,18.4,16.0,17.6,16.6,15.2][i];/* A bare trunk to twice the height of a rider, then a crown one can see the sky through. */return {...tree(x,z,h,i,.68,['poplar0+','poplar1+','poplar2+','poplar1+','poplar0+','poplar2+'][i]),dye:cotton,y:-.10*h}}),
  // They have two or three stems from one root, and the lower one carries its leaves almost down to the horses: five metres of trunk are free, not eight.
  ...trunks.map(([x,z],i)=>{const h=[13.4,14.0,12.6,13.8,12.4,12.8][i];return {...tree(x+[.7,-.6,.5,-.7,.8,-.5][i],z+[.5,.6,-.7,-.4,.5,.7][i],h,i+3,.80,['poplar2+','poplar0+','poplar1+','poplar0+','poplar2+','poplar1+'][i]),y:-.12*h,tint:.98,dye:cotton}}),

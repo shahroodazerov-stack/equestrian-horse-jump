@@ -43,7 +43,7 @@ const plots:Record<string,Turf>={
  // Fresh after the rain of May, never without water in the week of the show: with the sun behind it the blades let its light through.
  labaule:   {...row([.142,.268,.060],[.212,.326,.092],.05,.08,.12,.24,.03,.28),earth:[1,1.35,1]},
  hamburg:   row([.102,.175,.048],[.143,.190,.052],.16,.16,.22,.27,.12,1.15),
- stgallen:  row([.100,.198,.057],[.136,.216,.063],.12,.14,.16,.28,.10,.65),
+ stgallen:  row([.100,.198,.057],[.172,.216,.073],.24,.14,.18,.28,.10,.85),
  rotterdam: row([.081,.148,.065],[.123,.170,.077],.10,.17,.30,.24,.10,.55),
  falsterbo: row([.172,.238,.062],[.248,.262,.099],.33,.20,.12,.22,.06,.95),
  cascais:   row([.112,.168,.050],[.168,.198,.080],.20,.15,.22,.14,.12,.14),
