@@ -92,7 +92,7 @@ export function trees(){
  const P=['roman5','roman1','roman4','roman0'],O=['oak1+','oak0+','oak2+']
  // Round the clock house, between the public on the grass and its terrace, they are no umbrellas: drawn up by their neighbours, grey-green
  // and thin, so that the house, its tiles and the wood behind it are seen through their crowns.
- for(let i=0;i<pines.length;i+=4){const [s,t,q,h]=pines.slice(i,i+4);if(t<-50&&t>-68&&s>-60&&s<62){put('pine',(i/4)%2?'pine5':'pine6',s,t,h*(.96+.10*r()),Math.max(9.5,2.7*q)*(.92+.2*r()),.86+.26*r());list.at(-1)!.dye=[.56,.60,.37];continue}
+ for(let i=0;i<pines.length;i+=4){const [s,t,q,h]=pines.slice(i,i+4);if(t<-50&&t>-68&&s>-60&&s<62){put('pine',(i/4)%2?'pine5':'pine6',s,t,h*(.96+.10*r()),Math.max(9.5,2.7*q)*(.92+.2*r()),.86+.26*r());list.at(-1)!.dye=[.66,.70,.44];continue}
   const n=h>21.5?(i/4)%2?'roman0':'roman2':h<15.5?(i/4)%2?'roman3':'roman4':P[(i/4)%4];put('pine',n,s,t,h*(.94+.08*r()),(t<-44?3.05:2.62)*q,.86+.26*r())}
  for(let i=0;i<oaks.length;i+=4){const [s,t,q,h]=oaks.slice(i,i+4);put('olive',O[(i/4)%3],s,t,h*(.94+.12*r()),2*q,.40+.22*r())}
  for(let i=0;i<fresh.length;i+=4){const [s,t,q,h]=fresh.slice(i,i+4);put('olive',['maple2+','maple1+','oak2+','maple2+'][(i/4)%4],s,t,h*(.94+.14*r()),2*q,.78+.40*r());list.at(-1)!.dye=[1.62,1.66,.94]}
