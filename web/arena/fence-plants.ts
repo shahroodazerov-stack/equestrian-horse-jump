@@ -914,6 +914,8 @@ export const steps={rich:{tris:[Infinity,900,140],pots:[1400,190,64],to:[14,30],
 const roles:Role[]=['tall','shrub','mass','low','ball','filler','bush','stems','spill']
 // A bush has more to show than a pot.
 const fuller:Partial<Record<Role,number>>={bush:1.9,mass:1.6,stems:1.3,spill:1.15},inTubs:Partial<Record<Role,number>>={bush:1.7,mass:2,spill:2},brushes:Partial<Record<Role,number>>={...fuller,tall:2.3,ball:1.5}
+// What is cut to a screw or to balls has gaps by design: with as few sprigs as a full crown gets, only the bare stick was left of it.
+const coiled=new Set<Tall>(['screw','pompons'])
 type Forms={leaf:T.BufferGeometry[],pot:T.BufferGeometry[]}
 export function grown(site:number,low:boolean,f:Florist=loadsOf(site)[0]):Record<Role,Forms>{
  const s=low?steps.low:steps.rich,out={} as Record<Role,Forms>
@@ -925,7 +927,7 @@ export function grown(site:number,low:boolean,f:Florist=loadsOf(site)[0]):Record
   // So is a fig, whose crown of a thousand small leaves went down to sixty that hung in the air.
   // And the hedges in their cubes at Cascais: of three thousand shoots seventy were left, and what one saw was the box behind them, like felt.
   const firs=f.tall==='ficus'&&role==='tall'||f.tall==='spruce'&&(role==='tall'||f.pot==='fir')||site===29&&(role==='tall'||role==='bush'),broad=firs?make(true,.12,true).l:undefined
-  out[role]={leaf:s.tris.map(t=>leafy(t===Infinity?l:broad?thin(t<200?broad:l,t*(t<200?2:1.8)*(f.tall==='ficus'?1.5:1)):thin(l,t*((f.tall==='podocarp'?brushes:['tub','terracotta','cube'].includes(f.pot)?inTubs:fuller)[role]??1)))),pot:(rich?[rich,half_,far]:[half_,far]).map((o,i)=>potted(plain(o.k,s.pots[i])))}
+  out[role]={leaf:s.tris.map(t=>leafy(t===Infinity?l:broad?thin(t<200?broad:l,t*(t<200?2:1.8)*(f.tall==='ficus'?1.5:1)):thin(l,t*(role==='tall'&&coiled.has(f.tall)?2.2:1)*((f.tall==='podocarp'?brushes:['tub','terracotta','cube'].includes(f.pot)?inTubs:fuller)[role]??1)))),pot:(rich?[rich,half_,far]:[half_,far]).map((o,i)=>potted(plain(o.k,s.pots[i])))}
  })
  return out
 }
@@ -972,11 +974,11 @@ export function setOut(to:T.Object3D,c:Course,low:boolean,feet:Foot[]=feetOf(c))
  const look=(camera:T.Camera)=>{
   if(!(camera instanceof T.PerspectiveCamera))return
   eye.setFromMatrixPosition(camera.matrixWorld);const wide=.5206*camera.projectionMatrix.elements[5]
-  camera.getWorldDirection(facing);if(eye.distanceToSquared(seen)<.8&&abs(wide/lens-1)<.06&&facing.dot(faced)>.985)return
+  camera.getWorldDirection(facing);if(eye.distanceToSquared(seen)<.8&&abs(wide/lens-1)<.06&&facing.dot(faced)>1-.015/max(1,wide*wide))return
   // Only so many are drawn leaf by leaf, and none of them behind the camera: through a long lens the bare core of a fern stood in the picture, while the
   // full ones stood beside it.
   const h=hypot(facing.x,facing.z)||1,fx=facing.x/h,fz=facing.z/h,across=1.3/camera.projectionMatrix.elements[0]
-  seen.copy(eye);faced.copy(facing);lens=wide;plants.forEach((a,i)=>{const X=a.x-eye.x,Z=-a.v-eye.z,on=X*fx+Z*fz;far[i]=hypot(X,.4+(a.up??0)-eye.y,Z)/wide*(on>-2&&abs(X*fz-Z*fx)<max(0,on)*across+3?1:4)});order.sort((a,b)=>far[a]-far[b])
+  seen.copy(eye);faced.copy(facing);lens=wide;plants.forEach((a,i)=>{const X=a.x-eye.x,Z=-a.v-eye.z,on=X*fx+Z*fz;far[i]=hypot(X,.4+(a.up??0)-eye.y,Z)/wide*(on>-2&&abs(X*fz-Z*fx)<max(0,on)*across+3?/* what stands just beside the picture comes after what stands in it */abs(X*fz-Z*fx)<max(0,on)*across+.7?1:max(1,min(4,.6*wide)):4)});order.sort((a,b)=>far[a]-far[b])
   // A step is left a little later than it was taken, so that nobody sees one change to and fro.
   order.forEach((i,n)=>{let l=0;while(l<last&&(far[i]>edge[l]*(level[i]<=l?1.10:1)||n>=most[l]))l++;level[i]=l});shown=-1
  }
