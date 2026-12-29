@@ -13,7 +13,7 @@ import type {Plan as CityPlan} from './skyline/city'
 export type Skin=readonly [number,number]
 export type Style={kind:number,walls:readonly Skin[],roofs:readonly Skin[],deck:Skin,trim:readonly number[],storey:number,pitch:number,parapet:number,chimneys?:number}
 export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,office?:Partial<Style>,hall?:Partial<Style>,barn?:Partial<Style>,church?:Partial<Style>,palace?:Partial<Style>,hut?:Partial<Style>,stand?:Partial<Style>,
- shutter?:number,balconies?:number,fronts?:boolean,spires?:number,woods:string,lawn:number,field:number,earth:number,soil?:number,paving:number,stripes?:boolean,tufts?:boolean,/* How much a show has walked its lawn down, 0 to 1. */worn?:number,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,breakers?:boolean,chop?:number,open?:number,fall?:number,deep?:number,shallow?:number,
+ shutter?:number,balconies?:number,fronts?:boolean,spires?:number,woods:string,lawn:number,field:number,earth:number,soil?:number,paving:number,stripes?:boolean,tufts?:boolean,/* How much a show has walked its lawn down, 0 to 1. */worn?:number,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,breakers?:boolean,chop?:number,/* Rows of single crests out to the horizon, so many metres long. */crests?:number,open?:number,fall?:number,deep?:number,shallow?:number,
  // The water half a kilometre out, where the bank ends and it turns blue. Without it the deep colour runs to the horizon.
  offing?:number,/* The other side of the water is built and reaches below the edge of the sea: web/arena/newyork-shore.ts. */met?:true,scans:{turf?:T.Texture,relief?:T.Texture},
  // `earth` is the sand of a beach. `soil`: the bare ground away from the water, where that is another colour.
@@ -34,6 +34,9 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  crown?:(x:number,z:number)=>number|undefined,
  // The survey has a point every fifteen metres and turns a wall of rock into a slope: what the ground really is there.
  carve?:(x:number,z:number,y:number)=>number,
+ // The towns round it where a photograph shows them clearer and lighter than the rule has it, as streets and roofs throw a high sun up
+ // at the walls: how much of the usual air lies before those on the horizon, their light by day, and that of the houses this side of it.
+ distant?:{air:number,light:number,near:number},
  // Its class under lamps is ridden before it is dark: few windows are lit, no street lamp yet, and one still sees every house.
  dusk?:boolean,
  // `sown`: what grows where the map has a tree, if the place knows better.

@@ -229,9 +229,12 @@ void main()`,tentsToldGL=`if(tentMany>0){vec3 w_=cameraPosition-vViewPosition*ma
   float in_=smoothstep(-1.6,-.6,d_)*smoothstep(deep_+2.,deep_,d_)*smoothstep(-2.2,-1.2,t_)*smoothstep(l_+2.2,l_+1.2,t_)*smoothstep(1.2,1.5,w_.y);
   k_*=mix(1.,tentPart[i].x*mix(1.,tentPart[i].y*mix(1.,tentPart[i].z,down_),smoothstep(.4,6.,d_)),in_);own_h=max(own_h,in_*smoothstep(.2,2.,d_));}
  vec3 white_=mix(vec3(1.),mix(vec3(1.02,.98,.88),vec3(.92,.80,.60),down_),own_h);gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*k_*white_+totalEmissiveRadiance;}`
+// White lamps from the side show the wax on a leaf more than its green: (30, 34, 20) on the wood of Cascais (0335), (53, 59, 36) on the poplars of Barcelona
+// (0004), where the paint of a tree alone came out as (26, 37, 3).
+const paleLeaves='gl_FragColor.rgb=mix(gl_FragColor.rgb,dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722))*vec3(1.02,1.04,.80),.55);'
 let turn_=0
 function spilt(sc:T.Scene,own:Floods){
- const seen=new Set<T.Material>(),trees=(own.lit?overTrees(own.lit):'')+(own.street?alongPath(own.street):''),houses=own.houses??[]
+ const seen=new Set<T.Material>(),trees=(own.lit?overTrees(own.lit)+paleLeaves:'')+(own.street?alongPath(own.street):''),houses=own.houses??[]
  const mine=++turn_;tents.many.value=Math.min(most,houses.length);houses.slice(0,most).forEach(([a,b,c,d,deep,front,inner,below=1],i)=>{const l=Math.hypot(c-a,d-b);tents.at.value[i].set(a,b,deep,0);tents.along.value[i].set((c-a)/l,(d-b)/l,l,0);tents.part.value[i].set(front,inner,below)})
  if(houses.length||trees)sc.traverse(o=>{if(!(o instanceof T.Mesh))return;const wood=o.name.startsWith('Trees');for(const m of [o.material].flat() as T.Material[]){
   if(seen.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))continue

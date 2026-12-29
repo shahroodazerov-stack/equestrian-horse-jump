@@ -21,7 +21,7 @@ export function thicket(root:T.Object3D,list:readonly Shrub[],habits:readonly Ha
     // The middle one is the highest, those at the side hang lower and further forward.
     const u=n<2?0:(m+.5)/n*2-1,big=(.40+.22*r(2,m))*min(1,1.9/n+.35),A=u*(q.r-big*.7)+.12*(r(3,m)-.5),top=q.from+H*(1-.42*u*u-.24*r(4,m)*(m?1:0)),R:P3=[big*(1.05+.3*r(5,m)),min(.62*H+.12,big*(.95+.35*r(6,m))),q.deep*(.62+.35*r(7,m))],D=(r(8,m)-.5)*q.deep*.7,Y=top-R[1],turn=6.3*r(9,m)
     // The dark in the middle of it: no ball, but as lumpy as what grows round it.
-    const base=pos.length/3,U=low?6:9,V=low?3:5;for(let j=0;j<=V;j++)for(let i=0;i<=U;i++){const t=i/U*2*PI,b=-.35*PI+j/V*.85*PI,w=.66*(1+.16*sin(t*3+turn)+.12*sin(b*5+t*2)),p=at(A+R[0]*w*cos(t)*cos(b),Y+R[1]*w*sin(b),D+R[2]*w*sin(t)*cos(b));pos.push(...p);const N=at(cos(t)*cos(b),sin(b),sin(t)*cos(b));nor.push(N[0]-q.x,N[1],N[2]-q.z);if(i<U&&j<V){const e=base+j*(U+1)+i;idx.push(e,e+U+1,e+1,e+1,e+U+1,e+U+2)}}
+    const base=pos.length/3,U=low?6:9,V=low?3:5;for(let j=0;j<=V;j++)for(let i=0;i<=U;i++){const t=i/U*2*PI,b=-.35*PI+j/V*.85*PI,w=.58*(1+.16*sin(t*3+turn)+.12*sin(b*5+t*2)),p=at(A+R[0]*w*cos(t)*cos(b),Y+R[1]*w*sin(b),D+R[2]*w*sin(t)*cos(b));pos.push(...p);const N=at(cos(t)*cos(b),sin(b),sin(t)*cos(b));nor.push(N[0]-q.x,N[1],N[2]-q.z);if(i<U&&j<V){const e=base+j*(U+1)+i;idx.push(e,e+U+1,e+1,e+1,e+U+1,e+U+2)}}
     const count=round(o.dense*(R[0]*R[1]+R[1]*R[2]+R[0]*R[2])*(low?.28:1))
     for(let i=0;i<count;i++){
      const f=(j:number)=>r(20+j,m*997+i),v=1-1.55*(i+.5)/count,t=i*2.39996+turn,w=sqrt(max(0,1-v*v)),N:P3=[w*cos(t),v,w*sin(t)]

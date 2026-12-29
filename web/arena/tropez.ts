@@ -5,7 +5,8 @@
 import type {Corner} from '../../content/small'
 import {aloft} from './real/aloft'
 import {clock} from './real/craft'
-import {barrier,lorry} from './real/bits'
+import {barrier} from './real/bits'
+import {truck} from './real/trailer-truck'
 import {garden} from './real/hedge'
 import {boats,type Berth} from './real/boats'
 import {clear,underway,type Course} from './real/underway'
@@ -189,9 +190,9 @@ function behind(k:Work){
  const a=new Face(b,-15.9,0,-54.5,0),N=blue();for(const e of [-1,1])a.box(N,e*2.3-.5,e*2.3+.5,0,4.2,-.55,.55,'b');a.box(N,-2.8,2.8,4.15,5.45,-.6,.6,'');const face=k.print.face('gate of the show',900,190,(c,w,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,w,h);c.fillStyle='#f1eee6';c.textAlign='center';c.textBaseline='middle';c.font='600 84px "Barlow Condensed",sans-serif';c.letterSpacing='10px';c.fillText('RAMATUELLE',w/2,h*.40);c.font='500 40px "Barlow Condensed",sans-serif';c.letterSpacing='12px';c.fillText('SAINT-TROPEZ',w/2,h*.76)});k.print.quad(a.at(-2.72,4.22,.61),a.at(2.72,4.22,.61),a.at(2.72,5.4,.61),a.at(-2.72,5.4,.61),face);const t=a.turned(0,0,0,PI);k.print.quad(t.at(-2.72,4.22,.61),t.at(2.72,4.22,.61),t.at(2.72,5.4,.61),t.at(-2.72,5.4,.61),face)
  // Cold stores, a generator and the lorry of the caterer behind the long tent.
  const S=paint('sheet',0xe7e8e5);for(const [x,z,w,d,h,c] of [[32.0,-27,2.5,6.1,2.6,0],[32.1,-19.6,2.5,6.1,2.6,1],[31.9,-8.5,2.5,6.1,2.6,0],[32.2,6,2.4,3.0,2.0,2],[31.9,22,2.5,6.1,2.6,0]] as const){washed(b,([[1,1,1],[.86,.9,.94],[.45,.52,.5]] as P3[])[c],()=>b.slab(S,x,h/2+.12,z,w,h,d,'b'));if(!low)for(let i=1;i<8;i++)for(const e of [-1,1])b.slab(S,x+e*(w/2+.02),h/2+.12,z-d/2+d*i/8,.04,h-.2,.08,'b')}
- lorry(k,31.2,0,-46,PI,0xe6e7e4,0xd9dbd8);lorry(k,27.8,0,-47.5,PI-.03,0xdfe0dc,0x2b3a55)
+ truck(k,31.2,0,-46,PI,{c:0xe6e7e4,cab:0xd9dbd8});truck(k,27.8,0,-47.5,PI-.03,{c:0xdfe0dc,cab:0x2b3a55,horses:true,band:0x2b3a55})
  for(const [x,z,q] of [[20.4,93,.3],[21.2,99,.1]] as const)pagoda(k,new Face(b,x,0,z,-PI/2+q*.1),{u:0,s:4.2,h:2.4,rise:2.4,hem:.3,walls:'k'})
- lorry(k,29.6,0,104,PI*.52,0xeceae4,0x7b1f24)
+ truck(k,29.6,0,104,PI*.52,{c:0xeceae4,cab:0x7b1f24,horses:true})
 }
 // The cloth along the road, and what stands at the warm-up.
 function warm(k:Work){
@@ -277,12 +278,12 @@ function growth():Plant[]{
  for(let i=0;i<17;i++)palm(-64-52*r(i,1),-150-60*r(i,2),6.5+4*r(i,3),i)
  // Between the car park and the beach the dune is grown over: mastic, tamarisk, wild olive and cane, higher than a man and closed from the
  // ground up, so that one sees nothing of the clubs but their roofs.
- const kinds=['olive2','bush0','bamboo0','macro1','olive3','olive0','bush0','bamboo0'],belt=(x:number,z:number,i:number,k=1)=>{const n=kinds[floor(r(i,57)*8)],cane=n==='bamboo0',dark=n==='macro1',h=(dark?3.0+1.4*r(i,54):cane?4.4+1.8*r(i,54):3.6+2.4*r(i,54))*k;out.push({kind:'scrub',name:n,x,y:dark?-.3:n[0]==='o'?-.9:-.2,z,w:h*(dark?1.5:cane?.95:1.35+.5*r(i,55)),h,yaw:i*1.3,tint:(cane?.74:n==='bush0'?.50:.62)+.26*r(i,56)})}
+ const /* its feathery tops stand against the sea along half of the beach (0111) */kinds=['olive2','bamboo0','bamboo0','macro1','olive3','bush0','bamboo0','bamboo0'],belt=(x:number,z:number,i:number,k=1)=>{const n=kinds[floor(r(i,57)*8)],cane=n==='bamboo0',dark=n==='macro1',h=(dark?3.0+1.4*r(i,54):cane?4.4+1.8*r(i,54):3.6+2.4*r(i,54))*k;out.push({kind:'scrub',name:n,x,y:dark?-.3:n[0]==='o'?-.9:-.2,z,w:h*(dark?1.5:cane?.95:1.35+.5*r(i,55)),h,yaw:i*1.3,tint:(cane?.70:n==='bush0'?.42:.52)+.26*r(i,56)})}
  for(let i=0;i<120;i++){const x=-34+76*r(i,51);belt(x,-141.5-20*r(i,52)**1.3,i,.82+.34*Math.exp(-(((x-13)/6)**2))+.12*sin(x*.7))}for(let i=0;i<90;i++)belt(3+66*r(i,61),-160-22*r(i,62),i+130,.62);for(let i=0;i<70;i++)belt(-100+66*r(i,71),-150-26*r(i,72),i+250,.92)
  // Cane and rushes fill the wet field behind the long tent. They stand in thick clumps with worn gaps between them.
  for(let i=0;i<46;i++){const cx=42+62*r(i,41)**1.2,cz=-86+112*r(i,42),wide=4+9*r(i,43),n=floor(9+wide*2.1);for(let j=0;j<n;j++){const a=6.3*lot([i,j,51]),d=wide*lot([i,j,52])**.5,x=cx+d*cos(a)*1.3,z=cz+d*.8*sin(a),h=(2.6+1.5*lot([i,j,53]))*(1-.25*d/wide);if(x<39.4||z>29)continue;out.push({kind:'scrub',name:'bamboo0',x,y:0,z,w:h*(.8+.4*lot([i,j,54])),h,yaw:a*3,tint:.62+.4*lot([i,j,55])})}}
  for(let i=0;i<46;i++){const z=-138+100*i/46;out.push({kind:'scrub',name:i%3?'bush0':'olive2',x:35.6+.8*r(i,21),y:-.3,z,w:2.1,h:2.2+1.2*r(i,22),yaw:i,tint:.8+.3*r(i,23)})}
- for(let i=0;i<44;i++){const h=3.7+1.7*r(i,31);out.push({kind:'scrub',name:['bush0','macro1','olive3','bamboo0'][i%4],x:2+39*i/44,y:-.3,z:-138.4-1.2*r(i,32),w:h*(i%4===1?.9:1.05),h,yaw:i*1.7,tint:.75+.3*r(i,33)})}
+ for(let i=0;i<44;i++){const h=3.7+1.7*r(i,31);out.push({kind:'scrub',name:['bush0','macro1','olive3','bamboo0','bamboo0'][i%5],x:2+39*i/44,y:-.3,z:-138.4-1.2*r(i,32),w:h*(i%5===1?.9:1.05),h,yaw:i*1.7,tint:.62+.3*r(i,33)})}
  // One closed wood on the side of the stand and round the ring where they warm up (0077, 0088, 0107): a stem every seven or eight
  // metres, crowns that touch, none in line with the next, and single bays where a car stands.
  const pine=(x:number,z:number,i:number)=>{const h=6.6+6.4*r(i,61)**1.6;/* A few old ones stand well above the rest, and beside them one sees through (0089, 0032). */out.push({kind:'pine',x,y:0,z,w:h*(.88+.42*r(i,62)),h,yaw:i*2.3,tint:.62+.46*r(i,63)})}
@@ -292,5 +293,5 @@ function growth():Plant[]{
  return out
 }
 export const ramatuelle:Setting={fair:null,whole,
- land:{keep:(x,z,h)=>!(x>-28.6&&x<36&&z>-140&&z<112),plants:growth(),parasols:undefined,chop:1.3,open:1,deep:0x0b4463,shallow:0x3a93a0,offing:0x062c56,lawn:0x4f6433,field:0x676f42,soil:0x7a6a54}}
+ land:{keep:(x,z,h)=>!(x>-28.6&&x<36&&z>-140&&z<112),plants:growth(),parasols:undefined,chop:1.3,crests:8,open:1,deep:0x0b4463,shallow:0x3a93a0,offing:0x062c56,lawn:0x4f6433,field:0x676f42,soil:0x7a6a54}}
 void cos;void handrail;void parasol

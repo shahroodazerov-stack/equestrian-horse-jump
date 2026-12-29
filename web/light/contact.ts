@@ -43,7 +43,7 @@ export function hides(p:readonly number[],a:readonly number[],b:readonly number[
  return min(.97,f*(1+zenith*c)/(1+zenith*.6667))
 }
 export const shadeShader=`
- uniform vec4 bodyA[${most}],bodyB[${most}],bodyAt,openBox,soleAt[4];uniform float overLamps;uniform sampler2D openSky;
+ uniform vec4 bodyA[${most}],bodyB[${most}],bodyAt,openBox,soleAt[4];uniform vec3 soleLean[4];uniform float overLamps;uniform sampler2D openSky;
  float underBody(vec3 p){
   vec2 far_=p.xz-bodyAt.xz;float near_=1.-smoothstep(3.6,5.2,length(far_));
   if(near_<=0.)return 1.;
@@ -75,8 +75,9 @@ export const shadeShader=`
   for(int i=0;i<4;i++){
    vec4 o=soleAt[i];if(o.w<=0.)continue;
    float d=length(p.xz-o.xz)-.062;if(d>.16)continue;
-   float in_=smoothstep(.004,-.014,d);d=max(d,0.);
-   left.xy=min(left.xy,mix(vec2(1.-.88*exp(-d/.042),1.-.80*exp(-d/.024)),vec2(1.),max(in_,1.-o.w)));left.z=max(left.z,in_*o.w);
+   // Where the sole has lifted off, the seam is gone and the ground under it lies in one soft dark.
+   float up_=max(0.,soleLean[i].z+dot(p.xz-o.xz,soleLean[i].xy)),near_=exp(-up_/.014),in_=smoothstep(.004,-.014,d),open_=in_*exp(-up_/.004);d=max(d,0.);
+   left.xy=min(left.xy,mix(vec2(1.-mix(.62*exp(-up_/.09)*exp(-d/.06),.88*exp(-d/.042),near_),1.-.80*near_*exp(-d/.024)),vec2(1.),max(open_,1.-o.w)));left.z=max(left.z,open_*o.w);
   }
   return left;
  }`
@@ -126,8 +127,8 @@ const openShader=shadeShader.replace('uniform sampler2D openSky;','').replace('t
 export function grounded(m:T.Material,open=false){
  if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
  worked.add(m)
- lastLight(m,'-contact'+(open?' open':''),open?openShader:shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),b_=underBody(p_),o_=mix(b_,.78,h_.z)*t_*h_.x;h_.y*=1.-overLamps*(1.-b_*t_);h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
-  reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;reflectedLight.directDiffuse*=h_.y;reflectedLight.directSpecular*=h_.y;}`,{...shade,soleAt:soles.soleAt})
+ lastLight(m,'-contact2'+(open?' open':''),open?openShader:shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),b_=underBody(p_),o_=mix(b_,.78,h_.z)*t_*h_.x;h_.y*=1.-overLamps*(1.-b_*t_);h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
+  reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;reflectedLight.directDiffuse*=h_.y;reflectedLight.directSpecular*=h_.y;}`,{...shade,soleAt:soles.soleAt,soleLean:soles.soleLean})
 }
 
 // ---- The capsules ----------------------------------------------------------
@@ -166,6 +167,29 @@ export function limbs(mesh:T.SkinnedMesh,rows:readonly (readonly [RegExp])[]):Li
  })
 }
 const m4=new T.Matrix4(),v3=new T.Vector3()
+// Three points of each sole, as far apart as they lie, in the order of the ride: hind and fore on the left, hind and fore on the right.
+type Sole={mesh:T.SkinnedMesh,bone:number,at:T.Vector3[]}
+export function solesOf(mesh:T.SkinnedMesh):(Sole|undefined)[]{
+ const p=mesh.geometry.attributes.position,si=mesh.geometry.attributes.skinIndex,sw=mesh.geometry.attributes.skinWeight
+ return ['LH','LF','RH','RF'].map(n=>{
+  const bone=mesh.skeleton.bones.findIndex(b=>b.name===n+'Foot'),all:T.Vector3[]=[];if(bone<0)return
+  for(let i=0;i<p.count;i++)for(let j=0;j<4;j++)if(si.getComponent(i,j)===bone&&sw.getComponent(i,j)>.6)all.push(new T.Vector3().fromBufferAttribute(p,i).applyMatrix4(mesh.bindMatrix))
+  const low=all.reduce((a,v)=>min(a,v.y),9),flat=all.filter(v=>v.y<low+.008);if(flat.length<3)return
+  const ends=(k:'x'|'z')=>[...flat].sort((a,b)=>a[k]-b[k]),[x,z]=[ends('x'),ends('z')],far=(a:T.Vector3,b:T.Vector3)=>flat.reduce((m,v)=>{const d=Math.abs((b.x-a.x)*(v.z-a.z)-(b.z-a.z)*(v.x-a.x));return d>m[1]?[v,d] as const:m},[a,0] as readonly [T.Vector3,number])[0]
+  const long=x.at(-1)!.x-x[0].x>z.at(-1)!.z-z[0].z?x:z;return {mesh,bone,at:[long[0],long.at(-1)!,far(long[0],long.at(-1)!)]}
+ })
+}
+const three=[new T.Vector3(),new T.Vector3(),new T.Vector3()],lean=new T.Vector3()
+export function leaning(list:readonly (Sole|undefined)[]){
+ list.forEach((q,i)=>{
+  const to=soles.soleLean.value[i],o=soles.soleAt.value[i];to.set(0,0,0);if(!q||o.w<=0)return
+  const s=q.mesh.skeleton;m4.multiplyMatrices(s.bones[q.bone].matrixWorld,s.boneInverses[q.bone]);const [a,b,c]=q.at.map((v,k)=>three[k].copy(v).applyMatrix4(m4)),low=min(a.y,b.y,c.y)
+  const {x,z}=a,y=a.y;lean.crossVectors(b.sub(a),c.sub(a));if(Math.abs(lean.y)<1e-7)return
+  // Never steeper than a hoof that is about to leave, and measured from its lowest edge: sand gives way a little.
+  const gx=-lean.x/lean.y,gz=-lean.z/lean.y,k=min(1,2/max(hypot(gx,gz),1e-4));if(hypot(gx,gz)<.09)return
+  to.set(gx*k,gz*k,max(0,y+gx*(o.x-x)+gz*(o.z-z)-low))
+ })
+}
 const place=(l:Limb,e:End,to:T.Vector4,r:number)=>{
  const {mesh}=l,s=mesh.skeleton
  m4.multiplyMatrices(s.bones[e.bone].matrixWorld,s.boneInverses[e.bone]).multiply(mesh.bindMatrix)
@@ -298,7 +322,7 @@ onVenue('contact',({scene,course,low})=>{
  // On a slow machine he has the soft dark of web/venue/shade.ts under him, and what stands still has its own from here.
  if(!low)footIn(course)
  const indoor=scene.userData.exposure===1.75,glass=course.mode!==1&&course.mode!==2&&!course.land&&stops[course.circuit?.site??0].scene==='glass',zenith=glass?4:indoor?3:2,box=course.mode===2?undefined:course.mode===1?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128}
- let pair:T.Object3D|undefined,list:Limb[]=[],picture:T.WebGLRenderTarget|undefined,stale=!!box
+ let pair:T.Object3D|undefined,list:Limb[]=[],under:(Sole|undefined)[]=[],picture:T.WebGLRenderTarget|undefined,stale=!!box
  paints(scene,'shade',()=>{stale=!!box})
  // The picture of the soft dark that lay under him until now, see web/venue/shade.ts.
  if(!low)scene.userData.contact=true
@@ -318,7 +342,7 @@ onVenue('contact',({scene,course,low})=>{
    pair.traverse(o=>{if(o instanceof T.Mesh&&(o===body||o.geometry.userData.part==='fur'||lowest(o)))for(const m of [o.material].flat())footed(m)})
    // What comes back from the outside of his hair, by day and under lamps.
    pair.traverse(offHim)
-   list=[...limbs(body,horse),...suit?limbs(suit,rider):[]]
+   under=solesOf(body);list=[...limbs(body,horse),...suit?limbs(suit,rider):[]]
    scene.traverse(o=>{if(o instanceof T.Mesh&&(floors.test(o.name)||course.mode===2&&o.userData.groundGrid))for(const m of [o.material].flat())grounded(m,course.mode===2)})
    }
   }
@@ -327,7 +351,7 @@ onVenue('contact',({scene,course,low})=>{
    try{picture?.dispose();picture=fromAbove(r,scene,box,scene.children.filter(o=>o===pair||!!o.getObjectByName('Thalia')),zenith,low?768:1024);shade.openSky.value=picture.texture;shade.openBox.value.set(box.x,box.z,box.w,box.l)}
    finally{busy=false;away?.()}
   }
-  if(!low)follow(list,zenith)
+  if(!low){follow(list,zenith);leaning(under)}
  }
  return {update:s=>{if(!low)treadAt(course,s)},change(){stale=!!box},dispose(){scene.onBeforeRender=before;if(over)shade.overLamps.value=0;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
 })

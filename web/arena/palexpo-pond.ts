@@ -90,12 +90,12 @@ export function pond(s:Stage,b_:Body,lamps:{rows:readonly number[],high:number})
  const laid=(x:number,z:number)=>{const t=Math.atan2(x-heart[0],z-heart[1]),d=hypot(x-heart[0],z-heart[1]);if(d>rim(t)+.15&&d<edge(t)-.12)return true;return mats.some(([mx,mz,a,c,turn])=>{const q=turn*PI/180,u=(x-mx)*cos(q)+(z-mz)*sin(q),v=(z-mz)*cos(q)-(x-mx)*sin(q),e=Math.atan2(v/c,u/a);return hypot(u/a,v/c)<.90*(1+.07*sin(3*e+mx)+.05*sin(5*e+mz))})}
  const k=new Craft(low,8*13+1926),l=new Leaves(low,8*17+1926),g={k,l,r:l.r}
  const red=new T.Color(15,1.7,.8),fir=(k:number):[number,number,number]=>[.48*k,.70*k,(.98-.08*k)*(.85+.3*r())]
- for(const [i,[x,z,h,what]] of firs.entries()){if(low&&i%3===1||!laid(x,z))continue;const c=.9+.25*r();spruce(g,x,.085,z,h*(.92+.16*r()),what==='w'?'flocked':what==='r'?red:fir(c),what==='w'?.86:.66,what==='w'?1.48:1.54)}
+ for(const [i,[x,z,h,what]] of firs.entries()){if(low&&i%3===1||!laid(x,z))continue;const c=.9+.25*r();spruce(g,x,.085,z,h*(.92+.16*r()),what==='w'?'flocked':what==='r'?red:fir(c),what==='w'?.82:.63,what==='w'?1.50:1.57)}
  // Between the firs hardly any turf shows: dwarf pines, low junipers and bushes of box from the same nursery fill the thickets up to the knee.
- if(!low)for(const [x,z,h,box] of under){if(!laid(x,z))continue;const c=.85+.3*r();if(box)shrub(g,[x,.085,z],h*(.9+.2*r()),h*(.60+.22*r()),{kind:'privet',tint:new T.Color(.62*c,.70*c,.52),size:.42,slim:.7,full:.62,stems:2});else spruce(g,x,.085,z,h*(.9+.35*r()),fir(c*.95),.48+.08*r(),1.85+.4*r())}
+ if(!low)for(const [x,z,h,box] of under){if(!laid(x,z))continue;const c=.85+.3*r();if(box)shrub(g,[x,.085,z],h*(.9+.2*r()),h*(.60+.22*r()),{kind:'privet',tint:new T.Color(.62*c,.70*c,.52),size:.42,slim:.7,full:.62,stems:2});else spruce(g,x,.085,z,h*(.9+.35*r()),fir(c*.95),.42+.08*r(),1.90+.4*r())}
  if(!low)for(const [m,n,from] of thickets){const [x,z,a,c,turn]=mats[m],q=turn*PI/180;for(let i=0;i<n;i++){
   const t=i*2.39996+m,e=from+(.86-from)*Math.sqrt((i+.5)/n),u=a*e*cos(t),v=c*e*sin(t),X=x+u*cos(q)-v*sin(q)+.2*(r()-.5),Z=z+u*sin(q)+v*cos(q)+.2*(r()-.5);if(hypot(X-heart[0],Z-heart[1])<rim(Math.atan2(X-heart[0],Z-heart[1]))+.10||hypot(X-2.55,Z+13.75)<1.3||hypot(X-3.15,Z+12.9)<.95||firs.some(f=>hypot(f[0]-X,f[1]-Z)<.27)||!laid(X,Z))continue
-  const h=(.55+.75*r()**1.4)*(1.12-.35*e),k_=.82+.3*r(),white=r()<.17;spruce(g,X,.085,Z,h,white?'flocked':fir(k_*.95),.46+.08*r(),1.80+.45*r())}}
+  const h=(.55+.75*r()**1.4)*(1.12-.35*e),k_=.82+.3*r(),white=r()<.17;spruce(g,X,.085,Z,h,white?'flocked':fir(k_*.95),.39+.08*r(),1.80+.45*r())}}
  // What stands up out of the turf: blades all over it, more of them and longer ones along the cut edge.
  if(!low){
   const spots:[number,number,number,number][]=[]
