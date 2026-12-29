@@ -202,6 +202,15 @@ const facade=`
  ${tiles}${common}
  float glassy,sunlit,roughly,crease,blur;vec2 lean;vec3 glow;float mirror;
  float inside(float d,float px){return clamp(.5-d/px,0.,1.);}
+ // Windows and balconies are holes, and a hole shows another side of itself with every step one takes. look_ is how far the line of
+ // sight runs along the wall for each metre into it. A hole reaches from -side to side and from lo to hi and is r deep: niche says
+ // where in it that line ends (metres along, metres up, metres in), and back_ how much of the pixel lies on its back wall.
+ vec2 look_;
+ vec3 niche(vec2 p,float side,float lo,float hi,float r,float px,out float back_,out float over){
+  // Less than half a pixel of it: nobody sees that, and nothing is reckoned.
+  if(dot(look_,look_)*r*r<px*px*.25){back_=1.;over=0.;return vec3(p,r);}
+  vec2 g=look_*r,k=vec2((g.x>0.?side:-side)-p.x,(g.y>0.?hi:lo)-p.y)/(sign(g+1e-6)*max(abs(g),1e-4));float t=clamp(min(k.x,k.y),0.,1.);
+  vec2 e=p+g;back_=inside(max(abs(e.x)-side,max(lo-e.y,e.y-hi)),px);over=step(k.y,k.x)*step(0.,g.y);return vec3(p+g*t,r*t);}
  vec3 paint(float layer,vec2 uv,out vec2 bump,out float dark){
   float s=tile_[int(layer+.5)];vec2 q=uv/s;vec3 t=texture(walls,vec3(q,layer)).rgb;vec3 m=texture(wallsN,vec3(q,layer)).xyz;bump=m.xy*2.-1.;dark=m.z;if(layer==3.||layer==10.)t=mix(vec3(.632),t,.42);return t*t*2.5;}
 `
@@ -213,6 +222,7 @@ const facadeMap=`
   float px=max(length(vec2(dFdx(u),dFdy(u))),length(vec2(dFdx(v),dFdy(v))))+1e-4;
   glassy=0.;blur=0.;sunlit=1.;roughly=.9;crease=1.;lean=vec2(0.);glow=vec3(0.);mirror=.04;float some=fogDensity>8.5?.062:fogDensity>7.5?.30:1.;
   vec3 along=normalize(vec3(-wallN.z,0.,wallN.x)),l=vec3(dot(sunAt,along),sunAt.y,max(.04,dot(sunAt,wallN)));vec2 drop_=vec2(l.x,l.y)/l.z;
+  {vec3 e=normalize(place_-cameraPosition);look_=vec2(dot(e,along),e.y)/max(.14,-dot(e,wallN));}
   vec2 b1;float dark;vec3 tex=paint(vTint.w,vAt.xy,b1,dark);
   float broad=noise(vAt.xy*.13+seed*77.)*.6+noise(vAt.xy*.61+seed*31.)*.4;
   vec3 wall=vTint.rgb*tex*(.84+.32*broad);lean=b1;
@@ -236,7 +246,7 @@ const facadeMap=`
    float pitch=style==1.?3.4:style==2.?3.3:style==3.?1.6:style==4.?1.5:style==5.?(h1(seed*83.)>.5?7.2:5.4):style==6.?6.:style==9.?5.6:PITCH;
    float rows=max(1.,floor(H/S+.3)),s=H/rows,cols=max(1.,floor((L-.9)/pitch+.35)),w=L/cols;
    float cu=floor(u/w),fu=u-(cu+.5)*w,cv=clamp(floor(v/s),0.,rows-1.),fv=v-cv*s,id=h1(cu*7.13+cv*37.7+seed*911.),id2=h1(cu*3.7+cv*11.3+seed*503.);
-   float ww=.52,y0=.95,y1=2.25,frame=.055,bars=0.,recess=.16,shut=0.,blank=.0;
+   float ww=.52,y0=.95,y1=2.25,frame=.055,bars=0.,recess=.20,shut=0.,blank=.0;
    bool low_=cv<.5;
    // No two houses of a street were kept by the same people: one has iron balconies, one lost its shutters, one was painted last year.
    float own_=h1(seed*37.3),own2_=h1(seed*61.7),rail_=0.;bool lived=(style==1.||style==2.)&&own_<.5;
@@ -267,10 +277,11 @@ const facadeMap=`
     // Some bays carry a balcony the full width; others are plain wall with a window.
     float flush=step(${'FLUSH'},h1(cu*1.71+seed*29.))*step(2.5,cols),party=flush>.5?1.05:w*.5-.14,rec=mix(1.35,.16,flush),hole=inside(max(abs(fu)-party,max(mix(.24,.95,flush)-fv,fv-(s-mix(.02,.62,flush)))),px);
     float slab=inside(max(abs(fu)-party,fv-.24),px)*(1.-flush);
-    float lit=smoothstep(-px-.05,px+.05,(s-.02)-fv-rec*drop_.y)*smoothstep(-.1,.1,party-abs(fu+rec*drop_.x));
-    float door=max(flush,inside(max(abs(fu)-party*.6,fv-2.35),px));float calm=smoothstep(.07,.30,px);vec3 back=mix(vTint.rgb*.82,vec3(.045,.06,.07),door);
+    float back_,over;vec3 in_=niche(vec2(fu,fv),party,mix(.10,.95,flush),s-mix(.02,.62,flush),rec,px,back_,over);
+    float lit=smoothstep(-px-.05,px+.05,(s-.02)-in_.y-in_.z*drop_.y)*smoothstep(-.1,.1,party-abs(in_.x+in_.z*drop_.x))*(1.-over*(1.-back_));
+    float door=max(flush,inside(max(abs(in_.x)-party*.6,in_.y-2.35),px))*back_;float calm=smoothstep(.07,.30,px);vec3 back=mix(vTint.rgb*mix(over>.5?.66:.94,.82,back_),vec3(.045,.06,.07),door);
     // From afar curtains and dark rooms blend to one tone in every bay.
-    float cur=door*mix(step(.45,id)*step(abs(fract(fu*.9+id)-.5),.30),.36,calm);back=mix(back,vec3(.42,.40,.36),cur);
+    float cur=door*mix(step(.45,id)*step(abs(fract(in_.x*.9+id)-.5),.30),.36,calm);back=mix(back,vec3(.42,.40,.36),cur);
     float rail=inside(fv-1.18,px)*(1.-slab)*(1.-flush),kindr=step(.42,h1(seed*41.));
     wall=mix(wall,back,hole);glassy=hole*door*(1.-cur)*(1.-rail);crease=mix(1.,.72,hole*(1.-flush));sunlit*=mix(1.,lit,hole*(1.-slab));
     vec3 screen=mix(vec3(.24,.32,.33),vTrim*.95,.35+.6*kindr);float barsr=mix(.62,.9,kindr);wall=mix(wall,screen,rail*hole*barsr);sunlit=mix(sunlit,1.*smoothstep(-.6,.6,v-shadeTop),rail*hole*barsr);
@@ -294,15 +305,15 @@ const facadeMap=`
     // Rain runs off both ends of a sill and leaves its grey there.
     wall*=1.-.20*(1.-smoothstep(.03,.17,abs(abs(fu)-ww-.05)))*smoothstep(y0-1.5,y0-.15,fv)*step(fv,y0-.1)*(.3+.7*id2)*step(style,2.5);
     // In the recess the lintel and one jamb throw their shadow.
-    vec2 q=vec2(fu,fv)+recess*drop_;float litq=inside(max(abs(q.x)-ww,max(y0-q.y,q.y-y1)),px+.03);
-    float hw=ww-frame,fd=max(abs(fu)-hw,max(y0+frame-fv,fv-(y1-frame)));float pane=inside(fd,px);
-    float cross_=min(abs(fu),1e3);if(bars>1.5)cross_=min(cross_,abs(fv-(y1-.62)));if(bars>.5&&bars<1.5)cross_=min(cross_,min(abs(abs(fu)-ww*.5)+.012,abs(fract((fv-y0)/(y1-y0)*3.)-.5)<.5?abs(fract((fv-y0)/(y1-y0)*3.+.5)-.5)*(y1-y0)/3.+.012:1.));
-    if(style==9.)cross_=min(min(abs(abs(fu)-ww*.42),abs(fract((fv-y0)/1.05+.5)-.5)*1.05),abs(fv-y1));if(style==3.)cross_=1.;if(style==7.&&low_)cross_=abs(fv-(y1-.55));
+    float back_,over;vec3 in_=niche(vec2(fu,fv),ww,y0,y1,recess*step(style,7.5),px,back_,over);vec2 q=in_.xy+in_.z*drop_;float litq=inside(max(abs(q.x)-ww,max(y0-q.y,q.y-y1)),px+.03);
+    float hw=ww-frame,fx=in_.x,fy=in_.y,fd=max(abs(fx)-hw,max(y0+frame-fy,fy-(y1-frame)));float pane=inside(fd,px);
+    float cross_=min(abs(fx),1e3);if(bars>1.5)cross_=min(cross_,abs(fy-(y1-.62)));if(bars>.5&&bars<1.5)cross_=min(cross_,min(abs(abs(fx)-ww*.5)+.012,abs(fract((fy-y0)/(y1-y0)*3.)-.5)<.5?abs(fract((fy-y0)/(y1-y0)*3.+.5)-.5)*(y1-y0)/3.+.012:1.));
+    if(style==9.)cross_=min(min(abs(abs(fx)-ww*.42),abs(fract((fy-y0)/1.05+.5)-.5)*1.05),abs(fy-y1));if(style==3.)cross_=1.;if(style==7.&&low_)cross_=abs(fy-(y1-.55));
     float muntin=inside(cross_-.028,px)*pane;pane*=1.-muntin*(1.-.6*far);
     vec3 room=vec3(.018,.02,.022)+.03*id2*vec3(1.,.8,.6);
-    float net=step(.38,id)*step(id,.62),side_=step(.62,id)*step(ww*.45,abs(fu)),blind=step(.55,id2)*step(y1-(y1-y0)*(.2+.6*id),fv);
+    float net=step(.38,id)*step(id,.62),side_=step(.62,id)*step(ww*.45,abs(fx+look_.x*.12)),blind=step(.55,id2)*step(y1-(y1-y0)*(.2+.6*id),fy+look_.y*.06);
     room=mix(room,vec3(.30,.29,.27),net*.75);room=mix(room,vec3(.26,.22,.18)*(.6+.8*id2),side_*.8);room=mix(room,vec3(.40,.38,.34),blind*.8);
-    vec3 hole=mix(vTrim*.86,room*(.5+.5*litq),pane);
+    vec3 hole=mix(mix(vTrim*(over>.5?.60:.80),vTrim*.86,back_),room*(.5+.5*litq),pane);
     wall=mix(wall,hole,open_);sunlit*=mix(1.,litq,open_);glassy=pane*open_;crease=mix(crease,.72,open_*(1.-pane));roughly=mix(roughly,.5,open_*(1.-pane));
     if(folded>0.){float f_=open_*folded*(1.-.7*inside(abs(fu)-.012,px));wall=mix(wall,leaf_*.94,f_);glassy*=1.-f_;}
     if(style<2.5){
@@ -313,8 +324,9 @@ const facadeMap=`
      sunlit*=1.-.75*cloth_*(1.-on_)*inside(max(abs(fu)-ww-.05,max(y1-reach_-.7*drop_.y-fv,fv-y1+reach_)),px+.05);
      if(rail_>.5){
       // Iron bars before the door, a slab underneath, and the shade of the slab on the wall below.
-      float wide=ww+.24,bar_=mix(inside(abs(fract(fu/.11)-.5)*.11-.011,px),.24,smoothstep(.03,.09,px)),iron=inside(max(abs(fu)-wide,max(.10-fv,fv-1.06)),px),topr_=inside(max(abs(fu)-wide,abs(fv-1.04)-.022),px)*min(1.,.05/px+.35),slab_=inside(max(abs(fu)-wide-.05,max(-.06-fv,fv-.10)),px);
-      float on=max(iron*bar_,topr_);wall=mix(wall,vec3(.035,.036,.038),on);glassy*=1.-on;wall=mix(wall,vTrim*.86,slab_);glassy*=1.-slab_;}
+      // They stand half an arm out from the wall, so they move against it, and from below one sees the slab from underneath.
+      float wide=ww+.24,ru=fu-look_.x*.36,rv=fv-look_.y*.36,bar_=mix(inside(abs(fract(ru/.11)-.5)*.11-.011,px),.24,smoothstep(.03,.09,px)),iron=inside(max(abs(ru)-wide,max(.10-rv,rv-1.06)),px),topr_=inside(max(abs(ru)-wide,abs(rv-1.04)-.022),px)*min(1.,.05/px+.35),slab_=inside(max(abs(ru)-wide-.05,max(-.06-rv,rv-.10)),px),under_=inside(max(abs(mix(fu,ru,.5))-wide-.05,max(-.06-fv,rv+.06)),px)*(1.-slab_);
+      float on=max(iron*bar_,topr_);wall=mix(wall,vec3(.035,.036,.038),on);glassy*=1.-on;wall=mix(mix(wall,vTrim*.62,under_),vTrim*.86,slab_);sunlit*=1.-under_;glassy*=1.-max(slab_,under_);}
      // A cooler on brackets under every tenth window.
      float cool_=step(h1(cu*8.7+cv*3.9+seed*43.),.10)*(1.-rail_)*step(.5,cv),atc_=max(abs(fu-.1)-.40,abs(fv-.42)-.27),box_=inside(atc_,px)*cool_;
      wall*=1.-.45*cool_*inside(max(abs(fu-.1+.3*drop_.x)-.40,abs(fv-.42+.3*min(1.5,drop_.y))-.27),px)*(1.-box_);wall=mix(wall,mix(vec3(.52,.51,.48),vec3(.07),inside(length(vec2(fu,fv-.42))-.21,px)*.8),box_);
@@ -360,7 +372,7 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
    .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=sunlit;reflectedLight.directSpecular*=sunlit*mix(.35,1.,glassy);reflectedLight.indirectDiffuse*=crease;reflectedLight.indirectSpecular*=mix(.3,1.,glassy);totalEmissiveRadiance+=glow'+(region.fronts?'*(night>.5&&night<1.1?2.8:1.)':'')+';')
    .replace('#include <fog_fragment>',veil(murk,!!region.fronts))
  }
- mat.customProgramCacheKey=()=>'estate2'+murk+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')
+ mat.customProgramCacheKey=()=>'estate3'+murk+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')
  const m=new T.Mesh(g,mat);m.name=name;m.castShadow=scale===1;m.receiveShadow=scale===1;m.frustumCulled=false;sc.add(m)
  return m
 }
