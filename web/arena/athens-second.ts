@@ -1,0 +1,59 @@
+// The second stand of Markopoulo from behind, as one sees it over the bank from the lawn: it looks away from us into a ring of sand.
+// Measured from a photograph taken high in the great stand: struts every 6.46 m that lean in to the edge of the roof, a ledge along the
+// top of the seats with sky above it, piers with dark recesses, a white portal, two open flights of stairs.
+import type {Body,P3} from './body'
+import {hash} from './athens-plan'
+import {paint} from './surfaces'
+
+export function second(b:Body,low:boolean){
+ const x0=-130,x1=-95.6,z0=57.5,z1=135,y=1.8,n=12,step=(z1-z0)/n,round=low?4:6
+ const rib=paint('steel',0xd8c9ae),sheet=paint('sheet',0xf1f2ef),under=paint('sheet',0xb9a585),pale=paint('concrete',0xc3c2bd),grey=paint('concrete',0xa3a4a2),white=paint('render',0xe6e7e6),dark=paint('render',0x35383a),deep=paint('render',0x1e2123),glass=paint('glass',0x35444c),rail=paint('zinc',0xa9adad)
+ // How high the roof lies over a line along the stand: it climbs from its back edge to the front, away from us.
+ const roof=(x:number)=>y+16.3+3.7*(x1-x)/(x1-x0)
+ // ---- the roof
+ b.quad(sheet,[x1,roof(x1)+.1,z1],[x1,roof(x1)+.1,z0],[x0,roof(x0)+.1,z0],[x0,roof(x0)+.1,z1],[0,0,1])
+ b.quad(under,[x0,roof(x0)-.02,z1],[x0,roof(x0)-.02,z0],[x1,roof(x1)-.02,z0],[x1,roof(x1)-.02,z1],[0,0,1])
+ b.bar(rib,[x1+.05,roof(x1)-.03,z0-.1],[x1+.05,roof(x1)-.03,z1+.1],.16,.34);b.bar(rib,[x0,roof(x0),z0-.1],[x0,roof(x0),z1+.1],.14,.3)
+ for(const z of [z0,z1])b.bar(rib,[x1,roof(x1),z],[x0,roof(x0),z],.12,.26)
+ if(!low)for(let i=1;i<10;i++){const x=x1+(x0-x1)*i/10;b.bar(rib,[x,roof(x)-.12,z0],[x,roof(x)-.12,z1],.09,.16,false)}
+ for(let i=0;i<=n;i++){
+  const z=z0+step*i,head:P3=[-98.6,roof(-98.6)-1.5,z],inner:P3=[-112.4,roof(-112.4)-2.9,z]
+  // The strut stands on a block out on the paving and leans in. From its head arms go up to the roof, and a tube back over the seats.
+  b.pipe(rib,[[-93.6,y+.35,z],head],.21,low?5:8);b.slab(grey,-93.5,y+.1,z,1.5,.7,1.3,'b')
+  b.pipe(rib,[head,[x1,roof(x1)-.15,z]],.12,round);b.pipe(rib,[head,[x1-7.4,roof(x1-7.4)-.15,z]],.1,round);b.pipe(rib,[head,inner,[x0+7,roof(x0+7)-.3,z]],.13,round)
+  b.pipe(rib,[inner,[x1-7.4,roof(x1-7.4)-.15,z]],.08,round);b.pipe(rib,[inner,[-118.5,roof(-118.5)-.15,z]],.09,round);b.pipe(rib,[inner,[-112.4,roof(-112.4)-.1,z]],.07,round)
+  if(i<n&&!low){const e=z+step/2,w=head[1];for(const c of [z,z+step])b.pipe(rib,[[head[0],w,c],[x1-1.6,roof(x1-1.6)-.15,e]],.065,4);b.pipe(rib,[[head[0],w,z],[head[0],w,z+step]],.065,4);b.pipe(rib,[[inner[0],inner[1],z],[inner[0],inner[1],z+step]],.08,4);b.pipe(rib,[[inner[0],inner[1],z],[-108.6,roof(-108.6)-.15,e],[inner[0],inner[1],z+step]],.06,4)}
+  // Dark pipes for the rain run down two of the struts.
+  if(i===2||i===9)for(const e of [.32,.5])b.pipe(deep,[[-94.9,y+4.8,z+e],[head[0]+.2,head[1]-.5,z+e]],.1,round)
+ }
+ // ---- the house under the seats
+ const X=-101,B=-103.4,E0=54.6,E1=122.6,ground=y-.4,shelf=y+9.75,top=y+11.9
+ // What one sees between the piers: the floor of the upper storey with a parapet, and dark behind.
+ b.quad(dark,[B,ground,E1],[B,ground,E0],[B,shelf,E0],[B,shelf,E1],[0,0,1]);b.slab(pale,X-.9,y+5.4,(E0+E1)/2,1.9,1.75,E1-E0,'l');b.quad(deep,[B,shelf-.01,E1],[B,shelf-.01,E0],[X,shelf-.01,E0],[X,shelf-.01,E1],[0,0,1])
+ // The ledge: the back of the last row, its joints and what the rain has drawn on it.
+ for(let i=0;i<11;i++){const a=E0+(E1-E0)*i/11,c=E0+(E1-E0)*(i+1)/11,g=.95+.09*hash(i,31);b.hue=[g,g,g];b.slab(pale,X-.35,(shelf+top)/2,(a+c)/2,.9,top-shelf,c-a-.03,i?'k':'');b.hue=undefined}
+ // Piers: [from, to, how far they stand out].
+ for(const [i,[a,c,o]] of ([[E0,55.9,.25],[60,61.6,.1],[66.6,67.8,0],[70.7,73,.15],[73.6,75.8,.05],[79.8,81,0],[83,84.8,.2],[86.2,88.4,.1],[106.2,109.2,.15],[111.8,113.2,0],[117.6,120.6,.15],[121.6,E1,0]] as const).entries()){const g=.93+.12*hash(i,8);b.hue=[g,g,g];b.slab(i%3===1?grey:pale,(X+o+B)/2,(ground+shelf)/2,(a+c)/2,X+o-B,shelf-ground,c-a,'tbl');b.hue=undefined}
+ // Between them: windows with frames, doors, and a wall that somebody has painted.
+ for(const [a,c,h0,h1,k] of [[56,60,0,4.6,0],[61.7,66.5,.3,3.3,1],[67.9,70.6,0,2.7,2],[75.9,79.7,0,4.6,3],[81.1,82.9,0,2.6,2],[109.3,111.7,0,2.6,2],[113.3,117.5,.2,3.2,1]] as const){const x=X-.75
+  if(k===1){b.quad(glass,[x,y+h0,c],[x,y+h0,a],[x,y+h1,a],[x,y+h1,c],[0,0,1]);for(let i=0;i<=4;i++)b.bar(rail,[x+.05,y+h0,a+(c-a)*i/4],[x+.05,y+h1,a+(c-a)*i/4],.08,.08,false);b.bar(rail,[x+.05,y+2.3,a],[x+.05,y+2.3,c],.08,.08,false);b.quad(pale,[x-.02,y+h1,c],[x-.02,y+h1,a],[x-.02,y+4.6,a],[x-.02,y+4.6,c],[0,0,1])}
+  else if(k===2)b.quad(deep,[x,ground,c],[x,ground,a],[x,y+h1,a],[x,y+h1,c],[0,0,1])
+  else b.quad(k?white:grey,[x-.4,ground,c],[x-.4,ground,a],[x-.4,y+h1,a],[x-.4,y+h1,c],[0,0,1])}
+ // Openings of the upper storey: some have a wall set back, others look straight through to the light over the sand.
+ for(const [a,c] of [[61.7,66.5],[75.9,79.7],[109.3,111.7]] as const)b.quad(grey,[X-1.7,y+6.2,c],[X-1.7,y+6.2,a],[X-1.7,shelf,a],[X-1.7,shelf,c],[0,0,1])
+ // ---- the white portal, a storey higher than the ledge, with a deep opening
+ {const P=X+.7,a=88.7,c=103.2,o0=91.5,o1=100.8,h=y+14.4,m=y+8.9;b.slab(white,(P+B)/2,(ground+h)/2,(a+o0)/2,P-B,h-ground,o0-a,'b');b.slab(white,(P+B)/2,(ground+h)/2,(o1+c)/2,P-B,h-ground,c-o1,'b');b.slab(white,(P+B)/2,(m+h)/2,(o0+o1)/2,P-B,h-m,o1-o0,'kf')
+  b.quad(white,[X-1.1,ground,o1],[X-1.1,ground,o0],[X-1.1,y+6.2,o0],[X-1.1,y+6.2,o1],[0,0,1]);b.quad(deep,[X-1.05,ground,96.5],[X-1.05,ground,94.4],[X-1.05,y+2.3,94.4],[X-1.05,y+2.3,96.5],[0,0,1]);b.slab(grey,X-1.4,y+6.2,(o0+o1)/2,.8,.14,o1-o0,'')}
+ // Rooms on the ledge: the one for the commentary and one for the plant, with a handrail before them.
+ for(const [a,c,h,m] of [[73,88.6,3.15,grey],[103.3,111.4,2.9,pale]] as const){b.slab(m,-104.4,top+h/2-.1,(a+c)/2,4.6,h,c-a,'b');b.quad(deep,[-102.08,top,a+3.4],[-102.08,top,a+1.9],[-102.08,top+2.1,a+1.9],[-102.08,top+2.1,a+3.4],[0,0,1]);b.slab(rail,-102,top+2.2,c-3.2,.3,.7,1.5,'')}
+ // Piers that carry the roof stand on the ledge, with sky between them.
+ for(const z of [54.9,60.8,66.5,72.4,117.9,122.2]){b.slab(grey,-103.2,top+1.55,z,.95,3.1,.95,'tb');b.bar(rib,[-103.2,top+3,z],[-105,roof(-105)-1.6,z],.14,.14,false)}
+ const bars=(pts:readonly P3[],gap:number)=>{for(const h of [1.02,.55])b.pipe(rail,pts.map(p=>[p[0],p[1]+h,p[2]] as P3),.03,low?3:4);for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i],l=Math.hypot(p[0]-q[0],p[2]-q[2]),k=Math.max(1,Math.round(l/(low?gap*3:gap)));for(let j=0;j<=k;j++){const t=j/k,at=(u:0|1|2)=>p[u]+(q[u]-p[u])*t;b.pipe(rail,[[at(0),at(1),at(2)],[at(0),at(1)+1.02,at(2)]],.022,3)}}}
+ bars([[X-.1,top,E0+.4],[X-.1,top,88.5]],1.6);bars([[X-.1,top,103.4],[X-.1,top,E1-.4]],1.6)
+ // ---- two flights of stairs between the struts, each a slab with steps on it and a wall for a rail
+ for(const [zf,zt] of [[90,82.9],[78.4,71.3]] as const){const xa=-98.4,xb=-96.5,h=y+6.6,m=low?6:20;b.bar(pale,[(xa+xb)/2,ground+.1,zf],[(xa+xb)/2,h-.3,zt],xb-xa,.34);for(const x of [xa,xb])b.bar(white,[x,ground+.95,zf],[x,h+.6,zt],.12,.95);for(let i=0;i<m;i++)b.slab(grey,(xa+xb)/2,ground+.25+(h-ground)*(i+.5)/m-.1,zf+(zt-zf)*(i+.5)/m,xb-xa,.17,.34,'b');b.slab(pale,-99.2,h-.15,zt-1,4,.34,2.2,'');b.slab(pale,-97.4,(ground+h)/2-.15,zt-1.4,.5,h-ground-.3,.5,'tb')}
+ // ---- the seats go down on the far side: the sloping beam at each end, the shade under it, the low wall of the yard
+ for(const [z,e] of [[E0,-1],[E1,1]] as const){const f=[[X,top],[-128.6,y+4.4],[-128.6,y+2.6],[X,shelf]] as const,q=(i:number,k=0):P3=>[f[i][0],f[i][1],z+e*k];b.leaf(pale,q(0,.3),q(1,.3),q(2,.3),q(3,.3));b.quad(pale,...(e>0?[q(0,.3),q(0,-.3),q(1,-.3),q(1,.3)]:[q(0,-.3),q(0,.3),q(1,.3),q(1,-.3)]) as [P3,P3,P3,P3],[1,0,0]);b.leaf(deep,[X,ground,z-e*.4],[-128,ground,z-e*.4],[-128,y+2.6,z-e*.4],[X,shelf,z-e*.4]);for(const x of [-108.5,-115.5,-122])b.slab(pale,x,(ground+y+4.6)/2,z,.8,y+4.6-ground+.1*(x+122),.6,'tb')}
+ b.leaf(paint('fibre',0x2d5a94),[-101.6,top-.4,E1],[-101.6,top-.4,E0],[-128,y+4.6,E0],[-128,y+4.6,E1],[0,0,1])
+ b.slab(white,-113.5,y+2.1,49.4,.35,5.2,9.6,'b');b.slab(white,-108,y+1.2,51,11,3.4,.35,'b')
+}

@@ -6,6 +6,7 @@ import {glazing,pane as room} from '../glazing'
 import {group} from '../mesh'
 import {hurdles} from './athens-bank'
 import {hash} from './athens-plan'
+import {second} from './athens-second'
 import {pictureOf,type Signs} from './athens-signs'
 import {Body,type P3} from './body'
 import {lorries} from './lorries'
@@ -117,11 +118,6 @@ function table(b:Body,x:number,z:number,k:number,low:boolean){
   b.leaf(m,v(-.22,.44,.2),v(.22,.44,.2),v(.22,.45,-.22),v(-.22,.45,-.22));b.leaf(m,v(-.22,.45,-.22),v(.22,.45,-.22),v(.20,.86,-.32),v(-.20,.86,-.32));for(const u of [-.2,.2]){b.pipe(m,[v(u,0,.24),v(u,.45,.2)],.017,3);b.pipe(m,[v(u,0,-.28),v(u,.45,-.22)],.017,3)}}
 }
 // ---------------------------------------------------------------- what is seen over the walls
-// Seen from behind: the second stand, that looks away from us into a ring of sand.
-function second(b:Body,low:boolean){
- const x0=-130,x1=-99,z0=57.5,z1=135,y=1.8,ribs=paint('steel',0xd9d2be),sheet=paint('sheet',0xf1f2ef),wall=paint('concrete',0xc9c4b6),n=low?5:12;b.quad(sheet,[x1,y+16.6,z1],[x1,y+16.6,z0],[x0,y+20,z0],[x0,y+20,z1],[0,0,1]);b.quad(paint('sheet',0xcfc8b4),[x0,y+19.9,z1],[x0,y+19.9,z0],[x1,y+16.5,z0],[x1,y+16.5,z1],[0,0,1]);b.quad(wall,[-101,y-1,z1],[-101,y-1,z0],[-101,y+10.5,z0],[-101,y+10.5,z1],[0,0,1]);for(const [z,e] of [[z0,-1],[z1,1]] as const){const P:[P3,P3,P3,P3]=[[-128,y-1,z],[-101,y-1,z],[-101,y+10.5,z],[-128,y+1.5,z]];e>0?b.quad(wall,...P):b.quad(wall,P[1],P[0],P[3],P[2])}
- for(let i=0;i<=n;i++){const z=z0+(z1-z0)*i/n;b.pipe(ribs,[[x0-1,y+20.1,z],[x1+3,y+16.3,z]],.16,low?4:6);b.pipe(ribs,[[x0,y+19.4,z],[-103,y+14.2,z],[x1+3,y+15.9,z]],.17,low?4:6);b.pipe(ribs,[[x1+6.5,y,z],[x1+2,y+15.8,z]],.2,low?4:6);b.slab(paint('concrete',0xa7a9a6),-103,y+12.2,z,.9,4.4,.8,'tb');if(!low)for(let j=1;j<5;j++)b.pipe(ribs,[[x0+31*j/5,y+20-2.6*j/5,z],[x0+31*(j-.9)/5,y+19.4-5.2*(j-.9)/5,z]],.08,4)}
-}
 // The hall for the vet checks and winter shows: panels of a brick orange between grey ones, a low vault of sheet with ribs.
 function hall(b:Body,low:boolean){
  const x0=-51,x1=31,z0=153,z1=214,h=12,grey=paint('precast',0xb5a69a),clay=paint('sheet',0xc27a4a),roof=paint('sheet',0xd9d2b4),n=low?8:27,rise=(z:number)=>h+.3+1.5*sin(PI*(z-z0)/(z1-z0))

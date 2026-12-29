@@ -643,7 +643,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     diffuseColor.rgb*=(1.-.50*foot_*seen_)*(1.-.09*seen_);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.36+vec3(.030,.030,.028),over_*seen_);groundSlope=mix(groundSlope,groundSlope*.45+tip_,over_*seen_);groundCavity=mix(groundCavity,1.,over_*seen_*.7);
    }`:''}
    ${rake.given&&g.sun&&!g.lamps&&!many?`// The side of a crumb that looks away from the sun still sees the bright sand round it. It is a third as light as that, and never black.
-   {const vec2 low_=vec2(${n(g.sun.x/Math.max(.2,g.sun.y))},${n(g.sun.z/Math.max(.2,g.sun.y))});float away_=dot(groundSlope,low_);if(away_>0.)groundSlope-=low_*((away_-${n(rake.given)}*(1.-exp(-away_/${n(rake.given)})))/max(.01,dot(low_,low_)));}`:''}
+   {const vec2 low_=vec2(${n(g.sun.x/Math.max(.2,g.sun.y))},${n(g.sun.z/Math.max(.2,g.sun.y))});float away_=dot(groundSlope,low_);if(away_>0.)groundSlope-=low_*((away_-${n(rake.given)}*(1.-exp(-away_/${n(rake.given)})))/max(.01,dot(low_,low_)));${rake.glint?`else groundSlope-=low_*((away_+${n(rake.glint)}*(1.-exp(away_/${n(rake.glint)})))/max(.01,dot(low_,low_)));`:''}}`:''}
   `).replace('#include <normal_fragment_maps>',`
    {vec3 up_=${near?'mix(inverseTransformDirection(normal,viewMatrix),vec3(0.,1.,0.),sandWin)':'inverseTransformDirection(normal,viewMatrix)'};
     normal=normalize(mat3(viewMatrix)*(up_-vec3(groundSlope.x,0.,groundSlope.y)));}
@@ -663,7 +663,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand6',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,rake.grit,rake.low?1:0,rake.trails,rake.rides,rake.apron,upright,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.soaked,rake.shade.join(),rake.pits,rake.given,rake.near?1:0,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand6',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,rake.grit,rake.low?1:0,rake.trails,rake.rides,rake.apron,upright,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.soaked,rake.shade.join(),rake.pits,rake.given,rake.glint,rake.near?1:0,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
  mat.needsUpdate=true
  return true
 }
