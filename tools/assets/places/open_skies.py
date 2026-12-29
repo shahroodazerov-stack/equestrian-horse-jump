@@ -21,6 +21,9 @@ moves, above that the sky is drawn together. High thin cloud stands far up, wher
 towards a mountain it lies right over the ridge.
     71 fransmanshoek_hill mirror sun=30 q=97        49 hay_bales sat=.9 q=100, then hay_bales.py
 
+`raw=FILE.npz` also keeps the light itself and how high the land stood, for rosendal.py: where a hill took a quarter of the horizon,
+the clouds of another picture of that hour go in.
+
 Source: Poly Haven, CC0. NAME goes into content/skies.json by hand, with the elevation that is printed.
 """
 import cv2, numpy as np, sys, os
@@ -72,6 +75,7 @@ L = a @ Y; d = np.degrees(np.arccos(np.clip(np.sin(el)[:, None] * np.sin(up) + n
 limit = np.median(L[(d > 6) & (d < 9)]) * (1 + 2.2 * np.exp(-(d / 4.5) ** 2)); s = np.minimum(1, limit / np.maximum(L, 1e-6)); a *= (1 + (s - 1) * np.clip((14 - d) / 6, 0, 1))[..., None]
 a /= float(((a @ Y) * (np.sin(el) * np.cos(el))[:, None]).sum() * (np.pi / H) * (2 * np.pi / W))
 sat = float(opt.get('sat', 1)); a = np.maximum(0, a * sat + (a @ Y)[..., None] * (1 - sat))
+if 'raw' in opt: np.savez(opt['raw'], a=a.astype(np.float32), rim=rim * deg)
 def put(b, path, q):
     x = (b / (b + 1)) ** (1 / 2.2) * 255 + np.random.default_rng(int(i)).random((*b.shape[:2], 1)) - .5; os.makedirs(os.path.dirname(path), exist_ok=True)
     cv2.imwrite(path, np.clip(np.round(x), 0, 255).astype(np.uint8)[:, :, ::-1], [cv2.IMWRITE_WEBP_QUALITY, q]); print(path, os.path.getsize(path) // 1024, 'KB')

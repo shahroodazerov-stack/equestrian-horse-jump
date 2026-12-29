@@ -100,11 +100,11 @@ export function gable(f:Face,g:Gable){
  crest(b,g.ridge??one(g.tiles),f.at(mid,top+.06,F+.04),f.at(mid,top+.06,B),.24,.12)
 }
 // Four slopes over a rectangle, the ridge along its longer side.
-export function hip(f:Face,o:{u0:number,u1:number,o0:number,o1:number,v:number,rise:number,tiles:T.Material|readonly T.Material[],trim:T.Material,under?:T.Material,step?:number,flat?:number}){
+export function hip(f:Face,o:{u0:number,u1:number,o0:number,o1:number,v:number,rise:number,tiles:T.Material|readonly T.Material[],trim:T.Material,under?:T.Material,step?:number,flat?:number,/* how proud each course lies: thin for slates */thick?:number,stain?:(p:P3)=>P3}){
  const {b}=f,w=o.u1-o.u0,d=o.o1-o.o0,q=min(w,d)/2*(1-(o.flat??0)),v=o.v,t=v+o.rise,A=(u:number,z:number,h:number)=>f.at(u,h,z),{u0,u1,o0,o1}=o
  const i0=u0+q,i1=u1-q,j0=o0+q,j1=o1-q
- courses(b,o.tiles,A(u0,o1,v),A(u1,o1,v),A(i1,j1,t),A(i0,j1,t),o.step,o.under);courses(b,o.tiles,A(u1,o0,v),A(u0,o0,v),A(i0,j0,t),A(i1,j0,t),o.step,o.under)
- courses(b,o.tiles,A(u1,o1,v),A(u1,o0,v),A(i1,j0,t),A(i1,j1,t),o.step,o.under);courses(b,o.tiles,A(u0,o0,v),A(u0,o1,v),A(i0,j1,t),A(i0,j0,t),o.step,o.under)
+ courses(b,o.tiles,A(u0,o1,v),A(u1,o1,v),A(i1,j1,t),A(i0,j1,t),o.step,o.under,o.thick,o.stain);courses(b,o.tiles,A(u1,o0,v),A(u0,o0,v),A(i0,j0,t),A(i1,j0,t),o.step,o.under,o.thick,o.stain)
+ courses(b,o.tiles,A(u1,o1,v),A(u1,o0,v),A(i1,j0,t),A(i1,j1,t),o.step,o.under,o.thick,o.stain);courses(b,o.tiles,A(u0,o0,v),A(u0,o1,v),A(i0,j1,t),A(i0,j0,t),o.step,o.under,o.thick,o.stain)
  if(j1-j0>.05&&i1-i0>.05)b.quad(one(o.tiles),A(i0,j1,t),A(i1,j1,t),A(i1,j0,t),A(i0,j0,t))
  else crest(b,one(o.tiles),A(i0,(j0+j1)/2,t+.05),A(max(i1,i0+.3),(j0+j1)/2,t+.05),.24,.12)
  for(const [p,r] of [[[u0,o1],[i0,j1]],[[u1,o1],[i1,j1]],[[u0,o0],[i0,j0]],[[u1,o0],[i1,j0]]])crest(b,one(o.tiles),A(p[0],p[1],v+.05),A(r[0],r[1],t+.05),.2,.09)

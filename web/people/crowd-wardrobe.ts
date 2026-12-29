@@ -51,7 +51,8 @@ const dresses:Record<string,Dress>={
  roma:{most:[chalk,ink,powder,marine,chalk,jean,sky,midnight,chalk,ink],some:[chalk,powder,petal,marine,sky,blush,jean,red,chalk,powder,peony],rare:[tomato,azalea,red,teal,lemon,cobalt],share:[.50,.42,.08],white:.58},
  south:{most:[denim,stone,navy,chalk,sky,ink,linen,navy],some:[chalk,linen,powder,cream,blush,olive,straw,aqua],rare:[coral,tomato,teal,lemon,royal],share:[.495,.455,.05],white:.33},
  // Skanör in July: white tops and bare arms, black and pale blue between them, pink in every row.
- skane:{most:[chalk,navy,sky,chalk,powder,linen,ink,chalk],some:[blush,chalk,powder,coral,lavender,sand,cream,aqua,royal],rare:[red,fuchsia,sun,teal,mustard,pistachio],share:[.46,.45,.09],white:.54},
+ // Counted on photographs 0115, 0116 and 0161: two in five in black or navy, one in four in white, denim and pale blue, and in every row a red, a pink and a green one.
+ skane:{most:[navy,ink,denim,chalk,midnight,navy,ink,sky],some:[petal,powder,red,coral,linen,peony,blush,claret,lavender,royal,chalk],rare:[tomato,bottle,sun,teal,fuchsia,pistachio],share:[.55,.36,.09],white:.25},
  // Pampelonne and Port Hercule in June and July: white linen in every second seat, salmon, sky blue and straw between, navy seldom.
  riviera:{most:[chalk,chalk,powder,linen,sky,chalk,blush,navy],some:[chalk,coral,aqua,peach,chalk,royal,lavender,straw,blush],rare:[tomato,lemon,fuchsia,red,teal,pistachio],share:[.50,.42,.08],white:.48},
  // Barcelona and Vejer under an autumn sun: navy, black and jeans in every other seat, white shirts between them, and red, coral and mustard in every row.
@@ -80,11 +81,12 @@ const dresses:Record<string,Dress>={
 // Four real shows as their photographs have them, counted seat by seat: white shirts first, then black and navy, light blue, a few pastels, and
 // hardly a pattern. `gulls` is the beach rail in Miami, `campo` the stands of Campo Marte, where every fourth wears a pale straw hat.
 Object.assign(dresses,{
- harbor:{most:[navy,chalk,sky,chalk,denim,powder,chalk,ink],some:[chalk,powder,blush,linen,sky,petal,steel,stone],rare:[red,coral,tomato,royal,teal],share:[.52,.42,.06],white:.42,calm:.57},
- gulls:{most:[chalk,powder,chalk,linen,chalk,denim,chalk,sky,navy],some:[ink,sky,blush,aqua,chalk,royal,peach,tomato],rare:[coral,fuchsia,teal,lemon,red,royal,orange,azalea],share:[.46,.36,.18],white:.38,calm:.6},
- campo:{most:[chalk,ink,navy,chalk,white,powder,denim,coal],some:[ink,blush,sky,cream,olive,chalk,wine,coal],rare:[bottle,red,fuchsia,teal],share:[.60,.36,.04],white:.42,calm:.6},
- palm:{most:[navy,chalk,denim,ink,sky,chalk,coal,powder],some:[chalk,linen,blush,stone,steel,aqua,ash],rare:[coral,royal,red,pistachio],share:[.56,.40,.04],white:.30,calm:.55},
- lagoa:{most:[chalk,navy,denim,ink,chalk,sky,stone],some:[chalk,powder,linen,olive,blush,coal,aqua],rare:[red,bottle,coral,royal],share:[.56,.395,.045],white:.36,calm:.6}
+ // On the photograph of the gate house two in five are in white, one in four in black or navy, and between them pink, coral and red, hardly a brown.
+ harbor:{most:[chalk,ink,chalk,navy,chalk,ink,white,denim],some:[petal,chalk,sky,blush,powder,ink,coral,chalk,peony],rare:[red,tomato,royal,azalea,teal],share:[.54,.37,.09],white:.44,linens:[chalk,0xf1efe9,chalk,0xdde2e6,0xf1efe9,chalk,white],calm:.57},
+ gulls:{most:[chalk,powder,chalk,linen,chalk,denim,chalk,sky,navy],some:[ink,sky,blush,aqua,chalk,royal,peach,tomato],rare:[coral,fuchsia,teal,lemon,red,royal,orange,azalea],share:[.46,.36,.18],white:.38,calm:.6,linens:[chalk,0xf1efe9,chalk,0xe4e8ea,0xede8dc]},
+ campo:{most:[chalk,ink,navy,chalk,white,powder,denim,coal],some:[ink,blush,sky,cream,olive,chalk,wine,coal],rare:[bottle,red,fuchsia,teal],share:[.60,.36,.04],white:.42,calm:.6,linens:[chalk,0xf1efe9,chalk,0xe4e8ea,0xede8dc]},
+ palm:{most:[navy,chalk,denim,ink,sky,chalk,coal,powder],some:[chalk,linen,blush,stone,steel,aqua,ash],rare:[coral,royal,red,pistachio],share:[.56,.40,.04],white:.30,calm:.55,linens:[chalk,0xf1efe9,chalk,0xe4e8ea,0xede8dc]},
+ lagoa:{most:[chalk,navy,denim,ink,chalk,sky,stone],some:[chalk,powder,linen,olive,blush,coal,aqua],rare:[red,bottle,coral,royal],share:[.56,.395,.045],white:.36,calm:.6,linens:[chalk,0xf1efe9,chalk,0xe4e8ea,0xede8dc]}
 } satisfies Record<string,Dress>)
 // The big grass shows, counted on their photographs in the same way: a fifth in white, a fifth in black or navy, light blue, and more pink than anybody remembers.
 // `soers` is Aachen in July, `elbe` the Derby in Hamburg in May, `ballsbridge` Dublin in August with a coat over the arm, `sussex` the ladies' day at
@@ -178,7 +180,7 @@ const places:Record<string,Place>={
  hickstead:{dress:'sussex',dark:.14,wave:.3,lid:1.1,front:.24,clubs:0,smart:.3,cool:.85,draw:.93,flags:.3,heart:.92},versailles:{dress:'august',dark:.20,clubs:0,scarf:scarves.france,cool:.5,draw:.93,brim:-.05,flags:.8,wave:.5,heart:1.1},chantilly:{dress:'juillet',dark:.5,clubs:0,cool:.45,draw:.95,brim:-.14,flags:.04,wave:.12,heart:.9},labaule:{dress:'atlantique',dark:.42,clubs:0,scarf:scarves.france,cool:.3,draw:.97,brim:-.10,flags:.06,wave:.15,heart:1},hamburg:{dress:'elbe',dark:.14,wave:.2,lid:1.05,front:.18,clubs:0,smart:.25,cool:.75,draw:.96,brim:.4},
  stockholm:{dress:'sverige',long:.72,women:1.9,clubs:0,smart:.2,cool:.75,draw:.97,flags:.5,heart:1.05},stgallen:{dress:'meadow',dark:.10,wave:.25,lid:1.1,front:.24,loose:.16,clubs:0,cool:.35,draw:.97,brim:.6,flags:.8},rotterdam:{dress:'oranje',dark:.30,clubs:0,scarf:scarves.oranje,cool:1.0,draw:.93,flags:.7,heart:1.1},falsterbo:{dress:'skane',cool:.35,draw:.94,flags:1,clubs:0},
  wellington:{dress:'palm',lid:.34,cool:.6,draw:.74,clubs:0,heart:.9},miami:{dress:'gulls',lid:.36,dark:.55,cool:.05,draw:.86,brim:.15,clubs:0},newyork:{dress:'harbor',flags:.6,lid:.36,cool:.12,draw:.92,who:{b:.12,a:.10},clubs:0,heart:1.05},mexico:{dress:'campo',lid:.30,dark:.94,scarf:{...scarves.mexico,share:.03},cool:.4,draw:.94,brim:.35,clubs:0,flags:1,heart:1.2,ola:true},rio:{dress:'lagoa',flags:.8,lid:.34,dark:.80,cool:.2,draw:.62,who:{b:.22},clubs:0,heart:1.1},
- shanghai:{dress:'shanghai',clubs:0,lid:.32,dark:.97,smart:.25,scarf:scarves.china,cool:1.3,draw:.74,noon:.30,who:{a:.86,b:.01},flags:.4,heart:.86},tokyo:{dress:'asia',clubs:0,lid:.36,dark:.96,scarf:scarves.nippon,cool:2.5,draw:.86,who:{a:.92,b:.01},flags:.4,heart:.74},sydney:{dress:'harbourside',clubs:0,lid:.38,dark:.5,scarf:scarves.gold,cool:.9,draw:.82,brim:.5,flags:.5,heart:1.05},alula:{dress:'oasis',clubs:0,lid:.55,dark:.42,smart:.22,cool:1.1,draw:.74,who:{g:.58,b:.10},flags:.5,heart:.78},
+ shanghai:{dress:'shanghai',clubs:0,wave:.3,lid:.32,dark:.97,smart:.25,scarf:scarves.china,cool:1.3,draw:.74,noon:.30,who:{a:.86,b:.01},flags:.4,heart:.86},tokyo:{dress:'asia',clubs:0,lid:.36,dark:.96,scarf:scarves.nippon,cool:2.5,draw:.86,who:{a:.92,b:.01},flags:.4,heart:.74},sydney:{dress:'harbourside',clubs:0,lid:.38,dark:.5,scarf:scarves.gold,cool:.9,draw:.82,brim:.5,flags:.5,heart:1.05},alula:{dress:'oasis',clubs:0,lid:.55,dark:.42,smart:.22,cool:1.1,draw:.74,who:{g:.58,b:.10},flags:.5,heart:.78},
  ramatuelle:{dress:'riviera',dark:.62,flags:0,cool:.1,draw:.82,brim:.4,lid:.36,clubs:0},cascais:{dress:'lusa',dark:.82,flags:0,scarf:scarves.portugal,cool:.7,draw:.97,lid:.34,clubs:0},vejer:{dress:'costa',dark:.88,cool:.8,draw:.80,brim:.3,lid:.34,clubs:0},barcelona:{dress:'costa',dark:.88,scarf:scarves.catalunya,cool:.9,draw:.95,lid:.36,clubs:0}
 }
 // The countryside: rain jackets and tweed in Burghley in October, shirts under the pines of Lazio.
@@ -194,8 +196,8 @@ export function placeOf(c?:Course):Place{
 }
 // The share of those on seats who hold a small flag.
 export const waving=(site:number)=>.0115*(placeOf({mode:0,circuit:{site}} as unknown as Course).wave??1)
-// How cool it is where the public sits. An evening asks for a jacket.
-export const coolness=(c?:Course)=>{const p=placeOf(c),hall=stops[c?.circuit?.site??0].scene==='hall';return Math.min(3,p.cool+(c?.circuit?.hour==='evening'||c?.night&&!hall?.75:0))}
+// How cool it is where the public sits. An evening asks for a jacket, but not where it stays as warm as it was at noon.
+export const coolness=(c?:Course)=>{const p=placeOf(c),hall=stops[c?.circuit?.site??0].scene==='hall';return Math.min(3,p.cool+(c?.circuit?.hour==='evening'||c?.night&&!hall?.75*Math.min(1,.2+1.6*p.cool):0))}
 // Under a roof with lamps nobody needs a hat with a brim or dark glasses.
 export const indoors=(c?:Course)=>{const s=c?.home||c?.mode===2?'':stops[c?.circuit?.site??0].scene;return s==='hall'||s==='glass'}
 export const dressOf=(c?:Course)=>dresses[placeOf(c).dress]
@@ -209,6 +211,12 @@ export const seatedKit=['S','S','S','Sh','Sa','S','Sb','SMa','SK','SK','SM','SM'
 export const standingKit=['S','S','SMF','SM','M','S','M','S','M','SMb','Sh','MWa','SM','M','Gw','G']
 export const railKit=['M','M','M','M','SM','S','SM','M','MW','S','SM','MWa','M','SMb','SM','M','W','M','S','SK','M','SMF','G','G','M','S','S','SM','M','MW','M','SM']
 export const kitOf=(g:{sheet:string,who?:number})=>(g.sheet==='seated'?seatedKit:g.sheet==='standing'?standingKit:railKit)[g.who??0]??''
+// Whose long trousers can be shorts on a hot day: those dressed for summer. 1 for pale legs, 2 for dark ones. Those whose legs were
+// painted bare stay as they are.
+const painted={seated:[2,13,31],standing:[4,22],rail:[3,7,20]}
+export const hemmed=(sheet:'seated'|'standing'|'rail')=>(sheet==='seated'?seatedKit:sheet==='standing'?standingKit:railKit).map((k,i)=>!k.includes('S')||painted[sheet].includes(i)?0:k.includes('b')?2:1)
+// How many come like that: on the photograph of New York's stand in September every other pair of legs is bare, at a race day in town nobody's.
+export const hotLegs=(c?:Course)=>!c||indoors(c)||c.home||c.night?0:.54*Math.max(0,Math.min(1,(.95-coolness(c))/.7))*(1-Math.min(1,1.6*(placeOf(c).smart??0)))
 // Those of the seated with a straw hat that is no wide one: nobody keeps it on in a hall.
 const strawHats=[2,34]
 // What people wear at home: T-shirts, hoodies, a check from the garden, a cap from the petrol station.
@@ -237,7 +245,8 @@ export const childrenOf=(kits:string[],c?:Course,chill=0)=>{const t=Math.min(3,c
 // a pale one is wool or canvas.
 export const warmth={seated:[10,12,13,16,17,18,19,20,21,23,25,26],standing:[4,6,8,9,11,13],rail:[0,1,2,3,8,11,12,14,15,16,17]}
 export const pale=(c:number)=>c===white||c===cream||c===linen||c===chalk
-export const wool=(q:number)=>[0x8d8474,0x74736e,ash,0x9a8c74,grey,olive][Math.floor(6*q)]
+// On a hot day it is no wool but thin cotton: whoever has such a body wears one more of the colours of the place.
+export const wool=(q:number,d?:Dress,cool=9)=>d&&cool<.7?d.some.filter(c=>!pale(c))[Math.floor(q*d.some.filter(c=>!pale(c)).length)]:[0x8d8474,0x74736e,ash,0x9a8c74,grey,olive][Math.floor(6*q)]
 // One colour for one person. r and q are two numbers from 0 to 1.
 export function colourFor(d:Dress,cool:number,r:number,q:number){
  const pick=(a:number[])=>a[Math.min(a.length-1,Math.floor(q*a.length))],pale=d.white*(cool<1?1.:cool>2?.45:.86-.2*(cool-1))

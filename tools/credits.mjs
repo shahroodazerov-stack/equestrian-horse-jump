@@ -41,7 +41,12 @@ const skies={0:['pizzo_pernice','Andreas Mischok and Jarod Guest'],1:['kloofenda
  30:['overcast_soil','Sergej Majboroda and Jarod Guest'],31:['mud_road','Sergey Rudavin and Jarod Guest'],32:['industrial_sunset','Sergej Majboroda and Jarod Guest'],
  33:['syferfontein_0d_clear','Greg Zaal and Jarod Guest'],34:['kloofendal_28d_misty','Greg Zaal and Jenelle van Heerden'],
  35:['rocky_ridge','Greg Zaal and Jarod Guest'],36:['snow_field_2','Sergej Majboroda and Jarod Guest'],37:['qwantani_dawn','Greg Zaal and Jarod Guest'],
- 38:['industrial_sunset_02','Sergej Majboroda and Jarod Guest'],39:['table_mountain_2','Greg Zaal and Jarod Guest'],40:['kloofendal_misty_morning','Greg Zaal'],41:['kloppenheim_06','Greg Zaal and Jarod Guest'],42:['wasteland_clouds','Sergej Majboroda and Jarod Guest'],43:['rustig_koppie','Greg Zaal and Jarod Guest'],44:['kloppenheim_05','Greg Zaal and Jarod Guest'],45:['rosendal_plains_2','Dimitrios Savva and Jarod Guest'],46:['clarens_midday','Dimitrios Savva and Jarod Guest']}
+ 38:['industrial_sunset_02','Sergej Majboroda and Jarod Guest'],39:['table_mountain_2','Greg Zaal and Jarod Guest'],40:['kloofendal_misty_morning','Greg Zaal'],41:['kloppenheim_06','Greg Zaal and Jarod Guest'],42:['wasteland_clouds','Sergej Majboroda and Jarod Guest'],43:['rustig_koppie','Greg Zaal and Jarod Guest'],44:['kloppenheim_05','Greg Zaal and Jarod Guest'],45:['rosendal_plains_2','Dimitrios Savva and Jarod Guest'],46:['clarens_midday','Dimitrios Savva and Jarod Guest'],
+ // Those with a third name had land under them, which was taken away, or are two skies in one.
+ 47:['pansy_shell_bank','Jenelle van Heerden and Greg Zaal','pansy_shell_bank'],49:['hay_bales','Grzegorz Wronkowski','hay_bales'],51:['horn-koppe_spring','Grzegorz Wronkowski','horn-koppe_spring'],
+ 52:['autumn_field_high_cloud','Sergej Majboroda, Greg Zaal and Jarod Guest','autumn_field'],61:['quarry_04','Sergej Majboroda and Jarod Guest'],62:['belfast_sunset','Dimitrios Savva, Greg Zaal and Jarod Guest'],
+ 63:['ingwe_beach_sunny','Dario Barresi and Jenelle van Heerden','ingwe_beach_sunny'],66:['fouriesburg_mountain_midday','Dimitrios Savva and Jarod Guest','fouriesburg_mountain_midday'],67:['quarry_02','Sergej Majboroda','quarry_02'],
+ 69:['golden_gate_hills','Dimitrios Savva and Jarod Guest','golden_gate_hills'],70:['derelict_airfield_01','Alexander Scholten','derelict_airfield_01'],71:['fransmanshoek_hill','Jenelle van Heerden','fransmanshoek_hill'],72:['rosendal_plains_1','Dimitrios Savva and Jarod Guest','rosendal_plains_1']}
 const footing={
  sand:['ambientCG',acg('Ground054'),'Colour levelled and tiled'],
  'sand-groomed':[ours,'tools/assets/footing.py','Harrow lines, generated'],
@@ -64,8 +69,8 @@ export function credit(id){
  for(const own of more){const c=own(id);if(c)return c}
  const [folder,file='']=id.split('/'),name=file.replace(/\.\w+$/,'')
  if(folder==='sky'){
-  const fine=id.startsWith('sky/fine/')&&id.slice(9).replace(/\.\w+$/,''),[plate,author]=(fine?Object.values(skies).find(v=>v[0]===fine):skies[name])??[]
-  return plate&&{author,source:haven(plate+'_puresky'),rights:cc0,modification:'Upper hemisphere of a pure sky panorama, solar disc removed, encoded by tools/assets/skies.py'}
+  const fine=id.startsWith('sky/fine/')&&id.slice(9).replace(/\.\w+$/,''),[plate,author,whole]=(fine?Object.values(skies).find(v=>v[0]===fine):skies[name])??[]
+  return plate&&{author,source:haven(whole??plate+'_puresky'),rights:cc0,modification:whole?'Land under the sky taken away and the air carried down to the horizon, solar disc removed; tools/assets/places/open_skies.py, open_sky.py or high_cloud.py':'Upper hemisphere of a pure sky panorama, solar disc removed, encoded by tools/assets/skies.py'}
  }
  if(folder==='footing'){
   const [author,source,modification]=footing[name.replace(/-n$/,'')]??[]

@@ -28,9 +28,10 @@ import {backstage,cable,crewCorner,edge,gear,lift,mike,press,remote,speaker,stew
 import {today,type Stage} from './real/stage'
 import {litRoof,litWall} from './real/uplight'
 import {flags,lampBar,lenses,scaffoldStand,tower,truss,type Lens,type Pole} from './real/truss'
-import {atHome,flat,outlineOf,slabs,under,yard,type Lid} from './real/yard'
+import {aside,atHome,flat,outlineOf,slabs,under,yard,type Lid} from './real/yard'
 import {boardsAt,houseOf,letter} from './sponsors'
 import {paint} from './surfaces'
+import {panes} from './real/panes'
 import {passers} from './real/ways'
 
 const {sin,cos,PI,max,min,round,floor,abs,hypot,atan2}=Math
@@ -168,12 +169,13 @@ function guests(k:Work,s:Stage){
  const roof=hall(k,f,{u0,u1,d,v,h:3.95,rise:2.75,bay,roof:'along',sides:'owwg',post:paint('zinc',0x9ba0a2),inner:0x35363a,hem:.18,gable:'w',sag:.13})
  // Cloth in grey and turquoise round every second post, none tied like the other.
  for(let i=0;i<=n;i++){const u=u0+i*bay,m=paint('canvas',i%2?pillar:turquoise),r=.27+.03*lot([i,3,12]);b.turn(m,...([f.at(u,0,-.08)[0],f.at(u,0,-.08)[2]] as [number,number]),[[r,v+.1],[r*.93,v+1.5],[r*1.05,v+2.7],[r*.92,v+3.9]],low?6:10)}
- // Panes along the edge, between posts of steel. A long cloth in between hides whoever sits.
- for(let i=0;i<round((u1-u0)/1.45);i++){const a=u0+.1+i*1.45,c=min(u1,a+1.42);if(low&&i%2===0&&i)continue;washed(b,grey(.8+.5*lot([i,4,12])),()=>f.sheet(paint('glass',0x8ba3a6),a+.03,v+.14,low?a+2.8:c-.03,v+1.05,.02));f.box(steel(),a-.02,a+.02,v+.1,v+1.12,-.02,.03,'b')}f.box(steel(),u0,u1,v+1.09,v+1.13,-.03,.04,'')
+ // Clear panes along the edge, between posts of steel: one sees the cloths of the tables and those who sit at them.
+ if(!low)panes(aside(s),[{f,a:u0+.1,c:u1,v0:v+.14,v1:v+1.05,o:.02}],{dim:.17,wide:1.45})
+ for(let i=0;i<round((u1-u0)/1.45);i++){const a=u0+.1+i*1.45,c=min(u1,a+1.42);if(low&&i%2===0&&i)continue;if(low)washed(b,grey(.8+.5*lot([i,4,12])),()=>f.sheet(paint('glass',0x5c6a6b),a+.03,v+.14,a+2.8,v+1.05,.02));f.box(steel(),a-.02,a+.02,v+.1,v+1.12,-.02,.03,'b')}f.box(steel(),u0,u1,v+1.09,v+1.13,-.03,.04,'')
  // Tables on the edge, a bar down the middle, and the kitchen behind a dark cloth.
  for(let i=0;i<4;i++)dining(k,f,{u0:u0+.6+i*17.1,u1:u0+16.4+i*17.1,o0:-1.4,o1:-9.2,v,rows:low?2:3,w:i%2?1.9:2.3,gap:1.0,full:[.88,.76,.92,.6][i],seed:120+i,stand:.10,waiters:2,cloth:0xf0eee7,round:i%2===0})
  curtain(k,f,u0+.4,u1-.4,v,v+4.6,-13.2,paint('canvas',0x2b2d33),1.7);for(const [a,c] of [[-26,-17],[-3,7],[18,27]] as const){f.box(paint('timber',0xe9e6dd),a,c,v,v+1.12,-12.1,-11.4,'b');f.box(paint('timber',0x3d3630),a-.06,c+.06,v+1.12,v+1.17,-12.2,-11.3,'')}
- for(let i=0;i<(low?20:74);i++){const r=(j:number)=>lot([i,j,129]);k.person(...f.at(u0+1+(u1-u0-2)*r(1),v+.02,r(2)<.55?-.45-.4*r(3):-9.4-1.6*r(3)),false,tent.yaw+(r(2)<.55?.8:4)*(r(4)-.5),'loge')}
+ for(let i=0;i<(low?24:122);i++){const r=(j:number)=>lot([i,j,129]),knot=.5+.5*sin(r(1)*31);if(knot<.22&&r(6)<.7)continue;k.person(...f.at(u0+1+(u1-u0-2)*r(1),v+.02,r(2)<.70?-.45-.5*r(3):-9.4-1.6*r(3)),false,tent.yaw+(r(2)<.70?.8:4)*(r(4)-.5),'loge')}
  if(!low)for(let i=0;i<n;i++){lamp(s.root,...f.at(u0+(i+.5)*bay,v+4.5,-4.4),.5,.10,.5);if(i%2)lamp(s.root,...f.at(u0+(i+.5)*bay,v+5.0,-9.6),.5,.10,.5)}
  // In the evening the lamps of the caterers are on: warm on the cloth overhead, in pools on the curtain at the back.
  if(s.night||s.evening){const share=s.night?1:.55,point=(u:number,y:number,o:number)=>f.at(u,y,o);litRoof(s,{u0,u1,d,every:bay,top:roof,point,hue:[1,.76,.46],share:.42*share});litWall(s,{u0:u0+.5,u1:u1-.5,v0:v+.1,v1:v+4.5,o:-13.0,every:bay*.62,point,hue:[1,.66,.34],share:.62*share})}

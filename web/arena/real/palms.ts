@@ -71,7 +71,8 @@ const lichen=(r:()=>number,sides:number)=>{const grid=Array.from({length:97},()=
 function grow(g:Green,o:Palm,fine:number){
  if(o.kind==='norfolk')return pine(g,o,fine)
  const q=kinds[o.kind],r=rand(round(o.x*31+o.z*57)+(o.seed??0)*7+11),size=(o.size??1)*(.93+.14*r()),y0=o.y??0,H=o.h,lx=o.lean?.[0]??(r()-.5)*.05*H,lz=o.lean?.[1]??(r()-.5)*.05*H
- const spine=(t:number):V=>[o.x+lx*t*t,y0+H*t,o.z+lz*t*t],hue=new T.Color(q.hue[0]).lerp(new T.Color(q.hue[1]),r()).multiplyScalar(1-(o.dark??0)).multiply(new T.Color(...(o.tint??[1,1,1]))),stem=new T.Color(q.stemHue[0]).lerp(new T.Color(q.stemHue[1]),r()*.7).multiplyScalar(1-.7*(o.dark??0)),c=new T.Color(),wideK=(fine>=1?1:fine**-.72)*(o.fine&&!q.fan?1.75:1)
+ const spine=(t:number):V=>[o.x+lx*t*t,y0+H*t,o.z+lz*t*t],hue=new T.Color(q.hue[0]).lerp(new T.Color(q.hue[1]),r()).multiplyScalar(1-(o.dark??0)).multiply(new T.Color(...(o.tint??[1,1,1]))),stem=new T.Color(q.stemHue[0]).lerp(new T.Color(q.stemHue[1]),r()*.7).multiplyScalar(1-.7*(o.dark??0)),c=new T.Color(),airy=!q.fan&&!q.twice&&q.n[1]<35,wideK=(fine>=1?1:fine**(airy?-1.08:-.72))*(o.fine&&!q.fan&&!airy?1.75:1)
+ // A crown of few fronds is closed only because every leaflet is there: with a third of them each is three times as wide.
  // Against the sky a stem is what its own shade makes of it, a dark stroke.
  if(o.fine)stem.multiplyScalar(.52)
  // ---- the stem
@@ -111,10 +112,17 @@ function grow(g:Green,o:Palm,fine:number){
      for(const f of i===m-1?[-1,0,1]:[-1,1]){const l=q.leaf*size*(.75+.5*r())*(1-.25*v)*few**.3,W=q.wide*size*(.75+.5*r())*few**.62,d=unit([way[0]*.62+over[0]*f*.7,way[1]*.62-.34-q.sag*r()*.6,way[2]*.62+over[2]*f*.7]),s1=unit(cross(d,[over[0]*.4,1,over[2]*.4])),out=unit([next[0]-o.x-lx,(next[1]-top[1])*.3+1.2,next[2]-o.z-lz]),k=tint*(.62+.55*r())*(age>.55?.86:1),c0=g.at(next,out,c,k*.62,.2*t),l1=g.at(add(add(next,d,l*(.7+.3*r())),s1,W*.5),out,c,k,.3*t+.1),r1=g.at(add(add(next,d,l*(.7+.3*r())),s1,-W*.5),out,c,k*.94,.3*t+.1),e1=g.at(add(next,d,l*(.86+.3*r())),out,c,k*1.05,.3*t+.12);g.tri(c0,r1,e1);g.tri(c0,e1,l1)}at=next}}
    continue
   }
+  // Far off the leaflets of a royal or a coconut palm close to one dark tongue with a torn edge: under those that are left lies a web on each side of the rib.
+  if(airy&&fine<.5)for(const s of [-1,1]){let was=-1;for(let j=0,m=steps*2;j<=m;j++){
+   const e=.02+.96*j/m,t=q.bare+(1-q.bare)*e,{p,w}=on(t),ro=roll*t,up=unit(cross(w,side0)),S=unit(add([side0[0]*cos(ro),side0[1]*cos(ro),side0[2]*cos(ro)],up,sin(ro))),U=unit(cross(w,S)),a=(q.ahead+22*e**2)*PI/180,v=q.vee*PI/180
+   const reach=q.leaf*size*min(1,.42+2.6*e)*(e>.45?1-.72*((e-.45)/.55)**1.6:1)*(j%2?.74:.50)*(.85+.3*r()),way=add(add([w[0]*cos(a),w[1]*cos(a),w[2]*cos(a)],S,s*sin(a)*cos(v)*(age<.06?.35:1)),U,sin(a)*sin(v)),edge=add(p,way,reach);edge[1]-=q.sag*reach*.45
+   const far=hypot(p[0]-top[0],p[1]-top[1],p[2]-top[2])/(q.long*size),lit=unit(add(up[1]<0?[-up[0],-up[1],-up[2]]:up,unit([p[0]-top[0],p[1]-top[1]+.7*size,p[2]-top[2]]),.55)),k=tint*(.36+.44*min(1,far*1.7)),A=g.at(p,lit,c,k*.85,.16*t*t),B=g.at(edge,lit,c,k,.16*t*t+.05)
+   if(was>=0){g.tri(was,A,B);g.tri(was,B,was+1)}was=A
+  }}
   const m=max(5,round(q.pairs*fine*(age<.06?.6:1)))
   for(let j=0;j<m;j++)for(const s of [-1,1]){
    const t=q.bare+(1-q.bare)*(j+.2+.6*r())/m,{p,w}=on(t),e=(t-q.bare)/(1-q.bare),ro=roll*t,up=unit(cross(w,side0)),S=unit(add([side0[0]*cos(ro),side0[1]*cos(ro),side0[2]*cos(ro)],up,sin(ro))),U=unit(cross(w,S))
-   const shape=min(1,.42+2.6*e)*(e>.45?1-.72*((e-.45)/.55)**1.6:1),a=(q.ahead+22*e**2)*PI/180,v=(q.vee+(r()-.5)*2*q.loose)*PI/180,closed=age<.06?.35:1,way=unit(add(add([w[0]*cos(a),w[1]*cos(a),w[2]*cos(a)],S,s*sin(a)*cos(v)*closed),U,sin(a)*sin(v)))
+   const shape=min(1,.42+2.6*e)*(e>.45?1-.72*((e-.45)/.55)**1.6:1),a=(q.ahead+22*e**2)*PI/180,v=(q.vee+(r()-.5)*2*q.loose*(airy&&fine<.7?.6:1))*PI/180,closed=age<.06?.35:1,way=unit(add(add([w[0]*cos(a),w[1]*cos(a),w[2]*cos(a)],S,s*sin(a)*cos(v)*closed),U,sin(a)*sin(v)))
    leaf(p,way,unit(add(w,way,-(w[0]*way[0]+w[1]*way[1]+w[2]*way[2]))),q.leaf*size*shape*(.88+.24*r())*(last?.8:1),q.wide*size*(.75+.35*shape),t)
   }
  }
@@ -127,11 +135,12 @@ function grow(g:Green,o:Palm,fine:number){
 function pine(g:Green,o:Palm,fine:number){
  const r=rand(round(o.x*31+o.z*57)+(o.seed??0)*7+5),H=o.h,size=o.size??1,y0=o.y??0,B=new T.Color(0x4c4136),hue=new T.Color(0x35482a).lerp(new T.Color(0x465a30),r()).multiplyScalar(1-(o.dark??0)),dead=new T.Color(0x5d5236),c=new T.Color(),lx=o.lean?.[0]??.2,lz=o.lean?.[1]??.1,spine=(t:number):V=>[o.x+lx*t*t,y0+H*t,o.z+lz*t*t]
  g.rod(Array.from({length:9},(_,i)=>({p:spine(i/8),r:(.27*(1-i/8)**.8+.015)*size,k:.75+.2*(i%2),free:0})),fine>.5?9:5,B)
- const n=round(H/(fine>.5?.56:.95));for(let i=1;i<=n;i++){
+ const n=round(H/(fine>.5?.52:.72));for(let i=1;i<=n;i++){
   const t=.09+.91*i/(n+1),R=(.45+2.75*(1-t)**.72*(.9+.1*min(1,(t-.05)*8)))*size*(.84+.3*r()),m=5+floor(r()*2.4),turn=i*.61+r();for(let j=0;j<m;j++){
    if(t<.5&&r()<.10)continue;const yaw=turn+j*2*PI/m+(r()-.5)*.35,L=R*(.74+.42*r()),d:V=[sin(yaw),0,cos(yaw)],e:V=[d[2],0,-d[0]],from=spine(t+(r()-.5)*.012),low=.10+.10*(1-t),tip=.28+.22*t,at=(u:number):V=>[from[0]+d[0]*L*u,from[1]+L*(-low*sin(PI*min(1,u*1.25))+tip*u*u),from[2]+d[2]*L*u];c.copy(hue).lerp(dead,t<.35?.35*r():.08*r());const light=.72+.5*r()
    if(fine>.3){const s:V[]=[at(0),at(.35),at(.7),at(1)];for(let k=0;k<3;k++){const w0=.035*size*(1-k/3.4),w1=.035*size*(1-(k+1)/3.4),n1:V=[0,1,0],q=[g.at(add(s[k],e,w0),n1,B,.8,0),g.at(add(s[k],e,-w0),n1,B,.8,0),g.at(add(s[k+1],e,w1),n1,B,.8,.03),g.at(add(s[k+1],e,-w1),n1,B,.8,.03)];g.tri(q[0],q[2],q[1]);g.tri(q[1],q[2],q[3])}}
-   const ropes=max(3,round(L*(fine>.5?5.2:2.2)));for(let k=0;k<ropes;k++)for(const f of [-1,1]){const u=.16+.84*(k+r()*.8)/ropes,p=at(min(1,u)),l=(.30+.42*sin(PI*min(1,u*.86+.1)))*size*(.75+.45*r())*min(1,.5+L/3),w=.075*size*(fine>.5?1:1.9)*(.8+.4*r()),way=unit([d[0]*.72+e[0]*f*.62,.16+.36*r()-.1*(1-t),d[2]*.72+e[2]*f*.62]),over=unit(cross(way,[0,1,0])),up=unit([d[0]*.35,.9,d[2]*.35]),K=light*(.8+.35*r())*(.55+.45*u);g.blade(p,way,over,l,w,-.22,up,c,K,.05*u);if(fine>.5)g.blade(p,way,unit([over[0]*.2,1,over[2]*.2]),l,w*.9,-.22,unit([d[0]*.8+e[0]*f*.3,.5,d[2]*.8+e[2]*f*.3]),c,K*.86,.05*u)}
+   // The lower limbs hang beside the public. Seen from there a limb is a flat comb of green cords, a finger thick and two fingers apart.
+   const cords=fine>.5&&t<.52,ropes=max(3,round(L*(cords?15:fine>.5?7.4:4.2)));for(let k=0;k<ropes;k++)for(const f of [-1,1]){const u=.16+.84*(k+r()*.8)/ropes,p=at(min(1,u)),l=(.30+.42*sin(PI*min(1,u*.86+.1)))*size*(.75+.45*r())*min(1,.5+L/3),w=(cords?.030:.075*(fine>.5?1:1.9))*size*(.8+.4*r()),way=unit([d[0]*.72+e[0]*f*.62,.16+.36*r()-.1*(1-t),d[2]*.72+e[2]*f*.62]),over=unit(cross(way,[0,1,0])),up=unit([d[0]*.35,.9,d[2]*.35]),K=light*(.8+.35*r())*(.55+.45*u);g.blade(p,way,over,l,w,-.22,up,c,K,.05*u);if(fine>.5&&(!cords||k%3===0))g.blade(p,way,unit([over[0]*.2,1,over[2]*.2]),l,w*.9,-.22,unit([d[0]*.8+e[0]*f*.3,.5,d[2]*.8+e[2]*f*.3]),c,K*.86,.05*u)}
   }}
 }
 const air={value:0}

@@ -65,7 +65,7 @@ function flats(k:Kit,r:Row,o:Flats){
 }
 // Those that one knows from the ring by their colour. The rest takes after its age.
 const known=new Map<number,Flats>([
- [64,{wall:0xf4f7fa,rail:'glass',ends:'pairs',along:true,twos:true,tint:0x507b93,glass:0x2c4552}],[62,{wall:0xf1f4f6,rail:'wall',ends:'holes',deep:1.3}],[60,{wall:0xf4f6f6,rail:'wall',ends:'pairs',deep:1.2}],
+ [64,{wall:0xf4f7fa,rail:'glass',ends:'pairs',along:true,twos:true,tint:0x507b93,glass:0x2c4552}],[60,{wall:0xf3e8d4,rail:'wall',ends:'pairs',deep:1.2}],
  [59,{wall:0xf3f6f9,rail:'glass',ends:'grid',twos:true,garden:true,tint:0x4c7990,glass:0x2f4c5e}],[48,{wall:0xeff2f4,rail:'glass',ends:'holes'}],[47,{wall:0xd8cabb,rail:'wall',ends:'holes',glass:0x363d42,bay:3.7,shut:.14}],
  [36,{wall:0xdccdbd,rail:'wall',ends:'holes',glass:0x3b4348}],[43,{wall:0xf0f3f3,rail:'wall',ends:'blank',shut:.3}],[35,{wall:0xe6e2d8,rail:'glass',ends:'holes'}],[28,{wall:0xe6d3c2,rail:'wall',ends:'holes',glass:0x363d42,shut:.34}],[12,{wall:0xeae7de,rail:'glass',ends:'blank'}]])
 const flatsOf=(r:Row):Flats|undefined=>{const [kind,wall,,,roof,d,own]=r;if(known.has(own))return d<760?known.get(own):undefined;if(kind%10===3||roof<52||d>1010)return undefined
@@ -81,13 +81,45 @@ function setai(k:Kit){
   const o=grown(q,()=>.07);if(!low)for(let y=14;y<H-1;y+=S)s.tube(o,o,y-.42,y-.04,skin,part.plain,stained(skin===glass?0x9fb9c2:0xeceeea,.97))
  }
  // The balconies: slabs with a rail of clear glass, which from here is a paler strip. u runs along the front to the sea, w into the house.
- const f=new Site(k,-180.7,131.4,-.13,'Setai balconies'),e=stained(0xd9e0e4,.98),r=0x9cc0ca,n=Math.floor((115.4-14)/S),deck=(u0:number,u1:number,w0:number,w1:number,y:number)=>{f.lump(u0,u1,w0,w1,y-.26,y,glass,e);if(!low)f.box(u0+.05,u1-.05,w0+.05,w1-.02,y,y+.98,glass,part.pane,r)}
- for(let i=0;i<n;i++){const y=14+i*S,z=.12*luck(i,5);deck(-12.2-z,2.1,-1.9,0,y);if(!low||i%2)deck(-24.6,-17.4+z,-3.7,-1.9,y);if(y<107)deck(-35.8,-28.2,-2.5,-.7,y);if(y<99)deck(-65.4,-50.6+z,-4.6,-2.6,y);if(!low){deck(1.2,3.9,14.6,22.3,y);deck(.3,1.5,6.4,11.2,y)}}
+ const f=new Site(k,-180.7,131.4,-.13,'Setai balconies'),e=stained(0xb4c2c4,.98),r=0x9bbac4,n=Math.floor((115.4-14)/S),deck=(u0:number,u1:number,w0:number,w1:number,y:number)=>{f.lump(u0,u1,w0,w1,y-.26,y,glass,e);if(!low){f.box(u0+.05,u1-.05,w0+.05,w1-.02,y,y+.94,glass,part.rail,r);f.lump(u0+.03,u1-.03,w1-.07,w1,y+.94,y+1.0,glass,0x93a5a8)}}
+ for(let i=0;i<n;i++){const y=14+i*S,z=.12*luck(i,5);if(y<38)continue;deck(-12.2-z,2.1,-1.9,0,y);if(!low||i%2)deck(-24.6,-17.4+z,-3.7,-1.9,y);if(y<107)deck(-35.8,-28.2,-2.5,-.7,y);if(y<99)deck(-65.4,-50.6+z,-4.6,-2.6,y);if(!low){deck(1.2,3.9,14.6,22.3,y);deck(.3,1.5,6.4,11.2,y)}}
  // The white shaft between the halves, the walls beside the last flats, and what stands on the roofs behind its screens of green glass.
  f.lump(-28.2,-26.6,-2.2,2,12.5,112.6,pale,0xe7e8e4);f.lump(-38.2,-36.2,-1.2,2,12.5,111.4,pale,0xe7e8e4);f.lump(-50.4,-48.6,-3.4,1,12.5,103.6,pale,0xe7e8e4);f.lump(-46,-30,3,15,109.6,114,pale,0xdfe0db);f.lump(-20,-6,5,17,115.4,117.6,glass,0x9fb0b2)
  // Round the roofs stands a fence of green panes between posts, and the sky shows through the gaps.
  const crown=(q:XZ[],y:number,h:number)=>{const n=q.length;q.forEach((a,i)=>{const b=q[(i+1)%n],l=hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.round(l/2.1)),at=(t:number):XZ=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],strip=(t0:number,t1:number,y0:number,y1:number,c:number,kind:number)=>{const A=at(t0),B=at(t1);s.tube([A,B,B,A],[A,B,B,A],y0,y1,glass,kind,c)};for(let j=0;j<m;j++)strip((j+.10)/m,(j+.90)/m,y+.35,y+h-.15,0x58b0ae,low?part.plain:part.pane);if(!low){strip(0,1,y+h-.14,y+h,stained(0xc6d6d3,1),part.plain);strip(0,1,y,y+.3,stained(0x9fb9c2,1),part.plain)}})};crown(A,115.4,2.9);crown(C,101,2.2)
  s.strut([-191,118,140],[-191,126,140],.12,glass,0xd8d8d4);s.lamp(-191,126.4,140,0xff2a14,2.4,1,.8);s.lamp(-212,115,132,0xff2a14,2,1,.7)
+}
+// The two houses between that tower and the ring, which one has over the tent in every picture from the public's end: the podium the tower
+// stands on, with the slots of its car park, tall panes between white piers and a corner with small square holes, and before it the old hotel with
+// five balconies to a floor towards the sea, a white end with one column of windows and, set back behind the stair, a wing with long bands of glass.
+function neighbours(k:Kit){
+ const low=k.low,s=new Site(k,0,0,0,'Setai podium'),W=0xefeeea,p=part.plain,white=k.skin({form:4,wall:W,storey:3,bay:6,wide:1,tall:1,aged:.34}),g=new Site(k,-160,112,-.13,'Setai podium front'),top=27.6
+ const pane=k.skin({form:2,wall:0x4b5a60,trim:0x7d8a8d,glass:0x2a4048,shine:.10,storey:2.9,bay:1.7,wide:1.55,tall:2.62,sill:.14,reveal:.08,foot:10,seed:.31,use:3,lit:.12,warm:3.1,blinds:.10,aged:.1}),night=k.skin({form:4,wall:0x3a3b3b,storey:2.9,bay:6,wide:1,tall:1,aged:.5})
+ const core:XZ[]=[[-160,112],[-161.9,126.2],[-243,115.6],[-241.2,101.4]].map(q=>q as XZ),deep_=grown(core,()=>-1.5)
+ s.tube(deep_,deep_,6,top-.6,night,p,0x3b3a38);s.solid(core,0,top,white);s.foot(core)
+ // The end at the sea: a wall with small square holes, four rows of three.
+ const holes=k.skin({form:0,wall:W,trim:stained(W,.86),glass:0x1e2628,shine:.03,storey:3.45,bay:4.4,wide:1.3,tall:1.3,sill:1.1,reveal:.45,foot:9.4,seed:.2,use:0,lit:0,aged:.02});k.wall([s.at(-159.84,6,111.9),s.at(-161.74,6,126.2),s.at(-161.74,top,126.2),s.at(-159.84,top,111.9)].reverse(),holes,part.face)
+ // u runs from the sea to the town, so it is below nought. What is not opening is wall, half a metre thick.
+ const wall=(u0:number,u1:number,y0:number,y1:number,c=1)=>g.lump(u0,u1,0,.55,y0,y1,white,stained(W,c)),glassy=(u0:number,u1:number,y0:number,y1:number)=>{g.box(u0,u1,.62,.9,y0,y1,pane);if(!low)for(let y=y0+2.9;y<y1;y+=2.9)g.lump(u0,u1,.44,.52,y-.09,y+.09,white,0xa9b0b0)}
+ const wide=(u0:number,u1:number)=>wall(u0,u1,6,24.6)
+ wall(-81.8,.0,24.6,top);g.lump(-81.9,.15,-.16,0,24.45,24.75,white,stained(W,.90));g.lump(-81.9,.2,-.2,.5,top-.3,top+.95,white,stained(W,1.02))
+ wide(-.35,0);wide(-1.8,-.85);glassy(-3.8,-1.8,6,24.6);wide(-5.3,-3.8);glassy(-10.6,-5.3,6,24.6);wide(-13.8,-10.6);glassy(-15.8,-13.8,6,24.6);wide(-16.4,-15.8)
+ // Four floors of cars: a dark slot, a white wall as high as a bonnet, and between two of them now and then a tail light or a lamp.
+ for(let y=6;y<24.4;y+=2.75){wall(-23,-16.4,y,y+1.35,.99);if(!low){g.lump(-23,-16.4,1.2,1.3,y+1.35,y+2.75,night,0x4a4744);for(let i=0;i<4;i++)if(luck(i,y*7)<.4)g.lump(-22.4+1.6*i,-21.2+1.6*i,.9,1.1,y+1.35,y+1.75,white,[0x8d9396,0xc9cac6,0x3c4146,0x7a2f2a][Math.floor(4*luck(i,y,3))])}}
+ wide(-23.6,-23);glassy(-26.8,-23.6,6,24.6);wide(-28.4,-26.8);for(let y=6;y<24.4;y+=2.75)wall(-34,-28.4,y,y+(y>20?1.5:2.02),1.01);wide(-81.8,-34)
+ // The two floors between the podium and the first balconies are glass, held up by round white columns.
+ const f=new Site(k,-180.7,131.4,-.13,'Setai columns');for(const u of [-1.2,-12.6,-24.9,-30.4])f.round(u,-1.7,[[.62,top-1],[.62,38.2]],low?5:9,white,stained(0xf2f1ec,1));f.lump(-36,2.3,-2.4,.1,37.7,38.3,white,stained(0xe9ebe9,1))
+ // The hotel. Its wall to the sea is all balconies, five to a floor and as wide as the rooms, with a door of glass, a curtain and a chair at the back
+ // of each. The end is white, with one window of three panes to a floor.
+ const m=new Site(k,-191,84,-1.747,'Old hotel on 21st Street'),back=k.skin({form:2,wall:0x59605f,trim:0x9aa19f,glass:0x2b383d,shine:.07,storey:3.0,bay:4.02,wide:3.5,tall:2.2,sill:.05,reveal:.06,foot:6.6,seed:.52,use:1,lit:.22,warm:3.1,blinds:.40,aged:.1}),end=k.skin({form:.25,wall:0xf0f0ed,trim:0xdfe0dd,glass:0x4d5b60,shine:.06,storey:3.0,bay:11.6,wide:3.3,tall:1.35,sill:.95,reveal:.22,foot:6.6,seed:.12,use:1,lit:.2,warm:3.1,blinds:.55,aged:.25}),L=20.4,F=6.6,N=6,roof=F+N*3+.55
+ m.box(-.0,L,1.35,11.6,0,roof-.6,back);m.lump(0,.28,0,11.6,0,roof,white,stained(W,1.02));m.lump(L-.28,L,0,11.6,0,roof,white,stained(W,1.02));k.wall([m.at(-.16,0,0),m.at(-.16,0,11.6),m.at(-.16,roof,11.6),m.at(-.16,roof,0)],end,part.face)
+ m.lump(0,L,0,11.6,roof-.55,roof,white,stained(W,1.03));m.lump(0,L,0,1.4,0,F-.1,white,stained(W,.97));m.solid([[0,11.6],[L,11.6],[L,0],[0,0]],0,roof,white);m.foot([[0,11.6],[L,11.6],[L,0],[0,0]])
+ for(let i=0;i<N;i++){const y=F+i*3;m.lump(0,L,.12,1.4,y-.2,y,white,stained(W,.99));m.lump(0,L,-.03,.10,y-.28,y+.82,white,stained(W,1.02));if(low)continue;for(let j=1;j<5;j++)m.lump(L*j/5-.12,L*j/5+.12,.14,1.4,y,y+2.8,white,stained(W,.98));for(let j=0;j<5;j++){const u=L*(j+.5)/5+1.1*(luck(i,j,8)-.5);if(luck(i,j)<.45)m.lump(u-.28,u+.28,.5,1.0,y,y+.9,white,[0xd9d6cc,0x6b5a48,0x9aa7a8][Math.floor(3*luck(i,j,2))]);if(luck(i,j,4)<.12)m.lump(u+.5,u+1.1,.02,.10,y+.45,y+.9,white,[0x3f7f9b,0xc8553d,0xe5e2d8][Math.floor(3*luck(i,j,5))])}}
+ const h=new Site(k,0,0,0,'Dream wing'),H=k.skin({form:1,wall:W,trim:stained(W,.9),glass:0x39474c,shine:.06,storey:3.05,bay:3.1,wide:2.96,tall:1.5,sill:.98,reveal:.30,foot:6.4,seed:.66,use:1,lit:.2,warm:3.1,blinds:.42,aged:.3}),wing:XZ[]=[[-240,97.5],[-203.5,102.9],[-203.6,87],[-227,83.6],[-227,79],[-226.5,76],[-236,72.5]]
+ h.tube(wing,wing,0,24.4,H);const cap=grown(wing,()=>.12);h.tube(cap,cap,24.2,25.6,H,p,stained(W,1.02));h.solid(wing,0,25,H);h.foot(wing)
+ const stair:XZ[]=[[-206.4,92],[-202.6,92.5],[-202.3,82.2],[-206.0,81.7]];h.tube(stair,stair,0,28.6,white,p,stained(W,.97));h.solid(stair,0,28.6,white);if(!low){h.lump(-204.9,-203.6,81.55,81.9,26.2,27.1,night,0x3a4043);h.lump(-222,-212,88,96,25,28.2,white,stained(W,.93));h.lump(-199,-195,90,98,25,27.4,white,stained(W,.95));h.lump(-232,-228,84,90,25,27,white,0xb4b8b8)}
+ // The deck with the pool at the foot of it is lower than the palms.
+ const deck:XZ[]=[[-191,104],[-168,108],[-166.5,97.5],[-143.5,101],[-139.5,93.5],[-133.5,92.5],[-132.5,86.5],[-188,79.4]];h.tube(deck,deck,0,6.2,white,p,stained(W,.96));h.foot(deck)
 }
 // All afternoon small planes pull words along the beach. A high wing, a fat engine, forty metres of rope, and letters as tall as a door and a half that
 // hang one behind the other on two lines. They are red, and the wind never lets them stand quite upright.
@@ -104,13 +136,14 @@ function towed(s:Site,y:number,text:string){
 export const plan:Plan=low=>{
  const k=new Kit(low);k.plain=true;k.back=[-104,262];k.clear=.2;k.tone=1.05;k.shade=1.5;k.cloudy=.34;k.dry=true
  // From near enough to see them the hotels have their balconies; what is farther off or lower is a wall with windows.
- const rows=plan_ as Row[],near=low?[]:rows.filter(r=>flatsOf(r));for(const r of near)flats(k,r,flatsOf(r)!)
- raised(k,low?rows:rows.filter(r=>!near.includes(r)),low,true);setai(k)
+ // The old hotel (62) is built by hand, with the podium of the tower.
+ const rows=(plan_ as Row[]).filter(r=>r[6]!==62),near=low?[]:rows.filter(r=>flatsOf(r));for(const r of near)flats(k,r,flatsOf(r)!)
+ raised(k,low?rows:rows.filter(r=>!near.includes(r)),low,true);setai(k);neighbours(k)
  // What the hotels of the forties put on their roofs so that one would find them from the beach.
  const w=k.skin({form:4,wall:0xf2f0ea,storey:3,bay:5,wide:3,tall:2,aged:.3}),D=new Site(k,-244,532,0,'Delano');D.lump(-4,4,-4,4,47,53,w,0xf4f2ec);for(const [a,b,c,d] of [[-6.4,-4,-.4,.4],[4,6.4,-.4,.4],[-.4,.4,-6.4,-4],[-.4,.4,4,6.4]])D.lump(a,b,c,d,44,59,w,0xf7f5ef)
  const N=new Site(k,-214,551,0,'National');N.lump(-4,4,-4,4,42,48,w,0xefe9d9);N.lump(-3,3,-3,3,48,52,w,0xf4efe2);N.round(0,0,[[2.6,52],[2.7,54],[2,56],[.8,57.4],[.1,60]],low?6:10,w,0xb9bdb9)
  // The tower of the Shore Club, which the map has only as the low house at its foot.
- const Q=new Site(k,-252,250,-.13,'Shore Club');Q.box(-13,13,-11,11,0,73.5,k.skin({form:2,wall:0xf0eee8,trim:0xdcdad2,glass:0x4d636a,storey:3.35,bay:3.2,wide:2.2,tall:1.7,sill:.7,reveal:.35,foot:20,use:1,lit:.2,aged:.3}));Q.lump(-9,13,-8,8,73.5,77,w,0xf0eee8);if(!low)for(let y=23;y<72;y+=3.35)for(const [u,w0,w1] of [[-13,-7.5,-1.5],[-13,2,8]] as const){Q.lump(u-1.5,u+.4,w0,w1,y-.22,y,w,0xf6f4ee);Q.box(u-1.45,u+.3,w0+.05,w1-.05,y,y+1,w,part.pane,0x9ab4bd)};if(!low)for(let y=23;y<72;y+=3.35)for(const [u0,u1] of [[-9,-3.2],[1.4,7.2]] as const){Q.lump(u0,u1,-12.6,-10.8,y-.22,y,w,0xf6f4ee);Q.box(u0+.05,u1-.05,-12.55,-10.9,y,y+1,w,part.pane,0x9ab4bd)}for(const u of [-12.6,-6,0])Q.lump(u-.4,u+.4,-10.6,-9.8,73.5,80,w,0xf2f0ea);Q.lump(-13,.6,-10.8,-9.6,79.2,80.2,w,0xf2f0ea)
+ const Q=new Site(k,-252,250,-.13,'Shore Club');Q.box(-13,13,-11,11,0,73.5,k.skin({form:2,wall:0xf0eee8,trim:0xdcdad2,glass:0x7b8f95,storey:3.35,bay:3.2,wide:1.9,tall:1.7,sill:.7,reveal:.30,foot:20,use:1,lit:.2,aged:.3}));Q.lump(-9,13,-8,8,73.5,77,w,0xf0eee8);if(!low)for(let y=23;y<72;y+=3.35)for(const [u,w0,w1] of [[-13,-7.5,-1.5],[-13,2,8]] as const){Q.lump(u-1.5,u+.4,w0,w1,y-.22,y,w,0xf6f4ee);Q.box(u-1.45,u+.3,w0+.05,w1-.05,y,y+1,w,part.pane,0x9ab4bd)};if(!low)for(let y=23;y<72;y+=3.35)for(const [u0,u1] of [[-9,-3.2],[1.4,7.2]] as const){Q.lump(u0,u1,-12.6,-10.8,y-.22,y,w,0xf6f4ee);Q.box(u0+.05,u1-.05,-12.55,-10.9,y,y+1,w,part.pane,0x9ab4bd)}for(const u of [-12.6,-6,0])Q.lump(u-.4,u+.4,-10.6,-9.8,73.5,80,w,0xf2f0ea);Q.lump(-13,.6,-10.8,-9.6,79.2,80.2,w,0xf2f0ea)
  const L=new Site(k,-155,806,0,'Loews');L.lump(-6,6,-5,5,57,63,w,0xe9dfca);L.lump(-3.4,3.4,-3.4,3.4,63,69,w,0xeee5d2);L.round(0,0,[[2.6,69],[2.6,72],[1.2,74],[.25,75],[.1,84]],low?6:8,w,0xc9c4b4)
  // The towers at South Pointe are three kilometres off. They stand here at half that way and half that size.
  const far=(px:number,H:number,W:number,c:number)=>{const a=.179+Math.atan((800-px)/692)*-1,d=1330,x=-7.3-d*Math.sin(a),z=-32.5+d*Math.cos(a),q=new Site(k,x,z,a,'South Pointe '+px);q.box(-W/2,W/2,-9,9,0,H,k.skin({form:1,wall:c,shine:.03,storey:1.8,bay:2.4,wide:1.5,tall:.9,sill:.3,reveal:.1,away:700,aged:.2}))};far(640,56,22,0xb9c3c6);far(652,41,18,0xc6c8c4)

@@ -458,12 +458,18 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
      ${region.tufts?`{float near_=1.-smoothstep(14.,60.,d),t=noise(q*8.3)*.42+noise(vec2(q.x*21.,q.y*13.))*.34+noise(q*43.)*.24;grass*=mix(1.,.40+1.20*t,.80*near_);grass=mix(grass,grass*vec3(1.30,1.08,.70),smoothstep(.56,.78,t)*.55*near_);}`:''}
      // Clover, bent and dry tips grow in patches. No lawn is one green.
      {float w1=noise(q*.047+11.)*.6+noise(q*.19+2.)*.4,w2=noise(q*.37+23.)*.55+noise(q*1.3+5.)*.45;grass=mix(vec3(dot(grass,vec3(.3,.6,.1))),grass,.80);grass*=mix(vec3(1.),vec3(1.38,1.04,.92),smoothstep(.40,.72,w1)*.7);grass*=.80+.40*w2;grass=mix(grass,vec3(1.05,.92,.55)*dot(grass,vec3(.35,.6,.05)),smoothstep(.62,.84,w2+.25*(w1-.5))*.38);}
+     ${region.worn&&!low?`// A lawn on which a show stands for a week. It grows in tufts with dark between them, it is straw where the public walks and earth in the
+     // middle of that, and what the planes have dropped lies about on it.
+     {float near_=1.-smoothstep(16.,80.,d),fine_=1.-smoothstep(7.,26.,d),t=mix(.5,noise(q*7.1)*.40+noise(vec2(q.x*17.,q.y*11.))*.34+noise(q*41.)*.26,near_);
+      float way=noise(q*.13+19.)*.50+noise(q*.47+4.)*.32+noise(q*2.1+9.)*.18,tread=smoothstep(.47,.70,way),bare_=smoothstep(.60,.76,way+.16*(t-.5)+.05*(n1-.5));
+      grass*=mix(1.,.34+1.32*t,.85*near_);grass=mix(grass,vec3(.235,.205,.098)*(.45+1.1*t),${region.worn.toFixed(2)}*tread*(.30+.45*smoothstep(.40,.66,t)));grass=mix(grass,vec3(.150,.118,.078)*(.60+.8*t),${region.worn.toFixed(2)}*.8*bare_);
+      if(fine_>.01)for(int i=0;i<2;i++){vec2 g_=q*(i==0?3.1:5.3)+vec2(float(i)*17.3,3.1),c_=floor(g_);float u_=h2(c_),v_=h2(c_+31.7),w_=h2(c_+77.1);if(w_>.20)continue;vec2 p_=fract(g_)-.5-(vec2(u_,v_)-.5)*.6;float a_=u_*41.,e_=length(vec2(cos(a_)*p_.x+sin(a_)*p_.y,(cos(a_)*p_.y-sin(a_)*p_.x)*1.8))/(.10+.09*v_);grass=mix(grass,mix(vec3(.20,.125,.050),vec3(.30,.24,.085),v_)*(.7+.5*t),smoothstep(1.,.7,e_)*fine_);}}`:''}
      vec3 m1,m2,m3;vec3 tar=paving*tone(11.,q,m1)*(.82+.36*noise(q*.06+3.)),dirt=${region.soil===undefined?'earth':'mix(soil,earth,step(.03,h.b)*smoothstep(88.,72.,(.5-h.b)*(.5-h.b)*400.))'}*mix(tone(12.,q,m2),tone(13.,q*1.03,m3),${region.beach?'.75':'.4'})*(.84+.3*big);
      tar*=1.-.25*smoothstep(.55,.75,noise(vec2(q.x*.11+q.y*.09,q.y*.33)));
      // Leaves, twigs and bare soil lie where the crowns keep the light off.
      float under=smoothstep(.13,.27,textureLod(shade,uv,1.5).g+.10*(n1-.5)+.06*(big-.5))*green;{vec2 w=q*7.+vec2(noise(q*3.),noise(q*3.+9.))*2.;float leaf=noise(w)*.6+noise(w*2.7)*.4;grass=mix(grass,mix(vec3(.030,.021,.012),vec3(.135,.082,.036),leaf)*(.7+.6*grain),under*${region.beach?'.45':'.72'}*smoothstep(.25,.6,big+.25));}
      vec3 col=grass*green+tar*pave+dirt*sand;
-     vec3 gn=texture2D(turfN,q*.62).xyz;slope_=((gn.xy*2.-1.)*green*.7+(m1.xy*2.-1.)*pave*.5+(m3.xy*2.-1.)*sand*.8)*(1.-away*.8);cavity=mix(mix(gn.z,1.,away*.7),1.,1.-green*.8);
+     vec3 gn=texture2D(turfN,q*.62).xyz;slope_=((gn.xy*2.-1.)*green*${region.worn&&!low?'1.25':'.7'}+(m1.xy*2.-1.)*pave*.5+(m3.xy*2.-1.)*sand*.8)*(1.-away*.8);cavity=mix(mix(gn.z,1.,away*.7),1.,1.-green*.8);
      // Damp towards the water, dark below it.
      float reach=h.b<.5?(.5-h.b)*(.5-h.b)*400.:0.;float wet=smoothstep(5.5,.2,reach+1.6*(n1-.5))*step(.02,h.b);
      col*=mix(vec3(1.),vec3(.50,.47,.44),wet*(sand+.4*green));
@@ -487,7 +493,7 @@ ${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one
     .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=open_;reflectedLight.directSpecular*=open_;reflectedLight.indirectDiffuse*=cavity;reflectedLight.indirectSpecular*=cavity*.5;')
     .replace('#include <fog_fragment>',veil(murk,!!region.fronts))
   }
-  mat.customProgramCacheKey=()=>'estate-ground2'+murk+(region.fronts?'f':'')+evening+low+(region.beach?region.surf?'bw':'b':'')+(region.soil===undefined?'':'e')+(region.stripes?'s':'')+(region.tufts?'t':'')+(region.gloom??'')
+  mat.customProgramCacheKey=()=>'estate-ground2'+murk+(region.fronts?'f':'')+evening+low+(region.beach?region.surf?'bw':'b':'')+(region.soil===undefined?'':'e')+(region.stripes?'s':'')+(region.tufts?'t':'')+(region.worn??'')+(region.gloom??'')
   const m=new T.Mesh(g,mat);m.name='Surrounding ground';m.receiveShadow=true;m.frustumCulled=false;root.add(m)
  }
  const lamps=night?region.dusk?.85:1:evening?1.15:0

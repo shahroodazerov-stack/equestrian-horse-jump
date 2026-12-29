@@ -82,7 +82,7 @@ function portal(k:Works,x:number,z:number,yaw:number,w:number,h:number){
 // A lorry of the stables: a white box, sun-bleached, with a flat cab before it.
 function truck(k:Works,x:number,z:number,yaw:number,long:number,c:number){const f=new Face(k.b,x,0,z,yaw),W=paint('fibre',0x1a1b1c),q=long/2;f.box(paint('sheet',0xdedcd2),-1.2,1.2,.95,3.5,-q,q-1.9,'');f.box(paint('steel',c),-1.12,1.12,.6,2.75,q-1.75,q,'');f.box(paint('glass',0x1d2529),-1.0,1.0,1.65,2.5,q,q+.02,'k');f.box(paint('steel',0x2c2f31),-1.0,1.0,.5,.95,-q,q-1.9,'t');for(const s of [-1,1])for(const o of [-q+1.4,-q+2.5,q-1.3])k.b.pipe(W,[f.at(s*.85,.48,o),f.at(s*1.15,.48,o)],.48,k.low?6:12,.48,true)}
 
-export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
+export const rio:Setting={fair:null,land:{worn:.45,earth:0xb08a68,plants:[
  ...trees.map(([x,z,w,h],i)=>({kind:'olive' as const,x,z,w:w*.52,h,yaw:lot(i,1)*6.28,tint:.62+.3*lot(i,2)})),
  // A young tree with light leaves, planted too near to the corner of the house.
  {kind:'olive' as const,x:-45.5,z:47.4,h:6.2,w:3.4,yaw:2.1,tint:1.55},{kind:'olive' as const,x:-45.9,z:46.2,h:5.1,w:2.8,yaw:4.4,tint:1.4},
@@ -135,7 +135,7 @@ export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
  for(const [x,z,l,c] of [[53.6,88.6,9.4,0xd9d7cf],[52.0,77.6,8.6,0x3e5f8a],[50.6,66.8,9.8,0xe2e0d8]] as const)truck(k,x,z,-.13+PI,l,c);for(let i=0;i<(low?6:17);i++)if(lot(i,74)<.86)left.push({x:56.4-i*.62+.1*lot(i,75),z:84-i*5.7,yaw:PI-.12});cars(s,left,.02)
  // ---- in the ring: pots with areca, red ti and ferns where the course of the day leaves room (real/pots.ts) ----
  const spots=heapsOf(s.c).map(h=>[h.x,h.z] as const)
- const sway=palms(s,stems.map(q=>({...q,dark:q.kind==='coconut'?.26:q.kind==='royal'?.24:0,tint:night?[.62,.82,.45] as const:undefined})));masts(sc,floods.rio.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.9,pole:'lattice' as const,foot:.46,neck:.36,colour:0xc6cacb,lamps:{cols:6,rows:4,gap:[1.06,.94] as const,size:.66},dead:x<0?[9]:[20]})),{lit:night,low});yield
+ const sway=palms(s,stems.map(q=>({...q,dark:q.kind==='coconut'?.40:q.kind==='royal'?.24:0,tint:night?[.62,.82,.45] as const:undefined})));masts(sc,floods.rio.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.9,pole:'lattice' as const,foot:.46,neck:.36,colour:0xc6cacb,lamps:{cols:6,rows:4,gap:[1.06,.94] as const,size:.66},dead:x<0?[9]:[20]})),{lit:night,low});yield
  // ---- who works here on a Saturday: two cameras, the crew with its poles in the bend, a judge at the gate ----
  const kit:Put[]=[],e=edge(f),by=(x:number,z:number,d:number,turn=0)=>e.at(at(x,z),d,turn);tv(k,kit,...by(33.6,30,-1.5,.2),3,{kind:'camera',shade:true});tv(k,kit,...by(-26.6,-31,-1.4,-.3),7,{kind:'camera',alone:true});crewCorner(k,kit,...by(-21,-37.2,-1.7,.2),5,{people:4,poles:[0xf4f4f1,0x1f4c9a],barrow:true});crewCorner(k,kit,...by(-32.2,13,-1.5,-.1),9,{people:3,barrow:false});press(k,kit,...by(-28.6,58.4,-1.2,.2),3,3);steward(k,kit,...by(17.6,60,1.1,.3),4,{shade:0xefefe9})
  for(const [x,z] of [[-32.2,30],[33.9,38],[25.4,-14],[-8,-41.7]] as const)mike(k,...by(x,z,-.5));for(const [x,z] of [[33.2,26],[-30.4,-18]] as const)remote(k,...by(x,z,.14),1.0,x);for(const [x,z,yaw] of [[18.4,61.8,2.8],[-35,58.4,2.2]] as const)speaker(k,kit,x,z,yaw);tap(kit,33.2,-3.6,-1.2);gear(s,kit);const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}

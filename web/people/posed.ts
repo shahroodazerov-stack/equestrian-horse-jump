@@ -163,6 +163,8 @@ ${crowdLight}
   // The deepest folds were too dark to be told from hair when the mask was made. A dark cloth that becomes a light one must not become a loud pattern.
   if(dye_.w>0.){float of_=mod(dye_.w,2.),mean_=pow(of_,2.2),up_=around.z/around.y;if(dye_.w>1.99)cloth_=max(cloth_,step(.55,up_)*step(up_,.84)*smoothstep(.030,.012,l_));c_=mix(c_,dye_.rgb*clamp(pow(max(.03,l_/mean_),mix(.42,.85,smoothstep(.16,.5,of_))),.18,2.1),cloth_);}
   skin_=(1.-cloth_)*smoothstep(1.35,1.9,c_.r/max(c_.b,.01))*smoothstep(.02,.06,l_);
+  // The same measure of cheeks as with the scanned (crowd-scans.ts).
+  if(skin_>0.){vec3 k_=max(c_,vec3(1e-3)),q_=k_;float gb_=k_.g/k_.b,rg_=k_.r/k_.g;q_.r=k_.g*mix(rg_,1.60+.55*(rg_-1.60),step(1.60,rg_));q_.b=k_.g/mix(gb_,1.24+mix(.6,.30,smoothstep(.03,.18,l_))*(gb_-1.24),step(1.24,gb_));c_=mix(c_,q_*l_/max(dot(q_,vec3(.2126,.7152,.0722)),1e-3),skin_);}
   c_*=mix(.80,.92,skin_);
   // The studio lit them from everywhere. What lay in the shade there is a little deeper, and nobody's shoes are clean who stands on sand.
   c_*=mix(vec3(1.),vec3(.74,.68,.60),1.-smoothstep(.015,.10,around.z));
@@ -184,7 +186,7 @@ ${crowdLight}
   if(brim_.x>0.&&hat_.y<.02&&hat_.y>-.16&&length(hat_.xz)<.17)reflectedLight.indirectDiffuse*=mix(.62,1.,smoothstep(0.,-.14,hat_.y));`)
  }
  m.customProgramCacheKey=()=>'crowd-posed3'
- const mesh=new Company(g,m,standing.length);mesh.name='People as they stood';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true
+ const mesh=new Company(g,m,standing.length);mesh.name='People as they stood';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=mesh.userData.ownShade=true
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=vertex;depth.customProgramCacheKey=()=>'crowd-posed-shadow3';mesh.customDepthMaterial=depth
  const ids=[mesh._indirectTexture,order(standing.length)],P=new T.Matrix4(),planes=new T.Frustum(),ball=new T.Sphere(new T.Vector3(),1.15),cost={people:0,triangles:0,shadow:0};mesh.userData.cost=cost;mesh.userData.standing=standing
  // Their hats, one more draw: the shapes of crowd-hats.ts on heads that were measured.

@@ -11,19 +11,20 @@ import type {P3} from '../body'
 
 const {sin,cos,PI,max,min,hypot,round}=Math,tile=1.2
 // Light comes through the ends of the sprays: against the sun such a bush has a rim of yellow, and its shaded side is never black.
-const through=(s:Parameters<T.MeshStandardMaterial['onBeforeCompile']>[0],much:string)=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
+const through=(s:Parameters<T.MeshStandardMaterial['onBeforeCompile']>[0],much:string,gloss=.22)=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
    void RE_Thuja(const in IncidentLight l,const in vec3 p,const in vec3 n,const in vec3 v,const in vec3 cn,const in PhysicalMaterial material,inout ReflectedLight r){
     RE_Direct_Physical(l,p,n,v,cn,material,r);float d=dot(n,l.direction);
     r.directDiffuse+=(max(0.,.25-d)*${much}+.10*max(0.,1.-abs(d)))*l.color*BRDF_Lambert(material.diffuseColor*vec3(1.22,1.12,.60));
    }
    #undef RE_Direct
-   #define RE_Direct RE_Thuja`).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n   material.specularF90=.22;material.specularColor*=.6;')}
+   #define RE_Direct RE_Thuja`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+   material.specularF90=${gloss.toFixed(2)};material.specularColor*=.6;`)}
 let looks:{skin:T.MeshStandardMaterial,spray:T.MeshStandardMaterial}|undefined
 function look(){
  if(looks)return looks
  const skin=new T.MeshStandardMaterial({name:'Thuja',color:0x5d6a12,roughness:.82,vertexColors:true}),spray=new T.MeshStandardMaterial({name:'Sprays of the thuja',color:0x5d6a12,roughness:.74,vertexColors:true,side:T.DoubleSide,alphaTest:.4})
  for(const m of [skin,spray])m.userData.kept=true
- skin.onBeforeCompile=s=>through(s,'.34');skin.customProgramCacheKey=()=>'thuja'
+ /* seen along its face the picture of the skin must not shine like paper: what shines there are the sprays */skin.onBeforeCompile=s=>through(s,'.34',.05);skin.customProgramCacheKey=()=>'thuja'
  spray.onBeforeCompile=s=>{through(s,'.80');Object.assign(s.uniforms,{air,...stirred})
   s.vertexShader='attribute float loose;uniform vec4 air,passing;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    {float w=air.x*2.1+dot(position.xz,vec2(.9,1.3)),a=loose*(.010+.022*air.y);transformed+=vec3(cos(air.z),0.,sin(air.z))*a*(.5+.5*sin(w))+vec3(sin(w*2.7+position.y*5.),.5*sin(w*3.3),cos(w*2.3))*a*.30;
@@ -31,7 +32,7 @@ function look(){
   // From afar the needles of a spray grow together, and none of them may get lost on the way.
   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n vec4 c=texture2D(map,vMapUv,-.8);vec2 e_=fwidth(vMapUv)*vec2(textureSize(map,0));diffuseColor.rgb*=c.rgb;diffuseColor.a*=c.a*(1.+.24*max(0.,log2(max(e_.x,e_.y))));\n#endif')
  };spray.customProgramCacheKey=()=>'thuja-spray'
- if(typeof Image!=='undefined')void Promise.all([picture('arena/thuja',{srgb:true,anisotropy:8}),picture('arena/thuja-n',{anisotropy:4}),picture('arena/thuja-frond',{srgb:true,anisotropy:4})]).then(([a,b,c])=>{for(const t of [a,b])t.wrapS=t.wrapT=T.RepeatWrapping;skin.map=a;skin.normalMap=b;skin.normalScale.setScalar(.85);skin.color.setRGB(.96,1.12,.92);spray.map=c;spray.color.setScalar(1.16);skin.needsUpdate=spray.needsUpdate=true}).catch(e=>console.warn('thuja: '+e))
+ if(typeof Image!=='undefined')void Promise.all([picture('arena/thuja',{srgb:true,anisotropy:8}),picture('arena/thuja-n',{anisotropy:4}),picture('arena/thuja-frond',{srgb:true,anisotropy:4})]).then(([a,b,c])=>{for(const t of [a,b])t.wrapS=t.wrapT=T.RepeatWrapping;skin.map=a;skin.normalMap=b;skin.normalScale.setScalar(.85);skin.color.setRGB(.84,.97,.52);spray.map=c;spray.color.setScalar(1.16);skin.needsUpdate=spray.needsUpdate=true}).catch(e=>console.warn('thuja: '+e))
  return looks={skin,spray}
 }
 // Single sprays, thousands of them in one mesh: where its foot is, which way it grows, which way its width lies, how long and how wide it is,

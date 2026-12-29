@@ -57,13 +57,15 @@ const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),L
 // windows. body says how much of that a place gets: 1, or 0 in the two halls, which are looked at from near.
 export type Habit={body:number,age:number,sag:number,box:number,wash:number,cool:number,dish:number,awn?:number,cloth?:readonly number[],
  // How far, in metres, the wind lifts a roof of cloth. 0: it hangs still.
- airs?:number,low:boolean}
+ airs?:number,
+ // How much of the sky over a roof of cloth one still has under it. 0: only the sun comes through.
+ thin?:number,low:boolean}
 export const habit:Habit={body:1,age:.7,sag:.05,box:.05,wash:0,cool:0,dish:0,low:false}
 const worn={value:.7},body={value:1}
 // Seconds of the ride, how far cloth lifts, and where the wind goes to.
-const airs={value:new T.Vector4(0,0,.8,.6)}
+const airs={value:new T.Vector4(0,0,.8,.6)},thin={value:0}
 export const blowing=(seconds:number)=>{airs.value.x=seconds}
-export const ageing=(h:Habit)=>{Object.assign(habit,h);worn.value=h.age;body.value=h.body;airs.value.y=h.airs??0}
+export const ageing=(h:Habit)=>{Object.assign(habit,h);worn.value=h.age;body.value=h.body;airs.value.y=h.airs??0;thin.value=h.thin??0}
 
 // ---------------------------------------------------------------- the array
 // Until the pictures are here every layer is flat, as bright as the mean of the pictures.
@@ -87,7 +89,7 @@ function made(low:boolean){
  m.name=low?'Structure, plain':'Structure'
  m.onBeforeCompile=s=>{
   s.uniforms.body_=body;s.uniforms.airs_=airs
-  if(!low){s.uniforms.old_=worn;s.uniforms.finishA=tone;s.uniforms.finishN=relief;tone.value??=layers(180);relief.value??=layers();void loadSurfaces().catch(()=>{})}
+  if(!low){s.uniforms.old_=worn;s.uniforms.thin_=thin;s.uniforms.finishA=tone;s.uniforms.finishN=relief;tone.value??=layers(180);relief.value??=layers();void loadSurfaces().catch(()=>{})}
   // Only seats carry dim. Read without a buffer it would hold whatever another program left there.
   s.vertexShader=`attribute vec4 ink,lay;
    #ifdef USE_INSTANCING_COLOR
@@ -120,7 +122,7 @@ function made(low:boolean){
     #endif`)
   s.fragmentShader=`varying vec3 vInk;varying float vOpen,vUp;uniform float body_;
    float ha_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-   float va_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha_(i),ha_(i+vec2(1.,0.)),f.x),mix(ha_(i+vec2(0.,1.)),ha_(i+1.),f.x),f.y);}\n`+(low?'varying vec3 at_;varying float mass_;\n':`varying vec3 at_,out_,lay_;flat varying int kind_;uniform highp sampler2DArray finishA,finishN;uniform float old_;
+   float va_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha_(i),ha_(i+vec2(1.,0.)),f.x),mix(ha_(i+vec2(0.,1.)),ha_(i+1.),f.x),f.y);}\n`+(low?'varying vec3 at_;varying float mass_;\n':`varying vec3 at_,out_,lay_;flat varying int kind_;uniform highp sampler2DArray finishA,finishN;uniform float old_,thin_;
    // The same noise with its slope: value, then how steep it is each way.
    vec3 vd_(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f),d=6.*f*(1.-f);float a=ha_(i),b=ha_(i+vec2(1.,0.)),c=ha_(i+vec2(0.,1.)),e=ha_(i+1.),k=a-b-c+e;return vec3(a+(b-a)*u.x+(c-a)*u.y+k*u.x*u.y,d*(vec2(b-a,c-a)+k*u.yx));}
    const float tile_[${rows.length}]=${list(rows.map(r=>r.tile))};const float deep_[${rows.length}]=${list(rows.map(r=>r.deep))};const float metal_[${rows.length}]=${list(rows.map(r=>r.metal))};
@@ -282,6 +284,10 @@ function made(low:boolean){
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
    #if NUM_DIR_LIGHTS > 0
    if(kind_==${names.indexOf('canvas')})reflectedLight.directDiffuse+=directionalLights[0].color*max(0.,-dot(nonPerturbedNormal,directionalLights[0].direction))*diffuseColor.rgb*vec3(.27,.268,.255);
+   #endif
+   // Between two lit sails one hangs that no sun reaches from either side. It was black: cloth has the sky behind it as well.
+   #ifdef USE_LIGHT_PROBES
+   if(thin_>0.&&kind_==${names.indexOf('canvas')})reflectedLight.directDiffuse+=max(vec3(0.),getLightProbeIrradiance(lightProbe,-nonPerturbedNormal))*RECIPROCAL_PI*diffuseColor.rgb*thin_;
    #endif`)
   s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>',`{float o=sqrt(clamp(vOpen,.02,1.));reflectedLight.indirectDiffuse*=o;reflectedLight.indirectSpecular*=o*mix(o,1.,.4);
    // Where the light that comes back is worked out for the place (web/light/nooks.ts) it brings its own colour and the people's sun with

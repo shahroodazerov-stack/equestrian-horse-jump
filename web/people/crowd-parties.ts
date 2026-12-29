@@ -37,7 +37,7 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  // seen from afar. `pair` are the two of a card for two.
  // `twin`: at work beside somebody with the same face, so one of the public takes the place, in the shirt and trousers of the crew.
  twin?:boolean,legs?:number,
- dressed?:{top?:number,legs?:number,cloth:number},pair?:{scan:ScanName,dressed:NonNullable<Guest['dressed']>,mane?:number}[],bareheaded?:boolean,
+ dressed?:{top?:number,legs?:number,/* In shorts: 1 on a man, 2 on a woman. */bare?:1|2,cloth:number},pair?:{scan:ScanName,dressed:NonNullable<Guest['dressed']>,mane?:number}[],bareheaded?:boolean,
  // `two` where somebody else says how many metres two steps of his are (crowd-course-walk.ts): then `step` is for his own legs.
  // On the way somewhere: sets the place for a time, how far through the step, and how much of a walk it is.
  walk?:(now:number,home?:number)=>void,step?:number,two?:number,going?:number,brisk?:Pace,climb?:{rise:number,row:number},
@@ -126,7 +126,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
   const kit=kits[sheet][who]??'',shy=r();let cloth=colourFor(dress,cool,shy,r());
   // Pale sleeves run into each other and into the hands. One of them is enough for a few seats.
   if(pale(cloth)){let next=false;for(let a=-1;a<=1&&!next;a++)for(let b=-1;b<=1&&!next;b++)for(const q of met.get('pale'+block(p.x+3*a,p.z+3*b))??[])if(hypot(q.x-p.x,q.z-p.z)<1.75){next=true;break}
-   if(next&&shy*5333%1<.62)cloth=dress.most[floor(shy*7919%1*dress.most.length)];else if(warmth[sheet].includes(who))cloth=wool(shy*3571%1)}
+   if(next&&shy*5333%1<.62)cloth=dress.most[floor(shy*7919%1*dress.most.length)];else if(warmth[sheet].includes(who))cloth=wool(shy*3571%1,dress,cool)}
   if(pale(cloth)){const k='pale'+block(p.x,p.z),l=met.get(k);if(l)l.push(p);else met.set(k,[p])}
   const key=sheet+block(p.x,p.z),here=met.get(key),me={...p,who};if(here)here.push(me);else met.set(key,[me])
   if(kit.includes('G'))cloth=[0xf0ede6,0xe8e5dd,0xdedbd2,0xc4bda9][floor(4*r())]

@@ -49,7 +49,9 @@ export function wheels(box:RailBox,seed:number,much:number){
    ${carts.map(([x,z,R],i)=>`o=q-vec2(${f(x,2)},${f(z,2)});d=length(o)-${f(R,2)}+.10*(groundNoise(q*.23+${f(i*7,1)})-.5);t=abs(abs(d)-.84);if(t<.4){at0=atan(o.y,o.x)*${f(R,2)};
     float in_=(1.-smoothstep(.19-e_,.21+e_,t))*smoothstep(.30,.52,groundNoise(q*.19+${f(i*13+3,1)})*.6+groundNoise(q*1.3)*.4),lug=abs(fract(at0/.19+t*2.9*(d>0.?1.:-1.))-.5)*2.;
     pale_=max(pale_,in_*.9);dark_=max(dark_,in_*smoothstep(.45,.85,lug)*(1.-smoothstep(.03,.09,px)));dark_=max(dark_,(1.-smoothstep(.02,.05+e_,abs(t-.225)))*.55*in_);}`).join('\n   ')}
-   ${turns.map(([x,z,R],i)=>`d=abs(length(q-vec2(${f(x,2)},${f(z,2)}))-${f(R,2)}+.34*(groundNoise(q*.37+${f(i*5+2,1)})-.5));if(d<.5)pale_=max(pale_,(1.-smoothstep(.05,.17+e_,d+.10*groundNoise(q*3.1)))*smoothstep(.44,.66,groundNoise(q*.27+${f(i*9+1,1)})*.6+groundNoise(q*2.3+4.)*.4)*.85);`).join('\n   ')}
+   // No two horses set their feet in the same line: a turn is six or seven of them side by side, each an arm's length from the next, that come and go.
+   ${turns.map(([x,z,R],i)=>`o=q-vec2(${f(x,2)},${f(z,2)});d=length(o)-${f(R,2)}+.34*(groundNoise(q*.37+${f(i*5+2,1)})-.5);if(abs(d)<2.6){float i_=floor(d/.62+.5),f_=d-i_*.62-.26*(groundNoise(vec2(i_*7.1+${f(i*3.7,1)},3.))-.5),m_=smoothstep(.40,.60,groundNoise(vec2(i_*5.3+${f(i*9+1,1)},atan(o.y,o.x)*${f(R*.13,2)}))*.66+groundNoise(q*2.3+4.)*.34)*(1.-smoothstep(1.3,2.6,abs(d)));
+    pale_=max(pale_,m_*(1.-smoothstep(.04,.15+e_,abs(f_)+.08*groundNoise(q*3.1)))*.9);dark_=max(dark_,m_*(1.-smoothstep(.02,.07+e_,abs(f_-.17)))*.38);}`).join('\n   ')}
    diffuseColor.rgb*=1.+${f(much)}*(.115*pale_-.17*dark_)*(1.-.5*worn);}
 `
 }

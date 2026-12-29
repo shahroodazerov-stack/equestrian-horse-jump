@@ -8,7 +8,8 @@ import {men} from './crowd-cloth'
 import type {Guest} from './crowd-parties'
 import {pairFrom} from './crowd-parties'
 import {crownOf,publicNames,wornBy,type ScanName} from './crowd-scans'
-import {colourFor,coolness,dressOf,indoors,kitOf,placeOf} from './crowd-wardrobe'
+import {bared} from './crowd-bodies'
+import {colourFor,coolness,dressOf,hotLegs,indoors,kitOf,placeOf} from './crowd-wardrobe'
 
 const {hypot,min,max,floor,sin,abs}=Math
 const part=(x:number)=>x-floor(x)
@@ -26,6 +27,8 @@ const folk:Partial<Record<ScanName,One>>={
 const toil:readonly ScanName[]=['m06','m08','m09','m11','m14','m16','f01','f17'],toilCool:readonly ScanName[]=['m02','m08','m10','m14','m20','f14','f17']
 // Trousers and skirts. Half of all are blue jeans, and those the pictures have already.
 const below=[0x1f2738,0x1c1e23,0x1f2738,0x2b2d33,0x8f8061,0x8b7f68,0x3c4a5e,0x2a3a55,0x565742,0xb3ab98,0x4a3b30],bright=[0xd2cdc0,0xc4b797,0x9fb0c0]
+// Shorts are denim, khaki, black or white. Those who were photographed in a skirt or in shorts have bare legs already.
+const shorts=[0x4a5f7d,0x33425a,0x9a8c70,0x1f2024,0x23293a,0xcfcabd,0x6b7a90,0xb3a583],legged=new Set<ScanName>(['f02','f11','f12','f15','m01','k02','p01','p02','w03','f06','m05'])
 const dim=(c:number)=>.3*(c>>16&255)+.59*(c>>8&255)+.11*(c&255)<74
 // Those with a flag in their hands are drawn: nobody else knows how to hold one.
 const holds:Record<Guest['sheet'],number[]>={seated:[28,29,30],standing:[16,17],rail:[]}
@@ -38,7 +41,7 @@ const loud=new Set<ScanName>(['m05','m13','m04'])
 const elder=new Set<ScanName>(['b04','b07','m03','m05','m07','m13','m14','m20','f08','f09','f14','f15','w02','w04'])
 export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],has:(g:Guest)=>boolean,pairOf:(who:number)=>readonly number[]|undefined,workers:Guest[]=[]){
  const names=publicNames().filter(n=>folk[n]);if(!names.length)return
- const cool=coolness(course),dress=dressOf(course),place=placeOf(course),roof=indoors(course),sun=!roof&&!course?.night,smart=place.smart??0,deep=place.dark??.3,site=course?.circuit?.site??0,gulf=stops[site].scene==='crescent'
+ const cool=coolness(course),dress=dressOf(course),place=placeOf(course),roof=indoors(course),sun=!roof&&!course?.night,smart=place.smart??0,hot=hotLegs(course),deep=place.dark??.3,site=course?.circuit?.site??0,gulf=stops[site].scene==='crescent'
  // In Shanghai and Tokyo most of them are at home there, whatever the card says. The library has few such faces, so not all.
  const asian=(place.who?.a??0)>.5?.6*(place.who?.a??0):0
  // The further from the weather of the day, the seldomer, and hardly anybody wears a jacket and a tie on a hot stand. Nobody is left out where nobody would be left.
@@ -63,9 +66,9 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
   let best:ScanName|undefined,far=-99;const moves=goes.has(g),up=!!g.stand&&!busy&&!moves&&alone(g),able=busy?(cool>1.3?toilCool:toil).filter(n=>names.includes(n)&&folk[n]!.of===of).map(n=>({n,w:1})):[];(able.length?able:pool(of,face)).forEach(({n,w},i)=>{const k=w*(folk[n]!.smart?1+2*fine:1-.6*fine),v=min(near.get(n)??8,8)*(.35+.65*k)+3.4*k*part(own*7.31+i*.618)-(up?.4*max(0,24-stood.reduce((d,o)=>o.n===n?min(d,hypot(o.x-x,o.z-z)):d,99)):0)-(moves?4.5*(came.get(n)??0):0);if(v>far){far=v;best=n;same=near.get(n)??99}})
   // The rose blouse of f05 is as pale as skin, so no dye finds it: she keeps it.
   // Those who were photographed in black have left it at home on a hot day.
-  const o=folk[best!]!,mine=wornBy(best!)!,keeps=same>6.5&&r(1)<o.own*(cool<.7&&!roof&&dim(mine.top)?.3:1),cloth=keeps?mine.top:g.cloth===0xcfccc3||g.weave?colourFor(dress,cool,r(2),r(3)):g.cloth,jeans=r(4)<(o.legs===0?1:same>6.5?.55:.3)
+  const o=folk[best!]!,mine=wornBy(best!)!,keeps=same>6.5&&r(1)<o.own*(cool<.7&&!roof?dim(mine.top)?.1:.45:1),cloth=keeps?mine.top:g.cloth===0xcfccc3||g.weave?colourFor(dress,cool,r(2),r(3)):g.cloth,short=!busy&&!fine&&!o.smart&&!legged.has(best!)&&bared(seed,hot,1)>0,jeans=!short&&r(4)<(o.legs===0?1:same>6.5?.55:.3)
   const at=key(x,z),l=given.get(at)??[];l.push({x,y:g.y,z,n:best!,top:cloth});given.set(at,l);if(up)stood.push({x,z,n:best!});if(moves)came.set(best!,(came.get(best!)??0)+1)
-  return {scan:best!,dressed:{...(keeps||best==='f05'?{}:{top:cloth}),...(jeans?{}:{legs:cool<.8&&r(5)<.24?bright[floor(r(6)*3)]:below[floor(r(6)*below.length)]}),cloth},mane:maneOf(best!,mine.hair,of,face,same,r(7),r(8),r(9))}
+  return {scan:best!,dressed:{...(keeps||best==='f05'?{}:{top:cloth}),...(short?{bare:(of==='w'?2:1) as 1|2,legs:shorts[floor(r(6)*shorts.length)]}:jeans?{}:{legs:cool<.8&&r(5)<.24?bright[floor(r(6)*3)]:below[floor(r(6)*below.length)]}),cloth},mane:maneOf(best!,mine.hair,of,face,same,r(7),r(8),r(9))}
  }
  // Those on the stairs have no card. Who comes with a child by the hand is as often a father as a mother.
  for(const g of workers){if(!g.twin||g.scan||g.gear)continue;const c=cast(g,g.x,g.z,part(g.phase*7.7)<.78?'m':'w','',g.phase,0,true),was={scan:g.scan,alt:g.alt};Object.assign(g,{scan:c.scan,dressed:{top:g.cloth,legs:g.legs??c.dressed.legs,cloth:g.cloth},mane:c.mane,alt:undefined,weave:0,wears:sun&&part(g.phase*5.3)<.4?['glasses']:undefined});if(!has(g))Object.assign(g,was,{dressed:undefined,mane:undefined})}

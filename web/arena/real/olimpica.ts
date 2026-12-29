@@ -19,9 +19,9 @@ const fresh=[C(1.45,1.40,.62),C(1.25,1.28,.66),C(1.6,1.5,.55)],mid=[C(1.0,1.08,.
 // ---------------------------------------------------------------- the carriages
 function wheel(b:Body,f:Face,u:number,o:number,r:number,m:T.Material,low:boolean){
  const n=low?10:20,iron=paint('steel',0x2a2624),ring=(q:number,t:number,p:T.Material,k:number)=>b.pipe(p,Array.from({length:n+1},(_,i)=>f.at(u+q*cos(2*PI*i/n),r+q*sin(2*PI*i/n),o)),t,k)
- ring(r-.022,.024,m,low?3:5);if(!low)ring(r-.004,.014,iron,4)
+ ring(r-.026,.026,m,low?3:6);if(!low)ring(r-.002,.013,paint('steel',0xb9b3a8),5)
  const s=low?6:12,turn=lot([u,o,r])*PI;for(let i=0;i<s;i++){const a=turn+2*PI*i/s;b.pipe(m,[f.at(u+.05*cos(a),r+.05*sin(a),o),f.at(u+(r-.03)*cos(a),r+(r-.03)*sin(a),o)],.017,3,.012)}
- b.pipe(m,[f.at(u,r,o-.09),f.at(u,r,o+.10)],.062,low?5:8,.05,true);b.pipe(iron,[f.at(u,r,o+.09),f.at(u,r,o+.13)],.03,5,.024,true)
+ b.pipe(m,[f.at(u,r,o-.09),f.at(u,r,o+.10)],.062,low?5:8,.05,true);b.pipe(iron,[f.at(u,r,o+.09),f.at(u,r,o+.13)],.034,low?5:8,.026,true);if(!low)for(const q of [-.055,.075])b.pipe(iron,[f.at(u,r,o+q-.008),f.at(u,r,o+q+.008)],.066,8,.066,false)
 }
 // Body, box seat and two benches with their backs to one another, on leaf springs. `u` goes to the horses.
 function wagonette(k:Work,f:Face,wood:number,panel:number,seed:number){
@@ -32,18 +32,38 @@ function wagonette(k:Work,f:Face,wood:number,panel:number,seed:number){
  b.pipe(I,[f.at(-.82,.60,-.7),f.at(-.82,.60,.7)],.026,4);b.pipe(I,[f.at(.98,.45,-.64),f.at(.98,.45,.64)],.026,4);b.bar(R,f.at(-.85,.62,0),f.at(1.0,.52,0),.07,.07)
  // The shafts lie on the sand.
  for(const e of [-1,1])b.pipe(R,[f.at(1.15,.50,e*.34),f.at(1.9,.34,e*.33),f.at(2.75,.05,e*.30)],.026,low?3:5,.018)
- // The body: a floor, sides that lean out a little, a panel of varnish at the back and a step below it.
- const side=(e:number):P3[]=>[f.at(-1.12,.84,e*.44),f.at(.62,.84,e*.44),f.at(.62,1.16,e*.52),f.at(-1.12,1.20,e*.52)]
- for(const e of [-1,1]){const [p,q,r,t]=side(e);b.leaf(P,p,q,r,t);b.bar(I,f.at(-1.13,1.20,e*.52),f.at(.62,1.17,e*.52),.035,.035)}
- f.box(W,-1.12,.62,.80,.85,-.44,.44,'');f.box(P,-1.15,-1.11,.82,1.18,-.47,.47,'');f.box(W,-1.17,-1.12,1.02,1.17,-.42,.42,'');f.box(I,-1.36,-1.16,.52,.55,-.20,.20,'');for(const e of [-1,1])b.pipe(I,[f.at(-1.15,.86,e*.18),f.at(-1.27,.56,e*.18)],.013,3)
+ // The body: a floor, sides of four varnished boards that lean out a little, a lid of darker wood on top and yellow lines round the panels (0259).
+ const r=(i:number,j:number)=>lot([seed+7*i,j,59]),Y=paint('steel',0xc98a1e),lean=(v:number)=>.44+.09*(v-.84)/.36,sideAt=(u:number,v:number,e:number,d=0)=>f.at(u,v,e*(lean(v)+d))
+ for(const e of [-1,1]){
+  for(let i=0;i<4;i++){const v0=.84+.09*i,v1=v0+.086,t=.80+.34*r(i,e+3),g=.92+.12*r(i,e+6),q=[sideAt(-1.12,v0,e),sideAt(.62,v0,e),sideAt(.62,v1,e,.004),sideAt(-1.12,v1,e,.004)] as const;washed(b,[t,t*g,t*g*g],()=>{b.leaf(P,...q);if(!low)b.leaf(P,sideAt(-1.12,v1,e,.004),sideAt(.62,v1,e,.004),sideAt(.62,v1+.004,e,-.008),sideAt(-1.12,v1+.004,e,-.008))})}
+  b.bar(W,sideAt(-1.16,1.215,e,.012),sideAt(.66,1.205,e,.012),.06,.035)
+  for(const u of [-1.10,-.52,.06,.60])b.bar(I,sideAt(u,.80,e,.012),sideAt(u,1.20,e,.014),.028,.012)
+  if(!low){for(const [u0,u1] of [[-1.05,-.57],[-.47,.01],[.11,.55]] as const)for(const v of [.875,1.155])b.bar(Y,sideAt(u0,v,e,.008),sideAt(u1,v,e,.008),.008,.004)}
+  // The iron rail that runs round the edge on short posts, and the step one climbs up by.
+  b.pipe(I,[sideAt(-1.14,1.36,e,.02),sideAt(-.40,1.365,e,.02),sideAt(.14,1.355,e,.02)],.010,low?3:4);for(const u of [-1.12,-.76,-.38,0])b.pipe(I,[sideAt(u,1.21,e,.015),sideAt(u,1.36,e,.02)],.007,3)
+  b.pipe(I,[sideAt(.36,.84,e),f.at(.40,.60,e*.60),f.at(.40,.44,e*.66)],.012,3);f.box(I,.31,.49,.425,.44,Math.min(e*.60,e*.74),Math.max(e*.60,e*.74),'')
+  // A wing of leather over the front wheel, bent from one sheet.
+  const wing=(a:number)=>[.98+.56*cos(a),.45+.56*sin(a)] as const,n=low?3:7;for(let i=0;i<n;i++){const [u0,v0]=wing(.55+1.7*i/n),[u1,v1]=wing(.55+1.7*(i+1)/n);b.leaf(L,f.at(u0,v0,e*.56),f.at(u0,v0,e*.76),f.at(u1,v1,e*.76),f.at(u1,v1,e*.56))}
+ }
+ f.box(W,-1.12,.62,.80,.85,-.44,.44,'');f.box(I,-1.36,-1.16,.52,.55,-.20,.20,'');for(const e of [-1,1])b.pipe(I,[f.at(-1.15,.86,e*.18),f.at(-1.27,.56,e*.18)],.013,3)
+ // The door at the back: a frame, a sunk panel of the darker paint, its yellow line, two hinges and a handle.
+ f.box(P,-1.15,-1.11,.82,1.18,-.47,.47,'');for(const [v0,v1,o0,o1] of [[.82,.87,-.48,.48],[1.13,1.19,-.51,.51],[.87,1.13,-.48,-.42],[.87,1.13,.42,.48]] as const)f.box(W,-1.175,-1.15,v0,v1,o0,o1,'');f.box(W,-1.24,-1.09,1.19,1.22,-.54,.54,'')
+ if(!low){for(const [a,c] of [[[.885,-.405],[.885,.405]],[[1.115,-.405],[1.115,.405]],[[.885,-.405],[1.115,-.405]],[[.885,.405],[1.115,.405]]] as const)b.bar(Y,f.at(-1.154,a[0],a[1]),f.at(-1.154,c[0],c[1]),.008,.006);b.pipe(paint('steel',0x8f6f30),[f.at(-1.18,1.05,-.05),f.at(-1.205,1.045,-.03),f.at(-1.205,1.045,.05),f.at(-1.18,1.05,.07)],.007,4)}
  // The dash in front of the feet, of black leather, and the floor that climbs to it.
  b.leaf(P,f.at(.62,.86,-.44),f.at(1.16,1.0,-.42),f.at(1.16,1.0,.42),f.at(.62,.86,.44));b.leaf(L,f.at(1.16,1.0,-.43),f.at(1.34,1.42,-.43),f.at(1.34,1.42,.43),f.at(1.16,1.0,.43));b.pipe(I,[f.at(1.16,1.0,-.43),f.at(1.34,1.43,-.43),f.at(1.34,1.43,.43),f.at(1.16,1.0,.43)],.013,3)
- // One bench high at the front, one lower behind it, and the one at the back that lost its cushion.
- for(const [u,v,riser] of [[.42,1.50,W],[-.62,1.34,W]] as const){f.box(riser,u-.22,u+.20,1.02,v-.09,-.46,.46,'b');washed(b,[1,1,1.04],()=>f.box(L,u-.25,u+.24,v-.09,v,-.50,.50,''))
-  const back=u-.27;for(const e of [-.47,-.24,0,.24,.47])b.pipe(I,[f.at(back+.02,v-.06,e),f.at(back-.07,v+.36,e)],.011,3);f.box(L,back-.10,back-.05,v+.20,v+.37,-.50,.50,'');for(const e of [-1,1])b.pipe(I,[f.at(back-.04,v+.24,e*.50),f.at(back+.20,v+.20,e*.50),f.at(back+.30,v-.02,e*.50)],.012,3)}
- // A brass lamp on either side of the box.
- for(const e of [-1,1]){const p=f.at(.72,1.26,e*.56);b.turn(paint('steel',0x8f6f30),p[0],p[2],[[.035,p[1]],[.048,p[1]+.02],[.048,p[1]+.13],[.02,p[1]+.17],[.02,p[1]+.21]],low?4:7)}
- void seed
+ if(!low)for(const e of [-.14,.14])b.pipe(I,[f.at(1.155,1.0,e),f.at(1.335,1.42,e)],.007,3)
+ // One bench high at the front, one lower behind it: a stuffed cushion that sags where people sat, and for a back a roll of leather on two irons.
+ const roll=(u:number,v:number,t:number,w:number)=>{const m=low?2:6;b.pipe(L,Array.from({length:m+1},(_,i)=>{const o=-w+2*w*i/m;return f.at(u,v-.006*(1-(o/w)**2),o)}),t,low?5:9,t,true);for(const e of [-1,1])b.pipe(I,[f.at(u,v,e*w),f.at(u,v,e*(w+.012))],t*.55,low?4:7,t*.4,true)}
+ for(const [u,v,riser] of [[.42,1.50,W],[-.62,1.38,W]] as const){f.box(riser,u-.22,u+.20,1.02,v-.10,-.46,.46,'b');f.box(riser,u-.25,u+.24,v-.10,v-.075,-.50,.50,'')
+  const m=low?2:8,top=(i:number,a:number)=>{const o=-.49+.98*i/m,h=v-.012*(sin(PI*i/m)*(1+.5*r(i,9)))-(a<.02||a>.98?.03:0);return f.at(u-.25+.48*a,h,o)}
+  for(let i=0;i<m;i++)for(const [a,c] of low?[[0,1]] as const:[[0,.12],[.12,.86],[.86,1]] as const){const g=.88+.3*r(i,11);washed(b,[g,g,g*1.05],()=>b.leaf(L,top(i,a),top(i+1,a),top(i+1,c),top(i,c)))}
+  f.box(L,u-.25,u+.23,v-.075,v-.03,-.49,.49,'t')
+  const back=u-.27;for(const e of [-.36,.36])b.pipe(I,[f.at(back+.02,v-.06,e),f.at(back-.02,v+.16,e),f.at(back-.07,v+.27,e)],.011,low?3:5);roll(back-.075,v+.30,.068,.50)
+  for(const e of [-1,1])b.pipe(I,[f.at(back-.04,v+.25,e*.515),f.at(back+.12,v+.235,e*.52),f.at(back+.26,v+.17,e*.52),f.at(back+.31,v-.04,e*.51)],.010,low?3:4)}
+ // A lamp on either side of the box: black tin, bevelled glass on two sides, a chimney with a lid.
+ for(const e of [-1,1]){const g=f.turned(.74,1.24,e*.58,0),B=paint('steel',0x161517),A=paint('steel',0x9a7a3a);b.pipe(I,[f.at(.70,1.10,e*.50),f.at(.74,1.18,e*.58),f.at(.74,1.25,e*.58)],.010,3)
+  g.box(B,-.050,.050,0,.018,-.050,.050,'');g.box(B,-.050,.050,.155,.175,-.050,.050,'');for(const a of [-1,1])for(const c of [-1,1])g.box(B,a*.044-.006,a*.044+.006,.018,.155,c*.044-.006,c*.044+.006,'');g.box(paint('fibre',0xd9d5c4),-.012,.012,.018,.085,-.012,.012,'');g.box(A,-.046,.046,.020,.028,-.046,.046,'')
+  const p=g.at(0,.175,0);b.turn(B,p[0],p[2],[[.050,p[1]],[.030,p[1]+.035],[.022,p[1]+.045],[.022,p[1]+.085],[.034,p[1]+.09],[.010,p[1]+.115]],low?4:8);b.turn(A,p[0],p[2],[[.014,p[1]-.255],[.020,p[1]-.225],[.012,p[1]-.18]],low?3:6)}
 }
 // ---------------------------------------------------------------- chairs, towers, letters
 const plastic=()=>paint('fibre',0x23432f)
@@ -104,12 +124,14 @@ function beds(k:Work,l:Leaves,f:Face,seed:number,second:T.Color[]){
   for(const e of [-.22,.04,.24]){const p=g.at(e,.14,0);dome(l,'geranium',p,[.20,.15,.18],low?3:6,.17);dome(l,y?'marigolds':'geraniums',[p[0],p[1]+.10,p[2]],[.21,.15,.18],low?4:y?6:9,.16,{bloom:true,from:.05,tints:y?second:red})}
   i++}
  // Green trails over the benches and out of the body.
+ // Most of what one sees up there is green: geraniums that were planted in May and have hung over the edge since (0259).
+ for(const [u,v,o,w] of [[-.22,1.30,.44,.34],[-.05,1.22,-.46,.30],[.06,1.34,.05,.32],[-.95,1.34,.36,.30],[-1.02,1.30,-.18,.34],[.16,1.12,.52,.26],[-.30,1.06,.55,.24],[-.86,1.08,-.55,.26],[1.0,1.06,.12,.30],[.92,1.02,-.24,.26]] as const){const p=f.at(u,v,o);dome(l,'geranium',p,[w,w*.72,w*.86],low?6:22,.17,{from:-.7,tints:[...mid,fresh[1]],lift:.02});if(u*37%1>-.6&&v>1.2)dome(l,'geraniums',[p[0],p[1]+w*.45,p[2]],[w*.7,w*.4,w*.6],low?2:6,.15,{bloom:true,from:.0,tints:red})}
  for(const [u,v,o] of [[-.12,1.20,.30],[-.1,1.26,-.25],[-1.0,1.24,.1],[-.95,1.22,-.34],[.12,1.18,.46]] as const){const p=f.at(u,v,o);dome(l,'ivy',p,[.26,.24,.24],low?5:15,.20,{from:-.5,tints:fresh});dome(l,'geraniums',[p[0],p[1]+.10,p[2]],[.18,.16,.18],low?2:5,.15,{bloom:true,from:.2,tints:red})}
 }
 export function inTheRing(k:Work,s:Stage){
  const {b,low}=k,l=new Leaves(low,3131,low?.5:.62),r=(i:number,j:number)=>lot([i,j,3103])
  const one=new Face(b,8.5,0,16.5,.42),two=new Face(b,-6,0,39,2.15)
- wagonette(k,one,0xa8662c,0x9c5a24,1);beds(k,l,one,31,gold);wagonette(k,two,0x8a4a22,0x7e1718,2);beds(k,l,two,32,lilac)
+ wagonette(k,one,0x8e5a30,0x82502a,1);beds(k,l,one,31,gold);wagonette(k,two,0x8a4a22,0x7e1718,2);beds(k,l,two,32,lilac)
  // The crew sits where there is shade in the late afternoon, and one of them always stands.
  const sit=(f:Face,u:number,o:number,turn:number)=>{const g=f.turned(u,0,o,turn);chair(b,g);const p=g.at(0,0,.02);k.person(p[0],p[1]+.02,p[2],true,g.yaw)}
  sit(one,-.2,-2.0,PI+.3);sit(two,-.5,-1.95,PI-.2);sit(two,.35,-2.1,PI+.15);const e=new Face(b,2.6,0,-30.6,.2).turned(0,0,0,.5);sit(e,0,0,.1);chair(b,e.turned(.8,0,-.2,-.5))
