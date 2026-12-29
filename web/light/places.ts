@@ -244,11 +244,11 @@ export const blueFrom=17.5,duskFrom=19
 // shows white rails as white shows the sky black.
 export const nights:Record<string,Spot>=Object.fromEntries(lit.map(p=>[p,{plate:11,/* Where the lamps are as bright as in life the lens is shut so far that no star is left. */rig:{sun:0,sky:floods[p]?((floods[p].aim?.[1]??0)>1?.005:.009):.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:floods[p]?.sand??sandTone,...(floods[p]?{floods:floods[p]}:{}),...(floods[p]?.aim?{mood:{aim:floods[p].aim,open:floods[p].open,...(floods[p].white?{white:floods[p].white}:{}),...(floods[p].most?{most:floods[p].most}:{})}}:{})} satisfies Spot]))
 // White metal halide on nearly white sand: in every photograph of the finals it is the brightest thing after the lamps.
-nights.tokyo.sand=[.70,.725,.70]
+nights.tokyo.sand=[.66,.68,.655]
 // The finals began at seven in the evening on the fourth of August, a quarter of an hour after sunset: a last glow in the north-west
 // between the west stand and the grandstand (photograph 1259), and deep blue above the lamps.
 Object.assign(nights.tokyo,{plate:37,turn:0,glow:[-62,5]})
-nights.tokyo.rig={...nights.tokyo.rig,sky:.48,polar:0}
+nights.tokyo.rig={...nights.tokyo.rig,sky:.85,polar:0}
 // The haze over Shanghai holds a little of the light: 10, 12, 17 in the evening pictures.
 nights.shanghai.rig={...nights.shanghai.rig,sky:.05}
 // Lamps on posts along the road light the middle and leave the banks to themselves.

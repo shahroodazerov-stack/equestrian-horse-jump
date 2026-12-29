@@ -7,6 +7,7 @@
 import {connect,createServer} from 'node:net'
 import {createHash} from 'node:crypto'
 import {mkdirSync,readFileSync,readdirSync,statSync,unlinkSync,writeFileSync} from 'node:fs'
+import {totalmem} from 'node:os'
 import {dirname,join,relative} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {keptPage,root,serve as openServer,start} from './host.mjs'
@@ -100,7 +101,7 @@ async function one(v,job,tell){
   if(/no picture after|closed|crashed/i.test(String(e))){await browser?.close().catch(()=>{});browser=kept=undefined}
  }finally{
   // Start afresh before the machine runs out of memory.
-  if(weight()>7e9){await browser?.close().catch(()=>{});browser=kept=frame=undefined}
+  if(weight()>Math.max(7e9,totalmem()*.62)){await browser?.close().catch(()=>{});browser=kept=frame=undefined}
   say=()=>{};done();await free()
  }
  return wrong
