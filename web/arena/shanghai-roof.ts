@@ -93,9 +93,9 @@ function canopy(b:Body,list:readonly Rib[],o:{low:boolean,up:boolean,fold:number
   if(!bowed){b.pipe(tube(),[f,P],.15,sides);b.pipe(tube(),[g,Q],.15,sides)}
   b.pipe(tube(),[P,Q],.12,sides);if(i)b.pipe(tube(),[f,k],bowed?.14:.12,sides);b.hue=undefined
   if(bowed)for(const [tip,end,wide] of [...(i?[[f,k,P]]:[]),...(i<n-1?[[g,l,Q]]:[])] as [P3,P3,P3][]){
-   const at=(t:number):P3=>{const p=along(tip,end,t),q=1.16*sin(Math.PI*t**1.45);return [p[0]+(wide[0]-end[0])*q,p[1]+(wide[1]-end[1])*q+.38*q,p[2]+(wide[2]-end[2])*q]},N=round(hypot(end[0]-tip[0],end[2]-tip[2])/.92)
+   const at=(t:number):P3=>{const p=along(tip,end,t),q=1.16*sin(Math.PI*t**2);return [p[0]+(wide[0]-end[0])*q,p[1]+(wide[1]-end[1])*q+.38*q,p[2]+(wide[2]-end[2])*q]},N=round(hypot(end[0]-tip[0],end[2]-tip[2])/.92)
    b.hue=o.up?[2,2,2.03]:undefined;b.pipe(tube(),Array.from({length:10},(_,j)=>at(j/9)),.10,5)
-   for(let e=1;e<N;e++){const t=e/N,p=along(tip,end,t),q=at(min(.985,t+.085));if(hypot(p[0]-q[0],p[2]-q[2])<.35)continue;const h=(.74+.34*hash(i*3.1+e,tip[2]))*(o.up?3.3:1);b.hue=[h,h*.99,h*.97];b.pipe(thin(),[p,q],.055,5)
+   for(let e=1;e<N;e++){const t=e/N,p=along(tip,end,t),q=at(max(.03,t-.12));if(hypot(p[0]-q[0],p[2]-q[2])<.35)continue;const h=(.74+.34*hash(i*3.1+e,tip[2]))*(o.up?3.3:1);b.hue=[h,h*.99,h*.97];b.pipe(thin(),[p,q],.055,5)
     if(e%3===1){b.hue=[.7,.69,.67];b.bar(thin(),q,[q[0],f[1]+(B[i][1]-f[1])*t+.5,q[2]],.07,.07,false)}}
    b.hue=undefined}
   // By day and by night small floods hang under the low end of every field, over the guests in a row down every fold (505 and 974).
@@ -133,10 +133,11 @@ export function feet():Foot[]{
 const nod=.2
 function boxes(b:Body,low:boolean){
  for(const {x,z,y,yaw} of feet()){const c=Math.cos(yaw),s=sin(yaw),at=(u:number,v:number,d:number):P3=>[x+u*c+(d+v*nod)*s,y+v,z-u*s+(d+v*nod)*c],w=(v:number)=>.66+1.12*v/tall,B=black()
-  for(const e of [-1,1]){b.bar(B,at(e*w(0),-.6,-.25),at(e*w(tall),tall,-.25),.12,.62);b.bar(B,at(e*w(0)*.3,-.6,-.3),at(e*w(tall)*.3,tall,-.3),.08,.4)}
-  b.quad(B,at(-w(0),0,-.52),at(w(0),0,-.52),at(w(tall),tall,-.52),at(-w(tall),tall,-.52),[0,1,0]);b.quad(B,at(w(0),0,-.56),at(-w(0),0,-.56),at(-w(tall),tall,-.56),at(w(tall),tall,-.56),[0,1,0])
-  if(!low)for(let i=0;i<7;i++){const v=tall*(i+.3)/7.6;b.bar(B,at(-w(v),v,.02),at(w(v),v,.02),.06,.1,false);if(i<4)b.bar(B,at((i%2?-1:1)*w(v),v,0),at((i%2?1:-1)*w(v+.9),v+.9,0),.05,.07,false)}
-  const cap=paint('steel',0x34383c),h=tall-.32;b.quad(cap,at(-w(h)-.04,h,.12),at(w(h)+.04,h,.12),at(w(tall)+.04,tall,.12),at(-w(tall)-.04,tall,.12));b.quad(cap,at(-w(tall)-.04,tall,.12),at(w(tall)+.04,tall,.12),at(w(tall)+.04,tall,-.6),at(-w(tall)-.04,tall,-.6),[1,0,0])}
+  // The lamps light their own frame: grey blue lattice on a dark back, not a black hole (974).
+  b.hue=[7,8,9.2];for(const e of [-1,1]){b.bar(B,at(e*w(0),-.6,-.25),at(e*w(tall),tall,-.25),.12,.62);b.bar(B,at(e*w(0)*.3,-.6,-.3),at(e*w(tall)*.3,tall,-.3),.08,.4)}
+  b.hue=[3.2,3.7,4.3];b.quad(B,at(-w(0),0,-.52),at(w(0),0,-.52),at(w(tall),tall,-.52),at(-w(tall),tall,-.52),[0,1,0]);b.quad(B,at(w(0),0,-.56),at(-w(0),0,-.56),at(-w(tall),tall,-.56),at(w(tall),tall,-.56),[0,1,0])
+  b.hue=[7,8,9.2];if(!low)for(let i=0;i<7;i++){const v=tall*(i+.3)/7.6;b.bar(B,at(-w(v),v,.02),at(w(v),v,.02),.06,.1,false);if(i<4)b.bar(B,at((i%2?-1:1)*w(v),v,0),at((i%2?1:-1)*w(v+.9),v+.9,0),.05,.07,false)}
+  b.hue=undefined;const cap=paint('steel',0x4c545c),h=tall-.32;b.quad(cap,at(-w(h)-.04,h,.12),at(w(h)+.04,h,.12),at(w(tall)+.04,tall,.12),at(-w(tall)-.04,tall,.12));b.quad(cap,at(-w(tall)-.04,tall,.12),at(w(tall)+.04,tall,.12),at(w(tall)+.04,tall,-.6),at(-w(tall)-.04,tall,-.6),[1,0,0])}
 }
 let ways:{r:ReturnType<typeof smooth>,l:ReturnType<typeof smooth>}|undefined
 const both=()=>ways??={r:smooth(ribbon),l:smooth(lens)}

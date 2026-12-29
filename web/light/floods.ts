@@ -54,7 +54,7 @@ export const floods:Record<string,Floods>={
   mast(45,-69.2,47.8,14,-20,1.5,6900,[-28,-44,.48],[28,44,1]),mast(40,81.9,50,14,20,1.6,6400,[-28,44,.67],[20,44,.09],[28,-44,.89])]},
  // Baji Koen: eight steel poles of 33.5 m round the main ring, put up for the summer of 2021, when the finals were jumped from seven in
  // the evening. White light from all sides, the sand as bright as by day. web/arena/tokyo.ts draws the poles.
- tokyo:{star:.22,shut:true,key:1,rim:5,strength:[4.8,3.0],ground:1.4,aim:[.62,.90],open:.53,white:.88,beam:39,field:68,sand:[.70,.725,.70],list:[
+ tokyo:{star:.22,shut:true,bowl:{ring:[40.9,59.5,9],over:3.4,under:30,left:[.36,.31,.33]},key:1,rim:5,strength:[4.8,3.0],ground:1.4,aim:[.62,.90],open:.53,white:.88,beam:39,field:68,sand:[.70,.725,.70],list:[
   mast(54.4,-65,33.5,0,8,1,5700,[-28,-44,.54],[-28,44,.30],[28,-44,.18]),mast(74,-42.6,33.5,0,8,1.3,5600,[-28,44,.99],[28,-44,.33]),
   mast(71.5,57.4,33.5,0,8,1.2,5800,[20,-28,.91],[28,44,.34]),mast(37,70,33.5,0,8,1,5600,[-20,-44,.47],[-20,44,.33],[28,44,.19]),
   mast(-35.5,71.4,33.5,0,8,1,5500,[-28,44,.22],[4,-44,.44],[20,44,.38]),mast(-76,49,33.5,0,8,1.4,5700,[-28,44,.37],[4,-44,.78],[12,-44,.23]),
@@ -62,7 +62,7 @@ export const floods:Record<string,Floods>={
  // The bowl at Houtan: twenty-one black frames with seven lamps each, in the gaps of the roof's edge, all aimed down at the sand. The seats lie
  // under that edge and behind it, and have a fifth of its light (photographs 287, 505 and 974). Here they hang over the edge itself, five metres before
  // their frames, or the roof would be in the way of a light that goes through its gaps. web/arena/shanghai-roof.ts draws the frames.
- shanghai:{star:.30,tint:[1,1,1.02],shut:'bowl',bowl:{ring:[30.6,45.5,15],over:7,under:12.5,left:[.36,.48,.64]},key:1,rim:12,strength:[2.95,2.15],ground:1.25,aim:[.60,.90],open:.53,white:.87,beam:70,field:122,sand:[.595,.605,.54],heads:[
+ shanghai:{star:.30,tint:[1,1,1.02],shut:'bowl',bowl:{ring:[30.6,45.5,15],over:7,under:12.5,left:[.36,.48,.64]},key:1,rim:12,strength:[2.95,2.15],ground:1.25,aim:[.60,.90],open:.53,white:.87,beam:70,field:122,sand:[.66,.70,.655],heads:[
   [31.8,21.4,-18.6],[29.1,22.1,-7.1],[27.3,22.4,3.6],[26.7,22.4,15.0],[27.3,22.4,26.4],[29.1,22.1,37.1],[31.8,21.4,48.6],[20.1,23.4,63.2],[9.0,23.3,63.0],[-3.3,23.4,62.7],[-17.8,23.5,58.8],[-27.7,23.9,48.3],
   [-31.2,24.1,35.2],[-31.6,24.2,22.6],[-31.5,24.3,10.8],[-30.8,24.2,-0.6],[-28.6,24.1,-13.1],[-20.7,23.8,-26.6],[-7.6,23.4,-33.1],[5.5,23.3,-34.0],[17.7,23.3,-33.5]],list:[
   mast(24.7,-18.9,21.3,26,4,1.03,6700),mast(21.9,-7.8,21.9,26,24,0.88,7100),mast(20.1,3.5,22.2,-24,-23,1.51,6800),mast(19.5,15.0,22.3,-22,14,0.78,6800),

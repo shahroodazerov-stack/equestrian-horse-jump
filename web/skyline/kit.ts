@@ -44,6 +44,8 @@ export class Kit{
  town=1
  // What the lamps of the town make of the air over it, against the yellow of sodium light: a city with white lamps has a blue haze.
  air:readonly [number,number,number]=[1,1,1]
+ // How much of the sky the lit air over the town hides at night. Little of it while the west is still bright.
+ hides=1
  // Thin high cloud by day over a town that keeps its photographed sky, 0 none, 1 half white (streaks.ts).
  ice=0
  // 1: it lies two miles off over water. Its windows are smaller than a point, and its glass has only sky and harbour before it.

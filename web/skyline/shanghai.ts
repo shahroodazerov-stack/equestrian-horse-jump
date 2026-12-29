@@ -101,7 +101,7 @@ export const warned:readonly {at:readonly [number,number,number],every:number}[]
  ...[0,5,8,12].map(i=>({at:[cylinder[i][0],131,cylinder[i][1]] as const,every:2.4})),...[0,3,5].map(i=>({at:[lowerOne[i][0],86,lowerOne[i][1]] as const,every:2.9})),...chequered.map(([x,z])=>({at:[x,267.6,z] as const,every:3.2})),...[0,1,6].map(i=>({at:[grey[i][0],103,grey[i][1]] as const,every:0})),
  ...homes.map(([x,z,,,,H],i)=>({at:[x,H+1.2,z] as const,every:i%3?0:2.7}))]
 export const plan:Plan=low=>{
- const k=new Kit(low);k.plain=true;k.mist=.5;k.shade=1.25;k.town=.30;k.air=[.22,.85,1.7];k.ice=.18
+ const k=new Kit(low);k.plain=true;k.mist=.5;k.shade=1.25;k.town=.50;k.air=[.14,.85,1.55];k.ice=.11
  // Far things first.
  {const s=new Site(k,191,-906,-.15,'far office'),f=k.skin({form:3,wall:0x8a979f,trim:0x9aa7ae,glass:0x5b7180,shine:.2,storey:4,bay:1.6,wide:1.4,tall:2.8,use:0,lit:.08,warm:4.2,away:40});s.foot([[-14,12],[14,12],[14,-12],[-14,-12]]);s.box(-14,14,-12,12,0,112,f);s.lump(-10,10,-8,8,112,119,f,0x7d8a92)}
  // The white one: two hundred and seventy-six metres, its windows shifted by half a bay from floor to floor.
