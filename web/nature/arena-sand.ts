@@ -556,10 +556,13 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     m_.zw=clamp(c_.zw+(m_.zw-c_.zw)*(deep_+.3),0.,1.);groundCavity*=mix(1.,m_.z,dense_*.8);thrown_=max(thrown_,(1.-m_.w)*dense_*(1.-.30*smoothstep(.006,.030,px)));}`:`sandShade=mix(1.,pits.y,min(1.,much*${n(1.1*rake.pits)}));`}
    ${turned?`// What a hoof has kicked out of the ground is damp and dark. It lies in patches where horses have gone, big lumps and small ones,
    // and dries in an hour: between the patches the sand is pale again.
-   float gone_=smoothstep(.40,.66,.42*worn+.40*groundNoise(q*.55+31.)+.34*groundNoise(q*1.6+9.)),kicked_=smoothstep(.10,.70,textureGrad(sandHeight,turn_*at_+lies_,gx_,gy_).g)*(.10+.90*gone_);
+   float gone_=smoothstep(.40,.66,.42*worn+.40*groundNoise(q*.55+31.)+.34*groundNoise(q*1.6+9.)),kicked_=0.;
+   // One plain reading each, not eight along the look: a lump has no fine edge to lose, and where nobody rode there is none.
+   if(gone_>.03){float lod_=max(0.,log2(max(thin,max(ax_,ay_)*.30)*float(textureSize(sandHeight,0).x)/${n(tile_)}));
+   kicked_=smoothstep(.10,.70,textureLod(sandHeight,turn_*at_+lies_,lod_).g)*(.10+.90*gone_);
    {const vec2 t_=vec2(.9135,.4067)*${n(2.1/tile_,7)};mat2 half_=mat2(t_.x,t_.y,-t_.y,t_.x);float dense_=smoothstep(.36,.62,.5*gone_+.5*groundNoise(q*2.6+3.));
-    kicked_=max(kicked_,smoothstep(.10,.65,textureGrad(sandHeight,half_*at_+vec2(.53,.17),half_*qx_*.8,half_*qy_*.8).g)*dense_*.95);}
-   kicked_=min(1.,kicked_*(1.+.12*far_));`:''}
+    if(dense_>.02)kicked_=max(kicked_,smoothstep(.10,.65,textureLod(sandHeight,half_*at_+vec2(.53,.17),lod_+.75).g)*dense_*.95);}
+   kicked_=min(1.,kicked_*(1.+.12*far_));}`:''}
    ${drag?`float d_w_=${near?'mix(1.,d_.w,.8)':'1.'};`+rowsLight(!many,many?1:rake.pits,Math.max(0,loose*1.6-.6)*strewn):''}
    ${near?`if(px<.03){
     // Crumbs and grains of a metre and a half, read twice and turned.
@@ -649,7 +652,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,rake.grit,rake.trails,rake.rides,rake.apron,upright,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.damp,rake.shade.join(),rake.pits,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand2',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,rake.grit,rake.trails,rake.rides,rake.apron,upright,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.damp,rake.shade.join(),rake.pits,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
  mat.needsUpdate=true
  return true
 }
