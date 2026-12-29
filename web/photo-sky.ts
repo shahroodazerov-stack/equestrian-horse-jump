@@ -59,6 +59,8 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  // How much of the haze over the horizon is taken out of the plate, 0 to 1. Plates are made on hot days in the plain, and their lowest fifteen degrees,
  // all that a rider sees over the trees, were one mauve veil. In photographs of shows clouds are white down to the woods and the air between them is pale blue.
  clear?:number,
+ // Times the light of that pale blue just over the woods, where a lens with a filter shows it darker than bright haze.
+ rim?:number,
  // How much of the way from its darkest to its lightest blue is taken away, 0 to 1. A plate has ten times as much light round the sun as
  // opposite it, and with the sun in the back a midday sky came out navy. Photographs of one show from all sides differ by three.
  even?:number,
@@ -144,7 +146,7 @@ export function loadPlate(id:number){
 // The lowest third of some skies once more, twice as sharp (tools/assets/places/fine.py). A plate has eleven columns to a
 // degree and a lens of 40 degrees asks for forty, so a bank of cumulus over the trees was a smear. For the dome only: light
 // and reflections come from the plate. A minus is a mirrored one, like in skies.json.
-const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05',10:'kloofendal_38d_partly_cloudy',19:'-kloofendal_38d_partly_cloudy',45:'rosendal_plains_2',46:'clarens_midday',47:'pansy_shell_bank',52:'autumn_field_high_cloud',49:'hay_bales',51:'horn-koppe_spring'}
+const fineOf:Record<number,string>={1:'kloofendal_48d_partly_cloudy',12:'kloofendal_48d_partly_cloudy',14:'-kloofendal_48d_partly_cloudy',5:'sunflowers',18:'-sunflowers',13:'kloppenheim_03',22:'farm_field',44:'kloppenheim_05',10:'kloofendal_38d_partly_cloudy',19:'-kloofendal_38d_partly_cloudy',45:'rosendal_plains_2',46:'clarens_midday',47:'pansy_shell_bank',52:'autumn_field_high_cloud',49:'hay_bales',51:'horn-koppe_spring',63:'ingwe_beach_sunny',66:'fouriesburg_mountain_midday',67:'quarry_02',69:'golden_gate_hills'}
 const fineTop=33.75/90,fines=new Map<string,Promise<HTMLImageElement|undefined>>()
 export function loadFine(id:number){
  const name=fineOf[id]?.replace(/^-/,'');if(!name||typeof Image==='undefined')return Promise.resolve(undefined)
@@ -293,12 +295,26 @@ function veilOf(p:Plate,rig:Rig){
  const t=new T.DataTexture(out,n,1,T.RGBAFormat,T.FloatType);t.wrapS=T.RepeatWrapping;t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t
 }
 
+// The rim of the finished sky, a degree or two over the horizon, once round: what the dome below makes of its haze. The air before far hills ends in
+// this and not in the light of the plate, or a cape against the light is whiter than the sky and passes for snow.
+export function skyRim(p:Plate,sun:T.Vector3,rig:Rig){
+ if(!rig.blue||!rig.clear)return null
+ const t=veilOf(p,rig),d=t.image.data as Float32Array,n=64,gain=skyLevel(p,sun,rig),relief=rig.relief??1,most=brightest(sun,rig)*(rig.glare??1),milk=rig.milk??0,s=sun.clone().normalize(),of=(c:number[])=>.2126*c[0]+.7152*c[1]+.0722*c[2]
+ for(let i=0;i<n;i++){
+  const y0=1.22*of([d[4*i],d[4*i+1],d[4*i+2]]),k=gain*clip(y0*PI,.05,60)**(relief-1)*(rig.even?d[4*i+3]:1),a=(i+.5)/n*2*PI+p.azimuth
+  let c=[rig.even?.885:.88,1,rig.even?1.15:1.19].map(v=>v*y0*k),l=of(c);c=c.map((v,q)=>v*(1-milk)+l*[.90,1.01,1.16][q]*milk)
+  const far=Math.acos(clip(cos(a)*s.x+sin(a)*s.z,-1,1))*180/PI
+  l=of(c)/most;c=c.map((v,q)=>v/sqrt(1+l*l)+(rig.aureole??0)*[.84,.96,1.06][q]*most*(.16*Math.exp(-far/20)+.22*Math.exp(-far/6)))
+  for(let q=0;q<3;q++)d[4*i+q]=c[q]
+ }
+ t.needsUpdate=true;return t
+}
 export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  const map=plateMap(p),veil=rig.clear?veilOf(p,rig):null
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
   uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},relief:{value:rig.relief??1},
-   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},aureole:{value:rig.aureole??0},most:{value:brightest(sun,rig)*(rig.glare??1)},polar:{value:rig.blue?-(rig.milk??0):rig.polar??0},air:{value:new T.Vector3(...rig.air??[0,0,0])},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0},veil:{value:veil},clear:{value:rig.clear??0},even:{value:rig.blue?rig.even??0:0},wanted:{value:openTo(sun,rig)},belly:{value:bodyOf(p,sun,rig)}},
+   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},aureole:{value:rig.aureole??0},most:{value:brightest(sun,rig)*(rig.glare??1)},polar:{value:rig.blue?-(rig.milk??0):rig.polar??0},air:{value:new T.Vector3(...rig.air??[0,0,0])},tint:{value:new T.Vector3(...rig.tint)},gone:{value:new T.Vector4()},over:{value:0},aged:{value:0},veil:{value:veil},clear:{value:rig.clear??0},even:{value:rig.blue?rig.even??0:0},wanted:{value:openTo(sun,rig)},belly:{value:bodyOf(p,sun,rig)}},
   vertexShader:`varying vec3 ray;
    void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar,most,aureole;uniform vec3 sun,tint,air;uniform highp sampler2D veil;uniform float clear,even,wanted,belly;
@@ -353,7 +369,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
      // Light that came through so much air is yellow and rose in the plate. A cloud over the woods is white and grey.
      float g_=dot(q,vec3(.2126,.7152,.0722)),blue_=smoothstep(1.15,1.6,q.b/max(q.r,.001));q=mix(q,vec3(.93,1.,1.14)*g_,(1.-blue_)*clear*.85*exp(-up_/30.));
      // The cloud banks far off keep their light and their shade: only what lies between them changes.
-     vec3 pale_=(even>0.?vec3(.885,1.,1.15):vec3(.88,1.,1.19))*dot(V,vec3(.2126,.7152,.0722))*1.22;c=mix(q,max(pale_+(q-V)*.62*smoothstep(0.,2.5,up_),pale_*.45),clear*.9*(1.-smoothstep(0.,10.,up_)));
+     vec3 pale_=(even>0.?vec3(.885,1.,1.15):${rig.rim?'vec3(.80,1.,1.27)':'vec3(.88,1.,1.19)'})*dot(V,vec3(.2126,.7152,.0722))*${(1.22*(rig.rim??1)).toFixed(3)};c=mix(q,max(pale_+(q-V)*.62*smoothstep(0.,2.5,up_),pale_*.45),clear*.9*(1.-smoothstep(0.,10.,up_)));
      // The plates were taken in dry mountain air. Over 282 rings the open sky has six to seven tenths as much red as blue, seldom less than half.
      float y0=dot(c,vec3(.2126,.7152,.0722));c.g=max(c.g,mix(c.g,.5*(c.r+c.b),smoothstep(.62,.84,c.r/max(1e-5,c.b))));c.rg=max(c.rg,mix(c.rg,vec2(.30,.55)*c.b,.75));c*=y0/max(1e-5,dot(c,vec3(.2126,.7152,.0722)));
     }
