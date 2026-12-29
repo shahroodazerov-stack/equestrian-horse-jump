@@ -5,7 +5,8 @@ import {Color} from 'three'
 import {aloft} from './real/aloft'
 import {inside,type Corner} from '../../content/small'
 import type {Plant} from '../groves'
-import {barrier,facing,lorry} from './real/bits'
+import {barrier,facing} from './real/bits'
+import {truck} from './real/trailer-truck'
 import {boats,moor,type Berth} from './real/boats'
 import {clear,underway,type Course} from './real/underway'
 import {atFoot,avenue,bankLamps,bankLit,bankWoods,carve,crown,palace,palaceLit,rim,town,viaduct} from './real/condamine'
@@ -384,7 +385,7 @@ function* whole(asked:Stage){
  const quay=yard(s,3,open);stand(quay.k,s);pagodas(quay.k,s,lens);const at=screen(quay.k,s,lens);const wind=flags(s,quay.k,poles(),{wind:.5,force:.86}),calm=flags(s,quay.k,banners(),{wind:.5,force:.34,pole:0xcfd0d6,own:{house:burgeeCloth(s)}});quay.end();yield
  const end=yard(s,4,open);house(end.k,s);jury(end.k,s,lens);lookout(end.k);end.end();yield
  const gate=yard(s,5,open);pavilion(gate.k,s);corner(gate.k,lens);gate.end();yield
- const high=yard(s,6,open);deckOver(high.k);patrons(high.k,s,lens,green);cornerStand(high.k);for(const [x,z,c,d] of [[24.4,-20.5,0x5f6b70,0x2c4a44],[27.6,-21.6,0x9aa2a5,0x9aa2a5],[31,-22.6,0xe4e5e2,0x27364f]] as const)lorry(high.k,x,up,z,-.30,c,d);high.end();green.end(s.root);yield
+ const high=yard(s,6,open);deckOver(high.k);patrons(high.k,s,lens,green);cornerStand(high.k);for(const [x,z,c,d] of [[24.4,-20.5,0x5f6b70,0x2c4a44],[27.6,-21.6,0x9aa2a5,0x9aa2a5],[31,-22.6,0xe4e5e2,0x27364f]] as const)truck(high.k,x,up,z,-.30,{c,cab:d});high.end();green.end(s.root);yield
  const side=yard(s,9,open),G:Put[]=[];if(today(asked))atWork(side.k,s,G);side.end();gear(s,G);yield
  const far=yard(s,7);bend(far.k,s);pontoons(far.k);palace(far.k,s);viaduct(far.k);if(s.night){palaceLit(s);bankLit(s)}const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);yield
  const ways=traffic(s.low),afloat=clear(fleet(),ways,1.6);boats(s,afloat,sea,{far:80});underway(s,ways,sea);if(s.night)townLamps(s.root,[...onBoard(afloat,sea),...bankLamps()],1,sea);lenses(s,lens,{spill:.30});yield

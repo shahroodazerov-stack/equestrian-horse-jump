@@ -12,7 +12,8 @@ import {Face} from './joinery'
 import {lot,washed} from './lived'
 import type {Work} from './parts'
 import type {Setting} from './places'
-import {barrier,facing,lorry} from './real/bits'
+import {barrier,facing} from './real/bits'
+import {truck} from './real/trailer-truck'
 import {cars,lane} from './real/cars'
 import {pavement} from './real/edge'
 import {garden} from './real/hedge'
@@ -256,7 +257,7 @@ function* whole(asked:Stage){
  const right=yard(s,353,open);rightSide(right.k);right.end();yield
  const far=yard(s,354,open);tents(far.k);far.end();yield
  const left=yard(s,355,open);leftSide(left.k,s);const wind=flags(s,left.k,poles(),{wind:.5,force:1.15});heather(left.k,s);left.end();yield
- const back=yard(s,356,open);stables(back.k);loaf(back.k);house(back.k.b);for(const [x,z,yaw,c,q] of [[-25,-138,1.4,0xe9e8e2,0x24457f],[-17,-137,1.45,0x2b3038,0x2b3038],[70,-100,1.2,0xe7e6e0,0x7a1f26]] as const)lorry(back.k,x,0,z,yaw,c,q);back.end();yield
+ const back=yard(s,356,open);stables(back.k);loaf(back.k);house(back.k.b);for(const [x,z,yaw,c,q] of [[-25,-138,1.4,0xe9e8e2,0x24457f],[-17,-137,1.45,0x2b3038,0x2b3038],[70,-100,1.2,0xe7e6e0,0x7a1f26]] as const)truck(back.k,x,0,z,yaw,{c,cab:q,horses:x<0});back.end();yield
  const in_=yard(s,357,open),wet=waters(s);gate(in_.k);ditches.forEach(([x,z,yaw],i)=>ditch(in_.k,wet,x,z,yaw,i===1));in_.end();yield
  const work=yard(s,359,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
  // The two on show stand where the horse goes by at ten metres.

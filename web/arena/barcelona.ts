@@ -18,7 +18,8 @@ import {lot,washed} from './lived'
 import type {Work} from './parts'
 import type {Building} from '../estate'
 import type {Setting} from './places'
-import {barrier,facing,lorry} from './real/bits'
+import {barrier,facing} from './real/bits'
+import {truck} from './real/trailer-truck'
 import {cars,lane} from './real/cars'
 import {bushes,clipped,inTheRing,planting} from './real/olimpica'
 import {clock,fill,sans,serif,sign,slope,word,type Pen} from './real/craft'
@@ -294,7 +295,7 @@ function* whole(asked:Stage){
  const guest=yard(s,316,open);guests(guest.k,s);guest.end();yield
  const blue=yard(s,317,open);blueStands(blue.k);blue.end();yield
  const side=yard(s,318,open);poplarSide(side.k,s);gate(side.k,s);behind(side.k);masts(side.k,lens);clock(side.k,33.0,-54.4,-.75);clock(side.k,29.0,58.6,PI+.6);side.end();lenses(s,lens);yield
- const van=yard(s,319,open);lorry(van.k,-18,0,86,PI/2+.05,0xe8ebef,0x1f4a8c);lorry(van.k,6,0,88,PI/2-.04,0xf1f1ee,0x8c9399);van.end()
+ const van=yard(s,319,open);truck(van.k,-18,0,86,PI/2+.05,{c:0xe8ebef,cab:0x1f4a8c,band:0x1f4a8c});truck(van.k,6,0,88,PI/2-.04,{c:0xf1f1ee,cab:0x8c9399,horses:true});van.end()
  lodging(s);cars(s,[...lane([-48.6,-60],[-48.6,-6],1,.9),...lane([-30,-82],[30,-84],2,.5),...lane([-58,-96],[-10,-101],3,.8)],.02,100);herd(s.root,riders());yield
  const b=yard(s,320),p=(x:number,z:number)=>along(f,x,z)
  ribbon(s,b.k.b,f,{panels:marks(s),h:.98,mud:'#a99a7c',glow:s.night?.62:s.evening?.5:.4,runs:[
