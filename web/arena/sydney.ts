@@ -41,7 +41,7 @@ const render=2,brick=0,sheet=6,clay=7
 // them the closed wood on the next rise, half as high to the eye and even along its top.
 const lot=(i:number,k:number)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)}
 // How wide each of the three grows for its height.
-const wide={gum2:.64,gum3:.61,gum4:.90}
+const wide={gum2:.72,gum3:.56,gum4:.84}
 type Gum=keyof typeof wide
 // A round one that has grown up between others is drawn out to three quarters of that.
 const gum=(name:Gum,x:number,z:number,h:number,i:number)=>({kind:'olive' as const,name,x,z,h,w:h*wide[name]*(name==='gum4'&&h>8.5?.80:1)*(.92+.2*lot(i,5)),yaw:6.3*lot(i,6),tint:.78+.34*lot(i,7)})

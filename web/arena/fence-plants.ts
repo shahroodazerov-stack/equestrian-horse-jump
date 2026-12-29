@@ -264,7 +264,7 @@ const podocarp=({k,l,r}:G,y:number,h:number,R:number)=>{
   }
  }
 }
-const clipped=({k,l,r}:G,y:number,R:number,n:number,heart=inside)=>{k.ball(heart,0,y,0,[R*.84,R*.84,R*.84],k.low?7:12);for(let i=0;i<n;i++){const s=1-2*(i+.5)/n,c=sqrt(max(0,1-s*s)),a=i*2.39996+.3*r(),q=R*(.90+.06*r()),f=.86+.34*r();l.twig('boxT',q*c*cos(a),y+q*s,q*c*sin(a),[c*cos(a)+(r()-.5)*.7,s+.25+(r()-.5)*.5,c*sin(a)+(r()-.5)*.7],.40+.14*r(),r()*PI,{ao:min(1,.62+.38*(s*.5+.5)),sway:.05,n:[c*cos(a),s*.9+.15,c*sin(a)],tint:C(f*.98,f,f*.80)})}}
+const clipped=(g:G,y:number,R:number,n:number,heart=inside)=>{const {k,l,r}=g;if(!k.low&&l.fine>.55){ball(g,0,y,0,R);return}k.ball(heart,0,y,0,[R*.84,R*.84,R*.84],k.low?7:12);for(let i=0;i<n;i++){const s=1-2*(i+.5)/n,c=sqrt(max(0,1-s*s)),a=i*2.39996+.3*r(),q=R*(.90+.06*r()),f=.86+.34*r();l.twig('boxT',q*c*cos(a),y+q*s,q*c*sin(a),[c*cos(a)+(r()-.5)*.7,s+.25+(r()-.5)*.5,c*sin(a)+(r()-.5)*.7],.40+.14*r(),r()*PI,{ao:min(1,.62+.38*(s*.5+.5)),sway:.05,n:[c*cos(a),s*.9+.15,c*sin(a)],tint:C(f*.98,f,f*.80)})}}
 const skirt=(g:G,y:number,r_:number,n=18)=>foliage(g.l,[0,y,0],[r_,.09,r_],n,.10,{name:'ivy',from:-.3,wide:1.1,droop:.6})
 const talls:Record<Tall,(g:G,y:number)=>void>={
  cypress:(g,y)=>{at(g,y,q=>cypress(q,0,0,1.42));skirt(g,y,.17)},

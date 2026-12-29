@@ -16,9 +16,9 @@ const {PI,sin,cos,max,min,round,floor,hypot,abs}=Math
 const X0=edge+.12,Z0=-60.4,Z1=60
 // Where the front of the hall stands at a place along the ring.
 export const wall=(z:number)=>{for(let i=1;i<front.length;i++){const [x0,z0]=front[i-1],[x1,z1]=front[i];if(z<=z0&&z>=z1)return x0+(x1-x0)*(z0-z)/(z0-z1)}return z>front[0][1]?front[0][0]:front[front.length-1][0]}
-const cloths={p:0xd3c4ab,b:0xa77b52,m:0x6a2a2b} as const
+const cloths={p:0xd3c4ab,b:0x8d7452,m:0x5a2526} as const
 // What comes through each of them, as the photographs have it from below: honey, amber and brick.
-const under:Record<keyof typeof cloths,[number,number,number]>={p:[.96,.74,.50],b:[1.12,1.0,.66],m:[2.1,2.2,1.8]}
+const under:Record<keyof typeof cloths,[number,number,number]>={p:[.72,.58,.42],b:[.80,.72,.50],m:[1.6,1.5,1.3]}
 // ---------------------------------------------------------------- the deck
 function floorboards(b:Body,low:boolean){
  const pine=paint('timber',0xc79a58),dark=paint('render',0x2a1f14),w=low?4:.146,n=round((Z1-Z0)/w),gap=low?0:.0035
@@ -105,12 +105,12 @@ function furnish(s:Stage,b:Body,l:Leaves,q:Signs,posts_:{x:number,z:number}[]){
  // Towards both ends: rows of chairs, two by two with a low table, boxes of grass between the rows.
  let k=0;for(const [z0,z1,rows] of [[57,26,4],[-41,-57,3]] as const)for(let r=0;r<rows;r++){const x=25.2+r*2.55;for(let z=z0;z>z1;z-=.86){k++;if(hash(floor(z/3.44),r)>.86||!free(x,z)||low&&k%3)continue;const w=yaw+.16*(hash(k,1)-.5);if((k+r)%5===4){b.slab(wood,x-.1,planks(x)+.2,z,.5,.4,.5,'b');continue}easy(b,x,z,w,k,low);if(hash(k,7)<(r?.40:.62))sit(x+.06,z,w,k)}if(r<rows-1)for(let z=z0-2;z>z1+1;z-=4.3)if(free(x+1.25,z+hash(r,z),.8)&&hash(z,r)>.2)plume(b,l,x+1.25,z+hash(r,z),r*31+z,low)}
  // The middle: knots of people at the edge, half turned to each other, with gaps between them, and high tables behind.
- let m=0;for(const [row,x,pitch] of [[0,23.15,.60],[1,23.85,.86],[2,24.7,1.5]] as const)for(let z=24.5;z>-39;z-=pitch*(.75+.6*hash(m,row))){m++;const full=row?.66:.78;if(hash(floor((z+100)/2.7),row)<(row?.26:.42)||hash(m,row+5)>full||abs(z+8+6*row)<1.1)continue;stand(x+.42*(hash(m,2)-.4),z,yaw+(hash(m,8)-.5)*(hash(m,12)<.35?2.6:.8),m*7+row)}
+ let m=0;for(const [row,x,pitch] of [[0,23.15,.60],[1,23.85,.86],[2,24.7,1.5]] as const)for(let z=24.5;z>-39;z-=pitch*(.75+.6*hash(m,row))){m++;const full=row?.74:.92;if(hash(floor((z+100)/2.7),row)<(row?.18:.22)||hash(m,row+5)>full||abs(z+8+6*row)<1.1)continue;stand(x+.42*(hash(m,2)-.4),z,yaw+(hash(m,8)-.5)*(hash(m,12)<.35?2.6:.8),m*7+row)}
  for(let i=0;i<13;i++){const x=i%2?30.6+3.6*hash(i,1):26.2+1.7*hash(i,1),deck=planks(x),z=22-4.7*i+1.4*hash(i,3);if(!free(x,z,.9))continue;b.pipe(dark,[[x,deck,z],[x,deck+1.06,z]],.03,low?4:6);b.turn(wood,x,z,[[.36,deck+1.06],[.36,deck+1.1],[0,deck+1.1]],low?8:14);b.turn(dark,x,z,[[.24,deck],[.24,deck+.02],[0,deck+.03]],low?6:12);for(let j=0;j<2+floor(hash(i,5)*3);j++){const a=hash(i,6)*6.28+j*1.75;stand(x+.62*sin(a),z+.62*cos(a),a+PI,i*13+j)}}
  // On the day of a final they stand along the whole rail, before the chairs too, with a gap here and there.
- for(const [z0,z1] of [[57.5,24.8],[-39.4,-57.6]] as const){let i=0;for(let z=z0;z>z1;z-=.5+.38*hash(i,1)){i++;if(hash(floor(z/3.9),4)<.58)continue;stand(23.15+.28*hash(i,2),z,yaw+.6*(hash(i,3)-.5),i*17+5);if(hash(i,9)<.34)stand(23.85+.3*hash(i,6),z+.25,yaw+.9*(hash(i,8)-.5),i*19+3)}}
+ for(const [z0,z1] of [[57.5,24.8],[-39.4,-57.6]] as const){let i=0;for(let z=z0;z>z1;z-=.5+.38*hash(i,1)){i++;if(hash(floor(z/3.9),4)<.34)continue;stand(23.15+.28*hash(i,2),z,yaw+.6*(hash(i,3)-.5),i*17+5);if(hash(i,9)<.34)stand(23.85+.3*hash(i,6),z+.25,yaw+.9*(hash(i,8)-.5),i*19+3)}}
  // Where nobody stands, boxes of dry grass at the rail with a strip of red cloth round them.
- for(const [z0,z1] of [[57.5,24.8],[-39.4,-57.6]] as const)for(let z=z0-.9,i=0;z>z1;z-=1.12,i++)if(hash(floor(z/3.9),4)<.58&&hash(floor(z/3.9),9)<.72&&!low){plume(b,l,23.35,z,i*11+z,low);b.slab(paint('canvas',0x9d2a26),23.35,planks(23.35)+.17,z,.54,.30,1.10,'b')}
+ for(const [z0,z1] of [[57.5,24.8],[-39.4,-57.6]] as const)for(let z=z0-.9,i=0;z>z1;z-=1.12,i++)if(hash(floor(z/3.9),4)<.34&&hash(floor(z/3.9),9)<.80&&!low){plume(b,l,23.35,z,i*11+z,low);b.slab(paint('canvas',0x9d2a26),23.35,planks(23.35)+.17,z,.54,.30,1.10,'b')}
  // Two bars under the maroon cloths, with whoever serves; a lectern; black loudspeakers on their stands; boards that say whose lounge it is.
  for(const [x,z,l] of [[37.4,8,6],[37.2,-13.5,7.5],[36.2,41,5]] as const){const deck=planks(x);b.slab(wood,x,deck+.56,z,.65,1.12,l,'b');b.slab(paint('stone',0xdcd4c4),x,deck+1.14,z,.78,.05,l+.16,'');for(let i=0;i<3;i++){stand(x+1.1,z-l*.3+i*l*.3,yaw+.3*(hash(i,x)-.5),i*5+x);if(i<2)stand(x-1,z-l*.2+i*l*.5,PI/2+.5*(hash(i,z)-.5),i*7+z)}if(!low)for(let i=0;i<9;i++){const u=z-l*.4+l*.8*hash(i,z),h=.18+.14*hash(i,4);b.pipe(paint('glass',[0x5a7a4a,0x9fb3b0,0x6b3b22][i%3]),[[x+.1,deck+1.16,u],[x+.1,deck+1.16+h,u]],.035,5,.014)}}
  b.slab(paint('timber',0x6d2e22),23.3,deck+.56,33.4,.5,1.12,.62,'b')

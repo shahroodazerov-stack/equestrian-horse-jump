@@ -12,12 +12,13 @@ import type {Setting} from './places'
 import {Cloth} from './tokyo-boards'
 import {centre,hall,halls,judges,office,screens,sheets,windows} from './tokyo-houses'
 import {poles,screenFrame,side,sides} from './tokyo-stands'
-import {end,lanes} from './tokyo-yard'
+import {lane} from './tokyo-lane'
+import {end,lanes,ring} from './tokyo-yard'
 import {built,plan} from '../skyline/tokyo'
 
 const {PI}=Math
 // Foot of each mast. All carry forty-five lamps at 33.5 m, of which a good half burns.
-export const lampPosts:readonly (readonly [x:number,z:number])[]=[[54.4,-65],[74,-42.6],[71.5,57.4],[37,70],[-35.5,71.4],[-76,49],[-80,-48.5],[-47.1,-71.2]]
+export const lampPosts:readonly (readonly [x:number,z:number])[]=[[54.4,-65],[74,-42.6],[71.5,57.4],[37,70],[-35.5,71.4],[-78.5,45.4],[-80,-48.5],[-47.1,-71.2]]
 // Which of them stay dark: the lowest row, most of the next, of the middle one a side (four heads close by in photograph 1063).
 const off=(i:number)=>Array.from({length:45},(_,k)=>k).filter(k=>{const c=k%9,r=Math.floor(k/9),side=[-1,-1,1,1,-1,1,-1,1][i];return r===0||r===1&&(c<3||c>5||(c+i)%3===0)||r===2&&(side>0?c<3-i%2:c>5+i%2)||r===4&&side>0&&i%3===2&&c<3})
 const row=(from:number,n:number,step=2.62)=>Array.from({length:n},(_,i)=>from+i*step)
@@ -33,11 +34,11 @@ const level_=(x:number,z:number)=>{const p=placeOf('tokyo');return p?height(p,x,
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const cloth=new Cloth(),seats:Place[]=[],{root,sc,low,night}=s
  for(const [plan,x,yaw,seed,at] of [[sides.east,41.5,-PI/2,1,{x0:-3.2,x1:19.1,z:-34.5,y0:20.5,y1:27.5,left:-41,right:23,poles:14}],[sides.west,-41.5,PI/2,2,{x0:-12,x1:11,z:-39.5,y0:22,y1:29.6,left:-46,right:14,poles:12}]] as const){
-  const t=new Tiers(s,{x,z:0,yaw},seed),{r1,top}=side(t,cloth,plan,seed);screenFrame(t,at.x0,at.x1,at.z,at.y0,at.y1);poles(t,[...row(at.left,at.poles),...row(at.right,at.poles)],r1-.4,top-1,top+8.6,seed*5);t.end();seats.push(...t.seats);yield
+  const t=new Tiers(s,{x,z:0,yaw},seed),{r1,top}=side(t,cloth,plan,seed);screenFrame(t,at.x0,at.x1,at.z,at.y0,at.y1);poles(t,[...row(at.left,at.poles),...row(at.right,at.poles)],r1-.4,top-1,top+8.6,seed*5,i=>i>4&&i<at.poles+5);t.end();seats.push(...t.seats);yield
  }
- seats.push(...end(s,cloth,true),...end(s,cloth,false));lanes(s,cloth);yield
+ seats.push(...end(s,cloth,true),...end(s,cloth,false));lanes(s,cloth);lane(s,ring.south);yield
  office(s);hall(s);centre(s);judges(s);yield
- for(const [g,name,clear,coat,o] of [[windows(s),'Windows',false,.20,{line:.30,far:[1.15,1.62,1.80],late:.26}],[screens(s),'Windows with screens',false,.40,{line:.30,far:[.50,.57,.66],late:.16}],[sheets(s),'Balustrades',true,.12,{line:.05,through:.72}],[halls(s),'Glass of the riding hall',true,0,{line:.108,through:.78,far:[.055,.06,.062],town:true}]] as [ReturnType<typeof windows>,string,boolean,number,{line:number,far?:[number,number,number],through?:number,late?:number,town?:boolean}][]){if(s.evening&&!o.town){o.far=(o.far?o.far.map(v=>v*.16):[.20,.22,.24]) as [number,number,number];if(clear)o.line=.26,o.through=.9}glazing(sc,g,night,false,name,clear,coat,o);g.removeFromParent()}
+ for(const [g,name,clear,coat,o] of [[windows(s),'Windows',false,s.evening?.20:.08,{line:s.evening?.30:.36,far:s.evening?[1.15,1.62,1.80]:[.36,.50,.62],late:.26}],[screens(s),'Windows with screens',false,s.evening?.40:.15,{line:s.evening?.30:.36,far:s.evening?[.50,.57,.66]:[.34,.44,.54],late:.16}],[sheets(s),'Balustrades',true,s.evening?.12:.03,s.evening?{line:.05,through:.72}:{line:.34,through:.80,far:[.30,.42,.44]}],[halls(s),'Glass of the riding hall',true,0,{line:.108,through:.78,far:[.055,.06,.062],town:true}]] as [ReturnType<typeof windows>,string,boolean,number,{line:number,far?:[number,number,number],through?:number,late?:number,town?:boolean}][]){if(s.evening&&!o.town){o.far=(o.far?o.far.map(v=>v*.16):[.20,.22,.24]) as [number,number,number];if(clear)o.line=.26,o.through=.9}glazing(sc,g,night,false,name,clear,coat,o);g.removeFromParent()}
  masts(root,lampPosts.map(([x,z],i)=>({x,z,h:33.5,plain:true,foot:1.15,neck:.8,colour:0xb4b7ba,lamps:{cols:9,rows:5},aim:[0,8],dead:off(i),rod:3.4})),{lit:night||s.evening,low,level:night?1:.22})
  // Cars of the organisers in the lane under the walk, where the wide photograph has them.
  vehicles(s.sc,[{kind:'SUV',x:58.6,z:65.2,yaw:.42,paint:0xe9eaea,dust:.12},{kind:'minivan',x:61.8,z:71,yaw:.3,paint:0xc9ccce,dust:.15},{kind:'Hatchback',x:64.6,z:59.4,yaw:-2.7,paint:0x2b2f35,dust:.15}],{low})
