@@ -48,7 +48,7 @@ const dresses:Record<string,Dress>={
  august:{most:[chalk,marine,powder,ink,chalk,jean,marine,powder],some:[signal,ember,coral,powder,cobalt,jean,sky,raspberry,jean,petal],rare:[ember,canary,cobalt,lagoon,pine,fuchsia],share:[.44,.42,.14],white:.42,linens:[0xe3e6ec,0xdde5f0,0xeae9e6,0xe0e4ea,0xcfdcee,0xe9e5dc,0xe4e7ec]},
  // Rome in the last week of May, after five photographs of the bank on the day of the Grand Prix: a fifth to a third of all one sees there is white
  // cotton in the sun, then black and navy, and every tenth thing is pink or red.
- roma:{most:[chalk,ink,powder,navy,chalk,denim,sky,midnight,chalk],some:[chalk,powder,petal,cream,sky,blush,powder,red,chalk,sand,peony],rare:[tomato,azalea,red,teal,lemon,royal],share:[.50,.42,.08],white:.58},
+ roma:{most:[chalk,ink,powder,marine,chalk,jean,sky,midnight,chalk,ink],some:[chalk,powder,petal,marine,sky,blush,jean,red,chalk,powder,peony],rare:[tomato,azalea,red,teal,lemon,cobalt],share:[.50,.42,.08],white:.58},
  south:{most:[denim,stone,navy,chalk,sky,ink,linen,navy],some:[chalk,linen,powder,cream,blush,olive,straw,aqua],rare:[coral,tomato,teal,lemon,royal],share:[.495,.455,.05],white:.33},
  // Skanör in July: white tops and bare arms, black and pale blue between them, pink in every row.
  skane:{most:[chalk,navy,sky,chalk,powder,linen,ink,chalk],some:[blush,chalk,powder,coral,lavender,sand,cream,aqua,royal],rare:[red,fuchsia,sun,teal,mustard,pistachio],share:[.46,.45,.09],white:.54},
