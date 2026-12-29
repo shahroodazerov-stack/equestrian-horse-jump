@@ -34,7 +34,7 @@ export type Turf={green:[number,number,number],pale:[number,number,number],dry:n
 const row=(green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number):Turf=>({green,pale,dry,nap,gang,lumps,cross,worn})
 const plots:Record<string,Turf>={
  //              green              pale              dry  nap  gang lump cross worn
- athens:    row([.122,.182,.032],[.182,.206,.050],.20,.06,.12,.32,.03,.42),
+ athens:    row([.107,.157,.028],[.159,.179,.044],.20,.06,.12,.32,.03,.42),
  // The banks beside that lawn, where nobody waters: straw with some green low down.
  markopoulo:row([.150,.150,.052],[.300,.246,.126],.62,.05,.10,.42,.03,.60),
  // Cut every morning and rolled: under its low sun the tufts are a fine grain in the photographs (0417, 0285), no waves.
