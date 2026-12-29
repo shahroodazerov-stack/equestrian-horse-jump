@@ -574,7 +574,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     for(int i=0;i<${spare?4:7};i++){float k=6.2831853/l,keep=1.-smoothstep(.22,.62,px/l),steep=chop*${region.surf?'.058':'.040'}*(i<2?.7:1.);vec2 d=vec2(cos(turn),sin(turn));
      // Beyond a few hundred metres no wave is drawn, and none is counted.
      if(keep>0.){float f=dot(d,p)*k+sqrt(9.81*k)*time+2.6*noise(p/l*vec2(.31,.23)+float(i)*5.),train=.35+1.3*noise(p/l*vec2(.17,.09)+float(i)*11.),e=exp(1.7*(sin(f)-1.))*train;
-     s+=d*steep*1.9*e*cos(f)*keep;high+=(e-.34)*keep;}lost+=.5*steep*steep*(1.-keep);turn+=(mod(float(i),2.)<.5?1.:-1.)*(.35+.17*float(i));l*=.62;}
+     s+=d*steep*1.9*e*cos(f)*keep;high+=(e-.34)*keep;}lost+=.5*steep*steep*(1.-keep);turn+=(mod(float(i),2.)<.5?1.:-1.)*${region.surf?'(.13+.055*float(i))':'(.35+.17*float(i))'};l*=.62;}
     return s;
    }`}
    void main(){
@@ -616,7 +616,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     // patches that follow the shore, and from the height of a rider they close up to stripes.
     float patch_=noise(q*vec2(.021,.0052)+3.)*.6+noise(q*vec2(.055,.013)+17.)*.4;depth*=mix(1.,.35+1.5*smoothstep(.30,.68,patch_),smoothstep(6.,26.,reach));`:''}
     vec3 body=mix(mix(shallow,deep,1.-exp(-depth*1.15)),offing,${region.offing===undefined?'0.':'smoothstep(70.,330.,reach+90.*(patch_-.5))'})*(key*max(0.,sun.y)*mix(.5,1.,h.r)+fill)*.3183;
-    body*=1.+.35*surf;${region.canal?'':'body*=1.+clamp(high_*.42*chop,-.30,.55);'}vec3 col=body*(1.-f)+sky_*f;
+    body*=1.+.35*surf;${region.canal?'':region.surf?'// They come in along the beach, and where one sees the sand through them they are hardly darker than it. At half a right angle to it\n    // their backs were straight pale stripes from the beach to the eye.\n    body*=1.+clamp(high_*.30*chop,-.24,.36)*smoothstep(5.,45.,reach);':'body*=1.+clamp(high_*.42*chop,-.30,.55);'}vec3 col=body*(1.-f)+sky_*f;
     // The sun on the slopes that face it.
     {vec3 hv=normalize(sun-eye);float v2=.0009+lost*1.6+.0016*chop,t2=(1.-hv.y*hv.y)/(hv.y*hv.y);vec2 gl=hv.xz/hv.y+s;float g2=dot(gl,gl);float sparkle=exp(-g2/(2.*v2))/(6.2832*v2*pow(hv.y,4.));float fr=.02+.98*pow(1.-clamp(dot(hv,sun),0.,1.),5.);
      float grain=mix(1.,.15+1.7*step(.62,h2(floor(q*7.)+floor(time*6.))),smoothstep(.5,.05,px));col+=key*sparkle*fr*.25/max(.12,c)*h.r*grain;}
