@@ -80,7 +80,7 @@ export function grounds(s:Stage){
  const {low}=s,b=new Body(),root=group(s.root),green=group(s.sc);root.name='Hollow of Markopoulo'
  // Grass that is watered as far as the rail and left to July from there on. The masts are aimed at the lawn: at dusk the banks are dark (0132).
  skins(green,turfed('attica',{bare:0xa08560,wild:1.25,long:.55,dim:s.evening?.40:1,as:'markopoulo'}),[face(slope,low,.55,.5),face(crown,low,0,.22)],'Dry banks')
- const lane=paint('concrete',0xc9bfae),grit=paint('concrete',0xd7c4a2),earth=paint('render',0xa98a66),pale=paint('concrete',0xd9cfbd),grey=paint('concrete',0x8f8d86)
+ const lane=paint('concrete',0xc9bfae),grit=paint('concrete',0xd7c4a2),earth=paint('render',0xa98a66),pale=paint('concrete',0xd9cfbd),grey=paint('render',0x8f8a80)
  // ---- the path before the stand: concrete in fields of five metres
  const n=low?18:48,[e0,e1]=ends;for(let i=0;i<n;i++){const p=e0-3+(e1-e0+8)*i/n,c=e0-3+(e1-e0+8)*(i+1)/n,g=low?1:.93+.12*hash(i,5);b.hue=[g,g,g*.98];b.quad(grey,bent(c,.03,rail+.1),bent(c,.03,274.6),bent(p,.03,274.6),bent(p,.03,rail+.1))}b.hue=undefined
  // Beyond its ends the ground is swept earth, and behind the stand gravel.
@@ -100,11 +100,11 @@ export function grounds(s:Stage){
  // The wall at the right end of the far bank.
  {const cut:readonly (readonly [number,number])[]=[[-91,4.2],[-84,3.95],[-77.2,3.45],[-73.5,2.2],[-70,.95],[-67.4,.25]];for(let i=1;i<cut.length;i++)cast(b,[33.2,cut[i][0]],[33.2,cut[i-1][0]],-.15,[cut[i][1],cut[i-1][1]],low,{seed:50+i})}
  // ---- the square: bays of pink and of sand-coloured blocks, ten metres by six, never quite square with the ring
- const pink=paint('stone',0xc09a8c),sand=paint('stone',0xcdc3b2),tile=(x0:number,x1:number,z0:number,z1:number,k:number,y=square+.05)=>{const g=.92+.14*hash(k,3);b.hue=[g,g,g];b.quad(k%3===1?sand:pink,[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],[1,0,0])}
+ const pink=paint('stone',0x9d897f),sand=paint('stone',0xa89f93),tile=(x0:number,x1:number,z0:number,z1:number,k:number,y=square+.05)=>{const g=.92+.14*hash(k,3);b.hue=[g,g,g];b.quad(k%3===1?sand:pink,[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],[1,0,0])}
  const outer=(z:number)=>{let a=crown[0];for(const r of crown){if(r[5]<=z)return a[3]+(r[3]-a[3])*(a[5]-z)/max(.001,a[5]-r[5]);a=r}return -61};for(let j=0;j<20;j++){const z1=98-10*j,z0=z1-10,x=(outer(z1)+outer(z0))/2+.6;tile(-84,x,z0,z1,j*2);tile(-98,-84,z0,z1,j*2+1)}
  for(let i=0;i<13;i++){const x0=-61+7.3*i;tile(x0,x0+7.3,92,102,i*2+3);tile(x0,x0+7.3,102,112,i*2);if(x0<35){tile(x0,x0+7.3,-103,-94.2,i*2+1,square);tile(x0,x0+7.3,-114,-103,i*2+4,square)}}b.hue=undefined
  // The square goes on past the second stand as far as the road to the stables and climbs a metre on the way.
- {const p=placeOf('athens'),at=(x:number,z:number)=>max(square+.05,(p?height(p,x,z):0)+.14);if(p&&!low)for(let i=0;i<13;i++)for(let j=0;j<5;j++){const x1=-98-7.4*i,x0=x1-7.4,z1=40-8.4*j,z0=z1-8.4,k=i*3+j*7,g=.92+.14*hash(k,5);if(i>9&&j>3)continue;b.hue=[g,g,g];b.quad(k%3===1?sand:pink,[x0,at(x0,z1),z1],[x1,at(x1,z1),z1],[x1,at(x1,z0),z0],[x0,at(x0,z0),z0],[1,0,0])}b.hue=undefined}
+ {const p=placeOf('athens'),at=(x:number,z:number)=>max(square+.05,(p?height(p,x,z):0)+.14);if(p&&!low)for(let i=0;i<13;i++)for(let j=0;j<5;j++){const x1=-98-7.4*i,x0=x1-7.4,z1=40-8.4*j,z0=z1-8.4,k=i*5+j*7+(j>>1),g=.92+.14*hash(i*3+j*7,5);if(i>9&&j>3)continue;b.hue=[g,g,g];b.quad(k%3===1?sand:pink,[x0,at(x0,z1),z1],[x1,at(x1,z1),z1],[x1,at(x1,z0),z0],[x0,at(x0,z0),z0],[1,0,0])}b.hue=undefined}
  level(b,earth,[[33.1,86.4],[-60,86.4]],[[33.1,92.1],[-60,92.1]],square+.04)
  // Seven steps, a planter, seven steps: how the far bank meets the square.
  const step=paint('concrete',0xd3c9b8);for(const [x0,x1] of [[-28.6,-26],[-13,-10.4],[4.8,8],[20.2,23.4]] as const)for(let i=0;i<4;i++)b.slab(step,(x0+x1)/2,4.05+.17*i,-91.9-.42*i,x1-x0,.18,.44,'b');for(const [x0,x1] of [[-26,-13],[-10.4,4.8],[8,20.2],[23.4,33]] as const){cast(b,[x0,-92],[x1,-92],3.9,4.75,low,{seed:round(x0)});b.quad(paint('render',0x6d5a3f),[x0,4.72,-92.3],[x1,4.72,-92.3],[x1,4.72,-94.3],[x0,4.72,-94.3])}

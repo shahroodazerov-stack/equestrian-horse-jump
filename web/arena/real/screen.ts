@@ -22,6 +22,8 @@ export type Look={
  // What stands in the place of a face while there is none, and under the name of the class: w by h pixels.
  crest:(c:CanvasRenderingContext2D,w:number,h:number)=>void
  title:string
+ // The picture is a disc: faults and time in a band across its head, the name in one across its foot.
+ round?:boolean
 }
 const H=576,row=72,glyphs='0123456789.:-'
 const face="'Saira Variable','Barlow Condensed',Arial,sans-serif"
@@ -31,9 +33,9 @@ export function hallScreen(q:Look){
  const box=(x:number,y:number,w:number,h:number,fill:string)=>{ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}
  const text=(s:string,x:number,y:number,size:number,o:{fill?:string,align?:CanvasTextAlign,max?:number,weight?:number,stretch?:CanvasFontStretch}={})=>{ctx.font=`${o.weight??700} ${size}px ${face}`;ctx.fontStretch=o.stretch??'normal';ctx.textAlign=o.align??'left';ctx.fillStyle=o.fill??'#fff';ctx.fillText(s,x,y,o.max)}
  // Where the clock stands, in shares of the picture: from its left end, its foot, its width and its height.
- const clock={x:W-244,y:18,w:226,h:74}
+ const clock={x:W-244,y:18,w:226,h:74},hand=q.round?[W*.425,H*.835,W*.055,H*.092] as const:[clock.x+86,H-clock.y-clock.h+10,(clock.w-96)/6,clock.h-20] as const
  const u={feed:{value:null as T.Texture|null},who_:{value:null as T.Texture|null},live_:{value:new T.Vector4(0,0,1,1)},near_:{value:new T.Vector4(0,0,1,1)},has_:{value:new T.Vector4(0,0,1,0)},
-  time_:{value:new Float32Array(6).fill(-1)},part_:{value:new T.Vector4(left/W,W,H,H/(H+row))},hand_:{value:new T.Vector4(clock.x+86,H-clock.y-clock.h+10,(clock.w-96)/6,clock.h-20)}}
+  time_:{value:new Float32Array(6).fill(-1)},part_:{value:new T.Vector4(left/W,W,H,H/(H+row))},hand_:{value:new T.Vector4(...hand)}}
  const mat=new T.MeshBasicMaterial({map,side:T.FrontSide,fog:false})
  mat.onBeforeCompile=sh=>{
   Object.assign(sh.uniforms,u)
@@ -46,7 +48,7 @@ export function hallScreen(q:Look){
    all_=mix(under_,all_/max(card_.a,.004),card_.a);
    // The figures of the clock, from the row under the picture.
    vec2 at_=(p_*part_.yz-hand_.xy)/hand_.zw;
-   if(has_.w>.5&&at_.x>0.&&at_.x<6.&&at_.y>0.&&at_.y<1.){
+   if(has_.w>.5&&at_.x>0.&&at_.x<6.&&at_.y>.05&&at_.y<.97){
     int i_=int(at_.x);float n_=i_==0?time_[0]:i_==1?time_[1]:i_==2?time_[2]:i_==3?time_[3]:i_==4?time_[4]:time_[5];
     if(n_>=0.){float f_=texture2D(map,vec2((n_+fract(at_.x))*${cell.toFixed(1)}/part_.y,at_.y*(1.-part_.w))).r;all_=mix(all_,vec3(1.),f_);}
    }
@@ -55,11 +57,13 @@ export function hallScreen(q:Look){
  }
  mat.customProgramCacheKey=()=>'hall-screen'+(q.bright??'');mat.userData.emitter=true
  const figures=()=>{box(0,H,W,row,'#000');for(let i=0;i<glyphs.length;i++)text(glyphs[i],(i+.5)*cell,H+row*.80,row*.92,{align:'center',weight:700,stretch:'condensed'})}
+ const band=(y:number,h:number)=>{box(0,y,W,h,'#1b468f');box(0,y?y:h-5,W,5,'#4f86d8')}
  const crest=(y0:number,h:number)=>{ctx.save();ctx.beginPath();ctx.rect(0,y0,left,h);ctx.clip();ctx.translate(0,y0);box(0,0,left,h,q.dark);q.crest(ctx,left,h);ctx.restore()}
  let last='',named=''
  // Nobody is in the ring: what is filmed, and the name of the class at the foot.
  const idle=(line:string,note:string)=>{
-  ctx.clearRect(0,0,W,H);if(left)crest(0,H);const x=left+22
+  ctx.clearRect(0,0,W,H);if(q.round){band(H*.80,H*.20);text(line,W/2,H*.875,40,{align:'center',max:W*.56,weight:700});if(note)text(note,W/2,H*.94,24,{align:'center',max:W*.36,weight:500});figures();map.needsUpdate=true;return}
+  if(left)crest(0,H);const x=left+22
   box(x,H-104,W-x-22,76,'rgba(12,12,16,.88)');box(x,H-104,10,76,q.colour);text(line.toUpperCase(),x+28,H-52,42,{max:W-x-300,weight:700});if(note)text(note.toUpperCase(),W-40,H-52,30,{align:'right',max:240,weight:500})
   figures();map.needsUpdate=true
  }
@@ -73,6 +77,10 @@ export function hallScreen(q:Look){
   const note=number.replace(/\s+/g,' ')
   if(!entry){idle(name.replace(/\s+/g,' '),note);return}
   ctx.clearRect(0,0,W,H)
+  if(q.round){
+   if(shown){band(0,H*.19);box(0,0,W*.40,H*.19-5,'#e9ecef');text(fault,W*.375,H*.155,64,{align:'right',max:W*.16,weight:700,fill:parseFloat(fault)>0&&!fault.includes('%')?'#b81f28':'#14161b'})}
+   band(H*.80,H*.20);text((rider??bib).trim(),W/2,H*.862,36,{align:'center',max:W*.60,weight:700});text((horse??note),W/2,H*.914,26,{align:'center',max:W*.48,weight:500});ctx.save();ctx.translate(W/2-22,H*.932);ctx.scale(.42,.42);flag(ctx,team);ctx.restore();figures();map.needsUpdate=true;return
+  }
   const who=(rider??bib).trim(),[first,...more]=who.split(' '),family=more.join(' ')||first,short=more.length?first[0]+'. '+family:family,x=left+22
   if(left){
    if(!u.has_.value.y)crest(0,H*.62)

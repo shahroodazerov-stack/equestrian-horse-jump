@@ -34,4 +34,9 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  return {screens,things:atWork(s),step:q=>{go(q[0]/120);sails(q[0]/120)}}
 }
 const render=2,gravel=9
-export const alula:Setting={fair:null,whole,land:{earth:0xc6a77e,field:0xbf9a67,house:{kind:0,walls:[[render,0xc9a57c]],roofs:[[gravel,0xc4a077]],trim:[0xd9bb92],storey:3.2,pitch:.02}}}
+// Dry bushes on the floor of the valley, knee to chest high, grey and straw coloured: a few by themselves, more where the ground dips
+// (photographs 1170 and 0284). None on the tracks.
+const lot=(i:number,k:number)=>{const q=Math.sin(i*12.9898+k*78.233)*43758.5453;return q-Math.floor(q)}
+const apart=(x:number,z:number)=>tracks.every(t=>t.way.every((p,i)=>{if(!i)return true;const a=t.way[i-1],dx=p[0]-a[0],dz=p[1]-a[1],u=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-u*dx,z-a[1]-u*dz)>5}))
+const bushes=Array.from({length:46},(_,g)=>{const way=-1.15+2.5*lot(g,1),far=92+250*lot(g,2)**1.35,X=far*Math.sin(way),Z=-far*Math.cos(way);return Array.from({length:lot(g,3)<.45?1:2+Math.floor(4*lot(g,4))},(_,i)=>{const k=g*9+i,a=6.283*lot(k,5),d=i?1.5+7*lot(k,6):0,h=.45+1.0*lot(k,7)**1.6;return {kind:'scrub' as const,name:'hazel0',x:X+d*Math.cos(a),z:Z+d*Math.sin(a),h,w:h*(1.1+.7*lot(k,8)),yaw:6.283*lot(k,9),tint:.5+.4*lot(k,10),dye:(lot(k,11)<.4?[1.35,.98,.62]:[.95,.88,.66]) as [number,number,number]}})}).flat().filter(b=>apart(b.x,b.z)&&(b.z<-74||Math.abs(b.x)>70))
+export const alula:Setting={fair:null,whole,land:{barren:true,plants:bushes,earth:0xc6a77e,field:0xbf9a67,house:{kind:0,walls:[[render,0xc9a57c]],roofs:[[gravel,0xc4a077]],trim:[0xd9bb92],storey:3.2,pitch:.02}}}

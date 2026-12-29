@@ -15,7 +15,7 @@ import {dial,Face,gable,hip,limb,membrane} from '../joinery'
 import {lot} from '../lived'
 import {bank,begin,clear,fence,flank,flight,lounge,P,speakers,words,type Exit} from '../parts'
 import type {Sponsor} from '../sponsors'
-import {mound,turfed} from '../sward'
+import {ease,mound,turfed} from '../sward'
 import {paint,shelter} from '../surfaces'
 import {carvedHead,crafted} from './carved'
 import {M} from '../fences-craft'
@@ -335,6 +335,25 @@ function lawn(s:Stage):NonNullable<Built['things']>{
  {const Z=43,h=(x:number,z:number)=>{const u=abs(x-0)/12.2,v=abs(z-Z)/2.7;return u>1.02||v>1.02?-.3:.82*(1-u**6)*(1-v**4)+.01};mound(s.root,turfed('ballsbridge',{as:'dublin',wild:.25,mown:0,bare:0x7f7350}),{x0:-13,x1:13,z0:Z-3.2,z1:Z+3.2,nx:low?18:44,nz:low?8:16,h,name:'Old bank'});for(const e of [-1,1])g.hedge([-11,Z+e*2.5],[11,Z+e*2.5],.62,.86,{piece:low?6:2.4})
   for(const x of [-3.4,2.6]){const m=paint('timber',0x8b7a63);b.bar(m,[x-1.1,.46,Z-4.3],[x+1.1,.46,Z-4.3],.42,.09,false);for(const e of [-.8,.8])b.slab(m,x+e,.21,Z-4.3,.16,.42,.34,'tb');for(const e of [-.82,.82])b.bar(m,[x+e,.06,Z-4.0],[x+e*1.01,.97,Z-3.90],.10,.075,false);b.bar(m,[x-1.1,.84,Z-3.98],[x+1.1,.83,Z-3.98],.055,.2,false)}
   for(const x of [-8,0,8])things.push({x,z:Z,r:4.5,h:1.4})}
+ // The two-step bank at the far end (0321, 0381): two walls of red boards, chips of wood on both treads, turf drawn up round them on three sides and
+ // what flowers in August along the top. It lies where the course of the day leaves it room, as near to its place before the judges' stand as it can.
+ {let c:Corner|undefined,best=1e9;for(let x=-16;x<=22;x+=2)for(let z=-128;z<=-86;z+=2){const d=hypot(x+1.5,z+124);if(d<best&&near(x,z)>10.6&&hypot(x+13,z+42)>22){best=d;c=[x,z]}}
+  if(c){const [cx,cz]=c,rise=(w:number)=>w<-2.1?.56+.72*ease(-4.4,-2.3,w):1.28*(1-ease(1.7,8.4,w)),wide=(w:number)=>5.25-1.25*max(0,min(1,(w+5)/3))
+   const h=(x:number,z:number)=>{const u=abs(x-cx),w=z-cz+1.5;if(u<5.24&&w<-5.04)return -.35;if(u<5.24&&w<-2.04)return u<wide(-1)+.04?.42:max(.42,.52+.74*ease(4.05,4.7,u)*ease(-4.8,-2.4,w))
+    const side=1-ease(wide(w)-.1,wide(w)+(x>cx?4.3:5.4),u),front=ease(-8.0,-4.9,w);return (w<-4.9?.56*front:rise(w))*side*(1+.05*sin(x*1.7+z*1.1))-.05+(u<4&&w<1.6?-.10:0)}
+   const cuts=[-9.8,-8.6,-7.6,-6.8,-6.1,-5.5,-5.26,-5.20,-4.7,-4.3,-3.98,-3.4,-2,0,2,3.4,3.98,4.3,4.7,5.20,5.26,5.5,6.1,6.8,7.6,8.6,9.8],deep=[-8.2,-7.4,-6.6,-5.9,-5.4,-5.10,-4.98,-4.4,-3.7,-3.0,-2.5,-2.08,-1.98,-1,0,1,1.7,2.4,3.2,4.1,5,6,7,8.5]
+   mound(s.root,turfed('ballsbridge',{as:'dublin',wild:.2,mown:0,bare:0x7f7350,dim:1.3}),{x0:-1,x1:1,z0:-1,z1:1,nx:1,nz:1,xs:cuts.map(v=>cx+v),zs:deep.map(v=>cz-1.5+v),h,name:'Two-step bank'})
+   const red=paint('timber',0x4e1a19),dark=paint('timber',0x1f1b1b),f=new Face(b,cx,0,cz-1.5,PI)
+   for(const [w,q,v0,v1] of [[-5.06,5.22,0,.58],[-2.06,4.02,.40,1.29]] as const){f.sheet(red,-q,v0-.05,q,v1-.05,-w);const n=low?20:round(q*2/.145);for(let i=0;i<n;i++){const u=-q+(i+.5)*2*q/n,t=.88+.24*lot([i,round(q*9),3],4);b.hue=[t,t*.98,t*.97];f.box(red,u-.052,u+.052,v0-.05,v1-.07+.006*sin(i*3.1),-w,-w+.035,'k')}b.hue=undefined
+    f.box(dark,-q-.05,q+.05,v1-.08,v1+.015,-w-.06,-w+.075,'');f.box(red,-q,q,v0,v0+.13,-w+.03,-w+.06,'k')}
+   // At its ends the lower wall runs back into the turf and down.
+   for(const e of [-1,1])b.quad(red,...(e<0?[f.at(-5.95,.0,4.55),f.at(-5.22,-.05,5.06),f.at(-5.22,.55,5.06),f.at(-5.95,.16,4.55)]:[f.at(5.22,-.05,5.06),f.at(5.95,.0,4.55),f.at(5.95,.16,4.55),f.at(5.22,.55,5.06)]) as [P3,P3,P3,P3])
+   laid(s,{kind:'gravel',tone:0x83745c,strewn:0xaf9a78,cover:.45},[[[cx-5.2,cz-6.52],[cx+5.2,cz-6.52],[cx+4.05,cz-3.55],[cx-4.05,cz-3.55]]],.555);laid(s,{kind:'gravel',tone:0x83745c,strewn:0xaf9a78,cover:.45},[[[cx-4,cz-3.54],[cx+4,cz-3.54],[cx+3.7,cz+.35],[cx-3.7,cz+.35]]],1.27)
+   for(const e of [-1,1])g.bed([[cx+e*3.75,cz-3.3],[cx+e*4.75,cz-3.1],[cx+e*4.9,cz-1.4],[cx+e*4.6,cz+.6],[cx+e*3.7,cz+.9]],{leaf:'geranium',flower:['marigolds','geraniums','petunias'],tints:[0xd9772b,0xe3a23a,0xc4405a],h:.30,s:.2,gap:.26,y:1.05})
+   if(!low){const chips=[0xb99a70,0x8d6f4c,0xd0b48a,0x6e553a].map(c=>paint('timber',c));for(let i=0;i<620;i++){const up=i%2,q=up?3.7:4.9,x=cx+(2*r()-1)*q,z=up?cz-3.4+3.7*r():cz-6.4+2.8*r(),y=up?1.282:.567,a=r()*PI,l=.025+.045*r(),w=.010+.016*r(),t=.012*r(),u:P3=[cos(a)*l,t,sin(a)*l],v:P3=[-sin(a)*w,0,cos(a)*w];b.quad(chips[i%4]!,[x-u[0]-v[0],y,z-u[2]-v[2]],[x-u[0]+v[0],y+.004,z-u[2]+v[2]],[x+u[0]+v[0],y+u[1]+.004,z+u[2]+v[2]],[x+u[0]-v[0],y+u[1],z+u[2]-v[2]])}}
+   // Pots of clay, a sawn log and a bench at its foot, on the side of the new stand.
+   for(const [u,w,R] of [[11.2,-1.4,.42],[12.6,.2,.34],[10.6,1.3,.30]] as const){const x=cx+u,z=cz+w;if(near(x,z)<3)continue;b.turn(paint('fibre',0xa8583a),x,z,[[R*.62,0],[R*.86,R*.9],[R,R*1.35],[R*1.08,R*1.36],[R*1.08,R*1.52],[R*.92,R*1.5],[R*.86,R*1.3]],low?9:18);g.shrub(x,R*1.35,z,R*.95,R*1.5,'olive',{tint:0xe9d468});things.push({x,z,r:.8,h:1})}
+   things.push({x:cx,z:cz-2.5,r:6.6,h:1.4},{x:cx,z:cz+2,r:6.4,h:1.4})}}
  // Stewards and a gardener who wait for the next rider.
  for(const q of [[-9,-34],[-9.6,-49],[19,49],[-22,20]] as Corner[])if(free(q[0],q[1],2.4)){k.person(q[0],0,q[1],false,r()*6);k.person(q[0]+.9,0,q[1]+.4,false,r()*6)}
  g.end(s.root);end('Ring dress',true);void hypot;void sqrt;void floor;return things

@@ -39,11 +39,11 @@ export const ridesShader=(bed:Bed,[dark,pale]:readonly [number,number],apron:num
 // they lie as relief (closeUp in arena-sand.ts), and this sheet gives way there.
 const grain=.05
 export function marks(c:Course,bed:Bed,from:(c:Course,press:Press)=>void,[x0,x1,z0,z1]:readonly number[]){
- const w=Math.round(bed.width/grain),h=Math.round(bed.length/grain),dark=new Float32Array(w*h),pale=new Float32Array(w*h),r=rand(7127)
+ const wide=x1-x0,long=z1-z0,w=Math.round(wide/grain),h=Math.round(long/grain),dark=new Float32Array(w*h),pale=new Float32Array(w*h),r=rand(7127)
  const s=bed.sun,flat=s?Math.hypot(s.x,s.z)||1:1,sx=s?s.x/flat:0,sz=s?s.z/flat:0
  // A soft oval, `a` along (ax,az) and `b` across, in metres.
  const oval=(page:Float32Array,x:number,z:number,ax:number,az:number,a:number,b:number,much:number)=>{
-  const R=Math.max(a,b)+grain*.5,u=(x+bed.width/2)/grain-.5,v=(z-bed.mid+bed.length/2)/grain-.5,q=R/grain,aa=a+grain*.4,bb=b+grain*.4
+  const R=Math.max(a,b)+grain*.5,u=(x-x0)/grain-.5,v=(z-z0)/grain-.5,q=R/grain,aa=a+grain*.4,bb=b+grain*.4
   for(let j=Math.max(0,Math.ceil(v-q));j<=Math.min(h-1,v+q);j++)for(let i=Math.max(0,Math.ceil(u-q));i<=Math.min(w-1,u+q);i++){
    const dx=(i-u)*grain,dz=(j-v)*grain,p=(dx*ax+dz*az)/aa,o=(dx*az-dz*ax)/bb,f=1-p*p-o*o
    if(f>0)page[j*w+i]+=much*Math.min(1,f*1.7)
@@ -82,6 +82,6 @@ export function marks(c:Course,bed:Bed,from:(c:Course,press:Press)=>void,[x0,x1,
  map.unpackAlignment=1;map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.generateMipmaps=true;map.anisotropy=8;map.needsUpdate=true;map.name='Prints of the horses before, from the stands'
  return map
 }
-export const marksShader=(bed:Bed,much:number)=>`
-   {vec2 t_=texture2D(sandMarks,vec2(q.x/${bed.width.toFixed(1)},(q.y-(${bed.mid.toFixed(1)}))/${bed.length.toFixed(1)})+.5).rg*(1.-.8*sandWin*(1.-smoothstep(.0025,.009,px)))*(.66+.80*groundNoise(q*23.));
+export const marksShader=([x0,x1,z0,z1]:readonly number[],much:number)=>`
+   {vec2 t_=texture2D(sandMarks,(q-vec2(${x0.toFixed(2)},${z0.toFixed(2)}))/vec2(${(x1-x0).toFixed(2)},${(z1-z0).toFixed(2)})).rg*(1.-.8*sandWin*(1.-smoothstep(.0025,.009,px)))*(.66+.80*groundNoise(q*23.));
     diffuseColor.rgb*=mix(vec3(1.),vec3(.47,.43,.38),min(1.,${much.toFixed(3)}*t_.x))*(1.+${(much*.16).toFixed(3)}*t_.y*(1.-t_.x));}`

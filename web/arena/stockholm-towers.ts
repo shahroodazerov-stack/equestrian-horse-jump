@@ -28,26 +28,30 @@ export function towers(k:Works,s:Stage):Wall[]{
    const gap=.5,m=(2*hw-3*gap)/4;for(let i=0;i<4;i++){const u=-hw+i*(m+gap),t=1.08+.10*lot([i,yaw,x+3]);b.hue=[t,t*1.02,t*.86];g.box(B,u,u+m,H-.9,H,hd-.5,hd+.02,'b');b.hue=undefined;if(!low){g.box(cap(),u-.02,u+m+.02,H,H+.05,hd-.52,hd+.04,'b');if(i)g.box(cap(),u,u+.11,H-1.3,H,hd+.02,hd+.05,'k');if(i<3)g.box(cap(),u+m-.11,u+m,H-1.3,H,hd+.02,hd+.05,'k')}}
    // Stones the scaffold once hung from, and the few small windows of the stair.
    const q=new Face(b,...g.at(0,0,hd),yaw),lawn=yaw===(clock?PI/2:-PI/2);for(const e of [-.73,.73])for(const v of [3.65,5.9])pit(q,e*hw,H-v,low)
-   if(lawn)window_(q,-.2,H-17.8,.95,1.6,.05,low);else if(yaw!==PI||!clock)for(let i=0;i<(low?2:4);i++)window_(q,(i%2?.38:-.38)*hw,8.6+i*3.1,.72,1.35,.05,low)
+   if(lawn)window_(q,-.2,H-17.8,.95,1.6,.05,low);else if(yaw!==PI)for(let i=0;i<(low?2:4);i++)window_(q,(i%2?.38:-.38)*hw,8.6+i*3.1,.72,1.35,.05,low)
    if(lawn){const R=paint('steel',0x55544f);g.box(R,-hw-.1,hw+.1,H-.62,H-.48,hd,hd+.72,'');if(!low)for(let i=0;i<9;i++){const u=-hw+.3+i*(2*hw-.6)/8;b.bar(R,g.at(u,H-1.05,hd+.03),g.at(u,H-.6,hd+.62),.09,.09,false)}
     const C=paint('zinc',0x8f9290),L=paint('fibre',0xe6e0cb),N=low?5:9;for(let i=0;i<(low?6:11);i++){const u=-hw+.35+i*(2*hw-.7)/(low?5:10),c=g.at(u,H-.20,hd+.62),e=g.at(u,H-.08,hd+.18);b.pipe(C,[e,c],.13,N,.27);for(let j=0;j<N;j++){const r=(k:number)=>g.at(u+.26*cos(2*PI*k/N),H-.20+.25*sin(2*PI*k/N),hd+.63);b.tri(L,g.at(u,H-.20,hd+.64),r(j),r(j+1))}}}}
   level(k,paint('concrete',0x6d6963),[[x-W,z-D],[x-W,z+D],[x+W,z+D],[x+W,z-D]],G+H-1.0)
   const front=new Face(b,x,G,z-D,PI)
+  const C=paint('render',0x93c3a8),L=clock?1:-1
   if(clock){
    // The clock: a wheel of green copper, open, so that the brick is its face. Its hands stand where the shadow of the roof on the sand puts them: thirteen minutes to six.
-   const v=H-4.6,R=1.95,C=paint('render',0x93c3a8),P=(r:number,a:number,o=.22):P3=>front.at(-r*sin(a),v+r*cos(a),o),n=low?2:6,wave=(t:number)=>R*(.86+.14*Math.abs(2*t-1)**1.7)
+   const v=H-4.6,R=1.95,P=(r:number,a:number,o=.22):P3=>front.at(-r*sin(a),v+r*cos(a),o),n=low?2:6,wave=(t:number)=>R*(.86+.14*Math.abs(2*t-1)**1.7)
    // Twelve bows that meet in a point at every hour, a thinner ring inside them and a loop at each point.
    for(let i=0;i<12;i++)for(let j=0;j<n;j++){const a=2*PI*(i+j/n)/12,c=2*PI*(i+(j+1)/n)/12;b.bar(C,P(wave(j/n),a),P(wave((j+1)/n),c),.13,.10,false);if(!low||!j)b.bar(C,P(R*.79,a),P(R*.79,low?a+2*PI/12:c),.07,.06,false)}
    for(let i=0;i<12;i++){const a=2*PI*i/12;b.bar(C,P(R*.78,a,.26),P(R*.99,a,.26),.10,.05)}const h=(5+47/60)/12*2*PI,m=47/60*2*PI,K=paint('steel',0x2f2c26);b.bar(K,P(-.25,h,.32),P(R*.50,h,.32),.17,.05);b.bar(K,P(-.3,m,.36),P(R*.74,m,.36),.11,.05)
+  }
+  // Both towers (0062, 0799):
+  {
    // Under it two narrow lights with a sill of copper, between two figures of stone that have looked down on the ring since 1912.
    for(const e of [-.36,.36])window_(front,e,H-9.3,.50,1.65,.05,low);front.box(C,-1.05,1.05,H-9.55,H-9.36,0,.34,'k')
    const y=H-8.85;for(const e of [-1,1]){const S=stone(),u=e*1.65,t=(r0:number,v0:number,r1:number,v1:number)=>{const p=front.at(u,0,.26);b.turn(S,p[0],p[2],[[r0,G+v0],[r1,G+v1]],low?6:9)};t(.10,y-1.0,.30,y-.4);t(.32,y-.4,.32,y-.3);t(.24,y-.3,.27,y+.5);t(.27,y+.5,.34,y+1.35);t(.34,y+1.35,.14,y+1.62);t(.17,y+1.62,.20,y+1.82);t(.20,y+1.82,.10,y+2.1);t(.24,y+2.1,.24,y+2.2)}
    for(let i=0;i<4;i++)pit(front,-1.65+i*1.1,H-11.6,low)
    // The balcony towards the lawn, no wider than a man, on a long wedge of brick, and the flag that leans out of it.
-   const g=new Face(b,x+W,G,z,PI/2),by=H-5.4,w=.64,T0=g.at(0,by-2.2,.02);b.hue=[1.05,1.02,.86];b.tri(B,T0,g.at(w,by,.95),g.at(-w,by,.95),g.way(1,0));b.tri(B,T0,g.at(w,by,0),g.at(w,by,.95),g.way(1,0));b.tri(B,T0,g.at(-w,by,.95),g.at(-w,by,0),g.way(1,0));b.hue=undefined;g.box(stone(),-.16,.16,by-2.5,by-1.95,0,.24,'k')
+   const g=new Face(b,x+L*W,G,z,L*PI/2),by=H-5.4,w=.64,T0=g.at(0,by-2.2,.02);b.hue=[1.05,1.02,.86];b.tri(B,T0,g.at(w,by,.95),g.at(-w,by,.95),g.way(1,0));b.tri(B,T0,g.at(w,by,0),g.at(w,by,.95),g.way(1,0));b.tri(B,T0,g.at(-w,by,.95),g.at(-w,by,0),g.way(1,0));b.hue=undefined;g.box(stone(),-.16,.16,by-2.5,by-1.95,0,.24,'k')
    g.box(stone(),-.74,.74,by,by+.12,0,1.04,'k');if(!low){for(let i=0;i<6;i++)g.box(stone(),-.66+i*.24,-.54+i*.24,by+.12,by+.80,.88,1.0,'b');for(const e of [-1,1])for(let i=0;i<3;i++)g.box(stone(),e*.66-.06,e*.66+.06,by+.12,by+.80,.12+i*.27,.24+i*.27,'b')}g.box(stone(),-.74,.74,by+.80,by+.92,.84,1.04,'k');for(const e of [-1,1])g.box(stone(),e*.66-.08,e*.66+.08,by+.80,by+.92,0,.84,'k');window_(g,0,by+.12,.9,1.9,.04,low)
-   const p0=g.at(-.2,by+1.0,.9),p1=g.at(-1.4,by+2.6,6.3);b.pipe(paint('steel',0xd9dcd8),[p0,p1],.05,low?4:6,.035);k.fly?.({at:[p1[0]-.1,p1[1]-.05,p1[2]],w:3.4,h:2.1,team:'SWE',dir:atan2(.51,-.86),force:.22})
-  }else for(const e of [-.45,0,.45])window_(front,e*W,H*.80,.85,1.7,.05,low)
+   const p0=g.at(-.2*L,by+1.0,.9),p1=g.at(-1.4*L,by+2.6,6.3);b.pipe(paint('steel',0xd9dcd8),[p0,p1],.05,low?4:6,.035);k.fly?.({at:[p1[0]-.1*L,p1[1]-.05,p1[2]],w:3.4,h:2.1,team:'SWE',dir:atan2(.51,-.86),force:.22})
+  }
   // The rack of lamps on the roof.
   const S=paint('steel',0x8b8f90);for(const e of [-1,1])b.pipe(S,[[x+e*.9,G+H-1,z],[x+e*.9,G+H+3.1,z]],.07,low?4:6);for(let j=0;j<4;j++){const y=G+H+1.0+j*.72;b.bar(S,[x-2.1,y,z],[x+2.1,y,z],.07,.07,false);for(let i=0;i<(low?4:7);i++){const u=x-2+i*4/(low?3:6);b.slab(S,u,y+.2,z,.34,.30,.26,'');b.quad(paint('fibre',0xdfe3e2),[u+.14,y+.07,z-.14],[u-.14,y+.07,z-.14],[u-.14,y+.33,z-.14],[u+.14,y+.33,z-.14])}}
   // The house that leans on the tower: brick, small windows with round heads, a hipped roof of red tiles, a stack.

@@ -71,7 +71,7 @@ export function* realStands(sc:T.Scene,c:Course,low:boolean,rich:boolean,crowns:
  }
  sc.userData.ringThings={things:[...built.things??(floorOf(c).keep??[]).map(([x,z,r])=>({x,z,r,h:1.8})),...islandDiscs(c)]}
  if(!c.night&&photographed(c))outside(sc,floor)
- const {mat,draw,tune}=built.board??ledWall(c)
- for(const {x,y,z,yaw,w,h} of built.screens??[]){const at=group(sc,x,y,z);at.rotation.y=yaw;const p=plane(at,mat,w,h,0,0,0);tune(p)}
+ const main=built.board??ledWall(c),cards=[main,...(built.screens??[]).flatMap(v=>v.board&&v.board!==main?[v.board]:[])],draw:typeof main.draw=(...a)=>{for(const card of cards)card.draw(...a)}
+ for(const {x,y,z,yaw,w,h,round,board} of built.screens??[]){const at=group(sc,x,y,z),{mat,tune}=board??main;at.rotation.y=yaw;const p=plane(at,mat,w,h,0,0,0);if(round){p.geometry.dispose();p.geometry=new T.CircleGeometry(w/2,72)}tune(p)}
  return {indirect,seating:(s:Float32Array)=>flags?.(s),weather:built.seldom,step:(s:Float32Array)=>{built.step?.(s);wind(s[0]/120);blowing(s[0]/120);for(const go of stage.moves!)go(s[0]/120)},board:built.screens?.length?draw:()=>{},relay:undefined,show:built.show}
 }

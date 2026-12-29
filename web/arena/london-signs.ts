@@ -43,12 +43,13 @@ export const head=(c:Pen,w:number,h:number)=>{fill(c,w,h,navy);say(c,'CHELSEA SU
 export const leg=(c:Pen,w:number,h:number)=>{fill(c,w,h,navy);lantern(c,w/2,h*.22,h*.13);lantern(c,w/2,h*.52,h*.13);say(c,'SW3',w/2,h*.74,w*.26,{weight:500,gap:.1})}
 export const stage=(c:Pen,w:number,h:number)=>{fill(c,w,h,navy);say(c,'LONDON',w/2,h*.50,h*.62,{weight:780,gap:.03});for(const e of [.2,.8]){lantern(c,w*e-h*.9,h*.84,h*.7);say(c,'CHELSEA SUMMER',w*e-h*.4,h*.40,h*.20,{align:'left',weight:600});say(c,'INTERNATIONAL HORSE SHOW',w*e-h*.4,h*.64,h*.13,{align:'left',weight:450})}}
 export const digit=(n:string)=>(c:Pen,w:number,h:number)=>{fill(c,w,h,navy);say(c,n,w/2,h*.55,h*.66,{weight:760})}
-export const tower=(c:Pen,w:number,h:number)=>{fill(c,w,h,deep);letter(c,{...firms[0],paper:deep,ink:pale},w,h,.5,1.1)}
-// The ring of hours round the picture on the tower at the far corner, in pink gold on black, as a pilot's watch has it.
-export const bezel=(hole:number)=>(c:Pen,w:number,_h:number)=>{
- const m=w/2;c.clearRect(0,0,w,w);const ring=(r:number,k:string)=>{c.fillStyle=k;c.beginPath();c.arc(m,m,r,0,7);c.fill()}
- c.fillStyle='#17181c';c.fillRect(0,0,w,w);ring(m*.985,'#24252a');ring(m*.965,'#101115');const g=c.createLinearGradient(0,0,w,w);g.addColorStop(0,'#d99a8c');g.addColorStop(.45,'#b06a5e');g.addColorStop(1,'#8d4c44');c.fillStyle=g;c.beginPath();c.arc(m,m,m*.94,0,7);c.fill();ring(m*(hole+.035),'#1a1114')
- c.translate(m,m);for(let i=0;i<24;i++){c.save();c.rotate(i*Math.PI/12);const r=-m*(.94+hole+.035)/2;if(i===0){c.fillStyle='#f0e6df';c.beginPath();c.moveTo(-m*.045,r-m*.045);c.lineTo(m*.045,r-m*.045);c.lineTo(0,r+m*.045);c.fill()}else if(i%2===0)say(c,String(i),0,r,m*.105,{ink:'#2a1512',weight:600});else{c.fillStyle='#2a1512';c.beginPath();c.arc(0,r,m*.011,0,7);c.fill()}c.restore()}
+// The front of a screen tower: one printed cloth from the foot to the head, its lengths welded across, the house's name at the height
+// foot..foot+1.3 m of the tall m it has, and under it the sign of the show.
+export const tower=(tall:number,foot:number)=>(c:Pen,w:number,h:number)=>{
+ const m=h/tall,y=h-foot*m;const g=c.createLinearGradient(0,0,w*.3,h);g.addColorStop(0,'#1d2c57');g.addColorStop(.5,deep);g.addColorStop(1,'#172347');c.fillStyle=g;c.fillRect(0,0,w,h)
+ c.fillStyle='rgba(6,10,26,.34)';for(let v=2.5;v<tall;v+=2.5)c.fillRect(0,h-v*m,w,2);c.fillStyle='rgba(150,170,215,.10)';for(let v=2.5;v<tall;v+=2.5)c.fillRect(0,h-v*m+2,w,1)
+ c.save();c.translate(0,y-1.3*m);letter(c,{...firms[0],paper:'rgba(0,0,0,0)',ink:pale},w,1.05*m,.5,1.25);c.restore()
+ for(const e of [-1,1]){c.fillStyle=pale;c.fillRect(w/2+e*w*.055-(e<0?w*.13:0),y-.02*m,w*.13,Math.max(2,.022*m))}lantern(c,w/2,y+.22*m,.52*m)
 }
 // What stands on the picture for as long as nobody rides.
 export const crest=(c:Pen,w:number,h:number)=>{fill(c,w,h,navy);lantern(c,w/2,h*.62,h*.46);say(c,'LONDON',w/2,h*.80,min(h*.15,w*.2),{weight:760})}
