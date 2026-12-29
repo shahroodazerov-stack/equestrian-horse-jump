@@ -66,3 +66,13 @@ export function litSign(s:Stage,q:readonly [P3,P3,P3,P3],w:number,h:number,draw:
 export function skyOn(s:Stage,at:(side:number,t:number,e:number)=>P3,sides:readonly number[],hue:Hue,share:number){
  for(const i of sides)sheet(s,'Blue hour on the cloth',s.low?4:10,s.low?3:8,(x,t)=>at(i,t*.985,-1+2*x),(x,t)=>share*(i?.72:1)*(1-.35*t)*(.88+.12*Math.cos((x-.5)*5)),hue)
 }
+// Work lamps under a floor: what they give to the ground, to the cloth at its end and to the boards over them, as one sheet. `us` are the
+// places across it, `path` goes from the open end over the ground, up the wall and back along the ceiling; each of its points says which way
+// it looks. `share` 0 leaves a point dark, where there is an opening.
+export function workLight(s:Stage,r:{us:readonly number[],path:readonly (readonly [v:number,o:number,looks:'up'|'out'|'down'])[],lamps:readonly (readonly [u:number,v:number,o:number])[],hue:Hue,lift?:(u:number)=>number,share?:(u:number,i:number)=>number,point:Roof['point']}){
+ const {us,path,lamps,hue,point,lift=()=>0,share=()=>1}=r,m=us.length-1,n=path.length-1
+ sheet(s,'Work light',m,n,(i,j)=>{const u=us[Math.round(i*m)],[v,o,w]=path[Math.round(j*n)];return point(u,w==='up'?v+lift(u):v,o)},(i,j)=>{
+  const q=Math.round(j*n),u=us[Math.round(i*m)],[v,o,w]=path[q];let a=0
+  for(const [U,V,O] of lamps){const x=u-U,y=V-v,z=o-O,d=x*x+y*y+z*z;a+=w==='up'?.42*y*y*3.4/(d*d):w==='out'?.36*Math.max(0,y)*abs(z)*3.4/(d*d):.034+.30*exp(-(x*x*.5+z*z)/.42)}
+  return a*share(u,q)},hue)
+}
