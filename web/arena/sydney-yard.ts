@@ -39,10 +39,10 @@ function pavilion(s:Stage,q:Signs,x:number,z:number,yaw:number,seed:number){
  const rail=(k:number,u0:number,u1:number,n:number)=>{const at=(u:number,y:number)=>on(k,u,y0+y,h-.05);b.bar(white,at(u0,.92),at(u1,.92),.075,.05,false);b.bar(white,at(u0,.15),at(u1,.15),.05,.06,false);for(let i=0;i<n;i++){const a=u0+(u1-u0)*i/n,c=u0+(u1-u0)*(i+1)/n;b.bar(white,at(a,.17),at(c,.89),.035,.055,false);b.bar(white,at(c,.17),at(a,.89),.035,.055,false);if(i)b.bar(white,at(a,.15),at(a,.92),.05,.06,false)}}
  rail(0,-h,-h+.27*wide,1);rail(0,-h+.73*wide,h,1);rail(1,-h,h-.3*wide,2);rail(1,h-.3*wide,h,1);rail(3,-h,-h+.3*wide,1);rail(3,-h+.3*wide,h,2);rail(2,-h,h,3)
  // The roof: sheet with its waves running down, a flashing on each hip, white boards and a gutter at the edge.
- const slope=hypot(e,rise),n=low?2:40
+ const slope=hypot(e,rise),n=low?2:76
  for(let k=0;k<4;k++){
-  const at=(i:number):[P3,P3]=>{const u=-e+2*e*i/n,t=1-Math.abs(u)/e,d=low?0:i%2?.010:-.010,o=(m:number):P3=>on(k,u,eave+rise*m+d*e/slope,e*(1-m)+d*rise/slope);return [o(0),o(t)]}
-  for(let i=0;i<n;i++){const [a,d]=at(i),[c,f]=at(i+1),v=.95+.09*hash(floor(i/8)+k*7,seed);b.hue=[v,v,v];b.quad(tin,a,c,f,d,[0,1,0]);b.hue=undefined}
+  const at=(i:number):[P3,P3]=>{const u=-e+2*e*i/n,t=1-Math.abs(u)/e,d=low?0:i%2?.0045:-.0045,o=(m:number):P3=>on(k,u,eave+rise*m+d*e/slope,e*(1-m)+d*rise/slope);return [o(0),o(t)]}
+  for(let i=0;i<n;i++){const [a,d]=at(i),[c,f]=at(i+1),v=.95+.09*hash(floor(i/15)+k*7,seed);b.hue=[v,v,v];b.quad(tin,a,c,f,d,[0,1,0]);b.hue=undefined}
   b.bar(trim,on(k,-e,eave+.012,e),[0,top+.012,0],.15,.03,false);b.bar(white,on(k,-e,eave-.075,e-.02),on(k,e,eave-.075,e-.02),.03,.13,false);b.bar(tin,on(k,-e-.05,eave-.03,e+.02),on(k,e+.05,eave-.03,e+.02),.08,.07)
   b.quad(white,on(k,e,eave-.13,e),on(k,-e,eave-.13,e),on(k,-h,eave-.02,h-.05),on(k,h,eave-.02,h-.05))
  }
@@ -70,6 +70,8 @@ const lamps:readonly (readonly [number,number,number])[]=[[72.2,-41,-1],[72.3,-1
 function flags(s:Stage,b:Body,low:boolean){
  // Navy cloth that the west wind holds half open. Two are the same as the state gave out, the third is newer.
  for(const [i,[x,z]] of ([[71.8,-37],[72.1,-3.4],[72,15.5],[72.2,27.6]] as const).entries()){const y=roadAt(x),h=8.6,pole=paint('zinc',0xd9dcdc);b.pipe(pole,[[x,y,z],[x,y+h,z]],.055,low?4:7,.035);b.turn(pole,x,z,[[.07,y+h],[.07,y+h+.1],[0,y+h+.14]],6);const c='#'+(i===2?0xb03428:[0x22306b,0x2a3c80,0,0x1f2b5c][i]).toString(16).padStart(6,'0');s.flown.push({at:[x+.04,y+h-.12,z],w:1.75,h:1.02,team:'cloth '+c,dir:.85+.2*(hash(i,3)-.5),force:.46+.14*hash(i,5),art:g=>{g.fillStyle=c;g.fillRect(0,0,60,40)}})}
+ // Two more at the foot of the wall by the way out, only one of them with a flag.
+ for(const [i,z] of [51.5,45.6].entries()){const x=42.5,h=9.2,pole=paint('zinc',0xe4e6e6);b.pipe(pole,[[x,0,z],[x,h,z]],.06,low?4:7,.036);b.turn(pole,x,z,[[.07,h],[.07,h+.1],[0,h+.14]],6);b.slab(paint('concrete',0xa9a598),x,.04,z,.5,.08,.5,'b');if(i)s.flown.push({at:[x+.04,h-.12,z],w:1.8,h:.95,team:'AUS',dir:.95,force:.36})}
 }
 // ---------------------------------------------------------------- the road on the left
 const lot=[{make:'coach',z:12.2,yaw:PI/2,paint:0xe9e9e4,band:0x7c8a92},{make:'trailer',z:2.4,yaw:PI/2+.06,paint:0xdfe0dc,band:0x9a4a38},{make:'van',z:-9.2,yaw:PI/2-.05,paint:0xe7e8e6,band:0xe7e8e6},{make:'gooseneck',z:-34.6,yaw:-PI/2+.03,paint:0xe5e6e2,band:0x4c6f8c},{make:'continental',z:-48.6,yaw:PI/2-.03,paint:0xe2e4e3,band:0x30424f},{make:'trailer',z:-58.4,yaw:PI/2,paint:0x3a4248,band:0x9aa3a6}] as const
