@@ -393,7 +393,7 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'trees/poplar0-summer-light':[1536,832,0,1,0,'943cf34674651eba'],
  'trees/poplar1-summer':[992,1272,0,1,1,'a4724f9ac8259a11'],
  'trees/poplar1-summer-light':[992,636,0,1,0,'2c82574095be1b62'],
- 'trees/poplar2-summer':[1440,1384,0,1,1,'89bdfde715701217'],
+ 'trees/poplar2-summer':[1824,1664,0,1,1,'ea4847213a37498c'],
  'trees/poplar2-summer-light':[1824,832,0,1,0,'50dd035f5f6605f1'],
  'trees/poplar3-summer':[672,1192,0,1,1,'90dbd76262aa10f3'],
  'trees/poplar3-summer-light':[672,596,0,1,0,'61c2269c26b6dd79'],
