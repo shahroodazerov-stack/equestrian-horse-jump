@@ -252,7 +252,9 @@ ${crowdLight}
    // Everybody in the library wore the same pale jeans, and under lamps that blue turned to turquoise. They are dark indigo, stone washed, black,
    // bleached or grey, by the one who has them on. The seams and the worn knees stay (posed.ts does the same).
    if(low_<.5&&cloth.g>.01){float o_=fract(SLOT(58).w*31.7+.37),j_=cloth.g*smoothstep(1.35,1.9,c_.b/max(c_.r,.004));
-    vec3 t_=o_<.36?vec3(.034,.047,.088):o_<.62?vec3(.078,.112,.190):o_<.78?vec3(.030,.031,.036):o_<.90?vec3(.150,.195,.270):vec3(.120,.116,.106);c_=mix(c_,t_*clamp(pow(crease,.75),.3,1.8),j_);}
+    vec3 t_=o_<.36?vec3(.034,.047,.088):o_<.62?vec3(.078,.112,.190):o_<.78?vec3(.030,.031,.036):o_<.90?vec3(.150,.195,.270):vec3(.120,.116,.106);c_=mix(c_,t_*clamp(pow(crease,.75),.3,1.8),j_);
+    // What is left of a washed blue lies between red and blue, or shorts of old denim are turquoise in the sun.
+    c_.g=mix(c_.g,min(c_.g,mix(c_.r,max(c_.b,.94*c_.g),.36)),cloth.g*smoothstep(1.04,1.18,max(c_.g,c_.b)/max(c_.r,.004))*smoothstep(1.30,1.12,c_.g/max(c_.b,.004)));}
    // On a hot day half of them are in shorts. Nobody in the library is, so below the hem the leg gets the skin of the face, with what is left of the folds as its shape.
    if(own.w>3.5&&cloth.g>.01){float hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=cloth.g*smoothstep(.007,-.007,rest_.y-hem_);if(k_>0.){vec3 f_=textureLod(tiles,vec3(.82,.176,layer_),5.).rgb;c_=mix(c_,f_*1.05*clamp(pow(crease,.28),.84,1.12)*mix(vec3(1.),vec3(1.03,.94,.91),exp(-pow((rest_.y+.46)/.05,2.)))*(1.-.45*exp(-max(0.,hem_-rest_.y)/.022)),k_);cloth.g*=1.-k_;}}
    // And another colour of hair, for whoever has a double farther along the row.
