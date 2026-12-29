@@ -10,7 +10,7 @@ import {agave,ball,coat,cone,shoots,fronds,tree,type G} from './planters'
 import {breeze,greens,Leaves,type Sprig} from './planters-leaves'
 import {floods} from '../light/floods'
 import {foliage,hortensia} from './planters-near'
-import {canes,cypress,grow,inside,limb,pad,shrub,spruce} from './planters-trees'
+import {cypress,grow,inside,limb,pad,shrub,spruce} from './planters-trees'
 import {carton,column as cactus,croton,crown,fingers,half as part_,heads,sunflower,threads} from './planters-south'
 const {PI,sin,cos,min,max,round,sqrt,hypot,abs,floor}=Math
 const C=(r:number,g:number,b:number)=>new T.Color(r,g,b)
@@ -299,7 +299,7 @@ const talls:Record<Tall,(g:G,y:number)=>void>={
  // Star jasmine on three canes tied at the top: glossy leaves in many depths, dark between them, thin on one side, with shoots that have found no hold yet.
  trained:(g,y)=>{const {k,l,r}=g,cane=M('bark',0x8a7350,{wear:.05}),H=1.16,a0=6.28*r(),many=k.low?120:540;for(let i=0;i<3;i++)k.rod(cane,[.15*cos(a0+i*2.09),y-.02,.15*sin(a0+i*2.09)],[-.012*cos(a0+i*2.09),y+H*1.07,-.012*sin(a0+i*2.09)],.007,.005,5)
   for(let i=0,n=k.low?4:7;i<n;i++){const t=i/n;k.ball(inside,.02*cos(i*2+a0),y+.10+t*(H-.16),.02*sin(i*2+a0),[.132*(1-.86*t),.125,.132*(1-.86*t)],k.low?6:9)}
-  for(let i=0;i<many;i++){const t=1-sqrt(1-(i+.5)/many*.985),a=i*2.39996+.7*r(),thin_=.86+.14*cos(a-a0-1),q=.52+.54*r(),R=(.222*(1-t)**.86+.022)*thin_*(1+.13*sin(t*17+a*2))*q,f=(.50+.42*r())*(.72+.36*q),new_=r()<.10+.16*t?1:0
+  for(let i=0;i<many;i++){const t=1-sqrt(1-(i+.5)/many*.985),a=i*2.39996+.7*r(),thin_=.86+.14*cos(a-a0-1),q=.52+.54*r(),R=(.222*(1-t)**.86+.022)*thin_*(1+.13*sin(t*17+a*2))*q,f=(.64+.46*r())*(.76+.38*q),new_=r()<.10+.16*t?1:0
    l.twig('bayT',R*cos(a),y+.05+t*H,R*sin(a),[cos(a)+(r()-.5)*.9,.55+(r()-.5)*.9,sin(a)+(r()-.5)*.9],(k.low?.26:.155)+.075*r(),r()*PI,{ao:min(1,.26+.80*(q-.46)*1.5+.10*t),sway:.16,n:[cos(a)*.85,.38,sin(a)*.85],tint:C(f*(.90+.42*new_),f*(1.02+.26*new_),f*(.72-.12*new_))})}
   if(!k.low)for(let i=0;i<9;i++){const a=i*2.4+a0,t=.25+.72*r(),R=.185*(1-t)+.005,o=.05+.06*r();for(let j=0;j<4;j++)l.twig('bayT',(R+o*j/3)*cos(a+.12*j),y+.05+t*H+.05*j-.012*j*j,(R+o*j/3)*sin(a+.12*j),[cos(a),.7,sin(a)],.085+.03*r(),j*1.9,{ao:.95,sway:.45,tint:C(.98,1.10,.56)})}
   skirt(g,y,.12)},
@@ -324,7 +324,19 @@ const talls:Record<Tall,(g:G,y:number)=>void>={
  birch:(g,y)=>{at(g,y,q=>grow(q,[0,0,0],.98,.36,{kind:'birch',stems:2,flat:1.2,size:.85}));at(g,y,q=>grow(q,[.03,0,.02],.80,.27,{kind:'birch',flat:1.1,size:.75}));for(let i=0;i<5;i++)g.l.tuft('sedge',.10*cos(i*2.4),y,.10*sin(i*2.4),.32,.26,2)},
  spruce:(g,y)=>spruce(g,0,y-.03,0,1.36),
  globe:(g,y)=>{const {k,r}=g,h=.80+.14*r(),x=.03*(r()-.5);k.rod(M('bark',0x6e5b46,{wear:.05}),[0,y-.03,0],[x,y+h,0],.019,.014,k.low?4:7);clipped(g,y+h+.17,.215,k.low?60:230);skirt(g,y,.16,14)},
- bamboo:(g,y)=>{at(g,y,q=>canes(q,1.36,.30,8,[0,0,0],.26));skirt(g,y,.15,10)},
+ // Bamboo as it stands in a tub: canes no thicker than a finger, the tips bent over, and from each joint a short spray that hangs. One sees
+ // the canes through the leaves up to the top, and the fence behind.
+ bamboo:(g,y)=>{const {k,l,r}=g,low=k.low,skins=[0x71813f,0x7f8a48,0x5f7236,0x97905a].map(c=>M('glaze',c,{rough:.45,wear:0}))
+  for(let i=0;i<9;i++){
+   const a=i*2.39996+.7*r(),o=.035+.105*sqrt((i+.5)/9),H=1.40*(.62+.42*((i*.618)%1)),bow=H*(.07+.17*r()),b=a+(r()-.5)*1.1,p=(t:number):P3=>[o*cos(a)+bow*t*t*cos(b),y+H*(t-.045*t**4),o*sin(a)+bow*t*t*sin(b)]
+   limb(k,skins[i%4],[p(-.02),p(.35),p(.70),p(1)],.0085+.0015*(i%3),.0025,low?3:6)
+   const n=low?6:12;if(!low)for(let j=1;j<7;j++){const [X,Y,Z]=p(j/9);k.turn(skins[(i+1)%4],[[.0088,-.004],[.0112,0],[.0088,.004]],X,Y,Z,{n:6})}
+   for(let j=0;j<n;j++){
+    const t=.30+.70*(j+.35+.4*r())/n,[X,Y,Z]=p(min(1,t)),e=b+(j%2?1.5:-1.5)+(r()-.5)*1.3,up=j===n-1?1.1:.42-.25*r(),f=.70+.42*r(),dry=r()<.05,far=.55+.45*min(1,hypot(X,Z)/.22)
+    l.twig('bambooT',X,Y,Z,[cos(e),up,sin(e)],(low?.80:.52)*(.72+.52*r())*(1.12-.30*t),(r()-.5)*1.9,{sag:.40+.35*r(),ao:far*(.50+.50*t)*(.80+.2*r()),sway:.15+.55*t,n:[cos(e)*.75,.55,sin(e)*.75],tint:dry?C(1.5*f,1.12*f,.66*f):C(f*(.84+.16*r()),f*.90,f*.80)})
+   }
+  }
+  skirt(g,y,.15,10)},
  palm:(g,y)=>{const {k,l,r}=g,h=.34;k.turn(M('bark',0x7d6a50,{wear:.05}),[[.085,0],[.10,.06],[.075,.14],[.088,.20],[.07,.27],[.078,.33],[.03,.38]],0,y,0,{n:9});fronds({l,r},0,y+h,0,.86,13);fronds({l,r},0,y+h-.02,0,.60,6)},
  plume:({l,r},y)=>{for(let i=0;i<18;i++)l.tuft(i%3===1?'sedge':'feathergrass',.10*cos(i*2.4)*(i/18+.2),y-.01,.10*sin(i*2.4)*(i/18+.2),.60+.2*r(),(i%3===1?.62:1.12)*(.78+.34*r()),3,{pitch:.06+.012*i,tint:[C(1,.96,.86),C(.86,.88,.74),C(1.06,1,.88)][i%3]})},
  grasstree:({k,l,r},y)=>{k.turn(M('bark',0x2c2420,{wear:0}),[[.085,0],[.10,.10],[.09,.30],[.05,.34]],0,y,0,{n:9});for(let i=0;i<34;i++)l.frond('grass',0,y+.32,0,.52+.12*r(),.16,i*2.4,1.45-1.75*i/34,1.0,{tint:C(.86,.95,.72),ao:1-.5*i/34});k.rod(M('bark',0x5a4430),[0,y+.35,0],[.03,y+1.22,.02],.013,.019,6)},

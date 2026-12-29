@@ -99,7 +99,12 @@ export function end(s:Stage,cloth:Cloth,far:boolean){
  for(const e of [-1,1]){const x=e<0?x0:x1,Y=tier.y+7*tier.rise,Z=tier.z-8*tier.tread;t.guard([x+e*.05,tier.y,tier.z],[x+e*.05,Y,Z+.8],1.1);b.bar(paint('steel',0x9ba1a6),[x+e*.05,tier.y-.24,tier.z],[x+e*.05,Y-.2,Z],.06,.32);t.scaffold([x-e*.2,tier.z],[x-e*.2,Z],u=>tier.y+(Y-tier.y)*u-.2,{bay:2,lift:1.6});const q:[P3,P3,P3,P3]=[[x-e*1.4,0,tier.z],[x-e*1.4,0,Z],[x-e*1.4,Y,Z],[x-e*1.4,tier.y,tier.z]];e>0?b.quad(night(),...q):b.quad(night(),q[1],q[0],q[3],q[2])}
  if(far){
   // Between the stand and the east side somebody has set a white sheet on a frame: the cables of the screen come down behind it.
-  b.slab(paint('canvas',0xdfe0dc),x1+3.9,1.75,z-.5,5.8,1.75,.05,'');strip(t,cloth,'low',x1+.7,x1+7,0,.86,z-.35,2)
+  // It hangs from the upper bar by its eyes, slack between them, and the wind has pushed it in on one side.
+  {const X=x1+1,W=5.8,n=low?8:52,m=low?1:4,sheet_=paint('canvas',0xdfe0dc),at=(u:number,v:number):P3=>{const e=u*9%1;return [X+W*u,2.62-1.75*v-.045*sin(PI*e)*(1-v)-.03*u*v,z-.5+.035*sin(u*31+v*2.2)*(.3+.7*v)+.022*sin(u*77-v*3)*(1-v)+.10*sin(PI*u)*sin(PI*v)*(u>.5?1.2:.5)]}
+   for(let i=0;i<n;i++)for(let j=0;j<m;j++)b.quad(sheet_,at(i/n,(j+1)/m),at((i+1)/n,(j+1)/m),at((i+1)/n,j/m),at(i/n,j/m))
+   b.pipe(alu(),[[X-.06,.05,z-.56],[X-.06,2.68,z-.56],[X+W+.06,2.68,z-.56],[X+W+.06,.05,z-.56]],.024,low?3:6);b.pipe(alu(),[[X-.06,.92,z-.56],[X+W+.06,.92,z-.56]],.020,low?3:5);for(const u of [.33,.67])b.pipe(alu(),[[X+W*u,.05,z-.58],[X+W*u,2.68,z-.58]],.020,low?3:5)
+   if(!low)for(let i=0;i<10;i++)b.bar(black(),[X+W*i/9,2.60,z-.49],[X+W*i/9,2.71,z-.55],.012,.012)}
+  strip(t,cloth,'low',x1+.7,x1+7,0,.86,z-.35,2)
   slats(t,[-34.2,5.2,-10],[-41,5.2,-10],1.24)
  }else{strip(t,cloth,'low',x1-.6,x1+8,0,4.2,z-.6,0,x1-.6-1,1.5);
   // The teams have hung their flags over the rail behind the last row, each where its people sat, tied at the corners and once or twice between.
