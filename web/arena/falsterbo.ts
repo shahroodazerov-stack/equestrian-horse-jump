@@ -354,6 +354,8 @@ function growth():Plant[]{
  crowns.forEach(([x,z,h,kind],i)=>{const n=i+300;if(kind===4){/* the hanging twigs are closed like a curtain: one scan alone let the sky through everywhere */put('olive',x,z,h,n,h>20?.90:.74,'birch2+');put('olive',x+.9,z-.7,h*.96,n+1000,h>20?.86:.70,'birch2+');put('olive',x-1.1,z+.6,h*.88,n+2000,h>20?.84:.68,'birch1+')}else if(kind===5)put('olive',x,z,h,n,.66,/* open crowns one sees the sky through, behind the old stand (0198) */['maple3+','poplar2+','maple2+'][i%3]);else if(kind===2)put('pine',x,z,h,n,.70,'pine'+[2,3,2,4][i%4]);else put('olive',x,z,h,n,h<8?.86:kind===0?.64:kind===3?.92:.80,kind===0?i%3?'birch1+':'birch2+':kind===3?'maple3+':['oak1+','maple3+','oak2+','maple2+'][i%4])
   // At the edge of a wood hazel and young growth fill the gap under the crowns.
   if(h>14&&i%2)put('scrub',x+5*(r(n,31)-.5),z+5*(r(n,32)-.5),2.8+2.6*r(n,33),n+400,1.20,i%3?'hazel0':'hazel1')})
+ // Behind the white tents the wood goes on without a gap, as high as the flags (0019).
+ ;[[33.2,-119,12.9],[37.8,-125,12.2],[41.6,-119.5,13.6],[46.2,-126,14.6],[50.8,-121,13.2]].forEach(([x,z,h],i)=>put('olive',x,z,h,i+4180,.84,['oak2+','birch1+','maple3+','oak1+','birch2+'][i]))
  // Low birch and maple past the end of the tall stand: over its top row one sees leaves and not the bare sky (0198).
  ;[[125,-100,15.4],[128.5,-93.5,13.8],[137,-91,16.2],[133,-84,14.6],[141,-78,15.8]].forEach(([x,z,h],i)=>put('olive',x,z,h,i+4100,.84,i%2?'maple3+':'birch1+'))
  // The heath ends at a wood that nobody thins: a closed wall behind the rings of sand, hazel and young birch at its foot, high birches and

@@ -42,7 +42,7 @@ export const lawns:Record<string,Lawn>={
  mexico:row(1.2,1.5,1.16),
  cascais:row(1.14,2.5,1.14),
  // The middle of thirty-one photographs of the spring tour is (127, 146, 64), and (165, 186, 90) on the clear mornings; ours was (106, 123, 47).
- vejer:{/* (168, 188, 92) on 0182 */toward:[1.84,1.77,2.10],away:[2.98,2.80,3.28],shade:2.6,tips:.80,dry:.5},
+ vejer:{/* (168, 188, 92) on 0182 */toward:[1.75,1.79,2.14],away:[2.98,2.80,3.28],shade:2.6,tips:.80,dry:.5},
  dublin:{toward:[.90,.88,.72],away:[3.10,2.95,2.36],shade:3.0,rest:[.94,.84,.60],tips:.85,earth:1},
  hickstead:{toward:[1.25,1.13,.81],away:[2.22,1.89,1.35],shade:1.7,tips:.85,earth:1},
  // Grass on blown sand in July: straw in the green, and bare scuffs as long as a horse over all of the ring (0019, 0004).
@@ -52,7 +52,7 @@ export const between=(a:number)=>{const t=Math.min(1,Math.max(0,(a+.9)/1.6));ret
 // Under white lamps, where pictures of a night at the place say so. At Markopoulo a watered lawn is green and rather pale: 113, 145, 66 behind the winners.
 const lamps:Record<string,Lawn>={athens:{toward:[.70,.80,1.50],away:[.70,.80,1.50],shade:1,tips:1},
  // Cascais at nine in the evening: pale and yellow from wherever one looks, the masts leave no grey gloss on it, (198, 207, 121) in the middle of 0019 and (159, 167, 90) at the edge on 0023, where ours was (163, 168, 65).
- cascais:{/* (166, 177, 91) before the lens and (207, 214, 144) across the ring on 0019, (180, 191, 96) on 0378, and never two greens in one picture */toward:[1.86,1.86,3.30],away:[2.40,2.12,4.0],shade:2.9,warm:[1.31,1.12,.41],leaf:[.95,.95,.80],tips:.92,sheen:.14,/* the mower's week shows in it, 0013 of the press pictures */dry:.6}}
+ cascais:{/* (166, 177, 91) before the lens and (207, 214, 144) across the ring on 0019, (180, 191, 96) on 0378, and never two greens in one picture */toward:[1.86,1.86,4.9],away:[2.40,2.14,6.6],shade:2.9,warm:[1.31,1.12,.41],leaf:[.95,.95,.80],tips:.92,sheen:.22,/* the mower's week shows in it, 0013 of the press pictures */dry:.6}}
 // The seven whose evening has the lens of their day (web/light/places.ts) keep its lawn as well, or it came out nearly black.
 const later=new Set(['aachen','calgary','dublin','hickstead','hamburg','stgallen','labaule'])
 // Else only under the sun of a day. Lamps and the last sun have been set with the paint as it is.
@@ -82,8 +82,24 @@ export function litLikeLawn(m:T.Material,leaf:boolean,bare=leaf?'':'earth_'){
    if(lawnDry>0.){
     // Where on the lawn: the same for the ground and for the blade that stands on it, or a rug lies round the horse.
     vec2 at_=((vec4(-vViewPosition,0.)*viewMatrix).xyz+cameraPosition).xz+vec2(400.,400.);float reach_=length(vViewPosition),near_=1.-smoothstep(60.,170.,reach_);
-    float wide_=.55*lawnLump_(at_/5.7)+.45*lawnLump_(at_/2.1+17.),worn_=lawnLump_(at_/11.+80.),/* scuffs with a torn edge, a hoof wide to a horse long */torn_=.46*lawnLump_(at_/vec2(1.35,.80)+5.)+.32*lawnLump_(at_/.43+31.)+.22*lawnLump_(at_/.17+11.)+.30*(worn_-.5),bare_=smoothstep(.675,.745,torn_);
-    reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.80,.86,.80),vec3(1.17,1.10,.98),smoothstep(.25,.75,wide_)),lawnDry)*mix(vec3(1.),vec3(.60,.52,.62),lawnDry*bare_*mix(.50,1.,near_))*mix(vec3(1.),vec3(1.10,1.03,.94),lawnDry*(1.-bare_)*smoothstep(.56,.67,torn_));
+    float wide_=.275*lawnLump_(at_/5.7)+.225*lawnLump_(at_/2.1+17.)+.5*lawnLump_(at_/.9+23.),worn_=lawnLump_(at_/11.+80.),trod_=smoothstep(.58,.86,lawnLump_(at_/3.1+61.));
+    /* scuffs with a torn edge, a hoof wide to a horse long */
+    float torn_=.54*lawnLump_(at_/vec2(2.1,1.45)+5.)+.28*lawnLump_(at_/.47+31.)+.18*lawnLump_(at_/.17+11.)+.34*(worn_-.5),bare_=smoothstep(.655,.745,torn_);
+    // Tufts a hand wide, and what studs have torn open: dark, most of it where many have landed. All of it goes over into its mean before it is finer
+    // than a dot of the picture. Beside turf of 175, 175, 108 a scuff on 0019 has 165, 153, 116 and a cut 60 to 125.
+    float dot_=max(length(dFdx(at_)),length(dFdy(at_))),fine_=0.,tuft_=0.,cut_=0.;
+    if(dot_<.13)fine_=(lawnLump_(at_/.052+3.)-.5)*(1.-smoothstep(.045,.13,dot_));
+    if(dot_<.6)tuft_=.8*fine_+(lawnLump_(at_/.13+3.)-.5)*(1.-smoothstep(.10,.26,dot_))+.6*(lawnLump_(at_/.31+47.)-.5)*(1.-smoothstep(.2,.6,dot_));
+    vec2 cell_=floor(at_/.44);float often_=.02+.55*trod_;
+    if(dot_<.34&&lawnLot_(cell_+3.)<often_){
+     vec2 off_=fract(at_/.44)-.5-.34*(vec2(lawnLot_(cell_+7.),lawnLot_(cell_+13.))-.5);float turn_=6.28*lawnLot_(cell_+29.),broad_=.15+.24*lawnLot_(cell_+5.);
+     off_=vec2(off_.x*cos(turn_)+off_.y*sin(turn_),(off_.y*cos(turn_)-off_.x*sin(turn_))*1.5)+.30*vec2(lawnLump_(at_/.06)-.5,lawnLump_(at_/.06+9.)-.5);
+     cut_=1.-smoothstep(broad_*.25,broad_,length(off_));
+    }
+    cut_=mix(cut_,.12*often_,smoothstep(.12,.34,dot_));
+    reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.91,1.02,.76),vec3(1.09,.99,1.14),smoothstep(.28,.72,wide_))*(1.+.8*tuft_)*(1.-.2*trod_)*mix(vec3(1.),vec3(.84,.71,1.06)*(1.+.9*fine_),bare_*mix(.60,1.,near_))*mix(vec3(1.),vec3(1.04,.94,1.04),(1.-bare_)*smoothstep(.52,.66,torn_))*mix(vec3(1.),vec3(.24,.22,.27),cut_),lawnDry);${leaf?`
+    // Ten strides off a single blade no longer stands out of the others: its tip has the light of the lawn, or yellow specks lie on it.
+    reflectedLight.directDiffuse*=mix(vec3(1.),vec3(.64,.72,.78),lawnDry*smoothstep(5.,14.,reach_)*smoothstep(.10,.7,bladeUp));`:''}
    }
    #if NUM_DIR_LIGHTS > 0
     vec2 look_=-inverseTransformDirection(geometryViewDir,viewMatrix).xz,sun_=inverseTransformDirection(directionalLights[0].direction,viewMatrix).xz;

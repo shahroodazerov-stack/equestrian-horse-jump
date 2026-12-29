@@ -18,15 +18,19 @@ export type Roof={x0:number,x1:number,
  // How far the point of a girder looks out before the sheet.
  tip?:number,
  steel:number,top:number,under:number,trim?:number,
- columns:readonly {z:number,floor:number,every:number,r:number,colour?:number,head?:'fork'|'plain'}[],
+ columns:readonly {z:number,floor:number,every:number,r:number,colour?:number,head?:'fork'|'plain',at?:readonly number[]}[],
  // A lattice beam along the stand at this depth, so many metres high.
  lattice?:{z:number,h:number},purlins:number,
  // Tubes in a row between two girders, and whether they burn.
  lamps?:number,lit?:boolean,
+ // Tubes along every second girder instead, at these places between front and back. They burn by day as well.
+ strips?:readonly number[],
+ // The colour of the purlins where it is not that of the girders.
+ purlin?:number,
  // What lies on top, where it is not ribbed sheet.
  cover?:'tile'|'sheet'}
 export function stadiumRoof(k:Work,o:Roof){
- const {b,low}=k,{x0,x1}=o,steel=paint('steel',o.steel),trim=paint('steel',o.trim??o.steel),N=low?6:16,w=x1-x0
+ const {b,low}=k,{x0,x1}=o,steel=paint('steel',o.steel),trim=paint('steel',o.trim??o.steel),rib=paint('steel',o.purlin??o.steel),N=low?6:16,w=x1-x0
  const L=(t:number,d=0):[number,number]=>{const [y,z]=o.line(t),[y1,z1]=o.line(min(1,t+.01)),[y0,z0]=o.line(max(0,t-.01)),l=hypot(y1-y0,z1-z0);return [y-d*abs(z1-z0)/l,z+d*(y1-y0)/l*Math.sign(z1-z0)]}
  const tOf=(z:number)=>{let a=0,c=1;for(let i=0;i<30;i++){const m=(a+c)/2;o.line(m)[1]>z?a=m:c=m}return (a+c)/2}
  const top=paint(o.cover??'sheet',o.top),below=paint('sheet',o.under)
@@ -39,7 +43,7 @@ export function stadiumRoof(k:Work,o:Roof){
   for(const x of [x0,x1])b.leaf(trim,[x,u0-.18,v0],[x,u1-.18,v1],[x,y1+.06,z1],[x,y0+.06,z0],way)
  }
  {const [y,z]=L(0,0);b.slab(trim,(x0+x1)/2,y-.02,z+.04,w,.26,.06,'',[1,0,0]);const [gy,gz]=L(1,0);b.slab(trim,(x0+x1)/2,gy-.05,gz-.06,w,.34,.12,'',[1,0,0])}
- for(let i=0;i<=o.purlins;i++){if(low&&i%2)continue;const [y,z]=L(.015+.97*i/o.purlins,.12);b.slab(steel,(x0+x1)/2,y,z,w-.1,.16,.07,'',[1,0,0])}
+ for(let i=0;i<=o.purlins;i++){if(low&&i%2)continue;const [y,z]=L(.015+.97*i/o.purlins,.12);b.slab(rib,(x0+x1)/2,y,z,w-.1,.16,.07,'',[1,0,0])}
  // Girders. The web is a strip of plates; each hole takes its plate apart into a ring of small faces.
  const edge=.7,at=(i:number)=>x0+edge+(w-2*edge)*i/o.girders,length=(()=>{let s=0;for(let i=0;i<40;i++){const a=o.line(i/40),c=o.line((i+1)/40);s+=hypot(a[0]-c[0],a[1]-c[1])}return s})()
  const cells=max(4,round(length/(o.holes&&!low?o.holes:low?6:2.4)))
@@ -61,9 +65,9 @@ export function stadiumRoof(k:Work,o:Roof){
  // Columns in the seats. The light of the ring reaches them from the front, all the way up.
  const own=new Body()
  for(const c of o.columns){
-  const m=paint('steel',c.colour??o.steel),t=tOf(c.z),head=L(t,.2+o.depth(t))[0]-(o.lattice&&abs(o.lattice.z-c.z)<1?o.lattice.h:0),n=round((w-2*edge)/c.every)
+  const m=paint('steel',c.colour??o.steel),t=tOf(c.z),head=L(t,.2+o.depth(t))[0]-(o.lattice&&abs(o.lattice.z-c.z)<1?o.lattice.h:0),n=c.at?c.at.length-1:round((w-2*edge)/c.every)
   for(let i=0;i<=n;i++){
-   const x=x0+edge+(w-2*edge)*i/n;own.pipe(m,[[x,c.floor,c.z],[x,head,c.z]],c.r,low?6:12);if(!low){own.slab(m,x,c.floor+.02,c.z,c.r*3.4,.04,c.r*3.4,'b');own.slab(m,x,head-.04,c.z,c.r*3,.05,c.r*3)}
+   const x=c.at?.[i]??x0+edge+(w-2*edge)*i/n;own.pipe(m,[[x,c.floor,c.z],[x,head,c.z]],c.r,low?6:12);if(!low){own.slab(m,x,c.floor+.02,c.z,c.r*3.4,.04,c.r*3.4,'b');own.slab(m,x,head-.04,c.z,c.r*3,.05,c.r*3)}
    if(c.head==='fork')for(const s of [-1,1])if(i+s>=0&&i+s<=n)own.pipe(m,[[x,head-1.9,c.z],[x+s*1.7,head,c.z]],c.r*.55,low?4:8)
   }
  }
@@ -75,6 +79,7 @@ export function stadiumRoof(k:Work,o:Roof){
  }
  // Tubes of light between the girders, one after the other in a long row.
  if(o.lamps)for(let i=0;i<o.girders;i+=low?2:1){const x=(at(i)+at(i+1))/2;for(let j=0;j<o.lamps;j++){const [y,z]=L((j+.6)/o.lamps,.24);o.lit?lamp(k.glass,x,y,z,1.5,.07,.16):b.slab(paint('fibre',0xe2e4e1),x,y,z,1.5,.07,.16,'t')}}
+ if(o.strips)for(let i=1;i<o.girders;i+=2)for(const [j,t] of o.strips.entries()){const [y,z]=L(t+.012*((i*3+j)%3-1),.34+o.depth(t));lamp(k.glass,at(i)+.2,y,z,.10,.06,1.35)}
  return {L,tOf}
 }
 // One vault of ribbed sheet, open to the ring: A and B are the feet of its front arch, C and D those of

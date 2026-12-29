@@ -14,14 +14,14 @@ function stand(seed:number,low:boolean){
  // Built one metre high for one metre of cane: `own` holds how far a point gives way and the time of its stem.
  const pos:number[]=[],nor:number[]=[],col:number[]=[],own:number[]=[]
  const tri=(p:readonly V3[],n:V3,c:readonly V3[],w:readonly number[],beat:number)=>{for(let i=0;i<3;i++){pos.push(...p[i]);nor.push(...n);col.push(...c[i]);own.push(w[i],beat)}}
- const stems=low?7:19,leaves=low?6:11
+ const stems=low?7:19,leaves=low?6:13
  for(let i=0;i<stems;i++){
   const r=(j:number)=>lot([i,j,seed+401]),a=i*2.39996+r(1),R=.02+.155*Math.sqrt((i+.5)/stems),h=(.70+.34*r(2))*(i%5===4?.74:1),out=.03+.15*r(3),fx=R*cos(a),fz=R*sin(a),beat=r(4)*6.28,dry=r(5)<.16
   // The stem leans outwards the more the higher it is.
   const at=(t:number):V3=>[fx+cos(a)*out*t*t,h*t,fz+sin(a)*out*t*t],give=(t:number)=>t*t*.085,s=.0042,reed=tone(dry?0xb9a468:0x8f9a55,.8)
   for(let j=0;j<2;j++){const A=at(j/2),B=at((j+1)/2);for(const [u,v] of [[1,0],[-.5,.87]])tri([[A[0]-u*s,A[1],A[2]-v*s],[A[0]+u*s,A[1],A[2]+v*s],[B[0],B[1],B[2]]],[v,.25,-u],[reed,reed,reed],[give(j/2),give(j/2),give((j+1)/2)],beat)}
   for(let k=0;k<leaves;k++){
-   const q=(j:number)=>lot([i*31+k,j,seed+907]),t=.20+.78*(k+.3+.6*q(1))/leaves,b=k*PI+a*3+(q(2)-.5)*1.5,L=(.105+.075*q(3))*(1.15-.35*t),w=.0068+.004*q(4),P=at(t),g=give(t),rise=.55+.55*q(5),c=cos(b),d=sin(b),old=t<.42&&q(6)<.5
+   const q=(j:number)=>lot([i*31+k,j,seed+907]),t=.20+.78*(k+.3+.6*q(1))/leaves,b=k*PI+a*3+(q(2)-.5)*1.5,L=(.105+.075*q(3))*(1.15-.35*t),w=low?.0068+.004*q(4):.0046+.0026*q(4),P=at(t),g=give(t),rise=.55+.55*q(5),c=cos(b),d=sin(b),old=t<.42&&q(6)<.5
    // Up from the stem, over, and down: three joints, the last one hangs.
    const J=(f:number,y:number):V3=>[P[0]+c*L*f,P[1]+L*y,P[2]+d*L*f],p0=J(0,0),p1=J(.46,.42*rise),p2=J(.86,.30*rise-.10),p3=J(1.06,-.34+.18*q(7)),lit=.60+.50*t,base=tone(old?0x9a8c55:q(8)<.3?0x8f9f55:0x6f8547,lit*.86),tip=tone(old?0xad9a64:0x93a35d,lit)
    const wide=(p:V3,m:number):[V3,V3]=>[[p[0]-d*w*m,p[1],p[2]+c*w*m],[p[0]+d*w*m,p[1],p[2]-c*w*m]],[a1,b1]=wide(p1,1),[a2,b2]=wide(p2,.72),up:V3=[c*-.35,.9,d*-.35],over:V3=[c*.45,.85,d*.45],hang:V3=[c*.85,.45,d*.85],G=[g,g+L*.05,g+L*.14,g+L*.24]
@@ -29,8 +29,8 @@ function stand(seed:number,low:boolean){
   }
   // The plume of last year: a loose brush, bent over to the side the wind comes to.
   if(r(6)<.40&&h>.72){
-   const P=at(1),L=.062+.045*r(7),n=low?2:5,buff=tone(r(8)<.35?0xc3b391:0xa8946a,.92),dark=tone(0x87734f,.82),bend=.35+.5*r(9)
-   for(let k=0;k<n;k++){const b=k*PI/n*2+r(10),c=cos(b),d=sin(b),w=.0070+.0035*r(11+k),lean=bend*(.6+.4*r(20+k)),M:V3=[P[0]+c*w*1.5+lean*L*.35,P[1]+L*(.42+.12*r(30+k)),P[2]+d*w*1.5],Q:V3=[P[0]+lean*L*.95+c*w,P[1]+L*(.80+.22*r(40+k)),P[2]+d*w*1.2],n_:V3=[c*.6,.6,d*.6],G=give(1)
+   const P=at(1),L=.046+.030*r(7),n=low?2:5,buff=tone(r(8)<.35?0xbdb7a4:0xa39c86,.90),dark=tone(0x837b66,.82),bend=.18+.34*r(9)
+   for(let k=0;k<n;k++){const b=k*PI/n*2+r(10),c=cos(b),d=sin(b),w=.0032+.0018*r(11+k),lean=bend*(.6+.4*r(20+k)),M:V3=[P[0]+c*w*1.5+lean*L*.35,P[1]+L*(.42+.12*r(30+k)),P[2]+d*w*1.5],Q:V3=[P[0]+lean*L*.95+c*w,P[1]+L*(.80+.22*r(40+k)),P[2]+d*w*1.2],n_:V3=[c*.6,.6,d*.6],G=give(1)
     tri([P,[M[0]-d*w,M[1],M[2]+c*w],[M[0]+d*w,M[1],M[2]-c*w]],n_,[dark,buff,buff],[G,G+.012,G+.012],beat);tri([[M[0]-d*w,M[1],M[2]+c*w],[M[0]+d*w,M[1],M[2]-c*w],Q],n_,[buff,buff,buff],[G+.012,G+.012,G+.034],beat)}
   }
  }
