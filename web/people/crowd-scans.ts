@@ -211,7 +211,7 @@ ${crowdLight}
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+s.fragmentShader.replace('#include <map_fragment>',`
   vec4 how=SLOT(55),own=SLOT(64);if(how.x<1.&&grit(gl_FragCoord.xy)>=how.x)discard;
-  int me=int(layer_+.5);vec4 seen_=texture(tiles,vec3(on_,layer_));vec3 c_=seen_.rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;lines_=0.;hair_=0.;
+  int me=int(layer_+.5);vec4 seen_=texture(tiles,vec3(on_,layer_),-.5);vec3 c_=seen_.rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;lines_=0.;hair_=0.;
   if(code<.5){
    ${book?'// The tips of their hair are painted on thin sheets.\n   if(seen_.a<.42)discard;':''}
    // Under a cap there is no hair, or it would come through.
@@ -235,7 +235,11 @@ ${crowdLight}
    float covered=max(cloth.r,max(cloth.g,cloth.b));
    skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));
    // Skin gives back a third of the light and no more. In a studio it was lit until it was as light as paper, and under our sun arms were chalk.
-   {float y_=dot(c_,vec3(.2126,.7152,.0722)),t_=y_<.24?y_:.24+(y_-.24)*.42;c_=mix(c_,pow(max(c_/max(y_,1e-3),0.),vec3(1.14))*t_,skin_);}
+   // How light it is there says the skin round about and not the point itself, or brows, lids and lips fade with the forehead and a face has no features at five metres.
+   {const vec3 L=vec3(.2126,.7152,.0722);float y_=max(dot(c_,L),1e-3),b_=y_;if(skin_>.2&&around.w<18.)b_=mix(clamp(dot(texture(tiles,vec3(on_,layer_),3.).rgb,L),y_*.5,y_*2.),y_,smoothstep(10.,18.,around.w));
+    float t_=b_<.24?1.:.42+.1392/b_;c_=mix(c_,pow(max(c_/y_,0.),vec3(1.14))*y_*t_,skin_);}
+   // Arms of the library are pink as if they had been scalded: three and a half times as much red as green, where skin in the sun has twice as much, and dark skin a little more.
+   if(skin_>.1){float y_=max(dot(c_,vec3(.2126,.7152,.0722)),1e-3),most_=mix(2.75,2.05,smoothstep(.05,.22,y_)),red_=c_.r/max(c_.g,1e-3);if(red_>most_){float g_=c_.r/(most_+.22*(red_-most_));vec3 k_=vec3(c_.r,g_,min(c_.b*g_/max(c_.g,1e-3),g_/1.32));k_*=y_/max(dot(k_,vec3(.2126,.7152,.0722)),1e-3);c_=mix(c_,k_,skin_);}}
   hair_=cloth.b;gloss_=max((1.-covered)*.35,cloth.b*clamp(.42+.9*lines_,.05,.85));
    // Nobody has white shoes who has stood in a ring for a day: the sand sits in them, most of it along the sole.
    c_*=mix(vec3(1.),vec3(.66,.59,.50),(1.-covered)*(1.-smoothstep(.02,.125,rest_.y-mean[me].w)));

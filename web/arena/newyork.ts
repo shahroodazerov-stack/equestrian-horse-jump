@@ -49,9 +49,9 @@ export const newyork:Setting={fair:null,land:{city,plants:belt(),town:b=>b.n==='
  sheet(s,sanded({colour:0xa3947a,ridden:.35,damp:.5,big:1.6}),[[-33.5,-28],[-24.8,-28],[-24.8,63.5],[-33.5,63.5]],.01,'Worn earth');sheet(s,sanded({colour:0x9d9078,ridden:.3,damp:.6,big:1.7}),[[-21,-50],[21,-50],[21,-23.6],[-21,-23.6]],.008,'Worn earth at the end');yield
  // ---- the rail ----
  const at=(x:number,z:number)=>where(f,x,z),P0=at(-20,58.9),P1=at(-20,-23),P2=at(20,-23),P3=at(20,59),slate='#46505c'
- const slab=(i:number)=>t.plain([0,2,1][i%3],slate,'#e6e8e8'),blue=(i:number)=>names(i*3%7===5?0:i*3%7)
+ const slab=(i:number)=>t.plain([0,2,1][i%3],slate,'#e6e8e8',768,128,1+i%4),blue=(i:number)=>names(i*3%7===5?0:i*3%7,512,128,1+i%2)
  boards(k,f,{from:P0+.4,to:P1-.3,h:.98,wide:6.1,out:.06,face:slab,back:0x2c3a35,paper:0x46505c});panels(k,f,{from:P0+.4,to:P1-.3,colour:0x1f5140,out:.16})
- boards(k,f,{from:P1+.3,to:P2-.3,h:.98,wide:3.4,out:.06,face:i=>i%4===2?undefined:blue(i),back:navy,paper:navy});boards(k,f,{from:P2+.3,to:P3-.3,h:.98,wide:4.8,out:.06,face:i=>names(i===4?0:[2,5,0,1,4][i%5]),back:navy})
+ boards(k,f,{from:P1+.3,to:P2-.3,h:.98,wide:3.4,out:.06,face:i=>i%4===2?undefined:blue(i),back:navy,paper:navy});boards(k,f,{from:P2+.3,to:P3-.3,h:.98,wide:4.8,out:.06,face:i=>names(i===4?0:[2,5,0,1,4][i%5],512,128,1+i%2),back:navy})
  pickets(k,[-21.4,-25.6],[-21.4,58.6]);pickets(k,[-21.4,58.6],[-20.3,59.6]);for(const x of [-6,2,10])boards(k,f,{from:at(x+3.9,59),to:at(x-3.9,59),h:.98,wide:3.9,out:.06,face:i=>blue(i+round(x)+20),back:navy});yield
  // ---- left: six blocks of planks, three and three, under a net against the sun, but for the one next to the gate ----
  // Tip-up seats of grey plastic, of two deliveries, some gone pale in the sun.

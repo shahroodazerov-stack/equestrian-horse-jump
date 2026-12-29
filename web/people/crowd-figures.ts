@@ -370,8 +370,8 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),wrapped=crew.map(g=>scarves.has(keyOf(g))),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),eyes_:Sight={yaw:0,pitch:0,lid:0},hair_=crew.map((g,i)=>hairOf(team[own[i]]?.eye?.[4]??0,g.phase,g.job?0:live.browns.value)),goes_=goer(poses),part=play(poses)
  list.forEach((g,i)=>guestOf.fill(i,firstOf[i],firstOf[i+1]))
  if(rain)crew.forEach((g,i)=>{const n=nature[i],second=i>firstOf[guestOf[i]];if(g.gear||g.under)n.b=.9;if(g.gear===Gear.umbrella&&!second){n.a=n.c=.99;n.holds=rain.open(g)}if(g.gear===Gear.paper)n.covers=rain.open(g)})
- const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone'),has('text')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),trays=has('tray'),applause=new Set(['clapA','clapB','sclapA','sclapB'].map(has)),aloft=new Set(['raise_','pump','one','wave','shead'].map(has)),upright=new Set(['up','stand','sclapA','sclapB','highA','highB','raise_','pump','one','shout','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink','lead','led','tray'].map(has)),risen=has('rise'),standing=has('stand'),hugs=has('hug'),stool=has('stool'),kneel=has('kneel'),ready_=has('ready')
- const W=new Float32Array(MOST),R=new Int32Array(MOST),S:Float32Array[]=[],bodies_:Bodies=compiled(slots)??scripted(slots),slotOf=new Int32Array(slots),after=new Float32Array(slots*5),copies=new Uint8Array(slots),dressed=new Int32Array(lines_all).fill(-1);let asked=0
+ const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone'),has('text')]),filming=new Set([has('phone'),has('sphone')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),trays=has('tray'),applause=new Set(['clapA','clapB','sclapA','sclapB'].map(has)),aloft=new Set(['raise_','pump','one','wave','shead'].map(has)),upright=new Set(['up','stand','sclapA','sclapB','highA','highB','raise_','pump','one','shout','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink','lead','led','tray'].map(has)),risen=has('rise'),standing=has('stand'),hugs=has('hug'),stool=has('stool'),kneel=has('kneel'),ready_=has('ready')
+ const W=new Float32Array(MOST),R=new Int32Array(MOST),S:Float32Array[]=[],bodies_:Bodies=compiled(slots)??scripted(slots),slotOf=new Int32Array(slots),after=new Float32Array(slots*5),copies=new Uint8Array(slots),dressed=new Int32Array(lines_all).fill(-1),filmed=new Uint8Array(lines_all);let asked=0
  const lens:Lens={x:0,y:1e9,z:0,zoom:1,planes:new Float32Array(16)},clipM=new T.Matrix4(),state={now:0,x:0,z:0,mood:undefined as Mood|undefined},cost={ms:0,figures:0,triangles:0,shadow:0,moving:0}
  // What this one does now. The bones follow for all of a picture at once, see crowd-body.ts, and what hangs on them in settle.
  // Nobody stops dead at the end of what his neck does.
@@ -404,14 +404,16 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   // exciting, and nobody who walks or lies on a rail.
   const at_ease=p.walk||p.sits!==undefined?0:(n.act==='rail'?.45:.85)*calm_*(1-.6*m_.hush)*(1-.7*min(1,o.tied));recorded(real,now,p.phase,n.seated)
   if(at_ease){o.shift=held(.6*o.shift+real[0]*22*at_ease,1.7);o.lean-=held(.7*real[1],.10)*at_ease;o.sway+=held(real[2],.09)*at_ease*flip}
-  let count=0,sum=0,rx=0,ry=0,phone=0,cup=0,paper=0,beats=0,reaches=0,tall=0
+  let count=0,sum=0,rx=0,ry=0,phone=0,lifts=0,cup=0,paper=0,beats=0,reaches=0,tall=0
   for(let j=0;j<o.count;j++){
    const w=o.weight[j],a=q.poses[o.pose[j]];if(w<.002||!(a>=0))continue
    const id=o.pose[j];if(applause.has(id))beats+=w;else if(aloft.has(id))reaches+=w;W[count]=w;// The arm goes round the one who stands there, and not always round whoever is on the right.
    const own_=id===0?turnsOf[i]:id===hugs&&n.side*flip<0?otherArm(q.turns,a*104):id===stool&&p.has==='seat'?onChair(q.turns,a*104,q.joints):undefined;S[count]=own_??q.turns;R[count++]=own_?0:a*104;sum+=w
    const stands=!n.seated||upright.has(id);if(stands&&id!==stool&&id!==kneel)tall+=w;if(id===stool||id===kneel){ry+=w*(id===stool?p.has==='seat'?chairHip:stoolHip:hypot(q.joints[66]-q.joints[60],q.joints[67]-q.joints[61],q.joints[68]-q.joints[62])+.055);continue}rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?(rises?rises[a]:0)-q.floor:id===risen?.72:.53)
-   if(phones.has(id)||id===0&&n.act==='phone')phone+=w;if(cups.has(id)||id===0&&n.act==='cup')cup+=w;if(papers.has(id)&&n.absent)phone+=w;else if(papers.has(id)||id===0&&n.act==='read'||id===trays)paper+=w
+   if(filming.has(id))lifts+=w;if(phones.has(id)||id===0&&n.act==='phone')phone+=w;if(cups.has(id)||id===0&&n.act==='cup')cup+=w;if(papers.has(id)&&n.absent)phone+=w;else if(papers.has(id)||id===0&&n.act==='read'||id===trays)paper+=w
   }
+  // Held up before the eyes a telephone lies between the fingertips, lower down in the palm. The pose says which: the bones are laid only after everybody has been drawn.
+  filmed[slot]=+(lifts>.72*sum)
   // A waiter never puts the tray down.
   if(p.job==='waits')paper=sum
   if(!count){W[0]=sum=1;S[0]=turnsOf[i]??q.turns;R[count++]=0;ry=n.seated?.53:0}
@@ -584,7 +586,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  })
  const P=new T.Vector4(),inSun=(p:{x:number,y:number,z:number})=>{P.set(p.x,p.y+.9,p.z,1).applyMatrix4(clipM);return abs(P.x)<=1.08&&abs(P.y)<=1.08&&abs(P.z)<=1}
  // What somebody has on, and what the hand holds only while the arm is up with it.
- const holds=(p:Guest,w:number)=>{const at=w*wide*4+56*4,a:Wear[]=(p.wears??[]).filter(k=>k!=='phone'&&k!=='film'&&k!=='cup');if(data[at]>.3)a.push(data[at+21]>1.28?'film':'phone');if(data[at+1]>.3)a.push('cup');return a}
+ const holds=(p:Guest,w:number)=>{const at=w*wide*4+56*4,a:Wear[]=(p.wears??[]).filter(k=>k!=='phone'&&k!=='film'&&k!=='cup');if(data[at]>.3)a.push(filmed[w]?'film':'phone');if(data[at+1]>.3)a.push('cup');return a}
  const use=(pass:0|1)=>{mesh._multiDrawStarts=starts[pass];mesh._multiDrawCounts=counts[pass];mesh._multiDrawCount=shown[pass];mesh._indirectTexture=pass?cast:picked}
  mesh.onBeforeRender=()=>use(0)
  // Only those in the small picture of the sun that follows the pair throw a shadow of their own.

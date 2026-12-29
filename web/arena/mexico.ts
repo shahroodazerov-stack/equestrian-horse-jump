@@ -61,14 +61,14 @@ const known:readonly (readonly [string,number,number,number,number,number?])[]=[
 export const mexico:Setting={fair:null,land:{plants:known.map(([name,x,z,h,w,own],i)=>({kind:'olive' as const,name,x,z,h:h*(.96+.1*lot(i,81)),w:w*.5,yaw:6.28*lot(i,82),tint:own??.72+.42*lot(i,83)})),city,town:b=>built.some(([x,z])=>Math.hypot(b.p[0]-x,b.p[1]-z)<34)||b.h>55?undefined:b,keep:(x,z,h)=>h>0||!(x>-69&&x<104&&z>-82&&z<186),earth:0x9a8a66},whole:function*(s:Stage){
  const {low,floor:f}=s,{k,end}=works(s,22,[4096,2048]),{b}=k,g=garden(s,22),sail=sailcloth(low),t=tour(s,k,22,'CIUDAD DE MÉXICO','CAMPO MARTE',g),{plain,dine}=t,navy_='#1c2848'
  // The firms of the week in their own colours: navy, red, black, white, turquoise.
- const firm=(i:number)=>[plain(0,navy_,'#f2f3f1'),plain(2,'#cf2433','#f8f4ee'),plain(1,'#17181b','#f1efe9'),plain(0,navy_,'#f2f3f1'),plain(4,'#f1f1ed','#9c2338'),plain(3,'#1f5b47','#f3eedd')][((i%6)+6)%6],at=(x:number,z:number)=>where(f,x,z)
+ const firm=(i:number,worn=0)=>{const [n,paper,ink]=([[0,navy_,'#f2f3f1'],[2,'#cf2433','#f8f4ee'],[1,'#17181b','#f1efe9'],[0,navy_,'#f2f3f1'],[4,'#f1f1ed','#9c2338'],[3,'#1f5b47','#f3eedd']] as [number,string,string][])[((i%6)+6)%6];return plain(n,paper,ink,768,128,worn)},at=(x:number,z:number)=>where(f,x,z)
  // ---- the ground round the ring: grass that a thousand shoes walked thin, and gravel behind the galleries ----
  sheet(s,sanded({colour:0x8f8a60,ridden:.35,damp:.3,big:1.6}),[[-61,-54],[-42.2,-54],[-42.2,97],[-61,97]],.012,'Trodden grass');sheet(s,sanded({colour:0xa79c84,ridden:.4,damp:.35,big:1.8}),[[60.4,-60],[76,-60],[76,92],[60.4,92]],.01,'Gravel');sheet(s,sanded({colour:0xa79c84,ridden:.4,damp:.35,big:1.8}),[[-34,75.6],[30.4,75.6],[33,72.6],[42,68.8],[60.4,68],[60.4,95],[-34,95]],.011,'Gravel behind the gate')
  level(k,paint('timber',0x6d6459),[[-24,-57.9],[34.6,-57.9],[34.6,-57.3],[-24,-57.3]],.03);yield
  // ---- the rail: boards that lean back, and on the west a second row before the feet of the people ----
- const G0=at(39.1,60),G1=at(28.4,60),NW=at(-41,-57),NE=at(41,-57),SE=at(41,60);boards(k,f,{from:.3,to:NW-.2,h:.96,wide:4.4,out:.10,lean:.30,back:0x2a2d33,paper:0x1c2848,face:i=>firm(i%9===4?2:i%9===7?4:i%4===1?5:i%3===2?1:0)})
- boards(k,f,{from:NW+.3,to:NE-.3,h:.98,wide:4.1,out:.08,back:0x2a2d33,paper:0x1c2848,face:i=>firm([0,4,0,2,1,0,5][i%7])});boards(k,f,{from:NE+.3,to:SE-1.8,h:.98,wide:4.6,out:.08,back:0x2a2d33,paper:0x1c2848,face:i=>firm([2,2,0,1,0,4,0,1][i%8])})
- boards(k,f,{from:SE+.1,to:G0,h:.98,wide:1.9,out:.08,back:0x2a2d33,face:()=>firm(0)});boards(k,f,{from:G1,to:G1+69.1,h:.98,wide:4.3,out:.08,back:0x2a2d33,paper:0x1c2848,face:i=>firm([1,0,4,0,2,0][i%6])});yield
+ const G0=at(39.1,60),G1=at(28.4,60),NW=at(-41,-57),NE=at(41,-57),SE=at(41,60);boards(k,f,{from:.3,to:NW-.2,h:.96,wide:4.4,out:.10,lean:.30,back:0x2a2d33,paper:0x1c2848,face:i=>firm(i%9===4?2:i%9===7?4:i%4===1?5:i%3===2?1:0,1+i%3)})
+ boards(k,f,{from:NW+.3,to:NE-.3,h:.98,wide:4.1,out:.08,back:0x2a2d33,paper:0x1c2848,face:i=>firm([0,4,0,2,1,0,5][i%7],1+i%3)});boards(k,f,{from:NE+.3,to:SE-1.8,h:.98,wide:4.6,out:.08,back:0x2a2d33,paper:0x1c2848,face:i=>firm([2,2,0,1,0,4,0,1][i%8],1+i%3)})
+ boards(k,f,{from:SE+.1,to:G0,h:.98,wide:1.9,out:.08,back:0x2a2d33,face:()=>firm(0,2)});boards(k,f,{from:G1,to:G1+69.1,h:.98,wide:4.3,out:.08,back:0x2a2d33,paper:0x1c2848,face:i=>firm([1,0,4,0,2,0][i%6],1+i%3)});yield
  // ---- the three galleries ----
  const north_=gallery(k,{x:5.5,z:-58,yaw:0,cloth:'gnggggggng',eave:5.0,ridge:8.2,crest:4.6,deep:14.5,back:4.6,tiers:4},dine,sail);yield
  const east=gallery(k,{x:45,z:-1.4,yaw:-PI/2,cloth:'gnngggggngggggnng',eave:6.0,ridge:9.5,crest:4.2,deep:15,back:4.6,shade:[3,4.4],tiers:5},dine,sail);yield

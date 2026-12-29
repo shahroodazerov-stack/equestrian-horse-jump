@@ -4,6 +4,7 @@
 // a lawn before it, at the far end the public, and behind the gate the board with the clock.
 //   wellington-gate   the board, the terraces, the lane and the two gazebos in the ring
 import * as T from 'three'
+import {Color} from 'three'
 import {rand} from '../mesh'
 import {Face} from './joinery'
 import type {Setting} from './places'
@@ -11,7 +12,7 @@ import {lamp} from '../bulbs'
 import {floods} from '../light/floods'
 import {hedge,palms as potted} from './ring-props'
 import {bleacher,deck,tower} from './real/bleacher'
-import {along,band,boards,paddock,where} from './real/boards'
+import {along,band,boards,paddock,used,where} from './real/boards'
 import {chairs,plainChairs,table} from './real/furniture'
 import {garden,lot} from './real/garden'
 import {masts} from './real/masts'
@@ -78,8 +79,8 @@ export const wellington:Setting={fair:null,land:{plants:[
  level(k,paint('canvas',0x3f7a44),[[-48.2,-14.5],[-40,-14.5],[-40,10.5],[-48.2,10.5]],.06);yield
  // ---- the rail ----
  const at=(x:number,z:number)=>where(f,x,z),A=at(-39.3,36),B=at(-39.3,-43),D=at(31.5,-50.3),E=at(40.6,53),G=at(35.5,60),names=boardsAt(19)
- const pic=(i:number,paper:string,ink:string)=>k.print.face('rail'+i+paper,512,128,(c,w,h)=>{const q={...names[i%names.length],paper,ink};if(i===0)letter(Object.assign(c,{fillStyle:paper}),q,w,h,.5);paintBoard(c,q,w,h)}),plain:[string,string][]=[['#f3f2ec','#1d3b34'],['#1b2a4a','#eef0f2'],['#f3f2ec','#22345c'],['#0f5a45','#f1f3ee']]
- const show=(o:number)=>(i:number)=>{const q=(i*5+o)%7;return q===2||q===5?undefined:pic((i+o)%names.length,...plain[(i*3+o)%4])}
+ const pic=(i:number,paper:string,ink:string,worn=0)=>k.print.face('rail'+i+paper+(worn||''),512,128,(c,w,h)=>{const q={...names[i%names.length],paper,ink};if(i===0)letter(Object.assign(c,{fillStyle:paper}),q,w,h,.5);paintBoard(c,q,w,h);if(worn)used(c,w,h,worn*7+i,'214,200,176')}),plain:[string,string][]=[['#f3f2ec','#1d3b34'],['#1b2a4a','#eef0f2'],['#f3f2ec','#22345c'],['#0f5a45','#f1f3ee']]
+ const show=(o:number)=>(i:number)=>{const q=(i*5+o)%7;return q===2||q===5?undefined:pic((i+o)%names.length,...plain[(i*3+o)%4],1+i%2)}
  boards(k,f,{from:.6,to:A,h:.76,wide:3.05,face:show(0)});
  // Diodes on the other three sides, each side its own picture: slate green before the clubs, a lighter green for the public.
  const words=(paper:string,list:readonly (readonly [string,number,string])[])=>(c:CanvasRenderingContext2D,w:number,h:number)=>{c.fillStyle=paper;c.fillRect(0,0,w,h);c.fillStyle='#eef3ee';c.textBaseline='middle';c.textAlign='center';for(const [t,x,font] of list){c.font=font.replace('H',`${round(h*.54)}px`);c.fillText(t,w*x,h*.53)}},wide='600 H "Archivo Variable",Archivo,sans-serif',book='640 H Besley,Georgia,serif',thin='500 H "Barlow Condensed",sans-serif'
@@ -141,9 +142,11 @@ export const wellington:Setting={fair:null,land:{plants:[
  for(const [i,h] of heapsOf(s.c).entries())if(h.what==='pineapples')for(const [j,[x,z,tall]] of pines.entries()){const S=Math.sin(h.turn),C=Math.cos(h.turn);pineapple(k,h.x+x*C+z*S,h.z-x*S+z*C,tall,i*7+j*.37)}
  // ---- what grows along the edge ----
  // Clusia before the wall of the terraces, clipped at the height of a man's chest, and in front of it whatever flowers this week.
+ // Its leaf is thick and yellowish and stands in the open sun: twice as light as the citrus it is cut from.
+ const clusia=[[2.1,1.85,.62],[1.8,1.75,.55],[2.3,1.9,.80]].map(c=>new Color(...c as [number,number,number]));
  for(const [x0,x1] of [[lane.x-12.4,lane.x-3],[lane.x+3,lane.x+12.4]] as const){
   // Pieces as long as a man, planted in different years: none is quite as high as the next.
-  for(let x=x0,i=0;x<x1-.4;i++){const w=min(x1-x,1.7+1.3*lot(i,x0,5));g.put(hedge(w+.14,1.36+.34*lot(i,x0,6),'plain','citrus',[0xffffb8,0xf4ffb0,0xffffc6][i%3]),x+w/2,61.75+.12*lot(i,8),PI);x+=w}
+  for(let x=x0,i=0;x<x1-.4;i++){const w=min(x1-x,1.7+1.3*lot(i,x0,5));g.put(hedge(w+.14,1.36+.34*lot(i,x0,6),'plain','citrus',clusia[i%3]),x+w/2,61.75+.12*lot(i,8),PI);x+=w}
   for(let x=x0+.6,i=0;x<x1-2;i++){const w=2.6+3.4*lot(i,x0),near=abs(x-lane.x)<6.5;g.row([x,60.95],[min(x+w,x1-.4),60.95],i%3!==1&&!near?{leaf:'fern',h:.86,wide:.4,thick:3.4,cards:8,tint:0xd3e8b4}:{leaf:'citrus',h:.92,wide:.35,thick:4,tint:0xb4d192,flower:'hydrangeas',dye:i%4===2||near?[0xf1f2ee,0xe6ecdf]:[0xa9b9ea,0x94aeea,0xbfc6ee],every:near?1:2});x+=w+(near?.2:.5+1.6*lot(i,3))}
  }
  for(const [x,z,q] of [[-46.5,-49,5.4],[-41.2,-46.2,4.2],[24.4,-54.6,5.2],[41.5,-44.5,4.6],[-42.6,38.4,4.4],[37.5,63.8,0]] as const)if(q)g.put(potted([0,0,q],[1.1,.7,q*.72]),x,z,lot(x,z)*6)

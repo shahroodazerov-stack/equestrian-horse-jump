@@ -62,7 +62,7 @@ export const miami:Setting={fair:null,land:{city,woods:'dune',plants:wild,sown:p
  boards(k,f,{from:P0+.3,to:P1-.3,h:1.02,wide:6.1,out:.06,face:leaves,back:navy,paper:navy})
  panels(k,f,{from:P1+.3,to:P2-.3,h:1.0,colour:0x1d4a37,cap:0xa9865c,out:.1});hoarding(k,[[-17.3,-24.25],[20.6,-24.25]],{h:1.05,wide:3.35,pic:i=>names(i<3?[2,0,4][i]:[6,3][i%2]),cloth:i=>i<3?navy:red,out:-1})
  boards(k,f,{from:P2+.3,to:P3-.3,h:1.03,y:-.02,wide:5.4,out:.06,face:sea,back:0xdcdedb,paper:0x5b6562,cap:0x2c5552});/* nothing behind it: in the photographs one sees people and sea over its edge */
- boards(k,f,{from:at(9.2,59),to:at(-18.5,59),h:.92,wide:4.8,out:.06,face:i=>t.plain([2,0,1][i%3],'#eef0f0','#9fb0bf'),back:0xeef0f0,paper:0xeef0f0});pickets(k,[9.4,60.2],[10.2,60.2]);pickets(k,[17.6,60.2],[20.6,60.2]);yield
+ boards(k,f,{from:at(9.2,59),to:at(-18.5,59),h:.92,wide:4.8,out:.06,face:i=>t.plain([2,0,1][i%3],'#eef0f0','#9fb0bf',768,128,1+i%2),back:0xeef0f0,paper:0xeef0f0});pickets(k,[9.4,60.2],[10.2,60.2]);pickets(k,[17.6,60.2],[20.6,60.2]);yield
  // ---- the town side: a hundred and ten metres of white tent on posts, ferns along its front ----
  const T0=21.9,L=110,mid=10;t.tent({side:-1,front:T0,wide:15.4,long:L,mid,eave:3.12,rise:2.15,closed:[8,6],signs:[],dressed:true,bars:[[-34,-22],[2,12],[30,38]]})
  for(let z=mid-L/2+6.6;z<mid+L/2-8.4;z+=low?4.6:2.3)g.row([-T0+.25,z+(low?4.4:2.2)],[-T0+.25,z],{leaf:lot(z,1)<.75?'fern':'strap',h:.62+.12*lot(z,2),wide:.42,thick:low?3:4.4,y:.5,tint:0xe4f2cc,gain:2.1})

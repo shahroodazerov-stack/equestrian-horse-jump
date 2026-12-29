@@ -7,7 +7,7 @@ import {clear,type Print} from '../parts'
 import {boardsAt,letter,paintBoard,type Sponsor} from '../sponsors'
 import {paint} from '../surfaces'
 import {bleacher,deck,tower} from './bleacher'
-import {hung as creased} from './boards'
+import {hung as creased,used} from './boards'
 import {chairsOf,linen,plainOf,shell} from './furniture'
 import {lot,type garden} from './garden'
 import {alloy,pavilion} from './pavilion'
@@ -25,13 +25,16 @@ const hired:Record<number,{cloth?:number,shell?:number,wood?:number,pad?:number,
 export type Tour=ReturnType<typeof tour>
 export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:ReturnType<typeof garden>){
  const {b,low}=k,A=alloy(),tag='tour'+site,houses=boardsAt(site),tables:At[]=[],seats:At[]=[],inside=room(s,k,g)
+ // The sand of the ring as it dries on a board.
+ const flown=({21:'198,193,182',22:'146,134,100',23:'190,152,112'} as Record<number,string>)[site]
  // The name of the town in white on navy, and the houses that pay for the show in between.
- const names=(i:number,wide=512,high=128)=>{const q=i%7,c=[navy_,'#f3f3ef',red_][[0,1,0,2,0,1,2][q]];return k.print.face(tag+q+wide,wide,high,(d,w,h)=>{d.fillStyle=c;d.fillRect(0,0,w,h);if(q===0||q===4){d.fillStyle='#f4f5f3';d.textAlign='center';d.textBaseline='middle';d.font=`700 ${round(h*.40)}px "Archivo Variable",Archivo,sans-serif`;d.fillText(q?ground:town,w/2,h*.53,w*.9)}
-  else{const m={...houses[(q*2+1)%houses.length],paper:c,ink:c==='#f3f3ef'?navy_:'#f4f5f3'};if(q===2)letter(Object.assign(d,{fillStyle:c}),m,w,h,.5);else paintBoard(d,m,w,h)}})}
+ const names=(i:number,wide=512,high=128,worn=0)=>{const q=i%7,c=[navy_,'#f3f3ef',red_][[0,1,0,2,0,1,2][q]];return k.print.face(tag+q+wide+(worn?'w'+worn:''),wide,high,(d,w,h)=>{d.fillStyle=c;d.fillRect(0,0,w,h);if(q===0||q===4){d.fillStyle='#f4f5f3';d.textAlign='center';d.textBaseline='middle';d.font=`700 ${round(h*.40)}px "Archivo Variable",Archivo,sans-serif`;d.fillText(q?ground:town,w/2,h*.53,w*.9)}
+  else{const m={...houses[(q*2+1)%houses.length],paper:c,ink:c==='#f3f3ef'?navy_:'#f4f5f3'};if(q===2)letter(Object.assign(d,{fillStyle:c}),m,w,h,.5);else paintBoard(d,m,w,h)}if(worn)used(d,w,h,site*31+worn,flown)})}
  type Pic=ReturnType<Print['face']>
  const show=(f:Face,u0:number,u1:number,v0:number,v1:number,o:number,p:Pic)=>k.print.quad(f.at(u0,v0,o),f.at(u1,v0,o),f.at(u1,v1,o),f.at(u0,v1,o),p)
  // One house in one colour, for the boards that carry a single name all along a side.
- const plain=(n:number,paper:string,ink:string,wide=768,high=128)=>k.print.face(tag+'plain'+n+paper+wide,wide,high,(c,w,h)=>{c.fillStyle=paper;c.fillRect(0,0,w,h);letter(c,{...houses[n],paper,ink},w,h,.5)})
+ // `worn`: which of a few states it is in after three days at a rail, 0 fresh from the printer, for what hangs out of reach.
+ const plain=(n:number,paper:string,ink:string,wide=768,high=128,worn=0)=>k.print.face(tag+'plain'+n+paper+wide+(worn?'w'+worn:''),wide,high,(c,w,h)=>{c.fillStyle=paper;c.fillRect(0,0,w,h);letter(c,{...houses[n],paper,ink},w,h,.5);if(worn)used(c,w,h,site*17+worn,flown)})
  // A name in two lines, the way it is set where the cloth is narrow.
  const stack=(c:CanvasRenderingContext2D,m:Sponsor,x:number,y:number,w:number,size:number,ink:string)=>{
   const t=m.name.split(' '),n=t.length>2&&t[0].length<t[t.length-1].length?2:1,lines=t.length>1?[t.slice(0,n).join(' '),t.slice(n).join(' ')]:t,font=(q:number)=>{c.font=`${[700,600,800,600][m.face??0]} ${round(q)}px ${['"Archivo Variable",Archivo','Besley','"Barlow Condensed"','Saira'][m.face??0]},sans-serif`}

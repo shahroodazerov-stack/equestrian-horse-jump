@@ -173,7 +173,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
  out.push(...atTheRail(upright,strolling,lists.rail,sold,floorOf(course)))
  // At a board without seats behind it they come for the horse and nobody turns the back to it. Those in front have both arms on it.
  for(const p of people)if(p.watches&&free(p)){
-  const r=rand(place(p)^9173),films=r()<.40,q=guest(p,!films&&(p.watches==='leans'?r()<.8:r()<.5)?'rail':'standing',r);if(films)q.films=true;if(q.sheet==='rail'){const arms=leaning.includes(q.who!),free_=leaning.filter(i=>(lists.rail[i]??0)>0&&!double(i,p,'rail'))
+  const r=rand(place(p)^9173),films=r()<.22,q=guest(p,!films&&(p.watches==='leans'?r()<.8:r()<.5)?'rail':'standing',r);if(films)q.films=true;if(q.sheet==='rail'){const arms=leaning.includes(q.who!),free_=leaning.filter(i=>(lists.rail[i]??0)>0&&!double(i,p,'rail'))
    if(p.watches==='leans'&&!arms&&r()<.30&&free_.length)q.who=free_[floor(r()*free_.length)];else if(p.watches!=='leans'&&arms)q.who=[10,17,18][floor(3*r())]}
   if(films||q.who===10||p.watches==='leans')q.follow=.9+.3*r();out.push(q)
  }

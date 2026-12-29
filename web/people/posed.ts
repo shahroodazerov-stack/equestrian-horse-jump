@@ -69,7 +69,7 @@ export function castPosed(c:Course|undefined,list:Guest[],jobs:Guest[],lens:read
  const cool=coolness(c),site=c.circuit!.site,f=floorOf(c),dress=dressOf(c),crew=stops[site].crew,standing:Standing[]=[],gone=new Set<Guest>(),given:{x:number,z:number,o:One,dye?:number}[]=[]
  const wearing=(o:One)=>coats.has(idOf(o))?(cool>1.7?1:0):jumpers.has(idOf(o))?(cool<.25?0:cool<.95?.35:1):1
  // How often one sees somebody do that at a rail.
- const often:Record<Does,number>={stands:1,walks:.35,folded:1.1,phone:.55,films:.7,cup:.9,calls:.4,waves:.12,points:.4,holds:0}
+ const often:Record<Does,number>={stands:1,walks:.35,folded:1.1,phone:.55,films:.4,cup:.9,calls:.4,waves:.12,points:.4,holds:0}
  // The one whose last place is farthest away, and never the same stance twice in one picture.
  const ask=(x:number,z:number,own:number,work:boolean,beside?:string)=>{
   let best:One|undefined,far=-1e9;for(const [i,o] of book.people.entries()){

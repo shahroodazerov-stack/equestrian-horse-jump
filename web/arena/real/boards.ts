@@ -57,6 +57,20 @@ export function ribbed(c:CanvasRenderingContext2D,w:number,h:number,seed:number)
  for(let i=0;i<150;i++){const x=w*r(i,6),up=r(i,7)**2.6,y=h*(1-.34*up);c.fillStyle=`rgba(214,200,176,${(.10+.24*r(i,8)*(1-up)).toFixed(3)})`;c.beginPath();c.ellipse(x,y,1+5*r(i,9),.6+1.6*r(i,10),0,0,7);c.fill()}
  for(let i=0;i<7;i++){const x=w*r(i,11),y=h*(.45+.5*r(i,12)),l=w*(.01+.035*r(i,13));c.strokeStyle=`rgba(${r(i,14)<.5?'30,54,56':'228,240,236'},${(.12+.18*r(i,15)).toFixed(3)})`;c.lineWidth=.8+1.2*r(i,16);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+l*.5,y+h*.05*(r(i,17)-.5),x+l,y+h*.07*(r(i,18)-.5));c.stroke()}
 }
+// A flat sheet with a film on it that has stood at a ring for three days: the sky lies on it in slow bands because no sheet is quite flat, sand has
+// flown against its lower third and stuck where it was wet, a horse has been along it, and the film lifts at a corner.
+export function used(c:CanvasRenderingContext2D,w:number,h:number,seed:number,sand='206,199,186'){
+ const r=(i:number,j=0)=>lot([seed,i,j]),soft=(x:number,k:number)=>{const i=Math.floor(x),f=x-i,s=f*f*(3-2*f);return r(i,k)+(r(i+1,k)-r(i,k))*s}
+ for(let i=0,n=4+Math.floor(3*r(0,1));i<n;i++){const x=w*(i+r(i,2))/n,d=w*(.03+.09*r(i,3)),lean=h*(.5*r(i,4)-.25),e=r(i,5)<.62?'232,240,246':'6,10,16',a=(.035+.075*r(i,6)).toFixed(3),g=c.createLinearGradient(x-d,0,x+d,lean);g.addColorStop(0,`rgba(${e},0)`);g.addColorStop(.35+.3*r(i,7),`rgba(${e},${a})`);g.addColorStop(1,`rgba(${e},0)`);c.fillStyle=g;c.fillRect(0,0,w,h)}
+ for(let x=0;x<w;x+=2){const u=x/h,t=h*(.10+.22*soft(u*.7,20)+.10*soft(u*3.1,21)+.05*soft(u*17,22)),a=.14+.30*soft(u*.5,23),g=c.createLinearGradient(0,h-t,0,h);g.addColorStop(0,`rgba(${sand},0)`);g.addColorStop(.6,`rgba(${sand},${(a*.32).toFixed(3)})`);g.addColorStop(1,`rgba(${sand},${a.toFixed(3)})`);c.fillStyle=g;c.fillRect(x,h-t,2.5,t)}
+ // Lumps that flew: a grain, a splash, and now and then one with a tail.
+ for(let i=0,n=round(w*.16);i<n;i++){const x=w*(r(i,30)*.75+.25*r(Math.floor(i/9),31)),v=r(i,32)**2.1,y=h*(1-.62*v),q=h*(.003+.011*r(i,33)**2);c.fillStyle=`rgba(${r(i,34)<.8?sand:'92,84,72'},${(.14+.42*r(i,35)*(1-.6*v)).toFixed(3)})`;c.beginPath();c.ellipse(x,y,q*(1+.9*r(i,36)),q,r(i,37)*3,0,7);c.fill()}
+ for(let i=0;i<4;i++){const x=w*r(i,40),y=h*(.30+.5*r(i,41)),l=h*(.15+.7*r(i,42));c.strokeStyle=`rgba(${r(i,43)<.5?'238,240,240':'20,22,26'},${(.10+.18*r(i,44)).toFixed(3)})`;for(let j=0;j<3;j++){c.lineWidth=.5+1.1*r(i,45+j);c.beginPath();c.moveTo(x+j*2,y+j*2.3);c.quadraticCurveTo(x+l*.5,y+h*.05*(r(i,48)-.5)+j*1.6,x+l*(.8+.2*r(i,50+j)),y+h*.09*(r(i,49)-.5)+j*2);c.stroke()}}
+ // The joints at both ends, a screw in each corner, and the corner that lets go.
+ c.fillStyle='rgba(6,9,12,.30)';c.fillRect(0,0,1.6,h);c.fillRect(w-1.6,0,1.6,h);c.fillStyle='rgba(255,255,255,.10)';c.fillRect(1.6,0,1.2,h)
+ for(const [x,y] of [[.012,.08],[.988,.08],[.012,.90],[.988,.90]] as const){c.fillStyle='rgba(150,154,158,.8)';c.beginPath();c.arc(w*x,h*y,max(1,h*.013),0,7);c.fill()}
+ if(r(7,60)<.45){const e=r(7,61)<.5,x=e?0:w,k=(e?1:-1)*h*(.10+.12*r(7,62)),g=c.createLinearGradient(x,0,x+k,h*.2);g.addColorStop(0,'rgba(255,255,255,.30)');g.addColorStop(.7,'rgba(255,255,255,.04)');g.addColorStop(1,'rgba(0,0,0,.22)');c.fillStyle=g;c.beginPath();c.moveTo(x,0);c.lineTo(x+k,0);c.lineTo(x,Math.abs(k)*.8);c.fill()}
+}
 export type Boards=Run&{wide?:number,h:number,y?:number,out?:number,thick?:number,lean?:number,back?:number,face:(i:number)=>number[]|undefined,paper?:number,cap?:number}
 export function boards(k:Works,f:Floor,p:Boards){
  const {b,low}=k,back=paint('fibre',p.back??0xd8d6cd),edge=paint('zinc',0xaeb3b5),y=p.y??.06,out=p.out??.12,th=p.thick??.04;let i=0
