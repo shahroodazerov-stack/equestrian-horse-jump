@@ -33,7 +33,7 @@ import type {Built,Stage} from './stage'
 import {stadiumRoof} from './stadium-roof'
 import {stamp,works,type At,type Works} from './works'
 const {sin,cos,PI,min,max,round,abs,hypot,atan2,floor}=Math
-const green=0x0d4a36,dark=0x23292b,tile=[0xb35c42,0xb86146,0xab553d],metal=0x8c4032,beige=0xc9b795,brick=0x84553f,plaster=0xf0eade,beam=0x35261f
+const green=0x0d4a36,dark=0x23292b,tile=[0xb0634b,0xb56950,0xa95d47],metal=0x8c4032,beige=0xc9b795,brick=0x84553f,plaster=0xf0eade,beam=0x35261f
 const S=(name:string,paper:string,ink:string,face:0|1|2|3=0):Sponsor=>({name,paper,ink,face})
 // Who has booked the boards. All invented; colours and places are those of the show in September.
 const house=S('ARNSBECK','#0f4a33','#dcc77e',1),rail=S('STRATHLINE','#f2f2ef','#c0202b',2),gas=S('HOLLET','#1b4f9c','#ffffff',2),air=S('Foothill Air','#1a8f86','#ffffff',0),trust=S('MIDNAPORE TRUST','#14294a','#f3f4f4',1),feed=S('Sheep River Feeds','#e7b92f','#2b2a26',2),drill=S('DE WINTON DRILLING','#f2f2ef','#1f5a40',2),tools=S('TURNER VALLEY TOOL','#d9621f','#ffffff',2),elk=S('Elkana Homes','#f2f2ef','#2d3b45',1)
@@ -268,8 +268,13 @@ function clubs(s:Stage){
   // The name of the house on the boards, our bay over his fence between the two words.
   for(const [i,t] of [[2,'SPRUCE'],[4,'MEADOWS']] as const){const q=print.face('hall'+t,320,84,western(t,'#efeae0','#2f2723',.62)),u=U(i)+1.96;print.quad(f.at(u-1.6,6.50,.05),f.at(u+1.6,6.50,.05),f.at(u+1.6,7.34,.05),f.at(u-1.6,7.34,.05),q)}
   {const q=print.face('hallbay',120,84,jumping('#efeae0','#2f2723')),u=U(3)+1.96;print.quad(f.at(u-.6,6.50,.05),f.at(u+.6,6.50,.05),f.at(u+.6,7.34,.05),f.at(u-.6,7.34,.05),q)}
-  // Fans of bunting on the rail: a red rim, a white and a blue ring, as they hang there in September.
-  if(!low)for(let i=0;i<10;i++){const u=U(0)+1.3+i*2.36,n=9;for(const [R0,R1,c] of [[.78,1.02,0xb3252f],[.46,.78,0xf0eee8],[.0,.46,0x24386f]] as const)for(let j=0;j<n;j++){const p=(R:number,t:number):P3=>f.at(u-R*cos(PI*t),4.40-R*.92*sin(PI*t),.94+.035*(((t*n)|0)%2)+.03*(1-R));const m=paint('canvas',c);b.leaf(m,p(R1,j/n),p(R1,(j+1)/n),p(R0,(j+1)/n),p(R0,j/n))}}
+  // Fans of bunting on the rail, one against the next, as they hang there in September: five rings from the red heart to the red hem,
+  // gathered at the rail and open below. The wind has turned a pleat over here and there, and no two hang equally deep.
+  if(!low)for(let i=0;i<10;i++){const w=lot([i*3+1,7,2],6),v=lot([i*5+2,3,9],6),u=U(0)+1.3+i*2.36+.10*(v-.5),n=12,deep=.80+.12*w,tilt=.05*(v-.5);
+   const p=(R:number,j:number):P3=>{const t=j/n,a=PI*t,hem=R>.9?.035*cos(j*2.1+w*9):0;return f.at(u-R*cos(a),4.42-(R+hem)*deep*sin(a)*(1+.10*sin(a))+tilt*R*cos(a),.94+R*(.06*(j%2)+.03*sin(j*1.7+v*7))+.05*R*sin(a))};
+   for(const [R0,R1,c] of [[.94,1.15,0xb02a33],[.73,.94,0xeceae4],[.47,.73,0x2b3a6b],[.23,.47,0xeceae4],[0,.23,0xb02a33]] as const){const m=paint('canvas',c);for(let j=0;j<n;j++)b.leaf(m,p(R1,j),p(R1,j+1),p(R0,j+1),p(R0,j))}
+   // A small flag on a stick now and then, hanging straight down.
+   if(v>.62){const x=u+1.18,W_=paint('canvas',0xeceae4),R_=paint('canvas',0xb02a33);for(let q=0;q<3;q++){const y1=4.62-q*.20,y0=y1-.20,d=.03*sin(q*2.2+w*5);b.leaf(q===1?W_:R_,f.at(x-.13+d,y0-.02,1.03),f.at(x+.12+d,y0,1.08),f.at(x+.12,y1,1.06),f.at(x-.13,y1-.02,1.05))}}}
   // The box of the television: boards at its side and over it, a loggia with a sheet of glass before it, and below it a board with the horse of the place.
   {const a=-h,c=U(0),o=1.0,G=(u:number)=>12.0-.0*u;f.box(stone_,a,c,6.3,7.3,-2.3,o,'');f.boards(W,a,c,6.34,7.26,o+.01,.20);f.box(deck,a,c,7.26,7.36,-2.3,o+.06,'');f.box(dim,a,c,7.36,9.9,-2.3,-2.2,'k');rooms(k,f,a+.3,c-.2,7.4,2.3,-2.16,1.5,0x3b2d26,.10,mirror);f.box(dim,a,c,9.72,9.84,-2.3,o,'t')
    for(const u of [a,c-.16])f.box(stone_,u,u+.16,7.36,9.9,-2.3,o,'');f.box(post,a-.02,a+.2,0,12.0,o-.02,o+.16,'b');f.box(post,c-.2,c+.02,3.0,9.8,o-.02,o+.16,'b')
@@ -448,9 +453,9 @@ const belt:[number,number,number]=[.66,.68,.72],side:[number,number,number]=[1.0
 const leafy=(p:Plant):Plant=>({...p,dye:p.name!.startsWith('poplar')?[2.15,2.20,1.80]:p.name!.startsWith('giant')?[1.80,1.64,1.95]:p.name!.startsWith('oak')?[1.30,1.42,1.34]:[1.12,1.22,1.16]})
 // So many metres along the front of the great clubhouse and so many behind it.
 const behindHall=(u:number,d:number):Corner=>[55.2+u*cos(-2.228)-d*sin(-2.228),8.9-u*sin(-2.228)-d*cos(-2.228)]
-const trees:Plant[]=([...trunks.map(([x,z],i)=>{const h=[17.8,18.4,16.4,18.0,17.2,16.2][i];/* A grey trunk to twice the height of a rider, then leaves in heaps with sky between them, and every branch points up for itself. */return {...tree(x,z,h,i,[.92,.80,.96,.94,.82,.98][i],i%3===1?'poplar8+':'giant4b'),y:i%3===1?-.24*h:-.02*h}}).map(leafy),
+const trees:Plant[]=([...trunks.map(([x,z],i)=>{const h=[20.8,21.8,18.8,21.0,20.2,18.4][i];/* From the stand one sees grey trunks to twice the height of a rider, then upright heads, ragged at the top, all of one grey green, with sky between them. */return {...tree(x,z,h,i,[.60,.54,.64,.62,.56,.62][i],i%3===1?'poplar6+':'poplar5+'),y:-.02*h}}).map(leafy),
  // They have two or three stems from one root, and the lower ones lean out over the lawn.
- ...trunks.map(([x,z],i)=>{const h=[14.2,18.0,13.4,17.4,13.6,14.4][i],a=i*2.3;return {...tree(x+1.6*cos(a),z+1.6*sin(a),h,i+3,.90,i%2?'poplar8+':'giant4b'),y:i%2?-.34*h:-.05*h,tint:1.04}}).filter((_,i)=>i===1||i===4).map(leafy),
+ ...trunks.map(([x,z],i)=>{const h=[10.4,13.2,9.8,12.6,12.0,10.6][i],a=i*2.3;return {...tree(x+1.6*cos(a),z+1.6*sin(a),h,i+3,.54,'poplar5+'),y:-.05*h,tint:.98}}).filter((_,i)=>i===1||i===4).map(leafy),
  // Behind the great clubhouse they are older than the house and stand half as high again as its ridge, a spruce among them (0224).
  ...([[-19,20,24.5,'poplar0+'],[-13.5,25,19.5,'poplar2+'],[-7,31,21,'poplar1+'],[1.6,21,27.0,'poplar1+'],[7.6,24,25.0,'poplar0+'],[12.5,33,22,'poplar2+'],[18.2,22,23.5,'poplar0+'],[24,29,21,'poplar1+']] as const).map(([u,d,h,name],i)=>{const [x,z]=behindHall(u,d);return {...tree(x,z,h,i+7,.60,name),y:-.10*h,tint:.62+.10*(i%3),dye:[1.75,1.72,1.45] as [number,number,number]}}),
  ...([[-1.6,20,21.5],[-15.5,24,16.5],[14.6,27,18]] as const).map(([u,d,h],i):Plant=>{const [x,z]=behindHall(u,d);return {kind:'pine',x,y:0,z,w:h*.34,h,yaw:i*2.1,tint:.9}}),
