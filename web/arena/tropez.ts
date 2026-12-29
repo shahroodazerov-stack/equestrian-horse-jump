@@ -5,6 +5,7 @@
 import type {Corner} from '../../content/small'
 import {aloft} from './real/aloft'
 import {clock} from './real/craft'
+import {pleats} from './real/cabins'
 import {barrier} from './real/bits'
 import {truck} from './real/trailer-truck'
 import {garden} from './real/hedge'
@@ -103,7 +104,12 @@ function long(k:Work,s:Stage,green:Green){
  // Posts boxed in navy, a navy wall of the height of a table down the middle, dark curtains at the back.
  for(let i=0;i<=n;i++){const u=-half+2*half*i/n;f.box(B,u-.16,u+.16,v,v+2.95,-.16,.10,'bt');if(!low&&i<n){lamp(s.root,...f.at(u+half/n,v+2.7,-3),.22,.06,.22);lamp(s.root,...f.at(u+half/n,v+2.7,-8),.22,.06,.22)}}
  for(let i=0;i<n;i+=1){if(i%5===4)continue;const u=-half+2*half*i/n;f.box(B,u+.2,u+2*half/n-.2,v,v+1.1,-6.1,-5.95,'b')}
- curtain(k,f.turned(0,0,-d+.25,0),-half+.2,half-.2,v,v+2.8,0,paint('canvas',0x26345a),1.4)
+ // Navy cloth in pleats closes the back, with a way to the kitchen in every other bay: a frame, a leaf that swings, the light of the pass behind it.
+ // Between the ways stand sideboards with the glasses and what is left of the flowers, and a print of the show hangs over some of them.
+ {const g=f.turned(0,0,-d+.25,0),ways=Array.from({length:n>>1},(_,i)=>[-half+2*half*(2*i+1.18)/n,-half+2*half*(2*i+1.42)/n] as const);pleats(k,g,-half+.2,half-.2,v,v+2.85,0,paint('canvas',0x26345a),{seed:281,deep:.12,gaps:ways})
+  const O=paint('timber',0x5a4030),L_=paint('canvas',0xe9e6dc);for(const [i,[a,c]] of ways.entries()){for(const u of [a,c])g.box(B,u-.05,u+.05,v,v+2.3,-.03,.13,'b');g.box(B,a-.05,c+.05,v+2.22,v+2.3,-.03,.13,'');g.box(B,a,c,v+2.3,v+2.85,.0,.04,'k');g.sheet(paint('canvas',0xcabf9f),a+.05,v,c-.05,v+2.22,-.6);if(i%3)g.turned(a+.05,0,.05,-1.1-.2*lot([i,1,283])).box(B,0,(c-a)-.1,v+.02,v+2.18,0,.04,'b')
+   const m=c+.7,z=Math.min(half-.4,m+2.5);if(z-m<1)continue;g.box(O,m,z,v,v+.92,.18,.68,'b');g.box(L_,m-.05,z+.05,v+.92,v+.96,.14,.72,'b');if(!low){for(let j=0;j<9;j++){const u=m+.2+(z-m-.4)*lot([i,j,284]),o=.26+.32*lot([i,j,285]),p=g.at(u,v+.96,o);j%4===0?b.turn(paint('fibre',0x2b3a2a),p[0],p[2],[[.04,p[1]],[.04,p[1]+.18],[.014,p[1]+.25],[.014,p[1]+.31]],6):b.turn(paint('fibre',0xdfe5e4),p[0],p[2],[[.028,p[1]],[.006,p[1]+.02],[.006,p[1]+.09],[.036,p[1]+.13],[.030,p[1]+.19]],6)}}
+   if(i%2===0&&!low){const face=k.print.face('print in the tent '+(i>>1)%2,320,200,(p,w,h)=>{p.fillStyle='#e9e2d0';p.fillRect(0,0,w,h);const sky=p.createLinearGradient(0,0,0,h*.55);sky.addColorStop(0,(i>>1)%2?'#cf8d5b':'#8fb7c9');sky.addColorStop(1,'#efdcb4');p.fillStyle=sky;p.fillRect(8,8,w-16,h*.55);p.fillStyle='#2c6378';p.fillRect(8,h*.55,w-16,h*.22);p.fillStyle='#d9c08d';p.fillRect(8,h*.77,w-16,h*.23-8);p.fillStyle='#33492c';for(let j=0;j<9;j++){p.beginPath();p.ellipse(w*(.08+.11*j),h*(.56-.05*lot([j,i,286])),w*.075,h*(.05+.05*lot([j,i,287])),0,0,7);p.fill()}});g.box(O,m+.35,z-.35,v+1.35,v+2.55,.10,.14,'k');k.print.quad(g.at(m+.41,v+1.41,.145),g.at(z-.41,v+1.41,.145),g.at(z-.41,v+2.49,.145),g.at(m+.41,v+2.49,.145),face)}}}
  for(let i=0;i<4;i++)table(k,f,-half+.4+i*half/2,-half-.4+(i+1)*half/2,v,d-.3,low?2:3,41+i,[.9,.8,.92,.7][i])
  // Bay trees at the posts, and those who stand at the rail to see better.
  for(let i=1;i<n;i+=2){const p=f.at(-half+2*half*i/n+.55,v,-.45);b.turn(paint('fibre',0xcfcac0),p[0],p[2],[[.16,p[1]],[.2,p[1]+.4],[.17,p[1]+.38],[0,p[1]+.36]],8);b.pipe(paint('timber',0x5a4632),[[p[0],p[1]+.35,p[2]],[p[0],p[1]+1.15,p[2]]],.02,4);green.shrub(p[0],p[1]+1.0,p[2],.31,.62,'holly')}
@@ -184,7 +190,12 @@ function terraces(k:Work,s:Stage,green:Green){
  const {b}=k,f=new Face(b,0,0,-15.75,0)
  pergola(k,f,-14.1,.65,10.4,.55,31,green);pergola(k,f,8.95,15.4,10.4,.55,33,green)
  // A block in navy closes each end: the bar behind it.
- for(const [u0,u1] of [[-17.3,-14.15],[15.5,18.6]] as const){f.box(blue(),u0,u1,0,3.35,-5.2,.02,'b');const face=k.print.face('end block '+u0,420,420,(c,w,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,w,h);letter(c,houseOf(s.site),w,h*.5,.5,.9);c.fillStyle='#eae7de';c.textAlign='center';c.font='400 30px "Barlow Condensed",sans-serif';c.letterSpacing='4px';c.fillText('PAMPELONNE',w/2,h*.66)});k.print.quad(f.at(u0+.1,.2,.03),f.at(u1-.1,.2,.03),f.at(u1-.1,3.25,.03),f.at(u0+.1,3.25,.03),face)}
+ for(const [u0,u1] of [[-17.3,-14.15],[15.5,18.6]] as const){f.box(blue(),u0,u1,0,3.35,-5.2,.02,'b');const face=k.print.face('end block '+u0,420,420,(c,w,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,w,h);letter(c,houseOf(s.site),w,h*.5,.5,.9);c.fillStyle='#eae7de';c.textAlign='center';c.font='400 30px "Barlow Condensed",sans-serif';c.letterSpacing='4px';c.fillText('PAMPELONNE',w/2,h*.66)});k.print.quad(f.at(u0+.1,.2,.03),f.at(u1-.1,.2,.03),f.at(u1-.1,3.25,.03),f.at(u0+.1,3.25,.03),face)
+  // Painted boards on a frame: joints, a tin edge on top, a dark skirting, two lamps on arms over the print, a door on the side away from the ring.
+  const J=paint('steel',0x2c3a60),T=paint('steel',0xc9ccc9),K=paint('fibre',0x14181f);for(const [g,w] of [[f.turned(u0,0,-2.59,-PI/2),2.61],[f.turned(u1,0,-2.59,PI/2),2.61],[f.turned((u0+u1)/2,0,-5.2,PI),(u1-u0)/2]] as const){for(let u=-w+1.22;u<w-.2;u+=1.22)g.box(J,u-.007,u+.007,.14,3.35,0,.006,'kb');g.box(J,-w,w,2.43,2.445,0,.006,'k');g.box(K,-w,w,0,.13,0,.02,'kb')}
+  for(const [g,w] of [[f.turned(u0,0,-2.59,-PI/2),2.63],[f.turned(u1,0,-2.59,PI/2),2.63],[f.turned((u0+u1)/2,0,.02,0),(u1-u0)/2+.02],[f.turned((u0+u1)/2,0,-5.2,PI),(u1-u0)/2+.02]] as const)g.box(T,-w,w,3.33,3.39,-.06,.03,'');f.box(K,u0,u1,0,.13,.02,.04,'kb')
+  {const g=f.turned((u0+u1)/2+(u0<0?-1:1)*(u1-u0)/2,0,-3.6,(u0<0?-1:1)*PI/2);g.box(J,-.46,.46,.06,2.12,0,.035,'k');g.box(T,.30,.42,1.04,1.07,.035,.075,'');for(let v=1.62;v<1.98;v+=.06)g.box(K,-.30,.30,v,v+.025,.035,.04,'k')}
+  for(const u of [u0+.75,u1-.75]){b.bar(K,f.at(u,3.40,-.1),f.at(u,3.62,.45),.025,.025);f.turned(u,3.56,.47,0).box(K,-.16,.16,0,.07,-.05,.09,'')}}
  // Peaks behind the terraces: shops, the bar, the office of the show, five metres square, eighteen metres behind the flat roof.
  const g=new Face(b,0,0,-44.6,0);for(let i=1;i<7;i++){const u=-15.6+i*4.88,r=(j:number)=>lot([i,j,96])
   for(let j=0;j<(i<2?3:i<3?2:1);j++)pagoda(k,g.turned(0,0,-5.0*j,0),{u:u-(j?i<2?.12*j:.7:0),s:4.8,h:2.5,rise:3.25+.16*(r(1+j)-.5),v:.1,hem:.10,walls:'klr',mast:.06,cloth:snow})

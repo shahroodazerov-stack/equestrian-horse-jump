@@ -40,7 +40,7 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
  const signs:Sign[]=[],put:Put=(p,y,h,what,gain=.7)=>signs.push({p,y,h,what,gain})
  walk(s,b,glow,put);longhouse(s,b,glow,put);bridge(s,b,glow);const beat=night(s,b,glow)
  yield
- const small=leftSide(s,b,put,panes);gateSide(s,b,put)
+ const small=leftSide(s,b,put,panes,glow);gateSide(s,b,put)
  // Over the bridge to the stables and back, and along the back row of the left stand, where the doors to the rooms are.
  strolls(s.sc,[{way:deck.way,y:deck.y,n:9,wide:.9},{way:[[-53.1,-50],[-53.3,-20],[-53.1,10],[-53.2,39]],y:5.512,n:7,wide:.5}],{low,seed:2107})
  grounds(b,low)
@@ -99,8 +99,54 @@ function floods():LampOf[]{
 function masts(low:boolean):Burning[]{
  return poles.flatMap(({x,z,h,n})=>[...Array(low?1:n)].map((_,k):Burning=>({at:[x+(k-(n-1)/2)*.75,h-.05,z],aim:n>2?[x*.2,0,0]:[x*.8,0,z*.72],size:n>2?.30:.26,colour:n>2?[.93,.97,1]:[1,.88,.68],halo:3.4,power:n>2?1.5:1.0,glare:n>2?2.4:1})))
 }
+// ---------------------------------------------------------------- the middle of the left side
+// Between the two halves of the seats: a white wall with the door through which the officials come down to the sand, a floor over it, and
+// on two round pillars the long white pod of the jury, 1133 from the side, 0045 from the front. Behind its slanted panes one sees the
+// desk, the backs of the screens and those who judge.
+function middle(s:Stage,b:Body,g:Glow,panes:P3[][]){
+ const {low}=s,{r,guest}=guests(s,9311),white=paint('render',0xe2dfd8),pale=paint('stone',0xc6bda9),steel=paint('zinc',0xb2b4b6),dark=paint('render',0x15151a),seam=paint('render',0x8d8a84),floor_=paint('concrete',0x85827c),shell=paint('steel',0xe6e4de)
+ const z0=-9.2,z1=-1.9,mz=(z0+z1)/2,X=-45.5,deck=4.15
+ // The wall, in slabs with open joints, and in its middle the way through: a steel frame, two leaves with panes, a lamp over them.
+ const d0=mz-1.35,d1=mz+1.35,head=2.55;for(const [p,q] of [[z0,d0],[d1,z1]] as const){b.quad(white,[X,0,q],[X,0,p],[X,deck+.9,p],[X,deck+.9,q])}b.quad(white,[X,head,d1],[X,head,d0],[X,deck+.9,d0],[X,deck+.9,d1])
+ for(const y of [1.28,2.55,3.82])for(const [p,q] of y<2.5?[[z0,d0],[d1,z1]] as const:[[z0,z1]] as const)b.quad(seam,[X+.004,y-.009,q],[X+.004,y-.009,p],[X+.004,y+.009,p],[X+.004,y+.009,q]);for(let z=z0+1.22;z<z1;z+=1.22)if(z<d0||z>d1)b.quad(seam,[X+.004,0,z+.009],[X+.004,0,z-.009],[X+.004,deck+.9,z-.009],[X+.004,deck+.9,z+.009])
+ b.slab(steel,X-.16,head/2,d0+.05,.36,head,.10);b.slab(steel,X-.16,head/2,d1-.05,.36,head,.10);b.slab(steel,X-.16,head-.05,mz,.36,.10,d1-d0)
+ g.quad([[X-.30,.02,d1-.1],[X-.30,.02,d0+.1],[X-.30,head-.1,d0+.1],[X-.30,head-.1,d1-.1]],[[.030,.026,.024],[.022,.020,.020],[.105,.090,.070],[.135,.112,.086]])
+ for(const e of [-1,1]){const h=mz+e*.63;b.slab(dark,X-.26,1.2,h-.58,.05,2.4,.07);b.slab(dark,X-.26,1.2,h+.58,.05,2.4,.07);b.slab(dark,X-.26,.20,h,.05,.40,1.16);b.slab(dark,X-.26,2.36,h,.05,.09,1.16);b.slab(steel,X-.20,1.15,mz+e*.12,.04,.62,.03)}
+ g.quad([[X+.02,head+.16,mz+.5],[X+.02,head+.16,mz-.5],[X+.02,head+.24,mz-.5],[X+.02,head+.24,mz+.5]],[[1.5,1.35,1.1]])
+ // Cheeks that climb with the rows, coped with stone, a rail on them.
+ for(const [z,e] of [[z0-.17,-1],[z1+.17,1]] as const){const a=-44.36,c=-51.3,t=.17,h0=2.9,h1=6.55,P=(x:number,y:number,o:number):P3=>[x,y,z+o]
+  for(const o of [-t,t])see(b,white,P(a,0,o),P(c,0,o),P(c,h1,o),P(a,h0,o),[-47,2,z+o*40]);see(b,white,P(a,0,-t),P(a,0,t),P(a,h0,t),P(a,h0,-t),[-30,2,z]);see(b,pale,P(a+.03,h0+.06,-t-.05),P(c,h1+.06,-t-.05),P(c,h1+.06,t+.05),P(a+.03,h0+.06,t+.05),[-47,30,z]);for(const o of [-t-.05,t+.05])see(b,pale,P(a+.03,h0-.02,o),P(c,h1-.02,o),P(c,h1+.06,o),P(a+.03,h0+.06,o),[-47,3,z+o*40])
+  if(!low)for(let i=1;i<5;i++){const x=a+(c-a)*i/5,h=h0+(h1-h0)*i/5;for(const o of [-t-.004,t+.004])b.bar(seam,P(x,0,o),P(x,h,o),.014,.004,false)}
+  handrail(b,P(a-.1,h0+.05,0),P(c,h1+.05,0),low,.92);void e}
+ // The floor over the door: a parapet with glass on it, a table, and people who stand.
+ b.quad(floor_,[X,deck,z1],[X,deck,z0],[-51.2,deck,z0],[-51.2,deck,z1]);b.quad(white,[X-.22,deck,z0],[X-.22,deck,z1],[X-.22,deck+.9,z1],[X-.22,deck+.9,z0]);b.slab(pale,X-.11,deck+.93,mz,.34,.06,z1-z0)
+ for(let i=0;i<=(low?2:6);i++)b.slab(steel,X-.11,deck+1.16,z0+.1+(z1-z0-.2)*i/(low?2:6),.04,.42,.04);b.pipe(steel,[[X-.11,deck+1.38,z0+.05],[X-.11,deck+1.38,z1-.05]],.03,low?4:7);panes.push([[X-.11,deck+.98,z0+.1],[X-.11,deck+.98,z1-.1],[X-.11,deck+1.34,z1-.1],[X-.11,deck+1.34,z0+.1]])
+ for(let i=0;i<5;i++)b.slab(white,-51.2-.36*i,deck+.135+.27*i,mz,.36,.27+.01*i,z1-z0,'b')
+ b.slab(paint('canvas',0xe9e6df),X-1.5,deck+.38,mz+1.3,.8,.76,2.0,'b');for(const [x,z] of [[-46.4,-8.3],[-46.5,-7.4],[-46.3,-5.1],[-46.45,-2.9],[-48.3,-6.4],[-49.2,-3.7],[-49.4,-8.0]] as const)guest(x+.2*r(),deck,z,PI/2+.6*(r()-.5),.75,false)
+ // ---- The pod: panels folded round a frame, a joint every other metre; two pillars, and cables that go up beside them.
+ const x0=-68,x1=-53.4,y0=6.95,y1=10.85,n=low?3:7,loop=(inset:number,x:number,rad:number)=>{const o:P3[]=[],a=z0-.3+inset,c=z1+.3-inset,p=y0+inset,q=y1-inset;for(const [cz,cy,t] of [[c-rad,q-rad,0],[a+rad,q-rad,PI/2],[a+rad,p+rad,PI],[c-rad,p+rad,PI*1.5]])for(let i=0;i<=n;i++){const w=t+i*PI/2/n;o.push([x,cy+rad*sin(w),cz+rad*cos(w)])}return o}
+ const mid_:P3=[(x0+x1)/2,(y0+y1)/2,mz],l=[loop(1.1,x0,.6),loop(.35,x0+.5,1.0),loop(0,x0+1.8,1.2),loop(0,x1-.42,1.2),loop(.05,x1-.13,1.16),loop(.17,x1,1.08),loop(.62,x1,.72),loop(.70,x1-.07,.66),loop(.74,x1-.62,.62)],k=l[0].length
+ for(let j=1;j<l.length;j++)for(let i=0;i<k;i++){const e=(i+1)%k,A=l[j-1][i],B=l[j-1][e],C=l[j][e],D=l[j][i],m=[(A[1]+C[1])/2,(A[2]+C[2])/2];see(b,shell,A,B,C,D,j<4?[mid_[0],m[0]+(m[0]-mid_[1])*9,m[1]+(m[1]-mid_[2])*9]:j<7?[x1+40,m[0]+(m[0]-mid_[1])*(j<6?6:0),m[1]+(m[1]-mid_[2])*(j<6?6:0)]:[x1,mid_[1],mid_[2]])}
+ {const c=l[0];for(let i=1;i<k-1;i++)see(b,shell,c[0],c[i],c[i+1],c[i+1],[x0-20,mid_[1],mid_[2]])}
+ if(!low)for(let x=x0+3.4;x<x1-1;x+=2.1){const A=loop(-.006,x-.011,1.2),B=loop(-.006,x+.011,1.2);for(let i=0;i<k;i++){const e=(i+1)%k,m=[(A[i][1]+A[e][1])/2,(A[i][2]+A[e][2])/2];see(b,seam,A[i],A[e],B[e],B[i],[x,m[0]+(m[0]-mid_[1])*9,m[1]+(m[1]-mid_[2])*9])}}
+ // The room behind the panes. Every wall gets what the row of lamps in its ceiling throws there.
+ const w0=z0+.45,w1=z1-.45,b0=y0+.72,b1=y1-.72,back=x1-4.4,c0:P3=[.055,.060,.062],c1:P3=[.20,.21,.205],c2:P3=[.34,.35,.335],door:P3=[.030,.028,.030]
+ g.quad([[back,b0,w0],[back,b0,w1],[back,b1,w1],[back,b1,w0]],[c0,c0,c1,c1]);g.quad([[back,b1,w0],[back,b1,w1],[x1-.6,b1,w1],[x1-.6,b1,w0]],[c1,c1,[.09,.095,.095],[.09,.095,.095]]);g.quad([[back,b0,w0],[back,b0,w1],[x1-.6,b0,w1],[x1-.6,b0,w0]],[[.05,.048,.045]])
+ for(const z of [w0,w1])g.quad([[back,b0,z],[x1-.6,b0,z],[x1-.6,b1,z],[back,b1,z]],[c0,[.03,.032,.033],[.08,.085,.085],c2])
+ g.quad([[back+.02,b0,mz+1.5],[back+.02,b0,mz+2.4],[back+.02,b0+2.0,mz+2.4],[back+.02,b0+2.0,mz+1.5]],[door]);for(const z of [w0+1.2,mz,w1-1.2])g.quad([[x1-2.4,b1-.02,z-.55],[x1-2.4,b1-.02,z+.55],[x1-2.15,b1-.02,z+.55],[x1-2.15,b1-.02,z-.55]],[[1.9,1.95,1.85]])
+ // On the back wall what the cameras see; on the desk the backs of the judges' own screens, and paper.
+ for(const [z,w,c] of [[w0+1.1,1.1,[.24,.34,.62]],[w0+2.5,1.1,[.62,.55,.42]],[mz+.7,.8,[.16,.40,.28]]] as const){b.slab(dark,back+.06,b0+1.62,z,.07,w*.62,w+.06);g.quad([[back+.11,b0+1.62-w*.28,z-w/2],[back+.11,b0+1.62-w*.28,z+w/2],[back+.11,b0+1.62+w*.28,z+w/2],[back+.11,b0+1.62+w*.28,z-w/2]],[c.map(v=>v*.6) as unknown as P3,c as unknown as P3,c.map(v=>v*1.3) as unknown as P3,c as unknown as P3])}
+ b.slab(paint('timber',0x9d7a55),x1-1.25,b0+.78,mz,.75,.05,w1-w0-.1);b.slab(paint('render',0x55585b),x1-.92,b0+.40,mz,.05,.74,w1-w0-.1)
+ for(let i=0;i<5;i++){const z=w0+.75+i*(w1-w0-1.5)/4+.2*(r()-.5);b.slab(dark,x1-1.12,b0+1.04,z,.04,.34,.56);b.slab(dark,x1-1.14,b0+.84,z,.10,.10,.10);guest(x1-1.95,b0,z+.12*(r()-.5),PI/2+.25*(r()-.5),.62,true)}for(const z of [mz-1.4,mz+2.9])guest(x1-3.2,b0,z,PI/2+.8*(r()-.5),.4,false)
+ // Four panes that lean out at the head, between slim steel.
+ for(let i=0;i<=4;i++){const z=w0+(w1-w0)*i/4;b.bar(paint('steel',0x3b3e42),[x1-.62,b0-.04,z],[x1-.12,b1+.04,z],.07,.05,false);if(i<4)panes.push([[x1-.62,b0,z],[x1-.62,b0,z+(w1-w0)/4],[x1-.12,b1,z+(w1-w0)/4],[x1-.12,b1,z]])}
+ for(const x of [-57.2,-64])for(const z of low?[mz]:[mz-1.7,mz+1.7])b.turn(white,x,z,[[.42,5.4],[.42,y0+.02]],low?8:16);b.pipe(steel,[[-57.9,5.4,mz+2.4],[-57.9,y0+.1,mz+2.4]],.05,5);b.pipe(steel,[[-58.1,5.4,mz+2.4],[-58.1,y0+.1,mz+2.4]],.035,5)
+ // On its back: a rail for whoever cleans it, two lamps, the box of the air plant with its slats, an aerial.
+ for(const z of [z0+.9,z1-.9]){b.pipe(steel,[[x0+2.4,y1+.62,z],[x1-1.3,y1+.62,z]],.022,5);for(let x=x0+2.4;x<x1-1.2;x+=low?5.3:1.95)b.bar(steel,[x,y1-.1,z],[x,y1+.62,z],.03,.03,false)}
+ b.slab(paint('steel',0xb9bab6),-60.4,y1+.42,mz,2.0,.86,1.5);if(!low)for(let i=0;i<7;i++)b.slab(dark,-59.39,y1+.14+.095*i,mz,.02,.035,1.3);b.pipe(steel,[[-56.4,y1,mz+1.1],[-56.4,y1+2.1,mz+1.1]],.02,5);for(const e of [-1.9,1.5]){b.slab(dark,x1-1.0,y1+.16,mz+e,.42,.30,.42);b.bar(steel,[x1-1.0,y1-.1,mz+e],[x1-1.0,y1+.1,mz+e],.06,.06,false)}
+}
 // ---------------------------------------------------------------- left: boxes, the stand of the jury, two signs
-function leftSide(s:Stage,b:Body,put:Put,panes:P3[][]):P3[]{
+function leftSide(s:Stage,b:Body,put:Put,panes:P3[][],glow:Glow):P3[]{
  const {low}=s,{r,guest}=guests(s,9203),white=paint('render',0xe2dfd8),pale=paint('stone',0xc6bda9),grey=paint('concrete',0x85827c),steel=paint('zinc',0xb2b4b6),dark=paint('render',0x15151a),frame=paint('steel',0xe4e2dd)
  // The lane between the boards and the wall under the seats, and the hall floor behind the last row.
  b.quad(grey,[-44.4,.012,59],[-40.1,.012,59],[-40.1,.012,-59],[-44.4,.012,-59],[0,0,1]);b.quad(grey,[-72,5.5,40.4],[-51,5.5,40.4],[-51,5.5,-51.6],[-72,5.5,-51.6],[0,0,1])
@@ -109,16 +155,7 @@ function leftSide(s:Stage,b:Body,put:Put,panes:P3[][]):P3[]{
  for(const [p,q] of [[-50.4,-10.2],[-1.2,12.4]] as const)handrail(b,[-44.35,2.55,p],[-44.35,2.55,q],low,.9)
  // Stairs of steel down to the lane.
  for(const z of [-46,-31,14.4,36.8]){for(let i=0;i<8;i++)b.slab(steel,-43.9+.001,2.4-.3*i,z+.34*i,.9,.05,.32);if(!low)for(const x of [-44.3,-43.45])b.bar(steel,[x,3.4,z],[x,1.0,z+2.8],.04,.04)}
- // The stairs in the middle, cut into the rows, and the white pod in which the jury sits.
- for(let i=0;i<9;i++)b.slab(white,-44.6-.72*i-.36,.3+.3*i+.001,-5.6,.72,.62+.6*i,6.8,'b')
- for(const z of [-9.4,-1.8])b.slab(white,-47.7,2.9,z,6.6,5.8,.35)
- {
-  const x0=-66,x1=-54,z0=-9.4,z1=-1.5,y0=6.8,y1=10.6,n=low?3:6,loop=(inset:number,x:number,rad:number)=>{const o:P3[]=[],a=z0+inset,c=z1-inset,p=y0+inset,q=y1-inset;for(const [cz,cy,t] of [[c-rad,q-rad,0],[a+rad,q-rad,PI/2],[a+rad,p+rad,PI],[c-rad,p+rad,PI*1.5]])for(let i=0;i<=n;i++){const w=t+i*PI/2/n;o.push([x,cy+rad*sin(w),cz+rad*cos(w)])}return o},l=[loop(.5,x0,.9),loop(0,x0+2,1.1),loop(0,x1-.5,1.1),loop(.12,x1,1),loop(.75,x1,.6),loop(.9,x1-.8,.5)],k=l[0].length,mid_:P3=[-60,8.7,-5.5]
-  for(let j=1;j<l.length;j++)for(let i=0;i<k;i++){const e=(i+1)%k,A=l[j-1][i],B=l[j-1][e],C=l[j][e],D=l[j][i],m=[(A[1]+C[1])/2,(A[2]+C[2])/2];see(b,white,A,B,C,D,j<5?[m[0]&&x1+(j>3?20:-6),m[0]+(m[0]-mid_[1])*3,m[1]+(m[1]-mid_[2])*3]:[x1,mid_[1],mid_[2]])}
-  // Two rooms behind slanted glass, a desk with screens, four people.
-  b.leaf(paint('glass',0x2b3a3c),[x1-.75,y0+1.1,z0+.9],[x1-.75,y0+1.1,z1-.9],[x1-.2,y1-.95,z1-.9],[x1-.2,y1-.95,z0+.9]);b.slab(white,-59,6.1,-5.45,2.6,1.5,2.6,'t')
-  for(let i=0;i<4;i++)guest(x1-1.6,y0+.7,z0+1.7+i*1.5,PI/2,.8)
- }
+ middle(s,b,glow,panes)
  put([[-50.8,8.8],[-50.8,.6]],5.75,3.6,'sign',.62);put([[-50.8,-34.2],[-50.8,-42.4]],5.75,3.6,'sign',.62)
  for(const z of [4.7,-38.3]){b.slab(dark,-51.2,7.5,z,.6,3.9,8.5);for(const e of [-3.6,3.6])b.bar(steel,[-51.6,5.5,z+e],[-51.6,9.6,z+e],.12,.12,false)}
  // ---- The boxes towards the gate (0245): two floors one behind the other, violet cloth and clear glass in front, white tables with
