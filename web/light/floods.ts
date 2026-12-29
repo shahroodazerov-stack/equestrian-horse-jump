@@ -39,6 +39,12 @@ export const floods:Record<string,Floods>={
   
   mast(-40.4,-28.6,24,-4,-16,1.5,5300,[-12,-28,.47],[4,36,.87],[28,-36,.46]),mast(-39.6,51.4,24,-6,34,1.5,5500,[-12,36,.32],[4,-12,.80],[28,36,.59]),
   mast(44.6,-31.6,24,6,-16,1.5,5200,[-28,-36,.66],[-4,28,.73],[12,-20,.41]),mast(47.4,57.2,24,10,38,1.45,5600,[-20,12,.90],[12,-12,.26],[20,36,.46])]},
+ // The four poles of the International Ring: behind the south stand, beside the clock tower, at the corner of the clubhouse and behind the
+ // little north stand. They stand where they are seen from the air, and one side of every fence has more light than the other.
+ // The cottonwoods in the middle have the beams from all sides, and in the lens they are still darker than the lawn.
+ calgary:{wood:[.30,72],key:1,rim:3,strength:[3.0,2.0],ground:1.75,beam:54,field:96,list:[
+  mast(64.5,43.4,15,-12,0,1.4,5200,[-28,-52,.92],[-28,52,.76]),mast(-42.5,81.4,24,10,0,1.6,5600,[28,-52,.92],[28,52,.80],[-28,-52,.78]),
+  mast(-90,43.4,20,-20,-40,1.5,5400,[-28,-48,.95],[-12,-52,.95]),mast(66,-34.6,15,-20,0,1.3,5100,[-28,-52,.90],[-28,44,.74])]},
  // Six pairs of leaning poles between the hedge and the stands, 22 m high, twelve lamps on each. The Grand Prix of the city begins
  // at eight in the evening: sand nearly yellow under them, the hedge bright, black behind the roofs.
  barcelona:{box:[.60,.54,1.6],key:1,rim:4,strength:[2.9,2.0],ground:1.9,beam:50,field:94,list:[
