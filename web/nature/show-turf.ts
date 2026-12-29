@@ -46,7 +46,7 @@ const plots:Record<string,Turf>={
  cascais:   row([.112,.168,.050],[.168,.198,.080],.20,.15,.22,.14,.12,.14),
  vejer:     row([.091,.143,.024],[.152,.170,.042],.13,.11,.18,.22,.08,.36),
  // Watered every night and cut every morning: a light, yellow green, and the only ring where one counts the stripes from the saddle.
- mexico:    row([.114,.170,.034],[.156,.190,.048],.07,.20,.22,.12,.05,.36),
+ mexico:    row([.098,.168,.036],[.138,.188,.050],.07,.20,.22,.12,.05,.36),
  // Kikuyu of western Sydney in September, mown by a tractor: olive, dry at the tips. It lies round the sand, not under it.
  sydney:    row([.104,.150,.052],[.170,.182,.082],.34,.05,.10,.40,.04,.20),
  barcelona: row([.099,.154,.061],[.161,.178,.088],.28,.18,.34,.18,.12,.55),

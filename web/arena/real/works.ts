@@ -25,10 +25,10 @@ export function works(s:Stage,seed:number,sheet:readonly [number,number]=[2048,2
   person(x,y,z,sit,turn=0,role){
    const p={x,y,z,yaw:turn+(r()-.5)*(role==='tv'?.06:sit?.3:.9),size:.92+.14*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:(1.02-.26*r())*(.5+.5*open(x,y+.9,z,0,1,0)),row:0,seated:sit,...(role?{role}:{})}
    if(!role&&sit&&p.phase*97%1<flags){if(!s.bays.length)s.bays.push({x:0,z:0,people:[]});s.bays[0].people.push({...p,team:[5,5,5,0,1,2][floor(p.phase*31)%6]})}else s.guests.push(p)}}
- // lamps: what colour the light behind the windows has at night.
- return {k,end(name='Ring',cast=true,lamps?:readonly [number,number,number]){
+ // lamps: what colour the light behind the windows has at night. tent: one hall behind all of them, see web/glazing.ts.
+ return {k,end(name='Ring',cast=true,lamps?:readonly [number,number,number],tent?:readonly [number,number,number]){
   const frame=group(root);frame.name=name;b.into(frame);settle(frame,{open,cast})
-  glazing(s.sc,k.rooms as T.Group,s.night,false,name+', windows',false,0,{lamps});glazing(s.sc,k.glass as T.Group,s.night,false,name+', glass',true)
+  glazing(s.sc,k.rooms as T.Group,s.night,false,name+', windows',false,0,{lamps,tent});glazing(s.sc,k.glass as T.Group,s.night,false,name+', glass',true)
   root.remove(k.glass,k.rooms);seats(root,list,low);k.print.into(root,name+', signs')
   // A name on the gable of a tent is dye in the cloth. When the sun stands behind the tent it comes through both.
   const dyed=k.cloth.into(root,name+', names on cloth');if(dyed){const m=dyed.material as T.MeshStandardMaterial;m.roughness=.9;/* Only the dye is drawn, so that no patch of another white shows round a name. */m.transparent=true;m.depthWrite=false;m.onBeforeCompile=c=>{c.fragmentShader=c.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.a=clamp((.80-dot(diffuseColor.rgb,vec3(.3333)))*1.6,0.,1.);').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
