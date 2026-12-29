@@ -113,7 +113,7 @@ function made(low:boolean){
     return vec3(.62*sin(A)+.26*sin(B)+.34*sin(C),(.62*cos(A)*vec2(.62,.23)+.26*cos(B)*vec2(1.35,-.55)+.34*cos(C)*vec2(.31,.83)))*gust;}`}
    ${low?'varying vec3 at_;varying float mass_;':'varying vec3 at_,out_,lay_;flat varying int kind_;'}\n`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    vInk=ink.rgb*ink.rgb;vOpen=lay.w*(1.-dim);vUp=normal.y;
-   ${low?`at_=position;{int k=int(ink.w*255.+.5);mass_=abs(normal.y)>.3?0.:k==${names.indexOf('ashlar')}?2.:${masses('k')}?1.:0.;}`:`{
+   ${low?`at_=position;{int k=int(ink.w*255.+.5);mass_=abs(normal.y)>.3?k==${names.indexOf('canvas')}?-1.:0.:k==${names.indexOf('ashlar')}?2.:${masses('k')}?1.:0.;}`:`{
     vec3 size_=vec3(1.);
     #ifdef USE_INSTANCING
     size_=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
@@ -289,6 +289,11 @@ function made(low:boolean){
      // Rain draws the dust down the slope in lines.
      float line=va_(vec2(dot(at_,a)*2.1,at_.y*.35));diffuseColor.rgb*=1.-.16*smoothstep(.55,.95,line)*slope_up*old_;rough_=mix(rough_,.95,green);met_*=1.-green;
     }}`}`)
+  // The sun comes through a roof of cloth on the fast setting too: from below the white tents of Rome were olive.
+  if(low)s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+   #if NUM_DIR_LIGHTS > 0
+   if(mass_<-.5)reflectedLight.directDiffuse+=directionalLights[0].color*max(0.,-dot(nonPerturbedNormal,directionalLights[0].direction))*diffuseColor.rgb*vec3(.27,.268,.255);
+   #endif`)
   if(!low)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(rough_,.06,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=met_;')
    .replace('#include <normal_fragment_maps>',`{vec2 t=slope_;float z=sqrt(max(.05,1.-dot(t,t)));mat3 f=frame_(-vViewPosition,normal,gx_,gy_);normal=normalize(f*vec3(t*faceDirection,z));}`)
    // A window is two sheets of glass: it gives back three times what paint does.
