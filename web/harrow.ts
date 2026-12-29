@@ -92,7 +92,7 @@ const lies:Record<string,Lie>={
  monaco:{loose:.9,crumbs:.05,damp:.35,comb:.3,strewn:.25},ramatuelle:{loose:.9,crumbs:.08,comb:.3,damp:.4,strewn:.3},barcelona:{loose:.8,crumbs:.12,comb:.3,strewn:.35},vejer:{loose:.9,crumbs:.15,comb:.3},cascais:{loose:.8,crumbs:.1},
  shanghai:{comb:.28,loose:.62,crumbs:.14,pits:.42,clod:.34,shade:[1.02,1,.97]},tokyo:{chips:.8,comb:.15,loose:.9,crumbs:.18,pits:.62,clod:.42,turned:.45,lump:[.60,.585,.56],shade:[1.04,1,.94]},sydney:{comb:.20,loose:.9,crumbs:.26,pits:.46,clod:.42},alula:{comb:.12,loose:1,crumbs:.12,pits:.65,clod:.4},
  // Fine, rolled and watered between two horses; the ring of the Kralingse Bos is trodden and has bits of bark in it.
- versailles:{bands:.20,loose:.55,crumbs:.06,damp:.30},rotterdam:{bands:.30,comb:.12,loose:1,crumbs:1.1,damp:.44,clod:.8,turned:.8,lump:[.47,.345,.26]},
+ versailles:{bands:.24,comb:.22,loose:.62,crumbs:.10,damp:.32,turned:.42,lump:[.64,.56,.52]},rotterdam:{bands:.30,comb:.12,loose:1,crumbs:1.1,damp:.44,clod:.8,turned:.8,lump:[.47,.345,.26]},
  newyork:{bands:.25,loose:.88,crumbs:.2,damp:.32,comb:.5,shade:[.90,1,1.12],clod:.35},wellington:{bands:.09,loose:.5,crumbs:.08,damp:.06,comb:.35,clod:.2},miami:{bands:.25,loose:.45,crumbs:.08,damp:.25,comb:.75,clod:.2},rio:{bands:.11,loose:.8,crumbs:.2,damp:.3,comb:.3,clod:.4}
 }
 const usual={bands:0,chips:0,loose:.8,crumbs:.3,damp:.3,comb:0,swept:0,clod:1,turned:0,strewn:1,pits:1,lump:[.27,.225,.175] as readonly [number,number,number],shade:[1.10,1.01,.83] as readonly [number,number,number]}

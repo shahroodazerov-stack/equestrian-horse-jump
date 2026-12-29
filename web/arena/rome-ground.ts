@@ -78,7 +78,7 @@ const fresh=[-67,96,5.5,14,-70,110,9,17,-95,94,6.4,15,-103,108,6.4,16,-88,112,6.
 const avenue=[-103,-108,9,-101,-96,10,-102,-84,9.6,-100.5,-78,8.6,-102,-72,10,-104,-65,10,-103,-46,10.4,-104,-32,11,-103.5,-20,11.5,-104,-8,11,-103,3,12,-104,14,11,-103,26,11.6,-104,38,11,-103,54,11.6,-106,79,12,-105,90,12,-106,101,12,-91,-59,9,-92,-71,10,-92,-101,11]
 const wall=(r:()=>number)=>{const p:number[]=[];for(let t=-112;t<118;t+=7.4)for(let k=0;k<2;k++){const s=-113-k*8-4*r(),T=t+5*(r()-.5);if(T>22&&T<48&&s<-114)continue;p.push(s,T,4.4+2*r(),13.5+4.5*r()+k*1.5)}return p}
 // Holm oaks are greyer and browner than an oak in the north. On the flat crowns of the pines the sun lies nearly white.
-const hue:Partial<Record<Plant['kind'],readonly [number,number,number]>>={olive:[1.36,1.52,1.24],cypress:[.78,1.0,.60],pine:[2.02,2.10,1.76]}
+const hue:Partial<Record<Plant['kind'],readonly [number,number,number]>>={olive:[1.36,1.52,1.24],cypress:[.86,1.0,.54],pine:[2.02,2.10,1.76]}
 // Seen from the road: old pines and cypresses that stand by themselves on the rise behind the wood and look over all of it.
 // [s, t, height, width], the taller half of them bare up to the crown.
 const above=[126,46,29,13,131,41,30,11,133,26,33,10.5,128,6.5,30,10,131,-13,30,10,133,-55,30,12,128,-66,29,14,126,-75,28,13],dark=[129,-32,30,5.4,131,-37.5,27,4.6,133,-42,32,5.2]
