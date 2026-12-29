@@ -254,7 +254,7 @@ function hedges(s:Stage){
  // Beside the gate no boards are lit. There a second, lower hedge stands in front, behind the letters.
  put([n[0][0]-.15,57.2],[-36.35,47.2],.92,.55,.05,'ab')
  // Pittosporum: small blunt leaves with a shine, yellow green where they are new. Under the lamps one looks between them into the dark (0339).
- leafHedge(aside(s),L,s.low,{twig:'boxT',s:.27,every:.155,tint:s.night?[1.28,1.56,1.36]:[2.45,2.95,2.95],skin:s.night?[1.72,1.98,2.35]:[2.30,2.75,3.35],tufts:s.night?.62:.90,seed:31,shoots:.09,name:'Hedge round the ring'})
+ leafHedge(aside(s),L,s.low,{twig:'boxT',s:.37,every:.185,grain:1.8,tint:s.night?[1.28,1.56,1.36]:[2.45,2.95,2.95],skin:s.night?[1.72,1.98,2.35]:[2.30,2.75,3.35],tufts:s.night?.62:.90,seed:31,shoots:.09,name:'Hedge round the ring'})
  hedgerow(aside(s),clipped(),s.low)
  // In the strip of earth between the hedge and the slats whatever the gardeners had: laurel and viburnum that nobody clips, up to the print of the
  // terrace, grey germander, thin dark ones that never got enough water, and gaps where one sees the metal (0246, 0270).

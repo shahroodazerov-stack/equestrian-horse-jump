@@ -187,12 +187,12 @@ function terraces(k:Work,s:Stage,green:Green){
  for(const [u0,u1] of [[-17.3,-14.15],[15.5,18.6]] as const){f.box(blue(),u0,u1,0,3.35,-5.2,.02,'b');const face=k.print.face('end block '+u0,420,420,(c,w,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,w,h);letter(c,houseOf(s.site),w,h*.5,.5,.9);c.fillStyle='#eae7de';c.textAlign='center';c.font='400 30px "Barlow Condensed",sans-serif';c.letterSpacing='4px';c.fillText('PAMPELONNE',w/2,h*.66)});k.print.quad(f.at(u0+.1,.2,.03),f.at(u1-.1,.2,.03),f.at(u1-.1,3.25,.03),f.at(u0+.1,3.25,.03),face)}
  // Peaks behind the terraces: shops, the bar, the office of the show, five metres square, eighteen metres behind the flat roof.
  const g=new Face(b,0,0,-44.6,0);for(let i=1;i<7;i++){const u=-15.6+i*4.88,r=(j:number)=>lot([i,j,96])
-  for(let j=0;j<(i<2?3:i<3?2:1);j++)pagoda(k,g.turned(0,0,-5.0*j,0),{u:u-(j?i<2?.12*j:.7:0),s:4.8,h:2.5,rise:3.25+.16*(r(1+j)-.5),v:.1,hem:.10,walls:'klr',cloth:snow})
+  for(let j=0;j<(i<2?3:i<3?2:1);j++)pagoda(k,g.turned(0,0,-5.0*j,0),{u:u-(j?i<2?.12*j:.7:0),s:4.8,h:2.5,rise:3.25+.16*(r(1+j)-.5),v:.1,hem:.10,walls:'klr',mast:.06,cloth:snow})
   g.box(blue(),u-2.43,u+2.43,2.30,2.62,.03,.09,'');g.box(paint('timber',0xc6b79c),u-1.6,u+1.6,.1,1.12,-1.5,-.8,'b')
   // One of them put out an awning of its own, narrow stripes in grey.
   if(i===4){const n=low_(k)?10:27;for(let q=0;q<n;q++)b.leaf(paint('canvas',q%2?0xf0efe9:0x8d9099),g.at(u-2.4+4.8*q/n,2.62,.10),g.at(u-2.4+4.8*(q+1)/n,2.62,.10),g.at(u-2.4+4.8*(q+1)/n,2.0,.75),g.at(u-2.4+4.8*q/n,2.0,.75))}}
  // Nine in a row along the road, from the stand to the way out.
- const r=new Face(b,-20.0,0,-27.6,PI/2);for(let i=0;i<8;i++){const u=2.6+i*5.0;pagoda(k,r,{u,s:4.8,h:2.45,rise:3.3+.12*lot([i,2,96]),v:.1,hem:.10,walls:'klr',cloth:snow});r.box(blue(),u-2.43,u+2.43,2.28,2.60,.03,.09,'');r.box(paint('timber',i%2?0xd9d2c2:0x3a4a63),u-1.7,u+1.7,.1,1.05,-1.2,-.6,'b')}
+ const r=new Face(b,-20.0,0,-27.6,PI/2);for(let i=0;i<8;i++){const u=2.6+i*5.0;pagoda(k,r,{u,s:4.8,h:2.45,rise:3.3+.12*lot([i,2,96]),v:.1,hem:.10,walls:'klr',mast:.06,cloth:snow});r.box(blue(),u-2.43,u+2.43,2.28,2.60,.03,.09,'');r.box(paint('timber',i%2?0xd9d2c2:0x3a4a63),u-1.7,u+1.7,.1,1.05,-1.2,-.6,'b')}
  pagoda(k,new Face(b,-20.6,0,-13.6,PI/2),{u:0,s:3.6,h:2.5,rise:2.3,hem:.24,walls:'k'})
  for(let i=0;i<70;i++){const q=(j:number)=>lot([i,j,95]);if(k.low&&i%3)continue;const at=q(1)<.6;k.person(at?-15+31*q(2):-18.6+2.6*q(3),.06,at?-30.5-12.5*q(3):-18-64*q(2),false,q(4)*6.3)}
  // On the block beside the terrace the camera that has the whole ring, with its screen.
@@ -240,7 +240,7 @@ export function bay():Berth[]{
  for(let i=0;i<34;i++){const far=430+980*r(i,1)**1.4,x=(-720+1440*(i+.5+.9*(r(i,2)-.5))/34)*(.7+.3*far/900);if(abs(x/far)<.13&&far>520)continue;out.push({x,z:-far-(x>0?.25*x:.10*x),yaw:-1.9+.5*(r(i,3)-.5),kind:far>820?[5,7,8,5,6,8,7,3][i%8]:[7,3,4,1,3,4,7,2][i%8],size:[.8,1.1,.7,1.25,.9,1.0,.65,.85][floor(r(i,4)*8)]})}
  // The big one of the final of 2024 lies alone behind the others (0111), its bow to the cape, a mile out by the height of its water line under
  // the horizon; and nearer by a sloop, of which one sees the mast between two palms.
- out.push({x:19.2,z:-1500,yaw:1.74,kind:9,size:.86,whole:true},{x:62,z:-847,yaw:2.3,kind:6,size:1.05})
+ out.push({x:19.2,z:-1500,yaw:1.74,kind:9,size:.86,whole:true,/* pale grey blue */hull:0xa9b9c4},{x:62,z:-847,yaw:2.3,kind:6,size:1.05})
  for(let i=0;i<10;i++)out.push({x:-260+560*r(i,5),z:-352-60*r(i,6)-.2*(-260+560*r(i,5)),yaw:6.3*r(i,7),kind:[0,1,0,2,1][i%5],size:1})
  return out
 }
@@ -257,7 +257,7 @@ export const bound=(low:boolean):Course[]=>([
 // between them low date palms whose oldest leaves have dried in the salt wind. x, z, height of the stem, size.
 const fans:readonly (readonly [number,number,number,number])[]=[[-20.85,-145,10.7,.74],[-18.5,-147,6.8,.72],[-3.75,-146,8.2,.80],[-.85,-143,6.7,1.12],[8.4,-145,8.6,.90],[-44.5,-143,8.6,.8],[-49,-152,6.4,.9],[30.6,-152,9.4,.78],[47,-158,6.1,.95],[-61,-146,10.2,.76],[58,-171,8.4,.85]]
 const feathers:readonly (readonly [number,number,number,number])[]=[[-23.4,-143,4.7,1.12],[-21.9,-141,4.1,.86],[-12.1,-142,2.9,.84],[-9.6,-142.5,1.9,.70],[2.8,-145,5.0,1.10],[4.15,-143.4,5.2,1.18],[17.2,-145,4.6,.98],[21.8,-147,3.4,.90],[36.4,-151,4.6,.95],[-37,-141,4.2,1.0],[49.5,-146,3.8,.9]]
-const beach=():Palm[]=>[...fans.map(([x,z,h,size],i):Palm=>({kind:'washington',x,z,h,size,seed:i*7+3,lean:[.10*(lot([i,3,28])-.45),.06*(lot([i,4,28])-.5)],tint:[.50,.47,.44],fine:.62})),...feathers.map(([x,z,h,size],i):Palm=>({kind:'date',x,z,h,size,seed:i*5+11,lean:[.2*(lot([i,5,28])-.5),.1],tint:i%3?[.74,.68,.54]:[1.05,.84,.60],fine:.5}))]
+const beach=():Palm[]=>[...fans.map(([x,z,h,size],i):Palm=>({kind:'washington',x,z,h,size,seed:i*7+3,lean:[.10*(lot([i,3,28])-.45),.06*(lot([i,4,28])-.5)],tint:[.46,.50,.44],fine:.85})),...feathers.map(([x,z,h,size],i):Palm=>({kind:'date',x,z,h,size,seed:i*5+11,lean:[.2*(lot([i,5,28])-.5),.1],tint:i%3?[.74,.68,.54]:[1.05,.84,.60],fine:.5}))]
 // Who works here: a tripod and a large camera among the public on the white walk, the crane at the corner by the sea, photographers in
 // the two corners no track comes near, and the crew on their white chairs behind the last boards.
 // Box that was grown up a stick in a screw, as tall as a man, in a pot of clay: one on each side of the clock (0111).
@@ -300,18 +300,18 @@ function* whole(asked:Stage){
 // beyond the screen. Its plumes reach into the lower half of the sea.
 function reeds(){
  const out:Stand[]=[],put=(x0:number,x1:number,z0:number,z1:number,n:number,h0:number,h1:number,k:number)=>{for(let i=0;i<n;i++){const r=(j:number)=>lot([i,j,k+610]),x=x0+(x1-x0)*r(1),z=z0+(z1-z0)*r(2);out.push({x,z,y:-1.05-.005*x-.012*(-140-z),h:h0+(h1-h0)*r(3)**1.4,seed:k*100+i})}}
- put(-31,-13,-142,-153,46,3.9,5.5,1);put(-13,-2,-142,-150,18,3.4,4.8,2);put(6,17,-143,-152,16,3.8,5.2,3);put(19,41,-142,-154,30,3.8,5.4,4);put(-58,-33,-147,-160,28,3.8,5.4,5);return out
+ put(-31,-13,-142,-153,54,5.4,7.4,1);put(-13,-2,-142,-150,30,5.0,6.8,2);put(6,17,-143,-152,18,5.2,6.9,3);put(19,41,-142,-154,34,5.2,7.2,4);put(-58,-33,-147,-160,28,5.0,7.0,5);return out
 }
 // Fan palms on slim stems at the clubs on both sides of the road, reeds on the wet field, oleander along the car park. The ring was
 // put into a wood of umbrella pines: their crowns touch over the way behind the stand and close round the ring where they warm up.
 function growth():Plant[]{
  const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,77]),palm=(x:number,z:number,h:number,i:number)=>out.push({kind:'palm',name:i%3?'palm1':'palm0',x,y:0,z,w:h*.23,h,yaw:i*2.1,tint:.50+.32*r(i,9)})
  // The wild olive before the right leg of the gate, and the round tamarisk behind the car park that reaches over the horizon (0111).
- out.push({kind:'scrub',name:'olive2',x:-14.3,y:-.5,z:-81.6,w:3.9,h:4.5,yaw:1.1,tint:.98});for(const [x,z,w,h] of [[13.6,-139.5,7.4,7.6],[10.9,-140.5,5.2,6.4],[16.9,-140.2,5.0,6.2]] as const)out.push({kind:'scrub',name:x>12&&x<15?'olive3':'olive2',x,y:-.9,z,w,h,yaw:x,tint:.62})
+ out.push({kind:'scrub',name:'olive2',x:-14.3,y:-.5,z:-81.6,w:3.9,h:4.5,yaw:1.1,tint:.98});for(const [x,z,w,h] of [[13.6,-139.5,9.4,10.3],[10.9,-140.5,6.4,9.0],[16.9,-140.2,6.2,8.4]] as const)out.push({kind:'scrub',name:x>12&&x<15?'olive3':'olive2',x,y:-.9,z,w,h,yaw:x,tint:.44})
  for(let i=0;i<17;i++)palm(-64-52*r(i,1),-150-60*r(i,2),6.5+4*r(i,3),i)
  // Between the car park and the beach the dune is grown over: mastic, tamarisk, wild olive and cane, higher than a man and closed from the
  // ground up, so that one sees nothing of the clubs but their roofs.
- const /* its feathery tops stand against the sea along half of the beach (0111) */kinds=['olive2','bamboo0','macro1','macro1','olive3','bush0','olive2','bamboo0'],belt=(x:number,z:number,i:number,k=1)=>{const n=kinds[floor(r(i,57)*8)],cane=n==='bamboo0',dark=n==='macro1',h=(dark?3.0+1.4*r(i,54):cane?4.4+1.8*r(i,54):3.6+2.4*r(i,54))*k;out.push({kind:'scrub',name:n,x,y:dark?-.3:n[0]==='o'?-.9:-.2,z,w:h*(dark?1.5:cane?.95:1.35+.5*r(i,55)),h,yaw:i*1.3,tint:(cane?.70:n==='bush0'?.42:.52)+.26*r(i,56)})}
+ const /* its feathery tops stand against the sea along half of the beach (0111) */kinds=['olive2','bamboo0','macro1','macro1','olive3','bush0','olive2','bamboo0'],belt=(x:number,z:number,i:number,k=1)=>{const n=kinds[floor(r(i,57)*8)],cane=n==='bamboo0',dark=n==='macro1',h=(dark?4.4+1.7*r(i,54):cane?6.2+2.0*r(i,54):5.2+2.6*r(i,54))*k;out.push({kind:'scrub',name:n,x,y:dark?-.3:n[0]==='o'?-.9:-.2,z,w:h*(dark?1.15:cane?.72:1.0+.42*r(i,55)),h,yaw:i*1.3,/* the light tops of the cane stand before scrub that is nearly black in its shade */tint:(cane?.66:n==='bush0'?.26:.32)+.26*r(i,56)})}
  for(let i=0;i<120;i++){const x=-34+76*r(i,51);belt(x,-141.5-20*r(i,52)**1.3,i,.82+.34*Math.exp(-(((x-13)/6)**2))+.12*sin(x*.7))}for(let i=0;i<90;i++)belt(3+66*r(i,61),-160-22*r(i,62),i+130,.62);for(let i=0;i<70;i++)belt(-100+66*r(i,71),-150-26*r(i,72),i+250,.92)
  // Cane and rushes fill the wet field behind the long tent. They stand in thick clumps with worn gaps between them.
  for(let i=0;i<46;i++){const cx=42+62*r(i,41)**1.2,cz=-86+112*r(i,42),wide=4+9*r(i,43),n=floor(9+wide*2.1);for(let j=0;j<n;j++){const a=6.3*lot([i,j,51]),d=wide*lot([i,j,52])**.5,x=cx+d*cos(a)*1.3,z=cz+d*.8*sin(a),h=(2.6+1.5*lot([i,j,53]))*(1-.25*d/wide);if(x<39.4||z>29)continue;out.push({kind:'scrub',name:'bamboo0',x,y:0,z,w:h*(.8+.4*lot([i,j,54])),h,yaw:a*3,tint:.62+.4*lot([i,j,55])})}}

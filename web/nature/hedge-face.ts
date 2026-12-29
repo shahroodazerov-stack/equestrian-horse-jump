@@ -11,8 +11,9 @@ const {hypot,max,round,PI}=Math
 // piece of the same hedge goes on: 1 at the beginning, 2 at the end, 3 at both.
 export type Hedge=number[]
 // The face of a clipped hedge, laid on in metres of the world. `tint` multiplies its green: pittosporum is lighter than box.
-export function hedgeSkin(low:boolean,tint:readonly [number,number,number]=[1,1,1]){
- const face=faceOf('hedge'),m=new T.MeshStandardMaterial({color:0xffffff,roughness:.7,side:T.DoubleSide})
+// `grain`: how large its leaves are, 1 as the scan has them: box and privet. Pittosporum and laurel have them nearly twice as long.
+export function hedgeSkin(low:boolean,tint:readonly [number,number,number]=[1,1,1],grain=1){
+ const own_=faceOf('hedge'),face={...own_,size:own_.size*grain},m=new T.MeshStandardMaterial({color:0xffffff,roughness:.7,side:T.DoubleSide})
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,face.uniforms,{air})
   s.vertexShader='varying vec3 at3,n3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normal;')
@@ -42,7 +43,7 @@ export function hedgeSkin(low:boolean,tint:readonly [number,number,number]=[1,1,
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularF90=.18;material.specularColor*=.6;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=.55+.45*deep_;reflectedLight.indirectSpecular*=.3;')}
  m.userData.gives=[.064,.110,.019] // of the light
- m.customProgramCacheKey=()=>'long-hedge'+(low?'':' deep')+tint
+ m.customProgramCacheKey=()=>'long-hedge'+(low?'':' deep')+tint+(grain===1?'':' '+grain)
  return m
 }
 export function hedgerow(root:T.Object3D,list:Hedge[],low:boolean){

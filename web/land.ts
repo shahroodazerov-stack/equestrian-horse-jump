@@ -159,8 +159,8 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     ${rig.wooded?`// Crowns against the sky: round heads of every size, and gaps between them.
     {float a=turn*714.,i=floor(a),b_=0.;for(float k=-1.;k<=1.;k++){float h=lot_(vec2(i+k,3.)),d=(a-i-k-.5-(lot_(vec2(i+k,9.))-.5)*.8)/(.50+.40*h);b_=max(b_,sqrt(max(0.,1.-d*d))*(.45+.55*h));}
      rise+=(1.-b_-.16*(bough(vec2(a*3.1,1.))-.5)-.10*(bough(vec2(a*8.3,5.))-.5))*${(.006*rig.wooded).toFixed(5)}/(span.y-span.x);}`:''}
-    ${riviera?`{float a=turn*1500.,i=floor(a),b_=0.;for(float k=-1.;k<=1.;k++){float h=lot_(vec2(i+k,3.)),d=(a-i-k-.5-(lot_(vec2(i+k,9.))-.5)*.8)/(.45+.50*h);b_=max(b_,sqrt(max(0.,1.-d*d))*(.35+.65*h*h));}
-     rise+=(1.-b_-.3*(bough(vec2(a*3.1,1.))-.5))*${(.0052).toFixed(4)}*smoothstep(.35,.62,bough(vec2(a*.045,4.)))/(span.y-span.x);}`:''}
+    ${riviera?`{float a=turn*3100.,i=floor(a),b_=0.;for(float k=-1.;k<=1.;k++){float h=lot_(vec2(i+k,3.)),d=(a-i-k-.5-(lot_(vec2(i+k,9.))-.5)*.8)/(.45+.50*h);b_=max(b_,sqrt(max(0.,1.-d*d))*(.35+.65*h*h));}
+     rise+=(1.-b_-.3*(bough(vec2(a*3.1,1.))-.5))*${(.0024).toFixed(4)}*smoothstep(.35,.62,bough(vec2(a*.045,4.)))/(span.y-span.x);}`:''}
     ${open?'dx*=1.5;dy*=1.5;':rig.wooded?`float grown=0.,lobe=0.,cell=.01,px=1.;vec3 n_=vec3(0.,.2,1.),k_=vec3(0.,0.,1.);vec2 own_=vec2(.5),way=vec2(turn*6.2831853,atan(ray.y/flat_));
     {vec3 a_=textureGrad(map,at,dx*2.,dy*2.).rgb;cell=${riviera?'8.':'14.'}/exp2(floor(log2(200.*pow(500.,textureGrad(slope,at,dx*6.,dy*6.).z))*2.)/2.+.25);px=length(gx+gy)/flat_/cell;
      grown=smoothstep(-.02,.05,a_.g-a_.r)*smoothstep(.52,.38,a_.g);lobe=grown*(1.-smoothstep(.22,.55,px));
@@ -225,6 +225,8 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     vec3 sum_=(lit*through+veil*(1.-through)${dimmed[stops[site].place??'']&&!open?'*'+dimmed[stops[site].place!].toFixed(2):''})${last?stops[site].place==='monaco'?'*vec3(.54,.60,1.55)':'*vec3(.62,.66,1.25)':''}+towns;${rig.dusk?`// Under a mauve sky the far slopes are slate, not blue.\n    sum_=mix(sum_,dot(sum_,vec3(.2126,.7152,.0722))*${shrub?'vec3(1.02,.92,1.30)':'vec3(1.06,.97,1.10)'},${shrub?.86:.62})*${shrub?.78:.80};${rig.ember?`
     // The last light has gone from the ground, and the air before it is the colour of slate and lavender.
     sum_=mix(sum_,vec3(.030,.0275,.043)*(.85+.6*smoothstep(-.3,.9,dot(normalize(ray.xz),vec2(${Math.sin(rig.ember.at*Math.PI/180).toFixed(4)},${(-Math.cos(rig.ember.at*Math.PI/180)).toFixed(4)})))),.70);`:''}`:''}
+    ${riviera&&last?`// The rock and the houses keep the last of the sky when the wood is black already (0059).
+    sum_*=mix(.72,2.7,smoothstep(.05,.27,dot(albedo,vec3(.3,.6,.1))));`:''}
     ${riviera&&!c.night&&c.circuit?.hour!=='evening'?`// In the afternoon the sun stands behind Mont Agel: its wood is dark, slate blue high up and warmer above the last houses (63, 83, 114 and 65, 77, 89 on 0183).
     sum_*=mix(vec3(.86,.72,.68),vec3(.60,.61,.74),smoothstep(.17,.25,atan(ray.y/flat_)));`:''}
     gl_FragColor=vec4(sum_,c.a);
