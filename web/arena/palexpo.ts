@@ -241,25 +241,25 @@ function lights(b:Body,low:boolean,tube:(a:P3,c:P3)=>void){
    if(!low)b.turn(t,X,z,[[.05,high-.3],[.10,high-.42],[.24,high-.66],[.24,high-.72]],8);
    // Between the bells hang moving heads that are dark this evening, and lamps for the theatre nobody has turned on.
    if(!low&&r()<.62){const q=z+1.5+1.4*r();lampCase(b,t,[X,high-.62-.2*r(),q],[X+6*(r()-.5),0,q+7*(r()-.5)],.17+.07*r())}
-   if(over&&j%2===i%2&&(i%2<1||i===rows.length-1))lamps.push({at:[X,high-.8,z],aim:[X*(i?.9:.72)*(i===rows.length-1?.8:1),0,z],power:1.4,beam:i&&i<rows.length-1?62:46,field:i&&i<rows.length-1?92:64,spill:.012,kelvin:5600,size:.7})
+   if(over&&j%2===i%2&&(i%2<1||i===rows.length-1))lamps.push({at:[X,high-.8,z],aim:[X*(i?.9:.72)*(i===rows.length-1?.8:1),0,z],power:1.4,beam:i&&i<rows.length-1?62:46,field:i&&i<rows.length-1?92:64,spill:.012,kelvin:6050,size:.7})
   }
  }
  // Along the pale wall hangs a last row of bare lamps, bright to all sides, and the wall has its light from them.
- for(let i=0;i<20;i++){const z=-31+i*4.6;burning.push({at:[30.4,high-1.35,z],size:.20,colour:[.97,.98,1],halo:2.4,power:1.25});if(!low)b.turn(t,30.4,z,[[.05,high-.3],[.14,high-.5],[.15,high-1.05]],7);if(i%3===1)lamps.push({at:[30.4,high-1.35,z],aim:[border,high+3.2,z],power:.15,beam:110,field:170,spill:0,kelvin:5600,size:.5})}
+ for(let i=0;i<20;i++){const z=-31+i*4.6;burning.push({at:[30.4,high-1.35,z],size:.20,colour:[.97,.98,1],halo:2.4,power:1.25});if(!low)b.turn(t,30.4,z,[[.05,high-.3],[.14,high-.5],[.15,high-1.05]],7);if(i%3===1)lamps.push({at:[30.4,high-1.35,z],aim:[border,high+3.2,z],power:.21,beam:110,field:170,spill:0,kelvin:6050,size:.5})}
  truss(b,t,[30.4,high,-34],[30.4,high,60],.5,{tube:.045,low,bay:1.1,three:true})
  // The tubes of the hall, in long broken rows from wall to wall.
  if(!low)for(let z=-48;z<72;z+=9.6)for(let x=room.x0+3;x<border-2;x+=1.9)if(r()<.62)tube([x,chord-.2,z],[x+1.5,chord-.2,z])
  if(!low)for(const x of [-34.6,-20.8,-7.2,7.4,21.6])for(let z=-52;z<72;z+=1.9)if(r()<.86)tube([x,chord-.42,z],[x,chord-.42,z+1.5])
- const red:[number,number,number]=[1,.115,.082]
+ const red:[number,number,number]=[1,.235,.275]
  const wash=(at:P3,aim:P3,power:number,tint=red,show=true,beam=40,field=70)=>{if(show)burning.push({at,aim,size:.16,colour:[1,.22,.08],halo:2.6,power:.8});lampCase(b,t,at,aim,.26);lamps.push({at,aim,power,beam,field,spill:field<60?0:.004,tint,size:.4})}
  // One row of lamps for the seats below and above the gangway, one with narrow beams for the last rows. Both are cut
  // off over the heads there: the curtain behind the flags and the pale wall stay without red.
- for(let i=0;i<8;i++)wash([27.4,high-.9,-20.8+i*10.1],[38.2,2.6,-20.8+i*10.1+(i%3-1)*.9],4.2,red,true,46,66)
- for(let i=0;i<10;i++)wash([27.6,high-.9,-22.4+i*8.3],[50.4,5.8,-22+i*8.2],6.3,red,i%2>0,20,30)
- for(const x of [-15,-5,5,15])wash([x,high-.9,-37.2],[x*1.05,2.8,-45],5.6)
- for(const x of [-15,-4.5,6])wash([x,high-.9,59],[x,2.4,66],3.4)
+ for(let i=0;i<8;i++)wash([27.4,high-.9,-20.8+i*10.1],[38.2,2.6,-20.8+i*10.1+(i%3-1)*.9],5.6,red,true,46,66)
+ for(let i=0;i<10;i++)wash([27.6,high-.9,-22.4+i*8.3],[50.4,5.8,-22+i*8.2],8.2,red,i%2>0,20,30)
+ for(const x of [-15,-5,5,15])wash([x,high-.9,-37.2],[x*1.05,2.8,-45],3.6)
+ for(const x of [-15,-4.5,6])wash([x,high-.9,59],[x,2.4,66],4.2)
  // Over the tables it is dim and warm, a pink wash that leaves the white cloths white enough to eat by.
- for(let i=0;i<8;i++)wash([-33.5,high-.6,-26+i*10.6],[-42,3.6,-26+i*10.6],1.25,[1,.52,.44],false)
+ for(let i=0;i<8;i++)wash([-33.5,high-.6,-26+i*10.6],[-42,3.6,-26+i*10.6],1.0,[1,.56,.50],false)
  // Loudspeakers in long curved rows.
  for(const [x,z,k] of [[4.8,29.3,1],[-.2,-1.3,-1],[-7.9,-21.4,-1],[17.4,10,1],[17.8,38,1],[-19,24,-1],[-19.4,47,-1],[17.2,-18,1]] as const)array(b,x,high+.3,z,k>0?PI/2:-PI/2,10,{low,end:.78,wide:1.3,high:.42,deep:.75})
  return {burning,lamps}
