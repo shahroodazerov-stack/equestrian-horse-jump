@@ -10,7 +10,7 @@ import {engineFences} from '../../web/ride/core'
 import {Run} from '../../web/run'
 const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(engineFences)))
 let marks=0,wet=0,down=0,cost=0,ticks=0
-for(const [site,seed] of [[7,1],[13,1],[6,3],[15,2]]){
+for(const [site,seed] of [[7,1],[13,1],[6,3],[15,2],[14,2],[22,1]]){
  const c=visit((coursesAt(site)[seed%2?0:2]??coursesAt(site)[0]),site,1,stops[site].sand),run=new Run(wasm,c,0,47,.3,0,undefined,{version:engineFences,ground:{grip:1,deep:0,seed:seed+site}}),s=run.s,man=new Rider(c,skills.beginner,seed),live:Fell[]=[]
  let q=seed*7919+1,wild=false,side=0;const dice=()=>(q=q*48271%2147483647)/2147483647
  while(!run.finished&&s[0]<120*110){
