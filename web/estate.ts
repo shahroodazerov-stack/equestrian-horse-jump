@@ -657,6 +657,9 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
    }`,transparent:true,depthWrite:!!city})
  m.userData.emitter=true
  const mesh=new T.Mesh(g,m);mesh.name='Lake and sea';mesh.frustumCulled=false;mesh.renderOrder=-5;root.add(mesh)
+ // The haze between here and a mirrored hill has the colour of its hour, and by night that is known only once the lamps are up. With the pale
+ // one of the day the lagoon of Rio shone under a black sky.
+ if(night){const air=m.uniforms.air.value=new T.Color(.012,.016,.024);mesh.onBeforeRender=()=>{const f=sc.fog as T.FogExp2|null;if(f)air.copy(f.color)}}
  // Under a sky that has gone blue the rock on the far shore is blue in the water as well.
  return (t:number)=>{time.value=t;dusk.value=fog&&fog.density>7.5?1:0}
 }
