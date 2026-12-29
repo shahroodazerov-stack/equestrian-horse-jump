@@ -141,7 +141,7 @@ function screen(k:Work,s:Stage){
  // Where the first three stand: a box for each, signal red, with its number in white.
  for(const [u,v,t] of [[-1.75,.34,'2'],[0,.52,'1'],[1.75,.24,'3']] as const){f.box(paint('steel',0xc9282b),u-.86,u+.86,1.44,1.44+v,.10,.82,'b');k.print.quad(f.at(u-.42,1.46,.826),f.at(u+.42,1.46,.826),f.at(u+.42,1.42+v,.826),f.at(u-.42,1.42+v,.826),k.print.face('step '+t,160,96,(c,w,q)=>{c.fillStyle='#d02a2c';c.fillRect(0,0,w,q);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='700 78px "Barlow Condensed",sans-serif';c.fillText(t,w/2,q*.55)}))}
  // Under the picture the wall one is photographed in front of: small marks in rows.
- const h=houseOf(s.site),face=k.print.face('wall of marks',1024,560,(c,w,q)=>{c.fillStyle='#c3294f';c.fillRect(0,0,w,q);const g_=c.createLinearGradient(0,0,w,q);g_.addColorStop(0,'rgba(120,10,50,.34)');g_.addColorStop(.45,'rgba(235,50,80,.22)');g_.addColorStop(1,'rgba(110,8,46,.30)');c.fillStyle=g_;c.fillRect(0,0,w,q)
+ const h=houseOf(s.site),face=k.print.face('wall of marks',1024,560,(c,w,q)=>{c.fillStyle='#cb3a2b';c.fillRect(0,0,w,q);const g_=c.createLinearGradient(0,0,w,q);g_.addColorStop(0,'rgba(120,16,14,.30)');g_.addColorStop(.45,'rgba(244,84,52,.24)');g_.addColorStop(1,'rgba(110,14,12,.28)');c.fillStyle=g_;c.fillRect(0,0,w,q)
   // Seven lengths of print, laced to a frame: the seams, and a pull at every eye along the edge.
   for(let i=1;i<7;i++){c.fillStyle='rgba(60,0,20,.20)';c.fillRect(w*i/7-1,0,2,q);c.fillStyle='rgba(255,190,200,.10)';c.fillRect(w*i/7+1,0,2,q)}
   for(const e of [.085,.915]){const x=w*e-44,y=q*.045;c.fillStyle='#1b2f86';c.fillRect(x,y,30,56);c.fillStyle='#f4f2ee';c.fillRect(x+30,y,30,56);c.fillStyle='#d3202f';c.fillRect(x+60,y,30,56)}
@@ -293,7 +293,7 @@ function* whole(asked:Stage){
  ribbon(s,b.k.b,f,{panels:marks(s),h:1.12,cap:0x7f9a95,mud:'#a8906e',glow:s.night?.70:s.evening?.45:.30,runs:[
   {from:p(-x,60)+.6,to:p(-x,n),show:[2,3,2,2]},{from:p(-x,n),to:p(.75,n),show:[4,5,6]},{from:p(8.9,n),to:p(x,n),show:[4,6]},{from:p(x,n),to:p(x,60),show:[0,1,0,1,6]},{from:p(x,60),to:p(way[1]+.4,60),show:[0,1]}]});b.end()
  const by=passers(s,'ramatuelle'),air=aloft(s,'ramatuelle')
- return {step:(q:ArrayLike<number>)=>{wind(q[0]);by(q[0]/120);air(q[0])},screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:1.12,dark:'#1a2747',colour:'#c3294f',title:'Grand Prix de Saint-Tropez',crest:()=>{}}),things:today(asked)?[{x:14.0,z:-13.2,r:1.2,h:1.7},{x:13.2,z:55.6,r:.9,h:1.7},{x:-14.4,z:-14.1,r:1.0,h:1.5},{x:-12.87,z:-14.2,r:1.0,h:2.5}]:[]}
+ return {step:(q:ArrayLike<number>)=>{wind(q[0]);by(q[0]/120);air(q[0])},screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:1.12,dark:'#1a2747',colour:'#cb3a2b',title:'Grand Prix de Saint-Tropez',crest:()=>{}}),things:today(asked)?[{x:14.0,z:-13.2,r:1.2,h:1.7},{x:13.2,z:55.6,r:.9,h:1.7},{x:-14.4,z:-14.1,r:1.0,h:1.5},{x:-12.87,z:-14.2,r:1.0,h:2.5}]:[]}
 }
 // ---------------------------------------------------------------- what grows
 // The cane behind the car park, read off 0111: closed to the left of the arch and behind it, in clumps between the fan palms, and again
