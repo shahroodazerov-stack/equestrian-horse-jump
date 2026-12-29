@@ -27,7 +27,7 @@ export function archTent(k:Work,f:Face,q:Arch){
  // Panels of two metres twenty, sewn: the seam is a shade darker, and every panel has been washed on another day.
  const panel=(u:number)=>Math.floor((u-at)/2.2+100)
  skin(k,f,{us,os,h:top,cloth:A,inner:B,tone:(u,o)=>(.982+.018*lot([panel(u),7,41]))*(.988+.012*lot([Math.round(o*2),panel(u),42]))})
- if(!low)for(let i=-6;i<=6;i++){const u=at+i*2.2*.98;if(u<.3||u>w-.3)continue;for(let j=1;j<os.length;j++)b.bar(paint('canvas',0xb9b2a7),f.at(u,top(u,os[j-1])-.045,os[j-1]),f.at(u,top(u,os[j])-.045,os[j]),.035,.012,false)}
+ if(!low)for(let i=-6;i<=6;i++){const u=at+i*2.2*.98;if(u<.3||u>w-.3)continue;for(let j=1;j<os.length;j++)b.bar(paint('canvas',q.inner===undefined?0xb9b2a7:shade(q.inner,.80)),f.at(u,top(u,os[j-1])-.045,os[j-1]),f.at(u,top(u,os[j])-.045,os[j]),.035,.012,false)}
  // The band in front, both faces, in lengths that hang a little apart, with the dirt of a season along its lower edge.
  const n=low?10:44,F=(u:number,y:number,o=0):P3=>f.at(u,y,over+o+.030*sin(u*.83)+.010*sin(u*2.1))
  for(let i=0;i<n;i++){const u0=w*i/n,u1=w*(i+1)/n,t=.988+.012*lot([i,43,2]),y0=top(u0,over),y1=top(u1,over),l0=v+under(u0),l1=v+under(u1),hem=.10

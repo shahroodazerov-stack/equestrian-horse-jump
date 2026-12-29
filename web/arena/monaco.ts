@@ -7,12 +7,12 @@ import type {Plant} from '../groves'
 import {barrier,facing,lorry} from './real/bits'
 import {boats,moor,type Berth} from './real/boats'
 import {atFoot,avenue,bankWoods,carve,crown,palace,palaceLit,rim,town,viaduct} from './real/condamine'
-import {clock,fill,sans,serif,sign,word} from './real/craft'
+import {clock,fill,sans,serif,sign,watchTower,word} from './real/craft'
 import {garden} from './real/hedge'
 import {curtain,deck,dining,hall,handrail,lattice,pagoda,parasol,pickets,pvc,stairs} from './real/marquee'
 import {along,ribbon} from './real/ribbon'
 import {archTent,cane} from './real/arch-tent'
-import {litRoof,litWall} from './real/uplight'
+import {litLine,litRoof,litWall} from './real/uplight'
 import {onBoard,townLamps} from './real/town-lamps'
 import {ledHead} from './real/led-head'
 import {flags,lenses,scaffoldStand,screenFrame,tower,truss,type Lens} from './real/truss'
@@ -32,7 +32,7 @@ import {paint} from './surfaces'
 const {sin,cos,PI,hypot,atan2,max,min,round,floor,abs}=Math
 type Green=ReturnType<typeof garden>
 const navy=0x18243c,red=0xa81722,carpet=0xa31a22
-const concrete=()=>paint('concrete',0xc9c4b8),paving=()=>paint('concrete',0xb9b4a9),asphalt=()=>paint('render',0x5b5b5c),steel=()=>paint('zinc',0xaeb4b6),dark=()=>paint('steel',0x1b1d20)
+const concrete=()=>paint('concrete',0xc4c2bc),paving=()=>paint('concrete',0xb9b4a9),asphalt=()=>paint('render',0x5b5b5c),steel=()=>paint('zinc',0xaeb4b6),dark=()=>paint('steel',0x1b1d20)
 const grey=(t:number):P3=>[t,t,t]
 
 // The edge of the quay at the water, from the corner under the Rascasse to the pool.
@@ -95,11 +95,6 @@ function shut({b,low}:Work,x:number,y:number,z:number,h:number,cloth:number){
  b.pipe(paint('timber',0xb9a98a),[[x,y,z],[x,y+h+.10,z]],.026,low?4:6);b.slab(paint('concrete',0x8c8a84),x,y+.05,z,.55,.1,.55,'b')
  for(let j=0;j<rows.length-1;j++)for(let i=0;i<n;i++){const e=(i+1)%n;b.quad(m,rows[j+1][i],rows[j+1][e],rows[j][e],rows[j][i])}
 }
-// What grows at the foot of the wall, in the boxes of the restaurants and between them: bamboo, privet that nobody cuts, a few high ones.
-const atWall=():Plant[]=>{
- const out:Plant[]=[];for(let i=2;i<wall.length;i++){const [a,c]=[wall[i-1],wall[i]],L=hypot(c[0]-a[0],c[1]-a[1]),dx=(c[0]-a[0])/L,dz=(c[1]-a[1])/L
-  for(let u=.6;u<L;u+=1.15){const r=(n:number)=>lot([i,round(u*9),n]);if(r(71)<.42)continue;const o=3.75+.35*r(72),high=r(73)<.24,h=high?2.1+.7*r(74):.95+.6*r(74),x=a[0]+dx*u-dz*o,z=a[1]+dz*u+dx*o;out.push({kind:'scrub',name:high?'bamboo0':r(75)<.55?'hazel1':'briar0+',x,y:high?0:.28,z,h,w:h*(high?.42:.62+.2*r(76)),yaw:r(77)*6.3,tint:.50+.35*r(78)})}}
- return out}
 // The names of two restaurants, brass letters set straight on the wall over the way in.
 function names(k:Work){
  k.print.cut=true
@@ -121,6 +116,27 @@ function terraces(k:Work,green:Green){
   dining(k,f,{u0:.6,u1:L-.4,o0:3.1,o1:.9,rows:reed?2:1,w:reed?.9:1.1,gap:.9,full:.8,seed:i*17,stand:.05,cloth:0xe9e6de,sides:'fk'})
   // Boxes with green in front of it, not one of them full in the same way.
   for(let u=.3;u<L-1.2;u+=1.5){if(lot([i,u,1])<.2)continue;f.box(paint('timber',0x4d4a45),u,u+1.35,0,.5,3.5,3.92,'b');for(const e of [0,1,2]){const r=(j:number)=>lot([u,e+10*i,j]);if(low&&e===1||r(1)<.08)continue;const [x,y,z]=f.at(u+.24+.43*e+.08*(r(2)-.5),.46,3.71);green.shrub(x,y,z,(low?.34:.24)+.08*r(3),.38+.52*r(4)**1.5,r(5)<.35?'holly':r(5)<.6?'rhodo':r(5)<.85?'oleander':'olive')}}}
+}
+// For the evening of the final the tables under the wall are gone. A low bank of seats stands along the boards instead, four rows on scaffold
+// planks, and behind it a step as high as a hip where those stand who came late (0059, 0062).
+function wallStand(k:Work,s:Stage){
+ const {b,low}=k,line=outlineOf(s.floor,1).slice(8),plank=paint('timber',0x8d7a5c),grey_=paint('sheet',0x9fa4a6),skirt=paint('canvas',0x1b1d22),tube=paint('zinc',0xb4babd);let n=0
+ for(let i=1;i<line.length-1;i++){const {f,L}=facing(b,line[i-1],line[i]),R=[.16,.44,.74,1.04],D=(j:number)=>-.75-.80*j,back=D(4),way=i===4?[L*.30,L*.30+1.5]:[-9,-9],runs=i===4?[[.1,way[0]],[way[1],L-.1]]:[[i===1?1.2:.1,L-.1]]
+  for(const [a,c] of runs){R.forEach((h,j)=>{f.box(j%2?plank:grey_,a,c,h-.05,h,D(j)-.72,D(j)+.10,'k');f.box(skirt,a,c,j?R[j-1]:0,h-.05,D(j)+.07,D(j)+.09,'f')
+     // The bench is a board on two irons; one in a dozen has been taken away for a wheelchair or a camera.
+     for(let u=a+.1;u<c-1.9;u+=2.02)if(lot([i,j,round(u*3)])>.07){f.box(paint('sheet',lot([i+20,j,round(u*3)])<.5?0xd9dcdc:0xcfd3d4),u,u+1.96,h+.41,h+.45,D(j)-.46,D(j)-.14,'')
+      if(!low)for(const e of [.2,1.76])f.box(tube,u+e-.02,u+e+.02,h,h+.41,D(j)-.33,D(j)-.29,'fk')}
+     for(let u=a+.3;u<c-.2;u+=(low?1.05:.53)+.07*lot([n,j,3])){n++;if(lot([n,j,4])<.94-.10*j-(i<3?.16:0))k.person(...f.at(u,h+.02,D(j)-.28),true,f.yaw+.35*(lot([n,j,5])-.5))}})
+   // The step at the back, a rail behind it, and those who stand on it in groups.
+   f.box(plank,a,c,1.27,1.33,back-1.15,back+.10,'');f.box(skirt,a,c,1.04,1.27,back+.06,back+.08,'f');f.box(skirt,a,c,0,1.27,back-1.15,back-1.13,'k')
+   handrail(k,[f.at(a,1.33,back-1.08),f.at(c,1.33,back-1.08)],1.02,tube,1.9)
+   for(let u=a+.4;u<c-.3;){const g=1+floor((low?1.5:3.6)*lot([n,i,6]));for(let j=0;j<g&&u<c-.3;j++,u+=.44+.18*lot([n,j,7])){n++;k.person(...f.at(u,1.33,back-.25-.45*lot([n,j,8])),false,f.yaw+.9*(lot([n,j,9])-.5))}u+=(low?2.2:.5)+2.1*lot([n,i,10])**1.6}
+   // Steel uprights of the front rail, with clear sheet let into it where children sit.
+   handrail(k,[f.at(a,.16,-.42),f.at(c,.16,-.42)],1.0,tube,1.6,[1])
+  }
+ if(i===line.length-2)for(const [u,o,c] of [[L*.35,-6.6,0x2c3038],[L*.80,-6.3,0x3a3f49]] as const)parasol(k,...f.at(u,0,o),1.75,2.75,c,i*7);
+  if(!low&&i>1)for(const u of [L*.2,L*.72])if(lot([i,round(u),5])<.7){const p=f.at(u,1.33,back-.95);b.pipe(tube,[p,[p[0],p[1]+2.0,p[2]]],.03,5);b.slab(paint('fibre',0x17191c),p[0],p[1]+2.2,p[2],.34,.58,.32,'')}
+ }
 }
 // The public along the road: two and three deep where the ring comes near, with gaps to walk through.
 function crowd(k:Work,s:Stage){
@@ -192,6 +208,12 @@ function candles(b:Body,s:Stage,p:P3,low:boolean){
 }
 // Those who have left their table and stand at the rail with a glass, in twos and threes with gaps between.
 function leaning(k:Work,f:Face,u0:number,u1:number,v:number,seed:number,low:boolean,apart=1){for(let u=u0,i=0;u<u1;i++){const r=(j:number)=>lot([seed,i,j]),n=low?1:1+floor(3.4*r(1));for(let j=0;j<n&&u<u1;j++,u+=.46+.16*lot([seed*97+i,j,2]))k.person(...f.at(u,v,-.36-.30*lot([seed*97+i,j,3])),false,f.yaw+1.1*(lot([seed*97+i,j,4])-.5)+(lot([seed*97+i,j,5])<.18?PI*.8:0),'loge');u+=low?3:apart*(.7+2.6*r(2)**1.5)}}
+// A chandelier from the hire firm: two crowns of candles on arms that swing down and up again, strings of glass between them and a ball below.
+function chandelier(k:Work,s:Stage,f:Face,u:number,o:number,y:number,r:number){
+ const {b,low}=k,G=paint('zinc',0xc9b98e),C=paint('glass',0xe9ecec),R=.62*r;b.pipe(paint('steel',0x3a3733),[f.at(u,y+.62*r,o),f.at(u,y+1.9,o)],.012,4);const [x,,z]=f.at(u,0,o);b.turn(G,x,z,[[0,y-.40*r],[.07*r,y-.34*r],[.10*r,y-.24*r],[.035*r,y-.10*r],[.05*r,y+.16*r],[.03*r,y+.62*r],[0,y+.64*r]],low?6:10)
+ for(const [n,q,h] of [[low?6:10,R,0],[low?0:6,R*.55,.36*r]] as const)for(let i=0;i<n;i++){const a=(i+.5*(h?1:0))*2*PI/n,p=(t:number,v:number)=>f.at(u+q*t*cos(a),y+h+v*r,o+q*t*sin(a)),e=p(1,.02);b.pipe(G,[p(.08,-.05),p(.45,-.20),p(.82,-.16),e],.011*r,4);b.turn(C,e[0],e[2],[[.014,e[1]-.01],[.045*r,e[1]+.015],[0,e[1]+.02]],6);lamp(s.root,e[0],e[1]+.075*r,e[2],.030*r,.085*r,.030*r);if(!low)for(const t of [.30,.62])b.pipe(C,[p(t,-.17),p(t,-.30-.05*(i%2))],.013*r,3)}
+ if(!low)for(let i=0;i<14;i++){const a=i*2*PI/14;b.pipe(C,[f.at(u+.05*r*cos(a),y+.58*r,o+.05*r*sin(a)),f.at(u+R*.42*cos(a),y+.24*r,o+R*.42*sin(a)),f.at(u+R*.93*cos(a),y+.03,o+R*.93*sin(a))],.009*r,3)}
+}
 // The pavilion over the gate: two floors under one gable, and a terrace over the quay.
 function pavilion(k:Work,s:Stage){
  const {b,low}=k,f=new Face(b,27.2,0,61.9,PI),W=21.4,d=22,v2=3.6,B=dark(),T=paint('fibre',0x8b857a),gate:readonly [number,number]=[1.5,6.7]
@@ -211,19 +233,22 @@ function pavilion(k:Work,s:Stage){
  {const w=paint('timber',0xe3dcd6);for(const [u,o] of [[3.6,-9.6],[8.2,-10.2],[12.2,-10.8]] as const){for(const e of [-1.35,1.35])f.box(w,u+e-.10,u+e+.10,v2,v2+2.35,o-.10,o+.10,'b');f.box(w,u-1.45,u+1.45,v2+2.15,v2+2.4,o-.12,o+.12,'')}
   f.box(paint('canvas',0x8b7f72),W*.79,W-.5,v2,v2+2.5,-11.6,-11.4,'b');f.box(paint('timber',0x4b3627),W*.76,W-.6,v2,v2+1.12,-9.4,-8.9,'b')
   for(const [u,r] of [[W*.81,.36],[W*.87,.44],[W*.93,.36]] as const){const p=f.at(u,v2+2.15+.12*sin(u*9),-8.6);cane(k,p,r,1.0);if(s.night||s.evening)lamp(s.root,p[0],p[1]-.02,p[2],.11,.13,.11)}}
- if(s.night){litRoof(s,{u0:0,u1:W*.66,fade:8.5,d:12.6,every:3.5,top:(u,o)=>tent.top(u,o)-.05,point:(u,v,o)=>f.at(u,v,o),hue:[1,.045,.055],share:.46});litWall(s,{u0:.2,u1:W*.56,v0:v2+.05,v1:v2+2.3,o:-13.45,every:2.6,hue:[1,.05,.06],share:.62,point:(u,v,o)=>f.at(u,v,o)});litWall(s,{u0:gate[1]+.2,u1:W-.2,v0:.4,v1:v2-.3,o:-10.25,every:2.4,hue:[1,.05,.065],share:.62,point:(u,v,o)=>f.at(u,v,o)})}
- dining(k,f,{u0:gate[1]+.6,u1:W-.4,o0:-.7,o1:-9.5,v:.35,rows:4,w:1.9,gap:.8,full:.95,seed:211,stand:.34,waiters:4});dining(k,f,{u0:.6,u1:W-.4,o0:-.6,o1:-8.2,v:v2,rows:4,w:1.9,gap:.7,full:.95,seed:223,stand:.13,waiters:4});for(let i=0;i<(low?9:34);i++){const r=(j:number)=>lot([i,j,224]);k.person(...f.at(.8+(W-1.6)*r(1),v2,-8.6-2.6*r(2)),false,f.yaw+2.4*(r(3)-.5),'loge')}
+ // The cloth stays grey. Two strips of red diodes run up under it from the left wall to the point, and shine on what lies beside them.
+ if(s.night){const strip=(u0:number,u1:number,o:number,share:number,wide:number)=>{const n=low?4:12,q=Array.from({length:n+1},(_,i)=>{const u=u0+(u1-u0)*i/n;return f.at(u,tent.top(u,o)-.13,o)});litLine(s,q,[0,0,1],[1,.035,.045],share,wide)};strip(.25,W*.45,-1.55,1.7,1.7);strip(.25,W*.40,-6.4,1.1,2.2);litRoof(s,{u0:0,u1:W*.34,fade:6.5,d:12.6,every:3.5,top:(u,o)=>tent.top(u,o)-.05,point:(u,v,o)=>f.at(u,v,o),hue:[1,.045,.055],share:.20});litWall(s,{u0:.2,u1:W*.56,v0:v2+.05,v1:v2+2.3,o:-13.45,every:2.6,hue:[1,.05,.06],share:.62,point:(u,v,o)=>f.at(u,v,o)});litWall(s,{u0:gate[1]+.2,u1:W-.2,v0:.4,v1:v2-.3,o:-10.25,every:3.3,hue:[1,.035,.05],share:.40,point:(u,v,o)=>f.at(u,v,o)})}
+ dining(k,f,{u0:gate[1]+.6,u1:W-.4,o0:-.7,o1:-9.5,v:.35,rows:4,w:1.7,gap:.7,full:1,seed:211,stand:.62,waiters:4});dining(k,f,{u0:.5,u1:W-.3,o0:-.30,o1:-1.7,v:v2,rows:1,w:1.55,gap:.95,full:1.0,seed:227,sides:'klr'});dining(k,f,{u0:.5,u1:W-.3,o0:-2.1,o1:-8.8,v:v2,rows:4,w:1.5,gap:.62,full:1.0,seed:223,stand:.16,waiters:5,sides:'fklr'});for(let i=0;i<(low?9:34);i++){const r=(j:number)=>lot([i,j,224]);k.person(...f.at(.8+(W-1.6)*r(1),v2,-8.6-2.6*r(2)),false,f.yaw+2.4*(r(3)-.5),'loge')}
  leaning(k,f,gate[1]+.5,W-.4,.35,47,low);leaning(k,f,.4,W+7,v2,49,low,2.6)
  // The mark of the house on the band under the point.
  {const N=paint('canvas',0x232a52),q=(u:number,v:number):P3=>f.at(W*.485+u,v2+5.72+v,.745);b.leaf(N,q(-.42,.30),q(-.42,-.30),q(.46,0),q(.46,.001));f.box(N,W*.485-.44,W*.485+.46,v2+5.24,v2+5.31,.735,.75,'')}
  if(!s.night)for(let i=0;i<4;i++)parasol(k,...f.at(W+1.9+(i%2)*3.6,v2,-2.4-floor(i/2)*4.4),1.55,2.55,0xf3f2ec,i+50);dining(k,f,{u0:W+.6,u1:W+7,o0:-1,o1:-9,v:v2,rows:2,w:1.2,gap:1.1,full:.7,seed:229,stand:.14})
  // The way into the ring: a lit box between two navy leaves, the name of the show over it.
  const N=paint('canvas',0x1f2d63),P=paint('canvas',s.night?0x9f8d69:0xcdb98c);for(const u of gate)f.box(N,u-.55,u+.05,0,v2+.35,-.35,.35,'b');f.box(N,gate[0]-.55,gate[1]+.05,v2-.55,v2+.75,-.36,.38,'');for(const u of gate)f.box(P,u-.08,u,0,v2-.55,-9,-.35,'b');f.box(P,gate[0],gate[1],v2-.62,v2-.55,-9,-.3,'');flat(b,paint('render',0x9c9078),[f.at(gate[0],0,0),f.at(gate[1],0,0),f.at(gate[1],0,-22),f.at(gate[0],0,-22)].map(p=>[p[0],p[2]] as const),.012)
- const face=k.print.face('over the gate',820,150,(c,w,h)=>{c.fillStyle='#1f2d63';c.fillRect(0,0,w,h);c.fillStyle='#f6f4ee';c.textAlign='center';c.textBaseline='middle';c.font='700 80px "Barlow Condensed",sans-serif';c.letterSpacing='10px';c.fillText('MONACO',w/2,h*.40);c.font='500 30px "Barlow Condensed",sans-serif';c.letterSpacing='7px';c.fillText('PORT HERCULE',w/2,h*.80)});k.print.quad(f.at(gate[0]-.4,v2-.42,.40),f.at(gate[1]-.1,v2-.42,.40),f.at(gate[1]-.1,v2+.6,.40),f.at(gate[0]-.4,v2+.6,.40),face)
+ const house=houseOf(s.site).name.split(' ')[0].toUpperCase(),face=k.print.face('over the gate',1180,220,(c,w,h)=>{c.fillStyle='#1f2d63';c.fillRect(0,0,w,h);word(c,'GRAND PRIX DE PORT HERCULE',w/2,h*.20,h*.115,'#e9ebf2',sans,'600',.10);word(c,'MONACO',w/2,h*.58,h*.50,'#fbfaf5',sans,'800',.04);for(const e of [.29,.71]){c.fillStyle='#d8344a';c.fillRect(w*e-16,h*.52,32,9);c.fillStyle='#f4f4f0';c.fillRect(w*e-16,h*.52+9,32,9)}for(const e of [.135,.865]){word(c,house,w*e,h*.44,h*.145,'#eef0f5',serif,'600',.08);c.strokeStyle='#eef0f5';c.lineWidth=3;c.beginPath();c.moveTo(w*e-46,h*.60);c.lineTo(w*e-14,h*.60);c.lineTo(w*e,h*.68);c.lineTo(w*e+14,h*.60);c.lineTo(w*e+46,h*.60);c.stroke()}})
+ k.print.quad(f.at(gate[0]-.53,v2-.32,.40),f.at(gate[1]+.03,v2-.32,.40),f.at(gate[1]+.03,v2+.73,.40),f.at(gate[0]-.53,v2+.73,.40),face)
+ {const side=k.print.face('beside the gate',110,560,(c,w,h)=>{c.fillStyle='#1f2d63';c.fillRect(0,0,w,h);const L='#dfe3ee';c.strokeStyle=c.fillStyle=L;c.lineWidth=2.5;for(const [y,n] of [[.16,0],[.37,1],[.58,2],[.80,0]] as const){if(n===0){c.beginPath();c.moveTo(w*.40,h*y-22);c.lineTo(w*.66,h*y-9);c.lineTo(w*.40,h*y+4);c.fill();c.fillRect(w*.37,h*y-24,3,42);word(c,house,w/2,h*y+30,14,L,sans,'600',.06)}else if(n===1){c.beginPath();c.moveTo(w/2,h*y-24);c.lineTo(w/2+24,h*y);c.lineTo(w/2,h*y+24);c.lineTo(w/2-24,h*y);c.closePath();c.stroke();word(c,'PH',w/2,h*y+1,17,L,serif,'600',.02)}else{word(c,'GERVASI',w/2,h*y,19,L,serif,'600',.04);c.fillRect(w*.2,h*y+16,w*.6,2)}}});for(const u of gate)k.print.quad(f.at(u-.53,.35,.352),f.at(u+.03,.35,.352),f.at(u+.03,v2-.36,.352),f.at(u-.53,v2-.36,.352),side)}
  if(!low)for(let i=0;i<6;i++)lamp(s.root,...f.at(gate[0]+.4+(i%2)*(gate[1]-gate[0]-.9),v2-.66,-1.2-floor(i/2)*2.6),.5,.05,.18)
  // At the end of it a wall of gold cloth, and over the tables on the right two chandeliers from the hire firm.
- f.box(paint('canvas',0xc2934a),gate[0],gate[1],0,v2-.62,-9.2,-9.05,'f')
- if(s.night)for(const [u,o,y] of [[11.9,-4.6,8.05],[13.9,-4.9,7.85]] as const){for(let j=0;j<(low?5:9);j++){const a=j*2*PI/(low?5:9),r=.34;lamp(s.root,...f.at(u+r*cos(a),y+.03*(j%2),o+r*sin(a)),.035,.06,.035);b.pipe(paint('zinc',0xb9b3a4),[f.at(u,y-.10,o),f.at(u+r*.6*cos(a),y-.16,o+r*.6*sin(a)),f.at(u+r*cos(a),y-.03,o+r*sin(a))],.010,3)}b.pipe(paint('zinc',0xb9b3a4),[f.at(u,y-.16,o),f.at(u,y+1.5,o)],.014,4)}
+ f.box(paint('canvas',0xc2a878),gate[0],gate[1],0,v2-.62,-9.2,-9.05,'f');curtain(k,f,gate[0]+.05,gate[1]-.05,.9,v2-.64,-8.6,paint('canvas',0xdcc8a0),.8)
+ if(s.night)for(const [u,o,y] of [[9.7,-3.4,7.72],[11.6,-3.2,7.42],[13.3,-3.5,7.22]] as const)chandelier(k,s,f,u,o,y+v2*0,u<10?.72:.95)
  // Stair to the quay with its red carpet between white cloth.
  const g=f.turned(W+7.4,0,-(d-2)/2,PI/2);stairs(k,g.at(3.0,0,1.2),g.at(9.0,v2,1.2),1.7,paint('canvas',carpet));for(const o of [.25,2.15]){const q=[g.at(2.9,.02,o),g.at(9.1,.02,o),g.at(9.1,v2+1,o),g.at(2.9,1.05,o)] as const;b.leaf(pvc(),q[0],q[1],q[2],q[3])}
 }
@@ -254,6 +279,13 @@ function patrons(k:Work,s:Stage,lens:Lens[],green:Green){
 function cornerStand(k:Work){
  const at=(x:number,z:number,yaw:number,w:number,rows:number,seed:number)=>scaffoldStand(k,{x,z,y:up,yaw,w,rows,first:1.0,up:.4,back:.82,seat:(u,j)=>lot([u,j,seed])<.05?0xd8cf9e:0xe0d6a8,full:.94,packed:true,seed,skirt:0x17191c,aisles:[0]})
  at(42.2,53.2,-PI/2-.17,11.5,9,71);at(41.0,65.8,-PI/2-.55,9.5,9,73)
+ // Beside it a block wrapped in black cloth with a rail on top, for those who have brought no ticket for a seat; a marquee of the caterer with red
+ // walls; and at the rail of the road the orange legs of a camera that nobody has claimed (0059).
+ const {b,low}=k,f=new Face(b,39.6,up,74.2,-PI/2-.62),C=paint('canvas',0x14161a),T=paint('zinc',0xb4babd);f.box(C,-3.6,3.4,0,2.55,-4.2,0,'b');f.box(C,3.4,6.2,0,3.7,-4.4,-1.1,'b');f.box(paint('timber',0x6d604c),-3.6,3.4,2.55,2.62,-4.2,.04,'')
+ pickets(k,f,-3.6,3.4,2.62,-.04,1.08,T,2.4);for(let u=-3.2;u<3.1;u+=.52+.5*lot([round(u*9),4,1]))k.person(...f.at(u,2.62,-.5-.5*lot([round(u*9),4,2])),lot([round(u*9),4,3])<.35,f.yaw+.8*(lot([round(u*9),4,4])-.5));if(!low)for(let u=-3;u<3;u+=.62)if(lot([round(u*7),5,1])<.6)k.person(...f.at(u,2.62,-1.9-.6*lot([round(u*7),5,2])),false,f.yaw+1.2*(lot([round(u*7),5,3])-.5))
+ pagoda(k,f,{u:8.9,o:-1.2,s:5,h:2.4,rise:2.3,walls:'lkr',cloth:0xf2f0ea,wall:0xb3202a})
+ const O=paint('timber',0xd8631e);for(const [x,z,a] of [[38.7,63.4,.4]] as const){for(let i=0;i<3;i++){const q=a+i*2.094;b.pipe(O,[[x+.62*sin(q),up,z+.62*cos(q)],[x,up+1.75,z]],.03,5)}b.slab(paint('fibre',0x17191c),x,up+1.92,z,.42,.30,.30,'')}
+ for(let z=61.5;z<80;z+=.55+1.5*lot([round(z*7),6,1]))k.person(38.55+.5*lot([round(z*7),6,2]),up+.02,z,false,-PI/2+.8*(lot([round(z*7),6,3])-.5))
 }
 // Two small tents on the deck over the corner of the Rascasse.
 function lookout(k:Work){const f=new Face(k.b,12.4,up,-21.6,.35);deck(k,f,{u0:-5.4,u1:5.4,d:5.6,h:.3,o:.2,legs:false,skirt:navy});for(const u of [-2.6,2.6])pagoda(k,f,{u,s:5.1,v:.3,h:2.5,rise:2.4,walls:'k'});f.box(paint('canvas',navy),-5.3,5.3,.3,1.35,.12,.18,'b');const face=k.print.face('lookout',1024,100,(c,w,h)=>{c.fillStyle='#18243c';c.fillRect(0,0,w,h);c.fillStyle='#f2efe6';c.textAlign='center';c.textBaseline='middle';c.font='700 62px "Barlow Condensed",sans-serif';c.letterSpacing='8px';for(const x of [.2,.8])c.fillText('MONACO',w*x,h*.54)});k.print.quad(f.at(-5.2,.42,.2),f.at(5.2,.42,.2),f.at(5.2,1.3,.2),f.at(-5.2,1.3,.2),face);dining(k,f,{u0:-4.8,u1:4.8,o0:-.6,o1:-4.6,v:.3,rows:2,w:1.6,gap:.8,full:.75,seed:401,stand:.1})}
@@ -331,7 +363,7 @@ function* whole(asked:Stage){
  const s=atHome(asked,6),green=garden(6,s.low,61)
  const lids:Lid[]=[{x:16.5,z:72.5,w:10.8,d:11,y:6.2},{x:-18.5,z:-20,w:9.6,d:7.2,yaw:.44,y:6.2},{x:38,z:12,w:27,d:8.3,yaw:1.91,y:up+4.2},{x:-21,z:8,w:15,d:2.6,yaw:1.96,y:3.9}],open=under(lids),lens:Lens[]=[]
  const base=yard(s,1,open);ground(base.k,s);arcade(base.k,s);base.end();yield
- const road=yard(s,2,open);terraces(road.k,green);names(road.k);crowd(road.k,s);const o=outlineOf(s.floor,1.5);barrier(road.k,o.slice(7));street(road.k,s);road.end();yield
+ const road=yard(s,2,open);if(s.night||s.evening)wallStand(road.k,s);else{terraces(road.k,green);crowd(road.k,s)}names(road.k);const o=outlineOf(s.floor,1.5);barrier(road.k,o.slice(7));street(road.k,s);road.end();yield
  const quay=yard(s,3,open);stand(quay.k,s);pagodas(quay.k,s,lens);const at=screen(quay.k,s,lens);const wind=flags(s,quay.k,poles(),{wind:.5,force:.86}),calm=flags(s,quay.k,banners(),{wind:.5,force:.34,pole:0xcfd0d6,own:{house:burgeeCloth(s)}});quay.end();yield
  const end=yard(s,4,open);house(end.k,s);jury(end.k,s,lens);lookout(end.k);end.end();yield
  const gate=yard(s,5,open);pavilion(gate.k,s);corner(gate.k,lens);gate.end();yield
@@ -351,7 +383,7 @@ function atWork(k:Work,s:Stage,G:Put[]){
  const e=edge(s.floor),way=(x:number,z:number)=>along(s.floor,x,z),at=(x:number,z:number,by:number,turn=0)=>e.at(way(x,z),by,turn)
  tv(k,G,...at(-9.8,28,2.0,.35),3,{kind:'camera'});tv(k,G,...at(27.6,22,2.6,-.2),8,{kind:'camera',shade:true});tv(k,G,16.8,61.2,PI+.25,5,{kind:'tripod',y:3.62,alone:true});tv(k,G,...at(-.4,55.5,1.8,-.3),12,{kind:'tripod'})
  for(const [x,z] of [[-22.6,4],[-13.2,22.5],[24.4,8.2],[28.5,33.5],[8.4,60]] as const)mike(k,...at(x,z,-.55));for(const [x,z] of [[-16.8,14.5],[27.2,51],[8,-15.6]] as const)remote(k,...at(x,z,.12),1.02,x)
- clock(k,-4.1,-15.4,.12);palaceWall(k,-7.6,-17.4,.42)
+ clock(k,-4.1,-15.4,.12);watchTower(k,18.4,61.35,PI+.22,'GERVASI');palaceWall(k,-7.6,-17.4,.42)
  press(k,G,25.6,57.9,-2.5,3,4);steward(k,G,9.6,58.9,PI+.3,7);steward(k,G,-13.4,-14.2,.6,9)
  crewCorner(k,G,31.9,37.5,-1.9,6,{poles:[0xb01c26,0xf0efe8]});crewCorner(k,G,-2.6,47.5,PI/2+.2,14,{people:2,barrow:false})
  backstage(k,G,3.4,-25.3,.18,5);G.push({kind:'quad',x:8.4,z:-19.6,yaw:1.9},{kind:'barrow',x:6.1,z:-20.4,yaw:-.7},{kind:'golf',x:34.6,z:55.8,yaw:.25},{kind:'ambulance',x:14.2,z:-17.2,yaw:-2.55},{kind:'cone',x:11.6,z:-14.1,yaw:1},{kind:'cone',x:16.9,z:-14.6,yaw:2},{kind:'extinguisher',x:-.3,z:-18.9,yaw:.4},{kind:'broom',x:-24.9,z:-12.6,yaw:.8,lean:[-.16,0]},{kind:'can',x:33.1,z:41.2,yaw:2},{kind:'chair',x:23.2,z:58.6,yaw:-2.2},{kind:'chair',x:-14.2,z:-14.1,yaw:1.4})
@@ -376,5 +408,5 @@ const burgeeCloth=(s:Stage)=>{const h=houseOf(s.site);return (c:CanvasRenderingC
 const poles=()=>{const list:{x:number,z:number,h:number,team:string}[]=[],put=(a:Corner,c:Corner,n:number,from:number)=>{for(let i=0;i<n;i++){const t=(i+.5)/n;list.push({x:a[0]+(c[0]-a[0])*t,z:a[1]+(c[1]-a[1])*t,h:8.2+.12*sin(i*4),team:row[(from+i)%row.length]})}};put([-7.3,58.4],[-14.2,34.4],14,0);put([-19.6,17.4],[-29.6,-6.6],5,14);return list}
 export const monaco:Setting={fair:null,whole,
  land:{shallow:0x12353a,dusk:true,town,built:atFoot,carve,crown,spires:.01,thickets:[{box:[50,-190,330,-34],gap:4.4,steep:.30,over:5,spires:.006,low:['oak1+','oak2+','olive0','oak1+']},{box:[-170,190,430,650],gap:5.6,steep:.13,over:6,spires:.10,low:['oak1+','oak2+','olive0','oak1+'],rich:true}],overgrown:[120,190],keep:(x,z,h)=>!(h>0&&x>-40&&x<72&&z>-58&&z<134)&&!(x>-1&&x<72&&z>-34&&z<134),
-  plants:[...bankWoods(),...rim,...avenue(),...atWall(),...([[48,-20,9.6],[56,-3,10.4],[63,25,9.2],[65,49,10],[66,62,9.4],[67.5,75,10.2],[68.5,85,9],[69.5,95,9.8],[70,106,9.4],[70.5,118,10],[42,-61,9],[70,-61,10],[58,-44,9.4]] as const).map(([x,z,h],i)=>({kind:'pine' as const,name:i%3?'stone2':'stone3',x,y:up,z,h:h*1.06,w:h*(.78+.1*(i%2)),yaw:i*2.3,tint:.82+.05*(i%4)}))]}
+  plants:[...bankWoods(),...rim,...avenue(),...([[48,-20,9.6],[56,-3,10.4],[63,25,9.2],[65,49,10],[66,62,9.4],[67.5,75,10.2],[68.5,85,9],[69.5,95,9.8],[70,106,9.4],[70.5,118,10],[42,-61,9],[70,-61,10],[58,-44,9.4]] as const).map(([x,z,h],i)=>({kind:'pine' as const,name:i%3?'stone2':'stone3',x,y:up,z,h:h*1.06,w:h*(.78+.1*(i%2)),yaw:i*2.3,tint:.82+.05*(i%4)}))]}
 }

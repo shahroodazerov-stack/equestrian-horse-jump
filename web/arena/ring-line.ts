@@ -47,6 +47,18 @@ const makes:Record<string,(q:Ask)=>void>={
   const n=painted(0x18284a,{rough:.62,wear:.25}),r=painted(end?0xb3222a:0x2c7a45,{rough:.45,wear:.2});k.box(n,0,.31,0,1.06,.58,.40,{b:.018});k.box(r,.02,.70,0,.70,.22,.045,{b:.004});for(const x of [-.42,.42])k.box(black,x,.012,0,.08,.024,.44,{b:0})
   both(k,()=>{word(k,text,white,.02,.70,.028,.60,.12);if(town)word(k,town,white,0,.30,.206,.86,.17)})
  },
+ // The box of the tour as it stands in Monaco: navy sheet as high as a hip on two white timbers, the town and the flag of the club on it, the word
+ // on a white plate that somebody has stuck into its top, off the middle. The eye of the clock stands beside it on a tripod of its own.
+ feet({k,text,town}){
+  const n=painted(0x1c2b59,{rough:.50,wear:.42}),w=painted(0xecebe6,{rough:.6,wear:.75}),t=painted(0x15171a,{rough:.45,wear:.3}),h=.93
+  for(const x of [-.36,.38])k.in(x,0,.02*x,()=>k.cut(w,[[-.56,0],[.56,0],[.50,.085],[-.50,.085]],0,.135,{b:.006}),{ry:PI/2+.03*x})
+  k.box(n,0,.085+h/2,0,1.02,h,.30,{b:.007});for(const e of [-1,1])k.box(t,e*.512,.60,.02,.006,.035,.12,{b:0})
+  k.box(painted(0xf4f3ef,{rough:.4,wear:.2}),.24,.085+h+.085,-.03,.40,.17,.02,{b:.002})
+  for(const e of [0,PI])k.in(0,0,0,()=>word(k,text,black,e?-.24:.24,.085+h+.088,e?.043:-.017,.32,.085),{ry:e})
+  both(k,()=>{if(town)word(k,town,print,.0,.80,.153,.72,.105);k.cut(print,[[-.075,.655],[.085,.615],[-.075,.575]],.153,.004,{b:0});k.box(print,-.085,.60,.153,.012,.13,.004,{b:0})})
+  const X=-.80,Z=.10;for(let i=0;i<3;i++){const a=.5+i*2.094;k.rod(t,[X+.27*cos(a),.0,Z+.27*sin(a)],[X+.02*cos(a),.72,Z+.02*sin(a)],.011,.013,6);k.rod(t,[X+.15*cos(a),.33,Z+.15*sin(a)],[X,.40,Z],.006,.006,4)}
+  k.rod(t,[X,.66,Z],[X,1.02,Z],.012,.012,6);k.box(t,X,1.08,Z,.085,.13,.11,{b:.006});k.turn(painted(0xb3171b,{rough:.2}),[[.022,0],[.024,.012],[0,.014]],X-.043,1.085,Z,{n:10,rz:PI/2})
+ },
  // A turned post in the paint of the show, ringed, with a gilded ball.
  column(q){const {k,a,b,c}=q,m=painted(a);k.turn(white,[[.24,0],[.25,.05],[.17,.10],[.16,.22],[.19,.25],[0,.25]],0,0,0,{n:18});k.turn(m,[[.075,.25],[.085,.40],[.07,.44],[.062,2.05],[.09,2.09],[.09,2.13],[0,2.14]],0,0,0,{n:14});for(const y of [.62,.72,1.98])k.turn(painted(y>1?c:b),[[.071,y],[.075,y+.012],[.075,y+.043],[.071,y+.055]],0,0,0,{n:14});k.ball(gilt(),0,2.22,0,.085,14);sign(q,1.62)},
  // A slab of the stone of the place, cut words, a small gable.
@@ -77,7 +89,7 @@ const stones:Record<number,Mat>={0x0f63a8:M('marble',0xf4f1ea,{wear:.25}),0xcdbb
 const towns:Record<number,string>={6:'MONACO',28:'PAMPELONNE',29:'CASCAIS',18:'FALSTERBO',31:'BARCELONA',30:'VEJER'}
 // By the row of the arena.
 // The height of the crate stands in entry.ts.
-const kinds='plinth column timber lantern stele column block lantern pylon column brick column column mast brick pylon timber mast block crate crate crate crate crate lantern pylon timber upright block block block block'.split(' ')
+const kinds='plinth column timber lantern stele column feet lantern pylon column brick column column mast brick pylon timber mast block crate crate crate crate crate lantern pylon timber upright feet feet block block'.split(' ')
 // What crowns the post of a flag, and its paint: white, or the paint of the show.
 const crowns='ball ball cone spear ball ball disc spear disc spear disc ball ball ball disc disc cone ball disc ball disc disc cone ball spear disc cone cone disc disc disc disc'.split(' ')
 const outfit=(root:T.Object3D,low:boolean,seed:number,at:T.Matrix4,make:(k:Craft)=>void)=>{

@@ -20,6 +20,27 @@ export function slope(k:Work,f:Face,u0:number,u1:number,[o0,v0]:readonly [number
  b.quad(E,f.at(u1,v0-t-.05,o0),f.at(u1,v1-t-.05,o1),f.at(u1,v1+.02,o1),f.at(u1,v0+.02,o0));b.quad(E,f.at(u0,v1-t-.05,o1),f.at(u0,v0-t-.05,o0),f.at(u0,v0+.02,o0),f.at(u0,v1+.02,o1))
  if(!low)for(let u=u0+.3;u<u1;u+=o.rib??.9)b.bar(top,f.at(u,v0+.02,o0),f.at(u,v1+.02,o1),.05,.045,false)
 }
+const dialOf=(k:Work)=>{
+ const face=k.print.face('clock of the show',320,320,(c,w)=>{const m=w/2,g=c.createRadialGradient(m,m,0,m,m,m);g.addColorStop(0,'#f3f3ef');g.addColorStop(.86,'#ebece8');g.addColorStop(.93,'#c9cdcf');g.addColorStop(1,'#aab0b4');c.fillStyle=g;c.fillRect(0,0,w,w);c.strokeStyle='#1b2434';for(let i=0;i<60;i++){const A=i*PI/30;c.lineWidth=i%5?1.6:4.6;c.beginPath();c.moveTo(m+w*.445*sin(A),m-w*.445*cos(A));c.lineTo(m+w*(i%5?.42:.395)*sin(A),m-w*(i%5?.42:.395)*cos(A));c.stroke()}for(let i=1;i<=12;i++)word(c,String(i),m+w*.325*sin(i*PI/6),m-w*.325*cos(i*PI/6),w*.105,'#1b2434',sans,'600',0)
+  // Five past three, as at every start of a big class.
+  c.lineCap='round';for(const [A,l,q,ink] of [[PI*.514,.20,9,'#22315a'],[PI*.167,.31,6,'#22315a'],[PI*1.32,.33,2,'#a3262d']] as const){c.strokeStyle='rgba(20,24,34,.18)';c.lineWidth=q;c.beginPath();c.moveTo(m+3,m+4);c.lineTo(m+3+w*l*sin(A),m+4-w*l*cos(A));c.stroke();c.strokeStyle=ink;c.beginPath();c.moveTo(m-w*.04*sin(A),m+w*.04*cos(A));c.lineTo(m+w*l*sin(A),m-w*l*cos(A));c.stroke()}c.fillStyle='#22315a';c.beginPath();c.arc(m,m,w*.018,0,2*PI);c.fill()})
+ return face
+}
+// The case of a watch as large as a table: a rounded rim, the dial let into it.
+function drum(k:Work,f:Face,y:number,R:number,sides:readonly number[],out=0){
+ const {b,low}=k,steel=paint('steel',0xb4babf),face=dialOf(k),n=low?16:44,s=R/.66,rows:[number,number][]=[[R,-.002],[R,.075*s],[R*.985,.105*s],[R*.95,.122*s],[R*.915,.118*s],[R*.905,.098*s]]
+ for(const e of sides){const p=(j:number,r:number,o:number)=>f.at(e*r*cos(j/n*2*PI),y+r*sin(j/n*2*PI),e*(o+out));for(let i=0;i<n;i++)for(let j=0;j+1<rows.length;j++){const [r0,o0]=rows[j],[r1,o1]=rows[j+1];b.quad(steel,p(i,r0,o0),p(i+1,r0,o0),p(i+1,r1,o1),p(i,r1,o1))}
+  const q:P3[]=[],at:[number,number][]=[];for(let i=0;i<n;i++){const A=i/n*2*PI;q.push(p(i,R*.915,.099*s));at.push([(face[0]+face[2])/2+(face[2]-face[0])/2*.985*cos(A),(face[1]+face[3])/2+(face[3]-face[1])/2*.985*sin(A)])}k.print.poly(q,at)}
+}
+// The timekeeper's tower beside the way in (Monaco 0059): a box of royal blue on a post, a watch as large as a table on three of its sides with its
+// crown and its lugs, the name of the house under each.
+export function watchTower(k:Work,x:number,z:number,yaw:number,name:string,foot=1.1){
+ const {b,low}=k,f=new Face(b,x,0,z,yaw),N=paint('fibre',0x26349c),steel=paint('steel',0xb4babf),dark=paint('steel',0x23262c),a=.40,h=1.52
+ f.box(dark,-.11,.11,0,foot,-.11,.11,'');f.box(dark,-.55,.55,0,.05,-.55,.55,'b');f.box(N,-a,a,foot,foot+h,-a,a,'b');f.box(steel,-a-.012,a+.012,foot+h,foot+h+.03,-a-.012,a+.012,'b')
+ const plate=k.print.face('name on the tower',300,84,(c,w,q)=>{c.fillStyle='#26349c';c.fillRect(0,0,w,q);word(c,name,w/2,q*.5,q*.50,'#f4f4f0',serif,'600',.06)})
+ for(let i=0;i<4;i++){const g=f.turned(0,0,0,i*PI/2),y=foot+h-.60,R=.47;drum(k,g,y,R,[1],a);k.print.quad(g.at(-.36,foot+.10,a+.004),g.at(.36,foot+.10,a+.004),g.at(.36,foot+.30,a+.004),g.at(-.36,foot+.30,a+.004),plate)
+  g.box(steel,-.05,.05,y+R-.01,y+R+.10,a+.02,a+.10,'');if(!low)for(const e of [-1,1])for(const v of [-1,1])g.box(steel,e*.26-.05,e*.26+.05,y+v*(R-.02)-.05,y+v*(R-.02)+.05,a+.01,a+.09,'')}
+}
 // The clock of the show on its cart: round, with a dial on both sides, as high as a man can reach, on a pyramid of navy boards.
 export function clock(k:Work,x:number,z:number,yaw:number){
  const {b,low}=k,f=new Face(b,x,0,z,yaw),N=paint('fibre',0x1a2a52),steel=paint('steel',0xb4babf),dark=paint('fibre',0x17181a),a=.72,t=.20,h=1.25,W=paint('fibre',0xd9dcdd)
@@ -27,13 +48,7 @@ export function clock(k:Work,x:number,z:number,yaw:number){
  for(let i=0;i<4;i++){const q=f.turned(0,0,0,i*PI/2);b.quad(N,q.at(-a,.24,a),q.at(a,.24,a),q.at(t,h,t),q.at(-t,h,t));if(!low)for(const e of [-1,1])b.bar(W,q.at(e*(a-.012),.25,a-.006),q.at(e*(t-.006),h-.01,t+.002),.016,.012,false)}
  f.box(steel,-a,a,.16,.24,-a,a,'');for(const u of [-a+.08,a-.08])for(const o of [-a+.08,a-.08])b.slab(dark,...f.at(u,.08,o),.07,.16,.16,'')
  f.box(N,-.42,.42,h-.02,h+.60,-.13,.13,'');f.box(W,-.43,.43,h+.585,h+.61,-.14,.14,'');f.box(W,-.43,.43,h-.03,h-.005,-.14,.14,'')
- const face=k.print.face('clock of the show',320,320,(c,w)=>{const m=w/2,g=c.createRadialGradient(m,m,0,m,m,m);g.addColorStop(0,'#f3f3ef');g.addColorStop(.86,'#ebece8');g.addColorStop(.93,'#c9cdcf');g.addColorStop(1,'#aab0b4');c.fillStyle=g;c.fillRect(0,0,w,w);c.strokeStyle='#1b2434';for(let i=0;i<60;i++){const A=i*PI/30;c.lineWidth=i%5?1.6:4.6;c.beginPath();c.moveTo(m+w*.445*sin(A),m-w*.445*cos(A));c.lineTo(m+w*(i%5?.42:.395)*sin(A),m-w*(i%5?.42:.395)*cos(A));c.stroke()}for(let i=1;i<=12;i++)word(c,String(i),m+w*.325*sin(i*PI/6),m-w*.325*cos(i*PI/6),w*.105,'#1b2434',sans,'600',0)
-  // Five past three, as at every start of a big class.
-  c.lineCap='round';for(const [A,l,q,ink] of [[PI*.514,.20,9,'#22315a'],[PI*.167,.31,6,'#22315a'],[PI*1.32,.33,2,'#a3262d']] as const){c.strokeStyle='rgba(20,24,34,.18)';c.lineWidth=q;c.beginPath();c.moveTo(m+3,m+4);c.lineTo(m+3+w*l*sin(A),m+4-w*l*cos(A));c.stroke();c.strokeStyle=ink;c.beginPath();c.moveTo(m-w*.04*sin(A),m+w*.04*cos(A));c.lineTo(m+w*l*sin(A),m-w*l*cos(A));c.stroke()}c.fillStyle='#22315a';c.beginPath();c.arc(m,m,w*.018,0,2*PI);c.fill()})
  // The case: a drum with a rounded rim on both sides, on a short neck.
- const y=h+.62+.70,R=.66,n=low?16:44,rows:[number,number][]=[[R,-.002],[R,.075],[R*.985,.105],[R*.95,.122],[R*.915,.118],[R*.905,.098]]
- for(const e of [1,-1]){const p=(j:number,r:number,o:number)=>f.at(e*r*cos(j/n*2*PI),y+r*sin(j/n*2*PI),e*o);for(let i=0;i<n;i++)for(let j=0;j+1<rows.length;j++){const [r0,o0]=rows[j],[r1,o1]=rows[j+1];b.quad(steel,p(i,r0,o0),p(i+1,r0,o0),p(i+1,r1,o1),p(i,r1,o1))}
-  // The dial is as round as the case.
-  const q:P3[]=[],at:[number,number][]=[];for(let i=0;i<n;i++){const A=i/n*2*PI;q.push(p(i,R*.915,.099));at.push([(face[0]+face[2])/2+(face[2]-face[0])/2*.985*cos(A),(face[1]+face[3])/2+(face[3]-face[1])/2*.985*sin(A)])}k.print.poly(q,at)}
+ const y=h+.62+.70,R=.66;drum(k,f,y,R,[1,-1])
  f.box(steel,-.15,.15,h+.60,y-R+.05,-.06,.06,'');f.box(dark,-.19,.19,h+.60,h+.635,-.09,.09,'')
 }
