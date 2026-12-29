@@ -131,6 +131,9 @@ const wall={x:-37.6,z:0,w:7.2,h:3.2,v:2.25} as const
 function leftSide(k:Work,s:Stage){
  const {b,low}=k,f=new Face(b,wall.x,0,wall.z,PI/2),W=white(),w=wall.w/2
  mound(aside(s),turfed('gades',{as:'vejer',bare:0x9a8a5e,wild:.06}),{x0:-40,x1:-31.6,z0:-10,z1:10,nx:low?8:18,nz:low?10:26,h:hump,name:'Bank under the screen'})
+ // Behind the gate the lawn goes on to the sand. It is mown less there, and the way of the horses is trodden to the earth in places.
+ const swell=(x:number,z:number)=>.014+.02*(sin(x*.31+z*.17)+1)*(sin(z*.43-x*.12)+1)*.25*min(1,(z-60.1)/3)
+ mound(aside(s),turfed('gades',{as:'vejer',bare:0x9a8a5e,wild:.22,scar:[gateway+.1,77.5,1.35,15.5]}),{x0:-44,x1:36.4,z0:60.1,z1:93,nx:low?20:54,nz:low?10:30,h:swell,name:'Turf behind the gate'})
  // The screen in a frame like that of a picture, five boards of plain white, the name of the place over it (0182). It has stood there for some winters.
  const side=1.42,over=1.66,top=wall.v+wall.h;f.box(paint('steel',0x15181b),-w-.10,w+.10,wall.v-.10,top+.10,-.30,-.03,'')
  for(const e of [-1,1])f.box(cloth(),e<0?-w-side:w+.03,e<0?-w-.03:w+side,wall.v-1.30,top+over,-.55,.10,'b');f.box(cloth(),-w-.03,w+.03,top+.03,top+over,-.55,.10,'');f.box(cloth(),-w-.03,w+.03,wall.v-1.30,wall.v-.03,-.55,.10,'b')

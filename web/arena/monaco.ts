@@ -19,7 +19,7 @@ import {garden} from './real/hedge'
 import {curtain,deck,dining,hall,handrail,lattice,pagoda,parasol,pickets,pvc,stairs} from './real/marquee'
 import {along,ribbon} from './real/ribbon'
 import {archTent,cane} from './real/arch-tent'
-import {litLine,litRoof,litSign,litWall,skyOn,uplit} from './real/uplight'
+import {litLine,litRoof,litSign,litWall,skyOn,uplit,workLight} from './real/uplight'
 import {onBoard,townLamps} from './real/town-lamps'
 import {ledHead} from './real/led-head'
 import {flags,lenses,scaffoldStand,screenFrame,tower,truss,type Lens} from './real/truss'
@@ -275,6 +275,16 @@ function pavilion(k:Work,s:Stage){
  // Down its one side gold cloth in folds: from the ring one sees nothing else in there (0059), and he who comes in rides along it. Over the tables on
  // the right two chandeliers from the hire firm.
  {const q=f.turned(gate[0]+.02,0,-7.5,PI/2);curtain(k,q,-7.0,7.0,.03,v2-.60,.05,paint('canvas',0xdcc8a0),.8)}
+ // Behind the cloth the caterers work under the same floor, and the riders wait beside them: beams of aluminium with purlins across, tubes
+ // clamped to them, the supply along one of them, tables with crates of glasses.
+ {const A=paint('zinc',0xb4b8b9),o0=-10.55,o1=-19.9,lamps:[number,number,number][]=[[4.1,v2-.50,-12.2],[4.0,v2-.50,-16.9],[9.5,v2-.50,-12.9],[9.9,v2-.50,-17.2],[14.6,v2-.50,-12.7],[14.2,v2-.50,-17.0],[19.4,v2-.50,-13.0]]
+  for(let u=.3;u<W+.2;u+=low?5.2:2.6){f.box(A,u-.05,u+.05,v2-.44,v2-.20,o1,o0,'t');if(!low){f.box(A,u-.085,u+.085,v2-.455,v2-.43,o1,o0,'');f.box(A,u-.085,u+.085,v2-.225,v2-.20,o1,o0,'t')}}
+  for(let o=o0-.5;o>o1;o-=low?4.6:1.55)f.box(paint('timber',0x9c8763),.2,W+.2,v2-.255,v2-.20,o-.045,o+.045,'t')
+  for(const [u,v,o] of lamps)lamp(s.root,...f.at(u,v,o),1.25,.05,.11);if(!low){const K=paint('fibre',0x17191b);b.pipe(K,Array.from({length:19},(_,i)=>f.at(1.8+i*1.02,v2-.47-(i%2?.055:0),-14.8+.04*(i%3))),.013,4);for(const [u,,o] of lamps)b.pipe(K,[f.at(u+.5,v2-.47,o),f.at(u+.55,v2-.50,(o-14.8)/2),f.at(u+.6,v2-.47,-14.8)],.008,3)}
+  for(const [u,o,l] of [[10.3,-13.4,2.4],[13.4,-12.1,1.9],[17.3,-13.9,2.4]] as const){const L=paint('sheet',0xe6e3da),D=paint('zinc',0x8f9698);f.box(L,u-l/2,u+l/2,1.075,1.105,o-.36,o+.36,'');for(const x of [-l/2+.18,l/2-.18])for(const z of [-.3,.3])b.bar(D,f.at(u+x,.35,o+z),f.at(u+x*.86,1.075,o+z*.5),.028,.028)}
+  for(const [u,o,t] of [[8.3,-13.1,.3],[11.2,-14.3,2.9],[14.9,-13.2,3.6],[18.2,-12.6,.6],[16.4,-15.4,2.2]] as const)k.person(...f.at(u,.35,o),false,f.yaw+t,'waiter')
+  if(s.night)workLight(s,{us:[.35,1.6,2.8,4.1,5.4,6.6,6.76,...Array.from({length:low?8:22},(_,i)=>6.9+(W-7)*(i+1)/(low?8:22))],lift:u=>u<6.7?-.33:0,share:(u,i)=>(u<6.7&&i>9&&i<17?0:1)*(/* it dies away toward the open air */i<4?[0,.22,.55,.85][i]:1)*(u<.5?0:u<2?.55:1),lamps,hue:[1,.85,.66],point:(u,v,o)=>f.at(u,v,o),
+   path:[...Array.from({length:11},(_,i)=>[.362,-20.6+i*1.008,'up'] as const),...Array.from({length:6},(_,i)=>[.37+i*.602,-10.53,'out'] as const),...Array.from({length:10},(_,i)=>[v2-.208,-10.55-i*1.03,'down'] as const)]})}
  if(s.night)for(const [u,o,y] of [[9.7,-3.4,7.72],[11.6,-3.2,7.42],[13.3,-3.5,7.22]] as const)chandelier(k,s,f,u,o,y+v2*0,u<10?.72:.95)
  // Stair to the quay with its red carpet between white cloth.
  const g=f.turned(W+7.4,0,-(d-2)/2,PI/2);stairs(k,g.at(3.0,0,1.2),g.at(9.0,v2,1.2),1.7,paint('canvas',carpet));for(const o of [.25,2.15]){const q=[g.at(2.9,.02,o),g.at(9.1,.02,o),g.at(9.1,v2+1,o),g.at(2.9,1.05,o)] as const;b.leaf(pvc(),q[0],q[1],q[2],q[3])}
@@ -446,7 +456,9 @@ function atWork(k:Work,s:Stage,G:Put[]){
  clock(k,-4.1,-15.4,.12);watchTower(k,18.4,61.35,PI+.22,'GERVASI');palaceWall(k,-7.6,-17.4,.42)
  press(k,G,25.6,57.9,-2.5,3,4);steward(k,G,9.6,58.9,PI+.3,7);steward(k,G,-13.4,-14.2,.6,9)
  crewCorner(k,G,31.9,37.5,-1.9,6,{poles:[0xb01c26,0xf0efe8]});crewCorner(k,G,-2.6,47.5,PI/2+.2,14,{people:2,barrow:false})
- backstage(k,G,3.4,-25.3,.18,5);G.push({kind:'quad',x:8.4,z:-19.6,yaw:1.9},{kind:'barrow',x:6.1,z:-20.4,yaw:-.7},{kind:'golf',x:34.6,z:55.8,yaw:.25},{kind:'ambulance',x:10.6,z:-22.4,yaw:-2.9},{kind:'cone',x:11.6,z:-14.1,yaw:1},{kind:'cone',x:12.3,z:-17.4,yaw:2},{kind:'extinguisher',x:-.3,z:-18.9,yaw:.4},{kind:'broom',x:-24.9,z:-12.6,yaw:.8,lean:[-.16,0]},{kind:'can',x:33.1,z:41.2,yaw:2},{kind:'chair',x:23.2,z:58.6,yaw:-2.2},{kind:'chair',x:-14.2,z:-14.1,yaw:1.4})
+ backstage(k,G,3.4,-25.3,.18,5);// Under the guests' floor behind the gate, along the cloth and between the tables.
+ backstage(k,G,17.6,73.5,.04,9,{y:.35,power:false});for(const [kind,u,o,yaw,y,tint] of [['crate',9.6,-13.4,.2,1.105,0x3d5f8a],['crate',10.1,-13.35,.1,1.105,0x3d5f8a],['crate',10.1,-13.35,.25,1.36,0x9a9f9c],['crate',11.0,-13.5,-.1,1.105,0x9a9f9c],['crate',13.0,-12.1,.05,1.105,0x3d5f8a],['cooler',13.7,-12.0,.2,1.105,0],['crate',16.7,-13.9,1.6,1.105,0x9a9f9c],['crate',17.6,-13.95,.1,1.105,0x3d5f8a],['cooler',15.4,-11.3,.1,.35,0],['cooler',16.2,-11.35,-.2,.35,0],['carton',18.6,-11.3,.3,.35,0],['carton',18.65,-11.32,.7,.75,0],['carton',19.4,-11.4,-.2,.35,0],['trunk',20.3,-11.6,1.5,.35,0],['chair',8.0,-15.6,2.2,.35,0],['chair',12.3,-15.2,-.6,.35,0],['extinguisher',7.05,-10.9,.4,.35,0],['broom',7.2,-11.8,1.2,.35,0]] as const)G.push({kind,x:27.2-u,y,z:61.9-o,yaw,...(tint?{tint}:{}),...(kind==='broom'?{lean:[-.16,0] as const}:{})});
+G.push({kind:'quad',x:8.4,z:-19.6,yaw:1.9},{kind:'barrow',x:6.1,z:-20.4,yaw:-.7},{kind:'golf',x:34.6,z:55.8,yaw:.25},{kind:'ambulance',x:10.6,z:-22.4,yaw:-2.9},{kind:'cone',x:11.6,z:-14.1,yaw:1},{kind:'cone',x:12.3,z:-17.4,yaw:2},{kind:'extinguisher',x:-.3,z:-18.9,yaw:.4},{kind:'broom',x:-24.9,z:-12.6,yaw:.8,lean:[-.16,0]},{kind:'can',x:33.1,z:41.2,yaw:2},{kind:'chair',x:23.2,z:58.6,yaw:-2.2},{kind:'chair',x:-14.2,z:-14.1,yaw:1.4})
  tap(G,22.1,-6.2,-2.1);for(const [x,z,yaw] of [[-5.9,58.4,2.3],[24.9,-10.4,-2.2]] as const)speaker(k,G,x,z,yaw)
  cable(k,[at(-9.8,28,2.3),at(-6.5,37,2.6),at(-3,48,2.4),[-1.4,60.2]].map(p=>[p[0],p[1]] as const),{seed:4,y:.02});cable(k,[[28.9,21.3],[30.6,30],[33.2,44],[31.4,57.6]],{seed:6,y:.01});cable(k,[[29.2,22],[31.0,31],[33.6,45],[31.8,57.6]],{seed:9,y:.01,hue:0x24303d});ramp(k,32.4,49.5,.25,3)
 }
