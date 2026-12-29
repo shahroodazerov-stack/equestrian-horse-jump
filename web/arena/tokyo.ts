@@ -45,7 +45,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  vehicles(s.sc,[{kind:'SUV',x:58.6,z:65.2,yaw:.42,paint:0xe9eaea,dust:.12},{kind:'minivan',x:61.8,z:71,yaw:.3,paint:0xc9ccce,dust:.15},{kind:'Hatchback',x:64.6,z:59.4,yaw:-2.7,paint:0x2b2f35,dust:.15}],{low})
  // At six the sun is red: its light finds crimson in the cloth and next to nothing in navy shells, where the shade stays purple (photograph 1243).
  foldedSeats(root,s.evening?seats.map(([x,y,z,t,c,o])=>[x,y,z,t,rust(c),o] as const):seats,low);const hung=cloth.print.into(root,'Cloth of the stands')
- if(hung&&s.evening){const m=hung.material as T.MeshStandardMaterial;m.color.setScalar(.78);m.onBeforeCompile=w=>{w.fragmentShader=w.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse*=vec3(1.15,.42,.54);')};m.customProgramCacheKey=()=>'cloth at six'}
+ if(hung&&s.evening){const m=hung.material as T.MeshStandardMaterial;m.color.setScalar(.60);m.onBeforeCompile=w=>{w.fragmentShader=w.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse*=vec3(1.15,.42,.54);')};m.customProgramCacheKey=()=>'cloth at six'}
  const mid=(plan:'east'|'west')=>plan==='east'?{x:41.5+34.5-.42,y:24,z:7.95,yaw:-PI/2,w:22.1,h:6.8}:{x:-41.5-39.5+.42,y:25.8,z:.5,yaw:PI/2,w:22.8,h:7.4}
  strolls(sc,[{way:[[-41,76],[41,76]],y:5.2,n:6,wide:.8},{way:[[-49,70],[-49,-34]],y:.04,n:5},{way:[[49.4,56],[49.4,-34]],y:.04,n:4}],{low,seed:25})
  const go=traffic(sc,streets,{low,ground:(x,z)=>level_(x,z)+.08,lit:night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:25})
@@ -65,7 +65,7 @@ const later=/麻布台ヒルズ|Sakura Stage|TAKANAWA GATEWAY|LINKPILLAR|BLUE FR
 const rust=(c:number)=>new T.Color(c).multiply(new T.Color(.60,.50,.36)).getHex()
 export const tokyo:Setting={fair:null,whole,land:{
  // The dusk from photograph 1063: grey towers before a grey sky, hardly a window lit in them. The low sun from 1259: flats dark before the west.
- distant:{air:.45,light:1.55,near:1.3,dusk:[.62,.78,1],low:.5},
+ distant:{air:.45,light:1.55,near:1.3,dusk:[3.0,3.05,3.45,-.50,-.60],low:.5},
  plants:trees.map(([name,x,z,h,w],i)=>({kind:'olive' as const,name,x,z,h,w:w*.5,yaw:i*2.4,tint:name==='monterey2'?1:.80+.05*(i%4)})),
  city:plan,
  // Beyond the left end of the east stand the trees stay under the roof of the low house behind them.
