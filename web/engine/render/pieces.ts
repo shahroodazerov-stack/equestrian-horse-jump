@@ -43,12 +43,12 @@ export class Pieces{
  // How far a horse reaches from the root of its bones, and metres of the place for one of the mesh.
  reach=1.9;stretch=1
  readonly cost={triangles:0,seen:0}
- constructor(private readonly geometry:T.BufferGeometry,fine:Extract<Fine,{pieces:ArrayBuffer}>,private readonly margin:number){
+ constructor(private readonly geometry:T.BufferGeometry,fine:Extract<Fine,{pieces:ArrayBuffer}>,private readonly margin:number,drawn?:{start:number,count:number}){
   const e=engine()!;this.fours=fine.pieces.byteLength/320
   this.rows=e.alloc(fine.pieces.byteLength,'render');this.rows.u8.set(new Uint8Array(fine.pieces))
   this.out=e.alloc(this.fours*4*8,'render');this.world=e.alloc(64,'render')
   this.answer={index:new T.BufferAttribute(fine.index,1),starts:none,counts:none,ranges:0};this.answer.index.name='Pieces';geometry.ofPieces=this.answer.index
-  this.was=versions(geometry);this.bytes=fine.index.BYTES_PER_ELEMENT
+  this.was={...versions(geometry),...drawn};this.bytes=fine.index.BYTES_PER_ELEMENT
   this.kept=[0,1].map(()=>({step:NaN,triangles:0,cut:{index:this.answer.index,starts:none,counts:none,ranges:0}}))
  }
  measure(o:T.SkinnedMesh){
@@ -191,6 +191,8 @@ export function refine(root:T.Object3D){
   let room=15;for(const [k,a] of Object.entries(others)){if(bends&&/^(_|rest$|tangent$|skinWeight$)/.test(k))continue;const r=row(a);if(r.size>room)continue;room-=r.size;more.push(r)}
   // A normal may bring a fourth number of its own.
   if(normal?.itemSize===4&&room){const r=row(normal);r.from+=3;r.size=1;more.push(r)}
+  // What is drawn of it when the place is built. A town that only a high lens sees is set to nothing by the first low one, and that may come before its turn.
+  const part=drawnOf(g),{start,count}=g.drawRange
   known.set(g,'coming');report.waiting++
   const life=lifeOf(g)
   const send=async(to:Core)=>{
@@ -203,14 +205,14 @@ export function refine(root:T.Object3D){
     const now=versions(g);if(now.index!==was.index||!(o instanceof T.SkinnedMesh)&&now.position!==was.position){users.delete(g);return}
     ready.push(()=>{
      if(life.over)return
-     const pieces=new Pieces(g,f,leaves?.25:0);if(o instanceof T.SkinnedMesh)pieces.measure(o);known.set(g,pieces);for(const q of all)q.pieces=pieces
+     const pieces=new Pieces(g,f,leaves?.25:0,{start,count});if(o instanceof T.SkinnedMesh)pieces.measure(o);known.set(g,pieces);for(const q of all)q.pieces=pieces
      users.delete(g)
      report.meshes++;report.triangles+=f.report.triangles;report.ms+=f.report.ms
     })
    })
    const here=()=>!!cores?.includes(to),wanted=()=>!life.over&&here(),rows=[{...row(position),size:3},normal&&{...row(normal),size:3},uv&&{...row(uv),size:2},...more],copies=new Map<Numbers,Numbers>()
    for(const r of rows)if(r&&!copies.has(r.array))copies.set(r.array,await copy(r.array,wanted))
-   const index=g.index&&wanted()?await copy((g.index.array as Uint32Array).subarray(...drawnOf(g)),wanted):undefined
+   const index=g.index&&wanted()?await copy((g.index.array as Uint32Array).subarray(...part),wanted):undefined
    if(!here())return
    if(life.over){waiting.delete(id);report.waiting--;done(to);return}
    const [at,out,on,...others]=rows.map(r=>r&&{...r,array:copies.get(r.array)!})

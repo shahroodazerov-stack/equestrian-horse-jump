@@ -7,7 +7,7 @@
 // the seats round the rider (crowd-public.ts). They are a second book with a picture of their own, and one more draw.
 import * as T from 'three'
 import {packed} from '../view/packed'
-import {picture} from '../view/textures'
+import {only,picture} from '../view/textures'
 import {Company,order} from './crowd-company'
 import {at as hatAt,line} from './crowd-hats'
 import {crowdLight,crowdLit} from './crowd-light'
@@ -42,7 +42,7 @@ export async function loadScans(){
  const all=await Promise.all([book(0,'scans',scanNames.length),book(1,'public',packed['crowd/public'][2]).catch(e=>{console.warn('No public: '+(e as Error).message);return undefined})]);for(const b of all)if(b){scans.push(...b.people);pictures[b.book]=b.pictures}
 }
 async function book(which:0|1,name:string,layers:number){
- const [file,...tiles]=await Promise.all([fetch('./crowd/'+name+'.bin'),picture('crowd/'+name,{srgb:true,layers,anisotropy:8,share:true}),picture('crowd/'+name+'-worn',{layers,anisotropy:4,share:true})]);if(!file.ok)throw Error('no '+name)
+ const [file,...tiles]=await Promise.all([fetch('./crowd/'+name+'.bin'),picture('crowd/'+name,{srgb:true,layers,anisotropy:8,share:true,some:true}),picture('crowd/'+name+'-worn',{layers,anisotropy:4,share:true,some:true})]);if(!file.ok)throw Error('no '+name)
  const b=await file.arrayBuffer(),n=new DataView(b).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))) as {unit:number,people:Row[]},from=4+n;if(head.unit!==unit)throw Error(name+' was measured otherwise')
  return {book:which,pictures:tiles,people:head.people.map((r,layer):Scan=>{const [p,s,u,j,k]=r.shape;return {...r,book:which,layer,position:new Int16Array(b,from+p[0],p[1]),slope:new Int8Array(b,from+s[0],s[1]),uv:new Uint16Array(b,from+u[0],u[1]),limb:new Uint8Array(b,from+j[0],j[1]),pull:new Uint8Array(b,from+k[0],k[1]),index:r.levels.map(l=>new Uint16Array(b,from+l[0],l[1]))}})}
 }
@@ -214,7 +214,7 @@ export type Scanned=ReturnType<typeof scanned>
 // `present` are the scans that come, each by its number. Each book has its own mesh.
 export function scanned(present:number[],stage:{value:T.DataTexture},slots:number,live:Record<string,{value:unknown}>,wet:boolean){
  const own=([0,1] as const).map(b=>present.filter(i=>scans[i].book===b)),books=own.map((o,b)=>o.length?company(b as 0|1,o,stage,slots,live,wet):undefined),of=present.map(i=>{const b=scans[i].book;return {b,k:own[b].indexOf(i)}}),there=books.filter(b=>!!b)
- return {books:there,layer:(i:number)=>scans[present[i]].layer,crown:(i:number)=>scans[present[i]].crown,
+ return {books:there,layer:(i:number)=>books[of[i].b]!.place(scans[present[i]].layer),crown:(i:number)=>scans[present[i]].crown,
   hide(){for(const b of there)b.mesh.visible=false},
   begin(pass:0|1){for(const b of there)b.begin(pass)},end(pass:0|1){for(const b of there)b.end(pass)},
   // `far` is how many metres it is to the eye behind the lens. A photographed body has fewer triangles to begin with. Past forty metres one
@@ -227,7 +227,8 @@ export function scanned(present:number[],stage:{value:T.DataTexture},slots:numbe
 }
 type Company_=ReturnType<typeof company>
 function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:number,live:Record<string,{value:unknown}>,wet:boolean){
- const [tiles,worn]=pictures[book],team=present.map(i=>scans[i]),things=team.map(piecesOf),corners=team.reduce((n,s,i)=>n+s.corners+wearable.reduce((m,w)=>m+things[i][w].limb.length,0),0)
+ // Two books are 125 MB, and a ring shows a part of them: only those who came are on the card.
+ const [tiles,worn]=pictures[book],[place]=pictures[book].map(t=>only(t,present.map(i=>scans[i].layer))),team=present.map(i=>scans[i]),things=team.map(piecesOf),corners=team.reduce((n,s,i)=>n+s.corners+wearable.reduce((m,w)=>m+things[i][w].limb.length,0),0)
  const position=new Int16Array(corners*4),slope=new Int8Array(corners*4),uv=new Uint16Array(corners*2),limb=new Uint8Array(corners*4),pull=new Uint8Array(corners*4),tone=new Uint8Array(corners*4),index:number[]=[],runs:{levels:[number,number][],things:Partial<Record<Wear,[number,number]>>}[]=[];let v=0
  for(const [i,s] of team.entries()){
   position.set(s.position,v*4);slope.set(s.slope,v*4);uv.set(s.uv,v*2);limb.set(s.limb,v*4);pull.set(s.pull,v*4)
@@ -241,7 +242,7 @@ function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:num
  g.setAttribute('position',one(position,4,3,true));g.setAttribute('normal',one(slope,4,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2,true));g.setAttribute('limb',new T.BufferAttribute(limb,4));g.setAttribute('pull',new T.BufferAttribute(pull,4,true));g.setAttribute('tone',new T.BufferAttribute(tone,4,true));g.setIndex(new T.BufferAttribute(new Uint32Array(index),1))
  g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.85,side:T.DoubleSide}),means=team.map(s=>s.light.map(l=>{const y=(l+16)/116;return max(.012,l>8?y**3:l/903.3)}))
- const layers=scans.reduce((n,s)=>n+ +(s.book===book),0),mean=Array.from({length:layers},()=>new T.Vector4(.2,.2,.2,-1)),brims=Array.from({length:layers},()=>new T.Vector4()),looks=Array.from({length:layers},()=>new T.Vector4());team.forEach((s,i)=>{let sole=0;for(let k=1;k<s.position.length;k+=4)sole=min(sole,s.position[k]);mean[s.layer].set(means[i][0],means[i][1],means[i][2],sole/unit);brims[s.layer].set(s.joints[15],s.joints[16],s.nod,(s.crown[1]+.0835*s.crown[3])*(throat.has(s.name)?-1:1));looks[s.layer].set(...s.eyes)})
+ const layers=scans.reduce((n,s)=>n+ +(s.book===book),0),mean=Array.from({length:layers},()=>new T.Vector4(.2,.2,.2,-1)),brims=Array.from({length:layers},()=>new T.Vector4()),looks=Array.from({length:layers},()=>new T.Vector4());team.forEach((s,i)=>{let sole=0;for(let k=1;k<s.position.length;k+=4)sole=min(sole,s.position[k]);const l=place(s.layer);mean[l].set(means[i][0],means[i][1],means[i][2],sole/unit);brims[l].set(s.joints[15],s.joints[16],s.nod,(s.crown[1]+.0835*s.crown[3])*(throat.has(s.name)?-1:1));looks[l].set(...s.eyes)})
  m.onBeforeCompile=s=>{
   vertex(s,stage);Object.assign(s.uniforms,live,{tiles:{value:tiles},worn:{value:worn},mean:{value:mean},brim:{value:brims},look:{value:looks}})
   s.fragmentShader=`
@@ -362,7 +363,7 @@ ${crowdLight}
  const ids=[mesh._indirectTexture,order(most)],starts=[mesh._multiDrawStarts,new Int32Array(most)],counts=[mesh._multiDrawCounts,new Int32Array(most)],shown=[0,0]
  const use=(pass:0|1)=>{mesh._multiDrawStarts=starts[pass];mesh._multiDrawCounts=counts[pass];mesh._multiDrawCount=shown[pass];mesh._indirectTexture=ids[pass]}
  mesh.onBeforeRender=()=>use(0);g.addEventListener('dispose',()=>{for(const t of [...ids,mesh._matricesTexture])t.dispose();depth.dispose()})
- return {mesh,use,
+ return {mesh,use,place,
   begin(pass:0|1){shown[pass]=0},
   // Whoever is beside the lens has every triangle. The things are small and go with the first two levels.
   draw(pass:0|1,row:number,i:number,level:0|1|2|3,has:readonly Wear[]){

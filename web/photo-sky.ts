@@ -189,8 +189,9 @@ export function sharpen(mat:T.ShaderMaterial,p:Plate){
  void loadFine(p.id).then(img=>{
   if(!img||gone)return
   // A mirrored picture runs the other way round.
+  if(p.alone===undefined)coming(img,'./sky/fine/'+fineOf[p.id].replace(/^-/,'')+'.webp',{levels:false})
   const map=new T.Texture(p.alone===undefined?img:withoutSun(img,'fine '+fineOf[p.id],fineOf[p.id][0]==='-'?1-p.alone:p.alone));map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping;map.minFilter=map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
-  blank.dispose();u.fine.value=map;u.fineOn.value=1
+  squeeze(map);blank.dispose();u.fine.value=map;u.fineOn.value=1
  })
 }
 

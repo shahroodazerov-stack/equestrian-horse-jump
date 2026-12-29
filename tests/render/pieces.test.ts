@@ -40,3 +40,11 @@ const flat=new T.OrthographicCamera(-4,4,4,-4,.1,50);flat.position.z=10;flat.upd
 const kept=horse.cost.triangles;ask(60);assert.equal(ask(60.01).n,b.n);horse.cut(flat,bent.material,bent as unknown as T.Mesh,2048);assert.equal(horse.cost.triangles,kept)
 pieces.free();horse.free();assert.equal(look(0,0,12),undefined)
 console.log(`Pieces: ${all} triangles, ${near} from .6 m, ${mid} from 10 m, ${far} from 200 m`)
+// A town that only a high lens sees is set to nothing by a low one, perhaps just before its pieces are ready. They belong to
+// what was drawn when they were asked for, and stay away as long as nothing of it is to be seen.
+{
+ const own=g.clone(),town=new T.Mesh(own,new T.MeshStandardMaterial());own.setDrawRange(0,0)
+ const late=new Pieces(own,fine(tools,{...job,index:(g.index!.array as Uint32Array).slice()})[0] as Extract<Fine,{pieces:ArrayBuffer}>,0,{start:0,count:Infinity})
+ camera.position.set(0,0,12);camera.lookAt(0,0,0);camera.updateMatrixWorld();assert.equal(late.cut(camera,town.material as T.Material,town,720),undefined)
+ own.setDrawRange(0,Infinity);assert(late.cut(camera,town.material as T.Material,town,720))
+}
