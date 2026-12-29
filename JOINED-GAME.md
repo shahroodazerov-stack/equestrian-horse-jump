@@ -13,7 +13,7 @@ This branch, `claude/whole-final`, is the whole game in one piece: the new C++ e
 ## What is in it
 
 <!-- table -->
-Written 29 December 2026, 21:32 UTC. Times are UTC.
+Written 29 December 2026, 21:41 UTC. Times are UTC.
 
 ### Engine and riding
 
@@ -35,8 +35,8 @@ Written 29 December 2026, 21:32 UTC. Times are UTC.
 | Rome and the historic arenas | [223](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/223) | [`claude/project-thread-mgaf52`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-mgaf52) | 808df9979, 29 Dec 21:08 | nothing |
 | New York and the Americas | [226](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/226) | [`claude/project-thread-gc3sp6`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-gc3sp6) | 7e856fbeb, 29 Dec 21:24 | nothing |
 | Aachen and the classic grass arenas | [234](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/234) | [`claude/project-thread-2ggr26`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-2ggr26) | 790ba9b16, 29 Dec 21:13 | nothing |
-| Monaco and the seaside, through 233 | [233](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/233) | [`claude/project-thread-fcyoao`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-fcyoao) | 8fda8c3cd, 29 Dec 21:24 | nothing |
-| Tokyo, Shanghai, Sydney and the desert, through 233 | [233](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/233) | [`claude/project-thread-l9akd0`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-l9akd0) | 30d21890e, 29 Dec 21:18 | 1 newer |
+| Monaco and the seaside, through 233 | [233](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/233) | [`claude/project-thread-fcyoao`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-fcyoao) | 1df9ec0c4, 29 Dec 21:37 | 1 newer |
+| Tokyo, Shanghai, Sydney and the desert, through 233 | [233](https://github.com/shahroodazerov-stack/equestrian-horse-jump/pull/233) | [`claude/project-thread-l9akd0`](https://github.com/shahroodazerov-stack/equestrian-horse-jump/tree/claude/project-thread-l9akd0) | 30d21890e, 29 Dec 21:18 | 4 newer |
 <!-- end -->
 
 Commits whose message begins with `local:` were made only for the join. They settle places where two parts changed the same lines.
@@ -47,7 +47,7 @@ Commits whose message begins with `local:` were made only for the join. They set
 | --- | --- | --- |
 | Types, C++ tests, packing | c48d4a491 | passed |
 | Tests of the game, 922 | c48d4a491 | passed: 722 were run, and 200 had passed before with nothing changed for them since. One ran out of time on the busy machine and passed alone |
-| Tests of the game, once more on the last state | 3fd11d9c4 | running until about 22:45 UTC. Types passed |
+| Tests of the game, once more on the last state | f54cec989 | running until about 22:50 UTC. Types passed |
 | Loading of nine arenas, on Linux | c48d4a491 | 24 to 27 seconds each, about 18 of them the ride in |
 | Pictures on the graphics card, limit 600 MB | 2d66ebafa | Rome 589, Monaco 600, Barcelona 604, Stockholm 558, Aachen 533, Tokyo 491 |
 | Windows, loading alone (pull request 222) | 53f39a20f | passed. First ride after 12 seconds instead of 112, Paris after 17 instead of 97 |
