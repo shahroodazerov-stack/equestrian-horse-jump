@@ -68,8 +68,13 @@ export function corners(s:Stage,q:Boards,panes:Glass,rooms:Glass):Wall[]{
  {const x=-31,z=43,k=9.5,n=low?8:18;tower(s,q,b,panes,x,z,k,5,[4.55,4.2],.7,4.0)
   for(let i=0;i<n;i++){const a=.7+3.3*i/n,c=.7+3.3*(i+1)/n,p=(q:number,l:number):P3=>[x+l*sin(q),4.2,z+l*cos(q)];b.tri(dim(),p(c,k),p(a,k),[x,4.2,z],[1,0,0])}
   for(const q of [1.25,2.0,2.75,3.5]){const l=k-1.0;b.pipe(paint('concrete',0xa4a9ad),[[x+l*sin(q),0,z+l*cos(q)],[x+l*sin(q),4.2,z+l*cos(q)]],.28,low?6:12)}
-  // The ground floor is white and lit, with two doors in it.
-  for(let i=0;i<9;i++){const a=.8+.35*i,c=.8+.35*(i+1),l=k-2.4,A:P3=[x+l*sin(a),0,z+l*cos(a)],E:P3=[x+l*sin(c),0,z+l*cos(c)],door=i===3||i===6;b.quad(door?dark():paint('render',0xb7babc),E,A,[A[0],4.2,A[2]],[E[0],4.2,E[2]]);if(q.evening&&!door)q.glow.wall(world([E[0]*.995+x*.005,1.1,E[2]]),world([A[0]*.995+x*.005,1.1,A[2]]),3.0,.62,{room:20,dark:0,foot:.85,tone:[.24,.25,.26]})}}
+  // The ground floor stands far back in the half dark: a grey wall with two pairs of glass doors, and those who look on from there.
+  for(let i=0;i<9;i++){const a=.8+.35*i,c=.8+.35*(i+1),l=k-4.3,at=(q:number,m:number,y:number):P3=>[x+m*sin(q),y,z+m*cos(q)],door=i===3||i===6,m=paint('render',[0x7b7f82,0x72767a,0x82847f][i%3])
+   const side=(m_:Parameters<Body['quad']>[0],q0:number,q1:number,m:number,y0:number,y1:number)=>b.quad(m_,at(q0,m,y0),at(q1,m,y0),at(q1,m,y1),at(q0,m,y1))
+   if(door){side(m,a,c,l,2.6,4.2);side(paint('glass',0x1d2428),a,c,l-.05,0,2.6);for(const u of [0,.5,1])b.bar(rail(),at(a+(c-a)*u,l+.02,0),at(a+(c-a)*u,l+.02,2.6),.07,.07,false);b.bar(rail(),at(a,l+.02,2.6),at(c,l+.02,2.6),.09,.07,false)}else side(m,a,c,l,0,4.2)
+   // The lamps under the floor above throw their light down the wall.
+   if(q.evening){q.glow.wall(world(at(a,l+.04,door?2.6:.02)),world(at(c,l+.04,door?2.6:.02)),door?1.56:4.1,.26,{room:20,dark:0,foot:door?.8:.35,tone:[.25,.245,.235]});q.glow.lamps(world(at(a,l+.9,4.12)),world(at(c,l+.9,4.12)),1.6,.8)}
+   if(!low)for(let j=0;j<2;j++){const h=(v:number)=>{const f=sin(i*31.7+j*17.3+v*7.1)*43758.5;return f-floor(f)};if(h(1)<.42)continue;const u=a+(c-a)*h(2),m=l+.7+1.9*h(3);s.guests.push({x:x+m*sin(u),y:.02,z:z+m*cos(u)+middle,yaw:u+.9*(h(4)-.5),size:.93+.13*h(5),width:.92,kind:floor(8*h(6)),shirt:floor(3*h(7)),phase:6.28*h(8),lean:0,shade:q.evening?.6:.55,row:0,seated:false})}}}
  // Between it and the back of the long side: a parapet with a low pane, a piece of clay under it, dark glass behind the terrace.
  {const L=corner(-43.35,38.65,2.051),u0=-6.9,u1=6.6,Y=9.875;plane(pale(),L,u0,u1,8.5,Y);b.quad(pale(),L(u0,Y,0),L(u1,Y,0),L(u1,Y,-.3),L(u0,Y,-.3));plane(clay(),L,u0,-.9,7.65,8.5,.02);plane(wall(),L,-.9,u1,7.65,8.5);plane(dark(),L,u0-2,u1+1,0,7.65,-.6);b.quad(dim(),L(u1,7.65,0),L(u0,7.65,0),L(u0,7.65,-.6),L(u1,7.65,-.6));b.quad(deck(),L(u0,8.6,-.3),L(u1,8.6,-.3),L(u1,8.6,-5),L(u0,8.6,-5));plane(paint('glass',0x232b31),L,u0-3,u1+4,8.6,14.3,-4.4)
   const [gx,,gz]=L(0,0,-.14);clear(panes,gx-.07,Y+.52,gz+middle,u1-u0,.96,2.051);b.pipe(rail(),[L(u0,Y+1.05,-.14),L(u1,Y+1.05,-.14)],.028,low?3:5);if(q.evening)q.glow.lamps(world(L(u0,13.7,-2)),world(L(u1,13.7,-2)),2.7,1.6)}
