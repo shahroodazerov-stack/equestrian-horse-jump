@@ -63,17 +63,17 @@ export function judges(s:Stage){
  for(const i of [2,3])for(let y=.86,j=0;y<2.68;y+=low?.24:.075,j++)b.slab(slat,(at(i)+at(i+1))/2,y+.006*hash(j,i),-.25,W/5-.12,low?.11:.012,.05,'lr')
  for(const q of [-1,1])b.quad(cloth,[q*(w-.22),.80,-.2],[q*(w-.22),.80,-back],[q*(w-.22),2.7,-back],[q*(w-.22),2.7,-.2],[0,1,0])
  // ---- the room of the jury: white walls and ceiling with small lamps, a partition on the left, the desk along the glass
- const r0=4.40,r1=6.44,deep=-4.6
- b.quad(room(),[-w+.1,r0,deep],[w-.1,r0,deep],[w-.1,r1,deep],[-w+.1,r1,deep]);b.quad(room(),[-w+.1,r1,-.2],[w-.1,r1,-.2],[w-.1,r1,deep],[-w+.1,r1,deep],[1,0,0]);b.quad(paint('timber',0x8d7a63),[-w+.1,r0+.01,-.2],[w-.1,r0+.01,-.2],[w-.1,r0+.01,deep],[-w+.1,r0+.01,deep],[1,0,0])
+ const r0=3.70,r1=6.44,deep=-4.6
+ b.quad(room(),[-w+.1,r0,deep],[w-.1,r0,deep],[w-.1,r1,deep],[-w+.1,r1,deep]);b.quad(paint('render',0x878985),[w-.1,r1,-.2],[-w+.1,r1,-.2],[-w+.1,r1,deep],[w-.1,r1,deep],[1,0,0]);b.quad(paint('timber',0x5e4c3d),[.4,r0,deep+.02],[w-.12,r0,deep+.02],[w-.12,r1,deep+.02],[.4,r1,deep+.02],[0,1,0]);b.quad(paint('timber',0x8d7a63),[-w+.1,r0+.01,-.2],[w-.1,r0+.01,-.2],[w-.1,r0+.01,deep],[-w+.1,r0+.01,deep],[1,0,0])
  for(const q of [-1,1])b.quad(room(),[q*(w-.12),r0,-back],[q*(w-.12),r0,deep],[q*(w-.12),r1,deep],[q*(w-.12),r1,-back])
- b.slab(room(),-w+2.9,(r0+r1)/2,-3.1,.1,r1-r0,2.6);b.quad(paint('timber',0x5c4a3a),[-1.9,r0,deep+.03],[-.9,r0,deep+.03],[-.9,r0+1.95,deep+.03],[-1.9,r0+1.95,deep+.03]);b.slab(paint('render',0xf2f2ee),2.5,5.62,deep+.05,1.9,.95,.03);b.slab(paint('render',0x9fb0b8),-4.9,5.55,deep+.05,1.2,.7,.03)
+ b.slab(room(),-w+2.9,(r0+r1)/2,-3.1,.1,r1-r0,2.6);b.quad(paint('timber',0x5c4a3a),[-1.9,r0,deep+.03],[-.9,r0,deep+.03],[-.9,r0+2.1,deep+.03],[-1.9,r0+2.1,deep+.03]);b.slab(paint('render',0xf2f2ee),2.5,5.05,deep+.05,1.9,.95,.03);b.slab(paint('render',0x9fb0b8),-4.9,5.75,deep+.05,1.2,.7,.03)
  if(!low)for(let i=0;i<9;i++)for(const z of [-1.1,-2.9])b.pipe(paint('render',0xfff6e2),[[-w+.9+i*1.44,r1-.004,z],[-w+.9+i*1.44,r1-.02,z]],.07,7,.07,true)
- b.slab(paint('render',0xcfccc4),0,5.12,-.68,2*w-.9,.04,.72);if(!low)for(const x of [-5.6,-2.8,0,2.8,5.6])b.slab(tube(),x,4.75,-.8,.05,.7,.05)
+ b.slab(paint('render',0xcfccc4),0,4.41,-.68,2*w-.9,.04,.72);if(!low)for(const x of [-5.6,-2.8,0,2.8,5.6])b.slab(tube(),x,4.05,-.8,.05,.7,.05)
  // Screens, a printer, timers, bags. What stands with its back to the glass is a dark shape with a cable.
- const n=low?7:15;for(let i=0;i<n;i++){const x=-5.7+11.4*(i+.6*hash(i,2))/n,r=hash(i,5),wide=.24+.34*r,tall=r>.35?.24+.12*hash(i,8):.10;b.slab(paint('render',r>.82?0xe3e4e1:0x15171a),x,5.14+tall/2+(r>.35?.06:0),-.58-.12*hash(i,1),wide,tall,r>.35?.035:.24);if(r>.35)b.slab(black(),x,5.17,-.60,.16,.05,.14)}
+ const n=low?7:15;for(let i=0;i<n;i++){const x=-5.7+11.4*(i+.6*hash(i,2))/n,r=hash(i,5),wide=.24+.34*r,tall=r>.35?.24+.12*hash(i,8):.10;b.slab(paint('render',r>.82?0xe3e4e1:0x15171a),x,4.43+tall/2+(r>.35?.06:0),-.58-.12*hash(i,1),wide,tall,r>.35?.035:.24);if(r>.35)b.slab(black(),x,4.46,-.60,.16,.05,.14)}
  // Whoever keeps the time and whoever writes: seen from the sand no more than heads and shoulders behind the desk.
  for(const [i,x] of [-4.4,-1.2,.9,3.7].entries()){const skin=paint('render',[0xc9a183,0xe0bd9f,0xb98a68,0xd8b18f][i]),coat=paint('canvas',[0x20262f,0xe7e8e6,0x2c3a55,0x1d1f23][i]),z=-1.25-.12*hash(i,4),m=low?5:9
-  b.pipe(coat,[[x,4.95,z],[x,5.28,z],[x,5.52,z],[x,5.62,z]],.20,m,.09);b.pipe(skin,[[x,5.60,z],[x+.01,5.70,z+.02],[x+.015,5.80,z+.02],[x+.01,5.87,z]],.055,m,.075,true);b.pipe(paint('canvas',[0x1c1512,0x3a2a1c,0x111214,0x5b5148][i]),[[x,5.76,z-.03],[x,5.88,z-.02],[x,5.905,z-.02]],.092,m,.05,true)}
+  b.pipe(coat,[[x,4.150,z],[x,4.480,z],[x,4.720,z],[x,4.820,z]],.20,m,.09);b.pipe(skin,[[x,4.800,z],[x+.01,4.900,z+.02],[x+.015,5.000,z+.02],[x+.01,5.070,z]],.055,m,.075,true);b.pipe(paint('canvas',[0x1c1512,0x3a2a1c,0x111214,0x5b5148][i]),[[x,4.960,z-.03],[x,5.080,z-.02],[x,5.105,z-.02]],.092,m,.05,true)}
  // ---- the roof: seams on top, an edge in two steps, panels of pale board below
  const f=2.1,e=1.5,g=d+1.5,Y=rise,X0=-w-e,X1=w+e
  b.quad(lid(),[X0,Y(f)+.24,f],[X1,Y(f)+.24,f],[X1,Y(-g)+.24,-g],[X0,Y(-g)+.24,-g],[0,0,1]);if(!low)for(let x=X0+.2;x<X1;x+=.45)b.bar(lid(),[x,Y(f)+.27,f],[x,Y(-g)+.27,-g],.03,.06,false)
