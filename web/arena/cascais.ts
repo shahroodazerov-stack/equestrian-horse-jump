@@ -2,7 +2,7 @@
 // five star show. Measured on the aerial picture of the Direcao-Geral do Territorio, which was flown while the show was on, and
 // on the pictures of the show; docs/venues/cascais.md has the sizes. The gate and the tower of the judges lie at the road,
 // -z runs to the park, the stand of the town is on the left, the white tent on the right.
-import type * as T from 'three'
+import * as T from 'three'
 import type {Corner} from '../../content/small'
 import type {Plant} from '../groves'
 import type {Pony} from '../village'
@@ -140,8 +140,10 @@ function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number,night=false
  pavilion(k,g)
  // At the park end the boards stop for a dozen metres and people stand right behind the grass: a row of dark troughs is all there is
  // between them and the horses, full of small white flowers over grey green leaves. The same ones stand on top of the last boards (0335, 0378).
- const e=edge(f),box=paint('fibre',0x23262a),bloom=(x:number,y:number,z:number,yaw:number,i:number,L=.80)=>{const t=new Face(b,x,y,z,yaw),q=(u:number,o:number):Corner=>{const p=t.at(u,0,o);return [p[0],p[2]]},h=L/2;t.box(box,-h,h,0,.23,-.15,.15,'b')
-  g.bed([q(-h-.03,-.17),q(h+.03,-.17),q(h+.03,.17),q(-h-.03,.17)],{y:y+.17,leaf:'geranium',flower:'daisies',tints:[0xf6f6f0,0xe9eee2,0xffffff],h:.21+.09*lot([i,3,83]),s:.15,gap:.135})}
+ const e=edge(f),box=paint('fibre',0x23262a),green_=new T.Color(.86,.98,.86),pale=[0xffffff,0xeef1e6,0xf8f8f2].map(c=>new T.Color(c)),bloom=(x:number,y:number,z:number,yaw:number,i:number,L=.80)=>{const t=new Face(b,x,y,z,yaw),h=L/2;t.box(box,-h,h,0,.23,-.15,.15,'b')
+  const up=.21+.09*lot([i,3,83]),n=low?18:74,R=g.l.r
+  for(let m=0;m<n;m++){const a=m*2.39996,d=Math.sqrt((m+.5)/n),c=d*cos(a),o_=d*sin(a),y_=up*Math.sqrt(max(0,1-d*d*.92))*(.82+.36*R()),p=t.at(c*(h+.05),.20+y_-.05*d,o_*.21),n_=t.at(c*(h+.05)+c*.8,.20+y_+.75,o_*.21+o_*.8),D:[number,number,number]=[n_[0]-p[0],n_[1]-p[1],n_[2]-p[2]],leaf=m%5<2
+   g.l.face(leaf?'lavender':'daisies',p[0],p[1]-(leaf?.02:0),p[2],D,(leaf?.17:.115)*(low?1.7:1)*(.8+.4*R()),6.3*R(),{bloom:!leaf,ao:leaf?.62+.3*R():.8+.2*R(),n:[D[0]*.6,.8,D[2]*.6],sway:.2,tint:leaf?green_:pale[m%3]})}}
  const u0=along(f,open_[0][0],open_[0][1]),u1=along(f,open_[1][0],open_[1][1])
  for(let i=0,u=u0+.7;u<u1-.5;u+=1.42+.22*lot([i,1,83]),i++){const [x,z,yaw]=e.at(u,-.22+.10*(lot([i,2,83])-.5),.10*(lot([i,4,83])-.5));bloom(x,0,z,yaw,i)}
  for(let i=0;i<9;i++){const [x,z,yaw]=e.at(u0-.55-i*.93,.10,0);bloom(x,1.0,z,yaw,i+40,.88)}

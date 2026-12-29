@@ -7,7 +7,7 @@ import type {Plant} from '../groves'
 import {barrier,facing,lorry} from './real/bits'
 import {boats,moor,type Berth} from './real/boats'
 import {clear,underway,type Course} from './real/underway'
-import {atFoot,avenue,bankWoods,carve,crown,palace,palaceLit,rim,town,viaduct} from './real/condamine'
+import {atFoot,avenue,bankLamps,bankLit,bankWoods,carve,crown,palace,palaceLit,rim,town,viaduct} from './real/condamine'
 import {clock,fill,sans,serif,sign,watchTower,word} from './real/craft'
 import {hallScreen} from './real/screen'
 import {garden} from './real/hedge'
@@ -382,8 +382,8 @@ function* whole(asked:Stage){
  const gate=yard(s,5,open);pavilion(gate.k,s);corner(gate.k,lens);gate.end();yield
  const high=yard(s,6,open);deckOver(high.k);patrons(high.k,s,lens,green);cornerStand(high.k);for(const [x,z,c,d] of [[24.4,-20.5,0x5f6b70,0x2c4a44],[27.6,-21.6,0x9aa2a5,0x9aa2a5],[31,-22.6,0xe4e5e2,0x27364f]] as const)lorry(high.k,x,up,z,-.30,c,d);high.end();green.end(s.root);yield
  const side=yard(s,9,open),G:Put[]=[];if(today(asked))atWork(side.k,s,G);side.end();gear(s,G);yield
- const far=yard(s,7);bend(far.k,s);pontoons(far.k);palace(far.k,s);viaduct(far.k);if(s.night)palaceLit(s);const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);yield
- const ways=traffic(s.low),afloat=clear(fleet(),ways,1.6);boats(s,afloat,sea,{far:80});underway(s,ways,sea);if(s.night)townLamps(s.root,onBoard(afloat,sea),1,sea);lenses(s,lens,{spill:.30});yield
+ const far=yard(s,7);bend(far.k,s);pontoons(far.k);palace(far.k,s);viaduct(far.k);if(s.night){palaceLit(s);bankLit(s)}const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);yield
+ const ways=traffic(s.low),afloat=clear(fleet(),ways,1.6);boats(s,afloat,sea,{far:80});underway(s,ways,sea);if(s.night)townLamps(s.root,[...onBoard(afloat,sea),...bankLamps()],1,sea);lenses(s,lens,{spill:.30});yield
  const b=yard(s,8),f=s.floor,a=along(f,1.5,60),c=along(f,-24.2,-8),e=along(f,-1.5,-17),g=along(f,26.8,60);ribbon(s,b.k.b,f,{panels:marks(s),mud:'#8f8a80',glow:s.night?.52:s.evening?.45:.30,runs:[{from:a,to:c,show:[0,1,2,1]},{from:c,to:e,show:[2,0,1],start:0},{from:e,to:g,show:[4,3,5,3]},{from:g+6.0,to:g+26,show:[0,1,2]}]});b.end()
  const by=passers(s,'monaco')
  return {step:(q:ArrayLike<number>)=>by(q[0]/120),screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:asked.night?1.35:1.12,dark:'#1a2747',colour:'#b3202c',title:'Grand Prix de Monaco',crest:()=>{}}),seldom:(t:number)=>{wind(t/60);calm(t/60+7.3)},things:today(asked)?[{x:-4.1,z:-15.4,r:1.1,h:2.7},{x:-9.4,z:-12.55,r:1.6,h:2},{x:-12.6,z:-11.2,r:.7,h:1.7}]:[]}

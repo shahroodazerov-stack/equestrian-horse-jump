@@ -41,3 +41,10 @@ export function litLine(s:Stage,line:readonly P3[],across:P3,hue:Hue,share=1,wid
  const off=(j:number)=>{const q=2*j-1;return wide*q*abs(q)}
  sheet(s,'Red strip',m,n,(i,j)=>{const p=at(i),o=off(j);return [p[0]+across[0]*o,p[1]+across[1]*o,p[2]+across[2]*o]},(i,j)=>{const o=abs(off(j));return share*(o<.06?1.6:.70*exp(-o/.12)+.34*exp(-o/(wide*.42)))},hue)
 }
+
+// Street lamps and lamps in the grass before a wall: each one a pool of light on it, bright where the lamp stands and gone after `reach`
+// metres. `lamps`: how far along, how high, reach, how strong.
+export function pools(s:Stage,r:{u0:number,u1:number,v0:number,v1:number,hue:Hue,lamps:readonly (readonly [number,number,number,number])[],point:(u:number,v:number)=>P3}){
+ const {u0,u1,v0,v1,hue,lamps,point}=r,w=u1-u0,h=v1-v0
+ sheet(s,'Street light on the wall',s.low?10:Math.min(70,Math.round(w/1.3)),s.low?4:9,(i,j)=>point(u0+w*i,v0+h*j),(i,j)=>{let a=0;for(const [u,v,reach,share] of lamps){const q=((u0+w*i-u)**2+((v0+h*j-v)*.85)**2)/(reach*reach);a+=share/(1+q*3)**2*Math.max(0,1-q*.45)}return a},hue)
+}
