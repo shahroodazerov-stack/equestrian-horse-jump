@@ -65,7 +65,7 @@ export const soil:Record<string,number[]>={
  tokyo:[217,208,193],
  london:[226,206,168],
  versailles:[215,209,203],
- rotterdam:[239,221,205],
+ rotterdam:[246,236,225],
  chantilly:[218,183,136],
  shanghai:[222,197,167],
  rio:[239,207,166],
@@ -96,7 +96,7 @@ const lies:Record<string,Lie>={
  monaco:{grit:1.2,loose:1,crumbs:.95,damp:.35,comb:.1,strewn:1,pits:2.4,clod:1,turned:.8,lump:[.53,.47,.34],shade:[1.05,1.01,.90]},ramatuelle:{grit:1.2,loose:1,crumbs:.42,comb:.18,damp:.35,pits:1.5,turned:.28,lump:[.66,.61,.53]},barcelona:{grit:1.6,loose:1,crumbs:1.05,damp:.35,comb:.22,strewn:1,pits:2.2,clod:.9,turned:.6,lump:[.60,.52,.39]},vejer:{grit:1,loose:.9,crumbs:.35,comb:.3},cascais:{loose:.8,crumbs:.1},
  shanghai:{comb:.09,loose:.75,crumbs:.34,pits:.70,clod:.46,strewn:.42,turned:.45,lump:[.80,.70,.58],shade:[1.0,.93,.83]},tokyo:{chips:.12,comb:.06,loose:.62,crumbs:.55,pits:.95,clod:.55,strewn:.5,turned:.8,lump:[.50,.495,.49],stuck:[1,1.04,1.16],shade:[1.11,1.12,1.09]},sydney:{comb:.06,loose:.9,crumbs:.34,pits:.66,clod:.46,strewn:.36,turned:.4,lump:[.72,.62,.56],stuck:[.92,1.0,.84],shade:[.91,.90,.97]},alula:{comb:0,loose:1,crumbs:.42,pits:1,clod:.5,strewn:.75,turned:.55,lump:[.74,.70,.64]},
  // Fine, rolled and watered between two horses; the ring of the Kralingse Bos is trodden and has bits of bark in it.
- versailles:{loose:.55,crumbs:.06,damp:.16},rotterdam:{bands:.30,comb:.20,loose:1,crumbs:.85,damp:.44,turned:.35,lump:[.47,.345,.26]},
+ versailles:{bands:.18,comb:.20,loose:.62,crumbs:.10,damp:.32,turned:.42,lump:[.64,.56,.52]},rotterdam:{bands:.34,comb:.20,loose:1,crumbs:.85,damp:.44,clod:.8,turned:.8,lump:[.50,.405,.33]},
  newyork:{grit:.8,bands:.12,loose:.6,crumbs:.16,pits:.9,damp:.95,comb:.17,wheels:1.7,turned:.5,lump:[.62,.60,.56],shade:[.93,1,1.09],clod:.20},wellington:{grit:.7,bands:.09,loose:1,crumbs:.26,pits:1.5,damp:.40,comb:.66,wheels:1.8,clod:.2},miami:{grit:.5,bands:.16,loose:.40,crumbs:.10,damp:.05,comb:.34,wheels:2.2,pits:.5,clod:.14},rio:{grit:1,bands:.11,loose:.8,crumbs:.2,damp:.3,comb:.12,clod:.32}
 }
 const usual={grit:0,bands:0,chips:0,loose:.8,crumbs:.3,damp:.3,comb:0,wheels:0,swept:0,clod:1,turned:0,strewn:1,pits:1,lump:[.27,.225,.175] as readonly [number,number,number],shade:[1.10,1.01,.83] as readonly [number,number,number]}

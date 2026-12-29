@@ -92,7 +92,7 @@ const skin=new T.Vector2()
 const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('vec3'))=>`
  uniform vec4 canopy;uniform vec2 gaps;${leaf?'':'uniform float bole;'}flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm,own_;float deep_=1.;vec3 sheen_=vec3(0.);
  void RE_Near(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
-  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);${leaf?'':'pass*=bole;'}${leaf?'pass*=pow(2.*pass+1e-4,gaps.x-1.);\n  #ifdef DENSE\n  pass=mix(pass,.36,.10);\n  #endif\n  #ifdef BRUSHES\n  // The needles of a stone pine stand on end and let the light run on from one brush to the next.\n  pass=mix(pow(pass,.42)*.58,.30,.45);\n  #endif':''}
+  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);${leaf?'':'pass*=bole;'}${leaf?'pass*=pow(2.*pass+1e-4,gaps.x-1.);\n  #ifdef DENSE\n  pass=mix(pass,.36,.10);\n  #endif\n  #ifdef BRUSHES\n  // The needles of a stone pine stand on end and let the light run on from one brush to the next.\n  pass=mix(pow(pass,.48)*.80,.32,.28);\n  #endif':''}
   ${leaf?stem?`// Leaf by leaf: each turns its own way, shades the ones behind it, and shines a little.
   vec3 face=canopy.x*vec3(${petal?'.26+.80*max(c,0.)':'.12+1.16*max(0.,c*.82+.18)'})+canopy.z*max(-c,0.)*${petal?through:`vec3(1.05,1.08,.42)*${through}`};face*=mix(${petal?'.58':'.26'},1.08,deep_);sheen_+=directLight.color*pass*deep_*(${petal?'.004':'.016'}*pow(max(0.,dot(geometryNormal,normalize(l+geometryViewDir))),18.));`:`vec3 face=canopy.x*vec3(.20+.80*max(c,0.))+canopy.z*max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.42,1.,deep_);`:'vec3 face=vec3(max(0.,.12+.88*c));'}
   #ifdef DENSE
@@ -156,9 +156,9 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
 }
 // Light goes through a crown of needles many times over. On photographs of stone pines the lit top is four times as light as the green
 // in the shade under it, and only what lies deep inside is dark. `keep` is the share of bark, which lets nothing through.
-export const brushed=(keep:string,k='.76',p='-.47')=>`
+export const brushed=(keep:string,k='.76',p='-.47',q='.06')=>`
  #if NUM_DIR_LIGHTS > 0
- {const vec3 y_=vec3(.2126,.7152,.0722);float l_=clamp(dot(outgoingLight,y_)/(.118*max(dot(directionalLights[0].color,y_),1e-3)),.002,1.1);outgoingLight*=mix(${k}*pow(l_,${p})*smoothstep(0.,.06,l_),1.,${keep});}
+ {const vec3 y_=vec3(.2126,.7152,.0722);float l_=clamp(dot(outgoingLight,y_)/(.118*max(dot(directionalLights[0].color,y_),1e-3)),.002,1.1);outgoingLight*=mix(${k}*pow(l_,${p})*smoothstep(0.,${q},l_),1.,${keep});}
  #endif
  #include <opaque_fragment>`
 function leaves(m:Model,u:Record<string,T.IUniform>,through:string,silver=false,shut_=false,brushes=false){
@@ -184,18 +184,21 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    spot_+=(X*corner.x+Y*corner.y)*wide*.5+vec3(.02,.012,.02)*(.6+2.2*gust_)*sin(breeze*vec3(1.7,2.3,1.9)+own)*k_.y;`}
    float t_=floor(kind+.5);at_=vec2((mod(t_,4.)+corner.x*.5+.5)*.25,(floor(t_*.25)+.5-corner.y*.5)*${(1/(m.info.rows??2)).toFixed(6)});nrm=(viewMatrix*vec4(out_,0.)).xyz;sx=(viewMatrix*vec4(X,0.)).xyz;sy=(viewMatrix*vec4(Y,0.)).xyz;sz=(viewMatrix*vec4(D,0.)).xyz;vec3 objectNormal=normal;`)
    .replace('#include <begin_vertex>','vec3 transformed=spot_;').replace('void main()','float turnOf(float o){return (fract(o*3.7)-.5)*1.1+.07*sin(breeze*(1.3+.5*fract(o*7.))+o*5.);}\nvoid main()')
-  s.fragmentShader=edges+'uniform vec3 sap;uniform sampler2D spray,relief;varying vec2 at_;varying vec3 sx,sy,sz;'+(silver?'varying float pale_;':'')+'\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(true,through,!!stem))
-   .replace('#include <map_fragment>',`float finer=${stem?'mix(1.3,.7,crisp)':'0.'};vec4 s_=texture2D(spray,at_,-finer);vec2 span=fwidth(at_)*vec2(textureSize(spray,0));float level=max(0.,log2(max(span.x,span.y))-finer),solid=s_.a*(1.+mix(${stem?'.10':'.24'},.05,crisp)*level);diffuseColor.a=rim(solid,.42,rimOwn(at_*vec2(textureSize(spray,0)),level));if(diffuseColor.a<.03)discard;vec3 r_=texture2D(relief,at_${stem?',-1.3':''}).xyz;deep_=smoothstep(.18,.86,r_.z);
+  s.fragmentShader=edges+(brushes?'float comb_(float a){float i=floor(a),f=fract(a);f=f*f*(3.-2.*f);return mix(fract(sin(i*12.9898)*43758.5453),fract(sin((i+1.)*12.9898)*43758.5453),f);}\n':'')+'uniform vec3 sap;uniform sampler2D spray,relief;varying vec2 at_;varying vec3 sx,sy,sz;'+(silver?'varying float pale_;':'')+'\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(true,through,!!stem))
+   .replace('#include <map_fragment>',`float finer=${stem?'mix(1.3,.7,crisp)':'0.'};vec4 s_=texture2D(spray,at_,-finer);vec2 span=fwidth(at_)*vec2(textureSize(spray,0));float level=max(0.,log2(max(span.x,span.y))-finer),solid=s_.a*(1.+mix(${stem?'.10':'.24'},.05,crisp)*level);${brushes?`
+   // From twenty metres the copies of a brush have run together into a leaf with a smooth edge. Its needles are drawn anew there, as rays from the twig.
+   vec2 q_=fract(at_*vec2(4.,${(m.info.rows??2).toFixed(1)}))-vec2(.5,.70),id_=floor(at_*vec2(4.,${(m.info.rows??2).toFixed(1)}));float far_=smoothstep(.7,1.9,level)*smoothstep(5.2,4.,level)*.65,out_=length(q_*vec2(1.,.9)),ray_=comb_(atan(q_.x,-q_.y)*8.5+id_.x*17.3+id_.y*7.1+out_*4.),ray2_=comb_(atan(q_.x,-q_.y)*19.+id_.x*5.7+id_.y*11.9);
+   ray_=ray_*.62+ray2_*.38;solid*=mix(1.,smoothstep(.36,.66,ray_+.55*smoothstep(.36,.08,out_)),far_);s_.rgb*=mix(1.,.55+1.15*ray_,far_);`:''}diffuseColor.a=rim(solid,.42,rimOwn(at_*vec2(textureSize(spray,0)),level));if(diffuseColor.a<.03)discard;vec3 r_=texture2D(relief,at_${stem?',-1.3':''}).xyz;deep_=smoothstep(.18,.86,r_.z);
    #ifdef DENSE
    // Brown seed heads and blue shade lie in one spray of the picture. On the whole tree they looked like confetti: its twigs are of one green.
    s_.rgb=mix(s_.rgb,dot(s_.rgb,vec3(.3,.6,.1))*vec3(1.00,1.09,.62),.20);
    #endif
-   diffuseColor.rgb=s_.rgb*dye;${silver?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.262,.290,.222)*mix(.55,1.10,deep_)*dot(dye,vec3(.3,.6,.1)),min(.86,pale_)*.80);':''}diffuseColor.rgb=diffuseColor.rgb*sap+canopy.w*deep_;`)
+   diffuseColor.rgb=s_.rgb*dye${brushes?'*vec3(1.20,1.0,1.42)':''};${silver?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.262,.290,.222)*mix(.55,1.10,deep_)*dot(dye,vec3(.3,.6,.1)),min(.86,pale_)*.80);':''}diffuseColor.rgb=diffuseColor.rgb*sap+canopy.w*deep_;`)
    .replace('#include <normal_fragment_begin>',`vec2 n_=r_.xy*2.-1.;vec3 normal=normalize(sx*n_.x+sy*n_.y+sz*sqrt(max(.05,1.-dot(n_,n_)))+nrm*${stem?'.80':'.75'});vec3 nonPerturbedNormal=normal;`)
    .replace('#include <aomap_fragment>',(through.startsWith('vec3')?glow:shade)+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
-  if(brushes)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',brushed('0.'))
+  if(brushes)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',brushed('0.','1.06','-.56','.022'))
  }
- mat.customProgramCacheKey=()=>'near leaves6 '+through+(stem??'')+(m.info.rows??2)+silver+brushes;return mat
+ mat.customProgramCacheKey=()=>'near leaves12 '+through+(stem??'')+(m.info.rows??2)+silver+brushes;return mat
 }
 
 export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,metres:number,top:number,reach:T.IUniform<number>,through:string}

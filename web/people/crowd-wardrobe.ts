@@ -26,13 +26,14 @@ const dresses:Record<string,Dress>={
  spring:{most:[denim,chalk,navy,grey,teal,sky,ash,royal],some:[red,fuchsia,aqua,powder,blush,coral,chalk,pistachio,lavender],rare:[sun,orange,lemon,red,fuchsia,teal],share:[.45,.42,.13],white:.24},
  france:{most:[navy,denim,ink,sky,stone,chalk,grey,navy],some:[chalk,linen,powder,sand,blush,steel,lavender,straw],rare:[red,coral,bottle,lemon,aqua],share:[.52,.435,.045],white:.26},
  // Chantilly on a warm weekend in July: people from the town and from Paris in shirts, white, navy and black, the red of the show here and there.
- juillet:{most:[navy,ink,chalk,denim,chalk,midnight,sky,navy],some:[chalk,powder,red,linen,blush,steel,chalk,claret],rare:[coral,royal,tomato,lemon,bottle],share:[.53,.41,.06],white:.40},
+ // Row by row on a photograph of the south stand: one in ten in red, coral or raspberry, one in ten in a strong blue, and a third in white or near it.
+ juillet:{most:[navy,ink,chalk,denim,red,royal,sky,midnight],some:[chalk,coral,powder,red,blush,claret,chalk,teal,tomato,straw,azalea],rare:[sun,fuchsia,lemon,bottle,aqua],share:[.48,.44,.08],white:.30},
  // Chelsea in the first week of August: linen, white shirts and pale blue ones, summer frocks, and blazers only where one is served.
  // August in London: as many black and navy dresses as white shirts, and one in four in a print, pink, sky, lilac or green.
  chelsea:{most:[chalk,navy,powder,ink,chalk,denim,sky,linen,midnight],some:[petal,sky,peony,lavender,pistachio,royal,blush,mint,aqua,mallow,straw,steel],rare:[red,coral,teal,bottle,fuchsia,lemon,tomato,sun],share:[.52,.36,.12],white:.36,linens:[0xe5e3db,0xf0efeb,0xdfe5ea,0xeee9df,0xead6d2,0xe4e4e2]},
  // The coast in the second week of June, when the wind still comes from the sea: navy and black over white, jeans, and red here and there.
  // From across the lawn the stand is dark: every second one in navy or black, much blue and violet between, white in every sixth seat, and red that one sees at once.
- atlantique:{most:[navy,ink,midnight,denim,ink,navy,coal,royal],some:[chalk,powder,red,sky,lavender,red,chalk,mallow,fuchsia,grey],rare:[red,royal,fuchsia,tomato,sun,lemon],share:[.47,.39,.14],white:.24,calm:.7},
+ atlantique:{most:[navy,ink,midnight,royal,ink,navy,denim,royal],some:[chalk,powder,red,sky,lavender,red,chalk,mallow,fuchsia,lilac],rare:[red,royal,fuchsia,tomato,sun,lemon],share:[.47,.39,.14],white:.24,calm:.7},
  // A Grand Prix indoors in December. Two thirds of the hall is black, navy and charcoal and one with the dark of the
  // seats. What one sees from the ring are the faces, and one in four in a white shirt, ivory or pale rose.
  gala:{most:[soot,soot,smoke,midnight,ink,soot,coal,cocoa,midnight,ink],some:[ivory,chalk,claret,blush,taupe,ivory,camel,chalk,steel,powder],rare:[red,blush,red,rose,royal],share:[.76,.22,.02],white:.24,calm:.42},
@@ -40,10 +41,11 @@ const dresses:Record<string,Dress>={
  // cream jumper, jeans, and in every row a pink, a yellow, a blue or a green one. Students and riders and not a gala: hardly a blazer.
  soiree:{most:[soot,ink,soot,navy,smoke,ink,grey,denim,soot],some:[ivory,chalk,blush,cream,camel,chalk,claret,petal,taupe,sky,ash],rare:[mustard,royal,bottle,red,peony,sun,teal,lilac],share:[.69,.25,.06],white:.36,calm:.6},
  // Versailles in the first week of August: thirty-two degrees, sixteen thousand in white shirts and straw hats, and those who came for a team in its colour.
- august:{most:[chalk,navy,chalk,powder,denim,sky,chalk,royal],some:[red,powder,coral,sky,chalk,aqua,tomato,red,royal],rare:[orange,red,royal,sun,bottle,fuchsia],share:[.43,.43,.14],white:.56},
+ // From the upper seats the far rows are white and red with orange in them, and blue only here and there.
+ august:{most:[chalk,navy,chalk,red,denim,chalk,sky,coral],some:[red,orange,coral,azalea,chalk,powder,tomato,red,royal,peach],rare:[orange,sun,royal,aqua,bottle,fuchsia],share:[.44,.44,.12],white:.46},
  // Rome in the last week of May, after five photographs of the bank on the day of the Grand Prix: a fifth to a third of all one sees there is white
  // cotton in the sun, then black and navy, and every tenth thing is pink or red.
- roma:{most:[chalk,ink,chalk,navy,chalk,denim,chalk,midnight],some:[chalk,petal,cream,red,blush,peony,powder,coral,chalk,peach],rare:[tomato,azalea,red,teal,lemon,royal],share:[.48,.42,.10],white:.58},
+ roma:{most:[chalk,ink,powder,navy,chalk,denim,sky,midnight,chalk],some:[chalk,powder,petal,cream,sky,blush,powder,red,chalk,sand,peony],rare:[tomato,azalea,red,teal,lemon,royal],share:[.50,.42,.08],white:.58},
  south:{most:[denim,stone,navy,chalk,sky,ink,linen,navy],some:[chalk,linen,powder,cream,blush,olive,straw,aqua],rare:[coral,tomato,teal,lemon,royal],share:[.495,.455,.05],white:.33},
  // Skanör in July: white tops and bare arms, black and pale blue between them, pink in every row.
  skane:{most:[chalk,navy,sky,chalk,denim,linen,ink,powder],some:[blush,chalk,powder,coral,lavender,sand,cream,aqua,royal],rare:[red,fuchsia,sun,teal,mustard,pistachio],share:[.46,.45,.09],white:.44},

@@ -26,9 +26,9 @@ const low_=[[15.1,-1],[30.9,-1],[51.9,1],[67.5,1],[84.2,1]] as const
 export const WIND=-.6
 export function big(stage:Stage,cloth:Cloths){
  const mid=(stand.z0+stand.z1)/2,half=(stand.z1-stand.z0)/2,t=new Tiers(stage,{x:stand.x,z:mid,yaw:-PI/2},17),{b,low,r}=t,{rows,tread,rise,y:Y}=stand
- const X=(u:number)=>u-half,at=(j:number)=>Y+rise*j,top=at(rows-1),back=-rows*tread,w=white(),floor_=paint('concrete',0xb9b5ab),grey=paint('concrete',0xc9c7c1),deep=paint('render',0x191a1b),tint=(k:number)=>{k*=2.25;b.hue=[k*.985,k,k*1.045]}
+ const X=(u:number)=>u-half,at=(j:number)=>Y+rise*j,top=at(rows-1),back=-rows*tread,w=white(),floor_=paint('concrete',0xb9b5ab),grey=paint('concrete',0xc9c7c1),deep=paint('render',0x191a1b),tint=(k:number)=>{k*=2.7;b.hue=[k*.985,k,k*1.045]}
  const edges=[-half,...flights.map(X),half],cuts=[...high.map(([u])=>({x0:X(u)-1.35,x1:X(u)+1.35,from:2,to:8})),...low_.flatMap(([u,s])=>{const q=[X(u)+s*.3,X(u)+s*2.3].sort((a,c)=>a-c),e=[X(u)-s*2.2,X(u)+s*.3].sort((a,c)=>a-c);return [{x0:q[0],x1:q[1],from:0,to:4},{x0:e[0],x1:e[1],from:2,to:4}]})]
- t.rows({edges,aisle:1.5,gap:low?1.02:.485,steps:0xd2cfc7,tier:{z:0,y:Y,rows,tread,rise},cuts,colour:(x,j)=>(floor(x*2.1)*7+j*13)%17===0?0x9aa0a3:GREY,full:(x,j)=>j>12&&abs(x-X(36))<7?.80:.99,hoops:0,ends:true,deck:0xbab6ad})
+ t.rows({edges,aisle:1.5,gap:low?1.02:.485,steps:0xffffff,tier:{z:0,y:Y,rows,tread,rise},cuts,colour:(x,j)=>(floor(x*2.1)*7+j*13)%17===0?0x9aa0a3:GREY,full:(x,j)=>j>12&&abs(x-X(36))<7?.80:.99,hoops:0,ends:true,deck:0xbab6ad})
  // A white wall that lies across the stand, z along it: its two faces, its coping and its front edge.
  const across=(x:number,thick:number,line:[number,number][],foot:number)=>{
   const u=x-thick/2,v=x+thick/2;for(let i=1;i<line.length;i++){const [z0,y0]=line[i-1],[z1,y1]=line[i];tint(.92+.10*r());b.quad(w,[v,foot,z0],[v,foot,z1],[v,y1,z1],[v,y0,z0]);b.quad(w,[u,foot,z1],[u,foot,z0],[u,y0,z0],[u,y1,z1]);tint(1.02);b.quad(w,[u,y0,z0],[v,y0,z0],[v,y1,z1],[u,y1,z1])}
