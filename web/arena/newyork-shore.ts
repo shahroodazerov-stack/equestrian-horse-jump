@@ -40,8 +40,8 @@ export function shore(s:Stage,g:T.Group){
   face(P(-W,-D,y1),P(W,-D,y1),P(W,D,y1),P(-W,D,y1),[0,1,0],roof)}
  const walls=[0xb8ab98,0x94604a,0xc9c4b8,0xa8866c,0x8c8f90,0xd4d0c6,0x7f4f3e,0xb5b3ac]
  for(const [i,[x,z,w,d,yaw,h,y,tank]] of read.houses.entries()){if(low&&i%2)continue
-  if(tank){for(let k=0;k<8;k++){const a=k*PI/4,b=a+PI/4,r=w/2;face([x+r*cos(a),y/2-3,z+r*sin(a)],[x+r*cos(b),y/2-3,z+r*sin(b)],[x+r*cos(b),(y+h)/2,z+r*sin(b)],[x+r*cos(a),(y+h)/2,z+r*sin(a)],[cos(a+PI/8),0,sin(a+PI/8)],0xd2d0c8)}continue}
-  box(x,z,w,d,yaw*rad,y/2-4,(y+h)/2,walls[floor(lot(i,2)*8)],w*d>2500?0xb9b8b2:0x77736c);if(h>44&&!low)box(x+3*lot(i,3),z,w*.3,d*.35,yaw*rad,(y+h)/2,(y+h)/2+3.5,0x8f8a82,0x77736c)}
+  if(tank){for(let k=0;k<8;k++){const a=k*PI/4,b=a+PI/4,r=w/2;face([x+r*cos(a),max(.4,y/2-3),z+r*sin(a)],[x+r*cos(b),max(.4,y/2-3),z+r*sin(b)],[x+r*cos(b),(y+h)/2,z+r*sin(b)],[x+r*cos(a),(y+h)/2,z+r*sin(a)],[cos(a+PI/8),0,sin(a+PI/8)],0xd2d0c8)}continue}
+  box(x,z,w,d,yaw*rad,max(.4,y/2-4),(y+h)/2,walls[floor(lot(i,2)*8)],w*d>2500?0xb9b8b2:0x77736c);if(h>44&&!low)box(x+3*lot(i,3),z,w*.3,d*.35,yaw*rad,(y+h)/2,(y+h)/2+3.5,0x8f8a82,0x77736c)}
  // Small houses between the crowns, white and cream boards for the most part, their gables just clear of the leaves.
  for(let i=0;i<(low?160:620);i++){const b=1+floor(lot(i,1)*2.99),r=at(b,floor(lot(i,2)*cols));if(!r)continue;const az=(read.first+floor(lot(i,2)*cols)*step)*rad;if(b===1&&az>190*rad&&az<221*rad)continue
   const t=lot(i,3)**.7,d0=r[0]*10+20,d1=max(d0+40,r[1]*10),d=d0+(d1-d0)*t,y=2+(r[2]/2-2)*t+6.5+3*lot(i,4),w=7+7*lot(i,5),yaw=PI*lot(i,6),x=d*sin(az),z=30-d*cos(az)
