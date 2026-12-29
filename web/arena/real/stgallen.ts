@@ -203,7 +203,7 @@ function tents(s:Stage,screens:NonNullable<Built['screens']>){
 }
 // ---- the rail with its boards, the grey walk outside it, the arch at the way in ----
 function edge(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
- const {k,end}=works(s,317,[2048,1024]),{b,low,r,print}=k,G=floorAt(s.site).gate,N=(x:number,z:number)=>nearest(line,x,z)
+ const {k,end}=works(s,317,[2048,1280]),{b,low,r,print}=k,G=floorAt(s.site).gate,N=(x:number,z:number)=>nearest(line,x,z)
  const on=(p:Corner,q:Corner,list:readonly Sponsor[],each=4.6,o:Record<string,unknown>={})=>{const a=N(...p),c=N(...q);hoarding(k,line,{from:min(a,c),to:max(a,c),d:-.11,y:.08,h:.90,each,list,scale:.9,key:'e',...o})}
  pickets(k,[-61.5,61.1],[43.6,61.1],{h:1.50,gap:.125});on([44,60],[27.4,60],[bold,own,bold],5.0);{const a=min(N(27,60),N(-27.6,60)),c=max(N(27,60),N(-27.6,60));for(let i=0;i<3;i++)legend(k,line,{from:a+(c-a)*i/3+.03,to:a+(c-a)*(i+1)/3-.03,d:-.11,y:.08,h:.92,text:i%2?'LANDEGG||LANDEGG|||LANDEGG':'|LANDEGG|||LANDEGG|',paper:'#121315',ink:'#f6f6f3',font:'800 #px "Archivo Variable",Archivo,sans-serif',fill:.80,each:3.05})}on([-28,60],[-62,60],[bold,bold,own,bold,bold,bold,own],5.0);on([-64,58],[-64,20],[pale,own,red],4.8);on([-64,19],[-64,-45],[own,plum,own,pale,own],5.2);on([-60,-53.6],[18,-54],[own,green,own,mill,plum],5.0);on([21,-53],[41,-32],[lilac,lilac,plum],5.2);on([42,-31],[57,-7],[lilac],5.2);on([57.4,-6],[58.6,36],[lilac,plum,lilac,lilac],5.2);on([58,38],[54.2,58],[plum,own],4.6)
  // On top a round white bar on white posts; the backs of the boards are bare and dark.
