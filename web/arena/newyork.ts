@@ -7,11 +7,13 @@
 //   ../skyline/manhattan    the city, from the map
 import type {Setting} from './places'
 import {plan as city} from '../skyline/manhattan'
+import type {Plant} from '../groves'
 import type {P3} from './body'
 import {Face,membrane} from './joinery'
 import {liggett} from './newyork-island'
 import {liberty,spot} from './newyork-liberty'
 import {deck,steps,tower} from './real/bleacher'
+import {lorry} from './real/bits'
 import {boards,hoarding,panels,pickets,where} from './real/boards'
 import {garden,lot} from './real/garden'
 import {alloy,pavilion,peaks} from './real/pavilion'
@@ -25,11 +27,17 @@ import {cloth,navy,red,tour} from './real/tour'
 import {level,sheet,works} from './real/works'
 import {boardsAt,letter} from './sponsors'
 import {paint} from './surfaces'
+import {aloft} from './real/aloft'
 
-const {PI,abs,round}=Math
+const {PI,abs,floor,round}=Math
 // The lawn is open towards the water behind the gate. The map has a row of young planes there which stands beside this view, not in it.
 const harbour=(x:number,z:number)=>{const l=Math.hypot(spot.x,spot.z-32),u=spot.x/l,v=(spot.z-32)/l,along=x*u+(z-32)*v;return along>20&&abs(x*v-(z-32)*u)<17+.012*along}
-export const newyork:Setting={fair:null,land:{city,town:b=>b.n==='Liggett Hall'||b.h>10&&abs(b.p[1]+330)<45&&b.p[0]>-120&&b.p[0]<215?undefined:b.h>10&&b.p[0]<-110&&b.p[1]<-240?/* Its trees hide it from the ring. */{...b,h:b.h*.6}:b.k===0&&b.p[0]<-50?{...b,h:3.1,c:'#dcdcd6',rc:'#dfdfda',r:0}:b.m==='brick'||/red|brick|#[89a-c][0-9a-f][3-5]/i.test(b.c??'')?/* The brick of the army is brown and dull, not red. */{...b,c:'#74524a',rc:'#5e5a58'}:b,
+// Behind the benches on the left the lawn ends at a belt of planes, oaks and maples that hides the houses of the garrison. The air survey has them
+// as single trees with gaps between them; in every photograph from the gate house they are one wall, ragged at the top and brown at the edges.
+const belt=():Plant[]=>{const out:Plant[]=[],row=(x0:number,wide:number,gap:number,h0:number,h1:number,seed:number)=>{for(let z=-66,i=0;z<94;z+=gap*(.65+.7*lot(i,seed)),i++){const h=h0+(h1-h0)*lot(i,seed+1),q=lot(i,seed+2);out.push({kind:'olive',name:['oak1+','maple1+','oak0+','maple2+','oak2+'][floor(5*lot(i,seed+3))],x:x0+wide*(lot(i,seed+4)-.5),y:0,z,w:h*(.74+.24*lot(i,seed+5)),h,yaw:6.28*q,tint:.70+.26*lot(i,seed+6),dye:q<.3?[1.16,1.0,.78]:q<.5?[1.06,1.01,.88]:[1,1,1]})}}
+ row(-67,7,5.6,6.4,8.8,301);row(-79,9,6.8,8.2,10.6,331);for(let i=0;i<34;i++){const h=1.8+2.2*lot(i,361);out.push({kind:'scrub',name:lot(i,362)<.6?'bush0':'hazel0',x:-63.4-2.6*lot(i,363),y:0,z:-64+158*(i+lot(i,364))/34,w:h*1.2,h,yaw:6.28*lot(i,365),tint:.66+.3*lot(i,366)})}
+ return out}
+export const newyork:Setting={fair:null,land:{city,plants:belt(),town:b=>b.n==='Liggett Hall'||b.h>10&&abs(b.p[1]+330)<45&&b.p[0]>-120&&b.p[0]<215?undefined:b.h>10&&b.p[0]<-110&&b.p[1]<-240?/* Its trees hide it from the ring. */{...b,h:b.h*.6}:b.k===0&&b.p[0]<-50?{...b,h:3.1,c:'#dcdcd6',rc:'#dfdfda',r:0}:b.m==='brick'||/red|brick|#[89a-c][0-9a-f][3-5]/i.test(b.c??'')?/* The brick of the army is brown and dull, not red. */{...b,c:'#74524a',rc:'#5e5a58'}:b,
  // The lawn runs up to Liggett Hall between trees that are lower than its roof: one sees slate, two stacks and the cupola over them.
  crown:(x,z)=>{const t=(60-z)/391;return z<-70&&t<1&&abs(x-35*t)<14+52*t?3+9*t:undefined},
  keep:(x,z,h)=>h>0||!(x>-62&&x<54&&z>-64&&z<116||harbour(x,z)),earth:0x8d8468},whole:function*(s:Stage){
@@ -79,7 +87,7 @@ export const newyork:Setting={fair:null,land:{city,town:b=>b.n==='Liggett Hall'|
  // The boards that close the show off from the lawn follow the road on the right and the path along the cabins on the left.
  const pic=(i:number)=>names(i),out={pic,cloth,wide:3.6,h:1.85};hoarding(k,[[-8,-61],[18,-60],[40,-52],[51,-34],[55.4,-8],[55,20],[51.5,46],[44,70],[32,92],[25,113]],out);hoarding(k,[[-8,-61],[-34,-56],[-50,-40],[-57.6,-14],[-59.6,16],[-58.4,46],[-51,72],[-39,98],[-34,113]],{...out,out:-1})
  // What stands about on the lawn behind the benches: two pole tents, tables, the bins and the carts of the crew.
- peaks(k,{x:-47,z:58,yaw:.4,long:8,wide:8,eave:2.5,rise:3.6,n:1,steep:1.4});peaks(k,{x:-44,z:4,yaw:-.1,long:15,wide:5.4,eave:2.4,rise:1.6,n:3});for(const [x,z] of [[-40,20],[-43.6,25],[-39.4,30],[-45,36],[-41,42]] as const)dine(x,z,.01,4,.7);for(let i=0;i<(low?14:46);i++)k.person(-35-19*lot(i,11),.01,-24+88*lot(i,12),false,6.28*lot(i,13));yield
+ peaks(k,{x:-47,z:58,yaw:.4,long:8,wide:8,eave:2.5,rise:3.6,n:1,steep:1.4});peaks(k,{x:-49,z:-12,yaw:-.1,long:15,wide:5.4,eave:2.4,rise:1.6,n:3});/* Two white trailers fill the way through between the rows of benches. */lorry(k,-38.7,0,9.8,.05,0xeceded,0xe6e7e4);lorry(k,-42.4,0,4.4,-.03,0xe4e5e2,0x2d3f66);for(const [x,z] of [[-40,20],[-43.6,25],[-39.4,30],[-45,36],[-41,42]] as const)dine(x,z,.01,4,.7);for(let i=0;i<(low?14:46);i++){const x=-35-19*lot(i,11),z=-24+88*lot(i,12);if(x>-44.6&&x<-36.6&&z>-8&&z<14)continue;k.person(x,.01,z,false,6.28*lot(i,13))}yield
  // ---- what grows here: pots at the gate and the arch, heather and lilies at the corners ----
  for(const [x,z] of [[-19.7,61.4],[-13.7,59.9],[-12.8,60.4],[19.2,59.8]] as const)for(let i=0;i<3;i++)g.row([x-.5+.4*i,z-.3],[x-.1+.4*i,z+.3],{leaf:'fern',h:.8,wide:.4,thick:5,cards:7,...(i===1?{flower:'hydrangeas' as const,dye:[0x6d86d8,0x8fa4e4],every:1}:{})})
  for(let x=-18;x<19;x+=3.1)if(abs(x-3)>4.6)g.row([x,-24.1],[x+2.2,-24.1],{leaf:lot(x,2)<.5?'fern':'strap',h:.7,wide:.4,thick:3.4,cards:6,flower:lot(x,3)<.5?'geraniums':'hydrangeas',dye:lot(x,3)<.5?[0xe2702c,0xef9440]:[0x7a8fdd,0xb79ad6,0xf0f0ee],every:2})
@@ -93,5 +101,6 @@ export const newyork:Setting={fair:null,land:{city,town:b=>b.n==='Liggett Hall'|
  backstage(k,G,-26.8,66.6,.4,7);backstage(k,G,17.4,-30.6,2.9,3);cable(k,[[-22.9,61.8],[-22.2,52],[-22.6,38],[-22.1,24.5]],{seed:5});cable(k,[[1.2,-26.4],[-6.4,-25.5],[-13,-26.2],[-21,-25.4]],{seed:2});ramp(k,-16.7,62.4,0,3)
  gear(s,G);end('Governors Island');g.end();t.end();liggett(s);liberty(s)
  const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}
- return {screens,things:[...(spot_?[{x:spot_[0],z:spot_[1],r:1.9,h:1.8}]:[]),inside(20,54.4,-1.0,.8,1.8),inside(corner[0],corner[1],-1.3,2.4,1.6),inside(8.6,60,-.85,1.8,1.7),inside(-12.9,60,-.8,.8,1.6)]}}
+ const air=aloft(s,'newyork')
+ return {screens,step:q=>air(q[0]),things:[...(spot_?[{x:spot_[0],z:spot_[1],r:1.9,h:1.8}]:[]),inside(20,54.4,-1.0,.8,1.8),inside(corner[0],corner[1],-1.3,2.4,1.6),inside(8.6,60,-.85,1.8,1.7),inside(-12.9,60,-.8,.8,1.6)]}}
 }

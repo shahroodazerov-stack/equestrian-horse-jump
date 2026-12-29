@@ -26,6 +26,7 @@ import {standards} from './real/standards'
 import {tour} from './real/tour'
 import {level,sheet,works,type Works} from './real/works'
 import {paint} from './surfaces'
+import {aloft} from './real/aloft'
 
 const {PI,sin,cos,round,floor,min:min_}=Math
 // The kiosk in the ring: eight posts, a panel under the eave and one below the counter, a low roof of narrow boards with a batten on each
@@ -116,5 +117,6 @@ export const mexico:Setting={fair:null,land:{plants:known.map(([name,x,z,h,w,own
  for(const [x,z] of [[-41,30],[-41,-22],[41,4],[41,38],[10,-57],[-12,60]] as const)mike(k,...by(x,z,-.5));for(const [x,z] of [[41,20],[-41,-40],[-4,60]] as const)remote(k,...by(x,z,.14),1.0,x);for(const [x,z,yaw] of [[27.2,63.2,2.6],[42.6,59.4,-2.2]] as const)speaker(k,G,x,z,yaw)
  backstage(k,G,44,64.6,.5,5);cable(k,[[-39.6,-60.2],[-41.9,-54],[-42.1,-40]],{seed:4});tap(G,-40.2,20,.4);gear(s,G);const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}
  end('Campo Marte');sail.into(s.root);g.end();t.end()
- return {screens:[north,south,middle],step:q=>{flags(q[0]);mexican(q[0])},things:[inside(41,-49,-1.4,1,2),inside(-41,52,-1.6,.9,1.8),inside(-41,10,-1.6,2.8,1.6),inside(41,-53.6,-1.7,2.4,1.6),inside(26.4,60,-1,1.8,1.7),inside(-36,-57,-.9,1.4,1.7),{x:2,z:-1.5,r:3.3,h:3.3},...spots.filter(h=>!h.stays).map(({x,z,what})=>({x,z,r:what?2.1:1.7,h:what==='balloon'?5:what?3.2:2}))]}
+ const air=aloft(s,'mexico')
+ return {screens:[north,south,middle],step:q=>{flags(q[0]);mexican(q[0]);air(q[0])},things:[inside(41,-49,-1.4,1,2),inside(-41,52,-1.6,.9,1.8),inside(-41,10,-1.6,2.8,1.6),inside(41,-53.6,-1.7,2.4,1.6),inside(26.4,60,-1,1.8,1.7),inside(-36,-57,-.9,1.4,1.7),{x:2,z:-1.5,r:3.3,h:3.3},...spots.filter(h=>!h.stays).map(({x,z,what})=>({x,z,r:what?2.1:1.7,h:what==='balloon'?5:what?3.2:2}))]}
 }}

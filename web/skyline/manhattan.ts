@@ -34,7 +34,7 @@ const ours:Row[]=[row(3,0xa3c0ce,0,153,1809,901,round_),row(0,0xdedcd6,0,156,182
  row(2,0xc4cbcd,0,268,2499,902,slim(-11,10,13)),row(4,0xe6e5e0,0,278,2499,902,slim(-10,11.6,4.2))]
 const mine=(r:Row)=>[[-866,-1565],[-1339,-2070]].some(([x,z])=>hypot(r[7]/2-x,r[8]/2-z)<32&&r[4]>200)
 export const plan:Plan=low=>{
- const k=new Kit(low);k.plain=true;k.clear=.34;k.tone=.94;k.shade=1.5;k.afar=1;k.smog=.28;const rows=[...(plan_ as Row[]).filter(r=>!mine(r)),...ours],stone=k.skin({form:4,wall:0x7f7a70,storey:3,bay:6,wide:3,tall:2,aged:1})
+ const k=new Kit(low);k.plain=true;k.clear=.30;k.tone=.86;k.shade=1.2;k.hue=[.96,1.02,1.24];k.afar=1;k.smog=.12;const rows=[...(plan_ as Row[]).filter(r=>!mine(r)),...ours],stone=k.skin({form:4,wall:0x7f7a70,storey:3,bay:6,wide:3,tall:2,aged:1})
  // The land under it all, a wall of stone at the water and the trees of the promenades before the first houses.
  for(const p of Object.values(shores)){const n=p.length;let cx=0,cz=0;for(const [x,z] of p){cx+=x/n;cz+=z/n}for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];for(const [q,r] of [[a,b],[b,a]]){k.wall([[q[0],-3,q[1]],[r[0],-3,r[1]],[r[0],2.6,r[1]],[q[0],2.6,q[1]]],stone);k.wall([[q[0],2.6,q[1]],[r[0],2.6,r[1]],[cx,2.6,cz]],stone,part.plain,0x6b6a60)}}}
  const wood=new Site(k,0,0,0),green=[0x3d4a2b,0x4b5630,0x57603a,0x465234]

@@ -50,9 +50,10 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
  const cell=2.2,given=new Map<string,{x:number,y:number,z:number,n:ScanName,top:number}[]>(),key=(x:number,z:number)=>floor(x/cell)+','+floor(z/cell)
  // Fair hair is dyed where hardly anybody has it, and at any show there is a good share of grey.
  const maneOf=(n:ScanName,hair:number,of:One['of'],face:string,same:number,p:number,q:number,v:number)=>{
-  if(face==='a')return p<.2?grey:undefined;if(face==='b'||n==='f06')return undefined
+  if(face==='a')return p<(of==='w'?.06:.2)?grey:undefined;if(face==='b'||n==='f06')return undefined
   const native=v<deep,fair=hair>24,north=deep<.2;if(p<(same>6.5?.46:.24)*(north&&!fair?.4:1)&&!(native&&fair))return undefined
-  return elder.has(n)&&p>(deep>.5?.72:.55)?greys[floor(q*3)]:native?darks[floor(q*5)]:(north?northern:manes)[floor(q*8)]
+  // The women of the library are all young in the face: hardly one of them is grey.
+  return elder.has(n)&&p>(of==='w'?.90:deep>.5?.72:.55)?greys[floor(q*3)]:native?darks[floor(q*5)]:(north?northern:manes)[floor(q*8)]
  }
  const cast=(g:Guest,x:number,z:number,of:One['of'],face:string,seed:number,fine=0,busy=false):{scan:ScanName,dressed:NonNullable<Guest['dressed']>,mane?:number}=>{
   const own=part(sin(seed*37.7+x*3.1+z*1.7)*24634.6345),r=(k:number)=>part(own*(17.3+k*9.7)+k*.37),near=new Map<ScanName,number>();let same=0
@@ -75,7 +76,9 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
    const two=pairOf(g.who);if(!two)continue
    g.pair=two.map((who,k)=>{const way=(k?1:-1)*.225*g.size*(g.mirror?-1:1);return cast(g,g.x-Math.cos(g.yaw)*way,g.z+Math.sin(g.yaw)*way,men_.includes(who)?'m':'w',face,seed+k*1.7)});continue
   }
-  const c=cast(g,g.x,g.z,kit.includes('K')?'k':men_.includes(g.who)?'m':'w',face,seed,+(g.role==='loge')),was={scan:g.scan,cloth:g.cloth,weave:g.weave,alt:g.alt}
+  // The library has three young ones. A second of them on his feet in the same stand is somebody grown up instead.
+  const young=kit.includes('K')&&!(g.stand&&stood.some(o=>folk[o.n]!.of==='k'&&hypot(o.x-g.x,o.z-g.z)<22))
+  const c=cast(g,g.x,g.z,young?'k':(kit.includes('K')?part(seed*7.7)<.5:men_.includes(g.who))?'m':'w',face,seed,+(g.role==='loge')),was={scan:g.scan,cloth:g.cloth,weave:g.weave,alt:g.alt}
   Object.assign(g,{scan:c.scan,dressed:c.dressed,mane:c.mane,cloth:c.dressed.cloth,weave:0,alt:undefined})
   if(!has(g)){Object.assign(g,was,{dressed:undefined,mane:undefined});continue}
   const q=part(seed*5.31);if(sun&&q<(cool<.8?.36:.22)&&!kit.includes('K'))g.wears=['glasses']

@@ -28,6 +28,7 @@ import {boardsAt,letter,paintBoard} from './sponsors'
 import {paint} from './surfaces'
 import {turfed} from './sward'
 import {beyond,board,gazebo,lane,pineapple,terraces,way} from './wellington-gate'
+import {aloft} from './real/aloft'
 
 const {PI,abs,max,min,round,floor}=Math
 type P2=readonly [number,number]
@@ -59,14 +60,15 @@ function roofShade(){
 const royals=[[-94,-48,10.4],[-92.4,-41,12.6],[-95,-28,8.2],[-93.4,-21,11],[-94,-17.5,12.9],[-95.4,-1,9.4],[-93,9,11.4],[-94.5,12.5,8.8],[-93,27,12.3],[-61,-70,9.6],[-52,-77,13.1],[-47.6,-79,10.4],[-29,-84,13.4],[-24.4,-85,11.2],[-8,-88,8.8],[12.6,-88,13.2],[17,-86.6,11.4],[21.4,-88.4,9.2],[41,-82,12.4],[57,-78,10.2],[61.4,-76,13],[74,-68,12.4],[84.6,-41,11],[85,-36,12.8],[86,-9,10],[86,5,12.4],[85.4,9.4,9.2],[84.6,41,12.4]] as const
 const sabals=[[-90,-44,5.2],[-89.6,-25,6.8],[-90.4,-7,4.6],[-90,12,6.2],[-89,30,5.4],[-55,-73,6],[-36,-79,7.2],[-24,-81,4.8],[-13,-83,6.4],[11,-84,5.6],[23,-83,7],[34,-80,5.2],[46,-77,6.6],[57,-73,5],[80,-60,6.4],[84,-24,7.4],[84.4,34,5.8],[70,70,6.2],[-72,62,5.6],[-78,54,6.8]] as const
 // Two that are lifted into the ring in boxes for the season.
-const dates=[[-46,77,8.4],[-33.5,78.6,7.2],[20.6,78.2,10.2],[25.4,95,9.2],[-14.8,79.6,10.8],[43.6,79.6,8.8],[-57,68,5.2],[53,81,7.9],[-62,57.6,6.1]] as const
-// Coconuts stand in twos and threes between them, thinner, with their heads together.
-const cocos=[[13.6,77.4,8.4],[15.9,79.2,7.3],[17.6,76.6,9.1],[-7.6,77.8,8.6],[-10.2,79.8,7.5],[-19.4,80.6,8.2],[31,78.4,7.8],[33.2,79.8,8.9],[-28.6,79.4,8.0],[-52.4,74.6,7.7],[10.8,97,8.8],[-12.6,98.4,9.3],[21.6,101,8.4],[-36,103,9],[47,97,8.6]] as const
+const dates=[[-8.7,76.4,12.2],[16.7,76.8,13.3],[-57,68,5.2],[53,81,7.9],[-62,57.6,6.1]] as const
+// Coconuts stand in twos between the pair at the board, thinner, with their heads together. The others are far behind, at the rings of the
+// hunters and along the road, and from the saddle only their heads look over the roofs.
+const cocos=[[-3.4,77.6,9.9],[-1.9,79.2,9.1],[10.0,77.8,9.5],[11.9,79.4,10.4],[42.4,86,8.8],[-47,118,9.6],[-41,123,8.4],[-33,120,10.2],[-24.6,127,8.8],[24,131,9.4],[33.6,126,8.2],[47.4,122,9.9],[60,113,8.6],[-60,109,9.1],[-13,133,9.0]] as const
 // A cube of boards that a lorry sets down, with ferns all round it (real/pots.ts) so that one hardly sees it.
 const box_=(k:ReturnType<typeof works>['k'],x:number,z:number)=>{const f=new Face(k.b,x,0,z,.3+lot(x,z)),m=paint('timber',0x5d4a37);f.box(m,-.72,.72,0,.62,-.72,.72,'b');f.box(paint('stone',0x2a211a),-.66,.66,.60,.625,-.66,.66,'b')}
 export const wellington:Setting={fair:null,land:{plants:[
  // Ficus, black olive and live oak behind everything, a dark wall that the palms stand out of.
- ...([[[-101,-58],[-103,52],34],[[-66,-82],[70,-92],38],[[95,-60],[98,58],30],[[-96,66],[-58,96],14],[[62,92],[94,66],11],[[-62,113],[-16,124],17],[[-14,125],[26,125],15],[[28,124],[74,108],17]] as const).flatMap(([a,c,n],k)=>Array.from({length:n},(_,i)=>{const t=(i+.5)/n,e=lot(i,k),f=lot(k,i,7),h=6.4+4.8*e*e+1.6*f;return {kind:(f<.22?'scrub':'olive') as 'scrub'|'olive',x:a[0]+(c[0]-a[0])*t+9*(e-.5),z:a[1]+(c[1]-a[1])*t+9*(f-.5),h:f<.22?h*.6:h,w:h*(.9+.35*f),yaw:e*6.28,tint:.62+.26*f}}))
+ ...([[[-101,-58],[-103,52],34],[[-66,-82],[70,-92],38],[[95,-60],[98,58],30],[[-96,66],[-58,96],14],[[62,92],[94,66],11],[[-62,113],[-16,124],17],[[-14,125],[26,125],15],[[28,124],[74,108],17]] as const).flatMap(([a,c,n],k)=>Array.from({length:n},(_,i)=>{const t=(i+.5)/n,e=lot(i,k),f=lot(k,i,7),h=(6.4+4.8*e*e+1.6*f)*(k>4?.58:1);return {kind:(f<.22?'scrub':'olive') as 'scrub'|'olive',x:a[0]+(c[0]-a[0])*t+9*(e-.5),z:a[1]+(c[1]-a[1])*t+9*(f-.5),h:f<.22?h*.6:h,w:h*(.9+.35*f),yaw:e*6.28,tint:.62+.26*f}}))
 ],earth:0xa9a08e},whole:function*(s:Stage){
  const {low,floor:f,night}=s,{k,end}=works(s,19),{b}=k,g=garden(s,19),r=rand(1911),salon=room(s,k,g)
  // ---- the ground beside the rail ----
@@ -80,7 +82,7 @@ export const wellington:Setting={fair:null,land:{plants:[
  const show=(o:number)=>(i:number)=>{const q=(i*5+o)%7;return q===2||q===5?undefined:pic((i+o)%names.length,...plain[(i*3+o)%4])}
  boards(k,f,{from:.6,to:A,h:.76,wide:3.05,face:show(0)});
  // Diodes on the other three sides, each side its own picture: slate green before the clubs, a lighter green for the public.
- const words=(paper:string,list:readonly [string,number,string][])=>(c:CanvasRenderingContext2D,w:number,h:number)=>{c.fillStyle=paper;c.fillRect(0,0,w,h);c.fillStyle='#eef3ee';c.textBaseline='middle';c.textAlign='center';for(const [t,x,font] of list){c.font=font.replace('H',`${round(h*.54)}px`);c.fillText(t,w*x,h*.53)}},wide='600 H "Archivo Variable",Archivo,sans-serif',book='640 H Besley,Georgia,serif',thin='500 H "Barlow Condensed",sans-serif'
+ const words=(paper:string,list:readonly (readonly [string,number,string])[])=>(c:CanvasRenderingContext2D,w:number,h:number)=>{c.fillStyle=paper;c.fillRect(0,0,w,h);c.fillStyle='#eef3ee';c.textBaseline='middle';c.textAlign='center';for(const [t,x,font] of list){c.font=font.replace('H',`${round(h*.54)}px`);c.fillText(t,w*x,h*.53)}},wide='600 H "Archivo Variable",Archivo,sans-serif',book='640 H Besley,Georgia,serif',thin='500 H "Barlow Condensed",sans-serif'
  // On a Saturday night they run in blocks, a third of the side to each name: the green of the show, navy, and one in white. Dark cloth
  // beside the bright sand, as in the photographs from the roof of the hall; only the letters shine.
  const lit=(blocks:readonly (readonly [colour:string,to:number,text:string,font:string])[])=>(c:CanvasRenderingContext2D,w:number,h:number)=>{let a=0;c.textBaseline='middle';c.textAlign='center';for(const [colour,to,text,font] of blocks){c.fillStyle=colour;c.fillRect(round(w*a),0,round(w*to)-round(w*a),h);c.fillStyle=colour==='#dfe5e1'?'#0d4a36':'#f1f5f0';c.font=font.replace('H',`${round(h*.54)}px`);c.fillText(text,w*(a+to)/2,h*.53);a=to}}
@@ -88,6 +90,8 @@ export const wellington:Setting={fair:null,land:{plants:[
  band(k,f,{from:B,to:D,h:.86,span:22,gain:night?1.5:1.1,draw:night?lit([['#0c5f3f',.40,'Wellington International',book],['#10233f',.70,'PIERSON & LYLE',thin],['#0c5f3f',1,'LOXLEY & WEIR',wide]]):words('#0c5f3f',[['Sunny’s Diner',.10,wide],['Wellington International',.34,book],['SANDRIDGE HAY CO.',.62,thin],['Pierson & Lyle',.86,book]])})
  // On the right the one for the television, all the way down the lawn.
  band(k,f,{from:D,to:E,h:.92,behind:i=>pic(i%3===1?1:i%names.length,...plain[(i*3)%4]),span:24,gain:night?1.6:1.1,draw:(c,w,h)=>{c.fillStyle=night?'#0b6b49':'#0d8f78';c.fillRect(0,0,w,h);c.fillStyle='#f4fbf8';c.textBaseline='middle';c.textAlign='center';c.font=`600 ${round(h*.52)}px "Archivo Variable",Archivo,sans-serif`;for(const [t,x] of [['Wellington International',.2],['LOXLEY & WEIR',.52],['Winter Circuit',.80]] as const)c.fillText(t,w*x,h*.54)}})
+ // At the gate the diodes stand on both sides of the hedge, before the feet of whoever sits on the terraces.
+ for(const [a,c,list] of [[at(34.6,60),at(18.4,60),[['Wellington International',.30,book],['PIERSON & LYLE',.76,thin]]],[at(-7.4,60),at(-33.2,60),[['LOXLEY & WEIR',.18,wide],['Winter Circuit',.50,book],['Dr. Ruth Feldman, Equine Dentist',.82,book]]]] as const)band(k,f,{from:a,to:c,h:.86,span:abs(c-a),gain:night?1.5:1,draw:words(night?'#0d4a36':'#1c2624',list)})
  along(f,{from:.4,to:G},.62,(p,q)=>paddock(k,p,q,{h:1.22}));paddock(k,[lane.x+lane.half+4.4,60.6],[lane.x+lane.half,60.6],{h:1.22});paddock(k,[lane.x-lane.half,60.6],[lane.x-lane.half-4.4,60.6],{h:1.22});yield
  // ---- left: five rows of tip-up seats and the clubs over them ----
  bleacher(k,{x:-50.6,z:-4.5,yaw:PI/2,long:83,rows:5,first:.5,up:.3,back:.72,blocks:5,aisle:1.45,seat:navy,stair:0xe6e4dc,rail:0x202325,front:0xdad5c6})
@@ -137,7 +141,7 @@ export const wellington:Setting={fair:null,land:{plants:[
  for(const [i,h] of heapsOf(s.c).entries())if(h.what==='pineapples')for(const [j,[x,z,tall]] of pines.entries()){const S=Math.sin(h.turn),C=Math.cos(h.turn);pineapple(k,h.x+x*C+z*S,h.z-x*S+z*C,tall,i*7+j*.37)}
  // ---- what grows along the edge ----
  // Clusia before the wall of the terraces, clipped at the height of a man's chest, and in front of it whatever flowers this week.
- for(const [x0,x1] of [[-30.4,lane.x-3],[lane.x+3,35]] as const){
+ for(const [x0,x1] of [[lane.x-12.4,lane.x-3],[lane.x+3,lane.x+12.4]] as const){
   // Pieces as long as a man, planted in different years: none is quite as high as the next.
   for(let x=x0,i=0;x<x1-.4;i++){const w=min(x1-x,1.7+1.3*lot(i,x0,5));g.put(hedge(w+.14,1.36+.34*lot(i,x0,6),'plain','citrus',[0xffffb8,0xf4ffb0,0xffffc6][i%3]),x+w/2,61.75+.12*lot(i,8),PI);x+=w}
   for(let x=x0+.6,i=0;x<x1-2;i++){const w=2.6+3.4*lot(i,x0),near=abs(x-lane.x)<6.5;g.row([x,60.95],[min(x+w,x1-.4),60.95],i%3!==1&&!near?{leaf:'fern',h:.86,wide:.4,thick:3.4,cards:8,tint:0xd3e8b4}:{leaf:'citrus',h:.92,wide:.35,thick:4,tint:0xb4d192,flower:'hydrangeas',dye:i%4===2||near?[0xf1f2ee,0xe6ecdf]:[0xa9b9ea,0x94aeea,0xbfc6ee],every:near?1:2});x+=w+(near?.2:.5+1.6*lot(i,3))}
@@ -150,9 +154,9 @@ export const wellington:Setting={fair:null,land:{plants:[
   for(let i=0,y=.4;y<h*.62;i++,y+=.052+.02*lot(i,n)){const a=i*.86+n;lamp(s.root,x+.30*Math.cos(a),y,z+.30*Math.sin(a),.06,.06,.06)}
   if(!n)for(let j=0;j<13;j++)for(let i=2;i<15;i++){const t=i/14,a=j*.4833+.3*lot(j,3),R=(2.1+.9*lot(j,4))*t;lamp(s.root,x+R*Math.cos(a),h+.4+1.5*Math.sin(1.95*t)-.5*t*t*lot(j,5),z+R*Math.sin(a),.07,.07,.07)}
  }
- const wind=palms(s,[...royals.map(([x,z,h])=>({kind:'royal' as const,x,z,h})),...sabals.map(([x,z,h])=>({kind:'sabal' as const,x,z,h})),...dates.map(([x,z,h],i)=>({kind:'date' as const,x,z,h,size:1.08+.2*lot(i,5)})),...cocos.map(([x,z,h],i)=>({kind:'coconut' as const,x,z,h,size:.84+.12*lot(i,8),lean:[.9*(lot(i,x)-.5),.9*(lot(z,i)-.5)] as const})),...boxed.map(([x,z,h],i)=>({kind:'groomed' as const,x,z,h:h+1.1,y:.6,size:.92+.14*lot(i,6),/* No leaf shades another under lamps from eight sides. */dark:night?.52:0,tint:night?[.62,.86,.42] as const:undefined}))]);yield
+ const wind=palms(s,[...royals.map(([x,z,h])=>({kind:'royal' as const,x,z,h})),...sabals.map(([x,z,h])=>({kind:'sabal' as const,x,z,h})),...dates.map(([x,z,h],i)=>({kind:i<2?'pruned' as const:'date' as const,x,z,h,size:i<2?1.12-.10*i:1.08+.2*lot(i,5)})),...cocos.map(([x,z,h],i)=>({kind:'coconut' as const,x,z,h,size:i<4?.62+.08*lot(i,8):.80+.12*lot(i,8),lean:[.9*(lot(i,x)-.5),.9*(lot(z,i)-.5)] as const})),...boxed.map(([x,z,h],i)=>({kind:'groomed' as const,x,z,h:h+1.1,y:.6,size:.92+.14*lot(i,6),/* No leaf shades another under lamps from eight sides. */dark:night?.52:0,tint:night?[.62,.86,.42] as const:undefined}))]);yield
  // Nations fly along the hall and on both sides of the gate.
- const teams=['USA','CAN','MEX','IRL','GBR','BRA','GER','FRA','SUI','BEL','NED','SWE','ITA','ESP','COL','AUS'].filter((_,i)=>i!==2&&i!==14),flags=standards(k,[...Array.from({length:15},(_,i)=>({x:49.6,z:-38.4+i*6.72,h:7.4,team:teams[i%teams.length],wide:1.75})),...[-26,-17.5,-9,11.6,19.4,27.2,35].map((x,i)=>({x,z:62.9,h:6.6,ground:1.25,team:teams[(i*3+1)%teams.length],wide:1.6}))])
+ const teams=['USA','CAN','MEX','IRL','GBR','BRA','GER','FRA','SUI','BEL','NED','SWE','ITA','ESP','COL','AUS'].filter((_,i)=>i!==2&&i!==14),flags=standards(k,[...Array.from({length:15},(_,i)=>({x:49.6,z:-38.4+i*6.72,h:7.4,team:teams[i%teams.length],wide:1.75})),...[-33,-24.4,-15.2,-7.6,18.6,26.8,35.2].map((x,i)=>({x,z:x<-7||x>18?61.36:60.8,h:8.2+.3*lot(i,31),team:teams[(i*3+1)%teams.length],wide:1.6}))])
  tower(k,{x:-45,z:-40.6,yaw:PI/2,w:2.2,d:2.2,decks:[2.6],roof:0xefefe9,skirt:0x1d2b4d,crew:[[.3,.2,0],[-.6,-.4,.5]]})
  // The crew round the ring. The camera on its arm swings over the corner before the clubs, a second one stands on the lawn, and whoever puts
  // up rails sits on a barrow at the boards until one falls.
@@ -163,5 +167,6 @@ export const wellington:Setting={fair:null,land:{plants:[
  // Two masts stand behind the hall, and its roof keeps their light from the walk and from half of the lawn.
  if(night)s.sc.add(roofShade())
  masts(s.sc,floods.wellington.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.5,foot:.74,neck:.34,colour:0xb0a794,ladder:false,lamps:{cols:6,rows:3,gap:[.90,.92],size:.66}})),{lit:night,low})
- return {screens,step:q=>{flags(q[0]);wind(q[0])},things:[inside(39.6,-20,-1.5,1,2),inside(-39.3,30,-1.6,.9,1.8),inside(-39.3,2,-1.6,2.8,1.6),inside(38.9,-37,-1.7,2.4,1.6),inside(37.6,57,-1.2,1.8,1.7),inside(-34.6,-49.4,-1.1,1.4,1.7),{x:.7,z:-13,r:3.6,h:4},{x:.7,z:25,r:3.6,h:4},...boxed.map(([x,z])=>({x,z,r:1.7,h:3}))]}
+ const air=aloft(s,'wellington')
+ return {screens,step:q=>{flags(q[0]);wind(q[0]);air(q[0])},things:[inside(39.6,-20,-1.5,1,2),inside(-39.3,30,-1.6,.9,1.8),inside(-39.3,2,-1.6,2.8,1.6),inside(38.9,-37,-1.7,2.4,1.6),inside(37.6,57,-1.2,1.8,1.7),inside(-34.6,-49.4,-1.1,1.4,1.7),{x:.7,z:-13,r:3.6,h:4},{x:.7,z:25,r:3.6,h:4},...boxed.map(([x,z])=>({x,z,r:1.7,h:3}))]}
 }}

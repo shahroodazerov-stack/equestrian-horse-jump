@@ -173,7 +173,7 @@ ${crowdLight}
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
   ${crowdLit}
   #if NUM_DIR_LIGHTS>0
-  reflectedLight.directDiffuse*=vec3(1.)+vec3(.34,.07,-.02)*skin_*exp(-5.*max(0.,dot(normal,directionalLights[0].direction)));
+  reflectedLight.directDiffuse*=vec3(1.)+vec3(.20,.05,-.01)*skin_*exp(-5.*max(0.,dot(normal,directionalLights[0].direction)));
   // What a brim or a peak keeps off the face: a line from here to the sun, and where it goes through the hat.
   if(brim_.x>0.&&hat_.y<.004&&hat_.y>-.42){
    vec3 d_=(vec4(directionalLights[0].direction,0.)*viewMatrix).xyz;vec2 m_=vec2((facing_.y*d_.x-facing_.x*d_.z)*facing_.z,facing_.x*d_.x+facing_.y*d_.z);float sf=sin(facing_.w),cf=cos(facing_.w);m_=vec2(m_.x*sf+m_.y*cf,m_.x*cf-m_.y*sf);

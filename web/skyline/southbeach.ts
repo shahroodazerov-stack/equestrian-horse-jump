@@ -3,7 +3,7 @@
 // feet. Only the tower of the Setai is close enough to be built floor by floor.
 import type {Plan} from './city'
 import {carry} from './harbour'
-import {Kit,luck,part,Site} from './kit'
+import {Kit,luck,part,Site,type P3} from './kit'
 import plan_ from './miami.json'
 import {raised,type Row} from './real'
 import {clutter} from './roofs'
@@ -14,42 +14,60 @@ type XZ=[number,number]
 const grown=(q:XZ[],e:(x:number,z:number)=>number):XZ[]=>{const n=q.length;return q.map((p,i)=>{const a=q[(i+n-1)%n],c=q[(i+1)%n],u=[p[0]-a[0],p[1]-a[1]],v=[c[0]-p[0],c[1]-p[1]],l=hypot(...u as XZ),m=hypot(...v as XZ),nx=-u[1]/l-v[1]/m,nz=u[0]/l+v[0]/m,k=2/(nx*nx+nz*nz),o=e(p[0],p[1]);return [p[0]+nx*k*o,p[1]+nz*k*o]})}
 // Steps in an outline that no balcony follows are taken out of it.
 const trimmed=(q:XZ[]):XZ[]=>{let p=q.slice();for(;p.length>4;){const n=p.length;let k=-1,s=5.5;p.forEach((a,i)=>{const b=p[(i+1)%n],l=hypot(b[0]-a[0],b[1]-a[1]);if(l<s){s=l;k=i}});if(k<0)break;const area=(i:number)=>{const a=p[(i+n-1)%n],b=p[i%n],c=p[(i+1)%n];return Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))},at=area(k)<area(k+1)?k:(k+1)%n;p=p.filter((_,j)=>j!==at)}return p}
+// A palm on a roof across the street: a bent stem and a dozen fronds, each folded along its rib and hanging at the tip.
+function coconut(k:Kit,s:Site,[x,z]:XZ,y:number,h:number,seed:number){
+ const g=k.skin({form:4,wall:0x54653c,storey:3,bay:3,wide:1,tall:1,aged:.1}),n=k.low?7:13,lean=1.1*(luck(seed,1)-.5),turn=6.28*luck(seed,2),X=x+lean*Math.cos(turn),Z=z+lean*Math.sin(turn),quad=(a:P3,b:P3,c:P3,d:P3,tint:number)=>k.wall([s.at(...a),s.at(...b),s.at(...c),s.at(...d)],g,part.plain,tint)
+ for(const [u,w] of [[.13,0],[0,.13]])quad([x-u,y,z-w],[x+u,y,z+w],[X+u*.7,y+h,Z+w*.7],[X-u*.7,y+h,Z-w*.7],0x8a7f70)
+ for(let i=0;i<n;i++){const a=turn+6.28*(i+.6*luck(seed,i,3))/n,up=1.05-1.25*luck(seed,i,4),L=1.9+.8*luck(seed,i,5),c=Math.cos(a),d=Math.sin(a),dye=[0x53662f,0x64763a,0x47592c,0x7d8048][Math.floor(4*luck(seed,i,6))],P=(t:number,v:number,drop:number):P3=>[X+c*L*t*Math.cos(up*.6)-d*v,y+h+L*(Math.sin(up)*t-.62*t*t)-drop,Z+d*L*t*Math.cos(up*.6)+c*v]
+  for(const v of [-1,1]){quad(P(0,0,0),P(.45,0,0),P(.5,.34*v,.22),P(.08,.12*v,.05),dye);quad(P(.45,0,0),P(1,0,0),P(.94,.12*v,.20),P(.5,.34*v,.22),dye)}}
+}
 // The slabs of this coast. On the long sides every flat has a balcony from wall to wall: under the thin edge of each floor lies deep
 // shade with doors of glass in it, before it a rail, and every few flats a stair or a kitchen closes the bay from the lobby to the
 // roof. The short sides are wall: blank, with small windows, or ruled by ribs. The hotels of the forties have no balconies, but a
 // brow of concrete over the windows of each floor.
-type Flats={wall:number,rail:'glass'|'wall'|'brow',ends:'blank'|'holes'|'ribs',bay?:number,tint?:number,glass?:number,deep?:number,shut?:number}
+type Flats={wall:number,rail:'glass'|'wall'|'brow',ends:'blank'|'holes'|'ribs'|'pairs'|'grid',bay?:number,tint?:number,glass?:number,deep?:number,shut?:number,/* Balconies on every side that looks up or down the coast, however short its steps are. */along?:boolean,/* Two flats with balconies, then a wall with the windows of the baths, and so on along the front. */twos?:boolean,/* Palms, a glass wall and white shades on the roof. */garden?:boolean}
 function flats(k:Kit,r:Row,o:Flats){
  const [,,,foot,roof,d,own,...xz]=r,all:XZ[]=[];for(let i=0;i<xz.length;i+=2)all.push([xz[i]*.5,xz[i+1]*.5])
  const q=trimmed(all),n=q.length,H=roof*.5,S=3.05,bay=o.bay??4.1,brow=o.rail==='brow',deep=o.deep??(brow?.62:1.55),y0=foot*.5+6.4,N=Math.max(3,Math.floor((H-y0-1)/S)),top=y0+N*S,s=new Site(k,0,0,0,'flats '+own),p=part.plain,W=o.wall
- const doors=k.skin({form:2,wall:stained(W,.86),trim:stained(W,.62),glass:o.glass??0x3c5863,shine:.07,storey:S,bay:bay*.5,wide:bay*.5-.16,tall:2.44,sill:.06,reveal:.55,foot:y0,seed:luck(own,3),use:1,lit:.3,warm:3.2,blinds:.30,aged:.2}),holes=k.skin({form:0,wall:W,trim:stained(W,.9),glass:0x43565f,storey:S,bay:brow?2.7:3.6,wide:brow?1.75:1.5,tall:1.5,sill:.92,reveal:.24,foot:y0,seed:luck(own,4),use:1,lit:.25,warm:3.1,blinds:.42,aged:.34})
+ const doors=k.skin({form:2,wall:stained(W,.86),trim:stained(W,.62),glass:o.glass??0x3c5863,shine:.07,storey:S,bay:bay*.5,wide:bay*.5-.16,tall:2.44,sill:.06,reveal:.55,foot:y0,seed:luck(own,3),use:1,lit:.3,warm:3.2,blinds:.30,aged:.2}),holes=k.skin({form:o.twos?.25:0,wall:W,trim:stained(W,.9),glass:o.twos?0x2b3740:0x43565f,storey:S,bay:brow?2.7:o.twos?3.4:3.6,wide:brow?1.75:o.twos?1.72:1.5,tall:1.5,sill:.92,reveal:.24,foot:y0,seed:luck(own,4),use:1,lit:.25,warm:3.1,blinds:.42,aged:.34})
  s.tube(q,q,0,y0,holes);s.tube(q,q,y0,top,brow?holes:doors);s.solid(q,0,H,holes);s.foot(q)
- const out=grown(q,()=>deep),long=Math.max(...q.map((a,i)=>hypot(q[(i+1)%n][0]-a[0],q[(i+1)%n][1]-a[1]))),pale=stained(W,1.04),under=stained(W,.52),pane=o.tint??0x76878f
+ const out=grown(q,()=>deep),long=Math.max(...q.map((a,i)=>hypot(q[(i+1)%n][0]-a[0],q[(i+1)%n][1]-a[1]))),pale=stained(W,1.04),under=stained(W,.52),pane=o.tint??0x6f8f9d
  if(brow)s.tube(q,q,top,H,holes,p,pale);else s.tube(out,out,top-.26,Math.min(H,top+1.15),holes,p,pale)
  q.forEach((A,i)=>{
   const j=(i+1)%n,B=q[j],a=out[i],b=out[j],l=hypot(B[0]-A[0],B[1]-A[1]),e:XZ=[(B[0]-A[0])/l,(B[1]-A[1])/l],m:XZ=[-e[1],e[0]],face=(y0:number,y1:number,skin:number,kind:number,tint=0xffffff,P=a,Q=b)=>k.wall([s.at(P[0],y0,P[1]),s.at(Q[0],y0,Q[1]),s.at(Q[0],y1,Q[1]),s.at(P[0],y1,P[1])],skin,kind,tint)
   // A post that stands on the wall, `h` to either side of the place t along it, as far out as the edge of the floors.
   const post=(t:number,h:number,f:number,w:number,skin=holes,kind:number=p)=>{const c=(u:number,v:number):XZ=>[A[0]+e[0]*(t+u)+m[0]*v,A[1]+e[1]*(t+u)+m[1]*v],z=[c(-h,f),c(h,f),c(h,-.3),c(-h,-.3)];s.tube(z,z,y0,top+(w>1?0:.6),skin,kind,kind===p?stained(W,w>1?1.03:w):0xffffff)}
-  if(!brow&&(l<long*.5||l<11)){
-   face(y0,top,holes,o.ends==='blank'&&l<34?p:part.face,o.ends==='blank'&&l<34?stained(W,1.0):0xffffff)
+  if(!brow&&(o.along?Math.abs(e[0])<.7||l<9:l<long*.5||l<11)){
+   // Two windows side by side from the kitchens and baths, column by column, or a whole end of glass behind white posts.
+   const own_=o.ends==='pairs'?k.skin({form:.25,wall:W,trim:stained(W,.9),glass:0x2b3740,shine:.06,storey:S,bay:5.1,wide:1.86,tall:1.62,sill:.86,reveal:.26,foot:y0,seed:luck(own,5+i),use:1,lit:.25,warm:3.1,blinds:.16,aged:.3}):o.ends==='grid'?k.skin({form:2,wall:W,trim:stained(W,.94),glass:0x3a5a68,shine:.13,storey:S,bay:2.6,wide:2.36,tall:2.5,sill:.22,reveal:.12,foot:y0,seed:luck(own,5+i),use:3,lit:.1,warm:3.2,blinds:.06,aged:.1}):holes
+   face(y0,top,own_,o.ends==='blank'&&l<34?p:part.face,o.ends==='blank'&&l<34?stained(W,1.0):0xffffff)
+   // Not every column has a room behind it: at the lifts and the stairs the wall is shut from the lobby to the roof.
+   if(o.ends==='pairs'){const c=Math.max(1,Math.floor(l/5.1+.3)),w=l/c;for(let g=0;g<c;g++)if(c>2&&luck(own+i*7,g)<.20)post(w*(g+.5),w*.5-.6,deep+.17,1.0);if(!k.low&&c>3)for(const t of [w*2+.1,l-w*2])post(t,.32,deep+.16,.93)}
+   if(o.ends==='grid')for(let t=.2;t<=l;t+=5.2)post(Math.min(t,l-.2),.26,deep+.34,1.02)
    if(o.ends==='ribs')for(let t=1.2;t<l;t+=3.6)post(t,.24,deep+.45,.99);return
   }
   for(let f=brow?1:0;f<N;f++){const y=y0+f*S-(brow?.42:0)
    face(y-.24,y,holes,p,pale);k.wall([s.at(A[0],y-.24,A[1]),s.at(B[0],y-.24,B[1]),s.at(b[0],y-.24,b[1]),s.at(a[0],y-.24,a[1])],holes,p,under)
-   if(!brow)face(y,y+1.02,holes,o.rail==='glass'?part.pane:p,o.rail==='glass'?pane:stained(W,.97+.05*luck(own,f)))}
+   if(!brow)face(y,y+1.02,holes,o.rail==='glass'?part.rail:p,o.rail==='glass'?pane:stained(W,.97+.05*luck(own,f)))}
   if(brow)return
-  const c=Math.max(2,Math.round(l/bay));for(let g=0;g<=c;g++){post(Math.min(l-.15,Math.max(.15,l*g/c)),.14,deep-.02,.98);if(g<c&&luck(i*13+g,own+3)<(o.shut??.2))post(l*(g+.5)/c,l/c*.5-.1,deep-.04,1.03,luck(g,own)<.5?holes:doors,luck(g,own)<.5?part.face:p)}
+  const c=Math.max(2,Math.round(l/bay));for(let g=0;g<=c;g++){post(Math.min(l-.15,Math.max(.15,l*g/c)),.14,deep-.02,.98);if(g===c)break
+   const shut=o.twos&&c>2?(g+own)%3===2:luck(i*13+g,own+3)<(o.shut??.2);if(shut)post(l*(g+.5)/c,l/c*.5-.1,deep+.14,1.03,o.twos||luck(g,own)<.5?holes:doors,o.twos||luck(g,own)<.5?part.face:p)}
  })
  // What stands on the roof: the flat of the owner behind its glass, the house of the lifts, a frame of beams that carries nothing.
  const [cx,cz]=q.reduce((v,w)=>[v[0]+w[0]/n,v[1]+w[1]/n],[0,0]),in_=(f:number):XZ[]=>q.map(([x,z])=>[cx+(x-cx)*f,cz+(z-cz)*f]),a=in_(.80),b=in_(.40),c=in_(.24);if(H-top<5&&!brow&&n<7&&luck(own,33)<.6){s.tube(a,a,top,top+3.5,doors);const r_=in_(.87);s.tube(r_,r_,top+3.5,top+3.9,holes,p,pale)}
  s.tube(b,b,top,top+(brow?3.6:6.8),holes,p,stained(W,.95));s.tube(c,c,top,top+(brow?5.4:9.2),holes,p,stained(W,.90));clutter(new Site(k,cx,cz,Math.atan2(q[1][1]-q[0][1],q[1][0]-q[0][0]),'roof '+own),hypot(q[1][0]-q[0][0],q[1][1]-q[0][1])*.6,14,top+(brow?0:3.9),holes,own,5)
+ // The pool on the roof: a wall of glass against the wind, coconut palms in tubs, white shades, and somebody's folded one.
+ if(o.garden)q.forEach((A,i)=>{const B=q[(i+1)%n],l=hypot(B[0]-A[0],B[1]-A[1]),e:XZ=[(B[0]-A[0])/l,(B[1]-A[1])/l],m:XZ=[e[1],-e[0]],at=(t:number,v:number):XZ=>[A[0]+e[0]*t+m[0]*v,A[1]+e[1]*t+m[1]*v];if(l<9)return
+  const a=at(.4,.5),b=at(l-.4,.5);k.wall([s.at(a[0],H,a[1]),s.at(b[0],H,b[1]),s.at(b[0],H+1.7,b[1]),s.at(a[0],H+1.7,a[1])],holes,part.pane,0xd2dcd8);if(!k.low)for(let t=1;t<l;t+=2.4){const c=at(t,.62);s.box(c[0]-.05,c[0]+.05,c[1]-.05,c[1]+.05,H,H+1.75,holes,p,0xd8dcda)}
+  for(let t=3+5*luck(own,i),g=0;t<l-3;g++){const c=at(t,3.4+2.4*luck(own,i,g));if(luck(g,own,i,2)<.13){const w=1.5+.5*luck(g,i);s.box(c[0]-w,c[0]+w,c[1]-w,c[1]+w,H+3.6,H+3.9,holes);s.box(c[0]-.08,c[0]+.08,c[1]-.08,c[1]+.08,H,H+3.6,holes)}else coconut(k,s,c,H-.4,4.6+2.4*luck(g,i,own),own+i*17+g);t+=luck(g,i,own,7)<.62?1.9+1.5*luck(g,i,3):11+14*luck(g,i,4)}
+ })
  if(H>50)s.lamp(cx,top+10,cz,0xff2a14,2.4,1,.8)
 }
 // Those that one knows from the ring by their colour. The rest takes after its age.
 const known=new Map<number,Flats>([
- [64,{wall:0xf4f7fa,rail:'glass',ends:'ribs',tint:0x667a86,glass:0x31505f,shut:.26}],[62,{wall:0xf1f4f6,rail:'wall',ends:'holes',deep:1.3}],[60,{wall:0xf4f6f6,rail:'wall',ends:'blank',deep:1.2}],
- [59,{wall:0xf3f6f9,rail:'glass',ends:'blank',tint:0x71848f,glass:0x36566a}],[48,{wall:0xeff2f4,rail:'glass',ends:'holes'}],[47,{wall:0xcfbfa3,rail:'wall',ends:'holes',glass:0x3b4348,bay:3.7,shut:.14}],
- [36,{wall:0xd9cbb0,rail:'wall',ends:'holes',glass:0x3b4348}],[43,{wall:0xe2dccd,rail:'glass',ends:'blank'}],[35,{wall:0xe6e2d8,rail:'glass',ends:'holes'}],[28,{wall:0xdfd6c3,rail:'wall',ends:'ribs',glass:0x39444a}],[12,{wall:0xeae7de,rail:'glass',ends:'blank'}]])
+ [64,{wall:0xf4f7fa,rail:'glass',ends:'pairs',along:true,twos:true,tint:0x507b93,glass:0x2c4552}],[62,{wall:0xf1f4f6,rail:'wall',ends:'holes',deep:1.3}],[60,{wall:0xf4f6f6,rail:'wall',ends:'pairs',deep:1.2}],
+ [59,{wall:0xf3f6f9,rail:'glass',ends:'grid',twos:true,garden:true,tint:0x4c7990,glass:0x2f4c5e}],[48,{wall:0xeff2f4,rail:'glass',ends:'holes'}],[47,{wall:0xd8cabb,rail:'wall',ends:'holes',glass:0x363d42,bay:3.7,shut:.14}],
+ [36,{wall:0xdccdbd,rail:'wall',ends:'holes',glass:0x3b4348}],[43,{wall:0xf0f3f3,rail:'wall',ends:'blank',shut:.3}],[35,{wall:0xe6e2d8,rail:'glass',ends:'holes'}],[28,{wall:0xe6d3c2,rail:'wall',ends:'holes',glass:0x363d42,shut:.34}],[12,{wall:0xeae7de,rail:'glass',ends:'blank'}]])
 const flatsOf=(r:Row):Flats|undefined=>{const [kind,wall,,,roof,d,own]=r;if(known.has(own))return d<760?known.get(own):undefined;if(kind%10===3||roof<52||d>1010)return undefined
  const w=[wall,0xf6f4ef].map(c=>[c>>16&255,c>>8&255,c&255]),mix=w[0].map((v,i)=>Math.round(v*.45+w[1][i]*.55)).reduce((a,v)=>a<<8|v,0);return roof<64?{wall:mix,rail:'brow',ends:'holes'}:{wall:mix,rail:luck(own,21)<.5?'glass':'wall',ends:(['blank','holes','ribs'] as const)[Math.floor(3*luck(own,22))]}}
 // Forty floors. The half at the sea is a wall of teal glass with balconies in three groups, the half at the town is paler, its flats
@@ -84,7 +102,7 @@ function towed(s:Site,y:number,text:string){
  for(const o of [1.55,-1.45])s.strut([-46,y-2+o,0],[u+.6,y-2+o,0],.025,H,0x4a4a46)
 }
 export const plan:Plan=low=>{
- const k=new Kit(low);k.plain=true;k.back=[-104,262];k.clear=.2;k.tone=1.05;k.shade=2.3;k.dry=true
+ const k=new Kit(low);k.plain=true;k.back=[-104,262];k.clear=.2;k.tone=1.05;k.shade=1.5;k.cloudy=.34;k.dry=true
  // From near enough to see them the hotels have their balconies; what is farther off or lower is a wall with windows.
  const rows=plan_ as Row[],near=low?[]:rows.filter(r=>flatsOf(r));for(const r of near)flats(k,r,flatsOf(r)!)
  raised(k,low?rows:rows.filter(r=>!near.includes(r)),low,true);setai(k)

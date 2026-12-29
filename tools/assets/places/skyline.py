@@ -1,6 +1,7 @@
 """A real skyline for web/skyline/real.ts: every building of OpenStreetMap that is seen from the ring over the water.
 
     python3 -I skyline.py newyork OUT.json lower.osm brooklyn.osm jersey.osm
+    (the towers over the river were taken alone, those above forty-five metres, and written behind the others)
 
 Reads footprints, heights, colours and materials, turns them into the axes of the ring (sites.py), leaves out
 whatever stands hidden behind something else from five places in the ring, and simplifies what is left. A row is
@@ -23,9 +24,12 @@ KNOWN = {
     '161 Maiden Lane': ('glass', 0x7d8f98, None), 'One Manhattan Square': ('glass', 0x8fa9ba, None), '125 Broad Street': ('bands', 0x8c8c82, None),
     '7 World Trade Center': ('glass', 0x86a0b0, None), 'Link Apartments': ('glass', 0x6f7f88, None), 'International Telephone': ('stone', 0xa98a6c, None),
     'Broad Financial': ('glass', 0x35505f, None), '200 Vesey': ('stone', 0xb99c7c, 0x77877f), '225 Liberty': ('stone', 0xb99c7c, 0x77877f), '200 Liberty': ('stone', 0xb99c7c, 0x77877f), '250 Vesey': ('stone', 0xb99c7c, 0x77877f),
+    '30 Hudson': ('glass', 0x7f97a5, None), '101 Hudson': ('piers', 0xb9a893, 0x9a8f82), 'Exchange Place Center': ('bands', 0xb4aea4, None), '70 Greene': ('piers', 0xb7a58f, None), '77 Hudson': ('piers', 0xb7a58f, None),
+    'Jersey City Urby': ('bands', 0x6f7376, None), 'Urby Jersey City': ('bands', 0x6f7376, None), 'Liberty View': ('stone', 0xa98f78, None), 'Monaco': ('bands', 0xb3aca0, None), '90 Columbus': ('bands', 0x9a9c9b, None),
 }
 AREA = [('70 Pine', 'w2860327'), ('40 Wall', 'w28605'), ('40 Wall', 'w27755517')]
-SKIP = ('2 World Trade Center',)
+# Not yet, or not any more, when the horses were there.
+SKIP = ('2 World Trade Center', '55 Hudson Street')
 # From where to where the city of a place is taken, and the least height. `left` leaves out what the sea or the trees have in front of them.
 REACH = dict(newyork=dict(near=1100, far=3900, least=9), miami=dict(near=100, far=1420, least=8, storey=3.15, east=-58), mexico=dict(near=330, far=1500, least=24, storey=3.6))
 # Houses of Miami Beach whose height nobody has written into the map, by where they stand from the middle of the ring: x, z,

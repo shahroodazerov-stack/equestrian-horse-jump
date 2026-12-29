@@ -11,7 +11,7 @@ const {max,min,hypot,floor}=Math,forms=[0,1,2,3,4] as const
 const mixed=(a:number,b:number,t:number)=>[16,8,0].reduce((v,q)=>v|Math.round((a>>q&255)*(1-t)+t*(b>>q&255))<<q,0)
 // Two miles of air take the warmth out of brick and limestone, but a black tower stays black beside a white one: the grey
 // blue of the harbour as light as the wall itself.
-const aired=(c:number)=>{const l=.3*(c>>16&255)+.59*(c>>8&255)+.11*(c&255),q=(f:number)=>min(255,Math.round(l*f));return mixed(c,q(.93)<<16|q(1.01)<<8|q(1.15),(c>>16&255)>(c&255)?.24:.3)}
+const aired=(c:number)=>{const l=.3*(c>>16&255)+.59*(c>>8&255)+.11*(c&255),q=(f:number)=>min(255,Math.round(l*f));return mixed(c,q(.86)<<16|q(1.)<<8|q(1.22),(c>>16&255)>(c&255)?.44:.40)}
 // `pale`: a town that is painted white every other year, and its roofs with it. Its balconies are too deep to let one see the sky in
 // the glass, so from far away it is wall with holes in it.
 export function raised(k:Kit,rows:readonly Row[],low:boolean,pale=false){

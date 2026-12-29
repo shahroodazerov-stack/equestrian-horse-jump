@@ -61,7 +61,7 @@ const vertex=`
  void main(){vAt=at_;vDye=vec4(dye.rgb*dye.rgb/65025.,dye.a/51.);vKind=vec2(kind.x,mod(kind.y,16.));vP=(modelMatrix*vec4(position,1.)).xyz;int own=int(kind.y/16.);if(own>0)vP+=carried(own-1,time);vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`
 const fragment=`
  varying vec4 vAt,vDye;varying vec3 vP,vN;flat varying vec2 vKind;
- uniform highp sampler2D rows,shadow;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,lamps,time,damp,casts,dusk,tone_,shade_,afar,shore,smog;uniform float mist;uniform vec3 sun,key,gild,air,ax,ay;uniform vec4 frame;
+ uniform highp sampler2D rows,shadow;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,night,lamps,time,damp,casts,dusk,tone_,shade_,afar,shore,smog,cloudy;uniform float mist;uniform vec3 hue_;uniform vec3 sun,key,gild,air,ax,ay;uniform vec4 frame;
  #define KEY (key*gild)
  ${dice}${heavens}${halo}${veil}
  float cover(float a,float b,float lo,float hi){return max(0.,min(b,hi)-max(a,lo));}
@@ -110,13 +110,15 @@ const fragment=`
   vec3 eye=vP-cameraPosition,n=normalize(vN);float dist=length(eye);eye/=dist;if(dot(n,eye)>0.)n=-n;
   vec3 right=normalize(vec3(n.z,0.,-n.x)+vec3(1e-5,0.,0.));
   float seed=k4.w,ndl=dot(n,sun),lit=ndl>0.?shaded(vP+n*1.5):0.;
+  // Under fair clouds one tower stands in the sun and the next one waits for it. Their shadows cross the town at the pace of a cyclist.
+  if(cloudy>0.&&night<.5){vec2 q=(vP.xz-sun.xz/max(sun.y,.25)*vP.y)*.0034+vec2(time*.0142,-time*.0061);lit*=1.-cloudy*smoothstep(.45,.62,ns(q)*.72+ns(q*2.9+5.)*.28);}
   vec3 skylight=fill*mix(mix(vec3(.80,.96,1.24),vec3(.66,.90,1.42),dusk),vec3(.99,1.,1.02),night)*mix(mix(.385,.74,dusk),.84,night)*(.52+.48*n.y)*mix(.42,1.,max(step(dist,560.),smoothstep(0.,70.,vP.y)))+(KEY*max(0.,sun.y)+fill)*vec3(.060,.056,.048)*(1.-n.y);
   // In haze the whole sky is a lamp, and it is white.
   skylight=mix(skylight,vec3(dot(skylight,vec3(.3,.56,.14)))*(1.+1.5*mist),mist*(1.-night));
   // Beside the sun the sky is brighter than opposite to it.
   skylight*=shade_*(1.+.28*dot(n.xz,normalize(sun.xz+1e-4)));
-  // Open sea and pale sand on one side: what lies in the shade there is white and faintly blue, never grey.
-  skylight*=mix(vec3(1.),vec3(1.62,1.90,2.24),shore*(1.-night)*(1.-dusk));
+  // Open sea and pale sand on one side: what lies in the shade there is a clear blue grey, 139, 157 and 178 on a white wall.
+  skylight*=mix(vec3(1.),vec3(1.50,1.94,2.76),shore*(1.-night)*(1.-dusk));
   // After dark: lamps in the street, the sky over the town, and a trace of whoever lives across.
   // Some streets are avenues with theatres, and the light of those climbs up the walls.
   float avenue=smoothstep(.52,.80,ns(vP.xz*.0105+4.));k5.w*=mix(1.,.50+.95*h1(k4.w*77.),night);
@@ -134,6 +136,7 @@ const fragment=`
    if(what==1)base=clay(mix(base,vec3(dot(base,vec3(.3,.5,.2))),.24*(1.-night)));
    if(what==1)base*=mix(1.,.70+.42*ns(vec2((vP.x-vP.z)*1.1,vP.y*.13+seed*20.)),(1.-night)*k0.w);col=base*.3183*(KEY*max(0.,ndl)*lit+around+flood);
    if(what==2)shine=vDye.rgb*vDye.a*lamps*(.75+.5*smoothstep(0.,1.,ns(vP.xy*.4)));
+   if(what==5){vec3 q=reflect(eye,n);float skim=pow(1.-abs(dot(eye,n)),3.);col=col*.62+heavens(vec3(q.x,abs(q.y)+.03,q.z))*(.035+.30*skim);shine=vec3(1.,.94,.84)*vDye.a*lamps*.35;}
    if(what==4){float fin=smoothstep(1.6,.5,pw_)*.30*smoothstep(.38,.5,abs(fract(vAt.x/1.5)-.5));vec3 q=reflect(eye,n);col=col*.5+heavens(vec3(q.x,abs(q.y)+.03,q.z))*vDye.rgb*(.35+.4*pow(1.-abs(dot(eye,n)),3.));shine=vec3(1.,.94,.84)*vDye.a*lamps*.35*(.6+.8*ns(vec2(vAt.x*.2,vAt.y*.5)));
     // A screen, not a wall: the sky comes through it, most of all at the top.
     float through=(1.-night)*.42*smoothstep(-9.,0.,vAt.y-vAt.w);col=mix(col,heavens(normalize(vec3(eye.x,max(eye.y,.03),eye.z)))*.92,through)*(1.-fin);}
@@ -143,6 +146,7 @@ const fragment=`
    k5.y*=mix(min(1.,.5+time*.005),1.,night);
    float form=k1.w,cols=max(1.,floor(L/k3.y+.3)),w=L/cols,wide=min(k3.z*w/k3.y,w-.12),lo=.5*(w-wide),hi=lo+wide,sill=k4.x,tall=min(k3.w,S-sill-.2),head=sill+tall,topmost=vAt.w-k4.z;
    if(v<0.&&k4.z>0.){S=k4.z;v=vAt.y;sill=.7;tall=S*.74;head=sill+tall;float m=max(1.,floor(L/5.2+.5));cols=m;w=L/m;lo=w*.1;hi=w*.9;wide=hi-lo;topmost=S;}
+   float bar=form>.1&&form<.4?.17:0.;
    bool shop=v>=0.&&S==k4.z&&k4.z>0.&&vAt.y<k4.z;
    float mean=mix(clamp(max(pu/w,pv/S)*1.1-1.1,0.,1.),clamp(pu/w*1.4-.7,0.,1.),afar),level=afar*clamp(pv/S*7.-.45,0.,1.),Pu=min(pu,w),Pv=min(pv,S),ua=clamp(u,0.,L)-.5*Pu,va=v-.5*Pv;
    vec3 to=vec3(dot(sun,right),sun.y,max(.05,ndl));float rv=k4.y,sx=clamp(rv*to.x/to.z,-wide,wide),sy=clamp(rv*to.y/to.z,0.,tall);
@@ -155,10 +159,10 @@ const fragment=`
     // On one floor in forty the builders are in: no blinds, bare bulbs, sheets of plastic.
     float raw=what==0&&k5.x<2.5&&h2(vec2(cy,seed*59.))<.028?1.:0.,firms=2.+floor(5.*h2(vec2(cy,seed*33.)));
     for(int i=0;i<2;i++){
-     float cx=x0+float(i),b0=cx*w,gu=cover(ua,ua+Pu,b0+lo,b0+hi)/Pu;if(cx<0.||cx>=cols)continue;
+     float cx=x0+float(i),b0=cx*w,mid_=b0+.5*w,gu=(cover(ua,ua+Pu,b0+lo,b0+hi)-(bar>0.?cover(ua,ua+Pu,mid_-bar,mid_+bar):0.))/Pu;if(cx<0.||cx>=cols)continue;
      // Behind some bays run the lifts and the chimneys: brick from the street to the roof. A new tower hides them.
      if(form<.5&&age_>.04&&cols>5.&&!shop&&h2(vec2(cx,seed*83.))<.075)continue;
-     float su=cover(ua,ua+Pu,b0+lo+max(0.,-sx),b0+hi-max(0.,sx))/Pu,g=gu*gv*(1.-plant);
+     float su=cover(ua,ua+Pu,b0+lo+max(0.,-sx),b0+hi-max(0.,sx))/Pu*(bar>0.?max(0.,1.-(2.*bar+abs(sx))/wide):1.),g=gu*gv*(1.-plant);
      if(j==0)strip+=gu;glass+=g;sunny+=su*gl*(1.-plant);ledge+=gu*gs;upper+=gu*here*plant;
      float drawn;vec3 h=home_(vec2(cx,cy),cols,k5,seed+(shop?.37:0.),drawn);
      if(shop){float q=h2(vec2(cx,seed*91.));h=warmth(2.7+2.*q)*(q<.76?.75+2.2*q*q:.04);}
@@ -181,11 +185,13 @@ const fragment=`
     if(t.y<t.x&&t.y<t.z)c=in_.y>0.?.9+2.6*step(abs(fract(q.z*.45)-.5),.13)*step(abs(q.x-w),w*.7):.32;else c=(t.z<t.x?.95:.62)*(.55+.55*q.y/S)*mix(1.,.45,step(t.z,t.x)*step(abs(q.x-room.x*(.25+.5*far_)),.75)*step(abs(q.y-1.7),.55));
     vec2 l=vec2(q.x-room.x*(.2+.6*h2(id+3.)),q.y-1.5);c+=2.4*exp(-dot(l,l)*5.)*step(.5,far_);inner*=mix(1.,c*1.05,near_);
    }
-   float mg=wide*tall/(w*S);
+   float mg=(wide-2.*bar)*tall/(w*S);
    if(mean>0.){vec3 q=vec3(0.);float z;for(int i=0;i<4;i++)q+=home_(vec2(floor(u/w)+float(i-2)*2.,floor(v/S)+float(i)),cols,k5,seed,z);glass=mix(glass,mg,mean);strip=mix(strip,wide/w,mean);band=mix(band,tall/S,mean);sunny=mix(sunny,mg*.7,mean);inner=mix(inner,q*.25*mg,mean);}
    // Two miles off a window is smaller than a point, and one with a blind beside one without it was a grain of salt. The storeys run
    // together, the bays stay: from the lawn such a tower is a bundle of fine upright lines.
-   if(level>0.){glass=mix(glass,form<1.5?mix(strip*tall/S,mg,.55):strip*tall/S,level);band=mix(band,tall/S,level);sunny=mix(sunny,glass*.7,level);blind=mix(blind,glass*k7.x*.45,level);tone=mix(tone,vec3(glass*.87),level);cool_*=1.-level;inner*=mix(1.-level,1.,night);ledge*=1.-.6*level;}
+   if(level>0.){glass=mix(glass,form<1.5?mix(strip*tall/S,mg,.25):strip*tall/S,level);band=mix(band,tall/S,level);sunny=mix(sunny,glass*.7,level);blind=mix(blind,glass*k7.x*.45,level);tone=mix(tone,vec3(glass*.87),level);cool_*=1.-level;inner*=mix(1.-level,1.,night);ledge*=1.-.6*level;
+    // What is left of the windows is who has the blinds down: four bays by three storeys of one tenant are darker than the next.
+    float firm_=h2(vec2(floor(u/(w*4.)),floor(v/(S*3.)))+seed*13.),line_=h2(vec2(floor(v/S),seed*47.));glass=min(.92,glass*mix(1.,(form<2.5?.60+.80*firm_:.84+.32*firm_)*(.86+.28*line_),level*(1.-night)));}
    // The wall. Rain has run down it from every ledge.
    float age=k0.w*(1.-.62*afar),broad=ns(vec2(u*.07,v*.05)+seed*50.),rain=ns(vec2(u*.9,v*.035)+seed*80.),patch_=ns(vec2(u*.31,v*.27)+seed*20.);
    vec3 wall=k0.rgb*(1.+age*(.42*(broad-.5)+.30*(rain-.5)*smoothstep(1.4,.5,pu)+.22*(patch_-.5)))*(.97+.06*h2(vec2(floor(v/S),seed*70.)));
@@ -240,9 +246,12 @@ const fragment=`
     float own_=h1(seed*71.),block=floor(u/(9.+9.*own_)+seed*5.),roof=vAt.w*(.10+.34*h1(block*1.9+seed*23.)),low_=smoothstep(roof+1.2,roof-1.2,vAt.y)*step(2.5,form);
     vec3 pale=dot(col,vec3(.30,.59,.11))*mix(vec3(.65,1.,1.70),vec3(.82,1.,1.34),own_)*mix(.78,1.02,smoothstep(.1,1.,vAt.y/max(vAt.w,1.)));
     col=mix(col,pale*(1.-.34*low_),(form>2.5?.74:.35)*(1.-night));}
-   shine=inner*lamps*mix(vec3(1.30,.72,.28),vec3(1.),night);
+   // Where white walls and a white beach light every room, a lamp behind the pane is lost by day.
+   shine=inner*lamps*mix(vec3(1.30,.72,.28)*mix(1.,.2,shore*(1.-dusk)),vec3(1.),night);
   }
-  gl_FragColor=vec4(veiled(col*tone_+shine,vP,dist+k7.z,eye),1.);
+  // White stone beside black glass: over the water of a clear morning the one still shines and the other is a hole.
+  if(afar>.5)col*=mix(pow(clamp(dot(col,vec3(.30,.59,.11))/.17,.05,4.),.34),1.,night);
+  gl_FragColor=vec4(veiled(col*tone_*hue_+shine,vP,dist+k7.z,eye),1.);
   #include <colorspace_fragment>
  }`
 // The uniforms of sky and air are those of the dome itself, so that the city follows the weather.
@@ -251,13 +260,13 @@ export function borrowed(l:Light,k?:Kit){
  const code=Math.abs(fog?.density??0)%1,haze=code>.25&&code<.35?code-.3:code
  return {defines:{...(sky?.plate?{SKY:''}:{}),...(l.low?{LOW:''}:{}),TOWN_:(k?.town??1).toFixed(3)} as Record<string,string>,uniforms:{plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},
   key:l.night?{value:new T.Vector3()}:hills?.key??{value:new T.Vector3(3,3,3)},fill:l.night?{value:.012}:hills?.fill??{value:1},air:{value:fog?.color??new T.Color(.6,.7,.8)},
-  night:{value:l.night?1:0},from_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(0,4)??[0,0,0,0])))},by_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(4)??[0,0,0,1])))},lamps:{value:l.night?1:l.evening?.6:k?.mist||k?.afar||k?.dry?.05:.22},mist:{value:k?.mist??0},smog:{value:l.night?0:k?.smog??0},damp:{value:(1+Math.min(7,Math.max(0,haze-.0005)*2600))*(l.evening?.9:1)*(k?.clear??1)},time:{value:0},sun:{value:l.sun},
+  night:{value:l.night?1:0},from_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(0,4)??[0,0,0,0])))},by_:{value:Array.from({length:ways},(_,i)=>new T.Vector4(...(k?.movers[i]?.slice(4)??[0,0,0,1])))},lamps:{value:l.night?1:l.evening?.6:k?.mist||k?.afar||k?.dry||k?.smog?.05:.22},mist:{value:k?.mist??0},smog:{value:l.night?0:k?.smog??0},damp:{value:(1+Math.min(7,Math.max(0,haze-.0005)*2600))*(l.evening?.9:1)*(k?.clear??1)},time:{value:0},sun:{value:l.sun},
    // Late in the day the light that reaches the towers has come through all the air of the river: gold on one side, blue on the other.
    gild:{value:l.evening?new T.Vector3(1.62,1.02,.50):k?.afar?new T.Vector3(1.27,1.26,1.22):k?.smog?new T.Vector3(1.09,1.06,1.03):new T.Vector3(1.14,1.08,.99)},dusk:{value:l.evening?1:0}}}
 }
 export type Shadow={map:T.Texture,ax:T.Vector3,ay:T.Vector3,frame:T.Vector4}|undefined
 export function facade(k:Kit,l:Light,shadow:Shadow){
  const b=borrowed(l,k),m=new T.ShaderMaterial({name:'Skyline',side:T.DoubleSide,defines:b.defines,vertexShader:vertex,fragmentShader:fragment,
-  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},tone_:{value:k.tone*(l.night?(.3+.7*k.town):k.dry&&l.sun.y<.4?.52:1)},shade_:{value:k.shade},afar:{value:k.afar},shore:{value:Number(k.dry)},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
+  uniforms:{...b.uniforms,rows:{value:skins(k)},shadow:{value:shadow?.map??null},casts:{value:shadow?1:0},tone_:{value:k.tone*(l.night?(.3+.7*k.town):k.dry&&l.sun.y<.4?.52:1)},shade_:{value:k.shade*(k.dry&&l.sun.y<.4?1.53:1)},cloudy:{value:l.evening?0:k.cloudy},hue_:{value:new T.Vector3(...(l.night||l.evening?[1,1,1]:k.hue))},afar:{value:k.afar},shore:{value:Number(k.dry)},ax:{value:shadow?.ax??new T.Vector3()},ay:{value:shadow?.ay??new T.Vector3()},frame:{value:shadow?.frame??new T.Vector4()}}})
  m.userData.emitter=true;m.addEventListener('dispose',()=>{m.uniforms.rows.value.dispose();shadow?.map.dispose()});return m
 }
