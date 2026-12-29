@@ -29,7 +29,7 @@ import {peaks,pavilion,railing} from './pavilion'
 import {shells} from './seats'
 import {deep as rise,spot,track} from './spot'
 import type {Built,Stage} from './stage'
-import {works,type At} from './works'
+import {stamp,works,type At} from './works'
 const {sin,cos,PI,min,max,round,abs,hypot,atan2,floor,sqrt}=Math
 const navy=0x26304f,sky=0x3f76a6,pink=0xd0246f,cement=0xc9c8c2,verdigris=0x9cc2ac,bottle=0x14593c,brick=0x9b5a45,granite=0x8c887e
 const S=(name:string,paper:string,ink:string,face:0|1|2|3=0,line?:string):Sponsor=>({name,paper,ink,face,...(line?{line}:{})})
@@ -104,17 +104,23 @@ function grandstand(s:Stage){
  // The end by the gate: six rows of seats at the lawn, above them four long steps laid for lunch. Each front is a
  // navy board with the name of whoever has booked it, and over its top hangs the white cloth of the tables.
  bank(k,{x0:-half,x1:x0-1.4,y,z:-1.3,rows:6,up,back,blocks:4,pitch:.5,aisle:1.25,full:.9,seat:()=>sky,step:paint('precast',0xbdb79f),wall})
- {const T:At[]=[],C:At[]=[],n=4,z0=-1.3-5.5*back,y0=y+6*up,deep=(rows-6)*back/n,x1=x0-1.4,w=half+x1,rise=(rows-6)*up/n,board=paint('render',0x232d49),name=print.face('lunch',1024,40,(c,W,Hh)=>{c.fillStyle='#232d49';c.fillRect(0,0,W,Hh);c.textAlign='center';c.textBaseline='middle';for(const [i,t] of ['Tuohy','BRANNIGAN’S','Rathmore','HARROWAY'].entries()){c.fillStyle=i%2?'#e9e4d2':'#cfd8e6';c.font=`600 ${Hh*.6}px ${i%2?'Besley,Georgia,serif':'Archivo Variable,Archivo,sans-serif'}`;c.fillText(t,W*(i+.5)/4,Hh*.54)}})
+ {const T:At[]=[],C:At[]=[],laid_:At[][]=[[],[],[]],n=4,z0=-1.3-5.5*back,y0=y+6*up,deep=(rows-6)*back/n,x1=x0-1.4,w=half+x1,rise=(rows-6)*up/n,board=paint('render',0x232d49),name=print.face('lunch',1024,40,(c,W,Hh)=>{c.fillStyle='#232d49';c.fillRect(0,0,W,Hh);c.textAlign='center';c.textBaseline='middle';for(const [i,t] of ['Tuohy','BRANNIGAN’S','Rathmore','HARROWAY'].entries()){c.fillStyle=i%2?'#e9e4d2':'#cfd8e6';c.font=`600 ${Hh*.6}px ${i%2?'Besley,Georgia,serif':'Archivo Variable,Archivo,sans-serif'}`;c.fillText(t,W*(i+.5)/4,Hh*.54)}})
   for(let j=0;j<n;j++){const Z=z0-j*deep,Y=y0+j*rise;b.slab(paint('concrete',0xa9a69c),(x1-half)/2,Y-.15,Z-deep/2,w,.3,deep,'b')
    // Three stairs cut through it, so the long front falls into four pieces of unequal length.
    const cuts=[-half,-half+w*.27,-half+w*.52,-half+w*.78,x1];for(let q=0;q<4;q++){const a=cuts[q]+.55,c=cuts[q+1]-.55,m=(a+c)/2,W=c-a;b.slab(board,m,Y-.25,Z+.03,W,1.3,.07,'b');b.slab(linen,m,Y+.60,Z+.02,W,.44,.11,'b');b.slab(linen,m,Y+.80,Z-.24,W,.05,.52,'');if(!low||q%2)print.board(m,Y-.16,Z+.075,min(W,9.4),.37,name)
-    for(let i=0,N=round(W/(low?3.2:1.5));i<N;i++)if(r()<.9)k.person(a+.4+(W-.8)*(i+.5)/N+.2*(r()-.5),Y,Z-.78,true,(r()-.5)*.7)}
+    for(let i=0,N=round(W/(low?3.2:1.5));i<N;i++)if(r()<.9)k.person(a+.4+(W-.8)*(i+.5)/N+.2*(r()-.5),Y,Z-.78,true,(r()-.5)*.7)
+    // What a lunch of three hours leaves on the cloth: plates, glasses, a bottle, the catalogue of the day.
+    if(!low)for(let i=0,N=round(W/.62);i<N;i++)if(r()<.8)laid_[floor(2.99*r())].push([a+.3+(W-.6)*(i+.5)/N+.16*(r()-.5),Y+.826,Z-.25+.12*(r()-.5),(r()-.5)*1.2,.94+.12*r()])}
    // Nobody looks out under the steps, neither behind the stairs nor beside the carpet.
    for(let q=1;q<4;q++)b.slab(paint('concrete',0x8f8c84),cuts[q],Y-rise/2-.15,Z-.42,1.3,rise,.1,'b');b.slab(paint('concrete',0xa9a69c),x1+.06,Y-.6*rise,Z-deep/2,.12,1.4*rise,deep+.1,'b')
    for(let q=1;q<4;q++)for(let i=0;i<4;i++)b.slab(paint('precast',0xbdb79f),cuts[q],Y-rise+(i+.5)*rise/4,Z+.55-i*.28,1.0,rise/4,.3,'b')
    for(let i=0;i<(low?5:12);i++){const x=-half+1.8+(w-3.6)*(i+.5)/(low?5:12),z=Z-1.85;T.push([x,Y,z]);for(let q=0;q<3;q++){const a=PI*.5+(q-1)*1.35+PI,X=x+.86*cos(a),V=z+.62*sin(a);C.push([X,Y,V,atan2(x-X,z-V)]);if(r()<.8)k.person(X,Y,V,true,(r()-.5)*1.1)}}}
   // They were counted in the frame of the stand: into the world with them.
   const w_=(l:At[]):At[]=>l.map(([x,y,z,t=0])=>[-38.6+z,y,-42-x,t+PI/2]);table(s,w_(T));chair(s,w_(C),0xe6e5de)
+  const bowl=(b:Body,x:number,z:number,h=.19)=>b.turn(paint('glass',0xc9d2d2),x,z,[[.032,0],[.030,.006],[.005,.012],[.005,h*.5],[.034,h*.66],[.036,h*.82],[.029,h]],7),plate=(b:Body,x:number,z:number,R:number)=>b.turn(paint('render',0xf1f0ea),x,z,[[R*.55,0],[R,.016],[R*.96,.020],[R*.6,.008],[0,.008]],11)
+  stamp(s,'Lunch',b=>{plate(b,0,0,.125);bowl(b,.17,.10);b.slab(paint('canvas',0x31415f),-.18,.012,0,.09,.02,.17,'')},w_(laid_[0]),{cast:false})
+  stamp(s,'Lunch',b=>{b.turn(paint('glass',0x1c3324),0,.05,[[.036,0],[.037,.18],[.014,.235],[.014,.30],[0,.30]],8);b.turn(paint('render',0xe9e2cc),0,.05,[[.0378,.06],[.0378,.14]],8);bowl(b,-.13,.02);bowl(b,.12,-.06,.17)},w_(laid_[1]),{cast:false})
+  stamp(s,'Lunch',b=>{b.slab(paint('render',0xf0efe8),0,.006,0,.15,.012,.21,'');b.slab(paint('render',0x9d2740),0,.0125,-.04,.13,.002,.08,'');bowl(b,.16,.05);plate(b,-.2,.03,.09)},w_(laid_[2]),{cast:false})
   flank(b,-half,-1,[[-.6,y+.7],[-1.5,y+.8],[z1,top+.9],[z1-.02,top]],-18,wall)}
  b.slab(linen,0,y-.35,-.72,2*half,1.3,.08,'b')
  // Behind the last row the band with the letters of the place, then white rooms with a long window.

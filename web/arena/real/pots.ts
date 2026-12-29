@@ -16,7 +16,9 @@ const rows:Record<number,readonly Row[]>={
  1:[
   ['tall',45.2,59,1.05,.62],['mass',44.0,59,1.1,.6],['tall',57.4,59,1.0,.62],['mass',58.6,59,1.05,.6],
   ['mass',32.4,60,1.0,.52],['low',31.2,60,1.35,.42],['filler',33.6,60,1.0,.44],['low',11.3,60,1.4,.42],['mass',10.2,60,1.05,.5],['filler',9.0,60,.95,.46],
-  ['mass',-9.8,60,1.0,.52],['low',-11.0,60,1.3,.42],['filler',-31.2,60,1.05,.44],['mass',-32.3,60,1.1,.52],['low',-33.6,60,1.4,.42],['mass',-51.4,60,1.0,.5],['filler',-52.5,60,.9,.46]
+  ['mass',-9.8,60,1.0,.52],['low',-11.0,60,1.3,.42],['filler',-31.2,60,1.05,.44],['mass',-32.3,60,1.1,.52],['low',-33.6,60,1.4,.42],['mass',-51.4,60,1.0,.5],['filler',-52.5,60,.9,.46],
+  // Long troughs hang on the front of the white stand between its stairs, green with a little red and white in it.
+  ...Array.from({length:54},(_,i):Row=>[i%5===3?'mass':i%2?'low':'filler',72.04,21-54+10.8*(1+Math.floor(i/6))+(i%6-2.5)*1.08,i%5===3?.86:1.12,undefined,1.66])
  ],
  // Calgary: yellow and red baskets at both sides of the tower gate and at the ends of the green wall.
  2:[

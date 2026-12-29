@@ -82,7 +82,7 @@ Object.assign(dresses,{
  soers:{most:[chalk,azure,sky,white,denim,powder,navy,chalk],some:[red,petal,royal,powder,peony,lavender,azure,blush,steel,coal],rare:[tomato,azalea,royal,orange,bottle,sun],share:[.46,.40,.14],white:.40,calm:.6},
  elbe:{most:[chalk,navy,ink,chalk,sky,denim,azure,powder],some:[chalk,blush,petal,red,powder,steel,lavender,royal],rare:[peony,tomato,bottle,azure,coral,sun],share:[.52,.40,.08],white:.38,calm:.55},
  ballsbridge:{most:[ink,navy,chalk,coal,denim,navy,azure,grey],some:[chalk,petal,sky,peony,powder,red,royal,steel,olive],rare:[red,azalea,orange,teal,royal,sun],share:[.53,.39,.08],white:.22,calm:.6},
- sussex:{most:[chalk,navy,powder,chalk,sky,denim,blush,linen],some:[chalk,petal,sky,mallow,linen,ink,coral,steel],rare:[peony,red,azalea,royal,aqua,sun],share:[.51,.43,.06],white:.40,calm:.8},
+ sussex:{most:[chalk,azure,powder,chalk,sky,white,blush,denim],some:[chalk,petal,sky,mallow,linen,navy,coral,peony,azure],rare:[peony,red,azalea,royal,aqua,tomato],share:[.48,.42,.10],white:.44,calm:.8},
  foothills:{most:[denim,chalk,navy,ink,azure,grey,sky,white],some:[chalk,petal,powder,red,peony,royal,azure,coal],rare:[red,azalea,sun,rust,teal,red],share:[.52,.38,.10],white:.27,calm:.8},
  meadow:{most:[chalk,navy,powder,denim,chalk,sky,ink,linen],some:[chalk,red,powder,petal,coral,chalk,peony,royal,olive,lavender],rare:[tomato,orange,azalea,sun,bottle,aqua],share:[.50,.40,.10],white:.38,calm:.8}
 } satisfies Record<string,Dress>)
