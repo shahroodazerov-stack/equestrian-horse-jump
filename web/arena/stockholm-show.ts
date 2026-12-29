@@ -41,8 +41,8 @@ export function floors(s:Stage,k:Work){
  slabs(b,paint('fibre',0x8c9290),box(-36,36,64,158),G+.012,{w:2.4,d:12,tone:(i,j)=>{const t=.9+.16*lot([i,j,7]);return [t,t,t]}});for(const e of [-1,1])b.quad(paint('concrete',0x9a4a3b),[e<0?-half:36,G+.01,158],[e<0?-36:half,G+.01,158],[e<0?-36:half,G+.01,64],[e<0?-half:36,G+.01,64])
  laid(s,{kind:'gravel',tone:0xc2b196,strewn:0x9b8a70,cover:.10},[box(-34,34,93,124)],G+.05)
  // Sand that hooves carried out: down the ramp at the corner, over the cloth.
- laid(s,{kind:'gravel',tone:0xb7a88e,strewn:0x8d8068,cover:.35},[[[33.6,61.0],[39.2,61.0],[43.6,70],[43.8,92],[37.0,92],[36.4,70]]],G+.03)
- b.quad(paint('precast',0xa79a84),[33.4,-.01,61.0],[39.4,-.01,61.0],[39.4,G+.03,63.6],[33.4,G+.03,63.6].slice() as [number,number,number],[1,0,0])
+ laid(s,{kind:'gravel',tone:0xb7a88e,strewn:0x8d8068,cover:.35},[[[33.7,61.0],[39.3,61.0],[39.2,72],[39.5,101],[34.2,101],[34.3,72]]],G+.03)
+ b.quad(paint('precast',0xa79a84),[33.4,G+.03,64.4],[39.4,G+.03,64.4],[39.4,-.01,60.0],[33.4,-.01,60.0],[1,0,0])
 }
 const rimLong=(f:Floor)=>{let L=0;for(let i=1;i<(f.outline?.length??0);i++)L+=Math.hypot(f.outline![i][0]-f.outline![i-1][0],f.outline![i][1]-f.outline![i-1][1]);const o=f.outline!,n=o.length;return L+Math.hypot(o[0][0]-o[n-1][0],o[0][1]-o[n-1][1])}
 // ---- The boards on the wall of the stands
@@ -76,17 +76,19 @@ export function guests(k:Works,s:Stage,seats:Seating){
  // Guests who stand at the ledge and whoever brings them something.
  for(let i=0;i<(low?10:34);i++)k.person(...f.at(-L+1+(2*L-2)*lot([i,1,43]),.95,-1.05-.5*lot([i,2,43])),false,PI+.8*(lot([i,3,43])-.5))
  // Two small white tents and a van at its ends.
- for(const [X,Z,w] of [[-40.6,79,4.6],[38.6,84,4.6]] as const)pavilion(k,{x:X,z:Z,yaw:X<0?PI/2:-PI/2,long:9.6,wide:w,ground:G,eave:2.6,rise:1.3,bay:3.2,sides:['open','white','white','white'],gable:['white','white'],roof:0xd6d6d0})
+ for(const [X,Z,w] of [[-40.6,79,4.6],[42.1,84,4.6]] as const)pavilion(k,{x:X,z:Z,yaw:X<0?PI/2:-PI/2,long:9.6,wide:w,ground:G,eave:2.6,rise:1.3,bay:3.2,sides:['open','white','white','white'],gable:['white','white'],roof:0xd6d6d0})
 }
 // ---- The corner where they ride in, and the scoreboard at the other end of the tent
 export function corners(k:Works):Wall[]{
  const {b,low}=k,out:Wall[]=[],S=paint('steel',0x8f9597)
- {const f=new Face(b,36.6,G,71.4,PI+.05),w=4.0,h=4.7;f.box(paint('canvas',0x18306f),-w,w,0,h,-.5,-.06,'b');k.print.quad(f.at(-w,.05,-.03),f.at(w,.05,-.03),f.at(w,h-.04,-.03),f.at(-w,h-.04,-.03),k.print.face('portal',low?400:800,low?235:470,portal));for(const u of [-3.4,0,3.4])b.pipe(S,[f.at(u,h-.6,-.5),f.at(u,0,-2.7)],.03,4)
+ // Blue cloth on frames stands beside the way in: one half of the picture looks at the ring, the other along the lane at whoever rides up it.
+ {const sheet=k.print.face('portal',low?400:800,low?235:470,portal),h=4.7;for(const [x,z,yaw,w,uv] of [[42.15,71.4,PI+.05,2.25,[0,.545]],[40.05,74.1,-PI/2-.02,1.85,[.555,1]]] as [number,number,number,number,[number,number]][]){const f=new Face(b,x,G,z,yaw);f.box(paint('canvas',0x18306f),-w,w,0,h,-.42,-.06,'b')
+   k.print.quad(f.at(-w,.05,-.03),f.at(w,.05,-.03),f.at(w,h-.04,-.03),f.at(-w,h-.04,-.03),sheet,uv);for(const u of [-w+.5,w-.5]){b.pipe(S,[f.at(u,h-.6,-.44),f.at(u,0,-1.9)],.03,4);b.pipe(S,[f.at(u,1.4,-.44),f.at(u,0,-1.9)],.024,3);f.box(paint('concrete',0x8f8c84),u-.3,u+.3,0,.22,-2.15,-1.65,'b')}}
   // A low wall of red and white boxes at its foot, as on the picture.
-  for(let i=0;i<4;i++)f.box(paint('fibre',i%2?0xe7e5df:0xb6262e),-w+.1+i*2,-w+1.98+i*2,0,.92,.35,.75,'b')}
+  const f=new Face(b,42.15,G,71.4,PI+.05);for(let i=0;i<2;i++)f.box(paint('fibre',i%2?0xe7e5df:0xb6262e),-1.95+i*1.98,-.02+i*1.98,0,.92,.35,.75,'b')}
  // The gate itself: two white leaves, open, and barriers of pipe on the way to it.
- for(const [x,z,yaw] of [[33.4,61.3,-.9],[39.6,61.3,PI+.75]] as const){const f=new Face(b,x,-.02,z,yaw);for(const v of [.12,.52,.98,1.12])f.box(paint('steel',0xf0f0ec),0,2.6,v,v+.06,-.02,.02,'');for(let i=0;i<=9;i++)f.box(paint('steel',0xf0f0ec),i*.284-.012,i*.284+.012,.12,1.14,-.012,.012,'')}
- railing(k,new Face(b,42.9,G,76,-PI/2),-14,12,0,0,0xc3c8ca,1.08);railing(k,new Face(b,34.4,G,82,PI/2),-9,9,0,0,0xc3c8ca,1.08)
+ for(const [x,z,yaw] of [[33.4,61.3,-.9],[39.6,61.3,PI+1.2]] as const){const f=new Face(b,x,-.02,z,yaw);for(const v of [.12,.52,.98,1.12])f.box(paint('steel',0xf0f0ec),0,2.6,v,v+.06,-.02,.02,'');for(let i=0;i<=9;i++)f.box(paint('steel',0xf0f0ec),i*.284-.012,i*.284+.012,.12,1.14,-.012,.012,'')}
+ railing(k,new Face(b,39.45,G,76,-PI/2),-15,12,0,0,0xc3c8ca,1.08);railing(k,new Face(b,34.4,G,82,PI/2),-9,9,0,0,0xc3c8ca,1.08)
  // Seven metres of diodes on scaffold, blue cloth under it, ballast on its feet.
  {const f=new Face(b,-40.6,G,63.6,PI-.12),w=3.7,v0=3.0,v1=7.2;f.box(paint('steel',0x16181d),-w-.06,w+.06,v0-.06,v1+.06,-.5,.02,'');f.box(N(),-w-.06,w+.06,.0,v0-.08,-.4,.06,'b');k.print.quad(f.at(-w,.7,.075),f.at(w,.7,.075),f.at(w,2.2,.075),f.at(-w,2.2,.075),k.print.face('block',low?380:760,low?77:154,block))
   for(const u of [-3.4,0,3.4])for(const o of [-.7,-2.8])b.pipe(S,[f.at(u,0,o),f.at(u,o<-1?5:7.6,o)],.03,4);if(!low)for(const u of [-3.4,0,3.4])for(let i=0;i<3;i++){b.pipe(S,[f.at(u,.4+i*1.5,-.7),f.at(u,1.9+i*1.5,-2.8)],.024,3);b.pipe(S,[f.at(u,1.9+i*1.5,-.7),f.at(u,1.9+i*1.5,-2.8)],.024,3)}
@@ -138,7 +140,7 @@ export function atWork(k:Work,s:Stage,G_:Put[]):[number,number,number][]{
  // Whoever walks round with a pass, in ones and twos, on the green cloth.
  for(let i=0;i<(s.low?14:46);i++){const q=sideAt(58,-1)+(sideAt(58,1)-sideAt(58,-1))*lot([i,1,61]),d=1.0+1.6*lot([i,2,61]),p=place(q,d);if(Math.abs(q-middle)<14&&d<2)continue;if(stepped(p[0],p[2]))continue;const yaw=yawAt(inner,q)+(lot([i,3,61])<.55?0:PI*2*lot([i,4,61]));k.person(p[0],G,p[2],false,yaw);if(lot([i,5,61])<.45)k.person(p[0]+.62*cos(yaw),G,p[2]-.62*sin(yaw),false,yaw+.5*(lot([i,6,61])-.5))}
  // The car of whoever pays for the class, and the tractor's place.
- vehicles(aside(s),[{kind:'SUV',x:-42.2,z:27.5,yaw:PI+.06,paint:0xe2e3e0,y:G,dust:.10},...[-21.5,23.5].map((o,i)=>{const p=place(middle+o,3.4);return {kind:i?'Saloon' as const:'SUV' as const,x:p[0],z:p[2],yaw:yawAt(inner,middle+o)+(i?-.5:.45)+PI/2,paint:i?0x23303f:0xc9ccca,y:G+.14,dust:.04}}),{kind:'minivan',x:39.5,z:96,yaw:.1+PI/2,paint:0xdfe0dd,y:G,dust:.2},{kind:'Pickup',x:-40.5,z:98,yaw:PI*1.5-.1,paint:0x3b4148,y:G,dust:.25}],{low:s.low})
+ vehicles(aside(s),[{kind:'SUV',x:-42.2,z:27.5,yaw:PI+.06,paint:0xe2e3e0,y:G,dust:.10},...[-21.5,23.5].map((o,i)=>{const p=place(middle+o,3.4);return {kind:i?'Saloon' as const:'SUV' as const,x:p[0],z:p[2],yaw:yawAt(inner,middle+o)+(i?-.5:.45)+PI/2,paint:i?0x23303f:0xc9ccca,y:G+.14,dust:.04}}),{kind:'minivan',x:42.6,z:95.4,yaw:.06,paint:0xdfe0dd,y:G,dust:.2},{kind:'Pickup',x:-40.5,z:98,yaw:PI*1.5-.1,paint:0x3b4148,y:G,dust:.25}],{low:s.low})
  return feet
 }
 // The wall where a rider is asked how it was, by the corner.

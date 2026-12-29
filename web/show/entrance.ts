@@ -27,7 +27,7 @@ import {Soft} from './soft'
 import {firstDay,leader} from './opening/leader'
 import {mark} from './opening/mark'
 import {RivalShot,invite,lasts as looks,waits} from './opening/rival'
-import {RideIn,lasts,meets,porch} from './ride-in'
+import {RideIn,lasts,meets,noLane,porch} from './ride-in'
 import {lookOf} from '../wardrobe'
 import {mountOf} from '../app/format'
 import {moment} from '../people/ride-moments'
@@ -41,7 +41,7 @@ let way:RideIn|undefined,greet:Greet|undefined,lens:At,carry=0
 // Whether this class deserves it, and the tick at which the picture went inside.
 const great=()=>{const c=app.course;return c.entry?['grandprix','jumpoff','final','championship','nations'].includes(app.disk.career?.state&&ticket(app.disk.career)?.cls.kind||''):!!app.round||!!app.grandPrix||twoRounds(c)}
 // And the first ride of a career, if somebody waits in the lane: a small class, and nobody forgets it.
-export const walksOut=()=>(great()||!!firstDay())&&!!app.course.circuit&&(app.course.mode===0||app.course.mode===3)&&!placeOf(app.course).alone
+export const walksOut=()=>(great()||!!firstDay())&&!!app.course.circuit&&(app.course.mode===0||app.course.mode===3)&&!placeOf(app.course).alone&&!noLane(app.course)
 // The second round of the same evening.
 const back=()=>!!app.grandPrix||!!app.course.entry&&!!app.disk.career?.state&&!!ticket(app.disk.career)?.stage
 // Whose face is seen before you come: the leader of a jump-off, or the one who waits on the first day.

@@ -5,6 +5,7 @@ import {air,breeze} from '../planters-leaves'
 import type {P3} from '../body'
 
 const {hypot,min,max}=Math
+// The root of an arena gives every mesh the shade of its stands and takes the mesh's own shader for it: hand over a group that stands aside.
 export type TowerCrane={x:number,z:number,foot:number,top:number,mast:number,jib:readonly number[],long:number,
  // Where the jib points at rest, how far it swings from there, how many seconds until it is back, and where in all that it is now.
  yaw:number,swing:number,round:number,at:number}

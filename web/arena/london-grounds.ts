@@ -28,10 +28,10 @@ export function floors(s:Stage,k:Work){
  laid(s,{kind:'asphalt',tone:0x8d8b85,strewn:0xc7a673,cover:.10,lane:2.5,along:'x'},[box(24.5,29.7,west,east)],.004)
  slabs(b,paint('precast',0xb4aa98),box(29.7,32.2,west,east),.006,{w:.83,d:1.2,tone:(i,j)=>{const t=.86+.2*lot([i,j,8])-(lot([i,j,9])<.08?.16:0);return [t,t*.98,t*.95]}})
  // Hoggin, the binding gravel of the parks of London, on both sides of the hedge, and all round the ring under the tents.
- const G={kind:'gravel' as const,tone:0xbf9b6c,strewn:0x8d7552,cover:.14}
+ const G={kind:'gravel' as const,tone:0xb8a488,strewn:0x86765c,cover:.14}
  laid(s,G,[box(32.2,50.7,west,east),box(ring.x-.02,24.5,ring.z0,ring.z1),box(-127,24.5,west,ring.z0),box(-127,24.5,ring.z1,east),box(-127,-ring.x+.02,ring.z0,ring.z1)],0)
  // Chips of bark and wood along the seats of the public, trodden out to the carpet.
- laid(s,{kind:'gravel',tone:0xdcb784,strewn:0xb08a55,cover:.42},[box(-25,24.5,-24.9,-22.6)],.006)
+ laid(s,{kind:'gravel',tone:0xcbb596,strewn:0x9a8464,cover:.42},[box(-25,24.5,-24.9,-22.6)],.006)
  // Up at the house it is paler and greyer.
  const C={...G,tone:0xbfab92,strewn:0x98876f}
  // The broad way up to the court, the three walks across it and the two at the sides.

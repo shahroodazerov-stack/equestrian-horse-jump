@@ -31,7 +31,8 @@ import {deep as rise,spot,track} from './spot'
 import {ways} from './grass-roads'
 import type {Built,Stage} from './stage'
 import {stadiumRoof} from './stadium-roof'
-import {stamp,works,type At,type Works} from './works'
+import {sheet,stamp,works,type At,type Works} from './works'
+import {sanded} from './soil'
 const {sin,cos,PI,min,max,round,abs,hypot,atan2,floor}=Math
 const green=0x0d4a36,dark=0x23292b,tile=[0xa16e5d,0xa87666,0x986859],metal=0x8c4032,beige=0xc9b795,brick=0x84553f,plaster=0xf0eade,beam=0x35261f
 const S=(name:string,paper:string,ink:string,face:0|1|2|3=0):Sponsor=>({name,paper,ink,face})
@@ -124,7 +125,16 @@ function far(s:Stage){
  for(let i=0;i<9;i++)flying(k,teams[(i*3+1)%teams.length],-half+4.4+i*3.45,H+2.9,1.4,3.4,[.8,.6],1.7)
  b.slab(paint('steel',0x3b4244),-half+.8,H+4.0,1.2,.5,.7,.5,'b');fence(b,[-half-.4,H+3.05,1.6],[-half+3,H+3.05,1.6],1.0,'tube',low)
  {const m=paint('sheet',0xb7bcb6);b.quad(m,[half,0,-23.8],[-half,0,-23.8],[-half,H,-23.8],[half,H,-23.8]);for(const e of [-1,1]){const x=e*half,A:P3=[x,0,-15.6],B:P3=[x,0,-23.8],C:P3=[x,H,-23.8],D:P3=[x,H,-15.6];b.leaf(m,A,B,C,D)}}
- for(const e of [-1,1])flank(b,e*(half-.6),e,[[.0,y+.4],[-.2,y+.5],[z1,top+.5],[z1-.02,top]],-15.6,paint('render',0x2e3a36))
+ for(const e of [-1,1])flank(b,e*(half-.6),e,[[.0,y+.4],[-.2,y+.5],[z1,top+.5],[z1-.02,top]],-15.6,paint('sheet',0x4d5a55))
+ // Its two sides are what whoever comes from the warm-up rides along: ribbed sheet between posts, a kerb of concrete, and behind the stairs the shed
+ // with its door, its lamp, the pipes for the rain and the box of the fire hose.
+ {const rib=paint('sheet',0x3f4b46),edge_=paint('steel',0x7f8a85),pale_=paint('sheet',0xa9aea8),over=(z:number)=>y+.5+(top-y)*max(0,min(1,(-.2-z)/(-.2-z1)));for(const e of [-1,1]){const x=e*(half-.6),X=e*half
+  for(let z=-.35,i=0;z>-15.5;z-=low?1.6:.40,i++){const h=over(z)-.03;b.slab(i%9===4?edge_:rib,x+e*(i%9===4?.05:.018),h/2,z,i%9===4?.10:.036,h,i%9===4?.14:.05,'b')}
+  b.bar(edge_,[x+e*.05,y+.56,-.2],[x+e*.05,top+.56,z1],.12,.10,false);b.slab(edge_,x+e*.05,top+.56,(z1-15.6)/2,.12,.10,15.6+z1,'');b.slab(P.precast(),x+e*.05,.16,-7.9,.22,.32,15.4,'b')
+  if(low)continue;b.slab(P.precast(),X+e*.03,.18,-19.7,.16,.36,8.4,'b');for(const z of [-15.7,-19.7,-23.7])b.slab(edge_,X+e*.03,H/2,z,.09,H,.16,'b');for(const z of [-16.1,-23.2])b.pipe(paint('steel',0xdfe2de),[[X+e*.12,H-.2,z],[X+e*.12,.25,z],[X+e*.34,.1,z]],.055,7)
+  b.slab(paint('steel',0x33413c),X+e*.05,1.12,-17.9,.08,2.16,1.08,'b');b.slab(paint('steel',0xdfe2de),X+e*.03,1.15,-17.9,.08,2.30,1.24,'b');b.slab(paint('steel',0x33413c),X+e*.075,1.10,-17.9,.03,2.08,1.0,'b');b.slab(P.zinc(),X+e*.11,1.08,-17.5,.05,.03,.14,'');b.slab(paint('steel',0x2b3230),X+e*.18,2.62,-17.9,.30,.10,.22,'');b.slab(P.concrete(),X+e*.6,.07,-17.9,1.2,.14,1.6,'b')
+  b.slab(paint('steel',0xa32a22),X+e*.12,1.15,-21.2,.20,.72,.62,'');b.slab(P.zinc(),X+e*.225,1.15,-20.98,.02,.12,.05,'');b.pipe(paint('steel',0xa32a22),[[X+e*.12,.79,-21.2],[X+e*.12,.05,-21.2]],.03,6)
+  for(let i=0;i<7;i++)b.slab(pale_,X+e*(.05+.008*(i%2)),4.35+i*.13,-21.4,.06,.09,1.5,'');b.slab(edge_,X+e*.04,4.74,-21.4,.05,1.06,1.64,'')}}
  for(const x of [-8,0,8])if(!low)glow(s,k,x,H-.05,-3.4,1.1,.06,.3);array(k,-half+2.4,H-.2,1.2,0,6);array(k,half-2.4,H-.2,1.2,0,6)
  shells(root,k.seats,low);end()
 }
@@ -146,9 +156,10 @@ function clock(s:Stage,screens:NonNullable<Built['screens']>){
  b.slab(paint('render',0xc9c8c0),0,y1+.02,0,2*w+2.3,.1,2*d+2.3);hip(f,{u0:-w-1.25,u1:w+1.25,o0:-d-1.25,o1:d+1.25,v:y1+.35,rise:3.9,flat:.45,tiles:maroon,trim:B,under:W,step:low?.8:.38})
  const y2=y1+3.7,q=2.0;for(const [i,t] of [0,PI/2,PI,-PI/2].entries()){const g=new Face(b,q*sin(t),0,q*cos(t),t);g.sheet(W,-q,y2,q,y2+4.1);for(const u of [-q,q-.2])g.box(B,u,u+.2,y2,y2+4.1,0,.07,'k');g.box(B,-q,q,y2+.6,y2+.8,0,.07,'k');g.box(B,-q,q,y2+3.85,y2+4.1,0,.07,'k');for(const e of [-1,1])for(const u of [-1,1]){b.bar(B,g.at(u*q*.95,y2+2.3+e*1.5,.03),g.at(u*q*.38,y2+2.3+e*.72,.03),.05,.16,false)}if(i!==2)dial(k,g,0,y2+2.3,1.25,low,paint('steel',0xc7a75a),'#1d2a30','#ffffff')}
  hip(f,{u0:-q-.6,u1:q+.6,o0:-q-.6,o1:q+.6,v:y2+4.2,rise:2.5,tiles:maroon,trim:B,under:W,step:low?.8:.38});b.pipe(P.zinc(),[[0,y2+6.6,0],[0,y2+8.0,0]],.05,6)
- // Leaves of iron bars at the way in, both open, and the yellow cart of the men who rake.
+ // What sixty horses a day have made of the lawn under the tower and behind it: sand and trodden earth, wider where they wait.
+ {const at=(z:number,e:number):Corner=>{const d=-z-107.4,w=(d<14?2.0:2.0+.09*(d-14))+.24*sin(z*1.3+e)+.13*sin(z*3.1+e*2);return [-4.8+e*w,z]},n=22,z=(i:number)=>-107.4-34*i/n;sheet(s,sanded({colour:0x8f7f69,ridden:.75,damp:.5}),[...Array.from({length:n+1},(_,i)=>at(z(i),-1)),...Array.from({length:n+1},(_,i)=>at(z(n-i),1))],.024,'Path of the riders')}
+ // Leaves of iron bars at the way in, both open. The cart of the men who rake stands beside one of them (web/arena/real/at-work.ts).
  for(const e of [-1,1])railing({b,low} as Works,new Face(b,e*(w-1.7),0,d-.8,e*PI/2),e>0?.2:-3.4,e>0?3.4:-.2,0,0,0x1c2422,1.9,.14)
- b.slab(paint('steel',0xd8a72c),2.2,.85,-2.6,1.5,.7,2.3);b.slab(paint('canvas',0xd9d6c8),2.2,1.9,-2.6,1.5,.08,1.7);for(const u of [-.7,.7])for(const o of [-.8,.8])b.pipe(P.dark(),[[2.2+u,1.2,-2.6+o],[2.2+u,1.9,-2.6+o]],.02,4)
  end()
 }
 // ---- the terrace on the far left: brick in two steps, two white tents, a wall of boards behind ----
@@ -457,8 +468,9 @@ const trunks:Corner[]=[[-27.6,-38.2],[-21.8,-37.4],[-24.4,-32.2],[-28.2,-17.2],[
 const tree=(x:number,z:number,h:number,i:number,w=.62,name?:string):Plant=>({kind:'olive',x,y:0,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:.86+.16*abs(sin(i*4.1)),...(name??i%6?{name:name??['poplar0+','poplar2+','birch1+','poplar1+','maple2+'][i%5]}:{})})
 // Cottonwood leaves are paler than those of the poplars behind the stands, with grey backs that the wind turns up.
 const belt:[number,number,number]=[.66,.68,.72],side:[number,number,number]=[1.02,1.05,1.0]
-// Two kinds of picture stand for them, and one of them is painted half as light.
-const leafy=(p:Plant):Plant=>({...p,dye:p.name!.startsWith('poplar')?[2.15,2.20,1.80]:p.name!.startsWith('giant')?[1.80,1.64,1.95]:p.name!.startsWith('oak')?[1.30,1.42,1.34]:[1.12,1.22,1.16]})
+// Two kinds of picture stand for them, and one of them is painted half as light. In the photographs the crowns are the darkest green in the ring,
+// a median of 61 75 41 with leaves of 96 111 73 on it (0073, 0151 round the ring).
+const leafy=(p:Plant):Plant=>({...p,dye:p.name!.startsWith('poplar')?[2.35,2.20,2.35]:p.name!.startsWith('giant')?[1.80,1.64,1.95]:p.name!.startsWith('oak')?[1.30,1.42,1.34]:[1.12,1.22,1.16]})
 // Beyond the green wall and past the stables stand the halls where one rides in when it rains: white cloth over steel arches, a dark green band
 // round both ends, as the picture from the air has them (0823). The cloth hangs a hand deeper between two arches than on them.
 // Middle, turn, half the length, half the width and the ground of each, off the map.
@@ -484,15 +496,17 @@ function fabric(k:ReturnType<typeof works>['k'],[X,Z,turn,H,W,Y]:(typeof cloths)
 // So many metres along the front of the great clubhouse and so many behind it.
 const behindHall=(u:number,d:number):Corner=>[55.2+u*cos(-2.228)-d*sin(-2.228),8.9-u*sin(-2.228)-d*cos(-2.228)]
 const trees:Plant[]=([...trunks.map(([x,z],i)=>{const h=[19.6,19.4,18.6,19.0,18.4,18.0][i];/* From the stand one sees grey trunks to twice the height of a rider, then upright heads, ragged at the top, all of one grey green, with sky between them. */return {...tree(x,z,h*1.07,i,[.50,.47,.46,.49,.44,.47][i],i%3===1?'poplar0+':'poplar2+'),y:-.07*h}}).map(leafy),
- // They have two or three stems from one root. The outer ones lean away from each other over the lawn, each with a head of its own, so that a tree of
- // nineteen metres is fourteen wide and its lowest leaves hang four metres over the grass (0223).
- ...trunks.flatMap(([x,z],i)=>(i%3?[0]:[0,1]).map(j=>{const h=[16.4,17.0,15.2,16.2,15.6,14.8][i]*(j?.80:1),a=i*2.3+j*(2.5+.4*sin(i*3)),d=j?3.3:2.9;return {...tree(x+d*cos(a),z+d*sin(a),h*1.12,i+3+j*2,.80,(i+j)%2?'poplar5+':'poplar6+'),y:-.12*h,tint:.94+.05*j}})).map(leafy),
+ // Two of them have a second stem from the same root. It leans away over the lawn with a head of its own, and its lowest leaves hang four metres
+ // over the grass (0223).
+ ...trunks.flatMap(([x,z],i)=>(i%3?[]:[0]).map(j=>{const h=[16.4,17.0,15.2,16.2,15.6,14.8][i],a=i*2.3,d=2.9;return {...tree(x+d*cos(a),z+d*sin(a),h*1.12,i+3+j*2,.80,(i+j)%2?'poplar5+':'poplar6+'),y:-.12*h,tint:.94+.05*j}})).map(leafy),
  // Behind the great clubhouse they are older than the house and stand half as high again as its ridge, a spruce among them (0224).
  ...([[-19,20,24.5,'poplar0+'],[-13.5,25,19.5,'poplar2+'],[-7,31,21,'poplar1+'],[1.6,21,27.0,'poplar1+'],[7.6,24,25.0,'poplar0+'],[12.5,33,22,'poplar2+'],[18.2,22,23.5,'poplar0+'],[24,29,21,'poplar1+']] as const).map(([u,d,h,name],i)=>{const [x,z]=behindHall(u,d);return {...tree(x,z,h,i+7,.60,name),y:-.10*h,tint:.62+.10*(i%3),dye:[1.75,1.72,1.45] as [number,number,number]}}),
  ...([[-1.6,20,21.5],[-15.5,24,16.5],[14.6,27,18]] as const).map(([u,d,h],i):Plant=>{const [x,z]=behindHall(u,d);return {kind:'pine',x,y:0,z,w:h*.34,h,yaw:i*2.1,tint:.9}}),
  // Behind the grandstand and the clubhouses grows a belt of them, with spruces between.
  ...Array.from({length:22},(_,i)=>tree(97+6*sin(i*3.1)+(i%3)*5,-112+i*5.4,17+5*abs(sin(i*2.3)),i+10)),...Array.from({length:14},(_,i)=>tree(44+i*3.6+3*sin(i*2.2),-138+4*sin(i*1.7),14+5*abs(sin(i*1.9)),i+40)),...Array.from({length:32},(_,i)=>tree(20+i*2.2+2*sin(i*1.3),80+6*sin(i*2.9)-i*1.75+(i%2)*7,18+6*abs(sin(i*2.1)),i+60)),...Array.from({length:17},(_,i)=>tree(-46+i*4.1,86+6*sin(i*2.3),17+6*abs(sin(i*1.9)),i+100)),
  ...Array.from({length:9},(_,i)=>tree(-15+i*2.4+2*sin(i*2),-146-5*abs(sin(i*2.4)),9+5*abs(sin(i*1.7)),i+80)),...[[-14,-128],[-9.5,-137],[2,-130],[1.6,-141]].map(([x,z],i):Plant=>({kind:'pine',x,y:0,z,w:4.2,h:8.5+2.4*sin(i*2),yaw:i,tint:.9}))] as Plant[]).map(p=>({...p,dye:p.dye??(hypot(50-p.x,across-p.z+78)<26?side:belt),x:-p.x,z:across-p.z,yaw:(p.yaw??0)+PI}))
+ // Whoever rides in comes from between them: the lane stays as wide as a lorry.
+ .map(p=>abs(p.x-4.8)<3.6&&p.z>58&&p.z<108?{...p,x:p.x+(p.x<4.8?-3.4:3.4)}:p)
 type Land=NonNullable<Setting['land']>
 export const calgary={fair:null,whole:build,land:{plants:trees,mark:()=>undefined,town:b=>{const x=b.p.filter((_,i)=>i%2===0),z=b.p.filter((_,i)=>i%2),m=(a:number[])=>a.reduce((p,q)=>p+q,0)/a.length,[u,v]=[-m(x),across-m(z)];
  // The barns of the place: cream walls, red roofs, one floor and the hay above it. My own houses stand where the map has the clubhouses. Behind the green wall the map has a long grey hall that no photograph shows from the ring.

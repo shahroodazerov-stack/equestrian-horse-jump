@@ -7,6 +7,9 @@
 //   r.end()                      bottles and buckets of the whole ring, one draw each
 //
 // `f` stands on the floor at the back wall and looks into the room: u runs along the wall, o comes out of it.
+import * as T from 'three'
+import {picture} from '../../view/textures'
+import type {P3} from '../body'
 import {Face} from '../joinery'
 import type {Prop} from '../ring-props'
 import {paint} from '../surfaces'
@@ -15,7 +18,7 @@ import type {garden} from './garden'
 import type {Stage} from './stage'
 import {stamp,type At,type Works} from './works'
 
-const {PI,round,max,sin,cos}=Math
+const {PI,round,floor,max,sin,cos}=Math
 // Wine, spirits, water: what a guest sees of a bar from thirty metres is its rows of coloured glass.
 const glass=[0x17281b,0x1b2c1d,0x20140e,0x66431a,0x8f7032,0xa3aaa4,0x748f93,0x4c1b14,0xaba797,0x203f33]
 const bottle=(b:Works['b'])=>b.turn(paint('glass',0xffffff),0,0,[[.036,0],[.038,.19],[.014,.245],[.013,.31],[0,.312]],5)
@@ -27,16 +30,26 @@ const paradise:Prop=({k,l,r})=>{
  void k;for(let i=0;i<13;i++){const a=i*2.4+r()*.5,q=i/13,h=1.55-.95*q,x=.10*sin(a),z=.10*cos(a),e=[x+(.10+.30*q)*sin(a),h*(.80+.2*r()),z+(.10+.30*q)*cos(a)] as const
   l.frond('strap',x*.4,.02,z*.4,h*1.02,.07,a,1.48-.30*q,.10,{ao:.5,sway:.2});l.folded('jungle',e[0],e[1],e[2],a,1.15-.75*q,.86-.16*q,.36-.06*q,1.0,.30,{ao:.62+.38*(1-q),sway:.6})}
 }
+// What is in the frames is this game itself: three upright pictures over a long one on one sheet, as Shanghai's walls carry them.
+function hang(root:T.Object3D,shots:readonly [P3[],number][]){
+ if(!shots.length)return
+ const p:number[]=[],u:number[]=[];for(const [[a,b,c,d],n] of shots){const [l,r,o,e]=n<3?[n/3+.012,(n+1)/3-.012,.42,.99]:[.16,.83,.012,.388];p.push(...a,...b,...c,...a,...c,...d);u.push(l,o,r,o,r,e,l,o,r,e,l,e)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.computeVertexNormals()
+ const grey=new T.DataTexture(new Uint8Array([96,100,118,255]),1,1);grey.colorSpace=T.SRGBColorSpace;grey.needsUpdate=true
+ const m=new T.MeshStandardMaterial({map:grey,roughness:.34}),o=new T.Mesh(g,m);o.name='Framed pictures';o.receiveShadow=true;root.add(o)
+ if(typeof document!=='undefined')void picture('arena/show-pictures',{srgb:true}).then(t=>{m.map=t;grey.dispose()},e=>console.warn('No pictures in the frames',e))
+}
 export function room(s:Stage,k:Works,g:ReturnType<typeof garden>){
- const {b,low}=k,bottles:At[]=[],buckets:At[]=[]
+ const {b,low}=k,bottles:At[]=[],buckets:At[]=[],shots:[P3[],number][]=[]
  return {
   // Cloth on a rail, in folds as deep as a hand and none like the next. `art` hangs so many pictures on it.
   drape(f:Face,u0:number,u1:number,h:number,o=.06,colour=0x1e2024,art=0){
    const m=paint('canvas',colour),n=max(2,round((u1-u0)/(low?1.1:.27)));let u=u0,w=o
    for(let i=0;i<n;i++){const e=u0+(u1-u0)*(i+1)/n+(i<n-1?.07*(lot(i,u0)-.5):0),v=o+(i%2?.02:.085)+.03*lot(i,u1);b.quad(m,f.at(u,0,w),f.at(e,0,v),f.at(e,h,v-.012),f.at(u,h,w-.012));u=e;w=v}
-   for(let i=0;i<art;i++){const c=u0+(u1-u0)*(i+.5+.2*(lot(i,u0,3)-.5))/art,a=.62+.35*lot(i,u1,4),y=1.62+.12*lot(i,3),t=a*(.62+.2*lot(i,7));f.box(paint('timber',0xe9e6df),c-a,c+a,y-t,y+t,o+.12,o+.15,'b')
-    // A photograph of a jumping horse is grey and brown from here: bands and a dark shape, no more.
-    f.box(paint('canvas',[0x8d9aa0,0xb3a893,0x6d7a83][i%3]),c-a+.06,c+a-.06,y-t+.06,y+t-.06,o+.15,o+.153,'k');f.box(paint('canvas',0x4a3a2f),c-a*.34,c+a*.30,y-t*.42,y+t*.30,o+.153,o+.155,'k');f.box(paint('canvas',0x3a3d42),c-a+.06,c+a-.06,y-t+.06,y-t*.45,o+.153,o+.155,'k')}
+   // Framed pictures hang on two wires each, upright ones and long ones by turns, no two of a wall the same and none quite level with the next.
+   for(let i=0;i<art;i++){const n=(i+floor(9*lot(u0,u1,2)))%4,long=n===3,a=long?.80:.44+.05*lot(i,u1,4),t=long?.43:a*1.42,c=u0+(u1-u0)*(i+.5+.16*(lot(i,u0,3)-.5))/art,y=1.58+.07*lot(i,3),F=paint('timber',lot(i,u0,6)<.6?0x23211f:0xb39a74)
+    f.box(F,c-a,c+a,y-t,y+t,o+.125,o+.155,'');f.box(paint('sheet',0xf1efe8),c-a+.028,c+a-.028,y-t+.028,y+t-.028,o+.155,o+.157,'k');if(!low)for(const e of [-.7,.7])b.pipe(paint('steel',0x8f9296),[f.at(c+e*a,y+t,o+.13),f.at(c+e*a,h-.03,o+.10)],.0025,3)
+    const l=a-.105,m=t-.105;shots.push([[f.at(c-l,y-m,o+.159),f.at(c+l,y-m,o+.159),f.at(c+l,y+m,o+.159),f.at(c-l,y+m,o+.159)],n])}
   },
   // A counter, and behind it a shelf as wide with three rows of bottles. Whoever works there stands between the two.
   bar(f:Face,u0:number,u1:number,o=.2,q:{staff?:number,shelves?:boolean,front?:number,guests?:number}={}){
@@ -58,6 +71,6 @@ export function room(s:Stage,k:Works,g:ReturnType<typeof garden>){
   leafy(x:number,y:number,z:number,size=1){b.turn(paint('sheet',0xefeeea),x,z,[[.17*size,y],[.21*size,y+.42*size],[.18*size,y+.42*size],[0,y+.38*size]],low?7:12);g.put(paradise,x,z,6*lot(x,z),size*1.12,y+.38*size)},
   // Turquoise buckets with a bottle in them, as the champagne of these shows comes. At the edge of a table.
   bucket(x:number,y:number,z:number,colour=0x43b3b0){buckets.push([x,y,z,6*lot(x,z),1,colour])},
-  end(){/* Few and light: one draw for the whole tent is cheaper than four that can be left out. */stamp(s,'Bottles',bottle,bottles,{open:k.under,cast:false,cell:900});stamp(s,'Buckets',bucket,buckets,{open:k.under,cast:false,cell:900})}
+  end(){/* Few and light: one draw for the whole tent is cheaper than four that can be left out. */stamp(s,'Bottles',bottle,bottles,{open:k.under,cast:false,cell:900});stamp(s,'Buckets',bucket,buckets,{open:k.under,cast:false,cell:900});hang(s.root,shots)}
  }
 }

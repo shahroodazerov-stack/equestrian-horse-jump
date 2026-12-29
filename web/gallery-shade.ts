@@ -20,7 +20,9 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
   // Leaves are coloured too, but they are no wall: a hedge that lay in the arena beside the stands lost its picture here and stood
   // behind the crowd of Cascais as pale yellow sheets.
   // What has no slope is a lamp or a light in the distance and takes no shade.
-  if(!g.index||!g.attributes.color||!g.attributes.normal||g.attributes.leaf)continue
+  // Lorries, tractors and whatever else is made in arena/fences-craft.ts bring their surfaces with them. Painted like a wall, the black rubber
+  // on a ramp was sky blue.
+  if(!g.index||!g.attributes.color||!g.attributes.normal||g.attributes.leaf||g.attributes.surf)continue
   const idx=g.index!.array
   parts.push(part)
   let pts=planes.get(p)

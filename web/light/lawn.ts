@@ -84,7 +84,7 @@ export function litLikeLawn(m:T.Material,leaf:boolean,bare=leaf?'':'earth_'){
     vec2 at_=((vec4(-vViewPosition,0.)*viewMatrix).xyz+cameraPosition).xz+vec2(400.,400.);float reach_=length(vViewPosition),near_=1.-smoothstep(60.,170.,reach_);
     float wide_=.275*lawnLump_(at_/5.7)+.225*lawnLump_(at_/2.1+17.)+.5*lawnLump_(at_/.9+23.),worn_=lawnLump_(at_/11.+80.),trod_=smoothstep(.58,.86,lawnLump_(at_/3.1+61.));
     /* scuffs with a torn edge, a hoof wide to a horse long */
-    float torn_=.54*lawnLump_(at_/vec2(2.1,1.45)+5.)+.28*lawnLump_(at_/.47+31.)+.18*lawnLump_(at_/.17+11.)+.34*(worn_-.5),bare_=smoothstep(.655,.745,torn_);
+    float torn_=.54*lawnLump_(at_/vec2(2.1,1.45)+5.)+.28*lawnLump_(at_/.47+31.)+.18*lawnLump_(at_/.17+11.)+.34*(worn_-.5),bare_=smoothstep(.632,.722,torn_);
     // Tufts a hand wide, and what studs have torn open: dark, most of it where many have landed. All of it goes over into its mean before it is finer
     // than a dot of the picture. Beside turf of 175, 175, 108 a scuff on 0019 has 165, 153, 116 and a cut 60 to 125.
     float dot_=max(length(dFdx(at_)),length(dFdy(at_))),fine_=0.,tuft_=0.,cut_=0.;

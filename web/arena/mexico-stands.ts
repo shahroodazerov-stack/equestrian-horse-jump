@@ -2,6 +2,7 @@
 // stands up steeply over the front and runs away flat behind, the box with the tunnel in the corner, and on the
 // other side the stands of the polo field with their roofs of red sheet, which are there all year.
 // The measures come from photographs of 2023 to 2026 and from the air.
+import {lamp} from '../bulbs'
 import {boarded} from './real/boarded'
 import {laced} from './real/laced'
 import * as T from 'three'
@@ -142,10 +143,11 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
  // Behind them dark cloth from the floor to the roof, with the doors of the kitchen in it.
  const Q=new Face(b,...(f.at(0,0,-p.deep+.2) as [number,number,number]),p.yaw);Q.sheet(paint('canvas',0x2f2b2c),-L,.02,L,p.back-.05,.01,'v');const O=new Face(b,...(f.at(0,0,-p.deep-.02) as [number,number,number]),p.yaw+PI);for(let i=0;i<n;i++)O.sheet(rear[i%3],-L+i*bay,.02,-L+(i+1)*bay,p.back-.03,.02,'v')
  // The ends: a rail in front, then cloth that is laced to the last frame.
- for(const e of [-1,1]){const m=low?4:9,d0=3.4,V=(t:number,s:number):P3=>{const d=d0+(p.deep-d0)*t;return f.at(e*(L-.03),(R(d)-.12)*s,-d)};for(let i=0;i<m;i++){const q=[V(i/m,0),V((i+1)/m,0),V((i+1)/m,1),V(i/m,1)] as const,r=[q[3],q[2],q[1],q[0]] as const;b.quad(e>0?rear[1]:inner,...q,[0,1,0]);b.quad(e>0?inner:rear[1],...r,[0,1,0])}const s=(d:number,v:number)=>f.at(e*(L-.04),v,-d);b.quad(W,s(-o0,0),s(d0,0),s(d0,2.3),s(-o0,2.3));b.quad(W,s(d0,0),s(-o0,0),s(-o0,2.3),s(d0,2.3))
+ const cs_=cos(p.yaw),sn_=sin(p.yaw);
+ for(const e of [-1,1]){const m=low?4:9,d0=3.4,/* Two layers a hand apart, the outer one in the open light. */V=(t:number,s:number,out:boolean):P3=>{const d=d0+(p.deep-d0)*t;return f.at(e*(L-(out?.01:.06)),(R(d)-.12)*s,-d)};for(let i=0;i<m;i++){const q=(o:boolean)=>[V(i/m,0,o),V((i+1)/m,0,o),V((i+1)/m,1,o),V(i/m,1,o)] as const,r=(o:boolean)=>{const a=q(o);return [a[3],a[2],a[1],a[0]] as const};b.quad(e>0?rear[1]:inner,...q(e>0),[0,1,0]);b.quad(e>0?inner:rear[1],...r(e<0),[0,1,0]);if(!low&&i){const a=V(i/m,0,true),c=V(i/m,1,true),x=e*.02*cs_,z=-e*.02*sn_;b.pipe(paint('zinc',0x9aa0a4),[[a[0]+x,.05,a[2]+z],[c[0]+x,c[1],c[2]+z]],.022,5)}}for(const y of [.012,.05]){const s=(d:number,v:number)=>f.at(e*(L-y),v,-d);b.quad(W,s(-o0,0),s(d0,0),s(d0,2.3),s(-o0,2.3));b.quad(W,s(d0,0),s(-o0,0),s(-o0,2.3),s(d0,2.3))}
   steps(k,new Face(b,...(f.at(e*(L+.02),0,-p.deep*.62) as [number,number,number]),p.yaw+e*PI/2),0,1.5,h(p.tiers-2),0)}
  // How much of the sky is left at a point under it.
- const cs=cos(p.yaw),sn=sin(p.yaw);k.shades.push((X,y,Z)=>{const u=(X-p.x)*cs-(Z-p.z)*sn,o=(X-p.x)*sn+(Z-p.z)*cs,d=-o;if(abs(u)>L||o>sd||d>p.deep+.1)return undefined;if(o>0)return y<p.eave-.1?.40:undefined;return y<R(d)-.05?max(.07,.42*(1-(d+sd)/(6+sd))**2+.07):undefined})
+ const cs=cos(p.yaw),sn=sin(p.yaw);k.shades.push((X,y,Z)=>{const u=(X-p.x)*cs-(Z-p.z)*sn,o=(X-p.x)*sn+(Z-p.z)*cs,d=-o;if(abs(u)>L-.03||o>sd||d>p.deep-.01)return undefined;if(o>0)return y<p.eave-.1?.40:undefined;return y<R(d)-.05?max(.07,.42*(1-(d+sd)/(6+sd))**2+.07):undefined})
  return {f,L,h,o0,back:new Face(b,...(f.at(0,top,-p.deep+.28) as [number,number,number]),p.yaw)}
 }
 // The stand of the field: benches of concrete behind a low wall, black posts, a roof of corrugated sheet that was red once,
@@ -168,7 +170,7 @@ export function redRoof(k:Works,p:{x:number,z0:number,z1:number,flags:readonly s
  b.bar(S[1],f.at(-E+hip,yr+.05,r),f.at(E-hip,yr+.05,r),.5,.07,false);f.box(paint('steel',0xd4cfc6),-E,E,y0-.2,y0+.02,e0,e0+.05,'k')
  for(let i=0;i<=n;i++){const u=-L+i*w;f.box(K,u-.07,u+.07,1.1,y0-.05,-.2,-.06,'b');f.box(K,u-.07,u+.07,0,y1+.1,-D-.12,-D,'b');b.bar(K,f.at(u,y0-.1,e0),f.at(u,yr-.12,r),.09,.18,false);b.bar(K,f.at(u,yr-.12,r),f.at(u,y1-.1,e1),.09,.18,false);if(!low)b.bar(K,f.at(u,y0-1.2,-.13),f.at(u,y0+.28,-1.6),.06,.08,false)
   // The globe, and the cap of the bolt over it on the ridge.
-  const g=f.at(u,0,.18);b.pipe(K,[f.at(u,y0-.62,-.06),f.at(u,y0-.62,.18)],.02,4);b.turn(paint('fibre',0xf4f2ea),g[0],g[2],[[.02,y0-.76],[.11,y0-.70],[.16,y0-.58],[.13,y0-.46],[.03,y0-.40]],low?6:12);if(!low)b.slab(K,...(f.at(u,yr+.16,r) as [number,number,number]),.12,.2,.12,'b')}
+  const g=f.at(u,0,.18);b.pipe(K,[f.at(u,y0-.62,-.06),f.at(u,y0-.62,.18)],.02,4);b.turn(paint('fibre',0xf4f2ea),g[0],g[2],low?[[.02,y0-.76],[.11,y0-.70],[.16,y0-.58],[.13,y0-.46],[.03,y0-.40]]:[[.017,y0-.749],[.087,y0-.725],[.140,y0-.672],[.163,y0-.608],[.159,y0-.540],[.123,y0-.475],[.062,y0-.432],[.045,y0-.415],[.045,y0-.385]],low?6:16);if(!low)b.slab(K,...(f.at(u,yr+.16,r) as [number,number,number]),.12,.2,.12,'b')}
  for(const o of [-.13,-1.8,r,-6.2])b.bar(K,f.at(-L,o===r?yr-.24:o>r?y0-.14+(yr-y0)*(e0-o)/(e0-r):y1+.5,o),f.at(L,o===r?yr-.24:o>r?y0-.14+(yr-y0)*(e0-o)/(e0-r):y1+.5,o),.08,.12,false)
  // The flags hang with the hoist up, each a little askew from the wind of the week.
  for(let i=0;i<n;i++){const u=-L+(i+.5)*w,t=p.flags[(i+p.seed)%p.flags.length],q=k.print.face('hung-'+t,112,168,(c,W,H)=>{c.save();c.translate(W,0);c.rotate(PI/2);c.scale(H/60,W/40);flag(c,t);c.restore()}),s=.05*(lot(i,p.seed,7)-.5),v1=y0-.18,v0=v1-1.42;k.print.quad(f.at(u-.47+s,v0,.10+s),f.at(u+.47+s,v0,.10-s),f.at(u+.47,v1,.06),f.at(u-.47,v1,.06),q);b.quad(paint('canvas',0xd8d6cf),f.at(u+.47+s,v0,.09-s),f.at(u-.47+s,v0,.09+s),f.at(u-.47,v1,.05),f.at(u+.47,v1,.05))}
@@ -177,16 +179,24 @@ export function redRoof(k:Works,p:{x:number,z0:number,z1:number,flags:readonly s
 // The box in the corner: navy boards five metres high with a tunnel through them, and on it a terrace under a pergola of brown
 // steel. It looks across the ring, but the tunnel runs straight, because that is how one rides in.
 export function gate(k:Works,p:{x:number,z:number,turn:number,u0:number,u1:number,deep:number,lane:number},pics:{board:(u0:number,u1:number,v0:number,v1:number,f:Face)=>void}){
- const {b,low}=k,f=new Face(b,p.x,0,p.z,PI+p.turn),W=paint('fibre',navy),H=4.9,ct=cos(p.turn),half=p.lane/ct,spring=1.75,rise=2.05,n=low?6:14,B=paint('timber',0x6b4a35),dark=paint('render',0x2a2c33)
+ const {b,low}=k,f=new Face(b,p.x,0,p.z,PI+p.turn),W=paint('fibre',navy),H=4.9,ct=cos(p.turn),half=p.lane/ct,spring=1.75,rise=2.05,n=low?6:14,B=paint('timber',0x6b4a35),dark=paint('fibre',0x4d5875)
  // A point of the tunnel: across it and up in the plane of the front, and how far along the way in.
  const at=(u:number,v:number,d:number):P3=>{const q=f.at(u,v,0);return [q[0],q[1],q[2]+d/ct]},arch=Array.from({length:n+1},(_,i)=>{const a=PI*i/n;return [-half*cos(a),spring+rise*sin(a)] as const})
  // The front, pieced together round the opening.
  f.box(W,p.u0,-half,0,H,-.12,-.024,'bl');f.box(W,half,p.u1,0,H,-.12,-.024,'br');for(const [a,c] of [[p.u0,-half],[half,p.u1]] as const)boarded(f,'fibre',navy,a,c,0,H,{low,even:.16,foot:0x0c1120});for(let i=0;i<n;i++){const [a,v]=arch[i],[c,w]=arch[i+1];b.quad(W,f.at(a,v,0),f.at(c,w,0),f.at(c,H,0),f.at(a,H,0),[1,0,0])}
- const line=[[-half,0],...arch,[half,0]] as const;for(let i=0;i<line.length-1;i++){const [a,v]=line[i],[c,w]=line[i+1];b.leaf(dark,at(a,v,0),at(a,v,p.deep),at(c,w,p.deep),at(c,w,0),[0,0,1])
+ const line=[[-half,0],...arch,[half,0]] as const;for(let i=0;i<line.length-1;i++){const [a,v]=line[i],[c,w]=line[i+1];b.leaf(dark,at(a,v,0),at(a,v,p.deep+.10),at(c,w,p.deep+.10),at(c,w,0),[0,0,1])
   // A frame of brown board round it.
   const s=(q:readonly [number,number],g:number):P3=>{const r=q[1]<=spring?[Math.sign(q[0])*(half+g),q[1]]:[q[0]*(half+g)/half,spring+(q[1]-spring)*(rise+g)/rise];return f.at(r[0],r[1],.05)};b.quad(B,s(line[i],0),s(line[i+1],0),s(line[i+1],.26),s(line[i],.26));b.quad(B,s(line[i],.26),s(line[i+1],.26),[...f.at(0,0,0)].map((_,j)=>s(line[i+1],.26)[j]-.05*[sin(PI+p.turn),0,cos(PI+p.turn)][j]) as unknown as P3,[...f.at(0,0,0)].map((_,j)=>s(line[i],.26)[j]-.05*[sin(PI+p.turn),0,cos(PI+p.turn)][j]) as unknown as P3)}
  for(const [u,e] of [[p.u0,-1],[p.u1,1]] as const){const a=f.at(u,0,0),c=f.at(u,0,-p.deep),A=(q:P3,v:number):P3=>[q[0],v,q[2]];b.leaf(W,A(a,0),A(c,0),A(c,H),A(a,H));const S=f.turned(u,0,-p.deep/2,e*PI/2);boarded(S,'fibre',navy,-p.deep/2,p.deep/2,0,H-.25,{low,out:.03,even:.16,foot:0x0c1120});for(const o of [-p.deep/2+.05,p.deep/2-.05])S.box(paint('steel',0x2b3348),o-.05,o+.05,0,H-.25,.0,.05,'b')}
- const R=new Face(b,...(f.at(0,0,-p.deep) as [number,number,number]),PI+p.turn),shift=p.deep*Math.tan(p.turn);R.box(W,p.u0,shift-half-.1,0,H,-.06,.06,'b');R.box(W,shift+half+.1,p.u1,0,H,-.06,.06,'b');R.box(W,shift-half-.1,shift+half+.1,3.8,H,-.06,.06,'')
+ const V=paint('fibre',0x24355f),R=new Face(b,...(f.at(0,0,-p.deep) as [number,number,number]),PI+p.turn),shift=p.deep*Math.tan(p.turn);R.box(W,p.u0,shift-half-.1,0,H,-.06,.06,'b');R.box(W,shift+half+.1,p.u1,0,H,-.06,.06,'b');R.box(V,shift-half-.1,shift+half+.1,3.8,H,-.06,.06,'')
+ // Whoever is called in sees the back of it: the same navy boards, closed round the mouth of the tunnel, a frame of brown board, a stair up to
+ // the terrace, the box with the fuses and a lamp in a cage over the way in.
+ for(const s of [-1,1])R.box(V,min(shift+s*half,shift+s*(half+.12)),max(shift+s*half,shift+s*(half+.12)),0,3.8,-.06,.06,'b');for(let i=0;i<n;i++){const [a,v]=arch[i],[c,w]=arch[i+1];b.leaf(V,R.at(shift+a,v,-.05),R.at(shift+c,w,-.05),R.at(shift+c,3.82,-.05),R.at(shift+a,3.82,-.05))}
+ {const Q=new Face(b,...(R.at(0,0,-.065) as [number,number,number]),p.turn),K=paint('steel',0x2b3348),Z=paint('zinc',0x9aa0a4);for(const [a,c] of [[-p.u1,-shift-half],[half-shift,-p.u0]] as const)boarded(Q,'fibre',0x24355f,a,c,0,H-.25,{low,even:.16,foot:0x0c1120});for(const [a,v] of [[-half-shift,0],[half-shift,0]] as const)Q.box(B,a-(a<-shift?.26:0),a+(a<-shift?0:.26),v,spring,0,.05,'b')
+  const e=(i:number,g:number):P3=>{const [q,v]=arch[i];return Q.at(-shift-q*(half+g)/half,spring+(v-spring)*(rise+g)/rise,.05)};for(let i=0;i<n;i++)b.quad(B,e(i+1,0),e(i,0),e(i,.26),e(i+1,.26))
+  steps(k,Q.turned(8.1,0,.1,0),0,1.3,H,0,0x55504a,0x2b3348);if(!low){Q.box(paint('steel',0xb9bdbb),1.5,2.15,1.05,1.95,0,.24,'');Q.box(paint('steel',0xd8b23a),1.72,1.93,1.62,1.80,.24,.245,'k');for(const u of [1.62,1.8,1.98])b.pipe(paint('fibre',0x1c1d1f),[Q.at(u,1.06,.1),Q.at(u+.05,.3,.12),Q.at(u+.3+u*.2,.02,.5)],.018,5);Q.box(K,-shift-.13,-shift+.13,4.18,4.34,0,.22,'');for(let i=0;i<5;i++)b.pipe(Z,[Q.at(-shift-.12+.06*i,4.16,.22),Q.at(-shift-.12+.06*i,4.02,.14),Q.at(-shift-.12+.06*i,4.16,.02)],.006,4);Q.box(paint('fibre',0xa5201c),3.05,3.22,.95,1.46,0,.17,'');Q.box(Z,-p.u0-.6,-p.u0-.5,0,H-.3,0,.09,'b')}}
+ // Hoops of tube carry the cloth of the tunnel, and two lamps hang on a cable under its crown.
+ if(!low){for(let d=.7;d<p.deep/ct-.2;d+=1.32){for(let i=0;i<line.length-1;i++){const s=(q:readonly [number,number]):P3=>{const o=at(q[0]*.975,q[1]<=0?0:spring+(q[1]-spring)*.985,0);return [o[0],o[1],o[2]+d]};b.pipe(paint('zinc',0x8b9196),[s(line[i]),s(line[i+1])],.026,6)}}for(const d of [1.9,4.6]){const q=at(0,3.55,0);b.slab(paint('steel',0x23262a),q[0],q[1],q[2]+d,.16,.10,1.2,'');lamp(k.stage.root,q[0],q[1]-.06,q[2]+d,.11,.03,1.1)}}
  deck(k,f,{u0:p.u0,u1:p.u1,o0:-p.deep,o1:-.02,h:H+.08,foot:H-.25,wall:navy,floor:0x8a6c50});f.box(B,p.u0-.05,p.u1+.05,H-.02,H+.16,-.02,.08,'')
  // A pane as high as the hip, and the pergola: three bays, a flat grid of steel, and panels of milk glass on it that fall to the back.
  {const m=round((p.u1-p.u0)/2.2),w=(p.u1-p.u0)/m;for(let i=0;i<m;i++)clear(k.glass,...(f.at(p.u0+(i+.5)*w,H+.64,-.05) as [number,number,number]),w-.05,.95,PI+p.turn)}const G=paint('steel',0x5b4537),y=H+3.25,m=3,wide=(p.u1-p.u0)/m,back=-p.deep+.4
@@ -195,6 +205,6 @@ export function gate(k:Works,p:{x:number,z:number,turn:number,u0:number,u1:numbe
  for(let i=0;i<(low?12:46);i++){const u=p.u0+.6+(p.u1-p.u0-1.2)*lot(i,81),o=i%3?-.45-.3*lot(i,82):-1-(p.deep-2)*lot(i,83),q=f.at(u,0,o);k.person(q[0],H+.08,q[2],false,PI+p.turn+(lot(i,84)-.5)*1.2)}
  const band=lace(k);for(const [a,c] of [[p.u0,-half-.5],[half+.5,p.u1]] as const){const m=max(1,round((c-a)/3.2));for(let i=0;i<m;i++){const u=a+(c-a)*i/m,w=a+(c-a)*(i+1)/m;k.print.quad(f.at(u,.55,.012),f.at(w,.55,.012),f.at(w,1.15,.012),f.at(u,1.15,.012),band)}}
  pics.board(p.u0,p.u1,H,half,f)
- k.shades.push((X,y,Z)=>{const u=(X-p.x)*cos(PI+p.turn)-(Z-p.z)*sin(PI+p.turn),o=(X-p.x)*sin(PI+p.turn)+(Z-p.z)*cos(PI+p.turn);if(u<p.u0-.1||u>p.u1+.1||o>.02||o<-p.deep-.1)return undefined;return y<H-.2?.16:y<H+2.7?.5:undefined})
+ k.shades.push((X,y,Z)=>{const u=(X-p.x)*cos(PI+p.turn)-(Z-p.z)*sin(PI+p.turn),o=(X-p.x)*sin(PI+p.turn)+(Z-p.z)*cos(PI+p.turn);if(u<p.u0+.02||u>p.u1-.02||o>-.03||o<-p.deep+.02)return undefined;if(y>=H-.2)return y<H+2.7?.5:undefined;/* In the tunnel it is lighter towards both mouths. */const a=abs(X-p.x)<p.lane+.12?min(-o,p.deep+o):9;return a<9?.34+.5*Math.exp(-a/1.3):.16})
  return f
 }

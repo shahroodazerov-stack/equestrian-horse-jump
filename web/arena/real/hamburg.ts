@@ -28,7 +28,8 @@ import {deep as rise,spot,track} from './spot'
 import {trays,waters} from './water'
 import type {Built,Stage} from './stage'
 import {ways} from './grass-roads'
-import {works,type At,type Works} from './works'
+import {sheet,works,type At,type Works} from './works'
+import {sanded} from './soil'
 import {clods,hang} from './torn-face'
 import {vehicles,type Car} from './vehicles'
 import {loggias} from './loggias'
@@ -105,8 +106,10 @@ function gatehouse(s:Stage){
   for(let i=0;i<n;i++){const u=-open+2*open*i/n,w=-open+2*open*(i+1)/n;b.quad(paint('render',0xd6d5cd),f.at(w,arc(w),.02),f.at(u,arc(u),.02),f.at(u,arc(u),-D-.02),f.at(w,arc(w),-D-.02))}for(const e of [-1,1]){const q=f.turned(e*open,0,-D/2,-e*PI/2);q.sheet(paint('render',0xdcdbd3),-D/2,0,D/2,3.2);q.box(paint('timber',0x20355c),-D/2+.4,D/2-.4,.1,1.5,.02,.10,'k');f.turned(e*hw,0,-D/2,e*PI/2).boards(W,-D/2,D/2,0,v2,0,low?.5:.17)}
   gable(f,{u0:-hw,u1:hw,v:v2,rise:rise_,deep:D+.4,over:.4,tiles:sheet_,trim,wall:W,step:low?2:.9})}
  // The yard between the wings: dark sand, a white gate folded back, rails, box in tubs.
- pavement(k,[[-9.1,58.6],[-2.5,58.6],[-2.5,79],[3,80.5],[8,92],[-22,92],[-15,80.5],[-9.1,79]],'render',0x9d8467,.014);for(const e of [-1,1]){const x=g+e*3.15;paling(k,lineOf([[x,61.6],[x,71.6]],true),{h:1.15,rails:3,every:low?5:2.4,colour:0xe9e8e1,finish:'timber',wear:.8});const f=new Face(b,x,0,60.6,e*1.35+PI/2),m=paint('timber',white);for(let i=0;i<4;i++)f.box(m,0,2.9,.22+i*.29,.33+i*.29,-.03,.03,'');for(const u of [.05,1.45,2.85])f.box(m,u-.05,u+.05,.15,1.3,-.045,.045,'');bed.cone(g+e*4.0,59.9,.42,1.7)}
- for(let i=0;i<(low?5:15);i++){const e=r()<.5?-1:1;k.person(g+e*(1.2+1.4*r()),0,79.5+7*r(),false,PI+(r()-.5)*1.4)}for(let i=0;i<(low?2:6);i++)k.person(g+(i%2?1:-1)*(2.4+.4*r()),0,63+7*r(),false,(i%2?-1:1)*PI/2+(r()-.5))
+ sheet(s,sanded({colour:0x8f7b62,ridden:.8,damp:.5}),[[-9.1,58.6],[-2.5,58.6],[-2.5,79],[3,80.5],[8,92],[-22,92],[-15,80.5],[-9.1,79]],.02,'Yard of the riders');for(const e of [-1,1]){const x=g+e*3.15;paling(k,lineOf([[x,61.6],[x,71.6]],true),{h:1.15,rails:3,every:low?5:2.4,colour:0xe9e8e1,finish:'timber',wear:.8});const f=new Face(b,x,0,60.6,PI/2-e*.34),m=paint('timber',white);for(let i=0;i<4;i++)f.box(m,0,2.9,.22+i*.29,.33+i*.29,-.03,.03,'');for(const u of [.05,1.45,2.85])f.box(m,u-.05,u+.05,.15,1.3,-.045,.045,'');bed.cone(g+e*4.0,59.9,.42,1.7)}
+ // They have come to see who rides in, so they leave the middle free, and nobody stands in anybody else.
+ {const taken:Corner[]=[];for(let i=0;taken.length<(low?5:14)&&i<80;i++){const e=r()<.5?-1:1,q:Corner=[g+e*(2.5+2.6*r()),79.8+8*r()];if(taken.some(t=>hypot(t[0]-q[0],t[1]-q[1])<.85))continue;taken.push(q);k.person(q[0],0,q[1],false,e*-PI/2+PI*.18*(r()-.5)+(r()<.3?e*.9:0))}}
+ for(let i=0;i<(low?2:6);i++)k.person(g+(i%2?1:-1)*(2.4+.4*r()),0,63+7*r(),false,(i%2?-1:1)*PI/2+(r()-.5))
  // On the right the veranda of the club.
  {const f=new Face(b,15.8,0,63.2,PI),hw=8.6;f.box(paint('timber',0x9a8d79),-hw,hw,.3,.42,-4.6,.3,'b');f.box(W,-hw,hw,0,.3,.24,.3,'k');for(let i=0,n=low?4:7;i<=n;i++){const u=-hw+.1+(2*hw-.2)*i/n;f.box(trim,u-.07,u+.07,.4,3.1,.08,.22,'tb')}f.box(trim,-hw-.2,hw+.2,2.95,3.25,.05,.3,'k');b.quad(sheet_[0],f.at(-hw-.4,3.2,.6),f.at(hw+.4,3.2,.6),f.at(hw+.4,3.9,-4.8),f.at(-hw-.4,3.9,-4.8));b.quad(paint('timber',0xd8d6cc),f.at(hw+.4,3.14,.6),f.at(-hw-.4,3.14,.6),f.at(-hw-.4,3.84,-4.8),f.at(hw+.4,3.84,-4.8));f.sheet(paint('timber',0xdedcd3),-hw,.42,hw,3.7,-4.6);railing(k,f,-hw+.1,hw-.1,.42,.16,0xf0efe9,1.0,.14);const n=print.face('verandah',900,70,words('NORDDEUTSCHER REITERTAG  1920','#24472f','#efeee6','600',.6));void n
   const t:At[]=[],c:At[]=[];for(let i=0;i<(low?5:9);i++){const u=-7.4+i*(low?3.6:1.85),o=-1.5-(i%2)*1.5,p=f.at(u,.42,o);t.push([p[0],p[1],p[2]]);for(let q=0;q<4;q++){const w=q*PI/2+i,X=p[0]+.85*cos(w),Z=p[2]+.85*sin(w);c.push([X,.42,Z,atan2(p[0]-X,p[2]-Z)]);if(r()<.85)k.person(X,.42,Z,true,PI+(r()-.5)*2)}}table(s,t);chair(s,c,0xd8d2c2);for(let i=0;i<(low?6:20);i++)k.person(...f.at(-hw+.6+(2*hw-1.2)*r(),.42,-.5*r()),false,PI+(r()-.5)*.7)}
@@ -139,13 +142,13 @@ const slope=(z:number)=>(.38*ease(-57.66,-57.42,z)+1.24*ease(-57.7,-54.1,z)+1.43
 // Where they come down the turf is torn in runs that follow the slope, with grass left between them, not in one bare strip.
 const torn=[27.0,-38.2,3.6,3.7] as const
 function meadow(s:Stage,wet:ReturnType<typeof waters>):NonNullable<Built['things']>{
- const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',cut:true,wild:.26,mown:0,bare:0x67563e,long:.62,fresh:.42,scar:torn,lift:[1.95,1.90,2.9]}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2,tint:0x7f9a70})
+ const things:NonNullable<Built['things']>=[],{k,end}=works(s,229,[512,256]),{b,low,r}=k,g=garden(s.site,low,37),near=track(s.c),W=P.white(),lawn=turfed('elbe',{as:'hamburg',cut:true,wild:.26,mown:0,bare:0x67563e,long:.62,fresh:.42,scar:torn,lift:[1.95,1.90,3.05]}),box=(x:number,z:number,w:number,d:number,h:number)=>g.hedge([x,z-d/2],[x,z+d/2],w,h,{piece:low?6:2.2,tint:0x7f9a70})
  // The wall: a back of grass one climbs, a flat top, and three metres of bare earth to slide down towards the start.
  {const h=(x:number,z:number)=>{const u=abs(x-28),side=1-ease(5.6,8.2,u),face=z>-40.4&&z<-35.6?min(1,(z+40.4)/.8,(-35.6-z)/.5):0,open_=face>0?ease(-.02,.30,bareAt(torn,x,z)):0;
    // Without its turf the slope lies a hand lower, trodden into steps and hollows.
    return slope(z)*side-.05+(slope(z)>.2&&u<5?.025*sin(x*2.3+z*1.7):0)-face*open_*(.09+.20*(drift(x*1.9+3,z*2.9)-.35)+.13*(drift(x*4.6,z*5.6+8)-.5)+(low?0:.11*(drift(x*4.4+1,z*.9)-.5)+.085*(drift(x*10.5,z*9.4+3)-.5)+.045*(drift(x*21,z*19+5)-.5)))},net=low?undefined:{xs:lines(18.6,37.4,24.6,31.6,.34,.058),zs:lines(-58,-32.6,-40.4,-35.4,.30,.062)},hill=mound(s.root,lawn,{x0:18.6,x1:37.4,z0:-58,z1:-32.6,nx:20,nz:32,...net,h,name:'Derby wall'})
   if(!low)clods(s.root,lawn,h,r,{scar:torn,wide:4.6,z0:-40,deep:4.7,most:260})
-  if(!low)hang(s.root,h,r,hill,{scar:torn,box:[21.7,34.4,-40.7,-35.6],tufts:14500,at:[28,1.6,-38],light:[1.75,1.95,3.0]})
+  if(!low)hang(s.root,h,r,hill,{scar:torn,box:[21.7,34.4,-40.7,-35.6],tufts:14500,at:[28,1.6,-38],light:[1.82,1.98,3.1]})
   // Hornbeam down both sides, cut to follow the slope once a year and grown out since: no two metres of it have one height, and here and
   // there a shoot of the summer stands over the rest (0047, 0090). A white rail on the top and crossed flags at the edge.
   for(const e of [-1,1]){const lump=(q:number)=>drift(q*13+e*7,e*3+4)-.5,line=Array.from({length:low?13:88},(_,i)=>{const q=i/(low?12:87),z=-56.8+(e<0?21.6:20.9)*q,h=slope(z);return [28+e*(6.75+.12*sin(q*9+e)),z,-.08,2.35+.70*(drift(q*6+e*4,2.5)-.5)+.14*(drift(q*23+e,5.5)-.5),1.18+.92*h+.70*lump(q)+.34*(drift(q*29,e+9)-.5)] as const});g.bank(line,{loose:4.2,lift:1.25,tint:0xd2dc92,lit:1.2,heart:0x4b6428,soft:.30})}
@@ -253,7 +256,7 @@ const tree=(x:number,z:number,h:number,i:number,w=.72,name?:string):Plant=>({kin
 const row=(n:number,f:(i:number)=>[number,number,number])=>Array.from({length:n},(_,i)=>f(i))
 const trees:Plant[]=[
  // The old oak at the corner by the gate, whose branches hang over the rail; a maple beside the club.
- tree(46.4,55.6,19,1,1.02,'oak1+'),{...tree(21.6,74.2,12.4,2,.86,'maple1+'),tint:.84,dye:[.60,.78,1.45]},tree(30.4,74,15,3,.8),
+ tree(46.4,55.6,19,1,1.02,'oak1+'),{...tree(21.6,74.2,12.4,2,.86,'maple1+'),tint:.84,dye:[.74,.84,.96]},tree(30.4,74,15,3,.8),
  // Behind the stand, close to its back wall: a wood in new leaf with a few dark firs in it.
  ...row(17,i=>[-94-5*abs(sin(i*1.7))-(i%2)*6,44-i*8.6+2*sin(i*2.6),19+6*abs(sin(i*2.3))]).map(([x,z,h],i)=>tree(x,z,h,i+10)),...row(15,i=>[-112-8*abs(sin(i*2.1)),50-i*10.4+3*sin(i*1.6),21+6*abs(sin(i*1.3))]).map(([x,z,h],i)=>tree(x,z,h,i+30)),
  ...([[-90.4,33,17],[-92,-60,18],[-88,-69,15],[-84,-84,16]] as const).map(([x,z,h],i)=>({...tree(x,z,h,i+50,.36,'fir1'),kind:'cypress' as const})),
@@ -267,7 +270,7 @@ const trees:Plant[]=[
  // Two old poplars side by side, bare to the height of a roof, and under their crowns one sees the houses over the road.
  ...([[56.4,-69.6,27,.50],[58.9,-71.2,25,.46]] as const).map(([x,z,h,w],i)=>({...tree(x,z,h,i+350,w,i?'poplar0+':'poplar2+'),tint:1.3,dye:[1.75,1.70,2.0] as [number,number,number]})),
  // Weeping birches behind the wall, the youngest green in the park (0047, 0090).
- ...([[41.6,-68.4,17,.62],[37.4,-73.6,15,.66],[45.4,-73.2,18,.58],[33.6,-92,16,.6]] as const).map(([x,z,h,w],i)=>({...tree(x,z,h,i+360,w,i%2?'birch9+':'birch8+'),tint:1.45,dye:[2.1,2.05,2.3] as [number,number,number]})),
+ ...([[41.6,-68.4,17,.62],[37.4,-73.6,15,.66],[45.4,-73.2,18,.58],[33.6,-92,16,.6]] as const).map(([x,z,h,w],i)=>({...tree(x,z,h,i+360,w,i%2?'birch9+':'birch8+'),tint:1.3,dye:[1.42,1.45,1.22] as [number,number,number]})),
  // Before the houses over the road the hedges have been let grow: hazel, hawthorn and one lilac, as high as the rail of the loggias and never closed.
  ...row(13,i=>[65.5+i*4.7+1.3*sin(i*2.7),-78.6-1.9*abs(sin(i*1.9)),i%4===2?2.6:4.1+1.9*abs(sin(i*2.3))]).map(([x,z,h],i)=>({...tree(x,z,h,i+340,1.25,i%2?'maple1+':'maple2+'),y:-.22*h,tint:1.25})),
  // Past the start one oak as old as the park, broader than it is high, then sky, then lower ones farther off (photographs 2387, 0320, 0338).

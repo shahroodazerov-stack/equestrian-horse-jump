@@ -9,6 +9,7 @@ import {pickets} from './real/boards'
 import {lorry} from './real/bits'
 import {pavilion,peaks,railing} from './real/pavilion'
 import {garden} from './real/hedge'
+import {fluted,louvres} from './real/plant'
 import type {Stage,Wall} from './real/stage'
 import {stamp,type At,type Works} from './real/works'
 import {digit,head,leg,stage as front_,tower as cloth_,wall} from './london-signs'
@@ -111,7 +112,8 @@ export const gate={x:15.9,w:4.2,h:4.4}
 export function corner(k:Works){
  const {b,low}=k,z=60.55,f=new Face(b,21.9,0,z,PI),K=paint('steel',0x23294a),G=paint('glass',0x4d585e)
  // Two cabins of steel on top of each other in dark blue, six panes wide, films let down against the sun.
- const cabin=(v:number,o:number,film:number)=>{const w=3.05,h=2.75,d=4.6;f.box(K,-w,w,v,v+.22,o-d,o,'');f.box(K,-w,w,v+h-.22,v+h,o-d,o,'');for(const u of [-w,w-.2])for(const q of [o-d,o-.2])f.box(K,u,u+.2,v,v+h,q,q+.2,'tb');for(const e of [-1,1])f.turned(e*w,0,o-d/2,e*PI/2).sheet(K,-d/2,v,d/2,v+h,0);f.turned(0,0,o-d,PI).sheet(K,-w,v,w,v+h)
+ const cabin=(v:number,o:number,film:number)=>{const w=3.05,h=2.75,d=4.6;f.box(K,-w,w,v,v+.22,o-d,o,'');f.box(K,-w,w,v+h-.22,v+h,o-d,o,'');for(const u of [-w,w-.2])for(const q of [o-d,o-.2])f.box(K,u,u+.2,v,v+h,q,q+.2,'tb');for(const e of [-1,1])fluted(f.turned(e*w,0,o-d/2,e*PI/2),K,-d/2+.2,d/2-.2,v+.22,v+h-.22,low,.036,.27);fluted(f.turned(0,0,o-d,PI),K,-w+.2,w-.2,v+.22,v+h-.22,low,.036,.27)
+   behind(k,f.turned(0,0,o-d,PI),v,w,h);f.box(paint('steel',0x2b3156),-w+.02,w-.02,v+h-.02,v+h+.006,o-d+.02,o-.02,'b')
   f.box(paint('render',0x2a2d33),-w+.1,w-.1,v+.2,v+.26,o-d+.1,o-.2,'b');f.box(paint('render',0x3a3d42),-w+.1,w-.1,v+.2,v+h-.2,o-d+.1,o-d+.16,'kb');for(let i=0;i<6;i++){const a=-w+.2+i*(2*w-.4)/6,c=a+(2*w-.4)/6;f.box(paint('steel',0x8c9299),a-.012,a+.012,v+.22,v+h-.22,o-.1,o-.06,'b');b.quad(paint('fibre',0x9fa9ae),f.at(a,v+h-.22-film,o-.07),f.at(c,v+h-.22-film,o-.07),f.at(c,v+h-.22,o-.07),f.at(a,v+h-.22,o-.07));f.sheet(G,a,v+.22,c,v+.95,o-.075)}}
  cabin(0,-.5,.4);cabin(2.8,-.2,1.05);f.box(paint('render',0xd9d8d2),-2.6,2.6,3.72,3.78,-1.3,-.5,'');for(let i=0;i<6;i++){k.person(...f.at(-2.35+i*.93,3.0,-1.35),true,PI);f.box(black(),-2.2+i*.93-.16,-2.2+i*.93+.16,3.79,4.03,-.75,-.72,'b')}
  k.print.quad(f.at(-3.0,.15,.35),f.at(1.0,.15,.35),f.at(1.0,2.45,.35),f.at(-3.0,2.45,.35),k.print.face('interview',620,356,wall(4,5)));f.box(N(),-3.0,1.0,.1,2.5,.2,.34,'b');f.box(N(),-2.2,.4,0,.95,.7,1.1,'b')
@@ -120,8 +122,26 @@ export function corner(k:Works){
  k.print.quad(g.at(-1.1,.5,.065),g.at(1.1,.5,.065),g.at(1.1,4.0,.065),g.at(-1.1,4.0,.065),k.print.face('scaffold',260,413,wall(1,4)));b.turn(white(),...((p:P3)=>[p[0],p[2]] as const)(g.at(-.2,0,-.5)),[[.34,5.0],[.40,5.3],[.30,5.75],[.1,5.9],[0,5.92]],7);k.person(...g.at(.35,4.15,-1.1),false,PI)
  // The gate: blue boards on both sides and over it.
  const p=new Face(b,gate.x,0,z,PI),{w,h}=gate;for(const e of [-1,1]){p.box(N(),e*(w/2+.42)-.42,e*(w/2+.42)+.42,0,h,-.9,0,'b');k.print.quad(p.at(e*(w/2+.42)-.42,.02,.012),p.at(e*(w/2+.42)+.42,.02,.012),p.at(e*(w/2+.42)+.42,h-1.12,.012),p.at(e*(w/2+.42)-.42,h-1.12,.012),k.print.face('leg',130,506,leg))}p.box(N(),-w/2,w/2,h-1.12,h,-.9,0,'');k.print.quad(p.at(-w/2-.84,h-1.12,.014),p.at(w/2+.84,h-1.12,.014),p.at(w/2+.84,h,.014),p.at(-w/2-.84,h,.014),k.print.face('head',900,172,head))
- // The lane behind it runs between boards to the sand where they warm up.
- for(const e of [-1,1]){b.slab(N(),gate.x+e*(w/2+.1),.62,z+7.2,.10,1.24,12.4,'b')}
+ // Behind its face it is a frame of tube with weights on its feet.
+ for(const e of [-1,1]){for(const o of [-.98,-2.2])b.pipe(alu(),[p.at(e*(w/2+.74),0,o),p.at(e*(w/2+.74),o<-2?2.9:h-.1,o)],.027,low?4:6);for(const v of [.35,2.85])b.pipe(alu(),[p.at(e*(w/2+.74),v,-.98),p.at(e*(w/2+.74),v,-2.2)],.024,low?4:6);b.pipe(alu(),[p.at(e*(w/2+.74),h-.4,-.98),p.at(e*(w/2+.74),.35,-2.2)],.024,low?4:6);p.box(paint('concrete',0x9a978e),e*(w/2+.74)-.3,e*(w/2+.74)+.3,0,.3,-2.5,-1.7,'b')}
+ for(const v of [h-1.0,h-.16])b.pipe(alu(),[p.at(-w/2-.8,v,-.94),p.at(w/2+.8,v,-.94)],.027,low?4:6)
+ // The lane behind it runs between boards to the sand where they warm up. They stand in lengths of two metres, each on its own feet.
+ const sign=k.print.face('head',900,172,head)
+ for(const e of [-1,1])for(let i=0;i<6;i++){const yaw=PI/2+.024*(lot([i,e,61])-.5),g=new Face(b,gate.x+e*(w/2+.1+.03*lot([i,e,62])),0,z+2.05+i*2.07,yaw),s=e>0?-1:1;g.box(N(),-1.02,1.02,.04,1.22,-.03,.03,'');g.box(alu(),-1.03,1.03,1.21,1.245,-.036,.036,'');for(const u of [-1.02,1.02])g.box(alu(),u-.02,u+.02,.02,1.24,-.034,.034,'b')
+  if(!low)for(const u of [-.6,.6]){b.pipe(alu(),[g.at(u,.95,-s*.04),g.at(u,.03,-s*.62)],.016,4);g.box(alu(),u-.03,u+.03,0,.03,min(-s*.66,s*.05),max(-s*.66,s*.05),'')}
+  if(i%3===1){const f_=s>0?g:g.turned(0,0,0,PI);k.print.quad(f_.at(-.98,.44,.036),f_.at(.98,.44,.036),f_.at(.98,.815,.036),f_.at(-.98,.815,.036),sign)}}
+}
+// The backs of the two cabins, which the riders pass: a steel door to each, the unit for the air, a lamp and its cable, and the stair up to the judges.
+function behind(k:Works,f:Face,v:number,w:number,h:number){
+ const {b,low}=k,C=paint('steel',0x2c3358),W=paint('fibre',0xd7d9d6),up=v>1,u0=up?1.25:-1.9
+ f.box(paint('steel',0x1b2040),u0-.52,u0+.52,v+.16,v+2.30,-.04,.026,'k');f.box(C,u0-.45,u0+.45,v+.20,v+2.24,0,.044,'k');f.box(alu(),u0-.38,u0-.26,v+1.12,v+1.16,.044,.10,'k');if(!low){f.box(paint('glass',0x59646b),u0-.18,u0+.18,v+1.42,v+1.98,.044,.050,'k');for(const y of [.45,1.2,1.95])f.box(paint('zinc',0x8f979b),u0+.43,u0+.48,v+y,v+y+.10,.02,.062,'k')}
+ const a=up?-1.7:1.5;f.box(W,a-.44,a+.44,v+1.62,v+2.22,.03,.34,'k');louvres(f.turned(a,0,.34,0),W,-.32,.10,v+1.70,v+2.14,low,.05);if(!low){b.pipe(paint('fibre',0x1c1d20),[f.at(a+.36,v+1.62,.06),f.at(a+.36,v+.05,.05)],.022,5);f.box(W,u0-.12,u0+.12,v+2.34,v+2.44,0,.09,'k');b.pipe(paint('fibre',0x1c1d20),[f.at(u0+.1,v+2.42,.03),f.at(w-.24,v+2.42,.03),f.at(w-.24,v+.1,.03)],.012,4)}
+ if(up)return
+ // The stair: fifteen treads of grating between two strings, a landing before the upper door, rails.
+ const n=15,rise=2.8/n,x0=-2.55,x1=.55,o0=.12,o1=1.02,S=paint('zinc',0x9ea6a9),q=(i:number)=>x0+(x1-x0)*i/n
+ for(const o of [o0,o1]){b.bar(S,f.at(x0-.1,.02,o),f.at(x1,2.76,o),.05,.20);for(const y of low?[1.0]:[.55,1.0])b.pipe(S,[f.at(x0,y+.10,o),f.at(x1,2.8+y,o),f.at(2.05,2.8+y,o)],.02,low?4:6);for(let i=0;i<=(low?1:3);i++){const t=i/(low?1:3);b.pipe(S,[f.at(x0+(x1-x0)*t,2.8*t,o),f.at(x0+(x1-x0)*t,2.8*t+1.04,o)],.018,4)}}
+ for(let i=0;i<n;i++)f.box(S,q(i)+.0,q(i)+.24,rise*(i+1)-.03,rise*(i+1),o0,o1,'')
+ f.box(S,x1,2.1,2.74,2.80,-.28,o1+.03,'');for(const y of low?[1.0]:[.55,1.0])b.pipe(S,[f.at(2.05,2.8+y,o0),f.at(2.05,2.8+y,o1)],.02,low?4:6);for(const u of [x1+.05,2.05]){b.pipe(S,[f.at(u,0,o1),f.at(u,3.84,o1)],.026,low?4:6);f.box(paint('timber',0x7a684c),u-.14,u+.14,0,.04,o1-.14,o1+.14,'b')}
 }
 // ---------------------------------------------------------------- two towers
 // The side of such a tower (0033, 0218): mesh, paler than the printed front, in lengths a storey high and tied to a scaffold. It hangs

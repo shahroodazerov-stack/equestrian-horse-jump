@@ -17,7 +17,7 @@ export function sanded({colour,ridden=.6,damp=.2,big=1}:{colour:number,ridden?:n
    vec2 q=vec2(at3.x,-at3.z)/how_.z;float away=smoothstep(20.,90.,length(vViewPosition)),large=sn(q*.09)*.5+sn(q*.31+4.)*.3+sn(q*1.1)*.2,on=clamp(how_.x+.9*(large-.5),0.,1.);
    vec3 grain=mix(texture2D(pic,q*.62).rgb,texture2D(pic,q.yx*.171+.3).rgb,.4)/mean_,a=texture2D(groomed,q*.25).xyz,b=texture2D(deep,q*.25+.2).xyz,c=texture2D(deep,vec2(.8*q.x-.6*q.y,.6*q.x+.8*q.y)*.19).xyz,n=mix(a,mix(b,c,step(.5,large)),on);
    float wet=smoothstep(.52,.80,sn(q*.17+9.)*.65+sn(q*.7)*.35)*how_.y;
-   diffuseColor.rgb=tone_*(.55+.45*grain)*(.84+.32*large)*mix(1.,.66,wet)*mix(.82+.2*n.z,1.,away);tilt_=(n.xy*2.-1.)*(1.-away*.85)*1.1;deep_=mix(n.z,1.,away);}`)
+   diffuseColor.rgb=tone_*(.55+.45*grain)*(.84+.32*large)*mix(1.,.66,wet)*mix(.82+.2*n.z,1.,away);/* Prints that horses have left lie soft and a little blown over, with the ripple of the grain on them; at full height they look like dried mud. */vec2 fine_=texture2D(groomed,q*.93+.4).xy*2.-1.;tilt_=((n.xy*2.-1.)*.62+fine_*.34)*(1.-away*.85);deep_=mix(n.z,1.,away);}`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(tilt_.x,0.,-tilt_.y));')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularF90=.1;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=.6+.4*deep_;')

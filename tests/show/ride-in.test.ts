@@ -8,7 +8,7 @@ import {floorOf,inside,shownIn} from '../../content/small'
 import {neutral} from '../../content/horse'
 import {coreFile,newest} from '../../web/riding-core'
 import {entryOf} from '../../web/arena/entry'
-import {RideIn,lasts,meets,porch} from '../../web/show/ride-in'
+import {RideIn,lasts,meets,noLane,porch} from '../../web/show/ride-in'
 import {open} from '../../web/show/ground'
 import {posted,sight} from '../../web/show/replay/shots'
 import {plant} from './planted'
@@ -20,9 +20,9 @@ for(const site of stops.keys())for(const [k,plain] of [...formerly(site),...cour
  // One from before a ring had its real size is shown where it has room.
  const c=shownIn(visit(plain,site,0,stops[site].sand));if(c.mode!==0&&c.mode!==3||c.land)continue
  plant(c);courses++
- const where=`${stops[site].name} ${k}`,fences=JSON.stringify(c),which=floorOf(c).outline?2:courses%3,far=which===2?14:0,r=new RideIn(cores[which],c,site%3,riding[which],which===2?neutral:undefined,far),at=porch(c),after=meets(c),heard:number[]=[]
+ const where=`${stops[site].name} ${k}`,fences=JSON.stringify(c),which=floorOf(c).outline?2:courses%3,far=which===2&&!noLane(c)?14:0,r=new RideIn(cores[which],c,site%3,riding[which],which===2?neutral:undefined,far),at=porch(c),after=meets(c),heard:number[]=[]
  let was=r.sample(1)[2],blocked=0
- assert.ok(was+far<-66&&was+far>-76,`${where}: he begins at ${was.toFixed(1)}`)
+ assert.ok(noLane(c)?was<-64&&was>-66.6:was+far<-66&&was+far>-76,`${where}: he begins at ${was.toFixed(1)}`)
  while(r.ticks<(lasts+far/3.1)*120){
   r.tick(e=>heard.push(e.type))
   // Out of the bow he may drift back towards the gate by a finger or two.
@@ -44,7 +44,8 @@ for(const site of stops.keys())for(const [k,plain] of [...formerly(site),...cour
   // In a hall he goes where there is room.
   if(floorOf(c).outline)assert.ok(inside(floorOf(c),s[1],-s[2])>1,`${where}: beside the boards`);else assert.ok((s[1]-entryOf(c))*by>-.3,`${where}: he turns away from the start`)
  }
- assert.ok(heard.filter(t=>t===1).length>30&&heard.every(t=>[1,13].includes(t)),`${where}: ${heard.filter(t=>t!==1)}`)
+ // Where the way is short he is there after half as many steps.
+ assert.ok(heard.filter(t=>t===1).length>(noLane(c)?16:30)&&heard.every(t=>[1,13].includes(t)),`${where}: ${heard.filter(t=>t!==1)}`)
  assert.equal(JSON.stringify(c),fences);if(blocked>2)hidden++
 }
 assert.ok(courses>40&&stopped>5&&off<1.2,`stops ${off.toFixed(2)} m from the place`);assert.ok(hidden<=courses*.05,`${hidden} of ${courses} openings are hidden by something`)

@@ -13,6 +13,7 @@ import {hangs,tub} from './rotterdam-tents'
 import type {Work} from './parts'
 import {garden} from './real/hedge'
 import {pagoda} from './real/tent'
+import {vehicles} from './real/vehicles'
 import {galv,black} from './real/tiers'
 import type {Kit} from './rome-timber'
 import {paint} from './surfaces'
@@ -71,7 +72,12 @@ function clock(k:Kit,work:Work,cloth:Cloths,x:number,z:number,yaw:number){
  b.pipe(galv(),[f.at(0,1.2,0),f.at(0,1.4,0)],.05,low?5:8);const y=1.86;b.pipe(paint('steel',0xc7cccd),[f.at(0,y,-.085),f.at(0,y,.085)],.54,low?12:28,.54,true);for(const s of [0,PI])dial(work,f.turned(0,y,0,s),0,0,.48,low,paint('steel',0xb8bebf),'#1c2127','#f4f5f3')
 }
 // Wheels, arches, a box with small windows: an off-road car as the sponsor of the vehicles parks it in every ring.
-function car(k:Kit,cloth:Cloths,x:number,z:number,yaw:number){
+// The modelled one of the car file, with the sign of the show on both doors. Where that file is not there, it is put together from plates.
+function car(k:Kit,cloth:Cloths,x:number,z:number,yaw:number,root:T.Object3D){
+ if(vehicles(root,[{kind:'Offroad',x,z,yaw:yaw+PI/2,paint:0x0f1214,dust:.10}],k)){
+  const f=new Face(k.b,x,0,z,yaw);for(const s of [-1,1]){const q=[f.at(-.72,.70,s*.868),f.at(.58,.70,s*.868),f.at(.58,1.09,s*.868),f.at(-.72,1.09,s*.868)] as const;s>0?cloth.quad(q[0],q[1],q[2],q[3],'car'):cloth.quad(q[1],q[0],q[3],q[2],'car')}
+  return
+ }
  const {b,low}=k,f=new Face(b,x,0,z,yaw),body=paint('fibre',0x111518),trim=paint('render',0x1a1d1f),pane=paint('glass',0x2a343a),n=low?10:20
  // Along u the nose is at the right. Half width at the sill and at the belt, height of the belt and of the bonnet.
  const W=.98,G=.80,floor_=.42,belt=1.16,roof=1.93,hood=1.17,U0=-2.18,U1=2.24,shell=(p:readonly Q[],w0:number,w1:number)=>{for(let i=0;i<p.length;i++){const a=p[i],e=p[(i+1)%p.length];b.quad(body,f.at(a[0],a[1],w0),f.at(a[0],a[1],-w0),f.at(e[0],e[1],-w1),f.at(e[0],e[1],w1),[0,0,1])}}
@@ -96,7 +102,7 @@ function car(k:Kit,cloth:Cloths,x:number,z:number,yaw:number){
  b.pipe(paint('render',0x141516),[f.at(U0-.26,1.10,.12),f.at(U0-.02,1.10,.12)],.40,n,.40,true);b.pipe(paint('steel',0x7f8587),[f.at(U0-.275,1.10,.12),f.at(U0-.25,1.10,.12)],.24,n,.24,true)
  f.box(trim,-2,2,.30,.46,-.8,.8,'t')
 }
-export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,c:Course,low:boolean):Generator<undefined,Things,undefined>{
+export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,c:Course,low:boolean,root:T.Object3D):Generator<undefined,Things,undefined>{
  const {b,r,l,person}=k,things:Things=[],g=garden(site,low),near=clearance(c)
  // ---- boards: cloth on frames of two metres and a half with a black batten, and black net above it so that no foot shows below the tables
  const board=(p:Q,q:Q,what:string,u0:number,h=1.0,net=.30)=>{
@@ -143,7 +149,7 @@ export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,c:Course,low:boole
  // The crate from the port, a palm-sized piece of the harbour under a head of grasses.
  {const p=spot([[-37,34.8],[-40,30],[-43.6,24],[-44,44]],2.2);if(p){const [x,z]=p,f=new Face(b,x,0,z,.9),w=.62;for(let i=0;i<4;i++){const q=f.turned(0,0,0,i*PI/2);cloth.quad(q.at(-w,.02,w),q.at(w,.02,w),q.at(w,1.02,w),q.at(-w,1.02,w),'crate')}b.quad(bark(),f.at(-w,1.0,w),f.at(w,1.0,w),f.at(w,1.0,-w),f.at(-w,1.0,-w));for(let i=0;i<(low?2:4);i++)l.tuft('feathergrass',x+.5*(r()-.5),.98,z+.5*(r()-.5),.9,.95,low?2:5);l.dome('petunias',[x,1.0,z],[.74,.24,.74],low?5:18,.18,{from:-.4,bloom:true,tints:[petals.violet,petals.white,petals.violet],shade:.65});things.push({x,z,r:1.1,h:1.6})}}
  // The black car, with pots of grass pushed up against its wheels.
- {const p=spot([[29.6,13.6],[31.5,16.5],[27.8,10.4],[38,20],[41,30],[-44,17]],3.5);if(p){const [x,z]=p,yaw=.34,f=new Face(b,x,0,z,yaw);car(k,cloth,x,z,yaw);for(const [u,o,w] of [[-2.0,1.45,'grass'],[-1.1,1.5,'grass'],[.15,1.42,'violet'],[1.3,1.5,'grass'],[2.1,1.38,'grass'],[2.75,.55,'pink'],[-2.9,.7,'box'],[-2.85,-.5,'grass'],[2.8,-.6,'grass'],[-1.4,-1.5,'grass'],[.3,-1.45,'violet'],[1.6,-1.5,'grass']] as const){const e=f.at(u,0,o);tub(k,e[0],0,e[2],w==='violet'?.95:.34,w,.32)}things.push({x,z,r:2.9,h:1.9})}}
+ {const p=spot([[29.6,13.6],[31.5,16.5],[27.8,10.4],[38,20],[41,30],[-44,17]],3.5);if(p){const [x,z]=p,yaw=.34,f=new Face(b,x,0,z,yaw);car(k,cloth,x,z,yaw,root);for(const [u,o,w] of [[-2.0,1.45,'grass'],[-1.1,1.5,'grass'],[.15,1.42,'violet'],[1.3,1.5,'grass'],[2.1,1.38,'grass'],[2.75,.55,'pink'],[-2.9,.7,'box'],[-2.85,-.5,'grass'],[2.8,-.6,'grass'],[-1.4,-1.5,'grass'],[.3,-1.45,'violet'],[1.6,-1.5,'grass']] as const){const e=f.at(u,0,o);tub(k,e[0],0,e[2],w==='violet'?.95:.34,w,.32)}things.push({x,z,r:2.9,h:1.9})}}
  yield
  // ---- the gate: an arch full of air, a clock and grasses in sacks on one side, the flags of the nations leaning together on the other
  {
@@ -151,8 +157,18 @@ export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,c:Course,low:boole
   // The names run round it, upright at its feet and level at the top.
   const strip=(a0:number,a1:number,s0:number,s1:number,o:number,flip:boolean)=>{const N=low?4:9,P=(q:number,R_:number):P3=>{const a=a0+(a1-a0)*q;return f.at(R_*cos(a),V+R_*sin(a),o)};for(let i=0;i<N;i++){const p=i/N,e=(i+1)/N;cloth.slice(P(p,R-.30),P(e,R-.30),P(e,R+.30),P(p,R+.30),'arch',s0+(s1-s0)*p,s0+(s1-s0)*e)}void flip}
   strip(PI*1.0,PI*.70,.0,.28,T+.012,false);strip(PI*.63,PI*.37,.36,.64,T+.012,false);strip(PI*.30,0,.72,1,T+.012,false)
+  // Behind, where the riders wait, the same names, read from that side.
+  strip(0,PI*.30,.0,.28,-T-.012,false);strip(PI*.37,PI*.63,.36,.64,-T-.012,false);strip(PI*.70,PI,.72,1,-T-.012,false)
+  // It is sewn from short lengths, and at every seam the cloth draws in a little.
+  if(!low)for(let i=1;i<12;i++){const a=PI*i/12,q=(d:number):P3=>f.at(R*cos(a+d),V+R*sin(a+d),0);b.pipe(paint('canvas',0x14243f),[q(-.006),q(.006)],T+.008,16)}
   // Ropes, sand bags and the fan that never stops.
-  for(const s of [-1,1]){b.pipe(paint('canvas',0xd9d6c8),[f.at(s*2.4,V+1.6,-.1),f.at(s*4.0,.05,-1.9)],.010,3);b.slab(paint('canvas',0x6d6653),...f.at(s*R,.10,-.62),.7,.22,.4,'b')}b.slab(paint('fibre',0xd39a1d),...f.at(-R-.1,.3,-1.2),.5,.55,.5,'b')
+  for(const s of [-1,1]){b.pipe(paint('canvas',0xd9d6c8),[f.at(s*2.4,V+1.6,-.1),f.at(s*4.0,.05,-1.9)],.010,3);
+   // Bags of sand on its feet, two and one, each lying as it fell.
+   for(const [u,v,o,t] of [[-.16,.10,-.60,.10],[.17,.10,-.66,-.22],[.02,.28,-.62,.34]] as const){const h=.26,c=cos(t)*h,e=sin(t)*h,k=.82+.3*r(),at=(q:number):P3=>f.at(s*R+u+c*q,v-.02*abs(q),o+e*q),bag=paint('canvas',0x7d7460),n=low?5:9;b.hue=[k,k,k*.96];b.pipe(bag,[at(-1),at(-.72)],.045,n,.10);b.pipe(bag,[at(-.72),at(.72)],.10,n);b.pipe(bag,[at(.72),at(1)],.10,n,.045);b.hue=undefined}}
+  // The fan: a drum of yellow plastic on two feet with a grille on either side, a hose of the same cloth into the foot of the arch, and its cable.
+  {const g=f.turned(-R-.22,0,-1.55,.5),y=paint('fibre',0xd39a1d),n=low?8:18,wire=paint('steel',0x9ba0a1),p=(u:number,v:number,o:number)=>g.at(u,v,o);b.pipe(y,[p(-.17,.33,0),p(.17,.33,0)],.27,n);b.pipe(y,[p(-.12,.33,0),p(.12,.33,0)],.285,n)
+   for(const e of [-1,1]){b.pipe(black(),[p(e*.150,.33,0),p(e*.172,.33,0)],.27,n,.235,true);if(!low){for(const q of [.07,.13,.19])b.pipe(wire,[p(e*.176,.33,0),p(e*.180,.33,0)],q,14);for(let i=0;i<6;i++){const a=i*PI/6;b.pipe(wire,[p(e*.180,.33+.24*sin(a),.24*cos(a)),p(e*.180,.33-.24*sin(a),-.24*cos(a))],.006,3)}}}
+   for(const u of [-.12,.12])g.box(black(),u-.03,u+.03,0,.08,-.25,.25,'b');b.pipe(black(),[p(0,.59,-.10),p(0,.70,-.08),p(0,.70,.08),p(0,.59,.10)],.018,low?3:6);b.pipe(m,[p(0,.42,.20),p(.02,.40,.55),f.at(-R-.02,.34,-.42)],.13,low?6:10,.15);b.pipe(black(),[p(-.1,.10,-.22),p(-.3,.015,-.7),p(-1.1,.015,-.9),p(-1.7,.015,-.3),p(-3.1,.015,-.5)],.011,3)}
   clock(k,work,cloth,27.7,60.55,PI-.35)
   for(const [u,w] of [[26.6,'grass'],[25.6,'grass'],[24.7,'violet'],[36.2,'grass'],[37.0,'white']] as const){const q=u<30?57+(u-22)*.4615+.75:60-(u-34.1)*1.18+.9;b.slab(paint('canvas',0xa88a5e),u,.26,q,.56,.52,.5,'b');l.tuft('sedge',u,.48,q,.95,1.15,low?3:7);if(w!=='grass')l.dome('petunias',[u,.52,q],[.42,.2,.4],low?4:10,.18,{from:-.3,bloom:true,tints:w==='violet'?[petals.violet]:[petals.white],shade:.65})}
   // Seven flags lean together in a rack until the ceremony, each on a white pole of its own.
