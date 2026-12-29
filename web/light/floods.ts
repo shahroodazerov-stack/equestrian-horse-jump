@@ -33,7 +33,7 @@ export const floods:Record<string,Floods>={
   mast(31,75.5,27,12,30,.9,5700),mast(-24,77,27,-14,32,.9,6100),mast(-69,37.2,27,-16,18,1.05,6000),mast(-72.5,-20,25.6,-15,-10,1.05,6300)]},
  // The club at the lagoon: four lattice masts with 24 lamps each at the corners of the eastern ring and two more at the western
  // one. Those behind the clubhouse shine over its roof, so the front of the sheets stays in the dark.
- rio:{plants:[.52,.56,.66],leaf:[.68,.70,.30],key:1,rim:2,strength:[5.0,3.2],ground:.74,beam:46,field:80,sand:[.56,.68,.56],aim:[.41,.64],open:.52,wood:[.62,64],
+ rio:{plants:[.52,.56,.66],leaf:[.68,.70,.30],key:1,rim:2,strength:[5.0,3.2],ground:.74,beam:46,field:80,sand:[.60,.625,.43],aim:[.41,.64],open:.52,wood:[.62,64],lit:[/* palms and crowns behind the house, by what they are against the black in the pictures of 2019 to 2025 */[-73,14,12,17],[-72,36,10,11],[-62,-8,9,14],[-58,69,8,10]],
   // Straw shades with a yellow bulb under the sheets, in twos. They reach the tables and no farther.
   // Under the canvas of the terrace hang the straw lamps, and on evenings of a show strips of blue light on the beam behind them, turned up into the last sheet.
   near:[...Array.from({length:7},(_,i)=>({at:[-37.4-.5*(i%2),2.85,7+6.1*i] as [number,number,number],power:.0021,kelvin:2350,size:.35,reach:9})),
@@ -58,7 +58,7 @@ export const floods:Record<string,Floods>={
  // at eight in the evening: sand nearly yellow under them, the hedge bright, black behind the roofs.
  // The poplars behind the stand on the left and the pines at the short sides stand in what spills, a dim green one can count the branches in (0001, 0010, 0041).
  barcelona:{box:[.60,.54,1.6],houses:[[37,-56.5,30.8,60,30,.80,.62]],wood:[.55,80],lit:[/* the poplars along the lane, one by one against the dark in 0004 and 0009 */[-40,20,8,30],[-40,34,9,32],[-40,48,9,30],[-50,-8,13,16],[-10,-74,20,12],[24,-76,20,12],[8,82,24,9]],key:1,rim:4,strength:[2.9,2.0],ground:1.9,beam:50,field:94,list:[
-  mast(37.4,-36,22,8,-26,1.2,4900,[12,-12,.68],[20,-52,.43],[28,-44,.21]),mast(36,-4,22,8,-2,1.2,5000,[-28,20,.44],[-20,-28,.50],[20,12,.39]),
+  mast(37.4,-36,22,8,-26,1.2,4900,[12,-12,.68],[20,-52,.43],[28,-44,.21]),mast(36.4,-11.6,22,8,-6,1.2,5000,[-28,20,.44],[-20,-28,.50],[20,12,.39]),
   mast(33.9,45,22,8,32,1.2,4800,[-20,44,.33],[12,-4,.58],[20,44,.44]),mast(-32.7,-56.6,22,-8,-30,1.2,4900,[-12,-44,.57],[-4,4,.31],[28,-28,.49]),
   mast(-36.6,6,22,-8,4,1.2,5100,[-20,-12,.36],[-20,20,.51],[-4,-28,.48]),mast(-38.4,50.5,22,-10,34,1.2,4900,[-20,44,.49],[-4,-4,.26],[28,36,.57])]},
  // The four leaning masts of the stadium at Markopoulo, fifty metres up, six lamps across and nine high. They stand outside the

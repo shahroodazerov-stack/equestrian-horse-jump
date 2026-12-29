@@ -24,7 +24,7 @@ import {flagpoles} from './real/poles'
 import type {Built,Stage} from './real/stage'
 import {frame,open,pagoda,parasol,pickets} from './real/tent'
 import {walk} from './real/terrace'
-import {Tiers,alu,black,galv} from './real/tiers'
+import {Tiers,black,galv} from './real/tiers'
 import {flowers,type Kit} from './rome-timber'
 import {paint,settle} from './surfaces'
 import * as T from 'three'
@@ -111,14 +111,15 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  {
   const edges=[x0,-13.2,0,13.2,x1],top=y0+up*(rows-1),back=z0-rows*tread
   t.rows({edges,aisle:1.2,gap:low?1.06:.52,tier:{z:z0,y:y0,rows,tread,rise:up},colour:()=>CREAM,shell:true,whole:4,full:(x,j)=>abs(x)>22&&j>6?.6:.90,hoops:0,deck:0x6f675c,ends:true})
-  b.quad(alu(),t.world([x0,y0,-.25]),t.world([x1,y0,-.25]),t.world([x1,y0,z0]),t.world([x0,y0,z0]));cloth.quad(t.world([x0,0,-.24]),t.world([x1,0,-.24]),t.world([x1,y0-.02,-.24]),t.world([x0,y0-.02,-.24]),'plain')
+  b.quad(paint('timber',0x857d70),t.world([x0,y0,-.25]),t.world([x1,y0,-.25]),t.world([x1,y0,z0]),t.world([x0,y0,z0]));cloth.quad(t.world([x0,0,-.24]),t.world([x1,0,-.24]),t.world([x1,y0-.02,-.24]),t.world([x0,y0-.02,-.24]),'plain')
   // The cloth behind the last row, a rail of steps down either end as one sees it from the ring.
   // The day comes through it from behind, so from the ring it is a brighter red than the boards, slack between its ties and in folds.
-  {const m=paint('canvas',0x8f2a50),n=low?26:104,at=(i:number,h:number):P3=>t.world([x0+(x1-x0)*i/n,top+h*(1.12-(i%4===2?.035:0)),back+.05+(i%2?.045:0)*(1-.5*h)]);for(let i=0;i<n;i++){const k=.80+.34*r()+(i%2?.08:0);b.hue=[k,k*.98,k];b.leaf(m,at(i,0),at(i+1,0),at(i+1,1),at(i,1))}b.hue=undefined}
+  {const m=paint('canvas',0x6e2140),n=low?26:104,at=(i:number,h:number):P3=>t.world([x0+(x1-x0)*i/n,top+h*(1.12-(i%4===2?.035:0)),back+.05+(i%2?.045:0)*(1-.5*h)]);for(let i=0;i<n;i++){const k=.80+.34*r()+(i%2?.08:0);b.hue=[k,k*.98,k];b.leaf(m,at(i,0),at(i+1,0),at(i+1,1),at(i,1))}b.hue=undefined}
   cloth.quad(t.world([x1,.3,back-.03]),t.world([x0,.3,back-.03]),t.world([x0,top+1.12,back-.03]),t.world([x1,top+1.12,back-.03]),'plain',9)
   for(const x of [x0,x1])for(let j=0;j<rows;j++)t.guard([x,y0+up*j,z0-tread*j+.02],[x,y0+up*j,z0-tread*(j+1)],1.08,{bars:low?9:.16,every:.8});for(const x of low?[x0,x1]:[x0,-13.2,0,13.2,x1])t.scaffold([x,z0],[x,back],q=>y0-.2+up*floor(q*(rows-1)),{bay:1.8,lift:1.6});t.scaffold([x0,back+.1],[x1,back+.1],()=>top-.2,{bay:low?7.8:2.6})
   for(const x of [-13.2,13.2]){t.stair([x,0,back-3.6],[x,top,back-.05],1.4);}
-  for(let i=0;i<(low?20:84);i++)t.person(x0+53*r()-1,0,.15-.0-.05*r()>9?0:-.02,false)
+  // Nobody stands before the first row: on photograph 626 its heads come straight up behind the board. A steward and a late comer or two walk there.
+  for(let i=0;i<(low?3:7);i++)t.person(x0+53*r()-1,0,.15-.0-.05*r()>9?0:-.02,false)
   t.shells();t.end()
   // White poles behind the last row, a flag on each, and the same on the ground before the big tent.
   const at:P3[]=[];for(let x=x1-1;x>x0;x-=3.15+.3*(r()-.5)){const p=t.world([x,0,back-.45]);at.push([p[0],0,p[2]])}flagpoles(b,print,at,{...look,h:7.1,w:1.62,turn:WIND,force:.82,flown,first:9,foot:.3})
@@ -146,7 +147,8 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  // ---- east: people at the boards, the flags, the judges on their platform, the open tent, a screen at the corner
  {
   const at:P3[]=[];for(let x=-48;x<54;x+=4.95+.4*(r()-.5))at.push([x,rise(x,far-3.4),far-3.4]);flagpoles(b,print,at,{...look,h:8.8,w:1.95,turn:WIND,force:.82,flown,first:15})
-  for(let i=0;i<(low?48:300);i++){const x=-45+99*r()**(i%3?1:.8);const z=far-1.15-2.3*r()*r()-(i%7?0:4*r());person(x,rise(x,z),z,false,(r()-.5)*.8)}
+  // They stand by the bar and in twos and threes, and long stretches of the board are empty (photograph 548).
+  const knots=Array.from({length:low?9:26},()=>-45+99*r()**.6);for(let i=0;i<(low?26:120);i++){const x=knots[floor(r()*knots.length)]+1.5*(r()-.5)*(1+r());const z=far-1.15-2.6*r()*r()-(i%7?0:4*r());person(x,rise(x,z),z,false,(r()-.5)*.8)}
   // A terrace with a bar: a white frame tent open to the ring, a second one behind it, two broad parasols, tables and lamps.
   const X=42.4,Z=far-18,bar=paint('timber',0x5b3a24),oak=paint('timber',0x9a7a55),y0=rise(X,Z)
   frame(b,X,y0,Z,0,17,13,{...look,h:2.75,rise:3.1,bay:5.7,open:'fk'});frame(b,46.6,rise(46.6,Z-12)-.05,Z-12,0,9,10,{...look,h:3.1,rise:3.4,bay:4.5,open:'k'})
@@ -173,7 +175,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  {
   for(const [x,z] of [[-52.8,41.5],[-52.6,-8],[-52.8,-54],[51.6,18],[51.4,-46],[-30,far-2.3],[34,far-2.4],[-40,61.7]]){const y=rise(x,z);for(let k=0;k<3;k++)b.pipe(black(),[[x+.42*cos(k*2.09),y,z+.42*sin(k*2.09)],[x,y+1.0,z]],.018,3);b.pipe(black(),[[x,y+.7,z],[x,y+1.75,z]],.02,4);b.slab(black(),x,y+2.05,z,.36,.62,.34)}
   for(let i=0;i<(low?18:70);i++){const z=56-138*r(),x=-51.6-2.6*r();person(x,rise(x,z),z,r()<.12,PI/2+(r()-.5)*.9)}
-  for(let i=0;i<(low?8:30);i++){const s=rail.length*r(),[x,z]=rail.at(s,2.4+.9*r());if(abs(x-GATE)<7&&z>50||z>58)continue;b.slab(paint('fibre',[0x2b2d30,0xd9d8d2,0x7a1f3b,0x3c4f63][floor(r()*4)]),x,rise(x,z)+.2,z,.7,.42,.5,'b')}
+  for(let i=0;i<(low?8:30);i++){const s=rail.length*r(),[x,z]=rail.at(s,3.1+.7*r());if(abs(x-GATE)<7&&z>50||z>58)continue;b.slab(paint('fibre',[0x2b2d30,0xd9d8d2,0x7a1f3b,0x3c4f63][floor(r()*4)]),x,rise(x,z)+.2,z,.7,.42,.5,'b')}
   for(let i=0;i<(low?10:38);i++){const x=38+30*r(),z=66+24*r();person(x,rise(x,z),z,false,6.3*r())}
   motor(b,-11.5,0,-84.6,.30,0x4a4f4e,1);const f=new Face(b,-7.4,0,-86.8,.1);cloth.quad(f.at(-.7,.05,.02),f.at(.7,.05,.02),f.at(.7,2.1,.02),f.at(-.7,2.1,.02),'name')
   // The deer of rusty plate that watches over the terrace is cut from one sheet.

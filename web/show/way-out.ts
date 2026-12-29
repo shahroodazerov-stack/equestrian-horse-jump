@@ -62,7 +62,7 @@ export function tripod(c:Course,path:readonly P[]):Tripod|undefined{
   const at:At=[x,up,-v];if(way.some(p=>{const to:At=[p[0],1.3,-p[1]];return sight(c,at,to)<.1||open(c,at,to)<.5}))continue
   // From the front at first, and with what the place is known for behind him: the way he goes against the way to the lens.
   const seen=(i:number)=>{const p=way[i],q=way[i+1],d=hypot(x-p[0],v-p[1]);return ((q[0]-p[0])*(x-p[0])+(q[1]-p[1])*(v-p[1]))/3/d}
-  const price=.75*(up-1.55)+abs(far-12)*.12+2.4*abs(seen(0)-.86)+1.3*abs(seen(3)-.45)+1.4*beside(c,at,[mid[0],1.4,-mid[1]])
+  const price=.75*(up-1.55)+abs(far-12)*.12+2.4*abs(seen(0)-.86)+1.3*abs(seen(3)-.45)+1.4*beside(c,at,[mid[0],1.4,-mid[1]])+.9*max(0,7.6-near) // Nearer than that an upright screen loses his nose or his tail.
   if(price>=cost)continue
   const flags=price+3*rides.filter(p=>posted(c,at,p[0],-p[1])||winged(c,at,p[0],-p[1])).length/rides.length;if(flags<cost){cost=flags;best={at,near}}
  }

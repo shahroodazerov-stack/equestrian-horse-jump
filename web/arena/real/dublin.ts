@@ -150,8 +150,8 @@ function grandstand(s:Stage){
  // The cloth. High at the lawn, low at the back; between two frames it hangs, and its edge draws in.
  {const n=11,w=2*half/n,zb=-24.2,skin=paint('canvas',0xdcd9cd),in_=paint('canvas',0x807f78),weld=paint('canvas',0x47463e);for(let i=0;i<n;i++){const Q=(lift:number)=>(u:number,v:number):P3=>{const sag=sin(PI*u)**1.25,z=2.95-2.05*sin(PI*u)**.85*(1-v)-(2.75-zb)*v;return [-half+(i+u)*w,H(z)+lift-sag*(.10+2.7*v*v*(1.35-v*.55)),z]};const a=Q(.05),t=Q(0);membrane(b,skin,(u,v)=>a(u,v),low?5:10,low?3:6,false,'v');membrane(b,in_,(u,v)=>t(1-u,v),low?5:10,low?4:8,false,'v')
    // The sheets are welded: two seams to the back in every bay, four across, and a wider pocket along the frame.
-   if(!low){const under=Q(-.014),strip=(p:(q:number)=>[number,number],du:number,dv:number,m:number)=>{for(let j=0;j<m;j++){const [a0,b0]=p(j/m),[a1,b1]=p((j+1)/m);b.leaf(weld,under(a0,b0),under(a1,b1),under(a1+du,b1+dv),under(a0+du,b0+dv),[1,0,0])}}
-    for(const u of [.335,.665])strip(q=>[u,.985*q],.0055,0,8);for(const v of [.2,.4,.6,.8])strip(q=>[.985*q,v],0,.0022,10);strip(q=>[.0,.985*q],.028,0,8);strip(q=>[.972,.985*q],.028,0,8)}}
+   if(!low){/* A seam lies on the facets of the sheet and not on the curve they stand for: between two corners it sank into the cloth. */const true_=Q(-.018),under=(u:number,v:number):P3=>{const f=min(9,floor(u*10+1e-6)),g=min(7,floor(v*8+1e-6)),p=u*10-f,q=v*8-g,A=true_(f/10,g/8),B=true_((f+1)/10,g/8),C=true_(f/10,(g+1)/8),D=true_((f+1)/10,(g+1)/8);return [0,1,2].map(k=>p+q<=1?A[k]+(B[k]-A[k])*p+(C[k]-A[k])*q:D[k]+(C[k]-D[k])*(1-p)+(B[k]-D[k])*(1-q)) as unknown as P3},strip=(p:(q:number)=>[number,number],du:number,dv:number,m:number)=>{for(let j=0;j<m;j++){const [a0,b0]=p(j/m),[a1,b1]=p((j+1)/m);b.leaf(weld,under(a0,b0),under(a1,b1),under(a1+du,b1+dv),under(a0+du,b0+dv),[1,0,0])}}
+    for(const u of [.335,.665])strip(q=>[u,q],.0055,0,8);for(const v of [.2,.4,.6,.8])strip(q=>[q,v],0,.0022,10);strip(q=>[.0,q],.028,0,8);strip(q=>[.972,q],.028,0,8)}}
   for(let i=0;i<=n;i++){const x=-half+i*w,c=(z:number,q:number):P3=>[x,H(z)+q,z]
    // A lattice over every seam, a mast of four legs on it, stays to the front tube.
    b.bar(steel,c(2.9,.55),c(-13,.75),.14,.16,false);b.bar(steel,c(2.9,.12),c(-23.8,.12),.12,.14,false);if(!low)for(let j=0;j<8;j++)b.bar(steel,c(2.6-j*1.95,j%2?.55:.15),c(.65-j*1.95,j%2?.15:.6),.05,.05,false)
@@ -319,7 +319,8 @@ function edge(s:Stage,line:Line){
 function lawn(s:Stage):NonNullable<Built['things']>{
  const things:NonNullable<Built['things']>=[],near=track(s.c),free=(x:number,z:number,r:number)=>near(x,z)>r,{k,end}=works(s,119,[512,512]),{b,low,print,r}=k,g=garden(s.site,low,9)
  {const x=-13,z=-42,oval=(R:number,q:number,n=low?14:26):Corner[]=>Array.from({length:n},(_,i)=>{const a=i*2*PI/n;return [x+q*cos(a)*(1+.06*sin(a*3)),z+R*sin(a)*(1+.05*cos(a*2))]})
-  const rim=oval(6.8,2.5),stone=paint('stone',0x7d6a58);rim.forEach((p,i)=>{const q=rim[(i+1)%rim.length];b.bar(stone,[p[0],.16,p[1]],[q[0],.16,q[1]],.34,.4+.06*sin(i*5),false)});g.bed(oval(6.5,2.2),{leaf:'geranium',flower:['dahlias','salvia','geraniums','salvia','marigolds'],tints:[0x7a2436,0x5c2a3c,0xa8322e,0x6d3b52,0xc9a04a],h:.78,s:.36,gap:low?.6:.36,y:.12})
+  const rim=oval(6.8,2.5),stone=paint('stone',0x7d6a58);// Kerbs cut to meet at every bend, each laid a finger higher or lower than the next.
+  const edge=(q:Corner,o:number,y:number):P3=>{const l=hypot(q[0]-x,(q[1]-z)*.42)||1;return [q[0]+(q[0]-x)/l*o,y,q[1]+(q[1]-z)*.42/l*o]};rim.forEach((p,i)=>{const q=rim[(i+1)%rim.length],y=.33+.022*sin(i*5);b.quad(stone,edge(p,-.15,y),edge(q,-.15,y),edge(q,.15,y),edge(p,.15,y));b.quad(stone,edge(q,.17,-.06),edge(p,.17,-.06),edge(p,.15,y),edge(q,.15,y));b.quad(stone,edge(p,-.15,.05),edge(q,-.15,.05),edge(q,-.15,y),edge(p,-.15,y));const e=edge(p,.15,0),f=edge(p,-.15,0);b.bar(paint('stone',0x4a3f35),[e[0],y+.001,e[2]],[f[0],y+.001,f[2]],.014,.006,false)});g.bed(oval(6.5,2.2),{leaf:'geranium',flower:['dahlias','geraniums','geraniums','dahlias','marigolds'],tints:[0x7a2436,0x9c2f44,0xa8322e,0x8a3048,0xc9a04a],h:.78,s:.36,gap:low?.6:.36,y:.12})
   for(const [u,v,R,h] of [[-4.6,.4,.7,1.15],[-2.2,-.7,.6,.95],[1.6,.6,.8,1.25],[4.2,-.4,.65,1.05],[.1,-.9,.5,.8]] as const)g.dome(x+v,z+u,R,h)
   for(const [i,t] of ['GBR','IRL','NED'].filter(drawn).entries())flying(k,t,x+.2*(i%2),0,z-3.2+i*3.2,10.8,[.86,-.5],2.3)
   // Two heads of horses, carved from oak and oiled every spring, back to back at the ends of the bed.
@@ -332,7 +333,7 @@ function lawn(s:Stage):NonNullable<Built['things']>{
   things.push({x:x+1.2,z:z+9.4,r:1.0,h:3.4})}
  // The old bank: a long back of turf between two low hedges, with two benches of split logs before it.
  {const Z=43,h=(x:number,z:number)=>{const u=abs(x-0)/12.2,v=abs(z-Z)/2.7;return u>1.02||v>1.02?-.3:.82*(1-u**6)*(1-v**4)+.01};mound(s.root,turfed('ballsbridge',{as:'dublin',wild:.25,mown:0,bare:0x7f7350}),{x0:-13,x1:13,z0:Z-3.2,z1:Z+3.2,nx:low?18:44,nz:low?8:16,h,name:'Old bank'});for(const e of [-1,1])g.hedge([-11,Z+e*2.5],[11,Z+e*2.5],.62,.86,{piece:low?6:2.4})
-  for(const x of [-3.4,2.6]){const m=paint('timber',0x8b7a63);b.bar(m,[x-1.1,.46,Z-4.3],[x+1.1,.46,Z-4.3],.42,.09,false);for(const e of [-.8,.8])b.slab(m,x+e,.21,Z-4.3,.16,.42,.34,'tb');b.bar(m,[x-1.1,.82,Z-4.05],[x+1.1,.82,Z-4.05],.06,.2,false)}
+  for(const x of [-3.4,2.6]){const m=paint('timber',0x8b7a63);b.bar(m,[x-1.1,.46,Z-4.3],[x+1.1,.46,Z-4.3],.42,.09,false);for(const e of [-.8,.8])b.slab(m,x+e,.21,Z-4.3,.16,.42,.34,'tb');for(const e of [-.82,.82])b.bar(m,[x+e,.06,Z-4.0],[x+e*1.01,.97,Z-3.90],.10,.075,false);b.bar(m,[x-1.1,.84,Z-3.98],[x+1.1,.83,Z-3.98],.055,.2,false)}
   for(const x of [-8,0,8])things.push({x,z:Z,r:4.5,h:1.4})}
  // Stewards and a gardener who wait for the next rider.
  for(const q of [[-9,-34],[-9.6,-49],[19,49],[-22,20]] as Corner[])if(free(q[0],q[1],2.4)){k.person(q[0],0,q[1],false,r()*6);k.person(q[0]+.9,0,q[1]+.4,false,r()*6)}

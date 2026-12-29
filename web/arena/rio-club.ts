@@ -7,6 +7,7 @@ import {round as walk,type Floor} from '../../content/small'
 import type {P3} from './body'
 import {Face,membrane} from './joinery'
 import {clear} from './parts'
+import {Leaves} from './planters-leaves'
 import {garden,lot} from './real/garden'
 import type {Works} from './real/works'
 import {hedge} from './ring-props'
@@ -27,7 +28,7 @@ let baked:T.MeshStandardMaterial|undefined
 function clay(low:boolean){
  if(baked)return baked
  const S=low?512:1024,C=16,R=8,col=new Uint8Array(S*S*4),nor=new Uint8Array(S*S*4),h=new Float32Array(S*S),n2=(x:number,y:number,k:number)=>{const i=floor(x),j=floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g),q=(a:number,b:number)=>lot(((a%k)+k)%k,((b%k)+k)%k,k);return (q(i,j)*(1-u)+q(i+1,j)*u)*(1-v)+(q(i,j+1)*(1-u)+q(i+1,j+1)*u)*v}
- const tones=[[176,104,68],[158,88,58],[190,122,82],[142,78,54],[128,74,54],[201,140,98],[112,70,54],[168,96,60]]
+ const tones=[[192,130,90],[168,108,74],[206,148,108],[140,90,64],[112,76,58],[216,162,122],[92,64,52],[182,118,80]]
  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
   // y runs up the roof. A cover sits on two pans and starts a little higher than they do.
   const u=x/S*C,o=((u%1)+1)%1-.5,cover=abs(o)<.31,c=floor(u),w=y/S*R+(cover?.12:.0)+.07*(lot(c,cover?1:2,5)-.5),r=floor(w),v=w-r,id=lot(c,((r%R)+R)%R,cover?3:4),t=tones[floor(id*7.99)],q=o/.31,e=(((u+.5)%1)+1)%1-.5
@@ -90,12 +91,12 @@ export const terrace=.45,house={wall:-48.6,porch:-44.9,wing:-47.1,z0:16.9,z1:44.
 export function clubhouse(k:Works,g:Garden,dine:Dine,night:boolean){
  const {b,low}=k,H=house,Y=terrace,W=white(),N=trim(),R=new Tiled(k),F=new Face(b,0,Y,0,PI/2),u=(z:number)=>-z,fascia=paint('timber',0x2b2f45),under=paint('timber',0x5a4433)
  // The fronts of the wings stand half under the sheets, so they are laid in fields. At night the light there comes from the straw lamps.
- const front=(z0:number,z1:number,h:number)=>{const m=round((z1-z0)/2.3),v=[-.4,1,2.4,h];for(let i=0;i<m;i++)for(let j=0;j<3;j++){const z=z0+(z1-z0)*i/m,e=z+(z1-z0)/m;if(night&&z>awning.z0-1&&z<awning.z1)b.hue=[1,.83,.66];F.sheet(W,u(e),v[j],u(z),v[j+1],H.wing);b.hue=undefined}}
+ const front=(z0:number,z1:number,h:number)=>{const m=round((z1-z0)/2.3),v=[-.4,1,2.4,h];for(let i=0;i<m;i++)for(let j=0;j<3;j++){const z=z0+(z1-z0)*i/m,e=z+(z1-z0)/m;if(night)b.hue=z>awning.z0-1&&z<awning.z1?[.50,.40,.31]:[.70,.70,.68];F.sheet(W,u(e),v[j],u(z),v[j+1],H.wing);b.hue=undefined}}
  // The body, its two wings before it, and the floor of the porch one step above the garden.
  F.box(W,u(H.south),u(H.north),-.4,3.4,H.back,H.wall,'bt');for(const [z0,z1,h] of [[H.north,H.z0-.2,3.8],[H.z1+.4,H.south,4.4]] as const){F.box(W,u(z1),u(z0),-.4,h,H.wall,H.wing,'bkf');front(z0,z1,h);F.box(N,u(z1)-.02,u(z0)+.02,-.4,.55,H.wall,H.wing+.03,'bk');F.box(N,u(z1)-.02,u(z0)+.02,h-.22,h,H.wall,H.wing+.04,'bk')}
  F.box(paint('stone',0x9d8a78),u(H.z1),u(H.z0),-.4,.26,H.wall,H.porch+.75,'b');F.box(paint('brick',0x8d4d38),u(H.z1),u(H.z0),.26,.28,H.wall,H.porch+.75,'b')
  // The room behind the pillars lies in shade: cream walls with a navy foot, tall doors, whatever hangs there.
- F.sheet(paint('render',night?0xcfb192:0xcfc3a9),u(H.z1),.28,u(H.z0),3.4,H.wall+.03);F.box(N,u(H.z1),u(H.z0),.28,.92,H.wall,H.wall+.05,'k');for(let i=0,z=H.z0+2.2;z<H.z1-1.5;z+=4.05,i++){const q=new Face(b,H.wall+.05,Y,z,PI/2);if(i%3===1)sash(k,q,0,1.1,1.5,1.5);else door(k,q,0,1.7,2.4,.28)}
+ F.sheet(paint('render',night?0x94785c:0xcfc3a9),u(H.z1),.28,u(H.z0),3.4,H.wall+.03);F.box(N,u(H.z1),u(H.z0),.28,.92,H.wall,H.wall+.05,'k');for(let i=0,z=H.z0+2.2;z<H.z1-1.5;z+=4.05,i++){const q=new Face(b,H.wall+.05,Y,z,PI/2);if(i%3===1)sash(k,q,0,1.1,1.5,1.5);else door(k,q,0,1.7,2.4,.28)}
  // ---- square pillars with a navy band under their heads, a planted pot at the foot of each ----
  const n=6,P=paint('render',0xf0eee6);for(let i=0;i<=n;i++){const z=H.z0+.7+(H.z1-H.z0-1.3)*i/n,q=new Face(b,H.porch,Y,z,PI/2);q.box(P,-.27,.27,.2,2.76,-.27,.27,'bt');q.box(N,-.31,.31,2.42,2.50,-.31,.31,'');q.box(P,-.33,.33,2.66,2.80,-.33,.33,'');lantern(k,q,0,1.62,.27)
   if(i<n){const c=[H.porch+1.15+.2*lot(i,5),z+.75+.3*lot(i,6)] as const,m=paint('render',0xdedbd0);b.turn(m,c[0],c[1],[[.17,Y],[.28,Y+.5],[.25,Y+.5],[.24,Y+.44],[0,Y+.44]],low?5:4,[0,1,0],undefined,PI/4,PI/4+2*PI);g.row([c[0]-.08,c[1]-.1],[c[0]+.08,c[1]+.1],{leaf:i%3?'fern':'croton',h:.8+.4*lot(i,8),wide:.2,thick:12,y:Y+.44,cards:6})}}
@@ -103,7 +104,7 @@ export function clubhouse(k:Works,g:Garden,dine:Dine,night:boolean){
  // ---- the roofs: one long slope from the ridge down over the porch, the wings a hand higher with their own ----
  R.hip(F,{u0:u(H.z1+1.2),u1:u(.6),o0:H.back-.6,o1:-43.6,v:3.42,rise:4.2,trim:fascia,under})
  R.hip(F,{u0:u(H.south+.7),u1:u(H.z1-5),o0:-63.4,o1:H.wing+.85,v:4.42,rise:2.9,trim:fascia,under});R.hip(F,{u0:u(8.4),u1:u(H.north-.7),o0:-62.6,o1:H.wing+.85,v:3.82,rise:2.3,trim:fascia,under})
- k.shades.push((x,y,z,ny)=>x>H.wall-.2&&x<H.porch+1.3&&z>H.z0-.4&&z<H.z1+.4&&y<3.9?(night?.13:.16)+(night?.2:.5)*max(0,(x-H.wall)/(H.porch+1.3-H.wall)-.35)*(ny<0?.6:1):undefined)
+ k.shades.push((x,y,z,ny)=>x>H.wall-.2&&x<H.porch+1.3&&z>H.z0-.4&&z<H.z1+.4&&y<3.9?(night?.08:.16)+(night?.2:.5)*max(0,(x-H.wall)/(H.porch+1.3-H.wall)-.35)*(ny<0?.6:1):undefined)
  // ---- the wings: a door beside the porch, windows after it, an iron lantern at the corner ----
  {const q=new Face(b,H.wing,Y,48.2,PI/2);door(k,q,0,1.2,2.4,.3);sash(k,q,-2.5,1.6,1.3,1.6);sash(k,q,-6.2,1.6,1.3,1.6);lantern(k,q,-4.4,2.35,0);q.box(paint('stone',0xa09484),-1.2,1.2,-.4,.15,0,1.2,'b')}
  {const q=new Face(b,H.wing,Y,7.6,PI/2);door(k,q,-5.2,1.2,2.4,.3);sash(k,q,-1.6,1.2,1.3,1.6);sash(k,q,2.2,1.2,1.3,1.6);door(k,q,5.6,1.2,2.4,.3);lantern(k,q,-7.6,2.35,0)}
@@ -135,7 +136,7 @@ export function sheets(k:Works,dine:Dine,night:boolean){
  const {b,low}=k,A=awning,Y=terrace,M=paint('steel',navy),C=paint('canvas',0xe4e3dc),D=paint('canvas',0xcfd0cb),rope=paint('timber',0x6f675a),n=10,L=A.z1-A.z0,Z=(t:number)=>A.z0+L*t
  // Between two frames the sheet hangs through, and it is never pulled equally tight. Every length has been washed as often as it has.
  const lay=(z0:number,z1:number,x0:number,x1:number,y0:number,y1:number,w:number)=>{for(let i=0;i<w;i++){const a=z0+(z1-z0)*i/w,c=z0+(z1-z0)*(i+1)/w,d=low?0:.09+.10*lot(i,w,round(x0)),g=(.90+.13*lot(i,w,3))*(night?.72:1),P=(o:number)=>(t:number,v:number):P3=>[x0+(x1-x0)*v,y0+(y1-y0)*v-d*sin(PI*t)*(.30+.70*sin(PI*v))-(low?0:.05*sin(PI*t)*(1-v)**4+.014*sin(t*19+v*5+i))-o,c+(a-c)*t]
-   b.hue=[g,g*(.985+.02*lot(i,w,4)),g*(.95+.05*lot(i,w,5))];membrane(b,C,P(0),low?1:6,low?1:5,false);membrane(b,D,(t,v)=>P(.012)(t,1-v),low?1:6,low?1:5,false);b.hue=undefined
+   b.hue=[g*(night?.80:1),g*(.985+.02*lot(i,w,4)),g*(night?1.10:.95)+.05*g*lot(i,w,5)];membrane(b,C,P(0),low?1:6,low?1:5,false);membrane(b,D,(t,v)=>P(.012)(t,1-v),low?1:6,low?1:5,false);b.hue=undefined
    // Two lengths are laced to each other over the frame, with rope through eyelets.
    if(i&&!low){const at=(v:number,o:number):P3=>[x0+(x1-x0)*v,y0+(y1-y0)*v+.03,a+o];b.pipe(rope,[at(0,0),at(.5,.01),at(1,0)],.013,4);for(let q=0;q<12;q++)b.bar(rope,at((q+.2)/12,-.06),at((q+.7)/12,.06),.012,.012,false)}}
   for(const z of [z0,z1])b.pipe(M,[[x0,y0+.02,z],[x1,y1+.02,z]],.035,low?4:6)}
@@ -158,7 +159,38 @@ export function sheets(k:Works,dine:Dine,night:boolean){
   b.turn(S,X,q,[[.09,y+.33],[.175,y+.2],[.19,y+.05],[.16,y]],low?6:10);lamp(k.stage.root,X,y+.14,q,.10,.14,.10)}
  if(glow.length)k.stage.root.add(straw(glow,low))
  // Under the sheets, but not on them: what looks up from below has less, what looks out has more.
- k.shades.push((x,y,z,ny)=>x<A.front&&x>-47&&z>A.z0&&z<A.z1&&y<min(slope(x),5.6)+(ny<-.3?.2:-.32)?(ny<-.3?night?.34:.75:(night?.2:.42)+.3*max(0,1-(A.front-x)/2.4)):undefined)
+ k.shades.push((x,y,z,ny)=>x<A.front&&x>(night?-47.3:-47)&&z>A.z0&&z<A.z1&&y<min(slope(x),5.6)+(ny<-.3?.2:-.32)?(ny<-.3?night?.34:.75:(night?.10:.42)+(night?.2:.3)*max(0,1-(A.front-x)/2.4)):undefined)
+}
+// The tree at the corner of the house (photograph of February 2026): it forks at the knee into half a dozen thin grey stems that lean apart, and from
+// the height of the door on it is one loose dome of narrow leaves in flat layers, yellow green where the sun gets to them, with two shoots above the rest.
+export function slender(k:Works,root:T.Object3D,x:number,z:number){
+ const {b,low}=k,bark=paint('timber',0x8a8272),l=new Leaves(low,29),r=(i:number,j=0)=>lot(i,j,83),tint=new T.Color(),stems=Array.from({length:6},(_,i)=>{const a=i*1.05+.5*r(i,1),q=(m:number,y:number):P3=>[x+m*cos(a+.10*y)+.06*sin(y*3+i),terrace+y,z+m*sin(a+.10*y)];return {a,q,line:[q(.10,0),q(.18,.5),q(.42+.2*r(i,2),1.25),q(.80+.3*r(i,3),2.1),q(1.15+.3*r(i,4),2.9)]}})
+ for(const [i,{line}] of stems.entries())for(let j=0;j<4;j++)b.pipe(bark,[line[j],line[j+1]],.062-.011*j-.004*(i%3),low?4:6)
+ const n=low?34:88,each=low?26:44
+ for(let i=0;i<n;i++){
+  const v=(i+.5)/n,a=i*2.39996+.5*r(i,5),spire=i>=n-6,R=spire?.35+.3*r(i,6):2.75*sqrt(max(0,1-((v-.16)/.92)**2))*(i%3===0?.45:.78+.30*r(i,6)),c:P3=spire?[x+(i%2?1.25:-.9)+.5*(r(i,7)-.5),terrace+4.25+.30*((n-i)>>1)+.3*r(i,16),z+(i%2?-.8:.7)+.5*(r(i,17)-.5)]:[x+R*cos(a),terrace+2.25+2.55*v+.35*(r(i,8)-.5)-.10*R,z+R*sin(a)]
+  // The bough comes from the stem that leans this way.
+  const s=stems.reduce((p,q)=>cos(q.a+.25-a)>cos(p.a+.25-a)?q:p),f=s.line[r(i,9)<.5?3:4];if(!low)b.pipe(bark,[f,[(f[0]+c[0])/2,(f[1]+c[1])/2+.12,(f[2]+c[2])/2],[c[0],c[1]-.08,c[2]]],.013,3)
+  const wide=(spire?.26:.66)+.30*r(i,10),flat=spire?.40:.20+.14*r(i,11),tone=.80+.36*r(i,12),up=(c[1]-terrace-2.1)/3
+  for(let j=0;j<each;j++){
+   const e=r(j,i+100),t=j*2.39996+i,w=sqrt((j+.5)/each),y=(e-.45)*2*flat*sqrt(1-.8*w*w),p:P3=[c[0]+wide*w*cos(t),c[1]+y,c[2]+wide*w*sin(t)],ox=p[0]-x,oz=p[2]-z,o=hypot(ox,oz)||1,edge=min(1,o/2.6),light=max(0,min(1,.18+.55*up+.35*(e-.3)+.22*edge)),young=r(j,i+300)<.16+.5*light*up,g=tone*(.42+.62*light)
+   tint.setRGB((young?1.55:1.02)*g,(young?1.42:1.00)*g,(young?.66:.72)*g)
+   l.twig('bambooT',p[0],p[1],p[2],[ox/o*.8+(r(j,i+500)-.5)*1.3,.10+.40*r(j,i+700)+.5*up*(spire?2.4:.5),oz/o*.8+(r(j,i+900)-.5)*1.3],(low?.95:.56)*(.65+.7*r(j,i+1100)),(r(j,i+1300)-.5)*1.9,{sag:.62*(1-.7*up),out:[ox/o*.4,.9,oz/o*.4],n:[ox/o*.7,.45+.5*up,oz/o*.7],ao:min(1,.46+.54*light),sway:.18+.30*edge,tint})
+  }
+ }
+ const m=l.build();m.name='The tree at the corner of the house';m.castShadow=true;root.add(m)
+}
+// Before the left wing one bush is clipped as round as a mill stone, higher than a table and wider than two people can reach round. The shears go over
+// it in arcs, so its edge is soft and its top not quite level, and between the leaves of the side it is dark.
+export function drum(root:T.Object3D,x:number,z:number,y:number,R:number,h:number,low:boolean){
+ const l=new Leaves(low,31),tint=new T.Color(),r=(i:number,j:number)=>lot(i,j,87),lump=(a:number,v:number)=>.022*sin(a*3+1)+.018*sin(a*7+v*5)+.014*sin(a*13-v*9),profile=[[0,.955],[.80,.965],[.93,.94],[.965,.86],[.965,.45],[.93,.05],[.90,0]]
+ const core=new T.Mesh(new T.LatheGeometry(profile.map(([q,v])=>new T.Vector2(q*R*.97,v*h*.97)).reverse(),low?14:28),new T.MeshStandardMaterial({color:0x1d2c12,roughness:1}));core.position.set(x,y,z);core.name='Round hedge, inside';core.castShadow=core.receiveShadow=true;root.add(core)
+ const side=2*PI*R*h,top=PI*R*R,step=low?.030:.0052
+ const leaf=(p:P3,N:P3,k:number,edge:number,wave:number)=>{const deep=r(k,2)*r(k,3),young=r(k,4)<.20+2*wave?1:0,g=(.70+.42*r(k,5))*(1-.5*deep)*(.80+.55*edge**3)*(1+4*wave);tint.setRGB((young?1.30:.80)*g,(young?1.32:.94)*g,(young?.80:.74)*g)
+  l.twig('boxT',p[0]-N[0]*(.03+.07*deep),p[1]-N[1]*(.03+.05*deep),p[2]-N[2]*(.03+.07*deep),[N[0]*.8+(r(k,6)-.5),.55+.7*N[1]+(r(k,7)-.5)*.6,N[2]*.8+(r(k,8)-.5)],(low?.85:.36)*(.7+.6*r(k,9)),r(k,10)*PI,{n:[N[0]*.85,.28+N[1]*.7,N[2]*.85],ao:min(1,(.50+.44*edge)*(1-.4*deep)),sway:.08,tint})}
+ let k=0;for(let i=0,n=round(side/step);i<n;i++,k++){const a=i*2.39996,t=sqrt((i+.5)/n)*.93,w=lump(a,t),q=R*(1+w);leaf([x+q*cos(a),y+h*t,z+q*sin(a)],[cos(a),t>.84?.6:.05,sin(a)],k,t,w)}
+ for(let i=0,n=round(top/step);i<n;i++,k++){const a=i*2.39996,t=sqrt((i+.5)/n)*.98,w=lump(a,t*3),q=R*t;leaf([x+q*cos(a),y+h*(1-.045*t**10+.5*w),z+q*sin(a)],[cos(a)*t*t*.5,1,sin(a)*t*t*.5],k,1,w)}
+ const m=l.build();m.name='Round hedge before the wing';root.add(m)
 }
 // ---------------------------------------------------------------- the other ring
 // A hall of brown steel, 68 by 39 m: sand below, a gallery with glass along the front, a band of slats round the roof, and

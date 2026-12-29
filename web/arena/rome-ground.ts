@@ -67,7 +67,7 @@ export const cypresses:[number,number,number,number,string][]=[
  [71.6,-28.1,27,6.2,'cypress6'],[51,-37,30,7.4,'cypress6'],[30,-35.8,19.5,5.8,'cypress4'],[3.7,-35.6,12.5,2.6,'cypress5'],[-19.4,-35.6,18,5.2,'cypress6'],[-46.9,-35.6,14.5,4.3,'cypress6'],[-70.6,-29.2,28,10.8,'cypress7'],[-83,-9.4,20.5,5.3,'cypress6'],[-84.6,10.6,14,2.9,'cypress5']]
 // Umbrella pines and holm oaks, [s, t, radius of the crown, height]. The crowns were read from above.
 const pines=[-97,66,6,19,-90,63,6,17,-83,64,6,20,-78,72,6,22,-70,81.5,5.5,28,-60,62,3.6,13,-67,63.5,3,12,-52,61,4.4,17,-44.5,62,5,19,-38,59.5,5.6,18,-30,60.5,6,20,-22,61.5,6.2,18,-34,66.6,5,25.5,-3,57.6,4.6,17,5,57,5.2,18,13,55.5,5,17,19.5,56,4,15,26,54.6,3.6,13,24,91,6.4,24,83.6,-45.0,3.4,22,14,78.5,5,19,46.5,88,3.6,16,47,77,4.2,18,62,76,3.6,17,71,75.5,3.2,15,53,65.5,2.8,12,66,64,3.2,14,72,87,3.4,17,91,88,4.4,18,107,81,6,22,104,73,6,21,101,64,6,20,111,54,6,22,93,50,4.2,17,101,48,4.4,18,108,46,3.4,16,115,64,4.4,18,
- -88,-51.5,3.6,14,-80,-54,3.6,15,-73.5,-55,4,16,-65,-54,3.2,14,-59,-56,3.4,15,-43,-55.5,4,16,-36.5,-57,3.6,16,-23,-54,3,13,-16,-54.5,3.4,15,-9,-54.5,3.4,14,-1,-55,3.6,15,7,-56,4,17,-35,-63.5,5.2,20,-26,-66.5,5,19,-29,-74.5,4.2,18,-1,-63,4.2,18,10,-63,7,22,17.5,-55,4.4,18,27,-54.5,6,20,43,-55.5,5.4,19,53,-55,5.6,19,31,-63,4.4,21,40,-63.5,6,22,40,-73.5,6.4,23,60,-67.5,3.2,15,69,-60,3.4,16,85.5,-64.5,4.4,18,85,-47.6,4.6,18.5,-73,-77,6,21,-58,-91,7,22,-46,104,5.6,30,-37,102,6,31,-4,98.5,5.4,21,35,104,5.4,20,43,105,5.2,20,81,103,5.4,19]
+ -88,-51.5,3.6,14,-80,-54,3.6,15,-73.5,-55,4,16,-65,-54,3.2,14,-59,-56,3.4,15,-43,-55.5,4,16,-38,-57,3.6,16,-32.5,-55,3.2,15,-30,-54.5,3.2,14.5,-13.5,-54.5,2.4,10,-3.2,-55,3.4,14.5,7,-56,4,17,-35,-63.5,5.2,20,-30,-66.5,5,27.5,-29,-74.5,4.2,18,-1,-63,4.2,18,10,-63,7,22,17.5,-55,4.4,18,27,-54.5,6,20,43,-55.5,5.4,19,53,-55,5.6,19,31,-63,4.4,21,40,-63.5,6,22,40,-73.5,6.4,23,60,-67.5,3.2,15,69,-60,3.4,16,85.5,-64.5,4.4,18,85,-47.6,4.6,18.5,-73,-77,6,21,-58,-91,7,22,-46,104,5.6,30,-37,102,6,31,-4,98.5,5.4,21,35,104,5.4,20,43,105,5.2,20,81,103,5.4,19]
 const oaks=[-107,66,4.4,13,-88,74.5,5,14,-19,66.5,1.9,5.2,-9,68.5,1.6,4.4,56,105,3.4,10,60,103,3.2,9,92,97,6.2,15,-85,-65,4.4,13,-83.5,-76,4.6,14,-70,-90,8.6,17,-78,-99,6.4,16,-62,-104,6.4,16,-85.5,-88,6,16,
  98,-46,6.2,16,91,-43,5.6,15,82,-67,6.4,16,93,-66,7,18,101,-71,6.2,16,111,-68,7,17,116,-60,6.2,16,113,-80,7.2,18,85,-79,6.2,16,103,-85,6.4,17,109,-91,6.2,16,75,-92,6.4,15,83,-96,6.4,16,72,-107,5.4,15,85,-106,7,17,105,-104,7,17,122,-103,7,17,125,-88,6.2,16,60,-104,4.2,12,
  104,-34,5,15,108,-26,6.2,17,113,-14,5.6,16,106,-15,4.6,14,112,-2,6,17,107,8,5,15,113,20,6.4,17,106,29,5.6,16,115,36,6,17,121,8,6.4,17,122,-22,6.4,18,122,28,6,17,120,46,6.4,17,125,-40,7,18,113,-44,5.6,15,120,-54,6.4,16,100,37,4.6,13]
@@ -78,31 +78,33 @@ const fresh=[-67,96,5.5,14,-70,110,9,17,-95,94,6.4,15,-103,108,6.4,16,-88,112,6.
 const avenue=[-103,-108,9,-101,-96,10,-102,-84,9.6,-100.5,-78,8.6,-102,-72,10,-104,-65,10,-103,-46,10.4,-104,-32,11,-103.5,-20,11.5,-104,-8,11,-103,3,12,-104,14,11,-103,26,11.6,-104,38,11,-103,54,11.6,-106,79,12,-105,90,12,-106,101,12,-91,-59,9,-92,-71,10,-92,-101,11]
 const wall=(r:()=>number)=>{const p:number[]=[];for(let t=-112;t<118;t+=7.4)for(let k=0;k<2;k++){const s=-113-k*8-4*r(),T=t+5*(r()-.5);if(T>22&&T<48&&s<-114)continue;p.push(s,T,4.4+2*r(),13.5+4.5*r()+k*1.5)}return p}
 // Holm oaks are greyer and browner than an oak in the north. On the flat crowns of the pines the sun lies nearly white.
-const hue:Partial<Record<Plant['kind'],readonly [number,number,number]>>={olive:[1.36,1.52,1.24],cypress:[1.95,2.10,1.36],pine:[2.02,2.06,2.10]}
+const hue:Partial<Record<Plant['kind'],readonly [number,number,number]>>={olive:[1.36,1.52,1.24],pine:[1.44,1.60,1.62]}
 // Seen from the road: old pines and cypresses that stand by themselves on the rise behind the wood and look over all of it.
 // [s, t, height, width], the taller half of them bare up to the crown.
 const above=[126,46,29,13,131,41,30,11,133,26,33,10.5,128,6.5,30,10,131,-13,30,10,133,-55,30,12,128,-66,29,14,126,-75,28,13],dark=[129,-32,30,5.4,131,-37.5,27,4.6,133,-42,32,5.2]
 // The wood of the villa closes behind the house of Raffaello and beside it: holm oaks nearly as high as the pines before them, [s, t, radius, height].
 const deep=[-66,-118,7,19,-52,-112,7.5,18.5,-45,-124,6.5,23.5,-38,-108,7,18,-27,-117,7.6,19.5,-20,-103,6.6,17,-15,-124,6.6,24.5,-8,-112,7.4,19,3,-124,7.6,20,12,-118,6.4,23,22,-126,7.6,20.5,33,-118,7,19,41,-128,6.6,24,52,-116,7.4,19.5,-70,-104,6.8,17.5]
+// Three of the eighteen are full of old cones, open and brown beside the green ones (photographs 868, 1740 and 2766).
+const BROWN=[2,8,15]
 export function trees(){
- const list:(Omit<Plant,'y'>&{up?:number})[]=[],r=rand(1932),d=()=>0,put=(kind:Plant['kind'],name:string,s:number,t:number,h:number,w:number,tint:number,lean=0)=>{const [x,z]=at(s,t);list.push({kind,name,x,z,h,w:w/2,yaw:r()*6.283,tint,lean,up:0,dye:hue[kind]});return d}
+ const list:(Omit<Plant,'y'>&{up?:number})[]=[],r=rand(1932),d=()=>0,put=(kind:Plant['kind'],name:string,s:number,t:number,h:number,w:number,tint:number,lean=0)=>{const [x,z]=at(s,t);list.push({kind,name,x,z,h,w:w/2,yaw:r()*6.283,tint,lean,up:0,dye:hue[kind]??[1,1,1]});return d}
  // The two broad ones on the side of the public stand before the wood and are browner and a third darker than the others (photograph 868).
  // Their boughs begin at the height of a man's hip, so they stand a little deeper than they were grown.
  const sunk:Record<string,number>={cypress4:.045,cypress6:.09}
- cypresses.forEach(([s,t,h,w,n])=>{const q=sunk[n]??0;put('cypress',n,s,t,h*(1+q),w,1.02+.32*r());list.at(-1)!.up=-h*q;if(h>26&&s>0)list.at(-1)!.dye=h>29?[1.42,1.38,.88]:[1.55,1.60,1.02]})
+ cypresses.forEach(([s,t,h,w,n],i)=>{const q=sunk[n]??0;put('cypress',n,s,t,h*(1+q),w,1.02+.32*r());list.at(-1)!.up=-h*q;if(h>26&&s>0)list.at(-1)!.dye=h>29?[.92,.87,.72]:[1.03,1.03,.85];if(BROWN.includes(i))list.at(-1)!.dye=[1.22,.90,.81]})
  // On the side of Raffaello the crowns run into each other, half as wide again as they are where the lawns behind the clock house begin.
  const P=['roman5','roman1','roman4','roman0'],O=['oak1+','oak0+','oak2+']
  // Between the public on the grass and the terrace of the clock house a few are no umbrellas: drawn up by their neighbours, grey-green
- // and thin, so that the house, its tiles and the wood behind it are seen through their crowns. All others round it are.
- for(let i=0;i<pines.length;i+=4){const [s,t,q,h]=pines.slice(i,i+4);if(t<-50&&t>-57.5&&s>-40&&s<30&&(i/4)%5!==2&&h<17.5){put('pine',(i/4)%2?'pine5':'pine6',s,t,h*(1.08+.10*r()),Math.max(9.5,2.7*q)*(.92+.2*r()),.86+.26*r());list.at(-1)!.dye=[.66,.70,.44];continue}
+ // and thin, on the stems of photographs 279 and 1740, so that the house, its tiles and the wood behind it are seen through their crowns. All others round it are.
+ for(let i=0;i<pines.length;i+=4){const [s,t,q,h]=pines.slice(i,i+4);if(t<-50&&t>-57.5&&s>-40&&s<30&&h<17.5){put('pine',(i/4)%2?'pine5':'pine6',s,t,h*(1.08+.10*r()),2.75*q*(.92+.2*r()),.86+.26*r());list.at(-1)!.dye=[.66,.70,.44];continue}
   const n=h>21.5?(i/4)%2?'roman0':'roman2':h<15.5?(i/4)%2?'roman3':'roman4':P[(i/4)%4];put('pine',n,s,t,h*(.94+.08*r()),(t<-44?3.05:2.62)*q,.86+.26*r())}
  for(let i=0;i<oaks.length;i+=4){const [s,t,q,h]=oaks.slice(i,i+4);put('olive',O[(i/4)%3],s,t,h*(.94+.12*r()),2*q,.40+.22*r())}
  for(let i=0;i<fresh.length;i+=4){const [s,t,q,h]=fresh.slice(i,i+4);put('olive',['maple2+','maple1+','oak2+','maple2+'][(i/4)%4],s,t,h*(.94+.14*r()),2*q,.78+.40*r());list.at(-1)!.dye=[1.62,1.66,.94]}
  // Across the road stand planes and limes in fresh green, holm oaks between them, and flat crowns of pines look over them here and there.
- const w=wall(r);for(let i=0;i<w.length;i+=4){const back=(i/4)%2>0;if(back&&r()<.3)put('pine',P[(i>>3)%3],w[i]-6*r(),w[i+1],17+5*r(),9.5+4*r(),.62+.5*r());else{const fresh=r()<.7;put('olive',fresh?['maple1+','oak2+','maple2+'][(i>>2)%3]:O[(i/4+(i>>4))%3],w[i],w[i+1],w[i+3]*(back?1.08:.80+.2*r()),2*w[i+2],fresh?.55+.5*r():.30+.42*r());if(fresh)list.at(-1)!.dye=[1.05,1.03,.86]}}
+ const w=wall(r);for(let i=0;i<w.length;i+=4){const back=(i/4)%2>0;if(back&&r()<.3)put('pine',P[(i>>3)%3],w[i]-6*r(),w[i+1],17+5*r(),9.5+4*r(),.62+.5*r());else{const fresh=r()<.7;put('olive',fresh?['maple1+','oak2+','maple2+'][(i>>2)%3]:O[(i/4+(i>>4))%3],w[i],w[i+1],w[i+3]*(back?1.08:.80+.2*r()),2*w[i+2],fresh?.55+.5*r():.30+.42*r());if(fresh)list.at(-1)!.dye=[1.95,2.10,1.16]}}
  for(let i=0;i<above.length;i+=4)put('pine',i%8?'roman2':'roman0',above[i],above[i+1],above[i+2],above[i+3],.50+.3*r())
  for(let i=0;i<dark.length;i+=4)put('cypress',i%8?'cypress4':'cypress6',dark[i],dark[i+1],dark[i+2],dark[i+3],.72)
- for(let i=0;i<avenue.length;i+=3){put('olive',['maple1+','oak2+','maple2+'][(i/3)%3],avenue[i],avenue[i+1],avenue[i+2]*(.92+.34*r()),5+3.4*r(),.62+.46*r());list.at(-1)!.dye=[1.08,1.08,.88]}
+ for(let i=0;i<avenue.length;i+=3){put('olive',['maple1+','oak2+','maple2+'][(i/3)%3],avenue[i],avenue[i+1],avenue[i+2]*(.92+.34*r()),5+3.4*r(),.62+.46*r());list.at(-1)!.dye=[1.75,1.86,1.08]}
  for(let i=0;i<deep.length;i+=4){const pine=deep[i+3]>21;put(pine?'pine':'olive',pine?P[(i>>2)%4]:O[(i>>2)%3],deep[i],deep[i+1],deep[i+3],2*deep[i+2],pine?.50+.22*r():.36+.22*r())}
  return list
 }

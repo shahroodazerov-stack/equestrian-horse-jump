@@ -6,7 +6,8 @@ for(let i=0;i<stops.length;i++){
  const cut=mowing(i),{x,z,rate,strength,nap}=cut
  assert(Math.abs(x*x+z*z-1)<1e-10)
  const width=Math.PI/rate
- assert(width>=3&&width<6&&strength>0&&strength<.17)
+ // As wide as the mower that made them: 2.2 m at Hickstead and 2.75 m at Spruce Meadows, counted on photographs against a pole of four metres.
+ assert(width>=2&&width<6&&strength>0&&strength<.17,`${stops[i].name}: ${width.toFixed(2)} m, ${strength}`)
  plans.add([x,z,width].join())
  let dark=0,light=0
  for(let u=-44;u<=44;u++)for(let v=-59;v<=59;v++){
@@ -35,6 +36,7 @@ for(let i=0;i<stops.length;i++){
  }
  assert(Math.abs(sum/k)<.01)
  assert(worst<.16)
- assert(Math.sqrt(sum2/k)>.029)
+ // Hickstead is cut for hay as often as for show: its photographs hardly have a stripe.
+ const weak=mowing(i).strength<.08;assert(Math.sqrt(sum2/k)>(weak?.006:.029),`${stops[i].name}: ${Math.sqrt(sum2/k)}`)
 }
 console.log('All fields retain balanced colour with less contrast on worn, dark and perimeter grass')

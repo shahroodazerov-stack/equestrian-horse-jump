@@ -103,7 +103,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
  // At a small show nobody fills the stand. They come down to the ring and sit together, and the empty seats are the upper ones.
  const few=max(0,min(1,(.93-sold)/.30))
  // Where the seats have numbers and it is noon they sit all over it, by twos and threes.
- const noon=!!placeOf(course).noon&&!course?.night&&course?.circuit?.hour!=='evening',pull=noon?.25:1
+ const noon=!!placeOf(course).noon&&sold<.6&&!course?.night&&course?.circuit?.hour!=='evening',pull=noon?.25:1
  for(const g of groups){
   const p=g.people[0],s=stands.get(side(p))!,u=abs(2*(along(p)-s.u0)/max(1,s.u1-s.u0)-1),v=(p.y-s.y0)/max(1,s.y1-s.y0),r=rand(place(p)^91)
   // The middle sells first, then the ends, the very front and the top.

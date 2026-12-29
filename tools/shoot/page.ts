@@ -137,7 +137,7 @@ export async function open(canvas:HTMLCanvasElement){
    const venue=site>99&&site<200?site-90:site===10||site===11?-1:site,hall=floors[venue]?coursesAt(venue)[ring??0]:undefined
    run=hall?(rides_[hall.id]??=new Run(wasm,hall,0,1)):site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(countryOf(site),mount%3)):ring===undefined?round?whole():arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
    if(ask.course)run=played[[ask.course,mount,ask.rider].join()]??=await play(homely(ask.course,site),mount,ask.rider??['good'])
-   else if(ask.rider)run=played[[site>=200?site:ring,mount,ask.rider].join()]??=await play(hall??(site>=200?countryOf(site):ring===undefined?schooling:tracks[ring]),mount,ask.rider)
+   else if(ask.rider)run=played[[site>=200?site:hall?'at '+venue:'',ring,mount,ask.rider].join()]??=await play(hall??(site>=200?countryOf(site):ring===undefined?schooling:tracks[ring]),mount,ask.rider)
    if(ask.saved){const d=ask.saved;run=played[d.id]??=new Run(await core(d.version),d.c,d.horse,d.help,d.fatigue,d.start,d)}
    // Bypass the software compaction so this matches a real GPU.
    let place:Course=site>=200?countryOf(site):site===11?xc:site===10?test.c:visit((ask.saved&&courseAt(site,ask.saved.c.id))??hall??(ring===undefined?schooling:tracks[ring]),site>99?site-90:site,mount,site>99?stops[site-90].sand:night?stops[site].sand:site>=5,night,evening)

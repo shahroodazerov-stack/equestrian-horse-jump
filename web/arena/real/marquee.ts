@@ -63,7 +63,9 @@ export type Pagoda={u:number,o?:number,s:number,d?:number,h:number,rise:number,v
  // Which sides have a wall: k back, l r sides, f front. Small letters for a closed one, `t` curtains tied to the posts in front.
  walls?:string,wall?:number,post?:Mat,
  // How much of its slope is straight, 0 to 1. A small tent hangs in a curve from its mast, a large one is stretched.
- taut?:number}
+ taut?:number,
+ // How far the mast stands out of the cloth, .42 without it. Many a firm pulls a cap over it, and nothing is to be seen.
+ mast?:number}
 export function pagoda(k:Work,f:Face,p:Pagoda){
  const {b,low}=k,{u,o=0,s,d=s,h,rise,v=0,hem=.34}=p,A=paint('canvas',p.cloth??0xdcdcd5),B=paint('canvas',0xdbd9d0),P=p.post??white(),n=low?2:s<3?4:8,m=low?3:6,U=s/2,O=d/2,co=o-O,walls=p.walls??''
  // Cloth that is pulled up a mast: steep at the point, nearly flat at the edge, and it hangs in between the four hips.
@@ -87,7 +89,7 @@ export function pagoda(k:Work,f:Face,p:Pagoda){
  }
  for(const x of [-1,1])for(const z of [0,-d]){f.box(P,u+x*U-.045,u+x*U+.045,v,v+h,o+z-.045,o+z+.045,'bt');if(!low)f.box(P,u+x*U-.11,u+x*U+.11,v,v+.02,o+z-.11,o+z+.11,'b')}
  // The mast hangs from the hips and ends in a small ball.
- b.pipe(P,[f.at(u,v+h+rise-.25,co),f.at(u,v+h+rise+.42,co)],.022,low?3:5);if(!low)b.turn(P,...flat(f.at(u,0,co)),[[0,f.y+v+h+rise+.40],[.05,f.y+v+h+rise+.45],[0,f.y+v+h+rise+.50]],5)
+ b.pipe(P,[f.at(u,v+h+rise-.25,co),f.at(u,v+h+rise+(p.mast??.42),co)],.022,low?3:5);if(!low&&p.mast===undefined)b.turn(P,...flat(f.at(u,0,co)),[[0,f.y+v+h+rise+.40],[.05,f.y+v+h+rise+.45],[0,f.y+v+h+rise+.50]],5)
  const W=paint('canvas',p.wall??0xe2e2dc),y1=v+h-.05
  if(walls.includes('k'))curtain(k,f,u-U,u+U,v+.03,y1,o-d,W)
  if(walls.includes('f'))curtain(k,f,u-U,u+U,v+.03,y1,o,W)

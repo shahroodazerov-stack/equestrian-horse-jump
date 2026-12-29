@@ -15,7 +15,7 @@ import {centre,hall,halls,judges,office,screens,sheets,windows} from './tokyo-ho
 import {poles,screenFrame,side,sides} from './tokyo-stands'
 import {lane} from './tokyo-lane'
 import {end,lanes,ring} from './tokyo-yard'
-import {built,plan} from '../skyline/tokyo'
+import {built,lastLight,plan} from '../skyline/tokyo'
 
 const {PI}=Math
 // Foot of each mast. All carry forty-five lamps at 33.5 m, of which a good half burns.
@@ -35,12 +35,12 @@ const level_=(x:number,z:number)=>{const p=placeOf('tokyo');return p?height(p,x,
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const cloth=new Cloth(),seats:Place[]=[],{root,sc,low,night}=s
  for(const [plan,x,yaw,seed,at] of [[sides.east,41.5,-PI/2,1,{x0:-3.2,x1:19.1,z:-34.5,y0:20.5,y1:27.5,left:-41,right:23,poles:14}],[sides.west,-41.5,PI/2,2,{x0:-12,x1:11,z:-39.5,y0:22,y1:29.6,left:-46,right:14,poles:12}]] as const){
-  const t=new Tiers(s,{x,z:0,yaw},seed),{r1,top}=side(t,cloth,plan,seed);screenFrame(t,at.x0,at.x1,at.z,at.y0,at.y1);poles(t,[...row(at.left,at.poles),...row(at.right,at.poles)],r1-.4,top-1,top+8.6,seed*5,i=>i>4&&i<at.poles+5);t.end();seats.push(...t.seats);yield
+  const t=new Tiers(s,{x,z:0,yaw},seed),{r1,top}=side(t,cloth,plan,seed);screenFrame(t,at.x0,at.x1,at.z,at.y0,at.y1);poles(t,[...row(at.left,at.poles),...row(at.right,at.poles)],r1-.4,top-1,top+8.6,seed*5,/* On the evening of the finals nearly every pole had its flag (1259). */i=>s.evening?i>0&&i<at.poles*2-1:i>4&&i<at.poles+5);t.end();seats.push(...t.seats);yield
  }
  seats.push(...end(s,cloth,true),...end(s,cloth,false));lanes(s,cloth);lane(s,ring.south);yield
  office(s);hall(s);centre(s);judges(s);yield
  for(const [g,name,clear,coat,o] of [[windows(s),'Windows',false,s.evening?.20:.08,{line:s.evening?.30:.36,far:s.evening?[1.15,1.62,1.80]:[.36,.50,.62],late:.26}],[screens(s),'Windows with screens',false,s.evening?.40:.15,{line:s.evening?.30:.36,far:s.evening?[.50,.57,.66]:[.34,.44,.54],late:.16}],[sheets(s),'Balustrades',true,s.evening?.12:.03,s.evening?{line:.05,through:.72}:{line:.34,through:.80,far:[.30,.42,.44]}],[halls(s),'Glass of the riding hall',true,0,{line:.108,through:.78,far:[.055,.06,.062],town:true}]] as [ReturnType<typeof windows>,string,boolean,number,{line:number,far?:[number,number,number],through?:number,late?:number,town?:boolean}][]){if(s.evening&&!o.town){o.far=(o.far?o.far.map(v=>v*.16):[.20,.22,.24]) as [number,number,number];if(clear)o.line=.26,o.through=.9}glazing(sc,g,night,false,name,clear,coat,o);g.removeFromParent()}
- masts(root,lampPosts.map(([x,z],i)=>({x,z,h:33.5,plain:true,foot:1.15,neck:.8,colour:0xb4b7ba,lamps:{cols:9,rows:5},aim:[0,8],dead:off(i),rod:3.4})),{lit:night||s.evening,low,level:night?1:.22})
+ masts(root,lampPosts.map(([x,z],i)=>({x,z,h:33.5,plain:true,foot:1.30,neck:.95,colour:0x8d9195,frame:0x3d4347,lamps:{cols:9,rows:5,size:.74,gap:[.785,.82]},aim:[0,8],dead:off(i),rod:3.4})),{lit:night||s.evening,low,level:night?1:.22})
  // Cars of the organisers in the lane under the walk, where the wide photograph has them.
  vehicles(s.sc,[{kind:'SUV',x:58.6,z:65.2,yaw:.42,paint:0xe9eaea,dust:.12},{kind:'minivan',x:61.8,z:71,yaw:.3,paint:0xc9ccce,dust:.15},{kind:'Hatchback',x:64.6,z:59.4,yaw:-2.7,paint:0x2b2f35,dust:.15}],{low})
  // At six the sun is red: its light finds crimson in the cloth and next to nothing in navy shells, where the shade stays purple (photograph 1243).
@@ -65,7 +65,7 @@ const later=/麻布台ヒルズ|Sakura Stage|TAKANAWA GATEWAY|LINKPILLAR|BLUE FR
 const rust=(c:number)=>new T.Color(c).multiply(new T.Color(.60,.50,.36)).getHex()
 export const tokyo:Setting={fair:null,whole,land:{
  // The dusk from photograph 1063: grey towers before a grey sky, hardly a window lit in them. The low sun from 1259: flats dark before the west.
- distant:{air:.45,light:1.55,near:1.3,dusk:[3.0,3.05,3.45,-.50,-.60],low:.5},
+ distant:{air:.45,light:1.55,near:1.3,dusk:lastLight,low:.5},
  plants:trees.map(([name,x,z,h,w],i)=>({kind:'olive' as const,name,x,z,h,w:w*.5,yaw:i*2.4,tint:name==='monterey2'?1:.80+.05*(i%4)})),
  city:plan,
  // Beyond the left end of the east stand the trees stay under the roof of the low house behind them.

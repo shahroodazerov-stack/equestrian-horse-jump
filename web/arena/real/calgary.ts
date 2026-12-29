@@ -12,7 +12,7 @@ import type {Plant} from '../../groves'
 import {lamp} from '../../bulbs'
 import type {Setting} from '../places'
 import type {Body,P3} from '../body'
-import {dial,Face,gable,hip} from '../joinery'
+import {courses,dial,Face,gable,hip} from '../joinery'
 import {lot} from '../lived'
 import {arch,bank,begin,clear,fence,flank,flight,lounge,P,screen,speakers,words,type Work} from '../parts'
 import type {Sponsor} from '../sponsors'
@@ -144,7 +144,7 @@ function clock(s:Stage,screens:NonNullable<Built['screens']>){
   for(const e of [-1,1]){b.slab(paint('steel',0x1b2022),e*(w-.12),y0+.75,d+.42,.3,.8,.26);k.glass&&lamp(k.glass,e*(w-.12),y0+.56,d+.56,.16,.16,.03)}}
  // The roof in two steps with the clock between them.
  b.slab(paint('render',0xc9c8c0),0,y1+.02,0,2*w+2.3,.1,2*d+2.3);hip(f,{u0:-w-1.25,u1:w+1.25,o0:-d-1.25,o1:d+1.25,v:y1+.35,rise:3.9,flat:.45,tiles:maroon,trim:B,under:W,step:low?.8:.38})
- const y2=y1+3.7,q=2.0;for(const [i,t] of [0,PI/2,PI,-PI/2].entries()){const g=new Face(b,q*sin(t),0,q*cos(t),t);g.sheet(W,-q,y2,q,y2+4.1);for(const u of [-q,q-.2])g.box(B,u,u+.2,y2,y2+4.1,0,.07,'k');g.box(B,-q,q,y2+.6,y2+.8,0,.07,'k');g.box(B,-q,q,y2+3.85,y2+4.1,0,.07,'k');for(const e of [-1,1])for(const u of [-1,1]){b.bar(B,g.at(u*q*.95,y2+2.3+e*1.5,.03),g.at(u*q*.38,y2+2.3+e*.72,.03),.05,.16,false)}if(i!==2)dial(k,g,0,y2+2.3,1.25,low,paint('steel',0x39434a),'#1d2a30','#f1f0ea')}
+ const y2=y1+3.7,q=2.0;for(const [i,t] of [0,PI/2,PI,-PI/2].entries()){const g=new Face(b,q*sin(t),0,q*cos(t),t);g.sheet(W,-q,y2,q,y2+4.1);for(const u of [-q,q-.2])g.box(B,u,u+.2,y2,y2+4.1,0,.07,'k');g.box(B,-q,q,y2+.6,y2+.8,0,.07,'k');g.box(B,-q,q,y2+3.85,y2+4.1,0,.07,'k');for(const e of [-1,1])for(const u of [-1,1]){b.bar(B,g.at(u*q*.95,y2+2.3+e*1.5,.03),g.at(u*q*.38,y2+2.3+e*.72,.03),.05,.16,false)}if(i!==2)dial(k,g,0,y2+2.3,1.25,low,paint('steel',0xc7a75a),'#1d2a30','#ffffff')}
  hip(f,{u0:-q-.6,u1:q+.6,o0:-q-.6,o1:q+.6,v:y2+4.2,rise:2.5,tiles:maroon,trim:B,under:W,step:low?.8:.38});b.pipe(P.zinc(),[[0,y2+6.6,0],[0,y2+8.0,0]],.05,6)
  // Leaves of iron bars at the way in, both open, and the yellow cart of the men who rake.
  for(const e of [-1,1])railing({b,low} as Works,new Face(b,e*(w-1.7),0,d-.8,e*PI/2),e>0?.2:-3.4,e>0?3.4:-.2,0,0,0x1c2422,1.9,.14)
@@ -278,7 +278,8 @@ function clubs(s:Stage){
   // The box of the television: boards at its side and over it, a loggia with a sheet of glass before it, and below it a board with the horse of the place.
   {const a=-h,c=U(0),o=1.0,G=(u:number)=>12.0-.0*u;f.box(stone_,a,c,6.3,7.3,-2.3,o,'');f.boards(W,a,c,6.34,7.26,o+.01,.20);f.box(deck,a,c,7.26,7.36,-2.3,o+.06,'');f.box(dim,a,c,7.36,9.9,-2.3,-2.2,'k');rooms(k,f,a+.3,c-.2,7.4,2.3,-2.16,1.5,0x3b2d26,.10,mirror);f.box(dim,a,c,9.72,9.84,-2.3,o,'t')
    for(const u of [a,c-.16])f.box(stone_,u,u+.16,7.36,9.9,-2.3,o,'');f.box(post,a-.02,a+.2,0,12.0,o-.02,o+.16,'b');f.box(post,c-.2,c+.02,3.0,9.8,o-.02,o+.16,'b')
-   f.box(stone_,a,c+.55,9.84,G(0),-4.4,o,'b');f.boards(W,a+.1,c+.45,9.86,11.94,o+.01,.20);f.box(post,a-.1,c+.7,12.0,12.14,-4.6,o+.24,'');b.bar(W,f.at(c+.55,9.9,o+.06),f.at(c+.55,12.0,o+.06),.10,.12,false)
+   f.box(stone_,a,c+.55,9.84,G(0),-4.4,o,'b');f.boards(W,a+.1,c+.45,9.86,11.94,o+.01,.20);{const ry=9.95+4.9+.10,mid=(D+.15)/2,l=a-.22,q=c+.78;f.box(post,l,q,11.98,12.12,o-.1,o+.26,'');courses(b,R,f.at(l,12.12,o+.34),f.at(q,12.12,o+.34),f.at(q,ry,mid),f.at(l,ry,mid),step);
+    for(const [u,e] of [[a,0],[c+.55,1]] as const){const A=f.at(u,9.9,o),B_=f.at(u,12.0,o),C_=f.at(u,ry-.08,mid),E_=f.at(u,9.9,mid);if(e)b.quad(W,A,E_,C_,B_);else b.quad(W,E_,A,B_,C_);b.bar(post,f.at(u+(e?.16:-.16),12.02,o+.3),f.at(u+(e?.16:-.16),ry-.06,mid),.16,.20,false)}}b.bar(W,f.at(c+.55,9.9,o+.06),f.at(c+.55,12.0,o+.06),.10,.12,false)
    const q=print.face('halltv',300,92,(g,X,Y)=>{g.fillStyle='#efeae0';g.fillRect(0,0,X,Y);g.fillStyle='#2f2723';g.textAlign='center';g.textBaseline='middle';g.font=`800 ${Y*.36}px Besley,Georgia,serif`;g.fillText('SPRUCE MEADOWS',X/2,Y*.30,X*.94);g.fillText('TELEVISION',X/2,Y*.74,X*.62)});print.quad(f.at(a+.7,10.0,o+.06),f.at(c-.3,10.0,o+.06),f.at(c-.3,11.2,o+.06),f.at(a+.7,11.2,o+.06),q)
    for(let i=0;i<3;i++){const u0=a+.3+i*(c-a-.5)/3;clear(k.glass,...f.at(u0+(c-a-.5)/6,7.92,o-.02),(c-a-.5)/3-.05,1.05,yaw)}f.box(P.zinc(),a+.2,c-.2,8.46,8.51,o-.06,o,'');for(let i=0;i<2;i++)k.person(...f.at(a+1.3+2.2*i,7.36,.2-.5*r()),false,yaw+(r()-.5)*.5)
    f.box(wall,a-.05,c,0,3.0,-2.3,-.2,'b');f.box(stone_,a,c,3.0,6.3,-2.3,-.2,'b');for(const u of [a+.4,c-.3])f.box(post,u-.14,u+.14,0,6.3,.5,.78,'b')

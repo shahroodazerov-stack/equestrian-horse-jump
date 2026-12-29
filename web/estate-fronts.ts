@@ -11,7 +11,7 @@ export const parapet={any:0,solid:1000,glass:2000,bars:3000} as const
 export const bays='mod(style,100.)==10.?6.2:mod(style,100.)==11.?3.7:mod(style,100.)==12.?3.1:mod(style,100.)==13.?3.0:mod(style,100.)==15.?3.3:3.2'
 // After dark the lamps of the streets paint the foot of every house orange. In the half hour after sunset (0059) they are only just on: a
 // little of it by the doors, and the fronts above stand violet in what is left of the sky.
-export const streets='if(night>.5&&night<1.1&&wallN.y<.5&&style>-.5&&vKind.w>-500.)glow+=wall*vec3(1.,.50,.17)*(.055*(.62+.38*cos(u*.23+seed*40.))*exp(-v/3.2)+.0012);'
+export const streets='if(night>.5&&night<1.1&&wallN.y<.5&&style>-.5&&vKind.w>-500.)glow+=wall*vec3(1.,.50,.17)*(.055*(.62+.38*cos(u*.23+seed*40.))*exp(-v/3.2)+.0012)*/* Up on the hill the lamps stand behind garden walls: from the port one sees no light on the foot of a house there (0059). */mix(1.,.05,smoothstep(170.,420.,length(vViewPosition)*spread));'
 export const fronts=/* glsl */`else if(style>9.5){
     float shut_=floor(style/1000.),awn=floor((style-1000.*shut_)/100.),kin=mod(style,100.),calm=smoothstep(.07,.34,px),lie=smoothstep(-.6,.6,v-shadeTop);
     if(kin>14.5){
@@ -35,8 +35,10 @@ export const fronts=/* glsl */`else if(style>9.5){
      wall*=1.-.5*inside(min(xu,hw_-xu)-.05,px)*(1.-calm);float eav=H-v;wall=mix(wall,vec3(.70,.65,.55),inside(eav-.35,px));sunlit*=1.-.75*inside(max(.35-eav,eav-.35-.35*drop_.y),px);
      glow+=night*op*(1.-shutc)*(1.-cr)*step(.52,me2)*step(1.-(fogDensity>8.5?.12:max(some,.55)),fract(me*57.3))*(fogDensity>8.5?mix(vec3(1.,.70,.42),vec3(.94,.92,.86),fract(me*13.7))*(.04+.22*fract(me*31.3)):mix(vec3(1.,.60,.27),vec3(1.,.82,.58),fract(me*13.7))*(.10+.32*fract(me*31.3)));mirror=.08;blur=smoothstep(.05,.4,px);
     }else if(kin>13.5){
-     // Scaffold dressed in a lattice of pale metal: one sees neither windows nor floors, only a weave.
-     float a=abs(fract(u/1.5+.5*mod(floor(v/3.1),2.))-.5)*1.5,c=min(fv,s-fv),g=inside(.30-a,px)*(1.-inside(c-.16,px));g=mix(g,.52,calm);wall=mix(vTrim*(.92+.12*broad),vTint.rgb*.34,g);sunlit*=mix(1.,.55,g);roughly=.55;glassy=g*.35;mirror=.06;
+     // Scaffold dressed in a lattice of pale metal: close by one sees neither windows nor floors, only a weave.
+     float a=abs(fract(u/1.5+.5*mod(floor(v/3.1),2.))-.5)*1.5,c=min(fv,s-fv),g=inside(.30-a,px)*(1.-inside(c-.16,px));g=mix(g,.52,calm);wall=mix(vTrim*(.92+.12*broad),vTint.rgb*.34,g);
+     // From across the harbour the weave is one tone, and what stays are the decks behind it and the standards (0183).
+     wall*=1.-.34*inside(c-.30,px)-.20*inside(min(u,L-u)-.16,px);sunlit*=mix(1.,.55,g);roughly=.55;glassy=g*.35;mirror=.06;
     }else{
      // Floors, rooms and awnings are metres wide and stay apart until a pixel is as large; only rails and
      // frames run together sooner.

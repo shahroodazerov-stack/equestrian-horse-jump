@@ -37,7 +37,11 @@ export const campChairs=(s:Stage,at:readonly At[],open?:(x:number,y:number,z:num
  // The seat sags under whoever has sat in it all day, the back between its two poles.
  const seat=(u:number,v:number):P3=>[u*w,.405-.045*(1-u*u)*(1-v*v)+.012*v,.23*v],rest=(u:number,v:number):P3=>[u*w,.40+.49*v,-.245-.085*v-.05*(1-u*u)*(1-.5*v)],n=s.low?1:4
  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=-1+2*i/n,c=a+2/n,d=-1+2*j/n,e=d+2/n;b.leaf(m,seat(a,e),seat(c,e),seat(c,d),seat(a,d));b.leaf(m,rest(a,j/n),rest(c,j/n),rest(c,(j+1)/n),rest(a,(j+1)/n))}},at,{open,cast:false})
-export const parasol=(s:Stage,at:readonly At[],r=1.35,n=8)=>stamp(s,'Parasols',b=>{const c=paint('canvas',0xffffff);b.pipe(paint('timber',0xcbb58a),[[0,0,0],[0,2.62,0]],.022,6);for(let i=0;i<n;i++){const a=i*2*PI/n,e=(i+1)*2*PI/n,p=(w:number,y:number,q=r):P3=>[q*sin(w),y,q*cos(w)];b.leaf(c,p(a,2.08),p(e,2.08),[0,2.6,0],[0,2.6,0]);b.leaf(c,p(a,1.94),p(e,1.94),p(e,2.08),p(a,2.08))}},at)
+// A parasol: eight ribs that hold the cloth up and fields that sag between them, a vent at the top, struts from the collar on the pole. No
+// valance: the shade of the roof fell on it in teeth, and those people carry up a bank have none.
+export const parasol=(s:Stage,at:readonly At[],r=1.35,n=8)=>stamp(s,'Parasols',b=>{const c=paint('canvas',0xffffff),low=s.low;b.pipe(paint('timber',0xcbb58a),[[0,0,0],[0,2.66,0]],.022,6)
+ for(let i=0;i<n;i++){const a=i*2*PI/n,e=(i+1)*2*PI/n,m=(a+e)/2,p=(w:number,y:number,q:number):P3=>[q*sin(w),y,q*cos(w)],k=cos(PI/n),A=p(a,2.08,r),E=p(e,2.08,r),M=p(m,2.045,r*k*.965),A1=p(a,2.35,r*.52),E1=p(e,2.35,r*.52),M1=p(m,2.312,r*.52*k),T:P3=[0,2.58,0]
+  if(low)b.leaf(c,A,E,T,T);else{b.leaf(c,A,M,M1,A1);b.leaf(c,M,E,E1,M1);b.leaf(c,A1,M1,T,T);b.leaf(c,M1,E1,T,T);b.leaf(c,p(a,2.545,.20),p(e,2.545,.20),[0,2.68,0],[0,2.68,0]);b.pipe(paint('timber',0xb59a6c),[[0,1.86,0],p(a,2.325,r*.52)],.008,3);b.pipe(paint('timber',0xb59a6c),[p(a,2.545,.05),p(a,2.066,r*.99)],.007,3)}}},at)
 // Letters in the seats: twelve rows of eight places, laid over a block of stand. u runs along it, v up, both from 0 to 1.
 const glyphs:Record<string,string>={
  A:'00011000 00111100 00111100 01100110 01100110 01100110 11000011 11111111 11111111 11000011 11000011 11000011',

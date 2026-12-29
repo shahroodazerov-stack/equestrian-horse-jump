@@ -123,7 +123,7 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
   show:{
    lamps:lights_.lamps,ground:1.8,ring:[25,44],
    key:{from:[9,42,6],power:3.1,colour:0xfffef9,shadow:1,soft:.09,ring:[27.6,35.2,60.2]},
-   fill:{sky:0x33363c,ground:0x979a90,power:.62},mirror:.10,exposure:1.70,most:2.0,fog:{colour:0x2b2f36,density:.0040},black:.013
+   fill:{sky:0x33363c,ground:0x979a90,power:.62},mirror:.10,exposure:1.70,most:2.0,fog:{colour:0x2b2f36,density:.0040},black:.020
   }
  }
 }}
@@ -261,10 +261,10 @@ function lights(b:Body,low:boolean,tube:(a:P3,c:P3)=>void){
  // off over the heads there: the curtain behind the flags and the pale wall stay without red.
  for(let i=0;i<8;i++)wash([27.4,high-.9,-20.8+i*10.1],[38.2,2.6,-20.8+i*10.1+(i%3-1)*.9],4.4,red,true,46,66)
  for(let i=0;i<10;i++)wash([27.6,high-.9,-22.4+i*8.3],[50.4,5.8,-22+i*8.2],6.2,red,i%2>0,20,30)
- for(const x of [-15,-5,5,15])wash([x,high-.9,-37.2],[x*1.05,2.8,-45],2.9)
+ for(const x of [-21,-10.5,0,10.5]){wash([x,high-.9,-37.2],[x*1.05,1.6,-41.5],3.4,[1,.90,.88],true,62,100);wash([x,high-.9,-50],[x,1.4,-39.5],4.2,[1,.95,.90],false,54,90)}
  for(const x of [-15,-4.5,6])wash([x,high-.9,59],[x,2.4,66],3.3)
- // Over the tables it is dim and warm, a pink wash that leaves the white cloths white enough to eat by.
- for(let i=0;i<8;i++)wash([-33.5,high-.6,-26+i*10.6],[-42,3.6,-26+i*10.6],1.0,[1,.56,.50],false)
+ // Over the tables it is dim and warm, a third of the light of the ring, and the white cloths are as white as on photograph 0010.
+ for(let i=0;i<8;i++)wash([-33.5,high-.6,-26+i*10.6],[-37.6,2.4,-26+i*10.6],3.4,[1,.95,.92],false,62,100)
  // Loudspeakers in long curved rows.
  for(const [x,z,k] of [[4.8,29.3,1],[-.2,-1.3,-1],[-7.9,-21.4,-1],[17.4,10,1],[17.8,38,1],[-19,24,-1],[-19.4,47,-1],[17.2,-18,1]] as const)array(b,x,high+.3,z,k>0?PI/2:-PI/2,10,{low,end:.78,wide:1.3,high:.42,deep:.75})
  return {burning,lamps}

@@ -1,5 +1,7 @@
 // What makes each place itself: the roofs over its rows, the buildings and
 // banks that stand nowhere else, the trees it plants and what has to give way.
+import type {Course} from '../../content/courses'
+import type {Plant} from '../groves'
 import type {Fair} from '../village'
 import type {Region} from '../estate-styles'
 import type {Making} from '../tribunes'
@@ -43,7 +45,7 @@ import {wellington} from './wellington'
 // A roof over one side. way names the make of the rows in rows.ts.
 export type Roofed={build:(m:Making)=>unknown,way?:string,open?:(half:number)=>Open,full?:number,paint?:(x:number,row:number)=>number}
 // `whole` builds everything, for a place that is `real` (real/stage.ts). Its `fair` is null: no show village.
-export type Setting={whole?:Whole,roofs?:Record<number,Roofed>,fair?:Partial<Fair>|null,land?:Partial<Pick<Region,'keep'|'sown'|'overgrown'|'distant'|'umbra'|'gloaming'|'offing'|'dusk'|'thickets'|'pit'|'house'|'block'|'office'|'barn'|'hut'|'plants'|'town'|'built'|'mark'|'quay'|'canal'|'city'|'shallow'|'deep'|'surf'|'breakers'|'beach'|'parasols'|'woods'|'chop'|'crests'|'open'|'crown'|'gloom'|'carve'|'spires'|'field'|'earth'|'soil'|'lawn'|'worn'|'paving'>>,build?:(m:Making)=>unknown}
+export type Setting={/* What grows in the ring itself and must give way when a course goes over it. */shrubs?:(c:Course)=>Plant[],whole?:Whole,roofs?:Record<number,Roofed>,fair?:Partial<Fair>|null,land?:Partial<Pick<Region,'keep'|'sown'|'overgrown'|'distant'|'umbra'|'rooms'|'gloaming'|'afterglow'|'offing'|'dusk'|'thickets'|'pit'|'house'|'block'|'office'|'barn'|'hut'|'plants'|'town'|'built'|'mark'|'quay'|'canal'|'city'|'shallow'|'deep'|'surf'|'breakers'|'beach'|'parasols'|'woods'|'chop'|'crests'|'open'|'crown'|'gloom'|'carve'|'spires'|'field'|'earth'|'soil'|'lawn'|'worn'|'paving'>>,build?:(m:Making)=>unknown}
 // A place by its survey, a hall by its scene.
 export const settings:Record<string,Setting>={aachen,athens,bercy,calgary,chantilly,doha,dublin,glass:paris,hamburg,hickstead,london,newyork,palexpo,rome,rio,stockholm,versailles,mexico,miami,monaco,shanghai,alula,tokyo,falsterbo,sydney,wellington,labaule,stgallen,barcelona,vejer,cascais,ramatuelle,rotterdam}
 export const roofed:Record<string,Record<number,Roofed>|undefined>=Object.fromEntries(Object.entries(settings).map(([k,v])=>[k,v.roofs]))

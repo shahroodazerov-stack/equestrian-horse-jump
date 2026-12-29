@@ -79,7 +79,7 @@ export function airlight(light:Sky,cover:Visibility,trees:Plant[]=[],evening=fal
  diffuse.multiplyScalar(light.soft?.28:.21)
  // A low sun picks out a little of the dust that a day of riding leaves in the
  // air. On television one doesn't see it, one only sees that the far end is paler.
- if(evening&&light.late)return {field,sun,direct:direct.set(1.,.78,.54).multiplyScalar(.46),diffuse:diffuse.set(.16,.16,.17),extinction:.0008}
+ if(evening&&light.late)return {field,sun,direct:direct.set(1.,.78,.54).multiplyScalar(.46),diffuse:diffuse.set(.16,.16,.17),extinction:.0008*(light.dust??1)}
  return {field,sun,direct,diffuse,extinction:(light.late?.0005:light.soft?.0005:.0003)*(light.dust??1)}
 }
 // One channel per outdoor bank. Preserve the direction and colour of
