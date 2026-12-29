@@ -479,7 +479,7 @@ const shown=new WeakMap<Plate['image'],T.Texture>()
 export const plateMap=(p:Plate)=>{
  const was=shown.get(p.image),url='./sky/'+p.id+'.webp',ready=(t:T.Texture)=>squeezes()?squeeze(t):decoded(t,url);if(was)return ready(was)
  const map=new T.Texture(p.image);shown.set(p.image,map);// One with its sun painted out is pressed from what was painted, for the file still has it.
- if(p.image instanceof HTMLImageElement)coming(p.image,url,{levels:false})
+ if(!('getContext' in p.image))coming(p.image,url,{levels:false})
  map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping
  map.minFilter=T.LinearFilter;map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
  return ready(map)
