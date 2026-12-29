@@ -6,6 +6,7 @@ import {dial,Face} from './joinery'
 import type {P3} from './body'
 import {bush,palms} from './ring-props'
 import {deck,steps} from './real/bleacher'
+import {boarded,tied} from './real/boarded'
 import {paddock} from './real/boards'
 import {lot,type garden,type Growth} from './real/garden'
 import {lining,railing} from './real/pavilion'
@@ -79,10 +80,14 @@ export function terraces(k:Works,g:Garden,o:ReturnType<typeof room>,seats:At[],n
  sail(-36.4,-6.4,61.5,4.02);sail(-6.4,1.8,60.9,3.80);sail(9.2,17.4,60.9,3.80);sail(17.4,43.4,61.5,4.02)
  // At their backs a wall of plaster the colour of sand, with black cloth where it is open to the kitchens. Between the wall
  // and the people at the rail stand rows of black folding chairs, half of them empty until the second round.
- const tan=paint('render',0xcbb188),dim=paint('timber',0xe9e0cb);for(const [x0,x1,open,n] of [[-35.4,-5.6,[[4.2,9.8],[19.6,24.4]],2],[10.0,42.4,[[6.6,12.4],[21.4,27]],3]] as const){
-  const c=(x0+x1)/2,w=(x1-x0)/2,f=new Face(b,c,H,71.5,PI),cuts=[-w,...open.flatMap(([a,e])=>[a-w,e-w]),w];for(let i=0;i<cuts.length;i+=2){f.box(tan,cuts[i],cuts[i+1],0,2.5,-.18,0,'b');f.box(dim,cuts[i],cuts[i+1],.92,1.0,0,.03,'kb')}
+ const tan=paint('render',0xcbb188),dim=paint('timber',0xe9e0cb);for(const [x0,x1,open,n] of [[-35.4,-5.6,[[1.9,10.6],[14.6,26.7]],2],[10.0,42.4,[[3.1,13.0],[17.2,28.6]],3]] as const){
+  const c=(x0+x1)/2,w=(x1-x0)/2,f=new Face(b,c,H,71.5,PI),cuts=[-w,...open.flatMap(([a,e])=>[a-w,e-w]),w];for(let i=0;i<cuts.length;i+=2){f.box(tan,cuts[i],cuts[i+1],0,2.5,-.18,-.025,'b');boarded(f,'render',0xcbb188,cuts[i],cuts[i+1],0,2.5,{low,wide:1.22,high:2.5,cap:0xb9b6aa,foot:0x4b4236,strip:0xbfa67f});f.box(dim,cuts[i],cuts[i+1],.92,1.0,0,.03,'kb')
+   // Pictures of winters gone by, in black frames, two or three to a piece of wall, and a lamp over each.
+   if(!low)for(let u=cuts[i]+.85,j=0;u<cuts[i+1]-.6;u+=1.35,j++){const w=.42+.12*lot(j,i,x0),h=j%2?.30:.38,v=1.62+.05*(lot(j,i,x0+3)-.5);f.box(black(),u-w,u+w,v-h,v+h,0,.035,'k');f.box(paint('fibre',0xe9e6de),u-w+.03,u+w-.03,v-h+.03,v+h-.03,.035,.037,'k');f.box(paint('fibre',[0x6f8f6d,0x8a7a63,0x73899b,0x9a8a76][Math.floor(4*lot(j,i,x0+7))]),u-w+.12,u+w-.12,v-h+.11,v+h-.11,.037,.039,'k');b.pipe(black(),[f.at(u,v+h+.03,.01),f.at(u,v+h+.12,.10),f.at(u,v+h+.09,.17)],.012,4)}}
   for(const [i,[a,e]] of open.entries()){f.box(tan,a-w,e-w,2.12,2.5,-.18,0,'b');o.drape(new Face(b,...f.at(0,0,-.2),PI),a-w,e-w,2.12,-.5,0x17181a);if(i%2)o.bar(f,a-w+.3,e-w-.4,-.4,{staff:2,guests:4});else{o.tv(f,(a+e)/2-w,1.75,.5,1.5);o.leafy(...f.at(a-w-.5,0,.5),1.05)}}
   for(let r=0;r<n;r++)for(let i=0,m=low?18:44;i<m;i++){const x=x0+1+(x1-x0-2)*i/m;if(lot(Math.floor(i/6),r,x0)<.30)continue;const p:At=[x,H,65.0+.95*r+.08*lot(i,r),PI+.16*(lot(i,r,3)-.5)];seats.push(p);if(lot(i,r,8)<(low?.25:.5))k.person(x,H,p[2],true,PI,'loge')}}
+ // The sides of the tent are drawn together for the day and tied to the posts, clear ones and white ones, some on the left of the post and some on the right.
+ for(const [x0,x1,z,n] of [[-36.4,-6.4,61.6,9],[17.4,43.4,61.6,8]] as const)for(let i=0;i<=n;i+=2){const x=x0+(x1-x0)*i/n+(i?i===n?-.12:0:.12),e=lot(i,x0,5)<.5?-1:1;if(lot(i,x0,6)<.22)continue;tied(new Face(b,x,H,z+.34,PI),paint('canvas',i%4?0xf1efe8:0xd9dcda),e*.16,.02,2.72,0,{low,wide:.40+.12*lot(i,x0,8),lean:e*.3,tie:.44+.1*lot(i,x0,9)})}
  // The wall for photographs at the end of the left one: white, with small marks in rows.
  const wall=new Face(b,-3.4,H,69.4,PI-.5),marks=k.print.face('photo wall',256,192,(c,w,h)=>{c.fillStyle='#f1f0eb';c.fillRect(0,0,w,h);for(let j=0;j<6;j++)for(let i=0;i<8;i++){const x=(i+.5+(j%2)*.5)*w/8,y=(j+.5)*h/6;c.fillStyle=(i+j)%3?'#2a5b49':'#8d9592';if((i+j)%2){c.beginPath();c.arc(x,y,5,0,7);c.fill()}else c.fillRect(x-9,y-2.5,18,5)}});wall.box(paint('steel',0x2a2c2d),-1.7,1.7,0,2.45,-.08,-.01,'b');k.print.quad(wall.at(-1.66,.05,0),wall.at(1.66,.05,0),wall.at(1.66,2.41,0),wall.at(-1.66,2.41,0),marks)
  for(const x of [1.3,9.7])lattice(k,x,H+1.06,62.9,.46)

@@ -14,7 +14,7 @@ type Mat=ReturnType<typeof paint>
 export const stabled=(b:{k:number})=>b.k===4
 export function stables(s:Stage){
  const place=placeOf('athens');if(!place)return
- const {low}=s,b=new Body(),lime=paint('render',0xe6d9bc),foot=paint('render',0xb9a684),clay=paint('tile',0xa65f46),ridge=paint('render',0x8c4f3b),eave=paint('timber',0x6a5646),dark=paint('render',0x1c1a18),white=paint('render',0xf0ebdd),zinc=paint('zinc',0xb2b6b5),leaf=['0x5b4431','0x3f5a48','0x6d4a35'].map(c=>paint('timber',+c))
+ const {low}=s,b=new Body(),lime=paint('render',0xe6d9bc),foot=paint('render',0xb9a684),clay=paint('tile',0x7c5142),ridge=paint('render',0x74493a),eave=paint('timber',0x6a5646),dark=paint('render',0x1c1a18),white=paint('render',0xf0ebdd),zinc=paint('zinc',0xb2b6b5),leaf=['0x5b4431','0x3f5a48','0x6d4a35'].map(c=>paint('timber',+c))
  for(const [k,q] of place.buildings.filter(stabled).entries()){
   // The long axis of the outline, and how far it reaches both ways.
   const p=q.p,n=p.length/2;let ux=1,uz=0,l=0;for(let i=0;i<n;i++){const j=(i+1)%n,x=p[2*j]-p[2*i],z=p[2*j+1]-p[2*i+1],d=hypot(x,z);if(d>l){l=d;ux=x/d;uz=z/d}}

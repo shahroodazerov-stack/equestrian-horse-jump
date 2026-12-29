@@ -9,6 +9,7 @@ import {paint} from '../surfaces'
 import {bleacher,deck,tower} from './bleacher'
 import {hung as creased,used} from './boards'
 import {chairsOf,plainOf,shell} from './furniture'
+import {laced,printed} from './laced'
 import {setTables} from './laid-table'
 import {lot,type garden} from './garden'
 import {alloy,pavilion} from './pavilion'
@@ -65,7 +66,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
   // The long tent. The guests sit two steps over the sand and look at it from the shade, over a board and a row of green.
   tent(o:{side:1|-1,front:number,wide:number,long:number,mid:number,eave?:number,rise?:number,floor?:number,closed:readonly [number,number],text?:string,signs?:readonly (readonly [number,number])[],bars?:readonly (readonly [number,number])[],aisle?:number,dressed?:boolean}){
    const S=o.side,T=o.front,L=o.long,mid=o.mid,y=o.floor??.62,E=o.eave??4.15,yaw=-S*PI/2,X=(d:number)=>S*(T+d)
-   pavilion(k,{x:X(o.wide/2),z:mid,yaw,long:L,wide:o.wide,eave:E,rise:o.rise??1.45,shape:'arch',floor:y,deck:0x7a6a55,skirt:navy,sides:['open','white','white','white']})
+   pavilion(k,{x:X(o.wide/2),z:mid,yaw,long:L,wide:o.wide,eave:E,rise:o.rise??1.45,shape:'arch',welds:true,roof:site===20?0xdedfdb:0xe9e9e5,floor:y,deck:0x7a6a55,skirt:navy,sides:['open','white','white','white']})
    // The ends of the front that are closed: that is where the kitchens are. u runs along z on the right, against it on the left.
    const F=new Face(b,S*T,0,mid,yaw),[c0,c1]=o.closed,u0=-L/2+c0,u1=L/2-c1,v0=y+E-1.04,v1=y+E-.08
    if(o.text){/* Boards, not cloth: the sun over the roof shone through its upper edge in steps. It stands before the edge of the roof. */F.box(paint('fibre',0xb9c6d2),u0,u1,v0,v1,.135,.165,'k');const w=(v1-v0-.08)*42.7/2;show(F,-w,w,v0+.04,v1-.04,.175,k.print.face(tag+'fascia',2048,48,(c,W,h)=>{c.fillStyle='#b9c6d2';c.fillRect(0,0,W,h);c.fillStyle='#fbfcfc';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${round(h*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='6px';c.fillText(o.text!,W/2,h*.54)}))}
@@ -108,7 +109,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
    const D0=new Face(b,X(long/2),0,o.z+o.wide-.35,PI),U0=new Face(b,X(long/2),3.32,o.z+o.wide-.35,PI),q=(t:number)=>d>0?long/2-t:t-long/2,span=(a:number,c:number):[number,number]=>[Math.min(q(a),q(c)),Math.max(q(a),q(c))]
    {const [a,c]=span(gl+.4,long-.3);inside.drape(D0,a,c,2.75,.02,0x1f2126,3);inside.bar(D0,(a+c)/2-3.6,(a+c)/2+3.6,.25,{staff:3,guests:5});for(const e of [a+1,c-1.1]){const p=D0.at(e,0,1);inside.leafy(p[0],.0,p[2],.95)}inside.tv(D0,a+3.2,1.95,.9,1.4)}
    for(let i=0,n=Math.floor((long-gl-2)/(low?4.6:1.75));i<n;i++)k.person(X(gl+1.4+i*(low?4.6:1.75)+lot(i,7)),0,Z-1.6+2.2*lot(i,8),false,PI+.8*(lot(i,9)-.5),'loge')
-   pavilion(k,{...part(0,long-sh),bay:4.4,eave:2.75,rise:o.rise??1.7,shape:'arch',ground:3.3,sides:W('rail','rail','white','open'),rail:0xf0f0ec});pavilion(k,{...part(long-sh,long),bay:5.5,eave:2.75,rise:o.rise??1.7,shape:'arch',ground:3.3,sides:W('glass','open','white','glass')})
+   pavilion(k,{...part(0,long-sh),bay:4.4,eave:2.75,rise:o.rise??1.7,shape:'arch',welds:true,roof:site===20?0xdedfdb:0xe9e9e5,ground:3.3,sides:W('rail','rail','white','open'),rail:0xf0f0ec});pavilion(k,{...part(long-sh,long),bay:5.5,eave:2.75,rise:o.rise??1.7,shape:'arch',welds:true,roof:site===20?0xdedfdb:0xe9e9e5,ground:3.3,sides:W('glass','open','white','glass')})
    for(let i=0,n=Math.floor((long-3)/3.5)+1;i<n;i++){dine(X(2.6+i*3.5),Z-2.2+.6*lot(i,5),3.32,5,.8);if(!low||i%2)dine(X(4.1+i*3.5),Z+.9+.5*lot(i,15),3.32,5,.7)}
    {const [a,c]=span(.5,long-.5);inside.drape(U0,a,c,2.35,.02,0x2a2e36,4);inside.bar(U0,(a+c)/2-2.4,(a+c)/2+5,.2,{staff:3,guests:4});for(let i=0;i<5;i++){const p=U0.at(a+1.2+(c-a-2.4)*i/4,0,.9);if(abs(a+1.2+(c-a-2.4)*i/4-(a+c)/2-1.3)>4.6)inside.leafy(p[0],3.32,p[2],.8+.3*lot(i,5))}inside.tv(U0,a+4.2,1.85,1.1,1.4);inside.tv(U0,c-3.4,1.85,1.1,1.4)}
    // Panes stand in the white rail of the upper deck.
@@ -123,12 +124,17 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
    // The cloth of 2024 and after: bold white letters, the flag under them, and violet stripes that run up from the corners.
    bold?:boolean}={}){
    const M=paint('canvas',navy),R=new Face(b,x,0,z,PI),h=o.high??5.1,W=(o.wide??6.46)/2,l=(o.leg??.96)/2,c=W-l
-   for(const e of [-1,1]){R.box(M,e*c-l,e*c+l,0,h,-.45,.45,'b');if(o.plain||o.bold)for(const q of [R,R.turned(0,0,0,PI)])show(q,e*c-l+.01,e*c+l-.01,.02,h-1.06,.475,column([1,3,2],o.bold));else for(let i=0;i<3;i++){const v=1.1+i*1.15;show(R,e*2.75-.36,e*2.75+.36,v,v+.3,.46,names([1,3,2][i],256,96))}}
-   R.box(M,-W,W,h-1.05,h,-.46,.46,'');const pic=k.print.face(tag+'arch',1024,round(1024*(o.bold?1.04:.94)/(2*W-.06)),(c,w,H)=>{c.fillStyle=navy_;c.fillRect(0,0,w,H);c.textAlign='center';c.textBaseline='middle'
+   // A frame of square tube with cloth drawn round it: it is laced along the inner edge, a bead of tube shows at every corner, and each leg stands
+   // on a steel foot with blocks of concrete strapped to it.
+   const B=R.turned(0,0,0,PI),slack=1.15;for(const e of [-1,1]){R.box(paint('fibre',navy),e*c-l+.03,e*c+l-.03,.03,h,-.42,.42,'');for(const q of [R,B]){const s=q===R?e:-e;laced(q,M,s*c-l+.02,s*c+l-.02,.05,h-1.04,.44,{low,slack});if(o.plain||o.bold)printed(k.print,q,s*c-l+.02,s*c+l-.02,.05,h-1.06,.462,column([1,3,2],o.bold),{low,slack})}
+    if(!o.plain&&!o.bold)for(let i=0;i<3;i++){const v=1.1+i*1.15;show(R,e*2.75-.36,e*2.75+.36,v,v+.3,.49,names([1,3,2][i],256,96))}
+    for(const s of [-1,1]){const q=R.turned(e*c+s*l,0,0,s*PI/2);laced(q,M,-.43,.43,.05,s===e?h-.02:h-1.04,.0,{low,slack});for(const g of [-.45,.45])b.pipe(A,[R.at(e*c+s*l,.02,g),R.at(e*c+s*l,s===e?h:h-1.05,g)],.024,low?4:6)}
+    R.box(paint('steel',0x8b9092),e*c-l-.12,e*c+l+.12,0,.025,-.62,.62,'b');if(!low)for(const g of [-.60,.60]){R.box(paint('concrete',0xa6a49c),e*c-l+.06,e*c+l-.06,.025,.27,g-.13,g+.13,'b');R.box(paint('fibre',0xc9722c),e*c-.035,e*c+.035,.02,.28,g-.14,g+.14,'b')}}
+   R.box(paint('fibre',navy),-W+.02,W-.02,h-1.02,h-.02,-.43,.43,'');{for(const Q of [R,B])laced(Q,M,-W+.02,W-.02,h-1.04,h-.01,.45,{low,slack});R.box(M,-W+.02,W-.02,h-.02,h,-.45,.45,'');for(const g of [-.46,.46])for(const y of [h-1.05,h])b.pipe(A,[R.at(-W,y,g),R.at(W,y,g)],.024,low?4:6);for(const s of [-1,1])for(const y of [h-1.05,h])b.pipe(A,[R.at(s*W,y,-.46),R.at(s*W,y,.46)],.024,low?4:6)}const pic=k.print.face(tag+'arch',1024,round(1024*(o.bold?1.04:.94)/(2*W-.06)),(c,w,H)=>{c.fillStyle=navy_;c.fillRect(0,0,w,H);c.textAlign='center';c.textBaseline='middle'
     if(o.bold){stripes(c,0,0,w*.22,H,9);c.save();c.translate(w,0);c.scale(-1,1);stripes(c,0,0,w*.10,H,5);c.restore();c.fillStyle='#f6f7f8';c.font=`600 ${round(H*.13)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='3px';c.fillText(ground,w/2,H*.17);c.letterSpacing='1px';c.font=`850 ${round(H*.40)}px "Archivo Variable",Archivo,sans-serif`;c.save();c.translate(w/2,H*.50);c.scale(1.22,1);c.fillText(town,0,0);c.restore()
      const X=w/2-H*.16,Y=H*.76;for(let i=0;i<7;i++){c.fillStyle=i%2?'#f2f2f0':'#b22234';c.fillRect(X,Y+i*H*.021,H*.32,H*.021)}c.fillStyle='#3c3b6e';c.fillRect(X,Y,H*.13,H*.084);return}
     c.lineWidth=3;c.strokeStyle='#eef1f4';c.font=`800 ${round(H*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='8px';c.strokeText(town,w/2,H*.55,w*.62);for(const X of [70,w-150]){for(let i=0;i<7;i++){c.fillStyle=i%2?'#f2f2f0':'#b22234';c.fillRect(X,H*.3+i*H*.057,80,H*.057)}c.fillStyle='#3c3b6e';c.fillRect(X,H*.3,34,H*.228)}})
-   for(const e of [1,-1])show(e>0?R:R.turned(0,0,0,PI),-W+(o.bold?.004:.03),W-(o.bold?.004:.03),h-(o.bold?1.046:1),h-(o.bold?.004:.06),.47,pic)
+   for(const Q of [R,B])printed(k.print,Q,-W+.03,W-.03,h-1.03,h-.03,.472,pic,{low,slack})
   },
   // The print of such a scaffold from edge to edge: deep blue that pales towards the top where the light comes through, darker where two
   // lengths overlap, two names beside one another in each of three rows, and the creases of net that is tied to tubes.
@@ -141,8 +147,8 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
   // The scaffold for the two cameras at the gate, in printed gauze from the grass to the platform. The tubes stand before it.
   gauze(o:{x:number,z:number,yaw:number,w:number,d:number,h:number}){
    const f=tower(k,{...o,decks:[o.h/2,o.h],crew:[[-o.w*.27,-.15,.35],[o.w*.22,-.1,-.25]],cameras:true}),M=paint('canvas',0x26376a),W=o.w/2-.05,D=o.d/2-.05
-   for(const e of [1,-1]){b.leaf(M,f.at(-W,.12,e*D),f.at(W,.12,e*D),f.at(W,o.h+.95,e*D),f.at(-W,o.h+.95,e*D),f.way(0,1));b.leaf(M,f.at(e*W,.12,D),f.at(e*W,.12,-D),f.at(e*W,o.h+.95,-D),f.at(e*W,o.h+.95,D),f.way(0,1))}
-   show(f,-W,W,.12,o.h+.95,D+.006,this.net(2*W,o.h+.83))
+   for(const e of [1,-1]){const D_=e*D-(e>0?.05:0);b.leaf(M,f.at(-W,.12,D_),f.at(W,.12,D_),f.at(W,o.h+.95,D_),f.at(-W,o.h+.95,D_),f.way(0,1));b.leaf(M,f.at(e*W,.12,D),f.at(e*W,.12,-D),f.at(e*W,o.h+.95,-D),f.at(e*W,o.h+.95,D),f.way(0,1))}
+   printed(k.print,f,-W,W,.12,o.h+.95,D+.012,this.net(2*W,o.h+.83),{low,slack:1.8})
   },
   // A tower of hired scaffold behind printed gauze, as they stand left and right of a screen. The cloth lets the light through:
   // the trusses in the corners and the braces show as darker lines, and every two metres it is laced to a tube.
@@ -155,7 +161,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
     // Where a length of it sags between the laces it is paler.
     for(let i=0;i<24;i++){c.globalAlpha=.05+.06*lot(i,3);c.fillStyle=i%2?'#ffffff':line;c.beginPath();c.ellipse(w*lot(i,1),h*lot(i,2),w*(.10+.2*lot(i,4)),h*(.02+.06*lot(i,5)),.3,0,2*PI);c.fill()}
     c.globalAlpha=1;for(let j=0;j<4;j++)stack(c,houses[(j*3+(o.seed??0)+1)%houses.length],w/2,h*(.14+.235*j),w*.62,h*.042,'#f3f4f8')})
-   for(const [u,v,yaw,w] of [[0,o.d/2,0,o.w],[o.w/2,0,PI/2,o.d],[0,-o.d/2,PI,o.w],[-o.w/2,0,-PI/2,o.d]] as const){const q=f.turned(u,0,v,yaw);b.leaf(M,q.at(-w/2,.15,0),q.at(w/2,.15,0),q.at(w/2,H,0),q.at(-w/2,H,0),q.way(0,1));show(q,-w/2,w/2,.15,H,.012,pic)}
+   for(const [u,v,yaw,w] of [[0,o.d/2,0,o.w],[o.w/2,0,PI/2,o.d],[0,-o.d/2,PI,o.w],[-o.w/2,0,-PI/2,o.d]] as const){const q=f.turned(u,0,v,yaw);laced(q,M,-w/2,w/2,.15,H,0,{low,slack:1.8,both:true});printed(k.print,q,-w/2,w/2,.15,H,.014,pic,{low,slack:1.8})}
    for(const x of [-1,1])for(const z of [-1,1]){b.pipe(A,[f.at(x*(o.w/2+.05),0,z*(o.d/2+.05)),f.at(x*(o.w/2+.05),H+.55,z*(o.d/2+.05))],.028,low?4:6);b.slab(paint('timber',0x8f7a5c),o.x+x*(o.w/2+.05),.03,o.z+z*(o.d/2+.05),.34,.06,.30,'')}
    for(const y of [.15,H*.5,H,H+.5])for(const [p,q] of [[[-1,-1],[1,-1]],[[-1,1],[1,1]],[[-1,-1],[-1,1]],[[1,-1],[1,1]]] as const)b.pipe(A,[f.at(p[0]*(o.w/2+.05),y,p[1]*(o.d/2+.05)),f.at(q[0]*(o.w/2+.05),y,q[1]*(o.d/2+.05))],.022,4)
   },

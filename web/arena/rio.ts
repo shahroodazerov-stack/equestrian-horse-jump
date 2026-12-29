@@ -26,6 +26,7 @@ import type {Stage} from './real/stage'
 import {standards} from './real/standards'
 import {tour} from './real/tour'
 import {level,sheet,works,type Works} from './real/works'
+import {genset,haulier,loos} from './real/plant'
 import {bent,clippedHedge,clubhouse,drum,hall,juryHouse,navy,rail,sheets,slatted,slender,terrace,toldo,wicket} from './rio-club'
 import {distant,turfed} from './sward'
 import {paint,settle} from './surfaces'
@@ -79,8 +80,6 @@ function portal(k:Works,x:number,z:number,yaw:number,w:number,h:number){
  const f=new Face(k.b,x,0,z,yaw),A=paint('zinc',0xd3d7d9),r=.018,q=.15,leg=(a:(t:number,i:number)=>P3,n:number)=>{for(let i=0;i<4;i++)k.b.pipe(A,[a(0,i),a(1,i)],.025,k.low?3:5);if(!k.low)for(let j=0;j<n;j++)for(let i=0;i<4;i++)k.b.pipe(A,[a(j/n,i),a((j+1)/n,(i+1)%4)],r,3)},c=[[-q,-q],[q,-q],[q,q],[-q,q]] as const
  for(const s of [-1,1])leg((t,i)=>f.at(s*w/2+c[i][0],t*h,c[i][1]),12);leg((t,i)=>f.at(-w/2+t*w,h+c[i][0],c[i][1]),16);for(const s of [-1,1])f.box(paint('steel',0x3a3d40),s*w/2-.4,s*w/2+.4,0,.05,-.5,.5,'b')
 }
-// A lorry of the stables: a white box, sun-bleached, with a flat cab before it.
-function truck(k:Works,x:number,z:number,yaw:number,long:number,c:number){const f=new Face(k.b,x,0,z,yaw),W=paint('fibre',0x1a1b1c),q=long/2;f.box(paint('sheet',0xdedcd2),-1.2,1.2,.95,3.5,-q,q-1.9,'');f.box(paint('steel',c),-1.12,1.12,.6,2.75,q-1.75,q,'');f.box(paint('glass',0x1d2529),-1.0,1.0,1.65,2.5,q,q+.02,'k');f.box(paint('steel',0x2c2f31),-1.0,1.0,.5,.95,-q,q-1.9,'t');for(const s of [-1,1])for(const o of [-q+1.4,-q+2.5,q-1.3])k.b.pipe(W,[f.at(s*.85,.48,o),f.at(s*1.15,.48,o)],.48,k.low?6:12,.48,true)}
 
 export const rio:Setting={fair:null,land:{worn:.45,earth:0xb08a68,plants:[
  ...trees.map(([x,z,w,h],i)=>{/* Those behind the house grow in the shade of the mountain until noon: dark, dull leaves, half as light as the trees at the avenue. */const back=x<-55&&z>-16&&z<48;return {kind:'olive' as const,x,z,w:w*.52,h,yaw:lot(i,1)*6.28,tint:.62+.3*lot(i,2),...(back?{dye:[.56,.54,.78] as [number,number,number]}:{})}}),
@@ -124,13 +123,13 @@ export const rio:Setting={fair:null,land:{worn:.45,earth:0xb08a68,plants:[
  // ---- right: the low house of the jury at the rail with its tiles, a camera on its scaffold, crates and a cool box behind the hedge ----
  juryHouse(k,28.4,-12.6,-PI/2+.28,plain(2,'#f1efe8',blue))
  tower(k,{x:36.9,z:20.6,yaw:-PI/2,w:2.4,d:2.2,decks:[2.4],skirt:0x23262a,crew:[[.3,.3,0],[-.5,.1,.3]]});tower(k,{x:-16.4,z:-45.4,yaw:.3,w:2.2,d:2.2,decks:[2.8],skirt:navy,crew:[[.1,.3,0]]})
- for(const [x,z,w,d,h,c] of [[38.6,29,2.3,3.4,2.1,0x4d6f58],[37.8,44.6,1.4,2.6,1.3,0xb9b4a8],[33.6,62.6,1.6,2.4,1.1,0x37506f]] as const)b.slab(paint('sheet',c),x,h/2,z,w,h,d,'b')
+ genset(k,{x:38.6,z:29,yaw:-PI/2,colour:0x4d6f58,long:3.4,high:2.05});genset(k,{x:37.8,z:44.6,yaw:-PI/2+.05,colour:0xb9b4a8,long:2.6,high:1.5});loos(k,{x:38.2,z:36.6,yaw:-PI/2,n:3,colour:0x2f5f8c})
  // ---- the other ring: the hall, whoever warms up, the fences to school over ----
  hall(k,-55.4,133.4,1.813);t.practice([[-6,92,.4,1.3],[6,86,-.3,1.1],[14,104,.1,1.25],[-24,99,1.3,1.0],[-16,128,.5,1.2],[6,136,-.2,1.05]]);for(let i=0;i<(low?9:16);i++)k.person(-40+66*lot(i,51),.02,82+66*lot(i,52),false,6.28*lot(i,53));yield
  herd(far,[[-6,96,24,17,.2,4.9,.1],[2,97,20,14,.2,3.4,2.2],[-14,98,17,13,.1,3.2,4.0],[-10,136,30,19,-.25,-3.3,1.2],[-6,134,25,15,-.25,5.0,3.6],[0,132,19,12,-.2,-1.6,5.2]].slice(0,low?3:6).map(([x,z,a,c,yaw,v,p],i)=>({x,y:.03,z,yaw:0,coat:lot(i,61),gait:Math.abs(v)>4?'canter' as const:Math.abs(v)>2?'trot' as const:'walk' as const,track:{x,z,a,b:c,yaw,speed:v,phase:p}})))
  // ---- the road through the garden with its cars, the avenue with the lorries that brought the horses ----
  const left:Parked[]=[];for(let i=0;i<(low?7:19);i++){const u=i/19,x=-38.4+19*u,z=-37.6-10*sin(u*1.35);left.push({x:x-1.6,z:z-6.4-1.2*u,yaw:.75+.5*u+(lot(i,70)<.3?PI:0),y:.04})}
- for(const [x,z,l,c] of [[53.6,88.6,9.4,0xd9d7cf],[52.0,77.6,8.6,0x3e5f8a],[50.6,66.8,9.8,0xe2e0d8]] as const)truck(k,x,z,-.13+PI,l,c);for(let i=0;i<(low?6:17);i++)if(lot(i,74)<.86)left.push({x:56.4-i*.62+.1*lot(i,75),z:84-i*5.7,yaw:PI-.12});cars(s,left,.02)
+ for(const [x,z,l,c] of [[53.6,88.6,9.4,0xd9d7cf],[52.0,77.6,8.6,0x3e5f8a],[50.6,66.8,9.8,0xe2e0d8]] as const)haulier(k,{x:x+sin(-.13+PI)*(l/2-2.6),z:z+cos(-.13+PI)*(l/2-2.6),yaw:-.13+PI,long:l-2.4,colour:0xdedcd2,cab:c});for(let i=0;i<(low?6:17);i++)if(lot(i,74)<.86)left.push({x:56.4-i*.62+.1*lot(i,75),z:84-i*5.7,yaw:PI-.12});cars(s,left,.02,130)
  // ---- in the ring: pots with areca, red ti and ferns where the course of the day leaves room (real/pots.ts) ----
  const spots=heapsOf(s.c).map(h=>[h.x,h.z] as const)
  const sway=palms(s,stems.map(q=>({...q,dark:q.kind==='coconut'?.40:q.kind==='royal'?.24:0,tint:night?[.62,.82,.45] as const:undefined})));masts(sc,floods.rio.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.9,pole:'lattice' as const,foot:.46,neck:.36,colour:0xc6cacb,lamps:{cols:6,rows:4,gap:[1.06,.94] as const,size:.66},dead:x<0?[9]:[20]})),{lit:night,low});yield
