@@ -100,7 +100,7 @@ export function corners(s:Stage,q:Boards,panes:Glass,rooms:Glass):Wall[]{
   // The gate the riders come through: a square frame of lit panels, 6.8 m wide and 5.3 high (505, 95 m away in a solved camera). Under the seats
   // beside it hangs a cloth in the same blue.
   /* The picture puts it at -17.4. The way of the riders lies on -19, and they ride through its middle. */const N=corner(-19,45.6,PI),navy=paint('steel',0x16254f),W=3.4,w=1.8,H=5.35,h=3.8,D=.42
-  for(const k of [-1,1]){const x=k*(W+w)/2;b.bar(navy,N(x,0,0),N(x,H,0),W-w,2*D)}b.bar(navy,N(-w,(H+h)/2,0),N(w,(H+h)/2,0),2*D,H-h)
+  for(const k of [-1,1]){const x=k*(W+w)/2;b.bar(navy,N(x,0,0),N(x,H,0),2*D,W-w)}b.bar(navy,N(-w,(H+h)/2,0),N(w,(H+h)/2,0),2*D,H-h)
   const lit=(x0:number,x1:number,y0:number,y1:number,f:number[])=>{for(const k of [1,-1])q.lit.quad(...([N(x0*k,y0,k*(D+.02)),N(x1*k,y0,k*(D+.02)),N(x1*k,y1,k*(D+.02)),N(x0*k,y1,k*(D+.02))].map(world) as [P3,P3,P3,P3]),f)}
   lit(-W,W,h,H,q.lit.face('lintel',300,68,lintel));for(const [a,c] of [[-W,-w],[w,W]] as const)lit(a,c,0,h,q.lit.face('post',62,148,post_))
   paper(G,-8.2,8.7,4.0,5.52,z0+.14,q.one('long',1100,62,long))
