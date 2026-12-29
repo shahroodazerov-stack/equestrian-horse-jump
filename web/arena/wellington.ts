@@ -150,6 +150,9 @@ export const wellington:Setting={fair:null,land:{worn:.3,plants:[
  // Under it the seats of the patrons rise in four steps, and behind them stand the tables.
  bleacher(k,{x:48.7,z:9,yaw:-PI/2,long:100,rows:4,first:.36,up:.27,back:.95,blocks:8,aisle:1.5,pitch:.6,seat:()=>0x24272a,stair:0x5c5a56,rail:0x1b1d1f,full:.93});deck(k,new Face(b,52.5,0,9,-PI/2),{u0:-50,u1:50,o0:-4.4,o1:0,h:1.2,wall:0x4c4a46,floor:0x7b756b,rail:''});for(let i=0;i<(low?14:27);i++)dine(54.9,-39+i*(low?7:3.66),1.2,5,.7)
  railing(k,new Face(b,45.3,0,9,-PI/2),-50,50,.05,0);for(let i=0;i<(low?26:64);i++){const z=-40+i*(low?3.8:1.55)+lot(i,7);if(lot(i,9)<.72)k.person(45.9+.5*lot(i,8),.05,z,false,-PI/2)}
+ // On Saturday night (photograph on the page of the clubs) small warm lamps hang on a wire along the back edge of that roof, and a glass with a candle stands on every table.
+ if(night&&!low){for(let i=0;i<n;i++)for(let j=0;j<8;j++){const t=(j+.5)/8,p=front.at(-51+(i+t)*5.1,4.60-.30*4*t*(1-t)*(.7+.5*lot(i,41)),.22);lamp(s.root,p[0],p[1],p[2],.05,.07,.05)}
+  for(const [x,y,z] of tables)if(x>50)for(let j=0;j<2;j++)lamp(s.root,x+.34*(lot(x,z,j)-.5),y+.82,z+.34*(lot(z,x,j)-.5),.045,.05,.045)}
  // ---- the far end: the public ----
  bleacher(k,{x:-3,z:-57.2,yaw:0,long:68,rows:4,first:.5,up:.32,back:.78,blocks:5,aisle:1.4,seat:navy,stair:0xe6e4dc,rail:0x202325,front:0xdad5c6})
  pavilion(k,{x:7.8,z:-66.4,yaw:0,long:35.8,wide:11.6,bay:5.11,eave:3.8,rise:3.5,floor:1.5,deck:0x8b8479,sides:['rail','white','open','white'],welds:true,roof:0xdfe0dc});pavilion(k,{x:8,z:-77.6,yaw:0,long:36.2,wide:10.6,bay:5.17,eave:3.8,rise:3.3,floor:1.5,deck:0x8b8479,sides:['open','white','window','white'],welds:true,roof:0xdfe0dc})
