@@ -23,6 +23,8 @@ export function way(s:Stage){
  {const high=(z:number)=>1.76+(z-59.8)/15.8*2.6,n=low?1:4,z0=60.1,z1=A;for(const f of [1,-1])for(let i=0;i<n;i++){const a=z0+(z1-z0)*i/n,c=z0+(z1-z0)*(i+1)/n,x=f>0?-28.96:-12.04,[p,q]=f>0?[c,a]:[a,c],k=.90+.16*hash(i,f);b.hue=[k,k,k];b.quad(band(),[x,.03,p],[x,.03,q],[x,1.25,q],[x,1.25,p]);b.quad(wall(),[x,1.25,p],[x,1.25,q],[x,min(3.75,high(q)),q],[x,min(3.75,high(p)),p])}b.hue=undefined
   b.quad(lid(),[-29,3.735,64.7],[-12,3.735,64.7],[-12,3.735,A],[-29,3.735,A],[1,0,0]);for(let i=0;i<n;i++){const a=60+(A-1-60)*i/n,c=60+(A-1-60)*(i+1)/n,k=.88+.14*hash(i,21);b.hue=[k,k,k];b.quad(paint('render',0x7f8183),[-29,.04,c],[-12,.04,c],[-12,.04,a],[-29,.04,a],[1,0,0])}b.hue=undefined
   for(const x of [-25.6,-21.6,-16.4,-13.4])for(const z of [67.2,71.6]){b.slab(steel(),x,3.66,z,.16,.07,1.55,'');lamp(lights,x,3.61,z,.10,.03,1.45)}}
+ // Between the way in and the end of the seats beside it a wall under the beam, and the floor goes on to it.
+ run([-9.4,0,64.8],[-12.04,0,64.8],1.25,5.7,wall);run([-9.4,0,64.8],[-12.04,0,64.8],0,1.25,band);b.quad(paint('render',0x7f8183),[-12,.036,64.9],[-9.4,.036,64.9],[-9.4,.036,60.02],[-12,.036,60.02],[1,0,0])
  // The slab over it with its beams, and a roof on top for whoever looks down from the last row.
  b.quad(lid(),[L,H,A],[R,H,A],[R,H,B],[L,H,B],[1,0,0]);b.quad(paint('concrete',0x8d8f8f),[L-.3,H+.3,B+.3],[R+.3,H+.3,B+.3],[R+.3,H+.3,A],[L-.3,H+.3,A],[1,0,0])
  for(const [p,q] of [[[L-.3,0,A],[L-.3,0,B+.3]],[[L-.3,0,B+.3],[R+.3,0,B+.3]],[[R+.3,0,B+.3],[R+.3,0,A]]] as [P3,P3][])run(p,q,0,H+.3,wall)
@@ -52,6 +54,6 @@ export function way(s:Stage){
  for(const z of [101.2,86.9]){b.slab(paint('steel',0x6d747b),-30.97,1.1,z,.08,2.2,1.9,'b');b.slab(steel(),-30.94,1.1,z,.06,2.2,.03,'b');b.slab(zinc(),-30.9,1.05,z+.14,.06,.05,.16,'');lamp(lights,-30.92,2.42,z,.05,.16,.42)}
  b.slab(paint('steel',0xa3241f),-30.88,1.15,103.4,.22,1.0,.8,'');b.slab(paint('steel',0xa3241f),-9.12,1.15,96.4,.22,1.0,.8,'')
  b.into(root);settle(root,{cell:90})
- const k=s.night?.46:.50,all:Lamp[]=[];for(const z of [64.5,70,76,82.6,90,98])all.push({at:[X,2.5,z],k});for(const x of [-28.5,-9.8])all.push({at:[x,2.6,90],k:k*.8});for(const x of [-28,-12])all.push({at:[x,4.2,119],k:k*2.4});lit(root,all,[1,.97,.90],{box:[-60,75.6,30,170],left:.05,soft:7})
+ const k=s.night?.46:.50,back=s.night?.68:k,all:Lamp[]=[];for(const z of [64.5,70,76,82.6,90,98])all.push({at:[X,2.5,z],k:z>80?back:k});for(const x of [-28.5,-9.8])all.push({at:[x,2.6,90],k:back*.8});for(const x of [-28,-12])all.push({at:[x,4.2,119],k:back*2.4});lit(root,all,[1,.97,.90],{box:[-60,75.6,30,170],left:.05,soft:7})
  for(const [x,z,yaw] of [[-23.4,81.6,1.2],[-14.6,86.4,-1.7],[-13.9,87.2,-2.1],[-24.1,95.2,2.6]] as const)s.guests.push({x,y:.05,z,yaw,size:.94+.12*hash(x,z),width:.92+.14*hash(z,x),kind:floor(hash(x,1)*8),shirt:floor(hash(z,1)*3),phase:hash(x,2)*2*PI,lean:0,shade:.9,row:0,seated:false})
 }

@@ -189,10 +189,15 @@ function cast(t:Tiers,j:number,x0:number,x1:number,X0=x0,X1=x1,T=terrace.tread){
 const flight=(t:Tiers,x:number,w:number,j:number)=>{const y=level(j),z=-depth(j),{rise:R,tread:T}=terrace;for(let i=0;i<3;i++)t.b.slab(tread_(),x,y+R*(i+.5)/3,z-T+.28*(3-i)-.14,w,R*(i+1)/3-(i?R*i/3-.02:0),.3,'bk',[1,0,0])}
 const both=(b:Tiers['b'],m:ReturnType<typeof paint>,a:P3,c:P3,d:P3,e:P3)=>{b.quad(m,a,c,d,e);b.quad(m,c,a,e,d)}
 // A way in between two cheeks that climb with the terraces, from z0 back to z1, its floor at y, a pale beam over the dark.
-function mouth(t:Tiers,c:number,w:number,y:number,z0:number,z1:number,h0:number,H:number,beam:number,inside:ReturnType<typeof paint>){
- const {b,low}=t,l=c-w/2,r=c+w/2;b.quad(dim(),[l,y,z0],[r,y,z0],[r,y,z1-2],[l,y,z1-2],[1,0,0]);b.quad(dark(),[l,y,z1-2],[r,y,z1-2],[r,H-beam,z1-2],[l,H-beam,z1-2])
+function mouth(t:Tiers,c:number,w:number,y:number,z0:number,z1:number,h0:number,H:number,beam:number,inside:ReturnType<typeof paint>,q?:Boards){
+ const {b,low}=t,l=c-w/2,r=c+w/2;b.quad(dim(),[l,y,z0],[r,y,z0],[r,y,z1-3.4],[l,y,z1-3.4],[1,0,0]);b.quad(dark(),[l,y,z1-3.4],[r,y,z1-3.4],[r,H-beam,z1-3.4],[l,H-beam,z1-3.4])
+ // Where stairs go down behind it one looks up at the grey slab over them, and below its edge at the first lamp of the passage (974).
+ if(q){const under=y+1.15,slab=paint('concrete',0x8b8f94);b.quad(slab,[l,under,z1-3.3],[r,under,z1-3.3],[r,H-beam,z1-.05],[l,H-beam,z1-.05]);if(!low)for(const u of [.34,.67])b.quad(dim(),...([[-.012,0],[.012,0],[.012,1],[-.012,1]].map(([o,v]):P3=>[l+w*u+o,under+(H-beam-under)*v+.006,z1-3.3+3.25*v+.006]) as [P3,P3,P3,P3]))
+  const at=(x:number):P3=>t.world([x,under-.22,z1-3.36]);q.glow.spark(at(l+w*.30),at(r-w*.04),.13,q.evening?1.5:.9)
+  // No lamp of the ring reaches the slab, what the lit stand throws back does.
+  if(q.evening)q.glow.spark(t.world([l,under-.27,z1-.06]),t.world([r,under-.27,z1-.06]),H-beam-under+.27,.062,[.93,.97,1.06])}
  b.quad(pale(),[l,H-beam,z1+.02],[r,H-beam,z1+.02],[r,H,z1+.02],[l,H,z1+.02]);b.quad(pale(),[l,H,z1+.02],[r,H,z1+.02],[r,H,z1-.3],[l,H,z1-.3],[1,0,0]);b.quad(dim(),[r,H-beam,z1],[l,H-beam,z1],[l,H-beam,z1-2],[r,H-beam,z1-2])
- for(const s of [-1,1]){const x=s<0?l:r,o=s*.18,Q=(X:number):[P3,P3,P3,P3]=>[[X,y,z0],[X,y,z1],[X,H,z1],[X,h0,z0]];both(b,inside,...Q(x));both(b,cheek(),...Q(x+o));both(b,inside,[x,y,z1],[x,y,z1-2],[x,H-beam,z1-2],[x,H-beam,z1])
+ for(const s of [-1,1]){const x=s<0?l:r,o=s*.18,Q=(X:number):[P3,P3,P3,P3]=>[[X,y,z0],[X,y,z1],[X,H,z1],[X,h0,z0]];both(b,inside,...Q(x));both(b,cheek(),...Q(x+o));both(b,inside,[x,y,z1],[x,y,z1-3.4],[x,H-beam,z1-3.4],[x,H-beam,z1])
   const top_:[P3,P3,P3,P3]=[[x,h0,z0],[x+o,h0,z0],[x+o,H,z1],[x,H,z1]];both(b,pale(),...top_);both(b,cheek(),[x,y-.4,z0],[x+o,y-.4,z0],[x+o,h0,z0],[x,h0,z0]);if(!low)b.pipe(rail(),[[x-s*.1,h0+.05,z0],[x-s*.1,H-.1,z1+.2]],.02,5)}
 }
 export function tables(t:Tiers,q:Boards){
@@ -202,7 +207,7 @@ export function tables(t:Tiers,q:Boards){
   for(const s of stairs)if(j>=s.from&&j<=s.to)flight(t,s.x,s.w+.2,j)
   for(const [l,e] of stretches(j))laid(t,q,j,l,e)
  }
- for(const x of high)mouth(t,x,2.2,level(4),-depth(4)+.05,-depth(7)+.1,level(4)+1,level(8)+.15,1.1,cheek())
+ for(const x of high)mouth(t,x,2.2,level(4),-depth(4)+.05,-depth(7)+.1,level(4)+1,level(8)+.15,1.1,cheek(),q)
  for(const s of stairs)for(const e of [-1,1]){const X=s.x+e*(s.w/2+.12);b.pipe(rail(),[[X,level(s.from)+.95,-depth(s.from)-.06],[X,level(s.to)+.95,-depth(s.to)]],.02,low?3:5);for(let j=s.from;j<=s.to;j++)b.pipe(rail(),[[X,level(j),-depth(j)-.06],[X,level(j)+.95,-depth(j)-.06]],.017,low?3:4)}
 }
 // The bend at one end, k -1 at the far one and 1 at the gate: the low way in lies in its first piece, a stair and a cheek of concrete
