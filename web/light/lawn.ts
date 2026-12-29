@@ -29,14 +29,14 @@ export const lawns:Record<string,Lawn>={
  // A low sun in July, seen from the stand on two photographs of the evening: (111, 119, 21) towards it and (178, 185, 65) with it in one's back. Its light has little blue
  // and goes through the leaves.
  aachen:{toward:[1.52,1.34,.56],away:[3.20,2.66,1.24],shade:1.85,tips:.85},
- calgary:{toward:[1.26,1.03,.60],away:[2.90,2.22,1.36],shade:1.8,tips:.85},
+ calgary:{toward:[1.92,1.34,.73],away:[4.4,2.86,1.65],shade:1.8,tips:.85},
  stgallen:{toward:[.98,.90,.66],away:[2.15,1.90,1.40],shade:1.5,tips:.85},
- hamburg:{toward:[.98,.88,.64],away:[2.15,1.85,1.35],shade:1.45,tips:.85},
+ hamburg:{toward:[.98,.88,.65],away:[2.15,1.85,1.35],shade:1.45,tips:.85},
  labaule:row(1,1.15,1.10),
  mexico:row(1.2,1.5,1.16),
  cascais:row(1.14,2.5,1.14),
  vejer:{toward:[.98,.97,1.05],away:[1.51,1.45,1.55],shade:3.0,tips:.70},
- dublin:{toward:[1.12,1.10,.92],away:[2.5,2.40,1.98],shade:1.6,tips:.85},
+ dublin:{toward:[1.12,1.10,.92],away:[2.6,2.44,1.96],shade:2.7,tips:.85},
  hickstead:{toward:[1.05,.95,.71],away:[2.3,2.0,1.45],shade:1.7,tips:.85},
  falsterbo:row(1,1.5,1.14)
 }

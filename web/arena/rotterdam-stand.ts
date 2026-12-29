@@ -9,7 +9,7 @@ import {Tiers,alu,black,galv} from './real/tiers'
 import {paint} from './surfaces'
 
 const {PI,abs,asin,floor,hypot,max,min,round}=Math
-const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0xaa7c51,BEAM=0x976b42,NIGHT=0x333d44
+const BRICK=0xf0ede6,SEAT=0xa3a8ab,PINE=0xc6a988,BEAM=0xb0916f,NIGHT=0x333d44
 export const levels={walk:1.28,first:1.72,rise:.335,tread:.82,rows:8,terrace:4.45,balcony:8.86,eave:13.55} as const
 const {walk:W,first:Y0,rise,tread,rows,terrace:F,balcony:U,eave:R}=levels
 const bay=7.04,half=38.7,back=-20.7
@@ -72,9 +72,13 @@ export function grandstand(stage:Stage,cloth:Cloths){
  }
  // ---- the roof: pine boards underneath, a beam over every column that grows thinner towards its cut end, a pale edge, black felt
  {const z0=back,z1=-1.6,pine=paint('timber',PINE),beam=paint('timber',BEAM),rake=(z:number)=>R+.012*(z1-z)
-  const strips=low?3:10;for(let i=0;i<N;i++)for(let j=0;j<strips;j++){const a=z1-.12+(-11.3-z1)*j/strips,c=z1-.12+(-11.3-z1)*(j+1)/strips,k=.80+.34*r();b.hue=[k,k*(.965+.03*r()),k*(.92+.06*r())];b.quad(pine,[X(i),rake(c),c],[X(i+1),rake(c),c],[X(i+1),rake(a),a],[X(i),rake(a),a],[1,0,0])}
+  const strips=low?3:50;for(let i=0;i<N;i++)for(let j=0;j<strips;j++){const a=z1-.12+(-11.3-z1)*j/strips,c=z1-.12+(-11.3-z1)*(j+1)/strips,k=(.84+.26*r())*(r()<.07?.82:1);b.hue=[k,k*(.955+.05*r()),k*(.90+.12*r())];b.quad(pine,[X(i),rake(c),c],[X(i+1),rake(c),c],[X(i+1),rake(a),a],[X(i),rake(a),a],[1,0,0])}
   // The joints between the boards.
-  b.hue=undefined;if(!low)for(let z=-11.1;z<z1-.2;z+=.186)b.slab(paint('render',0x3d2613),0,rake(z)-.001,z,2*half,.004,.010,'tlrkf',[1,0,0])
+  // They came to the site as plates of six boards: between two plates one sees a dark gap, between two boards hardly a line.
+  b.hue=undefined;if(!low){const w=(-11.3-z1)/50;for(let j=1;j<50;j++){const z=z1-.12+w*j,wide=j%6===4;b.slab(paint('render',wide?0x2a1a0e:0x8a6845),0,rake(z)-.001,z,2*half,.004,wide?.013:.005,'tlrkf',[1,0,0])}}
+  // Spruce from the sawmill has knots, some no larger than a coin, dark and with a paler ring, and they come in rows where a whorl of branches was.
+  if(!low)for(let i=0;i<1100;i++){const x=-half+2*half*r(),z=-11.1+.186*(floor(r()*50)+.18+.64*r()),y=rake(z)-.004,w=.009+.013*r(),l=w*(1.1+.7*r()),k=.6+.8*r();b.hue=[k,k*.92,k*.86];const m=paint('render',0x55351e),p=.42;b.quad(m,[x-l,y,z+w*p],[x-l,y,z-w*p],[x+l,y,z-w*p],[x+l,y,z+w*p]);b.quad(m,[x-l*p,y-.0005,z+w],[x-l*p,y-.0005,z-w],[x+l*p,y-.0005,z-w],[x+l*p,y-.0005,z+w])}
+  b.hue=undefined
   for(let i=0;i<=N;i++){const x=min(half-.14,max(-half+.14,X(i))),k=.88+.22*r(),P=(z:number,d:number,s:number):P3=>[x+s*.12,rake(z)-d,z],cut:[number,number][]=[[-11.35,1.22],[-7.4,1.06],[-4.4,.72],[-2.35,.40]];b.hue=[k,k*.98,k*.94];for(let j=1;j<cut.length;j++){const [za,da]=cut[j-1],[ze,de]=cut[j];b.quad(beam,P(ze,de,1),P(za,da,1),P(za,0,1),P(ze,0,1),[0,0,1]);b.quad(beam,P(za,da,-1),P(ze,de,-1),P(ze,0,-1),P(za,0,-1),[0,0,1]);b.quad(beam,P(za,da,-1),P(za,da,1),P(ze,de,1),P(ze,de,-1),[0,0,1])}b.quad(beam,P(-2.35,.40,-1),P(-2.35,.40,1),P(-2.12,0,1),P(-2.12,0,-1));b.hue=undefined}
   // The edge: a gutter of pale metal and the black rim of the felt over it.
   b.quad(paint('zinc',0xdfe2e3),[-half,R-.03,z1],[half,R-.03,z1],[half,R+.30,z1],[-half,R+.30,z1],[1,0,0]);b.quad(paint('zinc',0xc8cccd),[-half,R-.03,z1-.13],[half,R-.03,z1-.13],[half,R-.03,z1],[-half,R-.03,z1],[1,0,0]);b.slab(dark,0,R+.36,z1-.02,2*half+.06,.12,.12,'k',[1,0,0])

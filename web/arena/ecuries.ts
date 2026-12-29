@@ -23,9 +23,9 @@ const drift=(a:number,b:number)=>{const i=floor(a),j=floor(b),f=a-i,g=b-j,s=f*f*
 // One tall window: small panes in oak painted the red brown of dried blood, a post in the middle and two heavy cross
 // bars, the lower third dark with the shade of the stable behind it.
 const pane=(c:CanvasRenderingContext2D,w:number,h:number)=>{
- const r=rand(311);c.fillStyle='#1b1c1d';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(112,126,138,.50)');g.addColorStop(.35,'rgba(80,88,94,.30)');g.addColorStop(1,'rgba(20,18,15,.2)');c.fillStyle=g;c.fillRect(0,0,w,h)
+ const r=rand(311);c.fillStyle='#121314';c.fillRect(0,0,w,h);const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(112,126,138,.50)');g.addColorStop(.35,'rgba(80,88,94,.30)');g.addColorStop(1,'rgba(20,18,15,.2)');c.fillStyle=g;c.fillRect(0,0,w,h)
  const nx=6,ny=16;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const v=r();c.fillStyle=v<.5?`rgba(168,170,164,${.46*r()*r()})`:`rgba(10,9,8,${.32*r()})`;c.fillRect(i*w/nx,j*h/ny,w/nx,h/ny)}
- c.strokeStyle='#4b372f';for(let i=0;i<=nx;i++){c.lineWidth=i%3?w*.020:w*.062;c.beginPath();c.moveTo(i*w/nx,0);c.lineTo(i*w/nx,h);c.stroke()}
+ c.strokeStyle='#6a4d40';for(let i=0;i<=nx;i++){c.lineWidth=i%3?w*.022:w*.062;c.beginPath();c.moveTo(i*w/nx,0);c.lineTo(i*w/nx,h);c.stroke()}
  for(let j=0;j<=ny;j++){c.lineWidth=j===5||j===11?h*.020:h*.0062;c.beginPath();c.moveTo(0,j*h/ny);c.lineTo(w,j*h/ny);c.stroke()}
 }
 // The great door, painted in a red brown that has gone chalky: a wheel of iron in the field above it with foliage carved
@@ -57,10 +57,10 @@ const door=(c:CanvasRenderingContext2D,w:number,h:number)=>{
  for(let i=0;i<170;i++){const y=1-.22*r()*r(),x=r();c.fillStyle=`rgba(236,214,200,${.35+.5*r()})`;c.fillRect(w*x,h*y,1+2.4*r()*r(),1+2.2*r())}c.fillStyle='rgba(60,36,26,.35)';c.fillRect(0,h*.975,w,h*.025)
 }
 export function ecuries(b:Body,print:Print,low:boolean,ground:number){
- const stone=paint('ashlar',0xd8c6ac) as M,trim=paint('ashlar',0xe2d2b9) as M,dim=paint('ashlar',0x8d7e6d) as M,old=paint('render',0xbbae95) as M,ashlar=paint('ashlar',0xe1cfb3) as M,joint=paint('precast',0x54463a) as M,slate=paint('slate',0x6b6e70) as M,upper=paint('slate',0x2b2d31) as M,high=paint('slate',0x6d6f70) as M,flat=paint('zinc',0x68727b),lead=paint('zinc',0x4d565c),edgeLead=paint('zinc',0x646c70),pale=paint('zinc',0x7f8280),ridgeLead=paint('zinc',0x86817f),cap=paint('zinc',0x77756f),timber=paint('timber',0x4a3029),glass=paint('glass',0x23292c),frame=paint('timber',0xd8cdb4)
+ const stone=paint('ashlar',0xd6bf9a) as M,trim=paint('ashlar',0xe3d1b2) as M,dim=paint('ashlar',0x8d7e6d) as M,old=paint('render',0x9c907c) as M,ashlar=paint('ashlar',0xe2cca8) as M,joint=paint('precast',0x54463a) as M,slate=paint('slate',0x66625c) as M,upper=paint('slate',0x1d1b19) as M,high=paint('slate',0x625e57) as M,flat=paint('zinc',0x83827e),lead=paint('zinc',0x5d5c58),edgeLead=paint('zinc',0x646c70),pale=paint('zinc',0x7f8280),ridgeLead=paint('zinc',0x86817f),cap=paint('zinc',0x77756f),timber=paint('timber',0x4a3029),glass=paint('glass',0x23292c),frame=paint('timber',0xd8cdb4)
  const f=new Face(b,front.x,ground,front.z,front.yaw),window_=print.face('stable window',128,300,pane),r=rand(1719)
  // Three hundred years of rain: dark under every ledge, grey where the wall has been washed, warm where it was mended.
- const tone=(u:number,v:number):P3=>{const s=drift(u*.23+9,v*.35),q=drift(u*1.7,v*.22+4),under=max(0,1-abs(v-13.6)/1.6),foot=max(0,1-(v-.6)/2.6),k=.95+.30*(s-.12)-.50*under*(.25+1.2*q*q)-.30*foot*(.3+1.0*q),wash=max(0,q-.45)*1.1;return [k*(1-.05*wash),k*(.985+.02*s),k*(.93+.07*s+.10*wash)]}
+ const tone=(u:number,v:number):P3=>{const s=drift(u*.23+9,v*.35),q=drift(u*1.7,v*.22+4),under=max(0,1-abs(v-13.6)/1.6),foot=max(0,1-(v-.6)/2.6),k=.95+.30*(s-.12)-.66*under*(.30+1.1*q*q)-.36*foot*(.3+1.0*q),wash=max(0,q-.45)*1.1,k_=max(.58,k);return [k_*(1-.05*wash),k_*(.985+.02*s),k_*(.93+.07*s+.10*wash)]}
  // The slates: long pale runs under the lead, moss where it stays damp, and blue where a storm took the old ones.
  const wet=(p:P3):P3=>{const [x,y,z]=p,s=drift(x*.55+z*.55,y*.10+3),q=drift(x*.13+z*.17+7,y*.21),e=mark(x*2.3+z,y*3.1),k=.80+.26*s+.16*q+.08*(e-.5);return [k*(1.02-.05*q),k,k*(1.03-.10*s)]}
  // One slope of the roof. The finish draws every slate, the faces only carry what the rain has done to them.
@@ -96,7 +96,7 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
  }
  // A stretch of wall with n windows, its plinth, frieze and cornice, and the balusters over it.
  const wall=(g:Face,u0:number,u1:number,n:number,o:{rail?:boolean,ends?:string}={})=>{
-  const W=(u1-u0)/n;for(let i=0;i<n;i++)niche(g,u0+(i+.5)*W,W);for(let i=0,m=low?1:n*2;i<m;i++){const a=u0+(u1-u0)*i/m,c=u0+(u1-u0)*(i+1)/m,q=tone(a,13.4);b.hue=q;g.sheet(ashlar,a,TOP,c,CORNICE-1,.06);b.hue=undefined}
+  const W=(u1-u0)/n;for(let i=0;i<n;i++)niche(g,u0+(i+.5)*W,W);for(let i=0,m=low?1:n*7;i<m;i++){const a=u0+(u1-u0)*i/m,c=u0+(u1-u0)*(i+1)/m,q=tone(a,12.9);b.hue=q;g.sheet(ashlar,a,TOP,c,CORNICE-1,.06);b.hue=undefined}
   // Below the sills the blocks are larger and stand out by a hand.
   const block_=(a:number,c:number,v0:number,v1:number,o:number,at_:string)=>{const q=tone((a+c)/2,v0+.6),t=.74+.40*mark(a*3.7,v0*5.1);b.hue=[q[0]*t,q[1]*t*.985,q[2]*t*(.92+.08*mark(v0,a))];g.box(stone,a,c,v0,v1,-.1,o,at_);b.hue=undefined}
   if(low)for(let i=0;i<2;i++)block_(u0+(u1-u0)*i/2,u0+(u1-u0)*(i+1)/2,-2.6,2.82,.14,'kb'+(i?'l':'r'))
@@ -210,14 +210,14 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
   const g=new Face(b,...f.at(mid,0,o1),front.yaw),R=6.15,V=13.9,O=1.35,N=low?10:45,big:P3=[.97,.965,.94]
   for(const s of [-1,1]){
    b.hue=big;g.box(ashlar,s>0?4.55:-7.4,s>0?7.4:-4.55,-2.6,V+.6,-.2,O,'kb');b.hue=undefined;if(!low)level(g,s>0?4.57:-7.38,s>0?7.38:-4.57,.4,12.4,O+.12,.97)
-   for(const u of [5.15,6.75]){g.box(trim,s*u-.5,s*u+.5,1.9,12.4,O,O+.28,low?'kb':'kbf');if(!low)level(g,s*u-.5,s*u+.5,1.9,12.4,O+.28,1.03);g.box(trim,s*u-.66,s*u+.66,.4,1.9,O,O+.42,'kb');g.box(trim,s*u-.62,s*u+.62,12.4,13.3,O,O+.44,'k');if(!low){for(const y of [12.5,12.9])g.box(trim,s*u-.7,s*u+.7,y+.25,y+.38,O,O+.56,'k')}}
+   for(const u of [5.15,6.75]){g.box(trim,s*u-.5,s*u+.5,1.9,12.4,O,O+.28,low?'kb':'kbf');if(!low)level(g,s*u-.5,s*u+.5,1.9,12.4,O+.28,1.03);g.box(trim,s*u-.66,s*u+.66,.4,1.9,O,O+.42,'kb');g.box(trim,s*u-.62,s*u+.62,12.4,13.3,O,O+.44,'k');if(!low){for(const y of [12.5,12.9])g.box(trim,s*u-.7,s*u+.7,y+.25,y+.38,O,O+.56,'k');for(const e of [-1,1])for(const [R_,o] of [[.26,.50],[.15,.56],[.06,.61]] as const){const C=(t:number):P3=>g.at(s*u+e*.60+R_*cos(t),12.42+R_*sin(t),O+o);for(let q=0;q<10;q++){const a=q*PI/5,c=a+PI/5;b.tri(trim,g.at(s*u+e*.60,12.42,O+o),C(a),C(c));b.quad(dim,C(a),g.at(s*u+e*.60+R_*cos(a),12.42+R_*sin(a),O+.26),g.at(s*u+e*.60+R_*cos(c),12.42+R_*sin(c),O+.26),C(c))}}chisel(g,garland(.62),{u:s*u,v:12.0,o:O+.27,s:.58})}}
    g.box(trim,s>0?4.45:-7.55,s>0?7.55:-4.45,V-.5,V-.1,-.2,O+.5,'k');g.box(dim,s>0?4.35:-7.75,s>0?7.75:-4.35,V-.1,V+.35,-.2,O+.75,'k')
    // On either side of the arch, over the cornice, trophies of the hunt.
    g.box(trim,s*8.7-1.25,s*8.7+1.25,CORNICE+.1,15.75,-.4,.9,'b');g.box(dim,s*8.7-1.35,s*8.7+1.35,15.75,15.92,-.5,1.0,'b');if(!statue(b,g,old,'boar',{u:s*8.8,v:15.9,o:.25,h:3.25,flip:s,deep:.8,low,dirt:1.25}))chisel(g,hunt(),{u:s*8.75,v:16.8,o:.05,s:.98,flip:s})
   }
   // The arch in three steps, each deeper than the one before.
   const P=(q:number,t:number,o:number,up=0)=>g.at(-q*cos(t),V+.35+up+q*sin(t),o)
-  for(let j=0;j<N;j++){const a=PI*j/N,e=PI*(j+1)/N;for(const [q0,q1,o] of [[6.0,R+.55,O+.35],[5.05,6.0,O-.02],[4.55,5.05,O-.5]] as const){const cut_=low||q1>R?0:.07*(e-a),t_=.90+.16*mark(j*1.7,q0);b.hue=[t_,t_*.99,t_*.96];b.quad(trim,P(q0,a+cut_,o),P(q0,e-cut_,o),P(q1,e-cut_,o),P(q1,a+cut_,o));b.hue=undefined;if(cut_){b.quad(joint,P(q0,a,o),P(q0,a+cut_,o),P(q1,a+cut_,o),P(q1,a,o));b.quad(joint,P(q0,e-cut_,o),P(q0,e,o),P(q1,e,o),P(q1,e-cut_,o))}b.quad(dim,P(q0,e,o),P(q0,a,o),P(q0,a,o-.75),P(q0,e,o-.75))}
+  for(let j=0;j<N;j++){const a=PI*j/N,e=PI*(j+1)/N;for(const [q0,q1,o] of [[6.0,R+.55,O+.35],[5.05,6.0,O-.02],[4.55,5.05,O-.5]] as const){const cut_=low||q1>R?0:.085*(e-a),t_=.80+.30*mark(j*1.7,q0);b.hue=[t_,t_*.99,t_*.96];b.quad(trim,P(q0,a+cut_,o),P(q0,e-cut_,o),P(q1,e-cut_,o),P(q1,a+cut_,o));b.hue=undefined;if(cut_){b.quad(joint,P(q0,a,o),P(q0,a+cut_,o),P(q1,a+cut_,o),P(q1,a,o));b.quad(joint,P(q0,e-cut_,o),P(q0,e,o),P(q1,e,o),P(q1,e-cut_,o))}b.quad(dim,P(q0,e,o),P(q0,a,o),P(q0,a,o-.75),P(q0,e,o-.75))}
    b.quad(trim,P(R+.55,a,O+.35),P(R+.55,e,O+.35),P(R+.55,e,-2.4),P(R+.55,a,-2.4));b.tri(stone,g.at(0,V+.35,-.55),P(4.6,e,-.55),P(4.6,a,-.55))}
   // Under it the wall goes back, with the door in a frame of its own.
   g.box(stone,-4.6,-2.55,-2.6,V+.35,-1.4,-.55,'kbt');g.box(stone,2.55,4.6,-2.6,V+.35,-1.4,-.55,'kbt');g.box(stone,-2.55,2.55,10.2,V+.35,-1.4,-.55,'kt');g.box(stone,-2.55,2.55,8.7,10.3,-1.5,-1.16,'kb');if(!low)for(const [a,c,v] of [[-4.55,-2.75,0],[2.75,4.55,0],[-2.75,2.75,10.8]] as const)level(g,a,c,v,13.0,-.44,.98)

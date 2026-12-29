@@ -117,6 +117,7 @@ function right(s:Stage){
  bank(k,{x0:-half,x1:half,y,z:-.6,rows,up,back,blocks:10,pitch:.52,aisle:1.25,full:.93,seat:()=>seat,wall,exits:[3,8].map((i,n)=>({x:-half+(i-.5)*10.8,w:2.3,from:4,to:7,name:'ST'[n],way:'Reihe 1–22'}))})
  // White stairs from the lane, one at every second block, with cheeks as thick as a step.
  for(let i=0;i<10;i+=1){const x=-half+(i+.5)*10.8+(i%3-1)*.7,n=8;if(i%5===4)continue;for(let j=0;j<n;j++)b.slab(wall,x,(j+1)*(y/n)/2,2.6-j*.3,1.9,(j+1)*(y/n),.31,'bk');for(const e of [-1,1]){b.quad(wall,[x+e*1.05,0,2.9],[x+e*1.05,0,.1],[x+e*1.05,y+.2,.1],[x+e*1.05,.25,2.9]);b.quad(wall,[x+e*1.05,0,.1],[x+e*1.05,0,2.9],[x+e*1.05,.25,2.9],[x+e*1.05,y+.2,.1])}b.pipe(P.zinc(),[[x+1.05,.9,2.8],[x+1.05,y+.95,.1]],.024,6)}
+ for(let i=1;i<10;i++)b.slab(paint('steel',0x3c453f),-half+i*10.8,1.52,.16,6.7,.30,.34,'b')
  b.slab(paint('precast',0xa9a599),0,top-.12,rear-1.6,2*half,.24,3.2)
  {const m=paint('render',0xdfe0dc),g=paint('glass',0x31414b);b.quad(m,[half,0,rear-3.2],[-half,0,rear-3.2],[-half,top-.1,rear-3.2],[half,top-.1,rear-3.2]);b.wall(m,PI,[half,0,rear-3.2],[-half,0,rear-3.2],0,top-.1,[1,0,0]);for(let i=0;i<24;i++)for(const v of [2.6,6.2])b.slab(g,-half+(i+.5)*4.5,v,rear-3.24,1.5,1.2,.08,'f')}
  const roof=stadiumRoof(k,{x0:-half-1.6,x1:half+1.6,line,girders:24,depth:t=>.24+.55*sin(PI*min(1,.08+t*1.02)),tip:2.2,steel:0x23272e,top:0xd6d9d9,under:0xc6c1b1,trim:0xe6e8e7,columns:[{z:-9.2,floor:y+10*up,every:13.9,r:.17,head:'fork'},{z:rear-2.6,floor:top,every:9.27,r:.15,head:'plain'}],lattice:{z:-9.2,h:1.3},purlins:13,lamps:3,lit:s.night||s.evening})
@@ -231,12 +232,15 @@ function ground(s:Stage,line:Line){
  // In the corner by the judges, between the end of the stand and the way in, they stand three deep behind a row of boards.
  {const q=lineOf([[72.4,65.2],[62.9,64.4]],true);hoarding(k,q,{from:.1,to:q.length-.1,d:.0,y:.10,h:.9,each:3.1,list:[red,white,red],key:'corner'});for(const e of [0,.33,.66,1]){const p=q.at(q.length*e,.12);b.pipe(P.zinc(),[[p[0],0,p[2]],[p[0],1.08,p[2]]],.03,5)}
   for(let i=0;i<(low?14:44);i++){const row=i%3,u=.25+(q.length-.5)*((i*.618+.13*row)%1),p=q.at(u,.55+row*.62+.16*sin(i*7.1));if(row===2&&i%4===1)continue;k.person(p[0],0,p[2],false,PI+atan2(p[0],p[2]-10)+.35*sin(i*3.7))}}
- // Between the fence and the main stand everybody stops who is on the way somewhere: in the evening of the big class they stand along the grey oak
- // up to four deep, thick before the triple and by the way in, with holes where the crew goes through. Behind them others walk past.
- {const r=k.r;for(let row=0;row<4;row++)for(let x=-55.5;x<44;x+=(low?1.5:.53)+.22*r()){
-   const full=.64+.24*sin(x*.31+.8)+.22*sin(x*.117+2.1)+.10*sin(x*.93);if(x>-30.4&&x<-24.8||r()>[1.25,1.0,.74,.42][row]*full)continue
-   k.person(x+.1*r(),0,60.86+row*.58+.20*r(),false,PI+.30*sin(x*.23+1)+(row>1&&r()<.22?(r()-.5)*4:(r()-.5)*.5))}
-  for(let i=0;i<(low?9:34);i++){const x=-54+97*((i*.618+.11*r())%1);k.person(x,0,64.2+2.6*r(),false,(i%2?1:-1)*PI/2+.5*(r()-.5));if(i%3===0)k.person(x+.2,0,64.75+2.1*r(),false,(i%2?1:-1)*PI/2+.4*(r()-.5))}}
+ // On the asphalt before the white stand everybody stops who is on the way somewhere: in the evening of the big class they stand along the grey oak
+ // up to four deep, shoulder to shoulder, thickest at the end by the way in, with holes where a gate must open. Behind them others walk past.
+ // Before the main stand there is one row of them, with gaps.
+ {const r=k.r;for(let row=0;row<4;row++)for(let z=-29;z<58.5;z+=(low?1.4:.45)+.17*r()){
+   const full=.56+.20*sin(z*.29+.8)+.16*sin(z*.113+1.4)+.10*sin(z*.93)+.14*max(-1,min(1,(z-12)/26));if(r()>[1.5,1.3,1,.62][row]*full)continue
+   k.person(62.96+row*.56+.20*r(),0,z+.1*r(),false,-PI/2+.30*sin(z*.23+1)+(row>1&&r()<.22?(r()-.5)*4:(r()-.5)*.5))}
+  for(let i=0;i<(low?10:40);i++){const z=-30+88*((i*.618+.11*r())%1),x=65.9+2.5*r();k.person(x,0,z,false,(i%2?0:PI)+.5*(r()-.5));if(i%3===0)k.person(x+.5*r(),0,z+.62,false,(i%2?0:PI)+.4*(r()-.5))}
+  for(let x=-55.5;x<44;x+=(low?1.6:.62)+.5*r()){const full=.30+.26*sin(x*.31+.8)+.20*sin(x*.117+2.1);if(x>-30.4&&x<-24.8||r()>full)continue;k.person(x+.1*r(),0,60.86+.22*r()+(r()<.3?.55:0),false,PI+.30*sin(x*.23+1)+(r()-.5)*.5)}
+  for(let i=0;i<(low?6:18);i++){const x=-54+97*((i*.618+.11*r())%1);k.person(x,0,64.2+2.6*r(),false,(i%2?1:-1)*PI/2+.5*(r()-.5));if(i%4===0)k.person(x+.2,0,64.75+2.1*r(),false,(i%2?1:-1)*PI/2+.4*(r()-.5))}}
  void bend;void line;end()
 }
 // ---- the week of the show round the stadium: halls for the horses, white tents along the way behind the bow ----

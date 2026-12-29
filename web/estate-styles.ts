@@ -87,7 +87,7 @@ export const regions:Record<string,Omit<Region,'scans'>>={
  weald:{...england,palace:{kind:1,walls:[[render,0xece8dc]],roofs:[[clay,0x7d4533]],trim:[0x3a3430],storey:3.1,pitch:.85,chimneys:0x8a4a3a},woods:'weald',tufts:true,lawn:0x5f7a35,field:0x7d8a48,earth:0x9c8a66,paving:0x74736f,stripes:true},
  ile:{house:{walls:[[render,0xe6dac0],[limestone,0xcdbf9f],[render,0xeee6d4]],roofs:[[slate,0x555d68],[clay,0x92553d]],trim:[0xe9e1cd],pitch:.9,chimneys:0x9b6a52},
   block:{kind:2,walls:[[ashlar,0xd3c19b],[render,0xe5d8bb],[ashlar,0xcbb890]],roofs:[[slate,0x525b67]],trim:[0xe9dfc8],storey:3.3,pitch:.95,chimneys:0x9b6a52},shutter:0xb9bcb4,
-  woods:'avenue',lawn:0x86a044,field:0x7f8d48,earth:0xcdb996,paving:0x8d8a80,deep:0x3f4838,shallow:0x5a6248,chop:.45},
+  woods:'avenue',lawn:0x5e7722,field:0x66702c,earth:0xcdb996,paving:0x8d8a80,deep:0x3b544d,shallow:0x54695a,chop:.9},
  // The Great Stables: one order of tall arched windows below a deep slate roof.
  oise:{grand:19,house:{walls:[[render,0xe6dac0],[limestone,0xcdbf9f],[render,0xeee6d4]],roofs:[[slate,0x555d68],[clay,0x92553d]],trim:[0xe9e1cd],pitch:.9,chimneys:0x9b6a52},
   block:{kind:2,walls:[[ashlar,0xd3c19b],[render,0xe5d8bb]],roofs:[[slate,0x525b67]],trim:[0xe9dfc8],storey:3.3,pitch:.95,chimneys:0x9b6a52},palace:{kind:9,walls:[[ashlar,0xd2c09a]],roofs:[[slate,0x566069]],trim:[0xe8dcc2],storey:14,pitch:1.05},shutter:0xb9bcb4,

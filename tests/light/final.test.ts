@@ -46,7 +46,8 @@ assert.ok(turn<4,`his shadow turns ${turn.toFixed(1)} degrees in a metre`)
 // Hamburg's old turf and Falsterbo's dry heath are paler than those six: 65 in 336 pictures of the one, 72 in 58 of the other.
 // The lit lawn alone, taken picture by picture: Aachen 68 in 241, Hickstead 62 in 240, St. Gallen 60 in 187, La Baule 70 in 211,
 // Mexico City 68 in 183, Cascais 65 in 73, Vejer 65 in 56. Dublin in the late afternoon has 69 to 72 on two, and 52 under cloud, Calgary 64 to 75 on four in the sun. The shade on it keeps a third to two fifths of that brightness, 23 to 32.
-const pale:Record<string,number>={hamburg:66,chantilly:69,falsterbo:72,aachen:68,hickstead:63,stgallen:62,labaule:70,mexico:68,cascais:65,vejer:65,dublin:64,calgary:62}
+// Calgary in the evening of its big Sunday in September: 66 and 67 on the two photographs from the end of the clubhouses. The lawn of Ballsbridge in the sun: 74 to 75 on three of them. Hickstead in high summer: 67 and 69 on two of three.
+const pale:Record<string,number>={hamburg:66,chantilly:69,falsterbo:72,aachen:68,hickstead:67,stgallen:62,labaule:70,mexico:68,cascais:65,vejer:65,dublin:74,calgary:67}
 const say:string[]=[]
 for(const s of stops)if(!s.sand&&s.place){
  const paint=turfAt(s.place).green.map((v,i)=>(v+turfAt(s.place).pale[i])/2*.88*turfTone[i]),t=toneOf(ringOf(s.place,false),paint)

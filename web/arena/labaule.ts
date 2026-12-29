@@ -54,4 +54,4 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  return {things,step:s=>{milk.set(s[0]);wave(s[0]/120)},screens:[{x:28.3+.07*Math.sin(.04),y:6,z:-71.33,yaw:.04,w:4.8,h:4.4},{x:-43.6+.04*Math.sin(.62),y:3.85,z:-70.6+.04*Math.cos(.62),yaw:.62,w:5.4,h:2.9}]}
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
-export const labaule:Setting={fair:null,whole,land:{plants:trees().map(p=>({...p,up:0})),keep:(x,z,h)=>!inner(x,z)&&(h<=0||hypot(x,z)<900)}}
+export const labaule:Setting={fair:null,whole,land:{plants:trees().map(p=>({...p,up:0})),keep:(x,z,h)=>!inner(x,z)&&!(h===0&&x>50&&x<210&&z<-46&&z>-190&&z>-1.05*x)&&(h<=0||hypot(x,z)<900)}}
