@@ -157,18 +157,29 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     vec3 f=textureGrad(slope,at,dx${open?'*1.7':''},dy${open?'*1.7':''}).rgb;
     vec3 albedo=pow(c.rgb,vec3(2.2))*${((open?1:tone[stops[site].place??'']??1)/1.6).toFixed(4)}${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:shrub?`*vec3(${shrub.slice(1).map(v=>v.toFixed(2)).join()})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':shrub?'*'+shrub[0].toFixed(2):''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
     float far_=200.*pow(500.,f.z);${farmed?`
-    float tilled=0.;vec3 crop=vec3(0.);
-    {float h_=turn*360.-180.,e_=atan(ray.y/flat_)*57.29578;
-     // How far one sees over flat land at this angle from a seat on the stand, and from the lawn never less than the edge of the picture.
-     float reach_=min(1200.,13./max(.004,tan((.70-e_)/57.29578))),d_=e_>.0?mix(1100.,${farmed[2].toFixed(1)},smoothstep(.0,.55,e_)):reach_;
+    float tilled=0.,stem_=0.;vec3 crop=vec3(0.),head_=vec3(0.);
+    {float h_=turn*360.-180.,e_=atan(ray.y/flat_)*57.29578,H_=max(8.,cameraPosition.y),pix_=max(length(gx+gy)/flat_*.5,1e-5);
+     // How far one sees over flat land at this angle from where the lens stands, as far as the first houses of the next village.
+     float t_=-tan((e_-.10)/57.29578),d_=min(${farmed[2].toFixed(1)}*1.3,H_/max(.0035,t_));
      vec2 w_=ray.xz/flat_*d_;w_=mat2(.891,.454,-.454,.891)*w_+22.*(vec2(bough(w_*.004),bough(w_*.004+9.))-.5);
-     vec2 cell_=vec2(310.,190.),i_=floor(w_/cell_);w_.x+=(lot_(vec2(i_.y,5.))-.5)*200.;i_=floor(w_/cell_);vec2 o_=(fract(w_/cell_)-.5)*cell_;float edge_=min(cell_.x*.5-abs(o_.x),cell_.y*.5-abs(o_.y)),kind_=lot_(i_+3.);
-     crop=kind_<.42?vec3(.50,.51,.17):kind_<.66?vec3(.38,.44,.12):kind_<.86?vec3(.21,.31,.07):vec3(.12,.20,.045);
+     vec2 cell_=vec2(310.,190.),i_=floor(w_/cell_);w_.x+=(lot_(vec2(i_.y,5.))-.5)*200.;i_=floor(w_/cell_);float kind_=lot_(i_+3.);
+     crop=kind_<.40?vec3(.36,.43,.13):kind_<.62?vec3(.47,.47,.19):kind_<.84?vec3(.25,.35,.09):vec3(.15,.23,.06);
      crop*=(.86+.28*bough(w_*.03))*(.95+.05*sin(w_.x*.35));
-     // Hedges and single trees along the borders stand up into the view of the field behind them.
-     float hedge_=smoothstep(.40,.62,bough(vec2(turn*900.,i_.y*3.))+.18*(bough(vec2(turn*3300.,i_.x))-.5));
-     tilled=smoothstep(${farmed[0].toFixed(1)},${(farmed[0]+7).toFixed(1)},h_)*smoothstep(${farmed[1].toFixed(1)},${(farmed[1]-9).toFixed(1)},h_)*smoothstep(.62,.42,e_+.30*(bough(vec2(turn*130.,2.))-.5));
-     tilled*=1.-smoothstep(13.,6.,edge_-4.*lot_(floor(w_*.09)))*hedge_;far_=mix(far_,max(d_,700.),step(.5,tilled));}`:''}
+     float in_=smoothstep(${farmed[0].toFixed(1)},${(farmed[0]+7).toFixed(1)},h_)*smoothstep(${farmed[1].toFixed(1)},${(farmed[1]-9).toFixed(1)},h_);
+     tilled=in_*smoothstep(.22,.06,e_+.16*(bough(vec2(turn*130.,2.))-.5));far_=mix(far_,max(d_,420.),step(.5,tilled));
+     // The woods on the far edge of the valley stand in five kilometres of white evening air.
+     far_=mix(far_,far_*2.1+1200.,in_*(1.-tilled)*smoothstep(1.7,.9,e_));
+     // Rows of trees along the borders, one behind the other. Each stands on its own piece of ground and as high as a tree is, so they pass before
+     // one another and before the fields when the lens moves or rises.
+     float D_=${farmed[2].toFixed(1)}*1.1;
+     for(int k=0;k<9;k++){float f_=float(k),x_=h_/57.29578*D_,D1_=D_*(1.+.10*sin(h_*.11+f_*2.1)+.05*sin(h_*.37+f_*4.7)),foot_=-H_/D1_;
+      float here_=smoothstep(.40,.56,.62*bough(vec2(x_/(120.+D_*.05)+f_*7.3,f_*3.1))+.38*bough(vec2(x_/38.+f_*3.7,1.7)));
+      if(here_>.01){float top_=-1.,q_=x_/8.5,n0_=0.,own2_=.5;for(float m=-1.;m<=1.;m++){float c_=floor(q_)+m,a_=lot_(vec2(c_,f_+3.)),r_=.62+.50*a_,o_=(q_-c_-.5-(lot_(vec2(c_,f_+9.))-.5)*.7)/r_,b_=sqrt(max(0.,1.-o_*o_))*(5.+7.5*a_*a_+(a_>.93?7.:0.));if(b_>top_){top_=b_;n0_=o_;own2_=a_;}}
+       top_=top_*here_+1.7*(bough(vec2(x_*.9,f_))-.5)+.9*(bough(vec2(x_*2.3,f_+5.))-.5);
+       float up_=(tan(e_/57.29578)-foot_)*D1_,w1_=max(pix_*D1_,.15),on_=smoothstep(-w1_,w1_,up_)*smoothstep(w1_,-w1_,up_-top_)*in_;
+       if(on_>.5){float v_=clamp(up_/max(top_,1.),0.,1.),g_=bough(vec2(x_*.8,up_*1.1+f_*5.)),l_=bough(vec2(x_*2.6,up_*3.1+f_));
+        head_=normalize(vec3(n0_*.9+.9*(g_-.5),v_*1.3-.35+.8*(l_-.5),.45));crop=mix(vec3(.040,.066,.022),vec3(.082,.112,.034),own2_)*(.45+.75*v_)*(.62+.76*g_);stem_=1.;tilled=1.;far_=max(D1_,300.);}}
+      D_*=.735;}}`:''}
     ${riviera?'vec3 lights_=vec3(0.);'+terraces(!!c.night,last):''}
     ${shrub?`// Bushes, each by itself on the pale ground, thicker in the hollows. Two or three dots wide at the distance of the nearest slope.
     {vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_)*1.5)*mat2(.87,.5,-.5,.87)*250.;float w=fwidth(q.y),tone_=dot(albedo,vec3(.3,.6,.1)),thick=.62-.35*smoothstep(.02,.20,tone_)+.16*sin(q.x*.13)*sin(q.y*.17+q.x*.05);
@@ -186,7 +197,9 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      {vec2 w_=way/cell;float fold_=.62*bough(w_*vec2(.085,.21)+vec2(3.,.09*w_.x))+.38*bough(w_*vec2(.31,.52)+19.);deep_*=mix(.52,1.42,smoothstep(.24,.78,fold_))*(.72+.5*own_.x);}`:'mix(.20,1.10,smoothstep(-.9,.35,n_.y+.5*f_.y))*mix(.505,1.135,smoothstep(-.8,.5,k_.y));'}
      albedo=mix(albedo,mix(${rig.milky?'vec3(.056,.086,.038),vec3(.076,.108,.045)':'vec3(.052,.083,.033),vec3(.108,.130,.050)'},own_.x*own_.x)*(.80+.36*own_.y)*deep_*(lobe<.5*grown?.6:1.),grown*mix(.55,1.,lobe));}`:'face=mix(face,clamp(.25+.75*face+2.1*(clump-.5),0.,1.)*(.35+.65*smoothstep(-.1,.5,face+.3)),grown);albedo*=mix(1.,.52+.96*clump,grown);'}
     ${farmed?`// A standing crop has the low sun on its stalks and through its ears, not on a flat floor.
-    albedo=mix(albedo,crop,tilled);N=normalize(mix(N,vec3(0.,1.,0.),tilled));face=mix(face,min(1.,sun.y+.55*sqrt(1.-sun.y*sun.y)),tilled);`:''}
+    albedo=mix(albedo,crop,tilled);N=normalize(mix(N,vec3(0.,1.,0.),tilled));face=mix(face,min(1.,sun.y+.55*sqrt(1.-sun.y*sun.y)),tilled);
+    // Before the sun a tree is dark with a bright edge, and its thin top lets the light through.
+    if(stem_>.5){vec2 g_=ray.xz/flat_;vec3 out_=vec3(-g_.y,0.,g_.x)*head_.x+vec3(0.,head_.y,0.)-vec3(g_.x,0.,g_.y)*head_.z;face=clamp(dot(normalize(out_),sun),0.,1.)*1.1+.55*max(0.,dot(normalize(ray),sun))*smoothstep(.1,.9,head_.y+.5*abs(head_.x));}`:''}
     vec3 lit=albedo*.3183*(key*(face*.94+.02)+fill*${last||shrub?'vec3(.98,1.,1.02)':'vec3(.86,1.,1.22)'}*(.62+.38*N.y)+(key*sun.y+fill)*vec3(.050,.048,.036)*(1.-N.y));
     ${rig.wooded?`{float g_=dot(lit,vec3(.2126,.7152,.0722)),dim_=${rig.wooded.toFixed(2)}*smoothstep(.10,.02,g_)*(1.-grown);lit=mix(lit,g_*vec3(.86,1.,.80)*(1.+1.6*dim_),.75*dim_);}`:''}
     ${open||rig.wooded?'':'// Under a blue sky the survey\'s dark woods came out as teal. In the photographs they are a grey green.\n    {float g_=dot(lit,vec3(.2126,.7152,.0722));lit=mix(lit,g_*vec3(.94,1.03,.70)*(1.+1.3*smoothstep(.12,.02,g_)),.85*grown);}'}

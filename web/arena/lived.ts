@@ -21,7 +21,7 @@ const habits:Record<string,Partial<Habit>>={
  wellington:{age:.35,sag:.02},labaule:{age:.6,sag:.02,box:0},barcelona:{age:.6,box:.04},athens:{age:.7},hickstead:{age:.9,sag:.08,box:.12},calgary:{age:.75,sag:.05,box:.08},aachen:{age:.4,sag:0,box:0}}
 let here=0
 export const site=()=>here
-export function live(site:number,low:boolean){here=site;looksOver();const s=stops[site];ageing({...usual,...habits[s?.place??s?.scene??'']??{},low})}
+export function live(site:number,low:boolean){if(here!==site)looksOver();here=site;const s=stops[site];ageing({...usual,...habits[s?.place??s?.scene??'']??{},low})}
 
 // One lot out of [0,1) for a spot.
 export const lot=(p:P3,k=0)=>{const s=sin(p[0]*12.9898+p[1]*39.346+p[2]*78.233+k*21.17)*43758.5453;return s-floor(s)}
