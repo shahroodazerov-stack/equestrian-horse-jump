@@ -29,7 +29,7 @@ export function garden(site:number,low:boolean,seed=1){
   },
   // An old hedge of one piece, as the shears leave it: round at the shoulders, hollow at the foot, never quite level. It follows
   // a line of [x, z, foot, width, height], and closes itself at both ends.
-  bank(line:readonly (readonly [number,number,number,number,number])[],o:{tint?:number,loose?:number,
+  bank(line:readonly (readonly [number,number,number,number,number])[],o:{tint?:number,lit?:number,loose?:number,
    // How far apart its leaves lie, one as close as beside a ring. A hedge forty metres off needs a third of them.
    gap?:number,
    // The colour of the leaves behind the leaves, and how much rounder than a box the shears leave it: .3 and more for one that is cut twice a year.
@@ -52,13 +52,13 @@ export function garden(site:number,low:boolean,seed=1){
     // The skin is a picture of leaves. Loose tufts break it up everywhere, thicker over the shoulders where it is seen against the light.
     coat(g,A,low?.24:.105*wide,P,(low?.55:.42)*(low?1:wide**.6));coat(g,L*mid[3],low?.24:.12*wide,(a,b)=>P(a,.33+.34*b),low?.4:.75)
     shoots(g,round((low?0:7)*L*mid[3]*loose+3*L),(a,b)=>P(a,.35+.30*b))
-   })
+   },o.lit)
   },
-  dome(x:number,z:number,r:number,h:number,o:{tint?:number,y?:number}={}){
+  dome(x:number,z:number,r:number,h:number,o:{tint?:number,lit?:number,y?:number}={}){
    // Taller than wide: a short drum of leaves with a half ball on it.
-   dyed(o.tint,()=>{const y=o.y??0;if(h>r*1.25)clippedRound(g,x,y,z,r,h-r*.9);ball(g,x,y+max(r*.25,h-r),z,r)})
+   dyed(o.tint,()=>{const y=o.y??0;if(h>r*1.25)clippedRound(g,x,y,z,r,h-r*.9);ball(g,x,y+max(r*.25,h-r),z,r)},o.lit)
   },
-  cone(x:number,z:number,r:number,h:number,o:{tint?:number,y?:number}={}){dyed(o.tint,()=>cone(g,x,o.y??0,z,r,h))},
+  cone(x:number,z:number,r:number,h:number,o:{tint?:number,lit?:number,y?:number}={}){dyed(o.tint,()=>cone(g,x,o.y??0,z,r,h),o.lit)},
   // One thuja by itself, clipped once a year: a barrel on the grass with a round head, nowhere quite the same from two sides (Falsterbo,
   // photographs 0115, 0116, 0161, 0195). `w` is its width, `lean` how far the wind has pushed the top. Closed all over: a mass with
   // leaves painted on it, and upright sprays that lie against it, yellow where they stand out, brown green in the folds.

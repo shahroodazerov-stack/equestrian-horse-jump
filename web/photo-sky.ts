@@ -57,6 +57,8 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  body?:number,
  // Woods stand on the hills all round, 0 to 1: their outline is one of trees, and by day they are a greyed green and never navy.
  wooded?:number,
+ // White air with a low sun in it behind the stands, on a summer evening. See light/air.ts.
+ milky?:boolean,
   // The air over a lit stadium at night: what it adds in front of the photographed sky, and with it the stars are gone.
   air?:readonly [number,number,number]}
 const noon=[1.05,1,.9] as [number,number,number]
@@ -369,6 +371,11 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     #ifdef MISTY
     c=mix(c,murky,mist*exp(-max(0.,d.y)*(5.-4.2*mist)));
     #endif
+    ${rig.milky?`// The white air of the evening is brightest low over the land on the side of the sun: 234, 241 and 244 in the picture of the Hauptstadion, over fields of gold.
+    {float up_=asin(clamp(d.y,0.,1.))*57.29578,to_=dot(normalize(d.xz+1e-5),normalize(sun.xz));float side_=mix(.18,1.,smoothstep(.1,.95,to_));
+    // Above it the blue begins at once, and between the small clouds it has more green in it than the plate.
+    c*=mix(vec3(1.),vec3(.78,.93,.96),side_*smoothstep(1.5,4.3,up_)*(1.-smoothstep(9.,24.,up_))*(1.-.7*smoothstep(.80,1.05,dot(c,vec3(.2126,.7152,.0722))/most)));
+    c=mix(c,vec3(1.0,1.03,.93)*most*1.16,.82*(1.-smoothstep(.8,3.9,up_))*side_);}`:''}
     if(air.b>0.){float l=dot(c,vec3(.2126,.7152,.0722));c=c/(1.+l*400.)+air*(.42+.58*exp(-max(0.,d.y)*2.6));}
     if(disc>0.){
      // The sun covers half a degree. Limit it well above white so the

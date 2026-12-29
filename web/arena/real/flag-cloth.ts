@@ -10,10 +10,17 @@ type Art=Record<string,(c:CanvasRenderingContext2D)=>void>
 // at: the upper corner at the pole. dir: where the wind blows to, 0 is +x and a quarter turn +z.
 // force: 1 stands out, .5 the wind of a summer afternoon, .2 hangs.
 // art: a flag that no nation has, painted on 60 by 40. All that share a `team` share it.
-export type Flown={at:P3,w:number,h?:number,team:string,dir:number,force:number,art?:(c:CanvasRenderingContext2D)=>void}
+// hung: a flag that hangs by its short side from a rail or the edge of a roof. `at` is then its upper right corner as one looks at it, `dir` runs
+// from there along the rail, w is how far it hangs down, and `hung` how much of that the air moves it at its foot: .07 under a roof.
+export type Flown={at:P3,w:number,h?:number,team:string,dir:number,force:number,art?:(c:CanvasRenderingContext2D)=>void,hung?:number}
 const cloth=`uniform float time_;attribute vec4 from_;attribute vec3 size_,part_;varying vec3 lies_;
  vec3 last_;
+ vec3 hung_(vec2 q){
+  float s=from_.w,air=-size_.z*size_.x,go=time_*(1.05+.25*sin(s*3.)),puff=.55+.45*sin(time_*.31-dot(from_.xz,vec2(.045,.031))+s*.4);
+  float out_=air*puff*(q.x*q.x*(.75*sin(go+s)+.35*sin(go*1.93+s*2.+q.y*1.6)+.35)+.30*q.x*sin(q.x*6.2-time_*2.1+s*4.+q.y*2.3)),side_=air*.30*q.x*q.x*sin(go*.71+s*5.);
+  vec2 r=vec2(cos(part_.z),sin(part_.z));return vec3(r.x*(q.y*size_.y+side_)-r.y*out_,-q.x*size_.x,r.y*(q.y*size_.y+side_)+r.x*out_);}
  vec3 fly_(vec2 q){
+  if(size_.z<0.){vec3 p=hung_(q);last_=hung_(q+vec2(.02,0.))-p;return p;}
   float s=from_.w,go=part_.z+.22*sin(s*9.1)+.18*sin(time_*.23+s)+.09*sin(time_*.71+s*2.3),c=cos(go),d=sin(go);
   // A gust comes across the ring: whoever stands in its way first is lifted first.
   float gust=.5+.5*sin(time_*.42-dot(from_.xz,vec2(cos(part_.z),sin(part_.z)))*.055+1.1*sin(time_*.117+s*.25)),f=min(1.,size_.z*(.55+.55*gust));
@@ -31,7 +38,7 @@ export function fly(root:T.Object3D,list:readonly Flown[],o:{low:boolean,own?:Ar
  const cols=Math.min(teams.length,6),rows=Math.ceil(teams.length/cols),big=Math.max(...flown.map(f=>f.w))>2.4,W=low?96:big?288:192,H=W*2/3
  const map=canvasTexture(cols*W,rows*H,c=>teams.forEach((t,i)=>{c.save();c.translate(i%cols*W,Math.floor(i/cols)*H);c.beginPath();c.rect(0,0,W,H);c.clip();c.scale(W/60,H/40);const art=o.own?.[t]??flown.find(f=>f.team===t)?.art;if(art)art(c);else flag(c,t);c.restore()}))
  const g=new T.PlaneGeometry(1,1,low?7:big?22:16,low?2:big?7:5).translate(.5,-.5,0),from=new Float32Array(4*n),part=new Float32Array(3*n),size=new Float32Array(3*n),room=new T.Box3()
- flown.forEach((f,i)=>{const q=teams.indexOf(f.team),h=f.h??f.w/1.5,p=new T.Vector3(...f.at);from.set([...f.at,r()*6.3],4*i);part.set([(q%cols)/cols,1-Math.floor(q/cols)/rows,f.dir],3*i);size.set([f.w,h,f.force*(.9+.2*r())],3*i);room.expandByPoint(p.clone().addScalar(f.w+h)).expandByPoint(p.addScalar(-f.w-h))})
+ flown.forEach((f,i)=>{const q=teams.indexOf(f.team),h=f.h??f.w/1.5,p=new T.Vector3(...f.at);from.set([...f.at,r()*6.3],4*i);part.set([(q%cols)/cols,1-Math.floor(q/cols)/rows,f.dir],3*i);size.set([f.w,h,(f.hung?-f.hung:f.force)*(.9+.2*r())],3*i);room.expandByPoint(p.clone().addScalar(f.w+h)).expandByPoint(p.addScalar(-f.w-h))})
  const own=new T.InstancedBufferGeometry();own.index=g.index;for(const a of ['position','normal','uv'])own.setAttribute(a,g.getAttribute(a));own.instanceCount=n
  own.setAttribute('from_',new T.InstancedBufferAttribute(from,4));own.setAttribute('part_',new T.InstancedBufferAttribute(part,3));own.setAttribute('size_',new T.InstancedBufferAttribute(size,3));own.boundingBox=room;own.boundingSphere=room.getBoundingSphere(new T.Sphere())
  const m=new T.MeshStandardMaterial({map,roughness:.72,side:T.DoubleSide,envMapIntensity:.7})

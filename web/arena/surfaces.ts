@@ -43,10 +43,13 @@ const looks={
  // Limestone of a palace, cut in blocks that the builder lays himself: three hundred years of rain, soot and lichen. No layer either.
  ashlar:{tile:1,deep:1.3,metal:0,lie:'upright',rain:.95,tread:.6},
  // Plaster drawn as blocks, as on a Roman house: a course a foot high, joints a finger wide, limewash that the sun has eaten in patches. It takes the grain of the render.
- blocks:{tile:2,deep:1,metal:0,lie:'upright',rain:.8,tread:.4}
+ blocks:{tile:2,deep:1,metal:0,lie:'upright',rain:.8,tread:.4},
+ // Large panes with a dark room behind them, over a lawn: each gives back the grass, the stand and the trees across the ring, and the sky above
+ // those. Its colour is that of the glass. Without the pictures of the finest level it is plain glass of that colour.
+ mirror:{tile:2,deep:0,metal:0,lie:'upright',rain:.12,tread:.1}
 } as const satisfies Record<string,Look>
 export type Finish=keyof typeof looks
-const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-4
+const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-5
 
 // How a place is lived in. lived.ts sets it when a venue is built: age from 0
 // (opened yesterday) to 1, how far old roofs have settled in metres, and how
@@ -151,6 +154,7 @@ function made(low:boolean){
      vec3 w=vd_(seat_*vec2(2.1,1.3)+lay_.xy*40.);slope_=body_*((lay_.xz-.5)*vec2(.10,.16)+.016*w.yz);rough_=.07;
      diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.92,1.,1.07),vec3(1.5,1.12,.74),step(.80,lay_.y)),.8*body_);
     }
+    if(kind_==${names.indexOf('mirror')}){vec3 w=vd_(seat_*vec2(1.3,.9)+lay_.xy*40.);slope_=(lay_.xz-.5)*vec2(.012,.02)+.004*w.yz;rough_=.05;diffuseColor.rgb=vInk*(.10+.25*va_(at_.xy*1.7+at_.z));}
     float fine_=1.-smoothstep(.25,.9,max(length(px),length(py))*8.),slope_up=smoothstep(.2,.34,up)*(1.-smoothstep(.93,.985,up));
     bool wall_=kind_==${names.indexOf('render')}||kind_==${names.indexOf('brick')}||kind_==${names.indexOf('stone')}||kind_==${names.indexOf('concrete')}||kind_==${names.indexOf('blocks')};
     if(wall_&&flat_<.5&&abs(n.y)<.2){
@@ -246,10 +250,23 @@ function made(low:boolean){
   if(!low)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(rough_,.06,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=met_;')
    .replace('#include <normal_fragment_maps>',`{vec2 t=slope_;float z=sqrt(max(.05,1.-dot(t,t)));mat3 f=frame_(-vViewPosition,normal,gx_,gy_);normal=normalize(f*vec3(t*faceDirection,z));}`)
    // A window is two sheets of glass: it gives back three times what paint does.
-   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\n   if(kind_==${names.indexOf('glass')})material.specularColor=mix(material.specularColor,vec3(.075),body_);`)
+   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\n   if(kind_==${names.indexOf('glass')})material.specularColor=mix(material.specularColor,vec3(.075),body_);if(kind_==${names.indexOf('mirror')})material.specularColor=vec3(.34,.36,.37);`)
    // Sun on the far side of a cloth comes through it, warmed by the weave.
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
    #if NUM_DIR_LIGHTS > 0
+   if(kind_==${names.indexOf('mirror')}){
+    // Where the ray meets the lawn, what stands on it, and over its far side the stand and the trees with an uneven top.
+    vec3 r_=reflect(-inverseTransformDirection(geometryViewDir,viewMatrix),inverseTransformDirection(normal,viewMatrix)),sun_=inverseTransformDirection(directionalLights[0].direction,viewMatrix);
+    float az_=atan(r_.x,r_.z)*30.,top_=(1.-.9*smoothstep(9.,17.,at_.y))*.085+.05*va_(vec2(az_*.21,3.))+.05*va_(vec2(az_*.9,9.))+.016*va_(vec2(az_*4.1,5.)),e_=max(length(vec2(dFdx(r_.y),dFdy(r_.y))),.002);
+    vec3 lit_=directionalLights[0].color*RECIPROCAL_PI*max(sun_.y,.05),all_=ambientLightColor*RECIPROCAL_PI+lit_*.16,over_=reflectedLight.indirectSpecular;
+    vec3 wood_=(lit_*.30+all_)*mix(vec3(.030,.044,.018),vec3(.085,.110,.042),va_(vec2(az_*2.3,r_.y*90.)));
+    // Low over the lawn the long front of a stand: shade under its roof with people in it.
+    wood_=mix(wood_,(lit_*.22+all_)*mix(vec3(.05,.05,.055),vec3(.24,.22,.20),step(.62,ha_(floor(vec2(az_*5.,r_.y*260.))))),(1.-smoothstep(.030,.036,r_.y))*step(.38,va_(vec2(az_*.13,21.))));
+    vec3 c_=mix(wood_,over_,smoothstep(top_-e_,top_+e_,r_.y));
+    if(r_.y<0.){float far_=max(at_.y,.3)/max(-r_.y,.004);vec2 g_=at_.xz+r_.xz*far_;vec3 turf_=(lit_+all_)*vec3(.085,.135,.030)*(.8+.4*va_(g_*.09))*(1.+.16*sign(sin(g_.x*1.12)));
+     turf_=mix((lit_*.35+all_)*vec3(.16,.13,.11),turf_,smoothstep(4.,7.,far_));turf_=mix(turf_,(lit_*.5+all_)*vec3(.22,.20,.18),.8*step(.80,va_(g_*.21+5.))*step(.5,va_(g_*.9))*smoothstep(9.,14.,far_));c_=mix(turf_,wood_,smoothstep(-e_*1.5,0.,r_.y+.004));}
+    float skim_=pow(1.-saturate(dot(normal,geometryViewDir)),5.);reflectedLight.indirectSpecular=mix(over_,c_*mix(.40,1.,skim_)*vOpen,r_.y<top_+e_?1.:0.);
+   }
    if(kind_==${names.indexOf('canvas')})reflectedLight.directDiffuse+=directionalLights[0].color*max(0.,-dot(nonPerturbedNormal,directionalLights[0].direction))*diffuseColor.rgb*vec3(.27,.268,.255);
    #endif`)
   s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>',`{float o=sqrt(clamp(vOpen,.02,1.));reflectedLight.indirectDiffuse*=o;reflectedLight.indirectSpecular*=o*mix(o,1.,.4);

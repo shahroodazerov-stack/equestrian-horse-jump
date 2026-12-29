@@ -12,9 +12,12 @@ import {floorAt,sideOf} from '../../content/small'
 const share=10000,from=30
 // A scene asks for it with a density below zero. The haze itself squares it, so
 // the sign changes nothing else. Landscapes have mist of their own.
-export const veiled=(haze:number)=>-haze
+export const veiled=(haze:number,milky=false)=>-haze-(milky?evening:0)
 // What the air has laid over something at `far` metres.
-export const nearHaze=`vec3 air_(float far,float haze){vec3 h=max(0.,far-${from}.)*haze*${share}.*vec3(4.2,5.,6.8)*1e-5;return 1.-exp(-h/(1.+2.4*h));}`
+// The evening after a hot day is another matter: white air with the low sun in it, thin over the ring and thick behind it. A density of a
+// tenth more than the haze says so. `milk` is what a metre of it takes, measured on a wooded hill at 800, 1500 and 4000 metres.
+export const milk=8e-4,evening=.1
+export const nearHaze=`vec3 air_(float far,float haze){float milk_=step(.05,haze);haze-=milk_*${evening};vec3 h=max(0.,far-${from}.)*haze*${share}.*vec3(4.2,5.,6.8)*1e-5;vec3 a_=1.-exp(-h/(1.+2.4*h));return max(a_,milk_*(1.-exp(-max(0.,far-110.)*vec3(.94,1.,1.1)*${milk})));}`
 const line='float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );',blend='gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );'
 let hung=false
 export function nearAir(){

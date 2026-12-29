@@ -4,7 +4,7 @@ import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
 import {conditionsOf,type Conditions} from './conditions'
 
-type Light={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,relief?:number}
+type Light={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,relief?:number,milky?:boolean}
 export type SkyKind='rain'|'grey'|'sunbreak'|'clearing'
 // The plates are in content/skies.json with the light of each as it was
 // photographed. A sunbreak is the sky that comes behind
@@ -34,7 +34,7 @@ const fronts={
  // Thunderheads. It gets dark at noon.
  thunder:{turn:-90,dim:.74, wash:[1,1,1],       plate:22,after:{sun:4.4,tint:[1.05,1,.93],sky:1.5,exposure:1.40}},
  // The one that looks like a painting: a black sky, and a low sun in under it.
- storm:  {turn:200,dim:.78, wash:[1,1,1],       plate:30,after:{sun:5.6,tint:[1.22,1,.70],sky:.95,exposure:1.56},low:true}
+ storm:  {turn:200,dim:.83, wash:[1,1,1],       plate:30,after:{sun:5.6,tint:[1.22,1,.70],sky:.95,exposure:1.56},low:true}
 } satisfies Record<string,Front>
 // One place in five gets the storm.
 const strikes:Record<string,keyof typeof fronts>={
@@ -66,10 +66,10 @@ export function weatherLight<R extends Light>(c:Course,base:R,rigs:Record<number
   if(haze===base.haze)return base
   // Mist in the sun: the light spreads from the sun to the whole sky.
   const mist=Math.min(1,w.mist*1.2+.35*w.rain)
-  return {...base,haze,mist:Math.max(base.mist??0,mist),sun:base.sun*(1-.55*w.mist),sky:base.sky*(1+.7*w.mist),disc:base.disc&&w.mist<.5}
+  return {...base,haze,milky:undefined,mist:Math.max(base.mist??0,mist),sun:base.sun*(1-.55*w.mist),sky:base.sky*(1+.7*w.mist),disc:base.disc&&w.mist<.5}
  }
  const front=frontOf(c),own={...rigs[weatherPlate(c)!],...kinds[k].light,...(k==='sunbreak'?front.after:{})}
  // Thicker rain is darker, and the camera doesn't hide all of it.
  const dim=k==='rain'?(1.12-.42*w.rain)*front.dim:1
- return {...base,...own,haze,mist:Math.min(1,w.mist*1.2+.30*w.rain),sky:own.sky*dim,sun:own.sun*(1-.5*w.mist),disc:k==='clearing'||k==='sunbreak'&&front.plate!==30,polar:undefined,relief:own.relief}
+ return {...base,...own,haze,mist:Math.min(1,w.mist*1.2+.30*w.rain),sky:own.sky*dim,sun:own.sun*(1-.5*w.mist),disc:k==='clearing'||k==='sunbreak'&&front.plate!==30,polar:undefined,relief:own.relief,milky:undefined}
 }

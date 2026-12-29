@@ -15,7 +15,7 @@ export type Car={kind:Body,x:number,y?:number,z:number,yaw:number,
  // True in the far rows: a tenth of the triangles.
  far?:boolean}
 type Part={name:Body,far:number,n:number,t:number,at:[number,number,number],s:number,a:number,b:number}
-const wanted=new Set(['alula','sydney','shanghai','vejer','cascais','tokyo','athens']);let file:ArrayBuffer|undefined,skin:T.Texture|undefined
+const wanted=new Set(['alula','sydney','shanghai','vejer','cascais','tokyo','athens','hickstead','hamburg','stgallen','calgary','dublin']);let file:ArrayBuffer|undefined,skin:T.Texture|undefined
 export async function loadVehicles(place:string){
  if(!wanted.has(place)||file&&skin||typeof Image==='undefined')return
  [skin,file]=await Promise.all([picture('cars/cars',{srgb:true,up:false}),fetch('./cars/cars.bin').then(r=>r.arrayBuffer())])
@@ -29,7 +29,7 @@ function coat(){
     // The saloon has no place on the sheet: paint 3, rubber 4, bright metal 5, red lamps 6, dark metal 7.
     if(of_>.5)c=part_<3.5?vec4(vec3(.92),1.):part_<4.5?vec4(vec3(.016),0.):part_<5.5?vec4(vec3(.62,.63,.64),0.):part_<6.5?vec4(.20,.006,.008,0.):vec4(vec3(.035),0.);
     metal_=part_>4.5&&part_<5.5?.9:0.;
-    vec3 body=mix(c.rgb,c.rgb*own_.rgb,c.a);dusty_=own_.a*(1.-lens*.7)*clamp(.22+.75*smoothstep(.95,.15,up_.x)+.55*smoothstep(.75,1.,up_.y),0.,1.);
+    /* The sheet carries the paint in half shade: brought up to white before the colour of this one goes on. */vec3 body=mix(c.rgb,min(c.rgb*2.3,vec3(1.))*own_.rgb,c.a);dusty_=own_.a*(1.-lens*.7)*clamp(.22+.75*smoothstep(.95,.15,up_.x)+.55*smoothstep(.75,1.,up_.y),0.,1.);
     diffuseColor=vec4(mix(mix(body,vec3(.012,.015,.017),pane),vec3(.44,.33,.22),dusty_*mix(.62,.34,pane)),1.);
     gloss_=mix(mix(mix(.52,.20,c.a),.05,pane),.18,lens);if(of_>.5)gloss_=part_<3.5?.09:part_<4.5?.62:part_<5.5?.22:part_<6.5?.12:.30;gloss_=mix(gloss_,.85,dusty_*.8);
    }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gloss_;').replace('#include <metalnessmap_fragment>','float metalnessFactor=metal_;')

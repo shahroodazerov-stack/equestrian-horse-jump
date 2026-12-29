@@ -117,16 +117,22 @@ export function poolWater(half:readonly [number,number],look?:Tray){
 // whole arena in every frame, as a true mirror needs, would cost more than all its flowers.
 export function around(water:T.Mesh,at:readonly [number,number,number]){
  const target=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),eye=new T.CubeCamera(.25,1200,target);eye.position.set(...at);eye.updateMatrixWorld(true)
- let frame=0,busy=false;const ready={value:0}
- water.onBeforeRender=(r,scene,lens)=>{
-  if(busy||scene.overrideMaterial||(lens as T.PerspectiveCamera).far<=1||!(lens as T.PerspectiveCamera).isPerspectiveCamera)return
-  const again=[90,480].find(k=>frame>=k&&frame<k+6),faces=frame++===0?[0,1,2,3,4,5]:again?[frame-1-again]:[];if(!faces.length)return
-  const was=r.getRenderTarget(),level=r.getActiveMipmapLevel(),side=r.getActiveCubeFace(),shadows=r.shadowMap.autoUpdate,tone=r.toneMapping,seen=water.visible
-  busy=true;r.shadowMap.autoUpdate=false;r.toneMapping=T.NoToneMapping;water.visible=false
+ let frame=0,busy=false,stage:T.Scene|undefined,due:readonly number[]=[];const ready={value:0}
+ // Drawn before a picture begins and not in the middle of it: in the middle every lit material would take on the lamps of this
+ // small picture and then those of the large one again, which costs as much as the drawing.
+ const draw=(r:T.WebGLRenderer,scene:T.Scene)=>{
+  const was=r.getRenderTarget(),level=r.getActiveMipmapLevel(),side=r.getActiveCubeFace(),shadows=r.shadowMap.autoUpdate,tone=r.toneMapping,seen=water.visible,faces=due
+  busy=true;due=[];r.shadowMap.autoUpdate=false;r.toneMapping=T.NoToneMapping;water.visible=false
   try{
    if(eye.coordinateSystem!==r.coordinateSystem){eye.coordinateSystem=r.coordinateSystem;eye.updateCoordinateSystem()}
    for(const face of faces){target.texture.generateMipmaps=face===5;r.setRenderTarget(target,face);r.clear();r.render(scene,eye.children[face] as T.Camera);if(face===5)ready.value=1}
   }finally{busy=false;water.visible=seen;r.shadowMap.autoUpdate=shadows;r.toneMapping=tone;target.texture.generateMipmaps=true;r.setRenderTarget(was,side,level)}
+ }
+ const large=(scene:T.Scene,lens:T.Camera)=>!scene.overrideMaterial&&(lens as T.PerspectiveCamera).isPerspectiveCamera&&(lens as T.PerspectiveCamera).far>1
+ water.onBeforeRender=(_r,scene,lens)=>{
+  const sc=scene as T.Scene;if(busy||!large(sc,lens))return
+  if(!stage){stage=sc;const own=sc.onBeforeRender;sc.onBeforeRender=function(...all){if(due.length&&!busy&&large(sc,all[2]))draw(all[0],sc);own.apply(this,all)}}
+  const again=[90,480].find(k=>frame>=k&&frame<k+6);due=frame++===0?[0,1,2,3,4,5]:again?[frame-1-again]:due
  }
  return {map:target.texture,ready,dispose(){target.dispose()}}
 }
