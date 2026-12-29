@@ -58,7 +58,7 @@ function ground(k:Work,s:Stage){
  slabs(b,tar,[[-46,78],[34,77],[48,71],[56,63],[60,64],[50,77],[36,82.5],[-46,84]],.022,{w:6,d:4,yaw:.03,tone:(i,j)=>grey(.90+.18*lot([i,j,2]))})
  slabs(b,tar,[[-44,-84],[-10,-93],[24,-97],[42,-104],[56,-100],[54,-88],[62,-60],[64,30],[58,63],[54,62],[59.5,28],[59.5,-55],[50,-86],[46,-94],[26,-91.5],[-8,-87.5],[-44,-79]],.024,{w:7,d:5,tone:(i,j)=>grey(.88+.2*lot([i,j,3]))})
  // Where the public walks nothing grows any more. Bark was strewn on the wet corners.
- slabs(b,sand,[[-46.2,-64],[-41.9,-64],[-41.9,45],[-39.9,59],[-46.2,20]],.016,{w:3.2,d:3.2,yaw:.4,tone:(i,j)=>grey(.72+.30*lot([i,j,4]))});for(const [x,z,w,d] of [[-36.4,61.0,4.6,3.4],[-37.9,65.6,2.6,4.8],[-40.6,73.2,2.4,6.2],[-42.6,81.6,4.2,4.4]] as const)slabs(b,paint('render',0x5f4e3c),Array.from({length:14},(_,i)=>{const a=i*PI/7,t=.78+.32*lot([i,x,5]);return [x+w/2*t*cos(a),z+d/2*t*sin(a)] as [number,number]}),.018,{w:1.1,d:1.1,yaw:.7,tone:(i,j)=>grey(.62+.55*lot([i,j,5]))})
+ slabs(b,sand,[[-46.2,-64],[-41.9,-64],[-41.9,45],[-39.9,59],[-46.2,20]],.016,{w:3.2,d:3.2,yaw:.4,tone:(i,j)=>grey(.72+.30*lot([i,j,4]))});for(const [x,z,w,d] of [[-36.4,61.0,4.6,3.4],[-36.6,65.9,2.6,4.8],[-35.5,74.2,2.3,6.4],[-36.3,83.6,2.7,5.2],[-35.8,91.0,3.4,4.0]] as const)slabs(b,paint('render',0x5f4e3c),Array.from({length:30},(_,i)=>{const a=i*PI/15,t=.86+.13*sin(2*a+x)+.07*sin(5*a+z)+.05*lot([i,x,5]);return [x+w/2*t*cos(a),z+d/2*t*sin(a)] as [number,number]}),.018,{w:.55,d:.62,yaw:.7,tone:(i,j)=>grey(.74+.30*lot([i>>1,j>>1,5])+.10*lot([i,j,6]))})
  slabs(b,sand,[[46.2,-24],[47.2,-24],[47.2,18],[42.8,38],[40,58],[33,66],[31,61],[37.8,52.4],[42,37],[45,18]],.017,{w:2.8,d:2.8,yaw:.2,tone:(i,j)=>grey(.72+.28*lot([i,j,6]))});slabs(b,sand,[[57,66],[62,64],[84,64],[84,76],[52,76]],.02,{w:4,d:3,yaw:.1,tone:(i,j)=>[.92+.2*lot([i,j,7]),.80,.68]})
  // Two rings of sand behind it, one for those who are next.
  for(const [x0,x1,z0,z1,n] of [[4,88,88,136,8],[-82,-47,87,156,9]] as const){slabs(b,paint('render',0xccb491),[[x0,z0],[x1,z0],[x1,z1],[x0,z1]],.02,{w:7,d:6,yaw:.5,tone:(i,j)=>grey(.93+.10*lot([i,j,n]))});timberRail(k,[[x0,z1],[x0,z0],[x1,z0],[x1,z1]],3.2)}
@@ -210,19 +210,19 @@ function gateHouse(k:Work){
 const arch={x:-36.0,z:61.7,half:2.55,yaw:PI-.56} as const
 function gate(k:Work){
  const {b,low}=k,W=lapped()
- // The second one stands where the way bends to the sand and is seen from the side.
- for(const [x,z,yaw,q,n] of [[arch.x,arch.z,arch.yaw,1,0],[-44.7,83.3,PI/2+.12,.86,1]] as const){
+ // The second one stands at the other end of the way. The real way leans over to the sand on the left; here it runs straight, because he rides it straight.
+ for(const [x,z,yaw,q,n] of [[arch.x,arch.z,arch.yaw,1,0],[-35.9,93.6,PI-.10,.92,1]] as const){
   const f=new Face(b,x,0,z,yaw),r=arch.half*q,H=3.35*q,t=.82*q,R=r+.72*q,m=low?10:22,at=(a:number,e:number,o:number)=>f.at(-cos(a)*e,H+sin(a)*e*1.04,o)
   for(const e of [-1,1]){const u=e*(r+.45*q);for(let i=0;i<(low?1:15);i++){const h=low?H:H/15;washed(b,grey(.92+.12*lot([i,e,n+61])),()=>f.box(W,u-.55*q,u+.55*q,i*h+.004,(i+1)*h-(low?0:.006),-t,0,'b'))}f.box(W,u-.60*q,u+.60*q,H-.02,H+.10,-t-.05,.05,'')
    sign(k,f,'WELCOME',u-.26*q,u+.26*q,.42*q,H-.72*q,.012,(c,w,h)=>{fill(c,w,h,'#efeee8');'WELCOME'.split('').forEach((l,i)=>word(c,l,w/2,h*(.07+.143*i),h*.125,'#23252b',serif,'500',0))},110)
    sign(k,f,'shoe',u-.21*q,u+.21*q,H-.62*q,H-.14*q,.012,(c,w,h)=>{fill(c,w,h,'#efeee8');c.strokeStyle='#2b3550';c.lineWidth=w*.12;c.beginPath();c.moveTo(w*.30,h*.84);c.bezierCurveTo(w*.02,h*.10,w*.98,h*.10,w*.70,h*.84);c.stroke();c.fillStyle='#efeee8';for(let i=0;i<7;i++){const a=-2.6+i*.73;c.beginPath();c.arc(w*(.5+.31*cos(a)),h*(.52+.32*sin(a)),w*.018,0,7);c.fill()}},110)}
-  for(let i=0;i<m;i++){const a=PI*i/m,c=PI*(i+1)/m;k.print.quad(at(a,r,-.12),at(c,r,-.12),at(c,R,-.12),at(a,R,-.12),k.print.face('bow',16,16,(p,w,h)=>fill(p,w,h,'#dcdedd')));b.quad(W,at(c,r,-.12-.5*q),at(c,R,-.12-.5*q),at(a,R,-.12-.5*q),at(a,r,-.12-.5*q));b.quad(W,at(a,R,-.12),at(a,R,-.12-.5*q),at(c,R,-.12-.5*q),at(c,R,-.12));b.quad(W,at(a,r,-.12-.5*q),at(a,r,-.12),at(c,r,-.12),at(c,r,-.12-.5*q))}
+  for(let i=0;i<m;i++){const a=PI*i/m,c=PI*(i+1)/m;k.print.quad(at(a,r,-.12),at(c,r,-.12),at(c,R,-.12),at(a,R,-.12),k.print.face('bow',16,16,(p,w,h)=>fill(p,w,h,'#dcdedd')));b.quad(W,at(c,r,-.12-.5*q),at(a,r,-.12-.5*q),at(a,R,-.12-.5*q),at(c,R,-.12-.5*q));b.quad(W,at(a,R,-.12),at(a,R,-.12-.5*q),at(c,R,-.12-.5*q),at(c,R,-.12));b.quad(W,at(a,r,-.12-.5*q),at(a,r,-.12),at(c,r,-.12),at(c,r,-.12-.5*q))}
   // The letters are half as high as the white band and stand on its upper two thirds, each one cut to the curve.
   const text='FALSTERBO HORSE SHOW',a0=PI*.185,step_=PI*.63/(text.length-1),e=(r+R)/2,s_=.30*q;text.split('').forEach((l,i)=>{if(l===' ')return
    const a=a0+step_*i,w_=min(step_/2,s_/e);k.print.quad(at(a-w_,r+.12*q,-.105),at(a+w_,r+.12*q,-.105),at(a+w_,R-.12*q,-.105),at(a-w_,R-.12*q,-.105),k.print.face('bow '+l,round(128*w_*e/(.24*q)),128,(p,w,h)=>{fill(p,w,h,'#dcdedd');word(p,l,w/2,h*.55,h*.86,'#2a3145',serif,'500',0)}))})
  }
  // White rails lead from the ring where they warm up to the arch, and the groom stands where they end.
- const left=[[-39.3,60.9],[-40.9,66],[-42.7,72.6],[-44.4,78.6],[-44.7,80.4]] as const,right=[[-32.9,64.3],[-34.2,68.8],[-36.5,75],[-38.4,80.4],[-41.0,84.6],[-44.4,86.2]] as const
+ const left=[[-39.3,60.9],[-39.5,67],[-39.4,74],[-39.7,81],[-39.6,87.4],[-39.3,92.6]] as const,right=[[-32.9,64.3],[-32.6,70],[-32.8,76],[-32.5,82],[-32.7,88],[-32.6,92.6]] as const
  for(const way of [left,right])timberRail(k,way,2.1,[.55,1.10],1.2)
  const on=(way:readonly (readonly [number,number])[],z:number)=>{let i=1;while(i<way.length-1&&way[i][1]<z)i++;const p=way[i-1],q=way[i],t=(z-p[1])/(q[1]-p[1]);return p[0]+(q[0]-p[0])*t}
  for(let i=0;i<34;i++){const r=(j:number)=>lot([i,j,193]),l=r(1)<.42,z=l?62.5+15*r(2):63.5+16*r(2);k.person(l?on(left,z)-.45-1.1*r(3)**2:on(right,z)+.45+1.3*r(3)**2,.03,z,false,l?PI/2+.7*(r(4)-.5):-PI/2+.7*(r(4)-.5))}
@@ -269,11 +269,11 @@ function village(k:Work,part:number){
    for(const e of [-1,1]){const T=board();for(let i=0,n=k.low?1:4;i<n;i++)washed(b,grey(.93+.05*(i%2)),()=>b.leaf(T,f.at(e*3,2.88,-5.2*i/n),f.at(e*3,2.88,-5.2*(i+1)/n),f.at(e*3,2.88+.95*(i+1)/n,-5.2*(i+1)/n),f.at(e*3,2.88+.95*i/n,-5.2*i/n)))}f.turned(0,0,-5.2,PI).box(board(),-3,3,2.88,3.83,-.05,0,'b')
    slope(k,f,-3.55,3.55,[.65,2.97],[-5.9,4.0],paint('sheet',0x7d97ad),board(),{rib:.42,edge:paint('sheet',0xe8e7e1)});b.pipe(paint('zinc',0xa9afb2),[f.at(-3.5,2.84,.70),f.at(3.5,2.84,.70)],.06,k.low?4:7);b.pipe(paint('zinc',0xa9afb2),[f.at(3.3,2.80,.70),f.at(3.12,2.5,.08),f.at(3.12,.2,.08)],.04,k.low?4:6);for(const i of [0,1])b.slab(paint('timber',0x8a7f6c),...f.at(-2.6+.62*i,.42,.5),.5,.08,.42);b.bar(paint('timber',0x8a7f6c),f.at(-2.75,.46,.5),f.at(-1.8,.46,.5),.06,.34)
    sign(k,f,'hut of the vet',-1.55,1.55,2.36,2.80,.045,(c,w,h)=>{fill(c,w,h,'#efeee8');word(c,'VETERINÄR  ·  FUNKTIONÄR',w/2,h*.55,h*.48,'#23252b',sans,'600',.04)},60);pagoda(k,new Face(b,34.4,0,63,PI*.80),{u:0,s:6.2,h:2.5,rise:2.5,walls:'kr'})
-  row(5,42,80.4,9);row(49,82,79,8,0);H(86,95,72,83);H(-66,-54.6,53,60.6,3.2,2.0,'owww','wggw');H(-63.5,-55.4,64,75,3.0,1.9,'wggw');row(-76,-65,70,3,.0);pagoda(k,new Face(b,-90,0,85,.6),{u:0,s:11,h:3.0,rise:3.6,walls:'klr'});row(-66,-48,83.5,5,PI);row(-38,-26,90,3,0);
+  row(5,42,80.4,9);row(49,82,79,8,0);H(86,95,72,83);H(-66,-54.6,53,60.6,3.2,2.0,'owww','wggw');H(-63.5,-55.4,64,75,3.0,1.9,'wggw');row(-76,-65,70,3,.0);pagoda(k,new Face(b,-90,0,85,.6),{u:0,s:11,h:3.0,rise:3.6,walls:'klr'});row(-66,-48,83.5,5,PI);row(-31.4,-19.4,90.4,3,0);
   // Behind the end of the clock house the shop in its green tent, and three peaks along the way of the horses.
-  {const q=new Face(b,-31.1,0,79.4,PI-.12);hall(k,q,{u0:-2.7,u1:2.7,d:8.2,h:2.5,rise:1.5,bay:4,roof:'deep',sides:'wwww',cloth:0x5f7d63});q.box(paint('canvas',0x5f7d63),-2.68,2.68,.03,2.5,.0,.05,'b');b.leaf(paint('canvas',0x5f7d63),q.at(-2.7,2.45,.06),q.at(2.7,2.45,.06),q.at(.02,4.02,.06),q.at(-.02,4.02,.06));sign(k,q,'shop at the gate',-1.75,1.75,1.75,2.75,.075,(c,w,h)=>{fill(c,w,h,'#5f7d63');word(c,'SOMMARBODEN',w/2,h*.36,h*.40,'#dccb95',serif,'500',.05);word(c,'Hattar  ·  Skor  ·  Regnkläder',w/2,h*.76,h*.22,'#efece0',sans,'600',.03)},100)
-   for(const [x,z,i] of [[-32.8,71.6,0],[-34.3,76.1,1],[-36.1,80.6,2]] as const)pagoda(k,new Face(b,x,0,z,PI-.2),{u:0,o:2,s:4,h:2.35,rise:2.7+.25*lot([i,2,212]),walls:'kr'})}
-  H(-34,-20,88,95)
+  {const q=new Face(b,-28.6,0,79.6,PI-.06);hall(k,q,{u0:-2.7,u1:2.7,d:8.2,h:2.5,rise:1.5,bay:4,roof:'deep',sides:'wwww',cloth:0x5f7d63});q.box(paint('canvas',0x5f7d63),-2.68,2.68,.03,2.5,.0,.05,'b');b.leaf(paint('canvas',0x5f7d63),q.at(-2.7,2.45,.06),q.at(2.7,2.45,.06),q.at(.02,4.02,.06),q.at(-.02,4.02,.06));sign(k,q,'shop at the gate',-1.75,1.75,1.75,2.75,.075,(c,w,h)=>{fill(c,w,h,'#5f7d63');word(c,'SOMMARBODEN',w/2,h*.36,h*.40,'#dccb95',serif,'500',.05);word(c,'Hattar  ·  Skor  ·  Regnkläder',w/2,h*.76,h*.22,'#efece0',sans,'600',.03)},100)
+   for(const [x,z,i] of [[-29.9,72.4,0],[-29.7,76.9,1],[-42.7,84.8,2]] as const)pagoda(k,new Face(b,x,0,z,PI-.2),{u:0,o:2,s:4,h:2.35,rise:2.7+.25*lot([i,2,212]),walls:'kr'})}
+  H(-31,-17,92.6,99.6)
   // Behind them the back of the stand at the other ring, its roof laid with cells from end to end.
   const r=new Face(b,26.5,0,84.2,PI),B=paint('steel',0x1d2838);slope(k,r,-21.5,21.5,[0,4.4],[-7.4,7.0],B,worn(),{rib:99,edge:alu()});for(let u=-21.5;u<=21.6;u+=k.low?4.3:1.075)b.bar(alu(),r.at(u,4.43,0),r.at(u,7.03,-7.4),.035,.02,false);for(let i=0;i<=4;i++)b.bar(alu(),r.at(-21.5,4.43+.65*i,-1.85*i),r.at(21.5,4.43+.65*i,-1.85*i),.035,.02,false);r.box(green(),-21.5,21.5,0,4.3,-1.3,-1.2,'b')
  }else{
@@ -300,7 +300,7 @@ const poles=():Pole[]=>[
  ...['FRA','USA','DEN','AUT','GER','SWE','SUI'].map((team,i)=>({x:[-26.8,-20,-13.4,5.6,12.1,18.3,24.6][i],z:-78.6,h:[11.8,12.1,11.9,12.0,12.2,11.9,12.1][i],team,w:2.1})),
  ...['GER','USA','FIN','SUI','BRA','GBR'].map((team,i)=>({x:-.6-3.7*i+.4*lot([i,4,209]),y:8.3,z:74.2,h:3.7,team,w:1.5})),
  // Five tall ones in a row where the rail ends at the arch, and the flag of the country over the way.
- ...['house','house','feed','feed','show'].map((team,i)=>({x:-27.6-.98*i+.1*lot([i,6,209]),z:61.55+.05*i,h:10.6+.3*lot([i,7,209]),team,w:2.1})),{x:-51.6,z:61.6,h:11.4,team:'SWE',w:2.4},{x:-37.4,z:79.4,h:9.8,team:'SWE',w:2.4},
+ ...['house','house','feed','feed','show'].map((team,i)=>({x:-27.6-.98*i+.1*lot([i,6,209]),z:61.55+.05*i,h:10.6+.3*lot([i,7,209]),team,w:2.1})),{x:-51.6,z:61.6,h:11.4,team:'SWE',w:2.4},{x:-40.7,z:79.0,h:9.8,team:'SWE',w:2.4},
  ...['show','house','show','feed','show'].map((team,i)=>({x:49.8+.3*i,z:21.6+4.4*i,h:9.2+.3*lot([i,5,209]),team,w:1.9})),...['show','house','feed'].map((team,i)=>({x:53+1.6*i,z:-56-4.6*i,h:9.4,team,w:1.9}))]
 const cloths=(site:number):Record<string,(c:Pen)=>void>=>{const list=boardsAt(site);return {
  show:c=>{fill(c,60,40,'#e9e9e4');word(c,'FALSTERBO',30,17,10,navy);word(c,'HORSE SHOW',30,28,7,navy)},house:c=>{fill(c,60,40,'#274b8f');word(c,'STRAND',30,15,12,'#eef0ea',sans,'700');word(c,'GÅRDEN',30,27,12,'#eef0ea',sans,'700')},feed:c=>{fill(c,60,40,'#2c5a3c');word(c,list[2].name.toUpperCase(),30,21,8.4,'#eef0ea',sans,'700')}}}

@@ -39,3 +39,7 @@ What stands in the grass all week is on every plan and on the aerial picture (`w
 ## What is not as in the real place
 
 - Names are our own. The lighthouse stands some kilometres away behind woods and cannot be seen from the ring. It is only on a wing of the first fence, as in the show itself.
+
+## The way in (29 December)
+
+The rails from the warm-up ring to the arch lean about fourteen degrees to the left on the aerial picture. In the game they run straight, because the rider comes in on a straight line and went through four tents before. The second arch stands at the far end of them, the shop in its green tent and three of the peaks moved three to six metres aside.

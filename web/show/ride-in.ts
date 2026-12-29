@@ -4,6 +4,7 @@
 // and speed are true, and the ride that will be scored knows nothing of it.
 import type {Course,Gate,P} from '../../content/courses'
 import {stateSize} from '../../content/ride-events'
+import {stops} from '../../content/circuit'
 import {floorOf,inside} from '../../content/small'
 import {entryOf} from '../arena/entry'
 import {shows} from '../nature/run-of'
@@ -19,6 +20,11 @@ import type {At} from './replay/stock'
 const {sin,cos,hypot,min,max,abs,PI}=Math
 // Metres down the lane at the first picture, and the length of the whole in seconds.
 const back=19.5
+// In Cascais the wall of the avenue runs seven metres behind the gate, and what lies beyond it is a street. The way from the sand comes along that wall
+// and turns in under the tower of the judges: there he begins at the wall, and nobody goes down a lane with him.
+const turnsIn=new Set(['cascais'])
+export const noLane=(c:Course)=>!!c.circuit&&turnsIn.has(stops[c.circuit.site].place??'')
+const far_=(c:Course)=>noLane(c)?stop(c)[1]+66:back
 export const lasts=7
 // The simulation knows no ground outside the boards, so there he rides so many metres
 // further in, and is seen where he belongs.
@@ -83,7 +89,8 @@ export class RideIn{
  constructor(wasm:WebAssembly.Module,readonly course:Course,horse:number,version:number,mount?:Run['rec']['mount'],
   // So many metres further down the lane he begins.
   further=0){
-  const inward=this.inward=deep+further,[x,y0]=stop(course),y=y0+inward,from:P=[entryOf(course),y-back-further]
+  if(noLane(course))further=0
+  const inward=this.inward=deep+further,[x,y0]=stop(course),y=y0+inward,from:P=[entryOf(course),y-far_(course)-further]
   this.end=beside(course)?[x,y]:undefined
   const run=this.run=new Run(wasm,{...bare(course),spawn:from,yaw:0},horse,0,0,0,undefined,{version,mount}),s=run.s
   run.follow=true;run.line=track(course,inward,from[1]-2);shows(run,this.shown)
