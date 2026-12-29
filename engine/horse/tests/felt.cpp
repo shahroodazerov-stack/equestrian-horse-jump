@@ -86,7 +86,7 @@ EQ_TEST(what_is_shown_of_the_landing_is_felt) {
   EXPECT(eq::abs(f.felt.load[kRightFore] - 1.9f) < .01f), EXPECT(f.felt.load[kLeftHind] < .01f), EXPECT(f.felt.seat > 2.3f), EXPECT(f.felt.surge < -.5f);
   EXPECT(f.felt.rein[0] > 20 && f.felt.rein[0] < 50), EXPECT(f.felt.rein[1] > 90);
   // Put somewhere else, up a hill, he does not leap.
-  d.high += 7, d.shown = 0;
+  d.high += 7, d.ground += 7, d.shown = 0;
   feels(f, d, kDt), feels(f, d, kDt);
   EXPECT(f.felt.seat < 2.6f && f.felt.seat > .8f), EXPECT(eq::abs(f.felt.up) < .01f);
 }

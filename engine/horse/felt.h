@@ -12,6 +12,7 @@ namespace eq::horse {
 // The horse of the riding after a tick. Metres, radians, seconds, for the feet and the legs in the order of `Leg`.
 struct Drawn {
   f32 high = 0;                // the middle of his trunk
+  f32 ground = 0;              // under him: `up` is told from there, or a landing on a bank would leave him half a metre high
   f32 pitch = 0;               // nose up
   f32 speed = 0, turn = 0;     // m/s and rad/s
   f32 foot[kLegs] = {};        // how far each foot is ahead of the middle of his trunk
