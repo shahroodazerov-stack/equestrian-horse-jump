@@ -17,6 +17,7 @@
 //  run-out   left behind over the shoulder that the horse did not take.
 import {clip} from '../mesh'
 import {bell,type Told} from '../horse/reactions'
+import {steady} from '../horse/gait-change'
 import {Happens as H,St} from '../../content/ride-events'
 
 // Metres and radians, in the frame of the horse. Right is above nought.
@@ -142,7 +143,10 @@ const SEAT=.52,LEAN=.9
 const other=.25
 // The core takes the balance away in one tick. A body needs a fifth of a second for it:
 // seat and lean as they would be without the last blow, handed over to what they are.
-export function balanceAt(events:readonly Told[],tick:number,s:Float32Array){
+// From 37 on his weight is a part of the physics, and a landing takes some of it in one tick without a word: his hips and his head were thrown over in the picture of the touch.
+// There he comes after it within a sixth of a second, whatever it was.
+export function balanceAt(events:readonly Told[],tick:number,s:Float32Array,revision=0){
+ if(revision>=37)return {seat:steady(s,St.Seat),lean:steady(s,St.Lean)}
  let seat=s[St.Seat],lean=s[St.Lean],back=0,tilt=0
  // From riding 37 on the event says how he sat before it, in u and v. What came after it is then known too, and nothing is guessed.
  let sits=seat,leans=lean,after=0
@@ -201,7 +205,7 @@ export function joltAt(events:readonly Told[],tick:number,s:Float32Array,revisio
   any=true
  }
  if(now){
-  const {seat,lean}=balanceAt(events,tick,s)
+  const {seat,lean}=balanceAt(events,tick,s,revision)
   if(seat<.72||Math.abs(lean)>.16){add(m,hanging(seat,lean));any=true}
  }
  return any?bounded(m):undefined

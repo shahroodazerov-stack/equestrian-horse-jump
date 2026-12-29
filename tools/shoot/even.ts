@@ -19,7 +19,8 @@ export async function pictures(run:Run,from:number,to:number,per=2):Promise<Show
  // Places far from one another, so that every part of him has some.
  const at:number[]=[],v=new Vector3(),w=new Vector3();{const d=new Float32Array(P.count).fill(9);let k=0;for(let n=0;n<90;n++){at.push(k);v.fromBufferAttribute(P,k);let most=-1,next=0;for(let i=0;i<P.count;i++){d[i]=Math.min(d[i],v.distanceTo(w.fromBufferAttribute(P,i)));if(d[i]>most){most=d[i];next=i}}k=next}}
  const part=(i:number)=>{const x=P.getX(i),y=P.getY(i),z=P.getZ(i),s=z<-.02?' L':z>.02?' R':'';return (x>1.05?'head':x>.45&&y>1.5?'neck':y<.13?(x>0?'fore hoof':'hind hoof'):y<.5?(x>0?'fore cannon':'hind cannon'):y<.95?(x>.3?'fore arm':x<-.3?'gaskin':'belly'):x>.45?'breast':x<-.4?'croup':'trunk')+s}
- const names=at.map(part),rider:[string,Vector3][]=[['r torso',actor.torso.position],['r face',actor.face.position],...actor.limbs.flatMap((l,i)=>(['arm','sleeve','thigh','shin','shoe'] as const).map(k=>['r '+k+(i?' R':' L'),l[k].position] as [string,Vector3])),...actor.limbs.map((l,i)=>['r wrist'+(i?' R':' L'),l.wrist] as [string,Vector3])]
+ // Two loose points of the model hang on his poll and lie at the middle of the ground when he stands: they show how the head turns, five times as large.
+ const names=at.map(i=>Math.abs(P.getZ(i))<.001&&P.getY(i)<.2?'lever on the head':part(i)),rider:[string,Vector3][]=[['r torso',actor.torso.position],['r face',actor.face.position],...actor.limbs.flatMap((l,i)=>(['arm','sleeve','thigh','shin','shoe'] as const).map(k=>['r '+k+(i?' R':' L'),l[k].position] as [string,Vector3])),...actor.limbs.map((l,i)=>['r wrist'+(i?' R':' L'),l.wrist] as [string,Vector3])]
  names.push(...rider.map(r=>r[0]));const N=names.length,rows:Float32Array[]=[],when:number[]=[],what:string[]=[]
  run.seek(from-1);buffer.previous.set(run.s)
  for(let t=from;t<=to;t++){

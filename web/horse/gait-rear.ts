@@ -43,11 +43,12 @@ const CANTER={
  swing:[[1,-.53,-1.83],[2,-.53,-.51]] as Wave
 }
 export type Rear={lift:number,roll:number,yaw:number,tip:number,bend:number,swing:number,sway:number,ribs:number,load:number}
-export function rearWave(phase:number,lead:number,gaits:Gaits,loaded:number,astride:number):Rear{
+export function rearWave(phase:number,lead:number,gaits:Gaits,loaded:number,astride:number,rate=0):Rear{
  const walk=loaded*gaits.walk,trot=loaded*gaits.trot*(1-gaits.walk),canter=astride*gaits.canter
  // The lead changes where the phase wraps. The waves of the canter are small there
- // and are taken to nothing, so that nothing jumps when the sign does.
- const turn=phase/(2*Math.PI),side=(lead||1)*smooth(Math.min(turn,1-turn)/.10)*canter,quick=1-.35*gaits.gallop
+ // and are taken to nothing, so that nothing jumps when the sign does. In a short stride of four a second that share of it is
+ // three ticks long, and his quarters were thrown over by it: there it takes a longer share.
+ const turn=phase/(2*Math.PI),side=(lead||1)*smooth(Math.min(turn,1-turn)/Math.min(.24,.10*Math.max(1,rate/1.9)))*canter,quick=1-.35*gaits.gallop
  const bend=walk*at(WALK.bend,phase)+trot*at(TROT.bend,phase)+side*quick*at(CANTER.bend,phase)
  return {
   // Over each hind foot that carries the croup stands higher than the back alone would have it.
