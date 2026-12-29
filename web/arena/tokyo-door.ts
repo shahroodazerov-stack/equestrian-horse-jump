@@ -15,7 +15,7 @@ const X=30,W=2.75,H=4.15
 export function door({low,root}:Yard,l:number,r:number,dark:boolean){
  // Beside the hall, not in it: what is settled twice loses its colours.
  const b=new Body(),room=group(root.parent!);room.position.copy(root.position);room.rotation.copy(root.rotation)
- const x0=X-W,x1=X+W,steel=()=>paint('steel',0x2b2d31),plaster=()=>paint('render',0xb7b1a5),board=()=>paint('timber',0x8b6b49),mat=paint('fibre',0x3b3937),sand=paint('render',0x92795a),lid=()=>paint('render',0x37342f),galv=()=>paint('zinc',0xa3a7a8),lights=group(root)
+ const x0=X-W,x1=X+W,steel=()=>paint('steel',0x2b2d31),plaster=()=>paint('render',0xb7b1a5),board=()=>paint('timber',0x7d6a55),mat=paint('fibre',0x3b3937),sand=paint('render',0x92795a),lid=()=>paint('render',0x37342f),galv=()=>paint('zinc',0xa3a7a8),lights=group(root)
  // The brick round it stands in tokyo-under.ts. A frame of steel, and the leaf of ribbed sheet on its rail, slid to one side.
  for(const x of [x0,x1])b.slab(steel(),x,H/2,-.1,.16,H,.44,'b');b.slab(steel(),X,H+.06,-.1,x1-x0+.16,.18,.44,'')
  b.bar(galv(),[x0-5.7,H+.34,.24],[x1+.3,H+.34,.24],.10,.14)
@@ -27,7 +27,7 @@ export function door({low,root}:Yard,l:number,r:number,dark:boolean){
   if(!low)for(let z=-1.4;z>Z;z-=1.9)b.slab(paint('timber',0x755839),x+f*.115,.76,z,.03,1.46,.10,'b')}
  for(const [a,c] of [[P0,x0],[x1,P1]] as const)b.quad(plaster(),[c,0,-.29],[a,0,-.29],[a,5.1,-.29],[c,5.1,-.29])
  b.quad(plaster(),[x1,H,-.29],[x0,H,-.29],[x0,5.1,-.29],[x1,5.1,-.29]);b.quad(lid(),[P0,5.1,Z],[P1,5.1,Z],[P1,5.1,-.28],[P0,5.1,-.28],[1,0,0])
- b.quad(paint('concrete',0x827d74),[P0,.055,.3],[P1,.055,.3],[P1,.055,Z],[P0,.055,Z],[1,0,0]);for(let i=0;i<(low?1:7);i++){const n=low?1:7,a=.2+(Z-.2)*i/n,c=.2+(Z-.2)*(i+1)/n,k=.9+.25*hash(i,3);b.hue=[k,k,k];b.quad(mat,[X-1.9,.075,a],[X+1.9,.075,a],[X+1.9,.075,c+.02],[X-1.9,.075,c+.02],[1,0,0])}b.hue=undefined
+ b.quad(paint('render',0x7d7972),[P0,.055,.3],[P1,.055,.3],[P1,.055,Z],[P0,.055,Z],[1,0,0]);for(let i=0;i<(low?1:7);i++){const n=low?1:7,a=.2+(Z-.2)*i/n,c=.2+(Z-.2)*(i+1)/n,k=.9+.25*hash(i,3);b.hue=[k,k,k];b.quad(mat,[X-1.9,.075,a],[X+1.9,.075,a],[X+1.9,.075,c+.02],[X-1.9,.075,c+.02],[1,0,0])}b.hue=undefined
  for(let i=0;i<3;i++){b.slab(steel(),X,4.98,-1.8-2.8*i,1.7,.09,.22,'');lamp(lights,X,4.92,-1.8-2.8*i,1.5,.03,.12)}
  b.pipe(galv(),[[P0+.3,4.8,-.4],[P0+.3,4.8,Z]],.06,low?4:7);b.pipe(paint('steel',0x9b3a30),[[P1-.35,4.72,-.4],[P1-.35,4.72,Z]],.045,low?4:7)
  // ---- the hall itself. Its roof comes down from thirteen metres to eight.
@@ -53,5 +53,5 @@ export function door({low,root}:Yard,l:number,r:number,dark:boolean){
  if(!low)for(let i=0;i<7;i++){const x=P1+3+.62*i,z=Z-1.1-.1*hash(i,2),m=paint('fibre',0xdfe0dc);b.slab(m,x,.45,z,.44,.04,.42);b.slab(m,x,.68,z+.21,.44,.42,.03);for(const [u,v] of [[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]])b.pipe(galv(),[[x+u,0,z+v],[x+u,.45,z+v]],.013,3)}
  room.name='Inside of the riding hall';b.into(room);settle(room,{cell:90})
  // The lamps that hang in it, a few for many: the way under the foyer, then the sand.
- const k=dark?.30:.50,all:Lamp[]=[-1.8,-4.6,-7.4].map(z=>({at:[X,2.7,z] as P3,k}));for(const z of [-17,-35,-55])for(const x of [29,5,-20])all.push({at:[x,6.2,z],k:k*2.6});lit(room,all,[1,.95,.85],{box:[-60,83,60,175],left:.04,soft:6})
+ const k=dark?.27:.43,all:Lamp[]=[-1.8,-4.6,-7.4].map(z=>({at:[X,2.7,z] as P3,k}));for(const z of [-17,-35,-55])for(const x of [29,5,-20])all.push({at:[x,6.2,z],k:k*3.1});lit(room,all,[1,.95,.85],{box:[-60,83,60,175],left:.04,soft:6})
 }
