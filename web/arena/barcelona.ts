@@ -294,7 +294,7 @@ function* whole(asked:Stage){
  ribbon(s,b.k.b,f,{panels:marks(s),h:.98,mud:'#a99a7c',glow:s.night?.62:s.evening?.5:.4,runs:[
   {from:p(-35.95,46.6),to:p(-33.2,8.6),show:[0,1,1,1,1,1,1,2]},{from:p(-33.2,8.6),to:p(-30,-52),show:[0,1,1,1,1,1,1,1,3,0,4,4]},{from:p(-30,-52),to:p(37,-56.5),show:[0,3,3,2,0,4,4,4]},{from:p(37,-56.5)+.2,to:p(33.6,24),show:[0,3,0,0,1,1,1,1,1,1,2,3]},{from:p(33.6,24),to:p(30.8,60),show:[4,4,3,0]},{from:p(30.4,60),to:p(-23.4,60),show:[0,2,1,1,1,1,1,3]}]});b.end()
  const by=passers(s,'barcelona')
- return {step:(q:ArrayLike<number>)=>by(q[0]/120),screens:[{x:way.x,y:6.7,z:way.z-.07,yaw:PI,w:wide-.2,h:5.0}],board:hallScreen({aspect:(wide-.2)/5,side:0,bright:asked.night?1.35:1.12,dark:'#1b2550',colour:'#a3202e',title:'Gran Premio de Barcelona',crest:()=>{}}),things:[...today(asked)?crew:[],...f.keep??[]].map(([x,z,r])=>({x,z,r,h:1.7}))}
+ return {step:(q:ArrayLike<number>)=>by(q[0]/120),screens:[{x:way.x,y:6.7,z:way.z-.07,yaw:PI,w:wide-.2,h:5.0}],board:hallScreen({aspect:(wide-.2)/5,side:0,bright:asked.night?1.35:1.12,dark:'#1b2550',colour:'#a3202e',title:'Gran Premio de Barcelona',crest:()=>{}}),things:[...today(asked)?crew:[],...f.keep??[],[33.0,-54.4,.7] as const,[29.0,58.6,.7] as const].map(([x,z,r])=>({x,z,r,h:1.7}))}
 }
 function riders():Pony[]{
  const r=(i:number,j=0)=>lot([31,i,j]),gaits=['walk','trot','canter','walk','trot'] as Pony['gait'][]

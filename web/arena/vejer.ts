@@ -89,7 +89,7 @@ function rightSide(k:Work){
 // ---------------------------------------------------------------- the tents at the far end
 const ends:readonly Corner[]=[[-38.3,-110.0],[-15.9,-105.4],[12.6,-96.9],[26.2,-92.8],[36.8,-89.9]]
 function tents(k:Work){
- const {b,low}=k,W=white(),part=(i:number)=>{const q=facing(b,ends[i],ends[i+1]);return {f:q.f,L:q.L}}
+ const {b,low}=k,W=white(),part=(i:number)=>{const q=facing(b,ends[i],ends[i+1],0,1.8);return {f:q.f,L:q.L}}
  const a=part(0);hall(k,a.f,{u0:.2,u1:a.L-.2,d:5.6,h:3.0,rise:.8,bay:4.6,roof:'along',sides:'owww',inner:0xe9e6dc,hem:.45});dining(k,a.f,{u0:.8,u1:a.L-.8,o0:-.8,o1:-4.6,rows:1,w:1.8,gap:1.4,full:.8,seed:327,stand:.2,waiters:2})
  const c=part(1);hall(k,c.f,{u0:.2,u1:c.L-.2,d:8.6,h:3.2,rise:2.3,bay:4.9,roof:'along',sides:'owww',inner:0xe9e6dc,hem:.45});dining(k,c.f,{u0:1,u1:c.L-1,o0:-1,o1:-6.6,rows:low?1:2,w:1.8,gap:1.5,full:.86,seed:328,stand:.2,waiters:4,round:true})
  // Between the tents a roof of grey sheets on thin posts, benches under it and the counter of the bar.
@@ -97,7 +97,7 @@ function tents(k:Work){
  const g=part(3);for(const u of [2.6,7.9])pagoda(k,g.f,{u,s:5.1,h:2.6,rise:2.9,walls:'k'});for(let i=0;i<(low?5:16);i++){const r=(j:number)=>lot([i,j,330]);k.person(...g.f.at(.6+9.6*r(1),.03,-.6-3*r(2)),false,g.f.yaw+(r(3)-.5)*2)}
  // Chairs on the grass before them, behind boxes with flowers.
  for(const [q,w,seed] of [[a,a.L,331],[c,c.L,332]] as const)for(let u=1.2;u<w-1;u+=low?2.6:1.3){const t=lot([round(u*7),seed,1]);if(t<.68)k.person(...q.f.at(u,.02,1.0+.5*lot([round(u*7),seed,2])),t<.34,q.f.yaw+(t-.3)*.8,'loge')}
- parasol(k,...c.f.at(5,.0,2.2),1.7,2.5,0xf0ede4,333);parasol(k,...c.f.at(22,.0,2.3),1.7,2.5,0xf0ede4,334)
+ parasol(k,...c.f.at(5,.0,1.0),1.7,2.5,0xf0ede4,333);parasol(k,...c.f.at(22,.0,1.1),1.7,2.5,0xf0ede4,334)
 }
 // ---------------------------------------------------------------- the left side
 // Letters a metre high, sawn from foam and painted white, stand on the bank under the screen. [x, y] of each stroke in a cell of 1 by 1.

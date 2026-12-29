@@ -102,10 +102,10 @@ const cloths=(site:number):Record<string,(c:CanvasRenderingContext2D)=>void>=>{c
 // height of a man with his arm up). At its foot red boxes with low plants, at one corner a laurel tied to two white sticks.
 const kiosk={x:-23.6,z:-30.2,yaw:PI/2-.16,r:1.36} as const
 function pavilion({b,low}:Work,g:ReturnType<typeof garden>){
- const {x,z,yaw}=kiosk,r:number=kiosk.r,W=[paint('timber',0xb98243),paint('timber',0xae783b),paint('timber',0xc28c4c)],lath=paint('timber',0xbd8848),pot=paint('fibre',0xa5432b),soil=paint('fibre',0x3a2c22)
+ const {x,z,yaw}=kiosk,r:number=kiosk.r,W=[paint('timber',0xb98243),paint('timber',0xae783b),paint('timber',0xc28c4c)],lid=[paint('timber',0x94632b),paint('timber',0x8a5b26),paint('timber',0x9d6b31)],lath=paint('timber',0xbd8848),pot=paint('fibre',0xa5432b),soil=paint('fibre',0x3a2c22)
  const P=(i:number,q=r,y=0):P3=>{const a=yaw+PI/6+i*PI/3;return [x+q*sin(a),y,z+q*cos(a)]}
  for(let i=0;i<6;i++){
-  const c=P(i),d=P(i+1),f=new Face(b,(c[0]+d[0])/2,0,(c[2]+d[2])/2,yaw+PI/6+i*PI/3+PI/6),w=r,h=w/2,m=W[i%3],door=i===4
+  const c=P(i),d=P(i+1),f=new Face(b,(c[0]+d[0])/2,0,(c[2]+d[2])/2,yaw+PI/6+i*PI/3+PI/6),w=r,h=w/2,m=W[i%3],door=i===2
   b.slab(m,c[0],1.35,c[2],.105,2.62,.105,'bt')
   for(const [v,t] of [[2.60,.10],[2.14,.085],...(door?[]:[[1.17,.085],[.10,.10]])] as [number,number][])f.box(W[(i+1)%3],-h+.05,h-.05,v-t/2,v+t/2,-.035,.035,'lr')
   // The laths: two layers crosswise, the outer one a lath thicker than the inner.
@@ -115,16 +115,16 @@ function pavilion({b,low}:Work,g:ReturnType<typeof garden>){
   net(2.18,2.55,0);if(!door)net(.15,1.13,0)
   // The roof: boards from the eave to the top, each a finger over the next, and a lath on every hip.
   const n=low?1:10,R=r+.17,top=3.16,eave=2.66,Q=(e:P3,t:number,up:number):P3=>[x+(e[0]-x)*(1-t),eave+(top-eave)*t+up,z+(e[2]-z)*(1-t)],A=P(i,R),B=P(i+1,R)
-  for(let j=0;j<n;j++){const t0=max(0,j/n-.02),t1=min(1,(j+1)/n),u=.018;b.quad(W[(i+j*2)%3],Q(A,t0,u),Q(B,t0,u),Q(B,t1,.002),Q(A,t1,.002),[(B[0]-A[0])/w,0,(B[2]-A[2])/w]);if(!low)b.quad(W[1],Q(A,t0,0),Q(B,t0,0),Q(B,t0,u),Q(A,t0,u))}
-  b.quad(W[1],Q(B,0,-.004),Q(A,0,-.004),Q(A,1,-.02),Q(B,1,-.02));b.bar(W[2],Q(A,0,.02),Q(A,.98,.02),.05,.024)
+  for(let j=0;j<n;j++){const t0=max(0,j/n-.02),t1=min(1,(j+1)/n),u=.018;b.quad(lid[(i+j*2)%3],Q(A,t0,u),Q(B,t0,u),Q(B,t1,.002),Q(A,t1,.002),[(B[0]-A[0])/w,0,(B[2]-A[2])/w]);if(!low)b.quad(W[1],Q(A,t0,0),Q(B,t0,0),Q(B,t0,u),Q(A,t0,u))}
+  b.quad(W[1],Q(B,0,-.004),Q(A,0,-.004),Q(A,1,-.02),Q(B,1,-.02));b.bar(lid[2],Q(A,0,.02),Q(A,.98,.02),.05,.024)
   // Two boxes stand along each side that the ring sees, never pushed quite straight.
-  if(i<3)for(const e of [-1,1]){const u=e*.35+.05*(lot([i,e,62])-.5),o=.20+.05*lot([i,e,63]),v0=u-.31,v1=u+.31;f.box(pot,v0,v1,0,.17,o-.1,o+.1,'b');f.box(soil,v0+.02,v1-.02,.165,.176,o-.08,o+.08,'b')
+  if(i===5||i===4||i===0)for(const e of [-1,1]){const u=e*.35+.05*(lot([i,e,62])-.5),o=.20+.05*lot([i,e,63]),v0=u-.31,v1=u+.31;f.box(pot,v0,v1,0,.17,o-.1,o+.1,'b');f.box(soil,v0+.02,v1-.02,.165,.176,o-.08,o+.08,'b')
    for(let j=0;j<(low?2:5);j++){const q=f.at(v0+.07+j*(low?.36:.12),.16,o+.03*(lot([i,j,e+64])-.5));g.shrub(q[0],q[1],q[2],.10+.03*lot([i,j,e+65]),.13+.07*lot([i,j,e+66]),'broad',{tint:0x9fae7c})}}
  }
  b.turn(W[0],x,z,[[.07,3.10],[.075,3.2],[.03,3.27],[0,3.29]],low?6:10)
  // The floor of planks, a table with a white cloth inside, and the laurel.
  b.slab(W[1],x,.05,z,1.9,.05,1.9,'b');b.slab(paint('canvas',0xe9e6df),x,.41,z,.72,.74,.72,'b')
- const L=P(1,r+.52);b.turn(paint('fibre',0x2e3033),L[0],L[2],[[.16,0],[.21,.30],[.19,.31],[.19,.27],[0,.27]],low?8:14);g.shrub(L[0],.27,L[2],.34,1.02,'broad',{tint:0x96a877});g.shrub(L[0]+.13,.30,L[2]-.10,.25,.78,'broad',{tint:0xaebb84})
+ const L=P(0,r+.50);b.turn(paint('fibre',0x2e3033),L[0],L[2],[[.16,0],[.21,.30],[.19,.31],[.19,.27],[0,.27]],low?8:14);g.shrub(L[0],.27,L[2],.34,1.02,'broad',{tint:0x96a877});g.shrub(L[0]+.13,.30,L[2]-.10,.25,.78,'broad',{tint:0xaebb84})
  for(const e of [-1,1])b.pipe(paint('fibre',0xe6e4dd),[[L[0]+e*.16,.2,L[2]+.2],[L[0]+e*.18,1.02,L[2]+.22]],.011,low?4:6)
 }
 function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number,night=false){
