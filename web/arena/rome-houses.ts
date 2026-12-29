@@ -2,7 +2,7 @@
 // dell'Orologio with its bell turret among the pines on the north side, and the Casina di Raffaello above
 // the seats of the public. Measured on the survey and on photographs taken from all sides.
 import {Body} from './body'
-import {Face,dial,hip} from './joinery'
+import {Face,hip} from './joinery'
 import {arches} from './masonry'
 import type {Work} from './parts'
 import {at,houses} from './rome-ground'
@@ -21,6 +21,16 @@ function jambs(f:Face,m:ReturnType<typeof deep>,u:number,v:number,w:number,h:num
  for(const s of [-1,1])for(let i=0,n=low?1:6;i<n;i++){const b=low?.36:i%2?.30:.42;f.box(m,u+s*(w/2+b/2)-b/2,u+s*(w/2+b/2)+b/2,v+h*i/n,v+h*(i+1)/n-(low?0:.02),0,.05,'k')}
  const H=top-v-h,W=w/2+.36,n=5,P=(t:number,y:number,o:number)=>f.at(u+t*(W+.10*y/H)*(1-.10*(1-y/H)),v+h+y,o);
  for(let i=0;i<n;i++){const a=-1+2*i/n+.014,c=-1+2*(i+1)/n-.014,o=i===2?.09:.06;f.b.quad(m,P(a,.01,o),P(c,.01,o),P(c,H,o),P(a,H,o));if(!low){f.b.quad(m,P(a,.01,0),P(a,.01,o),P(a,H,o),P(a,H,0));f.b.quad(m,P(c,.01,o),P(c,.01,0),P(c,H,0),P(c,H,o));f.b.quad(m,P(a,.01,0),P(c,.01,0),P(c,.01,o),P(a,.01,o))}}
+}
+// A white dial with the hours in capitals, their feet towards the middle, and a ring of ochre plaster round it.
+function roman(k:Work,f:Face,v:number,r:number,low:boolean,rim:ReturnType<typeof deep>){
+ const n=low?20:36,A=k.print.face('hours',300,300,(c,w_)=>{const w=512;c.scale(w_/w,w_/w);c.fillStyle='#ded9cb';c.fillRect(0,0,w,w);c.translate(w/2,w/2);c.strokeStyle=c.fillStyle='#262421';c.lineWidth=4;for(const q of [.965,.60]){c.beginPath();c.arc(0,0,q*w/2,0,7);c.stroke()}
+  for(let i=0;i<60;i++){c.save();c.rotate(i*PI/30);c.fillRect(-1.5,-.955*w/2,3,.05*w);c.restore()}c.font='700 74px Georgia, "Times New Roman", serif';c.textAlign='center';c.textBaseline='middle';'XII I II III IIII V VI VII VIII IX X XI'.split(' ').forEach((t,i)=>{c.save();c.rotate(i*PI/6);c.translate(0,-.755*w/2);const q=c.measureText(t).width;c.scale(Math.min(1,86/q),1);c.fillText(t,0,3);c.restore()})
+  // Rain has run down from the hands and from the ring.
+  c.fillStyle='rgba(96,80,58,.10)';for(let i=0;i<26;i++){const x=(i*97%512)-256,y=(i*53%300)-200;c.fillRect(x,y,2+i%4,90+i*37%140)}
+  c.fillStyle='#262421';for(const [a,l,b] of [[56.5/60*2*PI,205,13],[4.94/12*2*PI,138,20]]){c.save();c.rotate(a);c.beginPath();c.moveTo(-b/2,34);c.lineTo(b/2,34);c.lineTo(2,-l);c.lineTo(-2,-l);c.fill();c.restore()}c.beginPath();c.arc(0,0,15,0,7);c.fill()})
+ for(let i=0;i<n;i++){const a=2*PI*i/n,c=2*PI*(i+1)/n,s=(R:number,t:number)=>[f.at(R*cos(t),v+R*sin(t),.06),[A[0]+(A[2]-A[0])*(.5+.5*R/r*cos(t)),A[1]+(A[3]-A[1])*(.5+.5*R/r*sin(t))]] as const,q=[s(0,a),s(r,a),s(r,c)];k.print.poly(q.map(e=>e[0]),q.map(e=>e[1] as [number,number]))
+  const g=(R:number,t:number,o:number)=>f.at(R*cos(t),v+R*sin(t),o);f.b.quad(rim,g(r-.02,a,.10),g(r+.17,a,.10),g(r+.17,c,.10),g(r-.02,c,.10));f.b.quad(rim,g(r+.17,a,.10),g(r+.17,a,0),g(r+.17,c,0),g(r+.17,c,.10))}
 }
 export function clockHouse(k:Work,low:boolean){
  const {b}=k,Y=houses.clock.y-.25,{f,w}=front(b,[-41.9,75.5],[-15.9,70.2],Y),O=blocks(),D=deep(),S=travertine(),P=band(),H=11.7,B=7.8,V=3.7,back=17.8,wing=9.2,long=14.2
@@ -44,12 +54,15 @@ export function clockHouse(k:Work,low:boolean){
  for(const [g,l] of [[rear,w],[court,(back-wing)/2],[far,long/2]] as const){g.sheet(O,-l,-1,l,H+1.75);g.box(S,-l,l,H,H+.42,-.1,.6,'k')}
  const roof=(u0:number,u1:number,o0:number,o1:number)=>b.quad(paint('concrete',0xc9c4b8),f.at(u0,H+.9,o1),f.at(u1,H+.9,o1),f.at(u1,H+.9,o0),f.at(u0,H+.9,o0));roof(-w,w,-wing,0);roof(-w,-w+long,-back,-wing)
  // The turret: a square storey with a dial on every side, eight columns under a round roof, and a knob of stone on it.
- const t=new Face(b,...f.at(-w+5,H+.8,-9.4),f.yaw),q=1.75,T=6.0,plain=paint('render',0xbf7d48),N=paint('render',0xb98f63),U=paint('stone',0xa9875f);for(let i=0;i<4;i++){const g=new Face(b,t.x,t.y,t.z,t.yaw+i*PI/2),a=new Face(b,...g.at(0,0,q),g.yaw);a.sheet(plain,-q,0,q,T);a.box(D,-q-.04,q+.04,0,2.2,-.1,.05,'k');a.box(D,-q-.07,q+.07,2.2,2.34,-.1,.09,'k');a.box(N,-q-.08,q+.08,T-.36,T-.24,-.1,.08,'k')
-  a.box(U,-q-.42,q+.42,T,T+.16,-.2,.46);a.box(U,-q-.52,q+.52,T+.16,T+.28,-.2,.56);a.box(N,-q-.20,q+.20,T+.28,T+.74,-.3,.22);for(let j=0,c=low?4:9;j<=c;j++){const u=-q+2*q*j/c;a.box(N,u-.07,u+.07,T-.22,T,.05,.38,'k')}
-  dial(k,a,0,4.10,1.0,low,D,'#3a332c','#cfc7b6',[56.5/60,4.94/12])}
+ const t=new Face(b,...f.at(-w+5,H+.8,-9.4),f.yaw),q=1.75,T=6.0,plain=paint('render',0xd49a55),N=paint('stone',0xd3c8ad),U=paint('stone',0xcabfa3),V_=paint('render',0xc98b4a);for(let i=0;i<4;i++){const g=new Face(b,t.x,t.y,t.z,t.yaw+i*PI/2),a=new Face(b,...g.at(0,0,q),g.yaw);a.sheet(plain,-q,0,q,T);a.box(D,-q-.04,q+.04,0,2.2,-.1,.05,'k');a.box(D,-q-.07,q+.07,2.2,2.34,-.1,.09,'k');a.box(V_,-q-.08,q+.08,T-.36,T-.24,-.1,.08,'k')
+  a.box(U,-q-.42,q+.42,T,T+.16,-.2,.46);a.box(U,-q-.52,q+.52,T+.16,T+.28,-.2,.56);a.box(V_,-q-.20,q+.20,T+.28,T+.74,-.3,.22);for(let j=0,c=low?4:9;j<=c;j++){const u=-q+2*q*j/c;a.box(V_,u-.07,u+.07,T-.22,T,.05,.38,'k')}
+  roman(k,a,4.02,1.12,low,D)}
  const [x,y,z]=t.at(0,T+.72,0),n=low?10:22;b.turn(N,x,z,[[1.72,y],[1.72,y+.14],[1.62,y+.18]],n);b.quad(N,[x-1.3,y+.17,z+1.3],[x+1.3,y+.17,z+1.3],[x+1.3,y+.17,z-1.3],[x-1.3,y+.17,z-1.3])
  for(let i=0;i<8;i++){const a=i*PI/4+.39;b.turn(N,x+1.38*sin(a),z+1.38*cos(a),[[.21,y+.16],[.21,y+.24],[.165,y+.30],[.14,y+2.02],[.20,y+2.12],[.22,y+2.2]],low?5:9)}
  b.turn(N,x,z,[[1.2,y+2.18],[1.62,y+2.2],[1.62,y+2.44],[1.66,y+2.46],[1.66,y+2.74],[1.92,y+2.82],[1.92,y+2.94]],n)
+ // Round the drum stand the winds of Rome, a hand high, as the clockmaker's plate below names the hours.
+ if(!low){const A=k.print.face('winds',1018,34,(c,w_,h_)=>{const w=2048,h=68;c.scale(w_/w,h_/h);c.fillStyle='#cfc4a8';c.fillRect(0,0,w,h);c.fillStyle='#3d372c';c.font='600 46px Georgia, "Times New Roman", serif';c.textBaseline='middle';c.textAlign='center';const l=['FAVONIVS','AFRICVS','AVSTER','ATABVLVS','SVBSOLANVS','VVLTVRNVS','AQVILO','CORVS'],q=l.map(t=>c.measureText(t).width),space=(w-q.reduce((p,v)=>p+v,0))/l.length;let x=space/2;l.forEach((t,i)=>{c.fillText(t,x+q[i]/2,h*.54);c.beginPath();c.arc(x+q[i]+space/2,h*.52,4,0,7);c.fill();x+=q[i]+space})}),m=2*n;
+  for(let i=0;i<m;i++){const p=2*PI*i/m,q=2*PI*(i+1)/m,P=(t:number,h:number):[number,number,number]=>[x+1.645*sin(t),y+h,z+1.645*cos(t)],U_=(j:number)=>A[0]+(A[2]-A[0])*j/m;k.print.quad(P(p,2.46),P(q,2.46),P(q,2.74),P(p,2.74),[U_(i),A[1],U_(i+1),A[3]])}}
  // The iron bell hangs between them, and lead ribs divide the roof.
  b.turn(paint('steel',0x4a453c),x,z,[[.02,y+1.95],[.20,y+1.9],[.26,y+1.55],[.40,y+1.28],[.36,y+1.26]],low?6:12);b.bar(iron(),[x-1.3,y+2.05,z],[x+1.3,y+2.05,z],.08,.08)
  b.turn(paint('fibre',0x7d4330),x,z,[[1.95,y+2.92],[1.55,y+3.22],[.9,y+3.56],[.28,y+3.80]],n);if(!low)for(let i=0;i<16;i++){const a=i*PI/8,q=(r:number,h:number):[number,number,number]=>[x+r*sin(a),y+h,z+r*cos(a)];b.pipe(paint('fibre',0x5f3325),[q(1.93,2.97),q(1.55,3.25),q(.9,3.59),q(.28,3.83)],.028,3)}

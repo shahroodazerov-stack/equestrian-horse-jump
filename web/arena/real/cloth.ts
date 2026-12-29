@@ -11,6 +11,8 @@ export type Sheets={
  art:Record<string,(c:Pen,w:number,h:number)=>void>,
  // Pictures that a slanted edge cuts instead of squeezing them: the gable of a tent, the side of a stand.
  cut?:readonly string[]
+ // Thin cloth with the sun behind it lets light through, and from the shaded side it looks lighter than any board: how much lighter, 1 where nothing is said.
+ gain?:number
 }
 // Capitals of the narrow hand that signwriters use, with a little air between them.
 export const word=(c:Pen,t:string,x:number,y:number,h:number,ink:string,gap=.16,align:CanvasTextAlign='left',face='600')=>{c.save();c.fillStyle=ink;c.font=`${face} ${h*1.36}px "Barlow Condensed","Archivo Narrow",Arial,sans-serif`;c.textBaseline='alphabetic';c.letterSpacing=h*gap+'px';c.textAlign=align;c.fillText(t,x,y);const w=c.measureText(t).width;c.restore();return w}
@@ -40,6 +42,6 @@ export class Cloths{
   for(const [k,[X,Y,w,h]] of Object.entries(at)){if(!art[k])continue;x.save();x.setTransform(s,0,0,s,X*s,Y*s);x.beginPath();x.rect(0,0,w,h);x.clip();art[k](x,w,h);x.restore()}
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;map.anisotropy=8
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(this.p,3));q.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));q.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2))
-  const m=new T.Mesh(q,new T.MeshStandardMaterial({map,roughness:.78}));m.name='Printed cloth';m.receiveShadow=true;m.castShadow=!this.low;g.add(m);return m
+  const m=new T.Mesh(q,new T.MeshStandardMaterial({map,roughness:.78,color:new T.Color().setScalar(this.sheets.gain??1)}));m.name='Printed cloth';m.receiveShadow=true;m.castShadow=!this.low;g.add(m);return m
  }
 }

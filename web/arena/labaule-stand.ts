@@ -13,7 +13,7 @@ import {Tiers,alu,black,every,galv} from './real/tiers'
 import {paint} from './surfaces'
 
 const {PI,abs,floor,max,min,round,sin}=Math
-const WHITE=0xf6f5f0,GREY=0x8b9196,BEAM=0x74492a,LATH=0x7c5836
+const WHITE=0xf6f5f0,GREY=0x8b9196,BEAM=0x9c6a40,LATH=0x9a744b
 const white=()=>paint('fibre',WHITE),tube=()=>paint('fibre',0xf0f0ec)
 // Where things stand along the big stand, in metres from its left end as the lawn sees it. The rows are walked up on broad
 // flights of steps. High mouths open half way up between two white walls, each with a landing in front of it, and low ones
@@ -26,7 +26,7 @@ const low_=[[15.1,-1],[30.9,-1],[51.9,1],[67.5,1],[84.2,1]] as const
 export const WIND=-.6
 export function big(stage:Stage,cloth:Cloths){
  const mid=(stand.z0+stand.z1)/2,half=(stand.z1-stand.z0)/2,t=new Tiers(stage,{x:stand.x,z:mid,yaw:-PI/2},17),{b,low,r}=t,{rows,tread,rise,y:Y}=stand
- const X=(u:number)=>u-half,at=(j:number)=>Y+rise*j,top=at(rows-1),back=-rows*tread,w=white(),floor_=paint('concrete',0xb9b5ab),grey=paint('concrete',0xc9c7c1),deep=paint('render',0x191a1b),tint=(k:number)=>{k*=1.32;b.hue=[k,k*.998,k*.985]}
+ const X=(u:number)=>u-half,at=(j:number)=>Y+rise*j,top=at(rows-1),back=-rows*tread,w=white(),floor_=paint('concrete',0xb9b5ab),grey=paint('concrete',0xc9c7c1),deep=paint('render',0x191a1b),tint=(k:number)=>{k*=1.86;b.hue=[k,k*.998,k*1.01]}
  const edges=[-half,...flights.map(X),half],cuts=[...high.map(([u])=>({x0:X(u)-1.35,x1:X(u)+1.35,from:2,to:8})),...low_.flatMap(([u,s])=>{const q=[X(u)+s*.3,X(u)+s*2.3].sort((a,c)=>a-c),e=[X(u)-s*2.2,X(u)+s*.3].sort((a,c)=>a-c);return [{x0:q[0],x1:q[1],from:0,to:4},{x0:e[0],x1:e[1],from:2,to:4}]})]
  t.rows({edges,aisle:1.5,gap:low?1.02:.485,steps:0xd2cfc7,tier:{z:0,y:Y,rows,tread,rise},cuts,colour:(x,j)=>(floor(x*2.1)*7+j*13)%17===0?0x9aa0a3:GREY,full:(x,j)=>j>12&&abs(x-X(36))<7?.80:.99,hoops:0,ends:true,deck:0xbab6ad})
  // A white wall that lies across the stand, z along it: its two faces, its coping and its front edge.
@@ -81,7 +81,7 @@ export function big(stage:Stage,cloth:Cloths){
   b.slab(iron,(a+c)/2,WALK+2.36,W1-.02,c-a,.13,.10,'lr')
   const n=low?2:8;for(let j=0;j<n;j++){const p=a+(c-a)*j/n,q=a+(c-a)*(j+1)/n;tint(.86+.10*r());b.quad(rib,[p,WALK+2.42,W1-.06],[q,WALK+2.42,W1-.06],[q,WALK+3.85,W1-.06],[p,WALK+3.85,W1-.06],[0,1,0]);b.hue=undefined;if(j&&!low)b.quad(iron,[p-.025,WALK+2.42,W1-.045],[p+.025,WALK+2.42,W1-.045],[p+.025,WALK+3.85,W1-.045],[p-.025,WALK+3.85,W1-.045],[0,1,0])}
  }
- for(let i=0;i<(low?16:58);i++)t.person(-half+1.6+(2*half-3.2)*r(),WALK,W0-.4-1.5*r()*r(),r()<.12)
+ for(let i=0;i<(low?9:27);i++)t.person(-half+1.6+(2*half-3.2)*r(),WALK,W0-.4-1.5*r()*r(),r()<.35)
  // The roof. Nineteen beams of glued timber: each stands on a post behind the walk, is held once more by a strut from the
  // edge of the walk, and runs out over the first row, thinner as it goes.
  const z0=W1-.75,front=.35,lean=(z:number)=>WALK+4.35+(15.75-WALK-4.35)*(z-z0)/(front-z0),BEAM_=paint('timber',BEAM),lath=paint('timber',LATH)

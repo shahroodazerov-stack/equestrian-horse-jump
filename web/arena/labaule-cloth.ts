@@ -87,4 +87,4 @@ export const onFlags:Record<string,(c:Pen)=>void>={
  show:c=>{box(c,0,0,60,40,'#8fc4ad');shield(c,30,17,27,white,green);word(c,'LA BAULE',30,37,3.2,white,.12,'center')},plain:c=>{box(c,0,0,60,40,'#f4f4f0');shield(c,30,19,26,'#f4f4f0',blue)}
 }
 void floor;void max;void min
-export class Cloths extends Sheet{constructor(low:boolean){super({wide:W,high:H,at,art},low)}}
+export class Cloths extends Sheet{constructor(low:boolean){super({wide:W,high:H,at,art,gain:1.9},low)}}
