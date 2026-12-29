@@ -15,7 +15,7 @@ const decks=(s:Site,u0:number,u1:number,w:number,out:number,y0:number,y1:number,
 export const plan:Plan=low=>{
  const k=new Kit(low);k.plain=true;k.ahead=-112;k.back=[-112,-112];k.clear=.6;k.tone=1.02;k.shade=1.16;k.smog=.24;k.cloudy=.78
  // Two houses on the east have been replaced by higher ones since the map was drawn, see below.
- raised(k,(plan_ as Row[]).filter(q=>q[6]!==5&&q[6]!==8),low)
+ raised(k,(plan_ as Row[]).filter(q=>q[6]!==5&&q[6]!==7&&q[6]!==8),low)
  const bare=k.skin({form:4,wall:0xb8b2a6,storey:3.2,bay:5,wide:3,tall:2,aged:.5}),even=k.skin({form:4,wall:0xb8b2a6,storey:3.2,bay:5,wide:3,tall:2,aged:.06})
  // What stands on every roof and on no drawing: aerials in threes, huts, pipes, a tank.
  const roof=(s:Site,u:number,w:number,W:number,D:number,y:number,skin:number,seed:number)=>{const p=s.at(u,0,w);fringe(new Site(k,p[0],p[2],s.yaw,'roof'),W,D,y,skin,seed,low)}
@@ -77,5 +77,25 @@ export const plan:Plan=low=>{
   s.box(0,26,-36.4,2.8,0,109.5,a);s.box(4,28,2.8,35.9,0,106,b);if(!k.low){for(let y=6;y<105;y+=3.5){s.lump(-1.7,0,-22,-8,y-.3,y,a,0xc6ccd1);s.lump(1.6,4,8,35.2,y-.34,y,b,0xa09c98);if(y<95)s.lump(-.7,4,24,36.6,y-.34,y+.9,b,0x96938f)}for(const w of [-30,-17,-4])s.lump(-.5,.2,w-.6,w+.6,0,110.4,a,0xc9d0d5)}
   s.lump(2,20,-28,-6,109.5,113,a,0xbfc0ba);s.lump(3,3.6,-34,2,112.6,113.3,a,0xc9c9c3);s.lump(8,24,8,24,106,111,b,0x8f877e);for(const w of [6,18,30])s.strut([5,106,w],[5,111.6,w],.3,b,0x9b948b);s.strut([5,111.6,5],[5,111.6,31],.3,b,0x9b948b)
   const t=new Site(k,590,-207,0,'Dark glass');t.box(8,30,-18.6,18.7,0,81,k.skin({form:3,wall:0x4e575b,trim:0x5e676b,glass:0x39444a,shine:.05,storey:3.9,bay:1.6,wide:1.5,tall:3,reveal:.05,aged:.1}));t.box(-6,8,-21.2,11,0,69,k.skin({form:0,wall:0xb9bab2,storey:3.6,bay:3.4,wide:2.2,tall:1.6,reveal:.3,foot:0,aged:.3}));t.lump(12,26,-10,8,81,84,a,0x7b8386)}
+ // Over the red roofs of the west side: twenty-eight floors of blue glass that grow wider towards the top, because an old filling station under
+ // the north end had to stay. Its end leans out by thirty metres. A pale rib runs up between every two panes and stands a forearm before the
+ // glass, and the short side to the south is two shells of white concrete with a slit of glass between them.
+ {const s=new Site(k,-574.3,112.2,2.017,'Torre Virreyes'),H=127,u0=50.5,u1=81.5,D=-14,N=33,B=u1/N,edge=(y:number)=>u0+(u1-u0)*y/H
+  // Its glass is nearly black against the light, with the white ribs before it; with the haze of its distance on it the whole house was one grey card.
+  const g=k.skin({form:3,wall:0x33525f,trim:0x27424e,glass:0x21424f,shine:.034,storey:4.3,bay:B,wide:B-.06,tall:4.16,sill:.07,reveal:.05,foot:0,lit:.22,blinds:.16,aged:0,away:-400}),top=k.skin({form:3,wall:0x5d808a,trim:0x7c9ca3,glass:0x4f7884,shine:.05,storey:4.3,bay:B,wide:B-.08,tall:4.15,sill:.07,reveal:.02,foot:0,lit:0,blinds:0,aged:0,away:-400}),c=0xd9d4c8
+  const side=(w:number,y0:number,y1:number,skin:number)=>k.wall([s.at(0,y0,w),s.at(edge(y0),y0,w),s.at(edge(y1),y1,w),s.at(0,y1,w)],skin,part.face,0xffffff,0,0,u1)
+  side(0,0,H-4.3,g);side(.02,H-4.3,H,top)
+  // The end that leans, seen from below and nearly edge on, and the back.
+  k.wall([s.at(u0,0,0),s.at(u0,0,D),s.at(u1,H,D),s.at(u1,H,0)],g,part.plain,0x33444c);s.tube([[u0-6,D],[u0-6,-48],[4,-48]],[[u1-6,D],[u1-6,-48],[4,-48]],0,H-5,g)
+  for(let i=0;i<=N;i+=low?2:1){const u=max(.3,i*B),y=max(0,(u-u0)/(u1-u0)*H+.6);if(y>H-2)break;s.lump(u-.17,u+.17,0,.62,y,H+.3,bare,stained(0xd6d2c6,.94+.1*luck(i,5)))}
+  if(!low)s.strut([u0,0,.3],[u1,H,.3],.28,bare,0xb9bcb8);s.lump(0,u1,-.3,.1,H,H+.35,bare,0xb4bdbd)
+  // The south side.
+  const slab=k.skin({form:1,wall:c,trim:0xc9c3b6,glass:0x8f8d86,storey:4.3,bay:1.5,wide:.34,tall:4.1,sill:.1,reveal:.5,foot:0,lit:0,blinds:0,aged:.2,away:-200}),slit=k.skin({form:3,wall:0x35566a,trim:0x2f4d5f,glass:0x20465a,shine:.04,storey:4.3,bay:1.5,wide:1.44,tall:4.1,sill:.1,reveal:.04,foot:0,lit:.2,blinds:.1,aged:0,away:-400})
+  const south=(w0:number,w1:number,u:number,y1:number,skin:number)=>k.wall([s.at(u,0,w0),s.at(u,0,w1),s.at(u,y1,w1),s.at(u,y1,w0)],skin,part.face)
+  south(-14,-.9,0,H-6,slab);south(-31,-14,3,H-5,slit);south(-48,-31,.6,H-11,slab)
+  s.lump(-.12,3,-14,-.9,H-6,H+.2,bare,0xddd8cc);s.lump(.5,4,-48,-31,H-11,H-5,bare,0xddd8cc);s.lump(0,3.2,-14.3,-14,0,H,bare,0xcfcabd);s.lump(.5,3.2,-31.3,-31,0,H-5,bare,0xe6e2d8)
+  // The white edge at the corner, broken twice.
+  for(const [y0,y1] of [[0,H-61],[H-57,H-33],[H-28.5,H+.2]] as const)s.lump(-.5,.15,-.95,.7,y0,y1,bare,0xeae6dd)
+  s.solid([[0,0],[u0,0],[u0-6,-48],[0,-48]],0,H,bare)}
  return k
 }

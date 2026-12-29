@@ -248,7 +248,9 @@ ${crowdLight}
    // Another colour of the same cloth. The folds and the wear of the picture stay, a dark cloth shows them less.
    // The light of the studio is in the picture, and ours comes on top of it: taken as it was, cotton shone like satin.
    float fold=max(.02,l/mean[me].x),crease=max(.02,l/mean[me].y);
-   c_=mix(c_*mix(1.,pow(fold,-.18),cloth.r),SLOT(53).rgb*clamp(pow(fold,.80),.2,1.9),cloth.r*top_);c_=mix(c_*mix(1.,pow(crease,-.36),cloth.g*(1.-low_)),own.rgb*clamp(pow(crease,.60),.3,1.6),cloth.g*low_);
+   // A grey sweater under a light dye: its flecks and the wear of years came out as clouds. The lighter the dye is than the cloth, the less of them is kept.
+   float lift=0.;if(top_>.5&&cloth.r>.05){lift=smoothstep(1.,2.8,dot(SLOT(53).rgb,vec3(.2126,.7152,.0722))/mean[me].x);if(lift>0.){float s_=max(.004,dot(textureLod(tiles,vec3(on_,layer_),4.5).rgb,vec3(.2126,.7152,.0722)));fold=mix(fold,max(.02,s_*pow(max(.05,l/s_),.35)/mean[me].x),lift);}}
+   c_=mix(c_*mix(1.,pow(fold,-.18),cloth.r),SLOT(53).rgb*clamp(pow(fold,mix(.80,.46,lift)),.2,1.9),cloth.r*top_);c_=mix(c_*mix(1.,pow(crease,-.36),cloth.g*(1.-low_)),own.rgb*clamp(pow(crease,.60),.3,1.6),cloth.g*low_);
    // Everybody in the library wore the same pale jeans, and under lamps that blue turned to turquoise. They are dark indigo, stone washed, black,
    // bleached or grey, by the one who has them on. The seams and the worn knees stay (posed.ts does the same).
    if(low_<.5&&cloth.g>.01){float o_=fract(SLOT(58).w*31.7+.37),j_;/* Asked of the cloth round about and not of the single point, or the worn knees keep their pale blue in patches with hard edges. */{vec3 d_=textureLod(tiles,vec3(on_,layer_),4.).rgb;j_=cloth.g*max(smoothstep(1.35,1.9,c_.b/max(c_.r,.004)),smoothstep(1.20,1.50,d_.b/max(d_.r,.004)));}
