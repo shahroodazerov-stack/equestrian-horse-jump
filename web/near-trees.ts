@@ -88,7 +88,9 @@ export const canopy={value:new T.Vector4(1,1,1,0)},sap={value:new T.Vector3(1,1,
  bole={value:1},
  // A cypress is closed like a hedge. Its foliage lies in one skin, hundreds of plumes side by side with a narrow dark gap round each, so
  // it takes less of the depth of an oak: with all of it it stood black in full sun.
- shut={get value(){return skin.set(1+.12*(gaps.value.x-1),1+.12*(gaps.value.y-1))}},dense=(name:string)=>/^cypress([2-7]|11)/.test(name),
+ // A hedge of them that a tractor cuts is full of holes: `cut` puts the dark back where a photograph has it.
+ cut={value:new T.Vector2(0,0)},
+ shut={get value(){return skin.set(1+.12*(gaps.value.x-1)+cut.value.x,1+.12*(gaps.value.y-1)+cut.value.y)}},dense=(name:string)=>/^cypress([2-7]|11)/.test(name),
  // The old stone pines of Rome are domes of brushes, closed on top like a cypress, with their dark between one dome and the next already in the picture.
  domed=(name:string)=>dense(name)||name.startsWith('roman'),
  // Pines grown of round brushes, needle by needle (pom_shoot in tools/assets/plants/grow.py).
