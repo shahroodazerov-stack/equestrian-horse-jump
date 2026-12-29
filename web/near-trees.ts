@@ -223,7 +223,7 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    .replace('#include <aomap_fragment>',(through.startsWith('vec3')?glow:shade)+(shut_?shadeOfOld:'')+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
   if(brushes)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',brushed('0.','1.06','-.56','.022'))
  }
- mat.customProgramCacheKey=()=>'near leaves28 '+through+(stem??'')+(m.info.rows??2)+silver+brushes+hue+(/^birch/.test(m.info.sheet??'')?'fine':'');return mat
+ mat.customProgramCacheKey=()=>'near leaves29 '+through+(stem??'')+(m.info.rows??2)+silver+brushes+hue+(/^birch/.test(m.info.sheet??'')?'fine':'');return mat
 }
 
 export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,metres:number,top:number,reach:T.IUniform<number>,through:string}

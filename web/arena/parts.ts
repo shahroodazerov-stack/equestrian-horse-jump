@@ -62,7 +62,7 @@ export class Print{
   // A sign hangs a finger's breadth before its wall. From the far end of the ring that is less than the depth of a picture can tell apart.
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   const map=canvasTexture(this.w,h,c=>{c.fillStyle='#777';c.fillRect(0,0,this.w,h);for(const j of this.jobs)j(c)});map.anisotropy=8
-  const m=new T.Mesh(g,new T.MeshStandardMaterial({map,roughness:.55,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6,alphaTest:this.cut?.35:0}));m.name=name;m.receiveShadow=true;root.add(m);return m
+  const m=new T.Mesh(g,new T.MeshStandardMaterial({map,/* Printed vinyl is satin. At .55 the low sun washed every navy board to grey. */roughness:.76,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6,alphaTest:this.cut?.35:0}));m.name=name;m.receiveShadow=true;root.add(m);return m
  }
 }
 export const words=(text:string,paper:string,ink:string,face='600',fit=.62)=>(c:CanvasRenderingContext2D,w:number,h:number)=>{
