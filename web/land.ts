@@ -168,7 +168,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     // The mean of a lit and a shaded half never falls quite to nothing.
     float face=dot(N,sun);face=face>0.?face:0.;
     // The clouds that pass over the ring throw their shade on the hills as well, larger and farther apart: it is what tells one ridge from the next.
-    float shade_=cloudShade(vec3(clouds.r,clouds.g*${open?'.40':'.22'},clouds.b),vec3(ray.x,0.,ray.z)/flat_*far_);
+    float shade_=cloudShade(vec3(floor(clouds.r)+min(.9,fract(clouds.r)+.10),clouds.g*.47,clouds.b),vec3(ray.x,0.,ray.z)/flat_*far_);
     ${open?'':rig.wooded?`// The side of a crown that has the sun, its top under the sky, and the dark between it and the next. The survey says where there is wood; the leaves have the green of July.
     {vec2 h_=ray.xz/flat_,z_=way/length(gx+gy)*flat_,f_=vec2(bough(z_*.36),bough(z_*.36+41.))-.5;vec3 m_=normalize(vec3(n_.xy,.8*n_.z)+vec3(.9*k_.xy+.9*f_,0.));
      face=mix(face,clamp(.06+1.25*dot(normalize(vec3(-h_.y,0.,h_.x)*m_.x+vec3(0.,m_.y*.85+.22,0.)-vec3(h_.x,0.,h_.y)*m_.z*.8),sun),0.,1.3),lobe);
@@ -206,7 +206,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  m.addEventListener('dispose',()=>{map.dispose();slope.dispose();plate.dispose();rim?.dispose()})
  const mesh=new T.Mesh(g,m);mesh.name='Surveyed horizon';mesh.renderOrder=-20;mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=false
  // The place of the clouds is in the colour of this lamp, see light/clouds.ts.
- let lamp:T.DirectionalLight|undefined|null
- mesh.onBeforeRender=(_,scene)=>{if(lamp===undefined)lamp=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined??null;if(lamp)m.uniforms.clouds.value.set(lamp.color.r,lamp.color.g,lamp.color.b)}
+ let lamp:T.DirectionalLight|undefined
+ mesh.onBeforeRender=(_,scene)=>{lamp??=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined;if(lamp)m.uniforms.clouds.value.set(lamp.color.r,lamp.color.g,lamp.color.b)}
  sky.add(mesh);return true
 }
