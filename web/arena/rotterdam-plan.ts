@@ -39,6 +39,10 @@ const fence:Line=[[84,9.6],[74.3,21.6],[36.9,68.1]]
 const wood=(x:number,z:number)=>((x-74.3)*46.5+(z-21.6)*37.4)/59.7
 export {fence,paths}
 export type Tree=Omit<Plant,'y'>&{up?:number}
+// The wood round the ring at the end of June: a cool green, oaks that are nearly black between maples, a willow or a lime here and there that is lighter and yellower.
+// Measured on three photographs from across the sand (0349, 1674, 0440): red a good deal below green, and more blue than a lawn.
+export const greens=(x:number,z:number):readonly [number,number,number]=>{
+ const q=Math.sin(x*12.9898+z*78.233)*43758.5453,k=q-floor(q),f=.84+.30*((k*7.3)%1),c=k<.10?[1.10,1.06,.92]:k<.34?[.70,.88,1.02]:[.86,1.0,1.26];return [c[0]*f,c[1]*f,c[2]*f]}
 export function trees():Tree[]{
  const r=rand(1928),list:Tree[]=[],put=(x:number,z:number,h:number,name:string,wide=.5,kind:Plant['kind']='olive')=>{list.push({kind,name,x,z,h,w:h*wide*(.92+.16*r()),yaw:6.283*r(),tint:(name[0]==='p'?1.46:z<4?1.24:1.04)+.40*r()})}
  const south_=(u:number,o:number,h:number,name:string,wide?:number)=>{const [x,z]=south(u,o);put(x,z,h,name,wide)}
