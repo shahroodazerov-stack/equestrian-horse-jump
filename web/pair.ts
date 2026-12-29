@@ -429,7 +429,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const shift=aft.sway+loadBlend*.016*runWeight*leadWave*(revision<26?1:1+own*1.6*(manner.roll-1))
   // Off out of a turn he takes the lean with him. In the core it began to go at once: his withers came upright with three metres a second within one tick.
   const upright=air&&revision>=strides?k*ease(clip(fly*s[43]/.24)):k
-  const {roll:incline,matrix,bend,neckYaw,shoulder:shoulderRoll}=balance(speed,turn,crossfall,upright,col)
+  const {roll:incline,load:leans,matrix,bend,neckYaw,shoulder:shoulderRoll}=balance(speed,turn,crossfall,upright,col)
   // At landing the trailing corners continue upward for a few ticks.
   const airTime=air?(fly-1)*s[43]:landing
   const loftWeight=air?ease(clip((arc-.18)/.43)):0
@@ -438,8 +438,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const swing=new T.Matrix4().makeRotationX(barrel)
   swing.setPosition(0,1.22*(1-cos(barrel)),shift-1.22*sin(barrel))
   matrix.multiply(swing)
-  // The legs stand outside of the weight in a turn: pace-change.ts.
-  const {side:lean,down:lower}=legLean(speed,turn,incline,1-upright,revision>=26&&!dress)
+  // The legs stand outside of the weight in a turn: pace-change.ts. What the ground tips him by is not theirs: with it he leapt a centimetre or
+  // two to the side each time he went from one bend over into the other on ground that lies aslant.
+  const {side:lean,down:lower}=legLean(speed,turn,leans,1-upright,revision>=26&&!dress)
   matrix.elements[14]+=lean+mood.aside;matrix.elements[13]-=lower+(mood.aside?1.22-Math.sqrt(1.22**2-mood.aside**2):0)
   // In a turn the quarters follow the shoulders. A horse that has lost its balance
   // lets them drift out.

@@ -17,6 +17,7 @@ import {hangsOf} from './nature/fence-names'
 import {Crash} from './ride/crash'
 import type {Footed} from './ride/footing'
 import type {Landed} from './horse/landed'
+import type {Felt} from './horse/felt'
 import {Core,coreVersion,ownBody,plainTack,solidGround,engineFences,type Tack,type Things} from './ride/core'
 import {court,followTest} from './ride/court'
 import {LATER} from './jump/landing'
@@ -114,6 +115,8 @@ export class Run{
  }
  // The landing by his own weight, for the picture alone. Who draws the ride puts it here: horse/feature.ts.
  landed?:Landed
+ // What the rider has of him in every tick. From the same place.
+ felt?:Felt
  // What the hoofs have done to the ground so far, see physics/ground.ts.
  readonly ground:Footing
  // The water around the horse, see physics/water.ts.
@@ -273,7 +276,7 @@ export class Run{
   this.travel=item.travel;this.advance=item.advance
   this.sim.restore(item.state);this.cursor=item.move;this.prepared=item.prepared
   ;[this.demand,this.tilt,this.previousTilt,this.stands]=item.lean
-  this.sight=[...item.sight];this.regard=[...item.regard];this.landed?.back(item.landed)
+  this.sight=[...item.sight];this.regard=[...item.regard];this.landed?.back(item.landed);this.felt?.back()
   if(this.judge)Object.assign(this.judge,structuredClone(item.judge))
   this.active=this.rec.steps[this.cursor-1]?.input||empty()
   while(this.s[0]<tick&&!this.finished)this.step(empty())
@@ -382,7 +385,7 @@ export class Run{
    if(!this.crash?.holds(s))this.crash=new Crash(this.sim,this.rails,this.course,s,(x,v)=>this.course.mode===2?terrain(x,v):0)
    this.crash.note(s)
   }else this.crash=this.crash&&s[0]<this.crash.tick?this.crash:undefined
-  void this.footing;this.landed?.step(s,this.rec.events)
+  void this.footing;this.landed?.step(s,this.rec.events);this.felt?.step(s,this.landed)
   if(!this.crash?.leads||s[0]<this.crash.tick)this.rails.step(s,this.sim instanceof Core?this.sim.shown():undefined)
   this.ground.step(s);this.water.step(s);this.brush.step(s)
   plantStep(this.plant,mask,s[15],s[3]-heading,s)
