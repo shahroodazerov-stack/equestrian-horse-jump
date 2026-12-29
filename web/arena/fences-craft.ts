@@ -203,7 +203,7 @@ export function craftMaterial(site:number,low:boolean,sand:boolean,art?:()=>T.Te
   for(const [k,old] of kept)if(parseInt(k)!==site){(old.userData.art as T.Texture|undefined)?.dispose();old.dispose();kept.delete(k)}
   const map=art?.(),{hall,footing}=stops[site]??{}
   // What splashes up in a ring as it really is has the colour of its own sand, a little damp.
-  const real=stops[site]?.real?soil[stops[site].place??'']:undefined,dirt=new T.Color()
+  const real=stops[site]?.real?soil[stops[site].place??'']??footing:undefined,dirt=new T.Color()
   if(hall&&footing)dirt.setRGB(footing[0]/255,footing[1]/255,footing[2]/255,T.SRGBColorSpace).multiplyScalar(.62)
   else dirt.set(!sand?0x5c4a33:pale[site]??(real?real.reduce((a,v)=>a<<8|Math.round(v*.80),0):0x9b7f5c))
   m=shader(new T.MeshStandardMaterial({vertexColors:true}),map,dirt,low,hall?.30:1,sand?1:0)

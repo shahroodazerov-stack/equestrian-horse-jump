@@ -130,7 +130,7 @@ export const spots:Record<string,Spot>={
  falsterbo:{plate:52,turn:0,sun:[41,37],sand:[.62,.62,.62],rig:day(5.8,[1.045,1,.94],1.19,1.52,.0004,{relief:1,glare:1.1,even:.35,round:1.3,milk:.62,wooded:1}),clouds:false,mood:{most:.90,nook:.42,blue:218,film:[.50,.85,.036,.87],contrast:1.08,open:1.30,fill:.80,sky:.94,canopy:[.62,1.8,1.3,.003],bole:.62,sap:[1.02,1,.95]}},
  // Half past one in March, as in the photographs of its Grand Prix days: small white cumulus to the horizon, a sky that is paler
  // than one remembers, and the sun high in the south over the long roof. It has the clubs full in the face and grazes the gate.
- wellington:{plate:14,turn:-80,sun:[69,48],rig:day(6.4,[1.07,1,.90],1.20,1.42,.0004,{relief:1.12,milk:-.12,lens:[.98,.84,1.10],rim:[.80,1.02,1.38]}),clouds:false,sand:[.70,.715,.765],mood:{most:.90,bed:[1.25,1.1,1.15],nook:.75,film:[.55,.88,.034,.87],contrast:1.08,blue:170,open:1.02}},
+ wellington:{plate:14,turn:-80,sun:[69,48],rig:day(6.4,[1.07,1,.90],1.20,1.42,.0004,{relief:1.75,milk:-.12,lens:[.98,.84,1.10],rim:[.80,1.02,1.38]}),clouds:false,sand:[.82,.845,.945],mood:{most:.90,bed:[1.25,1.1,1.15],nook:.75,film:[.55,.88,.034,.87],contrast:1.08,blue:212,open:1.02}},
  // Five o'clock on a Saturday in April, when the Grand Prix is ridden: the sun stands over the hotels, every fence throws its shadow
  // twice its own height towards the sea, the public there has it in the face, and it shines into the breakers from the land.
  miami:{plate:49,turn:-42,sand:[.755,.925,1.275],sun:[-124,50],rig:day(6.7,[1.07,1,.90],1.12,1.37,.0004,{relief:1,polar:0,rim:[.84,1.16,1.60]}),clouds:false,mood:{most:1.12,nook:.85,film:[.45,.90,.040,.87],contrast:1.06,blue:178,bed:[1.25,1.1,1.15]}},

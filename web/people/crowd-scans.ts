@@ -227,7 +227,10 @@ ${crowdLight}
    vec4 mane=SLOT(65);float lock_=l/mean[me].z;c_=mix(c_*mix(1.,min(1.,1.7/max(lock_,.01)),cloth.b),mane.rgb*clamp(pow(max(lock_,.02),.62),.55,1.4),cloth.b*mane.a);
    // Single strands, from the whorl down. The library has a smooth bowl under the sheets, and that was a helmet.
    if(cloth.b>.02&&around.w<16.){vec4 o=brim[me];float a_=atan(rest_.z,o.x-.012-rest_.x),y_=rest_.y-o.y,w_=fwidth(rest_.z)+fwidth(rest_.x)+fwidth(rest_.y),s1=a_*21.+2.2*lane_(y_*17.+a_*3.),s2=a_*67.+2.*lane_(y_*31.+a_*5.);
-    lines_=.62*(lane_(s1)-.5)*smoothstep(.014,.004,w_)+.55*(lane_(s2)-.5)*smoothstep(.0045,.0012,w_)+.72*(lane_(a_*8.+1.4*lane_(y_*11.+a_*2.)+own.x*5.)-.5)*smoothstep(.060,.018,w_);c_*=1.+cloth.b*1.15*lines_;}
+    lines_=.62*(lane_(s1)-.5)*smoothstep(.014,.004,w_)+.55*(lane_(s2)-.5)*smoothstep(.0045,.0012,w_)
+     // The broad locks lie at no even distance, or a head is a pumpkin. On fair hair every shade shows twice as much.
+     +.80*(lane_(a_*7.+2.3*lane_(a_*2.3+own.x*9.)+1.4*lane_(y_*11.+a_*2.)+own.x*5.)-.5)*lane_(a_*1.7+y_*4.+own.x*13.)*smoothstep(.060,.018,w_);
+    c_*=1.+cloth.b*mix(1.15,.72,smoothstep(.10,.34,dot(c_,vec3(.2126,.7152,.0722))))*lines_;}
    float covered=max(cloth.r,max(cloth.g,cloth.b));
    skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));
    // Skin gives back a third of the light and no more. In a studio it was lit until it was as light as paper, and under our sun arms were chalk.

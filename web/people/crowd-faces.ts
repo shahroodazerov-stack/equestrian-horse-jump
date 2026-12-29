@@ -38,7 +38,7 @@ export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest
    const films=g.does==='tripod'||g.does==='shoulder';wears.push(films?'headset':'badge');if(!roof&&own<.55)wears.push('cap')
    // Nobody goes down on one knee in the sand in the summer top and ballet shoes.
    const down=g.job==='kneels'||g.does==='low',s=ask(g,cool>1.6?['nathan','manuel']:down?['nathan','manuel','shorts']:['nathan','manuel','shorts','sophia'],own).scan;g.does??=g.job==='press'?'snaps':'low'
-   take(g,s,{job:'hand',...(s==='sophia'?{}:{cloth:films?ink:[ink,navy,stone,olive,0x54606b][floor(q*5)]}),alt:s==='shorts'?[khaki,ink,navy][floor(q*3)]:[denim,ink,khaki,stone][floor(part(q*7)*4)],wears,mane:maneOf(s,part(own*23.3)),hat:[[ink,ink],[navy,navy],[stone,stone],[khaki,navy]][floor(part(own*31)*4)] as [number,number]})
+   take(g,s,{job:'hand',cloth:films?ink:[ink,navy,stone,olive,0x54606b][floor(q*5)],alt:s==='shorts'?[khaki,ink,navy][floor(q*3)]:[denim,ink,khaki,stone][floor(part(q*7)*4)],wears,mane:maneOf(s,part(own*23.3)),hat:[[ink,ink],[navy,navy],[stone,stone],[khaki,navy]][floor(part(own*31)*4)] as [number,number]})
    return
   }
   // Behind the camera on its pedestal: black, a headset, and nothing to do until the bell.

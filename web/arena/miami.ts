@@ -49,7 +49,7 @@ export const miami:Setting={fair:null,land:{city,woods:'dune',plants:wild,sown:p
   if(q===0){c.fillStyle='#f3f6f8';c.textBaseline='middle';c.textAlign='center';c.font=`700 ${h*.42}px "Archivo Variable",Archivo,sans-serif`;c.fillText('MIAMI BEACH',w*.32,h*.53,w*.5)}else letter(Object.assign(c,{fillStyle:'#17305f'}),{...houses[q],paper:'#17305f',ink:'#f3f6f8'},w*.64,h,.5)})}
  // Towards the sea stand boards of ribbed sheet as high as a hip, one name for half a dozen of them and each name twice on a board:
  // turquoise along the middle of the ring, where the lenses look, grey and white at its ends. Under the elbows runs a dark rail.
- const sea=(i:number)=>{const [paper,ink,n]=i<4?['#575c58','#c3cfcf',3]:i<11?['#439aa5','#2e4c52',0]:i<13?['#c9d3d2','#2b4a6b',5]:['#439aa5','#2e4c52',4];return k.print.face('sea'+paper+n+i%3,1024,204,(c,w,h)=>{c.fillStyle=paper;c.fillRect(0,0,w,h);for(const u of [.26,.76]){c.save();c.beginPath();c.rect(w*(u-.25),0,w*.5,h);c.clip();c.translate(w*(u-.25),0);letter(c,{...houses[n],paper,ink},w*.5,h,.47);c.restore()}
+ const sea=(i:number)=>{const [paper,ink,n]=i<4?['#575c58','#c3cfcf',3]:i<11?['#439aa5','#2e4c52',0]:i<13?['#c9d3d2','#2b4a6b',1]:['#439aa5','#2e4c52',4];return k.print.face('sea'+paper+n+i%3,1024,204,(c,w,h)=>{c.fillStyle=paper;c.fillRect(0,0,w,h);for(const u of [.26,.76]){c.save();c.beginPath();c.rect(w*(u-.25),0,w*.5,h);c.clip();c.translate(w*(u-.25),0);letter(c,{...houses[n],paper,ink},w*.5,h,.47);c.restore()}
   ribbed(c,w,h,i%3*7+n)})}
  // ---- the ground. The ring lies in the sand of the beach; round it run mats, and where the trucks go it is ploughed up ----
  sheet(s,sanded({colour:0xd2c6b2,ridden:1,damp:.2,big:1.8}),[[-47,-78],[-38,-78],[-38,112],[-50,112]],.012,'Service road')
@@ -82,7 +82,7 @@ export const miami:Setting={fair:null,land:{city,woods:'dune',plants:wild,sown:p
  // The first row has no gap that somebody could still squeeze into, and each row behind it stands looser and looks between the heads.
  // Round the man with the camera they leave him room.
  const lens=[46.6]
- for(const [row,gap] of [[0,.45],[1,.48],[2,.70],[3,1.4],[4,3.2]] as const)for(let i=0,z=-22.4+.2*row;z<48.6;i++){const q=row*977+i;z+=gap*(low?2.6:1)*(.66+.68*lot(q,2));if(lot(Math.floor(z/2.3),5)<.03+.11*row||lot(q,6)<.04||lens.some(o=>abs(o-z)<(row<2?1.05:.6)))continue;k.person(20.88+row*.50+(row?.22*lot(q,3):.05*lot(q,3)),-.16,z,false,-PI/2,row?'peers':'leans')}
+ for(const [row,gap] of [[0,.54],[1,.58],[2,.80],[3,1.4],[4,3.2]] as const)for(let i=0,z=-22.4+.2*row;z<48.6;i++){const q=row*977+i;z+=gap*(low?2.6:1)*(.82+.40*lot(q,2));if(lot(Math.floor(z/2.3),5)<.03+.11*row||lot(q,6)<.04||lens.some(o=>abs(o-z)<(row<2?1.05:.6)))continue;k.person(20.88+row*.60+(row?.18*lot(q,3):.05*lot(q,3)),-.16,z,false,-PI/2,row?'peers':'leans')}
  brollies(s,[[25.0,-14.5,0],[26.4,1.5,5],[26.2,17.4,0],[26.1,35.8,5],[29.4,24.5,1],[31.2,9.8,3],[32.5,33.4,4],[33.6,-15.6,5],[36.4,14.2,2],[35.1,45.0,0],[37.2,-1.8,1]])
  for(let i=0;i<(low?8:30);i++)k.person(26+13*lot(i,31),0,-34+130*lot(i,32),false,6.28*lot(i,33));yield
  // ---- behind the house: the schooling ring at the water, boards in navy and red round it ----
