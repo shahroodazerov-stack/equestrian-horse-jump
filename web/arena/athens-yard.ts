@@ -1,5 +1,6 @@
 // What stands round the lawn at Markopoulo: the house of the judges, the big screen on its two posts, the ring of cloth over the way in,
 // a horse box and a jeep against the wall, four masts that lean over the ring, the second stand and the hall behind.
+import {pieces} from './real/pieces'
 import * as T from 'three'
 import {glazing,pane as room} from '../glazing'
 import {group} from '../mesh'
@@ -30,7 +31,7 @@ function judges(s:Stage,b:Body,q:Signs){
  // ---- the glass front. o: how far it stands out over the lawn at a height
  const X0=-5.75,X1=6.02,n=6,o=(y:number)=>z0-.38-.26*(y-y1),P=(x:number,y:number,e=0):P3=>[x,y,o(y)-e],pane=(m:T.Material,a:number,c:number,h0:number,h1:number,e=0)=>b.quad(m,P(a,h0,e),P(c,h0,e),P(c,h1,e),P(a,h1,e),[1,0,0])
  b.quad(paint('render',0xcfcdc5),[X1,y1,o(y1)],[X1,y1,z0],[X0,y1,z0],[X0,y1,o(y1)]);pane(F,X1,X0,y1,6.86)
- for(let i=0;i<n;i++){const a=X1+(X0-X1)*i/n-.1,c=X1+(X0-X1)*(i+1)/n+.1,g=.85+.35*hash(i,6);pane(navy,a,c,3.98,4.62,.03);b.hue=undefined
+ for(let i=0;i<n;i++){const a=X1+(X0-X1)*i/n-.1,c=X1+(X0-X1)*(i+1)/n+.1,g=.85+.35*hash(i,6);pane(navy,a,c,3.98,4.62,.075);b.hue=undefined
   // Behind it sit the judges and whoever keeps the time: glazing.ts looks into a room for each bay.
   for(const [h0,h1] of [[4.76,6.05],[6.18,6.78]] as const){const y=(h0+h1)/2,[x,,z]=P((a+c)/2,y,.035);room(rooms,[0x3d4a50,0x46555b,0x2f3a40][floor(3*hash(i,2))],x,y,z,a-c,h1-h0,.02);rooms.children[rooms.children.length-1].rotation.set(Math.atan(.26),PI,0,'YXZ')}}
  for(let i=0;i<=n;i++){const x=X1+(X0-X1)*i/n;b.bar(F,P(x,y1,.05),P(x,6.86,.05),.15,.1,false)}for(const y of [y1+.03,4.69,6.11,6.84])b.bar(F,P(X1,y,.05),P(X0,y,.05),.12,y<4?.16:.1,false)
@@ -161,7 +162,7 @@ export function yard(s:Stage,q:Signs){
  b.turn(paint('fibre',0x2f5a3c),41.5,-61.1,[[.27,0],[.31,.9],[.33,.92],[.3,.98],[0,1.02]],low?7:12);b.turn(paint('fibre',0x3b3f42),42.4,-61.3,[[.27,0],[.31,.9],[.33,.92],[.3,.98],[0,1.02]],low?7:12)
  {const m=paint('steel',0x2b6a8c),x=-46.7,z=-31;for(const e of [-1,1])b.pipe(m,[[x,.55,z+e*.34],[x,.55,z+e*.3]],.5,low?8:14,.5,true);b.pipe(paint('fibre',0x2f7a4f),[[x,.55,z-.3],[x,.55,z+.3]],.38,low?7:12,.38);b.bar(m,[x-.3,.06,z],[x+.3,.06,z],.9,.08)}
  // Cloths on the wall of the stand, tied at their corners, and tables with a parasol on the path below them.
- for(const [z,w,k] of [[-49,5.2,'navy'],[-36,6.4,'purple'],[-27.6,5,'teal'],[-6,6.4,'purple'],[3.4,5.2,'navy'],[12.6,5,'wine'],[26,5.2,'oil'],[36.4,6.4,'purple'],[50.2,5.2,'navy']] as const){const g=(u:number):P3=>{const a=Math.asin((z+u+9.2)/274.5);return [-217+274.44*cos(a),.62+.03*hash(z,u),-9.2+274.44*sin(a)]};q.one(g(-w/2),g(w/2),w*.17,k)}
+ for(const [z,w,k] of [[-49,5.2,'navy'],[-36,6.4,'purple'],[-27.6,5,'teal'],[26,5.2,'oil'],[36.4,6.4,'purple'],[50.2,5.2,'navy']] as const){const g=(u:number):P3=>{const a=Math.asin((z+u+9.2)/274.5);return [-217+274.44*cos(a),.62+.03*hash(z,u),-9.2+274.44*sin(a)]};q.one(g(-w/2),g(w/2),w*.17,k)}
  for(const [z,r,k] of [[-18.6,272.1,0],[-15.4,271.6,1],[9.8,272,2],[29,271.9,0],[41.6,272.3,1],[44.8,271.7,2]] as const){const a=Math.asin((z+9.2)/r);table(b,-217+r*cos(a),-9.2+r*sin(a),k,low)}
  second(b,low);hall(b,low)
  // Where the horses wait on the way from the stables: a sheet roof on steel tubes, low, with a row of water tubs under it.
@@ -171,7 +172,7 @@ export function yard(s:Stage,q:Signs){
   b.slab(paint('concrete',0xcfc6b3),x,y+.1,z,6.4,1,6.4,'b');b.pipe(grey,[A,[(A[0]+C[0])/2,(y+top)/2,(A[2]+C[2])/2],C],.62,low?8:16,.4);b.turn(grey,x,z,[[.95,y+.6],[.95,y+.74],[.64,y+.76]],low?8:16)
   if(!low){const l=(t:number,u:number,o:number):P3=>[A[0]+(C[0]-A[0])*t+u*sz*.7-o*sx*.7,A[1]+(C[1]-A[1])*t,A[2]+(C[2]-A[2])*t-u*sx*.7*-1-o*sz*.7];for(const u of [-.2,.2])b.pipe(zinc(),[l(.05,u,.85),l(.96,u,.68)],.022,4);for(let j=0;j<46;j++)b.bar(zinc(),l(.06+j*.0195,-.2,.85),l(.06+j*.0195,.2,.85),.03,.03,false)}
   return {x:x+sx*k*(H-y),z:z+sz*k*(H-y),h:H,pole:'none' as const,colour:0xaeb4b6,neck:.9,lamps:{cols:6,rows:9,gap:[.84,1.2] as const,size:.74},aim:[-sx*-14,-sz*-20] as const,dead:i===1?[17,33]:i===3?[8]:[],plain:true}})
- b.into(root);settle(root,{cell:70})
+ b.into(root);pieces(settle(root,{cell:70}))
  const shafts=masts(s.root,list,{lit,low,level:s.night?1:.4})
  // Once their own lamps are the light, they throw no shade across the lawn.
  if(s.evening||s.night)shafts.traverse(o=>{o.castShadow=false})

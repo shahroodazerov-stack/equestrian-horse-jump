@@ -4,6 +4,7 @@ import type {Course} from '../content/courses'
 import {stops} from '../content/circuit'
 import {atHome} from '../content/home'
 import {loadPlace,placeOf} from './estate'
+import {loadPosed,posedReady} from './people/posed'
 import {regions} from './estate-styles'
 import {loadFlags} from './flag-film'
 import {borrowed,loadTrees} from './forest'
@@ -32,7 +33,7 @@ const treesOf=(c:Course)=>{const s=stops[c.circuit?.site??0];return [...new Set(
 export const ringFor=(c:Course,horse=saddled.horse())=>ringHere(atHome(c),sits(c,horse))
 export const fetchRing=(c:Course,horse=saddled.horse())=>loadRing(atHome(c),sits(c,horse))
 export const arrived=(c:Course,horse?:number)=>ringFor(c,horse)&&surveyed(c)
-const surveyed=(c:Course)=>{if(atHome(c))return homeReady(c);if(c.land)return landReady(c.land)&&platesFor(c).every(plateReady);const place=placeFor(c);return c.mode===1||c.mode===2||(!place||!!placeOf(place)&&horizonReady(place))&&there.has(key(c))}
+const surveyed=(c:Course)=>{if(atHome(c))return homeReady(c);if(c.land)return landReady(c.land)&&platesFor(c).every(plateReady);const place=placeFor(c);return c.mode===1||c.mode===2||(!place||!!placeOf(place)&&horizonReady(place))&&there.has(key(c))&&posedReady(c)}
 export const travel=(c:Course,horse?:number)=>Promise.all([fetchRing(c,horse),survey(c)]).then(()=>{})
 function survey(c:Course){
  if(atHome(c))return loadHome(c)
@@ -41,7 +42,7 @@ function survey(c:Course){
  if(surveyed(c))return Promise.resolve()
  const k=key(c);let going=under.get(k)
  // The halls came with the game, all but the horses that wait behind the scenes.
- if(!place)return loadPonies().then(()=>{there.add(k)})
- if(!going)under.set(k,going=Promise.all([loadFlags(),loadPlace(place),loadHorizon(place),loadPlates(c),loadPonies(),loadTrees(treesOf(c))]).then(()=>{there.add(k)}).finally(()=>{under.delete(k)}))
+ if(!place)return Promise.all([loadPonies(),loadPosed(c)]).then(()=>{there.add(k)})
+ if(!going)under.set(k,going=Promise.all([loadFlags(),loadPlace(place),loadHorizon(place),loadPlates(c),loadPonies(),loadTrees(treesOf(c)),loadPosed(c)]).then(()=>{there.add(k)}).finally(()=>{under.delete(k)}))
  return going
 }

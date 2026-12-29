@@ -23,14 +23,14 @@ export function archTent(k:Work,f:Face,q:Arch){
  const line=(u:number)=>{const s=u<at?u/at:(w-u)/(w-at),x=max(0,min(1,s)),r=.045,p=1-hypot(1-x,r)+r;return q.eave+(q.point-q.eave)*(p-.055*sin(PI*x))}
  const under=(u:number)=>a0+(a1-a0)*sin(PI*max(.0001,min(.9999,u/w)))**.78,fall=(o:number)=>{const t=max(0,min(1,-o/d));return 1-(1-back)*(t*t*(3-2*t)*.55+t*.45)}
  const top=(u:number,o:number)=>v+q.eave+(line(u)-q.eave)*fall(o)-.07*sin(PI*max(0,min(1,-o/d)))*sin(PI*u/w)
- const cuts=(n:number,x0:number,x1:number)=>Array.from({length:n+1},(_,i)=>x0+(x1-x0)*i/n),us=[...cuts(low?3:9,0,at),...cuts(low?3:9,at,w).slice(1)],os=cuts(low?3:8,-d,over)
+ const cuts=(n:number,x0:number,x1:number)=>Array.from({length:n+1},(_,i)=>x0+(x1-x0)*i/n),/* closer together towards the point, where the cloth turns over the mast */close=(n:number)=>[...Array.from({length:n+1},(_,i)=>at*(1-(1-i/n)**1.6)),...Array.from({length:n},(_,i)=>at+(w-at)*((i+1)/n)**1.6)],us=close(low?3:11),os=cuts(low?3:8,-d,over)
  // Panels of two metres twenty, sewn: the seam is a shade darker, and every panel has been washed on another day.
  const panel=(u:number)=>Math.floor((u-at)/2.2+100)
  skin(k,f,{us,os,h:top,cloth:A,inner:B,tone:(u,o)=>(.982+.018*lot([panel(u),7,41]))*(.988+.012*lot([Math.round(o*2),panel(u),42]))})
  if(!low)for(let i=-6;i<=6;i++){const u=at+i*2.2*.98;if(u<.3||u>w-.3)continue;for(let j=1;j<os.length;j++)b.bar(paint('canvas',q.inner===undefined?0xb9b2a7:shade(q.inner,.80)),f.at(u,top(u,os[j-1])-.045,os[j-1]),f.at(u,top(u,os[j])-.045,os[j]),.035,.012,false)}
  // The band in front, both faces, in lengths that hang a little apart, with the dirt of a season along its lower edge.
- const n=low?10:44,F=(u:number,y:number,o=0):P3=>f.at(u,y,over+o+.030*sin(u*.83)+.010*sin(u*2.1))
- for(let i=0;i<n;i++){const u0=w*i/n,u1=w*(i+1)/n,t=.988+.012*lot([i,43,2]),y0=top(u0,over),y1=top(u1,over),l0=v+under(u0),l1=v+under(u1),hem=.10
+ const n=low?10:44,along=close(n/2),F=(u:number,y:number,o=0):P3=>f.at(u,y,over+o+.030*sin(u*.83)+.010*sin(u*2.1))
+ for(let i=0;i<n;i++){const u0=along[i],u1=along[i+1],t=.988+.012*lot([i,43,2]),y0=top(u0,over),y1=top(u1,over),l0=v+under(u0),l1=v+under(u1),hem=.10
   const lay=(m:number,g0:number,g1:number)=>{const was=b.hue;b.hue=[m,m*.99,m*.965];b.leaf(A,F(u0,l0+(y0-l0)*g0),F(u1,l1+(y1-l1)*g0),F(u1,l1+(y1-l1)*g1),F(u0,l0+(y0-l0)*g1));b.hue=was}
   lay(t*.86,0,hem);lay(t,hem,1)}
  for(let i=0;i<(low?8:36);i++){const m=low?8:36,u0=w*i/m,u1=w*(i+1)/m;b.bar(paint('canvas',0xc6c3bb),F(u0,v+under(u0),.015),F(u1,v+under(u1),.015),.05,.02,false)}

@@ -45,9 +45,9 @@ const undo:Record<string,number[]>={
  newyork:[1.10,1.12,1.34],
  mexico:[1.26,1.23,1.30],
  rio:[1.05,1.07,1.19],
- shanghai:[.92,.90,.90],
+ shanghai:[.985,1.02,1.09],
  tokyo:[.90,.92,.97],
- sydney:[.93,.855,1.10],
+ sydney:[0.861,0.814,1.2],
  vejer:[1.11,1.14,1.39],
  alula:[.90,.95,1.00]
 }
@@ -62,17 +62,17 @@ export const soil:Record<string,number[]>={
  barcelona:[225,206,173],
  doha:[226,209,180],
  vejer:[227,186,120],
- tokyo:[217,208,193],
+ tokyo:[209,200,182],
  london:[226,206,168],
  versailles:[215,209,203],
- rotterdam:[239,221,205],
+ rotterdam:[241,235,230],
  chantilly:[218,183,136],
  shanghai:[222,197,167],
  rio:[239,207,166],
  sydney:[203,168,150],
  miami:[250,230,210],
  mexico:[227,180,148],
- alula:[214,203,182]
+ alula:[212,206,194]
 }
 // How the sand of a ring lies, as photographs of it show. `loose` 0 is the firm, combed felt of a hall with smooth places
 // between the prints, 1 sand that is crumbled all over like a ploughed bed. `crumbs`: how many dark bits lie in it, 0 to 1.
@@ -86,19 +86,25 @@ export const soil:Record<string,number[]>={
 // single ones elsewhere, and the rest is fine and smooth, as where a water cart and a roller go between two classes.
 // `pits`: how dark it is at the foot of a crumb in daylight. Under a high white sky, on pale sand, hardly.
 // `shade`: the colour that open shade gives back. The owner of a place sets its numbers beside the photograph.
+// `wheels`: how plainly one sees where the tractor left across them and where horses have turned.
 // `grit`: how plainly the grains and crumbs still show as dark and light specks from across the ring. A lens on a stand sees each lump with its
 // shadow at sixty metres (Barcelona 0259, 0246), where the smaller pictures of a texture have become one even colour.
 // `chips`: how thick cut felt lies on it, flat pale flakes as long as a finger joint, 0 none, 1 every other place taken.
-export type Lie={grit?:number,bands?:number,chips?:number,loose?:number,crumbs?:number,damp?:number,comb?:number,swept?:number,clod?:number,turned?:number,strewn?:number,pits?:number,lump?:readonly [number,number,number],stuck?:readonly [number,number,number],shade?:readonly [number,number,number]}
+// `trails`: how much more of them lies where people ride than where the harrow was last, so that from a stand one sees the lines of those before.
+// `rides`: how plainly the single lines of the horses before him show from a stand, along the course that is ridden here (web/nature/rides.ts):
+// the dark ones and the pale ones. `apron`: how white the sand has stayed round the foot of a fence, where no drag comes.
+// `rolled`: 0 the grain is alike all over, 1 it lies smooth over wide places and churned in others, as a water cart, a roller and forty horses leave it.
+// `upright`: the far crumbs stand up instead of lying flat as dashes.
+export type Lie={grit?:number,rolled?:number,trails?:number,rides?:readonly [number,number],apron?:number,upright?:boolean,bands?:number,chips?:number,loose?:number,crumbs?:number,damp?:number,comb?:number,wheels?:number,swept?:number,clod?:number,turned?:number,strewn?:number,pits?:number,lump?:readonly [number,number,number],stuck?:readonly [number,number,number],shade?:readonly [number,number,number]}
 const lies:Record<string,Lie>={
  bercy:{loose:1,comb:.4,crumbs:1.05,damp:.6,clod:1,turned:.6,lump:[.52,.505,.47]},palexpo:{grit:1.2,loose:1,crumbs:1.1,damp:1,comb:0,swept:.08,clod:1,turned:1,lump:[.58,.565,.55]},doha:{grit:1.4,strewn:.55,loose:1,crumbs:1.15,damp:1.7,comb:.07,swept:.16,pits:1.4,turned:1,clod:1,lump:[.36,.295,.215]},london:{loose:.95,crumbs:.95,damp:.4,comb:0,pits:.9,clod:1,turned:.8,lump:[.74,.645,.53]},stockholm:{loose:1,crumbs:1.05,damp:1.3,comb:0,swept:.06,pits:1.8,clod:1,turned:1,lump:[.52,.445,.375]},
- monaco:{grit:1.2,loose:1,crumbs:.95,damp:.35,comb:.1,strewn:1,pits:2.4,clod:1,turned:.8,lump:[.53,.47,.34],shade:[1.05,1.01,.90]},ramatuelle:{grit:1.2,loose:1,crumbs:.42,comb:.18,damp:.35,pits:1.5,turned:.28,lump:[.66,.61,.53]},barcelona:{grit:1.6,loose:1,crumbs:1.05,damp:.35,comb:.22,strewn:1,pits:2.2,clod:.9,turned:.6,lump:[.60,.52,.39]},vejer:{grit:1,loose:.9,crumbs:.35,comb:.3},cascais:{loose:.8,crumbs:.1},
- shanghai:{comb:.09,loose:.75,crumbs:.34,pits:.70,clod:.46,strewn:.42,turned:.45,lump:[.80,.70,.58],shade:[1.0,.93,.83]},tokyo:{chips:.12,comb:.06,loose:.62,crumbs:.55,pits:.95,clod:.55,strewn:.5,turned:.8,lump:[.50,.495,.49],stuck:[1,1.04,1.16],shade:[1.11,1.12,1.09]},sydney:{comb:.06,loose:.9,crumbs:.34,pits:.66,clod:.46,strewn:.36,turned:.4,lump:[.72,.62,.56],stuck:[.92,1.0,.84],shade:[.91,.90,.97]},alula:{comb:0,loose:1,crumbs:.42,pits:1,clod:.5,strewn:.75,turned:.55,lump:[.74,.70,.64]},
+ monaco:{grit:.9,loose:1,crumbs:.66,damp:.35,comb:.1,strewn:.78,pits:2.0,clod:.6,turned:.6,lump:[.53,.47,.34],shade:[1.05,1.01,.90]},ramatuelle:{grit:1.0,loose:1,crumbs:.80,comb:0,damp:.35,pits:1.7,clod:.7,strewn:.72,turned:.5,lump:[.66,.61,.53]},barcelona:{grit:2.1,loose:1,crumbs:1.5,damp:.35,comb:.34,strewn:1,pits:2.6,clod:1.15,turned:.6,lump:[.60,.52,.39]},vejer:{grit:1,loose:.9,crumbs:.35,comb:.3},cascais:{loose:.8,crumbs:.1},
+ shanghai:{comb:.09,loose:.92,crumbs:.46,pits:.80,clod:.55,strewn:.88,turned:.26,lump:[.82,.74,.64],shade:[1.0,.93,.83]},tokyo:{chips:.12,comb:.06,loose:.86,crumbs:.72,pits:1,clod:.55,strewn:.9,turned:.42,lump:[.58,.575,.57],stuck:[.70,.73,.81],shade:[1.11,1.12,1.09]},sydney:{bands:.16,comb:.06,loose:.9,crumbs:.34,pits:.66,clod:.46,strewn:.84,turned:.25,lump:[.72,.62,.56],stuck:[.92,1.0,.84],shade:[.91,.90,.97]},alula:{comb:0,loose:1,crumbs:.62,pits:1,clod:.7,strewn:.9,turned:.32,lump:[.86,.83,.78]},
  // Fine, rolled and watered between two horses; the ring of the Kralingse Bos is trodden and has bits of bark in it.
- versailles:{loose:.55,crumbs:.06,damp:.16},rotterdam:{bands:.30,comb:.20,loose:1,crumbs:.85,damp:.44,turned:.35,lump:[.47,.345,.26]},
- newyork:{bands:.25,loose:.88,crumbs:.2,damp:.32,comb:.5,shade:[.90,1,1.12],clod:.35},wellington:{bands:.09,loose:.5,crumbs:.08,damp:.06,comb:.35,clod:.2},miami:{bands:.25,loose:.45,crumbs:.08,damp:.25,comb:.75,clod:.2},rio:{bands:.11,loose:.8,crumbs:.2,damp:.3,comb:.3,clod:.4}
+ versailles:{grit:.8,trails:.35,upright:true,rides:[1.5,7.0],apron:2.6,wheels:2.3,bands:.18,comb:.20,loose:.97,crumbs:.55,pits:1.15,damp:.32,clod:.4,turned:.24,lump:[.62,.58,.49],shade:[1.0,1.0,.95]},rotterdam:{grit:.75,trails:.25,upright:true,rides:[2.0,1.7],wheels:2.2,bands:.16,comb:.22,loose:1,strewn:.5,crumbs:.3,damp:.40,clod:.6,turned:.20,lump:[.53,.45,.385]},
+ newyork:{grit:.8,rolled:1,trails:1,bands:.12,loose:.6,crumbs:.16,pits:.9,damp:.95,comb:.17,wheels:1.2,turned:.5,lump:[.62,.60,.56],shade:[.93,1,1.09],clod:.20},wellington:{grit:.72,rolled:.8,trails:.7,bands:.09,loose:1,crumbs:.26,pits:1.5,damp:.40,comb:.66,wheels:1.8,clod:.2},miami:{grit:.85,rolled:.75,trails:1,bands:.2,loose:.55,crumbs:.16,damp:.05,comb:.34,wheels:3.2,pits:.5,turned:.5,lump:[.52,.47,.41],shade:[1.06,1.17,1.18],clod:.14},rio:{grit:1.0,rolled:.6,trails:.7,bands:.11,loose:.8,crumbs:.2,damp:.3,comb:.12,clod:.32}
 }
-const usual={grit:0,bands:0,chips:0,loose:.8,crumbs:.3,damp:.3,comb:0,swept:0,clod:1,turned:0,strewn:1,pits:1,lump:[.27,.225,.175] as readonly [number,number,number],shade:[1.10,1.01,.83] as readonly [number,number,number]}
+const usual={grit:0,rolled:0,trails:0,rides:undefined as readonly [number,number]|undefined,apron:0,upright:false,bands:0,chips:0,loose:.8,crumbs:.3,damp:.3,comb:0,wheels:0,swept:0,clod:1,turned:0,strewn:1,pits:1,lump:[.27,.225,.175] as readonly [number,number,number],shade:[1.10,1.01,.83] as readonly [number,number,number]}
 export const stuck=(place:string)=>lies[place]?.stuck
 // The surveyed colour of a place keeps its lightness and most of its hue. Seen
 // from the ring sand is far greyer than on a sunny photograph of it.

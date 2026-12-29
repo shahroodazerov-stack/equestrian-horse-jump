@@ -26,7 +26,13 @@ function stone(o:Look){
  const dir=([a,e]:[number,number])=>{a*=Math.PI/180;e*=Math.PI/180;return v3([Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)])}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{worn_:{value:worn},rubble_:{value:rubble},face_:{value:face},tower_:{value:tower}})
-  s.vertexShader='attribute vec2 rise;attribute vec4 lit;varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat_=(modelMatrix*vec4(transformed,1.)).xyz;n_=normal;rise_=rise;lit_=lit;')
+  // The beds of the domes stand out and lie back by a stride where the picture of their face says so, or their outline against the sky
+  // would be one smooth line.
+  s.vertexShader='attribute vec2 rise;attribute vec4 lit;uniform sampler2D face_;varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;\n'+s.vertexShader.replace('#include <project_vertex>',`if(lit.w>.01){vec3 w_=(modelMatrix*vec4(transformed,1.)).xyz;float over_=w_.y-lit.w*63.75;
+    transformed+=normal*(textureLod(face_,vec2(atan(w_.x,w_.z)*345./160.,clamp((over_+30.)/80.,.01,.99)),4.).b-.46)*mix(2.5,11.,smoothstep(-1.,3.,over_))/length(modelMatrix[0].xyz);}
+   #include <project_vertex>\nat_=(modelMatrix*vec4(transformed,1.)).xyz;n_=normal;rise_=rise;lit_=lit;`)
+   // Half a mile of evening air lies before the mountain beyond the far end.
+   .replace('#include <fog_vertex>','#include <fog_vertex>\n#ifdef USE_FOG\nif(at_.z<-465.)vFogDepth*=2.6;\n#endif')
   s.fragmentShader=`varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;uniform sampler2D worn_,rubble_,face_,tower_;vec3 lean_;float sun_;float loose_;float late_;\n`+s.fragmentShader
    .replace('#include <map_fragment>',`{
     vec3 n=normalize(n_);float a=n.x*n.x/max(n.x*n.x+n.z*n.z,1e-4),k=smoothstep(.38,.62,a);
@@ -50,18 +56,29 @@ function stone(o:Look){
     if(bare_>.5){
      up_=smoothstep(-1.5,2.5,at_.y-lit_.w*63.75+2.4*(wide_.b-.5)+1.2*sin(along_/17.));lean_*=.1;along_=atan(at_.x,at_.z)*345.;vec3 run_=normalize(vec3(at_.z,0.,-at_.x));
      vec3 fc_=texture2D(face_,vec2(along_/160.,clamp((at_.y-lit_.w*63.75+30.)/80.,.004,.996)),-.6).rgb;float tone_=fc_.b*2.;
-     rock*=pow(tone_,mix(1.12,1.05,up_))*mix(vec3(.90,.76,.61),vec3(1.02,1.,.95),smoothstep(.25,1.15,tone_))*mix(.70,.92,smoothstep(-1.,1.5,at_.y-lit_.w*63.75));lean_+=(up*(fc_.g*2.-1.)+run_*(fc_.r*2.-1.))*mix(1.75,2.1,up_);
+     rock*=pow(tone_,mix(1.12,1.05,up_))*mix(vec3(.88,.78,.66),vec3(1.02,1.,.96),smoothstep(.25,1.15,tone_))*mix(.70,.90-.26*smoothstep(4.,26.,at_.y-lit_.w*63.75+14.*(wide_.b-.5)),smoothstep(-1.,1.5,at_.y-lit_.w*63.75));lean_+=(up*(fc_.g*2.-1.)+run_*(fc_.r*2.-1.))*mix(1.75,2.1,up_);
     }
     // Close by it is knobbly and pitted, more in some places than in others, and the pits hold the dark crust of the desert.
     vec3 k3=texture2D(worn_,(k>.5?at_.zy:at_.xy)*mat2(.921,.389,-.389,.921)/4.3).rgb;float pit_=smoothstep(.25,.75,wide_.b*.6+w2.g*.4);
     rock*=mix(1.,k3.b*k3.b*2.2,(.35+.45*pit_)*(1.-.6*bare_));lean_+=((k>.5?t1:t2)*(k3.g*2.-1.)+up*(k3.r*2.-1.))*(.30+.45*pit_)*(1.-.5*bare_);
     // Where water has run for ages the wall is nearly black, where a slab came off it is orange. The stains hang down from the ledges.
     float old_=texture2D(worn_,vec2(along_/170.+.13*wide_.g,at_.y/460.+.31)).b*.65+texture2D(worn_,vec2(along_/47.,at_.y/190.)).b*.35;
-    rock*=bare_>.5?mix(mix(vec3(.95,.92,.89),vec3(1.10,1.09,1.05),smoothstep(.44,.56,old_)),mix(vec3(.80,.69,.57),vec3(1.06,.97,.87),smoothstep(.42,.58,wide_.b*.6+old_*.4)),up_):mix(vec3(.80,.77,.79),vec3(1.16,1.11,1.03),smoothstep(.445,.545,old_));
+    rock*=bare_>.5?mix(mix(vec3(.95,.92,.89),vec3(1.10,1.09,1.05),smoothstep(.44,.56,old_)),mix(vec3(.78,.71,.63),vec3(1.05,.98,.90),smoothstep(.42,.58,wide_.b*.6+old_*.4)),up_):mix(vec3(.80,.77,.79),vec3(1.16,1.11,1.03),smoothstep(.445,.545,old_));
+    // The rocks on the sand beyond the far end lie in thin beds, some dark, some pale, some worn back: a line to every hand of height.
+    if(at_.x>-210.&&at_.z<-45.&&at_.z>-216.){
+     float h_=at_.y+1.1*(wide_.b-.6)+.3*sin(along_/6.),pair_=step(at_.z,-136.);vec3 s1=texture2D(worn_,vec2(along_/170.,h_/15.)).rgb,s2=texture2D(worn_,vec2(along_/80.+.4,h_/6.3)).rgb;
+     float bed_=s1.b*.55+s2.b*.45;rock*=mix(1.,mix(.20,1.38,smoothstep(.58,.73,bed_)),.42+.58*pair_);lean_+=up*((s1.r*2.-1.)*.9+(s2.r*2.-1.)*.8)*(.5+.5*pair_);
+    }
     vec3 head=${v3(o.top??[.42,.30,.19])}*w.b*w.b*2.2,loose=${v3(o.scree??[.40,.27,.165])}*r.b*r.b*2.2;
     if(bare_>.5)head=mix(head*vec3(.90,.80,.70)*mix(1.,r.b*r.b*2.2,.5),rock,.6);
     vec3 flatN=vec3(w.g*2.-1.,0.,-(w.r*2.-1.)),looseN=vec3(r.g*2.-1.,0.,-(r.r*2.-1.));
     rock=mix(rock,head,flat_*.85);lean_=mix(lean_,flatN*.8,flat_*(1.-.5*bare_));rock=mix(rock,loose,foot);lean_=mix(lean_,looseN*1.1,foot);
+    // The mountain beyond the far end is no wall of towers: loose stone lies on it, brown and grey with age, and a band of cliff runs under
+    // its rim (tools/assets/places/crags/mesa.py).
+    if(at_.z<-465.){
+     float age_=smoothstep(.42,.80,wide_.b*.5+texture2D(worn_,at_.xz/210.).b*.5);
+     rock=mix(vec3(.136,.104,.074)*mix(.70,1.35,old_*2.-.5),vec3(.122,.092,.064)*mix(.45,1.62,age_)*mix(1.,r.b*r.b*2.2,.55)*mix(1.,lit_.x*lit_.x*2.1,.8),smoothstep(.2,.7,rise_.y));lean_=mix(lean_,looseN*.9,.7);foot=0.;
+    }
     // What stands for the range beyond the canyon has the air of its true distance before it.
     rock=mix(rock,vec3(.205,.180,.165),.55*smoothstep(980.,992.,-at_.x)*step(-196.,at_.z));
     diffuseColor.rgb=rock;sun_=1.;loose_=foot;late_=0.;float far_=smoothstep(980.,992.,-at_.x)*step(-196.,at_.z);
@@ -69,7 +86,9 @@ function stone(o:Look){
     {vec3 d=directionalLights[0].direction;sun_=mix(1.,smoothstep(.15,.85,lit_.y),smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[0])})));sun_*=mix(1.,smoothstep(.15,.85,lit_.z),late_=(1.-.75*far_)*smoothstep(.90,.985,dot(d,mat3(viewMatrix)*${dir(o.suns[1])})));}
     #endif
     // The face of a dome is open to sun and sky: what is dark there is no wider than a crack.
-    if(bare_>.5)sun_=mix(.6,1.,smoothstep(0.,.5,sun_));
+    if(bare_>.5)sun_=mix(.8,1.,smoothstep(0.,.5,sun_));
+    // In the evening the whole sky before it lights that mountain, and it is paler than its stone.
+    if(at_.z<-465.)diffuseColor.rgb*=mix(vec3(1.),vec3(1.55,1.70,1.62),late_);
    }`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*lean_);')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.3;material.specularF90=.08;')

@@ -3,7 +3,7 @@
 // with one material, so that timber, brick, brass and canvas cost one draw.
 import * as T from 'three'
 import {stops} from '../../content/circuit'
-import {eased,footing} from '../wear'
+import {eased,footing,footingHue} from '../wear'
 import {lived,years} from './wear'
 import {fenceDepth,fenceFeet} from '../fence-depth'
 import {rand} from '../mesh'
@@ -56,12 +56,14 @@ export const faceOf=(s:Surface)=>({uniforms:sheets,layer:names.indexOf(s),size:s
 // Pictures of a place: tile panels, signs, cloth. Drawn once for each ring.
 // `neat` is what a hall has in place of rain and mud: dry sand, wiped off every evening. `loose` is 1 where the ring is sand.
 const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:T.Color,low:boolean,neat:number,loose:number)=>{
- const own={art:{value:art??null},soil:{value:soil},neat:{value:neat},loose:{value:loose}}
+ const own={art:{value:art??null},soilOwn:{value:soil},footingHue,neat:{value:neat},loose:{value:loose}}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,sheets,own,{roomAir:air})
   s.vertexShader='attribute vec4 surf;attribute vec2 craft;varying vec2 vCraft;flat varying vec4 vSurf;varying vec3 vAt,vAtN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCraft=craft;vSurf=surf;vAt=position;vAtN=normal;')
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-   uniform sampler2DArray craftA,craftB;uniform vec3 soil;uniform float neat,loose;uniform vec4 roomAir;${art?'uniform sampler2D art;':''}
+   uniform sampler2DArray craftA,craftB;uniform vec3 soilOwn,footingHue;
+   #define soil (soilOwn*footingHue)
+   uniform float neat,loose;uniform vec4 roomAir;${art?'uniform sampler2D art;':''}
    varying vec2 vCraft;flat varying vec4 vSurf;varying vec3 vAt,vAtN;
    float craftRough,pool_;vec2 craftBump,poolTilt=vec2(0.);vec3 poolU=vec3(0.),poolW=vec3(0.);
    vec2 knock_(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
@@ -183,14 +185,14 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:T.Color,low:
      vec3 day=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.004));
      reflectedLight.directDiffuse*=1.-f;reflectedLight.indirectDiffuse*=1.-f;
      // Clouds and the ribs of a roof are too soft in the probe to be seen in a tray: what is light and
-     // what is dark up there is drawn out, the blue held back, and low down stand the stand and the hedge.
+     // what is dark up there is drawn out, the blue held back (under a roof nearly all of it), and low down stand the stand and the hedge.
      vec2 up_=r.xz/(r.y+.15);float at_=6.3*fract(vSurf.w*.13),high=.5+.27*sin(up_.x*1.3+2.1*sin(up_.y*.8+at_))+.23*sin(up_.y*2.1-1.6*sin(up_.x*1.1+at_));
      // However bright the day, a tray never shines like paper.
-     vec3 sky=reflectedLight.indirectSpecular*16.;sky/=1.+dot(sky,vec3(.2126,.7152,.0722))/(dot(day,vec3(.2126,.7152,.0722))*(.055+.5*f)+.02);sky=mix(vec3(dot(sky,vec3(.2126,.7152,.0722))),sky,.16)*mix(.32,1.9,smoothstep(.22,.80,high))*mix(.30,1.,smoothstep(.12,.36,r.y));reflectedLight.indirectSpecular=mix(sky,seen*day*1.7*f,cover);reflectedLight.directSpecular*=1.-cover;
+     vec3 sky=reflectedLight.indirectSpecular*16.;sky/=1.+dot(sky,vec3(.2126,.7152,.0722))/(dot(day,vec3(.2126,.7152,.0722))*(.055+.5*f)+.02);sky=mix(vec3(dot(sky,vec3(.2126,.7152,.0722))),sky,${neat<1?'.16':'.52'})*mix(.32,1.9,smoothstep(.22,.80,high))*mix(.30,1.,smoothstep(.12,.36,r.y));reflectedLight.indirectSpecular=mix(sky,seen*day*1.7*f,cover);reflectedLight.directSpecular*=1.-cover;
     }
    }`)
  }
- m.customProgramCacheKey=()=>'craft'+Number(low)+Number(!!art)
+ m.customProgramCacheKey=()=>'craft'+Number(low)+Number(!!art)+Number(neat<1)
  return m
 }
 const kept=new Map<string,T.MeshStandardMaterial>()
@@ -204,7 +206,7 @@ export function craftMaterial(site:number,low:boolean,sand:boolean,art?:()=>T.Te
   for(const [k,old] of kept)if(parseInt(k)!==site){(old.userData.art as T.Texture|undefined)?.dispose();old.dispose();kept.delete(k)}
   const map=art?.(),{hall,footing}=stops[site]??{}
   // What splashes up in a ring as it really is has the colour of its own sand, a little damp.
-  const real=stops[site]?.real?soil[stops[site].place??'']:undefined,dirt=new T.Color()
+  const real=stops[site]?.real?soil[stops[site].place??'']??footing:undefined,dirt=new T.Color()
   if(hall&&footing)dirt.setRGB(footing[0]/255,footing[1]/255,footing[2]/255,T.SRGBColorSpace).multiplyScalar(.62)
   else dirt.set(!sand?0x5c4a33:pale[site]??(real?real.reduce((a,v)=>a<<8|Math.round(v*.80),0):0x9b7f5c))
   if(sand&&real&&pale[site]===undefined){const [r,g,b]=stuck(stops[site].place!)??[1,1,1];dirt.r*=r;dirt.g*=g;dirt.b*=b}

@@ -26,9 +26,9 @@ const low_=[[15.1,-1],[30.9,-1],[51.9,1],[67.5,1],[84.2,1]] as const
 export const WIND=-.6
 export function big(stage:Stage,cloth:Cloths){
  const mid=(stand.z0+stand.z1)/2,half=(stand.z1-stand.z0)/2,t=new Tiers(stage,{x:stand.x,z:mid,yaw:-PI/2},17),{b,low,r}=t,{rows,tread,rise,y:Y}=stand
- const X=(u:number)=>u-half,at=(j:number)=>Y+rise*j,top=at(rows-1),back=-rows*tread,w=white(),floor_=paint('concrete',0xb9b5ab),grey=paint('concrete',0xc9c7c1),deep=paint('render',0x191a1b),tint=(k:number)=>{k*=2.25;b.hue=[k*.985,k,k*1.045]}
+ const X=(u:number)=>u-half,at=(j:number)=>Y+rise*j,top=at(rows-1),back=-rows*tread,w=white(),floor_=paint('concrete',0xb9b5ab),grey=paint('concrete',0xc9c7c1),deep=paint('render',0x191a1b),tint=(k:number)=>{k*=2.7;b.hue=[k*.985,k,k*1.045]}
  const edges=[-half,...flights.map(X),half],cuts=[...high.map(([u])=>({x0:X(u)-1.35,x1:X(u)+1.35,from:2,to:8})),...low_.flatMap(([u,s])=>{const q=[X(u)+s*.3,X(u)+s*2.3].sort((a,c)=>a-c),e=[X(u)-s*2.2,X(u)+s*.3].sort((a,c)=>a-c);return [{x0:q[0],x1:q[1],from:0,to:4},{x0:e[0],x1:e[1],from:2,to:4}]})]
- t.rows({edges,aisle:1.5,gap:low?1.02:.485,steps:0xd2cfc7,tier:{z:0,y:Y,rows,tread,rise},cuts,colour:(x,j)=>(floor(x*2.1)*7+j*13)%17===0?0x9aa0a3:GREY,full:(x,j)=>j>12&&abs(x-X(36))<7?.80:.99,hoops:0,ends:true,deck:0xbab6ad})
+ t.rows({edges,aisle:1.5,gap:low?1.02:.485,steps:0xffffff,tier:{z:0,y:Y,rows,tread,rise},cuts,colour:(x,j)=>(floor(x*2.1)*7+j*13)%17===0?0x9aa0a3:GREY,shell:true,whole:4,full:(x,j)=>j>12&&abs(x-X(36))<7?.80:.99,hoops:0,ends:true,deck:0xbab6ad})
  // A white wall that lies across the stand, z along it: its two faces, its coping and its front edge.
  const across=(x:number,thick:number,line:[number,number][],foot:number)=>{
   const u=x-thick/2,v=x+thick/2;for(let i=1;i<line.length;i++){const [z0,y0]=line[i-1],[z1,y1]=line[i];tint(.92+.10*r());b.quad(w,[v,foot,z0],[v,foot,z1],[v,y1,z1],[v,y0,z0]);b.quad(w,[u,foot,z1],[u,foot,z0],[u,y0,z0],[u,y1,z1]);tint(1.02);b.quad(w,[u,y0,z0],[v,y0,z0],[v,y1,z1],[u,y1,z1])}
@@ -122,12 +122,12 @@ export function big(stage:Stage,cloth:Cloths){
  for(let i=1;i<N;i+=2){const x=-half+.12+(2*half-.24)*i/N;b.slab(paint('fibre',0xdfe2e0),x-.9,lean(-1.2)-.36,-1.2,.42,.10,.34,'')}
  // Under the stand its back is a wall with doors, which nobody of the ring ever sees whole.
  b.quad(w,[half,0,W1-.04],[-half,0,W1-.04],[-half,WALK+.5,W1-.04],[half,WALK+.5,W1-.04],[0,1,0])
- t.end((x,y,z,_nx,ny)=>{void ny;void x;const inside=z<-.2&&z>W1-.1&&y>Y-.5;return y>WALK+3.9?.9:inside?min(1,.80+.26*max(0,1+z/12)):y<Y&&z<.3?.94:1})
+ t.shells();t.end((x,y,z,_nx,ny)=>{void ny;void x;const inside=z<-.2&&z>W1-.1&&y>Y-.5;return y>WALK+3.9?.9:inside?min(1,.80+.26*max(0,1+z/12)):y<Y&&z<.3?.94:1})
 }
 // The far stand, its planks, the band over them and the tents on the roof.
 export function far(stage:Stage,cloth:Cloths,print:Print,world:Body){
  const mid=(east.x0+east.x1)/2,half=(east.x1-east.x0)/2,t=new Tiers(stage,{x:mid,z:east.z,yaw:0},23),{b,low,r}=t,{rows,tread,rise,y:Y}=east,back=-rows*tread,top=Y+rise*(rows-1),D=5.75,B=back-9.2,look={low,r}
- const edges=every(-half,2*half/5,5);t.rows({edges,aisle:1.1,gap:low?1.0:.50,tier:{z:0,y:Y,rows,tread,rise},colour:()=>0x9da2a4,full:.975,hoops:1,ends:true,deck:0x77736b})
+ const edges=every(-half,2*half/5,5);t.rows({edges,aisle:1.1,gap:low?1.0:.50,tier:{z:0,y:Y,rows,tread,rise},colour:()=>0x9da2a4,shell:true,whole:3,full:.975,hoops:1,ends:true,deck:0x77736b})
  b.quad(paint('concrete',0xa39d92),[-half,0,.02],[half,0,.02],[half,Y,.02],[-half,Y,.02],[1,0,0])
  for(const s of [-1,1])for(let j=0;j<rows;j++)t.guard([s*half,Y+rise*j,-tread*j+.02],[s*half,Y+rise*j,-tread*(j+1)],1.05,{bars:low?9:.14,every:.77})
  for(const s of [-1,1])b.quad(paint('render',0xd9d3c4),...(s>0?[[half,0,0],[half,0,B],[half,top,B],[half,Y,0]]:[[-half,0,B],[-half,0,0],[-half,Y,0],[-half,top,B]]) as [P3,P3,P3,P3])
@@ -153,7 +153,7 @@ export function far(stage:Stage,cloth:Cloths,print:Print,world:Body){
  // Red posts and a white chain keep the way in front of the first row free.
  for(let i=0,n=low?15:29;i<=n;i++){const x=-half+2*half*i/n;b.pipe(paint('fibre',0xb3352b),[[x,0,.62],[x,.92,.62]],.032,low?4:6);b.turn(paint('fibre',0xb3352b),x,.62,[[.17,0],[.16,.04],[.03,.07]],low?5:9);if(!low&&i<n)for(let k=0;k<4;k++){const u=(q:number):P3=>[x+2*half/n*q,.86-.22*sin(PI*q),.62];b.pipe(paint('fibre',0xe9e8e4),[u(k/4),u((k+1)/4)],.014,3)}}
  for(let i=0;i<(low?14:66);i++)t.person(-half+2*half*r(),0,1.0+2.3*r(),false)
- t.end((x,y,z)=>z<back-1.2&&y>D?.8:1)
+ t.shells();t.end((x,y,z)=>z<back-1.2&&y>D?.8:1)
  // Flags of the nations on white poles, in front of the tents.
  const at:P3[]=[];for(let i=0;i<12;i++)at.push([east.x0+3.4+(2*half-6)*i/11+.4*(r()-.5),D-.1,east.z+back-.62]);flagpoles(world,print,at,{...look,h:7.6,w:1.9,turn:WIND,force:.62,flown:stage.flown,first:2})
  // Three more at the corner, where the two stands leave the way in to the trees.

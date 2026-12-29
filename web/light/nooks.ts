@@ -33,7 +33,7 @@ const open={
  bouncedUp:{value:new T.Vector3()},bouncedTall:{value:new T.Vector3()}, // the same two for each colour
  nookEase:{value:1},                   // see `eased` below
  bouncedHigh:{value:0},                // metres from the lowest layer to the highest. 0: nothing is known
-  nookUnder:{value:0}                   // how much deeper the shade under a roof is than the light alone says: `under` of the place (moods.ts)
+ nookUnder:{value:new T.Vector4()}      // how much deeper the shade under a roof is than the light alone says: `under` of the place (moods.ts)
 }
 const at=(i:number,n:number)=>(i-(n-1)/2)*step
 export function countSky(sc:T.Object3D){
@@ -50,11 +50,11 @@ export function countSky(sc:T.Object3D){
 // darkest most and leaves the open alone. web/light/feature.ts sets it from `mood.nook`.
 export const eased=open.nookEase
 export const nookShader='#define NOOKED_\n'+bouncedShader+`
- uniform sampler2D openSky;uniform vec4 openBox;uniform float nookEase,nookUnder;
+ uniform sampler2D openSky;uniform vec4 openBox;uniform float nookEase;uniform vec4 nookUnder;
  vec3 nookOpen(vec3 p,vec3 n){
   // Read a step in front of the surface: the points behind it know another room. A wall is read a little higher too: the boards before
   // the rows of a stand are lower than the points are apart, and had a bright round spot wherever one of them looked over the edge.
-  vec3 k=bouncedShare(p+n*1.2+vec3(0.,.9*(1.-abs(n.y)),0.),n);k*=pow(clamp(dot(k,vec3(.2126,.7152,.0722)),.02,1.),nookUnder);if(nookEase<1.)k=pow(max(k,vec3(.004)),vec3(nookEase));
+  vec3 k=bouncedShare(p+n*1.2+vec3(0.,.9*(1.-abs(n.y)),0.),n);k*=pow(vec3(clamp(nookUnder.w>0.?bouncedWhole(p+n*.6+vec3(0.,.6,0.)):dot(k,vec3(.2126,.7152,.0722)),.02,1.)),nookUnder.xyz);if(nookEase<1.)k=pow(max(k,vec3(.004)),vec3(nookEase));
   // The foot of what stands in the ring.
   if(openBox.z>0.&&p.y<.8&&n.y<.7){
    vec2 a=(p.xz+n.xz*.10-openBox.xy)/openBox.zw;
@@ -101,7 +101,7 @@ function evened(map:T.Data3DTexture){
  map.needsUpdate=true
 }
 onVenue('nooks',({scene,course,low,sun})=>{
- counted=undefined;open.bouncedHigh.value=0;open.nookUnder.value=course.night?0:spotFor(course)?.mood?.under??0
+ counted=undefined;open.bouncedHigh.value=0;{const u=course.night?0:spotFor(course)?.mood?.under??0;if(typeof u==='number')open.nookUnder.value.set(u,u,u,0);else open.nookUnder.value.set(...u,1)}
  if(low||course.mode===2)return
  const data=countSky(scene)
  // The ring itself is the open field that the light was measured for. Under a closed

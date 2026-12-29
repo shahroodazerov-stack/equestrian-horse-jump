@@ -7,7 +7,7 @@ import {boardsAt} from './sponsors'
 
 const wine='#6b1a3a',deep='#561430',white='#f3eeee'
 const W=4096,H=1024
-const at:Record<string,readonly [number,number,number,number,number]>={ring:[0,0,4096,128,33],far:[0,130,4096,128,33],plain:[0,260,4096,64,33],gable:[0,330,1560,600,0],name:[1570,330,640,200,0],lily:[1570,540,190,250,0],door:[1770,540,430,250,0],banner:[2220,330,180,560,0]}
+const at:Record<string,readonly [number,number,number,number,number]>={ring:[0,0,4096,128,33],far:[0,130,4096,128,33],plain:[0,260,4096,64,33],gable:[0,330,1560,600,0],name:[1570,330,640,200,0],lily:[1570,540,190,250,0],door:[1770,540,430,250,0],banner:[2220,330,180,560,0],south:[0,931,4096,92,33]}
 export type Dots=readonly (readonly [number,number])[]
 // One stroke of a brush: thin where it starts, full where it is pressed.
 export function stroke(c:Pen,p:Dots,w:number,ink:string,taper=.75){
@@ -52,8 +52,21 @@ function strip(c:Pen,w:number,h:number,order:readonly number[],seed:number){
  for(let k=0;k<150;k++){const X=w*r(),q=10+40*r(),g=c.createLinearGradient(X-q,0,X+q,h*(r()-.5));g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,r()<.5?`rgba(20,0,8,${.05+.12*r()})`:`rgba(255,215,228,${.03+.05*r()})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(X-q,0,2*q,h)}
  const g=c.createLinearGradient(0,h*.72,0,h);g.addColorStop(0,'rgba(170,150,110,0)');g.addColorStop(1,'rgba(170,150,110,.26)');c.fillStyle=g;c.fillRect(0,h*.7,w,h*.3);c.fillStyle='rgba(255,230,238,.20)';c.fillRect(0,0,w,2)
 }
+// On the side of the stand one mark follows the other, every metre and a third, and then the valley that pays for it in large.
+function vale(c:Pen,W_:number,h:number){
+ // This strip has fewer dots up than along.
+ const w=33/1.04*h,r=rand(37),step=w/Math.round(w/(h*1.32));c.save();c.scale(W_/w,1);let x=0
+ for(let i=0;x<w-4;i++){
+  const big=i%10===7,wide=big?step*3:step;c.fillStyle=(i>>1)%2?'#76203f':'#6e1c3b';c.fillRect(x,0,Math.min(wide,w-x),h);c.save()
+  if(big){mark(c,x+h*.16,h);word(c,'Vallée',x+h*1.05,h*.46,h*.30,white,.02,'left','600');word(c,'de la Nonette',x+h*1.05,h*.80,h*.27,white,.02,'left','600')}
+  else{c.translate(x+wide/2-h*.215,h*.02);c.scale(.80,.80);mark(c,0,h);c.restore();c.save();word(c,'NONETTE',x+wide/2,h*.86,h*.115,white,.16,'center')}
+  c.restore();if(i%2){c.fillStyle='rgba(20,0,8,.40)';c.fillRect(x+wide-2,0,2,h)}x+=wide
+ }
+ for(let k=0;k<60;k++){const X=w*r(),q=10+40*r(),g=c.createLinearGradient(X-q,0,X+q,h*(r()-.5));g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,r()<.5?`rgba(20,0,8,${.05+.12*r()})`:`rgba(255,215,228,${.03+.05*r()})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(X-q,0,2*q,h)}
+ const g=c.createLinearGradient(0,h*.72,0,h);g.addColorStop(0,'rgba(170,150,110,0)');g.addColorStop(1,'rgba(170,150,110,.26)');c.fillStyle=g;c.fillRect(0,h*.7,w,h*.3);c.fillStyle='rgba(255,230,238,.20)';c.fillRect(0,0,w,2);c.restore()
+}
 const art:Record<string,(c:Pen,w:number,h:number)=>void>={
- ring:(c,w,h)=>strip(c,w,h,[-1,1,0,-1,4,0,3],11),far:(c,w,h)=>strip(c,w,h,[0,0,-1,3,1,-1,0,4],23),
+ ring:(c,w,h)=>strip(c,w,h,[-1,1,0,-1,4,0,3],11),far:(c,w,h)=>strip(c,w,h,[0,0,-1,3,1,-1,0,4],23),south:vale,
  plain:(c,w,h)=>{const r=rand(3);c.fillStyle=deep;c.fillRect(0,0,w,h);for(let k=0;k<240;k++){const x=w*r(),q=6+22*r();c.fillStyle=r()<.5?`rgba(20,0,8,${.05+.12*r()})`:`rgba(255,210,226,${.03+.05*r()})`;c.fillRect(x,0,q,h)}for(let x=0;x<w;x+=w/10){c.fillStyle='rgba(10,0,4,.45)';c.fillRect(x,0,3,h)}},
  gable:(c,w,h)=>{c.fillStyle='#eff1f3';c.fillRect(0,0,w,h);for(let i=1;i<4;i++){c.fillStyle='rgba(60,70,80,.10)';c.fillRect(w*i/4,0,3,h);c.fillStyle='rgba(255,255,255,.7)';c.fillRect(w*i/4+3,0,3,h)}
   sketch(c,w*.27,h*.46,h*.40);script(c,w*.52,h*.70,h*.093,'#26252d');word(c,'LES GRANDES ÉCURIES',w*.60,h*.86,h*.030,'#26252d',.26)},

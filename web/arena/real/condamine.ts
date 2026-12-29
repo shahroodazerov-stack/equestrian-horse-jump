@@ -13,7 +13,8 @@ import type {Work} from '../parts'
 import {paint} from '../surfaces'
 import {facing} from './bits'
 import type {Stage} from './stage'
-import {litWall} from './uplight'
+import {litWall,pools} from './uplight'
+import type {Lit} from './town-lamps'
 import {behind,taken,ville} from './ville'
 
 const {hypot,max,min,round,floor,PI,cos,sin,abs}=Math
@@ -23,12 +24,13 @@ const calm=(c:number,k=.5)=>{const r=c>>16,g=c>>8&255,b=c&255,l=.3*r+.59*g+.11*b
 const plaster=(...c:number[]):Skin[]=>c.map(v=>[render,calm(v)] as const)
 const flat=(kind:number,awning:keyof typeof cloth|undefined,wall:number,trim:number,o:Partial<Style>={}):Partial<Style>=>({kind:kind+100*(awning?cloth[awning]:0),walls:plaster(wall),trim:[calm(trim)],roofs:[[gravel,0xb9b2a4]],deck:[gravel,0xb4ada0],storey:3.1,...o})
 const known:Record<string,Partial<Style>>={
- 'Le Shangri-La':flat(front.long+parapet.glass,'white',0xd3b48c,0xe9e0cf),
+ 'Le Shangri-La':flat(front.long+parapet.glass,'white',0xb3936a,0xf2ece0),
  'Palais Héraclès':flat(front.loggia+parapet.solid,'blue',0xf0dfae,0xf2e6c4),
- 'Les Caravelles':flat(front.frame,'blue',0x9c5c42,0xa8a397),
+ // Bands of terracotta before long balconies, the walls behind them a pale grey rose (0183).
+ 'Les Caravelles':flat(front.long+parapet.solid,undefined,0xc9b4ad,0x9c5f4e),
  'Ermanno Palace':flat(front.long+parapet.glass,'plain',0xb7a68a,0xd9cfb8),
  'Le Panorama':flat(front.long+parapet.solid,'plain',0xcdbfa4,0xe6e1d4),
- 'Le Schuylkill':flat(front.glass,undefined,0x7c7a74,0xa19c92),
+ 'Le Schuylkill':flat(front.glass+parapet.bars,undefined,0x57554f,0xc6c4bb),
  'Le Beau Rivage':flat(front.loggia,'yellow',0xe6d3a0,0xefe3c0),
  'Le Winch':flat(front.glass,undefined,0x8fb2c2,0xeff0ec),
  'Harbour Crest':flat(front.long,'white',0xefe9dc,0xf6f3ea),'Harbour Lights':flat(front.long,'white',0xf1ede2,0xf8f6f0),
@@ -56,14 +58,32 @@ function rampart(b:Building,i0:number):Building[]{
  }
  return out
 }
+// A house whose floors draw back towards one summit: slices across the line of sight, [metres from its middle, metres wide, height].
+const steps=[[-31,11,33],[-21,10,35],[-13.5,6,45],[-3.5,14,54],[6,6,47],[12,6,39],[18,6,31],[24,6.5,23],[31,8,15]] as const
+function terraced(b:Building):Building[]{
+ const n=b.p.length/2,cx=b.p.reduce((t,v,i)=>i%2?t:t+v,0)/n,cz=b.p.reduce((t,v,i)=>i%2?t+v:t,0)/n,l=hypot(cx,cz),dx=cx/l,dz=cz/l,rx=-dz,rz=dx
+ return steps.map(([u,w,h],i)=>{const bow=3.2-.0036*u*u,near=-9-bow*1.4,deep=9,P=(a:number,o:number)=>[cx+rx*a+dx*o,cz+rz*a+dz*o];return {...b,n:'',h,r:0,s:undefined,p:[...P(u-w/2-.4,near),...P(u+w/2+.4,near),...P(u+w/2+.4,deep),...P(u-w/2-.4,deep)],own:flat(front.glass+parapet.bars,undefined,i%2?0x8d8375:0x968b7c,0xded3c3)}})
+}
+const spot=(b:Building,x:number,z:number)=>{const n=b.p.length/2;return hypot(b.p.reduce((t,v,i)=>i%2?t:t+v,0)/n-x,b.p.reduce((t,v,i)=>i%2?t+v:t,0)/n-z)<4}
 export function town(b:Building,far:boolean):Building|Building[]|undefined{
  // "Yellow" in the survey is no paint: the plaster is cream.
  if(b.c)b={...b,c:''}
+ // Measured on 0183 from the camera's own place. The slab of the Shangri-La is seventeen metres deep and sixty long, with a plain sandy end wall
+ // towards the harbour; what the survey has before it on the side of the ring are two low floors under a terrace. The Caravelles and the house
+ // behind it have twelve floors and no more.
+ if(b.n==='Le Shangri-La')return [{...b,s:undefined,p:[125.4,140.1,108.9,138.1,103.7,198.7,118.1,200.3],own:known[b.n]},{...b,n:'',h:7.4,r:0,s:undefined,p:[108.6,138.1,89.3,135.8,82,195.9,103.4,198.7],own:flat(front.long+parapet.solid,'white',0xe6d2c4,0xf1ebe0)}]
+ // The two before it have tiles, a brown rose and not orange: a long one with rosy balconies and awnings, and in front of its end a red one with
+ // white round the windows.
+ if(!far&&b.k===1&&!b.n&&spot(b,121,122))return {...b,s:undefined,own:{...flat(front.long+parapet.solid,'rose',0xd9b9aa,0xd8a798),roofs:[[clay,0x9d7a6c]],pitch:.30}}
+ if(!far&&b.k===3&&!b.n&&spot(b,166,134))return {...b,s:undefined,own:old({walls:[[render,0x87403a]],trim:[0xe9dfd2],roofs:[[clay,0x94705f]],pitch:.30})}
+ if(b.n==='Les Caravelles')b={...b,h:38};if(b.n==='Ermanno Palace')b={...b,h:39.5};if(b.n==='Le Schuylkill')b={...b,h:72}
+ // On the slope under the Jardin Exotique the floors of the Ligures step up from both sides to a point, every one with a balcony along it (0183).
+ if(b.n==='Les Ligures')return terraced(b)
  const own=known[b.n];if(own)return Object.keys(own).length?{...b,own}:b
  const x=b.p[0],z=b.p[1],q=(s:number)=>lot([round(x),round(z),s])
  // Behind the terrace a round tower of bronze glass stands up to the skyline of the hill, darker than all the plaster round it, with an open rail
  // round its roof (0058, 0059). The survey has its plan right and half its height.
- if(b.k===1&&!b.n&&b.p.length===32&&b.y>78&&b.y<88)return {...b,h:78,r:0,own:{...flat(front.glass,undefined,0x4c4440,0x6a5f58),storey:3.2,parapet:2.4}}
+ if(b.k===1&&!b.n&&b.p.length===32&&b.y>78&&b.y<88)return {...b,h:78,r:0,own:{...flat(front.lattice,undefined,0x5f5a52,0x9a958a),storey:3.2,parapet:2.4}}
  // The chapel of Sainte-Dévote stands at the bottom of its gorge, under the viaduct: from the ring nobody sees it. The other houses of prayer
  // in the streets have no steeple either.
  if(b.n==='Chapelle Sainte-Dévote')return undefined
@@ -218,4 +238,18 @@ export function palaceLit(s:Stage){
  const y=54,hue=[1,.60,.27] as const,up=(f:Face,u0:number,u1:number,h:number,share:number,every=4.4)=>litWall(s,{u0,u1,v0:0,v1:h/5,o:.5,every,hue,share:share*.35,point:(u,v,o)=>f.at(u,h-5*v,o)})
  for(const [x,z,yaw,w,h,share] of [[239,-137,-2.02,9,31,.55],[229.5,-119.5,-2.02,15,23,.8],[286,-61,-2.3,10,18,.7]] as const)up(new Face(new Body(),x,y,z,yaw),-w/2,w/2,h,share)
  up(new Face(new Body(),236,y,-84,-2.30),-13,13,7,.9);up(facing(new Body(),[214,-82],[262,-34],38,-1.6).f,0,67,17,.42,7)
+}
+// The bank under the wall at night. Between the flats and the ramparts it was one black shape; in fact a road runs below it and a path climbs through the
+// wood, both with the old yellow lamps, and the town lights its wall from the garden at the foot of it.
+const posts:readonly (readonly [number,number,number])[]=[[-101,.30,3.6],[-79,.44,3.8],[-60,.24,3.5],[-41,.40,3.9],[-19,.20,3.6],[2,.36,3.8],[21,.17,3.5],[43,.30,3.7]]
+const sodium=[1,.50,.16] as const
+export const bankLamps=():Lit[]=>[
+ ...posts.map(([x,t,h],i):Lit=>{const [X,y,z]=bank(x,t);return {at:[X,z+h+.9,y],dye:i===3||i===6?[1,.84,.62]:sodium,size:.72}}),
+ ...([[-84,8.2,-80.8],[-62.5,8.2,-73.8],[-50,8.4,-73.4],[-30,8.4,-74.6],[-12.4,8.4,-75.7],[4,8.2,-74.0]] as const).map((at):Lit=>({at:[at[0],at[1],at[2]],dye:sodium,size:.8}))]
+export const bankTrees=posts.map(([x,t,h],i)=>{const [X,y,z]=bank(x,t);return [X,z+h+.6,y,6.6+1.8*lot([i,1,661]),.8+.5*lot([i,2,661])] as const})
+export function bankLit(s:Stage){
+ const b=new Body()
+ for(const [x,z,W,h,lamps] of [[-31.6,-78.0,26,16.4,[[-18.4,6.2,5.4,.85],[1.6,6.2,5.8,1.0],[19.2,6.2,5.2,.75]]],[3.9,-77.0,9.5,13,[[.4,6.1,5.2,.9]]],[-74.6,-84.0,13,12.4,[[-9.4,6.1,5.2,.8],[11.6,6.1,5.4,.7]]]] as const){const f=new Face(b,x,2,z,.06);pools(s,{u0:-W,u1:W,v0:0,v1:h,hue:sodium,lamps:lamps.map(([u,v,r,a])=>[u,v,r,/* the lamp over the restaurant turns half the front behind it amber (0061, 0063) */a*.38] as const),point:(u,v)=>f.at(u,v,.32)})}
+ for(let i=0;i<edge.length-1;i++){const [x0,z0]=edge[i],[x1,z1]=edge[i+1],l=hypot(x1-x0,z1-z0),n=max(1,round(l/12)),p=(u:number,v:number):[number,number,number]=>{const o=(v<47?1.5-(v-37)/10:.5*(55-v)/8)+.22;return [x0+(x1-x0)*u/l-(z1-z0)/l*o,v,z0+(z1-z0)*u/l+(x1-x0)/l*o]}
+  pools(s,{u0:0,u1:l,v0:crest((x0+x1)/2)-3,v1:54.8,hue:[1,.66,.34],lamps:Array.from({length:n},(_,j)=>[l*(j+.3+.4*lot([i,j,662]))/n,crest((x0+x1)/2)+1.2,6.4+2*lot([i,j,663]),lot([i,j,664])<.14?0:.075+.060*lot([i,j,665])] as const),point:p})}
 }

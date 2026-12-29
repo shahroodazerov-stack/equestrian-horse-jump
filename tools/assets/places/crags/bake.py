@@ -2,46 +2,13 @@
 import sys,time;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from where import WORK,SOURCES
 import numpy as np,pymeshlab
-from numba import njit,prange
+from light import sky,sun
 from scipy import ndimage as nd
 from solid import solid,dome,G,rock,X0,Y0,d
 import json
 from multiprocessing import Pool
 AZ,EL=json.load(open(WORK+'suns.json')) if False else ((220,33),(243,14))
 full=G.astype('f4').copy();HL=full.copy()
-@njit(parallel=True,cache=True)
-def sky(P,N,F,x0,y0,d,na,reach):
-    o=np.zeros(len(P),np.float32)
-    for q in prange(len(P)):
-        s=0.
-        for a in range(na):
-            t=(a+.5)/na*6.2831853;cx,cy=np.cos(t),np.sin(t);best=0.
-            px,py,pz=P[q,0]+N[q,0]*1.6,P[q,1]+N[q,1]*1.6,P[q,2]+N[q,2]*1.6+.4;r=2.
-            while r<reach:
-                i=int((px+cx*r-x0)/d+.5);j=int((py+cy*r-y0)/d+.5)
-                if i<0 or j<0 or i>=F.shape[0] or j>=F.shape[1]:break
-                e=(F[i,j]-pz)/r
-                if e>best:best=e
-                r*=1.12;r+=.5
-            # what this slice of the sky gives a face that leans like this one
-            nh=N[q,0]*cx+N[q,1]*cy;nz=N[q,2];th=np.arctan(best);c=np.cos(th);s_=np.sin(th)
-            s+=max(0.,nz*(c*c)*.5+nh*.5*(1.5707963-th-s_*c))
-        o[q]=s/na*2
-    return o
-@njit(parallel=True,cache=True)
-def sun(P,N,F,x0,y0,d,cx,cy,tanel):
-    o=np.zeros(len(P),np.float32)
-    for q in prange(len(P)):
-        px,py,pz=P[q,0]+N[q,0]*2.2,P[q,1]+N[q,1]*2.2,P[q,2]+N[q,2]*2.2+.3;r=2.5;m=1.
-        while r<700:
-            i=int((px+cx*r-x0)/d+.5);j=int((py+cy*r-y0)/d+.5)
-            if i<0 or j<0 or i>=F.shape[0] or j>=F.shape[1]:break
-            k=(pz+r*tanel-F[i,j])/(r*.03+1.2)
-            if k<m:m=k
-            if m<-1:break
-            r+=1.5+r*.006
-        o[q]=min(1.,max(0.,m*.5+.5))
-    return o
 r_=np.random.default_rng(4)
 def block(y0,y1,x0,x1,cut=.24):
     # a block with broken corners, seen from above; sides as the photograph shows them
@@ -65,9 +32,6 @@ FIST=[Tw(56,126,-199,-146,3.6,.5,3,.1,.3),Tw(63,122,-195,-151,6.4,2.5,2.6,.1,.3)
 HAND=[dict(x=-172,high=48.6,body=28,rough=.6,sides=((-3,88,110.5,9.5),(3,87.5,111,9.5),(6.8,86.7,111.2,9.4),(11.6,84.9,111.4,9.6),(15.5,83.2,110.8,9.8),(19.5,84.3,109.7,9.4),(24.3,86.8,107.8,8.6),(27.5,87.4,105.6,7.8)),
   heads=((88.7,2.4,44.9,4.8),(94.8,2.9,48.6,5.2),(101.4,3.1,45.8,5.)),clefts=[(((91.6,49),(91.5,38),(91.7,25)),(.34,.10),6.),(((98.1,49),(97.8,36),(98.3,24),(99.4,7)),(.42,.34),7.)],notches=((27.6,.6,.4),(37,.35,.3),(21,.5,.5),(6.4,.9,1.))),
  dict(x=-184,high=20.6,body=12,sides=((-3,113.4,131,9),(5,112.8,130.6,9),(9,114.2,130,8.4),(14,114.6,129,8)),heads=((121.6,7.4,20.6,8.4),),notches=((12.4,.7,.8),(16.6,.5,.6),(5,.8,1.2)))]
-TWO=[Tw(170,204,-108,-77,3.6,1,3,.2),Tw(145,178,-129,-98,3.,1,2.5,.2)]
-PAIR=[dict(x=-93,high=22.6,body=13,sides=((-3,175.4,203,9.4),(5,175.8,202,9),(9,177.2,200.6,8.4),(14,178,200,8)),heads=((183.8,5.8,22.6,7.6),(194.4,5.2,20.2,7)),clefts=[(((189.6,22),(189,8)),(.6,.2),4.)],notches=((13,.9,1.2),(5.4,.9,1.2))),
- dict(x=-113,high=17.4,body=10,sides=((-3,148.6,174,8.8),(4,149,173.2,8.4),(8,150.4,172.4,7.8),(11,151,171.6,7.4)),heads=((157,5.6,17.4,7),(166.6,4.8,14.8,6.6)),notches=((10,.8,1.1),(4.4,.8,1.1)))]
 def near(M):
     # beside the towers the rest of the rock stays low, so they stand free
     o=np.full(len(M),200.)
@@ -81,13 +45,6 @@ BEAK=[(198,-373,4),(218,-371,6),(226,-370,16),(229,-369,46),(236,-365,46),(249,-
 DOWN=[Tw(150,184,-655,-597,74,26,9,1.),Tw(172,214,-720,-650,82,34,10,1.),Tw(186,236,-800,-716,86,40,9,1.),Tw(194,228,-934,-904,78,24,9,.8,.3),Tw(203,242,-976,-934,85,40,9,1.),Tw(200,238,-1036,-986,84,30,11,1.,.3),
  Tw(182,202,-1022,-984,57,22,8,1.),Tw(170,192,-1030,-986,46,16,8,1.),Tw(160,167.5,-1000,-990,44,6,3.2,.6,.32),Tw(60,92,-1046,-992,38,14,5,1.,.2),Tw(84,104,-1040,-1000,42,18,4,1.,.2),Tw(98,130,-1046,-990,46,20,5,1.,.2),Tw(122,146,-1040,-996,40,16,5,1.,.2),Tw(140,164,-1044,-1000,35,12,6,1.,.2)]
 CORNER=[Tw(137,161,-416,-386,77,34,8,1.,.3),Tw(113,137,-436,-398,62,26,8,1.,.3),Tw(119,142,-476,-440,60,28,9,1.,.3)]
-# What closes the view beyond the far end, half a mile off: broad buttresses that stand forward from a wall, with hollows between them that
-# lie in shade, none as wide or as high as the next, each drawing back as it rises. So the walls of this valley look in the photographs
-# from its floor.
-FAR=[Tw(566,628,-216,-158,40,4,15,1.,.3),Tw(550,634,-280,-204,68,4,21,1.,.3),Tw(584,644,-308,-264,49,4,12,1.,.3),Tw(588,680,-368,-288,86,4,27,1.,.28),Tw(626,686,-388,-346,60,4,11,1.,.3),Tw(612,710,-450,-370,76,4,24,1.,.3),
- Tw(668,736,-462,-416,56,4,12,1.,.3),Tw(690,788,-538,-442,101,6,30,1.,.28),Tw(738,808,-560,-518,72,6,11,1.,.3),Tw(744,840,-614,-532,90,6,24,1.,.28),Tw(638,718,-240,-178,63,6,18,1.,.3),Tw(714,792,-228,-158,78,6,21,1.,.3)]
-# The wall behind them goes in and out of sight over their heads.
-back_=lambda M:np.interp(M[:,0],[-610,-560,-500,-440,-400,-350,-300,-250,-200,-160],[70,84,78,82,64,66,72,54,60,46])
 PARTS=[('A',(-618,-170,-575,62),1.75,3,dict(beds=.5,heads=9.,cell=(40,26),small=(13,9),crown=.68,back=9,apart=.14,towers=SOUTH[6:],away=SOUTH[:6],top=near,vary=.09,least=58),(66000,14000)),
  # The three that stand over the ring are one real rock of the same stone, seen from its two ends, pulled to their height and width.
  ('T',(-304,-184,-124,46),.7,3,dict(own=False,scans=OVER,talus=1.,relief=.22),(74000,12500)),
@@ -98,12 +55,11 @@ PARTS=[('A',(-618,-170,-575,62),1.75,3,dict(beds=.5,heads=9.,cell=(40,26),small=
  ('C',(-262,190,-702,-262),1.15,9,dict(ridge=TONGUE,foot_=.35,ledge=27.5,jut=.3,shelf=.5,back=22,step_=4.2,soft=1.6,lean=.12),(34000,7000)),
  ('D',(168,420,-480,-308),1.15,11,dict(ridge=BEAK,back=13,ledge=24.,jut=.3,shelf=.5,step_=4.2,soft=1.2,drop=((178,-392,30),(170,-352,24),(203,-372,22))),(12000,2800)),
  ('S1',(-206,-140,50,138),.6,5,dict(own=False,towers=FIST,hands=HAND,talus=.22,relief=.25,small=(16,12)),(26000,5200)),
- ('r1',(-134,-70,140,210),.65,13,dict(own=False,towers=TWO,hands=PAIR,talus=.2,relief=.25,small=(12,9)),(16000,3200)),
  # Down the canyon its right side goes on in towers that stand one behind the other. Where they are is measured on the aerial picture, how
  # high from the photograph of the ring; the last five stand for what is farther off, a mile and more, as high
- # as they look from the ring: from there on the ground has the rocks in it.
- ('E',(-1062,-590,54,300),1.9,17,dict(own=False,towers=DOWN,talus=.8,relief=.5,small=(12,9)),(20000,5000)),
- ('W',(-618,-140,540,898),1.8,15,dict(beds=2.3,heads=9.,cell=(46,30),small=(15,9),crown=.6,back=13,vary=.2,gap=1.8,apart=.2,least=36,relief=.8,talus=.55,top=back_,towers=FAR),(44000,6500))]
+ # as they look from the ring: from there on the ground has the rocks in it. The two round rocks and the mountain beyond
+ # the far end are made by pair.py and mesa.py.
+ ('E',(-1062,-590,54,300),1.9,17,dict(own=False,towers=DOWN,talus=.8,relief=.5,small=(12,9)),(20000,5000))]
 def seen(P,N):
     # how much of the ring sees a face: towards any of these places, near counts more
     w=np.zeros(len(P))

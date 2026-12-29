@@ -7,6 +7,8 @@ import * as T from 'three'
 const sheet={value:null as T.Texture|null}
 // What splashes up: the colour of the footing of the place, and 1 where it is sand and lies loose (arena/fences-craft.ts sets it).
 export const footing={value:new T.Vector4(.105,.075,.046,0)}
+// Each place has its sand tinted after its photographs (web/light/places.ts), and what lies against a fence is the same sand. As light as before, only of its hue.
+export const footingHue={value:new T.Vector3(1,1,1)}
 let waiting:Promise<void>|undefined
 export const loadWear=()=>waiting??=new T.TextureLoader().loadAsync('./wear/wear.webp').then(t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;sheet.value=t},e=>{waiting=undefined;throw e})
 
@@ -15,7 +17,7 @@ export function weathered<M extends T.MeshStandardMaterial>(m:M,{grain=.5,chips=
  const n=(v:number)=>v.toFixed(3),before=m.onBeforeCompile
  m.onBeforeCompile=(s,r)=>{
   before.call(m,s,r)
-  s.uniforms.wearMap=sheet;s.uniforms.footing_=footing
+  s.uniforms.wearMap=sheet;s.uniforms.footing0=footing;s.uniforms.footingHue=footingHue
   s.vertexShader=(pole?'':'attribute vec3 along;\n')+'varying vec3 wearAt,wearN,wearA;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    {
     vec3 size=vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
@@ -25,13 +27,13 @@ export function weathered<M extends T.MeshStandardMaterial>(m:M,{grain=.5,chips=
     wearAt=position*size;wearN=normal/size;wearA=${pole?'vec3(uv,0.)':'along'};
    }`)
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-   uniform sampler2D wearMap;uniform vec4 footing_;varying vec3 wearAt,wearN,wearA;
+   uniform sampler2D wearMap;uniform vec4 footing0;uniform vec3 footingHue;varying vec3 wearAt,wearN,wearA;
    float wearRough,wearHigh;
    vec3 wearRelief(vec3 N,vec3 P,float h){
     vec3 q0=dFdx(P),q1=dFdy(P),r1=cross(q1,N),r2=cross(N,q0);float det=dot(q0,r1);
     vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);vec3 v=abs(det)*N-g;return dot(v,v)>1e-22?normalize(v):N;
    }`).replace('#include <color_fragment>',`#include <color_fragment>
-   {
+   {vec4 footing_=vec4(footing0.rgb*footingHue,footing0.w);
     ${pole?`
     vec2 wuv=vec2(wearAt.x,wearA.y*.36),gx=dFdx(wuv),gy=dFdy(wuv);
     float off=floor(wearA.y);`:`

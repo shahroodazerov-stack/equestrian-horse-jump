@@ -149,7 +149,15 @@ const pots:Slot[][]=[
 const dice=(a:number,b:number,c:number)=>{const q=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return q-Math.floor(q)}
 // Metres ahead of a fence and to its right.
 export const across=(g:Gate,x:number,v:number):[number,number]=>{const a=x-g.p[0],b=v-g.p[1];return [a*g.d[0]+b*g.d[1],a*g.d[1]-b*g.d[0]]}
-const grounds:Partial<Record<number,Slot[][]>>={0:attic,24:heaps,25:groves,26:sparse,27:pots,11:banked,1:banks,2:banks,3:bowls,4:pans,10:firs,12:tubs,14:banks,16:bowls,19:sands,20:sands,21:sands,22:beds_,23:clubs},baskets:Slot[]=[['tall',.66,-.46,1.22],['shrub',1.44,.10,1.16]]
+// Port Hercule (0059, 0062, 0119): big white tubs that touch, a red one beside a white one before the foot of the wing and a clipped tree out
+// of their middle, never a single small pot.
+const port:Slot[][]=[
+ [['shrub',.46,.64,1.24],['tall',.82,.30,1.02],['filler',.96,.78,1.18],['shrub',1.38,.44,1.18],['low',-.20,.62,.98],['filler',.20,-.60,.9]],
+ [['filler',.44,.62,1.26],['tall',.72,.16,1.05],['shrub',1.00,.62,1.20],['filler',1.46,.28,1.14],['low',-.21,.62,.96],['stems',.44,-.62,1.0]],
+ [['shrub',.50,.58,1.28],['shrub',.98,.74,1.18],['tall',1.30,.20,1.06],['filler',1.64,.66,1.14],['low',-.20,.62,.98],['filler',.52,-.62,1]],
+ [['filler',.42,.60,1.22],['shrub',.88,.46,1.26],['filler',1.32,.70,1.16],['tall',1.12,-.30,1.02],['low',-.23,.62,.9],['filler',.10,-.60,.8]]
+]
+const grounds:Partial<Record<number,Slot[][]>>={6:port,0:attic,24:heaps,25:groves,26:sparse,27:pots,11:banked,1:banks,2:banks,3:bowls,4:pans,10:firs,12:tubs,14:banks,16:bowls,19:sands,20:sands,21:sands,22:beds_,23:clubs},baskets:Slot[]=[['tall',.66,-.46,1.22],['shrub',1.44,.10,1.16]]
 export function feetOf(c:Course):Foot[]{
  const jumps=c.g.filter(g=>g.k===1||g.k===2),floor=floorOf(c),site=c.circuit?.site??0,out:Foot[]=[],set:Plant[]=[],way=[...c.route,...wayIn(c)]
  const free=(g:Gate,x:number,v:number,r:number,low:boolean)=>open(floor,x,-v)>r+.55
@@ -196,7 +204,7 @@ export function feetOf(c:Course):Foot[]{
     if(far+h+r>outmost)return
     if(!(h?[-h,0,h]:[0]).every(e=>{const [x,v]=at(e);return free(g,x,v,r,role==='low')}))return
     const [x,v]=at(0);if(plants.some(p=>hypot(p.x-x,p.v-v)<.62*min(r+reach[p.role]*p.size,.6)))return
-    plants.push({g,side,role,x,v,yaw:atan2(-g.d[0],g.d[1])+turn+(h?0:PI*2*q(5)),size:s,tone:q(6),out:far,z:deep})
+    plants.push({g,side,role,x,v,yaw:atan2(-g.d[0],g.d[1])+turn+(h||site===22&&(role==='bush'||role==='shrub')?0:PI*2*q(5)),size:s,tone:q(6),out:far,z:deep})
    }
    slots.slice(0,5+more).forEach(put);if(floor.tight&&!pool&&plants.filter(p=>p.out+reach[p.role]*p.size<1.15).length<2)small.forEach((s,i)=>{if(plants.length<4)put(s,30+i)})
    // Along a spread stands one more, between the two planes.
