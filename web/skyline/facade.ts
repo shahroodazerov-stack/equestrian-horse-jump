@@ -118,9 +118,9 @@ const fragment=`
   // Beside the sun the sky is brighter than opposite to it.
   skylight*=shade_*(1.+.28*dot(n.xz,normalize(sun.xz+1e-4)));
   // Open sea and pale sand on one side: what lies in the shade there is a clear blue grey, 139, 157 and 178 on a white wall.
-  skylight*=mix(vec3(1.),vec3(1.50,1.94,2.76),shore*(1.-night)*(1.-dusk));
-  // Late in the day the lit sand looks at them, and white walls in the shade are plain grey: 153, 155 and 158 on the photograph.
-  skylight*=mix(vec3(1.),vec3(1.13,1.,.85),shore*(1.-night)*dusk);
+  // Late in the day the lit sand looks at them, and it is plain grey: 145, 149 and 152 on the photograph.
+  float late_=max(dusk,1.-smoothstep(.34,.46,sun.y));
+  skylight*=mix(vec3(1.),mix(vec3(1.50,1.94,2.76),vec3(1.65,1.93,2.18),late_),shore*(1.-night)*(1.-dusk));
   // After dark: lamps in the street, the sky over the town, and a trace of whoever lives across.
   // Some streets are avenues with theatres, and the light of those climbs up the walls.
   float avenue=smoothstep(.52,.80,ns(vP.xz*.0105+4.));k5.w*=mix(1.,.50+.95*h1(k4.w*77.),night);

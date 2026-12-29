@@ -191,8 +191,8 @@ export function placeOf(c?:Course):Place{
 }
 // The share of those on seats who hold a small flag.
 export const waving=(site:number)=>.0115*(placeOf({mode:0,circuit:{site}} as unknown as Course).wave??1)
-// How cool it is where the public sits. An evening asks for a jacket.
-export const coolness=(c?:Course)=>{const p=placeOf(c),hall=stops[c?.circuit?.site??0].scene==='hall';return Math.min(3,p.cool+(c?.circuit?.hour==='evening'||c?.night&&!hall?.75:0))}
+// How cool it is where the public sits. An evening asks for a jacket, but not where it stays as warm as it was at noon.
+export const coolness=(c?:Course)=>{const p=placeOf(c),hall=stops[c?.circuit?.site??0].scene==='hall';return Math.min(3,p.cool+(c?.circuit?.hour==='evening'||c?.night&&!hall?.75*Math.min(1,.2+1.6*p.cool):0))}
 // Under a roof with lamps nobody needs a hat with a brim or dark glasses.
 export const indoors=(c?:Course)=>{const s=c?.home||c?.mode===2?'':stops[c?.circuit?.site??0].scene;return s==='hall'||s==='glass'}
 export const dressOf=(c?:Course)=>dresses[placeOf(c).dress]

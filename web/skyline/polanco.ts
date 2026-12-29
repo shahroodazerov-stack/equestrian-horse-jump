@@ -8,7 +8,7 @@ import {raised,type Row} from './real'
 import {clutter} from './roofs'
 import {stained} from './towers'
 
-const {PI,sin,cos,floor,min}=Math
+const {PI,sin,cos,floor,max,min}=Math
 type XZ=[number,number]
 // Slabs of balconies along a front, a rail before them, and here and there somebody's awning or plants.
 const decks=(s:Site,u0:number,u1:number,w:number,out:number,y0:number,y1:number,step:number,skin:number,slab:number,rail:number,low:boolean,thick=.28)=>{for(let y=y0,i=0;y<y1;y+=step,i++){s.lump(u0,u1,w-.1,w+out,y-thick,y,skin,slab);if(!low){s.box(u0+.06,u1-.06,w,w+out-.06,y,y+.95,skin,part.plain,rail);if(luck(i,u0)<.22){const u=u0+(u1-u0)*luck(i,2);s.lump(u,min(u+2.4,u1-.2),w+.1,w+out-.2,y+.95,y+1.5+.5*luck(i,3),skin,stained(0x5d6b45,.8+.3*luck(i,4)))}}}}
@@ -59,10 +59,13 @@ export const plan:Plan=low=>{
  // rises quickly at its left end, stands highest at a third and runs down to the right.
  {const c=[277,-14] as const,q:XZ[]=[[226,-52],[226,34],[263,40],[305,40],[306,33],[339,33],[341,-18],[342,-107],[226,-71]].map(([x,z]):XZ=>[x-c[0],z-c[1]]),s=new Site(k,c[0],c[1],0,'Concert hall'),w=k.skin({form:1,wall:0xc4c2b8,trim:0xd3d1c8,glass:0x7f8a8c,storey:6,bay:5,wide:2.2,tall:5,reveal:.8,aged:.4})
   s.tube(q,q,0,19,w);s.solid(q,0,19.2,w)
-  const n=k.low?16:40,Z=(t:number)=>-52.3+90.3*t-c[1],X=(t:number)=>212+11*((t-.35)/.65)**2-c[0],top=(t:number)=>t<.31?28.9+3.7*sin(t/.31*PI/2):32.6-10*((t-.31)/.69)**1.18,P=(t:number,h:number,o=0)=>s.at(X(t)-o,h,Z(t)),pane=stained(0xdadfdb,1),joint=stained(0xa9b1ac,1)
-  for(let i=0;i<n;i++){const a=i/n,e=(i+1)/n;k.wall([P(a,0),P(e,0),P(e,top(e)),P(a,top(a))],even,part.plain,pane);k.wall([P(a,top(a)),P(e,top(e)),s.at(X(e)+70,20,Z(e)),s.at(X(a)+70,20,Z(a))],even,part.plain,stained(0xc4c9c4,1))
+  const n=k.low?16:40,Z=(t:number)=>-52.3+90.3*t-c[1],X=(t:number)=>212+11*((t-.35)/.65)**2-c[0],top=(t:number)=>t<.31?28.9+3.7*sin(t/.31*PI/2):32.6-10*((t-.31)/.69)**1.18,P=(t:number,h:number,o=0)=>s.at(X(t)-o,h,Z(t)),pane=stained(0xe6ede5,1),joint=stained(0xc3ccc5,1)
+  for(let i=0;i<n;i++){const a=i/n,e=(i+1)/n;if(k.low)k.wall([P(a,0),P(e,0),P(e,top(e)),P(a,top(a))],even,part.plain,pane);
+   // Sheets of brushed metal, no two washed alike by the rain, and lighter towards the top, where they see more of the sky.
+   else for(let y=8,j=0;;y+=1.6,j++){const u=y+1.6>=max(top(a),top(e))-.01,t=[min(y+1.6,top(a)),min(y+1.6,top(e))];k.wall([P(a,min(y,top(a))),P(e,min(y,top(e))),P(e,u?top(e):t[1]),P(a,u?top(a):t[0])],even,part.plain,stained(0xe6ede5,.925+.045*luck(i,j,3)+.0045*j+.02*sin(i*.9)));if(u)break}
+   k.wall([P(a,top(a)),P(e,top(e)),s.at(X(e)+70,20,Z(e)),s.at(X(a)+70,20,Z(a))],even,part.plain,stained(0xc4c9c4,1))
    // The joints of the panels, ruled both ways.
-   if(!k.low){k.wall([P(a,9,.2),P(a+.0016,9,.2),P(a+.0016,top(a),.2),P(a,top(a),.2)],even,part.plain,joint);for(let y=9.6;y<min(top(a),top(e))-.4;y+=1.6)k.wall([P(a,y,.18),P(e,y,.18),P(e,y+.13,.18),P(a,y+.13,.18)],even,part.plain,joint)}}
+   if(!k.low){k.wall([P(a,9,.2),P(a+.0011,9,.2),P(a+.0011,top(a),.2),P(a,top(a),.2)],even,part.plain,joint);for(let y=9.6;y<min(top(a),top(e))-.4;y+=1.6)k.wall([P(a,y,.18),P(e,y,.18),P(e,y+.09,.18),P(a,y+.09,.18)],even,part.plain,joint)}}
   k.wall([s.at(X(0)+70,0,Z(0)),P(0,0),P(0,top(0)),s.at(X(0)+70,20,Z(0))],even,part.plain,stained(0xb9bdb0,1))
   // A white shed farther down the drive looks over the tents beside the mast of the flag.
   const d=new Site(k,212,121,0,'White shed');d.box(-6,14,-13.5,14,0,23.6,k.skin({form:4,wall:0xdbe2ea,storey:3.2,bay:5,wide:3,tall:2,aged:.2}))}

@@ -226,14 +226,14 @@ function company(book:0|1,present:number[],stage:{value:T.DataTexture},slots:num
   s.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,worn;uniform float grain;uniform vec4 mean[${layers}];uniform vec4 brim[${layers}];
- varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_,lines_,hair_,cap_;
+ varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 tone_;flat varying int slot_;flat varying float layer_;float skin_,gloss_,shut_,lines_,hair_,cap_,within_;
  float hash_(float n){return fract(sin(n*12.9898)*43758.5453);}float lane_(float x){float i=floor(x),f=x-i;return mix(hash_(i),hash_(i+1.),f*f*(3.-2.*f));}
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
 ${crowdLight}
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+s.fragmentShader.replace('#include <map_fragment>',`
   vec4 how=SLOT(55),own=SLOT(64);if(how.x<1.&&grit(gl_FragCoord.xy)>=how.x)discard;
-  int me=int(layer_+.5);vec4 seen_=texture(tiles,vec3(on_,layer_),-.5);vec3 c_=seen_.rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;lines_=0.;hair_=0.;cap_=0.;
+  int me=int(layer_+.5);vec4 seen_=texture(tiles,vec3(on_,layer_),-.5);vec3 c_=seen_.rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;lines_=0.;hair_=0.;cap_=0.;within_=0.;
   if(code<.5){
    ${book?'// The tips of their hair are painted on thin sheets.\n   if(seen_.a<.42)discard;':''}
    // Under a cap there is no hair, or it would come through.
@@ -256,6 +256,8 @@ ${crowdLight}
     c_*=1.+cloth.b*mix(1.15,.72,smoothstep(.10,.34,dot(c_,vec3(.2126,.7152,.0722))))*lines_;}
    float covered=max(cloth.r,max(cloth.g,cloth.b));
    skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));
+   // Through the gap over the strap of a cap one looks into a hollow head, at the inner side of a brow with the sun on it. There is hair in there.
+   if(SLOT(66).w>.5&&rest_.y>brim[me].y-.12&&dot((viewMatrix*vec4(slope_,0.)).xyz,normalize(vViewPosition))<-.10*length(slope_)){within_=1.;covered=1.;skin_=0.;cloth=vec3(0.,0.,.04);c_=mix(vec3(1.25,.95,.70)*max(mean[me].z,.012),mane.rgb,mane.a)*(.45+.35*lane_(rest_.z*140.+3.*lane_(rest_.y*60.)));}
    // Skin gives back a third of the light and no more. In a studio it was lit until it was as light as paper, and under our sun arms were chalk.
    // How light it is there says the skin round about and not the point itself, or brows, lids and lips fade with the forehead and a face has no features at five metres.
    {const vec3 L=vec3(.2126,.7152,.0722);float y_=max(dot(c_,L),1e-3),b_=y_;if(skin_>.2&&around.w<18.)b_=mix(clamp(dot(texture(tiles,vec3(on_,layer_),3.).rgb,L),y_*.5,y_*2.),y_,smoothstep(10.,18.,around.w));
@@ -280,7 +282,7 @@ ${crowdLight}
     c_*=1.-near_*up_*(.38*(1.-smoothstep(.03,.17,tone_.r))*smoothstep(.06,.16,t_)+.24*exp(-pow((t_-.612)/.022,2.)));
     float r_=(t_-.65)/.35*7.;c_*=1.-(1.-up_)*(.16*(1.-smoothstep(.06,.20,abs(fract(r_)-.5)))*(1.-smoothstep(4.,8.,around.w))*step(.5,r_)+.20*smoothstep(.955,.975,t_));}}
   diffuseColor.rgb=mix(c_,vec3(dot(c_,vec3(.2126,.7152,.0722))),.08*smoothstep(18.,75.,around.w))*SLOT(54).y;
-  vec3 lean_=normalize(slope_);if(cap_!=0.)lean_=normalize(lean_+cap_*vec3(.55,.2,-.5));
+  vec3 lean_=normalize(slope_)*(1.-2.*within_);if(cap_!=0.)lean_=normalize(lean_+cap_*vec3(.55,.2,-.5));
   // And it takes its light from the round of the head, not from the way each sheet happens to lie.
   if(tone_.w<.5&&cloth.b>.05){vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);vec3 k_=at_-SLOT(62).xyz;float l_=max(length(k_),.01);k_/=l_;lean_=normalize(mix(lean_,vec3(s,0.,c)*k_.x+vec3(0.,k_.y,0.)+vec3(-c,0.,s)*k_.z*sign(SLOT(53).w),.75*min(1.,cloth.b*1.4)*smoothstep(.24,.15,l_)));}
   {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),f=sign(SLOT(53).w);vec3 n=vec3(lean_.x*s+lean_.z*c,lean_.y,f*(-lean_.x*c+lean_.z*s));

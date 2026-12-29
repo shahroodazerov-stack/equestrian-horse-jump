@@ -162,7 +162,7 @@ export function loadFine(id:number){
 }
 // High thin cloud is as soft as open air. Taken for air it was wiped away in one place and left standing in the next, and the sky over Rio was
 // painted with a wide brush: here only one step of the packed picture counts as nothing.
-const thin=new Set([49,71])
+const thin=new Set([49,52,71])
 // The full dome of a strong machine. It opens with the plate and takes the sharp picture when that is there.
 export function sharpen(mat:T.ShaderMaterial,p:Plate){
  mat.defines={...mat.defines,MILD:thin.has(p.id)?'.28':'1.'}

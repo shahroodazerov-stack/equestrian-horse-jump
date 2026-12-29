@@ -19,7 +19,8 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
   const g=part.geometry as T.BufferGeometry,p=g.attributes.position
   // Leaves are coloured too, but they are no wall: a hedge that lay in the arena beside the stands lost its picture here and stood
   // behind the crowd of Cascais as pale yellow sheets.
-  if(!g.index||!g.attributes.color||g.attributes.leaf)continue
+  // What has no slope is a lamp or a light in the distance and takes no shade.
+  if(!g.index||!g.attributes.color||!g.attributes.normal||g.attributes.leaf)continue
   const idx=g.index!.array
   parts.push(part)
   let pts=planes.get(p)
