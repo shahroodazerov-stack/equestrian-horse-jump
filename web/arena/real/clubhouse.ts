@@ -41,7 +41,7 @@ function rolled(b:Body,m:T.Material,a:P3,c:P3,d:P3,e:P3,{step=.36,wide=.30,roll=
 type House={x:number,z:number,yaw:number,w:number,d:number,ground:number,first:number,storey:number,floors:number,top:number,rise:number,front:number,roof?:'half',stack?:number,wrap?:number}
 type Lay=(a:P3,c:P3,d:P3,e:P3,seen?:boolean)=>void
 function house(k:Works,s:Stage,h:House,chairs:At[]){
- const {b,low,r}=k,f=new Face(b,h.x,h.ground,h.z,h.yaw),W=paint('fibre',taupe),I=paint('steel',slate),K=paint('steel',0x23272b),hw=h.w/2,side=1.5,far=h.wrap?hw+side:hw+.2,{top,front:o}=h,white=paint('timber',0xecebe5),tone=h.wrap?0x8f867a:0x766a5f,tile=paint('precast',tone),plain=paint('tile',0x7a6858),deck=(j:number)=>h.first+(j-1)*h.storey
+ const {b,low,r}=k,f=new Face(b,h.x,h.ground,h.z,h.yaw),W=paint('fibre',taupe),I=paint('steel',slate),K=paint('steel',0x23272b),hw=h.w/2,side=1.5,far=h.wrap?hw+side:hw+.2,{top,front:o}=h,white=paint('timber',0xecebe5),tone=h.wrap?0x9a7d63:0x80624c,tile=paint('precast',tone),plain=paint('tile',0x7a6858),deck=(j:number)=>h.first+(j-1)*h.storey
  const people=(u0:number,u1:number,v:number,o0:number,o1:number,n:number)=>{for(let i=0;i<n;i++)k.person(...f.at(u0+(u1-u0)*r(),v,o0+(o1-o0)*r()),false,h.yaw+(r()-.5)*.9)},sits=(u:number,v:number,q:number,turn=h.yaw+(r()-.5)*.6)=>{const p=f.at(u,v,q);k.person(...p,true,turn);if(!low)chairs.push([p[0],p[1],p[2],turn])}
  // Under a balcony little of the sky is left, most of it at the outer edge.
  k.shades.push((x,y,z)=>{const q=h.x-x,u=z-h.z,v=y-h.ground;if(q<-.3||q>o||u<-hw-.3||u>far)return undefined;for(let j=1;j<h.floors;j++)if(v<deck(j)-.05)return .24+.44*(q/o)**1.5;return h.floors===2&&v<top?.34+.44*(q/o)**1.5:undefined})

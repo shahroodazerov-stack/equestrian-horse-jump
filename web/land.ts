@@ -155,6 +155,8 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
    ${open?'':`// How far away the ground is that the survey has in this direction.
    float afar_(vec3 d,float lod_){float t=atan(d.x,-d.z)/6.2831853+.5,b=step(.5,t),e=(atan(d.y/length(d.xz))-span.x)/(span.y-span.x);return 200.*pow(500.,textureLod(slope,vec2((fract(t*2.)*${HALF}.+${PAD}.)/${HALF+2*PAD}.,1.-(b+1.-clamp(e,.002,.998))*.5),lod_).b);}
    float away(vec3 d){return afar_(d,2.);}
+   ${taller?`// The same for the wood as high as it is drawn below: its outline stands higher there than the ground of the survey.
+   float raised_(vec3 d,float lod_){float t=atan(d.x,-d.z)/6.2831853+.5;d.y=length(d.xz)*tan(atan(d.y/length(d.xz))/(1.+${taller[2].toFixed(2)}*smoothstep(${taller[0].toFixed(1)},${(taller[0]-7).toFixed(1)},t*360.-180.)*smoothstep(${taller[1].toFixed(1)},${(taller[1]+22).toFixed(1)},t*360.-180.)));return afar_(d,lod_);}`:wood_?'float raised_(vec3 d,float lod_){return afar_(d,lod_);}':''}
    // Whether it has ground there at all, or sky.
    float land_(vec3 d){float t=atan(d.x,-d.z)/6.2831853+.5,b=step(.5,t),e=(atan(d.y/length(d.xz))-span.x)/(span.y-span.x);return textureLod(map,vec2((fract(t*2.)*${HALF}.+${PAD}.)/${HALF+2*PAD}.,1.-(b+1.-clamp(e,.002,.998))*.5),1.).a;}`}
    void main(){
@@ -163,7 +165,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     // one, by five degrees and by none: find the direction in which the middle has what lies on this line of sight.
     float there_=1.;${wood_?`
     // Every tree has its place on the hill. Measured with the distance of each dot of the survey their heads ran into one another like wet paint.
-    vec3 calm_;float afar2_;{vec3 o=vec3(cameraPosition.x,cameraPosition.y-2.,cameraPosition.z);o*=min(1.,110./max(1.,length(o)));vec3 l=look/length(look.xz);afar2_=max(300.,afar_(l,6.)-dot(o.xz,l.xz));calm_=o+l*afar2_;}`:''}
+    vec3 calm_;float afar2_;{vec3 o=vec3(cameraPosition.x,cameraPosition.y-2.,cameraPosition.z);o*=min(1.,110./max(1.,length(o)));vec3 l=look/length(look.xz);afar2_=raised_(l,6.);afar2_=max(300.,afar2_-dot(o.xz,l.xz));calm_=o+l*afar2_;}`:''}
     {vec3 o=vec3(cameraPosition.x,cameraPosition.y-2.,cameraPosition.z);o*=min(1.,110./max(1.,length(o)));float w_=length(look.xz),D_=0.;vec3 l=look/w_;
      // A higher eye sees everything lower, so where the middle has clear sky there is nothing to look for.
      if(land_(l*vec3(1.,l.y>0.?.85:1.,1.))<.5)there_=0.;
@@ -189,7 +191,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     ${open?'dx*=1.5;dy*=1.5;':rig.wooded?`float grown=0.,lobe=0.,cell=.01,px=1.;vec3 n_=vec3(0.,.2,1.),k_=vec3(0.,0.,1.)${wood_?',one_=vec3(.2),two_=vec3(.2)':''};vec2 own_=vec2(.5),mid_=vec2(0.),way=${wood_?'vec2(atan(calm_.x,-calm_.z)+3.14159265,atan(calm_.y/length(calm_.xz)))':'vec2(turn*6.2831853,atan(ray.y/flat_))'};
     ${wood_?`// Along the skyline half of every dot is sky, and the last trees stood there black and smooth: they take what the survey has a little below them.
     vec2 tap_=at-vec2(0.,${(.0042/2/((e1-e0)*rad)).toFixed(5)});`:''}
-    {vec3 a_=textureGrad(map,${wood_?'tap_':'at'},dx*2.,dy*2.).rgb;cell=${stops[site].place==='aachen'?'16':'14'}./exp2(floor(log2(${wood_?'afar2_':'200.*pow(500.,textureGrad(slope,at,dx*6.,dy*6.).z)'})*2.)/2.+.25);px=length(gx+gy)/flat_/cell;
+    {vec3 a_=${wood_?'textureLod(map,tap_,2.)':'textureGrad(map,at,dx*2.,dy*2.)'}.rgb;cell=${stops[site].place==='aachen'?'16':'14'}./exp2(floor(log2(${wood_?'afar2_*(1.+.5*(bough(way*170.)-.5))':'200.*pow(500.,textureGrad(slope,at,dx*6.,dy*6.).z)'})*2.)/2.+.25);px=length(gx+gy)/flat_/cell;
      grown=smoothstep(-.02,.05,a_.g-a_.r)*smoothstep(.52,.38,a_.g);lobe=grown*(1.-smoothstep(${wood_?'.35,.85':'.22,.55'},px));
      // Clumps of leaves on every crown, a third as wide as it is.
      if(lobe>.01){lobe*=${wood_?'crown_(way,cell,px,one_,two_,own_,mid_);':`crown_(way,cell,n_,own_);${low?'':'vec2 j_;if(px<.16)crown_(way+n_.xy*.0006+7.,cell*.36,k_,j_);'}`}}
@@ -204,7 +206,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     vec3 albedo=pow(c.rgb,vec3(2.2))*${((open?1:tone[stops[site].place??'']??1)/1.6).toFixed(4)}${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:shrub?`*vec3(${shrub.slice(1).map(v=>v.toFixed(2)).join()})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':shrub?'*'+shrub[0].toFixed(2):''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
     float far_=200.*pow(500.,f.z);${wood_?`
     // A tree is as far away as its middle, so the air before it is the same from its foot to its top.
-    if(lobe>.01){float t_=mid_.x-3.14159265;vec3 m_=vec3(sin(t_),tan(mid_.y),-cos(t_));far_=mix(far_,land_(m_)>.5?afar_(m_,2.):afar2_,lobe);N.y=mix(N.y,.8,lobe);}`:''}${farmed?`
+    if(lobe>.01){float t_=mid_.x-3.14159265;vec3 m_=vec3(sin(t_),tan(mid_.y),-cos(t_));far_=mix(far_,raised_(m_,2.),lobe);N.y=mix(N.y,.8,lobe);}`:''}${farmed?`
     float tilled=0.,stem_=0.;vec3 crop=vec3(0.),head_=vec3(0.);
     {float h_=turn*360.-180.,e_=atan(ray.y/flat_)*57.29578,H_=max(8.,cameraPosition.y),pix_=max(length(gx+gy)/flat_*.5,1e-5);
      // How far one sees over flat land at this angle from where the lens stands, as far as the first houses of the next village.
