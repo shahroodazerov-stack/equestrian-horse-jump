@@ -24,7 +24,10 @@ import {loadVistas} from './arena/vista'
 export type Building={k:number,h:number,b:number,y:number,r:number,c:string,rc:string,m:string,n:string,p:number[],s?:number[],
  // What this one house has that others of its kind have not.
  own?:Partial<Style>}
-export type Place={name:string,half:number,grid:number,relief:number[],level:number,sun:[number,number,number],water:{v:number[],i:number[]},buildings:Building[],far:Building[],trees:number[],marks?:Mark[],clear?:number[]}
+export type Place={name:string,half:number,grid:number,relief:number[],level:number,sun:[number,number,number],water:{v:number[],i:number[]},buildings:Building[],far:Building[],trees:number[],marks?:Mark[],clear?:number[],
+ // Houses beyond the edge of the survey, seven numbers each: x and z in fifths of a metre, length and depth in tenths, turn in 1/10000 rad,
+ // foot and height in tenths. See tools/assets/places/town.py.
+ town?:number[]}
 type Loaded={data:Place,cover:HTMLImageElement,shade:HTMLImageElement}
 const places=new Map<string,Loaded>()
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined
@@ -54,7 +57,8 @@ const common=`
 // Distance-weighted air between the lens and anything beyond the stands.
 // At the blue hour of a harbour (fogDensity over 7.5, see light/air.ts) the lamps of the ring do not reach the town: it has the sky, and its windows.
 // Above Port Hercule the last class ends long after sunset, and what no street lamp reaches is nearly black.
-const veil=(murk:number,late=false)=>`if(fogDensity>7.5){if(fogDensity>8.5&&fogDensity<9.5){vec3 own_=max(gl_FragColor.rgb-totalEmissiveRadiance,0.);gl_FragColor.rgb=totalEmissiveRadiance+mix(own_,vec3(dot(own_,vec3(.3,.59,.11))),.62);}gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*(fogDensity>8.5&&fogDensity<9.5?vec3(.37,.345,.60)*mix(1.,.40,smoothstep(180.,600.,vFogDepth*spread)):vec3(${late?'.085,.105,.125':'.17,.30,.44'}));}float far_=vFogDepth*spread*(fogDensity>8.5&&fogDensity<9.5?.3:1.);vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*${murk.toFixed(2)});if(fogDensity<0.)through=min(through,1.-airTaken_(vFogDepth*spread,-fogDensity));gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`
+// clear: how much of that air there is before a town a photograph shows clearer than the rule has it.
+const veil=(murk:number,late=false,clear=1)=>`if(fogDensity>7.5){if(fogDensity>8.5&&fogDensity<9.5){vec3 own_=max(gl_FragColor.rgb-totalEmissiveRadiance,0.);gl_FragColor.rgb=totalEmissiveRadiance+mix(own_,vec3(dot(own_,vec3(.3,.59,.11))),.62);}gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*(fogDensity>8.5&&fogDensity<9.5?vec3(.37,.345,.60)*mix(1.,.40,smoothstep(180.,600.,vFogDepth*spread)):vec3(${late?'.085,.105,.125':'.17,.30,.44'}));}float far_=vFogDepth*spread*${clear.toFixed(2)}*(fogDensity>8.5&&fogDensity<9.5?.3:1.);vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*${murk.toFixed(2)});if(fogDensity<0.)through=min(through,1.-airTaken_(vFogDepth*spread*${clear.toFixed(2)},-fogDensity));gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`
 
 // ---------------------------------------------------------------- buildings
 type Buffers={p:number[],n:number[],at:number[],kind:number[],tint:number[],trim:number[],far:number[],i:number[]}
@@ -91,7 +95,7 @@ function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=fals
  else if(b.r===5)rise=Math.min(wide*.5,h*.5)
  else if(b.r===6)rise=Math.min(wide*.28,h*.45)
  // Far out, a wall or a slope that turns its back on the ring is seen by nobody.
- const away=scale===1&&Math.hypot(q[0],q[1])>(spare?160:240)
+ const away=Math.hypot(q[0],q[1])>(spare?160:240)
  const eave=h-rise,top=flat?h:eave,parapet=flat?Math.min(1.1*scale,.12*h)*style.parapet:0
  const quad=(P:number[][],N:number[],uv:number[][],L:number,H:number,style_:number,layer:number,col:T.Color,shade:number[],high=storey*spread)=>{
   if(away&&!eyes.some(([x,e,z])=>N[0]*(x-P[0][0])+N[1]*(e-P[0][1])+N[2]*(z-P[0][2])>0))return
@@ -350,32 +354,50 @@ const facadeMap=`
   diffuseColor.rgb=wall*mix(1.,.55+.45*dark,step(style,-.5)*.6+.4);
  }
 `
-export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vector3,murk:number,night:number|boolean,name:string,scale=1){
+export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vector3,murk:number,night:number|boolean,name:string,scale:number|((d:number)=>number)=1){
  if(!sheets||!list.length)return
  const out:Buffers={p:[],n:[],at:[],kind:[],tint:[],trim:[],far:[],i:[]},r=rand(4711)
  for(const b of list){
-  const cx=b.p[0],cz=b.p[1],k=scale===1?1:Math.min(1,960/Math.hypot(cx,cz))
+  const cx=b.p[0],cz=b.p[1],r_=Math.hypot(cx,cz),k=scale===1?1:typeof scale==='function'?scale(r_):Math.min(1,960/r_)
   raise(out,b,styles(region,b),r,k,!!region.fronts&&!spare,(region.gloom??2)/2)
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(out.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(out.n,3))
  g.setAttribute('at_',new T.Float32BufferAttribute(out.at,4));g.setAttribute('kind_',new T.Float32BufferAttribute(out.kind,4))
  g.setAttribute('tint_',new T.Float32BufferAttribute(out.tint,4));g.setAttribute('trim_',new T.Float32BufferAttribute(out.trim,3));g.setAttribute('far_',new T.Float32BufferAttribute(out.far,1));g.setIndex(out.i)
+ const far_=scale!==1,light=night||!region.distant?1:far_?region.distant.light:name==='Town'?region.distant.near:1
  const mat=new T.MeshStandardMaterial({roughness:.9,metalness:0}),sheet=sheets,shutter=new T.Color(region.shutter??0x506458)
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{walls:{value:sheet[0]},wallsN:{value:sheet[1]},sunAt:{value:sun},night:{value:Number(night)},shutter:{value:shutter}})
-  s.vertexShader='attribute vec4 at_,kind_,tint_;attribute vec3 trim_;attribute float far_;varying vec4 vAt,vKind,vTint;varying vec3 vTrim,place_,wallN;varying float spread;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvAt=at_;vKind=kind_;vTint=tint_;vTrim=trim_;spread=far_;wallN=normal;place_=(modelMatrix*vec4(transformed,1.)).xyz;')
+  s.vertexShader='attribute vec4 at_,kind_,tint_;attribute vec3 trim_;attribute float far_;varying vec4 vAt,vKind,vTint;varying vec3 vTrim,place_,wallN;varying float spread;\n'+s.vertexShader.replace('#include <project_vertex>',`vec3 rest_=transformed;transformed+=(1.-1./far_)*cameraPosition;\n#include <project_vertex>\nvAt=at_;vKind=kind_;vTint=tint_;vTrim=trim_;spread=far_;wallN=normal;place_=(modelMatrix*vec4(rest_,1.)).xyz;`)
   s.fragmentShader='uniform vec3 shutter;\n'+facade.replace('uniform vec3 murk_;','')+s.fragmentShader
-   .replace('#include <map_fragment>',facadeMap.replace("SHUTTERS",region.shutter===undefined?'0.':'1.').replace('FLUSH',(region.balconies??.7).toFixed(2)).replace('PITCH',region.fronts?bays:'3.2').replace('FRONTS',()=>region.fronts?fronts:'').replace('STREETS',region.fronts?streets:''))
+   .replace('#include <map_fragment>',facadeMap.replace("SHUTTERS",region.shutter===undefined?'0.':'1.').replace('FLUSH',(region.balconies??.7).toFixed(2)).replace('PITCH',region.fronts?bays:'3.2').replace('FRONTS',()=>region.fronts?fronts:'').replace('STREETS',region.fronts?streets:'')+(light===1?'':`\n if(vKind.x>-.5)diffuseColor.rgb*=${light.toFixed(2)};`))
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughly,mix(.05,.34,blur),glassy);')
    .replace('#include <normal_fragment_maps>',`{vec3 t_=normalize(vec3(-wallN.z,0.,wallN.x)+vec3(1e-4,0.,0.)),b_=cross(wallN,t_);float k_=mix(.8*(1.-smoothstep(60.,220.,vViewPosition.z)),1.,glassy);normal=normalize(normal+mat3(viewMatrix)*(t_*lean.x+b_*lean.y)*k_);}`)
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor=mix(vec3(.03),vec3(mirror),glassy);material.specularF90=mix(.35,1.,glassy);')
    .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=sunlit;reflectedLight.directSpecular*=sunlit*mix(.35,1.,glassy);reflectedLight.indirectDiffuse*=crease;reflectedLight.indirectSpecular*=mix(.3,1.,glassy);totalEmissiveRadiance+=glow'+(region.fronts?'*(night>.5&&night<1.1?2.8:1.)':'')+';')
-   .replace('#include <fog_fragment>',veil(murk,!!region.fronts))
+   .replace('#include <fog_fragment>',veil(murk,!!region.fronts,far_&&region.distant?.air||1))
  }
- mat.customProgramCacheKey=()=>'estate3'+murk+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')
+ mat.customProgramCacheKey=()=>'estate3'+murk+(scale===1?'':'c'+(region.distant?.air??1))+light+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')
  const m=new T.Mesh(g,mat);m.name=name;m.castShadow=scale===1;m.receiveShadow=scale===1;m.frustumCulled=false;sc.add(m)
  return m
+}
+
+// The town from the edge of the survey to the horizon. Whoever rides sees nothing of it over the stands and the nearer roofs, so it is
+// drawn only for an eye above them.
+function beyond(sc:T.Scene,root:T.Object3D,d:Place,region:Region,sun:T.Vector3,murk:number,night:number|boolean){
+ const t=d.town;if(!t?.length)return
+ const list:Building[]=[]
+ for(let i=0;i<t.length;i+=7){
+  const x=t[i]/5,z=t[i+1]/5,l=t[i+2]/20,w=t[i+3]/20,a=t[i+4]/1e4,c=Math.cos(a),s=Math.sin(a),h=t[i+6]/10
+  list.push({k:h>30?2:h>9.3||l*w>105?1:0,h,b:0,y:t[i+5]/10,r:h>9.3||l*w>105?0:i%3?2:1,c:'',rc:'',m:'',n:'',p:[[-l,-w],[-l,w],[l,w],[l,-w]].flatMap(([u,v])=>[x+u*c-v*s,z+u*s+v*c])})
+ }
+ const m=buildings(root,list,region,sun,murk,night,'Town beyond',r=>(700+255*(1-Math.exp(-Math.max(0,r-700)/900)))/r)
+ if(!m)return
+ // The painted horizon would stand before it. That one is for the eyes below.
+ const painted=sc.getObjectByName('Surveyed horizon') as T.Mesh|undefined,before=painted?.onBeforeRender,high=(eye:T.Camera)=>eye.matrixWorld.elements[13]>6
+ m.onBeforeRender=(_r,_s,eye)=>m.geometry.setDrawRange(0,high(eye)?Infinity:0)
+ if(painted&&before)painted.onBeforeRender=function(...a){before.apply(painted,a);painted.geometry.setDrawRange(0,high(a[2])?0:Infinity)}
 }
 
 // ---------------------------------------------------------------- ground
@@ -502,6 +524,7 @@ ${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one
  yield
  const town=buildings(root,rest,region,axis,murk,lamps,'Town');if(town)town.castShadow=town.receiveShadow=false
  buildings(root,own(d.far,true).concat(region.built??[]),region,axis,murk,lamps,'Skyline',2)
+ beyond(sc,root,d,region,axis,murk,lamps)
  // The hill over a harbour after sunset is made of lamps.
  if(night&&region.fronts)townLamps(root,lampRows([...stands,...own(d.far,true)],{from:95,every:low?46:28}))
  const city=region.city&&raiseCity(root,region.city,{sun:axis,night,evening,murk,sc,low})

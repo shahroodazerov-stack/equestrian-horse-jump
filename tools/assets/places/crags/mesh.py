@@ -5,6 +5,7 @@ import numpy as np
 from numba import njit,prange
 from scipy import ndimage as nd
 from sculpt import X0,Y0,d
+from nets import nets
 Z=np.load(WORK+'h.npz');H,G,rock,C1,C2,C3,rim=(Z[k] for k in ('H','G','rock','C1','C2','C3','rim'))
 SD=(nd.distance_transform_edt(rock)-nd.distance_transform_edt(~rock))*d
 SD=np.where(SD>0,SD-d/2,SD+d/2)
@@ -16,33 +17,6 @@ def noise(shape,step,wave,seed):
     r=np.random.default_rng(seed);n=[max(4,int(np.ceil(a*step/w))+3) for a,w in zip(shape,wave)];c=r.random(n).astype('f4')-.5
     g=np.meshgrid(*[np.arange(a)*step/w for a,w in zip(shape,wave)],indexing='ij',sparse=True)
     return nd.map_coordinates(c,np.broadcast_arrays(*g),order=1,mode='nearest').astype('f4')
-@njit(cache=True)
-def nets(f):
-    A,B,C=f.shape;idx=-np.ones((A,B,C),np.int32);V=[];Q=[]
-    for i in range(A-1):
-        for j in range(B-1):
-            for k in range(C-1):
-                n=0;x=y=z=0.
-                for e in range(12):
-                    ax=e//4;b=e&1;c=(e>>1)&1
-                    if ax==0:p=(i,j+b,k+c);q=(i+1,j+b,k+c)
-                    elif ax==1:p=(i+b,j,k+c);q=(i+b,j+1,k+c)
-                    else:p=(i+b,j+c,k);q=(i+b,j+c,k+1)
-                    u=f[p];v=f[q]
-                    if (u>0)!=(v>0):
-                        t=u/(u-v);n+=1;x+=p[0]+t*(q[0]-p[0]);y+=p[1]+t*(q[1]-p[1]);z+=p[2]+t*(q[2]-p[2])
-                if n:idx[i,j,k]=len(V);V.append((x/n,y/n,z/n))
-    for i in range(1,A-1):
-        for j in range(1,B-1):
-            for k in range(1,C-1):
-                u=f[i,j,k]>0
-                if u!=(f[i+1,j,k]>0):
-                    q=(idx[i,j-1,k-1],idx[i,j,k-1],idx[i,j,k],idx[i,j-1,k]);Q.append(q if u else q[::-1])
-                if u!=(f[i,j+1,k]>0):
-                    q=(idx[i-1,j,k-1],idx[i-1,j,k],idx[i,j,k],idx[i,j,k-1]);Q.append(q if u else q[::-1])
-                if u!=(f[i,j,k+1]>0):
-                    q=(idx[i-1,j-1,k],idx[i,j-1,k],idx[i,j,k],idx[i-1,j,k]);Q.append(q if u else q[::-1])
-    return V,Q
 @njit(cache=True)
 def _hash(a,b,c,s,n,o):
     for i in range(n):
