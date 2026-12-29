@@ -11,8 +11,9 @@ import {yawAt} from './real/bowl'
 import {paint} from './surfaces'
 
 const {round,max,min,floor,abs,PI,sin,cos}=Math
-export const brick=()=>paint('brick',0x968880),wood=0x2e2622,tar=()=>paint('timber',wood),white=()=>paint('steel',0xe6e7e4)
-const slab_=()=>paint('concrete',0xb9b2a5),edge=()=>paint('precast',0xd8b13c)
+export const brick=()=>paint('brick',0x90786a),wood=0x2e2622,tar=()=>paint('timber',wood),white=()=>paint('steel',0xe6e7e4)
+// Between full rows the concrete lies in the shade of legs and coats.
+const slab_=()=>paint('concrete',0x8f887c),edge=()=>paint('precast',0xd8b13c)
 // Where a house of brick leads down through the upper bank, where steps run between the benches, and how far from the middle the
 // marathon gate has the place to itself.
 export const gate=13.2,inside=7.7,holes=[4,8,12,16,20,24,28].flatMap(i=>[middle-i*bay,middle+i*bay]),aisles=[6,10,14,18,22,26,30].flatMap(i=>[middle-i*bay,middle+i*bay])

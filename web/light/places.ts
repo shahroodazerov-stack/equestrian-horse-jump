@@ -115,7 +115,7 @@ export const spots:Record<string,Spot>={
  hamburg:{plate:14,turn:-138,sun:[-138,50],rig:day(5.2,[1.05,1,.94],2.4,2.02,.0004,{relief:1,glare:1.1,even:.5,round:1.15,wooded:1}),clouds:[.26,.72,64],mood:{most:.90,nook:.55,fill:.54,leaf:.30,film:[.66,.85,.021,.86],blue:138}},
  // A quarter to six in the afternoon in the middle of June, by the shadow of the roof on the sand in photograph 0056. The sun stands
  // over the bow on the right: the far side and the right one are in the shade, the whole left one is lit. Clean air, small clouds.
- stockholm:{plate:45,turn:0,sun:[50.75,27.5],sand:[1.49,1.23,1.0],rig:day(5.6,[1.05,1,.94],1.9,1.95,.0005,{relief:1,polar:0,even:.25,glare:2.3}),clouds:[.14,.74],damp:.1,mood:{film:[.15,.85,.055,.88],contrast:1.10,sky:1.06,fill:.80,open:.90,balance:[1,1,1.01],blue:250,bed:[1.25,1.1,1.15]}},
+ stockholm:{plate:45,turn:0,sun:[50.75,27.5],sand:[1.46,1.23,1.03],rig:day(5.7,[1.07,1,.90],1.9,1.95,.0005,{relief:1,polar:0,milk:-.4,even:.25,glare:2.3}),clouds:[.14,.74],damp:.1,mood:{film:[.15,.85,.055,.88],contrast:1.10,sky:1.06,fill:.80,open:.90,balance:[1,1,1.01],blue:250,bed:[1.25,1.1,1.15]}},
  // Alpine air after a night of rain: nothing between the ring and the rock, cumulus with dark feet over the
  // ridge, and the sun from the right across the face of the mountains, so that every gully has its shade.
  stgallen:{plate:1,turn:60,sun:[-38,44],rig:day(5.7,[1.05,1,.93],2.4,1.48,.0004,{relief:1,glare:1.1,even:.5,round:1.15,wooded:1}),clouds:[.24,.62,64],mood:{most:.90,nook:.55,leaf:.26,balance:[1.02,1,1],fill:.54,film:[.78,.85,.021,.86],blue:134}},
