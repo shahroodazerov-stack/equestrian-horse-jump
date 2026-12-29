@@ -22,7 +22,8 @@ import {Leaves} from './planters-leaves'
 import {atWork} from './real/ring-crew'
 import {masts} from './real/masts'
 import {spot} from './real/spot'
-import {frame as tent} from './real/tent'
+import {pavilion} from './real/pavilion'
+import {works} from './real/works'
 import type {Built,Stage} from './real/stage'
 import {walk} from './real/terrace'
 import type {Kit} from './rome-timber'
@@ -48,7 +49,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  // The score board at the corner of the canal, a van beside it, and what the crew leaves about.
  {const f=new Face(b,-43.6,0,-70.6,.62),k=paint('steel',0x1b1e20);f.box(k,-2.9,2.9,2.2,5.5,-.35,.0,'');for(const s of [-1,1]){f.box(k,s*2.2-.1,s*2.2+.1,0,2.3,-.3,-.1,'b');b.bar(k,f.at(s*2.2,.1,-1.7),f.at(s*2.2,3.4,-.3),.08,.08)}}
  // The big white tent of the stables begins right behind the end of the stand and looks past it over the lawn.
- tent(b,55,.1,74,PI/2,30,14,{low,r,h:3.2,rise:2.5,bay:5,wall:0xf2f2ee})
+ {const w=works(stage,83);pavilion(w.k,{x:55,z:74,yaw:PI/2,ground:.1,long:30,wide:14,eave:3.2,rise:2.5,bay:5,sides:['white',['white','open','white'],['white','window','white','white','window','white'],'white'],tones:[0xf0f0eb,0xe8e8e1,0xf3f2ed],folds:.8,welds:true,inner:0x8f908b,under:false});w.end('Tent of the stables')}
  yield
  things.push(...atWork(stage,b,r))
  const frame=group(root);b.into(frame);settle(frame,{cell:70});yield

@@ -21,13 +21,15 @@ export const lining=(c=0x9a9b96)=>paint('canvas',c),within=(c=0xc4c5c0)=>paint('
 // open: nothing. rail: a railing. white: closed cloth. window: cloth with a clear window. glass: panes from the floor.
 // room: panes with a lit room behind. knee: white to the hip, open above it.
 export type Side='open'|'rail'|'white'|'window'|'glass'|'room'|'knee'
+// A side is one of these, or one for each of its bays, seen from outside and beginning on the left.
+export type Bays=Side|readonly Side[]
 export type Tent={
  x:number,z:number,yaw:number,long:number,wide:number,eave:number,rise:number,shape?:'gable'|'arch',
  // Cloth that keeps the light out has a dark inside, and a tent lined with it is a black room with people at its edge.
  inner?:number,
  bay?:number,ground?:number,floor?:number,skirt?:number,deck?:number,
  // Front, the end at +u, back, the end at -u.
- sides?:readonly [Side,Side,Side,Side],
+ sides?:readonly [Bays,Bays,Bays,Bays],
  // The triangle over an end: closed cloth, or panes. And what is written there: [end, text, height, colour, face].
  gable?:readonly [('white'|'glass'|'open')?,('white'|'glass'|'open')?],sign?:{end:1|-1,text:string,h:number,wide:number,face:string,ink:string,up?:number,draw?:(c:CanvasRenderingContext2D,w:number,h:number)=>void}[],
  // tones: cloths of different age, one picked for every bay and slope of the roof. tied: a pair of white curtains at every post of the front.
@@ -86,10 +88,10 @@ export function pavilion(k:Works,p:Tent){
  // Eave rails with the gutter cloth hung in them.
  for(const s of [-1,1]){f.box(white(),-L,L,E-.16,E+.05,s<0?-W-.03:W,s<0?-W:W+.03);if(!low)b.pipe(white(),[f.at(-L-over,E-over*p.rise/W-.02,s*(W+over)),f.at(L+over,E-over*p.rise/W-.02,s*(W+over))],.028,6)}
  // Walls. g looks out of a side, half is half its length, tops give the height over u.
- const wall=(g:Face,half:number,kind:Side,bays:number)=>{
+ const wall=(g:Face,half:number,row:Bays,bays:number)=>{
   const d=2*half/bays,H=E-.14
   for(let i=0;i<bays;i++){
-   const a=-half+i*d+.07,c=a+d-.14,mid=(a+c)/2
+   const kind=typeof row==='string'?row:row[i%row.length],a=-half+i*d+.07,c=a+d-.14,mid=(a+c)/2
    if(kind==='white'||kind==='window'){
     if(low){g.sheet(C,a-.07,.02,c+.07,H,-.02,'v');b.quad(within(p.inner),g.at(c+.07,.02,-.04),g.at(a-.07,.02,-.04),g.at(a-.07,H,-.04),g.at(c+.07,H,-.04),g.way(0,1))}
     else{
@@ -150,7 +152,7 @@ export function pavilion(k:Works,p:Tent){
  if(p.floor){const S=paint('timber',p.skirt??0xe9e7df);f.box(S,-L-.06,L+.06,-p.floor,-.04,-W-.06,W+.06,'bt');f.box(paint('timber',p.deck??0x8d8a83),-L-.08,L+.08,-.05,0,-W-.08,W+.08,'b')}
  else if(p.deck!==undefined)f.box(paint('timber',p.deck),-L,L,0,.06,-W,W,'b')
  // Light under it: what comes in through the open sides, and a little through the cloth.
- const gone=(kind:Side)=>kind==='open'||kind==='rail'?1:kind==='knee'||kind==='glass'||kind==='room'?.62:kind==='window'?.25:.04,through=sides.map(gone),c=cos(p.yaw),s=sin(p.yaw)
+ const gone=(kind:Side)=>kind==='open'||kind==='rail'?1:kind==='knee'||kind==='glass'||kind==='room'?.62:kind==='window'?.25:.04,through=sides.map(q=>typeof q==='string'?gone(q):q.reduce((a,x)=>a+gone(x),0)/q.length),c=cos(p.yaw),s=sin(p.yaw)
  k.shades.push((X,Y,Z,ny)=>{
   const dx=X-p.x,dz=Z-p.z,u=c*dx-s*dz,o=s*dx+c*dz;if(abs(u)>L-.005||abs(o)>W-.005||Y<y-.02)return
   const top=y+E+h(abs(o)/W);if(Y>top+.3||Y>top-.12&&ny>.02)return

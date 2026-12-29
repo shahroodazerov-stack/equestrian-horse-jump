@@ -263,10 +263,16 @@ function beyond(s:Stage){
    print.quad(f.at(u0,22.6,o+.5),f.at(u1,22.6,o+.5),f.at(u1,27.8,o+.5),f.at(u0,27.8,o+.5),n);for(let i=0;i<11;i++){const u=u0+(u1-u0)*(i+.5)/11;b.pipe(rib,[f.at(u,22.1,o),f.at(u,25.2,o+.3)],.06,4)}}
   // The arcade under it, far longer than the house, with a dark opening in every bay.
   f.box(stone,-104,half+26,-1,5.3,-30,1.6,'b');for(let i=0,n=low?20:46;i<n;i++){const u=-102+i*(half+126)/n;f.box(hole,u+.7,u+(half+126)/n-.9,.2,4.1,1.55,1.66,'k')}f.box(grey,-104.2,half+26.2,5.1,5.6,-30,2.2,'')
-  // To the left of it the large hall in blue, a plain box on the same base.
-  f.box(paint('sheet',0x1f3f8c),-222,-109,-2,12.6,-62,1.2,'b');f.box(paint('sheet',0x8b7d68),-222,-109,12.6,12.9,-62,1.3,'');f.box(paint('sheet',0x9a9d9b),-222,-109,-2,1.2,1.2,1.5,'b');for(let i=0;i<(low?3:9);i++)f.box(grey,-215+i*12,-211+i*12,12.9,14.4,-40+7*sin(i*2),-34+7*sin(i*2),'b')
-  // At the right end the offices: three storeys in green glass.
-  {const q=new Face(b,...f.at(half+38,0,-8),f.yaw),G=[0x3d5a45,0x4a6a4e,0x35503f].map(c=>paint('glass',c));q.box(paint('sheet',0x5d6f5a),-25,25,-1,17.4,-34,0,'b');for(let j=0;j<3;j++)for(let i=0,n=low?6:17;i<n;i++)q.sheet(G[(i*2+j)%3],-25+50*i/n+.05,4.2+j*4.3,-25+50*(i+1)/n-.05,7.7+j*4.3,.03);q.turned(-25,0,-17,-PI/2).sheet(G[1],-16,4,16,16.6,.03)}}
+  // To the left of it the large hall in blue, ribbed sheet with a dark joint every six metres, a strip of windows under the eaves, doors for lorries in the base.
+  f.box(paint('sheet',0x1f3f8c),-222,-109,-2,12.6,-62,1.2,'b');if(!low){for(let i=0;i<=80;i++)f.box(paint('sheet',i%4?0x25499b:0x16306e),-222+i*113/80-.09,-222+i*113/80+.09,1.2,12.6,1.2,i%4?1.34:1.26,'ktb');for(let i=0;i<19;i++){f.box(paint('steel',0x8d9296),-220.4+i*5.95,-215.6+i*5.95,9.9,11.5,1.2,1.42,'k');f.sheet(paint('mirror',0x44525c),-220.25+i*5.95,10.02,-215.75+i*5.95,11.38,1.45)}for(let i=0;i<7;i++){f.box(paint('sheet',0xb9bdbb),-214+i*15.5,-209.6+i*15.5,-.6,4.2,1.2,1.4,'k');for(let e=0;e<8;e++)f.box(paint('sheet',0xa4a9a7),-213.9+i*15.5,-209.7+i*15.5,-.5+e*.58,-.42+e*.58,1.4,1.46,'k')}}f.box(paint('sheet',0x8b7d68),-222,-109,12.6,12.9,-62,1.3,'');f.box(paint('sheet',0x9a9d9b),-222,-109,-2,1.2,1.2,1.5,'b');for(let i=0;i<(low?3:9);i++)f.box(grey,-215+i*12,-211+i*12,12.9,14.4,-40+7*sin(i*2),-34+7*sin(i*2),'b')
+  // At the right end the offices (0620): a cube of three storeys that floats on a base set back under it, green glass behind slats of bronze, moss on the roof.
+  {const q=new Face(b,...f.at(half+38,0,-8),f.yaw),G=[0x2f4a3c,0x375544,0x2b4337,0x3f5d4a].map(c=>paint('mirror',c)),band=paint('sheet',0x34402f),slat=paint('steel',0x59614a),base=paint('render',0x8d8f8a),V=4.0
+   q.box(base,-21.5,21.5,-1,V,-31,-3,'b');for(let i=0,n=low?5:12;i<n;i++)q.sheet(G[i%4],-20.5+i*41/n,.1,-20.5+(i+.82)*41/n,3.4,-2.95);for(const u of [-22.5,-11.2,0,11.2,22.5])for(const o of [-.9,-33.1])b.pipe(base,[q.at(u,-1,o),q.at(u,V,o)],.34,low?6:10)
+   q.box(band,-25,25,V,V+.02,-34,0,'t');q.box(paint('sheet',0x6d7446),-24.7,24.7,17.3,17.36,-33.7,-.3,'b')
+   for(const [g,L] of [[q,50],[q.turned(-25,0,-17,-PI/2),34],[q.turned(25,0,-17,PI/2),34]] as const){const m=round(L/(low?5:1.42));g.box(band,-L/2,L/2,V,V+.55,-.3,.04,'k');g.box(band,-L/2-.1,L/2+.1,17.0,17.75,-.5,.12,'')
+    for(let j=0;j<3;j++){const v=V+.55+j*4.2;for(let i=0;i<m;i++){const t=.90+.24*lot([i,j,round(L)],6);b.hue=[t,t,t];g.sheet(G[(i*3+j*2+floor(5*lot([i>>1,j,2],3)))%4],-L/2+i*L/m,v,-L/2+(i+1)*L/m,v+3.75,-.06)}b.hue=undefined;g.box(band,-L/2,L/2,v+3.75,v+4.2,-.3,.05,'k')
+     if(!low){for(let i=0;i<=m;i++)g.box(slat,-L/2+i*L/m-.025,-L/2+i*L/m+.025,v,v+3.75,-.06,.05,'ktb');for(let e=0;e<4;e++)g.box(slat,-L/2,L/2,v+.45+e*.95,v+.53+e*.95,.12,.42,'k')}}}
+   for(const [u,o,w] of [[-12,-14,6],[4,-20,9],[15,-10,4]] as const){q.box(paint('sheet',0x9ba09c),u-w/2,u+w/2,17.4,19.2,o-2.2,o+2.2,'b');if(!low)for(let i=0;i<6;i++)q.box(slat,u-w/2+.1,u+w/2-.1,17.6+i*.26,17.7+i*.26,o+2.2,o+2.28,'k')}}}
  end('Across the motorway')
 }
 function* build(s:Stage):Generator<undefined,Built,undefined>{
