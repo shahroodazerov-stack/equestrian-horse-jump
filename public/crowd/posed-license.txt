@@ -1,0 +1,5 @@
+crowd/posed-warm.* and crowd/posed-cool.* are adapted from "HSRD-100: 100 High-Quality 3D Human Scans Dataset" by Digital Reality Lab
+(Human Scan Repository, https://humanscanrepository.com/), https://huggingface.co/datasets/digitalrealitylab/HSRD-100
+
+Licensed under Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Changes: fewer triangles, a new layout of the pictures, makers' signs and prints painted over, masks for other colours of the clothes.

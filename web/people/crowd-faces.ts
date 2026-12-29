@@ -7,7 +7,7 @@ import {floorOf} from '../../content/small'
 import type {Guest} from './crowd-parties'
 import {pairFrom} from './crowd-parties'
 import type {ScanName,Wear} from './crowd-scans'
-import {colourFor,coolness,dressOf,indoors} from './crowd-wardrobe'
+import {colourFor,coolness,dressOf,indoors,placeOf} from './crowd-wardrobe'
 
 const {hypot,min,max,floor,sin,abs}=Math
 const part=(x:number)=>x-floor(x)
@@ -38,9 +38,11 @@ export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest
    const films=g.does==='tripod'||g.does==='shoulder';wears.push(films?'headset':'badge');if(!roof&&own<.55)wears.push('cap')
    // Nobody goes down on one knee in the sand in the summer top and ballet shoes.
    const down=g.job==='kneels'||g.does==='low',s=ask(g,cool>1.6?['nathan','manuel']:down?['nathan','manuel','shorts']:['nathan','manuel','shorts','sophia'],own).scan;g.does??=g.job==='press'?'snaps':'low'
-   take(g,s,{job:'hand',...(s==='sophia'?{}:{cloth:films?ink:[ink,navy,stone,olive,0x54606b][floor(q*5)]}),alt:s==='shorts'?[khaki,ink,navy][floor(q*3)]:[denim,ink,khaki,stone][floor(part(q*7)*4)],wears,mane:maneOf(s,part(own*23.3)),hat:[[ink,ink],[navy,navy],[stone,stone],[khaki,navy]][floor(part(own*31)*4)] as [number,number]})
+   take(g,s,{job:'hand',cloth:films?ink:[ink,navy,stone,olive,0x54606b][floor(q*5)],alt:s==='shorts'?[khaki,ink,navy][floor(q*3)]:[denim,ink,khaki,stone][floor(part(q*7)*4)],wears,mane:maneOf(s,part(own*23.3)),hat:[[ink,ink],[navy,navy],[stone,stone],[khaki,navy]][floor(part(own*31)*4)] as [number,number]})
    return
   }
+  // Behind the camera on its pedestal: black, a headset, and nothing to do until the bell.
+  if(g.role==='tv'&&g.job==='waits'){const s=ask(g,['nathan','manuel'],own).scan;take(g,s,{job:'hand',does:(['pocket','behind',undefined] as const)[floor(q*3)],cloth:ink,alt:[ink,khaki,denim][floor(part(q*7)*3)],wears:own<.5&&!roof?['headset','cap','badge']:['headset','badge'],mane:maneOf(s,part(own*23.3)),hat:[ink,ink]});return}
   // The steward at the gate is dressed for the show, everybody else for the work.
   if(g.does==='radio'){take(g,ask(g,smart,own).scan,{wears:sun?['glasses','badge']:['badge'],mane:maneOf('eric',part(own*23.3))});return}
   if(g.job==='hand'||g.job==='crew'){
@@ -49,7 +51,7 @@ export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest
    const {scan:s,far}=ask(g,afoot.filter(s=>s!=='sophia'),own)
    // Four men wait in one corner and there are only two of these: whoever else stands in the same picture is somebody else in the same shirt
    // (crowd-public.ts). The one in shorts had his hands in his pockets when he was photographed: dyed, he shows it at the collar and the hips.
-   if(far<26&&!g.has){g.twin=true;g.cloth=crew?.top??g.cloth;g.legs=crew?.legs;return}
+   if(far<26&&(!g.has||g.has==='seat'&&g.job==='hand')){g.twin=true;g.cloth=crew?.top??g.cloth;g.legs=crew?.legs;return}
    if(g.job==='hand')g.does??=([undefined,'behind','pockets','pocket','hips','behind','pockets'] as const)[floor(part(own*47.3)*7)]
    take(g,s,{cloth:crew?.top??g.cloth,alt:crew?.legs??[denim,khaki,ink,denim,stone][floor(q*5)],wears,mane:maneOf(s,part(own*23.3)),hat:crew?.cap??[g.cloth,g.cloth]})
   }else if(g.job==='groom'&&g.has!=='case')take(g,ask(g,['manuel','nathan'],own).scan,{cloth:[navy,olive,0x7a2f34,0x39465a][floor(q*4)],wears:own<.4&&!roof?['cap']:[],hat:[navy,navy]})
@@ -64,7 +66,8 @@ export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest
  const open=list.map((g,i)=>({g,i,d:g.role==='waiter'||g.job||g.gear||g.under||g.size<.86||g.sheet==='rail'&&(g.who??0)>=pairFrom||g.walk?99:near(g)})).filter(o=>o.d<26).sort((a,b)=>a.d-b.d),gone=new Set<number>()
  for(const {g,i,d} of open){
   if(gone.size>=facesMost)break
-  const own=part(sin(g.phase*37.7+g.x*3.1+g.z*1.7)*24634.6345),q=part(own*13.7),r=part(own*29.3),pool=cool>1.7?guests.filter(s=>!summer.has(s)||r<.3&&s!=='shorts'):cool>1.05?guests.filter(s=>s!=='shorts'):guests
+  // Nobody goes to a beach in a waistcoat or a blazer.
+  const own=part(sin(g.phase*37.7+g.x*3.1+g.z*1.7)*24634.6345),q=part(own*13.7),r=part(own*29.3),pool=cool>1.7?guests.filter(s=>!summer.has(s)||r<.3&&s!=='shorts'):cool>1.05?guests.filter(s=>s!=='shorts'):cool<.35&&g.role!=='loge'&&!(placeOf(c).smart??0)?guests.filter(s=>!smart.includes(s)):guests
   const {scan,far}=ask(g,pool,own);if(far<(g.sheet==='seated'?4.6:6.5))continue
   // Half of them keep what they came in. The others have been to another shop.
   const other=q<.58,legs=[navy,navy,ink,ink,khaki,khaki,stone,chalk,olive][floor(part(own*41.7)*9)]

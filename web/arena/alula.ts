@@ -24,7 +24,7 @@ const tracks:readonly Road[]=[
 // Without its landscape (in a test of the stands alone) the ground is flat.
 const level_=(x:number,z:number)=>{const p=placeOf('alula');return p?height(p,x,z):0}
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
- const q=new Signs();crags(s.sc,'alula',{low:s.low,murk:1.3,suns:[[-61,33],[-38,14]],late:.42,stone:[.350,.236,.150],bare:[.252,.177,.097],top:[.40,.265,.15],scree:[.62,.48,.33]});yield
+ const q=new Signs();crags(s.sc,'alula',{low:s.low,murk:1.3,suns:[[-61,33],[-38,14]],late:.26,stone:[.338,.238,.160],bare:[.262,.173,.090],top:[.40,.265,.15],scree:[.62,.48,.33]});yield
  ring(s,q);yield
  const sails=terrace(s,q);yield
  const screens=yard(s,q);q.print.into(group(s.sc),'Boards and cloths');yield
@@ -34,4 +34,4 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  return {screens,things:atWork(s),step:q=>{go(q[0]/120);sails(q[0]/120)}}
 }
 const render=2,gravel=9
-export const alula:Setting={fair:null,whole,land:{earth:0xcbaa7c,field:0xbf9a67,house:{kind:0,walls:[[render,0xc9a57c]],roofs:[[gravel,0xc4a077]],trim:[0xd9bb92],storey:3.2,pitch:.02}}}
+export const alula:Setting={fair:null,whole,land:{earth:0xc6a77e,field:0xbf9a67,house:{kind:0,walls:[[render,0xc9a57c]],roofs:[[gravel,0xc4a077]],trim:[0xd9bb92],storey:3.2,pitch:.02}}}

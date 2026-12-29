@@ -31,6 +31,9 @@ import {distant,turfed} from './sward'
 import {hedge} from './ring-props'
 import {paint,settle} from './surfaces'
 import {vista} from './vista'
+import {aloft} from './real/aloft'
+import {strolls} from './real/passing'
+import {standing} from './real/lawn-blades'
 
 const {PI,sin,cos,round,max,min}=Math
 type P2=readonly [number,number]
@@ -92,13 +95,14 @@ export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
  // ---- the mountains, and nothing of the horizon that every other place has ----
  // The rock is as light as it is, the wood under it a third as light as the sand of the ring, as in the photographs.
  const far=group(s.root),old=sc.getObjectByName('Surveyed horizon');if(old)old.visible=false
- vista(far,'rio',{name:'Range beyond',low,sun,murk:2.2,k:4.6,mist:.8,damp:160,only:[0]});vista(far,'rio',{name:'Corcovado',low,sun,murk:2.2,k:1.35,mist:1.0,damp:90,tint:[1.5,1.5,1.45],wood:[.52,.60,.66],loose:.72,only:[1]});vista(far,'rio',{name:'Cantagalo',low,sun,murk:2.2,k:1.45,mist:1.0,damp:90,tint:[1.42,1.42,1.36],wood:[.52,.60,.66],loose:.72,only:[2]});redeemer(far,low,night);yield
+ vista(far,'rio',{name:'Range beyond',low,sun,murk:1.1,k:4.6,mist:.8,damp:160,only:[0]});vista(far,'rio',{name:'Corcovado',low,sun,murk:1.1,k:1.0,mist:1.0,damp:90,tint:[.86,.86,.88],wood:[.52,.67,.60],loose:.66,only:[1]});vista(far,'rio',{name:'Cantagalo',low,sun,murk:1.1,k:1.45,mist:1.0,damp:90,tint:[1.42,1.42,1.36],wood:[.52,.60,.66],loose:.72,only:[2]});redeemer(far,low,night);yield
  // ---- the ground: lawn before the house and in the garden at the far end, gravel and paving between, the sand of the other ring ----
- const grass=turfed('guanabara',{wild:.14,mown:0}),S=paint('stone',0x8d8273),A=paint('concrete',0x5d5b57)
+ const grass=turfed('guanabara',{wild:.42,mown:0,lawn:0x5c7236}),S=paint('stone',0x8d8273),A=paint('concrete',0x5d5b57)
  // Where one walks lies crushed stone, grey from the shoes of a hundred years. The lawn has a kerb, limed once a season.
  const gravel=sanded({colour:0x9a9082,ridden:.12,damp:.45,big:.55}),before=curved([[-47.2,48.4],[-44,48.9],[-40.6,50.2],[-38.1,52.2],[-37.2,54.6],[-38.2,57.3],[-41.2,59],[-47.2,59.4]])
  const earth=paint('stone',0x8d7a66),Y=terrace,bank=(line:readonly P2[])=>{for(let i=1;i<line.length;i++){const [p,q]=[line[i-1],line[i]];b.quad(earth,[p[0],-.05,p[1]],[q[0],-.05,q[1]],[q[0]-.25,Y+.02,q[1]],[p[0]-.25,Y+.02,p[1]])}}
- for(const [name,edge,y] of [['Lawn along the rail',[[-33.9,-9.5],[-33.2,5],[-33.4,46],[-34.4,46],[-34.4,-9]],Y+.02],['Lawn before the left wing',before,Y+.03],['Garden',[[-52,-8],[-34.4,-3],[-32.6,-11],[-30.6,-25.4],[-26.6,-34.4],[-20,-40.4],[-22,-47],[-34,-44],[-42,-31],[-54,-20]],.03],['Strip between the rings',[[-29.4,61.6],[19,61.6],[19,66.6],[-26,68.4],[-28.6,66]],.03],['Verge',[[29.6,60],[36,50],[36,38],[33.2,13],[29.4,-5],[31,-22],[44,-16],[46,60],[40,72]],.03],['Bank at the far end',[[-20,-40.4],[-12,-43],[-2.6,-43.2],[8,-39.4],[18.2,-30.4],[25.4,-18.8],[31,-22],[26,-40],[8,-52],[-14,-50]],.03]] as [string,P2[],number][])sheet(s,grass,edge,y,name)
+ const lawns=[['Lawn along the rail',[[-33.9,-9.5],[-33.2,5],[-33.4,46],[-34.4,46],[-34.4,-9]],Y+.02],['Lawn before the left wing',before,Y+.03],['Garden',[[-52,-8],[-34.4,-3],[-32.6,-11],[-30.6,-25.4],[-26.6,-34.4],[-20,-40.4],[-22,-47],[-34,-44],[-42,-31],[-54,-20]],.03],['Strip between the rings',[[-29.4,61.6],[19,61.6],[19,66.6],[-26,68.4],[-28.6,66]],.03],['Verge',[[29.6,60],[36,50],[36,38],[33.2,13],[29.4,-5],[31,-22],[44,-16],[46,60],[40,72]],.03],['Bank at the far end',[[-20,-40.4],[-12,-43],[-2.6,-43.2],[8,-39.4],[18.2,-30.4],[25.4,-18.8],[31,-22],[26,-40],[8,-52],[-14,-50]],.03]] as [string,P2[],number][];for(const [name,edge,y] of lawns)sheet(s,grass,edge,y,name)
+ standing(s,f,'rio',lawns.map(l=>[l[1],l[2]] as const),{reach:6,most:60000,tall:1.15,leaves:1.4,tint:[.92,.90,.95],worn:(x,z)=>x<-34.2&&z>-8?0:.35*Math.exp(-(((x+33)/.7)**2))})
  sheet(s,gravel,[[-49,46],[-34.2,46],[-33.4,50.6],[-32.2,56.6],[-36,59.6],[-49,59.6]],Y,'Forecourt');level(k,S,[[-49,-3],[-34.4,-3],[-34.4,46],[-49,46]],Y);bank([[-33.4,-9.5],[-33,5],[-33.1,46],[-33.1,50.6],[-32,56.6],[-35.8,59.8]]);bank([[-49.2,59.6],[-35.8,59.8]]);sheet(s,gravel,[[-33.2,56.4],[-31.6,56.4],[-27.6,60.5],[-27,62],[-26,68.6],[-34,69],[-58,66],[-58,59.4],[-37,59.4]],.04,'Way to the rings');{const L=paint('render',0xc9c5ba),n=before.length;for(let i=0;i<n;i++){const p=before[i],q=before[(i+1)%n];if(p[0]<-46.6&&q[0]<-46.6)continue;const d=Math.hypot(q[0]-p[0],q[1]-p[1]),u=(q[1]-p[1])/d*.075,v=-(q[0]-p[0])/d*.075,h=Y+.075+.012*lot(i,38),l=Y-.02;b.quad(L,[p[0]-u,h,p[1]-v],[p[0]+u,h,p[1]+v],[q[0]+u,h,q[1]+v],[q[0]-u,h,q[1]-v]);b.quad(L,[p[0]+u,h,p[1]+v],[p[0]+u,l,p[1]+v],[q[0]+u,l,q[1]+v],[q[0]+u,h,q[1]+v]);b.quad(L,[q[0]-u,h,q[1]-v],[q[0]-u,l,q[1]-v],[p[0]-u,l,p[1]-v],[p[0]-u,h,p[1]-v])}}level(k,A,[[-57,-7],[-52,-8],[-54,-20],[-42,-31],[-34,-44],[-22,-47],[-22,-51],[-37,-48.6],[-46,-34],[-60,-20]],.04)
  level(k,paint('concrete',0xb7a78f),[[19,60.6],[28,60.6],[30.4,63],[34,74],[19,70],[19,66.6]],.02);yield
  const west=[[-57,69.4],[-62,80],[-43.7,160.5],[-31.3,167.3],[-16.8,168.4],[25.6,152.3],[37.7,143],[40.4,123.8],[39,105],[34,75.4],[19,70.4]] as const
@@ -108,7 +112,7 @@ export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
  rail(k,f,.4,NW-6);wicket(k,...gap(NW-4.7),2.5);rail(k,f,NW-3.4,MID-1.1);wicket(k,...gap(MID),2.0);rail(k,f,MID+1.1,G1-.2);rail(k,f,at(19,60),all-.3,false)
  clippedHedge(g,f,NW-3,MID-1.3);clippedHedge(g,f,MID+1.3,NE-12,.8,.6);if(!low)clippedHedge(g,f,NE,E0+8,.95,.8);yield
  // Cloth with the names of the houses, laced to the posts on the side of the sand: navy, green, white.
- const firm=(i:number)=>[plain(0,blue,'#eef0f2'),plain(1,'#0f5a45','#f1f3ee'),plain(3,blue,'#eef0f2'),plain(2,'#eceae3',blue),plain(0,'#0f5a45','#f1f3ee'),plain(1,blue,'#eef0f2')][((i%6)+6)%6],cloth=(from:number,to:number,o:number,skip:(i:number)=>boolean)=>{const n=max(1,round((to-from)/4.7)),w=(to-from)/n;for(let i=0;i<n;i++)if(!skip(i))boards(k,f,{from:from+i*w+.03,to:from+(i+1)*w-.03,h:.80,y:.16,wide:w,out:-.045,thick:.02,back:0x22304f,face:()=>firm(i+o)})}
+ const firm=(i:number,worn=0)=>{const [n,paper,ink]=([[0,blue,'#eef0f2'],[1,'#0f5a45','#f1f3ee'],[3,blue,'#eef0f2'],[2,'#eceae3',blue],[0,'#0f5a45','#f1f3ee'],[1,blue,'#eef0f2']] as [number,string,string][])[((i%6)+6)%6];return plain(n,paper,ink,768,128,worn)},cloth=(from:number,to:number,o:number,skip:(i:number)=>boolean)=>{const n=max(1,round((to-from)/4.7)),w=(to-from)/n;for(let i=0;i<n;i++)if(!skip(i))boards(k,f,{from:from+i*w+.03,to:from+(i+1)*w-.03,h:.80,y:.16,wide:w,out:-.045,thick:.02,back:0x22304f,face:()=>firm(i+o,1+(i*5+o)%3)})}
  cloth(NW+.5,MID-1.3,0,()=>false);cloth(MID+1.3,HS+4,3,i=>i===4);cloth(HS+6,NE,2,i=>i===2||i===3);cloth(NE,E0,1,i=>i%5===4);cloth(E0,SE,4,i=>i===3);cloth(SE,SW,0,i=>i%7===5);cloth(at(17.5,60),all-6,3,i=>i===1);yield
  // ---- the house, its sheets, the poles with the colours of the club ----
  clubhouse(k,g,dine,night);yield;sheets(k,dine,night);yield
@@ -133,8 +137,11 @@ export const rio:Setting={fair:null,land:{earth:0xb08a68,plants:[
  const spots=heapsOf(s.c).map(h=>[h.x,h.z] as const)
  const sway=palms(s,stems.map(q=>({...q,dark:q.kind==='coconut'?.26:q.kind==='royal'?.24:0,tint:night?[.62,.82,.45] as const:undefined})));masts(sc,floods.rio.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.9,pole:'lattice' as const,foot:.46,neck:.36,colour:0xc6cacb,lamps:{cols:6,rows:4,gap:[1.06,.94] as const,size:.66},dead:x<0?[9]:[20]})),{lit:night,low});yield
  // ---- who works here on a Saturday: two cameras, the crew with its poles in the bend, a judge at the gate ----
- const kit:Put[]=[],e=edge(f),by=(x:number,z:number,d:number,turn=0)=>e.at(at(x,z),d,turn);tv(k,kit,...by(33.6,30,-1.5,.2),3,{kind:'tripod',shade:true});tv(k,kit,...by(-26.6,-31,-1.4,-.3),7,{kind:'tripod',alone:true});crewCorner(k,kit,...by(-21,-37.2,-1.7,.2),5,{people:4,poles:[0xf4f4f1,0x1f4c9a],barrow:true});crewCorner(k,kit,...by(-32.2,13,-1.5,-.1),9,{people:3,barrow:false});press(k,kit,...by(-28.6,58.4,-1.2,.2),3,3);steward(k,kit,...by(17.6,60,1.1,.3),4,{shade:0xefefe9})
+ const kit:Put[]=[],e=edge(f),by=(x:number,z:number,d:number,turn=0)=>e.at(at(x,z),d,turn);tv(k,kit,...by(33.6,30,-1.5,.2),3,{kind:'camera',shade:true});tv(k,kit,...by(-26.6,-31,-1.4,-.3),7,{kind:'camera',alone:true});crewCorner(k,kit,...by(-21,-37.2,-1.7,.2),5,{people:4,poles:[0xf4f4f1,0x1f4c9a],barrow:true});crewCorner(k,kit,...by(-32.2,13,-1.5,-.1),9,{people:3,barrow:false});press(k,kit,...by(-28.6,58.4,-1.2,.2),3,3);steward(k,kit,...by(17.6,60,1.1,.3),4,{shade:0xefefe9})
  for(const [x,z] of [[-32.2,30],[33.9,38],[25.4,-14],[-8,-41.7]] as const)mike(k,...by(x,z,-.5));for(const [x,z] of [[33.2,26],[-30.4,-18]] as const)remote(k,...by(x,z,.14),1.0,x);for(const [x,z,yaw] of [[18.4,61.8,2.8],[-35,58.4,2.2]] as const)speaker(k,kit,x,z,yaw);tap(kit,33.2,-3.6,-1.2);gear(s,kit);const inside=(x:number,z:number,d:number,r:number,h:number)=>{const [a,c]=by(x,z,d);return {x:a,z:c,r,h}}
  end('Sociedade Hípica');g.end();t.end()
- return {screens:[wall],step:q=>{sway?.(q[0]/120);flags(q[0])},things:[inside(33.6,30,-1.5,1,2),inside(-26.6,-31,-1.4,.9,1.8),inside(-21,-37.2,-1.8,2.7,1.6),inside(-32.2,13,-1.6,2.4,1.6),inside(-28.6,58.4,-1.2,1.6,1.7),...spots.map(([x,z])=>({x,z,r:1.4,h:1.2}))]}
+ // From the cars in the garden to the house and back, along the poles.
+ strolls(sc,[{way:Array.from({length:9},(_,i)=>[-37.6+18.6*i/8,-41.4-10*sin(i/8*1.35)] as const),y:.03,n:6,wide:.7}],{low,seed:23})
+ const air=aloft(s,'rio')
+ return {screens:[wall],step:q=>{sway?.(q[0]/120);flags(q[0]);air(q[0])},things:[inside(33.6,30,-1.5,1,2),inside(-26.6,-31,-1.4,.9,1.8),inside(-21,-37.2,-1.8,2.7,1.6),inside(-32.2,13,-1.6,2.4,1.6),inside(-28.6,58.4,-1.2,1.6,1.7),...spots.map(([x,z])=>({x,z,r:1.4,h:1.2}))]}
 }}

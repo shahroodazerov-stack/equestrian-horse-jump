@@ -203,11 +203,11 @@ export class Leaves{
  }
  // One flower, or one head of them, photographed whole: the picture lies on a low cup whose rim is cut out petal by
  // petal. `cup` is how high its middle stands against its shoulder: a rose sinks in there, a daisy rises.
- bloom(name:Sprig,x:number,y:number,z:number,r:number,n:P3,o:Card&{cup?:number,which?:number,ball?:boolean}={}){
-  const all=heads[name]!,[cx,cy,cr]=all[o.which??((this.r()*min(3,all.length))|0)],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,N=this.fine<.62?5:6,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,own=this.r()*6.3,mid=o.cup??.5
+ bloom(name:Sprig,x:number,y:number,z:number,r:number,n:P3,o:Card&{cup?:number,which?:number,ball?:boolean,ring?:number,sides?:number}={}){
+  const all=heads[name]!,[cx,cy,cr]=all[o.which??((this.r()*min(3,all.length))|0)],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,N=o.sides&&!this.low?o.sides:this.fine<.62?5:6,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,own=this.r()*6.3,mid=o.cup??.5
   q.setFromUnitVectors(v.set(0,0,1),w.set(...n).normalize())
   const put=(f:number,a:number,h:number,U:number,l:number)=>{const X=f*cos(turn+a),Y=f*sin(turn+a);v.set(r*X,r*Y,r*h).applyQuaternion(q);this.pos.push(x+v.x,y+v.y,z+v.z);v.set(X*1.05,Y*1.05,.62+.3*h).normalize().applyQuaternion(q);this.nor.push(v.x*.85+n[0]*.15,v.y*.85+n[1]*.15+.10,v.z*.85+n[2]*.15);this.uv.push((X0+(cx+cr*U*cos(own+a))*S0)/wide,1-(Y0+(cy+cr*U*sin(own+a))*S0)/high);this.col.push(c.r,c.g,c.b);this.leaf.push(ao*l,o.sway??.25,1,o.dull??0)}
-  put(0,0,mid,0,.90);if(!this.low)for(let k=0;k<N;k++)put(.58*(.94+.12*this.r()),2*PI*(k+.5)/N,.42,.58,1);for(let k=0;k<N;k++)put((o.ball?1:1.06)*(.94+.12*this.r()),2*PI*k/N,(o.ball?.02:-.14)+.16*(this.r()-.5),o.ball?.90:1.10,.70)
+  put(0,0,mid,0,.90);if(!this.low)for(let k=0;k<N;k++)put(.58*(.94+.12*this.r()),2*PI*(k+.5)/N,o.ring??.42,.58,1);for(let k=0;k<N;k++)put((o.ball?1:1.06)*(.94+.12*this.r()),2*PI*k/N,(o.ball?.02:-.14)+.16*(this.r()-.5),o.ball?.90:1.10,.70)
   // A rose is as deep as it is wide: below the shoulder the outer petals run in again to the stalk.
   const deep=o.ball&&!this.low&&this.fine>.62;if(deep)for(let k=0;k<N;k++)put(.46,2*PI*(k+.5)/N,-.58,.66,.40)
   if(this.low)for(let k=0;k<N;k++)this.idx.push(base,base+1+k,base+1+(k+1)%N)

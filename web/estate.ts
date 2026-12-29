@@ -1,6 +1,7 @@
 // The ground around a surveyed arena: the real buildings, roads, water and
 // trees, each where the map has them. The files come from tools/assets/places.
 // Sun and sky light them with the same photograph as the ring.
+import {flecks} from './nature/flecks'
 import * as T from 'three'
 import {V,rand,clip} from './mesh'
 import {styles,type Style,type Region} from './estate-styles'
@@ -61,7 +62,7 @@ const linear=(hex:string|number)=>new T.Color(hex)
 const named:Record<string,string>={white:'#e8e6df',grey:'#8d8d8a',gray:'#8d8d8a',beige:'#d9c8a4',yellow:'#dcc07a',brown:'#7a5a44',red:'#96483a',brick:'#96503f',black:'#33333a',green:'#6f8468',blue:'#7f97ac',orange:'#c98b58',cream:'#e6dabb',silver:'#b4b8ba',pink:'#d9aba0'}
 const eyes=[-75,75].flatMap(x=>[0,60].flatMap(y=>[-85,85].map(z=>[x,y,z])))
 let spare=false
-function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=false){
+function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=false,dim=1){
  const seed=r(),q=b.p.map(v=>v*scale),n=q.length/2,h=b.h*scale,low=b.b*scale,y=b.y*scale
  let area=0;for(let i=0;i<n;i++){const j=(i+1)%n;area+=q[2*i]*q[2*j+1]-q[2*j]*q[2*i+1]}
  if(area<0){const p:number[]=[],s:number[]=[];for(let i=n-1;i>=0;i--){p.push(q[2*i],q[2*i+1]);s.push(b.s?.[i]??0)}q.splice(0,q.length,...p);b={...b,s}}
@@ -152,12 +153,12 @@ function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=fals
   if(parapet>.2*scale){const p=ring(.28*scale),o=ring(0);for(let i=0;i<n;i++){const j=(i+1)%n,l=len[i]||1;quad([[o[i][0],y+h,o[i][1]],[o[j][0],y+h,o[j][1]],[p[j][0],y+h,p[j][1]],[p[i][0],y+h,p[i][1]]].reverse(),[0,1,0],[[0,0],[l,0],[l,.3],[0,.3]].reverse(),l,1,-2,4,trim,[])}}
   if(built||rich&&scale===1&&gone<560&&style.kind<9&&h>8)roofline(quad,{ring,lid:(p,H,layer,col)=>lid(p,h+H,layer,col),box:wallbox,within:(x,z)=>within(q,x,z),at,lo,hi,area,y,h:h-parapet*.4,seed,tint,trim,near:gone<330,tower:h>44&&area<1000,layer:wall[0]})
   // Lift housings, plant and stairs on the larger roofs.
-  else if(area>260*scale*scale&&h>8*scale){const k=Math.min(5,1+Math.floor(area/scale/scale/700));for(let i=0;i<k;i++){const a=lo[0]+long*(.2+.6*r()),e=lo[1]+wide*(.25+.5*r()),[x,z]=at(a,e);if(!within(q,x,z))continue;wallbox(x,z,(3+6*r())*scale,(2.6+3.4*r())*scale,y+h-parapet,y+h+(1.6+2.2*r())*scale,linear(i%2?0x9a9c9a:0xc9c6bd),i%2?6:2,-3)}}
+  else if(area>260*scale*scale&&h>8*scale){const k=Math.min(5,1+Math.floor(area/scale/scale/700));for(let i=0;i<k;i++){const a=lo[0]+long*(.2+.6*r()),e=lo[1]+wide*(.25+.5*r()),[x,z]=at(a,e);if(!within(q,x,z))continue;wallbox(x,z,(3+6*r())*scale,(2.6+3.4*r())*scale,y+h-parapet,y+h+(1.6+2.2*r())*scale,linear(i%2?0x9a9c9a:0xc9c6bd).clone().multiplyScalar(dim),i%2?6:2,-3)}}
   // A flat roof is where a house keeps what nobody should see from the street: the head of the stairs, a tank, coolers, an aerial.
   // They stand where the pipes come up, some at the edge, and none is as wide as the next.
   else if(!spare&&area>45*scale*scale&&h>5*scale)for(let i=0,k=1+Math.floor(r()*3);i<k;i++){const [x,z]=at(lo[0]+long*(.12+.76*r()),lo[1]+wide*(.15+.7*r())),t=r(),s=scale;if(!within(q,x,z))continue
    if(t<.34)wallbox(x,z,(2+1.6*r())*s,(1.8+r())*s,y+h-parapet,y+h+(1.5+.8*r())*s,tint,wall[0],-3)
-   else if(t<.72)wallbox(x,z,(.8+.9*r())*s,(.5+.5*r())*s,y+h-parapet,y+h+(.25+.7*r())*s,linear(t<.5?0xb9b9b4:0x8b8d8c),2,-3)
+   else if(t<.72)wallbox(x,z,(.8+.9*r())*s,(.5+.5*r())*s,y+h-parapet,y+h+(.25+.7*r())*s,linear(t<.5?0xb9b9b4:0x8b8d8c).clone().multiplyScalar(dim),2,-3)
    else wallbox(x,z,.09*s,.09*s,y+h-parapet,y+h+(2+2*r())*s,linear(0x6a6c6e),2,-3)}
  }else if(b.r===1){
   const o=.45*scale,g=.3*scale,drop=o*Math.tan(style.pitch),e0=lo[1]-o,e1=hi[1]+o,a0=lo[0]-g,a1=hi[0]+g
@@ -354,7 +355,7 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
  const out:Buffers={p:[],n:[],at:[],kind:[],tint:[],trim:[],far:[],i:[]},r=rand(4711)
  for(const b of list){
   const cx=b.p[0],cz=b.p[1],k=scale===1?1:Math.min(1,960/Math.hypot(cx,cz))
-  raise(out,b,styles(region,b),r,k,!!region.fronts&&!spare)
+  raise(out,b,styles(region,b),r,k,!!region.fronts&&!spare,(region.gloom??2)/2)
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(out.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(out.n,3))
@@ -434,8 +435,10 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
    s.vertexShader='varying vec3 at3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;')
    s.fragmentShader=`varying vec3 at3;uniform sampler2D cover,shade,turfPic,turfN;uniform highp sampler2DArray walls,wallsN;uniform float half_,level;uniform vec2 toSun_;uniform vec3 shadeAt;uniform vec3 lawn,field,earth,soil,paving;const float spread=1.;
     ${tiles}${common}vec3 tone(float l,vec2 q,out vec3 m){q/=tile_[int(l+.5)];vec3 t=texture(walls,vec3(q,l)).rgb;m=texture(wallsN,vec3(q,l)).xyz;return t*t*2.5;}
-    vec2 slope_;float cavity,open_;
-   `+s.fragmentShader.replace('#include <map_fragment>',`{
+    vec2 slope_;float cavity,open_,damp_=0.;
+    ${region.beach&&region.surf&&!low?`// A foot goes four centimetres into dry sand and pushes a rim up behind it. Depth, and which way it leans.
+    float prints_(vec2 q,out vec2 g){vec2 i=floor(q),f=q-i;float s=0.;g=vec2(0.);for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){vec2 k=vec2(float(a),float(b)),c=i+k;float u=h2(c),v=h2(c+17.3),w=h2(c+41.7);if(w<.22)continue;vec2 p=f-k-vec2(u,v)*.8-.1;float t=6.2832*fract(u*7.31+v*3.7),co=cos(t),si=sin(t);vec2 m=vec2(2.9+1.6*v,6.2),e=vec2(co*p.x+si*p.y,co*p.y-si*p.x)*m;float r=dot(e,e),z=exp(-r)*(.45+.55*w);s+=z-.35*exp(-.45*r);vec2 o=-2.*e*m*(z-.1575*exp(-.45*r));g+=vec2(co*o.x-si*o.y,si*o.x+co*o.y);}return s;}`:''}
+      `+s.fragmentShader.replace('#include <map_fragment>',`{
      vec2 q=at3.xz,uv=clamp(q/(2.*half_)+.5,.0005,.9995);float d=length(vViewPosition),away=smoothstep(25.,140.,d);
      float n1=noise(q*.9)*.5+noise(q*3.1)*.3+noise(q*9.7)*.2;
      vec3 c=texture2D(cover,uv+(vec2(noise(q*.7),noise(q*.7+31.))-.5)*.0009).rgb;vec4 h=texture2D(shade,uv);
@@ -464,18 +467,27 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
      // Damp towards the water, dark below it.
      float reach=h.b<.5?(.5-h.b)*(.5-h.b)*400.:0.;float wet=smoothstep(5.5,.2,reach+1.6*(n1-.5))*step(.02,h.b);
      col*=mix(vec3(1.),vec3(.50,.47,.44),wet*(sand+.4*green));
-     open_=mix(${low?'h.r':'1.'},${evening?'.30+.52*h.r':'h.r'},smoothstep(-9.,-1.,max(abs(q.x)-shadeAt.x,abs(q.y-shadeAt.z)-shadeAt.y)));float around=textureLod(shade,uv,4.5).g,near_=textureLod(shade,uv,2.5).g;cavity*=1.-.55*clamp(around*1.7,0.,1.)-.2*clamp(near_*1.5,0.,1.);
+     ${region.beach&&region.surf&&!low?`// A beach by the end of a day: trodden all over, most where people go to the water, combed by the tractor in the morning and
+     // driven on by the carts of the crew. Farther off one sees no single foot, only that the ground is not one colour.
+     {float dry=sand*(1.-wet),near_=smoothstep(75.,22.,d),much=smoothstep(.16,.52,noise(q*.055+3.)*.65+noise(q*.21+8.)*.35),shore=q.x-.085*q.y;damp_=wet*sand;
+      if(dry*near_>.02){vec2 g1,g2;float s1=prints_(q*1.55,g1),s2=prints_(q*1.05+vec2(31.7,12.9)+.3*noise(q*.4),g2);float w_=dry*near_*much;slope_+=w_*.105*vec2(1.,-1.)*(g1*1.55+g2*1.05*.9);col*=1.-w_*.30*clamp(s1+s2,-.35,1.);}
+      // The wheels: two ruts, pressed flat, with the bars of the tyre across them.
+      for(int i=0;i<3;i++){float at=i==0?31.5:i==1?36.2:43.4,o=shore-at-1.6*sin(q.y*.021+float(i)*2.)-.5*sin(q.y*.073+float(i)),e=abs(abs(o)-.82);float rut=smoothstep(.20,.12,e)*dry*smoothstep(95.,30.,d)*smoothstep(.25,.45,noise(vec2(q.y*.03+float(i)*9.,2.)));float bar=.5+.5*sin(q.y*34.+6.*abs(abs(o)-.82));col*=1.-rut*(.10+.16*bar*near_);slope_.y+=rut*near_*.22*cos(q.y*34.);slope_*=1.-.4*rut;}
+${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one torn line where the last high water ended, and wisps of it farther up.
+      {float line_=reach-3.4-2.1*noise(vec2(q.y*.061,3.))-.8*noise(vec2(q.y*.31,8.)),clot=noise(q*vec2(2.1,1.3))*.42+noise(q*5.3)*.34+noise(q*13.)*.24,lies=smoothstep(1.15,.15,abs(line_))*.36+.10*smoothstep(7.,1.,line_)*step(0.,line_);float weed=smoothstep(.70,.80,clot+lies)*sand*step(.02,h.b);col=mix(col,vec3(.060,.034,.014)*(.6+.9*noise(q*19.)),weed*.92);damp_*=1.-weed;}
+`:''}      float mott=noise(q*1.7)*.4+noise(q*.63)*.35+noise(q*4.3)*.25;col*=1.+dry*(1.-near_*.7)*.34*(mott-.5);col*=mix(vec3(1.),vec3(1.05,1.0,.93),dry*smoothstep(.5,.75,noise(q*.031+5.)));}`:''}
+     open_=mix(${low?'h.r':'1.'},${evening?'.30+.52*h.r':'h.r'},smoothstep(-9.,-1.,max(abs(q.x)-shadeAt.x,abs(q.y-shadeAt.z)-shadeAt.y)));float around=textureLod(shade,uv,4.5).g,near_=textureLod(shade,uv,2.5).g;cavity*=1.-.55*clamp(around*1.7,0.,1.)-.2*clamp(near_*1.5,0.,1.);${region.gloom===undefined?'':`{float dim_=mix(1.,${(region.gloom*.12).toFixed(3)},smoothstep(-6.,14.,max(abs(q.x)-shadeAt.x,abs(q.y-shadeAt.z)-shadeAt.y)));open_*=dim_;cavity*=mix(1.,dim_,.6);}`}
      {float tilt=1.-normalize(cross(dFdx(at3),dFdy(at3))).y;tilt=abs(tilt)>1.?2.-abs(tilt):abs(tilt);float wild_=smoothstep(.035,.10,tilt+.03*(big-.5))*${region.cliffs?'(1.-pave*step(tilt,.05))':'green'};
       float crown=noise(q*.16)*.5+noise(q*.37+5.)*.35+noise(q*.9)*.15;vec3 cloth=${region.crag?`vec3(${new T.Color(region.crag).toArray().map(v=>v.toFixed(4)).join(',')})*tone(15.,vec2(q.x+q.y,at3.y),m1)*(.6+.8*noise(vec2(at3.y*.35,q.x*.02)))`:'mix(vec3(.010,.022,.006),vec3(.052,.088,.022),smoothstep(.25,.8,crown))*(.7+.6*noise(q*.012))'};
       ${region.cliffs?region.overgrown?cliffs.replace('fold+.16','.20*smoothstep('+region.overgrown.map(v=>v.toFixed(1)).join(',')+',q.y)+fold+.16'):cliffs:''}col=mix(col,cloth,wild_);}
      diffuseColor.rgb=col;
     }`)
     .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(slope_.x,0.,-slope_.y));')
-    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.45;material.specularF90=.15;')
+    .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\nmaterial.specularColor*=.45;material.specularF90=.15;${region.beach&&region.surf&&!low?'material.roughness=mix(material.roughness,.16,damp_*.85);material.specularColor*=1.+1.4*damp_;material.specularF90=mix(.15,.9,damp_);':''}`)
     .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=open_;reflectedLight.directSpecular*=open_;reflectedLight.indirectDiffuse*=cavity;reflectedLight.indirectSpecular*=cavity*.5;')
     .replace('#include <fog_fragment>',veil(murk,!!region.fronts))
   }
-  mat.customProgramCacheKey=()=>'estate-ground2'+murk+(region.fronts?'f':'')+evening+low+(region.beach?region.surf?'bw':'b':'')+(region.soil===undefined?'':'e')+(region.stripes?'s':'')+(region.tufts?'t':'')
+  mat.customProgramCacheKey=()=>'estate-ground2'+murk+(region.fronts?'f':'')+evening+low+(region.beach?region.surf?'bw':'b':'')+(region.soil===undefined?'':'e')+(region.stripes?'s':'')+(region.tufts?'t':'')+(region.gloom??'')
   const m=new T.Mesh(g,mat);m.name='Surrounding ground';m.receiveShadow=true;m.frustumCulled=false;root.add(m)
  }
  const lamps=night?region.dusk?.85:1:evening?1.15:0
@@ -506,6 +518,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
    const a=r()*6.283,d=1+r()*2.6,X=x+d*Math.cos(a),Z=z+d*Math.sin(a),H=.6+1.7*r()*r()+.2*r();if(pave(X,Z)<.3&&shore(X,Z)<-3&&free(X,Z))plan.push({kind:'scrub',x:X,y:lie(X,Z)-.15,z:Z,w:H*(.55+.3*r()),h:H,yaw:r()*6.283,tint:.62+r()*.5})
   }
  }
+ if(region.sown)plan.splice(0,plan.length,...plan.flatMap(p=>region.sown!(p)??[]))
  for(const row of region.fair?.rows??[])for(const side of row.sides){
   const l=(side%2?60:45)+row.off*.8,e=(side%2?45:60)+row.off
   for(let u=-l+row.gap*r()*.5;u<=l;u+=row.gap*(.82+.36*r())){
@@ -552,7 +565,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
   uniforms:{...(city?{city:{value:city.mirror},dark:{value:night?1:0}}:{}),plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},relief:sky?.relief??{value:1},tint:sky?.tint??{value:V(1,1,1)},most:sky?.most??{value:1e3},clear:sky?.clear??{value:0},key:hills?.key??{value:V(3,3,3)},fill:hills?.fill??{value:1},hillMap:hills?.map??{value:null},hillSpan:hills?.span??{value:new T.Vector2(0,1)},
    sun:{value:sun},shade:{value:shade},half_:{value:H},time,deep:{value:deep},shallow:{value:shallow},offing:{value:new T.Color(region.offing??region.deep??0x0d2a33)},surf:{value:region.surf??0},chop:{value:region.chop??.5},air:{value:fog?.color??new T.Color(.6,.7,.8)},wood:{value:new T.Color(.035,.05,.02)},dusk},
   // The far edge is lifted to the eye, so that the water meets the sky.
-  vertexShader:'varying vec3 at3;void main(){vec4 w=modelMatrix*vec4(position,1.);if(max(abs(w.x),abs(w.z))>1690.)w.y=max(w.y,cameraPosition.y-.7);at3=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  vertexShader:'varying vec3 at3;void main(){vec4 w=modelMatrix*vec4(position,1.);'+(region.met?'':'if(max(abs(w.x),abs(w.z))>1690.)w.y=max(w.y,cameraPosition.y-.7);')+'at3=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
   fragmentShader:`varying vec3 at3;uniform sampler2D plate,shade,hillMap;uniform float azimuth,bias,gain,relief,most,clear,half_,time,surf,chop,fill;uniform vec2 hillSpan;uniform vec3 sun,tint,deep,shallow,offing,air,key,wood;uniform float dusk;
    ${common}
    #ifdef CITY
@@ -589,11 +602,12 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
      s+=d*steep*1.9*e*cos(f)*keep;high+=(e-.34)*keep;}lost+=.5*steep*steep*(1.-keep);turn+=(mod(float(i),2.)<.5?1.:-1.)*${region.surf?'(.13+.055*float(i))':'(.35+.17*float(i))'};l*=.62;}
     return s;
    }`}
+   ${region.surf?flecks([Math.cos(.10),Math.sin(.10)]):''}
    void main(){
     vec2 q=at3.xz,uv=clamp(q/(2.*half_)+.5,.0008,.9992);vec4 h=texture2D(shade,uv);float out_=max(abs(q.x),abs(q.y))-half_;
     float reach=(h.b-.5)*2.;reach=sign(reach)*reach*reach*100.;${region.canal?'if(out_<=0.&&h.b<.485)discard;':region.quay===undefined?'if(h.b<.5&&(out_>0.||h.b<.485))discard;':`float cut_=${region.quay.toFixed(2)}-q.y;if(h.b<.5&&cut_<0.&&(out_>0.||h.b<.485))discard;reach=max(reach,cut_);h.r=mix(h.r,1.,step(0.,cut_));`}reach=max(0.,reach)+max(0.,out_);
     vec3 eye=at3-cameraPosition;float dist=length(eye);eye/=dist;float px=length(fwidth(q));
-    float lost;vec2 s=waves(q,px,lost);${region.canal?'':'float high_;s+=seas(q,px,high_,lost)*smoothstep(1.,14.,reach);'}float swell=surf*(.02+.05*smoothstep(30.,4.,reach));
+    float lost;vec2 s=waves(q,px,lost);${region.canal?'':'float high_;s+=seas(q,px,high_,lost)*smoothstep(1.,14.,reach);'}${region.surf?'float outer_=smoothstep(8.,26.,dist),front_=flecks(q,time)*outer_;s*=1.-.8*outer_;high_*=1.-.85*outer_;':''}float swell=surf*(.02+.05*smoothstep(30.,4.,reach));
     float roll=reach*.42+time*.9+2.2*noise(q*.03)+.7*noise(q*.11);if(surf>0.)s+=normalize(vec2(dFdx(reach),dFdy(reach))+1e-5)*0.;
     vec3 n=normalize(vec3(-s.x,1.,-s.y));float c=clamp(-dot(eye,n),.02,1.);
     // Waves too small to resolve still tip the surface towards the eye.
@@ -633,9 +647,11 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     float depth=reach*.06*${(region.fall??1).toFixed(2)};${region.surf||region.offing!==undefined?`
     // The bottom off a beach is no slope but bars and channels, and weed grows in the channels: pale and dark lie side by side in long
     // patches that follow the shore, and from the height of a rider they close up to stripes.
-    float patch_=noise(q*vec2(.021,.0052)+3.)*.6+noise(q*vec2(.055,.013)+17.)*.4;depth*=mix(1.,.35+1.5*smoothstep(.30,.68,patch_),smoothstep(6.,26.,reach));`:''}
+    float patch_=noise(q*vec2(.021,.0068)+3.+.8*noise(q*.018))*.6+noise(q*vec2(.055,.021)+17.)*.4;depth*=mix(1.,.35+1.5*smoothstep(.30,.68,patch_),smoothstep(6.,26.,reach));`:''}
     vec3 body=mix(mix(shallow,deep,1.-exp(-depth*1.15)),offing,${region.offing===undefined?'0.':'smoothstep(70.,330.,reach+90.*(patch_-.5))'})*(key*max(0.,sun.y)*mix(.5,1.,h.r)+fill)*.3183;
-    body*=1.+.35*surf;${region.canal?'':region.surf?'// They come in along the beach, and where one sees the sand through them they are hardly darker than it. At half a right angle to it\n    // their backs were straight pale stripes from the beach to the eye.\n    body*=1.+clamp(high_*.30*chop,-.24,.36)*smoothstep(5.,45.,reach);':'body*=1.+clamp(high_*.42*chop,-.30,.55);'}${region.canal||spare?'':'body*=1.+.62*ripple;'}vec3 col=body*(1.-f)+sky_*f;
+    ${sun.y<.4&&!night&&region.offing!==undefined?`// Late in the day little of the sun goes down into the water, and what comes back is grey green.
+    body=mix(body,vec3(dot(body,vec3(.3,.55,.15)))*vec3(.80,1.,.98),.40)*.50;f*=.56;`:''}
+    body*=1.+.35*surf;${region.canal?'':region.surf?'// They come in along the beach, and where one sees the sand through them they are hardly darker than it. At half a right angle to it\n    // their backs were straight pale stripes from the beach to the eye.\n    body*=1.+clamp(high_*.30*chop,-.24,.36)*smoothstep(5.,45.,reach);':'body*=1.+clamp(high_*.42*chop,-.30,.55);'}${region.canal||spare?'':'body*=1.+.62*ripple;'}${region.surf?'body*=1.+.21*front_;f*=1.-.30*front_;':''}vec3 col=body*(1.-f)+sky_*f;
     // The sun on the slopes that face it.
     {vec3 hv=normalize(sun-eye);float v2=.0009+lost*1.6+.0016*chop,t2=(1.-hv.y*hv.y)/(hv.y*hv.y);vec2 gl=hv.xz/hv.y+s;float g2=dot(gl,gl);float sparkle=exp(-g2/(2.*v2))/(6.2832*v2*pow(hv.y,4.));float fr=.02+.98*pow(1.-clamp(dot(hv,sun),0.,1.),5.);
      float grain=mix(1.,.15+1.7*step(.62,h2(floor(q*7.)+floor(time*6.))),smoothstep(.5,.05,px));col+=key*sparkle*fr*.25/max(.12,c)*h.r*grain;}
@@ -644,11 +660,11 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
      float shape=noise(q*.55)*.5+noise(q*1.9+time*.13)*.3+noise(q*5.3-time*.2)*.2,ph=fract(roll/6.2832*1.35),band=smoothstep(.0,.10,ph)*smoothstep(.52,.12,ph)*smoothstep(26.,9.,reach+6.*noise(q*.02+time*.02));
      float lace=smoothstep(.40,.66,shape+.35*band),edge=smoothstep(2.6+1.3*sin(time*.55+q.y*.05+3.*noise(q*.04)),.0,reach);
      float foam=clamp(${region.breakers?'0.':'band'}*smoothstep(.30,.62,shape+.10)+edge*smoothstep(.28,.6,shape+.15)+${region.breakers?'0.':'.28'}*lace*smoothstep(15.,3.,reach),0.,1.);
-     float caps=smoothstep(.80,.92,noise(q*vec2(.09,.21)+vec2(time*.12,0.))*.6+noise(q*.7+time*.2)*.4)*smoothstep(20.,90.,reach)*.35*chop;
+     float caps=smoothstep(.80,.92,noise(q*vec2(.09,.21)+vec2(time*.12,0.))*.6+noise(q*.7+time*.2)*.4)*smoothstep(20.,90.,reach)*smoothstep(1.6,.3,px)*.22*chop;
      ${region.surf&&(region.chop??0)>1?`// Under a trade wind the rollers break a first time on the bar off the beach, in long torn lines, and farther out only here and there a top does. A bay that lies in the lee of its cape has the tops alone.
      {float run=reach+time*2.1+6.*noise(q*vec2(.012,.031)),id=floor(run/14.),ph_=fract(run/14.),rag=noise(vec2(id*7.3,q.y*.034+time*.02)),line_=smoothstep(.0,.05,ph_)*smoothstep(.30+.25*rag,.06,ph_);
       ${region.breakers||(region.chop??0)<1.4?'':'foam=max(foam,line_*smoothstep(.52,.66,rag)*smoothstep(.25,.52,shape+.16*line_)*smoothstep(22.,36.,reach)*smoothstep(150.,70.,reach));'}
-      caps+=.75*smoothstep(.74,.84,noise(vec2(run*.17,q.y*.050))*.72+.28*noise(vec2(run*.6,q.y*.24)))*smoothstep(60.,130.,reach)*smoothstep(6.,1.5,px);}`:''}
+      caps+=.75*smoothstep(${region.breakers?'.69,.80':'.74,.84'},noise(vec2(run*.17,q.y*.050))*.72+.28*noise(vec2(run*.6,q.y*.24)))*smoothstep(60.,130.,reach)*smoothstep(6.,1.5,px);}`:''}
      col=mix(col,vec3(.90,.92,.93)*(.86+.28*shape)*(key*max(.2,sun.y)*1.05*h.r+fill)*.3183,clamp(foam+caps,0.,1.)*.92);
     }
     float far_=max(dist,min(9000.,(cameraPosition.y-(${d.level.toFixed(2)}))/max(-eye.y,2e-4))*smoothstep(half_*.9,half_*1.3,max(abs(q.x),abs(q.y))));vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*${(murk*(1-.62*open)).toFixed(2)});col=col*through+air*.92*(1.-through);

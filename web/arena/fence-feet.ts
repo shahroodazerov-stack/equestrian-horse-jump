@@ -2,7 +2,7 @@
 // one behind and outside, boxes in front, something low that comes round the upright. Pure,
 // because the planting and the ways through the ring both ask.
 import {design} from './fence-style'
-import type {Course,Gate} from '../../content/courses'
+import {wayIn,type Course,type Gate} from '../../content/courses'
 import {floorOf,open} from '../../content/small'
 const {hypot,atan2,min,max,abs,sin,PI}=Math
 // What stands there. `low` stays under the knee: it is the only one
@@ -159,9 +159,9 @@ const port:Slot[][]=[
 ]
 const grounds:Partial<Record<number,Slot[][]>>={6:port,0:attic,24:heaps,25:groves,26:sparse,27:pots,11:banked,1:banks,2:banks,3:bowls,4:pans,10:firs,12:tubs,14:banks,16:bowls,19:sands,20:sands,21:sands,22:beds_,23:clubs},baskets:Slot[]=[['tall',.66,-.46,1.22],['shrub',1.44,.10,1.16]]
 export function feetOf(c:Course):Foot[]{
- const jumps=c.g.filter(g=>g.k===1||g.k===2),floor=floorOf(c),site=c.circuit?.site??0,out:Foot[]=[],set:Plant[]=[]
+ const jumps=c.g.filter(g=>g.k===1||g.k===2),floor=floorOf(c),site=c.circuit?.site??0,out:Foot[]=[],set:Plant[]=[],way=[...c.route,...wayIn(c)]
  const free=(g:Gate,x:number,v:number,r:number,low:boolean)=>open(floor,x,-v)>r+.55
-  &&!c.route.some(p=>hypot(x-p[0],v-p[1])<r+(low||floor.tight?1.18:1.46))
+  &&!way.some(p=>hypot(x-p[0],v-p[1])<r+(low||floor.tight?1.18:1.46))
   &&!c.g.some(o=>{
    if(o===g)return false
    const [a,s]=across(o,x,v),wide=abs(s)-o.w/2,to=o.l??0
@@ -204,7 +204,7 @@ export function feetOf(c:Course):Foot[]{
     if(far+h+r>outmost)return
     if(!(h?[-h,0,h]:[0]).every(e=>{const [x,v]=at(e);return free(g,x,v,r,role==='low')}))return
     const [x,v]=at(0);if(plants.some(p=>hypot(p.x-x,p.v-v)<.62*min(r+reach[p.role]*p.size,.6)))return
-    plants.push({g,side,role,x,v,yaw:atan2(-g.d[0],g.d[1])+turn+(h?0:PI*2*q(5)),size:s,tone:q(6),out:far,z:deep})
+    plants.push({g,side,role,x,v,yaw:atan2(-g.d[0],g.d[1])+turn+(h||site===22&&(role==='bush'||role==='shrub')?0:PI*2*q(5)),size:s,tone:q(6),out:far,z:deep})
    }
    slots.slice(0,5+more).forEach(put);if(floor.tight&&!pool&&plants.filter(p=>p.out+reach[p.role]*p.size<1.15).length<2)small.forEach((s,i)=>{if(plants.length<4)put(s,30+i)})
    // Along a spread stands one more, between the two planes.
@@ -212,7 +212,7 @@ export function feetOf(c:Course):Foot[]{
    if(!plants.length)continue
    const X=side*(g.w/2+middle),e=[g.p[0]+X*g.d[1],g.p[1]-X*g.d[0]]
    // The ground the group takes as a whole. Where the track runs by too close only what stands under the wing stays.
-   const clear=!c.route.some(p=>hypot(e[0]-p[0],e[1]-p[1])<2.8)&&!out.some(o=>hypot(o.x-e[0],o.v-e[1])<2.42)
+   const clear=!way.some(p=>hypot(e[0]-p[0],e[1]-p[1])<2.8)&&!out.some(o=>hypot(o.x-e[0],o.v-e[1])<2.42)
    const left=clear?plants:plants.filter(p=>p.out+reach[p.role]*p.size<1.15)
    if(!left.length)continue
    set.push(...left);out.push({g,side,x:e[0],v:e[1],plants:left})

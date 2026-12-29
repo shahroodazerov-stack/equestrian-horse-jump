@@ -43,8 +43,8 @@ const mass=(g:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,leaf:
 }
 type Top='balls'|'cones'|'steps'|'piers'|'plain'
 // A length of clipped hedge. Its ends carry what the gardener likes.
-export const hedge=(w:number,h:number,top:Top='plain',leaf:Sprig='box',tint?:number)=>piece(g=>{
- const c=tint===undefined?undefined:C(tint);if(top==='steps'){for(let i=0;i<3;i++)mass(g,(i-1)*w/3,0,0,w/3,h*[1,.72,.46][i],.55,0,leaf,c);return}
+export const hedge=(w:number,h:number,top:Top='plain',leaf:Sprig='box',tint?:number|T.Color)=>piece(g=>{
+ const c=typeof tint==='number'?C(tint):tint;if(top==='steps'){for(let i=0;i<3;i++)mass(g,(i-1)*w/3,0,0,w/3,h*[1,.72,.46][i],.55,0,leaf,c);return}
  mass(g,0,0,0,w,h,.55,0,leaf,c)
  if(top==='piers')for(const s of [-1,1])mass(g,s*(w/2-.1),0,0,.62,h+.38,.72,0,leaf,c)
  if(top==='balls')for(const s of [-1,1])ball(g,s*(w/2-.28),h+.20,0,.30)

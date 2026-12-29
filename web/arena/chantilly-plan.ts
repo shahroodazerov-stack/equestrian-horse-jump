@@ -49,8 +49,9 @@ export function trees(){
   ['oak0+',-122,-318,12,22],['oak2+',-108,-322,12,23],['maple2+',-97,-314,11,21],['hazel0',-84.5,-279,10.5,18.2,YEW],['hazel1',-78.3,-280,10.5,17.4,YEW],['hazel0',-73.4,-283,10.5,15.9,YEW],['hazel1',-69.6,-278,8.6,12.6,YEW],['hazel0',-81.5,-271,9,11,YEW],['hazel1',-75,-273,8.4,9.4,YEW],
   ['hazel0',-95.8,-420,8.2,19.5,YEW],['hazel1',-90.2,-419,6.4,16.4,YEW],['hazel1',-86.6,-436,8,14.8,GOLD],['hazel0',-81.6,-437,7,13.9,GOLD],['hazel0',-101.5,-424,7,11.6,[.62,.55,.40]],['hazel1',-97.4,-428,6,10.8,[.50,.20,.32]]
  ] as [string,number,number,number,number,(readonly [number,number,number])?][])plant(name,x,z,w,h,dye)
- // The edge of the forest along the south side of the racecourse, one dark wall over the stand and the tents.
- wood([[262,-215],[268,-120],[270,-20],[272,80],[270,180],[262,280]],34,132,28,35,['oak2+','oak1+','oak2+','maple1+','leaf1'])
+ // The edge of the forest along the south side of the racecourse: loose crowns with sky between them, which stand just over the
+ // peaks of the tents where the castle is and get lower and further apart towards the start of the racecourse.
+ wood([[262,-215],[266,-130],[270,-60]],34,46,20,28,['oak2+','oak1+','maple1+','leaf1']);wood([[268,-60],[272,60]],40,34,14,22,['maple1+','leaf1','oak2+','birch1+']);wood([[272,60],[270,180],[262,280]],44,38,9,16,['oak1+','maple1+','leaf1','maple2+'])
  return list
 }
 export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
@@ -60,7 +61,7 @@ export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
  for(const [x,z] of [[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){let best=0,e=1e9;rim.forEach((p,k)=>{const q=hypot(p[0]-x,p[1]-z);if(q<e){e=q;best=k}});rim[best]=[x,z]}
  for(const u of low?[.2,.45,.7,.88]:[.08,.17,.27,.38,.5,.62,.74,.84,.93])lines.push(last.map((p,k):Spot=>[p[0]+(rim[k][0]-p[0])*u,p[1]+(rim[k][1]-p[1])*u]));lines.push(rim)
  const trace=(c:CanvasRenderingContext2D,p:Line)=>p.forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z)),stroke=(c:CanvasRenderingContext2D,p:Line,w:number)=>{c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();trace(c,p);c.stroke()}
- return lie(sc,{lines,box:[...box],rise,low,name:'Racecourse of Chantilly',tones:{grass:0x7f8a45,dry:0xa79a63,gravel:0xd0b384,paving:0x8f8c86,litter:0x9c8055},
+ return lie(sc,{lines,box:[...box],rise,low,name:'Racecourse of Chantilly',tones:{grass:0x6d7a3c,dry:0x978b58,gravel:0xd0b384,paving:0x8f8c86,litter:0x9c8055},
   paint:c=>{
    // Where people stand and walk for four days: along the boards, before the tents, behind the stand.
    for(const [x,z,w,h,k] of [[-52,-15,5,158,.42],[0,-94.5,106,7,.45],[62,-15,24,110,.62],[4,74,96,24,.60],[40,68,26,20,.72],[80,-15,16,120,.5]])for(let i=0;i<w*h/22;i++){const X=x+(r()-.5)*w,Z=z+(r()-.5)*h,q=1.5+3.5*r(),g=c.createRadialGradient(X,Z,0,X,Z,q);g.addColorStop(0,`rgba(0,210,0,${k*(.5+.5*r())})`);g.addColorStop(1,'rgba(0,160,0,0)');c.fillStyle=g;c.fillRect(X-q,Z-q,2*q,2*q)}

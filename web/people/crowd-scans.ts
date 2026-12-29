@@ -18,7 +18,7 @@ const {max,min,hypot,abs,sin,cos,PI}=Math
 export const scanNames=['eric','carla','claudia','sophia','nathan','manuel','kana','shorts'] as const
 export type ScanName=(typeof scanNames)[number]|`${'f'|'m'|'p'|'w'|'b'|'g'|'k'|'s'}${0|1|2}${number}`
 // What they can have on or in the hand. Each is made to the measure of whoever wears it.
-export const wearable=['cap','glasses','headset','badge','radio','phone','cup'] as const
+export const wearable=['cap','glasses','headset','badge','radio','phone','film','cup'] as const
 export type Wear=(typeof wearable)[number]
 type V3=[number,number,number]
 type Row={name:ScanName,light:[number,number,number],top?:number,legs?:number,joints:number[],crown:[number,number,number,number],eyes:[number,number,number,number],nod:number,tall:number,corners:number,shape:[number,number][],levels:[number,number][]}
@@ -129,6 +129,8 @@ function piecesOf(s:Scan):Record<Wear,Piece>{
  // A radio on the belt behind the right hip, where the arm does not meet it.
  {const y=joint(J,B.pelvis)[1]+.09,z=.095,x=min(-.06,-reach(y,z,0,-1),-reach(y-.05,z,0,-1)),g=new T.BoxGeometry(.034,.115,.056);g.translate(x-.017,y-.015,z);add(out.radio,g,B.pelvis,0x191b1e);const a=new T.CylinderGeometry(.004,.0055,.11,6);a.translate(x-.017,y+.095,z+.018);add(out.radio,a,B.pelvis,0x101113)}
  {const h=handOf(J,1),g=new T.BoxGeometry(.150,.0085,.073),m=basis(h.x,h.y,h.z,plus(plus(h.at,h.x,.088),h.y,.022));g.applyMatrix4(m);add(out.phone,g,B.hand_r,0x121316,glossy)
+  // Whoever takes a picture holds it by its edges, upright between the thumb and the fingers and flat to the face, not in the palm.
+  {const f=basis(h.x,h.y,h.z,plus(plus(h.at,h.x,.082),h.y,.054)),b=new T.BoxGeometry(.152,.073,.0085),eye=new T.BoxGeometry(.034,.032,.0022),lens=[-1,1].map(e=>new T.CylinderGeometry(.0062,.0062,.0016,10).rotateX(PI/2).translate(.0525+.0075*e,.0165-.0065*e,0));b.applyMatrix4(f);add(out.film,b,B.hand_r,0x2b2d31,glossy);for(const side of [-1,1]){const q=eye.clone().translate(.0525,.0165,side*.0053);q.applyMatrix4(f);add(out.film,q,B.hand_r,0x1b1c1f,glossy);for(const o of lens){const r=o.clone().translate(0,0,side*.0068);r.applyMatrix4(f);add(out.film,r,B.hand_r,0x07080a,glossy)}}}
   const c=new T.CylinderGeometry(.041,.030,.112,14,1,true),lid=new T.CylinderGeometry(.043,.043,.010,14);lid.translate(0,.058,0);const grip=basis(h.x,h.z,cross(h.x,h.z),plus(plus(h.at,h.x,.085),h.y,.046));for(const [q,k] of [[c,0xf2f0ea],[lid,0x2a2522]] as const){q.applyMatrix4(grip);add(out.cup,q,B.hand_r,k)}}
  return out
 }
@@ -139,13 +141,16 @@ const posed=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  attribute vec4 limb,pull,tone;
  varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 around,tone_;flat varying int slot_;flat varying float layer_;
+ float arms_;
  vec3 posed(){
   slot_=int(getIndirectIndex(gl_DrawID));vec4 set_=SLOT(54);on_=uv;tone_=vec4(tone.rgb,floor(tone.a*255./50.+.5));
-  rest_=position*UNIT;vec4 q=vec4(0.),d=vec4(0.),lead=SLOT(int(limb.x+.5)*2);vec3 mean_=vec3(0.);
-  for(int i=0;i<4;i++){float w=pull[i];if(w<=0.)continue;int b=int(limb[i]+.5);b=b>25?68+2*(b-26):2*b;vec4 a=SLOT(b),e=SLOT(b+1);float s=dot(a,lead)<0.?-w:w;q+=a*s;d+=e*s;mean_+=w*(rest_+2.*cross(a.xyz,cross(a.xyz,rest_)+a.w*rest_)+2.*(a.w*e.xyz-e.w*a.xyz+cross(a.xyz,e.xyz)));}
+  rest_=position*UNIT;vec4 q=vec4(0.),d=vec4(0.),lead=SLOT(int(limb.x+.5)*2);vec3 mean_=vec3(0.);float arm_=0.,trunk_=0.;
+  for(int i=0;i<4;i++){float w=pull[i];if(w<=0.)continue;int b=int(limb[i]+.5);if(b==UPPER||b==UPPER+1)arm_+=w;else if(b==COLLAR||b==COLLAR+1||b==SPINE)trunk_+=w;b=b>25?68+2*(b-26):2*b;vec4 a=SLOT(b),e=SLOT(b+1);float s=dot(a,lead)<0.?-w:w;q+=a*s;d+=e*s;mean_+=w*(rest_+2.*cross(a.xyz,cross(a.xyz,rest_)+a.w*rest_)+2.*(a.w*e.xyz-e.w*a.xyz+cross(a.xyz,e.xyz)));}
   float l=1./length(q);q*=l;d*=l;vec3 p=rest_+2.*cross(q.xyz,cross(q.xyz,rest_)+q.w*rest_)+2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
   // A common screw keeps a limb thick and blows up the joint, the mean of the bones does the opposite. Cloth lies between.
-  p=mix(p,mean_,.55);vec3 n=normal+2.*cross(q.xyz,cross(q.xyz,normal)+q.w*normal);
+  // At the shoulder it is all of the mean, and a finger lower: these were photographed with the arms held out, and with the arms
+  // down a common screw gave them the shoulder pads of a footballer.
+  float yoke_=min(1.,5.*arm_*trunk_);arms_=min(1.,arm_*1.6);p=mix(p,mean_,mix(.55,1.,yoke_));p.y-=.014*yoke_;vec3 n=normal+2.*cross(q.xyz,cross(q.xyz,normal)+q.w*normal);
   at_=p;vec4 place=SLOT(52);float s=sin(place.w),c=cos(place.w),size=SLOT(53).w;p.xz*=SLOT(58).w;
   slope_=vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*sign(size);layer_=set_.x;
   around=vec4(set_.z,set_.w,p.y,distance(cameraPosition,place.xyz));
@@ -153,13 +158,14 @@ const posed=`
  }`
 const vertex=(s:T.WebGLProgramParametersWithUniforms,stage:{value:T.DataTexture})=>{
  s.uniforms.stage=stage
- s.vertexShader=s.vertexShader.replace('#include <batching_pars_vertex>','#include <batching_pars_vertex>\n'+posed.replace('UNIT',(32767/unit).toFixed(7)))
+ s.vertexShader=s.vertexShader.replace('#include <batching_pars_vertex>','#include <batching_pars_vertex>\n'+posed.replace('UNIT',(32767/unit).toFixed(7)).replaceAll('UPPER',String(B.upperarm_l)).replaceAll('COLLAR',String(B.clavicle_l)).replace('SPINE',String(B.spine_03)))
   .replace('#include <batching_vertex>','mat4 batchingMatrix=mat4(1.);').replace('#include <begin_vertex>','vec3 transformed=posed();').replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);')
   .replace('#include <shadowmap_vertex>',`
   #ifdef USE_SHADOWMAP
   // Hair is thin sheets over a bowl, a finger or two apart, and each laid a black band on the next. What is behind the brow takes its shadow outside of all of them.
   {vec3 k_=at_-SLOT(62).xyz;float l_=length(k_),w_=smoothstep(.06,.02,k_.x)*smoothstep(-.07,-.02,k_.y)*step(l_,.24);vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);k_/=max(l_,.01);
-   worldPosition.xyz+=mix(.018*normalize(slope_),.055*(vec3(s,0.,c)*k_.x+vec3(0.,k_.y,0.)+vec3(-c,0.,s)*k_.z*sign(SLOT(53).w)),w_);}
+   // The picture of the sun is taken of a body with fewer corners. At a bent shoulder that one lies two fingers farther out, and the sleeves were black.
+   worldPosition.xyz+=mix((.018+.034*arms_)*normalize(slope_),.055*(vec3(s,0.,c)*k_.x+vec3(0.,k_.y,0.)+vec3(-c,0.,s)*k_.z*sign(SLOT(53).w)),w_);}
   #endif
   #include <shadowmap_vertex>`)
 }
@@ -205,7 +211,7 @@ ${crowdLight}
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+s.fragmentShader.replace('#include <map_fragment>',`
   vec4 how=SLOT(55),own=SLOT(64);if(how.x<1.&&grit(gl_FragCoord.xy)>=how.x)discard;
-  int me=int(layer_+.5);vec4 seen_=texture(tiles,vec3(on_,layer_));vec3 c_=seen_.rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;lines_=0.;hair_=0.;
+  int me=int(layer_+.5);vec4 seen_=texture(tiles,vec3(on_,layer_),-.5);vec3 c_=seen_.rgb,cloth=texture(worn,vec3(on_,layer_)).rgb;float code=tone_.w;skin_=0.;gloss_=0.;lines_=0.;hair_=0.;
   if(code<.5){
    ${book?'// The tips of their hair are painted on thin sheets.\n   if(seen_.a<.42)discard;':''}
    // Under a cap there is no hair, or it would come through.
@@ -217,15 +223,28 @@ ${crowdLight}
    float fold=max(.02,l/mean[me].x),crease=max(.02,l/mean[me].y);
    c_=mix(c_*mix(1.,pow(fold,-.18),cloth.r),SLOT(53).rgb*clamp(pow(fold,.80),.2,1.9),cloth.r*top_);c_=mix(c_*mix(1.,pow(crease,-.36),cloth.g*(1.-low_)),own.rgb*clamp(pow(crease,.60),.3,1.6),cloth.g*low_);
    // And another colour of hair, for whoever has a double farther along the row.
+   // Black curls that are dyed fair keep the shape of their locks and not the depth of the black between them.
    // The sheets have a white seam where a strand ends, and no hair is three times as light as the rest of the head.
-   vec4 mane=SLOT(65);float lock_=l/mean[me].z;c_=mix(c_*mix(1.,min(1.,1.7/max(lock_,.01)),cloth.b),mane.rgb*clamp(pow(max(lock_,.02),.62),.55,1.4),cloth.b*mane.a);
+   vec4 mane=SLOT(65);float lock_=l/mean[me].z;c_=mix(c_*mix(1.,min(1.,1.7/max(lock_,.01)),cloth.b),mane.rgb*clamp(pow(max(lock_,.02),mix(.62,.34,smoothstep(.06,.26,dot(mane.rgb,vec3(.2126,.7152,.0722))))),.55,1.4),cloth.b*mane.a);
    // Single strands, from the whorl down. The library has a smooth bowl under the sheets, and that was a helmet.
    if(cloth.b>.02&&around.w<16.){vec4 o=brim[me];float a_=atan(rest_.z,o.x-.012-rest_.x),y_=rest_.y-o.y,w_=fwidth(rest_.z)+fwidth(rest_.x)+fwidth(rest_.y),s1=a_*21.+2.2*lane_(y_*17.+a_*3.),s2=a_*67.+2.*lane_(y_*31.+a_*5.);
-    lines_=.62*(lane_(s1)-.5)*smoothstep(.014,.004,w_)+.55*(lane_(s2)-.5)*smoothstep(.0045,.0012,w_);c_*=1.+cloth.b*1.15*lines_;}
+    lines_=.62*(lane_(s1)-.5)*smoothstep(.014,.004,w_)+.55*(lane_(s2)-.5)*smoothstep(.0045,.0012,w_)
+     // The broad locks lie at no even distance, or a head is a pumpkin. On fair hair every shade shows twice as much.
+     +.80*(lane_(a_*7.+2.3*lane_(a_*2.3+own.x*9.)+1.4*lane_(y_*11.+a_*2.)+own.x*5.)-.5)*lane_(a_*1.7+y_*4.+own.x*13.)*smoothstep(.060,.018,w_);
+    c_*=1.+cloth.b*mix(1.15,.72,smoothstep(.10,.34,dot(c_,vec3(.2126,.7152,.0722))))*lines_;}
    float covered=max(cloth.r,max(cloth.g,cloth.b));
-   skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));hair_=cloth.b;gloss_=max((1.-covered)*.35,cloth.b*clamp(.42+.9*lines_,.05,.85));
+   skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));
+   // Skin gives back a third of the light and no more. In a studio it was lit until it was as light as paper, and under our sun arms were chalk.
+   // How light it is there says the skin round about and not the point itself, or brows, lids and lips fade with the forehead and a face has no features at five metres.
+   {const vec3 L=vec3(.2126,.7152,.0722);float y_=max(dot(c_,L),1e-3),b_=y_;if(skin_>.2&&around.w<18.)b_=mix(clamp(dot(texture(tiles,vec3(on_,layer_),3.).rgb,L),y_*.5,y_*2.),y_,smoothstep(10.,18.,around.w));
+    float t_=b_<.24?1.:.42+.1392/b_;c_=mix(c_,pow(max(c_/y_,0.),vec3(1.14))*y_*t_,skin_);}
+   // Arms of the library are pink as if they had been scalded: three and a half times as much red as green, where skin in the sun has twice as much, and dark skin a little more.
+   if(skin_>.1){float y_=max(dot(c_,vec3(.2126,.7152,.0722)),1e-3),most_=mix(2.75,2.05,smoothstep(.05,.22,y_)),red_=c_.r/max(c_.g,1e-3);if(red_>most_){float g_=c_.r/(most_+.22*(red_-most_));vec3 k_=vec3(c_.r,g_,min(c_.b*g_/max(c_.g,1e-3),g_/1.32));k_*=y_/max(dot(k_,vec3(.2126,.7152,.0722)),1e-3);c_=mix(c_,k_,skin_);}}
+  hair_=cloth.b;gloss_=max((1.-covered)*.35,cloth.b*clamp(.42+.9*lines_,.05,.85));
    // Nobody has white shoes who has stood in a ring for a day: the sand sits in them, most of it along the sole.
    c_*=mix(vec3(1.),vec3(.66,.59,.50),(1.-covered)*(1.-smoothstep(.02,.125,rest_.y-mean[me].w)));
+   // Pale trainers of one plain white looked like socks. The upper is grey cloth, and its rubber sole stays paler and is worn at the toe.
+   {float up_=rest_.y-mean[me].w,pale_=(1.-covered)*smoothstep(.34,.52,l)*(1.-smoothstep(.100,.112,up_));c_*=mix(vec3(1.),mix(vec3(.80,.77,.71),vec3(.36,.37,.40)*(.82+.36*fract(own.x*37.+.3)),smoothstep(.021,.025,up_)),pale_);c_*=1.-.45*pale_*exp(-pow((up_-.023)/.0035,2.));}
   }else if(code<1.5)c_=tone_.rgb*tone_.rgb;
   else if(code<2.5){c_=tone_.rgb*tone_.rgb;gloss_=1.;}
   else c_=code<3.5?SLOT(66).rgb:SLOT(67).rgb;
@@ -237,7 +256,7 @@ ${crowdLight}
    vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);shut_=(1.-.75*hides(at_,n,e0.xyz,w0.xyz,.046))*(1.-.75*hides(at_,n,e1.xyz,w1.xyz,.046))*(1.-.5*hides(at_,n,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));}
   ahead_=smoothstep(.14,.34,at_.x)*smoothstep(-.02,.12,at_.y);`)
    // A head of hair is thousands of threads and no polished ball: along its rim black hair shone white under every mast.
-   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=mix(.75,.22,hair_);')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=mix(.75,.22,hair_);material.specularColor*=1.-.6*hair_;')
    .replace('#include <roughnessmap_fragment>',`float roughnessFactor=gloss_>.9?.16:mix(.88,.56,max(skin_,gloss_));${wet?'{float w_=SLOT(56).w*(.36+.64*clamp(lean_.y*1.4+.25,0.,1.));diffuseColor.rgb*=1.-.45*w_*(1.-.6*skin_);roughnessFactor*=1.-.4*w_;}':''}`)
    .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(lean_,0.)).xyz);if(tone_.w>.5&&dot(normal,vViewPosition)<0.)normal=-normal;')
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
@@ -250,11 +269,11 @@ ${crowdLight}
   #endif
   ${crowdLit}
   #if NUM_DIR_LIGHTS>0
-  reflectedLight.directDiffuse*=vec3(1.)+vec3(.34,.07,-.02)*skin_*exp(-5.*max(0.,dot(normal,directionalLights[0].direction)));
+  reflectedLight.directDiffuse*=vec3(1.)+vec3(.20,.05,-.01)*skin_*exp(-5.*max(0.,dot(normal,directionalLights[0].direction)));
   #endif
   reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;`)
  }
- m.customProgramCacheKey=()=>'crowd-scan'+wet+book+layers
+ m.customProgramCacheKey=()=>'crowd-scan2'+wet+book+layers
  const most=slots*(1+wearable.length),mesh=new Company(g,m,most);mesh.name=book?'The public, near':'Scanned people';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true;mesh.visible=false
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=s=>{vertex(s,stage);if(!book)return;s.uniforms.tiles={value:tiles};s.fragmentShader='uniform mediump sampler2DArray tiles;varying vec2 on_;varying vec4 tone_;flat varying float layer_;\n'+s.fragmentShader.replace('#include <map_fragment>','if(tone_.w<.5&&texture(tiles,vec3(on_,layer_)).a<.42)discard;')};depth.customProgramCacheKey=()=>'crowd-scan-shadow'+book;mesh.customDepthMaterial=depth
  const ids=[mesh._indirectTexture,order(most)],starts=[mesh._multiDrawStarts,new Int32Array(most)],counts=[mesh._multiDrawCounts,new Int32Array(most)],shown=[0,0]

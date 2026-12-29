@@ -3,6 +3,7 @@
 // on the pictures of the show; docs/venues/cascais.md has the sizes. The gate and the tower of the judges lie at the road,
 // -z runs to the park, the stand of the town is on the left, the white tent on the right.
 import * as T from 'three'
+import {aloft} from './real/aloft'
 import type {Corner} from '../../content/small'
 import type {Plant} from '../groves'
 import type {Pony} from '../village'
@@ -310,8 +311,8 @@ function* whole(asked:Stage){
  ribbon(s,b.k.b,f,{panels:marks(s),mud:'#5f5a3c',glow:s.night?.60:s.evening?.4:.18,runs:[
   {from:.2,to:p(-33.6,5),show:[0,1,2,1,3]},{from:p(-33.6,5),to:p(-29,-38.5),show:[1,0,1,2]},{from:p(-29,-38.5),to:p(...open_[0]),show:[0,2,4,0,1]},{from:p(...open_[1]),to:R-.6,show:[0,5,3,2]},
   {from:L+.5,to:p(22,60),show:[2,0]},{from:p(9.2,60),to:p(2.2,60),show:[1,5]}]});b.end()
- const by=passers(s,'cascais')
- return {step:(q:ArrayLike<number>)=>by(q[0]/120),screens:at,board:hallScreen({aspect:at[0].w/at[0].h,side:0,bright:asked.night?1.35:1.12,dark:'#24427f',colour:'#24427f',title:'Grande Prémio de Cascais',crest:()=>{}}),seldom:(t:number)=>wind(t/60),things:[...(today(asked)?[...crew,[-25.0,-27.8,.9] as const]:[]),...f.keep??[],...[-1.5,0,1.5].map(q=>[prize[0]+q*sin(prize[2]),prize[1]+q*cos(prize[2]),1.0] as const)].map(([x,z,r])=>({x,z,r,h:1.7}))}
+ const by=passers(s,'cascais'),air=aloft(s,'cascais')
+ return {step:(q:ArrayLike<number>)=>{by(q[0]/120);air(q[0])},screens:at,board:hallScreen({aspect:at[0].w/at[0].h,side:0,bright:asked.night?1.35:1.12,dark:'#24427f',colour:'#24427f',title:'Grande Prémio de Cascais',crest:()=>{}}),seldom:(t:number)=>wind(t/60),things:[...(today(asked)?[...crew,[-25.0,-27.8,.9] as const]:[]),...f.keep??[],...[-1.5,0,1.5].map(q=>[prize[0]+q*sin(prize[2]),prize[1]+q*cos(prize[2]),1.0] as const)].map(([x,z,r])=>({x,z,r,h:1.7}))}
 }
 // Horses that wait for their turn walk and trot round the warm-up.
 function riders():Pony[]{

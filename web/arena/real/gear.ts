@@ -44,6 +44,11 @@ function coat(){
  const m=cloth=new T.MeshStandardMaterial({map:skin![0],normalMap:skin![1],roughness:1,metalness:1,side:T.DoubleSide});m.name='Gear'
  m.onBeforeCompile=q=>{
   q.fragmentShader='vec2 worn_;\n'+q.fragmentShader
+   // One metre away a texel is as large as a thumb, and the blocks the picture was packed in showed on every plain panel. There the hue
+   // comes from the next smaller picture, which is smooth, and a little grain of old paint lies on it.
+   .replace('#include <map_fragment>',`#include <map_fragment>
+   {vec2 t_=vMapUv*vec2(textureSize(map,0)),d_=fwidth(t_);float big_=smoothstep(.9,.35,max(d_.x,d_.y));if(big_>0.){vec3 s_=textureLod(map,vMapUv,2.).rgb,m_=mix(diffuseColor.rgb,textureLod(map,vMapUv,1.).rgb,.6);const vec3 y_=vec3(.2126,.7152,.0722);
+    float g_=fract(sin(dot(floor(t_*7.),vec2(12.9898,78.233)))*43758.5453)-.5;diffuseColor.rgb=mix(diffuseColor.rgb,s_*clamp(dot(m_,y_)/max(dot(s_,y_),.003),.35,2.2)*(1.+.07*g_),big_);}}`)
    // The second picture: slope across and up, roughness, metal.
    .replace('#include <roughnessmap_fragment>','worn_=texture2D(normalMap,vNormalMapUv).ba;float roughnessFactor=clamp(worn_.x,.09,1.);')
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=worn_.y;')

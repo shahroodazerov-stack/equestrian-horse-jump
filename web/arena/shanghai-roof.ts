@@ -11,7 +11,9 @@ import {paint,settle} from './surfaces'
 
 const {sin,hypot,max,min,round,floor,atan2}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
-const bronze=()=>paint('steel',0x64503a),tube=()=>paint('steel',0x8f8982),thin=()=>paint('steel',0x978f87),lid=()=>paint('steel',0x2f2d2b),panel=()=>paint('steel',0x6b655e),joint=()=>paint('steel',0x3b3733),silver=()=>paint('sheet',0xaab1b6),box=()=>paint('steel',0x20242b),black=()=>paint('steel',0x15171a)
+// By day a camera set for the sand sees them brown and dark, in the evening the lamps below lift them (605 beside 505).
+let late=false
+const bronze=()=>paint('steel',late?0xa18f7b:0x574632),tube=()=>paint('steel',late?0x9c9790:0xa39c90),thin=()=>paint('steel',late?0xa29d95:0x7d7770),lid=()=>paint('steel',late?0x28282a:0x18181a),panel=()=>paint('steel',late?0x6b655e:0x2b2927),joint=()=>paint('steel',0x3b3733),silver=()=>paint('sheet',0xaab1b6),box=()=>paint('steel',0x20242b),black=()=>paint('steel',0x15171a)
 // Where the edge stands over the sand, where the walls behind the seats meet the roof, where it ends outside: [x, z, height] in
 // metres from the middle of the ring, the gate end on the side of plus.
 type Rib={edge:P3,back:P3,out:P3}
@@ -45,7 +47,7 @@ function canopy(b:Body,list:readonly Rib[],o:{low:boolean,up:boolean,fold:number
  const pieces:[number,number][]=[];{let a=0;for(const g of gaps){pieces.push([a,g-gap.edge]);a=g+gap.edge}pieces.push([a,w.long])}
  // ---- the band along the edge, in sheets that are folded across: every second triangle takes the light differently
  for(const [s0,s1] of pieces){const long=s1-s0,n=2*max(1,round(long/(low?3.4:1.7)));let a=w.on(s0).edge
-  for(let i=0;i<n;i++){const s=s0+long*(i+.5)/n,c=w.on(s0+long*(i+1)/n).edge,A=lower(a,band),C=lower(c,band),lit=o.up?1.5:1,k=(.94+.12*hash(i,3+s0))*lit,q=(.87+.12*hash(i,8+s0))*lit;const g=o.up?1.12:1,l=o.up?1.3:1;b.hue=[k,k*g,k*l];i%2?b.tri(bronze(),A,C,c,[1,0,0]):b.tri(bronze(),A,C,a,[1,0,0]);b.hue=[q,q*g,q*l];i%2?b.tri(bronze(),A,c,a,[1,0,0]):b.tri(bronze(),C,c,a,[1,0,0]);b.hue=undefined;if(!low)b.bar(joint(),i%2?A:a,i%2?c:C,.035,.02,false)
+  for(let i=0;i<n;i++){const s=s0+long*(i+.5)/n,c=w.on(s0+long*(i+1)/n).edge,A=lower(a,band),C=lower(c,band),lit=o.up?1.35:1,k=(.94+.12*hash(i,3+s0))*lit,q=(.87+.12*hash(i,8+s0))*lit;const g=o.up?1.03:1,l=o.up?1.08:1;b.hue=[k,k*g,k*l];i%2?b.tri(bronze(),A,C,c,[1,0,0]):b.tri(bronze(),A,C,a,[1,0,0]);b.hue=[q,q*g,q*l];i%2?b.tri(bronze(),A,c,a,[1,0,0]):b.tri(bronze(),C,c,a,[1,0,0]);b.hue=undefined;if(!low)b.bar(joint(),i%2?A:a,i%2?c:C,.035,.02,false)
    // Back of the band and the lip under it.
    const B=along(A,w.on(s).back,.028),D=along(C,w.on(s).back,.028);b.quad(lid(),C,A,B,D,[1,0,0]);a=c}}
  // Where a flap stands open: two cheeks of the silver sheet that run in to a light ledge, dark under it.
@@ -69,7 +71,7 @@ function canopy(b:Body,list:readonly Rib[],o:{low:boolean,up:boolean,fold:number
  // The wall behind the walk stands two and a half metres behind the last beam.
  const wallOf=(r:Rib,d=0):P3=>{const l=hypot(r.back[0]-r.edge[0],r.back[2]-r.edge[2]),p=along(r.edge,r.back,1+(2.6+d)/l);return [p[0],r.back[1]+.02,p[2]]}
  const F=S.map(r=>{const p=along(r.edge,r.back,.05);return [p[0],r.edge[1]-band+.02,p[2]] as P3}),K=S.map(r=>rim(r,far(r),o.tail?.35:.8)),B=S.map(r=>[r.back[0],r.back[1]+.02,r.back[2]] as P3),up=(p:P3,d:number):P3=>[p[0],p[1]+d,p[2]]
- const ribs=(a:P3,c:P3,d:P3,e:P3,m:number,from=0,on=0,skin=thin())=>{for(let i=1;i<m;i++){const t=i/m;if(t<from)continue;const p=along(a,d,t),q=along(c,e,min(1,t+on));if(hypot(p[0]-q[0],p[2]-q[2])<.5)continue;const h=(.74+.34*hash(i*3.1+p[0],p[2]))*(o.up?2.1:1);b.hue=[h,h*.99,h*.97];b.bar(skin,p,q,.17,.09,false);b.hue=undefined}}
+ const ribs=(a:P3,c:P3,d:P3,e:P3,m:number,from=0,on=0,skin=thin())=>{for(let i=1;i<m;i++){const t=i/m;if(t<from)continue;const p=along(a,d,t),q=along(c,e,min(1,t+on));if(hypot(p[0]-q[0],p[2]-q[2])<.5)continue;const h=(.74+.34*hash(i*3.1+p[0],p[2]))*(o.up?3.3:1);b.hue=[h,h*.99,h*.97];low?b.bar(skin,p,q,.17,.09,false):b.pipe(skin,[p,q],.078,5);b.hue=undefined}}
  for(let i=0;i<n;i++){
   const f=F[i],g=F[i+1],s=at_[i],unit=at_[i+1]-s,hole=gaps.find(q=>q>s&&q<s+unit),P=rim(w.on(s+unit*.39),far(w.on(s+unit*.39))),Q=rim(w.on(s+unit*.61),far(w.on(s+unit*.61))),k=K[i],l=K[i+1],m=low?4:max(6,round(hypot(f[0]-P[0],f[2]-P[2])/o.step)),W=w.on(s+unit*.5).back,X:P3=[W[0],W[1]+.02,W[2]]
   // Near its two ends the ribbon is closed from below with bent sheet, brown as its edge, a seam every metre.
@@ -85,14 +87,24 @@ function canopy(b:Body,list:readonly Rib[],o:{low:boolean,up:boolean,fold:number
   else{const y=f[1]+.42,flat_=(p:P3):P3=>[p[0],y,p[2]],a=flat_(w.on(hole-gap.edge).edge),A=flat_(into(w.on(hole-gap.back),gap.deep)),c=flat_(w.on(hole+gap.edge).edge),C=flat_(into(w.on(hole+gap.back),gap.deep)),l=flat_(into(S[i],gap.deep)),r_=flat_(into(S[i+1],gap.deep));b.quad(lid(),a,flat_(f),l,A,[1,0,0]);b.quad(lid(),flat_(g),c,C,r_,[1,0,0]);b.quad(lid(),r_,l,up(B[i],.62),up(B[i+1],.62),[1,0,0])}
   // Under the deck run its purlins, a pace apart, from the edge to the back (505 and 974).
   if(!low&&o.up){const l=hypot(B[i][0]-f[0],B[i][2]-f[2]),k=round(l/1.05);for(let e=1;e<k;e++){const t=e/k,d=t*l;if(d<gap.deep+.2&&hole!==undefined)continue;const p=along(up(f,.36),up(B[i],.56),t),q=along(up(g,.36),up(B[i+1],.56),t);b.bar(lid(),p,q,.12,.14,false)}}
-  b.pipe(tube(),[f,P],.115,sides);b.pipe(tube(),[g,Q],.115,sides);b.pipe(tube(),[P,Q],.10,sides);if(i)b.pipe(tube(),[f,k],.10,sides)
+  // Over the guests every fold is a leaf: from its tip at the edge two tubes bow apart, are widest two thirds of the way in and close again
+  // where the lamps hang (974). Round the sand the tubes run straight.
+  const bowed=o.tail&&!low;b.hue=o.up?[2,2,2.03]:undefined
+  if(!bowed){b.pipe(tube(),[f,P],.15,sides);b.pipe(tube(),[g,Q],.15,sides)}
+  b.pipe(tube(),[P,Q],.12,sides);if(i)b.pipe(tube(),[f,k],bowed?.14:.12,sides);b.hue=undefined
+  if(bowed)for(const [tip,end,wide] of [...(i?[[f,k,P]]:[]),...(i<n-1?[[g,l,Q]]:[])] as [P3,P3,P3][]){
+   const at=(t:number):P3=>{const p=along(tip,end,t),q=1.16*sin(Math.PI*t**2);return [p[0]+(wide[0]-end[0])*q,p[1]+(wide[1]-end[1])*q+.38*q,p[2]+(wide[2]-end[2])*q]},N=round(hypot(end[0]-tip[0],end[2]-tip[2])/.92)
+   b.hue=o.up?[2,2,2.03]:undefined;b.pipe(tube(),Array.from({length:10},(_,j)=>at(j/9)),.10,5)
+   for(let e=1;e<N;e++){const t=e/N,p=along(tip,end,t),q=at(max(.03,t-.12));if(hypot(p[0]-q[0],p[2]-q[2])<.35)continue;const h=(.74+.34*hash(i*3.1+e,tip[2]))*(o.up?3.3:1);b.hue=[h,h*.99,h*.97];b.pipe(thin(),[p,q],.055,5)
+    if(e%3===1){b.hue=[.7,.69,.67];b.bar(thin(),q,[q[0],f[1]+(B[i][1]-f[1])*t+.5,q[2]],.07,.07,false)}}
+   b.hue=undefined}
   // By day and by night small floods hang under the low end of every field, over the guests in a row down every fold (505 and 974).
   if(!o.up){const a=along(f,P,.62),c=along(g,Q,.62),M:P3=[(a[0]+c[0])/2,(a[1]+c[1])/2-.34,(a[2]+c[2])/2];o.spots.push({at:M,to:[M[0]*.3,M[2]*.3]})}
   else if(o.tail){if(i>1&&i<n-1)for(let e=0;e<4;e++)if(e||hash(i,31)<.6){const M=along(f,k,.70+.055*e);o.spots.push({at:[M[0],M[1]-.42,M[2]],to:[M[0]*.2,M[2]*.6],one:true})}}
   else{const a=along(f,P,.93),c=along(g,Q,.93),M:P3=[(a[0]+c[0])/2,(a[1]+c[1])/2-.30,(a[2]+c[2])/2];o.spots.push({at:M,to:[M[0]*.3,M[2]*.3]})}
   // Over the guests the folds run through to the glass, their rungs lie two paces apart, and short posts carry the deck.
-  if(o.tail&&!low)for(const [p,q] of [[f,P],[g,Q],...(i?[[f,k]]:[])] as [P3,P3][])for(let e=2;e<m;e+=2){const c=along(p,q,e/m),h=.6+.25*hash(i,e);b.hue=[h,h*.98,h*.95];b.bar(thin(),c,[c[0],f[1]+(B[i][1]-f[1])*e/m+.5,c[2]],.09,.09,false);b.hue=undefined}
-  ribs(f,g,P,Q,m,hole===undefined?.06:(gap.deep+.3)/hypot(P[0]-f[0],P[2]-f[2]),0,o.tail?lid():thin());if(i)ribs(k,P,f,f,m,0,.12);if(i<n-1)ribs(l,Q,g,g,m,0,.12);b.bar(tube(),k,P,.16,.16);b.bar(tube(),l,Q,.16,.16)
+  if(bowed&&i)for(const [p,q] of [[f,k]] as [P3,P3][])for(let e=2;e<m;e+=2){const c=along(p,q,e/m),h=.6+.25*hash(i,e);b.hue=[h,h*.98,h*.95];b.bar(thin(),c,[c[0],f[1]+(B[i][1]-f[1])*e/m+.5,c[2]],.09,.09,false);b.hue=undefined}
+  ribs(f,g,P,Q,m,hole===undefined?.06:(gap.deep+.3)/hypot(P[0]-f[0],P[2]-f[2]),0,o.tail?lid():thin());if(!bowed){if(i)ribs(k,P,f,f,m,0,.12);if(i<n-1)ribs(l,Q,g,g,m,0,.12)}b.bar(tube(),k,P,.16,.16);b.bar(tube(),l,Q,.16,.16)
   if(!o.tail&&far(w.on(s+unit*.5))===o.deep){
    // Over the last rows hangs a flat ceiling of pierced sheet in triangles of two and a half metres, a disc where six of them meet (533).
    const L=unit/3,first=o.deep-.12,ks=[0,1,2,3,4,5],N=(j:number,c:number):P3=>{const r=w.on(min(w.long,max(0,s+L*(c+(j%2?.5:0))))),e=wallOf(r),p=along(along(r.edge,r.back,first),e,ks[j]/5);return [p[0],r.back[1]-.30,p[2]]}
@@ -121,16 +133,18 @@ export function feet():Foot[]{
 const nod=.2
 function boxes(b:Body,low:boolean){
  for(const {x,z,y,yaw} of feet()){const c=Math.cos(yaw),s=sin(yaw),at=(u:number,v:number,d:number):P3=>[x+u*c+(d+v*nod)*s,y+v,z-u*s+(d+v*nod)*c],w=(v:number)=>.66+1.12*v/tall,B=black()
-  for(const e of [-1,1]){b.bar(B,at(e*w(0),-.6,-.25),at(e*w(tall),tall,-.25),.12,.62);b.bar(B,at(e*w(0)*.3,-.6,-.3),at(e*w(tall)*.3,tall,-.3),.08,.4)}
-  b.quad(B,at(-w(0),0,-.52),at(w(0),0,-.52),at(w(tall),tall,-.52),at(-w(tall),tall,-.52),[0,1,0]);b.quad(B,at(w(0),0,-.56),at(-w(0),0,-.56),at(-w(tall),tall,-.56),at(w(tall),tall,-.56),[0,1,0])
-  if(!low)for(let i=0;i<7;i++){const v=tall*(i+.3)/7.6;b.bar(B,at(-w(v),v,.02),at(w(v),v,.02),.06,.1,false);if(i<4)b.bar(B,at((i%2?-1:1)*w(v),v,0),at((i%2?1:-1)*w(v+.9),v+.9,0),.05,.07,false)}
-  const cap=paint('steel',0x34383c),h=tall-.32;b.quad(cap,at(-w(h)-.04,h,.12),at(w(h)+.04,h,.12),at(w(tall)+.04,tall,.12),at(-w(tall)-.04,tall,.12));b.quad(cap,at(-w(tall)-.04,tall,.12),at(w(tall)+.04,tall,.12),at(w(tall)+.04,tall,-.6),at(-w(tall)-.04,tall,-.6),[1,0,0])}
+  // The lamps light their own frame: grey blue lattice on a dark back, not a black hole (974).
+  b.hue=[7,8,9.2];for(const e of [-1,1]){b.bar(B,at(e*w(0),-.6,-.25),at(e*w(tall),tall,-.25),.12,.62);b.bar(B,at(e*w(0)*.3,-.6,-.3),at(e*w(tall)*.3,tall,-.3),.08,.4)}
+  b.hue=[3.2,3.7,4.3];b.quad(B,at(-w(0),0,-.52),at(w(0),0,-.52),at(w(tall),tall,-.52),at(-w(tall),tall,-.52),[0,1,0]);b.quad(B,at(w(0),0,-.56),at(-w(0),0,-.56),at(-w(tall),tall,-.56),at(w(tall),tall,-.56),[0,1,0])
+  b.hue=[7,8,9.2];if(!low)for(let i=0;i<7;i++){const v=tall*(i+.3)/7.6;b.bar(B,at(-w(v),v,.02),at(w(v),v,.02),.06,.1,false);if(i<4)b.bar(B,at((i%2?-1:1)*w(v),v,0),at((i%2?1:-1)*w(v+.9),v+.9,0),.05,.07,false)}
+  b.hue=undefined;const cap=paint('steel',0x4c545c),h=tall-.32;b.quad(cap,at(-w(h)-.04,h,.12),at(w(h)+.04,h,.12),at(w(tall)+.04,tall,.12),at(-w(tall)-.04,tall,.12));b.quad(cap,at(-w(tall)-.04,tall,.12),at(w(tall)+.04,tall,.12),at(w(tall)+.04,tall,-.6),at(-w(tall)-.04,tall,-.6),[1,0,0])}
 }
 let ways:{r:ReturnType<typeof smooth>,l:ReturnType<typeof smooth>}|undefined
 const both=()=>ways??={r:smooth(ribbon),l:smooth(lens)}
 export function roof(s:Stage){
  const {low,night,evening}=s,up=night||evening,root=group(s.root,0,0,middle),b=new Body();root.name='Roof';const spots:Spot[]=[]
- const mid=both().l.find(20.3,0);canopy(b,ribbon,{low,up,fold:5.9,step:.68,deep:.56,gaps:gapsR,bare:[22.7,30],through:r=>r.edge[0]<-19&&r.edge[2]>-11&&r.edge[2]<24,spots});canopy(b,lens,{low,up,fold:5.7,step:1.35,deep:.86,gaps:gapsL.map(s=>mid+s),tail:true,spots})
+ late=up
+ const mid=both().l.find(20.3,0);canopy(b,ribbon,{low,up,fold:5.9,step:.85,deep:.56,gaps:gapsR,bare:[22.7,30],through:r=>r.edge[0]<-19&&r.edge[2]>-11&&r.edge[2]<24,spots});canopy(b,lens,{low,up,fold:5.7,step:1.35,deep:.86,gaps:gapsL.map(s=>mid+s),tail:true,spots})
  // The ribbon goes over the lens where they cross: a wall of the same sheet closes the step between them.
  for(const k of [-1,1]){const p=both().r,e=[0,3.2,6.4,9.6,12.8,16].map(d=>p.on(k>0?p.long*.0+d:p.long-d));for(let i=1;i<e.length;i++){const A=e[i-1].edge,C=e[i].edge,Q:P3[]=[[A[0],13.4,A[2]],[C[0],13.4,C[2]],lower(C,.9),lower(A,.9)];b.hue=[.8,.8,.8];k>0?b.quad(bronze(),...Q as [P3,P3,P3,P3],[1,0,0]):b.quad(bronze(),Q[1],Q[0],Q[3],Q[2],[1,0,0]);b.hue=undefined}}
  // What hangs under it: clusters of loudspeakers, two trusses with show lights before the corners.
@@ -139,7 +153,11 @@ export function roof(s:Stage){
  if(!low)for(const [p,q] of [[[-20.6,14.4,26.5],[-24,14.4,8]],[[-20.4,14.4,-26],[-23.6,14.4,-9]]] as [P3,P3][]){for(const [u,v] of [[0,0],[0,.5]])b.pipe(black(),[[p[0]+u,p[1]+v,p[2]],[q[0]+u,q[1]+v,q[2]]],.03,4);const n=15;for(let i=0;i<=n;i++){const o=along(p,q,i/n);if(i<n)b.pipe(black(),[[o[0],o[1]+(i%2?.5:0),o[2]],(()=>{const e=along(p,q,(i+1)/n);return [e[0],e[1]+(i%2?0:.5),e[2]] as P3})()],.016,3);if(i%2)b.slab(black(),o[0],o[1]-.36,o[2],.3,.46,.34)}for(const t of [.1,.9]){const o=along(p,q,t);b.pipe(black(),[[o[0],o[1]+.5,o[2]],[o[0],o[1]+2.6,o[2]]],.012,3)}}
  if(up)boxes(b,low)
  // By day the small floods are pale plates that look down at the sand, four to a field, one missing here and there.
- if(!up&&!low)spots.forEach(({at:[x,y,z]},i)=>{const n=hash(i,5)<.3?3:4,yaw=atan2(-x,-z),c=Math.cos(yaw),q=sin(yaw),gap=.62+.2*hash(i,2);for(let j=0;j<n;j++){const u=(j-(n-1)/2)*gap,A:P3=[x+u*c-.12*q,y+.1,z-u*q-.12*c],C:P3=[x+u*c+.12*q,y-.08,z-u*q+.12*c];b.bar(paint('steel',0xc4c8c8),A,C,.4,.05)}})
+ // Black heads of floods, each in a yoke under the bars. One in six has pale glass (photograph 535).
+ if(!up&&!low)spots.forEach(({at:[x,y,z]},i)=>{const n=hash(i,5)<.3?3:4,yaw=atan2(-x,-z),c=Math.cos(yaw),q=sin(yaw),gap=.78+.2*hash(i,2),iron=paint('steel',0x1b1d20)
+  for(let j=0;j<n;j++){const h=hash(i,j+11),u=(j-(n-1)/2)*gap+.16*(h-.5),nod=.10+.12*hash(j,i),P=(a:number,d:number,e:number):P3=>[x+(u+a)*c+e*q,y+d,z-(u+a)*q+e*c]
+   b.bar(iron,P(0,.09+nod,-.15),P(0,.09-nod,.15),.38,.12);b.bar(paint('steel',h<.17?0xb9b8a8:0x3a4046),P(0,.02+nod,-.13),P(0,.02-nod,.13),.33,.03)
+   for(const e of [-.23,.23])b.bar(iron,P(e,.07,0),P(e*.8,.36,0),.045,.02,false);b.bar(iron,P(-.19,.36,0),P(.19,.36,0),.045,.02,false)}})
  b.into(root);settle(root,{cell:64})
 
  const row=spots.map(({at:[x,y,z],to,one},i)=>({x,z,h:y,pole:'none' as const,plain:true,colour:0x1d1f22,neck:.1,lamps:{cols:one?1:3,rows:1,form:'bars' as const,size:.42,gap:[.72+.2*hash(i,2),.5] as const},aim:to}))

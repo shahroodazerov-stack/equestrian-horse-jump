@@ -29,7 +29,7 @@ export function rise(x:number,z:number){
 }
 // The old cypresses of Monterey along the canal, one row that nobody planted straight, and lower ones and pines round them.
 export function trees(){
- const r=rand(1926),list:(Omit<Plant,'y'>&{up?:number})[]=[],put=(x:number,z:number,h:number,name:string,wide=.62,kind:Plant['kind']='pine')=>list.push({kind,name,x,z,h,w:h*wide*(.92+.16*r()),yaw:6.283*r(),tint:.74+.26*r(),...(name==='monterey1'?{dye:[.92,.75,.80] as const}:name.startsWith('monterey')?{dye:[1.40,1.10,1.08] as const}:{})})
+ const r=rand(1926),list:(Omit<Plant,'y'>&{up?:number})[]=[],put=(x:number,z:number,h:number,name:string,wide=.62,kind:Plant['kind']='pine')=>list.push({kind,name,x,z,h,w:h*wide*(.92+.16*r()),yaw:6.283*r(),tint:.74+.26*r(),...(name==='monterey1'?{dye:[.80,.66,.66] as const}:name.startsWith('monterey')?{dye:[.86,.66,.58] as const}:{})})
  // From the east stand, left to right: a broad pyramid, the two giants over the flags with their boughs in layers, three pyramids that
  // close up behind the last flags, a third giant before the screen, and then low and high in turn down to the end of the canal.
  for(const [x,z,h,k,wide] of [[-47.5,4.6,15.6,1,.72],[-47.4,-4.6,22.4,0,.70],[-48.2,-13.0,24.2,2,.74],[-50.6,-20.8,16.2,1,.54],[-49.2,-25.6,18.2,1,.52],[-51.4,-30.0,16.0,1,.58],[-47.6,-36.4,19.6,0,.80],[-49.4,-43.5,15.8,1,.56],[-51.4,-50.6,20.6,2,.72],[-50.2,-59.6,17.2,1,.54],[-52.8,-69.0,20.4,0,.74],[-51.6,-78.0,16.4,1,.56]] as const)put(x,z,h,'monterey'+k,wide)
@@ -51,8 +51,9 @@ export function trees(){
  // Behind the far stand the roofs of the town show between trees: one pine with a bare stem near the middle, and over the screen
  // two huge old cypresses, dark as ink, with the oaks and maples of a garden to their right.
  for(const [x,z,h,name,wide] of [[-38,-96,13,'monterey1',.3],[-29,-99,14.5,'monterey2',.44],[-19,-97,11.5,'monterey1',.34],[-10.5,-98,17,'monterey0',.52],[-3,-103,10,'oak0+',.6],[13,-102,10.5,'monterey1',.34],[23,-97,12,'pine1',.36],[31,-90,20.5,'monterey0',.95],[37,-94,19,'monterey0',.92],[34,-97,16.5,'monterey2',.80],[70,-88,17,'pine1',.5]] as const)put(x,z,h,name,wide,/oak|maple/.test(name)?'olive':'pine')
- // To the left of its end, as one sees it from the ring, a row of old cypresses stands with the sun in it, ochre at the tips.
- for(const [x,z,h,name,wide] of [[41.5,-90,17,'monterey0',.86],[47,-94,18.5,'monterey2',.90],[52.5,-87,17,'monterey0',.92],[57.5,-80,15,'monterey2',.96],] as const){put(x,z,h,name,wide);list.at(-1)!.dye=[2.35,1.62,.72]}
+ // To the left of its end, as one sees it from the ring: an old cypress with boughs like shelves, two poplars grown into one crown,
+ // and round pines with the sun in them. The cypress is brown at the tips.
+ for(const [x,z,h,name,wide,dye] of [[41.5,-90,18.5,'monterey0',.86,[1.42,1.22,.80]],[45.5,-95,15.5,'monterey2',.90,[1.30,1.16,.80]],[50.5,-92,18,'oak0+',.62,[1.05,1.22,.86]],[55.5,-90,17,'poplar2+',.50,[1.1,1.2,.9]],[53.5,-81,12.5,'roman4',.86,[1.95,2.05,1.5]],[59.5,-83,15.5,'roman1',.84,[1.85,1.95,1.45]],[65.5,-82,13.5,'roman5',.88,[1.95,2.0,1.45]]] as const){put(x,z,h,name,wide,/oak|poplar/.test(name)?'olive':'pine');list.at(-1)!.dye=dye}
  // The nearest have grown into one another and been cut so often that no branch stands out of the mass any more.
  for(const [x,z,h,name,wide,k] of [[60.5,-65,9.0,'oak1+',1.06,1],[65,-63.4,8.0,'maple1+',1.02,.86],[70.5,-67,9.1,'oak1+',1.10,1.08],[74.5,-64.6,8.5,'maple1+',1.05,.94],[78,-69,9.6,'oak1+',1.05,1.02],[84,-71,9.9,'maple1+',1.04,.9],[89,-75,10.2,'oak1+',1.05,1]] as const){put(x,z,h,name,wide,'olive');list.at(-1)!.dye=[1.62*k,1.16*k,.60*k]}
  for(const [x,z,h,dye] of [[68.6,-61.2,5.9,[1.0,1.22,.62]],[82.5,-61.4,6.6,[1.30,1.24,.92]]] as const){put(x,z,h,'maple2+',.92,'olive');list.at(-1)!.dye=dye}

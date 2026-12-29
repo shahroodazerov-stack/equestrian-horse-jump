@@ -26,7 +26,7 @@ const drawn=(p:XZ[],by:number)=>{const n=p.length,x=p.reduce((s,q)=>s+q[0],0)/n,
 // Offices with a slim pier of pale stone after every second window and a floor of brown louvres half way up; on top a rail that one
 // sees the sky through, with a screen of slats half as high behind it.
 function round_(k:Kit,plan:XZ[],H:number,machines:number,seed:number,name:string){
- const low=k.low,wall=0xbdc6c8,storey=4.2,own={form:3 as const,wall,trim:0xf2f1ec,storey,bay:1.8,wide:1.2,tall:3.02,sill:.62,reveal:.2,seed,use:0 as const,lit:.035,warm:4.1,power:.9,blinds:.06,aged:.03}
+ const low=k.low,wall=0xb0b6b6,storey=4.2,own={form:3 as const,wall,trim:0xf2f1ec,storey,bay:1.8,wide:1.2,tall:3.02,sill:.62,reveal:.2,seed,use:0 as const,lit:.035,warm:4.1,power:.9,blinds:.06,aged:.03}
  const f=k.skin({...own,glass:0x86bccb,shine:.07}),vents=k.skin({...own,tall:3.1,sill:.4,glass:0x8f8a83,shine:.004,lit:0,blinds:0}),side=k.skin({form:3,wall:0x9db4b9,trim:0xa9bcc0,glass:0x7f9fa8,shine:.14,storey,bay:1.5,wide:1.36,tall:3.6,sill:.3,use:0,lit:.03,aged:.03}),slats=k.skin({form:5,wall:0x7c8180,storey:4.2,bay:2.45,wide:1.6,tall:3.4,use:3,lit:0})
  const m=storey*round(machines/storey),top=storey*round((H-9)/storey)+.9
  // A row of windows that ends at the edge of its wall is left out, so the floor of the machines hangs a hand's breadth before the others.
@@ -81,7 +81,7 @@ function home(k:Kit,[x,z,W,D,deg,H]:readonly [number,number,number,number,number
 // Grey stone in courses, almost without windows: two slots from top to bottom left of a field of balconies, one right of it, and rounded
 // balconies at the left corner. The wall goes on for a floor and a half above all of them and ends in a plain edge.
 function stone(k:Kit,H:number){
- const low=k.low,storey=3.7,wall=0xa9b5b9,own={form:0 as const,wall:0xb1bec3,trim:0xb8c4c8,storey,seed:.37,aged:.04}
+ const low=k.low,storey=3.7,wall=0x919ea2,own={form:0 as const,wall:0x98a6aa,trim:0x9fadb0,storey,seed:.37,aged:.04}
  const bare=k.skin({form:4,wall,storey:1.23,bay:1.5,wide:1,tall:1,use:3,lit:0,aged:.18}),
   big=k.skin({...own,glass:0x5f7076,shine:.07,bay:1.1,wide:.98,tall:2.25,sill:.62,reveal:.3,use:1,lit:.3,warm:3.1,power:.9,blinds:.2}),small=k.skin({...own,glass:0x4a585d,shine:.06,bay:2.3,wide:1.15,tall:1.15,sill:1.35,reveal:.2,use:1,lit:.2,warm:3.1,power:.9,blinds:.2})
  shaft(k,grey,0,H,bare,{name:'grey stone'});const s=new Site(k,(39.3-7.6)/2,(-323.6-314.8)/2,atan2(8.8,46.9)),h=23.8,rows=floor((H-14)/storey),y0=H-6-storey*rows
@@ -101,7 +101,7 @@ export const warned:readonly {at:readonly [number,number,number],every:number}[]
  ...[0,5,8,12].map(i=>({at:[cylinder[i][0],131,cylinder[i][1]] as const,every:2.4})),...[0,3,5].map(i=>({at:[lowerOne[i][0],86,lowerOne[i][1]] as const,every:2.9})),...chequered.map(([x,z])=>({at:[x,267.6,z] as const,every:3.2})),...[0,1,6].map(i=>({at:[grey[i][0],103,grey[i][1]] as const,every:0})),
  ...homes.map(([x,z,,,,H],i)=>({at:[x,H+1.2,z] as const,every:i%3?0:2.7}))]
 export const plan:Plan=low=>{
- const k=new Kit(low);k.plain=true;k.mist=.5;k.shade=1.25;k.town=.16
+ const k=new Kit(low);k.plain=true;k.mist=.5;k.shade=1.25;k.town=.50;k.air=[.14,.85,1.55];k.ice=.11
  // Far things first.
  {const s=new Site(k,191,-906,-.15,'far office'),f=k.skin({form:3,wall:0x8a979f,trim:0x9aa7ae,glass:0x5b7180,shine:.2,storey:4,bay:1.6,wide:1.4,tall:2.8,use:0,lit:.08,warm:4.2,away:40});s.foot([[-14,12],[14,12],[14,-12],[-14,-12]]);s.box(-14,14,-12,12,0,112,f);s.lump(-10,10,-8,8,112,119,f,0x7d8a92)}
  // The white one: two hundred and seventy-six metres, its windows shifted by half a bay from floor to floor.
