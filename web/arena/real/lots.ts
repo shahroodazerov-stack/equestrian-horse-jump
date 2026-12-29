@@ -33,6 +33,7 @@ export type WestForm=
  'fret'|    // one board, sawn in curves and cut through
  'gate'|    // a frame with laths, like a garden gate
  'plank'|   // one deep dark box, the name written up on it
+ 'shoe'|    // a horseshoe as high as a man in a white board
  'shells'|  // scales of white laths that fall away like a fan
  'medal'|   // a disc over a name board on a trestle
  'sweep'|   // a sail of coloured board in a white frame
@@ -145,7 +146,7 @@ export const lorries:Record<number,readonly Lot[]>={...grass,
   {wing:'medal',body:0x12a24a,edge:0xf5f6f3,ink:0xf5f6f3,name:'Okeechobee Feed',face:3,poles:[0xf5f6f3,0x18a34c],lay:211},
   {wing:'tomb',body:0x0a5a43,edge:0xe8cf1a,ink:0xe8cf1a,name:'WELLINGTON',mark:6,face:1,poles:[0x0a5a43,0xe8cf1a],lay:117},
   {wing:'panel',body:0xe4674c,edge:0xe9ded2,ink:0xf8efe6,name:'Sunny’s Diner',mark:3,face:3,poles:[0xf4efe6,0xe4674c],lay:109},
-  {wing:'plank',body:0x23272f,edge:0x3a3f49,ink:0xf2f3f4,name:'PIERSON & LYLE',face:0,poles:[0x23272f,0xf2f2ef],lay:109}],
+  {wing:'shoe',body:0xf4f4f0,edge:0xb4b3ab,ink:0x23272f,name:'WELLINGTON',face:0,poles:[0xf4f4f0,0x17191c,0xf4f4f0,0x9c9ea0],lay:109}],
  // New York, 2019 and 2022: what the tour had brought over in its containers.
  21:[
   {wing:'disc',body:0x17233f,edge:0xf3f4f3,ink:0xf3f4f3,name:'Holloway & Stern',mark:2,face:1,poles:[0xf4f4f1,0x17233f],lay:209},
