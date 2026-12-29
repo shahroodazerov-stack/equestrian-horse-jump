@@ -58,8 +58,10 @@ export const nookShader='#define NOOKED_\n'+bouncedShader+`
   // The foot of what stands in the ring.
   if(openBox.z>0.&&p.y<.8&&n.y<.7){
    vec2 a=(p.xz+n.xz*.10-openBox.xy)/openBox.zw;
-   if(all(greaterThan(a,vec2(0.)))&&all(lessThan(a,vec2(1.))))
-    k*=mix(texture2D(openSky,a).r,1.,smoothstep(0.,.75,p.y))*mix(.42,1.,smoothstep(-.02,.24,p.y));
+   // A hall that stands half in the picture and half beside it was black up to a sharp edge. So the picture ends over four metres, and
+   // the foot of a wall under its own eaves keeps a third of the light: how much comes in under a roof is counted above already.
+   vec2 rim=min(a,1.-a)*openBox.zw;float in_=smoothstep(.2,4.,min(rim.x,rim.y));
+   if(in_>0.)k*=mix(1.,mix(max(.34,texture2D(openSky,a).r),1.,smoothstep(0.,.75,p.y))*mix(.42,1.,smoothstep(-.02,.24,p.y)),in_);
   }
   return k;
  }`
