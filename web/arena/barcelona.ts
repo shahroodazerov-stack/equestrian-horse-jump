@@ -4,7 +4,7 @@
 // right, the white canopies at the end with the gate, the blue stands and the poplars on the left, the stone pines of the drive ahead.
 import * as T from 'three'
 import {aloft} from './real/aloft'
-import type {Corner} from '../../content/small'
+import {inside,type Corner} from '../../content/small'
 import type {Plant} from '../groves'
 import type {Pony} from '../village'
 import {hedgerow,type Hedge} from '../nature/hedge-face'
@@ -263,9 +263,12 @@ function hedges(s:Stage){
  // terrace, grey germander, thin dark ones that never got enough water, and gaps where one sees the metal (0246, 0270).
  const {f:g,L:long,yaw}=facing(undefined as never,club.a,club.c),wild:Shrub[]=[],r=(i:number,j:number)=>lot([i,j,51]);let u=1.0,i=0
  while(u<long-1.6){const t=r(++i,1),kind=t<.40?0:t<.72?1:2,R=[1.55,.95,1.25][kind]*(.72+.55*r(i,2)),h=[3.35,3.15,2.85][kind]*(.88+.20*r(i,3)),mid=u+R-long/2
-  if((mid>2.5+R||mid<-5.7-R)&&r(i,5)>.08){const p=g.at(u+R,0,-(1.95+.40*r(i,4)));wild.push({x:p[0],z:p[2],from:1.3,h,r:R,deep:[.72,.55,.58][kind],yaw,kind,seed:i*17+5})}
+  if((mid>2.5+R||mid<-5.7-R)&&r(i,5)>.08){let o=1.95+.40*r(i,4),deep=[.72,.55,.58][kind];
+   // Around its middle the ring comes half a metre nearer to the slats than the line of the terrace has it. Nothing hangs over the hedge into the ring.
+   const free=()=>{const q=g.at(u+R,0,-o);return -inside(s.floor,q[0],q[2])-1.05};while(o<2.45&&free()<deep)o+=.05;deep=max(.32,min(deep,free()))
+   const p=g.at(u+R,0,-o);wild.push({x:p[0],z:p[2],from:1.3,h,r:R,deep,yaw,kind,seed:i*17+5})}
   u+=2*R*(.80+.12*r(i,8))+(r(i,9)<.55?0:1.1*r(i,10))}
- for(const [q,o,h_,r_] of [[-2.0,-.62,1.25,.62],[-4.9,-.55,.95,.5]] as const){const p=g.at(long/2+q,0,o);wild.push({x:p[0],z:p[2],from:.15,h:h_,r:r_,deep:.8,yaw,kind:0,seed:900+round(q*10)})}
+ for(const [q,o,h_,r_] of [[-2.0,-.62,1.25,.62],[-4.9,-.55,.95,.5]] as const){let v=o,p=g.at(long/2+q,0,v);while(-inside(s.floor,p[0],p[2])<.95&&v>-2.2)p=g.at(long/2+q,0,v-=.05);wild.push({x:p[0],z:p[2],from:.15,h:h_,r:r_,deep:.6,yaw,kind:0,seed:900+round(q*10)})}
  thicket(aside(s),wild,[
   {twig:'bayT',s:.27,dense:275,tint:s.night?[1.38,1.74,.86]:[1.95,2.40,1.08],young:s.night?[2.05,2.25,.92]:[2.65,2.95,1.15],heart:s.night?0x3a5824:0x6a9640,masses:4.4,shoots:5,name:'Laurel before the terrace'},
   {twig:'boxT',s:.26,dense:270,tint:[1.16,1.42,.88],young:[1.60,1.84,.95],heart:s.night?0x34491f:0x4c6a30,masses:3.6,shoots:7,name:'Viburnum before the terrace'},
@@ -340,7 +343,7 @@ const lodging=(s:Stage)=>{const g=new T.Group();g.name='The hotel';s.root.add(g)
 // The survey's own block of it goes away; the low wings round its garden stay.
 // After dark one sees of the city between the poplars only its lamps, amber and small, a row in the street behind the lane and more on the Diagonal (0009, 0010).
 const streetLamps=():Lit[]=>{const L:Lit[]=[],r=(i:number,j:number)=>lot([i,j,87]),row=(a:Corner,c:Corner,step:number,y:number,seed:number,up=0)=>{const l=hypot(c[0]-a[0],c[1]-a[1]);let i=seed*100;for(let u=step*.4;u<l;u+=step*(.86+.28*r(i,1))){i++;if(r(i,2)<.12)continue;const led=r(i,3)<.22;L.push({at:[a[0]+(c[0]-a[0])*u/l+2*(r(i,4)-.5),y+up*u/l+.8*r(i,5),a[1]+(c[1]-a[1])*u/l+2*(r(i,6)-.5)],dye:led?[1,.84,.62]:[1,.52,.17],size:.62+.36*r(i,7)})}}
- /* the nearest ones stand before the wood */row([-58,-52],[-61,116],19,5.4,6);row([-112,-70],[-124,150],25,7,1,6.6);row([-190,-150],[-214,210],29,9.8,2,22);row([-230,-168],[230,-196],27,7.4,3,1.4);row([-230,-190],[230,-218],31,7.4,4,1.4);row([-90,150],[120,156],24,9.6,5,5);return L}
+ /* the nearest ones stand at the lane, right behind the poplars and before the wood */row([-45,-34],[-46.5,66],15,6.4,6);row([-112,-70],[-124,150],25,7,1,6.6);row([-190,-150],[-214,210],29,9.8,2,22);row([-230,-168],[230,-196],27,7.4,3,1.4);row([-230,-190],[230,-218],31,7.4,4,1.4);row([-90,150],[120,156],24,9.6,5,5);return L}
 const others=(b:Building)=>b.h>47&&b.p[0]>220&&b.p[0]<340&&b.p[1]>-10&&b.p[1]<75?undefined:b
 // ---------------------------------------------------------------- what grows
 function growth():Plant[]{
