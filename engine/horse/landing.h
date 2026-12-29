@@ -21,6 +21,7 @@ struct Rides {
   f32 speed = 5.6f, turn = 0, phase = 0, rate = 2;
   i32 lead = 0;                // nought: the one he came with. The riding may change it as he touches
   bool soon = false;           // the next fence is near
+  f32 deep = 0;                // m of water where he is
   // How he comes out of the air. Asked for once, before his forefeet touch.
   f32 heavy = kEven;           // 0 up in front and in balance, to 1 tired and on his forehand: he comes down steeper
   f32 knock = 0;               // N s that poles took from his legs over this fence: they hold his feet back, so his nose goes down
@@ -35,6 +36,7 @@ struct Landing {
   f32 yaw = 0;                 // how far his way has turned since he touched
   f32 seen = 0, from = 0;      // how much of him the picture shows, and how much it did as that began to ebb
   f32 fades = 0;               // s that it takes
+  f32 deep = 0, wet = 0;       // m of water, and N of it against him
   Vec3 ride;                   // where the riding would have the middle of his trunk
   Vec3 off;                    // and where he is, from there: x to the right, z back
 };

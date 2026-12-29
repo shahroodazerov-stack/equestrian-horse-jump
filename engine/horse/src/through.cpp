@@ -43,21 +43,27 @@ void holds(void* self, const Anatomy& a, Work& w, f32 dt) {
   Through& t = *static_cast<Through*>(self);
   t.wet = t.bent = 0;
   if (!t.pools && !t.hedges) return;
-  for (u32 i = 0; i < t.pools; i++)
-    for (const Trunk& x : kTrunks) swims(x, a, w, t.pool[i], dt, t.wet);
+  for (u32 i = 0; i < t.pools; i++) t.wet += soaks(t.pool[i], a, w, dt);
+  if (!t.hedges) return;
   legs(a, w, [&](const Bar& b) {
     const Vec3 va = speedAt(w, b.link, b.a), vb = speedAt(w, b.link, b.b);
-    phys::V3 at;
-    for (u32 i = 0; i < t.pools; i++) {
-      Vec3 f = out(phys::wade(t.pool[i], in(b.a), in(b.b), b.round, in(va), in(vb), &at));
-      if (dot(f, f) > 0) push(w, b.link, out(at), f), t.wet += length(f);
-    }
-    phys::V3 f;
+    phys::V3 at, f;
     for (u32 i = 0; i < t.hedges; i++)
       if (phys::lean(t.hedge[i], in(b.a), in(b.b), b.round, in(va), in(vb), &f, &at, dt)) push(w, b.link, out(at), out(f)), t.bent += length(out(f));
   });
 }
 }  // namespace
+
+f32 soaks(const phys::Pool& pool, const Anatomy& a, Work& w, f32 dt) {
+  f32 all = 0;
+  for (const Trunk& x : kTrunks) swims(x, a, w, pool, dt, all);
+  legs(a, w, [&](const Bar& b) {
+    phys::V3 at;
+    const Vec3 f = out(phys::wade(pool, in(b.a), in(b.b), b.round, in(speedAt(w, b.link, b.a)), in(speedAt(w, b.link, b.b)), &at));
+    if (dot(f, f) > 0) push(w, b.link, out(at), f), all += length(f);
+  });
+  return all;
+}
 
 Ground Through::under(const Ground& g) {
   Ground o = g;

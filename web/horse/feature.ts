@@ -18,7 +18,7 @@ import {Landed} from './landed'
 import {follow,stands} from './life'
 import {calm,onHorse,type Way} from './reactions'
 import {styleOf,styles,plain} from './style-table'
-import {inWater,standOn} from '../wild-relief'
+import {deepOn,standOn} from '../wild-relief'
 
 // The test pictures (tools/shoot) load this file without the menus of the game. There a
 // tool says itself which ride it draws (way.ride), and the state of the app would not load.
@@ -28,7 +28,7 @@ export function landingOf(run:Run){
  const e=engine();if(!e||run.judge||run.version<landings)return
  if(landing?.e!==e)landing={e,of:new Landed(e)}
  if(landing.run!==run){if(landing.run)landing.run.landed=undefined;landing.run=run;landing.of.back();run.landed=landing.of
-  const c=run.course;landing.of.ground=c.mode===2?(x,v)=>inWater(c,x,v)?undefined:standOn(c,x,v):undefined
+  const c=run.course;landing.of.ground=c.mode===2?(x,v)=>standOn(c,x,v):undefined;landing.of.water=c.mode===2?(x,v)=>deepOn(c,x,v):undefined
   run.relives()
  }
  return run.landed

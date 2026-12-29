@@ -67,3 +67,49 @@ EQ_TEST(he_comes_down_heavier_when_he_is_heavy) {
   std::printf("%d of %d given up\n", lost, used);
   EXPECT(nose[0] > nose[1] && nose[1] > nose[2] && nose[3] < nose[1]), EXPECT(lost <= used / 12);
 }
+
+// Into water: it is there before the ground, takes some of his way from him and lets him stand.
+EQ_TEST(he_lands_in_water) {
+  for (f32 deep : {0.f, .2f, .32f}) {
+    int lost = 0;
+    f32 far = 0, most = 0, takes = 0;
+    for (int i = 0; i < 24; i++) {
+      const f32 speed = 4.8f + 1.4f * f32(i % 7) / 6;
+      jumps(room, l, warmblood(), {.speed = speed, .sinks = 2.6f + .8f * f32(i % 12) / 11, .lead = i % 2 ? 1 : -1});
+      while (nears(room, l, warmblood(), 1.f / 120));
+      f32 phase = .43f;
+      for (int k = 0; k < 110 && l.part >= Lands::Waits; k++) {
+        if (k > 15) phase = fract(phase + 2.4f / 120);
+        lands(room, l, warmblood(), {.speed = speed, .phase = phase, .rate = 2.4f, .deep = deep}, 1.f / 120);
+        far = max(far, l.off.z), most = max(most, l.wet), takes += l.wet / (24 * 110);
+        if (l.part == Lands::Ebbs && l.fades < .2f && l.t < .01f) lost++;
+      }
+    }
+    std::printf("%.2f m of water: at most %.0f N of it, %.0f in the mean, %.2f m behind, %d of 24 given up\n", double(deep), double(most), double(takes), double(far), lost);
+    EXPECT(lost <= 3), EXPECT(far < 1.6f), EXPECT(deep > 0 ? most > 100 : most == 0);
+  }
+}
+
+// Across country: at a gallop, and down a drop.
+EQ_TEST(he_lands_fast_and_off_a_drop) {
+  const struct { f32 speed, sinks; } ways[] = {{7.5f, 2.8f}, {8.6f, 2.8f}, {9.6f, 2.8f}, {5.5f, 4.6f}, {7, 4.6f}, {8.5f, 4.6f}};
+  for (const auto& w : ways) {
+    int lost = 0;
+    f32 most = 0;
+    for (int i = 0; i < 40; i++) {
+      const f32 speed = w.speed + .4f * f32(i % 5) / 4;
+      jumps(room, l, warmblood(), {.speed = speed, .sinks = w.sinks + .4f * f32(i % 8) / 7 - .2f, .lead = i % 2 ? 1 : -1});
+      while (nears(room, l, warmblood(), 1.f / 120));
+      lost += l.part != Lands::Waits;
+      f32 phase = .43f;
+      for (int k = 0; k < 200 && l.part >= Lands::Waits; k++) {
+        if (k > 15) phase = fract(phase + 2.25f / 120);
+        lands(room, l, warmblood(), {.speed = speed, .phase = phase, .rate = 2.25f}, 1.f / 120);
+        most = max(most, l.body.hoof[kLeftFore].load + l.body.hoof[kRightFore].load);
+        if (l.part == Lands::Ebbs && l.fades < .2f && l.t < .01f) lost++;
+      }
+    }
+    std::printf("%.1f m/s and %.1f down: %d of 40 given up, both forefeet at most %.0f N\n", double(w.speed), double(w.sinks), lost, double(most));
+    EXPECT(lost <= (w.speed > 9 ? 12 : 8));
+  }
+}

@@ -12,7 +12,7 @@ import {ridden} from '../../tools/shoot/scripted'
 import {follow} from '../../web/horse/life'
 import {Landed} from '../../web/horse/landed'
 import {empty} from '../../web/sim'
-import {inWater,standOn} from '../../web/wild-relief'
+import {deepOn,standOn} from '../../web/wild-relief'
 import {mare} from '../rig-canvas'
 import type {Way} from '../../web/horse/reactions'
 const e=new Engine(new WebAssembly.Module(readFileSync('public/engine.wasm')))
@@ -62,7 +62,7 @@ assert.ok(low>-.1,`he sinks ${(-100*low).toFixed(1)} cm into the ground`)
 // Across country, faster and on ground that rises and falls: most landings are his own, he stays near the ride and on the ground.
 {
  const wild=ridden({rider:'good',seed:2,land:203}),c=wild.course,downs=new Set(wild.rec.events.filter(e=>e.type===H.Landing).map(e=>e.tick));let own=0,far=0,deep=0,fresh=false
- const to=[...downs][15];wild.seek(0);wild.snaps.length=1;wild.landed=new Landed(e);wild.landed.ground=(x,v)=>inWater(c,x,v)?undefined:standOn(c,x,v)
+ const to=[...downs][15];wild.seek(0);wild.snaps.length=1;wild.landed=new Landed(e);wild.landed.ground=(x,v)=>standOn(c,x,v);wild.landed.water=(x,v)=>deepOn(c,x,v)
  while(wild.s[0]<to){
   wild.step(empty());const s=wild.s,f=wild.landed.footing;if(downs.has(s[0]))fresh=true
   if(!f||s[19]>=0)continue
@@ -71,6 +71,6 @@ assert.ok(low>-.1,`he sinks ${(-100*low).toFixed(1)} cm into the ground`)
   const st=f.now.state;far=Math.max(far,Math.hypot(f.x-s[1],f.v-s[2]));deep=Math.min(deep,f.y+st[1]-standOn(c,f.x,f.v)-.8)
  }
  console.log(`across country: ${own} of the first 15 landings, at most ${far.toFixed(2)} m from the ride`)
- assert.ok(own>=7,`only ${own} of 15 landings across country are his own`);assert.ok(far<1.3,`he lands ${far.toFixed(2)} m beside the ride`);assert.ok(deep>=0,`his trunk hangs ${(-100*deep).toFixed(0)} cm too low`)
+ assert.ok(own>=12,`only ${own} of 15 landings across country are his own`);assert.ok(far<1.3,`he lands ${far.toFixed(2)} m beside the ride`);assert.ok(deep>=0,`his trunk hangs ${(-100*deep).toFixed(0)} cm too low`)
 }
 console.log(`landed: ${seen.filter(n=>n>.99).length} of ${lands.length} landings by his own weight, at most ${back.toFixed(2)} m from the ride, nose ${(100*most).toFixed(1)} cm a tick against it, lowest ${(100*low).toFixed(1)} cm`)

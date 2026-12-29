@@ -1,4 +1,5 @@
 #include "horse/landing.h"
+#include "horse/through.h"
 #include "mind.h"
 
 namespace eq::horse {
@@ -12,19 +13,26 @@ constexpr f32 kBrings = .3f;                    // m/s that he is faster than th
 constexpr f32 kPulls = 4.f, kOn = 2.5f, kBack = 4.f, kAside = 1.f;  // 1/s, m/s2 at the most along his way, against it and across it: what helps him with that
 constexpr f32 kSteep = .37f, kFlat = .17f, kLevels = .7f;    // sine of his nose below the level as he comes down, and how much of what he hangs over is taken away
 constexpr f32 kTurnsMost = 2.1f, kTurnsLeast = 1.5f;        // rad/s, nose down
+constexpr f32 kHangs = .42f;                                // rad that his nose hangs after a drop
 constexpr f32 kReaches = .75f;                              // m from his middle to where his forefeet will touch
 constexpr f32 kDips = .12f, kTips = .7f;                    // sine and rad/s: how much steeper, and faster nose down, the heaviest comes than the lightest
 constexpr f32 kUnder = .8f, kTipsMost = 2.4f;               // m from his middle down to where a pole has him, and rad/s
 void plane(const void*, f32, f32, Turf& t) { t.height = 0, t.normal = {0, 1, 0}; }
+void wades(void* self, const Anatomy& a, Work& w, f32 dt) {
+  Landing& l = *static_cast<Landing*>(self);
+  l.wet = soaks({{{-99, -9, -99}, {99, l.deep, 99}}}, a, w, dt);
+}
 Order orderOf(const Landing& l, f32 speed) {
   Order o;
-  o.wish.gait = Gait::Canter, o.wish.speed = speed, o.wish.lead = l.flight.lead;
+  // Fast he gallops, with what he has learned for that.
+  o.wish.gait = l.flight.speed > 7.8f ? Gait::Gallop : Gait::Canter, o.wish.speed = speed, o.wish.lead = l.flight.lead;
+  if (o.wish.gait == Gait::Gallop) o.wish.run = clamp((l.flight.speed - 7) / 6, 0.f, 1.f);
   return o;
 }
-// He has gone further wrong than a horse who will find his feet.
-bool lost(const Body& b, const Anatomy& a) {
+// He has gone further wrong than a horse who will find his feet. In a turn he leans.
+bool lost(const Body& b, const Anatomy& a, f32 leans) {
   const Vec3 right = rotate(b.state.q, {1, 0, 0}), on = rotate(b.state.q, {0, 0, -1});
-  return b.fall.part != Feet::On || abs(right.y) > .42f || abs(on.y) > .68f || b.state.p.y < .6f * a.height;
+  return b.fall.part != Feet::On || abs(right.y - leans) > .46f || abs(on.y) > .68f || b.state.p.y < .6f * a.height;
 }
 // Now and then he jumps askew, and then he would come down badly. As long as nobody sees him he is put as he comes down well: the nose down but not
 // too much, level across, turning no faster than legs can stop. His forefeet stay as high as they were.
@@ -89,6 +97,8 @@ bool nears(Room& room, Landing& l, const Anatomy& a, f32 dt) {
     const f32 falls = l.flight.sinks / kGravity, is = max(b.leap.whole - b.leap.t, .01f);
     b.state.p.y += .5f * kGravity * (falls * falls - is * is), l.ride.y = 1;
     b.state.speed[0] -= told.goes.x, b.state.speed[2] -= told.goes.z + l.flight.speed;
+    // Down a drop he falls longer than he has jumped for, and turns his nose down more slowly.
+    if (falls > is + .1f) b.state.speed[3] = clamp((-kHangs - asin(rotate(b.state.q, {0, 0, -1}).y)) / falls, -3.f, 1.f);
     return true;
   }
   f32 left = 9;
@@ -123,7 +133,10 @@ void lands(Room& room, Landing& l, const Anatomy& a, const Rides& ride, f32 dt) 
     const f32 most = kHurries * ride.rate * dt;
     b.phase = fract(b.phase + clamp(away, -most, most) + 1);
   }
-  step(room, b, a, o, l.treads.under({plane, &l, {}}), dt);
+  Ground ground = l.treads.under({plane, &l, {}});
+  l.deep = ride.deep, l.wet = 0;
+  if (l.deep > 0) ground.holds = wades, ground.around = &l;
+  step(room, b, a, o, ground, dt);
   const Frame f = facing(l.yaw);
   const Vec3 off = b.state.p - l.ride;
   if (falls && (b.leap.part != Air::Fly)) l.part = Lands::Stands, l.t = 0;
@@ -135,7 +148,7 @@ void lands(Room& room, Landing& l, const Anatomy& a, const Rides& ride, f32 dt) 
     const Vec3 by = f.on * clamp(kPulls * (speed - dot(is, f.on) + l.off.z), -kBack, kOn) - f.right * clamp(kPulls * (dot(is, f.right) + l.off.x), -kAside, kAside);
     b.state.speed[0] += by.x * dt, b.state.speed[2] += by.z * dt;
   }
-  if (lost(b, a)) ebbs(l, kLets);
+  if (lost(b, a, -sin(atan2(b.pace * turn, kGravity)))) ebbs(l, kLets);
   else if (l.part == Lands::Stands && b.leap.part == Air::None && (ride.soon || l.t > kLongest || (l.t > kStays && abs(away) < kInStep))) ebbs(l, kGoesOver);
   if (l.part == Lands::Falls) l.seen = smoothstep(0.f, kMeets, l.t);
   else if (l.part == Lands::Stands) l.seen = min(1.f, l.seen + dt * 12);
