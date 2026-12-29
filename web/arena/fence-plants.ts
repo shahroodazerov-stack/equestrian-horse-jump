@@ -83,7 +83,7 @@ export const loads:Record<number,readonly Florist[]>={
  // Monaco, from the photographs of the evening of the final: white hydrangeas, red geraniums and dark roses in white tubs as high as a knee, box cut to a ball or a screw,
  // and at one fence in three red ginger, long glossy leaves with a scarlet cone on every stalk.
  6:[load(1,'topiary','geranium','geranium','hydrangea','fern','tub',0xf4f4f0,['red','white'],.90,1.26),load(1,'ginger','hydrangea','hydrangea','hydrangea','fern','tub',0xf4f4f0,['white','white'],.90,1.26),load(1,'topiary','rose','rose','hydrangea','ivy','tub',0xf4f4f0,['crimson','white'],.96,1.34)],
- 10:[load(1,'spruce','laurel','daisy','daisy','sedge','fir',0xa08b66,['white'],.80,1.12),load(1,'spruce','laurel','salvia','lavender','fern','fir',0x937d58,['violet','lilac'],.80,1.12)],
+ 10:[load(1,'spruce','laurel','daisy','daisy','sedge','fir',0xa08b66,['white'],1.0,1.36),load(1,'spruce','laurel','salvia','lavender','fern','fir',0x937d58,['violet','lilac'],1.0,1.36)],
  13:[load(.62,'cypress','hydrangea','hydrangea','petunia','strap','staves',0xc48a4a,['pink','white'],.84,1.16),load(.50,'bay','hydrangea','hydrangea','mum','strap','staves',0xc48a4a,['violet','white'],.92,1.30),load(.45,'bamboo','laurel','mum','petunia','strap','staves',0xc48a4a,['yellow','white'],.84,1.16)],
  // Chantilly: what stands in the tubs changes from one fence to the next: a loose young laurel or photinia, never a clipped cone.
  12:[load(1,'bay','petunia','geranium','geranium','moss','pail',0xffffff,['pink','red'],.88,1.22),load(1,'holly','petunia','geranium','geranium','moss','pail',0xffffff,['red','pink'],.84,1.18),load(1,'bay','petunia','geranium','geranium','moss','pail',0xffffff,['white','red'],.88,1.22)],
@@ -700,9 +700,12 @@ type Forms={leaf:T.BufferGeometry[],pot:T.BufferGeometry[]}
 export function grown(site:number,low:boolean,f:Florist=loadsOf(site)[0]):Record<Role,Forms>{
  const s=low?steps.low:steps.rich,out={} as Record<Role,Forms>
  roles.forEach((role,n)=>{
-  const make=(coarse:boolean,fine:number)=>{const k=new Craft(coarse,site*7+n,fine),l=new Leaves(false,site*13+n*5+2,1);model({k,l,r:l.r,size:'bed',site,paint:[0,0,0],d:[]},role,f);return {k,l}}
+  const make=(coarse:boolean,fine:number,broad=false)=>{const k=new Craft(coarse,site*7+n,fine),l=new Leaves(broad,site*13+n*5+2,1);model({k,l,r:l.r,size:'bed',site,paint:[0,0,0],d:[]},role,f);return {k,l}}
   const rich=low?undefined:make(false,.9),half_=make(true,.45),far=make(true,.12),l=(rich??half_).l
-  out[role]={leaf:s.tris.map(t=>leafy(t===Infinity?l:thin(l,t*((f.tall==='podocarp'?brushes:['tub','terracotta','cube'].includes(f.pot)?inTubs:fuller)[role]??1)))),pot:(rich?[rich,half_,far]:[half_,far]).map((o,i)=>potted(plain(o.k,s.pots[i])))}
+  // The shoots of a spruce are narrow brushes. One in twenty of them is a bare pole with three rungs: from across the ring it is
+  // grown again from boughs of one broad piece each.
+  const firs=f.tall==='spruce'&&(role==='tall'||f.pot==='fir'),broad=firs?make(true,.12,true).l:undefined
+  out[role]={leaf:s.tris.map(t=>leafy(t===Infinity?l:broad?thin(t<200?broad:l,t*(t<200?2:1.8)):thin(l,t*((f.tall==='podocarp'?brushes:['tub','terracotta','cube'].includes(f.pot)?inTubs:fuller)[role]??1)))),pot:(rich?[rich,half_,far]:[half_,far]).map((o,i)=>potted(plain(o.k,s.pots[i])))}
  })
  return out
 }

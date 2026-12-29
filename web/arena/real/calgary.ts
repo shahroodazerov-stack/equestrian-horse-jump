@@ -79,7 +79,7 @@ function white(s:Stage){
  for(const [h,q] of [[1.42,.024],[1.75,.024]])b.pipe(W,[[-half,top+h,z1-.1],[half,top+h,z1-.1]],q,low?4:6)
  b.quad(paint('render',0x262b2b),[-half,fl,-12.6],[half,fl,-12.6],[half,head(-12.6),-12.6],[-half,head(-12.6),-12.6]);for(let i=0;i<(low?10:20);i++){const w=2*half/(low?10:20);clear(k.glass,-half+(i+.5)*w,fl+1.35,-12.4,w-.12,2.5)}
  b.quad(paint('render',0xc9ccc6),[half,0,-12.75],[-half,0,-12.75],[-half,head(-12.7),-12.75],[half,head(-12.7),-12.75])
- for(let i=0;i<(low?14:40);i++){const x=-half+1.5+(2*half-3)*r(),z=z1-1.2-4.0*r();k.person(x,fl,z,r()<.5,(r()-.5)*1.6)}
+ for(let i=0;i<(low?14:40);i++){const x=-half+1.5+(2*half-3)*r(),z=z1-1.2-4.0*r();k.person(x,fl,z,r()<0,(r()-.5)*1.6)}
  // Columns, the beam on them, purlins; the roof is a skin over light trusses with a flat ridge.
  const n=7;for(let i=0;i<=n;i++){const x=-half+.6+i*(2*half-1.2)/n;b.slab(W,x,head(.2)/2-.2,.2,.24,head(.2)-.4,.24,'tb');b.slab(paint('steel',0x6d7674),x,.12,.2,.4,.24,.4,'b');b.bar(W,[x,head(.2)-.35,.4],[x,9.5,-6.2],.12,.2,false);b.bar(W,[x,9.5,-6.2],[x,head(-12.6)-.3,-12.6],.12,.2,false);b.slab(W,x,(fl+9.1)/2,-7.6,.14,9.1-fl,.14,'tb');if(!low)b.bar(W,[x,head(0)-.4,.3],[x,head(-12.6)-.35,-12.5],.07,.1,false)}
  {const skin=paint('canvas',0xf3f4f2),in_=paint('canvas',0xb9bdb8),L=half+.7,R:readonly (readonly [number,number])[]=[[1.15,7.5],[-.2,7.95],[-6.2,9.85],[-12.9,7.55]];for(let i=0;i<3;i++){const [z0,y0]=R[i],[z2,y2]=R[i+1],m=low?7:21;for(let j=0;j<m;j++){const a=-L+2*L*j/m,c=-L+2*L*(j+1)/m;b.quad(skin,[a,y0,z0],[c,y0,z0],[c,y2,z2],[a,y2,z2]);b.quad(in_,[c,y0-.06,z0],[a,y0-.06,z0],[a,y2-.06,z2],[c,y2-.06,z2])}}
