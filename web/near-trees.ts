@@ -168,9 +168,9 @@ function timber(m:Model,u:Record<string,T.IUniform>,moss:number,name:string){
     vec2 e=vec2(max(1./512.,length(abs(GX_)+abs(GY_))*.35),0.),slope=vec2(H_(e.xy)-H_(-e.xy),H_(e.yx)-H_(-e.yx))/(2.*e.x);
     vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);vec2 u1=GX_,u2=GY_;
     float det=dot(px,r1);vec3 g=sign(det)*(dot(slope,u1)*r1+dot(slope,u2)*r2);normal=normalize(abs(det)*normal-g*${thick?'(layer_==1?.42:.045)':'.045'}*(1.-smoothstep(16.,40.,length(vViewPosition))));}vec3 nonPerturbedNormal=normal;`)
-   .replace('#include <aomap_fragment>',shade.replace(filtered('g1.y'),filtered('g1.y*.35')).replace('*=canopy.y','*=bole*canopy.y')+(thick?'if(layer_==1){reflectedLight.indirectDiffuse*=1.5;'+shadeOfOld+'}':''))
+   .replace('#include <aomap_fragment>',shade.replace(filtered('g1.y'),name.startsWith('birch')?'vec3(1.08,1.03,.90)':filtered('g1.y*.35')).replace('*=canopy.y','*=bole*canopy.y')+(thick?'if(layer_==1){reflectedLight.indirectDiffuse*=1.5;'+shadeOfOld+'}':''))
  }
- mat.customProgramCacheKey=()=>'near wood9 '+m.tints.length+thick+(shed?name[0]+over:'');return mat
+ mat.customProgramCacheKey=()=>'near wood10 '+name.startsWith('birch')+m.tints.length+thick+(shed?name[0]+over:'');return mat
 }
 // Light goes through a crown of needles many times over. On photographs of stone pines the lit top is four times as light as the green
 // in the shade under it, and only what lies deep inside is dark. `keep` is the share of bark, which lets nothing through.
