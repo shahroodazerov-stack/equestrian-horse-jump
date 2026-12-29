@@ -112,6 +112,13 @@ function grow(g:Green,o:Palm,fine:number){
      for(const f of i===m-1?[-1,0,1]:[-1,1]){const l=q.leaf*size*(.75+.5*r())*(1-.25*v)*few**.3,W=q.wide*size*(.75+.5*r())*few**.62,d=unit([way[0]*.62+over[0]*f*.7,way[1]*.62-.34-q.sag*r()*.6,way[2]*.62+over[2]*f*.7]),s1=unit(cross(d,[over[0]*.4,1,over[2]*.4])),out=unit([next[0]-o.x-lx,(next[1]-top[1])*.3+1.2,next[2]-o.z-lz]),k=tint*(.62+.55*r())*(age>.55?.86:1),c0=g.at(next,out,c,k*.62,.2*t),l1=g.at(add(add(next,d,l*(.7+.3*r())),s1,W*.5),out,c,k,.3*t+.1),r1=g.at(add(add(next,d,l*(.7+.3*r())),s1,-W*.5),out,c,k*.94,.3*t+.1),e1=g.at(add(next,d,l*(.86+.3*r())),out,c,k*1.05,.3*t+.12);g.tri(c0,r1,e1);g.tri(c0,e1,l1)}at=next}}
    continue
   }
+  // Far off the leaflets of a royal or a coconut palm close to one dark tongue with a torn edge: under those that are left lies a web on each side of the rib.
+  if(airy&&fine<.7)for(const s of [-1,1]){let was=-1;for(let j=0,m=steps*2;j<=m;j++){
+   const e=.02+.96*j/m,t=q.bare+(1-q.bare)*e,{p,w}=on(t),ro=roll*t,up=unit(cross(w,side0)),S=unit(add([side0[0]*cos(ro),side0[1]*cos(ro),side0[2]*cos(ro)],up,sin(ro))),U=unit(cross(w,S)),a=(q.ahead+22*e**2)*PI/180,v=q.vee*PI/180
+   const reach=q.leaf*size*min(1,.42+2.6*e)*(e>.45?1-.72*((e-.45)/.55)**1.6:1)*(j%2?.74:.50)*(.85+.3*r()),way=add(add([w[0]*cos(a),w[1]*cos(a),w[2]*cos(a)],S,s*sin(a)*cos(v)*(age<.06?.35:1)),U,sin(a)*sin(v)),edge=add(p,way,reach);edge[1]-=q.sag*reach*.45
+   const far=hypot(p[0]-top[0],p[1]-top[1],p[2]-top[2])/(q.long*size),lit=unit(add(up[1]<0?[-up[0],-up[1],-up[2]]:up,unit([p[0]-top[0],p[1]-top[1]+.7*size,p[2]-top[2]]),.55)),k=tint*(.36+.44*min(1,far*1.7)),A=g.at(p,lit,c,k*.85,.16*t*t),B=g.at(edge,lit,c,k,.16*t*t+.05)
+   if(was>=0){g.tri(was,A,B);g.tri(was,B,was+1)}was=A
+  }}
   const m=max(5,round(q.pairs*fine*(age<.06?.6:1)))
   for(let j=0;j<m;j++)for(const s of [-1,1]){
    const t=q.bare+(1-q.bare)*(j+.2+.6*r())/m,{p,w}=on(t),e=(t-q.bare)/(1-q.bare),ro=roll*t,up=unit(cross(w,side0)),S=unit(add([side0[0]*cos(ro),side0[1]*cos(ro),side0[2]*cos(ro)],up,sin(ro))),U=unit(cross(w,S))
