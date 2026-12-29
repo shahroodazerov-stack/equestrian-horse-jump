@@ -167,14 +167,20 @@ function stables(k:Work){
 }
 // ---------------------------------------------------------------- the gate
 function gate(k:Work){
- const {b,low}=k,f=new Face(b,-16.3,0,60.7,PI),C=cloth(),w=3.55,v=4.35
+ const {b,low}=k,f=new Face(b,-15.1,0,60.7,PI),C=cloth(),w=3.55,v=4.35
  for(const e of [-1,1]){f.box(C,e<0?-w:w-1.35,e<0?-w+1.35:w,0,v+1.15,-1.1,0,'b');sign(k,f,'pillar of the gate',e<0?-w+.12:w-1.23,e<0?-w+1.23:w-.12,.5,v-.1,.006,(c,W,H)=>{fill(c,W,H,'#f2f1ec');for(let i=0;i<5;i++){const y=H*(.12+.19*i);if(i%2)word(c,'VEJER',W/2,y,W*.26,'#c0532c',sans,'700',.02);else{c.fillStyle='#244a8f';c.beginPath();c.arc(W/2,y,W*.27,0,2*PI);c.fill();word(c,'M',W/2,y+W*.02,W*.30,'#f2f1ec',serif,'700')}}},80)}
  f.box(C,-w+1.35,w-1.35,v,v+1.15,-1.1,0,'');sign(k,f,'lintel of the gate',-w+.1,w-.1,v+.12,v+1.05,.008,(c,W,H)=>{fill(c,W,H,'#f2f1ec');word(c,'MONTENMEDIO',W/2,H*.54,H*.66,navy,serif,'600',.10)},80)
+ // Cloth on a frame of aluminium: its corners and joints, plates and weights on the grass, and the same print for those who wait behind it.
+ if(!low){const A=alu(),K=paint('steel',0x4a5054),R=f.turned(0,0,-1.1,PI);for(const q of [f,R])for(const e of [-1,1]){for(const u of [e*w,e*(w-1.35)])q.box(A,u-.03,u+.03,0,u===e*w?v+1.15:v,-.01,.022,'k');for(let y=1.08;y<v;y+=1.08)q.box(A,e>0?w-1.35:-w,e>0?w:-w+1.35,y-.006,y+.006,0,.010,'k')}
+  for(const q of [f,R]){q.box(A,-w,w,v+1.10,v+1.16,-.01,.024,'k');q.box(A,-w+1.35,w-1.35,v-.02,v+.03,-.01,.022,'k');for(const u of [-1.1,1.1])q.box(A,u-.006,u+.006,v,v+1.12,0,.010,'k')}
+  for(const e of [-1,1]){const s_=f.turned(e*(w-1.35),0,-.55,-e*PI/2);for(let y=1.08;y<v;y+=1.08)s_.box(A,-.55,.55,y-.006,y+.006,0,.010,'k');f.box(K,e>0?w-1.5:-w-.15,e>0?w+.15:-w+1.5,0,.025,-1.3,.2,'b');b.slab(paint('concrete',0xaaa69c),...f.at(e*(w-.42),.21,-1.42),.86,.38,.5,'b');b.slab(paint('concrete',0xa19d93),...f.at(e*(w-.98),.13,-1.38),.42,.22,.44,'b')}
+  for(const u of [-1.3,0,1.3]){f.box(K,u-.10,u+.10,v-.10,v-.01,-.65,-.45,'');}}
+ for(const q of [f.turned(0,0,-1.1,PI)]){sign(k,q,'lintel of the gate',-w+.1,w-.1,v+.12,v+1.05,.008,(c,W,H)=>{fill(c,W,H,'#f2f1ec');word(c,'MONTENMEDIO',W/2,H*.54,H*.66,navy,serif,'600',.10)},80);for(const e of [-1,1])sign(k,q,'back of the pillar',e<0?-w+.12:w-1.23,e<0?-w+1.23:w-.12,2.1,3.2,.012,(c,W,H)=>{fill(c,W,H,'#f2f1ec');c.fillStyle='#244a8f';c.beginPath();c.arc(W/2,H/2,H*.38,0,2*PI);c.fill();word(c,'M',W/2,H*.52,H*.42,'#f2f1ec',serif,'700')},80)}
  // Beach flags along the fence. The wind from the strait has them all lean one way.
  const feather=(x:number,z:number,i:number)=>{const g=new Face(b,x,0,z,PI+.18*(lot([i,1,337])-.5)),l=.18+.06*lot([i,2,337]);b.pipe(paint('steel',0x2b2e31),[g.at(0,0,0),g.at(l*.4,2.4,0),g.at(l*1.6,4.3,0),g.at(l*2.6+.35,4.7,0)],.018,4);for(const s of [0,1]){const q=s?g.turned(0,0,-.01,PI):g,m=s?-1:1;k.print.quad(...((m>0?[q.at(l*.2,1.1,.01),q.at(l*.2+.72,1.0,.01),q.at(l*2.5+.62,4.35,.01),q.at(l*1.6,4.35,.01)]:[q.at(-(l*.2+.72),1.0,.01),q.at(-l*.2,1.1,.01),q.at(-l*1.6,4.35,.01),q.at(-(l*2.5+.62),4.35,.01)]) as [P3,P3,P3,P3]),k.print.face('feather '+i%2,64,280,(c,W,H)=>{fill(c,W,H,i%2?'#1f3f7e':navy);c.save();c.translate(W/2,H*.52);c.rotate(-PI/2);word(c,'MONTENMEDIO',0,0,W*.50,'#eef0ee',serif,'600',.05);c.restore()}))}}
- for(let i=0;i<9;i++){const x=[-26,-21,-11,-6.4,3.4,11,19,27.4,34][i];if(!low||i%2)feather(x,61.4+.3*lot([i,3,337]),i)}
+ for(let i=0;i<9;i++){const x=[-26,-20.6,-9.7,-5.2,3.4,11,19,27.4,34][i];if(!low||i%2)feather(x,61.4+.3*lot([i,3,337]),i)}
  // The white fence, and behind it the piece of lawn on which the next ones walk. Trainers lean on it.
- fence(k,[[-12.6,60.5],[36.2,60.5]]);fence(k,[[-20.2,60.4],[-38.6,58.2]]);fence(k,[[-38.6,92],[36,92.4]])
+ fence(k,[[-11.4,60.5],[36.2,60.5]]);fence(k,[[-18.9,60.4],[-38.6,58.2]]);/* open where the next one comes from the sand behind it, two posts with a bar that a groom has lifted out */fence(k,[[-38.6,92],[-18.4,92.1]]);fence(k,[[-11.6,92.15],[36,92.4]]);b.bar(white(),[-18.6,.09,92.5],[-15.3,.09,95.6],.045,.14)
  for(let i=0;i<(low?10:30);i++){const r=(j:number)=>lot([i,j,338]);k.person(-12+46*r(1)**1.4,.02,61.2+1.1*r(2),false,PI+.7*(r(3)-.5))}for(let i=0;i<7;i++){const r=(j:number)=>lot([i,j,339]);k.person(-19+7*r(1),.02,64+7*r(2),false,6.3*r(3))}
 }
 // Three rails of white plastic on posts of the same, as it stands round every paddock in the south.

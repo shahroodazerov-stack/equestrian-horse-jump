@@ -3,6 +3,8 @@
 // on the pictures of the show; docs/venues/cascais.md has the sizes. The gate and the tower of the judges lie at the road,
 // -z runs to the park, the stand of the town is on the left, the white tent on the right.
 import * as T from 'three'
+import {grooms,parkLamps,showGround,taken} from './real/possolo-park'
+import {townLamps} from './real/town-lamps'
 import {aloft} from './real/aloft'
 import type {Corner} from '../../content/small'
 import type {Plant} from '../groves'
@@ -284,8 +286,7 @@ function masts(k:Work,lens:Lens[]){
 // ---------------------------------------------------------------- what lies behind
 function behind(k:Work,root:T.Object3D){
  const {b,low}=k
- // Boxes for the horses under blue-green cloth, ten rows beside the road behind the trees.
- const T=paint('canvas',0x3f7f84),W=paint('canvas',0xe6e6e0),f=new Face(b,78,0,-46,-.42);for(let i=0;i<4;i++)for(let j=0;j<3;j++){if(i===3&&j===2)continue;const u=-14+i*8.2,o=26-j*25;f.box(W,u-2.7,u+2.7,0,2.5,o-22,o,'bt');for(const e of [-1,1])b.quad(T,...(e>0?[f.at(u+2.8,2.5,o),f.at(u+2.8,2.5,o-22),f.at(u,3.5,o-22),f.at(u,3.5,o)]:[f.at(u-2.8,2.5,o-22),f.at(u-2.8,2.5,o),f.at(u,3.5,o),f.at(u,3.5,o-22)]) as [P3,P3,P3,P3])}
+ showGround(k)
  truck(k,-57.6,0,16.5,0,{c:0xeceae4,cab:0x2c3f63,horses:true,band:0x2c3f63});truck(k,-57.2,0,36.5,.02,{c:0xdfe1df,cab:0x243a66,horses:true});truck(k,-69.6,0,-7,PI,{c:0xeeece6,cab:0x9b2f2c})
  // The lamps of the avenue behind the steps: a slim mast that parts into two bows, some with one. From the ring one sees the bows over the last row.
  const post=paint('steel',0xb4b9ba),head=paint('steel',0xd9dcda);for(let i=0;i<7;i++){const x=-57.4-.4*lot([i,1,52]),z=-26+12.6*i+1.4*lot([i,2,52]),h=9.4+.5*lot([i,3,52]),yaw=.10*(lot([i,4,52])-.5);b.pipe(post,[[x,0,z],[x,h-1.5,z]],.055,low?4:7)
@@ -325,7 +326,7 @@ function* whole(asked:Stage){
  const end=yard(s,297,open);judges(end.k,s);const at=podium(end.k,s);road(end.k,s);end.end();yield
  const far=yard(s,298,open);park(far.k,s);masts(far.k,lens);behind(far.k,s.root);far.end();lenses(s,lens);yield
  const work=yard(s,301,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
- herd(s.root,riders());cars(s,[...lane([-73,17],[-112,17],1,.9),...lane([-73,27.5],[-112,27.5],2,.96),...lane([-73,32.6],[-112,32.6],3,.9),...lane([-73,43.5],[-112,43.5],4,.94),...lane([-73,52],[-112,52],5,.9),...lane([-73,64],[-112,64],6,.82),...lane([34,-107],[62,-93],7,.9)],.02,100)
+ if(s.night||s.evening)townLamps(s.root,parkLamps(),1);herd(s.root,riders());cars(s,[...lane([-73,17],[-112,17],1,.9),...lane([-73,27.5],[-112,27.5],2,.96),...lane([-73,32.6],[-112,32.6],3,.9),...lane([-73,43.5],[-112,43.5],4,.94),...lane([-73,52],[-112,52],5,.9),...lane([-73,64],[-112,64],6,.82),...grooms()],.02,100)
  vehicles(group(s.root),[{kind:'Saloon',x:-20.6,z:51.2,yaw:.73+PI/2,paint:0x9d1418,dust:.05},{kind:'Saloon',x:prize[0],z:prize[1],yaw:prize[2],paint:0x5e0d15,dust:0},{kind:'Hatchback',x:-13.4,z:56.6,yaw:1.21+PI/2,paint:0xe6e8e7,dust:.08}],{low:s.low});yield
  const b=yard(s,299),p=(x:number,z:number)=>along(f,x,z),L=p(34,43),R=p(33,-22)
  ribbon(s,b.k.b,f,{panels:marks(s),mud:'#5f5a3c',glow:s.night?.60:s.evening?.4:.18,runs:[
@@ -360,4 +361,4 @@ function growth():Plant[]{
 }
 export const cascais:Setting={fair:null,whole,
  // The white tower at the marina is white. The roofs on the ridge are old tiles under pines: one sees a gable here and there, no row of them.
- land:{town:b=>{const x=b.p[0],z=b.p[1],D=hypot(x,z);if(D<140){let X=0,Z=0;for(let i=0;i<b.p.length;i+=2){X+=b.p[i]*2/b.p.length;Z+=b.p[i+1]*2/b.p.length}if(streetHouses.some(h=>hypot(h.cut[0]-X,h.cut[1]-Z)<3))return undefined}if(b.n==='Edificio Onda Branca')return {...b,h:46,own:{kind:2,walls:[[2,0xe9e8e2] as const],trim:[0xf4f3ee],storey:3.0,deck:[9,0xc9c5bb] as const}};return D>250&&b.h<18&&b.k<3?{...b,h:b.h*(.52+.22*lot([round(x),round(z),7])),own:{...b.own,roofs:[[7,0x8d6350] as const,[7,0x7d5a49] as const,[7,0x9b7560] as const]}}:b},keep:(x,z,h)=>!(x>-66&&x<59&&z>-59&&z<70&&(abs(x)<57||h<14)),plants:growth(),lawn:0x4f6a34,field:0x68703f,soil:0x9b8868}}
+ land:{/* The ring where they warm up was dug level into the slope. */carve:(x,z,y)=>{const u=max(max(57-x,x-112),max(10-z,z-63));return u>=7?y:y+(Math.min(y,-.06)-y)*(1-max(0,u)/7)},town:b=>{const x=b.p[0],z=b.p[1],D=hypot(x,z);if(D<140){let X=0,Z=0;for(let i=0;i<b.p.length;i+=2){X+=b.p[i]*2/b.p.length;Z+=b.p[i+1]*2/b.p.length}if(streetHouses.some(h=>hypot(h.cut[0]-X,h.cut[1]-Z)<3))return undefined}if(b.n==='Edificio Onda Branca')return {...b,h:46,own:{kind:2,walls:[[2,0xe9e8e2] as const],trim:[0xf4f3ee],storey:3.0,deck:[9,0xc9c5bb] as const}};return D>250&&b.h<18&&b.k<3?{...b,h:b.h*(.52+.22*lot([round(x),round(z),7])),own:{...b.own,roofs:[[7,0x8d6350] as const,[7,0x7d5a49] as const,[7,0x9b7560] as const]}}:b},keep:(x,z,h)=>!(x>-66&&x<59&&z>-59&&z<70&&(abs(x)<57||h<14))&&!taken(x,z),plants:growth(),lawn:0x4f6a34,field:0x68703f,soil:0x9b8868}}
