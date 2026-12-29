@@ -171,7 +171,7 @@ const hat:Make={key:'hats2',bent:`// No two brims are alike after some summers: 
      diffuseColor.rgb=mix(diffuseColor.rgb,thread*.9,on_it*(1.-peak));lift_+=.0008*on_it;
      // Rows of stitches run along the peak, and its edge is bound.
      float row_=v_*8.5,rw=fwidth(row_),sew=(1.-smoothstep(.10,.10+max(.10,rw),abs(fract(row_)-.5)))*min(1.,.25/max(rw,.01))*step(.5,row_)*(1.-smoothstep(.90,.93,v_))*peak;
-     diffuseColor.rgb*=1.-.20*sew;lift_-=.0006*sew;
+     diffuseColor.rgb*=1.-.12*sew;lift_-=.0006*sew*(1.-smoothstep(.06,.16,rw));
      float rim_=smoothstep(.945,.955,v_);diffuseColor.rgb*=1.-.16*rim_*smoothstep(.3,.5,cos(q_));lift_+=.0008*rim_;
     }
     // Months of sun on its top and of salt along its band. Cloth that has been in a bag keeps its dents, least of all in front.
@@ -183,7 +183,9 @@ const hat:Make={key:'hats2',bent:`// No two brims are alike after some summers: 
    }
    // The middle of a crown lies in no shade, the angle between crown and brim does.
    diffuseColor.rgb*=(under?.42:1.)*mix(1.,.70,exp(-pow((t_-${line})/.05,2.))*(dyeA_.w>.5?.5:1.));`,bump:`
-   if(dyeA_.w>.9&&close_>.01){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g_=sign(dt)*(clamp(dFdx(lift_),-.0015,.0015)*r1+clamp(dFdy(lift_),-.0015,.0015)*r2);normal=normalize(abs(dt)*normal-g_);}`}
+   if(dyeA_.w>.9&&close_>.01){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g_=sign(dt)*(clamp(dFdx(lift_),-.0015,.0015)*r1+clamp(dFdy(lift_),-.0015,.0015)*r2);normal=normalize(abs(dt)*normal-g_);}`,
+ // Cotton and straw have no shine at the edge: seen flat along its peak a green cap was pale as mint.
+ matt:'material.specularF90=.16;material.specularColor*=.45;'}
 // Straw, felt and cotton. `vertex` says where a hat is, with `transformed` and `turned_`.
 export function cloth(course:Course|undefined,low:boolean,live:Live,more:Live,kit:Make=hat){
  const bounce=ringLight(!!stops[course?.circuit?.site??0].sand,false,!!course?.night)
