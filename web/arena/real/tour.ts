@@ -68,8 +68,8 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
    pavilion(k,{x:X(o.wide/2),z:mid,yaw,long:L,wide:o.wide,eave:E,rise:o.rise??1.45,shape:'arch',floor:y,deck:0x7a6a55,skirt:navy,sides:['open','white','white','white']})
    // The ends of the front that are closed: that is where the kitchens are. u runs along z on the right, against it on the left.
    const F=new Face(b,S*T,0,mid,yaw),[c0,c1]=o.closed,u0=-L/2+c0,u1=L/2-c1,v0=y+E-1.04,v1=y+E-.08
-   if(o.text){F.box(paint('canvas',0xb9c6d2),u0,u1,v0,v1,.02,.06,'k');const w=(v1-v0-.08)*42.7/2;show(F,-w,w,v0+.04,v1-.04,.07,k.print.face(tag+'fascia',2048,48,(c,W,h)=>{c.fillStyle='#b9c6d2';c.fillRect(0,0,W,h);c.fillStyle='#fbfcfc';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${round(h*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='6px';c.fillText(o.text!,W/2,h*.54)}))}
-   for(const [u,i] of o.signs??[])show(F,u,u+4.4,v0+.04,v1-.04,.07,names(i))
+   if(o.text){/* Boards, not cloth: the sun over the roof shone through its upper edge in steps. It stands before the edge of the roof. */F.box(paint('fibre',0xb9c6d2),u0,u1,v0,v1,.135,.165,'k');const w=(v1-v0-.08)*42.7/2;show(F,-w,w,v0+.04,v1-.04,.175,k.print.face(tag+'fascia',2048,48,(c,W,h)=>{c.fillStyle='#b9c6d2';c.fillRect(0,0,W,h);c.fillStyle='#fbfcfc';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${round(h*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='6px';c.fillText(o.text!,W/2,h*.54)}))}
+   for(const [u,i] of o.signs??[])show(F,u,u+4.4,v0+.04,v1-.04,.175,names(i))
    for(const [a,c] of [[-L/2+.1,u0],[u1,L/2-.1]] as const)if(c-a>.3)F.sheet(paint('canvas',0xf1f1ec),a,y,c,y+E-.05,.01,'v')
    // The back of the room is hung with dark cloth, and the bar stands before it.
    const B=new Face(b,X(o.wide-.4),y,mid,yaw);for(let u=u0;u<u1-.5;u+=9.6)inside.drape(B,u,Math.min(u1,u+9.6),E-.35,.03,round(u)%3?0x1f2126:0x2b2f38,lot(u,3)<.62?1+round(lot(u,4)):0)

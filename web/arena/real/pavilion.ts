@@ -6,6 +6,7 @@
 //   peaks(k,{x,z,yaw,long:35,wide:9,eave:2.6,rise:2.6,n:5})
 import * as T from 'three'
 import {pane} from '../../glazing'
+import {roofOver} from '../../people/roofs'
 import {Face,membrane} from '../joinery'
 import {lot} from '../lived'
 import {clear,words} from '../parts'
@@ -44,6 +45,7 @@ const crease=(i:number,s:number,t:number,k:number)=>{const a=lot([i,t>0?1:2,5],6
 export function pavilion(k:Works,p:Tent){
  const {b,low}=k,y=(p.ground??0)+(p.floor??0),f=new Face(b,p.x,y,p.z,p.yaw),L=p.long/2,W=p.wide/2,n=max(1,round(p.long/(p.bay??5))),w=p.long/n,h=profile(p),C=cloth(p.roof),A=alloy(),over=p.over??.12,E=p.eave
  const sides=p.sides??['white','white','white','white'],arch=p.shape==='arch'
+ if(p.under??true)roofOver(k.stage.sc,p.x,p.z,p.yaw,L+over,W+over,y+E)
  // The roof. Between two frames the cloth lies a hand lower, and every frame shows as a seam.
  const F=low?0:p.folds??0,sag=low?0:.05*(1+.5*F),nu=low?n:n*(F?22:4),skin=(from:number,to:number,rows:number)=>{
   const lie=(u:number,t:number,lift:number):P3=>{const q=u*n,i=Math.floor(min(q,n-1e-6)),s=q-i,d=sag*sin(PI*s)**.8*(1-t**4)+(F?crease(i,s,t,F):0);return f.at(-L-over+(2*L+2*over)*u,E+h(min(1,abs(t)))-(abs(t)>1?(abs(t)-1)*p.rise*(arch?1.6:1):0)-d+lift,W*t)},P=(u:number,v:number)=>lie(u,from+(to-from)*v,0)
@@ -122,7 +124,7 @@ export function pavilion(k:Works,p:Tent){
   // Cloth in a gable is held by the posts behind it: between two of them it hangs a little in or out, each bay in its own way, it is lapped at
   // every post and once between, and its foot has a hem. A white end without any of that is a sheet of paper.
   const sewn=kind==='white'&&!low;if(sewn){
-   const bay=(u:number)=>min(across-1e-6,max(0,u*across)),lie=(u:number,v:number,lift=0):P3=>{const q=-1+2*u,i=Math.floor(bay(u)),c=bay(u)-i,H=hp(q)-E,a=.11*(lot([i,s,round(p.x)],3)-.38),r=.010*sin(u*across*19+i)*(1-v)**3*min(1,H/.8);return g.at(W*q,E+H*v,-.01+lift+min(1,H/1.4)*(a*sin(PI*c)**.7*(4*v*(1-v))**.6+r))}
+   const bay=(u:number)=>min(across-1e-6,max(0,u*across)),lie=(u:number,v:number,lift=0):P3=>{const q=-1+2*u,i=Math.floor(bay(u)),c=bay(u)-i,H=max(.02,hp(q)-E),a=.11*(lot([i,s,round(p.x)],3)-.38),r=.010*sin(u*across*19+i)*(1-v)**3*min(1,H/.8);return g.at(W*q,E+H*v,-.01+lift+min(1,H/1.4)*(a*sin(PI*c)**.7*(4*v*(1-v))**.6+r))}
    const dim=(k:number)=>cloth(new T.Color(p.roof??0xf3f3ef).multiplyScalar(k).getHex()),lap=(u:number,wide:number,k:number)=>membrane(b,dim(k),(a,v)=>lie(u+(a-.5)*wide/(2*W),.01+.98*v,.007),1,6)
    membrane(b,C,(u,v)=>lie(u,v),across*8,6);for(let i=0;i<across;i++){if(i)lap(i/across,.10,.74);lap((i+.5+.06*(lot([i,s,4],2)-.5))/across,.06,.84)}
    for(let i=0;i<across;i++)membrane(b,dim(.80),(u,v)=>{const q=(i+.01+.98*u)/across;return lie(q,min(.9,.09/max(.1,hp(-1+2*q)-E))*v,.008)},6,1)
