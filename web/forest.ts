@@ -171,7 +171,7 @@ const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3
 `}
 export type Look={tint?:(p:Plant)=>T.Color,name:string,strand?:number,crowd?:(p:Plant)=>number}  // strand: where the sea begins, for trees that its wind has bent
 // A specimen with a picture of its own is as it was painted, except these.
-const worn:Record<string,[number,number,number]>={'poplar0+':[.48,.50,.43],'poplar1+':[.52,.54,.47],'poplar2+':[.50,.52,.44],'poplar3+':[.70,.74,.64],'poplar4+':[.76,.79,.66]}
+const worn:Record<string,[number,number,number]>={'poplar0+':[.48,.50,.43],'poplar8+':[.48,.50,.43],'poplar1+':[.52,.54,.47],'poplar2+':[.50,.52,.44],'poplar3+':[.70,.74,.64],'poplar4+':[.76,.79,.66]}
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
 export const season:Record<string,[number,number,number]>={'olive0!':[1.02,1.08,2.2],'olive1!':[.96,1.02,2.05],'blossom0!':[.105,.098,.22],'blossom1!':[.118,.106,.24],grove0:[.80,.72,.98],grove1:[.75,.70,.96],grove2:[.82,.73,.94],monterey0:[.62,.60,.40],monterey1:[.58,.58,.40],monterey2:[.62,.60,.40],cypress4:[.84,.76,.90],cypress5:[.84,.76,.90],cypress6:[.84,.76,.90],roman0:[.63,.80,.82],roman1:[.63,.80,.82],roman2:[.63,.80,.82],roman3:[.63,.80,.82],roman4:[.63,.80,.82],roman5:[.63,.80,.82],cypress7:[.86,.84,.90],birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.77,.72,.58],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce0!':[1.75,1.95,.95],'spruce4!':[1.18,1.10,.92],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],giant2:[.80,.98,.66],giant3:[.80,.98,.66],'giant3!':[1.30,1.14,.62],giant4:[.80,.98,.70],'giant4!':[1.22,1.22,.70],'stone2!':[.56,.70,.66],'stone3!':[.60,.73,.68],olive2:[.94,1.0,.80],olive3:[.95,1.0,.82],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],'poplar0+':[.50,.58,.40],'poplar1+':[.54,.63,.43],'poplar2+':[.53,.62,.43]}
 // Plants that never grow into trees, in metres.
@@ -329,7 +329,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
        vec2 w_=(sin(a_+breeze*vec2(1.15,1.53))+.45*sin(a_.yx*2.3-breeze*vec2(2.6,2.2)))*vec2(1.,.55)*(.022+.15*stir.x)*smoothstep(.12,.55,1.-c_.y)*(.45+.55*smoothstep(.5,5.,abs(p_.x)))*smoothstep(0.,.6,min(min(c_.x,1.-c_.x)*metres.x,c_.y*metres.y));
        seen_+=(w_/metres*page.xy).xyxy;}
 ${flaming(name)?`
-      {vec2 c_=fract(seen.xy/page.xy);float x_=(c_.x-.5)/flame_(1.-c_.y);if(abs(x_)>.495)discard;seen_.xz+=(x_+.5-c_.x)*page.x;}`:''}
+      {vec2 c_=fract(seen.xy/page.xy);float x_=(c_.x-.5)/flame_(1.-c_.y,${flaming(name).toFixed(2)});if(abs(x_)>.495)discard;seen_.xz+=(x_+.5-c_.x)*page.x;}`:''}
       #define seen seen_
       vec4 c0=texture2D(wood,vec2(seen.x,1.-seen.y)),c1=texture2D(wood,vec2(seen.z,1.-seen.w));
       // Smaller mip levels thin a crown. Restore its cover before the cut.
@@ -391,7 +391,7 @@ ${flaming(name)?`
     cast.onBeforeCompile=shader=>{
      Object.assign(shader.uniforms,uniforms)
      shader.vertexShader=rocked+'attribute vec4 place,shape;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;\n'+shader.vertexShader.replace('#include <begin_vertex>',placing(false,true,sides)+'seen=vec4(uv0,uv1);')
-     const slim=flaming(name)?'vec2 c_=fract(seen.xy/page.xy);float x_=(c_.x-.5)/flame_(1.-c_.y);if(abs(x_)>.495)discard;q_.x+=(x_+.5-c_.x)*page.x;':''
+     const slim=flaming(name)?`vec2 c_=fract(seen.xy/page.xy);float x_=(c_.x-.5)/flame_(1.-c_.y,${flaming(name).toFixed(2)});if(abs(x_)>.495)discard;q_.x+=(x_+.5-c_.x)*page.x;`:''
      shader.fragmentShader='uniform sampler2D wood;varying vec4 seen;'+(slim?'uniform vec4 page;'+flame:'')+'\n'+shader.fragmentShader.replace('#include <map_fragment>','vec2 q_=seen.xy;'+slim+'if(texture2D(wood,vec2(q_.x,1.-q_.y)).a<.5)discard;')
     }
     cast.customProgramCacheKey=()=>'crown shadow'+sides+flaming(name)

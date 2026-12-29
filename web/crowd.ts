@@ -419,8 +419,8 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
   // That is a gain for the shade under a roof beside the sun. Under a closed sky the lens is open already, and the public was the lightest thing on the ground.
   bright=course&&!indoors(course)&&!course.night&&closed(skyKind(course))?.84*(1+.25*Math.max(0,fair-1))*Math.min(1,fair):fair;for(const p of list)p.shade*=dimmed*bright
  // The sun stands full in the faces on one side of the ring, the lower the fuller. Over there the lens has all the light it needs, and with the gain of the shaded side white shirts burn out.
- const low_=bright>1.75&&course?.circuit?(spotFor(course)??spotOf(course.circuit.site))?.sun:undefined;if(low_){const much=low_[1]<24?1:Math.max(.6,1-(low_[1]-24)/75);
-  const sx=Math.sin(low_[0]*Math.PI/180),sz=-Math.cos(low_[0]*Math.PI/180);for(const p of list){const r=Math.hypot(p.x,p.z)||1,face=Math.max(0,Math.min(1,(-(p.x*sx+p.z*sz)/r-.15)/.5));p.shade*=1-(1-1.05/bright)*much*face*face*(3-2*face)}
+ const own_=course?.circuit?spotFor(course)??spotOf(course.circuit.site):undefined,facing=bright===fair?own_?.facing:undefined,low_=bright>1.75||facing?own_?.sun:undefined;if(low_){const much=low_[1]<24?1:Math.max(.6,1-(low_[1]-24)/75);
+  const sx=Math.sin(low_[0]*Math.PI/180),sz=-Math.cos(low_[0]*Math.PI/180);for(const p of list){const r=Math.hypot(p.x,p.z)||1,face=Math.max(0,Math.min(1,(-(p.x*sx+p.z*sz)/r-.15)/.5));p.shade*=1-(1-(facing??1.05)/bright)*much*face*face*(3-2*face)}
  }
  // Under open masts whoever stands in their light is no brighter than the sand (web/light/floods.ts).
  const folk=course?.night&&course.circuit?floods[stops[course.circuit.site].place??'']?.folk:undefined;if(folk)for(const p of new Set([...list,...jobs]))p.shade*=1-(1-folk)*p.sky

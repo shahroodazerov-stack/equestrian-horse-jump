@@ -10,7 +10,7 @@ import {rooms} from './bits'
 import type {Works} from './works'
 const {round,sin}=Math
 export function loggias(k:Works,at:P3,yaw:number,n=7,wide=7.74){
- const {b,low}=k,f=new Face(b,at[0],at[1],at[2],yaw),deep=12.4,brick=paint('brick',0x9a5542),W=paint('timber',0xe9e8e4),ribs=paint('sheet',0xe4e4e1),metal=paint('steel',0x8d959b),tiles=[0xc4583a,0xb94e33,0xcb6443].map(c=>paint('tile',c)),step=low?.9:.36,wall=paint('render',0xe2e0da)
+ const {b,low}=k,f=new Face(b,at[0],at[1],at[2],yaw),deep=12.4,brick=paint('brick',0x9a5542),W=paint('timber',0xe9e8e4),ribs=paint('sheet',0xe4e4e1),metal=paint('steel',0x8d959b),tiles=[0xb5573d,0xaa4e37,0xbd6449].map(c=>paint('tile',c)),step=low?.9:.36,wall=paint('render',0xe2e0da)
  for(let i=0;i<n;i++){
   // No two of them stand quite level: the street climbs a little, and the builder set every second one back.
   const u0=i*wide,u1=u0+wide,o=-.55*(i%2)-.2*sin(i*2.3),y=.16*i+(i%3===1?.3:0),eave=2.75+y,F=.5+o,mid=-deep/2+o,top=eave+6.7,k_=(top-eave)/(F-mid),R=(z:number)=>eave+(F-z)*k_,r=(j:number)=>lot([i*13,j,7],3)

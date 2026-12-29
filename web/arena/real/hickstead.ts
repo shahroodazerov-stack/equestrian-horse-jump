@@ -317,11 +317,12 @@ function field_(s:Stage,screens:NonNullable<Built['screens']>,wet:ReturnType<typ
  // A fallen trunk with young firs on either side, a hedge under the trees near the gate.
  {crafted(s,'Fallen trunk',173,q=>{
    // Thick and torn where the roots were, thinner towards the crown, and not round anywhere: bark that has come off in plates over grey wood.
-   const bark=M('bark',0x5f5b4f,{wear:.35,size:2.1,rough:.95}),wood=M('oak',0x8f8272,{wear:.9,size:.7}),way:[number,number,number][]=[[-16.6,.41,22.9],[-14.6,.42,21.3],[-12.4,.40,19.6],[-10.3,.37,18.1],[-8.3,.35,16.5]]
+   const bark=M('bark',0x5f5b4f,{wear:.35,size:2.1,rough:.95}),wood=M('oak',0x8f8272,{wear:.9,size:.7}),way:[number,number,number][]=[[-16.6,.41,22.9],[-14.6,.42,21.3],[-12.4,.40,19.6],[-10.3,.32,18.1],[-8.3,.265,16.5]]
    const at=(t:number):[number,number,number]=>{const u=Math.min(3.999,t*4),i=Math.floor(u),f=u-i;const g=(k:number)=>way[i][k]*(1-f)+way[i+1][k]*f;return [g(0),g(1),g(2)]},nx=.62,nz=.784
    const face=(a:number,t:number):[number,number,number]=>{const p=at(t),c=Math.cos(a),e=Math.sin(a),flare=Math.max(0,1-t/.09)**2,R=(.42-.14*t)*(1+.13*(noise(c*1.4+5,e*1.4,t*5)-.5)+.09*(noise(c*4,e*4+3,t*17)-.5))+flare*(.05+.17*Math.max(0,Math.sin(a*5+1)));return [p[0]+nx*R*c,Math.max(-.03,p[1]+R*e*(1-.10*(e<0?1:0))),p[2]+nz*R*c]}
    q.skin(bark,low?9:26,low?8:44,(u,v)=>face(-2*Math.PI*u,v),{t:.02,back:false,scale:[2.4,10]})
-   for(const [t,d] of [[0,-.03],[1,.03]] as const)q.skin(wood,low?9:26,3,(u,v)=>{const p=at(t),e=face(2*Math.PI*u,t),r=.02+.98*v,o=d*(1-v*v)*3+.05*(noise(u*9,v*5,t)-.5);return [p[0]+(e[0]-p[0])*r+o*nz,p[1]+(e[1]-p[1])*r,p[2]+(e[2]-p[2])*r-o*nx]},{t:.01})
+   // Torn at the roots. The other end is the cut of a saw: all but flat, the rings of its years, two checks that have opened from the heart.
+   for(const [t,d] of [[0,-1],[1,1]] as const)q.skin(wood,low?9:t?32:24,low?3:t?22:9,(u,v)=>{const a=2*Math.PI*u*(t?1:-1),p=at(t),e=face(a,t),r=.01+1.03*v,c=Math.cos(a),k=Math.sin(a),o=d*(t?.010*(noise(c*v*3+4,k*v*3,2)-.5)+.004*(1-v):.10*(1-v*v)+.16*(noise(c*v*5+4,k*v*5,2)-.5)*(1-v**6));return [p[0]+(e[0]-p[0])*r+o*nz,p[1]+(e[1]-p[1])*r,p[2]+(e[2]-p[2])*r-o*nx]},{t:.01,back:false,shade:(u,v)=>{const w=v+.03*noise(2*Math.cos(2*Math.PI*u)+3,2*Math.sin(2*Math.PI*u),1),crack=Math.min(...[.13,.58].map((a,i)=>{const f=Math.abs(((u-a+1.5)%1)-.5);return f*v*2.6/(.035*(1-v*(i?1.25:1.02))+1e-3)}));return (t?.80+.16*Math.sin(w*64)+.08*Math.sin(w*23+1):.62+.3*noise(u*30,v*4,5))*(v>.94?.62:1)*(t&&crack>0&&crack<1?.35:1)}})
    for(const [p,r0,r1] of [[[[-11.7,.66,19.1],[-11.45,.98,18.8],[-11.05,1.14,18.35]],.115,.06],[[[-13.9,.62,20.9],[-14.1,.86,21.2],[-14.05,1.0,21.45]],.09,.07],[[[-9.6,.5,17.4],[-9.9,.62,16.95],[-10.5,.60,16.5]],.08,.03]] as [[number,number,number][],number,number][])limb(q,bark,p,r0,r1,low?5:9)
   });things.push({x:-10,z:17.8,r:2.6,h:1.6},{x:-14.6,z:21.6,r:2.8,h:1.6});block(-22.2,37.6,-18.6,34.6,1.0,1.2);things.push({x:-20.4,z:36.1,r:2.8,h:1.3})}
  for(const [x,z,q] of [[-31,29,3.9],[10.6,-99.2,2.2],[17,-99,5.4],[19,-91,5.6],[23.5,-85.5,2]] as const)things.push({x,z,r:q,h:12})
@@ -354,7 +355,7 @@ const trees:Plant[]=[
  // Behind the houses and the terrace.
  ...[[93,-56,16],[101,-44,15],[106,-60,17],[82,-29,11],[92,-15,14],[105,-12,12],[88,-86,13],[108,16,17],[103,-30,14],[97,-72,15],[112,-46,16],[116,0,17],[100,34,13],[112,40,16],[90,54,14],[96,66,15],[86,80,13],[104,84,16],[122,-26,18],[124,24,18]].map(([x,z,h],i)=>tree(x,z,h,i+20)),
  // Two copper beeches between the gate and the bent stand.
- ...([[17.4,72.4,8.8,.8],[21.8,77.6,9.6,.76],[85,45,10.4,.9],[88,33,12.6,.86],[93,26,13.4,.9]] as const).map(([x,z,h,w],i)=>({...tree(x,z,h,i+40,w,'maple2+'),tint:.44-.03*(i%2),dye:[.76,.42,1.75] as [number,number,number]})),
+ ...([[17.4,72.4,8.8,.8],[21.8,77.6,9.6,.76],[85,45,10.4,.9],[88,33,12.6,.86],[93,26,13.4,.9]] as const).map(([x,z,h,w],i)=>({...tree(x,z,h,i+40,w,'maple2+'),tint:.44-.03*(i%2),dye:[.72,.29,1.6] as [number,number,number]})),
  // Tall thin poplars in threes and fours behind the bent stand and past the gate.
  ...[[30,116,24],[34.5,117,25],[39,115.6,23],[43,118,24],[58,112,22],[62,113,24],[2,128,26],[7,129,24],[-6,126,25],[74,110,21],[86,103,20.5],[93.5,101,19.2],[99.6,102,21],[107,98,20.2],[113.6,99,18.8],[124,94,20.4],[-58,121,20],[-52,123,21.4],[-46.4,120,20.6]].map(([x,z,h],i)=>({...tree(x,z,h*.90,i+50,.40,i%3?'abele1':'abele0'),y:-.07*h,tint:1.12+.12*(i%3),dye:[1.12,1.04,.98] as [number,number,number]})),
  // The wood past the road, and the oaks behind the gate.

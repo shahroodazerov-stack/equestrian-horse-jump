@@ -134,9 +134,9 @@ function grandstand(s:Stage){
    // Nobody looks out under the steps, neither behind the stairs nor beside the carpet.
    for(let q=1;q<4;q++)b.slab(paint('concrete',0x8f8c84),cuts[q],Y-rise/2-.15,Z-.42,1.3,rise,.1,'b');b.slab(paint('concrete',0xa9a69c),x1+.06,Y-.6*rise,Z-deep/2,.12,1.4*rise,deep+.1,'b')
    for(let q=1;q<4;q++)for(let i=0;i<4;i++)b.slab(paint('precast',0xbdb79f),cuts[q],Y-rise+(i+.5)*rise/4,Z+.55-i*.28,1.0,rise/4,.3,'b')
-   for(let i=0;i<(low?5:12);i++){const x=-half+1.8+(w-3.6)*(i+.5)/(low?5:12),z=Z-1.85;T.push([x,Y,z]);for(let q=0;q<3;q++){const a=PI*.5+(q-1)*1.35+PI,X=x+.86*cos(a),V=z+.62*sin(a);C.push([X,Y,V,atan2(x-X,z-V)]);if(r()<.8)k.person(X,Y,V,true,(r()-.5)*1.1)}}}
+   for(let i=0;i<(low?5:12);i++){let x=-half+1.8+(w-3.6)*(i+.5)/(low?5:12);const z=Z-1.85;for(let q=1;q<4;q++)if(abs(x-cuts[q])<1.5)x=cuts[q]+(x<cuts[q]?-1.5:1.5);T.push([x,Y,z]);for(let q=0;q<3;q++){const a=PI*.5+(q-1)*1.35+PI,X=x+.86*cos(a),V=z+.62*sin(a);C.push([X,Y,V,atan2(x-X,z-V)]);if(r()<.8)k.person(X,Y,V,true,(r()-.5)*1.1)}}}
   // They were counted in the frame of the stand: into the world with them.
-  const w_=(l:At[]):At[]=>l.map(([x,y,z,t=0])=>[-38.6+z,y,-42-x,t+PI/2]);table(s,w_(T));chair(s,w_(C),0xe6e5de)
+  const w_=(l:At[]):At[]=>l.map(([x,y,z,t=0])=>[-38.6+z,y,-42-x,t+PI/2]);const seen=(x:number,y:number,z:number)=>.72*open(-42-z,y,x+38.6,0,1,0);table(s,w_(T),0xd9d7cf,seen);chair(s,w_(C),0xd6d5ce,seen)
   const bowl=(b:Body,x:number,z:number,h=.19)=>b.turn(paint('glass',0xc9d2d2),x,z,[[.032,0],[.030,.006],[.005,.012],[.005,h*.5],[.034,h*.66],[.036,h*.82],[.029,h]],7),plate=(b:Body,x:number,z:number,R:number)=>b.turn(paint('render',0xf1f0ea),x,z,[[R*.55,0],[R,.016],[R*.96,.020],[R*.6,.008],[0,.008]],11)
   stamp(s,'Lunch',b=>{plate(b,0,0,.125);bowl(b,.17,.10);b.slab(paint('canvas',0x31415f),-.18,.012,0,.09,.02,.17,'')},w_(laid_[0]),{cast:false})
   stamp(s,'Lunch',b=>{b.turn(paint('glass',0x1c3324),0,.05,[[.036,0],[.037,.18],[.014,.235],[.014,.30],[0,.30]],8);b.turn(paint('render',0xe9e2cc),0,.05,[[.0378,.06],[.0378,.14]],8);bowl(b,-.13,.02);bowl(b,.12,-.06,.17)},w_(laid_[1]),{cast:false})
@@ -355,7 +355,7 @@ function* build(s:Stage):Generator<undefined,Built,undefined>{
 }
 type Land=NonNullable<Setting['land']>
 const tree=(x:number,z:number,h:number,i:number,w=.62):Plant=>({kind:'olive',x,y:0,z,w:h*(w+.08*sin(i*2.7)),h,yaw:i*2.4,tint:.84+.18*abs(sin(i*4.1)),name:['maple1+','oak2+','maple2+','oak1+','oak0+'][(i*7)%5]})
-const hedge:[number,number,number]=[1.22,1.10,.76],lime:[number,number,number]=[1.50,1.46,.98],olive:[number,number,number]=[1.16,.98,.74],gold:[number,number,number]=[1.38,1.08,.66]
+const hedge:[number,number,number]=[1.22,1.10,.76],lime:[number,number,number]=[1.22,1.38,.98],olive:[number,number,number]=[1.05,1.0,.76],gold:[number,number,number]=[1.20,1.06,.70]
 const trees:Plant[]=[
  // Limes and planes along the road behind the flags, and round the far end.
  ...[[-14,73,20],[-24,64,22],[-34,57,19],[-46,56,21],[-52,43,17],[-62,31,19],[4,87,18],[-6,83,21],[-36,74,18],[-20,84,20],[14,90,17],[-46,72,20],[-58,62,18],[-30,90,19],[-4,98,20],[24,97,18]].map(([x,z,h],i)=>({...tree(x,z,h,i,.74),dye:lime})),

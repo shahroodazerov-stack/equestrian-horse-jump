@@ -70,6 +70,9 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  // How light the middle of its clouds lies against the open blue beside it: 1.3 to 1.6 times in photographs of a fair day.
  // as pale as in a photograph lifted every cloud above white, and with nothing left of its grey belly it looked cut out of paper.
  body?:number,
+ // Small clouds beside the sun have grey middles and never black ones: how much of what they are darker than the blue beside them is taken
+ // away, 0 to 1. Their own form stays, for the darkest is lifted most.
+ lift?:number,
  // Woods stand on the hills all round, 0 to 1: their outline is one of trees, and by day they are a greyed green and never navy.
  wooded?:number,
  // White air with a low sun in it behind the stands, on a summer evening. See light/air.ts.
@@ -383,6 +386,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     // Clouds come down to where a photograph has them, and with their light their form comes back. The rim of a cloud, half of it blue, stays
     // as light as the blue beside it: set apart by colour it got a white line round it.
     if(belly<1.){float y=max(dot(c,vec3(.2126,.7152,.0722))/most,1e-4),y0=.60*wanted/most,a_=min(y,y0+(y-y0)*.04),b_=belly*y;c*=pow(pow(a_,6.)+pow(b_,6.),1./6.)/y;}
+    ${rig.lift&&rig.blue?`{float y=max(dot(c,vec3(.2126,.7152,.0722)),1e-5),y0=.62*wanted;if(y<y0)c*=pow(y0/y,${rig.lift.toFixed(3)}*(1.-smoothstep(.30,.55,(c.b-c.r)/max(c.b,1e-4))));}`:''}
     // A filter on the lens takes the glare out of clear blue air.
     // Below nought: haze that takes the blue out of the sky, and leaves it mauve over dry land at dusk. By day what is left is the
     // pale blue of 490 photographs, 66 and 85 of a hundred beside the blue: haze without a colour of its own turned the sky violet.

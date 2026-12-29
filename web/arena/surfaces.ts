@@ -303,11 +303,14 @@ function made(low:boolean){
       side_=mix(side_,(lit_*(y_<4.2?.42:.14)+all_*.8)*(chair_<.45?vec3(.045,.05,.06):chair_<.75?vec3(.30,.28,.27):vec3(.17,.10,.085)),rows_*.85);
       side_=mix(side_,(lit_*.75+all_)*(ha_(vec2(floor(u_/5.2),4.))<.5?vec3(.60,.60,.58):vec3(.05,.17,.12)),1.-step(1.05,y_));
       side_=mix(side_,(lit_*.8+all_)*vec3(.62,.62,.60),smoothstep(6.9-p_,6.9+p_,y_)*(1.-smoothstep(7.7-p_,7.7+p_,y_)));side_*=1.-.6*step(bay_,.05)*step(1.05,y_)*step(y_,6.9);
-      float tops_=10.5+4.5*va_(vec2(u_*.055,4.))+2.2*va_(vec2(u_*.31,6.));side_=mix(side_,leaf_,smoothstep(7.7-p_,7.7+p_,y_));
+      // Single old trees before the row behind: a round head each, ragged at its edge.
+      float tops_=10.5+4.5*va_(vec2(u_*.055,4.))+2.2*va_(vec2(u_*.31,6.));
+      for(int k=-1;k<2;k++){float n_=floor(u_/12.5)+float(k),t1_=ha_(vec2(n_,31.)),t2_=ha_(vec2(n_,47.)),v_=(u_-(n_+.5+.6*(t1_-.5))*12.5)/(4.6+4.2*t2_);tops_=max(tops_,step(.24,t1_)*(15.+16.*t1_)*(.42+.58*sqrt(max(0.,1.-v_*v_)))*step(abs(v_),1.));}
+      tops_+=3.4*(B_-.5)+2.2*(C_-.5)+2.4*(A_-.5);side_=mix(side_,leaf_,smoothstep(7.7-p_,7.7+p_,y_));
       c_=mix(mix(turf_,side_,smoothstep(-p_*.5,p_*.5,y_)),over_,smoothstep(tops_-p_,tops_+p_,y_));top_=tops_;
      }
      // A coated pane gives back more than half; behind it, where nothing bright is mirrored, one sees a little of the room.
-     float skim_=pow(1.-saturate(dot(normal,geometryViewDir)),5.);reflectedLight.indirectSpecular=mix(c_*mix(.66,1.,skim_)*mix(1.,vOpen,.5)+all_*.012,over_*.85,smoothstep(top_-p_,top_+p_,y_));
+     float skim_=pow(1.-saturate(dot(normal,geometryViewDir)),5.);reflectedLight.indirectSpecular=mix(c_*mix(.66,1.,skim_)*mix(1.,vOpen,.5)+all_*.012,over_*vec3(.92,1.,.97)*mix(.31,.92,skim_),smoothstep(top_-p_,top_+p_,y_));
     }else{
     float skim_=pow(1.-saturate(dot(normal,geometryViewDir)),5.);reflectedLight.indirectSpecular=mix(over_,c_*mix(.40,1.,skim_)*vOpen,r_.y<top_+e_?1.:0.);
     }

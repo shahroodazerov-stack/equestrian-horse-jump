@@ -46,8 +46,8 @@ const teams=['GER','NED','BEL','FRA','GBR','IRL','SUI','SWE','USA','BRA','ITA','
 // ---- the main stand, on the side of the gate ----
 function main(s:Stage){
  const half=52.5,rows=24,up=.385,back=.84,y=1.02,top=y+(rows-1)*up,rear=-.6-rows*back+back/2,head=(z:number)=>17.1+.107*(z-.6)
- const open=bounced(shelter([17,.4],[1.0,0],-38,half,(_,z)=>head(z))),{k,end,root}=rise(s,spot(s,-4.8,71,PI),open,31,.45),{b,low,print}=k,wall=paint('concrete',0xc9c6bc),steel=0x74776f
- bank(k,{x0:-half,x1:half,y,z:-.6,rows,up,back,blocks:10,pitch:.52,aisle:1.25,full:.94,seat:()=>seat,wall})
+ const open=bounced(shelter([17,.4],[1.0,0],-38,half,(_,z)=>head(z))),{k,end,root}=rise(s,spot(s,-4.8,71,PI),open,31,.45),{b,low,print}=k,wall=paint('concrete',0xa19e94),steel=0x74776f
+ bank(k,{x0:-half,x1:half,y,z:-.6,rows,up,back,blocks:10,pitch:.52,aisle:1.25,full:.94,seat:()=>seat,step:paint('concrete',0x6e6b63),wall})
  // The slab the first row stands on reaches out over the pavement, dark below.
  b.slab(paint('concrete',0x3f3e3b),0,.26,-.55,2*half-.4,.52,.5,'bk')
  // Behind the last row: a parapet of cast walls with the ways out between them, and dark boards over those.
