@@ -54,9 +54,9 @@ function main(s:Stage){
  b.slab(paint('concrete',0x3f3e3b),0,.62,-1.5,2*half-.4,1.24,.4,'bk');b.slab(wall,0,1.62,-.14,2*half,.80,.2,'');b.wall(wall,0,[-half,0,-.03],[half,0,-.03],1.22,2.02,[1,0,0]);b.slab(P.precast(),0,2.0,-.4,2*half,.07,.72)
  for(let i=0;i<=(low?10:30);i++)b.slab(wall,-half+.2+(2*half-.4)*i/(low?10:30),.62,-.5,.24,1.24,.5,'tb')
  // Its two ends are walls of cast concrete. One sees the joints of the boards it was poured between and the plugged holes of the ties.
- if(!low)for(const e of [-1,1]){const f=new Face(b,e*(half+.004),0,0,e*PI/2),joint=paint('concrete',0x6c6961),plug=paint('concrete',0x55524c),over=(z:number)=>y-.12+(-.6-z)/back*up,box=(m:ReturnType<typeof paint>,z0:number,z1:number,v0:number,v1:number)=>f.box(m,min(-e*z0,-e*z1),max(-e*z0,-e*z1),v0,v1,0,.007,'k')
-  for(let i=0;i<8;i++){const z=-.9-i*2.7;if(z<rear)break;box(joint,z-.011,z+.011,0,over(z));for(const o of [-.68,-2.02])for(let v=.62;v<over(z+o)-.2;v+=1.38)if(z+o>rear)box(plug,z+o-.024,z+o+.024,v-.024,v+.024)}
-  for(const v of [2.76,5.52]){const z=-.6-(v-y+.12)/up*back;if(z>rear)box(joint,z,rear,v-.010,v+.010)}}
+ if(!low)for(const e of [-1,1]){const f=new Face(b,e*(half+.239),0,0,e*PI/2),joint=paint('concrete',0x99978f),plug=paint('concrete',0x7a7871),end_=rear-5.95,over=(z:number)=>z<rear?top+.16:y+.46+(top-y+.05)*max(0,(-.5-z)/(-.5-rear)),box=(m:ReturnType<typeof paint>,z0:number,z1:number,v0:number,v1:number)=>f.box(m,min(-e*z0,-e*z1),max(-e*z0,-e*z1),v0,v1,0,.007,'k')
+  for(let i=0;i<10;i++){const z=-.9-i*2.7;if(z<end_)break;box(joint,z-.011,z+.011,0,over(z));for(const o of [-.68,-2.02])for(let v=.62;v<over(z+o)-.2;v+=1.38)if(z+o>end_)box(plug,z+o-.024,z+o+.024,v-.024,v+.024)}
+  for(const v of [2.76,5.52,8.28]){const z=-.5-(v-y-.46)/(top-y+.05)*(-.5-rear);if(z>rear)box(joint,min(-.05,z),end_,v-.010,v+.010)}}
  for(const h of [.95,.52])b.pipe(P.zinc(),[[-half,2.02+h,-.12],[half,2.02+h,-.12]],h>.9?.024:.014,low?4:6);for(let i=0;i<=(low?20:58);i++){const x=-half+2*half*i/(low?20:58);b.pipe(P.zinc(),[[x,1.72,-.02],[x,2.97,-.12]],.018,4)}
  // Behind the last row a parapet of cast walls, a head taller than who stands there, with five wide stairs through it to the gallery. On its
  // first part the sign for riders and press, further on names on grey boards (0928, empty, in winter; 0291 and 0433 in the week of the show).
@@ -236,7 +236,7 @@ function tower(s:Stage){
  const {k,end}=begin(spot(s,57.6,83.8,PI-.35),()=>1,5),{b,low,print}=k,n=low?24:44,ash=paint('render',0xd3dae2),band=paint('steel',0xc22d20),zinc=paint('steel',0xc3c8ca),glass=paint('glass',0x2b3942),R=7.1,y0=7.7
  b.turn(ash,0,0,[[2.35,0],[2.35,y0-1.5]],n);
  // The boards it was cast in left a ring every storey, eight seams between them and the plugs of the ties.
- if(!low){const joint=paint('concrete',0x6c6961),plug=paint('concrete',0x55524c);for(let v=2.76;v<y0-1.8;v+=2.76)b.turn(joint,0,0,[[2.356,v-.012],[2.356,v+.012]],n);for(let i=0;i<8;i++){const a=(i+.5)*PI/4,F=(t:number)=>new Face(b,2.352*sin(t),0,2.352*cos(t),t);F(a).box(joint,-.012,.012,0,y0-1.6,-.01,.008,'k');for(const q of [-.2,.2])for(let v=.62;v<y0-1.9;v+=1.38)F(a+PI/8+q).box(plug,-.024,.024,v-.024,v+.024,-.01,.007,'k')}}
+ if(!low){const joint=paint('concrete',0x8d8b84),plug=paint('concrete',0x77746d);for(let v=2.76;v<y0-1.8;v+=2.76)b.turn(joint,0,0,[[2.356,v-.009],[2.356,v+.009]],n);for(let i=0;i<8;i++){const a=(i+.5)*PI/4,F=(t:number)=>new Face(b,2.352*sin(t),0,2.352*cos(t),t);F(a).box(joint,-.009,.009,0,y0-1.6,-.01,.008,'k');for(const q of [-.2,.2])for(let v=.62;v<y0-1.9;v+=1.38)F(a+PI/8+q).box(plug,-.024,.024,v-.024,v+.024,-.01,.007,'k')}}
 b.turn(ash,0,0,[[2.35,y0-1.6],[R-1.5,y0-1.25]],n);b.turn(ash,0,0,[[R-1.5,y0-1.25],[R-.1,y0-.98],[R,y0-.86],[R,y0+.35]],n)
  b.turn(glass,0,0,[[R-.02,y0+.35],[R-.02,y0+2.0]],n);b.turn(zinc,0,0,[[R+.05,y0+2.0],[R+.05,y0+2.2]],n);b.turn(band,0,0,[[R+.02,y0+2.2],[R+.02,y0+4.1]],n)
  for(const v of [.35,1.15,2.0])b.turn(zinc,0,0,[[R,y0+v-.04],[R+.06,y0+v-.04],[R+.06,y0+v+.04],[R,y0+v+.04]],n);for(let i=0;i<n;i++){const e=(i+.5)*2*PI/n;b.pipe(zinc,[[(R+.03)*sin(e),y0+.35,(R+.03)*cos(e)],[(R+.03)*sin(e),y0+2.0,(R+.03)*cos(e)]],.045,4)}
