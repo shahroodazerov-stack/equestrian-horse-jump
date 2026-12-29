@@ -1,6 +1,7 @@
 // What lies between the ring of Baji Koen and its houses: the white rail on its kerb, lanes of asphalt, the brown track for the
 // vets, two low stands, the raised walks with their cloth, tents of shade for the grooms.
 import {group} from '../mesh'
+import {flag} from '../flags'
 import {lamp} from '../bulbs'
 import {Body,along,type P3} from './body'
 import {span,type Cloth} from './tokyo-boards'
@@ -96,6 +97,12 @@ export function end(s:Stage,cloth:Cloth,far:boolean){
   b.slab(paint('canvas',0xdfe0dc),x1+3.9,1.75,z-.5,5.8,1.75,.05,'');strip(t,cloth,'low',x1+.7,x1+7,0,.86,z-.35,2)
   slats(t,[-34.2,5.2,-10],[-41,5.2,-10],1.24)
  }else{strip(t,cloth,'low',x1-.6,x1+8,0,4.2,z-.6,0,x1-.6-1,1.5);
+  // The teams have hung their flags over the rail behind the last row, each where its people sat, tied at the corners and once or twice between.
+  const Y=tier.y+7*tier.rise+1.12,Z=tier.z-8*tier.tread-.06;b.bar(black(),[x0,Y+.03,Z-.05],[x1,Y+.03,Z-.05],.05,.05);for(let x=x0;x<=x1;x+=2.9)b.bar(black(),[x,Y-1.1,Z-.05],[x,Y,Z-.05],.045,.045)
+  for(const [team,x,w,h] of [['SUI',-9.6,1.5,1.4],['SUI',-7.3,1.15,1.05],['SUI',-6.1,1.15,1.05],['AUT',-.6,1.5,1],['BRA',4.6,2.8,1.35],['POR',7.1,1.5,1.1],['JPN',9.9,1.5,1],['GER',-20.4,1.5,1],['BEL',19.3,1.5,.98],['SWE',22.4,2.4,1.5]] as const){
+   const f=cloth.print.face('hung '+team,180,120,(c,W,H)=>{c.save();c.scale(W/60,H/40);flag(c,team);c.restore()}),n=low?2:8,k=hash(x,w),at=(u:number,v:number):P3=>{const g=Math.abs(sin(u*PI*(w>2?3:2)));return t.world([x+(u-.5)*w*(1-.03*v),Y-.03-v*h*(1-.03*k)-.05*g*(1-v)-.05*v*sin(u*4+k*6),Z+.06+.05*g*(1-v)+.07*v*sin(u*8+k*9)])}
+   for(let i=0;i<n;i++)for(let j=0;j<(low?1:3);j++){const m=low?1:3,u=i/n,e=(i+1)/n,F=[f[0],f[1]+(f[3]-f[1])*(1-(j+1)/m),f[2],f[1]+(f[3]-f[1])*(1-j/m)];cloth.print.quad(at(u,(j+1)/m),at(e,(j+1)/m),at(e,j/m),at(u,j/m),F,[u,e])}
+  }
   // Loudspeakers for the riders, each on a post of its own behind the front rail.
   for(const x of [x0+2.6,-12.4,x1-3.4]){b.pipe(alu(),[[x,tier.y,tier.z+.28],[x,tier.y+1.5,tier.z+.28]],.024,low?3:6);b.slab(black(),x,tier.y+1.66,tier.z+.3,.3,.46,.26)}}
  t.end();return t.seats

@@ -43,6 +43,14 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  // With `blue`: how much of its colour the open sky has lost to thin haze, 0 to 1. Over a big town in summer it is half.
  // Below 0 the blue is deeper than the plate has it, as behind a filter or in dry northern air.
  milk?:number,
+ // Clear air is darkest and bluest at a right angle to the sun and high up, pale at the horizon and round the point opposite the sun. How much of
+ // that is put back, 1 as a photograph of a clear August evening over Tokyo has it. A plate that was levelled by `even` has lost it.
+ deep?:number,
+ // With `deep`: how much paler moist air is than the plate, least at a right angle to the sun and most across from it.
+ dew?:number,
+ // A cloudless sky a quarter of an hour after sunset, as the pictures of the championship of 2012 at Markopoulo have it: brick and peach over the hills,
+ // grey rose above, then blue; across from it the shadow of the earth. `at`: where the sun went down, right of straight ahead.
+ ember?:{readonly at:number,readonly light:number,readonly cloud?:number},
  // How much of the haze over the horizon is taken out of the plate, 0 to 1. Plates are made on hot days in the plain, and their lowest fifteen degrees,
  // all that a rider sees over the trees, were one mauve veil. In photographs of shows clouds are white down to the woods and the air between them is pale blue.
  clear?:number,
@@ -357,6 +365,15 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     // pale blue of 490 photographs, 66 and 85 of a hundred beside the blue: haze without a colour of its own turned the sky violet.
     if(polar<0.)c=mix(c,dot(c,vec3(.2126,.7152,.0722))*${rig.dusk?'vec3(1.10,.95,1.12)':'vec3(.90,1.01,1.16)'},-polar);else
     c*=mix(vec3(1.),vec3(.46,.76,1.02),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
+    ${rig.deep?`{float e_=asin(clamp(d.y,0.,1.))*57.29578,g_=dot(d,sun);c.g=max(c.g,min(c.b*.62,c.b));c*=pow(vec3(.30,.34,.57),vec3(clamp((e_-7.)/13.7,0.,2.2)*max(.2,1.15-1.4*g_*g_)*${rig.deep.toFixed(3)}));${rig.dew?`c*=mix(vec3(1.),mix(vec3(1.45,1.08,1.),vec3(2.2,1.4,1.15),min(1.,g_*min(g_,0.)*2.2)),${rig.dew.toFixed(3)});`:''}}`:''}
+    ${rig.ember?`{float e_=asin(clamp(d.y,0.,1.))*57.29578,t_=dot(normalize(d.xz+1e-5),vec2(${Math.sin(rig.ember.at*PI/180).toFixed(4)},${(-Math.cos(rig.ember.at*PI/180)).toFixed(4)})),n_=pow(max(t_,0.),14.);
+     vec3 over=mix(vec3(.40,.43,.50),vec3(.115,.17,.33),smoothstep(16.,55.,e_));
+     vec3 here_=mix(mix(vec3(.55,.235,.17),vec3(.61,.37,.30),smoothstep(0.,5.5,e_)),mix(vec3(.53,.42,.40),over,smoothstep(9.,20.,e_)),smoothstep(5.,10.,e_));
+     here_=mix(here_,vec3(1.02,.74,.46),n_*.75*exp(-e_/7.));
+     vec3 there=mix(mix(vec3(.235,.225,.30),vec3(.40,.31,.36),smoothstep(0.,9.,e_)),over,smoothstep(9.,26.,e_));
+     vec3 dusk_=mix(there,here_,smoothstep(-.75,.55,t_))*${rig.ember.light.toFixed(3)};float own_=dot(c,vec3(.2126,.7152,.0722)),its=dot(dusk_,vec3(.2126,.7152,.0722));
+     // Only as much of the plate's thin cloud as keeps the air from being a wash of paint.
+     c=dusk_*mix(1.,clamp(own_/max(its,1e-4),.7,1.3),${(rig.ember.cloud??.12).toFixed(3)});}`:''}
     // And nothing of the sky is lighter than white cloth in the sun.
     {float y_=dot(c,vec3(.2126,.7152,.0722))/most;c/=sqrt(1.+y_*y_);}
     #ifdef TURNS

@@ -52,6 +52,14 @@ const heaps:Slot[][]=[
  [['mass',.70,.44,.92,-.06],['filler',1.24,.36,1.28],['filler',.60,.02,1.12],['tall',1.10,-.16,.86],['filler',1.54,-.06,1.10],['filler',.98,-.60,1.16]],
  [['filler',.64,.40,1.30],['shrub',1.02,.02,1.12],['filler',1.30,.40,1.18],['filler',.58,-.10,1.08],['tall',1.40,-.34,.76],['mass',.80,-.62,.9,.12],['filler',1.62,.12,1]]
 ]
+// Markopoulo: one tall thing at the wing and a few low ones beside it, never a bank. No foot like the next.
+const attic:Slot[][]=[
+ [['tall',1.42,-.06,1.10],['mass',1.50,.66,1,.05],['low',1.88,.10,1]],
+ [['bush',1.48,.16,1.06],['stems',1.86,-.34,1]],
+ [['stems',1.36,.04,1.06],['mass',1.66,.62,1,-.06]],
+ [['tall',1.42,-.12,1.04],['bush',1.72,.50,.90]],
+ [['shrub',1.42,.10,1.12],['shrub',1.84,-.32,.90],['filler',1.30,.66,1]]
+]
 // Horsley Park: one or two things to a wing and no more, bare sand between them.
 const sparse:Slot[][]=[
  [['tall',1.22,-.12,1],['mass',.78,.64,1,.06]],
@@ -140,15 +148,7 @@ const pots:Slot[][]=[
 const dice=(a:number,b:number,c:number)=>{const q=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return q-Math.floor(q)}
 // Metres ahead of a fence and to its right.
 export const across=(g:Gate,x:number,v:number):[number,number]=>{const a=x-g.p[0],b=v-g.p[1];return [a*g.d[0]+b*g.d[1],a*g.d[1]-b*g.d[0]]}
-// Markopoulo: one dark shrub outside each wing, now and then a second one, grass between them.
-const shrubs:Slot[][]=[
- [['shrub',1.42,-.16,1.42]],
- [['tall',1.36,.06,1.05],['shrub',1.84,-.34,1.12]],
- [['shrub',1.36,.22,1.50],['shrub',1.78,-.30,1.16]],
- [['tall',1.44,-.28,1.02]],
- [['shrub',1.48,-.02,1.34],['mass',1.30,.62,1,.08]]
-]
-const grounds:Partial<Record<number,Slot[][]>>={0:shrubs,24:heaps,25:groves,26:sparse,27:pots,11:banked,1:banks,2:banks,3:bowls,4:pans,10:firs,12:tubs,14:banks,16:bowls,19:sands,20:sands,21:sands,22:beds_,23:clubs},baskets:Slot[]=[['tall',.66,-.46,1.22],['shrub',1.44,.10,1.16]]
+const grounds:Partial<Record<number,Slot[][]>>={0:attic,24:heaps,25:groves,26:sparse,27:pots,11:banked,1:banks,2:banks,3:bowls,4:pans,10:firs,12:tubs,14:banks,16:bowls,19:sands,20:sands,21:sands,22:beds_,23:clubs},baskets:Slot[]=[['tall',.66,-.46,1.22],['shrub',1.44,.10,1.16]]
 export function feetOf(c:Course):Foot[]{
  const jumps=c.g.filter(g=>g.k===1||g.k===2),floor=floorOf(c),site=c.circuit?.site??0,out:Foot[]=[],set:Plant[]=[]
  const free=(g:Gate,x:number,v:number,r:number,low:boolean)=>open(floor,x,-v)>r+.55

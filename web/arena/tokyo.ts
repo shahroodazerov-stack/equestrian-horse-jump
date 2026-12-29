@@ -8,7 +8,7 @@ import {vehicles} from './real/vehicles'
 import {foldedSeats,Tiers,type Place} from './real/tiers'
 import type {Setting} from './places'
 import {Cloth} from './tokyo-boards'
-import {centre,hall,judges,office,screens,sheets,windows} from './tokyo-houses'
+import {centre,hall,halls,judges,office,screens,sheets,windows} from './tokyo-houses'
 import {poles,screenFrame,side,sides} from './tokyo-stands'
 import {end,lanes} from './tokyo-yard'
 import {built,plan} from '../skyline/tokyo'
@@ -26,7 +26,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  }
  seats.push(...end(s,cloth,true),...end(s,cloth,false));lanes(s,cloth);yield
  office(s);hall(s);centre(s);judges(s);yield
- for(const [g,name,clear,coat,o] of [[windows(s),'Windows',false,.20,{line:.30,far:[1.15,1.62,1.80],late:.26}],[screens(s),'Windows with screens',false,.40,{line:.30,far:[.50,.57,.66],late:.16}],[sheets(s),'Balustrades',true,.12,{line:.05,through:.72}]] as [ReturnType<typeof windows>,string,boolean,number,{line:number,far?:[number,number,number],through?:number,late?:number}][]){if(s.evening){o.far=(o.far?o.far.map(v=>v*.16):[.20,.22,.24]) as [number,number,number];if(clear)o.line=.26,o.through=.9}glazing(sc,g,night,false,name,clear,coat,o);g.removeFromParent()}
+ for(const [g,name,clear,coat,o] of [[windows(s),'Windows',false,.20,{line:.30,far:[1.15,1.62,1.80],late:.26}],[screens(s),'Windows with screens',false,.40,{line:.30,far:[.50,.57,.66],late:.16}],[sheets(s),'Balustrades',true,.12,{line:.05,through:.72}],[halls(s),'Glass of the riding hall',true,0,{line:.108,through:.78,far:[.055,.06,.062],town:true}]] as [ReturnType<typeof windows>,string,boolean,number,{line:number,far?:[number,number,number],through?:number,late?:number,town?:boolean}][]){if(s.evening&&!o.town){o.far=(o.far?o.far.map(v=>v*.16):[.20,.22,.24]) as [number,number,number];if(clear)o.line=.26,o.through=.9}glazing(sc,g,night,false,name,clear,coat,o);g.removeFromParent()}
  masts(root,lampPosts.map(([x,z],i)=>({x,z,h:33.5,plain:true,foot:1.15,neck:.8,colour:0xb4b7ba,lamps:{cols:9,rows:5},aim:[0,8],dead:off(i),rod:3.4})),{lit:night||s.evening,low,level:night?1:.22})
  // Cars of the organisers in the lane under the walk, where the wide photograph has them.
  vehicles(s.sc,[{kind:'SUV',x:58.6,z:65.2,yaw:.42,paint:0xe9eaea,dust:.12},{kind:'minivan',x:61.8,z:71,yaw:.3,paint:0xc9ccce,dust:.15},{kind:'Hatchback',x:64.6,z:59.4,yaw:-2.7,paint:0x2b2f35,dust:.15}],{low})
