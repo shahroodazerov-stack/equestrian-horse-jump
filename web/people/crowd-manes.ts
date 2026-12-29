@@ -47,7 +47,7 @@ function shell(n:number,rings:number[]){
 const heads:Partial<Record<ScanName,number>>={f01:1.03,f02:1.04,f07:1.03,f09:1.02,f12:1.03,f14:1.04,f17:1.02,s02:1.04,w02:1.04,w03:1.05,w04:1.02,f05:1.04}
 const years=new Set<ScanName>(['f09','f14','w02','w04'])
 // In linear light, as hair is in a hall and in the shade: hardly anybody is as fair as the bottle promises.
-const black=0x1a1412,dark=0x2c1f18,brown=0x46301f,chestnut=0x5e4029,fair=0x7d5f3e,blond=0x9a7d54
+const black=0x1a1412,dark=0x2c1f18,brown=0x433024,chestnut=0x563f2f,fair=0x786046,blond=0x967e5a
 const north=[brown,brown,dark,chestnut,fair,blond,fair,brown],mixed=[dark,brown,brown,chestnut,dark,fair,black,blond],south=[black,dark,dark,brown,black]
 // Has to come before the figures are made, for what is under it takes its colour.
 export function loosen(list:Guest[],c?:Course){
@@ -70,15 +70,18 @@ const hangs=`
   // The parting is seldom in the middle.
   p.z+=(fract(dyeB.w*5.13)-.5)*.045*smoothstep(.10,.17,p.y);return p;}`
 const strands=`
-   float who_=dyeB_.w*40.,u_=on_.y,far_=fwidth(u_),a1=u_*15.+who_+1.3*sin(t_*6.+who_*2.),a2=u_*37.+who_*2.3+1.8*sin(t_*5.+who_*3.),a3=u_*83.+who_*5.+2.*sin(t_*9.+who_);
-   float s2_=1.-smoothstep(.04,.09,far_),s3_=1.-smoothstep(.018,.04,far_),l_=.5+.20*sin(a1)+.17*s2_*sin(a2)+.13*s3_*sin(a3);
+   // Locks two fingers wide, strands in them, single hairs: none as wide as the one beside it, and none that runs from the crown to the end. Rows of
+   // even waves, as it had them, are what a wig of plastic has.
+   float who_=dyeB_.w*40.,u_=on_.y,far_=fwidth(u_),x_=u_+.16*(lump(vec2(t_*3.1+who_,u_*1.7))-.5)*smoothstep(.2,.8,t_)+.045*(lump(vec2(t_*8.+who_*3.,u_*4.3))-.5);
+   vec2 A_=vec2(x_*5.3+who_,t_*1.1),B_=vec2(x_*17.+who_*2.3,t_*2.3),C_=vec2(x_*58.+who_*5.,t_*4.7);
+   float s2_=1.-smoothstep(.03,.075,far_),s3_=1.-smoothstep(.010,.024,far_),l1_=lump(A_),l2_=lump(B_),l3_=lump(C_),l_=.5+.62*(l1_-.5)+.52*s2_*(l2_-.5)+.46*s3_*(l3_-.5);
    // It ends in single locks, and beside the cheek some of them have come loose.
-   float end_=.5+.28*sin(u_*23.+who_*3.)+.22*sin(u_*51.+who_*7.),edge_=min(u_,6.28318-u_);
-   if(far_<.12&&(t_>.86&&(t_-.86)/.14>.25+end_||t_>.42&&edge_<.16*(.5+.5*sin(t_*24.+who_*4.))*smoothstep(.42,.55,t_)))discard;
+   float end_=.62*lump(vec2(x_*9.+who_,2.))+.38*lump(vec2(x_*27.+who_,5.)),edge_=min(u_,6.28318-u_);
+   if(far_<.12&&(t_>.86&&(t_-.86)/.14>.25+end_||t_>.42&&edge_<.16*lump(vec2(t_*9.+who_,7.))*smoothstep(.42,.55,t_)))discard;
    bool away=dot((viewMatrix*vec4(n_,0.)).xyz,vViewPosition)<0.;if(away)n_=-n_;
-   vec3 side_=normalize(cross(vec3(0.,1.,0.),n_)+vec3(1e-4));n_=normalize(n_+side_*(.42*cos(a1)+.30*s2_*cos(a2)+.18*s3_*cos(a3)));
+   vec3 side_=normalize(cross(vec3(0.,1.,0.),n_)+vec3(1e-4));n_=normalize(n_+side_*(1.5*(lump(A_+vec2(.3,0.))-lump(A_-vec2(.3,0.)))+.95*s2_*(lump(B_+vec2(.3,0.))-lump(B_-vec2(.3,0.)))+.6*s3_*(lump(C_+vec2(.3,0.))-l3_)));
    // Sun and lamps have bleached the ends. The line of the parting is dark, and so is what one sees of the inside.
-   diffuseColor.rgb=dyeA_.rgb*(.35+1.1*l_)*mix(.88,1.22,smoothstep(.3,1.,t_))*(away?.30:1.)*mix(.55,1.,smoothstep(.0,.10,edge_+smoothstep(.25,.34,t_)));`
+   diffuseColor.rgb=dyeA_.rgb*(.42+.98*l_)*mix(.88,1.20,smoothstep(.3,1.,t_)*(.55+.9*l1_))*(away?.30:1.)*mix(.55,1.,smoothstep(.0,.10,edge_+smoothstep(.25,.34,t_)));`
 export function manes(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boolean,live:Record<string,{value:unknown}>,acting:string,necks:()=>T.DataTexture,seen:{stage?:{value:T.DataTexture}}){
  const worn:Worn[]=all.filter(g=>g.loose&&!g.hatted).map(guest=>({guest,kind:guest.loose!-1,a:guest.mane!,b:0}));if(!worn.length)return
  const tone=new T.Color()

@@ -68,6 +68,9 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  // How much of the way from its darkest to its lightest blue is taken away, 0 to 1. A plate has ten times as much light round the sun as
  // opposite it, and with the sun in the back a midday sky came out navy. Photographs of one show from all sides differ by three.
  even?:number,
+ // How much of what `even` adds across from the sun is kept off the clouds, 0 to 1. With all of it they were white from edge to edge there, and flat
+ // as if cut out; without it they have their grey bellies and their heaps on every side.
+ forms?:number,
  // The same for the light all round alone, `even` where it is left out. A sky with thin cloud wants little of the first, or its blue is one flat
  // colour with cut edges, and all of the second.
  round?:number,
@@ -382,7 +385,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     }
     // Round the mean of a plate, one over pi: the ground gets the same light.
     c*=gain*shaped(c,relief);
-    if(even>0.){float x_=fract((atan(d.z,d.x)-azimuth)/6.2831853)*64.-.5;c*=mix(texture2D(veil,vec2((floor(x_)+.5)/64.,.5)).a,texture2D(veil,vec2((floor(x_)+1.5)/64.,.5)).a,fract(x_));float k_=smoothstep(.44,.68,(c.b-c.r)/max(c.b,1e-4));c*=mix(1.,pow(clamp(wanted/max(c.b,1e-4),.1,10.),even*.70),k_);
+    if(even>0.){float x_=fract((atan(d.z,d.x)-azimuth)/6.2831853)*64.-.5;float all_=mix(texture2D(veil,vec2((floor(x_)+.5)/64.,.5)).a,texture2D(veil,vec2((floor(x_)+1.5)/64.,.5)).a,fract(x_)),k_=smoothstep(.44,.68,(c.b-c.r)/max(c.b,1e-4));c*=${rig.forms?`mix(pow(all_,${(1-rig.forms).toFixed(3)}),all_,k_)`:'all_'};c*=mix(1.,pow(clamp(wanted/max(c.b,1e-4),.1,10.),even*.70),k_);
      // The blue of a film is milder than that of a plate: 47, 61 and 76 of a hundred in the middle of all photographs.
      c=mix(c,c.b*vec3(.36,.62,1.),.75*even*k_);}
     // Clouds come down to where a photograph has them, and with their light their form comes back. The rim of a cloud, half of it blue, stays

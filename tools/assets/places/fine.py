@@ -6,7 +6,8 @@ that, in 8192 columns: twice as fine, for the sky dome alone. Light and reflecti
 
     python3 fine.py NAME_puresky_8k.hdr public/sky/fine/NAME.webp public/sky/PLATE.webp [QUALITY]
 
-The grey belly of a large cloud has soft tones only and falls into blocks at 88: give those 95.
+The grey belly of a large cloud has soft tones only and falls into blocks at 88: give those 95. A sky that a long lens is
+turned to (Miami Beach, New York, Wellington, Mexico City) has 98: at 88 its clouds were made of squares a hand wide.
 
 Source: Poly Haven "pure sky" panoramas, CC0. The sun is turned to the first column, its disc is taken out and the
 picture has the same scale and code as the plate, so the two run into one another.
