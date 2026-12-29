@@ -99,7 +99,7 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
  const centre=new T.Vector2(),pix={value:.001},mat=new T.MeshLambertMaterial({side:T.DoubleSide});centres.push(centre)
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,site.uniforms,{centre:{value:centre},steps:{value:steps},toSun:{value:sun.clone().normalize()},pix})
-  shader.vertexShader=`attribute vec4 root;uniform vec2 centre;uniform float pix;uniform vec4 steps[${prints}];varying vec3 lawnBase;varying float bladeUp,bladeSide,bladeFar;
+  shader.vertexShader=`attribute vec4 root;uniform vec2 centre;uniform float pix;uniform vec3 toSun;uniform vec4 steps[${prints}];varying vec3 lawnBase;varying float bladeUp,bladeSide,bladeFar;
    ${site.declare}
   `+shader.vertexShader.replace('#include <beginnormal_vertex>',`
    float span=${span.toFixed(1)};vec2 at=root.xy+span*floor((centre-root.xy)/span+.5);vec2 away=at-centre;
@@ -122,7 +122,10 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
    bladeFar=smoothstep(3.5,10.,far_);
    lawnBase*=mix(mix(vec3(.78,.91,.92),vec3(1.18,1.07,.92),h_.y)*${blades<8&&!low?'(.42+1.02*h_.z*h_.z+.2*h_.z)':'(.68+.60*h_.z)'},vec3(.88+.14*h_.z),.85*bladeFar);
    lawnBase=mix(lawnBase,dot(lawnBase,vec3(.3,.6,.1))*vec3(2.05,1.62,.78),dead);lawnBase*=1.-.35*load;
-   vec3 N_=normalize(cross(T_,W_));N_*=N_.y<0.?-1.:1.;vec3 objectNormal=normalize(N_*.55+vec3(0.,.75,0.)+W_*position.x*.30);
+   vec3 N_=normalize(cross(T_,W_));N_*=N_.y<0.?-1.:1.;
+   // Leaves that the mower laid towards a low sun lie in light all the same: it comes through them, and from those beside them. By
+   // their angle alone one stripe of the mower was black and the next one yellow.
+   N_.xz*=min(1.,.12+.72*toSun.y/max(length(toSun.xz),.05));vec3 objectNormal=normalize(N_*.55+vec3(0.,.75,0.)+W_*position.x*.30);
   `).replace('#include <begin_vertex>','vec3 transformed=made;')
   shader.fragmentShader='varying vec3 lawnBase;varying float bladeUp,bladeSide,bladeFar;uniform vec3 toSun;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
    // The feet stand in the shade of the others, the tips in the sun.

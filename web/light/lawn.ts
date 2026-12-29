@@ -30,7 +30,7 @@ export const lawns:Record<string,Lawn>={
  athens:{toward:[.44,.48,.44],away:[.93,.92,.72],shade:1.1,tips:.75},
  // A low sun in July, seen from the stand on two photographs of the evening: (111, 119, 21) towards it and (178, 185, 65) with it in one's back. Its light has little blue
  // and goes through the leaves.
- aachen:{toward:[2.05,1.98,.72],away:[3.45,3.04,1.68],shade:1.62,tips:.85},
+ aachen:{toward:[2.05,1.98,.86],away:[3.50,3.08,1.92],shade:1.62,tips:.85},
  calgary:{toward:[.52,.55,.29],away:[1.34,1.16,.58],shade:1.6,tips:.80},
  stgallen:{toward:[1.05,1.10,.76],away:[1.79,1.67,1.30],shade:1.5,tips:.80},
  hamburg:{toward:[1.18,1.12,.98],away:[1.88,1.66,1.42],shade:1.45,tips:.76},
