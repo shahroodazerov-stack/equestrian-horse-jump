@@ -832,6 +832,10 @@ float foresees(){
 }
 // Once in every stride both hind feet come under. Only then can he leave the
 // ground: now, one stride later, or after a short one.
+#if RIDE>36
+// So near and so fast that he would slide into it, however hard he sits down: harder than one and a half g nobody brakes.
+bool tooLate(const Gate&g){return s.gait>=3&&s.speed*s.speed/30>-along(g,s.u,s.v)-closest+.35f;}
+#endif
 void moment(int i,float align){
  const Gate&g=gates[i];
  if(w.sour==i){refuse(i,w.sourWhy);return;}
@@ -882,7 +886,12 @@ void moment(int i,float align){
   s.imp*=1-.4f*(1-w.size);s.balance-=.34f*(1-w.size);
   return;
  }
- if(will<0||s.start<0){balk(i,align,d.cause);return;}
+ bool no=will<0||s.start<0;
+#if RIDE>36
+ // He would rather not, and can't stop any more. He goes, with half a heart.
+ if(no&&s.start>=0&&tooLate(g))no=false;
+#endif
+ if(no){balk(i,align,d.cause);return;}
  launch(i,off,align,will,d.cause);
 }
 
