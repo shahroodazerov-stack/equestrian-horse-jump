@@ -44,14 +44,14 @@ export const floods:Record<string,Floods>={
  // The four masts of the town's own ground, 24.5 m, three rows of five on each. The Grand Prix is ridden under them at nine
  // in the evening: grass bright green, and behind the stand nothing but the flags.
  // The pines behind the short sides and round the club take what spills: (15, 18, 11) to (27, 32, 22) on 0378 and 0335, and a branch in the beam much more.
- cascais:{wood:[.62,72],lit:[[-61.4,3.4,6.4,38],[-57.2,15,4.5,15],[-57,-3.6,3,13],[-57.6,29,3,12],[-57.8,40.4,3,14],/* the close row behind the park end, 31, 36, 21 in 0335, and the tall ones at the corner */[-19,68,15,10],[3,68,13,10],[31,66,10,9],[-61,-36,15,7]],key:0,rim:2,strength:[2.9,2.0],ground:1.85,beam:50,field:94,list:[
+ cascais:{wood:[.62,72],lit:[[-61.4,3.4,6.4,38],[-57.2,15,4.5,15],[-57,-3.6,3,13],[-57.6,29,3,12],[-57.8,40.4,3,14],/* the close row behind the park end, 31, 36, 21 in 0335, and the tall ones at the corner */[-19,68,15,8],[3,68,13,8],[31,66,10,8],[-61,-36,15,7]],key:0,rim:2,strength:[2.9,2.0],ground:1.85,beam:50,field:94,list:[
   
   mast(-40.4,-28.6,24,-4,-16,1.5,5300,[-12,-28,.47],[4,36,.87],[28,-36,.46]),mast(-39.6,51.4,24,-6,34,1.5,5500,[-12,36,.32],[4,-12,.80],[28,36,.59]),
   mast(44.6,-31.6,24,6,-16,1.5,5200,[-28,-36,.66],[-4,28,.73],[12,-20,.41]),mast(47.4,57.2,24,10,38,1.45,5600,[-20,12,.90],[12,-12,.26],[20,36,.46])]},
  // Six pairs of leaning poles between the hedge and the stands, 22 m high, twelve lamps on each. The Grand Prix of the city begins
  // at eight in the evening: sand nearly yellow under them, the hedge bright, black behind the roofs.
  // The poplars behind the stand on the left and the pines at the short sides stand in what spills, a dim green one can count the branches in (0001, 0010, 0041).
- barcelona:{box:[.60,.54,1.6],houses:[[37,-56.5,30.8,60,30,.80,.62]],wood:[.55,80],lit:[[-46,-8,13,9],[-45,20,13,10],[-46,48,13,9],[-10,-74,20,7],[24,-76,20,7],[8,82,24,7]],key:1,rim:4,strength:[2.9,2.0],ground:1.9,beam:50,field:94,list:[
+ barcelona:{box:[.60,.54,1.6],houses:[[37,-56.5,30.8,60,30,.80,.62]],wood:[.55,80],lit:[/* the poplars along the lane, one by one against the dark in 0004 and 0009 */[-40,20,8,30],[-40,34,9,32],[-40,48,9,30],[-50,-8,13,16],[-10,-74,20,12],[24,-76,20,12],[8,82,24,9]],key:1,rim:4,strength:[2.9,2.0],ground:1.9,beam:50,field:94,list:[
   mast(37.4,-36,22,8,-26,1.2,4900,[12,-12,.68],[20,-52,.43],[28,-44,.21]),mast(36,-4,22,8,-2,1.2,5000,[-28,20,.44],[-20,-28,.50],[20,12,.39]),
   mast(33.9,45,22,8,32,1.2,4800,[-20,44,.33],[12,-4,.58],[20,44,.44]),mast(-32.7,-56.6,22,-8,-30,1.2,4900,[-12,-44,.57],[-4,4,.31],[28,-28,.49]),
   mast(-36.6,6,22,-8,4,1.2,5100,[-20,-12,.36],[-20,20,.51],[-4,-28,.48]),mast(-38.4,50.5,22,-10,34,1.2,4900,[-20,44,.49],[-4,-4,.26],[28,36,.57])]},

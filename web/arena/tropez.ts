@@ -5,7 +5,8 @@
 import type {Corner} from '../../content/small'
 import {aloft} from './real/aloft'
 import {clock} from './real/craft'
-import {barrier,lorry} from './real/bits'
+import {barrier} from './real/bits'
+import {truck} from './real/trailer-truck'
 import {garden} from './real/hedge'
 import {boats,type Berth} from './real/boats'
 import {clear,underway,type Course} from './real/underway'
@@ -189,9 +190,9 @@ function behind(k:Work){
  const a=new Face(b,-15.9,0,-54.5,0),N=blue();for(const e of [-1,1])a.box(N,e*2.3-.5,e*2.3+.5,0,4.2,-.55,.55,'b');a.box(N,-2.8,2.8,4.15,5.45,-.6,.6,'');const face=k.print.face('gate of the show',900,190,(c,w,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,w,h);c.fillStyle='#f1eee6';c.textAlign='center';c.textBaseline='middle';c.font='600 84px "Barlow Condensed",sans-serif';c.letterSpacing='10px';c.fillText('RAMATUELLE',w/2,h*.40);c.font='500 40px "Barlow Condensed",sans-serif';c.letterSpacing='12px';c.fillText('SAINT-TROPEZ',w/2,h*.76)});k.print.quad(a.at(-2.72,4.22,.61),a.at(2.72,4.22,.61),a.at(2.72,5.4,.61),a.at(-2.72,5.4,.61),face);const t=a.turned(0,0,0,PI);k.print.quad(t.at(-2.72,4.22,.61),t.at(2.72,4.22,.61),t.at(2.72,5.4,.61),t.at(-2.72,5.4,.61),face)
  // Cold stores, a generator and the lorry of the caterer behind the long tent.
  const S=paint('sheet',0xe7e8e5);for(const [x,z,w,d,h,c] of [[32.0,-27,2.5,6.1,2.6,0],[32.1,-19.6,2.5,6.1,2.6,1],[31.9,-8.5,2.5,6.1,2.6,0],[32.2,6,2.4,3.0,2.0,2],[31.9,22,2.5,6.1,2.6,0]] as const){washed(b,([[1,1,1],[.86,.9,.94],[.45,.52,.5]] as P3[])[c],()=>b.slab(S,x,h/2+.12,z,w,h,d,'b'));if(!low)for(let i=1;i<8;i++)for(const e of [-1,1])b.slab(S,x+e*(w/2+.02),h/2+.12,z-d/2+d*i/8,.04,h-.2,.08,'b')}
- lorry(k,31.2,0,-46,PI,0xe6e7e4,0xd9dbd8);lorry(k,27.8,0,-47.5,PI-.03,0xdfe0dc,0x2b3a55)
+ truck(k,31.2,0,-46,PI,{c:0xe6e7e4,cab:0xd9dbd8});truck(k,27.8,0,-47.5,PI-.03,{c:0xdfe0dc,cab:0x2b3a55,horses:true,band:0x2b3a55})
  for(const [x,z,q] of [[20.4,93,.3],[21.2,99,.1]] as const)pagoda(k,new Face(b,x,0,z,-PI/2+q*.1),{u:0,s:4.2,h:2.4,rise:2.4,hem:.3,walls:'k'})
- lorry(k,29.6,0,104,PI*.52,0xeceae4,0x7b1f24)
+ truck(k,29.6,0,104,PI*.52,{c:0xeceae4,cab:0x7b1f24,horses:true})
 }
 // The cloth along the road, and what stands at the warm-up.
 function warm(k:Work){
