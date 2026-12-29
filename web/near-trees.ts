@@ -67,7 +67,9 @@ export const footing=`float footing_(float up,float slot){return 1.-.66*min(1.,f
 `
 // A Lombardy poplar is a spindle: slim at its foot, widest at half its height, and its head a ragged tip and not the point of a fir.
 // The columns that were scanned are cut off broad above: how wide one stays at a share of its height, and how much of that a kind has.
-export const flame='float flame_(float t,float a){return (1.-a*pow(clamp((t-.52)/.48,0.,1.),1.9))*(1.-.42*pow(clamp((.42-t)/.42,0.,1.),1.4));}\n',flaming=(name:string)=>name.startsWith('poplar3')?.74:name.startsWith('poplar4')?.58:0
+// How far a poplar runs out into a point: 1 is the Lombardy kind. White poplars that a town has cut for years are brooms (Barcelona 0004, 0009).
+export const point={now:1}
+export const flame='float flame_(float t,float a){return (1.-a*pow(clamp((t-.52)/.48,0.,1.),1.9))*(1.-.42*pow(clamp((.42-t)/.42,0.,1.),1.4));}\n',flaming=(name:string)=>point.now*(name.startsWith('poplar3')?.74:name.startsWith('poplar4')?.58:0)
 const stage=rocked+footing+flame+`
  attribute vec4 place,shape,glow0,glow1;attribute vec3 dye0;attribute float kind;uniform vec4 box,crown;uniform float breeze,reach;
  flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm;varying vec3 own_;

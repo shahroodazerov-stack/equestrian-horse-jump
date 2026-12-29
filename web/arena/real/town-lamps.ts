@@ -47,7 +47,7 @@ export function townLamps(root:T.Object3D,list:readonly Lit[],power=1,water?:num
  const m=new T.ShaderMaterial({name:'Lamps of the town',transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{tall,now},
   // Two pixels at least, and as much weaker as the lamp is smaller than that: so none of them flickers when the camera moves.
   vertexShader:`attribute vec3 dye;attribute float wide,beat;uniform float tall,now;varying vec3 glow;
-   void main(){vec4 v=viewMatrix*vec4(position,1.);float d=length(v.xyz);v.xyz*=1.-3./d;gl_Position=projectionMatrix*v;float s=wide*2.6*tall*.5*projectionMatrix[1][1]/d,q=clamp(s,2.4,9.);gl_PointSize=q;glow=dye*min(1.,min(s,q)*min(s,q)/(q*q)*1.5+.25)*exp(-d*.00045);
+   void main(){vec4 v=viewMatrix*vec4(position,1.);float d=length(v.xyz);v.xyz*=1.-3./d;gl_Position=projectionMatrix*v;float s=wide*2.6*tall*.5*projectionMatrix[1][1]/d,q=clamp(s,2.4,9.*max(1.,wide/1.25));gl_PointSize=q;glow=dye*min(1.,min(s,q)*min(s,q)/(q*q)*1.5+.25)*exp(-d*.00045);
     // What burns far off trembles in the warm air over the ground; a warning lamp swells and fades.
     float own=position.x*.713+position.z*1.31;glow*=beat>0.?.06+1.5*pow(.5+.5*sin(now*6.283/beat),3.):.94+.10*sin(now*7.1+own)*sin(now*4.3+own*1.7);}`,
   fragmentShader:`varying vec3 glow;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float k=1.-r;gl_FragColor=vec4(glow*(k*k*k*k*2.4+.05*k),1.);

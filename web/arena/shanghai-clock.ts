@@ -11,20 +11,20 @@ const type=(c:C,t:string,x:number,y:number,h:number,ink:string,gap=.03,weight=60
 // Twelve figures, a name, hands at nineteen to ten: only the middle of the dial, its rim is a disc of the same white.
 const watch=(c:C,w:number,h:number)=>{
  c.fillStyle='#e4e6e3';c.fillRect(0,0,w,h);const x=w/2,y=h/2,R=w/2
- for(let i=1;i<=12;i++){const a=i*PI/6;type(c,String(i),x+R*.80*sin(a),y-R*.80*cos(a)+R*.02,R*.27,'#171c28',0,500)}
+ for(let i=1;i<=12;i++){const a=i*PI/6;type(c,String(i),x+R*.84*sin(a),y-R*.84*cos(a)+R*.02,R*.31,'#12161f',0,600)}
  type(c,'SHANGHAI',x,y-R*.34,R*.15,'#171c28',.06,700);type(c,'AUTOMATIC',x,y+R*.36,R*.075,'#3a4150',.08,500)
  c.strokeStyle='#1d2f66';c.fillStyle='#1d2f66';c.lineCap='round'
  for(const [a,l,t] of [[(9+41/60)*PI/6,.50,.072],[41*PI/30,.80,.050]] as const){c.lineWidth=R*t;c.beginPath();c.moveTo(x-R*.14*sin(a),y+R*.14*cos(a));c.lineTo(x+R*l*sin(a),y-R*l*cos(a));c.stroke()}
  c.lineWidth=R*.014;c.beginPath();c.moveTo(x,y+R*.2);c.lineTo(x+R*.22,y-R*.72);c.stroke();c.beginPath();c.arc(x,y,R*.055,0,2*PI);c.fill()
 }
-const plate=(c:C,w:number,h:number)=>{c.fillStyle='#17244b';c.fillRect(0,0,w,h);type(c,'SHANGHAI',w/2,h*.38,h*.46,'#e6ebf3',.05,700);type(c,'GRAND PRIX',w/2,h*.76,h*.22,'#e6ebf3',.16,500)}
-const line=(c:C,w:number,h:number)=>{c.fillStyle='#1b2c5f';c.fillRect(0,0,w,h);type(c,'SHANGHAI',w/2,h*.40,h*.62,'#dfe6f1',.04,700);c.fillStyle='#dfe6f1';c.fillRect(w*.40,h*.80,w*.20,h*.045)}
+const plate=(c:C,w:number,h:number)=>{c.fillStyle='#142042';c.fillRect(0,0,w,h);type(c,'SHANGHAI',w/2,h*.38,h*.46,'#e6ebf3',.05,700);type(c,'GRAND PRIX',w/2,h*.76,h*.22,'#e6ebf3',.16,500)}
+const line=(c:C,w:number,h:number)=>{c.fillStyle='#172753';c.fillRect(0,0,w,h);type(c,'SHANGHAI',w/2,h*.40,h*.62,'#dfe6f1',.04,700);c.fillStyle='#dfe6f1';c.fillRect(w*.40,h*.80,w*.20,h*.045)}
 // Where the troughs stand, from the middle: sideways, forwards, half as long, turned across or not. No two at the same distance.
 export const troughs:readonly (readonly [number,number,number,boolean])[]=[[.03,1.06,.60,false],[-.05,-1.04,.60,false],[1.07,.06,.58,true],[-1.05,-.04,.58,true]]
 export const tall=3.84
 export function clock(b:Body,q:Boards,o:{x:number,z:number,yaw:number},low:boolean){
  const c=cos(o.yaw),n=sin(o.yaw),at=(u:number,y:number,v:number):P3=>[o.x+u*c+v*n,y,o.z-u*n+v*c]
- const zinc=paint('zinc',0xa9afb3),bright=paint('zinc',0xc3c8ca),navy=paint('steel',0x1a2850),dark=paint('steel',0x1b1f29),white=paint('fibre',0xe7e7e2),dialled=paint('fibre',0xe4e6e3)
+ const zinc=paint('zinc',0x878d91),bright=paint('zinc',0x9ca2a5),navy=paint('steel',0x1a2850),dark=paint('steel',0x1b1f29),white=paint('fibre',0xe7e7e2),dialled=paint('fibre',0xe4e6e3)
  // ---- the pyramid: sheets between four edges of steel, four lines on each, on a frame that keeps it off the sand
  const R=.76,y0=.14,y1=1.30,t=.06
  b.quad(dark,at(-R,.05,R),at(R,.05,R),at(R,.05,-R),at(-R,.05,-R))
@@ -47,7 +47,7 @@ export function clock(b:Body,q:Boards,o:{x:number,z:number,yaw:number},low:boole
   const y=h0+1.21,m=low?14:36,e=d+.06;b.pipe(zinc,[p(0,y,d-.02),p(0,y,e)],.455,m,.50);b.pipe(bright,[p(0,y,e),p(0,y,e+.20)],.505,m);b.pipe(zinc,[p(0,y,e+.20),p(0,y,e+.235)],.505,m,.487);b.pipe(bright,[p(0,y,e+.235),p(0,y,e+.275)],.487,m,.435)
   b.pipe(dialled,[p(0,y,e),p(0,y,e+.245)],.455,m,.455,true);const f=.322;q.print.quad(p(-f,y-f,e+.247),p(f,y-f,e+.247),p(f,y+f,e+.247),p(-f,y+f,e+.247),q.one('clock dial',256,256,watch))
   if(!low){for(let i=0;i<60;i++){const a=i*PI/30,big=i%5===0,r0=big?.372:.392,r1=.418,s=sin(a),k=cos(a),w=big?.007:.0028;b.quad(dark,p(r0*s-w*k,y+r0*k+w*s,e+.248),p(r1*s-w*k,y+r1*k+w*s,e+.248),p(r1*s+w*k,y+r1*k-w*s,e+.248),p(r0*s+w*k,y+r0*k-w*s,e+.248));b.quad(dark,p(r0*s+w*k,y+r0*k-w*s,e+.248),p(r1*s+w*k,y+r1*k-w*s,e+.248),p(r1*s-w*k,y+r1*k+w*s,e+.248),p(r0*s-w*k,y+r0*k+w*s,e+.248))}}
-  for(const s of [-1,1])for(const k of [-1,1]){b.bar(bright,p(s*.29,y+k*.36,e+.13),p(s*.285,y+k*.56,e+.10),.10,.12);b.bar(bright,p(s*.285,y+k*.55,e+.10),p(s*.28,y+k*.68,e-.02),.095,.09)}
+  for(const s of [-1,1])for(const k of [-1,1])b.pipe(bright,[p(s*.33,y+k*.36,e+.17),p(s*.335,y+k*.47,e+.155),p(s*.33,y+k*.56,e+.10),p(s*.318,y+k*.615,e+.02),p(s*.31,y+k*.63,e-.06)],.066,low?5:9,.036,true)
   b.pipe(bright,[p(.495,y,e+.11),p(.545,y,e+.11)],.035,8);b.pipe(zinc,[p(.545,y,e+.11),p(.62,y,e+.11)],.066,low?8:14,.066,true)
  }
  if(!low)b.pipe(dark,[at(0,h1,0),at(0,h1+.09,0)],.014,5,.02,true)
