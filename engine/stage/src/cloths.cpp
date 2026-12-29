@@ -115,8 +115,8 @@ void rail(const Cloth& f, u32 columns, u32 rows, f64 seconds, Sheet& g) {
         const F4 pleat = sin(F4(22.f) * u + phase + F4(.86f * v)) + F4(.52f) * cos(F4(41.f) * u - phase - F4(v));
         const F4 gust = F4(.5f) + F4(.5f) * sin(gusty + F4(4.f) * u - F4(2 * v));
         const F4 curl = F4(v * v) * gust * (F4(.6f) + F4(.4f) * cos(F4(8.f) * u + phase));
-        y = F4(2.546f) - F4(v) * (F4(slack) + F4(slope) * (u - F4(.5f))) + F4(.012f * v) * pleat + F4(.026f) * curl;
-        z = F4(-3.189f) + F4(v) * (F4(.032f) + F4(.019f) * pleat) + F4(.068f) * curl;
+        y = F4(2.546f) - F4(v) * (F4(slack) + F4(slope) * (u - F4(.5f))) + F4(.016f * v) * pleat + F4(.026f) * curl;
+        z = F4(-3.189f) + F4(v) * (F4(.044f) + F4(.028f) * pleat) + F4(.060f) * curl;
       }
       g.put(r, i, {side * (z - F4(45.f)), y, -side * (x + (u - F4(.5f)) * width)});
     }
