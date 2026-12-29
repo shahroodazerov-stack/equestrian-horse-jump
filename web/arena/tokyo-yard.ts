@@ -117,7 +117,7 @@ export function end(s:Stage,cloth:Cloth,far:boolean){
    if(!low)for(let i=0;i<10;i++)b.bar(black(),[X+W*i/9,2.60,z-.49],[X+W*i/9,2.71,z-.55],.012,.012)}
   strip(t,cloth,'low',x1+.7,x1+7,0,.86,z-.35,2)
   slats(t,[-34.2,5.2,-10],[-41,5.2,-10],1.24)
- }else{/* open where the riders come through (world x -27.2 to -32.8), a narrow cloth over it */for(const [p,q] of [[x1-.6,27.15],[32.85,x1+8]])strip(t,cloth,'low',p,q,0,4.2,z-.6,0,x1-.6-1,1.5);strip(t,cloth,'walk',27.15,32.85,3.42,4.2,z-.6,0,26.4);
+ }else{/* open where the riders come through (world x -27.2 to -32.8), a narrow cloth over it */for(const [p,q] of [[x1-.6,27.15],[32.85,x1+8]])strip(t,cloth,'low',p,q,0,4.2,z-.6,0,p-1,1.5);strip(t,cloth,'walk',27.15,32.85,3.42,4.2,z-.6,0,24.9);
   // The teams have hung their flags over the rail behind the last row, each where its people sat, tied at the corners and once or twice between.
   const Y=tier.y+last*tier.rise+1.12,Z=tier.z-tier.rows*tier.tread-.06;b.bar(black(),[x0,Y+.03,Z-.05],[x1,Y+.03,Z-.05],.05,.05);for(let x=x0;x<=x1;x+=2.9)b.bar(black(),[x,Y-1.1,Z-.05],[x,Y,Z-.05],.045,.045)
   for(const [team,x,w,h] of [['SUI',-9.6,1.5,1.4],['SUI',-7.3,1.15,1.05],['SUI',-6.1,1.15,1.05],['AUT',-.6,1.5,1],['BRA',4.6,2.8,1.35],['POR',7.1,1.5,1.1],['JPN',9.9,1.5,1],['GER',-20.4,1.5,1],['BEL',19.3,1.5,.98],['SWE',22.4,2.4,1.5]] as const){
