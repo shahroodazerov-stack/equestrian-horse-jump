@@ -49,7 +49,7 @@ export const grounds:Entry[]=[
   seat:0xe8d9bd,trim:0x7c3b25,gold:0xe0ab5c,light:'Desert gold',sand:true},
  {city:'Saint-Tropez',name:'Pampelonne Beach',crew:{top:0x1d2a45,legs:0xa99b7f,cap:[0x1d2a45,0xe9e7df],caps:.6,passes:.5},scene:'survey',place:'ramatuelle',real:true,screen:{x:-51,y:-.2,z:-66.8},footing:[233,209,169],like:6,region:'pampelonne',flag:'fr',sky:19,murk:1.2,sides:[open,{roof:'canvas'},{},open],
   seat:0xf4efe4,trim:0x1c6e9e,gold:0xf0c672,light:'Riviera morning',sand:true},
- {city:'Cascais',name:'Hipódromo Manuel Possolo',crew:{top:0x1b2238,legs:0x5d6675,cap:[0x1b2238,0x1b2238],caps:.18,passes:.4},scene:'survey',place:'cascais',real:true,screen:{x:-57,y:-.2,z:-67.5},like:4,region:'estoril',flag:'pt',sky:19,murk:1.4,sides:[open,{roof:'canvas'},{},open],
+ {city:'Cascais',name:'Hipódromo Manuel Possolo',crew:{top:0x1b2238,legs:0x4b5059,cap:[0x1b2238,0x1b2238],caps:.18,passes:.4},scene:'survey',place:'cascais',real:true,screen:{x:-57,y:-.2,z:-67.5},like:4,region:'estoril',flag:'pt',sky:19,murk:1.4,sides:[open,{roof:'canvas'},{},open],
   seat:0x31657f,trim:0x1f4e6a,gold:0xefb84f,light:'Atlantic morning',sand:false},
  {city:'Vejer',name:'Dehesa Montenmedio',crew:{top:0x1f2c50,legs:0x5a6578,cap:[0x1f2c50,0xe9e7df],caps:.45,passes:.3},scene:'survey',place:'vejer',real:true,screen:{x:-60,y:-.2,z:-120},like:4,region:'gades',flag:'es',sky:18,murk:.55,sides:[open,{roof:'canvas'},{},open],
   seat:0xeceae2,trim:0x1f3f7e,gold:0xe7b04e,light:'Andalusian sun',sand:false},

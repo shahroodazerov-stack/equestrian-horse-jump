@@ -80,10 +80,11 @@ export const spots:Record<string,Spot>={
  // show have it pale grey with a trace of beige. So the blue is multiplied most. In the sun it is no
  // lighter than 180 of 255: it is his ring, and the lens is open for him.
  glass:{plate:5,sun:[50,46],row:'midday',sand:[.690,.680,.685],clouds:false,rig:{sun:5.4,tint:[1.05,1,.95],sky:2.8,pale:.60},mood:{fill:.54,open:.87,toe:2.3}},
- // Ten in the morning in June, beside the water. The sun comes from the left over the harbour and makes the hulls
- // almost too white, and the face of the Rock stands in clean blue shade. His shadow is longer than he is high.
+ // Half past five in the afternoon, when the classes before the Grand Prix are ridden (0183, 0167). The sun stands over the Tête de Chien, to the
+ // left of whoever looks at the town: its fronts are in blue shade with a bright edge, (104, 105, 118), the mountain darker still, (78, 98, 130),
+ // the sand sparkles against the light, and a shadow is longer than the horse is high. From ten in the morning, as it was, all of it lay flat in the sun.
  // Thin cloud drawn out by the wind (0194), pale over the mountain: fat cumulus stood there that looked like thick paint.
- monaco:{plate:67,turn:0,sun:[-42,55],sand:[.50,.505,.535],rig:day(5.2,[1.05,1,.93],1.5,1.45,.00036,{relief:1,glare:1.2,clear:.5,polar:.4,aureole:.3,even:.8,round:1.1,milk:-.25,wooded:.8}),clouds:false,mood:{most:.90,nook:.50,blue:194,film:[.50,.85,.036,.87],sky:1.04,contrast:1.06,fill:.70,open:1.14}},
+ monaco:{plate:67,turn:0,sun:[106,38],sand:[.50,.505,.535],rig:day(5.2,[1.05,1,.93],1.5,1.45,.00036,{relief:1,glare:1.2,clear:.5,polar:.4,aureole:.3,even:.8,round:1.1,milk:-.25,wooded:.8}),clouds:false,mood:{most:.90,nook:.50,blue:194,film:[.50,.85,.036,.87],sky:1.04,contrast:1.06,fill:.70,open:1.14}},
  // A February night. The lamps and what they do to the sand are in web/arena/shaqab.ts: here is only the sky over the hole
  // in the roof, navy with a little of the light of the town in it. The lens stands as fixed as in a hall.
  // Beside white poles its sand is two steps darker: 205, 195 and 183 of 255 on 0546, 199, 183 and 168 on 0330, 191, 176 and 155 on 0150.

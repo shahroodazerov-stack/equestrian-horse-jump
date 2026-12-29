@@ -236,7 +236,7 @@ function hedges(s:Stage){
  // Beside the gate no boards are lit. There a second, lower hedge stands in front, behind the letters.
  put([n[0][0]-.15,57.2],[-36.35,47.2],.92,.55,.05,'ab')
  // Pittosporum: small blunt leaves with a shine, yellow green where they are new. Under the lamps one looks between them into the dark (0339).
- leafHedge(aside(s),L,s.low,{twig:'boxT',s:.27,every:.155,tint:[1.28,1.56,1.36],skin:[1.72,1.98,2.35],seed:31,shoots:.09,name:'Hedge round the ring'})
+ leafHedge(aside(s),L,s.low,{twig:'boxT',s:.27,every:.155,tint:s.night?[1.28,1.56,1.36]:[1.62,1.86,1.80],skin:s.night?[1.72,1.98,2.35]:[1.55,1.72,2.05],tufts:.62,seed:31,shoots:.09,name:'Hedge round the ring'})
  hedgerow(aside(s),clipped(),s.low)
  // In the strip of earth between the hedge and the slats whatever the gardeners had: laurel and viburnum that nobody clips, up to the print of the
  // terrace, grey germander, thin dark ones that never got enough water, and gaps where one sees the metal (0246, 0270).
@@ -245,9 +245,9 @@ function hedges(s:Stage){
   if((mid>4.4+R||mid<-7.4-R)&&r(i,5)>.08){const p=g.at(u+R,0,-(1.95+.40*r(i,4)));wild.push({x:p[0],z:p[2],from:1.5,h,r:R,deep:[.72,.55,.58][kind],yaw,kind,seed:i*17+5})}
   u+=2*R*(.80+.12*r(i,8))+(r(i,9)<.55?0:1.1*r(i,10))}
  thicket(aside(s),wild,[
-  {twig:'bayT',s:.36,dense:150,tint:[1.02,1.34,.72],young:[1.62,1.90,.78],heart:0x3a5824,masses:3.4,shoots:5,name:'Laurel before the terrace'},
-  {twig:'boxT',s:.30,dense:170,tint:[.78,1.02,.70],young:[1.20,1.45,.80],heart:0x2c421f,masses:2.6,shoots:7,name:'Viburnum before the terrace'},
-  {twig:'oliveT',s:.34,dense:165,tint:[1.16,1.34,1.20],young:[1.50,1.70,1.45],heart:0x3a4634,masses:3.0,shoots:9,name:'Germander before the terrace'}],s.low)
+  {twig:'bayT',s:.27,dense:275,tint:[1.18,1.52,.88],young:[1.80,2.05,.92],heart:0x3a5824,masses:3.4,shoots:5,name:'Laurel before the terrace'},
+  {twig:'boxT',s:.26,dense:270,tint:[1.00,1.26,.88],young:[1.45,1.70,.95],heart:0x34491f,masses:2.6,shoots:7,name:'Viburnum before the terrace'},
+  {twig:'oliveT',s:.30,dense:290,tint:[1.32,1.50,1.36],young:[1.65,1.85,1.60],heart:0x4c5a45,masses:3.0,shoots:9,name:'Germander before the terrace'}],s.low)
 }
 function ground(k:Work,s:Stage){
  const {b}=k,A=outlineOf(s.floor,.1),E=outlineOf(s.floor,2.6),n=A.length;for(let i=0;i<n;i++){const j=(i+1)%n;if(i===n-1){slabs(b,paint('render',0x7d6c51),[A[i],[-27.6,60.1],[-27.6,62.6],E[i]],.02,{w:3,d:2,tone:(p,q)=>grey(.9+.2*lot([p,q,5]))});continue}slabs(b,paint('render',0x7d6c51),[A[i],A[j],E[j],E[i]],.02,{w:3,d:2,tone:(p,q)=>grey(.9+.2*lot([p,q,i]))})}
@@ -321,8 +321,9 @@ function growth():Plant[]{
  const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,31])
  // Stone pines over the drive and the car park, as wide as they are high.
  for(const [x,z,h] of [[15,-83,14.5],[6.5,-96,16],[-4.5,-75.5,11.5],[-28,-85,15.5],[-20,-99,14.5],[-59,-52,13.5],[-43,-51,11.5],[28,-92,12.5],[-40,-92,13],[37,-104,15]] as const)out.push({kind:'pine',name:'grove'+floor(3*r(x,1)),x,y:0,z,w:h*(1.02+.16*r(x,2)),h,yaw:x*1.3,tint:.92+.2*r(x,3)})
- // White poplars in one row along the lane, narrow as brooms, a stride of sky between two of them from the second storey up. Old ones, and a few that were put in later (0004, 0009, 0061).
- for(let i=0;i<14;i++){const x=-39.4+.9*(r(i,4)-.5),z=16.4+2.95*i+.9*(r(i,5)-.5),h=11.8+5.2*r(i,6),old=i%3!==1;out.push({kind:'olive',name:old?'poplar'+[1,0,2,1,2][i%5]+'+':'abele0',x,y:0,z,w:h*((old?.235:.30)+.07*r(i,7)),h,yaw:i*2.1,tint:.92+.22*r(i,8)})}
+ // White poplars in one row along the lane, narrow as brooms, three metres wide and as high as a house of five floors, with a little of the night between two
+ // of them. Old ones, and a few that were put in later (0004, 0009, 0061).
+ for(let i=0;i<15;i++){const x=-39.4+1.3*(r(i,4)-.5),z=16.2+2.8*i+1.1*(r(i,5)-.5),young=i%5===3,h=young?9.4+1.6*r(i,6):13.2+4.6*r(i,6);out.push({kind:'olive',name:'poplar'+[1,0,2,1,0,2,2][i%7]+'+',x,y:-.6*r(i,9),z,w:h*(.108+.040*r(i,7)),h,yaw:i*2.1,tint:.88+.30*r(i,8)})}
  // Holm oaks along the Diagonal, between the houses of the guests and the covered stand: one sees the towers over them, not under them.
  for(let i=0;i<11;i++){const h=9.5+4.5*r(i,20),u=i/10;out.push({kind:'olive',name:i%4?'oak'+(1+i%2)+'+':'maple1+',x:30+44*u+3*r(i,21),y:0,z:-112+20*u+5*r(i,22),w:h*(.72+.2*r(i,23)),h,yaw:i*2.7,tint:.66+.22*r(i,24)})}
  // Date palms at the pool and beside the gate. Their heads are darker than the oaks behind them when the sun is high.

@@ -135,7 +135,7 @@ function wallStand(k:Work,s:Stage){
    // The step at the back, a rail behind it, and those who stand on it in groups.
    f.box(plank,a,c,1.27,1.33,back-1.15,back+.10,'');f.box(skirt,a,c,1.04,1.27,back+.06,back+.08,'f');f.box(skirt,a,c,0,1.27,back-1.15,back-1.13,'k')
    handrail(k,[f.at(a,1.33,back-1.08),f.at(c,1.33,back-1.08)],1.02,tube,1.9)
-   for(let u=a+.4;u<c-.3;){const g=1+floor((low?1.5:3.6)*lot([n,i,6]));for(let j=0;j<g&&u<c-.3;j++,u+=.44+.18*lot([n,j,7])){n++;k.person(...f.at(u,1.33,back-.25-.45*lot([n,j,8])),false,f.yaw+.9*(lot([n,j,9])-.5))}u+=(low?2.2:.5)+2.1*lot([n,i,10])**1.6}
+   for(let u=a+.4;u<c-.3;){const g=low?1+floor(1.5*lot([n,i,6])):2+floor(4.4*lot([n,i,6]));for(let j=0;j<g&&u<c-.3;j++,u+=.44+.18*lot([n,j,7])){n++;k.person(...f.at(u,1.33,back-.25-.45*lot([n,j,8])),false,f.yaw+.9*(lot([n,j,9])-.5))}u+=low?2.2+2.1*lot([n,i,10])**1.6:.35+1.3*lot([n,i,10])**2}
    // Steel uprights of the front rail, with clear sheet let into it where children sit.
    handrail(k,[f.at(a,.16,-.42),f.at(c,.16,-.42)],1.0,tube,1.6,[1])
   }
