@@ -12,6 +12,7 @@ declare module './engine'{interface Exports{
  eq_grass(look:number,squares:number,count:number,pattern:number,ends:number,roots:number,metres:number,nx:number,nz:number,x0:number,z0:number,step:number,out:number,most:number):number
  eq_hang(cloths:number,count:number,columns:number,rows:number,seconds:number,positions:number,normals:number):void
  eq_grass_find(look:number,known:number,cells:number,out:number,most:number,missing:number,room:number):number
+ eq_ripple(rest:number,room:number,splashes:number,count:number,seconds:number,corners:number,positions:number,normals:number,colours:number):number
  eq_rows_in_sight(balls:number,count:number,front:number,view:number,room:number):number
  eq_rows_balls(matrices:number,count:number,world:number,shape:number,more:number,balls:number):void
 }}
@@ -53,6 +54,23 @@ export function hanging(e:Engine,cloths:readonly ClothShape[],columns:number,row
  return {
   move(seconds:number){e.x.eq_hang(list.at,cloths.length,columns,rows,seconds,out.at,out.at+4*n)},
   free(){list.free();out.free()}
+ }
+}
+
+// Open water in a pool (web/open-water.ts). `rest`: for each corner x, z, its height at rest and how freely it moves, one run after
+// the other. Positions, normals and colours live in the engine from then on, with what they hold now.
+export function rippling(e:Engine,rest:readonly Float32Array[],position:Attribute,normal:Attribute,colour:Attribute){
+ const n=rest[0].length,room=n+3&~3,most=16,still=e.alloc(16*room+12*most,'anim'),out=e.alloc(40*n,'anim')
+ rest.forEach((r,i)=>still.f32.set(r,i*room))
+ ;([[position,0,3],[normal,3,3],[colour,6,4]] as const).forEach(([a,from,size])=>{const was=Float32Array.from(a.array);lend(a,out,from*n,size*n);out.f32.set(was,from*n)})
+ return {
+  // True when there is foam on it.
+  draw(seconds:number,hits:readonly {x:number,z:number,tick:number}[],tick:number){
+   const f=still.f32,count=Math.min(most,hits.length)
+   for(let i=0,k=4*room;i<count;i++){const h=hits[i];f[k++]=h.x;f[k++]=h.z;f[k++]=(tick-h.tick)/120}
+   return !!e.x.eq_ripple(still.at,room,still.at+16*room,count,seconds,n,out.at,out.at+12*n,out.at+24*n)
+  },
+  free(){still.free();out.free()}
  }
 }
 

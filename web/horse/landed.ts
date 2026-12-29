@@ -18,8 +18,9 @@ declare module '../engine/engine'{interface Exports{
 }}
 const asks=['speed','sinks','along','across','lead','soil','wet','studs','turn','phase','rate','soon','heavy','knock','deep'] as const,says=asks.length,state=says+8
 const No=0,Jumps=1,Waits=2,Falls=3
-// Seconds before he touches from which on both go in step: kMeets in the engine. And ticks of the jump in one of the ride.
-const meets=.13,each=3,canters=3
+// Seconds before he touches from which on both go in step: kMeets in the engine. And how many ticks the jump takes that
+// nobody sees, most of them fewer. They are spread over all the time in the air, so that no picture has more to do than another.
+const meets=.13,whole=150,canters=3
 // m/s down as he touches, for each second in the air on level ground: the ride brings him up more quickly than down.
 const falls=3.92
 // Metres up or down a metre: from there on it is a bank and no slope.
@@ -32,6 +33,7 @@ export const lands={fast:10.1,slow:4.6,least:1.9,most:4.9}
 const knocks={5:35,6:80} as Record<number,number>
 export class Landed{
  private left=0
+ private gone=0
  private events:readonly {type:number,tick:number}[]=[]
  // Across country: how high the ground is there, and how much water stands on it.
  ground:((x:number,v:number)=>number)|undefined
@@ -52,7 +54,7 @@ export class Landed{
   const turned=s[3]-this.yaw;this.turns=Math.abs(turned)<.05?turned*120:0;this.yaw=s[3]
   const air=s[19]>=0,off=air&&!this.flew,part=this.part;this.flew=air
    if(off){
-   this.left=s[0]
+   this.left=s[0];this.gone=0
    const sinks=this.sinks(s)
    if(s[4]>lands.slow&&s[4]<lands.fast&&sinks>lands.least&&sinks<lands.most){
     this.ask(s);this.f[1]=sinks;this.e.run(x=>x.eq_landing_jumps(this.at))
@@ -61,7 +63,10 @@ export class Landed{
   }
   if(part===No){this.now=undefined;return}
   if(s[29]||s[St.Down]>0||!air&&s[6]<canters)this.e.run(x=>x.eq_landing_leaves(this.at))
-  if(part===Jumps)this.e.run(x=>x.eq_landing_nears(this.at,each))
+  if(part===Jumps){
+   const still=((1-s[19])*s[43]-meets)*120,n=still>1?Math.min(6,Math.max(1,Math.ceil((whole-this.gone)/still))):6
+   this.gone+=n;this.e.run(x=>x.eq_landing_nears(this.at,n))
+  }
   else if(part>Waits||air&&(1-s[19])*s[43]<=meets){this.ask(s);this.e.run(x=>x.eq_landing_lands(this.at))}
   this.now=this.read(s)
  }
@@ -100,9 +105,9 @@ export class Landed{
  // What of it is felt, in this tick: the middle of his trunk to that of a horse who stands (1), and how hard his forefeet and his hind
  // feet push, as a share of his weight. `seen` is how much of this body the picture shows. Nothing while the picture is that of the ride.
  get felt(){const f=this.f;return f[says]>=Falls&&f[says+1]?{seen:f[says+1],high:f[says+5],fore:f[says+6],hind:f[says+7]}:undefined}
- keep(){return {flew:this.flew,left:this.left,yaw:this.yaw,now:this.now,rises:[this.f[2],this.f[3],this.f[14]],bytes:this.part?this.e.u8(this.from,this.size).slice():undefined}}
+ keep(){return {flew:this.flew,left:this.left,gone:this.gone,yaw:this.yaw,now:this.now,rises:[this.f[2],this.f[3],this.f[14]],bytes:this.part?this.e.u8(this.from,this.size).slice():undefined}}
  back(kept?:ReturnType<Landed['keep']>){
-  this.flew=!!kept?.flew;this.left=kept?.left??0;this.yaw=kept?.yaw??0;this.now=kept?.now
+  this.flew=!!kept?.flew;this.left=kept?.left??0;this.gone=kept?.gone??0;this.yaw=kept?.yaw??0;this.now=kept?.now
   if(kept)[this.f[2],this.f[3],this.f[14]]=kept.rises
   if(!kept?.bytes){this.e.run(x=>x.eq_landing_clear(this.at));return}
   // Its part is read from what it says, which follows from the bytes.

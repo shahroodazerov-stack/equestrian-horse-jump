@@ -32,6 +32,7 @@ struct Landing {
   Treads treads;
   Flight flight;
   Lands part = Lands::No;
+  u32 comes = 0;               // how far he has come into his canter before the jump that nobody sees
   f32 t = 0;                   // s in this part, on the ground from the first forefoot on
   f32 yaw = 0;                 // how far his way has turned since he touched
   f32 seen = 0, from = 0;      // how much of him the picture shows, and how much it did as that began to ebb

@@ -78,6 +78,6 @@ EQ_TEST(brush_gives_way_and_swings_back) {
   std::printf("on turf %.2f m, through the twigs %.2f m, most %.0f N\n", double(far[0]), double(far[1]), double(bent));
   EXPECT(bent > 30 && far[1] < far[0] + .1f && far[1] > 6);
   EXPECT(!around.hedge[0].awake);
-  SAME_BITS("horse through water and brush", hashOf(b));
+  SAME_BITS("horse through water and brush", hashOf(b.state) ^ hashOf(b.want));  // not all of him: between his numbers lie bytes that nobody writes
 }
 }  // namespace eq::horse
