@@ -50,7 +50,11 @@ export function trees(){
  // two huge old cypresses, dark as ink, with the oaks and maples of a garden to their right.
  for(const [x,z,h,name,wide] of [[-38,-96,13,'monterey1',.3],[-29,-99,14.5,'monterey2',.44],[-19,-97,11.5,'monterey1',.34],[-10.5,-98,17,'monterey0',.52],[-3,-103,10,'oak0+',.6],[13,-102,10.5,'monterey1',.34],[23,-97,12,'pine1',.36],[31,-90,20.5,'monterey0',.95],[37,-94,19,'monterey0',.92],[34,-97,16.5,'monterey2',.80],[70,-88,17,'pine1',.5]] as const)put(x,z,h,name,wide,/oak|maple/.test(name)?'olive':'pine')
  // To the left of its end, as one sees it from the ring, a row of old cypresses stands with the sun in it, ochre at the tips.
- for(const [x,z,h,name,wide] of [[41.5,-90,17,'monterey0',.86],[47,-94,18.5,'monterey2',.90],[52.5,-87,17,'monterey0',.92],[57.5,-80,15,'monterey2',.96],[60.5,-65,9.2,'monterey2',1.1],[66,-61.5,8.4,'monterey0',1.2],[72,-68,9.6,'monterey2',1.1],[77,-63,8.8,'monterey0',1.15],[83,-73,10,'monterey2',1.1]] as const){put(x,z,h,name,wide);list.at(-1)!.dye=[2.35,1.62,.72]}
+ for(const [x,z,h,name,wide] of [[41.5,-90,17,'monterey0',.86],[47,-94,18.5,'monterey2',.90],[52.5,-87,17,'monterey0',.92],[57.5,-80,15,'monterey2',.96],] as const){put(x,z,h,name,wide);list.at(-1)!.dye=[2.35,1.62,.72]}
+ // The nearest have grown into one another and been cut so often that no branch stands out of the mass any more.
+ for(const [x,z,h,name,wide,k] of [[60.5,-65,9.0,'oak1+',1.06,1],[65,-63.4,8.0,'maple1+',1.02,.86],[70.5,-67,9.1,'oak1+',1.10,1.08],[74.5,-64.6,8.5,'maple1+',1.05,.94],[78,-69,9.6,'oak1+',1.05,1.02],[84,-71,9.9,'maple1+',1.04,.9],[89,-75,10.2,'oak1+',1.05,1]] as const){put(x,z,h,name,wide,'olive');list.at(-1)!.dye=[1.62*k,1.16*k,.60*k]}
+ for(const [x,z,h,dye] of [[68.6,-61.2,5.9,[1.0,1.22,.62]],[82.5,-61.4,6.6,[1.30,1.24,.92]]] as const){put(x,z,h,'maple2+',.92,'olive');list.at(-1)!.dye=dye}
+ put(80.4,-66.4,11.3,'pine1',.50);put(83.6,-68.4,10.4,'pine1',.48)
  for(const [x,z,h] of [[50.5,-77,7.5],[55.5,-72,8.2],[45.8,-82,7],[57.6,-60.5,5.6]] as const){put(x,z,h,'maple2+',.86,'olive');list.at(-1)!.dye=[1.35,1.28,.8]}
  put(69,-71,11.5,'pine1',.62)
  return list

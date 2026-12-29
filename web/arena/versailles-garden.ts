@@ -20,7 +20,7 @@ const shore:readonly Q[]=[[-10.6,-116.4],[-10.0,-120.5],[-7.4,-125.8],[-4.6,-131
 export function garden(root:T.Object3D,b:Body,l:Leaves,low:boolean,r:()=>number){
  const up=(x:number,z:number)=>rise(x,z),bark=paint('timber',0x9a7a56),stake=paint('timber',0x9a7d55),dark=paint('timber',0x5d4a37),sand=paint('render',0xb9a98d)
  // The water lies level with the grass and is as brown as the clay below it.
- {const w:T.Mesh=pool(root,{x0:-11,x1:11,z0:-138,z1:-114,y:0,colour:0x5b4a26,name:'Pond behind the pool'}),s=new T.Shape();shore.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));const g=new T.ShapeGeometry(s,low?1:6);g.rotateX(-PI/2);g.translate(0,up(0,-116)+.09,0);w.geometry.dispose();w.geometry=g}
+ {const w:T.Mesh=pool(root,{x0:-11,x1:11,z0:-138,z1:-114,y:0,colour:0x54442a,dull:.55,name:'Pond behind the pool'}),s=new T.Shape();shore.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));const g=new T.ShapeGeometry(s,low?1:6);g.rotateX(-PI/2);g.translate(0,up(0,-116)+.09,0);w.geometry.dispose();w.geometry=g}
  for(let i=0;i<shore.length;i++){const [x,z]=shore[i],[e,f]=shore[(i+1)%shore.length],L=hypot(e-x,f-z),n=max(1,floor(L/(low?1.6:.34)));for(let k=0;k<n;k++){const t=k/n,q=(k+.94)/n,h=.24+.07*r(),X=x+(e-x)*t,Z=z+(f-z)*t,U=x+(e-x)*q,V=z+(f-z)*q,y=up(X,Z),c=.7+.5*r();b.hue=[c,c,c];b.bar(dark,[X,y+h-.16,Z],[U,up(U,V)+h-.16,V],.09,.36,false)}}
  b.hue=undefined
  // The dam: logs one on the other between two posts, a shelf with pots of flowers in front of it, and boulders.
@@ -31,12 +31,12 @@ export function garden(root:T.Object3D,b:Body,l:Leaves,low:boolean,r:()=>number)
  // The sand of the walk spreads like the foot of a glass where it meets the way along the canal.
  {const m=(t:number):[number,number,number]=>{const z=-140.2-37*t,w=2.7+.5*sin(t*5)+4.6*max(0,t-.72)**1.4*7;return [.5-w,.5+w,z]},n=low?5:14;for(let i=0;i<n;i++){const [a,c,z]=m(i/n),[e,f,v]=m((i+1)/n),k=.94+.1*r();b.hue=[k,k,k];b.quad(sand,[a,up(a,z)+.05,z],[c,up(c,z)+.05,z],[f,up(f,v)+.05,v],[e,up(e,v)+.05,v],[1,0,0])}b.hue=undefined}
  // Rudbeckia stands to the knee, thick in the middle of a bed and thin along its edge, and between the heads there is green.
- const gold=[new T.Color(.90,.60,.035),new T.Color(.95,.68,.05),new T.Color(.80,.48,.03),new T.Color(.92,.72,.12)]
+ const gold=[new T.Color(.52,.36,.016),new T.Color(.58,.42,.02),new T.Color(.42,.26,.012),new T.Color(.56,.44,.05)],green=[new T.Color(.44,.62,.24),new T.Color(.54,.68,.26),new T.Color(.36,.52,.22)]
  for(const bed of beds)for(let i=1;i<bed.length;i++){
-  const [x0,z0,w0]=bed[i-1],[x1,z1,w1]=bed[i],L=hypot(x1-x0,z1-z0),nx=-(z1-z0)/L,nz=(x1-x0)/L,n=floor(L*(w0+w1)*(low?1.3:7.5))
+  const [x0,z0,w0]=bed[i-1],[x1,z1,w1]=bed[i],L=hypot(x1-x0,z1-z0),nx=-(z1-z0)/L,nz=(x1-x0)/L,n=floor(L*(w0+w1)*(low?1.6:13))
   for(let k=0;k<n;k++){const t=r(),w=w0+(w1-w0)*t,q=(r()*2-1),e=abs(q),x=x0+(x1-x0)*t+nx*w*q,z=z0+(z1-z0)*t+nz*w*q,y=up(x,z),h=(.62+.16*r())*(1-.35*e**4),s=low?1.7:1
-   l.card('daisies',x,y+h*.86,z,.50*s,.50*s,{yaw:6.3*r(),pitch:-1.0+.6*r(),bloom:true,tint:gold[floor(4*r())],ao:.75+.25*r(),sway:.3,n:[.3*(r()-.5),1,.3*(r()-.5)]})
-   if(k%2===0)l.tuft('sedge',x,y-.04,z,.62*s,h*1.05,2,{tint:new T.Color(.80,1.02,.62),ao:.6+.3*r()})}}
+   if(k%5<2)l.card('daisies',x,y+h*.88,z,.30*s,.30*s,{yaw:6.3*r(),pitch:-.9+.8*r(),bloom:true,tint:gold[floor(4*r())],ao:.62+.38*r(),sway:.3,n:[.5*(r()-.5),1,.5*(r()-.5)]})
+   else l.tuft('sedge',x,y-.04,z,.66*s,h*(.92+.30*r()),low?2:3,{tint:green[floor(3*r())],ao:.5+.4*r()})}}
  // Red fountain grass behind the boards, juniper and young box beside it, two standard roses at the walk.
  const wine=new T.Color(.62,.26,.24);for(const [x,z,h] of [[-8.7,-117.2,.95],[-6.0,-116.6,1.0],[7.0,-117.4,.9],[8.4,-117,1.05],[13.1,-118.4,1.15],[14.4,-118,1.0],[15.7,-118.7,1.05],[24.2,-119,1.0],[25.6,-118.3,.95],[27.1,-119.2,1.1]] as const)for(let i=0;i<(low?1:4);i++)l.tuft('feathergrass',x+.3*(r()-.5),up(x,z)-.03,z+.3*(r()-.5),h*.75,h*(.85+.3*r()),low?3:5,{tint:wine,ao:.7})
  const bush=(what:'pine'|'box'|'oleander'|'olive',x:number,z:number,w:number,h:number,tint:P3)=>{const y=up(x,z),t=new T.Color(...tint);l.dome(what,[x,y+h*.46,z],[w/2,h*.55,w/2],low?8:round_(26*w*h),low?.55:.36,{from:-.75,tint:t,shade:.38});b.pipe(dark,[[x,y-.1,z],[x,y+h*.4,z]],.035,4)}

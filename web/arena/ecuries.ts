@@ -57,10 +57,10 @@ const door=(c:CanvasRenderingContext2D,w:number,h:number)=>{
  for(let i=0;i<170;i++){const y=1-.22*r()*r(),x=r();c.fillStyle=`rgba(236,214,200,${.35+.5*r()})`;c.fillRect(w*x,h*y,1+2.4*r()*r(),1+2.2*r())}c.fillStyle='rgba(60,36,26,.35)';c.fillRect(0,h*.975,w,h*.025)
 }
 export function ecuries(b:Body,print:Print,low:boolean,ground:number){
- const stone=paint('ashlar',0xd6bf9a) as M,trim=paint('ashlar',0xe3d1b2) as M,dim=paint('ashlar',0x8d7e6d) as M,old=paint('render',0x9c907c) as M,ashlar=paint('ashlar',0xe2cfae) as M,joint=paint('precast',0x54463a) as M,slate=paint('slate',0x66625c) as M,upper=paint('slate',0x1d1b19) as M,high=paint('slate',0x625e57) as M,flat=paint('zinc',0x68727b),lead=paint('zinc',0x4d565c),edgeLead=paint('zinc',0x646c70),pale=paint('zinc',0x7f8280),ridgeLead=paint('zinc',0x86817f),cap=paint('zinc',0x77756f),timber=paint('timber',0x4a3029),glass=paint('glass',0x23292c),frame=paint('timber',0xd8cdb4)
+ const stone=paint('ashlar',0xd6bf9a) as M,trim=paint('ashlar',0xe3d1b2) as M,dim=paint('ashlar',0x8d7e6d) as M,old=paint('render',0x9c907c) as M,ashlar=paint('ashlar',0xe2cca8) as M,joint=paint('precast',0x54463a) as M,slate=paint('slate',0x66625c) as M,upper=paint('slate',0x1d1b19) as M,high=paint('slate',0x625e57) as M,flat=paint('zinc',0x83827e),lead=paint('zinc',0x5d5c58),edgeLead=paint('zinc',0x646c70),pale=paint('zinc',0x7f8280),ridgeLead=paint('zinc',0x86817f),cap=paint('zinc',0x77756f),timber=paint('timber',0x4a3029),glass=paint('glass',0x23292c),frame=paint('timber',0xd8cdb4)
  const f=new Face(b,front.x,ground,front.z,front.yaw),window_=print.face('stable window',128,300,pane),r=rand(1719)
  // Three hundred years of rain: dark under every ledge, grey where the wall has been washed, warm where it was mended.
- const tone=(u:number,v:number):P3=>{const s=drift(u*.23+9,v*.35),q=drift(u*1.7,v*.22+4),under=max(0,1-abs(v-13.6)/1.6),foot=max(0,1-(v-.6)/2.6),k=.95+.30*(s-.12)-.78*under*(.30+1.2*q*q)-.36*foot*(.3+1.0*q),wash=max(0,q-.45)*1.1;return [k*(1-.05*wash),k*(.985+.02*s),k*(.93+.07*s+.10*wash)]}
+ const tone=(u:number,v:number):P3=>{const s=drift(u*.23+9,v*.35),q=drift(u*1.7,v*.22+4),under=max(0,1-abs(v-13.6)/1.6),foot=max(0,1-(v-.6)/2.6),k=.95+.30*(s-.12)-.66*under*(.30+1.1*q*q)-.36*foot*(.3+1.0*q),wash=max(0,q-.45)*1.1,k_=max(.58,k);return [k_*(1-.05*wash),k_*(.985+.02*s),k_*(.93+.07*s+.10*wash)]}
  // The slates: long pale runs under the lead, moss where it stays damp, and blue where a storm took the old ones.
  const wet=(p:P3):P3=>{const [x,y,z]=p,s=drift(x*.55+z*.55,y*.10+3),q=drift(x*.13+z*.17+7,y*.21),e=mark(x*2.3+z,y*3.1),k=.80+.26*s+.16*q+.08*(e-.5);return [k*(1.02-.05*q),k,k*(1.03-.10*s)]}
  // One slope of the roof. The finish draws every slate, the faces only carry what the rain has done to them.
@@ -96,7 +96,7 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
  }
  // A stretch of wall with n windows, its plinth, frieze and cornice, and the balusters over it.
  const wall=(g:Face,u0:number,u1:number,n:number,o:{rail?:boolean,ends?:string}={})=>{
-  const W=(u1-u0)/n;for(let i=0;i<n;i++)niche(g,u0+(i+.5)*W,W);for(let i=0,m=low?1:n*2;i<m;i++){const a=u0+(u1-u0)*i/m,c=u0+(u1-u0)*(i+1)/m,q=tone(a,13.4);b.hue=q;g.sheet(ashlar,a,TOP,c,CORNICE-1,.06);b.hue=undefined}
+  const W=(u1-u0)/n;for(let i=0;i<n;i++)niche(g,u0+(i+.5)*W,W);for(let i=0,m=low?1:n*7;i<m;i++){const a=u0+(u1-u0)*i/m,c=u0+(u1-u0)*(i+1)/m,q=tone(a,12.9);b.hue=q;g.sheet(ashlar,a,TOP,c,CORNICE-1,.06);b.hue=undefined}
   // Below the sills the blocks are larger and stand out by a hand.
   const block_=(a:number,c:number,v0:number,v1:number,o:number,at_:string)=>{const q=tone((a+c)/2,v0+.6),t=.74+.40*mark(a*3.7,v0*5.1);b.hue=[q[0]*t,q[1]*t*.985,q[2]*t*(.92+.08*mark(v0,a))];g.box(stone,a,c,v0,v1,-.1,o,at_);b.hue=undefined}
   if(low)for(let i=0;i<2;i++)block_(u0+(u1-u0)*i/2,u0+(u1-u0)*(i+1)/2,-2.6,2.82,.14,'kb'+(i?'l':'r'))
