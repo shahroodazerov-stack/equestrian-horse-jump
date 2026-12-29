@@ -317,6 +317,10 @@ const facadeMap=`
     float big=smoothstep(.30,1.,px)*step(34.,H),kin=h1(seed*57.),pier=inside(2.6-abs(fract(u/7.2)-.5)*7.2,px),belt=inside(4.0-abs(fract(v/11.6)-.5)*11.6,px),plant=max(inside(abs(mod(v,61.)-56.)-2.6,px),inside(H-6.5-v,px));
     float line_=max((kin<.45?pier*.8:kin<.78?belt*.75:pier*belt*.7),plant*.9)*big;vec2 pan=floor(vec2(u/7.2,v/11.6));
     wall=mix(wall,mix(tone,vTrim,.35)*(kin<.6?.52:.2),line_);glassy*=1.-line_*.75;lean+=(vec2(h1(pan.x*3.1+pan.y*7.7+seed*5.),h1(pan.x*9.3+pan.y*2.9+seed*8.))-.5)*.05*big;
+    // An office of five floors from across the park: its panes are too fine to tell apart, and it stood there as a dark cube. The floors still
+    // show, a pier every other bay, some rooms with the blinds down, and a parapet that is no glass.
+    if(H<34.){float seen_=smoothstep(.09,.24,px)*(1.-smoothstep(.45,1.1,px/s)),pw=w*(kin<.5?4.:6.),floor_=inside(abs(fv-.34)-.36,px),pier_=inside(abs(mod(u+pw*.5,pw)-pw*.5)-.26,px),top_=inside(H-1.1-v,px),blind_=step(.60,h1(floor(u/pw)*3.7+cv*9.1+seed*13.))*inside(abs(fract(v/s)-.68)-.18,px/s);
+     float bar_=max(max(floor_,pier_*step(.25,kin)),top_)*seen_;wall=mix(wall,mix(tone,vTrim,.7)*.95,bar_*.92);mirror=mix(mirror,.055,seen_);wall*=1.-.45*seen_*(1.-bar_)*inside(abs(fv-s+.22)-.22,px);wall=mix(wall,vec3(.24,.23,.21),blind_*seen_*(1.-bar_)*.8);glassy*=1.-max(bar_*.85,blind_*seen_*.8);}
    }else if(style==5.){
     // Balconies: a pale slab edge, a rail, and shade behind.
     // Some bays carry a balcony the full width; others are plain wall with a window.
@@ -454,7 +458,7 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
    .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=sunlit;reflectedLight.directSpecular*=sunlit*mix(.35,1.,glassy);reflectedLight.indirectDiffuse*=crease'+umbra+';reflectedLight.indirectSpecular*=mix(.3,1.,glassy);totalEmissiveRadiance+=glow'+(region.fronts?'*(night>.5&&night<1.1?2.8:1.)':'')+';')
    .replace('#include <fog_fragment>',veil(murk,!!region.fronts,air,dusk,region.afterglow))
  }
- mat.customProgramCacheKey=()=>'estate4'+murk+(scale===1?'':'c'+air)+(dusk==='low'?'l':dusk?'n'+dusk.join():'')+light+umbra+(region.afterglow??'')+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')+(region.rooms?'r':'')
+ mat.customProgramCacheKey=()=>'estate5'+murk+(scale===1?'':'c'+air)+(dusk==='low'?'l':dusk?'n'+dusk.join():'')+light+umbra+(region.afterglow??'')+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')+(region.rooms?'r':'')
  const m=new T.Mesh(g,mat);m.name=name;m.castShadow=scale===1;m.receiveShadow=scale===1;m.frustumCulled=false;sc.add(m)
  return m
 }
@@ -619,14 +623,23 @@ ${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one
  // Trees where the map has them. Performance keeps the nearer half.
  const plan:Plant[]=[],r=rand(977),t=d.trees,count=t.length/5,low_=(x:number,z:number,y:number,h:number)=>Math.min(h,Math.max(1.3+.13*h,(region.crown?.(x,z)??1e4)-y))
  const shore=d.water.i.length?beach(found.shade,d.half,region.quay):()=>-999,pave=channel(found.cover,d.half,0)
- const fair=region.fair===null?undefined:yield* villageInParts(sc,root,d,region.fair??{trim:0x2c4a6b},{height:(x,z)=>lie(x,z),wet:shore,paved:pave,inside:within},{sun:axis,night,evening,low,white})
+ // The survey has the lie of the land under the water too, and the ground is drawn down to the shore, see above. A tree stands on what is
+ // drawn: one in Rio hung eighteen metres over the edge of the lagoon. The drawn height is read between the same points as the grid has.
+ const bank_=region.surf?30:7,mesh=(d.water.i.length&&!low?2*d.grid-1:d.grid)-1,ground_=(x:number,z:number)=>{
+  if(shore(x,z)<-bank_-2*d.half/mesh*1.5)return lie(x,z)
+  const u=clip((x/(2*d.half)+.5)*mesh,0,mesh-.001),v=clip((z/(2*d.half)+.5)*mesh,0,mesh-.001),i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j
+  const at=(i:number,j:number)=>{const X=(i/mesh*2-1)*d.half,Z=(j/mesh*2-1)*d.half,y=lie(X,Z),t=clip(1+(shore(X,Z)+1.5)/bank_);return y+(Math.min(y,d.level-.25)-y)*t*t*(3-2*t)}
+  return (at(i,j)*(1-f)+at(i+1,j)*f)*(1-g)+(at(i,j+1)*(1-f)+at(i+1,j+1)*f)*g
+ }
+  const fair=region.fair===null?undefined:yield* villageInParts(sc,root,d,region.fair??{trim:0x2c4a6b},{height:(x,z)=>lie(x,z),wet:shore,paved:pave,inside:within},{sun:axis,night,evening,low,white})
  yield
  // No tree grows through a grandstand.
  const [c0,c1,c2,c3]=fair?.clear??[0,0,0,0],free=(x:number,z:number)=>keep(x,z,0)&&!(fair&&x>-46-c1&&x<46+c3&&z>-61-c0&&z<61+c2)&&!fair?.taken.some(([a,b,c,e])=>x>a&&x<b&&z>c&&z<e)
  // The broad trees stay below the crowns of the pines beside the ring.
  const under=(x:number,z:number)=>region.fair?.under&&Math.hypot(x,z)<230?region.fair.under:1
  for(let i=0;i<count;i++){
-  const [x,y0,z,H_,k]=t.slice(5*i,5*i+5),y=region.carve?region.carve(x,z,y0):y0,h=low_(x,z,y,H_);if(low&&Math.hypot(x,z)>260&&i%2||!free(x,z)||h<1.3)continue
+  const [x,y0,z,H_,k]=t.slice(5*i,5*i+5),over=lie(x,z)-ground_(x,z),hangs=over>1.2&&!region.cliffs,y=(region.carve?region.carve(x,z,y0):y0)-(hangs?over:0),h=low_(x,z,y,H_);if(hangs&&shore(x,z)>-1.5)continue
+  if(low&&Math.hypot(x,z)>260&&i%2||!free(x,z)||h<1.3)continue
   plan.push({kind:k===3?'scrub':k===1||k===6?'pine':k===2?'palm' as Plant['kind']:k===5?'cypress':region.spires&&r()<region.spires?'cypress':'olive',x,y:y-.12,z,w:(k===1||k===6?h:h*under(x,z))*(k===1?.24:k===2?.3:k===3?.62:k===5?region.needles?.15:.21:k===6?region.woods==='pinede'?1.12:.92:.40)*(.85+.35*r()),h:k===1||k===6?h:h*under(x,z),yaw:r()*6.283,tint:.72+r()*.5})
   // Shrubs and saplings gather round the foot of the older trees.
   if(!low&&k<2&&Math.hypot(x,z)<210)for(let n=r()<.62?1+Math.floor(r()*2.6):0;n>0;n--){
