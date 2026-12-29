@@ -16,11 +16,11 @@ declare module '../engine/engine'{interface Exports{
  eq_landing_leaves(at:number):void
  eq_landing_clear(at:number):void
 }}
-const asks=['speed','sinks','along','across','lead','soil','wet','studs','turn','phase','rate','soon','heavy','knock','deep'] as const,says=asks.length,state=says+8
+const asks=['speed','sinks','along','across','lead','soil','wet','studs','turn','phase','rate','soon','heavy','knock','deep','left'] as const,says=asks.length,state=says+10
 const No=0,Jumps=1,Waits=2,Falls=3
 // Seconds before he touches from which on both go in step: kMeets in the engine. And how many ticks the jump takes that
 // nobody sees, most of them fewer. They are spread over all the time in the air, so that no picture has more to do than another.
-const meets=.13,whole=150,canters=3
+const meets=.24,whole=150,canters=3
 // m/s down as he touches, for each second in the air on level ground: the ride brings him up more quickly than down.
 const falls=3.92
 // Metres up or down a metre: from there on it is a bank and no slope.
@@ -90,7 +90,7 @@ export class Landed{
   // Heavy is who lies on his forehand, who is out of balance and who is tired.
   f[12]=Math.min(1,Math.max(0,1.1*s[St.Forehand]+.5*(1-s[13])+.35*(1-s[St.Tank])-.35))
   f[14]+=(Math.min(wades,this.water?.(s[1],s[2])??0)-f[14])*(this.flew?1:.12)
-  f[13]=0
+  f[13]=0;f[15]=this.flew?(1-s[19])*s[43]:0
   if(this.flew)for(let i=this.events.length;i--&&this.events[i].tick>=this.left;)if(this.events[i].tick<=s[0])f[13]+=knocks[this.events[i].type]??0
   f[13]=Math.min(f[13],160)
  }
@@ -103,8 +103,9 @@ export class Landed{
  // How he comes down, as long as anything of it is to be seen.
  get footing(){return this.now}
  // What of it is felt, in this tick: the middle of his trunk to that of a horse who stands (1), and how hard his forefeet and his hind
- // feet push, as a share of his weight. `seen` is how much of this body the picture shows. Nothing while the picture is that of the ride.
- get felt(){const f=this.f;return f[says]>=Falls&&f[says+1]?{seen:f[says+1],high:f[says+5],fore:f[says+6],hind:f[says+7]}:undefined}
+ // feet push, as a share of his weight. `seen` is how much of this body the picture shows. `legs` is each of them, left
+ // and right, hind and fore. Nothing while the picture is that of the ride: felt.ts has every moment.
+ get felt(){const f=this.f,l=[0,1,2,3].map(k=>f[says+6+k]);return f[says]>=Falls&&f[says+1]?{seen:f[says+1],high:f[says+5],fore:l[1]+l[3],hind:l[0]+l[2],legs:l}:undefined}
  keep(){return {flew:this.flew,left:this.left,gone:this.gone,yaw:this.yaw,now:this.now,rises:[this.f[2],this.f[3],this.f[14]],bytes:this.part?this.e.u8(this.from,this.size).slice():undefined}}
  back(kept?:ReturnType<Landed['keep']>){
   this.flew=!!kept?.flew;this.left=kept?.left??0;this.gone=kept?.gone??0;this.yaw=kept?.yaw??0;this.now=kept?.now

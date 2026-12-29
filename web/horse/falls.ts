@@ -63,9 +63,9 @@ const rides=(s:Float32Array,q:Drawn,root:Object3D)=>{
   for(const m of [q.trunk,q.hips,q.neck,q.head,...q.limbs.flat()])m.premultiply(one_);for(const p of q.shoulders)p.applyMatrix4(one_)
   root.position.set(x,y,z);root.rotation.y=turn
 }
-// The body has fewer joints than the picture: put into its pose, his nose stands 3 cm beside where it was drawn. So the first and the last of
-// what is seen of it goes from matrix to matrix: `share` of what is drawn now, the rest of `was`, which hung on a root at `stood`.
-const edge=.25,p0=new Vector3(),p1=new Vector3(),big=new Vector3(),q0=new Quaternion(),q1=new Quaternion()
+// The body has fewer joints than the picture: put into its pose, his nose stands 3 cm beside where it was drawn. So as
+// long as not all of it is seen, it goes from matrix to matrix: `share` of what is drawn now, the rest of `was`, which hung on a root at `stood`.
+const p0=new Vector3(),p1=new Vector3(),big=new Vector3(),q0=new Quaternion(),q1=new Quaternion()
 const eases=(q:Drawn,was:Bones,stood:Matrix4,share:number,root:Object3D)=>{
  one_.makeRotationY(root.rotation.y).setPosition(root.position).invert().multiply(stood)
  const go=(m:Matrix4,w:Matrix4)=>{w.premultiply(one_).decompose(p0,q0,big);m.decompose(p1,q1,big);m.compose(p0.lerp(p1,share),q0.slerp(q1,share),big)}
@@ -154,9 +154,9 @@ export class Falls{
  }
  private looks(o:Footed,s:Float32Array,q:Drawn,root:Object3D){
   const h=own(this);if(!h)return
-  const seen=o.now.seen,was=copy(q,placeOf(s)),stood=seen<edge?new Matrix4().makeRotationY(root.rotation.y).setPosition(root.position):undefined
+  const seen=o.now.seen,was=copy(q,placeOf(s)),stood=seen<1?new Matrix4().makeRotationY(root.rotation.y).setPosition(root.position):undefined
   this.hand(h,o);h.draw(was)
-  h.mix(Math.max(0,Math.min(1,1-(o.tick-s[0]))),seen);wears(h,q,root);rides(s,q,root);if(stood)eases(q,was,stood,seen/edge,root);this.finds=Math.max(this.finds,seen)
+  h.mix(Math.max(0,Math.min(1,1-(o.tick-s[0]))),seen);wears(h,q,root);rides(s,q,root);if(stood)eases(q,was,stood,seen,root);this.finds=Math.max(this.finds,seen)
  }
 }
 // He is up again.

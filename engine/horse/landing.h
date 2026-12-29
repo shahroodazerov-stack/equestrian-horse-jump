@@ -24,8 +24,12 @@ struct Rides {
   f32 deep = 0;                // m of water where he is
   // How he comes out of the air. Asked for once, before his forefeet touch.
   f32 heavy = kEven;           // 0 up in front and in balance, to 1 tired and on his forehand: he comes down steeper
+  f32 left = 0;                // s until then
   f32 knock = 0;               // N s that poles took from his legs over this fence: they hold his feet back, so his nose goes down
 };
+// s before his forefeet touch, from when on the picture goes over to him. He comes down on bent legs, up to 14 cm lower than the riding has him: in half
+// of the time he would drop into them five times as hard as a stone.
+inline constexpr f32 kMeets = .24f;
 enum class Lands : u8 { No, Jumps, Waits, Falls, Stands, Ebbs };
 struct Landing {
   Body body;
@@ -37,11 +41,15 @@ struct Landing {
   f32 yaw = 0;                 // how far his way has turned since he touched
   f32 seen = 0, from = 0;      // how much of him the picture shows, and how much it did as that began to ebb
   f32 fades = 0;               // s that it takes
+  bool lost = false;           // he has not stood it
+  f32 haste = 1, hastens = 1;  // how much faster it goes than it set out to, and how fast it shall
+  f32 leads = 0;               // s that he is shown before `then`
+  f32 clock = 0, whole = kMeets;   // s since the picture began to show him, and until it shows nothing else
+  State then;                  // how he will be so shortly before he touches that he may begin to look for the ground
   f32 deep = 0, wet = 0;       // m of water, and N of it against him
   Vec3 ride;                   // where the riding would have the middle of his trunk
   Vec3 off;                    // and where he is, from there: x to the right, z back
 };
-inline constexpr f32 kMeets = .13f;  // s before his forefeet touch, from when on he comes down in step with the riding
 void jumps(Room& room, Landing& l, const Anatomy& a, const Flight& flight);
 // One tick of the jump that nobody sees. False: he waits, or it came to nothing.
 bool nears(Room& room, Landing& l, const Anatomy& a, f32 dt);
