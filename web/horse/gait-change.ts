@@ -12,20 +12,21 @@ import {Happens,St,tells} from '../../content/ride-events'
 import {Dev} from '../ride/core'
 import type {Gaits} from './gait-trunk'
 import type {Feet} from './feet-square'
+import {was} from '../jump/takeoff'
 export const told=30 // the first that does, see tells
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Seconds until the old gait has run out of his back: about half a stride.
 const lasts=.32
 // How much of each gait is in him, halt, walk, trot and canter, and for each of them how far its clock is ahead of
 // the one of now, in strides, and the lead it had. since in seconds, from is the gait he came out of. sure is false after a leap in time.
-export type Change={square?:Feet,since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,sprang?:number,lost?:{had:Had,since:number,no?:boolean,grew?:number,gap?:number},faces?:number,flies?:number,led?:number,again?:{rears:number,tips:number,ready:number,grew:number,since:number,gap:number},sees?:{had:Had,since:number},sights?:readonly {had:Had,since:number}[],calm?:readonly number[],let?:{ready:number,ticks:number},halt?:{since:number,was:number,went:number},no?:{since:number,was:number},falls?:number}
+export type Change={holds?:number,tilts?:number,square?:Feet,since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,sprang?:number,lost?:{had:Had,since:number,no?:boolean,grew?:number,gap?:number},faces?:number,flies?:number,led?:number,again?:{rears:number,tips:number,ready:number,grew:number,since:number,gap:number},sees?:{had:Had,since:number},sights?:readonly {had:Had,since:number}[],calm?:readonly number[],let?:{ready:number,ticks:number},halt?:{since:number,was:number,went:number},no?:{since:number,was:number},falls?:number}
 // What the core said of the fence while he was still on his way to it.
 type Had={fence:number,next:number,left:number,strides:number,ready:number,spot:number,v:number}
 type Fact={tick:number,from:number,to:number,off:number,lead:number,v:number}
 // gap: ticks from the last picture before it, which knew how fast he was moving, to the first one after it.
 type Lost={tick:number,had:Had,no?:boolean,grew?:number,gap?:number}
 type Seen={tick:number,gait:number,phase:number,rate:number,lead:number,first:number,ride:object,had:Had,v:number,air:boolean,wish:number,grew:number,rears:number,tips:number,readied:number,grows:number}
-const facts=new WeakMap<object,{changes:Fact[],leads:{tick:number,lead:number}[],lost:Lost[],sees:Lost[],again:{tick:number,rears:number,tips:number,ready:number,grew:number,gap:number}[]}>(),eyes=new WeakMap<object,Seen>(),now=new WeakMap<Float32Array,Change&{tick:number}>()
+const facts=new WeakMap<object,{changes:Fact[],leads:{tick:number,lead:number}[],lost:Lost[],sees:Lost[],again:{tick:number,rears:number,tips:number,ready:number,grew:number,gap:number}[],still:{tick:number,more:number,tilt:number}[]}>(),eyes=new WeakMap<object,Seen>(),now=new WeakMap<Float32Array,Change&{tick:number}>()
 const wrap=(x:number)=>x-Math.round(x)
 // The gallop is a fast canter: nothing changes there.
 const kind=(gait:number)=>Math.min(3,Math.max(0,Math.round(gait)))
@@ -57,7 +58,7 @@ export const GOES=-1,LONG=-2,SHORT=-3,AWAY=-4,DOUBT=-5,PAST=-6
 // left of such a one when he sees the right fence fades by 2 a second (ride33.cpp). Who has lost his way and goes to another fence may doubt it.
 // PAST is on which side of the fence he comes, in metres. Who comes at the middle of it has a side all the same.
 const his=(s:Float32Array)=>s[20]===s[24]||s[21]<8
-const slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56,11,St.Weight,LONG,SHORT,32,AWAY,DOUBT,PAST,St.LookHow],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10,30,18,56,56,60,56,20,60,14],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):place===LONG?paced(s,1):place===SHORT?paced(s,-1):place===AWAY?paced(s,0):place===DOUBT?his(s)?s[St.Wavers]:0:place===PAST?s[20]<0?0:s[22]+(s[20]%2?.35:-.35):s[place]
+const slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56,11,St.Weight,LONG,SHORT,32,AWAY,DOUBT,PAST,St.LookHow,St.Seat,St.Lean],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10,30,18,56,56,60,56,20,60,14,22,22],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):place===LONG?paced(s,1):place===SHORT?paced(s,-1):place===AWAY?paced(s,0):place===DOUBT?his(s)?s[St.Wavers]:0:place===PAST?s[20]<0?0:s[22]+(s[20]%2?.35:-.35):s[place]
 // The canter of a ring goes from 4.7 to 7.5 metres a second. Long from 5.95 on and all of it at 6.9, short from 5.7 down and all of it at
 // 4.7. From two and a half strides away he belongs to the fence, but who comes short stays so until the last one.
 function paced(s:Float32Array,way:1|-1|0){
@@ -123,7 +124,7 @@ function overOf(s:Float32Array,ride:object){
 export function watch(eye:object,ride:object,s:Float32Array,version:number):Change|undefined{
  if(version<23)return
  const tick=s[0],gait=kind(s[6]),lead=s[8]<0?-1:1,had=eyes.get(eye),gone=had&&had.ride===ride?tick-had.tick:-1
- let known=facts.get(ride);if(!known)facts.set(ride,known={changes:[],leads:[],lost:[],sees:[],again:[]});const {changes:list,leads,lost,sees,again}=known
+ let known=facts.get(ride);if(!known)facts.set(ride,known={changes:[],leads:[],lost:[],sees:[],again:[],still:[]});const {changes:list,leads,lost,sees,again,still}=known
  // Thirty ticks are half a stride: no picture of the game and no strip of pictures leaves out more.
  const goes=gone>=0&&gone<=30
  if(goes&&gone>0&&had!.gait!==gait){
@@ -146,6 +147,9 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
  if(goes&&gone>0&&s[19]<0&&!had!.air&&s[20]>=0&&s[St.Left]>=0&&had!.had.fence!==s[20]&&!sees.some(f=>Math.abs(f.tick-tick)<4)){sees.push({tick,had:had!.had});sees.sort((a,b)=>a.tick-b.tick)}
  // He was coming off the ground, and the core gives him one more stride. It does not always count that one: then only his readiness turns round.
  if(goes&&gone>0&&version>=26&&s[19]<0&&!had!.air&&had!.had.strides>=0&&(no||s[St.Left]>had!.had.strides+.2||had!.grew>.01&&s[36]<had!.had.ready-.02)&&!again.some(f=>Math.abs(f.tick-tick)<4)){again.push({tick,rears:had!.rears,tips:had!.tips,ready:had!.readied,grew:had!.grows,gap:gone});again.sort((a,b)=>a.tick-b.tick)}
+ // He lets go of the fence because one more stride fits in, and then goes off all the same. By then the core has .24 of his readiness left and his body still .76: withers and neck
+ // fell by 15 cm in the picture of the take-off. What he had more than the core he takes with him, and it runs out in the first fifth of a second.
+ if(goes&&gone>0&&version>=26&&s[19]>=0&&!had!.air&&!still.some(f=>Math.abs(f.tick-tick)<24)){const more=had!.readied-was(s[36],s[19]*s[43]),tilt=had!.rears+had!.tips*gone-s[18];if(more>.02){still.push({tick,more,tilt});still.sort((a,b)=>a.tick-b.tick)}}
  const calm=calmed(ride,s,had?.tick??tick,goes&&gone>0)
  const first=goes?had!.first:tick;eyes.set(eye,{tick,gait,phase:s[7],rate:s[10],lead,first,ride,had:fenceOf(s,faces),v:version<26?s[4]:calm[slow.indexOf(4)],air:s[19]>=0,wish:s[5],grew:goes&&gone>0?clip((s[36]-had!.had.ready)/gone,-.05,.05):0,rears:s[18],tips:0,readied:s[36],grows:0})
  // A no at a slow canter takes a third of a metre a second away in one tick. Half a ton needs five or six for that.
@@ -167,10 +171,14 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
   for(let j=k;j<=i;j++){const f=list[j],n=smooth((tick-f.tick)/120/lasts);share=share.map((x,g)=>x*(1-n)+(g===f.to?n:0));leads[f.from]=f.lead;off[f.to]=0;for(let g=0;g<4;g++)if(g!==f.to)off[g]+=f.off}
   Object.assign(c,{since:(tick-list[i].tick)/120,from:list[i].from,share,off,lead:leads,sure:true})
  }
+ if(s[19]>=0)for(const f of still)if(f.tick<=tick&&tick-f.tick<KEEPS){const left=1-smooth((tick-f.tick)/KEEPS);c.holds=f.more*left;c.tilts=f.tilt*left}
  if(tells(version))said(c,s)
  now.set(s,c)
  // As he was drawn, for he may still be coming down from the last time.
  const seen=eyes.get(eye)!;seen.rears=rearing(s,version);if(goes)seen.tips=gone>0?clip((seen.rears-had!.rears)/gone,-.02,.02):had!.tips
+ // With the speed that he was drawn with he goes into a halt. The core may keep the canter down to a third of a metre a second, and with the mean of his last strides
+ // he got twice that back in the tick in which it ended: his head flew up by fifteen centimetres.
+ if(version>=26)seen.v=slowed(s,version)[4]
  seen.readied=readiness(s,version);if(goes)seen.grows=gone>0?clip((seen.readied-had!.readied)/gone,-.05,.05):had!.grows
  return c
 }
@@ -224,8 +232,9 @@ export function stillThere(s:Float32Array,version:number):{s:Float32Array,left:n
 // When he puts in one more short stride after all, the core lets go of it and takes it up again from one tick to the next, and the croup
 // stopped dead there: going down it is the mean of the last eighth of a second. When he gathers himself again before that has run out,
 // the one goes over into the other in a bow, or his neck turned round on the spot.
+const KEEPS=22
 export function readiness(s:Float32Array,version:number){
- if(version<26||s[19]>=0)return s[36]
+ if(version<26||s[19]>=0)return Math.min(1,s[36]+(changeOf(s,version).holds??0))
  const {lost,again}=changeOf(s,version),late=steady(s,36),wide=.2*smooth(Math.min(s[36],late)/.3),near=wide?clip(1-Math.abs(s[36]-late)/wide):0,own=clip(Math.max(s[36],late)+wide*near*near/4),on=lost?.grew&&lost.grew>0?1-smooth(lost.since*120/18):0
  if(on)return own+on*(Math.max(own,coasts(lost!.had.ready,lost!.grew!,3,lost!.since*120+(lost!.gap??1)))-own)
  // And where it lets go of it half way up, it goes on up a little first: his nose turned round by 3.5 cm there.
@@ -240,13 +249,22 @@ export function resigned(s:Float32Array,version:number){
 const coasts=(from:number,by:number,tau:number,ticks:number)=>clip(from+by*tau*(1-Math.exp(-ticks/tau)),-1,1)
 // And how far his forehand is up, in radians. When he gets another stride before the fence after all, he does not turn round in one tick.
 export function rearing(s:Float32Array,version:number){
- const again=version<26||s[19]>=0?undefined:changeOf(s,version).again;if(!again)return s[18]
+ const again=version<26||s[19]>=0?undefined:changeOf(s,version).again;if(!again)return s[18]+(version<26||s[19]<0?0:changeOf(s,version).tilts??0)
  return s[18]+(1-smooth(again.since/24))*(coasts(again.rears,again.tips,5,again.since+again.gap)-s[18])
 }
 // And the states in which he had not seen this one yet, the oldest first: a neck does not go down for a fence in the tick in which he
 // finds it. On the way round a turn he may see a third one before the second has come in, and what is left of the first stays with it.
 export function notYet(s:Float32Array,version:number):{s:Float32Array,left:number}[]{
  return version<26||s[19]>=0?[]:(changeOf(s,version).sights??[]).map(({had,since})=>({s:with_(s,had),left:1-smooth(since/lasts)}))
+}
+// For a rider whose body goes by the metres to the fence. Out of a turn it may be there from one stride away, and at a no it is gone: whatever hangs
+// on it goes over from the one to the other in the same third of a second as in the horse.
+export function goesBy(s:Float32Array,version:number,of:(metres:number)=>number){
+ const own=of(s[21]);if(version<26||s[19]>=0)return own
+ const {sees,lost}=changeOf(s,version),near=(to:number,since:number)=>sees&&since>=0&&since<lasts?of(sees.had.left)+(to-of(sees.had.left))*smooth(since/lasts):to
+ if(!lost||s[20]>=0||lost.since>=lasts)return near(own,sees?.since??9)
+ // He may be gone from it before it had come in altogether.
+ return own+(near(of(lost.had.left),(sees?.since??9)-lost.since)-own)*(1-smooth(lost.since/lasts))
 }
 // He had lost it a moment ago and has it in sight again, as on the way round a tree: what was left of it goes on letting go
 // while the same fence comes in anew. The neck came up by 7 cm in the tick in which he saw it again.

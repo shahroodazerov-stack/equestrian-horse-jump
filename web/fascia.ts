@@ -34,8 +34,8 @@ export function fascia(sc:T.Scene,low:boolean){
   o.castShadow=o.receiveShadow=false
  }
  const scale=low?.5:1
- const wall=canvasTexture(2048*scale,666*scale,ctx=>{
-  ctx.scale(scale,scale)
+ const wall=canvasTexture(2048*scale,664*scale,ctx=>{
+  ctx.scale(scale,scale*664/666)
   const shade=ctx.createLinearGradient(0,0,0,666)
   shade.addColorStop(0,'#945522');shade.addColorStop(.25,'#eaa623')
   shade.addColorStop(.46,'#ffca32');shade.addColorStop(.91,'#f6b926');shade.addColorStop(1,'#b77b29')

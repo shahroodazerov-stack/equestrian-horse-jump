@@ -14,8 +14,26 @@ export const girthGL=(phase:string)=>`(${narrow}+${broad}*pow(fract(${phase}*${s
 const share=5.371
 export const trousers=(phase:number)=>.002+.996*part(phase*share)
 export const trousersOf=(phase:string)=>`(.002+.996*fract(${phase}*${share}))`
+// In September in New York and in April on the beach half of them have come in shorts or in a short skirt, and a stand full of
+// long trousers belongs to another month. Above 2 the legs are bare from the hem down, above 3 they are dark. y is the height on
+// a body that stands with its hips at nought.
+const shorts=9.137
+export const bared=(phase:number,share:number,tone:number)=>tone>0&&part(phase*shorts)<share?1+tone+.002+.99*part(phase*share_):0
+const share_=3.719
+export const baredOf=(phase:string,share:string,tone:string)=>`(${tone}>.5&&fract(${phase}*${shorts})<${share}?1.002+${tone}+.99*fract(${phase}*${share_}):0.)`
+export const hemGL=`float hem_(float own){return -.25-.15*fract(own*13.7);}`
 export const trousersGL=`
- vec3 trousers_(vec3 c,float own){
+ ${hemGL}
+ vec3 trousers_(vec3 c,float own,float y){
+  if(own>1.5){
+   if(y<-.79||c.r>1.75*max(c.b,.01)&&c.r>.05)return c;
+   float l=dot(c,vec3(.2126,.7152,.0722)),r=fract(own);
+   vec3 t=own>3.?mix(vec3(.150,.078,.050),vec3(.075,.038,.026),r):mix(vec3(.640,.440,.335),vec3(.430,.262,.180),r*r);
+   // Of the cloth that was painted there only the folds are left, as the shape of a shin. The knees are a little redder.
+   vec3 leg=t*(.80+.42*smoothstep(.02,.45,l))*mix(vec3(1.),vec3(1.05,.93,.90),exp(-pow((y+.44)/.05,2.)));
+   vec3 cloth=mix(c,(r<.34?vec3(.30,.36,.46):r<.56?vec3(.42,.36,.27):r<.78?vec3(.035,.037,.045):vec3(.62,.61,.58))*(.45+1.1*l),.8);
+   return mix(leg,cloth,smoothstep(-.012,.012,y-hem_(own)));
+  }
   if(own<=0.||own>.999||own<.34)return c;
   float l=dot(c,vec3(.2126,.7152,.0722));
   vec3 t=own<.50?vec3(.030,.040,.070):own<.63?vec3(.058,.060,.064):own<.73?vec3(.110,.105,.066):own<.84?vec3(.120,.078,.048):vec3(.075,.115,.190);

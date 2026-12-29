@@ -59,7 +59,8 @@ try {
    assert.equal(fault,i===1&&tick>=1306?'4':'0','HUD faults at tick '+tick)
    assert.deepEqual({clock:board.clock,fault:board.fault},{clock,fault},'Board vs HUD at tick '+tick)
    const last=readings[n-1]
-   if(last&&(last.clock!==clock||last.fault!==fault))assert.notEqual(board.picture,last.board.picture,'New figures on the board at tick '+tick)
+   // The clock runs from a strip of numerals (web/led-wall.ts), everything else is painted.
+   if(last&&last.fault!==fault)assert.notEqual(board.picture,last.board.picture,'New faults on the board at tick '+tick)
   }
   if(i===2){
    assert.deepEqual(readings.slice(1,5).map(r=>r.clock),['0:59.99','1:00.00','1:00.00','1:00.01'])

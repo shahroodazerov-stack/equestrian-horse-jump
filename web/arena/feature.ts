@@ -3,7 +3,8 @@
 import {forRing} from '../view/ring-files'
 import {loadCraft} from './fences-craft'
 import {loadGreens} from './planters-leaves'
+import {loadRooms} from './real/lit-room'
 import {loadSurfaces} from './surfaces'
 import './ring-join'
 import './palais-prize'
-forRing(loadSurfaces);forRing(loadCraft,true);forRing(loadGreens)
+forRing(loadSurfaces);forRing(loadCraft,true);forRing(loadGreens);forRing(loadRooms)

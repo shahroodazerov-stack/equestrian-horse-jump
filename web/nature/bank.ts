@@ -3,8 +3,10 @@
 // about to fall and those that have, and over the edge, never in one line, the grass and the ferns that no longer have any
 // ground. It is drawn in lengths of eight metres, each in three forms (batch.ts), all of a land in one call.
 import * as T from 'three'
+import {shadowOnly} from '../view/shadow-only'
 import {Kit,L,houseMaterial,type C,type P} from '../wild-houses'
-import {noise,smooth,type Relief} from '../wild-relief'
+import {noise,relief,smooth,type Relief} from '../wild-relief'
+import type {Course} from '../../content/courses'
 import {noiseShader,wildSheets} from '../wild-ground'
 import {layer} from '../wild-lands'
 import {rand} from '../mesh'
@@ -13,8 +15,11 @@ import {wayOf} from './progress'
 import {Pieces} from './batch'
 import {yardOf} from './masonry'
 import {growStems,type Spot} from './stems'
-import {sidesOf,type Room} from './rooms'
+import {clearOf,roomsOf,sidesOf,type Room} from './rooms'
 import {shadeFirst} from '../cells'
+import {plainShape,shapeFrom,type Shape} from '../engine/kept'
+import {joinCorners} from '../view/corners'
+import {bankOf} from './drafts'
 
 const {abs,sin,cos,min,max,hypot,floor,exp,round}=Math
 // Per land: the soil of a bank, what lies on top of it, in linear light. `skin` and `stony` are the scans of its clean beds
@@ -39,8 +44,26 @@ const dune:Row=[[4.74,-.10,0],[5.10,.05,0],[5.65,.16,0],[6.25,.32,0],[6.80,.50,0
 const at=(p:Row,u:number,i:0|1|2)=>{const j=max(0,min(11,floor(u))),f=min(1,u-j),a=p[max(0,j-1)][i],b=p[j][i],c=p[j+1][i],d=p[min(12,j+2)][i];return i===2?b+(c-b)*f:b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)))}
 export type Bank={point:(m:number,u:number,lift?:number)=>P,tall:(m:number)=>number,fall:(m:number)=>number}
 const step_=.125,every=8
+// All of one bank, written down before it is put up: the shaping takes a fifth of a second for each, and
+// another core does it (drafts.ts). A stone keeps the dice that its place threw for it.
+type Stone=[x:number,y:number,z:number,size:number,dice:number[],dye:C,flat:number]
+export type BankDraft={faces:{at:P,forms:{shape:Shape,to:number}[]}[],shades:Shape[],stones:Stone[],lip:Spot[],ferns:Spot[],tufts:Spot[],roots?:Shape}
+const throws=6
 export function bank(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,clock:T.IUniform<number>,low:boolean,pieces:Pieces){
- const land=r.c.land??'',sandy=land==='shore',prof=sandy?dune:cut,crown=sandy?10.2:8.3,way=wayOf(r),q=rand(9100+no*37),soil=soils[land]??soils.autumn,yard=yardOf(r,low),k=new Kit(),lip:Spot[]=[],ferns:Spot[]=[],tufts:Spot[]=[],least=o.kind!=='wood'?.4:land==='heather'?1.0:.66,p:[number,number,number]=[0,0,0],m0=o.from-7,m1=o.to+7
+ const d=bankOf(r.c,low,no)??drafted(r,o,no,clear,low),yard=yardOf(r,low)
+ for(const f of d.faces)pieces.put(pieces.shape(f.forms.map(({shape,to})=>({g:shapeFrom(shape),to}))),new T.Matrix4().setPosition(...f.at))
+ for(const s of d.shades){const e=new T.InstancedMesh(shapeFrom(s),shade(),1);e.setMatrixAt(0,new T.Matrix4());e.name='Bank '+no+' · shade';e.castShadow=true;e.userData.castFar=true;e.computeBoundingSphere();e.onBeforeRender=()=>{e.count=0};shadowOnly(e);e.onBeforeShadow=()=>{e.count=1};shadeFirst(e);root.add(e)}
+ for(const [x,y,z,size,dice,dye,flat] of d.stones){let i=0;yard.loose(x,y,z,size,()=>{if(i===throws)throw Error('A stone throws more often than it did');return dice[i++]},dye,flat)}
+ if(d.roots){const g=shapeFrom(d.roots);g.computeBoundingSphere();const e=new T.Mesh(g,houseMaterial(0));e.name='Roots in the bank '+no;e.receiveShadow=true;e.castShadow=false;e.userData.far=low?40:80;root.add(e)}
+ if(d.lip.length)growStems(root,'lip',d.lip,clock,low,'Turf over the bank')
+ if(d.ferns.length)growStems(root,'fern',d.ferns,clock,low,'Ferns on the bank')
+ if(d.tufts.length){const sandy=r.c.land==='shore';growStems(root,sandy?'marram':'sedge',d.tufts,clock,low,'Grass on the bank',sandy?1.3:1)}
+}
+// By the number of the room. A room without a bank has none.
+export function banksThere({c,low}:{c:Course,low:boolean}){const r=relief(c)!,clear=clearOf(r),all:BankDraft[]=[];roomsOf(c).forEach((o,i)=>{if(o.bank)all[i]=drafted(r,o,i,clear,low)});return Array.from(all,d=>d??null) as BankDraft[]}
+function drafted(r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean):BankDraft{
+ const faces:BankDraft['faces']=[],shades:Shape[]=[],stones:Stone[]=[],loose=(x:number,y:number,z:number,size:number,q:()=>number,dye:C,flat:number)=>{stones.push([x,y,z,size,Array.from({length:throws},q),dye,flat])}
+ const land=r.c.land??'',sandy=land==='shore',prof=sandy?dune:cut,crown=sandy?10.2:8.3,way=wayOf(r),q=rand(9100+no*37),soil=soils[land]??soils.autumn,k=new Kit(),lip:Spot[]=[],ferns:Spot[]=[],tufts:Spot[]=[],least=o.kind!=='wood'?.4:land==='heather'?1.0:.66,p:[number,number,number]=[0,0,0],m0=o.from-7,m1=o.to+7
  for(const side of sidesOf(o)){
   if(!(o.bank![side<0?0:1]>.2))continue
   // The land under it, once for every half metre: it is asked for thousands of times.
@@ -86,17 +109,17 @@ export function bank(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v
      if(I&&J_){const e=I*J+J_;if(side<0)idx.push(e,e-1,e-J,e-1,e-J-1,e-J);else idx.push(e,e-J,e-1,e-1,e-J,e-J-1)}}))
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('lay',new T.Float32BufferAttribute(lay,4));geo.setAttribute('dim',new T.Float32BufferAttribute(dim,3));geo.setIndex(idx);return geo}
    const st=(s:number)=>Array.from({length:N/s+1},(_,i)=>i*s),all=rows.map((_,j)=>j),forms=low?[{g:mk(st(8),some),to:34},{g:mk(st(16),few),to:150}]:[{g:mk(st(1),all),to:9},{g:mk(st(4),some),to:34},{g:mk(st(16),few),to:260}]
-   pieces.put(pieces.shape(forms),new T.Matrix4().setPosition(...mid))
+   faces.push({at:mid,forms:forms.map(({g,to})=>({shape:plainShape(g),to}))})
   }
   // Its shadow falls across the way: a plain sheet a hand behind the face.
   if(!low){const pos:number[]=[],idx:number[]=[],us=[0,3,6,8,10];let i=0;for(let m=m0;m<=m1;m+=1.25,i++){us.forEach((u,j)=>{const e=point(m,u,-.12);way.point(m,side*.16,p);const x=p[0],z=-p[1];way.point(m,0,p);pos.push(e[0]+x-p[0],e[1],e[2]+z+p[1]);if(i&&j){const c=i*5+j;idx.push(c,c-1,c-5,c-1,c-6,c-5)}})}
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const e=new T.InstancedMesh(g,shade(),1);e.setMatrixAt(0,new T.Matrix4());e.name='Bank '+no+' · shade';e.castShadow=true;e.userData.castFar=true;e.computeBoundingSphere();e.onBeforeRender=()=>{e.count=0};e.onBeforeShadow=()=>{e.count=1};shadeFirst(e);root.add(e)}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();shades.push(plainShape(g))}
   const face=(m:number,u:number)=>{const a=point(m,u),b=point(m,u+.4),c=point(m+.15,u),x=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],y=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...v)||1;return {a,n:v.map(e=>e/l*side) as P}}
   // Stones on their way out of it, and those that have come down.
   if(soil.stones)for(let m=m0+4;m<m1-4;m+=(low?3:1)/soil.stones*(.4+1.2*q())){const H=tall(m);if(H<.45)continue;const u=1.4+5.2*q()**1.3,{a,n}=face(m,u),s=(.10+.52*q()**3)*min(1.2,.5+H*.5),in_=.20+.24*q(),t=.62+.30*q(),e=mix3([1,1,1],[soil.earth[0]/.16,soil.earth[1]/.16,soil.earth[2]/.16],.30);if(clear(a[0],-a[2])<4.6+s*.8)continue
    // Flat side down, as they were laid by the ice, and most of each still in the earth.
-   yard.loose(a[0]-n[0]*s*in_,a[1]-n[1]*s*in_,a[2]-n[2]*s*in_,s,q,[soil.dye[0]*e[0]*t,soil.dye[1]*e[1]*t,soil.dye[2]*e[2]*t],.38+.55*q())
-   if(!low)for(let j=0,many=floor(3*q());j<many;j++){const c=.04+.13*q()**3,b=point(m+1.4*(q()-.5),.15+1.7*q());if(clear(b[0],-b[2])<4.6+c)continue;yard.loose(b[0],b[1]+c*.06,b[2],c,q,[soil.dye[0]*.72,soil.dye[1]*.70,soil.dye[2]*.66],.5+.4*q())}}
+   loose(a[0]-n[0]*s*in_,a[1]-n[1]*s*in_,a[2]-n[2]*s*in_,s,q,[soil.dye[0]*e[0]*t,soil.dye[1]*e[1]*t,soil.dye[2]*e[2]*t],.38+.55*q())
+   if(!low)for(let j=0,many=floor(3*q());j<many;j++){const c=.04+.13*q()**3,b=point(m+1.4*(q()-.5),.15+1.7*q());if(clear(b[0],-b[2])<4.6+c)continue;loose(b[0],b[1]+c*.06,b[2],c,q,[soil.dye[0]*.72,soil.dye[1]*.70,soil.dye[2]*.66],.5+.4*q())}}
   // The edge: tufts that lean out over it, thick here and thin there, ferns, and behind them higher grass.
   for(let m=m0+3;m<m1-3;m+=(low?.8:sandy?.34:.24)*(.6+.8*q())){const H=tall(m);if(H<.38)continue;const thick=noise(m*.31+no,side*4+1),g=gully(m);if(q()>.60+.8*thick||g>.7)continue
    if(sandy){const u=7.9+2.6*q()*q(),a=point(m,u);tufts.push({x:a[0],y:a[1]-.03,z:a[2],s:.55+.75*thick*q()+.2*q(),tone:.9+.3*q()});continue}
@@ -113,10 +136,8 @@ export function bank(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v
    one(m,7.7,(.011+.026*q()*q())*(o.roots&&!sandy?1.35:1),sandy?1.0+1.4*q():3+4*q(),(q()-.5)*(sandy?.6:1.9),sandy?1:2)}
   if(!low)for(let m=m0+4;m<m1-4;m+=.16*(.3+1.4*q())){const H=tall(m);if(H<.5||noise(m*.55,side*9+no)<(sandy?.38:.42)||fallAt(m)>.4)continue;const a=point(m,7.75),l=min(H*.55,(.12+.50*q()*q())*(sandy?1.5:1)),w=(q()-.5)*.10,z=(q()-.5)*.10;limb(k,[a,[a[0]+w*.4,a[1]-l*.45,a[2]+z*.4],[a[0]+w,a[1]-l,a[2]+z]],.0045+.004*q(),.0015,3,mix3(bark,deep,q()),0,L.plain)}
  }
- if(k.p.length){const g=k.geometry();g.computeBoundingSphere();const e=new T.Mesh(g,houseMaterial(0));e.name='Roots in the bank '+no;e.receiveShadow=true;e.castShadow=false;e.userData.far=low?40:80;root.add(e)}
- if(lip.length)growStems(root,'lip',lip,clock,low,'Turf over the bank')
- if(ferns.length)growStems(root,'fern',ferns,clock,low,'Ferns on the bank')
- if(tufts.length)growStems(root,sandy?'marram':'sedge',tufts,clock,low,'Grass on the bank',sandy?1.3:1)
+ if(!k.p.length)return {faces,shades,stones,lip,ferns,tufts}
+ const roots=k.geometry();joinCorners(roots);return {faces,shades,stones,lip,ferns,tufts,roots:plainShape(roots)}
 }
 let dark:T.Material|undefined
 const shade=()=>dark??=new T.MeshLambertMaterial({side:T.DoubleSide,name:'Shade'})

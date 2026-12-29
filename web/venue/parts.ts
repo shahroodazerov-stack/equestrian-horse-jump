@@ -7,7 +7,8 @@ import type {Rails} from '../rail-motion'
 import type {Parts} from '../view/parts'
 export type Place={scene:T.Scene,course:Course,low:boolean,rich:boolean,sun:T.DirectionalLight}
 // `change` is called when another course has been set up in the same ring.
-export type Part={update?:(s:Float32Array,cam:number,rails?:Rails)=>void,clear?:()=>void,change?:()=>void,dispose?:()=>void}
+// late: ticks since the ride ended, while a horse still falls (horse/falls.ts).
+export type Part={update?:(s:Float32Array,cam:number,rails?:Rails,late?:number)=>void,clear?:()=>void,change?:()=>void,dispose?:()=>void}
 const makers=new Map<string,(p:Place)=>Part|undefined>()
 export function onVenue(name:string,make:(p:Place)=>Part|undefined){
  if(makers.has(name))throw Error('Two parts of a venue named '+name)

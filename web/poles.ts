@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {box,mesh,rod,V} from './mesh'
 
-const nickel=0x9daab2,shadow=0x3a4851
+const nickel=0xa3a6a5,shadow=0x3b3f42
 // The shallow shelf is open in the direction the top rail releases.
 // The front lip follows the 51 mm radius up to the retaining edge.
 export function cup(p:T.Group,side:number,w:number,y:number,z:number,low:boolean,row=0){
@@ -55,11 +55,18 @@ const patterns=[
  [.075,.15,.44,.51,.79,.86,1],
  [.19,.26,.31,.64,.69,.76,1]
 ]
-export function pole(p:T.Group,length:number,y:number,z:number,style:number,low:boolean,paint:(i:number)=>number,finish?:T.Material,phase=0){
+// A layout of one's own: where the fields end from the middle outwards, the colour of each, and how far
+// the edge runs along the pole on its way round, for tape that was wound on.
+export type Layout={at:readonly number[],c:readonly number[],twist?:number}
+const rings=(n:number)=>{const wide=2/(n+(n-1)*.2),out=[wide/2];while(out[out.length-1]<1-1e-6){out.push(out[out.length-1]+wide*.2,out[out.length-1]+wide*1.2)}out[out.length-1]=1;return out}
+export function pole(p:T.Group,length:number,y:number,z:number,style:number|Layout,low:boolean,paint:(i:number)=>number,finish?:T.Material,phase=0){
+ const own=typeof style==='object'?style:undefined,kind=own?own.at.length:style as number
+ if(own)paint=i=>own.c[Math.abs(i-4)%own.c.length]
  const uv:number[]=[],pos:number[]=[],normal:number[]=[],color:number[]=[],idx:number[]=[]
  const count=low?10:20,h=length/2,pigment=new T.Color()
  // Keep the original nine fields on the two-tone and night designs.
- const breaks=style<0?[1/9,3/9,5/9,7/9,1]:patterns[style%patterns.length]
+ // Below -100 a painter has measured: -109 is nine equal fields, -209 nine broad ones with a narrow ring between two of them.
+ const breaks=own?own.at:kind<=-200?rings(-kind-200):kind<=-100?Array.from({length:(-kind-99)>>1},(_,i)=>(2*i+1)/(-kind-100)):kind<0?[1/9,3/9,5/9,7/9,1]:patterns[kind%patterns.length]
  const edges=[...breaks].reverse().map(t=>-t).concat(breaks)
  // Tape, a brush and a steady hand: where two colours meet the edge wanders a little.
  function ring(x:number,tint:number,shade:number,cap=0,edge=0){
@@ -69,7 +76,7 @@ export function pole(p:T.Group,length:number,y:number,z:number,style:number,low:
   const seam=!!finish&&!cap
   for(let i=0;i<count+Number(seam);i++){
    const a=2*Math.PI*(i%count)/count,c=Math.cos(a),s=Math.sin(a)
-   const u=edge?x+.0022*Math.sin(2*a+edge*1.9)+.0013*Math.sin(5*a+edge*4.3):x
+   const u=edge?Math.max(-h,Math.min(h,x+.0022*Math.sin(2*a+edge*1.9)+.0013*Math.sin(5*a+edge*4.3)+(own?.twist??0)*(i/count-.5))):x
    if(finish)uv.push(cap?.5+.012*c:u/length+.5,phase+(cap?.5+.17*s:i/count))
    pos.push(u,.051*c,.051*s)
    normal.push(cap,cap?0:c,cap?0:s)
@@ -81,7 +88,7 @@ export function pole(p:T.Group,length:number,y:number,z:number,style:number,low:
  for(let j=1;j<edges.length;j++){
   const u=edges[j-1],v=edges[j],tint=paint(4+j-breaks.length)
   // Each field was filled in on its own, some of them twice.
-  const coat=.965+.055*((j*.618+style*.31+1)%1)
+  const coat=.965+.055*((j*.618+(kind<-1?-kind:kind)*.31+1)%1)
   const left=ring(h*u,tint,u===-1?.49:coat,0,j-1)
   const right=ring(h*v,tint,v===1?.49:coat,0,j===edges.length-1?0:j)
   for(let i=0;i<count;i++){

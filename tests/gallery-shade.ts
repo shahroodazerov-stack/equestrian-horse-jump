@@ -50,5 +50,14 @@ function build(low:boolean,split:boolean){
  assert.equal(releases,1)
  return colors.array
 }
+// A hedge is coloured as well and keeps its own leaves: only walls get the paint of the stands.
+{
+ const room=new T.Group();box(room,0xffffff,-4,4,0,1,1,1);bake(room,true,0)
+ const wall=room.children[0] as T.Mesh,g=wall.geometry.clone(),own=new T.MeshStandardMaterial({name:'Greens'}),hedge=new T.Mesh(g,own)
+ g.setAttribute('leaf',new T.Float32BufferAttribute(new Float32Array(4*g.attributes.position.count),4));room.add(hedge)
+ const colours=g.attributes.color.array.slice(),wood=wall.material
+ galleryShade([room],new T.Vector3(1,7,1),false,false,true)
+ assert.equal(hedge.material,own);assert.deepEqual(g.attributes.color.array,colours);assert.notEqual(wall.material,wood)
+}
 for(const low of [false,true])assert.deepEqual(build(low,true),build(low,false))
 console.log('Gallery roof, open apron, shared attributes and disposal passed at both resolutions')

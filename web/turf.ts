@@ -35,16 +35,34 @@ function trace(torn:boolean){
    const light=.70+.52*r()
    // The iron presses a dark horseshoe, open at the heel. Inside it the leaves only lie flat.
    const e=Math.sqrt(1.75*x*x+1.55*v*v)+.35*fibres,iron=exp(-(((e-.78)/.17)**2))*clip(1.4+2*v)
-   const colour=torn?[82,60,38]:[46+16*(1-iron),54+20*(1-iron),24+8*(1-iron)]
+   const colour=torn?[60,44,27]:[46+16*(1-iron),54+20*(1-iron),24+8*(1-iron)]
    rgba.data.set([...colour.map(f=>f*light),torn?cover*205*(.55+.45*r()):255*clip(.72*iron+.20*cover)*(.6+.4*r())],4*(j*128+i))
   }
   ctx.putImageData(rgba,0,0)
  })
- return new T.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+ const m=new T.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+ // One picture for all of them, so each is broken up by the tufts that stand where it lies: the iron goes in between them and
+ // shows for a hand's breadth, then the leaves have closed over it again. Drawn whole, it was a ring from a pen.
+ m.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 lies_;').replace('#include <project_vertex>',`#include <project_vertex>
+   {vec4 p_=vec4(transformed,1.);
+   #ifdef USE_INSTANCING
+    p_=instanceMatrix*p_;
+   #endif
+   lies_=(modelMatrix*p_).xz;}`)
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+   varying vec2 lies_;float lot_t(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+   float tuft_(vec2 p){vec2 i=floor(p),o=p-i;o=o*o*(3.-2.*o);return mix(mix(lot_t(i),lot_t(i+vec2(1.,0.)),o.x),mix(lot_t(i+vec2(0.,1.)),lot_t(i+1.),o.x),o.y);}`)
+   .replace('#include <map_fragment>',`#include <map_fragment>
+   {float n_=.5*tuft_(lies_*19.)+.3*tuft_(lies_*61.+7.)+.2*tuft_(lies_*vec2(190.,140.)+3.);diffuseColor.a*=${torn?'smoothstep(.10,.62,diffuseColor.a*1.1+1.5*(n_-.5))*mix(.55,1.,smoothstep(.34,.52,n_))':'.12+.88*smoothstep(.42,.62,n_)'};}`)
+ }
+ m.customProgramCacheKey=()=>'hoof2'+torn
+ return m
 }
 // Everything a shoe leaves behind on grass. The standing blades live in
 // lawn.ts and read the same list of contacts.
-export function turf(sc:T.Scene,wet:(x:number,v:number)=>boolean){
+// `bare`: where no turf grows, water and all that lies outside the ring.
+export function turf(sc:T.Scene,bare:(x:number,v:number)=>boolean){
  const records:Impression[]=[]
  const flat=new T.InstancedMesh(new T.PlaneGeometry(.216,.264).rotateX(-Math.PI/2),trace(false),2048)
  const soil=new T.InstancedMesh(new T.PlaneGeometry(.119,.228).rotateX(-Math.PI/2),trace(true),2048)
@@ -57,7 +75,7 @@ export function turf(sc:T.Scene,wet:(x:number,v:number)=>boolean){
  let last=-1,dirty=true
  function clear(){records.length=0;flat.count=soil.count=0;dirty=true}
  function stepAt(m:Impression){
-  if(abs(m.x)>45||abs(m.v)>60||wet(m.x,m.v))return
+  if(bare(m.x,m.v))return
   records.push(m);dirty=true
  }
  function update(s:Float32Array){

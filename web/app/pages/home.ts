@@ -13,8 +13,7 @@ import {ui} from '../../ui'
 import {on} from '../actions'
 import {quality,settings} from '../apply'
 import {travel} from '../../travel'
-import {presets} from '../../view/presets'
-import {autoStep} from '../../view/auto'
+import {presetOf,presets} from '../../view/presets'
 import {makeReady,stopReady} from '../coming'
 import {page} from '../flow'
 import {begin} from '../ride/ride'
@@ -34,18 +33,24 @@ let warm=false,fetched=false
 export function goHome(){
  if(firstTime()&&app.screen==='boot')return startFirst()
  page('home');app.round=undefined;app.rehearsal=false;app.lessonAt=-1;app.cam=0;app.hud=true;app.grandPrix=undefined
+ front()
+ // The first page may be there before the view (../first-page.ts). It is called again then.
+ if(app.view)behind();else barn().open()
+}
+// The ring that is most likely ridden next, and the horse, behind the page that stands.
+export function behind(){
  quality(true)
  // The processor alone builds one arena at the start and draws it once, out of sight, so that
  // the first ride does not wait for it. With a card the ring of the next ride comes while the
  // menu is open, see coming.ts. The training ring is only for whoever wants one before that.
  // After a ride its arena simply stays.
  const {view}=app
- if(!warm){warm=true;const q=[schooling,0,false,app.cfg.quality!==1&&!view.software,view.software,app.cfg.quality===2||app.cfg.quality===0&&autoStep()?presets.balanced:undefined] as const;if(view.software){view.prepare(...q);view.land.board('0.00','0',tr`ATHENS`,'MARKOPOULO')}else view.prepareInParts(...q)}
+ if(!warm){warm=true;const q=[schooling,0,false,app.cfg.quality!==1&&!view.software,view.software,view.software?app.cfg.quality===2?presets.balanced:undefined:presetOf(app.cfg.quality,false)] as const;if(view.software){view.prepare(...q);view.land.board('0.00','0',tr`ATHENS`,'MARKOPOULO')}else view.prepareInParts(...q)}
  // Back from the places the horse comes first. The place that was looked at last stays built.
  if(barn().rested)stopReady();else makeReady(coming)
  // What a lesson at home needs is fetched while he reads the page, not when he presses.
  if(!fetched&&nextLesson()>=0){fetched=true;setTimeout(()=>{if(app.screen==='home')void travel(courses8[0]).catch(()=>{fetched=false})},900)}
- front();barn().open()
+ barn().open()
 }
 // What he will most likely ride: the class he is entered for, or what the first line says.
 function coming():{c:Course,horse:number}|undefined{

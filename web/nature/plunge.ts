@@ -31,6 +31,9 @@ export const slots=22,lasts=186
 export type Cast={tick:number,x:number,v:number,y:number,dir:number,speed:number,u:number,carry:number,mass:number,side:number,seed:number,kind:0|1|2,opens:number,life:number,landing:boolean,lens?:boolean}
 const smooth=(a:number,b:number,x:number)=>{const t=clip((x-a)/(b-a));return t*t*(3-2*t)}
 const depthAt=(c:Course,x:number,v:number)=>(waterAt(c,x,v)??-1e3)-groundAt(c,x,v)
+// A print stays where it is, and every picture asks for some forty of them again.
+const depths=new WeakMap<Impression,{c:Course,deep:number}>()
+const under=(c:Course,m:Impression)=>{const k=depths.get(m);if(k?.c===c)return k.deep;const deep=depthAt(c,m.x,m.v);depths.set(m,{c,deep});return deep}
 // Did this foot come down out of a jump? Then how long he was in the air, how hard he comes
 // down and how fast he came. The ride marks one foreleg only, and with the pace that he has
 // left afterwards, so it is read from the steps: the last hoof before that left the ground.
@@ -67,7 +70,7 @@ export function castsOf(c:Course,steps:readonly Impression[],tick:number,s?:Floa
  let end=steps.length;while(end&&steps[end-1].tick>tick)end--
  const done=end,all=s?[...steps.slice(Math.max(0,done-80),done),...goingIn(c,steps.slice(Math.max(0,done-12),done),s)]:steps;if(s)end=all.length
  for(let i=end-1;i>=0&&tick-all[i].tick<lasts+110;i--){
-  const m=all[i],deep=depthAt(c,m.x,m.v),pool=smooth(.012,.10,deep),S=Math.max(0,m.speed),hind=m.limb%2===0,seed=rand(Math.imul(m.tick*13+m.limb*7+3,2654435761))
+  const m=all[i],deep=under(c,m),pool=smooth(.012,.10,deep),S=Math.max(0,m.speed),hind=m.limb%2===0,seed=rand(Math.imul(m.tick*13+m.limb*7+3,2654435761))
   seed();const own=seed(),side=m.limb<2?-1:1,put=(o:Partial<Cast>)=>{
    const all_={tick:m.tick,x:m.x,v:m.v,y:0,dir:m.dir,speed:S,u:0,carry:0,mass:0,side,seed:own,kind:0 as const,opens:.06,life:1,landing:false,...o}
    const age=(tick-all_.tick)/120;if(age>=0&&age<all_.life&&all_.mass>.02)out.push(all_)
@@ -75,13 +78,14 @@ export function castsOf(c:Course,steps:readonly Impression[],tick:number,s?:Floa
   if(pool>0){
    const y=waterAt(c,m.x,m.v)!
    let jump=flightOf(c,all,i)
-   // The hind legs land in the water that the forelegs have opened, with all his weight behind them.
-   if(hind)for(let j=i-1;j>=0&&m.tick-all[j].tick<75&&!jump;j--)jump=flightOf(c,all,j)
+   // The hind legs land in the water that the forelegs have opened, with all his weight behind them. Each of them does so once: the
+   // next step of the same leg within that time is a step.
+   if(hind)for(let j=i-1;j>=0&&m.tick-all[j].tick<75&&!jump&&all[j].limb!==m.limb;j--)jump=flightOf(c,all,j)
    if(jump){
     const u=8.7*(1-Math.exp(-1.2*Math.hypot(.5*jump.speed,jump.fall)/5.4))*(hind?.84:1)
     // From the tick in which the hoof broke the surface, and there. The second forefoot is let down slowly once the first one stands.
-    const now=!!s&&i>=done-Math.max(0,done-80),under=!s?0:now?y-s[33]-s[49+4*m.limb]:deep
-    const ago=hind?Math.round(sunk(under,deep)):jump.after+Math.round(120*Math.max(0,under)/jump.fall),back=ago/120*.55*jump.speed,x=m.x-back*Math.sin(m.dir),v=m.v-back*Math.cos(m.dir),there=depthAt(c,x,v)>.05
+    const now=!!s&&i>=done-Math.max(0,done-80),below=!s?0:now?y-s[33]-s[49+4*m.limb]:deep
+    const ago=hind?Math.round(sunk(below,deep)):jump.after+Math.round(120*Math.max(0,below)/jump.fall),back=ago/120*.55*jump.speed,x=m.x-back*Math.sin(m.dir),v=m.v-back*Math.cos(m.dir),there=depthAt(c,x,v)>.05
     // No two walls are alike: at every jump the water stands higher on one side.
     const dice=rand(Math.imul(jump.off*13+7,2654435761));dice();const strong=dice()<.5?-1:1,part=side===strong?1.05:.80+.10*dice()
     put({tick:m.tick-ago,...(there?{x,v}:{}),seed:rand(Math.imul(jump.off*13+m.limb*7+3,2654435761))(),y,u:u*part*(.6+.4*pool),carry:.80*jump.speed*(hind?.8:1),mass:(hind?.72:1)*pool*clip(u/4.6)*(.4+.6*part),opens:.15,life:Math.min(lasts/120,.62+.17*u),landing:true,lens:!hind})
@@ -93,7 +97,7 @@ export function castsOf(c:Course,steps:readonly Impression[],tick:number,s?:Floa
    if(m.off!==undefined&&S>2.2){const u=.4+.36*S;put({tick:m.off,y,u:u*(.55+.45*pool),carry:.05*S,mass:.17*clip((S-1.5)/7)*pool*(hind?1:.6),kind:1,dir:m.releaseDir??m.dir,opens:.09,life:.42+.19*u,seed:(own*7.31)%1})}
   }else{
    // On dry land again: how long ago was the last foot in the water, and how deep?
-   let since=Infinity;for(let j=i-1;j>=0&&m.tick-all[j].tick<620;j--)if(depthAt(c,all[j].x,all[j].v)>.03){since=(m.tick-all[j].tick)/120;break}
+   let since=Infinity;for(let j=i-1;j>=0&&m.tick-all[j].tick<620;j--)if(under(c,all[j])>.03){since=(m.tick-all[j].tick)/120;break}
    if(since<5)put({y:groundAt(c,m.x,m.v)+.03,mass:.13*Math.exp(-since/1.9),kind:2,opens:.4,life:1})
   }
  }

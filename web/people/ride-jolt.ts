@@ -17,6 +17,7 @@
 //  run-out   left behind over the shoulder that the horse did not take.
 import {clip} from '../mesh'
 import {bell,type Told} from '../horse/reactions'
+import {steady} from '../horse/gait-change'
 import {Happens as H,St} from '../../content/ride-events'
 
 // Metres and radians, in the frame of the horse. Right is above nought.
@@ -138,24 +139,52 @@ const lasts:Record<number,number>={[H.Unseated]:1.7,[H.Spook]:1.4,[H.Buck]:1.5,[
 // How fast the balance comes back (seatBack in sim/tuning.h) and how fast he comes to the
 // middle again (sit() in ride22.cpp).
 const SEAT=.52,LEAN=.9
+// Three blows in one tick push him over as far as it goes, and then nothing says any more how he sat before. Not farther over to the other side than this.
+const other=.25
 // The core takes the balance away in one tick. A body needs a fifth of a second for it:
 // seat and lean as they would be without the last blow, handed over to what they are.
-export function balanceAt(events:readonly Told[],tick:number,s:Float32Array){
+// From 37 on his weight is a part of the physics, and a landing takes some of it in one tick without a word: his hips and his head were thrown over in the picture of the touch.
+// There he comes after it within a sixth of a second, whatever it was.
+export function balanceAt(events:readonly Told[],tick:number,s:Float32Array,revision=0){
+ if(revision>=37)return {seat:steady(s,St.Seat),lean:steady(s,St.Lean)}
  let seat=s[St.Seat],lean=s[St.Lean],back=0,tilt=0
+ // From riding 37 on the event says how he sat before it, in u and v. What came after it is then known too, and nothing is guessed.
+ let sits=seat,leans=lean,after=0
  // A landing can take it twice in the same tick, and then both of them come little by little: with the last one alone he fell 3 cm in that tick.
  for(let i=events.length-1;i>=0;i--){
   const e=events[i],t=(tick-e.tick)/120
   if(t<0||e.type!==H.Unseated)continue
   if(t>.3)break
   const much=(e.value??0)/1.7,left=1-smooth((t+1/120)/.26)
+  if(e.v){
+   sits=1-(1-sits)*Math.exp(SEAT*(t-after));leans*=Math.exp(LEAN*(t-after));after=t
+   seat+=left*(e.v-sits);lean+=left*((e.u??0)-leans);sits=e.v;leans=e.u??0;continue
+  }
   // Undo what has come back since, then the blow.
-  const then=Math.min(1,1-(1-s[St.Seat])*Math.exp(SEAT*t)+back),was=clip(s[St.Lean]*Math.exp(LEAN*t)+tilt,-1,1),lost=Math.min(1,then+much)-then,went=clip(was-(e.side||1)*much*1.7,-1,1)-was
+  const then=Math.min(1,1-(1-s[St.Seat])*Math.exp(SEAT*t)+back),is=s[St.Lean]*Math.exp(LEAN*t),end=Math.sign(is),far=Math.abs(is)>.98
+  const held=(x:number)=>far?end*Math.min(1,Math.max(-other,end*x)):clip(x,-1,1),was=held(is+tilt),lost=Math.min(1,then+much)-then,went=held(was-(e.side||1)*much*1.7)-was
   seat+=left*lost;lean+=left*went;back+=lost;tilt+=went
  }
  return {seat,lean}
 }
+// How much of him goes by his own weight, from riding 37 on: all of him from the moment in which the horse stops, bucks or jumps aside,
+// and the drawn seat again when that is over.
+export function thrownAt(events:readonly Told[],tick:number,revision:number){
+ let much=0;if(revision<37)return much
+ for(let i=events.length-1;i>=0;i--){
+  const e=events[i],t=(tick-e.tick)/120
+  if(t<=0)continue
+  if(t>3)break
+  if(e.type!==H.Unseated&&e.type!==H.Spook&&e.type!==H.Buck&&e.type!==H.RunOut&&(e.type!==H.Refusal||e.side))continue
+  much=Math.max(much,smooth(t/.15)*(1-smooth((t-lasts[e.type]+.1)/.5)))
+ }
+ return much
+}
 // Undefined when nothing is the matter, and then nobody touches the seat.
-export function joltAt(events:readonly Told[],tick:number,s:Float32Array,revision:number):Jolt|undefined{
+// by: how much of him goes by its own weight already (ride-carried.ts). Then only what he does himself is left of a stumble or a slip.
+const happens=['pelvis','chest','ahead','rise','across','tip','bend'] as const
+const left=(p:Part,by:number)=>{if(by)for(const k of happens)if(p[k])p[k]=p[k]!*(1-by);return p}
+export function joltAt(events:readonly Told[],tick:number,s:Float32Array,revision:number,by=0):Jolt|undefined{
  const m=blank(),now=revision>=22;let any=false
  for(let i=events.length-1;i>=0;i--){
   const e=events[i],t=(tick-e.tick)/120
@@ -163,20 +192,20 @@ export function joltAt(events:readonly Told[],tick:number,s:Float32Array,revisio
   if(t>12)break
   if(t>(lasts[e.type]??0))continue
   const v=e.value??0,side=e.side??0
-  if(e.type===H.Unseated)add(m,unseated(t,v,side||1))
-  else if(e.type===H.Spook)add(m,spook(t,v,side||1))
-  else if(e.type===H.Buck)add(m,buck(t,v))
-  else if(e.type===H.Stumble)add(m,stumble(t,v,(e.limb??1)<2?-1:1))
-  else if(e.type===H.Slip)add(m,slip(t,v,side||(((e.limb??0)<2)?-1:1)))
-  else if(e.type===H.Refusal&&!side)add(m,stop(t,now?.85:.7,e.tick%2?1:-1))
+  if(e.type===H.Unseated)add(m,left(unseated(t,v,side||1),by))
+  else if(e.type===H.Spook)add(m,left(spook(t,v,side||1),by))
+  else if(e.type===H.Buck)add(m,left(buck(t,v),by))
+  else if(e.type===H.Stumble)add(m,left(stumble(t,v,(e.limb??1)<2?-1:1),by))
+  else if(e.type===H.Slip)add(m,left(slip(t,v,side||(((e.limb??0)<2)?-1:1)),by))
+  else if(e.type===H.Refusal&&!side)add(m,left(stop(t,now?.85:.7,e.tick%2?1:-1),by))
   else if(e.type===H.RunOut){
    const past=events.find(q=>q.type===H.Refusal&&q.tick>=e.tick&&q.tick<=tick),end=past?(tick-past.tick)/120:t-1.2
-   add(m,runOut(smooth(t/.24)*(1-smooth(end/.55)),side||1))
+   add(m,left(runOut(smooth(t/.24)*(1-smooth(end/.55)),side||1),by))
   }else continue
   any=true
  }
  if(now){
-  const {seat,lean}=balanceAt(events,tick,s)
+  const {seat,lean}=balanceAt(events,tick,s,revision)
   if(seat<.72||Math.abs(lean)>.16){add(m,hanging(seat,lean));any=true}
  }
  return any?bounded(m):undefined
@@ -187,6 +216,8 @@ export function joltAt(events:readonly Told[],tick:number,s:Float32Array,revisio
 // since it came back.
 export type Iron={free:number,since:number,found:number}
 const none:readonly Iron[]=[0,1].map(()=>Object.freeze({free:0,since:Infinity,found:Infinity}))
+// His horse goes down with him: the boots come out as soon as the saddle goes from under him.
+export const slipsOut=(t:number):readonly Iron[]=>t<.22?none:[0,1].map(()=>({free:smooth((t-.22)/.16),since:t-.22,found:Infinity}))
 export function ironsAt(events:readonly Told[],tick:number,s:Float32Array,revision:number):readonly Iron[]{
  if(revision<22)return none
  const lost=s[St.Irons];let any=lost>0

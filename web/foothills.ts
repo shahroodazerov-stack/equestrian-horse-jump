@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {stops} from '../content/circuit'
 import {clip,mesh,rand,V} from './mesh'
 
 const {sin,cos,PI,floor}=Math
@@ -73,7 +74,7 @@ function foliage(){
 type Light={sun:T.Vector3,key:number,fog:number,soft:boolean,late:boolean}
 export function foothills(sky:T.Group,site:number,night:boolean,light:Light,low:boolean){
  // The desert, the glass roof and the indoor hall have no forested backdrop.
- if(site===5||site===7||site===8)return
+ if(site===5||site===7||site===8||stops[site]?.hall)return
  const ridge=sky.getObjectByName('Distant ridge 2') as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>
  // Attica's fallback cuts silhouettes out of the top of the hill.
  // Once the trees are separate geometry, keep all the soil under them.

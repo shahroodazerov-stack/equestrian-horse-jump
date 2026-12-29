@@ -93,7 +93,7 @@ export function stones(root:T.Object3D,r:Relief,keep:readonly Spot[],sun:T.Vecto
   if(Math.hypot(x-X,z-Z)<5)return;X=x;Z=z
   for(const {k,o,own} of rows){let n=0,y0=1e9,y1=-1e9;const from=k.from?.[e]??-1,to=k.to[e];for(const m of own){const d=Math.hypot(m.elements[12]-x,m.elements[14]-z),y=m.elements[13];if(d>=from&&d<to){o.setMatrixAt(n++,m);y0=Math.min(y0,y);y1=Math.max(y1,y)}}o.count=n;o.boundingSphere!.set(new T.Vector3(x,n?(y0+y1)/2:0,z),to+3+(n?(y1-y0)/2:0));o.instanceMatrix.needsUpdate=true}
  }
- choose(c.spawn[0],-c.spawn[1]);walk.step=choose
+ choose(c.spawn[0],-c.spawn[1]);walk.step=choose;root.addEventListener('removed',()=>{if(walk.step===choose)walk.step=undefined})
  if(!rings.length)return
  // One flat square of water for each stone that breaks the surface.
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,0,-1,1,0,-1,-1,0,1,1,0,1],3));g.setIndex([0,2,1,1,2,3])

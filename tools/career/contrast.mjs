@@ -15,7 +15,7 @@ p.setDefaultTimeout(60000)
 for(const part of ['scene','stable-set'])await p.route(`**/web/${part}.ts*`,r=>r.fulfill({contentType:'text/javascript',body:"export * from '/tests/still-view.ts'"}))
 if(photo!=='own')await p.route('**/venues/*.webp',r=>r.fulfill({contentType:'image/webp',body:readFileSync('public/venues/'+photo)}))
 await p.addInitScript(()=>localStorage.setItem('last-stride-first','1'))
-await p.goto((process.env.BASE||'http://127.0.0.1:5361/')+'?still=/home-wide.webp');await p.waitForSelector('.home')
+await p.goto((process.env.BASE||'http://127.0.0.1:5361/')+'?still=/home-wide.webp');await p.waitForSelector('body:not(.coming) .home')
 const load=f=>p.evaluate(async c=>{const at=f=>performance.getEntriesByType('resource').find(e=>e.name.includes(f)).name,{app}=await import(at('/web/app/state.ts'));app.disk.career=c.career??c},JSON.parse(readFileSync(f,'utf8')))
 const career=()=>p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='career';document.getElementById('ui').append(b);b.click()})
 const round=(status,faults,time)=>p.evaluate(async([status,faults,time])=>{

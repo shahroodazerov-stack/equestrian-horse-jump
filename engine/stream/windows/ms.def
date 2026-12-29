@@ -1,0 +1,5 @@
+; Microsoft's compiler under its new name, for the linker.
+LIBRARY d3dcompiler_ms.dll
+EXPORTS
+ MsCompile==D3DCompile
+ MsCreateBlob==D3DCreateBlob

@@ -32,12 +32,14 @@ export function second(program){
   for(const d of [base,...all])for(const at of [join(d,'game'),join(d,secondName,'game')])if(own&&mark(at)===own&&inSecond.every(n=>existsSync(join(at,n))))return at
  }
 }
+// Nothing from elsewhere is in the page, so its threads may share memory (web/engine/engine.ts).
+export const alone={'cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'require-corp','cross-origin-resource-policy':'same-origin'}
 export async function answer(roots,request){
  const files=[roots].flat().map(root=>locate(root,request.url))
  if(!files[0]||request.method!=='GET')return new Response('Not found',{status:404})
  for(const file of files)try{
   const body=await readFile(file)
-  return new Response(body,{headers:{'content-type':kinds[extname(file).slice(1)]??'application/octet-stream','content-length':String(body.length),'content-security-policy':policy,'x-content-type-options':'nosniff','cache-control':'no-cache'}})
+  return new Response(body,{headers:{'content-type':kinds[extname(file).slice(1)]??'application/octet-stream','content-length':String(body.length),'content-security-policy':policy,'x-content-type-options':'nosniff','cache-control':'no-cache',...alone}})
  }catch{}
  return new Response('Not found',{status:404})
 }

@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "sim": "bash tools/compile.sh",
+    "keep": "tsx tools/keep.mjs && node tools/pack.mjs",
     "build": "tsc && vite build --base=./ && node tools/pack.mjs",
     "test": "node tools/tests.mjs",
     "serve": "vite preview --port 3000 --host 0.0.0.0"
@@ -30,5 +31,12 @@
     "typescript": "5.9.3",
     "vite": "7.2.2"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "draco3dgltf": "1.5.9",
+    "sharp": "0.35.6"
+  }
 }

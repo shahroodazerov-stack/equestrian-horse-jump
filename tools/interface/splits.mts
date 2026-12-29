@@ -31,7 +31,8 @@ process.env.RIDE22??=root+`public/ride${version}.wasm`
 if(!existsSync(process.env.RIDE22))throw Error('There is no '+process.env.RIDE22)
 export function courses(){
  const all=new Map<string,Course>()
- stops.forEach((_,site)=>{for(const c of [...coursesAt(site),...[dash(site),nightAt(site)].flatMap(c=>c??[])])if(c.mode===0||c.mode===3){all.set(c.id,c);if(shortened(c)){const j=cut(c);all.set(j.id,j)}}})
+ // A course knows its ring by its place: without it the rider would turn at the rail of an ordinary field.
+ stops.forEach((stop,site)=>{for(const bare of [...coursesAt(site),...[dash(site),nightAt(site)].flatMap(c=>c??[])])if(bare.mode===0||bare.mode===3){const c:Course={...bare,circuit:bare.circuit??{site,mount:0,sand:stop.sand}};all.set(c.id,c);if(shortened(c)){const j=cut(c);all.set(j.id,j)}}})
  return [...all.values()].filter(c=>new RegExp(process.env.ONLY??'').test(c.id))
 }
 const kinds=['beginner','good','near'] as const

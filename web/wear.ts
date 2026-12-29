@@ -1,19 +1,24 @@
 import * as T from 'three'
+import {decoded} from './view/textures'
 
 // Marks of use for everything painted. The grain follows the length of each
 // board, chips and rubs sit on top of it, dust gathers in patches and soil
 // splashes up from the ground. Edges that people and poles knock against
 // lose their paint first.
 const sheet={value:null as T.Texture|null}
+// What splashes up: the colour of the footing of the place, and 1 where it is sand and lies loose (arena/fences-craft.ts sets it).
+export const footing={value:new T.Vector4(.105,.075,.046,0)}
+// Each place has its sand tinted after its photographs (web/light/places.ts), and what lies against a fence is the same sand. As light as before, only of its hue.
+export const footingHue={value:new T.Vector3(1,1,1)}
 let waiting:Promise<void>|undefined
-export const loadWear=()=>waiting??=new T.TextureLoader().loadAsync('./wear/wear.webp').then(t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;sheet.value=t},e=>{waiting=undefined;throw e})
+export const loadWear=()=>waiting??=new T.TextureLoader().loadAsync('./wear/wear.webp').then(t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;sheet.value=decoded(t,'./wear/wear.webp')},e=>{waiting=undefined;throw e})
 
 export type Use={grain?:number,chips?:number,grime?:number,splash?:boolean,pole?:boolean,relief?:number}
 export function weathered<M extends T.MeshStandardMaterial>(m:M,{grain=.5,chips=.5,grime=.5,splash=false,pole=false,relief=1}:Use={}):M{
  const n=(v:number)=>v.toFixed(3),before=m.onBeforeCompile
  m.onBeforeCompile=(s,r)=>{
   before.call(m,s,r)
-  s.uniforms.wearMap=sheet
+  s.uniforms.wearMap=sheet;s.uniforms.footing0=footing;s.uniforms.footingHue=footingHue
   s.vertexShader=(pole?'':'attribute vec3 along;\n')+'varying vec3 wearAt,wearN,wearA;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    {
     vec3 size=vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
@@ -23,13 +28,13 @@ export function weathered<M extends T.MeshStandardMaterial>(m:M,{grain=.5,chips=
     wearAt=position*size;wearN=normal/size;wearA=${pole?'vec3(uv,0.)':'along'};
    }`)
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-   uniform sampler2D wearMap;varying vec3 wearAt,wearN,wearA;
+   uniform sampler2D wearMap;uniform vec4 footing0;uniform vec3 footingHue;varying vec3 wearAt,wearN,wearA;
    float wearRough,wearHigh;
    vec3 wearRelief(vec3 N,vec3 P,float h){
     vec3 q0=dFdx(P),q1=dFdy(P),r1=cross(q1,N),r2=cross(N,q0);float det=dot(q0,r1);
     vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);vec3 v=abs(det)*N-g;return dot(v,v)>1e-22?normalize(v):N;
    }`).replace('#include <color_fragment>',`#include <color_fragment>
-   {
+   {vec4 footing_=vec4(footing0.rgb*footingHue,footing0.w);
     ${pole?`
     vec2 wuv=vec2(wearAt.x,wearA.y*.36),gx=dFdx(wuv),gy=dFdy(wuv);
     float off=floor(wearA.y);`:`
@@ -56,7 +61,9 @@ export function weathered<M extends T.MeshStandardMaterial>(m:M,{grain=.5,chips=
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.66,.61,.54)+vec3(.012,.010,.007),dust*.55);
     ${splash?`
     float low_=exp(-max(wearAt.y,0.)*7.5),mud=smoothstep(.52,.86,near_.b*.45+near_.g*.35+low_*.72);
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.075,.046),mud*.62);dust=max(dust,mud);`:''}
+    diffuseColor.rgb=mix(diffuseColor.rgb,footing_.rgb,mud*.62);dust=max(dust,mud);
+    {float y_=max(wearAt.y,0.),grit=.60*near_.b+.40*wide.b,lies=footing_.w*max(smoothstep(.010,.0,y_-.095*grit),clamp(normalize(wearN).y,0.,1.)*smoothstep(.30,.08,y_)*smoothstep(.40,.50,grit));
+    diffuseColor.rgb=mix(diffuseColor.rgb,footing_.rgb*vec3(1.95,1.82,1.60)*(1.+.7*(near_.b-.4)),lies*.94);dust=max(dust,lies);}`:''}
     wearRough=.30*dust+.25*chip+.10*(near_.r-.5);
     wearHigh=(near_.r-.5)*.00042*${n(grain)}*2.-chip*.0006;
    }`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+wearRough,.05,1.);')

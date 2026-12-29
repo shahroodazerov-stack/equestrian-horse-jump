@@ -4,7 +4,7 @@ import {luck,part,Site,type Kit,type Skin} from './kit'
 import {clutter,coolers,crane,crown,eight,fringe,mast,ring,stairhead,tank,type Crown} from './roofs'
 
 const {max,min,round,floor,abs}=Math
-export type Look={W:number,D:number,H:number,seed:number,wall?:number,trim?:number,glass?:number,crown?:Crown,lit?:number,flood?:number,low:boolean,far?:boolean,away?:number}
+export type Look={W:number,D:number,H:number,seed:number,wall?:number,trim?:number,glass?:number,shine?:number,crown?:Crown,lit?:number,flood?:number,low:boolean,far?:boolean,away?:number,bright?:number,steel?:number}
 const night=(o:Look,use:Skin['use'],lit:number,warm:number,power=1)=>({use,lit:o.lit??lit,warm,power,seed:luck(o.seed,7),away:o.away??0})
 export const stained=(h:number,k:number)=>{const f=(s:number)=>min(255,round((h>>s&255)*k));return f(16)<<16|f(8)<<8|f(0)}
 
@@ -130,13 +130,20 @@ export function rising(s:Site,o:Look){
 // ---------------------------------------------------------------- the tall one
 // A square that turns into a square on its corner. Eight long triangles of glass on a plinth.
 export function tall(s:Site,o:Look){
- const {W,H,low}=o,k=s.k,a=W/2,y=54,f=k.skin({form:3,wall:0x7f959e,trim:0x93a8b0,glass:o.glass??0x4a6b7b,shine:.36,storey:4.1,bay:1.52,wide:1.46,tall:3.2,sill:.45,reveal:.03,foot:0,plant:34,blinds:.2,aged:0,...night(o,0,.26,4.2,1.05)}),b=k.skin({form:3,wall:0x8fa0a5,trim:0xb0bcc0,glass:0x6c8088,shine:.3,storey:9,bay:1.2,wide:.8,tall:8.4,sill:.3,foot:10,flood:[0,60,.32,4.6],...night(o,3,0,4.4,1)})
+ const {W,H,low}=o,k=s.k,a=W/2,y=54,f=k.skin({form:3,wall:0x7f959e,trim:0x93a8b0,glass:o.glass??0x4a6b7b,shine:o.shine??.36,storey:4.1,bay:1.52,wide:1.46,tall:3.2,sill:.45,reveal:.03,foot:0,plant:34,blinds:.2,aged:0,...night(o,0,.26,4.2,1.05)}),b=k.skin({form:3,wall:0x8fa0a5,trim:0xb0bcc0,glass:0x6c8088,shine:.3,storey:9,bay:1.2,wide:.8,tall:8.4,sill:.3,foot:10,flood:[0,60,.32,4.6],...night(o,3,0,4.4,1)}),g=o.bright?k.skin({form:3,wall:0xa9bccb,trim:0xc2d1dc,glass:o.bright,shine:.34,storey:4.1,bay:1.52,wide:1.46,tall:3.2,sill:.45,reveal:.03,foot:0,plant:34,blinds:.2,aged:0,...night(o,0,.26,4.2,1.05)}):f
  s.box(-a,a,-a,a,0,y,b);const A:[number,number][]=[[-a,a],[a,a],[a,-a],[-a,-a]],B:[number,number][]=[[0,a],[a,0],[0,-a],[-a,0]]
- for(let i=0;i<4;i++){const j=(i+1)%4,P=(v:[number,number],h:number)=>s.at(v[0],h,v[1]);k.wall([P(A[i],y),P(A[j],y),P(B[i],H)],f,part.face,0xffffff,0,0,W);
+ for(let i=0;i<4;i++){const j=(i+1)%4,P=(v:[number,number],h:number)=>s.at(v[0],h,v[1]);k.wall([P(A[i],y),P(A[j],y),P(B[i],H)],g,part.face,0xffffff,0,0,W);
   // Upside down: its foot is a point, so its bays are counted along the top.
   k.wall([P(B[i],H),P(B[j],H),P(A[j],y)],f,part.face,0xffffff,0,0,W*.707,true)}
- s.solid(eight(a*.8,a*.8,a*.4),0,H,f);s.tube(B,B,H,H+9,f,part.pane,0xa9bcc2,.5);s.round(0,0,[[a*.44,H+3],[a*.44,H+12],[a*.40,H+13]],low?10:18,f,0xc6cdd0);s.lump(-a*.3,a*.3,-a*.3,a*.3,H+13,H+13.5,f,0xeaf0ff,.7)
- mast(s,0,0,H+12,o.D,3,f,0xcfd6d8);for(const e of [-1,1])s.lamp(e*a*.8,H+10,a*.2,0xff2a14,3.2,1)
+ s.solid(eight(a*.8,a*.8,a*.4),0,H,f);s.tube(B,B,H,o.steel?H+3:H+9,f,part.pane,o.steel?0x7d95a8:0xa9bcc2,.5)
+ if(o.steel){
+  // The ring of aerials: three hoops of dark steel on posts, nearly as wide as the roof, stays from it to the mast, and collars up the mast
+  // where one section is bolted on the next.
+  const R=a*.74,n=low?12:26,c=o.steel;for(const [r,y0,y1] of [[R*.96,H+3.4,H+4.8],[R,H+7.2,H+8.8],[R*1.03,H+11.4,H+13.4]])s.round(0,0,[[r,y0],[r,y1]],n,f,c)
+  s.round(0,0,[[a*.34,H],[a*.34,H+9],[a*.22,H+15],[2.6,H+17]],low?8:14,f,stained(c,.8));for(let i=0;i<n;i++){const t=2*Math.PI*i/n,u=Math.cos(t),w=Math.sin(t);s.strut([u*R*.96,H+2,w*R*.96],[u*R*1.03,H+(i%3?13:16.5+3*luck(i,41)),w*R*1.03],i%3?.34:.5,f,c);if(i%4===0)s.strut([u*R,H+12,w*R],[0,H+44,0],.22,f,c)}
+  for(const [y,r] of [[H+27,3.6],[H+44,3.3],[H+62,2.7],[H+80,2.1],[H+97,1.5]])s.round(0,0,[[r*.7,y-.8],[r,y],[r,y+1.5],[r*.7,y+2.3]],low?6:8,f,stained(c,1.15))
+ }else{s.round(0,0,[[a*.44,H+3],[a*.44,H+12],[a*.40,H+13]],low?10:18,f,0xc6cdd0);s.lump(-a*.3,a*.3,-a*.3,a*.3,H+13,H+13.5,f,0xeaf0ff,.7)}
+ mast(s,0,0,H+12,o.D,3,f,o.steel??0xcfd6d8);for(const e of [-1,1])s.lamp(e*a*.8,H+10,a*.2,0xff2a14,3.2,1)
 }
 // ---------------------------------------------------------------- what stands behind
 // Two or three boxes and a roof house. From twelve hundred metres that is what one sees.

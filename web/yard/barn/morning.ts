@@ -10,10 +10,11 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {V,mix,rand} from '../../mesh'
 import {diffuseProbe,equirect,horizonColour,skyDome,skyProbe,type Plate} from '../../photo-sky'
 import {backdrop,type Outside} from './meadow-set'
+import {drawable} from '../../view/drawable'
 
 const {PI,atan2,asin,sin,cos}=Math
 const track={half:1.9,ring:-21,far:-130,post:2.6}         // metres from the door: how wide the track is, where the ring begins and ends
-const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
+const picture=async(url:string)=>{const i=new Image();i.src=url;await drawable(i);return i}
 const kept=new Map<string,Promise<T.Texture>>()
 const photograph=(name:string)=>{if(!kept.has(name))kept.set(name,picture(`./footing/${name}.webp`).then(img=>{const t=new T.Texture(img);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.needsUpdate=true;return t}));return kept.get(name)!}
 const skies=new Map<string,Promise<HTMLImageElement>>(),sheet=(url:string)=>{if(!skies.has(url))skies.set(url,picture(url));return skies.get(url)!}

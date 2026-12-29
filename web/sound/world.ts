@@ -14,7 +14,7 @@ export type Event='ferry'|'ship'|'copter'|'siren'|'bells'|'train'|'plane'|'wings
 const loudness:Record<Event,number>={ferry:-37,ship:-38,copter:-42,siren:-45,bells:-41,train:-40,plane:-43,wings:-39,buoy:-43}
 // `greet` is what one hears first of a place, every time one arrives. An event comes round
 // after about so many seconds, always from the same side: the harbour does not move.
-export type World={greet:Event|Bird,beds?:readonly [Bed,number,number?][],events?:readonly [Event,number,number][]}
+export type World={greet?:Event|Bird,beds?:readonly [Bed,number,number?][],events?:readonly [Event,number,number][]}
 export const worlds:Record<string,World>={
  athens:{greet:'plane',events:[['plane',88,-.4]]},
  aachen:{greet:'bells',events:[['bells',97,.6]]},
@@ -25,14 +25,14 @@ export const worlds:Record<string,World>={
  doha:{greet:'plane',beds:[['city',-57]],events:[['plane',79,.4]]},
  london:{greet:'bells',beds:[['city',-54]],events:[['plane',74,.3],['bells',109,-.6]]},
  hickstead:{greet:'skylark',events:[['plane',101,.2]]},
- versailles:{greet:'bells',beds:[['stream',-55,-.5]],events:[['bells',113,-.5]]},
+ versailles:{greet:'bells',events:[['bells',113,-.5]]},
  chantilly:{greet:'bells',events:[['bells',103,.7]]},
- labaule:{greet:'buoy',beds:[['surf',-57,-.6]],events:[['buoy',61,-.6]]},
+ labaule:{greet:'gull',events:[['plane',109,-.5],['bells',126,.6]]},
  hamburg:{greet:'ship',events:[['ship',76,-.7]]},
+ stgallen:{greet:'bells',beds:[['city',-57]],events:[['bells',109,-.6],['plane',141,.4]]},
  stockholm:{greet:'ship',beds:[['city',-58]],events:[['ship',95,.7],['bells',127,-.5]]},
- stgallen:{greet:'cuckoo',beds:[['cowbells',-52,.6]],events:[['bells',89,-.6]]},
- rotterdam:{greet:'ship',beds:[['city',-58]],events:[['ship',69,.6]]},
- falsterbo:{greet:'buoy',beds:[['surf',-55,.6]],events:[['buoy',53,.7],['ship',131,.5]]},
+ rotterdam:{greet:'blackbird',beds:[['city',-60]],events:[['plane',97,.5]]},
+ falsterbo:{greet:'gull',events:[['plane',109,.4],['ship',173,.6]]},
  wellington:{greet:'plane',events:[['plane',91,-.2]]},
  miami:{greet:'ship',beds:[['surf',-50,.6]],events:[['copter',83,.4],['siren',119,-.7],['ship',149,.7]]},
  newyork:{greet:'ferry',beds:[['harbour',-52,.5],['city',-54,-.3]],events:[['ferry',67,.6],['copter',89,.2],['siren',103,-.6],['buoy',47,.7],['ship',151,.7]]},
@@ -42,14 +42,18 @@ export const worlds:Record<string,World>={
  tokyo:{greet:'copter',beds:[['city',-52]],events:[['copter',109,-.4],['plane',127,.4]]},
  sydney:{greet:'ferry',beds:[['harbour',-57,-.5]],events:[['ferry',97,-.6],['plane',121,.3]]},
  alula:{greet:'hoopoe',beds:[['leaves',-55,.2]]},
- ramatuelle:{greet:'bells',events:[['bells',109,.7]]},
- cascais:{greet:'buoy',beds:[['surf',-54,-.6],['masts',-57,-.5]],events:[['buoy',57,-.6],['ship',133,-.6]]},
- vejer:{greet:'bells',events:[['bells',99,-.7]]},
- barcelona:{greet:'bells',beds:[['city',-55]],events:[['bells',92,.6],['ship',139,-.6]]}
+ ramatuelle:{greet:'copter',events:[['copter',118,-.5],['plane',163,.4]]},
+ cascais:{greet:'gull',beds:[['city',-58]],events:[['plane',97,.6]]},
+ vejer:{greet:'hoopoe',events:[['plane',171,-.3]]},
+ barcelona:{greet:'plane',beds:[['city',-55]],events:[['plane',121,.5],['siren',149,-.6]]}
 }
 // Under a roof one hears the town through the glass, and what has flown in.
 export const halls:Record<string,World>={
  Paris:{greet:'wings',beds:[['nave',-58]],events:[['wings',43,.35],['bells',137,-.5]]},
+ // No birds and no bells: a closed box in the middle of the city.
+ bercy:{beds:[['nave',-61]]},
+ // The runway of the airport is on the other side of the road.
+ palexpo:{greet:'plane',beds:[['nave',-61]],events:[['plane',71,-.5]]},
  Geneva:{greet:'plane',beds:[['nave',-60]],events:[['plane',73,.4]]}
 }
 // Far from any town. What is there of people is far away too.
@@ -66,7 +70,7 @@ export const lands:Record<string,World>={
 export function worldOf(c:Course):World|undefined{
  if(atHome(c)||c.mode===1)return
  const land=landOf(c)?.id;if(land)return lands[land]
- const stop=stops[c.circuit?.site??0];return stop.sides?worlds[stop.place??'']:halls[stop.city]
+ const stop=stops[c.circuit?.site??0];return worlds[stop.place??'']??halls[stop.hall??stop.city]
 }
 export const isEvent=(k:string):k is Event=>k in loudness
 export function aroundOf(c:Course,small=0,rain=0):Layer[]{
@@ -79,7 +83,7 @@ export type Sound={at:number,sound:string,take:number,db:number,pan:number,near:
  // It is in the hall with him, and the hall answers.
  inside:boolean}
 export function greeting(c:Course):Sound|undefined{
- const w=worldOf(c);if(!w)return
+ const w=worldOf(c);if(!w?.greet)return
  const {hall}=placeOf(c),event=isEvent(w.greet),night=c.night&&!event
  // The birds of the place sleep by then. Its crickets do not.
  if(night)return

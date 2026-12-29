@@ -2,6 +2,7 @@
 // a figure, which is enough across the ring and shows as corners beside the lens. So the edges
 // that ought to bend are halved here, and the new point is put where a curve through both ends
 // would pass (the middle of a PN triangle). Nothing is downloaded for it.
+import {kept} from '../engine/kept'
 import type {Shape} from './crowd-pack'
 const {abs,min,round,sign,sqrt}=Math,long=(x:number,y:number,z:number)=>sqrt(x*x+y*y+z*z)
 // The slope of the bare triangles at each place of the surface, three numbers for each. The sheet of slopes holds what
@@ -31,8 +32,11 @@ const known=new WeakMap<Shape,Smooth>()
 export const least=6
 // Which new point an edge has, found by its two ends: a hundred figures have half a million edges.
 const room=1<<15,names=new Int32Array(room),points=new Int32Array(room)
-export function smooth(q:Shape):Smooth{
- const old=known.get(q);if(old)return old
+// `name` says which of the figures it is: these are the same in every ring, and come packed.
+export function smooth(q:Shape,name?:string):Smooth{
+ let s=known.get(q);if(!s)known.set(q,s=name?kept('round '+name,()=>rounded(q)):rounded(q));return s
+}
+function rounded(q:Shape):Smooth{
  const {n,position:P,uv:U,skin:S,face:F,full,joints,point}=q,N=leaning(q),most=Math.min(full.length,room>>1)
  const position=new Int16Array(most*4),uv=new Int16Array(most*2),skin=new Uint8Array(most*8),face=new Int8Array(most*8),index=new Uint32Array(full.length*4),hold=new Float32Array(26),three=[0,0,0];let made=0,k_=0
  // Lids, lips and nostrils were made for a lens close by and stay as they are. So do hair, teeth and glasses.
@@ -66,5 +70,5 @@ export function smooth(q:Shape):Smooth{
   if(cut===1){put(a,x,c);put(x,b,c)}
   else{put(x,b,y);if(far(a,y)<far(x,c)){put(a,x,y);put(a,y,c)}else{put(a,x,c);put(x,y,c)}}
  }
- const out={n:made,position:position.slice(0,made*4),uv:uv.slice(0,made*2),skin:skin.slice(0,made*8),face:face.slice(0,made*8),index:index.slice(0,k_)};known.set(q,out);return out
+ return {n:made,position:position.slice(0,made*4),uv:uv.slice(0,made*2),skin:skin.slice(0,made*8),face:face.slice(0,made*8),index:index.slice(0,k_)}
 }

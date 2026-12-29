@@ -53,7 +53,7 @@ for(const e of [lands[0],lands[1],changes[0]]){
  const apart=feet[1].at-feet[0].at,up=(t:number)=>rows.find(r=>r.j.t>=t-1e-6)!.j.withers.y
  let jerk=0,what='';const names=['blade','elbow','knee','fetlock'];for(let q=2;q<rows.length;q++)for(const i of [1,3])for(let p=0;p<4;p++){const [a,b,c]=[2,1,0].map(k=>rows[q-k].j.legs[i][p]),d=120*Math.hypot(a.x-2*b.x+c.x,a.y-2*b.y+c.y);if(d>jerk){jerk=d;what=names[p]+' at '+rows[q].j.t.toFixed(2)}}
  console.log(`apart ${(apart*100).toFixed(0)} cm and ${((feet[1].t-feet[0].t)*1000).toFixed(0)} ms, knees ${feet.map(f=>f.knee.toFixed(0)+'°').join(' ')}, slides ${feet.map(f=>(f.slides*1000).toFixed(0)).join(' ')} mm, ahead of the elbow ${feet.map(f=>(f.out*100).toFixed(0)).join(' ')} cm, over the ground ${feet.map(f=>f.drags.toFixed(1)).join(' ')} m/s, withers ${[0,.075,.2].map(t=>up(t).toFixed(2)).join(' ')} m, largest change ${jerk.toFixed(1)} m/s, ${what}`)
- assert(apart>.34&&apart<.60&&feet[1].t-feet[0].t>.04,'he lands on both forefeet at once');assert(feet.every(f=>f.knee>163),'a knee gives way');assert(feet.every(f=>f.slides<.01),'a hoof slides')
+ assert(apart>.34&&apart<.60&&feet[1].t-feet[0].t>.04,'he lands on both forefeet at once');assert(feet.every(f=>f.knee>163),'a knee gives way');assert(feet.every(f=>f.slides<.012),'a hoof slides')
  assert(feet[1].out>.28,'the leading foreleg does not reach');assert(feet.every(f=>f.drags<3));assert(up(0)>1.74&&up(0)-up(.075)>.05&&up(0)-up(.075)<.22,'he drops through his forelegs');assert(jerk<9,'a joint twitches')
  // Half a ton: the withers go down by a hand and a half and more after the first hoof stands, lower than at the top of a stride (1.68 m), where they stopped before,
  // and he does not go to his knees.

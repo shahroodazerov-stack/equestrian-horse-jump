@@ -24,7 +24,7 @@ try{
  p.on('pageerror',e=>console.log('PAGE',e.stack?.slice(0,500)));await p.routeWebSocket(/./,()=>{})
  if(process.env.CORE)await p.route('**/'+coreFile(newest(0)),r=>r.fulfill({body:readFileSync(process.env.CORE!),contentType:'application/wasm'}))
  await p.addInitScript(`localStorage.setItem('last-stride-first','1');localStorage.setItem('athens-04',JSON.stringify({quality:${+(process.env.Q??2)}}))`)
- await p.goto((process.env.BASE||'http://127.0.0.1:5197/')+'?graphics=gl');await p.waitForSelector('.home')
+ await p.goto((process.env.BASE||'http://127.0.0.1:5197/')+'?graphics=gl');await p.waitForSelector('body:not(.coming) .home')
  await p.evaluate(`(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.rp=await import(own('/web/app/ride/replay.ts'));await (await import(own('/web/riding-core.ts'))).loadCore(${newest(0)})})()`)
  for(const [k,r] of rides.entries())for(const before of (o.at??'0.9').split(',').map(Number)){
   const at=Math.round(ticks[k].tick-120*before)

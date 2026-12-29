@@ -3,7 +3,7 @@
 // and along the lower edge what a press begins. Every kind of ride has it: without a rank the time
 // is the large thing, after an early end the fence is.
 import {atHome as ownRing} from '../../content/home'
-import {Ends} from '../../content/ride-events'
+import {Ends,Happens} from '../../content/ride-events'
 import {lessons} from '../../content/lessons'
 import {isFirstNight} from './first-class'
 import {counted,say,tr} from '../../content/text'
@@ -118,6 +118,8 @@ function headOf(q:Sheet,at:Standing|undefined,place:number):Head{
  if(r.status!==Ends.Complete){
   // A lesson and a round end at a fence. Whoever retired has no fence to blame.
   if(r.status===Ends.Retired||c.mode===1||!last)return {big:r.status===Ends.Retired?tr`Retired`:tr`Eliminated`,kind:'word'}
+  // He slipped in a turn and went down, away from every fence.
+  if(r.status===Ends.Unsafe&&q.ride.events.some(e=>e.type===Happens.Solid&&e.index<0))return {big:tr`Eliminated`,kind:'word'}
   const fault=q.account.jumps.filter(wrong).at(-1)
   return {big:tr`Fence ${(r.status===Ends.Disobedience||r.status===Ends.Fell||r.status===Ends.Unsafe?fault??last:last).fence}`,kind:'word'}
  }

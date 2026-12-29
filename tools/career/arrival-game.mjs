@@ -21,7 +21,7 @@ try{
  await p.addInitScript(([quality,reduced])=>{localStorage.setItem('last-stride-first','1');localStorage.setItem('athens-04',JSON.stringify({quality,reduced}))},[Number(process.env.QUALITY||3),process.env.REDUCED==='1'])
  const pic=async name=>{await p.screenshot({path:`${out}/${name}.jpg`,type:'jpeg',quality:92,animations:'disabled'});say(name)}
  const ask=(f,a)=>p.evaluate(async([f,a])=>{const {trial}=await import('/web/career/arrival/play.ts');return f==='state'?trial.state:trial[f](a)},[f,a])
- await p.goto(base+'?graphics=gl');await p.waitForSelector('.home',{state:'attached'})
+ await p.goto(base+'?graphics=gl');await p.waitForSelector('body:not(.coming) .home',{state:'attached'})
  await ask('hold',true)
  const press=a=>p.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;document.getElementById('ui').append(b);b.click();b.remove()},a)
  await press('career');await p.waitForSelector('#horsename');await p.locator('#ridername').fill('Robin Sample');await p.locator('#horsename').fill('Paperboat')

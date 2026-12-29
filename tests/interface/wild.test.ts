@@ -35,7 +35,7 @@ for(const c of trails){
  assert.ok(reach(rows,20)!.faults>=20);assert.equal(reach(rows,0),rows[0]);assert.equal(reach(rows,900),undefined)
 }
 // Rides of the scripted riders. The way of a rival on the course is that of a real one.
-const flat=rideOn(course,'flat 6',2),good=rideOn(course,'good, clock',2),far=rideOn(course,'beginner',3),out=rideOn(course,'beginner',4),rows=board(course),place=(r:Ride)=>placeIn(course,rows,markOf(r)!)
+const flat=rideOn(course,'flat 6',2),good=rideOn(course,'good, clock',2),far=rideOn(course,'beginner',3),out={...good,result:{...good.result,status:5}},rows=board(course),place=(r:Ride)=>placeIn(course,rows,markOf(r)!)
 console.log('Burghley: flat out',place(flat)+', a good one',place(good)+', a beginner',place(far),'| board',rows.map(q=>q.out?'out':`${q.faults}/${(course.limit-q.time).toFixed(1)}`).join(' '))
 assert.ok(flat.result.status===1&&!flat.result.score&&flat.result.time<good.result.time-20,'The quicker one is home long before')
 assert.ok(place(flat)>10);assert.ok(place(good)>2&&place(good)<9);assert.ok(place(far)<19)
@@ -53,7 +53,7 @@ const old=JSON.parse(JSON.stringify({...fresh(),rides:[good],best:{[course.id+'-
 // A ride of the career over the same ground does not.
 assert.equal(bestOf({rides:[{...good,c:{...course,entry:{mount:0,rider:0,name:'A',team:'GER',horse:'B'}}} as Ride]},course),undefined)
 // What is broken is dropped, and the rest stays.
-const fine:Kept=[0,330.5],bad={'brave-autumn':fine,'brave-shore':[0,null],'brave-alps':[-1,300],'brave-heather':[0,300,1],'nowhere':[0,300],[trailsBefore.find(c=>c.land==='autumn')!.id]:[0,300],'brave-jungle':'x'}
+const fine:Kept=[0,330.5],bad={'brave-autumn':fine,'brave-shore':[0,null],'brave-alps':[-1,300],'brave-heather':[0,300,1],'nowhere':[0,300],[trailsBefore().find(c=>c.land==='autumn')!.id]:[0,300],'brave-jungle':'x'}
 assert.deepEqual(checked({...fresh(),trails:bad as never}).trails,{'brave-autumn':fine})
 for(const x of [null,7,'x',[],{}])assert.equal(checked({...fresh(),trails:x as never}).trails,undefined)
 assert.deepEqual(rescued({...fresh(),trails:bad as never}).disk.trails,{'brave-autumn':fine})

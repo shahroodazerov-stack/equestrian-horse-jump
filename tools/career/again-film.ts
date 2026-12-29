@@ -20,7 +20,7 @@ try{
  p.on('pageerror',e=>console.log('PAGE',e.stack?.slice(0,600)));p.on('console',m=>{if(m.type()==='error')console.log('error',m.text().slice(0,200))});await p.routeWebSocket(/./,()=>{})
  await p.addInitScript(`localStorage.setItem('last-stride-first','1');localStorage.setItem('athens-04',JSON.stringify({quality:${+(process.env.Q??2)}}))`)
  const text=()=>p.evaluate(`document.querySelector('#ui').innerText.replace(/\\s+/g,' ').trim()`),shot=async(n:string)=>{await p.screenshot({path:`${out}${n}.png`});console.log(n+':',(await text() as string).slice(0,700))}
- await p.goto((process.env.BASE||'http://127.0.0.1:5197/')+'?graphics=gl');await p.waitForSelector('.home')
+ await p.goto((process.env.BASE||'http://127.0.0.1:5197/')+'?graphics=gl');await p.waitForSelector('body:not(.coming) .home')
  await p.evaluate(`(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.w=await import(own('/web/career/watch/watch.ts'));s.disk.career=${saved};const n=document.createElement('button');n.dataset.act='career';document.querySelector('#ui').append(n);n.click()})()`)
  await p.waitForSelector('[data-act=before-ride]',{state:'attached'});await p.waitForTimeout(4000);await p.waitForFunction('!w.busy()');await p.waitForTimeout(1500);await shot('before')
  if(!o.after){

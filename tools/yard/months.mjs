@@ -13,7 +13,7 @@ try{
  await p.routeWebSocket(/./,()=>{})
  // Somebody who has been here before: a new player would get the first minute.
  await p.addInitScript(()=>localStorage.setItem('last-stride-first','1'))
- await p.goto(base);await p.waitForSelector('.home')
+ await p.goto(base);await p.waitForSelector('body:not(.coming) .home')
  await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.K=await import(own('/web/career.ts'));window.S=await import(own('/web/yard/shelf.ts'));window.I=await import(own('/web/yard/waiting.ts'));window.G=await import(own('/web/yard/foal.ts'))})
  const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;document.querySelector('#ui').firstElementChild.append(b)}b.click()},a)
  const home=async()=>{for(let i=0;i<8&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(60)}}

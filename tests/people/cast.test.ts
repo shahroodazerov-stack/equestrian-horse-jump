@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {schooling} from '../../content/courses'
 import {coursesAt,stops,visit} from '../../content/circuit'
-import {floorAt} from '../../content/small'
+import {flank,floorAt,inside} from '../../content/small'
 import {calendar} from '../../content/season-plan'
 import {Happens,St,stateSize} from '../../content/ride-events'
 import {atTheOwnersRail,atWork} from '../../web/people/crowd-jobs'
@@ -30,14 +30,14 @@ for(const p of packs){
 // and nearer still she left the picture within two seconds.
 assert.equal(wayOf.length,stops.length);let beside=0
 for(let s=0;s<stops.length;s++){
- const c=visit(coursesAt(s).includes(schooling)?schooling:coursesAt(s)[0],s,0,stops[s].sand),half=floorOf(c).half,l=atWork(c).filter(g=>isStar(g.job)||g.job==='groom'||g.job==='vet'),gate=entryOf(c)
+ const c=visit(coursesAt(s).includes(schooling)?schooling:coursesAt(s)[0],s,0,stops[s].sand),f=floorOf(c),behind=(g:{x:number,z:number})=>f.outline?-inside(f,g.x,g.z):Math.abs(g.x)-f.half-1,l=atWork(c).filter(g=>isStar(g.job)||g.job==='groom'||g.job==='vet'),gate=entryOf(c)
  for(const who of ['tomek','hanneke'])assert(l.some(g=>g.job===who),`${stops[s].name}: ${who} has not come`)
- for(const g of l){const down=g.job==='hanneke'&&Math.abs(g.x)>half+1.6;assert(down?Math.abs(g.x)<half+2.2&&-c.spawn[1]-g.z>=22&&-c.spawn[1]-g.z<=31&&Math.sign(g.x)===Math.sign(c.spawn[0]):Math.abs(g.x-gate)>=2.28&&g.z>60.4,`${stops[s].name}: ${g.job} is in the way`);if(down)beside++;for(const o of l)assert(o===g||Math.hypot(o.x-g.x,o.z-g.z)>.8,`${stops[s].name}: ${o.job} stands in ${g.job}`)}
+ for(const g of l){const down=g.job==='hanneke'&&g.z<58;assert(down?behind(g)>.6&&behind(g)<1.2&&-c.spawn[1]-g.z>=22&&-c.spawn[1]-g.z<=31&&Math.sign(g.x)===Math.sign(c.spawn[0]):Math.abs(g.x-gate)>=2.28&&g.z>60.4,`${stops[s].name}: ${g.job} is in the way`);if(down)beside++;for(const o of l)assert(o===g||Math.hypot(o.x-g.x,o.z-g.z)>.8,`${stops[s].name}: ${o.job} stands in ${g.job}`)}
  assert(s===0||wayOf[s]!==wayOf[s-1],'Two stops that follow each other look the same')
 }
 assert.equal(new Set(wayOf).size,ways.length);assert(ways.filter(w=>w.some(p=>p.job==='hanneke'&&p.rail)).length>=3&&ways.every(w=>w.some(p=>p.job==='tomek'&&!p.rail)),'Hanneke is seen at the start in three of five, Tomek is at the gate')
 // No flag of the start line stands before her in the first picture of a ride, whatever the course.
-for(const k of stops.keys())for(const q of coursesAt(k)){const c=visit(q,k,0,stops[k].sand);if(c.mode!==0&&c.mode!==3||c.land)continue;const h=atWork(c).find(g=>g.job==='hanneke');if(h&&Math.abs(h.x)>45.6)assert(!behindFlag(c,h.x,-h.z),`${stops[k].name} ${c.id}: she stands behind a flag of the start line`)}
+for(const k of stops.keys())for(const q of coursesAt(k)){const c=visit(q,k,0,stops[k].sand);if(c.mode!==0&&c.mode!==3||c.land)continue;const h=atWork(c).find(g=>g.job==='hanneke');if(h&&h.z<58)assert(!behindFlag(c,h.x,-h.z),`${stops[k].name} ${c.id}: she stands behind a flag of the start line`)}
 console.log('Hanneke stands beside the first strides at',beside,'of',stops.length,'stops');assert(beside>=stops.length*.5)
 // Whoever has not come is not there.
 const c=visit(schooling,1,0,false);present({hanneke:'cold'});assert.deepEqual(atWork(c).filter(g=>isStar(g.job)).map(g=>g.job),['hanneke']);present()
@@ -63,9 +63,9 @@ const fall=(t:number)=>at({[St.Down]:t,[St.DownSide]:1},Infinity,[{type:Happens.
 assert(fall(.8).tomek.w.mount>.5&&fall(1.4).tomek.w.over>.6);assert(climb.there<sitsUp&&fall(2.2).tomek.forth>.9);for(const t of [.5,1.2,2,3,5,8]){const q=fall(t);assert(!q.tomek.w.clapA&&!q.hanneke.w.clapA)}assert(fall(1.4).hanneke.w.ready>.7&&fall(1.4).hanneke.face.hurt>.5)
 // Philippa comes only when she is named. Then she stands at the rail by herself, between two posts,
 // on the other side of the ring from the one the ride begins on, and nobody is close to her.
-const row=(z:number,k:number):Guest=>({x:(k%2?1:-1)*45.7,y:0,z:z+k*.6,yaw:Math.PI,size:1,phase:k,shade:1,sheet:'standing',cloth:0,mirror:false,tilt:0,packed:.8,sky:1}),stand=[-50,0].flatMap(z=>Array.from({length:80},(_,k)=>row(z,k)))
+const own=floorOf(c),row=(z:number,k:number):Guest=>({x:flank(own,k%2?1:-1,z+k*.6,.7)??(k%2?1:-1)*45.7,y:0,z:z+k*.6,yaw:Math.PI,size:1,phase:k,shade:1,sheet:'standing',cloth:0,mirror:false,tilt:0,packed:.8,sky:1}),stand=[-50,0].flatMap(z=>Array.from({length:80},(_,k)=>row(z,k)))
 present();assert.equal(atTheOwnersRail(c,stand),undefined);present({philippa:'rest'});const seat=atTheOwnersRail(c,stand)!
-assert(Math.abs(Math.abs(seat.her.x)-45.72)<.01&&seat.her.x*c.spawn![0]<=0&&Math.abs(seat.her.z)<54,'She does not stand at the rail across from the start');{const q=(seat.her.z+60)/(120/44);assert(Math.abs(q-Math.round(q))>.24,'A post of the rail is in front of her')}
+assert(Math.abs((own.outline?-inside(own,seat.her.x,seat.her.z):Math.abs(seat.her.x)-own.half-1)-.72)<.01&&seat.her.x*c.spawn![0]<=0&&Math.abs(seat.her.z)<54,'She does not stand at the rail across from the start');{const q=(seat.her.z+60)/(120/44);assert(Math.abs(q-Math.round(q))>.24,'A post of the rail is in front of her')}
 assert(seat.list.length<stand.length&&seat.list.every(q=>Math.hypot(q.x-seat.her.x,q.z-seat.her.z)>1.5),'Somebody stands close to her')
 const sits=natures([seat.her],[],0)[0];for(const down of [0,1,4]){const s=new Float32Array(stateSize);s[0]=6000;s[4]=6;s[19]=-1;s[24]=3;if(down)s[64+2]=s[0]-120*down;part(sits,50,soul.read(s,Infinity,tell),o);let read=0;for(let i=0;i<o.count;i++)if(list[o.pose[i]]==='philippa list')read+=o.weight[i];if(down===1)assert(read>.4&&o.pitch<-.1,'She does not look down at the list')}
 // The day shows in the face.

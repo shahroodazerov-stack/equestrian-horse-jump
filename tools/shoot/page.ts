@@ -1,16 +1,20 @@
+import {settled} from '../../web/engine/render/pieces'
 // The part of shoot.mjs and quick.mjs that runs in the page. It asks the game
 // for one state and one camera and hands back the finished picture.
 import {crowded,most} from './units'
 import * as T from 'three'
+import {loadEngine} from '../../web/engine/engine'
 import {gameView} from '../../web/scene'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
+import {loosely} from '../riding/loose'
 import {look as grade} from '../../web/broadcast'
 import {travel} from '../../web/travel'
 import {hang} from '../../web/wardrobe'
 import {nearSettled} from '../../web/near-trees'
 import {prizeFace} from '../../web/faces/prize'
 import {hymnFace} from '../../web/faces/close-up'
+import {loadEngine} from '../../web/engine/engine'
 import {loadRider} from '../../web/rider'
 import {kitOf} from '../../web/people/ride-rivals'
 import {castFor} from '../../web/faces/rival'
@@ -35,11 +39,12 @@ import * as school from './school'
 import {study} from '../../web/horse/pace-change'
 import {told} from '../../web/people/crowd-mood'
 import {tellOf} from '../../web/people/feature'
+import {landingOf} from '../../web/horse/feature'
 // 200 and on are the courses across the country, 300 and on their parts in the field school.
 const countryOf=(site:number)=>site>=300?stretches[site-300]:trails[site-200]
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={scene?:string[],prize?:number[],who?:number,rival?:string[],course?:string,hour?:number[],round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Ask={falls?:number,scene?:string[],prize?:number[],who?:number,rival?:string[],course?:string,hour?:number[],round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={preset?:keyof typeof presets,frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
@@ -67,8 +72,11 @@ function slowest(r:any,settle:()=>void){
 
 export async function open(canvas:HTMLCanvasElement){
  // Lettering on boards waits for its typeface, or the first picture differs.
+ // The engine as the game has it.
+ await loadEngine()
  await Promise.all([600,700].map(w=>document.fonts.load(w+' 20px "Barlow Condensed"').catch(()=>[])))
  for(const [file,load] of Object.entries(added))try{await load()}catch(e){console.error(file.slice(6)+' is missing in this picture: '+(e as Error).message)}
+ await loadEngine() // as the game does before it builds anything
  const view=await gameView(canvas),cut=cropper(view)
  const {contrast,colour}=grade
  const riding=await cores?.(),wasm=riding?await riding.loadCore(riding.ratedVersion??(typeof riding.newest==='function'?riding.newest(0):riding.newest)):await plain()
@@ -125,14 +133,14 @@ export async function open(canvas:HTMLCanvasElement){
   const next=[ask.course,hour,site,night,evening,mount,ring,low,rich,ask.weather,ask.turn,ask.rider,ask.saved?.id,round,way.preset,ask.who,ask.rival].join()
   if(next!==key){
    key='';visited.clear()
-   // A small hall has courses of its own, the practice tracks do not fit into it.
-   const hall=floors[site]?coursesAt(site)[ring??0]:undefined
+   // A small hall and a ring with a shape of its own have courses of their own, the practice tracks do not fit into them.
+   const venue=site>99&&site<200?site-90:site===10||site===11?-1:site,hall=floors[venue]?coursesAt(venue)[ring??0]:undefined
    run=hall?(rides_[hall.id]??=new Run(wasm,hall,0,1)):site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(countryOf(site),mount%3)):ring===undefined?round?whole():arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
    if(ask.course)run=played[[ask.course,mount,ask.rider].join()]??=await play(homely(ask.course,site),mount,ask.rider??['good'])
-   else if(ask.rider)run=played[[site>=200?site:ring,mount,ask.rider].join()]??=await play(hall??(site>=200?countryOf(site):ring===undefined?schooling:tracks[ring]),mount,ask.rider)
+   else if(ask.rider)run=played[[site>=200?site:hall?'at '+venue:'',ring,mount,ask.rider].join()]??=await play(hall??(site>=200?countryOf(site):ring===undefined?schooling:tracks[ring]),mount,ask.rider)
    if(ask.saved){const d=ask.saved;run=played[d.id]??=new Run(await core(d.version),d.c,d.horse,d.help,d.fatigue,d.start,d)}
    // Bypass the software compaction so this matches a real GPU.
-   let place:Course=site>=200?countryOf(site):site===11?xc:site===10?test.c:visit((ask.saved&&courseAt(site,ask.saved.c.id))??hall??(ring===undefined?schooling:tracks[ring]),site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
+   let place:Course=site>=200?countryOf(site):site===11?xc:site===10?test.c:visit((ask.saved&&courseAt(site,ask.saved.c.id))??hall??(ring===undefined?schooling:tracks[ring]),site>99?site-90:site,mount,site>99?stops[site-90].sand:night?stops[site].sand:site>=5,night,evening)
    if(ask.course)place=homely(ask.course,site)
    // The weather hangs on the course. A ride without water is built as ever.
    if(ask.weather||ask.turn){
@@ -149,6 +157,8 @@ export async function open(canvas:HTMLCanvasElement){
    await travel(place)
    lap('load the venue')
    view.prepare(place,mount%3,low,rich&&!low,false,preset)
+   // What is drawn of a mesh from here is chosen by itself, once its pieces are made.
+   await settled()
    lap('build the venue')
    key=next
   }
@@ -165,7 +175,8 @@ export async function open(canvas:HTMLCanvasElement){
   view.actor.way.ride=run.version>=22||site>=200?run.rec:undefined
   // The public knows the same, and what goes on around the ride.
   const heard=ask.saved?tellOf(run):undefined,scene=ask.scene?{what:ask.scene[0] as 'arrives'|'prizes',age:Number(ask.scene[1]),...(ask.scene[0]==='arrives'?{sees:Number(ask.scene[1])}:{greeted:Number(ask.scene[2]??99),...(ask.scene[3]?{wins:[Number(ask.scene[3]),Number(ask.scene[4])] as const,quiet:ask.scene[5]==='hymn',lap:ask.scene[5]==='lap'?Number(ask.scene[1])-Number(ask.scene[4])-3:-1}:{})})}:undefined;told.of=()=>heard;told.scene=()=>scene
-  run.seek(tick)
+  if((ask.saved as {loose?:boolean}|undefined)?.loose)loosely(run)
+  run.seek(tick);view.actor.way.crash=run.crash
   let s=run.s
   study.off=!!ask.before
   // Ride on until this many metres are left to a numbered jump.
@@ -211,17 +222,22 @@ export async function open(canvas:HTMLCanvasElement){
   const light=view.scene.userData,lit=look?.[2]??1
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}
   // The horse carries itself as in this ride, where it knows how to.
-  const own=(view.actor as any).way;if(own&&!ask.feel)own.ride=run.rec
+  const own=(view.actor as any).way;if(own&&!ask.feel){own.ride=run.rec;run.seek(s[0]);own.landed=landingOf(run)?.footing;own.footed=run.footing;own.crash=run.crash}
   // The face of the prize-giving: place, and seconds since the name fell. Place 0 is the winner in the hymn.
   if(ask.prize)view.actor.root.userData.mien=ask.prize[0]?prizeFace(ask.prize[1]+3,ask.prize[1],ask.prize[0],run.course.entry?.name??''):hymnFace(ask.prize[1],run.course.entry?.name??'');else delete view.actor.root.userData.mien
   // A still, however few frames it gathers.
   view.optics.still=true
   view.reset();view.land.clear();run.restoreFooting(view.land.footing!.stepAt)
   view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
-  const go=()=>view.draw(s,1/120,s[0]/120,cam,!!calm,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails)
+  // He falls here, whatever this ride says. At the end of a ride that he has lost by a slip or a stumble it is that fall. What went before is drawn first, so that he falls with the speed of his legs.
+  if(ask.falls!==undefined&&own){
+   const at=s[0],index=s[24];for(const t of [at-2,at-1]){run.seek(t);view.actor.pose(run.s,t/120,0,Infinity,false,run.prepared,run.leanAt(run.s),run.lookAt(),run.rec.version,run.shoesAt())}
+   run.seek(at);s=run.s.slice();if(s[29]!==5)own.ride={...run.rec,events:[...run.rec.events.filter(e=>e.tick<=at),{type:14,tick:at,index,limb:3,value:0}]};s[29]=5
+  }
+  const go=()=>view.draw(s,1/120,s[0]/120+(ask.falls??0),cam,!!calm,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails)
   if(eye?.gate){
    const [n,ahead,up,side,fov,aim=.6]=eye.v,g=run.course.g[n%run.course.g.length],[u,v]=g.d
-   const y=run===field?terrain(g.p[0],g.p[1]):0
+   const y=run===field?terrain(g.p[0],g.p[1]):run.course.mode===2?relief(run.course).height(g.p[0],g.p[1]):0
    eye={world:true,v:[g.p[0]-u*ahead+v*side,up+y,-(g.p[1]-v*ahead-u*side),g.p[0],aim+y,-g.p[1],fov]}
   }
   if(herd){
@@ -235,21 +251,25 @@ export async function open(canvas:HTMLCanvasElement){
   }
   const lens=eye&&new T.PerspectiveCamera(eye.v[6],innerWidth/innerHeight,.03,1800)
   if(eye?.title)lens!.setViewOffset(innerWidth,innerHeight,-innerWidth*(tall?.117:.191),tall?innerHeight*.248:0,innerWidth,innerHeight)
-  const end=run.s[0],still=at_||title
+  const end=run.s[0],still=at_||title||ask.falls!==undefined
   const aim=()=>{
    if(!eye||!lens)return
    const e=eye.v,o=(ask.saved||ask.feel?.[0]===30)&&from||s,fx=Math.sin(o[3]),fz=-Math.cos(o[3])
    const at=(d:number,u:number,l:number):[number,number,number]=>eye!.world?[d,u,l]:[o[1]+fx*d-fz*l,o[33]+u,-o[2]+fz*d+fx*l]
    lens.position.set(...at(e[0],e[1],e[2]));lens.lookAt(...at(e[3],e[4],e[5]))
    const to=at(e[3],e[4],e[5])
+   // The picture begins as far from the lens as it does in the game (web/scene.ts). Three centimetres left so few steps of depth for the
+   // far end of a ring that windows and letters there sank into their walls.
+   lens.near=Math.min(.22,Math.max(.03,.05*Math.hypot(...to.map((v,i)=>v-lens.position.toArray()[i]))));lens.updateProjectionMatrix()
    view.lend(lens,{focus:Math.hypot(...to.map((v,i)=>v-lens.position.toArray()[i])),aperture:e[7]??.02,...(e[8]?{travel:undefined}:{})})
   }
   Object.assign(window,{again:go,view})
   // A film: ride so many ticks further and draw one picture from a place in the world. For tools/interface/film.mjs.
-  Object.assign(window,{roll(ticks:number,v:number[],from?:number){
+  // beside: the place is counted from the horse, as with eye=.
+  Object.assign(window,{roll(ticks:number,v:number[],from?:number,beside=false){
    if(from!==undefined)run.seek(from)
    for(let i=0;i<ticks;i++)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)})
-   s=over(run.s);eye={world:true,v};aim();go();return canvas.toDataURL('image/jpeg',.96).split(',')[1]
+   s=over(run.s);eye={world:!beside,v};aim();go();return canvas.toDataURL('image/jpeg',.96).split(',')[1]
   }})
   let part:ReturnType<typeof regionOf>|undefined
   const top=way.times===2?watch():undefined
@@ -266,6 +286,8 @@ export async function open(canvas:HTMLCanvasElement){
     // The trees beside the horse arrive after the first look at them.
     go();lap('first draw');await nearSettled();await new Promise(requestAnimationFrame)
    }
+   // Water that mirrors its surroundings took its picture of them before the last trees and boards had come in.
+   view.scene.traverse((o:any)=>o.userData.mirrored?.())
    for(let f=frames-1;f>=0;f--){
     if(!still){
      run.seek(end-stride*f)

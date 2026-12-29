@@ -6,12 +6,13 @@ import {floorOf} from '../../content/small'
 import type {Course} from '../../content/courses'
 import {crewPosts,starsAt,uniform} from './crowd-lane'
 import type {Guest} from './crowd-parties'
+import {twoSteps} from './crowd-walk'
 
 const {abs,atan2,hypot,min,sign,sin,cos,PI}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)}
 type Spot={x:number,z:number}
 // Metres a second, and metres for two steps.
-const pace=1.95,stepLong=1.34
+const pace=1.95
 // From one place to another past the wings of the fences between them.
 export function wayRound(c:Course,from:Spot,to:Spot,but:number):Spot[]{
  const out=[from,to],side=(a:Spot,b:Spot,p:Spot)=>(b.x-a.x)*(p.z-a.z)-(b.z-a.z)*(p.x-a.x)
@@ -48,7 +49,7 @@ export function ringCrew(c:Course|undefined,round:Round,things?:readonly {x:numb
  }
  posts.forEach((p,k)=>{for(const e of [0,1]){
   const n=2*k+e,x=p.x,z=p.z+e*p.step,face=(p.x<0?PI/2:-PI/2)+(e?p.turn:-p.turn)*(p.x<0?1:-1),look=uniform(site,n+site)
-  const g:Guest={x,y:0,z,yaw:face,size:.97+.05*sin(n*3+site),phase:n*1.37+site*.7,shade:1,stand:true,who:27+(n+site)%2,follow:1,sheet:'standing',mirror:false,tilt:0,packed:0,sky:1,job:'hand',...look,going:0,step:0,bends:0}
+  const g:Guest={x,y:0,z,yaw:face,size:.97+.05*sin(n*3+site),phase:n*1.37+site*.7,shade:1,stand:true,who:27+(n+site)%2,follow:1,sheet:'standing',mirror:false,tilt:0,packed:0,sky:1,job:'hand',brisk:true,...look,going:0,step:0,bends:0}
   g.walk=()=>{
    const after=round.over-.5-.45*e;if(after>0)plan();const w=after>0?ways.get(n):undefined
    if(!w){g.x=x;g.z=z;g.yaw=face;g.going=g.bends=0;return}
@@ -56,9 +57,11 @@ export function ringCrew(c:Course|undefined,round:Round,things?:readonly {x:numb
    const a=w.line[i],b=w.line[i+1],l=hypot(b.x-a.x,b.z-a.z)||1,to=atan2(b.x-a.x,b.z-a.z),turn=(from:number,to_:number,q:number)=>from+atan2(sin(to_-from),cos(to_-from))*ease(q)
    g.x=a.x+(b.x-a.x)*left/l;g.z=a.z+(b.z-a.z)*left/l
    // Round a corner, and at the fence, nobody turns on the spot.
-   const next=w.line[i+2];g.yaw=turn(face,to,after/.5);if(next&&l-left<.5)g.yaw=turn(to,atan2(next.x-b.x,next.z-b.z),.5-(l-left));else if(i&&left<.5)g.yaw=turn(atan2(a.x-w.line[i-1].x,a.z-w.line[i-1].z),to,.5+left)
+   const next=w.line[i+2];let way=to;if(next&&l-left<.5)way=turn(to,atan2(next.x-b.x,next.z-b.z),.5-(l-left));else if(i&&left<.5)way=turn(atan2(a.x-w.line[i-1].x,a.z-w.line[i-1].z),to,.5+left)
+   // The first corner may come before he has turned out of his place: then he turns into both at once.
+   g.yaw=turn(face,way,after/.8)
    g.yaw=turn(g.yaw,w.face,(after-all+.35)/.6)
-   g.going=ease(after/.45)*ease((all-after)/.4);g.step=d/stepLong*2*PI+n;g.bends=ease((after-all-.25-.2*e)/.7)*(1-ease((after-all-4.2-.6*e)/.9))
+   g.going=ease(after/.45)*ease((all-after)/.4);g.step=d/(twoSteps(g.phase,true)*g.size)*2*PI+n;g.bends=ease((after-all-.25-.2*e)/.7)*(1-ease((after-all-4.2-.6*e)/.9))
   };g.walk(0);out.push(g)
  }})
  return out
@@ -66,5 +69,5 @@ export function ringCrew(c:Course|undefined,round:Round,things?:readonly {x:numb
 // Two more of them for the pictures of television, web/show/foreground.ts says where.
 export const crewShown=(c:Course|undefined):Guest[]=>!c?.circuit||c.home||c.mode!==0&&c.mode!==3?[]:[0,1].map(i=>{
  const site=c.circuit!.site,n=i+site
- return {x:0,y:-9,z:0,yaw:0,size:.98+.05*i,phase:2.3*i+site,shade:1,stand:true,who:27+n%2,follow:.6,sheet:'standing',mirror:false,tilt:0,packed:0,sky:1,job:'hand',...uniform(site,n),going:0,step:0,bends:0}
+ return {x:0,y:-9,z:0,yaw:0,size:.98+.05*i,phase:2.3*i+site,shade:1,stand:true,who:27+n%2,follow:.6,sheet:'standing',mirror:false,tilt:0,packed:0,sky:1,job:'hand',brisk:true,...uniform(site,n),going:0,step:0,bends:0}
 })

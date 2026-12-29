@@ -108,18 +108,21 @@ function mass(b:Frame,q:ReturnType<typeof trunk>){
  ] as [Vector3,number][]
 }
 const G=9.81,TICK=1/120
-export type Start={x:number,z:number,ground:number,yaw:number,speed:number,side:number,kind:keyof typeof ways,push:number}
+export type Start={x:number,z:number,ground:number,yaw:number,speed:number,side:number,kind:keyof typeof ways,push:number,stopped?:number,aside?:number}
+// Where the fence has weight (web/ride/crash.ts) he goes where he would go: the horse stops and he does not, so over the neck and into it.
+export const into=(s:Start):Start=>s.stopped===undefined?s:{...s,push:clip(.50*s.stopped,1.3,3.1),aside:.55}
 // Where the middle of the hips is at each tick, in the frame of the fall: X along the way
 // of the throw, Y up from the ground, Z to its right.
-type Plan={kind:keyof typeof ways,side:number,yaw:number,stage:(t:number)=>number,path:Float64Array,land:number,origin:Vector3,bends?:Float64Array,reach?:(tick:number)=>void}
+export type Plan={kind:keyof typeof ways,side:number,yaw:number,stage:(t:number)=>number,path:Float64Array,land:number,origin:Vector3,bends?:Float64Array,reach?:(tick:number)=>void}
 export const ticks=400
 // The path is found step by step, and all of it at once is a dropped frame at the very moment
 // when everybody looks. So it is only worked out as far as somebody asks. What comes out is
 // the same whether it was asked for tick by tick or all at once.
+export const toeOf=(kind:keyof typeof ways,p:number)=>ways[kind].toe(p)
 export function planOf(b:Frame,s:Start):Plan{
  // After a stop he goes over the shoulder, past the fence. In the canter he goes on beside
  // the horse, a little apart from it.
- const {kind,side}=s,slow=clip(1-s.speed/4),aside=kind==='over'?mix(1.65,1.75,slow):1.95,forth=kind==='over'?s.push:Math.max(.7,s.speed*.97)
+ const {kind,side}=s,slow=clip(1-s.speed/4),aside=s.aside??(kind==='over'?mix(1.65,1.75,slow):1.95),forth=kind==='over'?s.push:Math.max(.7,s.speed*.97)
  const way=kind==='over'?Math.atan2(aside,forth):0,yaw=s.yaw-side*way,speed=kind==='over'?Math.hypot(aside,forth):forth,rise=kind==='over'?1.15:.45
  const lowest=(q:ReturnType<typeof trunk>)=>Math.max(...mass(b,q).map(([p,r])=>r-p.y))
  const high=1.76,touch=lowest(trunk(kind,side,1)),land=(rise+Math.sqrt(rise*rise+2*G*(high-touch)))/G
@@ -162,7 +165,7 @@ export function planOf(b:Frame,s:Start):Plan{
  }
  return plan
 }
-const still=():Seated=>{const two=()=>[V(),V()],turns=()=>[new Quaternion(),new Quaternion()];return {hip:V(),turn:new Quaternion(),chest:new Quaternion(),face:new Quaternion(),head:V(),shoulders:two(),elbows:two(),wrists:two(),hands:turns(),knees:two(),ankles:two(),feet:turns()}}
+export const still=():Seated=>{const two=()=>[V(),V()],turns=()=>[new Quaternion(),new Quaternion()];return {hip:V(),turn:new Quaternion(),chest:new Quaternion(),face:new Quaternion(),head:V(),shoulders:two(),elbows:two(),wrists:two(),hands:turns(),knees:two(),ankles:two(),feet:turns()}}
 // The joints of a body somewhere in the world. turn is that of the pelvis, chest is counted
 // from it, all other places and turns are those of the world.
 export type Body={hip:Vector3,turn:Quaternion,chest:Quaternion,face:Quaternion,head:Vector3,shoulders:Vector3[],elbows:Vector3[],wrists:Vector3[],hands:Quaternion[],hips:Vector3[],knees:Vector3[],ankles:Vector3[],feet:Quaternion[]}
@@ -183,6 +186,22 @@ export function bent(a:Vector3,b:Vector3,upper:number,lower:number,pole:Vector3,
   const a=top>0?Math.max(0,top-open):Math.min(0,top+open);joint.copy(middle).addScaledVector(out,r*Math.cos(a)).addScaledVector(other,r*Math.sin(a))
  }
  return joint
+}
+// The hand at the end of the forearm `fore`, `high` above where it would lie. z is the axis of the elbow.
+export function palm(fore:Vector3,z:Vector3,ribs:Quaternion,out:number,high:number){
+ const flat=smooth(1-(high+.004)/.12),x=fore.clone(),level=V(-.12,0,.30*out).applyQuaternion(ribs).add(fore).setY(0).normalize()
+ x.lerp(level,flat).normalize();z.addScaledVector(x,-z.dot(x)).normalize()
+ return framed(x,V().crossVectors(z,x),z).multiply(about(Y,out*.42*(1-flat))).multiply(about(X,-out*1.35*flat))
+}
+// The foot under the shin, its toe down by `point`, over ground of that height.
+export function footOf(hip:Vector3,knee:Vector3,ankle:Vector3,turn:Quaternion,point:number,ground:number){
+ const shank=V().subVectors(knee,ankle).normalize(),toe=V().subVectors(knee,hip).normalize();toe.addScaledVector(shank,-toe.dot(shank)).addScaledVector(V(1).applyQuaternion(turn),.12);toe.addScaledVector(shank,-toe.dot(shank)).normalize()
+ const tip=toe.clone().multiplyScalar(Math.cos(point)).addScaledVector(shank,-Math.sin(point))
+ // The toe does not dig in, and a foot that stands stands flat.
+ const least=(ground+.030-ankle.y)/.17,stand=smooth(1-(ankle.y-ground-.082)/.10)*smooth((shank.y-.35)/.4)
+ tip.y=Math.max(tip.y,least,mix(-1,-.10,stand));tip.normalize()
+ const across=V().crossVectors(tip,shank).normalize()
+ return framed(tip,V().crossVectors(across,tip),across)
 }
 // The body t seconds after it has left the saddle. horse is where the horse is now: he
 // looks after it.
@@ -222,9 +241,7 @@ export function fallenAt(b:Frame,plan:Plan,t:number,from:Seated,horse:Vector3,gr
   if(z.lengthSq()<1e-6)z.copy(Z).applyQuaternion(ribs)
   // On the ground the hand lies flat and a little outward, palm down. In the air it hangs
   // from the wrist.
-  const flat=smooth(1-(wrist.y-lie+.004)/.12),x=fore.clone(),level=V(-.12,0,.30*out).applyQuaternion(ribs).add(fore).setY(0).normalize()
-  x.lerp(level,flat).normalize();z.addScaledVector(x,-z.dot(x)).normalize()
-  body.shoulders.push(shoulder);body.elbows.push(elbow);body.wrists.push(wrist);body.hands.push(from.hands[j].clone().slerp(framed(x,V().crossVectors(z,x),z).multiply(about(Y,out*.42*(1-flat))).multiply(about(X,-out*1.35*flat)),free))
+  body.shoulders.push(shoulder);body.elbows.push(elbow);body.wrists.push(wrist);body.hands.push(from.hands[j].clone().slerp(palm(fore,z,ribs,out,wrist.y-lie),free))
   // ---- Leg
   const joint=V(0,0,b.hip*out).applyQuaternion(turn).add(hip),l=(low?w.footLow:w.footHigh)(p),ankle=l.multiplyScalar(leg);ankle.z*=out;ankle.applyQuaternion(turn).add(joint)
   const sole=over(ankle)+.082;if(ankle.y<sole+.03)ankle.y=Math.max(sole,sole+.03*Math.exp((ankle.y-sole-.03)/.03))
@@ -232,14 +249,8 @@ export function fallenAt(b:Frame,plan:Plan,t:number,from:Seated,horse:Vector3,gr
   ankle.y=mix(ankle.y,sole,smooth((p-1.95)/.5));ankle.lerpVectors(from.ankles[j],ankle,free)
   const wide=(low?w.kneeLow:w.kneeHigh)(p),guide=V(mix(1,.45,wide),mix(.10,.15,wide),out*mix(.12,.80,wide)).applyQuaternion(turn);bend(1,j,guide)
   if(free<1){const was=V().subVectors(from.knees[j],V().lerpVectors(joint,from.ankles[j],.5)).normalize();guide.normalize().multiplyScalar(free).addScaledVector(was,1-free)}
-  const knee=bent(joint,ankle,b.thigh,b.shin,guide,over(joint)+.062+deep),shank=V().subVectors(knee,ankle).normalize()
-  const toe=V().subVectors(knee,joint).normalize();toe.addScaledVector(shank,-toe.dot(shank)).addScaledVector(V(1).applyQuaternion(turn),.12);toe.addScaledVector(shank,-toe.dot(shank)).normalize()
-  const point=w.toe(p),tip=toe.clone().multiplyScalar(Math.cos(point)).addScaledVector(shank,-Math.sin(point))
-  // The toe does not dig in, and a foot that stands stands flat.
-  const least=(over(ankle)+.030-ankle.y)/.17,stand=smooth(1-(ankle.y-sole)/.10)*smooth((shank.y-.35)/.4)
-  tip.y=Math.max(tip.y,least,mix(-1,-.10,stand));tip.normalize()
-  const across=V().crossVectors(tip,shank).normalize()
-  body.hips.push(joint);body.knees.push(knee);body.ankles.push(ankle);body.feet.push(from.feet[j].clone().slerp(framed(tip,V().crossVectors(across,tip),across),free))
+  const knee=bent(joint,ankle,b.thigh,b.shin,guide,over(joint)+.062+deep)
+  body.hips.push(joint);body.knees.push(knee);body.ankles.push(ankle);body.feet.push(from.feet[j].clone().slerp(footOf(joint,knee,ankle,turn,w.toe(p),over(ankle)),free))
  }
  return body
 }
@@ -249,12 +260,12 @@ export function fallOf(events:readonly Told[],tick:number,s:Float32Array,down:nu
   const e=events[i];if(e.type!==H.RiderFall||e.tick>tick)continue
   const t=(tick-e.tick)/120,yaw=s[3],a=e.approach??[s[1]-Math.sin(yaw)*s[4]*t,s[2]-Math.cos(yaw)*s[4]*t,yaw,s[4],s[33]]
   // A stop or a stumble throws him forward, everything else off the side.
-  let kind:'over'|'off'='off',push=a[3]
+  let kind:'over'|'off'='off',push=a[3],stopped:number|undefined
   for(let k=events.length-1;k>=0&&e.tick-events[k].tick<150;k--){
    const q=events[k];if(q.tick>e.tick)continue
-   if(q.type===H.Refusal&&!q.side){kind='over';push=clip((q.approach?.[0]??3)*.18,.55,.95);break}
+   if(q.type===H.Refusal&&!q.side){kind='over';stopped=q.approach?.[0]??3;push=clip(stopped*.18,.55,.95);break}
    if(q.type===H.Stumble){kind='over';push=a[3]*.95;break}
   }
-  return {t,tick:e.tick,start:{x:a[0],z:-a[1],ground:a[4],yaw:Math.PI/2-a[2],speed:a[3],side:e.side||side||1,kind,push} as Start}
+  return {t,tick:e.tick,start:{x:a[0],z:-a[1],ground:a[4],yaw:Math.PI/2-a[2],speed:a[3],side:e.side||side||1,kind,push,...stopped===undefined?{}:{stopped}} as Start}
  }
 }

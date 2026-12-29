@@ -15,7 +15,9 @@ export const CHEST='Chest'
 export const legs=['LH','LF','RH','RF'],PASTERN='Pastern'
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Shares of the weight of Spine that go to the front and to the back at this place.
-export const share=(x:number)=>[.92*smooth((x-.06)/.32),.92*smooth((-.02-x)/.40)] as const
+// The breast and the neck in front of the saddle hang on the front one alone: there up to six joints pull where a point has
+// room for four, and a last crumb of Spine pushed the lightest of them out, from one point to the next. The breast cracked.
+export const share=(x:number)=>[.92*smooth((x-.06)/.32)+.08*smooth((x-.38)/.14),.92*smooth((-.02-x)/.40)] as const
 // How much of the weight of Foot goes to the Pastern here: nothing on the horn, all of it four
 // centimetres above the hairline, which falls away towards the heel (coronet in hide.ts).
 export const abovehoof=(x:number,y:number)=>smooth((y-.0725-.40*(x-(x>0?.699:-.710)))/.040)
@@ -54,6 +56,7 @@ export function supple(mesh:T.SkinnedMesh){
   if(slot<0)for(let k=0;k<4;k++)if(!(w.getComponent(i,k)>0))slot=k
   if(slot<0){
    // All four places are taken. The lightest hands over, or the joint itself.
+   if(part>.96){j.setComponent(i,from,two);return}
    let least=from;for(let k=0;k<4;k++)if(w.getComponent(i,k)<w.getComponent(i,least))least=k
    if(least===from||gives<=w.getComponent(i,least)){if(part>.5)j.setComponent(i,from,two);return}
    const lost=w.getComponent(i,least);j.setComponent(i,least,two);w.setComponent(i,least,gives+lost);w.setComponent(i,from,have-gives);return

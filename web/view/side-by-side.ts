@@ -47,7 +47,7 @@ export function sideBySide(at:Place,second:Pair,dist:()=>number,fov:()=>number){
  // The poles of both lanes, for whoever asks by the number of a fence in the ring.
  const poles=(rides:readonly Half[]):Rails=>{
   const n=rides[0].run.course.g.length,of=(i:number)=>i<n?[rides[0].run,i] as const:[rides[1].run,i-n] as const
-  return {at:(i:number,k:number,_:number)=>{const [q,j]=of(i);return q.rails.at(j,k,q.s[0])},wing:(i:number,k:number,_:number)=>{const [q,j]=of(i);return q.rails.wing(j,k,q.s[0])},get history(){return rides[0].run.rails.history||rides[1].run.rails.history}} as unknown as Rails
+  return {at:(i:number,k:number,_:number)=>{const [q,j]=of(i);return q.rails.at(j,k,q.s[0])},wing:(i:number,k:number,_:number)=>{const [q,j]=of(i);return q.rails.wing(j,k,q.s[0])},stand:(i:number,k:number,_:number)=>{const [q,j]=of(i);return q.rails.stand(j,k,q.s[0])},get history(){return rides[0].run.rails.history||rides[1].run.rails.history}} as unknown as Rails
  }
  function draw(rides:readonly [Half,Half],dt:number){
   const rails=poles(rides),width=canvas.width>>1,height=canvas.height,lines=height/at.wide()

@@ -2,7 +2,7 @@
 // poles is one like the other. A wall, water, planks, a gate, casks, brush, flowers and a box
 // are things he knows again, and so are a double and a wide spread. What happened there with
 // this rider stays with him from show to show, and the saddle hears it as `known`, see
-// sim/ride34.cpp: he looks at it, sucks back and wants the leg, or he goes there as to an
+// sim/ride36.cpp: he looks at it, sucks back and wants the leg, or he goes there as to an
 // old friend.
 //
 // He forgets nothing by himself. What takes it back is a good jump, and the best moment for
@@ -40,7 +40,9 @@ function met(c:Course,events:readonly RideEvent[]):Map<Thing,Met>{
  let last=-1
  for(const e of events)switch(e.type){
   case Happens.Refusal:last=e.index;bad(e.index,'stop');break
-  case Happens.RiderFall:case Happens.Solid:bad(e.index>=0?e.index:last,'fall');break
+  case Happens.RiderFall:bad(e.index>=0?e.index:last,'fall');break
+  // Without a fence he slipped, and no fence is to blame for it.
+  case Happens.Solid:bad(e.index,'fall');break
   case Happens.Rail:case Happens.Water:bad(e.index,'rail');break
   case Happens.TakeOff:last=e.index;break
   case Happens.Cleared:for(const k of of(e.index)){const q=all.get(k)??{good:false};q.good=true;all.set(k,q)}

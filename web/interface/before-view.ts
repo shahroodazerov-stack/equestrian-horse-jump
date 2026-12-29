@@ -5,6 +5,7 @@
 // fences as can be lie in the picture, clear of the letters. Knows no page.
 import type {Course} from '../../content/courses'
 import {floorOf} from '../../content/small'
+import {stops} from '../../content/circuit'
 import {entryOf} from '../arena/entry'
 export type V3=[number,number,number]
 export type Stand={at:V3,to:V3,fov:number}
@@ -20,9 +21,11 @@ export function lens(e:Stand,aspect:number){
  }
 }
 const round=(n:number)=>Math.round(n*100)/100
+// Lamp masts right behind the gate, x and z: one of them five metres before the lens cut the picture in half.
+const masts:Record<string,readonly (readonly [number,number])[]>={alula:[[.2,62],[22.8,61.9]]}
 const usual={side:15,up:10.5,back:13,turn:.66,down:.158,fov:44}
 function arena(c:Course,aspect:number):Stand{
- const [x,v]=c.spawn,z=-v,tall=aspect<1,gate=entryOf(c),jumps=c.g.filter(g=>g.k&&!g.alt).map(g=>[g.p[0],g.h+1.2,-g.p[1]]),start=[c.g[0].p[0],.5,-c.g[0].p[1]]
+ const [x,v]=c.spawn,z=-v,tall=aspect<1,gate=entryOf(c),jumps=c.g.filter(g=>g.k&&!g.alt).map(g=>[g.p[0],g.h+1.2,-g.p[1]]),start=[c.g[0].p[0],.5,-c.g[0].p[1]],poles=masts[stops[c.circuit?.site??-1]?.place??'']??[]
  let best:Stand|undefined,least=Infinity
  for(const way of [-1,1])for(const side of [4,6.5,9,12,15,18])for(const turn of [.3,.42,.54,.66,.78,.9])for(const down of [.13,.158,.19,.225])for(const fov of tall?[56,62]:[44,48,52]){
   const ax=x+way*side;if(abs(ax)>floorOf(c).half+6)continue
@@ -36,6 +39,7 @@ function arena(c:Course,aspect:number):Stand{
   // The way to the first fences is what one looks at first. They stand well inside.
   jumps.forEach((p,i)=>{const q=see(p),first=i<3;cost+=(first?2.5:1)*(q.away<1?2:min(2,12*max(0,(first?.07:.05)-q.x,q.x-(first?.93:.95))+8*max(0,.17-q.y)+(q.x<.34?6*max(0,.21-q.y):0)))})
   cost+=6*max(0,.02-s.x,s.x-.98,s.y-.96)
+  for(const [px,pz] of poles){const q=see([px,8,pz]);if(q.away>.3&&q.away<16)cost+=5*max(0,min(1,(q.x+.04)*9,(1.04-q.x)*9))}
   if(cost<least){least=cost;best=stand}
  }
  return best!

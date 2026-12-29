@@ -141,12 +141,12 @@ function surface(k:Row,source:string,ground:boolean,kind:Kind,low:boolean,rooms:
   float level=soakNow.x${rooms?'*soakOpen(soakAt)':''},px=length(fwidth(soakAt.xz));
   ${ground?`
   vec2 p=soakAt.xz;
-  float broad=${low?'soakNoise(p*.42+3.)':'soakNoise(p*.27+3.)*.62+soakNoise(p*1.1+11.)*.38'},hollow=mix(clamp(1.35-${relief}*1.1,0.,1.),.45,smoothstep(.003,.02,px));
+  float broad=${low?'soakNoise(p*.36+3.)*.74+soakNoise(p*1.7+11.)*.26':'soakNoise(p*.27+3.)*.62+soakNoise(p*1.1+11.)*.38'},hollow=mix(clamp(1.35-${relief}*1.1,0.,1.),.45,smoothstep(.003,.02,px));
   // The first rain falls in spots and the low places fill first.
   float full=clamp(level/${n(k.fill)},0.,1.);
   soakDamp=clamp(full+(broad*.9+hollow*.5-.62)*full*(1.-full)*3.2,0.,1.);
   // Puddles rise out of the low places of the ground. Its grain only frays their edge.
-  float lie=broad*${n(low?1-fray:.80-fray)}${low?'':'+soakNoise(p*2.9+23.)*.20'}+(1.-hollow)*${n(fray)},rise=level>.42?smoothstep(.42,1.,level)*${n(k.hold)}-lie+.02-(1.-soakUp.y)*6.:-1.;
+  float lie=broad*${n(low?1-fray:.80-fray)}${low?'':'+soakNoise(p*2.9+23.)*.20'}+(1.-hollow)*${n(fray)},rise=level>.42?smoothstep(.42,1.,level)*${n(low?k.hold-.13:k.hold)}-lie+.02-(1.-soakUp.y)*6.:-1.;
   soakPool=smoothstep(0.,.022+px*.4,rise);
   soakDamp=max(soakDamp,smoothstep(-.12,0.,rise));
   ${kind==='turf'?`// Grass stands through its puddles: between the blades there is only half a mirror.
@@ -225,12 +225,14 @@ const shown=`
  }`
 // Lambert materials have no reflection of their own. The sky comes from the light
 // probe, the sun from the light that already reached the surface, shadow included.
-const lambert=(leaf:boolean)=>`
+// A light picture has no mirror of the place. The picture of the sky stood in wet ground right up to the fence, and half of a ring was
+// one pale sheet of milk. What is seen flat over the ground shows stands and trees, and those are dark: a quarter of the sky is left.
+const lambert=(leaf:boolean,ground=false)=>`
  if(soakFilm>0.){
   vec3 view=normalize(vViewPosition);float facing=saturate(dot(normal,view)),fresnel=(.02+${leaf?'.50':'.98'}*pow(1.-facing,5.))*soakFilm${leaf?'*soakBead':''};
   reflectedLight.directDiffuse*=1.-fresnel;reflectedLight.indirectDiffuse*=1.-fresnel;
   #if defined(USE_LIGHT_PROBES)
-   totalEmissiveRadiance+=getLightProbeIrradiance(lightProbe,reflect(-view,normal))*RECIPROCAL_PI*fresnel;
+   totalEmissiveRadiance+=getLightProbeIrradiance(lightProbe,reflect(-view,normal))*RECIPROCAL_PI*fresnel${ground?'*mix(.25,1.,smoothstep(.10,.55,inverseTransformDirection(reflect(-view,normal),viewMatrix).y))':''};
   #endif
   #if NUM_DIR_LIGHTS>0
   {vec3 L=directionalLights[0].direction,H=normalize(L+view);float toLight=saturate(dot(normal,L)),a=max(soakGloss,.10);a*=a;
@@ -255,7 +257,7 @@ export function soak<M extends T.Material>(m:M,kind:Kind):M{
   const standard=m instanceof T.MeshStandardMaterial,source=shader.fragmentShader,ground=k.hold>0,hair=kind==='coat'&&source.includes('returnWeight')
   let text=before(source,['void main()'],pars(light,ground,covered)+' float soakBead=1.'+(standard?';\n':',soakGloss=.5;\n'))
   text=text&&before(text,standard?['#include <lights_physical_fragment>']:['#include <lights_lambert_fragment>'],surface(k,source+(standard?'roughnessFactor':''),ground,kind,light,covered))
-  text=text&&(standard?before(text,['#include <lights_fragment_begin>','vec3 geometryPosition = - vViewPosition;'],film(k,hair)):before(text,['vec3 outgoingLight ='],lambert(kind==='foliage')))
+  text=text&&(standard?before(text,['#include <lights_fragment_begin>','vec3 geometryPosition = - vViewPosition;'],film(k,hair)):before(text,['vec3 outgoingLight ='],lambert(kind==='foliage',ground)))
   if(text&&standard&&ground&&!light)text=before(text,['#include <lights_fragment_end>'],shown)
   if(!text){console.warn('A material stays dry: '+(m.name||id));return}
   shader.uniforms.soakNow=now;shader.uniforms.soakSun=beam

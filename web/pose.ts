@@ -6,8 +6,9 @@ import {since as strides} from './jump/landing'
 const continuous=[0,1,2,4,9,10,11,12,13,14,16,17,18,32,33,34,35,36,37,38,39,
  48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63]
 // Told by riding 22 and later, and smooth nearly all the time: the seat, the hands, how the jump came together. Where one of them does jump, as
-// the rhythm does behind a fence, it goes over in the tick.
-const flows=[128,129,130,131,132,140,141,144,157,158,159,160,161,162,163,164,171,172,173,175,176,177,178,179,180,181,188,189],small=.05
+// the rhythm does behind a fence, it goes over in the tick. A hand gives by .05 a tick, before every fence: that is no jump, and while it was taken for one
+// his head trembled for the four ticks in which he leaves the ground.
+const flows=[128,129,130,131,132,140,141,144,157,158,159,160,161,162,163,164,171,172,173,175,176,177,178,179,180,181,188,189],small=.0601
 type DisplaySample=Float32Array & {foreAdvance?:number,fieldPush?:number}
 
 // At a flying change both free forefeet nearly stop in world space

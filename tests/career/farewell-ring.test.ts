@@ -4,6 +4,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {coursesAt,stops,visit} from '../../content/circuit'
+import {floorOf,inside} from '../../content/small'
 import {plant} from '../show/planted'
 import {rests,strideFor} from '../../web/career/last/body'
 import {boards,clears,cuts,lasts,lens,setOf,type Name} from '../../web/career/last/shots'
@@ -17,7 +18,7 @@ test('every ring has a place for the farewell and a free view of it',()=>{
  assert.ok(rings.length>120);const tight:string[]=[],blind:string[]=[]
  for(const {name,c,side} of rings){
   const q=placeIn(name,c,side);for(const [shot,room] of Object.entries(q.rooms))if(room<=0)(shot==='walk'?blind:tight).push(`${name}, ${shot}: ${room.toFixed(2)} m`)
-  assert.ok(Math.abs(q.walk.from[0])<42&&Math.abs(q.walk.from[0])>32,name+', the walk is beside the boards')
+  const f=floorOf(c),mid=q.walk.from[1]+Math.cos(q.walk.yaw)*8.5;assert.ok(f.outline?inside(f,q.walk.from[0],-mid)>3&&inside(f,q.walk.from[0],-mid)<14:f.half-Math.abs(q.walk.from[0])>2&&f.half-Math.abs(q.walk.from[0])<12,name+', the walk is beside the boards')
  }
  assert.deepEqual(tight,[]);assert.ok(blind.length<=rings.length*.02,'The stage walks with them there: '+blind.join('; '))
 })
@@ -43,7 +44,7 @@ test('the lens never leaves the ring or looks from the ground',()=>{
   for(const n of names)for(const t of [0,.5,1])for(const aspect of [16/9,9/16]){
    const d=t*8,w=n==='gate'?q.out:n==='walk'||n==='beside'?q.walk:{from:q.slot.at,yaw:q.slot.yaw},go=n==='gate'||n==='walk'||n==='beside'?d:0
    const e=lens(q,n,t,[w.from[0]+Math.sin(w.yaw)*go,0,-(w.from[1]+Math.cos(w.yaw)*go)],w.yaw,aspect)
-   assert.ok(Math.abs(e.at[0])<44.5&&Math.abs(e.at[2])<59.5&&e.at[1]>1.2&&e.fov>6&&e.fov<75,`${name} ${n} ${t} ${aspect}: ${e.at.map(v=>v.toFixed(1))} ${e.fov.toFixed(0)}`)
+   const f=floorOf(c);assert.ok((f.outline?inside(f,e.at[0],e.at[2])>.5:Math.abs(e.at[0])<f.half+.5&&e.at[2]>-f.north-.5&&e.at[2]<f.south+.5)&&e.at[1]>1.2&&e.fov>6&&e.fov<75,`${name} ${n} ${t} ${aspect}: ${e.at.map(v=>v.toFixed(1))} ${e.fov.toFixed(0)}`)
   }
  }
 })

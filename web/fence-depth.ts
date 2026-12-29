@@ -1,4 +1,6 @@
 import type {BufferGeometry} from 'three'
+import {engine} from './engine/engine'
+import {feetOf} from './engine/making'
 
 // Sparse samples of the underside, in the same local frame as the batch.
 // The ground bake only needs the lowest occupied cell in each column.
@@ -8,6 +10,7 @@ export const fenceFeet=new WeakMap<BufferGeometry,Float32Array>()
 // Work in the merged fence's local coordinates before its course rotation.
 // The falling poles are separate children and never enter the grid.
 export function fenceDepth(g:BufferGeometry){
+ const e=engine();if(e){g.computeBoundingBox();fenceFeet.set(g,feetOf(e,g));return}
  const {position,normal,color}=g.attributes
  const indices=g.index!.array
  const x=position.array,y=normal.array,c=color.array

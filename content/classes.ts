@@ -2,8 +2,8 @@
 // national class and a five-star Grand Prix can share a ground plan: the
 // builder raises the cups and shortens the time allowed.
 import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
-import {planned} from './small'
-import {respaced} from './distances'
+import {asLaid,laneOf,drawnFor} from './small'
+import {respaced,whole} from './distances'
 import {cut,cutBefore,shortened} from './jumpoff'
 import {hasSunday,sunday,sundayBefore} from './sunday'
 
@@ -26,7 +26,10 @@ export function raised(c:Course,tall:number,turned=false):Course{
  if(found)return found
  const made=lift(old.has(c.id)?respaced(c):c,id,tall,turned);built.set(id,made);return made
 }
-function lift(c:Course,id:string,tall:number,turned:boolean):Course{
+function lift(c:Course,id:string,tall:number,other:boolean):Course{
+ // A real ring has a pond on one side, corners and hedges of its own, and the fences stand as they stood there: mirrored,
+ // one would stand in the water or among the guests.
+ const turned=other&&!asLaid(c.id)&&!drawnFor(c.id)?.outline
  const top=Math.max(...c.g.filter(g=>g.k===1).map(g=>g.h)),wide=Math.min(1.1,.74+Math.max(0,tall-110)*.0074)
  const g=c.g.map((q):Gate=>{
   const p=turned?flip(q.p):q.p,d=turned?flip(q.d):q.d
@@ -39,16 +42,17 @@ function lift(c:Course,id:string,tall:number,turned:boolean):Course{
 // Six uprights on one line, two strides apart, each higher than the last.
 export const bars=(tall:number)=>Array.from({length:6},(_,i)=>Math.round((tall-(5-i)*(tall>=170?8:7)))/100)
 // `north` is where the far rail of a small ring stands, see small.ts: there the
-// line begins at the gate, so that the last bar leaves room to pull up.
+// line begins at the gate, so that the last bar leaves room to pull up. A ring that ends
+// before that is long enough for one stride between two of them, and no more.
 export function sixbars(tall:number,north?:number):Course{
  const id='bars'+tall+(north===undefined?'':'n'+north),found=built.get(id)
  if(found)return found
- const last=north===undefined?33:north-16,far=last+(north===undefined?17:8)
- const start:P=[0,north===undefined?-47:-53],route:P[]=[start],g=[gate(start,[0,1])]
- bars(tall).forEach((h,i)=>g.push(gate([0,last-55+i*11],[0,1],i+1,h,0,i,0)))
- line(route,[0,far]);g.push(gate(route.at(-1)!,[0,1],7))
+ const short=north!==undefined&&north<30,last=north===undefined?33:short?north-14:north-16,far=last+(north===undefined?17:short?7:8),x=north===undefined?0:laneOf(north)??0,gap=short?whole[0]:11
+ const start:P=[x,north===undefined?-47:-53],route:P[]=[start],g=[gate(start,[0,1])]
+ bars(tall).forEach((h,i)=>g.push(gate([x,last-(5-i)*gap],[0,1],i+1,h,0,i,0)))
+ line(route,[x,far]);g.push(gate(route.at(-1)!,[0,1],7))
  const len=length(route)
- const made:Course={id,name:'Six bars',mode:0,night:false,question:'',g,route,spawn:[0,north===undefined?-54:-57],yaw:0,len,limit:Math.ceil(len/4.4)}
+ const made:Course={id,name:'Six bars',mode:0,night:false,question:'',g,route,spawn:[x,north===undefined?-54:-57],yaw:0,len,limit:Math.ceil(len/4.4)}
  built.set(id,made)
  return made
 }
@@ -65,7 +69,7 @@ export function trial(tall:number):Course{
 // `before`: of the courses with their fences as they were drawn, see before.ts.
 export function variant(id:string,tracks:readonly Course[],before=false):Course|undefined{
  const six=/^bars(\d{3})(?:n(\d\d))?$/.exec(id)
- if(six){const h=+six[1],north=six[2]?+six[2]:undefined;return h>=130&&h<=200&&h%5===0&&(north===undefined||Object.values(planned).some(q=>q.north===north))?sixbars(h,north):undefined}
+ if(six){const h=+six[1],north=six[2]?+six[2]:undefined;return h>=130&&h<=200&&h%5===0&&(north===undefined||laneOf(north)!==undefined)?sixbars(h,north):undefined}
  const three=/^trial(\d{3})$/.exec(id);if(three){const h=+three[1];return h>=90&&h<=150&&h%5===0?trial(h):undefined}
  // gp5mjh120x: the jump-off of gp5m, at 1.20 m, mirrored.
  const m=/^([a-z]+\d*[ms]?)(j?)h(\d{3})(x?)$/.exec(id)

@@ -7,15 +7,19 @@ import {between,lawnFor,lawns} from '../../web/light/lawn'
 import {soak} from '../../web/light/soak'
 import {ringOf} from '../../tools/light/ground-tone'
 import {lastLight} from '../../web/light/contact'
+import {spotOf} from '../../web/light/places'
 
 for(const place of Object.keys(lawns)){
  const c=ringOf(place,false),l=lawnFor(c)!
  assert.ok(l,place+' has a lawn by day')
  for(const i of [0,1,2])assert.ok(l.toward[i]<.8*l.away[i],place+': less of the sun towards it than away from it')
- // A leaf with the sun behind it is yellow, so what is left there leans to the blue.
- assert.ok(l.toward[2]/l.toward[1]>l.away[2]/l.away[1]&&l.shade>=1,place)
- const site=stops.findIndex(s=>s.place===place)
- for(const other of [visit(tracks[0],site,0,true),visit(tracks[0],site,0,false,false,true)])assert.equal(lawnFor(other),undefined,place+': sand and evenings keep their light')
+ const site=stops.findIndex(s=>s.place===place),height=spotOf(site)?.sun?.[1]??50
+ // A leaf with the sun behind it is yellow, so what is left there leans to the blue. Under a sun lower than 35 degrees nothing is
+ // left of the sky on it: 21 of blue beside 119 of green in the evening light of Aachen, on both of the photographs its hour was taken from.
+ assert.ok((height<35||l.toward[2]/l.toward[1]>l.away[2]/l.away[1])&&l.shade>=1,place)
+ // Seven evenings have the lens of their day, and with it its lawn.
+ assert.equal(lawnFor(visit(tracks[0],site,0,true)),undefined,place+': sand keeps its light')
+ assert.equal(lawnFor(visit(tracks[0],site,0,false,false,true)),['aachen','calgary','dublin','hickstead','hamburg','stgallen','labaule'].includes(place)?l:undefined,place+': the evening')
 }
 assert.equal(between(-1),0);assert.equal(between(1),1);assert.ok(between(0)>.4&&between(0)<.7)
 // The line finds its place in the light of the ground and of the blades, before what else is built in there.

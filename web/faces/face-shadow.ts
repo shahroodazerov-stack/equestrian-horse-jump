@@ -6,6 +6,7 @@
 // It belongs to the first lamp that throws shadows. For every other lamp, and from further
 // away, skin-shader.ts reads the arcs that were baked for the head at rest.
 import * as T from 'three'
+import {depthSheet} from '../sun-shadow'
 import {movesPars,uniformsOf,type Felt,type Moves} from '../people/face-shapes'
 import {pieces,type Suit} from '../people/suit'
 
@@ -59,6 +60,9 @@ function sunOf(scene:T.Object3D){
  }
  return s.lamp
 }
+// The picture goes with the shape of the head. The shape may be worn again by the next one who rides, so what waits for that
+// knows the picture alone and not the person, who would stay in memory with everything he wears.
+function goWith(g:T.BufferGeometry,own:{map?:T.WebGLRenderTarget}){const end=()=>{g.removeEventListener('dispose',end);own.map?.dispose();own.map=undefined};g.addEventListener('dispose',end)}
 // near: how high the head must stand in the picture, as a share of it, before this is worth a drawing.
 const NEAR=.075
 export function faceShadow(o:{skin:T.SkinnedMesh,suit:Suit,head:T.Bone,face:T.Vector3,moves:Moves,felt:Felt,shade:FaceShade}){
@@ -75,7 +79,7 @@ export function faceShadow(o:{skin:T.SkinnedMesh,suit:Suit,head:T.Bone,face:T.Ve
  const worn=new T.SkinnedMesh(above(o.suit,o.face),plain),bare=new T.SkinnedMesh(skin.geometry,moving)
  const stage=new T.Scene();stage.matrixAutoUpdate=stage.matrixWorldAutoUpdate=false
  for(const m of [worn,bare]){m.bind(skin.skeleton,skin.bindMatrix);m.matrixAutoUpdate=m.matrixWorldAutoUpdate=m.frustumCulled=false;stage.add(m)}
- let map:T.WebGLRenderTarget|undefined,busy=false
+ const own:{map?:T.WebGLRenderTarget}={};let map:T.WebGLRenderTarget|undefined,busy=false
  const draw=(r:T.WebGLRenderer,scene:T.Object3D,camera:T.Camera)=>{
   if(busy)return
   const sun=r.shadowMap.enabled?sunOf(scene):undefined
@@ -86,11 +90,12 @@ export function faceShadow(o:{skin:T.SkinnedMesh,suit:Suit,head:T.Bone,face:T.Ve
   // Drawn again only when head, face or lamp have moved.
   now.set(head.matrixWorld.elements,0);now.set([dir.x,dir.y,dir.z],16);skin.skeleton.bones[4]!==head&&now.set(skin.skeleton.bones[4].matrixWorld.elements,32);o.felt.value.forEach((v,i)=>now.set([v.x,v.y,v.z,v.w],48+4*i))
   eye.position.copy(mid).addScaledVector(dir,DEEP);eye.up.set(0,1,0);if(Math.abs(dir.y)>.98)eye.up.set(1,0,0);eye.lookAt(mid);eye.updateMatrixWorld()
+  if(!own.map)map=undefined
   if(!map||now.some((v,i)=>Math.abs(v-last[i])>2e-6)){
    last.set(now);busy=true
    if(!map){
-    map=new T.WebGLRenderTarget(SIZE,SIZE,{depthTexture:new T.DepthTexture(SIZE,SIZE,T.UnsignedIntType),generateMipmaps:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});map.texture.name='Face shadow';shade.map.value=map.depthTexture
-    skin.geometry.addEventListener('dispose',()=>{map?.dispose();map=undefined})
+    map=depthSheet(SIZE);map.texture.name='Face shadow';shade.map.value=map.depthTexture
+    own.map=map;goWith(skin.geometry,own)
    }
    const to=r.getRenderTarget(),face=r.getActiveCubeFace(),level=r.getActiveMipmapLevel(),{autoReset}=r.info,{autoClear}=r
    for(const m of [bare,worn]){m.matrixWorld.copy(skin.matrixWorld);m.bindMatrixInverse.copy(skin.bindMatrixInverse)}
@@ -102,7 +107,7 @@ export function faceShadow(o:{skin:T.SkinnedMesh,suit:Suit,head:T.Bone,face:T.Ve
   view.makeTranslation(0,0,DEEP).multiply(eye.matrixWorldInverse);shade.way.value.multiplyMatrices(view,camera.matrixWorld)
   const s=sun.shadow,c=s.camera as T.OrthographicCamera;shade.wide.value=s.radius>=32&&s.radius<35?Math.max(VEIL,(s.radius-32)*(c.right-c.left)/(c.far-c.near)):VEIL;shade.on.value=1
  }
- return {draw,dispose(){map?.dispose();map=undefined;plain.dispose();moving.dispose()}}
+ return {draw,dispose(){map?.dispose();map=own.map=undefined;plain.dispose();moving.dispose()}}
 }
 // From between the eyes to the middle of head and helmet.
 const offset=new T.Vector3(-.075,-.015,0)

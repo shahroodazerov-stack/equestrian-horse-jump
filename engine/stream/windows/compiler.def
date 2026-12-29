@@ -1,0 +1,32 @@
+; Everything the game's file answers itself, and all the rest handed on to Microsoft's.
+LIBRARY d3dcompiler_47.dll
+EXPORTS
+ D3DAssemble=d3dcompiler_ms.D3DAssemble
+ D3DCompile=OurCompile
+ D3DCompile2=d3dcompiler_ms.D3DCompile2
+ D3DCompileFromFile=d3dcompiler_ms.D3DCompileFromFile
+ D3DCompressShaders=d3dcompiler_ms.D3DCompressShaders
+ D3DCreateBlob=d3dcompiler_ms.D3DCreateBlob
+ D3DCreateFunctionLinkingGraph=d3dcompiler_ms.D3DCreateFunctionLinkingGraph
+ D3DCreateLinker=d3dcompiler_ms.D3DCreateLinker
+ D3DDecompressShaders=d3dcompiler_ms.D3DDecompressShaders
+ D3DDisassemble=d3dcompiler_ms.D3DDisassemble
+ D3DDisassemble10Effect=d3dcompiler_ms.D3DDisassemble10Effect
+ D3DDisassemble11Trace=d3dcompiler_ms.D3DDisassemble11Trace
+ D3DDisassembleRegion=d3dcompiler_ms.D3DDisassembleRegion
+ D3DGetBlobPart=d3dcompiler_ms.D3DGetBlobPart
+ D3DGetDebugInfo=d3dcompiler_ms.D3DGetDebugInfo
+ D3DGetInputAndOutputSignatureBlob=d3dcompiler_ms.D3DGetInputAndOutputSignatureBlob
+ D3DGetInputSignatureBlob=d3dcompiler_ms.D3DGetInputSignatureBlob
+ D3DGetOutputSignatureBlob=d3dcompiler_ms.D3DGetOutputSignatureBlob
+ D3DGetTraceInstructionOffsets=d3dcompiler_ms.D3DGetTraceInstructionOffsets
+ D3DLoadModule=d3dcompiler_ms.D3DLoadModule
+ D3DPreprocess=d3dcompiler_ms.D3DPreprocess
+ D3DReadFileToBlob=d3dcompiler_ms.D3DReadFileToBlob
+ D3DReflect=d3dcompiler_ms.D3DReflect
+ D3DReflectLibrary=d3dcompiler_ms.D3DReflectLibrary
+ D3DReturnFailure1=d3dcompiler_ms.D3DReturnFailure1
+ D3DSetBlobPart=d3dcompiler_ms.D3DSetBlobPart
+ D3DStripShader=d3dcompiler_ms.D3DStripShader
+ D3DWriteBlobToFile=d3dcompiler_ms.D3DWriteBlobToFile
+ DebugSetMute=d3dcompiler_ms.DebugSetMute

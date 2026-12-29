@@ -70,7 +70,8 @@ export class Kit{
   // It takes its light as one round thing and not as a cut stone.
   for(let i=0;i<v.length;i++){const a=v[i][0]-x,b=v[i][1]-y,c=v[i][2]-z,q=Math.hypot(a,b,c)||1,o=(this.n.length/3-v.length+i)*3;this.n[o]=a/q;this.n[o+1]=b/q;this.n[o+2]=c/q}g.dispose()
  }
- geometry(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('matter',new T.Float32BufferAttribute(this.m,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));return g}
+ // The end of this kit: its own lists go. They are several times as large as the shape, and whoever builds a place keeps them with it. `more`: it will be built on.
+ geometry(more=false){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('matter',new T.Float32BufferAttribute(this.m,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));if(!more)this.p=this.n=this.m=this.c=undefined as never;return g}
 }
 // The four walls of a block. Front is +z, then right, back and left.
 const wall=(w:number,d:number,side:number,u:number,y:number,out=0):P=>side===0?[u,y,d/2+out]:side===1?[w/2+out,y,-u]:side===2?[-u,y,-d/2-out]:[-w/2-out,y,u]
@@ -305,6 +306,11 @@ export function houseMaterial(warm:number){
     // Rain, splash and shelter: dark feet, streaks below sills, pale sheltered timber.
     float foot=smoothstep(.95,-.1,at3.y+.5*(noise(vec2(u.x*1.7,own*7.))-.5)),run=smoothstep(.52,.86,noise(vec2(u.x*3.1,u.y*.22)+own*11.));
     if(l==3||l==5||l==11||l==1)diffuseColor.rgb*=mix(vec3(1.),vec3(.52,.50,.42),foot*.75)*mix(vec3(1.),vec3(.74,.72,.68),run*.55);
+    // Masonry draws water from the ground: the lowest course is dark, with green in it, where the grass stands against it.
+    if(l==4||l==6)diffuseColor.rgb*=mix(vec3(1.),vec3(.44,.47,.33),smoothstep(.55,-.05,at3.y+.35*(noise(vec2(u.x*2.3,own*5.))-.5)));
+    // Oxide paint goes chalky board by board where the weather comes from, and the wood shows grey where it has gone.
+    if((l==11||l==1)&&tint.r>1.6*tint.g){float brd=floor((l==11?u.y:u.x)/.19),gone=smoothstep(.42,.86,.55*noise(vec2(brd*3.7,(l==11?u.x:u.y)*.35)+own*3.)+.45*noise(u*vec2(.5,.9)+own*8.)),bare=smoothstep(.70,.80,noise(vec2(u.x*(l==11?1.3:7.),u.y*(l==11?7.:1.3))+own*2.))*smoothstep(3.,.2,at3.y);
+     diffuseColor.rgb=mix(diffuseColor.rgb*(.88+.2*h2(vec2(brd,own*7.))),vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2)))*vec3(1.75,1.02,.88),.42*gone);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.155,.135)*c.rgb/mean_[l],bare*.6);}
     if(l==9||l==7||l==8){float moss=smoothstep(.55,.80,noise(u*.9+own*4.)*.6+noise(u*4.3)*.4);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.095,.030)*(.6+.8*c.a),moss*(l==7?.62:.42));}
    }else if(l==12){
     // A dim room behind the pane, curtains at the sides, a lamp in some.
@@ -442,7 +448,7 @@ export function houseMaterial(warm:number){
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nif(gloss_>.5)material.specularColor*=gloss_>.95?.18:.45;else if(int(mat_.z+.5)==37){vec3 r_=(vec4(reflect(normalize(-vViewPosition),normal),0.)*viewMatrix).xyz;material.specularColor=vec3(.125)*mix(.16,1.,smoothstep(.015,.075,r_.y-.13*noise(vec2(atan(r_.z,r_.x)*23.,own*7.))));}if(gloss_>.95)material.specularF90=.12;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=crev_;reflectedLight.indirectSpecular*=crev_;')
  }
- m.customProgramCacheKey=()=>'wild-houses'+warm;return m
+ m.customProgramCacheKey=()=>'wild-houses2'+warm;return m
 }
 export function raise(root:T.Object3D,village:string,list:readonly Stand[],warm:number){
  const made=housesOf(village),mat=houseMaterial(warm),turn=new T.Quaternion(),up=new T.Vector3(0,1,0)

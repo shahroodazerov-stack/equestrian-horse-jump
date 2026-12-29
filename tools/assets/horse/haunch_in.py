@@ -16,17 +16,20 @@ from muscle import ease
 from face import Skin
 from quarters import REAR,at as at_
 K=3;NAMES=['Pelvis','LHHip','LHUpper','LHStifle','LHLower','LHHock','LHCannon']
-def calm(p,f,Y,r):
+def calm(p,f,Y,r,press=None):
     """Where flesh meets flesh the skin lies in one soft crease. How it is bent is evened out over
-    a hand's breadth, r is that for each point; what belongs to the standing horse, groove and tendon, stays."""
+    a hand's breadth, r is that for each point; what belongs to the standing horse, groove and tendon, stays.
+    press: where the skin is pushed together its grooves get flatter and not deeper. How much of them is left at most, for each point."""
     M=igl.massmatrix(p,f,igl.MASSMATRIX_TYPE_BARYCENTRIC);C=igl.cotmatrix(p,f);R=sp.diags(r/np.sqrt(2));S=splu((M-R@C@R).tocsc());soft=lambda v:S.solve(M@v)
     one=soft(np.ones(len(p)));soft=lambda v:(S.solve(M@v).T/one).T
     def frame(q):
         a,b,c=(q[f[:,k]] for k in range(3));u=b-a;w=c-a;n=np.cross(u,w);n/=np.sqrt(np.maximum(np.linalg.norm(n,axis=1),1e-12))[:,None];return np.stack([u,w,n],2)
     F=frame(Y)@np.linalg.inv(frame(p)+1e-12*np.eye(3));A=np.linalg.norm(np.cross(p[f[:,1]]-p[f[:,0]],p[f[:,2]]-p[f[:,0]]),axis=1);G=np.zeros((len(p),3,3));n=np.zeros(len(p))
     for k in range(3):np.add.at(G,f[:,k],F*A[:,None,None]);np.add.at(n,f[:,k],A)
-    G=soft((G/np.maximum(n,1e-12)[:,None,None]).reshape(len(p),9)).reshape(-1,3,3);U,_,V=np.linalg.svd(G);d=np.linalg.det(U@V)<0;U[d,:,2]*=-1
-    return soft(Y)+np.einsum('vab,vb->va',U@V,p-soft(p))
+    G=soft((G/np.maximum(n,1e-12)[:,None,None]).reshape(len(p),9)).reshape(-1,3,3);U,sv,V=np.linalg.svd(G);d=np.linalg.det(U@V)<0;U[d,:,2]*=-1
+    # The least of the three lengths is how far it is pushed together.
+    k=1. if press is None else np.minimum(press,np.clip((sv[:,2]-.45)/.45,.1,1.))[:,None]
+    return soft(Y)+k*np.einsum('vab,vb->va',U@V,p-soft(p))
 class Weld(Skin):
     """The same, and points a tenth of a millimetre apart are one as well: along one seam above the
     gaskin a late step had moved the two edges by a hair, and the leg came open there."""

@@ -83,7 +83,7 @@ export function homeFooting(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,o:O
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.56,.59,.62)*(.72+.5*groundNoise(q*37.)),rime_);`:''}
    }
    `+a)
-  put('reflectedLight.indirectDiffuse*=mix(1.,groundCavity,.55)*1.04;',a=>a+`
+  put('reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(groundCavity)*mix(vec3(1.10,1.02,.90),vec3(1.),groundCavity),.92);',a=>a+`
    {
     // A camera that has turned to a low sun sees sand in the shade as grey brown, not as blue.
     const vec3 eye_=vec3(.2126,.7152,.0722);float had_=dot(reflectedLight.indirectDiffuse,eye_);

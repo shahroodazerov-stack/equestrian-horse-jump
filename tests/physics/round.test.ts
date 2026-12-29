@@ -9,7 +9,7 @@ import {Happens,packAssists,presets} from '../../content/ride-events'
 import {coreFile} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
-const version=34,wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version))),c=coursesAt(5)[0]!,verbose=process.argv.includes('-v')
+const version=35,wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version))),c=coursesAt(5)[0]!,verbose=process.argv.includes('-v')
 type Aid=(t:number)=>{steer:number,left?:number,right?:number}
 const press=(t:number,every=.7,long=.22)=>t>=0&&t%every<long?.7:0
 function stands(aid:Aid,seconds:number,help=0){

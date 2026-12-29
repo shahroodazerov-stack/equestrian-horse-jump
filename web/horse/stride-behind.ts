@@ -25,7 +25,7 @@ export const highOf=(s:Float32Array)=>Math.tanh((s[16]-s[17])/.070)
 export function swingOf(s:Float32Array,free:number,version:number){
  // Who goes off without having got ready still carries his croup high out of the stride: he takes it along into the air.
  const air=s[19]>=0?s[19]*s[43]:-1;if(version<22||air>=0&&(version<strides||air>.12))return 0
- return free*(1-smooth(air/.12))*begun(s,version)*smooth((s[4]-4.3)/.8)*(1-smooth(clip((air<0?readiness(s,version):was(s[36],air))-.35)/.5)*(air<0?1:ebbs(s[36],air,.12)))
+ return free*(1-smooth(air/.12))*begun(s,version)*smooth((s[4]-4.3)/.8)*(1-smooth(clip((air<0?readiness(s,version):was(readiness(s,version),air))-.35)/.5)*(air<0?1:ebbs(readiness(s,version),air,.12)))
 }
 export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,throws=1){
  const on=swingOf(s,free,version);if(!on||version<23&&s[6]<3)return
@@ -52,7 +52,7 @@ export function levelled(croup:number,s:Float32Array,landing:number,version:numb
  const gone=(ready:number)=>smooth(version<strides?clip(ready-.35)/.5:clip(ready-.10)/.6),no=resigned(s,version),stops=version<26?undefined:changeOf(s,version).no
  // Nor before he has stopped: he sits on his hocks for it, and is let up when the canter is over.
  const sits=stops?smooth(stops.since/.18)*(1-smooth((stops.since-.6)/.5)):0
- const off=air<0?gone(readiness(s,version)):gone(was(s[36],air))*ebbs(s[36],air,.15),on=version<22?0:begun(s,version)*(1-Math.max(off,no?no.left*gone(no.ready):0))*(1-sits)*(air<0?1:1-smooth(air/.15))*smooth((landing-(version<strides?0:.10))/.36);if(!on)return 0
+ const off=air<0?gone(readiness(s,version)):gone(was(readiness(s,version),air))*ebbs(readiness(s,version),air,.15),on=version<22?0:begun(s,version)*(1-Math.max(off,no?no.left*gone(no.ready):0))*(1-sits)*(air<0?1:1-smooth(air/.15))*smooth((landing-(version<strides?0:.10))/.36);if(!on)return 0
  if(version<26)return on*(bent(stands-croup,.055,.105)-bent(croup-stands,.045,.070))
  const over=croup-stands,most=over<0?.090:.062;return on*(bounce*most*Math.asinh(over/most)-over)
 }

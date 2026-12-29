@@ -24,7 +24,7 @@ export const shade={
  bodyA:{value:Array.from({length:most},()=>new T.Vector4(0,-9,0,0))},   // one end, and the radius
  bodyB:{value:Array.from({length:most},()=>new T.Vector4(0,-9,0,0))},   // the other end
  bodyAt:{value:new T.Vector4(0,-99,0,2)},                              // the middle, and how much more light comes from straight above
- overLamps:{value:0},                                                  // share of the straight light that hangs over him in many lamps, see palace.ts
+ overLamps:{value:0},                                                  // share of the straight light that hangs over him in many lamps, see palace.ts and `manyLamps`
  openSky:{value:null as T.Texture|null},
  openBox:{value:new T.Vector4(0,0,0,0)}                                // corner and size of the picture from above, in metres
 }
@@ -43,7 +43,7 @@ export function hides(p:readonly number[],a:readonly number[],b:readonly number[
  return min(.97,f*(1+zenith*c)/(1+zenith*.6667))
 }
 export const shadeShader=`
- uniform vec4 bodyA[${most}],bodyB[${most}],bodyAt,openBox,soleAt[4];uniform float overLamps;uniform sampler2D openSky;
+ uniform vec4 bodyA[${most}],bodyB[${most}],bodyAt,openBox,soleAt[4];uniform vec3 soleLean[4];uniform float overLamps;uniform vec2 soleIn,soleSun;uniform sampler2D openSky;
  float underBody(vec3 p){
   vec2 far_=p.xz-bodyAt.xz;float near_=1.-smoothstep(3.6,5.2,length(far_));
   if(near_<=0.)return 1.;
@@ -63,20 +63,32 @@ export const shadeShader=`
  float underThings(vec3 p){
   if(openBox.z<=0.)return 1.;
   vec2 at=(p.xz-openBox.xy)/openBox.zw;
-  if(any(lessThan(at,vec2(0.)))||any(greaterThan(at,vec2(1.))))return 1.;
-  return mix(1.,texture2D(openSky,at).r,1.-smoothstep(.05,.6,p.y));
+  vec2 rim=min(at,1.-at)*openBox.zw;float in_=smoothstep(.1,3.,min(rim.x,rim.y));if(in_<=0.)return 1.;
+  return mix(1.,texture2D(openSky,at).r,in_*(1.-smoothstep(.05,.6,p.y)));
  }
  // The seam right at a hoof that stands: no light finds its way in there, not
  // even the sun. x: how much light from all sides is left, y: how much sun. What
  // lies under the hoof is seen only between the blades before it (footed.ts),
  // and those stand in the open.
+ // Sand is another matter. It closes over the edge of the hoof, and what one sees there is the heap in front of it and no gap. Left bright
+ // under the hoof and dark round it, as in grass, it drew a pale ring at the foot of every leg like a white shoe, and he stood on glass.
  vec3 besideSole(vec3 p){
   vec3 left=vec3(1.,1.,0.);
   for(int i=0;i<4;i++){
    vec4 o=soleAt[i];if(o.w<=0.)continue;
    float d=length(p.xz-o.xz)-.062;if(d>.16)continue;
-   float in_=smoothstep(.004,-.014,d);d=max(d,0.);
-   left.xy=min(left.xy,mix(vec2(1.-.88*exp(-d/.042),1.-.80*exp(-d/.024)),vec2(1.),max(in_,1.-o.w)));left.z=max(left.z,in_*o.w);
+   // How far the sole has lifted off here.
+   float up_=max(0.,soleLean[i].z+dot(p.xz-o.xz,soleLean[i].xy)),near_=exp(-up_/.014);
+   if(soleIn.y>0.){
+    // The sand that closes over the hoof is drawn on the ground under it, where the shadow map sees the sole lie on the sand and lets the sun in: a
+    // white crescent stood between the hoof and its own shadow. So on the side that the sun does not see it is dark from the hoof on.
+    vec2 q=p.xz-o.xz;float along=dot(q,soleSun),under=1.-smoothstep(-.012,.012,d);
+    left.y*=1.-.94*o.w*near_*length(soleSun)*max(under*smoothstep(-.10,.45,dot(normalize(cameraPosition.xz-p.xz),soleSun)),(1.-smoothstep(.050,.072,abs(q.x*soleSun.y-q.y*soleSun.x)))*smoothstep(.0,.04,along)*(1.-smoothstep(.09,.13,along)));
+    d=max(d,0.);left.xy=min(left.xy,mix(vec2(1.),vec2(1.-mix(.62*exp(-up_/.09)*exp(-d/.06),.66*exp(-d/.050),near_),1.-.58*near_*exp(-d/.028)),o.w));continue;
+   }
+   // Where the sole has lifted off, the seam is gone and the ground under it lies in one soft dark.
+   float in_=smoothstep(.004,-.014,d),open_=in_*exp(-up_/.004);d=max(d,0.);
+   left.xy=min(left.xy,mix(vec2(1.-mix(.62*exp(-up_/.09)*exp(-d/.06),.88*exp(-d/.042),near_),1.-.80*near_*exp(-d/.024)),vec2(1.),max(open_,1.-o.w)));left.z=max(left.z,open_*o.w);
   }
   return left;
  }`
@@ -87,6 +99,17 @@ export const shadeShader=`
 // lamp shines into the seam where a thing stands. From this share of hidden sky on, up to
 // that one, so much of the straight light is gone as well.
 export const foot={from:.06,to:.72,dark:.52} as const
+
+// A hall like that of Geneva has hundreds of lamps in its roof, over the whole ring. In photographs nobody there has a
+// shadow to one side: under a horse lies a soft pool a sixth darker than the sand, and a fence stands in a soft dark seam.
+// Three straight lights stand for those lamps here and two of them threw no shadow, so he floated.
+// So it is under masts as well: each shines in under him from its own side only, and where their four shadows meet it is dark. Without it
+// he stood in Tokyo and Shanghai as if he weighed nothing.
+export const manyLamps=.8
+// Round an open ring at night stand six or eight masts. Two of them throw a shadow here, the others light the sand under a wheelbarrow and between
+// somebody's feet as if nothing stood there. On photographs of Wellington on a Saturday night (3f4b8f0bc5, 221f703031) the sand under a row of people
+// is a fifth darker than a metre in front of them, without a direction.
+export const mastLamps=.95
 
 const worked=new WeakSet<T.Material>()
 // Give a material one more line at the end of its light. Whatever else has been
@@ -105,12 +128,20 @@ export function lastLight(m:T.Material,name:string,declare:string,line:string,un
  m.needsUpdate=true
 }
 // Across the country nothing hangs low over the ground, no picture of it was ever made, and its shader has better use for the place.
+// On a slow machine the ground reads the picture from above alone. He has his soft dark from web/venue/shade.ts there.
+const thingsShader='uniform vec4 openBox;uniform float overLamps;uniform sampler2D openSky;\n'+shadeShader.slice(shadeShader.indexOf('float underThings'),shadeShader.indexOf('// The seam right at a hoof'))
+export function groundedThings(m:T.Material){
+ if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
+ worked.add(m)
+ lastLight(m,'-things',thingsShader,`{float t_=underThings(cameraPosition-vViewPosition*mat3(viewMatrix)),d_=(1.-overLamps*(1.-t_))*(1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_));
+  reflectedLight.indirectDiffuse*=t_;reflectedLight.directDiffuse*=d_;reflectedLight.directSpecular*=d_;}`,{openBox:shade.openBox,openSky:shade.openSky,overLamps:shade.overLamps})
+}
 const openShader=shadeShader.replace('uniform sampler2D openSky;','').replace('texture2D(openSky,at).r','1.')
 export function grounded(m:T.Material,open=false){
  if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
  worked.add(m)
- lastLight(m,'-contact'+(open?' open':''),open?openShader:shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),b_=underBody(p_),o_=mix(b_,.78,h_.z)*t_*h_.x;h_.y*=1.-overLamps*(1.-b_);h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
-  reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;reflectedLight.directDiffuse*=h_.y;reflectedLight.directSpecular*=h_.y;}`,{...shade,soleAt:soles.soleAt})
+ lastLight(m,'-contact2'+(open?' open':''),open?openShader:shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),b_=underBody(p_),o_=mix(b_,.78,h_.z)*t_*h_.x;h_.y*=1.-overLamps*(1.-b_*t_);h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
+  reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;reflectedLight.directDiffuse*=h_.y;reflectedLight.directSpecular*=h_.y;}`,{...shade,...soles})
 }
 
 // ---- The capsules ----------------------------------------------------------
@@ -149,6 +180,29 @@ export function limbs(mesh:T.SkinnedMesh,rows:readonly (readonly [RegExp])[]):Li
  })
 }
 const m4=new T.Matrix4(),v3=new T.Vector3()
+// Three points of each sole, as far apart as they lie, in the order of the ride: hind and fore on the left, hind and fore on the right.
+type Sole={mesh:T.SkinnedMesh,bone:number,at:T.Vector3[]}
+export function solesOf(mesh:T.SkinnedMesh):(Sole|undefined)[]{
+ const p=mesh.geometry.attributes.position,si=mesh.geometry.attributes.skinIndex,sw=mesh.geometry.attributes.skinWeight
+ return ['LH','LF','RH','RF'].map(n=>{
+  const bone=mesh.skeleton.bones.findIndex(b=>b.name===n+'Foot'),all:T.Vector3[]=[];if(bone<0)return
+  for(let i=0;i<p.count;i++)for(let j=0;j<4;j++)if(si.getComponent(i,j)===bone&&sw.getComponent(i,j)>.6)all.push(new T.Vector3().fromBufferAttribute(p,i).applyMatrix4(mesh.bindMatrix))
+  const low=all.reduce((a,v)=>min(a,v.y),9),flat=all.filter(v=>v.y<low+.008);if(flat.length<3)return
+  const ends=(k:'x'|'z')=>[...flat].sort((a,b)=>a[k]-b[k]),[x,z]=[ends('x'),ends('z')],far=(a:T.Vector3,b:T.Vector3)=>flat.reduce((m,v)=>{const d=Math.abs((b.x-a.x)*(v.z-a.z)-(b.z-a.z)*(v.x-a.x));return d>m[1]?[v,d] as const:m},[a,0] as readonly [T.Vector3,number])[0]
+  const long=x.at(-1)!.x-x[0].x>z.at(-1)!.z-z[0].z?x:z;return {mesh,bone,at:[long[0],long.at(-1)!,far(long[0],long.at(-1)!)]}
+ })
+}
+const three=[new T.Vector3(),new T.Vector3(),new T.Vector3()],lean=new T.Vector3()
+export function leaning(list:readonly (Sole|undefined)[]){
+ list.forEach((q,i)=>{
+  const to=soles.soleLean.value[i],o=soles.soleAt.value[i];to.set(0,0,0);if(!q||o.w<=0)return
+  const s=q.mesh.skeleton;m4.multiplyMatrices(s.bones[q.bone].matrixWorld,s.boneInverses[q.bone]);const [a,b,c]=q.at.map((v,k)=>three[k].copy(v).applyMatrix4(m4)),low=min(a.y,b.y,c.y)
+  const {x,z}=a,y=a.y;lean.crossVectors(b.sub(a),c.sub(a));if(Math.abs(lean.y)<1e-7)return
+  // Never steeper than a hoof that is about to leave, and measured from its lowest edge: sand gives way a little.
+  const gx=-lean.x/lean.y,gz=-lean.z/lean.y,k=min(1,2/max(hypot(gx,gz),1e-4));if(hypot(gx,gz)<.09)return
+  to.set(gx*k,gz*k,max(0,y+gx*(o.x-x)+gz*(o.z-z)-low))
+ })
+}
 const place=(l:Limb,e:End,to:T.Vector4,r:number)=>{
  const {mesh}=l,s=mesh.skeleton
  m4.multiplyMatrices(s.bones[e.bone].matrixWorld,s.boneInverses[e.bone]).multiply(mesh.bindMatrix)
@@ -167,11 +221,24 @@ export function follow(list:readonly Limb[],zenith:number){
 }
 
 // ---- What stands still ------------------------------------------------------
+// The crew of a ring is bent by a shader of its own, which the picture from above cannot read: nobody was in it, and beside a tub that stood
+// in its soft dark people stood on nothing. For that one picture each of those who stay is a pair of legs, a trunk and a head of plain boxes.
+const parts=[[-.11,.44,.02,.13,.88,.24],[.11,.44,-.03,.13,.88,.24],[0,1.16,0,.44,.62,.25],[0,1.62,0,.17,.26,.20]] as const
+export function standIns(sc:T.Scene){
+ const who:[number,number,number][]=[];sc.traverse(o=>{
+  const posts=o.userData.posts as (()=>[string,number,number,number,boolean,number][])|undefined;if(typeof posts==='function')for(const [,,x,z,walks,y] of posts())if(!walks&&Math.abs(y)<.4)who.push([x,y,z])
+  for(const q of (o.userData.standing??[]) as {x:number,y:number,z:number}[])if(Math.abs(q.y)<.4)who.push([q.x,q.y,q.z])
+ })
+ if(!who.length)return
+ const e=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial(),who.length*parts.length),m=new T.Matrix4(),turn=new T.Quaternion(),up=new T.Vector3(0,1,0),at=new T.Vector3(),size=new T.Vector3()
+ who.forEach(([x,y,z],i)=>{const a=i*2.4,c=Math.cos(a),s=Math.sin(a);turn.setFromAxisAngle(up,a);parts.forEach(([u,v,w,b,h,d],k)=>e.setMatrixAt(i*parts.length+k,m.compose(at.set(x+c*u+s*w,y+v,z-s*u+c*w),turn,size.set(b,h,d))))})
+ e.name='Where the crew stands';e.frustumCulled=false;sc.add(e);return ()=>{sc.remove(e);e.geometry.dispose();(e.material as T.Material).dispose();e.dispose()}
+}
 // From above, once: how high the highest thing stands over each point of the
 // ring, and how low the lowest. Then the open sky over the ground.
 const tall=3.2
-export function fromAbove(r:T.WebGLRenderer,sc:T.Scene,box:{x:number,z:number,w:number,l:number},hidden:T.Object3D[],zenith:number){
- const size=1024,rows=Math.round(size*box.l/box.w)
+export function fromAbove(r:T.WebGLRenderer,sc:T.Scene,box:{x:number,z:number,w:number,l:number},hidden:T.Object3D[],zenith:number,size=1024){
+ const rows=Math.round(size*box.l/box.w)
  const heights=new T.WebGLRenderTarget(size,rows,{type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false})
  const eye=new T.OrthographicCamera(-box.w/2,box.w/2,box.l/2,-box.l/2,.01,6.01)
  eye.position.set(box.x+box.w/2,6,box.z+box.l/2);eye.up.set(0,0,-1);eye.lookAt(eye.position.x,0,eye.position.z);eye.updateMatrixWorld()
@@ -248,49 +315,60 @@ export const pairIn=(scene:T.Scene)=>scene.children.find(o=>o.name!=='Home'&&!o.
 
 // Steel under a hoof, and whatever is strapped to a pastern.
 const lowest=(o:T.Mesh)=>/^tack-(steel|guard)/.test((o.material as T.Material).customProgramCacheKey?.()??'')
-const floors=/^(Competition surface|Pressed sand|Standing blades|Distant blades)$/
+const floors=/^(Competition surface|Run-off|Pressed sand|Standing blades|Distant blades)$/
 let busy=false
-onVenue('contact',({scene,course,low})=>{
+onVenue('contact',({scene,course,low,sun})=>{
  shade.openBox.value.set(0,0,0,0);shade.openSky.value=null;shade.bodyAt.value.y=-99
  for(const a of shade.bodyA.value)a.set(0,-9,0,0)
  noFeet()
+ const roof=course.mode!==1&&course.mode!==2&&!course.land&&stops[course.circuit?.site??0].scene==='hall'
+ const open_=!roof&&!!course.night&&!!course.circuit&&!course.home&&!course.land&&course.mode!==1&&course.mode!==2&&stops[course.circuit.site]?.scene!=='glass'
+ const masts=!roof&&!!spotFor(course)?.floods,over=roof?manyLamps:masts?mastLamps:open_?manyLamps:0
  const row=spotFor(course)?.row,offHim=(o:T.Object3D)=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())offTheHair(m)}
  hair.lamps.value=row==='final'?.12:row==='blue'||course.night&&row==='lamps'?1:row==='lamps'||row==='barn'?0:hair.sun
+ hair.below.value=['hall','glass'].includes(stops[course.circuit?.site??0].scene)&&(row==='final'||row==='lamps')?hair.lit:.32
  // The strength of it is set for the lens of the day, which is shut by a stop. Under lamps the lens is open and he needs less
  // than half: with all of it a bay in Geneva was a pink horse. The prize-giving in Paris changes the hour in one scene.
  // In Geneva the lamps are twice as strong as elsewhere at night, and an eighth of it is enough: a brown horse there is brown.
  // Grass gives back a third of what sand does, so the lens is further open on a lawn, and there he needs less.
  const lawn=course.circuit&&!course.circuit.sand&&!course.home?.46:1
  const lens=()=>{hair.lens.value=(inDaylight.aim[0]/((scene.userData.mood as Mood|undefined)?.aim??aim)[0])**1.21*lawn};lens()
- // On a slow machine he has no soft dark under him, but he has his coat.
- if(low){let him:T.Object3D|undefined;return {update(){lens();if(!him?.parent&&(him=pairIn(scene)))him.traverse(offHim)}}}
- footIn(course)
+ // On a slow machine he has the soft dark of web/venue/shade.ts under him, and what stands still has its own from here.
+ if(!low)footIn(course)
  const indoor=scene.userData.exposure===1.75,glass=course.mode!==1&&course.mode!==2&&!course.land&&stops[course.circuit?.site??0].scene==='glass',zenith=glass?4:indoor?3:2,box=course.mode===2?undefined:course.mode===1?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128}
- let pair:T.Object3D|undefined,list:Limb[]=[],picture:T.WebGLRenderTarget|undefined,stale=!!box
+ let pair:T.Object3D|undefined,list:Limb[]=[],under:(Sole|undefined)[]=[],picture:T.WebGLRenderTarget|undefined,stale=!!box
  paints(scene,'shade',()=>{stale=!!box})
  // The picture of the soft dark that lay under him until now, see web/venue/shade.ts.
- scene.userData.contact=true
+ if(!low)scene.userData.contact=true
  const before=scene.onBeforeRender
  scene.onBeforeRender=(...all)=>{
-  before.apply(scene,all);lens();const [r,,eye]=all
+  before.apply(scene,all);lens();if(over)shade.overLamps.value=over;const [r,,eye]=all
   // The distant shadow aims at empty sky, with half of the place put away.
   if(busy||(eye as T.PerspectiveCamera).far<=1)return
   if(!pair?.parent){
    pair=pairIn(scene);if(!pair)return
+   if(low){
+    pair.traverse(offHim)
+    if(box)scene.traverse(o=>{if(o instanceof T.Mesh&&floors.test(o.name))for(const m of [o.material].flat())groundedThings(m)})
+   }else{
    const body=pair.getObjectByName('Thalia') as T.SkinnedMesh,suit=pair.getObjectByName('Rider suit') as T.SkinnedMesh|undefined
    // The horse, the short hair at its outline and its shoes. The rider never gets that low.
    pair.traverse(o=>{if(o instanceof T.Mesh&&(o===body||o.geometry.userData.part==='fur'||lowest(o)))for(const m of [o.material].flat())footed(m)})
    // What comes back from the outside of his hair, by day and under lamps.
    pair.traverse(offHim)
-   list=[...limbs(body,horse),...suit?limbs(suit,rider):[]]
+   under=solesOf(body);list=[...limbs(body,horse),...suit?limbs(suit,rider):[]]
    scene.traverse(o=>{if(o instanceof T.Mesh&&(floors.test(o.name)||course.mode===2&&o.userData.groundGrid))for(const m of [o.material].flat())grounded(m,course.mode===2)})
+   }
   }
   if(stale&&box){
-   stale=false;busy=true
-   try{picture?.dispose();picture=fromAbove(r,scene,box,scene.children.filter(o=>o===pair||!!o.getObjectByName('Thalia')),zenith);shade.openSky.value=picture.texture;shade.openBox.value.set(box.x,box.z,box.w,box.l)}
-   finally{busy=false}
+   stale=false;busy=true;const away=standIns(scene)
+   try{picture?.dispose();picture=fromAbove(r,scene,box,scene.children.filter(o=>o===pair||!!o.getObjectByName('Thalia')),zenith,low?768:1024);shade.openSky.value=picture.texture;shade.openBox.value.set(box.x,box.z,box.w,box.l)}
+   finally{busy=false;away?.()}
   }
-  follow(list,zenith)
+  if(!low){
+   follow(list,zenith);leaning(under)
+   const p=sun.position,t=sun.target.position,x=t.x-p.x,z=t.z-p.z,l=Math.hypot(x,z),much=roof||course.night||l<.2*Math.abs(p.y-t.y)?0:1/l;soles.soleSun.value.set(x*much,z*much)
+  }
  }
- return {update:s=>treadAt(course,s),change(){stale=!!box},dispose(){scene.onBeforeRender=before;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
+ return {update:s=>{if(!low)treadAt(course,s)},change(){stale=!!box},dispose(){scene.onBeforeRender=before;if(over)shade.overLamps.value=0;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
 })

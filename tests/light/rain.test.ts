@@ -37,7 +37,7 @@ let under=0;for(let i=0;i<2000;i++)under+=puddleAt(i%50*1.7-40,Math.floor(i/50)*
 assert.ok(under/2000>.08&&under/2000<.75,`${under/2000} of the ring under water`)
 assert.equal(puddleAt(3,4,.3,'sand'),0)
 assert.ok(wetAt(pour,0)===.9)
-// The camera leaves wet ground dark. A dry ride keeps its row.
-const c={...schooling,circuit:{site:1,mount:0,sand:false}},grey=moodFor({...c,conditions:{...pour,rain:0,wet:0,cloud:1}})!,poured=moodFor({...c,conditions:pour})!
-assert.ok(poured.open<grey.open*.9)
+// The camera leaves wet ground dark: under the same rain it is less open once the ground is soaked. A dry grey day has a setting of its own.
+const c={...schooling,circuit:{site:1,mount:0,sand:false}},before=moodFor({...c,conditions:{...pour,wet:0}})!,poured=moodFor({...c,conditions:pour})!
+assert.ok(poured.open<before.open*.9)
 console.log(`rain: ${triangles} triangles in ${drawn} draws, ${(under/20).toFixed(0)} % puddles in standing water`)

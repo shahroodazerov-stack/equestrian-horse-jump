@@ -2,15 +2,18 @@
 const acg=(...ids)=>ids.map(n=>'https://ambientcg.com/a/'+n).join(' '),haven=(...names)=>names.map(n=>'https://polyhaven.com/a/'+n).join(' ')
 const cc0='CC0 1.0',ours='Showjumper'
 // Leaf sets, bark: a scan and who made it, or none for a bark painted by grow.py.
-const grown={hazel:{},briar:{},azalea:{},snow:{only:/^snow-/},beech:{leaves:['LeafSet015','LeafSet011']},birch:{leaves:['LeafSet007'],only:/^birch([12]|-)/},pine:{bark:['pine_bark','Dimitrios Savva'],only:/^pine([12]|-)/},cherry:{},spruce:{},fir:{only:/^fir-/},larch:{only:/^larch-/},sugi:{only:/^sugi-/},olive:{only:/^olive([23]|-)/},cypress:{only:/^cypress([23]|-)/},stone:{bark:['pine_bark','Dimitrios Savva'],only:/^stone([23]|-)/},giant:{only:/^giant([2-7]|-)/},embauba:{},quaresmeira:{},ipe:{},palm:{only:/^palm(3|-)/}}
+const grown={hazel:{},briar:{},azalea:{},snow:{only:/^snow-/},beech:{leaves:['LeafSet015','LeafSet011']},birch:{leaves:['LeafSet007'],only:/^birch([12]|-)/},pine:{bark:['pine_bark','Dimitrios Savva'],only:/^pine([1-6]|-)/},cherry:{},poplar:{bark:['tree_bark_03','Rob Tuytel']},lime:{bark:['tree_bark_03','Rob Tuytel']},spruce:{},fir:{only:/^fir-/},larch:{only:/^larch-/},sugi:{only:/^sugi-/},olive:{only:/^olive([23]|-)/},cypress:{only:/^cypress([2-7]|-)/},roman:{},pinea:{},plumes:{},cupressus:{},tufts:{},aleppo:{},monterey:{},abele:{},gum:{only:/^gum([2-9]|-)/},stone:{bark:['pine_bark','Dimitrios Savva'],only:/^stone([23]|-)/},giant:{only:/^giant([2-7]|-)/},embauba:{},quaresmeira:{},ipe:{},palm:{only:/^palm(3|-)/}}
 const tree=(kind,near)=>{
- const {leaves,bark}=grown[kind],who=[leaves&&'ambientCG (leaves)',bark&&bark[1]+' (bark)',`${ours} (${[!leaves&&(/^(cherry|ipe)$/.test(kind)?'flowers':/^(spruce|pine|stone|fir|larch|sugi)$/.test(kind)?'needles':'leaves'),!bark&&'bark','trees'].filter(Boolean).join(', ')})`].filter(Boolean).join(', ')
+ const {leaves,bark}=grown[kind],who=[leaves&&'ambientCG (leaves)',bark&&bark[1]+' (bark)',`${ours} (${[!leaves&&(/^(cherry|ipe)$/.test(kind)?'flowers':/^(spruce|pine|pinea|roman|stone|fir|larch|sugi)$/.test(kind)?'needles':'leaves'),!bark&&'bark','trees'].filter(Boolean).join(', ')})`].filter(Boolean).join(', ')
  return {author:who,source:[leaves&&acg(...leaves),bark&&haven(bark[0]),'tools/assets/plants/grow.py'].filter(Boolean).join(' '),rights:cc0,
   modification:near?'Grown and built from sprays of leaves by tools/assets/plants/grow.py':'Grown and drawn from nine sides with measured light by tools/assets/plants/grow.py'}
 }
 export default id=>{
  if(/^footing\/sand-(bed|prints|ridden)\./.test(id))return {author:`${ours} (hoofprints), Amal Kumar (crumbs of soil)`,source:haven('farm_soil')+' tools/assets/ridden.py',rights:cc0,modification:'Hoofprints worked out one after the other, with the relief of a scanned soil in them'}
+ if(/^footing\/sward/.test(id))return {author:ours,source:'tools/assets/sward',rights:'Original work',modification:'A piece of mown lawn grown leaf by leaf, and its light, dry and clover patches from waves with chance phases'}
+ if(/^footing\/sand-rows\./.test(id))return {author:ours,source:'tools/assets/rows.py',rights:'Original work',modification:'Furrows of a harrow worked out crumb by crumb with random numbers'}
  if(/^footing\/sand-crumb\./.test(id))return {author:ours,source:'tools/assets/ridden.py',rights:'Original work',modification:'Crumbs, grains and felt strewn by random numbers'}
+ if(id==='land/heads.webp')return {author:ours+', Rob Tuytel and Charlotte Baglioni (bark), ambientCG (leaves)',source:acg('LeafSet010','LeafSet012','LeafSet016','LeafSet021')+' '+haven('tree_bark_03'),rights:cc0,modification:'Heads of the oaks, maples and the beech grown by tools/assets/plants/grow.py, cut out by tools/assets/places/heads.py'}
  if(/^land\/vista-/.test(id))return {author:ours,source:'tools/assets/vistas',rights:'Original work',modification:'Land lifted, worn by water and planted by tools/assets/vistas/make.py'}
  if(/^land\/glacier/.test(id))return {author:'U.S. Geological Survey (elevation), U.S. Department of Agriculture, National Agriculture Imagery Program (aerial pictures), Mapzen/Tilezen (tiles), '+ours,
   source:'https://registry.opendata.aws/terrain-tiles https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer',rights:'Public domain; Terrain Tiles attribution',
@@ -27,6 +30,7 @@ export default id=>{
  const name=at[2],kind=name.replace(/^bark-/,'').replace(/_bark$/,'').replace(/[\d-].*$/,'')
  if(/^hedge-/.test(name))return {author:ours,source:'tools/assets/plants/hedge.py',rights:'Original work',modification:'The face of a clipped hedge, needles and leaves drawn shoot by shoot from random numbers'}
  if(/^bark-(beech|birch|cherry|spruce|olive|palm)$/.test(name))return {author:ours,source:'tools/assets/plants/grow.py',rights:'Original work',modification:'Bark painted from random numbers'}
+ if(name==='bark-cypress')return {author:ours,source:'tools/assets/plants/thatch.py',rights:'Original work',modification:'The skin of an old cypress, laid plume by plume out of our own drawn sprays'}
  if(name==='bark-pine_bark')return {author:'Dimitrios Savva',source:haven('pine_bark'),rights:cc0,modification:'Colour levelled by tools/assets/plants/grow.py'}
  if(grown[kind]&&(!grown[kind].only||grown[kind].only.test(name)))return tree(kind,!!at[1])
 }

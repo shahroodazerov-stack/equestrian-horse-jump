@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {sward,canopyStrength,grassLight} from '../web/sward'
-import {coursesAt,visit} from '../content/circuit'
+import {coursesAt,stops,visit} from '../content/circuit'
 const colours=new Set<string>()
 let total=0
 for(let site=0;site<10;site++){
@@ -31,13 +31,13 @@ for(let site=0;site<10;site++){
  }
  const lane=worn/route-rest/open,reception=(land-beneath)/marks
  console.log(site,marks,lane.toFixed(3),reception.toFixed(3),peak.toFixed(4))
- assert.ok(lane>.05&&lane<.4&&reception>.45&&reception<1.5&&peak<.02)
+ // In the small ring of Monaco everything lies closer to the way. There it is sand anyway.
+ assert.ok(lane>.05&&lane<(stops[site].sand?.55:.4)&&reception>.45&&reception<1.5&&peak<.02)
 }
 assert.equal(colours.size,10)
 console.log(total,'courses')
 
 import {arenaLight} from '../web/arena-light'
-import {stops} from '../content/circuit'
 let shaded=0,lit=0
 for(const [site,venue] of stops.entries()){
  assert.equal(canopyStrength(site,true),0)
@@ -45,20 +45,18 @@ for(const [site,venue] of stops.entries()){
  if(venue.scene==='hall'||venue.scene==='glass')assert.equal(factor,0)
  const light=arenaLight(site,false)
  for(let z=-60;z<=60;z++)for(let x=-45;x<=45;x++){
-  const l=light(x,z),weight=Math.min(1,Math.max(0,(1-l)*factor))
-  const [r,g,b]=grassLight(l,factor)
+  // The shade of a roof is thrown by the roof itself since the rings have their real shape: nothing dark is painted on grass any more.
+  if(factor>0){assert.equal(light(x,z),1);lit++}
+ }
+ // Where something stands in the sky all the same, a lawn loses red first and blue last.
+ if(factor>0)for(let l=.3;l<=1;l+=.05){
+  const [r,g,b]=grassLight(l,factor),weight=Math.min(1,(1-l)*factor)
   assert.ok(r>0&&b>0&&g>0)
-  if(weight>0){
-   assert.ok(r<g&&g<b)
-   shaded++
-  }else if(l===1){
-   assert.ok(r===1&&g===1&&b===1)
-   lit++
-  }
+  if(weight>1e-9){assert.ok(r<g&&g<b);shaded++}else assert.ok(r===1&&g===1&&b===1)
  }
 }
 console.log({shaded,lit})
-assert.ok(shaded>1000&&lit>40000)
+assert.ok(shaded>400&&lit>40000)
 
 // A left bend pushes the outside shoe to the rider's right (+x
 // on an approach along +v). Reverse the heading to check the sign.

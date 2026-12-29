@@ -150,7 +150,7 @@ export function crafted(warm:number){
 // Where each corner lies in its own trunk. What never told it stands at the pith and is no carving.
 const trunks=new WeakMap<Kit,number[]>()
 export const solidOf=(k:Kit)=>{let a=trunks.get(k);if(!a)trunks.set(k,a=[]);while(a.length<k.p.length)a.push(0);return a}
-export const withSolid=(k:Kit)=>{const g=k.geometry();g.setAttribute('solid',new T.Float32BufferAttribute(solidOf(k),3));return g}
+export const withSolid=(k:Kit)=>{const solid=solidOf(k),g=k.geometry();g.setAttribute('solid',new T.Float32BufferAttribute(solid,3));trunks.delete(k);return g}
 // A surface worked from the round: at(u,v) says where each point lies, u once round and v from foot to head. The
 // light on it comes from the surface itself, so feathers and muscles need no seams. `crisp`: one colour for each
 // patch, for stripes that are sewn and not painted.

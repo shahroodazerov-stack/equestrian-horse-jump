@@ -126,10 +126,12 @@ export function riseTake(c:Course,p:Place):Take{
  const {stand,floor}=p,[x,v]=c.spawn,a=c.yaw,f=[sin(a),-cos(a)],r=[cos(a),sin(a)],z=-v,g=floor(x,v),side=(stand.at[0]-x)*r[0]+(stand.at[2]-z)*r[1]<0?-1:1
  const spot=(back:number,out:number,up:number):At=>[x-f[0]*back+r[0]*out*side,g+up,z-f[1]*back+r[1]*out*side]
  const from=spot(2.1,1.05,2.25),two=spot(5.2,2.6,3),far=22,ahead:At=[x+f[0]*far-r[0]*side*1.5,g+2.2,z+f[1]*far-r[1]*side*1.5],n=gap(stand.at,stand.to),end:At=between(stand.at,stand.to,min(1,34/n)),fov=slim(46,p.aspect)
- return {name:'rise',long:5.4,see(t){
-  const k=ease((t-.16)/.84),m=1-k,creep=.25*smooth(t/.3)
-  const at=stand.at.map((q,i)=>m*m*from[i]+2*m*k*two[i]+k*k*q) as At;at[0]-=f[0]*creep*m;at[2]-=f[1]*creep*m
-  return {at,to:between(ahead,end,k),fov:mix(fov,stand.fov,k),focus:mix(3.1,gap(stand.at,[x,g+1.5,z]),k),open:.02*m*m}
+ // From the gate of a long ring it is a longer way up: the crane takes more time for it instead of going faster.
+ const path=(k:number,creep:number):At=>{const m=1-k,at=stand.at.map((q,i)=>m*m*from[i]+2*m*k*two[i]+k*k*q) as At;at[0]-=f[0]*creep*m;at[2]-=f[1]*creep*m;return at},goes=(t:number)=>path(ease((t-.16)/.84),.25*smooth(t/.3))
+ let most=0;for(let i=1,was=goes(0);i<=40;i++){const q=goes(i/40);most=Math.max(most,gap(q,was)*40);was=q}
+ return {name:'rise',long:Math.max(5.4,most/11.5),see(t){
+  const k=ease((t-.16)/.84),m=1-k
+  return {at:goes(t),to:between(ahead,end,k),fov:mix(fov,stand.fov,k),focus:mix(3.1,gap(stand.at,[x,g+1.5,z]),k),open:.02*m*m}
  }}
 }
 export function takes(c:Course,p:Place):Take[]{return [fenceTake(c,p),knownTake(c,p),riseTake(c,p)].filter(q=>!!q) as Take[]}

@@ -76,6 +76,25 @@ Two slots in the save belong to the yard: `life` in each horse record and `yard`
 6. **Every word a player reads goes through `tr`, `counted` or `say`.** See [text.md](text.md).
 7. **No packed game, pictures of a comparison or films in the repository.** `dist/` and `evidence/` are ignored. Pictures for a review go to the pull request.
 
+## Models from outside
+
+A GLB from the net is mostly ten times too heavy: millions of triangles, pictures of 4096 points that take 85 MB each on the card, a dozen draws. One command makes it fit:
+
+    node tools/assets/bring.mjs ~/chair.glb arena/chair --by="Who made it" --from=https://… --licence="CC0" --height=0.9
+
+It becomes `public/models/arena/chair.glb`, with three shapes for near, middle and far on the same corners, and the credits are written along the way. It says what the model costs before and after. A licence that forbids sale or changes (NC, ND, editorial) is refused.
+
+```ts
+import {model,standing} from '../view/models'
+const chair = await model('arena/chair')                       // before the place is built, see travel.ts and ring-files.ts
+scene.add(standing(chair, [{x: 48, z: 3, turn: 1.2}, …]))      // one draw for each material and shape in use, no work in a picture
+```
+
+1. `--triangles` is for the nearest shape: 20,000 for something at the ring, 3,000 for what stands behind the stands, 60,000 for the one building everybody looks at. Everything in a place together has 1.2 million.
+2. `--picture=2048` only for a large front that the camera comes close to. 512 for small things.
+3. Look at it: `npm run dev`, then `/tests/studies/models.html?arena/chair` shows the three shapes side by side.
+4. Do not commit the original. Say in the pull request where it came from.
+
 ## Pictures from files
 
 A WebP is small on the disk and takes four bytes a pixel on the graphics card. A compressed file (KTX2) takes one, and the card reads it as it is. So every picture that goes onto something in the world is loaded with one function:
@@ -90,7 +109,7 @@ const t = await picture('yard/boards', {srgb: true, repeat: true})   // public/y
 3. Add one line to `tools/assets/compress-sets.mjs`, then run `node tools/assets/compress.mjs yard/`. Commit the `.ktx2` and `web/view/packed.ts` with it. Do it once, when the picture is finished: each version stays in Git for good.
 4. `how: 'small'` (as small as the WebP, 33 to 36 dB) for tiles and for all that is seen from afar. Without it (48 dB, three times the size) for skin, hair, faces and smooth relief. `--check` prints the loss.
 5. Change the WebP and `tests/light/pictures.test.ts` fails until the command has run again. The packed game ships only the KTX2, so a picture that you also read with a canvas needs `also: 1`.
-6. A picture painted in a canvas can't be compressed. Keep it at 1024, and at 512 if nobody comes near. Eight bits, no half floats.
+6. A picture painted in a canvas is compressed while the place is built if both of its sides are multiples of four and at least 256, and if it stands to be shrunk without a loss that one sees ([Pictures on the card](engine.md#loading-and-files-stream)). A canvas of 1950 by 2100 takes 22 MB, one of 1952 by 2100 takes 5. Keep it at 1024, and at 512 if nobody comes near. Eight bits, no half floats. What is painted again during a ride is not compressed, so keep that small.
 7. `node tools/cost.mjs Rome --textures` lists the largest on the card and who made them. `node tools/cost-hitches.mjs Rome` lists what still comes after the loading screen.
 8. A material or a mesh that is made during a ride compiles its shader in the ride. Make it with the venue and leave it at `count=0` or `visible=false`: then it is ready (`web/view/warm.ts`).
 

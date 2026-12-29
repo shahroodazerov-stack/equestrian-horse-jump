@@ -73,3 +73,10 @@ for(const [name,scene] of Object.entries(scenes)){
 {const a=(show(scenes['a buck'],.35),joints());show(scenes['a spook to the left'],.5);show(scenes['a buck'],.35);assert.deepEqual(joints(),a)}
 {const a=(show({type:0},.4),joints());const told=actor.way;void told;show({type:H.Buck,value:1,also:[]},-.2);const b=(show({type:0},.4),joints());assert.deepEqual(b,a)}
 console.log(`Every jolt is one movement, at most ${most.toFixed(0)} mm a tick beside the canter and never ${(sharpest+.5).toFixed(0)} mm faster than the tick before`)
+// A blow that pushes him over as far as it goes leaves nothing of how he sat before. From riding 37 on the event says it, and the picture goes on from there.
+{
+ const s=new Float32Array(200),sat={type:H.Unseated,tick:1000,value:.8,side:1,u:.565,v:.62};s[St.Seat]=.05;s[St.Lean]=1
+ const at=(tick:number)=>balanceAt([sat],tick,s)
+ assert.ok(Math.abs(at(1000).lean-.565)<.02&&Math.abs(at(1000).seat-.62)<.02,'he does not go on from how he sat')
+ for(let t=1000;t<1040;t++)assert.ok(Math.abs(at(t+1).lean-at(t).lean)<.05,'he is thrown over in one tick')
+}

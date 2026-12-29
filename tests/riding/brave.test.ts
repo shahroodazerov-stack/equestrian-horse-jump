@@ -18,6 +18,6 @@ for(const c of trails){
  assert.equal(loops,asked.size-(c.land==='autumn'?1:0),c.land);assert.ok(Math.abs(longer(c)-sum)<=4,`${c.land}: ${longer(c)} s in all, ${sum} s one by one`);questions+=loops
  // The course of the career and of the rides before is another one, with a name of its own.
  const was=trailOf(c.land!)!;assert.notEqual(was.id,c.id);assert.ok(longer(was)<=4&&was.g.every((_,i)=>won(was,i)<=1),c.land+' as it was')
- assert.equal(new Set(trailsBefore.filter(o=>o.land===c.land).map(o=>o.id)).size,trailsBefore.filter(o=>o.land===c.land).length)
+ assert.equal(new Set(trailsBefore().filter(o=>o.land===c.land).map(o=>o.id)).size,trailsBefore().filter(o=>o.land===c.land).length)
 }
 console.log(`brave: ${questions} questions, each worth four to seven seconds`)

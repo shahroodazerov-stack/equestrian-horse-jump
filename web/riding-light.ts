@@ -11,6 +11,14 @@ export const extent=new T.Vector3(nx-1,ny-1,nz-1)
 export const stride=new T.Vector3(nx,ny*6,nz)
 export const decode=255/160
 
+// The light on each metre of the floor, less that of an open field.
+export function tilesOf(floor:FootLight,row:number,span:number){
+ const tiles=new Float32Array(row*row),dx=nx+span,dz=nz+span
+ for(let z=-dz;z<=dz;z++)for(let x=-dx;x<=dx;x++)
+  tiles[(z+row/2)*row+x+row/2]=Math.min(1.25,Math.max(0,floor(x+.5,z+.5)))-1
+ return tiles
+}
+
 // The pitch environment already lights an unobstructed surface. Return
 // the change to that reference, so light from the open sky and open
 // footing is never counted twice. An opaque hit replaces sky with its
@@ -18,10 +26,7 @@ export const decode=255/160
 export function ridingLight(volume:Uint32Array,row:number,rays:Path[][],floor:FootLight,span:number){
  const bytes=new Uint8Array(nx*ny*6*nz*4)
  const layer=row*row
- const tiles=new Float32Array(layer)
- const dx=nx+span,dz=nz+span
- for(let z=-dz;z<=dz;z++)for(let x=-dx;x<=dx;x++)
-  tiles[(z+row/2)*row+x+row/2]=Math.min(1.25,Math.max(0,floor(x+.5,z+.5)))-1
+ const tiles=tilesOf(floor,row,span)
  const encode=(v:number)=>Math.round(160*Math.min(1.55,1+v))
  for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
   const origin=2*x+start.x-.5+row/2+(2*z+start.z-.5+row/2)*row+2*y*layer
@@ -50,6 +55,9 @@ export function ridingLight(volume:Uint32Array,row:number,rays:Path[][],floor:Fo
    bytes[k]=encode(r/count);bytes[k+1]=encode(g/count);bytes[k+2]=encode(b/count);bytes[k+3]=255
   }
  }
+ return asField(bytes)
+}
+export function asField(bytes:Uint8Array<ArrayBuffer>){
  const map=new T.Data3DTexture(bytes,nx,ny*6,nz)
  map.name='Arena diffuse light'
  map.minFilter=map.magFilter=T.LinearFilter

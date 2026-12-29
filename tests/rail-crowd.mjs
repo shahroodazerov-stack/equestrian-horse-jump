@@ -33,7 +33,7 @@ try{
     const s=run.s
     view.land.update(s)
     const coords=m=>m.geometry.attributes.position.array
-    return {tick:t,penalty:s[27],rail:s[66],drape:hash([coords(railFlags)]),flags:hash([coords(flags)]),cloth:hash([coords(cloth)]),
+    return {tick:t,penalty:s[27],rail:s[66],drape:hash([coords(railFlags)]),flags:flags.userData.clock.value,cloth:hash([coords(cloth)]),
      blocks:groups.map(o=>hash([coords(o)])),actor:hash([s])}
    }
    const serie=[1270,1290,1310,1330,1350,1390,1430,1470,1570,1700,1350,1310,1270].map(compare)

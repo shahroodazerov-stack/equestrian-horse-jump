@@ -1,7 +1,7 @@
 {
  "monaco": {
   "low": -1.2,
-  "high": 21.57
+  "high": 20.645
  },
  "athens": {
   "low": -1.2,
@@ -45,19 +45,19 @@
  },
  "stockholm": {
   "low": -1.2,
-  "high": 1.833
+  "high": 1.787
  },
  "wellington": {
   "low": -1.2,
-  "high": 31.6
+  "high": 2.9
  },
  "falsterbo": {
   "low": -1.2,
-  "high": 0.908
+  "high": 0.862
  },
  "chantilly": {
   "low": -1.2,
-  "high": 1.879
+  "high": 1.833
  },
  "hamburg": {
   "low": -1.2,
@@ -69,11 +69,11 @@
  },
  "rotterdam": {
   "low": -1.2,
-  "high": 1.001
+  "high": 0.955
  },
  "labaule": {
   "low": -1.2,
-  "high": 1.833
+  "high": 1.278
  },
  "mexico": {
   "low": -1.2,
@@ -97,23 +97,23 @@
  },
  "alula": {
   "low": -1.2,
-  "high": 2.203
+  "high": 4.56
  },
  "ramatuelle": {
   "low": -1.2,
-  "high": 4.514
+  "high": 5.022
  },
  "cascais": {
   "low": -1.2,
-  "high": 3.451
+  "high": 3.497
  },
  "vejer": {
   "low": -1.2,
-  "high": 3.358
+  "high": 2.572
  },
  "barcelona": {
   "low": -1.2,
-  "high": 11.447
+  "high": 11.355
  },
  "flathead": {
   "low": -1.2,
@@ -137,7 +137,7 @@
  },
  "doha": {
   "low": -1.2,
-  "high": 0.816
+  "high": 0.908
  },
  "london": {
   "low": -1.2,

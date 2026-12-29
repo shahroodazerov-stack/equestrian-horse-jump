@@ -34,7 +34,10 @@ function band(p:Star){
  for(let t=0;t<3;t++){const w=wide.slice();for(let c=0;c<N;c++)wide[c]=.25*w[(c+N-1)%N]+.5*w[c]+.25*w[(c+1)%N]}
  const far=(a:number)=>{const f=((a/(2*PI)+1)%1)*N,c=Math.floor(f),u=f-c;return wide[c%N]*(1-u)+wide[(c+1)%N]*u}
  // It goes with the trousers: the weights of what lies near, the nearest most.
- const bears=(x:number,h:number,z:number)=>{const sum=new Map<number,number>();for(const i of under){const e=exp(-((X(i)-x)**2+(Z(i)-z)**2+.5*(y(p,i)-h)**2)*1600);if(e>1e-4)for(let k=0;k<3;k++){const w=p.skin[i*8+4+k]*e;if(w)sum.set(p.skin[i*8+k],(sum.get(p.skin[i*8+k])??0)+w)}}
+ const ux=Float64Array.from(under,X),uy=Float64Array.from(under,i=>y(p,i)),uz=Float64Array.from(under,Z)
+ // Further off than this its weight is under a ten-thousandth, and those are all but a few.
+ const reach=-Math.log(1e-4)/1600+1e-9
+ const bears=(x:number,h:number,z:number)=>{const sum=new Map<number,number>();for(let n=0;n<ux.length;n++){const q=(ux[n]-x)**2+(uz[n]-z)**2+.5*(uy[n]-h)**2;if(q>reach)continue;const i=under[n],e=exp(-q*1600);if(e>1e-4)for(let k=0;k<3;k++){const w=p.skin[i*8+4+k]*e;if(w)sum.set(p.skin[i*8+k],(sum.get(p.skin[i*8+k])??0)+w)}}
   const top=[...sum].sort((a,b)=>b[1]-a[1]).slice(0,3),all=top.reduce((a,b)=>a+b[1],0);while(top.length<3)top.push([top[0][0],0]);const w=top.map(t=>round(t[1]/all*255));w[0]+=255-w[0]-w[1]-w[2];return [top.map(t=>t[0]),w]}
  // Its colour is that of the sweater: a triangle on the chest, whole in the picture.
  let tri=0,most=0;for(let i=0;i<p.full.length;i+=3){const a=p.full[i],b=p.full[i+1],c=p.full[i+2];if(s.of[a]!==sweater||y(p,a)<.12||y(p,a)>.5||X(a)<.05)continue;const area=abs((p.uv[b*2]-p.uv[a*2])*(p.uv[c*2+1]-p.uv[a*2+1])-(p.uv[c*2]-p.uv[a*2])*(p.uv[b*2+1]-p.uv[a*2+1]));if(area>most){most=area;tri=i}}

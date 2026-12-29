@@ -10,6 +10,9 @@
 // order, set count and needsUpdate as ever. Between two frames count is always
 // the number of all rows. Never keep a row number from one frame to the next.
 import * as T from 'three'
+import {shadowOnly} from './view/shadow-only'
+import {engine} from './engine/engine'
+import {ballsOfRows,rowsInSight} from './engine/stage'
 // front rows are seen. Of a shadow, the first inner rows also fall into the picture.
 type Rows={mesh:T.InstancedMesh,lists:T.InstancedBufferAttribute[],balls:Float32Array,inner:number,front:number,all:number}
 type View={planes:Float32Array,reach:Float32Array}
@@ -19,7 +22,9 @@ export const compare={off:false}
 // Metres of room round what is seen. Within it nothing has to be sorted again
 // when the camera turns, and wind and hoofs may bend a plant beyond its ball.
 const room=1.2,bend=.35
-const grid=new T.Matrix4(),sun=new T.Vector3(),frustum=new T.Frustum(),spare=new Float32Array(16),whole=new Float32Array(4)
+// So few rows are asked faster here than in the engine.
+const few=12
+const grid=new T.Matrix4(),sun=new T.Vector3(),frustum=new T.Frustum(),whole=new Float32Array(4)
 const view=():View=>({planes:new Float32Array(24),reach:new Float32Array(6)})
 const lens=view(),box=view(),thrown=view()
 function look(camera:T.Camera,to:View){
@@ -34,13 +39,14 @@ function depth({planes:p,reach}:View,b:Float32Array,i:number){
  return least+r
 }
 let moved=false
-function swap(a:Float32Array,i:number,j:number,n:number){for(let k=0;k<n;k++)spare[k]=a[n*i+k];a.copyWithin(n*i,n*j,n*j+n);for(let k=0;k<n;k++)a[n*j+k]=spare[k]}
+function swap(a:Float32Array,i:number,j:number,n:number){for(let p=n*i,q=n*j,k=0;k<n;k++,p++,q++){const v=a[p];a[p]=a[q];a[q]=v}}
 // Bring what is seen to the front of the first rows and answer with their number.
 function sort(r:Rows,p:View,all:number,front:number,fresh:boolean){
  const {balls}=r
  if(!fresh){
-  let near=0,missing=false
-  for(let i=0;i<all;i++){const d=depth(p,balls,i);if(d>0&&i>=front){missing=true;break}if(d>-room)near++}
+  let near=0,missing=false;const e=all>=few?engine():undefined
+  if(e){near=rowsInSight(e,balls,all,front,p.planes,p.reach,room);missing=near<0}
+  else for(let i=0;i<all;i++){const d=depth(p,balls,i);if(d>0&&i>=front){missing=true;break}if(d>-room)near++}
   // Too much that has gone out of sight is worth a new order as well.
   if(!missing&&near>=front*.75-2)return front
  }
@@ -82,7 +88,7 @@ export function onlySeen(sc:T.Scene,key:T.DirectionalLight,light=false,wanted=wo
    m.castShadow=false;m.userData={...m.userData,noShadow:true}
    const low=/^(Undergrowth|Wild grass) · |^Planting · (bed\d|pot|urn|patch|green|lavandin)/.test(m.name)
    o.onBeforeShadow=(_r,_o,camera,light)=>{o.count=light!==map?low?0:shade.all:!eye?shade.all:Math.min(camera===eye?shade.inner:shade.front,shade.all)}
-   o.onBeforeRender=()=>{o.count=0}
+   o.onBeforeRender=()=>{o.count=0};shadowOnly(o)
    plant.shade=shade
   }
   plants.push(plant)
@@ -108,8 +114,9 @@ export function onlySeen(sc:T.Scene,key:T.DirectionalLight,light=false,wanted=wo
     if(fresh){
      own.all=n
      if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere()
-     const world=m.matrixWorld,b=own.balls
-     for(let i=0;i<n;i++){ball.copy(m.geometry.boundingSphere!).applyMatrix4(grid.fromArray(a.array,16*i).premultiply(world));b[4*i]=ball.center.x;b[4*i+1]=ball.center.y;b[4*i+2]=ball.center.z;b[4*i+3]=ball.radius+bend}
+     const world=m.matrixWorld,b=own.balls,q=m.geometry.boundingSphere!,e=n>=few?engine():undefined
+     if(e){whole[0]=q.center.x;whole[1]=q.center.y;whole[2]=q.center.z;whole[3]=q.radius;ballsOfRows(e,a.array as Float32Array,n,world.elements,whole,bend,b)}
+     else for(let i=0;i<n;i++){ball.copy(m.geometry.boundingSphere!).applyMatrix4(grid.fromArray(a.array,16*i).premultiply(world));b[4*i]=ball.center.x;b[4*i+1]=ball.center.y;b[4*i+2]=ball.center.z;b[4*i+3]=ball.radius+bend}
      // Send only the rows that are in use.
      for(const l of own.lists)l.addUpdateRange(0,n*l.itemSize)
      if(shade){

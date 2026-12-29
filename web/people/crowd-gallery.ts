@@ -49,7 +49,7 @@ export function galleryPeople(c:Course|undefined,others:readonly Person[]=[],low
   const base=sheet==='rail'?0:sheet==='standing'?100:200,met=about(x,z,3.4);let who=from.length===1?from[0]:pick(lists[sheet],from,r)
   for(let i=0;i<8&&from.length>1&&met.some(p=>p.who===base+who);i++)who=pick(lists[sheet],from,r)
   // Quiet colours, and never two pale sleeves side by side: up there everybody stands before a window.
-  const shy=r();let cloth=colourFor(dress,cool,shy,r());if(pale(cloth)&&(warmth[sheet].includes(who)||met.some(p=>p.pale)))cloth=wool(shy*3571%1)
+  const shy=r();let cloth=colourFor(dress,cool,shy,r());if(pale(cloth)&&(warmth[sheet].includes(who)||met.some(p=>p.pale)))cloth=wool(shy*3571%1,dress,cool)
   out.push({x,y,z,yaw,size:two?1:stature(r()),phase:r()*6.283,shade:.92,stand:true,sheet,who,cloth,mirror:r()<.5,tilt:two?0:(r()-.5)*.08,packed:0,sky:1,follow:1,...more})
   claim(x,z,base+who,pale(cloth));return true
  }

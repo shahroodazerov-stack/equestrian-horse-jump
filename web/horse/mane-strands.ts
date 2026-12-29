@@ -15,6 +15,7 @@ import {bodyOf,fitOf} from './build'
 import {marksFor,none,type Marks} from './marks'
 import {forelock} from './forelock'
 import {swinging,type Stride} from './hair-swing'
+import {engineMane} from '../engine/mane'
 
 export type ManeStyle='pulled'|'long'|'hogged'
 const ramp=(x:number,a:number,b:number)=>{const u=clip((x-a)/(b-a));return u*u*(3-2*u)}
@@ -199,7 +200,7 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
  const white=new T.Color(1,1,1),strand={curves:{value:curves as T.Texture},eye,last:n,scale}
  const ribbons=new T.Mesh(sheet(few?styles[style].brow:rows,true),hairMaterial({root:white,tip:white,own:true,cover:.40,strand:{...strand,ribbon:true}}))
  const hairs=new T.Mesh(sheet(most,false),hairMaterial({root:white,tip:white,own:true,strand}))
- ribbons.name='Mane locks';hairs.name='Mane strands';hairs.userData.curves=data;ribbons.customDepthMaterial=strandDepth({...strand,ribbon:true})
+ ribbons.name='Mane locks';hairs.name='Mane strands';Object.defineProperty(hairs.userData,'curves',{get:()=>curves.image.data});ribbons.customDepthMaterial=strandDepth({...strand,ribbon:true})
  for(const m of [ribbons,hairs]){m.frustumCulled=false;m.receiveShadow=true;parent.add(m)}
  ribbons.castShadow=true
  // The picture goes with the horse.
@@ -222,6 +223,8 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
  hairs.onBeforeRender=(gl,_s,camera)=>{const g=hairs.geometry as T.InstancedBufferGeometry,share=look(gl,camera,hairs);g.instanceCount=Math.round(most*share);g.setDrawRange(...(g.userData.blocks as [number,number][])[share>.72?0:1])}
 
  // ---- How it moves
+ // In the engine the hair has weight and moves by itself. What follows here is the way of script, which knows only the picture that it draws.
+ const strong=engineMane(o,horse,curves,hangs,air)
  const aim=new Float32Array(3*knots),skin=new Float32Array(3*knots),out=new Float32Array(3*knots),p=new Float32Array(3*knots)
  const swing=swinging(rows,n);swing.of(o.own,o.step)
  const bones=horse.skeleton.bones
@@ -322,7 +325,10 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
       s=to+3*m
       // Thrown over the crest it lies on the other side, which is the same seen in a mirror that stands along the middle of the neck.
       // The skin that is known there is the left one where the locks beside it fall to the left.
-      if(m){zl=M[6]*(x-skin[to])+M[7]*(y-skin[to+1])+M[8]*(z-skin[to+2])+S[to+2];if(o.own[4*to/(3*(n+1))+3]===4?zl<=.004:zl>=-.004)zl=0;else{qx-=2*zl*M[6];qy-=2*zl*M[7];qz-=2*zl*M[8]}}
+      // At the very top it is where that one grew that says which way the skin falls off there, three fingers left or right of the middle. For hair on
+      // the other side that was a ramp: with the neck level it climbed it, and one lock in twenty stood up in a loop.
+      zl=M[6]*(x-skin[to])+M[7]*(y-skin[to+1])+M[8]*(z-skin[to+2])+S[to+2]
+      if(m?o.own[4*to/(3*(n+1))+3]===4?zl<=.004:zl>=-.004:zl*(M[6]*out[to]+M[7]*out[to+1]+M[8]*out[to+2])>=0)zl=0;else{qx-=2*zl*M[6];qy-=2*zl*M[7];qz-=2*zl*M[8]}
      }
      face[k]=out[s];face[k+1]=out[s+1];face[k+2]=out[s+2]
      const Nx=out[s],Ny=out[s+1],Nz=out[s+2],over=(qx-skin[s])*Nx+(qy-skin[s+1])*Ny+(qz-skin[s+2])*Nz-o.room[row+j]
@@ -365,9 +371,10 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
   curves.needsUpdate=true
  }
  function set(t:number,speed:number,sweep:number,ride?:Stride){
-  carry();feel()
-  const wet=clip(((program?.uniforms.soakNow?.value as T.Vector4|undefined)?.x??0)*1.8)
+  const wet=clip(((program?.uniforms.soakNow?.value as T.Vector4|undefined)?.x??0)*1.8);feel()
+  if(strong){parent.parent?.updateWorldMatrix(true,false);strong.lay(t,speed,sweep,wet,few,held_,line,fists,(parent.parent??parent).matrixWorld,ride,(parent.parent??parent).userData.floor);curves.needsUpdate=true;return}
+  carry()
   swing.to(t,aim,ride);solve(t,speed,sweep,wet);lift()
  }
- return {set,ribbons,hairs,rest:o,points:p,skin,out}
+ return {set,ribbons,hairs,rest:o,strong,get points(){return strong?.points??p},get skin(){return strong?.skin??skin},get out(){return strong?.out??out}}
 }

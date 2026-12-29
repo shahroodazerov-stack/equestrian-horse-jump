@@ -2,13 +2,15 @@
 // cut, turned, bent and laid here out of real surfaces, and end as one mesh
 // with one material, so that timber, brick, brass and canvas cost one draw.
 import * as T from 'three'
-import {eased} from '../wear'
+import {stops} from '../../content/circuit'
+import {eased,footing,footingHue} from '../wear'
 import {lived,years} from './wear'
 import {fenceDepth,fenceFeet} from '../fence-depth'
 import {rand} from '../mesh'
 import {picture} from '../view/textures'
 import {air} from './planters-leaves'
 import {shadeOf} from './glance'
+import {soil,stuck} from '../harrow'
 
 // Order in public/arena/craft.webp: metres covered by one tile, which way the
 // photograph runs (g: grain along V, u: grain along U, c: courses that stay
@@ -52,13 +54,16 @@ export const loadCraft=()=>waiting??=Promise.all([sheet('arena/craft',true),shee
 export const faceOf=(s:Surface)=>({uniforms:sheets,layer:names.indexOf(s),size:surfaces[s][0],mean:surfaces[s].slice(2) as unknown as number[]})
 
 // Pictures of a place: tile panels, signs, cloth. Drawn once for each ring.
-const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:boolean)=>{
- const own={art:{value:art??null},soil:{value:new T.Color(soil)}}
+// `neat` is what a hall has in place of rain and mud: dry sand, wiped off every evening. `loose` is 1 where the ring is sand.
+const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:T.Color,low:boolean,neat:number,loose:number)=>{
+ const own={art:{value:art??null},soilOwn:{value:soil},footingHue,neat:{value:neat},loose:{value:loose}}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,sheets,own,{roomAir:air})
   s.vertexShader='attribute vec4 surf;attribute vec2 craft;varying vec2 vCraft;flat varying vec4 vSurf;varying vec3 vAt,vAtN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCraft=craft;vSurf=surf;vAt=position;vAtN=normal;')
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-   uniform sampler2DArray craftA,craftB;uniform vec3 soil;uniform vec4 roomAir;${art?'uniform sampler2D art;':''}
+   uniform sampler2DArray craftA,craftB;uniform vec3 soilOwn,footingHue;
+   #define soil (soilOwn*footingHue)
+   uniform float neat,loose;uniform vec4 roomAir;${art?'uniform sampler2D art;':''}
    varying vec2 vCraft;flat varying vec4 vSurf;varying vec3 vAt,vAtN;
    float craftRough,pool_;vec2 craftBump,poolTilt=vec2(0.);vec3 poolU=vec3(0.),poolW=vec3(0.);
    vec2 knock_(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
@@ -118,26 +123,30 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
     float run=texture(craftB,vec3(wuv*vec2(1.7,.11)+.6,${WEAR}.)).b,dust=smoothstep(.40,.80,wide.b*.6+w.b*.4)*(.25+.75*used);
     diffuseColor.rgb*=1.-.17*used*smoothstep(.45,.9,run)*(1.-up);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.68,.63,.56)+soil*.06,dust*.5*(1.-clean));
-    float mud=smoothstep(.44,.98,w.b*.62+w.g*.30+wide.b*.16+exp(-max(vAt.y,0.)*mix(9.5,4.2,used))*.66);
+    float mud=smoothstep(.44,.98,w.b*.62+w.g*.30+wide.b*.16+exp(-max(vAt.y,0.)*mix(15.,4.2,used))*.66);
     // Soil runs off leaves, and what is left lies between them. Nothing splashes a curtain over the head of a horse, and a carpet is swept.
-    // What came from the laundry this morning has none of it.
-    float washed=layer==${CLOTH}.?.06+.94*smoothstep(0.,.015,used):1.;dust*=washed;mud*=washed;
+    // What came from the laundry or the paint shop this morning has none of it, but for the sand at its foot.
+    float washed=layer==${CLOTH}.||coat?.06+.94*smoothstep(0.,.015,used):1.;dust*=washed;mud*=coat?max(washed,.8*exp(-max(vAt.y,0.)*11.)):washed;
     mud*=(1.-clean)*(layer==${HEDGE}.?.30:layer==${CLOTH}.?smoothstep(2.6,1.1,vAt.y)*(1.-.82*up):1.);
     if(coat&&clean<.5){
      float px=length(step_)*.6;
      // A pole that comes down takes a chip with it, longer than high, to the wood or to the coat before.
      vec2 g=wuv*vec2(4.3,6.4)+7.3,c=floor(g),h=knock_(c),d=g-c-.5-(h-.5)*.5;float t=(h.x-.5)*1.3,one=fract(h.x*37.+h.y*17.),size=mix(.05,.24,one*one);d=vec2(d.x*cos(t)-d.y*sin(t),d.x*sin(t)+d.y*cos(t))*vec2(.50,1.7);
-     float hit=step(fract(one*7.3),.05+.62*used)*(1.-smoothstep(size*.72,size,length(d)+(w.r-.5)*.30+(w.b-.4)*.16))*smoothstep(.12,.34,vAt.y)*(1.-smoothstep(1.35,1.6,vAt.y));
+     float hit=step(fract(one*7.3),.05*washed+.62*used)*(1.-smoothstep(size*.72,size,length(d)+(w.r-.5)*.30+(w.b-.4)*.16))*smoothstep(.12,.34,vAt.y)*(1.-smoothstep(1.35,1.6,vAt.y));
      // Where it lay and slid the coat is rubbed thin along the grain.
      float rub=smoothstep(.54,.70,texture(craftB,vec3(wuv*vec2(.21,.83)+.71,${WEAR}.)).b*.72+w.r*.34)*used*(1.-up);
      vec3 under=fract(h.y*9.)>.55?vec3(.50,.49,.45):vec3(.33,.25,.165);
      diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(lum),diffuseColor.rgb,.55)*1.10+.025,rub*.62);
      diffuseColor.rgb=mix(diffuseColor.rgb,under*(.8+.4*w.r),hit*min(.92,.45+.8*used));craftRough=max(craftRough,.75*hit);
      // Rain throws the ring up to the knee: drops that ran a little before they dried.
-     vec2 q=wuv*vec2(46.,31.),e=floor(q),k=knock_(e+3.7),o=q-e-.5-(k-.5)*.5;float drop=step(k.x*.96+.02,(exp(-max(vAt.y,0.)*8.5)-.055)*(.35+.9*used)*(.5+wide.b))*(1.-smoothstep(.16,.30,length(o*vec2(1.,.62))))*(1.-smoothstep(.006,.014,px));
+     vec2 q=wuv*vec2(46.,31.),e=floor(q),k=knock_(e+3.7),o=q-e-.5-(k-.5)*.5;float drop=step(k.x*.96+.02,(exp(-max(vAt.y,0.)*8.5)-.055)*(.16+1.05*used)*(.5+wide.b))*(1.-smoothstep(.16,.30,length(o*vec2(1.,.62))))*(1.-smoothstep(.006,.014,px));
      mud=max(mud,drop*1.2);
     }
-    diffuseColor.rgb=mix(diffuseColor.rgb,soil*(.72+.5*w.b),mud*.70);
+    mud*=neat;diffuseColor.rgb=mix(diffuseColor.rgb,soil*(.72+.5*w.b),mud*.70);
+    // In a ring of sand the feet stand in it a little: it lies against them in a ragged line, and what the hooves threw stays on top of them, dry and lighter.
+    // What was wiped down before the class has a thin line of it at its foot and crumbs on top, and the paint shows between them.
+    float old2_=smoothstep(.06,.30,used),near_=max(vAt.y,0.),grit=.60*w.b+.40*wide.b,lies=loose*(1.-clean)*(layer==${HEDGE}.||layer==${CLOTH}.?0.:1.)*max(smoothstep(.010,.0,near_-mix(.030,.095,old2_)*grit),up*smoothstep(.30,.08,near_)*smoothstep(.40,.50,grit-.11*(1.-old2_)+.05*(fine.z-.5)));
+    diffuseColor.rgb=mix(diffuseColor.rgb,soil*vec3(1.95,1.82,1.60)*(1.+.7*(w.b-.4)),lies*.94);mud=max(mud,lies);
     craftRough=clamp(craftRough+(.28*max(dust,mud)*step(vSurf.z,.5)+.2*chip)*(1.-clean),.04,1.);
    }`}`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=craftRough;')
@@ -152,6 +161,8 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
     vec3 a=cross(q1,normal),b=cross(normal,q0),tx=a*s0.x+b*s1.x,ty=a*s0.y+b*s1.y;
     float det=max(dot(tx,tx),dot(ty,ty)),k=det==0.||drawn?0.:inversesqrt(det)*(1.-pool_);
     normal=normalize(normal+(tx*craftBump.x+ty*craftBump.y)*k*(gl_FrontFacing?1.:-1.));
+    // Paint with metal in it is glitter: every flake of three millimetres lies its own way and throws its own lamp back.
+    if(layer==0.&&vSurf.z>.5){vec2 f=vCraft*330.,h=knock_(floor(f)),h2=knock_(floor(f)+19.7);float near_=1.-smoothstep(.5,2.2,length(fwidth(f)));normal=normalize(normal+vec3(h-.5,h2.x-.5)*mix(.5,1.5,near_));diffuseColor.rgb*=mix(1.,.45+1.1*h2.y,near_);}
    }`))
    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vColor.rgb*vSurf.w*(1.-pool_);')
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
@@ -174,27 +185,36 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
      vec3 day=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.004));
      reflectedLight.directDiffuse*=1.-f;reflectedLight.indirectDiffuse*=1.-f;
      // Clouds and the ribs of a roof are too soft in the probe to be seen in a tray: what is light and
-     // what is dark up there is drawn out, the blue held back, and low down stand the stand and the hedge.
+     // what is dark up there is drawn out, the blue held back (under a roof nearly all of it), and low down stand the stand and the hedge.
      vec2 up_=r.xz/(r.y+.15);float at_=6.3*fract(vSurf.w*.13),high=.5+.27*sin(up_.x*1.3+2.1*sin(up_.y*.8+at_))+.23*sin(up_.y*2.1-1.6*sin(up_.x*1.1+at_));
      // However bright the day, a tray never shines like paper.
-     vec3 sky=reflectedLight.indirectSpecular*16.;sky/=1.+dot(sky,vec3(.2126,.7152,.0722))/(dot(day,vec3(.2126,.7152,.0722))*(.055+.5*f)+.02);sky=mix(vec3(dot(sky,vec3(.2126,.7152,.0722))),sky,.16)*mix(.32,1.9,smoothstep(.22,.80,high))*mix(.30,1.,smoothstep(.12,.36,r.y));reflectedLight.indirectSpecular=mix(sky,seen*day*1.7*f,cover);reflectedLight.directSpecular*=1.-cover;
+     vec3 sky=reflectedLight.indirectSpecular*16.;sky/=1.+dot(sky,vec3(.2126,.7152,.0722))/(dot(day,vec3(.2126,.7152,.0722))*(.055+.5*f)+.02);sky=mix(vec3(dot(sky,vec3(.2126,.7152,.0722))),sky,${neat<1?'.16':'.52'})*mix(.32,1.9,smoothstep(.22,.80,high))*mix(.30,1.,smoothstep(.12,.36,r.y));reflectedLight.indirectSpecular=mix(sky,seen*day*1.7*f,cover);reflectedLight.directSpecular*=1.-cover;
     }
    }`)
  }
- m.customProgramCacheKey=()=>'craft'+Number(low)+Number(!!art)
+ m.customProgramCacheKey=()=>'craft'+Number(low)+Number(!!art)+Number(neat<1)
  return m
 }
 const kept=new Map<string,T.MeshStandardMaterial>()
+// What splashes up at the foot of a fence has the colour of the footing of the place, where that is not a brown sand.
+const pale:Record<number,number>={15:0x857663,6:0xc6b692,20:0xc9bb9d,28:0xc9b896,31:0xc3af88}
 // One material for a ring. The place in use keeps its own, the last one goes.
 export function craftMaterial(site:number,low:boolean,sand:boolean,art?:()=>T.Texture){
  const key=[site,low,sand,!!art].join()
  let m=kept.get(key)
  if(!m){
   for(const [k,old] of kept)if(parseInt(k)!==site){(old.userData.art as T.Texture|undefined)?.dispose();old.dispose();kept.delete(k)}
-  const map=art?.()
-  m=shader(new T.MeshStandardMaterial({vertexColors:true}),map,sand?0x9b7f5c:0x5c4a33,low)
-  m.name='Craft';m.userData.art=map;kept.set(key,m)
+  const map=art?.(),{hall,footing}=stops[site]??{}
+  // What splashes up in a ring as it really is has the colour of its own sand, a little damp.
+  const real=stops[site]?.real?soil[stops[site].place??'']??footing:undefined,dirt=new T.Color()
+  if(hall&&footing)dirt.setRGB(footing[0]/255,footing[1]/255,footing[2]/255,T.SRGBColorSpace).multiplyScalar(.62)
+  else dirt.set(!sand?0x5c4a33:pale[site]??(real?real.reduce((a,v)=>a<<8|Math.round(v*.80),0):0x9b7f5c))
+  if(sand&&real&&pale[site]===undefined){const [r,g,b]=stuck(stops[site].place!)??[1,1,1];dirt.r*=r;dirt.g*=g;dirt.b*=b}
+  m=shader(new T.MeshStandardMaterial({vertexColors:true}),map,dirt,low,hall?.30:1,sand?1:0)
+  m.name='Craft';m.userData.art=map;m.userData.dirt=dirt;kept.set(key,m)
  }
+ // The older parts of a fence, its uprights and cups, stand in the same ground.
+ if(sand){const {r,g,b}=m.userData.dirt as T.Color;footing.value.set(r,g,b,1)}else if(!stops[site]?.sand)footing.value.set(.105,.075,.046,0)
  if(typeof fetch!=='undefined')loadCraft().catch(()=>{})
  return m
 }
@@ -209,6 +229,7 @@ const {sin,cos,PI,hypot,abs,max,min,round,atan2}=Math
 const v=new T.Vector3(),n3=new T.Matrix3(),tint=new T.Color()
 export type Turn={rx?:number,ry?:number,rz?:number}
 export type BoxOptions=Turn&{b?:number}
+const lists=['pos','nor','col','uv','surf'] as const
 // Everything is laid in metres in the frame on top of the stack.
 export class Craft{
  pos:number[]=[];nor:number[]=[];col:number[]=[];uv:number[]=[];surf:number[]=[];idx:number[]=[]
@@ -368,7 +389,7 @@ export class Craft{
   this.raw(mat,pos,nor,idx,uv,undefined,cast)
  }
  // Cloth, sails, sheet metal: a surface over (u, v) with a back of its own.
- skin(mat:Mat,nu:number,nv:number,at:(u:number,v:number)=>P3,o:{back?:boolean|Mat,t?:number,scale?:P2,shade?:(u:number,v:number)=>number}={}){
+ skin(mat:Mat,nu:number,nv:number,at:(u:number,v:number)=>P3,o:{back?:boolean|Mat,t?:number,scale?:P2,shade?:(u:number,v:number)=>number,uv?:(u:number,v:number)=>P2}={}){
   if(this.fine<1){const f=.2+.8*this.fine;nu=max(2,round(nu*f));nv=max(1,round(nv*f))}
   const e=1e-3,grid=(s:number)=>{
    const pos:number[]=[],nor:number[]=[],idx:number[]=[],uv:number[]=[],sh:number[]=[],k=1/(mat.size??surfaces[mat.s][0])
@@ -376,7 +397,7 @@ export class Craft{
     const u=i/nu,w=j/nv,p=at(u,w),a=at(min(1,u+e),w),b=at(max(0,u-e),w),c=at(u,min(1,w+e)),d=at(u,max(0,w-e))
     const x=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],y=[c[0]-d[0],c[1]-d[1],c[2]-d[2]],q=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...q)||1
     nor.push(s*q[0]/l,s*q[1]/l,s*q[2]/l||(l<1e-9?1:0));const t=(o.t??.003)*s/2;pos.push(p[0]+q[0]/l*t,p[1]+q[1]/l*t,p[2]+q[2]/l*t)
-    if(mat.art){const [A,B,C,D]=mat.art;uv.push(A+(C-A)*u,B+(D-B)*w)}else{const [f,g]=o.scale??[1,1];uv.push(u*f*k,w*g*k)}
+    if(mat.art){const [A,B,C,D]=mat.art,[f,g]=o.uv?.(u,w)??[u,w];uv.push(A+(C-A)*f,B+(D-B)*g)}else{const [f,g]=o.scale??[1,1];uv.push(u*f*k,w*g*k)}
     sh.push(o.shade?.(u,w)??1)
    }
    const lay=(to:number[],a:number,b:number)=>{for(let j=0;j<nv;j+=b)for(let i=0;i<nu;i+=a){const p=j*(nu+1)+i,q=p+b*(nu+1);s>0?to.push(p,p+a,q,q,p+a,q+a):to.push(p,q,p+a,q,q+a,p+a)}return to}
@@ -398,6 +419,15 @@ export class Craft{
   g.setAttribute('position',new T.BufferAttribute(new Float32Array(this.pos),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(this.nor),3));g.setAttribute('color',new T.BufferAttribute(c,3));g.setIndex(this.idx)
   fenceDepth(g);this.col=Array.from(c)
   return this.stood=fenceFeet.get(g)!
+ }
+ // The finished piece as bare numbers, shaded, for a core that draws ahead of the others (web/view/second-core.ts).
+ plain(){
+  const feet=this.idx.length?this.shaded():new Float32Array(0)
+  return {lists:lists.map(n=>Float64Array.from(this[n])),idx:Uint32Array.from(this.idx),cast:Uint32Array.from(this.cast),feet}
+ }
+ // Only to be taken in somewhere.
+ static of(p:ReturnType<Craft['plain']>){
+  const k=new Craft();lists.forEach((n,i)=>{k[n]=p.lists[i] as unknown as number[]});k.idx=p.idx as unknown as number[];k.cast=p.cast as unknown as number[];k.stood=p.feet;return k
  }
  // Another piece of the same frame, before either is shaded.
  append(o:Craft){const base=this.pos.length/3;for(const n of ['pos','nor','col','uv','surf'] as const){const to=this[n];for(const v of o[n])to.push(v)}for(const i of o.idx)this.idx.push(base+i);for(const i of o.cast)this.cast.push(base+i)}

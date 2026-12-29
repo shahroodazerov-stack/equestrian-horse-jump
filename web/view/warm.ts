@@ -5,7 +5,9 @@
 // round a fence, a tent behind the camera. tools/cost-hitches.mjs lists what
 // still comes late.
 import * as T from 'three'
+import {sendShapes} from './send'
 import type {Parts} from './parts'
+import {settled as inBlocks} from './squeeze'
 const small=()=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace})
 // Drawing asks for one shader, waits until the driver has it, and then asks for
 // the next. A driver works on several at once if it knows them. So all shaders of
@@ -35,7 +37,11 @@ export function picturesOf(root:T.Object3D){
 // only the pictures go.
 export function* unpack(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Object3D,most=45):Parts<void>{
  const lights=sc.children.filter(o=>(o as T.Light).isLight||o.userData.light),things=sc.children.filter(o=>o!==pair&&!lights.includes(o)&&o.visible)
+ yield* inBlocks()
  let since=performance.now()
+ // Every shader is asked for its list of values now, all in a row. Each answer waits for whatever the card was told before,
+ // so between the pictures below it would wait for each of them.
+ for(const p of r.info.programs??[]){(p as unknown as {getUniforms():unknown}).getUniforms();if(performance.now()-since>most){yield;since=performance.now()}}
  const coats=picturesOf(pair)
  for(const t of coats){r.initTexture(t);if(performance.now()-since>most){yield;since=performance.now()}}
  for(const o of things){
@@ -59,8 +65,9 @@ export function* unpack(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Obje
 // Which shader the shadow of a thing takes, as far as three tells them apart.
 export function shadowKind(o:T.Object3D){
  const m=[(o as T.Mesh).material].flat()[0] as T.MeshStandardMaterial|undefined
- if(o.customDepthMaterial)return 'own '+o.customDepthMaterial.customProgramCacheKey()+(o instanceof T.InstancedMesh)
- return o instanceof T.Mesh&&o.castShadow?['plain',o instanceof T.InstancedMesh,o instanceof T.SkinnedMesh,o instanceof T.BatchedMesh,!!m?.map,!!m?.alphaMap,(m?.alphaTest??0)>0,!!o.geometry.morphAttributes.position].join():undefined
+ const dyed=o instanceof T.InstancedMesh&&!!o.instanceColor
+ if(o.customDepthMaterial)return ['own '+o.customDepthMaterial.customProgramCacheKey(),o instanceof T.InstancedMesh,dyed].join()
+ return o instanceof T.Mesh&&o.castShadow?['plain',o instanceof T.InstancedMesh,dyed,o instanceof T.SkinnedMesh,o instanceof T.BatchedMesh,!!m?.map,!!m?.alphaMap,(m?.alphaTest??0)>0,!!o.geometry.morphAttributes.position].join():undefined
 }
 // three has one shader material for all plain shadows and only asks for another shader of it when
 // a single thing follows many of a kind or the other way round. Whether that one knows of
@@ -69,13 +76,18 @@ function turns(sc:T.Scene){
  const found=new Map<string,T.Mesh>(),row=new T.Group()
  sc.traverse(o=>{
   if(!(o instanceof T.Mesh)||o instanceof T.SkinnedMesh||o instanceof T.BatchedMesh||!o.castShadow||o.customDepthMaterial||Array.isArray(o.material)||(o.material as T.Material).alphaTest>0||(o.geometry as T.InstancedBufferGeometry).isInstancedBufferGeometry)return
-  const kind=`${o instanceof T.InstancedMesh?'many':'one'} ${(o.material as T.MeshStandardMaterial).map?'map':''}`;if(!found.has(kind))found.set(kind,o)
+  const m=o.material as T.MeshStandardMaterial,kind=[o instanceof T.InstancedMesh?o.instanceColor?'dyed':'many':'one',m.map?'map':'',m.shadowSide??m.side].join();if(!found.has(kind))found.set(kind,o)
  })
- for(const kind of ['many ','one map','many map','one ','many ']){
-  const o=found.get(kind);if(!o)continue
-  const q=o instanceof T.InstancedMesh?new T.InstancedMesh(o.geometry,o.material,1):new T.Mesh(o.geometry,o.material)
-  if(q instanceof T.InstancedMesh){q.setMatrixAt(0,new T.Matrix4());if((o as T.InstancedMesh).instanceColor)q.setColorAt(0,new T.Color(1,1,1))}
-  q.castShadow=true;q.receiveShadow=o.receiveShadow;q.frustumCulled=false;row.add(q)
+ // Some of a sort only come during the ride, such as what a hoof throws up. Any other thing stands in for them.
+ const any=[...found].find(([k])=>k.endsWith(',,0'))?.[1];if(any)for(const k of ['one,,0','many,,0','dyed,,0'])if(!found.has(k))found.set(k,any)
+ // It asks when one follows many, or those with a colour each those without, and then for what the new one has:
+ // a picture or none, one side or two. So each comes once after one of another sort.
+ const sort=(kind:string)=>kind.split(',')[0]
+ for(const kind of [...found.keys()].flatMap(k=>[[...found.keys()].find(j=>sort(j)!==sort(k)),k])){
+  if(!kind)continue
+  const [many]=kind.split(','),{geometry,material}=found.get(kind)!,q=many==='one'?new T.Mesh(geometry,material):new T.InstancedMesh(geometry,material,1)
+  if(q instanceof T.InstancedMesh){q.setMatrixAt(0,new T.Matrix4());if(many==='dyed')q.setColorAt(0,new T.Color(1,1,1))}
+  q.castShadow=true;q.receiveShadow=found.get(kind)!.receiveShadow;q.frustumCulled=false;row.add(q)
  }
  return row
 }
@@ -95,7 +107,7 @@ function close(r:T.WebGLRenderer,sc:T.Scene){
 // came later goes to the card alone, one in a frame, and not all of them when the lens finds them.
 // In parts: the shaders, the pictures, and the shapes.
 // They are not there until something is touched.
-const later=/^(Brushed off|Dust of a knock)$/
+const later=/^(Brushed off|Dust of a knock|Tomek|Hanneke)$/
 export function* warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera):Parts<()=>void>{
  // Clods and blades get their colours with the first hoof, and with them another
  // shader. White from the start is the same picture.
@@ -110,7 +122,7 @@ export function* warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera):Parts<()=>vo
   yield;into(()=>r.compile(sc,camera))
  }
  yield
- const seen=new Set<T.Texture>(),late=new Set<T.Texture>(),known=(t:T.Texture)=>!!(r.properties.get(t) as {__webglInit?:boolean}).__webglInit,show=(v:unknown)=>{
+ const seen=new Set<T.Texture>(),late=new Set<T.Texture>(),known=(t:T.Texture)=>onCard(r,t),show=(v:unknown)=>{
   if(Array.isArray(v)){if((v[0] as T.Texture|undefined)?.isTexture)v.forEach(show);return}
   const t=v as T.Texture|undefined
   if(!t?.isTexture||t.isRenderTargetTexture||seen.has(t))return
@@ -144,7 +156,14 @@ export function* warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera):Parts<()=>vo
  r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
  try{into(()=>r.render(sc,camera))}finally{sc.remove(row);for(const o of row.children)if(o instanceof T.InstancedMesh)o.dispose();for(const o of held)o.frustumCulled=true;for(const o of hidden)o.visible=false;for(const o of flat)o.castShadow=false;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=true}
  close(r,sc)
- return ()=>{for(const t of late){if(known(t)){late.delete(t);continue}if(t.version>0&&t.image){late.delete(t);r.initTexture(t);return}}}
+ yield* sendShapes(r,sc)
+ return rest(r,late)
+}
+// One picture that was still on its way when the place was built, each time. In a function of its own: one written inside
+// warm() would keep every list that warm() made as long as the place stands, with all shapes that have left it since.
+const onCard=(r:T.WebGLRenderer,t:T.Texture)=>!!(r.properties.get(t) as {__webglInit?:boolean}).__webglInit
+function rest(r:T.WebGLRenderer,late:Set<T.Texture>){
+ return ()=>{for(const t of late){if(onCard(r,t)){late.delete(t);continue}if(t.version>0&&t.image){late.delete(t);r.initTexture(t);return}}}
 }
 // A driver may still be at work on a shader long after it was asked for, and the
 // first picture that needs it waits. Ask each for its list of values here: that
@@ -178,4 +197,21 @@ export function hold(r:T.WebGLRenderer){
 export function letGo(r:T.WebGLRenderer,m:T.Material){
  const own=(r.properties.get(m) as {uniforms?:Record<string,T.IUniform>}).uniforms
  if(own)for(const u of Object.values(own)){const t=u?.value as T.Texture|undefined;if(t?.isTexture&&!t.name&&!t.isRenderTargetTexture&&t.image instanceof HTMLImageElement)t.dispose()}
+}
+// What the last place showed and this one does not leaves the card some time after this one stands: maps of the wind over a
+// meadow, sheets of water, whatever some module keeps for the next time. Its numbers stay where they are, so if somebody
+// shows it after all it goes back by itself. Small ones are not worth the way.
+const worth=1<<20
+function* shownIn(r:T.WebGLRenderer,root:T.Object3D):Generator<T.Texture>{
+ const seen=new Set<T.Material>(),all:T.Material[]=[];root.traverse(o=>{const q=o as T.Mesh;for(const m of [q.material,q.customDepthMaterial,q.customDistanceMaterial].flat())if(m&&!seen.has(m)){seen.add(m);all.push(m)}})
+ for(const m of all){
+  const own=(r.properties.get(m) as {uniforms?:Record<string,T.IUniform>}).uniforms??(m as T.ShaderMaterial).uniforms
+  for(const v of [...Object.values(m),...Object.values(own??{}).map(u=>u?.value)])if((v as T.Texture|null)?.isTexture&&!(v as T.Texture).isRenderTargetTexture)yield v as T.Texture
+ }
+}
+const sizeOf=(t:T.Texture)=>{const i=t.image as {width?:number,height?:number,depth?:number}|null;return 4*(i?.width??0)*(i?.height??0)*(i?.depth??1)}
+export function farewell(r:T.WebGLRenderer,old:T.Object3D){
+ const was=new Set<WeakRef<T.Texture>>(),had=new Set<T.Texture>()
+ for(const t of shownIn(r,old))if(!had.has(t)&&sizeOf(t)>=worth){had.add(t);was.add(new WeakRef(t))}
+ return (now:T.Object3D)=>{const stays=new Set(shownIn(r,now));let n=0;for(const w of was){const t=w.deref();if(t&&!stays.has(t)){n+=sizeOf(t);t.dispose()}}was.clear();return n}
 }

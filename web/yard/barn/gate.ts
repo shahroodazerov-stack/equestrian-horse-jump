@@ -6,6 +6,7 @@ import {V,clip,mix} from '../../mesh'
 import {ease} from '../loose'
 import type {Stage} from './stage'
 import {thing} from './things'
+import {drawable} from '../../view/drawable'
 
 const {PI,sin,cos}=Math
 const way={
@@ -21,7 +22,7 @@ const pictures={field:'stable/field',grass:'footing/meadow',earth:'footing/trail
 let kept:Promise<Record<keyof typeof pictures,T.Texture>>|undefined
 const photographs=()=>kept??=(async()=>{
  const all=await Promise.all(Object.entries(pictures).map(async([key,name])=>{
-  const img=new Image();img.src='./'+name+'.webp';await img.decode()
+  const img=new Image();img.src='./'+name+'.webp';await drawable(img)
   const t=new T.Texture(img);t.wrapS=T.RepeatWrapping;if(key!=='field')t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.needsUpdate=true;return [key,t] as const
  }))
  return Object.fromEntries(all) as Record<keyof typeof pictures,T.Texture>

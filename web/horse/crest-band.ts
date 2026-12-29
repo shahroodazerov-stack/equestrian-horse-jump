@@ -5,6 +5,7 @@
 // hair to the next. In front of the withers, where nobody plaits any more, the short hair lies over to its side.
 // All of it is laid on the skin of the standing horse once and is one shape, so it costs triangles and one call.
 import * as T from 'three'
+import {derived,numbersIn,plainShape,shapeFrom,type Numbers,type Plain} from '../engine/kept'
 import {clip,rand} from '../mesh'
 
 // How much of the gloss of the plaits it lacks: combed flat it has one broad soft light, and what shines are the knots.
@@ -166,6 +167,12 @@ function join(o:Lists,brow:T.BufferGeometry|undefined,lite?:Lists):T.BufferGeome
 // base: how much of the lists belongs to the crest, so what stays when there is a bonnet.
 export function plaited(body:T.BufferGeometry,crest:readonly (readonly number[])[],few:boolean,brow:{plaits?:T.BufferGeometry,wisps?:T.BufferGeometry,thread?:T.BufferGeometry}):Sewn{
  const key=body.attributes.rest??body.attributes.position,found=known.get(key);if(found)return found
+ const own=Object.values(brow).map(g=>g&&[numbersIn(g),g.userData.from,g.userData.liteFrom,(g.userData.lite as T.BufferAttribute|undefined)?.array as Numbers])
+ let fresh:Sewn|undefined
+ const s=derived('plaits',[numbersIn(body,...body.attributes.rest?['rest']:[],'position','skinIndex','skinWeight','index'),crest,few,own as Plain],()=>{fresh=sewn(body,crest,few,brow);return [fresh.plaits,fresh.wisps,fresh.thread].map(plainShape)},'mine')
+ const all=fresh??Object.fromEntries((['plaits','wisps','thread'] as const).map((k,i)=>[k,shapeFrom(s[i])])) as Sewn;known.set(key,all);return all
+}
+function sewn(body:T.BufferGeometry,crest:readonly (readonly number[])[],few:boolean,brow:{plaits?:T.BufferGeometry,wisps?:T.BufferGeometry,thread?:T.BufferGeometry}){
  const skin=field(body),near=lists(),far=lists(),stray=lists();groomed(skin,crest,few?1:2,near,stray);groomed(skin,crest,few?1:0,far,lists());outward(near);outward(far)
- const out={plaits:join(near,brow.plaits,far),wisps:join(stray,brow.wisps),thread:join(lists(),brow.thread)};known.set(key,out);return out
+ return {plaits:join(near,brow.plaits,far),wisps:join(stray,brow.wisps),thread:join(lists(),brow.thread)}
 }

@@ -1,6 +1,9 @@
 import {ridingLight,type FootLight,type Path} from './riding-light'
 import * as T from 'three'
 import {floorFill} from './ground-light'
+import {engine} from './engine/engine'
+import {standBounce,type Sunward} from './engine/making'
+import {asField,tilesOf} from './riding-light'
 
 // One metre cells. Geometry baked by mesh.bake is already in arena
 // coordinates. The guard band exceeds the maximum horizontal ray length.
@@ -44,7 +47,8 @@ function grid(row:number){
 // The last roof on the quay can reach 122 m from the riding origin.
 // Reserve space for its entire hemisphere without wrapping across rows.
 const arena=grid(256),waterfront=grid(304)
-type Visibility=(x:number,y:number,z:number)=>number
+// `from` is the view of the sun that it was read from, for the engine.
+export type Visibility=((x:number,y:number,z:number)=>number)&{from?:Sunward}
 type Lighting={site:number,sand:boolean,low:boolean,late:boolean,night:boolean,soft:boolean,sun:T.Vector3,cover:Visibility}
 
 // Diffuse transport on the static arena, evaluated once at course load.
@@ -66,6 +70,12 @@ export function galleryBounce(roots:T.Group[],light:Lighting,footing?:FootLight)
   if(!g.attributes.normal||!g.attributes.color)continue
   parts.push(g)
   pools.set(g.attributes.color,g)
+ }
+ const floorLight=night?.37:late?.64:.79,e=engine()
+ if(e&&cover.from){
+  const {riding,...stats}=standBounce(e,parts,cover.from,{sun,sky:skyKey,ground:[floor.r*floorLight,floor.g*floorLight,floor.b*floorLight],row,rays:low?12:28,soft,tiles:footing&&tilesOf(footing,row,span)})
+  for(const root of roots)root.userData.bounce=stats
+  return {...stats,indirect:riding&&asField(riding)}
  }
  let occupied=0,faces=0
  // Project along the largest normal component. Test cell centres against
@@ -118,7 +128,6 @@ export function galleryBounce(roots:T.Group[],light:Lighting,footing?:FootLight)
  }
  const cache=new Map<number,number>()
  let hits=0,paths=0,vertices=0
- const floorLight=night?.37:late?.64:.79
  const ground=pack(floor.r*floorLight,floor.g*floorLight,floor.b*floorLight)
  function gather(origin:number,axis:number){
   const key=origin*6+axis

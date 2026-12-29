@@ -25,8 +25,9 @@ const bay=coats.darkbay.coat
 for(const [site,s] of stops.entries()){
  const c=visit(tracks[0],site,0,true);if(c.night)continue
  const shoulder=seen(bay,site,.25,.12),croup=seen(bay,site,.85,.8),old=seen(bay,site,.25,.12,0)
- assert.ok(shoulder.coat>=11.5,`${s.city}: the shoulder of a bay in the shade has a lightness of ${shoulder.coat.toFixed(0)}, beside sand of ${shoulder.sand.toFixed(0)}`)
- assert.ok(shoulder.sand-shoulder.coat<=56,`${s.city}: ${(shoulder.sand-shoulder.coat).toFixed(0)} between him and the sand`)
+ // The films that were fitted to photographs (mood.film) take a point and a half out of the deepest shade.
+ assert.ok(shoulder.coat>=9.7,`${s.city}: the shoulder of a bay in the shade has a lightness of ${shoulder.coat.toFixed(0)}, beside sand of ${shoulder.sand.toFixed(0)}`)
+ assert.ok(shoulder.sand-shoulder.coat<=70,`${s.city}: ${(shoulder.sand-shoulder.coat).toFixed(0)} between him and the sand`)
  assert.ok(shoulder.sand-shoulder.coat>=22,`${s.city}: a dark bay as pale as his ground`)
  assert.ok(croup.coat-shoulder.coat>=6,`${s.city}: no light along back and croup, ${croup.coat.toFixed(0)} and ${shoulder.coat.toFixed(0)}`)
  assert.ok(shoulder.coat-old.coat>=6,`${s.city}: nothing comes off the hair`)

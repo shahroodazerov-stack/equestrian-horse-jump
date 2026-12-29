@@ -1,4 +1,4 @@
-import {reflections} from './reflections'
+import {readyEcho,reflections} from './reflections'
 import {competitionBell} from './bell'
 import {Freestyle,type Figure} from './music/freestyle'
 import {Programme} from './music/programme'
@@ -225,7 +225,7 @@ export class ArenaAudio{
    const d=a.createDelay(.3),f=a.createBiquadFilter(),g=a.createGain();d.delayTime.value=late;f.type='lowpass';f.frequency.value=top;g.gain.value=gain;thin.connect(d).connect(f).connect(g).connect(out);return g
   })
   // Keep procedural audio available offline.
-  const field=this.loadField().catch(()=>{}),packs=this.packs.load()
+  const field=this.loadField().catch(()=>{}),packs=this.packs.load();setTimeout(()=>{this.bell(a,false);this.bell(a,true)},300)
   this.songs=new Programme(a,this.music);this.free=new Freestyle(a,this.songs.desk)
   this.nature=new Nature(a,this.channels.space,this.packs,(b,at)=>this.heard?.({at,sound:b.sound+' '+b.take,bus:'space',db:b.db,pan:b.pan,rate:1}),this.send=a.createGain())
   this.nature.sight=()=>this.sight?.();this.nature.band=()=>this.band?.();this.nature.flocks=()=>this.flocks?.()
@@ -241,6 +241,7 @@ export class ArenaAudio{
   for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1
   let wind=a.createBufferSource(),filter=a.createBiquadFilter();wind.buffer=buf;wind.loop=true;filter.type='lowpass';filter.frequency.value=700;wind.connect(filter).connect(this.amb);wind.start()
   this.amb.gain.value=.02
+  if(this.coming)readyEcho(a,this.coming)
   return Promise.all([field,packs])
  }
  set(c:Settings){
@@ -275,6 +276,8 @@ export class ArenaAudio{
   return b
  }
  strike(a:BaseAudioContext,h:Struck,b:AudioBuffer,at:number,dest:AudioNode){
+  // What was due before the sound card began is heard as it begins: a time below nought is an error.
+  at=Math.max(0,at)
   const src=a.createBufferSource(),env=a.createGain(),pan=a.createStereoPanner()
   src.buffer=b;src.playbackRate.value=h.rate;env.gain.value=h.level;pan.pan.value=h.pan
   if(h.yielding){
@@ -329,6 +332,10 @@ export class ArenaAudio{
  private told(x:{group:string,take:number,db:number,pan:number,rate:number},at:number){this.heard?.({at,sound:x.group+' '+x.take,bus:'space',db:x.db,pan:x.pan,rate:x.rate})}
  // Somebody comes to this place: the one sound that it is known by, see web/sound/world.ts.
  arrive(c:Course){if(this.a?.state==='running'&&this.fx){this.enter(c);this.nature?.arrive(c)}}
+ // Behind the loading screen: what the first hoof at this place needs.
+ ready(c:Course){this.coming=c;if(this.a)readyEcho(this.a,c)}
+ // Whoever has not touched anything by then has no sound card yet.
+ private coming?:Course
  // The echo of this place.
  enter(c:Course){
   this.course=c
@@ -396,17 +403,21 @@ export class ArenaAudio{
   this.impacts.event(e,c,s,horse)
   this.leap(e,s);this.signal(e,c,s)
  }
- private toll(last:boolean){
-  const a=this.a,key='bell'+(last?9:2);if(!a)return
-  let buffer=this.samples.get(key)
+ // Struck before it is needed: worked out at the start line it held the first strides of the round.
+ private bell(a:BaseAudioContext,last:boolean){
+  const key='bell'+(last?9:2);let buffer=this.samples.get(key)
   if(!buffer){
    const pcm=competitionBell(a.sampleRate,last)
    buffer=a.createBuffer(1,pcm.length,a.sampleRate)
    buffer.copyToChannel(pcm,0)
    this.samples.set(key,buffer)
   }
+  return buffer
+ }
+ private toll(last:boolean){
+  const a=this.a;if(!a)return
   const source=a.createBufferSource()
-  source.buffer=buffer
+  source.buffer=this.bell(a,last)
   source.connect(this.channels.bell)
   this.active?.keep(source);source.start()
  }

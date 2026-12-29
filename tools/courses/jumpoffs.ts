@@ -3,23 +3,46 @@
 //   npx tsx tools/courses/jumpoffs.ts [picture.svg]
 import {spawn} from 'node:child_process'
 import {readFileSync,writeFileSync} from 'node:fs'
-import {coursesAt,stops} from '../../content/circuit'
-import {build,groups} from '../../content/jumpoff'
+import {coursesAt,stops,visit} from '../../content/circuit'
+import {raised} from '../../content/classes'
+import {build,groups,shortWays} from '../../content/jumpoff'
+import {asLaid} from '../../content/small'
 import type {Course} from '../../content/courses'
+import {drawnFor,floorOf,standing} from '../../content/small'
 import {empty} from '../../web/sim'
 import {Run} from '../../web/run'
+import {packAssists,presets} from '../../content/ride-events'
+import {coreFile,newest} from '../../web/riding-core'
+import {Rider,skills} from '../riding/players'
+import {round} from '../riding/round'
+import {sampleGround} from '../riding/sample'
 
 const wasm=new WebAssembly.Module(readFileSync(new URL('../../public/ride.wasm',import.meta.url)))
-// One round without touching the pace, and one that asks for more all the way.
+// In its own ring, which ends where the real one does.
+const there=(c:Course)=>{const site=Number(/\d+/.exec(c.id)![0])%100;return drawnFor(c.id)?visit(c,site,0,stops[site].sand):c}
+// One round without touching the pace, and one that asks for more all the way. In a ring hardly
+// wider than a hall both take the horse together in the turns: who does not has no balance left after half of the course.
+// Every ring ended 59 m above its middle for that first riding. A lawn that goes on beyond is ridden as the game rides it now, by somebody who can.
+let today:WebAssembly.Module|undefined
+const inLong=(c:Course)=>{
+ const version=newest(0),help=packAssists(presets.guided,version);today??=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)));let calm=0,quick=0,time=0
+ // At 1.20 m, for a good amateur drops a pole of 1.45 m now and then, and here only the way counts. One pole is his own.
+ const low=there(raised(c,120));for(let i=0;i<6;i++){const brisk=i%2>0,run=new Run(today,low,i>>1,help,0,0,undefined,{version,ground:sampleGround(low)}),man=new Rider(low,skills[brisk?'near':'good'],String(i));run.follow=true;run.gives=true;while(!run.finished&&run.s[0]<low.limit*170)run.step(man.ride(run.s));const r=run.finish().result,ok=r.status===1&&r.score<=4;if(brisk){quick+=Number(ok);time+=r.time/3}else if(ok)calm++;else break}
+ return {calm,quick,time}
+}
 export function rides(c:Course):{calm:number,quick:number,time:number}{
- let calm=0,quick=0,time=0
+
+ if(floorOf(c).north>59&&c.g.some(g=>g.p[1]>52))return inLong(c)
+ let calm=0,quick=0,time=0;const held=drawnFor(c.id)?.tight?.4:0
  for(const horse of [0,1,2])for(const push of [false,true]){
   const run=new Run(wasm,c,horse,0)
-  for(let i=0;i<c.limit*170&&!run.finished;i++){const cmd=empty();cmd[6]=0;if(i<3)cmd[5]=1;if(push&&horse!==1&&Math.abs(run.s[32])<.25)cmd[2]=1;run.step(cmd)}
+  for(let i=0;i<c.limit*170&&!run.finished;i++){const cmd=empty();cmd[6]=0;if(i<3)cmd[5]=1;if(push&&horse!==1&&Math.abs(run.s[32])<.25)cmd[2]=1;if(held&&Math.abs(run.s[32])>.32)cmd[3]=held;run.step(cmd)}
   const r=run.finish().result,ok=r.status===1&&!r.score;if(push){quick+=Number(ok);time+=r.time/3}else calm+=Number(ok)
  }
  return {calm,quick,time}
 }
+// Somebody who is good but no more has to come home as well: four times out of four, and on a quay of forty metres three times.
+const better=(j:Course)=>[1,2,3,4].filter(seed=>{const r=round(there(raised(j,110)),skills.near,{seed});return r.status===1&&(!r.stops||j.g.some(g=>g.k===2))}).length>=(drawnFor(j.id)?.tight?3:4)
 // Nothing for a ground plan that leaves no good way round: the sprint of the
 // venue takes its place.
 export function choose(c:Course):number[]|undefined{
@@ -33,9 +56,13 @@ export function choose(c:Course):number[]|undefined{
  }
  look([0],all[0].g.length)
  // Two thirds of the first round, and turns that were not there before.
- const built=list.flatMap(q=>{const j=build(c,q.keep,all);return j?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
+ // Not through a bandstand that stands in the ring all year.
+ const around=drawnFor(c.id)?standing[Number(/\d+/.exec(c.id)![0])%100]??[]:[],free=(j:Course)=>around.every(([x,z,r])=>j.route.every(p=>Math.hypot(p[0]-x,p[1]+z)>r+1.4))
+ const built=list.flatMap(q=>{const j=build(c,q.keep,all);return j&&free(j)&&j.len<c.len*.80?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
  let spare:typeof built[number]|undefined
- for(const q of built.slice(0,120)){const r=rides(q.j);if(r.calm===3&&r.quick>=2)return q.keep;if(r.calm===3)spare??=q}
+ // In a hall laid as it really was nobody goes clear without riding: there the one counts where most of them do.
+ let most=-1
+ for(const q of built.slice(0,asLaid(c.id)?36:120)){const r=/^[a-z]+3\d\d/.test(c.id)?better(q.j)?{calm:3,quick:3}:{calm:0,quick:0}:rides(q.j);const dare=!drawnFor(c.id)?.tight&&floorOf(c).north<=59||shortWays(c,q.j).some(w=>w.metres>3);if(r.calm===3&&r.quick>=2&&dare)return q.keep;if(asLaid(c.id)?r.calm*2+r.quick>most:r.calm===3&&!spare){spare=q;most=r.calm*2+r.quick}}
  return spare?.keep
 }
 const self=process.argv[1]?.endsWith('jumpoffs.ts'),part=process.env.PART

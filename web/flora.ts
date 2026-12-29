@@ -92,14 +92,32 @@ const lit=`
 `
 // Leaves and petals cut from one sheet. Wild plants take a tint for the
 // season from each instance in place of the two dyes of a bed.
-function leafage(map:T.Texture,air:T.IUniform,season=false,fine=false,brush=false){
+// Plants of the last level are written down for a while to come, and the shader says what the lens has of them just now: none that
+// stands in a finer form already, each smaller towards the end, and from some way off only some of them, a little larger.
+// ring_: the lens and how far the finer forms go; the rider, where they begin to shrink and where they end; from where on they thin
+// out and by how much the others grow. All distances as squares. A tint below nought in red marks such a plant, in green one that goes.
+export type Ring=[T.Vector4,T.Vector4,T.Vector4]
+const ringed=`
+ uniform vec4 ring_[3];
+ mat4 rooted_(){return instanceMatrix;}
+ mat4 placed_;
+ #define instanceMatrix placed_
+ void place_(){
+  placed_=rooted_();if(season.r>=0.)return;
+  vec3 a=placed_[3].xyz-ring_[0].xyz;vec2 b=placed_[3].xz-ring_[1].xy;float d=dot(a,a),r=dot(b,b),g=clamp((ring_[1].w-r)/(ring_[1].w-ring_[1].z),0.,1.),k=g*g*(3.-2.*g);
+  bool thin=d>ring_[2].x;if(thin)k*=ring_[2].y;
+  if(d<ring_[0].w||k<.03||thin&&season.g<0.){placed_[3].y-=1e4;return;}
+  placed_[0]*=k;placed_[1]*=k;placed_[2]*=k;
+ }
+`
+function leafage(map:T.Texture,air:T.IUniform,season=false,fine=false,brush=false,ring?:T.IUniform<Ring>){
  const mat=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.72,vertexColors:true})
  mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{air,...stirred,crisp:fine?crisp:{value:0}});if(season)Object.assign(s.uniforms,{wake,breath});if(brush)Object.assign(s.uniforms,bentUniforms)
-  s.vertexShader=(season?wakeShader+windShader:'')+(brush?bentShader:'')+'#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;uniform vec4 landed,passing;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
+  Object.assign(s.uniforms,{air,...stirred,crisp:fine?crisp:{value:0}});if(season)Object.assign(s.uniforms,{wake,breath});if(brush)Object.assign(s.uniforms,bentUniforms);if(ring)s.uniforms.ring_=ring
+  s.vertexShader=(season?wakeShader+windShader:'')+(brush?bentShader:'')+'#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;uniform vec4 landed,passing;varying vec4 leafy;varying vec3 petal;\n'+(ring?ringed:'')+(ring?s.vertexShader.replace('void main() {','void main() {\nplace_();'):s.vertexShader)
    .replace('#include <color_vertex>',`leafy=color;
     #ifdef SEASON
-    petal=season;
+    petal=abs(season);
     #else
     {
      float tone=fract(color.b*2.);petal=mix(dyeMain,dyeOther,step(.5,color.b));
@@ -161,7 +179,7 @@ function leafage(map:T.Texture,air:T.IUniform,season=false,fine=false,brush=fals
     reflectedLight.indirectSpecular*=.40;reflectedLight.directSpecular*=.42;
     #endif`)
  }
- if(season){Object.assign(mat,{defines:{STANDARD:'',SEASON:'',...(brush?{BRUSH:''}:{})}});mat.customProgramCacheKey=()=>'wild-leafage'+fine+brush}
+ if(season){Object.assign(mat,{defines:{STANDARD:'',SEASON:'',...(brush?{BRUSH:''}:{})}});mat.customProgramCacheKey=()=>'wild-leafage'+fine+brush+!!ring}
  return mat
 }
 const breeze=(air:{value:T.Vector3},t:number)=>air.value.set(t,.51+.25*Math.sin(1.92*t)+.09*Math.cos(2.3*t),1.01+.15*Math.sin(1.51*t))
@@ -200,21 +218,22 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
   // their full shape further out than their size alone asks for (a bed of .6 m to 14 m instead of 10): the plain shape has its
   // blossoms elsewhere, and beside a fence that was a change to be seen.
   const wide=all.map(p=>{const w=Math.min(1.15,Math.hypot(p.at.elements[0],p.at.elements[2]));return land?Math.sqrt(w*1.15):w})
-  return [{all,wide,pair,near:new Uint8Array(all.length).fill(9),reach:kind.startsWith('bed')?1.2:kind==='date'?4.5:kind==='cane'?1.6:kind==='patch'?.6:kind==='brush'?.8:rural(kind)?.55:.35}]
+  return [{all,wide,pair,at:Float32Array.from(all.flatMap(p=>[p.x,p.z,land?p.at.elements[13]:0])),near:new Uint8Array(all.length).fill(9),reach:kind.startsWith('bed')?1.2:kind==='date'?4.5:kind==='cane'?1.6:kind==='patch'?.6:kind==='brush'?.8:rural(kind)?.55:.35}]
  })
  return {
   select(camera:T.PerspectiveCamera,height:number){
    camera.updateMatrixWorld()
    const focal=height*.5*camera.projectionMatrix.elements[5],m=camera.matrixWorld.elements
-   for(const {all,wide,pair,near,reach} of beds){
+   const {x,y,z}=camera.position
+   for(const {all,wide,pair,at,near,reach} of beds){
     let moved=false;const bed=reach===1.2,sharp=low?.012:bed?land?.0155:.0185:.026
     // A plant a few pixels wide, or well behind the lens, is not drawn at all.
     const sight=Math.max(low?70:110,focal*reach*(low?.15:.27))
-    all.forEach((p,i)=>{
-     const d=Math.hypot(p.x-camera.position.x,p.z-camera.position.z,camera.position.y-(land?p.at.elements[13]:0))-reach,limit=focal*reach*(bed?wide[i]:1)*sharp*(near[i]===1?1.06:1)
-     const gone=d>sight*(near[i]===2?.95:1)||d>34&&-(p.x-camera.position.x)*m[8]-(p.z-camera.position.z)*m[10]<-(near[i]===2?.12:.25)*d
+    for(let i=0;i<near.length;i++){
+     const a=at[3*i]-x,b=at[3*i+1]-z,c=y-at[3*i+2],d=Math.sqrt(a*a+b*b+c*c)-reach,limit=focal*reach*(bed?wide[i]:1)*sharp*(near[i]===1?1.06:1)
+     const gone=d>sight*(near[i]===2?.95:1)||d>34&&-a*m[8]-b*m[10]<-(near[i]===2?.12:.25)*d
      const v=gone?2:Number(d<limit);if(v!==near[i]){near[i]=v;moved=true}
-    })
+    }
     if(!moved)continue
     pair.forEach(({m,main,other},k)=>{
      let n=0
@@ -244,16 +263,17 @@ export function herbage(sc:T.Scene,capacity:number){
 
 // The same three levels for a list of kinds from any of the four sheets.
 const october=new Set(['bracken','dock','thistle','rush','nettle']),southern=new Set(['lavandin','campo','window','heliconia','taro','fronds','lupin'])
-export function undergrowth(sc:T.Scene,kinds_:readonly string[],capacity:number,low=false){
+// `rooms`: how many of one kind there can be in each level, or one number for all three.
+export function undergrowth(sc:T.Scene,kinds_:readonly string[],rooms:number|readonly number[],low=false){
  if(!wild||!country||!parkland||!warm)return undefined
- const air={value:new T.Vector3()},own=new Set<string>(herbs),sheets=[wild,country,parkland,warm],mats=sheets.map(map=>leafage(map,air,true,true))
+ const air={value:new T.Vector3()},own=new Set<string>(herbs),sheets=[wild,country,parkland,warm],ring:T.IUniform<Ring>={value:[new T.Vector4(),new T.Vector4(),new T.Vector4()]},mats=sheets.map(map=>leafage(map,air,true,true,false,ring))
  const cast=sheets.map(map=>new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:.4,side:T.DoubleSide}))
  const levels=kinds_.map(kind=>['','-far','-thin'].map((end,k)=>{
-  const old=own.has(kind),page=old?0:october.has(kind)?2:southern.has(kind)?3:1,g=shapes.get((old?'':'wilds-')+kind+end)!.clone(),season=new T.InstancedBufferAttribute(new Float32Array(3*capacity),3).setUsage(T.DynamicDrawUsage)
+  const capacity=typeof rooms==='number'?rooms:rooms[k],old=own.has(kind),page=old?0:october.has(kind)?2:southern.has(kind)?3:1,g=shapes.get((old?'':'wilds-')+kind+end)!.clone(),season=new T.InstancedBufferAttribute(new Float32Array(3*capacity),3).setUsage(T.DynamicDrawUsage)
   g.setAttribute('season',season)
-  const m=new T.InstancedMesh(g,mats[page],capacity);dissolve(m,mats[page]);m.count=0;m.name='Undergrowth · '+kind+end;m.frustumCulled=false;m.receiveShadow=true;/* On Performance a frond is thinner than its own shadow would be, so herbs cast none there. */m.castShadow=!low&&k<2&&kind!=='leaves'&&kind!=='petals';m.customDepthMaterial=cast[page]
+  const m=new T.InstancedMesh(g,mats[page],capacity);dissolve(m,mats[page]);m.count=0;m.name='Undergrowth · '+kind+end;m.frustumCulled=false;m.receiveShadow=true;/* On Performance a frond is thinner than its own shadow would be, so herbs cast none there. */m.userData.ring=ring.value;m.castShadow=!low&&k<2&&kind!=='leaves'&&kind!=='petals';m.customDepthMaterial=cast[page]
   if(m.castShadow)thinShadow(m,k?.42:.34)
   m.instanceMatrix.setUsage(T.DynamicDrawUsage);sc.add(m);return {m,season}
  }))
- return {levels,step:(tick:number)=>{breeze(air,tick/120)}}
+ return {levels,ring:ring.value,step:(tick:number)=>{breeze(air,tick/120)}}
 }

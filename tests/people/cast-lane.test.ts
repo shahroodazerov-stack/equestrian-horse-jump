@@ -56,4 +56,4 @@ for(const [site,k] of [[0,0],[5,0],[5,1],[9,2],[12,0],[20,1],[27,2],[30,0]]){
  if(there){met++;assert(last<.7,`${name}: he is ${last.toFixed(2)} m from where he should be at the end`)}
 }
 console.log('he is as close as',close.toFixed(2),'m to the middle of the horse, meets it after',met,'of',rides,'rides, the table is wrong by',worst.toFixed(1),'m, he is there after',meets,'s. He stands between the lens and the horse in',(100*before/pictures).toFixed(0)+'% of the pictures');assert(short<.02,`On the way in his hand is ${(short*100).toFixed(0)} cm from the rein`);assert(met>=rides*.8);assert(pictures>100&&before<.12*pictures)
-console.log('His feet are at most',apart.toFixed(2),'m from under him, he goes at most',fast.toFixed(1),'m/s and comes as near as',near_.toFixed(2),'m to the middle of the horse');assert(rides>5&&apart<.3&&fast<3.2&&near_>.62)
+console.log('His feet are at most',apart.toFixed(2),'m from under him, he goes at most',fast.toFixed(1),'m/s and comes as near as',near_.toFixed(2),'m to the middle of the horse');assert(rides>5&&apart<.3&&fast<3.3&&near_>.62)

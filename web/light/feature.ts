@@ -1,30 +1,36 @@
 // The weather of a ride in a venue: which surfaces get wet, and how wet they
 // are at this moment. A dry ride builds and changes nothing here.
 import type * as T from 'three'
+import {bole,canopy,cut,gaps,sap} from '../near-trees'
+import {bed,lamplit} from '../arena/planters-leaves'
 import {weather as trodden} from '../nature/track'
 import {onVenue} from '../venue/parts'
+import {stops} from '../../content/circuit'
 import './contact'
-import './nooks'
+import {eased} from './nooks'
 import './shade'
 import './bounce'
 import './lawn'
 import {driftSky} from './drift'
 import {conditionsOf,dry,everWet,weather,weatherAt,wetAt} from './conditions'
 import {lowMist} from './low-mist'
+import {floods} from './floods'
 import {moodFor} from './moods'
 import {show} from './nightfall'
-import {dampOf,sandAt,lawnTone} from './places'
+import {dampOf,sandAt,turfTone} from './places'
 import {puddles} from './puddles'
+import {footingHue} from '../wear'
 import {palace} from './palace'
 import {rainfall} from './rain'
 import {driftClouds,turnLight} from './turn'
 import {soak,soakFor,soakWith,sunOnWet,wetBy,type Kind} from './soak'
 
 onVenue('mood',({scene,course})=>{
- scene.userData.mood=moodFor(course)
+ const mood=scene.userData.mood=moodFor(course);canopy.value.fromArray(mood?.canopy??[1,1,1,0]);gaps.value.fromArray(mood?.gaps??[1,1]);cut.value.fromArray(mood?.cut??[0,0]);sap.value.fromArray(mood?.sap??[1,1,1]);bole.value=mood?.bole??1;eased.value=mood?.nook??1;bed.value.fromArray(mood?.bed??(mood?.film?[1.5,1.4,1.3]:mood?.canopy?[4,3,1.8]:[1,1,1]));lamplit.value.fromArray(course.night&&floods[stops[course.circuit?.site??-1]?.place??'']?.leaf||[1,1,1])
  const floor=(scene.getObjectByName('Competition surface') as T.Mesh|undefined)?.material as T.MeshStandardMaterial|undefined
- if(floor&&(course.circuit?.sand||course.mode===1))floor.color.setRGB(...sandAt(course))
- else if(floor&&(course.mode===0||course.mode===3)&&!course.land)floor.color.setRGB(...lawnTone(course))
+ footingHue.value.setScalar(1)
+ if(floor&&(course.circuit?.sand||course.mode===1)){const own=sandAt(course),most=.2126*own[0]+.7152*own[1]+.0722*own[2];floor.color.setRGB(...own);footingHue.value.set(...own).divideScalar(most)}
+ else if(floor&&(course.mode===0||course.mode===3)&&!course.land)floor.color.setRGB(...turfTone)
  return undefined
 })
 // The house lights go down in Geneva, and Doha switches its lamps on.

@@ -15,7 +15,7 @@ class Fake{
 }
 Object.assign(globalThis,{self:inside,Worker:Fake})
 await import('../../web/view/second-core')
-const {later,aside,second}=await import('../../web/view/second'),{whole}=await import('../../web/view/parts')
+const {later,aside,second,firstOf:first}=await import('../../web/view/second'),{whole}=await import('../../web/view/parts')
 const {groundOf,paintGround}=await import('../../web/soil-paint'),{castLight,castsLight}=await import('../../web/mast'),{weather}=await import('../../web/home/sand')
 const {coursesAt,visit}=await import('../../content/circuit'),{illumination}=await import('../../web/venue/illumination')
 async function patient<T>(work:Generator<undefined,T,undefined>){for(let n=0;;n++){const q=work.next();if(q.done)return {value:q.value,n};assert.ok(n<1e5);await turn()}}
@@ -30,7 +30,7 @@ for(const [site,sand,cast] of [[5,true,true],[0,false,false],[4,true,false]] as 
  castLight(cast);weather.wet=.2
  assert.equal(castsLight(),cast)
 }
-assert.equal(own,0,'the second core did it');assert.equal(made,1,'there is only one')
+assert.equal(own,0,'the second core did it');assert.equal(made,Math.max(1,Math.min(3,navigator.hardwareConcurrency>>1)),'they are called once')
 // The hair of the people of the prize-giving, also after their clothes have been hemmed.
 {
  const {unpackCast}=await import('../../web/people/cast-pack'),{combed,grown,manes,scalp}=await import('../../web/people/cast-strands'),{hems}=await import('../../web/people/cast-hem')
@@ -55,3 +55,7 @@ mode='silent';let mine=alone();assert.ok(whole(later('ground',ask).or(mine)).dat
 mode='fails';mine=alone();const q=later('ground',ask);assert.ok((await patient(q.or(mine))).value.data.length);assert.equal(own,1)
 assert.equal(second(),undefined);mine=alone();assert.equal((await patient(later('ground',ask).or(mine))).n>0,true);assert.equal(own,1)
 console.log('second core: ok')
+
+// A picture waits for what the builder stands and waits for.
+const firstOf=(...j:string[])=>first(j.map(job=>({job})))
+assert.equal(firstOf('squeeze','squeeze','ground','hair'),2);assert.equal(firstOf('hair','squeeze','ground'),0);assert.equal(firstOf('squeeze','squeeze'),0)

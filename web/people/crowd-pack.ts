@@ -1,6 +1,7 @@
 // Reads public/crowd/near.bin: the shapes and bearings of the people who are drawn as
 // figures when the camera is close. Their pictures are the sheets public/crowd/figures* and heads*, one layer
 // for everybody in the order of the table. Written by tools/assets/people/crowd_near.py and crowd_heads.py.
+import {inflate} from '../inflate'
 export const bones=['pelvis','spine_01','spine_02','spine_03','neck_01','head',...['clavicle','upperarm','lowerarm','hand','fingers','tips','thumb','thigh','calf','foot'].flatMap(b=>[b+'_l',b+'_r'])]
 const at=(n:string)=>bones.indexOf(n)
 // Which bone carries each bone. Every one comes after the one that carries it.
@@ -34,7 +35,6 @@ export type Couple={of:[number,number],quiet:number,acts:[string,string],turns:[
 export type Folk={key:string,shape:Shape,layer:number,eye:number[]}
 export const unit=6000,shift=2000
 const root=Math.SQRT2
-async function inflate(b:Uint8Array){return new Uint8Array(await new Response(new Blob([b as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
 // A turn in 32 bits: which part is the largest, and the other three.
 export function turnsOf(view:DataView,from:number,n:number){
  const turns=new Float32Array(n*4)
@@ -89,11 +89,11 @@ export function shapeOf(row:Row,data:Uint8Array,names:number,far:Far):Shape{
 export async function unpack(file:ArrayBuffer){
  const view=new DataView(file),head=view.getUint32(0,true),table=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,head))) as {poses:string[],people:Row[],pairs?:{who:number,of:[number,number],quiet:number,acts:[string,string],at:[number,number]}[]},base=4+head
  const part=([a,n]:[number,number])=>new Uint8Array(file,base+a,n)
- const people=new Map<string,Folk>()
- await Promise.all(table.people.map(async (row,layer)=>{
+ // In the order of the table, whoever is unpacked first: tests pick people by their place in it.
+ const people=new Map((await Promise.all(table.people.map(async (row,layer)=>{
   const key=row.kind+row.who,shape=shapeOf(row,await inflate(part(row.at[0])),table.poses.length,farOf(row.far,await inflate(part(row.at[1]))))
-  const e=row.eye,ink=(k:number)=>[0,1,2].reduce((n,i)=>n+Math.round(255*Math.sqrt(Math.max(e[k+i]??.05,.008)))*256**i,0);people.set(key,{key,shape,layer,eye:[...e.slice(0,3),ink(3),ink(6)]})
- }))
+  const e=row.eye,ink=(k:number)=>[0,1,2].reduce((n,i)=>n+Math.round(255*Math.sqrt(Math.max(e[k+i]??.05,.008)))*256**i,0);return {key,shape,layer,eye:[...e.slice(0,3),ink(3),ink(6)]} as Folk
+ }))).map(f=>[f.key,f] as const))
  const couples=new Map((table.pairs??[]).map(p=>[p.who,{of:p.of,quiet:p.quiet,acts:p.acts,turns:[turnsOf(view,base+p.at[0],26),turnsOf(view,base+p.at[0]+104,26)]} as Couple]))
  return {poses:table.poses,people,couples}
 }

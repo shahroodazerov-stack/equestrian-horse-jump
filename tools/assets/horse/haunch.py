@@ -27,24 +27,30 @@ def tets(cell,n):
     return np.vstack(o)
 class Quarter:
     def __init__(s,b):
-        s.b=b;h=b.half;s.p=b.p[:h];s.f=b.left;lo=np.array([-1.04,.60,-.36]);n=(np.ceil(np.array([.68,.98,.36+H])/H)+1).astype(int)
+        q=b.p[:b.half];s.cubes(b,np.array([-1.04,.60,-.36]),np.array([.68,.98,.36+H]),(q[:,0]<-.37)&(q[:,1]>.62)&(q[:,1]<1.55)&(q[:,0]>-1.03))
+        # What the skin beside a node hangs on.
+        five=['Pelvis','LHHip','LHUpper','LHStifle','LHLower','LHHock','LHCannon'];s.w=np.zeros((b.half,7))
+        for a,name in enumerate(five):s.w[:,a]=b.w[:b.half,b.joints.index(name)]
+        s.w[:,0]+=1-s.w.sum(1);s.beside()
+        s.hold();s.ready()
+    def cubes(s,b,lo,span,zone):
+        """Fills the body with cubes from lo on, and finds every point of the skin in the zone in them."""
+        s.b=b;h=b.half;s.p=b.p[:h];s.f=b.left;n=(np.ceil(span/H)+1).astype(int)
         g=lo+H*np.stack(np.meshgrid(*[np.arange(k) for k in n],indexing='ij'),-1).reshape(-1,3);mid=lo+H*(np.stack(np.meshgrid(*[np.arange(k-1) for k in n],indexing='ij'),-1).reshape(-1,3)+.5)
         cell=np.stack(np.meshgrid(*[np.arange(k-1) for k in n],indexing='ij'),-1).reshape(-1,3)
         w=igl.fast_winding_number(b.p,b.f.astype(np.int64),mid);d=cKDTree(b.p).query(mid)[0];keep=(w>.5)|(d<.75*H);keep&=mid[:,2]<H
         # The cubes that hold a point of the skin are needed in any case.
-        zone=(s.p[:,0]<-.37)&(s.p[:,1]>.62)&(s.p[:,1]<1.55)&(s.p[:,0]>-1.03);s.skin=np.nonzero(zone)[0];q=s.p[s.skin];c=np.floor((q-lo)/H).astype(int);line=c[:,0]*(n[1]-1)*(n[2]-1)+c[:,1]*(n[2]-1)+c[:,2];keep[line]=True
+        s.skin=np.nonzero(zone)[0];q=s.p[s.skin];c=np.floor((q-lo)/H).astype(int);line=c[:,0]*(n[1]-1)*(n[2]-1)+c[:,1]*(n[2]-1)+c[:,2];keep[line]=True
         t=tets(cell[keep],n);used,t=np.unique(t,return_inverse=True);s.t=t.reshape(-1,4);s.x=g[used];back=np.full(len(g),-1);back[used]=np.arange(len(used))
         fr=(q-lo)/H-c;s.ci=[];s.cw=[]
         for a in(0,1):
             for e in(0,1):
                 for k in(0,1):s.ci.append(back[(c[:,0]+a)*n[1]*n[2]+(c[:,1]+e)*n[2]+c[:,2]+k]);s.cw.append(np.where(a,fr[:,0],1-fr[:,0])*np.where(e,fr[:,1],1-fr[:,1])*np.where(k,fr[:,2],1-fr[:,2]))
         s.ci=np.array(s.ci).T;s.cw=np.array(s.cw).T
-        # What the skin beside a node hangs on.
-        five=['Pelvis','LHHip','LHUpper','LHStifle','LHLower','LHHock','LHCannon'];J=b.joints;W=b.w[:h];s.w=np.zeros((h,7))
-        for a,name in enumerate(five):s.w[:,a]=W[:,J.index(name)]
-        s.w[:,0]+=1-s.w.sum(1)
+    def beside(s):
         dd,k=cKDTree(s.p).query(s.x,k=6);e=1/np.maximum(dd,1e-3)**2;e/=e.sum(1)[:,None];s.nw=(s.w[k]*e[...,None]).sum(1)
-        X=s.x;x,y,z=X.T;m=len(X);hold=np.full(m,-1);stiff=np.zeros(m)
+    def hold(s):
+        X=s.x;x,y,z=X.T;m=len(X);stiff=np.zeros(m)
         df,tf=near(X,HIP,KNEE);ds,ts=near(X,KNEE,HOCK)
         own=np.zeros((m,7))
         def on(k,j,w):
@@ -58,7 +64,9 @@ class Quarter:
         k=(y<.70);own[k]=s.nw[k];stiff[k]=1.;k=(x>-.425);own[k]=s.nw[k];stiff[k]=1.
         # Between the legs both sides meet: that skin belongs to the trunk.
         k=(z>-.018)&(y>1.05);own[k]=0;own[k,0]=1;stiff[k]=1.
-        s.own=own;s.held=stiff;D=X[s.t[:,1:]]-X[s.t[:,:1]];D=D.transpose(0,2,1);s.vol=abs(np.linalg.det(D))/6;s.B=np.linalg.inv(D)
+        s.own=own;s.held=stiff
+    def ready(s):
+        X=s.x;m=len(X);stiff=s.held;D=X[s.t[:,1:]]-X[s.t[:,:1]];D=D.transpose(0,2,1);s.vol=abs(np.linalg.det(D))/6;s.B=np.linalg.inv(D)
         n_=len(s.t);G=np.zeros((n_,4,3));G[:,1:]=s.B;G[:,0]=-s.B.sum(1);s.G=G
         r=(3*np.arange(n_)[:,None,None]+np.arange(3)[None,None]).repeat(4,1);c_=s.t[:,:,None].repeat(3,2);s.A=sp.coo_matrix((G.ravel(),(r.ravel(),c_.ravel())),(3*n_,m)).tocsr()
         s.a=s.vol;s.v=.5*s.vol;s.band();w=np.repeat(s.a+s.v,3);s.S=s.A.T@sp.diags(w);K=s.S@s.A;s.pin=stiff*200*np.median(K.diagonal());s.K=splu((K+sp.diags(s.pin+1e-9*K.diagonal().max())).tocsc())
