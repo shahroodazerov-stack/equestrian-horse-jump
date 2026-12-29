@@ -20,7 +20,7 @@ export type Floods={list:readonly Flood[],key:number,rim:number,strength:readonl
  // what is left at its front, and what is left of that six metres in.
  // `rest`: what a town far off keeps of the day that is over, .035 where nothing is said.
  rest?:number,
- houses?:readonly (readonly [x0:number,z0:number,x1:number,z1:number,deep:number,front:number,inside:number])[],
+ houses?:readonly (readonly [x0:number,z0:number,x1:number,z1:number,deep:number,front:number,inside:number,/* The ceiling: so many times more than what stands under it. */below?:number])[],
  bowl?:{ring:readonly [number,number,number],over:number,under:number,left:readonly [number,number,number]}}   // `star`: how much of a star the lens draws round a head, 1 the plain one. `heads`: where the heads are seen, if they do not hang where the list has them. `tint`: colour of the two lights with a shadow, for lamps whiter than the plain ones. `shut`: the lamps are aimed so well that the first boards behind the rail have half the light of the sand and the roofs next to none (air.ts, with the ring of Baji Koen). The sand under these lamps, the small lamps under a roof beside the ring, how far the lens is open, how far the meter opens it when half of the picture is black, and what turns white (web/light/moods.ts), and what the crowns behind the rail get: the share beside it and after how many metres nothing is left. `plants`: times the colour of leaves and petals at the fences, where the lamps make them glow yellow, `leaf` times that for the leaves alone. `folk`: what is left of the light on people who stand under the masts and not under a roof. `box`: the same for the clipped balls and trees in pots alone, whose flowers stay white.
 const mast=(x:number,z:number,h:number,tx:number,tz:number,share=1,kelvin=5600,...fan:Beam[]):Flood=>({x,z,h,aim:[tx,tz],share,kelvin,...(fan.length?{fan}:{})})
 export const floods:Record<string,Floods>={
@@ -81,7 +81,7 @@ export const floods:Record<string,Floods>={
   mast(18.4,-26.3,22.8,22,-26,1.30,7100)]},
  // Port Hercule: no masts, only what hangs on truss for the week, eleven metres up. Five short towers on the wall in front of
  // the guests, the beam over the big screen, two towers at the harbour end, one behind the pagodas and a bar over the judges.
- monaco:{star:.28,box:[.60,.54,1.6],houses:[[27.2,61.9,5.8,61.9,22,.34,.26],[-24.6,-9.2,-5.6,-18.2,14.4,.25,.27],[20.6,-9.6,39.4,43.4,16.5,.48,.44],[-12.7,20.6,-24.2,-6.6,6.4,.46,.60]],rest:.052,key:2,rim:6,strength:[5.6,1.6],ground:.75,shade:.8,beam:66,field:118,near:evening(),street:path,list:[
+ monaco:{star:.28,box:[.60,.54,1.6],houses:[[27.2,61.9,5.8,61.9,22,.34,.70,2.6],[-24.6,-9.2,-5.6,-18.2,14.4,.27,.80,2.8],[20.6,-9.6,39.4,43.4,16.5,.75,.80],[-12.7,20.6,-24.2,-6.6,6.4,.34,.80,2],[7.33,-19.75,17.47,-23.45,6.5,.32,.80,1.8]],rest:.052,key:2,rim:6,strength:[5.6,1.6],ground:.75,shade:.8,beam:66,field:118,near:evening(),street:path,list:[
   mast(21.1,-3.5,10.9,1,-6,.9,6300,[-12,-4,.28],[-12,4,.64]),mast(24.7,6.7,10.9,-3,5,.7,6100,[-12,4,.19],[-4,12,.51]),mast(28.3,16.9,10.9,-4,14,.75,6300,[-4,20,.75]),
   mast(31.9,27.1,10.9,-2,24,.7,6600,[-4,28,.55],[-4,36,.16]),mast(35.5,37.3,10.9,3,34,.8,6300),mast(-12.2,27,10.8,6,20,1.3,6200,[4,-4,.70],[4,36,.65]),
   mast(-26.9,4.1,11.2,-6,4,1.3,6300,[-12,-12,.55],[4,4,.76]),mast(4.4,-25.2,8.7,-3,-6,1.1,6300,[-12,-4,1.12]),mast(1.4,61.6,11.5,8,40,1.1,6100,[12,36,.51],[20,28,.59]),mast(30.4,58.2,11.5,14,40,1.1,6300,[4,44,.81],[4,52,.28])]},
