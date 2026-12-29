@@ -172,7 +172,8 @@ export function sharpen(mat:T.ShaderMaterial,p:Plate){
  mat.addEventListener('dispose',()=>{gone=true;u.fine.value.dispose()})
  void loadFine(p.id).then(img=>{
   if(!img||gone)return
-  const map=new T.Texture(img);map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping;map.minFilter=map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
+  // A mirrored picture runs the other way round.
+  const map=new T.Texture(p.alone===undefined?img:withoutSun(img,'fine '+fineOf[p.id],fineOf[p.id][0]==='-'?1-p.alone:p.alone));map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping;map.minFilter=map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
   blank.dispose();u.fine.value=map;u.fineOn.value=1
  })
 }
@@ -194,26 +195,40 @@ const flat=new Set([30,33,36,40])
 // photograph stands much lower than that of the land they would be drawn out to three times their
 // height, to one blur: there its glow stays on the hills under the sun.
 const drawn=.25
-export type Plate={id:number,image:HTMLImageElement,azimuth:number,bias:number}
+export type Plate={id:number,image:HTMLImageElement|HTMLCanvasElement,azimuth:number,bias:number,alone?:number}
+// Where the clouds are turned away from the sun, the bright part of the photograph stands somewhere else in the sky, and a
+// rider in Stockholm saw two suns. Over it goes the sky from `from` further round, a share of the whole circle, with soft sides.
+const sunless=new Map<string,HTMLCanvasElement>()
+function withoutSun(image:HTMLImageElement,id:string,from:number){
+ const key=id+' '+from,was=sunless.get(key);if(was)return was
+ const W=image.naturalWidth,H=image.naturalHeight,wide=Math.round(W*.36),all=document.createElement('canvas'),part=document.createElement('canvas')
+ all.width=W;all.height=part.height=H;part.width=wide
+ const a=all.getContext('2d')!,b=part.getContext('2d')!,x=Math.round(W*from-wide/2),fade=b.createLinearGradient(0,0,wide,0)
+ b.drawImage(image,-x,0);for(const [t,v] of [[0,0],[.10,.10],[.20,.5],[.30,.9],[.38,1],[.62,1],[.70,.9],[.80,.5],[.90,.10],[1,0]])fade.addColorStop(t,`rgba(0,0,0,${v})`)
+ b.globalCompositeOperation='destination-in';b.fillStyle=fade;b.fillRect(0,0,wide,H)
+ a.drawImage(image,0,0);a.drawImage(part,-wide/2,0);a.drawImage(part,W-wide/2,0)
+ sunless.set(key,all);return all
+}
 export function plate(c:Course,sun:T.Vector3):Plate|undefined{
- const id=plateFor(c),image=plates.get(id)
- if(!image)return
+ const id=plateFor(c),taken=plates.get(id),other=spotFor(c)?.alone
+ if(!taken)return
+ const image=other===undefined?taken:withoutSun(taken,id+'',other)
  // Under lamps the light comes from the masts. A row that says where the sun went down has the bright part of its sky there.
  const down=spotFor(c)?.glow?.map(v=>v*PI/180);if(down)sun=new T.Vector3(sin(down[0])*cos(down[1]),sin(down[1]),-cos(down[0])*cos(down[1]))
  // A closed sky has no bright part to turn to the sun. The one of a grey day is lighter on
  // one side all the same, and there it was white paper: that side lies behind the start.
  const ahead=skyKind(c)==='grey'&&stops[c.circuit?.site??0].scene!=='glass'?-PI/2-2*PI*(.50+.035*((c.circuit?.site??0)%5)):undefined
- return {id,image,azimuth:ahead??atan2(sun.z,sun.x)+(spotFor(c)?.turn??weatherTurn(c))*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:c.land?min(drawn,elevationBias(id,sun)):elevationBias(id,sun,spotFor(c)?.pull)}
+ return {id,image,alone:other,azimuth:ahead??atan2(sun.z,sun.x)+(spotFor(c)?.turn??weatherTurn(c))*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:c.land?min(drawn,elevationBias(id,sun)):elevationBias(id,sun,spotFor(c)?.pull)}
 }
 
-let sampler:{id:number,data:Uint8ClampedArray,width:number,height:number}|undefined
+let sampler:{image:Plate['image'],data:Uint8ClampedArray,width:number,height:number}|undefined
 const linear=Float32Array.from({length:256},(_,i)=>{const x=Math.min(.9975,(i/255)**2.2);return x/(1-x)})
 function pixels(p:Plate){
- if(sampler?.id===p.id)return sampler
+ if(sampler?.image===p.image)return sampler
  const canvas=document.createElement('canvas'),width=canvas.width=512,height=canvas.height=128
  const ctx=canvas.getContext('2d',{willReadFrequently:true})!
  ctx.imageSmoothingQuality='high';ctx.drawImage(p.image,0,0,width,height)
- return sampler={id:p.id,data:ctx.getImageData(0,0,width,height).data,width,height}
+ return sampler={image:p.image,data:ctx.getImageData(0,0,width,height).data,width,height}
 }
 // Radiance of the plate along a world direction, before the sky gain.
 export function radiance(p:Plate,x:number,y:number,z:number,out:number[]){
@@ -457,7 +472,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
 // The dome and the air before the hills show the same sky, so they share one
 // picture on the card. Both leave with the venue, and the next one that needs
 // the picture sends it to the card again.
-const shown=new WeakMap<HTMLImageElement,T.Texture>()
+const shown=new WeakMap<Plate['image'],T.Texture>()
 export const plateMap=(p:Plate)=>{
  const was=shown.get(p.image);if(was)return was
  const map=new T.Texture(p.image);shown.set(p.image,map)

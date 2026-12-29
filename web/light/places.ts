@@ -18,6 +18,7 @@ import {skyKind} from './skies'
 export type Spot={
  plate:number                      // which photographed sky, see content/skies.json
  turn?:number                      // degrees that its clouds are turned away from the sun, clockwise from above. Under broken cloud the bright side lies behind the start, or one looks into white
+ alone?:number                      // where `turn` leaves the sun of the photograph alone in the sky: from how far round, 0 to 1, the sky comes that is laid over it
  glow?:[number,number]             // where the sun went down, right of straight ahead and height, when the light on the ring comes from lamps
  pull?:number                      // how many times higher than in the photograph its bright part may stand, where thin cloud bears more than the usual 1.6
  sun?:[number,number]              // where the sun stands: degrees to the right of straight ahead, degrees of height. Without it the survey says
@@ -88,14 +89,14 @@ export const spots:Record<string,Spot>={
  // A February night. The lamps and what they do to the sand are in web/arena/shaqab.ts: here is only the sky over the hole
  // in the roof, navy with a little of the light of the town in it. The lens stands as fixed as in a hall.
  // Beside white poles its sand is two steps darker: 205, 195 and 183 of 255 on 0546, 199, 183 and 168 on 0330, 191, 176 and 155 on 0150.
- doha:{plate:11,sand:[.83,.805,.755],rig:{sun:0,sky:.013,haze:.0004,disc:false,polar:0,air:[.0150,.0148,.0310]},mood:{aim:[.29,.80],canopy:[.6,.5,.5,0],sap:[.72,.82,1.02],bole:.35,bed:[1,1,1]}},
+ doha:{plate:11,sand:[.87,.845,.81],rig:{sun:0,sky:.013,haze:.0004,disc:false,polar:0,air:[.0150,.0148,.0310]},mood:{aim:[.29,.80],canopy:[.6,.5,.5,0],sap:[.72,.82,1.02],bole:.35,bed:[1,1,1]}},
  // web/light/nightfall.ts lights the hall. The paint of its sand is a deep yellow, made
  // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
  // the public sits in the dark, and at .70 the sand was as light as at noon.
  hall:{plate:5,row:'final',sand:[1.16,1.35,1.75],mood:{open:.98}},
  // Halls that are built as they really are have their own lamps and the paint of their own sand, both measured from
  // photographs of the evening through the plain film: nothing goes over them (web/arena/real/rig.ts).
- bercy:{plate:5,sand:[.965,.930,.835]},
+ bercy:{plate:5,sand:[1.03,.995,.90]},
  // (Palexpo: the sand is as light as on 0014 and 0024, a third darker than a white fence.)
  palexpo:{plate:5,sand:[1.0,.99,1.03]},
  // Half past four on a Saturday in August, in the fourth dry week, when the Grand Prix is ridden. Big white
@@ -120,7 +121,7 @@ export const spots:Record<string,Spot>={
  hamburg:{plate:14,turn:-85,sun:[-148,52],crowd:1.45,rig:day(5.7,[1.10,1,.84],2.1,1.62,.0009,{relief:1,glare:1.9,body:2.2,even:.35,round:1.15,milk:.15,wooded:1}),clouds:[.26,.72,64],mood:{most:.90,nook:.55,canopy:[1.5,5.4,7,.005],sap:[1.12,1.24,1.08],bole:.34,gaps:[1.5,1.4],fill:.54,leaf:.20,film:[.66,.85,.021,.86],blue:166}},
  // A quarter to six in the afternoon in the middle of June, by the shadow of the roof on the sand in photograph 0056. The sun stands
  // over the bow on the right: the far side and the right one are in the shade, the whole left one is lit. Clean air, and white clouds stand all round over the roof under a deep blue, 0061.
- stockholm:{plate:45,turn:62,sun:[50.75,27.5],crowd:.88,sand:[1.10,.95,.835],rig:day(5.8,[1.07,1,.89],1.6,1.72,.0004,{relief:1,glare:1.9,body:2.3,clear:.6,aureole:.5,milk:-.10,polar:.55}),clouds:[.16,.5],mood:{film:[.40,.92,.042,.88],contrast:1.14,fill:.58,open:1.05,sky:1.12,balance:[1,1,1],blue:222,nook:.5,canopy:[1.4,1.3,1.5,.005],sap:[.80,.82,.58]}},
+ stockholm:{plate:45,turn:62,alone:.30,sun:[50.75,27.5],crowd:.88,sand:[1.10,.95,.835],rig:day(5.8,[1.07,1,.89],1.6,1.72,.0004,{relief:1,glare:1.9,body:2.3,clear:.6,aureole:.5,milk:-.10,polar:.55}),clouds:[.16,.5],mood:{film:[.40,.92,.042,.88],contrast:1.14,fill:.58,open:1.05,sky:1.12,balance:[1,1,1],blue:222,nook:.5,canopy:[1.4,1.3,1.5,.005],sap:[.80,.82,.58]}},
  // Alpine air after a night of rain: nothing between the ring and the rock, cumulus with dark feet over the
  // ridge, and the sun from the right across the face of the mountains, so that every gully has its shade.
  stgallen:{plate:1,turn:60,sun:[-20,29],crowd:.92,rig:day(5.9,[1.10,1,.83],2.1,1.62,.0008,{relief:1,glare:1.9,body:2.2,even:.35,round:1.15,milk:.15,wooded:1}),clouds:[.24,.62,64],mood:{most:.90,nook:.55,canopy:[1.01,4.5,4.05,0.003],bole:.5,gaps:[1.3,1.2],sap:[.96,1,1.2],leaf:.26,balance:[1.02,1,1],fill:.54,film:[.78,.85,.021,.86],blue:160}},
