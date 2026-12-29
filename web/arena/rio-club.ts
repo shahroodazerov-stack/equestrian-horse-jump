@@ -131,7 +131,7 @@ export function clubhouse(k:Works,g:Garden,dine:Dine,night:boolean){
  // ---- the wings: a door beside the porch, windows after it, an iron lantern at the corner ----
  {const q=new Face(b,H.wing,Y,48.2,PI/2);door(k,q,0,1.2,2.4,.3);sash(k,q,-2.5,1.6,1.3,1.6);sash(k,q,-6.2,1.6,1.3,1.6);lantern(k,q,-4.4,2.35,0);q.box(paint('stone',0xa09484),-1.2,1.2,-.4,.15,0,1.2,'b')}
  {const q=new Face(b,H.wing,Y,7.6,PI/2);door(k,q,-5.2,1.2,2.4,.3);sash(k,q,-1.6,1.2,1.3,1.6);sash(k,q,2.2,1.2,1.3,1.6);door(k,q,5.6,1.2,2.4,.3);lantern(k,q,-7.6,2.35,0)}
- yardWall(k,new Face(b,0,Y,H.north,PI),-H.wall+.1,-H.back-.1);yardWall(k,new Face(b,0,Y,H.south,0),H.back+.1,H.wall-.1)
+ yardWall(k,new Face(b,0,Y,H.north,PI),-H.wall-.02,-H.back);yardWall(k,new Face(b,0,Y,H.south,0),H.back,H.wall+.02)
  // Rocking chairs and iron tables on the porch.
  for(let i=0,z=H.z0+2;z<H.z1-1;z+=3.75,i++)dine(H.wall+2.0,z+.5*lot(i,2),Y+.28,3,.45)
  // ---- the big house behind it, two storeys, its tiles darker, three dormers to the ring ----
