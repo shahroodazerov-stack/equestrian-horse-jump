@@ -47,7 +47,7 @@ export function islandsOf(c:Course):readonly Island[]{
   const {x,z,ry}=spot,a=cos(ry),b=sin(ry),v=-z,g={p:[x,v],d:[-sin(ry),cos(ry)],w:0,l:0,k:0,num:0,part:0} as unknown as Gate,plants:Plant[]=[],wave=r()*6
   // From the middle outwards: whatever comes later fills what is still bare.
   const put=(role:Role,u:number,w:number,size:number,along=false,load?:number)=>{
-   const R=reach[role]*size*.62,H=half[role]*size*.8;if(plants.some(p=>hypot(p.out-u,p.z-w)<(reach[p.role]*p.size*.62+R)+.25*(H+half[p.role]*p.size)))return false
+   const R=reach[role]*size*.62,H=half[role]*size*.8;if(plants.some(p=>hypot(p.out-u,p.z-w)<((reach[p.role]*p.size*.62+R)+.25*(H+half[p.role]*p.size))*(bed.pool?.76:1)))return false
    plants.push({g,side:1,role,x:x+u*a+w*b,v:-(z-u*b+w*a),yaw:H?ry+(r()-.5)*(along?.24:.7):r()*6.283,size,tone:r(),out:u,z:w,...load===undefined?{}:{load}});return true
   }
   // Its edge is no ellipse: it bulges and draws in.
@@ -56,12 +56,12 @@ export function islandsOf(c:Course):readonly Island[]{
    // Four or five of a kind stand together, high ones at the water, what hangs or lies outside; at one end it is a man's chest high, at the other one sees the blue.
    const kinds:readonly (readonly [inner:Role,outer:Role,load:number])[]=[['shrub','spill',0],['bush','filler',1],['stems','low',0],['tall','filler',1],['shrub','stems',2],['bush','low',2],['mass','filler',0],['shrub','low',1],['tall','spill',2],['stems','filler',2]],{l:L,d:D,from}=bed.pool
    const n=11,cuts=Array.from({length:n},(_,i)=>(i+.8*(r()-.5))/n),start=Math.floor(r()*kinds.length)
-   for(const row of [0,1,2])for(let i=0,m=[40,46,34][row];i<m;i++){
+   for(const row of [0,1,2])for(let i=0,m=[52,56,44][row];i<m;i++){
     const t=(i+.6*r())/m,k=cuts.filter(q=>q<=t).length,[inner,outer,load]=kinds[(start+k*3)%kinds.length],T_=t*2*PI
     // Round the corners of the pool, not on an ellipse: a box with its corners taken off.
     const cu=Math.sign(cos(T_))*abs(cos(T_))**.62,cw=Math.sign(sin(T_))*abs(sin(T_))**.62,f=[.10,.50,.86][row]+.16*(r()-.5)
     if(row===0&&r()<.16)continue
-    put(row===0?inner:row===1?(r()<.45?inner==='tall'?'shrub':inner:outer):r()<.5?outer:'filler',(L+f*(bed.l-L))*cu,(D+f*(bed.d-D))*cw,([1.12,1.04,.96][row])*(.9+.24*r()),true,from+load)
+    put(row===0?inner:row===1?(r()<.45?inner==='tall'?'shrub':inner:outer):r()<.5?outer:'filler',(L+f*(bed.l-L))*cu,(D+f*(bed.d-D))*cw,([1.42,1.20,1.04][row])*(.9+.24*r()),true,from+load)
    }
   }
   bed.heart.forEach((role,i)=>{const t=(i+.5)/bed.heart.length*2-1;for(let q=0;q<6;q++)if(put(role,(t*.62+(r()-.5)*.3)*bed.l,(r()-.5)*.55*bed.d,1.02+.34*r()))break})
