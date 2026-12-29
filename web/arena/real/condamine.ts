@@ -124,13 +124,13 @@ function placed(b:Building,far:boolean):Building|Building[]|undefined{
  // Above the station the front of one house is all pale blue glass between white floors (0183).
  if(!far&&b.k===1&&spot(b,119.5,418.4))return {...b,h:19,own:flat(front.glass,undefined,0x8fb2c2,0xeff0ec)}
  // What is scattered over the slope of Beausoleil are villas of two floors under trees. The map gives every one of them the height of a block of flats.
- if(far&&b.y>40&&(b.k===0||b.k===1&&h<24&&q(5)<.34))return {...b,h:b.k?h*(.62+.2*q(4)):6.2+3.4*q(4),r:q(2)<.62?2:0,own:{kind:1,walls:[[render,[0xcfc5b4,0xc9b699,0xdad5ca,0xc4a896,0xb9b3a8,0xd0bb90][floor(6*q(6))]]],trim:[0xe2ddd2],roofs:[[clay,0x8c5f4c],[clay,0x7f5647]],pitch:.32,storey:3}}
+ if(far&&b.y>40&&(b.k===0||b.k===1&&h<14&&q(5)<.5))return {...b,h:b.k?h*(.62+.2*q(4)):6.2+3.4*q(4),r:q(2)<.62?2:0,own:{kind:1,walls:[[render,[0xcfc5b4,0xc9b699,0xdad5ca,0xc4a896,0xb9b3a8,0xd0bb90][floor(6*q(6))]]],trim:[0xe2ddd2],roofs:[[clay,0x8c5f4c],[clay,0x7f5647]],pitch:.32,storey:3}}
  // On the Costa and above it no wall is as white as on the quay: thirty years of sun and soot (0183 has the rows there at 106, 109, 122 on the whole).
  const high=z>420&&b.y>20,worn=(c:number)=>high?[16,8,0].reduce((t,s,i)=>t|round((c>>s&255)*[.83,.81,.79][i])<<s,0):c
  if(b.k===0||b.k===1&&h<11)return {...b,r:q(2)<.72?2:0,own:q(3)<.35?old():{walls:plaster(worn([0xf0e2c4,0xf3ead6,0xe9c7a0,0xf4f1e8][floor(4*q(4))])),pitch:.34}}
  if(b.k===1||b.k===2&&h>18){
   const t=q(5),wall=worn([0xefe3c8,0xf1eee4,0xe7d3b2,0xecd9ac,0xe9c6a8,0xd9c7a8][floor(6*q(6))]),trim=worn(q(7)<.7?0xf6f3ea:0xe9dfca)
-  if(h<24&&t<.34)return {...b,r:q(8)<.6&&size<900?2:0,own:old()}
+  /* Up on the hill nearly every block has its floors of balconies, light edge over dark room: from the port they are its whole drawing (0183). */if(h<24&&t<(far?.05:.34))return {...b,r:q(8)<.6&&size<900?2:0,own:old()}
   // Where the survey has a hipped roof there lie tiles on it.
   const tiles:Partial<Style>=b.r?{roofs:[[clay,0x8f5f4c]],pitch:.27}:{}
   if(t<.80)return {...b,own:flat(front.long,undefined,wall,trim,tiles)}

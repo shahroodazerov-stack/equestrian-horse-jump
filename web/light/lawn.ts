@@ -40,7 +40,7 @@ export const lawns:Record<string,Lawn>={
  mexico:row(1.2,1.5,1.16),
  cascais:row(1.14,2.5,1.14),
  // The middle of thirty-one photographs of the spring tour is (127, 146, 64), and (165, 186, 90) on the clear mornings; ours was (106, 123, 47).
- vejer:{toward:[1.55,1.51,1.76],away:[2.52,2.40,2.77],shade:2.4,tips:.80,dry:.5},
+ vejer:{/* (168, 188, 92) on 0182 */toward:[1.84,1.77,2.10],away:[2.98,2.80,3.28],shade:2.6,tips:.80,dry:.5},
  dublin:{toward:[1.12,1.10,.92],away:[2.6,2.44,1.96],shade:2.7,tips:.85},
  hickstead:{toward:[1.05,.95,.71],away:[2.3,2.0,1.45],shade:1.7,tips:.85},
  // Grass on blown sand in July: straw in the green, and bare scuffs as long as a horse over all of the ring (0019, 0004).
@@ -77,8 +77,8 @@ export function litLikeLawn(m:T.Material,leaf:boolean){
    if(lawnDry>0.){
     // Where on the lawn: the same for the ground and for the blade that stands on it, or a rug lies round the horse.
     vec2 at_=((vec4(-vViewPosition,0.)*viewMatrix).xyz+cameraPosition).xz+vec2(400.,400.);float reach_=length(vViewPosition),near_=1.-smoothstep(60.,170.,reach_);
-    float wide_=.55*lawnLump_(at_/5.7)+.45*lawnLump_(at_/2.1+17.),worn_=lawnLump_(at_/11.+80.),bare_=smoothstep(.70,.86,.60*lawnLump_(at_/vec2(1.5,.95)+5.)+.40*lawnLump_(at_/.37+31.)+.26*(worn_-.5));
-    reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.80,.86,.80),vec3(1.17,1.10,.98),smoothstep(.25,.75,wide_)),lawnDry)*mix(vec3(1.),vec3(.80,.62,.66),lawnDry*bare_*mix(.45,1.,near_));
+    float wide_=.55*lawnLump_(at_/5.7)+.45*lawnLump_(at_/2.1+17.),worn_=lawnLump_(at_/11.+80.),bare_=smoothstep(.655,.79,.60*lawnLump_(at_/vec2(1.5,.95)+5.)+.40*lawnLump_(at_/.37+31.)+.26*(worn_-.5));
+    reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.80,.86,.80),vec3(1.17,1.10,.98),smoothstep(.25,.75,wide_)),lawnDry)*mix(vec3(1.),vec3(.70,.52,.60),lawnDry*bare_*mix(.50,1.,near_));
    }
    #if NUM_DIR_LIGHTS > 0
     vec2 look_=-inverseTransformDirection(geometryViewDir,viewMatrix).xz,sun_=inverseTransformDirection(directionalLights[0].direction,viewMatrix).xz;
