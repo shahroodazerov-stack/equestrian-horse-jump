@@ -40,6 +40,8 @@ export class Kit{
  tone=1
  // How much of the sky's light reaches the walls that have no sun: more where there is white sand and water before them.
  shade=1
+ // How much of its light hangs in the air on a floodlit evening. With the lens shut for white sand the sky over a town is black.
+ town=1
  // 1: it lies two miles off over water. Its windows are smaller than a point, and its glass has only sky and harbour before it.
  afar=0
  rows:number[][]=[];solids:Solid[]=[];lamps:number[][]=[];feet:{name:string,c:[number,number][]}[]=[]

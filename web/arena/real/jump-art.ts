@@ -36,7 +36,21 @@ export function tour(o:Firm):Record<string,Cell>{
   band:[5,0,3,1,c=>{c.fillStyle='#f6f5f0';c.fillRect(0,0,1,1);say(c,firm,.5,.5,.66,paint,serif,.9,1/3)}],
   bandTown:[5,1,3,1,c=>{c.fillStyle='#f6f5f0';c.fillRect(0,0,1,1);say(c,town,.5,.5,.72,accent,sans,.9,1/3)}],
   name:[7,2,1,1,c=>{c.fillStyle=paint;c.fillRect(0,0,1,1);say(c,firm,.5,.5,.24,'#f4f4f0',serif,.86)}],
-  plank:[7,3,1,3,c=>{c.fillStyle='#f0b51d';c.fillRect(0,0,1,3)}]
+  // A lotus on ribbed orange, the lines left pale by a stencil, a plaited border on the side of the poles.
+  lotus:[7,3,1,3,(c,r)=>{
+   const pale='#f9e7db',g=c.createLinearGradient(0,0,1,0);g.addColorStop(0,'#e56a26');g.addColorStop(.5,'#ee8038');g.addColorStop(1,'#df6220');c.fillStyle=g;c.fillRect(0,0,1,3)
+   for(let i=0;i<26;i++){c.globalAlpha=.10+.10*r();c.fillStyle=i%2?'#a63f10':'#ffc08a';c.fillRect(.20+i*.031,0,.012,3)}c.globalAlpha=1
+   const line=(w:number,p:readonly number[])=>{c.strokeStyle=pale;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=6)c.bezierCurveTo(p[i],p[i+1],p[i+2],p[i+3],p[i+4],p[i+5]);c.stroke()}
+   // The border: two threads that cross, a drop in every eye.
+   c.fillStyle=pale;c.fillRect(.0,0,.035,3);c.fillRect(.185,0,.030,3);for(const s of [-1,1])line(.017,[.11,0,...Array.from({length:20},(_,i)=>{const y=i*.15,q=(i%2?-1:1)*s*.062;return [.11+q,y+.03,.11+q,y+.12,.11,y+.15]}).flat()]);for(let i=0;i<20;i++)disc(c,pale,.11,i*.15+.075,.014,.026)
+   // The flower: seven petals out of one eye, the middle one up to the edge of the board.
+   for(const [a,l,w] of [[0,.52,.11],[.42,.46,.10],[-.42,.46,.10],[.86,.42,.09],[-.86,.40,.09],[1.36,.34,.075],[-1.36,.32,.075]] as const){const X=.61,Y=2.40,s=sin(a),q=cos(a),P=(u:number,v:number)=>[X+s*u*l+q*v*w,Y+q*u*l-s*v*w];line(.026,[X,Y,...P(.35,1.3),...P(.70,1.0),...P(1,0),...P(.70,-1.0),...P(.35,-1.3),X,Y]);line(.014,[...P(.18,0),...P(.4,.12),...P(.6,-.10),...P(.80,0)])}
+   disc(c,pale,.61,2.40,.060);disc(c,'#e56a26',.61,2.40,.034)
+   // Long leaves that fall from it to both sides, and the stem with its coil at the foot.
+   for(const [d,e] of [[.00,.34],[.10,.29],[.20,.22],[.30,.15]] as const){line(.026-.03*d,[.60,2.30-d*.3,.56-d*.2,2.02-d,.40+e*.1,1.90-d,.255,1.62-d*1.5]);line(.026-.03*d,[.62,2.30-d*.3,.66+d*.2,2.02-d,.84-e*.1,1.90-d,.975,1.62-d*1.5])}
+   line(.040,[.61,2.28,.60,1.90,.70,1.55,.62,1.22,.52,.92,.27,.90,.27,.55,.27,.22,.55,.12,.76,.24,.95,.36,.93,.72,.72,.76,.54,.79,.46,.60,.58,.52]);disc(c,pale,.60,.545,.052);line(.022,[.62,1.22,.72,1.02,.93,1.08,.95,1.30]);line(.022,[.64,1.40,.80,1.36,.92,1.50,.965,1.40]);disc(c,pale,.95,1.32,.022)
+   for(const y of [.03,2.97]){c.fillStyle=pale;c.fillRect(0,y-.03,1,.06)}
+  }]
  }
 }
 // Cascais: what the tour brings, and what the town, the riding school and the sadler of the place have put up.

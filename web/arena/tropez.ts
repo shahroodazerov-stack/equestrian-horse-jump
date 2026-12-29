@@ -187,10 +187,11 @@ const marks=(s:Stage):Panel[]=>{
   {w:5.76,draw:(c,w,q)=>{fill(c,w,q,'#1a2747');word(c,'Glaces Minouche',w/2,q*.53,q*.44,'#f1d9d2','700',.02)}}]
 }
 // ---------------------------------------------------------------- the water
-// Motor yachts and sails at anchor in the bay from June on, tenders between them and the beach.
+// Motor yachts and sails at anchor in the bay from June on, tenders between them and the beach: some thirty on the photographs that the
+// show took from the air (0077, 0088, 0107), in loose groups, the large ones farther out.
 function bay():Berth[]{
  const out:Berth[]=[],r=(i:number,j:number)=>lot([i,j,28])
- for(let i=0;i<13;i++){const far=430+560*r(i,1),x=-640+1240*(i+.5+.8*(r(i,2)-.5))/13,z=-far-.0;out.push({x,z:z+.24*x*0-(x>0?.25*x:.10*x),yaw:-1.9+.5*(r(i,3)-.5),kind:[5,7,8,5,6,8,7,3][i%8],size:[.9,1.1,1,1.35,.9,1.2,.85,1][floor(r(i,4)*8)]})}
+ for(let i=0;i<34;i++){const far=430+980*r(i,1)**1.4,x=(-720+1440*(i+.5+.9*(r(i,2)-.5))/34)*(.7+.3*far/900);out.push({x,z:-far-(x>0?.25*x:.10*x),yaw:-1.9+.5*(r(i,3)-.5),kind:[5,7,8,5,6,8,7,3][i%8],size:[.9,1.1,1,1.35,.9,1.2,.85,1][floor(r(i,4)*8)]})}
  for(let i=0;i<10;i++)out.push({x:-260+560*r(i,5),z:-352-60*r(i,6)-.2*(-260+560*r(i,5)),yaw:6.3*r(i,7),kind:[0,1,0,2,1][i%5],size:1})
  return out
 }
@@ -243,10 +244,14 @@ function growth():Plant[]{
  for(let i=0;i<46;i++){const cx=42+62*r(i,41)**1.2,cz=-86+112*r(i,42),wide=4+9*r(i,43),n=floor(9+wide*2.1);for(let j=0;j<n;j++){const a=6.3*lot([i,j,51]),d=wide*lot([i,j,52])**.5,x=cx+d*cos(a)*1.3,z=cz+d*.8*sin(a),h=(2.6+1.5*lot([i,j,53]))*(1-.25*d/wide);if(x<39.4||z>29)continue;out.push({kind:'scrub',name:'bamboo0',x,y:0,z,w:h*(.8+.4*lot([i,j,54])),h,yaw:a*3,tint:.62+.4*lot([i,j,55])})}}
  for(let i=0;i<46;i++){const z=-138+100*i/46;out.push({kind:'scrub',name:i%3?'bush0':'olive2',x:35.6+.8*r(i,21),y:-.3,z,w:2.1,h:2.2+1.2*r(i,22),yaw:i,tint:.8+.3*r(i,23)})}
  for(let i=0;i<44;i++){const h=3.1+1.3*r(i,31);out.push({kind:'scrub',name:['bush0','macro1','olive3','bush0'][i%4],x:2+39*i/44,y:-.3,z:-138.4-1.2*r(i,32),w:h*(i%4===1?.9:1.05),h,yaw:i*1.7,tint:.75+.3*r(i,33)})}
- const pines:[number,number][]=[],pine=(x:number,z:number,i:number)=>{if(pines.some(p=>hypot(p[0]-x,p[1]-z)<6.4)||x>-30.5&&x<37.5&&z<113)return;pines.push([x,z]);const h=8.2+3.4*r(i,61);out.push({kind:'pine',x,y:0,z,w:h*(.98+.28*r(i,62)),h,yaw:i*2.3,tint:.80+.3*r(i,63)})}
- for(let i=0;i<120;i++)pine(-33-27*r(i,64)**.8,-52+176*r(i,65),i);for(let i=0;i<110;i++)pine(39.5+44*r(i,66),34+92*r(i,67),i+200);for(let i=0;i<70;i++){const x=-34+66*r(i,68),z=115+40*r(i,69);if(abs(x-(27+.55*(z-112)))>5)pine(x,z,i+400)}
+ // One closed wood on the side of the stand and round the ring where they warm up (0077, 0088, 0107): a stem every seven or eight
+ // metres, crowns that touch, none in line with the next, and single bays where a car stands.
+ const pine=(x:number,z:number,i:number)=>{const h=8.4+3.6*r(i,61);out.push({kind:'pine',x,y:0,z,w:h*(1.02+.30*r(i,62)),h,yaw:i*2.3,tint:.74+.36*r(i,63)})}
+ let n=0;for(let i=0;i<30;i++)for(let j=0;j<15;j++){const x=-33.6-7.2*j-(i%2?3.6:0)+3.4*(r(n,64)-.5),z=-66+7.3*i+3.4*(r(n,65)-.5);if(r(++n,66)<.92-.02*j)pine(x,z,n)}
+ for(let i=0;i<17;i++)for(let j=0;j<10;j++){const x=40.6+7.2*j+(i%2?3.6:0)+3.4*(r(n,64)-.5),z=36+7.3*i+3.4*(r(n,65)-.5);if(r(++n,66)<.90)pine(x,z,n)}
+ for(let i=0;i<6;i++)for(let j=0;j<9;j++){const x=-30+7.4*j+(i%2?3.7:0)+3.4*(r(n,64)-.5),z=117+7.3*i+3.4*(r(n,65)-.5);if(r(++n,66)<.90&&abs(x-(27+.55*(z-112)))>5)pine(x,z,n)}
  return out
 }
 export const ramatuelle:Setting={fair:null,whole,
- land:{keep:(x,z,h)=>!(x>-28.6&&x<36&&z>-140&&z<112),plants:growth(),parasols:undefined,chop:1.3,open:1,deep:0x40588a,shallow:0x4f94aa,lawn:0x4f6433,field:0x676f42,soil:0x7a6a54}}
+ land:{keep:(x,z,h)=>!(x>-28.6&&x<36&&z>-140&&z<112),plants:growth(),parasols:undefined,chop:1.3,open:1,deep:0x155f7c,shallow:0x4fa3ac,offing:0x10507a,lawn:0x4f6433,field:0x676f42,soil:0x7a6a54}}
 void cos;void handrail;void parasol

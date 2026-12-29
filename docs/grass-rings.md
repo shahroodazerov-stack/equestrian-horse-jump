@@ -19,7 +19,8 @@ The gate side lies at z = 60 and the far end towards minus z, in metres.
 - **Calgary** was surveyed with the clock tower at the top. `build()` turns everything once: x becomes -x, z becomes -49.6 - z. Whoever adds something writes it in the frame of the survey and does not turn it again.
 - **Dublin.** The letters R D S are white seats among navy ones. The white cloth before the Grandstand hangs between twelve frames; its edge draws in, so it is not a straight line.
 - **Hickstead** is a field and not a stadium: parked cars, a white rail and trade stands on the left. Nothing there should get tidier.
-- **Hamburg.** The grass of the Derby wall is real tufts, sunk to half their height. They choose their shape by the eye that looks at the wall (`userData.select` from `onBeforeRender`); anything else that is made with `nearRows` near a ring has to do the same or it stays invisible.
+- **Aachen.** What one sees between the end of the stand on the right and the judges' tower is white tents with one peak and limes of eight metres, nothing taller (`limes` caps the trees of the map there). The ends of that stand are black steel with glass from the first row to the last.
+- **Hamburg.** The turf of the Derby wall is the lawn's own (`fresh` in `turfed`), torn in runs that follow the slope (`bareAt` in `web/arena/sward.ts`, asked by the mesh, by the shader and by the tufts). Only along the runs stand leaves of their own, and they hang downhill. The long tufts are real ones, sunk to half their height. They choose their shape by the eye that looks at the wall (`userData.select` from `onBeforeRender`); anything else that is made with `nearRows` near a ring has to do the same or it stays invisible.
 - **St. Gallen.** The guests stand at the fence of the long tent two and three deep with holes between them, no two bays are alike, and the flags are not at equal distances. That is how it is there.
 
 ## Lawn

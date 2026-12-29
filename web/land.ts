@@ -61,7 +61,7 @@ const summer:Record<string,number>={monaco:4}
 // Air that carries dust and salt from the strait is grey and a little yellow, not blue: how much of the blue is left in it.
 const dusty:Record<string,number>={vejer:.28,athens:.6}
 // Hills under low scrub have no bare ribs: how much of the measured slope counts for the light on them, and what they are dyed with.
-const scrubby:Record<string,readonly [slope:number,r:number,g:number,b:number]>={athens:[.42,1.14,1.12,.98]}
+const scrubby:Record<string,readonly [slope:number,r:number,g:number,b:number]>={athens:[.92,1.21,1.09,.98]}
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
  const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,free=open?undefined:views[stops[site].place??''],found=land.get(open?open.horizon??'':stops[site].place??''),shrub=open?undefined:scrubby[stops[site].place??'']
  if(!found)return false
@@ -80,7 +80,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  const last=!!c.night&&!!spotFor(c)?.dusk
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
   uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},span:{value:new T.Vector2(e0*rad,e1*rad)},
-   sun:{value:sun.clone().normalize()},key:{value:last?new T.Vector3(1.5,1.45,1.4):c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:1):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:last?rig.sky*2.65:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(last?.2:c.circuit?.hour==='evening'?1.4:c.night?1:summer[stops[site].place??'']??1)}},
+   sun:{value:sun.clone().normalize()},key:{value:last?new T.Vector3(1.5,1.45,1.4):c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:1):rig.dusk?/* the masts do not reach the hills */new T.Vector3(.20,.19,.22):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:last?rig.sky*2.65:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(last?.2:c.circuit?.hour==='evening'?1.4:c.night?1:summer[stops[site].place??'']??1)}},
   // Where a park is drawn farther out than this ring of hills, the hills stay behind it.
   vertexShader:`varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);${free||behind.has(stops[site].place??'')?'gl_Position.z=gl_Position.w*.99998;':''}}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
@@ -106,7 +106,9 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     vec3 albedo=pow(c.rgb,vec3(2.2))*${((open?1:tone[stops[site].place??'']??1)/1.6).toFixed(4)}${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:shrub?`*vec3(${shrub.slice(1).map(v=>v.toFixed(2)).join()})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':shrub?'*'+shrub[0].toFixed(2):''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
     float far_=200.*pow(500.,f.z);
     ${shrub?`// Bushes, each by itself on the pale ground, thicker in the hollows. Two or three dots wide at the distance of the nearest slope.
-    {vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_)*1.5)*mat2(.87,.5,-.5,.87)*250.;float w=fwidth(q.y),thick=.62-.35*smoothstep(.02,.20,dot(albedo,vec3(.3,.6,.1)))+.16*sin(q.x*.13)*sin(q.y*.17+q.x*.05);
+    {vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_)*1.5)*mat2(.87,.5,-.5,.87)*250.;float w=fwidth(q.y),tone_=dot(albedo,vec3(.3,.6,.1)),thick=.62-.35*smoothstep(.02,.20,tone_)+.16*sin(q.x*.13)*sin(q.y*.17+q.x*.05);
+     // The survey has the shade of its own morning in it. From the ring in the afternoon the whole hill is one pale stony slope.
+     albedo*=mix(1.,.20/max(tone_,.02),.46);
      for(int k=0;k<2;k++){vec2 i=floor(q),h=fract(sin(vec2(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3))))*43758.5453),o=fract(q)-.5-.5*(h-.5);
       albedo*=mix(vec3(1.),vec3(.52,.60,.48),smoothstep(.40,.16,length(o))*step(1.-thick,fract(h.x*7.3+h.y*3.1))*clamp(1.6-w*1.4,.25,1.));q=q*1.73+17.;}}`:''}
     // The mean of a lit and a shaded half never falls quite to nothing.

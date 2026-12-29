@@ -179,7 +179,11 @@ export const crowdLit=`{vec3 sun_=vec3(0.),noon_=vec3(0.);
  #if NUM_DIR_LIGHTS>0
  sun_=directionalLights[0].direction;noon_=directionalLights[0].color*max(0.,dot(sun_,viewMatrix[1].xyz))*diffuseColor.rgb*RECIPROCAL_PI;
  #endif
- crowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular,normal,vViewPosition,sun_,noon_);}`
+ const vec3 eye_=vec3(.2126,.7152,.0722);float lit_=dot(reflectedLight.directDiffuse,eye_);lit_/=max(1e-5,lit_+dot(reflectedLight.indirectDiffuse,eye_));
+ crowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular,normal,vViewPosition,sun_,noon_);
+ // Out of the sun a face is as pale as the shirt below it is grey. The curve of the film pulls the colours apart down there, and skin was as orange as a
+ // brick: green 53 and blue 28 in a hundred of red, where a hundred faces in photographs of the same tents have about 71 and 62.
+ float grey_=.36*(1.-smoothstep(.10,.55,lit_));reflectedLight.directDiffuse=mix(reflectedLight.directDiffuse,vec3(dot(reflectedLight.directDiffuse,eye_)),grey_);reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,vec3(dot(reflectedLight.indirectDiffuse,eye_)),grey_);}`
 // Nobody is as bright as their neighbour, and no two blues are the same.
 const part=(x:number)=>((x%1)+1)%1
 export const toneOf=(phase:number)=>{const v=.72+.28*part(phase*9.73),a=part(phase*4.19)-.5,b=part(phase*6.31)-.5;return [v*(1+.13*a),v*(1+.05*b),v*(1-.13*a+.04*b)]}

@@ -227,7 +227,10 @@ const combineShader=`
    // Shade falls on skylight. What replaces it is the light that
    // leaves the surfaces doing the shading, relative to open sky.
    float open=near.a;
-   vec3 bounce=min(near.rgb*1.7/ambient,vec3(1.4));
+   vec3 bounce=near.rgb*1.7/ambient;
+   // Where the sun or a lamp lights the leaf it lights the ground beside it too, and that has no colour. Without this the
+   // sand around every fern shone green at night.
+   bounce=mix(bounce,vec3(dot(bounce,vec3(.2126,.7152,.0722))),.8*smoothstep(.6,2.4,max(bounce.r,max(bounce.g,bounce.b))));bounce=min(bounce,vec3(1.4));
    vec3 light=open+(1.-open)*bounce*.62;
    // The skin of the pair already knows its own hollows. Counted twice he turns black.
    c.rgb*=mix(vec3(1.),light,apart>.5&&c.a<.97?.5:.86);

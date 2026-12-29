@@ -17,7 +17,7 @@ import {lampRig} from '../engine/render/lamps'
 import {houseLights,nearAir} from './air'
 import {conditionsOf} from './conditions'
 import {pairIn} from './contact'
-import {floodAxis,lampsOf,type Floods} from './floods'
+import {floodAxis,lampsOf,lampBox,type Floods} from './floods'
 import {glare} from './glare'
 import {mastFall} from './mastfall'
 import {keyAxis,lampAxis,spotFor} from './places'
@@ -136,7 +136,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   const own=spotFor(c)?.floods,back=own?floodAxis(own.list[own.rim]):undefined,axis_=back?new T.Vector3(back.x,back.y,back.z).setLength(50):lampAxis(-1,1)
   lamp(key,[.97,1,1.04],own?.strength[0]??3.6);lamp(rim,[.97,1,1.04],own?.strength[1]??2.7);key.shadow.intensity=bankShade.takes
   // Where the lamps of the place are known, half of the light comes from them and ends where their beams end.
-  if(own){lampRig(sc,lampsOf(own),{ground:own.ground,box:[[-60,0,-70],[60,16,76]]});ringShade(sc,c,own,rim,rich)}
+  if(own){lampRig(sc,lampsOf(own),{ground:own.ground,box:lampBox(own)});ringShade(sc,c,own,rim,rich)}
   rim.position.copy(axis_);sc.userData.twoMasts=rich?[bank(sc,rim,axis_)]:[]
   sc.userData.exposure=1.55
   sc.userData.ambient=rig.sky/Math.PI
@@ -162,7 +162,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
    lamp(key,[1.06,1,.89],own.strength[0]);lamp(rim,[1.09,1,.84],own.strength[1]);rim.position.copy(axis)
    if(!rim.target.parent)sc.add(rim.target)
    if(rich)moving.push(bank(sc,rim,axis))
-   lampRig(sc,lampsOf(own),{ground:own.ground,box:[[-60,0,-70],[60,16,76]]})
+   lampRig(sc,lampsOf(own),{ground:own.ground,box:lampBox(own)})
    // The two maps go along with the horse, and every fence farther off than twenty metres stood on the sand as if it hung there.
    // So the whole ring has the shadow of the key as well, drawn once, like that of the sun by day. It has to be the second light of the place.
    ringShade(sc,c,own,rim,rich)
@@ -182,7 +182,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   if(air)air.extinction*=.25+.75*Math.min(1,conditionsOf(c).rain*1.6+conditionsOf(c).mist)
   sc.userData.exposure=1.5
   sc.userData.ambient=.10
-  return new T.FogExp2(0x05070b,(own?7:stops[c.circuit?.site??0].real?6.7:3)+photo.rig.haze)
+  return new T.FogExp2(0x05070b,(own?own.shut?7.3:7:stops[c.circuit?.site??0].real?6.7:3)+photo.rig.haze)
  }
  if(row==='final'){
   // White from the bridges, a little warm against a cool dark house. The house lights are down
@@ -220,7 +220,7 @@ export function show(sc:T.Scene,c:Course,low:boolean){
   const seen=new Set<T.Material>(),own=spotFor(c)?.floods,masts=!!own,far_=masts?'0.,30.':stops[c.circuit?.site??0].real?'44.,96.':'16.,120.'
   sc.traverse(o=>{
    if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial||masts&&o.material instanceof T.MeshLambertMaterial)||seen.has(o.material)||!Object.hasOwn(o.material,'onBeforeCompile'))return
-   const m=o.material,first=m.onBeforeCompile,key=m.customProgramCacheKey(),wood=o.name.startsWith('Trees');seen.add(m)
+   const m=o.material,first=m.onBeforeCompile,key=m.customProgramCacheKey(),wood=o.name.startsWith('Trees'),palm=masts&&o.name==='Palms';seen.add(m)
    m.onBeforeCompile=(s,r)=>{
     first.call(m,s,r)
     // The towers of web/arena/joinery.ts know which window is which, but nobody is at home.
@@ -231,9 +231,9 @@ export function show(sc:T.Scene,c:Course,low:boolean){
     if(s.fragmentShader.includes('totalEmissiveRadiance+=glow;'))s.fragmentShader=s.fragmentShader.replace('totalEmissiveRadiance+=glow;',`{vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix),c_=floor(w_/vec3(4.,3.8,4.));float r_=fract(sin(dot(c_,vec3(12.9898,78.233,37.719)))*43758.5453);
      totalEmissiveRadiance+=glow*mix(1.,step(.82,r_)*(.3+1.5*fract(r_*57.))+.04,smoothstep(60.,220.,length(w_.xz)));}`)
     if(!wood&&m.fog&&s.fragmentShader.includes('#include <fog_fragment>'))return
-    s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,` {float dark_=${wood?(own?.wood?.[0]??.17).toFixed(2)+'*':''}mix(1.,.035,smoothstep(${wood&&own?.wood?'4.,'+own.wood[1].toFixed(1):far_},length(max(abs((cameraPosition-vViewPosition*mat3(viewMatrix)).xz)-vec2(43.5,58.5),0.))));gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*dark_+totalEmissiveRadiance;}\n}`)
+    s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,` {float dark_=${wood?(own?.wood?.[0]??.17).toFixed(2)+'*':''}mix(1.,.035,smoothstep(${wood&&own?.wood?'4.,'+own.wood[1].toFixed(1):far_},length(max(abs((cameraPosition-vViewPosition*mat3(viewMatrix)).xz)-vec2(43.5,58.5),0.))));gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*dark_+totalEmissiveRadiance;${palm?/* Their crowns stand above the beams: in the photographs a dim olive, hardly a colour. */'gl_FragColor.rgb=.74*mix(vec3(1.16,1.,.66)*dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722)),gl_FragColor.rgb,.42);':''}}\n}`)
    }
-   m.customProgramCacheKey=()=>key+'night'+far_+wood+(own?.wood??'')
+   m.customProgramCacheKey=()=>key+'night'+far_+wood+palm+(own?.wood??'')
   })
   if(follow.length)ringOnly(sc,masts)
   if(sc.userData.lampDistant)lowOnly(sc)

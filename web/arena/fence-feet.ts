@@ -113,6 +113,13 @@ const sands:Slot[][]=[
  [['shrub',.46,.74,1.08],['stems',1.14,.70,1.10],['bush',.70,-.76,.98],['filler',1.72,.48,1.16],['spill',1.52,-.60,1,-.10],['low',-.20,.62,.96,.10],['filler',1.30,.02,1]],
  [['spill',.52,.76,1.04,-.05],['filler',1.24,.60,1.16],['stems',.52,-.66,1.04],['ball',1.34,-.58,1.05],['shrub',1.78,.40,1],['filler',.92,-.76,1.1]]
 ]
+// Mexico City: deep beds. A ball of box or a podocarpus as high as the wing, flowers of one colour before it, ferns along the front.
+const beds_:Slot[][]=[
+ [['ball',.88,.76,1.10],['mass',1.50,.60,1.04,.10],['filler',.42,1.00,1.10],['filler',.92,1.26,1.14],['low',1.34,1.12,1.30],['tall',1.62,-.34,1.04],['shrub',.62,-.76,1.04]],
+ [['tall',1.44,.34,1.10],['shrub',1.22,.84,1.08],['bush',.66,.80,1.04],['filler',1.84,.70,1.16],['low',-.20,.62,.96,.10],['spill',1.34,-.64,1,-.08],['filler',.62,-.74,1.12]],
+ [['bush',.58,.78,1.06],['tall',1.28,.62,1.02],['low',.98,1.10,1.30],['filler',1.50,1.06,1.14],['ball',1.26,-.70,1.02],['mass',.60,-.78,.98,.05],['filler',1.90,.10,1.05]],
+ [['shrub',.52,.76,1.10],['filler',1.10,.74,1.18],['low',.80,1.18,1.25],['stems',.56,-.70,1.04],['tall',1.60,-.06,1.06],['filler',1.24,-.76,1.12]]
+]
 // Rio: palms at the outside, red leaves and ferns before them, and a pot of flowers where one looks first.
 const clubs:Slot[][]=[
  [['tall',.60,.70,1.04],['bush',1.28,.66,1.0],['mass',1.44,-.34,1.02],['ball',.64,-.70,1.0],['low',-.20,.62,.95],['filler',1.92,.44,1.1]],
@@ -146,7 +153,7 @@ const shrubs:Slot[][]=[
  [['tall',1.44,-.28,1.02]],
  [['shrub',1.48,-.02,1.34],['mass',1.30,.62,1,.08]]
 ]
-const grounds:Partial<Record<number,Slot[][]>>={0:shrubs,24:heaps,25:groves,26:sparse,27:pots,11:banked,1:banks,2:banks,3:bowls,4:pans,10:firs,12:tubs,14:banks,16:bowls,19:sands,20:sands,21:sands,22:sands,23:clubs},baskets:Slot[]=[['tall',.66,-.46,1.22],['shrub',1.44,.10,1.16]]
+const grounds:Partial<Record<number,Slot[][]>>={0:shrubs,24:heaps,25:groves,26:sparse,27:pots,11:banked,1:banks,2:banks,3:bowls,4:pans,10:firs,12:tubs,14:banks,16:bowls,19:sands,20:sands,21:sands,22:beds_,23:clubs},baskets:Slot[]=[['tall',.66,-.46,1.22],['shrub',1.44,.10,1.16]]
 export function feetOf(c:Course):Foot[]{
  const jumps=c.g.filter(g=>g.k===1||g.k===2),floor=floorOf(c),site=c.circuit?.site??0,out:Foot[]=[],set:Plant[]=[]
  const free=(g:Gate,x:number,v:number,r:number,low:boolean)=>open(floor,x,-v)>r+.55

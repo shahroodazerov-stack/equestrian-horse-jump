@@ -5,7 +5,7 @@ import type {Material} from 'three'
 import type {Corner} from '../../../content/small'
 import {lot} from '../lived'
 import type {P3} from '../body'
-import {P,words,type Work} from '../parts'
+import {P,taken,words,type Work} from '../parts'
 import {paint} from '../surfaces'
 const {floor,hypot,max,min,round,atan2}=Math
 // A line on the ground. `s` runs along it from the left as one looks out of the ring, `d` metres outwards.
@@ -76,7 +76,7 @@ export function bowl(k:Work,o:Bowl){
     const p=l.at(s,d),turn=yawAt(l,s),lit=k.open(p[0],Y(j)+.5,p[2],0,1,0)
     k.seats.push([p[0],Y(j),p[2],turn,o.seat(s,j),lit])
     if(--left<0){left=floor(k.r()*3.2);here=k.r()<o.full}
-    if(here&&(!low||i%2===0))k.person(p[0],Y(j),p[2],true,turn)
+    if(here&&taken(low,i,j))k.person(p[0],Y(j),p[2],true,turn)
    }
   }
  }
