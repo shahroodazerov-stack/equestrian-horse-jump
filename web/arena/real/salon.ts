@@ -54,7 +54,7 @@ export function room(s:Stage,k:Works,g:ReturnType<typeof garden>){
    f.box(D,u-w/2-.03,u+w/2+.03,v-h-.03,v+h+.03,o-.05,o,'');k.print.quad(f.at(u-w/2,v-h,o+.004),f.at(u+w/2,v-h,o+.004),f.at(u+w/2,v+h,o+.004),f.at(u-w/2,v+h,o+.004),pic);b.pipe(D,[f.at(u,0,o-.09),f.at(u,v,o-.09)],.03,5);f.box(D,u-.34,u+.34,0,.03,o-.38,o+.2,'b')
   },
   // Black heads on a post under the roof, as every party tent has them, or a white loudspeaker.
-  lights(f:Face,u:number,v:number,o:number,n=2){const D=paint('steel',0x15161a);for(let i=0;i<n;i++){const y=v-.42*i,a=.5*(lot(i,u)-.5),q=f.turned(u,y,o,a);q.box(D,-.13,.13,-.17,.0,-.02,.20,'');b.pipe(D,[q.at(0,-.09,.18),q.at(0,-.24,.42)],.085,low?5:8,.095,true)}},
+  lights(f:Face,u:number,v:number,o:number,n=2){const D=paint('steel',0x15161a);for(let i=0;i<n;i++){const y=v-.42*i,a=.5*(lot(i,u)-.5),q=f.turned(u,y,o,a);q.box(D,-.13,.13,-.17,.0,-.02,.20,'');b.pipe(D,[q.at(0,-.09,.18),q.at(0,-.24,.42)],.085,low?5:12,.095,true)}},
   leafy(x:number,y:number,z:number,size=1){b.turn(paint('sheet',0xefeeea),x,z,[[.17*size,y],[.21*size,y+.42*size],[.18*size,y+.42*size],[0,y+.38*size]],low?7:12);g.put(paradise,x,z,6*lot(x,z),size*1.12,y+.38*size)},
   // Turquoise buckets with a bottle in them, as the champagne of these shows comes. At the edge of a table.
   bucket(x:number,y:number,z:number,colour=0x43b3b0){buckets.push([x,y,z,6*lot(x,z),1,colour])},
