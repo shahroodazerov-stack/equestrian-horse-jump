@@ -54,6 +54,13 @@ export async function open(canvas:HTMLCanvasElement){
    while(!r.finished&&r.s[0]<120*700){const x=empty();hand(r.s,r.judge!,r.judge!.m,x,r.sim as never);r.step(x)}
    const d=structuredClone(r.finish(r.finished?0:6));d.c=c;return new Run(wasm,c,mount%3,d.help,0,2,d)
   }
+  // Who takes his leg away: he comes down from the canter to a trot and to a walk, as in balk() of scripted.ts.
+  if(name.startsWith('balk')){
+   const seed=+(dice??60),[f,g,z]=[schooling.g[0],schooling.g[3],schooling.g[schooling.g.length-1]],on=(o:typeof g,v:number,num:number)=>({...o,p:[0,v] as [number,number],d:[0,1] as [number,number],num})
+   const way={...schooling,spawn:[0,-38] as [number,number],yaw:0,g:[on(f,-30,0),on({...g,h:1.05+seed%4*.1},2+seed%13*.28,1),on(z,30,2)]},help=packAssists(skills.good.help)
+   const r=new Run(wasm,way,0,help,0,3,undefined,{version,mount:{...neutral,courage:5+seed*37%50,trust:20+seed*53%60}});for(let i=0;i<1700&&!r.finished;i++){const m=empty();m[1]=-.3-.25*(seed%3);m[3]=.5;m[6]=help;r.step(m)}
+   const d=structuredClone(r.finish(r.finished?0:6));d.c=way;return new Run(wasm,way,0,d.help,0,3,d)
+  }
   const r=new Run(wasm,c,mount%3,packAssists(skill.help),0,3,undefined,set),rider=new Rider(c,skill,dice??(who==='near'?'7':'1'))
   while(!r.finished&&r.s[0]<120*c.limit*1.8)r.step(rider.ride(r.s))
   const d=structuredClone(r.finish(r.finished?0:6));d.c=c

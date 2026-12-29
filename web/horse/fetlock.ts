@@ -46,11 +46,20 @@ export type Step={fore:boolean,leading:boolean,x:number,high:number,tip:number,s
 // Radians by which this pastern lies lower than in the standing horse. x is where the foot
 // is, since the time from the first touch of a landing, fall how fast he came down, apart whether the
 // second forefoot comes down later than in the core (jump/landing.ts).
+// The blow of a landing runs out in a tenth of a second, and the stance of a stride comes in for it. Until that was so one took the place of the other
+// in a tick: the pastern lay down by 23 degrees under a hoof that was on its way forward, and the knee was thrown back by four centimetres.
 export function lying(o:Step){
+ if(!o.apart||!o.fore||o.fall<=0||o.since<.18||o.since>.28)return lain(o)
+ return mix(lain({...o,since:Math.min(o.since,.269)}),lain({...o,fall:0}),smooth((o.since-.18)/.10))
+}
+function lain(o:Step){
  // Who takes a foot away in the middle of its stance has the pastern still lying down. It got up within a tick, and the fetlock flew: it takes its time now.
- const {fore,leading,speed}=o,bears=smooth(1-o.high/(o.apart?o.fore?.20:.35:.10))*smooth(1.12-Math.abs(o.tip)/.75)
- if(bears<=0)return 0
+ const {fore,leading,speed}=o,held=smooth(1-o.high/(o.apart?o.fore?.20:.35:.10))*smooth(1.12-Math.abs(o.tip)/.75)
+ if(held<=0)return 0
  const rest=fore?.285:.215
+ // Low over the ground on its way forward a hoof carries nothing. It lets go where it left the ground, over the next fifteen centimetres, and
+ // takes hold again in the last three before it stands.
+ const bears=o.apart&&fore?held*(1-smooth(o.high/.028)*smooth((o.x-o.home+.5*Math.max(.30,Math.min(1.40,o.stride*o.duty)))/.15)):held
  let u,most;const blow=fore&&o.fall>0&&o.since<.27
  if(blow){
   // The first forefoot takes most of the fall and leaves the ground soon, the second takes over.
