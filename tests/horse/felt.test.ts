@@ -30,4 +30,12 @@ assert.ok(least(fore)>1.2,'he lands on nothing')
 assert.ok(rein/n>5&&rein/n<60,'nothing in the hand')
 run.seek(3000);while(run.s[0]<4000)run.step(empty())
 assert.equal([felt.leg(0),felt.leg(1),felt.seat,felt.surge].map(v=>v.toFixed(2)).join(),kept,'the same ride feels otherwise the second time')
+// In a stumble the saddle goes with the body that looks for its feet, and after it he stands no higher than before, also where the ground does.
+{
+ const wild=ridden({rider:'good',seed:1,land:203,horse:3,version:37} as Parameters<typeof ridden>[0]),e_=wild.rec.events.find(e=>e.type===H.Stumble)!;assert.ok(e_,'no stumble')
+ wild.seek(e_.tick-240);wild.landed=new Landed(e);const f=wild.felt=new Felt(e);let hard=0,light=9,looked=0
+ while(wild.s[0]<e_.tick+300){wild.step(empty());if((wild.footing?.now.seen??0)>.5){looked++;hard=Math.max(hard,f.seat);light=Math.min(light,f.seat)}}
+ console.log(`felt: a stumble of ${(looked/120).toFixed(1)} s, from ${light.toFixed(1)} to ${hard.toFixed(1)} in the saddle, and it is ${(100*f.up).toFixed(0)} cm from the mean after it`)
+ assert.ok(looked>40&&hard>1.8&&light<.5,'a stumble that nobody feels');assert.ok(Math.abs(f.up)<.15,'the saddle stays up')
+}
 const t=performance.now();for(let i=0;i<2e4;i++)felt.step(run.s,run.landed);console.log(`felt: ${((performance.now()-t)/20).toFixed(1)} µs a tick with the way over from script`)
