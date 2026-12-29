@@ -55,8 +55,8 @@ rows = np.arange(h)[:, None]; below = (h - rim)[None]; back = np.clip(np.where(r
 f = np.clip((rows - below) / (4 / deg), 0, 1); f = f * f * (3 - 2 * f); g = np.clip((rows - below + m) / (3.5 / deg), 0, 1); g = (g * g * (3 - 2 * g) * .9)[..., None]; f = f[..., None]
 a = (a * (1 - g) + (near[None] * (1 - f) + far[None] * f) * g).astype(np.float32); del back, f, g
 if 'clouds' in opt:
-    # A twig or a bird that was left standing alone in the air: far darker than what is round it. The air goes over it.
-    low_ = a[-round(26 / deg):]; bad = (low_ @ Y < .60 * cv2.GaussianBlur(low_ @ Y, (0, 0), 30)).astype(np.uint8); good = 1 - cv2.dilate(bad, np.ones((15, 15), np.uint8)).astype(np.float32); soft = lambda v: cv2.GaussianBlur(v, (0, 0), 14)
+    # A twig or a bird that was left standing alone in the air: small, far darker than what is round it and never blue. The air goes over it.
+    low_ = a[-round(26 / deg):]; bad = ((low_ @ Y < .68 * cv2.GaussianBlur(low_ @ Y, (0, 0), 30)) & (low_[..., 2] < 1.6 * low_[..., 0])).astype(np.uint8); _, tag, size, _ = cv2.connectedComponentsWithStats(bad); bad = (bad > 0) & (size[tag, 4] > 25) & (size[tag, 4] < 4000); bad = bad.astype(np.uint8); good = 1 - cv2.dilate(bad, np.ones((15, 15), np.uint8)).astype(np.float32); soft = lambda v: cv2.GaussianBlur(v, (0, 0), 14)
     k_ = cv2.GaussianBlur(good, (0, 0), 3)[..., None]; low_[:] = low_ * k_ + (1 - k_) * soft(low_ * good[..., None]) / np.maximum(soft(good), 1e-3)[..., None]
 L = a @ Y; d = np.degrees(np.arccos(np.clip(np.sin(el)[:, None] * np.sin(up) + np.cos(el)[:, None] * np.cos(up) * np.cos(az), -1, 1)))
 limit = np.median(L[(d > 6) & (d < 9)]) * (1 + 2.2 * np.exp(-(d / 4.5) ** 2)); s = np.minimum(1, limit / np.maximum(L, 1e-6)); a *= (1 + (s - 1) * np.clip((14 - d) / 6, 0, 1))[..., None]
