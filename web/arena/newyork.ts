@@ -16,7 +16,7 @@ import {shore} from './newyork-shore'
 import {deck,steps,tower} from './real/bleacher'
 import {container,cooler,genset,haulier,loos,office} from './real/plant'
 import {boards,hoarding,panels,pickets,where} from './real/boards'
-import {herd} from './far-end'
+import {herd,riders} from './far-end'
 import {garden,lot} from './real/garden'
 import {laced,printed} from './real/laced'
 import {alloy,pavilion,peaks} from './real/pavilion'
@@ -91,7 +91,7 @@ export const newyork:Setting={fair:null,land:{worn:.9,city,plants:belt(),town:b=
  // Behind its far rail stand two tents for the grooms, and what is needed to build another fence lies at the corner.
  peaks(k,{x:-23,z:114.4,yaw:.06,long:12,wide:6,eave:2.4,rise:1.7,n:3});peaks(k,{x:2.4,z:115,yaw:-.12,long:8,wide:8,eave:2.5,rise:3.6,n:1,steep:1.4});spare(k,-28.6,104.5,1.5,7,[0x2450a0,0xb52a2a]);
  for(const [x,z,a] of [[-14,86,.4],[-13,87.2,1.9],[-2,95,2.6],[6.6,85,.2],[12,96,3],[-24,98,1.4],[-23,99.1,4.4]] as const)k.person(x,.02,z,false,a)
- herd(s.root,[[10,97,8,8.5,4.6,.2],[9,98,9,9,-1.6,3.0]].slice(0,low?1:9).map(([x,z,a,c,v,p],i)=>({x,y:.03,z,yaw:0,coat:lot(i,61),gait:Math.abs(v)>4?'canter' as const:Math.abs(v)>2?'trot' as const:'walk' as const,track:{x,z,a,b:c,yaw:0,speed:v,phase:p}})));
+ herd(s.root,riders([[10,97,8.4,9.2,0,4.6,.2],[10,97.5,4.4,4.8,0,-1.6,3.0]],low))
  // The boards that close the show off from the lawn follow the road on the right and the path along the cabins on the left.
  const pic=(i:number)=>names(i),out={pic,cloth,wide:3.6,h:1.85};hoarding(k,[[-8,-61],[18,-60],[40,-52],[51,-34],[55.4,-8],[55,20],[51.5,46],[44,70],[32,92],[25,113]],out);hoarding(k,[[-8,-61],[-34,-56],[-50,-40],[-57.6,-14],[-59.6,16],[-58.4,46],[-51,72],[-39,98],[-34,113]],{...out,out:-1})
  // What stands about on the lawn behind the benches: two pole tents, tables, the bins and the carts of the crew.

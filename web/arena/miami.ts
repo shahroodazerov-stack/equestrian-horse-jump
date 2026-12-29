@@ -13,7 +13,7 @@ import {brollies,cart,guards,hire,kiosk,shed,winged} from './real/beach'
 import {steps,tower} from './real/bleacher'
 import {boards,hoarding,panels,pickets,ribbed,where} from './real/boards'
 import {clock} from './real/craft'
-import {herd} from './far-end'
+import {herd,riders} from './far-end'
 import {garden,lot} from './real/garden'
 import {alloy,pavilion,peaks} from './real/pavilion'
 import {container,cooler,genset,loos,office} from './real/plant'
@@ -99,7 +99,7 @@ export const miami:Setting={fair:null,land:{city,woods:'dune',plants:wild,sown:p
  brollies(s,[[25.0,-14.5,0],[26.4,1.5,5],[26.2,17.4,0],[26.1,35.8,5],[29.4,24.5,1],[31.2,9.8,3],[32.5,33.4,4],[33.6,-15.6,5],[36.4,14.2,2],[35.1,45.0,0],[37.2,-1.8,1]],bank)
  for(let i=0;i<(low?8:30);i++){const x=26+13*lot(i,31),z=-34+130*lot(i,32);k.person(x,bank(x,z),z,false,6.28*lot(i,33))};yield
  // ---- behind the house: the schooling ring at the water, boards in navy and red round it ----
- hoarding(k,[[20.2,65.4],[20.2,103.4],[-24.4,103.4],[-24.4,88]],{h:1.05,wide:3.35,pic:i=>[undefined,names(3),names(0),undefined,names(6)][i%5],cloth:i=>[navy,red,navy,navy,red][i%5]});herd(s.root,[[-14,93,7.5,7.5,-3.1,.6],[-13,92,8.5,8.5,1.6,3.4]].slice(0,low?1:9).map(([x,z,a,c,v,p],i)=>({x,y:.03,z,yaw:0,coat:lot(i,61),gait:Math.abs(v)>4?'canter' as const:Math.abs(v)>2?'trot' as const:'walk' as const,track:{x,z,a,b:c,yaw:0,speed:v,phase:p}})));t.practice([[6.6,83,.15,1.2],[2,92,1.45,.95],[-12,95,-.2,1.3],[9.2,98,.3,1.05]])
+ hoarding(k,[[20.2,65.4],[20.2,103.4],[-24.4,103.4],[-24.4,88]],{h:1.05,wide:3.35,pic:i=>[undefined,names(3),names(0),undefined,names(6)][i%5],cloth:i=>[navy,red,navy,navy,red][i%5]});herd(s.root,riders([[-14.6,93.8,8.2,7.8,0,-3.1,.6],[-14.6,93.8,8.2,7.8,0,-3.1,2.3]],low));t.practice([[6.6,83,.15,1.2],[2,92,1.45,.95],[-12,95,-.2,1.3],[9.2,98,.3,1.05]])
  for(const [x,z,a] of [[8.4,64.6,2.8],[7.6,65.9,.4],[10.6,82,2.2],[2.6,88.2,.9],[-10,97,3.1],[17,92,4.5],[18.6,75,4.6]] as const)k.person(x,.01,z,false,a)
  // ---- the beach ----
  winged(k,26.6,83.5,PI/2);shed(k,19.0+4.2,72.6,-PI/2-.25);guards(k,33,-236,PI/2+.1,{wall:0xd9688c,trim:0xf3e9d2,roof:0x3f7fb2,rail:0xf0f0ea});yield
