@@ -72,7 +72,7 @@ export function canal(){
 // What is drawn nearer than it is gets the air of the way that it has lost.
 const through=(q:readonly number[],z:number)=>{const h=1-Math.exp(-max(0,-z-900)*1.05e-4);return q.map((v,k)=>v*(1-h)+[.50,.60,.66][k]*h)}
 export function park(){
- const p:number[]=[],c:number[]=[],i:number[]=[],stone=[.20,.19,.15],wet=[.050,.050,.036],grass=[.047,.083,.0045],sand=[.135,.120,.060],gravel=[.36,.315,.24],wood=[.007,.009,.0045]
+ const p:number[]=[],c:number[]=[],i:number[]=[],stone=[.20,.19,.15],wet=[.050,.050,.036],grass=[.100,.155,.011],sand=[.135,.120,.060],gravel=[.36,.315,.24],wood=[.007,.009,.0045]
  const strip=(z0:number,z1:number,edges:(z:number)=>readonly (readonly [number,readonly number[]])[],step=45)=>{
   const n=max(1,round((z0-z1)/step))
   for(let j=0;j<n;j++){const a=z0+(z1-z0)*j/n,b=z0+(z1-z0)*(j+1)/n,A=edges(a),B=edges(b)
@@ -152,7 +152,7 @@ export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
  for(const [x,z] of [[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){let best=0,e=1e9;rim.forEach((p,k)=>{const q=hypot(p[0]-x,p[1]-z);if(q<e){e=q;best=k}});rim[best]=[x,z]}
  for(const u of low?[.15,.35,.6,.82]:[.07,.15,.24,.34,.45,.57,.70,.80,.90])lines.push(last.map((p,k):Spot=>[p[0]+(rim[k][0]-p[0])*u,p[1]+(rim[k][1]-p[1])*u]));lines.push(rim)
  const all=trees(),stroke=(c:CanvasRenderingContext2D,p:readonly number[],w:number)=>{c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();pairs(p).forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));c.stroke()}
- return lie(sc,{lines,box:[...box],rise,low,name:'Ground of the Etoile Royale',tones:{grass:0x3a570d,dry:0x4a5622,gravel:0xc6bba5,paving:0x8d8a84,litter:0x8a6f4c},
+ return lie(sc,{lines,box:[...box],rise,low,name:'Ground of the Etoile Royale',tones:{grass:0x5b731c,dry:0x6c7434,gravel:0xc6bba5,paving:0x8d8a84,litter:0x8a6f4c},
   paint:c=>{
    for(const p of all){const q=p.w*1.5,g=c.createRadialGradient(p.x,p.z,q*.1,p.x,p.z,q);g.addColorStop(0,'rgba(0,190,0,.8)');g.addColorStop(1,'rgba(0,120,0,0)');c.fillStyle=g;c.fillRect(p.x-q,p.z-q,2*q,2*q)}
    // Ground nobody has sown again: under the scaffolding, along the fence of the builders, where the crane stood.
