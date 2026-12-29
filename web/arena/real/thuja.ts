@@ -32,7 +32,7 @@ function look(){
   // From afar the needles of a spray grow together, and none of them may get lost on the way.
   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n vec4 c=texture2D(map,vMapUv,-.8);vec2 e_=fwidth(vMapUv)*vec2(textureSize(map,0));diffuseColor.rgb*=c.rgb;diffuseColor.a*=c.a*(1.+.24*max(0.,log2(max(e_.x,e_.y))));\n#endif')
  };spray.customProgramCacheKey=()=>'thuja-spray'
- if(typeof Image!=='undefined')void Promise.all([picture('arena/thuja',{srgb:true,anisotropy:8}),picture('arena/thuja-n',{anisotropy:4}),picture('arena/thuja-frond',{srgb:true,anisotropy:4})]).then(([a,b,c])=>{for(const t of [a,b])t.wrapS=t.wrapT=T.RepeatWrapping;skin.map=a;skin.normalMap=b;skin.normalScale.setScalar(.85);skin.color.setRGB(.90,1.05,.62);spray.map=c;spray.color.setScalar(1.16);skin.needsUpdate=spray.needsUpdate=true}).catch(e=>console.warn('thuja: '+e))
+ if(typeof Image!=='undefined')void Promise.all([picture('arena/thuja',{srgb:true,anisotropy:8}),picture('arena/thuja-n',{anisotropy:4}),picture('arena/thuja-frond',{srgb:true,anisotropy:4})]).then(([a,b,c])=>{for(const t of [a,b])t.wrapS=t.wrapT=T.RepeatWrapping;skin.map=a;skin.normalMap=b;skin.normalScale.setScalar(.85);skin.color.setRGB(.84,.97,.52);spray.map=c;spray.color.setScalar(1.16);skin.needsUpdate=spray.needsUpdate=true}).catch(e=>console.warn('thuja: '+e))
  return looks={skin,spray}
 }
 // Single sprays, thousands of them in one mesh: where its foot is, which way it grows, which way its width lies, how long and how wide it is,
