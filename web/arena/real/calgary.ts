@@ -33,7 +33,7 @@ import type {Built,Stage} from './stage'
 import {stadiumRoof} from './stadium-roof'
 import {stamp,works,type At,type Works} from './works'
 const {sin,cos,PI,min,max,round,abs,hypot,atan2,floor}=Math
-const green=0x0d4a36,dark=0x23292b,tile=[0xb0634b,0xb56950,0xa95d47],metal=0x8c4032,beige=0xc9b795,brick=0x84553f,plaster=0xf0eade,beam=0x35261f
+const green=0x0d4a36,dark=0x23292b,tile=[0xa16e5d,0xa87666,0x986859],metal=0x8c4032,beige=0xc9b795,brick=0x84553f,plaster=0xf0eade,beam=0x35261f
 const S=(name:string,paper:string,ink:string,face:0|1|2|3=0):Sponsor=>({name,paper,ink,face})
 // Who has booked the boards. All invented; colours and places are those of the show in September.
 const house=S('ARNSBECK','#0f4a33','#dcc77e',1),rail=S('STRATHLINE','#f2f2ef','#c0202b',2),gas=S('HOLLET','#1b4f9c','#ffffff',2),air=S('Foothill Air','#1a8f86','#ffffff',0),trust=S('MIDNAPORE TRUST','#14294a','#f3f4f4',1),feed=S('Sheep River Feeds','#e7b92f','#2b2a26',2),drill=S('DE WINTON DRILLING','#f2f2ef','#1f5a40',2),tools=S('TURNER VALLEY TOOL','#d9621f','#ffffff',2),elk=S('Elkana Homes','#f2f2ef','#2d3b45',1)

@@ -145,7 +145,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    sward*=napTint(groundAt,eye,fine_);
    // A low sun finds every tuft: one side of it is light, and its shade lies over the next. In a photograph from the stand that is the grain of a
    // lawn in the evening, from a hand's width to a metre, and at noon it is hardly there.
-   {float e_=length(turfSun.xy),rise_=max(.10,sqrt(max(0.,1.-e_*e_))/max(e_,1e-3)),swell_=evening_*mix(.08,1.,turfCalm*turfCalm),k_=max(swell_,evening_*turfHills*smoothstep(.010,.026,px)*smoothstep(.09,.20,eye.z));
+   {float e_=length(turfSun.xy),rise_=max(.10,sqrt(max(0.,1.-e_*e_))/max(e_,1e-3)),swell_=evening_*mix(.08,1.,turfCalm*turfCalm),k_=max(swell_,evening_*turfHills*smoothstep(.010,.026,px)*smoothstep(.15,.28,eye.z));
     if(k_>.01){vec2 to_=vec2(turfSun.x,-turfSun.y)/max(e_,1e-3);
      // The tile is pulled about by a slow noise, or a hundred of them side by side are a carpet; and the tufts stand higher here than there.
      vec2 pull_=vec2(groundNoise(q*.071+3.),groundNoise(q*.071+47.))*2.4+vec2(groundNoise(q*.43+13.),groundNoise(q*.43+71.))*.22;
