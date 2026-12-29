@@ -77,8 +77,8 @@ function gateEnd(b:Body,low:boolean){
 }
 export function grounds(s:Stage){
  const {low}=s,b=new Body(),root=group(s.root),green=group(s.sc);root.name='Hollow of Markopoulo'
- // Grass that is watered as far as the rail and left to July from there on.
- skins(green,turfed('attica',{bare:0xa08560,wild:1.25,long:.55,as:'markopoulo'}),[face(slope,low,.55,.5),face(crown,low,0,.22)],'Dry banks')
+ // Grass that is watered as far as the rail and left to July from there on. The masts are aimed at the lawn: at dusk the banks are dark (0132).
+ skins(green,turfed('attica',{bare:0xa08560,wild:1.25,long:.55,dim:s.evening?.40:1,as:'markopoulo'}),[face(slope,low,.55,.5),face(crown,low,0,.22)],'Dry banks')
  const lane=paint('concrete',0xc9bfae),grit=paint('concrete',0xd7c4a2),earth=paint('render',0xa98a66),pale=paint('concrete',0xd9cfbd),grey=paint('concrete',0x8f8d86)
  // ---- the path before the stand: concrete in fields of five metres
  const n=low?18:48,[e0,e1]=ends;for(let i=0;i<n;i++){const p=e0-3+(e1-e0+8)*i/n,c=e0-3+(e1-e0+8)*(i+1)/n,g=low?1:.93+.12*hash(i,5);b.hue=[g,g,g*.98];b.quad(grey,bent(c,.03,rail+.1),bent(c,.03,274.6),bent(p,.03,274.6),bent(p,.03,rail+.1))}b.hue=undefined

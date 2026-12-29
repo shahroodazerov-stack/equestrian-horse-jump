@@ -5,7 +5,7 @@
 import * as T from 'three'
 import {aloft} from './real/aloft'
 import type {Corner} from '../../content/small'
-import type {Plant} from '../groves'
+import type {Plant as Grown} from '../groves'
 import {hedgerow,type Hedge} from '../nature/hedge-face'
 import type {Body,P3} from './body'
 import {Face} from './joinery'
@@ -129,11 +129,11 @@ function leftSide(k:Work,s:Stage){
 }
 // Left of the screen a fence of heather stems, bound on wire between posts, and before it the row of small cypresses that were to hide it one
 // day and are each a different size (0182). Behind it lies the roof under which they feed.
-const heath=(c:Pen,W:number,H:number)=>{const r=(i:number,j:number)=>lot([i,j,361]);fill(c,W,H,'#8e725e');for(let i=0;i<W*3.8;i++){const x=r(i,1)*W,t=r(i,2),y=H*(.02+.06*r(i,5)),lean=(r(i,3)-.5)*7;c.strokeStyle=t<.22?`rgba(54,40,36,${.4+.4*r(i,4)})`:t<.62?`rgba(152,118,98,${.4+.5*r(i,4)})`:t<.88?`rgba(196,162,140,${.35+.5*r(i,4)})`:`rgba(126,112,104,.7)`;c.lineWidth=.5+1.1*r(i,6);c.beginPath();c.moveTo(x,H+2);c.quadraticCurveTo(x+lean*.3,H*.5,x+lean,y);c.stroke()}
+const heath=(c:Pen,W:number,H:number)=>{const r=(i:number,j:number)=>lot([i,j,361]);fill(c,W,H,'#877561');for(let i=0;i<W*3.8;i++){const x=r(i,1)*W,t=r(i,2),y=H*(.02+.06*r(i,5)),lean=(r(i,3)-.5)*7;c.strokeStyle=t<.22?`rgba(54,40,36,${.4+.4*r(i,4)})`:t<.62?`rgba(146,123,100,${.4+.5*r(i,4)})`:t<.88?`rgba(190,167,138,${.35+.5*r(i,4)})`:`rgba(126,112,104,.7)`;c.lineWidth=.5+1.1*r(i,6);c.beginPath();c.moveTo(x,H+2);c.quadraticCurveTo(x+lean*.3,H*.5,x+lean,y);c.stroke()}
  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(40,28,20,.0)');g.addColorStop(.8,'rgba(40,28,20,.10)');g.addColorStop(1,'rgba(30,22,16,.62)');c.fillStyle=g;c.fillRect(0,0,W,H);for(const y of [.13,.48,.84]){c.strokeStyle='rgba(48,38,32,.75)';c.lineWidth=2.4;c.beginPath();c.moveTo(0,H*y);for(let x=0;x<=W;x+=W/6)c.lineTo(x,H*(y+.008*sin(x*.05+y*20)));c.stroke()}}
 const screenFence=[[-37.75,10.8],[-37.55,38.2]] as const
 function heather(k:Work,s:Stage){
- const {b,low}=k,[[ax,az],[cx,cz]]=screenFence,L=hypot(cx-ax,cz-az),f=new Face(b,(ax+cx)/2,0,(az+cz)/2,PI/2-Math.atan2(cx-ax,cz-az)),n=round(L/2.6),stem=paint('timber',0x8b7568),post=paint('timber',0xc9bfa6)
+ const {b,low}=k,[[ax,az],[cx,cz]]=screenFence,L=hypot(cx-ax,cz-az),f=new Face(b,(ax+cx)/2,0,(az+cz)/2,PI/2-Math.atan2(cx-ax,cz-az)),n=round(L/2.6),stem=paint('timber',0x85786a),post=paint('timber',0xc9bfa6)
  for(let i=0;i<n;i++){const u=-L/2+L*i/n,w=L/n,h=1.86+.10*(lot([i,1,362])-.5),t=.88+.24*lot([i,2,362]);f.box(stem,u,u+w,.02,h-.03,-.05,0,'b');washed(b,[t,t*(.97+.05*lot([i,3,362])),t*.97],()=>sign(k,f,'heather '+i%3,u,u+w,0,h,.012,heath,110));f.box(post,u-.045,u+.045,0,1.98,-.14,-.05,'b')
   // The ends of the stems stand out over the wire, no two as high.
   if(!low)for(let j=0;j<26;j++){const q=u+w*(j+lot([i,j,363]))/26;b.bar(stem,f.at(q,h-.10,-.02),f.at(q+.06*(lot([i,j,364])-.5),h+.02+.13*lot([i,j,365]),-.02),.014,.014,false)}}
@@ -181,15 +181,19 @@ function ditch(k:Work,wet:ReturnType<typeof waters>,x:number,z:number,yaw:number
 // Leyland cypresses, planted two strides apart thirty years ago and grown into one (0174, 0182, 0206, 0232). Every few winters a tractor with a saw
 // goes by; what has grown since stands out of the top. Behind the feeding roof they stand further back: their heads came up through its sheets. `back`: from the line of the stems to the dark behind them.
 const rows:readonly {line:readonly (readonly [number,number])[],h:number,side:1|-1,back:readonly [number,number],seed:number,young?:readonly number[]}[]=[
- {line:[[-42.4,-103],[-42.3,-95]],h:7.0,side:1,back:[1.1,0],seed:3},{line:[[-42.3,-75],[-42.2,-20],[-42.15,13.4],[-45.1,15.2],[-45.1,25.8],[-42.1,27.2],[-42.1,29.2]],h:7.3,side:1,back:[1.1,0],seed:5,young:[12,34]},{line:[[-42.1,34.6],[-42.2,97]],h:7.1,side:1,back:[1.1,0],seed:8,young:[21]},
+ {line:[[-42.4,-103],[-42.3,-95]],h:7.0,side:1,back:[1.1,0],seed:3},{line:[[-42.3,-75],[-42.2,-20],[-42.15,13.4],[-45.1,15.2],[-45.1,25.8],[-42.1,27.2],[-42.1,29.2]],h:7.3,side:1,back:[1.1,0],seed:5,young:[14]},{line:[[-42.1,34.6],[-42.2,97]],h:7.1,side:1,back:[1.1,0],seed:8,young:[21]},
  {line:[[111,-48],[110,58]],h:5.4,side:-1,back:[-1,0],seed:11},{line:[[52,60],[108,59]],h:4.9,side:1,back:[0,1],seed:12,young:[9]},{line:[[-40,146],[40,146]],h:5.6,side:1,back:[0,1],seed:13}]
+// The land lays every plant on the ground by itself; `up` is how far above that it stands, or below. No plant has a height of its own.
+type Plant=Omit<Grown,'y'>&{up?:number}
 function windbreak():Plant[]{
  const out:Plant[]=[]
- for(const q of rows){const L=q.line.slice(1).reduce((l,p,i)=>l+hypot(p[0]-q.line[i][0],p[1]-q.line[i][1]),0),far=q.seed>10,step=far?2.5:1.62,n=round(L/step)
+ for(const q of rows){const L=q.line.slice(1).reduce((l,p,i)=>l+hypot(p[0]-q.line[i][0],p[1]-q.line[i][1]),0),far=q.seed>10,step=far?2.5:1.36,n=round(L/step)
   for(let i=0;i<=n;i++){const r=(j:number)=>lot([q.seed*31+i,j,3017]);let u=L*(i+.36*(r(1)-.5))/n,k=0;while(k<q.line.length-2&&u>hypot(q.line[k+1][0]-q.line[k][0],q.line[k+1][1]-q.line[k][1])){u-=hypot(q.line[k+1][0]-q.line[k][0],q.line[k+1][1]-q.line[k][1]);k++}
-   const [a,b]=[q.line[k],q.line[k+1]],l=hypot(b[0]-a[0],b[1]-a[1]),t=max(0,min(1,u/l)),aside_=(i%2?.45:-.35)+.5*(r(2)-.5),h=q.h*(q.young?.includes(i)?.70:1)*(.93+.15*r(3)+.05*sin(i*.7+q.seed)),x=a[0]+(b[0]-a[0])*t+(b[1]-a[1])/l*aside_,z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/l*aside_
+   const [a,b]=[q.line[k],q.line[k+1]],l=hypot(b[0]-a[0],b[1]-a[1]),t=max(0,min(1,u/l)),aside_=(i%2?.45:-.35)+.5*(r(2)-.5),/* the saw leaves one height, a hand over the frame of the screen on 0182 */h=q.h*(q.young?.includes(i)?.74:1)*(far?.93+.15*r(3):.955+.045*r(3)+.015*sin(i*.7+q.seed)),x=a[0]+(b[0]-a[0])*t+(b[1]-a[1])/l*aside_,z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/l*aside_
    // The lowest boughs lie on the grass, so the stem stands in the ground.
-   out.push({kind:'pine',name:'monterey1',x,y:-.12*h,z,w:h*(far?.76:.62)*(.94+.18*r(4)),h:h*1.12,yaw:r(5)*6.3,open:true,/* (76, 83, 42) with the sun on it in 0182, and black between the boughs; it was (37, 43, 21) */tint:1.55+1.05*r(6)**1.8,dye:r(7)<.20?[1.60,1.30,.76]:[1.16,1.09,.84]})}}
+   out.push({kind:'pine',name:'monterey1',x,up:-.12*h,z,w:h*(far?.76:.50)*(.94+.20*r(4)),h:h*1.12,yaw:r(5)*6.3,open:true,/* (76, 83, 42) with the sun on it in 0182, and black between the boughs; it was (37, 43, 21) */tint:1.36+.95*r(6)**1.8,dye:r(7)<.16?[1.60,1.30,.76]:[1.16,1.09,.84]})
+   // The leaders the saw has not met for some winters stand out of it like the teeth of an old comb (0229, 0069).
+   if(!far&&r(41)<.50){const e=h*(1.10+.17*r(42)**1.7),d=(r(43)-.5)*1.5;out.push({kind:'pine',name:'monterey1',x:x+(b[0]-a[0])/l*d+.3,up:-.05*h,z:z+(b[1]-a[1])/l*d,w:e*(.13+.09*r(44)),h:e,yaw:6.3*r(46),open:true,tint:1.55+1.0*r(47),dye:[1.16,1.09,.84]})}}}
  return out
 }
 function hedges(s:Stage){
@@ -256,7 +260,7 @@ function* whole(asked:Stage){
  const big=yard(s,352,open);whiteHall(big.k,s);big.end();yield
  const right=yard(s,353,open);rightSide(right.k);right.end();yield
  const far=yard(s,354,open);tents(far.k);far.end();yield
- const left=yard(s,355,open);leftSide(left.k,s);const wind=flags(s,left.k,poles(),{wind:.5,force:1.15});heather(left.k,s);left.end();yield
+ const left=yard(s,355,open);leftSide(left.k,s);const wind=flags(s,left.k,poles(),{wind:.5,force:.52});heather(left.k,s);left.end();yield
  const back=yard(s,356,open);stables(back.k);loaf(back.k);house(back.k.b);for(const [x,z,yaw,c,q] of [[-25,-138,1.4,0xe9e8e2,0x24457f],[-17,-137,1.45,0x2b3038,0x2b3038],[70,-100,1.2,0xe7e6e0,0x7a1f26]] as const)truck(back.k,x,0,z,yaw,{c,cab:q,horses:x<0});back.end();yield
  const in_=yard(s,357,open),wet=waters(s);gate(in_.k);ditches.forEach(([x,z,yaw],i)=>ditch(in_.k,wet,x,z,yaw,i===1));in_.end();yield
  const work=yard(s,359,open),G:Put[]=[];if(today(asked))atWork(work.k,s,G);work.end();gear(s,G);yield
@@ -271,18 +275,18 @@ function* whole(asked:Stage){
 }
 // ---------------------------------------------------------------- what grows
 function growth():Plant[]{
- const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,30]),put=(kind:Plant['kind'],x:number,z:number,h:number,i:number,wide=.72,name?:string)=>out.push({kind,name,x,y:0,z,w:h*(wide+.10*(r(i,1)-.5)),h,yaw:r(i,2)*6.3,tint:.84+.24*r(i,3)})
+ const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,30]),put=(kind:Plant['kind'],x:number,z:number,h:number,i:number,wide=.72,name?:string)=>out.push({kind,name,x,z,w:h*(wide+.10*(r(i,1)-.5)),h,yaw:r(i,2)*6.3,tint:.84+.24*r(i,3)})
  // Two cypresses beside the tall palms, which fan-palm.ts makes.
  put('cypress',13.4,53.4,10.4,20,.36);put('cypress',15.4,55.4,8.6,21,.40)
  out.push(...windbreak())
- // One old stone pine looks over the wall beside the screen, a smaller one further down.
- put('pine',-44.6,-13.5,10.6,24,1.16,'grove1');put('pine',-45,-37,9.2,25,1.05,'grove2')
+ // One old stone pine looks over the hedge just left of the screen, from the field behind it (0182), a smaller one further down.
+ put('pine',-76,4.2,14.6,24,.90,'grove1');put('pine',-45,-37,8.8,25,1.05,'grove2')
  // Stone pines with crowns as wide as they are high stand along the road behind the tents. One of them shades the open stand all afternoon.
  ;[[14,-131,12.5],[41,-116.5,14],[51.5,-110,10.5],[65,-103,13],[96,-101,11],[-4,-178,12],[24,-186,13],[60,-150,12],[-60,-100,11],[-68,-92,12],[-76,-68,11],[-92,-66,12],[-58,-128,10],[112,-70,12],[118,10,11],[120,48,12]].forEach(([x,z,h],i)=>put('pine',x,z,h,i+30,1.02,'grove'+i%3));[[56.5,-97,12.2],[62,-84,11.4],[69,-71,12.8]].forEach(([x,z,h],i)=>put('pine',x,z,h,i+400,1.34,'grove'+(i+1)%3));[[28,-116.5,6],[27,-130.5,4.6],[41,-126,5],[73,-103,3.6],[-54,-104,7.5],[-66,-78,7]].forEach(([x,z,h],i)=>put('olive',x,z,h,i+50,.95))
  // Under the pines behind the open stand nobody mows: lentisk, wild olive and young pines whose boughs still reach the ground. From the ring
  // it is one dark mass, and the high crowns only stand out of it.
  for(let i=0;i<46;i++){const u=r(i,30),x=52+46*u+3*r(i,31),z=-112+(44-14*u)*r(i,32)-(x<58?8:0),h=3.4+3.6*r(i,33);if(x<62&&z>-92||z>-72&&x<86)continue;put(i%3===1?'olive':'scrub',x,z,h,i+500,1.25,i%3===1?'olive0':i%2?'bush2':'bush0')}
- ;[[61,-93,10.4],[72,-88,11.6],[80,-80,10.2],[88,-92,12.4],[76,-101,11.2],[101,-86,11.8],[93,-74,9.6]].forEach(([x,z,h],i)=>out.push({kind:'pine',name:'grove'+(i*2)%3,x,y:-h*.26,z,w:h*1.26,h:h*1.16,yaw:r(i,34)*6.3,tint:.74+.22*r(i,35)}))
+ ;[[61,-93,10.4],[72,-88,11.6],[80,-80,10.2],[88,-92,12.4],[76,-101,11.2],[101,-86,11.8],[93,-74,9.6]].forEach(([x,z,h],i)=>out.push({kind:'pine',name:'grove'+(i*2)%3,x,up:-h*.26,z,w:h*1.26,h:h*1.16,yaw:r(i,34)*6.3,tint:.74+.22*r(i,35)}))
  // The land falls to the marsh of the Barbate and rises again behind it, with single pines and thickets of oak in the fields.
  for(let i=0;i<54;i++){const a=-1.25+2.5*r(i,44),d=215+240*r(i,45)**1.3;put(i%3?'olive':'pine',cos(a)*d,sin(a)*d,6.5+4.5*r(i,46),i+560,i%3?1.05:1.15,i%3?['oak2+','olive0','oak1+'][i%3]:'grove'+i%2)}
  // The woods of the estate behind the stables and beyond the other rings: pine over cork oak.

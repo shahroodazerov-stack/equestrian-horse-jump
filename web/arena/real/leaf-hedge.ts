@@ -14,6 +14,8 @@ export type Clipped={a:readonly [number,number],b:readonly [number,number],h:num
 export type Leafy={twig?:Twig,s?:number,every?:number,tint?:readonly [number,number,number],heart?:number,shoots?:number,seed:number,name?:string,
  // Small leaves close together: between the sprigs one sees more leaves and no darkness. Times the green of box.
  skin?:readonly [number,number,number],
+ // The size of those leaves, 1 for box.
+ grain?:number,
  // Tufts as large as two hands and the dark between them, which one still sees across the ring where single leaves have run together. 0 is none.
  tufts?:number,
  // Nobody cuts it: how many metres its shoots stand out of the body, some more and some less, and as much less there is inside.
@@ -43,6 +45,6 @@ export function leafHedge(root:T.Object3D,rows:readonly Clipped[],low:boolean,o:
   for(const e of q.ends??''){const E=e==='a'?-1:1,U=e==='a'?0:L,ne=round(w/every);for(let x=0;x<ne;x++)for(let v=0;v<nv;v++){k++;const r=(j:number)=>lot([o.seed+i,k,j+20]),t=(v+.5+.9*(r(2)-.5))/nv;lay(at(U,from+(h-from)*min(1,max(0,t)),w*((x+.5+.9*(r(1)-.5))/ne-.5)),[ux*E,0,uz*E],.55+.5*t,k,t*t)}}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals()
- const core=new T.Mesh(g,o.skin?hedgeSkin(low,o.skin):new T.MeshStandardMaterial({color:o.heart??0x141c0b,roughness:1,side:T.DoubleSide}));if(o.skin)core.onBeforeRender=()=>breeze();core.name=(o.name??'Leaves of the hedge')+', inside';core.castShadow=core.receiveShadow=true;root.add(core)
+ const core=new T.Mesh(g,o.skin?hedgeSkin(low,o.skin,o.grain):new T.MeshStandardMaterial({color:o.heart??0x141c0b,roughness:1,side:T.DoubleSide}));if(o.skin)core.onBeforeRender=()=>breeze();core.name=(o.name??'Leaves of the hedge')+', inside';core.castShadow=core.receiveShadow=true;root.add(core)
  const m=l.build();m.name=o.name??'Leaves of the hedge';m.castShadow=false;root.add(m);return m
 }

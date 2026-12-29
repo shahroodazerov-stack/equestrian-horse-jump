@@ -330,7 +330,7 @@ function* whole(asked:Stage){
  const derby=yard(s,183,open);derbyStand(derby.k);market(derby.k);derby.end();yield
  const far=yard(s,184,open);farEnd(far.k,s);corner(far.k,s);far.end();yield
  const clock=yard(s,185,open);clockHouse(clock.k,s);clock.end();yield
- const way=yard(s,194,open);gateHouse(way.k);gate(way.k);const wind=flags(s,way.k,poles(),{wind:-.9,force:1.05,own:cloths(s.site)});way.end();yield
+ const way=yard(s,194,open);gateHouse(way.k);gate(way.k);const wind=flags(s,way.k,poles(),{wind:-.9,force:.70,own:cloths(s.site)});way.end();yield
  const guest=yard(s,186,open);guests(guest.k,s);guest.end();yield
  const by=yard(s,187,open);gateStand(by.k,s);by.end();yield
  for(const i of [0,1]){const v=yard(s,188+i,open);village(v.k,i);if(!i)for(const [x,z,yaw,c,q] of [[-68,18,.2,0xe7e6e0,0x1c2b45],[-98,42,.0,0x2b2f36,0x2b2f36]] as const)truck(v.k,x,0,z,yaw,{c,cab:q,horses:c>0x800000});v.end();yield}
@@ -351,9 +351,11 @@ function growth():Plant[]{
  const out:Plant[]=[],r=(i:number,j:number)=>lot([i,j,18]),put=(kind:Plant['kind'],x:number,z:number,h:number,i:number,wide=.72,name?:string)=>out.push({kind,name,x,y:0,z,w:h*(wide+.12*(r(i,1)-.5)),h,yaw:r(i,2)*6.3,tint:.82+.26*r(i,3)})
  ;[[44.6,62.5,7.6],[54,61,8.2],[70,58,9.4],[94,30,8.8]].forEach(([x,z,h],i)=>put('olive',x,z,h,i,.72))
  // Every other tree stands where the aerial picture has it.
- crowns.forEach(([x,z,h,kind],i)=>{const n=i+300;if(kind===4){/* the hanging twigs are closed like a curtain: one scan alone let the sky through everywhere */put('olive',x,z,h,n,h>20?.90:.74,'birch2+');put('olive',x+.9,z-.7,h*.96,n+1000,h>20?.86:.70,'birch2+');put('olive',x-1.1,z+.6,h*.88,n+2000,h>20?.84:.68,'birch1+')}else if(kind===5)put('olive',x,z,h,n,.60,['poplar1+','poplar2+','poplar0+'][i%3]);else if(kind===2)put('pine',x,z,h,n,.70,'pine'+[2,3,2,4][i%4]);else put('olive',x,z,h,n,h<8?.86:kind===0?.64:kind===3?.92:.80,kind===0?i%3?'birch1+':'birch2+':kind===3?'maple3+':['oak1+','maple3+','oak2+','maple2+'][i%4])
+ crowns.forEach(([x,z,h,kind],i)=>{const n=i+300;if(kind===4){/* the hanging twigs are closed like a curtain: one scan alone let the sky through everywhere */put('olive',x,z,h,n,h>20?.90:.74,'birch2+');put('olive',x+.9,z-.7,h*.96,n+1000,h>20?.86:.70,'birch2+');put('olive',x-1.1,z+.6,h*.88,n+2000,h>20?.84:.68,'birch1+')}else if(kind===5)put('olive',x,z,h,n,.66,/* open crowns one sees the sky through, behind the old stand (0198) */['maple3+','poplar2+','maple2+'][i%3]);else if(kind===2)put('pine',x,z,h,n,.70,'pine'+[2,3,2,4][i%4]);else put('olive',x,z,h,n,h<8?.86:kind===0?.64:kind===3?.92:.80,kind===0?i%3?'birch1+':'birch2+':kind===3?'maple3+':['oak1+','maple3+','oak2+','maple2+'][i%4])
   // At the edge of a wood hazel and young growth fill the gap under the crowns.
   if(h>14&&i%2)put('scrub',x+5*(r(n,31)-.5),z+5*(r(n,32)-.5),2.8+2.6*r(n,33),n+400,1.20,i%3?'hazel0':'hazel1')})
+ // Low birch and maple past the end of the tall stand: over its top row one sees leaves and not the bare sky (0198).
+ ;[[125,-100,15.4],[128.5,-93.5,13.8],[137,-91,16.2],[133,-84,14.6],[141,-78,15.8]].forEach(([x,z,h],i)=>put('olive',x,z,h,i+4100,.84,i%2?'maple3+':'birch1+'))
  // The heath ends at a wood that nobody thins: a closed wall behind the rings of sand, hazel and young birch at its foot, high birches and
  // oaks behind them, and Scots pines that look over all of it.
  const wall=(x0:number,x1:number,z:number,way:number,by:number)=>{

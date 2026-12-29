@@ -133,6 +133,7 @@ function pavilion({b,low}:Work,g:ReturnType<typeof garden>){
 }
 // Where the boards of the park end leave off, and where they begin again.
 const open_=[[2.2,-52.1],[14.6,-48.4]] as const
+const violets=[[-7.35,60.75,PI+.05,2],[-6.05,60.70,PI-.03,2],[-1.55,60.85,PI+.08,2],[.55,60.75,PI,2],[8.55,59.55,PI+.35,3],[21.6,59.25,PI-.3,3],[-25.3,-33.4,.7,2],[-21.4,-32.9,-.4,2]] as const
 function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number,night=false){
  // One hedge in long troughs follows the boards all along the stand, dark, uneven, with shoots that nobody has cut since the
  // week before (0021: seen from the steps it is a black-green line between the lawn and the first row).
@@ -151,6 +152,13 @@ function planter(k:Work,f:Stage['floor'],root:T.Object3D,site:number,night=false
  const u0=along(f,open_[0][0],open_[0][1]),u1=along(f,open_[1][0],open_[1][1])
  for(let i=0,u=u0+.7;u<u1-.5;u+=1.42+.22*lot([i,1,83]),i++){const [x,z,yaw]=e.at(u,-.22+.10*(lot([i,2,83])-.5),.10*(lot([i,4,83])-.5));bloom(x,0,z,yaw,i)}
  for(let i=0;i<9;i++){const [x,z,yaw]=e.at(u0-.55-i*.93,.10,0);bloom(x,1.0,z,yaw,i+40,.88)}
+ // Two violet pots to a black plinth, lavender in them that nobody has cut and white alyssum round its foot (0008, 0013, 0014 and 0016 of the press
+ // pictures): before the wall of the winners, on both sides of the gate, beside the pavilion.
+ const violet=[paint('fibre',0x6f4fa0),paint('fibre',0x7a59a9),paint('fibre',0x664895)],plinth=paint('fibre',0x191b1e),earth=paint('fibre',0x33271e)
+ for(const [i,[x,z,yaw,m]] of violets.entries()){const t=new Face(b,x,0,z,yaw),L=.52*m+.06;t.box(plinth,-L/2,L/2,0,.24,-.25,.25,'b')
+  for(let j=0;j<m;j++){const R=(q:number)=>lot([i,j,q+90]),p=t.at((j-(m-1)/2)*.52+.03*(R(1)-.5),.24,.04*(R(2)-.5)),y=p[1];b.turn(violet[(i+j*2)%3],p[0],p[2],[[.155,y],[.215,y+.35],[.238,y+.36],[.240,y+.44],[.214,y+.44],[.206,y+.40]],low?8:18);b.turn(earth,p[0],p[2],[[.21,y+.40],[0,y+.42]],low?6:12)
+   for(let q=0;q<(low?2:5);q++){const a=q*2.4+R(3)*6,d=.09*Math.sqrt(q/4);g.l.tuft('lavender',p[0]+d*cos(a),y+.40,p[2]+d*sin(a),.30+.10*R(q+4),.36+.20*R(q+9),low?2:4,{ao:.85})}
+   for(let q=0;q<(low?8:34);q++){const a=q*2.39996+R(20),d=.15+.09*lot([i,j,q+120]),u=[cos(a),sin(a)],D:[number,number,number]=[u[0]*.8,.9,u[1]*.8];g.l.face('daisies',p[0]+d*u[0],y+.43+.05*lot([i,j,q+160]),p[2]+d*u[1],D,.075*(low?1.8:1)*(.8+.4*lot([i,j,q+200])),6.3*lot([i,j,q+240]),{bloom:true,ao:.85,n:[D[0]*.6,.8,D[2]*.6],sway:.2,tint:pale[q%3]})}}}
  g.end(root)
  // The green wall behind the steps: Monterey cypress, planted as one row and never cut to one height.
  cypressWall(root,[{line:[[-54.8,-33.5],[-54.6,10],[-54.9,53]],h:6.4,deep:1.5,side:1,wave:1.0,gap:1.15,seed:29,young:[[31,4.4],[67,4.9]]}],low,undefined,night?.20:1)
@@ -338,7 +346,7 @@ function growth():Plant[]{
  for(const [x,z,h,n] of [[-60.6,-27,11.6,3],[-63.5,-19.6,13.2,1],[-59.8,-8.4,10.4,3],[-64.4,13.4,14.6,2],[-60.8,19.8,10.6,3],[-61.6,26.4,12.4,3],[-63.8,33.2,13.8,0],[-60.4,46.6,11.8,3],[-62.4,52.4,12.6,1]] as const)
   out.push({kind:n===3?'olive':'pine',...n===3?{name:'oak'+(lot([x,z,3])<.5?1:2)+'+'}:{name:'macro'+n},x,y:0,z,w:h*(n===3?.86:[.50,.66,.42][n]),h,yaw:x*2.3,tint:.78+.24*r(z,3)})
  // The lamps of the steps reach one large grey poplar behind the last row, and the tips of a few young cypresses (0019).
- out.push({kind:'olive',name:'poplar1+',x:-61.4,y:0,z:3.4,w:12.6,h:15.6,yaw:1.1,tint:1.0,dye:[1.08,1.02,1.22]});for(const [x,z,h] of [[-57.2,17.6,9.2],[-57.6,12.2,10.4],[-57.0,-3.6,8.9],[-57.4,29,9.6],[-57.8,40.4,10.1]] as const)out.push({kind:'cypress',x,y:0,z,w:h*.36,h,yaw:z,tint:1.0})
+ out.push({kind:'olive',name:'poplar1+',x:-61.4,y:0,z:3.4,w:12.6,h:15.6,yaw:1.1,/* grey, and the one tree the lamps reach: (66, 73, 54) on 0019 */tint:1.7,dye:[1.06,1.0,1.62]});for(const [x,z,h] of [[-57.2,17.6,9.2],[-57.6,12.2,10.4],[-57.0,-3.6,8.9],[-57.4,29,9.6],[-57.8,40.4,10.1]] as const)out.push({kind:'cypress',x,y:0,z,w:h*.36,h,yaw:z,tint:1.0})
  for(const [x,z,h] of [[60.6,17.4,9.4],[-31.4,-31.6,6.2]] as const)out.push({kind:'pine',x,y:0,z,w:h*.8,h,yaw:x,tint:.7})
  return out
 }
