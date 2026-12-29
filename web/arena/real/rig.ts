@@ -27,6 +27,8 @@ export type Show={
  fill:{sky:number,ground:number,power:number}
  mirror?:number // strength of what polished things reflect
  exposure:number,fog?:{colour:number,density:number}
+ // How far the lens opens at most when dark stands fill the picture, 2.4 without it: in photographs the sand keeps its tone and the stands stay dark.
+ most?:number
  // How light black is in the picture, 0 to 1: the lens and the haze scatter some of the white sand over everything.
  black?:number
 }
@@ -45,14 +47,16 @@ export function truss(b:Body,m:T.Material,p:P3,q:P3,w:number,o:{bay?:number,h?:n
 export type Burning={at:P3,aim?:P3,size?:number,colour:readonly [number,number,number],halo?:number,power?:number,bars?:true,disc?:true,
  // How many times wider the halo becomes for whoever stands in the middle of the beam: a bank of floods burns a hole into
  // the picture there, and the one beside it, turned another way, is a row of bulbs.
- glare?:number}
+ glare?:number,sliver?:boolean}
+// `sliver` for a flood of a hall that hangs flat and looks down: whoever sits in the stands sees its glass from the side, as a
+// thin bright slip with the lit reflector over it, never as a square.
 // `disc` for a white bell that hangs straight down: from the stands one sees its mouth as a flat ellipse.
 // The glass of each lamp and the light that its lens scatters round it. Seen from the side of its beam there is little.
 export function lit(sc:T.Object3D,list:readonly Burning[]){
  if(!list.length)return
  const g=new T.InstancedBufferGeometry(),n=list.length;g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);g.instanceCount=n
  const at=new Float32Array(4*n),way=new Float32Array(4*n),ink=new Float32Array(4*n),turn=new Float32Array(n),glare=new Float32Array(n)
- list.forEach((l,i)=>{const d=l.aim?[l.aim[0]-l.at[0],l.aim[1]-l.at[1],l.aim[2]-l.at[2]]:[0,0,0],k=hypot(...d as [number,number,number])||1;at.set([...l.at,l.size??.35],4*i);way.set([d[0]/k,d[1]/k,d[2]/k,l.halo??1.6],4*i);ink.set([...l.colour,l.power??1],4*i);glare[i]=l.glare??0;turn[i]=l.disc?3:l.bars?1+(i*.618%1):-1-(i*.618%1)})
+ list.forEach((l,i)=>{const d=l.aim?[l.aim[0]-l.at[0],l.aim[1]-l.at[1],l.aim[2]-l.at[2]]:[0,0,0],k=hypot(...d as [number,number,number])||1;at.set([...l.at,l.size??.35],4*i);way.set([d[0]/k,d[1]/k,d[2]/k,l.halo??1.6],4*i);ink.set([...l.colour,l.power??1],4*i);glare[i]=l.glare??0;turn[i]=l.sliver?4+(i*.618%1):l.disc?3:l.bars?1+(i*.618%1):-1-(i*.618%1)})
  for(const [k,v] of [['at',at],['way',way],['ink',ink]] as const)g.setAttribute(k,new T.InstancedBufferAttribute(v,4))
  g.setAttribute('turn',new T.InstancedBufferAttribute(turn,1));g.setAttribute('glare',new T.InstancedBufferAttribute(glare,1))
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
@@ -61,7 +65,7 @@ export function lit(sc:T.Object3D,list:readonly Burning[]){
     vec4 c=viewMatrix*vec4(at.xyz,1.);vec3 to=normalize(cameraPosition-at.xyz);
     // Into the beam it dazzles. From behind one sees the case of the lamp and nothing of its light.
     float into=dot(way.xyz,way.xyz)>.5?dot(to,way.xyz):.6,seen=smoothstep(-.12,.35,into)*(.35+.65*smoothstep(.3,.95,into));
-    flat_=1.;if(turn>2.5){flat_=clamp(into*1.25,.30,1.);seen=smoothstep(-.03,.09,into);}
+    flat_=1.;if(turn>2.5){flat_=clamp(into*1.25,.30,1.);seen=smoothstep(-.03,.09,into);}if(turn>3.5)flat_=clamp(into*.75,.13,.8);
     // Far away a lamp is still a point of light and never less than a point of the picture.
     straight_=glare>0.?smoothstep(.88,.996,into):0.;float wide=(1.+way.w)*(1.+glare*straight_),r=max(at.w*wide,-c.z*.0028);on=position.xy*r/at.w;core_=wide;own_=1.+way.w;turn_=turn;point_=clamp(-c.z*.0028/at.w,0.,1.);ink_=vec4(ink.rgb,ink.a*seen);
     c.xy+=position.xy*r;c.z+=.25;gl_Position=seen>.004?projectionMatrix*c:vec4(2.,2.,2.,1.);
@@ -73,6 +77,11 @@ export function lit(sc:T.Object3D,list:readonly Burning[]){
     float a=turn_<0.?turn_*.9:turn_*5.3,flood=step(0.,turn_);vec2 p=vec2(cos(a)*on.x-sin(a)*on.y,sin(a)*on.x+cos(a)*on.y)*mix(vec2(1.25),vec2(.92,1.7),flood);p.x+=.45*p.y*flood;
     vec2 e=smoothstep(vec2(1.08),vec2(.86),abs(p));float d=length(on),glass=mix(e.x*e.y*mix(1.,.30+.95*smoothstep(-.2,.5,cos(p.x*15.7)),flood),1.-smoothstep(.45,1.1,d),smoothstep(.35,.9,point_)),k=d/core_,o_=d/own_,halo=(1.-smoothstep(.55,1.,o_))*(.80*exp(-o_*o_*14.)+.10*exp(-o_*o_*4.));
     if(turn_>2.5){float o=length(vec2(on.x,on.y/flat_));glass=mix(1.-smoothstep(.80,1.02,o),1.-smoothstep(.45,1.1,d),smoothstep(.45,.95,point_));halo*=.45;}
+    if(turn_>3.5){float s=(turn_-4.5)*.75;vec2 q=vec2(cos(s)*on.x-sin(s)*on.y,sin(s)*on.x+cos(s)*on.y);float side=abs(q.x+q.y*.5);
+     glass=mix(smoothstep(1.02,.80,side)*smoothstep(1.15,.55,abs(q.y)/flat_)*(.55+.75*smoothstep(-.6,.6,cos(q.x*13.))),1.-smoothstep(.45,1.1,d),smoothstep(.55,1.,point_));
+     // The reflector stands up behind the glass and takes some of its light.
+     glass+=.045*smoothstep(1.05,.9,side)*smoothstep(.0,.1,q.y-flat_*.6)*smoothstep(1.9*flat_+.25,flat_,q.y)*(1.-point_);
+     float w_=length(vec2(q.x,q.y*2.1))/own_;halo=(1.-smoothstep(.4,1.,w_))*.62*exp(-w_*w_*20.);}
     // Into a bank of floods the lens itself scatters: a small core that burns out, and round it a skirt that grows
     // weaker with the square of the distance and turns blue.
     vec3 veil=vec3(0.);if(straight_>0.){float e=(1.-k)*(1.-smoothstep(.3,1.,k))*straight_;veil=(vec3(2.4)*exp(-k*k*62.)+vec3(.085,.100,.170)/(1.+k*k*36.))*e;}

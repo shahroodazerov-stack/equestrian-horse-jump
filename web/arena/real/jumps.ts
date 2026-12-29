@@ -12,6 +12,7 @@ import {B,curve,faces,G,look,N,net,O,plate,print,R,rounded,rubber,sole,V,W,white
 import {watch} from './jumps-polo'
 import {pinar} from './jumps-vejer'
 import {harbour,seahorse} from './jumps-monaco'
+import {beach} from './jumps-tropez'
 
 // A slab as thick as a hand with a dial on it: hands and hours on one wing, the mark of the firm on the other.
 const dial=(paint:number):Wing=>({k,H},mir,site)=>{
@@ -68,9 +69,6 @@ const hoops=(list:readonly number[]):Wing=>({k,H})=>{
  const x0=.28,x1=1.16,h=H-.10;sole(k,x0,x1);for(const x of [x0+.03,x1-.03])k.box(white,x,(h+.05)/2,0,.06,h-.05,.06,{b:.006});for(const y of [.10,h-.03])k.box(white,(x0+x1)/2,y,0,x1-x0-.12,.06,.05,{b:.006})
  list.forEach((c,i)=>{const r=.78-i*.13;k.bar(painted(c,{rough:.4,wear:.4}),arc(x0+.06,.13,r,r*1.62*(h-.2)/1.35,0,PI/2,10),0,.085,.024)})
 }
-// Laths across laths, stapled and painted in one go.
-const laths=(c:number):Wing=>({k,H})=>{const m=painted(c,{rough:.45,wear:.55}),x0=.28,x1=1.14,h=H-.06;sole(k,x0,x1,m);for(const x of [x0+.03,x1-.03])k.box(m,x,(h+.05)/2,0,.06,h-.05,.055,{b:.006});for(const y of [.10,h*.5,h-.03])k.box(m,(x0+x1)/2,y,0,x1-x0-.12,.055,.05,{b:.006});for(const [a,b] of [[.13,h*.47],[h*.53,h-.06]] as const)for(const s of [-1,1])for(let i=-1;i<3;i++){const w=x1-x0-.12,l=b-a,q=i*w/2,p=(t:number):P2=>[x0+.06+(s>0?q+w*t:w-q-w*t),a+l*t],t0=Math.max(0,-q/w),t1=Math.min(1,(w-q)/w);if(t1>t0+.05)k.beam(m,p(t0),p(t1),s*.012,.036,.012,0)}}
-
 // A frame with a branch sawn out of its board: a stem, and leaves on both sides that grow smaller towards the top.
 const branch=(c:number):Wing=>({k,H})=>{
  const m=painted(c,{rough:.38,wear:.45}),x0=.27,x1=1.17,h=H-.05,cx=(x0+x1)/2,holes:P2[][]=[],n=k.low?4:6,leaf=(x:number,y:number,a:number,l:number,w:number)=>holes.push(Array.from({length:10},(_,i)=>{const t=i<5?i/5:1-(i-5)/5,o=(i<5?1:-1)*w*sin(PI*t)**.8,u=l*t;return [x+u*cos(a)-o*sin(a),y+u*sin(a)+o*cos(a)] as P2}))
@@ -111,6 +109,19 @@ const rings=(c:number,deep=.20):Wing=>({k,H})=>{
 // White pillars with a grey foot and a grey cap, the town's name up the front.
 const pillar:Wing=({k,H},mir,site)=>{
  const g=painted(0x6f757b,{rough:.5,wear:.35}),x0=.27,x1=.80,h=H+.05,cx=(x0+x1)/2,w=x1-x0;k.box(white,cx,(h+.02)/2,0,w,h-.02,.32,{b:.006});k.box(g,cx,.115,0,w+.03,.23,.35,{b:.006});k.box(g,cx,h-.015,0,w+.05,.05,.38,{b:.008});faces(k,print(site,'up',mir),cx,(h+.22)/2,w-.12,h-.34,.32);for(const e of [-1,1])k.box(rubber,cx,.005,e*.12,w,.012,.06,{b:0})
+}
+// A navy slab whose head is a breaking wave in white: the crest curls over the outer edge, seven streaks run back from it to the
+// upright, a round lid is let into the belly and a slot is cut for the hand that carries it.
+const breaker:Wing=({k,H},mir,site)=>{
+ const q=painted(N,{rough:.30,wear:.35}),h=H-.02,x0=.27,d=.10,v=h*.665,n=k.low?3:6
+ const crest:P2[]=[[x0,h-.035],[.42,h-.055],[.58,h-.040],[.74,h+.004],[.90,h+.055],[1.03,h+.040],[1.115,h-.030],[1.140,h-.125],[1.100,h-.190],[1.060,h-.150],[1.035,h-.095],[.985,h-.085],[.950,h-.135],[.945,h-.225],[.985,h-.330],[1.035,v-.045],[1.055,v-.100]],line:P2[]=[[1.055,v-.100],[.985,v+.010],[.880,v+.045],[.740,v+.030],[.560,v-.030],[.400,v-.045],[x0,v-.040]]
+ const soft=(p:readonly P2[]):P2[]=>{const o:P2[]=[];for(let i=0;i<p.length-1;i++){const g=(j:number)=>p[Math.max(0,Math.min(p.length-1,j))],[A,b,c,e]=[g(i-1),g(i),g(i+1),g(i+2)];for(let j=0;j<n;j++){const t=j/n,f=(x:0|1)=>.5*(2*b[x]+(c[x]-A[x])*t+(2*A[x]-5*b[x]+4*c[x]-e[x])*t*t+(3*b[x]-A[x]-3*c[x]+e[x])*t**3);o.push([f(0),f(1)])}}o.push(p[p.length-1]);return o},ccw=(p:P2[])=>{let a=0;for(let i=0;i<p.length;i++){const [x,y]=p[i],[u,w]=p[(i+1)%p.length];a+=x*w-u*y}return a<0?p.reverse():p}
+ k.cut(white,ccw([...soft(crest),...soft(line).slice(1)]),0,d,{b:.004})
+ k.cut(q,ccw([...soft(line),[x0,.05],[.80,.05],...soft([[.80,.05],[.805,.22],[.850,.40],[.965,.62],[1.050,.80],[1.055,v-.100]]).slice(1,-1)]),0,d+.004,{b:.004})
+ // The streaks: broad at the upright, a hair where they end under the crest.
+ for(let i=0;i<7;i++){const y=v+.055+i*(h-v-.11)/7,l=.40+.10*sin(i*1.3+.6)+.02*i,p=(t:number,o:number):P2=>[x0+.004+l*t,y+.022*sin(t*4.2+.4)*(.4+t)+o*(1-t)**.8];const m=k.low?4:9,o=[...Array.from({length:m+1},(_,j)=>p(j/m,.016)),...Array.from({length:m},(_,j)=>p(1-(j+1)/m,-.016))];for(const z of [d/2+.0015,-d/2-.0015])k.cut(q,ccw([...o]),z,.004,{b:0})}
+ const cx=.655,cy=v*.50;for(const e of [0,PI])k.in(0,0,0,()=>{const s=e?-1:1;k.turn(painted(0x142042,{rough:.4,wear:.3}),[[.226,0],[.232,.002],[.232,.004],[.226,.005]],s*cx,cy,d/2+.002,{n:k.low?14:34,rx:PI/2});k.box(painted(0x0d1424,{rough:.8}),s*.62,.150,d/2+.003,.15,.030,.003,{b:0});k.face(print(site,'name',mir!==!!e,[.05,.36,.95,.64]),s*.640,v-.165,d/2+.0045,.56,.174)},{ry:e})
+ for(const x of [.31,.76]){k.box(q,x,.035,0,.060,.06,.80,{b:.010});for(const e of [-1,1]){k.box(q,x,.150,e*.14,.030,.30,.040,{b:.003,rx:e*-.80});k.box(rubber,x,.006,e*.34,.07,.012,.09,{b:0})}}
 }
 // Garden trellis: two square towers with a pot on the outer one, a gate that swings down from the inner to the outer.
 const trellis:Wing=({k,H})=>{
@@ -215,16 +226,16 @@ const tourLooks:readonly Look[]=[
 ]
 // Pampelonne: sea colours, much white, one black and one in brass.
 const epiLooks:readonly Look[]=[
- look(branch(0x2358a8),'bwbbwbbwb',[B,W,W]),look(waist(N),'wnwwwwwnw',[N,W,W]),look(board('poster',.27,1.10),'kkwkkkwkk',[K,W,W]),look(branch(0x9fd3b4),'awwawawwa',[0x9fd3b4,W,W]),look(horses,'wwnwwwnww',[W,N,W]),
- look(dial(N),'wnwwnwwnw',[N,W,W]),look(slant(R),'rwrwwwrwr',[R,W,W]),look(branch(0xe2b23a),'ywwywywwy',[Y,W,W]),look(palms(0x6fae62,0x356f3c),'gwtwmwtwg',[G,W,0x2f9fd0]),look(seahorse,'ywbwbwbwy',[Y,W,B]),
- look(arcade(0xf4f3ee),'wmwwvwwmw',[W,0xe8792a,V]),look(laths(0x7fc3e0),'twwtwtwwt',[0x2f9fd0,W,W])
+ look(branch(0x2358a8),'bwbbwbbwb',[B,W,W]),beach.ovals,beach.lights,look(waist(N),'wnwwwwwnw',[N,W,W]),beach.agate,look(seahorse,'ywbwbwbwy',[Y,W,B]),beach.gateway,beach.crook,look(dial(N),'wnwwnwwnw',[N,W,W]),
+ beach.shore,look(branch(0x9fd3b4),'awwawawwa',[0x9fd3b4,W,W]),beach.pierced,look(board('poster',.27,1.10),'kkwkkkwkk',[K,W,W]),beach.crates,look(horses,'wwnwwwnww',[W,N,W]),look(palms(0x6fae62,0x356f3c),'gwtwmwtwg',[G,W,0x2f9fd0]),
+ look(slant(R),'rwrwwwrwr',[R,W,W]),look(branch(0xe2b23a),'ywwywywwy',[Y,W,W])
 ]
 // Cascais: white and navy, one in the grey of a car maker, the aqueduct of the town, and between them the club's own
 // timber: garden trellis, green mesh, chestnut logs, bowed frames with orange laths.
 const possoloLooks:readonly Look[]=[
  look(pillar,'wwwwwwwww',[W,0x6f757b,W],arches),look(hung(N),'nwnnnnnwn',[N,W,W]),look(trellis,'wwwwwwwww',[W,0x9fb7a2,W]),look(rings(0xb9bfc4),'ccccccccc',[W,0x141519,W],trough()),look(chest(N),'nnwnnnwnn',[N,W,W],swell(N)),
  look(logs,'nwwnnwwnn',[0x9a5626,W,N]),look(waist(N,true),'nwnnnnnwn',[N,W,W]),look(mesh(0x1f4a34),'wewwwwwew',[0x1f4a34,W,0xd9651f]),look(rings(0x8fb3cf,.42),'wwnwwwnww',[W,N,W],trough()),look(bower(0xd9691c),'ewwewewwe',[0x1f4a34,W,0xd9691c],hurdle(0xd9691c)),
- look(hung(N,'guild','guild'),'nwwnwnwwn',[N,W,W]),look(waist(0x1d3f8a),'wnwwnwwnw',[N,W,W])
+ look(breaker,'nwwnwnwwn',[N,W,W],swell(N)),look(waist(0x1d3f8a),'wnwwnwwnw',[N,W,W])
 ]
 // Falsterbo: the show's own white and gold, the colours of a painter, the lighthouse and its water, clipped box in green and white.
 const heathLooks:readonly Look[]=[

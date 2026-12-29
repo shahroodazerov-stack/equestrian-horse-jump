@@ -24,6 +24,14 @@ export const seated=(s:number)=>{const L=outer.length,a=(s%L+L)%L,b=marks.road;r
 // At the far end a second row of seats stands on a wall behind the first.
 export const upper=(s:number)=>{const a=marks.turn+2,b=marks.bend-8;return ease((s-a)/7)*ease((b-s)/7)}
 export const tier=1.75
+// The side of the clock house has no rows of seats. Measured in a photograph from the far corner whose lens stands 8.92 m above the lawn (from the
+// board, the lines of the house and the edge of the stone, which comes out level over sixty metres): the lawn lies sunk between its walks. Behind the
+// board and its hedge the walk starts half a metre higher and climbs to the tall hedge, a path runs along behind that one at 1.97 m, then one step
+// of stone, a strip of grass, a wall of plaster, and on it, at 3.95 m, the terrace of the hospitality.
+export const path=1.97,stoneTop=2.42,terrace=3.95,deck=terrace-top,decked=(s:number)=>ease((s-9)/3)*ease((marks.clock+17-s)/5)
+export const stoneAt=2.68       // where the step of stone stands behind the tall hedge
+const oval=(x:number,z:number)=>hypot(x,z-min(27,max(-71,z)))-33
+const bank=(x:number,z:number,out:number)=>{const q=oval(x,z);return out<=.35?.46*ease((q-1.5)/.7)+.30*min(1,max(0,(q-2.2)/11)):out<stoneAt+.02?.76+(path-.76)*ease((out-.35)/.45):out<behind?stoneTop-.07*ease((stoneAt+.74-out)/.12)+.06*(out-stoneAt)/(behind-stoneAt):stoneTop+.06+(terrace-.33-stoneTop-.06)*ease((out-behind)/.28)+.33*ease((out-behind-.3)/1.5)}
 // Spot heights of the park round the lawn, every 26.25 by 25.52 m from the corner at x -131.25, z -175.
 const lieOf=[
  [.3,1.5,2.4,2.8,3.0,3.5,4.6,6.3,8.0,9.1,9.6],[-.1,.9,1.5,1.6,2.4,2.6,2.9,4.2,6.4,8.2,9.1],[-.4,.5,1.4,2.6,3.6,3.6,3.6,3.6,5.0,7.3,8.7],[-.4,.5,1.8,2.0,1.8,1.8,1.8,1.9,4.1,6.5,8.2],[-.3,.6,1.9,2.0,1.8,1.8,1.8,1.9,3.9,5.8,7.5],[-.2,.7,1.9,2.0,1.8,1.8,1.8,1.9,3.8,5.2,6.8],
@@ -31,7 +39,7 @@ const lieOf=[
 const park=(x:number,z:number)=>{const u=min(9.999,max(0,(x+131.25)/26.25)),v=min(11.999,max(0,(z+175)/25.52)),i=u|0,j=v|0,a=u-i,b=v-j,q=lieOf;return (q[j][i]*(1-a)+q[j][i+1]*a)*(1-b)+(q[j+1][i]*(1-a)+q[j+1][i+1]*a)*b}
 export const box:[number,number,number,number]=[-131.25,-175,131.25,131.25]
 // Both houses stand on level ground: middle (s, t), half its length and width, its height.
-export const houses={clock:{s:-27.1,t:81.5,a:15.5,b:11,y:2.2,turn:-.2},raffaello:{s:11.7,t:-96.6,a:23,b:12.5,y:7.3,turn:-.18}}
+export const houses={clock:{s:-27.1,t:81.5,a:15.5,b:11,y:4.98,turn:-.2},raffaello:{s:11.7,t:-96.6,a:23,b:12.5,y:7.3,turn:-.18}}
 // The bank of the public. The survey's model of the ground is too coarse for it and lies nearly three metres low there: in photographs from
 // the near end (the boards and the hedge give the height of the lens) people stand 5.3 m above the lawn twelve metres behind the seats,
 // the tents 6.6 m and the house 7.3 m. A wall of stucco, a metre high, holds it behind the last seat, and they sit on its edge.
@@ -42,10 +50,10 @@ const bankHeight=(d:number)=>{let i=0;while(i<climb.length-4&&d>climb[i+2])i+=2;
 export const banked=(s:number)=>{const a=marks.bend-7,b=marks.road-15;return ease((s-a)/9)*ease((b-s)/16)}
 // How high a point of the square lies. The lawn and the walk are level.
 export function rise(x:number,z:number){
- const {s,out}=outer.near(x,z),on=seated(s)
- if(out<=0)return -.03
+ const {s,out}=outer.near(x,z),on=seated(s),d_=decked(s)
+ if(out<=0)return d_>0?d_*bank(x,z,out)-.03:-.03
  const step=on*(top+tier*upper(s)*ease((out-behind-1.2)/.5)),first=on*top*ease((out-seat.out-.3)/(behind-seat.out-.6))-(out>seat.out&&out<behind?.36*on:0)
- let y=out<behind?first:step+(park(x,z)-step)*ease((out-behind-(upper(s)>.5?6:on>.5?5.5:0))/26)
+ const rows=out<behind?first:step,from=rows+(bank(x,z,out)-rows)*d_;let y=out<behind?from:from+(park(x,z)-from)*ease((out-behind-(upper(s)>.5?6:on>.5?5.5+5*d_:0))/26)
  if(x>44&&out>behind+.2){const k=banked(s)*(1-ease((x-112)/15));if(k>0)y+=max(0,bankHeight(out-behind)-y)*k}
  for(const h of Object.values(houses)){const [X,Z]=at(h.s,h.t),c=cos(h.turn),n=sin(h.turn),u=-(z-Z),v=-(x-X),a=u*c+v*n,b=-u*n+v*c,d=max(abs(a)-h.a,abs(b)-h.b);if(d<9)y+=(h.y-y)*ease(1-(d-1)/8)}
  // At the rim the survey takes over.
@@ -58,25 +66,29 @@ export const cypresses:[number,number,number,number,string][]=[
  [-68.7,28.7,12.5,2.9,'cypress5'],[-48,34.8,14,2.9,'cypress5'],[-25.6,36,20,5.8,'cypress6'],[-.6,35.2,22.5,6.5,'cypress4'],[24.4,35.6,19.5,6,'cypress4'],[50.6,35.4,12,2.7,'cypress5'],[73,26.6,18,5,'cypress6'],[83.6,9.6,19,4.9,'cypress6'],[84.6,-10.2,21.5,9.1,'cypress7'],
  [71.6,-28.1,27,6.2,'cypress6'],[51,-37,30,7.4,'cypress6'],[30,-35.8,19.5,5.8,'cypress4'],[3.7,-35.6,12.5,2.6,'cypress5'],[-19.4,-35.6,18,5.2,'cypress6'],[-46.9,-35.6,14.5,4.3,'cypress6'],[-70.6,-29.2,28,10.8,'cypress7'],[-83,-9.4,20.5,5.3,'cypress6'],[-84.6,10.6,14,2.9,'cypress5']]
 // Umbrella pines and holm oaks, [s, t, radius of the crown, height]. The crowns were read from above.
-const pines=[-97,66,6,19,-90,63,6,17,-83,64,6,20,-78,72,6,22,-70,81.5,5.5,25,-60,62,3.6,13,-67,63.5,3,12,-52,61,4.4,17,-44.5,62,5,19,-38,59.5,5.6,18,-30,60.5,6,20,-22,61.5,6.2,18,-14,57.5,5,16,-34,66.6,4,24,-3,57.6,4.6,17,5,57,5.2,18,13,55.5,5,17,19.5,56,4,15,26,54.6,3.6,13,24,91,6.4,24,14,78.5,5,19,46.5,88,3.6,16,47,77,4.2,18,62,76,3.6,17,71,75.5,3.2,15,53,65.5,2.8,12,66,64,3.2,14,72,87,3.4,17,91,88,4.4,18,107,81,6,22,104,73,6,21,101,64,6,20,111,54,6,22,93,50,4.2,17,101,48,4.4,18,108,46,3.4,16,115,64,4.4,18,
- -88,-51.5,3.6,14,-80,-54,3.6,15,-73.5,-55,4,16,-65,-54,3.2,14,-59,-56,3.4,15,-43,-55.5,4,16,-36.5,-57,3.6,16,-23,-54,3,13,-16,-54.5,3.4,15,-9,-54.5,3.4,14,-1,-55,3.6,15,7,-56,4,17,-35,-63.5,5.2,20,-26,-66.5,5,19,-29,-74.5,4.2,18,-1,-63,4.2,18,10,-63,7,22,17.5,-55,4.4,18,27,-54.5,6,20,43,-55.5,5.4,19,53,-55,5.6,19,31,-63,4.4,21,40,-63.5,6,22,40,-73.5,6.4,23,60,-67.5,3.2,15,69,-60,3.4,16,85.5,-64.5,4.4,18,-73,-77,6,21,-58,-91,7,22,-28,110,5.4,20,-4,98.5,5.4,21,35,104,5.4,20,43,105,5.2,20,81,103,5.4,19]
-const oaks=[-107,66,4.4,13,-88,74.5,5,14,-21,69.5,4.6,11,-5,69.5,4,11,-67,96,5.5,14,-70,110,9,17,-95,94,6.4,15,-103,108,6.4,15,-88,112,6.4,15,56,105,3.4,10,60,103,3.2,9,92,97,6.2,15,-85,-65,4.4,13,-83.5,-76,4.6,14,-70,-90,8.6,17,-78,-99,6.4,16,-62,-104,6.4,16,-85.5,-88,6,16,
- 78,-49,6,15,86,-53,8.4,18,98,-46,6.2,16,91,-43,5.6,15,82,-67,6.4,16,93,-66,7,18,101,-71,6.2,16,111,-68,7,17,116,-60,6.2,16,113,-80,7.2,18,85,-79,6.2,16,103,-85,6.4,17,109,-91,6.2,16,75,-92,6.4,15,83,-96,6.4,16,72,-107,5.4,15,85,-106,7,17,105,-104,7,17,122,-103,7,17,125,-88,6.2,16,60,-104,4.2,12,
+const pines=[-97,66,6,19,-90,63,6,17,-83,64,6,20,-78,72,6,22,-70,81.5,5.5,28,-60,62,3.6,13,-67,63.5,3,12,-52,61,4.4,17,-44.5,62,5,19,-38,59.5,5.6,18,-30,60.5,6,20,-22,61.5,6.2,18,-34,66.6,5,25.5,-3,57.6,4.6,17,5,57,5.2,18,13,55.5,5,17,19.5,56,4,15,26,54.6,3.6,13,24,91,6.4,24,83.6,-45.0,3.4,22,14,78.5,5,19,46.5,88,3.6,16,47,77,4.2,18,62,76,3.6,17,71,75.5,3.2,15,53,65.5,2.8,12,66,64,3.2,14,72,87,3.4,17,91,88,4.4,18,107,81,6,22,104,73,6,21,101,64,6,20,111,54,6,22,93,50,4.2,17,101,48,4.4,18,108,46,3.4,16,115,64,4.4,18,
+ -88,-51.5,3.6,14,-80,-54,3.6,15,-73.5,-55,4,16,-65,-54,3.2,14,-59,-56,3.4,15,-43,-55.5,4,16,-36.5,-57,3.6,16,-23,-54,3,13,-16,-54.5,3.4,15,-9,-54.5,3.4,14,-1,-55,3.6,15,7,-56,4,17,-35,-63.5,5.2,20,-26,-66.5,5,19,-29,-74.5,4.2,18,-1,-63,4.2,18,10,-63,7,22,17.5,-55,4.4,18,27,-54.5,6,20,43,-55.5,5.4,19,53,-55,5.6,19,31,-63,4.4,21,40,-63.5,6,22,40,-73.5,6.4,23,60,-67.5,3.2,15,69,-60,3.4,16,85.5,-64.5,4.4,18,85,-47.6,4.6,18.5,-73,-77,6,21,-58,-91,7,22,-46,104,5.6,30,-37,102,6,31,-4,98.5,5.4,21,35,104,5.4,20,43,105,5.2,20,81,103,5.4,19]
+const oaks=[-107,66,4.4,13,-88,74.5,5,14,-19,66.5,1.9,5.2,-9,68.5,1.6,4.4,56,105,3.4,10,60,103,3.2,9,92,97,6.2,15,-85,-65,4.4,13,-83.5,-76,4.6,14,-70,-90,8.6,17,-78,-99,6.4,16,-62,-104,6.4,16,-85.5,-88,6,16,
+ 98,-46,6.2,16,91,-43,5.6,15,82,-67,6.4,16,93,-66,7,18,101,-71,6.2,16,111,-68,7,17,116,-60,6.2,16,113,-80,7.2,18,85,-79,6.2,16,103,-85,6.4,17,109,-91,6.2,16,75,-92,6.4,15,83,-96,6.4,16,72,-107,5.4,15,85,-106,7,17,105,-104,7,17,122,-103,7,17,125,-88,6.2,16,60,-104,4.2,12,
  104,-34,5,15,108,-26,6.2,17,113,-14,5.6,16,106,-15,4.6,14,112,-2,6,17,107,8,5,15,113,20,6.4,17,106,29,5.6,16,115,36,6,17,121,8,6.4,17,122,-22,6.4,18,122,28,6,17,120,46,6.4,17,125,-40,7,18,113,-44,5.6,15,120,-54,6.4,16,100,37,4.6,13]
+// Behind the terrace of the clock house the park is light: planes and limes in the green of May, the sun in their crowns.
+const fresh=[-67,96,5.5,14,-70,110,9,17,-95,94,6.4,15,-103,108,6.4,16,-88,112,6.4,15,-58,103,5.6,14,-79,101,6,15,-111,86,6,14,-99,80,5.2,13,-60,119,7,17,-82,124,7.4,18,-104,124,7,17,-48,116,6.4,16,-97,69,4.4,11]
 // Planes and limes on both sides of the road, holm oaks behind it.
 const avenue=[-103,-108,9,-101,-96,10,-102,-84,9.6,-100.5,-78,8.6,-102,-72,10,-104,-65,10,-103,-46,10.4,-104,-32,11,-103.5,-20,11.5,-104,-8,11,-103,3,12,-104,14,11,-103,26,11.6,-104,38,11,-103,54,11.6,-106,79,12,-105,90,12,-106,101,12,-91,-59,9,-92,-71,10,-92,-101,11]
 const wall=(r:()=>number)=>{const p:number[]=[];for(let t=-112;t<118;t+=7.4)for(let k=0;k<2;k++){const s=-113-k*8-4*r(),T=t+5*(r()-.5);if(T>22&&T<48&&s<-114)continue;p.push(s,T,4.4+2*r(),13.5+4.5*r()+k*1.5)}return p}
 // Holm oaks are greyer and browner than an oak in the north. On the flat crowns of the pines the sun lies nearly white.
-const hue:Partial<Record<Plant['kind'],readonly [number,number,number]>>={cypress:[1.42,1.32,1.42],olive:[1.03,.96,.93],pine:[1.72,1.52,1.36]}
+const hue:Partial<Record<Plant['kind'],readonly [number,number,number]>>={olive:[1.03,.96,.93],cypress:[1.0,1.0,.90]}
 // Seen from the road: old pines and cypresses that stand by themselves on the rise behind the wood and look over all of it.
 // [s, t, height, width], the taller half of them bare up to the crown.
 const above=[126,46,29,13,131,41,30,11,133,26,33,10.5,128,6.5,30,10,131,-13,30,10,133,-55,30,12,128,-66,29,14,126,-75,28,13],dark=[129,-32,30,5.4,131,-37.5,27,4.6,133,-42,32,5.2]
 export function trees(){
  const list:(Omit<Plant,'y'>&{up?:number})[]=[],r=rand(1932),d=()=>0,put=(kind:Plant['kind'],name:string,s:number,t:number,h:number,w:number,tint:number,lean=0)=>{const [x,z]=at(s,t);list.push({kind,name,x,z,h,w:w/2,yaw:r()*6.283,tint,lean,up:0,dye:hue[kind]});return d}
- cypresses.forEach(([s,t,h,w,n])=>put('cypress',n,s,t,h,w,1.02+.32*r()))
- const P=['roman0','roman2','roman1','roman3'],O=['oak1+','oak0+','oak2+']
- for(let i=0;i<pines.length;i+=4){const [s,t,q,h]=pines.slice(i,i+4),n=h>20?(i/4)%2?'roman0':'roman2':h<14.5?'roman3':P[(i/4)%3];put('pine',n,s,t,h*(.94+.08*r()),2.42*q,.78+.34*r())}
+ // The two broad ones on the side of the public stand before the wood and are nearly black against the light.
+ cypresses.forEach(([s,t,h,w,n])=>put('cypress',n,s,t,h,w,(h>26&&s>0?.50:1.02)+(h>26&&s>0?.08:.32)*r()))
+ const P=['roman5','roman1','roman4','roman0'],O=['oak1+','oak0+','oak2+']
+ for(let i=0;i<pines.length;i+=4){const [s,t,q,h]=pines.slice(i,i+4),n=h>21.5?(i/4)%2?'roman0':'roman2':h<15.5?(i/4)%2?'roman3':'roman4':P[(i/4)%4];put('pine',n,s,t,h*(.94+.08*r()),2.42*q,.86+.26*r())}
  for(let i=0;i<oaks.length;i+=4){const [s,t,q,h]=oaks.slice(i,i+4);put('olive',O[(i/4)%3],s,t,h*(.94+.12*r()),2*q,.40+.22*r())}
+ for(let i=0;i<fresh.length;i+=4){const [s,t,q,h]=fresh.slice(i,i+4);put('olive',['maple2+','maple1+','oak2+','maple2+'][(i/4)%4],s,t,h*(.94+.14*r()),2*q,.78+.40*r());list.at(-1)!.dye=[1.62,1.66,.94]}
  // Across the road stand planes and limes in fresh green, holm oaks between them, and flat crowns of pines look over them here and there.
  const w=wall(r);for(let i=0;i<w.length;i+=4){const back=(i/4)%2>0;if(back&&r()<.3)put('pine',P[(i>>3)%3],w[i]-6*r(),w[i+1],17+5*r(),9.5+4*r(),.62+.5*r());else{const fresh=r()<.7;put('olive',fresh?['maple1+','oak2+','maple2+'][(i>>2)%3]:O[(i/4+(i>>4))%3],w[i],w[i+1],w[i+3]*(back?1.08:.80+.2*r()),2*w[i+2],fresh?.55+.5*r():.30+.42*r());if(fresh)list.at(-1)!.dye=[1.05,1.03,.86]}}
  for(let i=0;i<above.length;i+=4)put('pine',i%8?'roman2':'roman0',above[i],above[i+1],above[i+2],above[i+3],.50+.3*r())
@@ -88,8 +100,8 @@ export function trees(){
 export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
  const n=low?120:220,L=outer.length,base=Array.from({length:n},(_,k)=>L*k/n),[x0,z0,x1,z1]=box
  // Every ray starts at the rail, crosses the walk and the seats and ends on the rim of the survey.
- const inner=base.map((s):Spot=>{const [x,z]=outer.at(s),q=rail.near(x,z);return rail.at(q.s,-.35)}),hedge=base.map(s=>outer.at(s)),lines:Spot[][]=[inner,...[.33,.7].map(u=>inner.map((p,k):Spot=>[p[0]+(hedge[k][0]-p[0])*u,p[1]+(hedge[k][1]-p[1])*u])),hedge]
- for(const d of [seat.out+.1,seat.out+.5,behind-.4,behind+.02,behind+.36,behind+1.3,behind+1.7,behind+4.5,behind+7])lines.push(base.map(s=>outer.at(s,d)))
+ const inner=base.map((s):Spot=>{const [x,z]=outer.at(s),q=rail.near(x,z);return rail.at(q.s,-.35)}),hedge=base.map(s=>outer.at(s)),lines:Spot[][]=[inner,...[.17,.36,.7].map(u=>inner.map((p,k):Spot=>[p[0]+(hedge[k][0]-p[0])*u,p[1]+(hedge[k][1]-p[1])*u])),hedge]
+ for(const d of [.3,.82,seat.out+.1,seat.out+.5,stoneAt,stoneAt+.05,stoneAt+.6,stoneAt+.76,behind-.4,behind+.02,behind+.36,behind+1.3,behind+1.7,behind+4.5,behind+7])lines.push(base.map(s=>outer.at(s,d)))
  const last=lines[lines.length-1],rim=base.map((s,k):Spot=>{const [a,b]=outer.way(s).out,[x,z]=last[k],t=min(a>0?(x1-x)/a:a<0?(x0-x)/a:1e9,b>0?(z1-z)/b:b<0?(z0-z)/b:1e9);return [x+a*t,z+b*t]})
  // The four corners of the survey's box belong to it as well.
  for(const [x,z] of [[x0,z0],[x1,z0],[x1,z1],[x0,z1]]){let best=0,e=1e9;rim.forEach((p,k)=>{const q=hypot(p[0]-x,p[1]-z);if(q<e){e=q;best=k}});rim[best]=[x,z]}
@@ -97,10 +109,12 @@ export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
  lines.push(rim)
  const all=trees(),r=rand(77),poly=(c:CanvasRenderingContext2D,p:readonly (readonly [number,number])[],close=true)=>{c.beginPath();p.forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));if(close)c.closePath()}
  const stroke=(c:CanvasRenderingContext2D,p:readonly (readonly [number,number])[],w:number)=>{c.lineWidth=w;c.lineCap=c.lineJoin='round';poly(c,p,false);c.stroke()}
- return lie(sc,{lines,box,rise,low,name:'Villa Borghese',tones:{grass:0x5e7a34,dry:0x9b9455,gravel:0xb39a80,paving:0x77746f,litter:0x8d6b48},
+ return lie(sc,{lines,box,rise,low,name:'Villa Borghese',tones:{grass:0x869448,dry:0xbeb26e,gravel:0x7a553d,paving:0x77746f,litter:0x8d6b48},
   paint:c=>{
    // Bare earth where the crowns are thick, and where people sit and walk.
    for(const p of all){const q=p.w*(p.kind==='cypress'?.8:1.15),g=c.createRadialGradient(p.x,p.z,q*.2,p.x,p.z,q*1.3),k=p.kind==='pine'?.62:p.kind==='cypress'?.75:.9;g.addColorStop(0,`rgba(0,${round(255*k)},0,${k})`);g.addColorStop(1,'rgba(0,120,0,0)');c.fillStyle=g;c.fillRect(p.x-q*1.3,p.z-q*1.3,q*2.6,q*2.6)}
+   // The strips of grass before the terrace are thin and trodden, and dry on the edge of the stone.
+   for(let i=0;i<(low?90:220);i++){const s=12+(marks.clock)*r(),d=r()<.5?1.0+1.6*r():3.3+7*r(),e=s+(r()-.3)*5;c.strokeStyle=`rgba(0,${round(120+100*r())},0,${.30+.4*r()})`;stroke(c,[outer.at(s,d),outer.at(e,d+.5*(r()-.5))],.35+.9*r())}
    c.strokeStyle='rgba(0,170,0,.55)';for(let i=0;i<60;i++){const s=marks.bend+(marks.raffaello-marks.bend)*r(),a=outer.at(s,behind+r()*3),b=outer.at(s+(r()-.5)*26,behind+8+30*r());stroke(c,[a,b],.7+1.3*r())}
    // The walk between both hedges, the way along the seats under the pines, the ways to both houses.
    c.fillStyle='#f00';poly(c,base.map(s=>outer.at(s,.7)));c.fill();c.strokeStyle='#f00'
@@ -111,6 +125,6 @@ export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
    // Beds of grass between the road and the lawn.
    c.fillStyle='#000';for(const b of [line(-95.5,6,-94,20,-92.6,34,-91.6,35.5,-93.2,20,-94.4,6),line(-94.2,-7,-92,-22,-86,-35.5,-83.4,-35,-88.6,-22,-92.6,-7)]){poly(c,b);c.fill()}
   },
-  shade:c=>{for(const p of all){const q=p.w*(p.kind==='cypress'?1.3:1.25),k=p.kind==='pine'?.42:.72,g=c.createRadialGradient(p.x,p.z,0,p.x,p.z,q*1.5);g.addColorStop(0,`rgba(0,0,0,${k})`);g.addColorStop(.6,`rgba(0,0,0,${k*.6})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(p.x-q*1.5,p.z-q*1.5,q*3,q*3)}}
+  shade:c=>{for(const p of all){const q=p.w*(p.kind==='cypress'?1.3:1.25),k=p.kind==='pine'?.06:.40,g=c.createRadialGradient(p.x,p.z,0,p.x,p.z,q*1.5);g.addColorStop(0,`rgba(0,0,0,${k})`);g.addColorStop(.6,`rgba(0,0,0,${k*.6})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(p.x-q*1.5,p.z-q*1.5,q*3,q*3)}}
  })
 }

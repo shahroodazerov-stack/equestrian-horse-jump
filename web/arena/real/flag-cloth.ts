@@ -9,7 +9,8 @@ import type {P3} from '../body'
 type Art=Record<string,(c:CanvasRenderingContext2D)=>void>
 // at: the upper corner at the pole. dir: where the wind blows to, 0 is +x and a quarter turn +z.
 // force: 1 stands out, .5 the wind of a summer afternoon, .2 hangs.
-export type Flown={at:P3,w:number,h?:number,team:string,dir:number,force:number}
+// art: a flag that no nation has, painted on 60 by 40. All that share a `team` share it.
+export type Flown={at:P3,w:number,h?:number,team:string,dir:number,force:number,art?:(c:CanvasRenderingContext2D)=>void}
 const cloth=`uniform float time_;attribute vec4 from_;attribute vec3 size_,part_;varying vec3 lies_;
  vec3 last_;
  vec3 fly_(vec2 q){
@@ -28,7 +29,7 @@ export function fly(root:T.Object3D,list:readonly Flown[],o:{low:boolean,own?:Ar
  const {low}=o,r=rand(o.seed??811),flown=list.filter(f=>f.team),teams=[...new Set(flown.map(f=>f.team))],n=flown.length,time={value:0}
  if(!n)return (_:number)=>{}
  const cols=Math.min(teams.length,6),rows=Math.ceil(teams.length/cols),big=Math.max(...flown.map(f=>f.w))>2.4,W=low?96:big?288:192,H=W*2/3
- const map=canvasTexture(cols*W,rows*H,c=>teams.forEach((t,i)=>{c.save();c.translate(i%cols*W,Math.floor(i/cols)*H);c.beginPath();c.rect(0,0,W,H);c.clip();c.scale(W/60,H/40);if(o.own?.[t])o.own[t](c);else flag(c,t);c.restore()}))
+ const map=canvasTexture(cols*W,rows*H,c=>teams.forEach((t,i)=>{c.save();c.translate(i%cols*W,Math.floor(i/cols)*H);c.beginPath();c.rect(0,0,W,H);c.clip();c.scale(W/60,H/40);const art=o.own?.[t]??flown.find(f=>f.team===t)?.art;if(art)art(c);else flag(c,t);c.restore()}))
  const g=new T.PlaneGeometry(1,1,low?7:big?22:16,low?2:big?7:5).translate(.5,-.5,0),from=new Float32Array(4*n),part=new Float32Array(3*n),size=new Float32Array(3*n),room=new T.Box3()
  flown.forEach((f,i)=>{const q=teams.indexOf(f.team),h=f.h??f.w/1.5,p=new T.Vector3(...f.at);from.set([...f.at,r()*6.3],4*i);part.set([(q%cols)/cols,1-Math.floor(q/cols)/rows,f.dir],3*i);size.set([f.w,h,f.force*(.9+.2*r())],3*i);room.expandByPoint(p.clone().addScalar(f.w+h)).expandByPoint(p.addScalar(-f.w-h))})
  const own=new T.InstancedBufferGeometry();own.index=g.index;for(const a of ['position','normal','uv'])own.setAttribute(a,g.getAttribute(a));own.instanceCount=n

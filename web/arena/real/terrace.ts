@@ -44,7 +44,9 @@ export function sweep(b:Body,m:T.Material,w:Walk,s0:number,s1:number,section:rea
 }
 export type Steps={from:number,to:number,out:number,rows:number,rise:number,go:number,y?:number,m?:T.Material,
  // How long the blocks are, how far they have settled in metres, and where a flight of small steps goes up through them.
- block?:number,worn?:number,low?:boolean,seed?:number,flights?:readonly number[]}
+ block?:number,worn?:number,low?:boolean,seed?:number,flights?:readonly number[],
+ // Where the ground lies behind the last seat, when one can go round it: the back is walled up down to there.
+ back?:Height}
 // Seats cut in stone. Nothing about them is straight any more: every block has sunk a little, and its nose is rubbed round.
 export function steps(b:Body,w:Walk,o:Steps){
  const m=o.m??paint('stone',0xcdbd9f),r=rand(o.seed??71),worn=o.worn??.014,y0=o.y??0,long=o.block??2.1
@@ -59,6 +61,7 @@ export function steps(b:Body,w:Walk,o:Steps){
    if(!o.low)b.quad(m,q(a,d+dd,h-nose),q(e,d+dd,h-nose),q(e,d+dd+nose,h),q(a,d+dd+nose,h))
    b.quad(m,q(a,d+dd+(o.low?0:nose),h),q(e,d+dd+(o.low?0:nose),h),q(e,d+o.go+.06,h-.012),q(a,d+o.go+.06,h-.012))
    if(!o.low){b.quad(m,q(e,d+dd,foot),q(e,d+o.go,foot),q(e,d+o.go,h-.01),q(e,d+dd,h-.02));b.quad(m,q(a,d+o.go,foot),q(a,d+dd,foot),q(a,d+dd,h-.02),q(a,d+o.go,h-.01))}
+   if(o.back&&i===o.rows-1){const f=d+o.go+.05,ground=(e:number)=>{const [x,z]=w.at(e,f);return level(o.back,x,z)-.08};b.quad(m,q(e,f,ground(e)),q(a,f,ground(a)),q(a,f,h-.012),q(e,f,h-.012))}
    s=t
   }
  }

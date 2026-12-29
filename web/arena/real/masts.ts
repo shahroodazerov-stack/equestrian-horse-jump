@@ -21,7 +21,7 @@ export type MastPlan={
  // Colour of the frame that carries the lamps, if it is not that of the pole.
  frame?:number
  // Lamps across and up. gap is the distance between them, size the width of one.
- lamps:{cols:number,rows:number,gap?:readonly [number,number],size?:number,form?:'round'|'led',staggered?:boolean,
+ lamps:{cols:number,rows:number,gap?:readonly [number,number],size?:number,form?:'round'|'led'|'bars',staggered?:boolean,
   // Lamps laid flat on the top rail, and lamps that hang under the frame at its two ends, on a fork.
   top?:number,under?:number,
   // Grey housings instead of black ones, as on cheap floods whose glass takes most of the face.
@@ -43,11 +43,11 @@ const kelvin=(k:number):P3=>{const t=(k-5600)/1000;return t<0?[1,1+.085*t,1+.2*t
 // What the glass does: `heart` is the light of a point, already coloured.
 class Lens{
  p:number[]=[];n:number[]=[];c:number[]=[]
- face(at:(u:number,v:number,d?:number)=>P3,n:P3,u:number,v:number,r:number,tint:P3,sides:number,form:'round'|'led',yaw:number){
+ face(at:(u:number,v:number,d?:number)=>P3,n:P3,u:number,v:number,r:number,tint:P3,sides:number,form:'round'|'led'|'bars',yaw:number){
   const push=(q:P3,k:number,m:P3=n)=>{this.p.push(...q);this.n.push(...m);this.c.push(tint[0]*k,tint[1]*k,tint[2]*k)}
-  if(form==='led'){
-   // Three slim modules side by side, each a grid of small lenses that blur into one bright band.
-   for(let i=-1;i<2;i++){const w=r*.29,x=u+i*r*.66,q=(s:number,t:number)=>at(x+s*w,v+t*r*.86,.01),A=q(-1,-1),B=q(1,-1),C=q(1,1),D=q(-1,1),M=q(0,0);for(const [a,b] of [[A,B],[B,C],[C,D],[D,A]]){push(M,1);push(a,.5);push(b,.5)}}
+  if(form!=='round'){
+   // Three slim modules side by side, or one over the other (`bars`), each a grid of small lenses that blur into one bright band.
+   for(let i=-1;i<2;i++){const w=r*.29,x=u+i*r*.66,q=(s:number,t:number)=>form==='bars'?at(u+s*r*.86,v+i*r*.66+t*w,.01):at(x+s*w,v+t*r*.86,.01),A=q(-1,-1),B=q(1,-1),C=q(1,1),D=q(-1,1),M=q(0,0);for(const [a,b] of [[A,B],[B,C],[C,D],[D,A]]){push(M,1);push(a,.5);push(b,.5)}}
    return
   }
   // A bowl: its foot faces the sky, its brow the ground.
@@ -80,7 +80,7 @@ function lattice(b:Body,at:(x:number,y:number,z:number)=>P3,y0:number,y1:number,
 // `up` is the body of the head, `b` that of the pole and of everything if there is only one.
 export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
  const [ax,az]=k.aim??[0,0],yaw=atan2(ax-k.x,az-k.z),s=sin(yaw),c=cos(yaw),G=k.ground??0,at=(x:number,y:number,z:number):P3=>[k.x+x*c+z*s,G+y,k.z-x*s+z*c]
- const {cols,rows,form='round',size=form==='led'?.62:.56,staggered=false}=k.lamps,gx=k.lamps.gap?.[0]??size*1.22,gy=k.lamps.gap?.[1]??size*1.3
+ const {cols,rows,form='round',size=form!=='round'?.62:.56,staggered=false}=k.lamps,gx=k.lamps.gap?.[0]??size*1.22,gy=k.lamps.gap?.[1]??size*1.3
  const H=k.h-G,W=(cols-1)*gx/2+size*.62,V=(rows-1)*gy/2+size*.3,neckY=H+(k.pole==='lattice'?-V-.3:k.lamps.under?-V-size*1.5:V*.72),foot=k.foot??.42+H*.013,neck=k.neck??foot*.5,skin=paint('steel',k.colour??0xa9b0b3),n=low?8:18
  if(k.pole!=='none'){
  // Footing: a round concrete collar that stands out of the paving, holding-down bolts, a base plate.
@@ -116,8 +116,8 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
   const u=(i-(cols-1)/2)*gx+(staggered&&j%2?gx/2:0),v=(j-(rows-1)/2)*gy,id=j*cols+i,own=hash(id+k.x*3.1,k.z)
   // Each lamp is set to its own spot. toe spreads the head over the ring.
   const a=(k.toe??.05)*u*.16+(own-.5)*.06,e=(hash(id,k.x)-.5)*.07,lamp=(x:number,y:number,d=0):P3=>face(u+x*cos(a)+d*sin(a),v+y+d*e,d*cos(a)-x*sin(a))
-  const tint=kelvin(white+(own-.5)*(k.uneven??(form==='led'?120:700))),off_=k.dead?.includes(id),q:P3=off_?[.03,.03,.03]:tint.map(t=>t*(.86+.2*hash(id,7+k.z))) as unknown as P3
-  if(form==='led'){
+  const tint=kelvin(white+(own-.5)*(k.uneven??(form!=='round'?120:700))),off_=k.dead?.includes(id),q:P3=off_?[.03,.03,.03]:tint.map(t=>t*(.86+.2*hash(id,7+k.z))) as unknown as P3
+  if(form!=='round'){
    b.bar(shell,lamp(0,0,-.13),lamp(0,0,-.01),size,size*.9)
    if(!few){for(let f=-3;f<4;f++)b.bar(shell,lamp(f*size*.13,0,-.21),lamp(f*size*.13,0,-.13),.012,size*.8,false);b.bar(steel,lamp(-size*.54,-size*.55,-.1),lamp(-size*.54,.03,-.1),.05,.02);b.bar(steel,lamp(size*.54,-size*.55,-.1),lamp(size*.54,.03,-.1),.05,.02)}
   }else if(few)b.pipe(drum(),[lamp(0,0,-.34),lamp(0,0,0)],r*.45,6,r*1.03,true)
@@ -147,7 +147,7 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
 function glare(list:readonly MastPlan[],level:number,spread:number){
  const p:number[]=[],at:number[]=[],way:number[]=[],size:number[]=[],grid:number[]=[],bits:number[]=[]
  for(const k of list){
-  const [ax,az]=k.aim??[0,0],l=hypot(ax-k.x,k.h,az-k.z),{cols,rows,form='round',size:s=form==='led'?.62:.56}=k.lamps,on=[0,0,0],seed=6.28*hash(k.x*1.7,k.z)
+  const [ax,az]=k.aim??[0,0],l=hypot(ax-k.x,k.h,az-k.z),{cols,rows,form='round',size:s=form!=='round'?.62:.56}=k.lamps,on=[0,0,0],seed=6.28*hash(k.x*1.7,k.z)
   for(let i=0;i<cols*rows&&i<72;i++)if(!k.dead?.includes(i))on[floor(i/24)]+=2**(i%24)
   for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){p.push(a,b,0);at.push(k.x,k.h,k.z);way.push((ax-k.x)/l,-k.h/l,(az-k.z)/l);size.push(k.lamps.gap?.[0]??s*1.22,k.lamps.gap?.[1]??s*1.3,seed);grid.push(cols,rows,s);bits.push(...on)}
  }

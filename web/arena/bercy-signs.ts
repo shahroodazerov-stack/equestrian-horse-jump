@@ -63,8 +63,8 @@ export const banner=(c:C,w:number,h:number)=>{
 }
 // The cloth for the interviews, over 10.4 m: small marks in rows on dark blue, every second row set off by half a step.
 export const cloth=(c:C,w:number,h:number)=>{
- w=slim(c,w,h,10.4,3.3);c.fillStyle='#565a72';c.fillRect(0,0,w,h);const n=11,H=h/4.4
- for(let j=0;j<4;j++)for(let i=0;i<n;i++){const x=(i+(j&1?.55:.12))*w/n,y=(j+.35)*H*1.05;if((i+j*2)%4===3){say(c,hallTitle,x,y+H*.42,H*.20,{weight:600,colour:'#d8d9e2',max:w/n*.8});continue}mark(c,x,y,H*.52,'#e9e9ee');say(c,'GP PARIS',x+H*.55,y+H*.40,H*.27,{weight:800,colour:'#e9e9ee',max:w/n*.62})}
+ w=slim(c,w,h,10.4,3.3);c.fillStyle='#565a72';c.fillRect(0,0,w,h);const n=8,H=h/4.4
+ for(let j=0;j<4;j++)for(let i=0;i<n;i++){const x=(i+(j&1?.55:.12))*w/n,y=(j+.35)*H*1.05;if((i+j*2)%4===3){say(c,hallTitle,x,y+H*.40,H*.20,{weight:600,colour:'#d8d9e2',max:w/n*.74});continue}mark(c,x,y,H*.52,'#e9e9ee');say(c,'GP PARIS',x+H*.55,y+H*.40,H*.23,{weight:800,colour:'#e9e9ee',max:w/n*.74-H*.55})}
 }
 // What stands on the cube in the place of a face, before the rider has one.
 export const crest=(c:C,w:number,h:number)=>{
