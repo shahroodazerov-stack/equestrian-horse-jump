@@ -31,6 +31,7 @@ import {atHome,aside,slabs,under,yard,type Lid} from './real/yard'
 import {boardsAt} from './sponsors'
 import {mound,turfed} from './sward'
 import {paint} from './surfaces'
+import {panes} from './real/panes'
 import {passers} from './real/ways'
 
 const {sin,cos,PI,max,min,round,floor,abs,hypot}=Math
@@ -43,9 +44,12 @@ const steps=(a:number,b:number,n:number)=>Array.from({length:n+1},(_,i)=>a+(b-a)
 // Fifty metres of it stand between the lawn and the ring of sand, and one looks out on both sides: a base in white boards, a band of
 // glass between white posts, and over it cloth that is stretched from arch to arch.
 const long={x:36.1,z:12,L:25.5,d:14.4} as const
-function whiteHall(k:Work){
+function whiteHall(k:Work,s:Stage){
  const {b,low}=k,f=new Face(b,long.x,0,long.z,-PI/2),{L,d}=long,v=1.95,W=white(),bay=5.1,n=10
- f.box(paint('fibre',0x8d887d),-L,L,v-.16,v,-d+.3,-.3,'');for(const [g,o] of [[f,-.30],[f.turned(0,0,-d+.3,PI),0]] as const){for(let u=-L;u<L-.1;u+=low?bay:bay/2){const t=.95+.07*lot([round(u*3),o,30]);washed(b,[t,t,t*.985],()=>g.box(cloth(),u+.02,u+(low?bay:bay/2)-.02,.04,v-.02,o-.06,o,'kb'))}front(k,g,-L,L,v,v+2.35,o,W);for(let i=0;i<=n;i++){const u=-L+bay*i;g.box(W,u-.07,u+.07,0,v+2.9,o-.04,o+.16,'b')}}
+ f.box(paint('fibre',0x8d887d),-L,L,v-.16,v,-d+.3,-.3,'');for(const [g,o] of [[f,-.30],[f.turned(0,0,-d+.3,PI),0]] as const){for(let u=-L;u<L-.1;u+=low?bay:bay/2){const t=.80+.07*lot([round(u*3),o,30]),u1=u+(low?bay:bay/2),rows=low?1:9,rise=(v-.10)/rows;
+   // Boards a hand wide, painted every other spring: each has gone its own grey, the lowest are green and brown from the hose.
+   for(let i=0;i<rows;i++){const q=t*(.93+.12*lot([round(u*3),i+20*(o?1:0),31]))*(low?1:min(1,.62+.16*i));washed(b,[q,q*(i<2&&!low?1.0:.995),q*(i<2&&!low?.90:.975)],()=>g.box(paint('timber',0xf1efe8),u+.012,u1-.012,.06+i*rise,.06+(i+1)*rise-(low?0:.012),o-.055+(low?0:.010*(lot([round(u*3),i,32])-.5)),o+(low?0:.010*(lot([round(u*3),i,33])-.5)),'kb'))}
+   if(!low)g.box(paint('timber',0x3a372f),u+.02,u1-.02,.05,v-.04,o-.062,o-.05,'kb')}front(k,g,-L,L,v,v+2.35,o,W,low);for(let i=0;i<=n;i++){const u=-L+bay*i;g.box(W,u-.07,u+.07,0,v+2.9,o-.04,o+.16,'b')}}
  for(const e of [-1,1]){const g=f.turned(e*L,0,-d/2,e*PI/2);curtain(k,g,-d/2+.3,d/2-.3,.04,v+2.6,0,cloth(),2.4)}
  // Every arch is a pleat in the cloth, between them it hangs a hand lower.
  const top=(u:number,o:number)=>{const t=min(1,max(0,(.9-o)/(d+1.8))),p=((u+L)/bay)%1,e=min(p,1-p)*2;return v+2.55+3.05*sin(PI*t)**.82-.34*sin(PI*min(1,e))**.7*(.35+.65*sin(PI*t))}
@@ -53,6 +57,8 @@ function whiteHall(k:Work){
  skin(k,f,{us,os:steps(.9,-d-.9,low?6:14),h:(u,o)=>top(min(L-.01,max(-L,u)),o),cloth:cloth(),inner:paint('canvas',0xe4e1d8),tone:(u,_o)=>.95+.05*lot([floor((u+L)/bay),3,30])})
  for(let i=0;i<=n;i++){const u=-L+bay*i,m=low?5:10;for(let j=0;j<m;j++){const a=.7-(d+1.4)*j/m,c=.7-(d+1.4)*(j+1)/m;b.bar(W,f.at(u,top(-L,a)-.10,a),f.at(u,top(-L,c)-.10,c),.10,.14,false)}}
  b.bar(W,f.at(-L-.3,v+2.52,.86),f.at(L+.3,v+2.52,.86),.10,.16,false)
+ // One looks through it: tables, people who stand up, and the umbrella pines beyond the other glass.
+ if(!low)panes(aside(s),[{f,a:-L,c:L,v0:v+.08,v1:v+2.28,o:-.30},{f:f.turned(0,0,-d+.3,PI),a:-L,c:L,v0:v+.08,v1:v+2.28,o:0}],{dim:.24})
  dining(k,f,{u0:-L+1,u1:L-1,o0:-1.2,o1:-6.4,v,rows:low?1:2,w:1.8,gap:1.5,full:.86,seed:321,stand:.15,waiters:5,round:true});for(let i=0;i<(low?14:52);i++){const r=(j:number)=>lot([i,j,322]);k.person(...f.at(-L+1+(2*L-2)*r(1),v,-.75-.5*r(2)),false,f.yaw+.6*(r(3)-.5),'loge')}
  // At its southern end they built a landing with steps, and somebody always stands there with a telephone.
  const g=f.turned(-L-1.7,0,-2.4,0);g.box(paint('timber',0x9a8d78),-1.5,1.5,v-.15,v,-3,0,'b');stairs(k,g.at(0,0,1.9),g.at(0,v,0),1.6,alu());handrail(k,[g.at(-1.5,v,0),g.at(-1.5,v,-3),g.at(1.4,v,-3)],1.0,W);for(let i=0;i<4;i++)k.person(...g.at(-1+.62*i,v,-1.4-.4*lot([i,2,323])),false,f.yaw+(lot([i,1,323])-.5))
@@ -242,7 +248,7 @@ function* whole(asked:Stage){
  const s=atHome(asked,30)
  const lids:Lid[]=[{x:43.3,z:12,w:15.6,d:51.6,y:5},{x:43.4,z:-44,w:7,d:20.6,y:4.6},{x:42.8,z:59,w:6.4,d:20.4,y:3.4},{x:-27,z:-110.4,w:23,d:6,y:3},{x:-2.6,z:-105,w:29.4,d:9,y:3.2},{x:18.4,z:-97.4,w:14,d:6.4,y:3}],open=under(lids),f=s.floor
  const base=yard(s,351,open);ground(base.k);base.end();hedges(s);fanPalms(s,palms);yield
- const big=yard(s,352,open);whiteHall(big.k);big.end();yield
+ const big=yard(s,352,open);whiteHall(big.k,s);big.end();yield
  const right=yard(s,353,open);rightSide(right.k);right.end();yield
  const far=yard(s,354,open);tents(far.k);far.end();yield
  const left=yard(s,355,open);leftSide(left.k,s);const wind=flags(s,left.k,poles(),{wind:.5,force:1.15});heather(left.k,s);left.end();yield

@@ -52,7 +52,7 @@ const boughs=`float lot_(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973
    float bough(vec2 p){vec2 i=floor(p),o=p-i;o=o*o*(3.-2.*o);return mix(mix(lot_(i),lot_(i+vec2(1.,0.)),o.x),mix(lot_(i+vec2(0.,1.)),lot_(i+1.),o.x),o.y);}`
 // Where a place has built its own far view, the hills leave it free: degrees right of ahead and half its width.
 const views:Record<string,readonly [number,number]>={versailles:[.4,7.2],alula:[-83,11]}
-const behind=new Set(['chantilly','monaco'])
+const behind=new Set(['chantilly','monaco','ramatuelle','cascais','barcelona','falsterbo','vejer'])
 // Where the photographs of the show have a mountain higher than the survey sees it from the middle of the ring, because the houses under it stand
 // closer than the grid of the survey can tell: degrees right of ahead, half the width, how many times higher.
 const raised:Record<string,readonly [number,number,number]>={monaco:[177,52,1.25]}
@@ -86,12 +86,14 @@ const terraces=(night:boolean,last:boolean)=>`{float el=atan(ray.y/flat_),D_=exp
      float cliff=smoothstep(.05,.20,(bare-.60)+.55*(.76-N.y))*smoothstep(500.,900.,far_);
      vec3 stone=mix(vec3(.17,.155,.135),vec3(.46,.43,.37),clamp(.55*bough(m_*vec2(.21,.035)+5.)+.45*bough(m_*vec2(.07,.16)+9.)+.25*(bough(m_*.5)-.5),0.,1.))*(1.-.35*smoothstep(.62,.8,bough(m_*vec2(.4,.09)+2.)));
      cliff*=smoothstep(.66,.50,.65*bough(m_/19.+4.)+.35*bough(m_/7.+8.));albedo=mix(albedo,stone,cliff*.92);
+     // Where the distance takes its next step a house was cut in two along the slope: there it goes behind the trees.
+     float step_=fract(log2(far_)*2.),seam=smoothstep(.0,.09,step_)*smoothstep(1.,.91,step_);
      float quarter=smoothstep(.46,.66,.6*bough(m_/260.+7.)+.4*bough(m_/90.+31.))*exp(-max(0.,el*57.3-4.5)*.17)*smoothstep(420.,640.,far_)*(1.-.8*cliff);
      for(int k=0;k<3;k++){vec2 z_=vec2(47.-9.*float(k),27.-5.*float(k)),g_=m_/z_+float(k)*vec2(.37,.61),i=floor(g_),h=vec2(lot_(i+7.+float(k)*13.),lot_(i*1.3+51.)),e=vec2(lot_(i+91.),lot_(i*1.7+23.));
-      vec2 a_=(fract(g_)-.5-.4*(e-.5))*z_,w_=vec2(4.6+8.*h.y*h.y,3.0+4.2*e.x);float on=step(1.-.52*quarter,h.x);if(on<.5)continue;
+      vec2 a_=(fract(g_)-.5-.4*(e-.5))*z_,w_=vec2(4.6+8.*h.y*h.y,3.0+4.2*e.x);float on=step(1.-.52*quarter,h.x)*seam;if(on<.02)continue;
       float wall_=clamp(.5-max(abs(a_.x)-w_.x,abs(a_.y)-w_.y)/pix,0.,1.),roof_=clamp(.5-max(abs(a_.x)-w_.x-.5+(a_.y-w_.y)*1.4,abs(a_.y-w_.y-.9)-.9)/pix,0.,1.)*step(e.y,.75),floor_=step(.32,fract((a_.y+w_.y)/2.9));
       vec3 paint_=mix(vec3(.66,.62,.54),e.x<.25?vec3(.62,.44,.30):vec3(.74,.70,.62),h.y)*(.7+.5*e.y);float pane=step(.45,fract(a_.x/2.3+e.y))*step(.35,floor_)*(1.-smoothstep(.5,1.6,pix));
-      albedo=mix(albedo,vec3(.26,.13,.075)*(.8+.5*h.y),roof_);albedo=mix(albedo,paint_*(1.-.7*pane),wall_);N=normalize(mix(N,vec3(-ray.x/flat_,.55,-ray.z/flat_),max(wall_,roof_)));grown*=1.-max(wall_,roof_);
+      wall_*=on;roof_*=on;albedo=mix(albedo,vec3(.26,.13,.075)*(.8+.5*h.y),roof_);albedo=mix(albedo,paint_*(1.-.7*pane),wall_);N=normalize(mix(N,vec3(-ray.x/flat_,.55,-ray.z/flat_),max(wall_,roof_)));grown*=1.-max(wall_,roof_);
       // The garden's own trees stand before the lower half of it.
       ${night?`for(int j=0;j<2;j++){vec2 t_=vec2(lot_(i+float(j)*5.+3.),lot_(i+float(j)*9.+61.));if(t_.x>${last?'.62':'.8'})continue;vec2 b_=a_-vec2((t_.x*3.2-1.)*w_.x*1.3,-w_.y+(t_.y*1.6)*w_.y);float s_=max(.55,pix*.62);
        lights_+=exp(-dot(b_,b_)/(s_*s_))*mix(vec3(1.,.74,.44),vec3(.95,.93,.86),step(.45,t_.y))*(.35+1.1*lot_(i+float(j)*3.+33.))*min(1.,1.5/(s_*s_))*${last?'.85':'1.3'};}`:''}

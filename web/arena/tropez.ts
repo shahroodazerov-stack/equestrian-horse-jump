@@ -16,7 +16,7 @@ import {cable,crane,crewCorner,edge,gear,mike,press,remote,speaker,steward,tap,t
 import {sails} from './real/sails'
 import {hallScreen} from './real/screen'
 import {scaffoldStand} from './real/truss'
-import {atHome,flat,slabs,under,yard,type Lid} from './real/yard'
+import {aside,atHome,flat,slabs,under,yard,type Lid} from './real/yard'
 import {today,type Stage} from './real/stage'
 import {lamp} from '../bulbs'
 import type {P3} from './body'
@@ -28,6 +28,7 @@ import type {Setting} from './places'
 import type {Plant} from '../groves'
 import {houseOf,letter} from './sponsors'
 import {paint} from './surfaces'
+import {panes} from './real/panes'
 import {passers} from './real/ways'
 
 const {sin,cos,PI,max,min,round,floor,abs,hypot}=Math
@@ -61,7 +62,9 @@ function stand(k:Work,s:Stage,part:number){
  const mid=(a:number,c:number)=>f.at((a+c)/2,0,0)
  if(box){const p=mid(-w/2,-w/2+box);scaffoldStand(k,{x:p[0],z:p[2],yaw:PI/2,w:box,rows:3,seat:shell,full:.96,seed:81,skirt:navy,first:.95,up:.34,back:.80})
   const g=new Face(b,...f.at(-w/2+box/2,0,-2.75),PI/2),W=box/2-.1;deck(k,g,{u0:-W,u1:W,d:4.4,h:2.15,top:paint('fibre',0x8b857a),skirt:navy,sides:'frkl'});g.box(blue(),-W,W,2.0,2.95,0,.07,'');for(const o of [0,-4.4])for(let i=0;i<=4;i++)g.box(white(),-W+2*W*i/4-.05,-W+2*W*i/4+.05,2.15,4.75,o-.05,o+.05,'bt')
-  front(k,g,-W,W,2.95,4.6,0,white());for(const e of [-1,1])front(k,g.turned(e*W,0,-2.2,e*PI/2),-2.2,2.2,2.2,4.6,0,white());curtain(k,g.turned(0,0,-4.4,PI),-W,W,2.2,4.7,.02,pvc(),1.25);g.box(paint('sheet',0xe9e9e4),-W-.1,W+.1,4.62,4.74,-4.5,.12,'')
+  front(k,g,-W,W,2.95,4.6,0,white(),low);for(const e of [-1,1])front(k,g.turned(e*W,0,-2.2,e*PI/2),-2.2,2.2,2.2,4.6,0,white(),low);
+  if(!low)panes(aside(s),[{f:g,a:-W,c:W,v0:3.0,v1:4.55,o:0},...[-1,1].map(e=>({f:g.turned(e*W,0,-2.2,e*PI/2),a:-2.2,c:2.2,v0:2.25,v1:4.55,o:0}))],{dim:.30})
+  curtain(k,g.turned(0,0,-4.4,PI),-W,W,2.2,4.7,.02,pvc(),1.25);g.box(paint('sheet',0xe9e9e4),-W-.1,W+.1,4.62,4.74,-4.5,.12,'')
   const face=k.print.face('name on the box',900,100,(c,W_,h)=>{c.fillStyle='#1a2747';c.fillRect(0,0,W_,h);letter(c,houseOf(s.site),W_,h,.5,.8)});k.print.quad(g.at(-W+.2,2.06,.08),g.at(W-.2,2.06,.08),g.at(W-.2,2.9,.08),g.at(-W+.2,2.9,.08),face)
   for(let i=0;i<9;i++)k.person(...g.at(-W+.6+(2*W-1.2)*lot([i,1,81]),2.15,-.6-3*lot([i,2,81])),false,PI/2+.6*(lot([i,3,81])-.5),'loge')}
  const a=-w/2+box+(box?.3:0),c=w/2,p=mid(a,c);scaffoldStand(k,{x:p[0],z:p[2],yaw:PI/2,w:c-a,rows:7,seat:shell,full:[.95,1,.9][part],seed:83+part,skirt:navy,first:.95,up:.34,back:.80,aisles:c-a>16?[-(c-a)*.24,(c-a)*.26]:[0]})
