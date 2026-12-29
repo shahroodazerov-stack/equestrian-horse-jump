@@ -161,7 +161,7 @@ export const spots:Record<string,Spot>={
  cascais:{plate:16,turn:0,sun:[92,44],sand:[.65,.65,.67],rig:day(5.8,[1.05,1,.94],1.15,1.66,.0004,{relief:1,glare:1.1,even:.5,round:1.1,milk:.15}),clouds:false,mood:{most:.90,nook:.45,blue:176,film:[.50,.85,.036,.88],contrast:1.12,fill:.62,open:1.20,sky:1.0,canopy:[1.55,1.6,1.5,.003],sap:[1.02,1,1.4]}},
  // Two hours before sunset in March, the wind off the strait: pale blue with a few small clouds low over the wood, as on nine of
  // its photographs (0204, 0207, 0304). The thin cloud of plate 35, seen away from its sun, was slate and brown and looked like smoke.
- vejer:{plate:43,turn:-25,sun:[50,27],rig:day(5.6,[1.12,1,.84],1.35,1.60,.0005,{relief:1,glare:1.25,even:.6,round:1.05,milk:.12}),clouds:false,mood:{most:.90,nook:.45,blue:200,film:[.50,.85,.036,.87],contrast:1.10,open:1.20,fill:.72,sky:1.05,canopy:[1.5,1.3,1.5,.003],sap:[1.02,1,1.4]}},
+ vejer:{plate:51,turn:0,sun:[46,28],rig:day(5.6,[1.12,1,.84],1.35,1.60,.0005,{relief:1,glare:1.8,even:.35,round:1.05,milk:.14,body:2.2}),clouds:false,mood:{most:.90,nook:.45,blue:200,film:[.50,.85,.036,.87],contrast:1.10,open:1.20,fill:.72,sky:1.05,canopy:[1.5,1.3,1.5,.003],sap:[1.02,1,1.4]}},
  // Three in the afternoon in the first week of October: the sun stands over the grandstand, no cloud, pale sand and a dark hedge.
  barcelona:{plate:16,turn:0,sun:[72,39],sand:[.56,.55,.555],rig:day(5.8,[1.06,1,.92],1.5,1.70,.0004,{relief:1,glare:1.1,even:.5,round:1.1,milk:.48}),clouds:false,mood:{most:.90,nook:.45,blue:186,film:[.50,.85,.036,.86],contrast:1.08,fill:.76,open:1.22,sky:1.0,canopy:[1.45,1.8,2.4,.003],sap:[1.0,1,1.35]}},
 }
@@ -258,7 +258,7 @@ nights.barcelona={plate:61,turn:0,sun:[125,8],sand:[.785,.79,.60],rig:{sun:0,sky
 nights.cascais={plate:61,turn:0,sun:[128,8],rig:{sun:0,sky:.26,haze:.0004,disc:false,pale:.2},row:'blue',mood:{open:.80,fill:.26,contrast:1.12,sky:.30,balance:[.955,1.01,1.07]},floods:floods.cascais}
 // Monaco rides its Grand Prix half an hour after the sun has gone behind the Tete de Chien. In the photographs of those evenings the sky is
 // deep blue with the last light under thin cloud over the hill, the town a dark slope full of windows, and the ring the only bright thing.
-nights.monaco={plate:62,turn:0,sun:[124,10],sand:[.70,.70,.635],dusk:true,rig:{sun:0,sky:.50,haze:.0004,disc:false,pale:.3},row:'blue',mood:{open:.68,fill:.26,contrast:1.12,sky:.56,balance:[.99,1,.99],canopy:[2.6,2.8,2.6,.02]},floods:floods.monaco}
+nights.monaco={plate:62,turn:0,sun:[124,10],sand:[.70,.70,.635],dusk:true,rig:{sun:0,sky:.50,haze:.0004,disc:false,pale:.3},row:'blue',mood:{most:1.4,open:.68,fill:.26,contrast:1.12,sky:.39,balance:[.99,1,.99],canopy:[2.6,2.8,2.6,.02]},floods:floods.monaco}
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}

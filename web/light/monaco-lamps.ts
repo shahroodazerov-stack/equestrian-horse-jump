@@ -22,7 +22,7 @@ export const evening=():LampOf[]=>{
  // The lamps on the truss beside the gate stand open to the back: white rails, the hem of the tent and the first tables have it from them.
  for(const [x,z,ax] of [[-4,34,20],[30,38,14]] as const)out.push({at:[x,11,z],aim:[ax,5.5,61],power:.045,beam:46,field:88,kelvin:5400,size:.6,reach:52})
  // The way into the ring is lit from inside like a shop window.
- for(const o of [-2.6,-6.8])put([27.2-4.1,2.5,61.9-o],.0120,{kelvin:2150,reach:8})
+ for(const o of [-2.6,-6.8])put([27.2-4.1,2.5,61.9-o],.0064,{kelvin:2150,reach:8})
  // The house at the other end.
  const h=line([-24.6,-9.2],[-5.6,-18.2]);for(const u of [2.6,7.8,13,18.2]){put(h.at(u,2.7,-2.4),.0026,{kelvin:2800,reach:9});if(u<14)put(h.at(u,6.6,-3.4),.0110*(u<5?1.5:.6),{tint:red,reach:11});put(h.at(u,6.2,-1.0),.0040,{kelvin:2900,reach:8})}
  // The great stand over the road: a bank of red under the ridge of every second bay, and white over each row of tables.
