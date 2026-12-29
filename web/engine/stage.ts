@@ -13,6 +13,7 @@ declare module './engine'{interface Exports{
  eq_hang(cloths:number,count:number,columns:number,rows:number,seconds:number,positions:number,normals:number):void
  eq_grass_find(look:number,known:number,cells:number,out:number,most:number,missing:number,room:number):number
  eq_ripple(rest:number,room:number,splashes:number,count:number,seconds:number,corners:number,positions:number,normals:number,colours:number):number
+ eq_spray(plumes:number,count:number,damp:number,grain:number,out:number,room:number):number
  eq_rows_in_sight(balls:number,count:number,front:number,view:number,room:number):number
  eq_rows_balls(matrices:number,count:number,world:number,shape:number,more:number,balls:number):void
 }}
@@ -163,4 +164,11 @@ export function rowsInSight(e:Engine,balls:Float32Array,all:number,front:number,
 export function ballsOfRows(e:Engine,matrices:Float32Array,n:number,world:ArrayLike<number>,shape:ArrayLike<number>,more:number,balls:Float32Array){
  const b=room(e,80+80*n),f=b.f32,out=20+16*n;f.set(world);f.set(shape,16);f.set(matrices.subarray(0,16*n),20)
  e.x.eq_rows_balls(b.at+80,n,b.at,b.at+64,more,b.at+4*out);balls.set(f.subarray(out,out+4*n))
+}
+// The sand that hoofs throw up (web/spray.ts). Eleven numbers for each plume lie in `plumes`, the first two and the last whole ones.
+export const plumeSize=11
+export function sprayed(e:Engine,plumes:Float32Array,count:number,damp:number,grain:readonly number[],matrices:Float32Array,colours:Float32Array,first:number,most:number){
+ const at=12+4*plumeSize*count,b=room(e,at+76*most),f=b.f32;f[0]=grain[0];f[1]=grain[1];f[2]=grain[2];b.u8.set(new Uint8Array(plumes.buffer,0,at-12),12)
+ const n=e.x.eq_spray(b.at+12,count,damp,b.at,b.at+at,most),from=at/4
+ matrices.set(f.subarray(from,from+16*n),16*first);colours.set(f.subarray(from+16*most,from+16*most+3*n),3*first);return n
 }

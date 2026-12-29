@@ -178,7 +178,7 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
  })
  const far=new T.InstancedMesh(new T.PlaneGeometry(.30,.30).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:stamp,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),8192)
  far.frustumCulled=false;far.count=0;far.name='Compacted sand';sc.add(far)
- const matrix=new T.Matrix4(),previous:number[]=[]
+ const previous:number[]=[]
  const core=engine(),tiles=core&&sandTiles(core,capacity,segments,step,x0,v0,p,normal,color)
  if(tiles)g.addEventListener('dispose',()=>tiles.free())
  // Retain one height field per resident patch. Only rim patches need
@@ -204,25 +204,29 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
   if(bed&&!bed.told)bed.press(m.x,-m.v,sin(m.dir),-cos(m.dir),(front?.60:.52)+.22*pace+(m.landing?.22:0),.012+.035*pace+(m.landing?.03:0),!!m.landing)
  }
 
+ // Every picture asks again which tiles are near. What it needs for that is kept, so that nothing has to be thrown away.
+ type Near={key:number,d:number}
+ const newer=(bin:readonly {revision:number}[],than:number)=>{for(let k=0;k<bin.length;k++)if(bin[k].revision>than)return true;return false}
+ const pool:Near[]=[],near:Near[]=[],adding:Near[]=[],old=new Set<number>(),active=new Map<number,number>(),held=new Set<number>()
  function update(x:number,v:number,tick=Infinity){
   if(jumping&&grid.advance(tick))dirty=true
   x=Math.round(x*12.5)*.08;v=Math.round(v*12.5)*.08
   if(!dirty&&x===px&&v===pv)return
   dirty=false;px=x;pv=v
   const radius=low?3.45:5.8
-  const near:{key:number,d:number}[]=[]
+  near.length=0
   for(const key of grid.tiles.keys()){
-   const d=Math.hypot((key%nx+.5)*size-x0-x,(Math.floor(key/nx)+.5)*size-v0-v)
-   if(d<radius+.33)near.push({key,d})
+   const u=(key%nx+.5)*size-x0-x,w=(Math.floor(key/nx)+.5)*size-v0-v,far=u*u+w*w
+   if(far<(radius+.33)**2){const d=sqrt(far),q=pool[near.length]??={key,d};q.key=key;q.d=d;near.push(q)}
   }
   if(near.length>capacity)near.sort((a,b)=>a.d-b.d||a.key-b.key)
   reach=min(radius,(near[capacity]?.d??Infinity)-.32)
-  const fade=(u:number,w:number)=>smooth((reach-Math.hypot(u-x,w-v))/1.18)
-  const selected=near.filter(cell=>cell.d<=reach+.30)
-  const old=new Set(previous)
-  const active=new Map(selected.map(t=>[t.key,t.d]))
-  const held=new Set(cache.slice(0,selected.length).map(slot=>slot.key))
-  const adding=selected.filter(t=>!held.has(t.key))
+  const fade=(u:number,w:number)=>smooth((reach-sqrt((u-x)**2+(w-v)**2))/1.18)
+  let chosen=0;for(const q of near)if(q.d<=reach+.30)near[chosen++]=q
+  old.clear();for(const key of previous)old.add(key)
+  active.clear();held.clear();adding.length=0
+  for(let k=0;k<chosen;k++){active.set(near[k].key,near[k].d);held.add(cache[k].key)}
+  for(let k=0;k<chosen;k++)if(!held.has(near[k].key))adding.push(near[k])
   let changes=false
   for(const key of previous)if(!active.has(key)){
    const cell=base(key)
@@ -231,9 +235,9 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
   let uploads=false
   // The renderer consumes pending ranges after upload. A second
   // update before the draw must keep every earlier write.
-  for(let slot=selected.length;slot<previous.length;slot++)cache[slot].key=-1
-  previous.length=selected.length
-  for(let slot=0;slot<selected.length;slot++){
+  for(let slot=chosen;slot<previous.length;slot++)cache[slot].key=-1
+  previous.length=chosen
+  for(let slot=0;slot<chosen;slot++){
    const info=cache[slot],key=active.has(info.key)?info.key:adding.pop()!.key,d=active.get(key)!
    previous[slot]=key
    if(!old.has(key)){
@@ -244,7 +248,7 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
    const full=d<=reach-1.53
    // Refresh on the final release sample too, including skipped
    // ticks and reverse seeks. Adjacent tiles share stamp revisions.
-   const moved=info.key!==key,refresh=moved||info.stampCount!==bin.length||(jumping&&bin.some(m=>m.revision>info.revision))
+   const moved=info.key!==key,refresh=moved||info.stampCount!==bin.length||(jumping&&newer(bin,info.revision))
    info.revision=grid.revision
    if(!refresh&&full&&info.complete)continue
    const a=key%nx,b=Math.floor(key/nx),left=a*segments,top=b*segments
@@ -297,8 +301,11 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
   for(const m of grid.impressions){
    if(sheet?.w&&max(abs(m.x-sheet.x),abs(-m.v-sheet.y))<sheet.z-1.2)continue
    if(fade(m.x,m.v)>=1||far.count>=8192)continue
-   matrix.makeRotationY(-Math.atan2(m.s,m.c)).setPosition(m.x,.0006,-m.v);const e=matrix.elements,at=16*far.count++
-   if(lie[at]!==fround(e[0])||lie[at+2]!==fround(e[2])||lie[at+12]!==fround(e[12])||lie[at+14]!==fround(e[14])){matrix.toArray(lie,at);fresh=true}
+   // Turned the way of the hoof. Written out, because a long round leaves thousands of them.
+   const at=16*far.count++,c=fround(m.c),s=fround(m.s),px=fround(m.x),pz=fround(-m.v)
+   if(lie[at]!==c||lie[at+2]!==s||lie[at+12]!==px||lie[at+14]!==pz){
+    lie[at]=lie[at+10]=c;lie[at+2]=s;lie[at+8]=-s;lie[at+5]=lie[at+15]=1;lie[at+12]=px;lie[at+13]=.0006;lie[at+14]=pz;fresh=true
+   }
   }
   // There is room for eight thousand, and mostly a hundred lie there. Only those go to the card, and only when one is new.
   if(fresh){const a=far.instanceMatrix,to=Math.max(16*far.count,a.updateRanges[0]?.count??0);a.clearUpdateRanges();a.addUpdateRange(0,to);a.needsUpdate=true}
