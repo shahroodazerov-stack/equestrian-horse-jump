@@ -79,8 +79,8 @@ export const skirts:Record<string,readonly [number,number,string]>={
  'lime0+':[12.52,7.92,'068dzzzzzzzz06bzzzzzzzzz06azzzzzzzzz077zzzzzzzzz057jzzzzzzzz05agzzzzzzzz058fzzzzzzzz05czzzzzzzzz06bczzzzzzzz06adzzzzzzzz07bgzzzzzzzz079dkzzzzzzz'],
  'lime1+':[11.45,7.97,'058jzzzzzzzz078fzzzzzzzz078dzzzzzzzz099dzzzzzzzz07czzzzzzzzz079ezzzzzzzz08agzzzzzzzz07ddzzzzzzzz07aezzzzzzzz06adzzzzzzzz06azzzzzzzzz06bhzzzzzzzz'],
  'giant4b':[12.83,10.14,'0c988mzzzzzz0ccczzzzzzzz0bbbzzzzzzzz0bbczzzzzzzz0efzzzzzzzzz0ggzzzzzzzzz0ggmzzzzzzzz0eeezzzzzzzz0gdefzzzzzzz0cccizzzzzzz0edaabzzzzzz0b888ezzzzzz'],
- 'birch8+':[14.07,8.68,'0gggzzzzzzzz0eglzzzzzzzz0eiozzzzzzzz0aczzzzzzzzz0aazzzzzzzzz0bbzzzzzzzzz0cczzzzzzzzz0dhzzzzzzzzz0hhpzzzzzzzz0hhhzzzzzzzz0hggzzzzzzzz0ggfqzzzzzzz'],
- 'birch9+':[10.53,7.49,'08bzzzzzzzzz0aczzzzzzzzz08hzzzzzzzzz08amzzzzzzzz09bmzzzzzzzz099izzzzzzzz099fzzzzzzzz0bbzzzzzzzzz0bdzzzzzzzzz07dzzzzzzzzz07czzzzzzzzz089zzzzzzzzz'],
+ 'birch8+':[14.07,8.68,'0fffzzzzzzzz0efkzzzzzzzz0binzzzzzzzz0abzzzzzzzzz0aazzzzzzzzz0abzzzzzzzzz0bchzzzzzzzz0cgzzzzzzzzz0bgjzzzzzzzz0gggzzzzzzzz0gggzzzzzzzz0gfffzzzzzzz'],
+ 'birch9+':[10.53,7.49,'08azzzzzzzzz08azzzzzzzzz078zzzzzzzzz079kzzzzzzzz079hzzzzzzzz088ezzzzzzzz098ezzzzzzzz0bbzzzzzzzzz0bbzzzzzzzzz07dzzzzzzzzz07bzzzzzzzzz079zzzzzzzzz'],
  'poplar5+':[15.61,7.49,'0hjzzzzzzzzz0hlzzzzzzzzz0ijzzzzzzzzz0hhzzzzzzzzz0gizzzzzzzzz0giuzzzzzzzz0gimzzzzzzzz0flxzzzzzzzz0flzzzzzzzzz0gmuzzzzzzzz0hnuzzzzzzzz0hlzzzzzzzzz'],
  'poplar6+':[16.32,6.18,'0aizzzzzzzzz0bozzzzzzzzz0cpzzzzzzzzz0bfhzzzzzzzz0bghzzzzzzzz0cgpzzzzzzzz0aezzzzzzzzz09kzzzzzzzzz09czzzzzzzzz0agzzzzzzzzz09gzzzzzzzzz09fzzzzzzzzz']
 }
