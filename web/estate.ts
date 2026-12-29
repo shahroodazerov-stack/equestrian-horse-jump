@@ -576,8 +576,8 @@ ${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one
    if(fall<g.steep*(.8+.5*r())||fall>1.2||y<(g.over??2)||pave(x,z)>.3&&fall<.38&&!(g.rich&&r()<.4)||shore(x,z)>-4||!free(x,z)||taken.some(b=>within(b.p,x,z)))continue
    const k=r(),h=low_(x,z,y,k<.34?1.6+2.6*r():4.2+5.2*r()),bush=k<.34||h<3.6,spire=k>=.44&&k<.44+(g.spires??.06);if(h<1)continue
    // Holm oak and mastic that wind and shears keep low are crowns without a trunk: the tree stands in the ground up to its lowest leaves.
-   if(bush&&g.low){const H=1.9*h+1.2;plan.push({kind:'olive',name:g.low[Math.floor(r()*g.low.length)],x,y:y-H*.46,z,w:H*(.78+.30*r()),h:H,yaw:r()*6.283,tint:.52+r()*.42});continue}
-   plan.push({kind:bush?'scrub':k<.44?'pine':spire?'cypress':'olive',x,y:y-.4,z,w:h*(bush?1.1:k<.44?.8:spire?.24:.66+.3*r()),h:spire?h*1.3:h,yaw:r()*6.283,tint:.62+r()*.5})
+   if(bush&&g.low){const H=1.9*h+1.2;plan.push({kind:'olive',name:g.low[Math.floor(r()*g.low.length)],x,y:y-H*.46,z,w:H*(.78+.30*r()),h:H,yaw:r()*6.283,tint:.52+r()*.42,dye:g.dye});continue}
+   plan.push({kind:bush?'scrub':k<.44?'pine':spire?'cypress':'olive',x,y:y-.4,z,w:h*(bush?1.1:k<.44?.8:spire?.24:.66+.3*r()),h:spire?h*1.3:h,yaw:r()*6.283,tint:.62+r()*.5,dye:g.dye})
   }
  }
  for(const p of region.plants??[])if(!low||p.kind!=='scrub')plan.push({...p,y:p.on??p.at??lie(p.x,p.z)+(p.up??0)-.12})

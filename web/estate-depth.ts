@@ -56,7 +56,7 @@ export function frontage(put:Put,f:Front){
   else pier(first?.15:end?L-.15:u,.3,pale,0,first?2:end?1:3)
  }
  // What stands at the edge of the floor, flat by flat.
- const kr=shut>2.5?.9:shut>1.5?.6:shut>.5?.1:own*.8,metal=new T.Color(.52,.52,.53),pane=new T.Color(.200,.225,.230),choice=awn>.5?awn:floor(lot(seed,7)*9),some=awn>7.5?.06:awn>.5?.27:.18
+ const kr=shut>2.5?.9:shut>1.5?.6:shut>.5?.1:own*.8,metal=new T.Color(.52,.52,.53),/* Panes of smoked glass with the room behind them: 86, 91, 105 for the front as a whole on 0183 of Monaco. */pane=new T.Color(.285,.300,.305),choice=awn>.5?awn:floor(lot(seed,7)*9),some=awn>7.5?.06:awn>.5?.27:.18
  for(let c=0;c<rows;c++)for(let k=floor(u0/w+.02);k<cols&&k*w<u1-.02;k++){
   const a=max(u0,k*w),b=min(u1,(k+1)*w),q=(i:number)=>lot(seed*31,c+1.5,k+2.5,i),v=c*s+edge,room=s-edge,head=(c+1)*s-(c===rows-1?.36:.03),mid=(a+b)/2,t=.93+.12*q(1)
   if(kin===front.frame){band(a+.15,b-.15,v,v+.86,-.16,tone(tint,t),f.layer);if(near)band(a+.15,b-.15,v+.86,v+.92,-.14,metal);continue}
