@@ -10,7 +10,7 @@ const W=4096,H=1024
 // Where each picture lies: x, y, width, height in dots, and how many metres a strip is long before it begins again.
 const at:Record<string,readonly [number,number,number,number,number]>={
  ring:[0,0,4096,248,32.2],wall:[0,252,4096,160,36.3],blue:[0,416,4096,56,38.4],plain:[0,416,4096,56,38.4],
- big:[0,480,1500,540,0],gable:[1510,480,720,300,0],name:[2240,480,1180,420,0],pink:[3430,480,200,150,0],aqua:[3640,480,200,150,0]}
+ big:[0,480,1500,540,0],gable:[1510,480,720,300,0],name:[2240,480,1180,420,0],pink:[3430,480,200,150,0],aqua:[3640,480,200,150,0],desk:[3430,650,640,90,0],desks:[3430,744,640,90,0]}
 // One square field of the pattern.
 function motif(c:Pen,k:number,s:number,a:string,b:string,r:()=>number){
  c.fillStyle=a;c.fillRect(0,0,s,s);c.fillStyle=b
@@ -32,6 +32,11 @@ function strip(c:Pen,h:number,ground:readonly string[],ink:readonly string[],eve
   else{const n=3+Math.floor(r()*4);for(let k=0;k<n;k++){const big=r()<.22,s=big?h:h/2,A=ground[Math.floor(r()*ground.length)];for(let i=0;i<(big?1:4);i++){const b=ink[Math.floor(r()*ink.length)];c.save();c.translate(x+(i%2)*s,Math.floor(i/2)*s);motif(c,Math.floor(r()*7),s+.5,A,b===A?pale:b,r);c.restore()}x+=h}}
  }
 }
+// Cloth before the desks of the reporters: a dark blue hem with white kerchiefs, and under it one long run from aqua to lilac.
+function hem(c:Pen,w:number,h:number,from:string,to:string,r:()=>number){
+ const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,from);g.addColorStop(1,to);c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#123f66';c.fillRect(0,0,w,h*.38)
+ for(let x=w*.03;x<w;x+=w*(.09+.12*r())){const q=w*(.02+.03*r());c.fillStyle='rgba(236,240,246,.85)';c.beginPath();c.moveTo(x,h*.20);c.lineTo(x+q,h*(.38+.10*r()));c.lineTo(x+q*2.2,h*.22);c.lineTo(x+q,h*.30);c.fill()}
+}
 const art:Record<string,(c:Pen,w:number,h:number)=>void>={
  ring:(c,_,h)=>strip(c,h,[petrol,teal,royal,navy],[aqua,petrol,teal,royal,navy,teal,aqua,pale],2,rand(5)),
  wall:(c,_,h)=>strip(c,h,[navy,royal,petrol],[teal,aqua,royal,petrol,teal,lilac],3,rand(9)),
@@ -43,6 +48,8 @@ const art:Record<string,(c:Pen,w:number,h:number)=>void>={
  gable:(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#1597a0');g.addColorStop(1,'#1c7fa6');c.fillStyle=g;c.fillRect(0,0,w,h);word(c,'VERSAILLES',w/2,h*.62,h*.17,white,.14,'center');word(c,'ÉTOILE ROYALE',w/2,h*.82,h*.09,pale,.14,'center')},
  name:(c,w,h)=>{c.fillStyle='#147c86';c.fillRect(0,0,w,h);c.fillStyle='#116a76';for(let i=0;i<14;i++)c.fillRect(0,h*i/14,w,h/28);c.fillStyle='rgba(124,207,212,.8)';c.fillRect(0,0,w,h*.035);word(c,'VERSAILLES',w/2,h*.60,h*.21,white,.16,'center')},
  pink:(c,w,h)=>{c.fillStyle=pink;c.fillRect(0,0,w,h);c.fillStyle='#fff';c.beginPath();c.arc(w*.5,h*.5,h*.30,0,7);c.fill();c.fillStyle=navy;c.beginPath();c.moveTo(w*.40,h*.36);c.lineTo(w*.64,h*.5);c.lineTo(w*.40,h*.64);c.fill()},
+ desk:(c,w,h)=>hem(c,w,h,'#6fd0d2','#58bcc4',rand(11)),
+ desks:(c,w,h)=>hem(c,w,h,'#8fd3dc','#d3a3d8',rand(12)),
  aqua:(c,w,h)=>{c.fillStyle=aqua;c.fillRect(0,0,w,h);c.save();motif(c,1,h,aqua,teal,rand(2));c.translate(h,0);motif(c,6,w-h,aqua,petrol,rand(4));c.restore()}
 }
 export class Cloths extends Sheet{constructor(low:boolean){super({wide:W,high:H,at,art,cut:['big','gable']},low)}}
