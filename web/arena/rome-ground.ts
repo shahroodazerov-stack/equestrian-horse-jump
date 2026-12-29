@@ -72,19 +72,20 @@ const oaks=[-107,66,4.4,13,-88,74.5,5,14,-19,66.5,1.9,5.2,-9,68.5,1.6,4.4,56,105
  98,-46,6.2,16,91,-43,5.6,15,82,-67,6.4,16,93,-66,7,18,101,-71,6.2,16,111,-68,7,17,116,-60,6.2,16,113,-80,7.2,18,85,-79,6.2,16,103,-85,6.4,17,109,-91,6.2,16,75,-92,6.4,15,83,-96,6.4,16,72,-107,5.4,15,85,-106,7,17,105,-104,7,17,122,-103,7,17,125,-88,6.2,16,60,-104,4.2,12,
  104,-34,5,15,108,-26,6.2,17,113,-14,5.6,16,106,-15,4.6,14,112,-2,6,17,107,8,5,15,113,20,6.4,17,106,29,5.6,16,115,36,6,17,121,8,6.4,17,122,-22,6.4,18,122,28,6,17,120,46,6.4,17,125,-40,7,18,113,-44,5.6,15,120,-54,6.4,16,100,37,4.6,13]
 // Behind the terrace of the clock house the park is light: planes and limes in the green of May, the sun in their crowns.
-const fresh=[-67,96,5.5,14,-70,110,9,17,-95,94,6.4,15,-103,108,6.4,16,-88,112,6.4,15,-58,103,5.6,14,-79,101,6,15,-111,86,6,14,-99,80,5.2,13,-60,119,7,17,-82,124,7.4,18,-104,124,7,17,-48,116,6.4,16,-97,69,4.4,11]
+const fresh=[-67,96,5.5,14,-70,110,9,17,-95,94,6.4,15,-103,108,6.4,16,-88,112,6.4,15,-58,103,5.6,14,-79,101,6,15,-111,86,6,14,-99,80,5.2,13,-60,119,7,17,-82,124,7.4,18,-104,124,7,17,-48,116,6.4,16,-97,69,4.4,11,
+ -50,74,4.6,11.5,-57,88,5.4,13.5,-48,96,5,12.5,-39,99,5.2,14,-63,79,4.4,11,-71,92,5.2,13,-33,104,6,15,2,84,5,12,-2,72,3.2,8.5,17,72,4.2,11,28,76,4.8,12.5,36,70,3.8,10,57,84,4.8,12,-76,108,5.4,14,-66,105,5,12.5]
 // Planes and limes on both sides of the road, holm oaks behind it.
 const avenue=[-103,-108,9,-101,-96,10,-102,-84,9.6,-100.5,-78,8.6,-102,-72,10,-104,-65,10,-103,-46,10.4,-104,-32,11,-103.5,-20,11.5,-104,-8,11,-103,3,12,-104,14,11,-103,26,11.6,-104,38,11,-103,54,11.6,-106,79,12,-105,90,12,-106,101,12,-91,-59,9,-92,-71,10,-92,-101,11]
 const wall=(r:()=>number)=>{const p:number[]=[];for(let t=-112;t<118;t+=7.4)for(let k=0;k<2;k++){const s=-113-k*8-4*r(),T=t+5*(r()-.5);if(T>22&&T<48&&s<-114)continue;p.push(s,T,4.4+2*r(),13.5+4.5*r()+k*1.5)}return p}
 // Holm oaks are greyer and browner than an oak in the north. On the flat crowns of the pines the sun lies nearly white.
-const hue:Partial<Record<Plant['kind'],readonly [number,number,number]>>={olive:[1.03,.96,.93],cypress:[1.0,1.0,.90]}
+const hue:Partial<Record<Plant['kind'],readonly [number,number,number]>>={olive:[1.34,1.30,.90],cypress:[.84,1.0,.62],pine:[2.30,2.20,1.70]}
 // Seen from the road: old pines and cypresses that stand by themselves on the rise behind the wood and look over all of it.
 // [s, t, height, width], the taller half of them bare up to the crown.
 const above=[126,46,29,13,131,41,30,11,133,26,33,10.5,128,6.5,30,10,131,-13,30,10,133,-55,30,12,128,-66,29,14,126,-75,28,13],dark=[129,-32,30,5.4,131,-37.5,27,4.6,133,-42,32,5.2]
 export function trees(){
  const list:(Omit<Plant,'y'>&{up?:number})[]=[],r=rand(1932),d=()=>0,put=(kind:Plant['kind'],name:string,s:number,t:number,h:number,w:number,tint:number,lean=0)=>{const [x,z]=at(s,t);list.push({kind,name,x,z,h,w:w/2,yaw:r()*6.283,tint,lean,up:0,dye:hue[kind]});return d}
  // The two broad ones on the side of the public stand before the wood and are nearly black against the light.
- cypresses.forEach(([s,t,h,w,n])=>put('cypress',n,s,t,h,w,(h>26&&s>0?.50:1.02)+(h>26&&s>0?.08:.32)*r()))
+ cypresses.forEach(([s,t,h,w,n])=>{put('cypress',n,s,t,h,w,1.02+.32*r());if(h>26&&s>0)list.at(-1)!.dye=h>29?[.34,.37,.24]:[.50,.56,.42]})
  const P=['roman5','roman1','roman4','roman0'],O=['oak1+','oak0+','oak2+']
  for(let i=0;i<pines.length;i+=4){const [s,t,q,h]=pines.slice(i,i+4),n=h>21.5?(i/4)%2?'roman0':'roman2':h<15.5?(i/4)%2?'roman3':'roman4':P[(i/4)%4];put('pine',n,s,t,h*(.94+.08*r()),2.42*q,.86+.26*r())}
  for(let i=0;i<oaks.length;i+=4){const [s,t,q,h]=oaks.slice(i,i+4);put('olive',O[(i/4)%3],s,t,h*(.94+.12*r()),2*q,.40+.22*r())}
@@ -109,7 +110,7 @@ export function ground(sc:Parameters<typeof lie>[0],rail:Walk,low:boolean){
  lines.push(rim)
  const all=trees(),r=rand(77),poly=(c:CanvasRenderingContext2D,p:readonly (readonly [number,number])[],close=true)=>{c.beginPath();p.forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));if(close)c.closePath()}
  const stroke=(c:CanvasRenderingContext2D,p:readonly (readonly [number,number])[],w:number)=>{c.lineWidth=w;c.lineCap=c.lineJoin='round';poly(c,p,false);c.stroke()}
- return lie(sc,{lines,box,rise,low,name:'Villa Borghese',tones:{grass:0x869448,dry:0xbeb26e,gravel:0x7a553d,paving:0x77746f,litter:0x8d6b48},
+ return lie(sc,{lines,box,rise,low,name:'Villa Borghese',tones:{grass:0x869448,dry:0xbeb26e,gravel:0x64483a,paving:0x77746f,litter:0x8d6b48},
   paint:c=>{
    // Bare earth where the crowns are thick, and where people sit and walk.
    for(const p of all){const q=p.w*(p.kind==='cypress'?.8:1.15),g=c.createRadialGradient(p.x,p.z,q*.2,p.x,p.z,q*1.3),k=p.kind==='pine'?.62:p.kind==='cypress'?.75:.9;g.addColorStop(0,`rgba(0,${round(255*k)},0,${k})`);g.addColorStop(1,'rgba(0,120,0,0)');c.fillStyle=g;c.fillRect(p.x-q*1.3,p.z-q*1.3,q*2.6,q*2.6)}

@@ -52,6 +52,9 @@ const boughs=`float lot_(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973
 // Where a place has built its own far view, the hills leave it free: degrees right of ahead and half its width.
 const views:Record<string,readonly [number,number]>={versailles:[.4,7.2],alula:[-83,11]}
 const behind=new Set(['chantilly'])
+// Where the photographs of the show have a mountain higher than the survey sees it from the middle of the ring, because the houses under it stand
+// closer than the grid of the survey can tell: degrees right of ahead, half the width, how many times higher.
+const raised:Record<string,readonly [number,number,number]>={monaco:[177,52,1.25]}
 // How light the ground of a place is against what the satellite says: over the Riviera at noon in July it says bare chalk.
 const tone:Record<string,number>={monaco:.60}
 // How many times thicker the air stands before the hills by day than `murk` says. Over the harbour of Monaco on a summer day the mountain
@@ -75,6 +78,24 @@ const crowned=`float crown_(vec2 way,float cell,out vec3 n_,out vec2 own_){
     for(int j=-2;j<=1;j++)for(int i=-1;i<=1;i++){vec2 k=c+vec2(i,j),h=vec2(lot_(k+17.),lot_(k*1.31+71.));float s_=lot_(k+131.),R=.46+.44*s_*s_+.10*h.x;
      vec2 m=k+.5+(h-.5)*vec2(.95,.9),d=(p-m)/vec2(R,R*1.15);float r=dot(d,d);if(r<1.&&m.y-R*.3<low_){low_=m.y-R*.3;n_=vec3(d,sqrt(1.-r));own_=h;}}
     return low_<1e8?1.:0.;}`
+// The mountain behind Monaco, as one sees it from the port: pale ribs of limestone where it is too steep for trees, and villas in groups along
+// its roads, thick at the foot and few above, each a pale wall under a brown roof with a lamp or two beside it. All in metres on the slope; the
+// distance goes in steps, as for the boughs.
+const terraces=(night:boolean,last:boolean)=>`{float el=atan(ray.y/flat_),D_=exp2(floor(log2(far_)*2.)/2.+.25),pix=length(gx+gy)/flat_*D_;vec2 m_=vec2(turn*6.2831853,el)*D_;
+     float soft_=1.-smoothstep(2.5,9.,pix),bare=.62*bough(m_/vec2(150.,46.)+3.)+.38*bough(m_/vec2(48.,17.)+17.);
+     float cliff=smoothstep(.05,.20,(bare-.60)+.55*(.76-N.y))*smoothstep(500.,900.,far_);
+     vec3 stone=mix(vec3(.17,.155,.135),vec3(.46,.43,.37),clamp(.55*bough(m_*vec2(.21,.035)+5.)+.45*bough(m_*vec2(.07,.16)+9.)+.25*(bough(m_*.5)-.5),0.,1.))*(1.-.35*smoothstep(.62,.8,bough(m_*vec2(.4,.09)+2.)));
+     cliff*=smoothstep(.66,.50,.65*bough(m_/19.+4.)+.35*bough(m_/7.+8.));albedo=mix(albedo,stone,cliff*.92);
+     float quarter=smoothstep(.46,.66,.6*bough(m_/260.+7.)+.4*bough(m_/90.+31.))*exp(-max(0.,el*57.3-4.5)*.17)*smoothstep(420.,640.,far_)*(1.-.8*cliff);
+     for(int k=0;k<3;k++){vec2 z_=vec2(47.-9.*float(k),27.-5.*float(k)),g_=m_/z_+float(k)*vec2(.37,.61),i=floor(g_),h=vec2(lot_(i+7.+float(k)*13.),lot_(i*1.3+51.)),e=vec2(lot_(i+91.),lot_(i*1.7+23.));
+      vec2 a_=(fract(g_)-.5-.4*(e-.5))*z_,w_=vec2(4.6+8.*h.y*h.y,3.0+4.2*e.x);float on=step(1.-.52*quarter,h.x);if(on<.5)continue;
+      float wall_=clamp(.5-max(abs(a_.x)-w_.x,abs(a_.y)-w_.y)/pix,0.,1.),roof_=clamp(.5-max(abs(a_.x)-w_.x-.5+(a_.y-w_.y)*1.4,abs(a_.y-w_.y-.9)-.9)/pix,0.,1.)*step(e.y,.75),floor_=step(.32,fract((a_.y+w_.y)/2.9));
+      vec3 paint_=mix(vec3(.66,.62,.54),e.x<.25?vec3(.62,.44,.30):vec3(.74,.70,.62),h.y)*(.7+.5*e.y);float pane=step(.45,fract(a_.x/2.3+e.y))*step(.35,floor_)*(1.-smoothstep(.5,1.6,pix));
+      albedo=mix(albedo,vec3(.26,.13,.075)*(.8+.5*h.y),roof_);albedo=mix(albedo,paint_*(1.-.7*pane),wall_);N=normalize(mix(N,vec3(-ray.x/flat_,.55,-ray.z/flat_),max(wall_,roof_)));grown*=1.-max(wall_,roof_);
+      // The garden's own trees stand before the lower half of it.
+      ${night?`for(int j=0;j<2;j++){vec2 t_=vec2(lot_(i+float(j)*5.+3.),lot_(i+float(j)*9.+61.));if(t_.x>${last?'.62':'.8'})continue;vec2 b_=a_-vec2((t_.x*3.2-1.)*w_.x*1.3,-w_.y+(t_.y*1.6)*w_.y);float s_=max(.55,pix*.62);
+       lights_+=exp(-dot(b_,b_)/(s_*s_))*mix(vec3(1.,.74,.44),vec3(.95,.93,.86),step(.45,t_.y))*(.35+1.1*lot_(i+float(j)*3.+33.))*min(1.,1.5/(s_*s_))*${last?'.85':'1.3'};}`:''}
+     }}`
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
  const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,free=open?undefined:views[stops[site].place??''],found=land.get(open?open.horizon??'':stops[site].place??''),shrub=open?undefined:scrubby[stops[site].place??'']
  if(!found)return false
@@ -90,13 +111,13 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)
  // After sunset with a bright sky the ground has no sun left to outshine the air before it. A mountain two kilometres off would go as blue
  // as one at forty, but the air of a clear evening is thin, and in the photographs the rock is grey and the wood green.
- const last=!!c.night&&!!spotFor(c)?.dusk,day_=!open&&!c.night&&c.circuit?.hour!=='evening',thick=day_&&rig.milky?milk:undefined,farmed=day_&&rig.wooded?open_land[stops[site].place??'']:undefined
+ const risen=open?undefined:raised[stops[site].place??''],last=!!c.night&&!!spotFor(c)?.dusk,riviera=!open&&stops[site].place==='monaco'&&!low,day_=!open&&!c.night&&c.circuit?.hour!=='evening',thick=day_&&rig.milky?milk:undefined,farmed=day_&&rig.wooded?open_land[stops[site].place??'']:undefined
  const taller=day_?wood[stops[site].place??'']:undefined
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
   uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:skyLevel(p,sun,rig)},span:{value:new T.Vector2(e0*rad,e1*rad)},
    sun:{value:sun.clone().normalize()},key:{value:last?new T.Vector3(.05,.05,.07):c.night?new T.Vector3(.20,.27,.42).multiplyScalar(spotFor(c)?.row==='blue'&&spotFor(c)?.floods?.34:1):rig.dusk?/* the masts do not reach the hills */new T.Vector3(.20,.19,.22):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:last?rig.sky*.42:c.night&&spotFor(c)?.glow?rig.sky*.3:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(last?.2:c.night&&spotFor(c)?.glow?/* the plate is bright where the sun went down, and the woods against it are not */.06:c.circuit?.hour==='evening'?1.4:c.night?1:summer[stops[site].place??'']??1)}},
   // Where a park is drawn farther out than this ring of hills, the hills stay behind it.
-  vertexShader:`varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);${free||behind.has(stops[site].place??'')?'gl_Position.z=gl_Position.w*.99998;':''}}`,
+  vertexShader:`varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;vec3 at_=position;${risen?`at_.y*=1.+${(risen[2]-1).toFixed(2)}*smoothstep(${(risen[1]+22).toFixed(1)},${risen[1].toFixed(1)},abs(mod(degrees(atan(ray.x,-ray.z))-${risen[0].toFixed(1)}+540.,360.)-180.));`:''}gl_Position=projectionMatrix*modelViewMatrix*vec4(at_,1.);${free||behind.has(stops[site].place??'')?'gl_Position.z=gl_Position.w*.99998;':''}}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
    ${airShader}
    ${open?'':boughs+nearHaze}${!open&&rig.wooded?crowned:''}
@@ -110,6 +131,8 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     ${rig.wooded?`// Crowns against the sky: round heads of every size, and gaps between them.
     {float a=turn*714.,i=floor(a),b_=0.;for(float k=-1.;k<=1.;k++){float h=lot_(vec2(i+k,3.)),d=(a-i-k-.5-(lot_(vec2(i+k,9.))-.5)*.8)/(.50+.40*h);b_=max(b_,sqrt(max(0.,1.-d*d))*(.45+.55*h));}
      rise+=(1.-b_-.16*(bough(vec2(a*3.1,1.))-.5)-.10*(bough(vec2(a*8.3,5.))-.5))*${(.006*rig.wooded).toFixed(5)}/(span.y-span.x);${rig.milky?'rise+=(.55-bough(vec2(a*.37,9.))*.75-.35*bough(vec2(a*1.31,17.)))*.0075/(span.y-span.x);':''}}`:''}
+    ${riviera?`{float a=turn*1500.,i=floor(a),b_=0.;for(float k=-1.;k<=1.;k++){float h=lot_(vec2(i+k,3.)),d=(a-i-k-.5-(lot_(vec2(i+k,9.))-.5)*.8)/(.45+.50*h);b_=max(b_,sqrt(max(0.,1.-d*d))*(.35+.65*h*h));}
+     rise+=(1.-b_-.3*(bough(vec2(a*3.1,1.))-.5))*${(.0052).toFixed(4)}*smoothstep(.35,.62,bough(vec2(a*.045,4.)))/(span.y-span.x);}`:''}
     ${open?'dx*=1.5;dy*=1.5;':rig.wooded?`float grown=0.,lobe=0.,cell=.01,px=1.;vec3 n_=vec3(0.,.2,1.),k_=vec3(0.,0.,1.);vec2 own_=vec2(.5),way=vec2(turn*6.2831853,atan(ray.y/flat_));
     {vec3 a_=textureGrad(map,at,dx*2.,dy*2.).rgb;cell=${stops[site].place==='aachen'?'15':'14'}./exp2(floor(log2(200.*pow(500.,textureGrad(slope,at,dx*6.,dy*6.).z))*2.)/2.+.25);px=length(gx+gy)/flat_/cell;
      grown=smoothstep(-.02,.05,a_.g-a_.r)*smoothstep(.52,.38,a_.g);lobe=grown*(1.-smoothstep(.22,.55,px));
@@ -137,6 +160,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      float hedge_=smoothstep(.40,.62,bough(vec2(turn*900.,i_.y*3.))+.18*(bough(vec2(turn*3300.,i_.x))-.5));
      tilled=smoothstep(${farmed[0].toFixed(1)},${(farmed[0]+7).toFixed(1)},h_)*smoothstep(${farmed[1].toFixed(1)},${(farmed[1]-9).toFixed(1)},h_)*smoothstep(.62,.42,e_+.30*(bough(vec2(turn*130.,2.))-.5));
      tilled*=1.-smoothstep(13.,6.,edge_-4.*lot_(floor(w_*.09)))*hedge_;far_=mix(far_,max(d_,700.),step(.5,tilled));}`:''}
+    ${riviera?'vec3 lights_=vec3(0.);'+terraces(!!c.night,last):''}
     ${shrub?`// Bushes, each by itself on the pale ground, thicker in the hollows. Two or three dots wide at the distance of the nearest slope.
     {vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_)*1.5)*mat2(.87,.5,-.5,.87)*250.;float w=fwidth(q.y),tone_=dot(albedo,vec3(.3,.6,.1)),thick=.62-.35*smoothstep(.02,.20,tone_)+.16*sin(q.x*.13)*sin(q.y*.17+q.x*.05);
      // The survey has the shade of its own morning in it. From the ring in the afternoon the whole hill is one pale stony slope.
@@ -170,12 +194,12 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     veil*=1.+.35*(1.-low_)*pow(towards,6.);
     {vec3 behind=air(d,atan(ray.y/flat_)+.05);float over=dot(veil,vec3(.3,.6,.1))/max(1e-4,dot(behind,vec3(.3,.6,.1)));${thick?`veil=dot(veil,vec3(.2126,.7152,.0722))*mix(vec3(.88,1.05,1.0),vec3(1.0,1.02,.88),smoothstep(.72,1.,towards));over=dot(veil,vec3(.3,.6,.1))/max(1e-4,dot(behind,vec3(.3,.6,.1)));veil*=min(1.,.95/max(.01,over));`:'veil*=mix(1.,min(1.,(.66-.14*towards)/max(.01,over)),low_);'}}
     vec3 towns=vec3(0.);
-    ${c.night&&!open?`// Farms and villages have their lamps on, thickest at the foot of the hills.
+    ${riviera?'towns=lights_;':c.night&&!open?`// Farms and villages have their lamps on, thickest at the foot of the hills.
     {float el=atan(ray.y/flat_)*57.29578,a=turn*360.;vec2 q=vec2(a/.11,el/.09),i=floor(q),o=fract(q)-.5;float r1=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453),r2=fract(sin(dot(i,vec2(269.5,183.3)))*43758.5453);
      float crowd=.5+.5*sin(a*.21+1.)*sin(a*.083+2.);crowd*=.5+.5*sin(a*1.7+3.*sin(a*.6));float p=${c.circuit?.site===6?'/* Monaco climbs its mountain: rows of lamps up to the last terrace. */.62*mix(crowd,1.,'+(last?'.06':'.35')+')*exp(-max(0.,el-4.)*.34)*smoothstep(420.,900.,far_)':'.34*crowd*exp(-max(0.,el-.4)*.42)*smoothstep(700.,1500.,far_)'}*smoothstep(-.5,-.1,el);
      vec2 at_=(o-vec2(r2-.5,fract(r1*7.)-.5)*.6)*vec2(.11,.09);float px=length(vec2(length(gx),length(gy)))/flat_*57.3;float s=max(.006,px*.55);
      towns=step(1.-p,r1)*exp(-dot(at_,at_)/(s*s))*mix(vec3(1.5,.86,.36),vec3(1.1,1.1,1.),step(.8,r2))*(.4+.9*r2)*min(1.,.011/s)${last?'*.34':''};}`:''}
-    vec3 sum_=(lit*through+veil*(1.-through))${last?'*vec3(.62,.66,1.25)':''}+towns;${rig.dusk?`// Under a mauve sky the far slopes are slate, not blue.\n    sum_=mix(sum_,dot(sum_,vec3(.2126,.7152,.0722))*vec3(1.06,.97,1.10),${shrub?.18:.62})*${shrub?.56:.80};`:''}
+    vec3 sum_=(lit*through+veil*(1.-through))${last?'*vec3(.54,.60,1.55)':''}+towns;${rig.dusk?`// Under a mauve sky the far slopes are slate, not blue.\n    sum_=mix(sum_,dot(sum_,vec3(.2126,.7152,.0722))*vec3(1.06,.97,1.10),${shrub?.18:.62})*${shrub?.56:.80};`:''}
     gl_FragColor=vec4(sum_,c.a);
     #include <colorspace_fragment>
    }`})

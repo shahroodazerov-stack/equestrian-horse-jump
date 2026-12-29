@@ -140,12 +140,13 @@ export const spruce=(g:Tools,x:number,y:number,z:number,h:number,tint?:T.Color|'
  for(let i=0;i<4;i++)l.twig('firS',x+lean,y+h*(.90+.02*(i%2)),z,[.10*cos(i*1.6),1,.10*sin(i*1.6)],h*.075/.40,i*.8,{ao:1,wide:.6,sway:.1,n:[0,1,0],tint:new T.Color(...t0)})
 }
 // Mediterranean cypress: a flame, not a cone. Its plumes stand almost upright.
-export const cypress=({k,l,r}:Tools,x:number,z:number,h:number)=>{
- const R=.088*h,q=(b:number)=>R*sin(PI*min(1,.17+.83*b))**.6*(1-.28*b),low=l.low,n=round((low?26:78)*h),turn=r()*6.3,t=.9+.2*r()
+// `wide` under one is a young one from the nursery: thin, uneven, and one looks through it.
+export const cypress=({k,l,r}:Tools,x:number,z:number,h:number,wide=1)=>{
+ const R=.088*h*wide,q=(b:number)=>R*sin(PI*min(1,.17+.83*b))**.6*(1-.28*b),low=l.low,n=round((low?26:78)*h*wide),turn=r()*6.3,t=.9+.2*r(),loose=wide<1?1.9:1
  limb(k,M('bark',0x7d6c5c,{wear:.1}),[[x,0,z],[x,.45,z]],.035+.012*h,.05,7,{roots:.5});k.turn(inside,[[R*.35,.16],[R*.72,h*.25],[R*.62,h*.6],[0,h*.93]],x,0,z,{n:8})
  for(let i=0;i<n;i++){
-  const b=(i+.5)/n,a=i*2.39996+turn,fold=1+.16*sin(a*2.3+b*11)+.10*sin(a*5-b*23),m=q(b)*fold,s=(low?1.45:1)*(.80+.42*r())*(1-.25*b),y=.10+b*(h-.30*s-.06),ao=min(1,.50+.55*(fold-.75)+.2*r()),k_=t*(.84+.32*r()),e=a+(r()-.5)*.7
-  l.twig('cypressT',x+m*.60*cos(a),y,z+m*.60*sin(a),[cos(e)*(.30-.18*b),1,sin(e)*(.30-.18*b)],s,(r()-.5)*2.2,{ao,sway:.18*b,n:[cos(a)*.9,.22,sin(a)*.9],tint:new T.Color(k_*(1+.12*r()),k_,k_*.92)})
+  const b=(i+.5)/n,a=i*2.39996+turn,fold=1+loose*(.16*sin(a*2.3+b*11)+.10*sin(a*5-b*23)),m=q(b)*fold,s=(low?1.45:1)*(.80+.42*r())*(1-.25*b),y=.10+b*(h-.30*s-.06),ao=min(1,.50+.55*(fold-.75)+.2*r()),k_=t*(.84+.32*r()),e=a+(r()-.5)*.7
+  l.twig('cypressT',x+m*.60*cos(a),y,z+m*.60*sin(a),[cos(e)*(.30-.18*b)*loose,1,sin(e)*(.30-.18*b)*loose],s,(r()-.5)*2.2,{ao,sway:.18*b*loose,n:[cos(a)*.9,.22,sin(a)*.9],tint:new T.Color(k_*(1+.12*r()),k_,k_*.92)})
  }
 }
 // Stone pine: bare limbs that carry a roof of small green clouds. `at` is where it begins, for

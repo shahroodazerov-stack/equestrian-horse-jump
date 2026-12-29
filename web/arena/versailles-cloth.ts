@@ -5,7 +5,7 @@
 import {rand} from '../mesh'
 import {Cloths as Sheet,word,type Pen} from './real/cloth'
 
-const teal='#138a97',petrol='#0d5876',navy='#123a5e',aqua='#7ccfd4',pale='#cfe9ea',pink='#e7a9dc',lilac='#b9a5e2',white='#f4f7f7'
+const teal='#138a97',petrol='#0d5876',navy='#123a5e',royal='#1b4f8f',aqua='#7ccfd4',pale='#cfe9ea',pink='#e7a9dc',lilac='#b9a5e2',white='#f4f7f7'
 const W=4096,H=1024
 // Where each picture lies: x, y, width, height in dots, and how many metres a strip is long before it begins again.
 const at:Record<string,readonly [number,number,number,number,number]>={
@@ -28,12 +28,13 @@ function strip(c:Pen,h:number,ground:readonly string[],ink:readonly string[],eve
  for(let x=0,i=0;x<W;i++){
   // Runs of pattern, a quiet field with the name between them.
   if(i%every===every-1){const w=h*4.6,g=ground[i%2];c.fillStyle=g;c.fillRect(x,0,w,h);word(c,'VERSAILLES',x+h*.45,h*.66,h*.33,white);x+=w}
-  else{const n=3+Math.floor(r()*4);for(let k=0;k<n;k++){c.save();c.translate(x,0);const a=ground[Math.floor(r()*ground.length)],b=ink[Math.floor(r()*ink.length)];motif(c,Math.floor(r()*7),h,a,b===a?white:b,r);c.restore();x+=h}}
+  // Small squares, two one above the other, and now and then a big one among them.
+  else{const n=3+Math.floor(r()*4);for(let k=0;k<n;k++){const big=r()<.22,s=big?h:h/2,A=ground[Math.floor(r()*ground.length)];for(let i=0;i<(big?1:4);i++){const b=ink[Math.floor(r()*ink.length)];c.save();c.translate(x+(i%2)*s,Math.floor(i/2)*s);motif(c,Math.floor(r()*7),s+.5,A,b===A?pale:b,r);c.restore()}x+=h}}
  }
 }
 const art:Record<string,(c:Pen,w:number,h:number)=>void>={
- ring:(c,_,h)=>strip(c,h,[teal,petrol,teal,navy],[aqua,petrol,pale,teal,navy,pink],3,rand(5)),
- wall:(c,_,h)=>strip(c,h,[petrol,navy,petrol],[teal,aqua,lilac,petrol,pink],4,rand(9)),
+ ring:(c,_,h)=>strip(c,h,[petrol,teal,royal,navy],[aqua,petrol,teal,royal,navy,teal,aqua,pale],2,rand(5)),
+ wall:(c,_,h)=>strip(c,h,[navy,royal,petrol],[teal,aqua,royal,petrol,teal,lilac],3,rand(9)),
  blue:(c,w,h)=>{const r=rand(3);c.fillStyle='#0f5b88';c.fillRect(0,0,w,h);for(let i=0;i<16;i++){c.fillStyle=`rgba(${r()<.5?'255,255,255':'0,20,50'},${.05*r()})`;c.fillRect(i*w/16,0,w/16,h);c.fillStyle='rgba(220,240,250,.30)';c.fillRect(i*w/16,0,5,h);c.fillStyle='rgba(0,20,40,.30)';c.fillRect(i*w/16+5,0,4,h)}},
  big:(c,w,h)=>{
   c.fillStyle='#0f5b88';c.fillRect(0,0,w,h);c.fillStyle=aqua;c.beginPath();c.moveTo(0,h);c.arc(0,h,w*.44,-Math.PI/2,0);c.fill();c.fillStyle=pale;c.beginPath();c.moveTo(0,h);c.arc(0,h,w*.27,-Math.PI/2,0);c.fill();c.fillStyle=lilac;c.beginPath();c.moveTo(0,h);c.arc(0,h,w*.13,-Math.PI/2,0);c.fill()

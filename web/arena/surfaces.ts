@@ -187,7 +187,7 @@ function made(low:boolean){
      float bald=smoothstep(.52,.80,va_(vec2(way*.34+2.,at_.y*.21))*.55+va_(vec2(way*1.7,at_.y*.9)+4.)*.30+va_(vec2(way*6.,at_.y*3.1))*.15),soot=smoothstep(.55,.85,va_(vec2(way*1.9+8.,at_.y*.16))*.7+va_(vec2(way*7.,at_.y*1.3))*.3);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.42,.46,.12)))*vec3(1.42,1.22,.92),bald*.55*old_);diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.70,.58),soot*.6*old_);
      float bed_=1.-smoothstep(.05,.09+dw_.y,in_.y),head_=1.-smoothstep(.016,.03+dw_.x,in_.x),lip_=(1.-smoothstep(.02,.05+dw_.y,abs(in_.y-.13)));
-     diffuseColor.rgb*=(1.+seen_*.16*(one-.5))*(1.-seen_*.36*max(bed_,.8*head_)/(1.+dw_.y*3.))*(1.+seen_*.10*lip_);slope_.y+=seen_*.35*bed_;
+     diffuseColor.rgb*=(1.+seen_*.16*(one-.5))*(1.-seen_*.60*max(bed_,.8*head_)/(1.+dw_.y*2.))*(1.+seen_*.10*lip_);slope_.y+=seen_*.35*bed_;
     }
     if(kind_==${names.indexOf('ashlar')}&&flat_<.5){
      // The sun has bleached what it reaches, iron in the stone runs out ochre, and under every ledge soot and lichen come down in tongues.

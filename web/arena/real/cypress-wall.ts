@@ -12,7 +12,7 @@ export type Row={line:readonly (readonly [number,number])[],h:number,
  deep?:number,gap?:number,side:1|-1,
  // How much the top goes up and down, and where one died and a young one took its place: how far along, how high.
  wave?:number,young?:readonly (readonly [number,number])[],seed:number}
-export function cypressWall(root:T.Object3D,rows:readonly Row[],low:boolean,name='Cypress hedge'){
+export function cypressWall(root:T.Object3D,rows:readonly Row[],low:boolean,name='Cypress hedge',lit=1){   // `lit`: how much of the lamps of a night class reaches it
  const l=new Leaves(low,rows[0].seed*7+3),pos:number[]=[],idx:number[]=[],tint=new T.Color()
  for(const q of rows){
   const {line,h,side,seed}=q,D=q.deep??1.35,gap=(q.gap??1)*(low?1.9:1),S=[0];for(let i=1;i<line.length;i++)S.push(S[i-1]+hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]))
@@ -35,13 +35,14 @@ export function cypressWall(root:T.Object3D,rows:readonly Row[],low:boolean,name
    // What reaches past the shoulder lies on the top, behind the edge.
    const v=crown?.985:over*.97,a=at(s),p=P(s,v),back=crown?(over-1)*H/(D*.9)*D*1.25*r(3):0,[id,f]=tree(s),own=lot([id,seed,5]),near=min(f,1-f),dark=near<.13?.62:1
    if(crown){p[0]-=a.ox*back;p[2]-=a.oz*back}
-   const lift=crown?1.15:.30+.75*max(0,v-.55)-.28*(v<.2?1:0)+.35*(r(4)-.5),way=(r(5)-.5)*.9,long=(.62+.55*r(6))*(gap>1?1.25:1),dir=new T.Vector3(a.ox*.85+a.ux*way,lift,a.oz*.85+a.uz*way).normalize(),sunny=(.74+.52*r(7))*dark*(.86+.28*own)*(.80+.24*v)
-   const N:P3=[a.ox*(crown?.35:.9)+a.ux*way*.4,crown?.95:.42,a.oz*(crown?.35:.9)+a.uz*way*.4],q_=low?2:10
-   for(let e=0;e<q_;e++){const t=(e+.35+.4*r(10+e))/q_,wide=(r(20+e)-.5)*.62*(1.1-.5*t)*gap,sink=-.30*t*t*(crown?.3:1),x=p[0]+dir.x*long*(t-.55)+a.ux*wide,y=p[1]+dir.y*long*(t-.55)+sink-.10,z=p[2]+dir.z*long*(t-.55)+a.uz*wide
+   const lift=crown?1.15:.30+.75*max(0,v-.55)-.28*(v<.2?1:0)+.35*(r(4)-.5),way=(r(5)-.5)*.9,long=(.62+.55*r(6))*(gap>1?1.25:1),dir=new T.Vector3(a.ox*.85+a.ux*way,lift,a.oz*.85+a.uz*way).normalize(),sunny=(.74+.52*r(7))*dark*(.86+.28*own)*(.80+.24*v)*lit
+   const N:P3=[a.ox*(crown?.35:.9)+a.ux*way*.4,crown?.95:.42,a.oz*(crown?.35:.9)+a.uz*way*.4],q_=low?2:20
+   // Under them the long ones, half in the dark; what one sees are the last sprays, a hand or two long, each with its own light.
+   for(let e=0;e<q_;e++){const under=!low&&e<6,t=under?(e+.35+.4*r(10+e))/6:low?(e+.35+.4*r(10+e))/q_:.18+.90*((e-6+.8*r(10+e))/14)**.8,wide=(r(20+e)-.5)*(under?.62:.98)*(1.1-.5*t)*gap,sink=-.30*t*t*(crown?.3:1),x=p[0]+dir.x*long*(t-.55)+a.ux*wide,y=p[1]+dir.y*long*(t-.55)+sink-.10,z=p[2]+dir.z*long*(t-.55)+a.uz*wide
     const d:P3=[dir.x*.75+a.ux*wide*1.2,dir.y+(crown?.55:.42-.75*t)+(r(30+e)-.5)*.5,dir.z*.75+a.uz*wide*1.2],hue=.90+.20*r(40+e)
     // Blue green where it is old, yellow at the ends of this spring, and one tree is never quite the colour of the next.
-    tint.setRGB(sunny*hue*(2.35+.95*t+.35*own),sunny*hue*(2.45+.60*t),sunny*(1.50+.25*(1-own)-.35*t))
-    l.twig('cypressT',x,max(.02,y),z,d,(low?4.6:1.15+.75*r(50+e))*(gap>1&&!low?1.45:1),(r(60+e)-.5)*1.3,{out:N,n:N,ao:min(1,(.34+.66*t)*(crown?1:.80+.20*v)),sway:.10,tint})}
+    const lit_=under?.50:low?1:.72+.62*r(90+e)*(.4+.6*t);tint.setRGB(lit_*sunny*hue*(2.35+.95*t+.35*own),lit_*sunny*hue*(2.45+.60*t),lit_*sunny*(1.50+.25*(1-own)-.35*t))
+    l.twig('cypressT',x,max(.02,y),z,d,(low?4.6:under?1.10+.55*r(50+e):.42+.46*r(50+e)**1.4)*(gap>1&&!low?1.45:1),(r(60+e)-.5)*1.3,{out:N,n:N,ao:min(1,(.34+.66*t)*(crown?1:.80+.20*v)),sway:.10,tint})}
    // Tips that have grown since the saw.
    if(crown&&r(8)<.55){const g=.45+.75*r(9)**2;for(let e=0;e<(low?1:3);e++)l.twig('cypressT',p[0]+(r(70+e)-.5)*.22,p[1]+g*e*.30-.1,p[2]+(r(73+e)-.5)*.22,[(r(76+e)-.5)*.35,1,(r(79+e)-.5)*.35],(low?3.4:g*1.7*(1-.22*e)+.7),r(82+e)*PI,{n:[a.ox*.5,.8,a.oz*.5],ao:.72+.14*e,sway:.28,tint:tint.setRGB(2.9*sunny,2.8*sunny,1.35*sunny)})}
   }}

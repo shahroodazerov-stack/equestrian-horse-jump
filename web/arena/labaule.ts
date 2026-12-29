@@ -21,6 +21,7 @@ import {Leaves} from './planters-leaves'
 import {atWork} from './real/ring-crew'
 import {masts} from './real/masts'
 import {spot} from './real/spot'
+import {frame as tent} from './real/tent'
 import type {Built,Stage} from './real/stage'
 import {walk} from './real/terrace'
 import type {Kit} from './rome-timber'
@@ -43,6 +44,8 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  masts(root,([[-46,-22],[-48.9,-48.2],[-44.3,19.7],[-64.6,46]] as const).map(([x,z],i)=>({x,z,h:21.5+.4*i,pole:'tube' as const,foot:.40,neck:.20,colour:0xaeb4b2,aim:[4,-6] as const,lamps:{cols:3,rows:2,gap:[.62,.62] as const},plain:true})),{lit:false,low})
  // The score board at the corner of the canal, a van beside it, and what the crew leaves about.
  {const f=new Face(b,-43.6,0,-70.6,.62),k=paint('steel',0x1b1e20);f.box(k,-2.9,2.9,2.2,5.5,-.35,.0,'');for(const s of [-1,1]){f.box(k,s*2.2-.1,s*2.2+.1,0,2.3,-.3,-.1,'b');b.bar(k,f.at(s*2.2,.1,-1.7),f.at(s*2.2,3.4,-.3),.08,.08)}}
+ // The big white tent of the stables begins right behind the end of the stand and looks past it over the lawn.
+ tent(b,55,.1,74,PI/2,30,14,{low,r,h:3.2,rise:2.5,bay:5,wall:0xf2f2ee})
  yield
  things.push(...atWork(stage,b,r))
  const frame=group(root);b.into(frame);settle(frame,{cell:70});yield
@@ -51,5 +54,4 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  return {things,step:s=>{milk.set(s[0]);wave(s[0]/120)},screens:[{x:28.3+.07*Math.sin(.04),y:6,z:-71.33,yaw:.04,w:4.8,h:4.4},{x:-43.6+.04*Math.sin(.62),y:3.85,z:-70.6+.04*Math.cos(.62),yaw:.62,w:5.4,h:2.9}]}
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
-export const labaule:Setting={fair:null,whole,land:{plants:trees().map(p=>({...p,up:0})),keep:(x,z,h)=>!inner(x,z)&&(h<=0||hypot(x,z)<900)}}
-void PI
+export const labaule:Setting={fair:null,whole,land:{plants:trees().map(p=>({...p,up:0})),keep:(x,z,h)=>!inner(x,z)&&!(h===0&&x>50&&x<210&&z<-46&&z>-190&&z>-1.05*x)&&(h<=0||hypot(x,z)<900)}}

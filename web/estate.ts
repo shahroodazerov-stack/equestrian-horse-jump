@@ -12,6 +12,7 @@ import {theRock} from './rock'
 import {picture as layered} from './view/textures'
 import {landmarks,beachClub,type Mark} from './landmarks'
 import {bays,fronts,streets} from './estate-fronts'
+import {depth,frontage,roofline} from './estate-depth'
 import {raise as raiseCity,type City} from './skyline/city'
 import {across} from './skyline/shade'
 import {loadCrags} from './arena/real/crags'
@@ -52,7 +53,7 @@ const common=`
 // Distance-weighted air between the lens and anything beyond the stands.
 // At the blue hour of a harbour (fogDensity over 7.5, see light/air.ts) the lamps of the ring do not reach the town: it has the sky, and its windows.
 // Above Port Hercule the last class ends long after sunset, and what no street lamp reaches is nearly black.
-const veil=(murk:number,late=false)=>`if(fogDensity>7.5)gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*(fogDensity>8.5&&fogDensity<9.5?vec3(.092,.115,.27):vec3(${late?'.085,.105,.125':'.17,.30,.44'}));float far_=vFogDepth*spread*(fogDensity>8.5&&fogDensity<9.5?.3:1.);vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*${murk.toFixed(2)});if(fogDensity<0.)through=min(through,1.-air_(vFogDepth*spread,-fogDensity));gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`
+const veil=(murk:number,late=false)=>`if(fogDensity>7.5){if(fogDensity>8.5&&fogDensity<9.5){vec3 own_=max(gl_FragColor.rgb-totalEmissiveRadiance,0.);gl_FragColor.rgb=totalEmissiveRadiance+mix(own_,vec3(dot(own_,vec3(.3,.59,.11))),.62);}gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*(fogDensity>8.5&&fogDensity<9.5?vec3(.33,.352,.86)*mix(1.,1.7,smoothstep(480.,820.,vFogDepth*spread)):vec3(${late?'.085,.105,.125':'.17,.30,.44'}));}float far_=vFogDepth*spread*(fogDensity>8.5&&fogDensity<9.5?.3:1.);vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*${murk.toFixed(2)});if(fogDensity<0.)through=min(through,1.-air_(vFogDepth*spread,-fogDensity));gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`
 
 // ---------------------------------------------------------------- buildings
 type Buffers={p:number[],n:number[],at:number[],kind:number[],tint:number[],trim:number[],far:number[],i:number[]}
@@ -60,7 +61,7 @@ const linear=(hex:string|number)=>new T.Color(hex)
 const named:Record<string,string>={white:'#e8e6df',grey:'#8d8d8a',gray:'#8d8d8a',beige:'#d9c8a4',yellow:'#dcc07a',brown:'#7a5a44',red:'#96483a',brick:'#96503f',black:'#33333a',green:'#6f8468',blue:'#7f97ac',orange:'#c98b58',cream:'#e6dabb',silver:'#b4b8ba',pink:'#d9aba0'}
 const eyes=[-75,75].flatMap(x=>[0,60].flatMap(y=>[-85,85].map(z=>[x,y,z])))
 let spare=false
-function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1){
+function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1,rich=false){
  const seed=r(),q=b.p.map(v=>v*scale),n=q.length/2,h=b.h*scale,low=b.b*scale,y=b.y*scale
  let area=0;for(let i=0;i<n;i++){const j=(i+1)%n;area+=q[2*i]*q[2*j+1]-q[2*j]*q[2*i+1]}
  if(area<0){const p:number[]=[],s:number[]=[];for(let i=n-1;i>=0;i--){p.push(q[2*i],q[2*i+1]);s.push(b.s?.[i]??0)}q.splice(0,q.length,...p);b={...b,s}}
@@ -91,10 +92,10 @@ function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1){
  // Far out, a wall or a slope that turns its back on the ring is seen by nobody.
  const away=scale===1&&Math.hypot(q[0],q[1])>(spare?160:240)
  const eave=h-rise,top=flat?h:eave,parapet=flat?Math.min(1.1*scale,.12*h)*style.parapet:0
- const quad=(P:number[][],N:number[],uv:number[][],L:number,H:number,style_:number,layer:number,col:T.Color,shade:number[])=>{
+ const quad=(P:number[][],N:number[],uv:number[][],L:number,H:number,style_:number,layer:number,col:T.Color,shade:number[],high=storey*spread)=>{
   if(away&&!eyes.some(([x,e,z])=>N[0]*(x-P[0][0])+N[1]*(e-P[0][1])+N[2]*(z-P[0][2])>0))return
   const j=out.p.length/3
-  P.forEach((v,k)=>{out.p.push(...v);out.n.push(...N);out.at.push(uv[k][0]*spread,uv[k][1]*spread,L*spread,H*spread);out.kind.push(style_,seed,storey*spread,shade[k]??0);out.tint.push(col.r,col.g,col.b,layer);out.trim.push(trim.r,trim.g,trim.b);out.far.push(spread)})
+  P.forEach((v,k)=>{out.p.push(...v);out.n.push(...N);out.at.push(uv[k][0]*spread,uv[k][1]*spread,L*spread,H*spread);out.kind.push(style_,seed,high,shade[k]??0);out.tint.push(col.r,col.g,col.b,layer);out.trim.push(trim.r,trim.g,trim.b);out.far.push(spread)})
   for(let k=2;k<P.length;k++)out.i.push(j,j+k-1,j+k)
  }
  // Walls. Pieces that continue in one line share a row of windows.
@@ -103,17 +104,24 @@ function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1){
  const bend=(i:number)=>Math.abs(Math.atan2(Math.sin(dir[i]-dir[(i+n-1)%n]),Math.cos(dir[i]-dir[(i+n-1)%n])))>.05
  let first=0;while(first<n&&!bend(first))first++
  if(first===n)first=0
+ // Near the ring the balconies are there to look into, see estate-depth.ts.
+ const gone=Math.hypot(q[0],q[1]),kin=style.kind%100,built=rich&&scale===1&&gone<560&&(depth[kin]!==undefined||kin===13),runs:{run:number[],L:number,deep:boolean}[]=[]
  for(let done=0;done<n;){
   const run=[(first+done)%n];while(run.length<n-done&&!bend((first+done+run.length)%n))run.push((first+done+run.length)%n)
-  const L=run.reduce((s,i)=>s+len[i],0);let u=0
+  const L=run.reduce((s,i)=>s+len[i],0),slim=kin!==13&&L<17&&top>L+1&&kin<12
+  runs.push({run,L,deep:built&&L>4.5&&!slim});done+=run.length
+ }
+ runs.forEach(({run,L,deep},m)=>{
+  const convex=(a:number,b:number)=>Math.sin(dir[b]-dir[a])>.3,prev=runs[(m+runs.length-1)%runs.length],next=runs[(m+1)%runs.length],round=kin<11&&runs.length>1?[prev.deep&&convex(prev.run[prev.run.length-1],run[0]),next.deep&&convex(run[run.length-1],next.run[0])] as const:[false,false] as const
+  let u=0
   for(const i of run){
    const j=(i+1)%n,l=len[i];if(l<.05*scale){u+=l;continue}
-   const nx=(q[2*j+1]-q[2*i+1])/l,nz=-(q[2*j]-q[2*i])/l,s0=(b.s?.[i]??0)/10,s1=(b.s?.[j]??0)/10,x0=q[2*i],z0=q[2*i+1],x1=q[2*j],z1=q[2*j+1]
-   quad([[x1,y+low,z1],[x0,y+low,z0],[x0,y+top,z0],[x1,y+top,z1]],[nx,0,nz],[[u+l,low],[u,low],[u,top],[u+l,top]],L,top,style.kind,wall[0],tint,[s1,s0,s0,s1])
+   const nx=(q[2*j+1]-q[2*i+1])/l,nz=-(q[2*j]-q[2*i])/l,s0=(b.s?.[i]??0)/10,s1=(b.s?.[j]??0)/10,x0=q[2*i],z0=q[2*i+1],x1=q[2*j],z1=q[2*j+1],seen=nx*x0+nz*z0<60
+   if(!deep||!seen||kin===13)quad([[x1,y+low,z1],[x0,y+low,z0],[x0,y+top,z0],[x1,y+top,z1]],[nx,0,nz],[[u+l,low],[u,low],[u,top],[u+l,top]],L,top,style.kind,wall[0],tint,[s1,s0,s0,s1])
+   if(deep&&seen)frontage(quad,{x0,z0,x1,z1,nx,nz,u0:u,u1:u+l,L,H:top,y,low,style:style.kind,layer:wall[0],storey,seed,tint,trim,near:gone<330,round})
    u+=l
   }
-  done+=run.length
- }
+ })
  // Roofs.
  const R=roof[0]
  const slope=(P:number[][],along:number[])=>{
@@ -142,8 +150,15 @@ function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1){
  if(flat){
   lid(ring(0),h-parapet,style.deck[0],linear(style.deck[1]))
   if(parapet>.2*scale){const p=ring(.28*scale),o=ring(0);for(let i=0;i<n;i++){const j=(i+1)%n,l=len[i]||1;quad([[o[i][0],y+h,o[i][1]],[o[j][0],y+h,o[j][1]],[p[j][0],y+h,p[j][1]],[p[i][0],y+h,p[i][1]]].reverse(),[0,1,0],[[0,0],[l,0],[l,.3],[0,.3]].reverse(),l,1,-2,4,trim,[])}}
+  if(built||rich&&scale===1&&gone<560&&style.kind<9&&h>8)roofline(quad,{ring,lid:(p,H,layer,col)=>lid(p,h+H,layer,col),box:wallbox,within:(x,z)=>within(q,x,z),at,lo,hi,area,y,h:h-parapet*.4,seed,tint,trim,near:gone<330,tower:h>44&&area<1000,layer:wall[0]})
   // Lift housings, plant and stairs on the larger roofs.
-  if(area>260*scale*scale&&h>8*scale){const k=Math.min(5,1+Math.floor(area/scale/scale/700));for(let i=0;i<k;i++){const a=lo[0]+long*(.2+.6*r()),e=lo[1]+wide*(.25+.5*r()),[x,z]=at(a,e);if(!within(q,x,z))continue;wallbox(x,z,(3+6*r())*scale,(2.6+3.4*r())*scale,y+h-parapet,y+h+(1.6+2.2*r())*scale,linear(i%2?0x9a9c9a:0xc9c6bd),i%2?6:2,-3)}}
+  else if(area>260*scale*scale&&h>8*scale){const k=Math.min(5,1+Math.floor(area/scale/scale/700));for(let i=0;i<k;i++){const a=lo[0]+long*(.2+.6*r()),e=lo[1]+wide*(.25+.5*r()),[x,z]=at(a,e);if(!within(q,x,z))continue;wallbox(x,z,(3+6*r())*scale,(2.6+3.4*r())*scale,y+h-parapet,y+h+(1.6+2.2*r())*scale,linear(i%2?0x9a9c9a:0xc9c6bd),i%2?6:2,-3)}}
+  // A flat roof is where a house keeps what nobody should see from the street: the head of the stairs, a tank, coolers, an aerial.
+  // They stand where the pipes come up, some at the edge, and none is as wide as the next.
+  else if(!spare&&area>45*scale*scale&&h>5*scale)for(let i=0,k=1+Math.floor(r()*3);i<k;i++){const [x,z]=at(lo[0]+long*(.12+.76*r()),lo[1]+wide*(.15+.7*r())),t=r(),s=scale;if(!within(q,x,z))continue
+   if(t<.34)wallbox(x,z,(2+1.6*r())*s,(1.8+r())*s,y+h-parapet,y+h+(1.5+.8*r())*s,tint,wall[0],-3)
+   else if(t<.72)wallbox(x,z,(.8+.9*r())*s,(.5+.5*r())*s,y+h-parapet,y+h+(.25+.7*r())*s,linear(t<.5?0xb9b9b4:0x8b8d8c),2,-3)
+   else wallbox(x,z,.09*s,.09*s,y+h-parapet,y+h+(2+2*r())*s,linear(0x6a6c6e),2,-3)}
  }else if(b.r===1){
   const o=.45*scale,g=.3*scale,drop=o*Math.tan(style.pitch),e0=lo[1]-o,e1=hi[1]+o,a0=lo[0]-g,a1=hi[0]+g
   const A=(a:number,e:number,H:number)=>{const [x,z]=at(a,e);return [x,y+H,z]}
@@ -194,9 +209,9 @@ const facade=`
 // pixel to pixel, and the hash would turn them into speckled windows.
 const facadeMap=`
  {
-  float u=vAt.x,v=vAt.y,L=vAt.z,H=vAt.w,style=floor(vKind.x+.5),seed=floor(vKind.y*4096.+.5)/4096.,S=vKind.z;
+  float u=vAt.x,v=vAt.y,L=vAt.z,H=vAt.w,behind_=step(9999.,vKind.x),style=floor(vKind.x-10000.*behind_+.5),seed=floor(vKind.y*4096.+.5)/4096.,S=vKind.z;
   float px=max(length(vec2(dFdx(u),dFdy(u))),length(vec2(dFdx(v),dFdy(v))))+1e-4;
-  glassy=0.;blur=0.;sunlit=1.;roughly=.9;crease=1.;lean=vec2(0.);glow=vec3(0.);mirror=.04;float some=fogDensity>8.5?.095:fogDensity>7.5?.30:1.;
+  glassy=0.;blur=0.;sunlit=1.;roughly=.9;crease=1.;lean=vec2(0.);glow=vec3(0.);mirror=.04;float some=fogDensity>8.5?.062:fogDensity>7.5?.30:1.;
   vec3 along=normalize(vec3(-wallN.z,0.,wallN.x)),l=vec3(dot(sunAt,along),sunAt.y,max(.04,dot(sunAt,wallN)));vec2 drop_=vec2(l.x,l.y)/l.z;
   vec2 b1;float dark;vec3 tex=paint(vTint.w,vAt.xy,b1,dark);
   float broad=noise(vAt.xy*.13+seed*77.)*.6+noise(vAt.xy*.61+seed*31.)*.4;
@@ -213,9 +228,9 @@ const facadeMap=`
   }else{
    // The wall below a cornice is in its shade.
    float cor=style==4.?.12:style==5.?.2:.38;float shadow=smoothstep(-px,px,(H-.32-v)-cor*drop_.y);
-   float band=inside(max(v-H,H-.32-v),px);
+   float band=inside(max(v-H,H-.32-v),px)*(1.-behind_);shadow=mix(shadow,1.,behind_);
    if(style>0.){sunlit*=mix(shadow,1.,band);wall=mix(wall,vTrim*(.9+.2*broad),band);}
-   float streak=noise(vec2(u*2.9+.5*noise(vec2(u*.6,v*.7)),v*.23)+seed*57.)*.6+noise(vec2(u*.55,v*.47)+seed*23.)*.4;wall*=mix(.88+.2*smoothstep(.25,.75,streak),.98,smoothstep(.10,.32,px)*.7);
+   float streak=noise(vec2(u*2.9+.5*noise(vec2(u*.6,v*.7)),v*.23)+seed*57.)*.6+noise(vec2(u*.55,v*.47)+seed*23.)*.4;wall*=mix(.92+.13*smoothstep(.25,.75,streak),.985,smoothstep(.10,.32,px)*.7);
    wall*=mix(vec3(.72,.70,.66),vec3(1.),smoothstep(0.,1.4,v+.5*noise(vec2(u*.9,3.))));
    // Rows and columns of windows.
    float pitch=style==1.?3.4:style==2.?3.3:style==3.?1.6:style==4.?1.5:style==5.?(h1(seed*83.)>.5?7.2:5.4):style==6.?6.:style==9.?5.6:PITCH;
@@ -223,11 +238,14 @@ const facadeMap=`
    float cu=floor(u/w),fu=u-(cu+.5)*w,cv=clamp(floor(v/s),0.,rows-1.),fv=v-cv*s,id=h1(cu*7.13+cv*37.7+seed*911.),id2=h1(cu*3.7+cv*11.3+seed*503.);
    float ww=.52,y0=.95,y1=2.25,frame=.055,bars=0.,recess=.16,shut=0.,blank=.0;
    bool low_=cv<.5;
+   // No two houses of a street were kept by the same people: one has iron balconies, one lost its shutters, one was painted last year.
+   float own_=h1(seed*37.3),own2_=h1(seed*61.7),rail_=0.;bool lived=(style==1.||style==2.)&&own_<.5;
    if(style==1.){ww=.62+.22*step(.55,h1(cu+seed*71.));y0=low_?.75:.9;y1=min(s-.35,2.2);bars=1.;blank=.22;}
    if(style==2.){ww=.58;y0=low_?.45:.55;y1=min(s-.42,low_?2.75:2.65);bars=2.;blank=.02;shut=1.;}
    if(style==3.){ww=w*.5-.05;y0=.95;y1=s-.45;frame=.05;recess=.12;}
    if(style==6.){ww=1.5;y0=min(s-1.9,3.4);y1=min(s-.9,4.3);blank=.25;frame=.07;}
    if(style==7.){ww=low_?w*.5-.22:.56;y0=low_?.35:.7;y1=low_?s-.75:min(s-.5,2.5);bars=low_?0.:2.;blank=.03;}
+   if(style==1.||style==2.){ww*=.90+.22*own2_;if(lived&&!low_&&(own_<.22||mod(cu,3.)<1.)){y0=.12;rail_=1.;}}
    float opened=1.;
    if(id<blank||L<1.7||(style==0.&&(id<.55||s<2.2)))opened=0.;
    if(style==0.){ww=.5;y0=1.;y1=min(s-.4,2.1);}
@@ -268,7 +286,13 @@ const facadeMap=`
     wall=mix(wall,vTrim*(.88+.2*broad),clamp(around*(style==1.?.55:.85)+sill,0.,1.));
     wall*=1.-.45*inside(max(abs(fu)-ww-.1,max(fv-(y0-.13),y0-.13-.10*drop_.y-fv)),px)*(1.-open_)*step(.1,l.z);
     // Shutters folded back against the wall.
-    if(shut>0.&&${'SHUTTERS'}>.5&&!low_){float e=abs(fu)-ww-.30;float sh=inside(max(abs(e)-.27,max(y0-fv,fv-y1)),px);vec3 col=shutter*(.8+.25*step(.5,fract(fv*14.))*(1.-far));wall=mix(wall,col,sh);}
+    float folded=0.;vec3 leaf_=shutter*(own2_<.22?vec3(.52):own2_<.40?vec3(1.9,1.75,1.6):own2_<.52?vec3(1.5,.86,.52):vec3(.82+.36*own_))*(.86+.28*id2)*(.8+.25*step(.5,fract(fv*14.))*(1.-far));
+    bool has_=shut>0.&&${'SHUTTERS'}>.5&&!low_&&own2_<.86;
+    // Who is out has closed them, who sleeps has closed one, and here and there a leaf hangs half open.
+    float sleeps=h1(cu*5.9+cv*17.3+seed*271.);
+    if(has_){float e=abs(fu)-ww-.30,w_=sleeps>.80&&sleeps<.88?.15:.27,sh=inside(max(abs(e+.27-w_)-w_,max(y0-fv,fv-y1)),px)*(sleeps<.14?0.:sleeps<.24?step(0.,fu):1.);wall=mix(wall,leaf_,sh);folded=sleeps<.14?1.:sleeps<.24?step(fu,0.):0.;}
+    // Rain runs off both ends of a sill and leaves its grey there.
+    wall*=1.-.20*(1.-smoothstep(.03,.17,abs(abs(fu)-ww-.05)))*smoothstep(y0-1.5,y0-.15,fv)*step(fv,y0-.1)*(.3+.7*id2)*step(style,2.5);
     // In the recess the lintel and one jamb throw their shadow.
     vec2 q=vec2(fu,fv)+recess*drop_;float litq=inside(max(abs(q.x)-ww,max(y0-q.y,q.y-y1)),px+.03);
     float hw=ww-frame,fd=max(abs(fu)-hw,max(y0+frame-fv,fv-(y1-frame)));float pane=inside(fd,px);
@@ -280,9 +304,28 @@ const facadeMap=`
     room=mix(room,vec3(.30,.29,.27),net*.75);room=mix(room,vec3(.26,.22,.18)*(.6+.8*id2),side_*.8);room=mix(room,vec3(.40,.38,.34),blind*.8);
     vec3 hole=mix(vTrim*.86,room*(.5+.5*litq),pane);
     wall=mix(wall,hole,open_);sunlit*=mix(1.,litq,open_);glassy=pane*open_;crease=mix(crease,.72,open_*(1.-pane));roughly=mix(roughly,.5,open_*(1.-pane));
+    if(folded>0.){float f_=open_*folded*(1.-.7*inside(abs(fu)-.012,px));wall=mix(wall,leaf_*.94,f_);glassy*=1.-f_;}
+    if(style<2.5){
+     // Cloth over a window on the sunny side, one paint for the whole house, faded where the sun has had it longest.
+     float cloth_=step(.80,h1(seed*19.1))*step(h1(cu*2.3+cv*9.1+seed*77.),.42)*step(.05,l.z),reach_=.45+.55*id2,drop=max(abs(fu)-ww-.12,max(y1-reach_-fv,fv-y1-.08)),on_=inside(drop,px)*cloth_;
+     vec3 dye=own_<.35?vec3(.50,.44,.33):own_<.6?vec3(.36,.10,.07):own_<.8?vec3(.10,.17,.13):vec3(.52,.50,.46);if(own2_>.5)dye=mix(dye,vec3(.55,.53,.48),step(.5,fract(fu*3.4))*(1.-smoothstep(.08,.25,px))+.5*smoothstep(.08,.25,px));
+     wall=mix(wall,dye*(.8+.3*id),on_);sunlit=mix(sunlit,smoothstep(-.6,.6,v-shadeTop),on_);glassy*=1.-on_;
+     sunlit*=1.-.75*cloth_*(1.-on_)*inside(max(abs(fu)-ww-.05,max(y1-reach_-.7*drop_.y-fv,fv-y1+reach_)),px+.05);
+     if(rail_>.5){
+      // Iron bars before the door, a slab underneath, and the shade of the slab on the wall below.
+      float wide=ww+.24,bar_=mix(inside(abs(fract(fu/.11)-.5)*.11-.011,px),.24,smoothstep(.03,.09,px)),iron=inside(max(abs(fu)-wide,max(.10-fv,fv-1.06)),px),topr_=inside(max(abs(fu)-wide,abs(fv-1.04)-.022),px)*min(1.,.05/px+.35),slab_=inside(max(abs(fu)-wide-.05,max(-.06-fv,fv-.10)),px);
+      float on=max(iron*bar_,topr_);wall=mix(wall,vec3(.035,.036,.038),on);glassy*=1.-on;wall=mix(wall,vTrim*.86,slab_);glassy*=1.-slab_;}
+     // A cooler on brackets under every tenth window.
+     float cool_=step(h1(cu*8.7+cv*3.9+seed*43.),.10)*(1.-rail_)*step(.5,cv),atc_=max(abs(fu-.1)-.40,abs(fv-.42)-.27),box_=inside(atc_,px)*cool_;
+     wall*=1.-.45*cool_*inside(max(abs(fu-.1+.3*drop_.x)-.40,abs(fv-.42+.3*min(1.5,drop_.y))-.27),px)*(1.-box_);wall=mix(wall,mix(vec3(.52,.51,.48),vec3(.07),inside(length(vec2(fu,fv-.42))-.21,px)*.8),box_);
+    }
     blur=smoothstep(.05,.4,px);lean=mix(lean,vec2(id-.5,id2-.5)*.045*(1.-.8*blur),glassy);mirror=.085;
     glow+=night*glassy*step(.55,id2)*step(1.-some,fract(id*57.3+id2*31.7))*vec3(1.,.76,.46)*(.18+.3*id);
    }
+   if((style==1.||style==2.)&&L>5.){
+    // Down pipes, from the gutter to the pavement, dark or in the paint of the wall, each with its line of shade.
+    float gap_=L>19.?L/floor(L/12.):L,e_=abs(mod(u,gap_)-.24-.12*own_),p_=inside(e_-.055,px)*min(1.,.11/px),s_=inside(abs(mod(u,gap_)-.24-.12*own_-.10*sign(drop_.x))-.05,px)*min(1.,.10/px);
+    wall*=1.-.35*s_*step(.05,l.z);wall=mix(wall,own2_<.6?vTint.rgb*.72:own2_<.8?vec3(.42,.42,.40):vec3(.13,.12,.11),p_*.8);glassy*=1.-p_;}
    // Halls are clad in panels: open joints, and streaks where the rain runs off the parapet.
    if(style==6.){float eu=3.-abs(fract(u/6.)-.5)*6.,ev=1.6-abs(fract(v/3.2)-.5)*3.2,rain=noise(vec2(u*1.7,v*.11+seed*9.));
     wall*=(1.-.42*max(inside(eu-.05,px),.7*inside(ev-.045,px)))*(1.-.20*rain*rain*smoothstep(0.,6.,v))*(.93+.14*h1(floor(u/6.)*3.7+floor(v/3.2)*7.9+seed*31.));}
@@ -299,7 +342,7 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
  const out:Buffers={p:[],n:[],at:[],kind:[],tint:[],trim:[],far:[],i:[]},r=rand(4711)
  for(const b of list){
   const cx=b.p[0],cz=b.p[1],k=scale===1?1:Math.min(1,960/Math.hypot(cx,cz))
-  raise(out,b,styles(region,b),r,k)
+  raise(out,b,styles(region,b),r,k,!!region.fronts&&!spare)
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(out.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(out.n,3))
@@ -317,7 +360,7 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
    .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=sunlit;reflectedLight.directSpecular*=sunlit*mix(.35,1.,glassy);reflectedLight.indirectDiffuse*=crease;reflectedLight.indirectSpecular*=mix(.3,1.,glassy);totalEmissiveRadiance+=glow'+(region.fronts?'*(night>.5&&night<1.1?4.5:1.)':'')+';')
    .replace('#include <fog_fragment>',veil(murk,!!region.fronts))
  }
- mat.customProgramCacheKey=()=>'estate'+murk+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')
+ mat.customProgramCacheKey=()=>'estate2'+murk+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')
  const m=new T.Mesh(g,mat);m.name=name;m.castShadow=scale===1;m.receiveShadow=scale===1;m.frustumCulled=false;sc.add(m)
  return m
 }
@@ -412,7 +455,7 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
      open_=mix(${low?'h.r':'1.'},${evening?'.30+.52*h.r':'h.r'},smoothstep(-9.,-1.,max(abs(q.x)-shadeAt.x,abs(q.y-shadeAt.z)-shadeAt.y)));float around=textureLod(shade,uv,4.5).g,near_=textureLod(shade,uv,2.5).g;cavity*=1.-.55*clamp(around*1.7,0.,1.)-.2*clamp(near_*1.5,0.,1.);
      {float tilt=1.-normalize(cross(dFdx(at3),dFdy(at3))).y;tilt=abs(tilt)>1.?2.-abs(tilt):abs(tilt);float wild_=smoothstep(.035,.10,tilt+.03*(big-.5))*${region.cliffs?'(1.-pave*step(tilt,.05))':'green'};
       float crown=noise(q*.16)*.5+noise(q*.37+5.)*.35+noise(q*.9)*.15;vec3 cloth=${region.crag?`vec3(${new T.Color(region.crag).toArray().map(v=>v.toFixed(4)).join(',')})*tone(15.,vec2(q.x+q.y,at3.y),m1)*(.6+.8*noise(vec2(at3.y*.35,q.x*.02)))`:'mix(vec3(.010,.022,.006),vec3(.052,.088,.022),smoothstep(.25,.8,crown))*(.7+.6*noise(q*.012))'};
-      ${region.cliffs?cliffs:''}col=mix(col,cloth,wild_);}
+      ${region.cliffs?region.overgrown?cliffs.replace('fold+.16','.20*smoothstep('+region.overgrown.map(v=>v.toFixed(1)).join(',')+',q.y)+fold+.16'):cliffs:''}col=mix(col,cloth,wild_);}
      diffuseColor.rgb=col;
     }`)
     .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(slope_.x,0.,-slope_.y));')
@@ -460,10 +503,11 @@ export function* estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:
  }
  // What sows itself where it is too steep to build or to mow: closed macchia, low at the edge, with a tree every few steps.
  for(const g of region.thickets??[]){
-  const taken=near.filter(b=>{const x=b.p.filter((_,i)=>!(i%2)),z=b.p.filter((_,i)=>i%2);return Math.min(...x)<g.box[2]&&Math.max(...x)>g.box[0]&&Math.min(...z)<g.box[3]&&Math.max(...z)>g.box[1]}),gap=g.gap*(low?1.5:1)
+  if(low&&g.rich)continue
+  const taken=(g.rich?stands:near).filter(b=>{const x=b.p.filter((_,i)=>!(i%2)),z=b.p.filter((_,i)=>i%2);return Math.min(...x)<g.box[2]&&Math.max(...x)>g.box[0]&&Math.min(...z)<g.box[3]&&Math.max(...z)>g.box[1]}),gap=g.gap*(low?1.5:1)
   for(let u=g.box[0];u<g.box[2];u+=gap)for(let v=g.box[1];v<g.box[3];v+=gap){
    const x=u+gap*r()*1.1,z=v+gap*r()*1.1,y=lie(x,z),fall=Math.hypot(lie(x+3,z)-y,lie(x,z+3)-y)/3
-   if(fall<g.steep*(.8+.5*r())||fall>1.2||y<(g.over??2)||pave(x,z)>.3&&fall<.38||shore(x,z)>-4||!free(x,z)||taken.some(b=>within(b.p,x,z)))continue
+   if(fall<g.steep*(.8+.5*r())||fall>1.2||y<(g.over??2)||pave(x,z)>.3&&fall<.38&&!(g.rich&&r()<.4)||shore(x,z)>-4||!free(x,z)||taken.some(b=>within(b.p,x,z)))continue
    const k=r(),h=low_(x,z,y,k<.34?1.6+2.6*r():4.2+5.2*r()),bush=k<.34||h<3.6,spire=k>=.44&&k<.44+(g.spires??.06);if(h<1)continue
    // Holm oak and mastic that wind and shears keep low are crowns without a trunk: the tree stands in the ground up to its lowest leaves.
    if(bush&&g.low){const H=1.9*h+1.2;plan.push({kind:'olive',name:g.low[Math.floor(r()*g.low.length)],x,y:y-H*.46,z,w:H*(.78+.30*r()),h:H,yaw:r()*6.283,tint:.52+r()*.42});continue}
@@ -516,7 +560,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
    }
    // Sum of travelling waves with their slope, dropped once too fine to see.
    vec2 waves(vec2 p,float px,out float lost){
-    vec2 s=vec2(0.);lost=0.;float a=.055*chop,l=7.;vec2 d=vec2(.8,.6);
+    vec2 s=vec2(0.);lost=0.;float a=.055*chop${region.canal?'*.40':''},l=7.;vec2 d=vec2(.8,.6);
     for(int i=0;i<9;i++){float k=6.2831853/l,keep=1.-smoothstep(.25,.7,px/l),w=sqrt(9.81*k),f=dot(d,p)*k-w*time+float(i)*2.4+1.7*noise(p/l*.37+float(i)*3.);s+=d*k*a*l*.055*cos(f)*keep;lost+=pow(k*a*l*.055,2.)*.5*(1.-keep);d=vec2(d.x*.6-d.y*.8,d.x*.8+d.y*.6);d=normalize(d+vec2(.45,.2));l*=.68;a*=.92;}
     return s;
    }${region.canal?'':`
@@ -539,12 +583,12 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     float roll=reach*.42+time*.9+2.2*noise(q*.03)+.7*noise(q*.11);if(surf>0.)s+=normalize(vec2(dFdx(reach),dFdy(reach))+1e-5)*0.;
     vec3 n=normalize(vec3(-s.x,1.,-s.y));float c=clamp(-dot(eye,n),.02,1.);
     // Waves too small to resolve still tip the surface towards the eye.
-    float all_=sqrt(lost+.0012+.021*chop*chop*(surf>0.?1.:.35))${region.surf?'':'*(.62+1.05*(.6*noise(q*vec2(.004,.021)+time*.004)+.4*noise(q*vec2(.017,.083)-time*.01)))'},spread_=sqrt(lost)+.012;vec3 r=reflect(eye,n);r.y=abs(r.y)+all_*${(1.1+1.7*open).toFixed(2)};r=normalize(r);
+    float all_=sqrt(lost+.0012+.021*chop*chop*(surf>0.?1.:.35))${region.surf?'':region.canal?'*(.80+.40*(.34*noise(q*vec2(.011,.034)+time*.004)+.33*noise(q*vec2(.05,.21)-time*.01)+.33*noise(q*vec2(.17,.9)+time*.03)))':'*(.62+1.05*(.6*noise(q*vec2(.004,.021)+time*.004)+.4*noise(q*vec2(.017,.083)-time*.01)))'},spread_=sqrt(lost)+.012;vec3 r=reflect(eye,n);r.y=abs(r.y)+all_*${(1.1+1.7*open).toFixed(2)};r=normalize(r);
     // On the open sea the backs of the waves are hidden behind their fronts: one looks into the water, and it is far darker than the sky.
     float f=(.02+.98*pow(1.-c,5.*exp(-2.69*all_))/(1.+22.7*pow(all_,1.5)))*${(1-.52*open).toFixed(2)};
     vec3 sky_=heavens(r);
     // Ripples too far off to be drawn one by one still glitter: at every distance those that are about three pixels long.
-    float ripple=.5;${region.canal?`{float l_=log2(max(px,.02)*1.6),k_=floor(l_);vec2 w_=q*vec2(1.25,1.)+vec2(time*.05,time*.22),a_=exp2(vec2(k_*.5,k_)),b_=exp2(vec2(k_*.5+.5,k_+1.));ripple=mix(noise(w_/a_),noise(w_/b_+7.),l_-k_);sky_*=1.02+.34*(ripple-.5);}`:''}
+    float ripple=.5;${region.canal?`{float l_=log2(max(px,.02)*1.6),k_=floor(l_);vec2 w_=q*vec2(1.25,1.)+vec2(time*.05,time*.22),a_=exp2(vec2(k_*.5,k_)),b_=exp2(vec2(k_*.5+.5,k_+1.));ripple=mix(noise(w_/a_),noise(w_/b_+7.),l_-k_);sky_*=.76+.15*(ripple-.5);sky_=mix(sky_,dot(sky_,vec3(.25,.60,.15))*vec3(.93,1.03,.97),.52);}`:''}
     #ifdef HILLS
     {float turn=atan(r.x,-r.z)/6.2831853+.5,e=atan(r.y/length(r.xz)),rise=(e-hillSpan.x)/(hillSpan.y-hillSpan.x);float back=step(.5,turn),u=(fract(turn*2.)*6112.+16.)/6144.;vec4 hc=textureLod(hillMap,vec2(u,1.-(back+1.-clamp(rise,.002,.998))*.5),1.);if(rise<1.)sky_=mix(sky_,mix(pow(hc.rgb,vec3(2.2))/1.6*.3183*(key*.45+fill)*mix(vec3(1.),vec3(.12,.20,.30),dusk),air,.35),hc.a*smoothstep(1.,.95,rise));}
     #endif

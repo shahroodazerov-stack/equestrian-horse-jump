@@ -32,13 +32,16 @@ const plots:Record<string,Turf>={
  aachen:    row([.086,.160,.024],[.128,.186,.036],.04,.15,.30,.14,.10,.22),
  calgary:   row([.078,.150,.050],[.116,.176,.064],.05,.27,.34,.14,.08,.50),
  dublin:    row([.080,.150,.055],[.116,.174,.067],.05,.09,.16,.19,.05,.55),
- rome:      {...row([.103,.169,.057],[.132,.194,.068],.08,.20,.16,.20,.10,.36),round:[33,-71,27.98]},
+ // Late May after a warm fortnight: yellow green, no two square metres alike, pale where it drains, with thin places round every fence.
+ // Its far half stands a good deal lighter than what is at the photographer's feet: at that angle one sees nothing but the tips.
+ rome:      {...row([.110,.170,.044],[.180,.208,.062],.26,.20,.16,.44,.10,.52),round:[33,-71,27.98]},
  hickstead: row([.094,.178,.049],[.186,.226,.092],.20,.11,.42,.22,.07,.26),
  // Old turf of a racecourse on chalk. What is worn goes to straw and white dust, not to mud (light/lawn.ts dyes it dry).
  // It is ridden on in the middle of July: in the median of 117 photographs red stands level with green (0.98),
  // straw with green in the hollows.
  chantilly: {...row([.152,.203,.087],[.292,.280,.165],.44,.10,.20,.36,.06,.46),earth:[1.05,1.85,1.35]},
- labaule:   {...row([.135,.215,.064],[.226,.258,.112],.20,.12,.20,.26,.06,.24),earth:[1.02,1.75,1.10]},
+ // Fresh after the rain of May, never without water in the week of the show: with the sun behind it the blades let its light through.
+ labaule:   {...row([.142,.268,.060],[.212,.326,.092],.05,.08,.12,.24,.03,.28),earth:[1,1.35,1]},
  hamburg:   row([.102,.175,.048],[.143,.190,.052],.16,.16,.22,.27,.12,1.15),
  stgallen:  row([.100,.198,.057],[.136,.216,.063],.12,.14,.16,.28,.10,.65),
  rotterdam: row([.081,.148,.065],[.123,.170,.077],.10,.17,.30,.24,.10,.55),
