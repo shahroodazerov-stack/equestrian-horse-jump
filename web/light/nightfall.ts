@@ -235,7 +235,10 @@ function spilt(sc:T.Scene,own:Floods){
   seen.add(m);const roof=!!houses.length&&!roofed.has(m),text=(roof?tentsToldGL:'')+(wood?trees:'');if(!text)continue
   if(roof)roofed.add(m)
   const first=m.onBeforeCompile,key=m.customProgramCacheKey()
-  m.onBeforeCompile=(s,r)=>{first.call(m,s,r);if(roof){Object.assign(s.uniforms,{tentAt:tents.at,tentAlong:tents.along,tentPart:tents.part,tentMany:tents.many});s.fragmentShader=s.fragmentShader.replace('void main()',tentsDeclared)}s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,` ${text}\n}`)}
+  m.onBeforeCompile=(s,r)=>{first.call(m,s,r);
+   // A copy of the paint that calls the first one's shader knows the tents already.
+   if(roof&&s.fragmentShader.includes('tentMany'))return
+   if(roof){Object.assign(s.uniforms,{tentAt:tents.at,tentAlong:tents.along,tentPart:tents.part,tentMany:tents.many});s.fragmentShader=s.fragmentShader.replace('void main()',tentsDeclared)}s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,` ${text}\n}`)}
   m.customProgramCacheKey=()=>key+(roof?'tents':'')+(wood?'spilt'+(own.lit??'')+'/'+(own.street??''):'')
  }})
  return ()=>{if(turn_===mine)tents.many.value=0}
