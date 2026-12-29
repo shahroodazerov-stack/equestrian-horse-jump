@@ -30,7 +30,9 @@ export function rise(x:number,z:number){
 // The old cypresses of Monterey along the canal, one row that nobody planted straight, and lower ones and pines round them.
 export function trees(){
  const r=rand(1926),list:(Omit<Plant,'y'>&{up?:number})[]=[],put=(x:number,z:number,h:number,name:string,wide=.62,kind:Plant['kind']='pine')=>list.push({kind,name,x,z,h,w:h*wide*(.92+.16*r()),yaw:6.283*r(),tint:.74+.26*r(),...(name.startsWith('monterey')?{dye:[1.50,1.14,1.08] as const}:{})})
- for(const [x,z,h] of [[-46.5,2.4,14.5],[-46.8,-6.5,15],[-47.6,-10.7,16.5],[-46.2,-19.2,17.5],[-49.5,-26.5,15],[-46.8,-31.8,17],[-48.4,-40.5,16],[-50.4,-49.6,17.5],[-49.2,-58.8,15.5],[-51.8,-68.5,16.5],[-50.6,-77.2,15]] as const){const k=z>-8||z<-70?2:x>-48.5?0:1;put(x,z,h*1.16,'monterey'+k,[.54,.36,.50][k])}
+ // From the east stand, left to right: a broad pyramid, the two giants over the flags with their boughs in layers, three pyramids that
+ // close up behind the last flags, a third giant before the screen, and then low and high in turn down to the end of the canal.
+ for(const [x,z,h,k,wide] of [[-46.5,3.4,12.2,1,.43],[-46.8,-5.8,17.6,0,.43],[-47.6,-13.2,19.8,2,.42],[-49.6,-20.2,14.2,1,.40],[-48.7,-24.9,15.6,1,.36],[-50.4,-29.4,13.0,1,.42],[-46.8,-34.6,18.2,0,.46],[-48.4,-42.5,15.4,1,.38],[-50.4,-49.6,18.6,2,.44],[-49.2,-58.8,16.2,1,.38],[-51.8,-68.5,18.0,0,.42],[-50.6,-77.2,15.6,1,.40]] as const)put(x,z,h,'monterey'+k,wide)
  for(const [x,z,h] of [[-56.6,-36,12],[-56,-54,11.5],[-57.5,-72,12],[-54,-88,13],[-46,-92,14]] as const)put(x,z,h,r()<.6?'monterey1':'pine1',.27)
  // Behind the bank it is open: hedge, slate roofs and sky between the big stems, and one broad dark round of a tree between the houses.
  put(-104,-25.2,11.4,'monterey2',.52)
@@ -43,7 +45,7 @@ export function trees(){
  for(const [x,z,h] of [[-53.5,84,12],[-49.5,93,13],[-56,96,11]] as const)put(x,z,h,r()<.5?'monterey2':'pine1',.3)
  // The town begins at once behind the club house and beyond the warm-up: from the stand one sees tops of trees there, never open country.
  for(const [x,z,h] of [[-60.5,66,13],[-63.5,78,15],[-68,58,12],[-70.5,71,14.5],[-66,90,13.5],[-76,84,15.5],[-80,64,13],[-74,102,14],[-60,108,12.5],[-86,96,15],[-54,118,13],[-68,122,14.5]] as const){const k=floor(3*r());put(x,z,h,['monterey0','monterey2','pine1'][k],[.5,.46,.32][k])}
- for(const [x,z,h] of [[-44,156,12],[-36,163,14.5],[-27,157,10.5],[-19,166,12.5],[-10,160,16.5],[-6,163,15.5],[3,170,12],[12,158,11],[19,165,13.5],[29,171,17.5],[33,161,11.5],[43,166,12.5],[52,158,14],[61,163,11.5],[66,148,12.5],[68,130,13],[66,112,11.5],[70,96,13.5]] as const){const k=h>15?0:1+floor(3*r());put(x,z,h,['monterey1','monterey2','oak0+','stone2!'][k],[.22,.46,.62,.42][k],k===2?'olive':'pine')}
+ for(const [x,z,h] of [[-44,156,12],[-36,163,14.5],[-27,157,10.5],[-19,166,12.5],[-10,160,16.5],[-6,163,15.5],[3,170,12],[12,158,11],[19,165,13.5],[29,171,17.5],[33,161,11.5],[43,166,12.5],[52,158,14],[61,163,11.5],[66,148,12.5],[68,130,13],[66,112,11.5],[70,96,13.5]] as const){const k=h>15?0:1+floor(3*r());put(x,z,h,['monterey1','monterey2','oak0+','roman4'][k],[.22,.46,.62,.42][k],k===2?'olive':'pine')}
  // Over the end of the big stand stand old cypresses of the coast, flat on top and dark, with the light under their boughs.
  for(const [x,z,h,k] of [[71,70,13.5,0],[78,78,12,2],[84,88,14,0],[74,90,11,2],[90,76,12.5,1],[80,102,13,0]] as const)put(x,z,h,'monterey'+k,[.82,.5,.74][k])
  // Behind the far stand the roofs of the town show between trees: one pine with a bare stem near the middle, and over the screen

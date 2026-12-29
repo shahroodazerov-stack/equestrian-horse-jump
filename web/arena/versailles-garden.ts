@@ -5,7 +5,6 @@
 import * as T from 'three'
 import type {Body,P3} from './body'
 import type {Leaves} from './planters-leaves'
-import {pool} from './masonry'
 import {paint} from './surfaces'
 import {rise} from './versailles-plan'
 
@@ -17,10 +16,30 @@ const beds:readonly Bed[]=[
  [[-20.6,-141.5,.5],[-18.2,-139,2.0],[-13.6,-136.6,3.2],[-9.2,-136,3.1],[-6.2,-138.5,2.2],[-4.4,-142,1.2]],[[-13.0,-154.6,.6],[-10.2,-155.8,1.6],[-6.8,-155,1.9],[-4.4,-151.4,1.3],[-3.9,-147.6,.7]],
  [[21.6,-140.6,.5],[19.2,-138,2.1],[14.8,-136.2,3.3],[10.4,-136.4,3.0],[7.6,-139,2.1],[5.8,-142.5,1.1]],[[14.4,-155.2,.6],[11.6,-156,1.7],[8.2,-154.8,1.9],[5.9,-151,1.2],[5.3,-147.8,.7]]]
 const shore:readonly Q[]=[[-10.6,-116.4],[-10.0,-120.5],[-7.4,-125.8],[-4.6,-131.6],[-3.7,-137.6],[5.2,-137.8],[6.2,-131.4],[8.6,-125.4],[10.6,-120.2],[11.0,-116.2],[4.6,-114.8],[-4.2,-114.7]]
+// Seen from so flat an angle the pond is above all a mirror: the three pale logs of the dam lie in it the wrong way up, behind them the
+// grass of the bank, and only the last metres have the sky. Between the ripples one looks down on yellow clay.
+export const lapping={value:0}
+function muddy(){
+ const m=new T.MeshStandardMaterial({name:'Muddy water',color:0x6b4c1a,roughness:.30,envMapIntensity:.05})
+ m.onBeforeCompile=s=>{
+  s.uniforms.lapping=lapping
+  s.vertexShader='varying vec3 at3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;')
+  s.fragmentShader=`varying vec3 at3;uniform float lapping;float wh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1.,0.)),f.x),mix(wh(i+vec2(0.,1.)),wh(i+1.),f.x),f.y);}\n`+s.fragmentShader.replace('#include <opaque_fragment>',`{
+   vec2 q=at3.xz,d_=vec2(.31,-.42)*lapping;vec2 e=vec2(wn(q*1.6+d_)-.5+.6*(wn(q*4.3-d_*1.7)-.5),wn(q*1.6+31.-d_*.8)-.5+.6*(wn(q*4.3+57.+d_*1.4)-.5));
+   vec3 v=normalize(at3-cameraPosition),n=normalize(vec3(e.x*.020,1.,e.y*.030)),r=reflect(v,n);float up_=max(r.y,.004),f=.02+.98*pow(1.-clamp(-dot(v,n),0.,1.),5.);
+   vec3 lit=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(1e-3)),sky=vec3(.34,.37,.36);
+   float far_=r.z<-.02?(at3.z+139.6)/-r.z:60.,high=far_*up_,x=at3.x+r.x*far_;
+   float log_=abs(fract(high/.29)-.5)*2.;vec3 bark=mix(vec3(.46,.33,.19),vec3(.15,.10,.06),smoothstep(.45,1.,log_))*(.8+.4*wn(vec2(x*2.3,floor(high/.29)*7.)));
+   vec3 grass=vec3(.10,.13,.035)*(.75+.5*wn(vec2(x*1.4,high*3.)));bool dam=abs(x-.75)<5.3;
+   vec3 seen_=mix(dam?mix(bark,grass,smoothstep(1.02,1.16,high)):grass,sky,smoothstep(2.0,3.6,high+1.2*(wn(vec2(x*.7,3.))-.5)));
+   outgoingLight=lit*mix(diffuseColor.rgb*(.8+.4*wn(q*.6)),seen_,clamp(f*1.05,0.,.94));}
+   #include <opaque_fragment>`)}
+ m.customProgramCacheKey=()=>'muddy';return m
+}
 export function garden(root:T.Object3D,b:Body,l:Leaves,low:boolean,r:()=>number){
  const up=(x:number,z:number)=>rise(x,z),bark=paint('timber',0x9a7a56),stake=paint('timber',0x9a7d55),dark=paint('timber',0x5d4a37),sand=paint('render',0xb9a98d)
  // The water lies level with the grass and is as brown as the clay below it.
- {const w:T.Mesh=pool(root,{x0:-11,x1:11,z0:-138,z1:-114,y:0,colour:0x54442a,dull:.55,name:'Pond behind the pool'}),s=new T.Shape();shore.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));const g=new T.ShapeGeometry(s,low?1:6);g.rotateX(-PI/2);g.translate(0,up(0,-116)+.09,0);w.geometry.dispose();w.geometry=g}
+ {const w=new T.Mesh(new T.BufferGeometry(),muddy()),s=new T.Shape();shore.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));const g=new T.ShapeGeometry(s,low?1:6);g.rotateX(-PI/2);g.translate(0,up(0,-116)+.09,0);w.geometry=g;w.name='Pond behind the pool';w.receiveShadow=true;w.userData.noShadow=true;root.add(w)}
  for(let i=0;i<shore.length;i++){const [x,z]=shore[i],[e,f]=shore[(i+1)%shore.length],L=hypot(e-x,f-z),n=max(1,floor(L/(low?1.6:.34)));for(let k=0;k<n;k++){const t=k/n,q=(k+.94)/n,h=.24+.07*r(),X=x+(e-x)*t,Z=z+(f-z)*t,U=x+(e-x)*q,V=z+(f-z)*q,y=up(X,Z),c=.7+.5*r();b.hue=[c,c,c];b.bar(dark,[X,y+h-.16,Z],[U,up(U,V)+h-.16,V],.09,.36,false)}}
  b.hue=undefined
  // The dam: logs one on the other between two posts, a shelf with pots of flowers in front of it, and boulders.

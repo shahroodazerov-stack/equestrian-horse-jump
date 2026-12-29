@@ -64,8 +64,8 @@ export const soil:Record<string,number[]>={
  vejer:[227,186,120],
  tokyo:[217,208,193],
  london:[226,206,168],
- versailles:[223,214,203],
- rotterdam:[233,224,213],
+ versailles:[215,209,203],
+ rotterdam:[239,221,205],
  chantilly:[218,183,136],
  shanghai:[222,197,167],
  rio:[239,207,166],
@@ -92,7 +92,7 @@ const lies:Record<string,Lie>={
  monaco:{loose:1,crumbs:.95,damp:.35,comb:.1,strewn:1,pits:2.4,clod:1,turned:.8,lump:[.53,.47,.34],shade:[1.05,1.01,.90]},ramatuelle:{loose:1,crumbs:.2,comb:.18,damp:.35,pits:1.5,turned:.28,lump:[.66,.61,.53]},barcelona:{loose:1,crumbs:.75,damp:.35,comb:.22,strewn:1,pits:2.2,clod:.9,turned:.6,lump:[.60,.52,.39]},vejer:{loose:.9,crumbs:.15,comb:.3},cascais:{loose:.8,crumbs:.1},
  shanghai:{comb:.28,loose:.62,crumbs:.14,pits:.42,clod:.34,shade:[1.02,1,.97]},tokyo:{chips:.8,comb:.15,loose:.9,crumbs:.18,pits:.62,clod:.42,turned:.45,lump:[.60,.585,.56],shade:[1.04,1,.94]},sydney:{comb:.20,loose:.9,crumbs:.26,pits:.46,clod:.42},alula:{comb:.12,loose:1,crumbs:.12,pits:.65,clod:.4},
  // Fine, rolled and watered between two horses; the ring of the Kralingse Bos is trodden and has bits of bark in it.
- versailles:{loose:.55,crumbs:.06,damp:.16},rotterdam:{bands:.36,comb:.60,loose:.86,crumbs:.30,damp:.34,lump:[.47,.345,.26]},
+ versailles:{loose:.55,crumbs:.06,damp:.16},rotterdam:{bands:.30,comb:.20,loose:1,crumbs:.85,damp:.44,turned:.35,lump:[.47,.345,.26]},
  newyork:{bands:.25,loose:.88,crumbs:.2,damp:.32,comb:.5,shade:[.90,1,1.12],clod:.35},wellington:{bands:.09,loose:.5,crumbs:.08,damp:.06,comb:.35,clod:.2},miami:{bands:.25,loose:.45,crumbs:.08,damp:.25,comb:.75,clod:.2},rio:{bands:.11,loose:.8,crumbs:.2,damp:.3,comb:.3,clod:.4}
 }
 const usual={bands:0,chips:0,loose:.8,crumbs:.3,damp:.3,comb:0,swept:0,clod:1,turned:0,strewn:1,pits:1,lump:[.27,.225,.175] as readonly [number,number,number],shade:[1.10,1.01,.83] as readonly [number,number,number]}

@@ -74,7 +74,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(let i=0;i<gaps.length;i+=2)if(gaps[i]<marks.clock+16)leaves(outer,gaps[i],gaps[i+1],.35,s=>{const [x,z]=outer.at(s,.35);return rise(x,z)+1.02+.46*decked(s)+.05*sin(s*.43)},.85,-9);else row(outer,gaps[i],gaps[i+1],.35,s=>1.02+.46*decked(s),.85)
  for(const [s,t,S,T_] of [[-95,8,-93.4,22],[-93.4,22,-92,34],[-93.6,-8,-91.4,-22],[-91.4,-22,-86,-34.5],[5,63.8,34,62.8],[34,62.8,92,60.5],[-105,70.5,-56,69.5],[-9,67,-6,79]]){const [x,z]=at(s,t),[X,Z]=at(S,T_);green.push([x,z,X,Z,rise(x,z),1.0,.9])}
  // The two along the side of the clock house and the low one behind the board are the nearest to the riders: those carry real leaves.
- const park=group(sc);park.name='Hedges';leafHedge(park,leafy,low,{twig:'bayT',s:.50,every:.20,tint:[.78,.80,.50],seed:57,shoots:.16,name:'Hedges with leaves'});hedgerow(park,green,low);for(const o of park.children)if(o.name==='Clipped hedges')o.castShadow=true
+ const park=group(sc);park.name='Hedges';leafHedge(park,leafy,low,{twig:'bayT',s:.35,every:.155,tint:[.78,.80,.50],seed:57,shoots:.16,name:'Hedges with leaves'});hedgerow(park,green,low);for(const o of park.children)if(o.name==='Clipped hedges')o.castShadow=true
  yield
  // ---- the rail
  const board=paint('steel',0x1b2230);// Since 2023 the horses of the real show come in here, on the side of the clock house: a gap in the board and in its hedge, closed with barriers.

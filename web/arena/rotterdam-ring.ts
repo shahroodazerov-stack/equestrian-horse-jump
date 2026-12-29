@@ -156,7 +156,7 @@ export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,c:Course,low:boole
   clock(k,work,cloth,27.7,60.55,PI-.35)
   for(const [u,w] of [[26.6,'grass'],[25.6,'grass'],[24.7,'violet'],[36.2,'grass'],[37.0,'white']] as const){const q=u<30?57+(u-22)*.4615+.75:60-(u-34.1)*1.18+.9;b.slab(paint('canvas',0xa88a5e),u,.26,q,.56,.52,.5,'b');l.tuft('sedge',u,.48,q,.95,1.15,low?3:7);if(w!=='grass')l.dome('petunias',[u,.52,q],[.42,.2,.4],low?4:10,.18,{from:-.3,bloom:true,tints:w==='violet'?[petals.violet]:[petals.white],shade:.65})}
   // Seven flags lean together in a rack until the ceremony, each on a white pole of its own.
-  ['NED','BEL','GER','IRL','GBR','FRA','USA'].forEach((team,i)=>{const a=-.9+.3*i+.08*(r()-.5),x0=35.5+.42*sin(a),z0=60.9+.3*cos(a),h=2.35+.25*r(),lx=.55*sin(a),lz=.38*cos(a)-.2,top:P3=[x0+lx,h,z0+lz];b.pipe(paint('fibre',0xecebe6),[[x0,0,z0],top],.017,low?3:5);const d=.10+.2*r();nation(work,team,[top[0]-lx*.06+.24*cos(PI-.4+d),h-.08,top[2]-lz*.06-.24*sin(PI-.4+d)],[cos(PI-.4+d),-sin(PI-.4+d)],{w:.50,h:.88,wind:.05,pole:false})})
+  ['NED','BEL','GER','IRL','GBR','FRA','USA'].forEach((team,i)=>{const a=-.9+.3*i+.08*(r()-.5),x0=35.5+.42*sin(a),z0=60.9+.3*cos(a),h=2.35+.25*r(),lx=.55*sin(a),lz=.38*cos(a)-.2,top:P3=[x0+lx,h,z0+lz];b.pipe(paint('fibre',0xecebe6),[[x0,0,z0],top],.017,low?3:5);work.fly?.({at:[top[0]-lx*.03,h-.05,top[2]-lz*.03],w:.88,h:.58,team,dir:.9+.5*r(),force:.30+.12*r()})})
   // A field gate stands open against the boards, and a wall of white cloth waits for the interviews.
   const gate=new Face(b,34.3,0,60.7,-2.05),w=paint('timber',0x7b5a3c);for(const v of [.22,.52,.82,1.12])gate.box(w,.05,2.9,v-.05,v+.05,-.03,.03,'');for(const u of [.05,1.45,2.9])gate.box(w,u-.05,u+.05,.05,1.25,-.045,.045,'b');b.bar(w,gate.at(.1,.25,.05),gate.at(2.85,1.1,.05),.03,.09,false)
   const s=new Face(b,39.9,0,58.6,-2.42);cloth.quad(s.at(-1.6,.15,.03),s.at(1.6,.15,.03),s.at(1.6,2.25,.03),s.at(-1.6,2.25,.03),'wall');b.quad(paint('canvas',0xd8d9d6),s.at(1.6,.15,0),s.at(-1.6,.15,0),s.at(-1.6,2.25,0),s.at(1.6,2.25,0));for(const u of [-1.55,1.55])b.pipe(galv(),[s.at(u,0,-.02),s.at(u,2.27,-.02)],.022,low?3:5)
@@ -168,7 +168,7 @@ export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,c:Course,low:boole
  for(const [x,z] of [[-49.4,14.6],[-20.6,2.6],[10.4,-4.6],[35.6,-8.2],[48.2,36.8],[-48.9,47.6]] as const)if(free(x,z,1.3)){b.turn(black(),x,z,[[.24,0],[.24,.03],[.03,.05],[.025,1.55]],low?5:9);b.slab(black(),x,1.75,z,.27,.42,.26,'')}
  for(const [x,z,h] of [[23.6,59.4,4.6],[-52.7,52.1,4.4],[24.6,60.4,3.6],[42.2,55.6,4.2]] as const)birch(k,x,z,h)
  for(const [x,z,t] of [[24.2,58.9,PI+.3],[-46.9,51.9,2.6],[47.9,43.4,-2.0]] as const)if(free(x,z,1.0)){const f=new Face(b,x,0,z,t),w=paint('timber',0xc08a4e);f.box(w,-.22,.22,.42,.46,-.2,.2,'');f.box(w,-.22,.22,.68,.86,-.22,-.19,'');if(!low)for(const s of [-1,1]){b.bar(w,f.at(s*.2,0,-.2),f.at(s*.2,.45,.18),.03,.03);b.bar(w,f.at(s*.2,0,.2),f.at(s*.2,.86,-.21),.03,.03)}person(x,0,z,true,t)}
- for(const [x,z,y,w] of [[-53.0,52.8,2.0,'flagG'],[45.4,48.6,-1.9,'flagN'],[42.6,52.2,-1.7,'flagD'],[24.8,59.2,2.5,'flagN']] as const)hangs(b,cloth,x,z,6.8+.3*r(),y,w,low)
+ for(const [x,z,w] of [[-53.0,52.8,'flagG'],[45.4,48.6,'flagN'],[42.6,52.2,'flagD'],[24.8,59.2,'flagN']] as const)hangs(b,f=>work.fly?.(f),x,z,6.8+.3*r(),w,low)
  {const [x,z]=[44.8,54.6];pagoda(b,x,0,z,-1.9,4,{low,r,h:2.4,walls:'kl'})}
  return things
 }
