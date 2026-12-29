@@ -21,7 +21,7 @@ export const navy=0x1a2748,teal=0x1f6d8f
 const N=()=>paint('canvas',navy),black=()=>paint('fibre',0x16171a),white=()=>paint('render',0xecebe6),alu=()=>paint('steel',0xc4c8ca)
 // ---- What the guests sit on and at
 const chair=(b:Body)=>{const m=paint('zinc',0x9fa3a5),c=paint('canvas',0xffffff);for(const x of [-.19,.19]){b.bar(m,[x,0,.2],[x*.95,.44,.17],.022,.022,false);b.bar(m,[x,0,-.26],[x*.95,.44,-.17],.022,.022,false)}b.slab(c,0,.46,0,.45,.075,.45);b.quad(c,[-.22,.48,-.16],[.22,.48,-.16],[.215,.95,-.27],[-.215,.95,-.27]);b.quad(c,[.22,.48,-.215],[-.22,.48,-.215],[-.215,.95,-.325],[.215,.95,-.325]);for(const e of [-1,1])b.leaf(c,[e*.22,.48,-.16],[e*.22,.48,-.215],[e*.215,.95,-.325],[e*.215,.95,-.27]);b.quad(c,[-.215,.95,-.27],[.215,.95,-.27],[.215,.95,-.325],[-.215,.95,-.325])}
-const round_=(b:Body)=>{const w=paint('render',0xefeeea),m=paint('zinc',0xa4a8aa);b.turn(m,0,0,[[.24,0],[.22,.02],[.035,.04],[.03,.70],[.2,.715]],10);b.turn(w,0,0,[[.40,.715],[.41,.73],[.40,.745],[0,.745]],18);b.turn(paint('glass',0x8d9a9e),.12,.1,[[.032,.745],[.036,.87],[0,.87]],6);b.turn(paint('glass',0x8d9a9e),-.17,.02,[[.03,.75],[.034,.86],[0,.86]],6);b.turn(paint('glass',0x2f4a35),-.05,-.14,[[.038,.745],[.038,.93],[.014,.98],[.014,1.04],[0,1.04]],7);b.slab(paint('render',0xd9dce0),.16,.75,-.14,.2,.012,.28)}
+const round_=(low:boolean)=>(b:Body)=>{const w=paint('render',0xefeeea),m=paint('zinc',0xa4a8aa);b.turn(m,0,0,[[.24,0],[.22,.02],[.035,.04],[.03,.70],[.2,.715]],low?6:10);b.turn(w,0,0,[[.40,.715],[.41,.73],[.40,.745],[0,.745]],low?11:18);b.turn(paint('glass',0x8d9a9e),.12,.1,[[.032,.745],[.036,.87],[0,.87]],low?4:6);b.turn(paint('glass',0x8d9a9e),-.17,.02,[[.03,.75],[.034,.86],[0,.86]],low?4:6);b.turn(paint('glass',0x2f4a35),-.05,-.14,[[.038,.745],[.038,.93],[.014,.98],[.014,1.04],[0,1.04]],low?5:7);b.slab(paint('render',0xd9dce0),.16,.75,-.14,.2,.012,.28)}
 class Seating{
  chairs:At[]=[];tables:At[]=[]
  constructor(readonly k:Works,readonly s:Stage){}
@@ -37,7 +37,7 @@ class Seating{
    if(r(i,j,20)<.13)k.person(...f.at(u+.9,v,o-.7),false,f.yaw+2*(r(i,j,21)-.5))
   }
  }
- end(hues:readonly [number,number]=[teal,0x1b6484]){const o={open:(x:number,y:number,z:number)=>this.k.under(x,y,z)};stamp(this.s,'Chairs of the guests',chair,this.chairs.map(c=>[c[0],c[1],c[2],c[3],1,hues[lot([c[0],c[2],1])<.5?0:1]] as const),o);stamp(this.s,'Tables of the guests',round_,this.tables,{...o,cast:false})}
+ end(hues:readonly [number,number]=[teal,0x1b6484]){const o={open:(x:number,y:number,z:number)=>this.k.under(x,y,z)};stamp(this.s,'Chairs of the guests',chair,this.chairs.map(c=>[c[0],c[1],c[2],c[3],1,hues[lot([c[0],c[2],1])<.5?0:1]] as const),{...o,cast:!this.k.low});stamp(this.s,'Tables of the guests',round_(this.k.low),this.tables,{...o,cast:false})}
 }
 // Loudspeakers under the eave, tipped to the seats.
 const box=(k:Works,f:Face,u:number,v:number,o:number)=>{const {b}=k,K=black(),q=(i:number,j:number,d:number):P3=>f.at(u+i*.19,v+j*.32-d*.16,o+d*.36+j*.05);b.quad(K,q(-1,-1,1),q(1,-1,1),q(1,1,1),q(-1,1,1));b.quad(K,q(1,-1,0),q(-1,-1,0),q(-1,1,0),q(1,1,0));for(const e of [-1,1])b.leaf(K,q(e,-1,0),q(e,-1,1),q(e,1,1),q(e,1,0));b.quad(K,q(-1,1,1),q(1,1,1),q(1,1,0),q(-1,1,0));b.quad(K,q(-1,-1,0),q(1,-1,0),q(1,-1,1),q(-1,-1,1))}

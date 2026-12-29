@@ -110,7 +110,10 @@ const terraces=(night:boolean,last:boolean,crowns:boolean)=>`{float el=atan(ray.
      float soft_=1.-smoothstep(2.5,9.,pix),bare=.62*bough(m_/vec2(150.,46.)+3.)+.38*bough(m_/vec2(48.,17.)+17.);
      float cliff=smoothstep(.05,.20,(bare-${night&&!last?'.60':'.55'})+.55*(.76-N.y))*smoothstep(500.,900.,far_);
      vec3 stone=mix(vec3(.095,.092,.088),${night?'vec3(.235,.225,.205)':'vec3(.330,.315,.285)'},clamp(.55*bough(m_*vec2(.21,.035)+5.)+.45*bough(m_*vec2(.07,.16)+9.)+.25*(bough(m_*.5)-.5),0.,1.))*(1.-.35*smoothstep(.62,.8,bough(m_*vec2(.4,.09)+2.)));
-     cliff*=smoothstep(.80,.44,.75*bough(m_/vec2(26.,15.)+4.)+.25*bough(m_/7.+8.));albedo=mix(albedo,stone,cliff*.80);grown*=1.-.9*cliff;${crowns?'lobe*=1.-.9*cliff;':''}
+     // It breaks out in ribs a few metres high, one over the other, with oaks on every ledge between them (0183): the edge of the bare patch is torn by
+     // these and never a smooth line round it.
+     float ribs_=.55*bough(m_/vec2(19.,3.6)+13.)+.27*bough(m_/vec2(6.5,4.2)+27.)+.18*mix(.5,bough(m_/vec2(2.7,2.2)+41.),soft_);
+     cliff*=smoothstep(.40,.60,ribs_+.34*(cliff-.5))*smoothstep(.86,.44,.75*bough(m_/vec2(26.,15.)+4.)+.25*bough(m_/7.+8.));albedo=mix(albedo,stone,cliff*.80);grown*=1.-.9*cliff;${crowns?'lobe*=1.-.9*cliff;':''}
      // Where the distance takes its next step a house was cut in two along the slope: there it goes behind the trees.
      float step_=fract(log2(far_)*2.),seam=smoothstep(.0,.09,step_)*smoothstep(1.,.91,step_);
      float quarter=smoothstep(.46,.66,.6*bough(m_/260.+7.)+.4*bough(m_/90.+31.))*exp(-max(0.,el*57.3-3.2)*.42)*smoothstep(420.,640.,far_)*(1.-.9*cliff);

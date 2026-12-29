@@ -20,7 +20,7 @@ export async function loadCrags(place:string){
 // stone: its colour on the towers, bare: on the domes, both at a lightness of 1; top: on what lies flat, scree: at the foot.
 // suns: where it stood for the first and for the second set of shadows, degrees right of straight ahead and up. murk is the air of the place.
 // late: what is left of the light in the shade under the second sun, when it stands low behind the rock.
-export type Look={low:boolean,murk:number,suns:[[number,number],[number,number]],stone?:[number,number,number],top?:[number,number,number],scree?:[number,number,number],bare?:[number,number,number],late?:number}
+export type Look={low:boolean,murk:number,suns:[[number,number],[number,number]],stone?:[number,number,number],top?:[number,number,number],scree?:[number,number,number],bare?:[number,number,number],late?:number,/* where the bare stone may be */bareAt?:(x:number,z:number)=>boolean}
 function stone(o:Look){
  const m=new T.MeshStandardMaterial({roughness:1}),[worn,rubble,face,tower]=skins!,v3=(v:readonly number[])=>`vec3(${v.map(x=>x.toFixed(4)).join(',')})`
  const dir=([a,e]:[number,number])=>{a*=Math.PI/180;e*=Math.PI/180;return v3([Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)])}
@@ -56,7 +56,7 @@ function stone(o:Look){
     if(bare_>.5){
      up_=smoothstep(-1.5,2.5,at_.y-lit_.w*63.75+2.4*(wide_.b-.5)+1.2*sin(along_/17.));lean_*=.1;along_=atan(at_.x,at_.z)*345.;vec3 run_=normalize(vec3(at_.z,0.,-at_.x));
      vec3 fc_=texture2D(face_,vec2(along_/160.,clamp((at_.y-lit_.w*63.75+30.)/80.,.004,.996)),-.6).rgb;float tone_=fc_.b*2.;
-     rock*=pow(tone_,mix(1.12,1.05,up_))*mix(vec3(.88,.78,.66),vec3(1.02,1.,.96),smoothstep(.25,1.15,tone_))*mix(.70,.90-.26*smoothstep(4.,26.,at_.y-lit_.w*63.75+14.*(wide_.b-.5)),smoothstep(-1.,1.5,at_.y-lit_.w*63.75));lean_+=(up*(fc_.g*2.-1.)+run_*(fc_.r*2.-1.))*mix(1.75,2.1,up_);
+     rock*=pow(tone_,mix(.70,.90,up_))*mix(vec3(.96,.82,.66),vec3(1.03,1.,.95),smoothstep(.25,1.15,tone_))*mix(.70,.90-.26*smoothstep(4.,26.,at_.y-lit_.w*63.75+14.*(wide_.b-.5)),smoothstep(-1.,1.5,at_.y-lit_.w*63.75));lean_+=(up*(fc_.g*2.-1.)+run_*(fc_.r*2.-1.))*mix(1.15,1.9,up_);
     }
     // Close by it is knobbly and pitted, more in some places than in others, and the pits hold the dark crust of the desert.
     vec3 k3=texture2D(worn_,(k>.5?at_.zy:at_.xy)*mat2(.921,.389,-.389,.921)/4.3).rgb;float pit_=smoothstep(.25,.75,wide_.b*.6+w2.g*.4);
@@ -109,6 +109,8 @@ export function crags(root:T.Object3D,place:string,o:Look){
  const b=o.low?all.small:all.large,size=new DataView(b).getUint32(0,true),list=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,size))) as Part[],m=stone(o);let at=4+size
  for(const p of list){
   const v=new Uint8Array(p.n*16),i=new Uint8Array(p.t*12);MeshoptDecoder.decodeVertexBuffer(v,p.n,16,new Uint8Array(b,at,p.a));at+=p.a;MeshoptDecoder.decodeIndexBuffer(i,p.t*3,4,new Uint8Array(b,at,p.b));at+=p.b
+  // The survey took a piece of the cliff beside them for one of the bare domes: there their smooth stone stood in rags between the towers.
+  if(o.bareAt){const s=new Uint16Array(v.buffer);for(let q=0;q<p.n;q++)if(v[16*q+15]&&!o.bareAt(p.at[0]+p.s*s[8*q],p.at[2]+p.s*s[8*q+2]))v[16*q+15]=0}
   const g=new T.BufferGeometry(),short=new T.InterleavedBuffer(new Uint16Array(v.buffer),8),byte=new T.InterleavedBuffer(v,16)
   g.setAttribute('position',new T.InterleavedBufferAttribute(short,3,0));g.setAttribute('rise',new T.InterleavedBufferAttribute(byte,2,6,true));g.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new Int8Array(v.buffer),16),3,8,true));g.setAttribute('lit',new T.InterleavedBufferAttribute(byte,4,12,true))
   g.setIndex(new T.BufferAttribute(new Uint32Array(i.buffer),1));const e=new T.Mesh(g,m);e.name='Cliffs';e.position.set(...p.at);e.scale.setScalar(p.s);g.computeBoundingSphere();e.castShadow=e.receiveShadow=false;e.userData.noShadow=true;root.add(e)
