@@ -56,6 +56,20 @@ export const west:Record<WestForm,Wing>={
   if(!k.low){const m=M('paint',0xffffff,{art:pic('line '+nameOf(l)) as Four,rough:.4,wear:.05});k.in(x+w/2+.0012,h*.55,0,()=>k.face(m,0,0,0,h*.80,.22,{rz:PI/2}),{ry:PI/2,flip:turned(k)})}
   if(seed%3===0){k.box(b,x+.36,.52,-.05,.24,1.04,.24,{b:.006});k.box(coat(l.edge),x+.36,.03,-.05,.28,.06,.30,{b:.004})}
  },
+ // Horseshoes of cast aluminium, taller than the poles, let into white boards: the one fence that everybody knows from Wellington. The heels
+ // point up, the shoe leans away from the poles, and through the holes for the nails one sees the other side.
+ shoe({k,H},l,seed){
+  const c=.76,y0=.98,R=.465,top=min_(H+.04,1.70),b=coat(l.body,.22),m=M('zinc',l.edge,{rough:.34,metal:.62,wear:.5}),d=M('zinc',0x5b5a55,{rough:.6,metal:.4,wear:.4}),n=k.low?10:26,lean=(q:P2):P2=>[q[0]+.075*(q[1]-y0),q[1]]
+  // Round below, then up both sides, drawn in a little towards the heels. t from -1, the heel beside the poles, to 1.
+  const line=(t:number,r:number):P2=>{const s=Math.sign(t)||1,a=Math.abs(t),e=.56;if(a<e){const w=a/e*PI/2;return lean([c+s*r*sin(w),y0-r*cos(w)])}const u=(a-e)/(1-e);return lean([c+s*(r-.055*u*u),y0+(top-y0)*u])}
+  const U=(r:number,from=-1,to=1):P2[]=>Array.from({length:n+1},(_,i)=>line(from+(to-from)*i/n,r)),thick=.115
+  k.cut(m,[...U(R),...U(R-.215).reverse()],0,thick,{b:k.low?0:.016});if(!k.low)for(const s of [1,-1])k.bar(d,U(R-.105,-.88,.88),s*(thick/2-.002),.085,.012)
+  for(const s of [-1,1]){const q=line(s,R-.10);k.box(m,q[0],q[1]-.035,0,.25,.125,thick+.05,{b:k.low?0:.018,rz:-.07-.05*s})}
+  if(!k.low)for(const s of [-1,1])for(let i=0;i<6;i++){const t=s*(.20+.115*i),p=line(t,R-.105),q=line(t+.01,R-.105);k.box(dark(),p[0],p[1],0,.030,.062,thick+.012,{b:0,rz:Math.atan2(q[1]-p[1],q[0]-p[0])+PI/2})}
+  // The board: high at the poles, cut out along the shoe, an arch between its feet.
+  const x0=.27,x1=1.19,h=min_(H-.03,1.62),arch=arc(c,.05,.27,.27,PI,0,k.low?6:14),cut_=U(R-.10,.44,-.86).filter(q=>q[1]<h-.06)
+  k.cut(b,[[x0,.05],...arch,[x1,.05],[x1,.70],...cut_.filter(q=>q[0]<x1-.02),[x0+.075,h],[x0,h]],0,.055,{b:.004});feet(k,b,[x0+.09,x1-.09],.64,.09,.10);void seed
+ },
  // Scales in white, one over the other, falling away from the poles like a fan.
  shells({k,H},l,seed){
   const b=coat(l.body,.18),r=.195,n=k.low?5:9,h=H-.03,rows=[4,3,3,2,2,1,1],t=(h-.10-r)/6
