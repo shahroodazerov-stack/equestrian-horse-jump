@@ -60,7 +60,7 @@ export function lanes(s:Stage,cloth:Cloth){
  // The gate of the riders stands open, its two leaves folded back into the lane.
  leaf(b,[-27.25,g+.08],[-26.2,g+2.7]);leaf(b,[-32.75,g+.08],[-35.2,g+1.35])
  // Lanes: asphalt along the sides, a walk of slabs, a drain, and the brown track along the hall.
- const way=new Body(),road=tar(low);sheet(way,road,-57,-62,-x-.12,80);sheet(way,road,x+.12,-62,62,80);sheet(way,road,-x-.12,-62,x+.12,n-.12);sheet(way,road,-x-.12,g+1.9,x+.12,75.35);way.into(group(s.sc))
+ const way=new Body(),road=tar(low);sheet(way,road,-57,-62,-x-.12,80);sheet(way,road,x+.12,-62,62,80);sheet(way,road,-x-.12,-62,x+.12,n-.12);sheet(way,road,-x-.12,g+1.9,x+.12,66);way.into(group(s.sc))
  if(low)sheet(b,slab(),-x-.12,g+.12,x+.12,g+1.9,.04);else for(let i=0;i<46;i++){const X=-x+i*1.804,t=.9+.2*hash(i,4);b.hue=[t,t,t*.98];sheet(b,slab(),X,g+.12,X+1.79,g+1.35,.045);b.hue=undefined}
  sheet(b,paint('precast',0xd6d3c8),-25,g+1.37,x,g+1.72,.045);sheet(b,brown(),-24.5,g+2.5,37.5,g+7.1,.05)
  for(const e of [-1,1])for(let i=0;i<9;i++)b.slab(paint('steel',0x6d7174),e*(x+1.1),.035,-36+i*11.5,.4,.02,.9,'b')
@@ -107,7 +107,7 @@ export function end(s:Stage,cloth:Cloth,far:boolean){
  const stairs=far?[9.7,21.3,27]:[],down=far?[-19.8]:[];for(let i=1;i<edges.length;i++)t.guard([edges[i-1]+(stairs.includes(edges[i-1])||down.includes(edges[i-1])?.5:0),tier.y,tier.z+.1],[edges[i]-(stairs.includes(edges[i])||down.includes(edges[i])?.5:0),tier.y,tier.z+.1],1)
  for(const x of stairs)t.stair([x-3.9,0,z+.6],[x-.4,tier.y,z+.6],.9);for(const x of down)t.stair([x+3.9,0,z+.6],[x+.4,tier.y,z+.6],.9)
  // Open at the ends, dark a few metres in.
- for(const e of [-1,1]){const x=e<0?x0:x1,Y=tier.y+last*tier.rise,Z=tier.z-tier.rows*tier.tread;t.guard([x+e*.05,tier.y,tier.z],[x+e*.05,Y,Z+.8],1.1);b.bar(paint('steel',0x9ba1a6),[x+e*.05,tier.y-.24,tier.z],[x+e*.05,Y-.2,Z],.06,.32);t.scaffold([x-e*.2,tier.z],[x-e*.2,Z],u=>tier.y+(Y-tier.y)*u-.2,{bay:2,lift:1.6});const q:[P3,P3,P3,P3]=[[x-e*1.4,0,tier.z],[x-e*1.4,0,Z],[x-e*1.4,Y,Z],[x-e*1.4,tier.y,tier.z]];e>0?b.quad(night(),...q):b.quad(night(),q[1],q[0],q[3],q[2])}
+ for(const e of [-1,1]){const x=e<0?x0:x1,Y=tier.y+last*tier.rise,Z=tier.z-tier.rows*tier.tread;t.guard([x+e*.05,tier.y,tier.z],[x+e*.05,Y,Z+.8],1.1);b.bar(paint('steel',0x9ba1a6),[x+e*.05,tier.y-.24,tier.z],[x+e*.05,Y-.2,Z],.06,.32);t.scaffold([x-e*.2,tier.z],[x-e*.2,Z],u=>tier.y+(Y-tier.y)*u-.2,{bay:2,lift:1.6});const q:[P3,P3,P3,P3]=[[x-e*1.4,0,tier.z],[x-e*1.4,0,Z],[x-e*1.4,Y,Z],[x-e*1.4,tier.y,tier.z]];/* beside the lane of the riders hangs cloth: tokyo-under.ts */if(!far&&e>0)continue;e>0?b.quad(night(),...q):b.quad(night(),q[1],q[0],q[3],q[2])}
  if(far){
   // Between the stand and the east side somebody has set a white sheet on a frame: the cables of the screen come down behind it.
   // It hangs from the upper bar by its eyes, slack between them, and the wind has pushed it in on one side.

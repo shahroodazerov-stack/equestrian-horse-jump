@@ -15,7 +15,7 @@ export type Paving={kind:'asphalt'|'gravel',tone:number,
  strewn?:number,cover?:number,
  // Width of the lengths the asphalt was laid in, and along which axis they run.
  lane?:number,along?:'x'|'z',
- // Laid a year or two ago: no cracks in it yet.
+ // Laid a year or two ago: no cracks in it yet, straight thin seams.
  sound?:boolean,low?:boolean}
 const kept=new Map<string,T.MeshStandardMaterial>()
 const three=(v:number)=>'vec3('+new T.Color(v).toArray().map(x=>x.toFixed(4)).join(',')+')',n=(v:number)=>v.toFixed(3)
@@ -38,8 +38,8 @@ export function paving(o:Paving){
     ${tar?`vec3 a_=stone_(11.,p*.62,n1),b_=stone_(11.,vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6)*.27+.3,n2);
     vec3 col=${three(o.tone)}*mix(vec3(1.),mix(a_,b_,.35),.35+.65*mid)*(.80+.34*big)*(.94+.12*fine);
     // Each length has its own batch, and a seam filled with pitch.
-    float u=p.${a}/${n(lane)}+.035*(pn(vec2(p.${c}*.21,2.))-.5),i_=floor(u),s_=abs(fract(u)-.5)*2.;col*=.95+.10*ph(vec2(i_,4.));
-    ${low?'':`col*=1.-.40*smoothstep(1.-${n(.05/lane)}-px*.8,1.,s_)*mix(.35,1.,near);
+    float u=p.${a}/${n(lane)}+${o.sound?'.006':'.035'}*(pn(vec2(p.${c}*.21,2.))-.5),i_=floor(u),s_=abs(fract(u)-.5)*2.;col*=.95+.10*ph(vec2(i_,4.));
+    ${low?'':`col*=1.-${o.sound?'.18':'.40'}*smoothstep(1.-${n(.05/lane)}-px*.8,1.,s_)*mix(.35,1.,near);
     // Dug up and closed again: darker, smoother, a line of pitch round it.
     {vec2 k=floor(p/9.),h_=vec2(.5+1.4*ph(k+1.),.35+.9*ph(k+5.)),o_=abs(p-(k+.5)*9.-3.*(vec2(ph(k+2.),ph(k+3.))-.5))-h_;float e_=max(o_.x,o_.y);if(ph(k+8.)>.62){col=mix(col,col*.74,smoothstep(.01,-.01,e_));col*=1.-.38*smoothstep(.035+px,.0,abs(e_));}}
     // Hair cracks wander where the ground below has given way.

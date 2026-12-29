@@ -18,7 +18,7 @@ const LANE=-30,half=2.75,H=4.15
 export function under(s:Stage,deck:number){
  const {low}=s,b=new Body(),floor_=new Body(),hold=group(s.root),lights=group(s.root),Y=deck-.16
  const galv=()=>paint('zinc',0x9fa4a6),steel=()=>paint('steel',0x3a3d42),grey=()=>paint('steel',0x8b9195),brick=()=>paint('brick',0x6c6a6b),concrete=()=>paint('concrete',0xa39f96)
- floor_.quad(paving({kind:'asphalt',tone:0x5e5751,strewn:0xb5aa98,cover:.10,lane:3.1,sound:true,low}),[-41.6,.032,z1+.02],[41.6,.032,z1+.02],[41.6,.032,z0],[-41.6,.032,z0],[1,0,0])
+ floor_.quad(paving({kind:'asphalt',tone:0x5e5751,strewn:0xb5aa98,cover:.10,lane:3.1,sound:true,low}),[-41.6,.032,z1+.02],[41.6,.032,z1+.02],[41.6,.032,66],[-41.6,.032,66],[1,0,0])
  // Rubber mats from the door to the open, laid by hand: none quite straight, sand trodden into the joints.
  for(let i=0;i<5;i++){const a=z1-1.62*i,k=.88+.28*hash(i,3),t=.03*(hash(i,9)-.5);b.hue=[k,k,k];b.quad(paint('fibre',0x2f2e2d),[LANE-1.9+t,.05,a],[LANE+1.9+t,.05,a],[LANE+1.9-t,.05,a-1.6],[LANE-1.9-t,.05,a-1.6],[1,0,0])}b.hue=undefined
  // ---- overhead
@@ -49,6 +49,8 @@ export function under(s:Stage,deck:number){
    for(let p=0;p<m;p++)for(let q=0;q<(low?1:3);q++){const l=low?1:3,g=k*(q?1:.86);b.hue=[g,g,g];b.quad(cloth,at(p/m,q/l),at((p+1)/m,q/l),at((p+1)/m,(q+1)/l),at(p/m,(q+1)/l))}b.hue=undefined
    b.pipe(galv(),[[X0+w*i,0,z+.03],[X0+w*i,y1+.5,z+.03]],.026,low?4:6);if(!low){b.slab(galv(),X0+w*i,.012,z+.03,.16,.02,.16,'b');for(const y of [y0+.02,y1-.02])for(let e=0;e<5;e++)b.bar(paint('fibre',0xdedcd4),[a+W*(e+.5)/5,y,z+.0],[a+W*(e+.5)/5,y+(y>1?.10:-.06),z+.05],.012,.012,false)}}
   for(const y of [.06,2.2,y1+.06])b.pipe(galv(),[[X0,y,z+(y===2.2?-.05:.05)],[X1,y,z+(y===2.2?-.05:.05)]],.026,low?4:6)}
+ // The same cloth closes the side of the stand towards the lane, under the slope of its rows, a metre behind the tubes.
+ {const cloth=paint('canvas',0x4b3c74),x=-19.43,A=67.85,C=75.41,top=(z:number)=>2.36+(z-A)/(C-A)*2.9,n=low?1:12;for(let i=0;i<n;i++){const p=A+(C-A)*i/n,q=A+(C-A)*(i+1)/n,o=(z:number,v:number):P3=>[x-.09*Math.abs(sin((z-A)/(C-A)*3*PI))*sin(PI*v),.06+(top(z)-.06)*v,z],k=.84+.2*hash(floor(i/4),11);for(let j=0;j<3;j++){const g=k*(j?1:.85);b.hue=[g,g,g];b.quad(cloth,o(p,j/3),o(q,j/3),o(q,(j+1)/3),o(p,(j+1)/3))}}b.hue=undefined;for(const u of [1/3,2/3])b.pipe(galv(),[[x-.04,0,A+(C-A)*u],[x-.04,top(A+(C-A)*u),A+(C-A)*u]],.024,low?4:6)}
  // ---- kept in the dry: spare poles on two trestles, hurdles in a stack, black crates, two drum fans that blow on horses in July
  {const colours=[[0x5a3c8e,0xf1efe8],[0x2c62a8,0xf1efe8],[0xf1efe8,0xc23b4e],[0xe5b83a,0xf1efe8],[0x3c8a63,0xf1efe8]],T=(x:number)=>{for(const z of [76.9,78.1]){b.bar(paint('timber',0x94785a),[x,0,z-.2],[x,.62,z],.07,.05);b.bar(paint('timber',0x94785a),[x,0,z+.2],[x,.62,z],.07,.05)}b.bar(paint('timber',0x94785a),[x,.65,76.7],[x,.65,78.3],.08,.08)};T(-15.9);T(-13.3)
   let c=0;for(const [row,n] of [[0,10],[1,8],[2,3]] as const)for(let i=0;i<n;i++,c++){const z=76.86+.118*i+.06*row,y=.745+.1*row,o=.24*(hash(c,2)-.5),[p,q]=colours[floor(hash(c,7)*5)],m=low?2:6;for(let j=0;j<m;j++)b.pipe(paint('timber',j%2?q:p),[[-16.5+o+3.7*j/m,y,z],[-16.5+o+3.7*(j+1)/m,y,z]],.05,low?4:7,.05,j===0||j===m-1)}
@@ -59,5 +61,5 @@ export function under(s:Stage,deck:number){
    for(const u of [-.45,.45]){b.pipe(steel(),[at(0,u,-.3),at(.28,u,-.98)],.025,low?4:6);b.pipe(steel(),[at(0,u,-.3),at(-.28,u,-.98)],.025,low?4:6)}b.pipe(paint('fibre',0x1c1d20),[at(-.25,0,-.95),[x+e*.7,.05,z+1.6],[x+e*.4,.05,z1-.3]],.012,4)}}
  const ground=floor_.into(hold);for(const o of ground.children)o.castShadow=false
  const g=group(hold);b.into(g);settle(g,{cell:90});hold.name='Under the deck of the guests'
- const k=s.night?.26:.40;lit(hold,Array.from({length:12},(_,i)=>({at:[x0+1.4+6.4*i-(i===1?.6:0),3.75,79.3] as P3,k:i===1?k*1.25:k})),[1,.96,.87])
+ const k=s.night?.48:.80;lit(hold,[...Array.from({length:11},(_,i)=>({at:[x0+1.4+6.9*i-(i===1?1:0),2.3,79.3] as P3,k:i===1?k*1.15:k})),{at:[-26,3.2,70.5] as P3,k:s.night?.2:.5}],[1,.96,.87])
 }
