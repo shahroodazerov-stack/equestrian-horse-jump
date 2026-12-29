@@ -43,7 +43,7 @@ TEST(pieces_of_many_loose_things) {
   PieceOptions o; o.prune = false; Built leaves = build(s, o); drawn(leaves, from({10, 1, 3000}, 1), &far); SEE(far.triangles >= 400 * 2, "%u: all of them have to be there", far.triangles);
 }
 TEST(pieces_speed) {
-  Shape s = sheet(320, [](f32 x, f32 z) { return .1f * sin(x * 7) * cos(z * 9); }); auto t0 = std::chrono::steady_clock::now(); Built b = build(s); auto t1 = std::chrono::steady_clock::now();
+  Shape s = sheet(320, [](f32 x, f32 z) { return .1f * eq::sin(x * 7) * eq::cos(z * 9); }); auto t0 = std::chrono::steady_clock::now(); Built b = build(s); auto t1 = std::chrono::steady_clock::now();
   std::vector<i32> starts(b.pieces.size() * 4), counts(b.pieces.size() * 4); const Look l = from({.5f, .2f, 1.3f}, .001f); Cut c;
   const f64 ms = test::measure([&] { c = choose({b.pieces.data(), b.pieces.size()}, l, 4, starts.data(), counts.data()); });
   std::printf("  %zu triangles into %u pieces in %.0f ms. Choosing takes %.4f ms: %u triangles in %u ranges, %u pieces\n", s.indices.size() / 3, b.report.pieces, std::chrono::duration<f64, std::milli>(t1 - t0).count(), ms, c.triangles, c.ranges, c.seen);
