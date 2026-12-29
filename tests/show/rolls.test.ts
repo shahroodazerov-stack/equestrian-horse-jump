@@ -5,6 +5,7 @@ import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {neutral} from '../../content/horse'
 import {coursesAt,stops,visit} from '../../content/circuit'
+import {Happens} from '../../content/ride-events'
 import {Run} from '../../web/run'
 import {coreFile,newest} from '../../web/riding-core'
 import {field} from '../../web/show'
@@ -33,7 +34,7 @@ for(let q=0;q<34;q++){ // enough rides that twenty poles come down, now that the
  live.hear([],(all.at(-1)?.tick??0)+60);live.after(8)
  const where=`ride ${q}, ${c.name}`,said=comment(en,c,sit,q,all,undefined,9,8).said
  assert.deepEqual(live.said,said,`${where}: the stored ride is spoken differently`)
- const downs=reader.moments.filter(m=>m.kind==='rail'),poles=reader.jumps.filter(j=>j.down)
+ const downs=reader.moments.filter(m=>m.kind==='rail'&&m.jump),poles=reader.jumps.filter(j=>j.down)
  assert.equal(downs.length,poles.length,`${where}: ${downs.length} poles, ${poles.length} jumps that know of one`)
  for(const [i,m] of downs.entries()){
   const j=m.jump!;fell++;assert.equal(j.fell,m.tick,where);assert(j.touched&&j.leg>=0,where)
@@ -49,6 +50,14 @@ for(let q=0;q<34;q++){ // enough rides that twenty poles come down, now that the
  // The replay marks the leg that did it.
  const film=new Stock(new Run(wasm,c,q%3,0,0,0,run.rec,{version,mount:neutral,ground:{grip:1,deep:0,seed:q+1}}))
  for(const e of film.efforts)if(e.touches.length)assert.equal(e.touches.some(t=>t.down),!!e.jump?.down,`${where}: fence ${e.gate} in the replay`)
+}
+// Who comes back to a fence he has jumped well and rides into it brings a pole down, but the jump stays what it was.
+{
+ const c=visit(coursesAt(0)[0],0,0,stops[0].sand),run=new Run(wasm,c,0,0,0,0,undefined,{version,mount:neutral}),reader=new Reader(c),rider=new Rider(c,skills.good,1)
+ while(!run.finished&&!reader.moments.some(m=>m.kind==='clear')){run.step(rider.ride(run.s),e=>reader.event(e,run.s));reader.step(run.s)}
+ const jump=reader.jumps.find(j=>j.land)!,s=run.s.slice(),knock=(after:number)=>{s[0]=jump.land+after;reader.event({type:Happens.Rail,index:jump.gate,tick:s[0],value:4,limb:-1,plane:0} as never,s);return reader.moments.at(-1)!}
+ const long=knock(120*90);assert(long.kind==='rail'&&long.faults===4&&!long.jump&&!jump.touched&&!jump.down,'A minute and a half later it was that jump')
+ const soon=knock(200);assert(soon.kind==='rail'&&soon.jump===jump&&jump.down&&jump.fell===jump.land+200,'A pole that rolls for a while is not counted')
 }
 assert(fell>20&&late>=5&&stays>5,`${fell} fell, ${late} after the landing, ${stays} stayed`)
 assert(called>=first*.88,`${called} of ${first} called at once`)
