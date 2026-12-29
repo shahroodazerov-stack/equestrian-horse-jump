@@ -9,7 +9,7 @@ import type {Leaves} from './planters-leaves'
 import {paint} from './surfaces'
 
 const {round,max,floor,PI,sin,cos}=Math
-const beam=()=>paint('timber',0x7d4f30),ceiling=()=>paint('timber',0xa57c50),board=()=>paint('timber',0x3b231b),batten=()=>paint('timber',0x6d3f2a),deck=()=>paint('timber',0x7c5a3f),iron=()=>paint('steel',0x26292b),cloth=()=>paint('canvas',0xf3f0e8),roofing=()=>paint('fibre',0xb0705a),linen=()=>paint('canvas',0xf5f3ee),wicker=()=>paint('timber',0x4d3b31),grey=()=>paint('canvas',0xc9c6bf)
+const beam=()=>paint('timber',0x7d4f30),ceiling=()=>paint('timber',0xa57c50),board=()=>paint('timber',0x532a1e),batten=()=>paint('timber',0x8a4b34),deck=()=>paint('timber',0x7c5a3f),iron=()=>paint('steel',0x26292b),cloth=()=>paint('canvas',0xf3f0e8),roofing=()=>paint('fibre',0x7c5746),linen=()=>paint('canvas',0xf5f3ee),wicker=()=>paint('timber',0x4d3b31),grey=()=>paint('canvas',0xc9c6bf)
 export type Kit={b:Body,l:Leaves,glass:T.Object3D,low:boolean,r:()=>number,person:(x:number,y:number,z:number,sit:boolean,yaw:number)=>void}
 const C=(r:number,g:number,b:number)=>new T.Color(r,g,b)
 const yellow=C(1.25,.92,.10),gold=C(1.20,.70,.06),white=C(1.12,1.10,1.02),violet=C(.42,.34,.85),leaf=C(.86,1.0,.62)

@@ -64,9 +64,10 @@ export const spots:Record<string,Spot>={
  // Three on the Sunday of the Horse Show in August, when the Grand Prix is ridden. The sun stands over the white cloth of
  // the Grandstand, which lays its shade on the edge of the lawn, and the whole new stand across from it is in the light.
  dublin:{plate:13,turn:-40,sun:[-74,44],rig:day(5.4,[1.05,1,.93],2.4,1.90,.0006,{relief:.9,glare:1.1,even:.5,round:1.15,milk:.50,body:1.4,wooded:.7}),clouds:[.30,.66,64],mood:{most:.90,nook:.55,canopy:[1.0,4.6,3.6,.004],bole:.55,gaps:[1.45,1.4],sap:[.90,1,1.2],fill:.54,film:[.75,.85,.018,.86],blue:186}},
- // Five in the afternoon at the end of May, when the Grand Prix is ridden. The sun stands behind him on the right, over the road, high enough
- // to light the whole lawn, and only the cypresses on that side lay their shade across it. A clear, deep sky with a rim of haze over the pines.
- rome:{plate:45,turn:185,sun:[134,37],rig:day(5.9,[1.06,1,.92],2.0,1.60,.0006,{relief:1.3,glare:1.35,even:.72,round:1.15,body:1.4}),clouds:[.14,.74],mood:{most:.90,nook:.55,film:[.65,.85,.030,.86],cool:.05,contrast:1.10,blue:190,canopy:[1.5,3.3,4.1,.006],gaps:[1.4,1.4],sap:[1.0,1,1.15]}},
+ // Five in the afternoon at the end of May, when the Grand Prix is ridden, measured beside a photograph from the far corner. The sun stands over
+ // the road and rakes along the front of the clock house. Long streaks of high cloud in a blue that is darker than the lawn in the sun: that is
+ // what lets the crowns of the pines stand out against it.
+ rome:{plate:52,turn:-75,sun:[134,37],rig:day(6.4,[1.13,1,.82],1.7,1.60,.0006,{relief:1.7,glare:1.4,even:.6,round:1.15,milk:.06,body:1.2,clear:.95}),clouds:[.10,.70],mood:{most:.90,nook:.55,film:[.42,.95,.046,.88],leaf:.10,contrast:1.12,blue:150,canopy:[1.7,2.8,3,.003],gaps:[1.3,1.3],sap:[1,1,1],balance:[1.03,1,.94]}},
  // Three in the afternoon in March, under the glass roof, from the right and a little ahead:
  // the pair comes out of the lane into it, his shadow comes towards the lens and grazing light
  // gives the sand its shape. From sixty degrees a helmet put every face in the dark. The sun lies on the sand in
