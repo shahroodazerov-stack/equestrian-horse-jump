@@ -20,13 +20,15 @@ const streets:readonly Road[]=[
  {way:[[-146,-60],[-118,-82],[-103,-150],[-150,-240],[-212,-331],[-302,-344]],lanes:[{off:1.6,n:3,speed:12},{off:-1.6,back:true,n:3,speed:12}],dust:.12},
  {way:[[317,10],[274,28],[226,35],[184,56],[163,100],[144,137],[105,192],[57,258],[30,272],[-119,270]],lanes:[{off:1.6,n:3,speed:12},{off:-1.6,back:true,n:3,speed:12}]},
  {way:[[-91,-148],[-100,-104],[-109,-70],[-112,-20],[-108,40]],lanes:[{off:0,n:2,speed:6}],dust:.3}]
+// Without its landscape (in a test of the stands alone) the ground is flat.
+const level_=(x:number,z:number)=>{const p=placeOf('athens');return p?height(p,x,z):0}
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const q=new Signs();grounds(s);yield
  stand(s);yield
  const screen=yard(s,q);q.print.into(group(s.sc),'Boards and cloths');yield
  // The square on the bank is where one walks from the lorries to the stand, and who has ridden walks on behind the gate.
  strolls(s.sc,[{way:[[-65.4,56],[-65.2,20],[-65.6,-14],[-65,-46]],y:4.74,n:8,wide:1.6},{way:[[-58,89],[-20,89.4],[14,89],[31,88.6]],y:4.76,n:6,wide:2.2},{way:[[30,65],[31,79],[12,79],[-3,78]],y:.02,n:5,wide:1.2},{way:[[36,-92],[10,-93],[-24,-92],[-44,-84]],y:4.76,n:4,wide:1.4}],{low:s.low,seed:30})
- const go=traffic(s.sc,streets,{low:s.low,ground:(x,z)=>height(placeOf('athens')!,x,z)+.10,lit:s.night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:31,earth:0xb79a74})
+ const go=traffic(s.sc,streets,{low:s.low,ground:(x,z)=>level_(x,z)+.10,lit:s.night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:31,earth:0xb79a74})
  return {screens:[screen],things:atWork(s),step:q=>go(q[0]/120)}
 }
 // Stables under red tiles, offices and houses in pale render, as they stand between the olive groves of the Mesogeia.

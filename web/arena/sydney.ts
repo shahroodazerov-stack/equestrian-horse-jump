@@ -22,6 +22,8 @@ const streets:readonly Road[]=[
  {way:round_,y:(x,z)=>top([x,z]),lanes:[{off:-1.2,n:2,speed:4.6},{off:1.2,back:true,n:2,speed:5.2}],dust:.35},
  {way:[[118,-53],[118,-66],[115,-86],[101,-97],[95,-107],[86,-106],[62,-117],[46,-123],[29,-127],[3,-130],[-23,-128],[-39,-125],[-53,-121],[-69,-112],[-82,-105],[-92,-127],[-118,-150]],lanes:[{off:-1.4,n:4,speed:8.5},{off:1.4,back:true,n:4,speed:8}],dust:.18},
  {way:[[172,31],[145,32],[140,14],[118,-40],[118,-53]],lanes:[{off:-1.3,n:2,speed:7},{off:1.3,back:true,n:2,speed:7}]}]
+// Without its landscape (in a test of the stands alone) the ground is flat.
+const level_=(x:number,z:number)=>{const p=placeOf('sydney');return p?height(p,x,z):0}
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const q=new Signs();grounds(s,q);yield
  for(const [x0,z0,x1,z1,k] of hung){const l=Math.hypot(x1-x0,z1-z0),n=[-(z1-z0)/l,(x1-x0)/l];q.hang((t,y)=>[x0+(x1-x0)*t+n[0]*.09,wallHead-.05+y,z0+(z1-z0)*t+n[1]*.09],1.02,k,s.low)}
@@ -29,7 +31,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const {screen,things}=yard(s,q);q.print.into(group(s.sc),'Cloths');yield
  // On show days the whole village walks round on that road, along its inner edge.
  const y=(x:number,z:number)=>top([x,z]);strolls(s.sc,[{way:round_.slice(2,9).map(([x,z])=>[x+2.6,z+.9] as const),y,n:8,wide:.7},{way:round_.slice(8,16).map(([x,z])=>[x,z+2.7] as const),y,n:9,wide:.7},{way:[[70.4,-34],[70.4,40]],y,n:4,wide:.8}],{low:s.low,seed:26})
- const go=traffic(s.sc,streets,{low:s.low,ground:(x,z)=>height(placeOf('sydney')!,x,z)+.10,lit:s.night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:27,earth:0xc2a883})
+ const go=traffic(s.sc,streets,{low:s.low,ground:(x,z)=>level_(x,z)+.10,lit:s.night?'night':s.evening?'dusk':undefined,sun:s.sun,fleet,seed:27,earth:0xc2a883})
  return {screens:[screen],things:[...things,...atWork(s)],step:q=>go(q[0]/120)}
 }
 // Brick houses under tiles and long sheds of sheet along the road to the south, as Western Sydney builds them.
