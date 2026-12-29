@@ -20,7 +20,7 @@ export async function loadCrags(place:string){
 // stone: its colour on the towers, bare: on the domes, both at a lightness of 1; top: on what lies flat, scree: at the foot.
 // suns: where it stood for the first and for the second set of shadows, degrees right of straight ahead and up. murk is the air of the place.
 // late: what is left of the light in the shade under the second sun, when it stands low behind the rock.
-export type Look={low:boolean,murk:number,suns:[[number,number],[number,number]],stone?:[number,number,number],top?:[number,number,number],scree?:[number,number,number],bare?:[number,number,number],late?:number,/* where the bare stone may be */bareAt?:(x:number,z:number)=>boolean}
+export type Look={low:boolean,murk:number,suns:[[number,number],[number,number]],stone?:[number,number,number],top?:[number,number,number],scree?:[number,number,number],bare?:[number,number,number],late?:number,/* where the bare stone may be */bareAt?:(x:number,z:number)=>boolean,/* [x, z, radius]: lips of the rim that hang out like hooks, drawn back into it */calm?:readonly (readonly [number,number,number])[]}
 function stone(o:Look){
  const m=new T.MeshStandardMaterial({roughness:1}),[worn,rubble,face,tower]=skins!,v3=(v:readonly number[])=>`vec3(${v.map(x=>x.toFixed(4)).join(',')})`
  const dir=([a,e]:[number,number])=>{a*=Math.PI/180;e*=Math.PI/180;return v3([Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)])}
@@ -111,6 +111,9 @@ export function crags(root:T.Object3D,place:string,o:Look){
   const v=new Uint8Array(p.n*16),i=new Uint8Array(p.t*12);MeshoptDecoder.decodeVertexBuffer(v,p.n,16,new Uint8Array(b,at,p.a));at+=p.a;MeshoptDecoder.decodeIndexBuffer(i,p.t*3,4,new Uint8Array(b,at,p.b));at+=p.b
   // The survey took a piece of the cliff beside them for one of the bare domes: there their smooth stone stood in rags between the towers.
   if(o.bareAt){const s=new Uint16Array(v.buffer);for(let q=0;q<p.n;q++)if(v[16*q+15]&&!o.bareAt(p.at[0]+p.s*s[8*q],p.at[2]+p.s*s[8*q+2]))v[16*q+15]=0}
+  if(o.calm){const q=new Uint16Array(v.buffer),near=new Map<number,number[]>();for(let k=0;k<p.n;k++)if(o.calm.some(c=>Math.hypot(p.at[0]+p.s*q[8*k]-c[0],p.at[2]+p.s*q[8*k+2]-c[1])<c[2]))near.set(k,[])
+   if(near.size){const f=new Uint32Array(i.buffer);for(let k=0;k<f.length;k+=3)for(let a=0;a<3;a++){const n=near.get(f[k+a]);if(n)n.push(f[k+(a+1)%3],f[k+(a+2)%3])}
+    for(let turn=0;turn<8;turn++)for(const [k,n] of near)if(n.length)for(let a=0;a<3;a++){let sum=0;for(const j of n)sum+=q[8*j+a];q[8*k+a]=Math.round(.3*q[8*k+a]+.7*sum/n.length)}}}
   const g=new T.BufferGeometry(),short=new T.InterleavedBuffer(new Uint16Array(v.buffer),8),byte=new T.InterleavedBuffer(v,16)
   g.setAttribute('position',new T.InterleavedBufferAttribute(short,3,0));g.setAttribute('rise',new T.InterleavedBufferAttribute(byte,2,6,true));g.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new Int8Array(v.buffer),16),3,8,true));g.setAttribute('lit',new T.InterleavedBufferAttribute(byte,4,12,true))
   g.setIndex(new T.BufferAttribute(new Uint32Array(i.buffer),1));const e=new T.Mesh(g,m);e.name='Cliffs';e.position.set(...p.at);e.scale.setScalar(p.s);g.computeBoundingSphere();e.castShadow=e.receiveShadow=false;e.userData.noShadow=true;root.add(e)
