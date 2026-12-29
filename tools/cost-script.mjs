@@ -7,6 +7,7 @@
 //   node tools/cost-script.mjs                          Paris on Cinematic
 //   node tools/cost-script.mjs Rome --preset=balanced
 //   node tools/cost-script.mjs "Athens night"           under the lamps
+//   node tools/cost-script.mjs "Dublin rain"            on a wet day
 //   node tools/cost-script.mjs Burghley                 one of the landscapes
 //   node tools/cost-script.mjs --seconds=40 --most=40   longer, and more lines
 //   node tools/cost-script.mjs --json=before.json       keep the numbers

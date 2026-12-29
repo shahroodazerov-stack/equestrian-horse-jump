@@ -105,7 +105,7 @@ export const fenceKind=(g:Gate):FenceKind=>g.k===1&&g.l>.01?'oxer':kinds[g.k]
 // Strides between two fences as they are walked: half a stride to land, half
 // to take off, and 3.65 metres each.
 export const walk=(metres:number)=>Math.max(0,Math.round((metres-3.6)/3.65))
-const deg=180/Math.PI,seen=4.2
+const deg=180/Math.PI,seen=4.2,rolls=120*6
 
 export class Reader{
  readonly jumps:Jump[]=[]
@@ -177,13 +177,15 @@ export class Reader{
     this.say(down?'knock':'rub',s,e.index,{value:e.value});break
    }
    case H.Rail:{
-    this.faults+=e.value;const jump=this.jumps.filter(j=>j.gate===e.index).at(-1)
+    this.faults+=e.value
+    // A pole may roll for seconds. Later than that it was not that jump: somebody who has lost his way has ridden into a fence behind him.
+    const jump=this.jumps.filter(j=>j.gate===e.index&&(!j.land||s[0]-j.land<rolls)).at(-1)
     if(jump&&!jump.down){
      jump.down=jump.touched=true;jump.fell=s[0]
      if(e.limb>=0){jump.leg=e.limb;jump.plane=Math.max(0,e.plane)}
      this.say('knock',s,e.index,{value:e.value,jump})
     }
-    this.say('rail',s,e.index,{value:e.value,...(jump?{jump}:{})});break
+    this.say('rail',s,e.index,{value:e.value,jump});break
    }
    case H.Water:this.faults+=e.value;if(this.jump)this.jump.wet=true;this.say('splash',s,e.index,{value:e.value});break
    case H.Refusal:this.stops++;this.faults+=e.value;this.jump=undefined;this.told=-1;this.say('stop',s,e.index,{value:e.value,...(e.side===undefined?{}:{side:e.side}),...(e.cause===undefined?{}:{cause:causes[e.cause]??'none'}),...(e.decision?{why:e.decision}:{})});this.again(s);break
