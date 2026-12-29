@@ -236,7 +236,8 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     // At noon neither: far enough away a hill ends in the colour of the sky behind it. The cape beyond the harbour of Monaco was whiter and passed for snow.
     float low_=1.-smoothstep(.12,.42,sun.y),towards=max(0.,dot(normalize(ray),sun));
     veil*=1.+.35*(1.-low_)*pow(towards,6.);
-    {vec3 behind=air(d,atan(ray.y/flat_)+.05);float over=dot(veil,vec3(.3,.6,.1))/max(1e-4,dot(behind,vec3(.3,.6,.1)));${thick?`veil=dot(veil,vec3(.2126,.7152,.0722))*mix(vec3(.82,1.02,1.09),vec3(1.0,1.02,.88),smoothstep(.72,1.,towards));over=dot(veil,vec3(.3,.6,.1))/max(1e-4,dot(behind,vec3(.3,.6,.1)));veil*=min(1.,.95/max(.01,over));`:'veil*=mix(1.,min(1.,(.66-.14*towards)/max(.01,over)),low_);'}}
+    {float up_=atan(ray.y/flat_)+.05;vec3 behind=air(d,up_);${rig.wooded?`// The edge of a cloud behind the ridge is no edge in the haze before it.
+     behind=behind*.24+(air(normalize(d+.09*s_),up_)+air(normalize(d-.09*s_),up_)+air(normalize(d+.21*s_),up_)+air(normalize(d-.21*s_),up_))*.19;`:''}float over=dot(veil,vec3(.3,.6,.1))/max(1e-4,dot(behind,vec3(.3,.6,.1)));${thick?`veil=dot(veil,vec3(.2126,.7152,.0722))*mix(vec3(.82,1.02,1.09),vec3(1.0,1.02,.88),smoothstep(.72,1.,towards));over=dot(veil,vec3(.3,.6,.1))/max(1e-4,dot(behind,vec3(.3,.6,.1)));veil*=min(1.,.95/max(.01,over));`:'veil*=mix(1.,min(1.,(.66-.14*towards)/max(.01,over)),low_);'}}
     ${rim&&!thick?`{float x_=fract((atan(d.y,d.x)-azimuth)/6.2831853)*64.-.5;vec3 end_=mix(texture2D(rim,vec2((floor(x_)+.5)/64.,.5)).rgb,texture2D(rim,vec2((floor(x_)+1.5)/64.,.5)).rgb,fract(x_));float y_=dot(veil,vec3(.2126,.7152,.0722)),e_=dot(end_,vec3(.2126,.7152,.0722)),k_=smoothstep(.80,1.15,y_/max(1e-4,e_));veil=mix(veil,end_*.95,k_*(1.-low_));}`:''}
     vec3 towns=vec3(0.);
     ${riviera?'towns=lights_;':c.night&&!open?`// Farms and villages have their lamps on, thickest at the foot of the hills.
