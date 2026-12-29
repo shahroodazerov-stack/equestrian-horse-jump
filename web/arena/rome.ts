@@ -245,4 +245,4 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The road and the walk to the lake lie in the survey. Everything inside the box is planted and built here.
-export const rome:Setting={fair:null,whole,land:{plants:trees().map(p=>({...p,up:rise(p.x,p.z)})),keep:(x,z,h)=>h>0?hypot(x,z)<420:!inner(x,z)}}
+export const rome:Setting={fair:null,whole,land:{plants:trees().map(p=>({...p,up:rise(p.x,p.z)+(p.up??0)})),keep:(x,z,h)=>h>0?hypot(x,z)<420:!inner(x,z)}}

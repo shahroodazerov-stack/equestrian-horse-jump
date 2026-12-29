@@ -110,7 +110,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const t=new Tiers(stage,{x:53.4,z:-19,yaw:-PI/2},5),rows=9,tread=.78,up=.245,x0=-26,x1=26,y0=.42,z0=-1.5
  {
   const edges=[x0,-13.2,0,13.2,x1],top=y0+up*(rows-1),back=z0-rows*tread
-  t.rows({edges,aisle:1.2,gap:low?1.06:.52,tier:{z:z0,y:y0,rows,tread,rise:up},colour:()=>CREAM,full:(x,j)=>abs(x)>22&&j>6?.6:.90,hoops:0,deck:0x6f675c,ends:true})
+  t.rows({edges,aisle:1.2,gap:low?1.06:.52,tier:{z:z0,y:y0,rows,tread,rise:up},colour:()=>CREAM,shell:true,whole:4,full:(x,j)=>abs(x)>22&&j>6?.6:.90,hoops:0,deck:0x6f675c,ends:true})
   b.quad(alu(),t.world([x0,y0,-.25]),t.world([x1,y0,-.25]),t.world([x1,y0,z0]),t.world([x0,y0,z0]));cloth.quad(t.world([x0,0,-.24]),t.world([x1,0,-.24]),t.world([x1,y0-.02,-.24]),t.world([x0,y0-.02,-.24]),'plain')
   // The cloth behind the last row, a rail of steps down either end as one sees it from the ring.
   // The day comes through it from behind, so from the ring it is a brighter red than the boards, slack between its ties and in folds.
@@ -119,7 +119,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
   for(const x of [x0,x1])for(let j=0;j<rows;j++)t.guard([x,y0+up*j,z0-tread*j+.02],[x,y0+up*j,z0-tread*(j+1)],1.08,{bars:low?9:.16,every:.8});for(const x of low?[x0,x1]:[x0,-13.2,0,13.2,x1])t.scaffold([x,z0],[x,back],q=>y0-.2+up*floor(q*(rows-1)),{bay:1.8,lift:1.6});t.scaffold([x0,back+.1],[x1,back+.1],()=>top-.2,{bay:low?7.8:2.6})
   for(const x of [-13.2,13.2]){t.stair([x,0,back-3.6],[x,top,back-.05],1.4);}
   for(let i=0;i<(low?20:84);i++)t.person(x0+53*r()-1,0,.15-.0-.05*r()>9?0:-.02,false)
-  t.end()
+  t.shells();t.end()
   // White poles behind the last row, a flag on each, and the same on the ground before the big tent.
   const at:P3[]=[];for(let x=x1-1;x>x0;x-=3.15+.3*(r()-.5)){const p=t.world([x,0,back-.45]);at.push([p[0],0,p[2]])}flagpoles(b,print,at,{...look,h:7.1,w:1.62,turn:WIND,force:.82,flown,first:9,foot:.3})
  }

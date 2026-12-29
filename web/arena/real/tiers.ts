@@ -30,6 +30,9 @@ export type Rows={edges:readonly number[],aisle:number,gap:number,tier:Tier,cuts
  // The sheets that close a row at its back, in this colour. Without it one looks into the dark under the seats.
  back?:number,
  steps?:number,
+ // Seats of one piece that do not fold, and up to which row the taken ones are drawn whole: behind those one sees no more than a back.
+ // Whoever asks for them puts them up himself with `shells`, as the seats that fold are put up by the place.
+ shell?:boolean,whole?:number,
  // Fronts of those steps, where they are darker than the treads.
  nose?:number}
 const hash=(a:number,b=0,c=0)=>{const s=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-floor(s)}
@@ -92,7 +95,7 @@ export function foldedSeats(root:T.Object3D,list:readonly Place[],low:boolean,sp
 }
 
 export class Tiers{
- readonly b=new Body();readonly root:T.Group;readonly r:()=>number;readonly seats:Place[]=[];readonly low:boolean
+ readonly b=new Body();readonly root:T.Group;readonly r:()=>number;readonly seats:Place[]=[];readonly plain:Place[]=[];readonly low:boolean
  private readonly c:number;private readonly s:number
  constructor(readonly stage:Stage,readonly at:{x:number,z:number,yaw:number},seed:number){
   this.root=group(stage.root,at.x,0,at.z);this.root.rotation.y=at.yaw;this.root.name='Hired stand';this.r=rand(9001+seed*77);this.c=cos(at.yaw);this.s=sin(at.yaw);this.low=stage.low
@@ -129,7 +132,8 @@ export class Tiers{
      const x=c+(s-(n-1)/2)*gap;if(cuts.some(q=>j>=q.from&&j<=q.to&&x>q.x0-gap*.55&&x<q.x1+gap*.55))continue
      if(--left<0){left=floor(r()*3.4);here=r()<full(x,j)}
      // Nobody's seat is folded up under him: the crowd covers it, so only free ones are drawn.
-     if(here){this.person(x,Y,Z-.42,true);if(!low)this.seat(x,Y,Z-.6,o.colour(x,j),.55)}
+     if(o.shell){if(here)this.person(x,Y,Z-.42,true);if(!here||!low){const to=here&&j>=(o.whole??99)?this.plain:this.seats,[X,,W]=this.world([x,Y,Z-.26]);to.push([X,Y,W,this.at.yaw,o.colour(x,j),here?.66:.84+.14*j/t.rows])}}
+     else if(here){this.person(x,Y,Z-.42,true);if(!low)this.seat(x,Y,Z-.6,o.colour(x,j),.55)}
      else this.seat(x,Y,Z-.52,o.colour(x,j),.86+.14*j/t.rows)
     }
    }
@@ -177,6 +181,8 @@ export class Tiers{
    if(!low&&(i+round(y))%2===0&&min(A,C)>y+lift)b.pipe(m,i%4<2?[at(a,y),at(c,y+lift)]:[at(c,y),at(a,y+lift)],.02,4)
   }
  }
+ // The seats of one piece, all of them in one go.
+ shells(){const {low}=this;if(this.seats.length)foldedSeats(this.stage.root,this.seats,low,52,moulded(low));if(this.plain.length)foldedSeats(this.stage.root,this.plain,low,52,moulded(true))}
  // How much of the sky a point sees: little under the decks, all of it above.
  end(open:(x:number,y:number,z:number,nx:number,ny:number,nz:number)=>number=()=>1){
   const frame=group(this.root);this.b.into(frame);pieces(settle(frame,{cell:56,open}))

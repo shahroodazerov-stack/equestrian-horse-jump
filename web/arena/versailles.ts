@@ -29,20 +29,18 @@ const {PI,abs,floor,hypot,max,min,round,sin,cos}=Math
 const NAVY=0x2b4a7c
 // Every row rises a little more than the one before it: eight rows alike, then steeper.
 const climb=(k:number)=>[.24,.30,.36,.42,.48,.54,.56].map(v=>v*k),tread=.8
-// A stand of hired steel. Who sits hides the seat below, so that only a free one is drawn, and the first
-// rows whole, where one sees between the knees.
+// A stand of hired steel with shells of one piece, dark blue. The first rows are drawn whole, where one sees between the knees.
 class Hall extends Tiers{
  y:number[]=[];z:number[]=[]
  constructor(stage:Stage,at:{x:number,z:number,yaw:number},seed:number,readonly cloth:Cloths,z0:number,y0:number,rows:number,k=1){
   super(stage,at,seed);let y=y0;for(let j=0;j<rows;j++){this.z.push(z0-j*tread);this.y.push(y);y+=climb(k)[min(6,j>>3)]}
  }
- override seat(x:number,y:number,z:number,colour:number,open=1,turn=0){if(!this.low&&(open!==.55||y<this.y[5]))super.seat(x,y,z,colour,open,turn)}
  // Rows j0 to j1 between the edges, in groups of the same rise.
  block(j0:number,j1:number,edges:readonly number[],exits:readonly (readonly [number,number])[]=[],full=.97){
   for(let a=j0;a<=j1;){
    let b=a;const up=a+1<this.y.length?this.y[a+1]-this.y[a]:.5;while(b<j1&&(b+1>>3)===(a>>3))b++
    const cuts=exits.filter(([,j])=>j<=b&&j+4>=a).map(([x,j])=>({x0:x-1.35,x1:x+1.35,from:j-a,to:j+4-a}))
-   this.rows({edges,aisle:1.45,gap:this.low?1.06:.53,tier:{z:this.z[a],y:this.y[a],rows:b-a+1,tread,rise:up},cuts,colour:()=>NAVY,full,hoops:0,deck:0x838990,steps:0xb2bfd0,back:0x6f7680});a=b+1
+   this.rows({edges,aisle:1.45,gap:this.low?1.06:.53,tier:{z:this.z[a],y:this.y[a],rows:b-a+1,tread,rise:up},cuts,colour:()=>NAVY,shell:true,whole:j0+5-a,full,hoops:0,deck:0x838990,steps:0xb2bfd0,back:0x6f7680});a=b+1
   }
   // On a slow machine a bank of seats is one long board for each row.
   if(this.low)for(let j=j0;j<=j1;j++)for(let i=1;i<edges.length;i++){const p=edges[i-1]+.6,q=edges[i]-.6,y=this.y[j],z=this.z[j]-.56;this.b.quad(paint('sheet',NAVY),[p,y+.42,z+.06],[q,y+.42,z+.06],[q,y+.82,z-.12],[p,y+.82,z-.12],[1,0,0])}
@@ -133,7 +131,7 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
   flagpoles(b,print,Array.from({length:34},(_,i)=>t.world([i<17?-35.8+i*2.28:12+(i-17)*1.62,y[49],Z(49)-.1])),{r,low,h:6.6,w:1.7,turn:.5,force:.40,flown})
  }
  yield
- for(const s of [left,right,t]){s.end();yield}
+ for(const s of [left,right,t]){if(!low)s.shells();s.end();yield}
  // ---- the pool: a white deck, turquoise water with the lines of the lanes, a board of cloth on its far edge
  {
   const [wx0,wx1,wz0,wz1]=deck.water,{x0,x1,z0,z1}=deck,m=paint('fibre',0xeee7d8),top=.10,dark=paint('canvas',0x1f2b45),c=paint('sheet',0x7fd0dc)

@@ -87,7 +87,9 @@ const deep=[-66,-118,7,19,-52,-112,7.5,18.5,-45,-124,6.5,23.5,-38,-108,7,18,-27,
 export function trees(){
  const list:(Omit<Plant,'y'>&{up?:number})[]=[],r=rand(1932),d=()=>0,put=(kind:Plant['kind'],name:string,s:number,t:number,h:number,w:number,tint:number,lean=0)=>{const [x,z]=at(s,t);list.push({kind,name,x,z,h,w:w/2,yaw:r()*6.283,tint,lean,up:0,dye:hue[kind]});return d}
  // The two broad ones on the side of the public stand before the wood and are nearly black against the light.
- cypresses.forEach(([s,t,h,w,n])=>{put('cypress',n,s,t,h,w,1.02+.32*r());if(h>26&&s>0)list.at(-1)!.dye=h>29?[.34,.37,.24]:[.50,.56,.42]})
+ // Their boughs begin at the height of a man's hip, so they stand a little deeper than they were grown.
+ const sunk:Record<string,number>={cypress4:.045,cypress6:.09}
+ cypresses.forEach(([s,t,h,w,n])=>{const q=sunk[n]??0;put('cypress',n,s,t,h*(1+q),w,1.02+.32*r());list.at(-1)!.up=-h*q;if(h>26&&s>0)list.at(-1)!.dye=h>29?[.56,.58,.42]:[.66,.72,.56]})
  // On the side of Raffaello the crowns run into each other, half as wide again as they are where the lawns behind the clock house begin.
  const P=['roman5','roman1','roman4','roman0'],O=['oak1+','oak0+','oak2+']
  // Between the public on the grass and the terrace of the clock house a few are no umbrellas: drawn up by their neighbours, grey-green
