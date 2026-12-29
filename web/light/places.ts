@@ -155,7 +155,7 @@ export const spots:Record<string,Spot>={
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
- alula:{plate:52,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:-.1,clear:.15,even:.12}),clouds:false,round:[.36,.28,.19],mood:{film:[.20,.85,.046,.79],contrast:1.05,blue:150,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
+ alula:{plate:33,turn:0,sun:[-61,33],rig:day(5.4,[1.06,1,.91],1.75,1.20,.0003,{milk:0,clear:.02,even:.8,round:1.1,deep:.55,dust:.75}),clouds:false,round:[.36,.28,.19],mood:{film:[.20,.85,.046,.79],contrast:1.05,blue:150,canopy:[1.0,1.5,1.4,.003],sap:[.82,.74,.72]}},
  // The mistral has swept the gulf. The sky is deep, the hills are close, and a sun half way down from the side
  // stands in every sail and draws each hoofprint.
  ramatuelle:{plate:16,turn:0,sun:[146,52],sand:[.635,.625,.61],rig:day(5.8,[1.05,1,.94],1.5,1.50,.00035,{relief:1,glare:1.1,even:.5,round:1.1}),clouds:false,mood:{most:.90,nook:.45,blue:172,film:[.50,.85,.036,.89],contrast:1.12,fill:.62,open:1.14,sky:.96,canopy:[1.5,1.0,1.5,.003],sap:[.97,1,1.2]}},
@@ -187,9 +187,9 @@ export const evenings:Record<string,Spot>={
  // Athens: the classes of July go on after eight, when it is cool, and the prizes are given when the sun has just gone. Pictures of 2019
  // and 2021 show a mauve sky, the hills dark under it, and the lawn even and green under the four masts. The one on the left behind the
  // gate throws the shadows. The glow lies where the sun went down, over the horse box park.
- athens:{plate:7,turn:0,glow:[145,9],sun:[-146,38],rig:{dusk:true,sun:1.05,tint:[1,.99,.95],sky:.62,exposure:1.7,haze:.0004,disc:false,polar:0,pale:.3,ember:{at:143,light:.265}},clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.28,cool:.18,sky:.57,nook:.42,canopy:[.52,1.5,.7,.002]}},
+ athens:{plate:7,turn:0,glow:[145,9],sun:[-146,38],rig:{dusk:true,sun:1.2,tint:[1,.99,.95],sky:.74,exposure:1.7,haze:.0004,disc:false,polar:0,pale:.3,ember:{at:143,light:.265}},clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.28,cool:.18,sky:.57,nook:.42,canopy:[.52,1.5,.7,.002]}},
  rome:{plate:24,sun:[149,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
- alula:{plate:35,turn:0,sun:[-38,14],pull:2.8,round:[.40,.32,.23],rig:s(5.4,[1.27,1,.70],.95,1.58,.0009,{polar:.05,clear:.35,even:.45}),clouds:false,row:'late',mood:{blue:188,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.88,canopy:[.8,.8,.5,.002],sap:[.8,.72,.72]}},
+ alula:{plate:33,turn:0,sun:[-38,14],pull:2.6,round:[.40,.32,.23],rig:s(5.4,[1.19,1,.79],.95,1.58,.0009,{polar:-.10,aureole:1.5,clear:.35,deep:.5,dew:.8,dust:.8}),clouds:false,row:'late',mood:{blue:188,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.88,canopy:[.8,.8,.5,.002],sap:[.8,.72,.72]}},
  cascais:{plate:25,sun:[116,13],rig:s(5.0,[1.26,1,.62],.90,1.60,.0003,{even:.5}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:164,canopy:[1.3,.50,1.5,.003],sap:[1.08,1,2.0]}},
  // Half past seven at the start of July. The sun stands over the Tete de Chien, behind him on the right: the sand is cream and gold between long
  // shadows, the fronts along the harbour have it full, and the lamps on the masts are already on (photograph 0058, half an hour later).

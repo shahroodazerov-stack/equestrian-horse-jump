@@ -48,6 +48,8 @@ export type Rig={dusk?:boolean,sun:number,tint:[number,number,number],sky:number
  deep?:number,
  // With `deep`: how much paler moist air is than the plate, least at a right angle to the sun and most across from it.
  dew?:number,
+ // With `deep`: how light the last degrees over the land are. Dry air there is nearly white, never mauve.
+ dust?:number,
  // A cloudless sky a quarter of an hour after sunset, as the pictures of the championship of 2012 at Markopoulo have it: brick and peach over the hills,
  // grey rose above, then blue; across from it the shadow of the earth. `at`: where the sun went down, right of straight ahead.
  ember?:{readonly at:number,readonly light:number,readonly cloud?:number},
@@ -365,7 +367,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     // pale blue of 490 photographs, 66 and 85 of a hundred beside the blue: haze without a colour of its own turned the sky violet.
     if(polar<0.)c=mix(c,dot(c,vec3(.2126,.7152,.0722))*${rig.dusk?'vec3(1.10,.95,1.12)':'vec3(.90,1.01,1.16)'},-polar);else
     c*=mix(vec3(1.),vec3(.46,.76,1.02),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
-    ${rig.deep?`{float e_=asin(clamp(d.y,0.,1.))*57.29578,g_=dot(d,sun);c.g=max(c.g,min(c.b*.62,c.b));c*=pow(vec3(.30,.34,.57),vec3(clamp((e_-7.)/13.7,0.,2.2)*max(.2,1.15-1.4*g_*g_)*${rig.deep.toFixed(3)}));${rig.dew?`c*=mix(vec3(1.),mix(vec3(1.45,1.08,1.),vec3(2.2,1.4,1.15),min(1.,g_*min(g_,0.)*2.2)),${rig.dew.toFixed(3)});`:''}}`:''}
+    ${rig.deep?`{float e_=asin(clamp(d.y,0.,1.))*57.29578,g_=dot(d,sun);c.g=max(c.g,c.b*.585);c*=pow(vec3(.30,.34,.57),vec3(clamp((e_-7.)/13.7,0.,2.2)*max(.2,1.15-1.4*g_*g_)*${rig.deep.toFixed(3)}));${rig.dust?`{float l_=dot(c,vec3(.2126,.7152,.0722)),w_=exp(-e_/5.);c=mix(c,l_*(1.+.35*w_)*vec3(1.02,1.,1.04),min(1.,1.25*w_)*${rig.dust.toFixed(3)});c.g=max(c.g,mix(c.g,.5*(c.r+c.b),${rig.dust.toFixed(3)}));}`:''}${rig.dew?`c*=mix(vec3(1.),mix(vec3(1.45,1.08,1.),vec3(2.2,1.4,1.15),min(1.,g_*min(g_,0.)*2.2)),${rig.dew.toFixed(3)});`:''}}`:''}
     ${rig.ember?`{float e_=asin(clamp(d.y,0.,1.))*57.29578,t_=dot(normalize(d.xz+1e-5),vec2(${Math.sin(rig.ember.at*PI/180).toFixed(4)},${(-Math.cos(rig.ember.at*PI/180)).toFixed(4)})),n_=pow(max(t_,0.),14.);
      vec3 over=mix(vec3(.40,.43,.50),vec3(.115,.17,.33),smoothstep(16.,55.,e_));
      vec3 here_=mix(mix(vec3(.55,.235,.17),vec3(.61,.37,.30),smoothstep(0.,5.5,e_)),mix(vec3(.53,.42,.40),over,smoothstep(9.,20.,e_)),smoothstep(5.,10.,e_));

@@ -74,6 +74,8 @@ const crowned=`float crown_(vec2 way,float cell,out vec3 n_,out vec2 own_){
     return low_<1e8?1.:0.;}`
 // Hills are surveyed as angles from the ring. Round the horse, 690 metres off, they sank by a degree for a lens high up in a stand,
 // behind the roofs they stand over in a photograph from that seat. Where a place is listed they stand round the lens, at its height.
+// Dust in dry air is the colour of the ground: far ridges fade to a brownish grey, not to blue.
+const arid=new Set(['alula'])
 const roundLens=new Set(['athens','alula','sydney','tokyo','shanghai'])
 export function hillsRound(hills:T.Object3D|undefined,sky:T.Object3D,lens:T.Vector3){if(hills)hills.position.set(lens.x-sky.position.x,lens.y-sky.position.y,lens.z-sky.position.z)}
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
@@ -147,7 +149,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     ${open||c.night?'':`through=min(through,1.-airTaken_(far_,${rig.haze.toFixed(5)}));`}
     ${open||rig.wooded?'':'through=mix(through,vec3(dot(through,vec3(.3,.5,.2))),.65*grown);'}
     ${open?'// Mist lies at the foot of the hills.\n    through*=mix(.22,1.,smoothstep(-.004,.030,atan(ray.y/flat_)+.006*sin(turn*61.)+.004*sin(turn*173.+2.)));':''}
-    vec2 d=ray.xz/flat_;vec2 s_=vec2(-d.y,d.x);vec3 veil=(air(normalize(d+.16*s_),.07)+air(normalize(d-.16*s_),.07)+air(normalize(d+.06*s_),.10)+air(normalize(d-.06*s_),.10)+air(normalize(d+.30*s_),.085)+air(normalize(d-.30*s_),.085))*.15;${rig.blue&&(rig.relief??1)!==1?`veil*=pow(clamp(dot(veil,vec3(.2126,.7152,.0722))/gain*3.14159,.05,60.),${(rig.relief!-1).toFixed(3)});`:''}${open?'veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,.66)*vec3(1.05,1.,.95);':dusty[stops[site].place??'']&&c.circuit?.hour!=='evening'?`veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,${dusty[stops[site].place!].toFixed(2)})*vec3(.97,.92,.83);`:''}
+    vec2 d=ray.xz/flat_;vec2 s_=vec2(-d.y,d.x);vec3 veil=(air(normalize(d+.16*s_),.07)+air(normalize(d-.16*s_),.07)+air(normalize(d+.06*s_),.10)+air(normalize(d-.06*s_),.10)+air(normalize(d+.30*s_),.085)+air(normalize(d-.30*s_),.085))*.15;${rig.blue&&(rig.relief??1)!==1?`veil*=pow(clamp(dot(veil,vec3(.2126,.7152,.0722))/gain*3.14159,.05,60.),${(rig.relief!-1).toFixed(3)});`:''}${open?'veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,.66)*vec3(1.05,1.,.95);':arid.has(stops[site].place??'')?'veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,.22)*vec3(1.05,.99,.94);':dusty[stops[site].place??'']&&c.circuit?.hour!=='evening'?`veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,${dusty[stops[site].place!].toFixed(2)})*vec3(.97,.92,.83);`:''}
     ${rig.wooded?`veil=mix(veil,vec3(.93,1.,1.06)*dot(veil,vec3(.2126,.7152,.0722)),${(.6*rig.wooded).toFixed(2)});`:open?'':'veil=mix(veil,vec3(.95,1.,1.05)*dot(veil,vec3(.2126,.7152,.0722)),.7*grown);'}
     // Looking towards the sun, the near air is brighter than the sky behind. When the sun is low, no hill is brighter than
     // the sky over it: those before the sun stand in their own shade.
