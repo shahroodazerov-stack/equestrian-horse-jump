@@ -124,13 +124,13 @@ export const spots:Record<string,Spot>={
  falsterbo:{plate:52,turn:0,sun:[41,37],sand:[.62,.62,.62],rig:day(5.8,[1.045,1,.94],1.19,1.72,.0004,{relief:1,glare:1.1,even:.35,round:1.3,wooded:1}),clouds:false,mood:{most:.90,blue:182,film:[.15,.85,.055,.85],contrast:1.08,open:1.30,fill:.80,sky:.94,canopy:[1.55,.70,1.6,.004],sap:[1.04,1,1.2]}},
  // Half past one in March, as in the photographs of its Grand Prix days: small white cumulus to the horizon, a sky that is paler
  // than one remembers, and the sun high in the south over the long roof. It has the clubs full in the face and grazes the gate.
- wellington:{plate:14,turn:-80,sun:[69,55],rig:day(5.9,[1.045,1,.935],1.35,1.46,.0008,{relief:.9,polar:0,milk:.35}),clouds:false,sand:[.70,.632,.625],mood:{most:.90,bed:[1.25,1.1,1.15],nook:.75,film:[.55,.88,.034,.87],contrast:1.08,blue:170,open:1.02}},
+ wellington:{plate:14,turn:-80,sun:[69,48],rig:day(6.4,[1.07,1,.90],1.20,1.42,.0004,{relief:1.12,milk:-.55,lens:[.98,.84,1.10],rim:[.80,1.02,1.38]}),clouds:false,sand:[.71,.70,.74],mood:{most:.90,bed:[1.25,1.1,1.15],nook:.75,film:[.55,.88,.034,.87],contrast:1.08,blue:170,open:1.02}},
  // Five o'clock on a Saturday in April, when the Grand Prix is ridden: the sun stands over the hotels, every fence throws its shadow
  // twice its own height towards the sea, the public there has it in the face, and it shines into the breakers from the land.
  miami:{plate:49,turn:-42,sand:[.70,.87,1.21],sun:[-124,38],rig:day(6.7,[1.07,1,.90],1.12,1.45,.0004,{relief:1,polar:0,rim:[.84,1.16,1.60]}),clouds:false,mood:{most:1.12,nook:.85,film:[.45,.90,.040,.87],contrast:1.06,blue:178,bed:[1.25,1.1,1.15]}},
  // One o'clock in September on the harbour: the sun is high behind the long tent and lays its shadow along the rail, streaks
  // of ice cloud stand over the harbour, the towers have one bright side. The sand is crushed stone, warm and pale like oats.
- newyork:{plate:15,turn:0,sun:[131,38],rig:day(6.2,[1.08,1,.88],1.9,1.27,.0003,{relief:1.0,milk:-.9,lens:[1.43,.71,1.03],rim:[.86,1.0,1.42]}),clouds:false,sand:[.70,.68,.725],mood:{most:.90,nook:.88,film:[.40,.90,.042,.87],contrast:1.06,blue:166,bed:[1.25,1.1,1.15],canopy:[1.5,1.05,1.5,.010],sap:[.66,.62,.66]}},
+ newyork:{plate:15,turn:0,sun:[131,38],rig:day(6.2,[1.08,1,.88],1.9,1.27,.0003,{relief:1.0,milk:-.9,lens:[1.20,.80,1.12],rim:[.73,.97,1.45]}),clouds:false,sand:[.745,.755,.845],mood:{most:.90,nook:.88,film:[.40,.90,.042,.87],contrast:1.06,blue:166,bed:[1.25,1.1,1.15],canopy:[1.5,1.05,1.5,.010],sap:[.66,.62,.66]}},
  // Three o'clock on a Saturday in April, 2,250 m up and at the end of the dry months: white clouds stand in a sky pale with dust, the sun
  // comes over the red roofs, on the backs of those who stand there and full on the tents of the guests. The grass is watered and bright.
  mexico:{plate:1,turn:0,sun:[-104,40],rig:day(6.8,[1.11,1,.84],1.30,1.33,.0004,{relief:1.15,milk:.10,even:.5,round:1.15}),clouds:false,mood:{most:.90,nook:.6,film:[.95,.66,.004,.87],contrast:1.10,open:.95,blue:182,bed:[1.25,1.1,1.15],canopy:[1.9,1.9,2.2,.012],sap:[.88,.88,.72]}},

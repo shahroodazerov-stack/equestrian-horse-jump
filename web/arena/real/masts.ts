@@ -153,11 +153,12 @@ function glare(list:readonly MastPlan[],level:number){
     // Where one lamp to the right and one row up lie in the picture.
     vec3 flat_=normalize(vec3(look.x,0.,look.z)),along_=vec3(flat_.z,0.,-flat_.x);float lean=min(.62,.5*asin(-look.y));vec3 up_=flat_*sin(lean)+vec3(0.,cos(lean),0.);lie=vec4((viewMatrix*vec4(along_*head.x,0.)).xy,(viewMatrix*vec4(up_*head.y,0.)).xy);many=(grid.xy-1.)*.5;
     // From beside one sees the bowls and no light.
-    float seen=smoothstep(.05,.75,dot(to,look));vec2 half_=(grid.xy-1.)*.5*head.xy+vec2(7.+.02*far);on=position.xy*half_;lamp_=vec3(grid.z*.50+.0045*far,seen*seen*head.z*level,0.);q.xy+=on;gl_Position=projectionMatrix*q;}`,
+    float seen=smoothstep(.05,.75,dot(to,look));vec2 half_=(grid.xy-1.)*.5*head.xy+vec2(7.+.02*far);on=position.xy*half_;lamp_=vec3(grid.z*.50+.0032*far,seen*seen*head.z*level,at_.x*.37+at_.z*.11);q.xy+=on;gl_Position=projectionMatrix*q;}`,
   fragmentShader:`varying vec2 on;varying vec3 lamp_;varying vec4 lie;varying vec2 many;uniform float level;
    void main(){float det=lie.x*lie.w-lie.y*lie.z;det=abs(det)<.02?.02:det;vec2 cell=vec2(on.x*lie.w-on.y*lie.z,on.y*lie.x-on.x*lie.y)/det;
-    vec2 near_=clamp(floor(cell+many+.5)-many,-many,many);float d=length(on-near_.x*lie.xy-near_.y*lie.zw),k=d/lamp_.x,core=exp(-k*k*.8),halo=pow(max(0.,1.-d/6.6),3.);
-    gl_FragColor=vec4(vec3(1.,.985,.95)*(5.5*core*level+.20*halo)*lamp_.y,1.);}`})
+    vec2 near_=clamp(floor(cell+many+.5)-many,-many,many);float d=length(on-near_.x*lie.xy-near_.y*lie.zw),k=d/lamp_.x,core=exp(-k*k*.8),halo=pow(max(0.,1.-d/8.4),3.2),own=fract(sin(dot(near_,vec2(12.99,78.23))+lamp_.z)*4375.85);
+    // No two lamps of a bank look the same way: those at its edge show as single ones, and the patch has no square corners.
+    gl_FragColor=vec4((vec3(1.,.985,.95)*5.5*core*level*mix(1.,.10+.9*own,smoothstep(.55,1.,max(abs(near_.x)/max(.5,many.x),abs(near_.y)/max(.5,many.y))*.62+.38*length(near_/max(vec2(.5),many))/1.41))+vec3(.80,.90,1.12)*.34*halo)*lamp_.y,1.);}`})
  m.userData.emitter=true
  const o=new T.Mesh(g,m);o.name='Glare of the banks';o.frustumCulled=false;o.renderOrder=7;o.userData.noShadow=true;return o
 }

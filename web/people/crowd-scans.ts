@@ -228,6 +228,8 @@ ${crowdLight}
    skin_=(1.-covered)*smoothstep(1.25,1.7,c_.r/max(c_.b,.01));hair_=cloth.b;gloss_=max((1.-covered)*.35,cloth.b*clamp(.42+.9*lines_,.05,.85));
    // Nobody has white shoes who has stood in a ring for a day: the sand sits in them, most of it along the sole.
    c_*=mix(vec3(1.),vec3(.66,.59,.50),(1.-covered)*(1.-smoothstep(.02,.125,rest_.y-mean[me].w)));
+   // Pale trainers of one plain white looked like socks. The upper is grey cloth, and its rubber sole stays paler and is worn at the toe.
+   {float up_=rest_.y-mean[me].w,pale_=(1.-covered)*smoothstep(.34,.52,l)*(1.-smoothstep(.100,.112,up_));c_*=mix(vec3(1.),mix(vec3(.80,.77,.71),vec3(.36,.37,.40)*(.82+.36*fract(own.x*37.+.3)),smoothstep(.021,.025,up_)),pale_);c_*=1.-.45*pale_*exp(-pow((up_-.023)/.0035,2.));}
   }else if(code<1.5)c_=tone_.rgb*tone_.rgb;
   else if(code<2.5){c_=tone_.rgb*tone_.rgb;gloss_=1.;}
   else c_=code<3.5?SLOT(66).rgb:SLOT(67).rgb;
@@ -256,7 +258,7 @@ ${crowdLight}
   #endif
   reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;`)
  }
- m.customProgramCacheKey=()=>'crowd-scan'+wet+book+layers
+ m.customProgramCacheKey=()=>'crowd-scan2'+wet+book+layers
  const most=slots*(1+wearable.length),mesh=new Company(g,m,most);mesh.name=book?'The public, near':'Scanned people';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true;mesh.visible=false
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=s=>{vertex(s,stage);if(!book)return;s.uniforms.tiles={value:tiles};s.fragmentShader='uniform mediump sampler2DArray tiles;varying vec2 on_;varying vec4 tone_;flat varying float layer_;\n'+s.fragmentShader.replace('#include <map_fragment>','if(tone_.w<.5&&texture(tiles,vec3(on_,layer_)).a<.42)discard;')};depth.customProgramCacheKey=()=>'crowd-scan-shadow'+book;mesh.customDepthMaterial=depth
  const ids=[mesh._indirectTexture,order(most)],starts=[mesh._multiDrawStarts,new Int32Array(most)],counts=[mesh._multiDrawCounts,new Int32Array(most)],shown=[0,0]

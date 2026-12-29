@@ -162,6 +162,6 @@ export const wellington:Setting={fair:null,land:{plants:[
  end('Wellington',true,[1.5,1.2,2.6]);g.end();stamp(s,'Tables',table,tables,{open:k.under});stamp(s,'Chairs',low?plainChairs:chairs,seats,{open:k.under})
  // Two masts stand behind the hall, and its roof keeps their light from the walk and from half of the lawn.
  if(night)s.sc.add(roofShade())
- masts(s.sc,floods.wellington.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.5,foot:.74,neck:.34,colour:0xb0a794,ladder:false,lamps:{cols:6,rows:3,gap:[1.05,1.02],size:.70}})),{lit:night,low})
+ masts(s.sc,floods.wellington.list.map(({x,z,h,aim,kelvin})=>({x,z,h,aim,white:kelvin,uneven:.5,foot:.74,neck:.34,colour:0xb0a794,ladder:false,lamps:{cols:6,rows:3,gap:[.90,.92],size:.66}})),{lit:night,low})
  return {screens,step:q=>{flags(q[0]);wind(q[0])},things:[inside(39.6,-20,-1.5,1,2),inside(-39.3,30,-1.6,.9,1.8),inside(-39.3,2,-1.6,2.8,1.6),inside(38.9,-37,-1.7,2.4,1.6),inside(37.6,57,-1.2,1.8,1.7),inside(-34.6,-49.4,-1.1,1.4,1.7),{x:.7,z:-13,r:3.6,h:4},{x:.7,z:25,r:3.6,h:4},...boxed.map(([x,z])=>({x,z,r:1.7,h:3}))]}
 }}

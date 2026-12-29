@@ -19,9 +19,9 @@ export function glare(f:Floods,wide:number){
    float r=wide*1.1+far*.045;vec4 c=viewMatrix*vec4(head.xyz+to*1.6,1.);c.xy+=position.xy*r;gl_Position=projectionMatrix*c;
   }`,
   fragmentShader:`varying vec2 q_;varying vec3 tone_;
-  // Four blades of light through the head, as every lens draws them, none like the other.
+  // Four faint blades of light through the head, as every lens draws them, none like the other.
   float blade(float at,float thin,float long_){vec2 t=vec2(cos(at),sin(at));float d=abs(q_.x*t.y-q_.y*t.x),s=abs(dot(q_,t));return exp(-d*thin)*exp(-s*long_);}
-  void main(){float r=length(q_);if(r>1.)discard;float heart=exp(-r*r*52.),veil=(1.-r)*sqrt(1.-r)/(1.+pow(r*6.4,2.2)),star=(1.-r)*(blade(1.83,64.,4.2)+.62*blade(.52,58.,5.4)+.45*blade(2.62,70.,6.2)+.30*blade(1.16,82.,7.4));
-   gl_FragColor=vec4(tone_*(0.*heart*vec3(1.)+.26*veil*vec3(.84,.93,1.12)+.60*star*vec3(.90,.96,1.08)),1.);}`})
+  void main(){float r=length(q_);if(r>1.)discard;float veil=(1.-r)*sqrt(1.-r)/(1.+pow(r*6.4,2.2)),star=(1.-r)*(blade(1.83,64.,4.2)+.62*blade(.52,58.,5.4)+.45*blade(2.62,70.,6.2)+.30*blade(1.16,82.,7.4));
+   gl_FragColor=vec4(tone_*(.36*veil*vec3(.80,.91,1.16)+.24*star*vec3(.90,.96,1.08)),1.);}`})
  m.name='Glare';const o=new T.Mesh(g,m);o.name='Glare of the masts';o.frustumCulled=false;o.renderOrder=40;o.castShadow=o.receiveShadow=false;return o
 }
