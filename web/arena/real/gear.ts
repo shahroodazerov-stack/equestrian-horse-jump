@@ -11,6 +11,7 @@ import {picture} from '../../view/textures'
 import {forRing} from '../../view/ring-files'
 import type {Stage} from './stage'
 import {aside} from './yard'
+import {crate} from './crate'
 
 export type Gear='camera'|'tripod'|'case'|'trunk'|'chair'|'director'|'stool'|'bag'|'crate'|'carton'|'cart'|'truck'|'generator'|'hose'|'hose-flat'|'extinguisher'|'barrow'|'broom'|'quad'|'golf'|'ambulance'|'head'|'array'|'speaker'|'cooler'|'cone'|'cable'|'can'|'toolbox'|'pot'|'terrace'
 export type Put={kind:Gear,x:number,y?:number,z:number,yaw?:number,
@@ -33,6 +34,7 @@ function shape(name:Gear,far:number){
   for(let k=0;k<p.n;k++){for(let j=0;j<3;j++){P[3*k+j]=p.at[j]+d.getUint16(16*k+2*j,true)/65535*p.s;N[4*k+j]=d.getInt8(16*k+8+j)}N[4*k+3]=v[16*k+6]*127;U[2*k]=d.getUint16(16*k+12,true);U[2*k+1]=d.getUint16(16*k+14,true)}
   const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(P,3));q.setAttribute('normal',new T.BufferAttribute(N,4,true));q.setAttribute('uv',new T.BufferAttribute(U,2,true));q.setIndex(new T.BufferAttribute(new Uint32Array(i.buffer),1));q.computeBoundingSphere();q.computeBoundingBox();shapes.set(p.name+p.far,q)
  }
+ for(const f of [0,1])shapes.get('crate'+f)?.dispose(),shapes.set('crate'+f,crate(f))
  return shapes.get(key)!
 }
 // How wide, high and deep a thing is, or nothing where the file is not there (in a test, for example).
