@@ -63,7 +63,9 @@ export const floods:Record<string,Floods>={
   mast(-36.6,6,22,-8,4,1.2,5100,[-20,-12,.36],[-20,20,.51],[-4,-28,.48]),mast(-38.4,50.5,22,-10,34,1.2,4900,[-20,44,.49],[-4,-4,.26],[28,36,.57])]},
  // The four leaning masts of the stadium at Markopoulo, fifty metres up, six lamps across and nine high. They stand outside the
  // corners and look over the ring to the far side. web/arena/athens-yard.ts draws them.
- athens:{star:.4,key:2,rim:0,strength:[5.0,2.7],ground:1.15,aim:[.43,.66],open:.58,white:.86,beam:50,field:94,list:[
+ athens:{star:.4,key:2,rim:0,strength:[5.0,2.7],ground:1.15,aim:[.43,.66],open:.58,white:.86,beam:50,field:94,
+  // Behind the gate the masts do not reach: three lamps on the high wall and a mast on wheels light the lane from the stables.
+  near:[...[85.4,94.6,104.2].map(z=>({at:[30.25,3.35,z] as [number,number,number],power:.0062,kelvin:3600,size:.3,reach:16})),{at:[35.6,6.9,91.4],aim:[32.6,0,92.2],power:.026,beam:96,field:150,kelvin:5200,size:.8,reach:34}],list:[
   mast(-45,70.3,50,-14,20,1.3,6700,[-28,-44,.76],[-20,-44,.17],[28,44,.36]),mast(-43.5,-73.2,48.2,-14,-20,1.6,6500,[-28,44,.92],[28,-44,.66]),
   mast(45,-69.2,47.8,14,-20,1.5,6900,[-28,-44,.48],[28,44,1]),mast(40,81.9,50,14,20,1.6,6400,[-28,44,.67],[20,44,.09],[28,-44,.89])]},
  // Baji Koen: eight steel poles of 33.5 m round the main ring, put up for the summer of 2021, when the finals were jumped from seven in

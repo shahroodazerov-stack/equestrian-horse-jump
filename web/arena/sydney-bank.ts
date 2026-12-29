@@ -2,6 +2,7 @@
 // climbs from there to a sand road, and on the gate side two terraces stand on the corners, with rooms below them.
 import {pieces} from './real/pieces'
 import * as T from 'three'
+import {height,placeOf} from '../estate'
 import {group} from '../mesh'
 import {Body,type P3} from './body'
 import type {Stage} from './real/stage'
@@ -129,7 +130,9 @@ export function grounds(s:Stage,q:Signs){
  // ---- the level lawn between the sand and the wall, all the way round: the same grass, mown lower
  {const lawn=turfed('cumberland',{bare:0x8a7a50,wild:.10,shade:.58,as:'sydney'}),line=[...slope,...near].map(r=>[r[0],r[1]] as P2),edge=line.map(([x,z])=>[max(-40.2,min(40.2,x)),max(-60.25,min(60.2,z))] as P2);level(way,lawn,edge,line,()=>.012)
   // It goes on past the way in and out, round the foot of the judges' building.
-  for(const [x0,x1] of [[-74,-27],[-27,24.6],[24.6,72]] as const)level(way,lawn,[[x0,96],[x0,78],[x0,60.4]],[[x1,96],[x1,78],[x1,60.4]],()=>.008)
+  for(const [x0,x1] of [[-74,-27],[-27,24.6],[24.6,72]] as const)level(way,lawn,[[x0,76.2],[x0,68],[x0,60.4]],[[x1,76.2],[x1,68],[x1,60.4]],()=>.008)
+  // Behind the terraces the same grass follows the land as far as the sand of the practice ring. The land is drawn straight between points fifteen metres apart.
+  const p=placeOf('sydney'),nu=low?20:134,land=(x:number,z:number)=>p?height(p,x,z)+.035+.06*max(0,min(1,(Math.abs(x)-38)/10)):0;skins(green,lawn,[{P:(u,v)=>{const x=64-134*u,z=76.2+(27.9+1.5*ripple(x*.21,3))*v;return [x,max(.008,land(x,z)),z]},nu,nv:low?4:14}],'Grass behind the gate')
   level(way,lawn,[[-60,60.4],[-60,56.9]],[[-40.25,60.4],[-40.25,56.9]],()=>.008)}
  // The bed before the stand is gravel now. A path leads from the sand through its gap to the steps. The grass eats into its edge.
  const grit=paving({kind:'gravel',tone:0x786a5c,ragged:.28,low,within:'log(exp(2.6*(1.75-length(vec2(p.x-43.9,max(abs(p.y+.5)-21.,0.)))))+exp(2.6*min(1.65-abs(p.y-1.4),53.2-p.x))+exp(2.6*min(p.x-50.7,5.3-abs(p.y-1.))))/2.6'})
