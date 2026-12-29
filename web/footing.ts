@@ -204,25 +204,28 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
   if(bed&&!bed.told)bed.press(m.x,-m.v,sin(m.dir),-cos(m.dir),(front?.60:.52)+.22*pace+(m.landing?.22:0),.012+.035*pace+(m.landing?.03:0),!!m.landing)
  }
 
+ // Every picture asks again which tiles are near. What it needs for that is kept, so that nothing has to be thrown away.
+ type Near={key:number,d:number}
+ const pool:Near[]=[],near:Near[]=[],adding:Near[]=[],old=new Set<number>(),active=new Map<number,number>(),held=new Set<number>()
  function update(x:number,v:number,tick=Infinity){
   if(jumping&&grid.advance(tick))dirty=true
   x=Math.round(x*12.5)*.08;v=Math.round(v*12.5)*.08
   if(!dirty&&x===px&&v===pv)return
   dirty=false;px=x;pv=v
   const radius=low?3.45:5.8
-  const near:{key:number,d:number}[]=[]
+  near.length=0
   for(const key of grid.tiles.keys()){
    const d=Math.hypot((key%nx+.5)*size-x0-x,(Math.floor(key/nx)+.5)*size-v0-v)
-   if(d<radius+.33)near.push({key,d})
+   if(d<radius+.33){const q=pool[near.length]??={key,d};q.key=key;q.d=d;near.push(q)}
   }
   if(near.length>capacity)near.sort((a,b)=>a.d-b.d||a.key-b.key)
   reach=min(radius,(near[capacity]?.d??Infinity)-.32)
   const fade=(u:number,w:number)=>smooth((reach-Math.hypot(u-x,w-v))/1.18)
-  const selected=near.filter(cell=>cell.d<=reach+.30)
-  const old=new Set(previous)
-  const active=new Map(selected.map(t=>[t.key,t.d]))
-  const held=new Set(cache.slice(0,selected.length).map(slot=>slot.key))
-  const adding=selected.filter(t=>!held.has(t.key))
+  let chosen=0;for(const q of near)if(q.d<=reach+.30)near[chosen++]=q
+  old.clear();for(const key of previous)old.add(key)
+  active.clear();held.clear();adding.length=0
+  for(let k=0;k<chosen;k++){active.set(near[k].key,near[k].d);held.add(cache[k].key)}
+  for(let k=0;k<chosen;k++)if(!held.has(near[k].key))adding.push(near[k])
   let changes=false
   for(const key of previous)if(!active.has(key)){
    const cell=base(key)
@@ -231,9 +234,9 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
   let uploads=false
   // The renderer consumes pending ranges after upload. A second
   // update before the draw must keep every earlier write.
-  for(let slot=selected.length;slot<previous.length;slot++)cache[slot].key=-1
-  previous.length=selected.length
-  for(let slot=0;slot<selected.length;slot++){
+  for(let slot=chosen;slot<previous.length;slot++)cache[slot].key=-1
+  previous.length=chosen
+  for(let slot=0;slot<chosen;slot++){
    const info=cache[slot],key=active.has(info.key)?info.key:adding.pop()!.key,d=active.get(key)!
    previous[slot]=key
    if(!old.has(key)){

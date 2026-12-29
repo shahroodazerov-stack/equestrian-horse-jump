@@ -3,6 +3,8 @@ import {clip,rand} from './mesh'
 import type {Impression} from './footing'
 import {harrow} from './harrow'
 import {wetness} from './light/soak'
+import {engine} from './engine/engine'
+import {plumeSize,sprayed} from './engine/stage'
 
 // One contact displaces sand outwards at the toe and quarters. A second
 // fan is carried back by the hoof on release. Read release from the
@@ -18,8 +20,9 @@ export function sandSpray(site:number,low:boolean,home=false,light:readonly numb
   if(contacts.length>=24)contacts.shift()
   contacts.push(m)
  }
+ const plumes=new Float32Array(2*24*plumeSize),whole=new Uint32Array(plumes.buffer),dye=grain.toArray()
  function draw(mesh:T.InstancedMesh,tick:number,first:number){
-  let n=first
+  let n=first;const core=engine();let asked=0
   function plume(m:Impression,kick:boolean){
    const age=(tick-(kick?(m.off??Infinity):m.tick))/120-(kick?0:m.late??0)
    if(age<0||age>.57)return
@@ -30,8 +33,12 @@ export function sandSpray(site:number,low:boolean,home=false,light:readonly numb
    const a=Math.sin(direction),b=Math.cos(direction)
    // Wet sand is darker, and most of it stays where it lies.
    const wet=clip(wetness(m.tick)*1.8)
-   const r=rand(748391+113*m.tick+237*m.limb+(kick?5903:0))
+   const seed=748391+113*m.tick+237*m.limb+(kick?5903:0)
    const count=Math.ceil((4+energy*(103+dry*41))*(low?.61:1)*(1-.6*wet))
+   if(core){
+    const k=plumeSize*asked++;whole[k]=seed;whole[k+1]=count;plumes[k+2]=age;plumes[k+3]=energy;plumes[k+4]=pace;plumes[k+5]=wet;plumes[k+6]=m.x;plumes[k+7]=-m.v;plumes[k+8]=a;plumes[k+9]=b;whole[k+10]=+kick;return
+   }
+   const r=rand(seed)
    for(let j=0;j<count&&n<mesh.instanceMatrix.count;j++){
     // Always advance a particle's random stream before checking its age.
     const angle=(r()-.5)*(kick?2.4:5.56)
@@ -84,6 +91,11 @@ export function sandSpray(site:number,low:boolean,home=false,light:readonly numb
   }
   for(let j=contacts.length-1;j>=0&&n<mesh.instanceMatrix.count;j--){
    plume(contacts[j],false);plume(contacts[j],true)
+  }
+  // The engine flies them as the lines above do, four grains at a time.
+  if(core&&asked&&first<mesh.instanceMatrix.count){
+   if(!mesh.instanceColor)mesh.setColorAt(first,tint.copy(grain))
+   n+=sprayed(core,plumes,asked,damp,dye,mesh.instanceMatrix.array as Float32Array,mesh.instanceColor!.array as Float32Array,first,mesh.instanceMatrix.count-first)
   }
   return n
  }
