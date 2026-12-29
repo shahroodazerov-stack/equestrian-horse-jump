@@ -88,7 +88,7 @@ const strands=`
 export function manes(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boolean,live:Record<string,{value:unknown}>,acting:string,necks:()=>T.DataTexture,seen:{stage?:{value:T.DataTexture}}){
  const worn:Worn[]=all.filter(g=>g.loose&&!g.hatted).map(guest=>({guest,kind:guest.loose!-1,a:guest.mane!,b:0}));if(!worn.length)return
  const tone=new T.Color()
- return headwear(sc,all,course,low,live,acting,necks,seen,{name:'Long hair',key:'manes',worn,far:shell(5,[0,.27,.56,1]),near:()=>shell(11,[0,.125,.25,.375,.5,.64,.8,1]),
+ return headwear(sc,all,course,low,live,acting,necks,seen,{name:'Long hair',key:'manes',worn,far:shell(5,[0,.42,1]),near:()=>shell(11,[0,.125,.25,.375,.5,.64,.8,1]),
   size:g=>heads[g.scan!]??1,dye:({guest:g,a},A,B)=>{tone.setHex(a);A.push(tone.r*g.shade,tone.g*g.shade,tone.b*g.shade,0);B.push(0,0,0,g.phase)},
   bent:hangs,paint:strands,rests:'.85*smoothstep(-.02,-.19,local.y)',rough:.56,
   // A head of hair is thousands of threads and no polished ball: under a dozen lamps black hair went grey.

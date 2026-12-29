@@ -419,7 +419,7 @@ const facadeMap=`
     float can=inside(max(abs(u-e_)-3.1,abs(v-3.2)-.16),px)*step(.45,h1(wall_*3.9))*step(18.,L),shc=inside(max(abs(u-e_+drop_.x*1.1)-3.1,abs(v-3.1+min(drop_.y,2.4)*.8)-min(drop_.y,2.4)*.8),px)*step(.45,h1(wall_*3.9))*step(18.,L);
     sunlit*=1.-.85*shc;wall=mix(wall,vTrim*.7,can);glassy*=1.-can;}
    if(style==6.&&L>9.){float g_=L/max(1.,floor(L/14.)),p_=inside(abs(mod(u,g_)-.35)-.07,px)*min(1.,.14/px),s_=inside(abs(mod(u,g_)-.35-.13*sign(drop_.x))-.06,px)*min(1.,.12/px);wall*=1.-.35*s_;wall=mix(wall,mix(vTrim*.6,vTint.rgb*.5,step(.5,h1(seed*3.))),p_*.85);glassy*=1.-p_;}
-   if(style==6.&&cv<.5){float bay=max(1.,floor(L/9.)),bw=L/bay,bu=abs(mod(u,bw)-bw*.5),dk=inside(max(bu-1.9,v-3.6),px)*step(.4,h1(floor(u/bw)+seed*9.));vec3 col=mix(vTrim*.5,vTint.rgb*.7,.4)*(.8+.3*step(.5,fract(v*4.)));wall=mix(wall,col,dk);}
+   if(style==6.&&cv<.5){float bay=max(1.,floor(L/9.)),bw=L/bay,bu=abs(mod(u,bw)-bw*.5),dk=inside(max(bu-1.9,v-3.6),px)*step(.4,h1(floor(u/bw)+seed*9.));vec3 col=mix(vTrim*.5,vTint.rgb*.7,.4)*(.8+.3*mix(step(.5,fract(v*4.)),.5,smoothstep(.04,.10,px)));wall=mix(wall,col,dk);}
    // String course at each floor.
    if((style==2.||style==7.)&&cv>.5){float c=inside(max(fv-.16,-fv),px);wall=mix(wall,vTrim*.92,c*.8);}
   }
@@ -460,7 +460,7 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
    .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=sunlit;reflectedLight.directSpecular*=sunlit*mix(.35,1.,glassy);reflectedLight.indirectDiffuse*=crease'+umbra+';reflectedLight.indirectSpecular*=mix(.3,1.,glassy);totalEmissiveRadiance+=glow'+(region.fronts?'*(night>.5&&night<1.1?2.8:1.)':'')+';')
    .replace('#include <fog_fragment>',veil(murk,!!region.fronts,air,dusk,region.afterglow))
  }
- mat.customProgramCacheKey=()=>'estate5'+murk+(scale===1?'':'c'+air)+(dusk==='low'?'l':dusk?'n'+dusk.join():'')+light+umbra+(region.afterglow??'')+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')+(region.rooms?'r':'')
+ mat.customProgramCacheKey=()=>'estate6'+murk+(scale===1?'':'c'+air)+(dusk==='low'?'l':dusk?'n'+dusk.join():'')+light+umbra+(region.afterglow??'')+(region.shutter===undefined?'':'s')+(region.balconies??'')+(region.fronts?'f':'')+(region.rooms?'r':'')
  const m=new T.Mesh(g,mat);m.name=name;m.castShadow=scale===1;m.receiveShadow=scale===1;m.frustumCulled=false;sc.add(m)
  return m
 }
@@ -671,6 +671,7 @@ ${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one
  }
  for(const p of region.plants??[])if(!low||p.kind!=='scrub')plan.push({...p,y:p.on??p.at??lie(p.x,p.z)+(p.up??0)-.12})
  if(!low)for(const p of region.uphill?.(d.far)??[])plan.push({...p,y:p.at})
+ if(region.greens)for(const p of plan)if(!p.dye)p.dye=region.greens(p.x,p.z)
  if(d.marks?.some(m=>m.k==='rock'))theRock(root,sheet,low,night||evening,murk,plan,(x,z)=>lie(x,z))
  const stir=landmarks(root,region.mark?(d.marks??[]).flatMap(m=>region.mark!(m)??[]):d.marks??[],{sun:axis,murk},sheet,low,night||evening)
  if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half,region.quay),low,region.parasols,region.hut_??0)

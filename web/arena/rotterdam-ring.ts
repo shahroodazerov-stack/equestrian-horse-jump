@@ -13,6 +13,7 @@ import {hangs,tub} from './rotterdam-tents'
 import type {Work} from './parts'
 import {garden} from './real/hedge'
 import {pagoda} from './real/tent'
+import {vehicles} from './real/vehicles'
 import {galv,black} from './real/tiers'
 import type {Kit} from './rome-timber'
 import {paint} from './surfaces'
@@ -71,7 +72,12 @@ function clock(k:Kit,work:Work,cloth:Cloths,x:number,z:number,yaw:number){
  b.pipe(galv(),[f.at(0,1.2,0),f.at(0,1.4,0)],.05,low?5:8);const y=1.86;b.pipe(paint('steel',0xc7cccd),[f.at(0,y,-.085),f.at(0,y,.085)],.54,low?12:28,.54,true);for(const s of [0,PI])dial(work,f.turned(0,y,0,s),0,0,.48,low,paint('steel',0xb8bebf),'#1c2127','#f4f5f3')
 }
 // Wheels, arches, a box with small windows: an off-road car as the sponsor of the vehicles parks it in every ring.
-function car(k:Kit,cloth:Cloths,x:number,z:number,yaw:number){
+// The modelled one of the car file, with the sign of the show on both doors. Where that file is not there, it is put together from plates.
+function car(k:Kit,cloth:Cloths,x:number,z:number,yaw:number,root:T.Object3D){
+ if(vehicles(root,[{kind:'Offroad',x,z,yaw:yaw+PI/2,paint:0x0f1214,dust:.10}],k)){
+  const f=new Face(k.b,x,0,z,yaw);for(const s of [-1,1]){const q=[f.at(-.72,.70,s*.868),f.at(.58,.70,s*.868),f.at(.58,1.09,s*.868),f.at(-.72,1.09,s*.868)] as const;s>0?cloth.quad(q[0],q[1],q[2],q[3],'car'):cloth.quad(q[1],q[0],q[3],q[2],'car')}
+  return
+ }
  const {b,low}=k,f=new Face(b,x,0,z,yaw),body=paint('fibre',0x111518),trim=paint('render',0x1a1d1f),pane=paint('glass',0x2a343a),n=low?10:20
  // Along u the nose is at the right. Half width at the sill and at the belt, height of the belt and of the bonnet.
  const W=.98,G=.80,floor_=.42,belt=1.16,roof=1.93,hood=1.17,U0=-2.18,U1=2.24,shell=(p:readonly Q[],w0:number,w1:number)=>{for(let i=0;i<p.length;i++){const a=p[i],e=p[(i+1)%p.length];b.quad(body,f.at(a[0],a[1],w0),f.at(a[0],a[1],-w0),f.at(e[0],e[1],-w1),f.at(e[0],e[1],w1),[0,0,1])}}
@@ -96,7 +102,7 @@ function car(k:Kit,cloth:Cloths,x:number,z:number,yaw:number){
  b.pipe(paint('render',0x141516),[f.at(U0-.26,1.10,.12),f.at(U0-.02,1.10,.12)],.40,n,.40,true);b.pipe(paint('steel',0x7f8587),[f.at(U0-.275,1.10,.12),f.at(U0-.25,1.10,.12)],.24,n,.24,true)
  f.box(trim,-2,2,.30,.46,-.8,.8,'t')
 }
-export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,c:Course,low:boolean):Generator<undefined,Things,undefined>{
+export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,c:Course,low:boolean,root:T.Object3D):Generator<undefined,Things,undefined>{
  const {b,r,l,person}=k,things:Things=[],g=garden(site,low),near=clearance(c)
  // ---- boards: cloth on frames of two metres and a half with a black batten, and black net above it so that no foot shows below the tables
  const board=(p:Q,q:Q,what:string,u0:number,h=1.0,net=.30)=>{
@@ -143,7 +149,7 @@ export function*ring(k:Kit,work:Work,cloth:Cloths,site:number,c:Course,low:boole
  // The crate from the port, a palm-sized piece of the harbour under a head of grasses.
  {const p=spot([[-37,34.8],[-40,30],[-43.6,24],[-44,44]],2.2);if(p){const [x,z]=p,f=new Face(b,x,0,z,.9),w=.62;for(let i=0;i<4;i++){const q=f.turned(0,0,0,i*PI/2);cloth.quad(q.at(-w,.02,w),q.at(w,.02,w),q.at(w,1.02,w),q.at(-w,1.02,w),'crate')}b.quad(bark(),f.at(-w,1.0,w),f.at(w,1.0,w),f.at(w,1.0,-w),f.at(-w,1.0,-w));for(let i=0;i<(low?2:4);i++)l.tuft('feathergrass',x+.5*(r()-.5),.98,z+.5*(r()-.5),.9,.95,low?2:5);l.dome('petunias',[x,1.0,z],[.74,.24,.74],low?5:18,.18,{from:-.4,bloom:true,tints:[petals.violet,petals.white,petals.violet],shade:.65});things.push({x,z,r:1.1,h:1.6})}}
  // The black car, with pots of grass pushed up against its wheels.
- {const p=spot([[29.6,13.6],[31.5,16.5],[27.8,10.4],[38,20],[41,30],[-44,17]],3.5);if(p){const [x,z]=p,yaw=.34,f=new Face(b,x,0,z,yaw);car(k,cloth,x,z,yaw);for(const [u,o,w] of [[-2.0,1.45,'grass'],[-1.1,1.5,'grass'],[.15,1.42,'violet'],[1.3,1.5,'grass'],[2.1,1.38,'grass'],[2.75,.55,'pink'],[-2.9,.7,'box'],[-2.85,-.5,'grass'],[2.8,-.6,'grass'],[-1.4,-1.5,'grass'],[.3,-1.45,'violet'],[1.6,-1.5,'grass']] as const){const e=f.at(u,0,o);tub(k,e[0],0,e[2],w==='violet'?.95:.34,w,.32)}things.push({x,z,r:2.9,h:1.9})}}
+ {const p=spot([[29.6,13.6],[31.5,16.5],[27.8,10.4],[38,20],[41,30],[-44,17]],3.5);if(p){const [x,z]=p,yaw=.34,f=new Face(b,x,0,z,yaw);car(k,cloth,x,z,yaw,root);for(const [u,o,w] of [[-2.0,1.45,'grass'],[-1.1,1.5,'grass'],[.15,1.42,'violet'],[1.3,1.5,'grass'],[2.1,1.38,'grass'],[2.75,.55,'pink'],[-2.9,.7,'box'],[-2.85,-.5,'grass'],[2.8,-.6,'grass'],[-1.4,-1.5,'grass'],[.3,-1.45,'violet'],[1.6,-1.5,'grass']] as const){const e=f.at(u,0,o);tub(k,e[0],0,e[2],w==='violet'?.95:.34,w,.32)}things.push({x,z,r:2.9,h:1.9})}}
  yield
  // ---- the gate: an arch full of air, a clock and grasses in sacks on one side, the flags of the nations leaning together on the other
  {

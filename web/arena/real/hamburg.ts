@@ -253,7 +253,7 @@ const tree=(x:number,z:number,h:number,i:number,w=.72,name?:string):Plant=>({kin
 const row=(n:number,f:(i:number)=>[number,number,number])=>Array.from({length:n},(_,i)=>f(i))
 const trees:Plant[]=[
  // The old oak at the corner by the gate, whose branches hang over the rail; a maple beside the club.
- tree(46.4,55.6,19,1,1.02,'oak1+'),{...tree(21.6,74.2,12.4,2,.86,'maple1+'),tint:.84,dye:[.60,.78,1.45]},tree(30.4,74,15,3,.8),
+ tree(46.4,55.6,19,1,1.02,'oak1+'),{...tree(21.6,74.2,12.4,2,.86,'maple1+'),tint:.84,dye:[.74,.84,.96]},tree(30.4,74,15,3,.8),
  // Behind the stand, close to its back wall: a wood in new leaf with a few dark firs in it.
  ...row(17,i=>[-94-5*abs(sin(i*1.7))-(i%2)*6,44-i*8.6+2*sin(i*2.6),19+6*abs(sin(i*2.3))]).map(([x,z,h],i)=>tree(x,z,h,i+10)),...row(15,i=>[-112-8*abs(sin(i*2.1)),50-i*10.4+3*sin(i*1.6),21+6*abs(sin(i*1.3))]).map(([x,z,h],i)=>tree(x,z,h,i+30)),
  ...([[-90.4,33,17],[-92,-60,18],[-88,-69,15],[-84,-84,16]] as const).map(([x,z,h],i)=>({...tree(x,z,h,i+50,.36,'fir1'),kind:'cypress' as const})),
@@ -267,7 +267,7 @@ const trees:Plant[]=[
  // Two old poplars side by side, bare to the height of a roof, and under their crowns one sees the houses over the road.
  ...([[56.4,-69.6,27,.50],[58.9,-71.2,25,.46]] as const).map(([x,z,h,w],i)=>({...tree(x,z,h,i+350,w,i?'poplar0+':'poplar2+'),tint:1.3,dye:[1.75,1.70,2.0] as [number,number,number]})),
  // Weeping birches behind the wall, the youngest green in the park (0047, 0090).
- ...([[41.6,-68.4,17,.62],[37.4,-73.6,15,.66],[45.4,-73.2,18,.58],[33.6,-92,16,.6]] as const).map(([x,z,h,w],i)=>({...tree(x,z,h,i+360,w,i%2?'birch9+':'birch8+'),tint:1.45,dye:[2.1,2.05,2.3] as [number,number,number]})),
+ ...([[41.6,-68.4,17,.62],[37.4,-73.6,15,.66],[45.4,-73.2,18,.58],[33.6,-92,16,.6]] as const).map(([x,z,h,w],i)=>({...tree(x,z,h,i+360,w,i%2?'birch9+':'birch8+'),tint:1.3,dye:[1.42,1.45,1.22] as [number,number,number]})),
  // Before the houses over the road the hedges have been let grow: hazel, hawthorn and one lilac, as high as the rail of the loggias and never closed.
  ...row(13,i=>[65.5+i*4.7+1.3*sin(i*2.7),-78.6-1.9*abs(sin(i*1.9)),i%4===2?2.6:4.1+1.9*abs(sin(i*2.3))]).map(([x,z,h],i)=>({...tree(x,z,h,i+340,1.25,i%2?'maple1+':'maple2+'),y:-.22*h,tint:1.25})),
  // Past the start one oak as old as the park, broader than it is high, then sky, then lower ones farther off (photographs 2387, 0320, 0338).

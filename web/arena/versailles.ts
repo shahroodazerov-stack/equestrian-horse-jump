@@ -25,7 +25,7 @@ import {works} from './real/works'
 import {paint,settle} from './surfaces'
 import {Cloths} from './versailles-cloth'
 import {garden,lapping} from './versailles-garden'
-import {avenue,box,canal,deck,edge,far,gone,ground,half,near,park,rise,screens,seen,trees} from './versailles-plan'
+import {avenue,box,canal,deck,edge,far,gone,greens,ground,half,near,park,rise,screens,seen,trees} from './versailles-plan'
 
 const {PI,abs,floor,hypot,max,min,round,sin,cos}=Math
 const NAVY=0x2b4a7c
@@ -59,11 +59,38 @@ class Hall extends Tiers{
  // Cloth on this stand, in its own frame.
  hang(p:P3,q:P3,h0:number,h1:number,what:string,u0=0){const a=this.world(p),b=this.world(q);this.cloth.quad(a,b,[b[0],b[1]+h1,b[2]],[a[0],a[1]+h0,a[2]],what,u0)}
 }
-// White rails of plastic, three of them, with a post every two metres and a half.
+// Three legs would do, this one has four: a mast of round bars with a zigzag in every side, two lamps with hoods towards the ring, and beside them the white drum of a radio link.
+function lattice(b:Body,x:number,y0:number,y1:number,z:number,yaw:number,low:boolean,r:()=>number){
+ const f=new Face(b,x,0,z,yaw+.2*(r()-.5)),g=galv(),w=.17,c=[[-w,-w],[w,-w],[w,w],[-w,w]] as const,bay=low?1.4:.46,n=max(2,round((y1-y0)/bay)),h=(y1-y0)/n
+ for(const [u,o] of c)b.pipe(g,[f.at(u,y0,o),f.at(u,y1,o)],.022,low?3:5)
+ for(let j=0;j<n;j++)for(let k=0;k<4;k++){const [u,o]=c[(k+(j%2))%4],[e,q]=c[(k+1-j%2)%4],y=y0+j*h;b.pipe(g,[f.at(u,y,o),f.at(e,y+h,q)],.011,3);if(!low&&j%2)b.pipe(g,[f.at(u,y,o),f.at(e,y,q)],.011,3)}
+ const k=black(),glass=paint('fibre',0xdfe4e6)
+ for(const [v,u] of [[y1-.28,-.44],[y1-1.05,.44]] as const){const t=f.turned(u,v,.10,.35*(r()-.5));b.pipe(g,[f.at(0,v,.17),f.at(u,v,.17)],.025,4);t.box(k,-.23,.23,-.17,.17,-.12,.16);t.box(glass,-.20,.20,-.14,.14,.161,.168,'klrtb')
+  // The hood over the glass, and the bracket that it hangs in.
+  if(!low){b.quad(k,t.at(-.24,.18,.16),t.at(.24,.18,.16),t.at(.22,.13,.40),t.at(-.22,.13,.40));b.quad(k,t.at(-.22,.13,.40),t.at(.22,.13,.40),t.at(.24,.18,.16),t.at(-.24,.18,.16));for(const e of [-.26,.26])b.pipe(g,[t.at(e,0,0),t.at(e,.26,-.02),t.at(0,.26,-.02)],.012,3)}}
+ b.pipe(paint('fibre',0xf0f0ec),[f.at(-.42,y1-1.9,-.02),f.at(-.42,y1-1.9,.16)],.21,low?6:10);b.pipe(g,[f.at(0,y1-1.9,.0),f.at(-.42,y1-1.9,.0)],.02,4)
+ if(!low)b.pipe(k,[f.at(.12,y0+1,.19),f.at(.10,(y0+y1)/2,.2),f.at(.13,y1-.5,.19)],.018,3)
+}
+// kind 1 carries the telephone: panels all round in two heights, grey boxes under them and three whips. kind 0 has a square crown of lamps.
+function mast(b:Body,x:number,y:number,z:number,top:number,kind:number,low:boolean,r:()=>number){
+ const m=paint('steel',0x43594a),n=low?6:10,grey=paint('fibre',0x7d8a83),dark=paint('fibre',0x39463f);b.pipe(m,[[x,y-.3,z],[x,top-1,z]],.30,n,.19)
+ for(let q=y+6;q<top-3&&!low;q+=5.6)b.pipe(m,[[x,q-.09,z],[x,q+.09,z]],.30-.11*(q-y)/(top-y)+.05,n)
+ const f=new Face(b,x,0,z,.3+r()*2)
+ if(kind){for(const [v,h,o] of [[top-2.6,2.1,.62],[top-4.4,1.3,.55]] as const)for(let k=0;k<6;k++){if(r()<.18)continue;const t=f.turned(0,v,0,k*PI/3+.12*(r()-.5));t.box(k%2?grey:dark,-.15,.15,0,h*(.86+.2*r()),o,o+.14);if(!low){for(const e of [.25,h*.7])b.pipe(m,[t.at(0,e,.1),t.at(0,e,o)],.025,3);b.pipe(dark,[t.at(.04,0,o+.05),t.at(.03,-.4,o-.05),t.at(0,-.7,.24)],.018,3)}}
+  for(let k=0;k<3;k++){const t=f.turned(0,top-5.4,0,k*2.1+.5);t.box(grey,-.17,.17,0,.55,.26,.46)}
+  for(let k=0;k<3;k++){const t=f.turned(0,top-1,0,k*2.09);b.pipe(m,[t.at(0,-.4,.1),t.at(0,-.2,.5),t.at(0,1.0+.5*r(),.5)],.022,3)}}
+ else{const w=.86;for(const v of [top-1.0,top-.42])for(let k=0;k<4;k++){const t=f.turned(0,v,0,k*PI/2);t.box(m,-w,w,-.04,.04,w-.04,w+.04)}
+  for(let k=0;k<4;k++){const t=f.turned(0,top-1,0,k*PI/2);b.pipe(m,[t.at(0,-.7,.18),t.at(0,-.02,w)],.035,4);for(const u of [-.45,.42]){t.box(dark,u-.27,u+.27,.05,.52,w-.02,w+.20);t.box(grey,u-.22,u+.22,.10,.47,w+.201,w+.21,'klrtb')}b.pipe(m,[t.at(-w,-.1,w),t.at(-w,1.0+.35*r(),w)],.02,3)}}
+ // Iron steps up one side, and the grey cupboard at the foot.
+ if(!low)for(let q=y+2.6;q<top-5;q+=.42)f.box(m,-.02,.02,q,q+.03,.2,.46);f.box(paint('steel',0x55695c),-.36,.36,y,y+1.35,.34,.72,'b')
+}
+// White rails of plastic, two of them, let into posts with a domed cap every two metres and a half (photographs 108, 191 and 477).
 function rails(b:Body,p:readonly [number,number],q:readonly [number,number],low:boolean,y=0){
  const w=paint('fibre',0xf2f2ee),l=hypot(q[0]-p[0],q[1]-p[1]),n=max(1,round(l/2.45)),f=new Face(b,p[0],y,p[1],Math.atan2(-(q[1]-p[1]),q[0]-p[0]))
- for(let i=0;i<=n;i++){const u=l*i/n;f.box(w,u-.06,u+.06,0,1.32,-.06,.06,'b');if(!low){const t=f.at(u,1.32),s=.075;const a=[[-s,-s],[s,-s],[s,s],[-s,s]].map(([e,o]):P3=>f.at(u+e,1.32,o));for(let k=0;k<4;k++)b.tri(w,a[(k+1)%4],a[k],[t[0],t[1]+.07,t[2]])}}
- for(const v of [.42,.80,1.18])f.box(w,0,l,v-.065,v+.065,-.022,.022,low?'lrb':'lr')
+ for(let i=0;i<=n;i++){const u=l*i/n,h=low?1.29:1.21;f.box(w,u-.068,u+.068,0,h,-.068,.068,low?'b':'tb');if(!low){
+  const ring=(s:number,v:number)=>[[-s,-s],[s,-s],[s,s],[-s,s]].map(([e,o]):P3=>f.at(u+e,v,o)),c=[ring(.068,1.21),ring(.056,1.265),ring(.028,1.297)],t=f.at(u,1.304)
+  for(let k=0;k<4;k++){const m=(k+1)%4;b.quad(w,c[0][m],c[0][k],c[1][k],c[1][m]);b.quad(w,c[1][m],c[1][k],c[2][k],c[2][m]);b.tri(w,c[2][m],c[2][k],t)}}}
+ for(const v of [.61,1.13])f.box(w,0,l,v-.057,v+.057,-.026,.026,low?'lrb':'lr')
 }
 function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined,Built,undefined>{
  const ring=floorAt(site)
@@ -108,9 +135,9 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
   // Rails round the top, a stepped one down every open end.
   const guard=(p:P3,q:P3)=>t.guard(p,q,1.1,{bars:low?9:.3,every:2.2});guard([min(W,v),y[46],Z(46)],[max(W,v),y[46],Z(46)]);guard([min(v,u),y[39],Z(39)],[max(v,u),y[39],Z(39)]);guard([min(u,e),y[19],Z(19)],[max(u,e),y[19],Z(19)])
   for(const [x,j0,j1] of [[e,0,19],[u,20,39],[v,40,46],[W,8,46],[w,0,7]] as const)for(let j=j0;j<=j1;j+=8){const k=min(j1,j+7);guard([x,y[j],z[j]],[x,y[k],Z(k)])}
-  // Flags of the riders' nations on the last row, and three poles with the lamps of the cameras.
+  // Flags of the riders' nations on the last row, and on every joint of the last three tiers a mast of lattice with lamps (photograph 99).
   flagpoles(b,print,Array.from({length:8},(_,i)=>t.world([X(-65.6+i*2.2),y[46],Z(46)-.1])),{r,low,first:s>0?6:14,turn:.5,force:.45,flown})
-  for(const a of [-62,-41,-19]){const [x,Y,z_]=t.world([X(a),y[46],Z(46)-.4]);b.pipe(galv(),[[x,Y-6,z_],[x,Y+5.2,z_]],.07,low?4:6);for(const k of [0,.5])b.slab(black(),x,Y+5.1-k,z_,.5,.34,.35)}
+  for(const a of [-23,-35,-47,-59]){const [x,Y,z_]=t.world([X(a),y[46],Z(46)-.4]);lattice(b,x,Y-3,Y+4.1,z_,s<0?-PI/2:PI/2,low,r)}
   // On the right the guests of the house have the last six rows for themselves: white boxes with sofas under small roofs.
   if(s>0)for(let i=0;i<6;i++){const c=X(-19+i*2.2),j=33,Y=y[j]+.35;for(const q of [c-1,c+1])for(const o of [Z(j),Z(j)-3])t.b.pipe(galv(),[[q,Y-.3,o],[q,Y+2.3,o]],.03,4);t.b.slab(paint('canvas',0xf4f3ee),c,Y+2.35,Z(j)-1.5,2.1,.1,3.2);t.b.slab(paint('canvas',0xf1efe9),c,Y+.35,Z(j)-1.2,1.8,.7,.8)}
   return t
@@ -212,10 +239,10 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
  // ---- along the rail: photographers on stools, loudspeakers, the crew that rakes and carries, a camera on wheels
  {
   for(let i=0;i<(low?10:34);i++){const s=rail.length*r(),[x,z]=rail.at(s,1.3+1.5*r());if(z>54&&abs(x-ring.gate)<8)continue;const {yaw}=rail.way(s),k=r();if(k<.62)person(x,0,z,r()<.35,yaw+PI+(r()-.5)*.8);else if(k<.86)b.slab(black(),x,.36,z,.55,.72,.5,'b');else b.slab(paint('fibre',[0x2b2d30,0xd9d8d2,0x1b7f8e][floor(r()*3)]),x,.2,z,.9,.4,.55,'b')}
-  // The green masts of the park, with four lamps each.
-  for(const [x,z] of [[-62,-66],[63,-60],[-66,8],[67,4]]){const y=rise(x,z),m=paint('steel',0x3e5a4a);b.pipe(m,[[x,y,z],[x,y+15,z]],.12,low?5:8,.07);for(const a of [0,1.57,3.14,4.71])b.slab(m,x+.55*cos(a),y+14.9,z+.55*sin(a),.5,.22,.5)}
+  // The green masts of the telephone and of the lamps look over the stands to the tops of the wood. Where they stand and how high they are was measured on photograph 99.
+  for(const [x,z,top,kind] of [[-63,-66,20.8,0],[61.5,-64,24.4,0],[-71.3,-3,20.1,1],[72,2,20.6,1]] as const)mast(b,x,rise(x,z),z,top,kind,low,r)
   // A fence of split chestnut keeps the people off the lawn.
-  const pale=paint('timber',0x9a7d55),line:[number,number][]=[[-58,-94],[-44,-97],[44,-99],[58,-94]];for(let i=1;i<line.length;i++){const [a,c]=line[i-1],[e,g]=line[i],l=hypot(e-a,g-c),n=round(l/(low?.7:.17));for(let k=0;k<n;k++){const x=a+(e-a)*k/n,z=c+(g-c)*k/n,y=rise(x,z),h=1.05+.12*r();b.bar(pale,[x,y,z],[x+.03*(r()-.5),y+h,z],low?.09:.05,.02,false)}}
+  const pale=paint('timber',0xc6aa78),line:[number,number][]=[[-58,-94],[-44,-97],[44,-99],[58,-94]];for(let i=1;i<line.length;i++){const [a,c]=line[i-1],[e,g]=line[i],l=hypot(e-a,g-c),n=round(l/(low?.7:.17));for(let k=0;k<n;k++){const x=a+(e-a)*k/n,z=c+(g-c)*k/n,y=rise(x,z),h=1.05+.12*r();b.bar(pale,[x,y,z],[x+.03*(r()-.5),y+h,z],low?.09:.05,.02,false)}}
  }
  yield
  {const l=new Leaves(low,2024,low?.3:.5);garden(sc,b,l,low,rand(1668));if(l.tris){const m=l.build();m.name='Beds at the canal';m.castShadow=false;sc.add(m)}}
@@ -255,4 +282,4 @@ function rowing(sc:T.Object3D,low:boolean){
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The garden front, 2,870 metres from the ring, on its terrace over the park.
 const palace=(m:Mark):Mark=>{const x=16,y=23,z=-2812,[X,Y,Z,k]=seen(x,y,z);return {...m,x:X,y:Y,z:Z,s:1,k_:k,murk:1.4}}
-export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal:canal(),lawn:0x84944a,field:0x99964e,carve:(x,z,y)=>{const e=Math.min(x-box[0],box[2]-x,z-box[1],box[3]-z);return e<5?y:Math.min(y,rise(x,z)-.5*Math.min(1,(e-5)/9))},mark:m=>m.k==='chateau'?palace(m):m,plants:[...trees().map(p=>({...p,up:rise(p.x,p.z)})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<440:!inner(x,z)&&!gone(x,z)}}
+export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal:canal(),greens,lawn:0x7c9444,field:0x8c9449,carve:(x,z,y)=>{const e=Math.min(x-box[0],box[2]-x,z-box[1],box[3]-z);return e<5?y:Math.min(y,rise(x,z)-.5*Math.min(1,(e-5)/9))},mark:m=>m.k==='chateau'?palace(m):m,plants:[...trees().map(p=>({...p,on:rise(p.x,p.z)+(p.up??0)-.08})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<440:!inner(x,z)&&!gone(x,z)}}

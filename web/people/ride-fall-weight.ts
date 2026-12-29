@@ -74,7 +74,7 @@ export function fallsBy(he:Heavy,b:Frame,plan:Plan,ground:(x:number,z:number)=>n
   });he.begin()
   // Where the horse goes, on the axes of the fall.
   const own=about(Y,towards-yaw),gone=speed*first*TICK,of=(p:readonly number[])=>V(p[0]+gone,p[1],p[2]).applyQuaternion(own).toArray(),goes=V(speed).applyQuaternion(own).toArray()
-  crash?.begin();mount=HORSE.slice(0,speed<1?6:2).map(([a,c,r])=>({from:of(a),to:of(c),r,goes}));he.bars(mount)
+  crash?.begin(first,tick=>{const n=Math.min(tick-crash.tick,ticks-1)-first;while(kept.length<=n)step()});mount=HORSE.slice(0,speed<1?6:2).map(([a,c,r])=>({from:of(a),to:of(c),r,goes}));he.bars(mount)
  }
  he.grips([])
  // What takes him off. From a horse that slides away he pushes himself. From one on its feet he goes the way he is drawn, but from where he is and

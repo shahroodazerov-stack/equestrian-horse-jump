@@ -11,7 +11,7 @@ import {yard} from './tokyo-houses'
 
 const {PI,abs,cos,sin,hypot}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)}
-const slate=()=>paint('render',0x676a72),joint=()=>paint('render',0x25282d),pale=()=>paint('render',0xaeb1b4),lid=()=>paint('sheet',0x5f656b),tube=()=>paint('zinc',0x8c9296),black=()=>paint('steel',0x1b1d20),room=()=>paint('render',0x9a9b98)
+const slate=()=>paint('render',0x7e818a),joint=()=>paint('render',0x25282d),pale=()=>paint('render',0xaeb1b4),lid=()=>paint('sheet',0x5f656b),tube=()=>paint('zinc',0x8c9296),black=()=>paint('steel',0x1b1d20),room=()=>paint('render',0xd6d6d1)
 // A round lamp of the hired sort: a black drum with ribs on its back and a pale lens, looking from p towards q.
 function lamp(b:Body,p:P3,q:P3,r:number,low:boolean,lit:boolean){
  const l=hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]),d=[0,1,2].map(i=>(q[i]-p[i])/l),at=(t:number):P3=>[p[0]+d[0]*t,p[1]+d[1]*t,p[2]+d[2]*t],n=low?7:12
@@ -53,18 +53,18 @@ export function judges(s:Stage){
  }
  b.quad(S(),[w,0,-d],[-w,0,-d],[-w,h-.5,-d],[w,h-.5,-d])
  // ---- glass: five panes along the front, one round each corner, edge to edge
- const panes=(y0:number,y1:number)=>{const n=5,W=2*w-.16;for(let i=0;i<n;i++){const a=-W/2+i*W/n,c=a+W/n;pane(k.open,0x7f9a98,(a+c)/2,(y0+y1)/2,-.12,c-a-.018,y1-y0,.03);if(i&&!low)b.slab(paint('steel',0x5d6a69),a,(y0+y1)/2,-.12,.014,y1-y0,.032)}
-  for(const q of [-1,1]){const g=group(k.open);g.position.set(q*(w-.10),(y0+y1)/2,-(.12+back)/2);g.rotation.y=q*PI/2;pane(g,0x7f9a98,0,0,0,back-.14,y1-y0,.03)}}
+ const panes=(y0:number,y1:number)=>{const n=5,W=2*w-.16;for(let i=0;i<n;i++){const a=-W/2+i*W/n,c=a+W/n;pane(k.clear,0x7f9a98,(a+c)/2,(y0+y1)/2,-.12,c-a-.018,y1-y0,.03);if(i&&!low)b.slab(paint('steel',0x5d6a69),a,(y0+y1)/2,-.12,.014,y1-y0,.032)}
+  for(const q of [-1,1]){const g=group(k.clear);g.position.set(q*(w-.10),(y0+y1)/2,-(.12+back)/2);g.rotation.y=q*PI/2;pane(g,0x7f9a98,0,0,0,back-.14,y1-y0,.03)}}
  for(const [y0,y1] of floors)panes(y0,y1)
  // ---- the lower room: blinds of cloth behind three panes, slats before the two in the middle
- const cloth=paint('canvas',0xaeb5ae),slat=paint('sheet',0x7d8583),W=2*w-.16,at=(i:number)=>-W/2+i*W/5
+ const cloth=paint('canvas',0xc6ccc4),slat=paint('sheet',0x7d8583),W=2*w-.16,at=(i:number)=>-W/2+i*W/5
  b.quad(paint('render',0x3a3d40),[-w+.1,.78,-2.6],[w-.1,.78,-2.6],[w-.1,2.7,-2.6],[-w+.1,2.7,-2.6])
  for(const [i,drop] of [[0,0],[1,0],[4,.04]] as const){const n=low?1:9,a=at(i)+.05,c=at(i+1)-.05;for(let j=0;j<n;j++){const u=a+(c-a)*j/n,v=a+(c-a)*(j+1)/n,o=low?0:.025*(j%2?1:-1);b.quad(cloth,[u,.80+drop,-.24+o],[v,.80+drop,-.24-o],[v,2.70,-.24-o],[u,2.70,-.24+o],[0,1,0])}}
  for(const i of [2,3])for(let y=.86,j=0;y<2.68;y+=low?.24:.075,j++)b.slab(slat,(at(i)+at(i+1))/2,y+.006*hash(j,i),-.25,W/5-.12,low?.11:.012,.05,'lr')
  for(const q of [-1,1])b.quad(cloth,[q*(w-.22),.80,-.2],[q*(w-.22),.80,-back],[q*(w-.22),2.7,-back],[q*(w-.22),2.7,-.2],[0,1,0])
  // ---- the room of the jury: white walls and ceiling with small lamps, a partition on the left, the desk along the glass
  const r0=3.70,r1=6.44,deep=-4.6
- b.quad(room(),[-w+.1,r0,deep],[w-.1,r0,deep],[w-.1,r1,deep],[-w+.1,r1,deep]);b.quad(paint('render',0x878985),[w-.1,r1,-.2],[-w+.1,r1,-.2],[-w+.1,r1,deep],[w-.1,r1,deep],[1,0,0]);b.quad(paint('timber',0x5e4c3d),[.4,r0,deep+.02],[w-.12,r0,deep+.02],[w-.12,r1,deep+.02],[.4,r1,deep+.02],[0,1,0]);b.quad(paint('timber',0x8d7a63),[-w+.1,r0+.01,-.2],[w-.1,r0+.01,-.2],[w-.1,r0+.01,deep],[-w+.1,r0+.01,deep],[1,0,0])
+ b.quad(room(),[-w+.1,r0,deep],[w-.1,r0,deep],[w-.1,r1,deep],[-w+.1,r1,deep]);b.quad(paint('render',0xc9cac6),[w-.1,r1,-.2],[-w+.1,r1,-.2],[-w+.1,r1,deep],[w-.1,r1,deep],[1,0,0]);b.quad(paint('timber',0x5e4c3d),[.4,r0,deep+.02],[w-.12,r0,deep+.02],[w-.12,r1,deep+.02],[.4,r1,deep+.02],[0,1,0]);b.quad(paint('timber',0x8d7a63),[-w+.1,r0+.01,-.2],[w-.1,r0+.01,-.2],[w-.1,r0+.01,deep],[-w+.1,r0+.01,deep],[1,0,0])
  for(const q of [-1,1])b.quad(room(),[q*(w-.12),r0,-back],[q*(w-.12),r0,deep],[q*(w-.12),r1,deep],[q*(w-.12),r1,-back])
  b.slab(room(),-w+2.9,(r0+r1)/2,-3.1,.1,r1-r0,2.6);b.quad(paint('timber',0x5c4a3a),[-1.9,r0,deep+.03],[-.9,r0,deep+.03],[-.9,r0+2.1,deep+.03],[-1.9,r0+2.1,deep+.03]);b.slab(paint('render',0xf2f2ee),2.5,5.05,deep+.05,1.9,.95,.03);b.slab(paint('render',0x9fb0b8),-4.9,5.75,deep+.05,1.2,.7,.03)
  if(!low)for(let i=0;i<9;i++)for(const z of [-1.1,-2.9])b.pipe(paint('render',0xfff6e2),[[-w+.9+i*1.44,r1-.004,z],[-w+.9+i*1.44,r1-.02,z]],.07,7,.07,true)
@@ -99,7 +99,7 @@ export function judges(s:Stage){
   if(!low)for(let j=0;j<=4;j++)for(let i=0;i<seg;i++){const [a,p]=arch(i),[c,q]=arch(i+1),Z=z+L-j*2*L/4;b.bar(tube(),[x+a*1.004,p+.012,Z],[x+c*1.004,q+.012,Z],.04,.03,false)}}
  k.end()
  // Set beside photograph 1290 with its camera worked out, the whole house is six parts in a hundred taller than first measured.
- for(const g of [k.open,k.dim,k.rooms,k.panes,s.root.getObjectByName('House of the judges')])if(g)g.scale.y=1.06
+ for(const g of [k.open,k.clear,k.dim,k.rooms,k.panes,s.root.getObjectByName('House of the judges')])if(g)g.scale.y=1.06
 }
 
 // A rail of galvanised flat steel, as on every walk of the park.
