@@ -78,7 +78,7 @@ export function* paintGround({c,low,sun}:Ground,traffic?:Traffic,shade?:ReturnTy
    // Ruts are only seen along the rail.
    const rut=rail?Math.sin(edge*4.97+.41*patch+clump):0
    if(sand){
-    const moisture=clip(rake.damp+patch*.81+.46*clump+.26*grain)
+    const moisture=clip(rake.soaked+patch*.81+.46*clump+.26*grain)
     // The darker layer below the dry surface breaks through in
     // narrow clods where overlapping hoofprints cut into the bed.
     const pressure=prior!.wear(x,z)

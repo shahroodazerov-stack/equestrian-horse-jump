@@ -34,7 +34,7 @@ const dim=(c:number)=>.3*(c>>16&255)+.59*(c>>8&255)+.11*(c&255)<74
 const holds:Record<Guest['sheet'],number[]>={seated:[28,29,30],standing:[16,17],rail:[]}
 // Hair in daylight. Four in ten keep their own.
 const [black,dark,brown,chestnut,fair,blond,grey]=[0x1a1412,0x2c1f18,0x46301f,0x6a4526,0x8d6a42,0xa8875a,0x77736e]
-const manes=[dark,brown,brown,chestnut,fair,blond,dark,black],darks=[black,black,dark,dark,brown],greys=[0x5c5752,grey,0x918c84],northern=[brown,chestnut,fair,brown,dark,blond,fair,chestnut]
+const manes=[dark,brown,brown,chestnut,fair,blond,dark,black],darks=[black,black,dark,dark,brown],inks=[0x120f0e,0x15110f,0x1a1513,0x1f1815,0x2c211b],greys=[0x5c5752,grey,0x918c84],northern=[brown,chestnut,fair,brown,dark,blond,fair,chestnut]
 // A fishing vest, a pattern of diamonds and a mop of curls are what one remembers, and in a hall nobody goes fishing.
 const loud=new Set<ScanName>(['m05','m13','m04'])
 // White curls over the face of a boy were a wig: only these have the years for it.
@@ -56,9 +56,10 @@ export function seatPublic(course:Course|undefined,list:Guest[],walkers:Guest[],
  // Fair hair is dyed where hardly anybody has it, and at any show there is a good share of grey.
  const maneOf=(n:ScanName,hair:number,of:One['of'],face:string,same:number,p:number,q:number,v:number)=>{
   if(face==='a')return p<(of==='w'?.06:.2)?grey:undefined;if(face==='b'||n==='f06')return undefined
-  const native=v<deep,fair=hair>24,north=deep<.2;if(p<(same>6.5?.46:.24)*(north&&!fair?.4:1)&&!(native&&fair))return undefined
+  const native=v<deep,fair=hair>(deep>.88?11:24),north=deep<.2;if(p<(same>6.5?.46:.24)*(north&&!fair?.4:1)&&!(native&&fair))return undefined
+  // On the flag side of Campo Marte a third of the picture is darker than 20 of 255, most of it hair, and its black has hardly any red.
   // The women of the library are all young in the face: hardly one of them is grey.
-  return elder.has(n)&&p>(of==='w'?.90:deep>.5?.72:.55)?greys[floor(q*3)]:native?darks[floor(q*5)]:(north?northern:manes)[floor(q*8)]
+  return elder.has(n)&&p>(of==='w'?.90:deep>.5?.72:.55)?greys[floor(q*3)]:native?(deep>.88?inks:darks)[floor(q*5)]:(north?northern:manes)[floor(q*8)]
  }
  const cast=(g:Guest,x:number,z:number,of:One['of'],face:string,seed:number,fine=0,busy=false):{scan:ScanName,dressed:NonNullable<Guest['dressed']>,mane?:number}=>{
   const own=part(sin(seed*37.7+x*3.1+z*1.7)*24634.6345),r=(k:number)=>part(own*(17.3+k*9.7)+k*.37),near=new Map<ScanName,number>();let same=0

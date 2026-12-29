@@ -23,14 +23,14 @@ function stand(seed:number,low:boolean){
   for(let k=0;k<leaves;k++){
    const q=(j:number)=>lot([i*31+k,j,seed+907]),t=.20+.78*(k+.3+.6*q(1))/leaves,b=k*PI+a*3+(q(2)-.5)*1.5,L=(.105+.075*q(3))*(1.15-.35*t),w=.0068+.004*q(4),P=at(t),g=give(t),rise=.55+.55*q(5),c=cos(b),d=sin(b),old=t<.42&&q(6)<.5
    // Up from the stem, over, and down: three joints, the last one hangs.
-   const J=(f:number,y:number):V3=>[P[0]+c*L*f,P[1]+L*y,P[2]+d*L*f],p0=J(0,0),p1=J(.46,.42*rise),p2=J(.86,.30*rise-.10),p3=J(1.06,-.34+.18*q(7)),lit=.60+.50*t,base=tone(old?0xa99a5c:q(8)<.3?0xa3b061:0x7f9450,lit*.86),tip=tone(old?0xc2ad72:0xa9b46c,lit)
+   const J=(f:number,y:number):V3=>[P[0]+c*L*f,P[1]+L*y,P[2]+d*L*f],p0=J(0,0),p1=J(.46,.42*rise),p2=J(.86,.30*rise-.10),p3=J(1.06,-.34+.18*q(7)),lit=.60+.50*t,base=tone(old?0x9a8c55:q(8)<.3?0x8f9f55:0x6f8547,lit*.86),tip=tone(old?0xad9a64:0x93a35d,lit)
    const wide=(p:V3,m:number):[V3,V3]=>[[p[0]-d*w*m,p[1],p[2]+c*w*m],[p[0]+d*w*m,p[1],p[2]-c*w*m]],[a1,b1]=wide(p1,1),[a2,b2]=wide(p2,.72),up:V3=[c*-.35,.9,d*-.35],over:V3=[c*.45,.85,d*.45],hang:V3=[c*.85,.45,d*.85],G=[g,g+L*.05,g+L*.14,g+L*.24]
    tri([p0,b1,a1],up,[base,base,base],[G[0],G[1],G[1]],beat+k);tri([a1,b1,a2],over,[base,base,tip],[G[1],G[1],G[2]],beat+k);tri([b1,b2,a2],over,[base,tip,tip],[G[1],G[2],G[2]],beat+k);if(!low)tri([a2,b2,p3],hang,[tip,tip,tip],[G[2],G[2],G[3]],beat+k)
   }
   // The plume of last year: a loose brush, bent over to the side the wind comes to.
-  if(r(6)<.62&&h>.72){
-   const P=at(1),L=.085+.055*r(7),n=low?2:5,buff=tone(r(8)<.35?0xd8c7a4:0xc2a87c,1.02),dark=tone(0x9d8459,.85),bend=.35+.5*r(9)
-   for(let k=0;k<n;k++){const b=k*PI/n*2+r(10),c=cos(b),d=sin(b),w=.0085+.004*r(11+k),lean=bend*(.6+.4*r(20+k)),M:V3=[P[0]+c*w*1.5+lean*L*.35,P[1]+L*(.42+.12*r(30+k)),P[2]+d*w*1.5],Q:V3=[P[0]+lean*L*.95+c*w,P[1]+L*(.80+.22*r(40+k)),P[2]+d*w*1.2],n_:V3=[c*.6,.6,d*.6],G=give(1)
+  if(r(6)<.40&&h>.72){
+   const P=at(1),L=.062+.045*r(7),n=low?2:5,buff=tone(r(8)<.35?0xc3b391:0xa8946a,.92),dark=tone(0x87734f,.82),bend=.35+.5*r(9)
+   for(let k=0;k<n;k++){const b=k*PI/n*2+r(10),c=cos(b),d=sin(b),w=.0070+.0035*r(11+k),lean=bend*(.6+.4*r(20+k)),M:V3=[P[0]+c*w*1.5+lean*L*.35,P[1]+L*(.42+.12*r(30+k)),P[2]+d*w*1.5],Q:V3=[P[0]+lean*L*.95+c*w,P[1]+L*(.80+.22*r(40+k)),P[2]+d*w*1.2],n_:V3=[c*.6,.6,d*.6],G=give(1)
     tri([P,[M[0]-d*w,M[1],M[2]+c*w],[M[0]+d*w,M[1],M[2]-c*w]],n_,[dark,buff,buff],[G,G+.012,G+.012],beat);tri([[M[0]-d*w,M[1],M[2]+c*w],[M[0]+d*w,M[1],M[2]-c*w],Q],n_,[buff,buff,buff],[G+.012,G+.012,G+.034],beat)}
   }
  }
