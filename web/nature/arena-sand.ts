@@ -27,6 +27,7 @@ import {railBox,type RailBox} from './rail-box'
 import {combOf,lines,wheels} from './comb'
 import {gap,rowsLight,rowsOf,rowsPlace,rowsRead} from './sand-rows'
 import {lateUnderGlass} from '../light/places'
+import {rides,ridesShader} from './rides'
 import {stops} from '../../content/circuit'
 
 // bed comes from tools/assets/tread.py: firm sand with what the hoofs threw up lying on it. prints and crumb come from
@@ -93,7 +94,9 @@ export function layout(c:Course,bed:Bed){
    const rail=court?9:Math.min(box.half-Math.abs(x),box.long-Math.abs(z-box.mid))+.7*field(x*.13+70,z*.13),lane=Math.max(0,Math.min(1,(rail-.5)/1.1,(5.6-rail)/1.6))
    const damp=.44*lane+.5+(bed.lamps?.30:0)+(rake.damp-.42)*.5+.66*field(x*.10+31,z*.10)+.42*field(x*.31,z*.31+17)+.20*field(x*.9+5,z*.9)
    let wear=court?used.wear(x,z-bed.mid):used.wear(x,z),churn=Math.max(0,Math.min(1,(wear-.60)/.34));churn*=churn*(3-2*churn)
-   if(old){const k=j*w+i;churn=old.fences[k];wear=Math.max(.35*wear,old.lines[k],churn,.92*gone!(i,j))}
+   if(old){const k=j*w+i;churn=old.fences[k];wear=Math.max(.35*wear,old.lines[k],churn,.92*gone!(i,j))
+    // Below nought: nobody has been here at all, not even the drag.
+    if(rake.apron)for(const g of gates){const dx=x-g.p[0]-g.d[0]*g.l*.5,dz=z+g.p[1]+g.d[1]*g.l*.5,a=Math.abs(dx*g.d[0]-dz*g.d[1])-g.l*.5-.75,b=Math.abs(dx*g.d[1]+dz*g.d[0])-g.w*.5-1.9,d=Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(0,Math.max(a,b)),f=Math.max(0,Math.min(1,.5-d));churn=churn*(1-f)-f}}
    out[n++]=half(aside);out[n++]=half(Math.max(0,Math.min(1,damp)));out[n++]=half(wear);out[n++]=half(churn)
   }
  }
@@ -471,28 +474,37 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
  if(standard){mat.roughness=1;mat.metalness=0}
  // Many lamps from all sides light a hollow a little, one sun not at all.
  const site=course.circuit?.site??0,court=course.mode===1,lay=layout(course,g),rake=harrow(site),box=railBox(course),many=g.lamps||!g.sun||stops[site].hall||lateUnderGlass(course)?1:0,tile=treadOf(g,height,standard?2048:1024,many),near=standard?closeUp(course,g,lay,sheets,tile,many):undefined
- const drag=sheets.rows&&rake.comb&&!court?rowsOf(sheets.rows,standard):undefined
+ const drag=sheets.rows&&rake.comb&&!court?rowsOf(sheets.rows,standard):undefined,upright=!!rake.upright&&standard,before=rake.rides&&!court?rides(course,g,rounds):undefined
  if(drag){const all=tile.again;tile.again=()=>{all();drag.again()}}
  tiles.set(mat,tile);if(near)beds.set(mat,near);if(drag)furrows.set(mat,drag)
- mat.addEventListener('dispose',()=>{lay.dispose();near?.dispose();tile.dispose();drag?.dispose()})
+ mat.addEventListener('dispose',()=>{lay.dispose();near?.dispose();tile.dispose();drag?.dispose();before?.dispose()})
  const page=lay.image.data as Uint16Array;let first:Uint16Array|undefined
  crews.set(mat,gone=>{first??=page.slice();page.set(first);smoothed(page,lay.image.width,g,gone);lay.needsUpdate=true})
  const mean=[.3403,.265,.1567],n=(v:number,d=3)=>v.toFixed(d),felt_=g.sun?[g.sun.x,g.sun.z].map(v=>v/Math.max(.35,g.sun!.y)*(many?.004:.009)):[.004,.004],comb=court?0:rake.comb,{loose,crumbs,swept,strewn}=rake,turned=!near||!height?0:rake.turned
  mat.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{groundColour:{value:albedo},sandLay:{value:lay},sandTile:{value:tile.texture},...(drag?{sandRows:{value:drag.texture}}:{}),sandBase:{value:new T.Vector3(...g.base)},groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]*(g.lamps?1.16:1)))},
+  Object.assign(shader.uniforms,{groundColour:{value:albedo},sandLay:{value:lay},sandTile:{value:tile.texture},...(drag?{sandRows:{value:drag.texture}}:{}),...(before?{sandRides:{value:before}}:{}),sandBase:{value:new T.Vector3(...g.base)},groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]*(g.lamps?1.16:1)))},
    ...(near?{sandNear:{value:near.relief},sandGrain:{value:crumb??null},sandHeight:{value:height??null},sandArea:{value:near.area},sandFine:{value:near.close},sandFineArea:{value:near.closeArea}}:{})})
   shader.vertexShader='varying vec2 groundAt;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n groundAt=(modelMatrix*vec4(transformed,1.)).xz;')
   shader.fragmentShader=`
    varying vec2 groundAt;
-   uniform sampler2D groundColour,sandLay,sandTile${near?',sandNear,sandFine,sandGrain,sandHeight':''};${drag?'uniform highp sampler2DArray sandRows;':''}${near?'uniform vec4 sandArea,sandFineArea;':''}
+   uniform sampler2D groundColour,sandLay,sandTile${before?',sandRides':''}${near?',sandNear,sandFine,sandGrain,sandHeight':''};${drag?'uniform highp sampler2DArray sandRows;':''}${near?'uniform vec4 sandArea,sandFineArea;':''}
    uniform vec3 groundTint,sandBase;
    vec2 groundSlope;float groundCavity,sandShade=1.,sandWin=0.;
    float groundHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-   float groundNoise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(groundHash(i),groundHash(i+vec2(1.,0.)),f.x),mix(groundHash(i+vec2(0.,1.)),groundHash(i+1.),f.x),f.y);}
+   float groundNoise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(groundHash(i),groundHash(i+vec2(1.,0.)),f.x),mix(groundHash(i+vec2(0.,1.)),groundHash(i+1.),f.x),f.y);}${upright?`
+   // A lump of sand stands up. Seen along the ground it stays as high as it is wide, while a speck that is painted flat on the floor
+   // shrinks to a dash. Far away the specks are therefore drawn out along the line of sight, as long as a pixel is deep there. The
+   // directions are fixed in the ground, sixteen of them, and one goes over into the next, so that nothing swims when the lens moves.
+   vec4 way2_;vec3 turn2_;
+   float standing(vec2 q,float fine_,float long_,float seed_){float l=log2(max(fine_,.010)),i=floor(l),h=l-i,j=max(floor(log2(max(long_,.010))+turn2_.z),i),a=exp2(-i),k=exp2(-j),b=exp2(-max(j,i+1.));
+    vec2 u=vec2(dot(q,vec2(-way2_.y,way2_.x)),dot(q,way2_.xy)),v=vec2(dot(q,vec2(-way2_.w,way2_.z)),dot(q,way2_.zw));
+    float m=mix(groundNoise(vec2(u.x*a,u.y*k)+seed_),groundNoise(vec2(u.x*a*.5,u.y*b)+seed_),h),n=mix(groundNoise(vec2(v.x*a,v.y*k)+seed_+19.),groundNoise(vec2(v.x*a*.5,v.y*b)+seed_+19.),h);
+    return .5+((m-.5)*turn2_.x+(n-.5)*turn2_.y)/length(turn2_.xy);}`:''}
    ${comb?combOf(rake,box,site):''}
    ${drag?rowsRead(many?undefined:g.sun):''}
   `+shader.fragmentShader.replace('#include <map_fragment>',`
    vec2 q=groundAt,qx_=dFdx(q),qy_=dFdy(q);float ax_=length(qx_),ay_=length(qy_),px=sqrt(ax_*ay_),thin=max(min(ax_,ay_),max(ax_,ay_)/8.);
+   ${upright?'{vec2 e_=q-cameraPosition.xz;float t_=atan(e_.y,e_.x)*5.0929582,i_=floor(t_);vec2 k_=vec2(i_,i_+1.)*.19634954;way2_=vec4(cos(k_.x),sin(k_.x),cos(k_.y),sin(k_.y));float w_=smoothstep(.2,.8,t_-i_);turn2_=vec3(1.-w_,w_,.8*(groundNoise(q*.7+83.)-.5));}':''}
    vec4 lay=texture2D(sandLay,vec2(q.x/${n(g.width,1)},(q.y-(${n(g.mid,1)}))/${n(g.length,1)})+.5);
    float a1_=groundNoise(q*.31+5.),a2_=groundNoise(q*.9),a3_=groundNoise(q*2.9+7.),patchy=a2_*.55+a3_*.45;
    float worn=smoothstep(.06,.86,lay.b+.42*(patchy-.5)*(.25+lay.b));
@@ -519,7 +531,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    ${comb?'vec4 comb_=combOf(q,lay.r);':''}${drag?rowsPlace(rake.width,comb)+(near?'rows_*=mix(1.,d_.w,.9);':''):''}
    ${near?`// A crumb stands up. Somebody who looks along the ground sees its side and not what lies behind it, and that is what makes
    // sand sand and not a carpet with a pattern. Beside the lens the look is followed down into the relief.
-   float stand_=1.-smoothstep(.007,.014,px);
+   float stand_=1.-smoothstep(.007,.014,${upright?'max(ax_,px*.40)':'px'});
    if(stand_>0.&&${drag?'max(much,rows_)':'much'}>.02){
     vec2 out_=(cameraPosition.xz-q)/max(.05,cameraPosition.y);out_*=min(1.,15./max(length(out_),.001));
     float top_=.0125,rise_=top_,was_=0.,h_=0.,step_=top_*2./8.,fine_=min(ax_,ay_)/${n(tile_,3)},deep=min(1.,much*1.25)*stand_*${tall_}*255.;${drag?`bool ridge_=rows_>.5;deep*=ridge_?1./max(.2,min(1.,much*1.25))*(2.*rows_-1.):max(0.,1.-2.*rows_);`:''}vec2 g1_=vec2(fine_,0.),g2_=vec2(0.,fine_);
@@ -578,15 +590,15 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     ${!court&&comb&&rake.bands?`{float s_=comb_.x/${n(rake.width)},p_=floor(s_),z_=.05+min(.3,px);diffuseColor.rgb*=1.+(1.-.6*worn)*${n(rake.bands)}*(mix(groundHash(vec2(p_,3.)),groundHash(vec2(p_+1.,3.)),smoothstep(1.-z_,1.,s_-p_))-.5)*vec3(1.12,1.,.72);}`:''}
     ${court||comb?'':`vec2 way=vec2(${n(rake.x,6)},${n(rake.z,6)});float s_=(dot(q,way)+lay.r)/${n(rake.width)},p_=floor(s_),t_=s_-p_,z_=.08+px;
     diffuseColor.rgb*=1.+(1.-.7*worn)*.045*(mix(groundHash(vec2(p_,3.)),groundHash(vec2(p_+1.,3.)),smoothstep(1.-z_,1.,t_))-.5);`}
-    ${comb?lines(drag?{...rake,spacing:gap}:rake,comb,!!drag):''}${comb&&rake.wheels?wheels(box,site,rake.wheels):''}
+    ${comb?lines(drag?{...rake,spacing:gap}:rake,comb,!!drag):''}${comb&&rake.wheels?wheels(box,site,rake.wheels):''}${before&&rake.rides?ridesShader(g,rake.rides,rake.apron):''}
     ${g.lamps?`// Sand that was watered at sunset is dark all through. White sand under white lamps is noon.
     diffuseColor.rgb*=vec3(.80,.77,.73);`:''}
    }
    ${near?`diffuseColor.rgb*=.30+1.40*grainy;
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.515,.50)*(.7+.6*grainy),felt*${n(.10+.3*(1-loose))});`:''}
    ${crumbs?`// Dark grains, threads of felt and bits of hoof lie in it everywhere. They only grow with the distance.
-   {float g_=log2(max(px*1.05,.0052)),i_=floor(g_),h_=g_-i_,a_=exp2(-i_)*.17;
-    float chip=smoothstep(.76,.86,mix(groundNoise(q*a_+23.),groundNoise(q*a_*.5+23.),h_)*.62+mix(groundNoise(q*a_*2.4+5.),groundNoise(q*a_*1.2+5.),h_)*.38)*step(.42,groundNoise(q*a_*.31+3.));
+   {${upright?'float chip=smoothstep(.80,.90,standing(q,max(ax_*2.6,.04),max(ax_*2.6,.04)*.7*ay_/ax_,23.))*step(.45,groundNoise(q*.9+3.));':`float g_=log2(max(px*1.05,.0052)),i_=floor(g_),h_=g_-i_,a_=exp2(-i_)*.17;
+    float chip=smoothstep(.76,.86,mix(groundNoise(q*a_+23.),groundNoise(q*a_*.5+23.),h_)*.62+mix(groundNoise(q*a_*2.4+5.),groundNoise(q*a_*1.2+5.),h_)*.38)*step(.42,groundNoise(q*a_*.31+3.));`}
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.44,.43,.44),chip*${n(crumbs)}*(1.-.5*smoothstep(.05,.25,px)));}`:''}
    ${rake.trails?`// Whoever rode here before him rode in curves, twenty and thirty metres to a turn. A stride's breadth of sand was pressed or thrown up along each, and
    // that is what one sees from a stand: long bows across each other, some pale, some with all the crumbs in them. Close by they are lost.
@@ -596,8 +608,8 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     bows_=mix(.5,smoothstep(.26,.74,(sum_+.5*.45)/(all_+.45)),far_);diffuseColor.rgb*=1.+${n(rake.trails*.20)}*(bows_-.5)*vec3(1.05,1.,.90);}`:''}
    ${rake.grit?`// From across the ring every crumb is a speck, light on one side and dark on the other, never smaller than what a lens can draw.
    {float g_=log2(max(px*1.7,.010)),i_=floor(g_),h_=g_-i_,a_=exp2(-i_),w_=smoothstep(.004,.016,px)*${n(rake.grit)};
-    float n_=mix(groundNoise(q*a_+41.),groundNoise(q*a_*.5+41.),h_),m_=mix(groundNoise(q*a_*.43+9.),groundNoise(q*a_*.215+9.),h_),spot_=smoothstep(.66,.84,.60*n_+.40*m_)*${rake.trails?`mix(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn),.07+1.15*smoothstep(.22,.74,.26*a3_+.10*a1_+.62*worn)*(1.75-1.5*bows_),${n(rake.trails)})`:'(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn))'};
-    diffuseColor.rgb*=1.+w_*.40*(n_-.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(${rake.lump.map(v=>n(v*.72)).join()}),spot_*w_*.9);}`:''}
+    ${upright?'float s0_=max(ax_*1.7,.026),s1_=s0_*.8*ay_/ax_,n_=standing(q,s0_,s1_,41.),m_=standing(q,s0_*2.3,s1_*2.3,9.)':'float n_=mix(groundNoise(q*a_+41.),groundNoise(q*a_*.5+41.),h_),m_=mix(groundNoise(q*a_*.43+9.),groundNoise(q*a_*.215+9.),h_)'},spot_=smoothstep(.66,.84,.60*n_+.40*m_)*${rake.trails?`mix(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn),.07+1.15*smoothstep(.22,.74,.26*a3_+.10*a1_+.62*worn)*(1.75-1.5*bows_),${n(rake.trails)})`:'(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn))'};
+    diffuseColor.rgb*=1.+w_*${upright?'1.05':'.40'}*(n_-.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(${rake.lump.map(v=>n(v*.72)).join()}),spot_*w_*.9);}`:''}
    ${rake.chips&&near?`// Felt, cut small, holds this sand together. The flakes come to the top and lie there like leaves: pale, each at its own slant,
    // with its shadow on one side. From twenty metres they are one colour with the sand.
    {float seen_=1.-smoothstep(.006,.020,px),over_=0.,foot_=0.;vec2 tip_=vec2(0.);
@@ -630,7 +642,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,rake.grit,rake.trails,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.damp,rake.shade.join(),rake.pits,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,rake.grit,rake.trails,rake.rides,rake.apron,upright,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.damp,rake.shade.join(),rake.pits,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
  mat.needsUpdate=true
  return true
 }

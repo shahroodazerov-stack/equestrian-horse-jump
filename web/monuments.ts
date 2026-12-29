@@ -61,8 +61,8 @@ box(f,oak,0,4.05,6.3,12.6,.3,.3)
 // Versailles. The garden front of the palace at the end of the Grand Canal,
 // on its terrace above the long lawn and the clipped woods.
 export function chateau(root:T.Object3D,paint:Paint){
- // The stone of the front has gone grey with a little rose in it. The columns stay paler, and between them the windows are black.
- const g=group(root),stone=0xa89684,pale=0xdac9b3,glass=0x2f3138,lead=0x767b84
+ // The stone of the front is the cream limestone of Saint-Leu, gone grey. The columns stay paler, and between them the windows are black.
+ const g=group(root),stone=0xb4ab91,pale=0xe8dfc6,glass=0x26282c,lead=0x767f86
  const front=(x:number,z:number,w:number,bays:number)=>{
   box(g,stone,x,13,z-12,w,26,24);for(const [y,h,d] of [[8.7,.9,3.4],[20.5,1,3.8],[26.4,1.1,4.4],[28.5,.35,1.2]])box(g,pale,x,y,z+.4,w+.9,h,d)
   box(g,pale,x,27.6,z+.1,w,1.5,.3);box(g,lead,x,28.4,z-13,w-6,3.2,17)
@@ -91,7 +91,7 @@ export function chateau(root:T.Object3D,paint:Paint){
  // Porches of columns break the long line, each with statues above.
  for(const x of [-35,0,35]){box(g,stone,x,4.4,2.4,15.6,8.8,4.8);box(g,pale,x,20.6,2.5,16.2,1.4,5.2);for(let i=0;i<6;i++){const u=x-6.6+i*2.64;rod(g,pale,V(u,8.9,4.1),V(u,20,4.1),.62,.52,8);box(g,pale,u,22.6,4,.9,2.7,.9)}for(const u of [-4.4,0,4.4])box(g,glass,x+u,4.2,5.2,2,5.2,1.6)}
  // The terrace, and the flights of steps round the pool of Latona below it.
- box(g,0xc9b98f,0,-1.1,20,60,2,50);for(const [y,z,w,c] of [[-2.6,86,46,0xb3a994],[-5.4,96,40,0x7f8a5c]] as const)box(g,c,0,y,z,w,2.2,6)
+ box(g,0xded4b8,0,-1.1,20,60,2,50);for(const [y,z,w,c] of [[-2.6,86,46,0xe2dac4],[-5.4,96,40,0x7f8a5c]] as const)box(g,c,0,y,z,w,2.2,6)
  bake(g,true);g.traverse(o=>{if(o instanceof T.Mesh){const m=(o.material as T.MeshStandardMaterial).clone();m.onBeforeCompile=(o.material as T.MeshStandardMaterial).onBeforeCompile;o.material=paint(m);o.castShadow=o.receiveShadow=false}})
 }
 // Chelsea. The Doric portico of the Royal Hospital, the colonnade on either

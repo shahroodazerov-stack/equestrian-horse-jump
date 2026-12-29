@@ -418,9 +418,9 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  // In a hall the lamps hang over the ring, and the broadcast sets its lens for the rider: the public behind him is darker than he is.
- const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88,open_=course?.circuit&&!indoors(course)&&course.mode!==2,spot=open_?spotFor(course!):undefined,worth=open_?spot?.crowd??spotOf(course!.circuit!.site)?.crowd??1:1,way=(spot?.sun?.[0]??0)*Math.PI/180
+ const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88,open=course?.circuit&&!indoors(course)&&course.mode!==2,here=open?spotFor(course):undefined,home=open?spotOf(course.circuit!.site):undefined
  // Whoever looks towards the sun has it on the shirt, whoever sits with it behind has only the sky: a place may give a measure for each.
- const [shady,sunny]=typeof worth==='object'?worth:[worth,worth]
+ const lights=here?.crowd??home?.crowd??1,[shady,sunny]=typeof lights==='object'?lights:[lights,lights],way=((here?.sun??home?.sun)?.[0]??0)*Math.PI/180
  for(const p of [...list,...stood?.standing.map(s=>s.guest)??[]]){const to=Math.sin(p.yaw)*Math.sin(way)-Math.cos(p.yaw)*Math.cos(way);p.shade*=dimmed*(shady+(sunny-shady)*T.MathUtils.smoothstep(to,-.35,.88))}
  // Under open masts whoever stands in their light is no brighter than the sand (web/light/floods.ts).
  const folk=course?.night&&course.circuit?floods[stops[course.circuit.site].place??'']?.folk:undefined;if(folk)for(const p of new Set([...list,...jobs,...stood?.standing.map(s=>s.guest)??[]]))p.shade*=1-(1-folk)*p.sky

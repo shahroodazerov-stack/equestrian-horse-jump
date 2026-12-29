@@ -593,7 +593,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
    }
    // Sum of travelling waves with their slope, dropped once too fine to see.
    vec2 waves(vec2 p,float px,out float lost){
-    vec2 s=vec2(0.);lost=0.;float a=.055*chop${region.canal?'*.40':''},l=7.;vec2 d=vec2(.8,.6);
+    vec2 s=vec2(0.);lost=0.;float a=.055*chop${region.canal?'*.20':''},l=7.;vec2 d=vec2(.8,.6);
     for(int i=0;i<9;i++){float k=6.2831853/l,keep=1.-smoothstep(.25,.7,px/l),w=sqrt(9.81*k),f=dot(d,p)*k-w*time+float(i)*2.4+1.7*noise(p/l*.37+float(i)*3.);s+=d*k*a*l*.055*cos(f)*keep;lost+=pow(k*a*l*.055,2.)*.5*(1.-keep);d=vec2(d.x*.6-d.y*.8,d.x*.8+d.y*.6);d=normalize(d+vec2(.45,.2));l*=.68;a*=.92;}
     return s;
    }${region.canal?'':`
@@ -617,7 +617,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     float roll=reach*.42+time*.9+2.2*noise(q*.03)+.7*noise(q*.11);if(surf>0.)s+=normalize(vec2(dFdx(reach),dFdy(reach))+1e-5)*0.;
     vec3 n=normalize(vec3(-s.x,1.,-s.y));float c=clamp(-dot(eye,n),.02,1.);
     // Waves too small to resolve still tip the surface towards the eye.
-    float all_=sqrt(lost+.0012+.021*chop*chop*(surf>0.?1.:.35))${region.surf?'':region.canal?'*(.80+.40*(.34*noise(q*vec2(.011,.034)+time*.004)+.33*noise(q*vec2(.05,.21)-time*.01)+.33*noise(q*vec2(.17,.9)+time*.03)))':'*(.62+1.05*(.6*noise(q*vec2(.004,.021)+time*.004)+.4*noise(q*vec2(.017,.083)-time*.01)))'},spread_=sqrt(lost)+.012;vec3 r=reflect(eye,n);r.y=abs(r.y)+all_*${(1.1+1.7*open).toFixed(2)};r=normalize(r);
+    float all_=sqrt(lost+.0012+.021*chop*chop*(surf>0.?1.:.35))${region.surf?'':region.canal?'*(.80+.40*(.34*noise(q*vec2(.011,.034)+time*.004)+.33*mix(noise(q*vec2(.05,.21)-time*.01),.5,smoothstep(.12,.5,px*.21))+.33*mix(noise(q*vec2(.17,.9)+time*.03),.5,smoothstep(.12,.5,px*.9))))':'*(.62+1.05*(.6*noise(q*vec2(.004,.021)+time*.004)+.4*noise(q*vec2(.017,.083)-time*.01)))'},spread_=sqrt(lost)+.012;vec3 r=reflect(eye,n);r.y=abs(r.y)+all_*${(1.1+1.7*open).toFixed(2)};r=normalize(r);
     // On the open sea the backs of the waves are hidden behind their fronts: one looks into the water, and it is far darker than the sky.
     float f=(.02+.98*pow(1.-c,5.*exp(-2.69*all_))/(1.+22.7*pow(all_,1.5)))*${(1-.52*open).toFixed(2)};
     vec3 sky_=heavens(r);
@@ -625,7 +625,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     float ripple=.5;${region.canal||spare?'':`
     // So do the backs and fronts of waves: from two hundred metres on they closed up to one smooth sheet, and a sea without waves is a picture
     // of one. Those that are two pixels deep are drawn at every distance, long across the wind, and they travel with it.
-    {float l_=log2(max(px,.3)*2.2),k_=floor(l_);vec2 w_=vec2(dot(q,vec2(.81,.59))*.22,dot(q,vec2(-.59,.81))+time*2.6);ripple=mix(noise(w_/exp2(k_)+k_*3.7),noise(w_/exp2(k_+1.)+k_*3.7+3.7),l_-k_);float far_=smoothstep(.5,3.,px)*smoothstep(3.,30.,reach)*min(1.,chop);ripple=(ripple-.5)*far_;sky_*=1.+.34*ripple;}`}${region.canal?`{float l_=log2(max(px,.02)*1.6),k_=floor(l_);vec2 w_=q*vec2(1.25,1.)+vec2(time*.05,time*.22),a_=exp2(vec2(k_*.5,k_)),b_=exp2(vec2(k_*.5+.5,k_+1.));ripple=mix(noise(w_/a_),noise(w_/b_+7.),l_-k_);sky_*=.63+.15*(ripple-.5);sky_=mix(sky_,dot(sky_,vec3(.25,.60,.15))*vec3(.76,1.00,1.06),.66);}`:''}
+    {float l_=log2(max(px,.3)*2.2),k_=floor(l_);vec2 w_=vec2(dot(q,vec2(.81,.59))*.22,dot(q,vec2(-.59,.81))+time*2.6);ripple=mix(noise(w_/exp2(k_)+k_*3.7),noise(w_/exp2(k_+1.)+k_*3.7+3.7),l_-k_);float far_=smoothstep(.5,3.,px)*smoothstep(3.,30.,reach)*min(1.,chop);ripple=(ripple-.5)*far_;sky_*=1.+.34*ripple;}`}${region.canal?`{float l_=log2(max(px,.02)*1.6),k_=floor(l_);vec2 w_=q*vec2(1.25,1.)+vec2(time*.05,time*.22),a_=exp2(vec2(k_*.5,k_)),b_=exp2(vec2(k_*.5+.5,k_+1.));ripple=mix(noise(w_/a_),noise(w_/b_+7.),l_-k_);sky_*=.84+.08*(ripple-.5);sky_=mix(sky_,dot(sky_,vec3(.25,.60,.15))*vec3(.76,1.00,1.06),.66);}`:''}
     #ifdef HILLS
     // Rough water shows a hill from its foot to its top at once: five looks one over the other, as far apart as the waves lean.
     {float turn=atan(r.x,-r.z)/6.2831853+.5,e=atan(r.y/length(r.xz)),back=step(.5,turn),u=(fract(turn*2.)*6112.+16.)/6144.;vec4 all=vec4(0.);
