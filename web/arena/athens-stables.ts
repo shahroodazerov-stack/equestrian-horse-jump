@@ -7,11 +7,17 @@ import {Body,type P3} from './body'
 import type {Stage} from './real/stage'
 import {paint,settle} from './surfaces'
 
-const {sin,floor,hypot,max,min,round}=Math
+const {sin,cos,floor,hypot,max,min,round,PI}=Math
 const hash=(a:number,b=0)=>{const s=sin(a*12.9898+b*78.233)*43758.5453;return s-floor(s)}
 // Which houses of the map these are: the landscape leaves them to this file.
 type Mat=ReturnType<typeof paint>
-export const stabled=(b:{k:number})=>b.k===4
+// The map calls the yards of the visiting horses beyond the second stand blocks of flats; on 0386 they are the same low houses.
+type House={k:number,p:readonly number[]}
+export const stabled=(b:House)=>b.k===4||b.k===1&&b.p[0]<-200&&b.p[1]>190&&b.p[1]<480
+// A ring on the map at the corner of the yards is no hall: both aerial photographs show a low round basin there with a dark green sheet over it.
+export const basin=(b:House)=>b.k===0&&b.p.length===40
+// Two of the big ones at the back have crimson roofs on both photographs, one a dark red one.
+export const dressed=<B extends House&{h:number}>(b:B):B=>{const near=(x:number,z:number)=>Math.hypot(b.p[0]-x,b.p[1]-z)<30;return near(-391,-98)?{...b,h:11,c:'#ddd6c6',rc:'#7d1f2b'}:near(-347,-49)?{...b,h:8,c:'#dcd6c8',rc:'#6e322b'}:near(-410,-140)?{...b,c:'#cfc8ba',rc:'#84373a'}:b}
 export function stables(s:Stage){
  const place=placeOf('athens');if(!place)return
  const {low}=s,b=new Body(),lime=paint('render',0xe6d9bc),foot=paint('render',0xb9a684),clay=paint('tile',0x7c5142),ridge=paint('render',0x74493a),eave=paint('timber',0x6a5646),dark=paint('render',0x1c1a18),white=paint('render',0xf0ebdd),zinc=paint('zinc',0xb2b6b5),leaf=['0x5b4431','0x3f5a48','0x6d4a35'].map(c=>paint('timber',+c))
@@ -43,6 +49,13 @@ export function stables(s:Stage){
   // Cowls on the ridge of the long ones turn the air over; a tank and a mast for the lamp of the yard stand here and there.
   if(!low&&wide)for(let i=0,m=round(A/4.4);i<m;i++){const u=-A+(2*A)*(i+.5)/m;b.slab(zinc,...at(u,H+rise+.22,0),.55,.36,.55,'b');if(near)b.slab(zinc,...at(u,H+rise+.45,0),.82,.07,.82,'')}
   if(near&&hash(k,9)<.4){const [x,y,z]=at(A+3,0,C+2.2);b.pipe(zinc,[[x,y-.6,z],[x,y+6.4,z]],.06,5,.04);b.slab(paint('steel',0x8e9394),x+.3,y+6.4,z,.7,.12,.3)}
+ }
+ for(const q of place.buildings.filter(basin)){
+  let x=0,z=0;for(let i=0;i<20;i++){x+=q.p[2*i]/20;z+=q.p[2*i+1]/20}
+  const y=q.y,rim=paint('concrete',0xa39c8e),sheet=paint('canvas',0x2f4a3e),n=low?20:40,seam=paint('canvas',0x223a31)
+  b.turn(rim,x,z,[[9.95,y-1.4],[9.95,y+1.15],[9.62,y+1.15],[9.62,y+.82]],n);b.turn(sheet,x,z,[[9.62,y+.86],[5,y+1.02],[0,y+1.10]],n)
+  if(!low){for(let i=0;i<12;i++){const a=i*PI/6;b.bar(seam,[x+cos(a)*9.6,y+.89,z+sin(a)*9.6],[x+cos(a)*.5,y+1.12,z+sin(a)*.5],.10,.03)}
+   for(let i=0;i<20;i++){const a=i*PI/10,c=a+PI/10;b.pipe(zinc,[[x+cos(a)*9.8,y+1.15,z+sin(a)*9.8],[x+cos(a)*9.8,y+2.2,z+sin(a)*9.8],[x+cos(c)*9.8,y+2.2,z+sin(c)*9.8]],.03,3)}}
  }
  const root=group(s.root);root.name='Stables';b.into(root);settle(root,{cell:210});root.traverse(o=>{o.castShadow=o.receiveShadow=false;o.userData.noShadow=true})
 }

@@ -4,6 +4,7 @@ import {pieces} from './real/pieces'
 import type * as T from 'three'
 import {Color} from 'three'
 import {height,placeOf} from '../estate'
+import {paving} from './real/paving'
 import {group} from '../mesh'
 import {bent,centre,ends,far,hash,left,rail,square} from './athens-plan'
 import {Body,type P3} from './body'
@@ -64,12 +65,23 @@ function cast(b:Body,p:P2,q:P2,y0:number|readonly [number,number],y1:number|read
  b.quad(top,v(0,hi(0),.05),v(l,hi(1),.05),v(l,hi(1)+cap,.05),v(0,hi(0)+cap,.05),[d[0],0,d[1]]);b.quad(top,v(0,hi(0)+cap,.05),v(l,hi(1)+cap,.05),v(l,hi(1)+cap,-thick),v(0,hi(0)+cap,-thick),[d[0],0,d[1]]);b.quad(top,v(l,hi(1),.05),v(0,hi(0),.05),v(0,hi(0),0),v(l,hi(1),0))
 }
 export const lower=82.2
+// The way in from the stables comes down beside the high wall: the lane begins here on its left side.
+const lane_=29.8
+// Where it was dug through, the land behind the ring lies as deep as the lawn and climbs from there at one in nine.
+export const dug=(x:number,z:number,y:number)=>x>20&&x<66&&z>80?Math.min(y,max(0,.11*(z-102.1))):y
+// The ground as it is drawn: straight between the points of the survey, which stand fifteen metres apart.
+function drawn(x:number,z:number){
+ const p=placeOf('athens');if(!p)return 0
+ const k=2*p.half/(p.grid-1),u=(x+p.half)/k,v=(z+p.half)/k,i=floor(u),j=floor(v),f=u-i,g=v-j,y=(a:number,c:number)=>{const X=a*k-p.half,Z=c*k-p.half;return dug(X,Z,height(p,X,Z))}
+ return (y(i,j)*(1-f)+y(i+1,j)*f)*(1-g)+(y(i,j+1)*(1-f)+y(i+1,j+1)*f)*g
+}
 function gateEnd(b:Body,low:boolean){
  // Faces look to the ring, so each wall runs from the right to the left.
  const bed=paint('render',0xa58a68),h=2.95
  cast(b,[24.2,lower],[3.4,lower],-.15,h,low,{seed:1});cast(b,[.1,lower],[-38.7,lower],-.15,[h,3.05],low,{seed:2});cast(b,[3.4,lower],[3.4,85.9],0,h,low,{seed:3});cast(b,[.1,85.9],[.1,lower],0,h,low,{seed:4})
  // Towards the way in it is as high as the square, and turns back along the road.
- cast(b,[33,lower+.1],[24.2,lower+.1],-.15,4.62,low,{seed:5,cap:.16});cast(b,[33.1,104],[33.1,lower+.1],-.2,4.62,low,{seed:6,cap:.16});cast(b,[24.2,lower+.1],[24.2,86.2],2.9,4.62,low,{seed:7})
+ cast(b,[lane_-.1,lower+.1],[24.2,lower+.1],-.15,4.62,low,{seed:5,cap:.16});cast(b,[lane_,113],[lane_,lower+.1],-.2,4.62,low,{seed:6,cap:.16});cast(b,[24.2,lower+.1],[24.2,86.2],2.9,4.62,low,{seed:7})
+ b.hue=[.94,.93,.91];b.slab(paint('precast',0xb9a88f),lane_-.12,2.22,lower+.23,.3,4.8,.3,'tb');b.slab(paint('concrete',0xc4b8a2),lane_-.1,4.7,lower+.22,.36,.165,.36,'b');b.hue=undefined
  // The bed between the walls, and the upper wall in pieces, with bushes hanging over the gaps.
  for(const [x0,x1] of [[3.4,24.2],[-38.7,.1]] as const){const n=low?6:18;for(let i=0;i<n;i++){const a=x0+(x1-x0)*i/n,c=x0+(x1-x0)*(i+1)/n,y=(x:number,v:number)=>h-.05+v*.32+.16*(ripple(x*.9,v*3)-.5);b.quad(bed,[a,y(a,0),lower+.3],[a,y(a,1),86.2],[c,y(c,1),86.2],[c,y(c,0),lower+.3])}}
  for(const [i,[x0,x1]] of ([[24.2,19.2],[18.4,12.9],[11.5,4.6],[3.4,3.3],[-.4,-7.2],[-9.4,-13.8],[-15,-21.4],[-22.2,-27.6],[-28.6,-38.7]] as const).entries())if(x0-x1>1)cast(b,[x0,86.1],[x1,86.1],3,4.95,low,{seed:i+8,cap:.08,thick:.24})
@@ -82,16 +94,21 @@ export function grounds(s:Stage){
  skins(green,turfed('attica',{bare:0xa08560,wild:1.25,long:.55,dim:s.evening?.40:1,as:'markopoulo'}),[face(slope,low,.55,.5),face(crown,low,0,.22)],'Dry banks')
  const lane=paint('concrete',0xc9bfae),grit=paint('concrete',0xd7c4a2),earth=paint('render',0xa98a66),pale=paint('concrete',0xd9cfbd),grey=paint('render',0x8f8a80)
  // ---- the path before the stand: concrete in fields of five metres
- const n=low?18:48,[e0,e1]=ends;for(let i=0;i<n;i++){const p=e0-3+(e1-e0+8)*i/n,c=e0-3+(e1-e0+8)*(i+1)/n,g=low?1:.93+.12*hash(i,5);b.hue=[g,g,g*.98];b.quad(grey,bent(c,.03,rail+.1),bent(c,.03,274.6),bent(p,.03,274.6),bent(p,.03,rail+.1))}b.hue=undefined
+ const n=low?17:43,[e0,e1]=ends;for(let i=0;i<n;i++){const p=e0-3+(e1-e0+4.5)*i/n,c=e0-3+(e1-e0+4.5)*(i+1)/n,g=low?1:.93+.12*hash(i,5);b.hue=[g,g,g*.98];b.quad(grey,bent(c,.03,rail+.1),bent(c,.03,274.6),bent(p,.03,274.6),bent(p,.03,rail+.1))}b.hue=undefined
  // Beyond its ends the ground is swept earth, and behind the stand gravel.
- level(b,grit,[[39.8,60],[33.1,60.4],[33.1,82],[33.1,104]],[[51,60],[56,72],[62,84],[62,104]],.015);level(b,grit,[[33.2,-91],[33.2,-67.4],[43.6,far]],[[62,-91],[58,-67],[47,-60]],.015)
+ // Fine gravel, pressed down where they ride and drive. Between the wall and the mast the lane goes up to the road from the stables.
+ const dust=paving({kind:'gravel',tone:0xb09f83,strewn:0xc0aa87,cover:.16,low}),yard=new Body()
+ level(yard,dust,[[39.8,60],[33.1,60.4],[33.1,82.2]],[[51,60],[56,72],[62,82.2]],.015);level(yard,dust,[[lane_,82.2],[lane_,102]],[[62,82.2],[62,102]],.015)
+ for(const [x0,x1] of [[lane_,33.4],[33.4,37.5]] as const)level(yard,dust,[102,109,116.6,124,131.2].map(z=>[x0,z] as P2),[102,109,116.6,124,131.2].map(z=>[x1,z] as P2),(x,z)=>z<103?.015:drawn(x,z)+.02)
+ level(b,grit,[[33.2,-91],[33.2,-67.4],[43.6,far]],[[62,-91],[58,-67],[47,-60]],.015)
  // ---- a strip of old asphalt and kerbs between the rail and the foot of the bank
  const run=Array.from({length:low?10:26},(_,i)=>62.5-124.5*i/(low?9:25)),foot=(z:number)=>{let a=slope[0];for(const r of slope){if(r[2]<=z){const t=(a[2]-z)/max(.001,a[2]-r[2]);return a[0]+(r[0]-a[0])*t}a=r}return -41}
  level(b,lane,run.map(z=>[left(min(60,z))-.1,z] as P2),run.map(z=>[foot(z)-.25,z] as P2),.035)
  for(let i=1;i<run.length;i++)b.bar(pale,[foot(run[i-1]),.07,run[i-1]],[foot(run[i]),.07,run[i]],.16,.18,false)
  level(b,pale,[[-37.2,far-.1],[33.2,far-.1]],[[-40.4,-67],[33.2,-67.6]],.03);level(b,pale,[[-37.2,far],[-37.1,-60]],[[-40.4,-67],[-42.6,-58]],.032)
  // ---- the yard at the gate end: two strips of paving, then what lorries have ground to powder; earth behind the screen
- level(b,pale,[[39.9,60.1],[-37.3,60.1]],[[39.9,62.9],[-38.6,62.9]],.02);level(b,grit,[[33.1,62.9],[-4.6,62.9]],[[33.1,82.2],[-4.6,82.2]],.012);level(b,earth,[[-4.6,62.9],[-38.7,62.9]],[[-4.6,82.2],[-38.7,82.2]],(x,z)=>.012+(z>70?.25*max(0,-x-6)/33:0))
+ level(b,pale,[[39.9,60.1],[-37.3,60.1]],[[39.9,62.9],[-38.6,62.9]],.02);level(yard,dust,[[33.1,62.9],[-4.6,62.9]],[[33.1,82.2],[-4.6,82.2]],.012);{const g=yard.into(group(s.sc));g.name='Yard at the gate';for(const o of g.children)o.castShadow=false}
+ level(b,earth,[[-4.6,62.9],[-38.7,62.9]],[[-4.6,82.2],[-38.7,82.2]],(x,z)=>.012+(z>70?.25*max(0,-x-6)/33:0))
  // The wall that holds the bank on the left: its head comes down with the slope, a steel tube on it.
  const w=slope.slice(0,4);for(let i=w.length-1;i>0;i--){const p=w[i],e=w[i-1];cast(b,[p[0]+.12,p[2]-(i===3?1.2:0)],[e[0]+.12,e[2]],-.1,[p[1]+(i===3?-.1:.12),e[1]+.12],low,{seed:i+30,cap:.1,thick:.34})}
  cast(b,[-38.58,77.6],[-38.58,82.2],-.1,4.6,low,{seed:40})
@@ -102,10 +119,10 @@ export function grounds(s:Stage){
  // ---- the square: bays of pink and of sand-coloured blocks, ten metres by six, never quite square with the ring
  const pink=paint('stone',0x9d897f),sand=paint('stone',0xa89f93),tile=(x0:number,x1:number,z0:number,z1:number,k:number,y=square+.05)=>{const g=.92+.14*hash(k,3);b.hue=[g,g,g];b.quad(k%3===1?sand:pink,[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],[1,0,0])}
  const outer=(z:number)=>{let a=crown[0];for(const r of crown){if(r[5]<=z)return a[3]+(r[3]-a[3])*(a[5]-z)/max(.001,a[5]-r[5]);a=r}return -61};for(let j=0;j<20;j++){const z1=98-10*j,z0=z1-10,x=(outer(z1)+outer(z0))/2+.6;tile(-84,x,z0,z1,j*2);tile(-98,-84,z0,z1,j*2+1)}
- for(let i=0;i<13;i++){const x0=-61+7.3*i;tile(x0,x0+7.3,92,102,i*2+3);tile(x0,x0+7.3,102,112,i*2);if(x0<35){tile(x0,x0+7.3,-103,-94.2,i*2+1,square);tile(x0,x0+7.3,-114,-103,i*2+4,square)}}b.hue=undefined
+ for(let i=0;i<13;i++){const x0=-61+7.3*i,x1=min(lane_-.1,x0+7.3);tile(x0,x1,92,102,i*2+3);tile(x0,x1,102,112,i*2);if(x0<35){tile(x0,x0+7.3,-103,-94.2,i*2+1,square);tile(x0,x0+7.3,-114,-103,i*2+4,square)}}b.hue=undefined
  // The square goes on past the second stand as far as the road to the stables and climbs a metre on the way.
  {const p=placeOf('athens'),at=(x:number,z:number)=>max(square+.05,(p?height(p,x,z):0)+.14);if(p&&!low)for(let i=0;i<13;i++)for(let j=0;j<5;j++){const x1=-98-7.4*i,x0=x1-7.4,z1=40-8.4*j,z0=z1-8.4,k=i*5+j*7+(j>>1),g=.92+.14*hash(i*3+j*7,5);if(i>9&&j>3)continue;b.hue=[g,g,g];b.quad(k%3===1?sand:pink,[x0,at(x0,z1),z1],[x1,at(x1,z1),z1],[x1,at(x1,z0),z0],[x0,at(x0,z0),z0],[1,0,0])}b.hue=undefined}
- level(b,earth,[[33.1,86.4],[-60,86.4]],[[33.1,92.1],[-60,92.1]],square+.04)
+ level(b,earth,[[lane_-.1,86.4],[-60,86.4]],[[lane_-.1,92.1],[-60,92.1]],square+.04)
  // Seven steps, a planter, seven steps: how the far bank meets the square.
  const step=paint('concrete',0xd3c9b8);for(const [x0,x1] of [[-28.6,-26],[-13,-10.4],[4.8,8],[20.2,23.4]] as const)for(let i=0;i<4;i++)b.slab(step,(x0+x1)/2,4.05+.17*i,-91.9-.42*i,x1-x0,.18,.44,'b');for(const [x0,x1] of [[-26,-13],[-10.4,4.8],[8,20.2],[23.4,33]] as const){cast(b,[x0,-92],[x1,-92],3.9,4.75,low,{seed:round(x0)});b.quad(paint('render',0x6d5a3f),[x0,4.72,-92.3],[x1,4.72,-92.3],[x1,4.72,-94.3],[x0,4.72,-94.3])}
  // ---- the rail: all the way round but for the way in

@@ -11,6 +11,7 @@ import type {Built,Stage} from './real/stage'
 import {foldedSeats,type Place} from './real/tiers'
 import {Boards,pictures} from './shanghai-boards'
 import {bank,face,lounge,middle,rows,seats,tables,terrace,top,tread,walk,wing} from './shanghai-bowl'
+import {way} from './shanghai-way'
 import {corners} from './shanghai-corners'
 import {roof} from './shanghai-roof'
 import {onSand} from './shanghai-sand'
@@ -50,7 +51,7 @@ function* whole(s:Stage):Generator<undefined,Built,undefined>{
   walk(t,q,-34.3,-15.6,[{x0:-34.3,x1:-27,kind:'glass'},{x0:-27,x1:-15.6,kind:'cloth'}],{y,z,h:.85,head:11.9,deep:.4});walk(t,q,-15.6,15.6,[{x0:-15.6,x1:-14,kind:'pier'},{x0:-14,x1:14,kind:'glass'},{x0:14,x1:15.6,kind:'pier'}],{y,z,h:.85,head:12.7,deep:.4});walk(t,q,15.6,34.3,[{x0:15.6,x1:27,kind:'cloth'},{x0:27,x1:34.3,kind:'glass'}],{y,z,h:.85,head:11.9,deep:.4})
   t.end();yield;wing(s,q,-1);yield;wing(s,q,1);yield}
  roof(s);yield
- const screens=corners(s,q,panes,rooms);yield
+ const screens=corners(s,q,panes,rooms);way(s);yield
  glazing(sc,root,night,false,'Glass of the walks',true,.10,{line:.12,lift:.30,through:.78,far:[.26,.29,.31]});{const gone:T.Object3D[]=[panes,rooms];root.traverse(o=>{if(o.userData.glazed)gone.push(o)});for(const o of gone)o.removeFromParent()}
  foldedSeats(root,list,low);const sand=onSand(s,q);q.print.into(root,'Boards and cloths');pictures(q,root);if(night||s.evening)q.glow.into(root)
  // The boards glow: by day one hardly sees it, at night they are as bright as the sand.

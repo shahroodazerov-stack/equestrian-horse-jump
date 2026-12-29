@@ -67,6 +67,8 @@ const trees:readonly (readonly [name:string,x:number,z:number,h:number,w:number]
 const later=/麻布台ヒルズ|Sakura Stage|TAKANAWA GATEWAY|LINKPILLAR|BLUE FRONT|三田ガーデンタワー|Grid Tower|歌舞伎町タワー|田町タワー|Akasaka Green Cross|白金ザ・スカイ/
 const rust=(c:number)=>new T.Color(c).multiply(new T.Color(.60,.50,.36)).getHex()
 export const tokyo:Setting={fair:null,whole,land:{
+ // The floor of the riding hall is level with the ring. The land behind it climbs.
+ carve:(x,z,y)=>Math.abs(x)<56&&z>80&&z<167?Math.min(y,0):y,
  // The dusk from photograph 1063: grey towers before a grey sky, hardly a window lit in them. The low sun from 1259: flats dark before the west.
  distant:{air:.45,light:1.55,near:1.3,dusk:lastLight,low:.5},
  plants:trees.map(([name,x,z,h,w],i)=>({kind:'olive' as const,name,x,z,h,w:w*.5,yaw:i*2.4,tint:name==='monterey2'?1:.80+.05*(i%4)})),

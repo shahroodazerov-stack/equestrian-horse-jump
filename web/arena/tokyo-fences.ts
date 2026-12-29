@@ -87,8 +87,26 @@ const bow=({k,H}:Side)=>{
  const n=k.low?8:18,p=Array.from({length:n+1},(_,i):P2=>{const u=i/n;return [.25+.86*u**1.9,H-.02-(H-.09)*u**.86]});k.bar(honey,p,0,.085,.085);k.cut(white,[[.24,.07],[.98,.07],...p.slice(2,-1).reverse().map(([x,y]):P2=>[x-.05,y-.035]).filter(([x,y])=>x<.98&&y>.09),[.24,H*.66]],-.004,.022);k.turn(white,[[.012,0],[.012,1.02]],.86,0,.055,{n:8})
  k.in(.86,1.10,.055,()=>k.turn(white,[[0,-.012],[.235,-.012],[.245,0],[.235,.012],[0,.012]],0,0,0,{n:26,rx:PI/2}));k.in(.86,1.10,.055,()=>k.turn(honey,[[.236,-.013],[.250,-.013],[.250,.013],[.236,.013]],0,0,0,{n:26,rx:PI/2}));k.box(white,.86,.03,.055,.34,.05,.30,{b:.008});for(const x of [.32,1.02])foot(k,white,x,.36)
 }
+// Paper lanterns in a rack: three below, two, one at the top, each between two canes, and a cord drawn round all of them.
+const cream=painted(0xe6d8b2,{wear:.3}),cap=painted(0x3a241b,{rough:.4,wear:.3})
+const lanterns=({k,H}:Side)=>{
+ const rows=[3,3,3,2,1],y0=.095,s=(H-.03-y0)/5,X=(i:number)=>.305+.208*i,[a,b,c,d]=pic(25,'lamp'),skin={...M('paint',0xffffff,{rough:.72,wear:.12}),art:[a,b,c,d] as [number,number,number,number]},n=k.low?9:18
+ for(const [j,m] of rows.entries()){
+  const y=y0+j*s,q=s-.032,f=q-.044;for(let i=0;i<m;i++){const x=X(i)+.004*(k.r()-.5);k.in(x,y+.016,0,()=>{
+    k.turn(skin,[[.062,.022],[.084,.022+f*.07],[.096,.022+f*.22],[.0995,.022+f*.5],[.096,.022+f*.78],[.084,.022+f*.93],[.062,.022+f]],0,0,0,{n});for(const e of [0,q-.022])k.turn(cap,[[.030,e],[.063,e+.002],[.065,e+.011],[.063,e+.020],[.030,e+.022]],0,0,0,{n})},{ry:.5*(k.r()-.5)});if(!k.low)k.rod(white,[x-.007,y+s,0],[x+.007,y+s,0],.0205,.0205,8)}
+  k.rod(birch,[.19,y+s,0],[X(m-1)+.115+.012*k.r(),y+s+.006*(k.r()-.5),0],.0165,.0155,8)
+ }
+ const out:[number,number][]=[[.19,H-.02],[X(0)+.115,y0+5*s],[X(1)+.115,y0+4*s],[X(2)+.115,y0+3*s],[X(2)+.115,.09]];if(!k.low)for(let i=1;i<out.length;i++)k.rod(white,[...out[i-1],.012],[...out[i],.012],.0035,.0035,4)
+ k.box(birch,.52,.068,0,.72,.045,.115,{b:.008});for(const x of [.30,.84])foot(k,birch,x,.30,.06,.075);if(!k.low)for(const y of [.24,.52,.80,1.08,1.36])if(y<H-.05)k.box(white,.146,y,0,.0995,.007,.0995,{b:0})
+}
 // ---- what goes under the poles ----
-const strip=(name:string)=>(j:Under)=>{const {k,w,F}=j,h=min(F,.17);k.box(name==='green'?painted(0x237a3f,{wear:.6}):painted(0x2a5ea8,{wear:.6}),0,h/2+.02,.0,2*w,h-.04,.030,{b:.006});for(const e of [-1,1])for(const [x,q,c] of [[.62,.05,0xf0eee6],[.72,.03,0xf0eee6],[.30,.16,name==='green'?0xe0bd3a:0x9fc0e4]] as const)k.box(painted(c,{wear:.6}),e*x*w,h/2+.02,.0,q,h-.046,.033,{b:0});for(const e of [-.8,.8])foot(k,white,e*w,.16,.05,.06)}
+const strip=({k,w,F}:Under)=>{const h=min(F,.17);k.box(painted(0x2a5ea8,{wear:.6}),0,h/2+.02,.0,2*w,h-.04,.030,{b:.006});for(const e of [-1,1])for(const [x,q,c] of [[.62,.05,0xf0eee6],[.72,.03,0xf0eee6],[.30,.16,0x9fc0e4]] as const)k.box(painted(c,{wear:.6}),e*x*w,h/2+.02,.0,q,h-.046,.033,{b:0});for(const e of [-.8,.8])foot(k,white,e*w,.16,.05,.06)}
+// The same lanterns sawn out of board, eleven in a row between two slats.
+const lampRow=({k,w,F}:Under)=>{
+ const n=Math.round(2*w/.31),y0=.080,h=F-.045-y0,W_=h*.235/.261,o:P2[]=[[.29,0],[.71,0],[.71,.10],[.87,.14],[.96,.26],[.97,.5],[.96,.74],[.87,.86],[.71,.90],[.71,1],[.29,1],[.29,.90],[.13,.86],[.04,.74],[.03,.5],[.04,.26],[.13,.14],[.29,.10]]
+ for(let i=0;i<n;i++){const x=-w+2*w*(i+.5)/n+.006*(k.r()-.5);sheet(k,'lampFlat',o.map(([u,v]):P2=>[x+(u-.5)*W_,y0+v*h]),x-W_/2,y0,W_,h,.010,cream)}
+ for(const y of [y0-.018,F-.024])k.box(birch,0,y,0,2*w,.040,.034,{b:.006});for(const e of [-.86,.05,.86])foot(k,birch,e*w,.20,.050,.06)
+}
 const cityUnder=(j:Under)=>{
  const {k,w,F}=j,all=city.reduce((a,[q])=>a+q,0),s=2*w/all,f=F/.50,o:P2[]=[[-w,.03],[w,.03]];let x=w;for(const [q,h] of [...city].reverse()){o.push([x,h*f],[x-q*s,h*f]);x-=q*s}sheet(k,'city',o,-w,0,4.1*s,.5125*f,.006,painted(0x15191e));for(const e of [-.62,.05,.70])foot(k,painted(0xe9e7e1),e*w,.24,.06,.06)
 }
@@ -113,8 +131,8 @@ export const tokyo:readonly JumpSet[]=[
  {paint:[0x1b2129,W,0x5a646e],poles:[L([.86,.90,1],[0x20262f,0x8d98a3,0x20262f])],post:0x20262f,wing:skyline,fill:cityUnder},
  {paint:[0x2f8f3a,0xb9d27a,0x1f6b2e],poles:[canes(0x2f9440,0xcfe0a0),canes(0x37a048,0xc2d890),canes(0x2b8a3b,0xcfe0a0)],post:false,wing:bamboo},
  {paint:[0x8fcfa0,0x23593f,0xa89c94],poles:[canes(0x9bd8ac,0x2c5a45),canes(0x8fcfa0,0x2c5a45)],post:false,wing:parapet,fill:archUnder},
- {paint:[0xd9c93a,0x237a3f,W],poles:[L([.50,.54,.60,.64,1],[0xcfd64a,W,0x237a3f,W,0x6fae3c],.10),L([.30,.34,.78,.82,1],[0x6fae3c,W,0xcfd64a,W,0x237a3f],.10)],wing:column(['yellow','green'],0xb5402c),fill:strip('green')},
- {paint:[0x2a5ea8,W,0xb8302c],poles:[L([.44,.47,.52,.55,1],[0x3f78bf,W,0x1c4588,W,0x5f93cf],.10),L([.24,.27,.72,.76,1],[0x6a5fa8,W,0x3f78bf,W,0x1c4588],.10)],wing:column(['red','indigo'],0x1c2b58),fill:strip('blue')},
+ {paint:[0xefe5c8,0x3f9a3a,W],post:0xd9b987,poles:[0,1].map(i=>L([.085,.093,.143,.151,.33,.385,.585,.593,.643,.651,.83,.885,1].map(q=>q<1?q+.03*i:1),[0xefe5c8,0xd8688f,0xfaf4f2,0xd8688f,0xefe5c8,0x3f9a3a,0xefe5c8,0xd8688f,0xfaf4f2,0xd8688f,0xefe5c8,0x3f9a3a,0xefe5c8],.12)),wing:lanterns,fill:lampRow},
+ {paint:[0x2a5ea8,W,0xb8302c],poles:[L([.44,.47,.52,.55,1],[0x3f78bf,W,0x1c4588,W,0x5f93cf],.10),L([.24,.27,.72,.76,1],[0x6a5fa8,W,0x3f78bf,W,0x1c4588],.10)],wing:column(['red','indigo'],0x1c2b58),fill:strip},
  {paint:[W,0xb9202a,W],poles:[wound(.29,.016,W,0xb9202a),wound(.36,.016,W,0xb9202a),L([1],[W])],wing:thread,fill:threadUnder},
  {paint:[0xc92a26,W,0xc92a26],poles:[L([.20,.60,1],[W,0xc92a26,W]),L([.20,.60,1],[0xc92a26,W,0xc92a26])],wing:pales(0xc92a26,0xf4f3ee)},
  {paint:[0x24508f,W,0x14284a],poles:[L([.62,.66,1],[0x2b5fa6,W,0x173a70]),L([.62,.66,1],[0x173a70,W,0x2b5fa6])],wing:jar,fill:discs},

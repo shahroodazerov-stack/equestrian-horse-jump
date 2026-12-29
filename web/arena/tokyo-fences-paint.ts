@@ -44,6 +44,17 @@ type Cell=[number,number,number,number,(c:Pen,r:()=>number,w:number,h:number)=>v
 // The sheet squeezes a cell that is wider than high into a square (fences-paint.ts).
 const on=(W:number,fn:(c:Pen,r:()=>number)=>void)=>(c:Pen,r:()=>number,w:number,h:number)=>{c.save();c.scale(1/W,max(1,w/h)/W);fn(c,r);c.restore()}
 const crease=(c:Pen,r:()=>number)=>{for(let i=0;i<9;i++){const x=U*r(),y=V*r();c.globalAlpha=.10;line(c,'#1a1410',.006,run(8,t=>[x+.02*sin(t*5+i),y+.26*t]));c.globalAlpha=1}}
+// ---- paper lanterns ----
+const paper=(c:Pen,r:()=>number,W:number,H:number)=>{
+ box(c,'#e9dcb8',0,0,W,H);for(let i=0;i<9;i++){const y=.012+(H-.024)*(i+.2*r())/9;for(let k=0;k<6;k++){c.globalAlpha=.10+.13*r();line(c,'#a8874c',.005+.006*r(),run(5,t=>[W*(k-.2+1.4*t)/6,y+.0025*sin(t*4+k*2)]))}c.globalAlpha=.5;line(c,'#f6eed6',.004,run(6,t=>[W*t,y+.011+.002*sin(t*17+i)]))}
+ c.globalAlpha=.35;for(const y of [0,H-.028])box(c,'#b08d52',0,y,W,.028);c.globalAlpha=1;mist(c,r,'#8c6c3c',Math.round(W*H*900),()=>[W*r(),H*r()],.012,.06)
+}
+// One leaf, put on with a stencil: broad, its vein left open, the stem swung to the side.
+const leaf=(c:Pen,x:number,y:number,s:number)=>{
+ const a=-.42,at=(u:number,v:number):P=>[x+s*(u*cos(a)-v*sin(a)),y+s*(u*sin(a)+v*cos(a))],half=(q:number)=>[[.0,.30],[.10*q,.42],[.26*q,.44],[.37*q,.30],[.38*q,.10],[.27*q,-.12],[.12*q,-.28],[0,-.36]].map(([u,v])=>at(u,v))
+ for(const q of [-1,1]){poly(c,'#2f7d33',half(q));poly(c,'#439c3f',half(q*.93).map(([u,v]):P=>[u,v+.002]))}
+ line(c,'#e9dcb8',.0045,run(8,t=>at(.05*sin(t*3),.32-.50*t)));line(c,'#3a8d39',.0075,run(6,t=>at(.16*t*t,-.32-.22*t)))
+}
 export const tokyoPrints:Record<string,Cell>={
  city:[0,0,8,1,on(4.1,(c,r)=>houses(c,r,city,4.1,.52,.030))],
  parapet:[0,1,8,1.2,on(4.1,(c,r)=>{
@@ -58,10 +69,9 @@ export const tokyoPrints:Record<string,Cell>={
  red:[3.1,2.9,1.2,1.9,on(U,(c,r)=>{box(c,'#b8302c',0,0,U,V);for(let j=0;j<9;j++)for(let i=0;i<6;i++){const x=i*U/6,y=.02+j*.146,s=U/6;if((i+j)%2){box(c,'#c9443c',x,y,s,.146)}else{box(c,'#e9ddd0',x+s*.12,y+.018,s*.76,.110);box(c,'#a8272a',x+s*.24,y+.034,s*.52,.078);poly(c,'#efe5d8',[[x+s*.5,y+.050],[x+s*.66,y+.073],[x+s*.5,y+.096],[x+s*.34,y+.073]])}}crease(c,r)})],
  // Indigo in long uneven stripes, two white bands.
  indigo:[4.3,2.9,1.2,1.9,on(U,(c,r)=>{box(c,'#1f4f97',0,0,U,V);for(let i=0;i<34;i++){const x=U*(i+.5*r())/34;c.globalAlpha=.55;line(c,i%3?'#143b78':'#5f8cc6',.006+.010*r(),run(10,t=>[x+.004*sin(t*9+i),V*t]));c.globalAlpha=1}for(const y of [.40,.52,1.27]){box(c,'#eef0ee',0,y,U,.034);box(c,'#12305f',0,y+.012,U,.008)}for(let i=0;i<16;i++)poly(c,'#e6ebee',[[U*i/16,.434],[U*(i+.5)/16,.515],[U*(i+1)/16,.434]]);crease(c,r)})],
- // Yellow and white squares, a flower in every other one.
- yellow:[5.5,2.9,1.2,1.9,on(U,(c,r)=>{for(let j=0;j<12;j++)for(let i=0;i<8;i++){const s=U/8,x=i*s,y=j*V/12;box(c,(i+j)%2?'#e6b422':'#f1ecdc',x,y,s,V/12);if((i+j)%2===0&&(i*3+j)%4===0)for(let k=0;k<5;k++)poly(c,'#b5402c',Array.from({length:6},(_,q):P=>[x+s/2+.022*cos(k*1.257)+.013*cos(q*1.05),y+V/24+.022*sin(k*1.257)+.013*sin(q*1.05)]))}crease(c,r)})],
- // Green, banded near the foot.
- green:[6.7,2.9,1.2,1.9,on(U,(c,r)=>{box(c,'#1c7d3e',0,0,U,V);for(let i=0;i<20;i++){c.globalAlpha=.5;line(c,i%2?'#13602d':'#2f9450',.012,[[U*(i+r()*.4)/20,0],[U*(i+r()*.4)/20,V]]);c.globalAlpha=1}for(const [y,h,k] of [[.30,.05,'#efe9d6'],[.36,.05,'#a8302a'],[.42,.03,'#efe9d6'],[.47,.05,'#20211f'],[1.24,.04,'#efe9d6']] as const)box(c,k,0,y,U,h);for(let i=0;i<14;i++)poly(c,'#e2b63a',[[U*i/14,.37],[U*(i+.5)/14,.40],[U*(i+1)/14,.37]]);crease(c,r)})],
+ // A paper lantern unrolled: hoops of bamboo under the paper, a leaf on the front and one on the back. Then one sawn flat, with its caps.
+ lamp:[5.5,2.9,2.4,1,on(.60,(c,r)=>{paper(c,r,.60,.25);for(const x of [.15,.45])leaf(c,x,.128,.150)})],
+ lampFlat:[5.5,3.95,.9,1,on(.235,(c,r)=>{paper(c,r,.235,.261);box(c,'#3a241b',0,0,.235,.030);box(c,'#3a241b',0,.231,.235,.030);for(const y of [.012,.246])box(c,'#5b3c2c',0,y,.235,.004);leaf(c,.117,.132,.150)})],
  // Checks of three different sizes, none of them quite square.
  checks:[0,6,2,2,(c,r)=>{box(c,'#f3f3f0',0,0,1,1);for(const [n,a,b] of [[6,0,.34],[8,.34,.62],[6,.62,1]] as const)for(let i=0;i<n;i++)for(let j=0;j<3;j++)if((i+j)%2){const s=1/n,h=(b-a)/3,x=i*s,y=a+j*h,q=.006*(r()-.5);poly(c,'#17275c',[[x+q,y],[x+s,y+q],[x+s-q,y+h],[x,y+h-q]])}}],
  pier:[2,6,2,1.4,on(.92,(c,r)=>{stones(c,r,0,0,.92,.52,3,.40);stones(c,r,0,.52,.92,.12,1,.48)})]

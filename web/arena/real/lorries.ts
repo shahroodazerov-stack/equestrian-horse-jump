@@ -17,7 +17,7 @@ export const lorries:Partial<Record<number,readonly Piece[]>>={
   {kind:'sign',rails:2,room:.50,deep:.06},             // the skyline of the city in black
   {kind:'poles',rails:4},                              // green bamboo
   {kind:'sign',rails:2,room:.56,deep:.14,least:.95},   // a parapet with an arch, water under it
-  {kind:'sign',rails:3,room:.16,deep:.05},             // columns in yellow and green cloth
+  {kind:'sign',rails:2,room:.40,deep:.05},             // paper lanterns with a leaf
   {kind:'sign',rails:3,room:.16,deep:.05},             // columns in red and indigo
   {kind:'sign',rails:3,room:.30,deep:.04},             // one red thread on white boards
   {kind:'poles',rails:4},                              // red and white pales
