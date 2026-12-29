@@ -81,5 +81,6 @@ export const skirts:Record<string,readonly [number,number,string]>={
  'giant4b':[12.83,10.14,'0c988mzzzzzz0ccczzzzzzzz0bbbzzzzzzzz0bbczzzzzzzz0efzzzzzzzzz0ggzzzzzzzzz0ggmzzzzzzzz0eeezzzzzzzz0gdefzzzzzzz0cccizzzzzzz0edaabzzzzzz0b888ezzzzzz'],
  'birch8+':[14.07,8.68,'0gggzzzzzzzz0eglzzzzzzzz0eiozzzzzzzz0aczzzzzzzzz0aazzzzzzzzz0bbzzzzzzzzz0cczzzzzzzzz0dhzzzzzzzzz0hhpzzzzzzzz0hhhzzzzzzzz0hggzzzzzzzz0ggfqzzzzzzz'],
  'birch9+':[10.53,7.49,'08bzzzzzzzzz0aczzzzzzzzz08hzzzzzzzzz08amzzzzzzzz09bmzzzzzzzz099izzzzzzzz099fzzzzzzzz0bbzzzzzzzzz0bdzzzzzzzzz07dzzzzzzzzz07czzzzzzzzz089zzzzzzzzz'],
- 'poplar8+':[15.53,9.40,'0qtuwzzzzzzz0rnntzzzzzzz0qoozzzzzzzz0qqszzzzzzzz0rrzzzzzzzzz0rzzzzzzzzzz0lmzzzzzzzzz0kmzzzzzzzzz0klnzzzzzzzz0lllqzzzzzzz0okllzzzzzzz0ppqqzzzzzzz']
+ 'poplar5+':[15.61,7.49,'0hjzzzzzzzzz0hlzzzzzzzzz0ijzzzzzzzzz0hhzzzzzzzzz0gizzzzzzzzz0giuzzzzzzzz0gimzzzzzzzz0flxzzzzzzzz0flzzzzzzzzz0gmuzzzzzzzz0hnuzzzzzzzz0hlzzzzzzzzz'],
+ 'poplar6+':[16.32,6.18,'0aizzzzzzzzz0bozzzzzzzzz0cpzzzzzzzzz0bfhzzzzzzzz0bghzzzzzzzz0cgpzzzzzzzz0aezzzzzzzzz09kzzzzzzzzz09czzzzzzzzz0agzzzzzzzzz09gzzzzzzzzz09fzzzzzzzzz']
 }
