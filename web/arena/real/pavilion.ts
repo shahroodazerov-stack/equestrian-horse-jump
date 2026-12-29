@@ -89,7 +89,15 @@ export function pavilion(k:Works,p:Tent){
   for(let i=0;i<bays;i++){
    const a=-half+i*d+.07,c=a+d-.14,mid=(a+c)/2
    if(kind==='white'||kind==='window'){
-    g.sheet(C,a-.07,.02,c+.07,H,-.02,'v');b.quad(within(p.inner),g.at(c+.07,.02,-.04),g.at(a-.07,.02,-.04),g.at(a-.07,H,-.04),g.at(c+.07,H,-.04),g.way(0,1))
+    if(low){g.sheet(C,a-.07,.02,c+.07,H,-.02,'v');b.quad(within(p.inner),g.at(c+.07,.02,-.04),g.at(a-.07,.02,-.04),g.at(a-.07,H,-.04),g.at(c+.07,H,-.04),g.way(0,1))}
+    else{
+     // The cloth of a wall runs in a groove of every post and is pegged at the foot. Between them the air pushes it out in one bay and in in the
+     // next, it lies in slack folds over the floor, and in the middle two lengths are welded over each other.
+     const out=(lot([i,round(half*10),round(p.z)],5)-.42)*(kind==='window'?.05:.17),lie=(u:number,v:number,back=0):P3=>g.at(a-.07+(c-a+.14)*u,.02+(H-.02)*v,-.02-back+min(kind==='window'?.0:1,out*sin(PI*u)**.7*(4*v*(1-v)+.35*(1-v))**.6+.016*sin(u*15+i*2.1)*(1-v)**3+.006*sin(u*31+v*5+i)*v**2))
+     membrane(b,C,(u,v)=>lie(u,v),6,4,false,'v');membrane(b,within(p.inner),(u,v)=>lie(1-u,v,.02),6,4,false,'v')
+     const S=paint('canvas',0xd5d4cd);for(const u of kind==='window'?[]:[.5])for(let j=0;j<4;j++){const e=.022/(c-a);b.quad(S,...[[u-e,j/4],[u+e,j/4],[u+e,(j+1)/4],[u-e,(j+1)/4]].map(([x,y])=>{const q=lie(x,y),n=g.at(0,0,.006),z=g.at(0,0,0);return [q[0]+n[0]-z[0],q[1],q[2]+n[2]-z[2]]}) as unknown as [P3,P3,P3,P3],g.way(0,1))}
+     g.box(white(),a-.12,a-.02,.0,H,-.07,.012,'kbt')
+    }
     if(kind==='window'){
      // A clear window with a round head and welded bars, as every hired wall has it.
      const wv=min(1.35,(c-a)*.36),v0=.95,v1=min(H-.75,v0+1.5),G=paint('glass',0x5b6a70),N=low?4:8,pt=(q:number,o:number):P3=>g.at(mid-wv*cos(PI*q),v1+wv*.42*sin(PI*q),o)

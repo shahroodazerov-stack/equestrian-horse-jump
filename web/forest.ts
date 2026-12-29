@@ -40,9 +40,9 @@ const regions:Record<string,Record<Species,string[]>>={
  coastal:{palm:[],olive:['oak2+','birch1+','maple2+','birch2+'],pine:['pine3','small0'],cypress:['pine2'],scrub:['bush1','bush2']},
  tropics:{palm:[],olive:['palm0','leaf1','palm1','leaf2','palm0'],pine:['leaf1','palm1'],cypress:['palm1'],scrub:['bush0','bush2']},
  // The dune of Miami Beach (web/arena/miami.ts), which has palms of its own near the ring.
- dune:{palm:[],olive:['oak1+','oak2+','leaf2','oak0+'],pine:['oak2+','oak1+'],cypress:['palm1'],scrub:['hazel1','bush0','hazel0','bush2']},
+ dune:{palm:[],olive:['oak1+','oak2+','maple1+','oak0+'],pine:['oak2+','oak1+'],cypress:['palm1'],scrub:['hazel1','bush0','hazel0','bush2']},
  // Rio between the wood and the lagoon: figs, mangoes and almond trees with closed, dark crowns, bananas and ferns under them. Palms only where one was planted.
- lagoon:{palm:[],olive:['oak1+','oak0+','maple1+','oak2+','oak1+','oak0+','leaf2'],pine:['oak2+','oak1+'],cypress:['palm0'],scrub:['hazel1','banana0','hazel0','hazel1','treefern0','hazel0']},
+ lagoon:{palm:[],olive:['oak1+','oak0+','maple1+','oak2+','oak1+','oak0+','maple2+'],pine:['oak2+','oak1+'],cypress:['palm0'],scrub:['hazel1','banana0','hazel0','hazel1','treefern0','hazel0']},
  gums:{palm:[],olive:['gum2','gum4','gum3','gum4'],pine:['gum3','gum2'],cypress:['gum3'],scrub:['bush1','bush2']},
  // Mexico City, 2,250 m up: tall eucalyptus with thin crowns, ash trees and oaks between them, dark and dusty at the end of the dry months.
  altiplano:{palm:[],olive:['gum2','oak2+','gum3','oak1+','oak0+','gum4','maple1+','gum3'],pine:['gum3','gum2'],cypress:['cypress2'],scrub:['bush0','bush1','bush2']},

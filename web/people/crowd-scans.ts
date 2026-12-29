@@ -203,8 +203,9 @@ export function scanned(present:number[],stage:{value:T.DataTexture},slots:numbe
   begin(pass:0|1){for(const b of there)b.begin(pass)},end(pass:0|1){for(const b of there)b.end(pass)},
   // `far` is how many metres it is to the eye behind the lens. A photographed body has fewer triangles to begin with.
   draw(row:number,i:number,far:number,has:readonly Wear[]){const {b,k}=of[i];return books[b]!.draw(0,row,k,b?far<5?0:far<14?1:2:far<6.5?0:far<24?1:2,has)},
-  // The small picture of the sun, for one book: `each` says who is in it.
-  shade(book:Company_,each:(add:(row:number,i:number)=>void)=>void){book.begin(1);each((row,i)=>{const {b,k}=of[i];if(books[b]===book)book.draw(1,row,k,b?2:1,[])});book.end(1);book.use(1)},
+  // The small picture of the sun, for one book: `each` says who is in it. The public has a coarse body of its own for it, a fifth of the
+  // triangles, made so that its outline stays: on the ground nobody can tell one from the other.
+  shade(book:Company_,each:(add:(row:number,i:number)=>void)=>void){book.begin(1);each((row,i)=>{const {b,k}=of[i];if(books[b]===book)book.draw(1,row,k,b?3:1,[])});book.end(1);book.use(1)},
   fill(r:T.WebGLRenderer){for(const b of there)b.fill(r)}}
 }
 type Company_=ReturnType<typeof company>
@@ -347,9 +348,9 @@ ${crowdLight}
  return {mesh,use,
   begin(pass:0|1){shown[pass]=0},
   // Whoever is beside the lens has every triangle. The things are small and go with the first two levels.
-  draw(pass:0|1,row:number,i:number,level:0|1|2,has:readonly Wear[]){
+  draw(pass:0|1,row:number,i:number,level:0|1|2|3,has:readonly Wear[]){
    let tri=0;const r=runs[i],one=([from,n]:[number,number])=>{const k=shown[pass];if(k>=most)return;(ids[pass].image.data as unknown as Uint32Array)[k]=row;starts[pass][k]=from;counts[pass][k]=n;shown[pass]++;tri+=n/3}
-   one(r.levels[level]);for(const w of has)if(level<2||w==='cap')one(r.things[w]!);return tri
+   one(r.levels[Math.min(level,r.levels.length-1)]);for(const w of has)if(level<2||w==='cap')one(r.things[w]!);return tri
   },
   end(pass:0|1){ids[pass].needsUpdate=true;if(!pass)mesh.visible=shown[0]>0;return shown[pass]},
   fill(r:T.WebGLRenderer){for(const t of pictures[book])r.initTexture(t)}}

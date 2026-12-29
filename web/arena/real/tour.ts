@@ -9,6 +9,7 @@ import {paint} from '../surfaces'
 import {bleacher,deck,tower} from './bleacher'
 import {hung as creased,used} from './boards'
 import {chairsOf,plainOf,shell} from './furniture'
+import {laced,printed} from './laced'
 import {setTables} from './laid-table'
 import {lot,type garden} from './garden'
 import {alloy,pavilion} from './pavilion'
@@ -123,12 +124,17 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
    // The cloth of 2024 and after: bold white letters, the flag under them, and violet stripes that run up from the corners.
    bold?:boolean}={}){
    const M=paint('canvas',navy),R=new Face(b,x,0,z,PI),h=o.high??5.1,W=(o.wide??6.46)/2,l=(o.leg??.96)/2,c=W-l
-   for(const e of [-1,1]){R.box(M,e*c-l,e*c+l,0,h,-.45,.45,'b');if(o.plain||o.bold)for(const q of [R,R.turned(0,0,0,PI)])show(q,e*c-l+.01,e*c+l-.01,.02,h-1.06,.475,column([1,3,2],o.bold));else for(let i=0;i<3;i++){const v=1.1+i*1.15;show(R,e*2.75-.36,e*2.75+.36,v,v+.3,.46,names([1,3,2][i],256,96))}}
-   R.box(M,-W,W,h-1.05,h,-.46,.46,'');const pic=k.print.face(tag+'arch',1024,round(1024*(o.bold?1.04:.94)/(2*W-.06)),(c,w,H)=>{c.fillStyle=navy_;c.fillRect(0,0,w,H);c.textAlign='center';c.textBaseline='middle'
+   // A frame of square tube with cloth drawn round it: it is laced along the inner edge, a bead of tube shows at every corner, and each leg stands
+   // on a steel foot with blocks of concrete strapped to it.
+   const B=R.turned(0,0,0,PI),slack=1.15;for(const e of [-1,1]){R.box(paint('fibre',navy),e*c-l+.03,e*c+l-.03,.03,h,-.42,.42,'');for(const q of [R,B]){const s=q===R?e:-e;laced(q,M,s*c-l+.02,s*c+l-.02,.05,h-1.04,.44,{low,slack});if(o.plain||o.bold)printed(k.print,q,s*c-l+.02,s*c+l-.02,.05,h-1.06,.462,column([1,3,2],o.bold),{low,slack})}
+    if(!o.plain&&!o.bold)for(let i=0;i<3;i++){const v=1.1+i*1.15;show(R,e*2.75-.36,e*2.75+.36,v,v+.3,.49,names([1,3,2][i],256,96))}
+    for(const s of [-1,1]){const q=R.turned(e*c+s*l,0,0,s*PI/2);laced(q,M,-.43,.43,.05,s===e?h-.02:h-1.04,.0,{low,slack});for(const g of [-.45,.45])b.pipe(A,[R.at(e*c+s*l,.02,g),R.at(e*c+s*l,s===e?h:h-1.05,g)],.024,low?4:6)}
+    R.box(paint('steel',0x8b9092),e*c-l-.12,e*c+l+.12,0,.025,-.62,.62,'b');if(!low)for(const g of [-.60,.60]){R.box(paint('concrete',0xa6a49c),e*c-l+.06,e*c+l-.06,.025,.27,g-.13,g+.13,'b');R.box(paint('fibre',0xc9722c),e*c-.035,e*c+.035,.02,.28,g-.14,g+.14,'b')}}
+   R.box(paint('fibre',navy),-W+.02,W-.02,h-1.02,h-.02,-.43,.43,'');{for(const Q of [R,B])laced(Q,M,-W+.02,W-.02,h-1.04,h-.01,.45,{low,slack});R.box(M,-W+.02,W-.02,h-.02,h,-.45,.45,'');for(const g of [-.46,.46])for(const y of [h-1.05,h])b.pipe(A,[R.at(-W,y,g),R.at(W,y,g)],.024,low?4:6);for(const s of [-1,1])for(const y of [h-1.05,h])b.pipe(A,[R.at(s*W,y,-.46),R.at(s*W,y,.46)],.024,low?4:6)}const pic=k.print.face(tag+'arch',1024,round(1024*(o.bold?1.04:.94)/(2*W-.06)),(c,w,H)=>{c.fillStyle=navy_;c.fillRect(0,0,w,H);c.textAlign='center';c.textBaseline='middle'
     if(o.bold){stripes(c,0,0,w*.22,H,9);c.save();c.translate(w,0);c.scale(-1,1);stripes(c,0,0,w*.10,H,5);c.restore();c.fillStyle='#f6f7f8';c.font=`600 ${round(H*.13)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='3px';c.fillText(ground,w/2,H*.17);c.letterSpacing='1px';c.font=`850 ${round(H*.40)}px "Archivo Variable",Archivo,sans-serif`;c.save();c.translate(w/2,H*.50);c.scale(1.22,1);c.fillText(town,0,0);c.restore()
      const X=w/2-H*.16,Y=H*.76;for(let i=0;i<7;i++){c.fillStyle=i%2?'#f2f2f0':'#b22234';c.fillRect(X,Y+i*H*.021,H*.32,H*.021)}c.fillStyle='#3c3b6e';c.fillRect(X,Y,H*.13,H*.084);return}
     c.lineWidth=3;c.strokeStyle='#eef1f4';c.font=`800 ${round(H*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='8px';c.strokeText(town,w/2,H*.55,w*.62);for(const X of [70,w-150]){for(let i=0;i<7;i++){c.fillStyle=i%2?'#f2f2f0':'#b22234';c.fillRect(X,H*.3+i*H*.057,80,H*.057)}c.fillStyle='#3c3b6e';c.fillRect(X,H*.3,34,H*.228)}})
-   for(const e of [1,-1])show(e>0?R:R.turned(0,0,0,PI),-W+(o.bold?.004:.03),W-(o.bold?.004:.03),h-(o.bold?1.046:1),h-(o.bold?.004:.06),.47,pic)
+   for(const Q of [R,B])printed(k.print,Q,-W+.03,W-.03,h-1.03,h-.03,.472,pic,{low,slack})
   },
   // The print of such a scaffold from edge to edge: deep blue that pales towards the top where the light comes through, darker where two
   // lengths overlap, two names beside one another in each of three rows, and the creases of net that is tied to tubes.
@@ -142,7 +148,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
   gauze(o:{x:number,z:number,yaw:number,w:number,d:number,h:number}){
    const f=tower(k,{...o,decks:[o.h/2,o.h],crew:[[-o.w*.27,-.15,.35],[o.w*.22,-.1,-.25]],cameras:true}),M=paint('canvas',0x26376a),W=o.w/2-.05,D=o.d/2-.05
    for(const e of [1,-1]){b.leaf(M,f.at(-W,.12,e*D),f.at(W,.12,e*D),f.at(W,o.h+.95,e*D),f.at(-W,o.h+.95,e*D),f.way(0,1));b.leaf(M,f.at(e*W,.12,D),f.at(e*W,.12,-D),f.at(e*W,o.h+.95,-D),f.at(e*W,o.h+.95,D),f.way(0,1))}
-   show(f,-W,W,.12,o.h+.95,D+.006,this.net(2*W,o.h+.83))
+   printed(k.print,f,-W,W,.12,o.h+.95,D+.012,this.net(2*W,o.h+.83),{low,slack:1.8})
   },
   // A tower of hired scaffold behind printed gauze, as they stand left and right of a screen. The cloth lets the light through:
   // the trusses in the corners and the braces show as darker lines, and every two metres it is laced to a tube.
@@ -155,7 +161,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
     // Where a length of it sags between the laces it is paler.
     for(let i=0;i<24;i++){c.globalAlpha=.05+.06*lot(i,3);c.fillStyle=i%2?'#ffffff':line;c.beginPath();c.ellipse(w*lot(i,1),h*lot(i,2),w*(.10+.2*lot(i,4)),h*(.02+.06*lot(i,5)),.3,0,2*PI);c.fill()}
     c.globalAlpha=1;for(let j=0;j<4;j++)stack(c,houses[(j*3+(o.seed??0)+1)%houses.length],w/2,h*(.14+.235*j),w*.62,h*.042,'#f3f4f8')})
-   for(const [u,v,yaw,w] of [[0,o.d/2,0,o.w],[o.w/2,0,PI/2,o.d],[0,-o.d/2,PI,o.w],[-o.w/2,0,-PI/2,o.d]] as const){const q=f.turned(u,0,v,yaw);b.leaf(M,q.at(-w/2,.15,0),q.at(w/2,.15,0),q.at(w/2,H,0),q.at(-w/2,H,0),q.way(0,1));show(q,-w/2,w/2,.15,H,.012,pic)}
+   for(const [u,v,yaw,w] of [[0,o.d/2,0,o.w],[o.w/2,0,PI/2,o.d],[0,-o.d/2,PI,o.w],[-o.w/2,0,-PI/2,o.d]] as const){const q=f.turned(u,0,v,yaw);laced(q,M,-w/2,w/2,.15,H,0,{low,slack:1.8,both:true});printed(k.print,q,-w/2,w/2,.15,H,.014,pic,{low,slack:1.8})}
    for(const x of [-1,1])for(const z of [-1,1]){b.pipe(A,[f.at(x*(o.w/2+.05),0,z*(o.d/2+.05)),f.at(x*(o.w/2+.05),H+.55,z*(o.d/2+.05))],.028,low?4:6);b.slab(paint('timber',0x8f7a5c),o.x+x*(o.w/2+.05),.03,o.z+z*(o.d/2+.05),.34,.06,.30,'')}
    for(const y of [.15,H*.5,H,H+.5])for(const [p,q] of [[[-1,-1],[1,-1]],[[-1,1],[1,1]],[[-1,-1],[-1,1]],[[1,-1],[1,1]]] as const)b.pipe(A,[f.at(p[0]*(o.w/2+.05),y,p[1]*(o.d/2+.05)),f.at(q[0]*(o.w/2+.05),y,q[1]*(o.d/2+.05))],.022,4)
   },
