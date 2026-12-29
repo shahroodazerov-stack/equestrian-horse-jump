@@ -303,12 +303,20 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
    uniform sampler2D fine;uniform float fineOn,fineTurn;
    #endif
    ${driftShader}
+   // Through a long lens one point of the plate covers four of the picture and more, and the squares it was packed in stand at the
+   // edge of every cloud. There the sky is as soft as a lens leaves what lies kilometres behind the horse.
+   float lens_=1.;
+   vec3 drawn(sampler2D s,vec2 at){
+    float long_=smoothstep(.55,.28,lens_*float(textureSize(s,0).x)*.15915);if(long_<=0.)return texture2D(s,at).rgb;
+    vec2 px=2.6/vec2(textureSize(s,0));vec4 sum=vec4(0.);for(int i=-2;i<3;i++)for(int j=-2;j<3;j++)sum+=vec4(texture2D(s,at+vec2(i,j)*px).rgb,1.)*exp(-.30*float(i*i+j*j));
+    return mix(texture2D(s,at).rgb,sum.rgb/sum.a,long_);
+   }
    // Open blue changes so slowly that one step of eight bits is a stripe as wide as a hand in the picture. Where the sky round a
    // point is all but the same it is the mean of eight places nearby; clouds stay as they are. The eight are the same for every pixel: turned
    // by chance from one to the next they lay like hatching on the grey belly of a cloud.
    #ifdef MILD
    vec3 taken(sampler2D s,vec2 at){
-    vec3 a=texture2D(s,at).rgb;
+    vec3 a=drawn(s,at);
     vec2 px=1./vec2(textureSize(s,0)),d=vec2(19.3,8.1)*px,q=vec2(-8.1,19.3)*px,e=vec2(4.2,10.4)*px,f=vec2(-10.4,4.2)*px;
     // All four have to be alike: in the shaded belly of a cloud their mean may be, and the points taken from it were scratches.
     vec3 A=texture2D(s,at+d).rgb,B=texture2D(s,at-d).rgb,C=texture2D(s,at+q).rgb,D=texture2D(s,at-q).rgb,o=max(max(A,B),max(C,D))-min(min(A,B),min(C,D)),m=.125*(A+B+C+D+texture2D(s,at+e).rgb+texture2D(s,at-e).rgb+texture2D(s,at+f).rgb+texture2D(s,at-f).rgb);
@@ -318,7 +326,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     return mix(m,a,max(smoothstep(.014,.026,max(bent.r,max(bent.g,bent.b))),smoothstep(.07,.12,max(o.r,max(o.g,o.b)))));
    }
    #else
-   vec3 taken(sampler2D s,vec2 at){return texture2D(s,at).rgb;}
+   vec3 taken(sampler2D s,vec2 at){return drawn(s,at);}
    #endif
    vec3 skyAt(vec3 d){
     float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.);
@@ -332,7 +340,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     return c;
    }
    void main(){
-    vec3 d=normalize(ray),s=drifted(d,sun,gone.xy);
+    vec3 d=normalize(ray),s=drifted(d,sun,gone.xy);lens_=max(length(dFdx(d)),length(dFdy(d)));
     vec3 c=skyAt(s);
     if(over>0.)c=mix(c,skyAt(drifted(d,sun,gone.zw)),over);
     if(clear>0.){

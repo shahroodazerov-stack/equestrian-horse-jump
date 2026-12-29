@@ -932,6 +932,11 @@ def brush_leaves(season):
     return pools
 
 
+def scots_leaves(season):
+    """The same pencils in the bluish green of a Scots pine."""
+    return [[(np.dstack([np.clip(t[..., :3] * [.80, .98, 1.42], 0, .8), t[..., 3:]]).astype('f4'), f) for t, f in p] for p in brush_leaves(season)]
+
+
 def pinea_leaves(season):
     """Brushes of a stone pine: many thin needles as long as a finger and a half, dark at their foot and olive in the light."""
     from PIL import ImageDraw
@@ -1060,7 +1065,7 @@ beech = dict(split=(4, .54), thin=.25, shoot=beech_shoot, leaves=beech_leaves, b
 poplar = dict(shoot=poplar_shoot, leaves=poplar_leaves, bark='tree_bark_03', wood=(.101, .087, .065), twig=(.120, .098, .072), tile=1.0, size=.92, sprays=2700, fray=1, limbs=9000, base=4200, tilt=(.45, .75), light=.42, even=(.86, .94), crook=.115, way=.30, rise=56, firm=.50, flare=.34, belly=.40, skirt=-.62, square=2.2, taper=.22, ragged=.40, bough=1.55, clumps=6, clump=.72, twigs=6.5, holes=.30)
 poplar = dict(split=(4, .54), thin=.25, shoot=poplar_shoot, leaves=poplar_leaves, bark='tree_bark_03', wood=(.065, .056, .040), twig=(.120, .098, .072), tile=1.0, size=.82, sprays=2700, fray=1, limbs=10000, base=4200, tilt=(.45, .75), light=.42, even=(.86, .94), crook=.070, way=.30, rise=56, firm=.50, flare=.34, belly=.40, skirt=-.62, square=2.2, taper=.22, ragged=.50, bough=1.35, clumps=5, clump=.58, twigs=6.5, holes=.42)
 birch = dict(shoot=birch_shoot, leaves=birch_leaves, bark='birch', wood=(.40, .385, .350), twig=(.060, .042, .036), tile=.9, size=.95, sprays=2500, tilt=(.25, .75), light=.44, even=(.90, .95), crook=.075, way=.26, rise=58, firm=.55, flare=.22, belly=.36, skirt=-.62, square=2.1, taper=.42, ragged=.20, bough=1.05, clumps=6, clump=.62, twigs=6.5, holes=.20, weep=1.25, fine=(.030, .20))
-pine = dict(cell=384, shoot=pine_shoot, leaves=pine_leaves, bark='pine_bark', wood=(.092, .070, .055), twig=(.070, .050, .036), tile=1.2, size=.96, sprays=1250, tilt=(.70, .45), light=.30, even=(.92, .92), crook=.050, way=.20, rise=14, firm=.60, flare=.22, belly=.40, skirt=-.70, square=2.1, taper=.30, ragged=.30, bough=1.15, clumps=6, clump=.50, twigs=3.4, holes=.18, turn=.5)
+pine = dict(cell=384, shoot=pom_shoot, leaves=scots_leaves, bark='pine_bark', wood=(.092, .070, .055), twig=(.070, .050, .036), tile=1.2, size=.50, sprays=5190, tilt=(.70, .45), light=.30, even=(.92, .92), crook=.050, way=.20, rise=14, firm=.60, flare=.22, belly=.40, skirt=-.70, square=2.1, taper=.30, ragged=.30, bough=1.15, clumps=6, clump=.50, twigs=3.4, holes=.18, turn=.5)
 cherry = dict(shoot=cherry_shoot, leaves=cherry_leaves, cell=384, bark='cherry', wood=(.058, .046, .042), twig=(.060, .038, .036), tile=.9, size=.86, sprays=3600, tilt=(.60, .55), light=.21, even=(1.10, 1.10), crook=.125, way=.34, rise=30, firm=.30, flare=.55, belly=.42, ragged=.10, clumps=3, clump=.62, twigs=5.4, holes=.10, gap=.92, fan=1.75, dip=.62, flat=.42, weep=.10, turn=.52)
 spruce = dict(shoot=spruce_shoot, leaves=spruce_leaves, bark='spruce', wood=(.066, .052, .042), twig=(.050, .034, .024), tile=1.1, size=1.0, sprays=3700, tilt=(.62, .52), light=.40, even=(.90, .90), crook=.030, way=.30, rise=-8, firm=.4, flare=.20, belly=.36, tiers='whorls', cone=.84, drop=.30, gap=.66, ragged=.22, clump=.28, twigs=2.7, holes=.03, flat=.40, weep=.95, outward=.65, turn=.50)
 olive = dict(shoot=olive_shoot, leaves=olive_leaves, cell=384, bark='olive', wood=(.112, .100, .084), twig=(.140, .130, .100), tile=.9, size=.66, sprays=3500, tilt=(.55, .60), light=.34, even=(.95, .95), crook=.20, way=.34, rise=40, firm=.30, flare=.60, foot='hollow', belly=.36, skirt=-.55, square=2.2, taper=.05, ragged=.34, bough=.95, clumps=9, clump=.42, twigs=7.0, holes=.20, weep=.30, turn=.55)
@@ -1100,8 +1105,8 @@ SPECIES = {
     'gum4': dict(gum, height=12.0, width=7.8, bole=1.9, low=1.5, lead=.70, trunk=.15, bough=1.35, storeys=((.28, .84, 3, .85), (.46, 1.0, 4, 1.0), (.66, .92, 4, 1.0), (.86, .45, 3, .85)), lean=(.5, .8), seed=613, sprays=2900, over=(5.2, 'beech', (.128, .120, .102))),
     'cypress2': dict(cypress, height=14.5, width=2.3, bole=.4, low=.10, lead=.985, trunk=.20, boughs=135, lean=(.10, .05), seed=227),
     'cypress3': dict(cypress, height=11.0, width=2.2, bole=.4, low=.08, lead=.985, trunk=.15, boughs=100, lean=(-.15, .10), seed=229, ragged=.42, sprays=2500, turn=.58),
-    'stone2': dict(stone, height=14.2, width=16.0, bole=8.4, low=10.7, lead=.70, trunk=.36, boughs=22, heart=2, lean=(1.0, -.5), seed=233),
-    'stone3': dict(stone, height=11.0, width=11.5, bole=5.9, low=7.9, lead=.68, trunk=.25, boughs=14, heart=1, lean=(-.9, .4), seed=239, bough=1.25, sprays=2300),
+    'stone2': dict(pinea, shoot=pom_shoot, leaves=brush_leaves, calm=.45, height=14.2, width=15.4, bole=7.2, low=10.0, lead=.50, trunk=.36, lean=(1.0, -.5), seed=233, boughs=170, bough=1.15, size=.44, rise=50, way=0.62, firm=.62, ragged=.26, umbrella=(0.8, 0.8, 0.05, 0.06), pads=(16000, .80, .12), thin=0.425, tufts=(12000, .80, .22, .25), clumps=4, holes=.05, fill=.42),
+    'stone3': dict(pinea, shoot=pom_shoot, leaves=brush_leaves, calm=.45, height=11.0, width=10.8, bole=5.2, low=7.6, lead=0.46, trunk=.26, lean=(-.9, .4), seed=239, crook=.10, boughs=96, bough=1.06, size=.44, rise=44, ragged=.30, holes=.05, umbrella=(0.76, 0.82, 0.05, 0.06), pads=(11000, .86, .14), thin=1.000, tufts=(4600, .80, .22, .25), clumps=4, way=0.6, fill=.42),
     'giant2': dict(giant, height=33.0, width=22.0, bole=17.5, low=19.0, lead=.78, trunk=.66, boughs=25, heart=3, lean=(.8, .5), seed=241),
     'giant3': dict(giant, height=26.0, width=15.0, bole=13.0, low=13.0, lead=.86, trunk=.42, boughs=24, heart=2, lean=(-.9, .6), seed=251, bough=1.8, ragged=.32, sprays=3400, fray=1, lianas=6, turn=.60),
     'giant4': dict({k: v for k, v in giant.items() if k not in ('foot', 'guests', 'lianas')}, height=13.5, width=9.6, bole=3.2, low=1.6, lead=.90, trunk=.17, boughs=26, heart=2, lean=(.9, -.5), seed=269, bough=1.30, clump=.62, clumps=8, size=.96, sprays=4400, fray=1, ragged=.46, holes=.16, skirt=-.62, belly=.36, flat=.34, rise=12, taper=.35, turn=.44, wood=(.105, .092, .072), limbs=5200),
@@ -1161,10 +1166,10 @@ SPECIES = {
     'abele1': dict(abele, height=20.0, width=9.0, bole=4.4, low=3.2, lead=.95, trunk=.28, boughs=44, heart=5, lean=(.6, .3), seed=577, turn=.60),
     'abele2': dict(abele, height=18.0, width=8.0, bole=3.2, low=2.4, lead=.93, trunk=.24, boughs=36, heart=4, lean=(-.7, .4), seed=587, turn=.50, holes=.22, ragged=.32),
     'pine1': dict(pine, height=23.0, width=11.0, bole=9.4, low=8.4, lead=.93, trunk=.29, boughs=25, heart=3, lean=(.3, .1), seed=113),
-    'pine2': dict(pine, height=18.0, width=8.4, bole=4.6, low=3.8, lead=.95, trunk=.22, boughs=30, heart=3, lean=(-.2, .2), seed=127, taper=.55, belly=.28),
+    'pine2': dict(pine, size=.52, clump=.44, height=18.0, width=8.4, bole=4.6, low=3.8, lead=.95, trunk=.22, boughs=30, heart=3, lean=(-.2, .2), seed=127, taper=.55, belly=.28),
     # The Scots pine of the old Caledonian wood: a bare stem that turns fox red half way up, and a flat, broken crown.
-    'pine3': dict(pine, height=17.5, width=12.0, bole=8.6, low=7.4, lead=.84, trunk=.31, boughs=23, heart=3, lean=(.7, .3), seed=277, over=(9.2, 'beech', (.27, .142, .078)), rise=24, taper=.16, belly=.52, bough=1.7, clump=.56, ragged=.50, holes=.38, crook=.085, square=2.1, sprays=1350),
-    'pine4': dict(pine, height=13.5, width=10.5, bole=4.6, low=4.4, lead=.78, trunk=.29, boughs=21, heart=3, lean=(-1.1, .5), seed=283, over=(6.6, 'beech', (.27, .142, .078)), rise=30, taper=.10, belly=.50, bough=1.75, clump=.58, ragged=.54, holes=.40, crook=.11, square=2.1, sprays=1200),
+    'pine3': dict(pine, height=17.5, width=12.0, bole=8.6, low=7.4, lead=.84, trunk=.31, boughs=23, heart=3, lean=(.7, .3), seed=277, over=(9.2, 'beech', (.27, .142, .078)), rise=24, taper=.16, belly=.52, bough=1.7, clump=.56, ragged=.50, holes=.38, crook=.085, square=1.6),
+    'pine4': dict(pine, height=13.5, width=10.5, bole=4.6, low=4.4, lead=.78, trunk=.29, boughs=21, heart=3, lean=(-1.1, .5), seed=283, over=(6.6, 'beech', (.27, .142, .078)), rise=30, taper=.10, belly=.50, bough=1.75, clump=.58, ragged=.54, holes=.40, crook=.11, square=1.6),
     # The sycamore of the creeks: brown plates at the foot, and above them limbs as white as bone.
     'maple3': dict(maple, height=22.0, width=19.0, bole=4.6, low=4.2, lead=.74, trunk=.56, boughs=30, heart=4, lean=(.8, -.4), seed=293, over=(4.6, 'beech', (.50, .475, .405)), rise=40, ragged=.30, holes=.24, bough=2.3, clump=.92, sprays=3400, turn=.55, size=.95),
     'oak3': dict(oak, base=11000, height=15.0, width=16.5, bole=2.9, low=2.0, lead=.58, trunk=.50, boughs=27, heart=3, lean=(.2, .5), seed=131, turn=.80, ragged=.22, holes=.10, sprays=2100, bare=.50, limbs=11000, light=.52),
