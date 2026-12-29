@@ -26,7 +26,11 @@ function stone(o:Look){
  const dir=([a,e]:[number,number])=>{a*=Math.PI/180;e*=Math.PI/180;return v3([Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e)])}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{worn_:{value:worn},rubble_:{value:rubble},face_:{value:face},tower_:{value:tower}})
-  s.vertexShader='attribute vec2 rise;attribute vec4 lit;varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat_=(modelMatrix*vec4(transformed,1.)).xyz;n_=normal;rise_=rise;lit_=lit;')
+  // The beds of the domes stand out and lie back by a stride where the picture of their face says so, or their outline against the sky
+  // would be one smooth line.
+  s.vertexShader='attribute vec2 rise;attribute vec4 lit;uniform sampler2D face_;varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;\n'+s.vertexShader.replace('#include <project_vertex>',`if(lit.w>.01){vec3 w_=(modelMatrix*vec4(transformed,1.)).xyz;float over_=w_.y-lit.w*63.75;
+    transformed+=normal*(textureLod(face_,vec2(atan(w_.x,w_.z)*345./160.,clamp((over_+30.)/80.,.01,.99)),4.).b-.46)*mix(2.5,11.,smoothstep(-1.,3.,over_))/length(modelMatrix[0].xyz);}
+   #include <project_vertex>\nat_=(modelMatrix*vec4(transformed,1.)).xyz;n_=normal;rise_=rise;lit_=lit;`)
   s.fragmentShader=`varying vec3 at_,n_;varying vec2 rise_;varying vec4 lit_;uniform sampler2D worn_,rubble_,face_,tower_;vec3 lean_;float sun_;float loose_;float late_;\n`+s.fragmentShader
    .replace('#include <map_fragment>',`{
     vec3 n=normalize(n_);float a=n.x*n.x/max(n.x*n.x+n.z*n.z,1e-4),k=smoothstep(.38,.62,a);
