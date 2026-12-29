@@ -106,7 +106,7 @@ export const spots:Record<string,Spot>={
  // clouds come up over the river and go over the roofs one after the other, as on photograph 0447, and their shade walks across
  // the ring. The sun stands ahead on the right over the river, so the fronts of the hospital lie in open shade and one long side
  // of its court is lit.
- london:{plate:46,turn:0,sun:[-24,27],sand:[.97,.94,.95],rig:day(5.8,[1.09,1,.85],1.5,1.68,.0004,{relief:1,glare:1.9,body:2.3,clear:.7,aureole:.5,milk:.40}),clouds:[.24,.5],mood:{most:.90,film:[.40,.92,.042,.88],contrast:1.16,fill:.52,open:1.15,sky:1.0,balance:[1.012,1,.99],blue:218,nook:.5,canopy:[1.5,1.35,1.9,.005],sap:[.82,.80,.68]}},
+ london:{plate:46,turn:0,sun:[-24,27],sand:[.97,.94,.95],rig:day(5.8,[1.09,1,.85],1.5,1.68,.00017,{relief:1,glare:1.9,body:2.3,clear:.7,aureole:.5,milk:.40}),clouds:[.24,.5],mood:{most:.90,film:[.40,.92,.042,.88],contrast:1.16,fill:.52,open:1.15,sky:1.0,balance:[1.012,1,.99],blue:218,nook:.5,canopy:[1.5,1.35,1.9,.005],sap:[.82,.80,.68]}},
  // Twenty past four on the last Sunday of July, when the last of the Derby ride. The ring looks east, so the sun stands behind the left
  // shoulder of whoever starts: the houses, the bank and the open stand have it in the face. Great clouds travel over the Downs.
  hickstead:{plate:63,turn:18,sun:[130,50],crowd:[1.95,1.37],rig:day(5.9,[1.09,1,.85],2.1,1.44,.0001,{relief:1,glare:1.8,body:2.3,even:.05,round:1.15,milk:.22,wooded:1}),clouds:[.20,.55,64],mood:{most:.90,nook:.55,canopy:[1.05,1.55,3.6,.002],bole:.5,gaps:[1.5,1.4],leaf:.24,balance:[1.012,1,1],fill:.54,sap:[.99,1,1.30],film:[.80,.85,.020,.86],blue:192}},
