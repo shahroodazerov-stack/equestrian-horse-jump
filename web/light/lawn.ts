@@ -42,7 +42,7 @@ export const lawns:Record<string,Lawn>={
  mexico:row(1.2,1.5,1.16),
  cascais:row(1.14,2.5,1.14),
  // The middle of thirty-one photographs of the spring tour is (127, 146, 64), and (165, 186, 90) on the clear mornings; ours was (106, 123, 47).
- vejer:{/* (168, 188, 92) on 0182 */toward:[1.84,1.77,2.10],away:[2.98,2.80,3.28],shade:2.6,tips:.80,dry:.5},
+ vejer:{/* (168, 188, 92) on 0182 */toward:[1.75,1.79,2.14],away:[2.98,2.80,3.28],shade:2.6,tips:.80,dry:.5},
  dublin:{toward:[.90,.88,.72],away:[3.10,2.95,2.36],shade:3.0,rest:[.94,.84,.60],tips:.85,earth:1},
  hickstead:{toward:[1.25,1.13,.81],away:[2.22,1.89,1.35],shade:1.7,tips:.85,earth:1},
  // Grass on blown sand in July: straw in the green, and bare scuffs as long as a horse over all of the ring (0019, 0004).

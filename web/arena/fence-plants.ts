@@ -117,7 +117,7 @@ export const loads:Record<number,readonly Florist[]>={
  18:[load(1,'topiary','rose','rose','rose','fern','box',0x1f2123,['red','red'],.86,1.16),load(1,'topiary','rose','rose','rose','fern','box',0x1f2123,['white','white'],.86,1.16),load(1,'topiary','rose','rose','rose','fern','box',0x1f2123,['red','white'],.86,1.16)],
  // Vejer, spring: weeping figs in red clay (0182), long white boxes with laurel over whatever flowered at the market (0304), brown pots with
  // small white flowers under a shrub nobody cut (0174).
- 30:[load(1,'ficus','laurel','geranium','petunia','fern','terracotta',0xb4694e,['red','white'],.66,.98),load(.8,'ficus','laurel','petunia','geranium','ivy','box',0xf0efe9,['pink','yellow'],.70,1.02),load(.7,'ficus','rose','daisy','petunia','sedge','terracotta',0x9c5236,['white','rose'],.66,1.0)],
+ 30:[load(1,'ficus','laurel','geranium','petunia','fern','terracotta',0xcb8d72,['red','white'],.66,.98),load(.8,'ficus','laurel','petunia','geranium','ivy','box',0xf0efe9,['pink','yellow'],.70,1.02),load(.7,'ficus','rose','daisy','petunia','sedge','terracotta',0xb97b5e,['white','rose'],.66,1.0)],
 }
 // What the lorry of the florists brings besides, for a bed that is no fence: black pots straight from the nursery.
 // Chantilly, on three photographs of the pool: panicle hydrangeas and purple loosestrife, white agapanthus over orange, grey olive leaf and straps, red and pink before wine-red leaf.
@@ -362,13 +362,13 @@ const talls:Record<Tall,(g:G,y:number)=>void>={
   for(let i=0,m_=l.low?n:round(n*.40);i<m_;i++){const v=((i+.5)/m_)**.92,a=i*2.39996+.8*r(),deep=r(),low_=.09*sin(a+lobe[0]),q=round_(v,a)*(l.low?(1-.46*deep*deep)*(1+.10*(r()<.2?r():0)):.40+.46*r()),tip=(1-deep)*(1-deep),f=(l.low?1:.74)*(.66+.62*r())*(.80+.30*v)*(.86+.50*tip),hang=r()<.14?.05+.10*r():0;
    l.twig('bayT',q*cos(a),y+.05+bare+low_*(1-v)+H*v-hang,q*sin(a),[cos(a)*.8+(r()-.5)*.7,-.75+1.15*v*v+(r()-.5)*.6,sin(a)*.8+(r()-.5)*.7],(l.low?.27:.205)*wide*(.70+.62*r()),r()*PI,{ao:min(1,.44+.28*v+.36*(1-deep)),sway:.20+.25*v,n:[cos(a)*.8,.35+.5*v,sin(a)*.8],tint:C(f*(.90+.34*tip),f*(.88+.24*tip),f*(.70+.10*tip))})}
   if(!l.low)for(let i=0,m_=l.fine<.4?120:330;i<m_;i++){
-   const v=((i+.5)/m_)**.92,a=i*2.39996+.8*r(),deep=r(),q=round_(v,a)*(.98-.40*deep*deep),low_=.09*sin(a+lobe[0]),side=(r()-.5)*1.3,X=cos(a+side),Z=sin(a+side),len=(.11+.14*r())*(r()<.13?1.6:1),up=.62*v+.40*(r()-.25),bend=.55+.75*r(),own=(.70+.45*r())*(.72+.36*v)*(1-.30*deep),young=r()<.16?1:0
+   const v=((i+.5)/m_)**.92,a=i*2.39996+.8*r(),deep=r(),q=round_(v,a)*(.98-.40*deep*deep),low_=.09*sin(a+lobe[0]),side=(r()-.5)*1.3,X=cos(a+side),Z=sin(a+side),len=(.09+.12*r())*(r()<.07?1.5:1),up=.62*v+.40*(r()-.25),bend=.55+.75*r(),own=(.70+.45*r())*(.72+.36*v)*(1-.30*deep),young=r()<.16?1:0
    for(let j=0;j<8;j++){
     const t=(j+.6)/8,e=j%2?1:-1,px=q*cos(a)+X*len*t*.8,py=y+.06+bare+low_*(1-v)+H*v+len*(up*t-bend*t*t),pz=q*sin(a)+Z*len*t*.8,sy_=up-2*bend*t,h=hypot(.8,sy_)
     // Off the twig to its side, and by its weight down.
     const d:P3=[X*.8/h*.6-Z*e*.55+(r()-.5)*.4,sy_/h*.6-.62-.25*r(),Z*.8/h*.6+X*e*.55+(r()-.5)*.4],g=hypot(...d),D:P3=[d[0]/g,d[1]/g,d[2]/g],tw=(r()-.5)*1.5,o=[-D[2],0,D[0]],og=hypot(o[0],o[2])||1,A:P3=[o[0]/og,0,o[2]/og],B:P3=[D[1]*A[2],D[2]*A[0]-D[0]*A[2],-D[1]*A[0]],W:P3=[A[0]*cos(tw)+B[0]*sin(tw),B[1]*sin(tw),A[2]*cos(tw)+B[2]*sin(tw)]
     // The upper side is dark and shines: where the sky lies on it, it is grey, and one in five does that.
-    const sky=r()<.20?1:0,f=own*(.70+.55*r())*(1+.9*sky),big=/* no longer than a thumb, beside the rim of its pot on 0182 */(.050+.024*r())*(1-.25*t*t)
+    const sky=r()<.24?1:0,f=own*1.62*(.70+.55*r())*(1+.8*sky),big=/* no longer than a thumb, beside the rim of its pot on 0182 */(.044+.020*r())*(1-.25*t*t)
     l.blade([px,py,pz],D,W,big,big*(.40+.08*r()),big*.12,{ao:min(1,.50+.30*v+.30*(1-deep)*(.6+.4*t)),sway:.24+.25*v,tint:C(f*(1.24+.30*young+.12*sky),f*(1.12+.16*young+.08*sky),f*(.98-.10*young+.52*sky))})
    }
   }
