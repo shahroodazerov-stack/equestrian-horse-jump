@@ -575,8 +575,9 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    if(small_>0.){vec4 e_=texture2D(sandTile,vec2(.7986*at_.x+.6018*at_.y,.7986*at_.y-.6018*at_.x)*${n(3.3/tile_,6)}+.19);vec2 s_=(e_.xy-.5)*1.7;
     groundSlope+=vec2(.7986*s_.x-.6018*s_.y,.7986*s_.y+.6018*s_.x)*small_*(.3+.7*much);small_*=.35+.65*much;
     groundCavity*=mix(1.,min(1.,e_.z*1.12),small_*${n(many?.9:.9*rake.pits)});${many?'thrown_=max(thrown_*.62,smoothstep(.12,.55,1.-e_.w)*small_);':`sandShade*=mix(1.,e_.w,small_*${n(.85*rake.pits)});`}}`:''}
-   ${rake.rolled?`// Smooth as a floor over ten metres, and beside that churned, where everybody turned: photographs from a stand never show one grain from board to board.
-   float even_=mix(1.,.25+1.15*smoothstep(.38,.72,.46*groundNoise(q*.085+11.)+.22*groundNoise(q*.27+3.)+.12*a1_+.20*worn),${n(rake.rolled)});
+   ${rake.rolled?`// Smooth as a floor over ten metres, and beside that churned, where everybody turned: photographs from a stand never show one grain from board to board. Under the horse a
+   // smooth place still has its grain.
+   float even_=mix(1.,.25+1.15*smoothstep(.38,.72,.46*groundNoise(q*.085+11.)+.22*groundNoise(q*.27+3.)+.12*a1_+.20*worn),${n(rake.rolled)}*(.30+.70*smoothstep(.003,.012,px)));
    groundSlope*=even_;groundCavity=mix(1.,groundCavity,min(1.,even_));sandShade=mix(1.,sandShade,min(1.,even_));${turned?'kicked_*=min(1.,1.15*even_);':''}`:''}
    // The photograph gives the single grains, the ring its colour. In photographs the ground is one calm colour from board to
    // board: what has been ridden on shows by its crumbs, hardly by its shade.
