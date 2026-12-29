@@ -58,7 +58,8 @@ export const sets={
  'country/.*':{srgb:1,up:1,repeat:1,how:'small'},
  'trees/.*-light':{up:1,how:'small'},
  // The stems of these stand beside the ride: packed small, their bark falls apart into squares.
- 'trees/(oak|beech|maple|birch|pine|poplar).*':{srgb:1,up:1,loss:2},
+ // What stands round a ring is looked at through a long lens, and in dark needles the small way leaves squares.
+ 'trees/(oak|beech|maple|birch|pine|poplar|roman|monterey|abele|stone[23]).*':{srgb:1,up:1,loss:2},
  'trees/.*':{srgb:1,up:1,how:'small'},
  'trees/near/(?!bark|hedge).*-n':{how:'small'},
  'trees/near/hedge-.*':{repeat:1},

@@ -8,21 +8,21 @@ import {raised,type Row} from './real'
 import {clutter} from './roofs'
 import {stained} from './towers'
 
-const {PI,sin,cos,floor,min}=Math
+const {PI,sin,cos,floor,max,min}=Math
 type XZ=[number,number]
 // Slabs of balconies along a front, a rail before them, and here and there somebody's awning or plants.
-const decks=(s:Site,u0:number,u1:number,w:number,out:number,y0:number,y1:number,step:number,skin:number,slab:number,rail:number,low:boolean)=>{for(let y=y0,i=0;y<y1;y+=step,i++){s.lump(u0,u1,w-.1,w+out,y-.28,y,skin,slab);if(!low){s.box(u0+.06,u1-.06,w,w+out-.06,y,y+.95,skin,part.plain,rail);if(luck(i,u0)<.22){const u=u0+(u1-u0)*luck(i,2);s.lump(u,min(u+2.4,u1-.2),w+.1,w+out-.2,y+.95,y+1.5+.5*luck(i,3),skin,stained(0x5d6b45,.8+.3*luck(i,4)))}}}}
+const decks=(s:Site,u0:number,u1:number,w:number,out:number,y0:number,y1:number,step:number,skin:number,slab:number,rail:number,low:boolean,thick=.28)=>{for(let y=y0,i=0;y<y1;y+=step,i++){s.lump(u0,u1,w-.1,w+out,y-thick,y,skin,slab);if(!low){s.box(u0+.06,u1-.06,w,w+out-.06,y,y+.95,skin,part.plain,rail);if(luck(i,u0)<.22){const u=u0+(u1-u0)*luck(i,2);s.lump(u,min(u+2.4,u1-.2),w+.1,w+out-.2,y+.95,y+1.5+.5*luck(i,3),skin,stained(0x5d6b45,.8+.3*luck(i,4)))}}}}
 export const plan:Plan=low=>{
- const k=new Kit(low);k.plain=true;k.ahead=-112;k.back=[-112,-112];k.clear=.6;k.tone=1.02;k.shade=1.16;k.smog=.36;k.cloudy=.78
+ const k=new Kit(low);k.plain=true;k.ahead=-112;k.back=[-112,-112];k.clear=.6;k.tone=1.02;k.shade=1.16;k.smog=.27;k.cloudy=.78
  // Two houses on the east have been replaced by higher ones since the map was drawn, see below.
  raised(k,(plan_ as Row[]).filter(q=>q[6]!==5&&q[6]!==8),low)
  const bare=k.skin({form:4,wall:0xb8b2a6,storey:3.2,bay:5,wide:3,tall:2,aged:.5}),even=k.skin({form:4,wall:0xb8b2a6,storey:3.2,bay:5,wide:3,tall:2,aged:.06})
  // Flats in grey concrete, twenty-seven floors on a lot of sixteen metres. What one sees is dark glass ruled by two thin ledges on every
  // floor and by slender posts that go up in pairs. To the avenue lie balconies in deep shade, and on the roof stand three empty frames.
  {const s=new Site(k,100.2,-205.6,.203,'Tower on Reforma'),H=84,S=3.12,c=0xb9b7af,w=k.skin({form:2,wall:0x625f59,trim:0x45433f,glass:0x171d21,shine:.035,storey:S,bay:6.2,wide:5.9,tall:2.66,sill:.24,reveal:.35,foot:9,use:1,lit:.12,blinds:.10,aged:.25})
-  s.box(-8,8,-37.5,0,0,H,w);decks(s,-8.3,8.3,0,1.9,10,H,S,w,0xc3c1ba,0x353c40,low)
-  for(let y=10;y<H+.2;y+=low?S*2:S){s.lump(-8.5,-8,-37.8,.2,y-.10,y+.09,w,c);if(!low)s.lump(-8.4,-8,-37.8,.2,y-.66,y-.52,w,0xa9a79f)}
-  for(let i=0;i<=6;i++)for(const v of low?[0]:[-.5,.5]){const z=-37.2+i*6.15+v;s.lump(-9,-8,z-.15,z+.15,6,H+[2.4,2.4,3.6,3.6,5.2,5.2,5.2][i],w,0xc6c4bc)}
+  s.box(-8,8,-37.5,0,0,H,w);decks(s,-8.3,8.3,0,1.9,10,H,S,w,0xdedbd2,0x4d565b,low,.46)
+  for(let y=10;y<H+.2;y+=low?S*2:S){s.lump(-8.6,-8,-37.8,.2,y-.17,y+.14,w,0xc9c7bf);if(!low)s.lump(-8.5,-8,-37.8,.2,y-.88,y-.66,w,0xbebcb4)}
+  for(let i=0;i<=6;i++)for(const v of low?[0]:[-.5,.5]){const z=-37.2+i*6.15+v;s.lump(-9,-8,z-.19,z+.19,6,H+[2.4,2.4,3.6,3.6,5.2,5.2,5.2][i],w,0xc6c4bc)}
   for(const [i,j,h,u] of [[0,1,2.4,-2],[2,3,3.6,3],[4,6,5.2,8.6]] as const){const z0=-37.9+i*6.15,z1=-36.5+j*6.15;for(const x of [-9,u-.34])s.lump(x,x+.34,z0,z1,H+h-.34,H+h,w,c);for(const z of [z0,z1-.34]){s.lump(-9,u,z,z+.34,H+h-.34,H+h,w,c);s.lump(u-.34,u,z,z+.34,H,H+h,w,0xa8a69f)}}
   s.lump(-6,4,-34,-20,H,H+2.6,w,0x7f7d78);s.lump(1,6,-16,-7,H,H+2.2,w,0x8f8d87)}
  // Its neighbour in orange plaster with a hood of red tiles.
@@ -40,13 +40,13 @@ export const plan:Plan=low=>{
  {const s=new Site(k,179,-268,.15,'Grey hotel'),H=90,w=k.skin({form:0,wall:0xb0a594,trim:0xbfb5a5,glass:0x2d2f31,shine:.06,storey:3.3,bay:4.4,wide:1.5,tall:1.6,sill:.85,reveal:.3,foot:12,lit:.3,blinds:.2,aged:.2}),dark=k.skin({form:2,wall:0x6b625b,trim:0x7b7169,glass:0x2a2b2c,shine:.1,storey:3.3,bay:4,wide:3.7,tall:1.9,reveal:.2,foot:12,lit:.3,aged:.2});s.box(-13,7,-15,0,0,H,w);s.box(7,13,-15,-1.4,0,H-5,dark);s.lump(-10,1,-13,-4,H,H+3.6,w,0xbab1a2)}
  // Pink stone with a square hole in it as high as eleven floors: a blank wing to the left, a bridge of six floors over the gap,
  // roofs in steps, and to the right a sheet of grey glass.
- {const s=new Site(k,238.5,-256.6,-.25,'Hotel with the opening'),c=0xb39b8b,w=k.skin({form:0,wall:c,trim:0xc4ae9f,glass:0x2b2624,shine:.055,storey:3.25,bay:3.2,wide:2.12,tall:2.1,sill:.62,reveal:.42,foot:12,lit:.35,blinds:.62,aged:.14}),g=k.skin({form:3,wall:0x8f9891,trim:0x7d867f,glass:0x98a59c,shine:.10,storey:1.62,bay:1.62,wide:1.52,tall:1.52,sill:.05,reveal:.02,foot:10,lit:.3,blinds:0,aged:0})
+ {const s=new Site(k,238.5,-256.6,-.25,'Hotel with the opening'),c=0xb39b8b,w=k.skin({form:0,wall:c,trim:0xc4ae9f,glass:0x231f1d,shine:.045,storey:3.25,bay:3.2,wide:2.2,tall:2.16,sill:.58,reveal:.6,foot:12,lit:.35,blinds:.62,aged:.14}),g=k.skin({form:3,wall:0x8f9891,trim:0x7d867f,glass:0x98a59c,shine:.10,storey:1.62,bay:1.62,wide:1.52,tall:1.52,sill:.05,reveal:.02,foot:10,lit:.3,blinds:0,aged:0})
   s.box(-37.5,-11,-8,10,0,69,even,part.plain,stained(c,1.02));s.lump(-37.7,-10.8,-8.2,10.2,69,70.2,bare,0xbea69c);for(const y of [18,35,52])s.lump(-37.7,-10.8,9.9,10.1,y,y+.12,bare,0x9d857b)
   for(const [u0,u1,h] of low?[[-37.5,-33,73],[-33,-28.6,77],[-28.6,-24,81],[-24,-19,85]] as const:Array.from({length:8},(_,i)=>[-37.5+i*2.32,-35.18+i*2.32,71.2+i*2.36] as const)){s.box(u0,u1,-24,-8.1,60,h,w);if(!low){s.lump(u0+.3,u1-.3,-11.5,-8.5,h,h+.9+.9*luck(u0,h),w,stained(0x4e5c37,.8+.5*luck(h,3)));s.lump(u0-.05,u0+.3,-24,-8,h-.4,h+.6,w,0xc2ab9b)}}
   s.box(-19,8.7,-24,-8.1,0,92,w);s.box(-11,8.7,-8.1,5,55,72,w);s.lump(-11,8.7,-8,5,54.2,55,bare,0x6f5d56)
   s.box(8.7,24,-26,7,0,92,w);s.box(24,38.4,-27,5,0,92,g);for(const [u0,u1,z] of [[-19,8.8,-8.02],[8.6,24,7.08]] as const)s.lump(u0,u1,z-.3,z+.22,85.6,92,even,c);s.lump(-19.1,8.7,-24.2,-7.7,91.7,92.5,even,0xbfa898);s.lump(8.5,24.2,-26.2,7.4,91.7,92.5,even,0xbfa898);for(const u of [-19,-9.7,-.4])s.lump(u-.2,u+.2,-8.3,-7.7,72,92,even,0xa48c7d);s.lump(8.7,29,-24,-6,92,99,bare,stained(c,.94));s.lump(9.4,9.7,-6.1,-5.9,93,98,bare,0x4a413b);s.lump(20,28.4,-6.2,-5.85,94.6,96,bare,0xd9d2c6);s.lump(12,22,-20,-10,99,101.6,bare,0x9b8f86);s.lump(23.7,24.3,5,7.2,0,93,bare,0xbea69c);if(!low)clutter(s,26,12,92,w,31,3)}
  // The slab of forty-two floors, and beyond it the one with round ends, as smooth as a pebble from here.
- {const s=new Site(k,348.6,-274.7,-.18,'Beige slab'),H=101,w=k.skin({form:0,wall:0x9c8a78,trim:0xaf9e8c,glass:0x22211f,shine:.05,storey:3.05,bay:4.1,wide:3.3,tall:1.42,sill:.85,reveal:.6,foot:14,lit:.4,blinds:.22,aged:.2});s.box(-25,25,-19,0,0,H,w);s.lump(-25.3,-24,-19.2,.3,10,H+.6,bare,0x9a8876);s.lump(24,25.2,-19.2,.3,10,H+.6,bare,0xa08e7c);s.lump(-25.3,25.2,-.2,.35,H-1.1,H+.6,bare,0xa69482);s.lump(-22,17,-17,-1.6,H,H+12.4,bare,0x958372);s.lump(-22.1,-3,-10,-1.5,H+.6,H+3.6,bare,0x2b2622);s.lump(-22.3,-3,-6,-1.0,H+3.6,H+4.1,bare,0x5b5047);s.lump(-22.2,17.2,-17.2,-1.4,H+11.6,H+12.8,bare,0xa79584);for(const u of [-12.5,.5,8])s.lump(u-.08,u+.08,-1.7,-1.52,H+4.2,H+11.6,bare,0x7d6d5e);for(const [u,h] of [[-6,5],[9,9],[12,3]] as const)s.strut([u,H+12.8,-9],[u,H+12.8+h,-9],.13,bare,0x6d655c)}
+ {const s=new Site(k,348.6,-274.7,-.18,'Beige slab'),H=101,w=k.skin({form:0,wall:0x9c8a78,trim:0xaf9e8c,glass:0x1b1a18,shine:.035,storey:3.05,bay:4.1,wide:3.36,tall:1.62,sill:.78,reveal:.85,foot:14,lit:.4,blinds:.22,aged:.2});s.box(-25,25,-19,0,0,H,w);s.lump(-25.3,-24,-19.2,.3,10,H+.6,bare,0x9a8876);s.lump(24,25.2,-19.2,.3,10,H+.6,bare,0xa08e7c);s.lump(-25.3,25.2,-.2,.35,H-1.1,H+.6,bare,0xa69482);s.lump(-22,17,-17,-1.6,H,H+12.4,bare,0x958372);s.lump(-22.1,-3,-10,-1.5,H+.6,H+3.6,bare,0x2b2622);s.lump(-22.3,-3,-6,-1.0,H+3.6,H+4.1,bare,0x5b5047);s.lump(-22.2,17.2,-17.2,-1.4,H+11.6,H+12.8,bare,0xa79584);for(const u of [-12.5,.5,8])s.lump(u-.08,u+.08,-1.7,-1.52,H+4.2,H+11.6,bare,0x7d6d5e);for(const [u,h] of [[-6,5],[9,9],[12,3]] as const)s.strut([u,H+12.8,-9],[u,H+12.8+h,-9],.13,bare,0x6d655c)}
  {const s=new Site(k,424,-291,-.72,'Round ends'),H=127,n=low?6:26,r=11.4,q:XZ[]=[...Array.from({length:n+1},(_,i):XZ=>[-r*cos(PI*i/n),-r+r*sin(PI*i/n)]),...Array.from({length:n+1},(_,i):XZ=>[r*cos(PI*i/n),-58-r*sin(PI*i/n)])],w=k.skin({form:0,wall:0x9d8b78,trim:0xae9d8b,glass:0x2a2c2d,shine:.08,storey:3.05,bay:3.4,wide:2.3,tall:1.6,sill:.8,reveal:.3,foot:14,lit:.35,blinds:.14,aged:.14})
   for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],flat=Math.abs(a[0]-b[0])<.01;k.wall([s.at(a[0],0,a[1]),s.at(b[0],0,b[1]),s.at(b[0],H,b[1]),s.at(a[0],H,a[1])],flat?w:even,flat?part.face:part.plain,0xa8947f)
    // Cast floor by floor, and no two floors dried to the same grey.
@@ -59,10 +59,13 @@ export const plan:Plan=low=>{
  // rises quickly at its left end, stands highest at a third and runs down to the right.
  {const c=[277,-14] as const,q:XZ[]=[[226,-52],[226,34],[263,40],[305,40],[306,33],[339,33],[341,-18],[342,-107],[226,-71]].map(([x,z]):XZ=>[x-c[0],z-c[1]]),s=new Site(k,c[0],c[1],0,'Concert hall'),w=k.skin({form:1,wall:0xc4c2b8,trim:0xd3d1c8,glass:0x7f8a8c,storey:6,bay:5,wide:2.2,tall:5,reveal:.8,aged:.4})
   s.tube(q,q,0,19,w);s.solid(q,0,19.2,w)
-  const n=k.low?16:40,Z=(t:number)=>-52.3+90.3*t-c[1],X=(t:number)=>212+11*((t-.35)/.65)**2-c[0],top=(t:number)=>t<.31?28.9+3.7*sin(t/.31*PI/2):32.6-10*((t-.31)/.69)**1.18,P=(t:number,h:number,o=0)=>s.at(X(t)-o,h,Z(t)),pane=stained(0xdadfdb,1),joint=stained(0xa9b1ac,1)
-  for(let i=0;i<n;i++){const a=i/n,e=(i+1)/n;k.wall([P(a,0),P(e,0),P(e,top(e)),P(a,top(a))],even,part.plain,pane);k.wall([P(a,top(a)),P(e,top(e)),s.at(X(e)+70,20,Z(e)),s.at(X(a)+70,20,Z(a))],even,part.plain,stained(0xc4c9c4,1))
+  const n=k.low?16:40,Z=(t:number)=>-52.3+90.3*t-c[1],X=(t:number)=>212+11*((t-.35)/.65)**2-c[0],top=(t:number)=>t<.31?28.9+3.7*sin(t/.31*PI/2):32.6-10*((t-.31)/.69)**1.18,P=(t:number,h:number,o=0)=>s.at(X(t)-o,h,Z(t)),pane=stained(0xe6ede5,1),joint=stained(0xc3ccc5,1)
+  for(let i=0;i<n;i++){const a=i/n,e=(i+1)/n;if(k.low)k.wall([P(a,0),P(e,0),P(e,top(e)),P(a,top(a))],even,part.plain,pane);
+   // Sheets of brushed metal, no two washed alike by the rain, and lighter towards the top, where they see more of the sky.
+   else for(let y=8,j=0;;y+=1.6,j++){const u=y+1.6>=max(top(a),top(e))-.01,t=[min(y+1.6,top(a)),min(y+1.6,top(e))];k.wall([P(a,min(y,top(a))),P(e,min(y,top(e))),P(e,u?top(e):t[1]),P(a,u?top(a):t[0])],even,part.plain,stained(0xeaf1e8,1.02+.045*luck(i,j,3)+.0045*j+.02*sin(i*.9)));if(u)break}
+   k.wall([P(a,top(a)),P(e,top(e)),s.at(X(e)+70,20,Z(e)),s.at(X(a)+70,20,Z(a))],even,part.plain,stained(0xc4c9c4,1))
    // The joints of the panels, ruled both ways.
-   if(!k.low){k.wall([P(a,9,.2),P(a+.0016,9,.2),P(a+.0016,top(a),.2),P(a,top(a),.2)],even,part.plain,joint);for(let y=9.6;y<min(top(a),top(e))-.4;y+=1.6)k.wall([P(a,y,.18),P(e,y,.18),P(e,y+.13,.18),P(a,y+.13,.18)],even,part.plain,joint)}}
+   if(!k.low){k.wall([P(a,9,.2),P(a+.0011,9,.2),P(a+.0011,top(a),.2),P(a,top(a),.2)],even,part.plain,joint);for(let y=9.6;y<min(top(a),top(e))-.4;y+=1.6)k.wall([P(a,y,.18),P(e,y,.18),P(e,y+.09,.18),P(a,y+.09,.18)],even,part.plain,joint)}}
   k.wall([s.at(X(0)+70,0,Z(0)),P(0,0),P(0,top(0)),s.at(X(0)+70,20,Z(0))],even,part.plain,stained(0xb9bdb0,1))
   // A white shed farther down the drive looks over the tents beside the mast of the flag.
   const d=new Site(k,212,121,0,'White shed');d.box(-6,14,-13.5,14,0,23.6,k.skin({form:4,wall:0xdbe2ea,storey:3.2,bay:5,wide:3,tall:2,aged:.2}))}

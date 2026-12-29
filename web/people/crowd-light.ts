@@ -136,7 +136,8 @@ export const crowdLight=`
   // Shoulder to shoulder there is no light between two people.
   float gap_=around.y*smoothstep(.12,.95,abs(dot(slope,beside_)))*(1.-smoothstep(.98,1.16,around.z))*ringed*(1.-.85*ahead_);
   float open_=mix(1.12,1.,around.x)*(1.-.78*deep)*(1.-.24*around.y*smoothstep(1.16,.86,around.z)*smoothstep(.6,.92,around.z));
-  ambient*=mix(.42+.16*ahead_,1.30,side_)*(1.-.66*gap_)*open_*1.27*(vec3(1.)+ringGlow*(.55-.45*up_+1.45*roofed));
+  // Under a roof a back is dark. In the open it has half the sky over it: on photographs taken from the last row the white shirts before one are still white.
+  ambient*=mix(mix(.42,.80,smoothstep(.40,.80,around.x))+.16*ahead_,1.30,side_)*(1.-.66*gap_)*open_*1.27*(vec3(1.)+ringGlow*(.55-.45*up_+1.45*roofed));
   // Behind a rope in a park the whole meadow shines from below and half the sky from behind: whoever has the sun at the
   // back is still as bright as the grass he stands on.
   ambient*=mix(1.45-.25*up_,1.,ringed);ambient+=ambient*seatGlow*deep*.55;

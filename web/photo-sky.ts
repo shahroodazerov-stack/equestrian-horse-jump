@@ -162,7 +162,7 @@ export function loadFine(id:number){
 }
 // High thin cloud is as soft as open air. Taken for air it was wiped away in one place and left standing in the next, and the sky over Rio was
 // painted with a wide brush: here only one step of the packed picture counts as nothing.
-const thin=new Set([49,71])
+const thin=new Set([49,52,71])
 // The full dome of a strong machine. It opens with the plate and takes the sharp picture when that is there.
 export function sharpen(mat:T.ShaderMaterial,p:Plate){
  mat.defines={...mat.defines,MILD:thin.has(p.id)?'.28':'1.'}
@@ -342,10 +342,15 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
    ${driftShader}
    // Through a long lens one point of the plate covers four of the picture and more, and the squares it was packed in stand at the
    // edge of every cloud. There the sky is as soft as a lens leaves what lies kilometres behind the horse.
+   // What the plate no longer holds is drawn: the edge of a cloud is torn into rags of rags, down to a quarter of a point. A smooth
+   // patch of white in a replay looked like a picture out of focus.
    float lens_=1.;
+   float speck_(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+   float rag_(vec2 p){vec2 i=floor(p),f=p-i;f*=f*(3.-2.*f);return mix(mix(speck_(i),speck_(i+vec2(1.,0.)),f.x),mix(speck_(i+vec2(0.,1.)),speck_(i+vec2(1.,1.)),f.x),f.y)-.5;}
+   vec2 torn_(vec2 p){vec2 w=vec2(0.);float a=9.;p/=13.;for(int i=0;i<6;i++){w+=a*vec2(rag_(p),rag_(p+vec2(37.7,91.3)));p=mat2(.8,.6,-.6,.8)*(p+w*.02)*2.07;a*=.56;}return w;}
    vec3 drawn(sampler2D s,vec2 at){
     float long_=smoothstep(.55,.28,lens_*float(textureSize(s,0).x)*.15915);if(long_<=0.)return texture2D(s,at).rgb;
-    vec2 px=2.6/vec2(textureSize(s,0));vec4 sum=vec4(0.);for(int i=-2;i<3;i++)for(int j=-2;j<3;j++)sum+=vec4(texture2D(s,at+vec2(i,j)*px).rgb,1.)*exp(-.30*float(i*i+j*j));
+    vec2 px=1./vec2(textureSize(s,0));at+=long_*px*torn_(at/px);px*=1.7;vec4 sum=vec4(0.);for(int i=-2;i<3;i++)for(int j=-2;j<3;j++)sum+=vec4(texture2D(s,at+vec2(i,j)*px).rgb,1.)*exp(-.30*float(i*i+j*j));
     return mix(texture2D(s,at).rgb,sum.rgb/sum.a,long_);
    }
    // Open blue changes so slowly that one step of eight bits is a stripe as wide as a hand in the picture. Where the sky round a
@@ -391,7 +396,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
      // Light that came through so much air is yellow and rose in the plate. A cloud over the woods is white and grey.
      float g_=dot(q,vec3(.2126,.7152,.0722)),blue_=smoothstep(1.15,1.6,q.b/max(q.r,.001));q=mix(q,vec3(.93,1.,1.14)*g_,(1.-blue_)*clear*.85*exp(-up_/30.));
      // The cloud banks far off keep their light and their shade: only what lies between them changes.
-     vec3 pale_=(even>0.?vec3(.885,1.,1.15):${rig.brim?`vec3(${rig.brim.map(v=>v.toFixed(3))})`:rig.rim?'vec3(.79,1.03,1.22)':'vec3(.88,1.,1.19)'})*dot(V,vec3(.2126,.7152,.0722))*${(1.22*(rig.rim??1)).toFixed(3)};c=mix(q,max(pale_+(q-V)*.62*smoothstep(0.,2.5,up_),pale_*.45),clear*.9*(1.-smoothstep(0.,10.,up_)));
+     vec3 pale_=(${rig.brim&&(rig.even??0)<=.1?`vec3(${rig.brim.map(v=>v.toFixed(3))})`:`even>0.?vec3(.885,1.,1.15):${rig.rim?'vec3(.79,1.03,1.22)':'vec3(.88,1.,1.19)'}`})*dot(V,vec3(.2126,.7152,.0722))*${(1.22*(rig.rim??1)).toFixed(3)};c=mix(q,max(pale_+(q-V)*.62*smoothstep(0.,2.5,up_),pale_*.45),clear*.9*(1.-smoothstep(0.,10.,up_)));
      // The plates were taken in dry mountain air. Over 282 rings the open sky has six to seven tenths as much red as blue, seldom less than half.
      float y0=dot(c,vec3(.2126,.7152,.0722));c.g=max(c.g,mix(c.g,.5*(c.r+c.b),smoothstep(.62,.84,c.r/max(1e-5,c.b))));c.rg=max(c.rg,mix(c.rg,vec2(.30,.55)*c.b,.75));c*=y0/max(1e-5,dot(c,vec3(.2126,.7152,.0722)));
     }

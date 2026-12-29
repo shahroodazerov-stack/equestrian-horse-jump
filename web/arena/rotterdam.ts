@@ -58,7 +58,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  return {things,screens:[{x:sx+.03*sin(yaw),y,z:sz+.03*cos(yaw),yaw,w,h}]}
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
-export const rotterdam:Setting={fair:null,whole,land:{plants:trees().map(p=>({...p,up:0})),
+export const rotterdam:Setting={fair:null,whole,land:{plants:trees().map(p=>({up:0,...p})),
  // The map has the hall and the stables of the riding school as one building. Only the hall is that high; its wing is built above.
  town:b=>{const x=b.p.filter((_,i)=>i%2===0),z=b.p.filter((_,i)=>i%2),cx=(min(...x)+max(...x))/2,cz=(min(...z)+max(...z))/2;return max(...x)>-70&&min(...x)<-140&&cz>20&&cz<70&&cx<-80?{...b,p:[-116.3,22.2,-116.8,65.1,-157,68.5,-159.8,25.3],s:[120,60,90,130]}:b},
  keep:(x,z,h)=>!inner(x,z)&&(h<=0||hypot(x,z)<900)}}

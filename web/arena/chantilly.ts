@@ -9,6 +9,9 @@ import {Body,type P3} from './body'
 import {castle} from './castle'
 import {Cloths} from './chantilly-cloth'
 import {box,far,garden,ground,half,near,rise,sandIn,sandOut,trees,turfOut} from './chantilly-plan'
+import {houses,town} from './chantilly-town'
+import {islandsOf} from './real/islands'
+import {apron,stands,tribune} from './chantilly-tribune'
 import {ecuries} from './ecuries'
 import {Face} from './joinery'
 import {live,motor} from './lived'
@@ -67,6 +70,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  yield
  ecuries(b,print,low,.75);yield
  castle(group(sc),low);yield
+ tribune(b,low);houses(b,rise,low,rand(1846));yield
  // ---- west: the tent of the guests. Its long side stands open to the ring, dark inside, a floor of planks half a metre up.
  {
   const x0=-46,x1=8,z0=63.2,z1=83.2,cx=(x0+x1)/2,h=4.1,rise_=3.7,F_=.55,f=frame(b,cx,0,(z0+z1)/2,PI,x1-x0,z1-z0,{...look,h,rise:rise_,bay:5.4,floor:F_,wall:0x3f1322}),deck=paint('timber',0x9a7450)
@@ -175,6 +179,9 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
   // The deer of rusty plate that watches over the terrace is cut from one sheet.
  }
  yield
+ // The pool between the fences: a blue skin over a kerb of planks, full to a hand below it.
+ for(const o of islandsOf(stage.c)){const w=o.bed.pool;if(!w)continue;const f=new Face(b,o.x,rise(o.x,o.z),o.z,o.ry),skin=paint('fibre',0x3f86c6),L=w.l,D=w.d
+  f.box(paint('glass',0x2c6ea6),-L,L,0,.10,-D,D,'b');for(const [u0,u1,o0,o1] of [[-L-.22,L+.22,D,D+.22],[-L-.22,L+.22,-D-.22,-D],[-L-.22,-L,-D,D],[L,L+.22,-D,D]] as const)f.box(skin,u0,u1,0,.17,o0,o1,'b')}
  const things=atWork(stage,b,r)
  const frame_=group(root);b.into(frame_);settle(frame_,{cell:70})
  yield
@@ -186,4 +193,4 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The front block of the stables, the whole castle and the house of Enghien are built here, from their plans. What stands behind them is the survey's.
 const ours=(x:number,z:number)=>x>-160&&x<-30&&z>-568&&z<-455||x>-152&&x<-112&&z>-136&&z<48||x>-240&&x<-185&&z>-80&&z<-20||x>10&&x<122&&z>-652&&z<-594
-export const chantilly:Setting={fair:null,whole,land:{plants:trees().map(p=>({up:0,...p})),keep:(x,z,h)=>h>0?!ours(x,z)&&hypot(x,z)<700:!inner(x,z)&&!garden(x,z)}}
+export const chantilly:Setting={fair:null,whole,land:{plants:trees().map(p=>({up:0,...p})),keep:(x,z,h)=>h>0?!ours(x,z)&&!stands(x,z)&&!town(x,z)&&hypot(x,z)<700:!inner(x,z)&&!garden(x,z)&&!apron(x,z)}}

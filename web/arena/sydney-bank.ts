@@ -1,5 +1,6 @@
 // The ground at Horsley Park: the ring lies five metres deep in a hollow of grass. A wall of split blocks runs round it, a bank
 // climbs from there to a sand road, and on the gate side two terraces stand on the corners, with rooms below them.
+import {pieces} from './real/pieces'
 import * as T from 'three'
 import {group} from '../mesh'
 import {Body,type P3} from './body'
@@ -117,5 +118,5 @@ export function grounds(s:Stage,q:Signs){
  paling(b,[[-39.6,64.9],[-39.6,60.6],[-32.4,60.6],[-32.9,66.9]],low);paling(b,[[-27.2,66.2],[-27.4,60.6],[24.9,60.6],[25.3,65.8]],low);paling(b,[[30.3,66.6],[30.2,60.6],[39.6,60.6],[39.8,65]],low)
  deck(b,q,-23.6,62.3,low)
  for(const [x0,x1,k] of [[-32.4,-27.4,-1],[25,30.2,1]] as const)way.quad(sand,[x0+k*22,.05,96],[x1+k*22,.05,96],[x1,.03,60.2],[x0,.03,60.2],[0,0,1])
- way.into(green);b.into(root);settle(root,{cell:64})
+ way.into(green);b.into(root);pieces(settle(root,{cell:64}))
 }

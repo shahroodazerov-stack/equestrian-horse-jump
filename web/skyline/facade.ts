@@ -118,7 +118,9 @@ const fragment=`
   // Beside the sun the sky is brighter than opposite to it.
   skylight*=shade_*(1.+.28*dot(n.xz,normalize(sun.xz+1e-4)));
   // Open sea and pale sand on one side: what lies in the shade there is a clear blue grey, 139, 157 and 178 on a white wall.
-  skylight*=mix(vec3(1.),vec3(1.50,1.94,2.76),shore*(1.-night)*(1.-dusk));
+  // Late in the day the lit sand looks at them, and it is plain grey: 145, 149 and 152 on the photograph.
+  float late_=max(dusk,1.-smoothstep(.34,.46,sun.y));
+  skylight*=mix(vec3(1.),mix(vec3(1.50,1.94,2.76),vec3(1.65,1.93,2.18),late_),shore*(1.-night)*(1.-dusk));
   // After dark: lamps in the street, the sky over the town, and a trace of whoever lives across.
   // Some streets are avenues with theatres, and the light of those climbs up the walls.
   float avenue=smoothstep(.52,.80,ns(vP.xz*.0105+4.));k5.w*=mix(1.,.50+.95*h1(k4.w*77.),night);
@@ -213,7 +215,7 @@ const fragment=`
    col=(1.-glass-hollow)*wall*.3183*(E+A+flood)+hollow*recess*.3183*(E*mix(1.,rs,step(form,1.5))+A*.72+flood*.5);
    // The room by day, and what its pane shows of the sky.
    float open_=glass>0.?clamp(sunny/max(glass,1e-3),0.,1.):0.,bl=glass>0.?blind/glass:0.;tone/=max(glass,1e-3);bl=mix(bl,k7.x*.45,mean*afar);tone=mix(tone,vec3(.87),mean*afar);
-   vec3 room=mix(mix(vec3(.030,.032,.034),k2.rgb*.22,max(shore,step(2.5,form))),mix(mix(vec3(.40,.37,.31),vec3(.21,.20,.18),step(2.5,form)),vec3(.36,.38,.40),shore),bl*.62)*(.82+.36*tone);
+   vec3 room=mix(mix(vec3(.030,.032,.034),k2.rgb*mix(.22,.62,shore*step(2.5,form)),max(shore,step(2.5,form))),mix(mix(vec3(.40,.37,.31),vec3(.21,.20,.18),step(2.5,form)),vec3(.36,.38,.40),shore),bl*.62)*(.82+.36*tone);
    vec2 pane=vec2(floor(u/w),floor(v/S)),tilt=(vec2(h2(pane+seed*11.),h2(pane.yx+seed*23.))-.5)*mix(.050,.011,step(2.5,form))*smoothstep(3.,.8,pu/w)*(1.-.9*level);
    vec2 bent=(vec2(ns(vec2(u,v)*.045+seed*3.),ns(vec2(v,u)*.045+seed*5.))-.5)*.022*step(2.5,form);
    vec3 m=normalize(n+right*(tilt.x+bent.x)+vec3(0.,tilt.y+bent.y,0.)),q=reflect(eye,m);float c=clamp(-dot(eye,m),0.,1.),F=k2.a+(1.-k2.a)*pow(1.-c,5.);
@@ -224,7 +226,7 @@ const fragment=`
     float qn=max(.24,dot(q,n)),D=48.+80.*h1(seed*51.);vec2 hit=vec2(u+dot(q,right)/qn*D,vAt.y+q.y/qn*D);
     float cell=hit.x/(19.+15.*h1(seed*7.))+seed*40.,id=floor(cell),high=vAt.w*(.10+.80*h1(id*1.7+seed*19.))*step(.26,h1(id*3.1+seed*31.)),cut=smoothstep(high+.8,high-.8,hit.y);
     float cloud=smoothstep(.46,.74,ns(hit*vec2(.013,.024)+seed*19.)*.66+ns(hit*vec2(.041,.066)+seed*7.)*.34);
-    mirror=mix(mirror,KEY*.21+vec3(fill)*.34,cloud*.72*(1.-.85*afar));
+    /* A cloud is white and lighter than the blue round it, at noon and long after the walls have turned to gold. In the colour of the sun it made the panes brown. */vec3 sunned=mix(KEY,vec3(dot(KEY,vec3(.30,.56,.14))),.78);mirror=mix(mirror,max(sunned*.21+vec3(fill)*.34,vec3(dot(mirror,vec3(.30,.56,.14)))*1.2),cloud*.72*(1.-.85*afar)*(1.-.45*shore));
     vec3 other=mix(vec3(.26,.20,.155),vec3(.10,.115,.13),step(.5,h1(id*5.3)))*(.5+h1(id*2.3))*.3183*(KEY*(.10+.5*max(0.,dot(sun.xz,-q.xz)))+around*.9)*(1.+.35*(step(.5,fract(hit.y/3.7))*2.-1.)*smoothstep(3.,1.,pv));mirror=mix(mirror,other,cut*.88*(1.-.8*afar)*(1.-shore));
    }else if(form>1.5){
     float a=atan(q.z,q.x)*9.+seed*30.,roof=.015+.14*h1(floor(a))*step(.35,h1(floor(a)+7.)),cut=smoothstep(roof+.01,roof-.01,q.y-.012);mirror=mix(mirror,vec3(.20,.18,.165)*.3183*around*.9*(.8+.4*step(.5,fract(q.y*90.))),cut*.85);

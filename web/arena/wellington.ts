@@ -69,7 +69,7 @@ const dates=[[-8.7,76.4,12.2],[16.7,76.8,13.3],[-57,68,5.2],[53,81,7.9],[-62,57.
 const cocos=[[-3.4,77.6,9.9],[-1.9,79.2,9.1],[10.0,77.8,9.5],[11.9,79.4,10.4],[42.4,86,8.8],[-47,118,9.6],[-41,123,8.4],[-33,120,10.2],[-24.6,127,8.8],[24,131,9.4],[33.6,126,8.2],[47.4,122,9.9],[60,113,8.6],[-60,109,9.1],[-13,133,9.0]] as const
 // A cube of boards that a lorry sets down, with ferns all round it (real/pots.ts) so that one hardly sees it.
 const box_=(k:ReturnType<typeof works>['k'],x:number,z:number)=>{const f=new Face(k.b,x,0,z,.3+lot(x,z)),m=paint('timber',0x5d4a37);f.box(m,-.72,.72,0,.62,-.72,.72,'b');f.box(paint('stone',0x2a211a),-.66,.66,.60,.625,-.66,.66,'b')}
-export const wellington:Setting={fair:null,land:{plants:[
+export const wellington:Setting={fair:null,land:{worn:.3,plants:[
  // Ficus, black olive and live oak behind everything, a dark wall that the palms stand out of.
  ...([[[-101,-58],[-103,52],34],[[-66,-82],[70,-92],38],[[95,-60],[98,58],30],[[-96,66],[-58,96],14],[[62,92],[94,66],11],[[-62,113],[-16,124],17],[[-14,125],[26,125],15],[[28,124],[74,108],17]] as const).flatMap(([a,c,n],k)=>Array.from({length:n},(_,i)=>{const t=(i+.5)/n,e=lot(i,k),f=lot(k,i,7),h=(6.4+4.8*e*e+1.6*f)*(k>4?.58:1);return {kind:(f<.22?'scrub':'olive') as 'scrub'|'olive',x:a[0]+(c[0]-a[0])*t+9*(e-.5),z:a[1]+(c[1]-a[1])*t+9*(f-.5),h:f<.22?h*.6:h,w:h*(.9+.35*f),yaw:e*6.28,tint:.62+.26*f}}))
 ],earth:0xa9a08e},whole:function*(s:Stage){

@@ -119,6 +119,12 @@ export const loads:Record<number,readonly Florist[]>={
  // small white flowers under a shrub nobody cut (0174).
  30:[load(1,'ficus','laurel','geranium','petunia','fern','terracotta',0x9a4c33,['red','white'],.66,.98),load(.8,'ficus','laurel','petunia','geranium','ivy','box',0xf0efe9,['pink','yellow'],.70,1.02),load(.7,'ficus','rose','daisy','petunia','sedge','terracotta',0x9c5236,['white','rose'],.66,1.0)],
 }
+// What the lorry of the florists brings besides, for a bed that is no fence: black pots straight from the nursery.
+// Chantilly, on three photographs of the pool: panicle hydrangeas and purple loosestrife, white agapanthus over orange, grey olive leaf and straps, red and pink before wine-red leaf.
+const lorry:Record<number,readonly Florist[]>={12:[
+ load(1,'lime','hydrangea','hydrangea','salvia','strap','grower',0x17181a,['white','violet'],.86,1.2),
+ load(1,'olive','agapanthus','salvia','dahlia','santolina','grower',0x17181a,['white','orange'],.86,1.2),
+ load(1,'privet','ti','hydrangea','geranium','sedge','grower',0x17181a,['pink','red'],.86,1.2)]}
 export const loadsOf=(site:number):readonly Florist[]=>loads[site]??[florists[site]??florists[0]]
 // ---- pots ----
 const soil=M('soil',undefined,{wear:0}),mulch=M('soil',0x9c7c62,{size:.45,rough:1,wear:0}),sunk=.025
@@ -281,7 +287,7 @@ const podocarp=({k,l,r}:G,y:number,h:number,R:number)=>{
   }
  }
 }
-const clipped=({k,l,r}:G,y:number,R:number,n:number,heart=inside)=>{k.ball(heart,0,y,0,[R*.84,R*.84,R*.84],k.low?7:12);for(let i=0;i<n;i++){const s=1-2*(i+.5)/n,c=sqrt(max(0,1-s*s)),a=i*2.39996+.3*r(),q=R*(.90+.06*r()),f=.86+.34*r();l.twig('boxT',q*c*cos(a),y+q*s,q*c*sin(a),[c*cos(a)+(r()-.5)*.7,s+.25+(r()-.5)*.5,c*sin(a)+(r()-.5)*.7],.40+.14*r(),r()*PI,{ao:min(1,.62+.38*(s*.5+.5)),sway:.05,n:[c*cos(a),s*.9+.15,c*sin(a)],tint:C(f*.98,f,f*.80)})}}
+const clipped=(g:G,y:number,R:number,n:number,heart=inside)=>{const {k,l,r}=g;if(!k.low&&l.fine>.55){ball(g,0,y,0,R);return}k.ball(heart,0,y,0,[R*.84,R*.84,R*.84],k.low?7:12);for(let i=0;i<n;i++){const s=1-2*(i+.5)/n,c=sqrt(max(0,1-s*s)),a=i*2.39996+.3*r(),q=R*(.90+.06*r()),f=.86+.34*r();l.twig('boxT',q*c*cos(a),y+q*s,q*c*sin(a),[c*cos(a)+(r()-.5)*.7,s+.25+(r()-.5)*.5,c*sin(a)+(r()-.5)*.7],.40+.14*r(),r()*PI,{ao:min(1,.62+.38*(s*.5+.5)),sway:.05,n:[c*cos(a),s*.9+.15,c*sin(a)],tint:C(f*.98,f,f*.80)})}}
 // Close over the soil and over the rim. Eighteen large leaves in a ring stood in the air round the stem.
 const skirt=(g:G,y:number,r_:number,n=18)=>foliage(g.l,[0,y-.015,0],[r_,.045,r_],g.k.low?n:round(n*2.3),g.k.low?.10:.066,{name:'ivy',from:-.35,wide:1.15,droop:.8})
 const talls:Record<Tall,(g:G,y:number)=>void>={
@@ -476,14 +482,14 @@ const sword=(l:Leaves,r:()=>number,x:number,y:number,z:number,s:number,n:number)
  const t=(i+.5)/n,a=i*2.39996+.8*r(),q=.02+.17*sqrt(t)*r(),long=s*(1.02+.36*r()),f=(.62+.46*r())*(1.16-.34*t),old=r()
  l.folded('boston',x+q*sin(a),y+.05*(1-t),z+q*cos(a),a+.4*(r()-.5),1.46-.96*t+.24*(r()-.5),long,long*(.17+.05*r()),1.25+.8*r(),.16+.3*r(),{ao:.52+.46*(1-t)*(.6+.4*r()),sway:.3,joints:l.fine<.3?3:4,part:halves[floor(r()*4)],tint:old>.95?C(4.6*f,1.8*f,1.6*f):C((2.25+.8*r())*f,(1.46+.14*r())*f,(.95+.4*r())*f)})}}
 // The heads of a panicle hydrangea stand up on their stems like cones of ice, a hand long: lime where they are young, cream below.
-const lime=[C(.70,.74,.31),C(.76,.78,.39)],cream=[C(.83,.81,.52),C(.73,.76,.37)]
+const lime=[C(.74,.79,.44),C(.82,.85,.56)],cream=[C(.92,.90,.70),C(.80,.83,.52)]
 const panicle=(l:Leaves,r:()=>number,x:number,y:number,z:number,lean:number,yaw:number,size:number)=>{
  const a=lean*sin(yaw),b=lean*cos(yaw),dye=r()<.6?lime:cream,far=l.low||l.fine<.3
  if(far){for(const [t,q] of [[0,.092],[.070,.060]])l.mophead(x+a*t*size,y+t*size,z+b*t*size,q*size,[a+.5*(r()-.5),.7,b+.5*(r()-.5)],dye,.24+.12*r());return}
- // A soft core, and over it four dozen single flowers no larger than a coin, from the wide foot to the tip.
- for(const [t,q] of [[.012,.072],[.062,.058]])l.knob('hydrangeas',x+a*t*size,y+t*size,z+b*t*size,q*size,[a+.4*(r()-.5),.8,b+.4*(r()-.5)],{ao:.72,sway:.25,tint:tone.copy(dye[1]).multiplyScalar(.80).clone()})
+ // A dark core that closes below, and over it sprays of flowers as large as they grow: the lowest turn in under the head, the tip is one small spray.
+ for(const [t,q] of [[.010,.070],[.068,.048]])l.knob('hydrangeas',x+a*t*size,y+t*size,z+b*t*size,q*size,[a+.4*(r()-.5),.8,b+.4*(r()-.5)],{ao:.62,sway:.25,whole:true,tint:tone.copy(dye[1]).multiplyScalar(.62).clone()})
  const was=l.casts;l.casts=false
- for(let i=0,n=round(30*size);i<n;i++){const t=(i+.5)/n,w=i*2.39996+.6*r(),R=.088*(1-.72*t*t)*(.90+.18*r()),up=.25+.95*t,h=-.030+.142*t,k=(.74+.26*t)*(.94+.24*r());l.face(r()<.5?'floretA':'floretB',x+(a*h+R*sin(w))*size,y+h*size,z+(b*h+R*cos(w))*size,[sin(w)+.5*(r()-.5),up+.4*(r()-.5),cos(w)+.5*(r()-.5)],(.058+.016*r())*size,r()*6.3,{bloom:true,sway:.25,ao:.84+.16*t+.1*r(),tint:tone.copy(dye[0]).lerp(dye[1],r()).multiplyScalar(k).clone(),n:[sin(w)*.75,up*.8+.2,cos(w)*.75]})}
+ for(let i=0,n=round(23*size);i<n;i++){const t=(i+.5)/n,w=i*2.39996+.7*r(),R=.080*min(1,.66+1.9*t)*(1-.80*t*t)*(.88+.22*r()),up=-.62+1.75*t,h=-.030+.142*t,k=(.80+.22*t)*(.90+.24*r()),j=.55,s=(.098-.032*t)*(.88+.30*r());l.face(r()<.5?'floretA':r()<.5?'floretB':'floretC',x+(a*h+R*sin(w))*size,y+h*size,z+(b*h+R*cos(w))*size,[sin(w)+j*(r()-.5),up+j*(r()-.5),cos(w)+j*(r()-.5)],s*size,r()*6.3,{bloom:true,sway:.25,ao:.58+.40*t+.16*r(),tint:tone.copy(dye[0]).lerp(dye[1],r()).multiplyScalar(k).clone(),n:[sin(w)*.8,up*.6+.25,cos(w)*.8]})}
  l.casts=was}
 const snow=[C(1.20,1.18,1.08),C(1.08,1.08,.94)],plum=[C(.30,.035,.13),C(.42,.06,.20)]
 // What each show does with a role. Nothing here is wider than `reach` and `half` say.
@@ -909,7 +915,7 @@ const eye=new T.Vector3()
 // Two meshes for the whole ring: all pots and all leaves.
 export function setOut(to:T.Object3D,c:Course,low:boolean,feet:Foot[]=feetOf(c)){
  const site=c.circuit?.site??0,plants=feet.flatMap(f=>f.plants);if(!plants.length)return
- const own=loadsOf(site),which=(a:Pick<Plant,'g'|'load'>)=>(a.load??a.g.num)%own.length,every=own.map(f=>grown(site,low,f)),sum=(k:keyof Forms,n:'index'|'position')=>every.reduce((t,forms)=>t+roles.reduce((s,r)=>s+forms[r][k].reduce((q,g)=>q+(n==='index'?g.index!.count:g.getAttribute('position').count),0),0),0)
+ const usual=loadsOf(site),own=plants.some(p=>(p.load??0)>=usual.length)?[...usual,...lorry[site]??[]]:usual,which=(a:Pick<Plant,'g'|'load'>)=>a.load===undefined?a.g.num%usual.length:a.load%own.length,every=own.map(f=>grown(site,low,f)),sum=(k:keyof Forms,n:'index'|'position')=>every.reduce((t,forms)=>t+roles.reduce((s,r)=>s+forms[r][k].reduce((q,g)=>q+(n==='index'?g.index!.count:g.getAttribute('position').count),0),0),0)
  const cloth=greens(low),leaves=new T.BatchedMesh(plants.length,sum('leaf','position'),sum('leaf','index'),cloth.lit),pots=new T.BatchedMesh(plants.length,sum('pot','position'),sum('pot','index'),potMaterial(site,low))
  const both=[leaves,pots] as const,ids=every.map(forms=>new Map(roles.map(r=>[r,forms[r].leaf.map((g,i)=>[leaves.addGeometry(g),pots.addGeometry(forms[r].pot[i])] as const)])))
  // Under white lamps from four sides no leaf shades another, and in the photographs of those nights they are darker than ours were.
