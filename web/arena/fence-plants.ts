@@ -853,6 +853,8 @@ function model(g:G,role:Role,f:Florist){
  // Leaf between the flowers here: a small thing that is white all over looks like a stone.
  if(role==='low'){const y=vessel(k,f.pot,f.paint,'tray'),q=habits[f.low as Exclude<Bloom,'hydrangea'>];mound(g,y,.20,.095,.15,true,{...q,s:q.s*.80,up:q.up&&q.up*.66,ls:q.ls*.8,n:round(q.n*.52*less),ln:round((q.ln??190)*1.9)},second);return}
  if(role==='ball'){ball(g,0,.255,0,.27);if(!k.low)ball({...g,k:new Craft(true,1,.1)},0,.255,0,.262);k.rod(M('bark',0x5d4a38,{wear:.1}),[0,-.03,0],[0,.12,0],.03,.026,6);return}
+ // La Baule: whatever grows stands in a tub of boards, nothing lies on the lawn (0212, 0019, 0491).
+ if(f.pot==='staves'&&(role==='bush'||role==='filler')){const y=vessel(k,f.pot,f.paint,role==='bush'?'round':'small');at(g,y-.05,q=>role==='bush'?bush(q,f,main):fillers[f.filler](q));return}
  if(role==='bush'){bush(g,f,main);return}
  if(role==='stems'){stems(g,f,f.colours[1]?second:main,vessel(k,f.pot,f.paint,'small'));return}
  if(role==='spill'){const y=vessel(k,f.pot,f.paint,'long');f.mass==='hydrangea'?hy(y,.46,.21,.20,main,.8):mound(g,y,.45,.17,.19,true,{...rare(habits[f.mass]),n:round(habits[f.mass].n*.8*less)},main);over_(g,y,main);return}
@@ -959,7 +961,7 @@ export function setOut(to:T.Object3D,c:Course,low:boolean,feet:Foot[]=feetOf(c))
  plants.forEach((a,i)=>{
   const f=own[which(a)],[n,k]=ids[which(a)].get(a.role)!.at(-1)!,tall=a.size*(.93+.16*((a.tone*7.3)%1));for(const [o,g] of [[leaves,n],[pots,k]] as const){o.addInstance(g);o.setMatrixAt(i,m.compose(p.set(a.x,a.up??(a.role==='ball'?-.02:0),-a.v),q.setFromAxisAngle(up,a.yaw),s.set(a.size,/* A crown on a stem has its heart and its stem among the pots: with the leaves alone a hand lower, a tree was bald on top. */o===leaves||a.role==='ball'||a.role==='tall'?tall:a.size,a.size)))}
   // Two greens, and no two plants quite the same.
-  const g=a.role==='ball'?a.tone<.52?f.greens[0]:f.greens[1]:a.role==='tall'&&f.tall==='palm'?.68:1,v=(.92+.16*((a.tone*13.7)%1))*g,warm=.06*(((a.tone*5.1)%1)-.5)+(g>1?.05:0)
+  const g=a.role==='ball'?a.tone<.52?f.greens[0]:f.greens[1]:a.role==='tall'&&f.tall==='palm'?.68:f.pot==='staves'&&(a.role==='tall'||a.role==='filler')?1.5:1,v=(.92+.16*((a.tone*13.7)%1))*g,warm=.06*(((a.tone*5.1)%1)-.5)+(g>1?.05:0)
   leaves.setColorAt(i,tint.setRGB(v*(1+warm),v,v*(1-warm*1.6)).multiply(a.role==='ball'||a.role==='tall'?clipped:under));a.role==='ball'?pots.setColorAt(i,tint):pots.setColorAt(i,tint.setScalar(.90+.14*((a.tone*3.3)%1)))
  })
  leaves.customDepthMaterial=cloth.cast;pots.customDepthMaterial=potShade;leaves.name='Plants at the fences';pots.name='Pots at the fences'
