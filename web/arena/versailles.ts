@@ -13,13 +13,15 @@ import {live} from './lived'
 import {strolls} from './real/passing'
 import {pool} from './masonry'
 import {Leaves} from './planters-leaves'
-import {Print} from './parts'
+import {Print,clear} from './parts'
 import type {Setting} from './places'
 import {hazed,type Mark} from '../landmarks'
 import type {Built,Stage} from './real/stage'
 import {flagpoles} from './real/poles'
+import {pavilion,type Tent} from './real/pavilion'
 import {walk} from './real/terrace'
 import {Tiers,alu,black,galv,night} from './real/tiers'
+import {works} from './real/works'
 import {paint,settle} from './surfaces'
 import {Cloths} from './versailles-cloth'
 import {garden,lapping} from './versailles-garden'
@@ -170,12 +172,38 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
  }
  // ---- what stands in the corners: the two storeys of glass for the guests, long tents, the kitchen with its red roof
  {
-  const white=paint('canvas',0xf3f3ef),pane=paint('glass',0x31424c),frame=paint('sheet',0xe9ebea)
-  const f=new Face(b,51.6,0,80.5,PI+.62),h=7.4;f.box(paint('sheet',0xdfe2e2),-6.2,6.2,0,h,-13,0,'b');for(const v of [.5,3.9])for(let k=0;k<8;k++)f.box(pane,-5.9+k*1.49,-5.9+k*1.49+1.32,v,v+2.75,0,.05,'k');for(let k=0;k<=8;k++)f.box(frame,-6.05+k*1.49-.06,-6.05+k*1.49+.06,0,h,.0,.12,'b')
-  cloth.quad(f.at(-6.2,3.3,.14),f.at(6.2,3.3,.14),f.at(6.2,3.95,.14),f.at(-6.2,3.95,.14),'wall',2);cloth.quad(f.at(-6.4,h-.1,.16),f.at(6.4,h-.1,.16),f.at(2.6,h+2.1,.16),f.at(-2.6,h+2.1,.16),'gable')
-  for(const s of [-1,1]){b.leaf(white,f.at(s*6.5,h-.15,.3),f.at(s*6.5,h-.15,-13.2),f.at(0,h+2.55,-13.2),f.at(0,h+2.55,.3))}
-  const tent=(x:number,z:number,yaw:number,w:number,l:number,h:number)=>{const t=new Face(b,x,rise(x,z),z,yaw);t.box(white,-w/2,w/2,0,h,-l,0,'tb');for(const s of [-1,1])b.quad(white,...(s>0?[t.at(w/2+.15,h,.1),t.at(w/2+.15,h,-l-.1),t.at(0,h+w*.2,-l-.1),t.at(0,h+w*.2,.1)]:[t.at(-w/2-.15,h,-l-.1),t.at(-w/2-.15,h,.1),t.at(0,h+w*.2,.1),t.at(0,h+w*.2,-l-.1)]) as [P3,P3,P3,P3]);for(const o of [.02,-l-.02])b.tri(white,...(o>0?[t.at(-w/2,h,o),t.at(w/2,h,o),t.at(0,h+w*.2,o)]:[t.at(w/2,h,o),t.at(-w/2,h,o),t.at(0,h+w*.2,o)]) as [P3,P3,P3]);for(let o=-2.5;o>-l;o-=5)for(const s of [-1,1])t.box(frame,s*w/2-.05,s*w/2+.05,0,h,o-.05,o+.05,'b')}
-  tent(-46.2,73.4,.03,9.5,25,3.4);tent(58.6,91,.62,6,9,2.7);tent(-20,120,PI/2,20,24,4);tent(26,121,PI/2,18,14,3.6)
+  const frame=paint('sheet',0xe9ebea),w=works(stage,71)
+  // The house of the reporters on two floors (photograph 0190): twelve panes to a storey between white posts, a band of the pattern before the floor,
+  // a round roof of cloth with the name on its gable. Upstairs desks with screens stand along the glass, downstairs one waits and is waited for.
+  {
+   const {k}=w,B=k.b,V=3.72,E=3.35,R=2.35,h=V+E,W=6.2,D=13,f=new Face(B,51.6,0,80.5,PI+.62),c=f.at(0,0,-D/2),N=low?6:12,pw=2*W/N,sheet=paint('sheet',0xdfe2e2),post=paint('steel',0xf0f1ef),dark=paint('fibre',0x1b1d20)
+   pavilion(k,{x:c[0],z:c[2],yaw:f.yaw-PI/2,ground:V,long:D,wide:2*W,eave:E,rise:R,shape:'arch',bay:4.4,over:.2,sides:[['white','white','glass'],'open',['glass','white','white'],'white'],gable:['white','white'],tones:[0xf1f1ec,0xebebe5,0xf4f3ee],folds:.8,inner:0xb4b5b0,under:false})
+   f.box(paint('timber',0x8d877c),-W,W,V-.04,V+.05,-D,-.02,'b');f.box(sheet,-W,W,2.96,V-.04,-D,-.03,'');f.box(paint('concrete',0x9a978f),-W,W,0,.10,-D,0,'b')
+   // Walls: behind the first bay of glass white panels as one bolts them together, each with a dark line round it.
+   f.box(sheet,-W,W,0,V,-D-.02,-D+.05,'b');for(const s of [-1,1]){const g=f.turned(s*W,0,-D/2,s*PI/2);for(let i=0;i<8;i++){const a=(s>0?1:-1)*(D/2-2.6)-(s>0?1:-1)*(i+1)*(D-2.6)/8,e=a+(s>0?1:-1)*((D-2.6)/8);g.box(sheet,min(a,e)+.012,max(a,e)-.012,.02,2.94,-.05,.0,'b')}g.box(paint('fibre',0x6f7475),s>0?-D/2:-D/2+2.6,s>0?D/2-2.6:D/2,.02,2.94,-.06,-.03,'b');for(const q of [0,1]){const m=(s>0?1:-1)*(D/2-.65-1.3*q);clear(k.glass,...g.at(m,1.52,-.05),1.2,2.84,g.yaw);g.box(post,m-.65,m-.57,0,2.96,-.09,.02,'b')}}
+   for(const [v0,v1] of [[.10,2.96],[V+.05,h-.05]] as const){
+    for(let i=0;i<=N;i++)f.box(post,-W+i*pw-.05,-W+i*pw+.05,v0,v1,-.10,.03,'b');for(let i=0;i<N;i++)clear(k.glass,...f.at(-W+(i+.5)*pw,(v0+v1)/2,-.05),pw-.1,v1-v0,f.yaw)
+    f.box(post,-W,W,v0,v0+.07,-.09,.03,'b');f.box(post,-W,W,v1-.07,v1,-.09,.03,'')
+   }
+   // Two leaves of the front open, with long handles; a mat before them.
+   for(const u of [-pw/2,pw/2])B.pipe(paint('zinc',0xa8adb0),[f.at(u*.18,.95,.03),f.at(u*.18,.95,.09),f.at(u*.18,1.4,.09),f.at(u*.18,1.4,.03)],.014,5);f.box(paint('canvas',0x3a3d3f),-1.2,1.2,.0,.02,.05,1.1,'b')
+   // Within: a wall across, a door in it with the green sign over it, a cooler, lamps in the ceiling.
+   for(const [v0,v1] of [[.1,2.95],[V+.05,h]] as const){f.box(paint('render',0xcfd1ce),-W+.05,W-.05,v0,v1,-5.9,-5.8,'b');f.box(dark,1.6,2.5,v0,v0+2.05,-5.8,-5.78,'k');f.box(paint('sheet',0x2f9a62),1.85,2.25,v0+2.12,v0+2.28,-5.8,-5.77,'k');f.box(paint('sheet',0xe5e6e3),-3.6,-2.9,v0,v0+1.75,-5.75,-5.3,'b');f.box(dark,-3.52,-2.98,v0+1.15,v0+1.55,-5.3,-5.285,'k');for(const u of [-4,-1.3,1.3,4])f.box(paint('fibre',0xf6f6f2),u-.6,u+.6,v1-.05,v1-.02,-3.2,-2.6,'')}
+   {const top=V+.79,wood=paint('timber',0xb9b2a4);f.box(wood,-W+.3,W-.3,top-.04,top,-1.15,-.45);for(let i=0,n=low?5:9;i<n;i++){const u=-W+.9+(2*W-1.8)*i/(n-1),q=f.at(u,V+.05,-1.55-.12*(i%2));if(!low){f.box(dark,u-.26,u+.26,top+.10,top+.42,-.72,-.69);f.box(dark,u-.05,u+.05,top,top+.12,-.74,-.68);f.box(dark,u-.03,u+.03,V+.05,top-.04,-1.1,-1.04)}
+     if(i%4!==2)k.person(q[0],q[1],q[2],true,f.yaw+.3*(((i*.618)%1)-.5));else if(!low){f.box(dark,u-.24,u+.24,V+.46,V+.53,-1.8,-1.35);f.box(dark,u-.22,u+.22,V+.56,V+1.05,-1.86,-1.80);f.box(dark,u-.03,u+.03,V+.1,V+.46,-1.6,-1.54)}}}
+   for(let i=0,n=low?3:7;i<n;i++){const u=-W+1.2+1.62*i+.4*((i*.618)%1),q=f.at(u,.1,-.9-2.6*((i*.382)%1));k.person(q[0],q[1],q[2],i%3===1,f.yaw+2.2*(((i*.754)%1)-.5))}
+   // The flight of steps inside, seen through the glass at the right.
+   for(let i=0;i<(low?5:14);i++)f.box(paint('steel',0x2f7f86),W-1.5,W-.4,.1+V*(i+1)/15-.05,.1+V*(i+1)/15,-1.2-.27*i-.27,-1.2-.27*i,'');for(const u of [W-1.52,W-.4])B.bar(paint('steel',0x2f7f86),f.at(u,.1,-1.1),f.at(u,V,-5.1),.05,.22)
+   B.pipe(paint('steel',0xb9bdbd),[f.at(-W-.4,0,-7),f.at(-W-.4,h+4.6,-7)],.03,5);for(const v of [2.4,3.2,4.0])B.bar(paint('steel',0xb9bdbd),f.at(-W-.75,h+v,-7),f.at(-W-.05,h+v,-7),.02,.02)
+   k.shades.push((X,Y,Z)=>{const dx=X-f.x,dz=Z-f.z,C=cos(f.yaw),S=sin(f.yaw),u=C*dx-S*dz,o=S*dx+C*dz;return abs(u)<W-.02&&o<-.13&&o>-D+.04&&Y>.05&&Y<h-.02?.16+.62*Math.exp(o/2.2):undefined})
+   cloth.quad(f.at(-W-.05,2.92,.14),f.at(W+.05,2.92,.14),f.at(W+.05,V+.10,.14),f.at(-W-.05,V+.10,.14),'wall',2)
+   const n=low?8:18,G=R+.1,line:[number,number][]=[[0,0],[2*W+.3,0]];for(let i=0;i<=n;i++){const t=1-2*i/n;line.push([W+.15+(W+.15)*t,.12+G*(1-abs(t)**2.25)])}const o=f.at(-W-.15,h-.12,.26),d=f.way(1,0);cloth.plane(o,[d[0],d[2]],2*W+.3,G+.14,'gable',line)
+  }
+  // Hired tents: portals every five metres, cloth welded from lengths and lapped at the posts, some of it older than the rest. The one at the corner
+  // stands with its foot at the sand and has two bays open, one sees the dark in it and the posts (photographs 0127 and 0191).
+  const tent=(x:number,z:number,yaw:number,wide:number,long:number,eave:number,sides:Tent['sides'],near=false)=>{const at=new Face(b,x,0,z,yaw).at(0,0,-long/2);pavilion(w.k,{x:at[0],z:at[2],yaw:yaw-PI/2,ground:rise(x,z),long,wide,eave,rise:wide*.2,sides,tones:[0xf1f1ec,0xe9e9e2,0xf4f3ee],folds:near?.9:0,welds:near,inner:0x8f908b,under:false})}
+  tent(-46.2,73.4,.03,9.5,25,3.4,['white','open',['white','open','white','window','white'],['white','open']],true);tent(58.6,91,.62,6,9,2.7,['white','white',['open','white'],['open']]);tent(-20,120,PI/2,20,24,4,['white','white','window','white']);tent(26,121,PI/2,18,14,3.6,['white','white','window','white'])
+  w.end('Tents')
   {const k=new Face(b,-60.5,rise(-60,88),84,PI*.93);k.box(paint('sheet',0x7a1f1d),-3.2,3.2,0,2.6,-6,0,'b');k.box(paint('canvas',0xc4312b),-3.4,3.4,2.75,2.85,0,3.6);for(const u of [-3.2,3.2])k.box(frame,u-.04,u+.04,0,2.75,3.4,3.48,'b')}
  }
  // ---- along the rail: photographers on stools, loudspeakers, the crew that rakes and carries, a camera on wheels
