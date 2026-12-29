@@ -242,8 +242,8 @@ function hedges(s:Stage){
   if((mid>4.4+R||mid<-7.4-R)&&r(i,5)>.08){const p=g.at(u+R,0,-(1.95+.40*r(i,4)));wild.push({x:p[0],z:p[2],from:1.5,h,r:R,deep:[.72,.55,.58][kind],yaw,kind,seed:i*17+5})}
   u+=2*R*(.80+.12*r(i,8))+(r(i,9)<.55?0:1.1*r(i,10))}
  thicket(aside(s),wild,[
-  {twig:'bayT',s:.36,dense:150,tint:[1.02,1.34,.72],young:[1.62,1.90,.78],heart:0x25391a,masses:3.4,shoots:5,name:'Laurel before the terrace'},
-  {twig:'boxT',s:.30,dense:170,tint:[.78,1.02,.70],young:[1.20,1.45,.80],heart:0x1d2c14,masses:2.6,shoots:7,name:'Viburnum before the terrace'},
+  {twig:'bayT',s:.36,dense:150,tint:[1.02,1.34,.72],young:[1.62,1.90,.78],heart:0x3a5824,masses:3.4,shoots:5,name:'Laurel before the terrace'},
+  {twig:'boxT',s:.30,dense:170,tint:[.78,1.02,.70],young:[1.20,1.45,.80],heart:0x2c421f,masses:2.6,shoots:7,name:'Viburnum before the terrace'},
   {twig:'oliveT',s:.34,dense:165,tint:[1.16,1.34,1.20],young:[1.50,1.70,1.45],heart:0x3a4634,masses:3.0,shoots:9,name:'Germander before the terrace'}],s.low)
 }
 function ground(k:Work,s:Stage){
