@@ -2,6 +2,7 @@
 // a horse box and a jeep against the wall, four masts that lean over the ring, the second stand and the hall behind.
 import {pieces} from './real/pieces'
 import * as T from 'three'
+import {lamp} from '../bulbs'
 import {glazing,pane as room} from '../glazing'
 import {group} from '../mesh'
 import {hurdles} from './athens-bank'
@@ -155,6 +156,21 @@ function hall(b:Body,low:boolean){
 }
 // Which nations the photographs show there, counted from the gate.
 const visitors=['FRA','ITA','BEL','AUT','IRL','GER','POL'] as const
+// The lane from the stables after dark: lamps in cages on the high wall, their cable in a tube, and a mast on wheels with four heads
+// and its generator, as it is hired for a week. web/light/floods.ts gives their light.
+function dusk(s:Stage,b:Body){
+ const {low}=s,bulbs=group(s.root),grey=paint('zinc',0x9a9e9f),dark=paint('steel',0x2c2f31),x=29.83
+ for(const z of [85.4,94.6,104.2]){b.slab(grey,x+.05,3.42,z,.10,.22,.34,'l');b.slab(dark,x+.15,3.52,z,.14,.03,.36,'');lamp(bulbs,x+.14,3.42,z,.07,.13,.25);if(!low)for(const u of [-.09,0,.09])b.pipe(dark,[[x+.09,3.33,z+u],[x+.2,3.33,z+u],[x+.2,3.5,z+u]],.006,3)}
+ b.pipe(grey,[[x+.03,3.72,83.2],[x+.03,3.72,104.2]],.016,low?3:5);if(!low)for(const z of [85.4,94.6,104.2])b.pipe(grey,[[x+.03,3.72,z],[x+.03,3.53,z]],.012,4)
+ const X=36.6,Z=91.2,a=PI/2+.2,c=cos(a),n=sin(a),at=(u:number,y:number,v:number):P3=>[X+u*c+v*n,y,Z-u*n+v*c],hood=paint('steel',0xd8a424)
+ const box=(m:T.Material,u:number,y:number,v:number,w:number,h:number,d:number)=>b.bar(m,at(u,y-h/2,v),at(u,y+h/2,v),w,d)
+ box(hood,0,.86,.1,1.02,.72,1.5);box(dark,0,.46,.1,.96,.10,1.7);box(dark,0,1.235,.1,1.05,.03,1.54);for(const e of [-1,1]){b.pipe(paint('fibre',0x17181a),[at(e*.56,.29,.15),at(e*.74,.29,.15)],.29,low?8:16,.29,true);b.pipe(grey,[at(e*.70,.29,.15),at(e*.752,.29,.15)],.15,low?6:10,.13,true)
+  b.quad(dark,...(e>0?[at(.515,.68,.7),at(.515,.68,.2),at(.515,1.02,.2),at(.515,1.02,.7)]:[at(-.515,.68,.2),at(-.515,.68,.7),at(-.515,1.02,.7),at(-.515,1.02,.2)]) as [P3,P3,P3,P3]);for(const v of [-.72,.95]){b.bar(grey,at(e*.5,.42,v),at(e*1.12,.42,v),.06,.06);b.pipe(grey,[at(e*1.12,.03,v),at(e*1.12,.7,v)],.025,low?4:6);b.slab(dark,...at(e*1.12,.02,v),.18,.03,.18,'b')}}
+ b.bar(grey,at(0,.4,-.6),at(0,.42,-1.7),.08,.08);b.pipe(grey,[at(0,.03,-1.55),at(0,.62,-1.55)],.03,low?4:6)
+ for(const [y0,y1,w] of [[.5,2.8,.13],[2.6,4.8,.10],[4.6,6.75,.07]] as const)b.bar(grey,at(0,y0,-.66),at(0,y1,-.66),w,w);b.bar(grey,at(-.75,6.72,-.66),at(.75,6.72,-.66),.06,.06)
+ for(const [i,u] of [-.66,-.24,.24,.66].entries()){const t=.12*(hash(i,9)-.5);b.bar(dark,at(u,6.86+t,-.74),at(u,7.12+t,-.70),.34,.12);const p=at(u,6.98+t,-.81);lamp(bulbs,p[0],p[1],p[2],.05,.2,.26)}
+ b.pipe(dark,[at(.1,1.3,-.6),at(.13,3.4,-.58),at(.08,5.2,-.6),at(.12,6.7,-.62)],.012,3)
+}
 export function yard(s:Stage,q:Signs){
  const {low}=s,b=new Body(),root=group(s.root),lit=s.night||s.evening;root.name='Yard of Markopoulo'
  judges(s,b,q);const wall=screen(s,b);store(b,low);arch(b,q,low)
@@ -197,6 +213,7 @@ export function yard(s:Stage,q:Signs){
   b.slab(paint('concrete',0xcfc6b3),x,y+.1,z,6.4,1,6.4,'b');b.pipe(grey,[A,[(A[0]+C[0])/2,(y+top)/2,(A[2]+C[2])/2],C],.62,low?8:16,.4);b.turn(grey,x,z,[[.95,y+.6],[.95,y+.74],[.64,y+.76]],low?8:16)
   if(!low){const l=(t:number,u:number,o:number):P3=>[A[0]+(C[0]-A[0])*t+u*sz*.7-o*sx*.7,A[1]+(C[1]-A[1])*t,A[2]+(C[2]-A[2])*t-u*sx*.7*-1-o*sz*.7];for(const u of [-.2,.2])b.pipe(zinc(),[l(.05,u,.85),l(.96,u,.68)],.022,4);for(let j=0;j<46;j++)b.bar(zinc(),l(.06+j*.0195,-.2,.85),l(.06+j*.0195,.2,.85),.03,.03,false)}
   return {x:x+sx*k*(H-y),z:z+sz*k*(H-y),h:H,pole:'none' as const,colour:0xaeb4b6,neck:.9,lamps:{cols:6,rows:9,gap:[.84,1.2] as const,size:.74},aim:[-sx*-14,-sz*-20] as const,dead:i===1?[17,33]:i===3?[8]:[],plain:true}})
+ dusk(s,b)
  b.into(root);pieces(settle(root,{cell:70}))
  const shafts=masts(s.root,list,{lit,low,level:s.night?1:.4})
  // Once their own lamps are the light, they throw no shade across the lawn.
