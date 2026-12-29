@@ -31,7 +31,7 @@ function judges(s:Stage,b:Body,q:Signs){
  // ---- the glass front. o: how far it stands out over the lawn at a height
  const X0=-5.75,X1=6.02,n=6,o=(y:number)=>z0-.38-.26*(y-y1),P=(x:number,y:number,e=0):P3=>[x,y,o(y)-e],pane=(m:T.Material,a:number,c:number,h0:number,h1:number,e=0)=>b.quad(m,P(a,h0,e),P(c,h0,e),P(c,h1,e),P(a,h1,e),[1,0,0])
  b.quad(paint('render',0xcfcdc5),[X1,y1,o(y1)],[X1,y1,z0],[X0,y1,z0],[X0,y1,o(y1)]);pane(F,X1,X0,y1,6.86)
- for(let i=0;i<n;i++){const a=X1+(X0-X1)*i/n-.1,c=X1+(X0-X1)*(i+1)/n+.1,g=.85+.35*hash(i,6);pane(navy,a,c,3.98,4.62,.03);b.hue=undefined
+ for(let i=0;i<n;i++){const a=X1+(X0-X1)*i/n-.1,c=X1+(X0-X1)*(i+1)/n+.1,g=.85+.35*hash(i,6);pane(navy,a,c,3.98,4.62,.075);b.hue=undefined
   // Behind it sit the judges and whoever keeps the time: glazing.ts looks into a room for each bay.
   for(const [h0,h1] of [[4.76,6.05],[6.18,6.78]] as const){const y=(h0+h1)/2,[x,,z]=P((a+c)/2,y,.035);room(rooms,[0x3d4a50,0x46555b,0x2f3a40][floor(3*hash(i,2))],x,y,z,a-c,h1-h0,.02);rooms.children[rooms.children.length-1].rotation.set(Math.atan(.26),PI,0,'YXZ')}}
  for(let i=0;i<=n;i++){const x=X1+(X0-X1)*i/n;b.bar(F,P(x,y1,.05),P(x,6.86,.05),.15,.1,false)}for(const y of [y1+.03,4.69,6.11,6.84])b.bar(F,P(X1,y,.05),P(X0,y,.05),.12,y<4?.16:.1,false)

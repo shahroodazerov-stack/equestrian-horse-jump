@@ -19,14 +19,14 @@ export const terraces:readonly Terrace[]=[
  {r0:293.67,r1:296.9,y:11.85,foot:9.92,blocks:[[-3.40,-1.80],[-1.50,-.14],[.18,2.84],[3.12,4.46],[4.82,6.40]]}]
 export const onTerrace=(a:number,r:number)=>terraces.some(t=>r>t.r0-.1&&r<t.r1+.1&&t.blocks.some(([p,q])=>a>p-.12&&a<q+.12))||r>290.5&&a>-3.35&&a<6.35&&terraces[1].blocks.some(([p,q])=>a>p-.12&&a<q+.12)
 export function terracesOf(s:Stage,b:Body,panes:T.Group,q:Signs){
- const {low}=s,red=paint('render',0xd4622a),deck=paint('concrete',0xa09a90),post=paint('zinc',0xd5d8d6),tops:[number,number,number,number,number?][]=[],yellow:[number,number,number,number,number?][]=[],seats:[number,number,number,number,number?][]=[]
+ const {low}=s,red=paint('render',0xd25c08),deck=paint('concrete',0xa09a90),post=paint('steel',0xeceee9),tops:[number,number,number,number,number?][]=[],yellow:[number,number,number,number,number?][]=[],seats:[number,number,number,number,number?][]=[]
  for(const [k,t] of terraces.entries())for(const [i,[p,c]] of t.blocks.entries()){
   const L=(c-p)*PI/180*t.r0,n=max(1,round(L/(low?6:2.6))),P=(u:number,y:number,r:number)=>bent(p+(c-p)*u,y,r)
   for(let j=0;j<n;j++){const u=j/n,v=(j+1)/n,g=.93+.12*hash(j+7*i,k);b.hue=[g,g,g];b.quad(red,P(u,t.foot-.05,t.r0),P(v,t.foot-.05,t.r0),P(v,t.y,t.r0),P(u,t.y,t.r0),[1,0,0]);b.hue=undefined;b.quad(deck,P(u,t.y,t.r0),P(v,t.y,t.r0),P(v,t.y,t.r1),P(u,t.y,t.r1))}
   // The sides follow the steps down.
   b.quad(red,P(0,t.foot-.05,t.r1),P(0,t.foot-.05,t.r0),P(0,t.y,t.r0),P(0,t.y,t.r1),[1,0,0]);b.quad(red,P(1,t.foot-.05,t.r0),P(1,t.foot-.05,t.r1),P(1,t.y,t.r1),P(1,t.y,t.r0),[1,0,0])
   // Sheets of glass in clips between square posts, and round the corners a yard back.
-  const m=max(2,round(L/1.28)),r=t.r0+.07,w=L/m;for(let j=0;j<=m;j++){const o=P(j/m,t.y,r);b.slab(post,o[0],o[1]+.55,o[2],.05,1.12,.05,'')}
+  const m=max(2,round(L/1.28)),r=t.r0+.07,w=L/m;for(let j=0;j<=m;j++){const o=P(j/m,t.y,r);b.slab(post,o[0],o[1]+.55,o[2],.065,1.14,.065,'')}
   for(let j=0;j<m;j++){const o=P((j+.5)/m,t.y+.60,r);clear(panes,o[0],o[1],o[2],w-.10,.92,facing(p+(c-p)*(j+.5)/m))}
   for(const u of [0,1])for(const e of [1.1,2.2]){const o=P(u,t.y,r+e);b.slab(post,o[0],o[1]+.55,o[2],.05,1.12,.05,'');const h=P(u,t.y+.60,r+e-.55);clear(panes,h[0],h[1],h[2],1,.92,facing(p)+PI/2)}
   // ---- tables: one row of them, more where the bar is not
@@ -52,7 +52,7 @@ export function terracesOf(s:Stage,b:Body,panes:T.Group,q:Signs){
    for(const h of [.95,.5])b.pipe(line,[bent(mid+o*land,h,273.25),bent(mid+o*far,1.5+h,273.25)],.024,low?3:5);for(let j=0;j<4;j++){const u=mid+o*(land+(far-land)*j/3),y=1.5*j/3;b.pipe(line,[bent(u,y,273.25),bent(u,y+.95,273.25)],.022,low?3:5)}}}
 }
 // What the roof leaves of the light for whoever sits under it: a third by day, all of it once the lamps are on.
-export const shadeOf=(s:Stage,k=1)=>s.night?.84*k*k:s.evening?.80*k:.54*k
+export const shadeOf=(s:Stage,k=1)=>s.night?.84*k*k:s.evening?.80*k:.36*k
 // Boards on the lawn side of the rail before the middle of the stand, tied on with wire, no two at the same height.
 export function boards(b:Body,q:Signs){
  const back=paint('fibre',0xc9cbc8),R=rail-.10;let z=-17.2;const list:readonly (readonly [string,number])[]=[['teal',3.7],['white',3.7],['navy',3.5],['navy',3.5],['',2.9],['navy',3.5],['navy',3.5],['purple',5.6],['taverna',3.7],['wine',3.5],['green',3.7],['oil',3.7]]
