@@ -88,8 +88,9 @@ export function trees(){
  const list:(Omit<Plant,'y'>&{up?:number})[]=[],r=rand(1932),d=()=>0,put=(kind:Plant['kind'],name:string,s:number,t:number,h:number,w:number,tint:number,lean=0)=>{const [x,z]=at(s,t);list.push({kind,name,x,z,h,w:w/2,yaw:r()*6.283,tint,lean,up:0,dye:hue[kind]});return d}
  // The two broad ones on the side of the public stand before the wood and are nearly black against the light.
  cypresses.forEach(([s,t,h,w,n])=>{put('cypress',n,s,t,h,w,1.02+.32*r());if(h>26&&s>0)list.at(-1)!.dye=h>29?[.34,.37,.24]:[.50,.56,.42]})
+ // On the side of Raffaello the crowns run into each other, half as wide again as they are where the lawns behind the clock house begin.
  const P=['roman5','roman1','roman4','roman0'],O=['oak1+','oak0+','oak2+']
- for(let i=0;i<pines.length;i+=4){const [s,t,q,h]=pines.slice(i,i+4),n=h>21.5?(i/4)%2?'roman0':'roman2':h<15.5?(i/4)%2?'roman3':'roman4':P[(i/4)%4];put('pine',n,s,t,h*(.94+.08*r()),2.42*q,.86+.26*r())}
+ for(let i=0;i<pines.length;i+=4){const [s,t,q,h]=pines.slice(i,i+4),n=h>21.5?(i/4)%2?'roman0':'roman2':h<15.5?(i/4)%2?'roman3':'roman4':P[(i/4)%4];put('pine',n,s,t,h*(.94+.08*r()),(t<-44?3.05:2.62)*q,.86+.26*r())}
  for(let i=0;i<oaks.length;i+=4){const [s,t,q,h]=oaks.slice(i,i+4);put('olive',O[(i/4)%3],s,t,h*(.94+.12*r()),2*q,.40+.22*r())}
  for(let i=0;i<fresh.length;i+=4){const [s,t,q,h]=fresh.slice(i,i+4);put('olive',['maple2+','maple1+','oak2+','maple2+'][(i/4)%4],s,t,h*(.94+.14*r()),2*q,.78+.40*r());list.at(-1)!.dye=[1.62,1.66,.94]}
  // Across the road stand planes and limes in fresh green, holm oaks between them, and flat crowns of pines look over them here and there.
