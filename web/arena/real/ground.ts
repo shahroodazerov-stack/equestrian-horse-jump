@@ -46,7 +46,7 @@ function material(){
     // Grass: the scan of a lawn, longer and drier where nobody mows it, with clover and seed heads.
     vec3 mean=vec3(.1376,.2424,.0239),a=texture2D(turfPic,q*.62).rgb,b=texture2D(turfPic,vec2(q.x*.777+q.y*.629,q.y*.777-q.x*.629)*.23+.3).rgb;
     float grain=mix(dot(a/mean,vec3(.3,.6,.1)),dot(b/mean,vec3(.3,.6,.1)),.35),patch_=n2(q*.21+3.)*.55+n2(q*.83)*.3+n2(q*2.9)*.15;
-    vec3 green=mix(grass_,dry_,smoothstep(.42,.78,patch_+.35*(big-.5)))*mix(.12+.88*grain,.42+.58*grain,away)*(.78+.44*big);
+    vec3 green=mix(grass_,dry_,smoothstep(.42,.78,patch_+.35*(big-.5)))*mix(.12+.88*grain,.42+.58*grain,away)*(.78+.44*big)*mix(1.,.70+.60*n1,away*.8);
     green*=mix(vec3(1.),vec3(.72,.86,.62),smoothstep(.58,.70,n2(q*.55+19.))*.55);
     green=mix(green,green*vec3(1.5,1.35,1.05),smoothstep(.80,.93,fine*.5+n2(q*6.1+4.)*.5)*(1.-away)*.6);
     // Needles, dust and thin turf below the crowns. Tufts stand up through it.

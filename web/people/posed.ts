@@ -227,7 +227,7 @@ ${crowdLight}
   standing.forEach((s,j)=>{if(pass&&roofed.has(s))return;ball.center.set(s.x,s.y+.92,s.z);if(!planes.intersectsSphere(ball))return;const all=runs[own[j]],[at,many]=all[Math.min(all.length-1,level(hypot(s.x-e[12],s.y+1.5-e[13],s.z-e[14])*zoom))];row[n]=j;mesh._multiDrawStarts[n]=at;mesh._multiDrawCounts[n]=many;tri+=many/3;n++})
   mesh._multiDrawCount=n;mesh._indirectTexture=ids[pass];ids[pass].needsUpdate=true;return [n,tri]
  }
- mesh.onBeforeRender=(_r,_s,eye)=>{const zoom=eye instanceof T.PerspectiveCamera?2.7475/eye.projectionMatrix.elements[5]:1;[cost.people,cost.triangles]=choose(0,eye,d=>d<5.5?0:d<14?1:2,zoom)}
+ mesh.onBeforeRender=(_r,_s,eye)=>{const zoom=eye instanceof T.PerspectiveCamera?2.7475/eye.projectionMatrix.elements[5]:1;[cost.people,cost.triangles]=choose(0,eye,d=>d<5.5?0:d<14?1:d<36?2:3,zoom)}
  mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{let top:T.Object3D=mesh;while(top.parent)top=top.parent;roofed.look(top,sun);cost.shadow=choose(1,sun,()=>3,1)[1]}
  g.addEventListener('dispose',()=>{posts.dispose();depth.dispose();for(const t of [...ids,mesh._matricesTexture])t.dispose()})
  return mesh

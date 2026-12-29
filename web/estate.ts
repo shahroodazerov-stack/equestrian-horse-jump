@@ -669,6 +669,7 @@ ${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one
  }
  for(const p of region.plants??[])if(!low||p.kind!=='scrub')plan.push({...p,y:p.on??p.at??lie(p.x,p.z)+(p.up??0)-.12})
  if(!low)for(const p of region.uphill?.(d.far)??[])plan.push({...p,y:p.at})
+ if(region.greens)for(const p of plan)if(!p.dye)p.dye=region.greens(p.x,p.z)
  if(d.marks?.some(m=>m.k==='rock'))theRock(root,sheet,low,night||evening,murk,plan,(x,z)=>lie(x,z))
  const stir=landmarks(root,region.mark?(d.marks??[]).flatMap(m=>region.mark!(m)??[]):d.marks??[],{sun:axis,murk},sheet,low,night||evening)
  if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half,region.quay),low,region.parasols,region.hut_??0)

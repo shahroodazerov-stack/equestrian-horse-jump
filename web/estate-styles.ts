@@ -23,7 +23,7 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  // The green of its conifers beside the scans, which were made in autumn.
  needles?:readonly [number,number,number],
  // At night, behind a ring whose floods are shut off from it, the wood is a dark shape: what share of its colour is left.
- gloom?:number,
+ gloom?:number,/* The green of every surveyed tree by where it stands, for woods that were studied tree by tree. */greens?:(x:number,z:number)=>readonly [number,number,number],
  // Ground steeper than `steep` inside the box [x0,z0,x1,z1] is overgrown, a plant every `gap` metres.
  thickets?:{box:readonly [number,number,number,number],gap:number,steep:number,over?:number,spires?:number,low?:readonly string[],/* How light its leaves are in each colour, 1 where nothing is said. */dye?:readonly [number,number,number],
   // Only on the higher presets.
