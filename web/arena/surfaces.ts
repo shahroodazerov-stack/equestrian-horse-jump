@@ -13,6 +13,7 @@
 import * as T from 'three'
 import {bake,finishing} from '../mesh'
 import {picture} from '../view/textures'
+import {farDeep} from '../sun-shadow'
 
 const {max,min,hypot,atan2,sin,cos,round,abs,sqrt}=Math
 type Look={
@@ -338,7 +339,17 @@ function made(low:boolean){
     float skim_=pow(1.-saturate(dot(normal,geometryViewDir)),5.);reflectedLight.indirectSpecular=mix(over_,c_*mix(.40,1.,skim_)*vOpen,r_.y<top_+e_?1.:0.);
     }
    }
-   if(kind_==${names.indexOf('canvas')})reflectedLight.directDiffuse+=directionalLights[0].color*max(0.,-dot(nonPerturbedNormal,directionalLights[0].direction))*diffuseColor.rgb*vec3(.27,.268,.255);
+   if(kind_==${names.indexOf('canvas')}){
+    float through_=max(0.,-dot(nonPerturbedNormal,directionalLights[0].direction));
+    // Not if something stands before what hangs: the cloths of the tables glowed far back under a roof. Looked up a third of a metre nearer to
+    // the sun, so that no cloth lies in its own shadow. A roof is left alone. The low sun grazes it, and the steps of the map were teeth on it.
+    #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
+    vec3 before_=vDirectionalShadowCoord[ 1 ].xyz;before_.z-=.35/${farDeep}.;
+    float hangs_=1.-smoothstep(.25,.5,abs(inverseTransformDirection(nonPerturbedNormal,viewMatrix).y));
+    if(through_*hangs_>0.&&directionalLights[ 1 ].color.g<=0.&&all(greaterThan(before_,vec3(0.)))&&all(lessThan(before_,vec3(1.))))through_*=mix(1.,texture2DCompare(directionalShadowMap[ 1 ],before_.xy,before_.z),hangs_);
+    #endif
+    reflectedLight.directDiffuse+=directionalLights[0].color*through_*diffuseColor.rgb*vec3(.27,.268,.255);
+   }
    #if defined(USE_LIGHT_PROBES)
    // On a wet day the whole sky comes through a roof of cloth. Without the sun the white one in Dublin was slate from below.
    if(kind_==${names.indexOf('canvas')})reflectedLight.directDiffuse+=RECIPROCAL_PI*.46*(1.-smoothstep(.8,2.4,directionalLights[0].color.g))*max(vec3(0.),getLightProbeIrradiance(lightProbe,-nonPerturbedNormal))*max(0.,-inverseTransformDirection(nonPerturbedNormal,viewMatrix).y)*diffuseColor.rgb;
