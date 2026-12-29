@@ -214,7 +214,10 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
     float aim=clamp(seen,-1.3,1.3),turned=aim*mix(.24,${seated?'.66':'.80'},whole)*reach+own_.z,view=atan(dot(eye,right),dot(eye,facing));
     float rest_=-n0.z*flip,gaze=turned+clamp(mix(rest_,aim-turned,min(1.,reach))+own_.w,-1.02,1.02);
     float a=(mod(view-turned+3.14159265,6.2831853)-3.14159265)*flip,h=(mod(view-gaze+3.14159265,6.2831853)-3.14159265)*flip-n0.z;
-    across=normalize(cross(vec3(0.,1.,0.),eye));ahead=eye;
+    across=normalize(cross(vec3(0.,1.,0.),eye));
+    // The pictures were taken from straight in front. Whoever looks down from the top of a stand sees caps, crowns of hats and shoulders, and
+    // the high sun lies on them: the slopes in the picture lean back by the angle at which it is seen.
+    ahead=normalize(eye+vec3(0.,clamp((cameraPosition.y-place.y-1.)/max(1.,distance(cameraPosition.xz,place.xz)),0.,.85),0.));
     ${seated?`float turn=clamp(a/.50615+2.,0.,4.),i0=min(3.,floor(turn)),i1=i0+1.,w=turn-i0,turnH=clamp(h/.50615+2.,0.,4.),j0=min(3.,floor(turnH)),j1=j0+1.,wH=turnH-j0;`
      :`float turn=mod(a/.785398+8.,8.),i0=floor(turn),i1=mod(i0+1.,8.),w=turn-i0,turnH=mod(h/.785398+8.,8.),j0=floor(turnH),j1=mod(j0+1.,8.),wH=turnH-j0;`}
     w=smoothstep(.22,.78,w);wH=smoothstep(.22,.78,wH);
@@ -276,7 +279,7 @@ ${crowdLight}${paleHeads}${crewShirt}${trousersGL}
     // on dark wool, so skin grows a little stronger with the distance. Cloth does not: that made confetti of a stand.
     diffuseColor.rgb=max(vec3(.004),mix(vec3(dot(body,vec3(.2126,.7152,.0722))),body,1.+mix(.16,-.04,r_.z)*smoothstep(16.,60.,around.w)));`)
    .replace('#include <normal_fragment_maps>',`
-    normal=normalize((viewMatrix*vec4(normalize(across*form.x+vec3(0.,form.y,0.)+ahead*form.z),0.)).xyz);`)
+    normal=normalize((viewMatrix*vec4(normalize(across*form.x+cross(ahead,across)*form.y+ahead*form.z),0.)).xyz);`)
    .replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+crowdLit)
   if(!shower)return
   // Hair and shoulders are dark with water and shine a little. Under an umbrella there is less sky.

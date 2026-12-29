@@ -73,5 +73,7 @@ export const skirts:Record<string,readonly [number,number,string]>={
  'cypress9':[9.93,4.08,'0zzzzzzzzzzz04zzzzzzzzzz03zzzzzzzzzz03gzzzzzzzzz03azzzzzzzzz02azzzzzzzzz038zzzzzzzzz04zzzzzzzzzz07zzzzzzzzzz06zzzzzzzzzz0bzzzzzzzzzz0zzzzzzzzzzz'],
  'roman4':[15.52,16.23,'0qruyzzzzzzz0pzzzzzzzzzz0txzzzzzzzzz0wzzzzzzzzzz0zzzzzzzzzzz0zzzzzzzzzzz0zzzzzzzzzzz0zzzzzzzzzzz0zzzzzzzzzzz0zzzzzzzzzzz0zyzzzzzzzzz0vzzzzzzzzzz'],
  'roman5':[19.35,14.89,'0zzzzzzzzzzz0zzzzzzzzzzz0zzzzzzzzzzz0zzzzzzzzzzz0yzzzzzzzzzz0yzzzzzzzzzz0zzzzzzzzzzz0zzzzzzzzzzz0zzzzzzzzzzz0zzzzzzzzzzz0zzzzzzzzzzz0zzzzzzzzzzz'],
- 'cypress10':[10.98,3.47,'0gzzzzzzzzzz03zzzzzzzzzz02zzzzzzzzzz0zzzzzzzzzzz05zzzzzzzzzz03zzzzzzzzzz04zzzzzzzzzz08zzzzzzzzzz07zzzzzzzzzz06zzzzzzzzzz0bzzzzzzzzzz06zzzzzzzzzz']
+ 'cypress10':[10.98,3.47,'0gzzzzzzzzzz03zzzzzzzzzz02zzzzzzzzzz0zzzzzzzzzzz05zzzzzzzzzz03zzzzzzzzzz04zzzzzzzzzz08zzzzzzzzzz07zzzzzzzzzz06zzzzzzzzzz0bzzzzzzzzzz06zzzzzzzzzz'],
+ 'pine5':[15.03,12.83,'0ttsrrvzzzzz0oqsvwzzzzzz0swuuzzzzzzz0stuuzzzzzzz0rtzzzzzzzzz0rzzzzzzzzzz0rvvzzzzzzzz0xvvzzzzzzzz0vxyzzzzzzzz0ttzzzzzzzzz0tstvzzzzzzz0qsvszzzzzzz'],
+ 'pine6':[12.52,11.29,'0mszzzzzzzzz0qpqzzzzzzzz0qnpqzzzzzzz0pnnqtzzzzzz0pooozzzzzzz0lklkwzzzzzz0kkmmzzzzzzz0kkszzzzzzzz0lvzzzzzzzzz0luzzzzzzzzz0lozzzzzzzzz0loqzzzzzzzz']
 }

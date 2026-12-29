@@ -89,7 +89,7 @@ export const canopy={value:new T.Vector4(1,1,1,0)},sap={value:new T.Vector3(1,1,
  // The old stone pines of Rome are domes of brushes, closed on top like a cypress, with their dark between one dome and the next already in the picture.
  domed=(name:string)=>dense(name)||name.startsWith('roman'),
  // Pines grown of round brushes, needle by needle (pom_shoot in tools/assets/plants/grow.py).
- needled=(name:string)=>/^(roman|pine[1-4]|stone[23])/.test(name)
+ needled=(name:string)=>/^(roman|pine[1-6]|stone[23])/.test(name)
 const skin=new T.Vector2()
 const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('vec3'))=>`
  uniform vec4 canopy;uniform vec2 gaps;${leaf?'':'uniform float bole;'}flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm,own_;float deep_=1.;vec3 sheen_=vec3(0.);
