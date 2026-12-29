@@ -24,21 +24,27 @@ const row=(sun:number,shade=1.1,red=1):Lawn=>({toward:[.50*sun*red,.50*sun,.60*s
 // Shade on a lawn keeps 34 to 43 per cent of the light beside it in the photographs, where ours kept 12 to 26: hence the second number.
 // Under a high sun every level thing gets half as much light again as under one of thirty degrees: Aachen and Calgary give way to that.
 export const lawns:Record<string,Lawn>={
- aachen:row(1.55,1.4,1.31),
- calgary:row(1.3,1.55,1.35),
- stgallen:row(1.19,1.15,1.34),
- hamburg:row(1.1,1.0,1.30),
+ // Watered every night in July: (107, 119, 64) on the picture of 2021, and no more yellow than that against the sun.
+ athens:{toward:[.44,.51,.60],away:[.93,.97,.98],shade:1.1,tips:.75},
+ // A low sun in July, seen from the stand on two photographs of the evening: (111, 119, 21) towards it and (178, 185, 65) with it in one's back. Its light has little blue
+ // and goes through the leaves.
+ aachen:{toward:[1.52,1.34,.56],away:[3.20,2.66,1.24],shade:1.85,tips:.85},
+ calgary:{toward:[1.26,1.03,.60],away:[2.90,2.22,1.36],shade:1.8,tips:.85},
+ stgallen:{toward:[.98,.90,.66],away:[2.15,1.90,1.40],shade:1.5,tips:.85},
+ hamburg:{toward:[.98,.88,.64],away:[2.15,1.85,1.35],shade:1.45,tips:.85},
  labaule:row(1,1.15,1.10),
  mexico:row(1.2,1.5,1.16),
  cascais:row(1.14,2.5,1.14),
  vejer:{toward:[.98,.97,1.05],away:[1.51,1.45,1.55],shade:3.0,tips:.70},
- dublin:row(1.24,1.25,1.10),
- hickstead:row(1.32,1.4,1.31),
+ dublin:{toward:[1.12,1.10,.92],away:[2.5,2.40,1.98],shade:1.6,tips:.85},
+ hickstead:{toward:[1.05,.95,.71],away:[2.3,2.0,1.45],shade:1.7,tips:.85},
  falsterbo:row(1,1.5,1.14)
 }
 export const between=(a:number)=>{const t=Math.min(1,Math.max(0,(a+.9)/1.6));return t*t*(3-2*t)}
-// Only under the sun of a day. Lamps and the last sun have been set with the paint as it is.
-export const lawnFor=(c:Course):Lawn|undefined=>c.mode===1||c.mode===2||c.land||c.home||c.night||!c.circuit||c.circuit.sand||c.circuit.floodlights||c.circuit.hour==='evening'?undefined:lawns[stops[c.circuit.site].place??'']
+// Under white lamps, where pictures of a night at the place say so. At Markopoulo a watered lawn is green and rather pale: 113, 145, 66 behind the winners.
+const lamps:Record<string,Lawn>={athens:{toward:[.70,.80,1.50],away:[.70,.80,1.50],shade:1,tips:1}}
+// Else only under the sun of a day. Lamps and the last sun have been set with the paint as it is.
+export const lawnFor=(c:Course):Lawn|undefined=>c.circuit?.floodlights&&!c.circuit.sand&&c.mode!==1&&c.mode!==2&&!c.land&&!c.home?lamps[stops[c.circuit.site].place??'']:c.mode===1||c.mode===2||c.land||c.home||c.night||!c.circuit||c.circuit.sand||c.circuit.floodlights||c.circuit.hour==='evening'?undefined:lawns[stops[c.circuit.site].place??'']
 export const lawnLight={lawnToward:{value:new T.Vector3(1,1,1)},lawnAway:{value:new T.Vector3(1,1,1)},lawnRest:{value:new T.Vector2(1,1)}}
 // The share of the sun that a lens gets from it from the side, for sums without a picture.
 export const fromTheSide=(l?:Lawn):Three=>l?l.toward.map((v,i)=>l.away[i]+(v-l.away[i])*between(0)) as Three:[1,1,1]
@@ -48,14 +54,18 @@ onVenue('lawn',({scene,course})=>{
  lawnToward.value.set(...(l?.toward??[1,1,1]));lawnAway.value.set(...(l?.away??[1,1,1]));lawnRest.value.set(l?.shade??1,l?.tips??1)
  if(l)for(const name of ['Competition surface','Standing blades','Distant blades']){
   const m=(scene.getObjectByName(name) as T.Mesh|undefined)?.material as T.Material|undefined
-  if(!m||done.has(m))continue
-  done.add(m)
-  lastLight(m,'-lawn','uniform vec3 lawnToward,lawnAway;uniform vec2 lawnRest;',`{
+  if(m)litLikeLawn(m,name!=='Competition surface')
+ }
+ return undefined
+})
+// Whatever lies on a lawn and is made of it has its light: the sods of web/nature/left-sods.ts as well. Of a leaf the tips keep less.
+export function litLikeLawn(m:T.Material,leaf:boolean){
+ if(done.has(m))return
+ done.add(m)
+ lastLight(m,'-lawn','uniform vec3 lawnToward,lawnAway;uniform vec2 lawnRest;',`{
    #if NUM_DIR_LIGHTS > 0
     vec2 look_=-inverseTransformDirection(geometryViewDir,viewMatrix).xz,sun_=inverseTransformDirection(directionalLights[0].direction,viewMatrix).xz;
     reflectedLight.directDiffuse*=mix(lawnAway,lawnToward,smoothstep(-.9,.7,dot(look_,sun_)/max(length(sun_),1e-3)));
    #endif
-   ${name==='Competition surface'?'':'reflectedLight.directDiffuse*=mix(1.,lawnRest.y,smoothstep(.2,.9,bladeUp));'}reflectedLight.indirectDiffuse*=lawnRest.x;}`,lawnLight)
- }
- return undefined
-})
+   ${leaf?'reflectedLight.directDiffuse*=mix(1.,lawnRest.y,smoothstep(.2,.9,bladeUp));':''}reflectedLight.indirectDiffuse*=lawnRest.x;}`,lawnLight)
+}

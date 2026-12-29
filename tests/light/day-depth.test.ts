@@ -46,6 +46,8 @@ nearAir()
 const [,from,share,...k]=/far-([\d.]+)\)\*haze\*([\d.]+)\*vec3\(([\d.]+),([\d.]+),([\d.]+)\)/.exec(T.ShaderChunk.fog_pars_fragment)!.map(Number)
 const lost=(far:number,haze:number)=>k.map(v=>{const h=Math.max(0,far-from)*haze*share*v*1e-5;return 1-Math.exp(-h/(1+2.4*h))})
 assert.ok(T.ShaderChunk.fog_fragment.includes('air_(vFogDepth,-fogDensity)'))
+// A night may be hung before the first day. What it says of the haze comes after the line of the day, so only the blend may read it, or the ring is black.
+assert.ok(T.ShaderChunk.fog_fragment.includes('fogDensity<0.?haze_:vec3(fogFactor)')&&!/haze_=[^;]*fogFactor/.test(T.ShaderChunk.fog_fragment))
 for(const haze of [.0004,.0008]){
  assert.ok(Math.max(...lost(60,haze))<.02,'something at the far end of the ring stands in mist')
  const wood=lost(200,haze),far=lost(1000,haze);assert.ok(wood[2]>.03&&wood[2]<.10&&wood[0]<wood[2],'a wood at 200 metres is a cut-out, or lost');assert.ok(far[0]>.10&&far[2]<.32,'a kilometre off')

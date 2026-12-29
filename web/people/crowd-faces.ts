@@ -12,13 +12,13 @@ import {colourFor,coolness,dressOf,indoors} from './crowd-wardrobe'
 const {hypot,min,max,floor,sin,abs}=Math
 const part=(x:number)=>x-floor(x)
 // Shoes for sand and grass, and shoes for a floor.
-const afoot:ScanName[]=['nathan','manuel','shorts','sophia'],smart:ScanName[]=['eric','carla','claudia'],guests:ScanName[]=['carla','nathan','sophia','eric','manuel','kana','claudia','shorts']
+const afoot:ScanName[]=['nathan','manuel','sophia'],smart:ScanName[]=['eric','carla','claudia'],guests:ScanName[]=['carla','nathan','sophia','eric','manuel','kana','claudia','shorts']
 // Bare arms and shorts stay at home when it is cool.
 const summer=new Set<ScanName>(['shorts','sophia','nathan','manuel'])
 const khaki=0x8f8061,ink=0x1c1e23,stone=0x8b867a,navy=0x222c40,chalk=0xcfccc4,olive=0x565742,denim=undefined
 // Hair as people have it in daylight, for whom it goes with the brows and the beard. Half of them keep their own.
-const [black,dark,brown,chestnut,fair,blond,grey,white]=[0x1d1613,0x2c1f18,0x46301f,0x6a4526,0x8d6a42,0xb08d5f,0x8d8a86,0xc4c0b8]
-const manes:Record<ScanName,number[]>={eric:[brown,grey],carla:[brown,dark,chestnut],claudia:[brown,chestnut,fair,grey,white],sophia:[black,dark,fair,brown],nathan:[black,chestnut,grey,white,fair],manuel:[brown,chestnut,dark],kana:[black,dark,chestnut],shorts:[brown,dark,chestnut,blond,grey]}
+const [black,dark,brown,chestnut,fair,blond,grey]=[0x1d1613,0x2c1f18,0x46301f,0x6a4526,0x8d6a42,0xb08d5f,0x7a7671]
+const manes:Record<ScanName,number[]>={eric:[brown,grey],carla:[brown,dark,chestnut],claudia:[brown,chestnut,fair,dark],sophia:[black,dark,fair,brown],nathan:[black,chestnut,brown,grey,fair],manuel:[brown,chestnut,dark],kana:[black,dark,chestnut],shorts:[brown,dark,chestnut,blond,grey]}
 const maneOf=(s:ScanName,q:number)=>q<.42?undefined:manes[s][floor((q-.42)/.58*manes[s].length)]
 export const facesMost=120
 type At={x:number,y:number,z:number}
@@ -46,11 +46,12 @@ export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest
   if(g.job==='hand'||g.job==='crew'){
    if(own<(crew?.caps??.62)&&!roof)wears.push('cap');if(sun&&q<.55)wears.push('glasses');if(part(own*5.7)<.45)wears.push('radio');if(part(own*3.1)<(crew?.passes??.2))wears.push('badge');if(part(own*9.7)<.12)wears.push('headset')
    // The young woman in the summer top has come to look on: nobody carries poles in that, whatever colour it is dyed.
-   const {scan:s,far}=ask(g,afoot.filter(s=>s!=='sophia'&&(cool<=1.6||s!=='shorts')),own)
-   // Four men wait in one corner and there are only three of these: the fourth is somebody else in the same shirt (crowd-public.ts).
-   if(far<14&&!g.has){g.twin=true;g.cloth=crew?.top??g.cloth;g.legs=crew?.legs;return}
+   const {scan:s,far}=ask(g,afoot.filter(s=>s!=='sophia'),own)
+   // Four men wait in one corner and there are only two of these: whoever else stands in the same picture is somebody else in the same shirt
+   // (crowd-public.ts). The one in shorts had his hands in his pockets when he was photographed: dyed, he shows it at the collar and the hips.
+   if(far<26&&!g.has){g.twin=true;g.cloth=crew?.top??g.cloth;g.legs=crew?.legs;return}
    if(g.job==='hand')g.does??=([undefined,'behind','pockets','pocket','hips','behind','pockets'] as const)[floor(part(own*47.3)*7)]
-   take(g,s,{cloth:crew?.top??g.cloth,alt:s==='shorts'?crew?.legs:crew?.legs??[denim,khaki,ink,denim,stone][floor(q*5)],wears,mane:maneOf(s,part(own*23.3)),hat:crew?.cap??[g.cloth,g.cloth]})
+   take(g,s,{cloth:crew?.top??g.cloth,alt:crew?.legs??[denim,khaki,ink,denim,stone][floor(q*5)],wears,mane:maneOf(s,part(own*23.3)),hat:crew?.cap??[g.cloth,g.cloth]})
   }else if(g.job==='groom'&&g.has!=='case')take(g,ask(g,['manuel','nathan'],own).scan,{cloth:[navy,olive,0x7a2f34,0x39465a][floor(q*4)],wears:own<.4&&!roof?['cap']:[],hat:[navy,navy]})
   else if(g.job==='builder')take(g,roof?'eric':'manuel',{cloth:roof?0xcfccc3:chalk,alt:roof?undefined:khaki,wears:sun?['cap','glasses','radio']:['radio'],hat:[stone,stone]})
   else if(g.job==='lane'&&g.figure?.startsWith('standing'))take(g,ask(g,smart,own).scan,{wears:sun&&q<.5?['glasses','badge']:['badge'],hat:[navy,navy]})

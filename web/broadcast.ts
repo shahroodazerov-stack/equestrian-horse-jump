@@ -227,7 +227,10 @@ const combineShader=`
    // Shade falls on skylight. What replaces it is the light that
    // leaves the surfaces doing the shading, relative to open sky.
    float open=near.a;
-   vec3 bounce=min(near.rgb*1.7/ambient,vec3(1.4));
+   vec3 bounce=near.rgb*1.7/ambient;
+   // Where the sun or a lamp lights the leaf it lights the ground beside it too, and that has no colour. Without this the
+   // sand around every fern shone green at night.
+   bounce=mix(bounce,vec3(dot(bounce,vec3(.2126,.7152,.0722))),.8*smoothstep(.6,2.4,max(bounce.r,max(bounce.g,bounce.b))));bounce=min(bounce,vec3(1.4));
    vec3 light=open+(1.-open)*bounce*.62;
    // The skin of the pair already knows its own hollows. Counted twice he turns black.
    c.rgb*=mix(vec3(1.),light,apart>.5&&c.a<.97?.5:.86);
@@ -1072,7 +1075,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     const u=iris.uniforms,dt=shot.dt??0,from=opening[turned%2],to=opening[++turned%2]
     u.glow.value=source.texture;u.past.value=from.texture
     u.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
-    {const mood=world.userData.mood as Mood|undefined;u.aim.value.set(...((mood?.aim??aim) as [number,number]),mood?.most??2.4)}
+    {const mood=world.userData.mood as Mood|undefined;u.aim.value.set(...((mood?.aim??aim) as [number,number]),mood?.most??(world.userData.most as number|undefined)??2.4)}
     {const m=eye.matrixWorld.elements,up=-m[9];u.level.value=(world.userData.mood as Mood|undefined)?.blue?.5-.5*eye.projectionMatrix.elements[5]*up/Math.sqrt(Math.max(1e-4,1-up*up)):2}
     // In a studio the lens stays put, so that a black coat stays black.
     u.fixed_.value=Number(!!world.userData.studio)

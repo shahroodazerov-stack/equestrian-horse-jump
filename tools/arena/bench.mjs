@@ -51,9 +51,11 @@ if(mode==='shot'){
    // The game adds the camera, the colour of the sand, the shade in the corners and the clods from these files.
    // Without them the picture is not the one of a ride.
    for(const f of features)try{await import(f)}catch(e){console.error(f+' is missing in this picture: '+e.message)}
-   let key='',root,hidden=[],own
+   let key='',root,hidden=[],own,horse=0
    window.bench=async job=>{
     const site=job.site??1,hour=job.hour??'day',next=[site,hour,job.low,job.ring,job.real,job.course,job.as].join()
+    // `before`: a few lines of script that try other numbers without loading the page again, `load` gives a module: "(await load('/web/light/places.ts')).spots.rome.sun=[134,30]".
+    if(job.before)await new (async()=>{}).constructor('load',job.before)(u=>import(u))
     if(next!==key||job.fresh){
      // `as`: a course of the place itself stands with all its fences, any other name only says which ring it is.
      // `course` is the number or the name of one of the courses of the place, 0 its Grand Prix.
@@ -62,7 +64,7 @@ if(mode==='shot'){
      // `real` shows the ring in the shape and size of the place, which only courses drawn for it have.
      if(job.real&&job.course===undefined)c.id='bench'+(300+site)
      own=job.course!==undefined?new Run(wasm,c,1,0):undefined
-     await travel(c);root=undefined;hidden=[];view.prepare(c,0,!!job.low,!job.low,false);key=next
+     await travel(c);root=undefined;hidden=[];if(job.fresh)horse=1-horse;view.prepare(c,horse,!!job.low,!job.low,false);key=next // another horse, or the view keeps the place as it stands
      // The leaves come from their own file, and a pot without them is a black ball.
      const {loadGreens}=await import('/web/arena/planters-leaves.ts');await Promise.race([loadGreens().catch(()=>{}),new Promise(done=>setTimeout(done,9000))])
      // What the ring asks for while it is built, its leaves above all, comes a moment later.

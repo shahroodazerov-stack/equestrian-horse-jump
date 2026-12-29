@@ -104,7 +104,7 @@ export function*boxes(k:Kit,cloth:Cloths,low:boolean){
   for(const z of [-.42,.42])for(const d of [0,.62]){const p:P3[]=[];for(let i=0;i<=cs;i++){const q=arc(i/cs,d);p.push([q[0],q[1],Z+z])}b.pipe(m,p,.036,low?4:6)}
   for(let i=0;i<(low?8:22);i++){const t=i/(low?8:22),u=(i+1)/(low?8:22);for(const z of [-.42,.42]){const p=arc(t,i%2?0:.62),q=arc(u,i%2?.62:0);b.bar(m,[p[0],p[1],Z+z],[q[0],q[1],Z+z],.028,.028,false)}
    // Asparagus ferns in black pots, tied in between the two hoops: a cushion of needles and long threads that hang from it.
-   const e=abs(t-.5);if(e>.235)for(const d of low?[.1]:[.02,.52]){const p=arc(t+.02*(r()-.5),d),z=Z+(r()-.5)*.7,x=p[0]+(r()-.5)*.16,y=p[1]+.06,big=.75+.5*r();if(!low&&r()<.55)b.pipe(black(),[[x,y-.14,z],[x,y+.03,z]],.10,7)
+   const e=abs(t-.5);if(e>.235)for(const d of low?[.1]:[.02,.52]){const p=arc(max(.004,min(.996,t+.02*(r()-.5))),d),z=Z+(r()-.5)*.7,x=p[0]+(r()-.5)*.16,y=p[1]+.06,big=.75+.5*r();if(!low&&r()<.55)b.pipe(black(),[[x,y-.14,z],[x,y+.03,z]],.10,7)
     for(let j=0,n=low?3:12;j<n;j++){const a=j*2.4+r(),down=j%3>0,h=(down?.42+.42*r():.26+.16*r())*big;l.card('sedge',x+.10*sin(a),y+(down?.10:0),z+.14*cos(a),h*(down?.62:1.1),h,{yaw:a,pitch:down?2.25+.65*r():.25+.8*r(),bend:down?-.10:.06,n:[.5*sin(a),.75,.5*cos(a)],ao:(j<3?.55:.75)+.25*r(),sway:.5,tint:FERN[(i+j)%3]})}
     if(!low)for(let j=0,n=round(4*big);j<n;j++){const a=j*2.4+6*r(),len=(.36+.50*r())*big;l.plume(x+.14*sin(a),y+.03,z+.18*cos(a),len,.070,a,.5-.5*r(),1.9+.5*r(),14,.013,{ao:.8+.2*r(),sway:.6,tint:FERN[floor(3*r())]})}}}
   // The pale sign bends with the arch, on both its sides.

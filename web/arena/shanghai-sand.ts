@@ -7,7 +7,7 @@ import {Body,type P3} from './body'
 import {room} from './ring-plan'
 import type {Stage} from './real/stage'
 import {vehicles} from './real/vehicles'
-import {boxes,middle} from './shanghai-bowl'
+import {boxes,middle,rim_} from './shanghai-bowl'
 import type {Boards} from './shanghai-boards'
 import {paint,settle} from './surfaces'
 
@@ -26,11 +26,12 @@ const L=2.78,W=1.36,troughs:readonly (readonly [number,number,number,boolean])[]
 const placed=(o:Spot,u:number,v:number):readonly [number,number]=>[o.x+u*cos(o.yaw)+v*sin(o.yaw),o.z-u*sin(o.yaw)+v*cos(o.yaw)]
 // The flowers in the troughs and round the foot of the clock, for pots.ts: role, x, z, size.
 export function bedding(c:Course){
- const [car,clock]=spots(c),out:(readonly ['low'|'filler'|'mass'|'shrub',number,number,number,number?,number?,number?])[]=[]
+ const [car,clock]=spots(c),out:(readonly ['low'|'filler'|'mass'|'shrub',number,number,number,number?,number?,number?,number?])[]=[]
  if(car)for(const [u,v,l,across] of troughs)for(let k=0,n=across?5:7;k<n;k++){const t=(k+.5)/n*2-1,a=across?u:u+t*l*.94,b=across?v+t*l*.94:v,s=sin(a*7.3+b*3.1);out.push([k%4===1&&s>.3?'filler':'low',...placed(car,a+.03*s,b-.03*s),1.12+.2*s] as const)}
  if(clock)for(let k=0;k<8;k++){const a=k*PI/4+.3,r=.98+.05*sin(k*5);out.push([k%2?'low':'filler',clock.x+r*cos(a),clock.z+r*sin(a),.80+.12*sin(k*3)] as const)}
  // The boxes on the rails of the guests' side: height and which way they lie.
- for(const [x,z,y,yaw] of boxes())out.push(['mass',x,z,1,undefined,y+.12,yaw] as const)
+ // Violet ones and white ones by turns.
+ boxes(rim_(!!c.night||c.circuit?.hour==='evening')).forEach(([x,z,y,yaw],i)=>{if(i*7%10<8)out.push(['mass',x,z,.66,undefined,y+.10,yaw,i%2] as const)})
  // Green in tubs beside the steps of the terraces.
  for(const [x,j] of [[.76,3],[.72,4],[-13.2,2],[-1.56,5],[17.75,4],[-17.7,5]] as const)out.push(['shrub',30.34+1.7*j+.75,middle+x,1.25+.2*sin(j*3.1),undefined,1.42+.93*j] as const)
  return out

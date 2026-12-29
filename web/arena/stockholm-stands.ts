@@ -3,7 +3,7 @@
 // photographs 0144, 0584, 0632 and 0954, the plan from stockholm-plan.ts. Stockholm, arenas/real/stockholm/venue.md.
 import type {P3} from './body'
 import {lot} from './lived'
-import {words} from './parts'
+import {taken,words} from './parts'
 import {G,at,back,bay,gang,inner,lower,middle,roof,rounds,sideAt,under,upper,way} from './stockholm-plan'
 import {banner,banners} from './stockholm-signs'
 import type {Works} from './real/works'
@@ -11,8 +11,9 @@ import {yawAt} from './real/bowl'
 import {paint} from './surfaces'
 
 const {round,max,min,floor,abs,PI,sin,cos}=Math
-export const brick=()=>paint('brick',0x968880),wood=0x2e2622,tar=()=>paint('timber',wood),white=()=>paint('steel',0xe6e7e4)
-const slab_=()=>paint('concrete',0xb9b2a5),edge=()=>paint('precast',0xd8b13c)
+export const brick=()=>paint('brick',0x90786a),wood=0x2e2622,tar=()=>paint('timber',wood),white=()=>paint('steel',0xe6e7e4)
+// Between full rows the concrete lies in the shade of legs and coats.
+const slab_=()=>paint('concrete',0x8f887c),edge=()=>paint('precast',0xd8b13c)
 // Where a house of brick leads down through the upper bank, where steps run between the benches, and how far from the middle the
 // marathon gate has the place to itself.
 export const gate=13.2,inside=7.7,holes=[4,8,12,16,20,24,28].flatMap(i=>[middle-i*bay,middle+i*bay]),aisles=[6,10,14,18,22,26,30].flatMap(i=>[middle-i*bay,middle+i*bay])
@@ -58,7 +59,7 @@ export function stand(k:Works,p:Part){
    b.hue=undefined
    if(p.full<=0)continue
    const M=floor(len/.52);let here=r()<p.full,left=floor(r()*4)
-   for(let i=0;i<M;i++){if(--left<0){left=floor(r()*4.6);here=r()<p.full}if(here&&(!low||i%2===0)){const s=a+(c-a)*(i+.5)/M,q=at(s,d+.50,y);k.person(q[0],q[1],q[2],true,yawAt(inner,s))}}
+   for(let i=0;i<M;i++){if(--left<0){left=floor(r()*4.6);here=r()<p.full}if(here&&taken(low,i,j)){const s=a+(c-a)*(i+.5)/M,q=at(s,d+.50,y);k.person(q[0],q[1],q[2],true,yawAt(inner,s))}}
   }
  }
  // Steps between the benches, with the yellow edge, and the number of the row on a white plate.

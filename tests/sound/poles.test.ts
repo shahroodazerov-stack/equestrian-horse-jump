@@ -37,6 +37,8 @@ for(const [site,course,seed] of [[0,1,5],[2,0,6],[9,0,2],[6,0,5],[1,0,5],[3,0,2]
   const own=hits.filter(h=>within(h,t.tick,Math.min(200,(touched.slice(i).find(n=>n.gate!==t.gate)?.tick??Infinity)-t.tick-1))),blow=own.filter(h=>h.how==='hit'),down=Math.abs(run.s[64+t.gate]),over=own.filter(h=>h.how==='over'),back=own.filter(h=>h.how==='seat')
   assert.ok(blow.length>0&&blow[0].tick-t.tick<=5,'the leg is heard at once')
   forces.push(blow[0].force!);drops+=back.length
+  // A hind leg can meet what is left of a fence whose pole lies in the grass already: that one was heard with the first touch.
+  if(down&&down<t.tick&&touched.slice(0,i).some(n=>n.gate===t.gate))continue
   if(down){fell++;assert.equal(over.length,1);assert.ok(over[0].tick-down<=1)
    // The far pole of an oxer can be knocked by the one that falls or by a hind leg at any time, and drops back by itself.
    // A hind leg may still meet the pole below, or the one that falls does, a fifth of a second later at the soonest. That one drops back.

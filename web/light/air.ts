@@ -23,10 +23,9 @@ export function nearAir(){
  const chunk=T.ShaderChunk.fog_fragment
  if(!chunk.includes(line))throw Error('Unexpected fog shader')
  if(!chunk.includes(blend))throw Error('Unexpected fog shader')
- // The share of fog is asked for again at the blend: houseLights() below puts its own rule between the two, and a copy taken here
- // would hold the density of a night, nine and more, and hide the whole ring.
+ // The night (houseLights below) may have been hung first and sets fogFactor after this line, so the blend reads it and haze_ does not.
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
-  vec3 haze_=air_(vFogDepth,max(0.,-fogDensity));`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogDensity<0.?haze_:vec3(fogFactor));')
+  vec3 haze_=fogDensity<0.?air_(vFogDepth,-fogDensity):vec3(0.);`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogDensity<0.?haze_:vec3(fogFactor));')
  T.ShaderChunk.fog_pars_fragment+=`\n#ifdef USE_FOG\n${nearHaze}\n#endif`
 }
 // The ring under lamps and what lies round it in the dark, for nightfall.ts. A
@@ -53,7 +52,7 @@ export function houseLights(){
  const chunk=T.ShaderChunk.fog_fragment,start='#ifdef USE_FOG'
  if(!chunk.includes(start)||!chunk.includes(line))throw Error('Unexpected fog shader')
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
-  if(fogDensity>.5){float thin=fract(fogDensity);if(thin>.5)thin-=.7;thin*=vFogDepth;fogFactor=1.-exp(-thin*thin);}`).replace(start,`#ifdef USE_FOG
+  if(fogDensity>.5){float thin=fract(fogDensity);if(thin>.5)thin-=.7;else if(thin>.25)thin-=.3;thin*=vFogDepth;fogFactor=1.-exp(-thin*thin);}`).replace(start,`#ifdef USE_FOG
   #if defined(FOG_EXP2)&&(defined(STANDARD)||defined(LAMBERT)||defined(PHONG))
   if(fogDensity>.5&&fogDensity<9.5){
    vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);
@@ -87,6 +86,12 @@ export function houseLights(){
    }
    // A ring with its own masts (floods.ts). Their beams end by themselves, and white canvas a few metres behind the rail
    // stands in full light. What is left here is only the light of the two banks that follow the pair: it stops where theirs would.
+   // Lamps that are shaded and aimed at the sand alone, as at Baji Koen in August 2021: the boards behind the rail have half of its light,
+   // the rows go down with the way out, and the roof of the club house is black against a black sky.
+   else if(fogDensity>7.2){
+    out_=length(max(abs(at.xz-vec2(0.,8.9))-vec2(41.5,51.1),0.));
+    gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(1.,.52,smoothstep(0.,4.,out_))*mix(1.,.44,smoothstep(7.,30.,out_))*mix(1.,.06,smoothstep(30.,64.,out_))*mix(1.,mix(.34,.80,smoothstep(8.,1.,abs(at.z-8.9)-51.1)),smoothstep(8.,18.,at.y));
+   }
    else if(fogDensity>6.95)gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(1.,.03,smoothstep(10.,44.,out_))*(1.-.5*smoothstep(13.,24.,at.y));
    // Another that stands as it really is, under the lamps every ring has. Its masts are behind the last rows and light those as well: the top
    // of a stand has two thirds of what the first row has. What lies behind the masts has only its own windows.

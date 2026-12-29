@@ -81,4 +81,4 @@ export function gear(s:Pick<Stage,'sc'|'root'|'low'>,list:readonly Put[]){
  aside(s as Stage).add(mesh);return mesh
 }
 // What is large shows its corners from further away.
-const reach:Partial<Record<Gear,number>>={quad:1.8,golf:2,ambulance:3,camera:1.3,tripod:1.3,array:2,generator:1.3,cart:1.3}
+const reach:Partial<Record<Gear,number>>={quad:1.8,golf:2,ambulance:3,camera:1.3,tripod:1.3,array:2,generator:1.3,cart:1.3,director:.55}

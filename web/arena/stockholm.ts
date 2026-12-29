@@ -28,7 +28,7 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
  const ground=yard(s,151,(x,_y,z)=>.40+.55*min(1,max(0,-outOf(x,z))/24));floors(s,ground.k);ground.end();yield
  // The horseshoe in five parts, so that what is behind the lens is not drawn: the sunny side, the bow left and right of the gate,
  // the side in the shade, and the two long ends behind the tent where nobody sits in this week.
- for(const [i,[from,to,full,far]] of ([[left-.01,middle-62,.94,false],[middle-62,middle-inside,.95,false],[middle+inside,middle+62,.93,false],[middle+62,right+.01,.94,false],[.2,left-.01,.05,true],[right+.01,L-.2,.05,true]] as const).entries()){
+ for(const [i,[from,to,full,far]] of ([[left-.01,middle-62,.94,false],[middle-62,middle-inside,.95,false],[middle+inside,middle+62,.93,false],[middle+62,right+.01,.94,false],[.2,left-.01,.52,true],[right+.01,L-.2,.62,true]] as const).entries()){
   const k=works(s,152+i,[1024,512]);k.k.shades.push(sky);stand(k.k,{from,to,seed:31+i*7,full,far});cover(k.k,i===1?from:i===2?middle:from,i===1?middle:to,far);k.end('Stand '+(i+1));yield}
  const over=yard(s,166);fronts(over.k.b,s.low);over.end();yield
  const door=works(s,160,[2048,256]);door.k.shades.push(sky);marathon(door.k);battlements(door.k);words(door.k);cables(door.k,middle-64,middle+64);const wide=pictures(door.k);door.end('Marathon gate');yield
