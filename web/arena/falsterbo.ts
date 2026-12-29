@@ -320,7 +320,7 @@ function* whole(asked:Stage){
   {from:p(-28,-68.4),to:p(23,-68.4),show:[0,1,3,1,0,2]},{from:p(32.4,-68.4),to:p(43,-42),show:[7,4,0,6]},{from:p(43,-42),to:p(45.3,-25),show:[5,7,3,8]},{from:p(45.3,-25),to:p(44.3,18),show:[1,1,0,1,2,3]},{from:p(44.3,18),to:p(41.6,36.6),show:[4,0,2,6]},{from:p(39,46),to:p(33,58.4),show:[2,0]},
   {from:p(30,60),to:p(-23.2,60),show:[1,0,2,3,1]}]});b.end()
  const pass=passers(s,'falsterbo')
- return {step:(q:ArrayLike<number>)=>pass(q[0]/120),screens:[{x:-4,y:9.27,z:-82.3,yaw:0,w:10.2,h:5.75}],board:hallScreen({aspect:10.2/5.75,side:0,bright:asked.night?1.35:1.12,dark:'#1c2b59',colour:'#1f4a8c',title:'Falsterbo Grand Prix',crest:()=>{}}),seldom:(t:number)=>wind(t/60),things:(today(asked)?crew:[]).map(([x,z,r])=>({x,z,r,h:1.7}))}
+ return {step:(q:ArrayLike<number>)=>pass(q[0]/120),screens:[{x:-4,y:9.27,z:-82.3,yaw:0,w:10.2,h:5.75}],board:hallScreen({aspect:10.2/5.75,side:0,bright:asked.night?1.35:1.12,dark:'#1c2b59',colour:'#1f4a8c',title:'Falsterbo Grand Prix',crest:()=>{}}),seldom:(t:number)=>wind(t/60),things:[...today(asked)?crew:[],...f.keep??[]].map(([x,z,r])=>({x,z,r,h:1.7}))}
 }
 // ---------------------------------------------------------------- what grows
 function growth():Plant[]{
