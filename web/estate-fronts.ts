@@ -68,6 +68,6 @@ export const fronts=/* glsl */`else if(style>9.5){
      float green_=step(h1(cu*5.3+cv*3.1+seed*7.),cv>rows-1.5?.60:.13)*hole*inside(max(abs(fu)-side*.8,abs(fv-top_-.18-.22*noise(vec2(u*2.7,cv)))-.34*noise(vec2(u*3.9+4.,cv*3.))),px)*(kin>12.5?0.:1.)*(1.-haze_*.6);
      wall=mix(wall,vec3(.045,.085,.022)*(.7+.7*noise(vec2(u,v)*6.)),green_);sunlit=mix(sunlit,lie,green_*.8);glassy*=1.-green_;
      roughly=mix(.86,.5,rail*(1.-full));// A lit room shines through its curtain as well, weaker, and no two of them have the same bulb.
-     float some_=fogDensity>8.5?.17:max(some,.55);glow+=night*hole*door*mix(1.,.40,cur)*(1.-rail*full*.9)*mix(step(.58,id2)*step(1.-some_,fract(id*57.3+id2*31.7))*(.35+1.1*fract(id*23.1+id2*5.7)),.33*some_,haze_)*mix(vec3(1.,.58,.25),vec3(1.,.84,.60),fract(id2*17.3))*.30;mirror=kin>12.5?.10:.09;lean=mix(lean,vec2(0.),hole);blur=smoothstep(.05,.4,px);
+     float lit_=fogDensity>8.5?.17:max(some,.55);glow+=night*hole*door*mix(1.,.40,cur)*(1.-rail*full*.9)*mix(step(.58,id2)*step(1.-lit_,fract(id*57.3+id2*31.7))*(.35+1.1*fract(id*23.1+id2*5.7)),.33*lit_,haze_)*mix(vec3(1.,.58,.25),vec3(1.,.84,.60),fract(id2*17.3))*.30;mirror=kin>12.5?.10:.09;lean=mix(lean,vec2(0.),hole);blur=smoothstep(.05,.4,px);
     }
    }`
