@@ -215,12 +215,12 @@ function rowing(sc:T.Object3D,low:boolean){
  for(const [z,c] of [[-.45,[.55,.54,.50]],[.95,[.12,.16,.26]]] as const){box_(0,.72,z,.46,.62,.30,c);box_(0,1.17,z,.21,.27,.23,[.30,.19,.13]);box_(0,.44,z-.35,.40,.18,.6,[.09,.09,.10])}
  for(const s of [-1,1]){const o=P.length/3;for(const [x,y,z] of [[.5,.52,.3],[.5,.57,.3],[2.3,.06,.55],[2.3,.10,.55]]){P.push(s*x,y,z);C.push(.45,.36,.24)}I.push(o,o+2,o+1,o+1,o+2,o+3,o,o+1,o+2,o+1,o+3,o+2)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);const flat=g.toNonIndexed();flat.computeVertexNormals()
- const all=Array.from({length:low?4:11},(_,k)=>({x:-19+50*((k*.618+.1*r())%1),z:-690-Math.pow((k+.6*r())/11,1.25)*980,yaw:r()*6.283,long:22+30*r(),at:r()*200,pace:.55+.4*r(),bend:(r()-.5)*1.6}))
+ const all=Array.from({length:low?3:5},(_,k)=>({x:-19+50*((k*.618+.1*r())%1),z:-780-Math.pow((k+.6*r())/5,1.25)*890,yaw:r()*6.283,long:22+30*r(),at:r()*200,pace:.55+.4*r(),bend:(r()-.5)*1.6}))
  const m=new T.InstancedMesh(flat,new T.MeshLambertMaterial({vertexColors:true}),all.length),o=new T.Object3D();m.name='Rowing boats on the canal';m.frustumCulled=false;m.castShadow=false;sc.add(m)
  const go=(t:number)=>{all.forEach((b,k)=>{const a=(t*b.pace+b.at)/b.long,x=b.x+sin(a)*b.long*.32,z=b.z+cos(a)*b.long,pull=.12*sin(t*2.4+k*2),[X,Y,Z,s]=seen(x,-6.62,z+pull);o.position.set(X,Y,Z);o.rotation.set(.012*sin(t*2.4+k*2),Math.atan2(-cos(a)*.32,sin(a)),.02*sin(t*1.1+k));o.scale.setScalar(s);o.updateMatrix();m.setMatrixAt(k,o.matrix)});m.instanceMatrix.needsUpdate=true}
  go(0);return go
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The garden front, 2,870 metres from the ring, on its terrace over the park.
-const palace=(m:Mark):Mark=>{const x=16,y=23,z=-2812,[X,Y,Z,k]=seen(x,y,z);return {...m,x:X,y:Y,z:Z,s:1,k_:k,murk:6}}
-export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal:canal(),lawn:0x78951c,field:0x8e9636,carve:(x,z,y)=>{const e=Math.min(x-box[0],box[2]-x,z-box[1],box[3]-z);return e<5?y:Math.min(y,rise(x,z)-.5*Math.min(1,(e-5)/9))},mark:m=>m.k==='chateau'?palace(m):m,plants:[...trees().map(p=>({...p,up:rise(p.x,p.z)})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<440:!inner(x,z)&&!gone(x,z)}}
+const palace=(m:Mark):Mark=>{const x=16,y=23,z=-2812,[X,Y,Z,k]=seen(x,y,z);return {...m,x:X,y:Y,z:Z,s:1,k_:k,murk:1.8}}
+export const versailles:Setting={fair:null,whole:s=>whole(s,s),land:{canal:canal(),lawn:0x7e9634,field:0x8e9636,carve:(x,z,y)=>{const e=Math.min(x-box[0],box[2]-x,z-box[1],box[3]-z);return e<5?y:Math.min(y,rise(x,z)-.5*Math.min(1,(e-5)/9))},mark:m=>m.k==='chateau'?palace(m):m,plants:[...trees().map(p=>({...p,up:rise(p.x,p.z)})),...avenue()],keep:(x,z,h)=>h>0?hypot(x,z)<440:!inner(x,z)&&!gone(x,z)}}

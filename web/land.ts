@@ -53,6 +53,8 @@ const boughs=`float lot_(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973
 // Where a place has built its own far view, the hills leave it free: degrees right of ahead and half its width.
 const views:Record<string,readonly [number,number]>={versailles:[.4,7.2],alula:[-83,11]}
 // So do they where water lies between: the woods of Staten Island were drawn before the ferry and over the harbour.
+// From the top of the stands at Versailles one looks over the park and sees wood behind wood and no hill: the survey's hills stood over them like snow.
+const sunk=new Set(['versailles'])
 const behind=new Set(['chantilly','monaco','ramatuelle','cascais','barcelona','falsterbo','vejer','newyork','miami'])
 // Where the photographs of the show have a mountain higher than the survey sees it from the middle of the ring, because the houses under it stand
 // closer than the grid of the survey can tell: degrees right of ahead, half the width, how many times higher.
@@ -104,6 +106,7 @@ const arid=new Set(['alula'])
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
  const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,free=open?undefined:views[stops[site].place??''],found=land.get(open?open.horizon??'':stops[site].place??''),shrub=open?undefined:scrubby[stops[site].place??'']
  if(!found)return false
+ if(!open&&sunk.has(stops[site].place??''))return true
  const [colour,form,{low:e0,high:e1}]=found,rad=Math.PI/180
  const texture=(img:HTMLImageElement,shrink:number)=>{
   let source:TexImageSource=img

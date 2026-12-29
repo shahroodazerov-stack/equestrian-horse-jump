@@ -470,14 +470,14 @@ const sword=(l:Leaves,r:()=>number,x:number,y:number,z:number,s:number,n:number)
  const t=(i+.5)/n,a=i*2.39996+.8*r(),q=.02+.17*sqrt(t)*r(),long=s*(1.02+.36*r()),f=(.62+.46*r())*(1.16-.34*t),old=r()
  l.folded('boston',x+q*sin(a),y+.05*(1-t),z+q*cos(a),a+.4*(r()-.5),1.46-.96*t+.24*(r()-.5),long,long*(.17+.05*r()),1.25+.8*r(),.16+.3*r(),{ao:.52+.46*(1-t)*(.6+.4*r()),sway:.3,joints:l.fine<.3?3:4,part:halves[floor(r()*4)],tint:old>.95?C(4.6*f,1.8*f,1.6*f):C((2.25+.8*r())*f,(1.46+.14*r())*f,(.95+.4*r())*f)})}}
 // The heads of a panicle hydrangea stand up on their stems like cones of ice, a hand long: lime where they are young, cream below.
-const lime=[C(.70,.74,.31),C(.76,.78,.39)],cream=[C(.83,.81,.52),C(.73,.76,.37)]
+const lime=[C(.74,.79,.44),C(.82,.85,.56)],cream=[C(.92,.90,.70),C(.80,.83,.52)]
 const panicle=(l:Leaves,r:()=>number,x:number,y:number,z:number,lean:number,yaw:number,size:number)=>{
  const a=lean*sin(yaw),b=lean*cos(yaw),dye=r()<.6?lime:cream,far=l.low||l.fine<.3
  if(far){for(const [t,q] of [[0,.092],[.070,.060]])l.mophead(x+a*t*size,y+t*size,z+b*t*size,q*size,[a+.5*(r()-.5),.7,b+.5*(r()-.5)],dye,.24+.12*r());return}
- // A soft core, and over it four dozen single flowers no larger than a coin, from the wide foot to the tip.
- for(const [t,q] of [[.012,.072],[.062,.058]])l.knob('hydrangeas',x+a*t*size,y+t*size,z+b*t*size,q*size,[a+.4*(r()-.5),.8,b+.4*(r()-.5)],{ao:.72,sway:.25,tint:tone.copy(dye[1]).multiplyScalar(.80).clone()})
+ // A dark core that closes below, and over it sprays of flowers as large as they grow: the lowest turn in under the head, the tip is one small spray.
+ for(const [t,q] of [[.010,.070],[.068,.048]])l.knob('hydrangeas',x+a*t*size,y+t*size,z+b*t*size,q*size,[a+.4*(r()-.5),.8,b+.4*(r()-.5)],{ao:.62,sway:.25,whole:true,tint:tone.copy(dye[1]).multiplyScalar(.62).clone()})
  const was=l.casts;l.casts=false
- for(let i=0,n=round(30*size);i<n;i++){const t=(i+.5)/n,w=i*2.39996+.6*r(),R=.088*(1-.72*t*t)*(.90+.18*r()),up=.25+.95*t,h=-.030+.142*t,k=(.74+.26*t)*(.94+.24*r());l.face(r()<.5?'floretA':'floretB',x+(a*h+R*sin(w))*size,y+h*size,z+(b*h+R*cos(w))*size,[sin(w)+.5*(r()-.5),up+.4*(r()-.5),cos(w)+.5*(r()-.5)],(.058+.016*r())*size,r()*6.3,{bloom:true,sway:.25,ao:.84+.16*t+.1*r(),tint:tone.copy(dye[0]).lerp(dye[1],r()).multiplyScalar(k).clone(),n:[sin(w)*.75,up*.8+.2,cos(w)*.75]})}
+ for(let i=0,n=round(23*size);i<n;i++){const t=(i+.5)/n,w=i*2.39996+.7*r(),R=.080*min(1,.66+1.9*t)*(1-.80*t*t)*(.88+.22*r()),up=-.62+1.75*t,h=-.030+.142*t,k=(.80+.22*t)*(.90+.24*r()),j=.55,s=(.098-.032*t)*(.88+.30*r());l.face(r()<.5?'floretA':r()<.5?'floretB':'floretC',x+(a*h+R*sin(w))*size,y+h*size,z+(b*h+R*cos(w))*size,[sin(w)+j*(r()-.5),up+j*(r()-.5),cos(w)+j*(r()-.5)],s*size,r()*6.3,{bloom:true,sway:.25,ao:.58+.40*t+.16*r(),tint:tone.copy(dye[0]).lerp(dye[1],r()).multiplyScalar(k).clone(),n:[sin(w)*.8,up*.6+.25,cos(w)*.8]})}
  l.casts=was}
 const snow=[C(1.20,1.18,1.08),C(1.08,1.08,.94)],plum=[C(.30,.035,.13),C(.42,.06,.20)]
 // What each show does with a role. Nothing here is wider than `reach` and `half` say.
