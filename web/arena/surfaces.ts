@@ -313,6 +313,10 @@ function made(low:boolean){
     }
    }
    if(kind_==${names.indexOf('canvas')})reflectedLight.directDiffuse+=directionalLights[0].color*max(0.,-dot(nonPerturbedNormal,directionalLights[0].direction))*diffuseColor.rgb*vec3(.27,.268,.255);
+   #if defined(USE_LIGHT_PROBES)
+   // On a wet day the whole sky comes through a roof of cloth. Without the sun the white one in Dublin was slate from below.
+   if(kind_==${names.indexOf('canvas')})reflectedLight.directDiffuse+=RECIPROCAL_PI*.30*(1.-smoothstep(.8,2.4,directionalLights[0].color.g))*max(vec3(0.),getLightProbeIrradiance(lightProbe,-nonPerturbedNormal))*max(0.,-inverseTransformDirection(nonPerturbedNormal,viewMatrix).y)*diffuseColor.rgb;
+   #endif
    #endif`)
   s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>',`{float o=sqrt(clamp(vOpen,.02,1.));reflectedLight.indirectDiffuse*=o;reflectedLight.indirectSpecular*=o*mix(o,1.,.4);
    // Where the light that comes back is worked out for the place (web/light/nooks.ts) it brings its own colour and the people's sun with

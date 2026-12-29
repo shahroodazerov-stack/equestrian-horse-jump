@@ -219,14 +219,14 @@ function hotel(k:Works,wing:(x:number,z:number,yaw:number,w:number,d:number,h:nu
  const f=new Face(b,143,0,111.75,-PI/2),hw=34.25,h=22.6,d=22,storey=3.1
  f.box(B[0],-hw,hw,0,h,-d,0,'b');f.box(T,-hw-.05,hw+.05,3.7,4.0,-d-.05,.07,'k')
  // One window is a white frame as wide as a room, in three lights, the middle one the widest.
- const window_=(g:Face,u:number,v:number,o:number,w=3.1,t=2.15)=>{g.sheet(frame,u-w/2,v,u+w/2,v+t,o+.05);const a=w*.27;for(const [p,q] of [[-w/2+.12,-w/2+a],[-w/2+a+.12,w/2-a-.12],[w/2-a,w/2-.12]] as const){g.sheet(pane,u+p,v+.14,u+q,v+t*.62,o+.09);g.sheet(pane,u+p,v+t*.62+.10,u+q,v+t-.12,o+.09)}g.box(T,u-w/2-.15,u+w/2+.15,v-.22,v,o,o+.12,'k')}
+ const window_=(g:Face,u:number,v:number,o:number,w=3.1,t=2.15)=>{g.sheet(frame,u-w/2,v,u+w/2,v+t,o+.07);const a=w*.27;for(const [p,q] of [[-w/2+.12,-w/2+a],[-w/2+a+.12,w/2-a-.12],[w/2-a,w/2-.12]] as const){g.sheet(pane,u+p,v+.14,u+q,v+t*.62,o+.14);g.sheet(pane,u+p,v+t*.62+.10,u+q,v+t-.12,o+.14)}g.box(T,u-w/2-.15,u+w/2+.15,v-.22,v,o,o+.20,'k')}
  const row=[-31,-25.4,-19,-13.6,-8.4,-2.9,2.3,22.8,27.1,31.3],bays=[-30.3,-7.2,31.2]
  for(const u of row)for(let j=0;j<7;j++){const v=.75+j*storey;if(bays.some(c=>abs(c-u)<2.7)&&j<5)continue;window_(f,u,v,0,2.9)}
  // The bays: brick again, a white coping on top, on every floor an opening one looks into, with a white rail.
  for(const c of bays){const u=c>30?31.4:c;f.box(B[2],u-2.8,u+2.8,0,16.1,0,1.5,'kb');f.box(T,u-2.95,u+2.95,16.1,16.5,0,1.65,'k');for(let j=0;j<5;j++){const v=.75+j*storey;f.sheet(dark,u-1.25,v,u+1.25,v+2.2,1.53);f.box(frame,u-1.3,u+1.3,v-.05,v+.12,1.5,1.72,'k');f.box(frame,u-1.3,u+1.3,v+.80,v+.92,1.55,1.70,'k');for(let i=0;i<(low?0:9);i++)f.box(frame,u-1.2+i*.3-.03,u-1.2+i*.3+.03,v+.1,v+.8,1.6,1.66,'ktb')}}
  // Between two rows of loggias the strip of glass under the big gable.
- for(const u of [8.1,18.6])for(let j=0;j<7;j++){const v=.75+j*storey;f.sheet(dark,u-1.2,v,u+1.2,v+2.25,.04);f.box(frame,u-1.45,u+1.45,v-.12,v+.12,0,.55,'k');f.box(frame,u-1.45,u+1.45,v+.82,v+.94,.42,.55,'k');for(let i=0;i<(low?0:9);i++)f.box(frame,u-1.36+i*.34-.03,u-1.36+i*.34+.03,v+.1,v+.82,.46,.52,'ktb')}
- f.sheet(frame,11.5,3.9,15.3,21.4,.06);for(let j=0;j<11;j++)for(let i=0;i<3;i++)f.sheet(pane,11.66+i*1.22,4.05+j*1.58,12.72+i*1.22,5.5+j*1.58,.10)
+ for(const u of [8.1,18.6])for(let j=0;j<7;j++){const v=.75+j*storey;f.sheet(dark,u-1.2,v,u+1.2,v+2.25,.08);f.box(frame,u-1.45,u+1.45,v-.12,v+.12,0,.55,'k');f.box(frame,u-1.45,u+1.45,v+.82,v+.94,.42,.55,'k');for(let i=0;i<(low?0:9);i++)f.box(frame,u-1.36+i*.34-.03,u-1.36+i*.34+.03,v+.1,v+.82,.46,.52,'ktb')}
+ f.sheet(frame,11.5,3.9,15.3,21.4,.07);for(let j=0;j<11;j++)for(let i=0;i<3;i++)f.sheet(pane,11.66+i*1.22,4.05+j*1.58,12.72+i*1.22,5.5+j*1.58,.14)
  for(const u of [-hw,-22.6,5.2,21.6,hw]){f.box(T,u-.28,u+.28,0,h,0,.10,'kb')}
  // The two sides one sees slantwise.
  for(const e of [-1,1]){const g=f.turned(e*hw,0,-d/2,e*PI/2);for(let i=0;i<4;i++)for(let j=0;j<7;j++)window_(g,-d/2+2.9+i*5.4,.75+j*storey,0,2.7);for(const u of [-d/2+.3,0,d/2-.3])g.box(T,u-.28,u+.28,0,h,0,.10,'kb')}
@@ -256,7 +256,7 @@ function town(s:Stage){
  const {k,end}=works(s,113,[256,256]),{b,low}=k,B=[0xb08765,0xa98060,0xb68e6c].map(c=>paint('brick',c)),T=paint('stone',0xd8cfb8),slate=[0x7d766b,0x857d71,0x756e64].map(c=>paint('sheet',c)),pane=paint('glass',0x39434a),frame=paint('timber',0xf0eee6)
  // The hotel: five floors of red brick with stone bands, windows in pairs, a gable where every wing begins, tall stacks.
  const wing=(x:number,z:number,yaw:number,w:number,d:number,h:number,gables:readonly number[])=>{const f=new Face(b,x,0,z,yaw),hw=w/2;f.box(B[round(abs(x))%3],-hw,hw,0,h,-d,0,'b');for(const v of [3.6,h-3.1])f.box(T,-hw-.05,hw+.05,v,v+.3,-d-.05,.08,'k')
-  for(const [g,W] of [[f,w],[f.turned(hw,0,-d/2,PI/2),d],[f.turned(-hw,0,-d/2,-PI/2),d]] as const){const n=max(2,round(W/3.4));for(let i=0;i<n;i++)for(let j=0;j<6;j++){const u=-W/2+(i+.5)*W/n,v=.9+j*(h-.6)/6;g.sheet(frame,u-.95,v-.05,u+.95,v+1.75,.05);for(const e of [-.46,.46])g.sheet(pane,u+e-.39,v+.03,u+e+.39,v+1.67,.08)}}
+  for(const [g,W] of [[f,w],[f.turned(hw,0,-d/2,PI/2),d],[f.turned(-hw,0,-d/2,-PI/2),d]] as const){const n=max(2,round(W/3.4));for(let i=0;i<n;i++)for(let j=0;j<6;j++){const u=-W/2+(i+.5)*W/n,v=.9+j*(h-.6)/6;g.sheet(frame,u-.95,v-.05,u+.95,v+1.75,.07);for(const e of [-.46,.46])g.sheet(pane,u+e-.39,v+.03,u+e+.39,v+1.67,.14)}}
   hip(f,{u0:-hw-.5,u1:hw+.5,o0:-d-.5,o1:.5,v:h,rise:5.4,flat:.0,tiles:slate,trim:T,step:low?1.8:.9});for(const u of gables)gable(f.turned(u,0,.12,0),{u0:u?-3.4:-6.2,u1:u?3.4:6.2,v:h-.3,rise:u?3.6:5.6,deep:7,over:.35,tiles:slate,trim:T,wall:B[1],step:low?1.8:.9});for(let i=0,n=max(2,round(w/15));i<n;i++){const p=f.at(-hw+(i+.5)*w/n+2,0,-d*.45);b.slab(B[2],p[0],h+4.6,p[2],2.2,4.2,1.2,'b');b.slab(T,p[0],h+6.8,p[2],2.5,.25,1.5,'')}}
  hotel(k,wing)
  glasshouse(k,[[47.4,123.2],[40.3,145.5],[33.2,167.8],[29.7,179],[47.5,189.1],[54.1,166.8],[64.1,133.4]],23.6,3.9);glasshouse(k,[[97.4,153.8],[79.4,170.6],[54.6,193.7],[71.6,203.9],[95.3,183.7],[114.1,164.2]],24.6,4.1)

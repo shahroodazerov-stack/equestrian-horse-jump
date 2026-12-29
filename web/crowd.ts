@@ -41,6 +41,7 @@ import {isStar} from './people/cast'
 import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
 import {hats} from './people/crowd-hats'
 import type {ScanName,Wear} from './people/crowd-scans'
+import {closed,skyKind} from './light/skies'
 import {linen} from './people/crowd-linen'
 import {recast} from './people/crowd-faces'
 import {seatPublic} from './people/crowd-public'
@@ -402,17 +403,21 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // On a rug on a bank there is grass between two people and not a neighbour's sleeve, and bare knees and shirts have the whole sky:
  // in six photographs of St. Gallen the middle of them is as bright as 96 to 125, among packed neighbours it was 50.
  const loose=placeOf(course).loose;if(loose!==undefined)for(const p of list)if(p.sky>.75){p.packed*=loose;p.shade*=1+1.8*(1-loose)}
+ // Whoever works in the ring is somebody real in the rain too (crowd-faces.ts). The hood of a drawn figure lay on them like a grey stocking.
+ const crewed=!low&&!!course?.circuit&&!course.home&&(course.mode===0||course.mode===3)&&(!jobs.length||jobs.some(j=>!isStar(j.job)&&hasFigure(j)))
  if(shower){list=rainOn(list,shower,above.over);crush(list)
-  for(const p of jobs){p.dry=above.over(p);if(isStar(p.job)||p.sits!==undefined)continue;p.wait=p.phase*.13%1;if(!p.dry){p.gear=4;p.cloth=p.figure==='job0'?0x2b3d5c:p.figure==='job2'?p.cloth:0x23282f;p.dye=p.cloth}}}
+  for(const p of jobs){p.dry=above.over(p);if(isStar(p.job)||p.sits!==undefined)continue;p.wait=p.phase*.13%1;if(!p.dry&&!crewed){p.gear=4;p.cloth=p.figure==='job0'?0x2b3d5c:p.figure==='job2'?p.cloth:0x23282f;p.dye=p.cloth}}}
  if(!low)weave([...list,...jobs],dressOf(course))
  // Where the horses come past close by real people take over from the drawn ones.
- if(!low&&!shower)list=recast(course,list,jobs,hasFigure)
+ if(!low)list=recast(course,list,jobs,hasFigure,!!shower)
  if(!low)seatPublic(course,list,goers,hasFigure,pairOf)
  if(!low)seatPublic(course,list,goers,hasFigure,pairOf,jobs)
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  // In a hall the lamps hang over the ring, and the broadcast sets its lens for the rider: the public behind him is darker than he is.
- const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88,bright=course?.circuit&&!indoors(course)&&course.mode!==2?spotFor(course)?.crowd??spotOf(course.circuit.site)?.crowd??1:1;for(const p of list)p.shade*=dimmed*bright
+ const dimmed=!indoors(course)?1:stops[course?.circuit?.site??0].scene==='glass'?.74:.88,fair=course?.circuit&&!indoors(course)&&course.mode!==2?spotFor(course)?.crowd??spotOf(course.circuit.site)?.crowd??1:1,
+  // That is a gain for the shade under a roof beside the sun. Under a closed sky the lens is open already, and the public was the lightest thing on the ground.
+  bright=course&&!indoors(course)&&!course.night&&closed(skyKind(course))?.84*(1+.25*Math.max(0,fair-1))*Math.min(1,fair):fair;for(const p of list)p.shade*=dimmed*bright
  // The sun stands full in the faces on one side of the ring, the lower the fuller. Over there the lens has all the light it needs, and with the gain of the shaded side white shirts burn out.
  const low_=bright>1.75&&course?.circuit?(spotFor(course)??spotOf(course.circuit.site))?.sun:undefined;if(low_){const much=low_[1]<24?1:Math.max(.6,1-(low_[1]-24)/75);
   const sx=Math.sin(low_[0]*Math.PI/180),sz=-Math.cos(low_[0]*Math.PI/180);for(const p of list){const r=Math.hypot(p.x,p.z)||1,face=Math.max(0,Math.min(1,(-(p.x*sx+p.z*sz)/r-.15)/.5));p.shade*=1-(1-1.05/bright)*much*face*face*(3-2*face)}

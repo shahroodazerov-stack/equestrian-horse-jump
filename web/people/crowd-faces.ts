@@ -22,9 +22,9 @@ const manes:Record<ScanName,number[]>={eric:[brown,grey],carla:[brown,dark,chest
 const maneOf=(s:ScanName,q:number)=>q<.42?undefined:manes[s][floor((q-.42)/.58*manes[s].length)]
 export const facesMost=120
 type At={x:number,y:number,z:number}
-export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest)=>boolean):Guest[]{
+export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest)=>boolean,rain=false):Guest[]{
  if(!c?.circuit||c.home||c.mode!==0&&c.mode!==3)return list
- const site=c.circuit.site,stop=stops[site],f=floorOf(c),roof=indoors(c),sun=!roof&&!c.night,cool=coolness(c),dress=dressOf(c),given:{at:At,scan:ScanName}[]=[]
+ const site=c.circuit.site,stop=stops[site],f=floorOf(c),roof=indoors(c),sun=!roof&&!c.night&&!rain,cool=coolness(c)+(rain?1:0),dress=dressOf(c),given:{at:At,scan:ScanName}[]=[]
  // The one whose last place is farthest from here. Close to each other every one of them comes once.
  const ask=(p:At,pool:ScanName[],own:number)=>{let best:ScanName|undefined,far=-1;pool.forEach((s,i)=>{let d=99;for(const g of given)if(g.scan===s)d=min(d,hypot(g.at.x-p.x,g.at.z-p.z,2*(g.at.y-p.y)));const v=min(d,40)+3*part(own*7.31+i*.618);if(v>far){far=v;best=s}});return {scan:best!,far}}
  const take=(g:Guest,scan:ScanName,more:Partial<Guest>)=>{const was={scan:g.scan,job:g.job};Object.assign(g,{scan,alt:undefined,weave:0,cloth:0xcfccc3},more);if(!has(g)){Object.assign(g,was);return false}given.push({at:{x:g.x,y:g.y,z:g.z},scan});return true}
@@ -57,6 +57,8 @@ export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest
   else if(g.job==='lane'&&g.figure?.startsWith('standing'))take(g,ask(g,smart,own).scan,{wears:sun&&q<.5?['glasses','badge']:['badge'],hat:[navy,navy]})
  })
  // ---------------------------------------------------------------- those who look on
+ // In the rain they have hoods, capes and umbrellas (crowd-rain.ts), and those are cut for the drawn ones.
+ if(rain)return list
  // The closer a place is to where the horses go, the sooner somebody real sits in it.
  const way=Float64Array.from(c.route.flatMap(([x,v])=>[x,-v]))
  // Who sits high up or far to the side is out of reach before his way is measured.
