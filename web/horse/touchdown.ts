@@ -25,7 +25,7 @@ export function arrives(fore:boolean,x:number,high:number,speed:number,stood:num
 // speed of its own: at nearly every footfall it stopped dead for a tick and then set off again for five centimetres. So it goes on from where it was a tick
 // before the touch, as fast as it was going there, and slows down evenly until it stands in its print. near and far: how far the picture had drawn it back one and two ticks before.
 function settles({gone,before}:Touch,near:number,far:number,stood:number,gallop:number){
- const left=Math.max(-.03,Math.min(.13,gone+near)),pace=before-(near-far),lasts=left*pace>0?Math.max(5,Math.min(14+gallop,2*left/pace)):8
+ const left=Math.max(-.03,Math.min(.13,gone+near)),pace=before-(near-far),lasts=left*pace>0?Math.max(5,Math.min(9+gallop,2*left/pace)):8
  return left*(1-clip((stood+1)/lasts))**2-gone*Math.max(0,-stood)
 }
 // He changes his lead just as a hind foot is about to touch. The core takes that foot up again and swings it on, and draws the other one, that was
