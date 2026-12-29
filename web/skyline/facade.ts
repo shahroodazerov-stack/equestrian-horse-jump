@@ -150,9 +150,13 @@ const fragment=`
    if(v<0.&&k4.z>0.){S=k4.z;v=vAt.y;sill=.7;tall=S*.74;head=sill+tall;float m=max(1.,floor(L/5.2+.5));cols=m;w=L/m;lo=w*.1;hi=w*.9;wide=hi-lo;topmost=S;}
    float bar=form>.1&&form<.4?.17:0.;
    bool shop=v>=0.&&S==k4.z&&k4.z>0.&&vAt.y<k4.z;
-   float mean=mix(clamp(max(pu/w,pv/S)*1.1-1.1,0.,1.),clamp(pu/w*1.4-.7,0.,1.),afar),level=afar*clamp(pv/S*7.-.45,0.,1.),Pu=min(pu,w),Pv=min(pv,S),ua=clamp(u,0.,L)-.5*Pu,va=v-.5*Pv;
+   float mean=mix(clamp(max(pu/w,pv/S)*1.1-1.1,0.,1.),clamp(pu/w*1.4-.7,0.,1.),afar),level=afar*clamp(pv/S*7.-.45,0.,1.),grid=afar*clamp(pv/S*4.-1.5,0.,1.),/* Two or three points to a window beat with the grid of the screen: over the water each point asks a wider neighbourhood. */Pu=min(pu*(1.+.7*afar),w),Pv=min(pv*(1.+.7*afar),S),ua=clamp(u,0.,L)-.5*Pu,va=v-.5*Pv;
    vec3 to=vec3(dot(sun,right),sun.y,max(.05,ndl));float rv=k4.y,sx=clamp(rv*to.x/to.z,-wide,wide),sy=clamp(rv*to.y/to.z,0.,tall);
    float age_=k0.w,x0=floor(ua/w),y0=floor(va/S),glass=0.,strip=0.,band=0.,sunny=0.,ledge=0.,blind=0.,upper=0.,cool_=0.;vec3 inner=vec3(0.),tone=vec3(0.);
+   // A wide window is made of panes, each as wide as a step, with a frame between them. Whoever lives behind them draws his curtains pane by pane, or
+   // lets a blind down from the top. One grey for a whole window was the wall of a model.
+   float np=clamp(floor(wide/1.3+.5),1.,8.),pw=wide/np,at=(mod(u,w)-lo)/pw,sub=clamp(floor(at),0.,np-1.),sharp=(1.-afar)*step(form,2.6)*(shop?0.:1.)*smoothstep(.75,.30,max(pu,pv)),
+    frame_=np>1.5&&at>.3&&at<np-.3?sharp*min(.07/Pu,clamp((.035+.5*Pu-abs(fract(at+.5)-.5)*pw)/Pu,0.,1.)):0.;
    for(int j=0;j<2;j++){
     float cy=y0+float(j),f0=cy*S,gv=cover(va,va+Pv,f0+sill,f0+head)/Pv,here=cover(va,va+Pv,f0,f0+S)/Pv;if(here<=0.)continue;
     float gl=cover(va,va+Pv,f0+sill,f0+head-sy)/Pv,gs=cover(va,va+Pv,f0+sill-.22,f0+sill)/Pv,plant=k7.y>0.&&mod(cy+1.,k7.y)<1.5&&!shop?1.:0.;
@@ -164,18 +168,19 @@ const fragment=`
      float cx=x0+float(i),b0=cx*w,mid_=b0+.5*w,gu=(cover(ua,ua+Pu,b0+lo,b0+hi)-(bar>0.?cover(ua,ua+Pu,mid_-bar,mid_+bar):0.))/Pu;if(cx<0.||cx>=cols)continue;
      // Behind some bays run the lifts and the chimneys: brick from the street to the roof. A new tower hides them.
      if(form<.5&&age_>.04&&cols>5.&&!shop&&h2(vec2(cx,seed*83.))<.075)continue;
-     float su=cover(ua,ua+Pu,b0+lo+max(0.,-sx),b0+hi-max(0.,sx))/Pu*(bar>0.?max(0.,1.-(2.*bar+abs(sx))/wide):1.),g=gu*gv*(1.-plant);
-     if(j==0)strip+=gu;glass+=g;sunny+=su*gl*(1.-plant);ledge+=gu*gs;upper+=gu*here*plant;
+     float su=cover(ua,ua+Pu,b0+lo+max(0.,-sx),b0+hi-max(0.,sx))/Pu*(bar>0.?max(0.,1.-(2.*bar+abs(sx))/wide):1.),g=gu*gv*(1.-plant)*(1.-frame_);
+     if(j==0)strip+=gu;glass+=g;sunny+=su*gl*(1.-plant);ledge+=smog>0.&&form<.5?sharp*max(0.,cover(ua,ua+Pu,b0+lo-.20,b0+hi+.20)*cover(va,va+Pv,f0+sill-.24,f0+head+.18)/(Pu*Pv)-gu*gv)+(1.-sharp)*gu*gs:gu*gs;upper+=gu*here*plant;
      float drawn;vec3 h=home_(vec2(cx,cy),cols,k5,seed+(shop?.37:0.),drawn);
      if(shop){float q=h2(vec2(cx,seed*91.));h=warmth(2.7+2.*q)*(q<.76?.75+2.2*q*q:.04);}
      // Whoever rents a part of a floor lets the blinds down as one. Between them somebody has other ideas.
      float who=h2(vec2(floor(cx/cols*firms)+cy*7.,seed*43.)),alike=step(who,k7.x*.75)*step(drawn,.86);
-     float bl=(1.-raw)*max(alike*(.35+.6*h1(who*71.)),step(drawn,k7.x*.7)*(.25+.75*h1(drawn*91.)));blind+=g*bl;
+     float bl=(1.-raw)*max(alike*(.35+.6*h1(who*71.)),step(drawn,k7.x*.7)*(.25+.75*h1(drawn*91.)));float own_=h2(vec2(cx*9.+sub+seed*17.,cy*3.+1.));
+     bl=mix(bl,np>1.5&&h1(drawn*77.)<.62?step(own_,bl):gv>0.?clamp(cover(va,va+Pv,f0+head-bl*tall,f0+head)/(Pv*gv),0.,1.):bl,sharp);blind+=g*bl;
      if(raw>.5)h=vec3(1.,.90,.70)*step(.62,drawn)*.55;
      if(form<1.5&&age_>.5&&h1(drawn*37.)<.30*k7.x+.12)cool_+=cover(ua,ua+Pu,b0+lo+.15,b0+lo+.95)*cover(va,va+Pv,f0+sill-.12,f0+sill+.46)/(Pu*Pv);
      // The ceiling is bright, the floor is dark, a half drawn blind glows.
      float in_=clamp((v-f0-sill)/tall,0.,1.),far_=smoothstep(.75,.25,pv);h*=mix(1.,mix(.50,1.65,in_*in_),far_)*mix(1.,.72,bl);
-     inner+=h*g;tone+=g*mix((.62+.50*h1(who*23.))*(.72+.56*h1(drawn*57.)),drawn<.4?3.2:.5,raw);
+     inner+=h*g;tone+=g*(1.+sharp*.5*(own_-.5))*mix((.62+.50*h1(who*23.))*(.72+.56*h1(drawn*57.)),drawn<.4?3.2:.5,raw);
     }
     band+=gv;
    }
@@ -189,9 +194,10 @@ const fragment=`
    }
    float mg=(wide-2.*bar)*tall/(w*S);
    if(mean>0.){vec3 q=vec3(0.);float z;for(int i=0;i<4;i++)q+=home_(vec2(floor(u/w)+float(i-2)*2.,floor(v/S)+float(i)),cols,k5,seed,z);glass=mix(glass,mg,mean);strip=mix(strip,wide/w,mean);band=mix(band,tall/S,mean);sunny=mix(sunny,mg*.7,mean);inner=mix(inner,q*.25*mg,mean);}
-   // Two miles off a window is smaller than a point, and one with a blind beside one without it was a grain of salt. The storeys run
-   // together, the bays stay: from the lawn such a tower is a bundle of fine upright lines.
-   if(level>0.){glass=mix(glass,form<1.5?mix(strip*tall/S,mg,.25):strip*tall/S,level);band=mix(band,tall/S,level);sunny=mix(sunny,glass*.7,level);blind=mix(blind,glass*k7.x*.45,level);tone=mix(tone,vec3(glass*.87),level);cool_*=1.-level;inner*=mix(1.-level,1.,night);ledge*=1.-.6*level;
+   // Two miles off a window is smaller than a point, and one with a blind beside one without it was a grain of salt. So every window of a
+   // front is alike there. The floors stay as long as a storey is four points high: through a longer lens a tower shows its grid, as on the
+   // photographs, and with the eye it is a bundle of upright lines with a trace of the floors in it.
+   if(level>0.){glass=mix(glass,form<1.5?mix(strip*tall/S,mg,.25):strip*tall/S,grid);band=mix(band,tall/S,grid);sunny=mix(sunny,glass*.7,level);blind=mix(blind,glass*k7.x*.45,level);tone=mix(tone,vec3(glass*.87),level);cool_*=1.-level;inner*=mix(1.-level,1.,night);ledge*=1.-.6*level;
     // What is left of the windows is who has the blinds down: four bays by three storeys of one tenant are darker than the next.
     float firm_=h2(vec2(floor(u/(w*4.)),floor(v/(S*3.)))+seed*13.),line_=h2(vec2(floor(v/S),seed*47.));glass=min(.92,glass*mix(1.,(form<2.5?.60+.80*firm_:.84+.32*firm_)*(.86+.28*line_),level*(1.-night)));}
    // The wall. Rain has run down it from every ledge.
@@ -200,12 +206,15 @@ const fragment=`
    // Soot under the cornice and in long tongues below it, and shade where a tower meets the roof it stands on.
    wall*=mix(1.,.62+.38*smoothstep(0.,6.,topmost-v),age)*(1.-age*.34*smoothstep(26.,0.,topmost-v)*smoothstep(.35,.75,rain));
    float foot_=k7.w>0.?.50+.50*smoothstep(-1.,11.,vP.y-k7.w):1.;wall*=foot_;
+   // Stone hangs in plates: a joint at every floor and at every bay, and no two plates from the same block. Blank walls have them as large as a door.
+   if(smog>0.&&afar<.5&&(form<.5||form>3.5&&form<4.5)){vec2 g_=form<.5?vec2(w,S):vec2(2.6,S*.5),o_=vec2(u,v)/g_,d_=abs(fract(o_+.5)-.5)*g_,P_=vec2(Pu,Pv),c_=min(.05/P_,clamp((.025+.5*P_-d_)/P_,0.,1.));
+    wall*=(1.-.42*max(c_.x,c_.y)*smoothstep(.9,.3,max(pu,pv)))*(1.+(form<.5?.07:.13)*(h2(floor(o_)+seed*29.)-.5)*smoothstep(1.4,.5,max(pu,pv)));}
    vec3 deep=k1.rgb*(.9+.2*broad),recess=wall;float hollow=0.;
    if(form<.5){recess=wall;hollow=0.;wall=mix(wall,deep*1.1,clamp(ledge,0.,1.)*.75);}
    else if(form<1.5){hollow=clamp(strip-glass,0.,1.);recess=deep;}
    else if(form<2.5){hollow=0.;wall=mix(wall,deep,clamp(band-glass,0.,1.));}
    else if(form<3.5){hollow=clamp(strip-glass,0.,1.)*.9;recess=mix(k2.rgb*.7,deep,.45);}
-   else if(form<4.5){glass=0.;inner=vec3(0.);float e=min(abs(fract(v/S)-.5),.5);wall*=1.-.25*smoothstep(.47,.5,e)*smoothstep(1.2,.3,pv);}
+   else if(form<4.5){glass=0.;inner=vec3(0.);float e=min(abs(fract(v/S)-.5),.5);wall*=1.-.25*smoothstep(.47,.5,e)*smoothstep(1.2,.3,pv)*(smog>0.&&afar<.5?0.:1.);}
    else{glass=0.;inner=vec3(0.);float s=.5+.5*sin(v*9.)*smoothstep(.5,.15,pv);wall*=.55+.5*s;}
    if(upper>0.){wall=mix(wall,wall*.42,upper*.85);inner*=1.-upper;}
    glass=clamp(glass,0.,1.);
@@ -216,7 +225,7 @@ const fragment=`
    // The room by day, and what its pane shows of the sky.
    float open_=glass>0.?clamp(sunny/max(glass,1e-3),0.,1.):0.,bl=glass>0.?blind/glass:0.;tone/=max(glass,1e-3);bl=mix(bl,k7.x*.45,mean*afar);tone=mix(tone,vec3(.87),mean*afar);
    vec3 room=mix(mix(vec3(.030,.032,.034),k2.rgb*mix(.22,.62,shore*step(2.5,form)),max(shore,step(2.5,form))),mix(mix(vec3(.40,.37,.31),vec3(.21,.20,.18),step(2.5,form)),vec3(.36,.38,.40),shore),bl*.62)*(.82+.36*tone);
-   vec2 pane=vec2(floor(u/w),floor(v/S)),tilt=(vec2(h2(pane+seed*11.),h2(pane.yx+seed*23.))-.5)*mix(.050,.011,step(2.5,form))*smoothstep(3.,.8,pu/w)*(1.-.9*level);
+   vec2 pane=vec2(floor(u/w)+.13*sub*step(.01,sharp),floor(v/S)),tilt=(vec2(h2(pane+seed*11.),h2(pane.yx+seed*23.))-.5)*mix(.050,.011,step(2.5,form))*smoothstep(3.,.8,pu/w)*(1.-.9*level);
    vec2 bent=(vec2(ns(vec2(u,v)*.045+seed*3.),ns(vec2(v,u)*.045+seed*5.))-.5)*.022*step(2.5,form);
    vec3 m=normalize(n+right*(tilt.x+bent.x)+vec3(0.,tilt.y+bent.y,0.)),q=reflect(eye,m);float c=clamp(-dot(eye,m),0.,1.),F=k2.a+(1.-k2.a)*pow(1.-c,5.);
    vec3 mirror=heavens(normalize(vec3(q.x,max(q.y,.0)+.02+.34*afar,q.z)));
@@ -235,7 +244,7 @@ const fragment=`
    float g2=max(0.,dot(q,sun));vec3 glint=KEY*(900.*pow(g2,2600.)+9.*pow(g2,130.))*.10*lit*step(0.,ndl)*(.6+tone.x*.4);
    // Here and there one pane catches the sun, and lets go of it a few strides later.
    float big=exp2(ceil(log2(max(1.,max(pu/w,pv/S)*.45)))),one=h2(floor(pane/big)+seed*9.);
-   glint+=KEY*2.4*(1.-afar)*step(.982,one)*smoothstep(.07,.02,abs(fract(one*371.+dot(eye,right)*9.+eye.y*5.)-.5))*lit*step(.03,ndl);
+   glint+=KEY*(smog>0.?.7:2.4)*(1.-afar)*step(.982,one)*smoothstep(.07,.02,abs(fract(one*371.+dot(eye,right)*9.+eye.y*5.)-.5))*lit*step(.03,ndl);
    // Glass that stands at the right angle hands the sun on, and only to whoever crosses that line.
    if(form>2.5&&night<.5)glint+=KEY*.60*pow(max(0.,dot(normalize(q.xz+1e-4),normalize(sun.xz+1e-4))),130.)*lit*smoothstep(0.,.08,ndl)*(.45+.55*tone.x);
    if(smog>0.&&form>2.5)mirror*=mix(vec3(1.),k2.rgb/max(.05,max(k2.r,max(k2.g,k2.b))),.62*(1.-night));
