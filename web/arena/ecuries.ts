@@ -72,10 +72,10 @@ export function ecuries(b:Body,print:Print,low:boolean,ground:number){
  const wet=(p:P3,m_=false):P3=>{const [x,y,z]=p,s=drift(x*.55+z*.55,y*.10+3),q=drift(x*.13+z*.17+7,y*.21),e=mark(x*2.3+z,y*3.1),k=m_?.80+.20*s+.10*q:.60+.56*s+.26*q+.12*(e-.5);return [k*(1.02-.05*q),k,k*(1.03-.10*s)]}
  // One slope of the roof. The finish draws every slate, the faces only carry what the rain has done to them.
  const slope=(m:M,a:P3,c:P3,d:P3,e:P3,back=false)=>{const mix=(p:P3,q:P3,t:number):P3=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t],w=hypot(c[0]-a[0],c[1]-a[1],c[2]-a[2]),l=hypot(e[0]-a[0],e[1]-a[1],e[2]-a[2]),roof=m===upper
-  if(low||back){b.hue=wet(mix(a,d,.5),roof);b.quad(m,a,c,d,e);b.hue=undefined;return}
+  if(low&&m!==high||back){b.hue=wet(mix(a,d,.5),roof);b.quad(m,a,c,d,e);b.hue=undefined;return}
   // What the lead and the lime lets go runs down in pale lines, a hand or two wide and longest under the ridge; between them lichen and soot
   // stay black where the slates never dry. Each corner has its own shade, so that a line has soft edges and no steps.
-  const dome=m===high,n=max(1,Math.round(w/(dome||w<14?.42:.8))),k=max(1,Math.round(l/.8)),o=mark(a[0],a[2])*90,G=roof?33:dome?2.1:1.3
+  const dome=m===high,n=max(1,Math.round(w/(low?1.1:dome||w<14?.42:.8))),k=max(1,Math.round(l/(low?1.4:.8))),o=mark(a[0],a[2])*90,G=roof?33:dome?2.1:1.3
   const shade=(p:P3,x:number,up:number):P3=>{const y=p[1],t=wet(p,roof),v=(drift(x*(roof?3.1:2.1),y*.26+3)*.62+drift(x*5.3+9,y*.62)*.46-(roof?.47:.50))*(roof?.30+1.35*up:.75+.5*up),z=max(0,v),q=drift(x*.8+5,y*1.0+2)*.58+drift(x*3.0,y*2.6+8)*.42,d=max(0,min(1,(q-.44)/.24)),B=(roof?.78:1.06)*(1-(roof?.45:dome?.52:.30)*d)*(1+G*z);return [t[0]*B,t[1]*B*(1+.01*z),t[2]*B*(1-.05*z)]}
   const grid=Array.from({length:k+1},(_,i)=>{const A=mix(a,e,i/k),B=mix(c,d,i/k);return Array.from({length:n+1},(_,j)=>{const p=mix(A,B,j/n);return {p,h:shade(p,o+w*j/n,i/k)}})}),N=((u:P3,v:P3):P3=>{const q:P3=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],L=hypot(...q)||1;return [q[0]/L,q[1]/L,q[2]/L]})([d[0]-a[0],d[1]-a[1],d[2]-a[2]],[e[0]-c[0],e[1]-c[1],e[2]-c[2]]),W:P3=[(c[0]-a[0])/w,(c[1]-a[1])/w,(c[2]-a[2])/w]
   for(let i=0;i<k;i++)for(let j=0;j<n;j++){const p=grid[i][j],q=grid[i][j+1],t=grid[i+1][j+1],u=grid[i+1][j];b.tri(m,p.p,q.p,t.p,W,N,N,N,[p.h,q.h,t.h]);b.tri(m,p.p,t.p,u.p,W,N,N,N,[p.h,t.h,u.h])}}
