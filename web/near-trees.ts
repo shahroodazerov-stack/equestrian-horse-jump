@@ -97,7 +97,7 @@ const skin=new T.Vector2()
 const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('vec3'))=>`
  uniform vec4 canopy;uniform vec2 gaps;${leaf?'':'uniform float bole;'}flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm,own_;float deep_=1.;vec3 sheen_=vec3(0.);
  void RE_Near(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
-  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);${leaf?'':'pass*=bole;'}${leaf?'pass*=pow(2.*pass+1e-4,gaps.x-1.);\n  #ifdef DENSE\n  pass=mix(pass,.36,.10);\n  #endif\n  #ifdef BRUSHES\n  // The needles of a stone pine stand on end and let the light run on from one brush to the next.\n  pass=mix(pow(pass,.48)*.80,.32,.28);\n  #endif':''}
+  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);${leaf?'':'pass*=bole;'}${leaf?'pass*=pow(2.*pass+1e-4,gaps.x-1.);\n  #ifdef DENSE\n  // So close do its sprays lie that light runs on from one knob to the next (Rome 0868).\n  pass=mix(pow(pass,.60)*.84,.34,.22);\n  #endif\n  #ifdef BRUSHES\n  // The needles of a stone pine stand on end and let the light run on from one brush to the next.\n  pass=mix(pow(pass,.48)*.80,.32,.28);\n  #endif':''}
   ${leaf?stem?`// Leaf by leaf: each turns its own way, shades the ones behind it, and shines a little.
   vec3 face=canopy.x*vec3(${petal?'.26+.80*max(c,0.)':'.12+1.16*max(0.,c*.82+.18)'})+canopy.z*max(-c,0.)*${petal?through:`vec3(1.05,1.08,.42)*${through}`};face*=mix(${petal?'.58':'.26'},1.08,deep_);sheen_+=directLight.color*pass*deep_*(${petal?'.004':'.016'}*pow(max(0.,dot(geometryNormal,normalize(l+geometryViewDir))),18.));`:`vec3 face=canopy.x*vec3(.20+.80*max(c,0.))+canopy.z*max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.42,1.,deep_);`:'vec3 face=vec3(max(0.,.12+.88*c));'}
   #ifdef DENSE
@@ -115,7 +115,7 @@ export const filtered=(open:string)=>`mix(vec3(1.26,1.05,.60),vec3(1.),smoothste
 const shade=`reflectedLight.indirectDiffuse*=canopy.y*min(1.,(g1.y*1.18+.02)*1.15+.03)*pow(g1.y*2.9+.03,gaps.y-1.)*mix(.55,1.,deep_)*${filtered('g1.y')};`
 // The skin of an old cypress looks out at the open sky and not into a wood. In photographs 101, 279 and 2171 its shaded side is a cold dark green,
 // two thirds as much blue as green, and its sunny one olive.
-const shadeOfOld='reflectedLight.indirectDiffuse*=vec3(1.38,1.42,1.38);'
+const shadeOfOld='reflectedLight.indirectDiffuse*=vec3(2.70,2.72,2.64)*mix(1.95,1.,smoothstep(0.,.75,g1.y));'
 // White petals throw the light on, so that the inside of a cherry is never dark.
 const glow='reflectedLight.indirectDiffuse*=(min(1.,g1.y*1.05)+.24)*vec3(1.14,.95,.89)*mix(.78,1.,deep_);'
 // How much moss has climbed a stem from the ground, by how wet its wood is.
@@ -185,11 +185,11 @@ function leaves(m:Model,u:Record<string,T.IUniform>,through:string,silver=false,
   Object.assign(s.uniforms,{gaps},u,{canopy,sap,crisp,spray:{value:m.spray},relief:{value:m.relief},size:{value:m.info.size}})
   s.vertexShader=stage+'attribute vec4 tone'+(stem?',axis':'')+';uniform float size;varying vec2 at_;varying vec3 sx,sy,sz;'+(silver?'varying float pale_;':'')+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 k_;vec3 spot_=stood(k_);common_();
    #ifdef DENSE
-   dye*=mix(vec3(.5),tone.rgb,.92)*vec3(1.72,1.80,1.86);
+   dye*=mix(vec3(.5),tone.rgb,.92)*vec3(2.08,1.84,2.36);
    #else
    dye*=tone.rgb*1.5*ruffled(gust_);
    #endif
-   vec2 corner=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;vec3 out_=normalize(turned(normal)),v_=normalize(cameraPosition-spot_)${stem?',face_=out_-v_*min(0.,2.*dot(out_,v_))':''},D=normalize(${stem?'face_*.75':'out_*.5'}+v_); // Leaves that look away are seen from behind.
+   vec2 corner=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;vec3 out_=normalize(turned(normal)),v_=normalize(cameraPosition-spot_)${stem?',face_=out_-v_*min(0.,2.*dot(out_,v_))':''},D=normalize(${stem?shut_?'face_*2.6':'face_*.75':'out_*.5'}+v_); // Leaves that look away are seen from behind. The sprigs of a cypress keep their own way: turned to the lens each showed its whole face and was a knob.
    float own=fract(position.x*913.7+position.z*571.3)*6.28;
 ${silver?`   // An olive is green in still air. A gust turns whole sprays over and their backs are silver.
    pale_=.16*step(.6,fract(own*2.31))+smoothstep(.62,1.,fract(own*1.73)*.55+gust_/max(breath.z,.05)*.42*(.72+.28*sin(breeze*2.6+own*4.)));
@@ -197,7 +197,7 @@ ${silver?`   // An olive is green in still air. A gust turns whole sprays over a
    wide*=smoothstep(0.,1.,(shown*1.25-.25-.75*fract(own*5.3))/.25); // Each spray opens in its own moment, after the wood.
 ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the lens. One that
    // points at the lens would shrink to a line, so it leans aside by half.
-   vec3 Y=normalize(turned(axis.xyz*k_)+vec3(.035,.02,.035)*(.6+2.2*gust_)*sin(breeze*vec3(1.7,2.3,1.9)*(1.+.6*step(.5,fract(own*3.1)))+own));Y=normalize(Y-v_*dot(Y,v_)*.55);vec3 X=normalize(cross(Y,D));D=cross(X,Y);
+   vec3 Y=normalize(turned(axis.xyz*k_)+vec3(.035,.02,.035)*(.6+2.2*gust_)*sin(breeze*vec3(1.7,2.3,1.9)*(1.+.6*step(.5,fract(own*3.1)))+own));Y=normalize(Y-v_*dot(Y,v_)*${shut_?'.25':'.55'});vec3 X=normalize(cross(Y,D));D=cross(X,Y);
    spot_+=(X*corner.x*.5+Y*(corner.y*.5+.5-${stem.toFixed(3)}))*wide;`:`   vec3 X=normalize(cross(vec3(0.,1.,0.),D)),Y=cross(D,X);float a_=turnOf(own);X=X*cos(a_)+Y*sin(a_);Y=cross(D,X);
    spot_+=(X*corner.x+Y*corner.y)*wide*.5+vec3(.02,.012,.02)*(.6+2.2*gust_)*sin(breeze*vec3(1.7,2.3,1.9)+own)*k_.y;`}
    float t_=floor(kind+.5);at_=vec2((mod(t_,4.)+corner.x*.5+.5)*.25,(floor(t_*.25)+.5-corner.y*.5)*${(1/(m.info.rows??2)).toFixed(6)});nrm=(viewMatrix*vec4(out_,0.)).xyz;sx=(viewMatrix*vec4(X,0.)).xyz;sy=(viewMatrix*vec4(Y,0.)).xyz;sz=(viewMatrix*vec4(D,0.)).xyz;vec3 objectNormal=normal;`)
@@ -212,7 +212,7 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    // Brown seed heads and blue shade lie in one spray of the picture. On the whole tree they looked like confetti: its twigs are of one green.
    s_.rgb=mix(s_.rgb,dot(s_.rgb,vec3(.3,.6,.1))*vec3(1.00,1.07,.72),.20);
    // Clipped close by the wind, it has knobs a hand deep and no holes: seen from the ring its green is one, light and shade lie near each other.
-   deep_=mix(deep_,.62,.42);
+   deep_=mix(deep_,.70,.62);
    #endif
    #ifdef BRUSHES
    // One brush behind the other: what shows between two of them is the next one in half shade and never a hole.
@@ -223,7 +223,7 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    .replace('#include <aomap_fragment>',(through.startsWith('vec3')?glow:shade)+(shut_?shadeOfOld:'')+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
   if(brushes)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',brushed('0.','1.06','-.56','.022'))
  }
- mat.customProgramCacheKey=()=>'near leaves20 '+through+(stem??'')+(m.info.rows??2)+silver+brushes+hue+(/^birch/.test(m.info.sheet??'')?'fine':'');return mat
+ mat.customProgramCacheKey=()=>'near leaves23 '+through+(stem??'')+(m.info.rows??2)+silver+brushes+hue+(/^birch/.test(m.info.sheet??'')?'fine':'');return mat
 }
 
 export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,metres:number,top:number,reach:T.IUniform<number>,through:string}
