@@ -28,17 +28,21 @@ export type Tent={
  // The triangle over an end: closed cloth, or panes. And what is written there: [end, text, height, colour, face].
  gable?:readonly [('white'|'glass'|'open')?,('white'|'glass'|'open')?],sign?:{end:1|-1,text:string,h:number,wide:number,face:string,ink:string,up?:number,draw?:(c:CanvasRenderingContext2D,w:number,h:number)=>void}[],
  // tones: cloths of different age, one picked for every bay and slope of the roof. tied: a pair of white curtains at every post of the front.
+ // folds: how deep the creases are that run from every post up the cloth, 1 a tent that has stood for a week. Only for tents one rides past.
+ folds?:number,
  roof?:number,tones?:readonly number[],tied?:boolean,under?:boolean,over?:number,blocks?:boolean,doors?:number,rail?:number
 }
 // Height of the cloth over the eave, across the tent from -1 to 1.
 const profile=(p:Tent)=>p.shape==='arch'?(t:number)=>p.rise*(1-abs(t)**2.25):(t:number)=>p.rise*(1-abs(t))
+// Creases of a stretched cloth: they start at the posts, where the straps pull, fan out into the bay and die towards the ridge. No bay has those of the next.
+const crease=(i:number,s:number,t:number,k:number)=>{const a=lot([i,t>0?1:2,5],6),c=lot([i,t>0?3:4,5],6),e=abs(t)**2.2,m=s*(1-s)*4;return k*(.016*sin(s*(26+9*a)+t*(3-6*c)+6*a)*(.25+.75*e)*m**.5+.011*sin((s-.5)*(13+6*c)*(1.6-abs(t))+9*c)*m+.010*sin(t*9+a*6+s*4)*m)}
 export function pavilion(k:Works,p:Tent){
  const {b,low}=k,y=(p.ground??0)+(p.floor??0),f=new Face(b,p.x,y,p.z,p.yaw),L=p.long/2,W=p.wide/2,n=max(1,round(p.long/(p.bay??5))),w=p.long/n,h=profile(p),C=cloth(p.roof),A=alloy(),over=p.over??.12,E=p.eave
  const sides=p.sides??['white','white','white','white'],arch=p.shape==='arch'
  // The roof. Between two frames the cloth lies a hand lower, and every frame shows as a seam.
- const sag=low?0:.05,nu=low?n:n*4,skin=(from:number,to:number,rows:number)=>{
-  const P=(u:number,v:number):P3=>{const t=from+(to-from)*v,q=u*n,d=sag*sin(PI*(q-Math.floor(min(q,n-1e-6))))**.8*(1-t**4);return f.at(-L-over+(2*L+2*over)*u,E+h(min(1,abs(t)))-(abs(t)>1?(abs(t)-1)*p.rise*(arch?1.6:1):0)-d,W*t)}
-  const old=p.tones?.map(c=>cloth(c));membrane(b,old?(u:number)=>old[Math.floor(lot([Math.floor(u*n*.9999),from>to?1:0,p.x+(from>0?3:0)],6)*old.length)]:C,P,nu,rows);if(p.under??true)membrane(b,lining(),(u,v)=>P(1-u,v),nu,rows)
+ const F=low?0:p.folds??0,sag=low?0:.05*(1+.5*F),nu=low?n:n*(F?22:4),skin=(from:number,to:number,rows:number)=>{
+  const P=(u:number,v:number):P3=>{const t=from+(to-from)*v,q=u*n,i=Math.floor(min(q,n-1e-6)),s=q-i,d=sag*sin(PI*s)**.8*(1-t**4)+(F?crease(i,s,t,F):0);return f.at(-L-over+(2*L+2*over)*u,E+h(min(1,abs(t)))-(abs(t)>1?(abs(t)-1)*p.rise*(arch?1.6:1):0)-d,W*t)}
+  const old=p.tones?.map(c=>cloth(c));membrane(b,old?(u:number)=>old[Math.floor(lot([Math.floor(u*n*.9999),from>to?1:0,p.x+(from>0?3:0)],6)*old.length)]:C,P,nu,F?rows*3:rows);if(p.under??true)membrane(b,lining(),(u,v)=>P(1-u,v),low?n:n*4,rows)
  }
  const edge=1+over/W
  if(arch)skin(edge,-edge,low?8:16);else{skin(edge,0,low?1:3);skin(0,-edge,low?1:3)}

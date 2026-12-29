@@ -15,6 +15,8 @@ import {bezel,digit,head,leg,stage as front_,tower as cloth_,wall} from './londo
 import {paint} from './surfaces'
 
 const {PI,max,min,hypot,round,sin,cos,floor}=Math
+// Hired cloth is washed white, not new white, and the lengths are not of one age.
+const aged=[0xc9c7c1,0xc2c0b9,0xc6c5c0,0xbdbab1] as const
 export const navy=0x1a2748,teal=0x1f6d8f
 const N=()=>paint('canvas',navy),black=()=>paint('fibre',0x16171a),white=()=>paint('render',0xecebe6),alu=()=>paint('steel',0xc4c8ca)
 // ---- What the guests sit on and at
@@ -48,7 +50,7 @@ function planters(k:Works,s:Stage,f:Face,u0:number,u1:number,v:number,o:number,s
 // ---------------------------------------------------------------- the terrace of the guests, on the river side
 export function terrace(k:Works,s:Stage,seats:Seating){
  const {b,low}=k,X=-25.85,floor_=0xa9683a
- for(const [z0,z1,eave,rise,wide] of [[-16.5,8.4,4.65,3.3,20.4],[8.4,38.6,5.15,4.3,23.4],[38.6,63.4,4.65,3.3,20.4]] as const)pavilion(k,{x:X-wide/2,z:(z0+z1)/2,yaw:PI/2,long:z1-z0,wide,eave,rise,bay:5,sides:['open',z0<0?'window':'open','white',z1>60?'window':'open'],gable:['white','white'],roof:0xf1f1ed})
+ for(const [z0,z1,eave,rise,wide] of [[-16.5,8.4,4.65,3.3,20.4],[8.4,38.6,5.15,4.3,23.4],[38.6,63.4,4.65,3.3,20.4]] as const)pavilion(k,{x:X-wide/2,z:(z0+z1)/2,yaw:PI/2,long:z1-z0,wide,eave,rise,bay:5,sides:['open',z0<0?'window':'open','white',z1>60?'window':'open'],gable:['white','white'],tones:aged,folds:1.6,roof:0xd9d7d0})
  const f=new Face(b,X,0,23.4,PI/2),L=39.7
  // Three floors, one behind the other, each with a white wall one can lean on.
  for(const [o0,o1,h] of [[-6.1,-.25,1.02],[-12.2,-6.1,1.72],[-20.2,-12.2,2.42]] as const)deck(k,f,{u0:-L,u1:L,o0,o1,h,wall:0xe9e7e1,floor:floor_})
@@ -62,7 +64,7 @@ export function terrace(k:Works,s:Stage,seats:Seating){
 }
 // ---------------------------------------------------------------- the public at the far end
 export function farEnd(k:Works,s:Stage){
- const {b,low}=k,x=-.3,z0=-24.4;pavilion(k,{x,z:z0-11.75,yaw:0,long:50,wide:23.5,eave:4.6,rise:3.5,bay:5,sides:['open','white','white','white'],gable:['white','white'],roof:0xf4f4f0})
+ const {b,low}=k,x=-.3,z0=-24.4;pavilion(k,{x,z:z0-11.75,yaw:0,long:50,wide:23.5,eave:4.6,rise:3.5,bay:5,sides:['open','white','white','white'],gable:['white','white'],tones:aged,folds:1.6,roof:0xdbd9d3})
  const f=new Face(b,x,0,z0,0);for(let i=0;i<=10;i++){f.box(alu(),-25+i*5-.065,-25+i*5+.065,0,4.55,-.22,0,'b');f.box(alu(),-25+i*5-.2,-25+i*5+.2,0,.03,-.31,.09,'b');if(!low)f.box(paint('steel',0x8d9396),-25+i*5-.012,-25+i*5+.012,.1,4.5,0,.008,'')}
  for(const i of [2,5,8])box(k,f,-25+i*5+.5,3.95,-.5)
  bleacher(k,{x,z:z0-1.9,yaw:0,long:48.4,rows:4,first:.34,up:.27,back:.78,blocks:5,full:.93})
@@ -80,7 +82,7 @@ export function farEnd(k:Works,s:Stage){
 }
 // ---------------------------------------------------------------- the tent beside the gate
 export function gateEnd(k:Works,s:Stage,seats:Seating){
- const {b}=k,x=-6.3,z=63.4;pavilion(k,{x,z:z+8,yaw:PI,long:40,wide:16,eave:4.5,rise:3.2,bay:5,sides:['open','white','white','window'],gable:['white','white'],roof:0xf1f1ed})
+ const {b}=k,x=-6.3,z=63.4;pavilion(k,{x,z:z+8,yaw:PI,long:40,wide:16,eave:4.5,rise:3.2,bay:5,sides:['open','white','white','window'],gable:['white','white'],tones:aged,folds:1.6,roof:0xd9d7d0})
  const f=new Face(b,x,0,z,PI),floor_=0x8d5a38;for(const [o0,o1,h] of [[-5.6,-.25,.95],[-15.6,-5.6,1.65]] as const)deck(k,f,{u0:-19.8,u1:19.8,o0,o1,h,wall:0x20294a,floor:floor_});railing(k,f,-19.6,19.6,1.65,-5.68,0x1b1d1f)
  seats.fill(f,-19.4,19.4,-5.2,-.9,.95,53,.82,1.95);seats.fill(f,-19.4,19.4,-11,-6.2,1.65,59,.74,1.95);f.box(N(),-14,14,1.65,4.3,-12.4,-12.2,'kb');f.box(white(),-12,12,1.65,2.75,-11.7,-11.2,'b');for(let i=0;i<=8;i++)box(k,f,-20+i*5+(i?-.35:.35),4.0,-.42)
  const g=planters(k,s,f,-19.7,19.7,.95,-.28,73);g.end(s.root);for(let i=0;i<6;i++)k.person(...f.at(-10+i*4,1.65,-12),false,PI)

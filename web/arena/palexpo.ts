@@ -12,6 +12,7 @@ import {Body,type P3} from './body'
 import {pond} from './palexpo-pond'
 import {board,boards,cloths,fittings,flags,head,nations,plain,type Board} from './palexpo-signs'
 import {tables} from './palexpo-tables'
+import {hang} from './real/drapes'
 import {ledSheet} from './real/led'
 import {array,head as lampCase,lit,truss,type Burning} from './real/rig'
 import {hallScreen} from './real/screen'
@@ -24,7 +25,7 @@ import {paint,settle} from './surfaces'
 
 const {PI,sin,cos,hypot,abs,round,max}=Math
 // The grey of everything that was built for the show: the wall of the ring, terraces, portals.
-export const grey=()=>paint('canvas',0x6d7076),steel=()=>paint('steel',0x23252a),drape=0x0a0a0c
+export const grey=()=>paint('canvas',0x6d7076),steel=()=>paint('steel',0x23252a),drape=0x060608
 const black=()=>paint('canvas',drape),rail=1.28
 // The hall between its curtains, and the line where hall 5 begins: from there up to the roof stands a pale wall.
 const room={x0:-57.6,x1:57.4,z0:-57.4,z1:75},border=37,under=14.2,deck=21.9,chord=18
@@ -141,7 +142,7 @@ function gateway(b:Body){
  for(const x of [x0+w/2,x1-w/2])b.slab(m,x,h/2-.5,z+.55,w,h-1,1.06)
  b.slab(m,(x0+x1)/2,h-.48,z+.55,x1-x0,1,1.06)
  // The curtain: gathered at the posts, a pelmet of it over the opening.
- for(const k of [0,1]){const n=9;for(let i=0;i<n;i++){const t=(q:number)=>k?x1-w-.012-q*.105:x0+w+.012+q*.105,f=(q:number)=>.16+.09*(q%2);b.leaf(cloth,[t(i),.03,z+.3+f(i)],[t(i+1),.03,z+.3+f(i+1)],[t(i+1),h-1,z+.3+f(i+1)*.8],[t(i),h-1,z+.3+f(i)*.8])}}
+ hang(b,cloth,[x0+w+.012,z+.46],[x0+w+.96,z+.46],.03,h-1,{pitch:.15,deep:.13,seed:3});hang(b,cloth,[x1-w-.96,z+.46],[x1-w-.012,z+.46],.03,h-1,{pitch:.15,deep:.13,seed:8})
  // Behind the portal the way is as wide as the portal is outside, so that a groom has room beside a horse.
  const back=z+1.08;for(const x of [x0,x1])b.leaf(dark,[x,0,back],[x,0,z+17],[x,4,z+17],[x,4,back])
  b.leaf(dark,[x0,4,z+1],[x1,4,z+1],[x1,4,z+17],[x0,4,z+17]);b.leaf(paint('render',0x040405),[x0,0,z+17],[x1,0,z+17],[x1,4,z+17],[x0,4,z+17])
@@ -177,14 +178,16 @@ function corners(s:Stage,b:Body){
    for(let k=0;k<n;k++){const t=(k+.5+.5*(r()-.5))/n,q=.10+.8*r()*r(),x=(a[0]+(c[0]-a[0])*t)*(1-q)+(f[0]+(e[0]-f[0])*t)*q,z=(a[1]+(c[1]-a[1])*t)*(1-q)+(f[1]+(e[1]-f[1])*t)*q;s.guests.push({x,y,z,yaw:yaw+.8*(r()-.5),size:1,width:1,kind:0,shirt:0,phase:r()*6.28,lean:0,shade:.7,row:0,seated:r()<(o.sit??.3)} as Stage['guests'][number])}
   }
   for(const p of [back[0],back.at(-1)!,line[0],line.at(-1)!])b.bar(st,[p[0],0,p[1]],[p[0],y,p[1]],.18,.18,false)
+  // Its two ends are closed like its front, and one sees how thick the floor is.
+  for(const [p,q] of [[line[0],back[0]],[line.at(-1)!,back.at(-1)!]]){b.leaf(o.glass?glass:g,[p[0],y+(o.glass?.1:-.5),p[1]],[q[0],y+(o.glass?.1:-.5),q[1]],[q[0],y+o.h,q[1]],[p[0],y+o.h,p[1]]);if(o.glass)b.leaf(g,[p[0],y-.5,p[1]],[q[0],y-.5,q[1]],[q[0],y+.08,q[1]],[p[0],y+.08,p[1]]);b.bar(st,[p[0],y+o.h,p[1]],[q[0],y+o.h,q[1]],.07,.05,false)}
  }
  // Over the second gate, at the end of the tables.
  const M:P2[]=[[-20.4,60.6],[-28.3,53.2]],N:P2[]=[[-24.2,66.4],[-34,57]]
  balcony(M,N,3.55,{h:1.05,people:2.6,sit:.5})
- {const [a,c]=M,p=(t:number,y:number,q=0):P3=>[a[0]+(c[0]-a[0])*t+.68*q,y,a[1]+(c[1]-a[1])*t-.73*q],n=26
+ {const [a,c]=M,p=(t:number,y:number,q=0):P3=>[a[0]+(c[0]-a[0])*t+.68*q,y,a[1]+(c[1]-a[1])*t-.73*q]
   // That gate stays shut: a pleated curtain between two posts.
   for(const [t0,t1] of [[0,.13],[.87,1]] as const)b.leaf(g,p(t0,0,.06),p(t1,0,.06),p(t1,3.1,.06),p(t0,3.1,.06));b.leaf(g,p(0,3.0,.06),p(1,3.0,.06),p(1,3.6,.06),p(0,3.6,.06))
-  for(let i=0;i<n;i++){const t=(q:number)=>.13+.74*q/n,f=(q:number)=>-.1+.09*(q%2);b.leaf(cloth,p(t(i),.02,f(i)),p(t(i+1),.02,f(i+1)),p(t(i+1),3.02,f(i+1)*.7),p(t(i),3.02,f(i)*.7))}}
+  const q=p(.13,0,-.1),v=p(.87,0,-.1);hang(b,cloth,[q[0],q[2]],[v[0],v[2]],.02,3.02,{pitch:.24,deep:.08,low:s.low,seed:21})}
  // The bar between the far end and the long stand: a deck of glass behind a green clock.
  balcony([[19.9,-37.2],[29.4,-26.6]],[[27,-45.6],[36.6,-33.6]],3.7,{h:1.05,glass:true,people:3.1,sit:.15})
  // The corner towards the tables has none: people stand there on the floor of the hall, close behind the boards.
@@ -197,12 +200,12 @@ function corners(s:Stage,b:Body){
 }
 // Curtains all round, black and in folds, and the floor of the hall.
 function shell(b:Body,low:boolean){
- const m=black(),{x0,x1,z0,z1}=room,fold=low?6:1.5
+ const m=black(),{x0,x1,z0,z1}=room
  b.quad(paint('fibre',0x232427),[x0,-.05,z1],[x1,-.05,z1],[x1,-.05,z0],[x0,-.05,z0])
- const hang=(a:P2,c:P2,y0:number,y1:number)=>{const l=hypot(c[0]-a[0],c[1]-a[1]),n=max(1,round(l/fold)),u=[-(c[1]-a[1])/l,(c[0]-a[0])/l];for(let i=0;i<n;i++){const q=(k:number,y:number):P3=>{const t=k/n,f=low?0:.16*(k%2)+.09*sin(k*1.7);return [a[0]+(c[0]-a[0])*t+u[0]*f,y,a[1]+(c[1]-a[1])*t+u[1]*f]};b.leaf(m,q(i,y0),q(i+1,y0),q(i+1,y1),q(i,y1))}}
+ const wall=(a:P2,c:P2,y0:number,y1:number)=>hang(b,m,a,c,y0,y1,{pitch:.85,deep:.15,low,steps:3})
  // The long stand runs through under the pale wall; its own curtain hangs behind the last row.
- hang([x1-2.6,-30],[x1-2.6,58],0,15);hang([x1-2.6,58],[border-6,60.6],0,15);hang([border-6,60.6],[border-8.4,66],0,17);hang([x1-2.6,-30],[border,-34],0,15);hang([border,-34],[border-3,z0],0,17)
- hang([border-3,z0],[x0,z0],0,16.5);hang([border-8.4,66],[23,z1],0,17.4);hang([23,z1],[-45,z1],0,17.4);hang([-45,z1],[x0,60],0,17);hang([x0,60],[x0,z0],0,16.5)
+ wall([x1-2.6,-30],[x1-2.6,58],0,15);wall([x1-2.6,58],[border-6,60.6],0,15);wall([border-6,60.6],[border-8.4,66],0,17);wall([x1-2.6,-30],[border,-34],0,15);wall([border,-34],[border-3,z0],0,17)
+ wall([border-3,z0],[x0,z0],0,16.5);wall([border-8.4,66],[23,z1],0,17.4);wall([23,z1],[-45,z1],0,17.4);wall([-45,z1],[x0,60],0,17);wall([x0,60],[x0,z0],0,16.5)
  // The pale wall over the opening, from the flags up to the roof.
  const pale=paint('canvas',0xd6d3cd),n=low?4:22;for(let i=0;i<n;i++){const a=-40+i*106/n,c=-40+(i+1)*106/n,q=1-.05*(i%3===1?1:0);b.hue=[q,q,q];b.leaf(pale,[border,under,a+.02],[border,under,c-.02],[border,deck,c-.02],[border,deck,a+.02]);b.hue=undefined}
  b.slab(paint('steel',0x55524e),border-.06,under-.12,13,.5,.3,106)
@@ -210,7 +213,7 @@ function shell(b:Body,low:boolean){
 // The roof of the hall: a deck of ribbed steel on long lattice girders, every one 9.6 m from the next, with purlins
 // on them, two great air ducts, and rows of white tubes that stay on during the show at half their light.
 function roof(b:Body,low:boolean){
- const rib=paint('sheet',0x848a82),s=paint('steel',0x5a5e60),dim=paint('steel',0x42464a),{x0,x1,z0,z1}=room,Z=z0-6
+ const rib=paint('sheet',0xbdb7aa),s=paint('steel',0x4a4d4e),dim=paint('steel',0x42464a),{x0,x1,z0,z1}=room,Z=z0-6
  b.leaf(rib,[x0-4,deck,Z],[x1,deck,Z],[x1,deck,z1+4],[x0-4,deck,z1+4],[0,0,1])
  if(!low){const n=150,w=(x1-x0+4)/n;for(let i=0;i<n;i++){const x=x0-4+i*w;b.quad(rib,[x,deck-.02,Z],[x,deck-.02,z1+4],[x+w*.32,deck-.15,z1+4],[x+w*.32,deck-.15,Z],[0,0,1]);b.quad(rib,[x+w*.32,deck-.15,Z],[x+w*.32,deck-.15,z1+4],[x+w*.68,deck-.15,z1+4],[x+w*.68,deck-.15,Z],[0,0,1])}}
  for(let z=-53;z<z1+2;z+=9.6){
@@ -254,7 +257,7 @@ function lights(b:Body,low:boolean,tube:(a:P3,c:P3)=>void){
  for(const x of [-15,-5,5,15])wash([x,high-.9,-37.2],[x*1.05,2.8,-45],8.5)
  for(const x of [-15,-4.5,6])wash([x,high-.9,59],[x,2.4,66],4.6)
  // Over the tables it is dim and warm, a pink wash that leaves the white cloths white enough to eat by.
- for(let i=0;i<8;i++)wash([-33.5,high-.6,-26+i*10.6],[-42,3.6,-26+i*10.6],.5,[1,.62,.52],false)
+ for(let i=0;i<8;i++)wash([-33.5,high-.6,-26+i*10.6],[-42,3.6,-26+i*10.6],1.25,[1,.52,.44],false)
  // Loudspeakers in long curved rows.
  for(const [x,z,k] of [[4.8,29.3,1],[-.2,-1.3,-1],[-7.9,-21.4,-1],[17.4,10,1],[17.8,38,1],[-19,24,-1],[-19.4,47,-1],[17.2,-18,1]] as const)array(b,x,high+.3,z,k>0?PI/2:-PI/2,10,{low,end:.78,wide:1.3,high:.42,deep:.75})
  return {burning,lamps}
