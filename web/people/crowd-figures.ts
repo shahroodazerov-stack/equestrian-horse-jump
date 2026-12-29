@@ -3,6 +3,7 @@
 // pair. There are three levels of detail, and whoever is beside the lens gets round shoulders on top of the first. Whoever is small in the picture is
 // posed only every second or third frame, each time for the tick of that frame. A figure is the person on the card: the same face, the same clothes in
 // the same colour, the same bearing at the distance where one becomes the other.
+import {byRows} from '../view/rows'
 import * as T from 'three'
 import {actor,bearing,natures,restless,swings as comesRound,tie,toBoard,type Nature,notices} from './crowd-acting'
 import {girth,trousers,trousersGL} from './crowd-bodies'
@@ -324,6 +325,8 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=dressing(depth,stage);depth.customProgramCacheKey=()=>'crowd-figure-shadow';mesh.customDepthMaterial=depth
  // The same people once more for the field of movement, with this pose and the last.
  const then_=new Float32Array(data.length),thenStage={value:new T.DataTexture(then_,wide,slots,T.RGBAFormat,T.FloatType)},clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()};let still=0,since_=-1
+ // Of both only the lines that somebody in the picture has.
+ const sendStage=byRows(stage.value),sendThen=byRows(thenStage.value)
  const stir=new Company(g,new T.ShaderMaterial({side:T.DoubleSide,uniforms:{stage,stageThen:thenStage,clipNow,clipThen},
   vertexShader:`#include <common>\n#include <batching_pars_vertex>\n${bind}\n${bindBefore}\nuniform mat4 clipNow,clipThen;varying vec4 here,there;
    void main(){vec3 w=posed();here=clipNow*vec4(w,1.);there=clipThen*vec4(before_(),1.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
@@ -510,10 +513,10 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
    // Whoever is busy goes on the list of those that move, with the pose of a moment ago.
    if(data[at+55*4+3]>=2){(stirIds.image.data as unknown as Uint32Array)[stirred]=w;stir._multiDrawStarts[stirred]=run[2]*4;stir._multiDrawCounts[stirred]=run[3];cost.moving+=run[3]/3;stirred++}
   }
-  stir._multiDrawCount=stirred;stir.visible=stirred>0;if(stirred)thenStage.value.needsUpdate=stirIds.needsUpdate=true
+  stir._multiDrawCount=stirred;stir.visible=stirred>0;if(stirred){sendThen(lines);stirIds.needsUpdate=true}
   for(const o of worn)o.seat(lines,w=>{const i=seen[w]===pass_?holder[w]:-1;return i<0?-1:i>=hired?list.length+jobs.indexOf(crew[i]):i===firstOf[guestOf[i]]?guestOf[i]:-1})
   const shades=r.shadowMap;if(primes>0&&shades.enabled&&(shades.autoUpdate||shades.needsUpdate)&&(first!.visible||n<slots)){primes--;if(!first!.visible)bodies[0].at(slots-1,1e3,0,0,0);first!.frustumCulled=false}
-  shown[0]=draws;many=n;if(n){if(!filled&&team.length)fill(r);stage.value.needsUpdate=picked.needsUpdate=true;mesh.visible=draws>0}
+  shown[0]=draws;many=n;if(n){if(!filled&&team.length)fill(r);sendStage(lines);picked.needsUpdate=true;mesh.visible=draws>0}
   Object.assign(cost,{choose:t1-t0,ms:performance.now()-t0,figures:n,posed,triangles:tri,edge:found.edge,light:found.light})
  })
  const P=new T.Vector4()

@@ -292,15 +292,16 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
    }
    if(attr.updateRanges.length)attr.needsUpdate=true
   }
-  far.count=0
+  far.count=0;let fresh=false;const lie=far.instanceMatrix.array as Float32Array,{fround}=Math
   const sheet=sandOf(mat)?.area
   for(const m of grid.impressions){
    if(sheet?.w&&max(abs(m.x-sheet.x),abs(-m.v-sheet.y))<sheet.z-1.2)continue
    if(fade(m.x,m.v)>=1||far.count>=8192)continue
-   matrix.makeRotationY(-Math.atan2(m.s,m.c)).setPosition(m.x,.0006,-m.v)
-   far.setMatrixAt(far.count++,matrix)
+   matrix.makeRotationY(-Math.atan2(m.s,m.c)).setPosition(m.x,.0006,-m.v);const e=matrix.elements,at=16*far.count++
+   if(lie[at]!==fround(e[0])||lie[at+2]!==fround(e[2])||lie[at+12]!==fround(e[12])||lie[at+14]!==fround(e[14])){matrix.toArray(lie,at);fresh=true}
   }
-  if(far.count)far.instanceMatrix.needsUpdate=true
+  // There is room for eight thousand, and mostly a hundred lie there. Only those go to the card, and only when one is new.
+  if(fresh){const a=far.instanceMatrix,to=Math.max(16*far.count,a.updateRanges[0]?.count??0);a.clearUpdateRanges();a.addUpdateRange(0,to);a.needsUpdate=true}
  }
  return {grid,update,stepAt,clear,geo,g,far,get radius(){return reach},get active(){return previous.length},capacity}
 }
