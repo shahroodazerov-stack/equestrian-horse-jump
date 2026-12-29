@@ -42,7 +42,7 @@ class Hall extends Tiers{
   for(let a=j0;a<=j1;){
    let b=a;const up=a+1<this.y.length?this.y[a+1]-this.y[a]:.5;while(b<j1&&(b+1>>3)===(a>>3))b++
    const cuts=exits.filter(([,j])=>j<=b&&j+4>=a).map(([x,j])=>({x0:x-1.35,x1:x+1.35,from:j-a,to:j+4-a}))
-   this.rows({edges,aisle:1.45,gap:this.low?1.06:.53,tier:{z:this.z[a],y:this.y[a],rows:b-a+1,tread,rise:up},cuts,colour:()=>NAVY,full,hoops:0,deck:0x6a625a,steps:0xdedfdb});a=b+1
+   this.rows({edges,aisle:1.45,gap:this.low?1.06:.53,tier:{z:this.z[a],y:this.y[a],rows:b-a+1,tread,rise:up},cuts,colour:()=>NAVY,full,hoops:0,deck:0x838990,steps:0xb2bfd0,back:0x6f7680});a=b+1
   }
   // On a slow machine a bank of seats is one long board for each row.
   if(this.low)for(let j=j0;j<=j1;j++)for(let i=1;i<edges.length;i++){const p=edges[i-1]+.6,q=edges[i]-.6,y=this.y[j],z=this.z[j]-.56;this.b.quad(paint('sheet',NAVY),[p,y+.42,z+.06],[q,y+.42,z+.06],[q,y+.82,z-.12],[p,y+.82,z-.12],[1,0,0])}
@@ -144,7 +144,7 @@ function* whole({sc,root,site,low,guests}:Stage,stage:Stage):Generator<undefined
   for(const [p,q] of [[[wx0,wz0],[wx1,wz0]],[[wx1,wz0],[wx1,wz1]],[[wx1,wz1],[wx0,wz1]],[[wx0,wz1],[wx0,wz0]]] as const)b.quad(c,[p[0],-.12,p[1]],[q[0],-.12,q[1]],[q[0],top,q[1]],[p[0],top,p[1]])
   // In the week of the jumping it lay under its blue cover, with a corner of the bare tiles showing pale on the left. The lanes are seen
   // through it as thin darker lines, steps go down on the left, and on the right stand the five starting blocks under white hoods.
-  const w=pool(sc,{x0:wx0,x1:wx1,z0:wz0,z1:wz1,y:-.06,colour:0x085d92,dull:[.92,.30],name:'Water of the pool'}) as unknown as T.Mesh|undefined
+  const w=pool(sc,{x0:wx0,x1:wx1,z0:wz0,z1:wz1,y:-.06,colour:0x0a7193,dull:[.92,.30],name:'Water of the pool'}) as unknown as T.Mesh|undefined
   // The cover floats. Small waves of the wind lift it, so it lies in dark folds with the sky on their backs, and the folds wander.
   if(w&&!low){const m=w.material as T.MeshStandardMaterial,was=m.onBeforeCompile;m.onBeforeCompile=(s,r_)=>{was.call(m,s,r_);s.uniforms.lapping=lapping;s.fragmentShader='uniform float lapping;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    {vec2 q=at3.xz,d=vec2(.13,-.21)*lapping;float a=wn(q*vec2(.9,1.9)+d+1.4*wn(q*.55-d*.6)),c=wn(q*vec2(2.7,5.1)-d*1.9+2.*a),f=1.-smoothstep(.25,1.1,fwidth(q.y)*2.6);

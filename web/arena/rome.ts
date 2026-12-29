@@ -79,12 +79,13 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const green:Hedge[]=[],leafy:Clipped[]=[],leaves=(w:typeof rail,a:number,c:number,o:number,h:(s:number)=>number,d:number,from:number)=>{const n=Math.ceil((c-a)/3.2);for(let k=0;k<n;k++){const s=a+(c-a)*k/n,e=a+(c-a)*(k+1)/n,p=w.at(s,o),q=w.at(e,o),y=rise(...p);leafy.push({a:p,b:q,y,h:h((s+e)/2)-y,w:d,from:Math.max(.02,from-y),ends:(k?'':'a')+(k<n-1?'':'b')})}},row=(w:typeof rail,a:number,c:number,o:number,h:number|((s:number)=>number),d:number)=>{const n=Math.ceil((c-a)/3.2);for(let k=0;k<n;k++){const s=a+(c-a)*k/n,e=a+(c-a)*(k+1)/n,[x,z]=w.at(s,o),[X,Z]=w.at(e,o);green.push([x,z,X,Z,rise(x,z),typeof h==='number'?h:h((s+e)/2),d,(k?1:0)+(k<n-1?2:0)])}}
  // The low one keeps its height over the lawn wherever the walk behind it is higher.
  const way=[rail.near(-33,-22.5).s,rail.near(-33,-31).s].sort((a,c)=>a-c),open=[[0,way[0]],[way[1],gateFrom],[gateTo,L]] as const
- for(const [a,c] of [[8.6,way[0]],[way[1],L-26]])leaves(rail,a,c,2.3,s=>1.14+.05*sin(s*.31)+.03*sin(s*1.1),1.0,.72)
+ for(const [a,c] of [[8.6,way[0]],[way[1],L-26]])leaves(rail,a,c,2.3,s=>1.14+.035*sin(s*.31)+.02*sin(s*1.1),1.0,.72)
  const flights=[-60,-28,4,34,62].map(s=>outer.near(...at(s,48)).s).concat([marks.far-18,marks.far+22],[48,22,-6,-34,-62].map(s=>outer.near(...at(s,-44.5)).s)),gaps=[4,...flights.flatMap(s=>[s-1.1,s+1.1]),marks.road-4]
  for(let i=0;i<gaps.length;i+=2)if(gaps[i]<marks.clock+16)leaves(outer,gaps[i],gaps[i+1],.35,s=>{const [x,z]=outer.at(s,.35);return rise(x,z)+1.02+.46*decked(s)+.05*sin(s*.43)},.85,-9);else row(outer,gaps[i],gaps[i+1],.35,s=>s>marks.bend-6&&s<marks.road-8?1.52:1.80-.32*decked(s),.95)
  for(const [s,t,S,T_] of [[-95,8,-93.4,22],[-93.4,22,-92,34],[-93.6,-8,-91.4,-22],[-91.4,-22,-86,-34.5],[5,63.8,34,62.8],[34,62.8,92,60.5],[-105,70.5,-56,69.5],[-9,67,-6,79]]){const [x,z]=at(s,t),[X,Z]=at(S,T_);green.push([x,z,X,Z,rise(x,z),1.0,.9])}
- // The two along the side of the clock house and the low one behind the board are the nearest to the riders: those carry real leaves.
- const park=group(sc);park.name='Hedges';leafHedge(park,leafy,low,{twig:'bayT',s:.35,every:.155,tint:[.78,.80,.50],seed:57,shoots:.16,name:'Hedges with leaves'});hedgerow(park,green,low);for(const o of park.children)if(o.name==='Clipped hedges')o.castShadow=true
+ // The two along the side of the clock house and the low one behind the board are the nearest to the riders: those carry real leaves. Small
+ // ones, cut flat every other week: in photograph 279 the low hedge is a dark band with one thin bright line along its top.
+ const park=group(sc);park.name='Hedges';leafHedge(park,leafy,low,{twig:'boxT',s:.25,every:.15,tint:[1.12,1.12,.80],skin:[1.45,1.42,1.30],seed:57,shoots:.012,name:'Hedges with leaves'});hedgerow(park,green,low);for(const o of park.children)if(o.name==='Clipped hedges')o.castShadow=true
  yield
  // ---- the rail
  const board=paint('steel',0x1b2230);// Since 2023 the horses of the real show come in here, on the side of the clock house: a gap in the board and in its hedge, closed with barriers.
@@ -99,8 +100,9 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  }
  // Two white bars close the way in.
  {const [x,z]=rail.at(gateFrom,.06),[X,Z]=rail.at(gateTo,.06),w=paint('steel',0xf1f1ec);for(const y of [.45,.98])b.pipe(w,[[x,y,z],[X,y,Z]],.05,low?5:9);for(const [u,v] of [[x,z],[X,Z]])b.pipe(w,[[u,0,v],[u,1.15,v]],.06,low?5:9,.06,true)}
- // ---- stone seats
- const S={out:seat.out,rows:seat.rows,rise:seat.rise,go:seat.go,m:stone(),low}
+ // ---- the seats: plastered in cream like the wall over them, with an edge of dark tufa that has crumbled here and there (photographs 1928 and 2759)
+ const cream=paint('render',0xe2d3b0)
+ const S={out:seat.out,rows:seat.rows,rise:seat.rise,go:seat.go,m:stone(),face:cream,low}
  const wallTo=marks.clock+15;steps(b,outer,{...S,from:wallTo+1,to:marks.turn,seed:7,flights:flights.filter(f=>f>wallTo+1&&f<marks.turn)});
  // On the side of the clock house one step of old stone, grass before and behind it.
  steps(b,outer,{...S,from:11,to:wallTo+1,out:stoneAt,rows:1,y:path,rise:stoneTop-path,go:.62,seed:8});
@@ -118,15 +120,15 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
   }
   for(const f of flights){if(f<10||f>wallTo-1)continue;const [x,z]=outer.at(f,behind),F=new Face(b,x,stoneTop,z,outer.way(f).yaw+PI),H=terrace-stoneTop,n=low?4:7;for(let i=0;i<n;i++)F.box(stone(),-1.22,1.22,0,(i+1)*H/n,-.9,.10+(n-1-i)*.30*6/(n-1),'b');for(const e of [-1.5,1.5]){F.box(W,e-.27,e+.27,-.2,H+.55,-.30,.26);F.box(stone(),e-.33,e+.33,H+.55,H+.65,-.36,.32)}}
  }
- // Before the public a wall of stucco holds the bank, patched and stained, with a flat stone on it.
+ // Before the public a wall of stucco holds the bank, painted cream, patched and stained, with a flat dark stone on it (photograph 279).
  const lip=(s:number)=>{const [x,z]=outer.at(s,behind+.4);return Math.max(top+.1,rise(x,z)+.05)}
- for(let s=marks.bend-8;s<marks.road-9;s+=2){const e=Math.min(s+2,marks.road-9),a=lip(s),c=lip(e),q=(u:number,d:number,y:number):P3=>{const [x,z]=outer.at(u,d);return [x,y,z]},k=.86+.20*r();b.hue=[k,k*(.97+.03*r()),k*(.92+.05*r())];b.quad(plaster(),q(s,behind-.02,top-.12),q(e,behind-.02,top-.12),q(e,behind-.02,c-.07),q(s,behind-.02,a-.07));const j=.90+.14*r();b.hue=[j,j,j*.98];b.quad(stone(),q(s,behind-.06,a-.07),q(e,behind-.06,c-.07),q(e,behind-.06,c),q(s,behind-.06,a));b.quad(stone(),q(s,behind-.06,a),q(e,behind-.06,c),q(e,behind+.36,c),q(s,behind+.36,a));b.hue=undefined}
+ for(let s=marks.bend-8;s<marks.road-9;s+=2){const e=Math.min(s+2,marks.road-9),a=lip(s),c=lip(e),q=(u:number,d:number,y:number):P3=>{const [x,z]=outer.at(u,d);return [x,y,z]},k=.86+.20*r();b.hue=[k,k*(.97+.03*r()),k*(.92+.05*r())];b.quad(cream,q(s,behind-.02,top-.12),q(e,behind-.02,top-.12),q(e,behind-.02,c-.07),q(s,behind-.02,a-.07));const j=.90+.14*r();b.hue=[j,j,j*.98];b.quad(stone(),q(s,behind-.06,a-.07),q(e,behind-.06,c-.07),q(e,behind-.06,c),q(s,behind-.06,a));b.quad(stone(),q(s,behind-.06,a),q(e,behind-.06,c),q(e,behind+.36,c),q(s,behind+.36,a));b.hue=undefined}
  ironRail(b,outer,u0,u1,{out:behind+1.3,ground:rise,low});crossRail(b,outer,98,wallTo-3,{out:behind+.5,ground:rise,low,h:.82,every:2.3,m:paint('timber',0x9a8a72)});crossRail(b,outer,wallTo+1,marks.turn-2,{out:behind+.18,ground:()=>top+.1,low,h:.85,every:2.4});
  for(const s of [...flights.slice(0,5),6,marks.road-7])for(const e of [-1.55,1.55]){const [x,z]=outer.at(s+e,.35);ballPost(b,x,z,rise(x,z),.25,low)}
  yield
  // ---- the public. The side of Raffaello is free, and full from the morning.
- const sit=(a:number,c:number,d:number,y:number,full:number)=>{for(let s=a;s<c;s+=(low?1.35:.56)*(.9+.25*r())){if(r()>full||flights.some(f=>Math.abs(f-s)<.85))continue;const [x,z]=outer.at(s,d+.12+.1*r());person(x,y,z,true,outer.way(s).yaw+PI+(r()-.5)*.5)}}
- for(let i=0;i<4;i++){const d=seat.out+(i+.25)*seat.go,y=i*seat.rise;sit(marks.bend-4,marks.road-10,d,y,.93-.05*i);sit(marks.turn+1,marks.bend-4,d,y,.88-.06*i);sit(wallTo+1.5,marks.turn,d,y,i===3?.20:.30-.05*i)}
+ const sit=(a:number,c:number,d:number,y:number,full:number)=>{for(let s=a;s<c;s+=(low?1.35:.50)*(.9+.25*r())){if(r()>full||flights.some(f=>Math.abs(f-s)<.85))continue;const [x,z]=outer.at(s,d+.12+.1*r());person(x,y,z,true,outer.way(s).yaw+PI+(r()-.5)*.5)}}
+ for(let i=0;i<4;i++){const d=seat.out+(i+.25)*seat.go,y=i*seat.rise;sit(marks.bend-4,marks.road-10,d,y,.98-.03*i);sit(marks.turn+1,marks.bend-4,d,y,.92-.05*i);sit(wallTo+1.5,marks.turn,d,y,i===3?.20:.30-.05*i)}
  // On the step of stone below the terrace they sit in twos and threes with room between them, a few higher up on the edge of the wall, their legs over it.
  for(let s=13;s<wallTo-1;s+=1.1+6.2*r()*r())for(let k=0,n=1+floor(3.4*r());k<n&&s<wallTo-1;k++,s+=(low?.9:.60)+.22*r()){if(flights.some(f=>Math.abs(f-s)<1))continue;const [x,z]=outer.at(s,stoneAt+.24+.1*r());person(x,path,z,true,outer.way(s).yaw+PI+(r()-.5)*.6)}
  for(let i=0;i<(low?4:11);i++){const s=20+(wallTo-28)*r();if(flights.some(f=>Math.abs(f-s)<2.4))continue;for(let k=0,n=1+floor(2.2*r());k<n;k++){const [x,z]=outer.at(s+k*.7,behind+.1);person(x,terrace-.33-.44,z,true,outer.way(s).yaw+PI+(r()-.5)*.5)}}

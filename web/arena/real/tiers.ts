@@ -27,6 +27,8 @@ export type Rows={edges:readonly number[],aisle:number,gap:number,tier:Tier,cuts
  // On which side of the steps the tubes stand, and whether the outer ends have half a stair.
  hoops?:-1|1|0,ends?:boolean,deck?:number,
  // Steps cast in concrete of this colour. Without it they are ribbed aluminium.
+ // The sheets that close a row at its back, in this colour. Without it one looks into the dark under the seats.
+ back?:number,
  steps?:number,
  // Fronts of those steps, where they are darker than the treads.
  nose?:number}
@@ -114,7 +116,7 @@ export class Tiers{
     const step=low?q-p:3,m=max(1,round((q-p)/step));for(let i=0;i<m;i++){const a=p+(q-p)*i/m,c=p+(q-p)*(i+1)/m,k=.82+.3*hash(a,j,t.y);if(!low)b.hue=[k,k*(.985+.02*hash(j,a)),k*.98];b.quad(paint('timber',ply),[a,Y,Z],[c,Y,Z],[c,Y,Z-t.tread],[a,Y,Z-t.tread],[1,0,0])}
     b.hue=undefined
     b.quad(alu(),[p,Y-.045,Z+.004],[q,Y-.045,Z+.004],[q,Y+.004,Z+.004],[p,Y+.004,Z+.004],[1,0,0]);b.quad(alu(),[p,Y+.004,Z+.004],[q,Y+.004,Z+.004],[q,Y+.004,Z-.035],[p,Y+.004,Z-.035],[1,0,0])
-    b.quad(night(),[p,Y-t.rise,Z-.03],[q,Y-t.rise,Z-.03],[q,Y-.045,Z-.03],[p,Y-.045,Z-.03],[1,0,0])
+    b.quad(o.back?paint('zinc',o.back):night(),[p,Y-t.rise,Z-.03],[q,Y-t.rise,Z-.03],[q,Y-.045,Z-.03],[p,Y-.045,Z-.03],[1,0,0])
    }
   }
   // The underside, for whoever stands behind the stand or looks through a way out.

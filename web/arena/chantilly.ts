@@ -137,7 +137,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  {
   const m=paint('timber',0xbd9566);for(let i=0;i<(low?8:44);i++){const n=low?8:44,z=42-108*i/n,h=108/n,k=.85+.25*r();b.hue=[k,k*.99,k*.96];const y=(x:number)=>rise(x,z)+.09;b.quad(m,[75.2,y(75),z],[80.8,y(81),z],[80.8,y(81),z-h+.02],[75.2,y(75),z-h+.02],[1,0,0])}b.hue=undefined
   for(const [x,yaw,from] of [[70.6,PI/2,40],[84.4,-PI/2,41.5]] as const)for(let i=0;i<(x<80?20:19);i++){
-   if(r()<(x<80?.03:.10))continue;const near=x<80,z=from-(near?5.12:5.35)*i-(i>(near?10:9)?2.4:0),w=near?4.95:4.9,y=rise(x,z);pagoda(b,x,y,z,yaw,w,{...look,walls:r()<.8?'krl':'k',h:near?2.9:2.45,peak:near?.72+.04*r():.70,curve:near?1.55:2.1,bare:near,curtains:i%3===0});if(low||x>80)continue
+   if(r()<(x<80?.03:.10))continue;const near=x<80,z=from-(near?5.12:5.35)*i-(i>(near?10:9)?2.4:0),w=near?4.95:4.9,y=rise(x,z);pagoda(b,x,y,z,yaw,w,{...look,walls:r()<.8?'krl':'k',h:near?2.9:2.45,peak:near?.72+.04*r():.70,curve:2.1,bare:near,curtains:i%3===0});if(low||x>80)continue
    const f=new Face(b,x,y,z,yaw);f.box(paint('timber',0x9c7a52),-1.9,1.9,.02,.9,1.2,1.7,'b');for(let k=0;k<4;k++)f.box(paint('canvas',[0x24324a,0x7d2338,0xd8cdb6,0x3f5a46,0xb98a4d,0x1f2022][floor(6*r())]),-1.8+k*.95,-1.1+k*.95+.1*r(),1.0,1.7+.3*r(),-1.9,-1.7)
   }
   for(let i=0;i<(low?20:120);i++){const z=42-106*r(),x=75.4+5.2*r();person(x,rise(x,z)+.09,z,false,(r()<.5?0:PI)+(r()-.5)*.9)}
