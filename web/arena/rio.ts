@@ -83,7 +83,7 @@ function portal(k:Works,x:number,z:number,yaw:number,w:number,h:number){
 function truck(k:Works,x:number,z:number,yaw:number,long:number,c:number){const f=new Face(k.b,x,0,z,yaw),W=paint('fibre',0x1a1b1c),q=long/2;f.box(paint('sheet',0xdedcd2),-1.2,1.2,.95,3.5,-q,q-1.9,'');f.box(paint('steel',c),-1.12,1.12,.6,2.75,q-1.75,q,'');f.box(paint('glass',0x1d2529),-1.0,1.0,1.65,2.5,q,q+.02,'k');f.box(paint('steel',0x2c2f31),-1.0,1.0,.5,.95,-q,q-1.9,'t');for(const s of [-1,1])for(const o of [-q+1.4,-q+2.5,q-1.3])k.b.pipe(W,[f.at(s*.85,.48,o),f.at(s*1.15,.48,o)],.48,k.low?6:12,.48,true)}
 
 export const rio:Setting={fair:null,land:{worn:.45,earth:0xb08a68,plants:[
- ...trees.map(([x,z,w,h],i)=>({kind:'olive' as const,x,z,w:w*.52,h,yaw:lot(i,1)*6.28,tint:.62+.3*lot(i,2)})),
+ ...trees.map(([x,z,w,h],i)=>{/* Those behind the house grow in the shade of the mountain until noon: dark, dull leaves, half as light as the trees at the avenue. */const back=x<-55&&z>-16&&z<48;return {kind:'olive' as const,x,z,w:w*.52,h,yaw:lot(i,1)*6.28,tint:.62+.3*lot(i,2),...(back?{dye:[.56,.54,.78] as [number,number,number]}:{})}}),
  ...belt.flatMap(([a,c,n,h],k)=>Array.from({length:n},(_,i)=>{const t=(i+.2+.6*lot(i,k,3))/n,e=lot(i,k,4);return {kind:'olive' as const,x:a[0]+(c[0]-a[0])*t+7*(lot(i,k,5)-.5),z:a[1]+(c[1]-a[1])*t+5*(e-.5),h:h*(.8+.45*e),w:h*(.34+.2*lot(i,k,6)),yaw:e*6.28,tint:.6+.3*lot(i,k,7)}})),
  // What was planted under them against the noise of the avenue: a dense strip, never clipped to one height.
  ...Array.from({length:64},(_,i)=>{const t=i/64,z=-24+92*t,x=z<14?33.4+.06*(z+10):36.2+.02*(z-14),e=lot(i,8);return {kind:'scrub' as const,x:x+1.6*(e-.3)+(z<-12?(-12-z)*-.42:0),z,h:1.7+1.9*lot(i,9),w:1.5+.9*e,yaw:e*6.28,tint:.6+.4*lot(i,10)}}),

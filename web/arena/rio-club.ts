@@ -159,7 +159,7 @@ export function sheets(k:Works,dine:Dine,night:boolean){
   b.turn(S,X,q,[[.09,y+.33],[.175,y+.2],[.19,y+.05],[.16,y]],low?6:10);lamp(k.stage.root,X,y+.14,q,.10,.14,.10)}
  if(glow.length)k.stage.root.add(straw(glow,low))
  // Under the sheets, but not on them: what looks up from below has less, what looks out has more.
- k.shades.push((x,y,z,ny)=>x<A.front&&x>-47&&z>A.z0&&z<A.z1&&y<min(slope(x),5.6)+(ny<-.3?.2:-.32)?(ny<-.3?night?.34:.75:(night?.10:.42)+(night?.2:.3)*max(0,1-(A.front-x)/2.4)):undefined)
+ k.shades.push((x,y,z,ny)=>x<A.front&&x>(night?-47.3:-47)&&z>A.z0&&z<A.z1&&y<min(slope(x),5.6)+(ny<-.3?.2:-.32)?(ny<-.3?night?.34:.75:(night?.10:.42)+(night?.2:.3)*max(0,1-(A.front-x)/2.4)):undefined)
 }
 // The tree at the corner of the house (photograph of February 2026): it forks at the knee into half a dozen thin grey stems that lean apart, and from
 // the height of the door on it is one loose dome of narrow leaves in flat layers, yellow green where the sun gets to them, with two shoots above the rest.
