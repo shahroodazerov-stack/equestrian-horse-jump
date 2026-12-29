@@ -4,7 +4,7 @@
 // beat. All of it follows from the state of the ride, so a replay repeats it.
 import type {Vector3} from 'three'
 import {balance} from '../equitation'
-import {type Blow,comesDown,doubts,fast,halted,knock,lateRise,runsOn,smoothly,strength,strides,stumble,told,type Weight} from '../feel'
+import {type Blow,comesDown,doubts,fast,halted,knock,lateRise,pushes,runsOn,smoothly,strength,strides,stumble,told,type Weight} from '../feel'
 import {clip} from '../mesh'
 import {Spring} from '../pursuit'
 import {follow} from './follow'
@@ -71,6 +71,7 @@ export const ride={
  heavy:.017,dull:.9,   // on the forehand: a degree down, and how much harder the beats become
  pull:.075,arms:.4,    // he pulls: the arms draw the lens forward, so much of it all the time and the rest in the stride
  bank:.285,             // how much of the lean of the horse the horizon takes. A third is the most
+ leaves:.055,lifts:.012, // he answers and goes forward: metres that the rider is left behind, radians that his chin comes up
  heave:.016,           // seconds more that the eyes come up late at the take-off: together a hand's breadth
  spine:60,             // his spine gives: a third of a tenth of a second passes from the saddle to the eyes. Higher is stiffer
  knees:.115,bow:.018,on:.07, // the landing: down through the knees, the head with it, and on over the hands
@@ -91,7 +92,7 @@ export type Said={time?:number,aids?:{room:number,waits:number},s:Float32Array,t
 export type Eyes={forward:number,side:number,up:number,down:number,look:number,near:number,roll:number,wide:number,knock?:number}
 export function saddle(){
  let last=-1,tall=0,falls=0,gap=0
- const high_=new Spring(),side_=new Spring(),mid_=new Spring(),grows=new Spring(),leans=new Spring(),far_=new Spring(),near_=new Spring(),round_=new Spring(),beat=strides(),rise=lateRise(),brakes=runsOn(),gives_=comesDown(),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow','walk','trot','short','room','waits','canters','folds','rears','halts','doubt','dies'] as const);let cos_=0,sin_=0,phase=0
+ const high_=new Spring(),side_=new Spring(),mid_=new Spring(),grows=new Spring(),leans=new Spring(),far_=new Spring(),near_=new Spring(),round_=new Spring(),beat=strides(),rise=lateRise(),brakes=runsOn(),gains=pushes(),gives_=comesDown(),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow','walk','trot','short','room','waits','canters','folds','rears','halts','doubt','dies'] as const);let cos_=0,sin_=0,phase=0
  return (eye:Vector3,o:Said):Eyes=>{
   const {s,turn,gaze,comfort,cut}=o
   const t=s[0]/120,step=t-last,dt=cut||last<0||step<0||step>.6?0:step;last=t
@@ -120,13 +121,14 @@ export function saddle(){
   const body=high_.track(.97*h+g.ground*(1+(high*seat.rides-1)*(1-g.dies))*(1-seat.doubts*g.doubt)*goes+(1-g.ground)*(goes-(1-seat.sinks)*sunk),dt,ride.spine)+(.25+.5*(high_.v-Math.hypot(high_.v,.5)))*1.3/ride.spine
   const lies=leans.track(eye.x-seat.rest[0],dt,5+30*(1-g.canters)),on=far_.track(own*seat.follow*(lies+(1-g.canters*(1-seat.surge*flat_))*(eye.x-seat.rest[0]-lies)),dt,ride.spine),far=on<0?seat.back:seat.ahead
   const land=k*comes.land*(comes.own+(1-comes.own)*clip(s[4]/5)*clip(.45+beat.top())),hit=k*knock(o.knocks,s[0]),fell=much*stumble(o.knocks,s[0]-ride.late,o.down-ride.late/120),gives=fell*stumble.side(o.knocks,s[0]-ride.late),rests=halted(o.time??t),halts=much*g.halts,thud=k*comes.blow*ride.hits+(1-comes.own)*k*clip(s[4]/5)*(o.down>=0&&o.down<ride.for?Math.sin(Math.PI*o.down/ride.for)**2:0),wavers=much*g.doubt*g.ground*Math.sin(a)
+  const left=much*g.ground*gains(t,s[4],cut)
   const thrown=much*g.ground*brakes(t,s[4],cut)
   const tug=g.pull*(ride.arms+(1-ride.arms)*b.pull),before=Math.max(0,g.weight),behind=Math.max(0,-g.weight),flat=.5+.5*g.ground
-  const tall_=grows.track(o.rises??o.near,dt,seat.slow),forward=seat.forward-seat.sits*tall_-seat.rears[1]*g.rears+seat.folds[1]*g.folds+far*Math.tanh(on/far)+much*(flat*(ride.fold*before-ride.lean*behind)+ride.pull*tug+ride.light*g.room-ride.sits*g.waits-ride.shy*g.doubt)+ride.stop*thrown+ride.on*land+.5*ride.trip*fell
+  const tall_=grows.track(o.rises??o.near,dt,seat.slow),forward=seat.forward-seat.sits*tall_-seat.rears[1]*g.rears+seat.folds[1]*g.folds+far*Math.tanh(on/far)+much*(flat*(ride.fold*before-ride.lean*behind)+ride.pull*tug+ride.light*g.room-ride.sits*g.waits-ride.shy*g.doubt)-ride.leaves*left+ride.stop*thrown+ride.on*land+.5*ride.trip*fell
   const up=seat.up+seat.stands*tall_-seat.folds[0]*g.folds+seat.rears[0]*g.rears+body-much*rise(t,body,ride.heave,cut)+much*flat*(-ride.drop*before+.3*ride.drop*behind)-ride.knees*land+hard*knocks*(ride.hang*b.hang-ride.seat*b.sit-ride.back*b.pair-ride.fore*b.fore)-ride.knock*hit-ride.thud*thud-ride.trip*fell+halts*ride.breath*rests.breath+much*ride.tall*g.waits
   const meet=o.arc>=0?smooth((o.arc-.55)/.4):1-smooth((o.down-.12)/.6)
   const down=seat.down+near_.track(seat.land*(.4+.6*much)*meet-seat.lift*o.near-seat.steady*much*s[18]*(.35+.65*g.ground),dt,seat.lids)
-   +much*ride.heavy*g.heavy+hard*(ride.nod*b.fore-ride.push*b.sit)+ride.bow*land+ride.dive*thrown+ride.jar*hit+ride.falls*fell
+   +much*ride.heavy*g.heavy+hard*(ride.nod*b.fore-ride.push*b.sit)+ride.bow*land-ride.lifts*left+ride.dive*thrown+ride.jar*hit+ride.falls*fell
   return {forward,up,down,near:seat.near,knock:hit,
    side:side_.track(aside,dt,seat.leans.rate)+hard*sways*ride.sway*b.sway+ride.wavers*wavers+ride.aside*gives+halts*ride.shifts*rests.weight,
    // Look a few degrees into the curve, not all the way to a fence behind the horse on a rollback.

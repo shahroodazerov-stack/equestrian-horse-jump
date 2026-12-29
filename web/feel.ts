@@ -35,9 +35,23 @@ export function lateRise(){
 // outside hind foot comes down at 0, the diagonal pair at a quarter, the leading foreleg at
 // a half, and from three quarters on he is in the air.
 const near=(p:number,at:number,wide=.2)=>{const d=p-at,q=(d-Math.round(d))/wide;return q>-1&&q<1?cos(q*PI/2)**4:0}
+// How far this horse swings in a stride against a common one at the same pace, 1. Who goes slower to the same pace is longer off
+// the ground, and falls farther by the square of it. So a long horse rocks and a short one ticks. The common one is that of
+// sim/world/horse.h, 7, and before riding 38 they were all like him. Older ridings than 30 have another count.
+export function swings(s:Float32Array){
+ if(s.length<190||s[6]<3||s[19]>=0||s[4]<3||s[10]<=0)return 1
+ const v=s[4],common=s[6]===4?1.67+.062*(v-9):1.72+.03*(v-5.8)+.1*clip((v-7.5)/4)
+ return clip((1.02*common/s[10])**2,.78,1.3) // He is gathered or on a slope for much of a round, which makes his strides 2 % quicker.
+}
+// He goes forward and whoever sits on him is left behind for a moment: 0 to 1, by what he has gained over the last strides. What
+// comes and goes within one stride is none of it.
+export function pushes(){
+ const step=clock();let near=0,far=0
+ return (t:number,v:number,cut:boolean)=>{const dt=step(t,cut);if(dt<0)near=far=v;else{near=ease(near,v,3.5,dt);far=ease(far,near,1.4,dt)}return clip((near-far-.12)/.75)}
+}
 export type Stride={hang:number,sit:number,pair:number,fore:number,pull:number,sway:number}
 export function strides(){
- const step=clock(),now:Stride={hang:0,sit:0,pair:0,fore:0,pull:0,sway:0};let top=.5,high=.5,lead=1
+ const step=clock(),now:Stride={hang:0,sit:0,pair:0,fore:0,pull:0,sway:0};let top=.5,high=.5,lead=1,wide=1
  return Object.assign((s:Float32Array,cut:boolean,flow=0,dull=0)=>{
   // A canter that dies in front of a fence has fewer and fewer beats left in it, and slower than this nobody canters.
   const dt=step(s[0]/120,cut),p=s[7],a=2*PI*p,gait=s[6],run=gait>=3?clip((s[4]-1.2)/3.2):0,trot=gait===2?1:0,walk=gait===1?1:0
@@ -46,7 +60,9 @@ export function strides(){
   if(s[19]>=0)high=Math.max(s[19]<.1?0:high,s[17]);else if(dt<0)high=.5
   if(s[19]<0||dt<0)top=high
   // Bigger at a gallop, smaller when he is collected. With flow the beats melt together.
-  const k=clip(s[4]/6)*(1+.8*fast(s[4]))*(1-.35*clip(s[13]-.35)),hard=k*(1-.45*flow),on=1+dull
+  // How far he swings is his own and does not change from one stride to the next.
+  const swing=swings(s);wide=dt<0?swing:s[19]>=0?wide:ease(wide,swing,1.2,dt)
+  const k=wide*clip(s[4]/6)*(1+.8*fast(s[4]))*(1-.35*clip(s[13]-.35)),hard=k*(1-.45*flow),on=1+dull
   // When he changes his lead he throws his weight over within a stride. It once jumped by
   // two centimetres in one tick, and the horizon with it.
   const side=s[8]<0?-1:1;lead=dt<0?side:ease(lead,side,8,dt)
