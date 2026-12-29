@@ -97,7 +97,7 @@ export const spots:Record<string,Spot>={
  // photographs of the evening through the plain film: nothing goes over them (web/arena/real/rig.ts).
  bercy:{plate:5,sand:[1.03,.995,.90]},
  // (Palexpo: the sand is as light as on 0014 and 0024, a third darker than a white fence.)
- palexpo:{plate:5,sand:[.85,.885,1.03]},
+ palexpo:{plate:5,sand:[.87,.88,.975]},
  // Half past four on a Saturday in August, in the fourth dry week, when the Grand Prix is ridden. Big white
  // clouds come up over the river and go over the roofs one after the other, as on photograph 0447, and their shade walks across
  // the ring. The sun stands ahead on the right over the river, so the fronts of the hospital lie in open shade and one long side

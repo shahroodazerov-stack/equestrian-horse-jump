@@ -160,8 +160,8 @@ export const bercy={fair:null,whole:function*(asked:Stage):Generator<undefined,B
   screens:cube(),board:{...screens,draw:(...a:Parameters<typeof screens.draw>)=>{screens.draw(...a);portal.draw(a[0],a[1],a[2])}},
   step:q=>led.tick(q[0]/120),
   show:{
-   lamps,ground:2.25,ring:[17,36],
-   key:{from:[7,40,9],power:2.9,colour:0xfff5e6,shadow:.95,soft:.12,ring:[17.6,14.4,59.4]},
+   lamps,ground:2.0,ring:[17,36],
+   key:{from:[7,40,9],power:3.9,colour:0xfff5e6,shadow:1,soft:.06,ring:[17.6,14.4,59.4]},
    fill:{sky:0x3e5068,ground:0x6f6a66,power:.34},mirror:.07,exposure:2.0,most:1.4,fog:{colour:0x0d1420,density:.0080},black:.010
   }
  }

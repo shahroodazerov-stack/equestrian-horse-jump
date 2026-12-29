@@ -117,7 +117,7 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
   board:hallScreen({aspect:S.w/S.h,side:.2,bright:1.9,dark:'#0c3322',colour:'#c9a24a',title:'Grand Prix de Genève',crest}),
   show:{
    lamps:lights_.lamps,ground:1.8,ring:[25,44],
-   key:{from:[9,42,6],power:3.1,colour:0xfffef9,shadow:.90,soft:.17,ring:[27.6,35.2,60.2]},
+   key:{from:[9,42,6],power:3.1,colour:0xfffef9,shadow:1,soft:.09,ring:[27.6,35.2,60.2]},
    fill:{sky:0x33363c,ground:0x979a90,power:.62},mirror:.10,exposure:1.70,most:2.0,fog:{colour:0x2b2f36,density:.0040},black:.013
   }
  }
