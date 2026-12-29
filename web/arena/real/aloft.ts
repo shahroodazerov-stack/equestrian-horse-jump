@@ -90,12 +90,27 @@ const bodies:Record<Body,(s:Shape,paint:number,low:boolean)=>void>={
   s.hull([[-.36,.03,.03,0],[-.12,.075,.07,0],[.12,.075,.075,.01],[.24,.035,.04,.03],[.32,.03,.03,.04]],low?5:7,0x15151a,paint);s.dye(0x8a8580);s.tri([.31,.05,.012],[.31,.05,-.012],[.45,.02,0])
   s.both(e=>{s.dye(0x141418);s.tri([-.32,0,.0],[-.30,0,.05*e],[-.86,-.01,.15*e]);s.quad([.13,.03,.06*e],[-.10,.03,.06*e],[.02,.13,.46*e],[.21,.14,.44*e],3);s.quad([.21,.14,.44*e],[.02,.13,.46*e],[-.10,.10,.84*e],[-.02,.11,.86*e],3);s.tri([-.02,.11,.86*e],[-.10,.10,.84*e],[-.31,.03,1.13*e],3);s.dye(0x3d3833);s.quad([.09,.045,.10*e],[.03,.045,.10*e],[.12,.142,.44*e],[.16,.144,.44*e],3)})
  },
- // Double-ended, and orange so that one finds it in fog. Three decks of windows, a house for the captain at both ends, one funnel.
+ // Double-ended, and orange so that one finds it in fog. Ninety-five metres with straight sides and round ends: a hull with a black fender along
+ // it, the deck of the cars, two decks of windows, each a little shorter than the one below, a house for the captain over either end, two
+ // funnels abreast and rafts in white barrels along the roof.
  ferry(s,paint,low){
-  const o=paint,L=47,W=10.5,band=(y0:number,y1:number,l:number,w:number,c:number)=>{const n=low?6:10,q=(j:number,y:number):P3=>{const t=j/n,a=PI*(t-.5);return [l*sin(a),y,w*cos(a)**.6]};s.dye(c);for(let j=0;j<n;j++)s.both(e=>{const f=(p:P3):P3=>[p[0],p[1],p[2]*e];s.quad(f(q(j,y0)),f(q(j+1,y0)),f(q(j+1,y1)),f(q(j,y1)));if(y1<21)s.tri([0,y1,0],f(q(j,y1)),f(q(j+1,y1)))})}
-  band(-.6,4.4,L,W,o);band(4.4,5.2,L-1,W,0x2a2d30);band(5.2,6.2,L-2,W-.3,o);band(6.2,7.7,L-3,W-.7,0x23292e);band(7.7,9,L-3,W-.4,o);band(9,10.5,L-6,W-1.2,0x23292e);band(10.5,12,L-6,W-.9,o);band(12,13.4,L-15,W-2.6,0x2b3135);band(13.4,14.4,L-14,W-2.4,o)
-  s.both(e=>{s.dye(o);const x=(L-17)*e;s.quad([x-3,14.4,-4],[x+3,14.4,-4],[x+3,18,-4],[x-3,18,-4]);s.quad([x-3,14.4,4],[x+3,14.4,4],[x+3,18,4],[x-3,18,4]);s.quad([x-3,14.4,-4],[x-3,14.4,4],[x-3,18,4],[x-3,18,-4]);s.quad([x+3,14.4,-4],[x+3,14.4,4],[x+3,18,4],[x+3,18,-4]);s.dye(0x1c2226);for(const z of [-4.05,4.05])s.quad([x-3,16,z],[x+3,16,z],[x+3,17.2,z],[x-3,17.2,z]);s.dye(0xdedcd4);s.quad([x-3.4,18,-4.4],[x+3.4,18,-4.4],[x+3.4,18,4.4],[x-3.4,18,4.4]);s.lamp([x,21,0],0xfff2d8,1,.7)})
-  s.hull([[-3.2,1.8,2.8,17.5],[3.2,1.8,2.8,17.5]],8,o,0x2a2c2e)
+  const o=paint,L=47.5,W=10.6,m=low?2:5,round=(l:number,w:number,r:number)=>{const a:[number,number][]=[];for(let i=0;i<=m;i++)a.push([-l+r-r*cos(PI/2*i/m),w*sin(PI/2*i/m)**.75]);for(let i=m;i>=0;i--)a.push([l-r+r*cos(PI/2*i/m),w*sin(PI/2*i/m)**.75]);return a}
+  const wall=(y0:number,y1:number,a:[number,number][],c:number,flare=0)=>{s.dye(c);// The ends are round, so the light goes round them too.
+   const out=a.map((_,i)=>{const [x0,z0]=a[max(0,i-1)],[x1,z1]=a[min(a.length-1,i+1)],l=hypot(x1-x0,z1-z0)||1;return i===0?[-1,0]:i===a.length-1?[1,0]:[-(z1-z0)/l,(x1-x0)/l]})
+   for(let i=1;i<a.length;i++)s.both(e=>{s.quad([a[i-1][0],y0,(a[i-1][1]-flare)*e],[a[i][0],y0,(a[i][1]-flare)*e],[a[i][0],y1,a[i][1]*e],[a[i-1][0],y1,a[i-1][1]*e]);const b=s.n.length-18;[i-1,i,i,i-1,i,i-1].forEach((k,j)=>{s.n[b+j*3]=out[k][0];s.n[b+j*3+1]=0;s.n[b+j*3+2]=out[k][1]*e})})}
+  const lid=(y:number,a:[number,number][],c:number)=>{s.dye(c);for(let i=1;i<a.length;i++)s.both(e=>s.tri([0,y,0],[a[i-1][0],y,a[i-1][1]*e],[a[i][0],y,a[i][1]*e]))}
+  // Windows one by one, and none of them as dark as the next.
+  const panes=(y0:number,y1:number,l:number,z:number,n:number,wide:number)=>{for(let i=0;i<n;i++){const x=-l+2*l*(i+.5)/n;for(const e of [-1,1] as const){const k=(i*7+(e>0?3:0))%5;s.dye([0x1d2429,0x272f35,0x1a2025,0x333c42,0x212a30][k]).quad([x-wide,y0,z*e],[x+wide,y0,z*e],[x+wide,y1,z*e],[x-wide,y1,z*e])}}}
+  const A=round(L,W,13),B=round(L-1.2,W-.25,12),C=round(L-3.4,W-.5,11),D=round(L-11,W-1.5,8)
+  wall(-.6,3.5,A,o,1.1);wall(3.5,4.2,round(L+.25,W+.25,13),0x1b1c1e);wall(4.2,7.9,B,o);wall(7.9,8.1,round(L-.9,W,12),0x8d4a2c);wall(8.1,11.2,C,o);wall(11.2,11.4,round(L-3,W-.2,11),0x8d4a2c);wall(11.4,14.2,D,o);lid(11.4,C,0x7b7f80);lid(14.2,D,0xa9aba8);lid(4.2,A,0x4a4b4c)
+  if(!low){panes(5.4,6.5,L-15,W,13,.55);panes(8.9,10.4,L-14.5,W-.2,25,.95);panes(12.1,13.5,L-19.5,W-1.2,19,.95)}else{panes(8.9,10.4,L-14.5,W-.2,1,L-15);panes(12.1,13.5,L-19.5,W-1.2,1,L-20)}
+  // Where the cars drive in, and the doors of the saloon over it.
+  s.both(e=>{s.dye(0x15181a);const x=(L-1.2+.3)*e;s.quad([x,4.3,-4.6],[x,4.3,4.6],[x,7.3,4.6],[x,7.3,-4.6]);for(const z of [-4.2,-1.5,1.5,4.2])s.dye(0x20282d).quad([(L-3.1)*e,8.8,z-1],[(L-3.1)*e,8.8,z+1],[(L-3.1)*e,10.5,z+1],[(L-3.1)*e,10.5,z-1])
+   // The captain's house: orange below, glass all round, a flat white roof with the radar on it.
+   const h=(L-15)*e,box=(x0:number,x1:number,y0:number,y1:number,z:number,c:number)=>{s.dye(c);for(const q of [-z,z])s.quad([x0,y0,q],[x1,y0,q],[x1,y1,q],[x0,y1,q]);for(const q of [x0,x1])s.quad([q,y0,-z],[q,y0,z],[q,y1,z],[q,y1,-z]);s.quad([x0,y1,-z],[x1,y1,-z],[x1,y1,z],[x0,y1,z])}
+   box(h-2.4,h+2.4,14.2,15.5,3.6,o);box(h-2.3,h+2.3,15.5,16.7,3.5,0x1d262c);box(h-2.9,h+2.9,16.7,17.0,4.1,0xdedcd4);box(h-.12,h+.12,17,20.4,.12,0xcfd0cc);box(h-.2,h+.2,19.2,19.5,1.5,0xe4e4e0)
+   s.lamp([h,20.8,0],0xfff2d8,1,.7)})
+  s.both(e=>{s.hull([[-1.5,1.05,2.7,16.6],[1.5,1.05,2.7,16.6]],8,o,0x2a2c2e,4.4*e);s.dye(0x1c1d1f).quad([-1.5,19.1,4.4*e-.9],[1.5,19.1,4.4*e-.9],[1.5,19.1,4.4*e+.9],[-1.5,19.1,4.4*e+.9]);if(!low)for(let i=0;i<9;i++){const x=-17+i*4.25;s.hull([[x-.8,.42,.42,14.9],[x+.8,.42,.42,14.9]],5,0xe8e8e2,0xb8b8b2,(W-2.6)*e)}})
   // The water it pushes aside.
   s.dye(0xe9f1f2);s.both(e=>{s.quad([L+1,-.35,0],[-L*2.2,-.35,(W+2)*e],[-L*2.2,-.35,(W+17)*e],[L-4,-.35,6*e],5,.8,0,0,.5)});s.quad([-L+3,-.3,-4],[-L+3,-.3,4],[-L*4,-.3,9],[-L*4,-.3,-9],5,.75,.75,0,0)
  }
@@ -110,7 +125,7 @@ export const flights:Record<string,readonly Flight[]>={
  newyork:[
   {is:'heli',from:[-2500,330,-1150],to:[500,255,-2050],speed:47,every:121,phase:.62,as:.36,paint:0x1d2b45},{is:'heli',from:[350,190,-1500],to:[-1500,395,-1250],speed:41,every:173,phase:.18,as:.36,paint:0xb9bcbd},{is:'heli',from:[-560,20,-1640],to:[1500,300,-900],speed:36,every:229,phase:.86,as:.36,paint:0x7d1e1c},
   {is:'jet',from:[-9500,1500,-6100],to:[8200,3300,-9800],speed:138,every:151,phase:.38,paint:0x1f3a6b},{is:'jet',from:[7600,1150,-5200],to:[-8800,620,-7400],speed:84,every:233,phase:.08,paint:0x9a2226},{is:'trail',from:[-52000,10600,-26000],to:[36000,10600,-47000],speed:246,every:437,phase:.46},{is:'jet',from:[-52000,10600,-26000],to:[36000,10600,-47000],speed:246,every:437,phase:.46,paint:0x33383d},
-  {is:'ferry',from:[-1500,-.6,-60],to:[260,-.6,1580],speed:8.2,every:302,phase:.44,paint:0xa8522a}],
+  {is:'ferry',from:[-1500,-.6,-60],to:[260,-.6,1580],speed:8.2,every:302,phase:.44,paint:0x9a4a26}],
  mexico:[
   {is:'jet',from:[-7400,1390,-1900],to:[6900,640,-3900],speed:76,every:251,phase:.30,paint:0x1b2a4f},{is:'jet',from:[-7400,1390,-1900],to:[6900,640,-3900],speed:74,every:263,phase:.83,paint:0x2f6a4c},{is:'jet',from:[6200,2100,5200],to:[-7600,3600,2600],speed:128,every:197,phase:.55,paint:0xa3282b},
   {is:'heli',from:[1700,330,-1300],to:[-1600,280,-560],speed:42,every:187,phase:.71,paint:0x23282d},{is:'heli',from:[-1300,240,900],to:[1500,360,1300],speed:44,every:239,phase:.25,paint:0xd4d5d2}],

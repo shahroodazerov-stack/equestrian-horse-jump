@@ -24,18 +24,42 @@ export type Gallery={x:number,z:number,yaw:number,
  // How many of the tables are taken, step by step from the front.
  full?:readonly number[]}
 type Dine=(x:number,z:number,y:number,n?:number,full?:number)=>void
-// A band of cut paper in white on navy: a key pattern between two rows of small squares.
+// A band of cut paper in white on navy: two zigzags that cross to a row of rhombs, a small rhomb in each, points in the corners between them, and once
+// on every sheet a pale six-sided flower. So it was in April 2026, seen from close by behind the riders on the podium.
 // It lies in a field of navy as wide as a hand, so that from far off nothing of it runs into the picture beside it.
 export const lace=(k:Works)=>{const q=k.print.face('lace',512,160,(c,w,H)=>{
- const h=96;c.fillStyle=navy_;c.fillRect(0,0,w,H);c.save();c.translate(0,32);c.fillStyle='#e9e8e3';const n=16,p=w/n
- for(let i=0;i<n*2;i++){c.fillRect(i*p/2+2,5,p/2-6,5);c.fillRect(i*p/2+2,h-10,p/2-6,5)}c.fillRect(0,15,w,3);c.fillRect(0,h-18,w,3)
- c.lineWidth=5;c.strokeStyle='#e9e8e3';for(let i=0;i<n;i++){const x=i*p,a=24,b=h-24,m=(a+b)/2;c.beginPath();c.moveTo(x+3,b);c.lineTo(x+3,a);c.lineTo(x+p-6,a);c.lineTo(x+p-6,b-3);c.lineTo(x+p*.36,b-3);c.lineTo(x+p*.36,m);c.lineTo(x+p*.60,m);c.stroke()}c.restore()}),t=(q[3]-q[1])*.2;return [q[0],q[1]+t,q[2],q[3]-t] as typeof q}
-// What hangs from the edge of the roofs: the same key pattern cut out of white felt, with the dark of the stand behind it. At a glance it is a white seam.
-const fringe=(k:Works)=>k.print.face('fringe',768,64,(c,w,h)=>{c.fillStyle='#e3e1da';c.fillRect(0,0,w,h);c.fillStyle='#4b4a55';const n=26,p=w/n;for(let i=0;i<n;i++){const x=i*p;c.fillRect(x+2,h*.24,p*.62,h*.07);c.fillRect(x+p*.10,h*.46,p*.56,h*.07);c.fillRect(x+p*.10,h*.46,p*.09,h*.36);c.fillRect(x+p*.34,h*.64,p*.09,h*.22);c.fillRect(x+p*.34,h*.64,p*.40,h*.07);c.fillRect(x+p*.88,h*.44,p*.07,h*.56)}c.fillStyle='rgba(60,58,70,.16)';for(let i=0;i<40;i++)c.fillRect(w*lot(i,1,9),0,3+9*lot(i,2,9),h)})
+ const h=96,n=10,p=w/n,a=17,b=h-17,m=h/2,white='#e6e5e2';c.fillStyle=navy_;c.fillRect(0,0,w,H);c.save();c.translate(0,32)
+ for(const y of [2,h-8]){c.fillStyle='#c9cad4';c.fillRect(0,y,w,6);c.fillStyle='#7d8096';for(let x=0;x<w;x+=6)c.fillRect(x+(y>9?3:0),y+1.5,2.4,3)}
+ c.fillStyle=white;c.fillRect(0,10,w,2.2);c.fillRect(0,h-12.2,w,2.2)
+ const rhomb=(x:number,y:number,r:number,e=r)=>{c.beginPath();c.moveTo(x-r,y);c.lineTo(x,y-e);c.lineTo(x+r,y);c.lineTo(x,y+e);c.closePath();c.fill()}
+ c.strokeStyle=white;c.lineWidth=5.4;for(const s of [0,1]){c.beginPath();for(let i=-1;i<=2*n+1;i++)c.lineTo(i*p/2,(i+s)%2?a:b);c.stroke()}
+ for(let i=0;i<=n;i++){c.fillStyle=white;rhomb(i*p,m,9.5,11);rhomb(i*p-p/2,m,9.5,11);c.fillStyle=navy_;rhomb(i*p,m,3.2,3.8);for(const y of [a+1,b-1]){c.fillStyle=white;rhomb(i*p+(y<m?0:p/2)-p/2+(y<m?p/2:0),y,4.4)}}
+ const x=p*4.5,ring=(r:number)=>{c.beginPath();for(let i=0;i<6;i++)c.lineTo(x+r*Math.sin(i*PI/3),m+r*Math.cos(i*PI/3));c.closePath()};c.fillStyle=navy_;ring(27);c.fill();c.fillStyle='#8f97bd';ring(22);c.fill();c.fillStyle='#d9dbe6';ring(15);c.fill();c.fillStyle='#6f79a6';ring(9);c.fill();c.fillStyle=white;ring(4);c.fill()
+ // Paper on board that has hung in the sun and the dust of a week.
+ for(let i=0;i<26;i++){c.fillStyle=i%2?'rgba(196,170,130,.07)':'rgba(20,26,52,.06)';c.fillRect(w*lot(i,3,9),0,8+60*lot(i,4,9),h)}
+ c.restore()}),t=(q[3]-q[1])*.2;return [q[0],q[1]+t,q[2],q[3]-t] as typeof q}
+// What hangs from the edge of the roofs: white felt with the same zigzags in grey between two cords. At a glance it is a white seam.
+const fringe=(k:Works)=>k.print.face('fringe',768,64,(c,w,h)=>{c.fillStyle='#e3e1da';c.fillRect(0,0,w,h);const n=56,p=w/n
+ c.strokeStyle='#75748a';c.lineWidth=2.3;for(const s of [0,1]){c.beginPath();for(let i=0;i<=2*n;i++)c.lineTo(i*p/2,(i+s)%2?h*.24:h*.76);c.stroke()}
+ c.fillStyle='#e3e1da';for(let i=0;i<=2*n;i++){const x=i*p/2;c.beginPath();c.moveTo(x-3,h/2);c.lineTo(x,h/2-7);c.lineTo(x+3,h/2);c.lineTo(x,h/2+7);c.fill()}
+ for(const y of [h*.09,h*.86]){c.fillStyle='#a5a4b1';c.fillRect(0,y,w,3);c.fillStyle='#6c6b80';for(let x=0;x<w;x+=5)c.fillRect(x,y,1.8,3)}
+ c.fillStyle='rgba(60,58,70,.14)';for(let i=0;i<40;i++)c.fillRect(w*lot(i,1,9),0,3+9*lot(i,2,9),h)})
+// The folds of a length of cloth that is pulled over a bow: long soft ones across, where it gives way over the front, short ones that
+// run out from the laces at its two sides. Four lengths side by side.
+function folds(){
+ const W=512,H=256,d=new Float32Array(W*H),line=(x:number,y:number,a:number,long:number,wide:number,up:number,bow:number)=>{
+  const c=cos(a),s=sin(a),r=floor(long/2+wide*3)+2;for(let j=max(0,floor(y-r*abs(s)-wide*4));j<min(H,y+r*abs(s)+wide*4);j++)for(let i=floor(x-r*abs(c)-wide*4);i<x+r*abs(c)+wide*4;i++){const u=((i-x)*c+(j-y)*s)/(long/2);if(abs(u)>=1)continue;const v=(-(i-x)*s+(j-y)*c-bow*(1-u*u))/wide;if(abs(v)>3)continue;const k=(1-u*u)**1.5;d[j*W+((i%W)+W)%W]+=up*k*(exp(-v*v)-.55*exp(-((v-1.6)**2)))}}
+ for(let q=0;q<4;q++){const x0=q*W/4,r=(i:number,j:number)=>lot(q*50+i,j,17)
+  for(let i=0;i<15;i++)line(x0+W/8+(r(i,1)-.5)*34,H*(.03+.94*r(i,2)**1.25),(r(i,3)-.5)*.16,56+58*r(i,4),2.2+4.2*r(i,5),.35+.65*r(i,6),(r(i,7)-.5)*7)
+  for(let i=0;i<14;i++){const e=i%2?1:-1;line(x0+W/8+e*(W/8-14-10*r(i,11)),H*r(i,12),e*(r(i,13)-.5)*1.7,22+34*r(i,14),1.3+1.6*r(i,15),.3+.5*r(i,16),0)}}
+ // As slopes: five centimetres is the deepest, a point of the sheet is four and a half wide.
+ const o=new Uint8Array(W*H*4),h=(i:number,j:number)=>d[max(0,min(H-1,j))*W+((i%W)+W)%W]*.05;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=(h(i-1,j)-h(i+1,j))/.09,y=(h(i,j-1)-h(i,j+1))/.08,l=127/hypot(x,y,1);o.set([128+x*l,128+y*l,128+l,255],(j*W+i)*4)}
+ const t=new T.DataTexture(o,W,H);t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t
+}
 // The roof cloth of the galleries: grey and navy, woven, as dull as a sail. The finish of white tents is coated and gives the
 // sky back, on a dark cloth that looks like tin. So it is drawn by itself, all three roofs at once.
 export function sailcloth(low:boolean){
- const p:number[]=[],n:number[]=[],c:number[]=[],index:number[]=[],hue=new T.Color()
+ const p:number[]=[],n:number[]=[],c:number[]=[],uv:number[]=[],index:number[]=[],hue=new T.Color()
  return {
   // One bay after the other, so that navy ends at the seam.
   bay(P:(u:number,v:number)=>P3,u0:number,u1:number,nu:number,nv:number,colour:number,own:number){
@@ -43,12 +67,12 @@ export function sailcloth(low:boolean){
    for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const u=u0+(u1-u0)*min(.9999,max(.0001,i/nu)),v=j/nv,q=P(u,v),a=P(u-e*(u1-u0)*min(1,i),v),d=P(u+e*(u1-u0)*min(1,nu-i),v),f=P(u,max(0,v-e)),g=P(u,min(1,v+e)),x=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],y=[g[0]-f[0],g[1]-f[1],g[2]-f[2]],m=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...m)||1
     p.push(...q);n.push(m[0]/l,m[1]/l,m[2]/l)
     // Dust lies in the hem and beside the ribs, and each length of cloth has been out in the sun for another summer.
-    const dust=.10*exp(-v*9)+.06*exp(-min(i,nu-i)*1.4)+.05*lot(own*7+i,j,3),t=.93+.14*lot(own,4,1);c.push(mix(hue.r*t,.16,dust),mix(hue.g*t,.15,dust),mix(hue.b*t,.14,dust))
+    const dust=.10*exp(-v*9)+.06*exp(-min(i,nu-i)*1.4)+.05*lot(own*7+i,j,3),t=.93+.14*lot(own,4,1),k=floor(4*lot(own,6,2)),x_=min(.97,max(.03,i/nu));uv.push((k+(lot(own,7,2)<.5?x_:1-x_))/4,v);c.push(mix(hue.r*t,.16,dust),mix(hue.g*t,.15,dust),mix(hue.b*t,.14,dust))
     if(i&&j){const o=at+j*(nu+1)+i,b=o-1,h=o-nu-1,k=h-1;index.push(k,h,o,k,o,b)}}
   },
   into(root:T.Object3D){
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(index)
-   const m=low?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.96,specularIntensity:.3,sheen:0}),o=new T.Mesh(g,m);o.name='Roof cloth of the galleries';o.receiveShadow=true;o.castShadow=!low;root.add(o);return o
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));if(!low)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index)
+   const m=low?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.86,specularIntensity:.4,sheen:0,normalMap:folds()}),o=new T.Mesh(g,m);o.name='Roof cloth of the galleries';o.receiveShadow=true;o.castShadow=!low;root.add(o);return o
   }}
 }
 export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailcloth>){
