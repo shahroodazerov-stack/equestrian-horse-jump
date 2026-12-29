@@ -93,7 +93,8 @@ export function cabin(k:Work,f:Face,o:Cabin){
   if(foot){washed(b,grey(.86),()=>q.box(paint('concrete',o.plinth??0x9a968c),-L/2-.02,L/2+.02,0,foot,-.05,.028,'kb'));if(!low)q.box(T,-L/2-.02,L/2+.02,foot,foot+.03,0,.045,'k')}
   // The boards on the corners and the one under the roof.
   for(const e of [-1,1])q.box(T,e>0?L/2-.09:-L/2-.03,e>0?L/2+.03:-L/2+.09,foot,H,0,.032,'kb');q.box(T,-L/2-.03,L/2+.03,H-.13,H,0,.036,'k')
-  for(const h of holes){
+  // Boards and ribs stand out from the wall; frames are set on them, not behind them.
+  const wall_=q;for(const h of holes){const q=o.skin==='boards'||o.skin==='ribs'?wall_.turned(0,0,.032,0):wall_
    if(h.kind==='window')window_(k,q,h,T);else if(h.kind==='door')door(k,q,h,T)
    else if(h.kind==='glazed'){const v=h.v??.9,y=v+(h.h??1.5),a=h.at-h.w/2,c=h.at+h.w/2,m=h.panes??max(2,round(h.w/1.15));q.box(paint('fibre',0x24292c),a,c,v,y,.002,.004,'kb');for(let j=0;j<m;j++)q.sheet(paint('glass',0x3d4d54),a+(c-a)*j/m+.03,v+.03,a+(c-a)*(j+1)/m-.03,y-.03,.010);for(let j=0;j<=m;j++){const u=a+(c-a)*j/m;q.box(T,u-.035,u+.035,v,y,0,.055,'kb')}for(const w of [v,y])q.box(T,a-.035,c+.035,w-.035,w+.035,0,.06,'k')}
    else if(h.kind==='shutter'){const y=h.h??2.6,a=h.at-h.w/2,c=h.at+h.w/2,S=paint('sheet',h.colour??0xb9bdbd);q.box(S,a,c,.02,y,.004,.02,'kb');if(!low)for(let v=.10;v<y-.05;v+=.11)washed(b,grey(.72),()=>q.box(S,a+.04,c-.04,v,v+.016,.02,.023,'kbt'));for(const u of [a,c])q.box(T,u-.06,u+.06,0,y+.05,0,.06,'kb');q.box(T,a-.06,c+.06,y,y+.32,0,.16,'k')}
@@ -165,4 +166,10 @@ export function dwelling(k:Work,f:Face,o:House){
  const rise=o.roof?.rise??min(o.w,o.d)*.24;for(let i=0;i<(o.chimneys??1);i++){const g=f.turned((r(i,21)-.5)*(o.w-2),0,-o.d*(.30+.40*r(i,22)),0),T=H+rise+.55;g.box(M,-.34,.34,H+.2,T,-.24,.24,'b');g.box(S,-.42,.42,T,T+.08,-.32,.32,'');if(!low){for(const x of [-.17,.17])b.turn(paint('render',0xa65f3e),...([g.at(x,0,0)[0],g.at(x,0,0)[2]] as [number,number]),[[.10,T+.08],[.085,T+.36],[.11,T+.40]],7)}}
  // One aerial, never quite upright.
  if(!low){const g=f.turned(o.w*(.2-.4*r(1,24)),0,-o.d*.5,r(1,23)*3),R=paint('steel',0x8f9496),T=H+rise;b.bar(R,g.at(0,T-.2,0),g.at(.05,T+1.7,0),.028,.028);for(let i=0;i<5;i++)b.bar(R,g.at(-.36+.05*i,T+1.25+.1*i,-.25+.1*i),g.at(.36-.05*i,T+1.25+.1*i,-.25+.1*i),.012,.012,false)}
+}
+
+// Cloth that hangs in pleats, no two of them as wide: pinned at its top, loose at the hem and grey there from the shoes. `gaps` are the ways through it.
+export function pleats(k:Work,f:Face,u0:number,u1:number,v0:number,v1:number,o:number,cloth:Paint,q:{seed:number,deep?:number,wide?:number,gaps?:readonly (readonly [number,number])[]}){
+ const {b,low}=k,d=q.deep??.10,w=q.wide??1;let at=u0,i=0,a=o;while(at<u1-.01){const r=(j:number)=>lot([q.seed,i,j]),e=min(u1,at+w*(low?1.1:.20+.24*r(1))),c=o+d*(i%2?.10*r(2):.7+.5*r(2)),gap=q.gaps?.find(([x,y])=>at<y&&e>x);i++;if(gap){at=max(e,gap[1]);a=o;continue}
+  const m=(i%2?.84:1.05)*(.93+.12*r(3)),h=min(v0+.38,v1);for(const [y0,y1,n] of [[v0,h,.86],[h,v1,1]] as const){const z=(p:number,y:number)=>o+(p-o)*(1-.68*(y-v0)/(v1-v0));washed(b,[m*n,m*n*(n<1?1.02:1),m*n*(n<1?.95:1)],()=>b.quad(cloth,f.at(at,y0,z(a,y0)),f.at(e,y0,z(c,y0)),f.at(e,y1,z(c,y1)),f.at(at,y1,z(a,y1))))}at=e;a=c}
 }

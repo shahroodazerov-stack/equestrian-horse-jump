@@ -10,6 +10,7 @@ import {Face} from './joinery'
 import {lot,washed} from './lived'
 import type {Work} from './parts'
 import type {Setting} from './places'
+import {cabin,pleats} from './real/cabins'
 import {barrier,facing} from './real/bits'
 import {truck} from './real/trailer-truck'
 import {cars,lane} from './real/cars'
@@ -235,7 +236,7 @@ const terrace={x:-45.7,z:-29.6,half:33} as const
 function guests(k:Work,s:Stage){
  const {b,low}=k,f=new Face(b,terrace.x,0,terrace.z,PI/2),L=terrace.half,v=2.45,C=paint('canvas',violet)
  // A floor on scaffold, violet cloth down to the grass that the wind has worked at all week, three rows of chairs at its edge.
- deck(k,f,{u0:-L,u1:L,d:10.6,h:v,legs:false,sides:'',top:paint('fibre',0x77736c)});curtain(k,f,-L,L,.04,v+.72,.06,C,2.9);f.box(paint('canvas',0xd9c46a),-L,L,v+.70,v+.76,.02,.09,'b');for(const e of [-1,1])curtain(k,f.turned(e*L,0,-5.3,e*PI/2),-5.3,5.3,.04,v,.05,C,2.6)
+ deck(k,f,{u0:-L,u1:L,d:10.6,h:v,legs:false,sides:'',top:paint('fibre',0x77736c)});pleats(k,f,-L,L,.04,v+.72,.05,C,{seed:1861,deep:.13});f.box(paint('canvas',0xd9c46a),-L,L,v+.70,v+.76,.02,.09,'b');for(const e of [-1,1])curtain(k,f.turned(e*L,0,-5.3,e*PI/2),-5.3,5.3,.04,v,.05,C,2.6)
  for(let j=0;j<2;j++){const y=v+.30*j,o=-.7-.85*j;if(j)f.box(paint('timber',0x8a8276),-L+.3,L-2,v,y,o-.62,o+.35,'b');for(let u=-L+.8;u<L-2.4;u+=low?1.4:.62){if(abs(u%11)<.7)continue;const p=f.at(u,y,o);if(!low||j===0)k.seats.push([...p,f.yaw,0xe6e5de,1]);if(lot([round(u*9),j,195])<.74)k.person(p[0],p[1],p[2]+.02,true,f.yaw,'loge')}}
  dining(k,f,{u0:-L+.6,u1:L-.6,o0:-2.6,o1:-9.8,v,rows:low?1:3,w:1.9,gap:1.5,full:.74,seed:196,stand:.10,waiters:5,cloth:0xf0eee7,round:true})
  // Square parasols shoulder to shoulder. Three of them were never opened.
@@ -260,12 +261,15 @@ function gateStand(k:Work,s:Stage){
 }
 // ---------------------------------------------------------------- the street of the shops
 function village(k:Work,part:number){
- const {b}=k,H=(x0:number,x1:number,z0:number,z1:number,h=3.2,rise=2.0,sides='owww')=>{const w=x1-x0,d=z1-z0,f=new Face(b,(x0+x1)/2,0,z1,0);if(w>d)hall(k,f,{u0:-w/2,u1:w/2,d,h,rise,bay:5,roof:'along',sides:'wwww'});else hall(k,new Face(b,x0,0,(z0+z1)/2,-PI/2),{u0:-d/2,u1:d/2,d:w,h,rise,bay:5,roof:'along',sides})}
+ const {b}=k,H=(x0:number,x1:number,z0:number,z1:number,h=3.2,rise=2.0,sides='owww',flank='wwww')=>{const w=x1-x0,d=z1-z0,f=new Face(b,(x0+x1)/2,0,z1,0);if(w>d)hall(k,f,{u0:-w/2,u1:w/2,d,h,rise,bay:5,roof:'along',sides:flank});else hall(k,new Face(b,x0,0,(z0+z1)/2,-PI/2),{u0:-d/2,u1:d/2,d:w,h,rise,bay:5,roof:'along',sides})}
  const row=(x0:number,x1:number,z:number,n:number,yaw=PI,blue=false)=>{const f=new Face(b,(x0+x1)/2,0,z,yaw),s=(x1-x0)/n;for(let i=0;i<n;i++)pagoda(k,f,{u:-(x1-x0)/2+s*(i+.5),s:s-.06,h:2.35,rise:1.9+.25*lot([i,n,205]),walls:'klr',cloth:lot([i,n,206])<.12?0xe7e2d2:undefined});if(blue)for(let i=0;i<n;i++)f.box(paint('canvas',0x2f55a4),-(x1-x0)/2+s*i+.2,-(x1-x0)/2+s*(i+1)-.2,1.5,2.32,-.04,.02,'b')}
  if(part===0){
   // Beside the clock house: tents of the house that insures the horses, a hut with a blue roof, a tree between them.
-  row(42,52,42,2,-PI/2-.2,true);const f=new Face(b,41.4,0,50,-PI/2+.35);f.box(board(),-3,3,0,3,-5.2,0,'b');slope(k,f,-3.4,3.4,[.5,3.0],[-5.8,3.9],paint('sheet',0x7d97ad),board(),{});sign(k,f,'hut of the vet',-2.4,2.4,2.2,2.85,.02,(c,w,h)=>{fill(c,w,h,'#efeee8');word(c,'VETERINÄR  ·  FUNKTIONÄR',w/2,h*.55,h*.48,'#23252b',sans,'600',.04)},60);f.box(paint('timber',0x3f4a44),-.5,.5,.05,2.1,.0,.04,'b');pagoda(k,new Face(b,34.4,0,63,PI*.80),{u:0,s:6.2,h:2.5,rise:2.5,walls:'kr'})
-  row(5,42,80.4,9);row(49,82,79,8,0);H(86,95,72,83);H(-66,-54.6,53,60.6);H(-63.5,-55.4,64,75);row(-76,-65,70,3,.0);pagoda(k,new Face(b,-90,0,85,.6),{u:0,s:11,h:3.0,rise:3.6,walls:'klr'});row(-66,-48,83.5,5,PI);row(-38,-26,90,3,0);
+  row(42,52,42,2,-PI/2-.2,true);const f=new Face(b,41.4,0,50,-PI/2+.35);cabin(k,f,{w:6,d:5.2,h:2.9,wall:0xe9e7df,skin:'boards',trim:0xf1efe8,plinth:0x7b7a74,seed:1851,front:[{kind:'door',at:0,w:.95,colour:0x3f4a44},{kind:'window',at:-1.95,w:1.05,v:.95,h:1.05},{kind:'window',at:1.95,w:1.05,v:.95,h:1.05}],left:[{kind:'window',at:-1.2,w:1.5,v:.95,h:1.05},{kind:'window',at:1.2,w:1.1,v:.95,h:1.05}],right:[{kind:'window',at:.9,w:1.1,v:.95,h:1.05},{kind:'grille',at:-1.4,w:.5}],back:[{kind:'door',at:1.6,w:.9,colour:0x3f4a44}],roof:false});
+   for(const e of [-1,1]){const T=board();for(let i=0,n=k.low?1:4;i<n;i++)washed(b,grey(.93+.05*(i%2)),()=>b.leaf(T,f.at(e*3,2.88,-5.2*i/n),f.at(e*3,2.88,-5.2*(i+1)/n),f.at(e*3,2.88+.95*(i+1)/n,-5.2*(i+1)/n),f.at(e*3,2.88+.95*i/n,-5.2*i/n)))}f.turned(0,0,-5.2,PI).box(board(),-3,3,2.88,3.83,-.05,0,'b')
+   slope(k,f,-3.55,3.55,[.65,2.97],[-5.9,4.0],paint('sheet',0x7d97ad),board(),{rib:.42,edge:paint('sheet',0xe8e7e1)});b.pipe(paint('zinc',0xa9afb2),[f.at(-3.5,2.84,.70),f.at(3.5,2.84,.70)],.06,k.low?4:7);b.pipe(paint('zinc',0xa9afb2),[f.at(3.3,2.80,.70),f.at(3.12,2.5,.08),f.at(3.12,.2,.08)],.04,k.low?4:6);for(const i of [0,1])b.slab(paint('timber',0x8a7f6c),...f.at(-2.6+.62*i,.42,.5),.5,.08,.42);b.bar(paint('timber',0x8a7f6c),f.at(-2.75,.46,.5),f.at(-1.8,.46,.5),.06,.34)
+   sign(k,f,'hut of the vet',-1.55,1.55,2.36,2.80,.045,(c,w,h)=>{fill(c,w,h,'#efeee8');word(c,'VETERINÄR  ·  FUNKTIONÄR',w/2,h*.55,h*.48,'#23252b',sans,'600',.04)},60);pagoda(k,new Face(b,34.4,0,63,PI*.80),{u:0,s:6.2,h:2.5,rise:2.5,walls:'kr'})
+  row(5,42,80.4,9);row(49,82,79,8,0);H(86,95,72,83);H(-66,-54.6,53,60.6,3.2,2.0,'owww','wggw');H(-63.5,-55.4,64,75,3.0,1.9,'wggw');row(-76,-65,70,3,.0);pagoda(k,new Face(b,-90,0,85,.6),{u:0,s:11,h:3.0,rise:3.6,walls:'klr'});row(-66,-48,83.5,5,PI);row(-38,-26,90,3,0);
   // Behind the end of the clock house the shop in its green tent, and three peaks along the way of the horses.
   {const q=new Face(b,-31.1,0,79.4,PI-.12);hall(k,q,{u0:-2.7,u1:2.7,d:8.2,h:2.5,rise:1.5,bay:4,roof:'deep',sides:'wwww',cloth:0x5f7d63});q.box(paint('canvas',0x5f7d63),-2.68,2.68,.03,2.5,.0,.05,'b');b.leaf(paint('canvas',0x5f7d63),q.at(-2.7,2.45,.06),q.at(2.7,2.45,.06),q.at(.02,4.02,.06),q.at(-.02,4.02,.06));sign(k,q,'shop at the gate',-1.75,1.75,1.75,2.75,.075,(c,w,h)=>{fill(c,w,h,'#5f7d63');word(c,'SOMMARBODEN',w/2,h*.36,h*.40,'#dccb95',serif,'500',.05);word(c,'Hattar  ·  Skor  ·  Regnkläder',w/2,h*.76,h*.22,'#efece0',sans,'600',.03)},100)
    for(const [x,z,i] of [[-32.8,71.6,0],[-34.3,76.1,1],[-36.1,80.6,2]] as const)pagoda(k,new Face(b,x,0,z,PI-.2),{u:0,o:2,s:4,h:2.35,rise:2.7+.25*lot([i,2,212]),walls:'kr'})}
