@@ -27,6 +27,8 @@ export type Tent={
  x:number,z:number,yaw:number,long:number,wide:number,eave:number,rise:number,shape?:'gable'|'arch',
  // Cloth that keeps the light out has a dark inside, and a tent lined with it is a black room with people at its edge.
  inner?:number,
+ // White cloth in the sun is a lamp over the whole room: how much of the light outside comes through it, a tenth where nothing is said.
+ clear?:number,
  bay?:number,ground?:number,floor?:number,skirt?:number,deck?:number,
  // Front, the end at +u, back, the end at -u.
  sides?:readonly [Bays,Bays,Bays,Bays],
@@ -157,7 +159,7 @@ export function pavilion(k:Works,p:Tent){
   const dx=X-p.x,dz=Z-p.z,u=c*dx-s*dz,o=s*dx+c*dz;if(abs(u)>L-.005||abs(o)>W-.005||Y<y-.02)return
   const top=y+E+h(abs(o)/W);if(Y>top+.3||Y>top-.12&&ny>.02)return
   const d=[W-o,L-u,W+o,L+u],q=through.reduce((a,t,i)=>a+t*.62*exp(-max(0,d[i])/(E*.95)),0)
-  return min(.92,(ny<-.2?.20:.10)+q*(ny<-.2?.8:1))
+  return min(.92,(ny<-.2?.20:p.clear??.10)+q*(ny<-.2?.8:1))
  })
  return {f,front,right,back,left,y}
 }

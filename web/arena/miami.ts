@@ -100,7 +100,7 @@ export const miami:Setting={fair:null,land:{city,woods:'dune',plants:wild,sown:p
  for(let i=0;i<(low?8:30);i++){const x=26+13*lot(i,31),z=-34+130*lot(i,32);k.person(x,bank(x,z),z,false,6.28*lot(i,33))};yield
  // ---- behind the house: the schooling ring at the water, boards in navy and red round it ----
  hoarding(k,[[20.2,65.4],[20.2,103.4],[-24.4,103.4],[-24.4,88]],{h:1.05,wide:3.35,pic:i=>[undefined,names(3),names(0),undefined,names(6)][i%5],cloth:i=>[navy,red,navy,navy,red][i%5]});herd(s.root,riders([[-14.6,93.8,8.2,7.8,0,-3.1,.6],[-14.6,93.8,8.2,7.8,0,-3.1,2.3]],low));t.practice([[6.6,83,.15,1.2],[2,92,1.45,.95],[-12,95,-.2,1.3],[9.2,98,.3,1.05]])
- for(const [x,z,a] of [[8.4,64.6,2.8],[7.6,65.9,.4],[10.6,82,2.2],[2.6,88.2,.9],[-10,97,3.1],[17,92,4.5],[18.6,75,4.6]] as const)k.person(x,.01,z,false,a)
+ for(const [x,z,a] of [[8.4,64.6,2.8],[7.6,65.9,.4],[10.6,82,2.2],[2.6,88.2,.9],[-10,97,3.1],[18.8,95.6,4.5],[18.6,75,4.6]] as const)k.person(x,.01,z,false,a)
  // ---- the beach ----
  winged(k,26.6,83.5,PI/2);shed(k,19.0+4.2,72.6,-PI/2-.25);guards(k,33,-236,PI/2+.1,{wall:0xd9688c,trim:0xf3e9d2,roof:0x3f7fb2,rail:0xf0f0ea});yield
  hire(s,k,'North',{at:[-8,-112,33,-62],lie:bank,umbrella:[0xf2ece8,0xdb5c86],seat:0xd9688f});hire(s,k,'Next',{at:[-4,-190,35,-136],lie:bank,umbrella:[0x2f7fb8,0xeceeea],seat:0x2f6fa6,full:.72});yield
