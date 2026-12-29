@@ -70,7 +70,7 @@ class Green{
 // The bark of a palm in the wet: patches of pale lichen as wide as a hand or two, and dark streaks where the rain comes down.
 const lichen=(r:()=>number,sides:number)=>{const grid=Array.from({length:97},()=>r()),wet=Array.from({length:sides},()=>r()),pale=new T.Color(0xcfccc0),dark=new T.Color(0x5b574b),at=(i:number,j:number,w:number)=>grid[((j*13+(i%w+w)%w*7)%97+97)%97],soft=(x:number)=>x*x*(3-2*x)
  const field=(side:number,ring:number,across:number,up:number)=>{const w=max(1,round(sides/across)),x=side/sides*w,y=ring/up,i=floor(x),j=floor(y),u=soft(x-i),v=soft(y-j);return (at(i,j,w)*(1-u)+at(i+1,j,w)*u)*(1-v)+(at(i,j+1,w)*(1-u)+at(i+1,j+1,w)*u)*v}
- return (ring:number,side:number,own:T.Color)=>{const n=.62*field(side,ring,4,5)+.38*field(side,ring+31,2,2);if(n>.55)own.lerp(pale,min(.75,(n-.55)*3.4));else own.lerp(dark,min(.6,(.55-n)*1.5));if(wet[side]>.8)own.lerp(dark,.22+.2*field(side,ring,3,9))}}
+ return (ring:number,side:number,own:T.Color)=>{const n=.62*field(side,ring,4,5)+.38*field(side,ring+31,2,2);if(n>.55)own.lerp(pale,min(.36,(n-.55)*1.7));else own.lerp(dark,min(.4,(.55-n)));if(wet[side]>.8)own.lerp(dark,.22+.2*field(side,ring,3,9))}}
 // fine is the share of the leaflets that is left: 1 beside the ring, a tenth across the lake.
 function grow(g:Green,o:Palm,fine:number){
  if(o.kind==='norfolk')return pine(g,o,fine)
@@ -176,14 +176,16 @@ function fronds(){
    // The stem of an old palm is grey felt with lichen on it, spots from a pea to a hand, and fine cracks along it. Only colour from corner to corner was a pipe.
    if(vFree<.0004&&vColor.g<vColor.r*1.12){float w_=max(length(fwidth(vBark)),.0005),a_=1.-smoothstep(.012,.05,w_),b_=1.-smoothstep(.05,.2,w_);if(b_>0.){
     float n_=mix(.5,bark_(vBark*vec3(47.,31.,47.)),a_),m_=mix(.5,bark_(vBark*vec3(15.,9.,15.)+7.),b_),c_=mix(.5,bark_(vBark*vec3(70.,5.,70.)+3.),a_),q_=.55*n_+.45*m_;
-    diffuseColor.rgb*=(.55+.90*q_)*(1.-.45*smoothstep(.62,.86,c_));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.315,.245),.60*smoothstep(.54,.68,q_));diffuseColor.rgb*=1.-.40*smoothstep(.60,.78,1.-m_);}}`)
+    diffuseColor.rgb*=(.55+.90*q_)*(1.-.45*smoothstep(.62,.86,c_));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.315,.245),.60*smoothstep(.54,.68,q_));diffuseColor.rgb*=1.-.40*smoothstep(.60,.78,1.-m_);
+    // Crusts of lichen, one to three hands wide. Their edge is eaten out by the same grain, not by the corners of the stem.
+    float crust_=bark_(vBark*vec3(5.6,2.7,5.6)+11.)*.68+bark_(vBark*vec3(13.,7.,13.)+5.)*.32+.20*(n_-.5)+.12*(m_-.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.415,.355)*(.70+.6*n_),.62*b_*smoothstep(.55,.67,crust_));}}`)
    // Both faces keep the same way up.
    .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
    // Against a lamp the wax of the leaves shines, but they do not turn white.
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularF90=.35;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectSpecular*=.35;reflectedLight.directSpecular*=.38;')
  }
- m.customProgramCacheKey=()=>'real-palms-3'
+ m.customProgramCacheKey=()=>'real-palms-4'
  m.addEventListener('dispose',()=>{if(cloth===m)cloth=undefined})
  return m
 }
