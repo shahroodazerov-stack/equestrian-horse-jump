@@ -8,7 +8,7 @@ import {Face,membrane} from './joinery'
 import type {Leaves} from './planters-leaves'
 import {paint} from './surfaces'
 
-const {round,max,floor,PI,sin,cos}=Math
+const {round,max,min,floor,PI,sin,cos}=Math
 const beam=()=>paint('timber',0x6d4329),ceiling=()=>paint('timber',0xa57c50),board=()=>paint('timber',0x532a1e),batten=()=>paint('timber',0x8a4b34),deck=()=>paint('timber',0x7c5a3f),iron=()=>paint('steel',0x26292b),cloth=()=>paint('canvas',0xf3f0e8),roofing=()=>paint('fibre',0x4b392f),linen=()=>paint('canvas',0xf5f3ee),wicker=()=>paint('timber',0x4d3b31),grey=()=>paint('canvas',0xc9c6bf)
 export type Kit={b:Body,l:Leaves,glass:T.Object3D,low:boolean,r:()=>number,person:(x:number,y:number,z:number,sit:boolean,yaw:number)=>void}
 const C=(r:number,g:number,b:number)=>new T.Color(r,g,b)
@@ -118,6 +118,32 @@ export function sail(k:Kit,c:readonly [P3,P3,P3,P3],ground:(x:number,z:number)=>
  const {b,low}=k,S=paint('canvas',0xf6f4ee),mid=c.reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[1]/4,a[2]+p[2]/4],[0,0,0]) as unknown as P3
  membrane(b,S,(u,v)=>{const q=(i:number)=>(1-u)*(1-v)*c[0][i]+u*(1-v)*c[1][i]+u*v*c[2][i]+(1-u)*v*c[3][i],e=.16*(sin(PI*u)*(1-4*v*(1-v))+sin(PI*v)*(1-4*u*(1-u)));return [q(0)+(mid[0]-q(0))*e,q(1),q(2)+(mid[2]-q(2))*e]},low?5:12,low?5:12,true)
  for(const p of c){const dx=p[0]-mid[0],dz=p[2]-mid[2],l=Math.hypot(dx,dz),x=p[0]+dx/l*.5,z=p[2]+dz/l*.5,y=ground(x,z),fx=p[0]-dx/l*.2,fz=p[2]-dz/l*.2;b.pipe(paint('steel',0xe9e8e4),[[fx,ground(fx,fz)-.05,fz],[x,p[1]+.15,z]],.055,low?4:8,.045,true);b.pipe(paint('steel',0xb9bcbc),[[x,p[1]+.1,z],[p[0]+dx/l*2.6,y,p[2]+dz/l*2.6]],.008,3);b.pipe(paint('steel',0xb9bcbc),[p,[x,p[1]+.1,z]],.012,3)}
+}
+// The guests' terrace before the house of Raffaello, as it stood in May 2025: one long deck on the slope with a rail of glass, tables with
+// white cloths, and over it a row of sails that hang from a tall mast in the middle of each and are tied down between them. Dark green
+// boards close it towards the trees. `left` is the end of it that has no house behind.
+export function marquee(k:Kit,f:Face,long:number,n:number,skirt:number,left:-1|1,ground:(x:number,z:number)=>number,sign?:(f:Face,u0:number,u1:number,v:number,h:number)=>void){
+ const {b,low,r}=k,D=9.2,V=.45,L=long/2,w=long/n,S=paint('canvas',0xf6f3ea),mast=paint('steel',0xe9e8e4),rope=paint('steel',0xa9adad)
+ f.box(deck(),-L,L,V-.14,V,-D,.05,'b');f.box(paint('timber',0x4a2f22),-L,L,V-.34,V-.13,-.03,.07,'b');slats(f,-L,L,-skirt,V-.36,.0,low,0)
+ const g=new T.Group();g.position.set(...f.at(0,V+.56,-.12));g.rotation.y=f.yaw;k.glass.add(g);pane(g,0xb9c8c6,0,0,0,long,.94,.012)
+ for(let i=0,m=low?14:round(long/1.45);i<=m;i++){const u=-L+long*i/m;f.box(rope,u-.022,u+.022,V-.1,V+1.04,-.15,-.09,'k')}f.box(rope,-L,L,V+1.03,V+1.07,-.15,-.09)
+ for(let i=0;i<n;i++){
+  const c=-L+(i+.5)*w,up=5.0+.5*r(),lo=2.55+.25*r(),lean=.5*(r()-.5),t=(u:number)=>Math.abs(2*u-1)
+  b.hue=[1-.04*r(),1-.04*r(),1-.05*r()]
+  membrane(b,S,(u,v)=>{const q=t(u),h=lo+(up-lo)*(1-q)**1.32*(1-.34*sin(PI*v)),e=.9*sin(PI*q);return f.at(c+w*(u-.5)+lean*(1-q),V+h,1.7-e*.8-(D+2.6-1.6*e)*v)},low?8:18,low?3:7,true);b.hue=undefined
+  for(const [z,a] of [[1.75,1],[-D-1.0,-1]] as const){
+   const top=f.at(c+lean,V+up+.28,z),foot=f.at(c+lean*.4,V,z-a*1.3);b.pipe(mast,[foot,top],.065,low?4:8,.05,true)
+   for(const s of [-1,1]){const p=f.at(c+s*w*.30,0,z+a*1.5);b.pipe(rope,[top,[p[0],ground(p[0],p[2]),p[2]]],.011,3)}
+   // Between two sails stands a short one that leans out and holds both down.
+   for(const s of i?[1]:[-1,1]){const T_=f.at(c+s*(w/2),V+lo+.12,z*.96),q=f.at(c+s*(w/2),0,z+a*1.5);b.pipe(mast,[f.at(c+s*(w/2),V,z-a*.9),T_],.045,low?4:7,.04,true);b.pipe(rope,[T_,[q[0],ground(q[0],q[2]),q[2]]],.011,3)}
+  }
+ }
+ // The boards behind, over a third of its length from the free end and round the corner.
+ const G=paint('fibre',0x23463b),u0=left*L,u1=left*(L-13.5),[A,B]=[min(u0,u1),max(u0,u1)];f.box(G,A,B,V-.6,V+2.55,-D-.12,-D-.04,'');for(let i=0,m=low?4:11;i<=m;i++)f.box(paint('fibre',0x1b382f),A+(B-A)*i/m-.012,A+(B-A)*i/m+.012,V,V+2.55,-D-.04,-D-.034,'k')
+ sign?.(f,A,B,V,-D-.03);const e=f.turned(left*L,0,-D/2,left*PI/2);e.box(G,-D/2,D/2-3.2,V-.6,V+2.55,-.10,-.02,'')
+ for(let i=0,m=floor((long-1)/(low?3.4:2.3));i<m;i++)for(const z of [-1.5,-3.7,-5.9]){if(r()<.13)continue;table(k,f,-L+.6+(i+.5)*(long-1.2)/m+(r()-.5)*.5,V,z+(r()-.5)*.4,z>-2?.95:.72)}
+ for(let i=0,m=round(long*(low?.3:.9));i<m;i++){const p=f.at(-L+.6+(long-1.2)*r(),V,-.55-(D-2)*r()**1.9);k.person(p[0],p[1],p[2],false,f.yaw+(r()<.7?0:2*PI*r())+(r()-.5)*.8)}
+ for(let i=0;i<(low?3:9);i++){const [x,y,z]=f.at(-L+2+(long-4)*r(),V,-D+.8);shrub(k,x,y,z,.9+.4*r(),1.3+.7*r(),r()<.5?fresh:dull)}
 }
 // The gate of white stone behind the terraces, as one sees it through the trees from the far corner: square piers with half columns, two round ones
 // between them, a plain beam and a gable over the left part.

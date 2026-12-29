@@ -190,9 +190,10 @@ export const turfShader=`
   float side=layAt(at,fine)*(.86*dot(eye.xy,layDir)+.19*dot(turfSun.xy,layDir))*turfWay.x;
   // A leaf lets a third of the light through. Against the sun one sees that, and the sward glows
   // yellow-green; with the sun in one's back it is flat and greyer.
+  // The thick mat in Rome (warm-season grass, mown very short) hardly lets any through: seen against the sun it stays a plain green.
   float against=clamp(-1.25*dot(eye.xy,turfSun.xy),-1.,1.);
   if(turfHalf.w>1.5)side-=.105*ringsAt(at);
-  return (vec3(1.)-side*vec3(1.12,.94,.98))*mix(vec3(1.),vec3(1.10,.96,.72),.55*layTurn)*mix(vec3(1.),against>0.?vec3(1.34,1.22,.78):vec3(.95,.96,1.05),abs(against));
+  return (vec3(1.)-side*vec3(1.12,.94,.98))*mix(vec3(1.),vec3(1.10,.96,.72),.55*layTurn)*mix(vec3(1.),against>0.?(turfHalf.w>1.5?vec3(.98,1.10,.96):vec3(1.34,1.22,.78)):vec3(.95,.96,1.05),abs(against));
  }
  // The colour of the sward. ring is the map of the ring over its paint: how light
  // it is there, shadows and all, and how far horses have turned it from green.

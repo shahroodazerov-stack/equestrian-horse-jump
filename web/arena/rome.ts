@@ -30,24 +30,30 @@ import {strolls} from './real/passing'
 import {at,banked,behind,box,deck,decked,ground,marks,outer,path,rise,seat,stoneAt,stoneTop,terrace,tier,top,trees,upper} from './rome-ground'
 import {clockHouse,raffaello} from './rome-houses'
 import {leafHedge,type Clipped} from './real/leaf-hedge'
-import {cabin,dull,flowers,fresh,gazebo,lantern,lemon,pavilion,propylaeum,sail,screen,shrub,slats,sofa,tower,wild,type Kit} from './rome-timber'
+import {cabin,dull,flowers,fresh,gazebo,lantern,lemon,marquee,pavilion,propylaeum,sail,screen,shrub,slats,sofa,tower,wild,type Kit} from './rome-timber'
 import {houseOf,letter} from './sponsors'
 import {paint,settle} from './surfaces'
 
 const {PI,round,floor,hypot,sin,cos}=Math
 const stone=()=>paint('stone',0x968f80),plaster=()=>paint('render',0xa39a88)
-// The band of screens along the rail: charcoal, with the name of the house in gold every eight metres.
+// The band of screens along the rail: as on the last Sunday in 2025 a pale lilac with dark letters. Every quarter of a minute it rolls on
+// to the dark green of the show itself, and back.
+const rolls={value:0}
 function band(root:T.Object3D,rail:ReturnType<typeof walk>,from:number,to:number,low:boolean){
- const W=16,c=document.createElement('canvas');c.width=low?1024:2048;c.height=low?64:128
- const g=c.getContext('2d')!,s={...houseOf(4),paper:'#24272c',ink:'#caa564'};g.fillStyle=s.paper;g.fillRect(0,0,c.width,c.height)
- for(const i of [0,1]){g.save();g.translate(i*c.width/2,0);letter(g,s,c.width/2,c.height*.98,.5,.62);g.restore()}
+ const W=16,c=document.createElement('canvas');c.width=low?1024:2048;c.height=low?128:256
+ const g=c.getContext('2d')!,h=c.height/2,s={...houseOf(4),paper:'#ddd0e4',ink:'#1c1b26'};g.fillStyle=s.paper;g.fillRect(0,h,c.width,h);g.fillStyle='#123c31';g.fillRect(0,0,c.width,h)
+ for(const i of [0,1]){g.save();g.translate(i*c.width/2,h);letter(g,s,c.width/2,h*.98,.5,.62);g.restore()}
+ g.fillStyle='#e6ebe3';g.textAlign='center';g.textBaseline='middle';g.font=`600 ${h*.44}px "Barlow Condensed",Arial,sans-serif`;for(const i of [0,1,2])g.fillText('PIAZZA DI SIENA',(i+.5)*c.width/3,h*.52)
  // Panels of one metre, none of them quite as bright as its neighbour.
  const r=rand(12);for(let i=0;i<W;i++){g.fillStyle=`rgba(${r()<.5?'255,255,255':'0,0,0'},${.05*r()})`;g.fillRect(i*c.width/W,0,c.width/W,c.height);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(i*c.width/W,0,1.5,c.height)}
- const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;map.anisotropy=8
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=8
  const p:number[]=[],uv:number[]=[],i:number[]=[],n=round((to-from)/1.2)
- for(let k=0;k<=n;k++){const s=from+(to-from)*k/n,[x,z]=rail.at(s,.02);p.push(x,.06,z,x,.96,z);uv.push(s/W,0,s/W,1);if(k){const a=2*k-2;i.push(a,a+2,a+3,a,a+3,a+1)}}
+ for(let k=0;k<=n;k++){const s=from+(to-from)*k/n,[x,z]=rail.at(s,.02);p.push(x,.06,z,x,.96,z);uv.push(s/W,.004,s/W,.496);if(k){const a=2*k-2;i.push(a,a+2,a+3,a,a+3,a+1)}}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(i);geo.computeVertexNormals()
- const m=new T.Mesh(geo,new T.MeshStandardMaterial({map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.35,roughness:.5}));m.name='Boards along the rail';m.receiveShadow=true;root.add(m)
+ const face=new T.MeshStandardMaterial({map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.35,roughness:.5})
+ face.onBeforeCompile=q=>{q.uniforms.now_=rolls;q.vertexShader='uniform float now_;\n'+q.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+  {float t=mod(now_,32.),k=.5*(smoothstep(19.4,20.,t)+smoothstep(31.4,32.,t));vMapUv.y+=k;vEmissiveMapUv.y+=k;}`)};face.customProgramCacheKey=()=>'band of Siena'
+ const m=new T.Mesh(geo,face);m.name='Boards along the rail';m.receiveShadow=true;root.add(m)
 }
 // Slim dark poles along the walk, ten metres high, before the tall hedge. A few nations fly towards the road, the rest are the flags of the show:
 // white with a name in dark blue, one in four dark blue with gold. The air of a warm afternoon hardly lifts them.
@@ -68,13 +74,14 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  // Behind the tall hedge on the side of the clock house, along the top of the seats at the far end, and up on the bank of the public.
  {const along=(a:number,c:number,d:number)=>Array.from({length:14},(_,k)=>outer.at(a+(c-a)*k/13,d));strolls(sc,[{way:along(14,marks.clock-3,1.75),n:9,wide:.8},{way:along(marks.turn+4,marks.bend-10,behind+2.4),n:7,wide:1.2},{way:along(marks.bend+6,marks.road-24,behind+4.2),n:12,wide:2.2}],{low,seed:4201,ground:(x,z)=>rise(x,z)+.03})}
  yield
- // ---- hedges: one round the lawn, one outside the walk with a gap at every flight of steps
+ // ---- hedges: one round the lawn, one outside the walk with a gap at every flight of steps. Who stands before
+ // the outer one can just look over it: of the public one sees the upper seats and the bank.
  const green:Hedge[]=[],leafy:Clipped[]=[],leaves=(w:typeof rail,a:number,c:number,o:number,h:(s:number)=>number,d:number,from:number)=>{const n=Math.ceil((c-a)/3.2);for(let k=0;k<n;k++){const s=a+(c-a)*k/n,e=a+(c-a)*(k+1)/n,p=w.at(s,o),q=w.at(e,o),y=rise(...p);leafy.push({a:p,b:q,y,h:h((s+e)/2)-y,w:d,from:Math.max(.02,from-y),ends:(k?'':'a')+(k<n-1?'':'b')})}},row=(w:typeof rail,a:number,c:number,o:number,h:number|((s:number)=>number),d:number)=>{const n=Math.ceil((c-a)/3.2);for(let k=0;k<n;k++){const s=a+(c-a)*k/n,e=a+(c-a)*(k+1)/n,[x,z]=w.at(s,o),[X,Z]=w.at(e,o);green.push([x,z,X,Z,rise(x,z),typeof h==='number'?h:h((s+e)/2),d,(k?1:0)+(k<n-1?2:0)])}}
  // The low one keeps its height over the lawn wherever the walk behind it is higher.
  const way=[rail.near(-33,-22.5).s,rail.near(-33,-31).s].sort((a,c)=>a-c),open=[[0,way[0]],[way[1],gateFrom],[gateTo,L]] as const
  for(const [a,c] of [[8.6,way[0]],[way[1],L-26]])leaves(rail,a,c,2.3,s=>1.14+.05*sin(s*.31)+.03*sin(s*1.1),1.0,.72)
  const flights=[-60,-28,4,34,62].map(s=>outer.near(...at(s,48)).s).concat([marks.far-18,marks.far+22],[48,22,-6,-34,-62].map(s=>outer.near(...at(s,-44.5)).s)),gaps=[4,...flights.flatMap(s=>[s-1.1,s+1.1]),marks.road-4]
- for(let i=0;i<gaps.length;i+=2)if(gaps[i]<marks.clock+16)leaves(outer,gaps[i],gaps[i+1],.35,s=>{const [x,z]=outer.at(s,.35);return rise(x,z)+1.02+.46*decked(s)+.05*sin(s*.43)},.85,-9);else row(outer,gaps[i],gaps[i+1],.35,s=>1.02+.46*decked(s),.85)
+ for(let i=0;i<gaps.length;i+=2)if(gaps[i]<marks.clock+16)leaves(outer,gaps[i],gaps[i+1],.35,s=>{const [x,z]=outer.at(s,.35);return rise(x,z)+1.02+.46*decked(s)+.05*sin(s*.43)},.85,-9);else row(outer,gaps[i],gaps[i+1],.35,s=>1.80-.32*decked(s),.95)
  for(const [s,t,S,T_] of [[-95,8,-93.4,22],[-93.4,22,-92,34],[-93.6,-8,-91.4,-22],[-91.4,-22,-86,-34.5],[5,63.8,34,62.8],[34,62.8,92,60.5],[-105,70.5,-56,69.5],[-9,67,-6,79]]){const [x,z]=at(s,t),[X,Z]=at(S,T_);green.push([x,z,X,Z,rise(x,z),1.0,.9])}
  // The two along the side of the clock house and the low one behind the board are the nearest to the riders: those carry real leaves.
  const park=group(sc);park.name='Hedges';leafHedge(park,leafy,low,{twig:'bayT',s:.35,every:.155,tint:[.78,.80,.50],seed:57,shoots:.16,name:'Hedges with leaves'});hedgerow(park,green,low);for(const o of park.children)if(o.name==='Clipped hedges')o.castShadow=true
@@ -127,14 +134,14 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(let i=0;i<2;i++)sit(u0+2,u1-2,behind+2.6+(i+.25),top+tier+i*.42,.85);for(let s=u0+1;s<u1-1;s+=.55+.5*r()){const [x,z]=outer.at(s,behind+1.75);person(x,rise(x,z),z,false,outer.way(s).yaw+PI+(r()-.5)*.7)}
  // The bank behind the wall is free as well, and on the day of the Grand Prix one sees no grass on it: they sit on its edge with their legs
  // over the wall, close behind each other on the slope, some on bales of straw, and stand at the top as far as the road.
- const lounges:readonly (readonly [number,number,number])[]=[[-26,7.4,12.3],[-43,8.6,12.3],[33,17,12.3]],taken=lounges.map(([s,d,long])=>[outer.near(...at(s,-44.5)).s,d,long] as const)
+ const lounges:readonly (readonly [number,number,number])[]=[[-26,7.4,12.3],[-43,8.6,12.3],[13.6,19.5,42]],taken=lounges.map(([s,d,long])=>[outer.near(...at(s,-44.5)).s,d,long] as const)
  const trunks=trees().filter(p=>p.x>46&&p.x<92&&p.kind!=='scrub'),lane=(s:number)=>flights.some(f=>Math.abs(f-s)<.95)
- const open_=(s:number,d:number,x:number,z:number)=>!taken.some(([e,o,long])=>Math.abs(s-e)<long/2+.9&&d>behind+o-1.6&&d<behind+o+7.5)&&!trunks.some(p=>hypot(p.x-x,p.z-z)<.75)&&!(z>-54&&z<-8&&d>behind+30)
+ const open_=(s:number,d:number,x:number,z:number)=>!taken.some(([e,o,long])=>Math.abs(s-e)<long/2+.9&&d>behind+o-1.6&&d<behind+o+(long>20?11:7.5))&&!trunks.some(p=>hypot(p.x-x,p.z-z)<.75)&&!(z>-54&&z<-8&&d>behind+30)
  const from=marks.bend-3,to=marks.road-11,look=(s:number,q=.5)=>outer.way(s).yaw+PI+(r()-.5)*q
  for(let s=from+4;s<to-6;s+=(low?1.5:.60)*(.85+.35*r())){if(r()<.34||lane(s))continue;const [x,z]=outer.at(s,behind+.02);person(x,lip(s)-.44,z,true,look(s))}
  // Rows only as long as a few friends, a step and a half behind each other. The path along the slope stays free. For most of their length
  // the club has laid bales end to end, with cream cloth over many of them; where they leave off, people have brought chairs or stand.
- const straw:Bale[]=[],brought:Put[]=[],bags:Pack[]=[],rows=low?5:8,bend=(i:number,s:number)=>behind+.95+i*(low?2.1:1.32)+(i>=(low?3:4)?1.2:0)+.30*sin(s*.21+i*1.7),laid=(i:number,s:number)=>sin(s*.13+i*2.1)+.35*sin(s*.41+i)>-.60
+ const straw:Bale[]=[],brought:Put[]=[],bags:Pack[]=[],rows=low?5:8,bend=(i:number,s:number)=>behind+.95+i*(low?2.1:1.32)+(i>=(low?3:4)?1.2:0)+.30*sin(s*.21+i*1.7),laid=(i:number,s:number)=>sin(s*.13+i*2.1)+.35*sin(s*.41+i)>.32
  const lay=(s:number,d:number,turn:number,cloth:boolean)=>{const [x,z]=outer.at(s,d);if(s>to||lane(s)||!open_(s,d,x,z)||banked(s)<.35)return false;straw.push({x,y:rise(x,z),z,yaw:outer.way(s).yaw+PI+turn,tone:.84+.30*r(),cloth});return true}
  const carried=(s:number,d:number)=>{if(low)return;const [x,z]=outer.at(s,d),y=rise(x,z),k=r();if(k<.16)brought.push({kind:'cooler',x,y:y-.02,z,yaw:6.283*r(),size:.52+.16*r(),tint:[0x2b4f8c,0x9c3a34,0xd8d8d2,0x35506a][floor(4*r())]});else bags.push({kind:k<.60?'rucksack':'tote',x,y,z,yaw:6.283*r(),size:.86+.26*r(),hue:k<.60?[0x15171b,0x1d2a44,0x3b4032,0x54575a,0x6e2a2c,0x23262b][floor(6*r())]:[0xcfc3a6,0xb9a887,0xe0d9c8,0x2a3a55][floor(4*r())]})}
  // Chairs for a day out: a frame that folds, cloth between it.
@@ -144,9 +151,9 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
   for(let s=from+1.5*r();s<to;){
    const party=1+floor(4.4*r()),own=r(),full=banked(s)*(.97-.045*i),here=r()<full*1.06,D=bend(i,s)+.3*(r()-.5)
    for(let k=0;k<party;k++){
-    const on=laid(i,s)&&laid(i,s+.6)&&laid(i,s-.6),folds=!on&&own<.42;s+=(low?1.2:on?.54:folds?.80:.58)*(.92+.22*r());const sits=on?r()>.05:folds,d=on?bend(i,s)+(sits?.02:.66):D+.2*(r()-.5),[x,z]=outer.at(s,d)
+    const on=laid(i,s)&&laid(i,s+.6)&&laid(i,s-.6),folds=!on&&own<.13,turf=!on&&!folds&&own<.90;s+=(low?1.2:on?.54:folds?.80:.58)*(.92+.22*r());const sits=on?r()>.05:folds||turf&&r()>.04,d=on?bend(i,s)+(sits?.02:.66):D+.2*(r()-.5),[x,z]=outer.at(s,d)
     if(!here||s>to||lane(s)||r()>.94||!open_(s,d,x,z))continue
-    const yaw=look(s,.6);if(folds)chair(s,d,yaw);person(x,rise(x,z),z,sits,yaw)
+    const yaw=look(s,.6);if(folds)chair(s,d,yaw);person(x,rise(x,z)-(turf&&sits?.30+.05*r():0),z,sits,yaw)
     // What they have brought stands behind them, uphill, or at their feet.
     if(r()<.13)carried(s+.35*(r()-.5),d+(r()<.7?.46:-.48))
    }
@@ -176,7 +183,8 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(const s of [67,79])pavilion(kit,facing(outer.near(...at(s,40)).s,behind+(s>70?8:3.4)),12.3,{deep:6,full:.6,floor:.5,skirt:.8})
  // Above the seats of the public: the lounge of the guests and the terrace of the house.
  // On the slope a deck is as high as the ground at its back, and stands on posts behind slats in front.
- for(const [s,d,long] of lounges){const q=outer.near(...at(s,-44.5)).s,y=(o:number)=>{const [x,z]=outer.at(q,o);return rise(x,z)},back=y(behind+d+6.2)-.3;pavilion(kit,facing(q,behind+d,back),long,{deep:6,full:.6,floor:.45,skirt:back-y(behind+d)+.5})}
+ const welcome=(f:Face,A:number,B:number,v:number,o:number)=>{const m=print.face('terrace',420,150,(c,w,h)=>{c.fillStyle='#23463b';c.fillRect(0,0,w,h);c.fillStyle='#e9ece4';c.textAlign='center';c.font='600 46px "Barlow Condensed",Arial,sans-serif';c.fillText('PIAZZA DI SIENA',w/2,h*.62);c.font='500 19px "Barlow Condensed",Arial,sans-serif';c.fillText('ROMA  VILLA BORGHESE',w/2,h*.82);c.lineWidth=5;c.strokeStyle='#e9ece4';c.lineCap='round';c.beginPath();c.moveTo(w/2-26,h*.30);c.quadraticCurveTo(w/2,h*.04,w/2+26,h*.30);c.stroke()});for(const u of [.24,.70]){const x=A+(B-A)*u;print.quad(f.at(x-2.1,v+.7,o),f.at(x+2.1,v+.7,o),f.at(x+2.1,v+2.2,o),f.at(x-2.1,v+2.2,o),m)}}
+ for(const [s,d,long] of lounges){const q=outer.near(...at(s,-44.5)).s,y=(o:number)=>{const [x,z]=outer.at(q,o);return rise(x,z)},back=y(behind+d+6.2)-.3;if(long>20){const f=facing(q,behind+d,y(behind+d+9)-.3);marquee(kit,f,long,4,f.y-y(behind+d)+.6,f.at(1,0)[2]<f.z?1:-1,rise,welcome);continue}pavilion(kit,facing(q,behind+d,back),long,{deep:6,full:.6,floor:.45,skirt:back-y(behind+d)+.5})}
  for(const [s,t] of [[24,57.4],[37,57.8],[52,57.2],[62.5,56.4]]){const [x,z]=at(s,t+4.6);gazebo(kit,x,rise(x,z),z,4,.05+.1*r())}
  // The end by the road.
  const built:Built={screens:[]},Q=(s:number,t:number)=>{const [x,z]=at(s,t);return {x,z,y:rise(x,z)}}
@@ -187,7 +195,6 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(const [s,t,long,turn] of [[-84.4,29.4,12.3,.92],[-92.4,16.2,12.3,.16],[-91,-19.5,12.3,-.34]]){const p=Q(s,t);pavilion(kit,new Face(b,p.x,p.y,p.z,PI-turn),long,{deep:6,full:.75,skirt:.6})}
  const mast=(s:number,t:number,h:number):P3=>{const p=Q(s,t);return [p.x,p.y+h,p.z]}
  sail(kit,[mast(-72.4,33.6,2.7),mast(-63.4,38.4,5.2),mast(-68.6,44.8,2.9),mast(-76.6,40.2,5.4)],rise);sail(kit,[mast(-74.6,-33.8,5.2),mast(-65.6,-39.2,2.8),mast(-71,-45.4,5.0),mast(-79.6,-40.4,2.7)],rise)
- for(const [s,t,h] of [[44,-66,3],[52,-71,3.4]]){const p=Q(s,t);sail(kit,[[p.x-4,p.y+h,p.z-4],[p.x+4,p.y+h+1.3,p.z-3.4],[p.x+4.4,p.y+h,p.z+4],[p.x-3.8,p.y+h+1.2,p.z+3.6]],rise)}
  // The deck in front of the lounge, with its sofas and flowers in wicker.
  for(let i=0;i<(low?4:10);i++){const s=outer.near(...at(-88+i*1.4,-40)).s,[x,z]=outer.at(s,-3.2-.6*(i%2));sofa(b,x,rise(x,z),z,outer.way(s).yaw+PI+(i%3-1)*.4,i%3?1.0:2.1)}
  // Cabins of the cameras and of the timekeepers on the walk behind the hedge.
@@ -232,7 +239,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  glazing(sc,rooms,false,false,'Windows of the houses');glazing(sc,glass,false,false,'Glass of the judges',true);root.remove(glass,rooms)
  if(l.tris){const m=l.build();m.name='Flowers of the show';m.castShadow=false;sc.add(m)}
  print.into(group(sc),'Flags of the nations')
- built.things=things;return built
+ built.things=things;built.step=q=>{rolls.value=q[0]/120};return built
 }
 const inner=(x:number,z:number)=>x>box[0]&&x<box[2]&&z>box[1]&&z<box[3]
 // The road and the walk to the lake lie in the survey. Everything inside the box is planted and built here.
