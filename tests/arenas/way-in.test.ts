@@ -8,7 +8,7 @@ import {floorAt} from '../../content/small'
 import {loadSkies} from '../../web/sky-atlas'
 await Promise.all([backlot(),loadSkies()])
 const {venue}=await import('../../web/venue'),{noLane}=await import('../../web/show/ride-in')
-const only=process.argv[2]?.split(',').map(Number)??[6,18,28,29,30,31],{max,min}=Math
+const only=process.argv[2]?.split(',').map(Number)??[...stops.keys()],{max,min}=Math
 // Half of what a horse with a rider needs, from the boards to behind the first lens, from the knee to over the hat.
 const half=1.25,from=60.8,low=.35,high=2.6,loud=!!process.argv[3]
 for(const site of only){
