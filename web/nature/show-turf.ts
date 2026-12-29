@@ -52,7 +52,7 @@ const plots:Record<string,Turf>={
  rotterdam: row([.081,.148,.065],[.123,.170,.077],.10,.17,.30,.24,.10,.55),
  // Under a hand of grass the whole spit is blown sand: what a hoof turns up there is grey and light.
  falsterbo: {...row([.166,.240,.061],[.240,.264,.096],.33,.20,.12,.22,.06,.95),calm:.62,earth:[2.1,2.2,2.35]},
- cascais:   {...row([.112,.168,.050],[.168,.198,.080],.20,.15,.22,.14,.12,.14),calm:.42},
+ cascais:   {...row([.123,.184,.066],[.184,.217,.104],.20,.15,.20,.14,.12,.14),calm:.27},
  vejer:     {...row([.091,.143,.024],[.152,.170,.042],.13,.20,.18,.22,.08,.36),calm:.6},
  // Watered every night and cut every morning: a light, yellow green, and the only ring where one counts the stripes from the saddle.
  mexico:    row([.110,.176,.050],[.144,.192,.068],.05,.40,.22,.05,.02,.50),

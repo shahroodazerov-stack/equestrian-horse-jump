@@ -166,7 +166,7 @@ export const spots:Record<string,Spot>={
  // its photographs (0204, 0207, 0304). The thin cloud of plate 35, seen away from its sun, was slate and brown and looked like smoke.
  vejer:{plate:67,turn:0,sun:[46,28],rig:day(5.8,[1.09,1,.88],1.40,1.74,.0004,{relief:1,glare:1.3,clear:.6,polar:.3,aureole:.4,even:.5,round:1.1,milk:.52}),clouds:false,mood:{most:.92,nook:.20,blue:240,film:[.50,.85,.036,.87],contrast:1.10,open:1.20,fill:.72,sky:1.05,canopy:[1.5,1.3,1.5,.003],sap:[1.02,1,1.4]}},
  // Three in the afternoon in the first week of October: the sun stands over the grandstand, no cloud, pale sand and a dark hedge.
- barcelona:{plate:63,turn:-15,sun:[36,42],sand:[.56,.55,.555],rig:day(5.8,[1.06,1,.92],1.5,1.70,.0004,{relief:1,glare:1.4,clear:.6,polar:.4,aureole:.5,milk:.04}),clouds:false,mood:{most:1.05,nook:.12,blue:165,film:[.50,.85,.036,.86],contrast:1.08,fill:.94,open:1.22,sky:1.0,canopy:[1.45,1.8,2.4,.003],sap:[1.0,1,1.35]}},
+ barcelona:{plate:63,turn:-15,sun:[36,42],sand:[.525,.485,.455],rig:day(5.8,[1.06,1,.92],1.5,1.70,.0004,{relief:1,glare:1.4,clear:.6,polar:.4,aureole:.5,milk:.04}),clouds:false,mood:{most:1.05,nook:.12,blue:165,film:[.50,.85,.036,.86],contrast:1.08,fill:.94,open:1.22,sky:1.0,balance:[.955,1,1.075],canopy:[1.45,1.8,2.4,.003],sap:[1.0,1,1.35]}},
 }
 // An evening class starts at five or six. In summer the sun is then still thirty
 // degrees high, and only the shadows are longer. That is the row for everybody
@@ -264,7 +264,7 @@ nights.barcelona={plate:33,turn:0,crowd:1.5,glow:[128,8],sun:[128,8],sand:[.765,
 // Cascais rides on the Saturday from nine, and in June the last light stands over the Atlantic until ten: a clear sky, deep blue down to a pale
 // rim behind the stand, and the pines black before it. The lens is shut for the lamps: white troughs lie at 215 and the lawn at 129, 147, 80
 // in four photographs, and with the lens wide open the lawn was as yellow as a lemon.
-nights.cascais={plate:33,turn:0,crowd:1.7,glow:[128,8],sun:[128,8],rig:{sun:0,sky:.13,haze:.0004,disc:false,pale:.2},row:'blue',mood:{most:1.4,open:.62,fill:.22,contrast:1.14,sky:.05,balance:[.995,1,.985]},floods:floods.cascais}
+nights.cascais={plate:33,turn:0,crowd:1.38,glow:[128,8],sun:[128,8],rig:{sun:0,sky:.13,haze:.0004,disc:false,pale:.2},row:'blue',mood:{most:1.4,open:.62,fill:.22,contrast:1.14,sky:.05,balance:[.995,1,.985]},floods:floods.cascais}
 // Monaco rides its Grand Prix half an hour after the sun has gone behind the Tete de Chien. In the photographs of those evenings the sky is
 // deep blue with the last light under thin cloud over the hill, the town a dark slope full of windows, and the ring the only bright thing.
 // The public at the wall and in the stands wears white and has the masts full in the face: 225 in a shirt, 190 on a forehead (0059).
