@@ -7,6 +7,8 @@ import {inside,type Corner} from '../../content/small'
 import type {Plant} from '../groves'
 import {barrier,facing} from './real/bits'
 import {truck} from './real/trailer-truck'
+import {cars} from './real/cars'
+import {headOfPort,parked,quayLamps,tallPoles} from './real/head-of-port'
 import {boats,moor,type Berth} from './real/boats'
 import {clear,underway,type Course} from './real/underway'
 import {atFoot,avenue,bankLamps,bankLit,bankWoods,carve,crag,crown,ostende,palace,palaceLit,rim,town,uphill,viaduct} from './real/condamine'
@@ -369,8 +371,9 @@ export function fleet():Berth[]{
 // from one to the next (0183, behind the flags).
 function village(k:Work){
  const {b,low}=k,dyes=[0x5c3a6e,0xe3e4e2,0x26304f,0xe3e4e2,0xb3202a,0x5c3a6e,0xd8d6cf],row=(a:Corner,c:Corner,s0:number,seed:number)=>{const {f,L}=facing(b,a,c);let u=0,i=0;while(u<L-s0){const r=(j:number)=>lot([seed,i,j]),w=s0*(r(1)<.3?.8:1),c_=dyes[floor(r(2)*dyes.length)];if(r(3)<.86)pagoda(k,f,{u:u+w/2,o:-.5*r(4),s:w,h:2.35+.15*r(5),rise:1.9+.7*r(6),walls:r(7)<.6?'lkr':'k',wall:c_,cloth:r(8)<.85?undefined:0xe9e4d6});if(r(9)<.5)parasol(k,...f.at(u+w+.5,0,1.8+1.4*r(10)),1.4,2.5,r(11)<.5?0xf0eee6:0xc9c2b2,seed*10+i);u+=w+.35+2.6*r(12)**2;i++}}
- row([-2.5,86],[-8.8,139],4.8,71);row([7.6,96],[2.6,150],5,73)
- for(let i=0;i<(low?26:84);i++){const r=(j:number)=>lot([i,j,75]),z=84+66*r(1),x=-.6-(z-84)*.095+(r(2)<.6?1.4+3.2*r(3):-5.2+1.6*r(3));k.person(x+(r(2)<.6?0:.2),0,z,false,6.283*r(4))}
+ // They stand on the red carpet along the water; the sand of the second ring begins behind them.
+ row([-2.5,86],[-8.8,139],4.8,71)
+ for(let i=0;i<(low?26:84);i++){const r=(j:number)=>lot([i,j,75]),z=84+66*r(1),x=-.6-(z-84)*.095+(r(2)<.6?1.0+1.6*r(3):-5.2+1.6*r(3));k.person(x+(r(2)<.6?0:.2),0,z,false,6.283*r(4))}
 }
 // What is on its way in the harbour: a tender that comes in between the piers, the ferry from quay to quay, and a boat that looks for its berth.
 export const traffic=(low:boolean):Course[]=>([
@@ -424,8 +427,8 @@ function* whole(asked:Stage){
  const gate=yard(s,5,open);pavilion(gate.k,s);corner(gate.k,lens);gate.end();yield
  const high=yard(s,6,open);deckOver(high.k);patrons(high.k,s,lens,green);cornerStand(high.k);for(const [x,z,c,d] of [[24.4,-20.5,0x5f6b70,0x2c4a44],[27.6,-21.6,0x9aa2a5,0x9aa2a5],[31,-22.6,0xe4e5e2,0x27364f]] as const)truck(high.k,x,up,z,-.30,{c,cab:d});high.end();green.end(s.root);yield
  const side=yard(s,9,open),G:Put[]=[];if(today(asked))atWork(side.k,s,G);side.end();gear(s,G);yield
- const far=yard(s,7);bend(far.k,s);pontoons(far.k);village(far.k);palace(far.k,s);viaduct(far.k);crag(far.k);ostende(far.k);if(s.night){palaceLit(s);bankLit(s)}const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});far.end();herd(s.root,ride);towerCranes(s.root,sites,s.low);yield
- const ways=traffic(s.low),afloat=clear(fleet(),ways,1.6);boats(s,afloat,sea,{far:80});underway(s,ways,sea);if(s.night)townLamps(s.root,[...onBoard(afloat,sea),...bankLamps(),...sites.map((q,i)=>({at:[q.x,q.top+8,q.z] as [number,number,number],dye:[1,.14,.07] as const,size:.9,beat:1.9+.35*i}))],1,sea);lenses(s,lens,{spill:.30});yield
+ const far=yard(s,7);bend(far.k,s);pontoons(far.k);village(far.k);palace(far.k,s);viaduct(far.k);crag(far.k);ostende(far.k);if(s.night){palaceLit(s);bankLit(s)}const ride=schooling(far.k,{x0:44,x1:62,z0:88,z1:132,y:up,sand:0xcdbf9f,edge:'white',poles:[[0x20407a,0xf0efe8],[0xb01c26,0xf0efe8]],seed:5});headOfPort(far.k,!!s.night);const lower=schooling(far.k,{x0:3.4,x1:28.4,z0:87,z1:130,y:.02,sand:0xd9c9a4,edge:'white',poles:[[0xb01c26,0xf0efe8],[0x20407a,0xf0efe8]],seed:9});far.end();cars(s,parked(),0,0);herd(s.root,[...ride,...lower]);towerCranes(s.root,sites,s.low);yield
+ const ways=traffic(s.low),afloat=clear(fleet(),ways,1.6);boats(s,afloat,sea,{far:80});underway(s,ways,sea);if(s.night)townLamps(s.root,[...onBoard(afloat,sea),...bankLamps(),...quayLamps(),...sites.map((q,i)=>({at:[q.x,q.top+8,q.z] as [number,number,number],dye:[1,.14,.07] as const,size:.9,beat:1.9+.35*i}))],1,sea);lenses(s,lens,{spill:.30});yield
  const b=yard(s,8),f=s.floor,a=along(f,1.5,60),c=along(f,-24.2,-8),e=along(f,-1.5,-17),g=along(f,26.8,60);ribbon(s,b.k.b,f,{panels:marks(s),mud:'#8f8a80',led:s.night,glow:s.night?.80:s.evening?.45:.30,runs:[{from:a,to:c,show:[0,1,2,1]},{from:c,to:e,show:[2,0,1],start:0},{from:e,to:g,show:[4,3,5,3]},{from:g+6.0,to:g+26,show:[0,1,2]}]});b.end()
  const by=passers(s,'monaco'),air=aloft(s,'monaco')
  return {step:(q:ArrayLike<number>)=>{by(q[0]/120);air(q[0])},screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:asked.night?1.35:1.12,dark:'#1a2747',colour:'#b3202c',title:'Grand Prix de Monaco',crest:()=>{}}),seldom:(t:number)=>{wind(t/60);calm(t/60+7.3)},things:today(asked)?[{x:-4.1,z:-15.4,r:1.1,h:2.7},{x:-9.4,z:-12.55,r:1.6,h:2},{x:-12.6,z:-11.2,r:.7,h:1.7}]:[]}
@@ -458,8 +461,8 @@ function palaceWall(k:Work,x:number,z:number,yaw:number){
 }
 // The deck of the boulevard over the arches.
 function deckOver(k:Work){slabs(k.b,asphalt(),[...wall.map(([x,z])=>[x+4.6,z] as const),[70,92],[70,-32],[20,-32]],up+.010,{w:3.4,d:9,yaw:.26,tone:(i,j,x,z)=>grey(1.02+.10*lot([i,3,1])+.05*sin(z*.17+i)+(lot([i,j,5])<.09?-.2:0))});slabs(k.b,paint('precast',0xb9aea0),[...wall.map(([x,z])=>[x+.3,z] as const),...[...wall].reverse().map(([x,z])=>[x+4.75,z] as const)],up+.016,{w:1.5,d:1.5,yaw:.30,tone:(i,j)=>{const t=.86+.16*lot([i,j,8])-(lot([i,j,9])<.06?.14:0);return [t,t*.97,t*.93]}});const {f,L}=facing(k.b,[70,-32],[13,-18]);f.box(concrete(),0,L,0,up,-.5,0,'kb')}
-// The flags of the host along the road behind the deck, eight of them in lilac, and there they are out of the wind (0059).
-const banners=()=>Array.from({length:8},(_,i)=>({x:15.5-.36*i+.2*sin(i*5),z:88+4.25*i,y:up,h:11.2+.10*sin(i*3),w:2.5,team:'house'}))
+// The flags of the host stand between the pool and the tents of the horses, lilac on poles of nineteen metres, and there they are out of the wind (0059).
+const banners=tallPoles
 const burgeeCloth=(s:Stage)=>{const h=houseOf(s.site);return (c:CanvasRenderingContext2D)=>{/* the sky alone lights them after sunset */const L=s.night?'#fff0b4':'#d6d5ee',M=s.night?'#a08a5c':'#5a57a0';c.fillStyle=L;c.fillRect(0,0,60,40);c.fillStyle=M;c.beginPath();c.moveTo(17,9);c.lineTo(43,17.5);c.lineTo(17,26);c.closePath();c.fill();c.fillStyle=L;c.beginPath();c.arc(23,17.5,3,0,7);c.fill();c.fillStyle=M;c.textAlign='center';c.textBaseline='middle';c.font='700 7px "Barlow Condensed",sans-serif';c.fillText(h.name.split(' ')[0].toUpperCase(),30,33)}}
 const poles=()=>{const list:{x:number,z:number,h:number,team:string}[]=[],put=(a:Corner,c:Corner,n:number,from:number)=>{for(let i=0;i<n;i++){const t=(i+.5)/n;list.push({x:a[0]+(c[0]-a[0])*t,z:a[1]+(c[1]-a[1])*t,h:8.2+.12*sin(i*4),team:row[(from+i)%row.length]})}};put([-7.3,58.4],[-14.2,34.4],14,0);put([-19.6,17.4],[-29.6,-6.6],5,14);return list}
 export const monaco:Setting={fair:null,whole,
