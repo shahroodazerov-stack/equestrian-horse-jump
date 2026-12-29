@@ -3,7 +3,7 @@
 // with one material, so that timber, brick, brass and canvas cost one draw.
 import * as T from 'three'
 import {stops} from '../../content/circuit'
-import {eased,footing} from '../wear'
+import {eased,footing,footingHue} from '../wear'
 import {lived,years} from './wear'
 import {fenceDepth,fenceFeet} from '../fence-depth'
 import {rand} from '../mesh'
@@ -56,12 +56,14 @@ export const faceOf=(s:Surface)=>({uniforms:sheets,layer:names.indexOf(s),size:s
 // Pictures of a place: tile panels, signs, cloth. Drawn once for each ring.
 // `neat` is what a hall has in place of rain and mud: dry sand, wiped off every evening. `loose` is 1 where the ring is sand.
 const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:T.Color,low:boolean,neat:number,loose:number)=>{
- const own={art:{value:art??null},soil:{value:soil},neat:{value:neat},loose:{value:loose}}
+ const own={art:{value:art??null},soilOwn:{value:soil},footingHue,neat:{value:neat},loose:{value:loose}}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,sheets,own,{roomAir:air})
   s.vertexShader='attribute vec4 surf;attribute vec2 craft;varying vec2 vCraft;flat varying vec4 vSurf;varying vec3 vAt,vAtN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCraft=craft;vSurf=surf;vAt=position;vAtN=normal;')
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-   uniform sampler2DArray craftA,craftB;uniform vec3 soil;uniform float neat,loose;uniform vec4 roomAir;${art?'uniform sampler2D art;':''}
+   uniform sampler2DArray craftA,craftB;uniform vec3 soilOwn,footingHue;
+   #define soil (soilOwn*footingHue)
+   uniform float neat,loose;uniform vec4 roomAir;${art?'uniform sampler2D art;':''}
    varying vec2 vCraft;flat varying vec4 vSurf;varying vec3 vAt,vAtN;
    float craftRough,pool_;vec2 craftBump,poolTilt=vec2(0.);vec3 poolU=vec3(0.),poolW=vec3(0.);
    vec2 knock_(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}

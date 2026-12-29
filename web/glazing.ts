@@ -49,17 +49,17 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
     vec3 d=vec3(dot(eye,along),eye.y,front),p=vec3(dot(place,along),place.y-tent.x,0.);
     float up=(tent.z-p.y)/max(d.y,1e-4),down=p.y/max(-d.y,1e-4),back=tent.y/d.z,t=min(back,min(up,down));vec3 q=p+d*t,cloth=vec3(.60,.585,.56),room;
     float bay=floor(q.x/2.7),u_=(fract(q.x/2.7)-.5)*2.7+.5*(h1(bay)-.5),wide_=.30+.30*max(q.y,0.),wash=exp(-u_*u_/(wide_*wide_))*exp(-max(q.y,0.)*.40)*(.55+.6*h1(bay+3.)),pleat=.80+.20*sin(q.x*31.+2.*sin(q.x*5.3));
-    if(t==back){room=cloth*pleat*(warm*wash*.16+warm*.016);
+    if(t==back){room=cloth*pleat*(warm*wash*.42+warm*.034);
      // A door to the kitchen stands open somewhere, and a counter runs along a third of the wall.
      float bar=soft(2.3-abs(fract(q.x/13.7+.3)-.5)*13.7,.02);room=mix(room,vec3(1.,.80,.56)*(.030+.075*soft(q.y-1.12,.01)*soft(2.25-q.y,.01)*(.35+.65*h1(floor(q.x*8.)+floor(q.y*2.4)*17.))),bar*soft(2.3-q.y,.02));}
-    else if(t==up){float sag=.5+.5*cos(q.x*6.2831853/5.2);room=cloth*warm*(.012+.050*exp(-(tent.y-q.z)*.42))*(.55+.45*sag);}
+    else if(t==up){float sag=.5+.5*cos(q.x*6.2831853/5.2);room=cloth*warm*(.022+.085*exp(-(tent.y-q.z)*.42))*(.55+.45*sag);}
     else room=vec3(.05,.045,.04)*(.02+.10*exp(-(tent.y-q.z)*.5))*warm;
     float dayIn=outside*.17;room+=cloth*(t==down?.35:t==up?.75:pleat*.6)*dayIn*exp(-q.z*.21)*.3183;
     for(int i=3;i>=0;i--){
      float row=float(i),zt=1.5+row*2.6+.5*h1(row*3.1+2.),to=zt/d.z;vec3 o=p+d*to;if(to>t)continue;
      // Bulbs on a wire, one table apart.
-     {float cell=floor(o.x/1.9+row*.37),a=(fract(o.x/1.9+row*.37)-.5)*1.9,h=o.y-(tent.z-.62-.10*h1(cell+row));float r=length(vec2(a,h)),px=max(fwidth(r),.004);room+=vec3(1.,.76,.48)*inside*(1.5*smoothstep(.045+px,.045-px,r)+.055*exp(-r*r/.035));}
-     float cell=floor(o.x/2.3+row*.61),a=(fract(o.x/2.3+row*.61)-.5)*2.3;float hush=exp(-zt*.21)*dayIn+inside*.050;
+     {float cell=floor(o.x/1.9+row*.37),a=(fract(o.x/1.9+row*.37)-.5)*1.9,h=o.y-(tent.z-.62-.10*h1(cell+row));float r=length(vec2(a,h)),px=max(length(fwidth(o))*.7,.004),w=.04+px;room+=vec3(1.,.76,.48)*inside*(1.9*.0016/(w*w)*exp(-r*r/(w*w)*1.4)*(1.+px*9.)+.06*exp(-r*r/.035));}
+     float cell=floor(o.x/2.3+row*.61),a=(fract(o.x/2.3+row*.61)-.5)*2.3;float hush=exp(-zt*.21)*dayIn+inside*.085;
      #ifdef PEOPLE
      for(int j=0;j<2;j++){
       float f=cell*3.7+row*19.3+float(j)*7.1;if(h1(f+10.)>.80)continue;float s_=(float(j)*2.-1.)*(.46+.16*h1(f+11.));vec2 v=vec2((a-s_)/.977+.5,(o.y+(h1(f+15.)<.75?.46:0.))/1.954+.02);if(v.x<.02||v.x>.98||v.y<.02||v.y>.98)continue;

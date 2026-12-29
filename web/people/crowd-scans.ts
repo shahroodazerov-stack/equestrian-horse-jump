@@ -139,6 +139,7 @@ const posed=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  attribute vec4 limb,pull,tone;
  varying vec3 at_,rest_,slope_;varying vec2 on_;varying vec4 around,tone_;flat varying int slot_;flat varying float layer_;
+ float arms_;
  vec3 posed(){
   slot_=int(getIndirectIndex(gl_DrawID));vec4 set_=SLOT(54);on_=uv;tone_=vec4(tone.rgb,floor(tone.a*255./50.+.5));
   rest_=position*UNIT;vec4 q=vec4(0.),d=vec4(0.),lead=SLOT(int(limb.x+.5)*2);vec3 mean_=vec3(0.);float arm_=0.,trunk_=0.;
@@ -147,7 +148,7 @@ const posed=`
   // A common screw keeps a limb thick and blows up the joint, the mean of the bones does the opposite. Cloth lies between.
   // At the shoulder it is all of the mean, and a finger lower: these were photographed with the arms held out, and with the arms
   // down a common screw gave them the shoulder pads of a footballer.
-  float yoke_=min(1.,5.*arm_*trunk_);p=mix(p,mean_,mix(.55,1.,yoke_));p.y-=.014*yoke_;vec3 n=normal+2.*cross(q.xyz,cross(q.xyz,normal)+q.w*normal);
+  float yoke_=min(1.,5.*arm_*trunk_);arms_=min(1.,arm_*1.6);p=mix(p,mean_,mix(.55,1.,yoke_));p.y-=.014*yoke_;vec3 n=normal+2.*cross(q.xyz,cross(q.xyz,normal)+q.w*normal);
   at_=p;vec4 place=SLOT(52);float s=sin(place.w),c=cos(place.w),size=SLOT(53).w;p.xz*=SLOT(58).w;
   slope_=vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*sign(size);layer_=set_.x;
   around=vec4(set_.z,set_.w,p.y,distance(cameraPosition,place.xyz));
@@ -161,7 +162,8 @@ const vertex=(s:T.WebGLProgramParametersWithUniforms,stage:{value:T.DataTexture}
   #ifdef USE_SHADOWMAP
   // Hair is thin sheets over a bowl, a finger or two apart, and each laid a black band on the next. What is behind the brow takes its shadow outside of all of them.
   {vec3 k_=at_-SLOT(62).xyz;float l_=length(k_),w_=smoothstep(.06,.02,k_.x)*smoothstep(-.07,-.02,k_.y)*step(l_,.24);vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w);k_/=max(l_,.01);
-   worldPosition.xyz+=mix(.018*normalize(slope_),.055*(vec3(s,0.,c)*k_.x+vec3(0.,k_.y,0.)+vec3(-c,0.,s)*k_.z*sign(SLOT(53).w)),w_);}
+   // The picture of the sun is taken of a body with fewer corners. At a bent shoulder that one lies two fingers farther out, and the sleeves were black.
+   worldPosition.xyz+=mix((.018+.034*arms_)*normalize(slope_),.055*(vec3(s,0.,c)*k_.x+vec3(0.,k_.y,0.)+vec3(-c,0.,s)*k_.z*sign(SLOT(53).w)),w_);}
   #endif
   #include <shadowmap_vertex>`)
 }

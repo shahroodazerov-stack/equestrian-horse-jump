@@ -51,7 +51,7 @@ export function recast(c:Course|undefined,list:Guest[],jobs:Guest[],has:(g:Guest
    const {scan:s,far}=ask(g,afoot.filter(s=>s!=='sophia'),own)
    // Four men wait in one corner and there are only two of these: whoever else stands in the same picture is somebody else in the same shirt
    // (crowd-public.ts). The one in shorts had his hands in his pockets when he was photographed: dyed, he shows it at the collar and the hips.
-   if(far<26&&!g.has){g.twin=true;g.cloth=crew?.top??g.cloth;g.legs=crew?.legs;return}
+   if(far<26&&(!g.has||g.has==='seat'&&g.job==='hand')){g.twin=true;g.cloth=crew?.top??g.cloth;g.legs=crew?.legs;return}
    if(g.job==='hand')g.does??=([undefined,'behind','pockets','pocket','hips','behind','pockets'] as const)[floor(part(own*47.3)*7)]
    take(g,s,{cloth:crew?.top??g.cloth,alt:crew?.legs??[denim,khaki,ink,denim,stone][floor(q*5)],wears,mane:maneOf(s,part(own*23.3)),hat:crew?.cap??[g.cloth,g.cloth]})
   }else if(g.job==='groom'&&g.has!=='case')take(g,ask(g,['manuel','nathan'],own).scan,{cloth:[navy,olive,0x7a2f34,0x39465a][floor(q*4)],wears:own<.4&&!roof?['cap']:[],hat:[navy,navy]})

@@ -30,14 +30,14 @@ const {PI,abs,sin,cos}=Math
 function frond(c:CanvasRenderingContext2D,x:number,y:number,long:number,a:number,bend:number){
  c.lineCap='round';const n=22;let X=x,Y=y;for(let i=0;i<n;i++){const t=i/n,q=a+bend*t,s=long/n;X+=s*cos(q);Y+=s*sin(q);c.lineWidth=long*.021*(1.15-t);for(const e of [-1,1]){const l=long*.40*sin(PI*(.16+.80*t))*(e>0?1:.9),b=q+e*(1.05-.35*t);c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+l*.6*cos(b),Y+l*.6*sin(b),X+l*cos(b+.18*e*-1),Y+l*sin(b)+l*.12);c.stroke()}}
 }
-export const miami:Setting={fair:null,land:{city,town:()=>undefined,keep:(x,z,h)=>h>0||!(x>-52&&x<60&&z>-90&&z<120),earth:0xd8cbb4},whole:function*(s:Stage){
+export const miami:Setting={fair:null,land:{city,town:()=>undefined,keep:(x,z,h)=>h>0||!(x>-52&&x<60&&z>-90&&z<120),earth:0xd8cbb4,breakers:true},whole:function*(s:Stage){
  const {low,floor:f}=s,{k,end}=works(s,20,[4096,2048]),{b}=k,g=garden(s,20),t=tour(s,k,20,'MIAMI BEACH','COLLINS PARK',g),{names,dine}=t,houses=boardsAt(20)
  // The board under the tent is navy with leaves of palms on it, lighter blue, and one name to every six metres.
  const leaves=(i:number)=>{const q=i%4;return k.print.face('leaves'+q,768,128,(c,w,h)=>{const m=c.createLinearGradient(0,0,w,0);m.addColorStop(0,'#14264d');m.addColorStop(1,'#1d4a86');c.fillStyle=m;c.fillRect(0,0,w,h);c.strokeStyle='#3f86bd';frond(c,w*(.70+.05*q),h*1.25,h*2.1,-1.15+.12*q,.75);c.strokeStyle='#2c68a4';frond(c,w*(.98-.04*q),h*1.2,h*1.9,-1.9-.1*q,-.7)
   if(q===0){c.fillStyle='#f3f6f8';c.textBaseline='middle';c.textAlign='center';c.font=`700 ${h*.42}px "Archivo Variable",Archivo,sans-serif`;c.fillText('MIAMI BEACH',w*.32,h*.53,w*.5)}else letter(Object.assign(c,{fillStyle:'#17305f'}),{...houses[q],paper:'#17305f',ink:'#f3f6f8'},w*.64,h,.5)})}
  // Towards the sea it is a net of black threads with the colour printed on it: the light of the beach comes
  // through it, it hangs in shallow folds from its cable ties, and the sand has blown against its foot.
- const sea=(i:number)=>{const lime=i%9>4&&i%9<8,n=[0,3,1,4][i%4],q=lot(i%9,17);return k.print.face('net'+(i%9)+n,1024,192,(c,w,h)=>{const paper=lime?'#2d736c':['#575c58','#525753','#5d625d'][i%3];c.fillStyle=paper;c.fillRect(0,0,w,h);letter(c,{...houses[n],paper,ink:lime?'#1d3f45':'#c3cfcf'},w,h,.52)
+ const sea=(i:number)=>{const lime=i%9>2,n=[0,3,1,4][i%4],q=lot(i%9,17);return k.print.face('net'+(i%9)+n,1024,192,(c,w,h)=>{const paper=lime?['#43918f','#4b9691','#3f8b8a'][i%3]:['#575c58','#525753','#5d625d'][i%3];c.fillStyle=paper;c.fillRect(0,0,w,h);letter(c,{...houses[n],paper,ink:lime?'#274f55':'#c3cfcf'},w,h,.52)
   hung(c,w,h,5.4,i%9*7+n)})}
  // ---- the ground. The ring lies in the sand of the beach; round it run mats, and where the trucks go it is ploughed up ----
  sheet(s,sanded({colour:0xd2c6b2,ridden:1,damp:.2,big:1.8}),[[-47,-78],[-38,-78],[-38,112],[-50,112]],.012,'Service road')
@@ -70,7 +70,7 @@ export const miami:Setting={fair:null,land:{city,town:()=>undefined,keep:(x,z,h)
  // The first row has no gap that somebody could still squeeze into, and each row behind it stands looser and looks between the heads.
  // Round the man with the camera they leave him room.
  const lens=[46.6]
- for(const [row,gap] of [[0,.50],[1,.68],[2,1.15],[3,2.4]] as const)for(let i=0,z=-22.4+.2*row;z<48.6;i++){const q=row*977+i;z+=gap*(low?2.6:1)*(.66+.68*lot(q,2));if(lot(Math.floor(z/2.3),5)<.03+.11*row||lot(q,6)<.04||lens.some(o=>abs(o-z)<(row<2?1.05:.6)))continue;k.person(20.98+row*.6+.2*lot(q,3),0,z,false,-PI/2+.8*(lot(q,4)-.5))}
+ for(const [row,gap] of [[0,.45],[1,.58],[2,.92],[3,2.1]] as const)for(let i=0,z=-22.4+.2*row;z<48.6;i++){const q=row*977+i;z+=gap*(low?2.6:1)*(.66+.68*lot(q,2));if(lot(Math.floor(z/2.3),5)<.03+.11*row||lot(q,6)<.04||lens.some(o=>abs(o-z)<(row<2?1.05:.6)))continue;k.person(20.98+row*.6+.2*lot(q,3),0,z,false,-PI/2+.8*(lot(q,4)-.5))}
  brollies(s,[[25.0,-14.5,0],[26.4,1.5,5],[26.2,17.4,0],[26.1,35.8,5],[29.4,24.5,1],[31.2,9.8,3],[32.5,33.4,4],[33.6,-15.6,5],[36.4,14.2,2],[35.1,45.0,0],[37.2,-1.8,1]])
  for(let i=0;i<(low?8:30);i++)k.person(26+13*lot(i,31),0,-34+130*lot(i,32),false,6.28*lot(i,33));yield
  // ---- behind the house: the schooling ring at the water, boards in navy and red round it ----

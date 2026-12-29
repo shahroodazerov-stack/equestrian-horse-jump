@@ -36,8 +36,9 @@ export function hung(c:CanvasRenderingContext2D,w:number,h:number,wide:number,se
  // Its hem, an eyelet and the tail of a tie at each place where it is held.
  c.fillStyle='rgba(6,10,10,.34)';c.fillRect(0,h*.026,w,1.6);c.fillRect(0,h*.965,w,1.6)
  ties.forEach((x,i)=>{c.fillStyle='rgba(214,214,206,.75)';c.beginPath();c.arc(x,h*.03,m*.010,0,7);c.fill();c.strokeStyle=r(i,50)<.6?'rgba(14,15,16,.9)':'rgba(226,226,220,.9)';c.lineWidth=Math.max(1,m*.006);c.beginPath();c.moveTo(x,0);c.lineTo(x+m*.012*(r(i,51)-.5),h*.03);if(r(i,52)<.5)c.lineTo(x+m*(.03+.05*r(i,53))*(r(i,54)<.5?-1:1),h*(.02+.05*r(i,55)));c.stroke()})
- // Dust, higher in some places than in others, and splashes.
- for(let i=0,x=0;x<w;i++){const d=m*(.25+.6*r(i,60)),t=h*(.10+.26*r(i,61)),g=c.createLinearGradient(0,h-t,0,h);g.addColorStop(0,'rgba(204,192,168,0)');g.addColorStop(1,`rgba(204,192,168,${(.16+.24*r(i,62)).toFixed(3)})`);c.fillStyle=g;c.beginPath();c.moveTo(x-d*.3,h);c.quadraticCurveTo(x+d*.5,h-t*2,x+d*1.3,h);c.fill();x+=d*.8}
+ // Dust: hooves and rain have thrown it up from below, and it thins out upwards without an edge, higher in some places than in others.
+ const soft=(x:number,k:number)=>{const i=Math.floor(x),f=x-i,s=f*f*(3-2*f);return r(i,k)+(r(i+1,k)-r(i,k))*s},pace=Math.max(2,w/420)
+ for(let x=0;x<w;x+=pace){const u=x/m,t=h*(.07+.20*soft(u*1.3,60)+.09*soft(u*5.1,61)+.05*soft(u*23,62)),g=c.createLinearGradient(0,h-t,0,h),a=.10+.26*soft(u*.9,63);g.addColorStop(0,'rgba(206,199,186,0)');g.addColorStop(.55,`rgba(206,199,186,${(a*.30).toFixed(3)})`);g.addColorStop(1,`rgba(206,199,186,${a.toFixed(3)})`);c.fillStyle=g;c.fillRect(x,h-t,pace+.5,t)}
  for(let i=0;i<26;i++){c.fillStyle=`rgba(212,202,180,${(.12+.3*r(i,70)).toFixed(3)})`;c.beginPath();c.arc(w*r(i,71),h*(1-.55*r(i,72)**2),m*(.002+.006*r(i,73)),0,7);c.fill()}
 }
 export type Run={from:number,to:number}
