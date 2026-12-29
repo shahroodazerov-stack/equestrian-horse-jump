@@ -45,7 +45,7 @@ const wide={gum2:.72,gum3:.56,gum4:.84}
 type Gum=keyof typeof wide
 // No two crowns there have one green. Out of ten, three have gone brown at the tips, three are olive, two grey and two so dark that they
 // stand black before the others. Measured on 0865.
-const greens=[[1.12,.84,.44],[.96,.86,.46],[.94,.90,.62],[.50,.62,.36]] as const
+const greens=[[1.20,.90,.76],[1.12,.91,.78],[1.11,.94,.88],[.84,.80,.72]] as const
 const leafOf=(i:number):[number,number,number]=>{const g=greens[[0,0,0,1,1,1,2,2,3,3][Math.floor(10*lot(i,8))]],q=.80+.40*lot(i,9);return [g[0]*q,g[1]*q,g[2]*q]}
 // A round one that has grown up between others is drawn out to three quarters of that.
 const gum=(name:Gum,x:number,z:number,h:number,i:number)=>({kind:'olive' as const,name,x,z,h,w:h*wide[name]*(name==='gum4'&&h>8.5?.80:1)*(.92+.2*lot(i,5)),yaw:6.3*lot(i,6),tint:.78+.34*lot(i,7),dye:leafOf(i)})
