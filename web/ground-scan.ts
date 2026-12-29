@@ -64,7 +64,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    varying vec2 groundAt;varying float groundLift;
    uniform sampler2D groundColour,groundRelief,ridden${g.history?',history':''};
    uniform vec3 groundTint;uniform sampler2D soil,soilRelief;uniform vec3 turfPaint;uniform vec2 harrowAxis;
-   vec2 groundSlope;float groundCavity,sheen_=0.;
+   vec2 groundSlope;float groundCavity,sheen_=0.,relief_=0.;
    vec2 turn(vec2 p,vec2 r){return vec2(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y);}
    vec2 back(vec2 p,vec2 r){return vec2(p.x*r.x-p.y*r.y,p.y*r.x+p.x*r.y);}
    float groundNoise(vec2 p){
@@ -138,6 +138,13 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    // A leaf that leans away shows its pale back, one that leans towards the eye the shade behind it.
    {float side=-dot(leafLean,vec2(eye.x,-eye.y));sward*=1.+side*vec3(.24,.23,.30)*(.5+.5*low_);}
    sward*=napTint(groundAt,eye,fine_);
+   // A low sun finds every tuft: one side of it is light, and its shade lies over the next. In a photograph from the stand that is the grain of a
+   // lawn in the evening, from a hand's width to a metre, and at noon it is hardly there.
+   {float e_=length(turfSun.xy),low1=min(2.6,e_/sqrt(max(.03,1.-e_*e_))),k_=smoothstep(.45,1.9,low1);
+    if(k_>.01){vec2 to_=vec2(turfSun.x,-turfSun.y)/max(e_,1e-3);vec3 ways=vec3(.83,.31,.117);
+     for(int i=0;i<3;i++){float w_=ways[i];vec2 a_=i==0?turn(q,vec2(.914,.406))*w_+.41:i==1?turn(q,vec2(.342,.9397))*w_+.23:q*w_+.61,t_=i==0?turn(to_,vec2(.914,.406)):i==1?turn(to_,vec2(.342,.9397)):to_;float lod1=clamp(log2(max(px*.7*512.*w_,1.)),1.,6.);
+      relief_+=(textureLod(swardWide,a_,lod1).r-textureLod(swardWide,a_+t_*(.016+.6*px*w_),lod1).r)*(i==0?1.5:i==1?1.3:.6)*(1.-smoothstep(.10,.34,px*w_));}
+     relief_*=k_*(1.-.6*tread.x);}}
    groundSlope=leafLean*.42;groundCavity=clamp(leafOpen*.70,0.,1.);
    // Where hooves have cut through, the map turns from green to brown. Turf
    // breaks up in clods: between the cuts the grass goes on standing.
@@ -159,11 +166,11 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
     float clod=groundNoise(q*11.)*.6+groundNoise(q*27.)*.4;
     dirt*=(.50+.62*ez)*(.72+.56*clod)*mix(.62,1.,smoothstep(.35,1.,bare));
     // Fresh earth from under the sod is damp, dark and full of roots.
-    vec3 loam=mix(vec3(.062,.047,.031),vec3(.150,.100,.058),clamp(turfWay.w*2.1,0.,1.));float crumb=groundNoise(q*62.);
+    vec3 loam=mix(vec3(.100,.075,.049),vec3(.175,.120,.072),clamp(turfWay.w*2.1,0.,1.));float crumb=groundNoise(q*62.);
     dirt=mix(dirt,loam*(.42+1.0*clod)*(.62+.85*crumb*crumb+.35*groundNoise(q*150.)),hoof.x*.88)*turfEarth;
     groundSlope=mix(groundSlope,es+vec2(hoofLean.x,-hoofLean.y)*1.4,bare);groundCavity=mix(groundCavity,ez*(.7+.3*clod),bare);
    }
-   sward*=1.-.45*hoof.w;dirt*=1.-.62*hoof.w;
+   sward*=1.-.40*hoof.w;dirt*=1.-.42*hoof.w;
    // Roots, torn leaves and the grass around hang into every hole.
    dirt=mix(dirt,sward*.55,.30+.25*groundNoise(q*90.));diffuseColor.rgb*=mix(sward,dirt,max(bare*.72,hoof.x*.86));
    `}
@@ -180,6 +187,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
   `).replace('#include <aomap_fragment>',`
    ${g.sand||!g.sward?'':`{// Against the sun light comes through every leaf, and here and there one flashes. With the sun behind one the lawn is dull.
     float graze_=1.-eye.z*eye.z,against=max(0.,-along_)*graze_,tip_=smoothstep(.95,1.5,leafTone*leafOpen);
+    reflectedLight.directDiffuse*=mix(vec3(1.),vec3(1.05,1.,.86),clamp(relief_*2.,0.,1.))*clamp(1.+relief_*(relief_>0.?1.:1.3),.45,1.6);
     reflectedLight.directDiffuse*=1.+(1.-bare)*(against*(vec3(.20,.20,.02)+vec3(1.15,1.10,.62)*tip_)-.09*max(0.,along_)*graze_);}`}
    ${g.lamps&&standard?`{// Each mast draws a long, faint streak of light on the damp lanes towards the lens.
     vec3 v_=normalize(vec3(cameraPosition.x-groundAt.x,cameraPosition.y,cameraPosition.z-groundAt.y)),n_=normalize(vec3(groundSlope.x*.10,1.,-groundSlope.y*.10));float wet=${g.sand?'.06+.50*sheen_':'.10'};vec3 streak=vec3(0.);
