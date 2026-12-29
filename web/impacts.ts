@@ -12,6 +12,7 @@ import type {RideEvent} from './sim'
 import {Answers,biggest} from './sound/answers'
 import {smooth} from './sound/place'
 import {doubtOf} from './ride/doubt'
+import {swings} from './feel'
 import type {Own} from './horse/own-feet'
 import {St,Happens as H} from '../content/ride-events'
 import {mix as shuffle} from './sound/takes'
@@ -226,9 +227,11 @@ export class Impacts{
    const outside=(e.limb>=2?-1:1)*turn
    const push=e.limb%2?0:(lead?.082:-.111)
    const supportShift=landing?1:1+gallop*(push+.114*outside-.067*clamp(s[13]))
-   const load=(.074+.143*speed)*(landing?1.59:1)*support*supportShift*(own===undefined?1:.75+.35*own)
+   // A long horse comes down from farther up: a heavier and deeper beat than that of a short one.
+   const swing=landing?1:swings(s)
+   const load=swing**.7*(.074+.143*speed)*(landing?1.59:1)*support*supportShift*(own===undefined?1:.75+.35*own)
    const fore=!!(e.limb%2)
-   const pace=kind==='water'?.95+speed*.11:.85+speed*.11+(fore?.029:-.046)+(lead?.013:-.013)
+   const pace=kind==='water'?.95+speed*.11:.85+speed*.11+(fore?.029:-.046)+(lead?.013:-.013)-.16*(swing-1)
    // Neighbouring contacts sample similar firmness. Two scales in
    // course coordinates avoid a fixed timbre at steady stride length.
    const firm=.57*Math.sin(1.73*e.u+.91*e.v)+.43*Math.sin(4.27*e.u-3.81*e.v)
