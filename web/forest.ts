@@ -57,16 +57,17 @@ Object.assign(regions,{
  foothills:{palm:[],olive:['maple1+','birch1+','oak2+','maple2+','spruce0','maple1+','oak2+'],pine:['spruce0','spruce1','spruce0'],cypress:['spruce1'],scrub:['bush0','small0','bush0']},
  // Villa Borghese: tall umbrella pines over holm oaks, and planes along the roads.
  borghese:{palm:[],olive:['oak1+','oak0+','roman1','oak2+','maple1+','oak0+'],pine:['roman0','roman2','roman1','roman5','roman3','roman4'],cypress:['cypress4','cypress6','cypress5'],scrub:['bush0','bush1']},
+ // What grows at the feet of these five is hazel, dark green in June. Bushes of the dry south stood there before, brown and gold.
  // Old parks: oaks of three ages with a maple here and there, in summer leaf. The three nameless broad trees (leaf0 to leaf2) with their round
  // tufts only stand in where none of these is at hand: close by they look like cotton wool.
- avenue:{palm:[],olive:['oak0+','oak1+','maple1+','oak2+','oak1+','oak0+','maple2+','oak2+'],pine:['maple2+','oak2+','pine1'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
+ avenue:{palm:[],olive:['oak0+','oak1+','maple1+','oak2+','oak1+','oak0+','maple2+','oak2+'],pine:['maple2+','oak2+','pine1'],cypress:['fir1'],scrub:['hazel0','hazel1','small0','hazel0']},
  // The wood of Kralingen, planted on the mud of the harbour between the wars: maples and oaks grown up fast and thin, poplars where it is wettest.
- kralingen:{palm:[],olive:['maple1+','oak1+','abele2','maple2+','oak2+','maple1+','abele1','oak1+'],pine:['maple2+','oak2+'],cypress:['abele0'],scrub:['bush0','bush2','small0','bush0']},
+ kralingen:{palm:[],olive:['maple1+','oak1+','abele2','maple2+','oak2+','maple1+','abele1','oak1+'],pine:['maple2+','oak2+'],cypress:['abele0'],scrub:['hazel0','hazel1','small0','hazel0']},
  // The Swiss plateau: oak and maple with spruce among them, and slim trees along the roads.
- mittelland:{palm:[],olive:['oak1+','maple1+','oak2+','spruce0','maple2+','oak0+','maple1+'],pine:['spruce0','spruce1','spruce0'],cypress:['cypress2','cypress3'],scrub:['bush0','bush2','small0','bush0']},
+ mittelland:{palm:[],olive:['oak1+','maple1+','oak2+','spruce0','maple2+','oak0+','maple1+'],pine:['spruce0','spruce1','spruce0'],cypress:['cypress2','cypress3'],scrub:['hazel0','hazel1','small0','hazel0']},
  // Sussex: hedgerow oaks and field maples, and the birches that hang over the ditches at Hickstead.
- weald:{palm:[],olive:['oak0+','oak1+','maple1+','oak2+','maple2+','oak1+','birch1+'],pine:['maple2+','oak2+','pine1'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
- september:{palm:[],olive:['oak1+','maple1+','oak0+','oak2+','maple2+','oak1+','oak0+','maple0','oak2+'],pine:['maple2+','pine1'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
+ weald:{palm:[],olive:['oak0+','oak1+','maple1+','oak2+','maple2+','oak1+','birch1+'],pine:['maple2+','oak2+','pine1'],cypress:['fir1'],scrub:['hazel0','hazel1','small0','hazel0']},
+ september:{palm:[],olive:['oak1+','maple1+','oak0+','oak2+','maple2+','oak1+','oak0+','maple0','oak2+'],pine:['maple2+','pine1'],cypress:['fir1'],scrub:['hazel0','hazel1','small0']}
 })
 for(const r of [south,parkland,alps,...Object.values(regions)])r.palm=['tropics','gums','lagoon','dune'].some(k=>regions[k]===r)?palm:['palm2','palm1']
 export function palette(site:number|string,field:boolean){
@@ -81,7 +82,7 @@ export function palette(site:number|string,field:boolean){
 const plain=(n:string)=>n.replace(/[+!]$/,'')
 // What a setting asks for by name (Plant.name) and no species of its country stands for.
 const besides:Record<string,string[]>={borghese:['cypress7','pine5','pine6'],mesogeia:['cypress8','cypress9','cypress10'],lagoon:['hazel1'],ljung:['pine2','pine3','pine4','hazel0','hazel1'],pinede:['bamboo0'],dehesa:['macro0','macro1','macro2'],estuary:['macro0','macro1','macro2','norfolk0','norfolk1']}
-export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|roman|monterey|abele|cypress[2-6]|olive[23]|hazel0|grove|banana|treefern)/.test(n)))]
+export const borrowed=(site:string)=>[...besides[site]??[],...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak|spruce|birch[12]|stone[23]|roman|monterey|abele|cypress[2-6]|olive[23]|hazel[01]|grove|banana|treefern)/.test(n)))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
  if(p.name&&(ready.has(p.name)||ready.has(plain(p.name))))return p.name
@@ -235,7 +236,7 @@ function onlyWhere(m:T.Mesh,{place,shape}:Stand,g:T.InstancedBufferGeometry){
 const greens:Record<string,Record<string,readonly [number,number,number]>>={// Olives and pines on dry ground in July: grey green and rather dark, the light only on the outermost leaves.
  mesogeia:{olive:[.60,.60,.50],pine:[.80,.80,.70]},borghese:{olive:[1.02,.80,1.04]},
  // Along the ditch of the Kralingse Bos the maples are nearly black against the sky. The white poplars between them are olive grey, not blue.
- kralingen:{olive:[.54,.58,.62],pine:[.54,.58,.62],abele1:[.62,.63,.74],abele2:[.60,.62,.72]},
+ kralingen:{olive:[.54,.58,.62],pine:[.54,.58,.62],hazel0:[.66,.70,.66],hazel1:[.66,.70,.66],abele1:[.62,.63,.74],abele2:[.60,.62,.72]},
  // Zelkova, camphor and oak in the wet heat of a Tokyo summer: a dull, dark green.
  musashino:{olive:[.70,.70,.82],pine:[.7,.72,.85]},
  // The palms along the dunes of Florida are olive and half in the shade of each other.
