@@ -166,8 +166,10 @@ function stables(k:Work){
  }
 }
 // ---------------------------------------------------------------- the gate
+const gateway=-15.1
 function gate(k:Work){
- const {b,low}=k,f=new Face(b,-15.1,0,60.7,PI),C=cloth(),w=3.55,v=4.35
+ // The panels are stiff: cloth lets the sun through, and the frame behind it lay on it as torn shade.
+ const {b,low}=k,f=new Face(b,gateway,0,60.7,PI),C=paint('sheet',0xeeece6),w=3.55,v=4.35
  for(const e of [-1,1]){f.box(C,e<0?-w:w-1.35,e<0?-w+1.35:w,0,v+1.15,-1.1,0,'b');sign(k,f,'pillar of the gate',e<0?-w+.12:w-1.23,e<0?-w+1.23:w-.12,.5,v-.1,.006,(c,W,H)=>{fill(c,W,H,'#f2f1ec');for(let i=0;i<5;i++){const y=H*(.12+.19*i);if(i%2)word(c,'VEJER',W/2,y,W*.26,'#c0532c',sans,'700',.02);else{c.fillStyle='#244a8f';c.beginPath();c.arc(W/2,y,W*.27,0,2*PI);c.fill();word(c,'M',W/2,y+W*.02,W*.30,'#f2f1ec',serif,'700')}}},80)}
  f.box(C,-w+1.35,w-1.35,v,v+1.15,-1.1,0,'');sign(k,f,'lintel of the gate',-w+.1,w-.1,v+.12,v+1.05,.008,(c,W,H)=>{fill(c,W,H,'#f2f1ec');word(c,'MONTENMEDIO',W/2,H*.54,H*.66,navy,serif,'600',.10)},80)
  // Cloth on a frame of aluminium: its corners and joints, plates and weights on the grass, and the same print for those who wait behind it.
@@ -181,7 +183,7 @@ function gate(k:Work){
  for(let i=0;i<9;i++){const x=[-26,-20.6,-9.7,-5.2,3.4,11,19,27.4,34][i];if(!low||i%2)feather(x,61.4+.3*lot([i,3,337]),i)}
  // The white fence, and behind it the piece of lawn on which the next ones walk. Trainers lean on it.
  fence(k,[[-11.4,60.5],[36.2,60.5]]);fence(k,[[-18.9,60.4],[-38.6,58.2]]);/* open where the next one comes from the sand behind it, two posts with a bar that a groom has lifted out */fence(k,[[-38.6,92],[-18.4,92.1]]);fence(k,[[-11.6,92.15],[36,92.4]]);b.bar(white(),[-18.6,.09,92.5],[-15.3,.09,95.6],.045,.14)
- for(let i=0;i<(low?10:30);i++){const r=(j:number)=>lot([i,j,338]);k.person(-12+46*r(1)**1.4,.02,61.2+1.1*r(2),false,PI+.7*(r(3)-.5))}for(let i=0;i<7;i++){const r=(j:number)=>lot([i,j,339]);k.person(-19+7*r(1),.02,64+7*r(2),false,6.3*r(3))}
+ for(let i=0;i<(low?10:30);i++){const r=(j:number)=>lot([i,j,338]);k.person(-12+46*r(1)**1.4,.02,61.2+1.1*r(2),false,PI+.7*(r(3)-.5))}for(let i=0;i<7;i++){const r=(j:number)=>lot([i,j,339]),x=-19+7*r(1)-gateway;/* they wait on both sides of the way of the horses */k.person(gateway+(x<0?min(x,-1.9-r(4)):max(x,1.9+r(4))),.02,64+7*r(2),false,6.3*r(3))}
 }
 // Three rails of white plastic on posts of the same, as it stands round every paddock in the south.
 function fence(k:Work,pts:readonly (readonly [number,number])[]){

@@ -37,7 +37,7 @@ import {isAtWork,ringsideOf} from './people/crowd-ringside'
 import {ringCrew,type Round} from './people/crowd-crew'
 import {backs} from './show/foreground'
 import {inTheWay} from './people/crowd-way-in'
-import {crewColour,crewShirt,crewWho,inLane,passing,pressPlaces,starsAt,uniform,uniformed} from './people/crowd-lane'
+import {crewColour,crewShirt,crewWho,inLane,inWay,passing,pressPlaces,starsAt,uniform,uniformed} from './people/crowd-lane'
 import {isStar} from './people/cast'
 import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
 import {hats} from './people/crowd-hats'
@@ -374,6 +374,8 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
   const stars=starsAt(course);if(stars.length)people=people.filter(p=>!inLane(p,floorOf(course))||p.y>1||stars.every(o=>Math.hypot(o.x-p.x,o.z-p.z)>1.25))
   // In a ring as it really is the public stands at the rail itself. It has left room for the lenses.
   const f=floorOf(course),site=course.circuit?.site;if(f.outline&&site!==undefined){const lens=pressPlaces(site,f);people=people.filter(p=>p.y>1||cast.lens.includes(p.who??-1)||!inLane(p,f)||lens.every(o=>Math.hypot(o.x-p.x,o.z-p.z)>.66))}
+  // Nobody stands in the lane when the gate opens.
+  people=people.filter(p=>p.y>1||!inWay(p,f))
   // Nor where a cart or a tent of the show stands behind the boards.
   const past=(sc.userData.ringThings as {beyond?:{x:number,z:number,r:number}[]}|undefined)?.beyond;if(past?.length)people=people.filter(p=>p.y>1||past.every(o=>Math.hypot(o.x-p.x,o.z-p.z)>o.r+.25))
   jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p,floorOf(course));if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})
