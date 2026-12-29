@@ -57,6 +57,20 @@ constexpr u32 kMostSplashes = 16;
 // Heights go into y of the positions, foam into the fourth part of the colours. True when there is foam anywhere.
 bool ripple(Span<const f32> rest, Span<const Splash> hits, f64 seconds, u32 corners, Span<f32> positions, Span<f32> normals, Span<f32> colours);
 
+// The sand that one hoof throws up, when it comes down or when it leaves. What each grain does follows from the seed, the
+// age and nothing else.
+struct Plume {
+  u32 seed, count;
+  f32 age;          // seconds
+  f32 energy, pace, wet;
+  f32 x, z;         // of the hoof
+  f32 sin, cos;     // of its way
+  u32 kick;         // it leaves
+};
+static_assert(sizeof(Plume) == 44);
+// `grain`: the colour of the sand. A matrix and a colour for each grain in the air, as many as there is room for. Returns how many.
+u32 spray(Span<const Plume> plumes, f32 damp, const f32 grain[3], Span<f32> matrices, Span<f32> colours);
+
 // The print of one shoe, with how far it has pressed itself in by now.
 struct Print {
   f32 x, v, sin, cos;

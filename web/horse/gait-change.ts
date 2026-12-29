@@ -176,6 +176,9 @@ export function watch(eye:object,ride:object,s:Float32Array,version:number):Chan
  now.set(s,c)
  // As he was drawn, for he may still be coming down from the last time.
  const seen=eyes.get(eye)!;seen.rears=rearing(s,version);if(goes)seen.tips=gone>0?clip((seen.rears-had!.rears)/gone,-.02,.02):had!.tips
+ // With the speed that he was drawn with he goes into a halt. The core may keep the canter down to a third of a metre a second, and with the mean of his last strides
+ // he got twice that back in the tick in which it ended: his head flew up by fifteen centimetres.
+ if(version>=26)seen.v=slowed(s,version)[4]
  seen.readied=readiness(s,version);if(goes)seen.grows=gone>0?clip((seen.readied-had!.readied)/gone,-.05,.05):had!.grows
  return c
 }
@@ -253,6 +256,15 @@ export function rearing(s:Float32Array,version:number){
 // finds it. On the way round a turn he may see a third one before the second has come in, and what is left of the first stays with it.
 export function notYet(s:Float32Array,version:number):{s:Float32Array,left:number}[]{
  return version<26||s[19]>=0?[]:(changeOf(s,version).sights??[]).map(({had,since})=>({s:with_(s,had),left:1-smooth(since/lasts)}))
+}
+// For a rider whose body goes by the metres to the fence. Out of a turn it may be there from one stride away, and at a no it is gone: whatever hangs
+// on it goes over from the one to the other in the same third of a second as in the horse.
+export function goesBy(s:Float32Array,version:number,of:(metres:number)=>number){
+ const own=of(s[21]);if(version<26||s[19]>=0)return own
+ const {sees,lost}=changeOf(s,version),near=(to:number,since:number)=>sees&&since>=0&&since<lasts?of(sees.had.left)+(to-of(sees.had.left))*smooth(since/lasts):to
+ if(!lost||s[20]>=0||lost.since>=lasts)return near(own,sees?.since??9)
+ // He may be gone from it before it had come in altogether.
+ return own+(near(of(lost.had.left),(sees?.since??9)-lost.since)-own)*(1-smooth(lost.since/lasts))
 }
 // He had lost it a moment ago and has it in sight again, as on the way round a tree: what was left of it goes on letting go
 // while the same fence comes in anew. The neck came up by 7 cm in the tick in which he saw it again.

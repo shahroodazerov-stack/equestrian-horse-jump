@@ -365,4 +365,23 @@ EQ_TEST(balls_of_rows_hold_their_shapes) {
     }
   SAME_BITS("stage.balls", hash64(balls, sizeof balls, kHashStart));
 }
+EQ_TEST(sand_from_a_hoof_flies_and_lies_down_again) {
+  constexpr u32 room = 600;
+  static f32 at[16 * room], dye[3 * room], fewer[16 * room];
+  const f32 grain[3] = {.5f, .45f, .4f};
+  Plume p[2] = {{748391, 121, .08f, .72f, .9f, 0, 12, -30, sin(.4f), cos(.4f), 0}, {754294, 97, .05f, .6f, .9f, .4f, 12, -30, sin(.5f), cos(.5f), 1}};
+  const u32 n = spray(p, .3f, grain, at, dye);
+  EXPECT(n > 180 && n <= 218);
+  for (u32 i = 0; i < n; i++) {
+    const f32 *m = at + 16 * i, x = m[12] - 12, z = m[14] + 30;
+    EXPECT(m[13] >= .007f && m[13] < .4f && x * x + z * z < 1);
+    EXPECT_NEAR(m[0] * m[4] + m[1] * m[5], 0, 1e-6);
+    EXPECT(m[10] > 0 && m[15] == 1 && dye[3 * i] > dye[3 * i + 2]);
+  }
+  SAME_BITS("stage.spray", combine(hash64(at, 64 * n, kHashStart), hash64(dye, 12 * n, kHashStart)));
+  // With less room the first ones are the same.
+  EXPECT(spray(p, .3f, grain, {fewer, 16 * 50}, dye) == 50 && std::memcmp(fewer, at, 64 * 50) == 0);
+  p[0].age = p[1].age = .6f;
+  EXPECT(spray(p, .3f, grain, at, dye) == 0);
+}
 }  // namespace eq::stage
