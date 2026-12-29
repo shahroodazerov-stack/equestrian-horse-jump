@@ -96,25 +96,18 @@ export const designs:Record<number,Design[]>={5:[
   [up(2,2,{bend:7})],
   // Home along the boards: a double and five strides to the last.
   [ox(8,1,6,{part:1}),up(6,0,{strides:1,part:2}),ox(0,1.1,3,{strides:5})]]},
- // The other classes of the evening go over the same fences where they stand, as they do at a real show: some
- // are taken away, others are ridden from behind. The gate end is short: from fourteen metres a horse that is no
- // Grand Prix horse has the first pole down in most rounds. So the first fence of these moves up the hall towards
- // the second, three strides in front of it, and he gets a proper canter to it.
- {id:'gp332s',question:'Up the right side in three, round the end to the wall, and two strides in the double. Whoever turns short in front of 5 wins.',name:'Prix de Bercy',mode:3,home:7.2,wide:3,lines:[
-  [up(12,1),ox(6,1,6,{strides:3})],
-  [up(4,3)],
-  [up(9,1,{part:1}),ox(10,.95,1,{strides:2,part:2})],
-  [up(4,5),ox(6,1,4,{strides:3})],
-  [up(3,2,{bend:7})],
-  [up(3,0),ox(0,1.04,3,{strides:5})]]},
- {id:'gp332m',question:'The left side is ridden from behind. Three strides to the double at 2, and six down to the last.',name:'Prix du Quai',home:12,wide:3,lines:[
-  [up(12,3),up(9,0,{strides:3,part:1}),ox(10,.95,6,{strides:1,part:2})],
-  [up(5,2)],
-  [ox(6,1,4),up(4,5,{strides:3})],
-  [ox(10,1,1,{part:1}),up(8,1,{strides:2,part:2})],
-  [ox(4,1,2)],
-  [up(6,4)],
-  [ox(4,1.04,1),ox(1,1.04,6,{strides:6})]]},
+ // The small classes of the week have the hall to themselves: long lines down both sides and across both ways, wide
+ // turns round the ends, and nothing that comes at once out of a turn. The same places are ridden in another order each time.
+ {id:'gp332s',question:'Down the right side in three, then both ways across the hall. The turn at the stage end in front of 5 is the one to win it in, and the double comes straight after.',name:'Prix de Bercy',mode:3,home:9,wide:3,lines:[
+  [up(12,1),ox(8,.95,6,{strides:3})],
+  [up(16,3),ox(6,1,4,{strides:4})],
+  [up(14,5),ox(8,1,1,{strides:3,part:1}),up(6,1,{strides:2,part:2})],
+  [up(12,2),ox(0,1.04,3,{strides:4})]]},
+ {id:'gp332m',question:'Four strides down the left side, four across the hall, and the same again on the other hand. The doubles come at 6 and 8, each at the end of its line.',name:'Prix du Quai',home:9,wide:3,lines:[
+  [up(12,3),ox(9,.95,6,{strides:4})],
+  [up(16,2),ox(6,1,1,{strides:4})],
+  [up(14,4),up(7,1,{strides:3,part:1}),ox(8,1,1,{strides:2,part:2})],
+  [up(12,5),ox(5,1,6,{strides:3,part:1}),up(0,0,{strides:2,part:2})]]},
  {id:'challenge332',question:'Three combinations, and the treble comes late, at 9. After it there is still the double at 11.',name:'Prix de la Seine',home:9.5,wide:3,lines:[
   [up(12,5),ox(9,1,4,{strides:3})],
   [up(6,2,{bend:7})],
@@ -132,12 +125,11 @@ export const designs:Record<number,Design[]>={5:[
   [ox(5,1,1),ox(4,1.04,6,{strides:6})],
   [up(2,3)],
   [up(8,1,{part:1}),ox(5,1,1,{strides:2,part:2})]]},
- {id:'night332',question:'Eight fences with room to look at each. The last one is the widest, and it brings you back to the middle.',name:'First night',home:12,wide:3,lines:[
-  [up(25,1),ox(18,.8,6,{strides:3})],
-  [up(15,0),ox(14,.85,3,{strides:5})],
-  [up(12,4)],
-  [ox(10,.9,2),up(8,5,{strides:6})],
-  [ox(0,.95,1)]]},
+ {id:'night332',question:'Eight fences on four long lines, with room to look at each. The last one is the widest, and it stands in the middle of the hall.',name:'First night',home:9,wide:3,lines:[
+  [up(25,1),ox(18,.8,6,{strides:4})],
+  [up(15,0),ox(14,.85,3,{strides:4})],
+  [up(12,4),ox(10,.9,2,{strides:4})],
+  [up(8,5),ox(0,.95,1,{strides:4})]]},
  {id:'dash332',question:'Six fences, two turns with a way inside: from 3 to 4 and round the end from 5 to 6. Dare both and you win three seconds.',name:'Bercy dash',mode:3,home:10,wide:3,lines:[
   [up(12,0)],
   [up(6,0),ox(6,1,3,{strides:5})],

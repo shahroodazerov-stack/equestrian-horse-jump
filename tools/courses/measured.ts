@@ -4,7 +4,9 @@
 // `rail` is how close to the boards the way goes, `begin` start and halt before the first fence. `hands` says round
 // which hand one comes out of a fence and into the next line, L or R for both, where the plan has the way drawn in, and - where it goes straight on.
 import {grass} from './measured-grass'
-export type Measured={at:([x:number,z:number,degrees:number]|null)[],rail:number,begin:[number,number],hands?:string}
+export type Measured={at:([x:number,z:number,degrees:number]|null)[],rail:number,begin:[number,number],hands?:string,
+ // A small class that beginners ride: how short one may turn, and how many metres they see of a fence.
+ kind?:[turn:number,see:number]}
 export const measured:Record<string,Measured>={...grass,
  // Stockholm, course by Uliano Vezzani, off his plans, which have a scale along two sides: the Grand Prix of 18 June 2022, 500 m and 80 seconds,
  // the second round of the teams of the same day, and the Grands Prix of 19 June 2021 and 15 June 2019.
@@ -21,11 +23,11 @@ export const measured:Record<string,Measured>={...grass,
   [1.3,5.3,231],[-10.4,36.9,166],[-.3,32,319],[-6,26.4,319],[-6.7,-6.0,17],[13.1,10.3,183],[11.6,36.9,183],[-4,40.9,74],
   [6.3,18.8,354],[5.3,8.0,354],[3.9,-4.4,354],[-8.0,5.4,149],[-.6,18.1,153],[3,45.7,184],[-16.1,34.9,2],[-15.8,25.3,2],[-15.2,3.1,2]]},
  // The same fences in another order. They may have moved a little: there is time to carry them between two classes.
- gp332s:{rail:2,begin:[13.8,11],at:[[12.5,21.8,183],[11.6,36.9,183],[-4,40.9,74],[6.3,18.8,354],[5.3,7.6,354],[-8,5.4,149],[-.6,18.1,153],[3,45.7,184],[-16,25.3,2],[-15.2,3.1,2]]},
- gp332m:{rail:2,begin:[11.8,10],at:[[-15.4,11,182],[-15.8,25.3,182],[-16,34.6,182],[3,45.7,4],[-.6,18.1,333],[-8,5.4,329],[5.3,8,174],[6.3,18.8,174],[-10.4,36.9,346],[-6.7,-6,17],[13.1,10.3,183],[11.6,36.9,183]]},
+ gp332s:{hands:'RLL',rail:2.4,kind:[10.5,14],begin:[11,9],at:[[12.6,17,180],[12.6,32,180],[-4.2,30,27],[4,14,27],[-14.3,9,180],[-14.3,24,180],[-14.3,36,180],[4.2,30,333],[-4,14,333]]},
+ gp332m:{hands:'LRR',rail:2.4,kind:[10.5,14],begin:[12,9],at:[[-14.3,8,180],[-14.3,26.5,180],[4,30,335],[-3.6,14,335],[12.6,14,180],[12.6,29,180],[12.6,40.5,180],[-6.5,34,28],[0.6,20.6,28],[6,10,28]]},
  challenge332:{rail:2,begin:[8,6],at:[[-8,5.4,149],[-.6,18.1,153],[3,45.7,184],[-16.1,34.9,2],[-15.8,25.3,2],[-15.2,3.1,2],[13.1,10.3,183],[11.6,36.9,183],[-4,40.9,74],[6.3,18.8,354],[5.3,8,354],[3.9,-4.4,354],[-10.4,36.9,166],[-.3,32,319],[-6,26.4,319]]},
  masters332s:{rail:2,begin:[7.5,6],at:[[1.3,5.3,231],[-10.4,36.9,166],[-.3,32,319],[-6.7,-6,17],[13.1,10.3,183],[11.6,36.9,183],[-4,40.9,74],[6.3,18.8,354],[5.3,7.6,354]]},
- night332:{rail:2,begin:[13.6,11],at:[[12.5,21.6,183],[11.6,36.9,183],[-16,25.3,2],[-15.2,3.1,2],[8,20,176],[-9.6,36.9,2],[-8.6,10,2],[-.6,6,166]]},
+ night332:{hands:'LRR',rail:2.4,kind:[11,14],begin:[13,10],at:[[-14.4,11,180],[-14.4,29.5,180],[4.8,31,330],[-4.5,14.5,330],[12.4,17,180],[12.4,36,180],[-4.8,31,30],[4.5,14.5,30]]},
  dash332:{rail:2,begin:[7.5,6.5],at:[[1.3,5.3,231],[-16,25.3,2],[-15.2,3.1,2],[13.1,10.3,183],[11.6,36.9,183],[-4,40.9,74]]},
  // La Baule, Grand Prix of 9 June 2024, course by Grégory Bodo. Off the map that was handed out, laid over the air photo with the pond, the two
  // liverpools and the boards as marks. The water jump is dug in and measured in the air photo itself.
