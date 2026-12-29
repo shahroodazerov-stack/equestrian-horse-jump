@@ -86,7 +86,7 @@ export const soil:Record<string,number[]>={
 // `shade`: the colour that open shade gives back. The owner of a place sets its numbers beside the photograph.
 export type Lie={loose?:number,crumbs?:number,damp?:number,comb?:number,swept?:number,clod?:number,turned?:number,strewn?:number,pits?:number,lump?:readonly [number,number,number],shade?:readonly [number,number,number]}
 const lies:Record<string,Lie>={
- bercy:{loose:1,comb:.5,crumbs:1.15,clod:1,turned:.85,lump:[.50,.485,.47]},palexpo:{loose:.55,crumbs:.34,damp:.12},doha:{loose:.5,crumbs:.85,damp:.5,comb:.3,swept:.2,turned:.8,lump:[.56,.46,.345]},london:{loose:1,crumbs:.12,damp:.2,comb:.8,pits:.7,turned:.26,lump:[.72,.63,.51]},stockholm:{loose:.8,crumbs:.3,damp:.4,comb:.35,swept:.12,pits:1,turned:.6,lump:[.52,.45,.385]},
+ bercy:{loose:1,comb:.5,crumbs:1.15,clod:1,turned:.85,lump:[.50,.485,.47]},palexpo:{loose:.55,crumbs:.34,damp:.12},doha:{loose:.45,crumbs:1.1,damp:.6,comb:.35,swept:.2,turned:1,clod:1,lump:[.40,.335,.26]},london:{loose:1,crumbs:.12,damp:.2,comb:.8,pits:.7,turned:.26,lump:[.72,.63,.51]},stockholm:{loose:.8,crumbs:.3,damp:.4,comb:.35,swept:.12,pits:1,turned:.6,lump:[.52,.45,.385]},
  monaco:{loose:.9,crumbs:.05,damp:.35,comb:.3,strewn:.25},ramatuelle:{loose:.9,crumbs:.08,comb:.3,damp:.4,strewn:.3},barcelona:{loose:.8,crumbs:.12,comb:.3,strewn:.35},vejer:{loose:.9,crumbs:.15,comb:.3},cascais:{loose:.8,crumbs:.1},
  shanghai:{comb:.38,loose:.62,crumbs:.35,shade:[1.02,1,.97]},tokyo:{comb:.5,loose:.8,crumbs:.35,shade:[1.04,1,.94]},sydney:{comb:.34,loose:.9,crumbs:.42},alula:{comb:.12,loose:1,crumbs:.12},
  // Fine, rolled and watered between two horses; the ring of the Kralingse Bos is trodden and has bits of bark in it.

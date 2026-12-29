@@ -23,7 +23,7 @@ export function handrail(b:Body,p:P3,q:P3,low:boolean,h=1.05){
 // ---- The three frames: where each begins and ends along the ring
 const frames=[[-55.4,-18.5],[-17.4,6.8],[8.3,45]] as const,front=53.2,foot=9.6,head=22.45
 export function lounges(s:Stage,b:Body,g:Glow){
- const {low}=s,{r,guest}=guests(s,7117),shell=paint('render',0xdedcd6),pale=paint('stone',0xb9b1a2),dark=paint('render',0x15151a),floor=paint('stone',0x6d655c),jade=paint('sheet',0xa9c0b7),mullion=paint('steel',0x8f9694),hide=paint('canvas',0x6a5f49)
+ const {low}=s,{r,guest}=guests(s,7117),shell=paint('render',0xdedcd6),pale=paint('precast',0x9d978f),dark=paint('render',0x15151a),floor=paint('stone',0x6d655c),jade=paint('sheet',0xa9c0b7),mullion=paint('steel',0x8f9694),hide=paint('canvas',0x6a5f49)
  const lamps:{at:P3,aim:P3}[]=[],panes:P3[][]=[]
  for(const [f,[z0,z1]] of frames.entries()){
   // The frame: a rounded band of white, a metre wide, that stands out from the wall behind it.
@@ -140,7 +140,7 @@ export function walk(s:Stage,b:Body,g:Glow,put:Put){
  {
   const bronze=paint('steel',0x4a3b30),clad=paint('sheet',0xb79a86),pane=paint('glass',0x20262c),top=5.02
   b.slab(white,row+.40,1.62,-5.7,.8,3.24,15.4);for(const [z,e] of [[-13.4,-1],[2.0,1]] as const){see(b,white,[row,0,z],[row+4.4,0,z],[row+4.4,5.9,z],[row,4.1,z],[row,2,z+e*20]);b.bar(white,[row,4.1,z],[row+4.4,5.9,z],.34,.12)}
-  for(const [p,q] of [[-12.4,-7.1],[-4.6,.9]] as const)see(b,paint('canvas',0x2c1763),[row-.02,.75,p],[row-.02,.75,q],[row-.02,2.05,q],[row-.02,2.05,p],[0,1,(p+q)/2])
+  for(const [p,q] of [[-12.4,-7.1],[-4.6,.9]] as const)see(b,paint('canvas',0x381850),[row-.02,.75,p],[row-.02,.75,q],[row-.02,2.05,q],[row-.02,2.05,p],[0,1,(p+q)/2])
   b.slab(deck,row+6.4,top-.11,-5.7,4.6,.22,15.4,'b',[1,0,0]);handrail(b,[row+.75,3.26,-13.2],[row+.75,3.26,1.8],low,.95);handrail(b,[row+4.2,top,-13.3],[row+4.2,top,1.9],low,1.05)
   const X=row+8.55;b.leaf(pane,[X,top,-17.2],[X,top,6.8],[X,9.5,6.8],[X,9.5,-17.2])
   for(let i=0,n=low?8:17;i<=n;i++){const z=-17.2+24*i/n;b.slab(bronze,X-.10,(top+9.5)/2,z,.16,4.5,i%4?.09:.26,'kfb')}for(const y of [top+2.5,top+3.5])b.slab(bronze,X-.08,y,-5.2,.12,.10,24)
@@ -173,7 +173,7 @@ export function walk(s:Stage,b:Body,g:Glow,put:Put){
  {const z=-3.2;b.slab(white,45.6,y+.52,z,.7,1.04,4.4,'b');b.slab(dark,45.6,y+1.06,z,.8,.05,4.5);b.slab(blue,45.5,y+1.42,z+1.2,.5,.62,.9);b.turn(paint('zinc',0xd0b27a),45.5,z-.2,[[.13,y+1.08],[.15,y+1.32],[.05,y+1.5]],9);for(const e of [-1.5,.3])guest(44.9,y,z+e,PI/2,1,false);put([[45.24,z-2.2],[45.24,z+2.2]],y+.1,.8,'cloth',.6)}
  // A clock on a black post, a line of brass posts with a cord, waste bins, and those who walk by.
  {const z=6,x=47.9;b.slab(dark,x,1.5,z,.36,3,.95);for(const e of [-1,1])put(e<0?[[x-.19,z-.45],[x-.19,z+.45]]:[[x+.19,z+.45],[x+.19,z-.45]],1.95,.9,'clock',1);b.slab(dark,x,.05,z,.7,.1,1.3)}
- if(!low)for(let i=0;i<9;i++){const z=-20+i*2.3,x=48.6+.2*sin(i*3),q=paint('zinc',0xc9a45c);b.turn(q,x,z,[[.16,.012],[.15,.03],[.025,.05],[.025,.92],[.05,.95],[0,1]],7);if(i&&i%4)b.pipe(paint('canvas',0x4b2a86),[[x,.88,z],[x,.66,z-1.15],[x-.02,.88,z-2.3]],.02,4)}
+ if(!low)for(let i=0;i<9;i++){const z=-20+i*2.3,x=48.6+.2*sin(i*3),q=paint('zinc',0xc9a45c);b.turn(q,x,z,[[.16,.012],[.15,.03],[.025,.05],[.025,.92],[.05,.95],[0,1]],7);if(i&&i%4)b.pipe(paint('canvas',0x5a2c70),[[x,.88,z],[x,.66,z-1.15],[x-.02,.88,z-2.3]],.02,4)}
  for(let i=0;i<74;i++){const z=-50+93*r(),x=47.4+2.3*r();if(stairs.some(q=>abs(q-z)<1.1&&x>row-2.4))continue;guest(x,.012,z,r()<.55?-PI/2+.7*(r()-.5):r()*6.28,.98,false)}
  // At the rail beyond the terrace they stand two deep.
  for(let i=0;i<34;i++){const z=i<14?-47.5-8.5*r():44+12*r();guest(40.75+.8*r(),.012,z,-PI/2+.4*(r()-.5),1.04,false)}

@@ -55,12 +55,12 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
  return {
   things:(s.floor.stands??[]).map(([x,z,r])=>({x,z,r,h:r>4?.2:1.2})),
   screens:[{x:screen.x,y:screen.y,z:screen.z,yaw:screen.yaw,w:screen.w,h:screen.h}],
-  board:hallScreen({aspect:screen.w/screen.h,side:.2,bright:1.7,dark:'#2c1553',colour:'#9d8adb',title:'Grand Prix of Doha',crest}),
+  board:hallScreen({aspect:screen.w/screen.h,side:.2,bright:1.7,dark:'#351644',colour:'#9d8adb',title:'Grand Prix of Doha',crest}),
   show:{
    // The shell reaches ninety metres to the left and thirty up, and the lamps under it are to be told apart there too.
    lamps:floods(),room:[[-92,0,-66],[52,27,62]],ground:4.4,ring:[36,56],
    key:{from:[-24,34,8],power:4.4,colour:0xf0f4ff,shadow:.62,ring:[40.3,60.2,60.2]},
-   fill:{sky:0x3c4266,ground:0x62627a,power:.13},mirror:.11,exposure:1.85,fog:{colour:0x2a2c48,density:.0040},black:.006
+   fill:{sky:0x3c4266,ground:0x62627a,power:.13},mirror:.11,exposure:1.85,most:1.12,fog:{colour:0x2a2c48,density:.0040},black:.006
   }
  }
 }
@@ -80,7 +80,7 @@ function floods():LampOf[]{
  // What the pale sand throws back up to the ceilings, and the violet behind the pillars.
  for(const [x,ps,to,far] of [[-32,.86,1.2,36],[32,.76,1.5,52]] as const)for(let i=0;i<5;i++)l.push({at:[x,.25,mid-42+21*i],aim:[x*to,26,mid-42+21*i],beam:120,field:178,spill:0,power:ps,tint:[1.02,.98,.98],size:14,reach:far,soft:true})
  // It stands at the feet of the pillars and hits the panels beside the girders, in pools.
- for(let k=-3;k<=2;k++)for(const [x,to,ps] of [[-64.5,-70,4.6],[-73,-83,4.0]] as const){const z=mid+(k+.5)*step+(x<-70?5.2:-5.2);l.push({at:[x,6,z],aim:[to,20,z+(x<-70?1.6:-1.6)],power:ps,beam:46,field:112,spill:.01,tint:[.20,.055,1],size:1.2,reach:36})}
+ for(let k=-3;k<=2;k++)for(const [x,to,ps] of [[-64.5,-70,4.6],[-73,-83,4.0]] as const){const z=mid+(k+.5)*step+(x<-70?5.2:-5.2);l.push({at:[x,6,z],aim:[to,20,z+(x<-70?1.6:-1.6)],power:ps*.3,beam:46,field:112,spill:.01,tint:[.15,.05,1],size:1.2,reach:36})}
  return l
 }
 // The lamps of the streets and of the other rings behind the ends, far away in the dark.
@@ -111,7 +111,7 @@ function leftSide(s:Stage,b:Body,put:Put,panes:P3[][]):P3[]{
  for(const z of [4.7,-38.3]){b.slab(dark,-51.2,7.5,z,.6,3.9,8.5);for(const e of [-3.6,3.6])b.bar(steel,[-51.6,5.5,z+e],[-51.6,9.6,z+e],.12,.12,false)}
  // ---- The boxes towards the gate (0245): two floors one behind the other, violet cloth and clear glass in front, white tables with
  // white chairs, and over both of them three white tents that rise to the back.
- const cloth_=paint('canvas',0xeeebe3),plate=paint('render',0xf0eee8),hang:P3[]=[],z0=13.4,z1=41.2
+ const cloth_=paint('canvas',0xeeebe3),sheet=paint('canvas',0xb9b4a8),plate=paint('render',0xf0eee8),hang:P3[]=[],z0=13.4,z1=41.2
  for(const [x,y,back] of [[-43.7,3.05,-46.6],[-46.7,4.75,-49.8]] as const){
   const n=9;b.slab(grey,(x+back)/2,y-.08,(z0+z1)/2,x-back,.16,z1-z0);for(let i=0;i<3;i++)put([[x+.03,z1-(z1-z0)*i/3],[x+.03,z1-(z1-z0)*(i+1)/3]],y-.85,.86,'front',.55)
   b.bar(frame,[x-.05,y+1.06,z0],[x-.05,y+1.06,z1],.04,.05,false);for(const z of [z0,z1])b.bar(frame,[x-.05,y+1.06,z],[back+.1,y+1.06,z],.04,.05,false)
@@ -131,7 +131,7 @@ function leftSide(s:Stage,b:Body,put:Put,panes:P3[][]):P3[]{
  // The tents. Each has its own frame, so where two meet the posts stand in pairs.
  for(let k=0;k<3;k++){
   const a=z0-.3+9.5*k+.1,c=a+9.3,rise=[0,.22,-.10][k],F=-42.7,B=-50.7,y0=6.85+rise*.4,y1=10.1+rise,n=low?2:6,at=(u:number,v:number):P3=>[F+(B-F)*u,y0+(y1-y0)*u-.16*sin(PI*u)*sin(PI*v),a+(c-a)*v]
-  for(let i=0;i<n;i++)for(let j=0;j<n;j++)b.leaf(cloth_,at(i/n,j/n),at((i+1)/n,j/n),at((i+1)/n,(j+1)/n),at(i/n,(j+1)/n))
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)b.leaf(sheet,at(i/n,j/n),at((i+1)/n,j/n),at((i+1)/n,(j+1)/n),at(i/n,(j+1)/n))
   for(const [p,q] of [[at(0,0),at(0,1)],[at(1,0),at(1,1)],[at(0,0),at(1,0)],[at(0,1),at(1,1)]])b.bar(frame,[p[0],p[1]-.06,p[2]],[q[0],q[1]-.06,q[2]],.12,.24,false)
   for(const z of [a+.06,c-.06]){b.bar(frame,[F,0,z],[F,y0,z],.14,.14,false);b.bar(frame,[B,5.5,z],[B,y1,z],.14,.14,false);b.slab(steel,F,.03,z,.4,.05,.4,'b')}
   for(let i=0;i<4;i++)hang.push([F-.5,y0-.12,a+1.2+2.3*i+.4*r()])
@@ -143,7 +143,7 @@ function leftSide(s:Stage,b:Body,put:Put,panes:P3[][]):P3[]{
 }
 // ---------------------------------------------------------------- the side with the gate
 function gateSide(s:Stage,b:Body,put:Put){
- const {r,guest}=guests(s,3301),violet=paint('steel',0x4b2a86),dark=paint('render',0x101014),steel=paint('steel',0x2c2e33),white=paint('canvas',0xe9e6df),{x,z,w,h}=gate
+ const {r,guest}=guests(s,3301),violet=paint('steel',0x5a2c70),dark=paint('render',0x101014),steel=paint('steel',0x2c2e33),white=paint('canvas',0xe9e6df),{x,z,w,h}=gate
  // A portal of violet boards, open to a lane between hoardings.
  for(const e of [-1,1]){b.slab(violet,x+e*(w/2-.4),h/2-.4,z+.45,.8,h-.8,.9,'b');put(e<0?[[x-w/2+.8,z-.02],[x-w/2,z-.02]]:[[x+w/2,z-.02],[x+w/2-.8,z-.02]],.1,h-1,'foot',.6)}
  b.slab(violet,x,h-.42,z+.45,w,.86,.9);put([[x+w/2,z-.02],[x-w/2,z-.02]],h-.86,.88,'head',.7)

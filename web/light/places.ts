@@ -84,7 +84,7 @@ export const spots:Record<string,Spot>={
  // A February night. The lamps and what they do to the sand are in web/arena/shaqab.ts: here is only the sky over the hole
  // in the roof, navy with a little of the light of the town in it. The lens stands as fixed as in a hall.
  // Beside white poles its sand is two steps darker: 199, 188 and 172 of 255 on 0546, 0588 and 0245.
- doha:{plate:11,sand:[.52,.525,.505],rig:{sun:0,sky:.013,haze:.0004,disc:false,polar:0,air:[.0120,.0115,.0250]},mood:{aim:[.29,.80]}},
+ doha:{plate:11,sand:[.53,.51,.445],rig:{sun:0,sky:.013,haze:.0004,disc:false,polar:0,air:[.0120,.0115,.0250]},mood:{aim:[.29,.80]}},
  // web/light/nightfall.ts lights the hall. The paint of its sand is a deep yellow, made
  // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
  // the public sits in the dark, and at .70 the sand was as light as at noon.

@@ -62,7 +62,9 @@ export function roof(b:Body,g:Glow,low:boolean){
     if(low){see(b,panel,at(a,p0),at(c,p1),at(c,q1),at(a,q0),below,[1,0,0]);continue}
     // The banks beside the blades hang close under it, and the panels over them are the brightest.
     let near=0;if(m<left)for(let k=-2;k<=2;k++)for(const o of [-3.9,3.9]){const Z=(z-mid-k*step-o)/2.9,X=(m+51.6)/3.4;near+=Math.exp(-Z*Z-X*X)}
-    const e=.035,o=.022,t=(.95+.05*sin(i*7.3+j*3.1)+(((i*5+j*11)%13)<1?-.05:0))*(1+.42*near),deep=max(.24,min(1,1-.76*(left-9-m)/24));b.hue=[t*deep,t*deep*(.97+.03*deep),t*deep*(1.02-.02*deep)]
+    // On the other three sides the banks across the ring shine in under the edge: bright there, dull where the ceiling meets the house.
+    const under=m<left?1:m>right?.70+.62*Math.exp(-(((m-right)/8.5)**2)):.78+.40*Math.exp(-(((abs(z-mid)-half)/6)**2))
+    const e=.035,o=.022,t=(.95+.05*sin(i*7.3+j*3.1)+(((i*5+j*11)%13)<1?-.05:0))*(1+.42*near)*under,deep=max(.24,min(1,1-.76*(left-9-m)/24));b.hue=[t*deep,t*deep*(.97+.03*deep),t*deep*(1.02-.02*deep)]
     see(b,joint,at(a,p0,.10),at(c,p1,.10),at(c,q1,.10),at(a,q0,.10),below)
     if(!glass)see(b,panel,at(a+o,p0+e),at(c-o,p1+e),at(c-o,q1-e),at(a+o,q0-e),below,[1,0,0]);b.hue=undefined
    }

@@ -72,9 +72,9 @@ function filling(k:Craft,site:number,p:Piece,w:number,F:number){
  if(p.fill==='plank')letterbox(k,site,print(site,p.face??'plank'),0,.05+Math.min(F-.05,.15)/2,0,2*w-.16,Math.min(F-.05,.15),.035,p.ink,'plank')
 }
 // Blue canvas over a low frame, with water in it that a horse sees and does not touch.
-function tray(k:Craft,w:number,deep:number){
- const b=painted(0x1552c8,{wear:.2,rough:.5}),x=w-.02,z=.10+deep/2
- k.box(b,0,.012,z,2*x,.024,deep,{b:0});k.raw(painted(0x2f86ee,{rough:.08,wear:0}),[-x+.05,.034,z+deep/2-.05,x-.05,.034,z+deep/2-.05,x-.05,.034,z-deep/2+.05,-x+.05,.034,z-deep/2+.05],[0,1,0,0,1,0,0,1,0,0,1,0],[0,1,2,0,2,3])
+function tray(k:Craft,w:number,deep:number,site:number){
+ const b=painted(site===7?0x2f8fae:0x1552c8,{wear:.35,rough:.5}),x=w-.02,z=.10+deep/2
+ k.box(b,0,.012,z,2*x,.024,deep,{b:0});k.raw(painted(site===7?0x347f95:0x2f86ee,{rough:site===7?.34:.08,wear:site===7?.03:0}),[-x+.05,.034,z+deep/2-.05,x-.05,.034,z+deep/2-.05,x-.05,.034,z-deep/2+.05,-x+.05,.034,z-deep/2+.05],[0,1,0,0,1,0,0,1,0,0,1,0],[0,1,2,0,2,3])
  for(const s of [-1,1]){k.box(b,0,.03,z+s*(deep/2-.025),2*x,.06,.05);k.box(b,s*(x-.025),.03,z,.05,.06,deep-.1)}
 }
 // House ferns in black pots, as the florist lends them out by the hundred. Two pots grow into each other, and nobody
@@ -136,7 +136,7 @@ export function gearParts(d:Design,g:{w:number,l:number},low:boolean):Part[]{
   parts.push({s:front,side,which:side>0?1:0})
   if(g.l){const k=new Craft(low,seed+side+90,low?.5:.75),l=new Leaves(low,1);own?own({k,l,side,w,z:-g.l,H,site,low,back:true}):wing(k,site,p,side,w,-g.l,H,low);parts.push({s:{k,l},side,which:side>0?3:2})}
  }
- const {k,l}=gearFill(d,w,low);if(p.tray)tray(k,w,p.tray)
+ const {k,l}=gearFill(d,w,low);if(p.tray)tray(k,w,p.tray,d.site)
  if(d.label)gearNumber(k,set,d.label,w+.20+.12*((d.num??1)%3),.36,-.08+.05*((d.num??1)%4))
  parts.push({s:{k,l},side:0});return parts
 }
