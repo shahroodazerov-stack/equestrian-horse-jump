@@ -47,7 +47,7 @@ export function lounges(s:Stage,b:Body,g:Glow){
     const p=a+(c-a)*i/k,q=a+(c-a)*(i+1)/k;if(own--<=0){kept=f===2&&i>k*.60?r()<.92:r()<rooms;own=1+Math.floor(r()*2)}
     const v=.92+.2*r(),oak=kept&&r()<(f===1&&level?.10:.45),far=x1-(kept?1.2*r():.6*r()),lit_=(y0:number,y1:number,lo:P3,hi:P3)=>g.quad([[far,y0,p],[far,y0,q],[far,y1,q],[far,y1,p]],[lo,lo,hi,hi]),m=(c_:P3,w=v):P3=>[c_[0]*w,c_[1]*w,c_[2]*w]
     if(kept){lit_(Y,band,m(oak?[.07,.045,.028]:[.11,.12,.11]),m(oak?[.16,.105,.065]:[.22,.235,.22]));lit_(band,top,m(oak?[.16,.105,.065]:[.22,.235,.22]),m(oak?[.34,.24,.14]:[.46,.50,.46]))}
-    else{lit_(Y,band,m([.060,.020,.080]),m([.30,.045,.38]));lit_(band,top-.35,m([.34,.05,.43]),m([.78,.095,1.0]));lit_(top-.35,top,m([.62,.066,.80]),m([1.4,.19,1.65]))
+    else{lit_(Y,band,m([.040,.012,.058]),m([.19,.024,.27]));lit_(band,top-.35,m([.21,.027,.30]),m([.50,.055,.72]));lit_(top-.35,top,m([.44,.045,.62]),m([1.05,.12,1.35]))
      // It runs out over the ceiling as well, down to nothing at the glass.
      g.quad([[far,top-.015,p],[far,top-.015,q],[x0+1.2,top-.015,q],[x0+1.2,top-.015,p]],[m([.52,.062,.66]),m([.52,.062,.66]),m([.06,.022,.08]),m([.06,.022,.08])])}
     // Lamps of pleated paper on the low tables and over the bar.

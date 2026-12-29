@@ -101,7 +101,7 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
  led.strip([[x+w/2,z],[x-w/2,z]],{y:y0,h:S.y-S.h/2-.12-y0,row:5,gain:.5});led.strip([[x+w/2,z],[x-w/2,z]],{y:S.y+S.h/2+.12,h:.28,row:5,gain:.5})
  for(const k of [-1,1])led.strip(k<0?[[x+w/2,z],[x+S.w/2+.12,z]]:[[x-S.w/2-.12,z],[x-w/2,z]],{y:S.y-S.h/2-.12,h:S.h+.24,row:5,gain:.5})
  // Flags from the truss before the pale wall, one for each nation; those of the canton beside the screen; the white cloth and two of Switzerland at the far end.
- nations.forEach((_,i)=>{const a=-22.6+i*3.18+.18*sin(i*5.1),h=2.9;led.strip([[border-1.1,a],[border-1.1+.10*sin(i*3),a+2]],{y:10.45,h,row:3,metres:nations.length*2,from:i*2,gain:.10})})
+ nations.forEach((_,i)=>{const a=-22.6+i*3.18+.18*sin(i*5.1),h=2.9;led.strip([[border-1.1,a],[border-1.1+.10*sin(i*3),a+2]],{y:10.45,h,row:3,metres:nations.length*2,from:i*2,gain:.10,hang:.16+.05*sin(i*7.1)})})
  for(const X of [9.9,-13.6])led.strip([[X,72.6],[X-3,72.6]],{y:10.4,h:3,row:4,metres:16*3/5,from:10*3/5,gain:.55})
  led.strip([[27.9,64.2],[23.2,64.2]],{y:7.9,h:6.7,row:4,metres:16,gain:.62})
  led.strip([[-6.6,-56.6],[-1.6,-56.6]],{y:9.6,h:6.7*5/4.7,row:4,metres:16*5/4.7,gain:.62})
@@ -110,7 +110,7 @@ export const palexpo={fair:null,whole:function*(asked:Stage):Generator<undefined
  lit(s.sc,lights_.burning)
  const things=[...(s.floor.stands??[]).map(([a,q,k])=>({x:a,z:q,r:k,h:k>5?.2:1.9})),...feet.map(([x,z,r])=>({x,z,r,h:1.8}))]
  return {
-  things,
+  things,step:q=>led.tick(q[0]/120),
   screens:[{x:S.x,y:S.y,z:z-.04,yaw:PI,w:S.w,h:S.h},...cube],
   board:hallScreen({aspect:S.w/S.h,side:.2,bright:1.9,dark:'#0c3322',colour:'#c9a24a',title:'Grand Prix de Genève',crest}),
   show:{

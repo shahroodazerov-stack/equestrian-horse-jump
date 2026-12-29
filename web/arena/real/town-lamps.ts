@@ -7,7 +7,9 @@ import type {Berth} from './boats'
 
 const {hypot,max,min,floor}=Math
 const sodium:[number,number,number]=[1,.50,.15],led:[number,number,number]=[1,.84,.62],shop:[number,number,number]=[1,.72,.42]
-export type Lit={at:[number,number,number],dye:readonly [number,number,number],size:number}
+export type Lit={at:[number,number,number],dye:readonly [number,number,number],size:number,
+ // The red lamp on something tall: so many seconds from one time to the next.
+ beat?:number}
 // Street lamps stand along the fronts, every thirty metres or so, six metres up. `from`: nothing nearer to the ring than that.
 export function streets(list:readonly Building[],o:{from:number,every:number}):Lit[]{
  const out:Lit[]=[]
@@ -40,16 +42,20 @@ export function onBoard(list:readonly Berth[],level:number):Lit[]{
  return out
 }
 export function townLamps(root:T.Object3D,list:readonly Lit[],power=1,water?:number){
- const tall={value:1080},g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(list.flatMap(l=>l.at),3));g.setAttribute('dye',new T.Float32BufferAttribute(list.flatMap((l,i)=>l.dye.map(v=>v*power*(.55+.9*lot([i,7,5])))),3));g.setAttribute('wide',new T.Float32BufferAttribute(list.map(l=>l.size),1))
- const m=new T.ShaderMaterial({name:'Lamps of the town',transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{tall},
+ const tall={value:1080},g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(list.flatMap(l=>l.at),3));g.setAttribute('dye',new T.Float32BufferAttribute(list.flatMap((l,i)=>l.dye.map(v=>v*power*(.55+.9*lot([i,7,5])))),3));g.setAttribute('wide',new T.Float32BufferAttribute(list.map(l=>l.size),1));g.setAttribute('beat',new T.Float32BufferAttribute(list.map(l=>l.beat??0),1))
+ const now={value:0}
+ const m=new T.ShaderMaterial({name:'Lamps of the town',transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{tall,now},
   // Two pixels at least, and as much weaker as the lamp is smaller than that: so none of them flickers when the camera moves.
-  vertexShader:`attribute vec3 dye;attribute float wide;uniform float tall;varying vec3 glow;
-   void main(){vec4 v=viewMatrix*vec4(position,1.);float d=length(v.xyz);v.xyz*=1.-3./d;gl_Position=projectionMatrix*v;float s=wide*2.6*tall*.5*projectionMatrix[1][1]/d,q=clamp(s,2.4,9.);gl_PointSize=q;glow=dye*min(1.,min(s,q)*min(s,q)/(q*q)*1.5+.25)*exp(-d*.00045);}`,
+  vertexShader:`attribute vec3 dye;attribute float wide,beat;uniform float tall,now;varying vec3 glow;
+   void main(){vec4 v=viewMatrix*vec4(position,1.);float d=length(v.xyz);v.xyz*=1.-3./d;gl_Position=projectionMatrix*v;float s=wide*2.6*tall*.5*projectionMatrix[1][1]/d,q=clamp(s,2.4,9.);gl_PointSize=q;glow=dye*min(1.,min(s,q)*min(s,q)/(q*q)*1.5+.25)*exp(-d*.00045);
+    // What burns far off trembles in the warm air over the ground; a warning lamp swells and fades.
+    float own=position.x*.713+position.z*1.31;glow*=beat>0.?.06+1.5*pow(.5+.5*sin(now*6.283/beat),3.):.94+.10*sin(now*7.1+own)*sin(now*4.3+own*1.7);}`,
   fragmentShader:`varying vec3 glow;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float k=1.-r;gl_FragColor=vec4(glow*(k*k*k*k*2.4+.05*k),1.);
    #include <colorspace_fragment>
   }`})
  m.userData.emitter=true
  const o=new T.Points(g,m);o.name='Lamps of the town';o.frustumCulled=false;o.renderOrder=4;o.userData.noShadow=true
+ o.userData.tick=(seconds:number)=>{now.value=seconds}
  const size=new T.Vector2();o.onBeforeRender=r=>{r.getDrawingBufferSize(size);const t=r.getRenderTarget();tall.value=t?t.height:size.y}
  root.add(o);if(water===undefined)return o
  // On the water each of them draws a line towards the eye, broken by the ripples: seen where the way to its image meets the surface.

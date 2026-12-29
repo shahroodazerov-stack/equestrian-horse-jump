@@ -45,7 +45,7 @@ export function roof(b:Body,g:Glow,low:boolean){
  // ---- The ceiling: smooth cream panels with open joints on all four sides (0588), dark behind. Between two girders runs a slot with
  // glass over it, black at night, small lamps along both its edges. Violet is only what the lamps behind the pillars throw on the panels.
  {
-  const wide=step/6,long=low?10:5,below:P3=[0,-60,0]
+  const wide=step/(low?6:12),long=low?10:5,below:P3=[0,-60,0]
   const xs:number[]=[];for(let x=left;x>-126;x-=low?10:3.5)xs.push(x);xs.reverse();{const n=round((right-left)/long);for(let i=1;i<=n;i++)xs.push(left+(right-left)*i/n)}for(let x=right+long;x<76;x+=long)xs.push(x)
   const at=(x:number,z:number,o=0):P3=>[x,ceiling(x,z)+o,z]
   for(let i=1;i<xs.length;i++){
@@ -64,7 +64,7 @@ export function roof(b:Body,g:Glow,low:boolean){
     let near=0;if(m<left)for(let k=-2;k<=2;k++)for(const o of [-3.9,3.9]){const Z=(z-mid-k*step-o)/2.9,X=(m+51.6)/3.4;near+=Math.exp(-Z*Z-X*X)}
     // On the other three sides the banks across the ring shine in under the edge: bright there, dull where the ceiling meets the house.
     const under=m<left?1:m>right?.70+.62*Math.exp(-(((m-right)/8.5)**2)):.78+.40*Math.exp(-(((abs(z-mid)-half)/6)**2))
-    const e=.035,o=.022,t=(.95+.05*sin(i*7.3+j*3.1)+(((i*5+j*11)%13)<1?-.05:0))*(1+.42*near)*under,deep=max(.24,min(1,1-.76*(left-9-m)/24));b.hue=[t*deep,t*deep*(.97+.03*deep),t*deep*(1.02-.02*deep)]
+    const e=.032,o=.007,t=(.95+.05*sin(i*7.3+j*3.1)+(((i*5+j*11)%13)<1?-.05:0))*(1+.42*near)*under,deep=max(.24,min(1,1-.76*(left-9-m)/24));b.hue=[t*deep,t*deep*(.97+.03*deep),t*deep*(1.02-.02*deep)]
     see(b,joint,at(a,p0,.10),at(c,p1,.10),at(c,q1,.10),at(a,q0,.10),below)
     if(!glass)see(b,panel,at(a+o,p0+e),at(c-o,p1+e),at(c-o,q1-e),at(a+o,q0-e),below,[1,0,0]);b.hue=undefined
    }
@@ -165,4 +165,4 @@ export function roof(b:Body,g:Glow,low:boolean){
  }
  return lamps
 }
-export const burning=(l:readonly Light[]):Burning[]=>l.map(q=>({at:q.at,aim:q.aim,size:q.size*1.15,colour:[.90,.95,1],halo:1.7,power:q.power*1.35,glare:2.6}))
+export const burning=(l:readonly Light[]):Burning[]=>l.map(q=>({at:q.at,aim:q.aim,size:q.size*1.2,colour:[.90,.95,1],halo:2.5,power:q.power*2.2,glare:5.8}))

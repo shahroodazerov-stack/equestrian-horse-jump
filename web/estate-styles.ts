@@ -22,6 +22,8 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  pit?:readonly [number,number],
  // The green of its conifers beside the scans, which were made in autumn.
  needles?:readonly [number,number,number],
+ // At night, behind a ring whose floods are shut off from it, the wood is a dark shape: what share of its colour is left.
+ gloom?:number,
  // Ground steeper than `steep` inside the box [x0,z0,x1,z1] is overgrown, a plant every `gap` metres.
  thickets?:{box:readonly [number,number,number,number],gap:number,steep:number,over?:number,spires?:number,low?:readonly string[]}[],
  // How high a crown may reach above zero at a place, for walls that in fact stand free over the wood at their foot.
