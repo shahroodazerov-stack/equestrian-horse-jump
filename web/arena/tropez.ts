@@ -27,6 +27,7 @@ import type {Setting} from './places'
 import type {Plant} from '../groves'
 import {houseOf,letter} from './sponsors'
 import {paint} from './surfaces'
+import {passers} from './real/ways'
 
 const {sin,cos,PI,max,min,round,floor,abs,hypot}=Math
 type Green=ReturnType<typeof garden>
@@ -251,7 +252,8 @@ function* whole(asked:Stage){
  const b=yard(s,10),f=s.floor,p=(x:number,z:number)=>along(f,x,z),x=f.half+1,n=-f.north-1
  ribbon(s,b.k.b,f,{panels:marks(s),mud:'#a8906e',glow:s.night?.70:s.evening?.45:.30,runs:[
   {from:p(-x,60)+.6,to:p(-x,n),show:[2,3,2,2]},{from:p(-x,n),to:p(-3.4,n),show:[4,5,6]},{from:p(6.4,n),to:p(x,n),show:[4,6]},{from:p(x,n),to:p(x,60),show:[0,1,0,1,6]},{from:p(x,60),to:p(way[1]+.4,60),show:[0,1]}]});b.end()
- return {step:(q:ArrayLike<number>)=>wind(q[0]),screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:1.12,dark:'#1a2747',colour:'#c3294f',title:'Grand Prix de Saint-Tropez',crest:()=>{}}),things:today(asked)?[{x:14.0,z:-13.2,r:1.2,h:1.7},{x:13.2,z:55.6,r:.9,h:1.7},{x:-12.5,z:-14.3,r:1.5,h:2.6}]:[]}
+ const by=passers(s,'ramatuelle')
+ return {step:(q:ArrayLike<number>)=>{wind(q[0]);by(q[0]/120)},screens:[at],board:hallScreen({aspect:at.w/at.h,side:0,bright:1.12,dark:'#1a2747',colour:'#c3294f',title:'Grand Prix de Saint-Tropez',crest:()=>{}}),things:today(asked)?[{x:14.0,z:-13.2,r:1.2,h:1.7},{x:13.2,z:55.6,r:.9,h:1.7},{x:-12.5,z:-14.3,r:1.5,h:2.6}]:[]}
 }
 // ---------------------------------------------------------------- what grows
 // Fan palms on slim stems at the clubs on both sides of the road, reeds on the wet field, oleander along the car park. The ring was
