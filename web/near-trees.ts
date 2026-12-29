@@ -113,7 +113,7 @@ const shade=`reflectedLight.indirectDiffuse*=canopy.y*min(1.,(g1.y*1.18+.02)*1.1
 // White petals throw the light on, so that the inside of a cherry is never dark.
 const glow='reflectedLight.indirectDiffuse*=(min(1.,g1.y*1.05)+.24)*vec3(1.14,.95,.89)*mix(.78,1.,deep_);'
 // How much moss has climbed a stem from the ground, by how wet its wood is.
-const mossy=(name:string)=>/^(giant|palm3)/.test(name)?.85:/^(cherry|spruce[56]|oak|beech|maple)/.test(name)?.60:/^(birch|spruce|fir|pine[34])/.test(name)?.38:.12
+const mossy=(name:string)=>/^(giant(?!4b)|palm3)/.test(name)?.85:/^(cherry|spruce[56]|oak|beech|maple)/.test(name)?.60:/^(birch|spruce|fir|pine[34])/.test(name)?.38:.12
 // Soil that the rain has thrown up against the foot of a stem, and above it moss, in patches, most of it in the cracks.
 const foot=`
  if(own_.y<5.){

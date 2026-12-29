@@ -160,6 +160,9 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
       // Never through the cut or over the edge of the strip.
       at.x+=(3.6*(A-.5)+2.6*(C-.5))/6.2831853*k.x*grown/d_;at.y=1.-(back+1.-clamp(rise+(4.4*(B-.5)+2.8*(D-.5)+1.2*(E-.5))*grown/d_/(span.y-span.x),.004,.996))*.5;clump=.42*C+.33*D+.25*E;}}`}
     vec4 c=textureGrad(map,at,dx,dy);
+    ${open||farmed?'':`// The survey leaves out what lies close to the ring, for that is built. From high up in a stand one looks over the end of what is built,
+    // and there the hills stood on a strip of sky. Land never floats: under a hill is more of the same hill.
+    if(c.a<.5&&rise<.94)for(int i=1;i<7;i++){float r_=rise+float(i*i)*.0016/(span.y-span.x);if(r_>.95)break;vec2 p_=vec2(u,1.-(back+1.-r_)*.5);vec4 q_=textureLod(map,p_,1.);if(q_.a>.8){c=vec4(q_.rgb/q_.a,1.);at=p_;break;}}`}
     // Two surveys lie over one another in the picture: at the upper edge of one the foot of the other came through, a wire across the sky.
     ${open?'':'c.a*=smoothstep(1.,.97,rise);'}${free?`c.a*=smoothstep(${free[1].toFixed(1)},${(free[1]+1.6).toFixed(1)},abs(turn*360.-180.-(${free[0].toFixed(1)})));`:''}${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}${farmed?'':'if(c.a<.01)discard;'}
     vec3 f=textureGrad(slope,at,dx${open?'*1.7':''},dy${open?'*1.7':''}).rgb;

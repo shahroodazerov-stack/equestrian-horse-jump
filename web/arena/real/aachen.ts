@@ -90,7 +90,7 @@ const bounced=(o:Open):Open=>(x,y,z,nx,ny,nz)=>min(1,o(x,y,z,nx,ny,nz)*(ny<-.3?1
 // ---- the stand on the left: navy girders that run out to a point ----
 function left(s:Stage){
  const half=56,up=.37,back=.84,y=1.34,z0=-1.5,line=arch([15.1,2.6],[16.3,-8.6],[12.9,-23.8]),head=(z:number)=>{const t=max(0,min(1,(2.6-z)/26.4));return line(t)[0]}
- const open=bounced(shelter([15,2.4],[1.6,0],-23.4,half,(_,z)=>head(z))),{k,end,root}=rise(s,spot(s,-66,19,PI/2),open,57,.34),{b,low,print,r}=k,wall=paint('concrete',0x9d9a90),pale_=paint('render',0xd6d7d2),dark=0x1f2940
+ const open=bounced(shelter([15,2.4],[1.6,0],-23.4,half,(_,z)=>head(z))),{k,end,root}=rise(s,spot(s,-66,19,PI/2),open,57,.34),{b,low,print,r}=k,wall=paint('concrete',0x9d9a90),pale_=paint('render',0xd6d7d2),dark=0x26334b
  const lower=8,upper=13,walk=y+(lower-1)*up,z1=z0-.6-(lower-.5)*back-1.7-back/2,y1=walk+.74,top=y1+(upper-1)*up,rear=z1-(upper-.5)*back
  bank(k,{x0:-half,x1:half,y,z:z0-.6,rows:lower,up,back,blocks:10,pitch:.52,aisle:.98,step:paint('concrete',0x8a877f),full:1,foot:.72,seat:()=>seat,wall})
  // In front of the first row runs a gangway at the height of a horse's knee, on a wall of its own.
@@ -109,7 +109,7 @@ function left(s:Stage){
  {const m=paint('render',0xc9ced2);b.quad(m,[half,0,rear-2.5],[-half,0,rear-2.5],[-half,top-.1,rear-2.5],[half,top-.1,rear-2.5]);b.wall(m,PI,[half,0,rear-2.5],[-half,0,rear-2.5],0,top-.1,[1,0,0]);for(let i=0;i<14;i++){const x=-half+4+i*8;b.slab(paint('steel',i%4?0x7c878d:0x2b4f86),x,1.5,rear-2.54,i%3?2.6:1.1,i%3?3:2.1,.1,'f')}
   for(const x of [-half+18,half-20])flight(b,[x+9.5,.02,rear-4.0],[x,top-.1,rear-4.0],1.8,low)}
  for(const e of [-1,1])flank(b,e*half,e,[[.0,1.1],[z0,1.12],[z0-.1,y+.5],[z1+back/2+1.7,walk+.5],[z1+back/2,y1+.5],[rear,top+.55],[rear-.02,top+.1]],rear-2.5,wall)
- const roof=stadiumRoof(k,{x0:-half-1.6,x1:half+1.6,line,girders:20,depth:t=>.26+.52*sin(PI*min(1,.08+t*1.05)),tip:2.5,steel:dark,top:0xdcdfdc,under:0x3d3f3b,trim:dark,columns:[{z:z1+back/2+.2,floor:walk,every:22.4,r:.21,head:'fork'},{z:rear-1.9,floor:top,every:5.7,r:.13,head:'plain'}],lattice:{z:z1+back/2+.2,h:1.45},purlins:12,lamps:3,lit:s.night||s.evening})
+ const roof=stadiumRoof(k,{x0:-half-1.6,x1:half+1.6,line,girders:20,depth:t=>.26+.52*sin(PI*min(1,.08+t*1.05)),tip:2.5,steel:dark,top:0xdcdfdc,under:0x56544a,trim:dark,columns:[{z:z1+back/2+.2,floor:walk,every:22.4,r:.21,head:'fork'},{z:rear-1.9,floor:top,every:5.7,r:.13,head:'plain'}],lattice:{z:z1+back/2+.2,h:1.45},purlins:12,lamps:3,lit:s.night||s.evening})
  // Solar panels in long rows on the back of the roof.
  {const m=paint('glass',0x1a2230);for(const t of [.42,.53,.64,.75,.86])for(let i=0;i<(low?10:40);i++){const w=(2*half-3)/(low?10:40),x=-half+1.5+(i+.5)*w,[a,c]=roof.L(t,-.16),[d,e]=roof.L(t+.085,-.16);b.quad(m,[x-w/2+.03,a,c],[x+w/2-.03,a,c],[x+w/2-.03,d,e],[x-w/2+.03,d,e])}}
  const beam=roof.L(roof.tOf(z1+back/2+.2),.2+.75)[0]
