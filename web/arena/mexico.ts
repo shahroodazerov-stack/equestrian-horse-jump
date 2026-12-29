@@ -35,7 +35,7 @@ import {aloft} from './real/aloft'
 
 const {PI,sin,cos,round,floor,min:min_}=Math
 // The kiosk in the ring: eight posts, a panel under the eave and one below the counter, a low roof of narrow boards with a batten on each
-// of its hips and a small roof over the first. All of it is the same cedar, oiled red, and bleached where the sun lies on it.
+// of its hips and a small roof over the first. In one piece, as Performance had it, the roof was a sheet of pink card from the saddle. All of it is the same cedar, oiled red, and bleached where the sun lies on it.
 function kiosk(k:Works,x:number,z:number){
  const {b,low}=k,T=paint('timber',0x85573f),L=paint('timber',0xa87456),R=[0xb18a78,0xa67d6c,0xbb9584].map(c=>paint('timber',c)),at=(i:number,r:number,y:number):P3=>[x+r*sin((i+.5)*PI/4),y,z+r*cos((i+.5)*PI/4)]
  const between=(i:number,t:number,r:number,y:number):P3=>{const a=at(i,r,y),c=at(i+1,r,y);return [a[0]+(c[0]-a[0])*t,y,a[2]+(c[2]-a[2])*t]}
@@ -47,10 +47,10 @@ function kiosk(k:Works,x:number,z:number){
   // Under the eave a panel as high as a forearm, with a frame of its own.
   b.leaf(L,at(i,1.72,1.90),at(i+1,1.72,1.90),at(i+1,1.72,2.28),at(i,1.72,2.28));for(const y of [1.90,2.25])b.bar(T,at(i,1.75,y),at(i+1,1.75,y),.07,.06,false)
   b.bar(L,at(i,1.80,1.0),at(i+1,1.80,1.0),.28,.045,false);b.bar(T,at(i,1.76,.955),at(i+1,1.76,.955),.05,.06,false);b.bar(T,at(i,1.76,.09),at(i+1,1.76,.09),.05,.12,false)
-  for(let j=0,n=low?1:5;j<n;j++){const a=j/n+.003,c=(j+1)/n-.003,w=.86+.22*lot(i,j,71);washed(b,[w,w,w],()=>b.leaf(L,between(i,a,1.73,.10),between(i,c,1.73,.10),between(i,c,1.73,.96),between(i,a,1.73,.96)))}
-  slope(i,low?1:13,2.22,2.26,.50,2.86,21);b.leaf(T,at(i,2.21,2.20),at(i+1,2.21,2.20),at(i+1,2.23,2.262),at(i,2.23,2.262));b.leaf(T,at(i+1,2.20,2.21),at(i,2.20,2.21),at(i,.5,2.84),at(i+1,.5,2.84))
-  slope(i,low?1:4,.66,2.97,.03,3.20,41);b.leaf(T,at(i,.46,2.80),at(i+1,.46,2.80),at(i+1,.46,2.97),at(i,.46,2.97));b.tri(T,at(i+1,.66,2.955),at(i,.66,2.955),[x,3.17,z])
-  if(!low){b.bar(L,at(i,2.24,2.275),at(i,.50,2.882),.075,.028,false);b.bar(L,at(i,.67,2.985),at(i,.04,3.215),.055,.022,false)}
+  for(let j=0,n=low?3:5;j<n;j++){const a=j/n+.003,c=(j+1)/n-.003,w=.86+.22*lot(i,j,71);washed(b,[w,w,w],()=>b.leaf(L,between(i,a,1.73,.10),between(i,c,1.73,.10),between(i,c,1.73,.96),between(i,a,1.73,.96)))}
+  slope(i,low?9:13,2.22,2.26,.50,2.86,21);b.leaf(T,at(i,2.21,2.20),at(i+1,2.21,2.20),at(i+1,2.23,2.262),at(i,2.23,2.262));b.leaf(T,at(i+1,2.20,2.21),at(i,2.20,2.21),at(i,.5,2.84),at(i+1,.5,2.84))
+  slope(i,low?3:4,.66,2.97,.03,3.20,41);b.leaf(T,at(i,.46,2.80),at(i+1,.46,2.80),at(i+1,.46,2.97),at(i,.46,2.97));b.tri(T,at(i+1,.66,2.955),at(i,.66,2.955),[x,3.17,z])
+  b.bar(L,at(i,2.24,2.275),at(i,.50,2.882),.075,.028,false);if(!low){b.bar(L,at(i,.67,2.985),at(i,.04,3.215),.055,.022,false)}
  }
  b.turn(L,x,z,[[.07,3.19],[.055,3.27],[0,3.29]],8);b.turn(paint('timber',0x7a5540),x,z,[[1.72,.12],[0,.12]],8);k.person(x+.4,.12,z-.5,false,.6);k.person(x-.6,.12,z+.3,false,3.4)
 }

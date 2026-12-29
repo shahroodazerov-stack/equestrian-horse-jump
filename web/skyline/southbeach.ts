@@ -83,11 +83,11 @@ function setai(k:Kit){
  }
  // The balconies: slabs with a rail of clear glass, which from here is a paler strip. u runs along the front to the sea, w into the house.
  const f=new Site(k,-180.7,131.4,-.13,'Setai balconies'),r=0xa3bec4,n=Math.floor((115.4-14)/S),deck=(u0:number,u1:number,w0:number,w1:number,y:number,lit=0)=>{const under=lit?0x98a3a5:0x8a9698,brim=lit?0xc6cfd0:0xbfcacc;const q:XZ[]=[[u0,w1],[u1,w1],[u1,w0],[u0,w0]];f.tube(q,q,y-.26,y,glass,part.plain,0xe6eef0);k.wall([f.at(u0,y-.26,w0),f.at(u1,y-.26,w0),f.at(u1,y-.26,w1),f.at(u0,y-.26,w1)],glass,part.plain,w1-w0>u1-u0?[under,brim,brim,under]:[brim,brim,under,under]);if(!low){f.box(u0+.05,u1-.05,w0+.05,w1-.02,y,y+.94,glass,part.rail,r);f.lump(u0+.03,u1-.03,w1-.07,w1,y+.94,y+1.0,glass,0xc4d0d2)}}
- for(let i=0;i<n;i++){const y=14+i*S,z=.12*luck(i,5);if(y<38)continue;deck(-12.2-z,2.1,-1.9,0,y);if(!low||i%2)deck(-24.6,-17.4+z,-3.7,-1.9,y);if(y<107)deck(-35.8,-28.2,-2.5,-.7,y,1);if(y<99)deck(-65.4,-50.6+z,-4.6,-2.6,y,1);if(!low){deck(1.2,3.9,14.6,22.3,y);deck(.3,1.5,6.4,11.2,y)}}
+ for(let i=0;i<n;i++){const y=14+i*S,z=.12*luck(i,5);if(y<38)continue;deck(-12.2-z,2.1,-1.9,0,y);if(!low||i%2)deck(-24.6,-17.4+z,-3.7,-1.9,y);if(y<107)deck(-35.8,-28.2,-2.5,-.7,y,1);if(y<99)deck(-65.4,-50.6+z,-4.6,-2.6,y,1);deck(1.2,3.9,14.6,22.3,y);if(!low)deck(.3,1.5,6.4,11.2,y)}
  // The white shaft between the halves, the walls beside the last flats, and what stands on the roofs behind its screens of green glass.
  f.lump(-28.2,-26.6,-2.2,2,12.5,112.6,pale,0xe7e8e4);f.lump(-38.2,-36.2,-1.2,2,12.5,111.4,pale,0xe7e8e4);f.lump(-50.4,-48.6,-3.4,1,12.5,103.6,pale,0xe7e8e4);f.lump(-46,-30,3,15,109.6,114,pale,0xdfe0db);f.lump(-20,-6,5,17,115.4,117.6,glass,0x9fb0b2)
  // Round the roofs stands a fence of green panes between posts, and the sky shows through the gaps.
- const crown=(q:XZ[],y:number,h:number)=>{const n=q.length;q.forEach((a,i)=>{const b=q[(i+1)%n],l=hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.round(l/2.1)),at=(t:number):XZ=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],strip=(t0:number,t1:number,y0:number,y1:number,c:number,kind:number)=>{const A=at(t0),B=at(t1);s.tube([A,B,B,A],[A,B,B,A],y0,y1,glass,kind,c)};for(let j=0;j<m;j++){strip((j+.03)/m,(j+.97)/m,y+.35,y+h-.15,0x1f8374,low?part.plain:part.pane);if(!low)strip((j-.03)/m,(j+.03)/m,y,y+h,0x7f9a98,part.plain)};if(!low){strip(0,1,y+h-.14,y+h,stained(0xc6d6d3,1),part.plain);strip(0,1,y,y+.3,stained(0x9fb9c2,1),part.plain);strip(0,1,y+h*.52,y+h*.52+.09,0x7f9a98,part.plain)}})};crown(A,115.4,2.9);crown(C,101,2.2)
+ const crown=(q:XZ[],y:number,h:number)=>{const n=q.length;q.forEach((a,i)=>{const b=q[(i+1)%n],l=hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.round(l/2.1)),at=(t:number):XZ=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],strip=(t0:number,t1:number,y0:number,y1:number,c:number,kind:number)=>{const A=at(t0),B=at(t1);s.tube([A,B,B,A],[A,B,B,A],y0,y1,glass,kind,c)};for(let j=0;j<m;j++){strip((j+.03)/m,(j+.97)/m,y+.35,y+h-.15,low?/* No light comes through a plain wall, so there it has the colour that the sky gives the glass. */0x8fbdbd:0x1f8374,low?part.plain:part.pane);if(!low)strip((j-.03)/m,(j+.03)/m,y,y+h,0x7f9a98,part.plain)};if(!low){strip(0,1,y+h-.14,y+h,stained(0xc6d6d3,1),part.plain);strip(0,1,y,y+.3,stained(0x9fb9c2,1),part.plain);strip(0,1,y+h*.52,y+h*.52+.09,0x7f9a98,part.plain)}})};crown(A,115.4,2.9);crown(C,101,2.2)
  s.strut([-191,118,140],[-191,126,140],.12,glass,0xd8d8d4);s.lamp(-191,126.4,140,0xff2a14,2.4,1,.8);s.lamp(-212,115,132,0xff2a14,2,1,.7)
 }
 // The two houses between that tower and the ring, which one has over the tent in every picture from the public's end: the podium the tower
@@ -178,9 +178,10 @@ function towed(s:Site,y:number,text:string){
 }
 export const plan:Plan=low=>{
  const k=new Kit(low);k.plain=true;k.back=[-104,262];k.clear=.2;k.tone=.90;k.shade=1.18;k.cloudy=.34;k.dry=true
- // From near enough to see them the hotels have their balconies; what is farther off or lower is a wall with windows.
+ // From near enough to see them the hotels have their balconies; what is farther off or lower is a wall with windows. On Performance as well:
+ // it is 17 thousand triangles and no draw more, and without them white hotels stood there as black and white office blocks.
  // The old hotel (62) and the one with the bands of glass (48) are built by hand.
- const rows=(plan_ as Row[]).map(r=>r[6]===60?[...r.slice(0,4),41,...r.slice(5)] as Row:r).filter(r=>r[6]!==62&&r[6]!==48),near=low?[]:rows.filter(r=>flatsOf(r));for(const r of near)flats(k,r,flatsOf(r)!)
+ const rows=(plan_ as Row[]).map(r=>r[6]===60?[...r.slice(0,4),41,...r.slice(5)] as Row:r).filter(r=>r[6]!==62&&r[6]!==48),near=rows.filter(r=>flatsOf(r));for(const r of near)flats(k,r,flatsOf(r)!)
  raised(k,low?rows:rows.filter(r=>!near.includes(r)),low,true);setai(k);neighbours(k)
  // What the hotels of the forties put on their roofs so that one would find them from the beach.
  const w=k.skin({form:4,wall:0xf2f0ea,storey:3,bay:5,wide:3,tall:2,aged:.3}),D=new Site(k,-244,532,0,'Delano');D.lump(-4,4,-4,4,47,53,w,0xf4f2ec);for(const [a,b,c,d] of [[-6.4,-4,-.4,.4],[4,6.4,-.4,.4],[-.4,.4,-6.4,-4],[-.4,.4,4,6.4]])D.lump(a,b,c,d,44,59,w,0xf7f5ef)
