@@ -170,6 +170,8 @@ export type Plate={id:number,image:HTMLImageElement,azimuth:number,bias:number}
 export function plate(c:Course,sun:T.Vector3):Plate|undefined{
  const id=plateFor(c),image=plates.get(id)
  if(!image)return
+ // Under lamps the light comes from the masts. A row of the night that says where the sun went down has its glow there.
+ const down=c.night?spotFor(c)?.sun?.map(v=>v*PI/180):undefined;if(down)sun=new T.Vector3(sin(down[0])*cos(down[1]),sin(down[1]),-cos(down[0])*cos(down[1]))
  // A closed sky has no bright part to turn to the sun. The one of a grey day is lighter on
  // one side all the same, and there it was white paper: that side lies behind the start.
  const ahead=skyKind(c)==='grey'&&stops[c.circuit?.site??0].scene!=='glass'?-PI/2-2*PI*(.50+.035*((c.circuit?.site??0)%5)):undefined

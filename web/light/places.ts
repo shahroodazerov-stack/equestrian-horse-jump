@@ -211,7 +211,7 @@ export const evenings:Record<string,Spot>={
  // A clear evening after a windy day, the usual one there in March: the long house on the right already lays its shade over a part of the
  // ring. A sky with rose clouds made every tree milky and looked like a painting.
  vejer:{plate:25,sun:[58,12],rig:s(5.0,[1.25,1,.64],1.15,1.58,.0003),clouds:false,row:'late',mood:{fill:.85,toe:1.2,cool:.05,blue:170,canopy:[1.3,.48,1.5,.003],sap:[1.10,1,1.9]}},
- tokyo:{plate:41,sun:[-62,12],rig:s(3.2,[1.20,.99,.74],1.18,1.52,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:.97,cool:.05,sky:.86}},
+ tokyo:{plate:37,turn:0,sun:[-62,9],rig:s(3.4,[1.26,1,.68],1.05,1.52,.0008,{polar:.1}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:.97,cool:.05,sky:.86}},
  // Half past six on the same day in May. The haze has eaten the sun but for a warm light from the right, the flaps in the edge of
  // the roof are open, and the boxes with the floods stand in the gaps before the towers.
  shanghai:{sand:[.76,.67,.62],plate:38,sun:[72,12],rig:s(3.0,[1.13,1,.86],2.6,1.46,.0012,{pale:.35}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.08,cool:.04,sky:.92}},
@@ -244,8 +244,10 @@ export const blueFrom=17.5,duskFrom=19
 export const nights:Record<string,Spot>=Object.fromEntries(lit.map(p=>[p,{plate:11,/* Where the lamps are as bright as in life the lens is shut so far that no star is left. */rig:{sun:0,sky:floods[p]?((floods[p].aim?.[1]??0)>1?.005:.009):.03,haze:.0003,disc:false,polar:0},row:'lamps',/* White lamps take the yellow out by themselves. */sand:floods[p]?.sand??sandTone,...(floods[p]?{floods:floods[p]}:{}),...(floods[p]?.aim?{mood:{aim:floods[p].aim,open:floods[p].open,...(floods[p].white?{white:floods[p].white}:{}),...(floods[p].most?{most:floods[p].most}:{})}}:{})} satisfies Spot]))
 // White metal halide on nearly white sand: in every photograph of the finals it is the brightest thing after the lamps.
 nights.tokyo.sand=[.70,.725,.70]
-// Behind the lamps of the finals the sky is black to the roofs, without the glow of the town.
-nights.tokyo.rig={...nights.tokyo.rig,sky:.0011,polar:-.8}
+// The finals began at seven in the evening on the fourth of August, a quarter of an hour after sunset: a last glow in the north-west
+// between the west stand and the grandstand (photograph 1259), and deep blue above the lamps.
+Object.assign(nights.tokyo,{plate:37,turn:0,sun:[-62,5]})
+nights.tokyo.rig={...nights.tokyo.rig,sky:.48,polar:0}
 // The haze over Shanghai holds a little of the light: 10, 12, 17 in the evening pictures.
 nights.shanghai.rig={...nights.shanghai.rig,sky:.05}
 // Lamps on posts along the road light the middle and leave the banks to themselves.
