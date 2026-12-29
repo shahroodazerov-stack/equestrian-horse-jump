@@ -143,12 +143,17 @@ export const spruce=(g:Tools,x:number,y:number,z:number,h:number,tint?:T.Color|P
 // Mediterranean cypress: a flame, not a cone. Its plumes stand almost upright.
 // One in a tub is a light green beside the old ones of a park: 48,63,26 on the photograph La Baule 0212, where ours was 18,24,7.
 // `wide` under one is a young one from the nursery: thin, uneven, and one looks through it.
-export const cypress=({k,l,r}:Tools,x:number,z:number,h:number,wide=1)=>{
+// `feathery` is the slender juniper in the tubs of La Baule (0212, 0019): wisps no longer than a hand, all on their way up, sky between them, the last
+// ones leaning over.
+export const cypress=({k,l,r}:Tools,x:number,z:number,h:number,wide=1,feathery=false)=>{
  const R=.088*h*wide,q=(b:number)=>R*sin(PI*min(1,.17+.83*b))**.6*(1-.28*b),low=l.low,n=round((low?26:78)*h*wide),turn=r()*6.3,t=.9+.2*r(),loose=wide<1?1.9:1,sunny=h<2.4?2.0:1
- limb(k,M('bark',0x7d6c5c,{wear:.1}),[[x,0,z],[x,.45,z]],h<2.4?.013+.007*h:.035+.012*h,h<2.4?.016:.05,7,{roots:h<2.4?.25:.5});k.turn(inside,[[R*.35,.16],[R*(h<2.4&&wide>=1?.84:.72),h*.25],[R*(h<2.4&&wide>=1?.74:.62),h*.6],[0,h*.93]],x,0,z,{n:8})
+ limb(k,M('bark',0x7d6c5c,{wear:.1}),[[x,0,z],[x,.45,z]],h<2.4?.013+.007*h:.035+.012*h,h<2.4?.016:.05,7,{roots:h<2.4?.25:.5});if(feathery)k.rod(M('bark',0x5d4a38,{wear:.1}),[x,.30,z],[x+.05*h*cos(turn),h*.94,z+.05*h*sin(turn)],.011,.003,5);else k.turn(inside,[[R*.35,.16],[R*(h<2.4&&wide>=1?.84:.72),h*.25],[R*(h<2.4&&wide>=1?.74:.62),h*.6],[0,h*.93]],x,0,z,{n:8})
  // One in a pot stands a metre from the horse. There the sprays are as long as a finger, lie on one another like scales and close over the
  // dark inside. The large ones of a tall tree looked like paper leaves with a hole between them.
- if(!low&&l.fine>.55&&h<2.4&&wide>=1)for(let i=0,m_=round(330*h);i<m_;i++){
+ if(feathery)for(let i=0,m_=low?70:l.fine>.55?round(330*h):round(150*h);i<m_;i++){
+  const b=((i+.5)/m_)**.92,a=i*2.39996+turn+.8*r(),gap=.90+.46*sin(a*2+b*19)+.30*sin(a*3-b*31),deep=r()**1.6,bend=.07*h*max(0,b-.55)**1.4*3,m=.92*R*sin(PI*min(1,.16+.80*b))**.7*(1-.34*b)*gap*(1.06-.70*deep),s=(low?1.5:l.fine>.55?1:1.3)*(.24+.26*r())*(1-.25*b),k_=t*sunny*(.62+.36*r())*(1.05-.42*deep),out=.30+.55*r()*(1-b)
+  l.twig('cypressT',x+m*cos(a)+bend*cos(turn),.12+b*(h-.24-.6*s),z+m*sin(a)+bend*sin(turn),[cos(a)*out+.5*b**3*cos(turn),1,sin(a)*out+.5*b**3*sin(turn)],s,(r()-.5)*1.8,{wide:.52,out:[cos(a),.2,sin(a)],ao:min(1,.58+.22*gap+.26*(1-deep)),sway:.10+.34*b,n:[cos(a)*.85,.35,sin(a)*.85],tint:new T.Color(k_*(1.02+.16*r()),k_*1.02,k_*.94)})
+ }else if(!low&&l.fine>.55&&h<2.4&&wide>=1)for(let i=0,m_=round(330*h);i<m_;i++){
   // Every fifth one lies deeper and is larger, so that no bare dark shows between the others.
   const under=i%5===2,b=(i+.5)/m_,a=i*2.39996+turn+.5*r(),fold=1+.14*sin(a*2.3+b*11)+.09*sin(a*5-b*23),deep=under?1.25:r()**2,m=q(b)*fold*(.98-.26*deep),s=(under?.72:.40+.24*r())*(1-.22*b),y=.07+b*(h-.34*s-.05),k_=t*sunny*(.70+.40*r())*(1.04-.34*deep),out=.22+.75*r()**2-.2*b,e=a+(r()-.5)*1.1,old=r()<.05
   l.twig('cypressT',x+m*.90*cos(a),y,z+m*.90*sin(a),[cos(e)*out,1,sin(e)*out],s,(r()-.5)*1.5,{out:[cos(a),.15,sin(a)],ao:min(1,.62+.40*(fold-.75)+.24*(1-deep)),sway:.14*b+.03,n:[cos(a)*.9,.28,sin(a)*.9],tint:new T.Color(k_*(old?1.5:1+.16*r()),k_,k_*(old?.70:.92))})

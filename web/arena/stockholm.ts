@@ -37,7 +37,7 @@ function* whole(asked:Stage):Generator<undefined,Built,undefined>{
  const over=yard(s,166);fronts(over.k.b,s.low);over.end();yield
  const door=works(s,160,[2048,256]);door.k.shades.push(sky);marathon(door.k);const vine=battlements(door.k);words(door.k);forecourt(door.k);cables(door.k,middle-64,middle+64);const wide=pictures(door.k);door.end('Marathon gate');aside(s).add(vine);yield
  const far=works(s,161,[512,256]),board=towers(far.k,s);far.end('Towers and arches');yield
- const tent=works(s,162,[1024,512]),seats=new Seating(tent.k,s);guests(tent.k,s,seats);const own=corners(tent.k);interview(tent.k);tent.end('The guests');seats.end([0x23262b,0xdedcd4]);yield
+ const tent=works(s,162,[1024,1024]),seats=new Seating(tent.k,s);guests(tent.k,s,seats);const own=corners(tent.k);interview(tent.k);tent.end('The guests');seats.end([0x23262b,0xdedcd4]);yield
  const show=works(s,163,[1024,512]);wallBoards(show.k);bow(show.k);behind(show.k);show.end('The week');yield
  const work=yard(s,164),G:Put[]=[],feet=atWork(work.k,s,G);work.end();gear(s,G);yield
  // 0060, 0061, 0067: the car of whoever gives the prize stands in the ring itself, where this class leaves room for it (stockholm-car.ts).

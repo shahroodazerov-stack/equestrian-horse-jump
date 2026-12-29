@@ -127,7 +127,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  yield
  // ---- both ends of the stand: a big tent with a drawn-up roof, by the gate for the riders who wait, by the castle for a bar
  for(const [x,z,s] of [[63.5,17.5,13],[64.5,-59.5,13]] as const){
-  open(b,x,rise(x,z)-.02,z,PI/2,s,s-1,{...look,h:3.15,rise:5.6,bays:3});for(let i=0;i<(low?10:34);i++){const X=x+(r()-.5)*(s-2),Z=z+(r()-.5)*(s-2);person(X,rise(X,Z),Z,false,r()<.7?-PI/2+(r()-.5):6.3*r())}
+  open(b,x,rise(x,z)-.02,z,PI/2,s,s-1,{...look,h:3.15,rise:5.6,bays:3,welds:true});for(let i=0;i<(low?10:34);i++){const X=x+(r()-.5)*(s-2),Z=z+(r()-.5)*(s-2);person(X,rise(X,Z),Z,false,r()<.7?-PI/2+(r()-.5):6.3*r())}
   for(let i=0;i<4;i++){const X=x+(r()-.5)*(s-3),Z=z+(r()-.5)*(s-3),y=rise(X,Z);b.turn(paint('canvas',0xf0ede4),X,Z,[[.36,y],[.33,y+1.06],[.36,y+1.1],[0,y+1.11]],low?6:12)}
  }
  for(let i=0;i<8;i++){const x=54.6+3.3*(i%2)+r(),z=-48.4-3.3*floor(i/2)+r();parasol(b,x,rise(x,z),z,{...look,size:1.7,shut:r()<.15})}

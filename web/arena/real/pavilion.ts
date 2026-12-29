@@ -6,6 +6,7 @@
 //   peaks(k,{x,z,yaw,long:35,wide:9,eave:2.6,rise:2.6,n:5})
 import * as T from 'three'
 import {pane} from '../../glazing'
+import {roofOver} from '../../people/roofs'
 import {Face,membrane} from '../joinery'
 import {lot} from '../lived'
 import {clear,words} from '../parts'
@@ -20,13 +21,15 @@ export const lining=(c=0x9a9b96)=>paint('canvas',c),within=(c=0xc4c5c0)=>paint('
 // open: nothing. rail: a railing. white: closed cloth. window: cloth with a clear window. glass: panes from the floor.
 // room: panes with a lit room behind. knee: white to the hip, open above it.
 export type Side='open'|'rail'|'white'|'window'|'glass'|'room'|'knee'
+// A side is one of these, or one for each of its bays, seen from outside and beginning on the left.
+export type Bays=Side|readonly Side[]
 export type Tent={
  x:number,z:number,yaw:number,long:number,wide:number,eave:number,rise:number,shape?:'gable'|'arch',
  // Cloth that keeps the light out has a dark inside, and a tent lined with it is a black room with people at its edge.
  inner?:number,
  bay?:number,ground?:number,floor?:number,skirt?:number,deck?:number,
  // Front, the end at +u, back, the end at -u.
- sides?:readonly [Side,Side,Side,Side],
+ sides?:readonly [Bays,Bays,Bays,Bays],
  // The triangle over an end: closed cloth, or panes. And what is written there: [end, text, height, colour, face].
  gable?:readonly [('white'|'glass'|'open')?,('white'|'glass'|'open')?],sign?:{end:1|-1,text:string,h:number,wide:number,face:string,ink:string,up?:number,draw?:(c:CanvasRenderingContext2D,w:number,h:number)=>void}[],
  // tones: cloths of different age, one picked for every bay and slope of the roof. tied: a pair of white curtains at every post of the front.
@@ -44,6 +47,7 @@ const crease=(i:number,s:number,t:number,k:number)=>{const a=lot([i,t>0?1:2,5],6
 export function pavilion(k:Works,p:Tent){
  const {b,low}=k,y=(p.ground??0)+(p.floor??0),f=new Face(b,p.x,y,p.z,p.yaw),L=p.long/2,W=p.wide/2,n=max(1,round(p.long/(p.bay??5))),w=p.long/n,h=profile(p),C=cloth(p.roof),A=alloy(),over=p.over??.12,E=p.eave
  const sides=p.sides??['white','white','white','white'],arch=p.shape==='arch'
+ if(p.under??true)roofOver(k.stage.sc,p.x,p.z,p.yaw,L+over,W+over,y+E)
  // The roof. Between two frames the cloth lies a hand lower, and every frame shows as a seam.
  const F=low?0:p.folds??0,sag=low?0:.05*(1+.5*F),nu=low?n:n*(F?22:4),skin=(from:number,to:number,rows:number)=>{
   const lie=(u:number,t:number,lift:number):P3=>{const q=u*n,i=Math.floor(min(q,n-1e-6)),s=q-i,d=sag*sin(PI*s)**.8*(1-t**4)+(F?crease(i,s,t,F):0);return f.at(-L-over+(2*L+2*over)*u,E+h(min(1,abs(t)))-(abs(t)>1?(abs(t)-1)*p.rise*(arch?1.6:1):0)-d+lift,W*t)},P=(u:number,v:number)=>lie(u,from+(to-from)*v,0)
@@ -84,10 +88,10 @@ export function pavilion(k:Works,p:Tent){
  // Eave rails with the gutter cloth hung in them.
  for(const s of [-1,1]){f.box(white(),-L,L,E-.16,E+.05,s<0?-W-.03:W,s<0?-W:W+.03);if(!low)b.pipe(white(),[f.at(-L-over,E-over*p.rise/W-.02,s*(W+over)),f.at(L+over,E-over*p.rise/W-.02,s*(W+over))],.028,6)}
  // Walls. g looks out of a side, half is half its length, tops give the height over u.
- const wall=(g:Face,half:number,kind:Side,bays:number)=>{
+ const wall=(g:Face,half:number,row:Bays,bays:number)=>{
   const d=2*half/bays,H=E-.14
   for(let i=0;i<bays;i++){
-   const a=-half+i*d+.07,c=a+d-.14,mid=(a+c)/2
+   const kind=typeof row==='string'?row:row[i%row.length],a=-half+i*d+.07,c=a+d-.14,mid=(a+c)/2
    if(kind==='white'||kind==='window'){
     g.sheet(C,a-.07,.02,c+.07,H,-.02,'v');b.quad(within(p.inner),g.at(c+.07,.02,-.04),g.at(a-.07,.02,-.04),g.at(a-.07,H,-.04),g.at(c+.07,H,-.04),g.way(0,1))
     if(kind==='window'){
@@ -122,7 +126,7 @@ export function pavilion(k:Works,p:Tent){
   // Cloth in a gable is held by the posts behind it: between two of them it hangs a little in or out, each bay in its own way, it is lapped at
   // every post and once between, and its foot has a hem. A white end without any of that is a sheet of paper.
   const sewn=kind==='white'&&!low;if(sewn){
-   const bay=(u:number)=>min(across-1e-6,max(0,u*across)),lie=(u:number,v:number,lift=0):P3=>{const q=-1+2*u,i=Math.floor(bay(u)),c=bay(u)-i,H=hp(q)-E,a=.11*(lot([i,s,round(p.x)],3)-.38),r=.010*sin(u*across*19+i)*(1-v)**3*min(1,H/.8);return g.at(W*q,E+H*v,-.01+lift+min(1,H/1.4)*(a*sin(PI*c)**.7*(4*v*(1-v))**.6+r))}
+   const bay=(u:number)=>min(across-1e-6,max(0,u*across)),lie=(u:number,v:number,lift=0):P3=>{const q=-1+2*u,i=Math.floor(bay(u)),c=bay(u)-i,H=max(.02,hp(q)-E),a=.11*(lot([i,s,round(p.x)],3)-.38),r=.010*sin(u*across*19+i)*(1-v)**3*min(1,H/.8);return g.at(W*q,E+H*v,-.01+lift+min(1,H/1.4)*(a*sin(PI*c)**.7*(4*v*(1-v))**.6+r))}
    const dim=(k:number)=>cloth(new T.Color(p.roof??0xf3f3ef).multiplyScalar(k).getHex()),lap=(u:number,wide:number,k:number)=>membrane(b,dim(k),(a,v)=>lie(u+(a-.5)*wide/(2*W),.01+.98*v,.007),1,6)
    membrane(b,C,(u,v)=>lie(u,v),across*8,6);for(let i=0;i<across;i++){if(i)lap(i/across,.10,.74);lap((i+.5+.06*(lot([i,s,4],2)-.5))/across,.06,.84)}
    for(let i=0;i<across;i++)membrane(b,dim(.80),(u,v)=>{const q=(i+.01+.98*u)/across;return lie(q,min(.9,.09/max(.1,hp(-1+2*q)-E))*v,.008)},6,1)
@@ -140,7 +144,7 @@ export function pavilion(k:Works,p:Tent){
  if(p.floor){const S=paint('timber',p.skirt??0xe9e7df);f.box(S,-L-.06,L+.06,-p.floor,-.04,-W-.06,W+.06,'bt');f.box(paint('timber',p.deck??0x8d8a83),-L-.08,L+.08,-.05,0,-W-.08,W+.08,'b')}
  else if(p.deck!==undefined)f.box(paint('timber',p.deck),-L,L,0,.06,-W,W,'b')
  // Light under it: what comes in through the open sides, and a little through the cloth.
- const gone=(kind:Side)=>kind==='open'||kind==='rail'?1:kind==='knee'||kind==='glass'||kind==='room'?.62:kind==='window'?.25:.04,through=sides.map(gone),c=cos(p.yaw),s=sin(p.yaw)
+ const gone=(kind:Side)=>kind==='open'||kind==='rail'?1:kind==='knee'||kind==='glass'||kind==='room'?.62:kind==='window'?.25:.04,through=sides.map(q=>typeof q==='string'?gone(q):q.reduce((a,x)=>a+gone(x),0)/q.length),c=cos(p.yaw),s=sin(p.yaw)
  k.shades.push((X,Y,Z,ny)=>{
   const dx=X-p.x,dz=Z-p.z,u=c*dx-s*dz,o=s*dx+c*dz;if(abs(u)>L-.005||abs(o)>W-.005||Y<y-.02)return
   const top=y+E+h(abs(o)/W);if(Y>top+.3||Y>top-.12&&ny>.02)return
