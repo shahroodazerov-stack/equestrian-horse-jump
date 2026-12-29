@@ -18,6 +18,8 @@ export type MastPlan={
  // Diameter at the foot and under the head.
  foot?:number,neck?:number
  colour?:number
+ // Paint on parts of a tube: from and to as shares of its height.
+ bands?:readonly (readonly [from:number,to:number,colour:number])[]
  // Colour of the frame that carries the lamps, if it is not that of the pole.
  frame?:number
  // Lamps across and up. gap is the distance between them, size the width of one.
@@ -90,6 +92,7 @@ export function buildMast(b:Body,g:Lens,k:MastPlan,low:boolean,up=b){
   const R=(y:number)=>(foot+(neck-foot)*y/neckY)/2
   if(k.pole==='square')b.bar(skin,at(0,.2,0),at(0,neckY,0),foot*.8,foot*.8)
   else b.turn(skin,k.x,k.z,[[R(0),G+.26],[R(neckY*.5),G+neckY*.5],[R(neckY),G+neckY],[0,G+neckY+.03]],n)
+  for(const [u,v,c] of k.bands??[])b.turn(paint('steel',c),k.x,k.z,[[R(neckY*u)+.006,G+neckY*u],[R(neckY*v)+.006,G+neckY*v]],n)
   if(!low){
    b.turn(skin,k.x,k.z,[[R(0),G+.27],[foot*.92,G+.28],[foot*.92,G+.32],[R(0),G+.33]],n)
    for(let i=0;i<10;i++){const a=2*PI*i/10+.2;b.slab(zinc(),k.x+foot*.8*sin(a),G+.36,k.z+foot*.8*cos(a),.05,.1,.05,'b')}

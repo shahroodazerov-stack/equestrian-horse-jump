@@ -128,7 +128,7 @@ export const treadShader=`
    else if(kind<.96-.20*tread.w)hole=smoothstep(wide,-wide,abs(u.y)+rag*.6-(.62+.22*u.x)*smoothstep(-2.6-deep,-.2,u.x))*smoothstep(1.02+wide,.92-wide,u.x+.3*u.y*u.y+rag*.4)*smoothstep(-2.4-deep,-1.2,u.x+rag*2.);
    // The whole sod went.
    else hole=smoothstep(1.02+wide,.92-wide,length((u+vec2(.35,0.))*vec2(.62-.15*deep,.92))+rag*.85);
-   float lip=exp(-pow((r-1.22)/(.15+soft),2.))*smoothstep(.10,.8,u.x+rag)*step(.66-.34*tread.w,kind);
+   float lip=exp(-pow((r-1.20+rag*.42)/(.15+soft),2.))*smoothstep(.10,.8,u.x+rag)*step(.66-.34*tread.w,kind);
    // Behind it lies what it threw, earth upwards.
    vec2 e=(u+vec2(2.15+.5*q.y,(q.z-.5)*1.6))*vec2(1.35,1.15+.8*q.w);float clod=.8*smoothstep(1.+wide,.80-wide,length(e)+rag*1.3)*step(.86-.2*tread.w,kind);
    vec2 out_=normalize(d+1e-5),toSun=turfSun.xy/max(length(turfSun.xy),1e-3);float edge=smoothstep(.02,.35,hole)*smoothstep(1.,.55,hole);

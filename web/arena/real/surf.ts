@@ -21,6 +21,8 @@ export type Coast={
  at:number,lean:number,level:number,
  // Metres off the beach where the first and the last bar lie, how high a good wave is before it falls, and seconds from one to the next.
  bars:readonly [number,number],high:number,every:number,
+ // Lowers the height from which a wave already falls on the outer bar, 0 to .3. With wind off the sea ten of them lie there at a time.
+ often?:number,
  // How far along the beach it reaches on either side, from which z.
  mid:number,long:number,
  // Freighters that wait or pass outside, small under the edge of the sky: which way (degrees from straight out, towards the gate), how long,
@@ -92,10 +94,10 @@ export function surf(sc:T.Object3D,o:Coast,low:boolean){
     float offAt(float z,float n){float D=(n*${f(o.every)}-time)*${f(pace)};D+=9.*(n1(z*.011+n*5.3)-.5)+3.2*(n1(z*.043+n*2.1)-.5)+.8*(n1(z*.17+n)-.5);return D;}
     // Height, how far the lip has gone over, how far it has fallen into white water.
     vec3 lifeOf(float D,float z,float n){
-     float set_=.62+.55*h1(n*3.7),own=set_*(.42+.95*n1(z*.017+n*7.7)*(.55+.6*n1(z*.061+n*1.9))),big=smoothstep(.62,.80,own),b0=${f(o.bars[0])}+16.*(own-.7),b1=${f(o.bars[1])}+14.*(own-.55);
+     float set_=.62+.55*h1(n*3.7),own=set_*(.42+.95*n1(z*.017+n*7.7)*(.55+.6*n1(z*.061+n*1.9))),big=smoothstep(${f(.62-(o.often??0))},${f(.80-(o.often??0))},own),b0=${f(o.bars[0])}+16.*(own-.7),b1=${f(o.bars[1])}+14.*(own-.55);
      float up=mix(.30,1.,smoothstep(b0+46.,b0+2.,D)),first=big*smoothstep(b0,b0-13.,D),again=smoothstep(b1+15.,b1+1.,D),last=smoothstep(b1,b1-9.,D);
      float h=own*(up*(1.-.48*first)*mix(1.,mix(.78,1.,again),1.-big)+.20*first*again)*(1.-.72*last*smoothstep(b1-4.,2.,D))*smoothstep(-1.5,4.,D)*smoothstep(${f((fronts-1)*apart)},${f((fronts-1)*apart-22)},D);
-     float curl=max(big*smoothstep(b0+3.5,b0-3.,D)*smoothstep(b1+22.,b1+34.,D),smoothstep(b1+3.,b1-2.5,D)),roll=max(big*smoothstep(b0-1.,b0-7.,D)*smoothstep(b1+14.,b1+30.,D),smoothstep(b1-1.,b1-6.,D));
+     float curl=max(big*smoothstep(b0+3.5,b0-3.,D)*smoothstep(b1+10.,b1+18.,D),smoothstep(b1+3.,b1-2.5,D)),roll=max(big*smoothstep(b0-1.,b0-7.,D)*smoothstep(b1+4.,b1+13.,D),smoothstep(b1-1.,b1-6.,D));
      // No crest is drawn with a ruler: every few steps along the beach it stands a hand higher or lower.
      h*=1.+(1.-.6*roll)*(.62*(n1(z*.31+n*3.1+time*.05)-.5)+.34*(n1(z*.93+n*1.7-time*.11)-.5)+.14*(n1(z*2.7+n*4.3)-.5));
      return vec3(${f(o.high)}*h,curl,roll);
@@ -142,9 +144,10 @@ export function surf(sc:T.Object3D,o:Coast,low:boolean){
      float foam=smoothstep(1.04-.94*much,1.22-.76*much,net+.12*(grain-.5));
      // And what it has left on the water lies where it fell, and tears open the longer it lies.
      float left=max(roll,.55*curl)*(1.-smoothstep(-1.,2.,v)*(1.-roll*.6))*smoothstep(-6.,-1.5,v);vec2 k=q*vec2(.115,.085)+.10*vec2(texture2D(lace,q*.021+time*.006).b,texture2D(lace,q*.023-time*.005+.4).b);
-     float web=texture2D(lace,k).r*.55+texture2D(lace,k*vec2(2.7,2.2)+.2).r*.36+texture2D(lace,q*.019).b*.30;float trail=smoothstep(1.06-.70*left,1.20-.62*left,web)*step(.001,left)*.92;foam=max(foam,trail);
+     float web=texture2D(lace,k).r*.55+texture2D(lace,k*vec2(2.7,2.2)+.2).r*.36+texture2D(lace,q*.019).b*.30;float trail=smoothstep(1.06-${f(.70+1.3*(o.often??0))}*left,1.20-${f(.62+1.3*(o.often??0))}*left,web)*step(.001,left)*.92;foam=max(foam,trail);
      float lump=texture2D(lace,w*.7+vec2(0.,.02)).b-texture2D(lace,w*.7+vec2(.03,.09)).b,hollow=smoothstep(5.,6.4,v)*smoothstep(8.2,6.8,v),day=clamp(.62+.40*max(0.,dot(n,sun))+1.2*lump,.42,1.12)*(1.-.40*hollow*(1.-.5*roll));
-     vec3 white=vec3(.84,.865,.87)*(key*max(.25,sun.y)*1.05*day+fill*(1.-.38*hollow)*(.82+.6*lump))*.3183*(.94+.30*net);col=mix(col,white,foam);
+     // Late in the day the sun looks straight at the front of white water: it is the lightest thing on the beach then, lighter than the sand.
+     vec3 white=vec3(.84,.865,.87)*(key*mix(max(.25,sun.y),max(0.,dot(n,sun)),.6)*1.05*day+fill*(1.-.38*hollow)*(.82+.6*lump))*.3183*(.94+.30*net);col=mix(col,white,foam);
      // The foot dissolves into lace, and the back sinks into the sea.
      float bubble=texture2D(lace,vec2(x*.55,s*.55-time*.10)).r*.6+texture2D(lace,vec2(x*1.7,s*1.7-time*.16)).r*.4,own=smoothstep(.2,2.4,v)*smoothstep(.16,.46,H)*mix(.92,.72,clear),cover=mix(own,1.,foam);
      cover*=mix(smoothstep(8.,6.9,v),1.,foam*.6)*smoothstep(-.02,.20,(7.96-v)*mix(.9,.42,roll)-roll*.85*(1.-bubble))*smoothstep(.03,.10,H);if(roll>.3&&v>0.)cover*=mix(1.,smoothstep(.10,.40,net+.62*(1.-smoothstep(5.5,8.,v))),roll*.9);

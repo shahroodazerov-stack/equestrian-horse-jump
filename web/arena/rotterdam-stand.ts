@@ -34,7 +34,7 @@ export function grandstand(stage:Stage,cloth:Cloths){
   const m=round(l/gap);for(let i=1;i<m;i++){const o=at(i/m,0);for(const [x,z] of [[dx*.007,dz*.007],[-dz*.032,dx*.032]])b.leaf(dark,[o[0]-x,o[1]+.10,o[2]-z],[o[0]+x,o[1]+.10,o[2]+z],[o[0]+x,o[1]+h,o[2]+z],[o[0]-x,o[1]+h,o[2]-z],[0,1,0])}}
  rail([X0+.05,W+.04,-.09],[X1-.05,W+.04,-.09],1.2)
  // ---- the seats. The white box takes the place of four rows in the middle.
- const BX=3.52,BJ=4;t.rows({edges:[X0,...aisles,X1],aisle:1.15,gap:low?1.04:.52,tier:{z:Z(0),y:Y0,rows,tread,rise},cuts:[{x0:-BX,x1:BX,from:BJ,to:rows-1}],colour:(x,j)=>(floor(x*1.9)*5+j*11)%23===0?0xb4b8ba:SEAT,full:(x,j)=>j<1?.86:.94,hoops:0,ends:false,deck:0xbab6ac})
+ const BX=3.52,BJ=4;t.rows({edges:[X0,...aisles,X1],aisle:1.15,gap:low?1.04:.52,tier:{z:Z(0),y:Y0,rows,tread,rise},cuts:[{x0:-BX,x1:BX,from:BJ,to:rows-1}],colour:(x,j)=>(floor(x*1.9)*5+j*11)%23===0?0xb4b8ba:SEAT,shell:true,full:(x,j)=>j<1?.86:.94,hoops:0,ends:false,deck:0xbab6ac})
  for(const x of aisles)if(!low)for(let j=1;j<rows-1;j+=1)t.hoop(x+(abs(x)<5?(x<0?-.45:.45):0),Y0+j*rise,Z(j)-.12,Y0+(j+1)*rise,Z(j+1)-.08)
  {const z=Z(BJ)+.02,y=Y0+rise*(BJ-1),h=F-y;tint(1);b.quad(white,[-BX,y,z],[BX,y,z],[BX,y+h,z],[-BX,y+h,z],[1,0,0]);for(const s of [-1,1])b.quad(white,...(s>0?[[BX,y,z],[BX,y,Zb],[BX,F,Zb],[BX,F,z]]:[[-BX,y,Zb],[-BX,y,z],[-BX,F,z],[-BX,F,Zb]]) as [P3,P3,P3,P3]);b.hue=undefined
   b.slab(concrete,0,F-.02,(z+Zb)/2,2*BX+.12,.10,z-Zb+.08,'b',[1,0,0]);t.guard([-BX,F+.03,z-.05],[BX,F+.03,z-.05],1.12,{bars:low?9:.12,every:1.75});for(const s of [-1,1])t.guard([s*BX,F+.03,z-.05],[s*BX,F+.03,Zb+.1],1.12,{bars:low?9:.12,every:1.7})
@@ -115,6 +115,6 @@ export function grandstand(stage:Stage,cloth:Cloths){
  b.quad(boards,[half,0,back],[-half,0,back],[-half,R+.2,back],[half,R+.2,back],[1,0,0]);b.quad(white,[-half,0,-12.62],[half,0,-12.62],[half,F,-12.62],[-half,F,-12.62],[1,0,0])
  void alu
  // Under the balcony it is always dusk, and under the roof the light comes in from the ring.
- t.end((x,y,z,nx,ny)=>{void x;void nx;if(z>-1.7)return y>R-.2?.62:1;const deep=max(0,min(1,(-z-1.7)/9.5));if(y>U-.9&&y<R+.2)return .80-.26*deep+(ny<-.5?-.04:0);if(y>=F-.3&&z<-8)return 1-.10*min(1,(-8-z)/4.5);return y>W-.1?.86-.22*deep:.9})
+ t.shells();t.end((x,y,z,nx,ny)=>{void x;void nx;if(z>-1.7)return y>R-.2?.62:1;const deep=max(0,min(1,(-z-1.7)/9.5));if(y>U-.9&&y<R+.2)return .80-.26*deep+(ny<-.5?-.04:0);if(y>=F-.3&&z<-8)return 1-.10*min(1,(-8-z)/4.5);return y>W-.1?.86-.22*deep:.9})
  glazing(stage.sc,rooms,false,false,'Rooms of the stand',false,.10,{line:.088,far:[.15,.18,.115]});rooms.removeFromParent()
 }

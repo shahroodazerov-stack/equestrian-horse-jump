@@ -7,7 +7,7 @@ import {stops} from '../../content/circuit'
 import {identities} from './identity'
 import {along,type Body,type P3} from './body'
 import type {Face} from './joinery'
-import {ageing,habit,paint,type Habit} from './surfaces'
+import {ageing,habit,paint,type Habit,looksOver} from './surfaces'
 
 const {sin,cos,PI,abs,max,min,round,floor,hypot}=Math
 type M=T.Material
@@ -16,12 +16,12 @@ const usual:Omit<Habit,'low'>={body:1,age:.7,sag:.05,box:.05,wash:0,cool:0,dish:
 const habits:Record<string,Partial<Habit>>={
  dublin:{age:.95,sag:.06,box:.07,dish:.03},vejer:{airs:.05,age:.8,sag:.09,box:.10,wash:.06,cool:.03,dish:.03},cascais:{airs:.04,age:.8,sag:.07,box:.08,wash:.04,cool:.04},ramatuelle:{airs:.045,thin:.7,age:.85,sag:.1,box:.10,wash:.07,dish:.02},
  monaco:{airs:.035,age:.6,sag:.03,box:.09,wash:.03,cool:.06,awn:.08,cloth:[0xc0202c,0xf1e6cf,0x3d6b74]},rome:{age:.85,sag:.08,box:.05,cool:.02},rio:{age:.9,wash:.07,cool:.12},mexico:{age:.8,wash:.04,cool:.03},newyork:{age:1,cool:.13},miami:{age:.6,cool:.10},stockholm:{airs:.035,age:.9,sag:.04},
- hamburg:{age:.8,sag:.09,box:.12},rotterdam:{age:.5,sag:.02,box:0},stgallen:{age:.75,sag:.07,box:.12},london:{airs:.04,age:.9,sag:.05,box:.09},versailles:{age:.6,sag:.02,box:0},chantilly:{age:.6,sag:.02,box:0},
+ hamburg:{age:.8,sag:.09,box:.12},rotterdam:{age:.5,sag:.02,box:0},stgallen:{age:.75,sag:.07,box:.12},london:{airs:.04,age:.9,sag:.05,box:.09},versailles:{age:.6,sag:.02,box:0},chantilly:{thin:.6,age:.6,sag:.02,box:0},
  doha:{airs:.03,age:.25,sag:0,box:0},shanghai:{age:.35,sag:0,box:0},glass:{body:0,age:.35,sag:0,box:0},hall:{body:0,age:.15,sag:0,box:0},alula:{age:.6,sag:0,box:0},tokyo:{age:.6,sag:0,box:0},falsterbo:{airs:.045,age:.95,sag:.07,box:.06},sydney:{age:1,sag:.07},
  wellington:{age:.35,sag:.02},labaule:{age:.6,sag:.02,box:0},barcelona:{airs:.03,age:.6,box:.04},athens:{age:.7},hickstead:{age:.9,sag:.08,box:.12},calgary:{age:.75,sag:.05,box:.08},aachen:{age:.4,sag:0,box:0}}
 let here=0
 export const site=()=>here
-export function live(site:number,low:boolean){here=site;const s=stops[site];ageing({...usual,...habits[s?.place??s?.scene??'']??{},low})}
+export function live(site:number,low:boolean){if(here!==site)looksOver();here=site;const s=stops[site];ageing({...usual,...habits[s?.place??s?.scene??'']??{},low})}
 
 // One lot out of [0,1) for a spot.
 export const lot=(p:P3,k=0)=>{const s=sin(p[0]*12.9898+p[1]*39.346+p[2]*78.233+k*21.17)*43758.5453;return s-floor(s)}

@@ -132,9 +132,16 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
  }
 }
 
+// While a picture is drawn, the big surfaces have only the triangles that its own lens sees. Whoever looks another way in the middle of it, such as a pond
+// that takes a picture of what stands round it, gets them whole: with the sky cut to the view of the rider, water mirrored a black one.
+const cut=new Set<{mesh:T.Mesh,source:T.BufferGeometry}[]>()
+export function whole(draw:()=>void){
+ const kept=[...cut].flat().map(({mesh,source})=>{const was={mesh,geometry:mesh.geometry,visible:mesh.visible};mesh.geometry=source;mesh.visible=true;return was})
+ try{draw()}finally{for(const {mesh,geometry,visible} of kept){mesh.geometry=geometry;mesh.visible=visible}}
+}
 export function surfaceView(){
  const cache=new WeakMap<T.BufferGeometry,ReturnType<typeof strips>>()
- const undo:{mesh:T.Mesh,source:T.BufferGeometry}[]=[]
+ const undo:{mesh:T.Mesh,source:T.BufferGeometry}[]=[];cut.add(undo)
  const clip=new T.Matrix4(),frustum=new T.Frustum()
  function selectMesh(mesh:T.Mesh,matrix:T.Matrix4,step?:number,sun?:T.Frustum){
   // The engine chooses among its pieces by itself.

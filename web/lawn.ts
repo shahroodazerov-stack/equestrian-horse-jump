@@ -100,7 +100,7 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
  const centre=new T.Vector2(),pix={value:.001},mat=new T.MeshLambertMaterial({side:T.DoubleSide});centres.push(centre)
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,site.uniforms,{centre:{value:centre},steps:{value:steps},toSun:{value:sun.clone().normalize()},pix})
-  shader.vertexShader=`attribute vec4 root;uniform vec2 centre;uniform float pix;uniform vec4 steps[${prints}];varying vec3 lawnBase;varying float bladeUp,bladeSide,bladeFar;
+  shader.vertexShader=`attribute vec4 root;uniform vec2 centre;uniform float pix;uniform vec3 toSun;uniform vec4 steps[${prints}];varying vec3 lawnBase;varying float bladeUp,bladeSide,bladeFar,bladeBack;
    ${site.declare}
   `+shader.vertexShader.replace('#include <beginnormal_vertex>',`
    float span=${span.toFixed(1)};vec2 at=root.xy+span*floor((centre-root.xy)/span+.5);vec2 away=at-centre;
@@ -123,18 +123,23 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
    bladeFar=smoothstep(3.5,10.,far_);
    lawnBase*=mix(mix(vec3(.78,.91,.92),vec3(1.18,1.07,.92),h_.y)*${blades<8&&!low?'(.42+1.02*h_.z*h_.z+.2*h_.z)':'(.68+.60*h_.z)'},vec3(.88+.14*h_.z),.85*bladeFar);
    lawnBase=mix(lawnBase,dot(lawnBase,vec3(.3,.6,.1))*vec3(2.05,1.62,.78),dead);lawnBase*=1.-.35*load;
-   vec3 N_=normalize(cross(T_,W_));N_*=N_.y<0.?-1.:1.;vec3 objectNormal=normalize(N_*.55+vec3(0.,.75,0.)+W_*position.x*.30);
+   // Against the sun the ground they stand on is lit through its leaves. The last blades before it were black ticks on that.
+   bladeBack=1.+max(0.,-dot(normalize(look_e.xz+1e-4),toSun.xz))*(1.-look_e.y*look_e.y)*mix(.10,.85,smoothstep(4.2,8.,far_));
+   vec3 N_=normalize(cross(T_,W_));N_*=N_.y<0.?-1.:1.;
+   // Leaves that the mower laid towards a low sun lie in light all the same: it comes through them, and from those beside them. By
+   // their angle alone one stripe of the mower was black and the next one yellow.
+   float r_=toSun.y/max(length(toSun.xz),.05),even_=mix(min(1.,.1+r_),1.,turfCalm);N_.xz*=min(1.,.12+.72*r_)*even_;vec3 objectNormal=normalize(N_*.55+vec3(0.,.75,0.)+W_*position.x*.30*even_);
   `).replace('#include <begin_vertex>','vec3 transformed=made;')
-  shader.fragmentShader='varying vec3 lawnBase;varying float bladeUp,bladeSide,bladeFar;uniform vec3 toSun;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+  shader.fragmentShader='varying vec3 lawnBase;varying float bladeUp,bladeSide,bladeFar,bladeBack;uniform vec3 toSun;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
    // The feet stand in the shade of the others, the tips in the sun.
    diffuseColor=vec4(lawnBase*${low?'mix(.66,1.00,bladeUp)':blades<8?'mix(mix(.80,2.05,smoothstep(0.,.7,bladeUp))*vec3(1.02,.98,1.34),vec3(mix(.92,1.18,bladeUp)),.85*bladeFar)':'mix(.36,2.02,smoothstep(0.,.85,bladeUp))*vec3(.98,.97,1.27)'},1.);
   `).replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
   .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
    float through=pow(max(0.,dot(normalize(vViewPosition),-normalize((viewMatrix*vec4(toSun,0.)).xyz))),2.5);
-   reflectedLight.directDiffuse*=vec3(1.)+through*bladeUp*(1.-.7*bladeFar)*vec3(.80,.72,.24);reflectedLight.indirectDiffuse*=${low?'.45+.6*bladeUp':'.58+.66*bladeUp'};
+   reflectedLight.directDiffuse*=vec3(bladeBack)+through*bladeUp*(1.-.7*bladeFar)*vec3(.80,.72,.24);reflectedLight.indirectDiffuse*=${low?'.45+.6*bladeUp':'.58+.66*bladeUp'};
   `)
  }
- mat.customProgramCacheKey=()=>'show-blades-'+site.key+blades+low
+ mat.customProgramCacheKey=()=>'show-blades4-'+site.key+blades+low
  const m=new T.Mesh(geo,mat);m.name='Standing blades';m.frustumCulled=false;m.renderOrder=3;m.receiveShadow=true;m.castShadow=false;m.userData.noShadow=true
  dots(m,pix)
  sc.add(m);meshes.push(m)

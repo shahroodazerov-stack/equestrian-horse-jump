@@ -185,14 +185,14 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:T.Color,low:
      vec3 day=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.004));
      reflectedLight.directDiffuse*=1.-f;reflectedLight.indirectDiffuse*=1.-f;
      // Clouds and the ribs of a roof are too soft in the probe to be seen in a tray: what is light and
-     // what is dark up there is drawn out, the blue held back, and low down stand the stand and the hedge.
+     // what is dark up there is drawn out, the blue held back (under a roof nearly all of it), and low down stand the stand and the hedge.
      vec2 up_=r.xz/(r.y+.15);float at_=6.3*fract(vSurf.w*.13),high=.5+.27*sin(up_.x*1.3+2.1*sin(up_.y*.8+at_))+.23*sin(up_.y*2.1-1.6*sin(up_.x*1.1+at_));
      // However bright the day, a tray never shines like paper.
-     vec3 sky=reflectedLight.indirectSpecular*16.;sky/=1.+dot(sky,vec3(.2126,.7152,.0722))/(dot(day,vec3(.2126,.7152,.0722))*(.055+.5*f)+.02);sky=mix(vec3(dot(sky,vec3(.2126,.7152,.0722))),sky,.16)*mix(.32,1.9,smoothstep(.22,.80,high))*mix(.30,1.,smoothstep(.12,.36,r.y));reflectedLight.indirectSpecular=mix(sky,seen*day*1.7*f,cover);reflectedLight.directSpecular*=1.-cover;
+     vec3 sky=reflectedLight.indirectSpecular*16.;sky/=1.+dot(sky,vec3(.2126,.7152,.0722))/(dot(day,vec3(.2126,.7152,.0722))*(.055+.5*f)+.02);sky=mix(vec3(dot(sky,vec3(.2126,.7152,.0722))),sky,${neat<1?'.16':'.52'})*mix(.32,1.9,smoothstep(.22,.80,high))*mix(.30,1.,smoothstep(.12,.36,r.y));reflectedLight.indirectSpecular=mix(sky,seen*day*1.7*f,cover);reflectedLight.directSpecular*=1.-cover;
     }
    }`)
  }
- m.customProgramCacheKey=()=>'craft'+Number(low)+Number(!!art)
+ m.customProgramCacheKey=()=>'craft'+Number(low)+Number(!!art)+Number(neat<1)
  return m
 }
 const kept=new Map<string,T.MeshStandardMaterial>()
