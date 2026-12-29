@@ -77,7 +77,7 @@ const door=(k:Work,f:Face,o:Opening,T:Paint)=>{
 }
 // One house. The face stands at the foot of its front wall, in the middle; the house lies behind it.
 export function cabin(k:Work,f:Face,o:Cabin){
- const {b,low}=k,s0=o.seed??round(abs(f.x*3+f.z*7)),r=(i:number,j:number)=>lot([s0,i,j+77]),up=o.lift??0,foot=o.foot??.16,H=o.h,T=paint('steel',o.trim??0xe6e6e1),M=paint(o.skin==='boards'?'timber':o.skin==='plaster'?'render':'sheet',o.wall)
+ const {b,low}=k,s0=o.seed??round(abs(f.x*3+f.z*7)),r=(i:number,j:number)=>lot([s0,i,j+77]),up=o.lift??0,foot=o.foot??.16,H=o.h,T=paint('steel',o.trim??0xe6e6e1),M=paint(o.skin==='boards'?'timber':o.skin==='plaster'?'render':o.skin==='panels'?'steel':'sheet',o.wall)
  const g=up?new Face(b,...f.at(0,up,0),f.yaw):f
  if(up){for(const x of [-o.w/2+.25,0,o.w/2-.25])for(const q of [-.25,-o.d+.25])f.box(paint('concrete',0x9b978e),x-.2,x+.2,0,up,q-.2,q+.2,'b');f.box(paint('fibre',0x2c2e2e),-o.w/2+.1,o.w/2-.1,up*.35,up,-o.d+.1,-.1,'b')}
  const walls:[Face,number,readonly Opening[]][]=[[g,o.w,o.front??[]],[g.turned(0,0,-o.d,PI),o.w,o.back??[]],[g.turned(o.w/2,0,-o.d/2,PI/2),o.d,o.right??[]],[g.turned(-o.w/2,0,-o.d/2,-PI/2),o.d,o.left??[]]]
