@@ -260,7 +260,7 @@ nights.sydney.sand=[.66,.60,.49]
 nights.sydney.rig={...nights.sydney.rig,sky:.005}
 // White lamps on the sand of Barcelona: 201, 196, 161 in the middle of 26 pictures of the final, by day 218, 202, 176.
 // Over the roofs of the club the sky is black by half past nine; the crowd on the blue shells has the masts in the face (0001, 0010, 0337).
-nights.barcelona={plate:33,turn:0,crowd:1.5,glow:[128,8],sun:[128,8],sand:[.765,.79,.62],rig:{sun:0,sky:.17,haze:.0004,disc:false,pale:.2},row:'blue',mood:{most:1.4,open:.61,fill:.24,contrast:1.12,sky:.10},floods:floods.barcelona}
+nights.barcelona={plate:33,turn:0,crowd:1.4,glow:[128,8],sun:[128,8],sand:[.85,.91,.76],rig:{sun:0,sky:.17,haze:.0004,disc:false,pale:.2},row:'blue',mood:{most:1.4,open:.61,fill:.24,contrast:1.12,sky:.10},floods:floods.barcelona}
 // Cascais rides on the Saturday from nine, and in June the last light stands over the Atlantic until ten: a clear sky, deep blue down to a pale
 // rim behind the stand, and the pines black before it. The lens is shut for the lamps: white troughs lie at 215 and the lawn at 129, 147, 80
 // in four photographs, and with the lens wide open the lawn was as yellow as a lemon.
@@ -268,7 +268,7 @@ nights.cascais={plate:33,turn:0,crowd:1.38,glow:[128,8],sun:[128,8],rig:{sun:0,s
 // Monaco rides its Grand Prix half an hour after the sun has gone behind the Tete de Chien. In the photographs of those evenings the sky is
 // deep blue with the last light under thin cloud over the hill, the town a dark slope full of windows, and the ring the only bright thing.
 // The public at the wall and in the stands wears white and has the masts full in the face: 225 in a shirt, 190 on a forehead (0059).
-nights.monaco={plate:62,turn:0,crowd:1.75,sun:[124,10],sand:[.80,.80,.635],dusk:true,rig:{sun:0,sky:.50,haze:.0004,disc:false,pale:.3},row:'blue',mood:{most:1.4,open:.62,fill:.26,contrast:1.12,sky:.28,balance:[.955,1,1.05],canopy:[2.6,2.8,2.6,.02]},floods:floods.monaco}
+nights.monaco={plate:62,turn:0,crowd:1.75,sun:[124,10],sand:[.80,.80,.635],dusk:true,rig:{sun:0,sky:.50,haze:.0004,disc:false,pale:.66},row:'blue',mood:{most:1.4,open:.62,fill:.26,contrast:1.12,sky:.28,balance:[.955,1,1.05],canopy:[2.6,2.8,2.6,.02]},floods:floods.monaco}
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}

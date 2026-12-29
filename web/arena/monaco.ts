@@ -315,6 +315,10 @@ const piers=[{x0:-57,x1:-50,z0:-34,z1:26,m:0},{x0:-57,x1:-53,z0:28,z1:41,m:1},{x
 function pontoons(k:Work){
  const {b,low}=k,C=concrete(),T=paint('timber',0x8d7a62),P=paint('zinc',0x8b9294),long=(a:Corner,c:Corner,w:number,m:typeof C)=>{const {f,L}=facing(b,a,c),n=max(1,round(L/6));for(let i=0;i<n;i++)f.box(m,L*i/n+.03,L*(i+1)/n-.03,-.95,-.42,-w/2,w/2,'b');for(let i=0;i<=n;i+=low?2:1)for(const e of [-1,1])b.pipe(P,[f.at(L*i/n,-2,e*(w/2+.12)),f.at(L*i/n,.55,e*(w/2+.12))],.11,low?5:7,.11,true);for(let i=0;i<n;i+=2){f.box(paint('steel',0xe9e9e4),L*(i+.4)/n-.12,L*(i+.4)/n+.12,-.42,.5,-.12,.12,'b')}}
  for(const {x0,x1,z0,z1,m} of piers)long([(x0+x1)/2,z0],[(x0+x1)/2,z1],x1-x0,m?T:C)
+ // The pier in the middle of the harbour stands on the ground: a wall of concrete with a pale cap, dark and green where the water works at it, a head across its end.
+ const foot=paint('concrete',0x55594c),cap=paint('concrete',0xc9c3b6),fixed=(a:Corner,c:Corner,w:number)=>{const {f,L}=facing(b,a,c);f.box(C,0,L,-2.6,-.10,-w/2,w/2,'b');f.box(cap,-.05,L+.05,-.10,.10,-w/2-.07,w/2+.07,'');for(const e of [-1,1])f.box(foot,.02,L-.02,-1.6,-.72-.05*e,e*w/2-.04,e*w/2+.04,'b');for(const u of [0,L])f.box(foot,u-.04,u+.04,-1.6,-.74,-w/2,w/2,'b')
+  for(let u=4,i=0;u<L-2;u+=low?16:8,i++)for(const e of [-1,1]){b.pipe(P,[f.at(u,.10,e*(w/2-.35)),f.at(u,.46,e*(w/2-.35))],.12,low?5:8,.15,true);if(!low)for(const v of [-.35,-.62])b.pipe(paint('fibre',0x24272a),[f.at(u+2.2-.34,v,e*(w/2+.12)),f.at(u+2.2+.34,v,e*(w/2+.12))],.16,7,.16,true);if((i+(e>0?1:0))%2)f.box(paint('steel',0xe4e5e0),u+3.0,u+3.26,.10,1.12,e*(w/2-.55)-.13,e*(w/2-.55)+.13,'b')}}
+ fixed([-121,-37.5],[-121,41],7.2);fixed([-146.5,46],[-99.5,46],12.6)
  long([-26,62],[-31,122],2.6,T);long([-35,122],[-46,184],6.5,C);long([-73,61],[-79,112],3,C);long([-79,113],[-86,190],8,C)
 }
 export function fleet():Berth[]{
