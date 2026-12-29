@@ -271,7 +271,7 @@ nights.cascais={plate:33,turn:0,crowd:1.38,glow:[128,8],sun:[128,8],rig:{sun:0,s
 // Monaco rides its Grand Prix half an hour after the sun has gone behind the Tete de Chien. In the photographs of those evenings the sky is
 // deep blue with the last light under thin cloud over the hill, the town a dark slope full of windows, and the ring the only bright thing.
 // The public at the wall and in the stands wears white and has the masts full in the face: 225 in a shirt, 190 on a forehead (0059).
-nights.monaco={plate:62,turn:0,crowd:1.75,sun:[124,10],sand:[.80,.80,.635],dusk:true,rig:{sun:0,sky:.50,haze:.0004,disc:false,pale:.66},row:'blue',mood:{most:1.4,open:.62,fill:.26,contrast:1.12,sky:.28,balance:[.955,1,1.05],canopy:[2.6,2.8,2.6,.02]},floods:floods.monaco}
+nights.monaco={plate:62,turn:0,crowd:1.75,sun:[124,10],sand:[.80,.80,.635],dusk:true,rig:{sun:0,sky:.50,haze:.0004,disc:false,pale:.84},row:'blue',mood:{most:1.4,open:.62,fill:.26,contrast:1.12,sky:.28,balance:[.955,1,1.05],canopy:[2.6,2.8,2.6,.02]},floods:floods.monaco}
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}
