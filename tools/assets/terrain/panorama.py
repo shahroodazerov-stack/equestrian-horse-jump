@@ -238,7 +238,7 @@ def masks(sat, frame, H, hf, tall, bare=1.):
 def blocks(H, hf, sat, sf, times=3, seed=5):
     """A survey with a sample every thirty metres makes a dune of a rock forty metres wide. The picture from orbit has its outline and the
     joints it is cut by, so the rock rises there as a wall, as high as the survey has the ground around its middle."""
-    from scipy.ndimage import binary_opening, distance_transform_edt, maximum_filter
+    from scipy.ndimage import binary_opening, distance_transform_edt, maximum_filter, minimum_filter
     st = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)); r = np.random.default_rng(seed)
     n = H.shape[0] * times; g = hf[3] / times; f = np.array([times * hf[0] + (times - 1) / 2, times * hf[1] + (times - 1) / 2, 1 / g, g])
     fine = zoom(H, times, order=1, grid_mode=True, mode='nearest').astype('f4'); fine = gaussian_filter(fine, 1.2)
@@ -249,9 +249,10 @@ def blocks(H, hf, sat, sf, times=3, seed=5):
     here = map_coordinates(rock, at, order=1, mode='constant'); cut = map_coordinates(crack, at, order=1, mode='constant'); wide = 1 - st(8000., 8800., np.maximum(np.abs(e), np.abs(m)))
     noise = lambda k: (lambda a: a / a.std())(gaussian_filter(r.normal(size=(n, n)).astype('f4'), k))
     n0 = noise(1.3); inside = here + .10 * n0 + .10 * noise(3.) > .5; inside = binary_opening(inside, iterations=1)
-    w = gaussian_filter(1 - here, 24) + 1e-3; floor = gaussian_filter(fine * (1 - here), 24) / w; del w; rise = np.maximum(fine - floor, 0); most = gaussian_filter(maximum_filter(rise, 21), 6.)
+    # The lowest ground within eighty metres is the sand the rock stands on: beside it the survey still has a slope of its own making.
+    floor = gaussian_filter(minimum_filter(fine, 29), 14.); rise = np.maximum(fine - floor, 0); most = gaussian_filter(maximum_filter(rise, 21), 6.)
     # Bare fields and the road have the colour of rock, but nothing rises there.
-    inside &= most > 3.4 + .8 * noise(12.)
+    inside &= most > 5. + .9 * noise(12.)
     d = distance_transform_edt(inside).astype('f4') * g; out = distance_transform_edt(~inside).astype('f4') * g
     top = gaussian_filter(maximum_filter(rise, 7), 3.); top = np.maximum(top, np.minimum(26., 4. + .55 * gaussian_filter(maximum_filter(np.minimum(d, 40.), 9), 3.)))
     # Two families of joints, never evenly spaced: the long one runs a little east of north, as on the picture, the other across it.
@@ -263,7 +264,7 @@ def blocks(H, hf, sat, sf, times=3, seed=5):
     # Beds of seven metres, each set back a little from the one below.
     q = h / 7.2 + .18 * noise(7.); b = np.floor(q); h = .45 * h + .55 * np.maximum(0, 7.2 * (b + st(.22, .78, q - b))) * (h > .3)
     h = np.where(inside, h + .7 * n0 * st(3., 12., d), 0.); scree = top * .16 * np.exp(-out / 11.) * ~inside
-    solid = wide * inside; new = np.where(inside, np.maximum(floor + h, floor), np.minimum(fine, floor + .35 * rise) + scree); new = fine * (1 - wide) + wide * new
+    solid = wide * inside; new = np.where(inside, np.maximum(floor + h, floor), np.minimum(fine, floor + .22 * rise) + scree); new = fine * (1 - wide) + wide * new
     ys, xs = np.mgrid[0:sat.shape[0], 0:sat.shape[1]].astype('f4'); E = (xs - sf[0]) * sf[3]; M = -(ys - sf[1]) * sf[3]
     return new.astype('f4').copy(), f, map_coordinates(solid.astype('f4'), [f[1] - M * f[2], f[0] + E * f[2]], order=1, mode='constant').astype('f4')
 

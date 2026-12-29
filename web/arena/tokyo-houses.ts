@@ -150,23 +150,3 @@ export function centre(s:Stage){
  k.end()
 }
 const front2=(k:Yard,z:number,y:number)=>{const {b}=k;b.slab(deep(),-.02,y+1.7,z,.06,3.4,3.1,'r');for(let i=-3;i<4;i++)b.slab(frame(),-.08,y+1.7,z+i*.5,.1,3.4,.06,'r');b.slab(frame(),-.08,y+2.3,z,.1,.08,3.1,'r')}
-// The house of the judges and of the timekeepers stands askew at the corner, its glass towards the ring.
-export function judges(s:Stage){
- const k=yard(s,-41.97,60.38,PI-.681,'House of the judges'),{b}=k,w=6.67,d=10.2,h=8.05,plum=()=>paint('render',0x211d21)
- b.quad(plum(),[-w,0,0],[w,0,0],[w,.5,0],[-w,.5,0]);front(k,-w+.5,w-3.4,.5,3.1,-.02,1.35,undefined,()=>false,k.open);b.quad(plum(),[-w,3.1,0],[w,3.1,0],[w,4.6,0],[-w,4.6,0]);front(k,-w+1.1,w-.2,4.6,6.7,.1,2.6,undefined,()=>false,k.open);
- // The jury sits here with its backs to a dark wall: a long desk, screens, a lamp left on, blinds half down where the sun comes in.
- {const D=()=>paint('render',0x26231f);b.quad(D(),[-w+.6,4.6,-3.4],[w-.1,4.6,-3.4],[w-.1,6.75,-3.4],[-w+.6,6.75,-3.4]);b.quad(D(),[-w+.6,6.72,-3.4],[w-.1,6.72,-3.4],[w-.1,6.72,0],[-w+.6,6.72,0]);b.quad(paint('timber',0x4a3b30),[-w+.6,4.62,0],[w-.1,4.62,0],[w-.1,4.62,-3.4],[-w+.6,4.62,-3.4])
-  b.slab(paint('render',0xb9b5ab),0,5.36,-.75,2*w-2.4,.04,.7);for(const [x,h] of [[-4.6,.34],[-3.2,.3],[-1.1,.36],[.6,.3],[2.5,.34],[4.4,.3]] as const)b.slab(paint('render',0x101214),x,5.4+h/2,-.62,.55,h,.04)
-  for(const [x,t] of [[w-1.6,1.15],[w-3.0,.55],[-w+2.4,.42]] as const)b.slab(paint('canvas',0xd8d4c9),x,6.68-t/2,-.10,1.24,t,.02)
-  b.slab(paint('render',0x5b4a3a),-2.2,5.5,-3.36,1.5,1.7,.04);b.quad(D(),[-w+.5,.5,-3],[w-3.4,.5,-3],[w-3.4,3.1,-3],[-w+.5,3.1,-3]);b.slab(paint('render',0xc8c4ba),-2.6,1.9,-2.95,1.1,.8,.03);b.slab(paint('timber',0x6b4a30),.4,1.2,-2.2,2.2,1.3,.6)}
-b.quad(plum(),[-w,6.7,0],[w,6.7,0],[w,h,0],[-w,h,0]);b.quad(plum(),[w-3.4,.5,0],[w,.5,0],[w,3.1,0],[w-3.4,3.1,0])
- b.slab(plum(),-w+.55,5.65,.02,1.1,2.1,.06,'k')
- for(const q of [-1,1]){const x=q*w,Q:P3[]=[[x,0,0],[x,0,-d],[x,h-.5,-d],[x,h,0]];q>0?b.quad(plum(),Q[0],Q[1],Q[2],Q[3]):b.quad(plum(),Q[1],Q[0],Q[3],Q[2]);if(q>0)continue;const g=group(k.open);g.position.set(x+q*.03,5.65,-2.4);g.rotation.y=q*PI/2;pane(g,0x5d747c,0,0,0,4.2,2.1,.05);b.slab(frame(),x+q*.05,6.7,-2.4,.1,.1,4.3,'');b.slab(frame(),x+q*.05,4.6,-2.4,.1,.1,4.3,'')}
- b.quad(plum(),[w,0,-d],[-w,0,-d],[-w,h-.5,-d],[w,h-.5,-d])
- const o=1.5,Y=(z:number)=>h+.12+(z+d/2)*.085;b.quad(lid(),[-w-o,Y(o+.6)+.2,o+.6],[w+o,Y(o+.6)+.2,o+.6],[w+o,Y(-d-o)+.2,-d-o],[-w-o,Y(-d-o)+.2,-d-o],[0,0,1]);b.quad(pale(),[w+o,Y(o+.6),o+.6],[-w-o,Y(o+.6),o+.6],[-w-o,Y(-d-o),-d-o],[w+o,Y(-d-o),-d-o],[1,0,0])
- b.quad(pale(),[-w-o,Y(o+.6),o+.6],[w+o,Y(o+.6),o+.6],[w+o,Y(o+.6)+.2,o+.6],[-w-o,Y(o+.6)+.2,o+.6],[1,0,0]);b.quad(pale(),[w+o,Y(-d-o),-d-o],[-w-o,Y(-d-o),-d-o],[-w-o,Y(-d-o)+.2,-d-o],[w+o,Y(-d-o)+.2,-d-o],[1,0,0])
- for(const q of [-1,1]){const x=q*(w+o),Q:P3[]=[[x,Y(o+.6),o+.6],[x,Y(-d-o),-d-o],[x,Y(-d-o)+.2,-d-o],[x,Y(o+.6)+.2,o+.6]];q>0?b.quad(pale(),Q[0],Q[1],Q[2],Q[3],[0,0,1]):b.quad(pale(),Q[1],Q[0],Q[3],Q[2],[0,0,1])}
- // Floods under the eave, one lamp by the door, a down pipe.
- if(!k.low)for(const x of [-w*.6,0,w*.6])b.slab(paint('steel',0xd8dcdc),x,Y(o)-.14,o-.1,.42,.2,.26);b.pipe(frame(),[[w-.25,h,.08],[w-.25,0,.08]],.05,6)
- k.end()
-}

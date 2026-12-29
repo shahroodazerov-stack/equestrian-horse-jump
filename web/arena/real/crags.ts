@@ -67,7 +67,7 @@ function stone(o:Look){
     // The rocks on the sand beyond the far end lie in thin beds, some dark, some pale, some worn back: a line to every hand of height.
     if(at_.x>-210.&&at_.z<-45.&&at_.z>-216.){
      float h_=at_.y+1.1*(wide_.b-.6)+.3*sin(along_/6.),pair_=step(at_.z,-136.);vec3 s1=texture2D(worn_,vec2(along_/170.,h_/15.)).rgb,s2=texture2D(worn_,vec2(along_/80.+.4,h_/6.3)).rgb;
-     float bed_=s1.b*.55+s2.b*.45;rock*=mix(1.,mix(.20,1.38,smoothstep(.58,.73,bed_)),.42+.58*pair_);lean_+=up*((s1.r*2.-1.)*.9+(s2.r*2.-1.)*.8)*(.5+.5*pair_);
+     float bed_=s1.b*.55+s2.b*.45;rock*=mix(1.,mix(.22,1.00,smoothstep(.460,.530,bed_)),.42+.58*pair_);lean_+=up*((s1.r*2.-1.)*.9+(s2.r*2.-1.)*.8)*(.5+.5*pair_);
     }
     vec3 head=${v3(o.top??[.42,.30,.19])}*w.b*w.b*2.2,loose=${v3(o.scree??[.40,.27,.165])}*r.b*r.b*2.2;
     if(bare_>.5)head=mix(head*vec3(.90,.80,.70)*mix(1.,r.b*r.b*2.2,.5),rock,.6);
@@ -81,8 +81,8 @@ function stone(o:Look){
      // Seen from the ring it was one smooth sheet with folds. In the photograph it is broken stone: ledges that crop out for thirty or forty
      // metres and end again, dark blocks as large as a lorry below them, pale runs of rubble between.
      vec3 q1=texture2D(worn_,vec2(along_/118.,at_.y/29.+.2*wide_.b)).rgb,q2=texture2D(worn_,vec2(along_/41.+.3,at_.y/19.)).rgb,q3=texture2D(worn_,vec2(along_/330.+.6,at_.y/52.)).rgb;
-     float ledge_=smoothstep(.50,.66,q1.b*.6+q3.b*.4),block_=smoothstep(.44,.70,q2.b);
-     rock*=mix(.52,1.26,ledge_)*mix(.66,1.22,block_)*mix(vec3(1.),vec3(1.07,1.,.92),ledge_);
+     float ledge_=smoothstep(.470,.520,q1.b*.6+q3.b*.4),block_=smoothstep(.455,.530,q2.b);
+     rock*=mix(.46,1.24,ledge_)*mix(.62,1.22,block_)*mix(vec3(1.),vec3(1.07,1.,.92),ledge_);
      lean_+=(k>.5?t1:t2)*((q1.g*2.-1.)*.8+(q2.g*2.-1.)*.9)+up*((q1.r*2.-1.)*1.1+(q2.r*2.-1.)*.8);
     }
     // What stands for the range beyond the canyon has the air of its true distance before it.
