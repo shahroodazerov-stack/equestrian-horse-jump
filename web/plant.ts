@@ -39,6 +39,9 @@ export function lifted(p:Plant,i:number,on:boolean,flies:boolean,high:number,was
  else{
   const rest=was+p.up[i],over=rest+Math.max(early?0:CLIMBS,.5*p.pace[i])-high,most=walks?LIFTS:Math.max(0,p.pace[i])+PULLS,snatched=high-rest-most
   p.up[i]=!flies&&snatched>0&&(walks?p.off[i]<SINKS:p.up[i]<=0)?-high+rest+most:flies||p.up[i]<-NEAR&&over<0||!early&&(p.off[i]>=SINKS||p.off[i]>BEGINS&&p.up[i]<=2*NEAR)?.75*p.up[i]:p.off[i]<4?0:(over+Math.hypot(over,NEAR))/2
+  // At a walk or a halt what it was held back by it makes up for no faster than one lifts a foot there: a horse who said no and stopped with his hind feet in the
+  // air had them up by 40 cm in seven hundredths of a second. Mostly the core's hoof is on its way down again before they meet.
+  if(slow&&!flies&&p.up[i]<0&&high+p.up[i]>rest)p.up[i]=Math.max(-high,Math.min(p.up[i],rest+PULLS-high))
   p.pace[i]=high+p.up[i]-rest
  }
 }

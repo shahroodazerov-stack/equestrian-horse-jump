@@ -193,7 +193,8 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   if(version>=strides&&c.mode!==2&&!e.side&&ran)feet.held=halt(refused,v,far)
  }
  // Whose turn it is not has his eyes once it is near, and the right one lets go of them.
- const there=busyWith(s,version),other=there.s[24]===due?0:s[19]>=0?1:there.left*smooth((9-there.s[21])/4)
+ // Out of a tight turn he may go off over it a sixth of a second after he has seen it: his head turned by six degrees in the tick of the take-off.
+ const there=busyWith(s,version),other=there.s[24]===due?0:s[19]>=0?version<26?1:there.left:there.left*smooth((9-there.s[21])/4)
  {const end=version>=26?ago(H.Finish):Infinity;way.gasp=end<600?gasps(end):undefined}
  const weary=version>=wearySince&&c.mode!==1?wearyOf(events,s,c):0
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
