@@ -96,6 +96,10 @@ const terraces=(night:boolean,last:boolean)=>`{float el=atan(ray.y/flat_),D_=exp
       ${night?`for(int j=0;j<2;j++){vec2 t_=vec2(lot_(i+float(j)*5.+3.),lot_(i+float(j)*9.+61.));if(t_.x>${last?'.62':'.8'})continue;vec2 b_=a_-vec2((t_.x*3.2-1.)*w_.x*1.3,-w_.y+(t_.y*1.6)*w_.y);float s_=max(.55,pix*.62);
        lights_+=exp(-dot(b_,b_)/(s_*s_))*mix(vec3(1.,.74,.44),vec3(.95,.93,.86),step(.45,t_.y))*(.35+1.1*lot_(i+float(j)*3.+33.))*min(1.,1.5/(s_*s_))*${last?'.85':'1.3'};}`:''}
      }}`
+// Hills are surveyed as angles from the ring. Round the horse, 690 metres off, they sank by a degree for a lens high up in a stand,
+// behind the roofs they stand over in a photograph from that seat. Where a place is listed they stand round the lens, at its height.
+const roundLens=new Set(['athens','alula','sydney','tokyo','shanghai','aachen','calgary','dublin','hickstead','hamburg','stgallen'])
+export function hillsRound(hills:T.Object3D|undefined,sky:T.Object3D,lens:T.Vector3){if(hills)hills.position.set(lens.x-sky.position.x,lens.y-sky.position.y,lens.z-sky.position.z)}
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
  const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,free=open?undefined:views[stops[site].place??''],found=land.get(open?open.horizon??'':stops[site].place??''),shrub=open?undefined:scrubby[stops[site].place??'']
  if(!found)return false
@@ -206,5 +210,5 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  m.userData.emitter=true
  m.addEventListener('dispose',()=>{map.dispose();slope.dispose();plate.dispose()})
  const mesh=new T.Mesh(g,m);mesh.name='Surveyed horizon';mesh.renderOrder=-20;mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=false
- sky.add(mesh);return true
+ if(!open&&roundLens.has(stops[site].place??''))mesh.userData.roundLens=true;sky.add(mesh);return true
 }
