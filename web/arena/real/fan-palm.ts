@@ -21,10 +21,10 @@ export function fanPalms(s:Stage,list:readonly Fan[]){
   at_=p=>{const t=(p[1]-y0)/h;return [t*t*h*.011,0,n]}
   // The trunk: grey and smooth where the old stalks have fallen, their stumps still on it below the head.
   const sides=low?6:14,rings=low?6:46,at=(i:number,j:number):[V3,V3]=>{const t=j/rings,a=2*PI*i/sides,r=g*(1+.62*max(0,1-t*5)**1.5)*(1-.30*t)*(t>.93?1.20+.10*((i+j)%2):1)*(1+.05*(d(i,j)-.5)),n_:V3=[cos(a),.05,sin(a)];return [add(top(t),[n_[0]*r,0,n_[2]*r]),n_]}
-  const bark=(i:number,j:number)=>{const t=j/rings,q=d(i%sides,j+40);return t>.86?/* Under the head the feet of the last stalks still sit, red brown. */tone(q<.4?0x9a6a35:q<.7?0x6f4a2a:0xa98a4c,.75+.4*q):t>.40?low?tone(0xb39a7a,.8+.4*q):tone(0x6e5a45,.75+.5*q):t>.385?tone(0x8a6242,.8+.4*q):tone(0xbdb08f,(.90+.14*q)*(j%2?1:.95)*(t<.04?.8:1))}
+  const bark=(i:number,j:number)=>{const t=j/rings,q=d(i%sides,j+40);return t>.86?/* Under the head the feet of the last stalks still sit, red brown. */tone(q<.4?0x7d6a40:q<.7?0x5c4a30:0x8a8048,.70+.4*q):t>.40?low?tone(0xb39a7a,.8+.4*q):tone(0x6e5a45,.75+.5*q):t>.385?tone(0x8a6242,.8+.4*q):tone(0xbdb08f,(.90+.14*q)*(j%2?1:.95)*(t<.04?.8:1))}
   for(let j=0;j<rings;j++)for(let i=0;i<sides;i++){const A=at(i,j),B=at((i+1)%sides,j),C=at((i+1)%sides,j+1),D=at(i,j+1),ka=bark(i,j),kb=bark(i+1,j),kc=bark(i+1,j+1),kd=bark(i,j+1);tri([A[0],D[0],B[0]],[A[1],D[1],B[1]],[ka,kd,kb]);tri([B[0],D[0],C[0]],[B[1],D[1],C[1]],[kb,kd,kc])}
   // What the saw left of the stalks: a hand of fibre each, set in a screw round the trunk, the cut pale and the foot in the shade of the next one below.
-  if(!low)for(let j=0,step_=.062,m=Math.floor(h*.48/step_);j<m;j++){const t0=.405+.48*(j+.5)/m,v=j/m,n_=11;for(let i=0;i<n_;i++){
+  if(!low)for(let j=0,step_=.062,m=Math.floor(h*.56/step_);j<m;j++){const t0=.405+.56*(j+.5)/m,v=j/m,n_=11;for(let i=0;i<n_;i++){
    const e=d(i,j+300),f=d(i,j+500);if(e<.05)continue
    const a=(i+(j%2)*.5+j*.11+.22*(e-.5))/n_*2*PI,w=PI*g/n_*(.80+.34*f),[c0,s0]=[cos(a),sin(a)],out=.030+.030*f+.012*v,tall=step_*(1.05+.5*e)/h,r_=(t:number)=>g*(1-.30*t)*.985,P=top(t0-tall*.5),Q=top(t0+tall*.5),R0=r_(t0),R1=r_(t0)+out,at3=(o:V3,ra:number,s:number):V3=>[o[0]+c0*ra-s0*s,o[1],o[2]+s0*ra+c0*s]
    const A=at3(P,R0,-w*.86),B=at3(P,R0,w*.86),C=at3(Q,R1,w),D=at3(Q,R1,-w),E=at3(top(t0+tall*.62),R0,w*.9),F=at3(top(t0+tall*.62),R0,-w*.9),N:V3=[c0,-.25,s0],U:V3=[c0*.55,.83,s0*.55],l:V3=[c0*.8+s0*.6,-.1,s0*.8-c0*.6],k:V3=[c0*.8-s0*.6,-.1,s0*.8+c0*.6]
