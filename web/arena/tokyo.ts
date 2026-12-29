@@ -15,7 +15,7 @@ import {centre,hall,halls,judges,office,screens,sheets,windows} from './tokyo-ho
 import {poles,screenFrame,side,sides} from './tokyo-stands'
 import {lane} from './tokyo-lane'
 import {end,lanes,ring} from './tokyo-yard'
-import {built,plan} from '../skyline/tokyo'
+import {built,lastLight,plan} from '../skyline/tokyo'
 
 const {PI}=Math
 // Foot of each mast. All carry forty-five lamps at 33.5 m, of which a good half burns.
@@ -65,7 +65,7 @@ const later=/麻布台ヒルズ|Sakura Stage|TAKANAWA GATEWAY|LINKPILLAR|BLUE FR
 const rust=(c:number)=>new T.Color(c).multiply(new T.Color(.60,.50,.36)).getHex()
 export const tokyo:Setting={fair:null,whole,land:{
  // The dusk from photograph 1063: grey towers before a grey sky, hardly a window lit in them. The low sun from 1259: flats dark before the west.
- distant:{air:.45,light:1.55,near:1.3,dusk:[3.0,3.05,3.45,-.50,-.60],low:.5},
+ distant:{air:.45,light:1.55,near:1.3,dusk:lastLight,low:.5},
  plants:trees.map(([name,x,z,h,w],i)=>({kind:'olive' as const,name,x,z,h,w:w*.5,yaw:i*2.4,tint:name==='monterey2'?1:.80+.05*(i%4)})),
  city:plan,
  // Beyond the left end of the east stand the trees stay under the roof of the low house behind them.
