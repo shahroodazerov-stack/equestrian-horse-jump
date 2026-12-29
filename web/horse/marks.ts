@@ -72,6 +72,13 @@ const whose=new WeakMap<object,Marks>()
 export const owned=<B extends object>(build:B,m:Marks)=>{whose.set(build,m);return build}
 export const marksFor=(build:object|undefined,mount?:number):Marks=>build&&whose.get(build)||(mount===undefined?undefined:known[mount])||none
 
+// He is born with his whorls, his white and the way his hair falls. What has torn him, rubbed him and bleached him comes with the years: `grown` is
+// how deep his trunk is beside that of a grown horse. A foal of seven weeks had the healed wound of a horse of twelve on his flank.
+export function youth(m:Marks,grown:number):Marks{
+ const u=Math.min(1,Math.max(0,(grown-.88)/.12));if(u>=1)return m
+ return {...m,scars:m.scars.slice(0,Math.floor(u*m.scars.length)),rubs:u>.75?m.rubs:[],nick:u>.5?m.nick:undefined,rubbed:m.rubbed*u,bleach:m.bleach*u}
+}
+
 const room={whorls:6,scars:4,rubs:4}
 export function markUniforms(m:Marks){
  const list=<A,>(all:readonly A[],n:number,f:(a:A)=>number[])=>({value:Array.from({length:n},(_,i)=>i<all.length?new T.Vector4(...f(all[i]) as [number,number,number,number]):new T.Vector4(0,-9,0,0))})

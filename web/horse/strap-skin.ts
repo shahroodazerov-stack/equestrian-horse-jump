@@ -3,6 +3,7 @@
 // the flesh of the shoulder (haunch.ts), the leather another, and once in every stride the strap was gone under the coat.
 // So each of its points asks the skin next to it which joints carry it, and how the flesh moves it.
 import * as T from 'three'
+import {haunch,hinds,sizes} from './haunch'
 
 type Shares=ArrayLike<number>
 const flesh=['_hind0','_hind1','_hind2','_hind3']
@@ -70,8 +71,21 @@ export function onFlesh(g:T.BufferGeometry,skin:T.BufferGeometry){
  const out=new T.BufferGeometry();for(const [name,v] of Object.entries({...a,...own}))out.setAttribute(name,v)
  out.setIndex(g.index);out.boundingSphere=g.boundingSphere;out.boundingBox=g.boundingBox;out.userData=g.userData;out.drawRange={...g.drawRange};return out
 }
-// How the joints carry the skin at one place of it: one matrix for what hangs on the ring of the breastplate.
-export function pinned(horse:T.SkinnedMesh,x:number,y:number,z:number){
- const four=askOf(horse.geometry)(x,y,z)?.four??[],m=new T.Matrix4(),{bones,boneInverses}=horse.skeleton
- return (out:T.Matrix4)=>{const e=out.elements.fill(0);for(const [j,w] of four){m.multiplyMatrices(bones[j].matrix,boneInverses[j]);for(let k=0;k<16;k++)e[k]+=w*m.elements[k]}return out}
+// How the skin goes at some places of it, one matrix for each: for what hangs on the ring of the breastplate, and for what may not go into the
+// breast. The joints carry it, and the flesh moves it ahead of them: tucked up, the forelegs push the breast out by centimetres.
+export function pinned(horse:T.SkinnedMesh,...at:readonly (readonly [number,number,number])[]){
+ const said=at.map(q=>askOf(horse.geometry)(...q)),m=new T.Matrix4(),{bones,boneInverses}=horse.skeleton,now=hinds(),size_=new T.Vector2(),out=at.map(()=>new T.Matrix4()),go=[0,0,0]
+ const read=bones.filter(b=>/^(Spine|Chest|[LR]F(Upper|Lower|Blade))$/.test(b.name))
+ return ()=>{
+  // The angles of the legs are read in the world, and there the bones still stand as in the picture before.
+  for(const b of read)b.updateWorldMatrix(false,false)
+  haunch(horse.skeleton,horse.geometry,now);const far=sizes(horse.geometry,size_).x
+  said.forEach((q,i)=>{
+   const e=out[i].elements.fill(0);if(!q)return
+   for(const [j,w] of q.four){m.multiplyMatrices(bones[j].matrix,boneInverses[j]);for(let k=0;k<16;k++)e[k]+=w*m.elements[k]}
+   const r=ease(-.045,.045,at[i][2]);go.fill(0);for(let h=0;h<3;h++){const w=far*(now[6+h]*(1-r)+now[9+h]*r);for(let k=0;k<3;k++)go[k]+=w*q.moves[4*h+k]}
+   for(let k=0;k<3;k++)e[12+k]+=e[k]*go[0]+e[4+k]*go[1]+e[8+k]*go[2]
+  })
+  return out
+ }
 }
