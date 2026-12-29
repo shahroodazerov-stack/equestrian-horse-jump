@@ -23,8 +23,9 @@ export function nearAir(){
  const chunk=T.ShaderChunk.fog_fragment
  if(!chunk.includes(line))throw Error('Unexpected fog shader')
  if(!chunk.includes(blend))throw Error('Unexpected fog shader')
+ // The blend asks for fogFactor itself: the lamps of the night (below) change it after this line when they were hung up first, and a ring was black.
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
-  vec3 haze_=fogDensity<0.?air_(vFogDepth,-fogDensity):vec3(fogFactor);`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,haze_);')
+  vec3 haze_=fogDensity<0.?air_(vFogDepth,-fogDensity):vec3(fogFactor);`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogDensity<0.?haze_:vec3(fogFactor));')
  T.ShaderChunk.fog_pars_fragment+=`\n#ifdef USE_FOG\n${nearHaze}\n#endif`
 }
 // The ring under lamps and what lies round it in the dark, for nightfall.ts. A
