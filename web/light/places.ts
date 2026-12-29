@@ -85,7 +85,7 @@ export const spots:Record<string,Spot>={
  // left of whoever looks at the town: its fronts are in blue shade with a bright edge, (104, 105, 118), the mountain darker still, (78, 98, 130),
  // the sand sparkles against the light, and a shadow is longer than the horse is high. From ten in the morning, as it was, all of it lay flat in the sun.
  // Thin cloud drawn out by the wind (0194), pale over the mountain: fat cumulus stood there that looked like thick paint.
- monaco:{plate:67,turn:0,crowd:1.35,sun:[106,38],/* 82 is the middle of 19 photographs by day */sand:[.645,.65,.733],rig:day(5.2,[1.05,1,.93],1.5,1.45,.00010,{relief:1,glare:1.2,clear:.5,polar:.4,aureole:.3,even:.8,round:1.1,milk:-.6,wooded:.8,/* pale and bright towards the hills: 192, 217, 249 on 0183 */lens:[1.6,1.0,.93]}),clouds:false,mood:{most:.90,nook:.50,blue:222,film:[.50,.85,.036,.87],sky:1.36,contrast:1.06,fill:.70,open:1.14}},
+ monaco:{plate:67,turn:0,crowd:1.35,sun:[106,38],/* 82 is the middle of 19 photographs by day */sand:[.645,.65,.733],rig:day(5.2,[1.05,1,.93],1.5,1.45,.00010,{relief:1,glare:1.2,clear:.5,polar:.4,aureole:.3,even:.8,round:1.1,milk:-.6,wooded:.8,/* pale and bright towards the hills: 192, 217, 249 on 0183 */lens:[1.58,1.12,1.16]}),clouds:false,mood:{most:.90,nook:.50,blue:222,film:[.50,.85,.036,.87],sky:1.36,contrast:1.06,fill:.70,open:1.14}},
  // A February night. The lamps and what they do to the sand are in web/arena/shaqab.ts: here is only the sky over the hole
  // in the roof, navy with a little of the light of the town in it. The lens stands as fixed as in a hall.
  // Beside white poles its sand is two steps darker: 205, 195 and 183 of 255 on 0546, 199, 183 and 168 on 0330, 191, 176 and 155 on 0150.
@@ -221,7 +221,8 @@ export const evenings:Record<string,Spot>={
  stockholm:{plate:41,sun:[69,15],rig:s(5.2,[1.17,1,.79],1.10,1.46,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,sand:[1.02,.90,.79],mood:{open:1.08,cool:.05,sky:.84,contrast:1.16}},
  // A clear evening after a windy day, the usual one there in March: the long house on the right already lays its shade over a part of the
  // ring. A sky with rose clouds made every tree milky and looked like a painting.
- vejer:{plate:25,sun:[58,12],rig:s(5.0,[1.25,1,.64],1.15,1.58,.00016),clouds:false,row:'late',mood:{fill:.85,toe:1.2,cool:.05,blue:170,canopy:[1.3,.48,1.5,.003],sap:[1.10,1,1.9]}},
+ /* The land behind the dunes lies in a warm haze in the last hour, a thin veil high up takes the light (0261, 0266). */
+ vejer:{plate:29,sun:[58,12],rig:s(5.0,[1.25,1,.64],1.25,1.58,.00010),clouds:false,row:'late',mood:{sky:1.25,fill:.95,toe:1.2,cool:.05,blue:170,canopy:[1.3,.48,1.5,.003],sap:[1.10,1,1.9]}},
  tokyo:{plate:33,turn:0,pull:2.6,sun:[-62,9],round:[.34,.28,.19],rig:s(4.8,[1.3,1,.62],1.05,1.5,.0004,{polar:-.10,aureole:1.1,clear:.35,deep:1.1,dew:1,dust:.25}),clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.06,cool:.05,sky:1.27}},
  // Half past six on the same day in May. The haze has eaten the sun but for a warm light from the right, the flaps in the edge of
  // the roof are open, and the boxes with the floods stand in the gaps before the towers.
