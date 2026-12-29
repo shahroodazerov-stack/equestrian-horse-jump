@@ -584,7 +584,7 @@ ${(region.surf??0)>=1?`      // What the sea leaves in spring: brown weed in one
  if(d.marks?.some(m=>m.k==='rock'))theRock(root,sheet,low,night||evening,murk,plan,(x,z)=>lie(x,z))
  const stir=landmarks(root,region.mark?(d.marks??[]).flatMap(m=>region.mark!(m)??[]):d.marks??[],{sun:axis,murk},sheet,low,night||evening)
  if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half,region.quay),low,region.parasols,region.hut_??0)
- const wave=forest(root as unknown as T.Scene,plan,region.woods,false,{name:'Trees',tint:region.needles||region.gloom!==undefined?p=>(p.kind==='cypress'&&region.needles?new T.Color(...region.needles):new T.Color(1,1,1)).multiplyScalar(region.gloom??1):undefined})
+ const wave=forest(root as unknown as T.Scene,plan,region.woods,false,{name:'Trees',point:name==='barcelona'?.2:undefined,tint:region.needles||region.gloom!==undefined?p=>(p.kind==='cypress'&&region.needles?new T.Color(...region.needles):new T.Color(1,1,1)).multiplyScalar(region.gloom??1):undefined})
  const fete=fair?.finish()
  return {root,plan,step(s:Float32Array){wave(s[0]);stir(s[0]/120);fete?.(s[0]/120);water?.(s[0]/120);city?.step(s[0]/120)},dispose(){city?.mirror.dispose();cover.dispose();shade.dispose()}}
 }
