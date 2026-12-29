@@ -1,15 +1,20 @@
 // The air of a surveyed venue is true to scale: over the ring it hides nothing, and the space under the roof of a stand is as
 // dark as it is. Behind the stands it begins to tell. What the air adds to a dark wood is blue before it is white: the park of
 // Versailles, 650 metres from the ring on a summer morning, has 61, 81 and 105 where its leaves alone would have 30, 45 and 25. So
-// each colour has its own thickness, in the same shares as over the hills (web/land.ts): a haze of .0004 is a clear day, .0006 a
-// hazy one. Two kilometres off the blue has had its fill and the rest catches up: the woods below the palace are 136, 154 and 171.
+// each colour has its own thickness: a haze of .0004 is a clear day with thirty kilometres of sight, .0006 a
+// hazy one, .0008 a summer afternoon by the sea with fifteen. It begins behind the near fences: at 150 metres a wood that kept its black
+// between the crowns stood there like a cut-out in front of the sky. Two kilometres off the blue has had its fill and the rest catches up:
+// the woods below the palace are 136, 154 and 171. Town, ground, marks and hills have distances of their own (estate.ts, land.ts); none of
+// them is ever clearer than this, or the slope would stand before the trees that grow on it.
 import * as T from 'three'
 import {floorAt,sideOf} from '../../content/small'
 
-const share=10000,from=150
+const share=10000,from=30
 // A scene asks for it with a density below zero. The haze itself squares it, so
 // the sign changes nothing else. Landscapes have mist of their own.
 export const veiled=(haze:number)=>-haze
+// What the air has laid over something at `far` metres.
+export const nearHaze=`vec3 air_(float far,float haze){vec3 h=max(0.,far-${from}.)*haze*${share}.*vec3(4.2,5.,6.8)*1e-5;return 1.-exp(-h/(1.+2.4*h));}`
 const line='float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );',blend='gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );'
 let hung=false
 export function nearAir(){
@@ -19,8 +24,8 @@ export function nearAir(){
  if(!chunk.includes(line))throw Error('Unexpected fog shader')
  if(!chunk.includes(blend))throw Error('Unexpected fog shader')
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
-  vec3 haze_=vec3(fogFactor);
-  if(fogDensity<0.){haze_=max(0.,vFogDepth-${from}.)*fogDensity*-${share}.*vec3(1.55,2.15,3.6)*1e-5;haze_=1.-exp(-haze_/(1.+1.2*haze_));}`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogDensity<0.?haze_:vec3(fogFactor));')
+  vec3 haze_=fogDensity<0.?air_(vFogDepth,-fogDensity):vec3(fogFactor);`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,haze_);')
+ T.ShaderChunk.fog_pars_fragment+=`\n#ifdef USE_FOG\n${nearHaze}\n#endif`
 }
 // The ring under lamps and what lies round it in the dark, for nightfall.ts. A
 // density above one is the number of the place plus its haze.
