@@ -17,7 +17,7 @@ const plain=-5,render=2,leaf=9
 const aloft=[-1000,-1000,-1000,-1000]
 const flat=(P:number[][],n:number[])=>{const [a,b,c]=P,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];return (u[1]*w[2]-u[2]*w[1])*n[0]+(u[2]*w[0]-u[0]*w[2])*n[1]+(u[0]*w[1]-u[1]*w[0])*n[2]<0?[...P].reverse():P}
 const face=(put:Put,P:number[][],n:number[],col:T.Color,layer=render,kind=plain)=>{const Q=flat(P,n);put(Q,n,abs(n[1])>.7?Q.map(p=>[p[0],p[2]]):Q.map(p=>[p[0]*abs(n[2])+p[2]*abs(n[0]),p[1]]),1,1,kind,layer,col,[])}
-const dyes=[[.030,.17,.50],[.80,.53,.05],[.70,.67,.60],[.62,.20,.05],[.04,.19,.11],[.46,.38,.26],[.60,.27,.27],[.66,.65,.63]] as const
+const dyes=[[.030,.17,.50],[.80,.53,.05],[.70,.67,.60],[.62,.20,.05],[.04,.19,.11],[.46,.38,.26],[.60,.27,.27],[.66,.65,.63],[.030,.17,.50]] as const
 const tone=(c:T.Color,k:number)=>c.clone().multiplyScalar(k)
 const green=(k:number)=>new T.Color(.040,.072,.022).multiplyScalar(k)
 
