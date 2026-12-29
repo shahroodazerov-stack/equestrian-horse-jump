@@ -6,7 +6,7 @@ using namespace eq;
 using namespace eq::horse;
 namespace {
 // along, across: how much the ground under him rises that way.
-struct Ask { f32 speed, sinks, along, across, lead, soil, wet, studs, turn, phase, rate, soon; };
+struct Ask { f32 speed, sinks, along, across, lead, soil, wet, studs, turn, phase, rate, soon, heavy, knock; };
 struct Say { f32 part, seen, yaw, x, z; };
 struct Comes {
   Ask ask;
@@ -41,7 +41,7 @@ EQ_EXPORT void eq_landing_nears(Comes* h, u32 ticks) {
 }
 EQ_EXPORT void eq_landing_lands(Comes* h) {
   const Ask& a = h->ask;
-  lands(h->room, h->landing, warmblood(), {.speed = a.speed, .turn = a.turn, .phase = a.phase, .rate = a.rate, .lead = a.lead < 0 ? -1 : 1, .soon = a.soon > 0}, 1.f / 120);
+  lands(h->room, h->landing, warmblood(), {.speed = a.speed, .turn = a.turn, .phase = a.phase, .rate = a.rate, .lead = a.lead < 0 ? -1 : 1, .soon = a.soon > 0, .heavy = a.heavy, .knock = a.knock}, 1.f / 120);
   says(*h);
 }
 // Something else has become of it: he falls, stops or stumbles, and this body goes.

@@ -39,3 +39,31 @@ EQ_TEST(he_comes_down_with_the_riding) {
   EXPECT(used >= all - 3), EXPECT(lost <= 5), EXPECT(late < .08f), EXPECT(far > -1), EXPECT(back < .5f), EXPECT(longest < 170);
   SAME_BITS("landing beside the riding", hash);
 }
+
+// With a pole between his legs or heavy on his forehand he comes down with his nose lower, and still finds his feet.
+EQ_TEST(he_comes_down_heavier_when_he_is_heavy) {
+  const struct { f32 heavy, knock; } ways[4] = {{0, 0}, {kEven, 0}, {.9f, 0}, {kEven, 90}};
+  f32 nose[4] = {}, load[4] = {};
+  int lost = 0, used = 0;
+  for (int w = 0; w < 4; w++) {
+    for (int i = 0; i < 24; i++) {
+      const f32 speed = 5.4f + 1.4f * f32(i % 5) / 4;
+      jumps(room, l, warmblood(), {.speed = speed, .sinks = 2.6f + .8f * f32(i % 12) / 11, .lead = i % 2 ? 1 : -1});
+      while (nears(room, l, warmblood(), 1.f / 120));
+      if (l.part != Lands::Waits) continue;
+      used++;
+      f32 low = 0, most = 0, phase = .43f;
+      for (int k = 0; k < 90 && l.part != Lands::No; k++) {
+        if (k > 15) phase = fract(phase + 2.4f / 120);
+        lands(room, l, warmblood(), {.speed = speed, .phase = phase, .rate = 2.4f, .heavy = ways[w].heavy, .knock = ways[w].knock}, 1.f / 120);
+        low = min(low, rotate(l.body.state.q, {0, 0, -1}).y);
+        most = max(most, l.body.hoof[kLeftFore].load + l.body.hoof[kRightFore].load);
+        if (l.part == Lands::Ebbs && l.fades < .2f && l.t < .01f) lost++;
+      }
+      nose[w] += low / 24, load[w] += most / 24;
+    }
+    std::printf("heavy %.2f, pole %.0f N s: nose %.3f down, both forefeet %.0f N\n", double(ways[w].heavy), double(ways[w].knock), double(-nose[w]), double(load[w]));
+  }
+  std::printf("%d of %d given up\n", lost, used);
+  EXPECT(nose[0] > nose[1] && nose[1] > nose[2] && nose[3] < nose[1]), EXPECT(lost <= used / 12);
+}

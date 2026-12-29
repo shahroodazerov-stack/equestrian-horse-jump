@@ -16,7 +16,7 @@ declare module '../engine/engine'{interface Exports{
  eq_landing_leaves(at:number):void
  eq_landing_clear(at:number):void
 }}
-const asks=['speed','sinks','along','across','lead','soil','wet','studs','turn','phase','rate','soon'] as const,says=asks.length,state=says+5
+const asks=['speed','sinks','along','across','lead','soil','wet','studs','turn','phase','rate','soon','heavy','knock'] as const,says=asks.length,state=says+5
 const No=0,Jumps=1,Waits=2,Falls=3
 // Seconds before he touches from which on both go in step: kMeets in the engine. And ticks of the jump in one of the ride.
 const meets=.13,each=3,canters=3
@@ -26,7 +26,11 @@ const falls=3.92
 const steep=.3
 // What a body has learned to land with. Above that the picture of the ride stays. m/s.
 export const lands={fast:9.3,slow:4.6,least:1.9,most:3.9}
+// What a pole takes from the leg that it is struck with: N s. A rail of twelve kilos goes with the hoof, one that stays in its cups only turns.
+const knocks={5:35,6:80} as Record<number,number>
 export class Landed{
+ private left=0
+ private events:readonly {type:number,tick:number}[]=[]
  // Across country: how high the ground is there, and nothing where he comes down in water.
  ground:((x:number,v:number)=>number|undefined)|undefined
  private readonly at:number
@@ -39,11 +43,13 @@ export class Landed{
  constructor(private readonly e:Engine){this.at=e.run(x=>x.eq_landing_make());this.from=this.at+e.run(x=>x.eq_landing_at());this.size=e.run(x=>x.eq_landing_size())}
  private get f(){return this.e.f32(this.at,state+stateWords)}
  private get part(){return this.f[says]}
- // After each tick of the ride.
- step(s:Float32Array){
+ // After each tick of the ride, with everything that has happened in it, and in a saved one with what is still to come.
+ step(s:Float32Array,events:readonly {type:number,tick:number}[]=[]){
+  this.events=events
   const turned=s[3]-this.yaw;this.turns=Math.abs(turned)<.05?turned*120:0;this.yaw=s[3]
   const air=s[19]>=0,off=air&&!this.flew,part=this.part;this.flew=air
    if(off){
+   this.left=s[0]
    const sinks=this.sinks(s)
    if(s[4]>lands.slow&&s[4]<lands.fast&&sinks>lands.least&&sinks<lands.most){
     this.ask(s);this.f[1]=sinks;this.e.run(x=>x.eq_landing_jumps(this.at))
@@ -73,6 +79,11 @@ export class Landed{
   // Under him it changes little by little, however rough it is.
   const by=this.flew?1:.12
   f[0]=s[4];f[2]+=(along-f[2])*by;f[3]+=(across-f[3])*by;f[4]=s[8];f[5]=soilOf(s[152]<0&&!g?3:s[152]);f[6]=Math.min(1,.2+1.4*Math.max(0,s[153]));f[7]=0;f[8]=this.turns;f[9]=s[7];f[10]=s[10];f[11]=s[St.Left]>=0&&s[St.Left]<1.3?1:0
+  // Heavy is who lies on his forehand, who is out of balance and who is tired.
+  f[12]=Math.min(1,Math.max(0,1.1*s[St.Forehand]+.5*(1-s[13])+.35*(1-s[St.Tank])-.35))
+  f[13]=0
+  if(this.flew)for(let i=this.events.length;i--&&this.events[i].tick>=this.left;)if(this.events[i].tick<=s[0])f[13]+=knocks[this.events[i].type]??0
+  f[13]=Math.min(f[13],160)
  }
  private read(s:Float32Array):Footed|undefined{
   const f=this.f,part=f[says],seen=f[says+1];if(part<Falls||!seen)return
@@ -82,9 +93,9 @@ export class Landed{
  }
  // How he comes down, as long as anything of it is to be seen.
  get footing(){return this.now}
- keep(){return {flew:this.flew,yaw:this.yaw,now:this.now,rises:[this.f[2],this.f[3]],bytes:this.part?this.e.u8(this.from,this.size).slice():undefined}}
+ keep(){return {flew:this.flew,left:this.left,yaw:this.yaw,now:this.now,rises:[this.f[2],this.f[3]],bytes:this.part?this.e.u8(this.from,this.size).slice():undefined}}
  back(kept?:ReturnType<Landed['keep']>){
-  this.flew=!!kept?.flew;this.yaw=kept?.yaw??0;this.now=kept?.now
+  this.flew=!!kept?.flew;this.left=kept?.left??0;this.yaw=kept?.yaw??0;this.now=kept?.now
   if(kept)[this.f[2],this.f[3]]=kept.rises
   if(!kept?.bytes){this.e.run(x=>x.eq_landing_clear(this.at));return}
   // Its part is read from what it says, which follows from the bytes.

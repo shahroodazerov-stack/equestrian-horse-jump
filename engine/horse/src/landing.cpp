@@ -13,6 +13,8 @@ constexpr f32 kPulls = 4.f, kOn = 2.5f, kBack = 4.f, kAside = 1.f;  // 1/s, m/s2
 constexpr f32 kSteep = .37f, kFlat = .17f, kLevels = .7f;    // sine of his nose below the level as he comes down, and how much of what he hangs over is taken away
 constexpr f32 kTurnsMost = 2.1f, kTurnsLeast = 1.5f;        // rad/s, nose down
 constexpr f32 kReaches = .75f;                              // m from his middle to where his forefeet will touch
+constexpr f32 kDips = .12f, kTips = .7f;                    // sine and rad/s: how much steeper, and faster nose down, the heaviest comes than the lightest
+constexpr f32 kUnder = .8f, kTipsMost = 2.4f;               // m from his middle down to where a pole has him, and rad/s
 void plane(const void*, f32, f32, Turf& t) { t.height = 0, t.normal = {0, 1, 0}; }
 Order orderOf(const Landing& l, f32 speed) {
   Order o;
@@ -32,6 +34,12 @@ void poses(State& s) {
   s.q = normalize(Quat::around(right, nose) * Quat::around(on, -rolls) * s.q);
   s.p.y -= kReaches * nose;
   s.speed[3] = clamp(s.speed[3], -kTurnsMost, -kTurnsLeast), s.speed[5] *= 1 - kLevels;
+}
+// Heavy on his forehand, or with a pole between his legs, he comes down steeper than he would have.
+void tips(State& s, const Anatomy& a, const Rides& r) {
+  const f32 more = clamp(r.heavy, 0.f, 1.f) - kEven, on = rotate(s.q, {0, 0, -1}).y, nose = clamp(on - kDips * more, -kSteep, -.8f * kFlat) - on;
+  s.q = normalize(Quat::around(rotate(s.q, {1, 0, 0}), nose) * s.q), s.p.y -= kReaches * nose;
+  s.speed[3] = max(s.speed[3] - kTips * more - kUnder * r.knock / a.inertia[0], -kTipsMost), s.speed[2] += r.knock / a.model.mass;
 }
 void ebbs(Landing& l, f32 fades) {
   if (l.part != Lands::Ebbs || fades < l.fades) l.part = Lands::Ebbs, l.from = l.seen, l.t = 0, l.fades = fades;
@@ -99,6 +107,7 @@ void lands(Room& room, Landing& l, const Anatomy& a, const Rides& ride, f32 dt) 
     // will take from him.
     const f32 comes = ride.speed + kBrings;
     b.state.speed[2] -= comes - l.flight.speed, l.flight.speed = comes;
+    tips(b.state, a, ride);
     l.part = Lands::Falls, l.t = 0;
   }
   const bool falls = l.part == Lands::Falls;

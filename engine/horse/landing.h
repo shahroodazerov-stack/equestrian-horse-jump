@@ -15,11 +15,15 @@ struct Flight {
   phys::Footing on = phys::Footing::Fibre;
   f32 wet = .3f, studs = 0;
 };
+inline constexpr f32 kEven = .35f;   // so heavy most horses are
 // What the riding does in a tick after that. `phase` and `rate` are those of its stride: he comes into step with it again.
 struct Rides {
   f32 speed = 5.6f, turn = 0, phase = 0, rate = 2;
   i32 lead = 0;                // nought: the one he came with. The riding may change it as he touches
   bool soon = false;           // the next fence is near
+  // How he comes out of the air. Asked for once, before his forefeet touch.
+  f32 heavy = kEven;           // 0 up in front and in balance, to 1 tired and on his forehand: he comes down steeper
+  f32 knock = 0;               // N s that poles took from his legs over this fence: they hold his feet back, so his nose goes down
 };
 enum class Lands : u8 { No, Jumps, Waits, Falls, Stands, Ebbs };
 struct Landing {

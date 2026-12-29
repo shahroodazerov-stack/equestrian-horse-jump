@@ -382,7 +382,7 @@ export class Run{
    if(!this.crash?.holds(s))this.crash=new Crash(this.sim,this.rails,this.course,s,(x,v)=>this.course.mode===2?terrain(x,v):0)
    this.crash.note(s)
   }else this.crash=this.crash&&s[0]<this.crash.tick?this.crash:undefined
-  void this.footing;this.landed?.step(s)
+  void this.footing;this.landed?.step(s,this.rec.events)
   if(!this.crash?.leads||s[0]<this.crash.tick)this.rails.step(s,this.sim instanceof Core?this.sim.shown():undefined)
   this.ground.step(s);this.water.step(s);this.brush.step(s)
   plantStep(this.plant,mask,s[15],s[3]-heading,s)
