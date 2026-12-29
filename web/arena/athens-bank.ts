@@ -37,7 +37,7 @@ function splash(b:Body,m:T.Material,x:number,z:number,t:number,r:number){
 // The mower does not reach under the lowest rail: there the grass stands long, thin in some places, gone where people lean on the rail.
 function verge(l:Leaves,line:readonly P2[]){
  let s=0;for(let i=1;i<line.length;i++){const p=line[i-1],q=line[i],d=hypot(q[0]-p[0],q[1]-p[1]),nx=-(q[1]-p[1])/d,nz=(q[0]-p[0])/d,n=round(d/.085)
-  for(let k=0;k<n;k++,s++){const a=hash(s,1),c=hash(s,2),f=hash(s,3),thin=ripple(s*.021,2.5);if(a>1.3-thin*.9)continue;const t=(k+a)/n,o=.03-.30*c,h=(.09+.15*f*f)*(.7+.6*thin)*(1-.4*c),g=hash(s,4)>.82;l.tuft('grass',p[0]+(q[0]-p[0])*t+nx*o,-.05,p[1]+(q[1]-p[1])*t+nz*o,.13+.08*f,h+.03,1,{sway:.5,tint:g?new Color(1.05,.86,.44):new Color(.66+.2*f,.80+.12*f,.36)})}}
+  for(let k=0;k<n;k++,s++){const a=hash(s,1),c=hash(s,2),f=hash(s,3),thin=ripple(s*.021,2.5);if(a>1.3-thin*.9)continue;const t=(k+a)/n,o=.03-.30*c,h=(.09+.15*f*f)*(.7+.6*thin)*(1-.4*c),g=hash(s,4)>.82;l.tuft('grass',p[0]+(q[0]-p[0])*t+nx*o,-.05,p[1]+(q[1]-p[1])*t+nz*o,.09+.07*f,h+.04,1,{sway:.5,tint:g?new Color(.86,.69,.35):new Color(.44+.18*f,.56+.14*f,.23)})}}
 }
 export function whiteRail(b:Body,line:readonly P2[],low:boolean,h=1.22){
  const m=paint('timber',0xf0efe9);for(let i=1;i<line.length;i++){const p=line[i-1],q=line[i],l=hypot(q[0]-p[0],q[1]-p[1]),n=max(1,round(l/2.5)),v=(t:number,y:number,o=0):P3=>[p[0]+(q[0]-p[0])*t-(q[1]-p[1])/l*o,y,p[1]+(q[1]-p[1])*t+(q[0]-p[0])/l*o]

@@ -157,12 +157,16 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     ${riviera?'vec3 lights_=vec3(0.);'+terraces(!!c.night,last):''}
     ${shrub?`// Kermes oak and lentisk as high as a man, grown together to a coat with holes in it: grey green, the pale stone only in the holes and along the
     // edges. A single bush is no wider than a dot from here, so what one sees is their clumps, some as large as a house.
-    {vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_)*1.35)*mat2(.87,.5,-.5,.87);float px=length(gx+gy)/flat_,tone_=dot(albedo,vec3(.3,.6,.1));
+    {vec2 q=vec2(turn*6.2831853,atan(ray.y/flat_)*1.35)*mat2(.87,.5,-.5,.87);float px=length(gx+gy)/flat_,tone_=dot(albedo,vec3(.3,.6,.1)),rock_=tone_;
      // The survey has the shade of its own morning in it.
      albedo*=mix(1.,.20/max(tone_,.02),.46);
      float A=bough(q*62.),B=bough(q*190.+7.3),C=bough(q*520.+vec2(31.,3.)),fine_=clamp(1.7-px*560.,0.,1.),mid_=clamp(1.7-px*200.,0.,1.);
      float bare_=smoothstep(.10,.30,tone_)*.24+.26*(A-.5)+.24*mid_*(B-.5)+.50*fine_*(C-.5),coat=1.-smoothstep(-.04,.46,bare_);
-     albedo=mix(albedo*vec3(1.06,1.02,.96),vec3(.056,.064,.047)*(.84+.32*mix(.5,B,mid_))*(.72+.56*mix(.5,C,fine_)),coat*.92);}`:''}
+     albedo=mix(albedo*vec3(1.06,1.02,.96),vec3(.056,.064,.047)*(.84+.32*mix(.5,B,mid_))*(.72+.56*mix(.5,C,fine_)),coat*.92);
+     // Where the hill has been quarried nothing grows: benches of pale rock, a shadow under the edge of each, runs of loose stone.
+     float cut_=smoothstep(.165,.235,rock_);
+     if(cut_>.01){vec2 m_=vec2(turn*6.2831853,atan(ray.y/flat_))*exp2(floor(log2(far_)*2.)/2.+.25);float b_=fract(m_.y/13.+.9*bough(m_*vec2(.018,.01)+3.)),s_=bough(m_*vec2(.16,.03)+9.),r_=bough(m_*vec2(.035,.05)+21.);
+      albedo=mix(albedo,mix(vec3(.200,.166,.142),vec3(.275,.242,.214),.55*r_+.45*s_)*(1.-.42*smoothstep(.76,.92,b_)*(1.-smoothstep(.93,1.,b_)))*(.86+.2*smoothstep(0.,.25,b_)),cut_);}}`:''}
     // The mean of a lit and a shaded half never falls quite to nothing.
     float face=dot(N,sun);face=face>0.?face:0.;
     // The clouds that pass over the ring throw their shade on the hills as well, larger and farther apart: it is what tells one ridge from the next.
