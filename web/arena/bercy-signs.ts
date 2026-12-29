@@ -124,6 +124,11 @@ export const bercySheet:Record<string,Cell>={
   c.font=`700 ${h*.20}px ${wide}`;c.fontStretch='expanded';c.letterSpacing='5px';c.textAlign='center';c.strokeStyle='#e9e4de';c.lineWidth=2.6;c.strokeText('BERCY 2026',w*.5,h*.865,w*.72)
   c.fillStyle='#e9e6e0';c.fillRect(-1,h*.875,w+2,h*.035)
  }),
+// The desk with the microphone: a white field with the mark, framed in black and red. The numbers on the steps of the first three.
+ desk:page(4,7,.5,1,512,(c,w,h)=>{field(c,w,h,'#17171a');c.strokeStyle=flame;c.lineWidth=w*.018;c.strokeRect(w*.075,h*.035,w*.85,h*.93);mark(c,w*.27,h*.15,w*.46,'#f1efe9');say(c,'GP',w/2,h*.60,h*.115,{weight:800,align:'center'});say(c,'PARIS',w/2,h*.71,h*.115,{weight:800,align:'center',max:w*.72});say(c,halves.join(' '),w/2,h*.86,h*.045,{weight:600,align:'center',max:w*.66})}),
+ first:page(4.6,7,.5,.5,256,(c,w,h)=>{field(c,w,h,'#101013');say(c,'1',w/2,h*.78,h*.78,{weight:700,align:'center'})}),
+ second:page(5.2,7,.5,.5,256,(c,w,h)=>{field(c,w,h,'#101013');say(c,'2',w/2,h*.78,h*.78,{weight:700,align:'center'})}),
+ third:page(5.8,7,.5,.5,256,(c,w,h)=>{field(c,w,h,'#101013');say(c,'3',w/2,h*.78,h*.78,{weight:700,align:'center'})}),
  // Letters as thick as a man's leg, white on black, each a little off the line.
  letters:page(0,7,4,1,512,(c,w,h)=>{field(c,w,h,jet);const t='PARIS',a=w/t.length;c.lineJoin='round';c.font=`900 ${h*.98}px ${wide}`;c.fontStretch='expanded';c.letterSpacing='0px';c.textAlign='center';c.strokeStyle=c.fillStyle='#f5f3ec';c.lineWidth=h*.085
   // Fat round letters that nearly touch, each a little higher or lower than the next.
