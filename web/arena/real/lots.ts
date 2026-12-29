@@ -196,3 +196,14 @@ export const layOf=(d:Design)=>{const n=lotOf(d)?.lay;return n===undefined?undef
 export const lotPole=(l:Lot,a:number,turn:boolean)=>{const k=Math.abs(a-4)+(turn?1:0),p=l.poles;return p.length>2&&!turn&&k===0?p[2]:p[k%2]}
 // Body, what is light beside it, and the edge.
 export const lotTones=(l:Lot):[number,number,number]=>[l.body,l.poles.find(c=>(c&255)+(c>>8&255)+(c>>16)>500)??0xf6f1e2,l.edge]
+// Two fences of one house need not have the same paint: every pair of colours has a cell of its own on the sheet of names, as far as
+// its eight cells go. Nothing is written where the ink is the paint of the board: a clean patch on a board with mud on it is no name.
+const own=new Set([11,12,13,17]),colours=(l:Lot)=>[l.paper??l.body,l.ink??l.edge] as const,named=new Map<Lot,string>()
+export const unwritten=(l:Lot)=>colours(l)[0]===colours(l)[1]
+for(const [site,list] of Object.entries(lorries)){
+ if(own.has(+site))continue
+ const cells=new Set<string>(),key=(l:Lot)=>l.name+' '+colours(l).map(c=>c.toString(16)).join(' '),first=new Map<string,string>()
+ for(const l of list)if(!first.has(l.name)){const l_=list.find(o=>o.name===l.name&&!unwritten(o))??l;first.set(l.name,key(l_));cells.add(key(l_))}
+ for(const l of list){if(!unwritten(l)&&cells.size<8)cells.add(key(l));named.set(l,cells.has(key(l))?key(l):first.get(l.name)!)}
+}
+export const nameOf=(l:Lot)=>named.get(l)??l.name
