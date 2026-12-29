@@ -55,9 +55,9 @@ export function garden(site:number,low:boolean,seed=1){
     shoots(g,round((low?0:7)*L*mid[3]*loose+3*L),(a,b)=>P(a,.35+.30*b))
    },o.lit)
   },
-  dome(x:number,z:number,r:number,h:number,o:{tint?:number,lit?:number,y?:number}={}){
+  dome(x:number,z:number,r:number,h:number,o:{tint?:number,lit?:number,y?:number,/* How far apart its leaves lie, as in `bank`. */gap?:number}={}){
    // Taller than wide: a short drum of leaves with a half ball on it.
-   dyed(o.tint,()=>{const y=o.y??0;if(h>r*1.25)clippedRound(g,x,y,z,r,h-r*.9);ball(g,x,y+max(r*.25,h-r),z,r)},o.lit)
+   dyed(o.tint,()=>{const y=o.y??0;if(h>r*1.25)clippedRound(g,x,y,z,r,h-r*.9);ball(g,x,y+max(r*.25,h-r),z,r,o.gap)},o.lit)
   },
   cone(x:number,z:number,r:number,h:number,o:{tint?:number,lit?:number,y?:number}={}){dyed(o.tint,()=>cone(g,x,o.y??0,z,r,h),o.lit)},
   // One thuja by itself, clipped once a year: a barrel on the grass with a round head, nowhere quite the same from two sides (Falsterbo,

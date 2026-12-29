@@ -33,8 +33,9 @@ const dark=[46,34,27],chestnut=[74,55,43]
 export function hairOf(ink:number,phase:number,brown=0){
  let c=[ink%256,floor(ink/256)%256,floor(ink/65536)];const pale=min(...c)>90,was=c
  if(pale&&part(phase*7.9)<brown)c=part(phase*13.7)<.66?dark:chestnut
- // Warm light makes red hair of every warm brown, and in a real stand one in thirty has it.
- if(c!==was||max(...c)<90&&part(phase*17.9)>.12){const m=.3*c[0]+.6*c[1]+.1*c[2];c=c.map(v=>v+.24*(m-v))}
+ // Hair mirrors the sky. In photographs of a stand in the sun a brown head has 1.1 to 1.2 parts of red to one of green and 1.2 to 1.5 to one of blue;
+ // the film pulls that apart, and every warm brown came out ginger. One in thirty is.
+ {const m=.3*c[0]+.6*c[1]+.1*c[2],calm=part(phase*17.9)<.035?.10:max(...c)<90||c!==was?.60:.50;if(max(...c)-min(...c)>=8)c=c.map(v=>v+calm*(m-v))}
  const grey=pale&&max(...was)-min(...was)<20&&c===was||max(...was)-min(...was)<20&&!pale,t=part(phase*11.3),u=part(phase*5.9)-.5
  const tone=grey?[1+.12*u,1+.12*u,1+.12*u]:pale&&c===was?[.96+.12*u,.94+.10*u,.92+.08*u]:t<.30?[.80,.78,.78]:t<.62?[1+.16*u,1+.10*u,1]:t<.86?[1.16,1.13,1.06]:[1.30,1.26,1.16]
  return c.reduce((n,v,i)=>n+min(255,Math.round(v*tone[i]))*256**i,0)

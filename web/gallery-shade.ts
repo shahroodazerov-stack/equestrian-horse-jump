@@ -130,6 +130,9 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
    // Keep the relief and albedo maps on brickwork under the same shadow projection.
    part.material.onBeforeCompile=mat.onBeforeCompile
    part.material.customProgramCacheKey=mat.customProgramCacheKey
+  }else if(part.userData.woven&&part.material instanceof T.MeshStandardMaterial){
+   // A cloth that brought its own dirt and seams keeps them and gets the shade on top.
+   const m=part.material,own=m.onBeforeCompile,key=m.customProgramCacheKey();m.onBeforeCompile=(s,r)=>{own.call(m,s,r);mat.onBeforeCompile(s,r)};m.customProgramCacheKey=()=>key+'-gallery-depth-v1'
   }else part.material=mat
  }
  const stats={size,vertices,triangles,sheltered}

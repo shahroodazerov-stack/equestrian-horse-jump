@@ -54,10 +54,24 @@ function folds(){
   for(let i=0;i<12;i++){const e=i%2?1:-1;line(x0+W/8+e*(W/8-16-10*r(i,11)),H*r(i,12),e*(r(i,13)-.5)*1.7,30+34*r(i,14),4.5+3*r(i,15),.03+.04*r(i,16),0)}}
  return (k:number,x:number,v:number)=>{const X=(k+min(.985,max(.015,x)))*W/4,Y=min(H-1.01,max(0,v*(H-1))),i=floor(X),j=floor(Y),a=X-i,b=Y-j,g=(i:number,j:number)=>d[j*W+i%W];return (g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b}
 }
+// A roof that has stood in the rains of April: dirty water has run down it in streaks, it dried in flat stains, two lengths are welded
+// together down the middle of every bay, and the cloth is woven.
+function outdoors(m:T.Material){
+ m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 laid;varying vec3 vLaid;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLaid=laid;')
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+   varying vec3 vLaid;float h_(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+   float n_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h_(i),h_(i+vec2(1.,0.)),f.x),mix(h_(i+vec2(0.,1.)),h_(i+1.),f.x),f.y);}`)
+  .replace('#include <color_fragment>',`#include <color_fragment>
+   {vec2 a_=vLaid.xy;float o_=vLaid.z,px_=max(length(dFdx(a_)),length(dFdy(a_))),fine_=smoothstep(.05,.012,px_),near_=smoothstep(.0035,.0012,px_);
+    float run_=n_(vec2(a_.x*3.1+o_,a_.y*.22))*.55+mix(.5,n_(vec2(a_.x*11.+o_*3.,a_.y*.5+o_)),fine_)*.45,stain_=n_(a_*vec2(.8,1.3)+o_)*.6+n_(a_*2.7+o_*5.)*.4,edge_=smoothstep(.07,.0,abs(stain_-.56));
+    diffuseColor.rgb*=1.+.26*(run_-.5)+.16*(stain_-.5)-.04*edge_*fine_;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.150,.138,.118),.14*smoothstep(.56,.84,run_));
+    float weld_=abs(a_.x-2.9);diffuseColor.rgb*=1.-(.10*smoothstep(.030,.020,weld_)+.16*smoothstep(.006,.002,abs(weld_-.027)))*fine_;
+    diffuseColor.rgb*=1.+.14*near_*(sin(a_.x*1900.)*.5+sin(a_.y*1900.)*.5);}`)};m.customProgramCacheKey=()=>'gallery-cloth'
+}
 // The roof cloth of the galleries: grey and navy, woven, as dull as a sail. The finish of white tents is coated and gives the
 // sky back, on a dark cloth that looks like tin. So it is drawn by itself, all three roofs at once.
 export function sailcloth(low:boolean){
- const p:number[]=[],n:number[]=[],c:number[]=[],index:number[]=[],hue=new T.Color(),dent=low?undefined:folds()
+ const p:number[]=[],n:number[]=[],c:number[]=[],laid:number[]=[],index:number[]=[],hue=new T.Color(),dent=low?undefined:folds()
  return {
   // One bay after the other, so that navy ends at the seam. `slack` says how deep its folds are.
   bay(P:(u:number,v:number)=>P3,u0:number,u1:number,nu:number,nv:number,colour:number,own:number,slack=0){
@@ -67,14 +81,14 @@ export function sailcloth(low:boolean){
     const k=floor(4*lot(own,6,2)),turn=lot(own,7,2)<.5,F=(i_:number,v_:number)=>dent&&slack?slack*dent(k,turn?i_/nu:1-i_/nu,v_)*min(1,3*i_/nu,3*(1-i_/nu)):0,h0=F(i,v),X=hypot(...x),Y=hypot(...y),N=[m[0]/l,m[1]/l,m[2]/l]
     if(h0||slack){const a_=.4,b_=.4/nv,wide=X/(e*(i&&i<nu?2:1)),tall=Y/((min(1,v+e)-max(0,v-e))||e),su=(F(min(nu,i+a_),v)-F(max(0,i-a_),v))/((min(nu,i+a_)-max(0,i-a_))/nu*wide),sv=(F(i,min(1,v+b_))-F(i,max(0,v-b_)))/((min(1,v+b_)-max(0,v-b_))*tall);for(let q_=0;q_<3;q_++){q[q_]+=N[q_]*h0}
      for(let q_=0;q_<3;q_++)N[q_]-=su*x[q_]/X+sv*y[q_]/Y;const L=hypot(...N);for(let q_=0;q_<3;q_++)N[q_]/=L}
-    p.push(...q);n.push(...N)
+    p.push(...q);n.push(...N);if(!low){laid.push(i?hypot(q[0]-p[(at+j*(nu+1))*3],q[2]-p[(at+j*(nu+1))*3+2]):0,j?laid[(at+(j-1)*(nu+1)+i)*3+1]+hypot(q[0]-p[(at+(j-1)*(nu+1)+i)*3],q[1]-p[(at+(j-1)*(nu+1)+i)*3+1],q[2]-p[(at+(j-1)*(nu+1)+i)*3+2]):0,own*3.7%61)}
     // Dust lies in the hem and beside the ribs, and each length of cloth has been out in the sun for another summer.
     const dust=max(0,-1.6*h0)+.10*exp(-v*9)+.06*exp(-min(i,nu-i)*8.4/nu)+.05*lot(own*7+round(i*6/nu),round(j*14/nv),3),t=.93+.14*lot(own,4,1);c.push(mix(hue.r*t,.16,dust),mix(hue.g*t,.15,dust),mix(hue.b*t,.14,dust))
     if(i&&j){const o=at+j*(nu+1)+i,b=o-1,h=o-nu-1,k=h-1;index.push(k,h,o,k,o,b)}}
   },
   into(root:T.Object3D){
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(index)
-   const m=low?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.86,specularIntensity:.4,sheen:0}),o=new T.Mesh(g,m);o.name='Roof cloth of the galleries';o.receiveShadow=true;o.castShadow=!low;root.add(o);return o
+   const m=low?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.86,specularIntensity:.4,sheen:0}),o=new T.Mesh(g,m);if(!low){g.setAttribute('laid',new T.Float32BufferAttribute(laid,3));outdoors(m);o.userData.woven=true}o.name='Roof cloth of the galleries';o.receiveShadow=true;o.castShadow=!low;root.add(o);return o
   }}
 }
 export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailcloth>){
@@ -95,7 +109,7 @@ export function gallery(k:Works,p:Gallery,dine:Dine,sail:ReturnType<typeof sailc
  }
  for(const [d,y] of [[0,p.eave],[p.crest,p.ridge-.2],[p.deep-.1,p.back]] as const)b.bar(M,f.at(-L,y-.06,-d-.1),f.at(L,y-.06,-d-.1),.1,.14,false)
  // The net before it: dark, on posts of its own, a hand lower at every seam.
- if(sd){const N=paint('render',0x4a4957),V=(u:number,t:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6));return f.at(-L+u*long,p.eave+.03+(sh-p.eave-.03)*t-(low?0:.16*sin(PI*e)*sin(PI*min(1,t*1.1))),sd*t)};for(let i=0;i<n;i++)sail.bay((u,v)=>V(u,1-v),i/n,(i+1)/n,low?1:12,low?1:10,0x3b3a47,i+p.z+60,.5);membrane(b,N,(u,v)=>{const a=V(u,v);return [a[0],a[1]-.03,a[2]]},low?n:n*4,low?1:4,false)
+ if(sd){const N=paint('render',0x4a4957),V=(u:number,t:number):P3=>{const q=u*n,e=q-floor(min(q,n-1e-6));return f.at(-L+u*long,p.eave+.03+(sh-p.eave-.03)*t-(low?0:.16*sin(PI*e)*sin(PI*min(1,t*1.1))),sd*t)};const slit=low?0:.055/long;for(let i=0;i<n;i++){sail.bay((u,v)=>V(u,1-v),i/n+slit,(i+1)/n-slit,low?1:12,low?1:10,0x3b3a47,i+p.z+60,.5);if(!low)for(const e of [i/n+slit,(i+1)/n-slit])b.pipe(paint('canvas',0xb9b7b4),[0,.25,.5,.75,1].map(t=>{const a=V(e,t);return [a[0],a[1]+.012,a[2]] as P3}),.016,4)};membrane(b,N,(u,v)=>{const a=V(u,v);return [a[0],a[1]-.03,a[2]]},low?n:n*4,low?1:4,false)
   for(let i=0;i<=n;i++){const u=-L+i*bay;f.box(M,u-.09,u+.09,0,sh,sd-.18,sd,'b');b.bar(M,f.at(u,p.eave-.2,0),f.at(u,sh-.06,sd-.1),.07,.12,false);if(!low){for(const t of [.34,.67])if(i)b.pipe(M,[f.at(u-bay,p.eave-.36+(sh-p.eave)*t,sd*t),f.at(u,p.eave-.36+(sh-p.eave)*t,sd*t)],.025,4);if(i%2===0)f.box(paint('fibre',0x1b1d20),u-.14,u+.14,sh-.95,sh-.7,.02+sd,.26+sd,'')}}
   b.bar(M,f.at(-L,sh-.04,sd-.09),f.at(L,sh-.04,sd-.09),.1,.12,false)}
  // ---- the floor: a wall of navy boards, the band of cut paper as its rail, and steps of decking with tables ----

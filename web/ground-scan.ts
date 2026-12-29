@@ -146,7 +146,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    sward*=napTint(groundAt,eye,fine_);
    // A low sun finds every tuft: one side of it is light, and its shade lies over the next. In a photograph from the stand that is the grain of a
    // lawn in the evening, from a hand's width to a metre, and at noon it is hardly there.
-   {float e_=length(turfSun.xy),rise_=max(.10,sqrt(max(0.,1.-e_*e_))/max(e_,1e-3)),k_=evening_*mix(.08,1.,turfCalm*turfCalm);
+   {float e_=length(turfSun.xy),rise_=max(.10,sqrt(max(0.,1.-e_*e_))/max(e_,1e-3)),swell_=evening_*mix(.08,1.,turfCalm*turfCalm),k_=max(swell_,evening_*turfHills*smoothstep(.010,.026,px)*smoothstep(.15,.28,eye.z));
     if(k_>.01){vec2 to_=vec2(turfSun.x,-turfSun.y)/max(e_,1e-3);
      // The tile is pulled about by a slow noise, or a hundred of them side by side are a carpet; and the tufts stand higher here than there.
      vec2 pull_=vec2(groundNoise(q*.071+3.),groundNoise(q*.071+47.))*2.4+vec2(groundNoise(q*.43+13.),groundNoise(q*.43+71.))*.22;
@@ -155,7 +155,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
      tuft_.x=mix(1.,tuft_.x,k_*smoothstep(.0,.17,eye.z));tuft_.y=mix(.65,tuft_.y,k_);
      // No meadow is a table: swells of two and of nine metres that one only sees at this hour.
      relief_=.26*(groundNoise(q*.47+5.)-groundNoise((q+to_*.55)*.47+5.))*(1.-smoothstep(.12,.5,px))+.34*(groundNoise(q*.11+29.)-groundNoise((q+to_*2.2)*.11+29.));
-     relief_*=k_*(1.-.6*tread.x);}}
+     relief_*=swell_*(1.-.6*tread.x);}}
    // A sun that stands low makes a hill of every bunch of leaves. A lawn that is cut every day has none: leaf beside leaf, all of one height.
    // From high up in the stand one does see a fine grain of light and shade on it (photograph 0417 of Aachen).
    {float e_=length(turfSun.xy);groundSlope=leafLean*.42*mix(min(1.,.04+.55*sqrt(max(0.,1.-e_*e_))/max(e_,1e-3)),1.,max(max(turfCalm,1.-smoothstep(.0012,.006,px)),.62*smoothstep(.014,.030,px)*smoothstep(.10,.22,eye.z)));}

@@ -259,6 +259,9 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     else if(arena&&(cam===3||cam===7)){
      const keep=flank.room,over=rises(Math.abs(pos.x)-xbound+keep,1.6),far=rises(zmin+keep-pos.z,1.6)-rises(pos.z-zmax+keep,1.6),was=Math.hypot(pos.x-x,pos.z-z)
      pos.x-=Math.sign(pos.x)*over;pos.z+=far
+     // Where he rides close along the boards it keeps three and a half metres from him and goes nearer to the boards instead.
+     const beside=Math.hypot(pos.x-x,pos.z-z),out=1+rises(3.55-beside,.35)/Math.max(1,beside);pos.x=x+(pos.x-x)*out;pos.z=z+(pos.z-z)*out
+     pos.x-=Math.sign(pos.x)*rises(Math.abs(pos.x)-xbound+.75,.3);pos.z+=rises(zmin+.75-pos.z,.3)-rises(pos.z-zmax+.75,.3)
      const now=Math.max(2.6,Math.hypot(pos.x-x,pos.z-z)),nearer=Math.max(1,was/now)
      pos.y+=.35*Math.max(0,was-now);fov=2*Math.atan(Math.min(1,nearer*Math.tan(fov*PI/360)))*180/PI
     }

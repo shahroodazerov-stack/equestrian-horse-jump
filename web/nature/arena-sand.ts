@@ -95,7 +95,7 @@ export function layoutOf({c,bed}:{c:Course,bed:Wide}){
    // The water cart has gone around along the rail last. Before an evening under lamps it
    // waters the whole ring, and only the ridden lines have begun to dry.
    const rail=court?9:Math.min(box.half-Math.abs(x),box.long-Math.abs(z-box.mid))+.7*field(x*.13+70,z*.13),lane=Math.max(0,Math.min(1,(rail-.5)/1.1,(5.6-rail)/1.6))
-   const damp=.44*lane+.5+(bed.lamps?.30:0)+(rake.damp-.42)*.5+.66*field(x*.10+31,z*.10)+.42*field(x*.31,z*.31+17)+.20*field(x*.9+5,z*.9)
+   const damp=.44*lane+.5+(bed.lamps?.30:0)+(rake.soaked-.42)*.5+.66*field(x*.10+31,z*.10)+.42*field(x*.31,z*.31+17)+.20*field(x*.9+5,z*.9)
    let wear=court?used.wear(x,z-bed.mid):used.wear(x,z),churn=Math.max(0,Math.min(1,(wear-.60)/.34));churn*=churn*(3-2*churn)
    if(old){const k=j*w+i;churn=old.fences[k];wear=Math.max(.35*wear,old.lines[k],churn,.92*gone!(i,j))
     // Below nought: nobody has been here at all, not even the drag.
@@ -593,10 +593,13 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     m_.zw=clamp(c_.zw+(m_.zw-c_.zw)*(deep_+.3),0.,1.);groundCavity*=mix(1.,m_.z,dense_*.8);thrown_=max(thrown_,(1.-m_.w)*dense_*(1.-.30*smoothstep(.006,.030,px)));}`:`sandShade=mix(1.,pits.y,min(1.,much*${n(1.1*rake.pits)}));`}
    ${turned?`// What a hoof has kicked out of the ground is damp and dark. It lies in patches where horses have gone, big lumps and small ones,
    // and dries in an hour: between the patches the sand is pale again.
-   float gone_=smoothstep(.40,.66,.42*worn+.40*groundNoise(q*.55+31.)+.34*groundNoise(q*1.6+9.)),kicked_=smoothstep(.10,.70,textureGrad(sandHeight,turn_*at_+lies_,gx_,gy_).g)*(.10+.90*gone_);
+   float gone_=smoothstep(.40,.66,.42*worn+.40*groundNoise(q*.55+31.)+.34*groundNoise(q*1.6+9.)),kicked_=0.;
+   // One plain reading each, not eight along the look: a lump has no fine edge to lose, and where nobody rode there is none.
+   if(gone_>.03){float lod_=max(0.,log2(max(thin,max(ax_,ay_)*.30)*float(textureSize(sandHeight,0).x)/${n(tile_)}));
+   kicked_=smoothstep(.10,.70,textureLod(sandHeight,turn_*at_+lies_,lod_).g)*(.10+.90*gone_);
    {const vec2 t_=vec2(.9135,.4067)*${n(2.1/tile_,7)};mat2 half_=mat2(t_.x,t_.y,-t_.y,t_.x);float dense_=smoothstep(.36,.62,.5*gone_+.5*groundNoise(q*2.6+3.));
-    kicked_=max(kicked_,smoothstep(.10,.65,textureGrad(sandHeight,half_*at_+vec2(.53,.17),half_*qx_*.8,half_*qy_*.8).g)*dense_*.95);}
-   kicked_=min(1.,kicked_*(1.+.12*far_));`:''}
+    if(dense_>.02)kicked_=max(kicked_,smoothstep(.10,.65,textureLod(sandHeight,half_*at_+vec2(.53,.17),lod_+.75).g)*dense_*.95);}
+   kicked_=min(1.,kicked_*(1.+.12*far_));}`:''}
    ${drag?`float d_w_=${near?'mix(1.,d_.w,.8)':'1.'};`+rowsLight(!many,many?1:rake.pits,Math.max(0,loose*1.6-.6)*strewn):''}
    ${near?`if(px<.03){
     // Crumbs and grains of a metre and a half, read twice and turned.
@@ -627,7 +630,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     // Dry sand lies on top, damp sand below. It shows where it has been turned up, and where the water cart went last.
     float torn=smoothstep(.20,.95,lay.a+(.42*(groundNoise(q*2.1+51.)-.5)+.34*(groundNoise(q*5.7+13.)-.5))*smoothstep(.0,.25,lay.a));
     float wet=smoothstep(.40,.86,lay.g+.20*(patchy-.5)+.10*(groundNoise(q*11.)-.5));
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.88,.86,.83),clamp(wet*${n(rake.damp)}*.5+torn*.34+.34*(1.-pits.x)*much,0.,1.))*(1.+.05*(a1_-.5)+.05*(a2_-.5));
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.88,.86,.83),clamp(wet*${n(rake.soaked)}*.5+torn*.34+.34*(1.-pits.x)*much,0.,1.))*(1.+.05*(a1_-.5)+.05*(a2_-.5));
     ${many?`diffuseColor.rgb*=mix(vec3(1.),vec3(${rake.lump.map(v=>n(1-(1-v)*rake.clod)).join()}),thrown_);`:''}
     ${turned?`diffuseColor.rgb*=mix(vec3(1.),vec3(${rake.lump.map(v=>n(v)).join()}),kicked_*${n(turned)});`:''}
     // The passes of the drag, one a little lighter than the next, as from the stands.
@@ -686,7 +689,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,rake.grit,rake.trails,rake.rides,rake.apron,upright,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.damp,rake.shade.join(),rake.pits,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand2',rake.x.toFixed(6),rake.width,comb?site:'',comb,rake.bands,rake.grit,rake.trails,rake.rides,rake.apron,upright,loose,crumbs,swept,strewn,turned,rake.chips,rake.chips?felt_.map(v=>n(v,5)).join():'',rake.soaked,rake.shade.join(),rake.pits,g.width,g.length,g.mid,g.lamps?1:0,g.sun?1:0,many,standard?1:0,drag?`${g.sun?.x.toFixed(3)},${g.sun?.y.toFixed(3)},${g.sun?.z.toFixed(3)}`:''].join('-')
  mat.needsUpdate=true
  return true
 }

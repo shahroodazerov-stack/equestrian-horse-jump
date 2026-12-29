@@ -144,7 +144,7 @@ export function openness(sc:T.Object3D,people:Guest[],rain=false,even=false,side
 // side too: that of the sun, or of the lamps that hang along one half of a hall.
 // Without it everybody is as flat as cut paper.
 export const crowdLight=`
- uniform vec3 seatGlow,ringGlow;uniform float beamed,ringed,opened,lidded;
+ uniform vec3 seatGlow,ringGlow;uniform float beamed,ringed,opened,lidded,bounced;
  varying vec4 around; // sky above, neighbours, height on the body, distance
  // How far a figure reaches out in front of itself. Cards are flat and have nothing there.
  float ahead_=0.;
@@ -173,6 +173,9 @@ export const crowdLight=`
   // Out in the country the whole sun falls on them from behind the lens, and their faces would be white paper.
   direct*=mix(1.,1.-.80*deep,beamed)*(1.-.52*gap_)*mix(.60,1.,ringed);shine*=open_*.7*side_;
   direct+=side2_*(noon_*mix(ringGlow,vec3(dot(ringGlow,vec3(.333))),.5)*.52+whole_*mix(2.1,1.35,smoothstep(.4,2.,dot(noon_,vec3(1.))/max(1e-4,dot(whole_,vec3(1.))))));
+  // In an open stand with the sun behind it, faces are not lit by the blue sky alone. The sunlit lawn before them and the lit heads, shoulders and
+  // sleeves of the rows below throw a fifth of the noon back, and warm. Without it such a stand is grey and cold, in photographs it glows with skin.
+  direct+=bounced*ringed*smoothstep(.45,1.,around.x)*smoothstep(-.60,.80,dot(slope,ring_-up3*.12))*(1.-.70*deep)*(1.-.75*gap_)*mix(1.,.30,smoothstep(-.2,.7,dot(normalize(sun_-up3*dot(sun_,up3)+ring_*1e-4),ring_)))*noon_*vec3(.262,.212,.190);
   // A low sun and a bright sky together would bleach faces and pale shirts: beside grass the lens closes a little for them.
   float full_=dot(direct+ambient,vec3(.2126,.7152,.0722));float held_=mix(1./(1.+1.7*max(0.,full_-.20)),1.,ringed);direct*=held_;ambient*=held_;
  }`
