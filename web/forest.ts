@@ -274,7 +274,7 @@ const lit=(name:string)=>name.startsWith('spruce4')?'.80':name.startsWith('spruc
 // where petals are white there is no telling.
 // The needles of an umbrella pine are themselves a little redder than green, its bark half as red again: what divides leaf and wood elsewhere
 // would take the shaded half of such a crown for wood and paint it in brown squares.
-const tawny=(name:string)=>/^(roman|stone[23])/.test(name),redness=(name:string)=>tawny(name)?'1.24,1.42':'.96,1.06'
+const tawny=(name:string)=>/^(roman|stone[23]|pine0)/.test(name),redness=(name:string)=>tawny(name)?'1.22,1.38':'.96,1.06'
 const barked=(name:string)=>`float barkOf(vec3 b){float hi=max(b.r,max(b.g,b.b)),lo=min(b.r,min(b.g,b.b));return max(smoothstep(${redness(name)},b.r/max(b.g,.002))*(1.-smoothstep(.17,.23,b.r)),${petals(name)||name.startsWith('blossom')?'0.':'smoothstep(.44,.32,(hi-lo)/max(hi,.001))'});}\n`
 const known=new WeakMap<T.Object3D,((camera:T.Camera,limit:number,most:number)=>void)[]>()
 export function closeTrees(root:T.Object3D,camera:T.Camera,limit:number,most:number){
@@ -361,7 +361,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       #endif
       // Grey bark has almost as much blue as green, a leaf never has. Bark takes no dye, and it looks out sideways,
       // over the ground and into the wood, so that it counts less of the sky than a leaf in its place.
-      float stem_=${dense(name)?'0.':twoTone(name)?'1.-smoothstep(1.9,2.8,diffuseColor.g/max(diffuseColor.b,.002))':`max(bark_,smoothstep(${tawny(name)?'1.24,1.42':'1.02,1.16'},diffuseColor.r/max(diffuseColor.g,.002)))`};
+      float stem_=${dense(name)?'0.':twoTone(name)?'1.-smoothstep(1.9,2.8,diffuseColor.g/max(diffuseColor.b,.002))':`max(bark_,smoothstep(${tawny(name)?'1.22,1.38':'1.02,1.16'},diffuseColor.r/max(diffuseColor.g,.002)))`};
       diffuseColor.rgb*=${twoTone(name)?'mix(dye,vec3(dot(dye,vec3(.3,.6,.1))),stem_)':name.startsWith('roman')?'mix(dye,vec3(1.),stem_)':'dye'}*leaf*mix(.94+.11*stir.x/max(breath.z,.05),1.,stem_);diffuseColor.rgb=diffuseColor.rgb*mix(sap,vec3(1.),stem_)*mix(1.,bole,stem_)+canopy.w*leaf*(1.-stem_);
       ${name.startsWith('maple3')?'// The white boughs of a sycamore lie in the shade of their own leaves; from far off they glimmer and do not shine.\n      diffuseColor.rgb*=mix(vec3(1.),vec3(.40,.385,.33),stem_);':''}
       ${name.startsWith('roman')?'// The plates of an old umbrella pine are grey with a little red in them, not orange.\n      diffuseColor.rgb*=mix(vec3(.62,.61,.50),vec3(.36,.50,.68),stem_);':''}
@@ -376,7 +376,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
     if(name.startsWith('roman'))shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',brushed('stem_','.71','-.34'))
    }
    Object.assign(mat,{defines:{...(dense(name)?{DENSE:1}:{}),...(spread(name)?{NEEDLES:spread(name)}:{}),THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
-   mat.customProgramCacheKey=()=>'crown16'+sides+tawny(name)+roof+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
+   mat.customProgramCacheKey=()=>'crown17'+sides+tawny(name)+roof+(petals(name)||name.startsWith('blossom')&&'white')+(name==='bush0')+name.startsWith('roman')+dense(name)+spread(name)+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);dissolve(m,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m);onlyWhere(m,s,g)
    if(!roof&&shade){
     m.castShadow=true

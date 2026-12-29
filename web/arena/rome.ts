@@ -35,7 +35,7 @@ import {houseOf,letter} from './sponsors'
 import {paint,settle} from './surfaces'
 
 const {PI,round,floor,hypot,sin,cos}=Math
-const stone=()=>paint('stone',0x968f80),plaster=()=>paint('render',0xa39a88)
+const stone=()=>paint('stone',0x968f80),plaster=()=>paint('render',0xc6bfb2)
 // The band of screens along the rail: as on the last Sunday in 2025 a pale lilac with dark letters. Every quarter of a minute it rolls on
 // to the dark green of the show itself, and back.
 const rolls={value:0}
@@ -81,7 +81,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  const way=[rail.near(-33,-22.5).s,rail.near(-33,-31).s].sort((a,c)=>a-c),open=[[0,way[0]],[way[1],gateFrom],[gateTo,L]] as const
  for(const [a,c] of [[8.6,way[0]],[way[1],L-26]])leaves(rail,a,c,2.3,s=>1.14+.05*sin(s*.31)+.03*sin(s*1.1),1.0,.72)
  const flights=[-60,-28,4,34,62].map(s=>outer.near(...at(s,48)).s).concat([marks.far-18,marks.far+22],[48,22,-6,-34,-62].map(s=>outer.near(...at(s,-44.5)).s)),gaps=[4,...flights.flatMap(s=>[s-1.1,s+1.1]),marks.road-4]
- for(let i=0;i<gaps.length;i+=2)if(gaps[i]<marks.clock+16)leaves(outer,gaps[i],gaps[i+1],.35,s=>{const [x,z]=outer.at(s,.35);return rise(x,z)+1.02+.46*decked(s)+.05*sin(s*.43)},.85,-9);else row(outer,gaps[i],gaps[i+1],.35,s=>1.80-.32*decked(s),.95)
+ for(let i=0;i<gaps.length;i+=2)if(gaps[i]<marks.clock+16)leaves(outer,gaps[i],gaps[i+1],.35,s=>{const [x,z]=outer.at(s,.35);return rise(x,z)+1.02+.46*decked(s)+.05*sin(s*.43)},.85,-9);else row(outer,gaps[i],gaps[i+1],.35,s=>s>marks.bend-6&&s<marks.road-8?1.52:1.80-.32*decked(s),.95)
  for(const [s,t,S,T_] of [[-95,8,-93.4,22],[-93.4,22,-92,34],[-93.6,-8,-91.4,-22],[-91.4,-22,-86,-34.5],[5,63.8,34,62.8],[34,62.8,92,60.5],[-105,70.5,-56,69.5],[-9,67,-6,79]]){const [x,z]=at(s,t),[X,Z]=at(S,T_);green.push([x,z,X,Z,rise(x,z),1.0,.9])}
  // The two along the side of the clock house and the low one behind the board are the nearest to the riders: those carry real leaves.
  const park=group(sc);park.name='Hedges';leafHedge(park,leafy,low,{twig:'bayT',s:.35,every:.155,tint:[.78,.80,.50],seed:57,shoots:.16,name:'Hedges with leaves'});hedgerow(park,green,low);for(const o of park.children)if(o.name==='Clipped hedges')o.castShadow=true
@@ -133,15 +133,15 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(let i=0;i<(low?6:18);i++){const s=16+(wallTo-22)*r(),[x,z]=outer.at(s,1.25+.9*r());person(x,rise(x,z),z,false,outer.way(s).yaw+(r()<.4?PI:PI*(r()<.5?.5:-.5))+(r()-.5)*.6)}
  for(let i=0;i<2;i++)sit(u0+2,u1-2,behind+2.6+(i+.25),top+tier+i*.42,.85);for(let s=u0+1;s<u1-1;s+=.55+.5*r()){const [x,z]=outer.at(s,behind+1.75);person(x,rise(x,z),z,false,outer.way(s).yaw+PI+(r()-.5)*.7)}
  // The bank behind the wall is free as well, and on the day of the Grand Prix one sees no grass on it: they sit on its edge with their legs
- // over the wall, close behind each other on the slope, some on bales of straw, and stand at the top as far as the road.
+ // over the wall, shoulder to shoulder and a metre behind each other on the slope, a few on bales of straw, and stand at the top as far as the road.
  const lounges:readonly (readonly [number,number,number])[]=[[-26,7.4,12.3],[-43,8.6,12.3],[13.6,19.5,42]],taken=lounges.map(([s,d,long])=>[outer.near(...at(s,-44.5)).s,d,long] as const)
  const trunks=trees().filter(p=>p.x>46&&p.x<92&&p.kind!=='scrub'),lane=(s:number)=>flights.some(f=>Math.abs(f-s)<.95)
  const open_=(s:number,d:number,x:number,z:number)=>!taken.some(([e,o,long])=>Math.abs(s-e)<long/2+.9&&d>behind+o-1.6&&d<behind+o+(long>20?11:7.5))&&!trunks.some(p=>hypot(p.x-x,p.z-z)<.75)&&!(z>-54&&z<-8&&d>behind+30)
  const from=marks.bend-3,to=marks.road-11,look=(s:number,q=.5)=>outer.way(s).yaw+PI+(r()-.5)*q
  for(let s=from+4;s<to-6;s+=(low?1.5:.60)*(.85+.35*r())){if(r()<.34||lane(s))continue;const [x,z]=outer.at(s,behind+.02);person(x,lip(s)-.44,z,true,look(s))}
- // Rows only as long as a few friends, a step and a half behind each other. The path along the slope stays free. For most of their length
- // the club has laid bales end to end, with cream cloth over many of them; where they leave off, people have brought chairs or stand.
- const straw:Bale[]=[],brought:Put[]=[],bags:Pack[]=[],rows=low?5:8,bend=(i:number,s:number)=>behind+.95+i*(low?2.1:1.32)+(i>=(low?3:4)?1.2:0)+.30*sin(s*.21+i*1.7),laid=(i:number,s:number)=>sin(s*.13+i*2.1)+.35*sin(s*.41+i)>.32
+ // Rows only as long as a few friends. The path along the slope stays free. Here and there the club has laid a few bales end to end, with
+ // cream cloth over some; everywhere else they sit on the grass or have brought chairs.
+ const straw:Bale[]=[],brought:Put[]=[],bags:Pack[]=[],rows=low?5:11,bend=(i:number,s:number)=>behind+.90+i*(low?2.1:.96)+(i>=(low?3:6)?1.1:0)+.30*sin(s*.21+i*1.7),laid=(i:number,s:number)=>sin(s*.13+i*2.1)+.35*sin(s*.41+i)>1.12
  const lay=(s:number,d:number,turn:number,cloth:boolean)=>{const [x,z]=outer.at(s,d);if(s>to||lane(s)||!open_(s,d,x,z)||banked(s)<.35)return false;straw.push({x,y:rise(x,z),z,yaw:outer.way(s).yaw+PI+turn,tone:.84+.30*r(),cloth});return true}
  const carried=(s:number,d:number)=>{if(low)return;const [x,z]=outer.at(s,d),y=rise(x,z),k=r();if(k<.16)brought.push({kind:'cooler',x,y:y-.02,z,yaw:6.283*r(),size:.52+.16*r(),tint:[0x2b4f8c,0x9c3a34,0xd8d8d2,0x35506a][floor(4*r())]});else bags.push({kind:k<.60?'rucksack':'tote',x,y,z,yaw:6.283*r(),size:.86+.26*r(),hue:k<.60?[0x15171b,0x1d2a44,0x3b4032,0x54575a,0x6e2a2c,0x23262b][floor(6*r())]:[0xcfc3a6,0xb9a887,0xe0d9c8,0x2a3a55][floor(4*r())]})}
  // Chairs for a day out: a frame that folds, cloth between it.
@@ -149,7 +149,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(let i=0;i<rows;i++)for(let s=from+2+.7*r(),k=0;s<to;s+=.955+.03*r()+(r()<.12?.3+.5*r():0),k++)if(laid(i,s)&&laid(i,s+.6))lay(s,bend(i,s)+.08*(r()-.5),.14*(r()-.5),sin(k*.71+i*1.9)>-.30)
  for(let i=0;i<rows;i++){
   for(let s=from+1.5*r();s<to;){
-   const party=1+floor(4.4*r()),own=r(),full=banked(s)*(.97-.045*i),here=r()<full*1.06,D=bend(i,s)+.3*(r()-.5)
+   const party=1+floor(4.4*r()),own=r(),full=banked(s)*(.99-(low?.045:.018)*i),here=r()<full*1.06,D=bend(i,s)+.3*(r()-.5)
    for(let k=0;k<party;k++){
     const on=laid(i,s)&&laid(i,s+.6)&&laid(i,s-.6),folds=!on&&own<.13,turf=!on&&!folds&&own<.90;s+=(low?1.2:on?.54:folds?.80:.58)*(.92+.22*r());const sits=on?r()>.05:folds||turf&&r()>.04,d=on?bend(i,s)+(sits?.02:.66):D+.2*(r()-.5),[x,z]=outer.at(s,d)
     if(!here||s>to||lane(s)||r()>.94||!open_(s,d,x,z))continue
@@ -157,11 +157,11 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
     // What they have brought stands behind them, uphill, or at their feet.
     if(r()<.13)carried(s+.35*(r()-.5),d+(r()<.7?.46:-.48))
    }
-   s+=r()<.35?.4+1.2*r():.10
+   s+=r()<.24?.3+.9*r():.06
   }
  }
  // Further up single bales, as somebody has turned them round to talk.
- for(let i=0;i<(low?6:19);i++){let s=from+6+(to-from-14)*r();const d=behind+13.4+7.5*r()*r();for(let k=0,n=1+floor(3*r());k<n;k++,s+=1.02+.35*r()){const e=d+.5*(r()-.5);if(lay(s,e,.7*(r()-.5),r()<.2))for(const o of [-.24,.23])if(r()<.72){const [x,z]=outer.at(s+o,e);person(x,rise(x,z),z,true,look(s,.8))}}}
+ for(let i=0;i<(low?3:7);i++){let s=from+6+(to-from-14)*r();const d=behind+13.4+7.5*r()*r();for(let k=0,n=1+floor(3*r());k<n;k++,s+=1.02+.35*r()){const e=d+.5*(r()-.5);if(lay(s,e,.7*(r()-.5),r()<.2))for(const o of [-.24,.23])if(r()<.72){const [x,z]=outer.at(s+o,e);person(x,rise(x,z),z,true,look(s,.8))}}}
  // At the top they stand three and four deep, thinner towards the road. Below the terrace of the guests nearly all of them sit, or nobody up there would see.
  for(let i=0,n=low?170:640;i<n;i++){const s=from+(to-from)*r(),d=behind+12.4+(r()<.66?3.2*r():3.2+13*r()*r()),[x,z]=outer.at(s,d);if(r()>banked(s)||!open_(s,d,x,z))continue;const below=Math.abs(s-taken[2][0])<23&&d<behind+19.6&&r()<.80;person(x,rise(x,z)-(below?.30+.05*r():0),z,below,look(s,r()<.85?.8:4))}
  for(let i=0,n=low?14:46;i<n;i++){const s=from+8+(to-from-16)*r(),d=behind+17+13*r(),[x,z]=outer.at(s,d),y=rise(x,z);if(!open_(s,d,x,z))continue;for(let k=0,m=1+floor(3*r()),o=s-.4*m;k<m;k++,o+=.86+.2*r()){const e=d+.8*(r()-.5),yaw=look(s,1.1),[u,,v]=chair(o,e,yaw);person(u,rise(u,v),v,true,yaw);if(r()<.4)carried(o+.4,e+.3)}if(!low){const c=[0x9c3b34,0x3d5a7c,0xd9d2c0,0x56704a][floor(4*r())];b.slab(paint('canvas',c),x,y+.03,z,1.9,.03,1.5,'b')}}

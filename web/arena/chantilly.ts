@@ -109,7 +109,9 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
   t.rows({edges,aisle:1.2,gap:low?1.06:.52,tier:{z:z0,y:y0,rows,tread,rise:up},colour:()=>CREAM,full:(x,j)=>abs(x)>22&&j>6?.6:.90,hoops:0,deck:0x6f675c,ends:true})
   b.quad(alu(),t.world([x0,y0,-.25]),t.world([x1,y0,-.25]),t.world([x1,y0,z0]),t.world([x0,y0,z0]));cloth.quad(t.world([x0,0,-.24]),t.world([x1,0,-.24]),t.world([x1,y0-.02,-.24]),t.world([x0,y0-.02,-.24]),'plain')
   // The cloth behind the last row, a rail of steps down either end as one sees it from the ring.
-  cloth.quad(t.world([x0,top,back+.03]),t.world([x1,top,back+.03]),t.world([x1,top+1.12,back+.03]),t.world([x0,top+1.12,back+.03]),'plain',3);cloth.quad(t.world([x1,.3,back-.03]),t.world([x0,.3,back-.03]),t.world([x0,top+1.12,back-.03]),t.world([x1,top+1.12,back-.03]),'plain',9)
+  // The day comes through it from behind, so from the ring it is a brighter red than the boards, slack between its ties and in folds.
+  {const m=paint('canvas',0x8f2a50),n=low?26:104,at=(i:number,h:number):P3=>t.world([x0+(x1-x0)*i/n,top+h*(1.12-(i%4===2?.035:0)),back+.05+(i%2?.045:0)*(1-.5*h)]);for(let i=0;i<n;i++){const k=.80+.34*r()+(i%2?.08:0);b.hue=[k,k*.98,k];b.leaf(m,at(i,0),at(i+1,0),at(i+1,1),at(i,1))}b.hue=undefined}
+  cloth.quad(t.world([x1,.3,back-.03]),t.world([x0,.3,back-.03]),t.world([x0,top+1.12,back-.03]),t.world([x1,top+1.12,back-.03]),'plain',9)
   for(const x of [x0,x1])for(let j=0;j<rows;j++)t.guard([x,y0+up*j,z0-tread*j+.02],[x,y0+up*j,z0-tread*(j+1)],1.08,{bars:low?9:.16,every:.8});for(const x of low?[x0,x1]:[x0,-13.2,0,13.2,x1])t.scaffold([x,z0],[x,back],q=>y0-.2+up*floor(q*(rows-1)),{bay:1.8,lift:1.6});t.scaffold([x0,back+.1],[x1,back+.1],()=>top-.2,{bay:low?7.8:2.6})
   for(const x of [-13.2,13.2]){t.stair([x,0,back-3.6],[x,top,back-.05],1.4);}
   for(let i=0;i<(low?20:84);i++)t.person(x0+53*r()-1,0,.15-.0-.05*r()>9?0:-.02,false)
@@ -127,11 +129,11 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(let i=0;i<(low?16:58);i++){const z=-47-24*r(),x=51.6+(i%3?1.2*r():9*r());person(x,rise(x,z),z,i%5===4,-PI/2+(r()-.5)*.8)}
  for(let i=0;i<(low?22:92);i++){const z=8.5+48*r(),x=51.5+(i%3?1.2:4.6)*r();person(x,0,z,false,-PI/2+(r()-.5)*.8)}
  yield
- // ---- the street of the traders behind the stand: planks underfoot, small tents with a peak on either side
+ // ---- the street of the traders behind the stand: planks underfoot, tents of five metres with a high peak on either side
  {
   const m=paint('timber',0xbd9566);for(let i=0;i<(low?8:44);i++){const n=low?8:44,z=42-108*i/n,h=108/n,k=.85+.25*r();b.hue=[k,k*.99,k*.96];const y=(x:number)=>rise(x,z)+.09;b.quad(m,[75.2,y(75),z],[80.8,y(81),z],[80.8,y(81),z-h+.02],[75.2,y(75),z-h+.02],[1,0,0])}b.hue=undefined
-  for(const [x,yaw,from] of [[70.6,PI/2,40],[84.4,-PI/2,41.5]] as const)for(let i=0;i<(x<80?25:19);i++){
-   if(r()<(x<80?.03:.10))continue;const near=x<80,z=from-(near?4.05:5.35)*i-(i>(near?13:9)?2.4:0),w=near?3.9:4.9,y=rise(x,z);pagoda(b,x,y,z,yaw,w,{...look,walls:r()<.8?'krl':'k',peak:near?.96:.70,curtains:i%3===0});if(low||x>80)continue
+  for(const [x,yaw,from] of [[70.6,PI/2,40],[84.4,-PI/2,41.5]] as const)for(let i=0;i<(x<80?20:19);i++){
+   if(r()<(x<80?.03:.10))continue;const near=x<80,z=from-(near?5.12:5.35)*i-(i>(near?10:9)?2.4:0),w=near?4.95:4.9,y=rise(x,z);pagoda(b,x,y,z,yaw,w,{...look,walls:r()<.8?'krl':'k',h:near?2.9:2.45,peak:near?.72+.04*r():.70,curve:near?1.55:2.1,bare:near,curtains:i%3===0});if(low||x>80)continue
    const f=new Face(b,x,y,z,yaw);f.box(paint('timber',0x9c7a52),-1.9,1.9,.02,.9,1.2,1.7,'b');for(let k=0;k<4;k++)f.box(paint('canvas',[0x24324a,0x7d2338,0xd8cdb6,0x3f5a46,0xb98a4d,0x1f2022][floor(6*r())]),-1.8+k*.95,-1.1+k*.95+.1*r(),1.0,1.7+.3*r(),-1.9,-1.7)
   }
   for(let i=0;i<(low?20:120);i++){const z=42-106*r(),x=75.4+5.2*r();person(x,rise(x,z)+.09,z,false,(r()<.5?0:PI)+(r()-.5)*.9)}
