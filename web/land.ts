@@ -160,7 +160,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
       at.x+=(3.6*(A-.5)+2.6*(C-.5))/6.2831853*k.x*grown/d_;at.y=1.-(back+1.-clamp(rise+(4.4*(B-.5)+2.8*(D-.5)+1.2*(E-.5))*grown/d_/(span.y-span.x),.004,.996))*.5;clump=.42*C+.33*D+.25*E;}}`}
     vec4 c=textureGrad(map,at,dx,dy);
     // Two surveys lie over one another in the picture: at the upper edge of one the foot of the other came through, a wire across the sky.
-    ${open?'':'c.a*=smoothstep(1.,.97,rise);'}${free?`c.a*=smoothstep(${free[1].toFixed(1)},${(free[1]+1.6).toFixed(1)},abs(turn*360.-180.-(${free[0].toFixed(1)})));`:''}${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}if(c.a<.01)discard;
+    ${open?'':'c.a*=smoothstep(1.,.97,rise);'}${free?`c.a*=smoothstep(${free[1].toFixed(1)},${(free[1]+1.6).toFixed(1)},abs(turn*360.-180.-(${free[0].toFixed(1)})));`:''}${open?.own?`{float off=abs(mod(turn*360.-180.-${open.own[0].toFixed(1)}+540.,360.)-180.);c.a*=1.-(1.-smoothstep(${(open.own[1]*.72).toFixed(1)},${open.own[1].toFixed(1)},off))*smoothstep(.012,.030,atan(ray.y/flat_));}`:''}${farmed?'':'if(c.a<.01)discard;'}
     vec3 f=textureGrad(slope,at,dx${open?'*1.7':''},dy${open?'*1.7':''}).rgb;
     vec3 albedo=pow(c.rgb,vec3(2.2))*${((open?1:tone[stops[site].place??'']??1)/1.6).toFixed(4)}${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:shrub?`*vec3(${shrub.slice(1).map(v=>v.toFixed(2)).join()})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':shrub?'*'+shrub[0].toFixed(2):''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
     float far_=200.*pow(500.,f.z);${farmed?`
@@ -176,8 +176,10 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
      tilled=in_*smoothstep(.22,.06,e_+.16*(bough(vec2(turn*130.,2.))-.5));far_=mix(far_,430.+.36*d_,step(.5,tilled));
      // The woods on the far edge of the valley stand in kilometres of white evening air, one low back behind the other.
      far_=mix(far_,far_*2.1+1200.,in_*(1.-tilled)*smoothstep(1.7,.9,e_));
-     c.a*=1.-in_*(1.-tilled)*smoothstep(.50,.62,e_);
-     if(tilled<.5&&in_>.5)for(int j=0;j<3;j++){float f_=float(j),R_=3000.-950.*f_,s1_=dot(o1_,l_),t1_=sqrt(max(1.,R_*R_-dot(o1_,o1_)+s1_*s1_))-s1_;vec2 p1_=o1_+l_*t1_;float u_=atan(p1_.x,-p1_.y)*57.29578,c_=u_*(4.2+1.6*f_),b_=0.;for(float m=-1.;m<=1.;m++){float i2_=floor(c_)+m,a_=lot_(vec2(i2_,f_+31.)),o_=(c_-i2_-.5-(lot_(vec2(i2_,f_+37.))-.5)*.7)/(.6+.5*a_);b_=max(b_,sqrt(max(0.,1.-o_*o_))*(.4+.6*a_));}
+     c.a*=1.-step(.5,in_)*(1.-tilled)*smoothstep(.50,.62,e_);
+     // Where the survey ends or has a hole, the ridges behind it go on.
+     float past_=step(c.a,.5)*step(${(farmed[0]-14).toFixed(1)},h_)*step(h_,${(farmed[1]+14).toFixed(1)});
+     if(tilled<.5&&max(in_,past_)>.5)for(int j=0;j<3;j++){float f_=float(j),R_=3000.-950.*f_,s1_=dot(o1_,l_),t1_=sqrt(max(1.,R_*R_-dot(o1_,o1_)+s1_*s1_))-s1_;vec2 p1_=o1_+l_*t1_;float u_=atan(p1_.x,-p1_.y)*57.29578,c_=u_*(4.2+1.6*f_),b_=0.;for(float m=-1.;m<=1.;m++){float i2_=floor(c_)+m,a_=lot_(vec2(i2_,f_+31.)),o_=(c_-i2_-.5-(lot_(vec2(i2_,f_+37.))-.5)*.7)/(.6+.5*a_);b_=max(b_,sqrt(max(0.,1.-o_*o_))*(.4+.6*a_));}
       float back_=(.99-.27*f_)+(.62-.12*f_)*(bough(vec2(u_*.085+f_*5.3,f_*3.))-.5)+.20*(bough(vec2(u_*.31+f_*9.1,7.))-.5)+(.075+.030*f_)*(b_-.6)-(H_-13.)/t1_*57.29578;
       if(e_<back_&&e_>-.1){float n0_=bough(vec2(u_*7.,e_*13.+f_*4.)),n1_=bough(vec2(u_*23.,e_*31.+f_));crop=mix(vec3(.050,.078,.028),vec3(.092,.124,.042),n0_)*(.62+.6*n1_)*(.72+.5*smoothstep(.35,0.,back_-e_));stem_=.4;tilled=1.;c.a=1.;far_=3000.-950.*f_-260.*n0_;}}
      // Rows of trees along the borders, one behind the other. Each stands on its own piece of ground and as high as a tree is, so they pass before
@@ -190,7 +192,8 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
        float up_=(tan(e_/57.29578)-foot_)*D1_,w1_=max(pix_*D1_,.15),on_=smoothstep(-w1_,w1_,up_)*smoothstep(w1_,-w1_,up_-top_)*in_;
        if(on_>.5){float v_=clamp(up_/max(top_,1.),0.,1.),g_=bough(vec2(x_*.8,up_*1.1+f_*5.)),l_=bough(vec2(x_*2.6,up_*3.1+f_));
         head_=normalize(vec3(n0_*.9+.9*(g_-.5),v_*1.3-.35+.8*(l_-.5),.45));crop=mix(vec3(.040,.066,.022),vec3(.082,.112,.034),own2_)*(.45+.75*v_)*(.62+.76*g_);stem_=1.;tilled=1.;far_=max(D1_,300.);}}
-      D_*=.805;}}`:''}
+      D_*=.805;}}
+    if(c.a<.01)discard;`:''}
     ${riviera?'vec3 lights_=vec3(0.);'+terraces(!!c.night,last):''}
     ${shrub?`// Kermes oak and lentisk as high as a man, grown together to a coat with holes in it: grey green, the pale stone only in the holes and along the
     // edges. A single bush is no wider than a dot from here, so what one sees is their clumps, some as large as a house.

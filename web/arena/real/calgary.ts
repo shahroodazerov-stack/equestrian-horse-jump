@@ -273,7 +273,7 @@ function clubs(s:Stage){
   for(const [t,w] of [[PI/2,1],[-PI/2,-1]] as const){const g=new Face(b,...f.at(w*h,0,D/2),yaw+t),a=-D/2;timbered(g,-a,a,2.7,8.8,{posts:3,cross:[1],o:.03});for(const i of [0,2])for(const v of [3.2,6.1])rooms(k,g,-a+i*a/1.5+.35,-a+(i+1)*a/1.5-.35,v,2.2,.10,1.3,beam,.12,mirror);g.sheet(wall,-a,0,a,2.7,.03)}
   // The upper deck of the press between two gables.
   for(const [u,w,up,deep] of [[-7.6,5.2,4.4,9.6],[h-6.2,6.4,5.3,10.9]] as const){const g=new Face(b,...f.at(u,0,-.5),yaw);g.box(stone_,-w+.7,w-.7,8.9,10.3,-deep+.8,0,'bk');gable(g,{u0:-w-.3,u1:w+.3,v:9.5-.3*up/w,rise:up+.3*up/w,deep,over:.45,tiles:R,trim:B,wall:stone_,step})
-   rooms(k,g,-w*.52,w*.52,9.9,1.8,.05,1.15,beam,.12,mirror);for(const e of [-1,0,1])g.box(B,e*w*.56-.11,e*w*.56+.11,9.5,9.5+up*(e?.42:.97),.02,.14,'kb');g.box(B,-w*.72,w*.72,11.75,11.98,.02,.13,'k');for(const e of [-1,1])b.bar(B,g.at(e*w*.5,12.0,.09),g.at(0,9.5+up-.5,.09),.10,.17,false)
+   rooms(k,g,-w*.52,w*.52,9.9,1.8,.05,1.15,beam,.12,mirror);for(const e of [-1,0,1])g.box(B,e*w*.56-.11,e*w*.56+.11,9.5,9.5+up*(e?.42:.97),.02,.14,'kb');{const q=w*(up-2.4)/up;g.box(B,-q,q,11.75,11.98,.02,.13,'k')}for(const e of [-1,1])b.bar(B,g.at(e*w,9.36,.03),g.at(0,9.36+up,.03),.08,.36,false);for(const e of [-1,1])b.bar(B,g.at(e*w*.5,12.0,.09),g.at(0,9.5+up-.5,.09),.10,.17,false)
    // Its back is hipped, so that from the terrace behind the end one sees a long slope and no wall.
    const A=(q:number,v:number,o:number)=>g.at(q,v,o);b.quad(stone_,A(-w,9.4,-deep),A(w,9.4,-deep),A(w*.2,9.5+up*.8,-deep),A(-w*.2,9.5+up*.8,-deep),g.way(0,0,-1))}
   f.box(paint('steel',0x3b5563),-3.6,2.6,10.4,13.6,-5.8,-2.6,'b');rooms(k,f,-3.5,2.5,10.9,2.4,-2.55,1.5,0x2b3a43,.08)
@@ -418,10 +418,10 @@ const tree=(x:number,z:number,h:number,i:number,w=.62,name?:string):Plant=>({kin
 // Cottonwood leaves are paler than those of the poplars behind the stands, with grey backs that the wind turns up.
 const belt:[number,number,number]=[.66,.68,.72],side:[number,number,number]=[1.02,1.05,1.0]
 // Two kinds of picture stand for them, and one of them is painted half as light.
-const leafy=(p:Plant):Plant=>({...p,dye:p.name!.startsWith('poplar')?[2.15,2.20,1.80]:p.name!.startsWith('abele')?[1.0,1.0,1.0]:p.name!.startsWith('oak')?[1.30,1.42,1.34]:[1.12,1.22,1.16]})
-const trees:Plant[]=([...trunks.map(([x,z],i)=>{const h=[16.6,17.4,15.2,17.0,16.2,15.0][i];/* A grey trunk to the height of a rider, then leaves, and at the top every branch points up for itself. */return {...tree(x,z,h,i,[.86,.80,.92,.84,.88,.80][i],['abele1','abele2','abele0'][i%3]),y:-.10*h}}).map(leafy),
+const leafy=(p:Plant):Plant=>({...p,dye:p.name!.startsWith('poplar')?[2.15,2.20,1.80]:p.name!.startsWith('giant')?[1.70,1.56,2.95]:p.name!.startsWith('oak')?[1.30,1.42,1.34]:[1.12,1.22,1.16]})
+const trees:Plant[]=([...trunks.map(([x,z],i)=>{const h=[17.8,18.4,16.4,18.0,17.2,16.2][i];/* A grey trunk to twice the height of a rider, then leaves in heaps with sky between them, and every branch points up for itself. */return {...tree(x,z,h,i,[.92,.80,.96,.94,.82,.98][i],i%3===1?'poplar2+':'giant4'),y:i%3===1?-.24*h:-.06*h}}).map(leafy),
  // They have two or three stems from one root, and the lower ones lean out over the lawn.
- ...trunks.map(([x,z],i)=>{const h=[13.2,14.4,12.4,14.0,12.6,13.4][i],a=i*2.3;return {...tree(x+1.5*cos(a),z+1.5*sin(a),h,i+3,.98,['abele2','abele0','abele1'][(i*2)%3]),y:-.12*h,tint:1.04}}).map(leafy),
+ ...trunks.map(([x,z],i)=>{const h=[14.2,18.0,13.4,17.4,13.6,14.4][i],a=i*2.3;return {...tree(x+1.6*cos(a),z+1.6*sin(a),h,i+3,.90,i%2?'poplar0+':'giant4'),y:i%2?-.34*h:-.12*h,tint:1.04}}).filter((_,i)=>i===1||i===4).map(leafy),
  // Behind the grandstand and the clubhouses grows a belt of them, with spruces between.
  ...Array.from({length:22},(_,i)=>tree(97+6*sin(i*3.1)+(i%3)*5,-112+i*5.4,17+5*abs(sin(i*2.3)),i+10)),...Array.from({length:14},(_,i)=>tree(44+i*3.6+3*sin(i*2.2),-138+4*sin(i*1.7),14+5*abs(sin(i*1.9)),i+40)),...Array.from({length:32},(_,i)=>tree(20+i*2.2+2*sin(i*1.3),80+6*sin(i*2.9)-i*1.75+(i%2)*7,18+6*abs(sin(i*2.1)),i+60)),...Array.from({length:17},(_,i)=>tree(-46+i*4.1,86+6*sin(i*2.3),17+6*abs(sin(i*1.9)),i+100)),
  ...Array.from({length:9},(_,i)=>tree(-15+i*2.4+2*sin(i*2),-146-5*abs(sin(i*2.4)),9+5*abs(sin(i*1.7)),i+80)),...[[-14,-128],[-9.5,-137],[2,-130],[1.6,-141]].map(([x,z],i):Plant=>({kind:'pine',x,y:0,z,w:4.2,h:8.5+2.4*sin(i*2),yaw:i,tint:.9}))] as Plant[]).map(p=>({...p,dye:p.dye??(hypot(50-p.x,across-p.z+78)<26?side:belt),x:-p.x,z:across-p.z,yaw:(p.yaw??0)+PI}))

@@ -48,8 +48,10 @@ export const between=(a:number)=>{const t=Math.min(1,Math.max(0,(a+.9)/1.6));ret
 const lamps:Record<string,Lawn>={athens:{toward:[.70,.80,1.50],away:[.70,.80,1.50],shade:1,tips:1},
  // Cascais at nine in the evening: pale and yellow from wherever one looks, the masts leave no grey gloss on it, (198, 207, 121) in the middle of 0019 and (159, 167, 90) at the edge on 0023, where ours was (163, 168, 65).
  cascais:{toward:[1.40,1.39,3.0],away:[1.40,1.39,3.0],shade:2.6,tips:.92,sheen:.30}}
+// The six whose evening has the lens of their day (web/light/places.ts) keep its lawn as well, or it came out nearly black.
+const later=new Set(['aachen','calgary','dublin','hickstead','hamburg','stgallen'])
 // Else only under the sun of a day. Lamps and the last sun have been set with the paint as it is.
-export const lawnFor=(c:Course):Lawn|undefined=>c.circuit?.floodlights&&!c.circuit.sand&&c.mode!==1&&c.mode!==2&&!c.land&&!c.home?lamps[stops[c.circuit.site].place??'']:c.mode===1||c.mode===2||c.land||c.home||c.night||!c.circuit||c.circuit.sand||c.circuit.floodlights||c.circuit.hour==='evening'?undefined:lawns[stops[c.circuit.site].place??'']
+export const lawnFor=(c:Course):Lawn|undefined=>c.circuit?.floodlights&&!c.circuit.sand&&c.mode!==1&&c.mode!==2&&!c.land&&!c.home?lamps[stops[c.circuit.site].place??'']:c.mode===1||c.mode===2||c.land||c.home||c.night||!c.circuit||c.circuit.sand||c.circuit.floodlights||c.circuit.hour==='evening'&&!later.has(stops[c.circuit.site].place??'')?undefined:lawns[stops[c.circuit.site].place??'']
 export const lawnLight={lawnToward:{value:new T.Vector3(1,1,1)},lawnAway:{value:new T.Vector3(1,1,1)},lawnRest:{value:new T.Vector4(1,1,1,1)},lawnSheen:{value:1}}
 // The share of the sun that a lens gets from it from the side, for sums without a picture.
 export const fromTheSide=(l?:Lawn):Three=>l?l.toward.map((v,i)=>l.away[i]+(v-l.away[i])*between(0)) as Three:[1,1,1]
