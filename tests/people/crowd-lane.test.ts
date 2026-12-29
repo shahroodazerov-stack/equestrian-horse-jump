@@ -8,7 +8,7 @@ import {photographers} from '../../web/press'
 import {present} from '../../web/people/cast'
 import {floorAt,inside} from '../../content/small'
 import {railStrip} from '../../web/people/rail-room'
-import {crewPosts,crewWho,passing,pressPlaces,starsAt} from '../../web/people/crowd-lane'
+import {crewPosts,crewWho,inWay,passing,pressPlaces,starsAt} from '../../web/people/crowd-lane'
 
 assert.deepEqual([...crewWho],cast.crew)
 const near=(a:{x:number,z:number},b:{x:number,z:number})=>Math.hypot(a.x-b.x,a.z-b.z)
@@ -24,6 +24,8 @@ for(let site=0;site<stops.length;site++){
  const f=floorAt(site),{north}=f,out=(p:{x:number,z:number})=>f.outline?-inside(f,p.x,p.z):Math.abs(p.x)-f.half-1;for(const p of [...press,...guests]){
   // In a real ring the walk may lie behind a row of benches or a hedge, farther out than the lane of the others.
   const [near_,far]=f.outline&&railStrip(site,p.x,p.z)||[.5,2.4];assert(out(p)>near_-.02&&out(p)<far+.02&&p.z<55&&p.z>4-north,`${name}: somebody at ${p.x.toFixed(2)} ${p.z.toFixed(2)}`)}
+ // The lane behind the gate is for those who ride in; whoever waits stands beside it.
+ if(f.outline)for(const [x,z,held] of [[0,62,true],[-1.2,75,true],[1.2,95,true],[2,70,false],[-2,90,false],[0,55,false]] as const)assert.equal(inWay({x:f.gate+x,z},f),held,`${name}: the lane at ${x}, ${z}`)
  // The crew waits between the ground of the horses and the rail, where they are at a fence in a few steps.
  for(const p of crew)assert(out(p)<-.25&&out(p)>(f.outline?-1.6:-.7),`${name}: one of the crew at ${p.x.toFixed(2)}`)
  for(const s of stars)for(const p of crew)assert(near(s,p)>1,`${name}: the crew stands in front of somebody of the story`)
