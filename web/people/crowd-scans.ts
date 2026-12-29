@@ -58,6 +58,18 @@ export function handOf(J:ArrayLike<number>,side:0|1){
  const h=joint(J,B.hand_l+side),x=unit_(sub(joint(J,B.fingers_l+side),h)),t=sub(joint(J,B.thumb_l+side),h),z=unit_(plus(t,x,-dot(t,x))),y=side?cross(z,x):cross(x,z)
  return {at:h,x,y,z}
 }
+// Whoever lent the poses sat with the feet as far apart as the hips are wide, on every one of them. In a row it was the same pair of knees forty times, and those of
+// the widest stood between the legs of the next one. Women keep them closer together, and nobody takes more room than a seat has. Hands that lie on the legs stay there.
+const ladies=/^(f|w|p|s)\d|^(kana|carla|sophia|claudia)$/
+function closeKnees(turns:Float32Array,joints:Float32Array,at:number,share:number){
+ const q=(b:number)=>new T.Quaternion().fromArray(turns,at+b*4),pos=(b:number):V3=>{const u=carrier[b];return u<0?joint(joints,b):plus(pos(u),turn(q(u),to(u,b)))},to=(a:number,b:number)=>sub(joint(joints,b),joint(joints,a)),far=(p:V3)=>hypot(p[0],p[1],p[2])
+ for(const e of [0,1]){
+  const thigh=B.thigh_l+e,calf=B.calf_l+e,foot=B.foot_l+e,h=pos(thigh),k=pos(calf);if(k[1]<h[1]-.2)continue
+  let held=9;for(const w of [B.hand_l,B.hand_l+1]){const p=pos(w);for(const t of [.4,.7,1])held=min(held,far([p[0]-h[0]-(k[0]-h[0])*t,p[1]-h[1]-(k[1]-h[1])*t,p[2]-h[2]-(k[2]-h[2])*t]))}
+  const wide=abs(k[2]),want=min(held<.24?wide:wide*share,.205),turnBy=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-Math.sign(k[2])*(want-wide)/max(.2,abs(k[0]-h[0])))
+  if(wide-want>.004)for(const b of [thigh,calf,foot])turnBy.clone().multiply(q(b)).toArray(turns,at+b*4)
+ }
+}
 type Donor={joints:Float32Array,turns:Float32Array,poses:Int16Array}
 // Several of the public lend their poses: the first who knows one gives it.
 export function frameOf(scan:number,donors:Donor[],names:number):ScanFrame{
@@ -79,6 +91,7 @@ export function frameOf(scan:number,donors:Donor[],names:number):ScanFrame{
  for(let k=0;k<names;k++)for(const d of donors)if(d.poses[k]>=0){poses[k]=turns.length/104;lent.push(d);turns.push(...d.turns.subarray(d.poses[k]*104,d.poses[k]*104+104));break}
  // Hands that touch something on the one who lends the pose touch it here as well, whatever the length of the arms.
  const all=Float32Array.from(turns);lent.forEach((d,k)=>fitArms(all,d.joints,joints,k*104))
+ lent.forEach((_,k)=>closeKnees(all,joints,k*104,ladies.test(s.name)?.62:.94))
  return {joints,bind,fit,turns:all,poses,floor,scan}
 }
 
@@ -167,15 +180,18 @@ const posed=`
  vec3 posed(){
   slot_=int(getIndirectIndex(gl_DrawID));vec4 set_=SLOT(54);on_=uv;tone_=vec4(tone.rgb,floor(tone.a*255./50.+.5));
   rest_=position*UNIT;vec3 r_=rest_;
+  vec3 skin_n=normal;
   // A leg without trousers is slimmer than they were, most above the ankle.
-  {float bare_=floor(SLOT(64).w/4.),y=rest_.y;if(bare_>.5&&y<-.22&&abs(rest_.z)<.25){float w=bare_-1.,hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=smoothstep(hem_+.005,hem_-.02,y)*(mix(.18+.06*smoothstep(-.45,-.6,y),.14,w)+.20*smoothstep(-.60,-.76,y))*(1.-.45*smoothstep(-.80,-.86,y));r_.xz=mix(r_.xz,vec2(mix(mix(.004,-.015,smoothstep(-.35,-.7,y)),mix(-.022,-.063,smoothstep(-.35,-.6,y)),w),sign(rest_.z)*(.099-.045*(y+.42))),k_);}}
+  {float bare_=floor(SLOT(64).w/4.),y=rest_.y;if(bare_>.5&&y<-.22&&abs(rest_.z)<.25){float w=bare_-1.,hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=smoothstep(hem_+.005,hem_-.02,y)*(mix(.18+.06*smoothstep(-.45,-.6,y),.14,w)+.20*smoothstep(-.60,-.76,y))*(1.-.45*smoothstep(-.80,-.86,y));vec2 mid_=vec2(mix(mix(.004,-.015,smoothstep(-.35,-.7,y)),mix(-.022,-.063,smoothstep(-.35,-.6,y)),w),sign(rest_.z)*(.099-.045*(y+.42))),o_=mix(r_.xz,mid_,k_)-mid_;
+   // And it is round. The folds of the cloth they had on were left on it as wrinkles, from the knee to the ankle.
+   float l_=max(length(o_),.004),round_=smoothstep(hem_,hem_-.05,y)*(1.-smoothstep(-.77,-.84,y)),thick_=(mix(.078,.057,smoothstep(-.28,-.46,y))+.005*exp(-pow((y+.59)/.085,2.))-.022*smoothstep(-.62,-.80,y))*(1.-.06*w);o_*=mix(1.,clamp(thick_/l_,.6,1.25),.7*round_);r_.xz=mid_+o_;skin_n=normalize(mix(normal,vec3(o_.x,.0,o_.y)/length(o_),.85*round_));}}
   vec4 q=vec4(0.),d=vec4(0.),lead=SLOT(int(limb.x+.5)*2);vec3 mean_=vec3(0.);float arm_=0.,trunk_=0.;
   for(int i=0;i<4;i++){float w=pull[i];if(w<=0.)continue;int b=int(limb[i]+.5);if(b==UPPER||b==UPPER+1)arm_+=w;else if(b==COLLAR||b==COLLAR+1||b==SPINE)trunk_+=w;b=b>25?68+2*(b-26):2*b;vec4 a=SLOT(b),e=SLOT(b+1);float s=dot(a,lead)<0.?-w:w;q+=a*s;d+=e*s;mean_+=w*(r_+2.*cross(a.xyz,cross(a.xyz,r_)+a.w*r_)+2.*(a.w*e.xyz-e.w*a.xyz+cross(a.xyz,e.xyz)));}
   float l=1./length(q);q*=l;d*=l;vec3 p=r_+2.*cross(q.xyz,cross(q.xyz,r_)+q.w*r_)+2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
   // A common screw keeps a limb thick and blows up the joint, the mean of the bones does the opposite. Cloth lies between.
   // At the shoulder it is all of the mean, and a finger lower: these were photographed with the arms held out, and with the arms
   // down a common screw gave them the shoulder pads of a footballer.
-  float yoke_=min(1.,5.*arm_*trunk_);arms_=min(1.,arm_*1.6);p=mix(p,mean_,mix(.55,1.,yoke_));p.y-=.014*yoke_;vec3 n=normal+2.*cross(q.xyz,cross(q.xyz,normal)+q.w*normal);
+  float yoke_=min(1.,5.*arm_*trunk_);arms_=min(1.,arm_*1.6);p=mix(p,mean_,mix(.55,1.,yoke_));p.y-=.014*yoke_;vec3 n=skin_n+2.*cross(q.xyz,cross(q.xyz,skin_n)+q.w*skin_n);
   at_=p;vec4 place=SLOT(52);float s=sin(place.w),c=cos(place.w),size=SLOT(53).w;p.xz*=SLOT(58).w;
   slope_=vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*sign(size);layer_=set_.x;
   around=vec4(set_.z,set_.w,p.y,distance(cameraPosition,place.xyz));
@@ -263,7 +279,7 @@ ${crowdLight}
    if(cloth.r>.05&&around.w<14.){float w1_=lane_(dot(rest_,vec3(6.,17.,9.))+2.6*lane_(rest_.z*7.+own.x*11.)+own.x*5.),w2_=lane_(dot(rest_,vec3(-8.,26.,-14.))+2.1*lane_(rest_.y*6.+own.x*3.));
     c_*=1.+cloth.r*smoothstep(14.,5.,around.w)*(.42*(w1_*.6+w2_*.4-.5)+.10*(hash_(dot(floor(on_*1500.),vec2(1.,57.)))-.5)*smoothstep(3.2,1.6,around.w));}
    // On a hot day half of them are in shorts. Nobody in the library is, so below the hem the leg gets the skin of the face, with what is left of the folds as its shape.
-   if(own.w>3.5&&cloth.g>.01){float hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=cloth.g*smoothstep(.007,-.007,rest_.y-hem_);if(k_>0.){vec3 f_=textureLod(tiles,vec3(.82,.176,layer_),5.).rgb;c_=mix(c_,f_*1.05*clamp(pow(crease,.28),.84,1.12)*mix(vec3(1.),vec3(1.03,.94,.91),exp(-pow((rest_.y+.46)/.05,2.)))*(1.-.45*exp(-max(0.,hem_-rest_.y)/.022)),k_);cloth.g*=1.-k_;}}
+   if(own.w>3.5&&cloth.g>.01){float hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=cloth.g*smoothstep(.007,-.007,rest_.y-hem_);if(k_>0.){vec3 f_=textureLod(tiles,vec3(.82,.176,layer_),5.).rgb;c_=mix(c_,f_*1.05*clamp(pow(crease,.10),.94,1.05)*mix(vec3(1.),vec3(1.03,.94,.91),exp(-pow((rest_.y+.46)/.05,2.)))*(1.-.45*exp(-max(0.,hem_-rest_.y)/.022)),k_);cloth.g*=1.-k_;}}
    // And another colour of hair, for whoever has a double farther along the row.
    // Black curls that are dyed fair keep the shape of their locks and not the depth of the black between them.
    // The sheets have a white seam where a strand ends, and no hair is three times as light as the rest of the head.

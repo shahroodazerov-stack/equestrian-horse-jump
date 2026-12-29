@@ -419,6 +419,8 @@ export function actor(poses:string[]){
    const p=o.pose[i],q=p===N.knees||p===N.watch&&n.act==='knees'?upright:p===N.elbows?N.prop:p===N.point?N.talk:p;if(q===p)continue
    if(free<1&&o.count<o.pose.length){o.pose[o.count]=q;o.weight[o.count++]=o.weight[i]*free;o.weight[i]*=1-free}else if(free>.5)o.pose[i]=q
   }
+  // On a full bench there is no room for an ankle on the other knee, or for knees wide apart. And of those who were scanned nobody has a start list: they looked into two empty hands.
+  if(seated&&g.scan){const tight=min(n.room[0],n.room[1])<.85;for(let i=0;i<o.count;i++){const p=o.pose[i];if(p===N.read&&!n.absent)o.pose[i]=h[6]<.4?N.thighs:h[6]<.7?N.lap:N.fold;else if(tight&&p===N.four)o.pose[i]=N.cross;else if(tight&&p===N.wide)o.pose[i]=N.prop}}
   // With hands at the face the head goes where the shoulders go.
   for(let i=0;i<o.count;i++)if(tying.has(o.pose[i]))o.tied+=o.weight[i]
   return o
