@@ -74,7 +74,7 @@ export const florists:Florist[]=[
 const load=(bloom:number,...a:Parameters<typeof row>):Florist=>({...row(...a),bloom})
 export const loads:Record<number,readonly Florist[]>={
  // Rome: marguerites, white in one pan and yellow in the next, clipped laurel and a small olive. Nothing else stands at a fence there.
- 4:[load(1,'olive','daisy','daisy','daisy','sedge','wicker',0xb79a72,['white','yellow'],.80,1.16),load(1,'globe','daisy','daisy','daisy','sedge','wicker',0xb08e66,['yellow','white'],.80,1.16),load(1,'olive','mum','mum','daisy','sedge','wicker',0xbba27c,['yellow','yellow'],.80,1.16)],
+ 4:[load(1,'olive','daisy','daisy','daisy','sedge','wicker',0xa9774a,['white','yellow'],.80,1.16),load(1,'globe','daisy','daisy','daisy','sedge','wicker',0x9f6f45,['yellow','white'],.80,1.16),load(1,'olive','mum','mum','daisy','sedge','wicker',0xb07f52,['yellow','yellow'],.80,1.16)],
  // Versailles, 2024: banks without a pot. Bright sword fern all round, lime-white heads of panicle hydrangea over it, a ball of box or two, and in each bank one thing in colour.
  11:[load(1,'globe','hydrangea','hydrangea','mum','fern','bank',0x6d5a40,['white','yellow'],.86,1.22),load(1,'globe','hydrangea','hydrangea','thrift','fern','bank',0x6d5a40,['white','pink'],.86,1.22),load(1,'globe','hydrangea','hydrangea','lavender','fern','bank',0x6d5a40,['white','blue'],.86,1.22)],
  1:[load(1,'topiary','laurel','mum','mum','sedge','flat',0x141a16,['yellow','yellow'],.80,1.36),load(1,'topiary','laurel','geranium','petunia','hosta','flat',0x141a16,['white','white'],.80,1.14),load(1,'topiary','laurel','petunia','petunia','fern','flat',0x141a16,['rose','white'],.80,1.14),load(1,'topiary','laurel','mum','geranium','sedge','flat',0x141a16,['orange','yellow'],.80,1.36)],
@@ -140,7 +140,8 @@ function vessel(k:Craft,pot:Pot,paint:number,shape:Shape){
  if(pot==='bed'){k.turn(mulch,[[r*1.45,-sunk],[r*1.25,.018],[r*.7,.040],[0,.045]],0,0,0,{n:k.low?8:14,s:long?[long/r*.95,1,1]:[1,1,1]});return .03}
  if(pot==='pail'){const m=plastic(paint),R=1.22;k.turn(m,([[.70,-sunk],[.72,.02],[.92,h*1.30-.075],[1.0,h*1.30-.07],[1.03,h*1.30-.02],[1.02,h*1.30],[.95,h*1.30],[.92,h*1.30-.06]] as P2[]).map(([a,b]):P2=>[a*r*R,b]),0,0,0,{n:k.low?10:24});k.turn(soil,[[r*R*.93,0],[0,.02]],0,h*1.30-.05,0,{n:12});return h*1.30-.04}
  // Woven, wider than high, the rim rolled over.
- if(pot==='wicker'&&!long){const m=M('wicker',paint,{rough:.88,wear:.40}),R=shape==='deep'?1.35:1.62,H=shape==='deep'?h*.95:.31;k.turn(m,([[.76,-sunk],[.80,.02],[.97,H-.05],[1.04,H-.045],[1.06,H-.015],[1.03,H],[.95,H],[.92,H-.05]] as P2[]).map(([a,b]):P2=>[a*r*R,b]),0,0,0,{n:k.low?10:24});k.turn(soil,[[r*R*.93,0],[0,.02]],0,H-.05,0,{n:12});return H-.04}
+ // Rome: a wide plastic bowl, and jute from the roll pinned round it.
+ if(pot==='wicker'&&!long){const m=M('canvas',paint,{rough:.96,wear:.55,size:.045}),R=shape==='deep'?1.35:1.62,H=shape==='deep'?h*.95:.31;k.turn(m,([[.76,-sunk],[.80,.02],[.97,H-.05],[1.04,H-.045],[1.06,H-.015],[1.03,H],[.95,H],[.92,H-.05]] as P2[]).map(([a,b]):P2=>[a*r*R,b]),0,0,0,{n:k.low?10:24});k.turn(soil,[[r*R*.93,0],[0,.02]],0,H-.05,0,{n:12});return H-.04}
  // The pot of every garden in the south: thrown, with a thick lip, pale with lime where the water stood.
  if(pot==='terracotta'){const m=M('clay',paint,{rough:.86,wear:.35}),p:P2[]=[[.60,0],[.63,.015],[.74,.35],[.86,.70],[.90,.80],[1.0,.81],[1.04,.86],[1.04,.97],[1.0,1],[.92,1],[.86,.88]];if(shape==='long')for(const s of [-1,0,1])k.in(s*long*.68,0,0,()=>k.turn(m,p.map(([a,b]):P2=>[a*r*.92,b*(h+sunk)*.86-sunk]),0,0,0,{n:18}));else k.turn(m,p.map(([a,b]):P2=>[a*r*1.08,b*(h+sunk)-sunk]),0,0,0,{n:k.low?14:32,s:[long?1.25:1,1,1]});k.turn(mulch,[[r*.9,0],[r*.5,.012],[0,.02]],0,top-.012,0,{n:12,s:long?[long/r*.95,1,1]:[1,1,1]});return top}
  // A tall tub of white plastic, narrower at the foot, with a rolled rim, as they come by the pallet.
@@ -633,7 +634,7 @@ function model(g:G,role:Role,f:Florist){
  if(f.pot==='pail'&&(role==='ball'||role==='stems')){const y=vessel(k,'pail',f.paint,'round');if(role==='ball'){ball(g,0,y+.21,0,.29);if(!k.low)ball({...g,k:new Craft(true,1,.1)},0,y+.21,0,.28)}else mound(g,y,.33,.30,.33,false,habits.geranium,second);return}
  if(f.pot==='wicker'&&(role==='shrub'||role==='stems'||role==='ball')){
   const y=vessel(k,'wicker',f.paint,role==='ball'?'deep':'round'),q=(d:readonly T.Color[],what:Bloom,h:number)=>{const b=habits[what as Exclude<Bloom,'hydrangea'>];mound(g,y-.02,.355,h,.355,false,{...b,s:b.s*.66,up:b.up&&b.up*.62,n:b.n*1.05,ls:b.ls*.92,ln:330},d)}
-  if(role==='shrub')q(main,f.shrub as Bloom,.21);else if(role==='stems')q(second,f.low,.26);else column(g,y,1.06,.19)
+  if(role==='shrub')q(main,f.shrub as Bloom,.21);else if(role==='stems')q(second,f.low,.26);else column(g,y,1.18+.22*g.r(),.20)
   return
  }
  if(f.pot==='tray'){trays(g,role,f);return}
