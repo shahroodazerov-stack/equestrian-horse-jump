@@ -216,7 +216,7 @@ export function bounded(m:Mood){
  for(const k of ['jaw','nostril','white','heave','puff','clamp','flag'] as const)m[k]=clip(m[k])
  return m
 }
-export type Told=Detail&{type:number,tick:number,index?:number,value?:number,limb?:number,approach?:number[]}
+export type Told=Detail&{type:number,tick:number,index?:number,value?:number,limb?:number,approach?:number[],u?:number,v?:number}
 const lasts:Record<number,number>={[H.Spook]:1.4,[H.Stumble]:1.8,[H.Slip]:.9,[H.Buck]:1.3,[H.Refusal]:1.7,[H.Rattle]:.6,[H.Rail]:.6,[H.RunOut]:1.9}
 // From the events of a ride and the tick. s is its state, of which only rides from
 // revision 22 on tell of a look, of strength and of heat.
