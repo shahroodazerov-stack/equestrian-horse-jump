@@ -51,7 +51,7 @@ const looks={
  stoneslate:{tile:1,deep:.8,metal:0,lie:'upright',rain:.3,tread:.2}
 } as const satisfies Record<string,Look>
 export type Finish=keyof typeof looks
-const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-5
+const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look),LAYERS=names.length-6
 
 // How a place is lived in. lived.ts sets it when a venue is built: age from 0
 // (opened yesterday) to 1, how far old roofs have settled in metres, and how
