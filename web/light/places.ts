@@ -145,13 +145,13 @@ export const spots:Record<string,Spot>={
  rio:{plate:51,turn:70,sun:[30,38],rig:day(5.8,[1.05,1,.93],1.2,1.40,.0008,{polar:.6,relief:1.05,milk:.10}),clouds:false,damp:.12,sand:[.79,.87,1.12],low:[.0005,30],mood:{most:.90,nook:.75,film:[.55,.88,.034,.87],contrast:1.10,blue:200,open:1.07,bed:[1.25,1.1,1.15],canopy:[2.0,1.5,2.1,.010],sap:[.74,.84,.80]}},
  // Five in the afternoon in October. The sun comes over the stand on the left onto the whole ring, the lanterns are
  // lit, and the red of pavilion, roofs and lanterns stands before pale sand and a light sky.
- shanghai:{plate:52,turn:20,sun:[-128,55],rig:day(3.1,[1.01,1,.99],3.65,1.23,.0011,{pale:.6,milk:.40,white:.8,clear:.1}),clouds:false,veil:.4,mood:{blue:206,film:[.56,.85,.030,.86],contrast:1.10,under:.25,nook:.60,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
+ shanghai:{plate:52,turn:20,sun:[-128,55],rig:day(3.75,[1.07,1,.91],2.70,1.20,.00045,{pale:.10,milk:.02,white:.25,clear:.1,wash:[[.62,1.05,1.62],[.74,1.04,1.38]]}),clouds:false,veil:.4,mood:{blue:204,film:[.56,.85,.030,.86],contrast:1.10,under:.25,nook:.46,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
  // Noon at the end of July: the sun is almost overhead, a little behind the left shoulder, so the great stand on the right lies
  // in the light and everything stands on its own short shadow. Heaped summer cloud all round the horizon.
  tokyo:{plate:14,turn:24,sun:[-128,70],rig:day(4.1,[1.03,1,.96],3.7,1.18,.0008,{pale:.4,white:.95,milk:.30,clear:.4}),clouds:[.16,.60],mood:{blue:198,film:[.30,.85,.055,.86],canopy:[1.2,4.3,4.4,.005],sap:[1.04,1,.86]}},
  // Two in the afternoon in October, dry and clear, a white sun half way up on the right. What lies far off beyond the paddocks is a
  // little paler with dust.
- sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.14,.0004,{polar:-.10,pale:.30,clear:.5,milk:.14}),clouds:false,mood:{film:[.34,.85,.044,.85],contrast:1.06,blue:194,canopy:[1.0,2.5,2.4,.004],sap:[.63,.64,.80]}},
+ sydney:{plate:44,turn:0,sun:[122,56],rig:day(4.5,[1.05,1,.92],1.65,1.14,.0004,{polar:-.10,pale:.30,clear:.5,milk:.10,wash:[[.50,1.07,1.72],[.66,1.06,1.40],1]}),clouds:false,mood:{film:[.34,.85,.044,.85],contrast:1.06,blue:172,canopy:[.9,2.3,2.1,.004],sap:[.50,.54,.55]}},
  // The last minutes of sun on the rock. The sky over the desert is violet by then, and so is the
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.

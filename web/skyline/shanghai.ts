@@ -26,8 +26,8 @@ const drawn=(p:XZ[],by:number)=>{const n=p.length,x=p.reduce((s,q)=>s+q[0],0)/n,
 // Offices with a slim pier of pale stone after every second window and a floor of brown louvres half way up; on top a rail that one
 // sees the sky through, with a screen of slats half as high behind it.
 function round_(k:Kit,plan:XZ[],H:number,machines:number,seed:number,name:string){
- const low=k.low,wall=0xb5b9b7,storey=4.2,own={form:3 as const,wall,trim:0xf2f1ec,storey,bay:1.8,wide:1.2,tall:3.02,sill:.62,reveal:.2,seed,use:0 as const,lit:.035,warm:4.1,power:.9,blinds:.06,aged:.03}
- const f=k.skin({...own,glass:0x86b4c2,shine:.05}),vents=k.skin({...own,tall:3.1,sill:.4,glass:0x8f8a83,shine:.004,lit:0,blinds:0}),side=k.skin({form:3,wall:0x9db4b9,trim:0xa9bcc0,glass:0x7f9fa8,shine:.14,storey,bay:1.5,wide:1.36,tall:3.6,sill:.3,use:0,lit:.03,aged:.03}),slats=k.skin({form:5,wall:0x7c8180,storey:4.2,bay:2.45,wide:1.6,tall:3.4,use:3,lit:0})
+ const low=k.low,wall=0xbdc6c8,storey=4.2,own={form:3 as const,wall,trim:0xf2f1ec,storey,bay:1.8,wide:1.2,tall:3.02,sill:.62,reveal:.2,seed,use:0 as const,lit:.035,warm:4.1,power:.9,blinds:.06,aged:.03}
+ const f=k.skin({...own,glass:0x86bccb,shine:.07}),vents=k.skin({...own,tall:3.1,sill:.4,glass:0x8f8a83,shine:.004,lit:0,blinds:0}),side=k.skin({form:3,wall:0x9db4b9,trim:0xa9bcc0,glass:0x7f9fa8,shine:.14,storey,bay:1.5,wide:1.36,tall:3.6,sill:.3,use:0,lit:.03,aged:.03}),slats=k.skin({form:5,wall:0x7c8180,storey:4.2,bay:2.45,wide:1.6,tall:3.4,use:3,lit:0})
  const m=storey*round(machines/storey),top=storey*round((H-9)/storey)+.9
  // A row of windows that ends at the edge of its wall is left out, so the floor of the machines hangs a hand's breadth before the others.
  shaft(k,plan,0,top,f,{name});if(machines)shaft(k,drawn(plan,-.25),m,m+storey,vents)
@@ -35,7 +35,7 @@ function round_(k:Kit,plan:XZ[],H:number,machines:number,seed:number,name:string
  if(!low){const q=right(plan),n=q.length;for(let i=0;i<n;i++){
   const a=q[i],b=q[(i+1)%n],l=hypot(b[0]-a[0],b[1]-a[1]),c=round(l/3.6),s=new Site(k,a[0],a[1],atan2(a[1]-b[1],b[0]-a[0]))
   // Where the drum ends a narrow side of glass goes up between it and the back.
-  if(machines&&l>10&&a[1]+b[1]>-490)s.lump(.3,l-.3,-.1,.2,3,top,side,0x9db4b9)
+  if(machines&&l>10&&a[1]+b[1]>-490)s.lump(.3,l-.3,-.1,.2,3,top,side,0xa4bfc6)
   else for(let j=0;j<=c;j++){const u=l*j/max(1,c);s.lump(u-.24,u+.24,-.05,.42,3,top,f,0xc4c6c2)}
   for(let y=storey;y<top-1;y+=storey)s.lump(0,l,-.05,.2,y-.14,y+.16,f,0xc2c1bc)}}
  shaft(k,drawn(plan,-.3),top-.9,top+.5,f,{kind:part.plain,tint:0xb4b2ac});shaft(k,drawn(plan,3.2),top+.4,top+(H-top)*.52,slats);shaft(k,drawn(plan,.5),H-.6,H-.2,slats,{kind:part.plain,tint:0x858c8c});shaft(k,drawn(plan,.5),top+(H-top)*.5,top+(H-top)*.5+.25,slats,{kind:part.plain,tint:0x7e8686})

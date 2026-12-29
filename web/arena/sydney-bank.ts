@@ -92,7 +92,7 @@ function deck(b:Body,q:Signs,x:number,z:number,low:boolean){
 }
 export function grounds(s:Stage,q:Signs){
  const {low}=s,b=new Body(),root=group(s.root),green=group(s.sc);root.name='Hollow'
- skins(green,turfed('cumberland',{bare:0x8a7a50,wild:.34,shade:.68,as:'sydney'}),[bank(slope,low),bank(near,low)],'Grass bank')
+ skins(green,turfed('cumberland',{bare:0x8a7a50,wild:.34,shade:.58,as:'sydney'}),[bank(slope,low),bank(near,low)],'Grass bank')
  wall(b,feet(slope),low);wall(b,feet(near),low)
  // ---- the sand road on top, all the way round, and the level ground on both sides of it
  const inner=slope.map(r=>[r[2],r[3]] as P2),turn=(p:P2,i:number,l:readonly P2[],w:number):P2=>{const a=l[max(0,i-1)],c=l[min(l.length-1,i+1)],k=hypot(c[0]-a[0],c[1]-a[1]);return [p[0]+(c[1]-a[1])/k*w,p[1]-(c[0]-a[0])/k*w]}
@@ -105,7 +105,7 @@ export function grounds(s:Stage,q:Signs){
  // ---- the board round the sand: flat white concrete, chipped where tractors turn
  const white=paint('concrete',0xe9e6dd);for(const [p,e] of [[[-40.1,60],[-40.1,-60.1]],[[-40.1,-60.1],[40.1,-60.1]],[[40.1,-60.1],[40.1,60]]] as const){const l=hypot(e[0]-p[0],e[1]-p[1]),n=low?6:round(l/2.4);for(let i=0;i<n;i++){const a=i/n,c=(i+1)/n-.012/l,k=.86+.2*hash(i,l+p[0]);b.hue=[k,k,k*.98];const v=(t:number):P3=>[p[0]+(e[0]-p[0])*t,.02,p[1]+(e[1]-p[1])*t];b.bar(white,v(a),v(c),.24,.12,false)}}b.hue=undefined
  // ---- the level lawn between the sand and the wall, all the way round: the same grass, mown lower
- {const lawn=turfed('cumberland',{bare:0x8a7a50,wild:.10,shade:.68,as:'sydney'}),line=[...slope,...near].map(r=>[r[0],r[1]] as P2),edge=line.map(([x,z])=>[max(-40.2,min(40.2,x)),max(-60.25,min(60.2,z))] as P2);level(way,lawn,edge,line,()=>.012)
+ {const lawn=turfed('cumberland',{bare:0x8a7a50,wild:.10,shade:.58,as:'sydney'}),line=[...slope,...near].map(r=>[r[0],r[1]] as P2),edge=line.map(([x,z])=>[max(-40.2,min(40.2,x)),max(-60.25,min(60.2,z))] as P2);level(way,lawn,edge,line,()=>.012)
   // It goes on past the way in and out, round the foot of the judges' building.
   for(const [x0,x1] of [[-74,-27],[-27,24.6],[24.6,72]] as const)level(way,lawn,[[x0,96],[x0,78],[x0,60.4]],[[x1,96],[x1,78],[x1,60.4]],()=>.008)
   level(way,lawn,[[-60,60.4],[-60,56.9]],[[-40.25,60.4],[-40.25,56.9]],()=>.008)}
