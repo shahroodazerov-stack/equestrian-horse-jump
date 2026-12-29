@@ -55,8 +55,8 @@ export function pavilion(k:Works,p:Tent){
   if(p.welds&&!low){
    for(const q of arch?[1,-1]:[from+to>0?1:-1]){const tone=(i:number,k:number)=>{const c=new T.Color(p.tones?p.tones[Math.floor(lot([i,from>to?1:0,p.x+(from>0?3:0)],6)*p.tones.length)]:p.roof??0xf3f3ef);return cloth(c.multiplyScalar(k).getHex())}
    for(let i=0;i<n;i++){
-    // Two lengths of cloth to a bay, or three. The lap is double and a shade darker, and no bay has it where the next one has.
-    const strip=(s:number,w0:number,k:number)=>membrane(b,tone(i,k),(a,v)=>{const s0=max(.03,min(.97,s+(a-.5)*w0/w));return lie((i+s0)/n,q>0?1-v:-v,.006)},1,rows*8),band=(t:number,h0:number,k:number)=>membrane(b,tone(i,k),(a,v)=>lie((i+.03+.94*a)/n,t*q+(.5-v)*h0/W,.004),16,1)
+    // They bend where the roof under them bends, or they would lie below it here and there. Two lengths of cloth to a bay, or three. The lap is double and a shade darker, and no bay has it where the next one has.
+    const strip=(s:number,w0:number,k:number)=>membrane(b,tone(i,k),(a,v)=>{const s0=max(.03,min(.97,s+(a-.5)*w0/w));return lie((i+s0)/n,q>0?1-v:-v,.006)},1,arch?rows*3:F?rows*8:rows*2),band=(t:number,h0:number,k:number)=>membrane(b,tone(i,k),(a,v)=>lie((i+(F?.03+.94*a:(a<.25?.03+.88*a:a>.75?.09+.88*a:a)))/n,t*q+(.5-v)*h0/W,.004),F?16:4,1)
     strip(.5+.03*(lot([i,q+2,9],3)-.5),.07,.86)
     for(const t of [.36,.70])band(t+.02*(lot([i,q+4,t],3)-.5),.09,.88);
     // Where a purlin lies close under the cloth it takes the light from it: a broad stripe with soft edges.
@@ -67,7 +67,7 @@ export function pavilion(k:Works,p:Tent){
   }
  }
  const edge=1+over/W
- if(arch)skin(edge,-edge,low?8:16);else{skin(edge,0,low?1:3);skin(0,-edge,low?1:3)}
+ if(arch)skin(edge,-edge,low?8:16);else{const m=low?1:p.welds&&!F?6:3;skin(edge,0,m);skin(0,-edge,m)}
  // Portals: posts, rafters, and purlins that carry nothing but keep them upright.
  const m=low?(arch?4:1):arch?7:1,at=(u:number,t:number,d=0):P3=>f.at(u,E+h(abs(t))-d,W*t)
  for(let i=0;i<=n;i++){

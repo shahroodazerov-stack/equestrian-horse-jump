@@ -9,6 +9,7 @@ import {paint} from '../surfaces'
 import {bleacher,deck,tower} from './bleacher'
 import {hung as creased,used} from './boards'
 import {chairsOf,plainOf,shell} from './furniture'
+import {boarded} from './boarded'
 import {laced,printed} from './laced'
 import {setTables} from './laid-table'
 import {lot,type garden} from './garden'
@@ -17,7 +18,7 @@ import {room} from './salon'
 import type {Stage} from './stage'
 import {stamp,type At,type Works} from './works'
 
-const {PI,abs,floor,round,sin,cos}=Math
+const {PI,abs,ceil,floor,max,round,sin,cos}=Math
 export const navy=0x1b2c55,red=0xb3202c
 const navy_='#1b2c55',red_='#b3202c'
 export const cloth=(i:number)=>[navy,0xf0f0ec,navy,red,navy,0xf0f0ec,red][i%7]
@@ -66,10 +67,10 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
   // The long tent. The guests sit two steps over the sand and look at it from the shade, over a board and a row of green.
   tent(o:{side:1|-1,front:number,wide:number,long:number,mid:number,eave?:number,rise?:number,floor?:number,closed:readonly [number,number],text?:string,signs?:readonly (readonly [number,number])[],bars?:readonly (readonly [number,number])[],aisle?:number,dressed?:boolean}){
    const S=o.side,T=o.front,L=o.long,mid=o.mid,y=o.floor??.62,E=o.eave??4.15,yaw=-S*PI/2,X=(d:number)=>S*(T+d)
-   pavilion(k,{x:X(o.wide/2),z:mid,yaw,long:L,wide:o.wide,eave:E,rise:o.rise??1.45,shape:'arch',welds:true,roof:site===20?0xdedfdb:0xe9e9e5,floor:y,deck:0x7a6a55,skirt:navy,sides:['open','white','white','white']})
+   pavilion(k,{x:X(o.wide/2),z:mid,yaw,long:L,wide:o.wide,eave:E,rise:o.rise??1.45,shape:'arch',welds:true,roof:site===20?0xd0d1ce:0xe4e4e0,floor:y,deck:0x7a6a55,skirt:navy,sides:['open','white','white','white']})
    // The ends of the front that are closed: that is where the kitchens are. u runs along z on the right, against it on the left.
    const F=new Face(b,S*T,0,mid,yaw),[c0,c1]=o.closed,u0=-L/2+c0,u1=L/2-c1,v0=y+E-1.04,v1=y+E-.08
-   if(o.text){/* Boards, not cloth: the sun over the roof shone through its upper edge in steps. It stands before the edge of the roof. */F.box(paint('fibre',0xb9c6d2),u0,u1,v0,v1,.135,.165,'k');const w=(v1-v0-.08)*42.7/2;show(F,-w,w,v0+.04,v1-.04,.175,k.print.face(tag+'fascia',2048,48,(c,W,h)=>{c.fillStyle='#b9c6d2';c.fillRect(0,0,W,h);c.fillStyle='#fbfcfc';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${round(h*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='6px';c.fillText(o.text!,W/2,h*.54)}))}
+   if(o.text){/* Boards, not cloth: the sun over the roof shone through its upper edge in steps. It stands before the edge of the roof. */const J=2.44,n=max(1,ceil((u1-u0)/J-.08));boarded(F,'fibre',0xb9c6d2,u0,u1,v0,v1,{low,out:.165,wide:J,high:2,even:.03,cap:0x9aa6b0});const w=(v1-v0-.08)*42.7/2;show(F,-w,w,v0+.04,v1-.04,.175,k.print.face(tag+'fascia',2048,48,(c,W,h)=>{for(let i=0;i<n;i++){const at=(k:number)=>((u0+J*k-(n*J-(u1-u0))/2)+w)/(2*w)*W,l=round(184+5*(lot(i,17,site)-.5));c.fillStyle=`rgb(${l},${l+13},${l+25})`;c.fillRect(at(i),0,at(i+1)-at(i)+1,h);c.fillStyle='rgba(52,64,78,.55)';c.fillRect(at(i)-.6,0,1.2,h)}c.fillStyle='#fbfcfc';c.textAlign='center';c.textBaseline='middle';c.font=`600 ${round(h*.62)}px "Archivo Variable",Archivo,sans-serif`;c.letterSpacing='6px';c.fillText(o.text!,W/2,h*.54)}))}
    for(const [u,i] of o.signs??[])show(F,u,u+4.4,v0+.04,v1-.04,.175,names(i))
    for(const [a,c] of [[-L/2+.1,u0],[u1,L/2-.1]] as const)if(c-a>.3)F.sheet(paint('canvas',0xf1f1ec),a,y,c,y+E-.05,.01,'v')
    // The back of the room is hung with dark cloth, and the bar stands before it.
@@ -109,7 +110,7 @@ export function tour(s:Stage,k:Works,site:number,town:string,ground:string,g:Ret
    const D0=new Face(b,X(long/2),0,o.z+o.wide-.35,PI),U0=new Face(b,X(long/2),3.32,o.z+o.wide-.35,PI),q=(t:number)=>d>0?long/2-t:t-long/2,span=(a:number,c:number):[number,number]=>[Math.min(q(a),q(c)),Math.max(q(a),q(c))]
    {const [a,c]=span(gl+.4,long-.3);inside.drape(D0,a,c,2.75,.02,0x1f2126,3);inside.bar(D0,(a+c)/2-3.6,(a+c)/2+3.6,.25,{staff:3,guests:5});for(const e of [a+1,c-1.1]){const p=D0.at(e,0,1);inside.leafy(p[0],.0,p[2],.95)}inside.tv(D0,a+3.2,1.95,.9,1.4)}
    for(let i=0,n=Math.floor((long-gl-2)/(low?4.6:1.75));i<n;i++)k.person(X(gl+1.4+i*(low?4.6:1.75)+lot(i,7)),0,Z-1.6+2.2*lot(i,8),false,PI+.8*(lot(i,9)-.5),'loge')
-   pavilion(k,{...part(0,long-sh),bay:4.4,eave:2.75,rise:o.rise??1.7,shape:'arch',welds:true,roof:site===20?0xdedfdb:0xe9e9e5,ground:3.3,sides:W('rail','rail','white','open'),rail:0xf0f0ec});pavilion(k,{...part(long-sh,long),bay:5.5,eave:2.75,rise:o.rise??1.7,shape:'arch',welds:true,roof:site===20?0xdedfdb:0xe9e9e5,ground:3.3,sides:W('glass','open','white','glass')})
+   pavilion(k,{...part(0,long-sh),bay:4.4,eave:2.75,rise:o.rise??1.7,shape:'arch',welds:true,roof:site===20?0xd0d1ce:0xe4e4e0,ground:3.3,sides:W('rail','rail','white','open'),rail:0xf0f0ec});pavilion(k,{...part(long-sh,long),bay:5.5,eave:2.75,rise:o.rise??1.7,shape:'arch',welds:true,roof:site===20?0xd0d1ce:0xe4e4e0,ground:3.3,sides:W('glass','open','white','glass')})
    for(let i=0,n=Math.floor((long-3)/3.5)+1;i<n;i++){dine(X(2.6+i*3.5),Z-2.2+.6*lot(i,5),3.32,5,.8);if(!low||i%2)dine(X(4.1+i*3.5),Z+.9+.5*lot(i,15),3.32,5,.7)}
    {const [a,c]=span(.5,long-.5);inside.drape(U0,a,c,2.35,.02,0x2a2e36,4);inside.bar(U0,(a+c)/2-2.4,(a+c)/2+5,.2,{staff:3,guests:4});for(let i=0;i<5;i++){const p=U0.at(a+1.2+(c-a-2.4)*i/4,0,.9);if(abs(a+1.2+(c-a-2.4)*i/4-(a+c)/2-1.3)>4.6)inside.leafy(p[0],3.32,p[2],.8+.3*lot(i,5))}inside.tv(U0,a+4.2,1.85,1.1,1.4);inside.tv(U0,c-3.4,1.85,1.1,1.4)}
    // Panes stand in the white rail of the upper deck.

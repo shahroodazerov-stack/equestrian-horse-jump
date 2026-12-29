@@ -219,7 +219,7 @@ export type Kit=Make&{name:string,worn:Worn[],far:T.InstancedBufferGeometry,near
 export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boolean,live:Live,acting:string,necks:()=>T.DataTexture,seen:{stage?:{value:T.DataTexture}}){
  const {kinds,worn}=hatsOf(all,course);if(!worn.length)return
  const tone=new T.Color()
- return headwear(sc,all,course,low,live,acting,necks,seen,{...hat,name:'Hats',worn,far:body(kinds,[0,.40,line,1],7),near:()=>body(kinds,[0,.033,.036,.12,.22,.30,.38,.46,.53,.60,line,.67,.75,.83,.92,1],32),
+ return headwear(sc,all,course,low,live,acting,necks,seen,{...hat,name:'Hats',worn,far:body(kinds,[0,.40,line,1],7),near:()=>body(kinds,[0,.033,.036,.13,.25,.36,.46,.56,line,.67,.76,.88,1],26),
   size:p=>p.scan?crownOf(p.scan):size[p.sheet][p.who!],
   dye({guest:p,kind,a,b},A,B){
    const v=(.80+.22*part(p.phase*5.3))*p.shade;tone.setHex(a);A.push(tone.r*v,tone.g*v,tone.b*v,manner(kinds[kind]));tone.setHex(b);B.push(tone.r*v,tone.g*v,tone.b*v,p.phase)}})
