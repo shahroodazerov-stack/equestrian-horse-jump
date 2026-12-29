@@ -386,9 +386,15 @@ function aucuba(g:G,x:number,z:number,h:number,R:number,yellow:number){
 // A crown on a bare stem, tied to a cane. In the nursery it was cut to a ball in March, and now it is June.
 const standard=({k,l,r}:G,x:number,z:number,h:number,R:number,y=.24)=>{
  k.rod(M('bark',0x6a5a45,{wear:.05}),[x,y-.02,z],[x+.02,h-R*.5,z+.01],.013,.010,6);if(!k.low)k.rod(M('reed',0xb39a62,{wear:.1}),[x+.03,y-.02,z-.01],[x+.035,h-R*.4,z],.006,.005,4)
- ball({k,l,r} as unknown as G,x+.02,h,z,R*.93)
+ // The dark one sees between the leaves is well inside: the outline is leaves all round, below as well as above.
+ k.ball(inside,x+.02,h,z,[R*.74,R*.72,R*.74],l.low?7:10)
+ const at=(s:number,a:number,q:number)=>{const c=sqrt(max(0,1-s*s));return {d:[c*cos(a),s,c*sin(a)] as P3,p:[x+.02+q*c*cos(a),h+q*s*.96,z+q*c*sin(a)] as P3}}
+ for(let i=0,n=round((l.low?900:3300)*R*R);i<n;i++){
+  const s=1-2*((i*.754878+.3)%1),a=6.28319*((i*.569840)%1)+.5*r(),lump=.045*sin(3*a+4*s)+.035*sin(5*a-7*s+1),q=R*(.80+lump+.10*r()),{d,p}=at(s,a,q),f=.80+.34*r(),k_=.5+.5*s
+  l.twig(i%5<3?'boxS':'boxT',...p,[d[0]*.75+(r()-.5)*1.1,d[1]*.75+.12+(r()-.5)*1.0,d[2]*.75+(r()-.5)*1.1],(l.low?.62:.40)+.18*r(),r()*PI,{out:d,ao:min(1,.46+.34*k_+.30*r()*(q/R)),sway:.08,n:[d[0],d[1]*.9+.12,d[2]],tint:C(f*(.98+.10*k_),f*(1+.06*k_),f*.86)})
+ }
  // What has grown since: longer shoots, more of them on top.
- if(!l.low)for(let i=0,n=round(620*R*R);i<n;i++){const s=1-1.55*((i+.5)/n)**1.2,c=sqrt(1-s*s),a=i*2.39996+.5*r(),f=.94+.36*r(),q=R*(.84+.06*r());l.twig(i%3?'boxS':'boxT',x+.02+q*c*cos(a),h+q*s,z+q*c*sin(a),[c*cos(a)*.8+(r()-.5)*.6,s*.7+.5+(r()-.5)*.4,c*sin(a)*.8+(r()-.5)*.6],.34+.30*r(),r()*PI,{ao:.92,sway:.14,n:[c*cos(a),s*.9+.25,c*sin(a)],tint:C(f*1.12,f*1.10,f*.80)})}
+ if(!l.low)for(let i=0,n=round(330*R*R);i<n;i++){const s=1-1.75*((i+.5)/n)**1.15,a=i*2.39996+.5*r(),f=.98+.34*r(),{d,p}=at(s,a,R*(.86+.08*r()));l.twig('boxS',...p,[d[0]*.8+(r()-.5)*.6,s*.7+.45+(r()-.5)*.4,d[2]*.8+(r()-.5)*.6],.36+.26*r(),r()*PI,{ao:.95,sway:.14,n:[d[0],s*.9+.2,d[2]],tint:C(f*1.12,f*1.12,f*.80)})}
 }
 // Cone flowers and what else stands on long stalks over its leaves.
 const tallMix=(g:G,y:number,a:number,b:number,h:number,dye:readonly T.Color[],n:number)=>{const {k,l,r}=g;for(let i=0;i<n;i++){const u=(2*((i*.618034+.1*r())%1)-1)*a,w=(2*((i*.7549+.1*r())%1)-1)*b,H=h*(.62+.46*r()),e:P3=[u*1.15+.05*(r()-.5),y+H,w*1.15+.05*(r()-.5)];k.rod(stalk,[u*.7,y,w*.7],e,.0042,.0032,4);head(g,e,[u,.8,w],'daisy',dye,.52);l.twig('bayT',u*.85,y+H*.45,w*.85,[u*2+(r()-.5),.6,w*2+(r()-.5)],.26,r()*3,{ao:.75,sway:.4,tint:green[i%3]})}for(let i=0;i<26;i++)l.tuft('broad',(2*((i*.618)%1)-1)*a,y-.02,(2*((i*.7549)%1)-1)*b,.18,h*.40,1,{tint:green[i%3]})}

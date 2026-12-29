@@ -9,44 +9,53 @@ import {at,houses} from './rome-ground'
 import {paint} from './surfaces'
 
 const {atan2,hypot,PI,round,sin,cos}=Math
-const ochre=()=>paint('render',0xc08a63),deep=()=>paint('render',0xb07850),travertine=()=>paint('stone',0xd8ccb2),band=()=>paint('render',0xe3d3b0),shutter=()=>paint('timber',0xa9aca6),glass=()=>paint('glass',0x28343a),clay=()=>[paint('fibre',0x8f6a52),paint('fibre',0xa07a60),paint('fibre',0x7b5d4b)],iron=()=>paint('steel',0x33383a),cream=()=>paint('render',0xead6b2),rose=()=>paint('render',0xc77f6a),pale=()=>paint('render',0xebe1cb),green=()=>paint('timber',0x2d4a3b)
+const blocks=()=>paint('blocks',0xd39c5e),deep=()=>paint('render',0xb5733c),travertine=()=>paint('stone',0xd8ccb2),band=()=>paint('render',0xe3d3b0),shutter=()=>paint('timber',0xa9aca6),glass=()=>paint('glass',0x28343a),clay=()=>[paint('fibre',0x8f6a52),paint('fibre',0xa07a60),paint('fibre',0x7b5d4b)],iron=()=>paint('steel',0x33383a),cream=()=>paint('render',0xead6b2),rose=()=>paint('render',0xc77f6a),pale=()=>paint('render',0xebe1cb),green=()=>paint('timber',0x2d4a3b)
 // A front from its left to its right corner as somebody in the ring sees it, both as (s, t).
 const front=(b:Body,l:[number,number],r:[number,number],y:number)=>{const [a,c]=at(...l),[d,e]=at(...r),w=hypot(d-a,e-c);return {f:new Face(b,(a+d)/2,y,(c+e)/2,atan2(-(e-c)/w,(d-a)/w)),w:w/2}}
 // Two leaves folded back, or drawn.
 function shutters(f:Face,u:number,v:number,w:number,h:number,open:boolean,low:boolean){
  const m=shutter();for(const s of [-1,1]){const x0=open?s*(w/2+.03):0,x1=open?s*(w+.02):s*w/2,a=u+Math.min(x0,x1),b=u+Math.max(x0,x1);f.box(m,a,b,v,v+h,.05,.10,'k');if(!low)for(let i=1;i<9;i++)f.box(iron(),a+.06,b-.06,v+h*i/9-.012,v+h*i/9+.012,.09,.104,'klr')}
 }
-const surround=(f:Face,m:ReturnType<typeof ochre>,u:number,v:number,w:number,h:number)=>{for(const s of [-1,1])for(let i=0,n=7;i<n;i++)f.box(m,u+s*(w/2+(i%2?.18:.26))-(i%2?.16:.24),u+s*(w/2+(i%2?.18:.26))+(i%2?.16:.24),v+h*i/n,v+h*(i+1)/n-.02,0,.05,'k');f.box(m,u-w/2-.4,u+w/2+.4,v+h,v+h+.38,0,.06,'k')}
+// Jambs of long and short blocks beside a window, and five wedges over it that reach up to the cornice.
+function jambs(f:Face,m:ReturnType<typeof deep>,u:number,v:number,w:number,h:number,top:number,low:boolean){
+ for(const s of [-1,1])for(let i=0,n=low?1:6;i<n;i++){const b=low?.36:i%2?.30:.42;f.box(m,u+s*(w/2+b/2)-b/2,u+s*(w/2+b/2)+b/2,v+h*i/n,v+h*(i+1)/n-(low?0:.02),0,.05,'k')}
+ const H=top-v-h,W=w/2+.36,n=5,P=(t:number,y:number,o:number)=>f.at(u+t*(W+.10*y/H)*(1-.10*(1-y/H)),v+h+y,o);
+ for(let i=0;i<n;i++){const a=-1+2*i/n+.014,c=-1+2*(i+1)/n-.014,o=i===2?.09:.06;f.b.quad(m,P(a,.01,o),P(c,.01,o),P(c,H,o),P(a,H,o));if(!low){f.b.quad(m,P(a,.01,0),P(a,.01,o),P(a,H,o),P(a,H,0));f.b.quad(m,P(c,.01,o),P(c,.01,0),P(c,H,0),P(c,H,o));f.b.quad(m,P(a,.01,0),P(c,.01,0),P(c,.01,o),P(a,.01,o))}}
+}
 export function clockHouse(k:Work,low:boolean){
- const {b}=k,Y=houses.clock.y-.25,{f,w}=front(b,[-41.9,75.5],[-15.9,70.2],Y),O=ochre(),D=deep(),S=travertine(),P=band(),H=11.7,back=17.8,wing=9.2,long=14.2
+ const {b}=k,Y=houses.clock.y-.25,{f,w}=front(b,[-41.9,75.5],[-15.9,70.2],Y),O=blocks(),D=deep(),S=travertine(),P=band(),H=11.7,B=7.8,V=3.7,back=17.8,wing=9.2,long=14.2
  // The wing along the lawn and the one that runs back behind it.
  const left=f.turned(-w,0,-back/2,-PI/2),right=f.turned(w,0,-wing/2,PI/2),rear=f.turned(0,0,-wing,PI),court=f.turned(-w+long,0,-(back+wing)/2,PI/2),far=f.turned(-w+long/2,0,-back,PI)
  for(const [g,l,n] of [[f,w,5],[left,back/2,3],[right,wing/2,2]] as const){
   // Ground floor: arches of rubbed blocks in a wall that leans a little, on a foot of travertine.
-  g.sheet(O,-l,.9,l,5.55);g.box(S,-l-.08,l+.08,-1.2,.95,-.1,.13,'k')
-  for(let i=0;i<n;i++){const u=-l+(i+.5)*2*l/n,W=1.05,m=low?6:10,Q=(R:number,a:number,o:number)=>g.at(u-R*cos(a),2.75+R*sin(a),o);g.sheet(glass(),u-W,.95,u+W,2.75,.03)
-   for(let j=0;j<m;j++){const p=PI*j/m,q=PI*(j+1)/m;b.tri(glass(),g.at(u,2.75,.03),Q(W,q,.03),Q(W,p,.03));b.quad(D,Q(W,p,.12),Q(W,q,.12),Q(W+.62,q,.12),Q(W+.62,p,.12));b.quad(D,Q(W,q,.12),Q(W,p,.12),Q(W,p,.0),Q(W,q,.0));b.quad(D,Q(W+.62,p,.12),Q(W+.62,q,.12),Q(W+.62,q,.0),Q(W+.62,p,.0))}
-   for(const s of [-1,1])g.box(D,u+s*(W+.3)-.3,u+s*(W+.3)+.3,.95,2.75,0,.10,'k');g.box(paint('timber',0xdad7cb),u-.04,u+.04,.95,3.75,.04,.09,'k');g.box(paint('timber',0xdad7cb),u-W,u+W,2.70,2.80,.04,.09,'k')}
-  g.box(P,-l-.05,l+.05,5.55,5.95,-.1,.12,'k')
+  g.sheet(O,-l,.9,l,B);g.box(S,-l-.08,l+.08,-1.2,.95,-.1,.13,'k')
+  for(let i=0;i<n;i++){const u=-l+(i+.5)*2*l/n,W=1.05,m=low?6:10,Q=(R:number,a:number,o:number)=>g.at(u-R*cos(a),V+R*sin(a),o);g.sheet(glass(),u-W,.95,u+W,V,.03)
+   for(let j=0;j<m;j++){const p=PI*j/m,q=PI*(j+1)/m;b.tri(glass(),g.at(u,V,.03),Q(W,q,.03),Q(W,p,.03));b.quad(D,Q(W,p,.12),Q(W,q,.12),Q(W+.62,q,.12),Q(W+.62,p,.12));b.quad(D,Q(W,q,.12),Q(W,p,.12),Q(W,p,.0),Q(W,q,.0));b.quad(D,Q(W+.62,p,.12),Q(W+.62,q,.12),Q(W+.62,q,.0),Q(W+.62,p,.0))}
+   for(const s of [-1,1])g.box(D,u+s*(W+.3)-.3,u+s*(W+.3)+.3,.95,V,0,.10,'k');g.box(paint('timber',0xdad7cb),u-.04,u+.04,.95,V+1,.04,.09,'k');g.box(paint('timber',0xdad7cb),u-W,u+W,V-.05,V+.05,.04,.09,'k')}
+  g.box(P,-l-.05,l+.05,B,B+.42,-.1,.12,'k')
   // First floor, set back by a hand, with windows no two of which are used alike.
-  g.sheet(O,-l,5.95,l,H,-.02);for(let i=0;i<n;i++){const u=-l+(i+.5)*2*l/n,narrow=n===5&&i>2;surround(g,D,u,7.2,narrow?.95:1.25,2.35);g.window(k,u,7.2,narrow?.95:1.25,2.35,{frame:paint('timber',0xe6e2d6),bars:[2,4],sill:false});if(narrow?i===3:true)shutters(g,u,7.2,1.25,2.35,(i+n)%4!==1,low)}
-  g.box(P,-l-.05,l+.05,H-.9,H-.62,-.1,.10,'k')
+  g.sheet(O,-l,B+.42,l,H,-.02);for(let i=0;i<n;i++){const u=-l+(i+.5)*2*l/n,narrow=n===5&&i>2;jambs(g,D,u,B+.42,narrow?.80:.95,2.05,H-.62,low);g.window(k,u,B+.42,narrow?.80:.95,2.05,{frame:paint('timber',0xe6e2d6),bars:[2,4],sill:false});if(narrow?i===3:true)shutters(g,u,B+.42,.95,2.05,(i+n)%4!==1,low)}
+  g.box(D,-l-.05,l+.05,H-.62,H-.3,-.1,.08,'k')
   // The cornice on its brackets throws the shadow this front lives by, a plain parapet stands on it.
   g.box(S,-l-.95,l+.95,H,H+.42,-.2,1.0);g.box(P,-l-.2,l+.2,H-.3,H,-.1,.25,'k');for(let i=0,c=round(2*l/(low?1.8:.82));i<=c;i++){const u=-l+2*l*i/c;g.box(P,u-.11,u+.11,H-.28,H-.02,.1,.86,'k')}
   g.box(O,-l-.1,l+.1,H+.42,H+1.75,-.35,.10,'b');g.box(S,-l-.2,l+.2,H+1.75,H+1.9,-.45,.20)
  }
  for(const [g,l] of [[rear,w],[court,(back-wing)/2],[far,long/2]] as const){g.sheet(O,-l,-1,l,H+1.75);g.box(S,-l,l,H,H+.42,-.1,.6,'k')}
  const roof=(u0:number,u1:number,o0:number,o1:number)=>b.quad(paint('concrete',0xc9c4b8),f.at(u0,H+.9,o1),f.at(u1,H+.9,o1),f.at(u1,H+.9,o0),f.at(u0,H+.9,o0));roof(-w,w,-wing,0);roof(-w,-w+long,-back,-wing)
- // The turret: a square storey with a dial on every side, eight columns under a round roof, and the vane.
- const t=new Face(b,...f.at(-w+5,H+.8,-9.4),f.yaw),q=1.95,T=6.7;for(let i=0;i<4;i++){const g=new Face(b,t.x,t.y,t.z,t.yaw+i*PI/2),a=new Face(b,...g.at(0,0,q),g.yaw);a.sheet(O,-q,0,q,T);a.box(P,-q-.1,q+.1,T-.5,T-.3,-.1,.1,'k');a.box(S,-q-.45,q+.45,T,T+.3,-.2,.5);for(let j=0,c=low?4:8;j<=c;j++){const u=-q+2*q*j/c;a.box(P,u-.08,u+.08,T-.24,T,.05,.4,'k')}
-  a.box(D,-q-.03,-q+.5,.0,T-.5,0,.06,'k');a.box(D,q-.5,q+.03,.0,T-.5,0,.06,'k');dial(k,a,0,4.2,1.18,low,S,'#30343a','#f1eee4')}
- const [x,y,z]=t.at(0,T+.3,0),n=low?10:22;b.turn(P,x,z,[[1.75,y],[1.75,y+.35],[1.62,y+.4]],n);b.quad(P,[x-1.3,y+.38,z+1.3],[x+1.3,y+.38,z+1.3],[x+1.3,y+.38,z-1.3],[x-1.3,y+.38,z-1.3])
- for(let i=0;i<8;i++){const a=i*PI/4+.39;b.turn(P,x+1.32*sin(a),z+1.32*cos(a),[[.2,y+.38],[.16,y+.5],[.14,y+2.5],[.2,y+2.62],[.21,y+2.72]],low?5:8)}
- b.turn(P,x,z,[[1.2,y+2.7],[1.6,y+2.72],[1.62,y+3.15],[1.9,y+3.2],[1.9,y+3.38]],n);b.turn(clay()[0],x,z,[[1.95,y+3.36],[1.1,y+3.78],[0,y+4.05]],n)
- b.pipe(iron(),[[x,y+4,z],[x,y+5.6,z]],.03,5);b.leaf(iron(),[x-.55,y+4.9,z],[x+.5,y+5.0,z],[x+.62,y+5.35,z],[x-.2,y+5.4,z]);b.leaf(iron(),[x-.1,y+5.2,z],[x+.25,y+5.2,z],[x+.05,y+5.75,z],[x-.45,y+5.7,z])
+ // The turret: a square storey with a dial on every side, eight columns under a round roof, and a knob of stone on it.
+ const t=new Face(b,...f.at(-w+5,H+.8,-9.4),f.yaw),q=1.75,T=6.0,plain=paint('render',0xc88a4c);for(let i=0;i<4;i++){const g=new Face(b,t.x,t.y,t.z,t.yaw+i*PI/2),a=new Face(b,...g.at(0,0,q),g.yaw);a.sheet(plain,-q,0,q,T);a.box(D,-q-.04,q+.04,0,2.2,-.1,.05,'k');a.box(D,-q-.07,q+.07,2.2,2.34,-.1,.09,'k');a.box(P,-q-.08,q+.08,T-.36,T-.24,-.1,.08,'k')
+  a.box(S,-q-.42,q+.42,T,T+.16,-.2,.46);a.box(S,-q-.52,q+.52,T+.16,T+.28,-.2,.56);a.box(P,-q-.20,q+.20,T+.28,T+.74,-.3,.22);for(let j=0,c=low?4:9;j<=c;j++){const u=-q+2*q*j/c;a.box(P,u-.07,u+.07,T-.22,T,.05,.38,'k')}
+  dial(k,a,0,4.10,1.0,low,D,'#3a332c','#cfc7b6',[56.5/60,4.94/12])}
+ const [x,y,z]=t.at(0,T+.72,0),n=low?10:22;b.turn(P,x,z,[[1.72,y],[1.72,y+.14],[1.62,y+.18]],n);b.quad(P,[x-1.3,y+.17,z+1.3],[x+1.3,y+.17,z+1.3],[x+1.3,y+.17,z-1.3],[x-1.3,y+.17,z-1.3])
+ for(let i=0;i<8;i++){const a=i*PI/4+.39;b.turn(P,x+1.38*sin(a),z+1.38*cos(a),[[.21,y+.16],[.21,y+.24],[.165,y+.30],[.14,y+2.02],[.20,y+2.12],[.22,y+2.2]],low?5:9)}
+ b.turn(P,x,z,[[1.2,y+2.18],[1.62,y+2.2],[1.62,y+2.44],[1.66,y+2.46],[1.66,y+2.74],[1.92,y+2.82],[1.92,y+2.94]],n)
+ // The iron bell hangs between them, and lead ribs divide the roof.
+ b.turn(paint('steel',0x4a453c),x,z,[[.02,y+1.95],[.20,y+1.9],[.26,y+1.55],[.40,y+1.28],[.36,y+1.26]],low?6:12);b.bar(iron(),[x-1.3,y+2.05,z],[x+1.3,y+2.05,z],.08,.08)
+ b.turn(paint('fibre',0x7d4330),x,z,[[1.95,y+2.92],[1.55,y+3.22],[.9,y+3.56],[.28,y+3.80]],n);if(!low)for(let i=0;i<16;i++){const a=i*PI/8,q=(r:number,h:number):[number,number,number]=>[x+r*sin(a),y+h,z+r*cos(a)];b.pipe(paint('fibre',0x5f3325),[q(1.93,2.97),q(1.55,3.25),q(.9,3.59),q(.28,3.83)],.028,3)}
+ b.turn(S,x,z,[[.30,y+3.78],[.34,y+3.86],[.16,y+3.96],[.22,y+4.12],[.14,y+4.28],[.03,y+4.5]],low?6:12)
  // The low house in the angle behind, and the pipes from the roof.
  const c=f.turned(w-5.6,0,-wing-4,PI/2);c.box(O,-4,4,-1,3.8,-6,5.6);c.box(S,-4.2,4.2,3.8,4.0,-6.2,5.8)
- for(const u of [-w+.5,-2.2,w-.5])f.b.pipe(paint('zinc',0x8a5c42),[f.at(u,.4,.12),f.at(u,H-.3,.12)],.055,low?4:6)
+ for(const u of [-w+.5,-2.2,w-.5])f.b.pipe(paint('zinc',0x8a5c42),[f.at(u,.4,.16),f.at(u,H-.3,.16)],.055,low?4:6)
 }
 export function raffaello(k:Work,low:boolean){
  const {b}=k,Y=houses.raffaello.y-.1,C=cream(),R=rose(),L=pale(),G=glass(),K=clay(),S=travertine(),{f,w}=front(b,[32.8,-89.5],[11,-85.1],Y),d=19.2,H=8.5,m=4.45

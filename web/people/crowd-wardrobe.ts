@@ -78,7 +78,7 @@ Object.assign(dresses,{
 // `soers` is Aachen in July, `elbe` the Derby in Hamburg in May, `ballsbridge` Dublin in August with a coat over the arm, `sussex` the ladies' day at
 // Hickstead, `foothills` the September evenings of Calgary, `meadow` the families on the bank at St. Gallen.
 Object.assign(dresses,{
- soers:{most:[chalk,navy,ink,chalk,denim,sky,coal,chalk],some:[chalk,petal,powder,ink,peony,lavender,steel,blush,stone],rare:[red,azalea,royal,orange,bottle,sun],share:[.53,.41,.06],white:.36,calm:.6},
+ soers:{most:[chalk,navy,sky,chalk,denim,powder,ink,chalk],some:[chalk,petal,powder,sky,peony,lavender,steel,blush,stone,coal],rare:[red,azalea,royal,orange,bottle,sun],share:[.50,.41,.09],white:.40,calm:.6},
  elbe:{most:[chalk,navy,ink,chalk,sky,denim,coal,powder],some:[chalk,blush,petal,linen,powder,steel,lavender,ink],rare:[peony,red,bottle,royal,coral],share:[.55,.405,.045],white:.38,calm:.55},
  ballsbridge:{most:[ink,navy,chalk,coal,denim,navy,ink,grey],some:[chalk,petal,sky,peony,powder,red,blush,steel,olive],rare:[red,azalea,orange,teal,royal,sun],share:[.53,.39,.08],white:.22,calm:.6},
  sussex:{most:[chalk,navy,powder,chalk,sky,denim,blush,linen],some:[chalk,petal,sky,mallow,linen,ink,coral,steel],rare:[peony,red,azalea,royal,aqua,sun],share:[.51,.43,.06],white:.40,calm:.8},

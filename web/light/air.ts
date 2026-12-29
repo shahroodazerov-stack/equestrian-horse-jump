@@ -23,10 +23,9 @@ export function nearAir(){
  const chunk=T.ShaderChunk.fog_fragment
  if(!chunk.includes(line))throw Error('Unexpected fog shader')
  if(!chunk.includes(blend))throw Error('Unexpected fog shader')
- // The share of fog is asked for again at the blend: houseLights() below puts its own rule between the two, and a copy taken here
- // would hold the density of a night, nine and more, and hide the whole ring.
+ // The night (houseLights below) may have been hung first and sets fogFactor after this line, so the blend reads it and haze_ does not.
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
-  vec3 haze_=air_(vFogDepth,max(0.,-fogDensity));`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogDensity<0.?haze_:vec3(fogFactor));')
+  vec3 haze_=fogDensity<0.?air_(vFogDepth,-fogDensity):vec3(0.);`).replace(blend,'gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogDensity<0.?haze_:vec3(fogFactor));')
  T.ShaderChunk.fog_pars_fragment+=`\n#ifdef USE_FOG\n${nearHaze}\n#endif`
 }
 // The ring under lamps and what lies round it in the dark, for nightfall.ts. A
@@ -84,12 +83,6 @@ export function houseLights(){
    else if(fogDensity>7.5){
     float gone=max(smoothstep(14.,70.,out_),.7*smoothstep(13.,24.,at.y)*smoothstep(-6.,4.,out_));
     gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(vec3(1.),vec3(.085,.150,.235),gone);
-   }
-   // Shanghai: the lamps stand in the edge of the roof and look down. The front of a stand has half of the light of the sand, the last row a
-   // fifth, the underside of the roof what the sand throws back at it, and the town behind nothing.
-   else if(fogDensity>6.2&&fogDensity<6.4){
-    out_=length(max(abs(at.xz-vec2(0.,15.))-vec2(30.,45.),0.));float over_=smoothstep(12.2,14.2,at.y);
-    gl_FragColor.rgb=totalEmissiveRadiance+max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*mix(mix(1.,.86,smoothstep(.0,1.,out_))*mix(1.,.62,smoothstep(1.,12.,out_)),mix(.95,.50,smoothstep(0.,14.,out_)),over_)*mix(1.,.05,smoothstep(26.,60.,out_))*mix(vec3(1.),vec3(.89,.99,1.13),smoothstep(0.,2.,out_))+vec3(.0022,.0030,.0044)*smoothstep(8.,50.,vFogDepth);
    }
    // A ring with its own masts (floods.ts). Their beams end by themselves, and white canvas a few metres behind the rail
    // stands in full light. What is left here is only the light of the two banks that follow the pair: it stops where theirs would.
