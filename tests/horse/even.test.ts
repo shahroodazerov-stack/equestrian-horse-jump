@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import {pictures,uneven,type Shown} from '../../tools/shoot/even'
 import {ridden} from '../../tools/shoot/scripted'
+import {lifted,newPlant} from '../../web/plant'
 
 const worst=(p:Shown,which:RegExp)=>{const off=uneven(p);let most=0,said='';off.forEach((o,i)=>o.forEach((x,j)=>{if(x>most&&which.test(p.names[j])){most=x;said=`${p.names[j]} by ${x.toFixed(1)} mm at tick ${p.when[i+4]}`}}));return {most,said}}
 const body=/^(trunk|belly|croup|r )/
@@ -36,5 +37,10 @@ for(const [from,to,v] of [[1180,1230,2],[196,240,4]] as const){
  const p=await pictures(ridden({rider:'balk',seed:60}),from,to),hooves=['fore hoof L','fore hoof R','hind hoof L','hind hoof R'].map(n=>p.names.indexOf(n));let without=0,most=0,fast=0
  for(let k=2;k<p.rows.length;k++){const speed=hooves.map(i=>Math.hypot(p.rows[k][3*i]-p.rows[k-2][3*i],p.rows[k][3*i+2]-p.rows[k-2][3*i+2])*120);without=Math.min(...speed)<.9?0:without+1;most=Math.max(most,without);fast=Math.max(fast,...speed)}
  assert(most<=(v>3?14:6),`no hoof stands for ${most/2} ticks at ${v} m/s`);assert(fast<(v>3?15:11),`a hoof goes at ${fast.toFixed(1)} m/s while he goes at ${v}`)
+}
+// He steps round on the spot: thirteen ticks from the ground to the ground, and the hoof was still seven centimetres up in the last of them.
+{
+ const p=newPlant(),core=[0,.003,.011,.023,.037,.051,.060,.064,.060,.051,.037,.023,.011,.003,0];let was=0
+ core.slice(1).forEach((h,k)=>{lifted(p,0,h===0,false,h,core[k],false,false,true);const now=h+p.up[0];assert(now-was>-.022,`a hoof is set down from ${(100*was).toFixed(0)} cm in one tick`);was=now})
 }
 console.log('Even between two steps of the ride')

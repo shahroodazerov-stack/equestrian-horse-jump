@@ -144,7 +144,8 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,other=0,steps,cha
  // The canter that fell apart without anybody asking for it, at any speed: for a moment he runs on into the trot
  // with his weight in front of him, the croup comes up and the neck goes down and out, and then he catches himself.
  if(change.fell<1.4&&gait>0&&(version>=26||goal>=3)){
-  const on=w*(1-change.share[3])*smooth((stopped-1.2)/.8),falls=on*bump(change.fell,.20,.12,.55)*ramp(v,2.2,4.2),caught=on*bump(change.fell-.34,.26,.10,.60)*ramp(v,2,3.6)
+  // A no in the middle of that does not end it in one tick: the nose went down by three centimetres.
+  const past=smooth((stopped-1.2)/.8),on=w*(1-change.share[3])*(version>=26&&change.fell>stopped?Math.max(past,1-smooth(stopped/.3)):past),falls=on*bump(change.fell,.20,.12,.55)*ramp(v,2.2,4.2),caught=on*bump(change.fell-.34,.26,.10,.60)*ramp(v,2,3.6)
   m.neck+=-.120*falls+.085*caught;m.head+=.075*falls-.03*caught;m.pitch+=-.022*falls+.014*caught;m.tuck+=.085*caught;m.sink+=.022*caught;m.ears[0]-=.5*falls;m.ears[1]-=.35*falls
  }
  // Backwards. The core walks the feet in pairs while the speed stays at nought. The croup

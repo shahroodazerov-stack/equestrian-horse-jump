@@ -29,7 +29,7 @@ import {levelled,liftOf} from './horse/stride-behind'
 import {bounceOf} from './horse/ring-form'
 import {spot} from './horse/schooled'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
-import {underBody,underHoof} from './horse/field-form'
+import {evenGround,underBody,underHoof} from './horse/field-form'
 import {changeOf,notYet,parts,readiness,rearing,regained,resigned,slowed,steady,stillThere,summed} from './horse/gait-change'
 import {arrives,carriesOn} from './horse/touchdown'
 import type {Shoes} from './plant'
@@ -172,7 +172,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
   // Who comes down in the middle of a fence has cleared none, and the core names none. He lands over a rail all the same: the croup went
   // up by 18 cm in the last four ticks before his feet were on the ground.
-  const kind=revision>=strides&&!xc&&!s[46]&&(air||landing<.6)?field?.g[s[24]]?.k??1:field?.g[s[46]]?.k
+  const kind=revision>=strides&&!xc&&!s[46]&&(air||way.crossed!==undefined)?field?.g[air?s[24]:way.crossed!]?.k??1:field?.g[s[46]]?.k
   // In a fast combination the next launch can arrive before the
   // neck and rider have finished recovering. Gather both with the
   // actual aid, and the wave of the stride with them. The limbs and
@@ -205,7 +205,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   let pitch=rearing(s,revision)+wave.pitch+going.pitch+(air?fly>1?tips((fly-1)*s[43],0,speed):0:lacks?tips(lacks,landing,speed):0)
   const dx=sin(s[3]),dv=cos(s[3])
   const localHeight=(x:number,z:number)=>{const u=s[1]+dx*x+dv*z,v=s[2]+dv*x-dx*z;return field?standOn(field,u,v):terrain(u,v)}
-  const under=(x:number,z:number)=>field&&revision>=26?underBody(d=>localHeight(x+d,z),s[1]*dx+s[2]*dv+x):localHeight(x,z)
+  const even=field&&revision>=26?evenGround(field):undefined,under=(x:number,z:number)=>even?underBody(d=>even(s[1]+dx*(x+d)+dv*z,s[2]+dv*(x+d)-dx*z)):localHeight(x,z)
   const grade=xc?Math.atan2(under(.72,0)-under(-.72,0),1.44):0
   pitch+=grade*(1-k*.75)
   // The pelvis follows the pushing hind pair. At the opposite end of
@@ -403,7 +403,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // Who leaves the ground too early still has his neck down for the last stride.
   if(air&&revision>=22&&way.form.long){const had=approachShape((way.early||.95*way.form.long)/Math.max(2.4,.58*speed),0),fades=1-ease(clip(fly*s[43]/.14));for(const k in form)form[k as keyof typeof form]+=fades*had[k as keyof typeof form]}
   // What he had begun for a fence that he then refuses lets go little by little.
-  if(refusing&&refusing<1){const had=kept?goes({s:kept.s,left:1}):approachShape(left??Infinity,0);for(const k in form)form[k as keyof typeof form]+=(1-refusing)*had[k as keyof typeof form]}
+  // One who says no from far off, before he had begun with it, has nothing to let go: his nose went down by 12 cm.
+  if(refusing&&refusing<1){const had=kept?goes({s:kept.s,left:1}):approachShape(revision>=26&&!air&&changeOf(s,revision).sure?Infinity:left??Infinity,0);for(const k in form)form[k as keyof typeof form]+=(1-refusing)*had[k as keyof typeof form]}
   if(!air&&landing<.36){const after=jumpShape(s[43]+landing+lacks,-landing-lacks,shove,prepared,way.form,jumps);for(const k in form)form[k as keyof typeof form]+=after[k as keyof typeof form]}
   const bent=stood<.36?1-ease(clip(fly*s[43]/.12)):0;if(bent){const after=jumpShape(1+stood,-stood-fly*s[43],shove,0,way.lately??way.form,jumps);for(const k in form)form[k as keyof typeof form]+=bent*after[k as keyof typeof form]}
   // What it feels goes on top of that, through the same joints (reactions.ts).
@@ -577,9 +578,14 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // The forefoot that led him over the fence stays the leading one of this landing, whatever lead he goes on: he may change a fifth of a second later.
   const landing_=revision>=strides,since_=(t?:number)=>!air&&(t??9)<landing-.004?-1:1,led=s[8]*since_(way.changed)*since_(way.earlier)
   const fall=revision>=20?arrivalSpeed(s[43],s[42],incoming,xc?localHeight:undefined):0
+  // Behind a fence the core counts the next one in the tick of the landing, and the rail that his hind feet are still over was forgotten: they shot out by 15 cm.
+  const barely=(y:number)=>{const h=Math.max(0,y);return 3*h+15*h*h}
+  const rails=field?[field.g[s[46]],field.g[s[24]],...revision>=26&&!air&&way.crossed!==undefined?[field.g[way.crossed]]:[]]:[]
   for(let i=0;i<4;i++){
    const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l]+(landing_?shoes?.on?.[i]??0:0),s[l+1]+(landing_?shoes?.up?.[i]??0:0),s[l+2]);let flex=s[l+3]*(cut?1:air?1+(curl(stride,fore,true)-1)*strides_:curl(stride,fore,revision>=23)),carry=0
-   const leadingNow=fore&&landing_?leads(air,led,side,(s[60]-s[52])*side):0,ground=(x:number)=>xc?localHeight(x,toe.z)-s[33]:0
+   const leadingNow=fore&&landing_?leads(air,led,side,(s[60]-s[52])*side):0,ground=(x:number)=>xc?localHeight(x,toe.z)-s[33]:0,
+    // The same as the mean of a pace of ground around that place: over the edge of a bank the ground comes up by ninety centimetres in two ticks, and the hoof was let down by nine with it.
+    about=(x:number)=>even?[-.24,-.12,0,.12,.24].reduce((n,d)=>n+even(s[1]+dx*(x+d)+dv*toe.z,s[2]+dv*(x+d)-dx*toe.z),0)/5-s[33]:ground(x)
    if(xc&&revision>=26&&revision<30)toe.y-=twiceHill(s,i,duties[fore?0:1],toe.y+s[33]-localHeight(toe.x,toe.z),x=>localHeight(x,z)-s[33])
    if(fore){
     toe.x+=carryFore
@@ -603,6 +609,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     // How far he reaches under himself is let go on the way down. Over the last twelve centimetres alone the hoof was snatched back by fifteen before it stood.
     toe.x+=carriedOn*ease(clip((toe.x+.80)/.40))*ease(clip(high/(landing_?.24:.12)))-mood.trail*(air?strides_:stay)*ease(clip((-.70-toe.x)/.60))*ease(clip(high/.10))
    }
+   // In the tick of a no the core lifts a hind hoof that was all but down by a finger's breadth once more, and curls it as if it went a whole stride: the cannon flicked back and forth.
+   if(!fore&&revision>=26&&refusing&&refusing<1&&left!==undefined)flex=mix(flex,Math.min(flex,barely(toe.y-ground(toe.x))),1-refusing)
    // He says no at speed: both hocks under him, and not where they stood by chance (jump/stop.ts).
    // A hoof that was all but down goes up again there for three ticks, and it may not curl for that.
    if(!fore&&held){const h=tucks(held,toe.x,side*s[8]>0);flex=Math.min(flex,9*Math.max(0,toe.y));toe.x+=h.ahead;toe.y+=h.up-toe.y*h.share;flex=flex*(1-h.share)+2.6*h.up}
@@ -624,23 +632,24 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    if(landing_&&mood.curl[i]>0&&incoming<.2){const quick=mood.curl[i]*(air?1:1-ease(clip(landing/.2)))*ease(clip((toe.y-ground(toe.x))/.35));toe.y+=.24*quick;toe.x-=.10*quick}
    // Clear of the last rail the hind legs open behind him: jump/flight.ts.
    if(!fore&&landing_&&field&&incoming>-.5&&incoming<.2){
-    const o=opens(-incoming,railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),s[43],way.form,jumps,railOf([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z).past)
+    const o=opens(-incoming,railGap(rails,s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),s[43],way.form,jumps,railOf(rails,s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z).past)
     toe.x-=o.back;toe.y+=o.up;toe.z+=side*o.out;flex*=1+o.curl
    }
    if(air&&field){
     // A good and a bad jump differ in the hooves too, but only clear of the rails.
-    const gap=railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z)
+    const gap=railGap(rails,s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z)
     const more=hoofForm(fore,gap,toe.y,(fly*s[43]-shove)/Math.max(.2,s[43]-shove),way.form,jumps)
     toe.x+=more.x;toe.y+=more.y;flex*=1+more.curl
-    if(landing_)toe.y+=spares(gap,toe.y-ground(toe.x),fore)
+    // Who takes off right under a fence has his forefeet at the rail before he is off the ground: they came up by seven centimetres in the tick in which he was.
+    if(landing_)toe.y+=spares(gap,toe.y-about(toe.x),fore)*(fore&&revision>=26?ease(clip(fly*s[43]/.08)):1)
     if(fore&&landing_){const own=uneven(fly,side*s[8],clip(.6-.5*jumps.tight));toe.x+=own.ahead;flex*=1+own.curl}
     // And what he does over the highest point that no other horse does.
     if(landing_&&owns){
-     const {past,left,gate}=railOf([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),foot=gate&&xc?groundAt(field,gate.p[0]-gate.d[0]*.4,gate.p[1]-gate.d[1]*.4)-s[33]:0
+     const {past,left,gate}=railOf(rails,s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),foot=gate&&xc?groundAt(field,gate.p[0]-gate.d[0]*.4,gate.p[1]-gate.d[1]*.4)-s[33]:0
      const own=ownWay(jumps,{fore,first:side*s[8]<0,flight:(fly*s[43]-shove)/Math.max(.2,s[43]-shove),until:(1-fly)*s[43],gap,past,left,room:toe.y-foot-(gate?.h??0),speed});toe.x+=own.ahead;toe.y+=own.up;toe.z+=own.aside;flex*=1+own.curl
     }
    // The forefeet stand and the hind ones are still over the back rail: they fell by two centimetres in the tick of the touch.
-   }else if(landing_&&field&&!fore&&landing<.3)toe.y+=spares(railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),toe.y-ground(toe.x),fore)
+   }else if(landing_&&field&&!fore&&landing<.3)toe.y+=spares(railGap(rails,s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),toe.y-about(toe.x),fore)
    // It is drawn back before it touches and slides into its print: touchdown.ts. Behind a fence the forefeet have a way of their own.
    const slid=landing_&&shoes?.stood&&!(fore&&(air||incoming<.18))?Math.min(1,stride.walk+stride.trot+stride.canter+stride.gallop)*(fore?ease(clip((incoming-.18)/.08)):1)*arrives(fore,toe.x,toe.y-ground(toe.x),speed,shoes.stood[i],air?120*fly*s[43]:-1,stride.gallop,shoes.touch?.[i])*(fore||!shoes.touch?.[i]?1:1-ease(clip((toe.y-ground(toe.x)-.05)/.10))):0
    toe.x-=slid

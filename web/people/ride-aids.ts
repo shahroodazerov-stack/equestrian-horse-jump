@@ -160,7 +160,8 @@ export type Answer={
  prop:number,hug:number,give:number,stretch:number // hands on the neck: at the withers, half way up
 }
 const EASY=.46
-export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number,bend=0):Answer{
+// beats: how much of the beat of the stride is in his pull.
+export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number,bend=0,beats=1):Answer{
  const h=ways[who]??ways[0],ground=1-air
  const hold=[a.left,a.right],takes=hold.map(x=>clip((x-EASY-.04)/.46)),gives=hold.map(x=>clip((.36-x)/.36)),both=min(takes[0],takes[1])
  const e=clip(a.early),b=clip(a.behind,0,1.15),n=clip(a.prop,0,1.1),p=clip(a.pull,0,1.1),q=max(0,a.loose)
@@ -171,7 +172,7 @@ export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number
  const fH=ground*max(0,a.hips)*(1-n),fC=ground*max(0,a.chest)*(1-n)
  // The back works against a horse that pulls, once a stride: the neck takes his shoulders along,
  // one before the other, and he takes them back.
- const swing=.4+.6*canter,work=p*sin(phase-.6)*swing,saw=p*(sin(phase+.5)+.35*sin(2*phase+who))*swing
+ const swing=(.4+.6*canter)*beats,work=p*sin(phase-.6)*swing,saw=p*(sin(phase+.5)+.35*sin(2*phase+who))*swing
  // Whoever was left behind comes down behind the movement and is thrown after it.
  const thrown=ground*min(1,b*1.6)*bell(a.since-.13,.17,.34)
  // From behind the boots go under the quarters when the calves close. What one sees of a leg is the toe

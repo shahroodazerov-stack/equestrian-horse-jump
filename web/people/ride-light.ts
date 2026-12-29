@@ -12,6 +12,7 @@ export const standsFrom=26
 // fence leaps only where the landing holds him anyway.
 import {clip} from '../mesh'
 import {St} from '../../content/ride-events'
+import {goesBy} from '../horse/gait-change'
 import type {Aids} from './ride-aids'
 import type {Bearing,Bears} from './ride-state'
 const {max,min,abs}=Math
@@ -45,13 +46,13 @@ const six:readonly Manner[]=[
 ]
 export type Light={up:number,reach:number}&Omit<Manner,'most'|'least'|'waits'>
 // landed: seconds since the last landing, in the air as well.
-export function standing(s:Float32Array,a:Aids|undefined,b:Bears,who:number,bend:number,landed=a?.since??9):Light{
- const h=six[who]??six[0],v=s[4],d=s[19]>=0?0:s[21]
+export function standing(s:Float32Array,a:Aids|undefined,b:Bears,who:number,bend:number,landed=a?.since??9,version=0):Light{
+ const h=six[who]??six[0],v=s[4],air=s[19]>=0,far=(of:(d:number)=>number)=>air?of(0):goesBy(s,version,of)
  // s[21]: metres to the fence. In the air he has just come to it.
  // Below the pace of a course he sits, and in the walk and the trot there is a seat of its own.
  const pace=smooth((v-3.6)/1.5)
  // Reasons to sit down, each from 0 to 1. Whoever holds both reins and sits up means it.
- const turn=smooth((abs(bend)-.42)/.50),held=smooth((s[St.Frame]-.66)/.34),near=1-smooth((d-3.5)/6.5)
+ const turn=smooth((abs(bend)-.42)/.50),held=smooth((s[St.Frame]-.66)/.34),near=far(d=>1-smooth((d-3.5)/6.5))
  const sits=a?clip(-a.hips*1.15-.05):0,takes=a?clip((min(a.left,a.right)-.58)/.40):0,forward=a?clip(a.hips):0
  const against=smooth(b.against*1.2),back_=b.long
  const down=1-(1-.52*turn)*(1-.42*held)*(1-h.waits*near)*(1-.95*sits)*(1-.40*takes)*(1-.85*against)*(1-.5*back_)
@@ -61,7 +62,7 @@ export function standing(s:Float32Array,a:Aids|undefined,b:Bears,who:number,bend
  const opens=!a?1:(s[19]>=0?1-.22*smooth(s[19]):1)*(.78+.22*smooth((landed-.40)/.55))
  // The last two strides before a fence his chin goes ahead of the collar, and he leaves the ground like that. Never in one picture:
  // when he has just landed before the next one, it takes him a moment.
- const reach=pace*(1-smooth((d-3.6)/5))*smooth(landed/.55)
+ const reach=pace*far(d=>1-smooth((d-3.6)/5))*smooth(landed/.55)
  return {reach,up:pace*max(h.least*full*(1-.9*sits),full*(1-down)),lean:h.lean*opens,gap:h.gap,hinge:h.hinge,loin:h.loin,back:h.back,elbow:h.elbow,shoulders:h.shoulders,sway:h.sway,crook:h.crook,breath:h.breath,round:h.round,chin:h.chin,tilt:h.tilt,heel:h.heel,fists:h.fists}
 }
 // The same man from behind: it comes on top of what the horse does to him (ride-state.ts).
