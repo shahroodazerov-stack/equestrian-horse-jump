@@ -18,13 +18,13 @@ const watch=(c:C,w:number,h:number)=>{
  c.lineWidth=R*.014;c.beginPath();c.moveTo(x,y+R*.2);c.lineTo(x+R*.22,y-R*.72);c.stroke();c.beginPath();c.arc(x,y,R*.055,0,2*PI);c.fill()
 }
 const plate=(c:C,w:number,h:number)=>{c.fillStyle='#142042';c.fillRect(0,0,w,h);type(c,'SHANGHAI',w/2,h*.38,h*.46,'#e6ebf3',.05,700);type(c,'GRAND PRIX',w/2,h*.76,h*.22,'#e6ebf3',.16,500)}
-const line=(c:C,w:number,h:number)=>{c.fillStyle='#172753';c.fillRect(0,0,w,h);type(c,'SHANGHAI',w/2,h*.40,h*.62,'#dfe6f1',.04,700);c.fillStyle='#dfe6f1';c.fillRect(w*.40,h*.80,w*.20,h*.045)}
+const line=(c:C,w:number,h:number)=>{c.fillStyle='#253663';c.fillRect(0,0,w,h);type(c,'SHANGHAI',w/2,h*.40,h*.62,'#dfe6f1',.04,700);c.fillStyle='#dfe6f1';c.fillRect(w*.40,h*.80,w*.20,h*.045)}
 // Where the troughs stand, from the middle: sideways, forwards, half as long, turned across or not. No two at the same distance.
 export const troughs:readonly (readonly [number,number,number,boolean])[]=[[.03,1.06,.60,false],[-.05,-1.04,.60,false],[1.07,.06,.58,true],[-1.05,-.04,.58,true]]
 export const tall=3.84
 export function clock(b:Body,q:Boards,o:{x:number,z:number,yaw:number},low:boolean){
  const c=cos(o.yaw),n=sin(o.yaw),at=(u:number,y:number,v:number):P3=>[o.x+u*c+v*n,y,o.z-u*n+v*c]
- const zinc=paint('zinc',0x878d91),bright=paint('zinc',0x9ca2a5),navy=paint('steel',0x1a2850),dark=paint('steel',0x1b1f29),white=paint('fibre',0xe7e7e2),dialled=paint('fibre',0xe4e6e3)
+ const zinc=paint('steel',0x868c90),bright=paint('steel',0xa3a9ac),navy=paint('steel',0x1a2850),dark=paint('steel',0x1b1f29),white=paint('fibre',0xe7e7e2),dialled=paint('fibre',0xe4e6e3)
  // ---- the pyramid: sheets between four edges of steel, four lines on each, on a frame that keeps it off the sand
  const R=.76,y0=.14,y1=1.30,t=.06
  b.quad(dark,at(-R,.05,R),at(R,.05,R),at(R,.05,-R),at(-R,.05,-R))
