@@ -89,14 +89,14 @@ export const spots:Record<string,Spot>={
  // A February night. The lamps and what they do to the sand are in web/arena/shaqab.ts: here is only the sky over the hole
  // in the roof, navy with a little of the light of the town in it. The lens stands as fixed as in a hall.
  // Beside white poles its sand is two steps darker: 205, 195 and 183 of 255 on 0546, 199, 183 and 168 on 0330, 191, 176 and 155 on 0150.
- doha:{plate:11,sand:[.83,.805,.755],rig:{sun:0,sky:.013,haze:.0004,disc:false,polar:0,air:[.0150,.0148,.0310]},mood:{aim:[.29,.80],canopy:[.6,.5,.5,0],sap:[.72,.82,1.02],bole:.35,bed:[1,1,1]}},
+ doha:{plate:11,sand:[.87,.845,.81],rig:{sun:0,sky:.013,haze:.0004,disc:false,polar:0,air:[.0150,.0148,.0310]},mood:{aim:[.29,.80],canopy:[.6,.5,.5,0],sap:[.72,.82,1.02],bole:.35,bed:[1,1,1]}},
  // web/light/nightfall.ts lights the hall. The paint of its sand is a deep yellow, made
  // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
  // the public sits in the dark, and at .70 the sand was as light as at noon.
  hall:{plate:5,row:'final',sand:[1.16,1.35,1.75],mood:{open:.98}},
  // Halls that are built as they really are have their own lamps and the paint of their own sand, both measured from
  // photographs of the evening through the plain film: nothing goes over them (web/arena/real/rig.ts).
- bercy:{plate:5,sand:[.965,.930,.835]},
+ bercy:{plate:5,sand:[1.03,.995,.90]},
  // (Palexpo: the sand is as light as on 0014 and 0024, a third darker than a white fence.)
  palexpo:{plate:5,sand:[1.0,.99,1.03]},
  // Half past four on a Saturday in August, in the fourth dry week, when the Grand Prix is ridden. Big white
