@@ -17,7 +17,7 @@ ramp=lambda v,a,b:(lambda t:t*t*(3-2*t))(clip((v-a)/(b-a),0,1))
 near=lambda c,P=None:((x if P is None else x[P])-c+S/2)%S-S/2
 # Every line is drawn on a grid that is a little out of true.
 wx=.30*cloud(2.4)+.14*cloud(.8)+.07*cloud(.3);wy=.34*cloud(3,1.6)+.15*cloud(.9,.6)+.07*cloud(.35)
-sag=1.7*cloud(38,60)+.8*cloud(15,40)                                              # how the beds rise and fall along the face
+sag=.9*cloud(38,60)+.45*cloud(15,40)                                              # how the beds rise and fall along the face
 Y=up+sag+wy;X=x+wx;h=np.zeros((H,W));dark=np.zeros((H,W));cap=ramp(Y,-.4,.5)
 # --- the wall: a few open beds, and rills in bundles that start under one of them and run out at another ---
 joints=[(0,.9,.16),(-3.4,.25,.05),(-7.8,.55,.07),(-13.,.35,.05),(-16.6,.75,.09),(-21.4,.5,.07),(-25.2,.8,.12)]
@@ -32,7 +32,14 @@ while c<S:
         d=near(q,P)-.10*np.sin(up[P]/b0+b1)-b2*(up[P]-a)+.35*wx[P];ends=ramp(Y[P],a+.5,a-.5)*ramp(Y[P],b,b+.4*l);beat=.72+.40*np.sin(up[P]*r.uniform(.8,2.2)+r.uniform(0,6))*r.uniform(.3,1.)
         rill[P]=np.maximum(rill[P],strong*ends*clip(beat,.15,1.2)*np.exp(-np.abs(d/w)**1.7)*min(1,.45+gap*.7));q+=gap*r.uniform(.8,1.2)
     c+=wide*r.uniform(.22,.62)
-smooth=ramp(cloud(9,6),.25,.75);rill*=(1-.55*smooth)*(1-cap);h-=.52*rill
+smooth=ramp(cloud(9,6),.25,.75);rill*=(1-.55*smooth)*(1-cap);h-=.40*rill
+# Between and through them the whole wall is fluted, half a metre from groove to groove, dead upright and metres long, sharp where
+# the water ran last. Bundles of them climb over the ledge into the blocks. Where there are none, thin beds stand out like shingles.
+def grooves(wx_,wy_,sharp):
+    q=cloud(wx_,wy_);return ramp(q,.02,sharp)
+where=ramp(cloud(11,13)+.35*cloud(3,9),-.55,.15);over=np.maximum(1-cap,ramp(cloud(8,22)+.3*cloud(2,8),.0,.45)*.85)
+flute=np.maximum(grooves(.42,11,.55),.75*grooves(.26,7,.6))*where*over*(.55+.45*ramp(cloud(1.2,3.5),-.6,.3));h-=.34*flute
+shingle=(1-where)*(1-cap);q=cloud(2.6,.42);g_=cloud(.9,.26);leaf=ramp(q+.35*g_,.05,.5);h-=.20*leaf*shingle;dark=np.maximum(dark,.30*ramp(q+.35*g_,.35,.8)*shingle)
 # Slabs have come off: the wall stands back there, down to a clean edge.
 for _ in range(10):
     cx,cy,a,b=r.uniform(0,S),r.uniform(-27,-3),r.uniform(2,8),r.uniform(1.5,6);d=np.maximum(np.abs(near(cx)+.5*wx*3+r.uniform(-.4,.4)*(up-cy))/a,np.abs(Y-cy)/b);h-=r.uniform(.10,.24)*ramp(d+.16*cloud(2.2)+.07*cloud(.7),1.06,.94)*(1-cap)
@@ -58,7 +65,7 @@ blocks(.1,3.9,5,14,.62,.45,clip(cloud(14,50)*1.6+.8,.15,1),.35)
 y=4.;cells=np.zeros((H,W))
 while y<52:
     t=r.choice([.7,1.1,1.7,2.6,3.6],p=[.22,.27,.26,.16,.09])*(1. if y<24 else .7);out=r.uniform(-.55,.75);gate=clip(cloud(9,30)*1.7+.78,0,1);lo,hi=(1.2,4.5) if t<1.8 else (2.5,9)
-    blocks(y,y+t,lo,hi,out,min(.42,t*.24),gate,.34);n_=np.exp(-((Y-y)/r.uniform(.07,.26))**2)*gate*ramp(cloud(2.2,20),-.75,.35);h-=.24*n_;dark=np.maximum(dark,r.uniform(.10,.6)*n_)
+    blocks(y,y+t,lo,hi,out,min(.42,t*.24),gate,.34);n_=np.exp(-((Y-y)/r.uniform(.07,.26))**2)*gate*ramp(cloud(5,3)+.5*cloud(1.6,2),-.15,.55);h-=.30*n_;dark=np.maximum(dark,r.uniform(.10,.6)*n_)
     # Wind and salt eat tall cells into the thicker beds, one beside the other, and leave thin walls between them.
     if t>1 and r.random()<.75:
         crowd=clip(cloud(8,20)*2.0+(.75 if y<24 else .05),0,1);q=0.
@@ -69,7 +76,12 @@ while y<52:
                 if P[0].size:d=np.abs((near(q,P)+.8*wx[P])/w)**2.6+np.abs((Y[P]-a+l/2)/(l/2))**3.2;cells[P]=np.maximum(cells[P],ramp(d,1.25,.35)*crowd[P]*r.uniform(.4,1.))
             q+=g*r.uniform(.85,1.2)
     y+=t
-h=blur(h,.05)-.46*blur(cells,.05)
+# Small holes by the hundred, close together like in a sponge, in some beds and not in others.
+q=cloud(.40,.50);holes=ramp(q+.25*cloud(.2),.30,.62)*ramp(cloud(9,2.2)+.4*cloud(2.5,1.2),.05,.55)*cap;cells=np.maximum(cells,.8*holes)
+h=blur(h,.04)-.46*blur(cells,.04)
+# Two long joints lean across the wall, and the stone beside them stands a hand deeper.
+for cx,cy,l,t in((31.,-9.,13.,.95),(108.,-12.,11.,-1.05)):
+    u=(near(cx)+.5*wx)*np.sin(t)+(Y-cy)*np.cos(t);v=(near(cx)*np.cos(t)-(Y-cy)*np.sin(t))/l;o=np.exp(-(u/.09)**2)*ramp(np.abs(v),1,.85);h+=-.16*o+.26*ramp(u,-.10,.10)*np.exp(-np.maximum(u,0)/2.6)*ramp(np.abs(v),1,.7);dark=np.maximum(dark,.5*o)
 # --- grain, the light that the hollows lose, and the colour of the crust ---
 rough=.45+.55*cap;h+=.30*cloud(3.2,1.7)*(.35+cap)+.16*cloud(1.7,.8)*cap+.45*cloud(9,5)*(.4+cap)+.22*np.abs(cloud(1.4,2.6))*cap+.13*cloud(1.1,.7)*rough+.085*cloud(.45,.36)*rough+.045*cloud(.22)*rough
 def shade(wide):

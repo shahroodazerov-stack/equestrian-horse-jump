@@ -8,15 +8,15 @@ const {PI,atan2,floor,hypot,round}=Math
 type End=readonly [number,number]
 type Slab={
  // Ends of the axis: the far one, then the one with the gable that is seen. Depth, floors, foot over the sand.
- a:End,b:End,deep:number,floors:number,foot:number,wall:number,gable:number,rail:number,tower?:readonly [along:number,off:number,size:number,high:number],seed:number
+ a:End,b:End,deep:number,floors:number,foot:number,wall:number,gable:number,rail:number,tower?:readonly [along:number,off:number,size:number,high:number],/* colour of the stair tower where it is not the gable's */head?:number,seed:number
  // Height of a floor where it is not 2.85 m, and whether every balcony is closed by the same sheet.
  storey?:number,shut?:true
 }
 const slabs:readonly Slab[]=[
- {a:[-22,-169],b:[17,-139.5],deep:8,floors:10,foot:2.9,wall:0xaeaba4,gable:0xfbfaf7,rail:0xfbfaf8,tower:[-2.1,-11.7,5.1,7.4],seed:3},
- {a:[35,-191],b:[66,-167.5],deep:9,floors:10,foot:3.4,wall:0xaeaba4,gable:0xf9f8f5,rail:0xf9f8f6,tower:[-38.4,-9,4.7,6.8],seed:8},
- {a:[-203.5,-224.6],b:[-131.1,-206.6],deep:16.5,floors:9,foot:4.8,wall:0x9d928a,gable:0x94736f,rail:0xe3dcd2,tower:[-13,-13,5.4,9.6],seed:5},
- {a:[-190,-300.5],b:[-114,-280.5],deep:15,floors:11,foot:2.3,wall:0xa1968d,gable:0xb9aea2,rail:0xdcd1c4,tower:[-18.9,-3,3.4,8.2],seed:11},
+ {a:[-22,-169],b:[17,-139.5],deep:8,floors:10,foot:2.9,wall:0x8b8982,gable:0xfbfaf7,rail:0xfbfaf8,tower:[-2.1,-11.7,5.1,7.4],seed:3},
+ {a:[35,-191],b:[66,-167.5],deep:9,floors:10,foot:3.4,wall:0x8b8982,gable:0xf9f8f5,rail:0xf9f8f6,tower:[-38.4,-9,4.7,6.8],seed:8},
+ {a:[-203.5,-224.6],b:[-131.1,-206.6],deep:16.5,floors:9,foot:4.8,wall:0x7d746d,gable:0x8a7d80,rail:0xe3dcd2,tower:[-13,-13,5.4,9.6],head:0xe9e3d3,seed:5},
+ {a:[-190,-300.5],b:[-114,-280.5],deep:15,floors:11,foot:2.3,wall:0x82796f,gable:0xb9aea2,rail:0xdcd1c4,tower:[-18.9,-3,3.4,8.2],seed:11},
  // Beyond the left end of the east stand, from the wide photograph of a dressage evening: dark flats behind panes of grey glass, their
  // first bays a floor lower, and before them a yellow house with red balconies and a white stair.
  {a:[191.8,-163.8],b:[197.6,-159.8],deep:12,floors:7,foot:.4,storey:3.1,wall:0x3b3733,gable:0xb59f84,rail:0x82918b,seed:21,shut:true},
@@ -36,15 +36,15 @@ function flats(k:Kit,o:Slab,i:number){
    if(!low){s.lump(u-.05,u+.05,d,d+1.4,y,y+S-.3,bare,0xc9c5bd);if(own<.42)s.lump(u+1.2+own*4,u+2.1+own*4,d+.3,d+.65,y,y+.75,bare,0xa9a9a5);if(own>.86)s.lump(u+.8,u+2.6,d+.9,d+.96,y+1.25,y+1.8,bare,[0xd8dde0,0x6f86a0,0xc9b7a2,0xb06a5c][floor(own*97)%4])}}}
  // On the roof: vents, tanks, a rail.
  if(!low){for(let q=0;q<9;q++){const u=-h+L*(q+.3+.5*luck(o.seed,q))/9;s.lump(u,u+.5+luck(q,i),-1-2*luck(q,2),.4,H+.4,H+1+.5*luck(q,3),bare,0xb5b3ac)}}
- if(o.tower){const [u,w,q,up]=o.tower,x=h+u,T=H+up;s.box(x-q/2,x+q/2,w-q/2,w+q/2,0,T,bare);s.solid([[x-q/2,w+q/2],[x+q/2,w+q/2],[x+q/2,w-q/2],[x-q/2,w-q/2]],0,T,bare)
+ if(o.tower){const [u,w,q,up]=o.tower,x=h+u,T=H+up,own=o.head??o.gable,stair=o.head?k.skin({form:4,wall:own,storey:S,bay:3,wide:1,tall:1,use:3,lit:0,aged:.12}):bare;s.box(x-q/2,x+q/2,w-q/2,w+q/2,0,T,stair);s.solid([[x-q/2,w+q/2],[x+q/2,w+q/2],[x+q/2,w-q/2],[x-q/2,w-q/2]],0,T,stair)
   // Its windows look along the gable, one to a floor. On top a cage of pale tubes round the head of the lift.
-  const dark=k.skin({form:0,wall:o.gable,trim:o.gable,glass:0x2c3236,shine:.05,storey:S,bay:q,wide:.8,tall:.95,sill:1,reveal:.2,seed:.4,use:3,lit:0,aged:.1});s.box(x+q/2-.2,x+q/2+.06,w-q/2+.6,w+q/2-.6,y0,T-2,dark);if(!low)s.lump(x-.08,x+.08,w+q/2,w+q/2+.08,4,T,bare,0xd5d2cb)
+  const dark=k.skin({form:0,wall:own,trim:own,glass:0x2c3236,shine:.05,storey:S,bay:q,wide:.8,tall:.95,sill:1,reveal:.2,seed:.4,use:3,lit:0,aged:.1});s.box(x+q/2-.2,x+q/2+.06,w-q/2+.6,w+q/2-.6,y0,T-2,dark);if(!low)s.lump(x-.08,x+.08,w+q/2,w+q/2+.08,4,T,bare,0xd5d2cb)
   const r=q*.27;s.lump(x-r*.7,x+r*.7,w-r*.7,w+r*.7,T,T+1.5,bare,0xc9c3b8);if(!low){for(let j=0;j<4;j++)for(const e of [-1,1])s.lump(x-r+j*r*.66-.06,x-r+j*r*.66+.06,w+e*r-.06,w+e*r+.06,T,T+2.1,bare,0xc8b9a8);for(const y of [1.1,2])s.lump(x-r-.08,x+r+.08,w-r-.08,w+r+.08,T+y,T+y+.1,bare,0xcfc3b4);s.lump(x+r*.6,x+r*.6+.07,w,w+.07,T+2,T+4.6,bare,0xb9b6b0)}}
 }
 export const plan:Plan=low=>{
  const k=new Kit(low);k.plain=true;k.mist=.8;k.shade=1.4;k.town=.10;k.hides=.42
  // The science building: brown panels between bands of glass, a glass storey set back on top.
- {const s=new Site(k,88,-334,.66,'science building'),f=k.skin({form:2,wall:0xa5786a,trim:0xc6b6aa,glass:0x33434a,shine:.07,storey:4.1,bay:3.4,wide:2.7,tall:2.2,sill:1,reveal:.35,use:0,lit:.3,warm:4.2,aged:.3}),g=k.skin({form:3,wall:0x6a7c80,trim:0x9aa7a9,glass:0x7ba1a1,shine:.14,storey:4.6,bay:1.9,wide:1.75,tall:4.1,use:0,lit:.3,warm:4.4}),q=k.skin({form:4,wall:0xc4bfb5,storey:4,bay:4,wide:1,tall:1,use:3,lit:0})
+ {const s=new Site(k,88,-334,.66,'science building'),f=k.skin({form:2,wall:0xa39184,trim:0xc6bbb0,glass:0x33434a,shine:.07,storey:4.1,bay:3.4,wide:2.7,tall:2.2,sill:1,reveal:.35,use:0,lit:.3,warm:4.2,aged:.3}),g=k.skin({form:3,wall:0x6a7c80,trim:0x9aa7a9,glass:0x7ba1a1,shine:.14,storey:4.6,bay:1.9,wide:1.75,tall:4.1,use:0,lit:.3,warm:4.4}),q=k.skin({form:4,wall:0xc4bfb5,storey:4,bay:4,wide:1,tall:1,use:3,lit:0})
   s.foot([[-56,20],[50,20],[50,-20],[-56,-20]]);s.box(-56,50,-20,20,0,38,f);s.lump(-57,51,-21,21.4,37.6,38.3,q,0xc9c5bb);s.box(-38,46,-17,17,38.3,44.4,g);s.lump(-39.5,47.5,-18,18.5,44.2,44.9,q,0xb8bbb8);if(!low)for(const u of [-24,-8,14,34])s.lump(u,u+5,-9,2,44.9,46.6,q,0x9b9d9a)}
  // Offices on the ring road: dark glass and pale bands by turns, two floors set back under a flat brim.
  {const s=new Site(k,194,-344,.72,'offices of the ring road'),f=k.skin({form:2,wall:0xb7b6b4,trim:0x6f6664,glass:0x2c363c,shine:.07,storey:4.3,bay:3,wide:2.7,tall:2.5,sill:.9,reveal:.3,use:0,lit:.3,warm:4,aged:.12}),t=k.skin({form:3,wall:0x4a4c50,trim:0x5a5c60,glass:0x3a464c,shine:.10,storey:4,bay:2.4,wide:2.2,tall:3.3,use:0,lit:.2,warm:4});s.foot([[-30,18],[30,18],[30,-18],[-30,-18]]);s.box(-30,30,-18,18,0,40,f);s.lump(-31,31,-19,19.4,39.6,40.5,f,0xc6c4c1);s.box(-26,26,-15,15,40.5,48.6,t);s.lump(-28.5,28.5,-17,17.6,48.4,49.2,f,0x8d8b8c);if(!low)s.lump(-12,6,-7,5,49.2,51,f,0x77787a)}

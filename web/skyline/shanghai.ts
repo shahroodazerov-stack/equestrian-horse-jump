@@ -11,9 +11,9 @@ const cylinder:XZ[]=[[-32.9,-237.9],[-39.1,-233.5],[-46.7,-230.3],[-52.1,-229],[
 const lowerOne:XZ[]=[[-13.9,-381.9],[-25.6,-362.2],[-41.7,-347.7],[-64.2,-338.6],[-62.2,-348],[-75.5,-343.4],[-68.3,-362.1],[-52.8,-378.4],[-39.5,-384.6],[-25.5,-388.2],[-28.5,-375.1]]
 const chequered:XZ[]=[[-158.1,-412.2],[-184.2,-433],[-215.2,-394.9],[-184.8,-374.1],[-151.8,-379.1]]
 const grey:XZ[]=[[39.3,-323.6],[-7.6,-314.8],[-3.4,-322],[3.7,-331.1],[17,-338.3],[36.7,-342],[48.6,-339.4],[47.7,-333.1]]
-// Middle, long side, short side, bearing of the long side, height. The first one stands where two photographs from the stands put its corner.
+// Middle, long side, short side, bearing of the long side, height. Heights of the first and of the round office from two photographs of the ring (0540, 0605).
 const homes:readonly (readonly [number,number,number,number,number,number])[]=[
- [-86.9,-122.6,32.3,13,121.3,84],[-167.7,-139.2,39.8,14.9,125.7,94],[-163.4,-68.8,54.7,12.9,123.7,92],[-196.3,-21.4,27.9,14.9,132.2,85],[-246.5,-4.2,44.4,14.8,167.3,86],[-275.3,-73.6,32.1,16.1,126,88],[-236.4,-119.1,39,16.2,124.5,88],
+ [-101.7,-149.1,28.7,13,121.4,88],[-167.7,-139.2,39.8,14.9,125.7,94],[-163.4,-68.8,54.7,12.9,123.7,92],[-196.3,-21.4,27.9,14.9,132.2,85],[-246.5,-4.2,44.4,14.8,167.3,86],[-275.3,-73.6,32.1,16.1,126,88],[-236.4,-119.1,39,16.2,124.5,88],
  [-313.9,-242.2,39.1,18.7,124.1,90],[-335.9,-321.7,33.6,15.7,125.1,90],[-362.1,-194.1,42.3,13.3,127.3,86],[-422.2,-284.7,54.8,10.8,123.5,80],[-450.1,-222.3,40.3,13.4,126.8,80]]
 const right=(p:XZ[])=>{let a=0;for(let i=0;i<p.length;i++){const [x,z]=p[i],[u,v]=p[(i+1)%p.length];a+=x*v-u*z}return a>0?[...p].reverse():p}
 // Walls round a plan. The windows run on round the corners; `step` moves them along by that much every second storey.
@@ -26,8 +26,8 @@ const drawn=(p:XZ[],by:number)=>{const n=p.length,x=p.reduce((s,q)=>s+q[0],0)/n,
 // Offices with a slim pier of pale stone after every second window and a floor of brown louvres half way up; on top a rail that one
 // sees the sky through, with a screen of slats half as high behind it.
 function round_(k:Kit,plan:XZ[],H:number,machines:number,seed:number,name:string){
- const low=k.low,wall=0xb0b6b6,storey=4.2,own={form:3 as const,wall,trim:0xf2f1ec,storey,bay:1.8,wide:1.2,tall:3.02,sill:.62,reveal:.2,seed,use:0 as const,lit:.035,warm:4.1,power:.9,blinds:.06,aged:.03}
- const f=k.skin({...own,glass:0x86bccb,shine:.07}),vents=k.skin({...own,tall:3.1,sill:.4,glass:0x8f8a83,shine:.004,lit:0,blinds:0}),side=k.skin({form:3,wall:0x9db4b9,trim:0xa9bcc0,glass:0x7f9fa8,shine:.14,storey,bay:1.5,wide:1.36,tall:3.6,sill:.3,use:0,lit:.03,aged:.03}),slats=k.skin({form:5,wall:0x7c8180,storey:4.2,bay:2.45,wide:1.6,tall:3.4,use:3,lit:0})
+ const low=k.low,wall=0x7f95a6,storey=4.2,own={form:3 as const,wall,trim:0xb7bec1,storey,bay:1.8,wide:1.2,tall:3.02,sill:.62,reveal:.2,seed,use:0 as const,lit:.035,warm:4.1,power:.9,blinds:.06,aged:.03}
+ const f=k.skin({...own,glass:0x44708a,shine:.13}),vents=k.skin({...own,tall:3.1,sill:.4,glass:0x6f7374,shine:.02,lit:0,blinds:0}),side=k.skin({form:3,wall:0x9db4b9,trim:0xa9bcc0,glass:0x7f9fa8,shine:.14,storey,bay:1.5,wide:1.36,tall:3.6,sill:.3,use:0,lit:.03,aged:.03}),slats=k.skin({form:5,wall:0x7c8180,storey:4.2,bay:2.45,wide:1.6,tall:3.4,use:3,lit:0})
  const m=storey*round(machines/storey),top=storey*round((H-9)/storey)+.9
  // A row of windows that ends at the edge of its wall is left out, so the floor of the machines hangs a hand's breadth before the others.
  shaft(k,plan,0,top,f,{name});if(machines)shaft(k,drawn(plan,-.25),m,m+storey,vents)
@@ -36,7 +36,7 @@ function round_(k:Kit,plan:XZ[],H:number,machines:number,seed:number,name:string
   const a=q[i],b=q[(i+1)%n],l=hypot(b[0]-a[0],b[1]-a[1]),c=round(l/3.6),s=new Site(k,a[0],a[1],atan2(a[1]-b[1],b[0]-a[0]))
   // Where the drum ends a narrow side of glass goes up between it and the back.
   if(machines&&l>10&&a[1]+b[1]>-490)s.lump(.3,l-.3,-.1,.2,3,top,side,0xa4bfc6)
-  else for(let j=0;j<=c;j++){const u=l*j/max(1,c);s.lump(u-.24,u+.24,-.05,.42,3,top,f,0xc4c6c2)}
+  else for(let j=0;j<=c;j++){const u=l*j/max(1,c);s.lump(u-.24,u+.24,-.05,.42,3,top,f,0x979fa2)}
   for(let y=storey;y<top-1;y+=storey)s.lump(0,l,-.05,.2,y-.14,y+.16,f,0xc2c1bc)}}
  shaft(k,drawn(plan,-.3),top-.9,top+.5,f,{kind:part.plain,tint:0xb4b2ac});shaft(k,drawn(plan,3.2),top+.4,top+(H-top)*.52,slats);shaft(k,drawn(plan,.5),H-.6,H-.2,slats,{kind:part.plain,tint:0x858c8c});shaft(k,drawn(plan,.5),top+(H-top)*.5,top+(H-top)*.5+.25,slats,{kind:part.plain,tint:0x7e8686})
  // The rail leans in a cross from post to post.
@@ -47,7 +47,7 @@ function round_(k:Kit,plan:XZ[],H:number,machines:number,seed:number,name:string
 // the wings step back and are all glass; above them goes a frame of beams that holds nothing but sky.
 function home(k:Kit,[x,z,W,D,deg,H]:readonly [number,number,number,number,number,number],i:number){
  // Its long side looks half to the ring. u runs to the right of someone who stands there.
- const low=k.low,a=deg*PI/180,ux=Math.cos(a),uz=Math.sin(a),way=ux*z-uz*x>0?-1:1,s=new Site(k,x,z,atan2(-uz*way,ux*way),`flats ${i}`),h=W/2,d=D/2,storey=3,seed=luck(i,4),wall=[0xe6dfd1,0xe8e1d3,0xe1dacb][i%3]
+ const low=k.low,a=deg*PI/180,ux=Math.cos(a),uz=Math.sin(a),way=ux*z-uz*x>0?-1:1,s=new Site(k,x,z,atan2(-uz*way,ux*way),`flats ${i}`),h=W/2,d=D/2,storey=3,seed=luck(i,4),wall=[0xd3cec4,0xd8d2c7,0xcdc7bc][i%3]
  const night={use:1 as const,lit:.15+.10*luck(i,1),warm:2.9+.5*luck(i,2),power:.9,blinds:.35,seed},foot=5,own={form:0 as const,wall,trim:0xd6cdbc,foot,aged:.03}
  const ends=k.skin({...own,...night,glass:0x3c4147,shine:.10,storey,bay:2.15,wide:.92,tall:1.6,sill:.72,reveal:.12}),
   f=k.skin({...own,...night,glass:0x343a40,shine:.12,storey,bay:1.15,wide:.84,tall:1.74,sill:.7,reveal:.12}),
@@ -98,17 +98,17 @@ function stone(k:Kit,H:number){
 }
 // The red lamps on their roofs, web/arena/real/passing.ts: at the corners of the offices, one on each block of flats.
 export const warned:readonly {at:readonly [number,number,number],every:number}[]=[
- ...[0,5,8,12].map(i=>({at:[cylinder[i][0],131,cylinder[i][1]] as const,every:2.4})),...[0,3,5].map(i=>({at:[lowerOne[i][0],86,lowerOne[i][1]] as const,every:2.9})),...chequered.map(([x,z])=>({at:[x,267.6,z] as const,every:3.2})),...[0,1,6].map(i=>({at:[grey[i][0],103,grey[i][1]] as const,every:0})),
+ ...[0,5,8,12].map(i=>({at:[cylinder[i][0],125,cylinder[i][1]] as const,every:2.4})),...[0,3,5].map(i=>({at:[lowerOne[i][0],86,lowerOne[i][1]] as const,every:2.9})),...chequered.map(([x,z])=>({at:[x,267.6,z] as const,every:3.2})),...[0,1,6].map(i=>({at:[grey[i][0],103,grey[i][1]] as const,every:0})),
  ...homes.map(([x,z,,,,H],i)=>({at:[x,H+1.2,z] as const,every:i%3?0:2.7}))]
 export const plan:Plan=low=>{
  const k=new Kit(low);k.plain=true;k.mist=.5;k.shade=1.25;k.town=.50;k.air=[.14,.85,1.55];k.ice=.11
  // Far things first.
- {const s=new Site(k,191,-906,-.15,'far office'),f=k.skin({form:3,wall:0x8a979f,trim:0x9aa7ae,glass:0x5b7180,shine:.2,storey:4,bay:1.6,wide:1.4,tall:2.8,use:0,lit:.08,warm:4.2,away:40});s.foot([[-14,12],[14,12],[14,-12],[-14,-12]]);s.box(-14,14,-12,12,0,112,f);s.lump(-10,10,-8,8,112,119,f,0x7d8a92)}
+ {const s=new Site(k,152,-906,-.15,'far office'),f=k.skin({form:3,wall:0x8a979f,trim:0x9aa7ae,glass:0x5b7180,shine:.2,storey:4,bay:1.6,wide:1.4,tall:2.8,use:0,lit:.08,warm:4.2,away:40});s.foot([[-14,12],[14,12],[14,-12],[-14,-12]]);s.box(-14,14,-12,12,0,147,f);s.lump(-10,10,-8,8,147,154,f,0x7d8a92)}
  // The white one: two hundred and seventy-six metres, its windows shifted by half a bay from floor to floor.
- {const f=k.skin({form:0,wall:0xe9eff1,trim:0xf2f6f7,glass:0x6f8ba3,shine:.11,storey:4.3,bay:3.4,wide:2.55,tall:1.75,sill:1.2,reveal:.5,seed:.13,use:0,lit:.004,warm:4.4,power:.13,blinds:.05,aged:.02});shaft(k,chequered,0,4.3*62,f,{storey:4.3,step:1.7,name:'white tower'});shaft(k,drawn(chequered,3),4.3*62,276,f,{kind:part.plain,tint:0xe2e8ea})
+ {const f=k.skin({form:0,wall:0xcddfed,trim:0xe6eef3,glass:0x5f86a6,shine:.15,storey:4.3,bay:3.4,wide:2.55,tall:1.75,sill:1.2,reveal:.5,seed:.13,use:0,lit:.004,warm:4.4,power:.13,blinds:.05,aged:.02});shaft(k,chequered,0,4.3*62,f,{storey:4.3,step:1.7,name:'white tower'});shaft(k,drawn(chequered,3),4.3*62,276,f,{kind:part.plain,tint:0xe2e8ea})
   // In the evening it is dark but for one corner, where a chain of white strokes goes up from floor to floor (287).
   const g=k.skin({form:3,wall:0xe2e8ea,trim:0xe2e8ea,glass:0x9fb0ba,shine:.05,storey:4.3,bay:.8,wide:.34,tall:3.3,sill:.4,use:2,lit:1,warm:6.8,power:.8,blinds:0}),[x,z]=chequered[4];shaft(k,[[x+1.6,z-.8],[x-.6,z-.8],[x-.6,z+1.5],[x+1.6,z+1.5]],0,4.3*62,g)}
- round_(k,lowerOne,85,0,.29,'lower office');stone(k,102);round_(k,cylinder,130,69,.83,'round office')
+ round_(k,lowerOne,85,0,.29,'lower office');stone(k,102);round_(k,cylinder,124,69,.83,'round office')
  ;[...homes.keys()].sort((a,b)=>hypot(homes[b][0],homes[b][1])-hypot(homes[a][0],homes[a][1])).forEach(i=>home(k,homes[i],i))
  return k
 }
