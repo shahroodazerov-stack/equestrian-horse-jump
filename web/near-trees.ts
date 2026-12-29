@@ -75,18 +75,18 @@ export const canopy={value:new T.Vector4(1,1,1,0)},sap={value:new T.Vector3(1,1,
  // How much light of the sun and of the sky reaches a stem: 1 for a tree by itself. In a wood the neighbours stand in its way, and on photographs the stems
  // behind a rail are the darkest thing in the picture.
  bole={value:1},
- // A cypress is closed like a hedge. Its foliage lies in one skin and has no gaps to look into: with the depth of an oak it stood
- // black in full sun, with bright tips on it, and the photographs of Rome have it an even olive.
+ // A cypress is closed like a hedge. Its foliage lies in one skin, hundreds of plumes side by side with a narrow dark gap round each, so
+ // it takes less of the depth of an oak: with all of it it stood black in full sun.
  shut={get value(){return skin.set(1+.12*(gaps.value.x-1),1+.12*(gaps.value.y-1))}},dense=(name:string)=>/^cypress[4-7]/.test(name)
 const skin=new T.Vector2()
 const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('vec3'))=>`
  uniform vec4 canopy;uniform vec2 gaps;${leaf?'':'uniform float bole;'}flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm,own_;float deep_=1.;vec3 sheen_=vec3(0.);
  void RE_Near(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
-  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);${leaf?'':'pass*=bole;'}${leaf?'pass*=pow(2.*pass+1e-4,gaps.x-1.);\n  #ifdef DENSE\n  pass=mix(pass,.36,.40);\n  #endif':''}
+  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);${leaf?'':'pass*=bole;'}${leaf?'pass*=pow(2.*pass+1e-4,gaps.x-1.);\n  #ifdef DENSE\n  pass=mix(pass,.36,.10);\n  #endif':''}
   ${leaf?stem?`// Leaf by leaf: each turns its own way, shades the ones behind it, and shines a little.
   vec3 face=canopy.x*vec3(${petal?'.26+.80*max(c,0.)':'.12+1.16*max(0.,c*.82+.18)'})+canopy.z*max(-c,0.)*${petal?through:`vec3(1.05,1.08,.42)*${through}`};face*=mix(${petal?'.58':'.26'},1.08,deep_);sheen_+=directLight.color*pass*deep_*(${petal?'.004':'.016'}*pow(max(0.,dot(geometryNormal,normalize(l+geometryViewDir))),18.));`:`vec3 face=canopy.x*vec3(.20+.80*max(c,0.))+canopy.z*max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.42,1.,deep_);`:'vec3 face=vec3(max(0.,.12+.88*c));'}
   #ifdef DENSE
-  face=mix(face,vec3(.60),.45);sheen_*=.3;
+  face=mix(face,vec3(.60),.14);sheen_*=.3;
   #endif
   reflectedLight.directDiffuse+=directLight.color*pass*face*1.32*BRDF_Lambert(material.diffuseColor);
  }
@@ -150,7 +150,7 @@ function leaves(m:Model,u:Record<string,T.IUniform>,through:string,silver=false,
   Object.assign(s.uniforms,{gaps},u,{canopy,sap,crisp,spray:{value:m.spray},relief:{value:m.relief},size:{value:m.info.size}})
   s.vertexShader=stage+'attribute vec4 tone'+(stem?',axis':'')+';uniform float size;varying vec2 at_;varying vec3 sx,sy,sz;'+(silver?'varying float pale_;':'')+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 k_;vec3 spot_=stood(k_);common_();
    #ifdef DENSE
-   dye*=mix(vec3(.5),tone.rgb,.45)*vec3(1.75,2.25,2.2);
+   dye*=mix(vec3(.5),tone.rgb,.92)*vec3(1.72,1.80,1.86);
    #else
    dye*=tone.rgb*1.5;
    #endif
@@ -171,7 +171,7 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    .replace('#include <map_fragment>',`float finer=${stem?'mix(1.3,.7,crisp)':'0.'};vec4 s_=texture2D(spray,at_,-finer);vec2 span=fwidth(at_)*vec2(textureSize(spray,0));float level=max(0.,log2(max(span.x,span.y))-finer),solid=s_.a*(1.+mix(${stem?'.10':'.24'},.05,crisp)*level);diffuseColor.a=rim(solid,.42,rimOwn(at_*vec2(textureSize(spray,0)),level));if(diffuseColor.a<.03)discard;vec3 r_=texture2D(relief,at_${stem?',-1.3':''}).xyz;deep_=smoothstep(.18,.86,r_.z);
    #ifdef DENSE
    // Brown seed heads and blue shade lie in one spray of the picture. On the whole tree they looked like confetti: its twigs are of one green.
-   s_.rgb=mix(s_.rgb,dot(s_.rgb,vec3(.3,.6,.1))*vec3(.89,1.13,.56),.65)*.80;
+   s_.rgb=mix(s_.rgb,dot(s_.rgb,vec3(.3,.6,.1))*vec3(1.00,1.09,.62),.55)*.90;
    #endif
    diffuseColor.rgb=s_.rgb*dye;${silver?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.262,.290,.222)*mix(.55,1.10,deep_)*dot(dye,vec3(.3,.6,.1)),min(.86,pale_)*.80);':''}diffuseColor.rgb=diffuseColor.rgb*sap+canopy.w*deep_;`)
    .replace('#include <normal_fragment_begin>',`vec2 n_=r_.xy*2.-1.;vec3 normal=normalize(sx*n_.x+sy*n_.y+sz*sqrt(max(.05,1.-dot(n_,n_)))+nrm*${stem?'.80':'.75'});vec3 nonPerturbedNormal=normal;`)

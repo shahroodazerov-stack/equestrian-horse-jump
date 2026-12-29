@@ -32,7 +32,9 @@ const plots:Record<string,Turf>={
  aachen:    row([.088,.156,.030],[.136,.182,.044],.16,.27,.34,.14,.12,.60),
  calgary:   row([.078,.150,.050],[.116,.176,.064],.07,.29,.34,.18,.16,.55),
  dublin:    row([.080,.150,.055],[.116,.174,.067],.05,.26,.30,.19,.16,.55),
- rome:      {...row([.103,.169,.057],[.132,.194,.068],.08,.20,.16,.20,.10,.36),round:[33,-71,27.98]},
+ // Late May after a warm fortnight: yellow green, no two square metres alike, pale where it drains, with thin places round every fence.
+ // Its far half stands a good deal lighter than what is at the photographer's feet: at that angle one sees nothing but the tips.
+ rome:      {...row([.130,.176,.046],[.198,.216,.066],.26,.20,.16,.44,.10,.52),round:[33,-71,27.98]},
  hickstead: row([.094,.178,.049],[.128,.204,.056],.02,.26,.20,.13,.10,.18),
  // Old turf of a racecourse on chalk. What is worn goes to straw and white dust, not to mud (light/lawn.ts dyes it dry).
  // It is ridden on in the middle of July: in the median of 117 photographs red stands level with green (0.98),
