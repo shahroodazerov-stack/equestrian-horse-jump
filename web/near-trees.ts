@@ -115,7 +115,7 @@ export const filtered=(open:string)=>`mix(vec3(1.26,1.05,.60),vec3(1.),smoothste
 const shade=`reflectedLight.indirectDiffuse*=canopy.y*min(1.,(g1.y*1.18+.02)*1.15+.03)*pow(g1.y*2.9+.03,gaps.y-1.)*mix(.55,1.,deep_)*${filtered('g1.y')};`
 // The skin of an old cypress looks out at the open sky and not into a wood. In photographs 101, 279 and 2171 its shaded side is a cold dark green,
 // two thirds as much blue as green, and its sunny one olive.
-const shadeOfOld='reflectedLight.indirectDiffuse*=vec3(1.44,1.48,1.40)*mix(1.95,1.,smoothstep(0.,.75,g1.y));'
+const shadeOfOld='reflectedLight.indirectDiffuse*=vec3(2.70,2.72,2.64)*mix(1.95,1.,smoothstep(0.,.75,g1.y));'
 // White petals throw the light on, so that the inside of a cherry is never dark.
 const glow='reflectedLight.indirectDiffuse*=(min(1.,g1.y*1.05)+.24)*vec3(1.14,.95,.89)*mix(.78,1.,deep_);'
 // How much moss has climbed a stem from the ground, by how wet its wood is.
@@ -185,7 +185,7 @@ function leaves(m:Model,u:Record<string,T.IUniform>,through:string,silver=false,
   Object.assign(s.uniforms,{gaps},u,{canopy,sap,crisp,spray:{value:m.spray},relief:{value:m.relief},size:{value:m.info.size}})
   s.vertexShader=stage+'attribute vec4 tone'+(stem?',axis':'')+';uniform float size;varying vec2 at_;varying vec3 sx,sy,sz;'+(silver?'varying float pale_;':'')+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 k_;vec3 spot_=stood(k_);common_();
    #ifdef DENSE
-   dye*=mix(vec3(.5),tone.rgb,.92)*vec3(1.72,1.80,1.86);
+   dye*=mix(vec3(.5),tone.rgb,.92)*vec3(2.08,1.84,2.36);
    #else
    dye*=tone.rgb*1.5*ruffled(gust_);
    #endif
@@ -222,7 +222,7 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    .replace('#include <aomap_fragment>',(through.startsWith('vec3')?glow:shade)+(shut_?shadeOfOld:'')+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
   if(brushes)s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',brushed('0.','1.06','-.56','.022'))
  }
- mat.customProgramCacheKey=()=>'near leaves21 '+through+(stem??'')+(m.info.rows??2)+silver+brushes+hue;return mat
+ mat.customProgramCacheKey=()=>'near leaves22 '+through+(stem??'')+(m.info.rows??2)+silver+brushes+hue;return mat
 }
 
 export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,metres:number,top:number,reach:T.IUniform<number>,through:string}
