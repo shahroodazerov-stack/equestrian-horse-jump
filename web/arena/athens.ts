@@ -59,7 +59,7 @@ export const athens:Setting={fair:null,whole,land:{
   // Low ones between them hide the trunks, as in the photograph.
   ...row.filter((_,i)=>i%3!==1).map(([x,h,w],i)=>{const a=wild(i*3.3+1),b=wild(i*7.1);return {kind:'cypress' as const,name:i%2?'cypress9':'cypress8',x:x+(i%2?-.8:.8)*(.7+.5*b),z:86.6+.9*b,at:4.3,h:h*(.36+.28*a),w:w*(1.25+.40*b),yaw:6.283*a,tint:.52+.16*b,dye:[.98,1.12,.60] as [number,number,number]}}),
   // Behind the row a second one, lower and in its shade: from the stand it is one dark hedge with spikes.
-  ...Array.from({length:62},(_,i)=>{const a=wild(i*2.7+5),b=wild(i*6.1+2),h=4.1+3.5*a*a+.8*b;return {kind:'cypress' as const,name:i%3?'cypress8':'cypress9',x:-47+1.27*i+1.3*b,z:88.4+1.9*wild(i*4.4),at:4.3,h,w:h*(.60+.22*b),yaw:6.283*a,tint:.42+.16*b,dye:[.92,1.0,.56] as [number,number,number]}}),
+  ...Array.from({length:62},(_,i)=>{const a=wild(i*2.7+5),b=wild(i*6.1+2),h=4.1+3.5*a*a+.8*b;return {kind:'cypress' as const,name:i%3?'cypress8':'cypress9',x:Math.min(28+.6*b,-47+1.27*i+1.3*b),z:88.4+1.9*wild(i*4.4),at:4.3,h,w:h*(.60+.22*b),yaw:6.283*a,tint:.42+.16*b,dye:[.92,1.0,.56] as [number,number,number]}}),
   // Where the wall turns by the way in they hang over it, and beside the screen two old ones are green to the ground.
   ...([[27.3,86.2,3.2,5.6,3.4],[25.4,86,3.2,5,2.6],[23.3,85.1,2.9,6.9,3.2],[21.9,85.2,2.9,4.6,2.4],[-31.4,66.8,0,9.6,5.4],[-34.4,67.4,0,8.2,4.8],[-32.9,65.9,0,5.2,4.6]] as const).map(([x,z,at,h,w],i)=>({kind:'cypress' as const,name:'cypress8',x,z,at,h,w,yaw:1.9*i,tint:.80,dye:[1.30,1.12,.62] as [number,number,number]})),
   ...thicket(-16.4,-5.7,64.5,4.3),...thicket(-34.5,-30.5,64.4,4.2)],

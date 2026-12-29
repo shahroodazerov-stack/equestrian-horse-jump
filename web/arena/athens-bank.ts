@@ -81,6 +81,7 @@ function gateEnd(b:Body,low:boolean){
  cast(b,[24.2,lower],[3.4,lower],-.15,h,low,{seed:1});cast(b,[.1,lower],[-38.7,lower],-.15,[h,3.05],low,{seed:2});cast(b,[3.4,lower],[3.4,85.9],0,h,low,{seed:3});cast(b,[.1,85.9],[.1,lower],0,h,low,{seed:4})
  // Towards the way in it is as high as the square, and turns back along the road.
  cast(b,[lane_-.1,lower+.1],[24.2,lower+.1],-.15,4.62,low,{seed:5,cap:.16});cast(b,[lane_,113],[lane_,lower+.1],-.2,4.62,low,{seed:6,cap:.16});cast(b,[24.2,lower+.1],[24.2,86.2],2.9,4.62,low,{seed:7})
+ b.hue=[.94,.93,.91];b.slab(paint('precast',0xb9a88f),lane_-.12,2.22,lower+.23,.3,4.8,.3,'tb');b.slab(paint('concrete',0xc4b8a2),lane_-.1,4.7,lower+.22,.36,.165,.36,'b');b.hue=undefined
  // The bed between the walls, and the upper wall in pieces, with bushes hanging over the gaps.
  for(const [x0,x1] of [[3.4,24.2],[-38.7,.1]] as const){const n=low?6:18;for(let i=0;i<n;i++){const a=x0+(x1-x0)*i/n,c=x0+(x1-x0)*(i+1)/n,y=(x:number,v:number)=>h-.05+v*.32+.16*(ripple(x*.9,v*3)-.5);b.quad(bed,[a,y(a,0),lower+.3],[a,y(a,1),86.2],[c,y(c,1),86.2],[c,y(c,0),lower+.3])}}
  for(const [i,[x0,x1]] of ([[24.2,19.2],[18.4,12.9],[11.5,4.6],[3.4,3.3],[-.4,-7.2],[-9.4,-13.8],[-15,-21.4],[-22.2,-27.6],[-28.6,-38.7]] as const).entries())if(x0-x1>1)cast(b,[x0,86.1],[x1,86.1],3,4.95,low,{seed:i+8,cap:.08,thick:.24})
@@ -93,10 +94,10 @@ export function grounds(s:Stage){
  skins(green,turfed('attica',{bare:0xa08560,wild:1.25,long:.55,dim:s.evening?.40:1,as:'markopoulo'}),[face(slope,low,.55,.5),face(crown,low,0,.22)],'Dry banks')
  const lane=paint('concrete',0xc9bfae),grit=paint('concrete',0xd7c4a2),earth=paint('render',0xa98a66),pale=paint('concrete',0xd9cfbd),grey=paint('render',0x8f8a80)
  // ---- the path before the stand: concrete in fields of five metres
- const n=low?18:48,[e0,e1]=ends;for(let i=0;i<n;i++){const p=e0-3+(e1-e0+8)*i/n,c=e0-3+(e1-e0+8)*(i+1)/n,g=low?1:.93+.12*hash(i,5);b.hue=[g,g,g*.98];b.quad(grey,bent(c,.03,rail+.1),bent(c,.03,274.6),bent(p,.03,274.6),bent(p,.03,rail+.1))}b.hue=undefined
+ const n=low?17:43,[e0,e1]=ends;for(let i=0;i<n;i++){const p=e0-3+(e1-e0+4.5)*i/n,c=e0-3+(e1-e0+4.5)*(i+1)/n,g=low?1:.93+.12*hash(i,5);b.hue=[g,g,g*.98];b.quad(grey,bent(c,.03,rail+.1),bent(c,.03,274.6),bent(p,.03,274.6),bent(p,.03,rail+.1))}b.hue=undefined
  // Beyond its ends the ground is swept earth, and behind the stand gravel.
  // Fine gravel, pressed down where they ride and drive. Between the wall and the mast the lane goes up to the road from the stables.
- const dust=paving({kind:'gravel',tone:0xb9a78a,strewn:0xc9b390,cover:.16,low}),yard=new Body()
+ const dust=paving({kind:'gravel',tone:0xb09f83,strewn:0xc0aa87,cover:.16,low}),yard=new Body()
  level(yard,dust,[[39.8,60],[33.1,60.4],[33.1,82.2]],[[51,60],[56,72],[62,82.2]],.015);level(yard,dust,[[lane_,82.2],[lane_,102]],[[62,82.2],[62,102]],.015)
  for(const [x0,x1] of [[lane_,33.4],[33.4,37.5]] as const)level(yard,dust,[102,109,116.6,124,131.2].map(z=>[x0,z] as P2),[102,109,116.6,124,131.2].map(z=>[x1,z] as P2),(x,z)=>z<103?.015:drawn(x,z)+.02)
  level(b,grit,[[33.2,-91],[33.2,-67.4],[43.6,far]],[[62,-91],[58,-67],[47,-60]],.015)

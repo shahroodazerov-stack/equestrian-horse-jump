@@ -18,7 +18,8 @@ const on=(W:number,fn:(c:Pen,r:()=>number)=>void)=>(c:Pen,r:()=>number,w:number,
 // ---- the skyline, as if somebody had stood on the Bund with a camera at half past four ----
 const sky=(c:Pen,r:()=>number,W:number,H:number)=>{
  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#cfdbe3');g.addColorStop(.28,'#9fc4e6');g.addColorStop(.62,'#3f86d2');g.addColorStop(1,'#1c5fb4');c.fillStyle=g;c.fillRect(0,0,W,H)
- for(let i=0;i<15;i++){const x=W*r(),y=H*(.55+.42*r()),l=W*(.05+.10*r());for(let j=0;j<26;j++){const u=r()-.5;c.globalAlpha=.10+.10*r();disc(c,j%5?'#f4f7fa':'#b9cfe4',x+u*l*1.7,y+.03*H*(r()-.4)*(1-u*u*3)+u*.05*H,l*(.05+.13*r()),H*(.012+.022*r()))}}c.globalAlpha=1
+ // Clouds are as wide on the tall slice as on the wide print: measured by the size of the sheet, not by its width.
+ const m=Math.sqrt(W*H),h=.67*m;for(let i=0;i<15;i++){const x=W*r(),y=H*(.55+.42*r()),l=m*(.075+.15*r());for(let j=0;j<26;j++){const u=r()-.5;c.globalAlpha=.10+.10*r();disc(c,j%5?'#f4f7fa':'#b9cfe4',x+u*l*1.7,y+.03*h*(r()-.4)*(1-u*u*3)+u*.05*h,l*(.05+.13*r()),h*(.012+.022*r()))}}c.globalAlpha=1
 }
 const pudong=(c:Pen,r:()=>number,W:number,H:number,x0:number,s:number)=>{
  const y0=H*.15,tone=['#8a7f7c','#a49286','#6f7480','#7f8a98','#b3a08c','#5d6b80','#94857a','#c0b2a0']
