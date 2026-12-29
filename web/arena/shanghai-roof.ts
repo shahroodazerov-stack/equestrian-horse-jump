@@ -2,6 +2,7 @@
 // leaves again to the road, and a second roof like a lens over the guests. Their edge is a band of bronze sheet. By day it is one
 // smooth line. In the evening twenty-one flaps of it open: the edge breaks into pieces of seven metres with gaps between them, and
 // six metres behind every gap a black frame with seven floods stands up (531 and 535 by day, 287, 369, 505 and 974 at night).
+import {pieces} from './real/pieces'
 import {group} from '../mesh'
 import {Body,along,type P3} from './body'
 import {masts} from './real/masts'
@@ -158,7 +159,7 @@ export function roof(s:Stage){
   for(let j=0;j<n;j++){const h=hash(i,j+11),u=(j-(n-1)/2)*gap+.16*(h-.5),nod=.10+.12*hash(j,i),P=(a:number,d:number,e:number):P3=>[x+(u+a)*c+e*q,y+d,z-(u+a)*q+e*c]
    b.bar(iron,P(0,.09+nod,-.15),P(0,.09-nod,.15),.38,.12);b.bar(paint('steel',h<.17?0xb9b8a8:0x3a4046),P(0,.02+nod,-.13),P(0,.02-nod,.13),.33,.03)
    for(const e of [-.23,.23])b.bar(iron,P(e,.07,0),P(e*.8,.36,0),.045,.02,false);b.bar(iron,P(-.19,.36,0),P(.19,.36,0),.045,.02,false)}})
- b.into(root);settle(root,{cell:64})
+ b.into(root);pieces(settle(root,{cell:64}))
 
  const row=spots.map(({at:[x,y,z],to,one},i)=>({x,z,h:y,pole:'none' as const,plain:true,colour:0x1d1f22,neck:.1,lamps:{cols:one?1:3,rows:1,form:'bars' as const,size:.42,gap:[.72+.2*hash(i,2),.5] as const},aim:to}))
  // Seven floods to a frame: four over three above the guests, two columns of three on the ribbon, here and there an eighth between them or one less.

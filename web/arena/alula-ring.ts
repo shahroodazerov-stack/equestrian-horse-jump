@@ -1,5 +1,6 @@
 // The sand at AlFursan village and what stands on its edge: boards on all sides, two run-offs of sand behind the ends, gates of upright
 // slats before them. It is a polo ring for most of the winter, so there is no rail and no white fence anywhere.
+import {pieces} from './real/pieces'
 import * as T from 'three'
 import {group} from '../mesh'
 import {edge,end,hash,head} from './alula-plan'
@@ -59,5 +60,5 @@ export function ring(s:Stage,q:Signs){
  gate(b,[-2.1,Z],[-8.9,Z],{low,seed:8});gate(b,[-15.1,Z],[-X,Z],{low,seed:9});gate(b,[-15.3,Z+.3],[-16.6,Z+6.3],{low,seed:11})
  const [e,w]=wings;for(const [a,c,k,p] of [[[e.x1,e.z0+.2],[e.x1,e.z0+15.7],30,[0,1]],[[e.x1,e.z0+15.7],[e.x1,e.z1-7.4],33,[0,1]],[[e.x1,e.z1-7.4],[e.x1,e.z1],34,[0,.48]],[[e.x1,e.z1],[e.x0,e.z1],35,[0,1]],[[e.x0,e.z1],[e.x0,e.z1-15.5],36,[0,1]],[[e.x0,e.z1-15.5],[e.x0,e.z0+7.6],37,[0,1]],
   [[w.x1,w.z0],[w.x1,w.z0+15.5],40,[0,1]],[[w.x1,w.z0+15.5],[w.x1,w.z0+31],41,[0,1]],[[w.x1,w.z0+31],[w.x1,w.z1-.2],42,[0,.5]],[[w.x0,w.z0],[w.x1,w.z0],43,[0,1]],[[w.x0,w.z1-.2],[w.x0,w.z1-15.7],44,[0,1]],[[w.x0,w.z1-15.7],[w.x0,w.z0+7.8],45,[0,1]],[[w.x0,w.z0+7.8],[w.x0,w.z0],46,[0,.5]]] as readonly (readonly [P2,P2,number,[number,number]])[])boards(b,q,a,c,k,{low,part:p,back:true})
- const g=group(s.root);g.name='Boards';b.into(g);settle(g,{cell:62})
+ const g=group(s.root);g.name='Boards';b.into(g);pieces(settle(g,{cell:62}))
 }

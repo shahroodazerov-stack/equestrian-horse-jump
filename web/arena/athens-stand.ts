@@ -1,5 +1,6 @@
 // The stand of Markopoulo: thirty-two rows of concrete with shells of plastic in two blues, orange ones in the middle, a red house for
 // the judges and the press on top of them, and a roof on twenty-five trusses that stand on one line of columns and lean back on struts.
+import {pieces} from './real/pieces'
 import type * as T from 'three'
 import {glazing,pane} from '../glazing'
 import {group} from '../mesh'
@@ -151,5 +152,5 @@ export function stand(s:Stage){
  for(const [i,a] of [e0,...doors].entries()){const c=i<doors.length?doors[i]:e1,w=degrees(.75,front);guard(b,a+(i?w:.1),c-(i<doors.length?w:.1),front+.1,1.92,.95,low);guard(b,a+(i?w:.1),c-(i<doors.length?w:.1),edge(lower,8)-.05,walk,1.05,low)
   const o=degrees(half,upper.r);guard(b,a+(i?o:.1),c-(i<doors.length?o:.1),upper.r-.2,6.55,.5,low,2)}
  for(const [p,c] of [[e0,house.a0-.8],[house.a1+.8,e1]] as const)guard(b,p,c,back+.1,head+1.05,.35,low,1)
- b.into(root);settle(root,{cell:58,open:(x,y,z,_nx,ny)=>{const r=hypot(x+217,z+9.2),a=atan2(z+9.2,x+217)*180/PI;if(a<e0||a>e1||r<272||r>309||y>roofLine(r)+.1)return 1;const deepIn=(r-272)/34;return ny<-.3?.46:(ny>.5?.86:.9)-.24*min(1,deepIn*1.2)}})
+ b.into(root);pieces(settle(root,{cell:58,open:(x,y,z,_nx,ny)=>{const r=hypot(x+217,z+9.2),a=atan2(z+9.2,x+217)*180/PI;if(a<e0||a>e1||r<272||r>309||y>roofLine(r)+.1)return 1;const deepIn=(r-272)/34;return ny<-.3?.46:(ny>.5?.86:.9)-.24*min(1,deepIn*1.2)}}))
 }
