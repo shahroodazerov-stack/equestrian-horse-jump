@@ -151,7 +151,7 @@ export const spots:Record<string,Spot>={
  rio:{plate:71,turn:0,sun:[35,26],back:.8,rig:day(6.6,[1.13,1,.80],1.02,1.42,.00012,{relief:1.08,even:.02,round:.80,brim:[.84,1.02,1.24]}),clouds:false,damp:.12,sand:[.79,.87,1.12],low:[.00007,30],mood:{most:.90,nook:.75,film:[.55,.88,.034,.87],contrast:1.10,blue:200,open:1.07,bed:[1.25,1.1,1.15],canopy:[2.0,1.25,2.2,.004],gaps:[1.25,1.4],sap:[.74,.84,.80]}},
  // Five in the afternoon in October. The sun comes over the stand on the left onto the whole ring, the lanterns are
  // lit, and the red of pavilion, roofs and lanterns stands before pale sand and a light sky.
- shanghai:{plate:45,turn:-65,sun:[-128,55],sand:[.85,.88,.92],rig:day(3.05,[1.07,1,.91],3.60,1.20,.00045,{milk:-.6,relief:1,pale:.55}),clouds:false,veil:.08,mood:{blue:164,film:[.56,.85,.030,.86],contrast:1.10,under:.60,nook:.9,cool:-.10,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
+ shanghai:{plate:45,turn:0,sun:[-128,55],sand:[.85,.88,.92],rig:day(3.05,[1.07,1,.91],3.60,1.20,.00045,{milk:-.6,relief:1,pale:.55}),clouds:false,veil:.08,mood:{blue:164,film:[.56,.85,.030,.86],contrast:1.10,under:.60,nook:.9,cool:-.10,bed:[1.35,1.1,1.15],canopy:[.8,1.7,1.4,.002]}},
  // Noon at the end of July: the sun is almost overhead, a little behind the left shoulder, so the great stand on the right lies
  // in the light and everything stands on its own short shadow. Heaped summer cloud all round the horizon.
  // Summer cumulus with grey feet in a deep blue, as on 1068 and 0936. The bank that was here before had the colour of a wash of paint.
@@ -243,7 +243,8 @@ export const evenings:Record<string,Spot>={
  // St. Gallen: from behind, on the bank, the arena and the hills over it.
  stgallen:later('stgallen',32,0,[141,15],{sun:5.4,tint:[1.27,.98,.64],sky:1.42,exposure:1.70,milk:.15},{blue:182},{crowd:.56}),
  // The heat is over and the day visitors have gone home. The sun stands just over the gums and lies flat across the sand.
- sydney:{plate:41,turn:0,pull:1.8,sun:[55,13],rig:s(4.8,[1.22,.98,.70],1.12,1.52,.0004,{polar:.05,clear:.3,even:.3}),clouds:false,row:'late',lamps:true,mood:{blue:190,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.92,canopy:[1.15,1.6,.6,.003],sap:[.90,.85,.96]}},
+ /* Set beside photograph 0853, a jump-off at Horsley Park with the sun in the west 19 degrees up: pale rough sand, and the shade on it grey and not brown. */
+ sydney:{plate:41,turn:0,pull:1.8,sun:[58,19],sand:[.94,1.02,1.26],rig:s(5.0,[1.13,1,.80],1.02,1.52,.0004,{polar:.05,clear:.3,even:.3}),clouds:false,row:'late',lamps:true,mood:{blue:190,fill:.09,toe:3.0,calm:.5,bed:[1.5,1.15,1.2],open:1.08,cool:.09,sky:.92,canopy:[1.15,1.6,.6,.003],sap:[.90,.85,.96]}},
  // Seven in June. The sun stands over the roof on his right and has gone from half of the sand; the towers and the stand on the
  // left glow under a blue sky, and the lamps are on because the last class ends at nine.
  stockholm:{plate:41,sun:[69,15],rig:s(5.2,[1.17,1,.79],1.10,1.46,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,sand:[1.02,.90,.79],mood:{open:1.08,cool:.05,sky:.84,contrast:1.16}},
