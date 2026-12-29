@@ -56,6 +56,8 @@ function leafage(low:boolean){
     #endif
     vLeaf=leaf;float loose=leaf.y*leaf.y*.045*air.y,wave=air.x*2.1+dot(at_.xz,vec2(.9,1.3));
     vec3 push_=vec3(cos(air.z),0.,sin(air.z))*loose*(.6+.4*sin(wave))+vec3(sin(wave*2.7),.35*sin(wave*3.3),cos(wave*2.3))*loose*.18;
+    // Every leaf that is not clipped also trembles by itself, less than a centimetre, one after the other as the gusts go through.
+    float own_=air.x*6.7+dot(at_,vec3(9.,13.,7.));push_+=vec3(sin(own_),.6*sin(own_*1.31+1.),cos(own_*.87))*.0085*air.w*smoothstep(.12,.32,leaf.y)*(.35+.65*sin(wave*.61)*sin(wave*.61));
     vec2 r_=at_.xz-passing.xy;float bow_=min(leaf.y*leaf.y,1.),k_=bow_*exp(-dot(r_,r_)/6.5);push_+=vec3(passing.z,0.,passing.w)*k_*(.013+.007*sin(wave*7.));
     vec2 g_=at_.xz-landed.xy;float d_=length(g_);if(landed.z>=0.)push_+=vec3(g_.x,.35*d_,g_.y)/max(d_,.3)*bow_*landed.w*.11*exp(-d_*d_/16.-landed.z*2.5)*sin(landed.z*21.-d_*1.7);
     #ifdef USE_BATCHING
@@ -135,7 +137,8 @@ const material=(low:boolean,many=0)=>{
 }
 export const greens=(low:boolean)=>material(low,1)
 // The breeze runs on the clock of the room. It decides nothing.
-export const breeze=()=>{const t=performance.now()/1000;air.value.set(t,.51+.25*sin(1.92*t)+.09*cos(2.3*t),1.01+.15*sin(1.51*t),0)}
+// The fourth number says that there is a sky over the leaves: in a hall (all of `bed` is one there) they hang still until a horse comes by.
+export const breeze=()=>{const t=performance.now()/1000,b=bed.value;air.value.set(t,.51+.25*sin(1.92*t)+.09*cos(2.3*t),1.01+.15*sin(1.51*t),b.x===1&&b.y===1&&b.z===1?0:1)}
 export type Card={yaw?:number,pitch?:number,roll?:number,tint?:T.Color,ao?:number,sway?:number,bloom?:boolean,n?:P3,dull?:number,bend?:number,
  // From where to where across its cell, for a cell with two leaves side by side.
  part?:readonly [number,number],joints?:number}
