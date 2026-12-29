@@ -33,6 +33,8 @@ export type Tent={
  // folds: how deep the creases are that run from every post up the cloth, 1 a tent that has stood for a week. Only for tents one rides past.
  // welds: the lengths of cloth one bay is made of, lapped a hand wide where they are welded, the purlins that show through it and the grey valance under the eave.
  folds?:number,welds?:boolean,
+ // post: posts that are painted or have yellowed, instead of bare aluminium.
+ post?:number,
  roof?:number,tones?:readonly number[],tied?:boolean,under?:boolean,over?:number,blocks?:boolean,doors?:number,rail?:number
 }
 // Height of the cloth over the eave, across the tent from -1 to 1.
@@ -67,7 +69,7 @@ export function pavilion(k:Works,p:Tent){
  for(let i=0;i<=n;i++){
   const u=-L+i*w+(i===0?.07:i===n?-.07:0)
   for(const s of [-1,1]){
-   f.box(A,u-.06,u+.06,0,E,s*W-(s>0?.2:0),s*W+(s<0?.2:0),'b')
+   f.box(p.post===undefined?A:paint('steel',p.post),u-.06,u+.06,0,E,s*W-(s>0?.2:0),s*W+(s<0?.2:0),'b')
    for(let j=0;j<m;j++)b.bar(A,at(u,s*(1-j/m),.17),at(u,s*(1-(j+1)/m),.17),.1,.2,false)
    if(!low){
     for(let j=0;j<m;j++)b.bar(p.welds?paint('zinc',0xa4abb0):white(),at(u,s*(1-j/m),-.012),at(u,s*(1-(j+1)/m),-.012),p.welds?.085:.05,.03,false)
