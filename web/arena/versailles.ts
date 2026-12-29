@@ -38,7 +38,7 @@ class Hall extends Tiers{
  }
  override seat(x:number,y:number,z:number,colour:number,open=1,turn=0){if(!this.low&&(open!==.55||y<this.y[5]))super.seat(x,y,z,colour,open,turn)}
  // Rows j0 to j1 between the edges, in groups of the same rise.
- block(j0:number,j1:number,edges:readonly number[],exits:readonly (readonly [number,number])[]=[],full=.88){
+ block(j0:number,j1:number,edges:readonly number[],exits:readonly (readonly [number,number])[]=[],full=.97){
   for(let a=j0;a<=j1;){
    let b=a;const up=a+1<this.y.length?this.y[a+1]-this.y[a]:.5;while(b<j1&&(b+1>>3)===(a>>3))b++
    const cuts=exits.filter(([,j])=>j<=b&&j+4>=a).map(([x,j])=>({x0:x-1.35,x1:x+1.35,from:j-a,to:j+4-a}))
