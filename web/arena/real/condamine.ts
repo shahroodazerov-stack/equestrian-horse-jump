@@ -111,13 +111,31 @@ const slope:Record<string,readonly [number,Partial<Style>]>={
 }
 const spot=(b:Building,x:number,z:number)=>{const n=b.p.length/2;return hypot(b.p.reduce((t,v,i)=>i%2?t:t+v,0)/n-x,b.p.reduce((t,v,i)=>i%2?t+v:t,0)/n-z)<4}
 // The height model was measured from above, over the roofs: between houses that stand wall to wall it takes a dozen metres of house for ground.
-// On 0183 the tower behind the pool, the Schuylkill and the villas under the Moyenne Corniche are all lower by that. Where the wood begins it is right.
-const settle=(z:number,y:number)=>z<230||y<14?y:y-min(13,(y-14)*.30)*max(0,min(1,(132-y)/30))*min(1,(z-230)/90)
+// On 0183 the tower behind the pool, the Schuylkill and the villas under the Moyenne Corniche are all lower by that. Up in the wood it is still eight or nine: the rows of 0183 stand that much lower.
+const settle=(z:number,y:number)=>z<230||y<14?y:y-min(13,(y-14)*.30)*max(z>700&&y>96?.68:0,min(1,(132-y)/30))*min(1,(z-230)/90)
 export const town=(b:Building,far:boolean):Building|Building[]|undefined=>{
  const r=placed(b,far);if(!r||far&&b.y<20)return r
  const n=b.p.length/2,z=b.p.reduce((t,v,i)=>i%2?t+v:t,0)/n,d=settle(z,b.y)-b.y;if(!d)return r
  return Array.isArray(r)?r.map(q=>({...q,y:q.y+d})):{...r,y:r.y+d}
 }
+// The blocks over the Moyenne Corniche, a kilometre off. On 0183 each of them is a stack of white or cream edges over dark rooms, the ends plain, a floor
+// set back on top of it with the house of the lifts, and below it a wall that holds the garden; the crowns before it hide the lowest floor.
+const shrunk=(p:number[],s:number,x=0,z=0)=>{const n=p.length/2,cx=p.reduce((t,v,i)=>i%2?t:t+v,0)/n,cz=p.reduce((t,v,i)=>i%2?t+v:t,0)/n;return p.map((v,i)=>i%2?cz+z+(v-cz)*s:cx+x+(v-cx)*s)}
+function aloft(b:Building,q:(s:number)=>number):Building[]{
+ const wall=[0xb9a78e,0xcfc4b0,0xb58f7e,0xc2a878,0xa79a88,0xcdc7ba,0xc49f8c][floor(7*q(21))],trim=[0xe9e2d4,0xefebe2,0xd9c8b2,0xe6d9c8][floor(4*q(22))],h=b.h*(.62+.20*q(23)),up=shrunk(b.p,.58+.22*q(24),5*(q(25)-.5),5*(q(26)-.5))
+ return [{...b,h,r:0,s:undefined,own:flat(front.long+(q(27)<.72?parapet.solid:parapet.glass),q(28)<.5?'linen':'azure',wall,trim,{storey:2.9})},
+  {...b,n:'-',y:b.y+h-.4,h:3.3,p:up,r:q(29)<.36?2:0,s:undefined,own:{...flat(front.glass,undefined,0x6d7478,trim),roofs:[[clay,0x8c5f4c]],pitch:.3}},
+  {...b,n:'-',y:b.y+h+2.4,h:2.6+1.4*q(30),p:shrunk(b.p,.17,9*(q(31)-.5),6*(q(32)-.5)),r:0,s:undefined,own:{...sheet,walls:[[render,wall]]}},
+  {...b,n:'-',y:b.y-4,h:4.6,p:shrunk(b.p,1.12),r:0,s:undefined,own:{...sheet,walls:[[render,0x8f8574]]}}]
+}
+// And those crowns: pines and holm oaks before every house on that slope and between them, from the gardens up to its sills.
+export const uphill=(far:readonly Building[]):Hill[]=>far.flatMap((b,i)=>{
+ const n=b.p.length/2,cx=b.p.reduce((t,v,j)=>j%2?t:t+v,0)/n,cz=b.p.reduce((t,v,j)=>j%2?t+v:t,0)/n,d=hypot(cx,cz);if(b.y<70||cz<650||d>1700||b.k===9)return []
+ const Q=(k:number,s:number)=>lot([i*37+k,s,733]),wide=max(...b.p.map((v,j)=>j%2?hypot(v-cz,b.p[j-1]-cx):0)),y=b.y+settle(cz,b.y)-b.y,m=b.k===1?6+floor(4*Q(0,1)):2+floor(3*Q(0,1))
+ return Array.from({length:m},(_,k)=>{const a=(k+.5+.8*(Q(k,2)-.5))/m*2.5-1.25,R=wide+2+5*Q(k,3),ux=-cx/d,uz=-cz/d,x=cx+R*(ux*cos(a)-uz*sin(a)),z=cz+R*(uz*cos(a)+ux*sin(a)),fall=.34*R*cos(a),pine=Q(k,4)<.34,cypress=!pine&&Q(k,4)<.44,h=(pine?9:cypress?10:7)+5*Q(k,5)
+  return {kind:pine?'pine':cypress?'cypress':'olive',x,z,at:y-fall-.6,h,w:h*(pine?.62:cypress?.2:.86),yaw:6.283*Q(k,6),tint:.62+.4*Q(k,7),dye:[.50,.56,.74]} as Hill})
+})
+type Hill={kind:'pine'|'olive'|'cypress',x:number,z:number,at:number,h:number,w:number,yaw:number,tint:number,dye:[number,number,number]}
 function placed(b:Building,far:boolean):Building|Building[]|undefined{
  // "Yellow" in the survey is no paint: the plaster is cream.
  if(b.c)b={...b,c:''}
@@ -175,6 +193,7 @@ function placed(b:Building,far:boolean):Building|Building[]|undefined{
  if(!far&&b.k===1&&spot(b,80.7,384.5))return {...b,h:16.8,r:0,own:{kind:2,walls:[[render,0xab9378]],trim:[0xd6c8ac],storey:4.2,deck:[gravel,0xa8967c]}}
  // What is scattered over the slope of Beausoleil are villas of two floors under trees. The map gives every one of them the height of a block of flats.
  if(far&&b.y>40&&(b.k===0||b.k===1&&h<14&&q(5)<.5))return {...b,h:b.k?h*(.62+.2*q(4)):6.2+3.4*q(4),r:q(2)<.62?2:0,own:{kind:1,walls:[[render,[0xcfc5b4,0xc9b699,0xdad5ca,0xc4a896,0xb9b3a8,0xd0bb90][floor(6*q(6))]]],trim:[0xe2ddd2],roofs:[[clay,0x8c5f4c],[clay,0x7f5647]],pitch:.32,storey:3}}
+ if(far&&b.k===1&&b.y>85&&z>700)return aloft(b,q)
  // On the Costa and above it no wall is as white as on the quay: thirty years of sun and soot (0183 has the rows there at 106, 109, 122 on the whole).
  const high=z>420&&b.y>20,worn=(c:number)=>high?[16,8,0].reduce((t,s,i)=>t|round((c>>s&255)*[.83,.81,.79][i])<<s,0):c
  if(b.k===0||b.k===1&&h<11)return {...b,r:q(2)<.72?2:0,own:q(3)<.35?old():{walls:plaster(worn([0xf0e2c4,0xf3ead6,0xe9c7a0,0xf4f1e8][floor(4*q(4))])),pitch:.34}}

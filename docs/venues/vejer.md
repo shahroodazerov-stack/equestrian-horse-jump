@@ -22,3 +22,7 @@ Pictures: 366 (`real/vejer/sources.tsv`), the aerial picture of the PNOA (IGN Sp
 
 - The tour writes its own name with a clover on the portal and the letters. We write the name of the estate, with a mark of our own.
 - The number of flags changes every week. Ours are the eighteen nations that we saw most often.
+
+## Buildings (29 December)
+
+Judges' tower after 0112 and 0132: lower room of white panels with navy prints, open floor above on dark posts, hipped roof of pale green ribbed sheet with wide eaves. Office after 0158 (cream plaster, barred windows, sheet roof). Kiosk after 0037 (white boards, grey felt roof, green lantern); the photograph does not show where it stands, so it was put by the way in, where there is room. The shed, the long house and the club house have the plan of the aerial picture; their fronts are of the same family as those on the photographs and are not proven one by one.

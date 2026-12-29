@@ -51,7 +51,7 @@ export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,offi
  dusk?:boolean,
  // `sown`: what grows where the map has a tree, if the place knows better.
  sown?:(p:Plant)=>Plant|undefined,
- keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number,on?:number,at?:number})[],town?:(b:Building,far:boolean)=>Building|Building[]|undefined,built?:Building[],mark?:(m:Mark)=>Mark|undefined,quay?:number,
+ keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number,on?:number,at?:number})[],town?:(b:Building,far:boolean)=>Building|Building[]|undefined,built?:Building[],/* Trees round the houses beyond the edge of the survey. */uphill?:(far:readonly Building[])=>(Omit<Plant,'y'>&{at:number})[],mark?:(m:Mark)=>Mark|undefined,quay?:number,
  // Water that leaves the survey ahead goes on in these triangles, and the place brings the land beside it, `free` from x to x beyond z. walls: the trees that
  // the water shows, left and right of it, where they begin and how high they stand over it. Beyond the other edges is land.
  canal?:{v:number[],i:number[],free:[number,number,number],walls:[number,number,number,number]},
@@ -64,7 +64,7 @@ const generic:Record<string,Partial<Style>>={
  hall:{kind:6,walls:[[sheet,0xb9bfbe],[sheet,0x8b9aa0],[sheet,0xd6d5cc],[concrete,0xb9b4a6]],roofs:[[sheet,0x9aa0a0]],deck:[gravel,0xb5b3ab],trim:[0xe2e2dc,0x5d6a70],storey:9,pitch:.2},
  barn:{kind:6,walls:[[boards,0x4b3a2c],[boards,0x2e2924],[brick,0x93503c]],roofs:[[clay,0x8a4a34],[sheet,0x77807f],[slate,0x5a5d60]],trim:[0xd8d4c6,0x4a4036],storey:8,pitch:.62},
  church:{kind:8,walls:[[ashlar,0xb5a78a],[limestone,0xa79f8d]],roofs:[[slate,0x54585e]],trim:[0xd5ccb8],storey:40,pitch:1.02},
- tent:{kind:0,walls:[[render,0xeeeeea]],roofs:[[render,0xf1f1ed]],trim:[0xf5f5f1],storey:9,pitch:.5},
+ tent:{kind:16,walls:[[render,0xeeeeea]],roofs:[[render,0xf1f1ed]],trim:[0xf5f5f1],storey:9,pitch:.5},
  stand:{kind:3,walls:[[concrete,0xb9b6ac],[sheet,0xd4d6d4]],roofs:[[sheet,0xc9cdcd]],trim:[0xe6e6e1],storey:4,pitch:.12,parapet:.3},
  hut:{kind:0,walls:[[boards,0x6a4f39],[render,0xd8d2c4],[brick,0x935541]],roofs:[[sheet,0x80807b],[clay,0x8d4c36],[slate,0x5c5f63]],trim:[0xe4e1d7],storey:3,pitch:.5},
  arena:{kind:8,walls:[[brick,0x6d554e]],roofs:[[slate,0x3c3a3a],[sheet,0x4a3a30]],trim:[0xa99a86],storey:11,pitch:.42},

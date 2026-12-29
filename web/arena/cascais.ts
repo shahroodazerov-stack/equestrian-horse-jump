@@ -259,7 +259,7 @@ function road(k:Work,s:Stage){
  // The houses on the other side of the avenue, where the survey has them: plaster, frames of stone, green or blue shutters, hollow tiles.
  for(const h of streetHouses)dwelling(k,new Face(b,h.x,h.y??0,h.z,h.yaw),h)
  // The low building of the club behind the tent, and a lorry with its door open at the warm-up.
- truck(k,57.8,0,54.5,PI*.55,{c:0xe9e9e5,cab:0xdadad5})
+ truck(k,57.8,0,54.5,PI*.55,{c:0xe9e9e5,cab:0xdadad5,band:0x4d7480})
 }
 // ---------------------------------------------------------------- the end at the park
 function park(k:Work,s:Stage){
@@ -271,7 +271,7 @@ function park(k:Work,s:Stage){
  // A third small stand where the walk begins, turned to the middle.
  scaffoldStand(k,{x:-27.9,z:-43.6,yaw:.80,w:10.4,rows:6,seat:()=>0x22262c,full:.8,seed:297,skirt:blue,first:.95,up:.34,back:.80,aisles:[.6]})
  // The bar with the van, half under the trees.
- truck(k,20.5,0,-55.4,PI*.60,{c:0xf0efe9,cab:0xe6e4dc});pagoda(k,new Face(b,28.6,0,-48.6,-.75),{u:0,s:3.4,h:2.4,rise:2.1,hem:.3,walls:'k'})
+ truck(k,20.5,0,-55.4,PI*.60,{c:0xf0efe9,cab:0xe6e4dc,band:0xa8442f});pagoda(k,new Face(b,28.6,0,-48.6,-.75),{u:0,s:3.4,h:2.4,rise:2.1,hem:.3,walls:'k'})
 }
 // ---------------------------------------------------------------- light on masts
 function masts(k:Work,lens:Lens[]){
