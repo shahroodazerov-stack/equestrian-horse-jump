@@ -20,20 +20,21 @@ export function hang(root:T.Object3D,h:(x:number,z:number)=>number,r:()=>number,
   const worn=max(ease(-.40,.15,t),o.straw?o.straw(x,z):0),lush=drift(x*1.5+9,z*1.2+4),dry=r()<.07+.62*worn,k=(.66+.52*r())*(dry?1:.92)*(.62+.80*lush),e=1-min(1,abs(t)/.3)
   spots[i%3]!.push({x,z,down,s:(out?.70:.80+.75*lush)+.50*r()+.38*e*(out?1:.4),c:dry?new T.Color().setRGB(.98*k,.74*k,.80*k):new T.Color().setRGB((.56+.20*r())*k,.79*k,.62*k)})}
  const all=new T.Group();all.name='Long grass on the wall';root.add(all)
- for(const list of spots){
-  const p:number[]=[],n:number[]=[],c:number[]=[],index:number[]=[],segments=3
+ for(const [kind,list] of spots.entries()){
+  // One tuft in three has every bend of its leaves, the others stand behind and between with one less. All of them end in a point.
+  const p:number[]=[],n:number[]=[],c:number[]=[],index:number[]=[],segments=kind?2:3
   for(let q=0;q<11;q++){
    const a=(r()+r()+r()-1.5)*1.25,d=.055*Math.sqrt(r()),b=r()*6.283,l=.11+.15*r(),w=.0019+.0018*r(),k=.75+.5*r(),start=1.0+.55*r(),stop=-.92*cos(a)-.05+.35*r()*r();let x=d*cos(b),y=-.012,z=d*sin(b)
-   for(let i=0;i<=segments;i++){const u=i/segments,o=p.length/3,wide=w*(i===segments?.12:1-.55*u*u),f=(.42+.58*min(1,u*2.2))*k
-    p.push(x-wide*cos(a),y,z+wide*sin(a),x+wide*cos(a),y,z-wide*sin(a));for(let e=0;e<2;e++){n.push(.18*sin(a),.80,.56);c.push(.215*f,.300*f,.066*f)}
-    if(i<segments)index.push(o,o+1,o+2,o+2,o+1,o+3)
+   for(let i=0;i<=segments;i++){const u=i/segments,o=p.length/3,tip=i===segments,wide=w*(1-.55*u*u),f=(.42+.58*min(1,u*2.2))*k
+    if(tip)p.push(x,y,z);else p.push(x-wide*cos(a),y,z+wide*sin(a),x+wide*cos(a),y,z-wide*sin(a));for(let e=tip?1:0;e<2;e++){n.push(.18*sin(a),.80,.56);c.push(.215*f,.300*f,.066*f)}
+    if(!tip){index.push(o,o+1,o+2);if(i<segments-1)index.push(o+2,o+1,o+3)}
     const turn=start+(stop-start)*min(1,(u+.5/segments)*1.25),step=l/segments;x+=step*cos(turn)*sin(a);z+=step*cos(turn)*cos(a);y+=step*sin(turn)}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(index)
   const e=new T.InstancedMesh(g,blades,list.length),m=new T.Matrix4(),turn=new T.Quaternion(),up=new T.Vector3(0,1,0)
   list.forEach((q,i)=>{e.setMatrixAt(i,m.compose(new T.Vector3(q.x,h(q.x,q.z),q.z),turn.setFromAxisAngle(up,q.down+(r()+r()-1)*1.3),new T.Vector3(q.s*(r()<.5?-1:1),q.s,q.s)));e.setColorAt(i,q.c)})
   e.receiveShadow=true;e.computeBoundingSphere();all.add(e)}
  // From across the meadow nobody can tell them from the ground.
- const eye=new T.Vector3(),at=new T.Vector3(...o.at),far=o.far??55;hill.onBeforeRender=(_r,_s,lens)=>{if((lens as T.PerspectiveCamera).isPerspectiveCamera)all.visible=eye.setFromMatrixPosition(lens.matrixWorld).distanceTo(at)<far}
+ const eye=new T.Vector3(),at=new T.Vector3(...o.at),far=o.far??55,seen=(lens:T.Camera)=>{if((lens as T.PerspectiveCamera).isPerspectiveCamera)all.visible=eye.setFromMatrixPosition(lens.matrixWorld).distanceTo(at)<far};all.userData.seen=seen;hill.onBeforeRender=(_r,_s,lens)=>seen(lens)
 }
 // What the hooves break out of the slope: clods as large as a fist, a few as a head, thickest at the foot of the strip.
 export function clods(root:T.Object3D,m:T.Material,h:(x:number,z:number)=>number,r:()=>number,{scar:torn,wide,z0,deep,most}:{scar:Scar,wide:number,z0:number,deep:number,most:number}){

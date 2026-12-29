@@ -255,6 +255,9 @@ ${crowdLight}
    // Black curls that are dyed fair keep the shape of their locks and not the depth of the black between them.
    // The sheets have a white seam where a strand ends, and no hair is three times as light as the rest of the head.
    vec4 mane=SLOT(65);float lock_=l/mean[me].z;c_=mix(c_*mix(1.,min(1.,1.7/max(lock_,.01)),cloth.b),mane.rgb*clamp(pow(max(lock_,.02),mix(.62,.34,smoothstep(.06,.26,dot(mane.rgb,vec3(.2126,.7152,.0722))))),.55,1.4),cloth.b*mane.a);
+   // Hair mirrors the sky. In photographs of a stand in the sun a brown head has 1.1 to 1.2 parts of red to one of green; the film pulls that apart,
+   // and every third head was ginger. One in thirty is.
+   c_=mix(c_,dot(c_,vec3(.2126,.7152,.0722))*vec3(1.02,1.,.95),cloth.b*(fract(SLOT(58).w*91.7)<.035?.08:.55));
    // Single strands, from the whorl down. The library has a smooth bowl under the sheets, and that was a helmet.
    if(cloth.b>.02&&around.w<16.){vec4 o=brim[me];float a_=atan(rest_.z,o.x-.012-rest_.x),y_=rest_.y-o.y,w_=fwidth(rest_.z)+fwidth(rest_.x)+fwidth(rest_.y),s1=a_*21.+2.2*lane_(y_*17.+a_*3.),s2=a_*67.+2.*lane_(y_*31.+a_*5.);
     lines_=.62*(lane_(s1)-.5)*smoothstep(.014,.004,w_)+.55*(lane_(s2)-.5)*smoothstep(.0045,.0012,w_)
