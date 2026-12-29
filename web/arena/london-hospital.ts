@@ -11,7 +11,7 @@ import {ease,ripple} from './sward'
 import {paint} from './surfaces'
 
 const {PI,abs,max,min,round,sin,cos}=Math
-const brick=()=>paint('brick',0x6e6157),red=()=>paint('brick',0x965843),stone=()=>paint('stone',0xbab5ab),ashlar=()=>paint('render',0xb5afa3),shade=()=>paint('render',0xa39c90),white=()=>paint('timber',0xc8c3b7),lead=()=>paint('zinc',0x7f878c),pipe=()=>paint('steel',0x2a2b2d),blind=()=>paint('canvas',0xbdb6a8)
+const brick=()=>paint('brick',0x66574c),red=()=>paint('brick',0x965843),stone=()=>paint('stone',0xbab5ab),ashlar=()=>paint('render',0xb5afa3),shade=()=>paint('render',0xa39c90),white=()=>paint('timber',0xc8c3b7),lead=()=>paint('zinc',0x7f878c),pipe=()=>paint('steel',0x2a2b2d),blind=()=>paint('canvas',0xbdb6a8)
 const slates=()=>[paint('stoneslate',0x857d6f),paint('stoneslate',0x7e7669),paint('stoneslate',0x8b8375)],pane=()=>paint('glass',0x3a444a)
 // The ground of the forecourt, of the court, and the lines of the wings over it.
 export const front={x:109.75,west:[-30.6,-13.1],east:[56.6,74.1],wing:204.25,ground:1.5,court:2.4,plinth:2.6,eave:14.7,top:20.7}
