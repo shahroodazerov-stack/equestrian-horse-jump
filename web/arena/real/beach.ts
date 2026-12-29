@@ -41,12 +41,12 @@ export function hire(s:Stage,k:Works,name:string,o:Hire){
   for(const e of [-.62,.62])if(lot(i,6+e)<.9)seats.push([X+.2*lot(i,e),lie(X,Z+e),Z+e,turn+.16*(lot(i,8+e)-.5)])
   if(lot(i,9)<.34)k.person(X+.2,.36+lie(X,Z+.62),Z+.62,true,turn);else if(lot(i,9)<.42)k.person(X+1.6,lie(X+1.6,Z),Z,false,6*lot(i,10))
  }
- stamp(s,name+', umbrellas',shade(o.umbrella[1],o.umbrella[0]),shades);stamp(s,name+', loungers',lounger(o.seat,o.frame??0xe6e1d4),seats)
+ stamp(s,name+', umbrellas',shade(o.umbrella[1],o.umbrella[0]),shades,{cell:150});stamp(s,name+', loungers',lounger(o.seat,o.frame??0xe6e1d4),seats,{cell:150})
 }
 // What people bring themselves: large umbrellas pushed into the sand behind the last row, none like its neighbour.
 // They have been out in this sun for some summers, so no blue is as blue as in the shop.
 const brought:readonly (readonly number[])[]=[[0x4d78ad,0x5280b4,0x4a73a6,0x5681b2],[0xb9604f,0xc49a5c,0xcbbd7a,0x6f9a72,0x6483a8,0x7f6c90,0xae7389,0xd9d4c6],[0x52699a,0xcdb873],[0xe2dfd4,0x6b97b9],[0x92a86a,0x8b9d63],[0x6fb7bb,0x78bcbd,0x69afb5]]
-export const brollies=(s:Stage,at:readonly (readonly [x:number,z:number,kind:number])[],lie:Lie=()=>0)=>brought.forEach((hues,i)=>stamp(s,'Umbrellas from home '+i,(s.low?shade:sewn)(...hues),at.filter(a=>a[2]%brought.length===i).map(([x,z],n)=>[x,lie(x,z)-.03,z,6*lot(n,i),1.0+.22*lot(n,i+9)] as const)))
+export const brollies=(s:Stage,at:readonly (readonly [x:number,z:number,kind:number])[],lie:Lie=()=>0)=>brought.forEach((hues,i)=>stamp(s,'Umbrellas from home '+i,(s.low?shade:sewn)(...hues),at.filter(a=>a[2]%brought.length===i).map(([x,z],n)=>[x,lie(x,z)-.03,z,6*lot(n,i),1.0+.22*lot(n,i+9)] as const),{cell:900}))
 // The tower at 21st Street, rebuilt after the hurricane: a cabin of turquoise boards whose walls lean out as they rise, a band of
 // lime green under a second row of lights, a roof like two wings, and a deck with a lime edge on slanted white posts.
 export function winged(k:Works,x:number,z:number,yaw:number){

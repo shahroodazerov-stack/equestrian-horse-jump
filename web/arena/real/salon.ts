@@ -58,6 +58,6 @@ export function room(s:Stage,k:Works,g:ReturnType<typeof garden>){
   leafy(x:number,y:number,z:number,size=1){b.turn(paint('sheet',0xefeeea),x,z,[[.17*size,y],[.21*size,y+.42*size],[.18*size,y+.42*size],[0,y+.38*size]],low?7:12);g.put(paradise,x,z,6*lot(x,z),size*1.12,y+.38*size)},
   // Turquoise buckets with a bottle in them, as the champagne of these shows comes. At the edge of a table.
   bucket(x:number,y:number,z:number,colour=0x43b3b0){buckets.push([x,y,z,6*lot(x,z),1,colour])},
-  end(){stamp(s,'Bottles',bottle,bottles,{open:k.under,cast:false});stamp(s,'Buckets',bucket,buckets,{open:k.under,cast:false})}
+  end(){/* Few and light: one draw for the whole tent is cheaper than four that can be left out. */stamp(s,'Bottles',bottle,bottles,{open:k.under,cast:false,cell:900});stamp(s,'Buckets',bucket,buckets,{open:k.under,cast:false,cell:900})}
  }
 }
