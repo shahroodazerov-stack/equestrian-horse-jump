@@ -2,7 +2,7 @@
 // six sides (eight for the grown species), or from above for the high cameras. Baked light from every
 // direction lets the sun rake, back-light and shade the crown as it would
 // the living one. The pictures are made in tools/assets/plants/trees.py and grow.py.
-import {bole,canopy,sap,gaps,shut,dense,domed,filtered,nearTrees,rocked} from './near-trees'
+import {bole,canopy,sap,gaps,shut,dense,domed,filtered,nearTrees,rocked,footing} from './near-trees'
 import {breath,grown,grownBy} from './nature/wind'
 import {crisp,dissolve,edges,first} from './nature/edges'
 import * as T from 'three'
@@ -163,7 +163,7 @@ const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3
  float rest_=1.-clamp(length(place.xyz-cameraPosition)/(210.*max(.2,abs(projectionMatrix[1][1]))*max(1.,shape.x)),.003,.02);
  vec2 uv0=(${cell('i0')}+vec2(position.x+.5,1.-rest_*position.y))*cell,uv1=(${cell('i1')}+vec2(position.x+.5,1.-rest_*position.y))*cell;`}
 `}
-export type Look={tint?:(p:Plant)=>T.Color,name:string,strand?:number}  // strand: where the sea begins, for trees that its wind has bent
+export type Look={tint?:(p:Plant)=>T.Color,name:string,strand?:number,crowd?:(p:Plant)=>number}  // strand: where the sea begins, for trees that its wind has bent
 // A specimen with a picture of its own is as it was painted, except these.
 const worn:Record<string,[number,number,number]>={'poplar0+':[.48,.50,.43],'poplar1+':[.52,.54,.47],'poplar2+':[.50,.52,.44],'poplar3+':[.70,.74,.64],'poplar4+':[.76,.79,.66]}
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
@@ -182,7 +182,7 @@ function stand(s:Stand,trees:readonly Plant[],look:Look){
  const c=new T.Color(),{e,place,shape,dye}=s,P=place.array as Float32Array,Q=shape.array as Float32Array,D=dye.array as Float32Array,n=Math.min(trees.length,place.count),warm=book?.[s.name]===e&&s.name!==plain(s.name)?worn[s.name]??[1,1,1]:season[s.name]??[1,1,1]
  for(let i=0;i<n;i++){
   const p=trees[i],cap=p.grown?0:tallest[s.name],h=cap&&p.h>cap?cap*(.72+.28*Math.abs(Math.sin(p.yaw*7))):p.h,k=h/e.top,ratio=/^(hazel|briar|azalea)/.test(s.name)?2*p.w/p.h:2*p.w*h/p.h/(e.metres[0]*k),width=e.metres[0]*k*Math.min(p.kind==='scrub'?1.8:1.42,Math.max(.72,.42+.58*ratio))
-  const yaw=(p.yaw%6.283+6.283)%6.283;P.set([p.x,p.y,p.z,p.lean?Math.min(6.26,Math.max(.02,yaw))-6.2831853*p.lean:yaw+6.2831853*(p.away?32+Math.round(8*Math.min(5,Math.max(1,p.away))-8):Math.round(16*(p.fade??0)))],4*i);Q.set([h,width,p.yaw/6.283,e.span*k*width/(e.metres[0]*k)],4*i)
+  const yaw=(p.yaw%6.283+6.283)%6.283;P.set([p.x,p.y,p.z,p.lean?Math.min(6.26,Math.max(.02,yaw))-6.2831853*p.lean:yaw+6.2831853*(p.away?32+Math.round(8*Math.min(5,Math.max(1,p.away))-8):Math.round(16*(p.fade??0)))],4*i);Q.set([h,width,yaw/6.2831853+Math.round(8*(look.crowd?.(p)??0)),e.span*k*width/(e.metres[0]*k)],4*i)
   c.setScalar(Math.min(1.2,.72+.33*p.tint));if(look.tint)c.multiply(look.tint(p));if(p.dye){c.r*=p.dye[0];c.g*=p.dye[1];c.b*=p.dye[2]};D.set([c.r*warm[0],c.g*warm[1],c.b*warm[2]],3*i)
  }
  for(const g of s.geometries)g.instanceCount=n
@@ -229,12 +229,25 @@ const greens:Record<string,Record<string,readonly [number,number,number]>>={borg
  musashino:{olive:[.70,.70,.82],pine:[.7,.72,.85]},
  // The palms along the dunes of Florida are olive and half in the shade of each other.
  tropics:{palm:[.50,.42,.66]}}
+// A tree in a wood is bright where it looks over the others and nearly black at its foot, for its neighbours take the sky from it.
+// Without that a wood was a row of cut-outs, each as light below as above. How close it stands is counted once, when it is planted:
+// 0 for a tree by itself, 1 in the middle of a wood. It is written as whole turns into the slot of the wind, for the picture and the
+// built tree alike (footing_ in web/near-trees.ts).
+export function crowding(plan:readonly Plant[]){
+ const side=16,cells=new Map<number,Plant[]>(),key=(x:number,z:number)=>Math.floor(x/side)*4096+Math.floor(z/side),tree=(p:Plant)=>p.h>5&&p.kind!=='palm'&&p.kind!=='scrub'
+ for(const p of plan)if(tree(p)){const k=key(p.x,p.z);if(!cells.has(k))cells.set(k,[]);cells.get(k)!.push(p)}
+ return (p:Plant)=>{
+  if(!tree(p))return 0
+  let sum=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const t of cells.get(key(p.x+i*side,p.z+j*side))??[]){if(t===p)continue;const d=Math.hypot(t.x-p.x,t.z-p.z),far=Math.min(side,2.4*(p.w+t.w));if(d<far)sum+=(1-d/far)*Math.min(1.3,t.h/p.h)}
+  return Math.min(1,sum/2.2)
+ }
+}
 export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field:boolean,look:Look){
  grownBy(look.strand)
  // The pictures of shrubs take no cast shadow. Darken those that stand under a crown.
  const cover=(p:Plant)=>{let d=1;if(p.h<4.5)for(const t of tall){const u=t.x-p.x,v=t.z-p.z,w=1.15*t.w;if(u*u+v*v<w*w)d=Math.min(d,.36+.64*Math.max(0,Math.sqrt(u*u+v*v)/t.w-.7)/.45)}return d}
  const tall=plan.filter(p=>p.h>7&&p.kind!=='palm'),local=greens[site],base=look.tint??(local&&((p:Plant)=>new T.Color(...local[p.name??'']??local[p.kind]??[1,1,1]))),under=new Map<Plant,number>();for(const p of plan){const d=cover(p);if(d<1)under.set(p,d)}
- look={...look,tint:p=>(base?base(p):new T.Color(1,1,1)).multiplyScalar(under.get(p)??1)}
+ look={...look,crowd:crowding(plan),tint:p=>(base?base(p):new T.Color(1,1,1)).multiplyScalar(under.get(p)??1)}
  const sets=cast(plan,site,field),made=plant(sc,new Map([...sets].map(([name,trees])=>[name,trees.length])),look,true)
  for(const [name,s] of made.stands)stand(s,sets.get(name)!,look)
  const close=nearTrees(made.group,[...made.stands.values()].filter(s=>built.test(s.name)).map(s=>({name:s.name.replace('!',''),place:s.place,shape:s.shape,dye:s.dye,metres:s.e.metres[0],top:s.e.top,reach:s.reach!,through:lit(s.name)})),made.breeze)
@@ -289,12 +302,12 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
    g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3))
    g.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));g.setIndex([0,1,2,1,3,2])
    g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('tone',dye);g.instanceCount=n;s.geometries.push(g)
-   const head=rocked+'attribute vec4 place,shape;attribute vec3 tone;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;uniform float reach;float away_=1.;\n'
+   const head=rocked+footing+'attribute vec4 place,shape;attribute vec3 tone;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;uniform float reach;float away_=1.;\n'
    const mat=new T.MeshLambertMaterial({side:T.DoubleSide})
    mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms)
     shader.vertexShader=head+shader.vertexShader.replace('#include <beginnormal_vertex>',placing(roof,false,sides)+`
-     seen=vec4(uv0,uv1);swap=even;steep=${roof?'high':'1.-high'};dye=tone;{float full_=floor(place.w/6.2831853+.0005);away_=max(1.,(full_-24.)/8.);veil=full_>31.?0.:full_/16.;}veil=max(veil,reach>0.?1.-smoothstep(reach*.70,reach*.86,distance(cameraPosition.xz,place.xz)):0.);
+     seen=vec4(uv0,uv1);swap=even;steep=${roof?'high':'1.-high'};dye=tone*footing_(${roof?'.8':'position.y'},shape.z);{float full_=floor(place.w/6.2831853+.0005);away_=max(1.,(full_-24.)/8.);veil=full_>31.?0.:full_/16.;}veil=max(veil,reach>0.?1.-smoothstep(reach*.70,reach*.86,distance(cameraPosition.xz,place.xz)):0.);
      across=(viewMatrix*vec4(x_,0.)).xyz;above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(up_,0.)).xyz;
      vec3 objectNormal=normalize(up_*.45+vec3(0.,.8,0.)+x_*position.x*.8);`).replace('#include <begin_vertex>','').replace('#include <fog_vertex>','#include <fog_vertex>\n#ifdef USE_FOG\n vFogDepth*=away_;\n#endif')
     if(roof)shader.vertexShader=shader.vertexShader.replace('above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(up_,0.)).xyz','above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(0.,1.,0.,0.)).xyz')
