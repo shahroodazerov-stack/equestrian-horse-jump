@@ -84,7 +84,7 @@ export function courses(b:Body,paints:T.Material|readonly T.Material[],a:P3,c:P3
    if(old){const t=1+old*(.24*lot(A,1)-.14);b.hue=[t,t,t]}if(stain)b.hue=stain(A)
    b.quad(m,up(A,.01),up(B,.01),up(B,thick+.01),up(A,thick+.01),lay);b.quad(m,up(A,thick+.01),up(B,thick+.01),up(C,.012),up(D,.012),lay)
    // A few tiles that slipped in some storm and were replaced from another bath.
-   if(old&&w>2.5&&lot(A,2)<.17*old){const e=lot(A,3),x=.06+.6*e,y=min(.97,x+(.4+1.1*lot(A,5))*k/w);b.hue=e<.55?[1.22,1.12,1.03]:[.68,.69,.72];b.quad(m,up(along(A,B,x),thick+.017),up(along(A,B,y),thick+.017),up(along(D,C,y),.02),up(along(D,C,x),.02),lay)}}}
+   if(old&&w>2.5&&lot(A,2)<(stain?.05:.17)*old){const e=lot(A,3),x=.06+.6*e,y=min(.97,x+(.4+1.1*lot(A,5))*k/w);b.hue=e<.55?[1.22,1.12,1.03]:[.68,.69,.72];if(stain){const q=stain(A);b.hue=[b.hue[0]*q[0],b.hue[1]*q[1],b.hue[2]*q[2]]}b.quad(m,up(along(A,B,x),thick+.017),up(along(A,B,y),thick+.017),up(along(D,C,y),.02),up(along(D,C,x),.02),lay)}}}
  b.hue=undefined
  if(under)b.quad(under,up(e,-.03),up(d,-.03),up(c,-.03),up(a,-.03),lay)
 }
