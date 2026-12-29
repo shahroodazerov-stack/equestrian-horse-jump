@@ -217,9 +217,9 @@ export function scanned(present:number[],stage:{value:T.DataTexture},slots:numbe
  return {books:there,layer:(i:number)=>scans[present[i]].layer,crown:(i:number)=>scans[present[i]].crown,
   hide(){for(const b of there)b.mesh.visible=false},
   begin(pass:0|1){for(const b of there)b.begin(pass)},end(pass:0|1){for(const b of there)b.end(pass)},
-  // `far` is how many metres it is to the eye behind the lens. A photographed body has fewer triangles to begin with. Past forty metres one
-  // of the public is fifty dots high and goes with the body that was made for the shadows.
-  draw(row:number,i:number,far:number,has:readonly Wear[]){const {b,k}=of[i];return books[b]!.draw(0,row,k,b?far<5?0:far<14?1:far<34?2:3:far<6.5?0:far<24?1:2,has)},
+  // `far` is how many metres it is to the eye behind the lens. A photographed body has fewer triangles to begin with. From thirty metres on one
+  // of the public is seventy dots high and goes with the body that was made for the shadows.
+  draw(row:number,i:number,far:number,has:readonly Wear[]){const {b,k}=of[i];return books[b]!.draw(0,row,k,b?far<5?0:far<14?1:far<29?2:3:far<6.5?0:far<24?1:2,has)},
   // The small picture of the sun, for one book: `each` says who is in it. The public has a coarse body of its own for it, a fifth of the
   // triangles, made so that its outline stays: on the ground nobody can tell one from the other.
   shade(book:Company_,each:(add:(row:number,i:number)=>void)=>void){book.begin(1);each((row,i)=>{const {b,k}=of[i];if(books[b]===book)book.draw(1,row,k,b?3:1,[])});book.end(1);book.use(1)},
@@ -279,7 +279,7 @@ ${crowdLight}
    if(cloth.r>.05&&around.w<14.){float w1_=lane_(dot(rest_,vec3(6.,17.,9.))+2.6*lane_(rest_.z*7.+own.x*11.)+own.x*5.),w2_=lane_(dot(rest_,vec3(-8.,26.,-14.))+2.1*lane_(rest_.y*6.+own.x*3.));
     c_*=1.+cloth.r*smoothstep(14.,5.,around.w)*(.42*(w1_*.6+w2_*.4-.5)+.10*(hash_(dot(floor(on_*1500.),vec2(1.,57.)))-.5)*smoothstep(3.2,1.6,around.w));}
    // On a hot day half of them are in shorts. Nobody in the library is, so below the hem the leg gets the skin of the face, with what is left of the folds as its shape.
-   if(own.w>3.5&&cloth.g>.01){float hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=cloth.g*smoothstep(.007,-.007,rest_.y-hem_);if(k_>0.){vec3 f_=textureLod(tiles,vec3(.82,.176,layer_),5.).rgb;c_=mix(c_,f_*1.05*clamp(pow(crease,.10),.94,1.05)*mix(vec3(1.),vec3(1.03,.94,.91),exp(-pow((rest_.y+.46)/.05,2.)))*(1.-.45*exp(-max(0.,hem_-rest_.y)/.022)),k_);cloth.g*=1.-k_;}}
+   if(own.w>3.5&&cloth.g>.01){float hem_=-.24-.15*fract(SLOT(58).w*57.3),k_=cloth.g*smoothstep(.007,-.007,rest_.y-hem_);if(k_>0.){vec3 f_=textureLod(tiles,vec3(.82,.176,layer_),5.).rgb;c_=mix(c_,f_*vec3(.90,.89,.88)*clamp(pow(crease,.10),.93,1.06)*mix(vec3(1.),vec3(1.03,.94,.91),exp(-pow((rest_.y+.46)/.05,2.)))*(1.-.45*exp(-max(0.,hem_-rest_.y)/.022)),k_);cloth.g*=1.-k_;}}
    // And another colour of hair, for whoever has a double farther along the row.
    // Black curls that are dyed fair keep the shape of their locks and not the depth of the black between them.
    // The sheets have a white seam where a strand ends, and no hair is three times as light as the rest of the head.
