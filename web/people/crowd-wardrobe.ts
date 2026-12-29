@@ -15,6 +15,8 @@ const navy=0x202b41,ink=0x1b1c20,coal=0x32373f,grey=0x5e6773,ash=0x858d98,denim=
  chalk=0xe6e3da,powder=0xa9bfd4,straw=0xc9b88e,blush=0xd0a7a6,lemon=0xcdbd74,aqua=0x8dbab8,peach=0xd0a283,lavender=0xa8a0bd,pistachio=0xa9c0a0,tomato=0xa83a2e,fuchsia=0xa2506f,sun=0xc99a35,orange=0xb85a1a,
  // The pinks of a summer blouse. On photographs of the grass shows every tenth thing in the rows is one of them or a face.
  petal=0xd79ba3,peony=0xc9627c,azalea=0xb93f63,mallow=0xb98fae,
+ // Cotton of a hot August, washed twice: team shirts and holiday shirts in full sun, as photograph 1117 of the Versailles list has them.
+ marine=0x1d2f5e,jean=0x3f69a8,cobalt=0x2257ba,lagoon=0x1b95ab,ember=0xe0601b,signal=0xc3242a,raspberry=0xce2f6b,canary=0xe2bb36,pine=0x296648,
  // Wool, cashmere and leather, as a hall full of them shows on television.
  soot=0x15161a,midnight=0x181f31,smoke=0x2a2e35,cocoa=0x382d27,camel=0x94785a,taupe=0x6d6459,ivory=0xcdc6b7,claret=0x431c26
 const dresses:Record<string,Dress>={
@@ -43,7 +45,7 @@ const dresses:Record<string,Dress>={
  // Versailles in the first week of August: thirty-two degrees, sixteen thousand in white shirts and straw hats, and those who came for a team in its colour.
  // From the upper seats the far rows are white and red with orange in them, and blue only here and there.
  // Their white is cotton under a blue sky and never cream: on five photographs one in nine reads as pale blue, and one in ten in orange, yellow or bare arms.
- august:{most:[chalk,navy,sky,powder,chalk,denim,royal,powder],some:[red,orange,coral,azalea,powder,royal,sun,tomato,sky,lemon],rare:[orange,sun,royal,aqua,bottle,fuchsia],share:[.44,.42,.14],white:.42,linens:[0xe3e6ec,0xdde5f0,0xeae9e6,0xe0e4ea,0xcfdcee,0xe9e5dc,0xe4e7ec]},
+ august:{most:[chalk,marine,powder,ink,chalk,jean,marine,powder],some:[signal,ember,coral,powder,cobalt,jean,sky,raspberry,jean,petal],rare:[ember,canary,cobalt,lagoon,pine,fuchsia],share:[.44,.42,.14],white:.42,linens:[0xe3e6ec,0xdde5f0,0xeae9e6,0xe0e4ea,0xcfdcee,0xe9e5dc,0xe4e7ec]},
  // Rome in the last week of May, after five photographs of the bank on the day of the Grand Prix: a fifth to a third of all one sees there is white
  // cotton in the sun, then black and navy, and every tenth thing is pink or red.
  roma:{most:[chalk,ink,powder,navy,chalk,denim,sky,midnight,chalk],some:[chalk,powder,petal,cream,sky,blush,powder,red,chalk,sand,peony],rare:[tomato,azalea,red,teal,lemon,royal],share:[.50,.42,.08],white:.58},
