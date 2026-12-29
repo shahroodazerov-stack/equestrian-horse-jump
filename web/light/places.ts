@@ -196,7 +196,16 @@ export const evenings:Record<string,Spot>={
  // and 2021 show a mauve sky, the hills dark under it, and the lawn even and green under the four masts. The one on the left behind the
  // gate throws the shadows. The glow lies where the sun went down, over the horse box park.
  athens:{plate:7,turn:0,glow:[145,9],sun:[-146,38],rig:{dusk:true,sun:1.2,tint:[1,.99,.95],sky:.74,exposure:1.7,haze:.0004,disc:false,polar:0,pale:.3,ember:{at:143,light:.265}},clouds:false,row:'late',lamps:true,mood:{bed:[1.5,1.15,1.2],open:1.28,cool:.18,sky:.57,nook:.42,canopy:[.52,1.5,.7,.002]}},
- rome:{plate:24,sun:[149,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
+ // Rome, an hour before the prizes, as on photograph 1736: grey and white cloud over the pines, the light in under it from the side of Raffaello, green and
+ // gold on every crown, and what turns away from it is nearly black.
+ rome:later('rome',39,0,[149,16],{sun:6.4,tint:[1.28,1,.60],sky:1.15,exposure:1.72,even:.05,milk:.04},{contrast:1.16},{lamps:true}),
+ // Versailles, Chantilly, La Baule, Rotterdam, Wellington and Rio in the last class of the day: the lens, the leaves and the footing of their noon.
+ versailles:later('versailles',49,0,[140,15],{sun:5.6,tint:[1.26,.99,.64],sky:1.30,exposure:1.60,milk:.08}),
+ chantilly:later('chantilly',41,0,[140,17],{sun:5.6,tint:[1.26,.99,.64],sky:1.30,exposure:1.62,milk:.10}),
+ labaule:later('labaule',38,0,[-124,15],{sun:5.8,tint:[1.27,.99,.62],sky:1.25,exposure:1.72,milk:.08}),
+ rotterdam:later('rotterdam',9,0,[70,14],{sun:5.2,tint:[1.25,.99,.66],sky:1.45,exposure:1.50,milk:.16}),
+ wellington:later('wellington',39,0,[140,16],{sun:5.6,tint:[1.26,.99,.64],sky:1.30,exposure:1.60,milk:.10}),
+ rio:later('rio',52,0,[140,16],{sun:5.6,tint:[1.26,.99,.64],sky:1.30,exposure:1.60,milk:.10}),
  alula:{plate:33,turn:0,sun:[-38,14],pull:2.6,round:[.40,.32,.23],rig:s(6.8,[1.10,1,.86],.95,1.50,.00035,{polar:-.10,aureole:1.1,clear:.35,deep:.42,dew:.4,dust:.5}),clouds:false,row:'late',mood:{blue:188,bed:[1.5,1.15,1.2],open:1.08,cool:.05,sky:.88,canopy:[.8,.8,.5,.002],sap:[.8,.72,.72]}},
  cascais:{plate:25,sun:[116,13],rig:s(5.0,[1.26,1,.62],.90,1.60,.0003,{even:.5}),clouds:false,row:'late',lamps:true,mood:{fill:1.0,toe:1.2,cool:.05,blue:190,canopy:[1.3,.50,1.5,.003],sap:[1.08,1,2.0]}},
  // Half past seven at the start of July. The sun stands over the Tete de Chien, behind him on the right: the sand is cream and gold between long
