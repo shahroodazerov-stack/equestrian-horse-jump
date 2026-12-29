@@ -33,7 +33,8 @@ for(const [name,place] of [['nothing',0],['wavers',St.Fades],['doubts',St.Wavers
  if(!place){bare.push(...rows.map(r=>r.turn));continue}
  let jerk=0,socket=0,turn=0,slide=0
  rows.forEach((r,i)=>{socket=Math.max(socket,r.socket);turn=Math.max(turn,r.turn-bare[i]);slide=Math.max(slide,r.slide);if(i>1)for(const k of ['neck','trunk','head','croup'] as const)jerk=Math.max(jerk,Math.abs(r[k]-2*rows[i-1][k]+rows[i-2][k]))})
- console.log(name,'jerk',jerk.toFixed(2),'socket',socket.toFixed(1),'fastest joint, more than without',turn.toFixed(1));assert(jerk<1.1&&socket<19&&turn<4&&slide<.6,`${name}: jerk ${jerk}, socket ${socket}, turn ${turn}, slide ${slide}`)
+ // At a walk a hoof runs into its print over the first three ticks, by up to nine millimetres. It stopped dead there before.
+ console.log(name,'jerk',jerk.toFixed(2),'socket',socket.toFixed(1),'fastest joint, more than without',turn.toFixed(1));assert(jerk<1.1&&socket<19&&turn<4&&slide<1,`${name}: jerk ${jerk}, socket ${socket}, turn ${turn}, slide ${slide}`)
 }
 // Only the fence that he goes to. The core works a doubt out for whatever he has in sight: before fence 6 in Paris he looks past one that is not his
 // turn, it says 1.0, and he shied from nothing in every round. In front of the wall at which he does stop it is all there half a second later, and

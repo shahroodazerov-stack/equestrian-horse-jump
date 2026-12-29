@@ -854,6 +854,10 @@ void moment(int i,float align){
  // Under a wide fence there is no room for a deep spot, and none before a low
  // one, where the best spot is near already.
  float deep=tune.tooDeep*(1-.45f*clamp(g.depth/1.5f)*(1-wet(g)))*(1-(wet(g)?0:clamp(1.08f-g.h,0,.35f)));
+#if RIDE>37
+ // Who lands far from it with each stride has to be sure: a long horse who comes too close has no room to fold his legs.
+ if(!trot)deep*=1-1.3f*max(0.f,w.t.stride-.5f);
+#endif
  // Before a pole he goes a little early rather than end with his toes at it.
  if(g.kind==Pole&&g.h<.6f)deep=min(deep,max(.2f,s.spot-.98f));
  const float next=st*w.size*ends;
@@ -1751,11 +1755,18 @@ Going across(){
 // A turn, half-halts and the leg as the help gives them.
 void helped(horse::Aids&a,float wanted){
  const horse::Horse&b=w.body;const float r=max(.6f,b.rate),turn=fabsf(wanted);const int in=wanted>0?1:0,out=1-in;
+#if RIDE>37
+ // Who has long strides is held a little shorter, and a short one sent on a little, so that the strides fit between the fences. A rider
+ // who has the pace himself finds that out by himself.
+ const float fits=1-.09f*(w.t.stride-.5f);
+#else
+ const float fits=1;
+#endif
  if(helps(0)){
   // Pace: W and S say how much.
   static const float usual[]={0,1.5f,3.4f,0,0};
   const float pace=clamp(input.pace,-1,1);
-  const float want=s.target>=4?across().speed:s.target>=3?tune.canter*(1.03f+.20f*pace):usual[int(s.target)];
+  const float want=s.target>=4?across().speed:s.target>=3?tune.canter*fits*(1.03f+.20f*pace):usual[int(s.target)];
   const bool up=b.gait<min(3.f,s.target);
   const float need=up?.9f:costs(want)*(1+.25f*w.took)-b.work+.05f+.12f*(want-b.speed),x=clamp(need/.19f,0,1.15f),u=x/(1-.5f*x);
   // Both legs of a stride say the same, whatever he asks for in between: one that says more than the other bends him, and he leaves the line.
@@ -1772,7 +1783,7 @@ void helped(horse::Aids&a,float wanted){
  }
  if(helps(1)){
   static const float usual[]={0,1.5f,3.4f,0,0};
-  const float pace=helps(0)?clamp(input.pace,-1,1):0,want=s.target>=4?across().speed+.1f:s.target>=3?tune.canter*(1.06f+.2f*pace):usual[int(s.target)];
+  const float pace=helps(0)?clamp(input.pace,-1,1):0,want=s.target>=4?across().speed+.1f:s.target>=3?tune.canter*fits*(1.06f+.2f*pace):usual[int(s.target)];
   const float beat=b.phase>.08f&&b.phase<.55f?1.f:0.f;
   float hand=.10f+.62f*w.took;
   if(b.speed>want+.25f&&!(helps(0)&&b.gait<s.target))hand+=beat*clamp((b.speed-want)*.55f,.2f,.7f);

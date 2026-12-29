@@ -425,7 +425,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // Quarters, ribs and shoulders each have their own way across (gait-rear.ts).
   // The back swings as far in a walk of 1.2 m/s as in one of 1.7: it is the first step out of a halt that is small.
   const swings=revision<25||!active?loadBlend:loadBlend*Math.max(clip(speed*.82),.8*spot(s,revision))/active
-  const aft=summed(steps,q=>rearWave(q.phase,q.lead,q.gaits,swings,air?astride*(1-ease(clip(arc/.155))):astride))
+  const aft=summed(steps,q=>rearWave(q.phase,q.lead,q.gaits,swings,air?astride*(1-ease(clip(arc/.155))):astride,revision<strides?0:s[10]))
   for(const part of ['roll','yaw','tip','bend','swing','sway','ribs'] as const)aft[part]*=manner.back*(1+mood.lilt)
   // The barrel of a cob rolls over to each hind foot, and he tucks or trails his quarters.
   aft.sway*=1+own*(manner.roll-1);aft.roll*=1+own*(.6*manner.roll-.6);aft.tip+=own*manner.under

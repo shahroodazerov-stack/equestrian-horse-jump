@@ -28,13 +28,15 @@ export function newPlant():Plant{
 // and rose again. Here it goes on up, slower and slower, until that path has come up to it.
 const BEGINS=8,SINKS=16,CLIMBS=.0012,NEAR=.002
 // At a walk that lift is a snatch: twice as fast as the swing goes on. There he peels the foot off the ground, and it comes up by LIFTS a tick at the most.
-const LIFTS=.0078
+// In the other gaits it is thrown up, but it still has to be set going: PULLS is what it can win in a tick. In a short stride of four a second it left the ground at three metres a second.
+// WELLUP: from that height on it has had its dip. In such a stride it is on its way down again after sixteen ticks, and was kept up by fourteen centimetres and then let fall.
+const LIFTS=.0078,PULLS=.012,WELLUP=.11
 export function lifted(p:Plant,i:number,on:boolean,flies:boolean,high:number,was:number,walks=false,early=false){
- p.upped[i]=p.up[i];p.off[i]=on?0:p.off[i]+1
+ p.upped[i]=p.up[i];p.off[i]=on?0:!walks&&high>WELLUP?Math.max(SINKS,p.off[i]+1):p.off[i]+1
  if(on)p.up[i]=p.pace[i]=0
  else{
-  const rest=was+p.up[i],over=rest+Math.max(early?0:CLIMBS,.5*p.pace[i])-high,snatched=high-rest-LIFTS
-  p.up[i]=!flies&&walks&&snatched>0&&p.off[i]<SINKS?-high+rest+LIFTS:flies||p.up[i]<-NEAR&&over<0||!early&&(p.off[i]>=SINKS||p.off[i]>BEGINS&&p.up[i]<=2*NEAR)?.75*p.up[i]:p.off[i]<4?0:(over+Math.hypot(over,NEAR))/2
+  const rest=was+p.up[i],over=rest+Math.max(early?0:CLIMBS,.5*p.pace[i])-high,most=walks?LIFTS:Math.max(0,p.pace[i])+PULLS,snatched=high-rest-most
+  p.up[i]=!flies&&snatched>0&&(walks?p.off[i]<SINKS:p.up[i]<=0)?-high+rest+most:flies||p.up[i]<-NEAR&&over<0||!early&&(p.off[i]>=SINKS||p.off[i]>BEGINS&&p.up[i]<=2*NEAR)?.75*p.up[i]:p.off[i]<4?0:(over+Math.hypot(over,NEAR))/2
   p.pace[i]=high+p.up[i]-rest
  }
 }
@@ -91,6 +93,8 @@ export function plantStep(p:Plant,oldMask:number,mask:number,turn:number,s?:Arra
   }
  }
 }
+// One that has just left the ground is not one that is about to touch it, though it is as low and as far back: it was drawn back by 15 mm in the last moment in which it stood.
+const LEFT=6
 export function plantAt(p:Plant,lag:number):Shoes{
- return Object.assign(p.angle.map((a,i)=>a+(p.before[i]-a)*lag),{stood:p.stood.map(n=>n<0?n:n-lag),on:p.on.map((a,i)=>a+p.held[i]+(p.last[i]+p.was[i]-a-p.held[i])*lag),touch:[...p.touch],up:p.up.map((a,i)=>a+(p.upped[i]-a)*lag)})
+ return Object.assign(p.angle.map((a,i)=>a+(p.before[i]-a)*lag),{stood:p.stood.map((n,i)=>n>=0?n-lag:p.off[i]>0&&p.off[i]<LEFT?99:n),on:p.on.map((a,i)=>a+p.held[i]+(p.last[i]+p.was[i]-a-p.held[i])*lag),touch:[...p.touch],up:p.up.map((a,i)=>a+(p.upped[i]-a)*lag)})
 }
