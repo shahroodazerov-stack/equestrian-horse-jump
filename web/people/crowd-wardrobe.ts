@@ -260,6 +260,8 @@ export function colourFor(d:Dress,cool:number,r:number,q:number){
  const x=(r-pale)/(1-pale)*1.03,[a,b]=d.share
  return x<a?pick(d.most):x<a+b?pick(d.some):pick(d.rare)
 }
+// Two shirts of one colour. White does not count: on a hot day there are three of them in a row.
+export const alike=(a:number,b:number)=>{const c=[16,8,0].map(k=>[a>>k&255,b>>k&255]);return !c.every(([p,q])=>p>198&&q>198)&&c.reduce((n,[p,q])=>n+Math.abs(p-q),0)<54}
 // The colour of a club, dulled as cloth that has been washed.
 export function clubColour(c:Course|undefined,r:number){
  const s=stops[c?.circuit?.site??0]

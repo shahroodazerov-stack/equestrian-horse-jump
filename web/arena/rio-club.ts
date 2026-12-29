@@ -85,6 +85,29 @@ export function wicket(k:Works,x:number,z:number,yaw:number,w:number){
 function sash(k:Works,f:Face,u:number,v:number,w:number,h:number){const N=wood(),t=.19;for(const s of [-1,1])f.box(N,u+s*(w/2+t/2)-t/2,u+s*(w/2+t/2)+t/2,v-t,v+h+t,0,.05,'k');f.box(N,u-w/2,u+w/2,v+h,v+h+t,0,.05,'klr');f.box(N,u-w/2-.05,u+w/2+.05,v-t,v,0,.09,'k');f.window(k,u,v,w,h,{frame:pale(),bars:[1,2],wide:.05,out:.03,sill:false})}
 function door(k:Works,f:Face,u:number,w=1.25,h=2.35,y=.35){const N=wood(),t=.19;for(const s of [-1,1])f.box(N,u+s*(w/2+t/2)-t/2,u+s*(w/2+t/2)+t/2,y,y+h+t,0,.05,'kb');f.box(N,u-w/2,u+w/2,y+h,y+h+t,0,.05,'klr');f.window(k,u,y+.62,w,h-.62,{frame:pale(),bars:[2,3],wide:.03,out:.03,sill:false});f.box(pale(),u-w/2,u+w/2,y,y+.62,0,.06,'kb')}
 function lantern(k:Works,f:Face,u:number,v:number,o:number){const I=paint('steel',0x17191c);f.box(I,u-.09,u+.09,v,v+.03,o+.07,o+.25,'');f.box(I,u-.10,u+.10,v+.30,v+.34,o+.06,o+.26,'');for(const [x,z] of [[-.08,.08],[.08,.08],[-.08,.24],[.08,.24]] as const)k.b.bar(I,f.at(u+x,v+.03,o+z),f.at(u+x*1.15,v+.3,o+z),.014,.014,false);k.b.bar(I,f.at(u,v+.4,o+.16),f.at(u,v+.46,o),.02,.03);const p=f.at(u,v+.16,o+.16);lamp(k.stage.root,p[0],p[1],p[2],.06,.11,.06)}
+// The outer half of an air conditioner on its two brackets: a round grille before the fan, ribs beside it, and the hose that drips down the wall.
+function condenser(k:Works,f:Face,u:number,v:number,i=0){
+ const {b,low}=k,I=paint('steel',0x55595b),C=paint('fibre',i%2?0xd3d0c4:0xdedcd4),dark=paint('steel',0x24282a);f.box(C,u-.41,u+.41,v,v+.56,.09,.40,'');if(low)return
+ const R=.225,c=u-.10,h=v+.28,ring=(r:number,o:number)=>Array.from({length:19},(_,j)=>f.at(c+r*cos(j*PI/9),h+r*sin(j*PI/9),o));for(let j=0;j<18;j++){const a=j*PI/9,e=a+PI/9;b.tri(dark,f.at(c,h,.404),f.at(c+R*cos(a),h+R*sin(a),.404),f.at(c+R*cos(e),h+R*sin(e),.404),f.way(0,0,1))}
+ for(const [r,w] of [[R,.011],[R*.72,.004],[R*.44,.004],[R*.16,.012]])b.pipe(C,ring(r,.418),w,w>.01?5:3);for(let j=0;j<8;j++){const a=j*PI/4+.2;b.pipe(C,[f.at(c+.03*cos(a),h+.03*sin(a),.421),f.at(c+R*cos(a),h+R*sin(a),.421)],.004,3)}
+ for(let j=0;j<9;j++)f.box(dark,u+.18,u+.37,v+.07+j*.047,v+.085+j*.047,.40,.403,'k');for(const g of [-.3,.3]){b.bar(I,f.at(u+g,v-.02,.44),f.at(u+g,v-.02,0),.035,.035,false);b.bar(I,f.at(u+g,v-.02,.40),f.at(u+g,v-.26,.01),.022,.022,false)}
+ b.pipe(paint('fibre',0xe6e4da),[f.at(u+.41,v+.14,.20),f.at(u+.52,v+.10,.12),f.at(u+.54,v-.10,.04),f.at(u+.54,-.2,.035)],.017,5);b.pipe(paint('fibre',0x2a2c2e),[f.at(u+.41,v+.22,.20),f.at(u+.60,v+.30,.08),f.at(u+.61,v+.62,.03)],.022,5)
+}
+// The end of the house, where nobody is received: narrow windows of tilting glass high up over the washrooms, a door of boards to the kitchen with a bulkhead lamp
+// over it, the machines that cool the rooms, the meters in their cupboard, and a downpipe with a stain round its foot.
+function yardWall(k:Works,f:Face,from:number,to:number){
+ const {b,low}=k,N=trim(),Z=paint('zinc',0xa9aeb0),G=pale(),L=to-from,at=(t:number)=>from+L*t;f.box(N,from,to,-.4,.55,0,.03,'bk')
+ // Of four tilting windows one is always shut.
+ for(const [i,t] of [.10,.175,.25,.70].entries()){const u=at(t),w=.82,h=.62,v=2.02;f.window(k,u,v,w,h,{frame:G,bars:[1,1],wide:.045,out:.03,sill:true});for(let j=0;j<(low?0:4);j++){const y=v+.03+j*.147,tip=i===2?0:.075;b.leaf(paint('glass',0x87969a),f.at(u-w/2+.04,y,.02+tip),f.at(u+w/2-.04,y,.02+tip),f.at(u+w/2-.04,y+.135,.02),f.at(u-w/2+.04,y+.135,.02))}}
+ for(const t of [.42,.86])sash(k,f,at(t),1.2,1.2,1.5)
+ {const u=at(.56),D=wood();f.box(D,u-.62,u+.62,.02,2.38,0,.05,'b');for(let j=0;j<(low?1:7);j++){const a=u-.50+j*1.0/7;f.box(D,a+.006,a+(low?1:1/7)-.006,.06,2.26,.05,.068+.004*lot(j,3),'')}f.box(paint('steel',0x9a9c98),u+.36,u+.40,1.04,1.18,.07,.11,'');f.box(paint('concrete',0x8f8b80),u-.9,u+.9,-.4,.02,0,1.0,'b');f.box(paint('steel',0x2a2d30),u-.12,u+.12,2.52,2.66,0,.09,'');f.box(paint('fibre',0xe9e4d2),u-.09,u+.09,2.54,2.64,.09,.10,'k')
+  // A bottle of gas for the stove in its cage, and a broom that leans there.
+  if(!low){for(const [g,c] of [[1.35,0x3d6a8a],[1.75,0x40708f]] as const){const p=f.at(u+g,0,.30);b.turn(paint('steel',c),p[0],p[2],[[.17,p[1]],[.175,p[1]+.10],[.175,p[1]+.42],[.12,p[1]+.52],[.05,p[1]+.55],[.05,p[1]+.64],[0,p[1]+.64]],12)}for(const y of [.05,.45,.85])b.pipe(Z,[f.at(u+1.08,y,.03),f.at(u+1.08,y,.58),f.at(u+2.02,y,.58),f.at(u+2.02,y,.03)],.012,4);for(let j=0;j<=7;j++)b.pipe(Z,[f.at(u+1.08+j*.134,-.2,.58),f.at(u+1.08+j*.134,.85,.58)],.007,3);b.pipe(paint('timber',0xa98a5c),[f.at(u-1.12,.10,.34),f.at(u-1.02,1.48,.04)],.013,5);f.box(paint('timber',0x9a7c44),u-1.30,u-.94,-.02,.12,.30,.38,'')}}
+ for(const [i,[t,v]] of ([[.325,1.75],[.488,2.35],[.775,1.62]] as const).entries())condenser(k,f,at(t),v,i)
+ // The cupboard of the meters and its pipe.
+ {const u=at(.93);f.box(paint('fibre',0xb9bab2),u-.33,u+.33,.95,1.75,0,.17,'');if(!low){f.box(paint('steel',0x6a6e70),u-.005,u+.005,.98,1.72,.17,.173,'k');f.box(paint('glass',0x2c3438),u-.24,u-.08,1.42,1.60,.17,.174,'k');b.pipe(Z,[f.at(u+.2,1.75,.06),f.at(u+.2,3.1,.05)],.022,5);b.pipe(Z,[f.at(u-.1,.95,.06),f.at(u-.1,-.3,.05)],.022,5)}}
+ for(const t of [.02,.63]){const u=at(t);b.pipe(Z,[f.at(u,3.28,.55),f.at(u,3.05,.09),f.at(u,-.05,.09)],.045,low?4:8);if(!low)for(const y of [.7,2.0])f.box(Z,u-.07,u+.07,y,y+.03,.0,.10,'k')}
+}
 // Where everything of the house lies, in metres of the ring: its front looks to +x. The garden before it is higher than the
 // sand by the length of a forearm, the porch another step.
 export const terrace=.45,house={wall:-48.6,porch:-44.9,wing:-47.1,z0:16.9,z1:44.9,north:-1.6,south:57.2,back:-69.8}
@@ -108,6 +131,7 @@ export function clubhouse(k:Works,g:Garden,dine:Dine,night:boolean){
  // ---- the wings: a door beside the porch, windows after it, an iron lantern at the corner ----
  {const q=new Face(b,H.wing,Y,48.2,PI/2);door(k,q,0,1.2,2.4,.3);sash(k,q,-2.5,1.6,1.3,1.6);sash(k,q,-6.2,1.6,1.3,1.6);lantern(k,q,-4.4,2.35,0);q.box(paint('stone',0xa09484),-1.2,1.2,-.4,.15,0,1.2,'b')}
  {const q=new Face(b,H.wing,Y,7.6,PI/2);door(k,q,-5.2,1.2,2.4,.3);sash(k,q,-1.6,1.2,1.3,1.6);sash(k,q,2.2,1.2,1.3,1.6);door(k,q,5.6,1.2,2.4,.3);lantern(k,q,-7.6,2.35,0)}
+ yardWall(k,new Face(b,0,Y,H.north,PI),-H.wall+.1,-H.back-.1);yardWall(k,new Face(b,0,Y,H.south,0),H.back+.1,H.wall-.1)
  // Rocking chairs and iron tables on the porch.
  for(let i=0,z=H.z0+2;z<H.z1-1;z+=3.75,i++)dine(H.wall+2.0,z+.5*lot(i,2),Y+.28,3,.45)
  // ---- the big house behind it, two storeys, its tiles darker, three dormers to the ring ----
@@ -224,11 +248,11 @@ export function toldo(k:Works,x:number,z:number,yaw:number,w:number,colour:numbe
 // The low house of the jury at the rail: one room and a store under a hipped roof. Lime over brick, navy boards round three sashes, a
 // gutter with one pipe, the box of the air conditioning on its irons, and a bench for whoever has been sent out of the room.
 export function juryHouse(k:Works,x:number,z:number,yaw:number,plate:ReturnType<Works['print']['face']>){
- const {b,low}=k,q=new Face(b,x,0,z,yaw),W=paint('render',0xe7e4da),R=new Tiled(k),Z=paint('zinc',0xa9aeb0),I=paint('steel',0x55595b)
+ const {b,low}=k,q=new Face(b,x,0,z,yaw),W=paint('render',0xe7e4da),R=new Tiled(k),Z=paint('zinc',0xa9aeb0)
  q.box(W,-7.2,6.6,0,2.8,-3.6,0,'bt');q.box(paint('render',navy),-7.22,6.62,0,.45,-3.6,.03,'bk');R.hip(q,{u0:-7.8,u1:7.2,o0:-4.2,o1:.7,v:2.8,rise:1.35,trim:paint('timber',0x3a3f52)});R.end('Tiles of the jury house')
  for(const u of [-5.4,-1.5,2.0])sash(k,q,u,1.12,1.5,1.12);door(k,q,5.0,.94,2.02,.12);q.box(paint('concrete',0x8f8b80),4.2,5.8,0,.12,.03,.85,'b');lantern(k,q,4.05,1.72,0)
  b.pipe(Z,[q.at(-7.8,2.70,.76),q.at(7.2,2.66,.76)],.06,low?4:7);b.pipe(Z,[q.at(6.3,2.66,.74),q.at(6.3,2.42,.10),q.at(6.3,.12,.10)],.04,low?4:6)
- q.box(paint('sheet',0xdcdbd3),-3.75,-2.93,1.86,2.42,.10,.42,'');if(!low){q.box(I,-3.62,-3.18,1.93,2.36,.42,.425,'k');for(const u of [-3.68,-3.0])b.bar(I,q.at(u,1.84,.44),q.at(u,1.84,0),.03,.03,false);b.pipe(paint('fibre',0xe6e4da),[q.at(-3.0,1.88,.06),q.at(-2.86,1.4,.05),q.at(-2.86,.1,.05)],.018,4)}
+ condenser(k,q,-3.34,1.86)
  k.print.quad(q.at(-4.05,.62,.05),q.at(-2.65,.62,.05),q.at(-2.65,1.22,.05),q.at(-4.05,1.22,.05),plate)
  const [bx,,bz]=q.at(.3,0,.72),[px,,pz]=q.at(-.15,0,.58);slatted(k,bx,bz,yaw,1.9);k.person(px,.02,pz,true,yaw)
 }
