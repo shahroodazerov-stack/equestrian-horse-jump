@@ -35,8 +35,8 @@ const streets:readonly Road[]=[
 const level_=(x:number,z:number)=>{const p=placeOf('tokyo');return p?height(p,x,z):0}
 function* whole(s:Stage):Generator<undefined,Built,undefined>{
  const cloth=new Cloth(),seats:Place[]=[],{root,sc,low,night}=s
- for(const [plan,x,yaw,seed,at] of [[sides.east,41.5,-PI/2,1,{x0:-3.2,x1:19.1,z:-34.5,y0:20.5,y1:27.5,left:-41,right:23,poles:14,step:2.62}],[sides.west,-41.5,PI/2,2,{x0:-12,x1:11,z:-39.5,y0:22,y1:29.6,left:-46,right:13.2,poles:15,step:2.04}]] as const){
-  const t=new Tiers(s,{x,z:0,yaw},seed),{r1,top}=side(t,cloth,plan,seed);screenFrame(t,at.x0,at.x1,at.z,at.y0,at.y1);poles(t,[...row(at.left,at.poles,at.step),...row(at.right,at.poles,at.step)],r1-.4,top-1,top+8.6,seed*5,/* On the evening of 1259 the whole far group of the west stand had its flags, the near one none (1247). */i=>s.evening&&at.poles===15?i>14&&i<28:i>4&&i<at.poles+5);t.end();seats.push(...t.seats);yield
+ for(const [plan,x,yaw,seed,at] of [[sides.east,41.5,-PI/2,1,{x0:-3.2,x1:19.1,z:-34.5,y0:20.5,y1:27.5,left:-34.9,right:21.8,poles:15,step:2.02}],[sides.west,-41.5,PI/2,2,{x0:-12,x1:11,z:-39.5,y0:22,y1:29.6,left:-46,right:13.2,poles:15,step:2.04}]] as const){
+  const t=new Tiers(s,{x,z:0,yaw},seed),{r1,top}=side(t,cloth,plan,seed);screenFrame(t,at.x0,at.x1,at.z,at.y0,at.y1);poles(t,[...row(at.left,at.poles,at.step),...row(at.right,at.poles,at.step)],r1-.4,top-1,top+8.6,seed*5,/* In the summer of the show nearly every pole had its flag (1063). On the evening of 1259 the whole far group of the west stand had them, the near one none (1247). */i=>seed===1?i!==4:s.evening?i>14&&i<28:i!==3&&i!==22);t.end();seats.push(...t.seats);yield
  }
  seats.push(...end(s,cloth,true),...end(s,cloth,false));lanes(s,cloth);lane(s,ring.south);yield
  office(s);hall(s);centre(s);judges(s);corner(s);yield
