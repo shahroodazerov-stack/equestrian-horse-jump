@@ -215,7 +215,7 @@ function far(s:Stage,line:Line,screens:NonNullable<Built['screens']>){
 // wall with loggias in them, a small gable with a tall stack beside it and a big one with a round window over a strip of
 // glass from the first floor to the eaves. All of it as photograph 0223 shows the side that looks into the ring.
 function hotel(k:Works,wing:(x:number,z:number,yaw:number,w:number,d:number,h:number,gables:readonly number[])=>void){
- const {b,low}=k,B=[0xb39474,0xad8e70,0xb99b7c].map(c=>paint('brick',c)),T=paint('stone',0xe9e4d6),slate=[0x8b8376,0x837b6f,0x948c7f].map(c=>paint('sheet',c)),pane=paint('glass',0x76858a),frame=paint('timber',0xf4f2ea),dark=paint('render',0x4a4038)
+ const {b,low}=k,B=[0xad8c5e,0xa6865a,0xb39265].map(c=>paint('brick',c)),T=paint('stone',0xe9e4d6),slate=[0x8b8376,0x837b6f,0x948c7f].map(c=>paint('sheet',c)),pane=paint('glass',0x76858a),frame=paint('timber',0xf4f2ea),dark=paint('render',0x4a4038)
  const f=new Face(b,143,0,111.75,-PI/2),hw=34.25,h=22.6,d=22,storey=3.1
  f.box(B[0],-hw,hw,0,h,-d,0,'b');f.box(T,-hw-.05,hw+.05,3.7,4.0,-d-.05,.07,'k')
  // One window is a white frame as wide as a room, in three lights, the middle one the widest.
@@ -272,7 +272,8 @@ function town(s:Stage){
 }
 // Two rows of limes, nine metres wide, that the shears have made one long loaf on stems. It hides the lower floors of the hotel.
 function pleached(s:Stage,k:Works){
- const g=garden(s.site,s.low,31),bark=paint('timber',0x5c5346);g.bank([[80.5,61.6,3.3,8.0,6.6],[91,61.3,3.2,8.9,7.2],[103,61.8,3.3,8.5,6.9],[115,61.3,3.1,9.0,7.4],[128.5,61.7,3.3,8.2,6.8]],{tint:0xfff0a0,lit:3.5,gap:s.low?6:3.6,soft:.22,loose:.5})
+ const g=garden(s.site,s.low,31),bark=paint('timber',0x5c5346);// Five old limes cut to one hedge: each still has its own round back, and there is a fold where two of them meet (photograph 0223).
+ g.bank([[80.5,61.6,3.3,7.4,6.2],[85.6,61.4,3.3,9.0,7.3],[90.6,61.5,3.2,7.9,6.3],[95.4,61.3,3.2,9.3,7.5],[100.2,61.7,3.3,8.1,6.5],[105.6,61.6,3.2,9.1,7.4],[110.4,61.4,3.1,8.0,6.4],[116,61.3,3.1,9.4,7.7],[121.2,61.5,3.2,8.0,6.5],[125.2,61.6,3.3,8.8,7.2],[128.5,61.7,3.3,7.6,6.3]],{tint:0xf6e898,lit:2.7,gap:s.low?6:3.4,soft:.40,loose:.5,lift:.7,heart:0x8d8a3e})
  for(let i=0;i<30;i++){const x=82+(i>>1)*3.2,z=i%2?64.2:58.9;k.b.pipe(bark,[[x,0,z],[x+.08*sin(i*3),4.6,z+.06*cos(i*2)]],.15+.03*abs(sin(i*5)),s.low?4:6)}g.end(s.root)
 }
 // ---- the edge of the lawn: boards, clipped hedges behind them, white gates, tarmac ----

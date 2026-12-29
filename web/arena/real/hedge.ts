@@ -33,7 +33,8 @@ export function garden(site:number,low:boolean,seed=1){
    // How far apart its leaves lie, one as close as beside a ring. A hedge forty metres off needs a third of them.
    gap?:number,
    // The colour of the leaves behind the leaves, and how much rounder than a box the shears leave it: .3 and more for one that is cut twice a year.
-   heart?:number,soft?:number}={}){
+   // `lift`: how far the loose leaves stand off the mass. A hedge that has just been cut has them flat on it, and in the shade of its own face none of them catches the sun.
+   heart?:number,soft?:number,lift?:number}={}){
    const S=[0];for(let i=1;i<line.length;i++)S.push(S[i-1]+hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));const L=S[S.length-1],loose=o.loose??1,wide=o.gap??1,soft=o.soft??0
    const at=(s:number)=>{s=Math.min(L,max(0,s));let i=1;while(i<line.length-1&&S[i]<s)i++;const f=(s-S[i-1])/(S[i]-S[i-1]||1),a=line[i-1],b=line[i],e=f*f*(3-2*f),l=S[i]-S[i-1]||1;return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*e,a[3]+(b[3]-a[3])*e,a[4]+(b[4]-a[4])*e,(b[0]-a[0])/l,(b[1]-a[1])/l] as const}
    // v runs from the foot on the left over the top to the foot on the right.
@@ -50,7 +51,7 @@ export function garden(site:number,low:boolean,seed=1){
     k.raw(heart(o.heart),pos,N,idx,uv,sh)
     const P=(a:number,b:number)=>{const s=a*L,v=along(.03+.94*b);return {p:on(s,v),n:nor(s,v)}},A=L*round_
     // The skin is a picture of leaves. Loose tufts break it up everywhere, thicker over the shoulders where it is seen against the light.
-    coat(g,A,low?.24:.105*wide,P,(low?.55:.42)*(low?1:wide**.6));coat(g,L*mid[3],low?.24:.12*wide,(a,b)=>P(a,.33+.34*b),low?.4:.75)
+    coat(g,A,low?.24:.105*wide,P,(low?.55:.42)*(low?1:wide**.6),o.lift??1);coat(g,L*mid[3],low?.24:.12*wide,(a,b)=>P(a,.33+.34*b),low?.4:.75)
     shoots(g,round((low?0:7)*L*mid[3]*loose+3*L),(a,b)=>P(a,.35+.30*b))
    },o.lit)
   },

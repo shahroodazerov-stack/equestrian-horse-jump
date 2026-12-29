@@ -34,7 +34,8 @@ const plots:Record<string,Turf>={
  athens:    row([.122,.182,.032],[.182,.206,.050],.20,.06,.12,.32,.03,.42),
  // The banks beside that lawn, where nobody waters: straw with some green low down.
  markopoulo:row([.150,.150,.052],[.300,.246,.126],.62,.05,.10,.42,.03,.60),
- aachen:    row([.086,.160,.024],[.128,.186,.036],.04,.15,.30,.14,.10,.22),
+ // Cut every morning and rolled: under its low sun the tufts are a fine grain in the photographs (0417, 0285), no waves.
+ aachen:    {...row([.090,.158,.034],[.136,.188,.050],.05,.15,.30,.10,.10,.22),calm:.45},
  calgary:   row([.078,.150,.050],[.116,.176,.064],.05,.27,.34,.14,.08,.50),
  dublin:    row([.074,.139,.051],[.108,.162,.063],.05,.09,.16,.19,.05,.55),
  // Late May after a warm fortnight: yellow green, no two square metres alike, pale where it drains, with thin places round every fence.

@@ -30,17 +30,17 @@ export const lawns:Record<string,Lawn>={
  athens:{toward:[.44,.48,.44],away:[.93,.92,.72],shade:1.1,tips:.75},
  // A low sun in July, seen from the stand on two photographs of the evening: (111, 119, 21) towards it and (178, 185, 65) with it in one's back. Its light has little blue
  // and goes through the leaves.
- aachen:{toward:[1.86,1.80,.56],away:[3.08,2.68,1.28],shade:1.62,tips:.85},
+ aachen:{toward:[2.10,2.02,.96],away:[3.55,3.10,1.95],shade:1.62,tips:.85},
  calgary:{toward:[.52,.55,.29],away:[1.34,1.16,.58],shade:1.6,tips:.80},
- stgallen:{toward:[1.12,1.12,.64],away:[1.62,1.50,.82],shade:1.5,tips:.80},
- hamburg:{toward:[1.15,1.01,.65],away:[1.48,1.28,.82],shade:1.45,tips:.76},
+ stgallen:{toward:[1.05,1.10,.76],away:[1.79,1.67,1.30],shade:1.5,tips:.80},
+ hamburg:{toward:[1.18,1.12,.98],away:[1.88,1.66,1.42],shade:1.45,tips:.76},
  labaule:row(1,1.15,1.10),
  mexico:row(1.2,1.5,1.16),
  cascais:row(1.14,2.5,1.14),
  // The middle of thirty-one photographs of the spring tour is (127, 146, 64), and (165, 186, 90) on the clear mornings; ours was (106, 123, 47).
  vejer:{toward:[1.96,1.90,2.20],away:[3.55,3.36,3.90],shade:2.4,tips:.80},
- dublin:{toward:[1.05,.96,.78],away:[4.15,3.68,2.88],shade:3.0,rest:[.94,.84,.60],tips:.85},
- hickstead:{toward:[1.33,1.19,.83],away:[2.44,2.06,1.42],shade:1.7,tips:.85},
+ dublin:{toward:[.90,.88,.72],away:[3.10,2.95,2.36],shade:3.0,rest:[.94,.84,.60],tips:.85},
+ hickstead:{toward:[1.25,1.13,.81],away:[2.22,1.89,1.35],shade:1.7,tips:.85},
  falsterbo:row(1,1.5,1.14)
 }
 export const between=(a:number)=>{const t=Math.min(1,Math.max(0,(a+.9)/1.6));return t*t*(3-2*t)}
