@@ -59,7 +59,7 @@ function* whole(stage:Stage):Generator<undefined,Built,undefined>{
  for(const [p,q] of [[[36.6,63],[36.6,84]],[[43.4,63],[43.4,88]],[[43.4,88],[70,92]],[[36.6,84],[30,96]],[[30,96],[64,118]],[[-57.5,57],[-57.5,-66]],[[-57.5,-66],[-55,-88]]] as [Q,Q][])planks(p,q)
  yield
  // ---- north: the flags of the nations along the boards, then both tracks and the stables
- {const at:P3[]=[];for(let z=54,i=0;z>-88;z-=4.05+.25*(r()-.5),i++)at.push([-53.6+.25*(r()-.5),rise(-53.6,z),z]);flagpoles(b,print,at,{...look,h:6.7,w:1.65,turn:WIND,force:.82,flown,first:3})}
+ {const at:P3[]=[];for(let z=54,i=0;z>-88;z-=4.05+.25*(r()-.5),i++)at.push([-53.6+.25*(r()-.5),rise(-53.6,z),z]);flagpoles(b,print,at,{...look,h:6.7,w:2.05,turn:WIND,force:.93,flown,first:3})}
  course(b,sandIn,{low,out:1,posts:0xe9eae4});course(b,sandOut,{low,out:-1,posts:0x2f6a45,double:true});course(b,turfOut,{low,out:-1,posts:0xe9eae4})
  yield
  ecuries(b,print,low,.75);yield
