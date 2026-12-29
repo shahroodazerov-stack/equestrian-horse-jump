@@ -83,7 +83,7 @@ const dresses:Record<string,Dress>={
 Object.assign(dresses,{
  // On the photograph of the gate house two in five are in white, one in four in black or navy, and between them pink, coral and red, hardly a brown.
  harbor:{most:[chalk,ink,chalk,navy,chalk,ink,white,denim],some:[petal,chalk,sky,blush,powder,ink,coral,chalk,peony],rare:[red,tomato,royal,azalea,teal],share:[.54,.37,.09],white:.44,linens:[chalk,0xf1efe9,chalk,0xdde2e6,0xf1efe9,chalk,white],calm:.57},
- gulls:{most:[chalk,powder,chalk,linen,chalk,denim,chalk,sky,navy],some:[ink,sky,blush,aqua,chalk,royal,peach,tomato],rare:[coral,fuchsia,teal,lemon,red,royal,orange,azalea],share:[.46,.36,.18],white:.38,calm:.6,linens:[chalk,0xf1efe9,chalk,0xe4e8ea,0xede8dc]},
+ gulls:{most:[chalk,powder,navy,linen,chalk,denim,ink,sky,chalk],some:[ink,sky,blush,aqua,chalk,royal,peach,tomato,wine],rare:[coral,fuchsia,teal,lemon,red,royal,orange,azalea],share:[.46,.36,.18],white:.18,calm:.6,linens:[chalk,0xf1efe9,chalk,0xe4e8ea,0xede8dc]},
  campo:{most:[chalk,ink,navy,chalk,white,powder,denim,coal],some:[ink,blush,sky,cream,olive,chalk,wine,coal],rare:[bottle,red,fuchsia,teal],share:[.60,.36,.04],white:.42,calm:.6,linens:[chalk,0xf1efe9,chalk,0xe4e8ea,0xede8dc]},
  palm:{most:[navy,chalk,denim,ink,sky,chalk,coal,powder],some:[chalk,linen,blush,stone,steel,aqua,ash],rare:[coral,royal,red,pistachio],share:[.56,.40,.04],white:.30,calm:.55,linens:[chalk,0xf1efe9,chalk,0xe4e8ea,0xede8dc]},
  lagoa:{most:[chalk,navy,denim,ink,chalk,sky,stone],some:[chalk,powder,linen,olive,blush,coal,aqua],rare:[red,bottle,coral,royal],share:[.56,.395,.045],white:.36,calm:.6,linens:[chalk,0xf1efe9,chalk,0xe4e8ea,0xede8dc]}

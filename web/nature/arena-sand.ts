@@ -575,6 +575,9 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    if(small_>0.){vec4 e_=texture2D(sandTile,vec2(.7986*at_.x+.6018*at_.y,.7986*at_.y-.6018*at_.x)*${n(3.3/tile_,6)}+.19);vec2 s_=(e_.xy-.5)*1.7;
     groundSlope+=vec2(.7986*s_.x-.6018*s_.y,.7986*s_.y+.6018*s_.x)*small_*(.3+.7*much);small_*=.35+.65*much;
     groundCavity*=mix(1.,min(1.,e_.z*1.12),small_*${n(many?.9:.9*rake.pits)});${many?'thrown_=max(thrown_*.62,smoothstep(.12,.55,1.-e_.w)*small_);':`sandShade*=mix(1.,e_.w,small_*${n(.85*rake.pits)});`}}`:''}
+   ${rake.rolled?`// Smooth as a floor over ten metres, and beside that churned, where everybody turned: photographs from a stand never show one grain from board to board.
+   float even_=mix(1.,.30+1.55*smoothstep(.36,.66,.46*groundNoise(q*.085+11.)+.22*groundNoise(q*.27+3.)+.12*a1_+.20*worn),${n(rake.rolled)});
+   groundSlope*=even_;groundCavity=mix(1.,groundCavity,min(1.,even_));sandShade=mix(1.,sandShade,min(1.,even_));${turned?'kicked_*=min(1.,1.15*even_);':''}`:''}
    // The photograph gives the single grains, the ring its colour. In photographs the ground is one calm colour from board to
    // board: what has been ridden on shows by its crumbs, hardly by its shade.
    vec3 photo=texture2D(groundColour,at_*.62).rgb,ring=texture2D(map,vMapUv,1.1).rgb;
@@ -610,7 +613,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
      sum_+=m_*(.62*groundNoise(vec2(u_*1.15+o_,v_*.055))+.38*groundNoise(vec2(u_*3.1+o_,v_*.13+4.)));all_+=m_;}
     bows_=mix(.5,smoothstep(.26,.74,(sum_+.5*.45)/(all_+.45)),far_);diffuseColor.rgb*=1.+${n(rake.trails*.20)}*(bows_-.5)*vec3(1.05,1.,.90);}`:''}
    ${rake.grit?`// From across the ring every crumb is a speck, light on one side and dark on the other, never smaller than what a lens can draw.
-   {float g_=log2(max(px*1.7,.010)),i_=floor(g_),h_=g_-i_,a_=exp2(-i_),w_=smoothstep(.004,.016,px)*${n(rake.grit)};
+   {float g_=log2(max(px*1.7,.010)),i_=floor(g_),h_=g_-i_,a_=exp2(-i_),w_=smoothstep(.004,.016,px)*${n(rake.grit)}${rake.rolled?'*even_':''};
     ${upright?'float s0_=max(ax_*1.4,.026),s1_=s0_*.8*ay_/ax_,still_=1.-.68*smoothstep(.040,.115,ax_),n_=standing(q,s0_,s1_,41.),m_=standing(q,s0_*2.3,s1_*2.3,9.)':'float n_=mix(groundNoise(q*a_+41.),groundNoise(q*a_*.5+41.),h_),m_=mix(groundNoise(q*a_*.43+9.),groundNoise(q*a_*.215+9.),h_)'},spot_=smoothstep(.66,.84,.60*n_+.40*m_)*${rake.trails?`mix(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn),.07+1.15*smoothstep(.22,.74,.26*a3_+.10*a1_+.62*worn)*(1.75-1.5*bows_),${n(rake.trails)})`:'(.35+.65*smoothstep(.36,.62,.5*a3_+.5*worn))'};
     diffuseColor.rgb*=1.+w_*${upright?'(1.07-.45*smoothstep(.012,.030,ax_))*still_':'.40'}*(n_-.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(${rake.lump.map(v=>n(v*.72)).join()}),spot_*w_*${upright?'.9*still_':'.9'});}`:''}
    ${rake.chips&&near?`// Felt, cut small, holds this sand together. The flakes come to the top and lie there like leaves: pale, each at its own slant,

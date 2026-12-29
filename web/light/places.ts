@@ -34,7 +34,7 @@ export type Spot={
  veil?:number                      // how soft the cloud before the sun makes a shadow, see softRadius. Without it the row says
  round?:[number,number,number]     // what stands round the ring throws back so much of the light: rock in the last sun. Without it the seats of web/photo-sky.ts
  // `above`: how much more whoever looks down on them sees of it. Laps, shoulders and hats lie in the sun, and a picture taken from in front does not show them.
- crowd?:number|readonly [shade:number,sun:number,above?:number,blue?:number] // times the light that comes back from the people round the ring; `blue` is how much of the blue of an open sky lies in the folds of their shirts. In white shirts under a high sun it is more than a tone in their clothes can say
+ crowd?:number|readonly [shade:number,sun:number,above?:number,blue?:number,roofed?:number] // times the light that comes back from the people round the ring; `roofed` is the first two for whoever sits under a roof; `blue` is how much of the blue of an open sky lies in the folds of their shirts. In white shirts under a high sun it is more than a tone in their clothes can say
  blow?:number                      // metres a second that the shadows of the clouds travel
  dusk?:boolean                    // the lamps are lit and the sun has only just gone: town, hills and boats still have the light of the sky
  floods?:Floods                    // the masts of the place itself, where it is built as it really stands
@@ -140,7 +140,7 @@ export const spots:Record<string,Spot>={
  miami:{plate:49,turn:-42,sand:[.585,.700,.905],sun:[-124,50],rig:day(6.7,[1.07,1,.90],1.12,1.37,.0004,{relief:1,polar:0,brim:[.84,1.16,1.60]}),clouds:false,mood:{most:1.12,nook:.85,film:[.45,.90,.040,.87],contrast:1.06,blue:178,bed:[1.25,1.1,1.15]}},
  // One o'clock in September on the harbour: the sun is high behind the long tent and lays its shadow along the rail, streaks
  // of ice cloud stand over the harbour, the towers have one bright side. The sand is crushed stone, warm and pale like oats.
- newyork:{plate:15,turn:0,sun:[131,38],rig:day(6.2,[1.08,1,.88],1.9,1.27,.0003,{relief:1.0,milk:-.7,lens:[.92,.86,1.14],brim:[.76,.98,1.40]}),clouds:false,sand:[.745,.755,.845],mood:{most:.90,nook:.88,film:[.40,.90,.042,.87],contrast:1.06,blue:166,bed:[1.25,1.1,1.15],canopy:[1.6,1.3,4.2,.017],gaps:[1.2,1.3],sap:[.76,.60,1.02]}},
+ newyork:{plate:15,turn:0,sun:[131,38],rig:day(6.2,[1.08,1,.88],1.9,1.27,.0003,{relief:1.0,milk:-.7,lens:[.92,.86,1.14],brim:[.76,.98,1.40]}),clouds:false,sand:[.745,.766,.896],mood:{most:.90,nook:.88,film:[.40,.90,.042,.87],contrast:1.06,blue:166,bed:[1.25,1.1,1.15],canopy:[1.6,1.3,4.2,.017],gaps:[1.2,1.3],sap:[.76,.60,1.02]}},
  // Three o'clock on a Saturday in April, 2,250 m up and at the end of the dry months: white clouds stand in a sky pale with dust, the sun
  // comes over the red roofs, on the backs of those who stand there and full on the tents of the guests. The grass is watered and bright.
  mexico:{plate:1,turn:0,sun:[-104,40],rig:day(6.8,[1.08,1,.88],1.30,1.33,.0001,{relief:1.15,milk:.10,lens:[.62,.92,1.12],forms:.6,even:.5,round:1.15,brim:[.90,1.02,1.18]}),clouds:false,low:[.00008,30],mood:{most:.90,nook:.6,film:[.95,.66,.004,.87],contrast:1.10,open:.95,blue:206,bed:[1.25,1.1,1.15],canopy:[2.15,1.0,2.3,.002],gaps:[1.4,1.55],sap:[.92,.93,.54]}},
@@ -232,7 +232,7 @@ export const evenings:Record<string,Spot>={
  falsterbo:{plate:38,sun:[70,9],rig:s(4.4,[1.27,.98,.64],1.22,1.58,.0004,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.12,cool:.04,sky:.92,contrast:1.16,balance:[.985,1.02,.995],canopy:[1.3,.55,1.5,.003],sap:[1.06,1,1.6]}},
  // The last class of the day in April, an hour and a half before sunset: the sky is still blue, the sun stands behind the hotels, and the
  // edge of their shadow runs down the middle of the ring from one end to the other.
- miami:{plate:49,turn:-20,crowd:[1.9,1.6,1.1,.35],sun:[-102,15.4],rig:s(5.0,[1.19,1,.77],.72,1.36,.0002,{mist:.05,milk:.28,aureole:.55,clear:.02,even:.5,round:.01,pale:-.5,deep:.12}),clouds:false,row:'late',sand:[.60,.655,.765],mood:{fill:1,contrast:1.08,blue:232,sap:[.80,.74,.76],bed:[1.25,1.1,1.15]}},
+ miami:{plate:49,turn:-20,crowd:[2.4,.95,1.1,.35,.5],sun:[-102,15.4],rig:s(5.0,[1.19,.99,.70],.72,1.36,.0002,{mist:.05,milk:.28,aureole:.55,clear:.02,even:.5,round:.01,pale:-.5,deep:.12}),clouds:false,row:'late',sand:[.605,.65,.74],mood:{fill:1,under:[1.7,1.55,1.05],contrast:1.08,blue:232,sap:[.80,.74,.76],bed:[1.25,1.1,1.15]}},
  // Five in the afternoon in April. The sun stands behind the red roofs and the gums, and their shadow has reached the first fences.
  mexico:{plate:26,turn:0,sun:[-95,25],rig:s(5.1,[1.11,1,.84],.85,1.46,.0004),clouds:false,row:'late',mood:{bed:[1.25,1.1,1.15],canopy:[1.4,1.05,1.5,.005],sap:[.88,.82,.72]}}
 }

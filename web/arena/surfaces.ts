@@ -13,6 +13,7 @@
 import * as T from 'three'
 import {bake,finishing} from '../mesh'
 import {picture} from '../view/textures'
+import {farDeep} from '../sun-shadow'
 
 const {max,min,hypot,atan2,sin,cos,round,abs,sqrt}=Math
 type Look={
@@ -283,7 +284,16 @@ function made(low:boolean){
    // Sun on the far side of a cloth comes through it, warmed by the weave.
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
    #if NUM_DIR_LIGHTS > 0
-   if(kind_==${names.indexOf('canvas')})reflectedLight.directDiffuse+=directionalLights[0].color*max(0.,-dot(nonPerturbedNormal,directionalLights[0].direction))*diffuseColor.rgb*vec3(.27,.268,.255);
+   if(kind_==${names.indexOf('canvas')}){
+    float through_=max(0.,-dot(nonPerturbedNormal,directionalLights[0].direction));
+    // Not if something stands before it: the cloths of the tables glowed far back under a roof. Looked up a third of a metre nearer to the
+    // sun, or a roof would lie in its own shadow.
+    #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
+    vec3 before_=vDirectionalShadowCoord[ 1 ].xyz;before_.z-=.35/${farDeep}.;
+    if(through_>0.&&directionalLights[ 1 ].color.g<=0.&&all(greaterThan(before_,vec3(0.)))&&all(lessThan(before_,vec3(1.))))through_*=texture2DCompare(directionalShadowMap[ 1 ],before_.xy,before_.z);
+    #endif
+    reflectedLight.directDiffuse+=directionalLights[0].color*through_*diffuseColor.rgb*vec3(.27,.268,.255);
+   }
    #endif
    // Between two lit sails one hangs that no sun reaches from either side. It was black: cloth has the sky behind it as well.
    #ifdef USE_LIGHT_PROBES
