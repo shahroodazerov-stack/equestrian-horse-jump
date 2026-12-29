@@ -46,3 +46,7 @@ EQ_EXPORT u32 eq_ripple(const f32* rest, u32 room, const stage::Splash* splashes
   const usize n = corners;
   return stage::ripple({rest, 4 * usize(room)}, {splashes, count}, seconds, corners, {positions, 3 * n}, {normals, 3 * n}, {colours, 4 * n});
 }
+// What the hoofs throw up: `room` matrices and behind them as many colours.
+EQ_EXPORT u32 eq_spray(const stage::Plume* plumes, u32 count, f32 damp, const f32* grain, f32* out, u32 room) {
+  return stage::spray({plumes, count}, damp, grain, {out, 16 * usize(room)}, {out + 16 * usize(room), 3 * usize(room)});
+}
