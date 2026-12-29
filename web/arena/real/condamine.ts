@@ -133,7 +133,7 @@ export const uphill=(far:readonly Building[]):Hill[]=>far.flatMap((b,i)=>{
  const n=b.p.length/2,cx=b.p.reduce((t,v,j)=>j%2?t:t+v,0)/n,cz=b.p.reduce((t,v,j)=>j%2?t+v:t,0)/n,d=hypot(cx,cz);if(b.y<70||cz<650||d>1700||b.k===9)return []
  const Q=(k:number,s:number)=>lot([i*37+k,s,733]),wide=max(...b.p.map((v,j)=>j%2?hypot(v-cz,b.p[j-1]-cx):0)),y=b.y+settle(cz,b.y)-b.y,m=b.k===1?6+floor(4*Q(0,1)):2+floor(3*Q(0,1))
  return Array.from({length:m},(_,k)=>{const a=(k+.5+.8*(Q(k,2)-.5))/m*2.5-1.25,R=wide+2+5*Q(k,3),ux=-cx/d,uz=-cz/d,x=cx+R*(ux*cos(a)-uz*sin(a)),z=cz+R*(uz*cos(a)+ux*sin(a)),fall=.34*R*cos(a),pine=Q(k,4)<.34,cypress=!pine&&Q(k,4)<.44,h=(pine?9:cypress?10:7)+5*Q(k,5)
-  return {kind:pine?'pine':cypress?'cypress':'olive',x,z,at:y-fall-.6,h,w:h*(pine?.62:cypress?.2:.86),yaw:6.283*Q(k,6),tint:.62+.4*Q(k,7),dye:[.50,.56,.74]} as Hill})
+  return {kind:pine?'pine':cypress?'cypress':'olive',x,z,at:y-fall-.6,h,w:h*(pine?.62:cypress?.2:.86),yaw:6.283*Q(k,6),tint:.62+.4*Q(k,7),dye:/* dark and cool in the shade of the mountain */[.27,.31,.46]} as Hill})
 })
 type Hill={kind:'pine'|'olive'|'cypress',x:number,z:number,at:number,h:number,w:number,yaw:number,tint:number,dye:[number,number,number]}
 function placed(b:Building,far:boolean):Building|Building[]|undefined{
