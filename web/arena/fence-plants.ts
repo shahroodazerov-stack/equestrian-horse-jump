@@ -11,6 +11,7 @@ import {breeze,greens,Leaves,type Sprig} from './planters-leaves'
 import {floods} from '../light/floods'
 import {foliage,hortensia} from './planters-near'
 import {canes,cypress,grow,inside,limb,pad,shrub,spruce} from './planters-trees'
+import {carton,column as cactus,croton,fingers,half as part_,heads,sunflower,threads} from './planters-south'
 const {PI,sin,cos,min,max,round,sqrt,hypot,abs,floor}=Math
 const C=(r:number,g:number,b:number)=>new T.Color(r,g,b)
 // ---- the choice of each show ----
@@ -26,7 +27,7 @@ type Tall='cypress'|'olive'|'bay'|'cone'|'spruce'|'cloud'|'palm'|'birch'|'bamboo
 type Bloom='cyclamen'|'petunia'|'daisy'|'geranium'|'mum'|'hydrangea'|'lavender'|'salvia'|'heather'|'rose'|'azalea'|'dahlia'|'cornflower'|'edelweiss'|'gentian'|'thrift'|'lantana'|'hibiscus'
 type Shrub=Bloom|'laurel'|'oleander'|'bougainvillea'|'agapanthus'|'paws'|'grass'|'ball'|'ti'
 type Filler='fern'|'hosta'|'sedge'|'ivy'|'thistle'|'agave'|'santolina'|'croton'|'strap'|'moss'|'cushion'
-type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'|'bed'|'bank'|'pail'|'staves'|'wicker'|'terracotta'|'tub'|'grower'|'cube'|'tray'|'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'nursery'|'attic'|'canes'|'none'|'slats'
+type Pot='box'|'stone'|'clay'|'basket'|'sack'|'cask'|'zinc'|'glaze'|'crate'|'plaster'|'bed'|'bank'|'pail'|'staves'|'wicker'|'terracotta'|'tub'|'grower'|'cube'|'tray'|'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'nursery'|'attic'|'canes'|'marte'|'none'|'slats'
 export type Florist={tall:Tall,shrub:Shrub,mass:Bloom,low:Bloom,filler:Filler,pot:Pot,paint:number,colours:[Colour]|[Colour,Colour],greens:[number,number],
  // How much of it is in flower, 1 where nothing is said.
  bloom?:number
@@ -95,8 +96,10 @@ export const loads:Record<number,readonly Florist[]>={
  19:[load(1,'palm','geranium','geranium','azalea','fern','nursery',0x8a7d72,['wine','rose'],.92,1.26),load(1,'cypress','hydrangea','hydrangea','geranium','fern','nursery',0x8a7d72,['white','wine'],.92,1.26),load(1,'palm','hydrangea','petunia','petunia','fern','nursery',0x8a7d72,['lilac','lilac'],.92,1.26),load(1,'citrus','geranium','mum','mum','fern','nursery',0x8a7d72,['orange','yellow'],.92,1.26)],
  20:[load(1,'palm','hydrangea','hydrangea','geranium','fern','nursery',0x868c8c,['powder','pink'],.90,1.20),load(.8,'palm','hydrangea','hydrangea','mum','fern','nursery',0x868c8c,['lilac','white'],.90,1.20),load(.8,'palm','hydrangea','hydrangea','hydrangea','fern','nursery',0x868c8c,['pink','white'],.90,1.20)],
  21:[load(1,'plume','hydrangea','hydrangea','hydrangea','fern','nursery',0xdfe0dc,['powder','white'],.9,1.22),load(.9,'cypress','hydrangea','hydrangea','hydrangea','fern','nursery',0xdfe0dc,['white','powder'],.86,1.16),load(.8,'plume','hydrangea','hydrangea','mum','fern','nursery',0xdfe0dc,['lilac','yellow'],.86,1.2),load(.8,'cypress','mum','mum','mum','fern','nursery',0xdfe0dc,['orange','rose'],.84,1.14)],
- 22:[load(1,'podocarp','mum','mum','mum','fern','nursery',0x7a4a35,['yellow','red'],.86,1.16),load(1,'podocarp','geranium','geranium','mum','fern','nursery',0x7a4a35,['red','orange'],.86,1.16),load(.8,'podocarp','hydrangea','hydrangea','mum','fern','nursery',0x7a4a35,['powder','yellow'],.86,1.16),
-  load(1,'podocarp','hydrangea','hydrangea','hydrangea','fern','nursery',0x7a4a35,['blue','lilac'],.86,1.16),load(.8,'podocarp','mum','hydrangea','mum','fern','nursery',0x7a4a35,['lime','red'],.86,1.16)],
+ // Campo Marte, 2023 to 2026: sunflowers with croton at one fence, red begonias before dark camellias at the next, orange ones over silver
+ // threads, blue hydrangeas with a cypress cut to a screw, violet azaleas under a philodendron. All of it in brown cartons behind a hem of fern.
+ 22:[load(1,'olive','mum','mum','mum','fern','marte',0x8a6a4a,['yellow','orange'],.86,1.16),load(1,'bay','rose','rose','rose','fern','marte',0x8a6a4a,['crimson','red'],.86,1.16),load(1,'screw','azalea','azalea','azalea','fern','marte',0x8a6a4a,['orange','apricot'],.86,1.16),
+  load(1,'screw','hydrangea','hydrangea','hydrangea','fern','marte',0x8a6a4a,['powder','blue'],.86,1.16),load(1,'juniper','azalea','azalea','azalea','fern','marte',0x8a6a4a,['lilac','magenta'],.86,1.16)],
  // Tokyo, August 2021: no two fences alike. Conifers with red and violet in white troughs at one, at the next cherry in blossom over broad
  // grass, then a pine cut into clouds with moss at its foot and yellow and red heads, then bamboo with lavender and blue.
  25:[load(1,'cypress','laurel','geranium','petunia','hosta','plaster',0xe9e8e2,['red','violet'],.74,1.06),load(1,'cherry','grass','azalea','petunia','strap','none',0x3a2c20,['pink','white'],.62,.92),load(1,'cloud','laurel','mum','geranium','moss','plaster',0xe9e8e2,['yellow','red'],.62,.92),load(1,'bamboo','grass','lavender','cornflower','sedge','plaster',0xe9e8e2,['violet','blue'],.74,1.04)],
@@ -468,7 +471,7 @@ const panicle=(l:Leaves,r:()=>number,x:number,y:number,z:number,lean:number,yaw:
  l.casts=was}
 const snow=[C(1.20,1.18,1.08),C(1.08,1.08,.94)],plum=[C(.30,.035,.13),C(.42,.06,.20)]
 // What each show does with a role. Nothing here is wider than `reach` and `half` say.
-const grass:Record<'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'bank'|'nursery'|'attic'|'canes',(g:G,role:Role,f:Florist,first:readonly T.Color[],second:readonly T.Color[])=>void>={
+const grass:Record<'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'bank'|'nursery'|'attic'|'canes'|'marte',(g:G,role:Role,f:Florist,first:readonly T.Color[],second:readonly T.Color[])=>void>={
  // Versailles: everything stands in the sand itself and grows into its neighbour, so a bank is one hill of fern with the white on top.
  bank(g,role,f,first,second){
   const {k,l,r}=g,few=k.low?.5:l.fine<.3?.6:1,blue=f.colours[1]==='blue',rose=f.colours[1]==='pink'
@@ -616,6 +619,38 @@ const grass:Record<'flat'|'cushion'|'fir'|'pan'|'saucer'|'rattan'|'bank'|'nurser
   else if(role==='ball')mums(0,0,.29,first)
   else if(role==='low')mums(0,0,.17,second,black)
   else sword(0,0,.32)
+ },
+ // Campo Marte. `own` is the load: 0 sunflowers and croton, 1 red begonias and camellia, 2 orange ones over silver threads, 3 blue hydrangeas,
+ // 4 violet azaleas and philodendron.
+ marte(g,role,f,first,second){
+  const {k,l,r}=g,own=max(0,loads[22].indexOf(f)),n_=(n:number)=>part_(n,k,l),black=plastic(0x17191a),fresh=[1.42,1.20,1.05] as const
+  // House fern in plastic bags, one beside the other, so close that they are one hem and hide the cartons.
+  const hem=(x0:number,x1:number,z:number,s=.235)=>{const n=max(1,round((x1-x0)/.21));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n+.03*(r()-.5),w=z+.05*(r()-.5);k.ball(inside,x,.055,w,[.085,.085,.075],k.low?5:7);fern(l,r,.075+.02*r(),s*(.84+.34*r()),n_(38),x,w,fresh,1.15)}}
+  const hem_=(x0:number,x1:number,z:number,h:number)=>{if(own===2)threads(l,(x0+x1)/2,h+.015,z-.17,(x1-x0)/2,.17,h+.01,n_(190));else hem(x0,x1,z)}
+  // The flowers of the load over a bed of their own leaves, `a` by `b` from the middle.
+  const field=(x:number,y:number,z:number,a:number,b:number,much=1)=>{
+   k.ball(inside,x,y-.01,z,[a*.80,.07,b*.80],k.low?6:9)
+   if(own===3){hortensia({...g,k,l,r} as G,[x,y-.05,z],[a,.17,b],first,{heads:max(4,round(150*a*b)),size:.80,age:.40,spread:.5,leaves:1.9});return}
+   foliage(l,[x,y-.01,z],[a*1.04,.11,b*1.10],n_(round(1050*a*b)),own?.085:.095,{name:own===0?'ivy':own===1?'bigleaf':'rhodo',from:-.25,wide:own===1?.8:1.0,droop:.6,tint:own===0?C(.95,1.05,1.15):own===1?C(.60,.62,.55):C(1.05,1.05,.80)})
+   heads(l,x,y+.03,z,a,b,.10,own===0?.062:own===1?.036:.044,(own===0?.86:1.0)*much*(k.low?.7:1),(X,Y,Z,R,n,ao)=>{
+    if(own===0)sunflower(l,X,Y,Z,R,n,ao)
+    else{const t=tone.copy((r()<.66?first:second)[r()<.6?0:1]).multiplyScalar(.86+.26*r()).clone();if(own===1)l.rose(X,Y,Z,R,n,.62+.36*r(),{tint:t,ao,sway:.26},0);else l.bloom('rhodos',X,Y,Z,R*1.12,n,{tint:t,ao,sway:.28,cup:.34})}})}
+  const box=(x:number,z:number,w=.42,d=.31,h=.24)=>carton(k,x,z,w,d,h,f.paint),pot=(x:number,z:number,R=.12,h=.24)=>{lay(g,x,z,0,1,u=>tub_(u,black,R,h));return h-.03}
+  const behind=(x:number,z:number,h:number,y:number)=>{if(own===0)croton(g,x,y,z,h,.24);else if(own===1)aucuba(g,x,z,y+h,.30,.22);else if(own===4)fingers(g,x,y,z,h*1.25,n_(17));else if(own===2)croton(g,x,y,z,h*.9,.20,.35);else aucuba(g,x,z,y+h*.9,.28,.5)}
+  if(role==='filler')hem(-.21,.21,.02,.265)
+  else if(role==='low'){const y=pot(0,0,.12,.15);field(0,y+.05,0,.17,.14);if(own!==2)for(const x of [-.16,.17])fern(l,r,.05,.17,n_(22),x,.10,fresh,1.1)}
+  else if(role==='mass'||role==='spill'){for(const x of [-.225,.225])box(x,-.04);field(0,.30,-.05,.44,.17);hem_(-.40,.40,role==='spill'?.20:.19,.25)}
+  else if(role==='shrub'){box(0,-.05,.40,.34);behind(0,-.13,.52,.24);field(0,.30,.06,.24,.13,.9);hem_(-.22,.22,.24,.25)}
+  else if(role==='bush'){box(-.22,-.10);box(.22,-.12);behind(-.20,-.20,.60,.24);if(own!==3)behind(.22,-.22,.50,.24);field(0,.30,.02,.42,.16);hem_(-.42,.42,.23,.25);if(own!==2){fern(l,r,.08,.23,n_(34),-.46,-.10,fresh,1.15);fern(l,r,.08,.23,n_(34),.46,-.12,fresh,1.15)}}
+  else if(role==='tall'){const y=pot(0,0,.17,.27)
+   if(own===0)standard(g,0,0,1.34,.235,y);else if(own===1)aucuba(g,0,0,1.18,.32,.12);else if(own===4)at(g,y,u=>cypress(u,0,0,1.18,.8));else talls.screw({...g} as G,y)
+   for(const [x,z] of [[-.17,.14],[.16,.15],[.02,.21]] as const)fern(l,r,.07,.22,n_(34),x,z,fresh,1.15)}
+  // A ball of golden duranta on a stem as thick as a wrist, flowers round its foot. With the sunflowers a column of cactus.
+  else if(role==='ball'){const y=pot(0,0,.17,.24)
+   if(own===0||own===2)cactus(g,0,y-.02,0,.98,.062)
+   else{k.rod(M('bark',0x7a6a50,{wear:.1}),[0,y-.02,0],[.015,.56,.01],.021,.017,k.low?5:7);k.ball(inside,.015,.78,.01,[.21,.20,.21],k.low?7:11);const n=n_(k.low?90:520);for(let i=0;i<n;i++){const s=1-1.9*(i+.5)/n,c=sqrt(max(0,1-s*s)),a=i*2.39996+.5*r(),q=.225+.05*r(),e=.80+.38*r();l.twig(i%3?'boxS':'limeS',.015+q*c*cos(a),.78+q*s*.95,.01+q*c*sin(a),[c*cos(a)+(r()-.5)*.8,s+.2+(r()-.5)*.6,c*sin(a)+(r()-.5)*.8],(k.low?.36:.21)+.10*r(),r()*PI,{ao:min(1,.62+.40*(s*.5+.5)),sway:.10,n:[c*cos(a),s*.9+.2,c*sin(a)],tint:C(3.4*e,1.95*e,.42*e)})}}
+   if(own===2)threads(l,0,.225,0,.12,.12,.21,n_(90));else for(const [x,z] of [[-.20,.12],[.19,.14],[0,.22],[-.02,-.20]] as const)fern(l,r,.07,.20,n_(30),x,z,fresh,1.15);if(own!==0&&own!==2)field(.02,.27,.10,.20,.12,.8)}
+  else{const y=pot(-.08,0,.14,.23),z=pot(.17,-.06,.13,.22);if(own===4||own===1)croton(g,-.08,y,0,.66,.17,1);else croton(g,-.08,y,0,.62,.19);behind(.17,-.06,.42,z);fern(l,r,.07,.22,n_(34),.02,.19,fresh,1.15)}
  }
 }
 const l_=(g:G)=>g.l.low
@@ -749,7 +784,7 @@ function model(g:G,role:Role,f:Florist){
   return
  }
  if(f.pot==='tray'){trays(g,role,f);return}
- if(f.pot==='flat'||f.pot==='cushion'||f.pot==='fir'||f.pot==='pan'||f.pot==='saucer'||f.pot==='rattan'||f.pot==='bank'||f.pot==='nursery'||f.pot==='attic'||f.pot==='canes'){grass[f.pot](g,role,f,main,second);return}
+ if(f.pot==='flat'||f.pot==='cushion'||f.pot==='fir'||f.pot==='pan'||f.pot==='saucer'||f.pot==='rattan'||f.pot==='bank'||f.pot==='nursery'||f.pot==='attic'||f.pot==='canes'||f.pot==='marte'){grass[f.pot](g,role,f,main,second);return}
  if(f.pot==='tub'||f.pot==='terracotta'||f.pot==='cube'){tubs(g,role,f,main,second);return}
  // A fig is lifted off the lorry in its own red pot, whatever stands beside it.
  if(role==='tall'&&f.tall==='ficus'){at_(g,0,0,1.14,q=>talls.ficus(q,vessel(k,'terracotta',f.pot==='terracotta'?f.paint:0xa8593c,'deep')));return}

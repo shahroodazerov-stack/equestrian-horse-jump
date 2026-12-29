@@ -110,7 +110,7 @@ export const flights:Record<string,readonly Flight[]>={
  newyork:[
   {is:'heli',from:[-2500,330,-1150],to:[500,255,-2050],speed:47,every:121,phase:.62,as:.36,paint:0x1d2b45},{is:'heli',from:[350,190,-1500],to:[-1500,395,-1250],speed:41,every:173,phase:.18,as:.36,paint:0xb9bcbd},{is:'heli',from:[-560,20,-1640],to:[1500,300,-900],speed:36,every:229,phase:.86,as:.36,paint:0x7d1e1c},
   {is:'jet',from:[-9500,1500,-6100],to:[8200,3300,-9800],speed:138,every:151,phase:.38,paint:0x1f3a6b},{is:'jet',from:[7600,1150,-5200],to:[-8800,620,-7400],speed:84,every:233,phase:.08,paint:0x9a2226},{is:'trail',from:[-52000,10600,-26000],to:[36000,10600,-47000],speed:246,every:437,phase:.46},{is:'jet',from:[-52000,10600,-26000],to:[36000,10600,-47000],speed:246,every:437,phase:.46,paint:0x33383d},
-  {is:'ferry',from:[-1500,-.6,-60],to:[260,-.6,1580],speed:8.2,every:302,phase:.44,paint:0xd8661f}],
+  {is:'ferry',from:[-1500,-.6,-60],to:[260,-.6,1580],speed:8.2,every:302,phase:.44,paint:0xa8522a}],
  mexico:[
   {is:'jet',from:[-7400,1390,-1900],to:[6900,640,-3900],speed:76,every:251,phase:.30,paint:0x1b2a4f},{is:'jet',from:[-7400,1390,-1900],to:[6900,640,-3900],speed:74,every:263,phase:.83,paint:0x2f6a4c},{is:'jet',from:[6200,2100,5200],to:[-7600,3600,2600],speed:128,every:197,phase:.55,paint:0xa3282b},
   {is:'heli',from:[1700,330,-1300],to:[-1600,280,-560],speed:42,every:187,phase:.71,paint:0x23282d},{is:'heli',from:[-1300,240,900],to:[1500,360,1300],speed:44,every:239,phase:.25,paint:0xd4d5d2}],
@@ -168,7 +168,7 @@ export function aloft(s:Pick<Stage,'sc'|'root'|'low'|'night'|'evening'|'sun'>,pl
      return;}
     vec3 n=normalize(vN);if(dot(n,eye)>0.)n=-n;
     vec3 sky=fill*vec3(.80,.96,1.24)*mix(.40,.05,night)*(.56+.44*n.y)+(key*max(0.,sun.y)+fill)*vec3(.050,.052,.046)*(.5-.5*n.y)*(1.-night),lit=key*gild*(vK.x>4.5?.55:max(0.,dot(n,sun)));
-    vec3 q=reflect(eye,n);vec3 c=vC*.092*(lit+sky)+min(heavens(normalize(vec3(q.x,abs(q.y)+.05,q.z))),vec3(2.))*.022*(1.-night)*step(vK.x,.5);
+    vec3 q=reflect(eye,n);vec3 c=vC*.075*(lit+sky)+min(heavens(normalize(vec3(q.x,abs(q.y)+.05,q.z))),vec3(2.))*.022*(1.-night)*step(vK.x,.5);
     vec3 clear=exp(-vL*vec3(.62,.80,1.10)*(vK.x>4.5?1.4e-5:6.5e-5));
     // The air between is the sky itself: what is far away lets it through.
     gl_FragColor=vec4(c,vK.y*clear.g*(vK.x>4.5?1.-night*.9:1.));
